@@ -690,3 +690,4 @@ Open questions sent to her with the mocks (see chat). NEXT: her feedback → bui
 - (20:52) Column renamed to just "Shots". Today's Schedule uses fixed column widths with Slugline (~16%), D/N (~11%) and Synopsis (~25%) wrapping onto a second line rather than squeezing (tested with "KITCHEN / BACK PORCH", "LATE AFTERNOON" and a two-line synopsis); numbers stay narrow.
 - (20:52) Column label "Slugline" renamed to "Set".
 - (22:33) Est. Time moved between Cast and Location; nothing else moved. Banner rows (PREP/MEAL/WRAP) put tag + label from the left across Sc.–Cast, with their time in the Est. Time column.
+- (22:35) Wrap row reads just "Wrap" (never "Camera wrap"). A separate LOAD-OUT row follows it with the estimated crew load-out (start time in Est. Time, length in brackets, e.g. 5:45 PM · Crew load-out (30 min)); the day's est. wrap = end of load-out.
