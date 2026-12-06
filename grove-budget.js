@@ -28,13 +28,13 @@
 
   // ---------- globals (core groups + production specifics). f = formula, s = source word. Never "Board".
   const GL=[
-    ['Schedule',[['SD','Shoot days',null,'Schedule'],['PREP','Prep days'],['WRAP','Wrap days'],['PICK','Pickup days'],['TSD','Total shoot days','SD + PICK'],['DPW','Days per shoot week',null,null,5],
-      ['SW','Shoot weeks','SD ÷ DPW'],['NIGHT','Night days',null,'Schedule'],['EXT','Exterior days',null,'Schedule'],['MOVES','Company moves',null,'Schedule'],['POST','Post weeks'],['DEVW','Development weeks']]],
-    ['Cast',[['PRIN','Principal cast',null,'People'],['DAYP','Day players',null,'People'],['CASTD','Days per principal',null,'Schedule'],['BG','Background per day',null,'Schedule']]],
-    ['Crew',[['CREWP','Paid crew',null,'People'],['CREWU','Unpaid crew',null,'People'],['CREW','Crew headcount','CREWP + CREWU'],['OTH','Avg overtime hours / day'],['DAYH','Standard day hours',null,null,12]]],
-    ['Locations',[['LOCS','Locations',null,'Locations'],['SETS','Sets',null,'Locations'],['PARK','Parking days'],['PERM','Permitted days']]],
-    ['Meals & Transport',[['FED','People fed / day','CREW + PRIN + DAYP + BG'],['VEH','Vehicles',null,'Call Sheets']]],
-    ['Rentals',[['RW','Rental weeks','ROUNDUP(SW)'],['RBD','Billing days / week',null,null,3],['RWE','Billing days / weekend',null,null,1]]]];
+    ['Schedule',[['SD','Shoot days',null,'Schedule',null,'Days'],['PREP','Prep days',null,null,null,'Days'],['WRAP','Wrap days',null,null,null,'Days'],['PICK','Pickup days',null,null,null,'Days'],['TSD','Total shoot days','SD + PICK',null,null,'Days'],['DPW','Days per shoot week',null,null,5,'Days'],
+      ['SW','Shoot weeks','SD ÷ DPW',null,null,'Weeks'],['POST','Post weeks',null,null,null,'Weeks'],['NIGHT','Night days',null,'Schedule',null,'Days'],['EXT','Exterior days',null,'Schedule',null,'Days'],['MOVE','Company moves',null,'Schedule',null,'Moves'],['DEVW','Development weeks',null,null,null,'Weeks']]],
+    ['Cast',[['PRIN','Principal cast',null,'Schedule',null,'People'],['PDAY','Principal cast days',null,'Schedule',null,'Days'],['DAYP','Day players',null,'Schedule',null,'People'],['DPDAY','Day player days',null,'Schedule',null,'Days'],['BG','Background / day',null,'Schedule',null,'People'],['STAND','Stand-ins / day',null,'Schedule',null,'People']]],
+    ['Crew',[['PAID','Crew · paid',null,'People',null,'People'],['UNPD','Crew · unpaid',null,'People',null,'People'],['CREW','Crew headcount','PAID + UNPD',null,null,'People'],['OTB','Overtime basis',null,null,'Daily',''],['STDH','Standard day',null,null,12,'Hours'],['OTH','Overtime / day',null,null,null,'Hours'],['PAW','PA wage','MINW',null,null,'Hour']]],
+    ['Locations',[['LOCS','Locations',null,'Locations',null,'Locations'],['SETS','Sets',null,'Locations',null,'Sets'],['PARK','Parking days',null,null,null,'Days'],['PERM','Permitted days',null,null,null,'Days']]],
+    ['Meals & Transport',[['FED','People fed / day','CREW + PRIN + DAYP + BG + STAND',null,null,'People'],['VEH','Vehicles',null,'Call Sheets',null,'Vehicles'],['VAND','Van days',null,null,null,'Days']]],
+    ['Rentals',[['RW','Rental weeks','ROUNDUP(SW)',null,null,'Weeks'],['RBD','Billing days / week',null,null,3,'Days'],['RWE','Billing days / weekend',null,null,1,'Days']]]];
   const SPEC=[
     ['SAG','SAG-AFTRA',[['PH','P&H %',null,'Rules'],['HOLD','Hold days'],['FITD','Fitting days'],['REHD','Rehearsal days']]],
     ['NY','New York · NYC',[['MINW','NYC minimum wage',null,'Rules'],['STAX','Sales tax %',null,'Rules'],['MILE','IRS mileage',null,'Rules'],['TOLL','Toll & congestion days']]],
@@ -79,19 +79,20 @@
   const isLabor=ac=>!!(ac&&(ac.labor||ac.person));
 
   // ---------- globals: values and expressions
-  function gDefs(){const b=BB();const L=GL.map(([g,rows])=>({g,rows,spec:null}));
+  function gDefs(){const b=BB();const L=GL.map(([g,rows])=>({g,rows,spec:null}));const cg=Object.entries(b.cg||{});if(cg.length)L.push({g:'Custom',rows:cg.map(([c,o])=>[c,o.name||c,null,null,null,o.unit||'']),spec:null});
     for(const [k,n,rows] of SPEC)if(specOn(k))L.push({g:n,rows,spec:k});return L}
   function specOn(k){const s=BB().setup.spec||{};if(k in s)return !!s[k];if(k==='SAG')return !!agreement();if(k==='NY')return inNY();if(k==='NYU')return school()==='NYU';if(k==='TRAVEL')return !!S0().travel;return false}
   function rate(id,year){const r=RATES&&RATES.rates.find(x=>x.id===id);if(!r)return null;const ov=(BB().fr[id]||{})[year];
     if(r.byYear){const o=Object.assign({},r.byYear[year]||{},ov||{});return {pct:o.pct!=null?o.pct:(r.byYear[year]?r.pct:null),cutoff:r.noCutoff?null:o.cutoff,v:o.v,review:o.review&&!ov}}
     if(r.periods){const d=payDate();const p=r.periods.find(x=>d>=x.from&&d<=x.to)||r.periods[r.periods.length-1];return {v:ov&&ov.v!=null?ov.v:p.v,review:p.review&&!ov}}
     return {pct:ov&&ov.pct!=null?ov.pct:r.pct,cutoff:ov&&ov.cutoff!=null?ov.cutoff:(r.cutoff??null)}}
-  function G(){const b=BB(),y=payYear(),g={};for(const {rows} of gDefs())for(const [c,,f,,d] of rows){if(b.g[c]!=null&&b.g[c]!=='')g[c]=+b.g[c];else if(d!=null)g[c]=d}
-    const n=k=>+g[k]||0;g.TSD=n('SD')+n('PICK');g.SW=n('DPW')?Math.round(n('SD')/n('DPW')*100)/100:0;g.RW=Math.ceil(g.SW||0);g.CREW=n('CREWP')+n('CREWU');g.FED=g.CREW+n('PRIN')+n('DAYP')+n('BG');g.HOTN=n('TRAV')*n('PDD');
+  function G(b0){const b=b0||BB(),y=payYear(),g={};for(const {rows} of gDefs())for(const [c,,f,,d] of rows){if(b.g[c]!=null&&b.g[c]!=='')g[c]=c==='OTB'?b.g[c]:+b.g[c];else if(d!=null)g[c]=d}
+    const n=k=>+g[k]||0;g.TSD=n('SD')+n('PICK');g.SW=n('DPW')?Math.round(n('SD')/n('DPW')*100)/100:0;g.RW=Math.ceil(g.SW||0);g.CREW=n('PAID')+n('UNPD');g.FED=g.CREW+n('PRIN')+n('DAYP')+n('BG')+n('STAND');g.HOTN=n('TRAV')*n('PDD');
     if(b.g.MINW==null){const m=rate('nyc-minwage',y);if(m&&m.v!=null)g.MINW=m.v}
     if(b.g.STAX==null){const t=rate('nyc-salestax',y);if(t)g.STAX=t.pct}
     if(b.g.MILE==null){const m=rate('irs-mileage',y);if(m&&m.v!=null)g.MILE=m.v}
     if(b.g.PH==null){const a=agreement();const A=SAG&&a&&SAG.agreements[a];if(A&&A.ph)g.PH=A.ph.performers_pct}
+    if(b.g.PAW==null&&g.MINW!=null)g.PAW=g.MINW;
     return g}
   const derived=new Set(['TSD','SW','RW','CREW','FED','HOTN']);
   // a cell: a number, a global code, or a small expression of both (SD + PICK, RW * 2)
@@ -109,11 +110,12 @@
   const pkgName=id=>(pkgs().find(p=>p.id===id)||{}).name||'';
   function frList(pk){const p=pkgs().find(x=>x.id===pk);if(!p)return [];const y=payYear(),L=[];
     for(const id of p.fringes){const r=RATES.rates.find(x=>x.id===id);const v=rate(id,y);const nm=r&&(r.id==='fica-ss'?'FICA':r.id==='ny-sui'?'NY SUI':r.id==='futa'?'FUTA':r.name);if(r&&v&&v.pct!=null)L.push({id,name:nm,pct:v.pct,cutoff:v.cutoff});else if(r&&id==='ny-sui'&&!inNY());else if(r)L.push({id,name:nm,pct:0,cutoff:null,review:true})}
+    for(const id of p.fringes){const c=(BB().cf||{})[id];if(c)L.push({id,name:c.name,pct:c.flat?0:+c.pct||0,flat:c.flat?+c.amt||0:0,cutoff:num(c.cutoff)})}
     if(p.ph){const g=G();const a=agreement();const A=SAG&&a&&SAG.agreements[a];const ph=p.id==='bg-u'?(A&&A.ph&&A.ph.background_pct):g.PH;if(ph)L.push({id:'ph',name:'P&H',pct:+ph,cutoff:null})}
     return L}
 
   // ---------- the calculation
-  function calc(Lx){const L=Lx||LN(),C=chart(),g=G();const out={acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};
+  function calc(Lx,b0){const L=Lx||LN(),C=chart(),g=G(b0);const out={acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};
     for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};
         // person headers carry the fringe package and tags for their lines
         rows.forEach(r=>{if(r.k==='person')per[r.id]=r});
@@ -123,13 +125,13 @@
           const p=r.pr&&per[r.pr];const tags=[...(r.tg||[]),...((p&&p.tg)||[])];const def=tags.includes('DEFERRED');
           let s=r.u==='%'?((ev(r.a,g)||0)/100)*(base[r.pr]||0):sub(r,g);const unp=s==null;if(unp){au++;s=0}
           const pk=r.f||(p&&p.f)||null;let fr=0;const br=[];
-          if(!def&&pk&&s){const who=r.pr||r.id;for(const f of frList(pk)){const k=who+'|'+f.id;const done=cum[k]||0;const room=f.cutoff==null?s:Math.max(0,Math.min(s,f.cutoff-done));cum[k]=done+s;const amt=Math.round(room*f.pct)/100;if(f.review)br.push([f.name,null]);else if(amt){fr+=amt;br.push([f.name,amt])}}}
+          if(!def&&pk&&s){const who=r.pr||r.id;for(const f of frList(pk)){const k=who+'|'+f.id;const done=cum[k]||0;const room=f.cutoff==null?s:Math.max(0,Math.min(s,f.cutoff-done));cum[k]=done+s;const amt=f.flat?(done?0:f.flat):Math.round(room*f.pct)/100;if(f.flat)cum[k]=1;if(f.review)br.push([f.name,null]);else if(amt){fr+=amt;br.push([f.name,amt])}}}
           out.rows[r.id]={s,fr,t:def?0:s+fr,unp,def,br,tags,pk,grp};
           if(def){ad+=s}else{at+=s+fr;af+=fr}}
         out.acc[a]={t:at,fr:af,def:ad,unp:au,n:rows.length};ct+=at;cf+=af;out.deferred+=ad;out.unpriced+=au;out.defCat[c]=(out.defCat[c]||0)+ad;out.unpCat[c]=(out.unpCat[c]||0)+au}
       out.cat[c]={t:ct,fr:cf};out.fr+=cf}
     const gt={};for(const [k,,lo,hi] of GROUPS)gt[k]=Object.keys(out.cat).filter(c=>+c>=lo&&+c<=hi).reduce((s,c)=>s+out.cat[c].t,0);
-    out.grp=gt;out.atl=gt.atl;out.btl=gt.prod+gt.post+gt.other;out.ab=out.atl+out.btl;const b=BB();out.contPct=+b.cont||0;out.cont=Math.round(out.ab*out.contPct)/100;out.total=out.ab+out.cont;return out}
+    out.grp=gt;out.atl=gt.atl;out.btl=gt.prod+gt.post+gt.other;out.ab=out.atl+out.btl;const b=b0||BB();out.contPct=+b.cont||0;out.cont=Math.round(out.ab*out.contPct)/100;out.cc=(b.cc||[]).filter(x=>x.on!==false&&+x.pct).map(x=>({name:x.name,pct:+x.pct,amt:Math.round(out.ab*x.pct)/100}));out.total=out.ab+out.cont+out.cc.reduce((s,x)=>s+x.amt,0);return out}
   function sub(r,g){const R=ev(r.r,g);if(R==null)return null;const A=r.a===''||r.a==null?1:ev(r.a,g),X=r.x===''||r.x==null?1:ev(r.x,g);return Math.round((A||0)*(X||0)*R*100)/100}
   const inUse=(a,L,x)=>(L.A[a]||[]).length>0||x.show;
   function catInUse(c,C,L){return C[c].show||Object.values(C[c].acc).some(x=>inUse(x.code,L,x))}
@@ -234,9 +236,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(!h.sensCan('money','v'))return `<div class="bb"><h1 class="bb-h1">Budget &amp; Books</h1><div class="bb-empty">Budget &amp; money is closed to you on this production.</div></div>`;
     if(!h._sensOn.money||!ITEMS)return `<div class="bb"><div class="bb-empty">Opening the budget…</div></div>`;
     const b=BB();if(!b.setup.done&&tab==='Budget')return `<div class="bb">${tabsHTML()}${firstHTML()}</div>`;
-    return `<div class="bb">${tabsHTML()}${tab==='Setup'&&window.GroveBBSetup?GroveBBSetup.html():budgetHTML()}</div>`}
+    return `<div class="bb">${tabsHTML()}${tab==='Setup'&&window.GroveBBSetup?GroveBBSetup.html():tab==='Incoming'&&window.GroveBBSetup?GroveBBSetup.incHTML():window.GroveBBMore&&GroveBBMore.page(tab)!=null?GroveBBMore.page(tab):budgetHTML()}</div>`}
   function tabsHTML(){const T=TABS.concat(window.GroveBBMore?GroveBBMore.tabs():[]);const inc=window.GroveBBSetup?GroveBBSetup.incoming():0;
-    return `<nav class="bb-tabs">${T.map(t=>`<button class="${tab===t?'on':''}" onclick="GroveBB.tab('${t}')">${t}${t==='Budget'&&inc?`<span class="bb-badge">${inc}</span>`:''}</button>`).join('')}</nav>`}
+    return `<nav class="bb-tabs">${T.map(t=>`<button class="${tab===t||(t==='Budget'&&tab==='Incoming')?'on':''}" onclick="GroveBB.tab('${t}')">${t}${t==='Budget'&&inc?`<span class="bb-badge">${inc}</span>`:''}</button>`).join('')}</nav>`}
 
   function statsHTML(X){const b=BB();const cap=num(b.setup.cap);const over=cap!=null?X.total-cap:null;
     return `<div class="bb-card bb-stats"><div><span class="bb-lbl">Estimate</span><b>${money(X.total)}</b></div>${cap!=null?`<div><span class="bb-lbl">Cap</span><b>${money(cap)}</b></div><div><span class="bb-lbl">${over>0?'Over cap':'Under cap'}</span><b class="${over>0?'bad':''}">${money(Math.abs(over))}</b></div>`:''}
@@ -268,7 +270,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         h+=`<tr class="${hl&&Object.values(x.acc).some(ac=>(L.A[ac.code]||[]).some(r=>usesG(r,hl)))?'bb-hl':''}"><td style="font-weight:900">${plus('cat',c)}<a onclick="GroveBB.lvl('cat','${c}')">${c}</a></td><td><a style="font-weight:700" onclick="GroveBB.lvl('cat','${c}')">${e(x.name)}</a>${sd?'<span class="bb-dot" title="Uses SD"></span>':''}${X.defCat[c]?`<span class="bb-chip">Deferred ${money(X.defCat[c])}</span>`:''}${X.unpCat[c]?`<span class="bb-chip">${X.unpCat[c]} unpriced</span>`:''}</td><td class="n">${X.cat[c].fr?money(X.cat[c].fr):''}</td><td class="n" style="font-weight:700">${money(X.cat[c].t)}</td></tr>`}
       h+=`<tr class="bb-tot"><td style="background:${ti}"></td><td style="background:${ti}">Total ${label.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase()).replace('The','the')}</td><td style="background:${ti}"></td><td class="n" style="background:${ti}">${money(X.grp[k])}</td></tr>`}
     const T=(l,v,f)=>`<tr class="bb-tot"><td style="background:${ti}"></td><td style="background:${ti}">${l}</td><td class="n" style="background:${ti}">${f||''}</td><td class="n" style="background:${ti}">${v}</td></tr>`;
-    h+=T('Total Above the Line',money(X.atl))+T('Total Below the Line',money(X.btl))+T('Total Above &amp; Below the Line',money(X.ab))+T(`Contingency ${pctS(X.contPct)}`,money(X.cont));
+    h+=T('Total Above the Line',money(X.atl))+T('Total Below the Line',money(X.btl))+T('Total Above &amp; Below the Line',money(X.ab))+T(`Contingency ${pctS(X.contPct)}`,money(X.cont))+X.cc.map(c=>T(`${e(c.name)} ${pctS(c.pct)}`,money(c.amt))).join('');
     h+=`<tr class="bb-grand"><td style="background:${th}"></td><td style="background:${th}">Grand Total</td><td class="n" style="background:${th}">${money(X.fr)}</td><td class="n" style="background:${th}">${money(X.total)}</td></tr>`;
     if(X.deferred)h+=`<tr><td></td><td style="font-weight:700">Deferred · not in total</td><td></td><td class="n" style="font-weight:700">${money(X.deferred)}</td></tr>`;
     const hid=Object.keys(C).filter(c=>!catInUse(c,C,L)).length;
@@ -306,7 +308,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(addAt&&addAt.acct===a)h+=`<tr><td colspan="${nc}" style="padding:0;border:0">${addPopHTML(ac,rows)}</td></tr>`;
     h+=`<tr class="bb-tot"><td colspan="${nc-2}" style="background:${ti}">Total ${e(ac.name)}</td><td class="n" style="background:${ti}">${money((X.acc[a]||{}).t)}</td><td style="background:${ti}"></td></tr>`;
     if((X.acc[a]||{}).def)h+=`<tr><td colspan="${nc-2}" style="font-weight:700">Deferred · not in total</td><td class="n" style="font-weight:700">${money(X.acc[a].def)}</td><td></td></tr>`;
-    h+=`</tbody></table><datalist id="bbUnits">${UNITS.map(u=>`<option>${u}</option>`).join('')}</datalist></div>`;return h}
+    h+=`</tbody></table><datalist id="bbUnits">${UNITS.concat(BB().units||[]).map(u=>`<option>${u}</option>`).join('')}</datalist></div>`;return h}
 
   // ---------- the "+" pop-up at detail level: built-in items (or a person's phases), new item, group
   function people(){const h=H(),out=[];try{for(const r of h.all('pp')){const d=r.d||{};if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',kind:'crew',union:d.union||''}))}
@@ -345,7 +347,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         h+=`<details open><summary><span class="car">▾</span><b>${e(r.name)}</b><span class="c">${v.review?'<span class="bb-badge">REVIEW</span>':''}</span></summary><table><tr><td>Rate %</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.pct" value="${v.pct??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','pct',this.value)"></td></tr>${r.noCutoff?'':`<tr><td>Cutoff ${y}</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.cutoff" value="${v.cutoff??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','cutoff',this.value)"></td></tr>`}</table></details>`}
       h+=`<div class="sl bb-lbl">Packages</div><table>${pkgs().map(p=>{const L=frList(p.id);return `<tr><td><b>${e(p.name)}</b></td><td class="bb-f" style="text-align:right">${L.length?L.map(f=>e(f.name)).join(' · ')+' · '+pctS(L.reduce((s,f)=>s+f.pct,0)):'0%'}</td></tr>`}).join('')}</table>`}
     return h+`</aside>`}
-  function gSum(grp,g){const f=(c,w)=>g[c]!=null?`${+g[c]} ${w}`:'';const pick={Schedule:[f('SD','shoot days'),f('POST','post wks')],Cast:[f('PRIN','principal'),f('BG','BG/day')],Crew:[f('CREWP','paid'),f('CREWU','unpaid')],Locations:[f('LOCS','locations'),f('PARK','parking days')],'Meals & Transport':[f('FED','fed / day')],Rentals:[f('RW','wk'),f('RBD','days / wk')],
+  function gSum(grp,g){const f=(c,w)=>g[c]!=null?`${+g[c]} ${w}`:'';const pick={Schedule:[f('SD','shoot days'),f('POST','post wks')],Cast:[f('PRIN','principal'),f('BG','BG/day')],Crew:[f('PAID','paid'),f('UNPD','unpaid')],Locations:[f('LOCS','locations'),f('PARK','parking days')],'Meals & Transport':[f('FED','fed / day')],Rentals:[f('RW','wk'),f('RBD','days / wk')],
       'SAG-AFTRA':[(AGS.find(a=>a[0]===agreement())||[,''])[1]],'New York · NYC':[g.MINW!=null?'Min wage '+money(g.MINW):''],NYU:[]}[grp]||[];return pick.filter(Boolean).join(' · ')}
 
   // ---------- compare two versions
@@ -367,7 +369,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         ${typeB('short','Short','Standard chart')}${typeB('student','Student Short',school()?e(school())+' · from settings':'School production')}${typeB('feature','Feature','Full chart')}${typeB('custom','Custom','Blank, full chart')}${typeB('copy','From another budget','Copies structure')}</div>
         ${ty==='student'?`<div class="bb-row"><label>School<select class="bb-fld" onchange="GroveBB.fo('school',this.value)" ${ed?'':'disabled'}><option value="NYU" ${school()==='NYU'?'selected':''}>NYU</option></select></label></div>`:''}</div></details>
       <details open><summary><span class="n">2</span><b>Schedule</b><span class="v">${hasSched?'Schedule':''}</span></summary><div class="in">${hasSched?`<div class="bb-row"><button class="bb-btn ${s.sched==='in'?'k':''}" onclick="GroveBB.fo('sched','in')" ${ed?'':'disabled'}>Bring in Schedule</button><button class="bb-btn ${s.sched==='type'?'k':''}" onclick="GroveBB.fo('sched','type')" ${ed?'':'disabled'}>Type instead</button></div>
-        <div class="bb-row">${[['Shoot days',sc.SD],['Night',sc.NIGHT],['Exterior',sc.EXT],['Company moves',sc.MOVES],['Cast',sc.PRIN]].map(([l,v])=>`<span><span class="bb-lbl">${l}</span> <b>${v}</b></span>`).join('')}</div>`:`<div class="bb-f">No Schedule yet. Type the shoot days below.</div>`}</div></details>
+        <div class="bb-row">${[['Shoot days',sc.SD],['Night',sc.NIGHT],['Exterior',sc.EXT],['Company moves',sc.MOVE],['Cast',sc.PRIN]].map(([l,v])=>`<span><span class="bb-lbl">${l}</span> <b>${v}</b></span>`).join('')}</div>`:`<div class="bb-f">No Schedule yet. Type the shoot days below.</div>`}</div></details>
       <details open><summary><span class="n">3</span><b>Details</b></summary><div class="in"><div class="bb-row">
         <label>Shoot days<input class="bb-fld" style="width:80px" data-k="fo.sd" value="${g.SD??''}" ${ed?'':'disabled'} oninput="GroveBB.gset('SD',this.value)"></label>
         <label>Cap<input class="bb-fld" style="width:130px" data-k="fo.cap" placeholder="Optional" value="${e(s.cap??'')}" ${ed?'':'disabled'} oninput="GroveBB.fo('cap',this.value)"></label>
@@ -386,9 +388,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         <button class="bb-btn o" onclick="GroveBB.fo('start')" ${ed?'':'disabled'}>Start budgeting</button></aside></div>`}
   function defTier(c){return ['1400','2600','2900','3400'].includes(c)?'Protect':['2800','4000'].includes(c)?'Skim':'Flex'}
   function firstEst(X){const b=BB(),D=b.setup.dep||{};let t=0;for(const c in D)t+=num(D[c].allow)||0;return Math.round(t*(1+(+b.cont||0)/100)*100)/100}
-  function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVES:0,PRIN:0};try{const E=window._E||evaluate(BOARD);const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
+  function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVE:0,PRIN:0};try{const E=window._E||evaluate(BOARD);const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
       for(const d of days){const st=E.L[d].rows.filter(r=>r.t==='STRIP').map(r=>S[r.sc]).filter(Boolean);if(st.some(s=>/NIGHT/i.test(s.dn||'')))o.NIGHT++;if(st.some(s=>/EXT/i.test(s.ie||'')))o.EXT++;
-        const locs=new Set(st.map(s=>s.loc).filter(Boolean));o.MOVES+=Math.max(0,locs.size-1);st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}o.PRIN=cast.size}catch(x){}return o}
+        const locs=new Set(st.map(s=>s.loc).filter(Boolean));o.MOVE+=Math.max(0,locs.size-1);st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}o.PRIN=cast.size}catch(x){}return o}
   function start(){mutBB(b=>{const s=b.setup;s.done=true;if(s.sched==='in'){const f=schedFacts();for(const k in f)b.g[k]=f[k]}
       const L=LN(b.cv);const C=chart();const D=s.dep||{};const nyu=(S0().school||(s.type==='student'?'NYU':''))==='NYU';
       for(const c in D){const d=D[c];for(const [code,v] of Object.entries(d.r||{})){const ac=acctOf(code);if(!ac)continue;const rows=L.A[code]=L.A[code]||[];
@@ -429,7 +431,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     lvl(l,c){lvl=l;if(l==='cat')cur=c;if(l==='acct'){curA=c;const a=acctOf(c);if(a)cur=a.cat}addAt=null;menu=null;render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
     panel(){panel=!panel;render2()},ptab(t){ptab=t;render2()},pq(v){pq=v;render2()},hl(c){hl=hl===c?null:c;render2()},
     gopen(g,o){const b=BB();const s=new Set(b.gopen||['Schedule']);if(o)s.add(g);else s.delete(g);if(canEdit()){b.gopen=[...s];saveBB(b)}},
-    gset(c,v){clearTimeout(gT);const b=BB();if(String(v).trim()==='')delete b.g[c];else{const n=num(v);if(n==null)return;b.g[c]=n}if(!canEdit())return;saveBB(b);gT=setTimeout(render2,250)},
+    gset(c,v){clearTimeout(gT);const b=BB();if(String(v).trim()==='')delete b.g[c];else if(c==='OTB')b.g[c]=/^w/i.test(v)?'Weekly':'Daily';else{const n=num(v);if(n==null)return;b.g[c]=n}if(!canEdit())return;saveBB(b);gT=setTimeout(render2,250)},
     fset(id,k,v){const b=BB();const y=payYear();b.fr[id]=b.fr[id]||{};b.fr[id][y]=Object.assign({},b.fr[id][y]||{});const n=num(v);if(n==null)delete b.fr[id][y][k];else b.fr[id][y][k]=n;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,250)},
     py(v){mutBB(b=>{const n=+v;if(!n||n<2000||n>2100)return false;b.setup.py=n},1)},
     view(k,on){view[k]=on;try{localStorage.setItem('g.bbview',JSON.stringify(view))}catch(x){}menu=null;render2()},
@@ -494,7 +496,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     dep(c,role,f,v){const b=BB();const D=b.setup.dep=b.setup.dep||{};const d=D[c]=D[c]||{r:{}};if(f==='allow'){const n=num(v);if(String(v).trim()==='')delete d.allow;else if(n!=null)d.allow=n}else{d.r[role]=Object.assign({},d.r[role]||{},{[f]:Math.max(0,parseInt(v)||0)})}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
-    BB,LN,calc,chart,acctOf,G,ev,rate,payYear,school,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
+    BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
     get tab_(){return tab},go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   window.GroveBB=api;
   load();
