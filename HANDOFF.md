@@ -923,3 +923,15 @@ Sample crew/vendor rates are fictional placeholders. FICA $184,500 cutoff, FUTA 
 
 ## Next
 Her one look at the updated canvas (35, 36a, 38) → mock the remaining screens (Expenses, Cost Report, Cash Flow & Financing, Print & Reports) → build.
+
+## Dec 6 (07:53–) — 35, 36a, 38 APPROVED as is · rates VERIFIED · built-in item list written as data
+- Arsh OK'd screens 35, 36a and 38 with no changes.
+- **Verified rates (seed these, with source + as-of date):**
+  - FICA Social Security wage base: **$184,500 for 2026, $192,300 for 2027** (SSA, announced Oct 14, 2026; federalregister.gov 2026-21796). Rate 6.2%; Medicare 1.45%, no cutoff. Cutoff follows the **pay year** of each line, so a spring 2027 shoot uses $192,300. The mocks' $184,500 is right only for 2026 pay.
+  - FUTA: 6.0% on the first $7,000, less the 5.4% credit = **0.6% net, $7,000 cutoff**. NY paid off its federal UI loan in 2025, so there's no NY credit reduction for 2025 or 2026 (Federal Register 2026-00342; Paychex 2026 list shows only CA). Re-check each November.
+  - NYC minimum wage: **$17.00/hr**, and it stays $17.00 on Jan 1, 2027 because an off-ramp condition was met (governor.ny.gov, ny.gov). Watch: the governor has proposed letting it rise with inflation from **March 1, 2027**. Not law yet; re-check before a spring 2027 shoot.
+  - NYC sales tax: **8.875%** combined (4% state + 4.5% city + 0.375% MCTD; Avalara 2026, to be confirmed against tax.ny.gov Pub 718 at build).
+- **Built-in line items = `data/budget-items.json`** (the approved list from the Dec 6 07:4x chat: her template's Accounts tab + revisions). Rules in the file's `rules` block: crew phases Prep/Shoot/Wrap/Post + 6th Day/Overtime/Kit Rental; cast Rehearsal/Fitting/Shoot + ADR/Hold/Overtime/Travel Day/Agent Fee (10% of that actor's fee items); no hard-coded quantities (only globals RW, FED, BG, SD); rates blank unless the Rate Library has one; Trucks/Vans, catered meals (Cast/Crew vs Background), festival tiers are Groups; Metropolis items live under `productionSpecifics.NYU`; 5002 uses the Loan-out 0% package; 2950/2960 → 2850/2860; typos fixed.
+  - **Room for her additions:** `userAdded` per account code. Her own items follow the built-ins in the "+" checklist and can be edited or removed in Setup. Built-ins never overwrite them.
+  - **Placements I chose (she can move them):** Set Medic 3506, Intimacy Coordinator 3507, Studio Teacher 3508 (shows only when cast has minors), Music Recording 4106, Publicity Assets 5004; Payroll Service Fee / Phones / Software under 5203.
+- NEXT: mock Expenses → Cost Report → Cash Flow & Financing (+ Daily Hot Costs) → Print & Reports on the canvas (screens 40–43), one round of feedback, then build.
