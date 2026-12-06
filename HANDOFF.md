@@ -758,10 +758,10 @@ Her answers: several audiences per reminder; "+ today only" on the Day tab; remi
 - Seen in testing, not yet raised with her: the sample Master back runs onto a third page once going home + Advance are both on (Advance table splits). Ask whether the back must stay one page (e.g. Advance moves first / drops) before changing anything.
 - (02:15–02:17) LIVE (board-v1796540600): watermark is in the FOOTER bottom left (replaces the old tag): none | closed can (small) | "Clementine Films" in italic EB Garamond, always burnt orange #bd5103 — never behind the page. Advance is OFF by default (she often leaves it out). If a sheet's back runs past one page, it's laid out again compact (tighter movement lanes and rows, Advance without Synopsis/Location); verified the sample Master back fits one page with Advance + going home. Today's Schedule cells are middle-aligned; synopsis limited by layout `synLines` (1 / 2 / 3 / Full, default 2, ends with "…"), set in Sheet Layout → Columns.
 
+- (02:25) LIVE (board-v1796541100): Today's Schedule Shots column centered. Cast table Status shows as a colored chip with the Board DOOD's exact colors (SW green #d3ead8, W yellow #ffe38a, WF pink #f3d6d8, SWF black/white, H gray #d4d4d4; D/P prefixes/suffixes stripped for color like the DOOD). Chip class is `cx-stat` — NOTE `cx-st` is the section title bar class, don't reuse it. Not screenshotted (no harness this session).
+
 ## NEXT SESSION — start here (printed call sheets, round 2)
 Read "Working rules" + "What's live", then "## Dec 6 (01:20–) — PRINTED CALL SHEETS" to the end. Code: `grove-sheets.js`.
 To do (agreed, build and push):
-1. Today's Schedule: center-align the Shots column (number of shots).
-2. Cast table: color-code the Status codes (SW / W / WF / SWF / H). Use the colors the Board's DOOD already uses for these codes if it has them; if not, ask her for colors before building.
-3. Then continue: drag/resize sections on the sheet (+ grid snapping, "room left on the front"), per-day label overrides, image section, Versions page, minor hours rule.
+1–2. DONE (Shots centered, Status chips). 3. Continue: drag/resize sections on the sheet (+ grid snapping, "room left on the front"), per-day label overrides, image section, Versions page, minor hours rule.
 Open (ask her): nothing pending from the Dec 6 call-sheet rounds.
