@@ -773,3 +773,10 @@ Read "Working rules" + "What's live", then "## Dec 6 (01:20–) — PRINTED CALL
 To do (agreed, build and push):
 1–2. DONE. 3. DONE except the Versions page (Sent / Versions). Arsh wants to move on to Budget & Books next.
 Open (ask her): nothing pending from the Dec 6 call-sheet rounds.
+
+## Dec 6 (02:54) — Arsh's next notes (AGREED, NOT BUILT — build in a fresh session)
+- **Minor rule:** her OK — a weekday counts as a school day (the assumption stands; remove "MY ASSUMPTION").
+- **Room left / Cast:** a section added from the room box (or dropped near Cast) can go ABOVE or BELOW Cast — the "front ends after Cast" rule is relaxed for added sections. If it's too big to fit above Cast: put it below, or move it to the next page. She also said "shrunk" — check with her first, since her standing rule is that nothing is ever squeezed (suggest: below Cast → next page, never shrink).
+- **Taller sections scale:** when a table section (e.g. Today's Schedule) is made taller, the table fills the height (rows grow evenly) instead of blank space under the last row. Told her it works; confirm whether text stays the same size (rows just get more room) — that's the proposal.
+- **New print report (Call Sheets):** "Today's Calls" — one report listing everyone working the day (production staff, crew, cast, day players, background) with call time and where they report (crew meet / set + address). Add to the Days page Sheets card and Print all. Follow the call sheet theme; portrait.
+- **Lined scripts (Sequencer, grove-lined.js):** underline the EXACT linked text for a shot — stop where the highlight stopped, even mid-line/mid-word. Today `shot.ln=[{a,b,t}]` stores whole lines; needs start/end character offsets (e.g. `{a,ac,b,bc,t}`), selection by text range, lined-script brackets/underlines drawn per character range, and old whole-line links kept working.
