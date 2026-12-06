@@ -964,4 +964,5 @@ Her one look at the updated canvas (35, 36a, 38) → mock the remaining screens 
   - NY DBL: employee may be charged 0.5% up to $0.60/week; employer pays the rest of an **insurance premium** (carrier quote, not a statutory %).
   - Workers' comp: insurance premium by class code (carrier quote, not a statutory %).
   - IRS mileage: **72.5¢ Jan 1–Jun 30 2026 (Notice 2026-10), 76¢ Jul 1–Dec 31 2026 (Announcement 2026-11)**. 2027 rate not announced yet (usually late Dec).
-- PROPOSED to her (awaiting OK): SUI seeded as above by pay year; DBL/PFL premium + workers' comp as Allow lines under insurance (or a flat per-person fringe she types from her quote), not as % fringes; 2027 SUI base/rate + 2027 mileage ship empty and go to Needs review until published.
+- **APPROVED (17:57):** SUI seeded as above by pay year; DBL/PFL premium + workers' comp as Allow lines under insurance (or a flat per-person fringe she types from her quote), not as % fringes; 2027 SUI base/rate + 2027 mileage ship empty and go to Needs review until published.
+- **NEXT SESSION — start here:** build step 1 (foundation) of Budget & Books, then continue steps 2–8 in order, pushing each live per the working rules.
