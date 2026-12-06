@@ -13,7 +13,7 @@
     seq:[['Shots',['Shot List','Lighting Plan','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]],
     people:[['People',['Roster','Contact List']]],
     loc:[['Locations',['Shooting Locations','Set Operations']]],
-    call:[['Plan',['Days','Reminders','Travel']]]};
+    call:[['Plan',['Days','Reminders','Travel']],['Sheets',['Sheet Layout']]]};
   const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 

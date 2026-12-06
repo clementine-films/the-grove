@@ -294,6 +294,7 @@
       const first=h.doc.settings.first;if(first){st.P.cal=Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'New York, NY',lat:40.7128,lng:-74.006,events:[],deadlines:[]},st.P.cal||{},{start:first})}
       await GroveBoard.seed(h,st,{sd:null})}
     if(window.GroveRemind)await GroveRemind.seedNew(h);
+    if(window.GroveSheets)GroveSheets.seedNew(h);
     if(sdm){try{await GroveBoard.sdLink(h,sdm.id)}catch(x){console.warn('script desk',x)}}
     if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x)}}
     hub();if(fd)GroveScript.done(fd,false)}

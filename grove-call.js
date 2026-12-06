@@ -314,6 +314,7 @@
 .cs-empty{background:#fff;border:1px solid #ddd6c9;padding:16px;font-size:13px}
 .cs-key{display:flex;gap:16px;align-items:center;margin-top:10px;font-size:12px;font-weight:700}.cs-key i{font-style:normal;display:inline-block;padding:2px 7px;border:1.5px solid #c9c0b0;font-weight:900;margin-right:5px}.cs-key i.w{border-style:dashed;font-weight:700}
 @media (max-width:1250px){.cs-wrap{flex-wrap:wrap}.cs-side{flex:1 1 100%}.cs-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cs-pbtn{display:flex;gap:6px;flex-wrap:wrap;margin:0 16px 10px}.cs-pv{border:1.5px solid #111;background:#fff;color:#111;font:700 11px Lato,sans-serif;padding:2px 7px;cursor:pointer;margin-left:4px}
 @media print{.cs-rail,.cs-side{display:none!important}}
 .cs-t th{overflow:visible}`;
   function addCss(){if(document.getElementById('csCss'))return;const s=document.createElement('style');s.id='csCss';s.textContent=css;document.head.appendChild(s)}
@@ -448,8 +449,8 @@
     // sheets
     const RS=R;const lim=more?RS.length:8;const changed=new Set(G.flatMap(g=>g.ppl));
     h+=`<div class="cs-sheets"><h3>SHEETS · ${plural(RS.length,'PERSON','PEOPLE')} WORKING</h3><p>Tick Sent once you've sent that person their sheet.${M.c.pend?` Re-ticking sends Rev ${M.c.pend}.`:''}</p>
-      ${RS.length?`<table><thead><tr><th style="width:46px">Sent</th><th>Person</th><th>Sheet</th><th></th></tr></thead><tbody>${RS.slice(0,lim).map(r=>{const s=M.c.sent[r.id];
-        return `<tr><td><button class="cs-chk ${s?'on':''}" ${dis()} aria-label="Sent to ${e(r.name)}" onclick="GroveCall.sent(${a(r.id)})">✓</button></td><td><b>${e(r.name||'Unnamed')}</b><small>${e(r.sub)}</small></td><td>${r.sheet}${s&&s.rev?` <small style="display:inline">· Rev ${s.rev}</small>`:''}</td><td>${changed.has(r.id)?'<span class="ch">Changed since sent</span>':''}</td></tr>`}).join('')}</tbody></table>
+      ${RS.length?`<div class="cs-pbtn"><button class="tv-b" onclick="GroveSheets.preview(${M.d},${a((RS.find(r=>r.sheet==='Master')||{id:'_master'}).id)})">Preview Master</button><button class="tv-b" onclick="GroveSheets.print(${M.d},'all','Call Sheets_All')">Print all sheets</button><button class="tv-b" onclick="GroveSheets.layout('Master')">Sheet Layout</button></div><table><thead><tr><th style="width:46px">Sent</th><th>Person</th><th>Sheet</th><th></th></tr></thead><tbody>${RS.slice(0,lim).map(r=>{const s=M.c.sent[r.id];
+        return `<tr><td><button class="cs-chk ${s?'on':''}" ${dis()} aria-label="Sent to ${e(r.name)}" onclick="GroveCall.sent(${a(r.id)})">✓</button></td><td><b>${e(r.name||'Unnamed')}</b><small>${e(r.sub)}</small></td><td>${r.sheet}${s&&s.rev?` <small style="display:inline">· Rev ${s.rev}</small>`:''}</td><td>${changed.has(r.id)?'<span class="ch">Changed since sent</span>':''}<button class="cs-pv" onclick="GroveSheets.preview(${M.d},${a(r.id)})">Preview</button></td></tr>`}).join('')}</tbody></table>
       ${RS.length>8?`<button class="mo" onclick="GroveCall.more()">${more?'Show fewer':`+ ${RS.length-8} more`}</button>`:''}`:`<p>No one is working this day yet.</p>`}</div>`;
     return h}
 
