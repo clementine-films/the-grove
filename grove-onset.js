@@ -1,0 +1,710 @@
+/* The Grove · Physical Production · On-Set Paperwork (agreed Dec 6, 03:36–03:48).
+   The day's packet and every on-set form, pre-filled with what The Grove knows, printable blank for set (or as fully
+   empty binder blanks), and filled in here; paper typed back in lands in the same place.
+   Records (area 'onset'):
+     os~D    one shoot day: the take log shared by Continuity and every Camera Report (a take is entered once),
+             character continuity, notes, cards / rolls & lab, sound log, equipment ticks + loss & damage,
+             location condition walkthroughs, incident reports, skins, the script supervisor's log, who fills each
+             form, packet status.
+     oscfg   production settings: cameras (each Digital or Film, Simple or Full), blank take rows per planned shot (5),
+             extra pages for unplanned shots (1), emergency roles, packet print choices, who fills each form.
+     img~id  photos (receipts, location condition), kept small like the Sequencer's images.
+   Petty cash (envelopes, receipts, mileage) is money: it lives in the sensitive part os~pc (k 'money') so only people
+   who can see budget & money read it. It is kept so it flows into Budget & Books expenses once that tool exists.
+   "Who fills it" is a label and a print line only (no access control). The DPR reads feed(d) as suggestions only. */
+(function(){
+  'use strict';
+  const H=()=>window.GroveBoard&&GroveBoard.handle();
+  const GC=()=>window.GroveCall,GP=()=>window.GrovePeople,GI=()=>window.GroveImg;
+  const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const a=v=>e(JSON.stringify(v));
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const clk=m=>m==null||m===''||isNaN(m)?'':clock(m);
+  const parseT=v=>{const T=window.GroveTravel;if(T&&T.parseT)return T.parseT(v);const x=toClock(v);return x==null?(String(v).trim()?undefined:null):x};
+  const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
+  const canEdit=()=>{const h=H();return !!h&&h.canEdit(['onset'])};
+  const dis=()=>canEdit()?'':'disabled';
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const days=()=>Object.keys(DAYS).map(Number).sort((x,y)=>x-y);
+  const money=n=>(+n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+  const isToday=d=>{const iso=(DAYS[d]||{}).iso;if(!iso)return false;const t=new Date();const p=n=>String(n).padStart(2,'0');return iso===`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`};
+
+  // ---------- the forms
+  const FORMS=[
+    ['cont','Continuity','Script Supervisor'],['cam','Camera Report','1st AC'],['snd','Sound Report','Sound Mixer'],['eq','Equipment Checklist','Producer'],
+    ['pc','Petty Cash & Receipts','Producer'],['loc','Location Condition','Producer'],['skins','Skins','2nd AD'],['ct','Contacts & Emergency','2nd AD'],
+    ['log',"Script Supervisor's Log",'Script Supervisor'],['inc','Incident Report','1st AD']];
+  const FN=k=>(FORMS.find(f=>f[0]===k)||[k,k])[1];
+  const PAGE={cont:'Continuity',cam:'Camera Reports',snd:'Sound Report',eq:'Equipment Checklist',pc:'Petty Cash',loc:'Location Condition',skins:'Skins',ct:'Contacts & Emergency',log:"Script Supervisor's Log",inc:'Incident Reports'};
+  const GUESS={cont:[/script\s*sup/i],cam:[/^1st\s*ac$|first\s*ac|1st\s*assistant\s*camera/i,/^dp$|director of photography|cinematographer/i],snd:[/sound\s*mixer|production\s*sound|^sound/i,/boom/i],
+    eq:[/^producer$/i,/producer/i],pc:[/^producer$/i,/producer/i],loc:[/location/i,/^producer$/i,/producer/i],skins:[/2nd\s*ad/i,/1st\s*ad/i],ct:[/2nd\s*ad/i,/1st\s*ad/i],log:[/script\s*sup/i],inc:[/1st\s*ad/i,/producer/i]};
+
+  // ---------- records
+  const blankDay=()=>({takes:[],chars:{},notes:'',who:{},in:{},printed:{},camh:{},cards:{},rolls:{},snd:{h:{},files:null,wish:[],by:'',t:''},
+    eq:{t:{},x:[],by:{},loss:[]},loc:{},inc:[],skins:{},log:{},logNote:''});
+  function rec(d){const h=H();const r=h&&h.get('os~'+d);return Object.assign(blankDay(),r&&r.d?clone(r.d):{})}
+  function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('os~'+d,{t:'os',ar:'onset',w:['onset'],d:o})}
+  function mut(d,fn,keep){if(!canEdit()){toast('You can view On-Set Paperwork, not change it');return}const o=rec(d);if(fn(o)===false)return;put(d,o);if(!keep)render()}
+  const defCfg=()=>({cams:[{id:'A',fmt:(typeof SEQ!=='undefined'&&SEQ.t&&SEQ.t.fmt==='Film')?'Film':'Digital',lvl:'simple'}],tk:5,xp:1,who:{},er:{steward:'',kit:'',school:''},pk:{},snd:{rec:'',rate:''}});
+  function cfg(){const h=H();const r=h&&h.get('oscfg');const c=Object.assign(defCfg(),r&&r.d?clone(r.d):{});if(!c.cams.length)c.cams=defCfg().cams;return c}
+  function putCfg(c){const h=H();if(h&&canEdit())h.put('oscfg',{t:'oscfg',ar:'onset',w:['onset'],d:c})}
+  function mutCfg(fn){if(!canEdit())return;const c=cfg();if(fn(c)===false)return;putCfg(c);render()}
+  // petty cash (sensitive: budget & money)
+  const pcCan=k=>{const h=H();return !!h&&h.sensCan('money',k||'v')};
+  function pc(){const h=H();const o=(h&&h.sens('os~pc'))||{};return Object.assign({env:[],rc:[],rate:''},clone(o))}
+  function mutPC(fn){const h=H();if(!h||!pcCan('e')){toast('Petty cash is for people who can edit budget & money');return}const o=pc();if(fn(o)===false)return;h.sensPut('os~pc','money',o);render()}
+
+  // ---------- what The Grove knows about the day
+  function M(d){try{return GC()?GC().model(d):null}catch(x){return null}}
+  const seqd=d=>!!(SEQ.days&&SEQ.days[d]&&(SEQ.days[d].rows||[]).some(r=>r.t==='SHOT'&&SEQ.shots[r.id]));
+  function planned(d){if(!seqd(d))return [];let C;try{C=seqCalc(d)}catch(x){return []}
+    return C.rows.filter(o=>o.sh&&!o.missing).map(o=>({id:o.r.id,sh:o.sh,start:o.start}))}
+  const typeTxt=sh=>(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean).join(' / ');
+  const shotLine=sh=>[`Sc ${sh.sc} / ${sh.sc}${sh.sh}`,typeTxt(sh),sh.lens,sh.act].filter(x=>String(x||'').trim()).join(' · ');
+  function crewOn(d){const m=M(d);return m?m.crew.filter(x=>!x.off):[]}
+  function people(){return GP()&&GP().crewRoles?GP().crewRoles():[]}
+  function guessWho(d,f){const L=crewOn(d).length?crewOn(d):people().map(x=>({id:x.p.id,name:GP().nameOf(x.p),titles:[x.r.title||'']}));
+    for(const re of GUESS[f]||[]){const x=L.find(p=>(p.titles||[p.title||'']).some(t=>re.test(String(t||'').trim())));if(x)return x.id}return ''}
+  function whoId(d,f){const o=rec(d);return o.who[f]||cfg().who[f]||guessWho(d,f)}
+  function nameOfId(id){if(!id)return '';const h=H();const r=h&&h.get(id);return r&&r.d&&GP()?GP().nameOf(r.d):''}
+  function titleOf(d,id){const x=crewOn(d).find(p=>p.id===id);return x?x.title:''}
+  const whoLine=(d,f)=>{const id=whoId(d,f);const n=nameOfId(id);return n?`${titleOf(d,id)?titleOf(d,id)+' · ':''}${n}`:''};
+  function locsOf(d){const m=M(d);if(m&&m.locs.length)return m.locs.map(x=>x.n);const out=[];for(const p of planned(d)){const n=(S[p.sh.sc]||{}).loc;if(n&&!out.includes(n))out.push(n)}return out}
+  function scenesOf(d){const m=M(d);const L=[];if(m)m.scenes.forEach(r=>{if(!L.includes(String(r.sc)))L.push(String(r.sc))});
+    planned(d).forEach(p=>{if(!L.includes(String(p.sh.sc)))L.push(String(p.sh.sc))});rec(d).takes.forEach(t=>{if(t.sc&&!L.includes(String(t.sc)))L.push(String(t.sc))});return L}
+  const runMult=sc=>{const s=S[sc]||{};const r=s.run&&P.run?P.run[s.run]:null;return r||1};
+  const mmss=sec=>{if(sec==null||isNaN(sec))return '';sec=Math.round(sec);return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`};
+  const parseMS=v=>{v=String(v||'').trim();if(!v)return null;const m=v.match(/^(\d+)(?::(\d{1,2}))?$/);if(!m)return undefined;return (+m[1])*60+(+(m[2]||0))};
+  const head=()=>{const h=H();const r=h&&h.get('cslay');const L=(r&&r.d)||{};return {co:String(L.company||'').trim(),prog:String(L.program||'').trim()}};
+  const title=()=>(typeof PROD!=='undefined'&&PROD&&PROD.title)||'Untitled production';
+
+  // ---------- takes (one log for Continuity and every Camera Report)
+  function blocks(d){const o=rec(d);const out=[];
+    for(const p of planned(d))out.push({key:p.id,sid:p.id,sh:p.sh,sc:String(p.sh.sc),name:String(p.sh.sh),takes:o.takes.filter(t=>t.s===p.id).sort((x,y)=>x.n-y.n),plan:true});
+    const un=new Map();for(const t of o.takes){if(t.s&&out.some(b=>b.sid===t.s))continue;const k='u:'+t.sc+'|'+t.sh;if(!un.has(k))un.set(k,{key:k,sid:'',sh:null,sc:String(t.sc||''),name:String(t.sh||''),takes:[],plan:false});un.get(k).takes.push(t)}
+    for(const b of un.values()){b.takes.sort((x,y)=>x.n-y.n);out.push(b)}return out}
+  const camIds=()=>cfg().cams.map(c=>c.id);
+  function newTake(o,b,n,prev){const c=camIds();const t={id:nid(),s:b.sid||'',sc:b.sc,sh:b.name,n,c:false,t:null,fr:'',act:'',dir:'',note:'',cams:prev?prev.cams.slice():c.slice(),cm:{}};
+    if(prev)for(const k of t.cams){const p=(prev.cm||{})[k]||{};t.cm[k]={card:p.card||'',lens:p.lens||'',stop:p.stop||'',filt:p.filt||'',iso:p.iso||'',shut:p.shut||''}}
+    else{// a camera's card or roll carries on from its last take of the day
+      for(const k of t.cams){const last=o.takes.filter(x=>(x.cams||[]).includes(k)&&(x.cm||{})[k]&&x.cm[k].card).pop();t.cm[k]={card:last?last.cm[k].card:''}}}
+    o.takes.push(t);return t}
+  function findBlock(d,key){return blocks(d).find(b=>b.key===key)}
+
+  // ---------- feeds (suggestions only; the DPR decides)
+  function logRows(d){const o=rec(d);const P_=planned(d);const B=blocks(d);
+    return scenesOf(d).map(sc=>{const pl=P_.filter(p=>String(p.sh.sc)===sc);const bl=B.filter(b=>b.sc===sc);const tk=bl.flatMap(b=>b.takes);
+      const setups=bl.filter(b=>b.takes.length).length;const circ=tk.filter(t=>t.c).length;
+      const allDone=pl.length&&pl.every(p=>{const b=bl.find(x=>x.sid===p.id);return b&&b.takes.some(t=>t.c)});
+      const sug=!tk.length?'Not shot':allDone||(!pl.length&&circ)?'Complete':'Part';const L=o.log[sc]||{};const st=L.st||sug;
+      const e8=(S[sc]||{}).e8||0;const pgS=st==='Complete'?e8:st==='Not shot'?0:null;const pg=L.pg!=null?L.pg:pgS;
+      const rtS=Math.round(e8/8*60*runMult(sc));const rt=L.rt!=null?L.rt:(st==='Complete'?rtS:null);
+      return {sc,pl:pl.length,setups,takes:tk.length,circ,sug,st,stT:!!L.st,e8,pg,pgT:L.pg!=null,rt,rtS,rtT:L.rt!=null}})}
+  function feed(d){const o=rec(d);const B=blocks(d);const tk=o.takes;const rows=logRows(d);const c=cfg();
+    const cards=[];for(const cm of c.cams)for(const n of usedCards(o,cm.id)){const x=((o.cards[cm.id]||{})[n])||{};cards.push({cam:cm.id,fmt:cm.fmt,n,chk:!!x.chk,d1:!!x.d1,d2:!!x.d2,gb:x.gb||''})}
+    const times=tk.map(t=>t.t).filter(t=>t!=null);const snd=sound(d,o);const files=snd.files.filter(f=>String(f.f||'').trim());const rt=snd.files.filter(f=>f.type==='RT');
+    const eqI=eqItems(d,o);const ticked=eqI.filter(i=>(o.eq.t[i.k]||{}).w).length;
+    return {complete:rows.filter(r=>r.st==='Complete').map(r=>r.sc),part:rows.filter(r=>r.st==='Part').map(r=>r.sc),notShot:rows.filter(r=>r.st==='Not shot').map(r=>r.sc),
+      rows,setups:B.filter(b=>b.takes.length).length,plannedSetups:B.filter(b=>b.plan).length,takes:tk.length,circled:tk.filter(t=>t.c).length,
+      first:times.length?Math.min(...times):null,last:times.length?Math.max(...times):null,cards,files:files.length,
+      rtGot:rt.filter(f=>String(f.f||'').trim()).length,rtAll:rt.length,eqTicked:ticked,eqAll:eqI.length,loss:o.eq.loss.filter(x=>String(x.item||'').trim()),
+      rolls:c.cams.filter(cm=>cm.fmt==='Film').flatMap(cm=>usedCards(o,cm.id).map(n=>Object.assign({cam:cm.id,n},(o.rolls[cm.id]||{})[n]||{}))),
+      screen:rows.reduce((s,r)=>s+(r.rt||0),0),
+      fileRange:files.length?`${files[0].f}–${files.at(-1).f}`:''}}
+  function usedCards(o,cam){const L=[];for(const t of o.takes){if(!(t.cams||[]).includes(cam))continue;const n=String(((t.cm||{})[cam]||{}).card||'').trim();if(n&&!L.includes(n))L.push(n)}
+    for(const n of Object.keys(o.cards[cam]||{}).concat(Object.keys(o.rolls[cam]||{})))if(!L.includes(n)&&String(n).trim())L.push(n);return L}
+
+  // ---------- sound: room tone pre-listed per location
+  function sound(d,o){o=o||rec(d);const s=o.snd||{};let files=Array.isArray(s.files)?s.files:null;
+    if(!files)files=locsOf(d).map(n=>({id:'rt:'+n,f:'',sc:'',type:'RT',desc:`Room tone · ${n}`,mic:'',len:'',circ:false,note:''}));
+    return Object.assign({h:{},wish:[],by:'',t:''},s,{files})}
+
+  // ---------- equipment: the Sequencer's Equipment, in her checklist's groups
+  const EQG=['CAMERA','LENSES & FILTERS','SUPPORT','GRIP & ELECTRIC','SOUND','POWER','SFX','VIDEO VILLAGE','SAFETY','PRODUCTION'];
+  function eqGroup(it){const n=String(it.name||'');if(/battery|v-?lock|stinger|extension|generator|power|distro|cable|cord/i.test(n))return 'POWER';
+    if(it.dept==='Camera'){if(/lens|\d\s*mm\b|filter|\bnd\b|polar|diopter|matte box/i.test(n))return 'LENSES & FILTERS';if(/sticks|legs|hi-?hat|slider|dolly|gimbal|steadicam|jib|crane|tripod|rig\b|mount|easy ?rig|apple box|shoulder/i.test(n))return 'SUPPORT';return 'CAMERA'}
+    if(it.dept==='Grip'||it.dept==='Electric')return 'GRIP & ELECTRIC';if(it.dept==='Sound')return 'SOUND';if(it.dept==='SFX')return 'SFX';if(it.dept==='Video Village')return 'VIDEO VILLAGE';return 'PRODUCTION'}
+  function eqItems(d,o){o=o||rec(d);const out=[];const G=(SEQ.gear&&SEQ.gear.items)||{};
+    for(const [id,it] of Object.entries(G)){if(it.hide)continue;const dd=it.days||{};const onDay=Object.keys(dd).length?(+dd[d]||0):(+it.q||1);if(!onDay)continue;out.push({k:'g:'+id,name:it.name,q:onDay,g:eqGroup(it)})}
+    for(const x of o.eq.x||[])out.push({k:'x:'+x.id,name:x.name,q:x.q||1,g:x.g||'PRODUCTION',x:true});
+    return out.sort((p,q)=>EQG.indexOf(p.g)-EQG.indexOf(q.g)||String(p.name).localeCompare(String(q.name)))}
+
+  // ---------- skins: the day's background and stand-ins, grouped by role
+  function skinGroups(d){const m=M(d);const out=[];if(!m)return out;
+    for(const b of m.bg||[]){const q=Math.max(0,parseInt(b.qty,10)||0);out.push({k:'bg:'+(b.desc||'Background')+':'+b.i,role:b.desc||'Background',n:q||1,call:b.call,scs:b.scs})}
+    const st={};for(const r of m.scenes)for(const id of (S[r.sc]||{}).els||[]){const x=EL[id];if(x&&/stand.?in/i.test(x.name||'')){const s=st[x.name]||(st[x.name]={scs:[],first:r.start});if(!s.scs.includes(r.lab))s.scs.push(r.lab);s.first=Math.min(s.first,r.start)}}
+    for(const [nm,s] of Object.entries(st))out.push({k:'si:'+nm,role:nm,n:1,call:Math.floor((s.first-(P.prep||0))/15)*15,scs:s.scs.join(', ')});return out}
+
+  // ---------- packet status
+  function count(d,f,o){o=o||rec(d);switch(f){
+    case 'cont':return o.takes.filter(t=>t.t!=null||t.c||t.fr||t.act||t.dir||t.note).length+Object.keys(o.chars).length+(o.notes?1:0);
+    case 'cam':return o.takes.filter(t=>Object.values(t.cm||{}).some(v=>Object.values(v||{}).some(Boolean))).length;
+    case 'snd':return sound(d,o).files.filter(f=>String(f.f||'').trim()).length+(o.snd.wish||[]).length;
+    case 'eq':return Object.keys(o.eq.t).length+o.eq.loss.length;
+    case 'pc':return pc().rc.filter(r=>+r.d===+d).length;
+    case 'loc':return Object.values(o.loc).reduce((s,x)=>s+(x.rooms||[]).length,0);
+    case 'skins':return Object.values(o.skins).reduce((s,g)=>s+(g.rows||[]).filter(r=>r&&(r.n||r.in)).length,0);
+    case 'log':return Object.keys(o.log).length+(o.logNote?1:0);
+    case 'inc':return o.inc.length;default:return 0}}
+  function status(d,f,o){o=o||rec(d);if(o.in[f])return ['Back in','ok'];const n=count(d,f,o);if(n)return ['In progress','pr'];if(o.printed[f])return ['Printed',''];return ['Blank','']}
+
+  // ---------- focus keeper: typing then tabbing on keeps your place after the page redraws
+  let fk=null,remap=null;
+  function keepFocus(){const x=document.activeElement;if(x&&x.dataset&&x.dataset.k){fk={k:x.dataset.k,s:x.selectionStart,e:x.selectionEnd};if(remap&&fk.k.startsWith(remap.from+':'))fk.k=remap.to+fk.k.slice(remap.from.length)}remap=null}
+  function restoreFocus(){if(!fk)return;const x=document.querySelector(`[data-k="${CSS.escape(fk.k)}"]`);if(x){x.focus();try{if(fk.s!=null)x.setSelectionRange(fk.s,fk.e)}catch(er){}}fk=null}
+
+  // ---------- page shell
+  let day=null,camSel=null,locSel=null,incSel=null,pcAll=false,unSc='',unSh='';
+  function dayOk(){const ks=days();if(!ks.includes(day)){const t=ks.find(isToday);day=t!=null?t:ks[0]}return ks.length}
+  function chips(){return `<div class="os-days">${days().map(k=>`<button class="${k===day?'on':''}" onclick="GroveOnset.day(${k})">Day ${k}<small>${e((DAYS[k]||{}).date||'')}</small></button>`).join('')}</div>`}
+  function whoSel(f){const L=crewOn(day);const id=whoId(day,f);const ids=L.map(x=>x.id);
+    const all=ids.includes(id)||!id?L:L.concat([{id,name:nameOfId(id)||'Someone',title:''}]);
+    return `<label class="os-who">Who fills it<select ${dis()} onchange="GroveOnset.who('${f}',this.value)"><option value="">Not set</option>${all.map(x=>`<option value="${e(x.id)}" ${x.id===id?'selected':''}>${e(x.name)}${x.title?' · '+e(x.title):''}</option>`).join('')}</select></label>`}
+  function top(name,f,btns){const dt=DAYS[day]||{};const L=locsOf(day);
+    return `<div class="os-top"><div><h1>${e(name)} · Day ${day}</h1><div class="os-sub">${e(dt.date||'')}${L.length?' · '+e(L.join(', ')):''}</div></div>${f?whoSel(f):''}<div class="os-sp">${btns||''}</div></div>${chips()}`}
+  const pbtn=(f,lab,how)=>`<button class="os-b" onclick="GroveOnset.print('${f}','${how||'blank'}')">${lab}</button>`;
+  const printBtns=f=>pbtn(f,'Print blank for the day','blank')+pbtn(f,'Print filled in','filled');
+  const inp=(k,v,fn,o)=>{o=o||{};return `<input data-k="${e(k)}" class="${o.cls||''}" ${dis()} value="${e(v??'')}" ${o.ph?`placeholder="${e(o.ph)}"`:''} ${o.w?`style="width:${o.w}"`:''} aria-label="${e(o.label||k)}" onchange="${fn}" ${o.key?`onkeydown="${o.key}"`:''}>`};
+  const tick=(on,fn,label)=>`<button class="os-tk ${on?'on':''}" ${dis()} aria-label="${e(label||'Tick')}" aria-pressed="${on?'true':'false'}" onclick="${fn}">${on?'✓':''}</button>`;
+  const empty=t=>`<div class="os-empty">${t}</div>`;
+  const D=()=>day;
+
+  // ---------- The day's packet
+  const PRE={cont:d=>{const n=planned(d).length;return n?`${plural(n,'planned shot')} from the Sequencer`:'Not sequenced yet: shots typed in'},
+    cam:()=>cfg().cams.map(c=>`${c.id} cam · ${c.fmt}`).join(' · '),snd:d=>{const n=locsOf(d).length;return n?`Room tone for ${plural(n,'location')} pre-listed`:'File log'},
+    eq:d=>{const n=eqItems(d).length;return n?`${plural(n,'item')} from the Sequencer's Equipment`:'Blank groups'},pc:()=>{const p=pc();return p.env.length?`${plural(p.env.length,'envelope')}`:'Envelopes and receipts'},
+    loc:d=>locsOf(d).join(', ')||'No location yet',skins:d=>skinGroups(d).map(g=>`${g.n} ${g.role}`).join(' · '),ct:()=>'Built from People + Locations',log:()=>'Built from Continuity',inc:()=>''};
+  const GIVES={cont:'Scenes, setups, takes, circled, first shot',cam:'Cards / rolls, backups',snd:'Files, room tone',eq:'Missing / damaged items',pc:'Spent today (not on the DPR)',loc:'Damage noted',skins:'Background in / out',ct:'',log:'Scenes completed, pages, screen time',inc:'Incidents'};
+  function packetForms(d){return FORMS.filter(f=>f[0]!=='inc'&&(f[0]!=='skins'||skinGroups(d).length)&&(f[0]!=='pc'||pcCan()))}
+  function pk(f){const c=cfg();const x=c.pk[f]||{};const on=x.on!=null?x.on:f!=='pc';const n=x.n!=null?x.n:1;return {on,n}}
+  function packetHTML(){const d=day;const o=rec(d);const m=M(d);const F=feed(d);const L=locsOf(d);
+    const rows=packetForms(d).map(([k,n])=>{const [st,cls]=status(d,k,o);const w=whoLine(d,k);
+      return `<tr><td><b><a onclick="GroveOnset.go('${k}')">${e(n)}</a></b>${k==='cont'?'<i class="os-imp">Most important</i>':''}<small>${w?e(w):'Who fills it: not set'}</small></td>
+        <td><span class="os-st ${cls}">${st}</span>${k!=='ct'&&k!=='log'?`<button class="os-lk" ${dis()} onclick="GroveOnset.backIn('${k}')">${o.in[k]?'Undo back in':'Mark back in'}</button>`:''}</td><td>${e(PRE[k](d))}</td><td>${e(GIVES[k])}</td>
+        <td class="r">${k==='log'?'':pbtn(k,'Print blank')} <button class="os-b o" onclick="GroveOnset.go('${k}')">Open</button></td></tr>`}).join('');
+    const inc=o.inc.length?`<b>${plural(o.inc.length,'incident')} reported today.</b> <a onclick="GroveOnset.go('inc')">Open</a>`:`The Incident Report isn't in the packet; it opens only when something happens. <a onclick="GroveOnset.newInc()">Report an incident</a>`;
+    const miss=missing(d,o,F);
+    const pr=packetForms(d).filter(f=>f[0]!=='log').map(([k,n])=>{const p=pk(k);const each=k==='cam'?cfg().cams.length:k==='loc'?Math.max(1,L.length):1;
+      return `<label class="os-pk"><input type="checkbox" ${p.on?'checked':''} onchange="GroveOnset.pk('${k}','on',this.checked)"> <b>${e(n)}</b><span>×</span><input type="number" min="1" max="20" value="${p.n}" onchange="GroveOnset.pk('${k}','n',this.value)" aria-label="Copies of ${e(n)}">${each>1?`<i>each, ${each} ${k==='cam'?'cameras':'locations'}</i>`:''}${k==='pc'?'<i>producer only</i>':''}</label>`}).join('');
+    return `${top("The day's packet",'',`<button class="os-b" onclick="GroveOnset.binder()">Blank forms for the binder</button>`)}
+      <p class="os-lead">${m?`Crew call ${e(clk(m.crewCall))} · `:''}Every form for the day, already filled with what The Grove knows. Print them blank for set or fill them here; paper typed back in lands in the same place.</p>
+      <table class="os-t os-pkt"><thead><tr><th>Form · who fills it</th><th>Status</th><th>Pre-filled with</th><th>Gives the DPR</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="os-note">${inc}</div>
+      <div class="os-grid3"><div class="os-card"><h3>Print the packet</h3>${pr}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button></div></div>
+        <div class="os-card dk"><h3>Feeds the DPR · Day ${d}</h3>${feedHTML(F)}<p class="os-fine">Your DPR answers stay the source of truth; these only suggest.</p><button class="os-b" onclick="GroveShell.tool('dpr','Daily Reports')">Open the DPR</button></div>
+        <div class="os-card"><h3>Still missing before wrap</h3>${miss.length?miss.map(x=>`<div class="os-miss">${e(x)}</div>`).join(''):'<div class="os-ok">Nothing flagged yet.</div>'}</div></div>
+      <div class="os-card"><h3>Blank forms to bring</h3><p>Your own release and location-agreement blanks come from Clearances &amp; Releases once your templates are in. The Grove never writes legal forms.</p></div>`}
+  function feedHTML(F){const L=[];
+    if(F.complete.length||F.part.length)L.push(`Scenes completed: <b>${e(F.complete.join(', ')||'none')}</b>${F.part.length?` (${e(F.part.join(', '))} in progress)`:''}`);
+    L.push(`Setups: <b>${F.setups}</b>${F.plannedSetups?` of ${F.plannedSetups} planned`:''} · Takes <b>${F.takes}</b>, circled <b>${F.circled}</b>`);
+    if(F.cards.length)L.push(`${F.cards.some(c=>c.fmt==='Film')?'Rolls / cards':'Cards'}: <b>${e(F.cards.map(c=>c.n).join(', '))}</b> · checked ${F.cards.filter(c=>c.chk).length} of ${F.cards.length}`);
+    L.push(`Sound files: <b>${F.files}</b>${F.rtAll?` · room tone ${F.rtGot} of ${F.rtAll}`:''}`);
+    if(F.first!=null)L.push(`First take <b>${e(clk(F.first))}</b>`);
+    if(F.loss.length)L.push(`Loss &amp; damage: <b>${plural(F.loss.length,'item')}</b>`);
+    return L.map(x=>`<div class="os-fd">${x}</div>`).join('')}
+  function missing(d,o,F){const out=[];
+    for(const f of sound(d,o).files)if(f.type==='RT'&&!String(f.f||'').trim())out.push(`Room tone · ${String(f.desc||'').replace(/^Room tone · /,'')}`);
+    for(const n of locsOf(d)){const x=o.loc[n];if(x&&(x.rooms||[]).length&&(x.rooms||[]).some(r=>r.b||r.bp)&&!(x.rooms||[]).some(r=>r.a||r.ap))out.push(`Location Condition · after walkthrough, ${n}`);
+      const l=LOCS[n]||{};if(l.rel&&l.rel!=='Signed')out.push(`Location release · ${n} (${l.rel})`)}
+    const unchk=F.cards.filter(c=>c.fmt!=='Film'&&!c.chk);if(unchk.length)out.push(`Cards not checked · ${unchk.map(c=>c.n).join(', ')}`);
+    const unc=F.rolls.filter(r=>!r.can);if(unc.length)out.push(`Rolls not canned & labeled · ${unc.map(r=>r.n).join(', ')}`);
+    if(F.eqAll&&F.eqTicked<F.eqAll&&Object.keys(o.eq.t).length)out.push(`Equipment · ${F.eqAll-F.eqTicked} of ${F.eqAll} not ticked at wrap`);
+    if(o.takes.length){const nb=blocks(d).filter(b=>b.plan&&!b.takes.length);if(nb.length)out.push(`${plural(nb.length,'planned shot')} with no takes logged`)}
+    for(const g of skinGroups(d)){const s=(o.skins[g.k]||{}).rows||[];const inN=s.filter(r=>r&&r.in).length;const outN=s.filter(r=>r&&r.in&&r.out!=null).length;if(inN&&outN<inN)out.push(`Skins · ${inN-outN} ${g.role} without an out time`)}
+    return out}
+
+  // ---------- Continuity
+  function contHTML(){const d=day;const o=rec(d);const B=blocks(d);const cams=cfg().cams;const multi=cams.length>1;
+    const row=(b,t,i,virt)=>{const key=b.key;const tid=virt?'v:'+key:t.id;const fn=k=>`GroveOnset.tk(${a(key)},${a(tid)},'${k}',this.value)`;const sug=b.sh?[b.sh.lens,typeTxt(b.sh)].filter(Boolean).join(' '):'';
+      const kd=`GroveOnset.key(event,${a(key)},${a(tid)})`;
+      return `<tr><td class="os-tn"><button class="os-circ ${t&&t.c?'on':''}" ${dis()} title="Circle this take" onclick="GroveOnset.tk(${a(key)},${a(tid)},'c')">${t?t.n:1}</button></td>
+        <td>${inp(tid+':t',t&&t.t!=null?clk(t.t):'',fn('t'),{w:'78px',label:'Time',key:kd})}</td>
+        ${multi?`<td class="os-cams">${cams.map(c=>`<button class="os-cm ${(t?t.cams:cams.map(x=>x.id)).includes(c.id)?'on':''}" ${dis()} onclick="GroveOnset.tk(${a(key)},${a(tid)},'cam','${c.id}')">${c.id}</button>`).join('')}</td>`:''}
+        <td>${inp(tid+':fr',t?t.fr:'',fn('fr'),{ph:sug,label:'Lens / framing',key:kd})}</td><td>${inp(tid+':act',t?t.act:'',fn('act'),{label:'Action covered',key:kd})}</td>
+        <td>${inp(tid+':dir',t?t.dir:'',fn('dir'),{w:'110px',label:'Screen direction / eyeline',key:kd})}</td><td>${inp(tid+':note',t?t.note:'',fn('note'),{label:'Continuity notes',key:kd})}</td>
+        <td class="os-x">${t&&!virt&&canEdit()?`<button title="Remove this take" aria-label="Remove take" onclick="GroveOnset.tkDel(${a(t.id)})">×</button>`:''}</td></tr>`};
+    let h=top('Continuity','cont',printBtns('cont'));
+    h+=`<p class="os-lead">${B.some(b=>b.plan)?'Planned shots come in from the Sequencer in shooting order.':'This day isn’t sequenced yet: add each shot as it’s rolled.'} Click a take number to circle it. Return on the last take adds the next. Note screen direction and eyelines on every setup.</p>`;
+    h+=`<table class="os-t os-log"><thead><tr><th style="width:54px">Take</th><th style="width:88px">Time</th>${multi?'<th style="width:'+(cams.length*30+10)+'px">Cam</th>':''}<th>Lens / Framing</th><th>Action covered</th><th style="width:120px">Screen dir / Eyeline</th><th>Continuity notes</th><th style="width:26px"></th></tr></thead>`;
+    for(const b of B){h+=`<tbody><tr class="os-bh"><td colspan="${multi?8:7}"><b>Sc ${e(b.sc)} / ${e(b.sc+b.name)}</b>${b.sh?` · ${e([typeTxt(b.sh),b.sh.lens,b.sh.act].filter(Boolean).join(' · '))}`:' · <i>unplanned</i>'}<button class="os-add" ${dis()} onclick="GroveOnset.addTake(${a(b.key)})">+ Take</button></td></tr>`;
+      h+=b.takes.length?b.takes.map((t,i)=>row(b,t,i)).join(''):row(b,null,0,true);h+='</tbody>'}
+    h+=`</table><div class="os-unpl"><b>Unplanned shot</b> Sc ${inp('un:sc',unSc,"GroveOnset.un('sc',this.value)",{w:'64px',label:'Scene'})} Shot ${inp('un:sh',unSh,"GroveOnset.un('sh',this.value)",{w:'64px',label:'Shot'})}<button class="os-b" ${dis()} onclick="GroveOnset.addUn()">Add shot</button></div>`;
+    // character continuity
+    const m=M(d);const ch=[];if(m)for(const r of m.scenes)for(const k of r.cast||[]){const c=CAST[k];if(c)ch.push({key:`${r.sc}|${c.ch}`,sc:String(r.sc),ch:c.ch})}
+    for(const k of Object.keys(o.chars))if(!ch.some(x=>x.key===k)){const [sc,c]=k.split('|');ch.push({key:k,sc,ch:c})}
+    const seen=new Set();const CH=ch.filter(x=>!seen.has(x.key)&&seen.add(x.key));
+    h+=`<h2 class="os-h2">Character continuity</h2><p class="os-lead">State at the end of each scene; photograph before the company moves.</p>${CH.length?`<table class="os-t"><thead><tr><th style="width:12%">Character</th><th style="width:6%">Sc</th><th>Wardrobe</th><th>Hair / Makeup</th><th style="width:9%">Wet / Dry</th><th>Props in hand</th><th style="width:9%">Photo #</th></tr></thead><tbody>${CH.map(x=>{const v=o.chars[x.key]||{};const f=k=>`GroveOnset.ch(${a(x.key)},'${k}',this.value)`;
+      return `<tr><td><b>${e(x.ch)}</b></td><td>${e(x.sc)}</td><td>${inp(x.key+':w',v.ward,f('ward'),{label:'Wardrobe'})}</td><td>${inp(x.key+':h',v.hair,f('hair'),{label:'Hair and makeup'})}</td><td>${inp(x.key+':wd',v.wet,f('wet'),{label:'Wet or dry'})}</td><td>${inp(x.key+':p',v.props,f('props'),{label:'Props in hand'})}</td><td>${inp(x.key+':ph',v.photo,f('photo'),{label:'Photo number'})}</td></tr>`}).join('')}</tbody></table>`:empty('No cast on this day’s scenes.')}`;
+    h+=`<h2 class="os-h2">Notes</h2><textarea class="os-ta" data-k="notes" ${dis()} placeholder="Set dressing, props on set, light / weather changes, notes for the editor" onchange="GroveOnset.set('notes',this.value)">${e(o.notes)}</textarea>`;
+    return h}
+
+  // ---------- Camera Reports
+  function camHTML(){const d=day;const o=rec(d);const C=cfg().cams;if(!C.some(c=>c.id===camSel))camSel=C[0].id;const cm=C.find(c=>c.id===camSel);const film=cm.fmt==='Film',full=cm.lvl==='full';
+    const hh=o.camh[cm.id]||{};const hf=(k,l,w)=>`<label class="os-f"><span>${l}</span>${inp('ch:'+k,hh[k],`GroveOnset.camH('${cm.id}','${k}',this.value)`,{w,label:l})}</label>`;
+    let h=top('Camera Report','cam',printBtns('cam'));
+    h+=`<div class="os-tabs">${C.map(c=>`<button class="${c.id===camSel?'on':''}" onclick="GroveOnset.cam('${c.id}')">${c.id} cam · ${c.fmt}</button>`).join('')}<a onclick="GroveOnset.goPage('Paperwork Setup')">Cameras and report level: Paperwork Setup</a></div>`;
+    h+=`<div class="os-hf">${film?hf('roll','Roll #','80px')+hf('mag','Mag #','80px')+hf('stock','Stock / Emulsion #','150px')+hf('asa','ASA / EI','70px'):''}${hf('body','Camera','140px')}${hf('fps','Frame rate','70px')}${!film&&full?hf('codec','Codec / Res.','140px'):''}</div>`;
+    const ks=['card','lens','stop'].concat(full?(film?['filt','c0','c1','ft']:['filt','iso','shut']):[]).concat(['note']);
+    const LB={card:film?'Roll':'Card',lens:'Lens (mm)',stop:'T-Stop',filt:'Filter',iso:'ISO / WB',shut:'FPS / Shutter',c0:'Counter start',c1:'Counter end',ft:'Footage',note:'Notes'};
+    const B=blocks(d).map(b=>Object.assign({},b,{takes:b.takes.filter(t=>(t.cams||[]).includes(cm.id))})).filter(b=>b.takes.length);
+    h+=B.length?`<table class="os-t os-log"><thead><tr><th style="width:52px">Sc</th><th style="width:60px">Shot</th><th style="width:54px">Take</th>${ks.map(k=>`<th>${LB[k]}</th>`).join('')}</tr></thead><tbody>${B.map(b=>b.takes.map(t=>{const v=(t.cm||{})[cm.id]||{};
+      return `<tr><td>${e(b.sc)}</td><td><b>${e(b.sc+b.name)}</b></td><td class="os-tn"><button class="os-circ ${t.c?'on':''}" ${dis()} title="Circle this take" onclick="GroveOnset.tk(${a(b.key)},${a(t.id)},'c')">${t.n}</button></td>${ks.map(k=>`<td>${inp(t.id+':'+cm.id+':'+k,v[k],`GroveOnset.cm(${a(t.id)},'${cm.id}','${k}',this.value)`,{ph:k==='lens'&&b.sh?b.sh.lens:'',label:LB[k]})}</td>`).join('')}</tr>`}).join('')).join('')}</tbody></table>`
+      :empty(`No takes for ${cm.id} cam yet. Takes are typed once in Continuity${cfg().cams.length>1?' (tick which cameras rolled)':''} and appear here.`);
+    // Cards (digital) or Rolls & Lab (film)
+    const used=usedCards(o,cm.id);
+    if(!film){const X=o.cards[cm.id]||{};h+=`<h2 class="os-h2">Cards</h2>${used.length?`<table class="os-t"><thead><tr><th>Card</th><th style="width:70px">GB</th><th style="width:70px">Drive 1</th><th style="width:70px">Drive 2</th><th style="width:70px">Checked</th><th>By</th><th style="width:90px">Time</th><th style="width:90px">Cleared to reuse</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.card('${cm.id}',${a(n)},'${k}'`;
+      return `<tr><td><b>${e(n)}</b></td><td>${inp('cd:'+n+':gb',x.gb,f('gb')+',this.value)',{label:'Gigabytes'})}</td><td>${tick(x.d1,f('d1')+')','Drive 1')}</td><td>${tick(x.d2,f('d2')+')','Drive 2')}</td><td>${tick(x.chk,f('chk')+')','Checked')}</td><td>${inp('cd:'+n+':by',x.by,f('by')+',this.value)',{label:'Checked by'})}</td><td>${inp('cd:'+n+':t',x.t!=null?clk(x.t):'',f('t')+',this.value)',{label:'Time'})}</td><td>${tick(x.clr,f('clr')+')','Cleared to reuse')}</td></tr>`}).join('')}</tbody></table>`:empty('Card names come from the takes: type a card on a take and it shows here.')}`}
+    else{const X=o.rolls[cm.id]||{};h+=`<h2 class="os-h2">Rolls &amp; Lab</h2>${used.length?`<table class="os-t"><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good ft</th><th>NG ft</th><th>Waste ft</th><th>Short end ft</th><th>Canned &amp; labeled</th><th>Sent to lab · when / by</th><th>Lab received</th><th>Scans back</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.roll('${cm.id}',${a(n)},'${k}'`;const i=(k,l)=>inp('rl:'+n+':'+k,x[k],f(k)+',this.value)',{label:l});
+      return `<tr><td><b>${e(n)}</b></td><td>${i('mag','Mag')}</td><td>${i('stock','Stock')}</td><td>${i('good','Good feet')}</td><td>${i('ng','No good feet')}</td><td>${i('waste','Waste feet')}</td><td>${i('short','Short end feet')}</td><td>${tick(x.can,f('can')+')','Canned and labeled')}</td><td>${i('lab','Sent to lab')}</td><td>${tick(x.rec,f('rec')+')','Lab received')}</td><td>${tick(x.scan,f('scan')+')','Scans back')}</td></tr>`}).join('')}</tbody></table>`:empty('Roll numbers come from the takes: type a roll on a take and it shows here.')}`}
+    return h}
+
+  // ---------- Sound Report
+  function sndHTML(){const d=day;const o=rec(d);const s=sound(d,o);const hh=s.h||{};const c=cfg();
+    const hf=(k,l,w,ph)=>`<label class="os-f"><span>${l}</span>${inp('sh:'+k,hh[k],`GroveOnset.sndH('${k}',this.value)`,{w,label:l,ph})}</label>`;
+    let h=top('Sound Report','snd',printBtns('snd'));
+    h+=`<div class="os-hf">${hf('rec','Recorder','150px',c.snd.rec)}${hf('card','Card #','90px')}${hf('rate','Sample rate / Bit','120px',c.snd.rate)}${hf('unit','Unit','90px')}</div><p class="os-lead">Log every file. Files copied to the director's drive at wrap. Type: WS = wild sound (a specific effect) · AMB = ambience · RT = room tone (30 sec minimum).</p>`;
+    h+=`<table class="os-t os-log"><thead><tr><th style="width:80px">File #</th><th style="width:60px">Sc #</th><th style="width:80px">Type</th><th>Description</th><th style="width:110px">Mic / Track</th><th style="width:80px">Length</th><th style="width:60px">Circle</th><th>Notes</th><th style="width:26px"></th></tr></thead><tbody>${s.files.map((f,i)=>{const fn=k=>`GroveOnset.file(${i},'${k}',this.value)`;const kd=`GroveOnset.fkey(event,${i})`;
+      return `<tr class="${f.type==='RT'&&!String(f.f||'').trim()?'os-todo':''}"><td>${inp('f'+i+':f',f.f,fn('f'),{label:'File number',key:kd})}</td><td>${inp('f'+i+':sc',f.sc,fn('sc'),{label:'Scene',key:kd})}</td><td><select ${dis()} onchange="${fn('type')}">${['','WS','AMB','RT'].map(t=>`<option ${f.type===t?'selected':''}>${t}</option>`).join('')}</select></td><td>${inp('f'+i+':desc',f.desc,fn('desc'),{label:'Description',key:kd})}</td><td>${inp('f'+i+':mic',f.mic,fn('mic'),{label:'Mic or track',key:kd})}</td><td>${inp('f'+i+':len',f.len,fn('len'),{label:'Length',key:kd})}</td><td>${tick(f.circ,`GroveOnset.file(${i},'circ')`,'Circle')}</td><td>${inp('f'+i+':note',f.note,fn('note'),{label:'Notes',key:kd})}</td><td class="os-x">${canEdit()?`<button aria-label="Remove file" onclick="GroveOnset.fileDel(${i})">×</button>`:''}</td></tr>`}).join('')}</tbody></table>
+      <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.fileAdd()">+ File</button><span class="os-fine">Return on the last file adds the next, numbered on from it.</span></div>`;
+    h+=`<h2 class="os-h2">Wild sound wish list</h2><table class="os-t"><thead><tr><th style="width:70px">Got it</th><th>Sound</th><th style="width:90px">For Sc #</th><th>Notes</th><th style="width:26px"></th></tr></thead><tbody>${(s.wish||[]).map((w,i)=>{const fn=k=>`GroveOnset.wish(${i},'${k}',this.value)`;
+      return `<tr><td>${tick(w.got,`GroveOnset.wish(${i},'got')`,'Got it')}</td><td>${inp('w'+i+':s',w.s,fn('s'),{label:'Sound'})}</td><td>${inp('w'+i+':sc',w.sc,fn('sc'),{label:'For scene'})}</td><td>${inp('w'+i+':n',w.n,fn('n'),{label:'Notes'})}</td><td class="os-x">${canEdit()?`<button aria-label="Remove" onclick="GroveOnset.wishDel(${i})">×</button>`:''}</td></tr>`}).join('')}</tbody></table>
+      <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.wishAdd()">+ Sound</button></div>
+      <div class="os-hf" style="margin-top:14px"><label class="os-f"><span>Copied to drive by</span>${inp('s:by',s.by,"GroveOnset.sndH('$by',this.value)",{w:'180px',label:'Copied to drive by'})}</label><label class="os-f"><span>Time</span>${inp('s:t',s.t!=null&&s.t!==''?clk(s.t):'',"GroveOnset.sndH('$t',this.value)",{w:'90px',label:'Time'})}</label></div>`;
+    return h}
+
+  // ---------- Equipment Checklist + Loss & Damage
+  function eqHTML(){const d=day;const o=rec(d);const I=eqItems(d,o);
+    let h=top('Equipment Checklist','eq',printBtns('eq'));
+    h+=`<p class="os-lead">From the Sequencer's Equipment for Day ${d}. Tick at load-out and at wrap.</p>`;
+    h+=`<table class="os-t"><thead><tr><th>Item</th><th style="width:56px">Qty</th><th style="width:80px">Load-out</th><th style="width:80px">Wrap</th><th style="width:90px">Unit</th><th>Notes</th><th style="width:26px"></th></tr></thead>`;
+    for(const g of EQG){const L=I.filter(i=>i.g===g);if(!L.length&&!['SAFETY','PRODUCTION'].includes(g))continue;
+      h+=`<tbody><tr class="os-bh"><td colspan="7"><b>${g}</b><button class="os-add" ${dis()} onclick="GroveOnset.eqAdd('${g}')">+ Item</button></td></tr>${L.map(i=>{const t=o.eq.t[i.k]||{};const f=k=>`GroveOnset.eq(${a(i.k)},'${k}'`;
+        return `<tr><td>${i.x?inp('eq:'+i.k+':n',i.name,`GroveOnset.eqX(${a(i.k)},'name',this.value)`,{label:'Item'}):`<b>${e(i.name)}</b>`}</td><td>${i.x?inp('eq:'+i.k+':q',i.q,`GroveOnset.eqX(${a(i.k)},'q',this.value)`,{label:'Quantity',w:'44px'}):i.q}</td><td>${tick(t.o,f('o')+')','Loaded out')}</td><td>${tick(t.w,f('w')+')','Back at wrap')}</td><td>${inp('eq:'+i.k+':u',t.u,f('u')+',this.value)',{label:'Unit'})}</td><td>${inp('eq:'+i.k+':nt',t.n,f('n')+',this.value)',{label:'Notes'})}</td><td class="os-x">${i.x&&canEdit()?`<button aria-label="Remove" onclick="GroveOnset.eqDel(${a(i.k)})">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="7" class="os-none">Nothing in this group.</td></tr>`}</tbody>`}
+    h+=`</table>`;
+    const by=o.eq.by||{};h+=`<div class="os-hf" style="margin-top:12px"><b class="os-k">Checked by (initials + time)</b>${['Load-out','Wrap','Return'].map(k=>`<label class="os-f"><span>${k}</span>${inp('eqby:'+k,by[k],`GroveOnset.eqBy('${k}',this.value)`,{w:'120px',label:'Checked by at '+k})}</label>`).join('')}</div>`;
+    h+=`<h2 class="os-h2">Loss &amp; Damage</h2><table class="os-t"><thead><tr><th>Item</th><th style="width:120px">Lost / Damaged</th><th>What happened</th><th style="width:150px">Found by</th><th style="width:90px">Time</th><th style="width:26px"></th></tr></thead><tbody>${o.eq.loss.map((x,i)=>{const f=k=>`GroveOnset.loss(${i},'${k}',this.value)`;
+      return `<tr><td>${inp('ls'+i+':i',x.item,f('item'),{label:'Item'})}</td><td><select ${dis()} onchange="${f('kind')}">${['Lost','Damaged'].map(k=>`<option ${x.kind===k?'selected':''}>${k}</option>`).join('')}</select></td><td>${inp('ls'+i+':w',x.what,f('what'),{label:'What happened'})}</td><td>${inp('ls'+i+':b',x.by,f('by'),{label:'Found by'})}</td><td>${inp('ls'+i+':t',x.t!=null&&x.t!==''?clk(x.t):'',f('t'),{label:'Time'})}</td><td class="os-x">${canEdit()?`<button aria-label="Remove" onclick="GroveOnset.lossDel(${i})">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="6" class="os-none">Nothing lost or damaged.</td></tr>`}</tbody></table>
+      <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.lossAdd()">+ Loss or damage</button></div>`;
+    return h}
+
+  // ---------- Petty Cash & Receipts
+  const CATS=['Catering & Craft Services','Transportation','Mileage','Props','Wardrobe','Set Dressing','Hair & Makeup','Expendables','Equipment Rental','Locations','Office & Admin','Other'];
+  function suggestCat(t,kind){if(kind==='mile')return 'Mileage';t=String(t||'').toLowerCase();const R=[[/lunch|breakfast|dinner|food|coffee|deli|pizza|snack|craft|water|catering|bagel|meal/,'Catering & Craft Services'],[/uber|lyft|taxi|cab|gas|fuel|toll|parking|metro|subway|train|bus|van|car/,'Transportation'],
+      [/prop/,'Props'],[/wardrobe|costume|clothes|shirt|dress|shoes/,'Wardrobe'],[/dressing|decor|furniture|curtain/,'Set Dressing'],[/makeup|hair|cosmetic/,'Hair & Makeup'],[/tape|gaff|batter|gel|clothespin|bag|expendable|sharpie|zip/,'Expendables'],[/rental|rent /,'Equipment Rental'],[/location|permit/,'Locations'],[/print|copy|office|paper|ink/,'Office & Admin']];
+    for(const [re,c] of R)if(re.test(t))return c;return ''}
+  function pcHTML(){const d=day;let h=top('Petty Cash & Receipts','pc',pcCan()?pbtn('pc','Print envelope sheets','blank'):'');
+    if(!pcCan())return h+empty('Petty cash is for people who can see budget &amp; money on this production.');
+    const p=pc();const ed=pcCan('e');const d2=ed?'':'disabled';const rate=+p.rate||0;
+    const amt=r=>r.kind==='mile'?(+r.mi||0)*rate:(+r.amt||0);
+    const tot=p.env.map(v=>{const sp=p.rc.filter(r=>r.env===v.id).reduce((s,r)=>s+amt(r),0);return {v,sp,left:(+v.fl||0)-sp}});
+    const F=tot.reduce((s,x)=>s+(+x.v.fl||0),0),SP=tot.reduce((s,x)=>s+x.sp,0);
+    h+=`<div class="os-sum"><div><span>Floats</span><b>${money(F)}</b></div><div><span>Spent</span><b>${money(SP)}</b></div><div><span>Cash left</span><b>${money(F-SP)}</b></div><div><span>Mileage rate</span><input ${d2} value="${e(p.rate)}" placeholder="$ per mile" aria-label="Mileage rate in dollars per mile" onchange="GroveOnset.pcRate(this.value)"></div></div>`;
+    h+=`<h2 class="os-h2">Envelopes</h2><table class="os-t"><thead><tr><th>Who holds it</th><th style="width:120px">Float</th><th style="width:120px">Spent</th><th style="width:120px">Cash left</th><th style="width:26px"></th></tr></thead><tbody>${tot.map(({v,sp,left})=>`<tr><td><select ${d2} onchange="GroveOnset.env(${a(v.id)},'who',this.value)"><option value="">Choose a person</option>${people().map(x=>x.p).filter((x,i,A)=>A.findIndex(y=>y.id===x.id)===i).map(x=>`<option value="${e(x.id)}" ${x.id===v.who?'selected':''}>${e(GP().nameOf(x)||'Unnamed')}</option>`).join('')}</select></td>
+      <td><input ${d2} value="${e(v.fl)}" aria-label="Float" onchange="GroveOnset.env(${a(v.id)},'fl',this.value)"></td><td>${money(sp)}</td><td class="${left<0?'os-neg':''}"><b>${money(left)}</b></td><td class="os-x">${ed?`<button aria-label="Remove envelope" onclick="GroveOnset.envDel(${a(v.id)})">×</button>`:''}</td></tr>`).join('')||`<tr><td colspan="5" class="os-none">No envelopes yet. Add one for each person holding a float.</td></tr>`}</tbody></table>
+      <div class="os-row"><button class="os-b" ${d2} onclick="GroveOnset.envAdd()">+ Envelope</button></div>`;
+    const R=p.rc.filter(r=>pcAll||+r.d===+d);
+    h+=`<div class="os-hrow"><h2 class="os-h2">Receipts &amp; mileage</h2><div class="os-seg"><button class="${pcAll?'':'on'}" onclick="GroveOnset.pcAll(false)">Day ${d}</button><button class="${pcAll?'on':''}" onclick="GroveOnset.pcAll(true)">All days</button></div></div>
+      <table class="os-t"><thead><tr>${pcAll?'<th style="width:56px">Day</th>':''}<th style="width:140px">Envelope</th><th style="width:96px">Type</th><th>What for</th><th style="width:110px">Amount</th><th style="width:190px">Budget category</th><th style="width:90px">Photo</th><th style="width:26px"></th></tr></thead><tbody>${R.map(r=>{const f=k=>`GroveOnset.rc(${a(r.id)},'${k}',this.value)`;const sug=suggestCat(r.what,r.kind);const env=p.env.find(v=>v.id===r.env);
+      return `<tr>${pcAll?`<td>Day ${e(r.d)}</td>`:''}<td><select ${d2} onchange="${f('env')}"><option value="">None</option>${p.env.map(v=>`<option value="${e(v.id)}" ${v.id===r.env?'selected':''}>${e(nameOfId(v.who)||'Envelope')}</option>`).join('')}</select></td>
+        <td><select ${d2} onchange="${f('kind')}"><option value="rc" ${r.kind!=='mile'?'selected':''}>Receipt</option><option value="mile" ${r.kind==='mile'?'selected':''}>Mileage</option></select></td>
+        <td>${r.kind==='mile'?`<span class="os-mi">${inp('rc'+r.id+':from',r.from,f('from'),{ph:'From',label:'From'})}<b>→</b>${inp('rc'+r.id+':to',r.to,f('to'),{ph:'To',label:'To'})}${inp('rc'+r.id+':mi',r.mi,f('mi'),{ph:'Miles',w:'64px',label:'Miles'})}</span>`:inp('rc'+r.id+':w',r.what,f('what'),{ph:'Vendor · what for',label:'What for'})}</td>
+        <td>${r.kind==='mile'?`<b>${money(amt(r))}</b>${rate?'':'<small class="os-neg">set the rate</small>'}`:inp('rc'+r.id+':a',r.amt,f('amt'),{label:'Amount',ph:'$'})}</td>
+        <td><select ${d2} class="${r.cat?'':'os-sug'}" onchange="${f('cat')}"><option value="">${sug?e(sug)+' (suggested)':'Choose'}</option>${CATS.map(c=>`<option ${r.cat===c?'selected':''}>${e(c)}</option>`).join('')}</select></td>
+        <td>${r.photo&&GI()&&GI().has(r.photo)?`<button class="os-mini" onclick="GroveOnset.photoView(${a(r.photo)})">View</button>`:''}${ed&&r.kind!=='mile'?`<button class="os-mini" onclick="GroveOnset.rcPhoto(${a(r.id)})">${r.photo?'Replace':'Add'}</button>`:''}</td>
+        <td class="os-x">${ed?`<button aria-label="Remove" onclick="GroveOnset.rcDel(${a(r.id)})">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="${pcAll?8:7}" class="os-none">No receipts ${pcAll?'yet':'for Day '+d}.</td></tr>`}</tbody></table>
+      <div class="os-row"><button class="os-b" ${d2} onclick="GroveOnset.rcAdd('rc')">+ Receipt</button><button class="os-b" ${d2} onclick="GroveOnset.rcAdd('mile')">+ Mileage</button><span class="os-fine">Gas is a normal receipt. Receipts are kept for Budget &amp; Books expenses.</span></div>`;
+    return h}
+
+  // ---------- Location Condition
+  function locHTML(){const d=day;const o=rec(d);const L=locsOf(d);let h=top('Location Condition','loc',printBtns('loc'));
+    if(!L.length)return h+empty('No location on this day yet. Assign scenes to a location in the Schedule or Locations.');
+    if(!L.includes(locSel))locSel=L[0];const x=o.loc[locSel]||{rooms:[]};const n=locSel;const lo=LOCS[n]||{};
+    h+=L.length>1?`<div class="os-tabs">${L.map(k=>`<button class="${k===locSel?'on':''}" onclick="GroveOnset.locSel(${a(k)})">${e(k)}</button>`).join('')}</div>`:'';
+    h+=`<p class="os-lead">Walk through ${e(n)}${lo.address?' ('+e(lo.address)+')':''} before load-in and again after load-out, room by room, with a photo and notes. The location contact signs off both times.</p>`;
+    const ph=(r,k)=>`${r[k]&&GI()&&GI().has(r[k])?`<button class="os-thumb" onclick="GroveOnset.photoView(${a(r[k])})"><img data-osimg="${e(r[k])}" alt="Photo"></button>`:''}${canEdit()?`<button class="os-mini" onclick="GroveOnset.locPhoto(${a(n)},${a(r.id)},'${k}')">${r[k]?'Replace':'Photo'}</button>`:''}`;
+    h+=`<table class="os-t"><thead><tr><th style="width:16%">Room / area</th><th>Before · notes</th><th style="width:120px">Before photo</th><th>After · notes</th><th style="width:120px">After photo</th><th style="width:26px"></th></tr></thead><tbody>${(x.rooms||[]).map(r=>{const f=k=>`GroveOnset.room(${a(n)},${a(r.id)},'${k}',this.value)`;
+      return `<tr><td>${inp('rm'+r.id+':r',r.r,f('r'),{label:'Room'})}</td><td>${inp('rm'+r.id+':b',r.b,f('b'),{label:'Before notes'})}</td><td>${ph(r,'bp')}</td><td>${inp('rm'+r.id+':a',r.a,f('a'),{label:'After notes'})}</td><td>${ph(r,'ap')}</td><td class="os-x">${canEdit()?`<button aria-label="Remove room" onclick="GroveOnset.roomDel(${a(n)},${a(r.id)})">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="6" class="os-none">No rooms yet.</td></tr>`}</tbody></table>
+      <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.roomAdd(${a(n)})">+ Room</button></div>`;
+    const f=k=>`GroveOnset.locF(${a(n)},'${k}',this.value)`;
+    h+=`<div class="os-hf" style="margin-top:12px"><b class="os-k">Location contact sign-off</b><label class="os-f"><span>Name</span>${inp('lc:who',x.who!=null?x.who:'',f('who'),{w:'180px',ph:lo.contact||'',label:'Location contact'})}</label><label class="os-f"><span>Before · time</span>${inp('lc:bt',x.bt!=null?clk(x.bt):'',f('bt'),{w:'90px',label:'Before sign-off time'})}</label><label class="os-f"><span>After · time</span>${inp('lc:at',x.at!=null?clk(x.at):'',f('at'),{w:'90px',label:'After sign-off time'})}</label></div>`;
+    return h}
+
+  // ---------- Incident Reports
+  const INCF=[['t','Time','time'],['where','Where it happened'],['who','Who was involved'],['what','What happened','area'],['inj','Injuries','area'],['aid','First aid given · by whom'],['ems','911 / emergency services called?'],['wit','Witnesses'],['rep','Reported to (school, insurance, location) · when'],['fu','Follow-up','area'],['by','Report filled by']];
+  function incHTML(){const d=day;const o=rec(d);let h=top('Incident Reports','inc',pbtn('inc','Print blank form','blank'));
+    if(!o.inc.length)return h+`<p class="os-lead">An incident report opens only when something happens on set.</p><button class="os-b o" ${dis()} onclick="GroveOnset.newInc()">Report an incident</button>`;
+    if(!o.inc.some(x=>x.id===incSel))incSel=o.inc[o.inc.length-1].id;const x=o.inc.find(y=>y.id===incSel);
+    h+=`<div class="os-tabs">${o.inc.map((y,i)=>`<button class="${y.id===incSel?'on':''}" onclick="GroveOnset.incSel(${a(y.id)})">Incident ${i+1}${y.t!=null?' · '+e(clk(y.t)):''}</button>`).join('')}<button ${dis()} onclick="GroveOnset.newInc()">+ Incident</button></div>`;
+    h+=`<div class="os-form">${INCF.map(([k,l,ty])=>{const fn=`GroveOnset.inc(${a(x.id)},'${k}',this.value)`;return `<label class="os-fl ${ty==='area'?'w':''}"><span>${l}</span>${ty==='area'?`<textarea data-k="inc:${k}" ${dis()} onchange="${fn}">${e(x[k])}</textarea>`:inp('inc:'+k,ty==='time'?(x[k]!=null?clk(x[k]):''):x[k],fn,{label:l})}</label>`}).join('')}</div>
+      <div class="os-row"><button class="os-b" onclick="GroveOnset.print('inc','filled')">Print this report</button>${canEdit()?`<button class="os-b" onclick="GroveOnset.incDel(${a(x.id)})">Remove this report</button>`:''}</div>`;
+    return h}
+
+  // ---------- Contacts & Emergency
+  function ctData(d){const h=H();const cc=!!h&&h.sensCan('contact','v');const con=id=>(cc&&h.sens(id))||{};const m=M(d);const out={cc,er:[],crew:[],cast:[],locs:[]};
+    const L=locsOf(d);for(const n of L){const l=LOCS[n]||{};const hs=String(l.hosp||'');const [nm,...ad]=hs.split(/\s*·\s*/);out.er.push({area:n,er:nm||'',addr:ad.join(' · '),ph:''});
+      out.locs.push({n,addr:l.address||'',contact:l.contact||'',bath:[l.bath,l.holding].filter(Boolean).join(' / ')})}
+    if(m){for(const x of m.crew.filter(y=>!y.off))out.crew.push({pos:x.title,name:x.name,cell:con(x.id).cell||'',call:x.call});
+      for(const x of m.cast){const c=con(x.id);out.cast.push({ch:x.ch,name:x.name,cell:x.minor&&c.gCell?'':c.cell||'',em:x.minor?[c.gName,c.gCell].filter(Boolean).join(' · ')+(c.gName||c.gCell?' (guardian)':''):[c.emName,c.emRel?'('+c.emRel+')':'',c.emCell].filter(Boolean).join(' ')})}
+      for(const x of m.dps){const c=con(x.id);out.cast.push({ch:x.role,name:x.name,cell:c.cell||'',em:[c.emName,c.emCell].filter(Boolean).join(' ')})}}
+    return out}
+  function ctHTML(){const d=day;const c=cfg();const X=ctData(d);let h=top('Contacts & Emergency','ct',pbtn('ct','Print for the set cart','filled')+pbtn('ct','Print blank','blank'));
+    h+=`<div class="os-alert">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
+    if(!X.cc)h+=`<div class="os-note">Phone numbers are for production staff. You see names and roles only.</div>`;
+    h+=`<h2 class="os-h2">Nearest emergency rooms</h2>${X.er.length?`<table class="os-t"><thead><tr><th>Location area</th><th>Nearest ER</th><th>Address</th></tr></thead><tbody>${X.er.map(r=>`<tr><td><b>${e(r.area)}</b></td><td>${e(r.er)||'<i>Add the nearest hospital in Locations</i>'}</td><td>${e(r.addr)}</td></tr>`).join('')}</tbody></table>`:empty('No location on this day yet.')}`;
+    const er=c.er||{};const f=k=>`GroveOnset.er('${k}',this.value)`;
+    h+=`<table class="os-t" style="margin-top:12px"><thead><tr><th style="width:40%">Role</th><th>Name · phone</th></tr></thead><tbody><tr><td>Shop Steward (elected at Day 1 call)</td><td>${inp('er:s',er.steward,f('steward'),{label:'Shop steward'})}</td></tr><tr><td>First aid kit is with</td><td>${inp('er:k',er.kit,f('kit'),{label:'First aid kit is with'})}</td></tr><tr><td>School / studio emergency contact</td><td>${inp('er:sc',er.school,f('school'),{label:'School or studio emergency contact'})}</td></tr></tbody></table>`;
+    h+=`<h2 class="os-h2">Crew · Day ${d}</h2>${X.crew.length?`<table class="os-t"><thead><tr><th>Position</th><th>Name</th><th>Cell</th><th style="width:100px">Call</th></tr></thead><tbody>${X.crew.map(r=>`<tr><td>${e(r.pos)}</td><td><b>${e(r.name)}</b></td><td>${e(r.cell)}</td><td>${e(clk(r.call))}</td></tr>`).join('')}</tbody></table>`:empty('No crew yet. Add crew in People.')}`;
+    h+=`<h2 class="os-h2">Cast · Day ${d}</h2>${X.cast.length?`<table class="os-t"><thead><tr><th>Character</th><th>Name</th><th>Cell</th><th>Guardian / emergency contact</th></tr></thead><tbody>${X.cast.map(r=>`<tr><td><b>${e(r.ch)}</b></td><td>${e(r.name)}</td><td>${e(r.cell)}</td><td>${e(r.em)}</td></tr>`).join('')}</tbody></table>`:empty('No cast working this day.')}`;
+    h+=`<h2 class="os-h2">Locations</h2>${X.locs.length?`<table class="os-t"><thead><tr><th>Location</th><th>Address</th><th>Contact</th><th>Bathroom / Holding</th></tr></thead><tbody>${X.locs.map(r=>`<tr><td><b>${e(r.n)}</b></td><td>${e(r.addr)}</td><td>${e(r.contact)}</td><td>${e(r.bath)}</td></tr>`).join('')}</tbody></table>`:empty('No location on this day yet.')}`;
+    return h}
+
+  // ---------- Skins
+  function skinsHTML(){const d=day;const o=rec(d);const G=skinGroups(d);let h=top('Skins','skins',printBtns('skins'));
+    if(!G.length)return h+empty('No background or stand-ins on this day. Skins joins the packet only on days that have them.');
+    for(const g of G){const s=o.skins[g.k]||{};const rows=[];for(let i=0;i<Math.max(g.n,(s.rows||[]).length);i++)rows.push((s.rows||[])[i]||{});
+      const f=(i,k)=>`GroveOnset.skin(${a(g.k)},${i},'${k}',this.value)`;
+      h+=`<div class="os-card"><div class="os-hrow"><h3>${e(g.role)} · ${g.n}</h3><span class="os-fine">${g.scs?'Sc '+e(g.scs)+' · ':''}call ${e(clk(g.call))}</span><label class="os-mb">${tick(s.meal,`GroveOnset.skinMeal(${a(g.k)})`,'Meal break')} Meal break ${s.meal&&s.mealT!=null?e(clk(s.mealT)):''}</label></div>
+        <table class="os-t"><thead><tr><th style="width:34px">#</th><th>Name</th><th style="width:100px">Call</th><th style="width:150px">Checked in</th><th style="width:100px">Wardrobe OK</th><th style="width:100px">Out</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${inp(g.k+i+':n',r.n,f(i,'n'),{label:'Name'})}</td><td>${inp(g.k+i+':c',r.call!=null?clk(r.call):'',f(i,'call'),{ph:clk(g.call),label:'Call'})}</td>
+          <td>${tick(r.in,`GroveOnset.skinIn(${a(g.k)},${i})`,'Checked in')} ${r.in&&r.inT!=null?e(clk(r.inT)):''}</td><td>${tick(r.ward,`GroveOnset.skin(${a(g.k)},${i},'ward')`,'Wardrobe OK')}</td><td>${inp(g.k+i+':o',r.out!=null?clk(r.out):'',f(i,'out'),{label:'Out time'})}</td></tr>`).join('')}</tbody></table>
+        <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.skinAdd(${a(g.k)})">+ Row</button></div></div>`}
+    return h}
+
+  // ---------- Script Supervisor's Log
+  function logHTML(){const d=day;const o=rec(d);const R=logRows(d);let h=top("Script Supervisor's Log",'log',pbtn('log','Print the log','filled'));
+    h+=`<p class="os-lead">Built from Continuity. Status, pages and screen time start from the take log and the scene's pages; anything you type holds.</p>`;
+    if(!R.length)return h+empty('No scenes on this day yet.');
+    const tot=R.reduce((s,r)=>({pg:s.pg+(+r.pg||0),su:s.su+r.setups,tk:s.tk+r.takes,c:s.c+r.circ,rt:s.rt+(r.rt||0)}),{pg:0,su:0,tk:0,c:0,rt:0});
+    h+=`<table class="os-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:150px">Status</th><th style="width:96px">Pages</th><th style="width:80px">Setups</th><th style="width:70px">Takes</th><th style="width:70px">Circled</th><th style="width:150px">Screen time (min:sec)</th></tr></thead><tbody>${R.map(r=>{const s=S[r.sc]||{};const f=k=>`GroveOnset.lg(${a(r.sc)},'${k}',this.value)`;
+      return `<tr><td><b>${e(r.sc)}</b></td><td>${e(s.set||'')}</td><td><select ${dis()} class="${r.stT?'':'os-sug'}" onchange="${f('st')}">${['Complete','Part','Not shot'].map(x=>`<option ${r.st===x?'selected':''}>${x}</option>`).join('')}</select></td>
+        <td>${inp('lg'+r.sc+':pg',r.pg!=null?pages(r.pg):'',f('pg'),{cls:r.pgT?'':'os-sugi',ph:r.st==='Part'?'e.g. 4/8':'',label:'Pages'})}</td><td>${r.setups}${r.pl?' / '+r.pl:''}</td><td>${r.takes}</td><td>${r.circ}</td><td>${inp('lg'+r.sc+':rt',r.rt!=null?mmss(r.rt):'',f('rt'),{cls:r.rtT?'':'os-sugi',label:'Screen time'})}</td></tr>`}).join('')}
+      <tr class="os-tot"><td colspan="3"><b>Total</b></td><td><b>${pages(tot.pg)}</b></td><td><b>${tot.su}</b></td><td><b>${tot.tk}</b></td><td><b>${tot.c}</b></td><td><b>${mmss(tot.rt)}</b></td></tr></tbody></table>
+      <p class="os-fine">Dashed values are suggestions: pages from the scene when complete, screen time from pages × the scene's run modifier. Type over them to hold your own.</p>
+      <h2 class="os-h2">Notes for the editor</h2><textarea class="os-ta" data-k="lognote" ${dis()} onchange="GroveOnset.set('logNote',this.value)">${e(o.logNote)}</textarea>`;
+    return h}
+
+  // ---------- Paperwork Setup
+  function setupHTML(){const c=cfg();let h=`<div class="os-top"><div><h1>Paperwork Setup</h1><div class="os-sub">For every day of this production</div></div></div>`;
+    h+=`<div class="os-card"><h3>Cameras</h3><p class="os-fine">Each camera gets its own Camera Report. Digital or Film is set per camera (an A digital and a B film camera is fine). Simple: card or roll, lens, stop, notes. Full adds filter and ISO / WB and shutter (digital) or counter and footage (film).</p>
+      <table class="os-t"><thead><tr><th style="width:90px">Camera</th><th style="width:200px">Format</th><th style="width:200px">Report</th><th style="width:26px"></th></tr></thead><tbody>${c.cams.map((m,i)=>`<tr><td><b>${e(m.id)} cam</b></td>
+        <td><div class="os-seg">${['Digital','Film'].map(f=>`<button class="${m.fmt===f?'on':''}" ${dis()} onclick="GroveOnset.camSet(${i},'fmt','${f}')">${f}</button>`).join('')}</div></td>
+        <td><div class="os-seg">${[['simple','Simple'],['full','Full']].map(([k,l])=>`<button class="${m.lvl===k?'on':''}" ${dis()} onclick="GroveOnset.camSet(${i},'lvl','${k}')">${l}</button>`).join('')}</div></td><td class="os-x">${c.cams.length>1&&canEdit()?`<button aria-label="Remove camera" onclick="GroveOnset.camDel(${i})">×</button>`:''}</td></tr>`).join('')}</tbody></table>
+      <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.camAdd()">+ Camera</button></div></div>`;
+    h+=`<div class="os-card"><h3>Printing</h3><div class="os-hf"><label class="os-f"><span>Blank take rows per planned shot</span><input type="number" min="1" max="20" ${dis()} value="${c.tk}" onchange="GroveOnset.cfg('tk',this.value)" aria-label="Blank take rows per planned shot"></label>
+      <label class="os-f"><span>Extra pages for unplanned shots</span><input type="number" min="0" max="10" ${dis()} value="${c.xp}" onchange="GroveOnset.cfg('xp',this.value)" aria-label="Extra pages for unplanned shots"></label></div>
+      <p class="os-fine">Continuity and Camera Reports print each planned shot with its blank take rows, fill the rest of every page with blank rows for unplanned shots, then add the extra pages.</p></div>`;
+    h+=`<div class="os-card"><h3>Sound defaults</h3><div class="os-hf"><label class="os-f"><span>Recorder</span><input ${dis()} value="${e(c.snd.rec)}" onchange="GroveOnset.cfg('snd.rec',this.value)" aria-label="Recorder"></label><label class="os-f"><span>Sample rate / Bit</span><input ${dis()} value="${e(c.snd.rate)}" onchange="GroveOnset.cfg('snd.rate',this.value)" aria-label="Sample rate and bit depth"></label></div></div>`;
+    h+=`<div class="os-card"><h3>Who fills each form</h3><p class="os-fine">The starting pick for every day (a label and print line only). Change it on any day; that becomes the pick from then on.</p><table class="os-t"><tbody>${FORMS.map(([k,n])=>{const id=c.who[k]||'';const P_=people();const seen=new Set();
+      return `<tr><td style="width:40%"><b>${e(n)}</b></td><td><select ${dis()} onchange="GroveOnset.cfg('who.${k}',this.value)"><option value="">${e('Guess by role')}</option>${P_.filter(x=>!seen.has(x.p.id)&&seen.add(x.p.id)).map(x=>`<option value="${e(x.p.id)}" ${x.p.id===id?'selected':''}>${e(GP().nameOf(x.p)||'Unnamed')}${x.r.title?' · '+e(x.r.title):''}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div>`;
+    return h}
+
+  // ---------- printing: her template's look (header band, info grid, ruled tables). Nothing is shrunk.
+  const pcss=`<style>
+  .osp{font:10px Lato,sans-serif;color:#111}
+  .osp .ph{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #111;margin-bottom:8px}.osp .ph>div{padding:7px 10px}.osp .ph>div+div{border-left:1.5px solid #111;text-align:right}
+  .osp .ph h1{font:700 15px Lato,sans-serif;letter-spacing:.08em;margin:0}.osp .ph small{display:block;font-size:9.5px;margin-top:2px}.osp .ph b{font:600 17px "EB Garamond",serif}
+  .osp table{width:100%;border-collapse:collapse;margin-bottom:8px}.osp th,.osp td{border:1px solid #111;padding:3px 5px;vertical-align:middle;text-align:left;font-size:10px;white-space:normal;line-height:1.25}
+  .osp th{position:static;white-space:normal;background:#f3e7d2;color:#111;font-weight:900;font-size:8.5px;letter-spacing:.04em;text-transform:uppercase}
+  .osp .ig td{height:20px}.osp .ig td.k{background:#f3e7d2;font-weight:900;font-size:8.5px;text-transform:uppercase;width:15%}
+  .osp tr.bl td{height:22px}.osp tr.dh td{background:#111;color:#fff;font-weight:900;font-size:9px}.osp tr.gh td{background:#f3e7d2;font-weight:900;font-size:9px;letter-spacing:.06em}
+  .osp h3{font:900 10px Lato,sans-serif;letter-spacing:.08em;margin:10px 0 4px;text-transform:uppercase}.osp p.i{font-size:9.5px;margin:0 0 5px;font-style:italic}
+  .osp .bx{border:1.5px solid #111;min-height:70px;padding:5px;margin-bottom:8px;white-space:pre-wrap}.osp .circ{display:inline-block;border:1.5px solid #111;border-radius:50%;padding:0 4px}
+  .osp .em{border:2px solid #111;font:900 12px Lato,sans-serif;padding:7px;text-align:center;margin-bottom:8px;letter-spacing:.04em}
+  .osp .ck{font-size:12px}.osp .c{text-align:center}</style>`;
+  const P1=(cls)=>`<section class="prpage ${cls||'portrait'}"><div class="osp">`;const P2=`</div></section>`;
+  function phead(name,d,gen){const H_=head();const sub=[H_.prog].filter(Boolean).join(' · ');
+    return `<div class="ph prhd"><div><h1>${e(name.toUpperCase())}</h1><small>${e(sub||(gen?'Program / Exercise · Format':''))}</small></div><div><b>${gen?'':e(title())}</b><small>${e(H_.co)}</small></div></div>`}
+  function igrid(cells){// cells: [[label,value],…] two per row
+    let r='';for(let i=0;i<cells.length;i+=2){const p=cells[i],q=cells[i+1]||['',''];r+=`<tr><td class="k">${e(p[0])}</td><td>${p[1]||''}</td><td class="k">${e(q[0])}</td><td>${q[1]||''}</td></tr>`}return `<table class="ig"><tbody>${r}</tbody></table>`}
+  const dayOf=(d,gen)=>gen?'Day ___ of ___':`Day ${d} of ${days().length}`;
+  const dateOf=(d,gen)=>gen?'':e((DAYS[d]||{}).date||'');
+  const blankRows=(n,cols,pre)=>{let h='';for(let i=0;i<n;i++)h+=`<tr class="bl">${(pre?pre(i):[]).concat(Array(cols-(pre?pre(i).length:0)).fill('')).map(x=>`<td>${x}</td>`).join('')}</tr>`;return h};
+  const fillT=(th,body,cols)=>`<table class="fill" data-cols="${cols}"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;
+  const sig=rows=>`<table><thead><tr><th>Role</th><th>Name</th><th>Signature</th><th>Time</th></tr></thead><tbody>${rows.map(([r,n])=>`<tr class="bl"><td><b>${e(r)}</b></td><td>${e(n||'')}</td><td></td><td></td></tr>`).join('')}</tbody></table>`;
+  const whoName=(d,f,gen)=>gen?'':e(nameOfId(whoId(d,f)));
+
+  function prCont(d,how){const gen=how==='generic';const c=cfg();const o=gen?blankDay():rec(d);const m=gen?null:M(d);
+    let h=P1()+phead('Continuity Report',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Unit',''],['Script Supervisor',whoName(d,'cont',gen)],['Director',gen?'':e(dirName(d))],['Camera roll #s',how==='filled'?e(feed(d).cards.map(x=>x.n).join(', ')):''],['Page','____ of ____']]);
+    h+=`<h3>Shot log</h3><p class="i">Circle the takes the director wants printed. Note screen direction (L→R / R→L) and eyelines on every setup.</p>`;
+    const th=['Sc #','Shot','Take','Circle','Time','Lens / Framing','Action covered','Screen dir / Eyeline','Continuity notes'].map((x,i)=>`<th${i<4?' style="width:'+[6,7,6,6][i]+'%"':i===4?' style="width:8%"':''}>${x}</th>`).join('');
+    let body='';if(!gen)for(const b of blocks(d)){if(!b.plan&&how!=='filled')continue;body+=`<tr class="dh"><td colspan="9">Sc ${e(b.sc)} / ${e(b.sc+b.name)}${b.sh?' · '+e([typeTxt(b.sh),b.sh.lens,b.sh.act].filter(Boolean).join(' · ')):' · unplanned'}</td></tr>`;
+      if(how==='filled'&&b.takes.length)body+=b.takes.map(t=>`<tr class="bl"><td>${e(b.sc)}</td><td>${e(b.sc+b.name)}</td><td class="c">${t.n}</td><td class="c">${t.c?'<span class="circ">✓</span>':''}</td><td>${e(clk(t.t))}</td><td>${e(t.fr)}</td><td>${e(t.act)}</td><td>${e(t.dir)}</td><td>${e(t.note)}</td></tr>`).join('');
+      else if(b.plan)body+=blankRows(c.tk,9,i=>[e(b.sc),e(b.sc+b.name),String(i+1)])}
+    body+=blankRows(1,9);h+=fillT(th,body,9);
+    for(let i=0;i<(+c.xp||0);i++)h+=P2+P1()+`<h3>Shot log · unplanned shots · ${e(gen?'':`Day ${d}`)}</h3>`+fillT(th,blankRows(1,9),9);
+    if(+c.xp>0)h+=P2+P1();
+    // character continuity
+    const ch=[];if(m)for(const r of m.scenes)for(const k of r.cast||[]){const cc=CAST[k];if(cc&&!ch.some(x=>x.sc==r.sc&&x.ch===cc.ch))ch.push({sc:String(r.sc),ch:cc.ch})}
+    h+=`<h3>Character continuity</h3><p class="i">Record state at the end of each scene and photograph before the company moves.</p><table><thead><tr><th style="width:14%">Character</th><th style="width:6%">Sc #</th><th>Wardrobe</th><th>Hair / Makeup</th><th style="width:9%">Wet / Dry</th><th>Props in hand</th><th style="width:8%">Photo #</th></tr></thead><tbody>${ch.map(x=>{const v=how==='filled'?(o.chars[x.sc+'|'+x.ch]||{}):{};return `<tr class="bl"><td><b>${e(x.ch)}</b></td><td>${e(x.sc)}</td><td>${e(v.ward)}</td><td>${e(v.hair)}</td><td>${e(v.wet)}</td><td>${e(v.props)}</td><td>${e(v.photo)}</td></tr>`}).join('')}${blankRows(gen?9:3,7)}</tbody></table>`;
+    h+=`<h3>Notes</h3><p class="i">Set dressing, props on set, light / weather changes, notes for the editor</p><div class="bx">${how==='filled'?e(o.notes):''}</div>`+sig([['Script Supervisor',whoName(d,'cont',gen)],['Director',gen?'':dirName(d)]]);
+    return h+P2}
+  function dirName(d){const m=M(d==null?day:d);if(!m)return '';const x=m.crew.find(y=>(y.titles||[]).some(t=>/^director$/i.test(String(t).trim())));return x?x.name:''}
+
+  function prCam(d,how,camId){const gen=how==='generic';const c=cfg();const cm=c.cams.find(x=>x.id===camId)||c.cams[0];const film=cm.fmt==='Film',full=cm.lvl==='full';const o=gen?blankDay():rec(d);const hh=o.camh[cm.id]||{};
+    const dp=gen?'':(()=>{const m=M(d);const x=m&&m.crew.find(y=>(y.titles||[]).some(t=>/^dp$|director of photography|cinematographer/i.test(String(t).trim())));return x?x.name:''})();
+    let h=P1()+phead(`Camera Report · ${cm.id} cam`,d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)]].concat(film?[['Roll #',e(hh.roll)],['Mag #',e(hh.mag)],['Stock / Emulsion #',e(hh.stock)],['ASA / EI',e(hh.asa)]]:[['Format','Digital'],['Card #s',how==='filled'?e(usedCards(o,cm.id).join(', ')):'']])
+      .concat([['Camera',e(hh.body)],['Frame rate',e(hh.fps)],['DP',e(dp)],['1st AC',whoName(d,'cam',gen)]]));
+    const K=['Sc #','Shot','Take','Circle',film?'Roll':'Card','Lens (mm)','T-Stop'].concat(full?(film?['Filter','Counter start','Counter end','Footage']:['Filter','ISO / WB','FPS / Shutter']):[]).concat(['Notes']);const n=K.length;
+    const th=K.map(x=>`<th>${x}</th>`).join('');
+    let body='';if(!gen)for(const b of blocks(d)){const tk=b.takes.filter(t=>(t.cams||[]).includes(cm.id));if(!b.plan&&(!tk.length||how!=='filled'))continue;
+      body+=`<tr class="dh"><td colspan="${n}">Sc ${e(b.sc)} / ${e(b.sc+b.name)}${b.sh?' · '+e([typeTxt(b.sh),b.sh.lens].filter(Boolean).join(' · ')):''}</td></tr>`;
+      if(how==='filled'&&tk.length)body+=tk.map(t=>{const v=(t.cm||{})[cm.id]||{};return `<tr class="bl"><td>${e(b.sc)}</td><td>${e(b.sc+b.name)}</td><td class="c">${t.n}</td><td class="c">${t.c?'<span class="circ">✓</span>':''}</td><td>${e(v.card)}</td><td>${e(v.lens||(b.sh&&b.sh.lens)||'')}</td><td>${e(v.stop)}</td>${full?(film?`<td>${e(v.filt)}</td><td>${e(v.c0)}</td><td>${e(v.c1)}</td><td>${e(v.ft)}</td>`:`<td>${e(v.filt)}</td><td>${e(v.iso)}</td><td>${e(v.shut)}</td>`):''}<td>${e(v.note)}</td></tr>`}).join('');
+      else if(b.plan)body+=blankRows(c.tk,n,i=>[e(b.sc),e(b.sc+b.name),String(i+1),'','',e(b.sh&&b.sh.lens||'')])}
+    body+=blankRows(1,n);h+=fillT(th,body,n);
+    for(let i=0;i<(+c.xp||0);i++)h+=P2+P1()+`<h3>${e(cm.id)} cam · unplanned shots${gen?'':' · Day '+d}</h3>`+fillT(th,blankRows(1,n),n);
+    if(+c.xp>0)h+=P2+P1();
+    if(film){const X=o.rolls[cm.id]||{};const used=gen?[]:usedCards(o,cm.id);
+      h+=`<h3>Rolls &amp; lab</h3><table><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good (circled) ft</th><th>No good ft</th><th>Waste ft</th><th>Short end ft</th><th>Canned &amp; labeled</th><th>Sent to lab · when / by</th><th>Lab received</th><th>Scans back</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.mag)}</td><td>${e(x.stock)}</td><td>${e(x.good)}</td><td>${e(x.ng)}</td><td>${e(x.waste)}</td><td>${e(x.short)}</td><td class="c ck">${x.can?'☑':'☐'}</td><td>${e(x.lab)}</td><td class="c ck">${x.rec?'☑':'☐'}</td><td class="c ck">${x.scan?'☑':'☐'}</td></tr>`}).join('')}${blankRows(gen||!used.length?3:1,11,()=>['','','','','','','','<span class="ck">☐</span>','','<span class="ck">☐</span>','<span class="ck">☐</span>'])}</tbody></table>
+        <h3>Lab / processing notes</h3><div class="bx"></div>`}
+    else{const X=o.cards[cm.id]||{};const used=gen?[]:usedCards(o,cm.id);const ck=v=>`<span class="ck">${v?'☑':'☐'}</span>`;
+      h+=`<h3>Cards</h3><table><thead><tr><th>Card</th><th>GB</th><th>Drive 1</th><th>Drive 2</th><th>Checked</th><th>By</th><th>Time</th><th>Cleared to reuse</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.gb)}</td><td class="c">${ck(x.d1)}</td><td class="c">${ck(x.d2)}</td><td class="c">${ck(x.chk)}</td><td>${e(x.by)}</td><td>${e(clk(x.t))}</td><td class="c">${ck(x.clr)}</td></tr>`}).join('')}${blankRows(gen||!used.length?4:2,8,()=>['','',ck(),ck(),ck(),'','',ck()])}</tbody></table>`}
+    return h+P2}
+
+  function prSnd(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const s=gen?{h:{},files:[],wish:[]}:sound(d,o);const hh=s.h||{};const c=cfg();const fl=how==='filled';
+    let h=P1()+phead('Sound Report',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Recorder',e(hh.rec||(gen?'':c.snd.rec))],['Card #',fl?e(hh.card):''],['Sample rate / Bit',e(hh.rate||(gen?'':c.snd.rate))],['Mixer',whoName(d,'snd',gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Unit',fl?e(hh.unit):'']]);
+    h+=`<p class="i">Log every file. Files copied to the director's drive at wrap.</p>`;
+    const th=['File #','Sc #','Type','Description','Mic / Track','Length','Circle','Notes'].map((x,i)=>`<th${[' style="width:9%"',' style="width:7%"',' style="width:7%"','',' style="width:12%"',' style="width:8%"',' style="width:7%"',''][i]}>${x}</th>`).join('');
+    const F=s.files.filter(f=>fl||f.type==='RT');
+    let body=F.map(f=>`<tr class="bl"><td>${fl?e(f.f):''}</td><td>${fl?e(f.sc):''}</td><td>${e(f.type)}</td><td>${e(f.desc)}</td><td>${fl?e(f.mic):''}</td><td>${fl?e(f.len):''}</td><td class="c">${fl&&f.circ?'<span class="circ">✓</span>':''}</td><td>${fl?e(f.note):''}</td></tr>`).join('')+blankRows(gen?14:1,8);
+    h+=`<table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table><p class="i">Type: WS = wild sound (a specific effect) · AMB = ambience · RT = room tone (30 sec minimum)</p>`;
+    h+=`<h3>Wild sound wish list</h3><table><thead><tr><th style="width:9%">Got it</th><th>Sound</th><th style="width:12%">For Sc #</th><th>Notes</th></tr></thead><tbody>${(fl||!gen?s.wish:[]).map(w=>`<tr class="bl"><td class="c ck">${fl&&w.got?'☑':'☐'}</td><td>${e(w.s)}</td><td>${e(w.sc)}</td><td>${fl?e(w.n):''}</td></tr>`).join('')}${blankRows(gen?7:3,4,()=>['<span class="ck">☐</span>'])}</tbody></table>`;
+    h+=`<table><tbody><tr class="bl"><td class="k" style="background:#f3e7d2;font-weight:900;width:22%">COPIED TO DRIVE BY</td><td>${fl?e(s.by):''}</td><td style="background:#f3e7d2;font-weight:900;width:10%">TIME</td><td style="width:18%">${fl&&s.t!=null&&s.t!==''?e(clk(s.t)):''}</td></tr></tbody></table>`;
+    return h+P2}
+
+  function prEq(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const I=gen?[]:eqItems(d,o);const fl=how==='filled';const ck=v=>`<span class="ck">${v?'☑':'☐'}</span>`;
+    let h=P1()+phead('Equipment Checklist',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Checked by',whoName(d,'eq',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
+    h+=`<p class="i">Tick at load-out and at wrap. For split-unit days, mark which unit each item goes with.</p><table><thead><tr><th>Item</th><th style="width:6%">Qty</th><th style="width:10%">Load-out</th><th style="width:10%">Wrap</th><th style="width:10%">Unit</th><th>Notes</th></tr></thead><tbody>`;
+    for(const g of EQG){const L=I.filter(i=>i.g===g);if(!gen&&!L.length&&!['SAFETY','PRODUCTION'].includes(g))continue;if(gen&&['SFX','VIDEO VILLAGE'].includes(g))continue;
+      h+=`<tr class="gh"><td colspan="6">${g}</td></tr>${L.map(i=>{const t=fl?(o.eq.t[i.k]||{}):{};return `<tr class="bl"><td>${e(i.name)}</td><td class="c">${e(i.q)}</td><td class="c">${ck(t.o)}</td><td class="c">${ck(t.w)}</td><td>${e(t.u)}</td><td>${e(t.n)}</td></tr>`}).join('')}${blankRows(gen?3:1,6,()=>['','',ck(),ck()])}`}
+    const by=fl?(o.eq.by||{}):{};
+    h+=`</tbody></table><table><thead><tr><th>Checked by (initials + time)</th><th>Load-out</th><th>Wrap</th><th>Return</th></tr></thead><tbody><tr class="bl"><td></td><td>${e(by['Load-out'])}</td><td>${e(by.Wrap)}</td><td>${e(by.Return)}</td></tr></tbody></table>`;
+    const LS=fl?o.eq.loss:[];h+=`<h3>Loss &amp; damage</h3><table><thead><tr><th>Item</th><th style="width:13%">Lost / Damaged</th><th>What happened</th><th style="width:16%">Found by</th><th style="width:9%">Time</th></tr></thead><tbody>${LS.map(x=>`<tr class="bl"><td>${e(x.item)}</td><td>${e(x.kind||'Lost')}</td><td>${e(x.what)}</td><td>${e(x.by)}</td><td>${e(clk(x.t))}</td></tr>`).join('')}${blankRows(3,5)}</tbody></table>`;
+    return h+P2}
+
+  function prPC(d,how){const gen=how==='generic';const p=gen?{env:[{id:'',who:'',fl:''}],rc:[],rate:''}:pc();const env=p.env.length?p.env:[{id:'',who:'',fl:''}];let h='';
+    for(const v of env){h+=P1()+phead('Petty Cash Envelope',d,gen)+igrid([['Held by',gen?'':e(nameOfId(v.who))],['Float',gen?'':e(v.fl?money(v.fl):'')],['Shoot day',dayOf(d,gen)],['Date',dateOf(d,gen)],['Mileage rate',gen?'':e(p.rate?money(p.rate)+' / mile':'')],['Envelope #','']]);
+      const R=gen||how!=='filled'?[]:p.rc.filter(r=>r.env===v.id&&+r.d===+d);
+      h+=`<p class="i">One line per receipt; staple each receipt behind this sheet. Mileage: from → to and miles.</p><table class="fill" data-cols="6"><thead><tr><th style="width:5%">#</th><th>Vendor · what for</th><th style="width:22%">Mileage · from → to · miles</th><th style="width:12%">Amount</th><th style="width:18%">Budget category</th><th style="width:9%">Receipt ✓</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e(r.kind==='mile'?'Mileage':r.what)}</td><td>${r.kind==='mile'?e(`${r.from||''} → ${r.to||''} · ${r.mi||''} mi`):''}</td><td>${e(money(r.kind==='mile'?(+r.mi||0)*(+p.rate||0):r.amt))}</td><td>${e(r.cat||suggestCat(r.what,r.kind))}</td><td class="c ck">${r.photo?'☑':'☐'}</td></tr>`).join('')}${blankRows(1,6)}</tbody></table>
+        <table><tbody><tr class="bl"><td style="background:#f3e7d2;font-weight:900">FLOAT</td><td></td><td style="background:#f3e7d2;font-weight:900">SPENT</td><td></td><td style="background:#f3e7d2;font-weight:900">CASH RETURNED</td><td></td></tr></tbody></table>`+sig([['Held by',gen?'':nameOfId(v.who)],['Producer','']])+P2}
+    return h}
+
+  function prLoc(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const L=gen?['']:(locsOf(d).length?locsOf(d):['']);let h='';
+    for(const n of L){const x=o.loc[n]||{rooms:[]};const lo=LOCS[n]||{};const fl=how==='filled';
+      h+=P1()+phead('Location Condition Report',d,gen)+igrid([['Location',e(n)],['Address',e(lo.address||'')],['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location contact',e((fl&&x.who)||lo.contact||'')],['Walkthrough by',whoName(d,'loc',gen)]]);
+      h+=`<p class="i">Walk through before load-in and again after load-out. Photograph each room both times and note anything already damaged.</p><table class="fill" data-cols="5"><thead><tr><th style="width:18%">Room / area</th><th>Before · condition notes</th><th style="width:9%">Photo #</th><th>After · condition notes</th><th style="width:9%">Photo #</th></tr></thead><tbody>${(x.rooms||[]).map(r=>`<tr class="bl"><td><b>${e(r.r)}</b></td><td>${fl?e(r.b):''}</td><td class="c">${fl&&r.bp?'✓':''}</td><td>${fl?e(r.a):''}</td><td class="c">${fl&&r.ap?'✓':''}</td></tr>`).join('')}${blankRows(1,5)}</tbody></table>`;
+      h+=`<h3>Sign-off</h3><table><thead><tr><th></th><th>Location contact · name</th><th>Signature</th><th>Time</th><th>Production rep · signature</th></tr></thead><tbody><tr class="bl"><td><b>Before</b></td><td>${fl?e(x.who):''}</td><td></td><td>${fl&&x.bt!=null?e(clk(x.bt)):''}</td><td></td></tr><tr class="bl"><td><b>After</b></td><td>${fl?e(x.who):''}</td><td></td><td>${fl&&x.at!=null?e(clk(x.at)):''}</td><td></td></tr></tbody></table>`+P2}
+    return h}
+
+  function prInc(d,how){const gen=how!=='filled';const o=rec(d);const list=gen?[{}]:o.inc.filter(x=>x.id===incSel);let h='';
+    for(const x of list){h+=P1()+phead('Incident Report',d,gen&&how==='generic')+igrid([['Production',how==='generic'?'':e(title())],['Shoot day',dayOf(d,how==='generic')],['Date',dateOf(d,how==='generic')],['Time of incident',e(x.t!=null?clk(x.t):'')]]);
+      h+=`<div class="em">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
+      for(const [k,l] of INCF.filter(f=>f[0]!=='t'))h+=`<h3>${e(l)}</h3><div class="bx" style="min-height:${['what','inj','fu'].includes(k)?'80':'26'}px">${e(x[k])}</div>`;
+      h+=sig([['Report filled by',x.by||''],['Producer','']])+P2}
+    return h}
+
+  function prCt(d,how){const gen=how==='generic';const X=gen?{cc:true,er:[],crew:[],cast:[],locs:[]}:ctData(d);const c=cfg();const er=c.er||{};const fl=how!=='blank'&&!gen;
+    let h=P1()+phead('Contacts & Emergency',d,gen)+`<div class="em">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
+    h+=`<h3>Nearest emergency rooms</h3><table><thead><tr><th>Location area</th><th>Nearest ER</th><th>Address</th><th>Phone</th></tr></thead><tbody>${X.er.map(r=>`<tr class="bl"><td><b>${e(r.area)}</b></td><td>${e(r.er)}</td><td>${e(r.addr)}</td><td>${e(r.ph)}</td></tr>`).join('')}${blankRows(gen?2:0,4)}</tbody></table>`;
+    h+=`<table><thead><tr><th>Role</th><th>Name</th><th>Phone</th></tr></thead><tbody><tr class="bl"><td>Shop Steward (elected at Day 1 call)</td><td colspan="2">${fl?e(er.steward):''}</td></tr><tr class="bl"><td>First aid kit is with</td><td colspan="2">${fl?e(er.kit):''}</td></tr><tr class="bl"><td>School / studio emergency contact</td><td colspan="2">${fl?e(er.school):''}</td></tr></tbody></table>`;
+    const cell=v=>fl&&X.cc?e(v):'';
+    h+=`<h3>Crew</h3><table><thead><tr><th>Position</th><th>Name</th><th>Cell</th><th>Call</th></tr></thead><tbody>${X.crew.map(r=>`<tr class="bl"><td>${e(r.pos)}</td><td><b>${e(r.name)}</b></td><td>${cell(r.cell)}</td><td>${e(clk(r.call))}</td></tr>`).join('')}${blankRows(gen?8:1,4)}</tbody></table>`;
+    h+=`<h3>Cast</h3><table><thead><tr><th>Character</th><th>Name</th><th>Cell</th><th>Guardian / emergency contact</th></tr></thead><tbody>${X.cast.map(r=>`<tr class="bl"><td><b>${e(r.ch)}</b></td><td>${e(r.name)}</td><td>${cell(r.cell)}</td><td>${cell(r.em)}</td></tr>`).join('')}${blankRows(gen?5:1,4)}</tbody></table>`;
+    h+=`<h3>Locations</h3><table><thead><tr><th>Location</th><th>Address</th><th>Contact</th><th>Bathroom / Holding</th></tr></thead><tbody>${X.locs.map(r=>`<tr class="bl"><td><b>${e(r.n)}</b></td><td>${e(r.addr)}</td><td>${e(r.contact)}</td><td>${e(r.bath)}</td></tr>`).join('')}${blankRows(gen?3:0,4)}</tbody></table>`;
+    return h+P2}
+
+  function prSkins(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const G=gen?[{k:'',role:'',n:12,call:null}]:skinGroups(d);const fl=how==='filled';
+    let h=P1()+phead('Skins · Background & Stand-ins',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Kept by',whoName(d,'skins',gen)]]);
+    for(const g of G){const s=fl?(o.skins[g.k]||{}):{};const rows=[];for(let i=0;i<Math.max(g.n,(s.rows||[]).length);i++)rows.push(((s.rows||[])[i])||{});
+      h+=`<table><thead><tr><th colspan="6" style="background:#111;color:#fff">${e(g.role||'Role')} · ${gen?'____':g.n}${g.call!=null?' · call '+e(clk(g.call)):''} <span style="float:right">MEAL BREAK <span class="ck">${s.meal?'☑':'☐'}</span> ${s.meal&&s.mealT!=null?e(clk(s.mealT)):'______'}</span></th></tr><tr><th style="width:5%">#</th><th>Name</th><th style="width:11%">Call</th><th style="width:16%">Checked in · time</th><th style="width:12%">Wardrobe OK</th><th style="width:11%">Out</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e(r.n)}</td><td>${e(r.call!=null?clk(r.call):(g.call!=null?clk(g.call):''))}</td><td><span class="ck">${r.in?'☑':'☐'}</span> ${r.in&&r.inT!=null?e(clk(r.inT)):''}</td><td class="c ck">${r.ward?'☑':'☐'}</td><td>${e(r.out!=null?clk(r.out):'')}</td></tr>`).join('')}</tbody></table>`}
+    return h+P2}
+
+  function prLog(d,how){const gen=how==='generic';const R=gen?[]:logRows(d);const o=gen?blankDay():rec(d);
+    let h=P1()+phead("Script Supervisor's Daily Log",d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Script Supervisor',whoName(d,'log',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
+    const tot=R.reduce((s,r)=>({pg:s.pg+(+r.pg||0),su:s.su+r.setups,tk:s.tk+r.takes,c:s.c+r.circ,rt:s.rt+(r.rt||0)}),{pg:0,su:0,tk:0,c:0,rt:0});
+    h+=`<table><thead><tr><th style="width:8%">Sc #</th><th>Set</th><th style="width:13%">Status</th><th style="width:9%">Pages</th><th style="width:9%">Setups</th><th style="width:8%">Takes</th><th style="width:9%">Circled</th><th style="width:13%">Screen time (min:sec)</th></tr></thead><tbody>${R.map(r=>`<tr class="bl"><td><b>${e(r.sc)}</b></td><td>${e((S[r.sc]||{}).set||'')}</td><td>${e(r.st)}</td><td>${r.pg!=null?pages(r.pg):''}</td><td>${r.setups}</td><td>${r.takes}</td><td>${r.circ}</td><td>${mmss(r.rt)}</td></tr>`).join('')}${gen?blankRows(12,8):`<tr class="bl"><td colspan="3"><b>TOTAL</b></td><td><b>${pages(tot.pg)}</b></td><td><b>${tot.su}</b></td><td><b>${tot.tk}</b></td><td><b>${tot.c}</b></td><td><b>${mmss(tot.rt)}</b></td></tr>`}</tbody></table>
+      <h3>Notes for the editor</h3><div class="bx">${e(o.logNote)}</div>`+sig([['Script Supervisor',whoName(d,'log',gen)]]);
+    return h+P2}
+
+  const PR={cont:prCont,cam:prCam,snd:prSnd,eq:prEq,pc:prPC,loc:prLoc,inc:prInc,ct:prCt,skins:prSkins,log:prLog};
+  function formHTML(f,d,how,copies){let h='';const one=()=>f==='cam'?(how==='generic'?prCam(d,how,cfg().cams[0].id):cfg().cams.map(c=>prCam(d,how,c.id)).join('')):PR[f](d,how);
+    for(let i=0;i<Math.max(1,copies||1);i++)h+=one();return h}
+
+  // fill the rest of a page with blank rows when a ruled table is the last thing on it
+  function fillPages(pages){for(const p of pages){const c=p.querySelector('.pgc');if(!c)continue;const tabs=[...c.querySelectorAll('table.fill')];const t=tabs.at(-1);if(!t)continue;
+      const all=[...c.querySelectorAll('*')];const after=all.slice(all.indexOf(t)+1).filter(x=>!t.contains(x));if(after.length)continue;
+      const tb=t.tBodies[0];if(!tb)continue;const n=+t.dataset.cols||1;const mk=()=>{const r=document.createElement('tr');r.className='bl';for(let i=0;i<n;i++)r.appendChild(document.createElement('td'));return r};
+      for(let g=0;g<80;g++){const r=mk();tb.appendChild(r);if(c.scrollHeight>c.clientHeight+1){r.remove();break}}}}
+  async function out(h,file,preview){const w=wmCfgB();const opt={bw:!!w.bw,prep:'',light:w.seal==='pages'?(w.bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''};
+    const pages=await GrovePrint.build(h,opt);fillPages(pages);if(preview)return pages;
+    let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
+    b.innerHTML='';pages.forEach(p=>b.appendChild(p));const m=document.getElementById('prMeasure');if(m)m.innerHTML='';
+    document.body.style.page='port';const t=document.title;document.title=file;document.body.classList.add('printing');
+    const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
+    window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80);return pages.length}
+  const fname=(label,d)=>typeof groveFile==='function'?groveFile(label,d!=null?[d]:null):label;
+  function markPrinted(d,fs){const h=H();if(!h||!canEdit())return;const o=rec(d);let ch=false;for(const f of fs)if(!o.printed[f]){o.printed[f]=Date.now();ch=true}if(ch)put(d,o)}
+
+  // ---------- styles
+  const css=`
+.os-top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px}.os-top h1{font:600 30px "EB Garamond",serif;margin:0}.os-sub{font:700 12.5px Lato,sans-serif;margin-top:2px}
+.os-sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.os-who{display:flex;flex-direction:column;font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;gap:3px}.os-who select{font:700 12.5px Lato,sans-serif;text-transform:none;letter-spacing:0;border:1.5px solid #111;padding:4px 6px;background:#fff;color:#111}
+.os-days{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.os-days button{border:1.5px solid #111;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;padding:4px 10px;cursor:pointer}.os-days button small{font-weight:700;margin-left:6px;font-size:11px}.os-days button.on{background:#111;color:#fff}
+.os-b{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111}.os-b.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.os-b:disabled{opacity:.5;cursor:default}
+.os-mini{font:700 11px Lato,sans-serif;padding:2px 7px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;margin:2px 4px 0 0}
+.os-lead{font-size:13px;margin:0 0 12px;max-width:900px;line-height:1.45}.os-fine{font-size:12px;font-weight:700}
+.os-t{width:100%;border-collapse:collapse;background:#fff;border:1px solid #ddd6c9;font-size:12.5px}.os-t th{background:#111;color:#fff;font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:6px 8px}
+.os-t td{padding:4px 8px;border-top:1px solid #eee5d6;vertical-align:middle}.os-t td small{display:block;font-size:11.5px;font-weight:700;margin-top:2px}.os-t td.r{text-align:right;white-space:nowrap}
+.os-t input,.os-t select,.os-hf input,.os-sum input{font:inherit;font-size:12.5px;border:1px solid #c9c0b0;padding:4px 6px;width:100%;box-sizing:border-box;background:#fff;color:#111}
+.os-t input::placeholder,.os-f input::placeholder,.os-fl input::placeholder,.os-ta::placeholder{color:#bd5103;opacity:1;font-style:italic}
+.os-t input:disabled,.os-t select:disabled{background:transparent;border-color:transparent}
+.os-t a,.os-note a,.os-tabs a{color:#bd5103;font-weight:900;cursor:pointer;text-decoration:underline}
+.os-bh td{background:#f3e7d2;font-size:12.5px;padding:6px 8px}.os-add{float:right;font:900 11px Lato,sans-serif;border:1.5px solid #bd5103;color:#bd5103;background:#fff;padding:2px 8px;cursor:pointer}
+.os-circ{width:30px;height:30px;border-radius:50%;border:1.5px solid transparent;background:none;font:900 13px Lato,sans-serif;color:#111;cursor:pointer}.os-circ.on{border-color:#bd5103;color:#bd5103}
+.os-cams{white-space:nowrap}.os-cm{border:1.5px solid #111;background:#fff;color:#111;font:900 11px Lato,sans-serif;width:24px;height:22px;margin-right:3px;cursor:pointer;padding:0}.os-cm.on{background:#111;color:#fff}
+.os-x button{border:0;background:none;font-size:17px;color:#111;cursor:pointer}
+.os-tk{width:24px;height:24px;border:1.5px solid #111;background:#fff;color:#bd5103;font:900 14px Lato,sans-serif;cursor:pointer;padding:0;vertical-align:middle}.os-tk.on{background:#fff3e8;border-color:#bd5103}
+.os-h2{font:600 22px "EB Garamond",serif;margin:22px 0 6px}.os-hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.os-hrow h3{margin:0}
+.os-ta{width:100%;min-height:90px;font:inherit;font-size:13px;border:1px solid #c9c0b0;padding:8px;box-sizing:border-box}
+.os-empty{background:#fff;border:1px solid #ddd6c9;padding:16px;font-size:13px}
+.os-unpl{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12.5px}.os-unpl input{font:inherit;border:1px solid #c9c0b0;padding:4px 6px}
+.os-tabs{display:flex;gap:0;margin:0 0 12px;align-items:center;flex-wrap:wrap}.os-tabs button{border:1.5px solid #111;margin-right:-1.5px;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;padding:6px 14px;cursor:pointer}.os-tabs button.on{background:#111;color:#fff}.os-tabs a{margin-left:16px;font-size:12px}
+.os-hf{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}.os-f{display:flex;flex-direction:column;gap:3px;font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase}.os-f input{font:700 12.5px Lato,sans-serif;border:1px solid #c9c0b0;padding:5px 7px;text-transform:none;letter-spacing:0}
+.os-k{font:900 11px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;align-self:center}
+.os-row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.os-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.os-grid3 .os-card{margin:0}
+.os-card{background:#fff;border:1px solid #ddd6c9;padding:12px 14px;margin:12px 0}.os-card h3{font:900 11px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}.os-card p{font-size:12.5px;margin:0 0 6px}
+.os-card.dk{background:#111;color:#fff}.os-card.dk .os-b{background:#fff}.os-fd{font-size:12.5px;padding:3px 0;border-top:1px solid #333}.os-fd:first-of-type{border-top:0}.os-card.dk .os-fine{color:#fff;margin:8px 0}
+.os-st{font:900 10.5px Lato,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 0;display:block}.os-st.pr{color:#bd5103}.os-st.ok:before{content:"✓ "}
+.os-lk{border:0;background:none;padding:0;font:700 11.5px Lato,sans-serif;color:#111;text-decoration:underline;cursor:pointer}
+.os-imp{display:inline-block;margin-left:6px;font:900 10px Lato,sans-serif;color:#bd5103;font-style:normal;text-transform:uppercase;letter-spacing:.05em}
+.os-pk{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 0;border-top:1px solid #eee5d6}.os-pk input[type=number]{width:48px;font:inherit;border:1px solid #c9c0b0;padding:2px 4px}.os-pk i{font-style:normal;font-weight:700;font-size:11px}
+.os-note{font-size:12.5px;margin:10px 0}.os-miss{font-size:12.5px;font-weight:700;color:#bd5103;padding:3px 0}.os-miss:before{content:"⚠ "}.os-ok{font-size:12.5px;font-weight:700}
+.os-none{font-size:12.5px;font-weight:700;padding:8px}
+.os-sum{display:flex;gap:0;border:1.5px solid #111;background:#fff;margin-bottom:6px;flex-wrap:wrap}.os-sum>div{padding:8px 16px;border-right:1px solid #ddd6c9;display:flex;flex-direction:column;gap:2px}.os-sum span{font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase}.os-sum b{font:900 20px Lato,sans-serif}
+.os-seg{display:inline-flex;border:1.5px solid #111}.os-seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;padding:5px 12px;cursor:pointer}.os-seg button:first-child{border-left:0}.os-seg button.on{background:#111;color:#fff}
+.os-sug{border-style:dashed!important}.os-sugi{border-style:dashed!important}
+.os-neg{color:#bd5103;font-weight:900}.os-mi{display:flex;gap:4px;align-items:center}
+.os-todo td{background:#fff9f2}.os-tot td{border-top:2px solid #111}
+.os-thumb{border:0;padding:0;background:none;cursor:pointer;vertical-align:middle;margin-right:4px}.os-thumb img{width:40px;height:30px;object-fit:cover;border:1px solid #111}
+.os-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;max-width:980px}.os-fl{display:flex;flex-direction:column;gap:3px;font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase}.os-fl.w{grid-column:span 2}
+.os-fl input,.os-fl textarea{font:400 13px Lato,sans-serif;text-transform:none;letter-spacing:0;border:1px solid #c9c0b0;padding:6px 8px}.os-fl textarea{min-height:70px}
+.os-alert{border:2px solid #111;background:#fff;font:900 14px Lato,sans-serif;padding:10px;text-align:center;letter-spacing:.04em;margin-bottom:10px}
+.os-mb{display:flex;align-items:center;gap:6px;margin-left:auto;font:700 12.5px Lato,sans-serif}
+.os-pkt td{vertical-align:top}
+@media (max-width:1200px){.os-grid3{grid-template-columns:1fr}}`;
+  function addCss(){if(document.getElementById('osCss'))return;const s=document.createElement('style');s.id='osCss';s.textContent=css;document.head.appendChild(s)}
+
+  // ---------- page hook
+  const PAGES={"The Day's Packet":packetHTML,'Continuity':contHTML,'Camera Reports':camHTML,'Sound Report':sndHTML,'Equipment Checklist':eqHTML,'Petty Cash':pcHTML,'Location Condition':locHTML,'Incident Reports':incHTML,'Contacts & Emergency':ctHTML,'Skins':skinsHTML,"Script Supervisor's Log":logHTML,'Paperwork Setup':setupHTML};
+  {const _r=render;render=function(){keepFocus();_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='onset'){fk=null;return}addCss();
+    const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render());if(h&&h.sensCan('contact','v')&&!h._sensOn.contact&&page==='Contacts & Emergency')h.sensLoad('contact').then(()=>render());
+    if(page==='Paperwork Setup')main.innerHTML=setupHTML();
+    else if(!dayOk())main.innerHTML=`<div class="os-top"><h1>On-Set Paperwork</h1></div>${empty('No shoot days yet. Build the Schedule first; each day gets its own packet.')}`;
+    else main.innerHTML=(PAGES[page]||packetHTML)();
+    panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';
+    if(GI())main.querySelectorAll('img[data-osimg]').forEach(im=>{im.src=GI().src(im.dataset.osimg)});
+    restoreFocus()}}
+
+  // ---------- photos
+  function photo(cb){if(!canEdit()&&!pcCan('e'))return;const i=document.createElement('input');i.type='file';i.accept='image/*';
+    i.onchange=async()=>{const f=i.files&&i.files[0];if(!f||!GI())return;let o=null;try{o=await GI().shrink(f,'photo')}catch(x){toast('This file can’t be opened here. Save it as JPG or PNG and try again.');return}
+      if(!o){toast('This image is too detailed to keep. Try a smaller photo.');return}const id='i'+nid();H().put('img~'+id,{t:'img',ar:'onset',w:['onset'],d:{u:o.u,w:o.w,h:o.h,n:String(f.name||'').slice(0,120),k:'os',at:Date.now()}});cb(id);H().flush()};i.click()}
+
+  // ---------- actions
+  const api={
+    day(k){day=+k;render()},go(f){GroveShell.tool('onset',PAGE[f])},goPage(p){GroveShell.tool('onset',p)},
+    open(d,f){day=+d;GroveShell.tool('onset',f?PAGE[f]:"The Day's Packet")},
+    who(f,v){mut(day,o=>{o.who[f]=v});const c=cfg();c.who[f]=v;putCfg(c);render()},
+    backIn(f){mut(day,o=>{if(o.in[f])delete o.in[f];else o.in[f]=Date.now()})},
+    pk(f,k,v){mutCfg(c=>{const x=c.pk[f]=Object.assign({},c.pk[f]||{});if(k==='on')x.on=!!v;else x.n=Math.max(1,Math.min(20,parseInt(v,10)||1))})},
+    set(k,v){mut(day,o=>{o[k]=v},true)},
+    // takes
+    tk(key,tid,k,v){let made=null;mut(day,o=>{const b=findBlock(day,key);if(!b)return false;let t=o.takes.find(x=>x.id===tid);
+      if(!t){if(!String(tid).startsWith('v:'))return false;t=made=newTake(o,b,1,null);if(isToday(day)&&k!=='t')t.t=nowMin()}
+      if(k==='c')t.c=!t.c;else if(k==='cam'){const L=t.cams||[];t.cams=L.includes(v)?L.filter(x=>x!==v):L.concat([v]).sort();if(!t.cm[v])t.cm[v]={}}
+      else if(k==='t'){const x=parseT(v);if(x===undefined){toast('Type a time like 7:52 AM');return false}t.t=x}else t[k]=String(v)},k!=='c'&&k!=='cam');if(made){remap={from:tid,to:made.id};render()}},
+    addTake(key,focus){let made=null;mut(day,o=>{const b=findBlock(day,key);if(!b)return false;let prev=b.takes.length?o.takes.find(t=>t.id===b.takes.at(-1).id):null;if(!prev&&b.sid)prev=newTake(o,b,1,null);made=newTake(o,b,(prev?prev.n:0)+1,prev);if(isToday(day))made.t=nowMin()});
+      if(made){fk={k:made.id+':'+(focus||'t')};restoreFocus()}},
+    key(ev,key,tid){if(ev.key!=='Enter'||ev.shiftKey)return;ev.preventDefault();const el=ev.target;const col=(el.dataset.k||'').split(':').pop();el.blur&&el.dispatchEvent(new Event('change'));
+      const b=findBlock(day,key);if(!b)return;const L=b.takes;const i=L.findIndex(t=>t.id===tid);
+      if(String(tid).startsWith('v:')||i===L.length-1)api.addTake(key,col);else{fk={k:L[i+1].id+':'+col};restoreFocus()}},
+    tkDel(id){mut(day,o=>{o.takes=o.takes.filter(t=>t.id!==id)})},
+    un(k,v){if(k==='sc')unSc=v;else unSh=v},
+    addUn(){const sc=String(unSc||'').trim(),sh=String(unSh||'').trim().toUpperCase();if(!sc||!sh){toast('Type the scene and the shot, e.g. 4 and C');return}
+      if(blocks(day).some(b=>b.sc===sc&&b.name===sh)){toast(`Shot ${sc}${sh} is already in today's log`);return}
+      mut(day,o=>{const t=newTake(o,{sid:'',sc,name:sh},1,null);if(isToday(day))t.t=nowMin()});unSc='';unSh=''},
+    ch(key,k,v){mut(day,o=>{o.chars[key]=Object.assign({},o.chars[key]||{},{[k]:v})},true)},
+    // camera report
+    cam(id){camSel=id;render()},
+    camH(c,k,v){mut(day,o=>{o.camh[c]=Object.assign({},o.camh[c]||{},{[k]:v})},true)},
+    cm(tid,c,k,v){mut(day,o=>{const t=o.takes.find(x=>x.id===tid);if(!t)return false;t.cm=t.cm||{};t.cm[c]=Object.assign({},t.cm[c]||{},{[k]:String(v)})},k!=='card')},
+    card(c,n,k,v){mut(day,o=>{const X=o.cards[c]=o.cards[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(['d1','d2','chk','clr'].includes(k)){x[k]=!x[k];if(k==='chk'&&x.chk&&x.t==null&&isToday(day))x.t=nowMin()}else if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 1:30 PM');return false}x.t=t}else x[k]=v})},
+    roll(c,n,k,v){mut(day,o=>{const X=o.rolls[c]=o.rolls[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(['can','rec','scan'].includes(k))x[k]=!x[k];else x[k]=v})},
+    // sound
+    sndH(k,v){mut(day,o=>{const s=sound(day,o);if(k==='$by')s.by=v;else if(k==='$t'){const t=parseT(v);if(t===undefined){toast('Type a time like 7:10 PM');return false}s.t=t}else s.h=Object.assign({},s.h,{[k]:v});o.snd=s},true)},
+    file(i,k,v){mut(day,o=>{const s=sound(day,o);const f=s.files[i];if(!f)return false;if(k==='circ')f.circ=!f.circ;else f[k]=v;o.snd=s},k!=='circ'&&k!=='type'&&k!=='f')},
+    fileAdd(focus){mut(day,o=>{const s=sound(day,o);const last=[...s.files].reverse().find(f=>String(f.f||'').trim());let nx='';if(last){const m=String(last.f).match(/^(.*?)(\d+)(\D*)$/);if(m)nx=m[1]+String(+m[2]+1).padStart(m[2].length,'0')+m[3]}
+      const pv=s.files.at(-1)||{};s.files.push({id:nid(),f:nx,sc:pv.sc||'',type:'',desc:'',mic:pv.mic||'',len:'',circ:false,note:''});o.snd=s});const n=sound(day).files.length-1;fk={k:'f'+n+':'+(focus||'f')};restoreFocus()},
+    fkey(ev,i){if(ev.key!=='Enter'||ev.shiftKey)return;ev.preventDefault();const col=(ev.target.dataset.k||'').split(':').pop();ev.target.dispatchEvent(new Event('change'));const n=sound(day).files.length;if(i>=n-1)api.fileAdd(col);else{fk={k:'f'+(i+1)+':'+col};restoreFocus()}},
+    fileDel(i){mut(day,o=>{const s=sound(day,o);s.files.splice(i,1);o.snd=s})},
+    wish(i,k,v){mut(day,o=>{const s=sound(day,o);const w=s.wish[i];if(!w)return false;if(k==='got')w.got=!w.got;else w[k]=v;o.snd=s},k!=='got')},
+    wishAdd(){mut(day,o=>{const s=sound(day,o);s.wish.push({got:false,s:'',sc:'',n:''});o.snd=s})},wishDel(i){mut(day,o=>{const s=sound(day,o);s.wish.splice(i,1);o.snd=s})},
+    // equipment
+    eq(k,f,v){mut(day,o=>{const t=o.eq.t[k]=Object.assign({},o.eq.t[k]||{});if(f==='o'||f==='w')t[f]=!t[f];else t[f]=v},f!=='o'&&f!=='w')},
+    eqAdd(g){mut(day,o=>{o.eq.x.push({id:nid(),name:'',q:1,g})});const L=rec(day).eq.x;fk={k:'eq:x:'+L.at(-1).id+':n'};restoreFocus()},
+    eqX(k,f,v){mut(day,o=>{const x=o.eq.x.find(y=>'x:'+y.id===k);if(!x)return false;x[f]=f==='q'?Math.max(1,parseInt(v,10)||1):v},true)},
+    eqDel(k){mut(day,o=>{o.eq.x=o.eq.x.filter(y=>'x:'+y.id!==k);delete o.eq.t[k]})},
+    eqBy(k,v){mut(day,o=>{o.eq.by=Object.assign({},o.eq.by||{},{[k]:v})},true)},
+    loss(i,k,v){mut(day,o=>{const x=o.eq.loss[i];if(!x)return false;if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:20 PM');return false}x.t=t}else x[k]=v},k!=='t')},
+    lossAdd(){mut(day,o=>{o.eq.loss.push({item:'',kind:'Lost',what:'',by:'',t:null})})},lossDel(i){mut(day,o=>{o.eq.loss.splice(i,1)})},
+    // petty cash
+    pcAll(v){pcAll=!!v;render()},pcRate(v){mutPC(p=>{p.rate=String(v).replace(/[^0-9.]/g,'')})},
+    envAdd(){mutPC(p=>{p.env.push({id:nid(),who:'',fl:''})})},env(id,k,v){mutPC(p=>{const x=p.env.find(y=>y.id===id);if(!x)return false;x[k]=k==='fl'?String(v).replace(/[^0-9.]/g,''):v})},
+    envDel(id){if(pc().rc.some(r=>r.env===id)&&!confirm('This envelope has receipts. Remove it? Its receipts stay, with no envelope.'))return;mutPC(p=>{p.env=p.env.filter(y=>y.id!==id);p.rc.forEach(r=>{if(r.env===id)r.env=''})})},
+    rcAdd(kind){mutPC(p=>{const last=p.rc.filter(r=>+r.d===+day).pop();p.rc.push({id:nid(),d:day,env:last?last.env:(p.env[0]||{}).id||'',kind,what:'',amt:'',cat:'',from:'',to:'',mi:'',photo:'',at:Date.now()})})},
+    rc(id,k,v){mutPC(p=>{const r=p.rc.find(y=>y.id===id);if(!r)return false;r[k]=(k==='amt'||k==='mi')?String(v).replace(/[^0-9.]/g,''):v})},
+    rcDel(id){mutPC(p=>{p.rc=p.rc.filter(y=>y.id!==id)})},
+    rcPhoto(id){if(!pcCan('e'))return;photo(pid=>mutPC(p=>{const r=p.rc.find(y=>y.id===id);if(r)r.photo=pid}))},
+    photoView(id){if(!GI()||!GI().has(id))return;modal(`<div class="upv"><div class="hd"><h2>Photo</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div><div class="im"><img src="${GI().src(id)}" alt="Photo" style="max-width:100%"></div></div>`)},
+    // location condition
+    locSel(n){locSel=n;render()},
+    roomAdd(n){mut(day,o=>{const x=o.loc[n]=o.loc[n]||{rooms:[]};x.rooms=x.rooms||[];x.rooms.push({id:nid(),r:'',b:'',a:'',bp:'',ap:''})});const r=rec(day).loc[n].rooms.at(-1);fk={k:'rm'+r.id+':r'};restoreFocus()},
+    room(n,id,k,v){mut(day,o=>{const r=((o.loc[n]||{}).rooms||[]).find(y=>y.id===id);if(!r)return false;r[k]=v},true)},
+    roomDel(n,id){mut(day,o=>{const x=o.loc[n];if(x)x.rooms=(x.rooms||[]).filter(y=>y.id!==id)})},
+    locPhoto(n,id,k){photo(pid=>mut(day,o=>{const r=((o.loc[n]||{}).rooms||[]).find(y=>y.id===id);if(r)r[k]=pid}))},
+    locF(n,k,v){mut(day,o=>{const x=o.loc[n]=o.loc[n]||{rooms:[]};if(k==='bt'||k==='at'){const t=parseT(v);if(t===undefined){toast('Type a time like 8:05 AM');return false}x[k]=t}else x[k]=v},k==='who')},
+    // incidents
+    newInc(){if(!canEdit())return;let id=nid();mut(day,o=>{o.inc.push({id,t:isToday(day)?nowMin():null})},true);incSel=id;GroveShell.tool('onset','Incident Reports')},
+    incSel(id){incSel=id;render()},
+    inc(id,k,v){mut(day,o=>{const x=o.inc.find(y=>y.id===id);if(!x)return false;if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 2:15 PM');return false}x.t=t}else x[k]=v},k!=='t')},
+    incDel(id){if(!confirm('Remove this incident report?'))return;mut(day,o=>{o.inc=o.inc.filter(y=>y.id!==id)})},
+    // contacts
+    er(k,v){mutCfg(c=>{c.er=Object.assign({},c.er||{},{[k]:v})})},
+    // skins
+    skin(g,i,k,v){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.rows=s.rows||[];while(s.rows.length<=i)s.rows.push({});const r=s.rows[i]=Object.assign({},s.rows[i]||{});
+      if(k==='ward')r.ward=!r.ward;else if(k==='call'||k==='out'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:30 PM');return false}r[k]=t}else r[k]=v},k==='n')},
+    skinIn(g,i){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.rows=s.rows||[];while(s.rows.length<=i)s.rows.push({});const r=s.rows[i]=Object.assign({},s.rows[i]||{});r.in=!r.in;r.inT=r.in?(isToday(day)?nowMin():null):null})},
+    skinMeal(g){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.meal=!s.meal;s.mealT=s.meal&&isToday(day)?nowMin():null})},
+    skinAdd(g){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.rows=s.rows||[];const G=skinGroups(day).find(x=>x.k===g);while(s.rows.length<(G?G.n:0))s.rows.push({});s.rows.push({})})},
+    // log
+    lg(sc,k,v){mut(day,o=>{const L=o.log[sc]=Object.assign({},o.log[sc]||{});if(k==='st')L.st=v;else if(k==='pg'){if(!String(v).trim())delete L.pg;else{const x=parsePg(v);if(x==null){toast('Type pages like 4/8 or 1 2/8');return false}L.pg=x}}
+      else if(k==='rt'){const x=parseMS(v);if(x===undefined){toast('Type screen time as min:sec, e.g. 1:30');return false}if(x==null)delete L.rt;else L.rt=x}})},
+    // setup
+    cfg(k,v){mutCfg(c=>{if(k==='tk')c.tk=Math.max(1,Math.min(20,parseInt(v,10)||5));else if(k==='xp')c.xp=Math.max(0,Math.min(10,parseInt(v,10)||0));else if(k.startsWith('snd.'))c.snd=Object.assign({},c.snd,{[k.slice(4)]:v});else if(k.startsWith('who.'))c.who=Object.assign({},c.who,{[k.slice(4)]:v})})},
+    camSet(i,k,v){mutCfg(c=>{if(!c.cams[i])return false;c.cams[i][k]=v})},
+    camAdd(){mutCfg(c=>{const used=c.cams.map(x=>x.id);const id='ABCDEFGH'.split('').find(x=>!used.includes(x));if(!id)return false;c.cams.push({id,fmt:c.cams[0].fmt,lvl:c.cams[0].lvl})})},
+    camDel(i){const c=cfg();const id=c.cams[i]&&c.cams[i].id;if(!id)return;if(!confirm(`Remove ${id} cam? Takes keep what was typed for it, but it no longer gets a report.`))return;mutCfg(x=>{x.cams.splice(i,1)})},
+    // printing
+    async print(f,how){const d=day;await out(wrapStyle(formHTML(f,d,how||'blank',1)),fname(FN(f)+(how==='filled'?'':'_Blank'),d));if(how!=='filled')markPrinted(d,[f])},
+    async printPacket(){const d=day;const L=locsOf(d);let h='';const fs=[];
+      for(const [k] of packetForms(d)){if(k==='log')continue;const p=pk(k);if(!p.on)continue;fs.push(k);h+=formHTML(k,d,'blank',p.n)}
+      if(!h){toast('Tick at least one form to print');return}await out(wrapStyle(h),fname('Day Packet',d));markPrinted(d,fs)},
+    async binder(){let h='';for(const [k] of FORMS)h+=formHTML(k,day,'generic',1);await out(wrapStyle(h),fname('Blank Set Forms'))},
+    // for the DPR, the hub and tests
+    feed,rec,cfg,blocks,logRows,sound,eqItems,skinGroups,pcData:pc,
+    async pages(f,how,d){if(d!=null)day=+d;return out(wrapStyle(formHTML(f,day,how||'blank',1)),'test',true)}};
+  function wrapStyle(h){return h.replace('<div class="osp">','<div class="osp">'+pcss)}
+  function parsePg(v){v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null}
+  window.GroveOnset=api;
+})();
