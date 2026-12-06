@@ -889,6 +889,7 @@ NEXT: her OK on the above → screen list (fresh session) → mock → build.
 ## Dec 6 (06:40–06:47) — Budget & Books FIRST-OPEN SETUP: AGREED (add to the mock, first in order)
 Inspired by her Saturation screenshots ("New budget" + "Advanced Configuration") — study only, not to copy.
 - Shows ONLY the first time Budget & Books opens for a production. Later: Analysis → Cap Solver.
+- **Mocks must come with sample data (her rule):** a fictional sample production (NYC, Student Short, NYU, SAG-AFTRA agreement chosen, paid + unpaid crew incl. volunteer PAs, a $0 unpaid line, an Allow line, a deferred SAG amount, a few unpriced lines, a cap a little under the estimate) filled through every mocked screen; SAG figures only from the verified data already in The Grove; no real productions or real people.
 - **The whole screen is OPTIONAL (her rule):** it can be skipped entirely (opens a blank budget on her chart); Advanced is optional within it; nothing on it is required to start budgeting.
 - Step 1 Production type: Short · Student Short (school from production settings → its set turns on) · Feature · Custom (her full chart, blank) · From another budget (copies structure; its rates only as Rate Library estimates). No Movie Magic import.
 - Step 2 Bring in schedule: if a Board exists, shoot days, night/ext days, company moves, cast come in (via the Incoming path so later changes still arrive); else typed.
