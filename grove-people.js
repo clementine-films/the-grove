@@ -1,0 +1,338 @@
+/* The Grove · People and Locations (this production).
+   People: one record per person on the production (pp~id, area 'people'), whatever roles they hold. Cast rows follow the
+   Schedule's cast list (CAST, kept in step with Script Desk), day players follow the Day Players tags, crew are added here.
+   Personal contact info (cell, email, emergency contact, guardian, home address) is a sensitive part (sens/pp~id, k
+   'contact'): only people allowed to see contact info can read it. A person added from your People & Vendors stays linked:
+   editing them here updates your record there too.
+   Locations: shooting locations are the Schedule's locations (LOCS, one record each) with their call-sheet details; Set
+   Operations are the non-shooting places (op~id). Assigning a scene to a location here waits for the Schedule to accept. */
+(function(){
+  'use strict';
+  const H=()=>window.GroveBoard&&GroveBoard.handle();
+  const DEPTS=['PRODUCTION','AD DEPARTMENT','SCRIPT','CAMERA','GRIP','ELECTRIC','SOUND','ART DEPARTMENT','PROPS','SET DRESSING','WARDROBE','HAIR & MAKEUP','LOCATIONS','TRANSPORTATION','CATERING & CRAFTY','STUNTS','VFX','POST'];
+  const CAST_UNION=['','SAG-AFTRA Member','SAG-AFTRA Eligible','EQUITY','Non-Union'];
+  const CREW_UNION=['','Non-Union','IATSE','Teamsters','DGA'];
+  const BOOK=['','Offer out','Confirmed','Passed'];
+  const DRIVE=[['','Not set'],['no','No license'],['yes','Has a license · comfortable driving'],['nc','Has a license · not comfortable driving']];
+  const OPTYPES=['Crew Meet','Basecamp','Crew Parking','Staging','Holding','Catering'];
+  const STAGE=['Scouting','On Hold','Locked','Dropped'];
+  const SIZES=[['height','Height'],['weight','Weight'],['shirt','Shirt'],['jacket','Jacket'],['pants','Pants'],['dress','Dress'],['shoe','Shoe'],['hat','Hat']];
+  const CF=['cell','email','emName','emRel','emCell','gName','gCell','addr'];
+  let tab='cast',sel=null,q='',locSel2=null,opSel=null,locQ='',dragId=null,dragDept=null;
+
+  const css=`
+  .gp-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .gp-top h1{font:600 30px "EB Garamond",serif;margin:0}
+  .gp-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .gp-top input[type=search]{font:inherit;font-size:12.5px;border:1.5px solid #c9c0b0;padding:6px 8px;width:230px}
+  .gp-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111}
+  .gp-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}
+  .gp-seg{display:inline-flex;border:1.5px solid #111}.gp-seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer}.gp-seg button:first-child{border-left:0}.gp-seg button.on{background:#111;color:#fff}
+  table.gpt{border-collapse:collapse;width:100%;background:#fff;border:1px solid #d9d2c4;font-size:12.5px}
+  .gpt th{background:#3c4650;color:#fff;font-size:11.5px;font-weight:700;text-align:left;padding:8px 10px;white-space:nowrap;position:sticky;top:-18px;z-index:2}
+  .gpt td{padding:8px 10px;border-top:1px solid #e6dfd2;vertical-align:middle}
+  .gpt tr.r{cursor:pointer}.gpt tr.r:hover td{background:#fbf5ec}.gpt tr.on td{background:#fff3e8}.gpt tr.on td:first-child{box-shadow:inset 3px 0 0 #bd5103}
+  .gpt tr.dh td{background:#f3e7d2;font-weight:900;font-size:11px;letter-spacing:.06em;cursor:grab}
+  .gpt tr.drop td{box-shadow:inset 0 2px 0 #bd5103}
+  .gpt .grip{cursor:grab;font-weight:900;user-select:none;padding-right:2px}
+  .gp-tag{display:inline-block;font-size:11px;font-weight:900;padding:1px 7px;border:1.5px solid #111;white-space:nowrap}
+  .gp-tag.o{border-color:#bd5103;color:#bd5103}.gp-tag.f{background:#bd5103;border-color:#bd5103;color:#fff}
+  .gp-minor{color:#bd5103;font-weight:900}
+  .gp-note{font-size:12px;font-weight:700;margin-top:8px}
+  .gp-empty{background:#fff;border:1.5px dashed #c9c0b0;padding:26px;text-align:center;font-size:13px}
+  .gp-ph{display:flex;align-items:center;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #e6dfd2}
+  .gp-ph h2{font:600 24px "EB Garamond",serif;margin:0;flex:1}
+  .gp-av{width:56px;height:56px;border-radius:50%;background:#f3e7d2;border:1.5px solid #111;display:flex;align-items:center;justify-content:center;font:900 18px Lato,sans-serif;overflow:hidden;flex:none;cursor:pointer;color:#111}
+  .gp-av img{width:100%;height:100%;object-fit:cover}
+  .gp-sec{padding:10px 16px;border-bottom:1px solid #e6dfd2}
+  .gp-sec h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+  .gp-g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+  .gp-f label{display:block;font-size:11px;font-weight:900;margin-bottom:3px;letter-spacing:.03em}
+  .gp-f input,.gp-f select,.gp-f textarea{font:inherit;font-size:12.5px;border:1.5px solid #c9c0b0;padding:5px 7px;width:100%;box-sizing:border-box;background:#fff;color:#111}
+  .gp-f textarea{resize:vertical}
+  .gp-f .lk{display:flex;gap:6px;align-items:center}.gp-f .lk span{flex:1;border:1.5px solid #e6dfd2;padding:5px 7px;background:#fbf9f5}
+  .gp-sm{font-size:11.5px;font-weight:700;margin-top:3px}
+  .gp-role{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px;align-items:end}
+  .gp-x{border:0;background:none;font:900 14px Lato,sans-serif;cursor:pointer;color:#111;padding:4px 6px}
+  .gp-conf{background:#111;color:#fff;font-size:11.5px;font-weight:700;padding:6px 10px;display:inline-block}
+  .gp-wait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:2px solid #bd5103;padding:10px 12px;margin-bottom:12px;font-size:12.5px}
+  .gp-wait b.t{font-weight:900;letter-spacing:.05em;font-size:11px}
+  .gp-wait .it{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;border-top:1px solid #e6dfd2;padding-top:6px}
+  .gp-wait .it:first-of-type{border-top:0;padding-top:0}
+  .gp-pick{max-height:52vh;overflow:auto;border:1px solid #d9d2c4;margin:10px 0}
+  .gp-pick label{display:flex;gap:10px;align-items:center;padding:7px 10px;border-top:1px solid #eee5d8;font-size:12.5px}
+  .gp-pick label:first-child{border-top:0}
+  .gp-pick select{margin-left:auto;font:inherit;font-size:12px}
+  .gp-sz summary{cursor:pointer;font-weight:900;font-size:12px;list-style:none}.gp-sz summary::-webkit-details-marker{display:none}
+  .gp-sz .gp-g{margin-top:8px;grid-template-columns:1fr 1fr 1fr 1fr}
+  `;
+  function addCss(){if(document.getElementById('gpCss'))return;const s=document.createElement('style');s.id='gpCss';s.textContent=css;document.head.appendChild(s)}
+
+  // ---------- reading
+  const recs=()=>{const h=H();return h?h.all('pp').map(r=>Object.assign({},r.d||{},{id:r.id})):[]};
+  const get=id=>{const h=H();const r=h&&h.get(id);return r?Object.assign({},r.d||{},{id}):null};
+  const castId=ck=>'pp~c'+String(ck).replace(/[^A-Za-z0-9]/g,'_');
+  const dpId=role=>'pp~d'+String(role).toLowerCase().replace(/[^a-z0-9]+/g,'_');
+  function castPP(ck){const id=castId(ck);return get(id)||{id,kind:'cast',ck:String(ck),_new:true}}
+  function dpRoles(){const set=new Set();for(const k in S){const v=S[k].d&&S[k].d['Day Players'];String(v||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>set.add(x))}return [...set].sort()}
+  function dpPP(role){const id=dpId(role);return get(id)||{id,kind:'dp',role,_new:true}}
+  const contact=id=>{const h=H();return (h&&h.sens(id))||{}};
+  const canContact=()=>{const h=H();return !!h&&h.sensCan('contact','v')};
+  const canContactEdit=()=>{const h=H();return !!h&&h.sensCan('contact','e')};
+  const canEdit=()=>{const h=H();return !!h&&h.canEdit(['people'])};
+  const canLoc=()=>{const h=H();return !!h&&h.canEdit(['loc'])};
+  function nameOf(p){if(!p)return '';if(p.kind==='cast'){const c=CAST[p.ck]||{};return p.name||c.actor||''}return p.name||''}
+  function crewRoles(){const out=[];for(const p of recs())(p.roles||[]).forEach((r,i)=>out.push({p,r,i}));return out}
+  function cfg(){const h=H();const r=h&&h.get('ppcfg');return Object.assign({depts:[]},r&&r.d||{})}
+  function deptOrder(){const used=[...new Set(crewRoles().map(x=>x.r.dept||'OTHER'))];const o=cfg().depts.filter(d=>used.includes(d));
+    DEPTS.forEach(d=>{if(used.includes(d)&&!o.includes(d))o.push(d)});used.forEach(d=>{if(!o.includes(d))o.push(d)});return o}
+  function evalE(){try{applyCal();return evaluate(BOARD)}catch(e){return window._E||{L:{}}}}
+  function daysLabel(ds){ds=[...new Set(ds.map(Number))].sort((a,b)=>a-b);if(!ds.length)return '—';const out=[];let a=ds[0],b=a;
+    for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push(a===b?a:a+'–'+b);a=ds[i];b=a}return (ds.length===1?'Day ':'Days ')+out.join(', ')}
+  function castDays(E,ck){const ct=castTimes(E.L);return Object.keys(ct).filter(d=>ct[d][ck])}
+  function dpDays(E,role){return Object.keys(E.L).filter(d=>E.L[d].rows.some(r=>r.t==='STRIP'&&String((S[r.sc].d||{})['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role)))}
+  const startLabel=p=>{const s=p.start||{};if(s.m==='addr'){const a=contact(p.id).addr;return a?(canContact()?a:'Home address (private)'):''}return s.v||''};
+
+  // ---------- writing
+  function put(p){const h=H();if(!h)return false;const d=Object.assign({},p);delete d.id;delete d._new;return h.put(p.id,{t:'pp',ar:'people',w:['people','call'],d})}
+  function set(id,path,v,rr){if(!canEdit())return;let p=get(id);
+    if(!p){const ck=id.startsWith('pp~c')?Object.keys(CAST).find(k=>castId(k)===id):null;p=ck!=null?castPP(ck):id.startsWith('pp~d')?dpPP(dpRoles().find(r=>dpId(r)===id)||''):{id,kind:'crew'}}
+    if(path==='name'&&p.kind==='cast'&&CAST[p.ck]){CAST[p.ck].actor=v;saveSoon()}
+    if(path.startsWith('size.')){p.sizes=Object.assign({},p.sizes||{});p.sizes[path.slice(5)]=v}
+    else if(path.startsWith('start.')){p.start=Object.assign({m:'hood'},p.start||{});p.start[path.slice(6)]=v}
+    else p[path]=v;
+    put(p);pvSync(p);if(rr)render()}
+  function setC(id,k,v,rr){if(!canContactEdit())return;const h=H();const c=Object.assign({},contact(id));c[k]=v;h.sensPut(id,'contact',c);const p=get(id);if(p)pvSync(p,c);if(rr)render()}
+  function castMeta(ck,k,v){if(PROD&&PROD.sd)return;if(k==='ch'){if(!CAST[ck])return;CAST[ck].ch=v.toUpperCase()}saveSoon();render()}
+
+  // People & Vendors: someone added from your own directory stays linked. Editing them here updates your record there.
+  async function pvSync(p,c){const u=CFAccount.user();if(!p||!p.pv||!u||p.pvBy!==u.uid)return;const col=CFAccount.collection('grove');if(!col)return;
+    c=c||contact(p.id);const ref=col.doc('pv_'+p.pv);clearTimeout(pvSync['t'+p.id]);
+    pvSync['t'+p.id]=setTimeout(async()=>{try{const s=await ref.get();if(!s.exists)return;const o=s.data();const patch={};
+      const one=(k,v)=>{if(v==null||v==='')return;const a=(o[k]||[]).slice();const i=a.findIndex(x=>x.cur);const j=i>=0?i:0;
+        if(a[j]){if(a[j].v===v)return;a[j]=Object.assign({},a[j],{v})}else a.push({v,added:new Date().toISOString().slice(0,10),cur:true});patch[k]=a};
+      if(p.name)patch.name=nameOf(p);one('cell',c.cell);one('email',c.email);one('emCell',c.emCell);if(c.emName!=null)patch.emName=c.emName;if(c.emRel!=null)patch.emRel=c.emRel;
+      if(p.union!=null){if(p.kind==='crew')patch.crewUnion=p.union;else patch.castUnion=p.union}
+      if(p.notes!=null)patch.notes=p.notes;if(p.sizes)patch.sizes=Object.assign({},o.sizes||{},p.sizes);
+      if(p.drives){patch.license=p.drives!=='no';patch.driving=p.drives==='yes'?'Comfortable driving':p.drives==='nc'?'Not comfortable':''}
+      if(p.roles&&p.roles.length)patch.crewRoles=[...new Set(p.roles.map(r=>r.title).filter(Boolean).concat(String(o.crewRoles||'').split(',').map(x=>x.trim()).filter(Boolean)))].join(', ');
+      await ref.set(patch,{merge:true})}catch(e){}},800)}
+
+  // ---------- People: Roster
+  function rosterHTML(){const E=evalE();const ed=canEdit(),cc=canContact();
+    const cast=Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)||String(a).localeCompare(b)).map(k=>castPP(k));
+    const dps=dpRoles().map(r=>dpPP(r));const crew=crewRoles();const ql=q.trim().toLowerCase();
+    const m=p=>!ql||JSON.stringify([nameOf(p),p.role||'',(CAST[p.ck]||{}).ch||'',(p.roles||[]).map(r=>r.title+' '+r.dept)]).toLowerCase().includes(ql);
+    let h=`<div class="gp-top"><h1>People</h1><div class="gp-seg">${[['cast','Cast',cast.length],['dp','Day Players',dps.length],['crew','Crew',new Set(crew.map(x=>x.p.id)).size]].map(([k,l,n])=>`<button class="${tab===k?'on':''}" onclick="GrovePeople.tab('${k}')">${l} · ${n}</button>`).join('')}</div>
+      <div class="sp"><input type="search" placeholder="Search name, role, character…" aria-label="Search people" value="${esc(q)}" oninput="GrovePeople.search(this.value)">
+      ${ed?`<button class="gp-btn" onclick="GrovePeople.fromDir()">+ From People &amp; Vendors</button>${tab==='crew'?`<button class="gp-btn" onclick="GrovePeople.paste()">Paste a list</button>`:''}${tab==='crew'?`<button class="gp-btn o" onclick="GrovePeople.newCrew()">+ New person</button>`:''}`:''}</div></div>`;
+    if(tab==='cast'){
+      if(!cast.length)h+=`<div class="gp-empty">No cast yet. Cast members come from the script: tag them in Script Desk or the Schedule’s Scene Data.</div>`;
+      else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${cast.filter(m).map(p=>{const c=CAST[p.ck]||{};const ct=contact(p.id);
+        return `<tr class="r ${sel===p.id?'on':''}" onclick="GrovePeople.pick('${p.id}')"><td><b>${esc(p.ck)}</b></td><td><b>${esc(c.ch||'')}</b></td><td>${esc(nameOf(p))||'<i>Not cast yet</i>'}</td><td>${esc(p.union||'')}</td><td>${p.minor?`<span class="gp-minor">Minor${p.age?' · '+esc(p.age):''}</span>`:'—'}</td>${cc?`<td>${esc(p.minor&&ct.gCell?'Guardian: '+ct.gCell:ct.cell||'')}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(castDays(E,p.ck))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(p.book)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>
+        <div class="gp-note">Working days come from the Schedule. ${PROD&&PROD.sd?'Cast IDs and characters stay in step with the script.':''}</div>`}
+    else if(tab==='dp'){
+      if(!dps.length)h+=`<div class="gp-empty">No day players yet. Tag them as Day Players in Script Desk or the Schedule’s Scene Data.</div>`;
+      else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>Role</th><th>Name</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${dps.filter(m).map(p=>{const ct=contact(p.id);
+        return `<tr class="r ${sel===p.id?'on':''}" onclick="GrovePeople.pick('${p.id}')"><td><b>${esc(p.role)}</b></td><td>${esc(p.name||'')||'<i>Not cast yet</i>'}</td><td>${esc(p.union||'')}</td><td>${p.minor?'<span class="gp-minor">Minor</span>':'—'}</td>${cc?`<td>${esc(ct.cell||'')}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(dpDays(E,p.role))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(p.book)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
+    else{const rows=crew.filter(x=>m(x.p));
+      if(!crew.length)h+=`<div class="gp-empty">No crew yet. ${ed?`<a onclick="GrovePeople.newCrew()">+ New person</a> · <a onclick="GrovePeople.fromDir()">+ From People &amp; Vendors</a> · <a onclick="GrovePeople.paste()">Paste a list</a>`:''}</div>`;
+      else{const by={};rows.forEach(x=>{const d=x.r.dept||'OTHER';(by[d]=by[d]||[]).push(x)});
+        for(const d in by)by[d].sort((a,b)=>((a.r.o??999)-(b.r.o??999))||nameOf(a.p).localeCompare(nameOf(b.p)));
+        h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th style="width:18px"></th><th>Title</th><th>Name</th><th>Union</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Drives</th><th>Booking</th></tr></thead><tbody>${deptOrder().filter(d=>by[d]).map(d=>
+          `<tr class="dh" ${ed?`draggable="true" ondragstart="GrovePeople.dragD('${esc(d)}')" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GrovePeople.dropOn(event,'${esc(d)}',null)"`:''}><td colspan="${cc?8:7}">${ed?'<span class="grip">⋮⋮</span> ':''}${esc(d)}</td></tr>`+
+          by[d].map(x=>{const p=x.p,ct=contact(p.id);return `<tr class="r ${sel===p.id?'on':''}" onclick="GrovePeople.pick('${p.id}')" ${ed?`draggable="true" ondragstart="GrovePeople.drag('${p.id}',${x.i})" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GrovePeople.dropOn(event,'${esc(d)}','${p.id}',${x.i})"`:''}><td>${ed?'<span class="grip">⋮⋮</span>':''}</td><td><b>${esc(x.r.title||'')}</b></td><td>${esc(nameOf(p))}</td><td>${esc(p.union||'')}</td>${cc?`<td>${esc(ct.cell||'')}</td>`:''}<td>${esc(startLabel(p))}</td><td>${esc((DRIVE.find(z=>z[0]===p.drives)||['',''])[1].replace('Has a license · ','').replace('Not set',''))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(p.book)}</span>`:''}</td></tr>`}).join('')).join('')}</tbody></table></div>
+          ${ed?'<div class="gp-note">Drag departments and people into the order they print.</div>':''}`}}
+    return h}
+
+  // the record panel
+  function personPanel(id){let p=get(id);if(!p){if(id.startsWith('pp~c')){const ck=Object.keys(CAST).find(k=>castId(k)===id);if(ck==null)return '';p=castPP(ck)}else if(id.startsWith('pp~d')){const r=dpRoles().find(x=>dpId(x)===id);if(!r)return '';p=dpPP(r)}else return ''}
+    const ed=canEdit(),cc=canContact(),ce=canContactEdit(),ct=contact(id),E=evalE();const dis=ed?'':'disabled',cdis=ce?'':'disabled';
+    const inp=(k,v,ph,c)=>`<input ${c?cdis:dis} value="${esc(v||'')}" placeholder="${esc(ph||'')}" oninput="GrovePeople.${c?'setC':'set'}('${id}','${k}',this.value)" onchange="GrovePeople.${c?'setC':'set'}('${id}','${k}',this.value,1)">`;
+    const sl=(k,v,opts)=>`<select ${dis} onchange="GrovePeople.set('${id}','${k}',this.value,1)">${opts.map(o=>{const [a,b]=Array.isArray(o)?o:[o,o||'Not set'];return `<option value="${esc(a)}" ${(v||'')===a?'selected':''}>${esc(b)}</option>`}).join('')}</select>`;
+    const f=(l,inner)=>`<div class="gp-f"><label>${l}</label>${inner}</div>`;
+    const c=CAST[p.ck]||{};const locked=!!(PROD&&PROD.sd);const nm=nameOf(p);
+    let h=`<div class="gp-ph"><label class="gp-av" title="${p.photo?'Change picture':'Add a picture'}">${p.photo?`<img src="${p.photo}" alt="">`:esc((nm||'?').split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase())}${ed?`<input type="file" accept="image/*" hidden onchange="GrovePeople.photo('${id}',this.files[0])">`:''}</label><h2>${esc(nm||'New person')}</h2><button class="x" aria-label="Close" onclick="GrovePeople.pick(null)">✕</button></div>`;
+    if(p.pv&&p.pvBy===(CFAccount.user()||{}).uid)h+=`<div class="gp-sec" style="font-size:12px;font-weight:700">From your People &amp; Vendors · changes here update it there too</div>`;
+    if(p.photo&&ed)h+=`<div class="gp-sec" style="padding-top:6px;padding-bottom:6px"><a onclick="GrovePeople.set('${id}','photo','',1)">Remove picture</a></div>`;
+    h+=`<div class="gp-sec"><h3>${p.kind==='cast'?'Cast':p.kind==='dp'?'Day player':'Crew'}</h3><div class="gp-g">`;
+    if(p.kind==='cast')h+=f('Cast ID',`<div class="lk"><span>${esc(p.ck)}</span></div>`)+f('Character',locked?`<div class="lk"><span>${esc(c.ch||'')}</span></div><div class="gp-sm">Edit in Script Desk</div>`:`<input ${dis} value="${esc(c.ch||'')}" onchange="GrovePeople.castMeta('${esc(p.ck)}','ch',this.value)">`)+`<div style="grid-column:span 2">${f('Actor',inp('name',p.name||c.actor,'Name'))}</div>`;
+    else if(p.kind==='dp')h+=f('Role',`<div class="lk"><span>${esc(p.role)}</span></div>`)+f('Name',inp('name',p.name,'Name'));
+    else h+=`<div style="grid-column:span 2">${f('Name',inp('name',p.name,'Name'))}</div>`;
+    h+=f('Union status',sl('union',p.union,p.kind==='crew'?CREW_UNION:CAST_UNION))+f('Booking',sl('book',p.book,BOOK))+`</div>`;
+    // roles (one person, several jobs)
+    if(p.kind==='crew'||(p.roles&&p.roles.length)){h+=`<div style="margin-top:10px"><label style="display:block;font-size:11px;font-weight:900;margin-bottom:4px">DEPARTMENT · TITLE</label>${(p.roles||[]).map((r,i)=>`<div class="gp-role"><input list="gpDepts" ${dis} value="${esc(r.dept||'')}" placeholder="Department" onchange="GrovePeople.role('${id}',${i},'dept',this.value)"><input ${dis} value="${esc(r.title||'')}" placeholder="Title" onchange="GrovePeople.role('${id}',${i},'title',this.value)">${ed&&(p.roles.length>1||p.kind!=='crew')?`<button class="gp-x" aria-label="Remove role" onclick="GrovePeople.roleDel('${id}',${i})">✕</button>`:'<span></span>'}</div>`).join('')}${ed?`<a onclick="GrovePeople.roleAdd('${id}')">+ another role</a>`:''}<datalist id="gpDepts">${DEPTS.map(d=>`<option>${d}</option>`).join('')}</datalist></div>`}
+    else if(ed)h+=`<div style="margin-top:8px"><a onclick="GrovePeople.roleAdd('${id}')">+ Also on the crew</a></div>`;
+    h+=`</div>`;
+    // contact
+    if(cc){h+=`<div class="gp-sec"><h3>Contact <span class="gp-conf" style="margin-left:6px">Production staff only</span></h3><div class="gp-g">${f('Cell',inp('cell',ct.cell,'','c'))}${f('Email',inp('email',ct.email,'','c'))}${f('Emergency contact',inp('emName',ct.emName,'Name','c'))}${f('Relation',inp('emRel',ct.emRel,'','c'))}<div style="grid-column:span 2">${f('Emergency contact cell',inp('emCell',ct.emCell,'','c'))}</div></div></div>`}
+    // minor
+    h+=`<div class="gp-sec"><h3>Minor</h3><div class="gp-g">${f('Under 18',sl('minor',p.minor?'y':'',[['','No'],['y','Yes']]).replace(`GrovePeople.set('${id}','minor',this.value,1)`,`GrovePeople.set('${id}','minor',this.value==='y',1)`))}${p.minor?f('Age',inp('age',p.age,'')):'<span></span>'}
+      ${p.minor?`${cc?f('Parent / guardian',inp('gName',ct.gName,'Name','c'))+f('Guardian cell',inp('gCell',ct.gCell,'','c')):''}<div style="grid-column:span 2">${f('On set with them',inp('onset',p.onset,'Who stays with them on set'))}</div>`:''}</div></div>`;
+    // travel
+    const st=p.start||{m:'hood'};
+    h+=`<div class="gp-sec"><h3>Travel</h3><div class="gp-f"><label>Starts from</label><div class="gp-seg" style="margin-bottom:6px">${[['hood','Neighborhood'],['addr','Address']].map(([k,l])=>`<button ${dis} class="${(st.m||'hood')===k?'on':''}" onclick="GrovePeople.set('${id}','start.m','${k}',1)">${l}</button>`).join('')}</div>
+      ${(st.m||'hood')==='addr'?(cc?`<input ${cdis} value="${esc(ct.addr||'')}" placeholder="Street address" oninput="GrovePeople.setC('${id}','addr',this.value)" onchange="GrovePeople.setC('${id}','addr',this.value,1)"><div class="gp-sm">Private: only people who can see contact info see the address.</div>`:`<div class="lk"><span>Home address (private)</span></div>`)
+        :`<input ${dis} value="${esc(st.v||'')}" placeholder="e.g. Fort Greene, BK" oninput="GrovePeople.set('${id}','start.v',this.value)" onchange="GrovePeople.set('${id}','start.v',this.value,1)">`}<div class="gp-sm">The usual start point. A day can differ in Travel.</div></div>
+      <div class="gp-f" style="margin-top:8px"><label>Driving</label>${sl('drives',p.drives,DRIVE)}</div></div>`;
+    // notes + sizes
+    h+=`<div class="gp-sec">${f('Notes (dietary, allergies)',`<textarea ${dis} rows="2" oninput="GrovePeople.set('${id}','notes',this.value)" onchange="GrovePeople.set('${id}','notes',this.value,1)">${esc(p.notes||'')}</textarea>`)}</div>`;
+    if(p.kind!=='crew'){const s=p.sizes||{};const sum=SIZES.filter(([k])=>s[k]).map(([k,l])=>l+' '+s[k]).join(' · ');
+      h+=`<div class="gp-sec"><details class="gp-sz" ${window._gpSz===id?'open':''} ontoggle="window._gpSz=this.open?'${id}':null"><summary>Sizes ${window._gpSz===id?'▾':'▸'} <span style="font-weight:700;margin-left:6px">${esc(sum)}</span></summary><div class="gp-g">${SIZES.map(([k,l])=>f(l,`<input ${dis} value="${esc(s[k]||'')}" onchange="GrovePeople.set('${id}','size.${k}',this.value,1)">`)).join('')}</div></details></div>`}
+    // on this production
+    const ds=p.kind==='cast'?castDays(E,p.ck):p.kind==='dp'?dpDays(E,p.role):Object.keys(DAYS);
+    h+=`<div class="gp-sec"><h3>On this production</h3><div style="font-size:12.5px;line-height:1.6">Working: ${daysLabel(ds)}${p.kind!=='crew'?' (from the Schedule)':''}</div></div>`;
+    if(ed&&p.kind==='crew')h+=`<div class="gp-sec"><button class="gp-btn" onclick="GrovePeople.del('${id}',this)">Remove from this production</button></div>`;
+    return h}
+
+  function roleSet(id,i,k,v){const p=get(id)||{id,kind:'crew'};p.roles=(p.roles||[]).slice();p.roles[i]=Object.assign({},p.roles[i]||{},{[k]:k==='dept'?String(v).toUpperCase():v});put(p);pvSync(p);render()}
+  function roleAdd(id){let p=get(id);if(!p){if(id.startsWith('pp~c')){const ck=Object.keys(CAST).find(k=>castId(k)===id);p=castPP(ck)}else p=dpPP(dpRoles().find(x=>dpId(x)===id)||'')}p.roles=(p.roles||[]).concat([{dept:'',title:''}]);put(p);render()}
+  function roleDel(id,i){const p=get(id);if(!p)return;p.roles=(p.roles||[]).filter((_,j)=>j!==i);put(p);render()}
+  function newCrew(o){if(!canEdit())return;const id='pp~'+GroveData.newId();const p=Object.assign({id,kind:'crew',roles:[{dept:'',title:''}]},o||{});put(p);sel=id;tab='crew';render();
+    setTimeout(()=>{const n=document.querySelector('#pp .gp-f input');if(n)n.focus()},30);return id}
+  function del(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove? Click again';return}const h=H();if(h){h.remove(id);sel=null;render()}}
+  async function photo(id,file){if(!file)return;try{const b=await createImageBitmap(file,{imageOrientation:'from-image'});const L=360,k=L/Math.min(b.width,b.height);
+      const c=document.createElement('canvas');c.width=c.height=L;const x=c.getContext('2d');x.drawImage(b,(L-b.width*k)/2,(L-b.height*k)/2,b.width*k,b.height*k);
+      set(id,'photo',c.toDataURL('image/jpeg',0.86),1)}catch(e){toast('This picture can’t be opened here. Save it as JPG or PNG and try again.')}}
+
+  // drag to print order
+  function dropOn(ev,dept,targetId,ti){ev.preventDefault();document.querySelectorAll('.gpt tr.drop').forEach(x=>x.classList.remove('drop'));
+    if(dragDept){const o=deptOrder().filter(d=>d!==dragDept);const at=o.indexOf(dept);o.splice(at<0?o.length:at,0,dragDept);const h=H();h.put('ppcfg',{t:'ppcfg',ar:'people',w:['people'],d:Object.assign(cfg(),{depts:o})});dragDept=null;render();return}
+    if(!dragId)return;const [pid,pi]=dragId;dragId=null;const all=crewRoles().filter(x=>(x.r.dept||'OTHER')===dept).sort((a,b)=>((a.r.o??999)-(b.r.o??999)));
+    const mv=crewRoles().find(x=>x.p.id===pid&&x.i===pi);if(!mv)return;const L=all.filter(x=>!(x.p.id===pid&&x.i===pi));let at=targetId?L.findIndex(x=>x.p.id===targetId&&x.i===ti):0;if(at<0)at=L.length;L.splice(at,0,mv);
+    if((mv.r.dept||'OTHER')!==dept)mv.r.dept=dept==='OTHER'?'':dept;
+    const touched=new Map();L.forEach((x,n)=>{const p=touched.get(x.p.id)||get(x.p.id);p.roles=(p.roles||[]).slice();p.roles[x.i]=Object.assign({},p.roles[x.i],{o:n},x===mv?{dept:mv.r.dept}:{});touched.set(p.id,p)});
+    touched.forEach(p=>put(p));render()}
+
+  // add from your People & Vendors (several at once)
+  let DIR=null;
+  async function loadDir(){const col=CFAccount.collection('grove');if(!col)return {};try{const s=await col.where('kind','==','pv').get();const o={};s.docs.forEach(d=>o[d.id.slice(3)]=d.data());return o}catch(e){return {}}}
+  async function fromDir(){if(!canEdit())return;const b=modal(`<h2>Add from People &amp; Vendors</h2><p>Loading…</p>`);DIR=await loadDir();
+    const used=new Set(recs().map(p=>p.pv).filter(Boolean));const want=tab==='crew'?o=>o.type!=='vendor':o=>o.type!=='vendor';
+    const L=Object.entries(DIR).filter(([id,o])=>want(o)&&!used.has(id)).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
+    const castOpts=Object.keys(CAST).filter(k=>!get(castId(k))||!get(castId(k)).pv).map(k=>`<option value="${esc(k)}">${esc(k)} · ${esc(CAST[k].ch||'')}</option>`).join('');
+    const dpOpts=dpRoles().filter(r=>!get(dpId(r))||!get(dpId(r)).pv).map(r=>`<option>${esc(r)}</option>`).join('');
+    b.innerHTML=`<h2>Add from People &amp; Vendors</h2><p>${tab==='cast'?'Tick who to add and pick the character they play.':tab==='dp'?'Tick who to add and pick their role.':'Tick everyone to add to the crew.'}</p>
+      <div class="gp-pick">${L.map(([id,o])=>`<label><input type="checkbox" data-pv="${id}"><span><b>${esc(o.name||'Unnamed')}</b> ${o.crewRoles?'· '+esc(o.crewRoles):''}${o.cast&&!o.crew?' · Cast':''}</span>${tab==='cast'?`<select data-as="${id}" onclick="event.stopPropagation()">${castOpts}</select>`:tab==='dp'?`<select data-as="${id}" onclick="event.stopPropagation()">${dpOpts}</select>`:''}</label>`).join('')||'<div style="padding:14px">Everyone in your People &amp; Vendors is already on this production, or it’s empty.</div>'}</div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GrovePeople.addDir()">Add</button></div>`}
+  function addDir(){const u=CFAccount.user();const picks=[...document.querySelectorAll('#mdl [data-pv]:checked')];let n=0;
+    for(const x of picks){const pv=x.dataset.pv,o=DIR[pv]||{};const as=(document.querySelector(`#mdl [data-as="${pv}"]`)||{}).value;
+      const cur=a=>{const v=(a||[]).find(y=>y.cur)||(a||[])[0];return v?v.v:''};
+      let p;if(tab==='cast'){if(as==null)continue;p=Object.assign(get(castId(as))||castPP(as),{name:o.name||'',union:o.castUnion||''});if(CAST[as])CAST[as].actor=o.name||CAST[as].actor}
+      else if(tab==='dp'){if(!as)continue;p=Object.assign(get(dpId(as))||dpPP(as),{name:o.name||'',union:o.castUnion||''})}
+      else{const t=String(o.crewRoles||'').split(',')[0].trim();p={id:'pp~'+GroveData.newId(),kind:'crew',name:o.name||'',union:o.crewUnion||'',roles:[{dept:'',title:t}]}}
+      Object.assign(p,{pv,pvBy:u&&u.uid,notes:o.notes||p.notes||'',sizes:o.sizes||p.sizes,drives:o.license?(o.driving==='Comfortable driving'?'yes':o.driving?'nc':'yes'):(o.license===false?'no':p.drives)});
+      put(p);const a=(o.address||[]).find(y=>y.cur)||(o.address||[])[0];
+      if(canContactEdit())H().sensPut(p.id,'contact',Object.assign({},contact(p.id),{cell:cur(o.cell),email:cur(o.email),emName:o.emName||'',emRel:o.emRel||'',emCell:cur(o.emCell)},a&&a.v?{addr:a.v}:{}));n++}
+    if(tab==='cast')saveSoon();closeModal();render();if(n)toast(`${n} added`)}
+  function paste(){if(!canEdit())return;modal(`<h2>Paste a list</h2><p>One person per line: name, then title. Department is optional after a second comma.<br>e.g. <b>Jo Kim, Gaffer, ELECTRIC</b></p>
+    <textarea id="gpPaste" rows="10" style="width:100%;font:inherit;font-size:13px;border:1.5px solid #c9c0b0;padding:8px;box-sizing:border-box"></textarea>
+    <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GrovePeople.pasteGo()">Add</button></div>`)}
+  function pasteGo(){const t=(document.getElementById('gpPaste')||{}).value||'';let n=0;t.split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{const [nm,title,dept]=l.split(/\s*[,\t]\s*/);if(!nm)return;
+      put({id:'pp~'+GroveData.newId(),kind:'crew',name:nm,roles:[{dept:(dept||'').toUpperCase(),title:title||''}]});n++});closeModal();tab='crew';render();if(n)toast(`${n} added`)}
+
+  // ---------- People: Contact List (printable)
+  function contactRows(){const out=[];const cc=canContact();
+    Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(k=>{const p=castPP(k);if(!nameOf(p))return;const c=contact(p.id);out.push({g:'CAST',a:`${k} · ${(CAST[k]||{}).ch||''}`,n:nameOf(p),cell:p.minor&&c.gCell?`${c.gCell} (guardian)`:c.cell||'',email:c.email||''})});
+    dpRoles().forEach(r=>{const p=dpPP(r);if(!p.name)return;const c=contact(p.id);out.push({g:'DAY PLAYERS',a:r,n:p.name,cell:c.cell||'',email:c.email||''})});
+    const cr=crewRoles();const by={};cr.forEach(x=>{(by[x.r.dept||'OTHER']=by[x.r.dept||'OTHER']||[]).push(x)});
+    deptOrder().forEach(d=>(by[d]||[]).sort((a,b)=>((a.r.o??999)-(b.r.o??999))).forEach(x=>{const c=contact(x.p.id);out.push({g:d,a:x.r.title||'',n:nameOf(x.p),cell:c.cell||'',email:c.email||''})}));
+    if(!cc)out.forEach(r=>{r.cell='';r.email=''});return out}
+  function contactTable(rows,pr){let g=null;return `<table class="gpt ${pr?'gpprt':''}"><thead><tr><th style="width:28%">Role</th><th style="width:26%">Name</th><th style="width:18%">Cell</th><th>Email</th></tr></thead><tbody>${rows.map(r=>{let s='';if(r.g!==g){g=r.g;s=`<tr class="dh"><td colspan="4">${esc(g)}</td></tr>`}return s+`<tr><td><b>${esc(r.a)}</b></td><td>${esc(r.n)}</td><td>${esc(r.cell)}</td><td>${esc(r.email)}</td></tr>`}).join('')}</tbody></table>`}
+  function contactHTML(){const rows=contactRows();const cc=canContact();
+    return `<div class="gp-top"><h1>Contact List</h1><span class="gp-conf">Production staff only</span><div class="sp">${rows.length?`<button class="gp-btn o" onclick="GrovePeople.printCL()">Print or save as PDF</button>`:''}</div></div>
+      ${!cc?`<div class="gp-note" style="margin:0 0 10px">You can see names and roles. Phone numbers and emails are for production staff.</div>`:''}
+      ${rows.length?contactTable(rows):`<div class="gp-empty">No one with a name yet. Add people in Roster.</div>`}`}
+  function clSrc(){const rows=contactRows();const t=(PROD&&PROD.title)||'';const h=`<section class="prpage portrait"><div class="prhd" style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px"><h1 style="font:600 24px 'EB Garamond',serif;margin:0">${esc(t)}</h1><b style="font:900 11px Lato,sans-serif;letter-spacing:.08em">CONTACT LIST · CONFIDENTIAL</b></div>
+      <style>.gpprt{width:100%;border-collapse:collapse;font:11px Lato,sans-serif}.gpprt th{background:#3c4650;color:#fff;text-align:left;padding:5px 6px;font-size:10px}.gpprt td{padding:5px 6px;border-top:1px solid #ddd}.gpprt tr.dh td{background:#f3e7d2;font-weight:900;font-size:9.5px;letter-spacing:.06em}</style>${contactTable(rows,true)}</section>`;
+    const w=wmCfgB();return {h,sel:[['cl','Contact List']],opt:{bw:!!w.bw,prep:''},file:groveFile('Contact List')}}
+
+  // ---------- Locations: Shooting Locations
+  function locNames(){return [...new Set(Object.keys(LOCS).concat(Object.values(S).map(s=>s.loc).filter(Boolean)))].sort((a,b)=>a.localeCompare(b))}
+  function locScs(n){return Object.keys(S).filter(k=>S[k].loc===n).sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0))}
+  function locDays(E,n){return Object.keys(E.L).filter(d=>E.L[d].rows.some(r=>r.t==='STRIP'&&S[r.sc]&&S[r.sc].loc===n))}
+  const LQ=()=>{const h=H();const r=h&&h.get('locq');return (r&&r.d&&r.d.q)||[]};
+  function setLQ(q){const h=H();if(h)h.put('locq',{t:'locq',ar:'base',w:['loc','sched'],d:{q}})}
+  const relTag=v=>v==='Signed'?'<span class="gp-tag">Signed</span>':v==='Sent'?'<span class="gp-tag o">Sent</span>':'<span class="gp-tag o">Not signed</span>';
+  function locsHTML(){const E=evalE();const ql=locQ.trim().toLowerCase();const L=locNames().filter(n=>!ql||(n+' '+JSON.stringify(LOCS[n]||{})).toLowerCase().includes(ql));const ed=canLoc();
+    let h=`<div class="gp-top"><h1>Shooting Locations</h1><div class="sp"><input type="search" placeholder="Search…" aria-label="Search locations" value="${esc(locQ)}" oninput="GrovePeople.locSearch(this.value)">${ed?`<button class="gp-btn o" onclick="GrovePeople.newLoc()">+ New location</button>`:''}</div></div>`;
+    const wait=LQ();if(wait.length)h+=`<div class="gp-note" style="margin:0 0 10px">${wait.length} scene change${wait.length===1?'':'s'} waiting on the Schedule.</div>`;
+    if(!L.length)return h+`<div class="gp-empty">No locations yet. ${ed?'<a onclick="GrovePeople.newLoc()">+ New location</a>':''}</div>`;
+    h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>Location</th><th>Stage</th><th>Sets</th><th>Days</th><th>Address</th><th>Holding / Bathroom</th><th>Nearest hospital</th><th>Parking / Transit</th><th>Release</th></tr></thead><tbody>${L.map(n=>{const o=LOCS[n]||{};const sets=[...new Set(locScs(n).map(k=>S[k].set))];
+      return `<tr class="r ${locSel2===n?'on':''}" data-n="${esc(n)}" onclick="GrovePeople.pickLoc(this.dataset.n)"><td><b>${esc(n)}</b></td><td>${o.stage?`<span class="gp-tag ${o.stage==='Locked'?'f':o.stage==='Dropped'?'':'o'}">${esc(o.stage)}</span>`:''}</td><td style="font-size:11.5px">${sets.map(esc).join(' · ')}</td><td>${daysLabel(locDays(E,n))}</td><td>${esc(o.address||'')}</td><td>${esc([o.holding,o.bath].filter(Boolean).join(' / '))}</td><td>${esc(o.hosp||'')}</td><td>${esc(o.parking||'')}</td><td>${relTag(o.rel)}</td></tr>`}).join('')}</tbody></table></div>
+      <div class="gp-note">A location is a real place; a set is the script’s slugline. One location can hold several sets. Days come from the Schedule. Internal notes never print.</div>`;
+    return h}
+  function locPanelHTML(n){const o=LOCS[n]||{};const ed=canLoc();const dis=ed?'':'disabled';const E=evalE();const N=JSON.stringify(n).replace(/"/g,'&quot;');
+    const inp=(k,ph)=>`<input ${dis} value="${esc(o[k]||'')}" placeholder="${esc(ph||'')}" oninput="GrovePeople.locSet(${N},'${k}',this.value)" onchange="GrovePeople.locSet(${N},'${k}',this.value,1)">`;
+    const f=(l,inner)=>`<div class="gp-f"><label>${l}</label>${inner}</div>`;const wait=LQ();
+    const scs=locScs(n);const waitIn=wait.filter(x=>x.to===n),waitOut=wait.filter(x=>x.from===n);
+    let h=`<div class="gp-ph"><h2>${esc(n)}</h2><button class="x" aria-label="Close" onclick="GrovePeople.pickLoc(null)">✕</button></div>
+    <div class="gp-sec"><div class="gp-g">${f('Name',`<input ${dis} value="${esc(n)}" onchange="GrovePeople.locRename(${N},this.value)">`)}${f('Stage',`<select ${dis} onchange="GrovePeople.locSet(${N},'stage',this.value,1)">${['',...STAGE].map(s=>`<option value="${s}" ${(o.stage||'')===s?'selected':''}>${s||'Not set'}</option>`).join('')}</select>`)}</div>
+      ${o.stage&&o.stage!=='Locked'?`<div class="gp-sm">Only Locked locations are offered on the Schedule.</div>`:''}</div>
+    <div class="gp-sec"><h3>On the call sheet</h3>${f('Address',inp('address'))}<div style="height:8px"></div>${f('Map link',inp('map','https://…'))}<div style="height:8px"></div>
+      <div class="gp-g">${f('Holding',inp('holding'))}${f('Bathroom',inp('bath'))}</div><div style="height:8px"></div>${f('Nearest hospital',inp('hosp','Name · address'))}<div style="height:8px"></div>${f('Parking / Transit',inp('parking'))}</div>
+    <div class="gp-sec"><h3>Owner &amp; release</h3><div class="gp-g">${f('Owner / contact',inp('contact'))}${f('Hours',inp('hours'))}${f('Location release',`<select ${dis} onchange="GrovePeople.locSet(${N},'rel',this.value,1)">${['','Sent','Signed'].map(s=>`<option value="${s}" ${(o.rel||'')===s?'selected':''}>${s||'Not signed'}</option>`).join('')}</select>`)}${f('Date',`<input type="date" ${dis} value="${esc(o.relAt||'')}" onchange="GrovePeople.locSet(${N},'relAt',this.value,1)">`)}</div></div>
+    <div class="gp-sec">${f('Internal notes · never printed',`<textarea ${dis} rows="3" oninput="GrovePeople.locSet(${N},'notes',this.value)" onchange="GrovePeople.locSet(${N},'notes',this.value,1)">${esc(o.notes||'')}</textarea>`)}</div>
+    <div class="gp-sec"><h3>Scenes here</h3><div style="font-size:12.5px;line-height:1.7">${scs.map(k=>{const w=waitOut.find(x=>x.sc===k);return `<div><b>Sc ${esc(k)}</b> · ${esc(S[k].set||'')}${w?` <span class="gp-tag o">Moving to ${esc(w.to)} · waiting on the Schedule</span>`:''}</div>`}).join('')||'None yet.'}
+      ${waitIn.map(x=>`<div><b>Sc ${esc(x.sc)}</b> · ${esc((S[x.sc]||{}).set||'')} <span class="gp-tag o">Waiting on the Schedule</span>${ed?` <a onclick="GrovePeople.unq('${esc(x.sc)}')">Cancel</a>`:''}</div>`).join('')}</div>
+      ${ed?`<div style="display:flex;gap:6px;margin-top:8px"><select id="gpAddSc" style="font:inherit;font-size:12.5px;flex:1"><option value="">Assign a scene here…</option>${Object.keys(S).filter(k=>S[k].loc!==n&&!waitIn.some(x=>x.sc===k)).sort((a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)).map(k=>`<option value="${esc(k)}">Sc ${esc(k)} · ${esc(S[k].set||'')}${S[k].loc?' (now '+esc(S[k].loc)+')':''}</option>`).join('')}</select><button class="gp-btn" onclick="GrovePeople.assign(${N})">Assign</button></div><div class="gp-sm">The Schedule keeps its own assignment until it accepts.</div>`:''}</div>
+    <div class="gp-sec"><h3>Days (from the Schedule)</h3><div style="font-size:12.5px">${daysLabel(locDays(E,n))}</div></div>`;
+    return h}
+  function locSet(n,k,v,rr){if(!canLoc())return;LOCS[n]=Object.assign({},LOCS[n]||{},{[k]:v});saveSoon();if(rr)render()}
+  function locRename(a,b){b=String(b||'').trim();if(!b||a===b||!canLoc())return;if(LOCS[b]){toast('There’s already a location with that name');render();return}renameLoc(a,b);locSel2=b;saveSoon();render()}
+  function newLoc(){modal(`<h2>New location</h2><div class="gp-f"><label>Name</label><input id="gpNL" placeholder="e.g. Grandma's Kitchen"></div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GrovePeople.newLocGo()">Add</button></div>`);setTimeout(()=>{const i=document.getElementById('gpNL');if(i)i.focus()},20)}
+  function newLocGo(){const v=((document.getElementById('gpNL')||{}).value||'').trim();if(!v)return;if(!LOCS[v])LOCS[v]={stage:'Scouting'};closeModal();locSel2=v;saveSoon();render()}
+  function assign(n){const s=document.getElementById('gpAddSc');const sc=s&&s.value;if(!sc)return;const q=LQ().filter(x=>x.sc!==sc);q.push({sc,to:n,from:S[sc].loc||'',by:(CFAccount.user()||{}).displayName||'',at:Date.now()});setLQ(q);
+    const h=H();if(h)h.note('loc',`Sc ${sc} assigned to ${n} (waiting on the Schedule)`);render()}
+  function unq(sc){setLQ(LQ().filter(x=>x.sc!==sc));render()}
+
+  // ---------- Locations: Set Operations
+  const ops=()=>{const h=H();return h?h.all('op').map(r=>Object.assign({},r.d||{},{id:r.id})).sort((a,b)=>OPTYPES.indexOf(a.type)-OPTYPES.indexOf(b.type)||(a.name||'').localeCompare(b.name||'')):[]};
+  function opPut(o){const h=H();const d=Object.assign({},o);delete d.id;h.put(o.id,{t:'op',ar:'loc',w:['loc','call'],d})}
+  function opsHTML(){const L=ops();const ed=canLoc();
+    let h=`<div class="gp-top"><h1>Set Operations</h1><div class="sp">${ed?`<button class="gp-btn o" onclick="GrovePeople.newOp()">+ New place</button>`:''}</div></div>`;
+    if(!L.length)return h+`<div class="gp-empty">The places that keep a shoot running: crew meet, basecamp, crew parking, staging, holding, catering. ${ed?'<a onclick="GrovePeople.newOp()">+ New place</a>':''}</div>`;
+    const by={};L.forEach(o=>(by[o.type||'Other']=by[o.type||'Other']||[]).push(o));
+    h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>Name</th><th>Address</th><th>Near</th><th>Notes</th></tr></thead><tbody>${Object.keys(by).map(t=>`<tr class="dh" style="cursor:default"><td colspan="4">${esc(t.toUpperCase())}</td></tr>`+by[t].map(o=>`<tr class="r ${opSel===o.id?'on':''}" onclick="GrovePeople.pickOp('${o.id}')"><td><b>${esc(o.name||'Unnamed')}</b></td><td>${esc(o.address||'')}</td><td>${esc(o.near||'')}</td><td style="font-size:11.5px">${esc(o.notes||'')}</td></tr>`).join('')).join('')}</tbody></table></div>
+      <div class="gp-note">Each day’s crew meet and crew parking are chosen in Call Sheets · Travel.</div>`;return h}
+  function opPanelHTML(id){const h0=H();const r=h0&&h0.get(id);if(!r)return '';const o=r.d||{};const ed=canLoc(),dis=ed?'':'disabled';
+    const inp=(k,ph)=>`<input ${dis} value="${esc(o[k]||'')}" placeholder="${esc(ph||'')}" oninput="GrovePeople.opSet('${id}','${k}',this.value)" onchange="GrovePeople.opSet('${id}','${k}',this.value,1)">`;const f=(l,i)=>`<div class="gp-f"><label>${l}</label>${i}</div>`;
+    return `<div class="gp-ph"><h2>${esc(o.name||'New place')}</h2><button class="x" aria-label="Close" onclick="GrovePeople.pickOp(null)">✕</button></div>
+      <div class="gp-sec"><div class="gp-g">${f('Type',`<select ${dis} onchange="GrovePeople.opSet('${id}','type',this.value,1)">${OPTYPES.map(t=>`<option ${o.type===t?'selected':''}>${t}</option>`).join('')}</select>`)}${f('Name',inp('name','e.g. Bushwick crew meet'))}</div><div style="height:8px"></div>
+      ${f('Address',inp('address'))}<div style="height:8px"></div>${f('Near (neighborhood)',inp('near','e.g. Bushwick, BK'))}<div style="height:8px"></div>${f('Notes',`<textarea ${dis} rows="3" oninput="GrovePeople.opSet('${id}','notes',this.value)" onchange="GrovePeople.opSet('${id}','notes',this.value,1)">${esc(o.notes||'')}</textarea>`)}</div>
+      ${ed?`<div class="gp-sec"><button class="gp-btn" onclick="GrovePeople.opDel('${id}',this)">Delete place</button></div>`:''}`}
+  function opSet(id,k,v,rr){if(!canLoc())return;const h=H();const r=h.get(id);if(!r)return;opPut(Object.assign({},r.d,{id,[k]:v}));if(rr)render()}
+  function newOp(type){if(!canLoc())return;const id='op~'+GroveData.newId();opPut({id,type:type||'Crew Meet',name:''});opSel=id;render();setTimeout(()=>{const n=document.querySelectorAll('#pp .gp-f input')[0];if(n)n.focus()},30);return id}
+  function opDel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}H().remove(id);opSel=null;render()}
+
+  // ---------- the Schedule: scene moves from Locations wait here
+  function schedWaitHTML(){const q=LQ().filter(x=>S[x.sc]);if(!q.length)return '';const ed=H()&&H().canEdit(['sched']);const act=q.filter(x=>!x.ig),ig=q.filter(x=>x.ig);
+    const row=x=>`<div class="it"><b>Sc ${esc(x.sc)}</b> · ${esc(S[x.sc].set||'')} · from ${esc(x.from||'no location')} to <b>${esc(x.to)}</b>${ed?`<span style="margin-left:auto;display:flex;gap:6px"><button class="btn or" onclick="GrovePeople.lqDo('${esc(x.sc)}','a')">Accept</button><button class="btn" onclick="GrovePeople.lqDo('${esc(x.sc)}','d')">Deny</button>${x.ig?'':`<button class="btn" onclick="GrovePeople.lqDo('${esc(x.sc)}','i')">Ignore</button>`}<button class="btn" onclick="GrovePeople.lqDo('${esc(x.sc)}','r')">Review Locations</button></span>`:''}</div>`;
+    return `<div class="gp-wait" id="gpWait"><b class="t">FROM LOCATIONS</b>${act.map(row).join('')}${ig.length?`<details style="width:100%"><summary style="cursor:pointer;font-weight:900;font-size:12px">Waiting (${ig.length})</summary>${ig.map(row).join('')}</details>`:''}</div>`}
+  function lqDo(sc,a){const q=LQ();const x=q.find(y=>y.sc===sc);if(!x)return;
+    if(a==='r'){GroveShell.tool('loc','Shooting Locations');locSel2=x.to;setTimeout(render,50);return}
+    if(a==='i'){x.ig=true;setLQ(q);render();return}
+    if(a==='a'&&S[sc]){S[sc].loc=x.to;if(!LOCS[x.to])LOCS[x.to]={};saveSoon();const h=H();if(h)h.note('sched',`Sc ${sc} moved to ${x.to} (from Locations)`)}
+    setLQ(q.filter(y=>y.sc!==sc));render()}
+
+  // ---------- pages
+  const PAGES={'Roster':rosterHTML,'Contact List':contactHTML,'Shooting Locations':locsHTML,'Set Operations':opsHTML};
+  {const _r=render;render=function(){_r();if(typeof PROD==='undefined'||!PROD)return;addCss();const T=GroveBoard.tool();
+    if(T==='sched'&&page==='Schedule'){const w=schedWaitHTML();const m=document.getElementById('main');if(w&&m&&!document.getElementById('gpWait'))m.insertAdjacentHTML('afterbegin',w)}
+    const fn=PAGES[page];if(!fn||!(T==='people'||T==='loc'))return;const h0=H();
+    if(T==='people'&&h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact)h0.sensLoad('contact').then(()=>render());
+    main.innerHTML=fn();const pp=document.getElementById('pp');let ph='';
+    if(page==='Roster'&&sel)ph=personPanel(sel);else if(page==='Shooting Locations'&&locSel2)ph=locPanelHTML(locSel2);else if(page==='Set Operations'&&opSel)ph=opPanelHTML(opSel);
+    if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
+
+  window.GrovePeople={tab(k){tab=k;sel=null;render()},search(v){q=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    pick(id){sel=id;render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,addDir,paste,pasteGo,
+    drag(id,i){dragId=[id,i];dragDept=null},dragD(d){dragDept=d;dragId=null},dropOn,
+    printCL(){GrovePrint.print(clSrc)},
+    pickLoc(n){locSel2=n;render()},locSet,locRename,newLoc,newLocGo,assign,unq,locSearch(v){locQ=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    pickOp(id){opSel=id;render()},opSet,newOp,opDel,lqDo,
+    // for Travel and Call Sheets
+    all:recs,get,nameOf,contact,castId,dpId,castPP,dpPP,dpRoles,crewRoles,deptOrder,ops,startLabel,castDays,dpDays,DEPTS,
+    seed(h,o){for(const p of o.people||[]){const d=Object.assign({},p);const id=d.id;delete d.id;const c=d.contact;delete d.contact;h.put(id,{t:'pp',ar:'people',w:['people','call'],d});if(c)h.sensPut(id,'contact',c)}
+      for(const x of o.ops||[]){const d=Object.assign({},x);const id=d.id;delete d.id;h.put(id,{t:'op',ar:'loc',w:['loc','call'],d})}}};
+})();

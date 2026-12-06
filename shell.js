@@ -130,7 +130,10 @@
   // ---------- what each tile says
   function sub(t){if(!t.live)return 'Coming';
     if(t.id==='sched'){const days=H.all('day').length,sc=H.all('scene').length;return sc?`${sc} scene${sc===1?'':'s'} · ${days} day${days===1?'':'s'}`:'No scenes yet'}
-    if(t.id==='seq'){const n=H.all('shot').length;return n?`${n} shot${n===1?'':'s'}`:'No shots yet'}return ''}
+    if(t.id==='seq'){const n=H.all('shot').length;return n?`${n} shot${n===1?'':'s'}`:'No shots yet'}
+    if(t.id==='people'){const n=H.all('pp').length;return n?`${n} ${n===1?'person':'people'}`:'No one yet'}
+    if(t.id==='loc'){const n=H.all('loc').length,o=H.all('op').length;return n||o?`${n} location${n===1?'':'s'}${o?` · ${o} set operation${o===1?'':'s'}`:''}`:'No locations yet'}
+    if(t.id==='call'){const n=H.all('trv').length;return n?`Travel planned for ${n} day${n===1?'':'s'}`:'Travel'}return ''}
   function tile(t){if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';if(!t.live)return `<div class="gtile soon">${e(t.name)}<div class="s">Coming</div></div>`;
     if(!H.canSee(t.id))return '';
     const lv=H.level(t.id);return `<button class="gtile" onclick="GroveShell.tool('${t.id}')">${e(t.name)}<div class="s">${e(sub(t))}</div>${lv==='v'?'<span class="vo">View only</span>':lv==='c'?'<span class="vo">Comment only</span>':''}</button>`}
@@ -307,5 +310,5 @@
     async leaveTool(){if(GroveBoard.tool())await GroveBoard.leave()},
     // the sample, as a production of its own
     async sample(){const pid=await D().create({title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
-      const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});hub()}};
+      const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});if(window.GroveTravel)GroveTravel.sample(h);await h.flush();hub()}};
 })();

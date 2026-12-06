@@ -10,8 +10,11 @@
   const enc=k=>encodeURIComponent(String(k)).replace(/\./g,'%2E');
   const TOOLNAV={
     sched:[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Share',['Print & Reports']],['Design',['Strip Colors','Layouts']]],
-    seq:[['Shots',['Shot List','Lighting Plan','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]]};
-  const FIRST={sched:'Schedule',seq:'Shot List'};
+    seq:[['Shots',['Shot List','Lighting Plan','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]],
+    people:[['People',['Roster','Contact List']]],
+    loc:[['Locations',['Shooting Locations','Set Operations']]],
+    call:[['Plan',['Travel']]]};
+  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Travel'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
   function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];

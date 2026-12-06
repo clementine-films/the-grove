@@ -17,12 +17,12 @@
     {id:'sched',name:'Schedule',stages:['dev','pre','phys'],live:true},
     {id:'seq',name:'Shot List Sequencer',stages:['pre','phys'],live:true},
     {id:'budget',name:'Budget & Books',stages:['pre']},
-    {id:'people',name:'People',stages:['pre']},
-    {id:'loc',name:'Locations',stages:['pre']},
+    {id:'people',name:'People',stages:['pre','phys'],live:true},
+    {id:'loc',name:'Locations',stages:['pre','phys'],live:true},
     {id:'clear',name:'Clearances & Releases',stages:['pre']},
     {id:'rights',name:'Rights & Chain of Title',stages:['dev']},
     {id:'fin',name:'Financing Plan',stages:['dev']},
-    {id:'call',name:'Call Sheets',stages:['phys']},
+    {id:'call',name:'Call Sheets',stages:['phys'],live:true},
     {id:'dpr',name:'DPRs',stages:['phys']},
     {id:'onset',name:'On-Set Paperwork',stages:['phys']},
     {id:'needs',name:'Production & Set Needs',stages:['pre','phys']},
@@ -181,6 +181,18 @@
     // ---- comments and replies. on = the item (sc:9, day:3, cast:1, shot:<id>, light:A; '' = the whole tool),
     // parent = the comment a reply belongs to, men = people flagged with @name
     const cdata=d=>{const o=d.data({serverTimestamps:'estimate'});return Object.assign({id:d.id},o,{at:tms(o.at)||Date.now()})};
+    // ---- sensitive parts (sens/{id}, k = pay / contact / money). Read once per kind when first asked for, then kept
+    // live; only people whose access allows that kind can read or write them (the rules check each one).
+    H.sensLevel=k=>{if(H.isOwner())return 'o';const m=H.member();return (m&&m.s&&m.s[k])||'n'};
+    H.sensCan=(k,need)=>{const l=H.sensLevel(k);return need==='e'?['e','o'].includes(l):['v','c','e','o'].includes(l)};
+    H._sens=new Map();H._sensOn={};
+    H.sensLoad=k=>{if(H._sensOn[k])return H._sensOn[k];if(!H.sensCan(k,'v'))return Promise.resolve();
+      H._sensOn[k]=new Promise(res=>{let first=true;const un=PROD(pid).collection('sens').where('k','==',k).onSnapshot(s=>{const ch=[];
+          s.docChanges().forEach(c=>{if(c.type==='removed')H._sens.delete(c.doc.id);else{const o=c.doc.data();const cur=H._sens.get(c.doc.id);if(cur&&cur._fly)return;H._sens.set(c.doc.id,{k:o.k,d:o.d||{},up:tms(o.up)})}ch.push(c.doc.id)});
+          if(first){first=false;res()}else if(ch.length)emit(ch.map(i=>'$sens:'+i),'server')},()=>{if(first){first=false;res()}});H._ls.push(un)});return H._sensOn[k]};
+    H.sens=id=>{const r=H._sens.get(id);return r?r.d:null};
+    H.sensPut=(id,k,d)=>{if(!H.sensCan(k,'e'))return false;const r={k,d,up:Date.now(),_fly:true};H._sens.set(id,r);
+      PROD(pid).collection('sens').doc(id).set({k,d,up:ts(),by:uid}).then(()=>{delete r._fly}).catch(()=>{delete r._fly});return true};
     H.comments={
       listenDoc(id,cb){const q=PROD(pid).collection('com').where('doc','==',id);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
       listen(ar,cb){const q=PROD(pid).collection('com').where('ar','==',ar);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
