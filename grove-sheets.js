@@ -13,7 +13,7 @@
   const GC=()=>window.GroveCall,GP=()=>window.GrovePeople,GT=()=>window.GroveTravel,GR=()=>window.GroveRemind;
   const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // DOOD status chip, same colors as the Board's DOOD
-  const stc=t=>{const c=String(t||'');if(!c)return '';const b=c.split('/')[0].replace(/^P/,'').replace(/D$/,'');const k=b==='SWF'?'swf':b==='SW'?'sw':b==='WF'?'wf':b==='W'?'w':b==='H'?'h':'';return k?`<span class="cx-st ${k}">${e(c)}</span>`:e(c)};
+  const stc=t=>{const c=String(t||'');if(!c)return '';const b=c.split('/')[0].replace(/^P/,'').replace(/D$/,'');const k=b==='SWF'?'swf':b==='SW'?'sw':b==='WF'?'wf':b==='W'?'w':b==='H'?'h':'';return k?`<span class="cx-stat ${k}">${e(c)}</span>`:e(c)};
   const a=v=>e(JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
   const clk=m=>m==null||isNaN(m)?'TBD':clock(m);
@@ -217,7 +217,7 @@
   .cx-ban td{font-weight:400}.cx-ban.blk td{border-bottom-color:#1a1a1a}.cx-ban.blk .cx-tag{border-color:#fff}.cx-tag{font-weight:900;border:1px solid #111;padding:0 4px;font-size:8.5px}
   .cx-let{font-size:7.5px;font-weight:700}
   .cx-hi td{background:var(--hi)!important;font-weight:900}
-  .cx-st{display:inline-block;min-width:26px;padding:0 4px;text-align:center;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cx-st.sw{background:#d3ead8;color:#14532d}.cx-st.w{background:#ffe38a;color:#111}.cx-st.wf{background:#f3d6d8;color:#7a1f26}.cx-st.swf{background:#1a1a1a;color:#fff}.cx-st.h{background:#d4d4d4;color:#111}
+  .cx-stat{display:inline-block;min-width:26px;padding:0 4px;text-align:center;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cx-stat.sw{background:#d3ead8;color:#14532d}.cx-stat.w{background:#ffe38a;color:#111}.cx-stat.wf{background:#f3d6d8;color:#7a1f26}.cx-stat.swf{background:#1a1a1a;color:#fff}.cx-stat.h{background:#d4d4d4;color:#111}
   .cx-who{font:600 15px 'EB Garamond',serif;margin-top:2px}
   .cx-rem{font-size:9.5px;line-height:1.55;padding:2px}
   .cx-p{font-size:9.5px;padding:3px 2px}
