@@ -692,3 +692,4 @@ Open questions sent to her with the mocks (see chat). NEXT: her feedback → bui
 - (22:33) Est. Time moved between Cast and Location; nothing else moved. Banner rows (PREP/MEAL/WRAP) put tag + label from the left across Sc.–Cast, with their time in the Est. Time column.
 - (22:35) Wrap row reads just "Wrap" (never "Camera wrap"). A separate LOAD-OUT row follows it with the estimated crew load-out (start time in Est. Time, length in brackets, e.g. 5:45 PM · Crew load-out (30 min)); the day's est. wrap = end of load-out.
 - (22:37) CORRECTION: no separate load-out row. The Wrap row reads "Wrap · est. crew load-out 6:15 PM (30 min)" — the estimated crew load-out replaces the est. wrap note on that row.
+- (22:38) Wrap row wording (hers): tag WRAP, text "Est. Crew load-out (30 min) · 6:15 PM release", time 5:45 PM in Est. Time.
