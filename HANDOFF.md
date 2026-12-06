@@ -897,3 +897,29 @@ Inspired by her Saturation screenshots ("New budget" + "Advanced Configuration")
 - Advanced (departments): cards follow her chart of accounts (1100–5212); each role has **Paid and Unpaid counts** (unpaid = volunteers/student crew/unpaid PAs). Prefilled from the production's People when crew exist.
 - **"In use" ≠ paid (her correction):** a department is in use if it has anyone (paid OR unpaid) or any line. Unpaid people become $0 lines with the 0% package and still count toward headcount globals (people fed, travel, etc.). A department left empty at setup is just hidden; it switches on by itself the moment a line or person is added later (budget or People), or by showing it from the chart. Only in-use departments appear in the budget's lists and in the solver's Protect/Flex/Skim.
 - Labor estimates: her rate ladder (PA = NYC min wage →), verified SAG rates, her Rate Library; no rate → blank Allow, header shows how many are unpriced. Expenditures = Allow amounts (typed or solver-filled), each card carries a Protect/Flex/Skim marker. Over the cap: header shows cap vs estimate, one click opens the Cap Solver's ranked levers (no scolding % banner).
+
+## Dec 6 (06:53–07:50) — Budget & Books: MOCKED + one round of feedback (nothing built)
+
+## Mocked (sample: fictional NYU Student Short "Orchard Hours", SAG-AFTRA Student Film Agreement, cap $18,500 vs estimate $19,056.27)
+34 First open · 35 Topsheet + Globals panel · 36 Cast (1400) account level · 36a Principal Cast (1401) detail + "+" pop-up · 36b Gaffer (2701) detail, fringe hover · 37 Incoming · 38 Setup → Globals · 39 Cap Solver. Not yet mocked: Expenses, Cost Report, Cash Flow & Financing, Print & Reports.
+Sample crew/vendor rates are fictional placeholders. FICA $184,500 cutoff, FUTA 0.6%/$7,000, NYC min wage $17.00, sales tax 8.875% are UNVERIFIED — verify before seeding.
+
+## Decided in feedback
+- Theme color is chosen in first-open setup (Details) and Setup → Theme. No Colors button on the Budget toolbar.
+- Theme color = category headers + column header rows. Account/person header rows = light cream #faf3e6, fixed (no choice). ALL total rows (category totals, Total ATL/BTL, contingency, account totals) = a light tint of the theme color; Grand Total = full theme color.
+- Three levels, always: Topsheet → Account (e.g. Cast 1400 lists 1401–1404) → Detail (line items). Breadcrumb "Topsheet › Cast (1400) › Principal Cast (1401)".
+- Detail columns: Status · Description · Amount · Unit · X · Rate · Subtotal · Total. Status shows a fringe icon ONLY if the line has fringes (hover = just the fringe names and amounts, e.g. FICA $143.44, FUTA $11.25) and a tag icon if tagged. No package labels, no union labels on rows.
+- Tags = small colored visual tags after the description (e.g. DEFERRED, SAG-AFTRA, OUTSIDE CREW). Deferred never shown as $0; account footers show "Deferred · not in total".
+- Cells are editable in place. No "Add account / Add line item / + Person" buttons. Adding = a "+" that appears on hover between rows:
+  - Topsheet: menu Category | Account (code suggested from neighbors).
+  - Account level: adds an account directly (next code suggested).
+  - Detail level: pop-up with the account's BUILT-IN items as a checklist (All / tick any), a "New item" field (anything not matching becomes a plain entry), and Group (header with subtotal). Never the words "Line".
+  - Labor accounts: pick the person from People first; checklist builds their block. Cast phases: Rehearsal, Fitting, Shoot (+ ADR, Hold, Overtime, Travel Day, Agent Fee = 10% of that actor's fee items). Crew phases: Prep, Shoot, Wrap, Post (+ 6th Day, Overtime, Kit Rental). Days fill from Schedule; phases already added show ✓.
+- Built-in item list: APPROVED as proposed in chat (her template's Accounts tab revised: standardized crew phases with per-person unit; 6th Day/Overtime as premiums; no hard-coded quantities; "Assume Loan-Out" → Loan-out 0% package; Trucks/Vans → Groups; NYU Metropolis items → NYU Production Specific; expanded items for cameras, sound, transport, locations, meals, post sound, lab, music, publicity, insurance, H&S; template typos and 2950/2960 → 2850/2860 fixed). MUST leave room for additions (user-added built-in items per account).
+- Globals core groups, in order: Schedule · Cast · Crew · Locations · Meals & Transport · Rentals. Cast and crew never share a group.
+- Globals show a Formula column: the formula (SD ÷ DPW, ROUNDUP(SW), SD + PICK, PDAY × SUB, MINW) or the source word only (Schedule, Call Sheets, People, Rules, Settings). Never "Board".
+- "Sets" renamed "Production Specifics" (SAG-AFTRA, New York · NYC, NYU, Distant Location, Festivals & Distribution).
+- Budget source tags say "Schedule", never "Board".
+
+## Next
+Her one look at the updated canvas (35, 36a, 38) → mock the remaining screens (Expenses, Cost Report, Cash Flow & Financing, Print & Reports) → build.
