@@ -29,7 +29,7 @@
   // ---------- layout record
   function defLay(){return {theme:'#bd5103',hi:'#fff1a8',company:'',program:'',office:'',standing:'',
     strip:[{id:'s1',k:'call',label:'Crew Call',under:'place',on:clone(ALL)},{id:'s2',k:'shoot',label:'Shooting Call',under:'name',on:clone(ALL)},{id:'s3',k:'meal',label:'Meal',under:'typed',typed:'',on:clone(ALL)},{id:'s4',k:'wrap',label:'Est. Wrap',under:'name',on:clone(ALL)}],
-    front:FRONT.slice(),back:BACK.slice(),secs:{move:{on:{M:1,C:0,X:0}},el:{on:clone(ALL)}},txt:{},letters:{M:1,C:0,X:1},phones:{M:1,C:0,X:1},adv:true}}
+    front:FRONT.slice(),back:BACK.slice(),secs:{move:{on:{M:1,C:0,X:0}},el:{on:clone(ALL)}},txt:{},letters:{M:1,C:0,X:1},phones:{M:1,C:0,X:1},adv:false,synLines:2}}
   function lay(){const h=H();const r=h&&h.get('cslay');const d=defLay();if(!(r&&r.d))return d;const o=Object.assign(d,clone(r.d));
     // sections added in later builds join their page
     for(const k of FRONT)if(!o.front.includes(k)&&!o.back.includes(k))o.front.splice(o.front.indexOf('cast')<0?o.front.length:o.front.indexOf('cast'),0,k);
@@ -110,7 +110,7 @@
         return S_('rem',`<div class="cx-rem">${list.map(r=>r.safety?`<div><b>⚠  ${e(r.txt)}</b></div>`:`<div>${e(r.txt)}</div>`).join('')}</div>`)},
       sched(){const W=[6,4.5,15,12,22.5,5,5,6,8.5,15.5];const lt2=L.letters?!!L.letters[t]:!cast;
         const rows=M.rows.map(r=>{if(r.kind==='SCENE'){const s=S[r.sc]||{};const col=`background:${stripColor(s)}`;
-            return `<tr><td style="${col}"><b style="white-space:nowrap">${e(r.lab)}</b>${lt2&&r.letters?`<div class="cx-let">${e(r.letters)}</div>`:''}</td><td style="${col}">${e(s.ie||'')}</td><td style="${col}"><b>${e(s.set||'')}</b></td><td style="${col}">${e(s.dn||'')}</td><td>${e(s.syn||'')}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td>${r.shots??''}</td><td>${e((r.cast||[]).join(', '))}</td><td><b>${clk(r.start)}</b></td><td>${e(s.loc||'')}</td></tr>`}
+            return `<tr><td style="${col}"><b style="white-space:nowrap">${e(r.lab)}</b>${lt2&&r.letters?`<div class="cx-let">${e(r.letters)}</div>`:''}</td><td style="${col}">${e(s.ie||'')}</td><td style="${col}"><b>${e(s.set||'')}</b></td><td style="${col}">${e(s.dn||'')}</td><td>${L.synLines?`<div class="cx-syn" style="-webkit-line-clamp:${L.synLines}">${e(s.syn||'')}</div>`:e(s.syn||'')}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td>${r.shots??''}</td><td>${e((r.cast||[]).join(', '))}</td><td><b>${clk(r.start)}</b></td><td>${e(s.loc||'')}</td></tr>`}
           const tg=r.kind==='SMOVE'?'MOVE':r.kind==='PREP'?'PREP':r.kind;const blk=r.kind==='PREP'||r.kind==='WRAP';const bg=blk?'#1a1a1a;color:#fff':r.kind==='MEAL'?'#eeece1':'#d6d6d6';
           const txt=r.kind==='WRAP'?`Est. Crew load-out (${fmtLen(r.dur)}) · ${clk(r.end)} release`:`${e(r.label)}${r.dur?`  <i>(${fmtLen(r.dur)})</i>`:''}`;
           return `<tr class="cx-ban${blk?' blk':''}"><td colspan="8" style="background:${bg}">${tag(tg)}  ${txt}</td><td style="background:${bg}"><b>${clk(r.start)}</b></td><td style="background:${bg}"></td></tr>`}).join('');
@@ -147,12 +147,12 @@
         return S_('el',`<div class="cx-cols">${tbl(lines.slice(0,cut))}${tbl(lines.slice(cut))}</div>`)},
       move(){const o=mvOn();return movement(M,L,th,lt,o.inn,o.home)},
       adv(){if(!L.adv)return '';const nd=days().find(k=>k>M.d);if(nd==null)return '';const N=mOf(nd);if(!N)return '';
-        return S_('adv',`<table class="cx-t">${TH(['Sc.','I/E','Set','D/N','Synopsis','Cast','Pgs','Location'])}<tbody>${N.scenes.map(r=>{const s=S[r.sc]||{};return `<tr><td><b>${e(r.lab)}</b></td><td>${e(s.ie||'')}</td><td>${e(s.set||'')}</td><td>${e(s.dn||'')}</td><td>${e(s.syn||'')}</td><td style="white-space:nowrap!important">${e((r.cast||[]).join(', '))}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td>${e(s.loc||'')}</td></tr>`}).join('')}</tbody></table>`,`Day ${nd}${N.date?' · '+e(N.date):''}  ·  Crew Call ${clk(N.crewCall)}`).replace(e(secTitle(L,'adv')).toUpperCase(),`${e(secTitle(L,'adv')).toUpperCase()}  ·  DAY ${nd}`)}};
+        const cp=!!L.compact;return S_('adv',`<table class="cx-t">${TH(cp?['Sc.','I/E','Set','D/N','Cast','Pgs']:['Sc.','I/E','Set','D/N','Synopsis','Cast','Pgs','Location'])}<tbody>${N.scenes.map(r=>{const s=S[r.sc]||{};return `<tr><td><b>${e(r.lab)}</b></td><td>${e(s.ie||'')}</td><td>${e(s.set||'')}</td><td>${e(s.dn||'')}</td>${cp?'':`<td>${e(s.syn||'')}</td>`}<td style="white-space:nowrap!important">${e((r.cast||[]).join(', '))}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td>${cp?'':`<td>${e(s.loc||'')}</td>`}</tr>`}).join('')}</tbody></table>`,`Day ${nd}${N.date?' · '+e(N.date):''}  ·  Crew Call ${clk(N.crewCall)}`).replace(e(secTitle(L,'adv')).toUpperCase(),`${e(secTitle(L,'adv')).toUpperCase()}  ·  DAY ${nd}`)}};
     const txtSec=k=>{const T=(L.txt||{})[k];if(!T||!String(T.body||'').trim())return '';return S_(k,`<div class="cx-p">${e(T.body).replace(/\n/g,'<br>')}</div>`)};
     const mvOn=()=>{const dv=drivers(M).includes(pid);const inn=t==='X'?mvCrew(L,pid):secOn(L,'move',t);return {inn,home:master?secOn(L,'move','M'):dv}};
     const run=list=>list.filter(k=>k==='move'?(()=>{const o=mvOn();return o.inn||o.home})():secOn(L,k,t)).map(k=>F[k]?F[k]():txtSec(k)).join('');
     h+=run(L.front)+'<div class="prbreak"></div>'+`<div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  ${master?'Master':e(rc.name||'')}</div>`+run(L.back);
-    return `<section class="prpage portrait"><div class="cx" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'">')}</div></section>`}
+    return `<section class="prpage portrait"><div class="cx${L.compact?' cmp':''}" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'" data-c="'+(L.compact?1:0)+'">')}</div></section>`}
 
   function rep(M,r){return r==='meet'&&M.meetOp?e(M.meetOp.name||'Crew Meet'):'Set'}
   function locBits(M,n){const b=(LOCS||{})[n]||{},o=((M.c.locO||{})[n])||{};return {bath:o.bath!=null?o.bath:(b.bath||''),hosp:o.hosp!=null?o.hosp:(b.hosp||'')}}
@@ -209,8 +209,9 @@
   .cx-st span{margin-left:auto;font:900 9.5px Lato,sans-serif;letter-spacing:0}
   .cx-t{border-collapse:collapse;width:100%;font-size:9.5px}.cx-t.fx{table-layout:fixed}
   .cx-t th{background:transparent!important;color:#111;font-size:9px;font-weight:900;padding:3px 5px;text-align:left;white-space:nowrap;border:0;position:static!important;box-shadow:none!important;letter-spacing:0;text-transform:none;vertical-align:bottom}
-  .cx-t td{padding:3px 5px;border-bottom:1px solid #d8cfc0;border-top:0;vertical-align:top;overflow-wrap:break-word;white-space:normal!important;max-width:none!important;min-width:0!important}
-  .cx-t.fx th{white-space:normal}
+  .cx-t td{padding:3px 5px;border-bottom:1px solid #d8cfc0;border-top:0;border-left:0!important;border-right:0!important;vertical-align:top;overflow-wrap:break-word;white-space:normal!important;max-width:none!important;min-width:0!important}
+  .cx-t.fx th{white-space:normal}.cx-t.fx td{vertical-align:middle}
+  .cx-syn{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
   .cx-ban td{font-weight:400}.cx-ban.blk td{border-bottom-color:#1a1a1a}.cx-ban.blk .cx-tag{border-color:#fff}.cx-tag{font-weight:900;border:1px solid #111;padding:0 4px;font-size:8.5px}
   .cx-let{font-size:7.5px;font-weight:700}
   .cx-hi td{background:var(--hi)!important;font-weight:900}
@@ -230,10 +231,10 @@
   .mv-leg{flex:1 1 auto;height:4px;margin:3px -96px 0 -94px;position:relative;min-width:30px}
   .mv-leg span{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-size:8px;font-weight:900;white-space:nowrap;background:#fff;padding:0 2px}
   .mv-own{margin-top:8px;font-size:9.5px;line-height:1.5}
+  .cx[data-c="1"] .mv{padding:4px 8px}.cx[data-c="1"] .mv-v+.mv-v{margin-top:4px}.cx[data-c="1"] .mv-st{padding-top:12px}.cx[data-c="1"] .mv-a,.cx[data-c="1"] .mv-w{font-size:8.5px}.cx[data-c="1"] .mv-own{margin-top:4px}.cx[data-c="1"] .cx-t td{padding:2px 5px}
   .mv-sh{background:var(--md);font:900 8.5px Lato,sans-serif;letter-spacing:.06em;padding:2px 5px;margin:6px -8px 6px}.mv>.mv-sh:first-child{margin-top:-6px}
   .mv-home .sep{color:var(--th);font-weight:900;padding:0 4px}.mv-sw{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
-  .cx-wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
-  .cx-wm.can{width:4.6in;opacity:.12}.cx-wm.nm{font:italic 600 64px 'EB Garamond',serif;color:#bd5103;opacity:.09;white-space:nowrap;transform:translate(-50%,-50%) rotate(-24deg)}
+  .cx-wm.can{height:.36in;width:auto;display:block}.cx-wm.nm{font:italic 600 13px 'EB Garamond',serif;color:#bd5103;letter-spacing:0;white-space:nowrap}
   /* Sheet Layout page */
   .sl-wrap{display:flex;gap:22px;align-items:flex-start;padding:4px 0 30px}
   .sl-prev{flex:1 1 auto;min-width:0;background:#ece6db;padding:14px;--z:.82}
@@ -267,8 +268,9 @@
   async function pagesFor(d,ids,o){o=o||{};MC=null;addCss();const M=GC().model(d);if(!M)return [];const L=o.L||lay();
     const R=GC().recipients(M);let list=ids==='all'?R:R.filter(r=>ids.includes(r.id));
     if(!list.length&&ids.includes('_master'))list=[masterRc(M)];
-    const out=[];for(const rc of list){const ps=await GrovePrint.build(sheetHTML(M,rc,L),{prep:footer(M,rc),noMark:true});
-      if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const w=L.wm==='can'?Object.assign(document.createElement('img'),{src:'wm_closed_r14.png',className:'cx-wm can',alt:''}):Object.assign(document.createElement('div'),{className:'cx-wm nm',textContent:'Clementine Films'});p.insertBefore(w,p.firstChild)});
+    const out=[];for(const rc of list){let ps=await GrovePrint.build(sheetHTML(M,rc,L),{prep:footer(M,rc),noMark:true});
+      if(ps.length>2){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true})),{prep:footer(M,rc),noMark:true});if(p2.length<ps.length)ps=p2}
+      if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(!f)return;f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
       if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';out.push(...ps,b)}else out.push(...ps)}
     MC=null;return out}
   // a Master even when no producer / director / 1st AD is on the day yet
@@ -302,7 +304,7 @@
     h+=`<div class="sl-card"><h3>THEME COLOR</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${THEMES.map(([n,c])=>`<button class="sl-sw ${String(L.theme).toLowerCase()===c?'on':''}" ${dis} style="background:${c}" title="${n}" aria-label="${n}" onclick="GroveSheets.set('theme',${a(c)})"></button>`).join('')}<input type="text" ${dis} style="width:96px" value="${e(String(L.theme).toUpperCase())}" aria-label="Theme color hex" onchange="GroveSheets.hex(this.value)"></div>
       <div class="sl-note" style="display:flex;gap:8px;align-items:center"><span style="width:40px;height:16px;background:${e(L.theme)}"></span>Bars and titles<span style="width:40px;height:16px;background:${tint(L.theme,0.86)};border:1px solid #d8cfc0;margin-left:6px"></span>Light blocks</div>
       <label>HIGHLIGHT · A PERSON'S OWN ROWS</label><div style="display:flex;gap:8px;align-items:center">${['#fff1a8','#d9ecd0','#d6e6f5','#f3d9e6'].map(c=>`<button class="sl-sw ${String(L.hi||'').toLowerCase()===c?'on':''}" ${dis} style="background:${c}" aria-label="Highlight ${c}" onclick="GroveSheets.set('hi',${a(c)})"></button>`).join('')}<input type="text" ${dis} style="width:96px" value="${e(String(L.hi||'').toUpperCase())}" aria-label="Highlight hex" onchange="GroveSheets.hiHex(this.value)"></div></div>`;
-    h+=`<div class="sl-card"><h3>WATERMARK</h3><div class="sl-seg">${[['none','None'],['can','Closed can'],['name','Clementine Films']].map(([k,l])=>`<button class="${(L.wm||'none')===k?'on':''}" ${dis} onclick="GroveSheets.set('wm','${k}')">${l}</button>`).join('')}</div><div class="sl-note">Light, behind every page of every sheet.</div></div>`;
+    h+=`<div class="sl-card"><h3>WATERMARK</h3><div class="sl-seg">${[['none','None'],['can','Closed can'],['name','Clementine Films']].map(([k,l])=>`<button class="${(L.wm||'none')===k?'on':''}" ${dis} onclick="GroveSheets.set('wm','${k}')">${l}</button>`).join('')}</div><div class="sl-note">Bottom left of every page. "Clementine Films" prints in italic Garamond, burnt orange.</div></div>`;
     const crewPpl=[];const seen=new Set();(GP()?GP().crewRoles():[]).forEach(x=>{if(seen.has(x.p.id))return;seen.add(x.p.id);crewPpl.push(x.p)});const mv=L.mv||{};const mc=mv.crew||'none';
     h+=`<div class="sl-card"><h3>MOVEMENT PLAN</h3><div class="sl-note" style="margin:0 0 8px">Getting in prints on the Master and the crew sheets you choose. Going home prints only on the Master and each driver's sheet.</div>
       <label>ON CREW SHEETS</label><div class="sl-seg">${[['none','No one'],['all','Every crew sheet'],['some','Chosen people']].map(([k,l])=>`<button class="${mc===k?'on':''}" ${dis} onclick="GroveSheets.mvCrew('${k}')">${l}</button>`).join('')}</div>
@@ -326,7 +328,7 @@
       <div class="sl-h">BACK</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.back.map((k,i)=>row(k,'back',i,L.back.length)).join('')}</tbody></table>
       <div class="sl-h">COLUMNS</div><div>${['M','C','X'].map(t=>ck(!!(L.phones||{})[t],`GroveSheets.col('phones','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Phone numbers on the Crew list</b></div><div class="sl-note" style="margin:2px 0 6px">Cast phone numbers print on the Master only.</div>
       <div>${['M','C','X'].map(t=>ck(!!(L.letters||{})[t],`GroveSheets.col('letters','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Shot letters under split scenes</b></div>
-      <div style="margin-top:6px">${ck(L.elMerge!==false,`GroveSheets.set('elMerge',this.checked)`,'Elements: items in the same department and scenes share one line')}</div><div style="margin-top:4px">${ck(L.adv,`GroveSheets.set('adv',this.checked)`,'Advance schedule (next day)')}</div>
+      <div style="margin-top:6px">${ck(L.elMerge!==false,`GroveSheets.set('elMerge',this.checked)`,'Elements: items in the same department and scenes share one line')}</div><label style="margin-top:8px">TODAY'S SCHEDULE · SYNOPSIS</label><div class="sl-seg">${[[1,'1 line'],[2,'2 lines'],[3,'3 lines'],[0,'Full']].map(([k,l])=>`<button class="${(L.synLines??2)===k?'on':''}" ${dis} onclick="GroveSheets.set('synLines',${k})">${l}</button>`).join('')}</div><div class="sl-note" style="margin:2px 0 6px">Longer synopses end with "…" so rows stay short.</div><div style="margin-top:4px">${ck(L.adv,`GroveSheets.set('adv',this.checked)`,'Advance schedule (next day)')}</div>
       ${ed?`<div style="margin-top:8px"><a class="sl-a" onclick="GroveSheets.txtAdd()">+ Text section</a></div>`:''}</div>`;
     h+=`<div class="sl-card"><button class="btn" ${dis} onclick="GroveSheets.saveDef(this)">Use this layout for my new productions</button></div>`;
     return h}
