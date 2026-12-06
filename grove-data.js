@@ -21,7 +21,7 @@
     {id:'loc',name:'Locations',stages:['pre','phys'],live:true},
     {id:'clear',name:'Clearances & Releases',stages:['pre']},
     {id:'rights',name:'Rights & Chain of Title',stages:['dev']},
-    {id:'fin',name:'Financing Plan',stages:['dev']},
+    {id:'fin',name:'Financing Plan',stages:['dev'],live:true},
     {id:'call',name:'Call Sheets',stages:['phys'],live:true},
     {id:'dpr',name:'DPRs',stages:['phys'],live:true},
     {id:'onset',name:'On-Set Paperwork',stages:['phys'],live:true},
@@ -87,7 +87,7 @@
     H.isOwner=()=>!!(H.doc&&H.doc.owners&&H.doc.owners.includes(uid));
     H.isCreator=()=>!!(H.doc&&H.doc.creator===uid);
     // access level in a tool/area: 'o' owner, 'e' edit, 'c' comment, 'v' view, 'n' none
-    H.level=ar=>{if(H.isOwner())return 'o';const m=H.member();if(!m||!m.b)return 'n';return (m.a&&m.a[ar])||'n'};
+    H.level=ar=>{if(ar==='fin')ar='budget';if(H.isOwner())return 'o';const m=H.member();if(!m||!m.b)return 'n';return (m.a&&m.a[ar])||'n'};
     H.canSee=ar=>ar==='base'?(H.isOwner()||!!(H.member()&&H.member().b)):H.level(ar)!=='n';
     H.canEdit=w=>{if(H.isOwner())return true;const ed=(H.member()&&H.member().ed)||[];return (w||[]).some(x=>ed.includes(x))};
     H.canTalk=ar=>['c','e','o'].includes(H.level(ar));

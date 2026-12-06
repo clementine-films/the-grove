@@ -282,6 +282,8 @@ input.w,select.w,textarea.w,.dp-seg.w{border-style:dashed!important}.dp-seg.w{bo
 
   const tparse=v=>{const t=parseT(v);if(t===undefined){toast('Type a time like 7:52 AM');return undefined}return t};
   const api={
+    // for Budget & Books · Daily Hot Costs: the day's times, progress and media as the DPR has them
+    facts(d){const Y=X(d);return {tm:Y.tm,pr:Y.pr,media:mediaOf(d),days:days()}},
     day(k){day=+k;render()},side(s){side=s;render()},open(d){day=+d;GroveShell.tool('dpr','Daily Reports')},
     hide(k){mutCfg(c=>{c.hide[k]=true})},show(k){mutCfg(c=>{delete c.hide[k]})},
     set(k,v){mut(day,o=>{o[k]=v})},

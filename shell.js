@@ -135,6 +135,7 @@
     if(t.id==='loc'){const n=H.all('loc').length,o=H.all('op').length;return n||o?`${n} location${n===1?'':'s'}${o?` · ${o} set operation${o===1?'':'s'}`:''}`:'No locations yet'}
     if(t.id==='onset'){const nd=H.all('day').length,n=H.all('os').length;return nd?(n?`${n} of ${nd} days started`:`${nd} day packet${nd===1?'':'s'} ready`):'The day\'s packet'}
     if(t.id==='budget'){const r=H.sens&&H.sens('bb');return r&&r.setup&&r.setup.done?(r.setup.cap?'Cap '+Number(r.setup.cap).toLocaleString('en-US',{style:'currency',currency:'USD'}):'Budget started'):'Topsheet · accounts · detail'}
+    if(t.id==='fin'){const f=window.GroveBBCash&&H.sens&&H.sens('bbf');if(!f||!(f.src||[]).length)return 'Sources · pledged · received';let F;try{F=GroveBBCash.finFacts()}catch(x){return 'Sources · pledged · received'}const m=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});return `${m(F.pl)} pledged · ${m(F.got)} received`}
     if(t.id==='dpr'){const nd=H.all('day').length,n=H.all('dpr').length;return nd?(n?`${n} of ${nd} days reported`:'No DPRs yet'):'Daily production reports'}
     if(t.id==='call'){const nd=H.all('day').length,ns=H.all('cs').filter(r=>r.d&&Object.keys(r.d.sent||{}).length).length;return nd?(ns?`${ns} of ${nd} days sent`:`${nd} shoot day${nd===1?'':'s'} · none sent yet`):'Call sheets'}return ''}
   function tile(t){if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';if(!t.live)return `<div class="gtile soon">${e(t.name)}<div class="s">Coming</div></div>`;
@@ -223,7 +224,7 @@
   function openChange(i){const b=$('gPrompt');const c=b&&(b._changes||[])[i];closePrompt();if(!c)return;const t=c.ar==='seq'?'seq':'sched';tool(t);
     if(c.men&&window.GroveComments)GroveComments.show(t,c.on)}
 
-  function tool(id,pg){const t=D().tool(id);if(!t||!t.live||!H)return;const b=$('gPrompt');if(b)b.remove();
+  function tool(id,pg){if(id==='fin'){if(window.GroveBBCash)GroveBBCash.openFin();if(window.GroveBB)GroveBB.go('Cash Flow & Financing');id='budget'}const t=D().tool(id);if(!t||!t.live||!H)return;const b=$('gPrompt');if(b)b.remove();
     $('gShell').hidden=true;GroveBoard.show(H,id,pg)}
   async function closeCurrent(){const b=$('gPrompt');if(b)b.remove();if(GroveBoard.tool()||GroveBoard.handle())await GroveBoard.leave();if(H){await H.close();H=null}}
   async function home(){await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
