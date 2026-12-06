@@ -130,7 +130,7 @@
     out.forEach((b,i)=>{
       if(opt.light){const im=document.createElement('img');im.className='prlight';im.src=opt.light;b.p.appendChild(im)}
       const f=document.createElement('div');f.className='pgf';
-      f.innerHTML=`<span class="mk">Clementine Films • The Grove</span><span class="pf">${opt.prep||''}</span><span class="pn">${i+1} of ${N}</span>`;
+      f.innerHTML=`${opt.noMark?'<span style="min-width:60px"></span>':'<span class="mk">Clementine Films • The Grove</span>'}<span class="pf">${opt.prep||''}</span><span class="pn">${i+1} of ${N}</span>`;
       b.p.appendChild(f)});
     return out.map(b=>b.p)}
 

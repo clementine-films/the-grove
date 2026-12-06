@@ -111,9 +111,9 @@
       sched(){const W=[6,4.5,15,12,22.5,5,5,6,8.5,15.5];const lt2=L.letters?!!L.letters[t]:!cast;
         const rows=M.rows.map(r=>{if(r.kind==='SCENE'){const s=S[r.sc]||{};const col=`background:${stripColor(s)}`;
             return `<tr><td style="${col}"><b style="white-space:nowrap">${e(r.lab)}</b>${lt2&&r.letters?`<div class="cx-let">${e(r.letters)}</div>`:''}</td><td style="${col}">${e(s.ie||'')}</td><td style="${col}"><b>${e(s.set||'')}</b></td><td style="${col}">${e(s.dn||'')}</td><td>${e(s.syn||'')}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td>${r.shots??''}</td><td>${e((r.cast||[]).join(', '))}</td><td><b>${clk(r.start)}</b></td><td>${e(s.loc||'')}</td></tr>`}
-          const tg=r.kind==='SMOVE'?'MOVE':r.kind==='PREP'?'PREP':r.kind;const bg=r.kind==='MEAL'?'#eeece1':'#d6d6d6';
+          const tg=r.kind==='SMOVE'?'MOVE':r.kind==='PREP'?'PREP':r.kind;const blk=r.kind==='PREP'||r.kind==='WRAP';const bg=blk?'#1a1a1a;color:#fff':r.kind==='MEAL'?'#eeece1':'#d6d6d6';
           const txt=r.kind==='WRAP'?`Est. Crew load-out (${fmtLen(r.dur)}) · ${clk(r.end)} release`:`${e(r.label)}${r.dur?`  <i>(${fmtLen(r.dur)})</i>`:''}`;
-          return `<tr class="cx-ban"><td colspan="8" style="background:${bg}">${tag(tg)}  ${txt}</td><td style="background:${bg}"><b>${clk(r.start)}</b></td><td style="background:${bg}"></td></tr>`}).join('');
+          return `<tr class="cx-ban${blk?' blk':''}"><td colspan="8" style="background:${bg}">${tag(tg)}  ${txt}</td><td style="background:${bg}"><b>${clk(r.start)}</b></td><td style="background:${bg}"></td></tr>`}).join('');
         return S_('sched',`<table class="cx-t fx"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>${TH(['Sc.','I/E','Set','D/N','Synopsis','Pgs','Shots','Cast','Est. Time','Location'])}<tbody>${rows}</tbody></table>`,`Scenes ${nSc}  ·  Pages ${e(pages(pgs))}  ·  Est. Wrap ${clk(M.release)}`)},
       cast(){if(!M.cast.length)return S_('cast',`<div class="cx-p">No cast today.</div>`,'Total Cast 0');const ph=master&&!!(L.phones||{}).M;
         return S_('cast',`<table class="cx-t">${TH(['ID','Actor','Character'].concat(ph?['Phone']:[]).concat(['Status','Call','Wdrb / HMU','On Set','Scenes Today','Remarks']))}<tbody>${M.cast.map(y=>`<tr class="${!master&&y.id===pid?'cx-hi':''}"><td>${e(y.ck)}</td><td>${tbd(y.name)}</td><td>${e(y.ch)}</td>${ph?`<td>${e(phoneOf(y.id))}</td>`:''}<td>${e(y.status)}</td><td><b>${clk(y.call)}</b></td><td>${clk(y.hmu)}</td><td>${clk(y.onset)}</td><td>${e(y.scs.join(', '))}</td><td>${e(y.rem||'')}${y.minor?`${y.rem?' · ':''}Minor`:''}</td></tr>`).join('')}</tbody></table>`,`Total Cast ${M.cast.length}`)},
@@ -145,11 +145,12 @@
         if(lines.length<=12)return S_('el',tbl(lines));
         let cut=Math.ceil(lines.length/2);while(cut<lines.length&&lines[cut-1].hd)cut++;while(cut<lines.length-1&&!lines[cut].hd&&!lines[cut-1].hd&&lines[cut].d===lines[cut-1].d&&cut-Math.ceil(lines.length/2)<3)cut++;
         return S_('el',`<div class="cx-cols">${tbl(lines.slice(0,cut))}${tbl(lines.slice(cut))}</div>`)},
-      move(){return movement(M,L,th,lt)},
+      move(){const o=mvOn();return movement(M,L,th,lt,o.inn,o.home)},
       adv(){if(!L.adv)return '';const nd=days().find(k=>k>M.d);if(nd==null)return '';const N=mOf(nd);if(!N)return '';
         return S_('adv',`<table class="cx-t">${TH(['Sc.','I/E','Set','D/N','Synopsis','Cast','Pgs','Location'])}<tbody>${N.scenes.map(r=>{const s=S[r.sc]||{};return `<tr><td><b>${e(r.lab)}</b></td><td>${e(s.ie||'')}</td><td>${e(s.set||'')}</td><td>${e(s.dn||'')}</td><td>${e(s.syn||'')}</td><td style="white-space:nowrap!important">${e((r.cast||[]).join(', '))}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td>${e(s.loc||'')}</td></tr>`}).join('')}</tbody></table>`,`Day ${nd}${N.date?' · '+e(N.date):''}  ·  Crew Call ${clk(N.crewCall)}`).replace(e(secTitle(L,'adv')).toUpperCase(),`${e(secTitle(L,'adv')).toUpperCase()}  ·  DAY ${nd}`)}};
     const txtSec=k=>{const T=(L.txt||{})[k];if(!T||!String(T.body||'').trim())return '';return S_(k,`<div class="cx-p">${e(T.body).replace(/\n/g,'<br>')}</div>`)};
-    const run=list=>list.filter(k=>secOn(L,k,t)).map(k=>F[k]?F[k]():txtSec(k)).join('');
+    const mvOn=()=>{const dv=drivers(M).includes(pid);const inn=t==='X'?mvCrew(L,pid):secOn(L,'move',t);return {inn,home:master?secOn(L,'move','M'):dv}};
+    const run=list=>list.filter(k=>k==='move'?(()=>{const o=mvOn();return o.inn||o.home})():secOn(L,k,t)).map(k=>F[k]?F[k]():txtSec(k)).join('');
     h+=run(L.front)+'<div class="prbreak"></div>'+`<div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  ${master?'Master':e(rc.name||'')}</div>`+run(L.back);
     return `<section class="prpage portrait"><div class="cx" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'">')}</div></section>`}
 
@@ -161,19 +162,31 @@
   function elements(M){const out={};const skip=/^(cast|background|day players?|extras|production notes|permit \/ insurance)$/i;
     for(const r of M.scenes){const s=S[r.sc]||{};
       for(const [cat,v] of Object.entries(s.d||{})){if(skip.test(cat))continue;String(v||'').split(/\s*[,;·\n]\s*/).map(t=>t.trim()).filter(Boolean).forEach(nm=>{const id=cat+'|'+nm.toLowerCase();const o=out[id]||(out[id]={cat,name:nm,scs:[],qty:'',notes:'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)})}for(const id of s.els||[]){const x=(typeof EL==='object'&&EL||{})[id];if(!x||skip.test(x.cat||''))continue;const o=out[id]||(out[id]={cat:x.cat||'',name:x.name||'',scs:[],qty:x.qty||'',notes:x.notes||'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)}}
-    return Object.values(out).sort((p,q)=>String(p.cat).localeCompare(q.cat)||String(p.name).localeCompare(q.name))}
+    return Object.values(out)}
 
   // Movement plan (Master back): one lane per vehicle, stops left to right with times; then everyone getting there their own way
-  function movement(M,L,th,lt){if(!GT()||!GT().facts)return '';let F,R;try{F=GT().facts(M.d);R=GT().compute(F)}catch(x){return ''}
+  const mvCrew=(L,pid)=>{const m=L.mv||{};return m.crew==='all'||(m.crew==='some'&&(m.ppl||[]).includes(pid))};
+  function drivers(M){if(!GT()||!GT().facts)return [];try{const F=GT().facts(M.d);const R=GT().compute(F);return Object.values(R.V).map(V=>V.drv&&V.drv.id).filter(Boolean)}catch(x){return []}}
+  // Movement plan: getting in drawn as one lane per vehicle; going home as a compact table (Master and drivers only)
+  function movement(M,L,th,lt,inn,home){if(!GT()||!GT().facts)return '';let F,R;try{F=GT().facts(M.d);R=GT().compute(F)}catch(x){return ''}
     const vs=(F.plan.veh||[]);const own=F.people.filter(o=>['set','meetown'].includes((R.P[o.id]||{}).way));if(!vs.length&&!own.length)return '';
-    const first=n=>String(n||'').split(' ')[0];
-    let h='';vs.forEach((v,i)=>{const V=R.V[v.id];if(!V)return;const col=v.color||VCOL[i%VCOL.length];const times=[];if(V.dep!=null){let t=V.dep;times.push(t);V.segs.forEach(m=>{t+=m||0;times.push(t)})}
+    const first=n=>String(n||'').split(' ')[0];const both=inn&&home;
+    let h='';
+    if(inn){if(both)h+=`<div class="mv-sh">GETTING IN</div>`;
+      vs.forEach((v,i)=>{const V=R.V[v.id];if(!V)return;const col=v.color||VCOL[i%VCOL.length];const times=[];if(V.dep!=null){let t=V.dep;times.push(t);V.segs.forEach(m=>{t+=m||0;times.push(t)})}
       const stops=V.stops.map((s,j)=>{const who=s.kind==='pick'?s.who.map(o=>first(o.name)).join(', '):s.kind==='set'?'':j===0?(V.aboard.filter(o=>!V.picks.includes(o)).map(o=>first(o.name)).join(', ')):'';
-        const lab=s.kind==='set'?'Set':s.kind==='meet'?'Crew Meet':s.kind==='pick'?'Pick up':'Start';
-        return `<div class="mv-st"><div class="mv-dot" style="border-color:${col}${s.kind==='set'||j===0?';background:'+col:''}"></div><div class="mv-t">${clk(times[j])}</div><div class="mv-l">${lab}</div><div class="mv-a">${e(s.at||'TBD')}</div>${who?`<div class="mv-w">${e(who)}</div>`:''}</div>${j<V.stops.length-1?`<div class="mv-leg" style="background:${col}"><span>${V.segs[j]!=null?V.segs[j]+' min':'? min'}</span></div>`:''}`}).join('');
+        // the place's own name is the label; a kind label only where it adds something
+        const lab=s.kind==='set'?'Set':s.kind==='pick'?'Pick up':s.kind==='meet'?'':'Start';
+        return `<div class="mv-st"><div class="mv-dot" style="border-color:${col}${s.kind==='set'||j===0?';background:'+col:''}"></div><div class="mv-t">${clk(times[j])}</div>${lab?`<div class="mv-l">${lab}</div>`:''}<div class="mv-a">${e(s.at||'TBD')}</div>${who?`<div class="mv-w">${e(who)}</div>`:''}</div>${j<V.stops.length-1?`<div class="mv-leg" style="background:${col}"><span>${V.segs[j]!=null?V.segs[j]+' min':'? min'}</span></div>`:''}`}).join('');
       h+=`<div class="mv-v"><div class="mv-h" style="border-left:6px solid ${col}"><b>${e(v.name||'Vehicle')}</b>  ·  ${V.drv?'Driver '+e(V.drv.name):'Driver TBD'}  ·  ${V.aboard.length}${v.seats?' / '+v.seats:''} seats${V.arr!=null?`  ·  Arrives ${clk(V.arr)}`:''}</div><div class="mv-row">${stops}</div></div>`});
-    if(own.length)h+=`<div class="mv-own"><b>Own way</b>  ${own.map(o=>{const r=R.P[o.id];return `${e(o.name)} (${e(String(r.mode||'own way').toLowerCase())} → ${r.way==='meetown'?'Crew Meet':'set'} by ${clk(r.reach)})`}).join('  ·  ')}</div>`;
-    return `<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(secTitle(L,'move')).toUpperCase()}<span>${vs.length} vehicle${vs.length===1?'':'s'}${F.meet?'  ·  Crew Meet '+e(F.meet.name||''):''}</span></div><div class="mv">${h}</div></div>`}
+      if(own.length)h+=`<div class="mv-own"><b>Own way</b>  ${own.map(o=>{const r=R.P[o.id];return `${e(o.name)} (${e(String(r.mode||'own way').toLowerCase())} → ${r.way==='meetown'?'Crew Meet':'set'} by ${clk(r.reach)})`}).join('  ·  ')}</div>`}
+    if(home){const rows=vs.map((v,i)=>{const V=R.V[v.id];if(!V||!V.home||!V.home.length||V.hDep==null)return '';const col=v.color||VCOL[i%VCOL.length];
+        const stops=(V.hStops||[]).slice(1).map((s,j)=>{const t=(V.hTimes||[])[j+1];const who=s.kind==='drop'?s.who.map(o=>first(o.name)).join(', '):s.kind==='meet'?V.home.filter(o=>!(V.hStops||[]).some(x=>x.who&&x.who[0]===o)&&o!==V.drv).map(o=>first(o.name)).join(', '):'';
+          return `<b>${clk(t)}</b> ${s.kind==='drop'?'Drop off ':''}${e(s.at||'TBD')}${who?` (${e(who)})`:''}`}).join('<span class="sep">→</span>');
+        return `<tr><td><span class="mv-sw" style="background:${col}"></span><b>${e(v.name||'Vehicle')}</b></td><td>${V.drv?e(V.drv.name):'TBD'}</td><td><b>${clk(V.hDep)}</b> ${e(F.lastSet||'')}</td><td>${stops||'TBD'}</td></tr>`}).join('');
+      if(rows)h+=`<div class="mv-sh">GOING HOME</div><table class="cx-t mv-home"><thead><tr style="background:${lt}"><th style="width:15%">Vehicle</th><th style="width:15%">Driver</th><th style="width:20%">Leaves set</th><th>Stops</th></tr></thead><tbody>${rows}</tbody></table><div class="mv-own" style="margin-top:3px">Times can change on the day.</div>`}
+    if(!h)return '';
+    return `<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(secTitle(L,'move')).toUpperCase()}<span>${vs.length} vehicle${vs.length===1?'':'s'}${F.meet?'  ·  Crew Meet: '+e(F.meet.name||''):''}</span></div><div class="mv">${h}</div></div>`}
 
   const css=`
   .cx{font:400 10px/1.35 Lato,sans-serif;color:#111}
@@ -198,7 +211,7 @@
   .cx-t th{background:transparent!important;color:#111;font-size:9px;font-weight:900;padding:3px 5px;text-align:left;white-space:nowrap;border:0;position:static!important;box-shadow:none!important;letter-spacing:0;text-transform:none;vertical-align:bottom}
   .cx-t td{padding:3px 5px;border-bottom:1px solid #d8cfc0;border-top:0;vertical-align:top;overflow-wrap:break-word;white-space:normal!important;max-width:none!important;min-width:0!important}
   .cx-t.fx th{white-space:normal}
-  .cx-ban td{font-weight:400}.cx-tag{font-weight:900;border:1px solid #111;padding:0 4px;font-size:8.5px}
+  .cx-ban td{font-weight:400}.cx-ban.blk td{border-bottom-color:#1a1a1a}.cx-ban.blk .cx-tag{border-color:#fff}.cx-tag{font-weight:900;border:1px solid #111;padding:0 4px;font-size:8.5px}
   .cx-let{font-size:7.5px;font-weight:700}
   .cx-hi td{background:var(--hi)!important;font-weight:900}
   .cx-who{font:600 15px 'EB Garamond',serif;margin-top:2px}
@@ -217,6 +230,10 @@
   .mv-leg{flex:1 1 auto;height:4px;margin:3px -96px 0 -94px;position:relative;min-width:30px}
   .mv-leg span{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-size:8px;font-weight:900;white-space:nowrap;background:#fff;padding:0 2px}
   .mv-own{margin-top:8px;font-size:9.5px;line-height:1.5}
+  .mv-sh{background:var(--md);font:900 8.5px Lato,sans-serif;letter-spacing:.06em;padding:2px 5px;margin:6px -8px 6px}.mv>.mv-sh:first-child{margin-top:-6px}
+  .mv-home .sep{color:var(--th);font-weight:900;padding:0 4px}.mv-sw{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
+  .cx-wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+  .cx-wm.can{width:4.6in;opacity:.12}.cx-wm.nm{font:italic 600 64px 'EB Garamond',serif;color:#bd5103;opacity:.09;white-space:nowrap;transform:translate(-50%,-50%) rotate(-24deg)}
   /* Sheet Layout page */
   .sl-wrap{display:flex;gap:22px;align-items:flex-start;padding:4px 0 30px}
   .sl-prev{flex:1 1 auto;min-width:0;background:#ece6db;padding:14px;--z:.82}
@@ -250,7 +267,8 @@
   async function pagesFor(d,ids,o){o=o||{};MC=null;addCss();const M=GC().model(d);if(!M)return [];const L=o.L||lay();
     const R=GC().recipients(M);let list=ids==='all'?R:R.filter(r=>ids.includes(r.id));
     if(!list.length&&ids.includes('_master'))list=[masterRc(M)];
-    const out=[];for(const rc of list){const ps=await GrovePrint.build(sheetHTML(M,rc,L),{prep:footer(M,rc)});
+    const out=[];for(const rc of list){const ps=await GrovePrint.build(sheetHTML(M,rc,L),{prep:footer(M,rc),noMark:true});
+      if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const w=L.wm==='can'?Object.assign(document.createElement('img'),{src:'wm_closed_r14.png',className:'cx-wm can',alt:''}):Object.assign(document.createElement('div'),{className:'cx-wm nm',textContent:'Clementine Films'});p.insertBefore(w,p.firstChild)});
       if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';out.push(...ps,b)}else out.push(...ps)}
     MC=null;return out}
   // a Master even when no producer / director / 1st AD is on the day yet
@@ -284,6 +302,11 @@
     h+=`<div class="sl-card"><h3>THEME COLOR</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${THEMES.map(([n,c])=>`<button class="sl-sw ${String(L.theme).toLowerCase()===c?'on':''}" ${dis} style="background:${c}" title="${n}" aria-label="${n}" onclick="GroveSheets.set('theme',${a(c)})"></button>`).join('')}<input type="text" ${dis} style="width:96px" value="${e(String(L.theme).toUpperCase())}" aria-label="Theme color hex" onchange="GroveSheets.hex(this.value)"></div>
       <div class="sl-note" style="display:flex;gap:8px;align-items:center"><span style="width:40px;height:16px;background:${e(L.theme)}"></span>Bars and titles<span style="width:40px;height:16px;background:${tint(L.theme,0.86)};border:1px solid #d8cfc0;margin-left:6px"></span>Light blocks</div>
       <label>HIGHLIGHT · A PERSON'S OWN ROWS</label><div style="display:flex;gap:8px;align-items:center">${['#fff1a8','#d9ecd0','#d6e6f5','#f3d9e6'].map(c=>`<button class="sl-sw ${String(L.hi||'').toLowerCase()===c?'on':''}" ${dis} style="background:${c}" aria-label="Highlight ${c}" onclick="GroveSheets.set('hi',${a(c)})"></button>`).join('')}<input type="text" ${dis} style="width:96px" value="${e(String(L.hi||'').toUpperCase())}" aria-label="Highlight hex" onchange="GroveSheets.hiHex(this.value)"></div></div>`;
+    h+=`<div class="sl-card"><h3>WATERMARK</h3><div class="sl-seg">${[['none','None'],['can','Closed can'],['name','Clementine Films']].map(([k,l])=>`<button class="${(L.wm||'none')===k?'on':''}" ${dis} onclick="GroveSheets.set('wm','${k}')">${l}</button>`).join('')}</div><div class="sl-note">Light, behind every page of every sheet.</div></div>`;
+    const crewPpl=[];const seen=new Set();(GP()?GP().crewRoles():[]).forEach(x=>{if(seen.has(x.p.id))return;seen.add(x.p.id);crewPpl.push(x.p)});const mv=L.mv||{};const mc=mv.crew||'none';
+    h+=`<div class="sl-card"><h3>MOVEMENT PLAN</h3><div class="sl-note" style="margin:0 0 8px">Getting in prints on the Master and the crew sheets you choose. Going home prints only on the Master and each driver's sheet.</div>
+      <label>ON CREW SHEETS</label><div class="sl-seg">${[['none','No one'],['all','Every crew sheet'],['some','Chosen people']].map(([k,l])=>`<button class="${mc===k?'on':''}" ${dis} onclick="GroveSheets.mvCrew('${k}')">${l}</button>`).join('')}</div>
+      ${mc==='some'?`<div style="margin-top:8px;max-height:220px;overflow:auto">${crewPpl.map(p=>`<div><label class="sl-ck"><input type="checkbox" ${dis} ${(mv.ppl||[]).includes(p.id)?'checked':''} onchange="GroveSheets.mvPerson(${a(p.id)},this.checked)">${e(GP().nameOf(p)||'Unnamed')} <span style="font-weight:400">· ${e((p.roles||[]).map(r=>r.title).filter(Boolean).join(' / '))}</span></label></div>`).join('')||'<div class="sl-note">No crew in People yet.</div>'}</div>`:''}</div>`;
     h+=`<div class="sl-card"><h3>HEADER</h3><label>COMPANY LINE</label><input type="text" ${dis} value="${e(L.company)}" placeholder="e.g. Clementine Films" onchange="GroveSheets.set('company',this.value)">
       <label>PROGRAM LINE</label><input type="text" ${dis} value="${e(L.program)}" placeholder="e.g. NYU Tisch Grad Film" onchange="GroveSheets.set('program',this.value)">
       <label>PRODUCTION OFFICE / SAFETY CONTACTS</label><textarea ${dis} rows="5" placeholder="One per line, e.g. Campus Safety: 212.998.2222" onchange="GroveSheets.set('office',this.value)">${e(L.office)}</textarea>
@@ -297,7 +320,7 @@
       ${ed?`<a class="sl-a" onclick="GroveSheets.blkAdd()">+ Block</a>`:''}<div class="sl-note">On personal sheets, Crew Call reads "Your Call" and Est. Wrap shows that person's wrap.</div></div>`;
     const row=(k,side,i,n)=>{const isT=!!(L.txt||{})[k];const on=((L.secs||{})[k]||{}).on;const fixed=k==='cast';
       return `<tr><td><b>${e(secTitle(L,k))}</b>${fixed?'<br><small>Always ends the front</small>':''}${isT?`<textarea ${dis} rows="2" style="margin-top:3px" placeholder="What it says" onchange="GroveSheets.txt(${a(k)},'body',this.value)">${e(L.txt[k].body||'')}</textarea>`:''}</td>
-        <td style="white-space:nowrap">${['M','C','X'].map(t=>`<span class="sl-c3"><input type="checkbox" ${dis} ${!on||on[t]?'checked':''} aria-label="${({M:'Master',C:'Cast',X:'Crew'})[t]}" onchange="GroveSheets.secOn(${a(k)},'${t}',this.checked)"></span>`).join('')}</td>
+        <td style="white-space:nowrap">${['M','C','X'].map(t=>k==='move'&&t==='X'?`<span class="sl-c3" title="Set under Movement plan">—</span>`:`<span class="sl-c3"><input type="checkbox" ${dis} ${!on||on[t]?'checked':''} aria-label="${({M:'Master',C:'Cast',X:'Crew'})[t]}" onchange="GroveSheets.secOn(${a(k)},'${t}',this.checked)"></span>`).join('')}</td>
         <td style="white-space:nowrap">${ed&&!fixed?`${i>0?`<button class="sl-mv" title="Up" onclick="GroveSheets.mv(${a(side)},${i},-1)">↑</button>`:''}${i<n-1&&!(side==='front'&&i===n-2)?`<button class="sl-mv" title="Down" onclick="GroveSheets.mv(${a(side)},${i},1)">↓</button>`:''}<button class="sl-mv" title="${side==='front'?'Move to the back':'Move to the front'}" onclick="GroveSheets.flip(${a(k)})">${side==='front'?'→ Back':'→ Front'}</button>${isT?`<button class="sl-x" title="Remove section" onclick="GroveSheets.txtDel(${a(k)})">✕</button>`:''}`:''}</td></tr>`};
     h+=`<div class="sl-card"><h3>SECTIONS</h3><div class="sl-h">FRONT</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.front.map((k,i)=>row(k,'front',i,L.front.length)).join('')}</tbody></table>
       <div class="sl-h">BACK</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.back.map((k,i)=>row(k,'back',i,L.back.length)).join('')}</tbody></table>
@@ -317,7 +340,9 @@
     printPv(){const M=GC().model(pv.d);const {rc}=pvRc(M);if(rc)print(pv.d,[rc.id],'Call Sheet_'+sheetName(rc))},
     layout(t,id){pv.t=t||'Master';pv.id=id||null;GroveShell.tool('call','Sheet Layout')},
     pv(k,v){pv[k]=v;if(k==='t')pv.id=null;render()},
-    set(k,v){upd(L=>{L[k]=v})},hiHex(v){const s=String(v||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(s)){render();return}upd(L=>{L.hi=(s[0]==='#'?s:'#'+s).toLowerCase()})},
+    set(k,v){upd(L=>{L[k]=v})},mvCrew(k){upd(L=>{L.mv=Object.assign({ppl:[]},L.mv||{},{crew:k})})},
+    mvPerson(id,v){upd(L=>{L.mv=Object.assign({crew:'some',ppl:[]},L.mv||{});const s2=new Set(L.mv.ppl);v?s2.add(id):s2.delete(id);L.mv.ppl=[...s2]})},
+    hiHex(v){const s=String(v||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(s)){render();return}upd(L=>{L.hi=(s[0]==='#'?s:'#'+s).toLowerCase()})},
     hex(v){const s=String(v||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(s)){render();return}upd(L=>{L.theme=(s[0]==='#'?s:'#'+s).toLowerCase()})},
     blk(i,k,v){upd(L=>{const b=L.strip[i];if(!b)return;b[k]=v;if(k==='k'&&!String(b.label||'').trim())b.label=SRC[v]})},
     blkOn(i,t,v){upd(L=>{const b=L.strip[i];if(!b)return;b.on=Object.assign(clone(ALL),b.on||{});b.on[t]=v?1:0})},
