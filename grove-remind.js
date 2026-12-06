@@ -91,11 +91,11 @@
 .rm-sec{display:flex;align-items:baseline;gap:10px;margin:20px 0 6px;padding:2px 0}.rm-sec h3{margin:0;font:600 20px "EB Garamond",serif}.rm-sec small{font-weight:900;font-size:11.5px}
 .rm-sec a{margin-left:auto;font-weight:900;font-size:12.5px;cursor:pointer;color:#bd5103}.rm-sec.drop{box-shadow:inset 0 -3px 0 #bd5103}
 .rm-t{width:100%;border-collapse:collapse;background:#fff;table-layout:fixed;font-size:12.5px}
-.rm-t th{background:#3c4650;color:#fff;font:900 11px Lato,sans-serif;text-align:left;padding:7px 8px}
+.rm-t th{background:#3c4650;color:#fff;font:900 11px Lato,sans-serif;text-align:left;padding:7px 8px;white-space:normal;vertical-align:bottom}
 .rm-t td{padding:7px 8px;border-top:1px solid #ddd6c9;vertical-align:top;color:#111}
 .rm-t tr.drop td{box-shadow:inset 0 3px 0 #bd5103}
 .rm-t .grip{cursor:grab;font-weight:900;user-select:none;padding-top:10px}
-.rm-t textarea{font:400 13px Lato,sans-serif;width:100%;box-sizing:border-box;border:1.5px solid #c9c0b0;padding:5px 7px;color:#111;background:#fff;resize:vertical;min-height:32px}
+.rm-t textarea{font:400 13px Lato,sans-serif;width:100%;box-sizing:border-box;border:1.5px solid #c9c0b0;padding:5px 7px;color:#111;background:#fff;resize:vertical;min-height:32px;field-sizing:content}
 .rm-t tr.pin td{background:#fff3e8}.rm-t tr.pin b{font-weight:900}
 .rm-chip{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #111;padding:2px 4px 2px 7px;margin:0 4px 4px 0;font:700 12px Lato,sans-serif;background:#fff;color:#111}
 .rm-chip button{border:0;background:none;font:900 11px Lato,sans-serif;cursor:pointer;color:#111;padding:0 2px}
@@ -121,7 +121,7 @@
     let h=`<div class="rm-sec" ${ed?`ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GroveRemind.drop(event,'${cat}',null)"`:''}><h3>${e(CATS.find(c=>c[0]===cat)[1])}</h3><small>${L.length||''}</small>${ed?`<a onclick="GroveRemind.add('${cat}')">+ Reminder</a>`:''}</div>`;
     const pin=cat==='safety';
     if(!L.length&&!pin)return h+`<div class="rm-empty">For example: <i>${e(EX[cat])}</i></div>`;
-    h+=`<table class="rm-t"><colgroup><col style="width:22px"><col style="width:34%"><col style="width:25%"><col style="width:17%"><col><col style="width:34px"></colgroup><thead><tr><th></th><th>Reminder</th><th>Who it’s for</th><th>Days</th><th>Internal note · never prints</th><th></th></tr></thead><tbody>`;
+    h+=`<table class="rm-t"><colgroup><col style="width:22px"><col style="width:34%"><col style="width:25%"><col style="width:17%"><col><col style="width:34px"></colgroup><thead><tr><th></th><th>Reminder</th><th>Who it’s for</th><th>Days</th><th>Internal note (never prints)</th><th></th></tr></thead><tbody>`;
     if(pin){let s='';if(dayF!=='all'){const M=GC()&&GC().model(dayF);s=M&&String(M.c.safety||'').trim()?e(M.c.safety):`None typed for Day ${dayF}`}else{const n=days().filter(d=>{try{const M=GC().model(d);return M&&String(M.c.safety||'').trim()}catch(x){return false}});s=n.length?`Typed for Day ${n.join(', ')}`:'None typed yet'}
       h+=`<tr class="pin"><td></td><td><b>Day’s safety note</b><br>${s}</td><td>Everyone</td><td>${dayF==='all'?'Each day':'Day '+dayF}</td><td>Always prints first. Typed on each day’s Day tab in Days.</td><td></td></tr>`}
     h+=L.map(r=>`<tr ${ed?`ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GroveRemind.drop(event,'${cat}',${a(r.id)})"`:''}>
