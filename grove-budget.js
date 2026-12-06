@@ -227,6 +227,10 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 
   // ---------- render
   const TABS=['Budget','Setup'];
+  // every tab, in the approved order; a tab shows once its part is built (parts register in GroveBBMore)
+  const ORDER=['Budget','Analysis','Expenses','Cost Report','Cash Flow & Financing','Setup','Print & Reports'];
+  const PARTS={};
+  window.GroveBBMore={reg(t,o){PARTS[t]=o},tabs(){return Object.keys(PARTS)},page(t){const p=PARTS[t];return p?p.html():null},get solver(){return !!PARTS.Analysis},part:t=>PARTS[t]};
   function rerender(){if(typeof render==='function')render()}
   function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;const m=document.getElementById('main');if(!m)return;
     const a=document.activeElement,k=a&&a.dataset&&a.dataset.k,pos=a&&a.selectionStart;
@@ -237,7 +241,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(!h._sensOn.money||!ITEMS)return `<div class="bb"><div class="bb-empty">Opening the budget…</div></div>`;
     const b=BB();if(!b.setup.done&&tab==='Budget')return `<div class="bb">${tabsHTML()}${firstHTML()}</div>`;
     return `<div class="bb">${tabsHTML()}${tab==='Setup'&&window.GroveBBSetup?GroveBBSetup.html():tab==='Incoming'&&window.GroveBBSetup?GroveBBSetup.incHTML():window.GroveBBMore&&GroveBBMore.page(tab)!=null?GroveBBMore.page(tab):budgetHTML()}</div>`}
-  function tabsHTML(){const T=TABS.concat(window.GroveBBMore?GroveBBMore.tabs():[]);const inc=window.GroveBBSetup?GroveBBSetup.incoming():0;
+  function tabsHTML(){const T=ORDER.filter(t=>TABS.includes(t)||PARTS[t]);const inc=window.GroveBBSetup?GroveBBSetup.incoming():0;
     return `<nav class="bb-tabs">${T.map(t=>`<button class="${tab===t||(t==='Budget'&&tab==='Incoming')?'on':''}" onclick="GroveBB.tab('${t}')">${t}${t==='Budget'&&inc?`<span class="bb-badge">${inc}</span>`:''}</button>`).join('')}</nav>`}
 
   function statsHTML(X){const b=BB();const cap=num(b.setup.cap);const over=cap!=null?X.total-cap:null;
@@ -427,7 +431,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 
   let dragId=null,gT=null,cT=null;
   const api={
-    tab(t){tab=t;menu=null;addAt=null;if(window.GroveBBSetup&&GroveBBSetup.onTab)GroveBBSetup.onTab(t);render2()},
+    tab(t){tab=t;menu=null;addAt=null;if(window.GroveBBSetup&&GroveBBSetup.onTab)GroveBBSetup.onTab(t);const P=PARTS[t];if(P&&P.onTab)P.onTab();render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
     lvl(l,c){lvl=l;if(l==='cat')cur=c;if(l==='acct'){curA=c;const a=acctOf(c);if(a)cur=a.cat}addAt=null;menu=null;render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
     panel(){panel=!panel;render2()},ptab(t){ptab=t;render2()},pq(v){pq=v;render2()},hl(c){hl=hl===c?null:c;render2()},
     gopen(g,o){const b=BB();const s=new Set(b.gopen||['Schedule']);if(o)s.add(g);else s.delete(g);if(canEdit()){b.gopen=[...s];saveBB(b)}},
