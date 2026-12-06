@@ -12,6 +12,8 @@
   const H=()=>window.GroveBoard&&GroveBoard.handle();
   const GC=()=>window.GroveCall,GP=()=>window.GrovePeople,GT=()=>window.GroveTravel,GR=()=>window.GroveRemind;
   const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // DOOD status chip, same colors as the Board's DOOD
+  const stc=t=>{const c=String(t||'');if(!c)return '';const b=c.split('/')[0].replace(/^P/,'').replace(/D$/,'');const k=b==='SWF'?'swf':b==='SW'?'sw':b==='WF'?'wf':b==='W'?'w':b==='H'?'h':'';return k?`<span class="cx-st ${k}">${e(c)}</span>`:e(c)};
   const a=v=>e(JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
   const clk=m=>m==null||isNaN(m)?'TBD':clock(m);
@@ -110,13 +112,13 @@
         return S_('rem',`<div class="cx-rem">${list.map(r=>r.safety?`<div><b>⚠  ${e(r.txt)}</b></div>`:`<div>${e(r.txt)}</div>`).join('')}</div>`)},
       sched(){const W=[6,4.5,15,12,22.5,5,5,6,8.5,15.5];const lt2=L.letters?!!L.letters[t]:!cast;
         const rows=M.rows.map(r=>{if(r.kind==='SCENE'){const s=S[r.sc]||{};const col=`background:${stripColor(s)}`;
-            return `<tr><td style="${col}"><b style="white-space:nowrap">${e(r.lab)}</b>${lt2&&r.letters?`<div class="cx-let">${e(r.letters)}</div>`:''}</td><td style="${col}">${e(s.ie||'')}</td><td style="${col}"><b>${e(s.set||'')}</b></td><td style="${col}">${e(s.dn||'')}</td><td>${L.synLines?`<div class="cx-syn" style="-webkit-line-clamp:${L.synLines}">${e(s.syn||'')}</div>`:e(s.syn||'')}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td>${r.shots??''}</td><td>${e((r.cast||[]).join(', '))}</td><td><b>${clk(r.start)}</b></td><td>${e(s.loc||'')}</td></tr>`}
+            return `<tr><td style="${col}"><b style="white-space:nowrap">${e(r.lab)}</b>${lt2&&r.letters?`<div class="cx-let">${e(r.letters)}</div>`:''}</td><td style="${col}">${e(s.ie||'')}</td><td style="${col}"><b>${e(s.set||'')}</b></td><td style="${col}">${e(s.dn||'')}</td><td>${L.synLines?`<div class="cx-syn" style="-webkit-line-clamp:${L.synLines}">${e(s.syn||'')}</div>`:e(s.syn||'')}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td style="text-align:center">${r.shots??''}</td><td>${e((r.cast||[]).join(', '))}</td><td><b>${clk(r.start)}</b></td><td>${e(s.loc||'')}</td></tr>`}
           const tg=r.kind==='SMOVE'?'MOVE':r.kind==='PREP'?'PREP':r.kind;const blk=r.kind==='PREP'||r.kind==='WRAP';const bg=blk?'#1a1a1a;color:#fff':r.kind==='MEAL'?'#eeece1':'#d6d6d6';
           const txt=r.kind==='WRAP'?`Est. Crew load-out (${fmtLen(r.dur)}) · ${clk(r.end)} release`:`${e(r.label)}${r.dur?`  <i>(${fmtLen(r.dur)})</i>`:''}`;
           return `<tr class="cx-ban${blk?' blk':''}"><td colspan="8" style="background:${bg}">${tag(tg)}  ${txt}</td><td style="background:${bg}"><b>${clk(r.start)}</b></td><td style="background:${bg}"></td></tr>`}).join('');
         return S_('sched',`<table class="cx-t fx"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>${TH(['Sc.','I/E','Set','D/N','Synopsis','Pgs','Shots','Cast','Est. Time','Location'])}<tbody>${rows}</tbody></table>`,`Scenes ${nSc}  ·  Pages ${e(pages(pgs))}  ·  Est. Wrap ${clk(M.release)}`)},
       cast(){if(!M.cast.length)return S_('cast',`<div class="cx-p">No cast today.</div>`,'Total Cast 0');const ph=master&&!!(L.phones||{}).M;
-        return S_('cast',`<table class="cx-t">${TH(['ID','Actor','Character'].concat(ph?['Phone']:[]).concat(['Status','Call','Wdrb / HMU','On Set','Scenes Today','Remarks']))}<tbody>${M.cast.map(y=>`<tr class="${!master&&y.id===pid?'cx-hi':''}"><td>${e(y.ck)}</td><td>${tbd(y.name)}</td><td>${e(y.ch)}</td>${ph?`<td>${e(phoneOf(y.id))}</td>`:''}<td>${e(y.status)}</td><td><b>${clk(y.call)}</b></td><td>${clk(y.hmu)}</td><td>${clk(y.onset)}</td><td>${e(y.scs.join(', '))}</td><td>${e(y.rem||'')}${y.minor?`${y.rem?' · ':''}Minor`:''}</td></tr>`).join('')}</tbody></table>`,`Total Cast ${M.cast.length}`)},
+        return S_('cast',`<table class="cx-t">${TH(['ID','Actor','Character'].concat(ph?['Phone']:[]).concat(['Status','Call','Wdrb / HMU','On Set','Scenes Today','Remarks']))}<tbody>${M.cast.map(y=>`<tr class="${!master&&y.id===pid?'cx-hi':''}"><td>${e(y.ck)}</td><td>${tbd(y.name)}</td><td>${e(y.ch)}</td>${ph?`<td>${e(phoneOf(y.id))}</td>`:''}<td>${stc(y.status)}</td><td><b>${clk(y.call)}</b></td><td>${clk(y.hmu)}</td><td>${clk(y.onset)}</td><td>${e(y.scs.join(', '))}</td><td>${e(y.rem||'')}${y.minor?`${y.rem?' · ':''}Minor`:''}</td></tr>`).join('')}</tbody></table>`,`Total Cast ${M.cast.length}`)},
       dpbg(){let o='';if(M.dps.length)o+=S_('dpbg',`<table class="cx-t">${TH(['Name','Role','Scene(s)','Call','Wdrb / HMU','On Set','Report To','Wardrobe / Remarks'])}<tbody>${M.dps.map(y=>`<tr class="${y.id===pid?'cx-hi':''}"><td>${tbd(y.name)}</td><td>${e(y.role)}</td><td>${e(y.scs.join(', '))}</td><td><b>${clk(y.call)}</b></td><td>${clk(y.hmu)}</td><td>${clk(y.onset)}</td><td>${rep(M,y.rep)}</td><td>${e(y.rem||'')}</td></tr>`).join('')}</tbody></table>`,`Total Day Players ${M.dps.length}`).replace(e(secTitle(L,'dpbg')).toUpperCase(),'DAY PLAYERS');
         if(M.bg.length)o+=S_('dpbg',`<table class="cx-t">${TH(['Qty','Description','Scene(s)','Call','Report To','Remarks'])}<tbody>${M.bg.map(y=>`<tr><td>${tbd(y.qty)}</td><td>${tbd(y.desc)}</td><td>${tbd(y.scs)}</td><td><b>${clk(y.call)}</b></td><td>${rep(M,y.rep)}</td><td>${e(y.rem||'')}</td></tr>`).join('')}</tbody></table>`).replace(e(secTitle(L,'dpbg')).toUpperCase(),'BACKGROUND');
         return o},
@@ -215,6 +217,7 @@
   .cx-ban td{font-weight:400}.cx-ban.blk td{border-bottom-color:#1a1a1a}.cx-ban.blk .cx-tag{border-color:#fff}.cx-tag{font-weight:900;border:1px solid #111;padding:0 4px;font-size:8.5px}
   .cx-let{font-size:7.5px;font-weight:700}
   .cx-hi td{background:var(--hi)!important;font-weight:900}
+  .cx-st{display:inline-block;min-width:26px;padding:0 4px;text-align:center;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cx-st.sw{background:#d3ead8;color:#14532d}.cx-st.w{background:#ffe38a;color:#111}.cx-st.wf{background:#f3d6d8;color:#7a1f26}.cx-st.swf{background:#1a1a1a;color:#fff}.cx-st.h{background:#d4d4d4;color:#111}
   .cx-who{font:600 15px 'EB Garamond',serif;margin-top:2px}
   .cx-rem{font-size:9.5px;line-height:1.55;padding:2px}
   .cx-p{font-size:9.5px;padding:3px 2px}
