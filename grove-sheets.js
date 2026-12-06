@@ -61,7 +61,7 @@
 
   // ---------- the sheet
   // rc: a recipient from GroveCall.recipients (sheet Master / Cast / Crew)
-  function sheetHTML(M,rc,L){L=L||lay();const t=rc.sheet==='Master'?'M':rc.sheet==='Cast'?'C':'X';const x=rc.x;const th=L.theme||'#bd5103',lt=tint(th,0.86),hiC=L.hi||'#fff1a8';
+  function sheetHTML(M,rc,L){L=L||lay();const t=rc.sheet==='Master'?'M':rc.sheet==='Cast'?'C':'X';const x=rc.x;const th=L.theme||'#bd5103',lt=tint(th,0.86),md=tint(th,0.68),hiC=L.hi||'#fff1a8';
     const nT=days().length;const c=M.c;const cast=t==='C',crewS=t==='X',master=t==='M';
     const pid=rc.id;const sentRev=c.rev?`<div class="cx-rev">REVISED · Rev ${c.rev} · ${e(clk((()=>{const d=new Date(c.revAt||Date.now());return d.getHours()*60+d.getMinutes()})()))}</div>`:'';
     const pgs=M.scenes.reduce((s,r)=>s+(r.e8||0),0);const nSc=new Set(M.scenes.map(r=>String(r.sc))).size;
@@ -100,7 +100,7 @@
         return `<div><div class="cx-sb"><span>◷  ${e(lab)}</span><span>${clk(tm)}</span></div><div class="cx-su">${un||'&nbsp;'}</div></div>`}).join('')}</div>`}
     // sections
     const S_=(k,inner,right)=>inner?`<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(secTitle(L,k)).toUpperCase()}${right?`<span>${right}</span>`:''}</div>${inner}</div>`:'';
-    const TH=cols=>`<thead><tr>${cols.map(c=>`<th style="background:${lt}">${c}</th>`).join('')}</tr></thead>`;
+    const TH=cols=>`<thead><tr style="background:${lt}">${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>`;
     const F={
       loc(){if(!M.locs.length)return S_('loc',`<div class="cx-p">Location TBD</div>`);
         const hold=M.places.Holding&&M.places.Holding.op?M.places.Holding.op.name:'';const park=M.places['Crew Parking']&&M.places['Crew Parking'].op?M.places['Crew Parking'].op:null;
@@ -129,14 +129,29 @@
         return S_('crew',`<div class="cx-cols">${col(lines.slice(0,cut))}${cut<lines.length?col(lines.slice(cut)):'<div></div>'}</div>`,`Total Crew ${on.length}`)},
       el(){let L2=elements(M);if(cast){const mine=new Set((x.scs||[]).map(s=>String(s).split(' ')[0]));L2=L2.filter(r=>/wardrobe|costume|makeup|hair/i.test(r.cat)&&r.scs.some(s=>mine.has(String(s).split(' ')[0])))}
         if(!L2.length)return '';const md=crewS?x.depts:[];
-        return S_('el',`<table class="cx-t">${TH(['Department','Item / Description','Scene(s)','Qty','For','Notes'])}<tbody>${L2.map(r=>`<tr class="${md.some(d=>deptMatch(r.cat,d))?'cx-hi':''}"><td>${e(r.cat)}</td><td>${e(r.name)}</td><td>${e(r.scs.join(', '))}</td><td>${e(r.qty||'')}</td><td>${e(r.for||'')}</td><td>${e(r.notes||'')}</td></tr>`).join('')}</tbody></table>`)},
+        // department of each item, in People's print order; categories with no department keep their own name
+        const DL=['PRODUCTION','AD DEPARTMENT','SCRIPT','CAMERA','GRIP','ELECTRIC','SOUND','ART DEPARTMENT','PROPS','WARDROBE','HAIR & MAKEUP','SPECIAL EFFECTS','STUNTS','TRANSPORTATION'];const o0=GP()?GP().deptOrder():[];const order=o0.concat(DL.filter(d=>!o0.includes(d)));const dOf=cat=>{const m=DMAP.find(([re])=>re.test(cat));return m?m[1]:String(cat).toUpperCase()};
+        const G={};L2.forEach(r=>{const d=dOf(r.cat);(G[d]=G[d]||[]).push(r)});
+        const ds=Object.keys(G).sort((p,q)=>{const i=order.indexOf(p),j=order.indexOf(q);return (i<0?99:i)-(j<0?99:j)||Math.min(...G[p].map(r=>r.at))-Math.min(...G[q].map(r=>r.at))});
+        const merge=L.elMerge!==false;const lines=[];
+        for(const d of ds){let it=G[d].slice().sort((p,q)=>p.at-q.at);
+          if(merge){const by=new Map();it.forEach(r=>{const k=r.scs.join('|')+'#'+(r.qty||'')+'#'+(r.for||'')+'#'+(r.notes||'');if(!by.has(k))by.set(k,Object.assign({},r,{names:[]}));by.get(k).names.push(r.name)});it=[...by.values()]}
+          else it=it.map(r=>Object.assign({},r,{names:[r.name]}));
+          lines.push({hd:d});it.forEach(r=>lines.push({r,d}))}
+        const has=k=>L2.some(r=>String(r[k]||'').trim());const extra=[['qty','Qty'],['for','For'],['notes','Notes']].filter(([k])=>has(k));
+        const n=2+extra.length;const hi=d=>md.some(m=>deptMatch(d,m)||String(m).toUpperCase()===d);
+        const tbl=ls=>`<table class="cx-t cx-el">${TH(['Item / Description','Scene(s)'].concat(extra.map(x=>x[1])))}<tbody>${ls.map(l=>l.hd?`<tr class="cx-dh"><td colspan="${n}">${e(l.hd)}</td></tr>`:`<tr class="${hi(l.d)?'cx-hi':''}"><td class="it">${l.r.names.map(e).join('<span class="sep">·</span>')}</td><td style="white-space:nowrap!important">${e(l.r.scs.join(', '))}</td>${extra.map(([k])=>`<td>${e(l.r[k]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        // two columns once the list runs long (a department heading never ends a column)
+        if(lines.length<=12)return S_('el',tbl(lines));
+        let cut=Math.ceil(lines.length/2);while(cut<lines.length&&lines[cut-1].hd)cut++;while(cut<lines.length-1&&!lines[cut].hd&&!lines[cut-1].hd&&lines[cut].d===lines[cut-1].d&&cut-Math.ceil(lines.length/2)<3)cut++;
+        return S_('el',`<div class="cx-cols">${tbl(lines.slice(0,cut))}${tbl(lines.slice(cut))}</div>`)},
       move(){return movement(M,L,th,lt)},
       adv(){if(!L.adv)return '';const nd=days().find(k=>k>M.d);if(nd==null)return '';const N=mOf(nd);if(!N)return '';
         return S_('adv',`<table class="cx-t">${TH(['Sc.','I/E','Set','D/N','Synopsis','Cast','Pgs','Location'])}<tbody>${N.scenes.map(r=>{const s=S[r.sc]||{};return `<tr><td><b>${e(r.lab)}</b></td><td>${e(s.ie||'')}</td><td>${e(s.set||'')}</td><td>${e(s.dn||'')}</td><td>${e(s.syn||'')}</td><td style="white-space:nowrap!important">${e((r.cast||[]).join(', '))}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td><td>${e(s.loc||'')}</td></tr>`}).join('')}</tbody></table>`,`Day ${nd}${N.date?' · '+e(N.date):''}  ·  Crew Call ${clk(N.crewCall)}`).replace(e(secTitle(L,'adv')).toUpperCase(),`${e(secTitle(L,'adv')).toUpperCase()}  ·  DAY ${nd}`)}};
     const txtSec=k=>{const T=(L.txt||{})[k];if(!T||!String(T.body||'').trim())return '';return S_(k,`<div class="cx-p">${e(T.body).replace(/\n/g,'<br>')}</div>`)};
     const run=list=>list.filter(k=>secOn(L,k,t)).map(k=>F[k]?F[k]():txtSec(k)).join('');
     h+=run(L.front)+'<div class="prbreak"></div>'+`<div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  ${master?'Master':e(rc.name||'')}</div>`+run(L.back);
-    return `<section class="prpage portrait"><div class="cx" style="--th:${th};--lt:${lt};--hi:${hiC}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+'">')}</div></section>`}
+    return `<section class="prpage portrait"><div class="cx" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'">')}</div></section>`}
 
   function rep(M,r){return r==='meet'&&M.meetOp?e(M.meetOp.name||'Crew Meet'):'Set'}
   function locBits(M,n){const b=(LOCS||{})[n]||{},o=((M.c.locO||{})[n])||{};return {bath:o.bath!=null?o.bath:(b.bath||''),hosp:o.hosp!=null?o.hosp:(b.hosp||'')}}
@@ -145,7 +160,7 @@
   function deptMatch(cat,dept){const D=String(dept||'').toUpperCase();if(String(cat).toUpperCase()===D)return true;return DMAP.some(([re,d])=>re.test(cat)&&d===D)}
   function elements(M){const out={};const skip=/^(cast|background|day players?|extras|production notes|permit \/ insurance)$/i;
     for(const r of M.scenes){const s=S[r.sc]||{};
-      for(const [cat,v] of Object.entries(s.d||{})){if(skip.test(cat))continue;String(v||'').split(/\s*[;\n]\s*/).map(t=>t.trim()).filter(Boolean).forEach(nm=>{const id=cat+'|'+nm.toLowerCase();const o=out[id]||(out[id]={cat,name:nm,scs:[],qty:'',notes:'',for:''});if(!o.scs.includes(r.lab))o.scs.push(r.lab)})}for(const id of s.els||[]){const x=(typeof EL==='object'&&EL||{})[id];if(!x||skip.test(x.cat||''))continue;const o=out[id]||(out[id]={cat:x.cat||'',name:x.name||'',scs:[],qty:x.qty||'',notes:x.notes||'',for:''});if(!o.scs.includes(r.lab))o.scs.push(r.lab)}}
+      for(const [cat,v] of Object.entries(s.d||{})){if(skip.test(cat))continue;String(v||'').split(/\s*[,;·\n]\s*/).map(t=>t.trim()).filter(Boolean).forEach(nm=>{const id=cat+'|'+nm.toLowerCase();const o=out[id]||(out[id]={cat,name:nm,scs:[],qty:'',notes:'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)})}for(const id of s.els||[]){const x=(typeof EL==='object'&&EL||{})[id];if(!x||skip.test(x.cat||''))continue;const o=out[id]||(out[id]={cat:x.cat||'',name:x.name||'',scs:[],qty:x.qty||'',notes:x.notes||'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)}}
     return Object.values(out).sort((p,q)=>String(p.cat).localeCompare(q.cat)||String(p.name).localeCompare(q.name))}
 
   // Movement plan (Master back): one lane per vehicle, stops left to right with times; then everyone getting there their own way
@@ -180,7 +195,7 @@
   .cx-st{color:#fff;font:600 13px 'EB Garamond',serif;letter-spacing:.04em;padding:2px 7px;display:flex;align-items:baseline}
   .cx-st span{margin-left:auto;font:900 9.5px Lato,sans-serif;letter-spacing:0}
   .cx-t{border-collapse:collapse;width:100%;font-size:9.5px}.cx-t.fx{table-layout:fixed}
-  .cx-t th{color:#111;font-size:9px;font-weight:900;padding:3px 5px;text-align:left;white-space:nowrap;border:0}
+  .cx-t th{background:transparent!important;color:#111;font-size:9px;font-weight:900;padding:3px 5px;text-align:left;white-space:nowrap;border:0;position:static!important;box-shadow:none!important;letter-spacing:0;text-transform:none;vertical-align:bottom}
   .cx-t td{padding:3px 5px;border-bottom:1px solid #d8cfc0;border-top:0;vertical-align:top;overflow-wrap:break-word;white-space:normal!important;max-width:none!important;min-width:0!important}
   .cx-t.fx th{white-space:normal}
   .cx-ban td{font-weight:400}.cx-tag{font-weight:900;border:1px solid #111;padding:0 4px;font-size:8.5px}
@@ -190,7 +205,8 @@
   .cx-rem{font-size:9.5px;line-height:1.55;padding:2px}
   .cx-p{font-size:9.5px;padding:3px 2px}
   .cx-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
-  .cx-dh td{font-weight:900;font-size:8.5px;letter-spacing:.05em;border-bottom:1.5px solid #111;padding-top:5px}
+  .cx-dh td{font-weight:900;font-size:8.5px;letter-spacing:.06em;background:var(--md);color:#111;border-bottom:0;padding:2px 5px}
+  .cx-el td.it{line-height:1.4}.cx-el .sep{color:var(--th);font-weight:900;padding:0 3px}
   .cx-backhd{font:900 9px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
   .mv{border:1px solid #d8cfc0;border-top:0;padding:6px 8px}
   .mv-v+.mv-v{margin-top:8px}.mv-h{padding:1px 0 3px 7px;font-size:10px}
@@ -287,7 +303,7 @@
       <div class="sl-h">BACK</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.back.map((k,i)=>row(k,'back',i,L.back.length)).join('')}</tbody></table>
       <div class="sl-h">COLUMNS</div><div>${['M','C','X'].map(t=>ck(!!(L.phones||{})[t],`GroveSheets.col('phones','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Phone numbers on the Crew list</b></div><div class="sl-note" style="margin:2px 0 6px">Cast phone numbers print on the Master only.</div>
       <div>${['M','C','X'].map(t=>ck(!!(L.letters||{})[t],`GroveSheets.col('letters','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Shot letters under split scenes</b></div>
-      <div style="margin-top:6px">${ck(L.adv,`GroveSheets.set('adv',this.checked)`,'Advance schedule (next day)')}</div>
+      <div style="margin-top:6px">${ck(L.elMerge!==false,`GroveSheets.set('elMerge',this.checked)`,'Elements: items in the same department and scenes share one line')}</div><div style="margin-top:4px">${ck(L.adv,`GroveSheets.set('adv',this.checked)`,'Advance schedule (next day)')}</div>
       ${ed?`<div style="margin-top:8px"><a class="sl-a" onclick="GroveSheets.txtAdd()">+ Text section</a></div>`:''}</div>`;
     h+=`<div class="sl-card"><button class="btn" ${dis} onclick="GroveSheets.saveDef(this)">Use this layout for my new productions</button></div>`;
     return h}
