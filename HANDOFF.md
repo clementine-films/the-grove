@@ -2,6 +2,8 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
+**READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
+
 ## Working rules (always)
 - **Build and push without waiting (Dec 4, 06:47):** anything already mocked on the canvas or agreed in this handoff gets built and pushed live without waiting for Arsh. Send screenshots after it's live; she flags fixes. Only stop to mock up and ask first for screens that aren't on the canvas AND have open design questions.
 - For those unmocked screens: mock first, collect all feedback in one round, then build and push.
