@@ -13,8 +13,8 @@
     seq:[['Shots',['Shot List','Lighting Plan','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]],
     people:[['People',['Roster','Contact List']]],
     loc:[['Locations',['Shooting Locations','Set Operations']]],
-    call:[['Plan',['Travel']]]};
-  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Travel'};
+    call:[['Plan',['Days','Travel']]]};
+  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
   function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];

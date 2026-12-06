@@ -53,28 +53,32 @@
     const seqd=SEQ.days&&SEQ.days[d]&&SEQ.days[d].rows&&SEQ.days[d].rows.length;
     let onset=L?L.call:(DAYS[d]&&DAYS[d].call)||420,wrap=L?L.wrap:onset+600;
     if(seqd){try{onset=seqCall(d);const C=seqCalc(d);const ends=C.rows.map(o=>o.start+(o.tot||0));if(ends.length)wrap=Math.max(...ends)}catch(e){}}
+    let CM=null;if(window.GroveCall)try{CM=GroveCall.model(d,{E})}catch(e){CM=null}
+    if(CM){onset=CM.onset;wrap=CM.wrapStart}
     const strips=L?L.rows.filter(r=>r.t==='STRIP'):[];
     const sets=[];strips.forEach(r=>{const n=S[r.sc]&&S[r.sc].loc;if(n&&!sets.includes(n))sets.push(n)});
     const setName=sets[0]||'';const ops=GP().ops();const meet=ops.find(o=>o.id===p.meet)||null;
     const crewCall=p.crewCall!=null?p.crewCall:(meet?onset-60:onset);
     const people=[];const seen=new Set();
-    for(const ck in ct){const pp=GP().castPP(ck);if(seen.has(pp.id))continue;seen.add(pp.id);people.push({id:pp.id,p:pp,kind:'cast',call:ct[ck].call,out:ct[ck].out,label:`${(CAST[ck]||{}).ch||''}`})}
-    for(const role of GP().dpRoles()){const sc=strips.filter(r=>String((S[r.sc].d||{})['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role));if(!sc.length)continue;
+    if(CM){for(const x of CM.cast){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().castPP(x.ck),kind:'cast',call:x.wcall,out:x.release,label:x.ch})}
+      for(const x of CM.dps){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().dpPP(x.role),kind:'dp',call:x.wcall,out:x.release,label:x.role})}}
+    else for(const ck in ct){const pp=GP().castPP(ck);if(seen.has(pp.id))continue;seen.add(pp.id);people.push({id:pp.id,p:pp,kind:'cast',call:ct[ck].call,out:ct[ck].out,label:`${(CAST[ck]||{}).ch||''}`})}
+    if(!CM)for(const role of GP().dpRoles()){const sc=strips.filter(r=>String((S[r.sc].d||{})['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role));if(!sc.length)continue;
       const pp=GP().dpPP(role);if(seen.has(pp.id))continue;seen.add(pp.id);const f=Math.min(...sc.map(r=>r.start)),l=Math.max(...sc.map(r=>r.end));
       people.push({id:pp.id,p:pp,kind:'dp',call:Math.floor((f-P.prep)/5)*5,out:l+P.release,label:role})}
     for(const x of GP().crewRoles()){if(seen.has(x.p.id))continue;seen.add(x.p.id);const pp=x.p;people.push({id:pp.id,p:pp,kind:'crew',call:null,out:null,label:(pp.roles||[]).map(r=>r.title).filter(Boolean).join(' / '),dept:x.r.dept||''})}
     const out=[];
     for(const o of people){const pl=p.ppl[o.id]||{};if(pl.off)continue;const nm=GP().nameOf(o.p);if(!nm&&o.kind!=='crew')continue;
-      const rep=pl.rep||(o.kind==='crew'?(meet?'meet':'set'):'set');
+      const rep=pl.rep||(o.kind==='crew'?(meet?'meet':'set'):(p.castRep==='meet'&&meet?'meet':'set'));
       const call=pl.call!=null?pl.call:(o.kind==='crew'?(rep==='meet'?crewCall:onset):o.call);
       const setBy=o.kind==='crew'?onset:o.call;
       const from=pl.from||GP().startLabel(o.p)||'';
       out.push(Object.assign(o,{name:nm||'Unnamed',rep,call,setBy:Math.min(setBy,rep==='set'?call:setBy),from,
-        rel:o.kind==='crew'?wrap+(p.loadOut||0):(o.out!=null?o.out:wrap),drives:o.p.drives,minor:!!o.p.minor,
+        rel:o.kind==='crew'?(pl.wrapE!=null?pl.wrapE:CM?CM.release:wrap+(p.loadOut||0)):(o.out!=null?o.out:wrap),drives:o.p.drives,minor:!!o.p.minor,
         titles:(o.p.roles||[]).map(r=>(r.title||'').toLowerCase()),depts:(o.p.roles||[]).map(r=>(r.dept||'').toUpperCase())}))}
     // company moves: only when the day changes location
     const moves=[];for(let i=1;i<sets.length;i++){const first=strips.find(r=>S[r.sc].loc===sets[i]);const mv=L.rows.filter(r=>r.t==='MOVE'&&r.end<=first.start).pop();moves.push({a:sets[i-1],b:sets[i],at:mv?mv.start:first.start})}
-    return {d,E,L,onset,wrap,crewCall,meet,setName,lastSet:sets[sets.length-1]||setName,sets,people:out,moves,plan:p,ops}}
+    return {d,E,L,CM,onset,wrap,crewCall,meet,setName,lastSet:sets[sets.length-1]||setName,sets,people:out,moves,plan:p,ops}}
 
   // ---------- what's going where
   function cargo(F){const items=[];const g=(SEQ.gear&&SEQ.gear.items)||{},kits=(SEQ.gear&&SEQ.gear.kits)||{};const seenKit=new Set();
@@ -329,7 +333,7 @@
       ${F.meet?`<label class="tv-f"><span>CREW CALL</span><input class="t" ${dis} value="${clk(F.crewCall)}" onchange="GroveTravel.setDay('crewCall',this.value)"></label><label class="tv-f"><span>LOAD-IN (MIN)</span><input class="n" ${dis} type="number" min="0" value="${p.loadIn??''}" placeholder="—" onchange="GroveTravel.setDay('loadIn',this.value)"></label>`:''}
       <div class="tv-f"><span>${SEQ.days&&SEQ.days[day]&&SEQ.days[day].rows.length?'ON-SET CALL (SEQUENCER)':'ON-SET CALL (SCHEDULE)'}</span><b>${clk(F.onset)}</b></div>
       <div class="tv-f"><span>SET</span><b>${esc(F.setName||'No location yet')}${F.sets.length>1?' + '+(F.sets.length-1):''}</b></div>
-      <div class="tv-f"><span>EST. WRAP</span><b>${clk(F.wrap)}</b></div><label class="tv-f"><span>CREW LOAD-OUT (MIN)</span><input class="n" ${dis} type="number" min="0" value="${p.loadOut??''}" placeholder="—" onchange="GroveTravel.setDay('loadOut',this.value)"></label>
+      <div class="tv-f"><span>WRAP</span><b>${clk(F.wrap)}</b></div><label class="tv-f"><span>CREW LOAD-OUT (MIN)</span><input class="n" ${dis} type="number" min="0" value="${p.loadOut??(F.CM?F.CM.loadOut:'')}" onchange="GroveTravel.setDay('loadOut',this.value)"></label>
       <div class="tv-f" style="margin-left:auto"><span>SHOWING</span><span class="tv-seg"><button class="${am?'on':''}" onclick="GroveTravel.view('am')">Getting in</button><button class="${am?'':'on'}" onclick="GroveTravel.view('pm')">Going home</button></span></div></div>`;
     if(!F.people.length)return h+`<div class="gp-empty">No one is working Day ${day} yet. Add crew in People; cast come from the Schedule.</div>`;
     if(!F.setName)h+=`<div class="tv-card warn">No location on Day ${day}’s scenes yet. Give its scenes a location on the Schedule to plan travel to set.</div>`;
@@ -399,10 +403,11 @@
   function mut(fn,rr=true){if(!canEdit())return;const p=plan(day);fn(p);save(day,p);if(rr)render()}
   function setP(id,k,v){mut(p=>{const o=p.ppl[id]=Object.assign({},p.ppl[id]||{});
     if(k==='call'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:45 AM');return}o.call=t}else if(k==='from'){o.from=String(v||'').trim()||undefined}else o[k]=v;
-    if(['way','veh','pick','mode','rep','call','from'].includes(k))o.lk=true;
+    if(['way','veh','pick','mode','rep','call','from'].includes(k))o.lk=true;if(k==='call'||k==='rep')p.chg=Object.assign({},p.chg||{},{['p:'+id+':'+k]:{u:(CFAccount.user()||{}).uid||'',at:Date.now(),w:'Travel'}});
     if(k==='way'&&v==='pickup'&&!o.veh&&p.veh[0])o.veh=p.veh[0].id;if(k==='way'&&v==='pickup')o.ord=Object.values(p.ppl).filter(y=>y.way==='pickup'&&y.veh===o.veh).length})}
   function setHome(id,k,v){mut(p=>{const o=p.ppl[id]=Object.assign({},p.ppl[id]||{});o.home=Object.assign({},o.home||{},{[k]:v})})}
-  function setDay(k,v){mut(p=>{if(k==='crewCall'){const t=parseT(v);if(t===undefined){toast('Type a time like 5:45 AM');return}p.crewCall=t}else if(k==='loadIn'||k==='loadOut')p[k]=v===''?null:Math.max(0,+v);else p[k]=v})}
+  function setDay(k,v){mut(p=>{if(k==='crewCall'){const t=parseT(v);if(t===undefined){toast('Type a time like 5:45 AM');return}p.crewCall=t}else if(k==='loadIn'||k==='loadOut')p[k]=v===''?null:Math.max(0,+v);else p[k]=v;
+    if(k==='crewCall'||k==='meet')p.chg=Object.assign({},p.chg||{},{[k]:{u:(CFAccount.user()||{}).uid||'',at:Date.now(),w:'Travel'}})})}
   function setV(vid,k,v){mut(p=>{const x=p.veh.find(y=>y.id===vid);if(!x)return;if(k==='leave'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:10 AM');return}x.leave=t}else if(k==='seats')x.seats=Math.max(1,+v||1);else x[k]=v;
     if(k==='driver'&&v){p.ppl[v]=Object.assign({},p.ppl[v]||{},{lk:true});p.veh.forEach(y=>{if(y!==x&&y.driver===v)y.driver=''})}})}
   function addV(){mut(p=>{const id='v'+Date.now().toString(36);const i=p.veh.length;p.veh.push({id,name:'',kind:'Rental',seats:7,driver:'',color:COLORS[i%COLORS.length]});vsel=id;psel=null})}

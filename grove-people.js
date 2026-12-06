@@ -57,6 +57,7 @@
   .gp-conf{background:#111;color:#fff;font-size:11.5px;font-weight:700;padding:6px 10px;display:inline-block}
   .gp-wait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:2px solid #bd5103;padding:10px 12px;margin-bottom:12px;font-size:12.5px}
   .gp-wait b.t{font-weight:900;letter-spacing:.05em;font-size:11px}
+  .gp-waitc{max-width:780px;margin:0 0 16px}.gp-waitc .gc{margin:0 0 12px}
   .gp-wait .it{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;border-top:1px solid #e6dfd2;padding-top:6px}
   .gp-wait .it:first-of-type{border-top:0;padding-top:0}
   .gp-pick{max-height:52vh;overflow:auto;border:1px solid #d9d2c4;margin:10px 0}
@@ -306,9 +307,19 @@
   function opDel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}H().remove(id);opSel=null;render()}
 
   // ---------- the Schedule: scene moves from Locations wait here
+  // what moving a scene to another location does to its day: a company move appears or goes away
+  function lqEffect(x){const d=dayOf(BOARD,x.sc);if(!d)return ['Not on a shoot day yet'];
+    const seq=f=>{const L=[];for(const r of BOARD[d]||[]){if(r.t!=='STRIP'||!S[r.sc])continue;const n=f(r.sc);if(n&&L[L.length-1]!==n)L.push(n)}return L};
+    const A=seq(sc=>S[sc].loc),B=seq(sc=>String(sc)===String(x.sc)?x.to:S[sc].loc);const mv=L=>Math.max(0,L.length-1);
+    const route=L=>L.map(esc).join(' → ');
+    if(mv(B)>mv(A))return [mv(A)?`Day ${d} goes from ${mv(A)} to ${mv(B)} company moves (${route(B)})`:`Day ${d} now has a company move (${route(B)})`];
+    if(mv(B)<mv(A))return [mv(B)?`Day ${d} goes from ${mv(A)} to ${mv(B)} company moves (${route(B)})`:`Day ${d} no longer needs a company move`];
+    return [`Day ${d} keeps ${mv(B)?`${mv(B)} company move${mv(B)===1?'':'s'} (${route(B)})`:`one location (${route(B)})`}`]}
   function schedWaitHTML(){const q=LQ().filter(x=>S[x.sc]);if(!q.length)return '';const ed=H()&&H().canEdit(['sched']);const act=q.filter(x=>!x.ig),ig=q.filter(x=>x.ig);
-    const row=x=>`<div class="it"><b>Sc ${esc(x.sc)}</b> · ${esc(S[x.sc].set||'')} · from ${esc(x.from||'no location')} to <b>${esc(x.to)}</b>${ed?`<span style="margin-left:auto;display:flex;gap:6px"><button class="btn or" onclick="GrovePeople.lqDo('${esc(x.sc)}','a')">Accept</button><button class="btn" onclick="GrovePeople.lqDo('${esc(x.sc)}','d')">Deny</button>${x.ig?'':`<button class="btn" onclick="GrovePeople.lqDo('${esc(x.sc)}','i')">Ignore</button>`}<button class="btn" onclick="GrovePeople.lqDo('${esc(x.sc)}','r')">Review Locations</button></span>`:''}</div>`;
-    return `<div class="gp-wait" id="gpWait"><b class="t">FROM LOCATIONS</b>${act.map(row).join('')}${ig.length?`<details style="width:100%"><summary style="cursor:pointer;font-weight:900;font-size:12px">Waiting (${ig.length})</summary>${ig.map(row).join('')}</details>`:''}</div>`}
+    const btns=x=>[ed&&{l:'Accept',p:1,on:`GrovePeople.lqDo('${esc(x.sc)}','a')`},ed&&{l:'Deny',on:`GrovePeople.lqDo('${esc(x.sc)}','d')`},ed&&!x.ig&&{l:'Ignore',on:`GrovePeople.lqDo('${esc(x.sc)}','i')`},{l:'Review Locations',on:`GrovePeople.lqDo('${esc(x.sc)}','r')`}];
+    const card=x=>GroveChange.card({src:'LOCATIONS · SCENE MOVED',who:[x.by?GroveChange.short(x.by).toUpperCase():'',x.at?GroveChange.when(x.at).toUpperCase():''].filter(Boolean).join(', '),
+      title:`Sc ${esc(x.sc)} → ${esc(x.to)}`,rows:[['SCHEDULE',[`From ${esc(x.from||'no location')} · ${esc(S[x.sc].set||'')}`].concat(lqEffect(x))]],btns:btns(x)});
+    return `<div class="gp-waitc" id="gpWait">${act.map(card).join('')}${ig.length?`<details class="gsq-upd"><summary>Waiting from Locations · ${ig.length}</summary>${ig.map(x=>`<div class="u w"><span><b>Sc ${esc(x.sc)} → ${esc(x.to)}</b> · from ${esc(x.from||'no location')}</span>${ed?`<span class="gsq-b"><button type="button" class="a" onclick="GrovePeople.lqDo('${esc(x.sc)}','a')">Accept</button><button type="button" onclick="GrovePeople.lqDo('${esc(x.sc)}','d')">Deny</button><button type="button" onclick="GrovePeople.lqDo('${esc(x.sc)}','r')">Review</button></span>`:''}</div>`).join('')}</details>`:''}</div>`}
   function lqDo(sc,a){const q=LQ();const x=q.find(y=>y.sc===sc);if(!x)return;
     if(a==='r'){GroveShell.tool('loc','Shooting Locations');locSel2=x.to;setTimeout(render,50);return}
     if(a==='i'){x.ig=true;setLQ(q);render();return}
