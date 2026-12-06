@@ -16,7 +16,7 @@
   const TOOLS=[
     {id:'sched',name:'Schedule',stages:['dev','pre','phys'],live:true},
     {id:'seq',name:'Shot List Sequencer',stages:['pre','phys'],live:true},
-    {id:'budget',name:'Budget & Books',stages:['pre']},
+    {id:'budget',name:'Budget & Books',stages:['pre'],live:true},
     {id:'people',name:'People',stages:['pre','phys'],live:true},
     {id:'loc',name:'Locations',stages:['pre','phys'],live:true},
     {id:'clear',name:'Clearances & Releases',stages:['pre']},

@@ -1,0 +1,204 @@
+{
+ "version": "2026-12-06",
+ "rules": "Each rate carries its source and as-of date. A rate with value null ships empty and sits in Needs review until it is published. Fringe cutoffs follow the pay year of each line.",
+ "rates": [
+  {
+   "id": "fica-ss",
+   "group": "Federal",
+   "name": "Social Security (FICA)",
+   "kind": "fringe",
+   "pct": 6.2,
+   "byYear": {
+    "2026": {
+     "cutoff": 184500
+    },
+    "2027": {
+     "cutoff": 192300
+    }
+   },
+   "source": "SSA, 2027 wage base announced Oct 14, 2026 (Federal Register 2026-21796)",
+   "url": "https://www.ssa.gov/oact/cola/cbb.html",
+   "asOf": "2026-10-14"
+  },
+  {
+   "id": "medicare",
+   "group": "Federal",
+   "name": "Medicare",
+   "kind": "fringe",
+   "pct": 1.45,
+   "byYear": {
+    "2026": {
+     "cutoff": null
+    },
+    "2027": {
+     "cutoff": null
+    }
+   },
+   "noCutoff": true,
+   "source": "SSA / IRS, employer share, no wage base",
+   "url": "https://www.ssa.gov/oact/cola/cbb.html",
+   "asOf": "2026-10-14"
+  },
+  {
+   "id": "futa",
+   "group": "Federal",
+   "name": "FUTA",
+   "kind": "fringe",
+   "pct": 0.6,
+   "source": "6.0% on first $7,000 less 5.4% credit; no NY credit reduction for 2026 (Federal Register 2026-00342)",
+   "url": "https://www.federalregister.gov/",
+   "asOf": "2026-12-06",
+   "recheck": "November",
+   "cutoff": 7000
+  },
+  {
+   "id": "ny-sui",
+   "group": "New York",
+   "name": "NY Unemployment Insurance (new employer)",
+   "kind": "fringe",
+   "byYear": {
+    "2026": {
+     "pct": 4.1,
+     "cutoff": 17600
+    },
+    "2027": {
+     "pct": null,
+     "cutoff": null,
+     "review": true
+    }
+   },
+   "source": "NY DOL wage base; 4.1% incl. 0.075% Re-employment Service Fund (NY DOL rate page; Bloomberg Tax, Feb 13, 2026)",
+   "url": "https://dol.ny.gov/unemployment-insurance-rates-and-wage-base",
+   "asOf": "2026-12-06"
+  },
+  {
+   "id": "nyc-minwage",
+   "group": "New York",
+   "name": "NYC Minimum Wage",
+   "kind": "wage",
+   "unit": "hour",
+   "byYear": {
+    "2026": {
+     "v": 17.0
+    },
+    "2027": {
+     "v": 17.0,
+     "watch": "2027-03-01"
+    }
+   },
+   "source": "governor.ny.gov / ny.gov: stays $17.00 on Jan 1, 2027 (off-ramp met); inflation indexing from Mar 1, 2027 proposed, not law",
+   "url": "https://www.ny.gov/minimum-wage-increase",
+   "asOf": "2026-12-06"
+  },
+  {
+   "id": "nyc-salestax",
+   "group": "New York",
+   "name": "NYC Sales Tax",
+   "kind": "tax",
+   "pct": 8.875,
+   "source": "NY Tax Dept Publication 718 (rev. 2/25, effective Mar 1, 2025): 4% state + 4.5% city + 0.375% MCTD, reporting code 8081",
+   "url": "https://www.tax.ny.gov/pdf/publications/sales/pub718.pdf",
+   "asOf": "2026-12-06"
+  },
+  {
+   "id": "irs-mileage",
+   "group": "Mileage",
+   "name": "IRS Business Mileage",
+   "kind": "mileage",
+   "unit": "mile",
+   "periods": [
+    {
+     "from": "2026-01-01",
+     "to": "2026-06-30",
+     "v": 0.725,
+     "source": "IRS Notice 2026-10"
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-12-31",
+     "v": 0.76,
+     "source": "IRS Announcement 2026-11"
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-12-31",
+     "v": null,
+     "review": true
+    }
+   ],
+   "source": "IRS standard mileage rates",
+   "url": "https://www.irs.gov/tax-professionals/standard-mileage-rates",
+   "asOf": "2026-12-06"
+  }
+ ],
+ "insurance": {
+  "note": "Workers' Comp, NY Disability (DBL) and NY Paid Family Leave are insurance premiums from a carrier quote: Allow lines under 5101, never % fringes. Hidden on NYU productions.",
+  "ny-pfl-employee": {
+   "2026": {
+    "pct": 0.432,
+    "max": 411.91
+   },
+   "2027": {
+    "pct": 0.452,
+    "max": 451.81
+   },
+   "source": "NY DFS",
+   "paidBy": "employee"
+  }
+ },
+ "packages": [
+  {
+   "id": "crew-nu",
+   "name": "Crew Non-Union",
+   "fringes": [
+    "fica-ss",
+    "medicare",
+    "futa",
+    "ny-sui"
+   ]
+  },
+  {
+   "id": "loanout",
+   "name": "Loan-out",
+   "fringes": []
+  },
+  {
+   "id": "school",
+   "name": "NYU",
+   "fringes": [],
+   "school": "NYU"
+  },
+  {
+   "id": "sag",
+   "name": "SAG-AFTRA",
+   "fringes": [
+    "fica-ss",
+    "medicare",
+    "futa",
+    "ny-sui"
+   ],
+   "ph": true
+  },
+  {
+   "id": "bg-nu",
+   "name": "Non-Union BG",
+   "fringes": [
+    "fica-ss",
+    "medicare",
+    "futa",
+    "ny-sui"
+   ]
+  },
+  {
+   "id": "bg-u",
+   "name": "Union BG",
+   "fringes": [
+    "fica-ss",
+    "medicare",
+    "futa",
+    "ny-sui"
+   ],
+   "ph": true
+  }
+ ]
+}

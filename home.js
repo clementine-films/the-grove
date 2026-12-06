@@ -24,6 +24,7 @@
 #gHome .gh-tabs{display:flex;background:#fff;border-bottom:1px solid #ddd6c9;padding:0 20px;flex-wrap:wrap}
 #gHome .gh-tabs button{display:flex;align-items:center;gap:7px;padding:12px 16px;background:none;border:0;border-bottom:3px solid transparent;font-weight:700;font-size:13px;color:#111}
 #gHome .gh-tabs button.on{font-weight:900;border-bottom-color:#bd5103}
+#gHome .gh-rv{background:#b00012;color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px}#gHome .gh-wt{border:1.5px solid #bd5103;color:#bd5103;font-size:10px;font-weight:900;padding:0 5px}#gHome .gh-gt{border:1px solid #111;font-size:10px;font-weight:900;padding:0 5px;margin-right:6px}
 #gHome .gh-due{background:#b00012;color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px}
 #gHome main{max-width:1200px;margin:0 auto;padding:30px 24px 60px}
 #gHome h1{font:600 34px/1.1 "EB Garamond",serif;margin:0}
@@ -195,7 +196,23 @@
   async function loadAccount(){const c=col();if(!c){loaded=true;return}
     try{const q=await c.get();pv={};rt={};q.docs.forEach(d=>{const o=d.data(),id=d.id.slice(3);if(o.kind==='pv')pv[id]=o;else if(o.kind==='rt')rt[id]=o;else if(d.id==='vf_rules')vf=o.v||{}})}catch(e){}
     loaded=true}
-  async function loadData(){if(data)return data;try{const r=await fetch(DATA_URL);data=await r.json()}catch(e){data=null}return data}
+  async function loadData(){if(data)return data;try{const r=await fetch(DATA_URL);data=await r.json()}catch(e){data=null}
+    try{const r=await fetch('data/budget-rates.json');PAY=await r.json()}catch(e){PAY=null}return data}
+  let PAY=null;
+  // payroll, tax and mileage rates (verified, each with source + as-of; empty ones wait for review)
+  const pct=v=>v==null?'':(+v).toLocaleString('en-US',{maximumFractionDigits:3})+'%';
+  function payRows(r){const L=[];
+    if(r.byYear)for(const [y,o] of Object.entries(r.byYear)){const p=o.pct!=null?o.pct:r.pct;const empty=o.review||(p==null&&o.v==null);
+      const val=empty?'<span class="gh-rv">NEEDS REVIEW</span>':(o.v!=null?money(o.v)+(r.unit?' / '+r.unit:''):pct(p)+(r.noCutoff?'':o.cutoff?' · up to '+money(o.cutoff):''))+(o.watch?` <span class="gh-wt">WATCH ${esc(fmtDate(o.watch).toUpperCase())}</span>`:'');
+      L.push([y+' pay',val])}
+    else if(r.periods)for(const o of r.periods)L.push([fmtDate(o.from)+' – '+fmtDate(o.to),o.v==null?'<span class="gh-rv">NEEDS REVIEW</span>':(o.v*100).toLocaleString('en-US',{maximumFractionDigits:1})+'¢ / '+r.unit]);
+    else L.push(['Rate',pct(r.pct)+(r.cutoff?' · up to '+money(r.cutoff):'')]);return L}
+  function payList(q){if(!PAY)return '';const G={};for(const r of PAY.rates){const L=payRows(r);const text=[r.group,r.name,...L.flat()].join(' ').toLowerCase();if(q&&!text.includes(q))continue;(G[r.group]=G[r.group]||[]).push([r,L])}
+    const gs=Object.keys(G);if(!gs.length)return q?'':'';
+    const rv=PAY.rates.filter(r=>JSON.stringify(r).includes('"review":true')).length;
+    return `<details class="gh-body"${q||ruOpen.pay?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('pay',this)`}"><summary><span class="nm">Payroll, Tax &amp; Mileage</span><span class="sm">${PAY.rates.length} rates · New York</span>${rv?`<span class="gh-due">${rv} to review</span>`:''}<span class="ar"></span></summary><div class="in">`+
+      gs.map(g=>G[g].map(([r,L])=>{const key='pay.'+r.id;return `<details class="gh-ag2"${q||ruOpen[key]?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('${key}',this)`}"><summary><span class="nm">${hl(r.name,q)}</span><span class="sm"><span class="gh-gt">${esc(g.toUpperCase())}</span> ${L.map(x=>x[1]).filter(Boolean)[0]||''}</span>${vfBox(key)}<span class="ar"></span></summary>
+        <dl>${L.map(([l,v])=>`<dt>${hl(l,q)}</dt><dd>${v}</dd>`).join('')}<dt>As of</dt><dd><a href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.source)}">${esc(fmtDate(r.asOf))}</a></dd></dl></details>`}).join('')).join('')+`</div></details>`}
   function toast2(t){if(typeof toast==='function')toast(t)}
 
   // ---------- rule sets due for an update (past the dates their rates cover)
@@ -425,7 +442,9 @@
     const unions=sagMatch?`<details class="gh-body"${q||ruOpen.sag?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('sag',this)`}"><summary><span class="nm">SAG-AFTRA</span>
       <span class="sm">Rates effective ${fmtDate(data.effective[0])} through ${fmtDate(end.toISOString())} · ${AG_ORDER.length} agreements</span>${due?'<span class="gh-due">Due for an update</span>':''}<span class="ar"></span></summary>
       <div class="in"><div class="gh-note" style="margin:0 0 10px">${esc(data.rules.ALL.filming)} on every agreement. <a onclick="GroveHome.tab('rates')">See the rates</a></div>${ags||'<div class="gh-note">No agreements match.</div>'}</div></details>`:'';
+    const pay=payList(q);
     return `<h2 class="gh-sec" style="margin:0 0 10px">Unions</h2>${unions||'<div class="gh-empty" style="text-align:left">No unions match.</div>'}
+      ${pay?`<h2 class="gh-sec" style="margin:30px 0 10px">Payroll &amp; Taxes</h2>${pay}`:''}
       <h2 class="gh-sec" style="margin:30px 0 10px">Permits</h2><div class="gh-empty" style="text-align:left">${q?'No permit rules match.':'None recorded yet.'}</div>`}
   function renderRules(){const b=$('ghBody');if(!b)return;if(!data){b.innerHTML='<main>Loading…</main>';return}
     b.innerHTML=`<main><div class="gh-head" style="margin-bottom:18px"><h1>Union &amp; Permit Rules</h1>

@@ -134,6 +134,7 @@
     if(t.id==='people'){const n=H.all('pp').length;return n?`${n} ${n===1?'person':'people'}`:'No one yet'}
     if(t.id==='loc'){const n=H.all('loc').length,o=H.all('op').length;return n||o?`${n} location${n===1?'':'s'}${o?` · ${o} set operation${o===1?'':'s'}`:''}`:'No locations yet'}
     if(t.id==='onset'){const nd=H.all('day').length,n=H.all('os').length;return nd?(n?`${n} of ${nd} days started`:`${nd} day packet${nd===1?'':'s'} ready`):'The day\'s packet'}
+    if(t.id==='budget'){const r=H.sens&&H.sens('bb');return r&&r.setup&&r.setup.done?(r.setup.cap?'Cap '+Number(r.setup.cap).toLocaleString('en-US',{style:'currency',currency:'USD'}):'Budget started'):'Topsheet · accounts · detail'}
     if(t.id==='dpr'){const nd=H.all('day').length,n=H.all('dpr').length;return nd?(n?`${n} of ${nd} days reported`:'No DPRs yet'):'Daily production reports'}
     if(t.id==='call'){const nd=H.all('day').length,ns=H.all('cs').filter(r=>r.d&&Object.keys(r.d.sent||{}).length).length;return nd?(ns?`${ns} of ${nd} days sent`:`${nd} shoot day${nd===1?'':'s'} · none sent yet`):'Call sheets'}return ''}
   function tile(t){if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';if(!t.live)return `<div class="gtile soon">${e(t.name)}<div class="s">Coming</div></div>`;

@@ -1,0 +1,501 @@
+/* The Grove · Pre-Production · Budget & Books (canvas 34–43, agreed Dec 6).
+   The Grove is the budget's source of truth. Three levels, always: Topsheet → Account → Detail.
+   Everything is money, so it lives in sensitive records (k 'money'):
+     bb        setup, chart changes, globals, fringe changes, versions, user-added items
+     bbl~V     the line items of version V, by account code
+   Built-in chart + items: data/budget-items.json. Verified rates (source + as-of): data/budget-rates.json.
+   Fringes follow each line's pay year; a person's cutoff counts every line of theirs across the budget. */
+(function(){
+  'use strict';
+  const H=()=>window.GroveBoard&&GroveBoard.handle();
+  const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const money=n=>(+n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const num=v=>{const n=parseFloat(String(v??'').replace(/[$,\s]/g,''));return isFinite(n)?n:null};
+  const pctS=v=>(+v||0).toLocaleString('en-US',{maximumFractionDigits:3})+'%';
+
+  // ---------- reference data
+  let ITEMS=null,RATES=null,SAG=null,loading=null;
+  function load(){if(loading)return loading;loading=Promise.all(['data/budget-items.json','data/budget-rates.json','data/sag-aftra-rates-2026.json'].map(u=>fetch(u).then(r=>r.json()).catch(()=>null)))
+    .then(([a,b,c])=>{ITEMS=a;RATES=b;SAG=c;render2()});return loading}
+  const GROUPS=[['atl','ABOVE THE LINE',1100,1999],['prod','PRODUCTION',2000,3999],['post','POST PRODUCTION',4000,4999],['other','OTHER COSTS',5000,9999]];
+  const grpOf=c=>GROUPS.find(g=>+c>=g[2]&&+c<=g[3])||GROUPS[3];
+  const THEMES=['#3c4650','#bd5103','#1f4e3d','#5b2a3c','#2b3a67','#6b4f1d'];
+  const AGS=[['MICRO','Micro-Budget'],['STUDENT','Student Film'],['SPA','Short Project'],['UPA','Ultra Low Budget'],['MPA','Moderate Low Budget'],['LBA','Low Budget']];
+  const UNITS=['Allow','Flat','Days','Weeks','Hours','Each','Miles','Feet','%'];
+  const TAGC={DEFERRED:'#5b2a3c','SAG-AFTRA':'#2b3a67','OUTSIDE CREW':'#1f4e3d','IN-KIND':'#6b4f1d'};
+
+  // ---------- globals (core groups + production specifics). f = formula, s = source word. Never "Board".
+  const GL=[
+    ['Schedule',[['SD','Shoot days',null,'Schedule'],['PREP','Prep days'],['WRAP','Wrap days'],['PICK','Pickup days'],['TSD','Total shoot days','SD + PICK'],['DPW','Days per shoot week',null,null,5],
+      ['SW','Shoot weeks','SD ÷ DPW'],['NIGHT','Night days',null,'Schedule'],['EXT','Exterior days',null,'Schedule'],['MOVES','Company moves',null,'Schedule'],['POST','Post weeks'],['DEVW','Development weeks']]],
+    ['Cast',[['PRIN','Principal cast',null,'People'],['DAYP','Day players',null,'People'],['CASTD','Days per principal',null,'Schedule'],['BG','Background per day',null,'Schedule']]],
+    ['Crew',[['CREWP','Paid crew',null,'People'],['CREWU','Unpaid crew',null,'People'],['CREW','Crew headcount','CREWP + CREWU'],['OTH','Avg overtime hours / day'],['DAYH','Standard day hours',null,null,12]]],
+    ['Locations',[['LOCS','Locations',null,'Locations'],['SETS','Sets',null,'Locations'],['PARK','Parking days'],['PERM','Permitted days']]],
+    ['Meals & Transport',[['FED','People fed / day','CREW + PRIN + DAYP + BG'],['VEH','Vehicles',null,'Call Sheets']]],
+    ['Rentals',[['RW','Rental weeks','ROUNDUP(SW)'],['RBD','Billing days / week',null,null,3],['RWE','Billing days / weekend',null,null,1]]]];
+  const SPEC=[
+    ['SAG','SAG-AFTRA',[['PH','P&H %',null,'Rules'],['HOLD','Hold days'],['FITD','Fitting days'],['REHD','Rehearsal days']]],
+    ['NY','New York · NYC',[['MINW','NYC minimum wage',null,'Rules'],['STAX','Sales tax %',null,'Rules'],['MILE','IRS mileage',null,'Rules'],['TOLL','Toll & congestion days']]],
+    ['NYU','NYU',[['CAGE','Cage pickup & return days']]],
+    ['TRAVEL','Distant Location',[['TRAV','Travelers'],['PDD','Per diem days'],['HOTN','Hotel nights','TRAV × PDD']]]];
+
+  // ---------- state
+  let tab='Budget',lvl='top',cur=null,curA=null,panel=true,ptab='Globals',pq='',hl=null,view={},cmp=null,addAt=null,addFor=null,menu=null,fs=null;
+  try{view=JSON.parse(localStorage.getItem('g.bbview')||'{}')}catch(x){}
+  const bbRaw=()=>{const h=H();return h&&h.sens('bb')};
+  function BB(){const b=Object.assign({setup:{},chart:{cats:{},accts:{}},g:{},fr:{},items:{},vers:[{id:'v1',name:'Prelim v1',at:Date.now()}],cv:'v1',tier:{},cont:10,tags:[]},clone(bbRaw()||{}));
+    b.chart=Object.assign({cats:{},accts:{}},b.chart||{});return b}
+  const canEdit=()=>{const h=H();return !!h&&h.canEdit(['budget'])&&h.sensCan('money','e')};
+  function saveBB(b){const h=H();if(!h||!canEdit())return false;h.sensPut('bb','money',b);return true}
+  function mutBB(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}const b=BB();if(fn(b)===false)return;saveBB(b);keep?render2():rerender()}
+  const V=()=>BB().cv;
+  function LN(v){const h=H();const r=h&&h.sens('bbl~'+(v||V()));return Object.assign({A:{}},r?clone(r):{})}
+  function locked(v){const x=BB().vers.find(z=>z.id===(v||V()));return !!(x&&x.locked)}
+  function mutL(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}if(locked()){toast('This version is locked. Pick another or unlock it.');return}
+    const L=LN();if(fn(L)===false)return;H().sensPut('bbl~'+V(),'money',L);keep?render2():rerender()}
+
+  // ---------- production facts
+  const S0=()=>(H()&&H().doc&&H().doc.settings)||{};
+  const school=()=>S0().school||(BB().setup.type==='student'?'NYU':'');
+  const places=()=>((H()&&H().doc&&H().doc.places)||[]).filter(p=>p&&(p.city||p.state||p.country));
+  const inNY=()=>{const P=places();return !P.length||P.some(p=>/new york|^ny$/i.test(p.state||'')||/new york|nyc|brooklyn|queens|bronx|manhattan|staten/i.test(p.city||''))};
+  const agreement=()=>S0().agreement||BB().setup.ag||null;
+  function payYear(){const b=BB();if(b.setup.py)return +b.setup.py;const f=S0().first||'';const y=+(String(f).match(/\d{4}/)||[])[0];return y||new Date().getFullYear()}
+  function payDate(){const f=S0().first;return f&&/\d{4}-\d\d-\d\d/.test(f)?f:payYear()+'-01-01'}
+
+  // ---------- chart (built-in + this production's changes)
+  function chart(){const b=BB(),C={};if(!ITEMS)return C;const nyu=school()==='NYU';const minors=(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}})();
+    for(const [c,cat] of Object.entries(ITEMS.categories)){const oc=b.chart.cats[c]||{};if(oc.del)continue;C[c]={code:c,name:oc.name||cat.name,hide:!!oc.hide,show:!!oc.show,acc:{}};
+      for(const [a,ac] of Object.entries(cat.accounts)){const oa=b.chart.accts[a]||{};if(oa.del)continue;
+        if(ac.hide==='NYU'&&nyu&&!oa.show)continue;if(ac.show==='minors'&&!minors&&!oa.show)continue;
+        C[c].acc[a]=Object.assign({},ac,{code:a,cat:c,name:oa.name||ac.name,hide:!!oa.hide,show:!!oa.show})}}
+    for(const [c,oc] of Object.entries(b.chart.cats))if(!C[c]&&!oc.del&&oc.added)C[c]={code:c,name:oc.name||'New category',hide:!!oc.hide,show:true,acc:{},added:true};
+    for(const [a,oa] of Object.entries(b.chart.accts))if(oa.added&&!oa.del&&C[oa.cat]&&!C[oa.cat].acc[a])C[oa.cat].acc[a]={code:a,cat:oa.cat,name:oa.name||'New account',items:[],added:true,show:true};
+    const sortK=o=>Object.fromEntries(Object.entries(o).sort((x,y)=>+x[0]-+y[0]));
+    for(const c in C)C[c].acc=sortK(C[c].acc);return sortK(C)}
+  const acctOf=a=>{const C=chart();for(const c in C)if(C[c].acc[a])return C[c].acc[a];return null};
+  const isLabor=ac=>!!(ac&&(ac.labor||ac.person));
+
+  // ---------- globals: values and expressions
+  function gDefs(){const b=BB();const L=GL.map(([g,rows])=>({g,rows,spec:null}));
+    for(const [k,n,rows] of SPEC)if(specOn(k))L.push({g:n,rows,spec:k});return L}
+  function specOn(k){const s=BB().setup.spec||{};if(k in s)return !!s[k];if(k==='SAG')return !!agreement();if(k==='NY')return inNY();if(k==='NYU')return school()==='NYU';if(k==='TRAVEL')return !!S0().travel;return false}
+  function rate(id,year){const r=RATES&&RATES.rates.find(x=>x.id===id);if(!r)return null;const ov=(BB().fr[id]||{})[year];
+    if(r.byYear){const o=Object.assign({},r.byYear[year]||{},ov||{});return {pct:o.pct!=null?o.pct:(r.byYear[year]?r.pct:null),cutoff:r.noCutoff?null:o.cutoff,v:o.v,review:o.review&&!ov}}
+    if(r.periods){const d=payDate();const p=r.periods.find(x=>d>=x.from&&d<=x.to)||r.periods[r.periods.length-1];return {v:ov&&ov.v!=null?ov.v:p.v,review:p.review&&!ov}}
+    return {pct:ov&&ov.pct!=null?ov.pct:r.pct,cutoff:ov&&ov.cutoff!=null?ov.cutoff:(r.cutoff??null)}}
+  function G(){const b=BB(),y=payYear(),g={};for(const {rows} of gDefs())for(const [c,,f,,d] of rows){if(b.g[c]!=null&&b.g[c]!=='')g[c]=+b.g[c];else if(d!=null)g[c]=d}
+    const n=k=>+g[k]||0;g.TSD=n('SD')+n('PICK');g.SW=n('DPW')?Math.round(n('SD')/n('DPW')*100)/100:0;g.RW=Math.ceil(g.SW||0);g.CREW=n('CREWP')+n('CREWU');g.FED=g.CREW+n('PRIN')+n('DAYP')+n('BG');g.HOTN=n('TRAV')*n('PDD');
+    if(b.g.MINW==null){const m=rate('nyc-minwage',y);if(m&&m.v!=null)g.MINW=m.v}
+    if(b.g.STAX==null){const t=rate('nyc-salestax',y);if(t)g.STAX=t.pct}
+    if(b.g.MILE==null){const m=rate('irs-mileage',y);if(m&&m.v!=null)g.MILE=m.v}
+    if(b.g.PH==null){const a=agreement();const A=SAG&&a&&SAG.agreements[a];if(A&&A.ph)g.PH=A.ph.performers_pct}
+    return g}
+  const derived=new Set(['TSD','SW','RW','CREW','FED','HOTN']);
+  // a cell: a number, a global code, or a small expression of both (SD + PICK, RW * 2)
+  function ev(v,g){if(v==null)return null;const s=String(v).trim();if(s==='')return null;const n=num(s);if(n!=null&&/^[$\d.,\s-]+$/.test(s))return n;
+    const toks=s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').match(/[A-Z][A-Z0-9]*|\d+(?:\.\d+)?|[-+*/()]/g);if(!toks||toks.join('')!==s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/[\s$,]/g,''))return null;
+    let i=0;const P=()=>{let x=T();while(toks[i]==='+'||toks[i]==='-'){const o=toks[i++],y=T();x=o==='+'?x+y:x-y}return x},
+      T=()=>{let x=F();while(toks[i]==='*'||toks[i]==='/'){const o=toks[i++],y=F();x=o==='*'?x*y:(y?x/y:0)}return x},
+      F=()=>{const t=toks[i++];if(t==='('){const x=P();i++;return x}if(t==='-')return -F();if(/^\d/.test(t))return +t;if(t==='ROUNDUP'){i++;const x=P();i++;return Math.ceil(x)}return +(g[t]||0)};
+    try{const r=P();return isFinite(r)?r:null}catch(x){return null}}
+  const usesG=(r,c)=>[r.a,r.x,r.r].some(v=>new RegExp('\\b'+c+'\\b','i').test(String(v||'')));
+
+  // ---------- fringes
+  function pkgs(){const P=clone((RATES&&RATES.packages)||[]);const b=BB();for(const p of P){const o=(b.pk||{})[p.id];if(o)Object.assign(p,o)}
+    for(const [id,o] of Object.entries((b.pk||{})))if(o.added&&!P.find(p=>p.id===id))P.push(Object.assign({id},o));return P}
+  const pkgName=id=>(pkgs().find(p=>p.id===id)||{}).name||'';
+  function frList(pk){const p=pkgs().find(x=>x.id===pk);if(!p)return [];const y=payYear(),L=[];
+    for(const id of p.fringes){const r=RATES.rates.find(x=>x.id===id);const v=rate(id,y);const nm=r&&(r.id==='fica-ss'?'FICA':r.id==='ny-sui'?'NY SUI':r.id==='futa'?'FUTA':r.name);if(r&&v&&v.pct!=null)L.push({id,name:nm,pct:v.pct,cutoff:v.cutoff});else if(r&&id==='ny-sui'&&!inNY());else if(r)L.push({id,name:nm,pct:0,cutoff:null,review:true})}
+    if(p.ph){const g=G();const a=agreement();const A=SAG&&a&&SAG.agreements[a];const ph=p.id==='bg-u'?(A&&A.ph&&A.ph.background_pct):g.PH;if(ph)L.push({id:'ph',name:'P&H',pct:+ph,cutoff:null})}
+    return L}
+
+  // ---------- the calculation
+  function calc(Lx){const L=Lx||LN(),C=chart(),g=G();const out={acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};
+    for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};
+        // person headers carry the fringe package and tags for their lines
+        rows.forEach(r=>{if(r.k==='person')per[r.id]=r});
+        const base={};rows.forEach(r=>{if(r.k==='line'&&r.u!=='%'&&r.pr){const s=sub(r,g);base[r.pr]=(base[r.pr]||0)+(s||0)}});
+        let grp=null;
+        for(const r of rows){if(r.k!=='line'){if(r.k==='group')grp=r.id;continue}
+          const p=r.pr&&per[r.pr];const tags=[...(r.tg||[]),...((p&&p.tg)||[])];const def=tags.includes('DEFERRED');
+          let s=r.u==='%'?((ev(r.a,g)||0)/100)*(base[r.pr]||0):sub(r,g);const unp=s==null;if(unp){au++;s=0}
+          const pk=r.f||(p&&p.f)||null;let fr=0;const br=[];
+          if(!def&&pk&&s){const who=r.pr||r.id;for(const f of frList(pk)){const k=who+'|'+f.id;const done=cum[k]||0;const room=f.cutoff==null?s:Math.max(0,Math.min(s,f.cutoff-done));cum[k]=done+s;const amt=Math.round(room*f.pct)/100;if(f.review)br.push([f.name,null]);else if(amt){fr+=amt;br.push([f.name,amt])}}}
+          out.rows[r.id]={s,fr,t:def?0:s+fr,unp,def,br,tags,pk,grp};
+          if(def){ad+=s}else{at+=s+fr;af+=fr}}
+        out.acc[a]={t:at,fr:af,def:ad,unp:au,n:rows.length};ct+=at;cf+=af;out.deferred+=ad;out.unpriced+=au;out.defCat[c]=(out.defCat[c]||0)+ad;out.unpCat[c]=(out.unpCat[c]||0)+au}
+      out.cat[c]={t:ct,fr:cf};out.fr+=cf}
+    const gt={};for(const [k,,lo,hi] of GROUPS)gt[k]=Object.keys(out.cat).filter(c=>+c>=lo&&+c<=hi).reduce((s,c)=>s+out.cat[c].t,0);
+    out.grp=gt;out.atl=gt.atl;out.btl=gt.prod+gt.post+gt.other;out.ab=out.atl+out.btl;const b=BB();out.contPct=+b.cont||0;out.cont=Math.round(out.ab*out.contPct)/100;out.total=out.ab+out.cont;return out}
+  function sub(r,g){const R=ev(r.r,g);if(R==null)return null;const A=r.a===''||r.a==null?1:ev(r.a,g),X=r.x===''||r.x==null?1:ev(r.x,g);return Math.round((A||0)*(X||0)*R*100)/100}
+  const inUse=(a,L,x)=>(L.A[a]||[]).length>0||x.show;
+  function catInUse(c,C,L){return C[c].show||Object.values(C[c].acc).some(x=>inUse(x.code,L,x))}
+
+  // ---------- css
+  const css=`
+body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
+.bb{font:13px/1.45 Lato,sans-serif;color:#111;display:flex;flex-direction:column;gap:14px;min-width:0}
+.bb-tabs{display:flex;background:#fff;border-bottom:1px solid #ddd6c9;margin:-18px -22px 4px;padding:0 20px;flex-wrap:wrap}
+.bb-tabs button{display:flex;gap:7px;align-items:center;padding:11px 15px;background:none;border:0;border-bottom:3px solid transparent;font:700 13px Lato,sans-serif;color:#111;cursor:pointer}
+.bb-tabs button.on{font-weight:900;border-bottom-color:#bd5103}
+.bb-badge{background:#b00012;color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px}
+.bb-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bb-bar .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative}
+.bb-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}
+.bb-btn.s{padding:3px 8px;font-size:11.5px}.bb-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.bb-btn.k{background:#111;color:#fff}
+.bb-btn:disabled{opacity:.5;cursor:default}
+.bb-lbl{font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.bb-fld{border:1.5px solid #c9c0b0;background:#fff;padding:5px 8px;font:13px Lato,sans-serif;color:#111;box-sizing:border-box;border-radius:0}
+.bb-fld:focus{outline:0;border-color:#bd5103}
+.bb-crumb{display:flex;gap:6px;align-items:center;font-weight:900}.bb-crumb a{color:#bd5103;cursor:pointer}
+.bb-card{background:#fff;border:1px solid #ddd6c9}
+.bb-stats{display:flex;align-items:center;padding:12px 0;flex-wrap:wrap;gap:10px 0}
+.bb-stats>div{display:flex;flex-direction:column;gap:1px;padding:0 18px;border-left:1px solid #ddd6c9}.bb-stats>div:first-child{border-left:0}
+.bb-stats b{font:600 24px "EB Garamond",serif;font-variant-numeric:tabular-nums}.bb-stats b.bad{color:#b00012}.bb-stats .go{margin-left:auto;border:0}
+.bb-t{border-collapse:collapse;width:100%;font-size:12.5px}
+.bb-t td{padding:6px 10px;border-bottom:1px solid #ece4d6;white-space:nowrap;position:relative}
+.bb-t th{color:#fff;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:7px 10px}
+.bb-t .n{text-align:right;font-variant-numeric:tabular-nums}.bb-t a{color:#111;cursor:pointer}
+.bb-t tr.bb-gh td{color:#fff;font:600 15px "EB Garamond",serif;letter-spacing:.08em;padding:7px 10px}
+.bb-t tr.bb-tot td{font-weight:900}.bb-t tr.bb-grand td{color:#fff;font-weight:900;font-size:13.5px}
+.bb-t tr.bb-ph td{background:#faf3e6;font-weight:900}.bb-t tr.bb-gr td{background:#faf3e6;font-weight:900}
+.bb-t tr.bb-hl td{box-shadow:inset 0 0 0 9999px rgba(189,81,3,.10)}
+.bb-t td.desc{white-space:normal;min-width:220px}
+.bb-ci{font:inherit;color:#111;background:transparent;border:1px solid transparent;padding:2px 4px;box-sizing:border-box;width:100%}
+.bb-ci:hover{border-color:#b9b0a0;background:#fff}.bb-ci:focus{outline:0;border-color:#bd5103;background:#fff}.bb-ci.n{text-align:right}.bb-ci::placeholder{color:#111;opacity:1;font-style:italic}
+.bb-ci:disabled{border-color:transparent;background:transparent}
+.bb-chip{display:inline-block;font-size:10.5px;font-weight:900;padding:0 6px;border:1.5px solid #111;white-space:nowrap;background:#fff;color:#111;margin-left:6px}
+.bb-tag{display:inline-block;font-size:10px;font-weight:900;padding:0 5px;color:#fff;margin-left:6px;letter-spacing:.03em;white-space:nowrap}
+.bb-src{display:inline-block;font-size:10px;font-weight:900;padding:0 5px;border:1.5px solid #3c4650;color:#3c4650;margin-left:6px}
+.bb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bd5103;margin-left:7px;vertical-align:middle}
+.bb-ico{display:inline-flex;gap:4px;align-items:center;position:relative}
+.bb-ico .tip{display:none;position:absolute;left:0;top:20px;z-index:20;background:#111;color:#fff;padding:6px 9px;font-size:12px;white-space:nowrap;line-height:1.6}
+.bb-ico:hover .tip{display:block}
+.bb-plus{position:absolute;left:-11px;bottom:-11px;width:20px;height:20px;border-radius:50%;background:#bd5103;color:#fff;border:0;font:900 14px Lato,sans-serif;line-height:1;cursor:pointer;display:none;z-index:6;padding:0}
+.bb-t tr:hover>td:first-child .bb-plus,.bb-t thead tr:hover .bb-plus{display:block}
+.bb-grip{cursor:grab;user-select:none;font-size:12px}
+.bb-more{border:0;background:none;font:900 15px Lato,sans-serif;cursor:pointer;visibility:hidden;color:#111;padding:0 4px}
+.bb-t tr:hover .bb-more{visibility:visible}
+.bb-pop{position:absolute;z-index:30;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px 14px;min-width:260px;font-size:13px;white-space:normal}
+.bb-pop h4{margin:0 0 8px;font-size:13px;font-weight:900}
+.bb-pop label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.bb-pop label .d{margin-left:auto;font-size:12px}
+.bb-pop .done{display:flex;gap:8px;padding:3px 0}.bb-pop .done b{color:#1f6b2a}
+.bb-pop .ft{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+.bb-pop .lst{max-height:300px;overflow:auto}
+.bb-pop button.it{display:block;width:100%;text-align:left;border:0;background:#fff;padding:7px 8px;font:13px Lato,sans-serif;cursor:pointer;color:#111}.bb-pop button.it:hover{background:#f6ece3}
+.bb-wrap{display:flex;gap:16px;align-items:flex-start;min-width:0}.bb-wrap>.l{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.bb-side{width:330px;flex:none;background:#fff;border:1px solid #ddd6c9;position:sticky;top:8px;max-height:calc(100vh - 140px);overflow:auto}
+.bb-side .hd{display:flex;gap:0;padding:10px;border-bottom:1px solid #ddd6c9;position:sticky;top:0;background:#fff;z-index:2}.bb-side .hd .bb-btn{margin-left:-1.5px}.bb-side .hd .x{margin-left:auto}
+.bb-side .bb-btn.on{background:#111;color:#fff}
+.bb-side details{border-bottom:1px solid #ece4d6}.bb-side summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;padding:8px 12px}.bb-side summary::-webkit-details-marker{display:none}
+.bb-side summary .c{margin-left:auto;font-size:12px}.bb-side .car{width:12px;font-weight:900}
+.bb-side table{width:100%;border-collapse:collapse;font-size:12px}.bb-side td{padding:4px 6px;border-top:1px solid #f1ebe0}
+.bb-side td.cd{font-weight:900;cursor:pointer;width:46px}.bb-side td.cd:hover{color:#bd5103}.bb-side tr.on td{background:#f6ece3}
+.bb-side table{table-layout:fixed}.bb-side td{overflow:hidden;text-overflow:ellipsis}.bb-side td input{width:100%;text-align:right;padding:3px 5px}.bb-side summary .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:right;min-width:0}.bb-side .sl{padding:10px 12px 4px}
+.bb-f{font-size:11.5px;font-weight:700}
+.bb-h1{font:600 30px/1.1 "EB Garamond",serif;margin:0;display:flex;gap:10px;align-items:baseline}.bb-h1 span{font:900 14px Lato,sans-serif}
+.bb-cmp td{font-size:12.5px}.bb-cmp .up{color:#b00012;font-weight:900}.bb-cmp .dn{color:#1f6b2a;font-weight:900}
+.bb-tier{font-size:10px;font-weight:900;padding:0 5px;border:1.5px solid #111;cursor:pointer;background:#fff}
+.bb-tier.Protect{background:#111;color:#fff}.bb-tier.Skim{border-style:dashed}
+.bb-fo{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.bb-fo details{background:#fff;border:1px solid #ddd6c9;margin-bottom:12px}.bb-fo summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:baseline;padding:14px 18px}.bb-fo summary::-webkit-details-marker{display:none}
+.bb-fo summary .n{font:900 13px Lato,sans-serif;width:20px}.bb-fo summary b{font:600 21px "EB Garamond",serif}.bb-fo summary .v{margin-left:auto;font-weight:700}
+.bb-fo .in{padding:0 18px 16px;display:flex;flex-direction:column;gap:12px}
+.bb-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bb-types button{display:flex;flex-direction:column;gap:2px;text-align:left;border:1.5px solid #111;background:#fff;padding:10px 12px;cursor:pointer;font:12px Lato,sans-serif;color:#111}
+.bb-types button b{font-size:14px}.bb-types button.on{background:#bd5103;border-color:#bd5103;color:#fff}
+.bb-sw{display:flex;gap:8px}.bb-sw button{width:28px;height:28px;border:2px solid #fff;outline:1.5px solid #c9c0b0;cursor:pointer}.bb-sw button.on{outline:2.5px solid #111}
+.bb-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}.bb-row label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+.bb-deps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.bb-dep{border:1px solid #ddd6c9;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.bb-dep .t{display:flex;gap:8px;align-items:baseline}.bb-dep .t .bb-tier{margin-left:auto}
+.bb-dep table{border-collapse:collapse;font-size:12px}.bb-dep th{font-size:10.5px;text-align:right;padding:0 4px}.bb-dep td{padding:2px 4px}.bb-dep input{width:44px;text-align:right}
+.bb-aside{position:sticky;top:8px;background:#fff;border:1.5px solid #111;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.bb-aside .big{font:600 30px "EB Garamond",serif}.bb-aside .ln{display:flex;justify-content:space-between}
+.bb-empty{background:#fff;border:1px dashed #111;padding:26px;text-align:center;font-weight:700}
+@media print{.bb-tabs,.bb-bar,.bb-side,.bb-plus,.bb-more{display:none!important}}`;
+  function addCss(){if(document.getElementById('bbCss'))return;const s=document.createElement('style');s.id='bbCss';s.textContent=css;document.head.appendChild(s)}
+  const theme=()=>BB().setup.theme||THEMES[0];
+  function tint(c){c=c.replace('#','');const m=i=>Math.round(parseInt(c.substr(i,2),16)*0.16+255*0.84).toString(16).padStart(2,'0');return '#'+m(0)+m(2)+m(4)}
+  const FR_ICON=`<svg width="15" height="15" viewBox="0 0 24 24" aria-label="Fringes"><path d="M4 20V9l8-5 8 5v11z" fill="#3c4650" stroke="#111" stroke-width="1.4"/><path d="M9 20v-6h6v6" fill="#fff"/></svg>`;
+  const TAG_ICON=`<svg width="15" height="15" viewBox="0 0 24 24" aria-label="Tagged"><path d="M3 3h9l9 9-9 9-9-9z" fill="#bd5103" stroke="#111" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="#fff"/></svg>`;
+  const tagHTML=t=>`<span class="bb-tag" style="background:${TAGC[t]||'#3c4650'}">${e(t)}</span>`;
+
+  // ---------- render
+  const TABS=['Budget','Setup'];
+  function rerender(){if(typeof render==='function')render()}
+  function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;const m=document.getElementById('main');if(!m)return;
+    const a=document.activeElement,k=a&&a.dataset&&a.dataset.k,pos=a&&a.selectionStart;
+    m.innerHTML=pageHTML();
+    if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(x){}}}}
+  function pageHTML(){const h=H();if(!h)return '';
+    if(!h.sensCan('money','v'))return `<div class="bb"><h1 class="bb-h1">Budget &amp; Books</h1><div class="bb-empty">Budget &amp; money is closed to you on this production.</div></div>`;
+    if(!h._sensOn.money||!ITEMS)return `<div class="bb"><div class="bb-empty">Opening the budget…</div></div>`;
+    const b=BB();if(!b.setup.done&&tab==='Budget')return `<div class="bb">${tabsHTML()}${firstHTML()}</div>`;
+    return `<div class="bb">${tabsHTML()}${tab==='Setup'&&window.GroveBBSetup?GroveBBSetup.html():budgetHTML()}</div>`}
+  function tabsHTML(){const T=TABS.concat(window.GroveBBMore?GroveBBMore.tabs():[]);const inc=window.GroveBBSetup?GroveBBSetup.incoming():0;
+    return `<nav class="bb-tabs">${T.map(t=>`<button class="${tab===t?'on':''}" onclick="GroveBB.tab('${t}')">${t}${t==='Budget'&&inc?`<span class="bb-badge">${inc}</span>`:''}</button>`).join('')}</nav>`}
+
+  function statsHTML(X){const b=BB();const cap=num(b.setup.cap);const over=cap!=null?X.total-cap:null;
+    return `<div class="bb-card bb-stats"><div><span class="bb-lbl">Estimate</span><b>${money(X.total)}</b></div>${cap!=null?`<div><span class="bb-lbl">Cap</span><b>${money(cap)}</b></div><div><span class="bb-lbl">${over>0?'Over cap':'Under cap'}</span><b class="${over>0?'bad':''}">${money(Math.abs(over))}</b></div>`:''}
+      <div><span class="bb-lbl">Unpriced</span><b>${X.unpriced}</b></div>${X.deferred?`<div><span class="bb-lbl">Deferred</span><b>${money(X.deferred)}</b></div>`:''}${sagWarn(X)}
+      ${window.GroveBBMore&&GroveBBMore.solver?`<div class="go"><button class="bb-btn o" onclick="GroveBB.tab('Analysis')">Solve for cap</button></div>`:''}</div>`}
+  function sagWarn(X){const a=agreement();const r=SAG&&a&&SAG.rules[a];if(!r||!r.budget_max)return '';if(X.total<r.budget_max*0.9)return '';
+    return `<div><span class="bb-lbl">SAG-AFTRA cap</span><b class="${X.total>r.budget_max?'bad':''}">${money(r.budget_max)}</b></div>`}
+
+  function barHTML(){const b=BB();const C=chart();const crumbs=[['Topsheet',"GroveBB.lvl('top')"]];
+    if(lvl!=='top'&&C[cur])crumbs.push([`${C[cur].name} (${cur})`,"GroveBB.lvl('cat','"+cur+"')"]);if(lvl==='acct'&&curA){const ac=acctOf(curA);if(ac)crumbs.push([`${ac.name} (${curA})`,null])}
+    const vs=b.vers;const lk=locked();
+    return `<div class="bb-bar"><label style="display:inline-flex;gap:6px;align-items:center"><span class="bb-lbl">Version</span><select class="bb-fld" style="font-weight:900" onchange="GroveBB.ver(this.value)">${vs.map(v=>`<option value="${v.id}" ${v.id===b.cv?'selected':''}>${e(v.name)}${v.locked?' · Locked':''}</option>`).join('')}<option value="+">New version…</option></select></label>
+      <button class="bb-btn s" onclick="GroveBB.lock()" ${canEdit()?'':'disabled'}>${lk?'Unlock':'Lock'}</button><button class="bb-btn s ${cmp?'k':''}" onclick="GroveBB.cmp()">Compare</button>
+      <span style="width:1px;height:22px;background:#ddd6c9"></span>
+      <nav class="bb-crumb">${crumbs.map(([t,fn],i)=>(i?'<span>›</span>':'')+(fn&&i<crumbs.length-1?`<a onclick="${fn}">${e(t)}</a>`:`<span>${e(t)}</span>`)).join('')}</nav>
+      <div class="r">${window.GroveBBSetup?`<button class="bb-btn s" onclick="GroveBB.tab('Incoming')" style="display:inline-flex;gap:6px">Incoming${GroveBBSetup.incoming()?` <span class="bb-badge">${GroveBBSetup.incoming()}</span>`:''}</button>`:''}
+        <button class="bb-btn s" onclick="GroveBB.pop('as',event)">Assumptions</button><button class="bb-btn s" onclick="GroveBB.pop('view',event)">View ▾</button>
+        <button class="bb-btn s ${panel?'k':''}" onclick="GroveBB.panel()">Globals | Fringes</button>${menu&&menu.at==='bar'?menu.html:''}</div></div>`}
+
+  function budgetHTML(){const X=calc();const C=chart();if(lvl!=='top'&&!C[cur])lvl='top';if(lvl==='acct'&&!acctOf(curA))lvl=C[cur]?'cat':'top';
+    const body=lvl==='top'?topHTML(X,C):lvl==='cat'?catHTML(X,C):acctHTML(X);
+    return `${barHTML()}${statsHTML(X)}${cmp?cmpHTML():''}<div class="bb-wrap"><div class="l">${body}</div>${panel?sideHTML():''}</div>`}
+
+  function plus(where,arg){return canEdit()&&!locked()?`<button class="bb-plus" aria-label="Add here" onclick="event.stopPropagation();GroveBB.add('${where}','${arg}',event)">+</button>`:''}
+  function topHTML(X,C){const L=LN(),th=theme(),ti=tint(th);let h=`<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr><th style="background:${th};width:80px">Acct #</th><th style="background:${th}">Account</th><th class="n" style="background:${th};text-align:right">Fringes</th><th style="background:${th};text-align:right">Total</th></tr></thead><tbody>`;
+    for(const [k,label,lo,hi] of GROUPS){const cats=Object.keys(C).filter(c=>+c>=lo&&+c<=hi&&catInUse(c,C,L));if(!cats.length&&k!=='atl')continue;
+      h+=`<tr class="bb-gh"><td colspan="4" style="background:${th}">${label}</td></tr>`;
+      for(const c of cats){const x=C[c];const sd=Object.values(x.acc).some(ac=>(L.A[ac.code]||[]).some(r=>usesG(r,'SD')));
+        h+=`<tr class="${hl&&Object.values(x.acc).some(ac=>(L.A[ac.code]||[]).some(r=>usesG(r,hl)))?'bb-hl':''}"><td style="font-weight:900">${plus('cat',c)}<a onclick="GroveBB.lvl('cat','${c}')">${c}</a></td><td><a style="font-weight:700" onclick="GroveBB.lvl('cat','${c}')">${e(x.name)}</a>${sd?'<span class="bb-dot" title="Uses SD"></span>':''}${X.defCat[c]?`<span class="bb-chip">Deferred ${money(X.defCat[c])}</span>`:''}${X.unpCat[c]?`<span class="bb-chip">${X.unpCat[c]} unpriced</span>`:''}</td><td class="n">${X.cat[c].fr?money(X.cat[c].fr):''}</td><td class="n" style="font-weight:700">${money(X.cat[c].t)}</td></tr>`}
+      h+=`<tr class="bb-tot"><td style="background:${ti}"></td><td style="background:${ti}">Total ${label.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase()).replace('The','the')}</td><td style="background:${ti}"></td><td class="n" style="background:${ti}">${money(X.grp[k])}</td></tr>`}
+    const T=(l,v,f)=>`<tr class="bb-tot"><td style="background:${ti}"></td><td style="background:${ti}">${l}</td><td class="n" style="background:${ti}">${f||''}</td><td class="n" style="background:${ti}">${v}</td></tr>`;
+    h+=T('Total Above the Line',money(X.atl))+T('Total Below the Line',money(X.btl))+T('Total Above &amp; Below the Line',money(X.ab))+T(`Contingency ${pctS(X.contPct)}`,money(X.cont));
+    h+=`<tr class="bb-grand"><td style="background:${th}"></td><td style="background:${th}">Grand Total</td><td class="n" style="background:${th}">${money(X.fr)}</td><td class="n" style="background:${th}">${money(X.total)}</td></tr>`;
+    if(X.deferred)h+=`<tr><td></td><td style="font-weight:700">Deferred · not in total</td><td></td><td class="n" style="font-weight:700">${money(X.deferred)}</td></tr>`;
+    const hid=Object.keys(C).filter(c=>!catInUse(c,C,L)).length;
+    h+=`</tbody></table></div>`;if(hid&&canEdit())h+=`<div><button class="bb-btn s" onclick="GroveBB.pop('showcat',event)">+ Category · ${hid} empty, hidden</button>${menu&&menu.at==='showcat'?menu.html:''}</div>`;
+    return h}
+  function catHTML(X,C){const L=LN(),th=theme(),ti=tint(th),c=cur,x=C[c];const acc=Object.values(x.acc).filter(a=>inUse(a.code,L,a));
+    let h=`<h1 class="bb-h1">${e(x.name)} <span>${c}</span></h1><div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr><th style="background:${th};width:80px">${plus('acct0',c)}Acct #</th><th style="background:${th}">Account</th><th style="background:${th};text-align:right">Fringes</th><th style="background:${th};text-align:right">Total</th></tr></thead><tbody>`;
+    for(const a of acc){const A=X.acc[a.code]||{t:0,fr:0};
+      h+=`<tr class="${hl&&(L.A[a.code]||[]).some(r=>usesG(r,hl))?'bb-hl':''}"><td style="font-weight:900">${plus('acct',a.code)}<a onclick="GroveBB.lvl('acct','${a.code}')">${a.code}</a></td><td><a style="font-weight:700" onclick="GroveBB.lvl('acct','${a.code}')">${e(a.name)}</a>${A.def?`<span class="bb-tag" style="background:${TAGC.DEFERRED}">DEFERRED</span>`:''}${A.unp?`<span class="bb-chip">${A.unp} unpriced</span>`:''}</td><td class="n">${A.fr?money(A.fr):''}</td><td class="n" style="font-weight:700">${money(A.t)}</td></tr>`}
+    if(!acc.length)h+=`<tr><td colspan="4" style="padding:16px 10px;font-weight:700">Nothing here yet. Hover a row edge and press + to add an account, or show one below.</td></tr>`;
+    h+=`<tr class="bb-tot"><td colspan="3" style="background:${ti}">Total ${e(x.name)}</td><td class="n" style="background:${ti}">${money(X.cat[c].t)}</td></tr>`;
+    if(X.defCat[c])h+=`<tr><td colspan="3" style="font-weight:700">Deferred · not in total</td><td class="n" style="font-weight:700">${money(X.defCat[c])}</td></tr>`;
+    h+=`</tbody></table></div>`;const hid=Object.values(x.acc).filter(a=>!inUse(a.code,L,a));
+    if(hid.length&&canEdit())h+=`<div style="position:relative"><button class="bb-btn s" onclick="GroveBB.pop('showacct',event)">+ Account · ${hid.length} empty, hidden</button>${menu&&menu.at==='showacct'?menu.html:''}</div>`;return h}
+
+  function acctHTML(X){const L=LN(),th=theme(),ti=tint(th),a=curA,ac=acctOf(a),rows=L.A[a]||[],g=G(),ed=canEdit()&&!locked();const V2=view;
+    const cols=['','Status','Description','Amount','Unit','X','Rate','Subtotal'].concat(V2.efp?['Fringe %']:[]).concat(V2.note?['Note']:[]).concat(['Total','']);
+    const inp=(r,f,v,cls,ph)=>`<input class="bb-ci ${cls||''}" data-k="${r.id}.${f}" value="${e(v??'')}" ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} oninput="GroveBB.cell('${r.id}','${f}',this.value)" onchange="GroveBB.cell('${r.id}','${f}',this.value,1)">`;
+    let h=`<h1 class="bb-h1">${e(ac.name)} <span>${a}</span></h1><div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${cols.map((c,i)=>`<th style="background:${th};${['Amount','X','Rate','Subtotal','Total','Fringe %'].includes(c)?'text-align:right':''}">${i===0?plus('line',''):''}${c}</th>`).join('')}</tr></thead><tbody>`;
+    const nc=cols.length;const shut=new Set(BB().shut||[]);let inShut=null;
+    for(const r of rows){const R=X.rows[r.id]||{};
+      if(r.k==='person'||r.k==='group'){inShut=shut.has(r.id)?r.id:null;const sum=rows.filter(z=>(r.k==='person'?z.pr===r.id:X.rows[z.id]&&X.rows[z.id].grp===r.id)).reduce((s,z)=>s+((X.rows[z.id]||{}).t||0),0);
+        h+=`<tr class="${r.k==='person'?'bb-ph':'bb-gr'}"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td colspan="${nc-3}"><span style="display:inline-flex;gap:8px;align-items:center;width:100%"><input class="bb-ci" style="font-weight:900;max-width:360px" data-k="${r.id}.d" value="${e(r.d||'')}" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','d',this.value,1)">${(r.tg||[]).map(tagHTML).join('')}</span></td>
+          <td class="n">${money(sum)}</td><td style="text-align:right;white-space:nowrap"><button class="bb-more" aria-label="More" onclick="GroveBB.pop('row:${r.id}',event)">⋯</button><button class="bb-more" style="visibility:visible" aria-label="${shut.has(r.id)?'Expand':'Collapse'}" onclick="GroveBB.shut('${r.id}')">${shut.has(r.id)?'▸':'▾'}</button>${menu&&menu.at==='row:'+r.id?menu.html:''}</td></tr>`;continue}
+      if((r.pr&&shut.has(r.pr))||(R.grp&&shut.has(R.grp)))continue;
+      const fi=R.br&&R.br.length?`<span class="bb-ico">${FR_ICON}<span class="tip">${R.br.map(([n,v])=>v==null?`${e(n)} <b>NEEDS REVIEW</b>`:`${e(n)} ${money(v)}`).join('<br>')}</span></span>`:'';
+      const ti2=R.tags&&R.tags.length?TAG_ICON:'';const isHL=hl&&usesG(r,hl);
+      h+=`<tr class="${isHL?'bb-hl':''}"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td><span class="bb-ico">${fi}${ti2}</span></td>
+        <td class="desc"><span style="display:flex;align-items:center">${inp(r,'d',r.d,'','Description')}${(r.tg||[]).map(tagHTML).join('')}</span></td>
+        <td style="width:70px">${inp(r,'a',r.a,'n',r.u==='%'?'%':'1')}</td><td style="width:84px"><input class="bb-ci" list="bbUnits" data-k="${r.id}.u" value="${e(r.u||'')}" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','u',this.value,1)"></td>
+        <td style="width:56px">${inp(r,'x',r.x,'n','1')}</td><td style="width:104px">${r.u==='%'?`<span class="bb-f" title="Of this person's fee items">${money((R.s||0)/((ev(r.a,g)||100)/100)||0)}</span>`:inp(r,'r',typeof r.r==='number'?money(r.r):r.r,'n','Unpriced')}</td>
+        <td class="n">${R.unp?'':money(R.s)}</td>${V2.efp?`<td class="n">${R.s?pctS(R.fr/R.s*100):''}</td>`:''}${V2.note?`<td>${inp(r,'note',r.note,'','')}</td>`:''}<td class="n" style="font-weight:700">${R.def?`<span title="Deferred · not in total">${money(R.s)}</span>`:money(R.t)}</td>
+        <td style="text-align:right"><button class="bb-more" aria-label="More" onclick="GroveBB.pop('row:${r.id}',event)">⋯</button>${menu&&menu.at==='row:'+r.id?menu.html:''}</td></tr>`}
+    if(!rows.length)h+=`<tr><td colspan="${nc}" style="padding:16px 10px;font-weight:700">${ed?'Hover the header and press + to add items.':'No items yet.'}</td></tr>`;
+    if(addAt&&addAt.acct===a)h+=`<tr><td colspan="${nc}" style="padding:0;border:0">${addPopHTML(ac,rows)}</td></tr>`;
+    h+=`<tr class="bb-tot"><td colspan="${nc-2}" style="background:${ti}">Total ${e(ac.name)}</td><td class="n" style="background:${ti}">${money((X.acc[a]||{}).t)}</td><td style="background:${ti}"></td></tr>`;
+    if((X.acc[a]||{}).def)h+=`<tr><td colspan="${nc-2}" style="font-weight:700">Deferred · not in total</td><td class="n" style="font-weight:700">${money(X.acc[a].def)}</td><td></td></tr>`;
+    h+=`</tbody></table><datalist id="bbUnits">${UNITS.map(u=>`<option>${u}</option>`).join('')}</datalist></div>`;return h}
+
+  // ---------- the "+" pop-up at detail level: built-in items (or a person's phases), new item, group
+  function people(){const h=H(),out=[];try{for(const r of h.all('pp')){const d=r.d||{};if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',kind:'crew',union:d.union||''}))}
+        else if(d.kind==='cast'){const c=(typeof CAST!=='undefined'&&CAST[d.ck])||{};out.push({id:r.id,name:d.name||c.actor||'',role:c.ch||d.role||'',kind:'cast',ck:d.ck,union:d.union||''})}else if(d.role)out.push({id:r.id,name:d.name||'',role:d.role,kind:'dp',union:d.union||''})}}catch(x){}
+    try{for(const k in CAST)if(!out.find(p=>p.kind==='cast'&&String(p.ck)===String(k)))out.push({id:'cast:'+k,name:CAST[k].actor||'',role:CAST[k].ch||'',kind:'cast',ck:k,union:''})}catch(x){}
+    return out.filter(p=>p.name||p.role)}
+  function castDays(ck){try{const E=window._E||evaluate(BOARD);let n=0;for(const d in E.L)if(E.L[d].rows.some(r=>r.t==='STRIP'&&S[r.sc]&&(S[r.sc].cast||[]).map(String).includes(String(ck))))n++;return n||null}catch(x){return null}}
+  function phaseDays(ph,p){const g=G();if(ph==='Shoot')return p&&p.ck!=null?(castDays(p.ck)||'SD'):'SD';if(ph==='Prep')return 'PREP';if(ph==='Wrap')return 'WRAP';if(ph==='Post')return 'POST';if(ph==='Hold')return g.HOLD?'HOLD':'';if(ph==='Fitting')return g.FITD?'FITD':1;if(ph==='Rehearsal')return g.REHD?'REHD':1;if(ph==='Travel Day')return 1;return ''}
+  function addPopHTML(ac,rows){const labor=isLabor(ac);const st=addAt;
+    if(labor&&!st.person){const P=people();const q=(st.q||'').toLowerCase();const L=P.filter(p=>!q||(p.name+' '+p.role).toLowerCase().includes(q));
+      return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:420px"><h4>Who?</h4><input class="bb-fld" style="width:100%" data-k="bbpq" placeholder="Name or role" value="${e(st.q||'')}" oninput="GroveBB.addQ(this.value)"><div class="lst">${L.map(p=>`<button class="it" onclick="GroveBB.addWho('${p.id}')"><b>${e(p.role)}</b>${p.name?' · '+e(p.name):''}</button>`).join('')}${st.q&&!L.length?`<button class="it" onclick="GroveBB.addWho('',GroveBB._q)"><b>${e(st.q)}</b></button>`:''}</div><div class="ft"><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button></div></div>`}
+    if(labor){const p=st.person;const ph=(ac.phases||[]).concat(ac.extras||[]);const have=new Set(rows.filter(r=>r.pr&&r.pr===st.block).map(r=>r.ph));
+      return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:440px"><h4>${e(p.role||'')}${p.name?' · '+e(p.name):''}</h4>
+        <label><input type="checkbox" onchange="GroveBB.addAll(this.checked)"><span>All</span></label>
+        ${ph.map(x=>have.has(x)?`<div class="done"><b>✓</b><span>${e(x)}</span></div>`:`<label><input type="checkbox" ${st.pick.includes(x)?'checked':''} onchange="GroveBB.addPick('${e(x)}',this.checked)"><span>${e(x)}</span><span class="d">${x==='Agent Fee'?'10%':(()=>{const d=phaseDays(x,p);return d===''?'':(typeof d==='number'?d+' day'+(d===1?'':'s'):d)})()}</span></label>`).join('')}
+        <div class="bb-row" style="margin-top:6px"><span class="bb-lbl">Pay</span><button class="bb-btn s ${st.unpaid?'':'k'}" onclick="GroveBB.addPaid(false)">Paid</button><button class="bb-btn s ${st.unpaid?'k':''}" onclick="GroveBB.addPaid(true)">Unpaid</button></div>
+        <div class="ft"><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button><button class="bb-btn s o" onclick="GroveBB.addGo()" ${st.pick.length?'':'disabled'}>Add ${st.pick.length||''}</button></div></div>`}
+    const items=(ac.items||[]).concat((BB().items[ac.code]||[]).map(x=>Object.assign({mine:true},x)));const sch=school();
+    const spec=sch&&ITEMS.productionSpecifics[sch]&&ITEMS.productionSpecifics[sch][ac.code]||[];const all=items.concat(spec);
+    return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:440px"><h4>${e(ac.name)}</h4>${all.length?`<label><input type="checkbox" onchange="GroveBB.addAll(this.checked)"><span>All</span></label>`:''}
+      <div class="lst">${all.map(x=>`<label><input type="checkbox" ${st.pick.includes(x.name)?'checked':''} onchange="GroveBB.addPick(${e(JSON.stringify(x.name))},this.checked)"><span>${e(x.name)}</span><span class="d">${e(x.unit||'')}${x.group?' · group':''}</span></label>`).join('')}</div>
+      <input class="bb-fld" style="width:100%;margin-top:6px" data-k="bbnew" placeholder="New item" value="${e(st.q||'')}" oninput="GroveBB.addQ(this.value,1)" onkeydown="if(event.key==='Enter')GroveBB.addGo()">
+      <div class="ft"><button class="bb-btn s" onclick="GroveBB.addGroup()">Group</button><span style="flex:1"></span><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button><button class="bb-btn s o" onclick="GroveBB.addGo()" ${st.pick.length||st.q?'':'disabled'}>Add ${st.pick.length+(st.q?1:0)||''}</button></div></div>`}
+
+  // ---------- side panel: Globals | Fringes
+  function sideHTML(){const b=BB(),g=G(),q=pq.trim().toLowerCase(),ed=canEdit();
+    let h=`<aside class="bb-side"><div class="hd"><button class="bb-btn s ${ptab==='Globals'?'on':''}" onclick="GroveBB.ptab('Globals')">Globals</button><button class="bb-btn s ${ptab==='Fringes'?'on':''}" onclick="GroveBB.ptab('Fringes')">Fringes</button><button class="bb-btn s x" aria-label="Close panel" onclick="GroveBB.panel()">✕</button></div>
+      <div style="padding:8px 10px"><input type="search" class="bb-fld" style="width:100%" placeholder="Search" data-k="bbps" value="${e(pq)}" oninput="GroveBB.pq(this.value)"></div>`;
+    if(ptab==='Globals'){const open=new Set(b.gopen||['Schedule']);let first=true;
+      for(const {g:grp,rows,spec} of gDefs()){if(spec&&first){h+=`<div class="sl bb-lbl">Production Specifics</div>`;first=false}
+        const R=rows.filter(([c,n])=>!q||(c+' '+n).toLowerCase().includes(q));if(!R.length)continue;const summ=gSum(grp,g);
+        h+=`<details ${q||open.has(grp)?'open':''} ontoggle="GroveBB.gopen('${e(grp)}',this.open)"><summary><span class="car">${q||open.has(grp)?'▾':'▸'}</span><b>${e(grp)}</b><span class="c">${e(summ)}</span></summary><table><colgroup><col style="width:52px"><col><col style="width:88px"><col style="width:64px"></colgroup>`+
+          R.map(([c,n,f,s])=>{const isD=derived.has(c);const v=g[c];return `<tr class="${hl===c?'on':''}"><td class="cd" style="width:52px" onclick="GroveBB.hl('${c}')" title="Show the lines that use ${c}">${c}</td><td>${e(n)}</td><td class="bb-f">${f?e(f):s?`<span class="bb-src">${e(s.toUpperCase())}</span>`:''}</td><td style="text-align:right">${isD?`<b>${v==null?'':+v}</b>`:`<input class="bb-fld" data-k="g.${c}" value="${b.g[c]!=null?e(b.g[c]):v!=null?e(v):''}" ${ed?'':'disabled'} oninput="GroveBB.gset('${c}',this.value)">`}</td></tr>`}).join('')+`</table></details>`}}
+    else{const y=payYear();h+=`<div class="sl"><span class="bb-lbl">Pay year</span> <input class="bb-fld" style="width:70px" data-k="py" value="${y}" ${ed?'':'disabled'} onchange="GroveBB.py(this.value)"></div>`;
+      for(const r of (RATES?RATES.rates:[]).filter(r=>r.kind==='fringe'&&(!q||r.name.toLowerCase().includes(q)))){const v=rate(r.id,y)||{};
+        h+=`<details open><summary><span class="car">▾</span><b>${e(r.name)}</b><span class="c">${v.review?'<span class="bb-badge">REVIEW</span>':''}</span></summary><table><tr><td>Rate %</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.pct" value="${v.pct??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','pct',this.value)"></td></tr>${r.noCutoff?'':`<tr><td>Cutoff ${y}</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.cutoff" value="${v.cutoff??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','cutoff',this.value)"></td></tr>`}</table></details>`}
+      h+=`<div class="sl bb-lbl">Packages</div><table>${pkgs().map(p=>{const L=frList(p.id);return `<tr><td><b>${e(p.name)}</b></td><td class="bb-f" style="text-align:right">${L.length?L.map(f=>e(f.name)).join(' · ')+' · '+pctS(L.reduce((s,f)=>s+f.pct,0)):'0%'}</td></tr>`}).join('')}</table>`}
+    return h+`</aside>`}
+  function gSum(grp,g){const f=(c,w)=>g[c]!=null?`${+g[c]} ${w}`:'';const pick={Schedule:[f('SD','shoot days'),f('POST','post wks')],Cast:[f('PRIN','principal'),f('BG','BG/day')],Crew:[f('CREWP','paid'),f('CREWU','unpaid')],Locations:[f('LOCS','locations'),f('PARK','parking days')],'Meals & Transport':[f('FED','fed / day')],Rentals:[f('RW','wk'),f('RBD','days / wk')],
+      'SAG-AFTRA':[(AGS.find(a=>a[0]===agreement())||[,''])[1]],'New York · NYC':[g.MINW!=null?'Min wage '+money(g.MINW):''],NYU:[]}[grp]||[];return pick.filter(Boolean).join(' · ')}
+
+  // ---------- compare two versions
+  function cmpHTML(){const b=BB();const other=b.vers.find(v=>v.id===cmp)||b.vers.find(v=>v.id!==b.cv);if(!other)return `<div class="bb-card" style="padding:12px 16px;font-weight:700">Make a second version to compare.</div>`;
+    const A=calc(LN(other.id)),B=calc(),C=chart();const rows=Object.keys(C).filter(c=>(A.cat[c]&&A.cat[c].t)||(B.cat[c]&&B.cat[c].t));
+    const d=(x,y)=>{const v=y-x;return v?`<span class="${v>0?'up':'dn'}">${v>0?'+':'−'}${money(Math.abs(v)).replace('$','$')}</span>`:''};
+    return `<div class="bb-card bb-cmp" style="padding:10px 14px"><div class="bb-bar" style="margin-bottom:6px"><span class="bb-lbl">Compare</span><select class="bb-fld" onchange="GroveBB.cmpWith(this.value)">${b.vers.filter(v=>v.id!==b.cv).map(v=>`<option value="${v.id}" ${v.id===other.id?'selected':''}>${e(v.name)}</option>`).join('')}</select><span>with ${e((b.vers.find(v=>v.id===b.cv)||{}).name||'')}</span></div>
+      <table class="bb-t"><tbody>${rows.map(c=>`<tr><td style="font-weight:900;width:70px">${c}</td><td>${e(C[c].name)}</td><td class="n">${money((A.cat[c]||{}).t)}</td><td class="n">${money((B.cat[c]||{}).t)}</td><td class="n">${d((A.cat[c]||{}).t||0,(B.cat[c]||{}).t||0)}</td></tr>`).join('')}
+      <tr class="bb-tot"><td></td><td>Grand Total</td><td class="n">${money(A.total)}</td><td class="n">${money(B.total)}</td><td class="n">${d(A.total,B.total)}</td></tr></tbody></table></div>`}
+
+  // ---------- first open (34): optional; skip opens a blank budget on her chart
+  function firstHTML(){const b=BB(),s=b.setup,g=G(),ed=canEdit();const X=calc();const ty=s.type||(school()?'student':'');
+    const hasSched=typeof DAYS!=='undefined'&&Object.keys(S||{}).length&&Object.keys(DAYS||{}).length;const sc=hasSched?schedFacts():null;
+    const C=chart();const deps=Object.values(C).filter(c=>Object.values(c.acc).some(isLabor)||['3400'].includes(c.code));const D=s.dep||{};
+    const typeB=(k,t,sub)=>`<button class="${ty===k?'on':''}" onclick="GroveBB.fo('type','${k}')" ${ed?'':'disabled'}><b>${t}</b>${sub}</button>`;
+    const nP=Object.values(D).reduce((a,d)=>a+Object.values(d.r||{}).reduce((x,r)=>x+(+r.p||0),0),0),nU=Object.values(D).reduce((a,d)=>a+Object.values(d.r||{}).reduce((x,r)=>x+(+r.u||0),0),0);
+    return `<div class="bb-bar"><h1 class="bb-h1">Set up the budget</h1><div class="r"><button class="bb-btn" onclick="GroveBB.fo('skip')" ${ed?'':'disabled'}>Skip · blank budget</button></div></div><div class="bb-fo"><div>
+      <details open><summary><span class="n">1</span><b>Production type</b><span class="v">${e({short:'Short',student:'Student Short',feature:'Feature',custom:'Custom',copy:'From another budget'}[ty]||'')}</span></summary><div class="in"><div class="bb-types">
+        ${typeB('short','Short','Standard chart')}${typeB('student','Student Short',school()?e(school())+' · from settings':'School production')}${typeB('feature','Feature','Full chart')}${typeB('custom','Custom','Blank, full chart')}${typeB('copy','From another budget','Copies structure')}</div>
+        ${ty==='student'?`<div class="bb-row"><label>School<select class="bb-fld" onchange="GroveBB.fo('school',this.value)" ${ed?'':'disabled'}><option value="NYU" ${school()==='NYU'?'selected':''}>NYU</option></select></label></div>`:''}</div></details>
+      <details open><summary><span class="n">2</span><b>Schedule</b><span class="v">${hasSched?'Schedule':''}</span></summary><div class="in">${hasSched?`<div class="bb-row"><button class="bb-btn ${s.sched==='in'?'k':''}" onclick="GroveBB.fo('sched','in')" ${ed?'':'disabled'}>Bring in Schedule</button><button class="bb-btn ${s.sched==='type'?'k':''}" onclick="GroveBB.fo('sched','type')" ${ed?'':'disabled'}>Type instead</button></div>
+        <div class="bb-row">${[['Shoot days',sc.SD],['Night',sc.NIGHT],['Exterior',sc.EXT],['Company moves',sc.MOVES],['Cast',sc.PRIN]].map(([l,v])=>`<span><span class="bb-lbl">${l}</span> <b>${v}</b></span>`).join('')}</div>`:`<div class="bb-f">No Schedule yet. Type the shoot days below.</div>`}</div></details>
+      <details open><summary><span class="n">3</span><b>Details</b></summary><div class="in"><div class="bb-row">
+        <label>Shoot days<input class="bb-fld" style="width:80px" data-k="fo.sd" value="${g.SD??''}" ${ed?'':'disabled'} oninput="GroveBB.gset('SD',this.value)"></label>
+        <label>Cap<input class="bb-fld" style="width:130px" data-k="fo.cap" placeholder="Optional" value="${e(s.cap??'')}" ${ed?'':'disabled'} oninput="GroveBB.fo('cap',this.value)"></label>
+        <label>Shoot places<span style="font-weight:400;padding:6px 0">${places().map(p=>e([p.city,p.state||p.country].filter(Boolean).join(', '))).join(' · ')||'—'} <a style="color:#bd5103;font-weight:900;cursor:pointer" onclick="GroveTeam.settings()">+ Place</a></span></label></div>
+        <div class="bb-row"><label>Theme color<span class="bb-sw">${THEMES.map(c=>`<button style="background:${c}" class="${theme()===c?'on':''}" aria-label="Theme ${c}" onclick="GroveBB.fo('theme','${c}')" ${ed?'':'disabled'}></button>`).join('')}</span></label></div>
+        <div><span class="bb-lbl">Guilds &amp; unions</span><div class="bb-row" style="margin-top:6px">
+          <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${agreement()||s.sagOn?'checked':''} onchange="GroveBB.fo('sag',this.checked)" ${ed?'':'disabled'}><b>SAG-AFTRA</b></label>
+          ${agreement()||s.sagOn?`<select class="bb-fld" onchange="GroveBB.fo('ag',this.value)" ${ed?'':'disabled'}><option value="">Agreement…</option>${AGS.map(([k,n])=>`<option value="${k}" ${agreement()===k?'selected':''}>${n}${SAG&&SAG.rules[k]&&SAG.rules[k].budget_max?' · up to '+money(SAG.rules[k].budget_max).replace('.00',''):''}</option>`).join('')}</select>`:''}
+          ${['DGA','WGA','IATSE','Teamsters'].map(u=>`<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${(s.unions||[]).includes(u)?'checked':''} onchange="GroveBB.fo('union','${u}',this.checked)" ${ed?'':'disabled'}><b>${u}</b></label>`).join('')}</div></div></div></details>
+      <details ${s.adv?'open':''} ontoggle="GroveBB.fo('adv',this.open,1)"><summary><span class="n"></span><b>Advanced · optional</b><span class="v">Departments ${nP} paid · ${nU} unpaid</span></summary><div class="in"><div class="bb-deps">
+        ${deps.map(c=>{const d=D[c.code]||{};const roles=Object.values(c.acc).filter(isLabor).slice(0,6);const tier=b.tier[c.code]||defTier(c.code);
+          return `<div class="bb-dep"><div class="t"><b>${c.code}</b><b>${e(c.name)}</b><button class="bb-tier ${tier}" onclick="GroveBB.tier('${c.code}')" ${ed?'':'disabled'}>${tier.toUpperCase()}</button></div>
+            ${roles.length?`<table><tr><th></th><th>Paid</th><th>Unpaid</th></tr>${roles.map(r=>{const v=(d.r||{})[r.code]||{};return `<tr><td>${e(r.name)}</td><td><input class="bb-fld" data-k="dp.${r.code}.p" value="${v.p||''}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','${r.code}','p',this.value)"></td><td><input class="bb-fld" data-k="dp.${r.code}.u" value="${v.u||''}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','${r.code}','u',this.value)"></td></tr>`}).join('')}</table>`:''}
+            ${c.code==='1400'?'':`<label class="bb-f" style="display:flex;gap:8px;align-items:center">Allow<input class="bb-fld" style="width:110px" data-k="dp.${c.code}.allow" placeholder="Unpriced" value="${e(d.allow??'')}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','','allow',this.value)"></label>`}</div>`}).join('')}</div></div></details></div>
+      <aside class="bb-aside"><span class="bb-lbl">First estimate</span><span class="big">${money(firstEst(X))}</span>${num(s.cap)!=null?`<div class="ln"><span>Cap</span><b>${money(num(s.cap))}</b></div>`:''}<div class="ln"><span>Contingency</span><b>${pctS(b.cont)}</b></div>
+        <button class="bb-btn o" onclick="GroveBB.fo('start')" ${ed?'':'disabled'}>Start budgeting</button></aside></div>`}
+  function defTier(c){return ['1400','2600','2900','3400'].includes(c)?'Protect':['2800','4000'].includes(c)?'Skim':'Flex'}
+  function firstEst(X){const b=BB(),D=b.setup.dep||{};let t=0;for(const c in D)t+=num(D[c].allow)||0;return Math.round(t*(1+(+b.cont||0)/100)*100)/100}
+  function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVES:0,PRIN:0};try{const E=window._E||evaluate(BOARD);const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
+      for(const d of days){const st=E.L[d].rows.filter(r=>r.t==='STRIP').map(r=>S[r.sc]).filter(Boolean);if(st.some(s=>/NIGHT/i.test(s.dn||'')))o.NIGHT++;if(st.some(s=>/EXT/i.test(s.ie||'')))o.EXT++;
+        const locs=new Set(st.map(s=>s.loc).filter(Boolean));o.MOVES+=Math.max(0,locs.size-1);st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}o.PRIN=cast.size}catch(x){}return o}
+  function start(){mutBB(b=>{const s=b.setup;s.done=true;if(s.sched==='in'){const f=schedFacts();for(const k in f)b.g[k]=f[k]}
+      const L=LN(b.cv);const C=chart();const D=s.dep||{};const nyu=(S0().school||(s.type==='student'?'NYU':''))==='NYU';
+      for(const c in D){const d=D[c];for(const [code,v] of Object.entries(d.r||{})){const ac=acctOf(code);if(!ac)continue;const rows=L.A[code]=L.A[code]||[];
+          const one=(paid,i)=>{const pid=nid();const castA=ac.labor==='cast';rows.push({id:pid,k:'person',d:`${ac.name} ${i}`,f:paid?(castA&&agreement()?'sag':'crew-nu'):(nyu?'school':'loanout'),tg:paid&&nyu&&!castA?['OUTSIDE CREW']:castA&&agreement()==='STUDENT'?['DEFERRED','SAG-AFTRA']:[]});
+            rows.push({id:nid(),k:'line',pr:pid,ph:'Shoot',d:'Shoot',a:'SD',u:'Days',x:1,r:paid?'':0})};
+          for(let i=1;i<=(+v.p||0);i++)one(true,i);for(let i=1;i<=(+v.u||0);i++)one(false,(+v.p||0)+i)}
+        const al=num(d.allow);if(al!=null){const tgt=Object.values((C[c]||{}).acc||{}).find(a=>!isLabor(a));if(tgt){(L.A[tgt.code]=L.A[tgt.code]||[]).unshift({id:nid(),k:'line',d:(C[c]||{}).name||'Allowance',a:1,u:'Allow',x:1,r:al})}}}
+      H().sensPut('bbl~'+b.cv,'money',L)})}
+
+  // ---------- pop-ups (assumptions, view, row menu, show hidden)
+  function popAt(at,html,ev){menu={at,html:`<div class="bb-pop" style="${at==='bar'?'right:0;top:34px':at.startsWith('row:')?'right:0;top:24px':'left:0;top:30px'}" onclick="event.stopPropagation()">${html}</div>`};rerender()}
+  function pop(k,ev){if(ev)ev.stopPropagation();if(menu&&menu.k===k){menu=null;rerender();return}const b=BB(),C=chart(),L=LN();
+    if(k==='as'){const ag=(AGS.find(a=>a[0]===agreement())||[,''])[1];popAt('bar',`<h4>Assumptions</h4><div class="bb-f" style="line-height:1.9">
+      <div><span class="bb-lbl">Shoot places</span> ${e(places().map(p=>[p.city,p.state||p.country].filter(Boolean).join(', ')).join(' · ')||'—')}</div>
+      <div><span class="bb-lbl">School</span> ${e(school()||'—')}</div><div><span class="bb-lbl">SAG-AFTRA</span> ${e(ag||'—')}</div>
+      <div><span class="bb-lbl">Unions</span> ${e((b.setup.unions||[]).join(' · ')||'—')}</div><div><span class="bb-lbl">Pay year</span> ${payYear()}</div>
+      <div><span class="bb-lbl">Contingency</span> ${pctS(b.cont)}</div></div>`)}
+    else if(k==='view')popAt('bar',`<h4>Columns</h4><label><input type="checkbox" ${view.efp?'checked':''} onchange="GroveBB.view('efp',this.checked)"><span>Fringe %</span></label><label><input type="checkbox" ${view.note?'checked':''} onchange="GroveBB.view('note',this.checked)"><span>Note</span></label>`);
+    else if(k==='showcat')popAt('showcat',`<div class="lst">${Object.values(C).filter(c=>!catInUse(c.code,C,L)).map(c=>`<button class="it" onclick="GroveBB.show('cat','${c.code}')"><b>${c.code}</b> ${e(c.name)}</button>`).join('')}</div>`);
+    else if(k==='showacct')popAt('showacct',`<div class="lst">${Object.values(C[cur].acc).filter(a=>!inUse(a.code,L,a)).map(a=>`<button class="it" onclick="GroveBB.show('acct','${a.code}')"><b>${a.code}</b> ${e(a.name)}</button>`).join('')}</div>`);
+    else if(k.startsWith('row:')){const id=k.slice(4);const r=(L.A[curA]||[]).find(x=>x.id===id);if(!r)return;const tg=r.tg||[];
+      popAt(k,`<h4>${e(r.d||'Item')}</h4><div class="bb-lbl">Tags</div>${['DEFERRED','SAG-AFTRA','OUTSIDE CREW','IN-KIND'].concat((b.tags||[])).map(t=>`<label><input type="checkbox" ${tg.includes(t)?'checked':''} onchange="GroveBB.tag('${id}',${e(JSON.stringify(t))},this.checked)"><span>${tagHTML(t)}</span></label>`).join('')}
+        <input class="bb-fld" style="width:100%" placeholder="New tag" onkeydown="if(event.key==='Enter'){GroveBB.tag('${id}',this.value.toUpperCase(),true,1)}">
+        ${r.k!=='group'?`<div class="bb-lbl" style="margin-top:8px">Fringes</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','f',this.value,1)"><option value="">${r.k==='line'&&r.pr?'Same as person':'None'}</option>${pkgs().map(p=>`<option value="${p.id}" ${r.f===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</select>`:''}
+        <div class="ft"><button class="bb-btn s" onclick="GroveBB.del('${id}')">Delete</button></div>`)}
+    menu.k=k}
+
+  // ---------- open: the tool takes over the page
+  {const _r=render;render=function(){_r();if(typeof PROD==='undefined'||!PROD)return;const on=window.GroveBoard&&GroveBoard.tool()==='budget';document.body.classList.toggle('bbmode',!!on);if(!on)return;addCss();
+    const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render2());if(!ITEMS)load();
+    panelOff();render2()}}
+  function panelOff(){const p=document.getElementById('panel');if(p)p.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML=''}
+  document.addEventListener('click',ev=>{if(menu&&!ev.target.closest('.bb-pop')){menu=null;render2()}});
+
+  let dragId=null,gT=null,cT=null;
+  const api={
+    tab(t){tab=t;menu=null;addAt=null;if(window.GroveBBSetup&&GroveBBSetup.onTab)GroveBBSetup.onTab(t);render2()},
+    lvl(l,c){lvl=l;if(l==='cat')cur=c;if(l==='acct'){curA=c;const a=acctOf(c);if(a)cur=a.cat}addAt=null;menu=null;render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
+    panel(){panel=!panel;render2()},ptab(t){ptab=t;render2()},pq(v){pq=v;render2()},hl(c){hl=hl===c?null:c;render2()},
+    gopen(g,o){const b=BB();const s=new Set(b.gopen||['Schedule']);if(o)s.add(g);else s.delete(g);if(canEdit()){b.gopen=[...s];saveBB(b)}},
+    gset(c,v){clearTimeout(gT);const b=BB();if(String(v).trim()==='')delete b.g[c];else{const n=num(v);if(n==null)return;b.g[c]=n}if(!canEdit())return;saveBB(b);gT=setTimeout(render2,250)},
+    fset(id,k,v){const b=BB();const y=payYear();b.fr[id]=b.fr[id]||{};b.fr[id][y]=Object.assign({},b.fr[id][y]||{});const n=num(v);if(n==null)delete b.fr[id][y][k];else b.fr[id][y][k]=n;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,250)},
+    py(v){mutBB(b=>{const n=+v;if(!n||n<2000||n>2100)return false;b.setup.py=n},1)},
+    view(k,on){view[k]=on;try{localStorage.setItem('g.bbview',JSON.stringify(view))}catch(x){}menu=null;render2()},
+    pop,
+    ver(v){if(v==='+'){const nm=prompt('Name this version','Prelim v'+(BB().vers.length+1));if(!nm){render2();return}
+        mutBB(b=>{const id='v'+nid();const L=LN(b.cv);b.vers.push({id,name:nm.slice(0,60),at:Date.now()});H().sensPut('bbl~'+id,'money',L);b.cv=id},1);return}
+      mutBB(b=>{b.cv=v},1)},
+    lock(){mutBB(b=>{const x=b.vers.find(z=>z.id===b.cv);if(x)x.locked=!x.locked},1)},
+    cmp(){cmp=cmp?null:((BB().vers.find(v=>v.id!==BB().cv)||{}).id||'none');render2()},cmpWith(v){cmp=v;render2()},
+    show(k,c){mutBB(b=>{if(k==='cat'){b.chart.cats[c]=Object.assign({},b.chart.cats[c],{show:true,hide:false})}else b.chart.accts[c]=Object.assign({},b.chart.accts[c],{show:true,hide:false})},1);menu=null},
+    cell(id,f,v,commit){const L=LN(),rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return;
+      if(['a','x','r'].includes(f)){const s=String(v).trim();r[f]=s===''?'':(num(s)!=null&&/^[$\d.,\s-]+$/.test(s)?num(s):s.toUpperCase())}else r[f]=v;
+      if(f==='u'&&v==='Allow'&&(r.a===''||r.a==null))r.a=1;
+      if(!canEdit()||locked())return;H().sensPut('bbl~'+V(),'money',L);clearTimeout(cT);if(commit)render2();else cT=setTimeout(render2,300)},
+    tag(id,t,on,clear){t=String(t||'').trim().toUpperCase();if(!t)return;mutL(L=>{const r=(L.A[curA]||[]).find(x=>x.id===id);if(!r)return false;const s=new Set(r.tg||[]);on?s.add(t):s.delete(t);r.tg=[...s]},1);
+      if(clear){mutBB(b=>{b.tags=b.tags||[];if(!b.tags.includes(t)&&!TAGC[t])b.tags.push(t)},1)}menu=null;render2()},
+    del(id){mutL(L=>{const rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return false;L.A[curA]=rows.filter(x=>x.id!==id&&!(r.k==='person'&&x.pr===id))},1);menu=null;render2()},
+    shut(id){mutBB(b=>{const s=new Set(b.shut||[]);s.has(id)?s.delete(id):s.add(id);b.shut=[...s]},1)},
+    drag(id){dragId=id},drop(id){if(!dragId||dragId===id)return;const a=dragId;dragId=null;mutL(L=>{const rows=L.A[curA]||[];const i=rows.findIndex(x=>x.id===a);if(i<0)return false;const mv=rows[i];
+      const blk=mv.k==='person'?rows.filter(x=>x.pr===mv.id):[];const rest=rows.filter(x=>x!==mv&&!blk.includes(x));const j=rest.findIndex(x=>x.id===id);const tgt=rest[j];
+      if(mv.k==='line'){mv.pr=tgt.k==='person'?tgt.id:tgt.pr||null}rest.splice(j+1,0,mv,...blk);L.A[curA]=rest},1)},
+    // adding
+    add(where,arg,ev){if(where==='cat'||where==='acct'||where==='acct0'){menu=null;if(where==='cat'){popAt('showcat',`<button class="it" onclick="GroveBB.addCat('${arg}')"><b>Category</b></button><button class="it" onclick="GroveBB.addAcct('${arg}',1)"><b>Account</b></button>`);menu.k='showcat';return}
+        api.addAcct(arg,0);return}
+      const ac=acctOf(curA);addAt={acct:curA,after:arg,pick:[],q:'',person:null,unpaid:false};render2();setTimeout(()=>{const i=document.querySelector('[data-k="bbpq"],[data-k="bbnew"]');if(i)i.focus()},20)},
+    addCat(after){const b=BB(),C=chart();let code=+after+100;while(C[code])code+=10;const nm=prompt('Category name','');if(!nm)return;mutBB(b=>{b.chart.cats[code]={name:nm.slice(0,60),added:true,show:true}},1);menu=null},
+    addAcct(after,top){const C=chart();const cat=top?after:(acctOf(after)||{}).cat||after;const used=Object.keys(C[cat].acc).map(Number);let code=top?Math.max(...used.concat(+cat))+1:+after+1;while(used.includes(code))code++;
+      const nm=prompt('Account name','');if(!nm)return;mutBB(b=>{b.chart.accts[code]={name:nm.slice(0,60),cat,added:true,show:true}},1);menu=null;if(top){lvl='cat';cur=cat}},
+    addQ(v,isNew){addAt.q=v;api._q=v;render2()},_q:'',
+    addWho(pid,typed){const P=people();const p=pid?P.find(x=>x.id===pid):{id:'',name:typed||'',role:typed||'',kind:'crew'};const ac=acctOf(curA);const L=LN();const ex=(L.A[curA]||[]).find(r=>r.k==='person'&&pid&&r.pid===pid);
+      addAt.person=p;addAt.block=ex?ex.id:null;addAt.pick=[];addAt.unpaid=false;render2()},
+    addPick(x,on){const s=new Set(addAt.pick);on?s.add(x):s.delete(x);addAt.pick=[...s];render2()},
+    addAll(on){const ac=acctOf(curA);if(isLabor(ac)){const L=LN();const have=new Set((L.A[curA]||[]).filter(r=>r.pr&&r.pr===addAt.block).map(r=>r.ph));addAt.pick=on?(ac.phases||[]).concat(ac.extras||[]).filter(x=>!have.has(x)):[]}
+      else{const sch=school();const spec=sch&&ITEMS.productionSpecifics[sch]&&ITEMS.productionSpecifics[sch][curA]||[];addAt.pick=on?(ac.items||[]).concat(BB().items[curA]||[]).concat(spec).map(x=>x.name):[]}render2()},
+    addPaid(u){addAt.unpaid=u;render2()},addCancel(){addAt=null;render2()},
+    addGroup(){const nm=(addAt.q||'').trim()||prompt('Group name','');if(!nm)return;mutL(L=>{const rows=L.A[curA]=L.A[curA]||[];const i=rows.findIndex(x=>x.id===addAt.after);rows.splice(i+1,0,{id:nid(),k:'group',d:nm});addAt=null},1)},
+    addGo(){const ac=acctOf(curA);const st=addAt;if(!st)return;const g=G();
+      mutL(L=>{const rows=L.A[curA]=L.A[curA]||[];let i=st.after?rows.findIndex(x=>x.id===st.after):-1;const ins=[];
+        if(isLabor(ac)){const p=st.person;const nyu=school()==='NYU';const castA=ac.labor==='cast';const sagM=castA&&agreement()&&/SAG-AFTRA Member/i.test(p.union||'');let blk=st.block;
+          if(!blk){blk=nid();ins.push({id:blk,k:'person',pid:p.id||'',d:[p.role,p.name].filter(Boolean).join(' · '),f:st.unpaid?(nyu?'school':'loanout'):(sagM?'sag':ac.package||(ac.labor==='bg'?'bg-nu':'crew-nu')),
+            tg:st.unpaid?[]:(sagM&&agreement()==='STUDENT'?['DEFERRED','SAG-AFTRA']:sagM?['SAG-AFTRA']:nyu&&!castA?['OUTSIDE CREW']:[])})}
+          for(const ph of st.pick){const isW=ph==='Post';const d=phaseDays(ph,p);
+            ins.push(ph==='Agent Fee'?{id:nid(),k:'line',pr:blk,ph,d:ph,a:10,u:'%',x:'',r:''}:{id:nid(),k:'line',pr:blk,ph,d:ph,a:d===''?'':d,u:ph==='Kit Rental'?'Days':isW?'Weeks':'Days',x:ph==='6th Day'?1.5:1,r:st.unpaid?0:''})}
+          if(st.block){const last=rows.map((r,k)=>r.pr===blk||r.id===blk?k:-1).filter(k=>k>=0).pop();i=last}}
+        else{const sch=school();const spec=sch&&ITEMS.productionSpecifics[sch]&&ITEMS.productionSpecifics[sch][curA]||[];const all=(ac.items||[]).concat(BB().items[curA]||[]).concat(spec);
+          for(const nm of st.pick){const it=all.find(x=>x.name===nm)||{name:nm};if(it.group){const gid=nid();ins.push({id:gid,k:'group',d:it.name});for(const s of it.items||[])ins.push({id:nid(),k:'line',d:s.name,a:s.qty||'',u:s.unit||'',x:1,r:s.rate??''})}
+            else ins.push({id:nid(),k:'line',d:it.name,a:it.qty||(it.unit==='Allow'?1:''),u:it.unit||'',x:1,r:it.rate??''})}
+          const q=(st.q||'').trim();if(q){const m=all.find(x=>x.name.toLowerCase()===q.toLowerCase());ins.push({id:nid(),k:'line',d:m?m.name:q,a:m&&m.unit==='Allow'?1:'',u:m?m.unit||'':'',x:1,r:''})}}
+        rows.splice(i+1,0,...ins);addAt=null},1)},
+    // first open
+    fo(k,v,x){if(k==='adv'){if(!canEdit())return;const b=BB();b.setup.adv=v;saveBB(b);return}
+      if(k==='skip'){mutBB(b=>{b.setup.done=true;b.setup.skipped=true},1);return}
+      if(k==='start'){start();return}
+      if(k==='cap'){const b=BB();b.setup.cap=num(v);if(String(v).trim()==='')delete b.setup.cap;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300);return}
+      if(k==='union'){mutBB(b=>{const s=new Set(b.setup.unions||[]);x?s.add(v):s.delete(v);b.setup.unions=[...s]},1);return}
+      if(k==='sag'){mutBB(b=>{b.setup.sagOn=v;if(!v){b.setup.ag=null;if(H().isOwner())H().update({settings:Object.assign({},S0(),{agreement:null})})}},1);return}
+      if(k==='ag'){mutBB(b=>{b.setup.ag=v||null},1);if(H().isOwner())H().update({settings:Object.assign({},S0(),{agreement:v||null})});return}
+      if(k==='school'||(k==='type'&&v==='student')){if(H().isOwner())H().update({settings:Object.assign({},S0(),{school:k==='school'?v:'NYU'})})}
+      if(k==='type'&&v!=='student'&&S0().school&&H().isOwner())H().update({settings:Object.assign({},S0(),{school:null})});
+      mutBB(b=>{b.setup[k==='school'?'school':k]=v},1)},
+    tier(c){mutBB(b=>{const o=['Protect','Flex','Skim'];const t=b.tier[c]||defTier(c);b.tier[c]=o[(o.indexOf(t)+1)%3]},1)},
+    dep(c,role,f,v){const b=BB();const D=b.setup.dep=b.setup.dep||{};const d=D[c]=D[c]||{r:{}};if(f==='allow'){const n=num(v);if(String(v).trim()==='')delete d.allow;else if(n!=null)d.allow=n}else{d.r[role]=Object.assign({},d.r[role]||{},{[f]:Math.max(0,parseInt(v)||0)})}
+      if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
+    // for other parts of Budget & Books
+    BB,LN,calc,chart,acctOf,G,ev,rate,payYear,school,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
+    get tab_(){return tab},go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
+  window.GroveBB=api;
+  load();
+})();
