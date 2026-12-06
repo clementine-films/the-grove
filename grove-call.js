@@ -149,21 +149,23 @@
     return {[P_+'Call']:clk(x.call),[P_+'Hair / makeup']:clk(x.hmu),[P_+'On set']:clk(x.onset),[P_+'Report to']:x.rep==='meet'?'Crew Meet':'Set'}}
   function sheetLines(M,rc){const o=Object.assign({},dayLines(M));
     if(rc.sheet==='Master'){M.cast.forEach(x=>Object.assign(o,personLines(x)));M.dps.forEach(x=>Object.assign(o,personLines(x)));Object.assign(o,personLines(rc.x,'crew'))}
-    else Object.assign(o,personLines(rc.x,rc.sheet==='Crew'?'crew':'cast'));return o}
+    else Object.assign(o,personLines(rc.x,rc.sheet==='Crew'?'crew':'cast'));
+    if(window.GroveRemind)Object.assign(o,GroveRemind.lines(M,rc));return o}
   const fieldOf=k=>k.startsWith('P:')?k.split(':').slice(2).join(':'):k;
   const personOf=k=>k.startsWith('P:')?k.split(':')[1]:null;
 
   // ---------- what changed since each person's sheet was sent
   function diffs(M){const c=M.c;const R=recipients(M);const byId=Object.fromEntries(R.map(r=>[r.id,r]));const items={};const gone=[];
     for(const pid in c.sent){const s=c.sent[pid];const rc=byId[pid];if(!rc){gone.push(pid);continue}const now=sheetLines(M,rc);const was=s.snap||{};
-      for(const k of new Set([...Object.keys(was),...Object.keys(now)])){if(k in now&&!(k in was)&&!/^Sc /.test(k))continue;const A=was[k]??'',B=now[k]??'';if(A===B)continue;
+      for(const k of new Set([...Object.keys(was),...Object.keys(now)])){if(k==='_R')continue;if(k in now&&!(k in was)&&!/^Sc /.test(k)&&!(/^R:/.test(k)&&'_R' in was))continue;if(/^R:/.test(k)&&!('_R' in was))continue;const A=was[k]??'',B=now[k]??'';if(A===B)continue;
         const it=items[k]||(items[k]={k,was:A,now:B,ppl:[]});it.ppl.push(pid)}}
     return {items:Object.values(items),gone,R}}
   // grouped into the cards shown under CHANGED SINCE SENT
   function groups(M){const {items,gone,R}=diffs(M);const out=[];const nm=id=>{const r=R.find(x=>x.id===id);return r?r.name:''};
     const TIMES=['On-set crew call','Shooting call','Meal','Est. wrap'];const sched=items.filter(x=>TIMES.includes(x.k)||/^Sc /.test(x.k)||M.rows.some(r=>r.kind!=='SCENE'&&r.label===x.k));
     const per={};items.filter(x=>x.k.startsWith('P:')).forEach(x=>{const id=personOf(x.k);(per[id]=per[id]||[]).push(x)});
-    items.filter(x=>!x.k.startsWith('P:')&&!sched.includes(x)).forEach(x=>out.push({key:'d:'+x.k,kind:'day',x,ppl:x.ppl}));
+    const rem=items.filter(x=>x.k.startsWith('R:'));if(rem.length)out.push({key:'rem',kind:'rem',xs:rem,ppl:[...new Set(rem.flatMap(x=>x.ppl))]});
+    items.filter(x=>!x.k.startsWith('P:')&&!x.k.startsWith('R:')&&!sched.includes(x)).forEach(x=>out.push({key:'d:'+x.k,kind:'day',x,ppl:x.ppl}));
     if(sched.length)out.push({key:'sched',kind:'sched',xs:sched,ppl:[...new Set(sched.flatMap(x=>x.ppl))]});
     const dayCh=k=>items.find(x=>x.k===k);const follows=(x)=>{const f=fieldOf(x.k);const ds=f==='Call'?[dayCh('Crew call'),dayCh('On-set crew call')]:f==='Wrap'?[dayCh('Est. wrap')]:[];return ds.some(d=>d&&d.was===x.was&&d.now===x.now)};
     for(const id in per){const xs=per[id].filter(x=>!follows(x));if(xs.length)out.push({key:'p:'+id,kind:'person',id,name:nm(id),xs,ppl:[...new Set(xs.flatMap(x=>x.ppl))]})}
@@ -337,7 +339,8 @@
       <label class="cs-f"><span>SUNRISE · SUNSET</span><input class="${c.sunO?'':'calc'}" ${dis()} value="${e(c.sunO||M.sunTxt)}" onchange="GroveCall.info('sunO',this.value===${a(M.sunTxt)}?'':this.value)" aria-label="Sunrise and sunset"></label></div>
       <div class="cs-g" style="margin-top:10px"><label class="cs-f"><span>LIGHT NOTES</span><input class="${c.lightO?'':'calc'}" ${dis()} value="${e(c.lightO||M.lightTxt)}" onchange="GroveCall.info('lightO',this.value===${a(M.lightTxt)}?'':this.value)" aria-label="Light notes"></label></div>
       ${M.iso?'':`<div style="font-size:12px;font-weight:700;margin-top:6px">Sunrise, sunset and light fill in once the first shoot day is set in the Schedule's Calendar.</div>`}`;
-    h+=`<div class="cs-sec"><h3>Notes</h3></div><div class="cs-g cs-g2">${f('SAFETY NOTE','safety','',{ta:1})}${f('DAY NOTE','note','',{ta:1})}</div>`;
+    h+=`<div class="cs-sec"><h3>Notes</h3></div><div class="cs-g cs-g2">${f('SAFETY NOTE · PRINTS FIRST','safety','',{ta:1})}${f('DAY NOTE','note','',{ta:1})}</div>`;
+    if(window.GroveRemind){GroveRemind.css();h+=GroveRemind.dayBlock(M)}
     // places
     const opts=(ty,val)=>{const L=M.ops.filter(o=>o.type===ty);return `<select class="cs-sel" ${dis()} onchange="GroveCall.place(${a(ty)},this.value)"><option value="">None</option>${L.map(o=>`<option value="${e(o.id)}" ${o.id===val?'selected':''}>${e(o.name||'Unnamed')}</option>`).join('')}</select>`};
     const meets=M.ops.slice().sort((x,y)=>(x.type==='Crew Meet'?0:1)-(y.type==='Crew Meet'?0:1));const mtip=tipOf(M.p,'meet');
@@ -426,6 +429,7 @@
       if(g.kind==='day'){title=`${e(g.x.k)} ${e(g.x.was||'—')} → <b>${e(g.x.now||'—')}</b>`;lines=[`Sent to ${plural(g.ppl.length,'person','people')} as ${e(g.x.was||'blank')}${byTxt}`];undo=(g.x.k==='Crew call'&&M.p.crewCall!=null)||g.x.k==='Crew meet'}
       else if(g.kind==='sched'){const T=['On-set crew call','Shooting call','Meal','Est. wrap'];g.xs.sort((x,y)=>(T.includes(x.k)?T.indexOf(x.k):9)-(T.includes(y.k)?T.indexOf(y.k):9));title=`Today's times · ${plural(g.xs.length,'change')}`;lines=g.xs.slice(0,6).map(x=>`${e(x.k)} ${e(x.was||'—')} → <b>${e(x.now||'—')}</b>`).concat(g.xs.length>6?[`and ${g.xs.length-6} more`]:[]).concat([`Sent to ${plural(g.ppl.length,'person','people')}`])}
       else if(g.kind==='person'){title=`${e(g.name)}`;lines=g.xs.map(x=>`${e(fieldOf(x.k))} ${e(x.was||'—')} → <b>${e(x.now||'—')}</b>`).concat([`On ${plural(g.ppl.length,'sent sheet')}${byTxt}`]);undo=g.xs.some(x=>['Call','Report to'].includes(fieldOf(x.k)))&&!!(M.p.chg&&(M.p.chg['p:'+g.id+':call']||M.p.chg['p:'+g.id+':rep']))}
+      else if(g.kind==='rem'){title=`Reminders · ${plural(g.xs.length,'change')}`;lines=g.xs.slice(0,6).map(x=>!x.was?`Added: <b>${e(x.now)}</b>`:!x.now?`Removed: ${e(x.was)}`:`${e(x.was)} → <b>${e(x.now)}</b>`).concat(g.xs.length>6?[`and ${g.xs.length-6} more`]:[]).concat([`On ${plural(g.ppl.length,'sent sheet')}`])}
       else if(g.kind==='gone'){title=`${plural(g.ids.length,'person','people')} no longer working this day`;lines=[g.ids.map(id=>{const p=GP()&&GP().get(id);return e(p?GP().nameOf(p):'Someone')}).join(', ')]}
       cards.push(GC().card({title,rows:[['',lines]],btns:ed?[{l:`Re-send as Rev ${nextRev}`,p:1,on:`GroveCall.resend(${JSON.stringify(g.key)})`},undo&&{l:'Undo change',on:`GroveCall.undoChg(${JSON.stringify(g.key)})`},{l:'Reviewed',on:`GroveCall.reviewed(${JSON.stringify(g.key)})`}]:[]}))}
     for(const r of srcChanges(M)){const lab=r.kind==='SCENE'?'Sc '+r.lab:r.label;
