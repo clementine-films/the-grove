@@ -40,7 +40,11 @@
     o.front=o.front.filter(k=>k!=='cast').concat(['cast']);return o}
   function putLay(L){const h=H();if(h&&canEdit())h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:L})}
   const secOn=(L,k,t)=>{const s=(L.secs||{})[k];if(!s||!s.on)return true;return !!s.on[t]};
-  const secTitle=(L,k)=>((L.secs||{})[k]||{}).title||(L.txt&&L.txt[k]?L.txt[k].title:SEC[k])||'';
+  const secTitle=(L,k)=>((L.secs||{})[k]||{}).title||(L.txt&&L.txt[k]?L.txt[k].title:L.img&&L.img[k]?L.img[k].title:SEC[k])||'';
+  // a single day's own labels (cs~D.lab: section key → title, 's:'+strip id → label) over the every-day layout
+  function dayLay(L,c){const lab=(c&&c.lab)||{};const ks=Object.keys(lab).filter(k=>String(lab[k]||'').trim());if(!ks.length)return L;L=clone(L);
+    for(const k of ks){if(k.startsWith('s:')){const b=(L.strip||[]).find(x=>x.id===k.slice(2));if(b)b.label=lab[k]}else{L.secs=L.secs||{};L.secs[k]=Object.assign({},L.secs[k],{title:lab[k]})}}return L}
+  const SW=(L,k)=>Math.min(6,Math.max(1,((L.secs||{})[k]||{}).w||6)),SH=(L,k)=>((L.secs||{})[k]||{}).h||0;
   // theme: bars and titles in the color, light blocks a tint of it
   function tint(hex,f){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return '#f8e7da';const n=parseInt(m[1],16);const c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*f));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
 
@@ -63,7 +67,7 @@
 
   // ---------- the sheet
   // rc: a recipient from GroveCall.recipients (sheet Master / Cast / Crew)
-  function sheetHTML(M,rc,L){L=L||lay();const t=rc.sheet==='Master'?'M':rc.sheet==='Cast'?'C':'X';const x=rc.x;const th=L.theme||'#bd5103',lt=tint(th,0.86),md=tint(th,0.68),hiC=L.hi||'#fff1a8';
+  function sheetHTML(M,rc,L,o){o=o||{};L=dayLay(L||lay(),M.c);const t=rc.sheet==='Master'?'M':rc.sheet==='Cast'?'C':'X';const x=rc.x;const th=L.theme||'#bd5103',lt=tint(th,0.86),md=tint(th,0.68),hiC=L.hi||'#fff1a8';
     const nT=days().length;const c=M.c;const cast=t==='C',crewS=t==='X',master=t==='M';
     const pid=rc.id;const sentRev=c.rev?`<div class="cx-rev">REVISED · Rev ${c.rev} · ${e(clk((()=>{const d=new Date(c.revAt||Date.now());return d.getHours()*60+d.getMinutes()})()))}</div>`:'';
     const pgs=M.scenes.reduce((s,r)=>s+(r.e8||0),0);const nSc=new Set(M.scenes.map(r=>String(r.sc))).size;
@@ -99,7 +103,7 @@
         else if(b.k==='meal'){tm=M.meal?M.meal.start:null}else if(b.k==='wrap'){tm=master?M.wrapStart:myWrap;un=e(lastLoc)}else if(b.k==='meet'){tm=M.crewCall;un=M.meetOp?meetLine:'No crew meet'}
         if(b.k==='call'||b.k==='onset'||b.k==='shoot'||b.k==='wrap'){const n=b.k==='wrap'?lastLoc:b.k==='call'?null:firstLoc;if(b.under==='place'&&n)un=`${e(n)}${locAddr(n)?' · '+e(locAddr(n)):''}`}
         if(b.under==='typed')un=e(b.typed||'');if(b.under==='none')un='';
-        return `<div><div class="cx-sb"><span>◷  ${e(lab)}</span><span>${clk(tm)}</span></div><div class="cx-su">${un||'&nbsp;'}</div></div>`}).join('')}</div>`}
+        return `<div><div class="cx-sb" data-sb="${e(b.id||'')}"><span>◷  ${e(lab)}</span><span>${clk(tm)}</span></div><div class="cx-su">${un||'&nbsp;'}</div></div>`}).join('')}</div>`}
     // sections
     const S_=(k,inner,right)=>inner?`<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(secTitle(L,k)).toUpperCase()}${right?`<span>${right}</span>`:''}</div>${inner}</div>`:'';
     const TH=cols=>`<thead><tr style="background:${lt}">${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>`;
@@ -118,7 +122,7 @@
           return `<tr class="cx-ban${blk?' blk':''}"><td colspan="8" style="background:${bg}">${tag(tg)}  ${txt}</td><td style="background:${bg}"><b>${clk(r.start)}</b></td><td style="background:${bg}"></td></tr>`}).join('');
         return S_('sched',`<table class="cx-t fx"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>${TH(['Sc.','I/E','Set','D/N','Synopsis','Pgs','Shots','Cast','Est. Time','Location'])}<tbody>${rows}</tbody></table>`,`Scenes ${nSc}  ·  Pages ${e(pages(pgs))}  ·  Est. Wrap ${clk(M.release)}`)},
       cast(){if(!M.cast.length)return S_('cast',`<div class="cx-p">No cast today.</div>`,'Total Cast 0');const ph=master&&!!(L.phones||{}).M;
-        return S_('cast',`<table class="cx-t">${TH(['ID','Actor','Character'].concat(ph?['Phone']:[]).concat(['Status','Call','Wdrb / HMU','On Set','Scenes Today','Remarks']))}<tbody>${M.cast.map(y=>`<tr class="${!master&&y.id===pid?'cx-hi':''}"><td>${e(y.ck)}</td><td>${tbd(y.name)}</td><td>${e(y.ch)}</td>${ph?`<td>${e(phoneOf(y.id))}</td>`:''}<td>${stc(y.status)}</td><td><b>${clk(y.call)}</b></td><td>${clk(y.hmu)}</td><td>${clk(y.onset)}</td><td>${e(y.scs.join(', '))}</td><td>${e(y.rem||'')}${y.minor?`${y.rem?' · ':''}Minor`:''}</td></tr>`).join('')}</tbody></table>`,`Total Cast ${M.cast.length}`)},
+        return S_('cast',`<table class="cx-t">${TH(['ID','Actor','Character'].concat(ph?['Phone']:[]).concat(['Status','Call','Wdrb / HMU','On Set','Scenes Today','Remarks']))}<tbody>${M.cast.map(y=>`<tr class="${!master&&y.id===pid?'cx-hi':''}"><td>${e(y.ck)}</td><td style="white-space:nowrap!important">${tbd(y.name)}</td><td>${e(y.ch)}</td>${ph?`<td style="white-space:nowrap!important">${e(phoneOf(y.id))}</td>`:''}<td>${stc(y.status)}</td><td style="white-space:nowrap!important"><b>${clk(y.call)}</b></td><td style="white-space:nowrap!important">${clk(y.hmu)}</td><td style="white-space:nowrap!important">${clk(y.onset)}</td><td>${e(y.scs.join(', '))}</td><td>${e(y.rem||'')}${y.minor?`${y.rem?' · ':''}Minor`:''}</td></tr>`).join('')}</tbody></table>`,`Total Cast ${M.cast.length}`)},
       dpbg(){let o='';if(M.dps.length)o+=S_('dpbg',`<table class="cx-t">${TH(['Name','Role','Scene(s)','Call','Wdrb / HMU','On Set','Report To','Wardrobe / Remarks'])}<tbody>${M.dps.map(y=>`<tr class="${y.id===pid?'cx-hi':''}"><td>${tbd(y.name)}</td><td>${e(y.role)}</td><td>${e(y.scs.join(', '))}</td><td><b>${clk(y.call)}</b></td><td>${clk(y.hmu)}</td><td>${clk(y.onset)}</td><td>${rep(M,y.rep)}</td><td>${e(y.rem||'')}</td></tr>`).join('')}</tbody></table>`,`Total Day Players ${M.dps.length}`).replace(e(secTitle(L,'dpbg')).toUpperCase(),'DAY PLAYERS');
         if(M.bg.length)o+=S_('dpbg',`<table class="cx-t">${TH(['Qty','Description','Scene(s)','Call','Report To','Remarks'])}<tbody>${M.bg.map(y=>`<tr><td>${tbd(y.qty)}</td><td>${tbd(y.desc)}</td><td>${tbd(y.scs)}</td><td><b>${clk(y.call)}</b></td><td>${rep(M,y.rep)}</td><td>${e(y.rem||'')}</td></tr>`).join('')}</tbody></table>`).replace(e(secTitle(L,'dpbg')).toUpperCase(),'BACKGROUND');
         return o},
@@ -152,7 +156,14 @@
         const cp=!!L.compact;return S_('adv',`<table class="cx-t">${TH(cp?['Sc.','I/E','Set','D/N','Cast','Pgs']:['Sc.','I/E','Set','D/N','Synopsis','Cast','Pgs','Location'])}<tbody>${N.scenes.map(r=>{const s=S[r.sc]||{};return `<tr><td><b>${e(r.lab)}</b></td><td>${e(s.ie||'')}</td><td>${e(s.set||'')}</td><td>${e(s.dn||'')}</td>${cp?'':`<td>${e(s.syn||'')}</td>`}<td style="white-space:nowrap!important">${e((r.cast||[]).join(', '))}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td>${cp?'':`<td>${e(s.loc||'')}</td>`}</tr>`}).join('')}</tbody></table>`,`Day ${nd}${N.date?' · '+e(N.date):''}  ·  Crew Call ${clk(N.crewCall)}`).replace(e(secTitle(L,'adv')).toUpperCase(),`${e(secTitle(L,'adv')).toUpperCase()}  ·  DAY ${nd}`)}};
     const txtSec=k=>{const T=(L.txt||{})[k];if(!T||!String(T.body||'').trim())return '';return S_(k,`<div class="cx-p">${e(T.body).replace(/\n/g,'<br>')}</div>`)};
     const mvOn=()=>{const dv=drivers(M).includes(pid);const inn=t==='X'?mvCrew(L,pid):secOn(L,'move',t);return {inn,home:master?secOn(L,'move','M'):dv}};
-    const run=list=>list.filter(k=>k==='move'?(()=>{const o=mvOn();return o.inn||o.home})():secOn(L,k,t)).map(k=>F[k]?F[k]():txtSec(k)).join('');
+    const imgSec=k=>{const T=(L.img||{})[k];if(!T)return '';const id=((c.img||{})[k])||T.id;const src=id&&window.GroveImg?GroveImg.src(id):'';
+      if(!src)return o.ed?S_(k,`<div class="cx-imgph" data-imgk="${e(k)}">Add an image · prints once one is added</div>`):'';
+      const q=SH(L,k);return S_(k,`<div class="cx-img"><img src="${src}" alt="" style="max-height:${q?`calc(${q*0.25}in - 30px)`:'3.5in'}">${T.cap?`<div class="cx-cap">${e(T.cap)}</div>`:''}</div>`)};
+    // sections on a 6-column grid: full width alone, narrower ones side by side in a row that stays together
+    const cell=(k,x)=>{const w=SW(L,k),q=SH(L,k);return `<div class="cx-cell${q?' sz':''}" data-k="${e(k)}" style="${w<6?`width:calc(${w} / 6 * (100% + 10px) - 10px);`:''}${q?`min-height:${q*0.25}in;`:''}">${x}</div>`};
+    const run=list=>{const ps=list.filter(k=>k==='move'?(()=>{const o=mvOn();return o.inn||o.home})():secOn(L,k,t)).map(k=>[k,F[k]?F[k]():(L.img||{})[k]?imgSec(k):txtSec(k)]).filter(p=>p[1]);
+      let out='',row=[],sum=0;const flush=()=>{if(row.length)out+=`<div class="cx-row sqkeep">${row.map(p=>cell(...p)).join('')}</div>`;row=[];sum=0};
+      for(const p of ps){const w=SW(L,p[0]);if(w===6){flush();out+=cell(...p);continue}if(sum+w>6)flush();row.push(p);sum+=w}flush();return out};
     h+=run(L.front)+'<div class="prbreak"></div>'+`<div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  ${master?'Master':e(rc.name||'')}</div>`+run(L.back);
     return `<section class="prpage portrait"><div class="cx${L.compact?' cmp':''}" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'" data-c="'+(L.compact?1:0)+'">')}</div></section>`}
 
@@ -238,6 +249,27 @@
   .mv-sh{background:var(--md);font:900 8.5px Lato,sans-serif;letter-spacing:.06em;padding:2px 5px;margin:6px -8px 6px}.mv>.mv-sh:first-child{margin-top:-6px}
   .mv-home .sep{color:var(--th);font-weight:900;padding:0 4px}.mv-sw{display:inline-block;width:9px;height:9px;margin-right:5px;vertical-align:-1px}
   .cx-wm.can{height:.36in;width:auto;display:block}.cx-wm.nm{font:italic 600 13px 'EB Garamond',serif;color:#bd5103;letter-spacing:0;white-space:nowrap}
+  .cx-row{display:flex;gap:10px;align-items:stretch}.cx-row>.cx-cell{flex:none}
+  .cx-cell{display:flex;flex-direction:column}.cx-cell>.cx-sec{flex:1 1 auto}
+  .cx-img{text-align:center;padding:4px 0}.cx-img img{max-width:100%;height:auto;object-fit:contain;display:inline-block}.cx-cap{font-size:9px;margin-top:2px;text-align:left}
+  .cx-imgph{border:2px dashed #bd5103;color:#111;font:900 11px Lato,sans-serif;text-align:center;padding:22px 8px;cursor:pointer}
+  /* Sheet Layout: editing on the sheet */
+  .sl-ed .cx-cell{position:relative}.sl-ed .cx-cell>.cx-sec>.cx-st{cursor:grab}.sl-ed .cx-cell:hover{outline:1.5px dashed #bd5103;outline-offset:2px}
+  .sl-ed .cx-cell.on{outline:2.5px solid #bd5103;outline-offset:2px}
+  .sl-ed .rz{position:absolute;z-index:3;background:#bd5103;opacity:0;border:2px solid #fff;box-sizing:border-box}.sl-ed .cx-cell:hover>.rz,.sl-ed .cx-cell.on>.rz{opacity:1}
+  .sl-ed .rz-r{right:0;top:50%;width:10px;height:34px;margin-top:-17px;cursor:ew-resize}.sl-ed .rz-b{bottom:0;left:50%;width:34px;height:10px;margin-left:-17px;cursor:ns-resize}
+  .sl-ed .cx-sb[data-sb],.sl-ed .cx-st{user-select:none}
+  .sl-grid .cx{background-image:repeating-linear-gradient(to right,rgba(189,81,3,.16) 0 1px,transparent 1px calc((100% + 10px) / 6)),repeating-linear-gradient(to bottom,rgba(189,81,3,.10) 0 1px,transparent 1px .25in)}
+  .sl-ghost{position:fixed;z-index:10000;pointer-events:none;background:#111;color:#fff;font:900 11px Lato,sans-serif;padding:4px 9px}
+  .sl-drop{position:fixed;z-index:9999;pointer-events:none;background:#bd5103;display:none}
+  .sl-tip{position:fixed;z-index:10000;pointer-events:none;background:#bd5103;color:#fff;font:900 11px Lato,sans-serif;padding:3px 8px}
+  .sl-room{margin-top:8px;border:2px dashed #bd5103;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:900 12px Lato,sans-serif;color:#111;box-sizing:border-box;min-height:.35in}
+  .sl-room select{font:700 12px Lato,sans-serif;border:1.5px solid #111;padding:3px 6px;background:#fff;color:#111}
+  .sl-tb{position:sticky;top:0;z-index:6;background:#fff;border:1.5px solid #111;padding:7px 10px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font:700 12px Lato,sans-serif;color:#111}
+  .sl-tb b{font-weight:900}.sl-tb button{font:700 12px Lato,sans-serif;border:1.5px solid #111;background:#fff;color:#111;padding:3px 9px;cursor:pointer}.sl-tb .sl-ck{display:inline-flex;gap:4px;align-items:center}.sl-tb .sl-ck input{accent-color:#bd5103;margin:0}
+  .sl-tb .warn{color:#b3261e;font-weight:900;flex-basis:100%}
+  .sl-pop{position:fixed;z-index:10001;background:#fff;border:1.5px solid #111;box-shadow:0 6px 18px rgba(0,0,0,.25);padding:10px 12px;width:280px;font:400 12px Lato,sans-serif;color:#111}
+  .sl-pop input{width:100%;box-sizing:border-box;border:1.5px solid #c9c0b0;padding:5px 7px;font:400 13px Lato,sans-serif;margin:6px 0 8px}
   /* Sheet Layout page */
   .sl-wrap{display:flex;gap:22px;align-items:flex-start;padding:4px 0 30px}
   .sl-prev{flex:1 1 auto;min-width:0;background:#ece6db;padding:14px;--z:.82}
@@ -271,8 +303,8 @@
   async function pagesFor(d,ids,o){o=o||{};MC=null;addCss();const M=GC().model(d);if(!M)return [];const L=o.L||lay();
     const R=GC().recipients(M);let list=ids==='all'?R:R.filter(r=>ids.includes(r.id));
     if(!list.length&&ids.includes('_master'))list=[masterRc(M)];
-    const out=[];for(const rc of list){let ps=await GrovePrint.build(sheetHTML(M,rc,L),{prep:footer(M,rc),noMark:true});
-      if(ps.length>2){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true})),{prep:footer(M,rc),noMark:true});if(p2.length<ps.length)ps=p2}
+    const out=[];for(const rc of list){let ps=await GrovePrint.build(sheetHTML(M,rc,L,o),{prep:footer(M,rc),noMark:true});
+      if(ps.length>2){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o),{prep:footer(M,rc),noMark:true});if(p2.length<ps.length)ps=p2}
       if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(!f)return;f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
       if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';out.push(...ps,b)}else out.push(...ps)}
     MC=null;return out}
@@ -288,7 +320,7 @@
   async function fill(el,d,ids,o){const my=(fill.n=(fill.n||0)+1);const ps=await pagesFor(d,ids,o);if(my!==fill.n)return;el.innerHTML='';
     if(!ps.length){el.innerHTML='<div class="cs-empty">No one is working this day yet, so there is no sheet to show.</div>';return}
     ps.forEach(p=>{const w=document.createElement('div');w.className='pgw';w.style.width='calc(8.5in * var(--z))';w.style.height='calc(11in * var(--z))';w.appendChild(p);el.appendChild(w)});
-    const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML=''}
+    const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML='';if(o&&o.ed)decorate(el)}
 
   // Days page: preview one person's sheet in a modal
   function preview(d,id){addCss();const M=GC().model(d);const R=GC().recipients(M);const rc=R.find(r=>r.id===id)||(id==='_master'?masterRc(M):null);if(!rc)return;
@@ -323,25 +355,128 @@
       ${b.under==='typed'?`<div class="sl-r"><input type="text" ${dis} value="${e(b.typed||'')}" placeholder="Line under, e.g. Lunch at holding" aria-label="Line under" onchange="GroveSheets.blk(${i},'typed',this.value)"></div>`:''}
       <div>${['M','C','X'].map(k=>ck(!b.on||b.on[k],`GroveSheets.blkOn(${i},'${k}',this.checked)`,{M:'Master',C:'Cast',X:'Crew'}[k])).join('')}</div></div>`).join('')}
       ${ed?`<a class="sl-a" onclick="GroveSheets.blkAdd()">+ Block</a>`:''}<div class="sl-note">On personal sheets, Crew Call reads "Your Call" and Est. Wrap shows that person's wrap.</div></div>`;
-    const row=(k,side,i,n)=>{const isT=!!(L.txt||{})[k];const on=((L.secs||{})[k]||{}).on;const fixed=k==='cast';
-      return `<tr><td><b>${e(secTitle(L,k))}</b>${fixed?'<br><small>Always ends the front</small>':''}${isT?`<textarea ${dis} rows="2" style="margin-top:3px" placeholder="What it says" onchange="GroveSheets.txt(${a(k)},'body',this.value)">${e(L.txt[k].body||'')}</textarea>`:''}</td>
+    const row=(k,side,i,n)=>{const isT=!!(L.txt||{})[k],isI=!!(L.img||{})[k];const I=isI?L.img[k]:null;const dI=isI?((dayRec(pv.d).img||{})[k]||''):'';const on=((L.secs||{})[k]||{}).on;const fixed=k==='cast';
+      return `<tr><td><b>${e(secTitle(L,k))}</b>${fixed?'<br><small>Always ends the front</small>':''}${isT?`<textarea ${dis} rows="2" style="margin-top:3px" placeholder="What it says" onchange="GroveSheets.txt(${a(k)},'body',this.value)">${e(L.txt[k].body||'')}</textarea>`:''}${isI?`<div style="margin-top:4px;font-size:12px;line-height:1.7">Every day: <a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},0)">${I.id?'Replace image':'Choose image'}</a>${I.id?` · <a class="sl-a" onclick="GroveSheets.imgClear(${a(k)})">Remove</a>`:''}<br>Day ${pv.d}: ${dI?`its own image · <a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},${pv.d})">Replace</a> · <a class="sl-a" onclick="GroveSheets.imgDay(${a(k)},${pv.d})">Use the every-day image</a>`:`<a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},${pv.d})">Use a different image this day</a>`}</div><input type="text" ${dis} style="margin-top:3px" value="${e(I.cap||'')}" placeholder="Caption (optional)" aria-label="Caption" onchange="GroveSheets.imgCap(${a(k)},this.value)">`:''}</td>
         <td style="white-space:nowrap">${['M','C','X'].map(t=>k==='move'&&t==='X'?`<span class="sl-c3" title="Set under Movement plan">—</span>`:`<span class="sl-c3"><input type="checkbox" ${dis} ${!on||on[t]?'checked':''} aria-label="${({M:'Master',C:'Cast',X:'Crew'})[t]}" onchange="GroveSheets.secOn(${a(k)},'${t}',this.checked)"></span>`).join('')}</td>
-        <td style="white-space:nowrap">${ed&&!fixed?`${i>0?`<button class="sl-mv" title="Up" onclick="GroveSheets.mv(${a(side)},${i},-1)">↑</button>`:''}${i<n-1&&!(side==='front'&&i===n-2)?`<button class="sl-mv" title="Down" onclick="GroveSheets.mv(${a(side)},${i},1)">↓</button>`:''}<button class="sl-mv" title="${side==='front'?'Move to the back':'Move to the front'}" onclick="GroveSheets.flip(${a(k)})">${side==='front'?'→ Back':'→ Front'}</button>${isT?`<button class="sl-x" title="Remove section" onclick="GroveSheets.txtDel(${a(k)})">✕</button>`:''}`:''}</td></tr>`};
+        <td style="white-space:nowrap">${ed&&!fixed?`${i>0?`<button class="sl-mv" title="Up" onclick="GroveSheets.mv(${a(side)},${i},-1)">↑</button>`:''}${i<n-1&&!(side==='front'&&i===n-2)?`<button class="sl-mv" title="Down" onclick="GroveSheets.mv(${a(side)},${i},1)">↓</button>`:''}<button class="sl-mv" title="${side==='front'?'Move to the back':'Move to the front'}" onclick="GroveSheets.flip(${a(k)})">${side==='front'?'→ Back':'→ Front'}</button>${isT||isI?`<button class="sl-x" title="Remove section" onclick="GroveSheets.txtDel(${a(k)})">✕</button>`:''}`:''}</td></tr>`};
     h+=`<div class="sl-card"><h3>SECTIONS</h3><div class="sl-h">FRONT</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.front.map((k,i)=>row(k,'front',i,L.front.length)).join('')}</tbody></table>
       <div class="sl-h">BACK</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.back.map((k,i)=>row(k,'back',i,L.back.length)).join('')}</tbody></table>
       <div class="sl-h">COLUMNS</div><div>${['M','C','X'].map(t=>ck(!!(L.phones||{})[t],`GroveSheets.col('phones','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Phone numbers on the Crew list</b></div><div class="sl-note" style="margin:2px 0 6px">Cast phone numbers print on the Master only.</div>
       <div>${['M','C','X'].map(t=>ck(!!(L.letters||{})[t],`GroveSheets.col('letters','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Shot letters under split scenes</b></div>
       <div style="margin-top:6px">${ck(L.elMerge!==false,`GroveSheets.set('elMerge',this.checked)`,'Elements: items in the same department and scenes share one line')}</div><label style="margin-top:8px">TODAY'S SCHEDULE · SYNOPSIS</label><div class="sl-seg">${[[1,'1 line'],[2,'2 lines'],[3,'3 lines'],[0,'Full']].map(([k,l])=>`<button class="${(L.synLines??2)===k?'on':''}" ${dis} onclick="GroveSheets.set('synLines',${k})">${l}</button>`).join('')}</div><div class="sl-note" style="margin:2px 0 6px">Longer synopses end with "…" so rows stay short.</div><div style="margin-top:4px">${ck(L.adv,`GroveSheets.set('adv',this.checked)`,'Advance schedule (next day)')}</div>
-      ${ed?`<div style="margin-top:8px"><a class="sl-a" onclick="GroveSheets.txtAdd()">+ Text section</a></div>`:''}</div>`;
+      ${ed?`<div style="margin-top:8px"><a class="sl-a" onclick="GroveSheets.txtAdd()">+ Text section</a>  ·  <a class="sl-a" onclick="GroveSheets.imgAdd()">+ Image section</a></div>`:''}</div>`;
     h+=`<div class="sl-card"><button class="btn" ${dis} onclick="GroveSheets.saveDef(this)">Use this layout for my new productions</button></div>`;
     return h}
   function pageHTML(){addCss();const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(pv.d))pv.d=ks[0];
     let M=null;try{M=GC().model(pv.d)}catch(x){console.error(x)}const L=lay();
     return `<div class="ph1"><h1>Sheet Layout</h1></div><div class="sl-wrap"><div class="sl-prev prpages" id="slPrev">Laying out the pages…</div><div class="sl-side">${sideHTML(L,M)}</div></div>`}
-  function drawPrev(){const el=document.getElementById('slPrev');if(!el)return;const M=GC().model(pv.d);if(!M){el.innerHTML=`<div class="cs-empty">Day ${pv.d} has nothing scheduled yet.</div>`;return}const {rc}=pvRc(M);if(!rc){el.innerHTML=`<div class="cs-empty">No ${pv.t.toLowerCase()} sheets on Day ${pv.d}.</div>`;return}fill(el,pv.d,[rc.id])}
+  function drawPrev(){const el=document.getElementById('slPrev');if(!el)return;const M=GC().model(pv.d);if(!M){el.innerHTML=`<div class="cs-empty">Day ${pv.d} has nothing scheduled yet.</div>`;return}const {rc}=pvRc(M);if(!rc){el.innerHTML=`<div class="cs-empty">No ${pv.t.toLowerCase()} sheets on Day ${pv.d}.</div>`;return}fill(el,pv.d,[rc.id],{ed:canEdit()})}
 
+  // ---------- Sheet Layout: editing on the sheet itself
+  // Click selects a section · drag its title bar to move it (front ↔ back too; Cast always ends the front) ·
+  // drag its right edge for width (6-column grid) or bottom edge for height (0.25 in steps, never below its content) ·
+  // double-click a title or a time-strip label to rename it for every day or one day.
+  let sel=null,justMoved=0;
+  const FR={1:'1/6 width',2:'1/3 width',3:'1/2 width',4:'2/3 width',5:'5/6 width',6:'Full width'};
+  const mk=(c,t)=>{const d=document.createElement('div');d.className=c;if(t)d.textContent=t;return d};
+  const custom=(L,k)=>!!((L.txt||{})[k]||(L.img||{})[k]);
+  function dayRec(d){const h=H();const r=h&&h.get('cs~'+d);return r&&r.d?clone(r.d):{}}
+  function putDay(d,fn){const h=H();if(!h||!canEdit())return;const o=dayRec(d);fn(o);h.put('cs~'+d,{t:'cs',ar:'call',w:['call'],d:o})}
+  function grid(el,on){el.classList.toggle('sl-grid',on)}
+  function toolbar(el,frontPages){const L=lay();let h='';
+    if(sel&&(L.front.includes(sel)||L.back.includes(sel))){const on=((L.secs||{})[sel]||{}).on;const side=L.front.includes(sel)?'front':'back';const w=SW(L,sel),q=SH(L,sel);
+      h=`<b>${e(secTitle(L,sel))}</b>${sel==='move'?'':['M','C','X'].map(t=>`<label class="sl-ck"><input type="checkbox" ${!on||on[t]?'checked':''} onchange="GroveSheets.secOn(${a(sel)},'${t}',this.checked)">${({M:'Master',C:'Cast',X:'Crew'})[t]}</label>`).join('')}
+        <span>${FR[w]}${q?' · '+(q*0.25).toFixed(2)+' in tall':''}</span>${w<6||q?`<button onclick="GroveSheets.size(${a(sel)})">Reset size</button>`:''}
+        <button onclick="GroveSheets.rename(event,'sec',${a(sel)})">Rename</button>${sel!=='cast'?`<button onclick="GroveSheets.flip(${a(sel)})">${side==='front'?'Move to the back':'Move to the front'}</button>`:''}
+        ${custom(L,sel)?`<button onclick="if(this.dataset.ok){GroveSheets.txtDel(${a(sel)})}else{this.dataset.ok=1;this.textContent='Confirm remove'}">Remove section</button>`:''}`}
+    else h=`<span>Drag a section's title bar to move it · drag its edges to resize · double-click a title to rename it</span>`;
+    if(frontPages>1)h+=`<span class="warn">The front runs onto ${frontPages} pages on this sheet. Move a section to the back or make one narrower.</span>`;
+    let tb=el.querySelector(':scope>.sl-tb');if(!tb){tb=mk('sl-tb');el.prepend(tb)}tb.innerHTML=h}
+  function scaleOf(n){const pg=n.closest('.pgw>*')||n;const r=pg.getBoundingClientRect();return pg.offsetWidth?r.width/pg.offsetWidth:1}
+  function roomBox(el){const ws=[...el.querySelectorAll(':scope>.pgw')];const bi=ws.findIndex(w=>w.querySelector('.cx-backhd'));const fp=bi<0?ws.length:bi;if(!fp)return 0;
+    const c=ws[fp-1].querySelector('.pgc');if(!c)return fp;const kids=[...c.children];const last=kids[kids.length-1];const s=scaleOf(c);
+    const used=last?(last.getBoundingClientRect().bottom-c.getBoundingClientRect().top)/s:0;const free=c.offsetHeight-used-10;
+    if(fp===1&&free>=34){const L=lay();const opts=L.back.filter(k=>k!=='cast').map(k=>`<option value="${e(k)}">Move up: ${e(secTitle(L,k))}</option>`).join('');
+      const b=mk('sl-room');b.style.height=free+'px';b.innerHTML=`<span>Room left on the front · ${(free/96).toFixed(2)} in</span><select onchange="GroveSheets.room(this.value)"><option value="">Add a section here…</option>${opts}<option value="+txt">New text section</option><option value="+img">New image section</option></select>`;c.appendChild(b)}
+    return fp}
+  function decorate(el){el.classList.add('sl-ed');
+    el.querySelectorAll('.cx-cell[data-k]').forEach(c=>{c.insertAdjacentHTML('beforeend','<i class="rz rz-r" title="Width"></i><i class="rz rz-b" title="Height"></i>');if(c.dataset.k===sel)c.classList.add('on')});
+    const fp=roomBox(el);toolbar(el,fp);
+    if(el._ed)return;el._ed=1;
+    el.addEventListener('pointerdown',ev=>{if(ev.button)return;const cl=ev.target.closest('.cx-cell[data-k]');if(!cl)return;const k=cl.dataset.k;
+      const rz=ev.target.closest('.rz');if(rz){ev.preventDefault();resize(ev,el,cl,k,rz.classList.contains('rz-r')?'w':'h');return}
+      if(ev.target.closest('.cx-st')&&k!=='cast'){ev.preventDefault();drag(ev,el,k)}});
+    el.addEventListener('click',ev=>{if(Date.now()-justMoved<300)return;if(ev.target.closest('.sl-tb,.sl-room'))return;
+      const ph=ev.target.closest('.cx-imgph');if(ph){api.imgPick(ph.dataset.imgk,0);return}
+      const cl=ev.target.closest('.cx-cell[data-k]');sel=cl?cl.dataset.k:null;el.querySelectorAll('.cx-cell').forEach(c=>c.classList.toggle('on',!!sel&&c.dataset.k===sel));
+      toolbar(el,(()=>{const ws=[...el.querySelectorAll(':scope>.pgw')];const bi=ws.findIndex(w=>w.querySelector('.cx-backhd'));return bi<0?ws.length:bi})())});
+    el.addEventListener('dblclick',ev=>{const sb=ev.target.closest('.cx-sb[data-sb]');if(sb&&sb.dataset.sb){api.rename(ev,'strip',sb.dataset.sb);return}
+      const st=ev.target.closest('.cx-st');const cl=st&&st.closest('.cx-cell[data-k]');if(cl)api.rename(ev,'sec',cl.dataset.k)})}
+  function dropAt(el,x,y,k){const n=document.elementFromPoint(x,y);if(!n||!el.contains(n))return null;
+    const rm=n.closest('.sl-room');if(rm)return {room:1,rect:rm.getBoundingClientRect()};
+    const cl=n.closest('.cx-cell[data-k]');if(!cl||cl.dataset.k===k)return null;const r=cl.getBoundingClientRect();const vert=cl.parentElement.classList.contains('cx-row');
+    return {k:cl.dataset.k,vert,after:vert?x>r.left+r.width/2:y>r.top+r.height/2,rect:r}}
+  // while dragging near the top or bottom of the window, scroll so the other side of the sheet can be reached
+  function scroller(n){for(let x=n;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowY;if((o==='auto'||o==='scroll')&&x.scrollHeight>x.clientHeight)return x}return document.scrollingElement}
+  function drag(ev,el,k){const x0=ev.clientX,y0=ev.clientY;let on=false,g,ln,tg=null,lx=0,ly=0,raf=0;const sc=scroller(el);
+    const tick=()=>{if(!on)return;const r=sc===document.scrollingElement?{top:0,bottom:innerHeight}:sc.getBoundingClientRect();const v=ly<r.top+60?-14:ly>r.bottom-60?14:0;if(v){sc.scrollTop+=v;place(lx,ly)}raf=requestAnimationFrame(tick)};
+    const place=(x,y)=>{tg=dropAt(el,x,y,k);if(!tg){ln.style.display='none';return}const r=tg.rect;ln.style.display='block';
+      Object.assign(ln.style,tg.room?{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:'3px'}:tg.vert?{left:(tg.after?r.right+4:r.left-7)+'px',top:r.top+'px',width:'3px',height:r.height+'px'}:{left:r.left+'px',top:(tg.after?r.bottom+4:r.top-7)+'px',width:r.width+'px',height:'3px'})};
+    const mv=e2=>{if(!on){if(Math.hypot(e2.clientX-x0,e2.clientY-y0)<5)return;on=true;g=mk('sl-ghost',secTitle(lay(),k));ln=mk('sl-drop');document.body.append(g,ln);grid(el,true);raf=requestAnimationFrame(tick)}
+      e2.preventDefault();lx=e2.clientX;ly=e2.clientY;g.style.left=lx+12+'px';g.style.top=ly+12+'px';place(lx,ly)};
+    const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);cancelAnimationFrame(raf);if(!on)return;on=false;justMoved=Date.now();g.remove();ln.remove();grid(el,false);if(tg)api.place(k,tg)};
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)}
+  function resize(ev,el,cl,k,dim){const cx=cl.closest('.cx');const s=scaleOf(cl);const cr=cx.getBoundingClientRect();const r0=cl.getBoundingClientRect();
+    const mh=cl.style.minHeight;cl.style.minHeight='';const nat=cl.offsetHeight;cl.style.minHeight=mh;
+    let val=null;const tip=mk('sl-tip');document.body.appendChild(tip);grid(el,true);
+    const mv=e2=>{e2.preventDefault();if(dim==='w'){const gp=10*s;val=Math.min(6,Math.max(1,Math.round((e2.clientX-cr.left+gp)/(cr.width+gp)*6)));
+        cl.style.width=val<6?`calc(${val} / 6 * (100% + 10px) - 10px)`:'';tip.textContent=FR[val]}
+      else{let q=Math.round((e2.clientY-r0.top)/s/24);if(q*24<nat-2)q=0;val=q;cl.style.minHeight=q?q*0.25+'in':'';tip.textContent=q?`${(q*0.25).toFixed(2)} in tall`:'Fits its content'}
+      tip.style.left=e2.clientX+14+'px';tip.style.top=e2.clientY+14+'px'};
+    const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);tip.remove();grid(el,false);justMoved=Date.now();if(val==null)return;sel=k;
+      upd(L=>{L.secs=L.secs||{};const S2=L.secs[k]=L.secs[k]||{};if(dim==='w'){if(val>=6)delete S2.w;else S2.w=val}else{if(val)S2.h=val;else delete S2.h}})};
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)}
+  function closePop(){const p2=document.getElementById('slPop');if(p2){p2.remove();document.removeEventListener('pointerdown',popAway,true)}}
+  function popAway(ev){if(!ev.target.closest('#slPop'))closePop()}
+  let popS=null;
+  function popHTML(){const {kind,key,scope}=popS;const L=lay();const d=pv.d;const lab=dayRec(d).lab||{};const dk=kind==='strip'?'s:'+key:key;
+    const every=kind==='strip'?(((L.strip||[]).find(b=>b.id===key)||{}).label||''):secTitle(L,key);const own=String(lab[dk]||'').trim();
+    const v=scope==='day'?(own||every):every;
+    return `<b>${kind==='strip'?'Time strip label':'Section title'}</b><input id="slPopIn" value="${e(v)}" aria-label="Label" onchange="GroveSheets.relabel(this.value)">
+      <div class="sl-seg"><button class="${scope==='all'?'on':''}" onclick="GroveSheets.popScope('all')">Every day</button><button class="${scope==='day'?'on':''}" onclick="GroveSheets.popScope('day')">Day ${d} only</button></div>
+      ${own?`<div class="sl-note">Day ${d} reads "${e(own)}". <a class="sl-a" onclick="GroveSheets.relabelClear()">Use the every-day label</a></div>`:''}`}
   const upd=fn=>{if(!canEdit())return;const L=lay();fn(L);putLay(L);render()};
   const api={sheetHTML,pagesFor,preview,print,lay,
+    rename(ev,kind,key){if(!canEdit())return;closePop();const lab=dayRec(pv.d).lab||{};popS={kind,key,scope:String(lab[kind==='strip'?'s:'+key:key]||'').trim()?'day':'all'};
+      const p2=mk('sl-pop');p2.id='slPop';p2.innerHTML=popHTML();document.body.appendChild(p2);
+      const x=Math.min(ev.clientX,innerWidth-300),y=Math.min(ev.clientY+8,innerHeight-170);p2.style.left=x+'px';p2.style.top=y+'px';
+      setTimeout(()=>{document.addEventListener('pointerdown',popAway,true);const i=document.getElementById('slPopIn');if(i){i.focus();i.select()}},0)},
+    popScope(sc){if(!popS)return;popS.scope=sc;const p2=document.getElementById('slPop');if(p2)p2.innerHTML=popHTML()},
+    relabel(v){if(!popS)return;const {kind,key,scope}=popS;v=String(v||'').trim();const dk=kind==='strip'?'s:'+key:key;
+      if(scope==='day'){putDay(pv.d,o=>{o.lab=o.lab||{};if(v)o.lab[dk]=v;else delete o.lab[dk]});render();setTimeout(()=>{const p2=document.getElementById('slPop');if(p2)p2.innerHTML=popHTML()},0);return}
+      upd(L=>{if(kind==='strip'){const b=(L.strip||[]).find(x=>x.id===key);if(b)b.label=v||SRC[b.k]||b.label;return}
+        if(L.txt&&L.txt[key]){L.txt[key].title=v||'Notes';return}if(L.img&&L.img[key]){L.img[key].title=v||'Image';return}
+        L.secs=L.secs||{};const S2=L.secs[key]=L.secs[key]||{};if(v&&v!==SEC[key])S2.title=v;else delete S2.title});setTimeout(()=>{const p2=document.getElementById('slPop');if(p2)p2.innerHTML=popHTML()},0)},
+    relabelClear(){if(!popS)return;const dk=popS.kind==='strip'?'s:'+popS.key:popS.key;putDay(pv.d,o=>{if(o.lab)delete o.lab[dk]});popS.scope='all';render();setTimeout(()=>{const p2=document.getElementById('slPop');if(p2)p2.innerHTML=popHTML()},0)},
+    size(k){upd(L=>{const S2=(L.secs||{})[k];if(S2){delete S2.w;delete S2.h}})},
+    place(k,tg){sel=k;upd(L=>{L.front=L.front.filter(x=>x!==k);L.back=L.back.filter(x=>x!==k);
+      if(tg.room)L.front.push(k);else{const A=L.front.includes(tg.k)?L.front:L.back;A.splice(A.indexOf(tg.k)+(tg.after?1:0),0,k)}
+      L.front=L.front.filter(x=>x!=='cast').concat(['cast'])})},
+    room(v){if(!v)return;if(v==='+txt'||v==='+img'){upd(L=>{const k=(v==='+txt'?'t':'i')+Date.now().toString(36);if(v==='+txt'){L.txt=L.txt||{};L.txt[k]={title:'Notes',body:''}}else{L.img=L.img||{};L.img[k]={title:'Image',id:'',cap:''}}L.front.splice(L.front.length-1,0,k);sel=k});return}
+      upd(L=>{L.back=L.back.filter(x=>x!==v);L.front.splice(L.front.length-1,0,v);sel=v})},
+    imgAdd(){upd(L=>{const k='i'+Date.now().toString(36);L.img=L.img||{};L.img[k]={title:'Image',id:'',cap:''};L.back.push(k);sel=k})},
+    imgCap(k,v){upd(L=>{if(L.img&&L.img[k])L.img[k].cap=String(v||'')})},
+    // day 0 = every day; otherwise that day only
+    imgPick(k,day){if(!canEdit()||!window.GroveImg||!GroveImg.shrink)return;const i=document.createElement('input');i.type='file';i.accept='image/*,application/pdf,.pdf';
+      i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let out=null;try{out=await GroveImg.shrink(f,'any')}catch(x){toast('This file can’t be opened here. Save it as JPG or PNG and try again.');return}
+        if(!out){toast('This image is too detailed to keep at a readable size. Export a smaller version and try again.');return}
+        const h=H();if(!h)return;const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        h.put('img~'+id,{t:'img',ar:'call',w:['call'],d:{u:out.u,w:out.w,h:out.h,n:String(f.name||'').slice(0,120),k:'cs',at:Date.now()}});
+        if(day){let old='';putDay(day,o=>{o.img=o.img||{};old=o.img[k]||'';o.img[k]=id});if(old&&h.get('img~'+old))h.remove('img~'+old);render()}
+        else{const L=lay();const old=L.img&&L.img[k]?L.img[k].id:'';upd(L2=>{if(L2.img&&L2.img[k])L2.img[k].id=id});if(old&&h.get('img~'+old))h.remove('img~'+old)}
+        if(h.flush)h.flush()};i.click()},
+    imgDay(k,d){putDay(d,o=>{const h=H();const old=o.img&&o.img[k];if(old&&h&&h.get('img~'+old))h.remove('img~'+old);if(o.img)delete o.img[k]});render()},
+    imgClear(k){const L=lay();const old=L.img&&L.img[k]?L.img[k].id:'';upd(L2=>{if(L2.img&&L2.img[k])L2.img[k].id=''});const h=H();if(old&&h&&h.get('img~'+old))h.remove('img~'+old)},
     printPv(){const M=GC().model(pv.d);const {rc}=pvRc(M);if(rc)print(pv.d,[rc.id],'Call Sheet_'+sheetName(rc))},
     layout(t,id){pv.t=t||'Master';pv.id=id||null;GroveShell.tool('call','Sheet Layout')},
     pv(k,v){pv[k]=v;if(k==='t')pv.id=null;render()},
@@ -358,7 +493,7 @@
     col(k,t,v){upd(L=>{L[k]=Object.assign({},L[k]||{});L[k][t]=v?1:0})},
     txtAdd(){upd(L=>{const k='t'+Date.now().toString(36);L.txt=L.txt||{};L.txt[k]={title:'Notes',body:''};L.back.push(k)})},
     txt(k,f,v){upd(L=>{if(L.txt&&L.txt[k])L.txt[k][f]=v})},
-    txtDel(k){upd(L=>{if(L.txt)delete L.txt[k];L.front=L.front.filter(x=>x!==k);L.back=L.back.filter(x=>x!==k)})},
+    txtDel(k){const L0=lay();const old=L0.img&&L0.img[k]?L0.img[k].id:'';upd(L=>{if(L.txt)delete L.txt[k];if(L.img)delete L.img[k];if(L.secs)delete L.secs[k];L.front=L.front.filter(x=>x!==k);L.back=L.back.filter(x=>x!==k)});const h=H();if(old&&h&&h.get('img~'+old))h.remove('img~'+old);if(sel===k)sel=null},
     saveDef(btn){if(!window.GroveData||!GroveData.setPersonal)return;const L=lay();const base=(GroveData.getPersonal&&GroveData.getPersonal('_defaults'))||{};
       Promise.resolve(GroveData.setPersonal('_defaults',Object.assign({},base,{cslay:L}))).then(()=>{if(btn){btn.textContent='Saved for your new productions';btn.disabled=true}})},
     seedNew(h){try{const D=GroveData.getPersonal&&GroveData.getPersonal('_defaults');if(D&&D.cslay&&h&&!h.get('cslay'))h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:D.cslay})}catch(x){}}};

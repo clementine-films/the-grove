@@ -288,7 +288,7 @@
 .cs-ti.w{border-style:dashed;font-weight:700}.cs-ti.hot{border-color:#bd5103;color:#bd5103}
 .cs-tx{font:400 12.5px Lato,sans-serif;width:100%;box-sizing:border-box;border:1.5px solid #c9c0b0;padding:3px 6px;color:#111;background:#fff}.cs-tx.w{border-style:dashed}
 .cs-sel{font:700 12px Lato,sans-serif;border:1.5px solid #c9c0b0;padding:3px 4px;background:#fff;color:#111;max-width:100%}td>.cs-sel{width:100%}.cs-sel.w{border-style:dashed}
-.cs-hot{color:#bd5103;font-weight:900;font-size:11px}
+.cs-hot{color:#bd5103;font-weight:900;font-size:11px}.cs-mi{color:#b3261e;font-weight:700;font-size:11px;margin-top:2px;line-height:1.35}
 .cs-st{display:inline-block;min-width:30px;text-align:center;font:900 11px Lato,sans-serif;padding:2px 5px;border:1.5px solid #111}.cs-st.f{background:#111;color:#fff}
 .cs-seg{display:inline-flex;border:1.5px solid #111}.cs-seg button{border:0;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;padding:5px 11px;cursor:pointer}.cs-seg button+button{border-left:1.5px solid #111}.cs-seg button.on{background:#111;color:#fff;font-weight:900}
 .cs-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 10px;font-size:12.5px;font-weight:700}
@@ -377,12 +377,12 @@
     return h}
 
   // Cast tab
-  function castTab(M){const ed=canEdit();const ld=P.prep;
+  function castTab(M){const ed=canEdit();const ld=P.prep;let mi=[];try{mi=minorIssues(M,null,1)}catch(x){}
     let h=`<div class="cs-bar"><b>CAST REPORT TO TODAY</b><span class="cs-seg"><button ${dis()} class="${M.castRep==='set'?'on':''}" onclick="GroveCall.castRep('set')">Set</button><button ${dis()||(M.meetOp?'':'disabled')} class="${M.castRep==='meet'?'on':''}" onclick="GroveCall.castRep('meet')">Crew Meet</button></span><span>Lead time ${ld} min · Changes everyone you haven't set by hand</span></div>`;
     h+=`<div class="cs-sec"><h3>Cast</h3></div>`;
     if(!M.cast.length)h+=`<div class="cs-empty">No cast in this day's scenes.</div>`;
     else h+=`<table class="cs-t"><colgroup><col style="width:4%"><col style="width:21%"><col style="width:7%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:14%"><col></colgroup><thead><tr><th>ID</th><th>Actor · Character</th><th>Status</th><th>Call</th><th>Hair / Makeup</th><th>On Set</th><th>Report To</th><th>Remarks</th></tr></thead><tbody>${M.cast.map(x=>{const ctip=tipOf(M.p,'p:'+x.id+':call');
-      return `<tr><td>${e(x.ck)}</td><td><b>${e(x.name||'Unnamed')}</b> as ${e(x.ch)}${x.minor?' <span class="cs-hot">MINOR</span>':''}</td><td><span class="cs-st ${/F/.test(x.status)?'f':''}">${e(x.status)}</span></td>
+      return `<tr><td>${e(x.ck)}</td><td><b>${e(x.name||'Unnamed')}</b> as ${e(x.ch)}${x.minor?` <span class="cs-hot">MINOR</span>${mi.some(q=>q.ck===x.ck)?`<div class="cs-mi">${mi.filter(q=>q.ck===x.ck).map(q=>q.what).join('<br>')}</div>`:''}`:''}</td><td><span class="cs-st ${/F/.test(x.status)?'f':''}">${e(x.status)}</span></td>
         <td class="${ctip?'cs-tip':''}" ${ctip?`data-tip="${e(ctip)}"`:''}>${ti(x.call,x.callT,`GroveCall.person(${JSON.stringify(x.id)},'call',this.value)`,{label:'Call'})}</td><td>${ti(x.hmu,x.hmuT,`GroveCall.castF(${JSON.stringify(x.ck)},'hmu',this.value)`,{label:'Hair and makeup'})}</td>
         <td>${ti(x.onset,x.onsetT,`GroveCall.castF(${JSON.stringify(x.ck)},'onset',this.value)`,{label:'On set'})}</td><td>${M.meetOp?repSel(x.rep,x.repT,`GroveCall.person(${JSON.stringify(x.id)},'rep',this.value)`):'Set'}</td>
         <td><input class="cs-tx ${x.remT?'':'w'}" ${dis()} value="${e(x.rem)}" aria-label="Remarks" onchange="GroveCall.castF(${a(x.ck)},'rem',this.value)"></td></tr>`}).join('')}</tbody></table>`;
@@ -467,6 +467,27 @@
   let railHTML='';
 
   // ---------- Rules & Validation: built-in rules checked against call sheet times
+  // ---- Minors: New York child performer hours (12 NYCRR Part 186; NY DOL "Child Performer Permitted Working Hours").
+  // Applies to cast marked as minors when the production shoots in New York (or no shooting place is set yet).
+  // On-set time = call to release (meals, rest and school hours count toward it). Work hours can't be measured here,
+  // so the work limit is shown with the on-set limit. A one-day (SWF) booking from 6 months up gets 2 more hours.
+  function nyApplies(){const h=H();const P2=(h&&h.doc&&h.doc.places)||[];const set=P2.filter(p=>String(p.state||'').trim()||String(p.city||'').trim());
+    return !set.length||set.some(p=>/new york/i.test(String(p.state||''))||/new york/i.test(String(p.city||'')))}
+  function ageYears(a){const s=String(a??'').toLowerCase().trim();const n=parseFloat(s);if(!s||isNaN(n))return null;return /mo|month/.test(s)?n/12:/week|wk/.test(s)?n/52:/day/.test(s)?n/365:n}
+  // [max years (exclusive), on-set hours, work hours in session, work hours not in session (minutes for infants)]
+  const NYB=[[0.5,2,'20 min','20 min'],[2,4,'2 hr','2 hr'],[6,6,'3 hr','3 hr'],[9,8,'4 hr','6 hr'],[16,9,'5 hr','7 hr'],[18,10,'6 hr','9 hr']];
+  const hr=m=>{m=Math.round(m);const h2=Math.floor(m/60),mm=m%60;return h2?`${h2} hr${mm?' '+mm+' min':''}`:`${mm} min`};
+  function schoolNext(M){if(!M.iso)return true;const d=isoD(M.iso);d.setDate(d.getDate()+1);const w=d.getDay();return w>0&&w<6}
+  function minorIssues(M,prev,gap){const out=[];if(!nyApplies())return out;
+    for(const x of M.cast){const pp=x.pp||{};if(!pp.minor)continue;const nm=`${e(castName(x.ch))}${x.name?' ('+e(x.name)+')':''}`;const y=ageYears(pp.age);
+      if(y==null){out.push({ck:x.ck,rule:'Minor: age needed for New York hours',d:M.d,what:`${nm} is marked as a minor with no age in People, so their hours can't be checked`,from:'Call Sheets · cast call'});continue}
+      if(y>=18)continue;const b=NYB.find(r=>y<r[0]);const one=x.status==='SWF'&&y>=0.5;const max=(b[1]+(one?2:0))*60;
+      const on=x.release-x.call;const sn=schoolNext(M);
+      if(on>max)out.push({ck:x.ck,rule:'Minor: New York hours on set',d:M.d,what:`${nm}, age ${e(pp.age)}: call <b>${clk(x.call)}</b> → release <b>${clk(x.release)}</b> = ${hr(on)} on set. Limit ${hr(max)}${one?' (one-day booking, +2 hr)':''}, with no more than ${b[2]===b[3]?b[2]:b[2]+' (school in session) / '+b[3]+' (not in session)'} of it working`,from:'Call Sheets · cast call'});
+      if(x.call<5*60)out.push({ck:x.ck,rule:'Minor: New York hours on set',d:M.d,what:`${nm}: call <b>${clk(x.call)}</b> is before 5:00 AM`,from:'Call Sheets · cast call'});
+      const late=y>=6&&sn?22*60:24*60+30;if(x.release>late)out.push({ck:x.ck,rule:'Minor: New York hours on set',d:M.d,what:`${nm}: release <b>${clk(x.release)}</b> is after ${late===22*60?'10:00 PM (the next day is a weekday, counted as a school day)':'12:30 AM'}`,from:'Call Sheets · cast call'});
+      if(prev){const z=prev.cast.find(q=>q.ck===x.ck);if(z){const rest=gap*1440+x.call-z.release;if(rest<12*60)out.push({ck:x.ck,rule:'Minor: 12 hours rest between workdays',d:M.d,what:`${nm}: Day ${prev.d} release <b>${clk(z.release)}</b> → call <b>${clk(x.call)}</b> = ${hr(Math.max(0,rest))} rest`,from:'Call Sheets · cast call'})}}}
+    return out}
   function checks(){const out=[];const ks=days();const E=evalE();let prev=null;
     for(const d of ks){let M;try{M=model(d,{E})}catch(x){continue}if(!M)continue;
       const len=M.release-M.crewCall;if(len>P.maxDay*60)out.push({rule:`Day is no longer than ${P.maxDay} hours`,d,what:`Crew call <b>${clk(M.crewCall)}</b> → est. wrap <b>${clk(M.release)}</b> = ${dur(len)}`,from:'Call Sheets · crew call'});
@@ -476,6 +497,7 @@
           const rest=gap*1440+call-rel;if(rest<P.turnCrew*60)out.push({rule:`Crew rest: at least ${P.turnCrew} hours before call`,d,what:`Crew call <b>${clk(call)}</b>. Day ${prev.d} wrapped <b>${clk(rel)}</b> → ${dur(rest)} rest for ${plural(both.length||crewNow.length,'crew member')}`,from:'Call Sheets · crew call'})}
         else{const rest=gap*1440+M.crewCall-prev.release;if(rest<P.turnCrew*60)out.push({rule:`Crew rest: at least ${P.turnCrew} hours before call`,d,what:`Crew call <b>${clk(M.crewCall)}</b>. Day ${prev.d} wrapped <b>${clk(prev.release)}</b> → ${dur(rest)} rest`,from:'Call Sheets · crew call'})}
         for(const x of M.cast){const y=prev.cast.find(z=>z.ck===x.ck);if(!y)continue;const rest=gap*1440+x.call-y.release;if(rest<P.turnCast*60)out.push({rule:`Cast rest: at least ${P.turnCast} hours before call`,d,what:`${e(castName(x.ch))}${x.name?' ('+e(x.name)+')':''}: Day ${prev.d} release <b>${clk(y.release)}</b> → call <b>${clk(x.call)}</b> = ${dur(rest)} rest`,from:'Call Sheets · cast call'})}}
+      {let g=1;if(prev)g=M.iso&&prev.iso?Math.round((isoD(M.iso)-isoD(prev.iso))/864e5):d-prev.d;minorIssues(M,prev,g).forEach(x=>out.push(x))}
       prev=M}
     return out}
   let rgSrc='all';
@@ -483,7 +505,7 @@
     const sf=(()=>{try{return E.res.filter(r=>r.src!=='Sequencer'&&r.st==='FAIL').length}catch(x){return 0}})(),qf=(()=>{try{return rgCount(E.res.filter(r=>r.src==='Sequencer')).FAIL}catch(x){return 0}})();
     const chip=(k,l,n,on)=>`<button class="${rgSrc===k?'on':''}" onclick="${on||`GroveCall.rgSrc('${k}')`}">${l} · ${n}</button>`;
     const bar=`<div class="schtabs" style="margin-top:6px">${chip('all','All',`${L.length+rgCount(E.res.filter(r=>r.src!=='Sequencer')).FAIL} broken`)}${chip('sched','Schedule',rgCount(E.res.filter(r=>r.src!=='Sequencer')).FAIL)}${chip('seq','Sequencer',qf,"GroveShell.tool('seq','Checks')")}${chip('call','Call Sheets',L.length)}</div>`;
-    const list=`<div style="margin-top:22px"><h2 style="font:600 21px 'EB Garamond',serif;margin:0 0 8px">Call sheet times</h2>${L.length?`<table class="cs-t" style="max-width:1100px"><colgroup><col style="width:24%"><col style="width:7%"><col><col style="width:17%"><col style="width:110px"></colgroup><thead><tr><th>Rule</th><th>Day</th><th>What breaks it</th><th>From</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${e(x.rule)}</b></td><td>Day ${x.d}</td><td>${x.what}</td><td>${e(x.from)}</td><td><button class="tv-b" onclick="GroveCall.open(${x.d},'${/cast/.test(x.from)?'cast':'day'}')">Open Day ${x.d}</button></td></tr>`).join('')}</tbody></table>`:`<div class="cs-empty">Every call sheet time passes the built-in rules (crew rest, cast rest, ${P.maxDay}-hour day).</div>`}</div>`;
+    const list=`<div style="margin-top:22px"><h2 style="font:600 21px 'EB Garamond',serif;margin:0 0 8px">Call sheet times</h2>${L.length?`<table class="cs-t" style="max-width:1100px"><colgroup><col style="width:24%"><col style="width:7%"><col><col style="width:17%"><col style="width:110px"></colgroup><thead><tr><th>Rule</th><th>Day</th><th>What breaks it</th><th>From</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${e(x.rule)}</b></td><td>Day ${x.d}</td><td>${x.what}</td><td>${e(x.from)}</td><td><button class="tv-b" onclick="GroveCall.open(${x.d},'${/cast/.test(x.from)?'cast':'day'}')">Open Day ${x.d}</button></td></tr>`).join('')}</tbody></table>`:`<div class="cs-empty">Every call sheet time passes the built-in rules (crew rest, cast rest, ${P.maxDay}-hour day, minors' New York hours).</div>`}</div>`;
     addCss();
     if(rgSrc==='call')return `<div class="rgw"><div class="ph1"><h1>Rules &amp; Validation</h1></div>${bar}${list}</div>`;
     h=h.replace(/(<div class="rgw"><div class="ph1">[\s\S]*?<\/div>)/,'$1'+bar);

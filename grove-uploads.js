@@ -75,7 +75,7 @@
   // fill pictures after each draw
   function fill(root){(root||document).querySelectorAll('img[data-img]').forEach(im=>{const s=src(im.dataset.img);if(s&&im.getAttribute('src')!==s)im.src=s})}
   Object.assign(window,{upTake:take,upChoose:choose,upRemove:remove,upView:view,upSlot:slot,upShotSec:shotSec});
-  window.GroveImg={src,has,rec,fill,slot};
+  window.GroveImg={src,has,rec,fill,slot,shrink};
 
   // a shot or Light ID that is deleted takes its images with it
   const _sd=window.seqDel;window.seqDel=function(id){const x=SEQ.shots[id];if(x){drop(x.ref);drop(x.dia)}return _sd.apply(this,arguments)};

@@ -760,8 +760,16 @@ Her answers: several audiences per reminder; "+ today only" on the Day tab; remi
 
 - (02:25) LIVE (board-v1796541100): Today's Schedule Shots column centered. Cast table Status shows as a colored chip with the Board DOOD's exact colors (SW green #d3ead8, W yellow #ffe38a, WF pink #f3d6d8, SWF black/white, H gray #d4d4d4; D/P prefixes/suffixes stripped for color like the DOOD). Chip class is `cx-stat` — NOTE `cx-st` is the section title bar class, don't reuse it. Not screenshotted (no harness this session).
 
+- (02:30–03:20) LIVE (board-v1796542000), tested end to end (emulators + Playwright, sample production):
+  - **Editing on the sheet** (Sheet Layout preview, editors only; `decorate()` in grove-sheets.js): click selects a section (sticky toolbar: Master/Cast/Crew ticks, size, Reset size, Rename, Move to front/back, Remove for custom sections); drag the title bar to move (drop line; front↔back; auto-scrolls near window edges; Cast always ends the front); right-edge handle = width on a 6-column grid (`secs[k].w` 1–6), bottom handle = height in 0.25 in steps (`secs[k].h`, never below content); grid shows while dragging. Narrow sections that are next to each other in order share a row (`.cx-row.sqkeep`, kept together across pages). Handles live inside the section (the page clips anything outside).
+  - **Room left on the front**: dashed box filling the free space at the bottom of the front (only when the front fits one page), "Add a section here…" = move a back section up, New text section, New image section (all go above Cast). If the front runs past one page, the toolbar says so.
+  - **Per-day labels**: double-click a section title or a time-strip label → Every day / Day N only; day labels in `cs~D.lab` (section key, or 's:'+strip id); "Use the every-day label" clears. `dayLay()` applies them.
+  - **Image section** (`L.img[k]={title,id,cap}`, + Image section in Sections, or from the room box): every-day image, per-day swap in `cs~D.img[k]`; records `img~id` area call, shrunk by `GroveImg.shrink` (exported from grove-uploads.js). Prints only once an image is added.
+  - **Minor hours (NY)** in grove-call.js `minorIssues`: cast marked minor, when the production shoots in New York or has no place set. NY DOL limits on set (call→release): <6 mo 2 hr, <2 yr 4, 2–5 6, 6–8 8, 9–15 9, 16–17 10 (+2 for a one-day SWF from 6 mo); not before 5:00 AM; not after 10:00 PM before a school day (ages 6+; next day Mon–Fri counted as a school day — MY ASSUMPTION) else 12:30 AM; 12 hr rest between workdays. Work-hour limit is quoted, not measured. No age → flagged. Shows in Rules & Validation (Call Sheets) and under the MINOR tag on the Days cast table.
+  - Cast table on the printed sheet: name, phone, call, HMU, on set never wrap.
+
 ## NEXT SESSION — start here (printed call sheets, round 2)
 Read "Working rules" + "What's live", then "## Dec 6 (01:20–) — PRINTED CALL SHEETS" to the end. Code: `grove-sheets.js`.
 To do (agreed, build and push):
-1–2. DONE (Shots centered, Status chips). 3. Continue: drag/resize sections on the sheet (+ grid snapping, "room left on the front"), per-day label overrides, image section, Versions page, minor hours rule.
+1–2. DONE. 3. DONE except the Versions page (Sent / Versions). Arsh wants to move on to Budget & Books next.
 Open (ask her): nothing pending from the Dec 6 call-sheet rounds.
