@@ -794,3 +794,19 @@ Open (ask her): nothing pending from the Dec 6 call-sheet rounds.
 - Her templates (Drive · SPRING NARRATIVES 2027 · Set Paperwork): Continuity, Camera, Sound, Equipment Checklist, Shot List (shooting order), Contacts & Emergency. NYU folder also has Petty Cash Breakdown, Location Condition Report, media/minor/crowd releases, Closed Set memo, DPR.
 - Proposed list (canvas screen 31a "the day's packet", next to 31 Continuity): Day's packet hub · Continuity · Camera (Digital/Film switch) · Sound · Data & Offload Log · Equipment Checklist · In & Out Times · Petty Cash & Receipts · Releases on the Day · Location Condition (before/after) · Incident Report (only when needed) · Contacts & Emergency (built from People + Locations). Shot List form NOT duplicated (the Sequencer's Day Shooting Order printout covers it).
 - Questions sent: which suggestions to keep; digital/film per production; whether takes entered once (Continuity ↔ Camera) is right; petty cash feeding Budget & Books; DPR mocks 32/33 still stand as the DPR design.
+
+## Dec 6 (03:36) — On-Set Paperwork: Arsh's ONE ROUND OF FEEDBACK DONE — build next (fresh session), then the DPR
+Final list (Physical Production → On-Set Paperwork; "the day's packet" hub, screen 31a, approved; Continuity screen 31 kept):
+- **The day's packet** hub (per day, status, pre-filled, gives-the-DPR, Print packet, Still missing before wrap).
+- **Continuity** (most important) + **Camera Report** share ONE take log (a take is entered once). On screen: each planned shot starts with one take row, Return / "+ Take" adds the next. On paper: **5 blank take rows per planned shot by default** (editable per production) + blank rows for unplanned shots at the end of each page; paper typed back in lands in the same log.
+- **Camera Report:** Digital/Film is set PER CAMERA (A digital + B film is allowed), each camera its own report; each take shows which camera(s) rolled. Two levels per camera: **Simple** (default: card/roll, lens, stop, notes) and **Full** (adds filter, ISO/WB, shutter or counter/footage). Data & Offload is FOLDED INTO the Camera Report as a box at the bottom: digital = **Cards** (card, drive 1, drive 2, checked, by, time, cleared to reuse; card names come from the takes); film = **Rolls & Lab** (roll, mag, stock/emulsion, good / NG / waste / short end ft, canned & labeled, sent to lab when/by whom, lab received / scans back).
+- **Sound Report** (her template; room tone pre-listed per location).
+- **Equipment Checklist** (from the Sequencer's Equipment) + **Loss & Damage** attached to it.
+- **Petty Cash & Receipts**, simple: one envelope per person holding a float; each receipt = one line (amount, what for, optional photo), budget category suggested and changeable; top shows float · spent · cash left · balances. **Mileage** is an entry type on the same log (from → to, miles × a rate typed per production = amount); gas is a normal receipt. Feeds Budget & Books expenses.
+- **Location Condition** (general, no NYU name; before/after walkthrough by room with photo + notes, location contact sign-off).
+- **Incident Report** (only opens when something happens).
+- **Contacts & Emergency** (built from People + Locations).
+- **Skins** (NEW, hers): the day's background + stand-ins grouped by role with counts; name, call, check-in tick + time, wardrobe OK, meal-break tick per group, out time. Only in the packet when the day has BG or stand-ins.
+- **Script Supervisor's daily log** generated from Continuity (scenes completed, pages, setups, screen time) — feeds the DPR.
+- DROPPED: In & Out Times (she records it herself), Releases on the Day, Walkie sign-out, Meal headcount, a separate Shot List form, a separate Data & Offload form.
+- Then the DPR from canvas mocks 32/33 (her DPR answers stay the source of truth; paperwork only suggests).
