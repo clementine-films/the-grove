@@ -1,7 +1,8 @@
 /* The Grove · Call Sheets · printed sheets (Dec 6).
    Every sheet is built from the same day model as the Days page (GroveCall.model), laid out by her call sheet
    template: Master (producers, director, 1st AD), Cast (personal) and Crew (personal).
-   Front: header → time strip → Locations → Reminders → Today's Schedule → Cast. The front always ends after Cast.
+   Front: header → time strip → Locations → Reminders → Today's Schedule → Cast. Locations, Reminders and Today's
+   Schedule always sit above Cast; any other section moved to the front can go above or below Cast (Dec 6).
    Back: Day Players / Background → Crew → Elements → Movement plan (Master) → Advance (optional).
    One layout per production (record 'cslay'), with per-section Master / Cast / Crew visibility. Labels and
    arrangement belong to the layout (every day); typed values are that day's data. Blank values print TBD.
@@ -36,8 +37,12 @@
     // sections added in later builds join their page
     for(const k of FRONT)if(!o.front.includes(k)&&!o.back.includes(k))o.front.splice(o.front.indexOf('cast')<0?o.front.length:o.front.indexOf('cast'),0,k);
     for(const k of BACK)if(!o.front.includes(k)&&!o.back.includes(k))o.back.push(k);
-    // Cast always ends the front
-    o.front=o.front.filter(k=>k!=='cast').concat(['cast']);return o}
+    // Cast is always on the front; Locations / Reminders / Today's Schedule stay above it, other sections may sit below it
+    o.front=normFront(o.front);o.back=o.back.filter(k=>k!=='cast');return o}
+  const ABOVE=['loc','rem','sched'];
+  function normFront(F){F=F.filter((k,i)=>F.indexOf(k)===i);if(!F.includes('cast'))F.push('cast');const ci=F.indexOf('cast');
+    const after=F.slice(ci+1).filter(k=>ABOVE.includes(k));if(!after.length)return F;
+    const rest=F.filter(k=>!after.includes(k));rest.splice(rest.indexOf('cast'),0,...after);return rest}
   function putLay(L){const h=H();if(h&&canEdit())h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:L})}
   const secOn=(L,k,t)=>{const s=(L.secs||{})[k];if(!s||!s.on)return true;return !!s.on[t]};
   const secTitle=(L,k)=>((L.secs||{})[k]||{}).title||(L.txt&&L.txt[k]?L.txt[k].title:L.img&&L.img[k]?L.img[k].title:SEC[k])||'';
@@ -168,6 +173,35 @@
     return `<section class="prpage portrait"><div class="cx${L.compact?' cmp':''}" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'" data-c="'+(L.compact?1:0)+'">')}</div></section>`}
 
   function rep(M,r){return r==='meet'&&M.meetOp?e(M.meetOp.name||'Crew Meet'):'Set'}
+
+  // ---------- Today's Calls (Dec 6): everyone working the day, their call and where they report. Portrait, sheet theme.
+  function callsHTML(M,L){L=L||lay();const th=L.theme||'#bd5103',lt=tint(th,0.86),md=tint(th,0.68);const c=M.c;
+    const firstLoc=M.locs[0]?M.locs[0].n:'';
+    const where=r=>{if(r==='meet'&&M.meetOp)return `<b>${e(M.meetOp.name||'Crew Meet')}</b>${M.meetOp.address?'<br>'+e(M.meetOp.address):''}`;
+      return firstLoc?`<b>Set · ${e(firstLoc)}</b>${locAddr(firstLoc)?'<br>'+e(locAddr(firstLoc)):''}`:'<b>Set</b>'};
+    const byCall=(x,y)=>(x.call??9e9)-(y.call??9e9)||String(x.name||'').localeCompare(String(y.name||''));
+    const groups=[];const on=M.crew.filter(y=>!y.off);
+    const order=GP()?GP().deptOrder():[];const by={};on.forEach(y=>{const dp=y.depts[0]||'CREW';(by[dp]=by[dp]||[]).push(y)});
+    order.concat(Object.keys(by).filter(k=>!order.includes(k))).filter(dp=>by[dp]).forEach(dp=>groups.push({hd:dp,rows:by[dp].sort(byCall).map(y=>({name:y.name,role:y.titles.join(' / '),call:y.call,rep:y.rep,note:y.wrapE!=null?'Early wrap '+clk(y.wrapE):''}))}));
+    if(M.cast.length)groups.push({hd:'CAST',rows:M.cast.slice().sort(byCall).map(y=>({name:y.name||castName(y.ch),role:`${y.ck?y.ck+' · ':''}${y.ch||''}`,call:y.call,rep:y.rep,note:[y.hmu!=null?'Wdrb / HMU '+clk(y.hmu):'',y.onset!=null?'On set '+clk(y.onset):'',y.minor?'Minor':''].filter(Boolean).join(' · ')}))});
+    if(M.dps.length)groups.push({hd:'DAY PLAYERS',rows:M.dps.slice().sort(byCall).map(y=>({name:y.name||castName(y.role),role:y.role||'',call:y.call,rep:y.rep,note:y.onset!=null?'On set '+clk(y.onset):''}))});
+    if(M.bg.length)groups.push({hd:'BACKGROUND',rows:M.bg.map(y=>({name:`${y.qty?e(y.qty)+' × ':''}${y.desc||'Background'}`,role:y.scs?'Sc '+y.scs:'',call:y.call,rep:y.rep,note:y.rem||'',raw:1}))});
+    const n=groups.reduce((t,g)=>t+(g.hd==='BACKGROUND'?g.rows.reduce((u,r,i)=>u+(+M.bg[i].qty||1),0):g.rows.length),0);
+    const hasNote=groups.some(g=>g.rows.some(r=>r.note));
+    const rows=groups.map(g=>`<tr class="cx-dh"><td colspan="${hasNote?5:4}">${e(g.hd)}  ·  ${g.rows.length}</td></tr>`+g.rows.map(r=>`<tr><td><b>${r.raw?r.name:e(r.name||'TBD')}</b></td><td>${e(r.role)}</td><td style="white-space:nowrap!important"><b>${clk(r.call)}</b></td><td>${where(r.rep)}</td>${hasNote?`<td>${e(r.note)}</td>`:''}</tr>`).join('')).join('');
+    const W=hasNote?[22,19,9,30,20]:[26,24,10,40];
+    const h=`${c.rev?`<div class="cx-rev">REVISED · Rev ${c.rev}</div>`:''}<div class="cx-head" style="grid-template-columns:1fr 1.4fr 1fr"><div class="cx-hl">${[L.company,L.program].filter(x=>String(x||'').trim()).map(e).join(' | ')||''}</div>
+      <div class="cx-hc"><div class="cx-bar" style="background:${th}">TODAY'S CALLS</div><div class="cx-ttl" style="background:${lt};color:${th}">${e(PROD.title||'Untitled')}</div><div class="cx-k">CREW CALL</div><div class="cx-big">${clk(M.crewCall)}</div><div class="cx-sub" style="color:${th}">${n} working  ·  Shooting call ${clk(M.first?M.first.start:null)}</div></div>
+      <div class="cx-hr"><div class="cx-date">${tbd(M.date)}</div><div class="cx-dn" style="color:${th}">Day ${M.d} of ${days().length}</div>${M.meetOp?`Crew Meet: ${e(M.meetOp.name||'')}`:''}${firstLoc?`<br>Set: ${e(firstLoc)}`:''}</div></div>
+      <div class="cx-sec"><div class="cx-st" style="background:${th}">EVERYONE WORKING TODAY<span>Sorted by department, then call</span></div><table class="cx-t fx"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr style="background:${lt}"><th>Name</th><th>Role</th><th>Call</th><th>Report to</th>${hasNote?'<th>Notes</th>':''}</tr></thead><tbody>${rows||`<tr><td colspan="4">No one is working this day yet.</td></tr>`}</tbody></table></div>`;
+    return `<section class="prpage portrait"><div class="cx" style="--th:${th};--lt:${lt};--hi:${L.hi||'#fff1a8'};--md:${md}">${h}</div></section>`}
+  async function callsPages(d,o){o=o||{};addCss();const M=GC().model(d);if(!M)return [];const L=lay();
+    const ps=await GrovePrint.build(callsHTML(M,L),{prep:`${e(PROD.title||'')}  ·  Today's Calls  ·  Day ${M.d} of ${days().length}${M.date?'  ·  '+e(M.date):''}`,noMark:true});
+    if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(f)f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
+    if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';ps.push(b)}return ps}
+  async function calls(d){const ps=await callsPages(d);if(ps.length)printPages(ps,fname(d,"Today's Calls"))}
+  function callsPreview(d){addCss();const m=modal(`<h2 style="margin:0 0 4px">Today's Calls · Day ${d}</h2><div class="sl-btns" style="margin:8px 0 10px"><button class="btn or" onclick="GroveSheets.calls(${d})">Print or save as PDF</button><button class="btn" onclick="closeModal()">Close</button></div><div class="shp-pages prpages" id="shpP">Laying out the pages…</div>`);
+    m.parentNode.classList.add('shp-m');callsPages(d).then(ps=>{const el=document.getElementById('shpP');if(!el)return;el.innerHTML='';ps.forEach(p=>{const w=document.createElement('div');w.className='pgw';w.style.width='calc(8.5in * var(--z))';w.style.height='calc(11in * var(--z))';w.appendChild(p);el.appendChild(w)});const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML=''})}
   function locBits(M,n){const b=(LOCS||{})[n]||{},o=((M.c.locO||{})[n])||{};return {bath:o.bath!=null?o.bath:(b.bath||''),hosp:o.hosp!=null?o.hosp:(b.hosp||'')}}
   function travelTxt(M,id){try{return GT()&&GT().line?GT().line(M.d,id):''}catch(x){return ''}}
   const DMAP=[[/prop/i,'PROPS'],[/wardrobe|costume/i,'WARDROBE'],[/makeup|hair/i,'HAIR & MAKEUP'],[/set dress|art|greens/i,'ART DEPARTMENT'],[/camera/i,'CAMERA'],[/sound|music/i,'SOUND'],[/grip/i,'GRIP'],[/electric|light/i,'ELECTRIC'],[/vehicle|transport/i,'TRANSPORTATION'],[/stunt/i,'STUNTS'],[/effect|sfx/i,'SPECIAL EFFECTS']];
@@ -251,6 +285,8 @@
   .cx-wm.can{height:.36in;width:auto;display:block}.cx-wm.nm{font:italic 600 13px 'EB Garamond',serif;color:#bd5103;letter-spacing:0;white-space:nowrap}
   .cx-row{display:flex;gap:10px;align-items:stretch}.cx-row>.cx-cell{flex:none}
   .cx-cell{display:flex;flex-direction:column}.cx-cell>.cx-sec{flex:1 1 auto}
+  .cx-cell.sz>.cx-sec{display:flex;flex-direction:column}.cx-cell.sz>.cx-sec>.cx-t,.cx-cell.sz>.cx-sec>.cx-cols{flex:1 1 auto}.cx-cell.sz>.cx-sec>.cx-cols>.cx-t{height:100%}
+  .cx-cell.sz>.cx-sec>.cx-rem,.cx-cell.sz>.cx-sec>.cx-p,.cx-cell.sz>.cx-sec>.mv{flex:1 1 auto}
   .cx-img{text-align:center;padding:4px 0}.cx-img img{max-width:100%;height:auto;object-fit:contain;display:inline-block}.cx-cap{font-size:9px;margin-top:2px;text-align:left}
   .cx-imgph{border:2px dashed #bd5103;color:#111;font:900 11px Lato,sans-serif;text-align:center;padding:22px 8px;cursor:pointer}
   /* Sheet Layout: editing on the sheet */
@@ -310,17 +346,24 @@
     MC=null;return out}
   // a Master even when no producer / director / 1st AD is on the day yet
   function masterRc(M){const x=M.crew.find(y=>!y.off)||{id:'_master',name:'',title:'',titles:[],depts:[],call:M.crewCall,rep:M.meetOp?'meet':'set',release:M.release};return {id:'_master',name:'Master',sub:'',sheet:'Master',x}}
+  // a section made taller than its table: the extra height is shared evenly by the rows (text stays the same size)
+  function even(root){root.querySelectorAll('.cx-cell.sz').forEach(cl=>{const ts=[...cl.querySelectorAll(':scope>.cx-sec>.cx-t,:scope>.cx-sec>.cx-cols>.cx-t')];if(!ts.length)return;
+    const rs=ts.map(t=>[...t.querySelectorAll('tbody>tr')]);rs.flat().forEach(r=>r.style.height='');const F=ts.map(t=>t.offsetHeight);
+    const box=ts.map(t=>t.parentElement.classList.contains('cx-cols')?t.parentElement:t);box.forEach(x=>x.style.flex='none');ts.forEach(t=>t.style.height='auto');
+    const N=rs.map(r=>r.map(x=>x.offsetHeight));const T=ts.map(t=>t.offsetHeight);ts.forEach(t=>t.style.height='');box.forEach(x=>x.style.flex='');
+    ts.forEach((t,i)=>{const extra=F[i]-T[i];if(extra<2||!rs[i].length)return;const add=extra/rs[i].length;rs[i].forEach((r,j)=>r.style.height=(N[i][j]+add)+'px')})})}
   function printPages(pages,file){let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
-    b.innerHTML='';pages.forEach(p=>b.appendChild(p));const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML='';document.body.style.page='port';
+    b.innerHTML='';pages.forEach(p=>b.appendChild(p));even(b);const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML='';document.body.style.page='port';
     const t=document.title;document.title=file;document.body.classList.add('printing');
     const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
     window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}
   const fname=(d,label)=>groveFile(label,[d],'');
-  async function print(d,ids,label){const ps=await pagesFor(d,ids,{even:ids==='all'||ids.length>1});if(!ps.length)return;printPages(ps,fname(d,label))}
+  async function print(d,ids,label){const ps=await pagesFor(d,ids,{even:ids==='all'||ids.length>1});if(!ps.length)return;
+    if(ids==='all'){const cp=await callsPages(d,{even:true});ps.unshift(...cp)}printPages(ps,fname(d,label))}
   async function fill(el,d,ids,o){const my=(fill.n=(fill.n||0)+1);const ps=await pagesFor(d,ids,o);if(my!==fill.n)return;el.innerHTML='';
     if(!ps.length){el.innerHTML='<div class="cs-empty">No one is working this day yet, so there is no sheet to show.</div>';return}
     ps.forEach(p=>{const w=document.createElement('div');w.className='pgw';w.style.width='calc(8.5in * var(--z))';w.style.height='calc(11in * var(--z))';w.appendChild(p);el.appendChild(w)});
-    const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML='';if(o&&o.ed)decorate(el)}
+    even(el);const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML='';if(o&&o.ed)decorate(el)}
 
   // Days page: preview one person's sheet in a modal
   function preview(d,id){addCss();const M=GC().model(d);const R=GC().recipients(M);const rc=R.find(r=>r.id===id)||(id==='_master'?masterRc(M):null);if(!rc)return;
@@ -355,10 +398,10 @@
       ${b.under==='typed'?`<div class="sl-r"><input type="text" ${dis} value="${e(b.typed||'')}" placeholder="Line under, e.g. Lunch at holding" aria-label="Line under" onchange="GroveSheets.blk(${i},'typed',this.value)"></div>`:''}
       <div>${['M','C','X'].map(k=>ck(!b.on||b.on[k],`GroveSheets.blkOn(${i},'${k}',this.checked)`,{M:'Master',C:'Cast',X:'Crew'}[k])).join('')}</div></div>`).join('')}
       ${ed?`<a class="sl-a" onclick="GroveSheets.blkAdd()">+ Block</a>`:''}<div class="sl-note">On personal sheets, Crew Call reads "Your Call" and Est. Wrap shows that person's wrap.</div></div>`;
-    const row=(k,side,i,n)=>{const isT=!!(L.txt||{})[k],isI=!!(L.img||{})[k];const I=isI?L.img[k]:null;const dI=isI?((dayRec(pv.d).img||{})[k]||''):'';const on=((L.secs||{})[k]||{}).on;const fixed=k==='cast';
-      return `<tr><td><b>${e(secTitle(L,k))}</b>${fixed?'<br><small>Always ends the front</small>':''}${isT?`<textarea ${dis} rows="2" style="margin-top:3px" placeholder="What it says" onchange="GroveSheets.txt(${a(k)},'body',this.value)">${e(L.txt[k].body||'')}</textarea>`:''}${isI?`<div style="margin-top:4px;font-size:12px;line-height:1.7">Every day: <a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},0)">${I.id?'Replace image':'Choose image'}</a>${I.id?` · <a class="sl-a" onclick="GroveSheets.imgClear(${a(k)})">Remove</a>`:''}<br>Day ${pv.d}: ${dI?`its own image · <a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},${pv.d})">Replace</a> · <a class="sl-a" onclick="GroveSheets.imgDay(${a(k)},${pv.d})">Use the every-day image</a>`:`<a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},${pv.d})">Use a different image this day</a>`}</div><input type="text" ${dis} style="margin-top:3px" value="${e(I.cap||'')}" placeholder="Caption (optional)" aria-label="Caption" onchange="GroveSheets.imgCap(${a(k)},this.value)">`:''}</td>
+    const row=(k,side,i,n)=>{const isT=!!(L.txt||{})[k],isI=!!(L.img||{})[k];const I=isI?L.img[k]:null;const dI=isI?((dayRec(pv.d).img||{})[k]||''):'';const on=((L.secs||{})[k]||{}).on;const fixed=k==='cast';const pinned=ABOVE.includes(k);
+      return `<tr><td><b>${e(secTitle(L,k))}</b>${fixed?'<br><small>Always on the front</small>':''}${isT?`<textarea ${dis} rows="2" style="margin-top:3px" placeholder="What it says" onchange="GroveSheets.txt(${a(k)},'body',this.value)">${e(L.txt[k].body||'')}</textarea>`:''}${isI?`<div style="margin-top:4px;font-size:12px;line-height:1.7">Every day: <a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},0)">${I.id?'Replace image':'Choose image'}</a>${I.id?` · <a class="sl-a" onclick="GroveSheets.imgClear(${a(k)})">Remove</a>`:''}<br>Day ${pv.d}: ${dI?`its own image · <a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},${pv.d})">Replace</a> · <a class="sl-a" onclick="GroveSheets.imgDay(${a(k)},${pv.d})">Use the every-day image</a>`:`<a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},${pv.d})">Use a different image this day</a>`}</div><input type="text" ${dis} style="margin-top:3px" value="${e(I.cap||'')}" placeholder="Caption (optional)" aria-label="Caption" onchange="GroveSheets.imgCap(${a(k)},this.value)">`:''}</td>
         <td style="white-space:nowrap">${['M','C','X'].map(t=>k==='move'&&t==='X'?`<span class="sl-c3" title="Set under Movement plan">—</span>`:`<span class="sl-c3"><input type="checkbox" ${dis} ${!on||on[t]?'checked':''} aria-label="${({M:'Master',C:'Cast',X:'Crew'})[t]}" onchange="GroveSheets.secOn(${a(k)},'${t}',this.checked)"></span>`).join('')}</td>
-        <td style="white-space:nowrap">${ed&&!fixed?`${i>0?`<button class="sl-mv" title="Up" onclick="GroveSheets.mv(${a(side)},${i},-1)">↑</button>`:''}${i<n-1&&!(side==='front'&&i===n-2)?`<button class="sl-mv" title="Down" onclick="GroveSheets.mv(${a(side)},${i},1)">↓</button>`:''}<button class="sl-mv" title="${side==='front'?'Move to the back':'Move to the front'}" onclick="GroveSheets.flip(${a(k)})">${side==='front'?'→ Back':'→ Front'}</button>${isT||isI?`<button class="sl-x" title="Remove section" onclick="GroveSheets.txtDel(${a(k)})">✕</button>`:''}`:''}</td></tr>`};
+        <td style="white-space:nowrap">${ed&&!fixed?`${i>0?`<button class="sl-mv" title="Up" onclick="GroveSheets.mv(${a(side)},${i},-1)">↑</button>`:''}${i<n-1&&!(side==='front'&&pinned&&L.front[i+1]==='cast')?`<button class="sl-mv" title="Down" onclick="GroveSheets.mv(${a(side)},${i},1)">↓</button>`:''}<button class="sl-mv" title="${side==='front'?'Move to the back':'Move to the front'}" onclick="GroveSheets.flip(${a(k)})">${side==='front'?'→ Back':'→ Front'}</button>${isT||isI?`<button class="sl-x" title="Remove section" onclick="GroveSheets.txtDel(${a(k)})">✕</button>`:''}`:''}</td></tr>`};
     h+=`<div class="sl-card"><h3>SECTIONS</h3><div class="sl-h">FRONT</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.front.map((k,i)=>row(k,'front',i,L.front.length)).join('')}</tbody></table>
       <div class="sl-h">BACK</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.back.map((k,i)=>row(k,'back',i,L.back.length)).join('')}</tbody></table>
       <div class="sl-h">COLUMNS</div><div>${['M','C','X'].map(t=>ck(!!(L.phones||{})[t],`GroveSheets.col('phones','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Phone numbers on the Crew list</b></div><div class="sl-note" style="margin:2px 0 6px">Cast phone numbers print on the Master only.</div>
@@ -376,7 +419,7 @@
   // Click selects a section · drag its title bar to move it (front ↔ back too; Cast always ends the front) ·
   // drag its right edge for width (6-column grid) or bottom edge for height (0.25 in steps, never below its content) ·
   // double-click a title or a time-strip label to rename it for every day or one day.
-  let sel=null,justMoved=0;
+  let sel=null,justMoved=0,fitK=null,fitN=0;
   const FR={1:'1/6 width',2:'1/3 width',3:'1/2 width',4:'2/3 width',5:'5/6 width',6:'Full width'};
   const mk=(c,t)=>{const d=document.createElement('div');d.className=c;if(t)d.textContent=t;return d};
   const custom=(L,k)=>!!((L.txt||{})[k]||(L.img||{})[k]);
@@ -401,7 +444,12 @@
     return fp}
   function decorate(el){el.classList.add('sl-ed');
     el.querySelectorAll('.cx-cell[data-k]').forEach(c=>{c.insertAdjacentHTML('beforeend','<i class="rz rz-r" title="Width"></i><i class="rz rz-b" title="Height"></i>');if(c.dataset.k===sel)c.classList.add('on')});
-    const fp=roomBox(el);toolbar(el,fp);
+    const fp=roomBox(el);
+    if(fitK&&canEdit()){const L=lay();const k=fitK;
+      if(fp>1&&L.front.includes(k)){if(fitN===0){fitN=1;upd(L2=>{L2.front=L2.front.filter(x=>x!==k);L2.front.push(k)});return}
+        fitK=null;upd(L2=>{L2.front=L2.front.filter(x=>x!==k);L2.back.unshift(k)});toast(`${secTitle(L,k)} doesn't fit on the front, so it starts the back`);return}
+      fitK=null}
+    toolbar(el,fp);
     if(el._ed)return;el._ed=1;
     el.addEventListener('pointerdown',ev=>{if(ev.button)return;const cl=ev.target.closest('.cx-cell[data-k]');if(!cl)return;const k=cl.dataset.k;
       const rz=ev.target.closest('.rz');if(rz){ev.preventDefault();resize(ev,el,cl,k,rz.classList.contains('rz-r')?'w':'h');return}
@@ -446,7 +494,7 @@
       <div class="sl-seg"><button class="${scope==='all'?'on':''}" onclick="GroveSheets.popScope('all')">Every day</button><button class="${scope==='day'?'on':''}" onclick="GroveSheets.popScope('day')">Day ${d} only</button></div>
       ${own?`<div class="sl-note">Day ${d} reads "${e(own)}". <a class="sl-a" onclick="GroveSheets.relabelClear()">Use the every-day label</a></div>`:''}`}
   const upd=fn=>{if(!canEdit())return;const L=lay();fn(L);putLay(L);render()};
-  const api={sheetHTML,pagesFor,preview,print,lay,
+  const api={sheetHTML,pagesFor,preview,print,lay,callsHTML,callsPages,calls,callsPreview,
     rename(ev,kind,key){if(!canEdit())return;closePop();const lab=dayRec(pv.d).lab||{};popS={kind,key,scope:String(lab[kind==='strip'?'s:'+key:key]||'').trim()?'day':'all'};
       const p2=mk('sl-pop');p2.id='slPop';p2.innerHTML=popHTML();document.body.appendChild(p2);
       const x=Math.min(ev.clientX,innerWidth-300),y=Math.min(ev.clientY+8,innerHeight-170);p2.style.left=x+'px';p2.style.top=y+'px';
@@ -460,10 +508,12 @@
     relabelClear(){if(!popS)return;const dk=popS.kind==='strip'?'s:'+popS.key:popS.key;putDay(pv.d,o=>{if(o.lab)delete o.lab[dk]});popS.scope='all';render();setTimeout(()=>{const p2=document.getElementById('slPop');if(p2)p2.innerHTML=popHTML()},0)},
     size(k){upd(L=>{const S2=(L.secs||{})[k];if(S2){delete S2.w;delete S2.h}})},
     place(k,tg){sel=k;upd(L=>{L.front=L.front.filter(x=>x!==k);L.back=L.back.filter(x=>x!==k);
-      if(tg.room)L.front.push(k);else{const A=L.front.includes(tg.k)?L.front:L.back;A.splice(A.indexOf(tg.k)+(tg.after?1:0),0,k)}
-      L.front=L.front.filter(x=>x!=='cast').concat(['cast'])})},
-    room(v){if(!v)return;if(v==='+txt'||v==='+img'){upd(L=>{const k=(v==='+txt'?'t':'i')+Date.now().toString(36);if(v==='+txt'){L.txt=L.txt||{};L.txt[k]={title:'Notes',body:''}}else{L.img=L.img||{};L.img[k]={title:'Image',id:'',cap:''}}L.front.splice(L.front.length-1,0,k);sel=k});return}
-      upd(L=>{L.back=L.back.filter(x=>x!==v);L.front.splice(L.front.length-1,0,v);sel=v})},
+      if(tg.room){L.front.splice(L.front.indexOf('cast'),0,k);fitK=k;fitN=0}else{const A=L.front.includes(tg.k)?L.front:L.back;A.splice(A.indexOf(tg.k)+(tg.after?1:0),0,k);if(A===L.front){fitK=k;fitN=0}}
+      L.front=normFront(L.front)})},
+    // added from "Room left on the front": goes above Cast; if that pushes the front past one page it moves below Cast,
+    // and if it still doesn't fit it goes to the top of the back (nothing is shrunk)
+    room(v){if(!v)return;if(v==='+txt'||v==='+img'){upd(L=>{const k=(v==='+txt'?'t':'i')+Date.now().toString(36);if(v==='+txt'){L.txt=L.txt||{};L.txt[k]={title:'Notes',body:''}}else{L.img=L.img||{};L.img[k]={title:'Image',id:'',cap:''}}L.front.splice(L.front.indexOf('cast'),0,k);sel=k;fitK=k;fitN=0});return}
+      upd(L=>{L.back=L.back.filter(x=>x!==v);L.front.splice(L.front.indexOf('cast'),0,v);sel=v;fitK=v;fitN=0})},
     imgAdd(){upd(L=>{const k='i'+Date.now().toString(36);L.img=L.img||{};L.img[k]={title:'Image',id:'',cap:''};L.back.push(k);sel=k})},
     imgCap(k,v){upd(L=>{if(L.img&&L.img[k])L.img[k].cap=String(v||'')})},
     // day 0 = every day; otherwise that day only
@@ -488,7 +538,7 @@
     blkOn(i,t,v){upd(L=>{const b=L.strip[i];if(!b)return;b.on=Object.assign(clone(ALL),b.on||{});b.on[t]=v?1:0})},
     blkDel(i){upd(L=>{L.strip.splice(i,1)})},blkAdd(){upd(L=>{L.strip.push({id:'s'+Date.now().toString(36),k:'meet',label:'Crew Meet',under:'place',on:clone(ALL)})})},
     secOn(k,t,v){upd(L=>{L.secs=L.secs||{};const s=L.secs[k]=L.secs[k]||{};s.on=Object.assign(clone(ALL),s.on||{});s.on[t]=v?1:0})},
-    mv(side,i,dir){upd(L=>{const A=L[side];const j=i+dir;if(j<0||j>=A.length||A[i]==='cast'||A[j]==='cast')return;[A[i],A[j]]=[A[j],A[i]]})},
+    mv(side,i,dir){upd(L=>{const A=L[side];const j=i+dir;if(j<0||j>=A.length||A[i]==='cast')return;if(A[j]==='cast'&&ABOVE.includes(A[i]))return;[A[i],A[j]]=[A[j],A[i]];if(side==='front')L.front=normFront(L.front)})},
     flip(k){upd(L=>{if(k==='cast')return;if(L.front.includes(k)){L.front=L.front.filter(x=>x!==k);L.back.unshift(k)}else{L.back=L.back.filter(x=>x!==k);L.front.splice(L.front.length-1,0,k)}})},
     col(k,t,v){upd(L=>{L[k]=Object.assign({},L[k]||{});L[k][t]=v?1:0})},
     txtAdd(){upd(L=>{const k='t'+Date.now().toString(36);L.txt=L.txt||{};L.txt[k]={title:'Notes',body:''};L.back.push(k)})},

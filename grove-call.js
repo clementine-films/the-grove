@@ -23,14 +23,14 @@
   const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['call'])};
   const uid=()=>(window.CFAccount&&CFAccount.user()||{}).uid||'';
-  const DATEBOUND=['weather','hi','lo','feel','sunO','lightO','sent','rev','revAt','pend'];
+  const DATEBOUND=['weather','hi','lo','feel','sunO','lightO','sent','rev','revAt','pend','hist'];
   const OPT=['Crew Parking','Holding','Catering','Basecamp'];
   const ROWTYPES=[['MEAL','Meal',30],['MOVE','Company Move',30],['SMOVE','Small Unit Move',20],['RESET','Reset / Setup',15],['PREP','Prep',15],['TRAVEL','Travel',20],['NOTE','Note',0]];
   const TAG={PREP:'PREP',MEAL:'MEAL',MOVE:'MOVE',SMOVE:'MOVE',RESET:'RESET',TRAVEL:'TRAVEL',NOTE:'NOTE',HOLD:'HOLD',WRAP:'WRAP'};
   let day=null,tab='day',more=false,menu=false;
 
   // ---------- records
-  const blankCS=()=>({label:'',walkies:'',trains:'',weather:'',hi:'',lo:'',feel:'',sunO:'',lightO:'',safety:'',note:'',places:{},locO:{},t:{},extra:[],cast:{},dp:{},bg:null,sent:{},rev:0,revAt:0,pend:0,keep:{},seen:{},moved:null});
+  const blankCS=()=>({label:'',walkies:'',trains:'',weather:'',hi:'',lo:'',feel:'',sunO:'',lightO:'',safety:'',note:'',places:{},locO:{},t:{},extra:[],cast:{},dp:{},bg:null,sent:{},hist:[],rev:0,revAt:0,pend:0,keep:{},seen:{},moved:null});
   const blankTRV=()=>({meet:'',crewCall:null,loadIn:null,loadOut:null,veh:[],ppl:{},cargo:{},moves:{}});
   function cs(d){const h=H();const r=h&&h.get('cs~'+d);return Object.assign(blankCS(),r&&r.d?clone(r.d):{})}
   function putCS(d,o){const h=H();if(!h||!canEdit())return false;return h.put('cs~'+d,{t:'cs',ar:'call',w:['call'],d:o})}
@@ -234,8 +234,13 @@
     rowF(id,k,v){setC(day,c=>{const x=(c.extra||[]).find(y=>y.id===id);if(!x)return;if(k==='min')x.min=Math.max(0,+v||0);else x[k]=String(v)})},
     rowDel(id){setC(day,c=>{c.extra=(c.extra||[]).filter(y=>y.id!==id);delete c.t['x:'+id]})},
     // Sent, per person: ticking keeps what that person's sheet said
-    sent(id){const M=model(day);const rc=recipients(M).find(r=>r.id===id);setC(day,c=>{if(c.sent[id]){delete c.sent[id];return}
-      if(c.pend){c.rev=c.pend;c.revAt=Date.now();c.pend=0}c.sent[id]={at:Date.now(),rev:c.rev||0,by:uid(),snap:rc?sheetLines(M,rc):{}}})},
+    // every tick is also logged in c.hist (who got which version, and what it said) for the Sent Versions page;
+    // un-ticking right away takes the tick back out of the log
+    sent(id){const M=model(day);const rc=recipients(M).find(r=>r.id===id);setC(day,c=>{c.hist=Array.isArray(c.hist)?c.hist:[];
+      if(c.sent[id]){const s0=c.sent[id];c.hist=c.hist.filter(x=>!(x.id===id&&x.at===s0.at));delete c.sent[id];return}
+      if(c.pend){c.rev=c.pend;c.revAt=Date.now();c.pend=0}const at=Date.now();const snap=rc?sheetLines(M,rc):{};
+      c.sent[id]={at,rev:c.rev||0,by:uid(),snap};c.hist.push({id,at,rev:c.rev||0,by:uid(),name:rc?rc.name||'':'',sheet:rc?rc.sheet:'',snap});
+      if(c.hist.length>400)c.hist=c.hist.slice(-400)})},
     resend(gk){const M=model(day);const g=groups(M).find(x=>x.key===gk);setC(day,c=>{if(!c.pend)c.pend=(c.rev||0)+1;const ppl=g?g.ppl:Object.keys(c.sent);ppl.forEach(id=>delete c.sent[id]);if(gk==='moved')c.moved=null})},
     reviewed(gk){const M=model(day);const g=groups(M).find(x=>x.key===gk);setC(day,c=>{if(gk==='moved'){c.moved=null;return}if(!g)return;const R=recipients(M);
       for(const id of g.ppl){const s=c.sent[id];if(!s)continue;const rc=R.find(r=>r.id===id);if(!rc){delete c.sent[id];continue}const now=sheetLines(M,rc);
@@ -449,7 +454,7 @@
     // sheets
     const RS=R;const lim=more?RS.length:8;const changed=new Set(G.flatMap(g=>g.ppl));
     h+=`<div class="cs-sheets"><h3>SHEETS · ${plural(RS.length,'PERSON','PEOPLE')} WORKING</h3><p>Tick Sent once you've sent that person their sheet.${M.c.pend?` Re-ticking sends Rev ${M.c.pend}.`:''}</p>
-      ${RS.length?`<div class="cs-pbtn"><button class="tv-b" onclick="GroveSheets.preview(${M.d},${a((RS.find(r=>r.sheet==='Master')||{id:'_master'}).id)})">Preview Master</button><button class="tv-b" onclick="GroveSheets.print(${M.d},'all','Call Sheets_All')">Print all sheets</button><button class="tv-b" onclick="GroveSheets.layout('Master')">Sheet Layout</button></div><table><thead><tr><th style="width:46px">Sent</th><th>Person</th><th>Sheet</th><th></th></tr></thead><tbody>${RS.slice(0,lim).map(r=>{const s=M.c.sent[r.id];
+      ${RS.length?`<div class="cs-pbtn"><button class="tv-b" onclick="GroveSheets.preview(${M.d},${a((RS.find(r=>r.sheet==='Master')||{id:'_master'}).id)})">Preview Master</button><button class="tv-b" onclick="GroveSheets.print(${M.d},'all','Call Sheets_All')">Print all sheets</button><button class="tv-b" onclick="GroveSheets.callsPreview(${M.d})">Today's Calls</button><button class="tv-b" onclick="GroveSheets.layout('Master')">Sheet Layout</button><button class="tv-b" onclick="GroveCSVer.open(${M.d})">Sent Versions</button></div><table><thead><tr><th style="width:46px">Sent</th><th>Person</th><th>Sheet</th><th></th></tr></thead><tbody>${RS.slice(0,lim).map(r=>{const s=M.c.sent[r.id];
         return `<tr><td><button class="cs-chk ${s?'on':''}" ${dis()} aria-label="Sent to ${e(r.name)}" onclick="GroveCall.sent(${a(r.id)})">✓</button></td><td><b>${e(r.name||'Unnamed')}</b><small>${e(r.sub)}</small></td><td>${r.sheet}${s&&s.rev?` <small style="display:inline">· Rev ${s.rev}</small>`:''}</td><td>${changed.has(r.id)?'<span class="ch">Changed since sent</span>':''}<button class="cs-pv" onclick="GroveSheets.preview(${M.d},${a(r.id)})">Preview</button></td></tr>`}).join('')}</tbody></table>
       ${RS.length>8?`<button class="mo" onclick="GroveCall.more()">${more?'Show fewer':`+ ${RS.length-8} more`}</button>`:''}`:`<p>No one is working this day yet.</p>`}</div>`;
     return h}
@@ -526,7 +531,7 @@
   document.addEventListener('click',ev=>{if(!menu)return;if(ev.target.closest('.cs-menu'))return;menu=false;render()});
 
   // for the change card and Travel
-  api.model=model;api.recipients=recipients;api.groups=groups;
+  api.model=model;api.recipients=recipients;api.groups=groups;api.sheetLines=sheetLines;
   api.sentImpact=d=>{const c=cs(d);const n=Object.keys(c.sent).length;if(!n)return {sent:0,changed:0};const M=model(d);if(!M)return {sent:n,changed:0};return {sent:n,changed:new Set(groups(M).flatMap(g=>g.ppl)).size}};
   window.GroveCall=api;
 })();

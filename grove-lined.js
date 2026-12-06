@@ -1,6 +1,8 @@
 /* The Grove · Shot List Sequencer · linked script lines (lined script).
-   A shot's linked lines: shot.ln = [{a, b, t:[...]}]: a..b index the scene's script lines (non-blank lines of
-   SCRIPTS[sc].text, slugline = 0); t keeps their text so the link can be found again after a script revision.
+   A shot's linked lines: shot.ln = [{a, ac, b, bc, t:[...]}]: a..b index the scene's script lines (non-blank lines of
+   SCRIPTS[sc].text, slugline = 0); ac = first character linked on line a, bc = character the link stops before on
+   line b (Dec 6: links follow the exact text selected, even mid-line). Links made before then have no ac/bc and
+   cover whole lines. t keeps the lines' text so the link can be found again after a script revision.
    SEQ.lnh[sc] = the script text the scene's links were last matched against (a short hash).
    In the shot panel: click a line (Shift-click to extend) or drag across lines, then "Link selected lines".
    Brackets show every shot's coverage of the scene; the open shot's is orange. Links feed split-strip eighths. */
@@ -41,16 +43,35 @@
     for(let i=1;i<found.length;i++){if(found[i]-found[i-1]<=span)g.push(found[i]);else{if(g.length>bestG.length)bestG=g;g=[found[i]]}}
     if(g.length>bestG.length)bestG=g;
     return {a:Math.min(...bestG),b:Math.max(...bestG)}}
+  const A0=r=>r.ac||0,B0=(r,L)=>r.bc!=null?r.bc:((L&&L[r.b]?L[r.b].t:(r.t||[])[r.b-r.a])||'').length;
+  // keep a link's exact start/end only while the first and last lines are word-for-word the same
+  function keepCut(r,f,L){const o={a:f.a,b:f.b};const t0=(r.t||[])[0],t1=(r.t||[])[(r.t||[]).length-1];
+    if(r.ac&&L[f.a]&&L[f.a].t===t0&&r.ac<L[f.a].t.length)o.ac=r.ac;
+    if(r.bc!=null&&L[f.b]&&L[f.b].t===t1&&r.bc<=L[f.b].t.length)o.bc=r.bc;return o}
   function sync(){if(!SEQ)return false;SEQ.lnh=SEQ.lnh||{};let changed=false;
     for(const sh of Object.values(SEQ.shots)){if(!sh.ln||!sh.ln.length)continue;const sc=sh.sc;const h=hash((SCRIPTS[sc]||{}).text);
       if(SEQ.lnh[sc]===h)continue;const L=lines(sc);
-      const keep=[];for(const r of sh.ln){const f=L.length?refind(r,L):null;if(!f)continue;keep.push({a:f.a,b:f.b,t:L.slice(f.a,f.b+1).map(x=>x.t)})}
-      sh.ln=merge(keep);changed=true}
+      const keep=[];for(const r of sh.ln){const f=L.length?refind(r,L):null;if(!f)continue;keep.push(keepCut(r,f,L))}
+      sh.ln=merge(keep,L);changed=true}
     for(const sc in SCRIPTS){const h=hash(SCRIPTS[sc].text);if(SEQ.lnh[sc]!==h&&Object.values(SEQ.shots).some(x=>String(x.sc)===String(sc)&&x.ln&&x.ln.length)){SEQ.lnh[sc]=h;changed=true}}
     for(const sc in SEQ.lnh)if(!SCRIPTS[sc]){delete SEQ.lnh[sc];changed=true}
     return changed}
-  function merge(rs){const s=rs.slice().sort((x,y)=>x.a-y.a);const out=[];for(const r of s){const p=out[out.length-1];
-      if(p&&r.a<=p.b+1){if(r.b>p.b){p.t=p.t.concat(r.t.slice(p.b-r.a+1));p.b=r.b}}else out.push({a:r.a,b:r.b,t:r.t.slice()})}return out}
+  // overlapping or touching links join; t is rebuilt from the script lines (L)
+  function merge(rs,L){const s=rs.map(r=>({a:r.a,ac:A0(r),b:r.b,bc:B0(r,L)})).sort((x,y)=>x.a-y.a||x.ac-y.ac);const out=[];
+    const len=i=>(L[i]||{t:''}).t.length;
+    for(const r of s){const p=out[out.length-1];
+      const touch=p&&(r.a<p.b||(r.a===p.b&&r.ac<=p.bc)||(r.a===p.b+1&&p.bc>=len(p.b)&&r.ac===0));
+      if(touch){if(r.b>p.b||(r.b===p.b&&r.bc>p.bc)){p.b=r.b;p.bc=r.bc}}else out.push(Object.assign({},r))}
+    return out.map(r=>{const o={a:r.a,b:r.b,t:L.slice(r.a,r.b+1).map(x=>x.t)};if(r.ac)o.ac=r.ac;if(r.bc<len(r.b))o.bc=r.bc;return o})}
+  // a link's characters on line i: [from, to) or null
+  function cut(r,i,len){if(i<r.a||i>r.b)return null;const f=i===r.a?A0(r):0,t=i===r.b&&r.bc!=null?Math.min(r.bc,len):len;return t>f?[f,t]:null}
+  // a line's text with the covered characters underlined: segs = [{f, t, c (color), cls}]
+  function segHTML(txt,segs){if(!segs.length)return esc(txt);const cuts=new Set([0,txt.length]);segs.forEach(g=>{cuts.add(g.f);cuts.add(g.t)});
+    const P=[...cuts].sort((x,y)=>x-y);let h='';
+    for(let j=0;j<P.length-1;j++){const f=P[j],t=P[j+1];if(t<=f)continue;const piece=esc(txt.slice(f,t));const on=segs.filter(g=>g.f<=f&&g.t>=t);
+      if(!on.length){h+=piece;continue}const g=on.reduce((m,x)=>x.w<m.w?x:m,on[0]);const cls=[...new Set(on.map(x=>x.cls).filter(Boolean))].join(' ');
+      h+=`<span class="lnu ${cls}"${g.c?` style="text-decoration-color:${g.c}"`:''}>${piece}</span>`}
+    return h}
   // the lines a shot covers (a Set of line numbers)
   function covers(sh){const S0=new Set();for(const r of sh.ln||[])for(let i=r.a;i<=r.b;i++)S0.add(i);return S0}
 
@@ -70,8 +91,12 @@
     const colOf={};if(o.colors)items.forEach(({x},j)=>colOf[x.id]=PAL[j%PAL.length]);
     const numCol=i=>{if(!o.colors)return '';let best=null,bl=1e9;for(const {x} of items)for(const r of x.ln)if(i>=r.a&&i<=r.b&&r.b-r.a<bl){bl=r.b-r.a;best=x}return best?`;color:${colOf[best.id]}`:''};
     let h=`<div class="lnd${o.print?' pr':''}" style="grid-template-columns:${o.print?'44px':'24px'} minmax(0,1fr)${n?` repeat(${n},${o.print?'34px':'22px'})`:''}">`;
-    L.forEach((ln,i)=>{if(i<f||i>t)return;const on=pk&&i>=pk.a&&i<=pk.b;const row=i-f+1;
-      h+=`<div class="lnn" style="grid-row:${row}${numCol(i)}">${i+1}</div><div class="lnt k-${ln.k}${on?' pk':''}"${o.inter?` data-ln="${i}"`:''} style="grid-row:${row}">${esc(ln.t)}</div>`});
+    const span=x=>x.ln.reduce((s,r)=>s+(r.b-r.a+1),0);
+    L.forEach((ln,i)=>{if(i<f||i>t)return;const row=i-f+1;const segs=[];const len=ln.t.length;
+      // exact coverage: the open shot's (panel) or every shot's in its color (printed); the picked text is shaded
+      for(const {x} of items){if(o.inter&&x.id!==o.cur)continue;if(!o.inter&&!o.colors)continue;for(const r of x.ln){const c=cut(r,i,len);if(c)segs.push({f:c[0],t:c[1],c:o.inter?'':colOf[x.id],w:span(x),cls:o.inter?'on':''})}}
+      if(pk){const c=cut(pk,i,len);if(c)segs.push({f:c[0],t:c[1],w:1e9,cls:'pk'})}
+      h+=`<div class="lnn" style="grid-row:${row}${numCol(i)}">${i+1}</div><div class="lnt k-${ln.k}"${o.inter?` data-ln="${i}"`:''} style="grid-row:${row}">${segHTML(ln.t,segs)}</div>`});
     for(const {x,k} of items)for(const r of x.ln){if(r.b<f||r.a>t)continue;const cur=x.id===o.cur;const lab=o.label?o.label(x):x.sh;
       const a=Math.max(r.a,f)-f+1,b=Math.min(r.b,t)-f+2;const cls=`lnb${cur?' on':''}${r.a<f?' ot':''}${r.b>t?' ob':''}`;
       h+=o.inter?`<button type="button" class="${cls}" style="grid-row:${a}/${b};grid-column:${3+k}" onclick="seqSel='${x.id}';render()" aria-label="Shot ${esc(x.sc)}${esc(x.sh)}, lines ${r.a+1} to ${r.b+1}"><span>${esc(lab)}</span></button>`
@@ -80,34 +105,50 @@
   window.linedHTML=linedHTML;
 
   const rangeTxt=r=>r.a===r.b?`Line ${r.a+1}`:`Lines ${r.a+1}–${r.b+1}`;
+  // the linked words themselves: from where the link starts to where it stops
+  const firstTxt=r=>String((r.t||[])[0]||'').slice(r.ac||0,r.a===r.b&&r.bc!=null?r.bc:undefined);
+  const lastTxt=r=>{const l=String((r.t||[])[(r.t||[]).length-1]||'');return r.bc!=null?l.slice(0,r.bc):l};
   // the Script section of the shot panel
   function panelHTML(x){const L=lines(x.sc);if(!L.length)return '';const pk=pick&&pick.id===x.id&&String(pick.sc)===String(x.sc)?pick:null;
     const mine=(x.ln||[]);
     return `<div class="sec lnsec"><div class="lnhd"><h3>Script</h3>
       <button type="button" class="btn sm ${pk?'or':'idle'}" onclick="lnLink()">Link selected lines</button></div>
-      ${pk?`<div class="lnpk">${rangeTxt(pk)} selected<button type="button" onclick="lnClear()">Clear</button></div>`:''}
+      ${pk?`<div class="lnpk">${(pk.ac||pk.bc<(L[pk.b]||{t:''}).t.length)?`“${esc(firstTxt(Object.assign({t:L.slice(pk.a,pk.b+1).map(l=>l.t)},pk)))}${pk.b>pk.a?' … '+esc(lastTxt(Object.assign({t:L.slice(pk.a,pk.b+1).map(l=>l.t)},pk))):''}” · `:''}${rangeTxt(pk)} selected<button type="button" onclick="lnClear()">Clear</button></div>`:''}
       <div class="lnbox" id="lnbox" onmousedown="lnDown(event)" onmouseup="lnUp(event)">${linedHTML(x.sc,{cur:x.id,inter:true})}</div>
-      ${mine.length?`<div class="lnlist">${mine.map((r,i)=>`<div class="lnli"><b>${rangeTxt(r)}</b><span>${esc(r.t[0]||'')}${r.t.length>1?' … '+esc(r.t[r.t.length-1]):''}</span><button type="button" onclick="lnUnlink('${x.id}',${i})">Unlink</button></div>`).join('')}</div>`:''}</div>`}
+      ${mine.length?`<div class="lnlist">${mine.map((r,i)=>`<div class="lnli"><b>${rangeTxt(r)}</b><span>${esc(firstTxt(r))}${r.t.length>1?' … '+esc(lastTxt(r)):''}</span><button type="button" onclick="lnUnlink('${x.id}',${i})">Unlink</button></div>`).join('')}</div>`:''}</div>`}
   window.lnPanelHTML=panelHTML;
 
   // picking lines: click, Shift-click, or drag across lines
   let downAt=null;
   const lineOf=n=>{while(n&&n!==document.body){if(n.dataset&&n.dataset.ln!=null)return +n.dataset.ln;n=n.parentNode}return null};
   window.lnDown=e=>{downAt=lineOf(e.target)};
-  window.lnUp=e=>{const x=SEQ.shots[seqSel];if(!x)return;const sel=window.getSelection();let a=null,b=null;
-    if(sel&&!sel.isCollapsed){a=lineOf(sel.anchorNode);b=lineOf(sel.focusNode);if(a==null)a=downAt;if(b==null)b=lineOf(e.target)}
+  // character position of (node, offset) inside its script line
+  const lineEl=n=>{while(n&&n!==document.body){if(n.dataset&&n.dataset.ln!=null)return n;n=n.parentNode}return null};
+  const offIn=(el,node,off)=>{try{const r=document.createRange();r.setStart(el,0);r.setEnd(node,off);return r.toString().length}catch(_){return 0}};
+  window.lnUp=e=>{const x=SEQ.shots[seqSel];if(!x)return;const sel=window.getSelection();const L=lines(x.sc);const len=i=>(L[i]||{t:''}).t.length;let P=null;
+    if(sel&&!sel.isCollapsed){const ea=lineEl(sel.anchorNode),eb=lineEl(sel.focusNode);
+      // a drag that starts or ends off the text (line numbers, brackets) takes whole lines at that end
+      let p1=ea?{i:+ea.dataset.ln,c:offIn(ea,sel.anchorNode,sel.anchorOffset)}:downAt!=null?{i:downAt,c:null}:null;
+      let p2=eb?{i:+eb.dataset.ln,c:offIn(eb,sel.focusNode,sel.focusOffset)}:(()=>{const i=lineOf(e.target);return i!=null?{i,c:null}:null})();
+      if(!p1||!p2)return;if(p2.i<p1.i||(p2.i===p1.i&&p2.c!=null&&p1.c!=null&&p2.c<p1.c))[p1,p2]=[p2,p1];
+      P={a:p1.i,ac:p1.c==null?0:p1.c,b:p2.i,bc:p2.c==null?len(p2.i):p2.c};
+      // a drag ending at the very start of a line stops at the end of the line above
+      if(P.bc===0&&P.b>P.a){P.b--;P.bc=len(P.b)}
+      // skip spaces at either end of the selection
+      const t0=(L[P.a]||{t:''}).t,t1=(L[P.b]||{t:''}).t;while(P.ac<t0.length&&t0[P.ac]===' ')P.ac++;while(P.bc>0&&t1[P.bc-1]===' ')P.bc--;
+      if(P.a===P.b&&P.bc<=P.ac)return}
     else{const i=lineOf(e.target);if(i==null)return;
-      if(e.shiftKey&&pick&&pick.id===x.id){a=Math.min(pick.a,i);b=Math.max(pick.b,i)}
-      else if(pick&&pick.id===x.id&&pick.a===i&&pick.b===i){pick=null;render();return}
-      else{a=i;b=i}}
-    if(a==null||b==null)return;if(sel)try{sel.removeAllRanges()}catch(_){}
-    pick={id:x.id,sc:x.sc,a:Math.min(a,b),b:Math.max(a,b)};render()};
+      if(e.shiftKey&&pick&&pick.id===x.id){P=i<pick.a?{a:i,ac:0,b:pick.b,bc:pick.bc}:i>pick.b?{a:pick.a,ac:pick.ac,b:i,bc:len(i)}:{a:pick.a,ac:pick.ac,b:pick.b,bc:pick.bc}}
+      else if(pick&&pick.id===x.id&&pick.a===i&&pick.b===i&&!pick.ac&&pick.bc===len(i)){pick=null;render();return}
+      else P={a:i,ac:0,b:i,bc:len(i)}}
+    if(sel)try{sel.removeAllRanges()}catch(_){}
+    pick=Object.assign({id:x.id,sc:x.sc},P);render()};
   window.lnClear=()=>{pick=null;render()};
   window.lnLink=()=>{const x=SEQ.shots[seqSel];if(!x)return;if(!pick||pick.id!==x.id){toast('Click a line in the script, or drag across lines, then link them');return}const L=lines(x.sc);
-    x.ln=merge((x.ln||[]).concat([{a:pick.a,b:pick.b,t:L.slice(pick.a,pick.b+1).map(l=>l.t)}]));
+    x.ln=merge((x.ln||[]).concat([{a:pick.a,ac:pick.ac,b:pick.b,bc:pick.bc}]),L);
     SEQ.lnh=SEQ.lnh||{};SEQ.lnh[x.sc]=hash((SCRIPTS[x.sc]||{}).text);pick=null;render()};
   window.lnUnlink=(id,i)=>{const x=SEQ.shots[id];if(!x||!x.ln)return;x.ln.splice(i,1);render()};
-  window.GroveLined={lines,weights,covers,sync,hash};
+  window.GroveLined={lines,weights,covers,sync,hash,merge};
 
   const css=`
 .lnsec .lnhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.lnsec .lnhd h3{margin:0}
@@ -120,7 +161,8 @@
 .lnt{grid-column:2;padding:1px 4px 5px;cursor:text;white-space:pre-wrap;word-break:break-word}
 .lnsec .lnt{cursor:pointer}.lnsec .lnt:hover{background:#fbefe2}
 .lnt.k-slug{font-weight:700;text-transform:uppercase}.lnt.k-chr{padding-left:34%;padding-bottom:0}.lnt.k-par{padding-left:26%;padding-bottom:0}.lnt.k-dlg{padding-left:16%;padding-right:10%}
-.lnt.pk,.lnsec .lnt.pk:hover{background:#fbd9bc}
+.lnu{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:#111}
+.lnu.on{text-decoration-color:#bd5103}.lnu.pk{background:#fbd9bc}
 .lnb{position:relative;margin:0;padding:0;border:0;background:none;cursor:pointer;justify-self:center;width:18px;min-height:18px;display:block;align-self:stretch}
 .lnb::before{content:"";position:absolute;left:50%;top:15px;bottom:2px;border-left:2.5px solid #111;transform:translateX(-50%)}
 .lnb::after{content:"";position:absolute;left:3px;right:3px;bottom:0;border-bottom:2.5px solid #111}
