@@ -30,7 +30,7 @@
   let day=null,tab='day',more=false,menu=false;
 
   // ---------- records
-  const blankCS=()=>({label:'',walkies:'',trains:'',weather:'',hi:'',lo:'',feel:'',sunO:'',lightO:'',safety:'',note:'',places:{},t:{},extra:[],cast:{},dp:{},bg:null,sent:{},rev:0,revAt:0,pend:0,keep:{},seen:{},moved:null});
+  const blankCS=()=>({label:'',walkies:'',trains:'',weather:'',hi:'',lo:'',feel:'',sunO:'',lightO:'',safety:'',note:'',places:{},locO:{},t:{},extra:[],cast:{},dp:{},bg:null,sent:{},rev:0,revAt:0,pend:0,keep:{},seen:{},moved:null});
   const blankTRV=()=>({meet:'',crewCall:null,loadIn:null,loadOut:null,veh:[],ppl:{},cargo:{},moves:{}});
   function cs(d){const h=H();const r=h&&h.get('cs~'+d);return Object.assign(blankCS(),r&&r.d?clone(r.d):{})}
   function putCS(d,o){const h=H();if(!h||!canEdit())return false;return h.put('cs~'+d,{t:'cs',ar:'call',w:['call'],d:o})}
@@ -142,9 +142,11 @@
   function dayLines(M){const c=M.c;const o={'Crew call':clk(M.crewCall),'Crew meet':M.meetName||'None','On-set crew call':clk(M.onset),'Shooting call':M.first?clk(M.first.start):'—',
       'Meal':M.meal?clk(M.meal.start):'—','Est. wrap':clk(M.release),'Call label':c.label||'','Weather':[c.weather,c.hi||c.lo||c.feel?`${c.hi||'—'}° / ${c.lo||'—'}° · RealFeel ${c.feel||'—'}°`:''].filter(Boolean).join(' · '),
       'Safety note':c.safety||'','Day note':c.note||'','Walkies':c.walkies||'','Nearest trains':c.trains||'','Set':M.locs.map(x=>x.n).join(' · ')};
+    for(const L of M.locs){const v=locV(M,L.n);o['Bathroom · '+L.n]=v.bath;o['Nearest hospital · '+L.n]=v.hosp}
     for(const ty of OPT)o[ty]=M.places[ty].op?(M.places[ty].op.name||''):'';
     for(const r of M.rows)if(r.kind==='SCENE')o['Sc '+r.lab]=clk(r.start);else if(r.kind!=='PREP')o[r.label]=clk(r.start);
     return o}
+  function locV(M,n){const b=LOCS[n]||{},o=((M.c.locO||{})[n])||{};return {bath:o.bath!=null?o.bath:(b.bath||''),hosp:o.hosp!=null?o.hosp:(b.hosp||''),bathT:o.bath!=null,hospT:o.hosp!=null}}
   function personLines(x,kind){const P_=`P:${x.id}:`;if(kind==='crew')return {[P_+'Call']:clk(x.call),[P_+'Report to']:x.rep==='meet'?'Crew Meet':'Set',[P_+'Wrap']:clk(x.release)};
     return {[P_+'Call']:clk(x.call),[P_+'Hair / makeup']:clk(x.hmu),[P_+'On set']:clk(x.onset),[P_+'Report to']:x.rep==='meet'?'Crew Meet':'Set'}}
   function sheetLines(M,rc){const o=Object.assign({},dayLines(M));
@@ -204,6 +206,10 @@
   const api={
     day(k){day=k;menu=false;render()},tab(k){tab=k;menu=false;render()},more(){more=!more;render()},
     info(k,v){setC(day,c=>{c[k]=String(v??'')},false)},
+    // a set's bathroom / nearest hospital: from Locations, or typed for this day only
+    locF(n,k,v){const base=String((LOCS[n]||{})[k]||'').trim();v=String(v??'').trim();setC(day,c=>{c.locO=c.locO||{};const o=c.locO[n]=Object.assign({},c.locO[n]||{});
+      if(!v||v===base)delete o[k];else o[k]=v;if(!Object.keys(o).length)delete c.locO[n]})},
+    locGo(n){GroveShell.tool('loc','Shooting Locations');setTimeout(()=>{if(window.GrovePeople)GrovePeople.pickLoc(n)},0)},
     rowTime(key,v){const M=model(day);const r=M&&M.rows.find(x=>x.key===key);time(v,t=>setC(day,c=>{if(t==null)delete c.t[key];else c.t[key]={t,src:r&&!r.extra?r.s:null}}))},
     crewCall(v){time(v,t=>setT(day,p=>{p.crewCall=t;mark(p,'crewCall','Days')}))},
     meet(v){setT(day,p=>{p.meet=v;mark(p,'meet','Days')})},
@@ -344,10 +350,12 @@
     // places
     const opts=(ty,val)=>{const L=M.ops.filter(o=>o.type===ty);return `<select class="cs-sel" ${dis()} onchange="GroveCall.place(${a(ty)},this.value)"><option value="">None</option>${L.map(o=>`<option value="${e(o.id)}" ${o.id===val?'selected':''}>${e(o.name||'Unnamed')}</option>`).join('')}</select>`};
     const meets=M.ops.slice().sort((x,y)=>(x.type==='Crew Meet'?0:1)-(y.type==='Crew Meet'?0:1));const mtip=tipOf(M.p,'meet');
-    h+=`<div class="cs-sec"><h3>Places today</h3><a onclick="GroveShell.tool('loc','Set Operations')">Locations</a></div><table class="cs-t"><colgroup><col style="width:22%"><col style="width:42%"><col></colgroup><thead><tr><th>Place</th><th>Today</th><th>Address</th></tr></thead><tbody>
-      ${M.locs.map((L,i)=>`<tr><td>${i?'Set (after move)':'Set'}</td><td><b>${e(L.n)}</b> <small style="display:inline">Sc ${e(L.scs.join(', '))}</small></td><td>${e((LOCS[L.n]||{}).address||'')}</td></tr>`).join('')||`<tr><td>Set</td><td colspan="2">No location on this day's scenes yet</td></tr>`}
-      <tr><td>Crew Meet</td><td class="${mtip?'cs-tip':''}" ${mtip?`data-tip="${e(mtip)}"`:''}><select class="cs-sel" ${dis()} onchange="GroveCall.meet(this.value)"><option value="">None · everyone reports to set</option>${meets.map(o=>`<option value="${e(o.id)}" ${M.p.meet===o.id?'selected':''}>${e(o.name||'Unnamed')}${o.type!=='Crew Meet'?' ('+e(o.type)+')':''}</option>`).join('')}</select></td><td>${e(M.meetOp?M.meetOp.address||'':'')}</td></tr>
-      ${OPT.map(ty=>{const pl=M.places[ty];return `<tr><td>${e(ty)}</td><td>${opts(ty,pl.id)}${canEdit()&&(pl.id||pl.today)?`<button class="cs-tag ${pl.today?'on':''}" onclick="GroveCall.today(${a(ty)})" title="${pl.today?'Only this day. Click to use the production’s usual place':'Used every day. Click to change it for this day only'}">${pl.today?'Today only':'Every day'}</button>`:''}</td><td>${e(pl.op?pl.op.address||(ty==='Holding'||ty==='Catering'?'At set':''):'')}</td></tr>`}).join('')}</tbody></table>
+    h+=`<div class="cs-sec"><h3>Places today</h3><a onclick="GroveShell.tool('loc','Set Operations')">Locations</a></div><table class="cs-t"><colgroup><col style="width:13%"><col style="width:25%"><col style="width:20%"><col style="width:21%"><col style="width:21%"></colgroup><thead><tr><th>Place</th><th>Today</th><th>Address</th><th>Bathroom</th><th>Nearest hospital</th></tr></thead><tbody>
+      ${M.locs.map((L,i)=>{const v=locV(M,L.n);const cell=k=>{const val=v[k],T=v[k+'T'],base=String((LOCS[L.n]||{})[k]||'').trim();
+          return `<td><input class="cs-tx ${T?'':'w'}" ${dis()} value="${e(val)}" aria-label="${k==='bath'?'Bathroom':'Nearest hospital'}" onchange="GroveCall.locF(${a(L.n)},'${k}',this.value)">${T?`<button class="cs-tag on" style="margin:4px 0 0" ${dis()} title="Only this day. Click to use the one in Locations" onclick="GroveCall.locF(${a(L.n)},'${k}','')">Today only</button>`:''}${!base&&!T?`<small><a style="color:#bd5103;cursor:pointer;font-weight:900" onclick="GroveCall.locGo(${a(L.n)})">Add in Locations</a></small>`:''}</td>`};
+        return `<tr><td>${i?'Set (after move)':'Set'}</td><td><b>${e(L.n)}</b> <small style="display:inline">Sc ${e(L.scs.join(', '))}</small></td><td>${e((LOCS[L.n]||{}).address||'')}</td>${cell('bath')}${cell('hosp')}</tr>`}).join('')||`<tr><td>Set</td><td colspan="4">No location on this day's scenes yet</td></tr>`}
+      <tr><td>Crew Meet</td><td class="${mtip?'cs-tip':''}" ${mtip?`data-tip="${e(mtip)}"`:''}><select class="cs-sel" ${dis()} onchange="GroveCall.meet(this.value)"><option value="">None · everyone reports to set</option>${meets.map(o=>`<option value="${e(o.id)}" ${M.p.meet===o.id?'selected':''}>${e(o.name||'Unnamed')}${o.type!=='Crew Meet'?' ('+e(o.type)+')':''}</option>`).join('')}</select></td><td>${e(M.meetOp?M.meetOp.address||'':'')}</td><td></td><td></td></tr>
+      ${OPT.map(ty=>{const pl=M.places[ty];return `<tr><td>${e(ty)}</td><td>${opts(ty,pl.id)}${canEdit()&&(pl.id||pl.today)?`<button class="cs-tag ${pl.today?'on':''}" onclick="GroveCall.today(${a(ty)})" title="${pl.today?'Only this day. Click to use the production’s usual place':'Used every day. Click to change it for this day only'}">${pl.today?'Today only':'Every day'}</button>`:''}</td><td>${e(pl.op?pl.op.address||(ty==='Holding'||ty==='Catering'?'At set':''):'')}</td><td></td><td></td></tr>`}).join('')}</tbody></table>
       ${M.ops.length?'':`<div style="font-size:12px;font-weight:700;margin-top:6px">Add your crew meet, parking, holding and catering in Locations · Set Operations.</div>`}`;
     return h}
 
