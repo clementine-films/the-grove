@@ -12,6 +12,7 @@
   const LVN=k=>(LV.find(x=>x[0]===k)||LV[0])[1];
   const RANK={n:0,v:1,c:2,e:3,o:4};
   const css=`
+.gnyu2{font:900 10px Lato,sans-serif;letter-spacing:.08em;color:#57068c;border:1.5px solid #57068c;border-radius:4px;padding:1px 5px}
 .gt{max-width:1180px;margin:0 auto;padding:30px 24px 80px}
 .gt h1{font:600 36px/1.2 "EB Garamond",serif;margin:0 0 22px}
 .gt h2{font:600 26px "EB Garamond",serif;margin:0}
@@ -141,7 +142,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     const sec=(id,t,b,sub)=>`<section class="gt-box" id="gs_${id}"><div class="gt-bh"><h2>${t}</h2>${sub?`<small>${sub}</small>`:''}</div>${b}</section>`;
     frame([['Settings']],`<div class="gt-sw"><nav class="gt-snav" aria-label="Settings sections">${[['general','General'],['where','Where you’re shooting'],['days','Days & dates'],['script','Script'],['stages','Stages']].map(([k,t])=>`<a onclick="document.getElementById('gs_${k}').scrollIntoView({behavior:'smooth'})">${t}</a>`).join('')}<a onclick="GroveTeam.members()">Members &amp; access</a><a onclick="document.getElementById('gs_arch').scrollIntoView({behavior:'smooth'})">Archive or delete</a></nav><div>
      <h1>Production settings</h1>
-     ${sec('general','General',`<div class="gt-row"><label class="gt-f">Title<input value="${e(H.doc.title||'')}" oninput="GroveTeam.set('title',this.value)"></label><label class="gt-f">Company<input value="${e(st.company||'')}" oninput="GroveTeam.set('company',this.value)"></label></div>`)}
+     ${sec('general','General',`<div class="gt-row"><label class="gt-f">Title<input value="${e(H.doc.title||'')}" oninput="GroveTeam.set('title',this.value)"></label><label class="gt-f">Company<input value="${e(st.company||'')}" oninput="GroveTeam.set('company',this.value)"></label></div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:900;cursor:pointer"><input type="checkbox" style="accent-color:#bd5103;width:16px;height:16px" ${S().isNYU()?'checked':''} onchange="GroveTeam.set('school',this.checked?'NYU':'');GroveTeam.settings()"> NYU production <span class="gnyu2">NYU</span></label>`)}
      ${sec('where','Where you’re shooting',places.map((p,i)=>{const us=String(p.country||'').trim().toLowerCase()==='united states';
         return `<div class="gt-place"><label class="gt-f">Country<input value="${e(p.country)}" onchange="GroveTeam.place(${i},'country',this.value,1)"></label>
           <label class="gt-f">${us?'State':'State or region'}${us?`<select onchange="GroveTeam.place(${i},'state',this.value)"><option value="">—</option>${S().US.map(x=>`<option ${p.state===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input value="${e(p.state)}" oninput="GroveTeam.place(${i},'state',this.value)">`}</label>

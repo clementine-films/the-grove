@@ -19,6 +19,7 @@
 .gtop{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 20px;background:#161616;color:#fff;flex-wrap:wrap;flex:none}
 .gtop .mk{display:inline-flex;align-items:center;gap:9px;font:600 italic 21px "EB Garamond",serif;color:#f3e7d2!important}
 .gtop .mk img{width:30px;height:30px;border-radius:6px}
+.gtop .gnyu{font:900 10px Lato,sans-serif;letter-spacing:.08em;color:#c9a7ff;border:1.5px solid #c9a7ff;border-radius:4px;padding:1px 5px;white-space:nowrap;margin-left:-4px;flex:none}
 .gtop .gsl{color:#f3e7d2}.gtop .gcr{font-weight:900;color:#fff!important}.gtop .gcr2{font-weight:700;color:#f3e7d2!important}
 .gtop .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative}
 .gtop .jump{display:inline-flex;gap:22px;align-items:center;background:#2a2a2a;color:#f3e7d2;padding:6px 10px;min-width:180px;border:0;font-size:13px}
@@ -113,9 +114,11 @@
     document.addEventListener('click',ev=>{document.querySelectorAll('.gtop .menu').forEach(m=>{if(!m.hidden&&!ev.target.closest('.menu,.av'))m.hidden=true})})}
 
   // ---------- header (hub, stage pages and inside a tool)
+  // an NYU production: its own switch in Settings; before it's ever set, a Student Short budget still counts as NYU
+  function isNYU(){const st=(H&&H.doc&&H.doc.settings)||{};if('school' in st)return st.school==='NYU';try{const b=H.sens&&H.sens('bb');return !!(b&&b.setup&&b.setup.type==='student')}catch(x){return false}}
   function header(crumbs,inTool){const u=(CFAccount.user()||{});const nm=u.displayName||u.email||'';const ini=(nm.trim()[0]||'?').toUpperCase();
     const sd=H.doc.settings&&H.doc.settings.sd;
-    return `<a class="mk" onclick="GroveShell.home()"><img src="grove-mark.png" alt="">The Grove</a>`+crumbs.map(([t,fn,cls])=>`<span class="gsl">/</span>${fn?`<a class="${cls||'gcr'}" onclick="${fn}">${e(t)}</a>`:`<span class="gcr">${e(t)}</span>`}`).join('')+
+    return `<a class="mk" onclick="GroveShell.home()"><img src="grove-mark.png" alt="">The Grove</a>`+crumbs.map(([t,fn,cls],i)=>`<span class="gsl">/</span>${fn?`<a class="${cls||'gcr'}" onclick="${fn}">${e(t)}</a>`:`<span class="gcr">${e(t)}</span>`}${i===0&&isNYU()?`<span class="gnyu" title="NYU production. Change it in Settings.">NYU</span>`:''}`).join('')+
     `<div class="r">${inTool?`<button class="ur" id="undoB" title="Undo (⌘Z)" aria-label="Undo" onclick="undo()">↶</button><button class="ur" id="redoB" title="Redo (⇧⌘Z)" aria-label="Redo" onclick="redo()">↷</button><span class="sv" id="saveSt"></span>`:''}
      <button class="jump" onclick="GroveShell.jump()">Jump to… <b>⌘K</b></button>
      <a class="tl" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a>
@@ -303,7 +306,7 @@
     if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x)}}
     hub();if(fd)GroveScript.done(fd,false)}
 
-  window.GroveShell={open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
+  window.GroveShell={isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
     tool,home,jump,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,
     async npFd(){const r=await GroveScript.pick(null);if(r&&np){np.fd=r;np.sd='';drawNP()}},
     npAdd(){np.places.push({country:'United States',state:'',city:''});drawNP()},npDel(i){np.places.splice(i,1);drawNP()},

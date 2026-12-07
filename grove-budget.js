@@ -58,7 +58,7 @@
 
   // ---------- production facts
   const S0=()=>(H()&&H().doc&&H().doc.settings)||{};
-  const school=()=>S0().school||(BB().setup.type==='student'?'NYU':'');
+  const school=()=>{const s=S0();if('school' in s)return s.school||'';return BB().setup.type==='student'?'NYU':''};
   const places=()=>((H()&&H().doc&&H().doc.places)||[]).filter(p=>p&&(p.city||p.state||p.country));
   const inNY=()=>{const P=places();return !P.length||P.some(p=>/new york|^ny$/i.test(p.state||'')||/new york|nyc|brooklyn|queens|bronx|manhattan|staten/i.test(p.city||''))};
   const agreement=()=>S0().agreement||BB().setup.ag||null;

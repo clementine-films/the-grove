@@ -103,6 +103,7 @@
   async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
     const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
     const sd={id,title:L.o.title||'',draft:L.o.draft||'',at:Date.now(),by:uid};
+    try{const st=h.doc.settings||{};if(!('school' in st)&&L.o&&L.o.nyu!==false&&h.isOwner())h.update({settings:Object.assign({},st,{school:'NYU'})})}catch(x){}
     h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});
     if(H===h&&PROD){PROD.sd=sd;PROD.sdApplied='';saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:{sd,applied:'',fdc:(old&&old.fdc)||{}}});
     GroveSD.feeds(id,h.id,true);if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:{id,title:sd.title,draft:sd.draft}})});

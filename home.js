@@ -5,6 +5,7 @@
 (function(){
   'use strict';
   const css=`
+.gh-nyu{font:900 10px Lato,sans-serif;letter-spacing:.08em;color:#57068c;border:1.5px solid #57068c;border-radius:4px;padding:1px 5px;white-space:nowrap;vertical-align:3px;margin-left:4px}
 #gHome{position:fixed;inset:0;z-index:150;background:#fbf9f5;color:#111;font:13px/1.45 Lato,sans-serif;overflow:auto}
 #gHome[hidden]{display:none}
 #gHome a{color:#bd5103;text-decoration:none;cursor:pointer}#gHome a:hover{color:#8a3a02}
@@ -253,7 +254,7 @@
     return `<div class="gh-card" role="button" tabindex="0" onclick="GroveHome.open('${r.id}',event)" onkeydown="if(event.key==='Enter')GroveHome.open('${r.id}',event)">
      <button class="gh-dots" aria-label="More" onclick="event.stopPropagation();GroveHome.cmenu('${r.id}')">⋯</button>
      ${menuFor===r.id?`<div class="gh-cmenu" onclick="event.stopPropagation()"><button onclick="GroveHome.arch('${r.id}')">${creator?'Archive for everyone':'Hide from my Home'}</button><button class="bad" onclick="GroveHome.del('${r.id}',this)">${creator?'Delete production':'Leave production'}</button></div>`:''}
-     <div class="t">${esc(r.title||'Untitled production')}</div>
+     <div class="t">${esc(r.title||'Untitled production')}${r.settings&&r.settings.school==='NYU'?' <span class="gh-nyu" title="NYU production">NYU</span>':''}</div>
      <div><div class="gh-bar">${bar}</div><div class="gh-chips">${chips}</div></div>
      <div class="gh-meta"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge}<span>${esc(m.r||'')}</span></div><div>${by?by+' · ':''}${team}</div>${script?`<div>${script}</div>`:''}<div>${r.opened?'Last opened '+lastOpened(r.opened):''}</div></div></div>`}
   async function renderProd(refetch){const b=$('ghBody');if(!b)return;if(refetch!==false&&!rows.length||refetch===true)await fetchRows();if(tab!=='prod'||!$('ghBody'))return;
