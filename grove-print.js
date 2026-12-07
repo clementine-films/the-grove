@@ -127,6 +127,8 @@
       out=out.concat(paginate(s,bw))}
     out.forEach(b=>{markCont(b);b.c.style.height=b.c._h});
     const N=out.length;
+    // page references (e.g. the budget Topsheet's Page column): [data-pgof=k] shows the page where [data-pgcat=k] first lands
+    {const pg={};out.forEach((b,i)=>b.c.querySelectorAll('[data-pgcat]').forEach(x=>{if(!pg[x.dataset.pgcat])pg[x.dataset.pgcat]=i+1}));out.forEach(b=>b.c.querySelectorAll('[data-pgof]').forEach(x=>{x.textContent=pg[x.dataset.pgof]||''}))}
     out.forEach((b,i)=>{
       if(opt.light){const im=document.createElement('img');im.className='prlight';im.src=opt.light;b.p.appendChild(im)}
       const f=document.createElement('div');f.className='pgf';
