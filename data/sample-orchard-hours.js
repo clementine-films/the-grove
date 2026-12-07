@@ -162,7 +162,7 @@
     bb.scen=[{id:'sc1',name:'Four shoot days',at:now-3*864e5,v:'v2',levers:[{id:'g:SD',kind:'g',a:'',line:null,g:'SD',from:5,to:4,label:'Shoot days'}]},
       {id:'sc2',name:'No lens add-on · 2-day lighting',at:now-2*864e5,v:'v2',levers:[{id:'drop:'+lens.id,kind:'drop',a:'2611',line:lens.id,g:null,from:null,to:null,label:'Drop '+lens.d},{id:'rbd:'+light.id,kind:'rbd',a:'2711',line:light.id,g:null,from:3,to:2,label:light.d+' · billing days'}]}];
     h.sensPut('bb','money',bb);h.sensPut('bbl~v1','money',L1);h.sensPut('bbl~v2','money',L2);
-    h.sensPut('bbx','money',{cards:M.cards,ex:M.ex,vp:M.vp,dpr:M.dpr,ok:{},stm:M.stm,top:M.top,recur:{'adobe|22.99':1}});
+    h.sensPut('bbx','money',{cards:M.cards,ex:M.ex,vp:M.vp,dpr:M.dpr,ok:{},stm:M.stm,top:M.top,recur:{'adobe|22.99':1,'warwick valley kitchen|360':1}});
     for(const k in M.pay)h.sensPut('dprpay~'+k,'money',M.pay[k]);
     h.sensPut('bbc','money',{tc:{},draws:[{id:'d1',dt:dayIso(t0,-2),to:'3409',why:'Parking not in the budget',amt:12}],wrap:{},snaps:[{id:'n1',at:now-3*864e5,label:'Before day 1'}]});
     h.sensPut('bbf','money',M.fin);

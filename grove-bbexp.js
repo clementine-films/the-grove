@@ -117,7 +117,7 @@
     const inp=(r,f,v,cls,ph,type)=>`<input class="bb-ci ${cls||''}" ${type?`type="${type}"`:''} ${f==='ven'?'list="bbVen"':''} data-k="x.${r.id}.${f}" value="${e(v??'')}" ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','${f}',this.value)">`;
     let rows=L.map(r=>{const c=cardOf(x,r.card);const T=look(r,x);
       return `<tr><td style="width:128px">${inp(r,'dt',r.dt,'','','date')}</td><td style="width:170px">${inp(r,'ven',r.ven,'','Vendor')}</td>
-        <td class="desc"><span style="display:flex;align-items:center">${r.kind==='mile'?`<span style="padding:2px 4px;flex:1">${e(descOf(r,x))}</span>`:inp(r,'desc',r.desc,'','Description')}${T.map(t=>t==='RETURN BY'?`<span class="bb-tag" style="background:${TC[t]}">RETURN BY ${e(md(r.retBy).toUpperCase())}</span>`:tag(t)).join('')}</span></td>
+        <td class="desc"><span style="display:flex;align-items:center;flex-wrap:wrap;gap:2px 0">${r.kind==='mile'?`<span style="padding:2px 4px;flex:1">${e(descOf(r,x))}</span>`:`<span style="flex:1 1 150px;min-width:150px">${inp(r,'desc',r.desc,'','Description')}</span>`}${T.map(t=>t==='RETURN BY'?`<span class="bb-tag" style="background:${TC[t]}">RETURN BY ${e(md(r.retBy).toUpperCase())}</span>`:tag(t)).join('')}</span></td>
         <td style="width:150px"><select class="bb-sel" style="width:100%" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','for',this.value)">${forOpts(r.for||'')}</select></td>
         <td style="width:200px"><select class="bb-sel" style="width:100%" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','acct',this.value)">${acctOpts(r.acct)}</select></td>
         <td style="width:190px">${cardSel(r)}${c?tag(c.kind==='PETTY'?'PETTY CASH':c.kind):''}</td>
