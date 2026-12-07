@@ -1029,3 +1029,12 @@ Her one look at the updated canvas (35, 36a, 38) → mock the remaining screens 
   - "Start from a cap": Waterfall default (Skim to its Low first, then Flex, Protect never); per-production switch Waterfall / Even / custom ratio. Replaces Skim 2 : Flex 1.
   - Topsheet Page column: PDF only (page numbers after pagination); not in CSV/Excel.
 - AGREED Dec 7 (09:14–09:18), research-checked: High for schedule-driven lines = +1 shoot day; crew/cast lines default "Extra day", an Overtime option once OT rules are wired (blank until then); default Risks include Rain day for exterior days (from the Board). Rule switches live ON THE PAGE as small header toggles (not Setup), saved per production: Cap Solver Levers "By size / Even" (default By size), Start from a cap "Waterfall / Even / Ratio" (Ratio opens a Skim : Flex field; default Waterfall), Ranges by account "Extra day / Overtime" (default Extra day). Typed values bold; clearing returns the default. Add toggles to mocks 39/39b when updating.
+- AGREED Dec 7 (09:24–09:28) — PETTY CASH PLAN (build after her steps 4–8 notes):
+  - Envelopes → bbx.cards kind PETTY (holder, float). Float OPTIONAL (no float is valid; Personal card/OWED and Production card already cover no-float cases).
+  - Float is an advance, not a cost: never in Cost Report; shows in Cash Flow out when issued, back at wrap. Contingency only via a normal draw when a purchase has no budget line.
+  - Suggested float (computed, editable, typed bold) = budgeted cash-type purchases (expendables, craft, parking, mileage, small props) for the days until the next top-up. No published % exists (research Dec 7).
+  - "Top up" per card: refill by the returned receipts' total (imprest).
+  - Each purchase: date, card, vendor/what, budget ACCOUNT (replaces generic CATS), amount, receipt IN/MISSING tag + photo, RETURN (money back). Mileage stays; rate from budget mileage global else typed.
+  - Posting, no double entry: date = a shoot day → stored as that day's dprpay~D row (shows in the DPR's Payments; card/acct via bbx.dpr) → Actual; any other date → bbx.ex ledger line on the petty card → Actual. Card Spent/Left count both.
+  - One-time migration of os~pc env/rc. Printed envelope sheet gains Account, Receipt in/missing, Return.
+- Comparison vs Movie Magic given (Dec 7): next after queue = libraries/templates, what-if groups (in Scenarios), incentives; MMB file import/export is the biggest gap for sending budgets out.
