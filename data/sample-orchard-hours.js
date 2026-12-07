@@ -148,16 +148,19 @@
     await h.sensLoad('money');
     const M=money(t0);
     const L2=lines(),L1=linesV1();
-    const bb={setup:{done:true,type:'student',theme:'#3c4650',sched:'in',name:'Orchard Hours'},chart:{cats:{},accts:{}},
+    const bb={setup:{done:true,type:'student',theme:'#3c4650',sched:'in',name:'Orchard Hours',cap:18500},chart:{cats:{},accts:{}},
       g:{SD:5,PREP:10,WRAP:2,POST:8,EXT:3,MOVE:1,PRIN:3,PDAY:13,DAYP:0,PAID:2,UNPD:19,RBD:3,DPW:5,NIGHT:0},fr:{},items:{},
       vers:[{id:'v1',name:'Prelim v1',at:now-20*864e5,locked:true},{id:'v2',name:'Prelim v2',at:now-6*864e5}],cv:'v2',
-      tier:{},cont:10,tags:[],cap:18500,
+      tier:{},cont:10,tags:[],
       risks:[{id:'k1',name:'Rain day · exteriors',acct:'SD',ch:'MED',auto:'rain'},{id:'k2',name:'Lighting package · extra day',acct:'2711',ch:'LOW',amt:330},{id:'k3',name:'Production Sound',acct:'2900',ch:'HIGH'},{id:'k4',name:'Location 2 · parking',acct:'3400',ch:'MED'}],
       rng:{2210:{lo:1200,hi:1800},4303:{lo:900,hi:1500}},
-      scen:[{id:'sc1',name:'Four shoot days',at:now-3*864e5,lev:{'g:SD':4},note:'Lose the hilltop dawn; fold 13 into day 1.'},{id:'sc2',name:'No lens add-on, 2-day lighting',at:now-2*864e5,lev:{'drop:LENS':1,'rbd:LIGHT':2}}],
       runtime:12,
       narr:{1400:'Cast are deferred under the SAG-AFTRA Student Film Agreement; only casting costs are paid.',3400:'The orchard and farmhouse are one owner and one fee; the film permit fee is waived for a student production.'},
       vend:M.vend};
+    // saved scenarios, in the Cap Solver's own lever shape
+    const find=(a,d)=>(L2.A[a]||[]).find(r=>r.d===d)||{};const lens=find(2611,'Lens add-on · vintage primes'),light=find(2711,'Lighting package');
+    bb.scen=[{id:'sc1',name:'Four shoot days',at:now-3*864e5,v:'v2',levers:[{id:'g:SD',kind:'g',a:'',line:null,g:'SD',from:5,to:4,label:'Shoot days'}]},
+      {id:'sc2',name:'No lens add-on · 2-day lighting',at:now-2*864e5,v:'v2',levers:[{id:'drop:'+lens.id,kind:'drop',a:'2611',line:lens.id,g:null,from:null,to:null,label:'Drop '+lens.d},{id:'rbd:'+light.id,kind:'rbd',a:'2711',line:light.id,g:null,from:3,to:2,label:light.d+' · billing days'}]}];
     h.sensPut('bb','money',bb);h.sensPut('bbl~v1','money',L1);h.sensPut('bbl~v2','money',L2);
     h.sensPut('bbx','money',{cards:M.cards,ex:M.ex,vp:M.vp,dpr:M.dpr,ok:{},stm:M.stm,top:M.top,recur:{'adobe|22.99':1}});
     for(const k in M.pay)h.sensPut('dprpay~'+k,'money',M.pay[k]);
