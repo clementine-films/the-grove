@@ -1045,3 +1045,4 @@ Her one look at the updated canvas (35, 36a, 38) → mock the remaining screens 
   - RETURN BY date on a purchase → stays on Check and Cost Report Wrap until marked returned; refund posts as RETURN.
   - Any card's purchase on a shoot day shows in that DPR's Payments; prep/wrap purchases go straight to the ledger. One record, two views (Expenses card list + On-Set day slice).
   - Envelope numbers / Top up apply to petty cash cards only.
+- LIVE (board-v1796601000): On-Set page renamed "Petty Cash & Receipts" → "Purchases & Receipts" (grove-onset.js PAGE/PAGES/top, grove-board.js sidebar). Printed "Petty Cash Envelope" sheet name kept (it's cash). Unknown saved page names fall back to The Day's Packet.

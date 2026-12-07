@@ -33,10 +33,10 @@
   // ---------- the forms
   const FORMS=[
     ['cont','Continuity','Script Supervisor'],['cam','Camera Report','1st AC'],['snd','Sound Report','Sound Mixer'],['eq','Equipment Checklist','Producer'],
-    ['pc','Petty Cash & Receipts','Producer'],['loc','Location Condition','Producer'],['skins','Skins','2nd AD'],['ct','Contacts & Emergency','2nd AD'],
+    ['pc','Purchases & Receipts','Producer'],['loc','Location Condition','Producer'],['skins','Skins','2nd AD'],['ct','Contacts & Emergency','2nd AD'],
     ['log',"Script Supervisor's Log",'Script Supervisor'],['inc','Incident Report','1st AD']];
   const FN=k=>(FORMS.find(f=>f[0]===k)||[k,k])[1];
-  const PAGE={cont:'Continuity',cam:'Camera Reports',snd:'Sound Report',eq:'Equipment Checklist',pc:'Petty Cash',loc:'Location Condition',skins:'Skins',ct:'Contacts & Emergency',log:"Script Supervisor's Log",inc:'Incident Reports'};
+  const PAGE={cont:'Continuity',cam:'Camera Reports',snd:'Sound Report',eq:'Equipment Checklist',pc:'Purchases & Receipts',loc:'Location Condition',skins:'Skins',ct:'Contacts & Emergency',log:"Script Supervisor's Log",inc:'Incident Reports'};
   const GUESS={cont:[/script\s*sup/i],cam:[/^1st\s*ac$|first\s*ac|1st\s*assistant\s*camera/i,/^dp$|director of photography|cinematographer/i],snd:[/sound\s*mixer|production\s*sound|^sound/i,/boom/i],
     eq:[/^producer$/i,/producer/i],pc:[/^producer$/i,/producer/i],loc:[/location/i,/^producer$/i,/producer/i],skins:[/2nd\s*ad/i,/1st\s*ad/i],ct:[/2nd\s*ad/i,/1st\s*ad/i],log:[/script\s*sup/i],inc:[/1st\s*ad/i,/producer/i]};
 
@@ -288,12 +288,12 @@
       <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.lossAdd()">+ Loss or damage</button></div>`;
     return h}
 
-  // ---------- Petty Cash & Receipts
+  // ---------- Purchases & Receipts
   const CATS=['Catering & Craft Services','Transportation','Mileage','Props','Wardrobe','Set Dressing','Hair & Makeup','Expendables','Equipment Rental','Locations','Office & Admin','Other'];
   function suggestCat(t,kind){if(kind==='mile')return 'Mileage';t=String(t||'').toLowerCase();const R=[[/lunch|breakfast|dinner|food|coffee|deli|pizza|snack|craft|water|catering|bagel|meal/,'Catering & Craft Services'],[/uber|lyft|taxi|cab|gas|fuel|toll|parking|metro|subway|train|bus|van|car/,'Transportation'],
       [/prop/,'Props'],[/wardrobe|costume|clothes|shirt|dress|shoes/,'Wardrobe'],[/dressing|decor|furniture|curtain/,'Set Dressing'],[/makeup|hair|cosmetic/,'Hair & Makeup'],[/tape|gaff|batter|gel|clothespin|bag|expendable|sharpie|zip/,'Expendables'],[/rental|rent /,'Equipment Rental'],[/location|permit/,'Locations'],[/print|copy|office|paper|ink/,'Office & Admin']];
     for(const [re,c] of R)if(re.test(t))return c;return ''}
-  function pcHTML(){const d=day;let h=top('Petty Cash & Receipts','pc',pcCan()?pbtn('pc','Print envelope sheets','blank'):'');
+  function pcHTML(){const d=day;let h=top('Purchases & Receipts','pc',pcCan()?pbtn('pc','Print envelope sheets','blank'):'');
     if(!pcCan())return h+empty('Petty cash is for people who can see budget &amp; money on this production.');
     const p=pc();const ed=pcCan('e');const d2=ed?'':'disabled';const rate=+p.rate||0;
     const amt=r=>r.kind==='mile'?(+r.mi||0)*rate:(+r.amt||0);
@@ -596,7 +596,7 @@
   function addCss(){if(document.getElementById('osCss'))return;const s=document.createElement('style');s.id='osCss';s.textContent=css;document.head.appendChild(s)}
 
   // ---------- page hook
-  const PAGES={"The Day's Packet":packetHTML,'Continuity':contHTML,'Camera Reports':camHTML,'Sound Report':sndHTML,'Equipment Checklist':eqHTML,'Petty Cash':pcHTML,'Location Condition':locHTML,'Incident Reports':incHTML,'Contacts & Emergency':ctHTML,'Skins':skinsHTML,"Script Supervisor's Log":logHTML,'Paperwork Setup':setupHTML};
+  const PAGES={"The Day's Packet":packetHTML,'Continuity':contHTML,'Camera Reports':camHTML,'Sound Report':sndHTML,'Equipment Checklist':eqHTML,'Purchases & Receipts':pcHTML,'Location Condition':locHTML,'Incident Reports':incHTML,'Contacts & Emergency':ctHTML,'Skins':skinsHTML,"Script Supervisor's Log":logHTML,'Paperwork Setup':setupHTML};
   {const _r=render;render=function(){keepFocus();_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='onset'){fk=null;return}addCss();
     const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render());if(h&&h.sensCan('contact','v')&&!h._sensOn.contact&&page==='Contacts & Emergency')h.sensLoad('contact').then(()=>render());
     if(page==='Paperwork Setup')main.innerHTML=setupHTML();

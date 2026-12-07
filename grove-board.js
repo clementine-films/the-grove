@@ -14,7 +14,7 @@
     people:[['People',['Roster','Contact List']]],
     loc:[['Locations',['Shooting Locations','Set Operations']]],
     call:[['Plan',['Days','Reminders','Travel']],['Sheets',['Sheet Layout','Sent Versions']]],
-    onset:[['Today',["The Day's Packet"]],['Department Reports',['Continuity','Camera Reports','Sound Report','Equipment Checklist',"Script Supervisor's Log"]],['Production',['Petty Cash','Location Condition','Skins','Contacts & Emergency','Incident Reports']],['Setup',['Paperwork Setup']]],
+    onset:[['Today',["The Day's Packet"]],['Department Reports',['Continuity','Camera Reports','Sound Report','Equipment Checklist',"Script Supervisor's Log"]],['Production',['Purchases & Receipts','Location Condition','Skins','Contacts & Emergency','Incident Reports']],['Setup',['Paperwork Setup']]],
     dpr:[['Reports',['Daily Reports','Script Progress']]],
     budget:[['Budget & Books',['Budget']]]};
   const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",dpr:'Daily Reports',budget:'Budget'};
