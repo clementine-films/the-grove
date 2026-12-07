@@ -53,14 +53,24 @@
     if(t==='start')return [[P[0]||S[0],1]];if(t==='delivery')return [[C.deliv[0],1]];
     if(t==='lastprep'){const L=P.slice(-5);return L.length?L.map(x=>[x,1/L.length]):[[S[0],1]]}
     if(t==='book'){const bk=P.length?P[Math.max(0,P.length-6)]:S[0];return [[bk,.5],[W[0],.5]]}
+    if(t==='booking')return [[P.length?P[Math.max(0,P.length-6)]:S[0],1]];if(t==='pickup')return [[P.length?P[P.length-1]:S[0],1]];if(t==='first')return [[S[0],1]];
+    if(t==='each')return S.map(x=>[x,1/S.length]);if(t==='net15')return [[addD(W[W.length-1],15),1]];if(t==='net30')return [[addD(W[W.length-1],30),1]];
     const L={prep:P.length?P:[S[0]],shoot:S,wrap:W,post:Po}[t]||S;return L.map(x=>[x,1/L.length])}
 
   // ---------- plan: cash out per day
+  const vk=n=>String(n||'').trim().toLowerCase();
   function plan(vid){const C=cal();if(!C)return null;const v=vid||B().BB().cv;const LL=B().LN(v);const X=B().calc(LL);const day={},what={},byAcct={};
+    const VP={};try{const x=X_().X();const E=X_().entries(x);for(const p of x.vp){if(p.kind==='REFUNDABLE'||!p.acct)continue;const amt=num(p.amt)||0;if(!amt)continue;let d=p.due;if(p.paid){const r=E.find(z=>z.id===p.paid);if(r&&r.dt)d=r.dt}if(!d)continue;(VP[p.acct]=VP[p.acct]||[]).push({ven:p.ven,d,left:amt})}
+      for(const r of E){if(!r.dep||!r.acct||!r.dt||!(r.amt>0))continue;(VP[r.acct]=VP[r.acct]||[]).push({ven:r.ven,d:r.dt,left:r.amt})}}catch(z){}
     const put=(d,a,amt,nm)=>{if(!amt)return;day[d]=(day[d]||0)+amt;(what[d]=what[d]||{})[nm]=(what[d][nm]||0)+amt;((byAcct[a]=byAcct[a]||{})[d]=(byAcct[a][d]||0)+amt)};
     for(const a in LL.A){const ac=B().acctOf(a);if(!ac)continue;const per={};(LL.A[a]||[]).forEach(r=>{if(r.k==='person')per[r.id]=r});
       for(const r of LL.A[a]){if(r.k!=='line')continue;const z=X.rows[r.id];if(!z||!z.t)continue;const t=timing(a,r);const nm=r.pr&&per[r.pr]?ac.name:(r.d||ac.name);
-        for(const [d,f] of spread(t,C))put(d,a,z.t*f,nm)}}
+        const lp=B().linePays(r);let amt=z.t;
+        // real payments to this vendor on this account (paid → its ledger date, unpaid → due date) come first
+        if(r.vn&&VP[a]){for(const v of VP[a]){if(!v.left||vk(v.ven)!==vk(r.vn))continue;const take=Math.min(v.left,amt);if(take<=0)continue;put(v.d,a,take,nm);v.left=r2(v.left-take);amt=r2(amt-take)}}
+        if(amt<=0)continue;
+        if(lp){const dep=lp.dep?amt*lp.dep/100:0;if(dep)for(const [d,f] of spread('booking',C))put(d,a,dep*f,nm);for(const [d,f] of spread(lp.pays,C))put(d,a,(amt-dep)*f,nm)}
+        else for(const [d,f] of spread(t,C))put(d,a,amt*f,nm)}}
     for(const k in day)day[k]=r2(day[k]);return {C,day,what,byAcct,X,total:X.total,cont:X.cont+X.cc.reduce((s,z)=>s+z.amt,0)}}
   const monday=s=>{const d=D(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
   function periods(P,gran){const C=P.C;const all=[];let d=C.start;while(d<=C.end){all.push(d);d=addD(d,1)}
@@ -102,7 +112,7 @@
     const body=`<table class="bb-t"><thead><tr>${cols.map(c=>`<th style="background:${th};${['Days','Cast','Crew','Cash needed','Running','Of budget'].includes(c)?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}
       <tr class="bb-tot"><td colspan="${nc-3}" style="background:${ti}">Contingency · held</td><td class="n" style="background:${ti}">${money(r2(P.cont))}</td><td class="n" style="background:${ti}">${money(r2(run+P.cont))}</td><td class="n" style="background:${ti}">${Math.round((run+P.cont)/tot*100)}%</td></tr></tbody></table>`;
     h+=X_().sec('cfplan',`By ${gran==='Daily'?'day':gran==='Monthly'?'month':'week'}`,`${L.length} ${gran==='Daily'?'days with cash going out':gran==='Monthly'?'months':'weeks'} + contingency`,body);
-    h+=timingHTML(P);return h}
+    h+=vendHTML()+timingHTML(P);return h}
   function timingHTML(P){const th=B().theme(),ed=B().canEdit(),cf=CF();const Ch=B().chart();const LL=B().LN(B().BB().cv);
     const acc=Object.keys(P.byAcct).sort((a,b)=>+a-+b);
     const rows=acc.map(a=>{const ac=B().acctOf(a);const hasP=(LL.A[a]||[]).some(r=>r.k==='person');const cur=cf.t[a]||'';const amt=r2(Object.values(P.byAcct[a]).reduce((s,v)=>s+v,0));
@@ -121,7 +131,13 @@
   // ---------- In the bank
   function bank(C){const fin=FN();const x=X_().X();const t=X_().today();const ev=[];
     for(const s of fin.src){if(s.kind==='IN-KIND')continue;for(const r of (s.rc||[])){const a=num(r.amt);if(!a||!r.dt)continue;ev.push({d:r.dt,in:a,what:s.name||'Source',exp:!!r.exp})}}
-    for(const r of X_().entries(x)){if(!r.dt||!r.amt)continue;ev.push({d:r.dt,out:r.amt,what:r.desc||r.ven||X_().acctName(r.acct)})}
+    const petty=new Set(x.cards.filter(c=>c.kind==='PETTY'&&c.float!=null&&c.float!=='').map(c=>c.id));
+    for(const r of X_().entries(x)){if(!r.dt||!r.amt||petty.has(r.card))continue;ev.push({d:r.dt,out:r.amt,what:r.desc||r.ven||X_().acctName(r.acct)})}
+    // a float is an advance, not a cost: out when issued (and at each top-up), what's left comes back at wrap
+    const wrapD=C.wrap.length?C.wrap[C.wrap.length-1]:C.shoot[C.shoot.length-1];
+    for(const c of x.cards){if(!petty.has(c.id))continue;const fl=num(c.float)||0;ev.push({d:c.fdt||C.prep[C.prep.length-1]||C.shoot[0],out:fl,what:`${c.name||'Petty cash'} · float`});
+      for(const tp of (x.top||[]).filter(z=>z.card===c.id))ev.push({d:tp.dt,out:+tp.amt||0,what:`${c.name||'Petty cash'} · top-up`});
+      const P=X_().pettyState(x,c,X_().entries(x));if(P.left>0)ev.push({d:wrapD>t?wrapD:addD(t,1),in:P.left,what:`${c.name||'Petty cash'} · cash back`,exp:true})}
     for(const v of x.vp){if(v.paid||!v.due)continue;const a=num(v.amt)||0;if(v.kind==='REFUNDABLE'){ev.push({d:v.due,in:a,what:(v.ven||'Deposit')+' · back',exp:true})}else ev.push({d:v.due,out:a,what:v.ven||'Vendor'})}
     // what's left To complete, on the plan's timing from tomorrow on
     let R=null;try{R=window.GroveBBCost&&GroveBBCost.report()}catch(z){}const P=plan(R?R.bv:null);
@@ -141,11 +157,21 @@
     const key=gran==='Daily'?(x=>x):gran==='Monthly'?(x=>x.slice(0,7)):monday;const G={};for(const z of L){const k=key(z.d);const o=G[k]=G[k]||{k,in:0,out:0,wi:[],wo:[],bal:0};o.in=r2(o.in+z.in);o.out=r2(o.out+z.out);o.wi.push(...z.wi);o.wo.push(...z.wo);o.bal=z.bal}
     const lbl=k=>gran==='Monthly'?`${MON[+k.slice(5)-1]} ${k.slice(0,4)}`:gran==='Daily'?wmd(k):'Week of '+md(k);
     const uniq=a=>[...new Set(a)];
-    const rows=Object.values(G).map(o=>`<tr><td style="font-weight:700;white-space:nowrap">${lbl(o.k)}${o.k>Bk.today||(gran!=='Daily'&&o.k>monday(Bk.today))?'':''}</td><td class="desc">${e(uniq(o.wi).join(', '))}${o.wi.length&&o.wo.length?' · ':''}${e(uniq(o.wo).slice(0,4).join(', '))}${uniq(o.wo).length>4?' …':''}</td><td class="n" style="font-weight:700">${o.in?money(o.in):''}</td><td class="n">${o.out?'−'+money(o.out):''}</td><td class="n" style="font-weight:900;${o.bal<0?'color:#b00012':''}">${X_().sm(o.bal)}</td></tr>`).join('');
+    for(const z of L){const o=G[key(z.d)];o.min=Math.min(o.min??z.bal,z.bal)}
+    const isFut=k=>gran==='Daily'?k>Bk.today:gran==='Monthly'?k>=Bk.today.slice(0,7):addD(k,6)>=Bk.today;
+    const rows=Object.values(G).map(o=>`<tr><td style="font-weight:700;white-space:nowrap">${lbl(o.k)}${isFut(o.k)&&o.min<0?`<span class="bb-tag" style="background:#b00012">BELOW $0</span>`:''}</td><td class="desc">${e(uniq(o.wi).join(', '))}${o.wi.length&&o.wo.length?' · ':''}${e(uniq(o.wo).slice(0,4).join(', '))}${uniq(o.wo).length>4?' …':''}</td><td class="n" style="font-weight:700">${o.in?money(o.in):''}</td><td class="n">${o.out?'−'+money(o.out):''}</td><td class="n" style="font-weight:900;${o.bal<0?'color:#b00012':''}">${X_().sm(o.bal)}</td></tr>`).join('');
     h+=X_().sec('bkday',gran==='Daily'?'Day by day':gran==='Monthly'?'Month by month':'Week by week',`${Object.keys(G).length} ${gran==='Daily'?'days':gran==='Monthly'?'months':'weeks'} with money moving`,`<table class="bb-t"><thead><tr>${[gran==='Daily'?'Day':gran==='Monthly'?'Month':'Week','What','In','Out','In the bank'].map((c,i)=>`<th style="background:${th};${i>=2?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`);
-    const x=X_().X();const V=x.vp.filter(v=>v.terms);
-    if(V.length)h+=X_().sec('bkterms','Payment timing',`${V.length} vendor${V.length===1?'':'s'}`,`<table class="bb-t"><tbody>${V.map(v=>`<tr><td style="font-weight:700">${e(v.ven)}</td><td>${e(v.terms)}</td></tr>`).join('')}</tbody></table>`,'',false);
     return h}
+  // vendors on this budget and how each pays (saved to the person's own vendor list too, reused on every production)
+  function vendHTML(){const th=B().theme(),ed=B().canEdit();const LL=B().LN(B().BB().cv);const X=B().calc(LL);const V={};
+    for(const a in LL.A)for(const r of LL.A[a]){if(r.k!=='line'||!r.vn)continue;const o=V[vk(r.vn)]=V[vk(r.vn)]||{n:r.vn,lines:[],t:0};o.lines.push(r);o.t=r2(o.t+((X.rows[r.id]||{}).t||0))}
+    try{for(const p of X_().X().vp)if(p.ven&&!V[vk(p.ven)])V[vk(p.ven)]={n:p.ven,lines:[],t:0}}catch(z){}
+    const L=Object.values(V).sort((a,b)=>b.t-a.t);if(!L.length)return '';const unk=L.filter(o=>!B().vendTerms(o.n)).length;
+    const rows=L.map(o=>{const t=B().vendTerms(o.n)||{};const id=e(JSON.stringify(o.n));
+      return `<tr><td style="font-weight:700">${e(o.n)}${t.pays?'':`<span class="bb-tag" style="background:#b00012">TERMS?</span>`}</td><td>${e(o.lines.map(r=>r.d).filter(Boolean).join(' · '))}</td>
+        <td style="width:220px"><select class="bb-sel" ${ed?'':'disabled'} onchange='GroveBB.saveVend(${id},{pays:this.value})'><option value="">${t.pays?'':'Not known · at booking'}</option>${B().PAYS.map(([k,l])=>`<option value="${k}" ${t.pays===k?'selected':''}>${l}</option>`).join('')}</select></td>
+        <td style="width:110px"><input class="bb-ci n" ${ed?'':'disabled'} value="${t.dep?t.dep+'%':''}" placeholder="0%" onchange='GroveBB.saveVend(${id},{dep:parseFloat(this.value)||0})'></td><td class="n">${money(o.t)}</td></tr>`}).join('');
+    return X_().sec('cfvend','Vendors & payment terms',`${L.length}${unk?` · ${unk} terms not known`:''}`,`<table class="bb-t"><thead><tr>${['Vendor','Lines','Pays','Deposit at booking','Budget'].map((c,i)=>`<th style="background:${th};${i>=3?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`,'',unk>0)}
   function lineChart(L,today,C){const W=1100,Hh=240,l=56,r=20,t=34,b=30;const d0=D(L[0].d),d1=D(L[L.length-1].d);const span=Math.max(1,(d1-d0)/864e5);
     const X=s=>l+(W-l-r)*((D(s)-d0)/864e5)/span;const vals=L.map(z=>z.bal).concat([0]);const mx=Math.max(...vals),mn=Math.min(...vals);const Y=v=>t+(Hh-t-b)*(1-(v-mn)/((mx-mn)||1));
     let s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="display:block;font-family:Lato,sans-serif" role="img" aria-label="In the bank, day by day"><style>text{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}</style>`;

@@ -228,6 +228,21 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   const TAG_ICON=`<svg width="15" height="15" viewBox="0 0 24 24" aria-label="Tagged"><path d="M3 3h9l9 9-9 9-9-9z" fill="#bd5103" stroke="#111" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="#fff"/></svg>`;
   const tagHTML=t=>`<span class="bb-tag" style="background:${TAGC[t]||'#3c4650'}">${e(t)}</span>`;
 
+  // ---------- vendors and their payment terms (agreed Dec 7). A line can name its vendor (vn) and when it pays (py).
+  // A vendor's terms are saved with the production (bb.vend) and in the person's own account, so they're reused on
+  // every production. A line with a vendor whose terms aren't known pays at booking and shows TERMS?.
+  const PAYS=[['booking','At booking'],['pickup','At pickup'],['first','First shoot day'],['each','Each shoot day'],['wrap','At wrap · return'],['net15','Net 15 after wrap'],['net30','Net 30 after wrap'],['post','Across post'],['delivery','At delivery']];
+  let AV=null;
+  function acctVend(){if(AV)return AV;AV={};try{const c=window.CFAccount&&CFAccount.collection('grove');if(c)c.doc('vendterms').get().then(d=>{AV=Object.assign(AV,(d.exists&&d.data().v)||{});render2()}).catch(()=>{})}catch(z){}return AV}
+  const vkey=n=>String(n||'').trim().toLowerCase();
+  function vendTerms(n){if(!n)return null;const b=BB();const own=Object.entries(b.vend||{}).find(([k])=>vkey(k)===vkey(n));if(own)return own[1];const a=acctVend();const k=Object.keys(a).find(k=>vkey(k)===vkey(n));return k?a[k]:null}
+  function saveVend(n,o){n=String(n||'').trim();if(!n)return;mutBB(b=>{b.vend=Object.assign({},b.vend||{});const cur=Object.keys(b.vend).find(k=>vkey(k)===vkey(n))||n;b.vend[cur]=Object.assign({},b.vend[cur]||{},o)},1);
+    const a=acctVend();a[n]=Object.assign({},a[n]||{},o);try{const c=window.CFAccount&&CFAccount.collection('grove');if(c)c.doc('vendterms').set({kind:'vendterms',v:a},{merge:true}).catch(()=>{})}catch(z){}}
+  function linePays(r){if(r.py)return {pays:r.py,src:'line'};const t=vendTerms(r.vn);if(t&&t.pays)return {pays:t.pays,dep:+t.dep||0,src:'vendor'};if(r.vn)return {pays:'booking',src:'unknown'};return null}
+  // basis of a line, for Ranges & Risk: typed, else ALLOW (Allow unit), UNPRICED (no rate), QUOTE (a vendor with terms), ESTIMATE
+  const BASES=['FIRM','QUOTE','ESTIMATE','ALLOW','UNPRICED'];
+  function basis(r,z){if(r.bs)return r.bs;if(z&&z.unp)return 'UNPRICED';if(r.u==='Allow')return 'ALLOW';if((r.tg||[]).includes('DEFERRED'))return 'FIRM';return 'ESTIMATE'}
+
   // ---------- render
   const TABS=['Budget','Setup'];
   // every tab, in the approved order; a tab shows once its part is built (parts register in GroveBBMore)
@@ -308,7 +323,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       const fi=R.br&&R.br.length?`<span class="bb-ico">${FR_ICON}<span class="tip">${R.br.map(([n,v])=>v==null?`${e(n)} <b>NEEDS REVIEW</b>`:`${e(n)} ${money(v)}`).join('<br>')}</span></span>`:'';
       const ti2=R.tags&&R.tags.length?TAG_ICON:'';const isHL=hl&&usesG(r,hl);
       h+=`<tr class="${isHL?'bb-hl':''}"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td><span class="bb-ico">${fi}${ti2}</span></td>
-        <td class="desc"><span style="display:flex;align-items:center">${inp(r,'d',r.d,'','Description')}${(r.tg||[]).map(tagHTML).join('')}</span></td>
+        <td class="desc"><span style="display:flex;align-items:center">${inp(r,'d',r.d,'','Description')}${(r.tg||[]).map(tagHTML).join('')}${r.vn&&!r.py&&!vendTerms(r.vn)?`<span class="bb-tag" style="background:#b00012" title="${e(r.vn)} · payment terms not known yet, so it pays at booking">TERMS?</span>`:''}</span></td>
         <td style="width:70px">${inp(r,'a',r.a,'n',r.u==='%'?'%':'1')}</td><td style="width:84px"><input class="bb-ci" list="bbUnits" data-k="${r.id}.u" value="${e(r.u||'')}" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','u',this.value,1)"></td>
         <td style="width:56px">${inp(r,'x',r.x,'n','1')}</td><td style="width:104px">${r.u==='%'?`<span class="bb-f" title="Of this person's fee items">${money((R.s||0)/((ev(r.a,g)||100)/100)||0)}</span>`:inp(r,'r',typeof r.r==='number'?money(r.r):r.r,'n','Unpriced')}</td>
         <td class="n">${R.unp?'':money(R.s)}</td>${V2.efp?`<td class="n">${R.s?pctS(R.fr/R.s*100):''}</td>`:''}${V2.note?`<td>${inp(r,'note',r.note,'','')}</td>`:''}<td class="n" style="font-weight:700">${R.def?`<span title="Deferred · not in total">${money(R.s)}</span>`:money(R.t)}</td>
@@ -424,9 +439,13 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       popAt(k,`<h4>${e(r.d||'Item')}</h4><div class="bb-lbl">Tags</div>${['DEFERRED','SAG-AFTRA','OUTSIDE CREW','IN-KIND'].concat((b.tags||[])).map(t=>`<label><input type="checkbox" ${tg.includes(t)?'checked':''} onchange="GroveBB.tag('${id}',${e(JSON.stringify(t))},this.checked)"><span>${tagHTML(t)}</span></label>`).join('')}
         <input class="bb-fld" style="width:100%" placeholder="New tag" onkeydown="if(event.key==='Enter'){GroveBB.tag('${id}',this.value.toUpperCase(),true,1)}">
         ${r.k!=='group'?`<div class="bb-lbl" style="margin-top:8px">Fringes</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','f',this.value,1)"><option value="">${r.k==='line'&&r.pr?'Same as person':'None'}</option>${pkgs().map(p=>`<option value="${p.id}" ${r.f===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</select>`:''}
+        ${r.k==='line'?`<div class="bb-lbl" style="margin-top:8px">Vendor</div><input class="bb-fld" style="width:100%" list="bbVendL" value="${e(r.vn||'')}" placeholder="None" onchange="GroveBB.cell('${id}','vn',this.value.trim(),1)"><datalist id="bbVendL">${vendorNames().map(v=>`<option value="${e(v)}">`).join('')}</datalist>
+          <div class="bb-lbl" style="margin-top:8px">Pays</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','py',this.value,1)"><option value="">${(()=>{const t=r.vn&&vendTerms(r.vn);return t&&t.pays?'Vendor terms · '+((PAYS.find(p=>p[0]===t.pays)||[,''])[1]):r.vn?'At booking · terms not known':'Account timing'})()}</option>${PAYS.map(([k,l])=>`<option value="${k}" ${r.py===k?'selected':''}>${l}</option>`).join('')}</select>
+          <div class="bb-lbl" style="margin-top:8px">Basis</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','bs',this.value,1)"><option value="">${basis(Object.assign({},r,{bs:''}),calc().rows[r.id])}</option>${BASES.map(k=>`<option ${r.bs===k?'selected':''}>${k}</option>`).join('')}</select>`:''}
         <div class="ft"><button class="bb-btn s" onclick="GroveBB.del('${id}')">Delete</button></div>`)}
     menu.k=k}
 
+  function vendorNames(){const S=new Set(Object.keys(BB().vend||{}).concat(Object.keys(acctVend())));const L=LN();for(const a in L.A)for(const r of L.A[a])if(r.vn)S.add(r.vn);try{for(const v of (window.GroveBBX?GroveBBX.X().vp:[]))if(v.ven)S.add(v.ven)}catch(z){}return [...S].filter(Boolean).sort()}
   // ---------- open: the tool takes over the page
   {const _r=render;render=function(){_r();if(typeof PROD==='undefined'||!PROD)return;const on=window.GroveBoard&&GroveBoard.tool()==='budget';document.body.classList.toggle('bbmode',!!on);if(!on)return;addCss();
     const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render2());if(!ITEMS)load();
@@ -435,7 +454,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   document.addEventListener('click',ev=>{if(menu&&!ev.target.closest('.bb-pop')){menu=null;render2()}});
 
   let dragId=null,gT=null,cT=null;
-  const api={
+  const api={PAYS,vendTerms,saveVend,linePays,basis,BASES,vendorNames,
     evn(v){return typeof v==='number'?v:ev(v,G())},
     tab(t){tab=t;menu=null;addAt=null;if(window.GroveBBSetup&&GroveBBSetup.onTab)GroveBBSetup.onTab(t);const P=PARTS[t];if(P&&P.onTab)P.onTab();render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
     lvl(l,c){lvl=l;if(l==='cat')cur=c;if(l==='acct'){curA=c;const a=acctOf(c);if(a)cur=a.cat}addAt=null;menu=null;render2();const m=document.getElementById('main');if(m)m.scrollTop=0},

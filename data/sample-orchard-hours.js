@@ -102,9 +102,9 @@
       {id:'e6',at:6,dt:d(-7),ven:'Home Depot',desc:'Crates, burlap, stain',acct:'2210',card:'c1',amt:212.55,rc:true,for:'ART DEPARTMENT'},
       {id:'e7',at:7,dt:d(-6),ven:'Ulta Beauty',desc:'Makeup kit refills',acct:'3110',card:'c2',amt:64.9,rc:false,for:'HAIR & MAKEUP'},
       {id:'e8',at:8,dt:d(-5),ven:'Amazon',desc:'Return · one ladder',acct:'2410',card:'c2',amt:-49.99,rc:true,ret:true,for:'PROPS'},
-      {id:'e9',at:9,dt:d(-5),ven:'Adobe',desc:'Premiere Pro · monthly',acct:'4010',card:'c1',amt:22.99,rc:true,rec:true,for:'POST'},
+      {id:'e9',at:9,dt:d(-5),ven:'Adobe',desc:'Premiere Pro · monthly',acct:'4010',card:'c1',amt:22.99,rc:true,for:'POST'},
       {id:'e10',at:10,dt:d(-4),ven:'Zip Van Rental',desc:'Cargo van · 5 days',acct:'3306',card:'c1',amt:750,rc:true,for:'TRANSPORTATION'},
-      {id:'e11',at:11,dt:d(-2),ven:'Housing Works Thrift',desc:'June cardigan (hold)',acct:'3010',card:'c2',amt:38,rc:true,for:'WARDROBE',retBy:d(9)}];
+      {id:'e11',at:11,dt:d(-11),ven:'Housing Works Thrift',desc:'June cardigan (hold)',acct:'3010',card:'c2',amt:38,rc:true,for:'WARDROBE',retBy:d(9)}];
     const vend={'Lensworks Rentals':{pays:'pickup',dep:25},'Grip & Glow NYC':{pays:'pickup'},'Hollow Creek Orchard':{pays:'booking',dep:50},'Zip Van Rental':{pays:'booking'},'Warwick Valley Kitchen':{pays:'each'},'Ninth Street Sound':{pays:'net30'},'Ripley-Grier Studios':{pays:'booking'}};
     const vp=[{id:'v1',ven:'Lensworks Rentals',acct:'2611',due:d(-4),kind:'DUE',amt:1125,terms:'Balance at pickup'},
       {id:'v2',ven:'Grip & Glow NYC',acct:'2711',due:d(-4),kind:'DUE',amt:900,terms:'At pickup',paid:'e12'},
@@ -159,7 +159,7 @@
       narr:{1400:'Cast are deferred under the SAG-AFTRA Student Film Agreement; only casting costs are paid.',3400:'The orchard and farmhouse are one owner and one fee; the film permit fee is waived for a student production.'},
       vend:M.vend};
     h.sensPut('bb','money',bb);h.sensPut('bbl~v1','money',L1);h.sensPut('bbl~v2','money',L2);
-    h.sensPut('bbx','money',{cards:M.cards,ex:M.ex,vp:M.vp,dpr:M.dpr,ok:{},stm:M.stm,top:M.top});
+    h.sensPut('bbx','money',{cards:M.cards,ex:M.ex,vp:M.vp,dpr:M.dpr,ok:{},stm:M.stm,top:M.top,recur:{'adobe|22.99':1}});
     for(const k in M.pay)h.sensPut('dprpay~'+k,'money',M.pay[k]);
     h.sensPut('bbc','money',{tc:{},draws:[{id:'d1',dt:dayIso(t0,-2),to:'3409',why:'Parking not in the budget',amt:12}],wrap:{},snaps:[{id:'n1',at:now-3*864e5,label:'Before day 1'}]});
     h.sensPut('bbf','money',M.fin);
