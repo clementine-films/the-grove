@@ -315,6 +315,7 @@
     handle:()=>H,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){view=v},hideTool,US,
     async leaveTool(){if(GroveBoard.tool())await GroveBoard.leave()},
     // the sample, as a production of its own
-    async sample(){const pid=await D().create({title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
-      const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});if(window.GroveTravel)GroveTravel.sample(h);await h.flush();hub()}};
+    async sample(){const S=window.GroveSample;const pid=await D().create({title:S?S.title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
+      if(S){await S.make(h)}else{const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});if(window.GroveTravel)GroveTravel.sample(h)}
+      await h.flush();hub()}};
 })();
