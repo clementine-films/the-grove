@@ -47,11 +47,13 @@
   // DPR payments → ledger lines (amounts stay the DPR's)
   function dprRows(x){const h=H();const out=[];if(!h)return out;
     for(const [id,r] of h._sens){if(!id.startsWith('dprpay~'))continue;const d=id.slice(7);const day=(typeof DAYS!=='undefined'&&DAYS[d])||{};
-      for(const p of ((r.d||{}).rows||[])){const o=x.dpr[p.id]||{};const mile=o.kind==='mile';const a=mile?mileAmt(o.mi,x):num(p.amt);if(a==null&&!mile)continue;
-        out.push({id:'dpr:'+p.id,pid:p.id,dpr:d,dt:day.iso||'',ven:p.to||'',desc:p.what||'',acct:o.acct||'',card:o.card||((x.cards.find(c=>c.kind==='PETTY')||{}).id)||'',amt:o.ret?-Math.abs(a||0):(a||0),
-          rc:!!(String(p.rc||'').trim()||o.rc||o.img),rcn:p.rc||'',img:o.img||'',for:o.for||'',retBy:o.retBy||'',retDone:!!o.retDone,ret:!!o.ret,kind:o.kind||'',mi:o.mi||'',from:o.from||'',to:o.to||'',tg:[]})}}
+      for(const p of ((r.d||{}).rows||[])){const o=x.dpr[p.id]||{};const mile=o.kind==='mile';const a=num(p.amt)!=null?num(p.amt):mile?mileAmt(o.mi,x):null;if(a==null&&!mile)continue;
+        out.push({id:'dpr:'+p.id,pid:p.id,dpr:d,dt:day.iso||'',ven:p.to||'',desc:mile&&(!p.what||p.what==='Mileage')?mileDesc(o):(p.what||''),acct:o.acct||'',card:o.card||((x.cards.find(c=>c.kind==='PETTY')||{}).id)||'',amt:o.ret?-Math.abs(a||0):(a||0),
+          rc:!!(String(p.rc||'').trim()||o.rc||o.img),rcn:p.rc||'',img:o.img||'',for:o.for||'',retBy:o.retBy||'',retDone:!!o.retDone,ret:!!o.ret,tg:[]})}}
     return out}
-  // mileage: miles × the budget's mileage global, else the rate typed on Expenses
+  // Mileage is not paid by default (gas receipts are): mileage rows made before Dec 7 keep their records but show,
+  // and are saved once, as plain purchases. Their amount is fixed at what the rate worked out to.
+  const mileDesc=r=>`Mileage · ${r.from||'?'} → ${r.to||'?'} · ${r.mi||0} mi`;
   function mileRate(x){const g=B().G();return +g.MILE||num((x||X()).mrate)||0}
   function mileAmt(mi,x){const m=num(mi);return m==null?0:Math.round(m*mileRate(x)*100)/100}
   // the shoot day a date falls on (purchases made on a shoot day live in that day's DPR payments)
@@ -67,7 +69,7 @@
   function forOpts(sel){return `<option value="">For…</option><optgroup label="Department">${DEPTS.map(d=>`<option value="${e(d)}" ${sel===d?'selected':''}>${e(title(d))}</option>`).join('')}</optgroup><optgroup label="Person">${people().map(p=>`<option value="${e(p.id)}" ${sel===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</optgroup>`}
   function cardOf(x,id){return x.cards.find(c=>c.id===id)||null}
   const cardName=c=>c?c.name||'Card':'';
-  function entries(x){x=x||X();return x.ex.map(r=>Object.assign({},r,r.kind==='mile'?{amt:mileAmt(r.mi,x)}:{})).concat(dprRows(x)).sort((a,b)=>(a.dt||'0').localeCompare(b.dt||'0')||(a.at||0)-(b.at||0))}
+  function entries(x){x=x||X();return x.ex.map(r=>r.kind==='mile'?Object.assign({},r,{kind:'',amt:num(r.amt)!=null?num(r.amt):mileAmt(r.mi,x),desc:r.desc&&r.desc!=='Mileage'?r.desc:mileDesc(r)}):r).concat(dprRows(x)).sort((a,b)=>(a.dt||'0').localeCompare(b.dt||'0')||(a.at||0)-(b.at||0))}
   // what each entry shows: tags, owed back
   function look(r,x){const c=cardOf(x,r.card);const T=[];if(r.dep)T.push('DEPOSIT');if(r.ret)T.push('RETURN');if((x.recur||{})[recKey(r)])T.push('RECURRING');
     if(r.retBy&&!r.retDone&&!r.ret)T.push('RETURN BY');
@@ -90,7 +92,7 @@
   // ---------- page
   let sub='Ledger',filt='All',showPaid=false;
   function html(){addCss();migrate();setTimeout(()=>{if(window.GroveImg)GroveImg.fill(document.getElementById('main'))},0);const x=X(),ed=B().canEdit();const E=entries(x),ck=checks(x);const miss=E.filter(r=>!r.rc&&!r.ret).length;
-    let h=`<div class="bb-bar"><h1 class="bb-h1">Expenses</h1>${seg(['Ledger','Cards','Vendor Payments'],sub,'GroveBBX.sub')}<div class="r">${ed?`<button class="bb-btn s" onclick="GroveBBX.addMile()">+ Mileage</button><button class="bb-btn o" onclick="GroveBBX.add()">+ Expense</button>`:''}</div></div>
+    let h=`<div class="bb-bar"><h1 class="bb-h1">Expenses</h1>${seg(['Ledger','Cards','Vendor Payments'],sub,'GroveBBX.sub')}<div class="r">${ed?`<button class="bb-btn o" onclick="GroveBBX.add()">+ Expense</button>`:''}</div></div>
       <div class="bb-card bb-stats">${stat('Actual to date',money(total(x)))}${stat('Owed back',money(owed(x)),owed(x)?'bad':'')}${stat('Receipts missing',miss,miss?'bad':'')}${stat('Check',ck.length,ck.length?'bad':'')}</div>`;
     if(sub==='Ledger')h+=checksHTML(x,ck)+ledgerHTML(x,E,ed);else if(sub==='Cards')h+=cardsHTML(x,E,ed);else h+=vpHTML(x,ed);
     return h+`<datalist id="bbVen">${vendors(x).map(v=>`<option value="${e(v)}">`).join('')}</datalist>`}
@@ -107,7 +109,7 @@
   const CAM=`<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z" fill="#fff" stroke="#111" stroke-width="1.8"/><circle cx="12" cy="13" r="4" fill="none" stroke="#111" stroke-width="1.8"/></svg>`;
   function rcCell(r,ed){const has=r.img&&window.GroveImg&&GroveImg.has(r.img);if(r.ret)return '';
     return `<span style="display:inline-flex;gap:4px;align-items:center"><button class="bb-rc" style="line-height:1.2" ${ed?'':'disabled'} title="${r.rc?'Mark missing':'Mark in'}" onclick="GroveBBX.rc('${r.id}',${!r.rc})">${tag(r.rc?'RECEIPT IN':'RECEIPT MISSING')}</button>${has?`<button class="bb-rc" title="View receipt photo" onclick="GroveBBX.photoView('${r.id}')"><img data-img="${e(r.img)}" alt="Receipt" style="width:22px;height:22px;object-fit:cover;border:1px solid #111"></button>`:ed?`<button class="bb-rc" title="Add a receipt photo" aria-label="Add a receipt photo" onclick="GroveBBX.photo('${r.id}')">${CAM}</button>`:''}</span>`}
-  const descOf=(r,x)=>r.kind==='mile'?`Mileage · ${r.from||'?'} → ${r.to||'?'} · ${r.mi||0} mi`:r.desc;
+  const descOf=r=>r.desc;
 
   function ledgerHTML(x,E,ed){const th=B().theme(),ti=B().tint(th);
     const F={All:()=>true,'Production cards':r=>{const c=cardOf(x,r.card);return !c||c.kind==='PRODUCTION'},'Personal cards':r=>{const c=cardOf(x,r.card);return c&&c.kind==='PERSONAL'},'Petty cash':r=>{const c=cardOf(x,r.card);return c&&c.kind==='PETTY'},Returns:r=>r.ret||r.amt<0||(r.retBy&&!r.retDone)}[filt]||(()=>true);
@@ -117,12 +119,12 @@
     const inp=(r,f,v,cls,ph,type)=>`<input class="bb-ci ${cls||''}" ${type?`type="${type}"`:''} ${f==='ven'?'list="bbVen"':''} data-k="x.${r.id}.${f}" value="${e(v??'')}" ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','${f}',this.value)">`;
     let rows=L.map(r=>{const c=cardOf(x,r.card);const T=look(r,x);
       return `<tr><td style="width:128px">${inp(r,'dt',r.dt,'','','date')}</td><td style="width:170px">${inp(r,'ven',r.ven,'','Vendor')}</td>
-        <td class="desc"><span style="display:flex;align-items:center;flex-wrap:wrap;gap:2px 0">${r.kind==='mile'?`<span style="padding:2px 4px;flex:1">${e(descOf(r,x))}</span>`:`<span style="flex:1 1 150px;min-width:150px">${inp(r,'desc',r.desc,'','Description')}</span>`}${T.map(t=>t==='RETURN BY'?`<span class="bb-tag" style="background:${TC[t]}">RETURN BY ${e(md(r.retBy).toUpperCase())}</span>`:tag(t)).join('')}</span></td>
+        <td class="desc"><span style="display:flex;align-items:center;flex-wrap:wrap;gap:2px 0"><span style="flex:1 1 150px;min-width:150px">${inp(r,'desc',r.desc,'','Description')}</span>${T.map(t=>t==='RETURN BY'?`<span class="bb-tag" style="background:${TC[t]}">RETURN BY ${e(md(r.retBy).toUpperCase())}</span>`:tag(t)).join('')}</span></td>
         <td style="width:150px"><select class="bb-sel" style="width:100%" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','for',this.value)">${forOpts(r.for||'')}</select></td>
         <td style="width:200px"><select class="bb-sel" style="width:100%" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','acct',this.value)">${acctOpts(r.acct)}</select></td>
         <td style="width:190px">${cardSel(r)}${c?tag(c.kind==='PETTY'?'PETTY CASH':c.kind):''}</td>
         <td style="width:150px">${rcCell(r,ed)}</td>
-        <td style="width:110px">${r.kind==='mile'?`<div class="n mono" style="font-weight:700">${sm(r.amt)}</div>`:inp(r,'amt',r.amt===''||r.amt==null?'':sm(r.amt),'n','$0.00')}</td>
+        <td style="width:110px">${inp(r,'amt',r.amt===''||r.amt==null?'':sm(r.amt),'n','$0.00')}</td>
         <td style="width:30px;text-align:right"><button class="bb-more" aria-label="More" onclick="GroveBBX.menu('${r.id}',event)">⋯</button>${mOpen===r.id?menuHTML(r,x):''}</td></tr>`}).join('');
     if(!L.length)rows=`<tr><td colspan="9" style="padding:16px 10px;font-weight:700">${E.length?'Nothing here.':'No expenses yet.'}</td></tr>`;
     const tot=Math.round(L.reduce((s,r)=>s+r.amt,0)*100)/100;
@@ -137,7 +139,6 @@
     return `<div class="bb-pop" style="right:0;top:24px" onclick="event.stopPropagation()"><h4>${e(r.ven||'Expense')}</h4>${r.dpr?`<div class="bb-f" style="padding:0 0 6px">Shoot day ${e(r.dpr)} · also on that day's DPR</div>`:''}
       ${ck('dep','Deposit',r.dep)}${ck('ret','Return · money back',r.ret)}${c&&c.kind==='PERSONAL'?ck('reimb','Reimbursed',r.reimb):''}
       <label style="cursor:default"><span>Return by</span><input type="date" class="bb-fld" style="margin-left:auto" value="${e(r.retBy||'')}" onchange="GroveBBX.set('${r.id}','retBy',this.value)"></label>
-      ${r.kind==='mile'?`<label style="cursor:default"><span>Miles</span><input class="bb-fld" style="margin-left:auto;width:80px" value="${e(r.mi)}" onchange="GroveBBX.set('${r.id}','mi',this.value)"></label><label style="cursor:default"><span>From</span><input class="bb-fld" style="margin-left:auto;width:150px" value="${e(r.from)}" onchange="GroveBBX.set('${r.id}','from',this.value)"></label><label style="cursor:default"><span>To</span><input class="bb-fld" style="margin-left:auto;width:150px" value="${e(r.to)}" onchange="GroveBBX.set('${r.id}','to',this.value)"></label>`:''}
       <div class="ft"><button class="bb-btn s" onclick="GroveBBX.del('${r.id}')">Delete</button></div></div>`}
 
   // ---------- cards (Producer / Director cards are the main buyers; petty cash cards carry set cash, float optional)
@@ -166,7 +167,7 @@
           ${ed?`<button class="bb-btn s" style="margin-left:6px" title="Import a card statement (.csv) and match it to the ledger" onclick="GroveBBX.stmPick('${c.id}')">Statement</button>`:''}</td></tr>${pet}`}).join('');
     const miss=E.filter(r=>!r.rc&&!r.ret).length;
     const tops=(x.top||[]).slice().sort((a,b)=>(b.dt||'').localeCompare(a.dt||''));
-    let h=sec('cards','Cards',`${x.cards.length}${miss?` · ${miss} missing receipt${miss===1?'':'s'}`:''}`,`<table class="bb-t"><thead><tr>${['Card','','Belongs to','Held by','Charged','Receipts','Missing','Owed back · left',''].map((c,i)=>`<th style="background:${th};${i>=4&&i<=7?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="9" style="padding:16px 10px;font-weight:700">No cards yet.</td></tr>`}</tbody></table>${ed?`<div style="padding:10px 14px;display:flex;gap:8px;align-items:center"><button class="bb-btn s" onclick="GroveBBX.cardAdd()">+ Card</button>${x.cards.some(c=>c.kind==='PETTY')?'':''}<span style="margin-left:auto" class="bb-f">Mileage rate ${+B().G().MILE?`<b>${money(+B().G().MILE)} / mile</b> (budget)`:`<input class="bb-ci n" style="width:80px;display:inline-block" value="${e(x.mrate||'')}" placeholder="$ / mile" onchange="GroveBBX.mrate(this.value)">`}</span></div>`:''}`);
+    let h=sec('cards','Cards',`${x.cards.length}${miss?` · ${miss} missing receipt${miss===1?'':'s'}`:''}`,`<table class="bb-t"><thead><tr>${['Card','','Belongs to','Held by','Charged','Receipts','Missing','Owed back · left',''].map((c,i)=>`<th style="background:${th};${i>=4&&i<=7?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="9" style="padding:16px 10px;font-weight:700">No cards yet.</td></tr>`}</tbody></table>${ed?`<div style="padding:10px 14px;display:flex;gap:8px;align-items:center"><button class="bb-btn s" onclick="GroveBBX.cardAdd()">+ Card</button></div>`:''}`);
     if(tops.length)h+=sec('tops','Top-ups',tops.length,`<table class="bb-t"><thead><tr>${['Date','Card','Amount',''].map((c,i)=>`<th style="background:${th};${i===2?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${tops.map(t=>`<tr><td>${e(wmd(t.dt))}</td><td style="font-weight:700">${e(cardName(cardOf(x,t.card)))}</td><td class="n">${money(+t.amt||0)}</td><td style="width:30px">${ed?`<button class="bb-more" style="visibility:visible" aria-label="Remove top-up" onclick="GroveBBX.topDel('${t.id}')">✕</button>`:''}</td></tr>`).join('')}</tbody></table>`,'',false);
     if((x.stm||[]).length)h+=stmHTML(x,E);
     return h}
@@ -242,16 +243,21 @@
     i.onchange=async()=>{const f=i.files&&i.files[0];if(!f||!window.GroveImg)return;let o=null;try{o=await GroveImg.shrink(f,'photo')}catch(z){toast('This file can’t be opened here. Save it as JPG or PNG and try again.');return}
       if(!o){toast('This image is too detailed to keep. Try a smaller photo.');return}const id='i'+nid();H().put('img~'+id,{t:'img',ar:'budget',w:['budget','onset'],d:{u:o.u,w:o.w,h:o.h,n:String(f.name||'').slice(0,120),k:'rcpt',at:Date.now()}});H().flush();cb(id)};i.click()}
   // a petty cash card's own state, shared with On-Set → Purchases & Receipts
-  function migrate(){const h=H();if(!h||!moneyOK())return false;const o=h.sens('os~pc');if(!o||o.moved||(!(o.env||[]).length&&!(o.rc||[]).length))return false;
+  function unMile(){const h=H();if(!h||!moneyOK()||!B().canEdit())return;const x=X();let ch=false;
+    for(const r of x.ex)if(r.kind==='mile'){r.amt=num(r.amt)!=null?num(r.amt):mileAmt(r.mi,x);if(!r.desc||r.desc==='Mileage')r.desc=mileDesc(r);delete r.kind;ch=true}
+    const days=new Set();for(const [id,r] of h._sens)if(id.startsWith('dprpay~'))for(const p of ((r.d||{}).rows||[])){const o=x.dpr[p.id];if(!o||o.kind!=='mile')continue;
+      if(num(p.amt)==null)p.amt=String(mileAmt(o.mi,x));if(!p.what||p.what==='Mileage')p.what=mileDesc(o);delete o.kind;days.add(id.slice(7));ch=true}
+    for(const d of days){const p=dayPay(d);putPay(d,p)}
+    if(ch)h.sensPut('bbx','money',x)}
+  function migrate(){unMile();const h=H();if(!h||!moneyOK())return false;const o=h.sens('os~pc');if(!o||o.moved||(!(o.env||[]).length&&!(o.rc||[]).length))return false;
     const x=X();const CAT={'Catering & Craft Services':'2808','Transportation':'3312','Mileage':'3312','Props':'2410','Wardrobe':'3010','Set Dressing':'2310','Hair & Makeup':'3110','Expendables':'2120','Equipment Rental':'2811','Locations':'3410','Office & Admin':'2120'};
     const nm=pid=>{try{const r=h.get(pid);return r&&r.d&&r.d.name||''}catch(z){return ''}};
     (o.env||[]).forEach((v,i)=>{if(!x.cards.find(c=>c.id==='pc_'+v.id))x.cards.push({id:'pc_'+v.id,name:'Petty cash · '+(nm(v.who)||'envelope '+(i+1)),kind:'PETTY',owner:'Production',holder:nm(v.who),float:num(v.fl),num:String(i+1)})});
-    if(o.rate&&!x.mrate)x.mrate=o.rate;
     for(const r of (o.rc||[])){const k=String(r.d||'');if(!k)continue;const p=dayPay(k);const id='m'+r.id;if(p.rows.find(z=>z.id===id))continue;
-      p.rows.push({id,to:r.kind==='mile'?'':String(r.what||''),what:r.kind==='mile'?'Mileage':String(r.what||''),amt:r.kind==='mile'?'':String(r.amt||''),rc:''});putPay(k,p);
-      x.dpr[id]=Object.assign({card:r.env?'pc_'+r.env:'',acct:CAT[r.cat||suggestCat(r.what,r.kind)]||'',rc:!!r.photo},r.photo?{img:r.photo}:{},r.kind==='mile'?{kind:'mile',mi:r.mi,from:r.from,to:r.to}:{})}
+      const mi=r.kind==='mile';p.rows.push({id,to:mi?'':String(r.what||''),what:mi?mileDesc(r):String(r.what||''),amt:mi?String(Math.round((num(r.mi)||0)*(num(o.rate)||mileRate(x))*100)/100):String(r.amt||''),rc:''});putPay(k,p);
+      x.dpr[id]=Object.assign({card:r.env?'pc_'+r.env:'',acct:CAT[r.cat||suggestCat(r.what,r.kind)]||'',rc:!!r.photo},r.photo?{img:r.photo}:{},{})}
     h.sensPut('bbx','money',x);h.sensPut('os~pc','money',Object.assign({},o,{moved:Date.now()}));return true}
-  function suggestCat(t,kind){if(kind==='mile')return 'Mileage';t=String(t||'').toLowerCase();if(/lunch|food|coffee|snack|craft|water|meal/.test(t))return 'Catering & Craft Services';if(/gas|toll|parking|uber|lyft|taxi/.test(t))return 'Transportation';if(/prop/.test(t))return 'Props';return ''}
+  function suggestCat(t,kind){if(kind==='mile')return 'Transportation';t=String(t||'').toLowerCase();if(/lunch|food|coffee|snack|craft|water|meal/.test(t))return 'Catering & Craft Services';if(/gas|toll|parking|uber|lyft|taxi/.test(t))return 'Transportation';if(/prop/.test(t))return 'Props';return ''}
 
   const api={
     // a page in a given state, without touching what's on screen (for Print & Reports)
@@ -264,7 +270,6 @@
     sub(t){sub=t;mOpen=null;B().render2()},filt(t){filt=t;B().render2()},forF(v){forF=v;B().render2()},
     add(){sub='Ledger';filt='All';forF='';if(!moneyOK())return;const x=X();const c=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];addPurchase({dt:today(),ven:'',desc:'',acct:'',card:c?c.id:'',amt:'',rc:false},x);H().sensPut('bbx','money',x);B().render2();
       setTimeout(()=>{const L=[...document.querySelectorAll('[data-k$=".ven"]')].filter(i=>!i.value);const i=L[L.length-1];if(i)i.focus()},30)},
-    addMile(){if(!moneyOK())return;const x=X();const c=x.cards.find(z=>z.kind==='PETTY')||x.cards[0];addPurchase({dt:today(),ven:'',desc:'Mileage',kind:'mile',mi:'',from:'',to:'',acct:'3312',card:c?c.id:'',amt:'',rc:true},x);H().sensPut('bbx','money',x);B().render2()},
     set:setField,
     rc(id,on){setField(id,'rc',!!on)},
     photo(id){if(!moneyOK())return;pickPhoto(pid=>{setField(id,'img',pid);setField(id,'rc',true)})},
@@ -287,7 +292,6 @@
     // imprest: refill a petty cash card by the receipts returned since its last top-up
     topUp(id){const x=X();const c=cardOf(x,id);if(!c)return;const P=pettyState(x,c,entries(x));if(!(P.since>0))return;mutX(x=>{x.top=(x.top||[]).concat([{id:nid(),card:id,dt:today(),amt:P.since}])});toast(`Topped up ${money(P.since)}`)},
     topDel(id){mutX(x=>{x.top=(x.top||[]).filter(t=>t.id!==id)})},
-    mrate(v){mutX(x=>{x.mrate=String(v).replace(/[^0-9.]/g,'')})},
     stmPick(card){const i=document.createElement('input');i.type='file';i.accept='.csv,text/csv';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;const t=await f.text();const R=stmRows(t,card);
       if(!R.length){toast('No charges found. The file needs Date, Description and Amount columns.');return}
       mutX(x=>{const have=new Set((x.stm||[]).map(m=>m.card+'|'+m.dt+'|'+m.amt+'|'+m.ven));x.stm=(x.stm||[]).concat(R.filter(m=>!have.has(m.card+'|'+m.dt+'|'+m.amt+'|'+m.ven)))});sub='Cards';toast(`${R.length} charges read`)};i.click()},

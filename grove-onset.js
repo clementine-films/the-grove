@@ -9,7 +9,7 @@
      oscfg   production settings: cameras (each Digital or Film, Simple or Full), blank take rows per planned shot (5),
              extra pages for unplanned shots (1), emergency roles, packet print choices, who fills each form.
      img~id  photos (receipts, location condition), kept small like the Sequencer's images.
-   Petty cash (envelopes, receipts, mileage) is money: it lives in the sensitive part os~pc (k 'money') so only people
+   Petty cash (envelopes, receipts) is money: it lives in the sensitive part os~pc (k 'money') so only people
    who can see budget & money read it. It is kept so it flows into Budget & Books expenses once that tool exists.
    "Who fills it" is a label and a print line only (no access control). The DPR reads feed(d) as suggestions only. */
 (function(){
@@ -289,7 +289,7 @@
     return h}
 
   // ---------- Purchases & Receipts
-  const CATS=['Catering & Craft Services','Transportation','Mileage','Props','Wardrobe','Set Dressing','Hair & Makeup','Expendables','Equipment Rental','Locations','Office & Admin','Other'];
+  const CATS=['Catering & Craft Services','Transportation','Props','Wardrobe','Set Dressing','Hair & Makeup','Expendables','Equipment Rental','Locations','Office & Admin','Other'];
   function suggestCat(t,kind){if(kind==='mile')return 'Mileage';t=String(t||'').toLowerCase();const R=[[/lunch|breakfast|dinner|food|coffee|deli|pizza|snack|craft|water|catering|bagel|meal/,'Catering & Craft Services'],[/uber|lyft|taxi|cab|gas|fuel|toll|parking|metro|subway|train|bus|van|car/,'Transportation'],
       [/prop/,'Props'],[/wardrobe|costume|clothes|shirt|dress|shoes/,'Wardrobe'],[/dressing|decor|furniture|curtain/,'Set Dressing'],[/makeup|hair|cosmetic/,'Hair & Makeup'],[/tape|gaff|batter|gel|clothespin|bag|expendable|sharpie|zip/,'Expendables'],[/rental|rent /,'Equipment Rental'],[/location|permit/,'Locations'],[/print|copy|office|paper|ink/,'Office & Admin']];
     for(const [re,c] of R)if(re.test(t))return c;return ''}
@@ -309,15 +309,15 @@
     const cardSel=r=>`<select ${d2} onchange="GroveOnset.pset('${r.id}','card',this.value)"><option value="">Card…</option>${x.cards.map(c=>`<option value="${c.id}" ${c.id===r.card?'selected':''}>${e(c.name||'Card')}</option>`).join('')}</select>`;
     const fin=(r,f,v,o)=>inp('pu'+r.id+':'+f,v,`GroveOnset.pset('${r.id}','${f}',this.value)`,o);
     h+=`<div class="os-hrow"><h2 class="os-h2">Purchases</h2><div class="os-seg"><button class="${pcAll?'':'on'}" onclick="GroveOnset.pcAll(false)">Day ${d}</button><button class="${pcAll?'on':''}" onclick="GroveOnset.pcAll(true)">All shoot days</button></div></div>
-      <table class="os-t"><thead><tr>${pcAll?'<th style="width:56px">Day</th>':''}<th style="width:130px">Card</th><th style="width:120px">For</th><th>Vendor · what</th><th style="width:170px">Account</th><th style="width:90px">Amount</th><th style="width:150px">Receipt</th><th style="width:150px">Return by</th><th style="width:26px"></th></tr></thead><tbody>${R.map(r=>{const mile=r.kind==='mile';
+      <table class="os-t"><thead><tr>${pcAll?'<th style="width:56px">Day</th>':''}<th style="width:130px">Card</th><th style="width:120px">For</th><th>Vendor · what</th><th style="width:170px">Account</th><th style="width:90px">Amount</th><th style="width:150px">Receipt</th><th style="width:150px">Return by</th><th style="width:26px"></th></tr></thead><tbody>${R.map(r=>{
       return `<tr>${pcAll?`<td>Day ${e(r.dpr)}</td>`:''}<td>${cardSel(r)}</td><td><select ${d2} onchange="GroveOnset.pset('${r.id}','for',this.value)">${X().forOpts(r.for||'')}</select></td>
-        <td>${mile?`<span class="os-mi">${fin(r,'from',r.from,{ph:'From',label:'From'})}<b>→</b>${fin(r,'to',r.to,{ph:'To',label:'To'})}${fin(r,'mi',r.mi,{ph:'Miles',w:'64px',label:'Miles'})}</span>`:`<span class="os-mi">${fin(r,'ven',r.ven,{ph:'Vendor',label:'Vendor',w:'42%'})}${fin(r,'desc',r.desc,{ph:'What for',label:'What for'})}</span>`}</td>
+        <td><span class="os-mi">${fin(r,'ven',r.ven,{ph:'Vendor',label:'Vendor',w:'42%'})}${fin(r,'desc',r.desc,{ph:'What for',label:'What for'})}</span></td>
         <td><select ${d2} onchange="GroveOnset.pset('${r.id}','acct',this.value)">${X().acctOpts(r.acct)}</select></td>
-        <td>${mile?`<b>${money(r.amt)}</b>${X().mileRate(x)?'':'<small class="os-neg">set the rate in Expenses</small>'}`:fin(r,'amt',r.amt===''?'':(r.ret?'-':'')+Math.abs(r.amt).toFixed(2),{label:'Amount',ph:'$'})}${r.ret?X().tag('RETURN'):''}</td>
+        <td>${fin(r,'amt',r.amt===''?'':(r.ret?'-':'')+Math.abs(r.amt).toFixed(2),{label:'Amount',ph:'$'})}${r.ret?X().tag('RETURN'):''}</td>
         <td>${X().rcCell(r,ed)}</td>
         <td><input type="date" ${d2} style="width:140px" value="${e(r.retBy||'')}" aria-label="Return by" onchange="GroveOnset.pset('${r.id}','retBy',this.value)">${r.retBy&&!r.retDone?`<button class="os-mini" style="margin-top:3px" ${d2} onclick="GroveOnset.pset('${r.id}','retDone',true)">Returned</button>`:r.retBy?'<small>Returned</small>':''}</td>
         <td class="os-x">${ed?`<button aria-label="Remove" onclick="GroveBBX.del('${r.id}');GroveOnset.refresh()">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="${pcAll?9:8}" class="os-none">No purchases ${pcAll?'on shoot days yet':'on Day '+d}.</td></tr>`}</tbody></table>
-      <div class="os-row"><button class="os-b" ${d2} onclick="GroveOnset.pAdd('rc')">+ Purchase</button><button class="os-b" ${d2} onclick="GroveOnset.pAdd('mile')">+ Mileage</button><button class="os-b" ${d2} onclick="GroveOnset.pAdd('ret')">+ Return</button></div>`;
+      <div class="os-row"><button class="os-b" ${d2} onclick="GroveOnset.pAdd('rc')">+ Purchase</button><button class="os-b" ${d2} onclick="GroveOnset.pAdd('ret')">+ Return</button></div>`;
     setTimeout(()=>{if(window.GroveImg)GroveImg.fill(document.getElementById('main'))},0);
     return h}
 
@@ -489,9 +489,9 @@
   function prPC(d,how){const gen=how==='generic';const XX=X();const x=XX&&!gen?XX.X():{cards:[]};const E=XX&&!gen?XX.entries(x):[];
     let env=gen?[{id:'',name:'',holder:'',float:null,num:''}]:x.cards.filter(c=>c.kind==='PETTY');if(!env.length)env=[{id:'',name:'',holder:'',float:null,num:''}];let h='';
     const acct=a=>{const n=XX&&a?XX.acctName(a):'';return n||''};
-    for(const v of env){h+=P1()+phead('Petty Cash Envelope',d,gen)+igrid([['Held by',gen?'':e(v.holder||'')],['Float',gen?'':e(v.float!=null&&v.float!==''?money(v.float):'')],['Shoot day',dayOf(d,gen)],['Date',dateOf(d,gen)],['Mileage rate',gen||!XX?'':e(XX.mileRate(x)?money(XX.mileRate(x))+' / mile':'')],['Envelope #',e(v.num||'')]]);
+    for(const v of env){h+=P1()+phead('Petty Cash Envelope',d,gen)+igrid([['Held by',gen?'':e(v.holder||'')],['Float',gen?'':e(v.float!=null&&v.float!==''?money(v.float):'')],['Shoot day',dayOf(d,gen)],['Date',dateOf(d,gen)],['Envelope #',e(v.num||'')]]);
       const R=gen||how!=='filled'?[]:E.filter(r=>r.card===v.id&&+r.dpr===+d);
-      h+=`<p class="i">One line per purchase; staple each receipt behind this sheet. Mileage: from → to and miles. Returns: money back, with the original receipt.</p><table class="fill" data-cols="7"><thead><tr><th style="width:4%">#</th><th>Vendor · what for</th><th style="width:19%">Mileage · from → to · miles</th><th style="width:11%">Amount</th><th style="width:20%">Account</th><th style="width:10%">Receipt</th><th style="width:8%">Return</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e(r.kind==='mile'?'Mileage':[r.ven,r.desc].filter(Boolean).join(' · '))}</td><td>${r.kind==='mile'?e(`${r.from||''} → ${r.to||''} · ${r.mi||''} mi`):''}</td><td>${e(money(Math.abs(r.amt)))}</td><td>${e(acct(r.acct))}</td><td class="c">${r.kind==='mile'?'':r.rc?'In':'Missing'}</td><td class="c ck">${r.ret?'☑':'☐'}</td></tr>`).join('')}${blankRows(1,7)}</tbody></table>
+      h+=`<p class="i">One line per purchase; staple each receipt behind this sheet. Returns: money back, with the original receipt.</p><table class="fill" data-cols="6"><thead><tr><th style="width:4%">#</th><th>Vendor · what for</th><th style="width:14%">Amount</th><th style="width:20%">Account</th><th style="width:10%">Receipt</th><th style="width:8%">Return</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e([r.ven,r.desc].filter(Boolean).join(' · '))}</td><td>${e(money(Math.abs(r.amt)))}</td><td>${e(acct(r.acct))}</td><td class="c">${r.rc?'In':'Missing'}</td><td class="c ck">${r.ret?'☑':'☐'}</td></tr>`).join('')}${blankRows(1,6)}</tbody></table>
         <table><tbody><tr class="bl"><td style="background:#f3e7d2;font-weight:900">FLOAT</td><td></td><td style="background:#f3e7d2;font-weight:900">SPENT</td><td></td><td style="background:#f3e7d2;font-weight:900">CASH RETURNED</td><td></td></tr></tbody></table>`+sig([['Held by',gen?'':(v.holder||'')],['Producer','']])+P2}
     return h}
 
@@ -669,7 +669,7 @@
     pcAll(v){pcAll=!!v;render()},refresh(){render()},
     pset(id,f,v){if(!X())return;X().setField(id,f,f==='retDone'?!!v:v);render()},
     pAdd(kind){if(!X()||!pcCan('e'))return;const x=X().X();const iso_=(DAYS[day]||{}).iso||'';if(!iso_){toast('Give this shoot day a date in the Schedule first');return}
-      const c=x.cards.find(z=>z.kind==='PETTY')||x.cards[0];const o={dt:iso_,ven:'',desc:kind==='mile'?'Mileage':'',acct:kind==='mile'?'3312':'',card:c?c.id:'',amt:'',rc:kind==='mile'};if(kind==='mile')Object.assign(o,{kind:'mile',mi:'',from:'',to:''});if(kind==='ret')o.ret=true;
+      const c=x.cards.find(z=>z.kind==='PETTY')||x.cards[0];const o={dt:iso_,ven:'',desc:'',acct:'',card:c?c.id:'',amt:'',rc:false};if(kind==='ret')o.ret=true;
       X().addPurchase(o,x);H().sensPut('bbx','money',x);render()},
     photoView(id){if(!GI()||!GI().has(id))return;modal(`<div class="upv"><div class="hd"><h2>Photo</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div><div class="im"><img src="${GI().src(id)}" alt="Photo" style="max-width:100%"></div></div>`)},
     // location condition

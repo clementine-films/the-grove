@@ -29,7 +29,9 @@ for(const s of steps){i++;
     if(s.js)await page.evaluate(s.js);
     if(s.click)await page.click(s.click);
     await page.waitForTimeout(s.wait||1500);
+    if(s.tall){const h=await page.evaluate(()=>{const m=document.querySelector('#main');return m?Math.ceil(m.scrollHeight)+120:1000});await page.setViewportSize({width:1440,height:Math.max(1000,h)});await page.waitForTimeout(500)}
     if(s.shot){const o={path:`${out}/${s.shot}.png`,fullPage:!!s.full};if(s.clip)o.clip=s.clip;await page.screenshot(o)}
+    if(s.tall)await page.setViewportSize({width:1440,height:1000});
     if(s.eval){const r=await page.evaluate(s.eval);console.log(s.shot||'eval',JSON.stringify(r))}
   }catch(x){console.log('STEP',i,'failed',String(x).slice(0,300))}}
 if(errs.length)console.log('PAGE ERRORS\n'+[...new Set(errs)].slice(0,20).join('\n'));

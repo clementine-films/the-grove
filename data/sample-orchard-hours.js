@@ -74,7 +74,7 @@
     3110:[line('Makeup & hair kit','1','Flat',1,'')],
     3306:[line('Cargo van','SD','Days',1,150,{vn:'Zip Van Rental'})],
     3307:[line('Gas','SD','Days',1,24)],
-    3312:[line('Mileage','220','Miles',1,'MILE'),line('Tolls','SD','Days',1,'')],
+    3312:[line('Tolls','SD','Days',1,'')],
     3406:[line('Orchard · site fee','SD','Days',1,400,{bs:'QUOTE',vn:'Hollow Creek Orchard'}),line('Farmhouse · site fee','2','Days',1,250,{vn:'Hollow Creek Orchard'}),line('Farm stand','1','Days',1,'',{vn:'Route 94 Farm Stand'})],
     3407:[line('Town of Warwick film permit · fee waived','1','Flat',1,0,{bs:'FIRM'})],
     3409:[line('Location 2 · parking','1','Days',1,'')],
