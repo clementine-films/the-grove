@@ -92,7 +92,7 @@
       <tr class="bb-tot"><td></td><td>Grand Total</td><td class="n">${money(A.total)}</td><td class="n">${money(Bx.total)}</td><td class="n">${d(A.total,Bx.total)}</td></tr></tbody></table>`;
     return X_().sec('crcmp',`Compare`,'',body,`${nm(R.bv)} vs <select class="bb-fld" onchange="GroveBBCost.cmp(this.value)">${others.map(v=>`<option value="${v.id}" ${v.id===o?'selected':''}>${e(v.name)}</option>`).join('')}</select>`,false)}
 
-  const api={report,bver,C,
+  const api={report,bver,C,pageFor(o){const k=lv;lv=o.lv||'top';try{return html()}finally{lv=k}},
     bv(v){mutC(c=>{c.bv=v})},lv(l){lv=l;B().render2()},det(a){det=a;lv='det';B().render2()},hz(){mutC(c=>{c.hz=!c.hz})},cmp(v){mutC(c=>{c.cmp=v})},
     tc(a,v){mutC(c=>{const s=String(v).trim();if(s===''){delete c.tc[a];return}const n=num(s);if(n==null)return false;c.tc[a]=n})},
     drawAdd(hold){mutC(c=>{c.draws.push({id:B().nid(),dt:X_().today(),to:hold?'Post':'',why:hold?'POST RESERVE':'',amt:null,hold:!!hold})})},

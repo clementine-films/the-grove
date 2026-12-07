@@ -239,6 +239,7 @@
     return h}
 
   const api={cal,plan,periods,TIMINGS,FN,finFacts,
+    pageFor(o){const k=[sub,view,gran,hday];sub=o.sub||sub;view=o.view||view;gran=o.gran||gran;if(o.hday!=null)hday=o.hday;try{return html()}finally{[sub,view,gran,hday]=k}},
     sub(s){sub=s;B().render2()},view(v){view=v;B().render2()},gran(g){gran=g;B().render2()},win(w){win=w;B().render2()},ver(v){pv=v;B().render2()},
     first(v){if(!/^\d{4}-\d\d-\d\d$/.test(v))return;const h=H();if(h.isOwner&&h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{first:v})});mut('bbcf',CF,o=>{o.first=v})},
     note(k,v){mut('bbcf',CF,o=>{o.notes=o.notes||{};if(String(v).trim())o.notes[k]=String(v).slice(0,40);else delete o.notes[k]})},

@@ -136,6 +136,8 @@
   document.addEventListener('click',ev=>{if(mOpen&&!ev.target.closest('.bb-pop')){mOpen=null;B().render2()}});
 
   const api={
+    // a page in a given state, without touching what's on screen (for Print & Reports)
+    pageFor(o){const k=[sub,filt];sub=o.sub||'Ledger';filt=o.filt||'All';try{return html()}finally{[sub,filt]=k}},
     // shared with the other parts
     X,mutX,entries,actual,open,owed,total,checks,cardOf,cardName,acctName,acctOpts,dprRows,
     sec,seg,stat,tag,TC,md,wmd,iso,D,today,sm,par,addCss,
