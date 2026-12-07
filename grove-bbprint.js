@@ -51,8 +51,9 @@
       h+=`<h3 class="prcat">${k} · ${e(C[k].name)}</h3>`;
       for(const a of accs){const rows=L.A[a.code]||[];let tb=`<table><thead><tr><th style="width:52px">${a.code}</th><th>${e(a.name)}</th>${cols.map(([k2,l])=>`<th class="${['a','x','r','s','f'].includes(k2)?'n':''}">${l}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>`;
         for(const r of rows){const z=X.rows[r.id]||{};if(r.k!=='line'){tb+=`<tr class="p"><td></td><td colspan="${cols.length+2}">${e(r.d||'')}${tagsH(r.tg)}</td></tr>`;continue}
-          if(c.hz&&!z.t&&!z.def)continue;if(z.def&&!c.def)continue;const rate=typeof r.r==='number'?money(r.r):e(r.r||'');
-          const cell={a:`<td class="n">${e(r.a??'')}</td>`,u:`<td>${e(r.u||'')}</td>`,x:`<td class="n">${e(r.x??'')}</td>`,r:`<td class="n">${rate}</td>`,s:`<td class="n">${z.unp?'':money(z.s)}</td>`,f:`<td class="n">${z.fr?money(z.fr):''}</td>`,t:`<td>${tagsH(z.tags)}</td>`,n:`<td>${e(r.note||'')}</td>`};
+          if(c.hz&&!z.t&&!z.def)continue;if(z.def&&!c.def)continue;
+          const nv=v=>{const n=B().evn(v);return n==null?'':String(Math.round(n*100)/100)};const rn=B().evn(r.r);
+          const cell={a:`<td class="n">${nv(r.a)}</td>`,u:`<td>${e(r.u||'')}</td>`,x:`<td class="n">${nv(r.x)}</td>`,r:`<td class="n">${rn==null?'':money(rn)}</td>`,s:`<td class="n">${z.unp?'':money(z.s)}</td>`,f:`<td class="n">${z.fr?money(z.fr):''}</td>`,t:`<td>${tagsH(z.tags)}</td>`,n:`<td>${e(r.note||'')}</td>`};
           tb+=`<tr><td></td><td>${e(r.d||'')}${c.cols.includes('t')?'':tagsH(r.tg)}</td>${cols.map(([k2])=>cell[k2]).join('')}<td class="n">${z.def?'('+money(z.s)+')':money(z.t)}</td></tr>`}
         tb+=`<tr class="t"><td></td><td colspan="${cols.length+1}">Total ${a.code}</td><td class="n">${money((X.acc[a.code]||{}).t)}</td></tr></tbody></table>`;h+=tb}
       h+=`<table><tbody><tr class="gt"><td>Total ${k} · ${e(C[k].name)}</td><td class="n">${money(X.cat[k].t)}</td></tr></tbody></table>`}

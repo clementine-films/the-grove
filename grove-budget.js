@@ -96,6 +96,9 @@
     return g}
   const derived=new Set(['TSD','SW','RW','CREW','FED','HOTN']);
   // a cell: a number, a global code, or a small expression of both (SD + PICK, RW * 2)
+  // a formula is anything that isn't a plain number (a global code or arithmetic)
+  const isFx=v=>v!=null&&typeof v!=='number'&&String(v).trim()!==''&&!/^[$\d.,\s-]+$/.test(String(v).trim());
+  const fxShow=(f,n)=>n==null?'':f==='r'?money(n):String(Math.round(n*100)/100);
   function ev(v,g){if(v==null)return null;const s=String(v).trim();if(s==='')return null;const n=num(s);if(n!=null&&/^[$\d.,\s-]+$/.test(s))return n;
     const toks=s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').match(/[A-Z][A-Z0-9]*|\d+(?:\.\d+)?|[-+*/()]/g);if(!toks||toks.join('')!==s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/[\s$,]/g,''))return null;
     let i=0;const P=()=>{let x=T();while(toks[i]==='+'||toks[i]==='-'){const o=toks[i++],y=T();x=o==='+'?x+y:x-y}return x},
@@ -235,7 +238,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;const m=document.getElementById('main');if(!m)return;
     const a=document.activeElement,k=a&&a.dataset&&a.dataset.k,pos=a&&a.selectionStart;
     m.innerHTML=pageHTML();
-    if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(x){}}}}
+    if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus();if(el.dataset.f!=null)el.value=el.dataset.f;try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(x){}}}}
   function pageHTML(){const h=H();if(!h)return '';
     if(!h.sensCan('money','v'))return `<div class="bb"><h1 class="bb-h1">Budget &amp; Books</h1><div class="bb-empty">Budget &amp; money is closed to you on this production.</div></div>`;
     if(!h._sensOn.money||!ITEMS)return `<div class="bb"><div class="bb-empty">Opening the budget…</div></div>`;
@@ -292,7 +295,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 
   function acctHTML(X){const L=LN(),th=theme(),ti=tint(th),a=curA,ac=acctOf(a),rows=L.A[a]||[],g=G(),ed=canEdit()&&!locked();const V2=view;
     const cols=['','Status','Description','Amount','Unit','X','Rate','Subtotal'].concat(V2.efp?['Fringe %']:[]).concat(V2.note?['Note']:[]).concat(['Total','']);
-    const inp=(r,f,v,cls,ph)=>`<input class="bb-ci ${cls||''}" data-k="${r.id}.${f}" value="${e(v??'')}" ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} oninput="GroveBB.cell('${r.id}','${f}',this.value)" onchange="GroveBB.cell('${r.id}','${f}',this.value,1)">`;
+    // Amount, X and Rate can be typed as a formula (SD, RW*2…); the field shows the number it works out to, the formula only while editing
+    const inp=(r,f,v,cls,ph)=>{const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const shown=fx?fxShow(f,ev(v,g)):v;
+      return `<input class="bb-ci ${cls||''}" data-k="${r.id}.${f}" value="${e(shown??'')}" ${fx?`data-f="${e(v)}" data-v="${e(shown??'')}" onfocus="this.value=this.dataset.f" onblur="if(this.dataset.v!=null&&this.value===this.dataset.f)this.value=this.dataset.v"`:''} ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} oninput="GroveBB.cell('${r.id}','${f}',this.value)" onchange="GroveBB.cell('${r.id}','${f}',this.value,1)">`};
     let h=`<h1 class="bb-h1">${e(ac.name)} <span>${a}</span></h1><div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${cols.map((c,i)=>`<th style="background:${th};${['Amount','X','Rate','Subtotal','Total','Fringe %'].includes(c)?'text-align:right':''}">${i===0?plus('line',''):''}${c}</th>`).join('')}</tr></thead><tbody>`;
     const nc=cols.length;const shut=new Set(BB().shut||[]);let inShut=null;
     for(const r of rows){const R=X.rows[r.id]||{};
@@ -431,6 +436,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 
   let dragId=null,gT=null,cT=null;
   const api={
+    evn(v){return typeof v==='number'?v:ev(v,G())},
     tab(t){tab=t;menu=null;addAt=null;if(window.GroveBBSetup&&GroveBBSetup.onTab)GroveBBSetup.onTab(t);const P=PARTS[t];if(P&&P.onTab)P.onTab();render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
     lvl(l,c){lvl=l;if(l==='cat')cur=c;if(l==='acct'){curA=c;const a=acctOf(c);if(a)cur=a.cat}addAt=null;menu=null;render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
     panel(){panel=!panel;render2()},ptab(t){ptab=t;render2()},pq(v){pq=v;render2()},hl(c){hl=hl===c?null:c;render2()},

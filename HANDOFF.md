@@ -1007,6 +1007,8 @@ Her one look at the updated canvas (35, 36a, 38) → mock the remaining screens 
 - Tracking parts expose pageFor({...}) so reports render without changing what's on screen.
 - Topsheet "Page" column from the mock NOT built (needs page numbers of Account Detail after pagination).
 
+## Dec 7 fix (board-v1796600900): Amount, X and Rate show the number a formula works out to (never the global code); the formula (SD, RBD, RW*2…) appears only while the field is being edited (data-f/data-v on the input; render2 keeps the formula in a focused field). Print Account Detail prints the numbers too. GroveBB.evn(v) evaluates a cell.
+
 ## NEXT SESSION — start here: mock the rest of Analysis (nothing built)
 - Steps 1–8 of Budget & Books are all live. The one thing left from her Dec 6 (18:39) request: MOCK the rest of Analysis — What Moves the Total, Ranges & Risk, Unit Costs, Scenarios — on the canvas "The Grove · Step 1 shell (five stages)" (Design artifact slug bad2f6ff-2b31-413a-91bc-f7417ef33cc7; read its SKILL.md first; look at project/CapSolver.dc.html stripped to text for the header/sub-tab pattern: Cap Solver · What Moves the Total · Ranges & Risk · Unit Costs · Scenarios). Use the fictional Orchard Hours numbers. Then WAIT for her one round of feedback before building.
 - Her rules for these: no clutter text, small visual tags, collapsible/grouped sections by importance, no gray, American spelling, Mac keys, Topsheet → Account → Detail, totals in a light tint of the theme, person/group rows light cream, never invent rates (likely/safe analysis is fine, but nothing sent out shows ranges), Scenarios should list bb.scen saved from the Cap Solver.
