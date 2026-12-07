@@ -1038,3 +1038,10 @@ Her one look at the updated canvas (35, 36a, 38) → mock the remaining screens 
   - Posting, no double entry: date = a shoot day → stored as that day's dprpay~D row (shows in the DPR's Payments; card/acct via bbx.dpr) → Actual; any other date → bbx.ex ledger line on the petty card → Actual. Card Spent/Left count both.
   - One-time migration of os~pc env/rc. Printed envelope sheet gains Account, Receipt in/missing, Return.
 - Comparison vs Movie Magic given (Dec 7): next after queue = libraries/templates, what-if groups (in Scenarios), incentives; MMB file import/export is the biggest gap for sending budgets out.
+- AGREED Dec 7 (09:29–09:34) — department purchases (replaces "one card per department", which she rejected):
+  - Few cards: Producer's / Director's cards are the main buyers, each PRODUCTION (production money) or PERSONAL (own money → OWED until reimbursed). PETTY cards only for set cash; float optional.
+  - Every purchase has "For" = department or person (People pick) → default account from that department (e.g. wardrobe → 3000), editable.
+  - Expenses ledger "For" filter: everything bought for a department across all cards, beside that department's budget.
+  - RETURN BY date on a purchase → stays on Check and Cost Report Wrap until marked returned; refund posts as RETURN.
+  - Any card's purchase on a shoot day shows in that DPR's Payments; prep/wrap purchases go straight to the ledger. One record, two views (Expenses card list + On-Set day slice).
+  - Envelope numbers / Top up apply to petty cash cards only.
