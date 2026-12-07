@@ -1023,3 +1023,8 @@ Her one look at the updated canvas (35, 36a, 38) → mock the remaining screens 
 - Generator: canvas gen script was in the cloud workspace (/home/claude/canvas/gen/gen.py), not in repo.
 - Petty cash (step 2) — looked at current form: os~pc {env:[{who,fl}], rc:[{d,env,kind rc|mile,what,amt,cat (generic CATS list),from,to,mi,photo}], rate}; NOT posted to Expenses today. Plan to propose: envelopes → bbx.cards kind PETTY (holder, float), purchases stored as dprpay~D rows (card/acct in bbx.dpr), account picker from the budget, receipt IN/MISSING tag, RETURN rows, one-time migration of os~pc.
 - Harness: /home/claude/harness (firebase-tools + playwright-core; firebase.json auth 9099 / firestore 8080; Chrome /usr/bin/google-chrome). Scripts still to write.
+- AGREED Dec 7 (09:11) — default-suggestion logic (all editable; typed values bold):
+  - Ranges: High = line one step up on its own driver (SD+1, RBD+1, qty+1); FIRM/QUOTE with no driver = Likely; UNPRICED blank. Low = Likely for schedule/quantity-driven lines; Allow and Skim lines Low = spent + committed (Expenses actual + open vendor payments). Mock 39b to be updated to show these (current mock Highs wrongly include contingency).
+  - Cap Solver "Fit this budget": when over cap, each Allow line's suggested cut = its share of the overage (pre-contingency) by size within its tier, rounded to $10, never below its Ranges Low; under cap → no suggestion; step levers keep n → n−1. Replaces −10% Flex / −25% Skim.
+  - "Start from a cap": Waterfall default (Skim to its Low first, then Flex, Protect never); per-production switch Waterfall / Even / custom ratio. Replaces Skim 2 : Flex 1.
+  - Topsheet Page column: PDF only (page numbers after pagination); not in CSV/Excel.
