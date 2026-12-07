@@ -18,7 +18,7 @@
 #gLogin .gl-btn:disabled{opacity:.6;cursor:default}
 #gLogin .gl-or{display:flex;align-items:center;gap:12px;color:#f3e7d2;font-size:12px}#gLogin .gl-or span{flex:1;height:1px;background:#4a4038}
 #gLogin label{display:flex;flex-direction:column;gap:6px;color:#f3e7d2;font-weight:700;font-size:12.5px}
-#gLogin input{height:42px;padding:0 12px;background:#0b0b0b;border:1.5px solid #f3e7d2;color:#fff;font:14px Lato,sans-serif;border-radius:0;box-sizing:border-box;width:100%}
+#gLogin input{height:42px;padding:0 12px;background:#0b0b0b;border:1.5px solid #f3e7d2;color:#fff!important;-webkit-text-fill-color:#fff;caret-color:#fff;font:14px Lato,sans-serif;border-radius:0;box-sizing:border-box;width:100%}
 #gLogin input:focus{outline:0;border-color:#bd5103}
 #gLogin .gl-links{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;font-weight:700}
 #gLogin .gl-links a{color:#f3e7d2;text-decoration:underline;cursor:pointer}#gLogin .gl-links a:hover{color:#fff}

@@ -33,6 +33,8 @@
 #gHome .gh-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
 #gHome .gh-go{margin-left:auto;background:#bd5103;color:#fff!important;padding:9px 16px;font-weight:900;border:0;font-size:13px}
 #gHome .gh-go:hover{background:#d45c06}
+.gh-go2{margin-left:auto;background:#fff;color:#111;border:1.5px solid #111;padding:8px 15px;font-weight:900;font-size:13px}
+.gh-go2:hover{background:#faf3e6}
 #gHome .gh-btn{border:1.5px solid #111;background:#fff;color:#111;padding:5px 12px;font-weight:700;font-size:12.5px}
 #gHome .gh-btn:hover{background:#111;color:#fff}
 #gHome .gh-btn.on{background:#111;color:#fff}
@@ -259,7 +261,7 @@
      <div class="gh-meta"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${badge}<span>${esc(m.r||'')}</span></div><div>${by?by+' · ':''}${team}</div>${script?`<div>${script}</div>`:''}<div>${r.opened?'Last opened '+lastOpened(r.opened):''}</div></div></div>`}
   async function renderProd(refetch){const b=$('ghBody');if(!b)return;if(refetch!==false&&!rows.length||refetch===true)await fetchRows();if(tab!=='prod'||!$('ghBody'))return;
     const due=dueList();
-    $('ghBody').innerHTML=`<main><div class="gh-head"><h1>Productions</h1><button class="gh-go" onclick="GroveHome.newProd()">+ New production</button></div>
+    $('ghBody').innerHTML=`<main><div class="gh-head"><h1>Productions</h1><button class="gh-go2" onclick="GroveHome.sample()">Open the sample</button><button class="gh-go" style="margin-left:0" onclick="GroveHome.newProd()">+ New production</button></div>
      ${rows.length?`<div class="gh-grid">${rows.map(card).join('')}</div>
      <div class="gh-legend"><span><i class="s-done"></i>Done</span><span><i class="s-on"></i>Active</span><span><i class="s-off"></i>Not started</span></div>`
      :`<div class="gh-empty">No productions yet. <a onclick="GroveHome.newProd()">Start one</a>.</div>`}
