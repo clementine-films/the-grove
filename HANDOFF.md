@@ -1278,3 +1278,20 @@ New file `grove-sun.js` (`GroveSun`), loaded after grove-light.js. She said "bui
 - "Print for the set cart" button on Contacts & Emergency renamed "Print filled in" (she asked what a set cart was).
 - Not done: the sample has no sequenced day, so planned-shot pages were checked only with typed (unplanned) shots across 3 pages. Safari print of the new forms not checked (needs her Mac).
 - **(5:02 PM) Script Supervisor's Log moved INTO Continuity, LIVE (board-v1796771000):** her ask ("it should be in the continuity page"). Continuity has two tabs, Shot Log · Daily Log (`contTab`, `logBody()`); the left-panel item and the packet row are gone (`PAGE.log='Continuity'`, `GroveOnset.go('log')` opens the Daily Log tab; an old saved "Script Supervisor's Log" page still lands there). "Print filled in" on Continuity now ends with the daily log page; the Daily Log tab prints the log alone. Binder blanks still include a blank daily log. Helper sentences on the log removed.
+
+## Dec 8 (5:09 PM) — WHAT'S LEFT BEFORE PRODUCER HAT (checked against the code; supersedes older "NOT built" lines above)
+- **DROPPED (hers):** Movie Magic import / export. It can't work. The Grove only makes a PDF in Movie Magic's style (already built); the account codes already follow its design. Never list it again.
+- **Already done (older notes above are stale):** location agreement (NYU's, uploaded; locations are rows in Releases), Sequencer Equipment ↔ Needs (Covered column), SAG-AFTRA forms record.
+- **She said "do all the unfinished pieces". Queue, small ones first (no design questions, build and push):**
+  1. Time-of-day rules (`Scene during` / `Scene between`) in the Sequencer's Checks.
+  2. Deal memo status on the person's panel in People.
+  3. Set Needs By Day printout follows the chosen grouping (prints by department only today).
+  4. Sample production: give one day a sequenced shot list (planned-shot paperwork can't be tested without it).
+  5. Script Desk clearance flags into Clearances (needs a Script Desk change too).
+- **Need her answers first (new screens, mock then build):**
+  6. **Casting** in People: today a cast person only has Booking (blank / Offer out / Confirmed / Passed); there is no Casting page (roles to cast, candidates per role, auditions, callbacks, offers). Asked her what she tracks.
+  7. **Scouting** in Locations: today a location only has a stage (Scouting / On Hold / Locked / Dropped); no Scouting page (candidates per set, photos, scout notes, tech scout).
+  8. DPR: her Dec 5 ask to control each section's height / width (only collapse exists).
+  9. Call Sheets: re-print an OLD sent version exactly.
+- **Later / her call:** Budget libraries & templates, incentives, currencies, tax credits; department leads in the security rules (needs new rules published in her Firebase console); Cap Solver needs-specific moves.
+- **Then the unbuilt tools:** Wrap, Rights & Chain of Title, Distant Location, Post Schedule, Credits, Music Cue Sheets, Delivery Checklist, Festival Plan → Producer Hat (The Squeeze: planning session first).
