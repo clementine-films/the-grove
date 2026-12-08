@@ -4,10 +4,11 @@ const P=JSON.parse(fs.readFileSync('memo.json','utf8'));const fb=n=>fs.readFileS
  const W=612,H=792,M=54,CW=W-M*2,K=L.rgb(0.07,0.07,0.07);let pg,y;const page=()=>{pg=doc.addPage([W,H]);y=H-M};page();
  const blank=(lab,x,w)=>{pg.drawText(lab,{x,y:y-9,size:10,font:bold,color:K});const lw=bold.widthOfTextAtSize(lab,10)+8;pg.drawRectangle({x:x+lw,y:y-11,width:w-lw,height:0.9,color:K})};
  // the document's title with the project's title beside it
- pg.drawText('Crew Deal Memo',{x:M,y:y-24,size:28,font:serif,color:K});{const tw=serif.widthOfTextAtSize('Crew Deal Memo',28)+28;const yy=y;y=yy-13;blank('Title of Project:',M+tw,CW-tw);y=yy}
- y-=38;pg.drawRectangle({x:M,y,width:CW,height:1.5,color:K});y-=26;
- // who it is between, then how to reach them and how they are credited
- const colW=(CW-24)/2;for(const [a,b] of [['Crew Member Name:','Crew Position:'],['Phone:','Email:'],['On Screen Credit:','Director Name:']]){blank(a,M,colW);blank(b,M+colW+24,colW);y-=26}
+ // the document's title, with the project and its director beside it
+ pg.drawText('Crew Deal Memo',{x:M,y:y-27,size:28,font:serif,color:K});{const tw=serif.widthOfTextAtSize('Crew Deal Memo',28)+30;const yy=y;y=yy;blank('Title of Project:',M+tw,CW-tw);y=yy-22;blank('Director:',M+tw,CW-tw);y=yy}
+ y-=44;pg.drawRectangle({x:M,y,width:CW,height:1.5,color:K});y-=26;
+ // the crew member
+ const colW=(CW-24)/2;for(const [a,b] of [['Crew Member Name:','Crew Position:'],['Phone:','Email:'],['On Screen Credit:','']]){blank(a,M,colW);if(b)blank(b,M+colW+24,colW);y-=26}
  y-=10;
  const wrapRich=(lead,rest,w)=>{const words=[];lead.split(/\s+/).filter(Boolean).forEach(x=>words.push([x,bold]));rest.split(/\s+/).filter(Boolean).forEach(x=>words.push([x,font]));const lines=[];let line=[],lw=0;
    for(const [t,f] of words){const ww=f.widthOfTextAtSize(t+' ',10);if(lw+ww>w&&line.length){lines.push(line);line=[];lw=0}line.push([t,f]);lw+=ww}if(line.length)lines.push(line);return lines};
