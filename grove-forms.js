@@ -15,12 +15,21 @@
   let pdfP=null;
   function pdfjs(){if(window.pdfjsLib)return Promise.resolve();if(pdfP)return pdfP;
     pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js'}catch(e){}res()};s.onerror=()=>{pdfP=null;rej(new Error('pdf'))};document.head.appendChild(s)});return pdfP}
+  // her documents are set in Lato with EB Garamond titles (both SIL Open Font License, vendor/fonts). If they can't be
+  // fetched the PDF falls back to the built-in Helvetica / Times so a form is still made.
+  let fontP=null,fkP=null;
+  function fk(){if(window.fontkit)return Promise.resolve();if(fkP)return fkP;fkP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/fontkit.umd.min.js';s.onload=()=>res();s.onerror=()=>{fkP=null;rej(new Error('fontkit'))};document.head.appendChild(s)});return fkP}
+  async function fonts(doc,only){try{await fk();if(!fontP)fontP=Promise.all(['Lato-Regular','Lato-Bold','EBGaramond-SemiBold','EBGaramond-SemiBoldItalic'].map(n=>fetch('vendor/fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()})));
+      const [a,b,c,d]=await fontP;doc.registerFontkit(window.fontkit);const font=await doc.embedFont(a,{subset:false});if(only)return {font,custom:true};
+      return {font,bold:await doc.embedFont(b,{subset:true}),serif:await doc.embedFont(c,{subset:false}),ital:await doc.embedFont(d,{subset:false}),custom:true}}
+    catch(e){fontP=null;return null}}
   function toB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
   function fromB64(b){b=String(b||'');const i=b.indexOf(',');if(b.startsWith('data:')&&i>0)b=b.slice(i+1);const bin=atob(b);const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return a}
   // the built-in font only knows Western European letters: anything else is dropped so a PDF is still made
   const MAP={'‘':"'",'’':"'",'“':'"','”':'"','–':'-','—':'-','…':'...','•':'*',' ':' ','→':'->'};
-  const safe=t=>String(t==null?'':t).replace(/[‘’“”–—…• →]/g,c=>MAP[c]).replace(/[^\x09\x0A\x20-\x7E\xA1-\xFF]/g,'');
+  const safe0=t=>String(t==null?'':t).replace(/[‘’“”–—…• →]/g,c=>MAP[c]).replace(/[^\x09\x0A\x20-\x7E\xA1-\xFF]/g,'');
 
+  const safe=safe0;
   // ---------- fields a blank can carry
   const FIELDS=[['Person',[['name','Name'],['role','Role'],['email','Email'],['phone','Phone'],['addr','Address'],['guardian','Guardian'],['union','Union'],['credit','Credit']]],
     ['Production',[['title','Production'],['company','Company'],['producer','Producer'],['director','Director'],['dates','Shoot dates'],['today','Today’s date']]],
@@ -29,6 +38,9 @@
   // what a blank's printed label most likely asks for
   function guess(label){const t=String(label||'').toLowerCase().replace(/[_:]+/g,' ').trim();if(!t)return '';
     if(/signature|accepted by|sign here/.test(t))return '-';
+    if(/describe|city|state|zip/.test(t))return '';
+    if(/^of film|name of film|\bfilm\]?$/.test(t))return 'title';
+    if(/sum of|\$\s*$/.test(t))return 'fee';
     if(/date of birth|dob/.test(t))return '';
     if(/relationship/.test(t))return '';
     if(/parent|guardian/.test(t))return 'guardian';
@@ -49,6 +61,7 @@
     if(/\bdate/.test(t))return '';
     return ''}
 
+  const forLoc=k=>k==='name'?'owner':k==='phone'?'x:Tel':k==='role'?'x:Title':k==='addr'?'x:Address':k;
   // her two NYU releases arrive as a picture of the page inside a wider sheet (1313 × 714 pt): where the blanks are, and the
   // part of the sheet that is the page itself. x / y / w in points from the top-left; turned into fractions below.
   const PRE={release:{crop:[345,11,613,703],f:[['director',453,111.5,45],['title',729,152,50],['title',525,484,287],['name',497,502.5,358],['email',495,521,149],['phone',725,521,116],['x:NYU affiliation',520,540,127],['x:NYU ID',701.5,540,138],['x:Date',684,558.5,160]]},
@@ -67,19 +80,27 @@
       for(let y=0;y<h;y++){let x0=-1;for(let x=0;x<=w;x++){const i=(y*w+x)*4;const dark=x<w&&d[i]<125&&d[i+1]<125&&d[i+2]<125;if(dark){if(x0<0)x0=x}else if(x0>=0){if(x-x0>=56)runs.push([y,x0,x]);x0=-1}}}
       const L=[];for(const [y,x0,x1] of runs){const m=L.find(m=>Math.abs(m[0]-y)<=3&&!(x1<m[1]-6||x0>m[2]+6));if(m){m[3]=Math.min(m[3],y);m[0]=y;m[1]=Math.min(m[1],x0);m[2]=Math.max(m[2],x1)}else L.push([y,x0,x1,y])}
       for(const [y1,x0,x1,y0] of L){if(y1-y0>5||x1-x0>w*0.9)continue;                       // a rule or a box edge, not a blank
-        let lab='';const same=text.filter(t=>Math.abs(t.y-y1)<14&&t.x<x0+4&&t.s.trim()).sort((a,b)=>a.x-b.x);if(same.length)lab=same.map(t=>t.s).join(' ').replace(/_+/g,' ').trim().split(/\s{3,}/).pop();
+        const row=L.filter(m=>Math.abs(m[0]-y1)<=5&&m[2]<=x0+2);let lab='';
+        // the label: the words just before this blank, on its own line of text
+        const it=text.find(t=>Math.abs(t.y-y1)<14&&t.x<=x0+4&&t.x+t.w>=x0-4&&/_{2,}/.test(t.s));
+        if(it){const segs=it.s.split(/_{2,}/);const k=row.filter(m=>m[1]>=it.x-4).length;lab=(segs[k]||'').trim();if(/^[("\u201C]/.test(lab))lab='';if(!lab){const m=(segs[k+1]||'').match(/^\s*\(["\u201C]([^"\u201D]+)["\u201D]\)/);if(m)lab=m[1]}}
+        if(!lab){const from=row.length?Math.max(...row.map(m=>m[2])):0;const same=text.filter(t=>Math.abs(t.y-y1)<14&&t.x<x0+4&&t.x>=from-4&&t.s.replace(/_/g,'').trim()).sort((a,b)=>a.x-b.x);if(same.length)lab=same.map(t=>t.s.split(/_{2,}/)[0]).join(' ').trim()}
+        if(!lab){const under=text.filter(t=>t.y>y1+2&&t.y-y1<36&&t.x>=x0-8&&t.x<x1&&t.s.trim()).sort((a,b)=>a.x-b.x);if(under.length)lab=under.map(t=>t.s).join(' ').trim()}
+        if(!lab&&x1-x0>w*0.72)continue;                                                       // a wide line with no label: a rule, or the rest of the blank above
+        {const br=lab.lastIndexOf('[');if(br>=0&&lab.slice(br+1).trim())lab=lab.slice(br+1)}
+        lab=lab.replace(/^[\s.,;)\]]+/,'').replace(/[\s:\[\](]+$/,'').slice(-48);
         const k=guess(lab);if(k==='-')continue;
-        out.push({k:k||('x:'+(lab.replace(/[:\s]+$/,'')||'Blank')),p:pn,x:x0/w,y:(y1-26)/h,w:(x1-x0)/w,h:26/h})}}
+        out.push({k:k||('x:'+(lab||'Blank')),p:pn,x:x0/w,y:(y1-26)/h,w:(x1-x0)/w,h:26/h})}}
     return out}
 
   // ---------- filling
   async function open(form){const L=await lib();const doc=await L.PDFDocument.load(fromB64(form.file.u));const pg=doc.getPage(0);const S0=pg.getSize();
     if(form.crop){const [x,y,w,h]=form.crop;pg.setMediaBox(x,S0.height-y-h,w,h);pg.setCropBox(x,S0.height-y-h,w,h)}return {L,doc,S0}}
-  async function fill(form,vals,o){o=o||{};const {L,doc,S0}=await open(form);const font=await doc.embedFont(L.StandardFonts.Helvetica);const F=doc.getForm();const pg=doc.getPages();vals=vals||{};
+  async function fill(form,vals,o){o=o||{};const {L,doc,S0}=await open(form);const FF=await fonts(doc,true);const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica);const sf=FF?(t=>String(t==null?'':t)):safe;const F=doc.getForm();const pg=doc.getPages();vals=vals||{};
     (form.flds||[]).forEach((f,i)=>{const p=pg[f.p];if(!p)return;const s=f.p===0?S0:p.getSize();const W=s.width,H=s.height;
-      const w=f.w*W,h=Math.max(10,f.h*H),x=f.x*W,y=H-f.y*H-h;const v=safe(f.k.startsWith('x:')?(vals[f.k]??f.v??''):(vals[f.k]??''));
+      const w=f.w*W,h=Math.max(10,f.h*H),x=f.x*W,y=H-f.y*H-h;const v=sf(f.k.startsWith('x:')?(vals[f.k]??f.v??''):(vals[f.k]??''));
       const tf=F.createTextField('g'+i+'_'+f.k.replace(/[^a-zA-Z0-9]+/g,'_'));tf.setText(v);tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:o.cover?L.rgb(1,1,1):undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});let sz=Math.min(11,h*0.72);if(v){const tw=font.widthOfTextAtSize(v,sz);if(tw>w-5)sz=sz*(w-5)/tw}tf.setFontSize(Math.max(5.5,sz))});
-    if(o.flat)F.flatten();doc.setTitle(safe(o.title||form.n||''));return doc.save()}
+    F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(safe(o.title||form.n||''));return doc.save({updateFieldAppearances:false})}
   async function blank(list){const L=await lib();const out=await L.PDFDocument.create();
     for(const {form,n} of list){if(!form||!form.file)continue;const src=await L.PDFDocument.load(fromB64(form.file.u));const P=src.getPages();
       const boxes=P.map((p,i)=>{const s=p.getSize();if(form.crop&&i===0){const [x,y,w,h]=form.crop;return {left:x,bottom:s.height-y-h,right:x+w,top:s.height-y}}return {left:0,bottom:0,right:s.width,top:s.height}});
@@ -91,21 +112,21 @@
   const hex=(L,h)=>{const m=String(h||'').match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);return m?L.rgb(parseInt(m[1],16)/255,parseInt(m[2],16)/255,parseInt(m[3],16)/255):L.rgb(0.07,0.07,0.07)};
   // laid out like her own Cast & Crew Info Form: a serif title in the production's color, section bars, two answers to a
   // row with the question above each box, long answers and choices across the page
-  async function infoPdf(qs,o){o=o||{};const L=await lib();const doc=await L.PDFDocument.create();const font=await doc.embedFont(L.StandardFonts.Helvetica),bold=await doc.embedFont(L.StandardFonts.HelveticaBold),serif=await doc.embedFont(L.StandardFonts.TimesRomanBold),ital=await doc.embedFont(L.StandardFonts.TimesRomanBoldItalic);const F=doc.getForm();
+  async function infoPdf(qs,o){o=o||{};const L=await lib();const doc=await L.PDFDocument.create();const FF=await fonts(doc);const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica),bold=FF?FF.bold:await doc.embedFont(L.StandardFonts.HelveticaBold),serif=FF?FF.serif:await doc.embedFont(L.StandardFonts.TimesRomanBold),ital=FF?FF.ital:await doc.embedFont(L.StandardFonts.TimesRomanBoldItalic);const F=doc.getForm();const safe=FF?(t=>String(t==null?'':t)):safe0;
     const W=612,H=792,M=43,CW=W-M*2,G=10,HALF=(CW-G)/2;let pg=null,y=0,sec='',n=0;const K=L.rgb(0.07,0.07,0.07),T=hex(L,o.theme),O=L.rgb(0.741,0.318,0.012),LINE=L.rgb(0.79,0.75,0.69),BOX=L.rgb(0.98,0.965,0.945),RED=L.rgb(0.69,0,0.07);
     const wrap=(t,f,sz,w)=>{const out=[];for(const para of safe(t).split('\n')){let line='';for(const word of para.split(/\s+/)){const tt=line?line+' '+word:word;if(f.widthOfTextAtSize(tt,sz)>w&&line){out.push(line);line=word}else line=tt}out.push(line)}return out};
     const page=()=>{pg=doc.addPage([W,H]);y=H-M};
-    const need=h=>{if(y-h<M+16){page();if(sec)bar(sec)}};
+    const need=h=>{if(y-h<M+16)page()};
     const bar=s=>{pg.drawRectangle({x:M,y:y-19,width:CW,height:19,color:T});pg.drawText(safe(s).toUpperCase(),{x:M+6,y:y-13,size:8.5,font:bold,color:L.rgb(1,1,1)});y-=30};
     const label=(q,x,w)=>{const ls=wrap(q.f,bold,8.5,w-(q.req?8:0));ls.forEach((l,i)=>{pg.drawText(l,{x,y:y-8-i*11,size:8.5,font:bold,color:K});if(q.req&&i===ls.length-1)pg.drawText('*',{x:x+bold.widthOfTextAtSize(l,8.5)+3,y:y-8-i*11,size:8.5,font:bold,color:RED})});return ls.length*11+4};
     const box=(nm,x,yy,w,h,v,multi)=>{const tf=F.createTextField(nm);if(multi)tf.enableMultiline();tf.setText(safe(v||''));tf.addToPage(pg,{x,y:yy,width:w,height:h,font,borderWidth:0.75,borderColor:LINE,backgroundColor:BOX,textColor:K});tf.setFontSize(10)};
-    page();pg.drawText(safe(o.head||'Information Form'),{x:M,y:y-22,size:24,font:serif,color:T});y-=34;
+    page();pg.drawText(safe(o.head||'Information Form'),{x:M,y:y-22,size:FF?26:24,font:serif,color:T});y-=34;
     if(o.sub){pg.drawText(safe(o.sub),{x:M,y:y-8,size:8,font:bold,color:K});y-=15}
-    pg.drawText(safe('* required   ·   Kept confidential to the producing team.').replace('·','\xB7'),{x:M,y:y-8,size:8,font,color:K});y-=24;
+    pg.drawText('* required   \xB7   Kept confidential to the producing team.',{x:M,y:y-8,size:8,font,color:K});y-=24;
     const Q=qs.filter(q=>q.inc!==false&&q.t!=='Signature'||q.inc!==false&&q.t==='Signature');
     for(let i=0;i<Q.length;i++){const q=Q[i];const nm='q_'+q.id;const val=o.vals&&o.vals[q.id];
-      if(q.t==='Page break'){page();if(sec)bar(sec);continue}
-      if((q.sec||'')!==sec){sec=q.sec||'';if(sec){if(y-110<M+16)page();else if(n)y-=6;bar(sec)}}n++;
+      if(q.t==='Page break'){page();continue}
+      if((q.sec||'')!==sec){sec=q.sec||'';if(sec){const lead=q.t==='Long text'?96:ONE.includes(q.t)?84:q.t==='Signature'?90:76;if(y-lead<M+16)page();else if(n)y-=6;bar(sec)}}n++;
       if(q.t==='Section note'||q.t==='Agreement terms'){for(const l of wrap(q.f,font,9,CW)){need(12);pg.drawText(l,{x:M,y:y-9,size:9,font:/^[A-Z ,&']+:?$/.test(l)?bold:font,color:K});y-=12}y-=8;continue}
       if(q.t==='Signature'){need(46);pg.drawRectangle({x:M,y:y-30,width:HALF,height:0.9,color:K});pg.drawText(safe(q.f)+(q.req?' *':''),{x:M,y:y-41,size:8.5,font:bold,color:K});
         const nx=Q[i+1];if(nx&&nx.t==='Date'&&(nx.sec||'')===sec){box('q_'+nx.id,M+HALF+G,y-31,HALF*0.6,20,'');pg.drawText(safe(nx.f)+(nx.req?' *':''),{x:M+HALF+G,y:y-41,size:8.5,font:bold,color:K});i++}y-=52;continue}
@@ -120,8 +141,8 @@
         else{const cb=F.createCheckBox(nm+'_'+k);cb.addToPage(pg,{x,y:y-11,width:10,height:10,borderWidth:0.75,borderColor:K,backgroundColor:L.rgb(1,1,1)})}
         pg.drawText(safe(op),{x:x+15,y:y-9.5,size:9,font,color:K});x+=tw});
       y-=22}
-    doc.getPages().forEach((p,i,a)=>{if(o.mark!==false){const t='Clementine Films';p.drawText(t,{x:W-M-ital.widthOfTextAtSize(t,8),y:26,size:8,font:ital,color:O})}if(a.length>1)p.drawText(`${i+1} of ${a.length}`,{x:M,y:26,size:7.5,font,color:K})});
-    doc.setTitle(safe((o.head||'')+' '+(o.title||'')));doc.setSubject('grove-info|'+(o.kind||'')+'|'+(o.pid||''));return doc.save()}
+    doc.getPages().forEach((p,i,a)=>{if(o.mark!==false){const t='Clementine Films';p.drawText(t,{x:W-M-ital.widthOfTextAtSize(t,9.5),y:26,size:9.5,font:ital,color:O})}if(a.length>1)p.drawText(`${i+1} of ${a.length}`,{x:M,y:26,size:7.5,font,color:K})});
+    doc.setTitle(safe((o.head||'')+' '+(o.title||'')));doc.setSubject('grove-info|'+(o.kind||'')+'|'+(o.pid||''));F.updateFieldAppearances(font);return doc.save({updateFieldAppearances:false})}
   // answers typed into a returned form: {question id: answer}. A "Choose any" comes back as the ticked option numbers.
   async function read(bytes){const L=await lib();const doc=await L.PDFDocument.load(bytes,{ignoreEncryption:true});const sub=String(doc.getSubject()||'');const m=sub.match(/^grove-info\|([^|]*)\|(.*)$/);const vals={};let F;try{F=doc.getForm()}catch(e){return {ok:false,vals}}
     for(const f of F.getFields()){const n=f.getName();if(!n.startsWith('q_'))continue;const id=n.slice(2);
@@ -130,5 +151,5 @@
 
   function save(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=String(name||'form').replace(/[\\/:*?"<>|]+/g,' ')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
   function show(bytes,type){const url=URL.createObjectURL(new Blob([bytes],{type:type||'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}
-  window.GroveForms={lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
+  window.GroveForms={forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
 })();

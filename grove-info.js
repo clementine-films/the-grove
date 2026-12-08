@@ -60,6 +60,7 @@
     if(k==='cast'){Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(ck=>{const p=GrovePeople.castPP(ck);const n=GrovePeople.nameOf(p);if(n)out.push({g:'Cast',id:p.id,n,as:(CAST[ck]||{}).ch||''})});
       GrovePeople.dpRoles().forEach(r=>{const p=GrovePeople.dpPP(r);if(p.name)out.push({g:'Day Players',id:p.id,n:p.name,as:r})})}
     else for(const p of GrovePeople.all().filter(p=>p.kind==='crew'&&p.name)){const r=(p.roles||[])[0]||{};out.push({g:r.dept||'CREW',id:p.id,n:p.name,as:r.title||''})}}catch(x){}return out}
+  const themeOf=c=>{if(/^#[0-9a-f]{6}$/i.test(c.theme||''))return c.theme;try{const t=GroveBB.theme();if(/^#[0-9a-f]{6}$/i.test(t))return t}catch(x){}return '#111111'};
   const stOf=(c,id)=>Math.max(1,Math.min(3,+((c.st[id]||{}).st)||1));
 
   function top(){const ed=canEdit();return `<div class="cl-top"><h1>Info Forms</h1>${seg([['cast','Cast'],['crew','Crew']],kind,'kind')}${seg([['Questions','Questions'],['Sent & Returned','Sent &amp; Returned']],view,'view')}<div class="sp"><button class="cl-btn" onclick="GroveInfo.pdf('',0)">Preview</button><button class="cl-btn o" onclick="GroveInfo.pdf('',1)">Download PDF</button></div></div>`}
@@ -74,6 +75,7 @@
           <td><input type="checkbox" class="cl-ck" aria-label="Required" ${q.req?'checked':''} ${dis} onchange="GroveInfo.q('${q.id}','req',this.checked)"></td>
           <td>${ed?`<button class="if-x" aria-label="Remove question" onclick="GroveInfo.qdel('${q.id}')">×</button>`:''}</td></tr>`}).join('')
         +(ed?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add a question to ${e(s)}" placeholder="Add a question…" data-sec="${e(s)}" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveInfo.qadd(this.dataset.sec,this.value)}"></td></tr>`:'')),si===0)});
+    h+=grp('q:look','Look','',`<div style="padding:4px 16px 16px;display:flex;gap:26px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:10px;align-items:center"><b>Theme color</b><input type="color" aria-label="Theme color" value="${e(themeOf(c))}" ${dis} style="width:44px;height:30px;padding:0;border:1.5px solid #111;background:#fff;cursor:pointer" onchange="GroveInfo.look('theme',this.value)"><input class="cl-fld" aria-label="Theme color code" style="width:96px" value="${e(themeOf(c))}" ${dis} onchange="GroveInfo.look('theme',this.value)"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" ${c.mark!==false?'checked':''} ${dis} onchange="GroveInfo.look('mark',this.checked)"><b>Clementine Films in the corner</b></label></div>`,false);
     if(ed)h+=`<div><input class="cl-fld" aria-label="New section" placeholder="+ Section" style="width:220px" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveInfo.sadd(this.value)}"></div>`;
     return h}
   function sentHTML(){const c=cfg(),P=people(kind),ed=canEdit();let h=top();
@@ -94,8 +96,9 @@
     try{dir=GrovePeople.all().filter(p=>p.kind==='crew'&&(p.roles||[]).some(r=>/^director$/i.test(r.title||''))).map(p=>p.name).join(', ')}catch(x){}
     try{const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(d=>DAYS[d].iso).filter(Boolean);if(ks.length)dates=ks.length>1?`${md(ks[0])} – ${md(ks[ks.length-1])}`:md(ks[0])}catch(x){}
     try{const t=GroveBB.theme();if(/^#[0-9a-f]{6}$/i.test(t))theme=t}catch(x){}
+    if(/^#[0-9a-f]{6}$/i.test(c.theme||''))theme=c.theme;
     const head=(kind==='cast'?'Cast':'Crew')+' Information Form';const sub=[title(),dir?'Director: '+dir:'',dates].filter(Boolean).join('  ·  ');
-    try{const b=await GroveForms.infoPdf(c[kind],{head,title:title(),sub,theme,kind,pid:pid||'',vals:known(pid),mark:!(typeof wmCfgB==='function'&&wmCfgB().mark===false)});
+    try{const b=await GroveForms.infoPdf(c[kind],{head,title:title(),sub,theme,kind,pid:pid||'',vals:known(pid),mark:c.mark!==false});
       const nm=(title()?title()+'_':'')+head+(P?'_'+P.n:'');if(dl){GroveForms.save(b,nm);if(P&&canEdit()&&stOf(c,pid)===1){c.st[pid]=Object.assign({},c.st[pid]||{},{st:2,on:today()});putCfg(c);render()}}else GroveForms.show(b)}
     catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
 
@@ -138,6 +141,7 @@
     qadd(sec,f){const c=cfg();if(!canEdit())return;const L=c[kind];let at=-1;L.forEach((q,i)=>{if((q.sec||'')===sec)at=i});const q={id:'u'+nid(),inc:true,sec,f:String(f).trim(),t:'Short text',req:false,map:'',opt:''};L.splice(at+1,0,q);open.set('q:'+kind+':'+sec,true);putCfg(c);render();
       setTimeout(()=>{const i=document.querySelector(`.cl-add[aria-label="Add a question to ${CSS.escape(sec)}"]`);if(i)i.focus()},30)},
     sadd(name){const c=cfg();if(!canEdit())return;const s=String(name).trim();c[kind].push({id:'u'+nid(),inc:true,sec:s,f:'New question',t:'Short text',req:false,map:'',opt:''});open.set('q:'+kind+':'+s,true);putCfg(c);render()},
+    look(k,v){const c=cfg();if(!canEdit())return;if(k==='theme'){v=String(v).trim();if(!/^#/.test(v))v='#'+v;if(!/^#[0-9a-f]{6}$/i.test(v)){render();return}}c[k]=v;putCfg(c);render()},
     st(pid,v){const c=cfg();if(!canEdit())return;c.st[pid]=Object.assign({},c.st[pid]||{},{st:v});if(v>=2&&!c.st[pid].on)c.st[pid].on=today();if(v===1)delete c.st[pid].on;putCfg(c);render()},
     seed(h,o){h.put('ifq',{t:'ifq',ar:'people',w:['people'],d:{st:o.st||{}}})}};
 })();
