@@ -149,7 +149,10 @@
     if(!offRemote||!same){if(offRemote)offRemote();offRemote=H.on((ids,src)=>{
       if(src==='local'){setSave(H.pending()?'Saving…':'Saved');return}
       if(ids.some(i=>i[0]!=='$')){clearTimeout(remoteT);remoteT=setTimeout(applyRemote,300)}})}
-    if(!same){const rec=fromRecs();openProd(rec);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));if(sdTake())setTimeout(()=>{try{curSnap=dataSnap()}catch(e){}saveNow()},0)}
+    if(!same){const rec=fromRecs();openProd(rec);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
+      // department text just turned into Elements records on open: those records are new, so they must be saved
+      {const ad=window._elAdopt||[];window._elAdopt=null;if(ad.length){for(const sc of ad)last.delete('scene~'+enc(sc));for(const k in EL)if(!H.get('el~'+enc(k)))last.delete('el~'+enc(k));setTimeout(()=>{try{curSnap=dataSnap()}catch(e){}saveNow()},0)}}
+      if(sdTake())setTimeout(()=>{try{curSnap=dataSnap()}catch(e){}saveNow()},0)}
     else document.querySelector('.wrap').hidden=false;
     page=pg||FIRST[tool];if(!TOOLNAV[tool].some(g=>g[1].includes(page)))page=FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length)page='Scene Data';
     render();remember();setSave(H.pending()?'Saving…':'Saved')}

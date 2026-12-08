@@ -405,7 +405,7 @@ body.inscn .main{padding-bottom:90px}
 
 .schtabs{display:flex;border-bottom:2px solid #111;margin:-4px 0 16px}.schtabs button{border:0;background:none;font:inherit;font-weight:700;font-size:13.5px;padding:9px 16px;cursor:pointer;color:#111;border-bottom:4px solid transparent;margin-bottom:-2px}.schtabs button.on{border-bottom-color:#bd5103}
 .calset{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;background:#fff;border:1px solid #d9d2c4;padding:12px 14px;margin-bottom:14px}.wk{display:flex;gap:8px;font-size:12.5px}
-.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.calm{margin-bottom:16px}.calm h3{font-family:"EB Garamond",serif;font-size:22px;margin:0 0 6px}
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.calm{margin-bottom:16px}.calmore{margin-bottom:12px}.calm h3{font-family:"EB Garamond",serif;font-size:22px;margin:0 0 6px}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);background:#d9d2c4;gap:1px;border:1px solid #d9d2c4}.calw{background:#3c4650;color:#fff;font-size:11px;font-weight:700;padding:4px 6px}
 .cald{background:#fff;min-height:92px;padding:4px 6px;font-size:11.5px;cursor:pointer}.cald.empty{background:#f6f1e7;cursor:default}.cald.blk{background:repeating-linear-gradient(135deg,#fff 0 6px,#f1ece3 6px 12px)}.cald.sel{outline:3px solid #bd5103;outline-offset:-3px}
 .cald .dn{font-weight:700}.cald .sd{background:#1a1a1a;color:#fff;padding:3px 5px;margin-top:3px;display:flex;flex-direction:column}.cald .sd span{font-size:10.5px}
@@ -1219,7 +1219,7 @@ function elFind(cat,name,create){name=String(name).trim();if(!name)return null;l
 function elAttach(sc,e){if(!e||!S[sc])return;const s=S[sc];s.els=s.els||[];if(!s.els.includes(e.id))s.els.push(e.id);for(const l of e.links||[]){const le=elFind(l.cat,l.name,true);if(le&&!s.els.includes(le.id))s.els.push(le.id)}}
 function syncD(sc){const s=S[sc];if(!s)return;const by={};for(const id of s.els||[]){const e=EL[id];if(e)(by[e.cat]=by[e.cat]||[]).push(e.name+(e.qty>1?' ('+e.qty+')':''))}
  const keep=s.d||{};s.d={};for(const k in by)s.d[k]=by[k].join(', ');if(keep.Background&&!by.Background&&!(s.els||[]).length)s.d.Background=keep.Background}
-function migrateEls(){for(const sc in S){const s=S[sc];s.els=s.els||[];for(const cat of DEPTS){const t=s.d&&s.d[cat];if(!t)continue;for(const nm of String(t).split(/[,;·]/).map(x=>x.trim()).filter(Boolean))elAttach(sc,elFind(cat,nm,true))}syncD(sc)}}
+function migrateEls(only){const done=[];for(const sc in S){const s=S[sc];if(only&&s.els!==undefined)continue;if(!DEPTS.some(c=>s.d&&s.d[c]&&String(s.d[c]).trim())){if(!only)s.els=s.els||[];continue}done.push(sc);s.els=s.els||[];for(const cat of DEPTS){const t=s.d&&s.d[cat];if(!t)continue;for(const nm of String(t).split(/[,;·]/).map(x=>x.trim()).filter(Boolean))elAttach(sc,elFind(cat,nm,true))}syncD(sc)}return done}
 const elScenes=id=>Object.keys(S).filter(sc=>(S[sc].els||[]).includes(id));
 const castScenes=k=>Object.keys(S).filter(sc=>S[sc].cast.includes(+k));
 const locScenes=n=>Object.keys(S).filter(sc=>S[sc].loc===n);
@@ -1485,7 +1485,7 @@ function luOpenCmp(id){closeLineup();if(id!==SCN)openScenario(id);scnCmp='work';
 
 
 // ===== SCHEDULE TABS: Calendar · Day Schedule · DOOD · Schedule Summary =====
-let schTab='Board',dsDay=1,doodCat='Cast',calMonth=null,calSel=null,sumGrid=false;
+let schTab='Board',dsDay=1,doodCat='Cast',calMonth=null,calXB=0,calXA=0,calSel=null,sumGrid=false;
 const WK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const cal=()=>{P.cal=P.cal||{start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'New York, NY',lat:40.7128,lng:-74.006,events:[],deadlines:[]};return P.cal};
 const isoD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const dIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1512,9 +1512,12 @@ function calHTML(E){const c=cal();const ks=Object.keys(DAYS).map(Number).sort((a
   <div class="f"><label>Working week</label><span class="wk">${WK.map((w,i)=>`<label><input type="checkbox" ${c.week[i]?'checked':''} onchange="cal().week[${i}]=this.checked;render()"> ${w}</label>`).join('')}</span></div>
   <div class="f"><label>Sunrise and sunset from</label><input value="${esc(c.city)}" onchange="cal().city=this.value;render()" style="width:200px"></div><div class="why" style="align-self:end">Exact once a scene's base location has an address.</div><label class="chk" style="align-self:end"><input type="checkbox" ${c.showAv?'checked':''} onchange="cal().showAv=this.checked;render()"> Show availability</label></div>`;
  if(!c.start)return h+`<div class="hempty">Set the first shoot day and the working week, and every shoot day gets its date, sunrise and sunset.</div>`;
- const first=c.start,last=ks.length?DAYS[ks.at(-1)].iso:first;const m0=isoD(first),m1=isoD(last);calMonth=calMonth||`${m0.getFullYear()}-${m0.getMonth()}`;
+ // months shown: every month holding a shoot day, an event or a deadline, plus any the person steps out to
+ const marks=[c.start,ks.length?DAYS[ks.at(-1)].iso:c.start,...c.events.map(e=>e.iso),...c.deadlines.filter(x=>x.name).map(dlIso)].filter(Boolean).sort();
+ const m0=isoD(marks[0]),m1=isoD(marks.at(-1));m0.setDate(1);m1.setDate(1);m0.setMonth(m0.getMonth()-calXB);m1.setMonth(m1.getMonth()+calXA);
  const months=[];let y=m0.getFullYear(),m=m0.getMonth();while(y<m1.getFullYear()||(y===m1.getFullYear()&&m<=m1.getMonth())){months.push([y,m]);m++;if(m>11){m=0;y++}}
- h+=`<div class="calwrap"><div class="calmain">`;
+ const mName=(n)=>{const d=new Date(m0.getFullYear(),m0.getMonth()+n,1);return d.toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+ h+=`<div class="calwrap"><div class="calmain"><button class="btn sm calmore" onclick="calXB++;render()">‹ ${mName(-1)}</button>`;
  const L=E.L;
  for(const [yy,mm] of months){const d1=new Date(yy,mm,1);const n=new Date(yy,mm+1,0).getDate();h+=`<div class="calm"><h3>${d1.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</h3><div class="calg">${WK.map(w=>`<div class="calw">${w}</div>`).join('')}`+'<div class="cald empty"></div>'.repeat(d1.getDay());
   for(let i=1;i<=n;i++){const iso=dIso(new Date(yy,mm,i));const k=dayOnIso(iso);const off=c.off.includes(iso),hol=c.holidays.includes(iso),tr=c.travel.includes(iso),nw=!c.week[new Date(yy,mm,i).getDay()];
@@ -1522,7 +1525,7 @@ function calHTML(E){const c=cal();const ks=Object.keys(DAYS).map(Number).sort((a
    h+=`<div class="cald ${k?'shoot':''} ${off||hol||tr||nw?'blk':''} ${calSel===iso?'sel':''}" onclick="calSel='${iso}';render()"><span class="dn">${i}</span>${k?`<div class="sd"><b>Day ${k}</b><span>${clock(L[k].call)}–${clock(L[k].wrap)}</span><span>${hm(L[k].wrap-L[k].call)}</span></div>`:''}${hol?'<div class="tagx">Holiday</div>':off?'<div class="tagx">Off day</div>':tr?'<div class="tagx">Company travel</div>':''}
     ${evs.map(e=>`<div class="ev ${e.type.toLowerCase()}">${esc(e.type)}${e.who.length?': '+e.who.map(w=>esc((CAST[w]||{ch:w}).ch)).join(', '):''}</div>`).join('')}${dls.map(x=>`<div class="dl">Due: ${esc(x.name)}</div>`).join('')}${c.showAv?avCal(iso):''}</div>`}
   h+='</div></div>'}
- h+=`</div><div class="calside">${calSel?calDayPanel(calSel):''}<div class="sec"><h3>Events</h3>${c.events.map((e,i)=>`<div class="kvr"><span><b>${esc(e.type)}</b> · ${esc(fmtLong(e.iso))}${e.who.length?' · '+e.who.map(w=>esc((CAST[w]||{ch:w}).ch)).join(', '):''}</span><button class="lnk" onclick="cal().events.splice(${i},1);render()">Remove</button></div>`).join('')||'<div class="why">None yet. Click a date to add one.</div>'}<div class="why" style="margin-top:6px">Fittings, rehearsals and travel show on the DOOD.</div></div>
+ h+=`<button class="btn sm calmore" onclick="calXA++;render()">${mName(months.length)} ›</button></div><div class="calside">${calSel?calDayPanel(calSel):''}<div class="sec"><h3>Events</h3>${c.events.map((e,i)=>`<div class="kvr"><span><b>${esc(e.type)}</b> · ${esc(fmtLong(e.iso))}${e.who.length?' · '+e.who.map(w=>esc((CAST[w]||{ch:w}).ch)).join(', '):''}</span><button class="lnk" onclick="cal().events.splice(${i},1);render()">Remove</button></div>`).join('')||'<div class="why">None yet. Click a date to add one.</div>'}<div class="why" style="margin-top:6px">Fittings, rehearsals and travel show on the DOOD.</div></div>
   <div class="sec"><h3>Deadlines</h3><div class="why" style="margin-bottom:6px">A fixed date, or a lead time worked back from a shoot day.</div>${c.deadlines.map((x,i)=>`<div class="dlrow"><input value="${esc(x.name)}" placeholder="What's due" onchange="cal().deadlines[${i}].name=this.value;render()"><select onchange="const d=cal().deadlines[${i}];if(this.value==='f'){d.fixed=dlIso(d)||dIso(new Date())}else delete d.fixed;render()"><option value="f" ${x.fixed?'selected':''}>Fixed date</option><option value="s" ${x.fixed?'':'selected'}>Counted from a shoot day</option></select>${x.fixed?`<input type="date" value="${x.fixed}" onchange="if(this.value)cal().deadlines[${i}].fixed=this.value;render()">`:`<input value="${x.days}" style="width:46px" onchange="cal().deadlines[${i}].days=+this.value;render()"><select onchange="cal().deadlines[${i}].biz=this.value==='b';render()"><option value="b" ${x.biz?'selected':''}>business days</option><option value="c" ${x.biz?'':'selected'}>calendar days</option></select><span>before</span><select onchange="cal().deadlines[${i}].day=+this.value;render()">${ks.map(k=>`<option value="${k}" ${x.day==k?'selected':''}>Day ${k}</option>`).join('')}</select>`}<button class="lnk" onclick="cal().deadlines.splice(${i},1);render()">✕</button><div class="dlwhen">${dlIso(x)?'Due '+fmtLong(dlIso(x)):''}</div></div>`).join('')}
   <button class="btn sm" onclick="cal().deadlines.push({name:'',days:5,biz:true,day:1});render()">+ Deadline</button></div></div></div>`;
  return h}
@@ -2238,7 +2241,7 @@ const LSget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('This browser is out of space for saving');return false}};
 const freshDay=()=>[{t:'DAY'},{t:'PREP',label:'Crew call → first shot'},{t:'MEAL',label:'MEAL'},{t:'WRAP',label:'Last shot → wrap'},{t:'END'}];
 function emptyState(){return {ECATS:defaultCats(),EL:{},LOCS:{},v:1,P:clone(BASEP),CAST:{},DAYS:{1:{date:'',call:420,sunset:1020,crew:null}},S:{},SCRIPTS:{},BOARD:{1:freshDay()},BONE:[],RULES:[],SC:clone(SC_DEFAULT),SEQ:seqDefault(),sd:null}}
-function loadState(o){P=Object.assign(clone(BASEP),o.P||{});CAST=o.CAST||{};DAYS=o.DAYS||{};S={};for(const k in (o.S||{}))S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS||{};BOARD=o.BOARD||{};BONE=o.BONE||[];RULES=o.RULES||[];SC=o.SC||clone(SC_DEFAULT);ECATS=o.ECATS||defaultCats();EL=o.EL||{};LOCS=o.LOCS||{};SEQ=seqFix(o.SEQ);seqSel=null;applyCats();if(!o.EL||!Object.keys(o.EL).length)migrateEls();elSel=null;elMerges=null;
+function loadState(o){P=Object.assign(clone(BASEP),o.P||{});CAST=o.CAST||{};DAYS=o.DAYS||{};S={};for(const k in (o.S||{}))S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS||{};BOARD=o.BOARD||{};BONE=o.BONE||[];RULES=o.RULES||[];SC=o.SC||clone(SC_DEFAULT);ECATS=o.ECATS||defaultCats();EL=o.EL||{};LOCS=o.LOCS||{};SEQ=seqFix(o.SEQ);seqSel=null;applyCats();window._elAdopt=migrateEls(!!(o.EL&&Object.keys(o.EL).length));elSel=null;elMerges=null;
  selSc=null;selDay=null;selB=null;sdSel=null;scSel=[];for(const k in SUGC)delete SUGC[k]}
 const list=()=>LSget('bb.list',[]);
 function touchList(){const L=list().filter(x=>x.id!==PROD.id);L.unshift({id:PROD.id,title:PROD.title,updated:PROD.updated,sd:PROD.sd?(PROD.sd.title||'')+(PROD.sd.draft?' ('+PROD.sd.draft+')':''):''});LSset('bb.list',L)}
