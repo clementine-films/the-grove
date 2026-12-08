@@ -17,6 +17,8 @@
 #gShell a,.gtop a{color:#bd5103;text-decoration:none;cursor:pointer}
 #gShell button,.gtop button,#gJump button{font-family:Lato,sans-serif;cursor:pointer}
 .gtop{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 20px;background:#161616;color:#fff;flex-wrap:wrap;flex:none}
+.top.gtop{height:auto;row-gap:6px;padding-top:7px;padding-bottom:7px}.gtop .r{row-gap:6px}
+@media(max-width:1320px){.gtop .jump{min-width:0;gap:10px}.gtop{gap:8px}.gtop .r{gap:6px}}
 .gtop .mk{display:inline-flex;align-items:center;gap:9px;font:600 italic 21px "EB Garamond",serif;color:#f3e7d2!important}
 .gtop .mk img{width:30px;height:30px;border-radius:6px}
 .gtop .gnyu{font:900 10px Lato,sans-serif;letter-spacing:.08em;color:#c9a7ff;border:1.5px solid #c9a7ff;border-radius:4px;padding:1px 5px;white-space:nowrap;margin-left:-4px;flex:none}
