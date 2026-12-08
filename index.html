@@ -451,6 +451,8 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .bd thead tr.gh th{top:16px;height:14px;padding:2px 8px 0;font-size:9.5px}
 .bd thead tr.ch th{top:32px;padding:4px 10px 6px}
 .bd.nogh thead tr.ch th{top:16px}
+/* a comment marker on a day header must not unstick it (that shifted the header up and left a white band under it) */
+.bd thead tr.dh th.gcm-c,.bd thead tr.ch th.gcm-c,.bd thead tr.gh th.gcm-c{position:sticky!important}
 .bd thead th .unit{display:block;margin:0;font-size:9.5px;line-height:1}
 .etime{width:66px;font:inherit;font-size:15px;font-weight:900;text-align:right;border:1px solid #bdb5a6;padding:3px 6px;background:#fff}.ecalc{font-size:12px;margin-top:2px;font-weight:700}
 .etog{cursor:pointer;user-select:none}.etog i{font-style:normal;display:inline-block;width:12px;font-size:11px}.emath{margin-top:2px}
