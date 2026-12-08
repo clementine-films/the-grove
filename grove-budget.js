@@ -181,6 +181,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-nofr td:nth-child(3):not([colspan]),.bb-nofr th:nth-child(3){display:none}
 .bb-nav tr.bb-sel>td{box-shadow:inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}
 .bb-tdot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #111}
+.bb-t td{vertical-align:middle}.bb-t td .bb-ci{margin:0 -5px;width:calc(100% + 10px);line-height:inherit}.bb-t td>span>.bb-ci,.bb-t td.desc .bb-ci{margin:0 -5px}.bb-t td select.bb-ci{margin:0 -1px;width:calc(100% + 2px)}
 .bb-usel{appearance:auto;-webkit-appearance:menulist;padding:2px 0;cursor:pointer}
 .bb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bd5103;margin-left:7px;vertical-align:middle}
 .bb-ico{display:inline-flex;gap:4px;align-items:center;position:relative}
@@ -292,10 +293,12 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     fix('bbcf',c=>{c.t=km(c.t,K)});fix('bbf',f=>{for(const s of f.src||[])if(s.acct)s.acct=K(String(s.acct))});
     b.kv=2;h.sensPut('bb','money',b)}
   function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
-    const a=document.activeElement,k0=a&&a.dataset&&a.dataset.k,want=wantK&&Date.now()-wantAt<700?wantK:null,k=want||k0,pos=want&&want!==k0?null:a&&a.selectionStart;
+    const a=document.activeElement,k0=a&&a.dataset&&a.dataset.k,want=wantK&&Date.now()-wantAt<700?wantK:null,k=want||k0,same=!!k0&&k===k0,pos=same?a.selectionStart:null,pe=same?a.selectionEnd:null,typed=same&&a.tagName==='INPUT'?a.value:null;
     drawing=true;try{m.innerHTML=pageHTML()}finally{drawing=false}
-    if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus();if(el.dataset.f!=null)el.value=el.dataset.f;try{if(pos!=null)el.setSelectionRange(pos,pos);else if(el.select&&el.tagName==='INPUT')el.select()}catch(x){}}}}
-  let drawing=false,wantK=null,wantAt=0;const wantF=el=>{if(el&&el.dataset&&el.dataset.k){wantK=el.dataset.k;wantAt=Date.now()}};
+    if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){restoring=true;try{el.focus()}finally{restoring=false}if(typed!=null)el.value=typed;else if(el.dataset.f!=null)el.value=el.dataset.f;try{if(pos!=null)el.setSelectionRange(pos,pe==null?pos:pe);else if(el.select&&el.tagName==='INPUT')el.select()}catch(x){}}}}
+  let drawing=false,restoring=false,wantK=null,wantAt=0;
+  // clicking into a number selects it, so typing replaces it instead of landing in the middle of $300.00
+  document.addEventListener('focusin',ev=>{const t=ev.target;if(restoring||!t||t.tagName!=='INPUT'||!t.classList||!t.classList.contains('bb-ci')||!t.classList.contains('n')||!t.closest('.bb-t'))return;const key=t.dataset.k;setTimeout(()=>{const el=key?document.querySelector('.bb-t [data-k="'+CSS.escape(key)+'"]'):t;if(el&&document.activeElement===el)try{el.select()}catch(x){}},0);const up=e=>{e.preventDefault();t.removeEventListener('mouseup',up)};t.addEventListener('mouseup',up);setTimeout(()=>t.removeEventListener('mouseup',up),400)});const wantF=el=>{if(el&&el.dataset&&el.dataset.k){wantK=el.dataset.k;wantAt=Date.now()}};
   document.addEventListener('mousedown',ev=>{const el=ev.target&&ev.target.closest&&ev.target.closest('[data-k]');if(el)wantF(el)},true);
   function pageHTML(){const h=H();if(!h)return '';
     if(!h.sensCan('money','v'))return `<div class="bb"><h1 class="bb-h1">Budget &amp; Books</h1><div class="bb-empty">Budget &amp; money is closed to you on this production.</div></div>`;
