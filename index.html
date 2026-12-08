@@ -1877,7 +1877,7 @@ function prHTML(){const c=prCfg(),w=wmCfgB();const ks=Object.keys(DAYS).map(Numb
   <label class="chk"><input type="checkbox" ${w.cover?'checked':''} onchange="const w=wmCfgB();w.cover=this.checked;wmSave(w);render()"> Add a cover page</label>
   <label class="chk"><input type="checkbox" ${w.prep?'checked':''} onchange="const w=wmCfgB();w.prep=this.checked;wmSave(w);render()"> “Prepared for … · date · CF”</label>
   <div class="f"><label>Name</label><input value="${esc(w.name)}" placeholder="Who it’s for" onchange="const w=wmCfgB();w.name=this.value;wmSave(w);render()"></div>
-  <label class="chk"><input type="checkbox" ${w.bw?'checked':''} onchange="const w=wmCfgB();w.bw=this.checked;wmSave(w);render()"> Printing in black and white</label></div>
+  <label class="chk"><input type="checkbox" ${w.bw?'checked':''} onchange="const w=wmCfgB();w.bw=this.checked;wmSave(w);render()"> Printing in black and white</label><label class="chk"><input type="checkbox" ${w.mark===false?'':'checked'} onchange="const w=wmCfgB();w.mark=this.checked;wmSave(w);render()"> Clementine Films • The Grove</label></div>
  <div class="sec prgo"><div class="why">File: <b>${esc(prFileName(label))}.pdf</b></div><button class="btn or" onclick="prPrint()">Print or save as PDF</button><button class="btn" onclick="sendBB()">Send to Budget &amp; Books</button></div></div>
  <div class="prprev"><div class="przoom"><span id="prCount" style="margin-right:auto"></span><button class="lnk" onclick="prZoomBy(-.1)">−</button><span id="prZl">${Math.round(prZoom*100)}%</span><button class="lnk" onclick="prZoomBy(.1)">+</button></div><div class="prpages" id="prPages" style="--z:${prZoom}">${sel.length?'':'<div class="hempty">Tick a report to see it here.</div>'}</div></div></div>
  `}
