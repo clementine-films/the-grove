@@ -2147,6 +2147,10 @@ function sceneTotHTML(){const {rows,T}=sceneTotData();
   const off=[...new Set(C.rows.filter(o=>o.sh&&!onDay.has(String(o.sh.sc))).map(o=>o.sh.sc))];if(off.length)E.res.push({src:'Sequencer',k:'q-scenes',text:`Sequenced Day ${d} only has scenes the schedule puts on Day ${d}`,st:'FAIL',day:+d,reason:`Sc ${off.join(', ')} ${off.length>1?'are':'is'} on a different day in the schedule`,brief:`${listAnd(off.map(x=>'Sc '+x))} ${off.length>1?'are':'is'} on another day`});
   for(const c in CAST)for(const off2 of CAST[c].off||[])if(+off2===+d&&C.rows.some(o=>o.sh&&(o.sh.cast||[]).includes(+c)))E.res.push({src:'Sequencer',k:'q-avail',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${d}`,st:'FAIL',day:+d,reason:`A shot on sequenced Day ${d} uses ${CAST[c].ch}`,brief:`${who1(c)} · unavailable`});}
   SEQ.rules=(SEQ.rules||[]).filter(r=>!qGone(r));for(const r of SEQ.rules)E.res.push(...[].concat(qCheck(r)));
+  // the Schedule's time-of-day rules follow into the Sequencer by themselves (Arsh, Dec 8); each can be switched off, accepted or removed here without touching the Schedule
+  {const K=SEQ.sch=SEQ.sch||{};const live=new Set(RULES.filter(r=>r.type==='Scene during'||r.type==='Scene between').map(r=>String(r.id)));for(const k in K)if(!live.has(k))delete K[k];
+   for(const r of RULES){if(!live.has(String(r.id)))continue;const o=K[r.id]||{};if(o.rm||!S[r.subj]||!Object.values(SEQ.shots).some(x=>String(x.sc)===String(r.subj)))continue;
+    E.res.push(qCheck({id:-r.id,type:r.type,a:String(r.subj),val:r.val,to:r.to,must:r.must,why:r.why,on:o.on!=null?o.on:r.on,acc:!!o.acc}))}}
   accApply(E.res.filter(r=>r.src==='Sequencer'),SEQ.acc)}catch(e){console.warn('sequencer checks',e)}window._E=pE;return E}}
 // the Sequencer's own checks page: same grid, sequenced days as columns
 // ---- the Sequencer's own checks, added by the user (Arsh, Dec 4): same Must / Avoid, Why, On, Accept for now, Delete as the Schedule's rules
@@ -2225,8 +2229,8 @@ function qAdd(){const g=id=>{const e=document.getElementById(id);return e?e.valu
  if(t==='Day wraps by')r.val=g('qb2');
  if(t==='Lighting'||t==='Camera'){r.a=g('qb1');r.n=Math.max(0,Math.round(+g('qbn')||0))}
  (SEQ.rules=SEQ.rules||[]).push(r);render()}
-function qTog(id,k){const r=SEQ.rules.find(x=>x.id===id);if(r){r[k]=!r[k];render()}}
-function qDel(id){SEQ.rules=SEQ.rules.filter(r=>r.id!==id);render()}
+function qTog(id,k){if(id<0){const K=SEQ.sch=SEQ.sch||{},o=K[-id]=K[-id]||{},R=RULES.find(x=>x.id===-id);if(k==='on')o.on=!(o.on!=null?o.on:(R?R.on:true));else o[k]=!o[k];render();return}const r=SEQ.rules.find(x=>x.id===id);if(r){r[k]=!r[k];render()}}
+function qDel(id){if(id<0){const K=SEQ.sch=SEQ.sch||{};(K[-id]=K[-id]||{}).rm=true;render();return}SEQ.rules=SEQ.rules.filter(r=>r.id!==id);render()}
 let qWhy={};
 function seqChecksHTML(){const E=window._E;const res=E.res.filter(r=>r.src==='Sequencer');rgPrune(SEQ.acc=SEQ.acc||{},res);
  const days=Object.keys(SEQ.days).map(Number).filter(d=>DAYS[d]&&SEQ.days[d].rows.some(r=>r.t==='SHOT')).sort((a,b)=>a-b);const c={FAIL:0,WARN:0,ACC:0,PASS:0};
