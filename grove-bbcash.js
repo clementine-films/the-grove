@@ -241,8 +241,9 @@
     const sumA=f=>r2(E.filter(r=>f(+B().oldOf(r.acct))).reduce((s,r)=>s+r.amt,0));const C=window.GroveBBCost?GroveBBCost.C():{draws:[]};
     const auto={cat:sumA(a=>a===3416||a===3415),med:sumA(a=>a===2610),un:r2((C.draws||[]).filter(z=>!z.hold&&iso_&&z.dt===iso_).reduce((s,z)=>s+(num(z.amt)||0),0))};
     const A={};for(const [k] of HC){const t=o.act[k];A[k]=t!=null&&t!==''?{v:+t,typed:true}:auto[k]!=null&&(auto[k]||k==='un')?{v:auto[k]}:{v:bud[k]}}return A}
+  const clk=m0=>{if(m0==null||isNaN(m0))return '';let m=((Math.round(m0)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h>=12?'PM':'AM'}`};
   const hm=m0=>{if(m0==null||isNaN(m0))return '';const m=Math.round(m0);return `${String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')}:${String(((m%60)+60)%60).padStart(2,'0')}`};
-  const dur=m=>m==null?'':`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+  const dur=m0=>{if(m0==null||isNaN(m0))return '';const m=Math.round(m0);const h=Math.floor(m/60),mm=m%60;return `${h} hr${mm?` ${mm} min`:''}`};
   const pg8=n=>{n=+n||0;const w=Math.floor(n/8),r=n%8;return w&&r?`${w} ${r}/8`:w?`${w}`:r?`${r}/8`:'0'};
   function hotHTML(){let ks=[];try{ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b)}catch(z){}if(!ks.length)return `<div class="bb-empty">No shoot days yet.</div>`;
     if(hday==null||!ks.includes(+hday)){const t=X_().today();const i=ks.findIndex(k=>DAYS[k].iso===t);hday=i>=0?ks[i]:ks[0]}
@@ -260,7 +261,7 @@
     h+=X_().sec('hcc','Costs',HC.length,`<table class="bb-t"><thead><tr>${['','As budgeted','Actual','Today (over) under','Previous','Grand total'].map((c,j)=>`<th style="background:${th};${j?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}
       <tr class="bb-tot"><td style="background:${ti}">Total</td><td class="n" style="background:${ti}">${money(r2(tB))}</td><td class="n" style="background:${ti}">${money(r2(tA))}</td><td class="n" style="background:${ti}">${X_().par(today)}</td><td class="n" style="background:${ti}">${X_().par(r2(tP))}</td><td class="n" style="background:${ti}">${X_().par(todate)}</td></tr></tbody></table>`);
     if(F){const T=F.tm.T;const kv=(l,v)=>`<div style="display:flex;flex-direction:column;gap:2px"><span class="bb-lbl">${l}</span><b style="font-size:15px">${v||'—'}</b></div>`;const grid=x=>`<div style="display:flex;gap:28px;flex-wrap:wrap;padding:4px 16px 16px">${x}</div>`;
-      h+=X_().sec('hch','Hours',dur(F.tm.total),grid(kv('Crew call',hm(T.call.v))+kv('First shot',hm(T.first.v))+kv('Lunch',T.m1i.v!=null?`${hm(T.m1i.v)}–${hm(T.m1o.v)}`:'')+kv('Camera wrap',hm(T.wrap.v))+kv('Last out',hm(T.out.v))+kv('Hours',dur(F.tm.total))),'',true);
+      h+=X_().sec('hch','Hours',dur(F.tm.total),grid(kv('Crew call',clk(T.call.v))+kv('First shot',clk(T.first.v))+kv('Lunch',T.m1i.v!=null?`${clk(T.m1i.v)} – ${clk(T.m1o.v)}`:'')+kv('Camera wrap',clk(T.wrap.v))+kv('Last out',clk(T.out.v))+kv('Hours',dur(F.tm.total))),'',true);
       const P=F.pr;const sch=P.A.rows.length;const shot=P.A.rows.filter(r=>r.st==='Shot').length;const pgs=P.A.rows.reduce((s,r)=>s+(r.e8||0),0);const beh=P.A.rows.filter(r=>r.st==='Not shot'||r.st==='Part').length;
       h+=X_().sec('hcs','Scenes & pages',`${shot} of ${sch} shot`,grid(kv('Scenes · scheduled',sch)+kv('Scenes · shot',P.today.n)+kv('Pages · scheduled',pg8(pgs))+kv('Pages · shot',pg8(P.today.pg))+kv('Schedule',beh?`${beh} scene${beh===1?'':'s'} behind`:'On schedule')),'',true);
       const m=F.media;h+=X_().sec('hcm','Media',m.cards?`${m.cards} card${m.cards===1?'':'s'}`:m.rolls?`${m.rolls} roll${m.rolls===1?'':'s'}`:'',grid((m.cards||!m.rolls?kv('Cards used',m.cards||0)+kv('Footage',m.gb?m.gb+' GB':''):kv('Rolls',m.rolls)+kv('Feet',m.ft))+kv('Backed up',m.bk?`${m.bk} cop${m.bk===1?'y':'ies'}`:'')),'',false)}
