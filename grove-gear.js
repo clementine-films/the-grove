@@ -72,22 +72,24 @@
   // indented under it and keep their own qty. It prints / goes to Production & Set Needs as one line listing its contents.
   const sel=new Set();
   function table(dept,ds){const I=G().items,K=G().kits||(G().kits={});const ids=Object.keys(I).filter(id=>I[id].dept===dept&&!I[id].review&&(showHidden||!I[id].hide)).sort((a,b)=>I[a].name.localeCompare(I[b].name,undefined,{numeric:true}));
-    const cols=6+ds.length;
+    const cols=7+ds.length;const NDS=window.GroveNeeds;
     const row=(id,inKit)=>{const it=I[id];const plan=it.src==='plan';
       return `<tr${it.hide?' class="eqhid"':''}><td class="c"><input type="checkbox" aria-label="Select" ${sel.has(id)?'checked':''} onchange="eqSel('${id}',this.checked)"></td><td${inKit?' class="eqin"':''}><input class="eqn" value="${esc(it.name)}" aria-label="Item" onchange="eqSet('${id}','name',this.value)"></td>
         <td class="r"><input class="eqq" type="number" min="0" value="${it.q}" onchange="eqSet('${id}','q',this.value)"></td>
         ${ds.map(d=>`<td class="r">${plan&&it.days&&it.days[d]?it.days[d]:''}</td>`).join('')}
         <td class="c"><input type="checkbox" aria-label="Confirmed" ${it.conf?'checked':''} onchange="eqSet('${id}','conf',this.checked)"></td>
+        <td class="eqcov">${NDS?NDS.coverText(Object.assign({id},it)):''}</td>
         <td><input class="eqnote" value="${esc(it.notes||'')}" onchange="eqSet('${id}','notes',this.value)"></td>
         <td>${it.hide?`<button class="eqlink" onclick="eqSet('${id}','hide',false)">Show</button>`:`<b class="sqx" title="${plan?'Hide here (the plan keeps it)':'Remove'}" onclick="eqDel('${id}')">✕</b>`}</td></tr>`};
     const kitIds=Object.keys(K).filter(k=>K[k].dept===dept&&ids.some(id=>I[id].kit===k)).sort((a,b)=>K[a].name.localeCompare(K[b].name));
     let rows='';for(const k of kitIds){rows+=`<tr class="eqkit"><td></td><td colspan="${cols-2}"><input class="eqn" value="${esc(K[k].name)}" aria-label="Kit name" onchange="eqKitName('${k}',this.value)"></td><td><button class="eqlink" onclick="eqUngroup('${k}')">Ungroup</button></td></tr>`;
       rows+=ids.filter(id=>I[id].kit===k).map(id=>row(id,true)).join('')}
     rows+=ids.filter(id=>!I[id].kit||!K[I[id].kit]).map(id=>row(id,false)).join('');
+    if(NDS)rows+=NDS.extraGear(dept).map(x=>`<tr><td></td><td><b>${esc(x.name)}</b></td><td class="r">${esc(x.q)}</td>${ds.map(()=>'<td></td>').join('')}<td></td><td class="eqcov">${x.text}</td><td><a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveShell.tool('needs','Gear');GroveNeeds.pick('${x.id}')">Set Needs ↗</a></td><td></td></tr>`).join('');
     const nSel=ids.filter(id=>sel.has(id)).length;
     // an empty department is one line: its name and + Item (no empty table)
     if(!rows)return `<div class="eqhh eqempty"><h3 class="eqh">${dept}</h3><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></div>`;
-    return `<div class="eqhh"><h3 class="eqh">${dept}</h3>${nSel>=2?`<button class="btn sm or" onclick="eqKit('${dept}')">Group as kit (${nSel})</button>`:nSel&&ids.some(id=>sel.has(id)&&I[id].kit)?`<button class="btn sm" onclick="eqUnkit('${dept}')">Take out of kit</button>`:''}</div><table class="sqt eqt"><colgroup><col style="width:30px"><col style="width:300px"><col style="width:64px">${ds.map(()=>'<col style="width:64px">').join('')}<col style="width:90px"><col><col style="width:44px"></colgroup><thead><tr><th></th><th>Item</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th>Notes</th><th></th></tr></thead>
+    return `<div class="eqhh"><h3 class="eqh">${dept}</h3>${nSel>=2?`<button class="btn sm or" onclick="eqKit('${dept}')">Group as kit (${nSel})</button>`:nSel&&ids.some(id=>sel.has(id)&&I[id].kit)?`<button class="btn sm" onclick="eqUnkit('${dept}')">Take out of kit</button>`:''}</div><table class="sqt eqt"><colgroup><col style="width:30px"><col style="width:300px"><col style="width:64px">${ds.map(()=>'<col style="width:64px">').join('')}<col style="width:90px"><col style="width:210px"><col><col style="width:44px"></colgroup><thead><tr><th></th><th>Item</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th>Covered</th><th>Notes</th><th></th></tr></thead>
       <tbody>${rows||`<tr><td colspan="${cols}">Nothing yet.</td></tr>`}<tr><td></td><td colspan="${cols-1}"><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></td></tr></tbody></table>`}
   Object.assign(window,{eqSel(id,on){on?sel.add(id):sel.delete(id);render()},
     eqKit(dept){const I=G().items;const ids=[...sel].filter(id=>I[id]&&I[id].dept===dept);if(ids.length<2)return;const n=prompt('Kit name (e.g. Lens kit)');if(!n||!n.trim())return;

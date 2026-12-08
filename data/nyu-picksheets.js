@@ -7,7 +7,7 @@
   const k=(name,kit,wt,q)=>({name,q:q||1,wt:wt==null?null:wt,kit});
   const i=(q,name,wt)=>({name,q,wt:wt==null?null:wt});
   window.GroveNYUGear=[{id:'gf1-spring-2026',name:'Grad Film 1st Year · Spring Narrative',
-    sheets:[['Spring Exercises Allotment','8/5/26'],['Spring Narrative Crew Based Checkout','7/23/26']],
+    sheets:[['1st year - Spring Exercises Allotment','8/5/26'],['1st year - Spring Narrative Crew Based Checkout','7/23/26']],
     tot:{'Grip & Electric':727.52,'Sound':6},
     depts:{
       'Camera':[
@@ -40,4 +40,6 @@
         k('Combo Mic Kit',['1x 416 shotgun mic with zeppelin','2x AKG CK cardioid mics','2x hardwired lavs']),
         k('Grad Sound Accessory Kit',['5x 25ft. XLR cables','2x 3ft. XLR cables','50 ft. Duplex Cable','2x headphones']),
         i(1,'300 Series Boom Pole'),i(2,'Sound Blankets')]}}];
+  // sh = which sheet a line is on (0 Allotment, 1 Crew Based Checkout), so a newer copy of one sheet replaces only its own lines
+  for(const s of window.GroveNYUGear){s.depts['Camera'].forEach((x,n)=>x.sh=n<5?0:1);s.depts['Lighting'].forEach(x=>x.sh=1);s.depts['Grip & Electric'].forEach(x=>x.sh=1);s.depts['Sound'].forEach((x,n)=>x.sh=n<4?0:1)}
 })();
