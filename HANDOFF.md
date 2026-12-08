@@ -1186,3 +1186,9 @@ Tested on the sample with the harness (no page errors): five pages, add a need, 
 - **Vehicles:** "Holds (lbs)" on a vehicle need; Gear's summary shows the school sheets' listed weight against what the vehicles hold (red when over). Only weights printed on the sheets are counted.
 - **By Day:** By department · By scene · By person. **Drop-In:** Renew (once) pushes the return two more business days.
 - **Still NOT built:** department leads are enforced in the interface only and matched to members by name (doing it in the security rules means publishing new rules in her Firebase console: ask first); Cap Solver needs-specific moves; the By Day printout always prints by department.
+
+## Dec 8 (05:28–06:00) — Gear shortfall fixes (her OK 05:30): BUILT and LIVE (board-v1796727500), tested on the sample
+- **Match:** the Covered text on an Equipment line and a Match button on each To Source row open a picker of the School Gear list (kit contents included, searchable): pick an item, "Not school gear", or "Match by name" (back to the guess). Stored in `needs.glink {gearId: itemId | itemId#contentIndex | 'none'}`; `schoolFor()` is the one place that answers what school gear covers a line.
+- **Kits:** contents are editable lines in School Gear ("6x 150Wh Batteries" counts as 6); edited kits carry `ke` and survive a re-import, which also keeps each line's id so matches hold.
+- **Later changes:** when an Equipment line changes after its shortfall was sourced, the need's row shows "N MORE NEEDED" / "N FEWER NEEDED" / "NO LONGER NEEDED" with Update · Ignore. Her decision: a DROP on a need already Booked or further is ONLY flagged (no Update). Never changed silently. Ignore holds until the line changes again (`gig`).
+- **Ignored** group (collapsed) on Gear with Restore.
