@@ -47,7 +47,7 @@
   // DPR payments → ledger lines (amounts stay the DPR's)
   function dprRows(x){const h=H();const out=[];if(!h)return out;
     for(const [id,r] of h._sens){if(!id.startsWith('dprpay~'))continue;const d=id.slice(7);const day=(typeof DAYS!=='undefined'&&DAYS[d])||{};
-      for(const p of ((r.d||{}).rows||[])){const o=x.dpr[p.id]||{};const mile=o.kind==='mile';const a=num(p.amt)!=null?num(p.amt):mile?mileAmt(o.mi,x):null;if(a==null&&!mile)continue;
+      for(const p of ((r.d||{}).rows||[])){const o=x.dpr[p.id]||{};const mile=o.kind==='mile';const a=num(p.amt)!=null?num(p.amt):mile?mileAmt(o.mi,x):null;if(a==null&&!mile&&!x.dpr[p.id])continue;
         out.push({id:'dpr:'+p.id,pid:p.id,dpr:d,dt:day.iso||'',ven:p.to||'',desc:mile&&(!p.what||p.what==='Mileage')?mileDesc(o):(p.what||''),acct:o.acct||'',card:o.card||((x.cards.find(c=>c.kind==='PETTY')||{}).id)||'',amt:o.ret?-Math.abs(a||0):(a||0),
           rc:!!(String(p.rc||'').trim()||o.rc||o.img),rcn:p.rc||'',img:o.img||'',for:o.for||'',retBy:o.retBy||'',retDone:!!o.retDone,ret:!!o.ret,tg:[]})}}
     return out}
@@ -114,7 +114,7 @@
   function ledgerHTML(x,E,ed){const th=B().theme(),ti=B().tint(th);
     const F={All:()=>true,'Production cards':r=>{const c=cardOf(x,r.card);return !c||c.kind==='PRODUCTION'},'Personal cards':r=>{const c=cardOf(x,r.card);return c&&c.kind==='PERSONAL'},'Petty cash':r=>{const c=cardOf(x,r.card);return c&&c.kind==='PETTY'},Returns:r=>r.ret||r.amt<0||(r.retBy&&!r.retDone)}[filt]||(()=>true);
     const FF=forF?(r=>forDept(r.for)===forF||r.for===forF):(()=>true);
-    const L=E.filter(F).filter(FF);const dts=E.map(r=>r.dt).filter(Boolean).sort();
+    const L=E.filter(F).filter(FF).reverse();const dts=E.map(r=>r.dt).filter(Boolean).sort();
     const cardSel=r=>`<select class="bb-sel" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','card',this.value)"><option value="">Card…</option>${x.cards.map(c=>`<option value="${c.id}" ${c.id===r.card?'selected':''}>${e(cardName(c))}</option>`).join('')}</select>`;
     const inp=(r,f,v,cls,ph,type)=>`<input class="bb-ci ${cls||''}" ${type?`type="${type}"`:''} ${f==='ven'?'list="bbVen"':''} data-k="x.${r.id}.${f}" value="${e(v??'')}" ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','${f}',this.value)">`;
     let rows=L.map(r=>{const c=cardOf(x,r.card);const T=look(r,x);
@@ -198,7 +198,7 @@
     const row=v=>{const inp=(f,val,ph,cls,type)=>`<input class="bb-ci ${cls||''}" ${type?`type="${type}"`:''} ${f==='ven'?'list="bbVen"':''} data-k="vp.${v.id}.${f}" value="${e(val??'')}" placeholder="${ph}" ${ed&&!v.paid?'':'disabled'} onchange="GroveBBX.vp('${v.id}','${f}',this.value)">`;
       return `<tr><td style="font-weight:700"><span style="display:flex;align-items:center">${inp('ven',v.ven,'Vendor')}${v.ven&&!B().vendTerms(v.ven)?`<span class="bb-tag" style="background:#b00012" title="Payment terms not known yet">TERMS?</span>`:''}</span></td><td style="width:210px"><select class="bb-sel" style="width:100%" ${ed&&!v.paid?'':'disabled'} onchange="GroveBBX.vp('${v.id}','acct',this.value)">${acctOpts(v.acct)}</select></td>
         <td style="width:130px">${inp('due',v.due,'','','date')}</td><td style="width:110px">${v.paid?tag('PAID'):`<button class="bb-rc" style="line-height:1.2" ${ed?'':'disabled'} title="Due · deposit · refundable" onclick="GroveBBX.vp('${v.id}','kind')">${tag(v.kind||'DUE')}</button>`}</td>
-        <td>${inp('terms',v.terms,'Payment timing')}</td><td style="width:110px">${inp('amt',v.amt!=null&&v.amt!==''?money(num(v.amt)):'','$0.00','n')}</td>
+        <td>${v.ven?`<select class="bb-sel" style="width:100%" ${ed&&!v.paid?'':'disabled'} onchange="GroveBB.saveVend(${e(JSON.stringify(v.ven))},{pays:this.value});GroveBB.render2()"><option value="">${e(v.terms||'')}</option>${B().PAYS.map(([k,l])=>`<option value="${k}" ${(B().vendTerms(v.ven)||{}).pays===k?'selected':''}>${l}</option>`).join('')}</select>`:inp('terms',v.terms,'Payment timing')}</td><td style="width:110px">${inp('amt',v.amt!=null&&v.amt!==''?money(num(v.amt)):'','$0.00','n')}</td>
         <td style="width:150px;text-align:right">${!v.paid&&ed?(v.kind==='REFUNDABLE'?`<button class="bb-btn s" onclick="GroveBBX.vpPaid('${v.id}')">Back</button>`:`<button class="bb-btn s" onclick="GroveBBX.vpPaid('${v.id}')">Paid</button>`):''}${ed?`<button class="bb-more" style="visibility:visible" aria-label="Delete" onclick="GroveBBX.vpDel('${v.id}')">✕</button>`:''}</td></tr>`};
     const head=`<thead><tr>${['Vendor','Account','Due','','Payment timing','Amount',''].map((c,i)=>`<th style="background:${th};${i===5?'text-align:right':''}">${c}</th>`).join('')}</tr></thead>`;
     let h=sec('vp','Vendor Payments',`${up.length} upcoming · ${money(tot)}`,`<table class="bb-t">${head}<tbody>${up.map(row).join('')||`<tr><td colspan="7" style="padding:16px 10px;font-weight:700">Nothing upcoming.</td></tr>`}</tbody></table>${ed?`<div style="padding:10px 14px"><button class="bb-btn s" onclick="GroveBBX.vpAdd()">+ Payment</button></div>`:''}`);
@@ -268,8 +268,8 @@
     sec,seg,stat,tag,TC,md,wmd,iso,D,today,sm,par,addCss,
     secOpen(id,o,dflt){const b=B().BB();const w=(b.secs||{})[id];if((w==null?dflt:w)===o)return;b.secs=Object.assign({},b.secs||{},{[id]:o});if(B().canEdit())B().saveBB(b);const el=event&&event.target;if(el){const c=el.querySelector(':scope>summary .car');if(c)c.textContent=o?'▾':'▸'}},
     sub(t){sub=t;mOpen=null;B().render2()},filt(t){filt=t;B().render2()},forF(v){forF=v;B().render2()},
-    add(){sub='Ledger';filt='All';forF='';if(!moneyOK())return;const x=X();const c=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];addPurchase({dt:today(),ven:'',desc:'',acct:'',card:c?c.id:'',amt:'',rc:false},x);H().sensPut('bbx','money',x);B().render2();
-      setTimeout(()=>{const L=[...document.querySelectorAll('[data-k$=".ven"]')].filter(i=>!i.value);const i=L[L.length-1];if(i)i.focus()},30)},
+    add(){sub='Ledger';filt='All';forF='';if(!moneyOK()){toast('You can view purchases, not add them');return}const x=X();try{const b=B().BB();if(b.secs&&b.secs.ledger===false){b.secs.ledger=true}}catch(z){}const c=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];addPurchase({dt:today(),ven:'',desc:'',acct:'',card:c?c.id:'',amt:'',rc:false},x);H().sensPut('bbx','money',x);B().render2();
+      setTimeout(()=>{const d=document.querySelector('details.bb-sec:has([data-k$=".ven"])');if(d&&!d.open)d.open=true;const L=[...document.querySelectorAll('[data-k^="x."][data-k$=".ven"]')].filter(i=>!i.value);const i=L[0];if(i){i.scrollIntoView({block:'center'});i.focus()}},60)},
     set:setField,
     rc(id,on){setField(id,'rc',!!on)},
     photo(id){if(!moneyOK())return;pickPhoto(pid=>{setField(id,'img',pid);setField(id,'rc',true)})},
