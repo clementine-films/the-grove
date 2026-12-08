@@ -7,13 +7,13 @@
   const B=()=>window.GroveBB;
   const e=t=>B().e(t),money=n=>B().money(n),num=v=>B().num(v);
   let sec='Globals',q='',shutAll=false,openInc={},histOpen=false,newG=false,newP=false,newF=false,itemAcct='';
-  const SECS=['Globals','Fringes','Charges','Items','Units & Tags','Theme'];
+  const SECS=['Globals','Fringes','Charges','Accounts','Units & Tags','Theme'];
   const ed=()=>B().canEdit();
   function usedIn(code){const L=B().LN();let n=0;for(const a in L.A)for(const r of L.A[a])if(r.k==='line'&&B().usesG(r,code))n++;return n}
 
   // ---------- Setup
   function html(){return `<div class="bb-bar"><h1 class="bb-h1">Setup</h1><div class="r">${SECS.map(s=>`<button class="bb-btn s ${sec===s?'k':''}" onclick="GroveBBSetup.sec('${s}')">${s}</button>`).join('')}</div></div>`+
-    ({Globals:globals,Fringes:fringes,Charges:charges,Items:items,'Units & Tags':unitsTags,Theme:themeH}[sec]||globals)()}
+    ({Globals:globals,Fringes:fringes,Charges:charges,Accounts:items,'Units & Tags':unitsTags,Theme:themeH}[sec]||globals)()}
   function globals(){const b=B().BB(),g=B().G(),ql=q.trim().toLowerCase(),th=B().theme();const open=new Set(b.sopen||['Schedule']);const defs=B().gDefs();const cg=b.cg||{};
     let h=`<div class="bb-bar"><input type="search" class="bb-fld" style="width:240px" placeholder="Search" data-k="bbsq" value="${e(q)}" oninput="GroveBBSetup.q(this.value)"><button class="bb-btn s" onclick="GroveBBSetup.all()">${open.size?'Collapse all':'Expand all'}</button>${ed()?`<button class="bb-btn s" onclick="GroveBBSetup.newG()">+ Global</button>`:''}
       <div class="r" style="display:flex;gap:14px;align-items:center">${B().SPEC.map(([k,n])=>`<label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" ${B().specOn(k)?'checked':''} ${ed()?'':'disabled'} onchange="GroveBBSetup.spec('${k}',this.checked)">${e(n)}</label>`).join('')}</div></div>`;
@@ -54,13 +54,21 @@
       ${cc.map((c,i)=>`<tr><td><input class="bb-ci" style="font-weight:900" data-k="cc.n${i}" value="${e(c.name)}" ${ed()?'':'disabled'} onchange="GroveBBSetup.cc(${i},'name',this.value)"></td><td style="width:110px"><input class="bb-ci n" data-k="cc.p${i}" value="${e(c.pct??'')}" ${ed()?'':'disabled'} oninput="GroveBBSetup.cc(${i},'pct',this.value)"></td><td class="n">${money((X.cc.find(z=>z.name===c.name)||{}).amt)}</td><td style="width:30px">${ed()?`<button class="bb-more" style="visibility:visible" aria-label="Delete" onclick="GroveBBSetup.ccDel(${i})">✕</button>`:''}</td></tr>`).join('')}
       </tbody></table></div>${ed()?`<div class="bb-bar">${['Insurance','Production Fee','Overhead'].filter(n=>!cc.some(c=>c.name===n)).map(n=>`<button class="bb-btn s" style="border-style:dashed" onclick="GroveBBSetup.ccAdd('${n}')">+ ${n}</button>`).join('')}<button class="bb-btn s" onclick="GroveBBSetup.ccAdd('')">+ Charge</button></div>`:''}`}
 
-  function items(){const C=B().chart(),b=B().BB(),th=B().theme();const accts=[];for(const c in C)for(const a in C[c].acc)if(!B().isLabor(C[c].acc[a]))accts.push(C[c].acc[a]);
-    if(!itemAcct||!accts.find(a=>a.code===itemAcct))itemAcct=(Object.keys(b.items||{}).find(k=>(b.items[k]||[]).length))||accts[0].code;const ac=accts.find(a=>a.code===itemAcct);const mine=(b.items||{})[itemAcct]||[];
-    return `<div class="bb-bar"><span class="bb-lbl">Account</span><select class="bb-fld" onchange="GroveBBSetup.ia(this.value)">${accts.map(a=>`<option value="${a.code}" ${a.code===itemAcct?'selected':''}>${a.code} · ${e(a.name)}${((b.items||{})[a.code]||[]).length?' ●':''}</option>`).join('')}</select></div>
-      <div class="bb-card"><table class="bb-t"><thead><tr><th style="background:${th}">Item</th><th style="background:${th}">Unit</th><th style="background:${th}"></th></tr></thead><tbody>
-      ${(ac.items||[]).map(x=>`<tr><td>${e(x.name)}</td><td>${e(x.unit||'')}</td><td><span class="bb-src">BUILT-IN</span></td></tr>`).join('')}
-      ${mine.map((x,i)=>`<tr><td><input class="bb-ci" style="font-weight:700" data-k="it.n${i}" value="${e(x.name)}" ${ed()?'':'disabled'} onchange="GroveBBSetup.item(${i},'name',this.value)"></td><td style="width:140px"><input class="bb-ci" list="bbUnits3" data-k="it.u${i}" value="${e(x.unit||'')}" ${ed()?'':'disabled'} onchange="GroveBBSetup.item(${i},'unit',this.value)"></td><td style="width:30px">${ed()?`<button class="bb-more" style="visibility:visible" aria-label="Delete" onclick="GroveBBSetup.itemDel(${i})">✕</button>`:''}</td></tr>`).join('')}
-      ${ed()?`<tr><td colspan="3"><input class="bb-ci" placeholder="New item" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveBBSetup.itemAdd(this.value)"></td></tr>`:''}</tbody></table><datalist id="bbUnits3">${B().UNITS.map(u=>`<option>${u}</option>`).join('')}</datalist></div>`}
+  let tOpen=new Set(),tAcct=null,tGrp='Above the Line';const TG=[['Above the Line',1100,1999],['Production',2000,4999],['Post Production',5000,5999],['Other Costs',6000,99999]];
+  function items(){const C=B().chart(),b=B().BB(),L=B().LN(),th=B().theme(),E=ed();const type=b.setup.type||'';
+    const on=a=>(L.A[a.code]||[]).length>0||a.show||a.on;const sw=(a)=>{const has=(L.A[a.code]||[]).length>0;return `<label title="${has?'Has lines':''}" onclick="event.stopPropagation()"><input type="checkbox" ${on(a)?'checked':''} ${E?'':'disabled'} ${has?'onclick="return false"':''} onchange="GroveBBSetup.acOn('${a.code}',this.checked)" style="width:16px;height:16px;accent-color:#111" aria-label="On"></label>`};
+    let h=`<div class="bb-bar"><label style="display:inline-flex;gap:6px;align-items:center"><span class="bb-lbl">Start from</span><select class="bb-fld" ${E?'':'disabled'} onchange="GroveBBSetup.startFrom(this.value)">${[['student','Graduate student short'],['short','Short film'],['feature','Indie feature'],['custom','Blank']].map(([k,l])=>`<option value="${k}" ${k===type?'selected':''}>${l}</option>`).join('')}</select></label><div class="r">${TG.map(([n])=>`<button class="bb-btn s ${n===tGrp?'k':''}" onclick="GroveBBSetup.tGrp('${n}')">${n}</button>`).join('')}</div></div>`;const [,lo,hi]=TG.find(x=>x[0]===tGrp)||TG[0];
+    for(const c of Object.keys(C).sort((x,y)=>+x-+y)){if(+c<lo||+c>hi)continue;const x=C[c];const A=Object.values(x.acc);const n=A.filter(on).length;const open=tOpen.has(c);
+      h+=`<div class="bb-card" style="margin:0"><div style="display:flex;gap:10px;align-items:baseline;padding:10px 14px;cursor:pointer" onclick="GroveBBSetup.tOpen('${c}')"><b style="width:14px">${open?'▾':'▸'}</b><b style="width:48px">${c}</b><b style="font:600 19px 'EB Garamond',serif">${e(x.name)}</b>${B().info('cat',c)}<span style="margin-left:auto;font-weight:700">${n} of ${A.length} on</span></div>`;
+      if(open){h+=`<table class="bb-t"><tbody>`+A.map(a=>{const lab=B().isLabor(a);const mine=(b.items||{})[a.code]||[];const o2=tAcct===a.code;
+          let r=`<tr><td style="width:54px">${sw(a)}</td><td style="width:60px;font-weight:900">${a.code}</td><td><input class="bb-ci" style="font-weight:700" value="${e(a.name)}" ${E?'':'disabled'} onchange="GroveBBSetup.acName('${a.code}',this.value)"></td><td style="width:150px;text-align:right">${lab?'People':`<button class="bb-btn s" onclick="GroveBBSetup.tAcct('${a.code}')">${(a.items||[]).length+mine.length} items ${o2?'▾':'▸'}</button>`}</td></tr>`;
+          if(o2&&!lab)r+=`<tr class="bb-sub"><td></td><td></td><td colspan="2">${(a.items||[]).map(it=>`<div style="display:flex;gap:10px;padding:3px 0"><span style="flex:1">${e(it.name)}</span><span style="width:120px">${e(it.unit||'')}</span><span style="width:24px"></span></div>`).join('')}
+            ${mine.map((it,k)=>`<div style="display:flex;gap:10px;padding:2px 0;align-items:center"><input class="bb-ci" style="flex:1;font-weight:700" value="${e(it.name)}" ${E?'':'disabled'} onchange="GroveBBSetup.item(${k},'name',this.value)"><select class="bb-sel" style="width:120px" ${E?'':'disabled'} onchange="GroveBBSetup.item(${k},'unit',this.value)"><option value=""></option>${B().UNITS.concat(b.units||[]).map(u=>`<option ${u===it.unit?'selected':''}>${e(u)}</option>`).join('')}</select>${E?`<button class="bb-more" style="visibility:visible;width:24px" aria-label="Delete" onclick="GroveBBSetup.itemDel(${k})">✕</button>`:''}</div>`).join('')}
+            ${E?`<input class="bb-ci" style="margin-top:4px" placeholder="+ Item" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveBBSetup.itemAdd(this.value)">`:''}</td></tr>`;
+          return r}).join('')+(E?`<tr><td></td><td></td><td colspan="2"><input class="bb-ci" placeholder="+ Account" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveBBSetup.acAdd('${c}',this.value)"></td></tr>`:'')+`</tbody></table>`}
+      h+=`</div>`}
+    if(E)h+=`<div class="bb-card" style="margin:0;padding:8px 14px"><input class="bb-ci" placeholder="+ Category" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveBBSetup.catAdd(this.value)"></div>`;
+    return `<div style="display:flex;flex-direction:column;gap:8px">${h}</div>`}
 
   function unitsTags(){const b=B().BB(),th=B().theme();const T=Object.keys(B().TAGC).concat(b.tags||[]);
     return `<div class="bb-card" style="padding:12px 14px"><div class="bb-lbl" style="margin-bottom:8px">Units</div><div class="bb-bar">${B().UNITS.concat(b.units||[]).map(u=>`<span class="bb-chip" style="margin:0">${e(u)}${(b.units||[]).includes(u)&&ed()?` <a style="cursor:pointer" onclick="GroveBBSetup.unitDel(${e(JSON.stringify(u))})">✕</a>`:''}</span>`).join('')}${ed()?`<input class="bb-fld" style="width:140px" placeholder="New unit" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveBBSetup.unitAdd(this.value)">`:''}</div></div>
@@ -108,7 +116,7 @@
       newG=false;B().mutBB(b=>{b.cg=Object.assign({},b.cg||{},{[c]:Object.assign({name:n||c,unit:u},cat?{cat}:{},isF?{f:raw.toUpperCase()}:{})});if(!isF&&v!=null)b.g[c]=v},1)},
     gname(c,v){v=String(v||'').trim();B().mutBB(b=>{if((b.cg||{})[c]){b.cg[c].name=v||c;return}b.gn=Object.assign({},b.gn||{});if(v)b.gn[c]=v;else delete b.gn[c]},1)},
     gcus(c,k,v){v=String(v||'').trim();if(k==='f'&&v&&B().ev(v,B().G())==null){toast('That formula has a code or symbol I can’t read');r2();return}B().mutBB(b=>{const o=(b.cg||{})[c];if(!o)return false;if(k==='f'){if(v){o.f=v.toUpperCase();delete b.g[c]}else delete o.f}else o[k]=v},1)},
-    gcat(c,v){if(v==='+'){v=(prompt('Category name','')||'').trim();if(!v){r2();return}}B().mutBB(b=>{const o=(b.cg||{})[c];if(!o)return false;o.cat=v.slice(0,40)},1)},
+    gcat(c,v){if(v==='+'){r2();B().ask('Category name','',n=>GroveBBSetup.gcat(c,n));return}B().mutBB(b=>{const o=(b.cg||{})[c];if(!o)return false;o.cat=v.slice(0,40)},1)},
     delG(c){B().mutBB(b=>{if(b.cg)delete b.cg[c];delete b.g[c]},1)},
     newF(){newF=!newF;r2()},addF(){const n=document.getElementById('bbfN').value.trim();if(!n)return;const k=document.getElementById('bbfK').value,v=num(document.getElementById('bbfV').value),c=num(document.getElementById('bbfC').value);newF=false;
       B().mutBB(b=>{b.cf=Object.assign({},b.cf||{},{['cf'+B().nid()]:k==='flat'?{name:n,flat:true,amt:v||0}:{name:n,pct:v||0,cutoff:c}})},1)},
@@ -119,6 +127,12 @@
     cont(v){const b=B().BB();const n=num(v);b.cont=n==null?0:n;if(ed()){B().saveBB(b);clearTimeout(window._bbT);window._bbT=setTimeout(r2,300)}},
     cc(i,k,v){const b=B().BB();const c=(b.cc||[])[i];if(!c)return;c[k]=k==='pct'?num(v):v;if(ed()){B().saveBB(b);clearTimeout(window._bbT);window._bbT=setTimeout(r2,k==='pct'?300:0)}},
     ccAdd(n){B().mutBB(b=>{b.cc=(b.cc||[]).concat([{name:n||'Charge',pct:null}])},1)},ccDel(i){B().mutBB(b=>{b.cc.splice(i,1)},1)},
+    tGrp(n){tGrp=n;r2()},tOpen(c){tOpen.has(c)?tOpen.delete(c):tOpen.add(c);r2()},tAcct(a){tAcct=tAcct===a?null:a;itemAcct=a;r2()},
+    startFrom(v){B().mutBB(b=>{b.setup.type=v;for(const a in b.chart.accts){const o=b.chart.accts[a];if(!o.added&&'show' in o){delete o.show}}},1)},
+    acOn(a,on){B().mutBB(b=>{b.chart.accts[a]=Object.assign({},b.chart.accts[a],{show:on,hide:false})},1)},
+    acName(a,v){v=String(v||'').trim();if(!v){r2();return}B().mutBB(b=>{b.chart.accts[a]=Object.assign({},b.chart.accts[a],{name:v.slice(0,60)})},1)},
+    acAdd(c,v){const C=B().chart();const used=Object.keys(C[c].acc).map(Number);let code=Math.max(...used.concat(+c))+1;if(code%100>=97)code=+c+60;while(used.includes(code))code++;B().mutBB(b=>{b.chart.accts[code]={name:v.trim().slice(0,60),cat:c,added:true,show:true}},1)},
+    catAdd(v){const C=B().chart();let code=Math.max(...Object.keys(C).map(Number))+100;B().mutBB(b=>{b.chart.cats[code]={name:v.trim().slice(0,60),added:true,show:true}},1);tOpen.add(String(code))},
     ia(v){itemAcct=v;r2()},itemAdd(v){B().mutBB(b=>{b.items=b.items||{};b.items[itemAcct]=(b.items[itemAcct]||[]).concat([{name:v.trim().slice(0,80),unit:''}])},1)},
     item(i,k,v){B().mutBB(b=>{const L=(b.items||{})[itemAcct];if(!L||!L[i])return false;L[i][k]=v},1)},itemDel(i){B().mutBB(b=>{b.items[itemAcct].splice(i,1)},1)},
     unitAdd(v){B().mutBB(b=>{b.units=[...new Set((b.units||[]).concat([v.trim()]))]},1)},unitDel(v){B().mutBB(b=>{b.units=(b.units||[]).filter(x=>x!==v)},1)},

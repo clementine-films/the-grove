@@ -1124,3 +1124,15 @@ STILL TO BUILD (agreed, in this order)
 4. Global picker pop-up while typing in Amount/Rate; duplicate a line/group/account to another category.
 5. Expenses rows as plain text that edit on click, only problem tags; rename Check → Needs attention. Financing sheet redesign. Merge toolbar into the stats band; three tag styles.
 6. Category/account adding still uses the browser's prompt box — replace with an in-page field.
+
+## Dec 8 (later) — Koster chart + the rest of the Budget build: BUILT and LIVE
+- **Chart of accounts is Koster's** (42 categories, 562 accounts). `data/budget-items.json` is generated: `categories`, `remap` (old code → Koster), `catOld` (Koster category → old category, for legacy range logic), `sets` (`student` / `short` / `feature` on-lists). Accounts with `grove:1` are ours, added under Koster's categories (modern needs: DIT, media/data/dailies 4010–4012, color/DCP 5720–5725, H&S 2125–2128, festival 6320…). `unsure:1` = code not confirmed from the scan.
+- Groups: ATL 1100–1999, Production 2000–4999, Post 5000–5999, Other 6000+.
+- `GroveBB.K(old)` / `GroveBB.oldOf(new)`; `migrate()` in grove-budget.js remaps a saved production once (`bb.kv=1`): every version's lines, tiers, items, chart overrides, expenses, cost report, cash timing, financing. Cash-flow timing defaults, the NYU layout and hot costs still reason in old codes through `oldOf`.
+- An account is "in use" if it has lines, is switched on, or is in the production type's set (`setup.type`) and not switched off (`show:false`).
+- **Setup → Accounts**: four tabs (ATL / Production / Post / Other) → category → account (on/off, rename) → items; add an item, account or category in place; "Start from" picks the set.
+- **Info marks** (`grove-bbinfo.js`, `GroveBB.info(kind,key,name)`): categories, accounts, column headings, tiers, cost report columns. View → Info dots hides them. Not in prints.
+- **Globals picker**: typing letters in Amount / X / Rate lists matching globals. **Copy to**: row panel (line, person with lines, group with lines) and "Copy lines to…" under an account.
+- **Names asked in the page** (`GroveBB.ask`) — no browser prompts left.
+- Toolbar and stats are one band (`.bb-one`). Expenses: "Needs attention"; ledger rows are plain text, click a row to edit; only problem tags; tag colors are three (problem red, done green, neutral slate). Financing: Type column, aligned figures, + Source in the table, Deferrals with headings, In-kind card removed.
+- STILL OPEN: Arsh to confirm the `unsure` Koster codes; definitions cover categories and ~90 accounts plus common patterns, not all 562.

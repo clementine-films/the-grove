@@ -41,7 +41,7 @@
     const cols=['Budget','Actual','Committed','To complete','Estimated final','Variance'];const F=['bud','act','op','tc','efc','v'];
     const nums=(o,edA)=>F.map(f=>f==='tc'&&edA?`<td style="width:110px"><input class="bb-ci n" data-k="tc.${edA}" value="${money(o.tc)}" ${ed?'':'disabled'} style="${o.typed?'font-weight:900':''}" title="${o.typed?'Typed':'What is left of the budget'}" onchange="GroveBBCost.tc('${edA}',this.value)"></td>`:`<td class="n">${f==='v'?`${par(o.v)}${o.v<-0.004?tag('OVER'):''}`:money(o[f])}</td>`).join('');
     const hz=o=>R.c.hz&&!F.some(f=>Math.abs(o[f])>0.004);
-    const head=`<thead><tr><th style="background:${th};width:70px">Acct #</th><th style="background:${th}">Account</th>${cols.map(c=>`<th style="background:${th};text-align:right">${c}</th>`).join('')}</tr></thead>`;
+    const head=`<thead><tr><th style="background:${th};width:70px">Acct #</th><th style="background:${th}">Account</th>${cols.map(c=>`<th style="background:${th};text-align:right">${c}${B().info('col',c)}</th>`).join('')}</tr></thead>`;
     const totRow=(l,o,cls)=>`<tr class="${cls||'bb-tot'}"><td style="background:${cls?th:ti}"></td><td style="background:${cls?th:ti}">${l}</td>${F.map(f=>`<td class="n" style="background:${cls?th:ti}">${f==='v'?par(o.v):money(o[f])}</td>`).join('')}</tr>`;
     let body='';
     if(lv==='det')body=detHTML(R,th,ti,ed,nums);

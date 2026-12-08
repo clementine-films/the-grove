@@ -109,7 +109,7 @@
 
   function tierHTML(ed){const L=B().LN(),C=B().chart(),X=B().calc(L);const T={Protect:[],Flex:[],Skim:[]};
     for(const c in C)for(const a in C[c].acc){if(!(L.A[a]||[]).length)continue;T[tierOf(a)].push([a,C[c].acc[a].name,(X.acc[a]||{}).t||0])}
-    const col=k=>`<div class="bb-card" style="flex:1;min-width:240px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:220px" ondragover="event.preventDefault()" ondrop="GroveBBCap.dropT('${k}')"><div style="display:flex;justify-content:space-between;align-items:center"><span class="bb-tier ${k}" style="cursor:default;font-size:11px;padding:1px 8px;margin:0">${k.toUpperCase()}</span><b>${money(T[k].reduce((s,x)=>s+x[2],0))}</b></div>
+    const col=k=>`<div class="bb-card" style="flex:1;min-width:240px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:220px" ondragover="event.preventDefault()" ondrop="GroveBBCap.dropT('${k}')"><div style="display:flex;justify-content:space-between;align-items:center"><span class="bb-tier ${k}" style="cursor:default;font-size:11px;padding:1px 8px;margin:0">${k.toUpperCase()}</span>${B().info('col',k)}<b style="margin-left:auto">${money(T[k].reduce((s,x)=>s+x[2],0))}</b></div>
       ${T[k].map(([a,nm,t])=>`<div class="bb-btn s" draggable="${ed}" ondragstart="GroveBBCap.dragT('${a}')" style="display:flex;gap:8px;text-align:left;border-width:1px;cursor:grab;${k==='Skim'?'border-style:dashed':''}"><b>${a}</b><span style="flex:1">${e(nm)}</span><span>${money(t)}</span></div>`).join('')}</div>`;
     return `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:stretch">${col('Protect')}${col('Flex')}${col('Skim')}</div>`}
 
@@ -131,7 +131,7 @@
     keep(id){delete sel[id];B().mutBB(b=>{b.capkeep=Object.assign({},b.capkeep||{},{[id]:1})},1)},unkeep(){B().mutBB(b=>{b.capkeep={}},1)},
     dragT(a){dragA=a},dropT(k){if(!dragA)return;const a=dragA;dragA=null;sel={};B().mutBB(b=>{b.tier=Object.assign({},b.tier||{},{[a]:k})},1)},
     tier(a){B().mutBB(b=>{const o=['Protect','Flex','Skim'];b.tier=b.tier||{};b.tier[a]=o[(o.indexOf(tierOf(a))+1)%3]},1);sel={}},
-    scen(L0){const L=L0||cur();if(!L.length)return;const nm=prompt('Name this scenario','Under cap '+((B().BB().scen||[]).length+1));if(!nm)return;
+    scen(L0,nm){const L=L0||cur();if(!L.length)return;if(!nm){B().ask('Name this scenario','Under cap '+((B().BB().scen||[]).length+1),n=>GroveBBCap.scen(L,n));return}
       B().mutBB(b=>{b.scen=(b.scen||[]).concat([{id:B().nid(),name:nm.slice(0,60),at:Date.now(),v:b.cv,levers:L.map(l=>({id:l.id,kind:l.kind,a:l.a,line:l.line||null,g:l.g||null,from:l.from??null,to:l.to??null,label:l.label}))}])},1);toast('Scenario saved')},
     apply(){const L=cur();if(!L.length&&!sel.fund)return;write(L);sel={};tgt={};opt={};toast('Applied')},
     undo(){const u=undo.pop();if(!u)return;B().mutBB(b=>{b.g=u.g;if(u.cap==null)delete b.setup.cap;else b.setup.cap=u.cap;b.capdone=u.done;if(b.vers.find(v=>v.id===u.v))b.cv=u.v;H().sensPut('bbl~'+u.v,'money',u.L)},1)},

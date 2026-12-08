@@ -237,7 +237,7 @@
     preset(n){const p=PRESETS[n]();setCfg(c=>{c.sel=p.sel.slice();c.hz=false;c.labor=!!p.labor;c.deps=[];if(p.cols)c.cols=p.cols.slice()})},
     narr(k,v){B().mutBB(b=>{b.narr=Object.assign({},b.narr||{});const t=String(v).trim();if(t)b.narr[k]=t;else delete b.narr[k]},1);queue()},
     pkt(id){const p=(B().BB().pkts||[]).find(x=>x.id===id);if(!p)return;setCfg(c=>{Object.assign(c,JSON.parse(JSON.stringify(p.c)))})},
-    pktAdd(){const nm=prompt('Name this packet','');if(!nm)return;const c=cfg();B().mutBB(b=>{b.pkts=(b.pkts||[]).concat([{id:B().nid(),name:nm.slice(0,40),c:{sel:c.sel,hz:c.hz,def:c.def,deps:c.deps,cols:c.cols}}])},1)},
+    pktAdd(nm){if(!nm){B().ask('Name this packet','',n=>GroveBBPrint.pktAdd(n));return}const c=cfg();B().mutBB(b=>{b.pkts=(b.pkts||[]).concat([{id:B().nid(),name:nm.slice(0,40),c:{sel:c.sel,hz:c.hz,def:c.def,deps:c.deps,cols:c.cols}}])},1)},
     go(){if(fmt==='PDF'){const b=document.querySelector('.bbpr .bb-btn.o');if(b){b.textContent='Preparing pages…';b.disabled=true}setTimeout(()=>GrovePrint.print(src).then(()=>B().render2(),()=>B().render2()),30);return}const {T,file}=tablesOf();if(!T.length)return;
       if(fmt==='CSV'){if(T.length===1)dl(file+'.csv',new Blob([csvOf(T[0].rows)],{type:'text/csv'}));else dl(file+'.zip',zip(T.map((t,i)=>({name:`${String(i+1).padStart(2,'0')} ${t.nm.replace(/[\\/:*?"<>|]/g,' ')}.csv`,text:csvOf(t.rows)}))))}
       else dl(file+'.xlsx',xlsx(T))},xlsx,tablesOf};

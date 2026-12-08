@@ -184,7 +184,12 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bd5103;margin-left:7px;vertical-align:middle}
 .bb-ico{display:inline-flex;gap:4px;align-items:center;position:relative}
 .bb-ico .tip{display:none;position:absolute;left:0;top:20px;z-index:20;background:#111;color:#fff;padding:6px 9px;font-size:12px;white-space:nowrap;line-height:1.6}
-.bb-ico:hover .tip{display:block}
+.bb-ico:hover .tip,.bb-ico:focus .tip{display:block}
+.bb-i{margin-left:7px;cursor:help;vertical-align:middle;outline:0}.bb-i>i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border:1.3px solid currentColor;border-radius:50%;font:italic 700 10px Georgia,serif;line-height:1}
+.bb-i .tip{white-space:normal;width:270px;font:400 12.5px/1.5 Helvetica,Arial,sans-serif;text-transform:none;letter-spacing:0;text-align:left;color:#fff}
+.bb-one{background:#fff;border:1px solid #ddd6c9}.bb-one>.bb-bar{padding:9px 14px;border-bottom:1px solid #ddd6c9}.bb-one>.bb-stats{border:0;margin:0}
+.bb-gp{position:fixed;z-index:60;background:#fff;border:1.5px solid #111;max-height:230px;overflow:auto;min-width:250px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.bb-gp button{display:flex;gap:10px;width:100%;border:0;background:#fff;padding:6px 10px;font:inherit;text-align:left;cursor:pointer;color:#111}.bb-gp button:hover{background:#f3efe7}.bb-gp b{min-width:58px}.bb-gp span:last-child{margin-left:auto;font-weight:700}
+.bb-ask{position:fixed;inset:0;z-index:90;background:rgba(17,17,17,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:22vh}.bb-ask>div{background:#fff;border:1.5px solid #111;padding:16px;width:360px;display:flex;flex-direction:column;gap:10px}
 .bb-plus{position:absolute;left:-11px;bottom:-11px;width:20px;height:20px;border-radius:50%;background:#bd5103;color:#fff;border:0;font:900 14px Lato,sans-serif;line-height:1;cursor:pointer;display:none;z-index:6;padding:0}
 .bb-t tr:hover>td:first-child .bb-plus,.bb-t thead tr:hover .bb-plus{display:block}
 .bb-grip{cursor:grab;user-select:none;font-size:12px}
@@ -316,26 +321,30 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 
   function budgetHTML(){const X=calc();const C=chart();if(lvl!=='top'&&!C[cur])lvl='top';if(lvl==='acct'&&!acctOf(curA))lvl=C[cur]?'cat':'top';
     const body=lvl==='top'?topHTML(X,C):lvl==='cat'?catHTML(X,C):acctHTML(X);
-    return `${barHTML()}${statsHTML(X)}${cmp?cmpHTML():''}<div class="bb-wrap"><div class="l">${body}</div>${panel?sideHTML():''}</div>`}
+    return `<div class="bb-one">${barHTML()}${statsHTML(X)}</div>${cmp?cmpHTML():''}<div class="bb-wrap"><div class="l">${body}</div>${panel?sideHTML():''}</div>`}
 
+  const info=(k,key,name)=>{if(view.noinfo||!window.GroveBBInfo)return '';const t=GroveBBInfo.get(k,key,name);return t?`<span class="bb-ico bb-i" tabindex="0" onclick="event.stopPropagation()"><i>i</i><span class="tip">${e(t)}</span></span>`:''};
+  function ask(label,def,cb){const old=document.querySelector('.bb-ask');if(old)old.remove();const w=document.createElement('div');w.className='bb-ask';w.innerHTML=`<div><b>${e(label)}</b><input class="bb-fld" style="width:100%" value="${e(def||'')}"><div style="display:flex;gap:8px;justify-content:flex-end"><button class="bb-btn s" data-x="0">Cancel</button><button class="bb-btn s o" data-x="1">Add</button></div></div>`;
+    const i=w.querySelector('input');const done=ok=>{const v=i.value.trim();w.remove();if(ok&&v)cb(v)};w.addEventListener('click',ev=>{if(ev.target===w)done(false);const x=ev.target.dataset&&ev.target.dataset.x;if(x!=null)done(x==='1')});
+    i.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')done(true);if(ev.key==='Escape')done(false)});document.body.appendChild(w);i.focus();i.select()}
   function plus(where,arg){return canEdit()&&!locked()?`<button class="bb-plus" aria-label="Add here" onclick="event.stopPropagation();GroveBB.add('${where}','${arg}',event)">+</button>`:''}
-  function topHTML(X,C){const L=LN(),th=theme(),ti=tint(th);let h=`<div class="bb-card" style="overflow:visible"><table class="bb-t bb-nav ${view.nofr?'bb-nofr':''}"><thead><tr><th style="background:${th};width:80px">Acct #</th><th style="background:${th}">Account</th><th class="n" style="background:${th};text-align:right">Fringes</th><th style="background:${th};text-align:right">Total</th></tr></thead><tbody>`;
+  function topHTML(X,C){const L=LN(),th=theme(),ti=tint(th);let h=`<div class="bb-card" style="overflow:visible"><table class="bb-t bb-nav ${view.nofr?'bb-nofr':''}"><thead><tr><th style="background:${th};width:80px">Acct #</th><th style="background:${th}">Account</th><th class="n" style="background:${th};text-align:right">Fringes${info('col','Fringes')}</th><th style="background:${th};text-align:right">Total</th></tr></thead><tbody>`;
     for(const [k,label,lo,hi] of GROUPS){const cats=Object.keys(C).filter(c=>+c>=lo&&+c<=hi&&catInUse(c,C,L));if(!cats.length&&k!=='atl')continue;
-      h+=`<tr class="bb-gh"><td colspan="4" style="background:${th}">${label}</td></tr>`;
+      h+=`<tr class="bb-gh"><td colspan="4" style="background:${th}">${label}${k==='atl'?info('col','Above the line'):k==='prod'?info('col','Below the line'):''}</td></tr>`;
       for(const c of cats){const x=C[c];const sd=Object.values(x.acc).some(ac=>(L.A[ac.code]||[]).some(r=>usesG(r,'SD')));
-        h+=`<tr class="${hl&&Object.values(x.acc).some(ac=>(L.A[ac.code]||[]).some(r=>usesG(r,hl)))?'bb-hl':''}"><td style="font-weight:900">${plus('cat',c)}<a onclick="GroveBB.lvl('cat','${c}')">${c}</a></td><td><a style="font-weight:700" onclick="GroveBB.lvl('cat','${c}')">${e(x.name)}</a>${X.defCat[c]?`<span class="bb-chip">Deferred ${money(X.defCat[c])}</span>`:''}${X.unpCat[c]?`<span class="bb-chip">${X.unpCat[c]} unpriced</span>`:''}</td><td class="n">${X.cat[c].fr?money(X.cat[c].fr):''}</td><td class="n" style="font-weight:700">${money(X.cat[c].t)}</td></tr>`}
+        h+=`<tr class="${hl&&Object.values(x.acc).some(ac=>(L.A[ac.code]||[]).some(r=>usesG(r,hl)))?'bb-hl':''}"><td style="font-weight:900">${plus('cat',c)}<a onclick="GroveBB.lvl('cat','${c}')">${c}</a></td><td><a style="font-weight:700" onclick="GroveBB.lvl('cat','${c}')">${e(x.name)}</a>${info('cat',c)}${X.defCat[c]?`<span class="bb-chip">Deferred ${money(X.defCat[c])}</span>`:''}${X.unpCat[c]?`<span class="bb-chip">${X.unpCat[c]} unpriced</span>`:''}</td><td class="n">${X.cat[c].fr?money(X.cat[c].fr):''}</td><td class="n" style="font-weight:700">${money(X.cat[c].t)}</td></tr>`}
       h+=`<tr class="bb-tot"><td style="background:${ti}"></td><td style="background:${ti}">Total ${label.toLowerCase().replace(/\b\w/g,m=>m.toUpperCase()).replace('The','the')}</td><td style="background:${ti}"></td><td class="n" style="background:${ti}">${money(X.grp[k])}</td></tr>`}
     const T=(l,v,f)=>`<tr class="bb-tot"><td style="background:${ti}"></td><td style="background:${ti}">${l}</td><td class="n" style="background:${ti}">${f||''}</td><td class="n" style="background:${ti}">${v}</td></tr>`;
-    h+=T('Total Below the Line',money(X.btl))+T('Total Above &amp; Below the Line',money(X.ab))+T(`Contingency ${pctS(X.contPct)}`,money(X.cont))+X.cc.map(c=>T(`${e(c.name)} ${pctS(c.pct)}`,money(c.amt))).join('');
+    h+=T('Total Below the Line',money(X.btl))+T('Total Above &amp; Below the Line',money(X.ab))+T(`Contingency ${pctS(X.contPct)}${info('col','Contingency')}`,money(X.cont))+X.cc.map(c=>T(`${e(c.name)} ${pctS(c.pct)}`,money(c.amt))).join('');
     h+=`<tr class="bb-grand"><td style="background:${th}"></td><td style="background:${th}">Grand Total</td><td class="n" style="background:${th}">${money(X.fr)}</td><td class="n" style="background:${th}">${money(X.total)}</td></tr>`;
     if(X.deferred)h+=`<tr><td></td><td style="font-weight:700">Deferred · not in total</td><td></td><td class="n" style="font-weight:700">${money(X.deferred)}</td></tr>`;
     const hid=Object.keys(C).filter(c=>!catInUse(c,C,L)).length;
     h+=`</tbody></table></div>`;if(hid&&canEdit())h+=`<div><button class="bb-btn s" onclick="GroveBB.pop('showcat',event)">+ Category · ${hid} empty, hidden</button>${menu&&menu.at==='showcat'?menu.html:''}</div>`;
     return h}
   function catHTML(X,C){const L=LN(),th=theme(),ti=tint(th),c=cur,x=C[c];const acc=Object.values(x.acc).filter(a=>inUse(a.code,L,a));
-    let h=`<h1 class="bb-h1">${e(x.name)} <span>${c}</span></h1><div class="bb-card" style="overflow:visible"><table class="bb-t bb-nav ${view.nofr?'bb-nofr':''}"><thead><tr><th style="background:${th};width:80px">${plus('acct0',c)}Acct #</th><th style="background:${th}">Account</th><th style="background:${th};text-align:right">Fringes</th><th style="background:${th};text-align:right">Total</th></tr></thead><tbody>`;
+    let h=`<h1 class="bb-h1">${e(x.name)} <span>${c}</span>${info('cat',c)}</h1><div class="bb-card" style="overflow:visible"><table class="bb-t bb-nav ${view.nofr?'bb-nofr':''}"><thead><tr><th style="background:${th};width:80px">${plus('acct0',c)}Acct #</th><th style="background:${th}">Account</th><th style="background:${th};text-align:right">Fringes</th><th style="background:${th};text-align:right">Total</th></tr></thead><tbody>`;
     for(const a of acc){const A=X.acc[a.code]||{t:0,fr:0};
-      h+=`<tr class="${hl&&(L.A[a.code]||[]).some(r=>usesG(r,hl))?'bb-hl':''}"><td style="font-weight:900">${plus('acct',a.code)}<a onclick="GroveBB.lvl('acct','${a.code}')">${a.code}</a></td><td><a style="font-weight:700" onclick="GroveBB.lvl('acct','${a.code}')">${e(a.name)}</a>${A.def?`<span class="bb-tag" style="background:${TAGC.DEFERRED}">DEFERRED</span>`:''}${A.unp?`<span class="bb-chip">${A.unp} unpriced</span>`:''}</td><td class="n">${A.fr?money(A.fr):''}</td><td class="n" style="font-weight:700">${money(A.t)}</td></tr>`}
+      h+=`<tr class="${hl&&(L.A[a.code]||[]).some(r=>usesG(r,hl))?'bb-hl':''}"><td style="font-weight:900">${plus('acct',a.code)}<a onclick="GroveBB.lvl('acct','${a.code}')">${a.code}</a></td><td><a style="font-weight:700" onclick="GroveBB.lvl('acct','${a.code}')">${e(a.name)}</a>${info('acct',a.code,a.name)}${A.def?`<span class="bb-tag" style="background:${TAGC.DEFERRED}">DEFERRED</span>`:''}${A.unp?`<span class="bb-chip">${A.unp} unpriced</span>`:''}</td><td class="n">${A.fr?money(A.fr):''}</td><td class="n" style="font-weight:700">${money(A.t)}</td></tr>`}
     if(!acc.length)h+=`<tr><td colspan="4" style="padding:16px 10px;font-weight:700"></td></tr>`;
     h+=`<tr class="bb-tot"><td colspan="3" style="background:${ti}">Total ${e(x.name)}</td><td class="n" style="background:${ti}">${money(X.cat[c].t)}</td></tr>`;
     if(X.defCat[c])h+=`<tr><td colspan="3" style="font-weight:700">Deferred · not in total</td><td class="n" style="font-weight:700">${money(X.defCat[c])}</td></tr>`;
@@ -347,7 +356,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     // Amount, X and Rate can be typed as a formula (SD, RW*2…); the field shows the number it works out to, the formula only while editing
     const inp=(r,f,v,cls,ph)=>{const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const shown=fx?fxShow(f,ev(v,g)):v;
       return `<input class="bb-ci ${cls||''}" data-k="${r.id}.${f}" value="${e(shown??'')}" ${fx?`data-f="${e(v)}" data-v="${e(shown??'')}" onfocus="this.value=this.dataset.f" onblur="if(this.dataset.v!=null&&this.value===this.dataset.f)this.value=this.dataset.v"`:''} ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} oninput="GroveBB.cell('${r.id}','${f}',this.value)" onchange="GroveBB.cell('${r.id}','${f}',this.value,1)">`};
-    let h=`<h1 class="bb-h1">${e(ac.name)} <span>${a}</span></h1><div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${cols.map((c,i)=>`<th style="background:${th};${['Amount','X','Rate','Subtotal','Total','Fringe %'].includes(c)?'text-align:right':''}">${i===0?plus('line',''):''}${c}</th>`).join('')}</tr></thead><tbody>`;
+    let h=`<h1 class="bb-h1">${e(ac.name)} <span>${a}</span>${info('acct',a,ac.name)}</h1><div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${cols.map((c,i)=>`<th style="background:${th};${['Amount','X','Rate','Subtotal','Total','Fringe %'].includes(c)?'text-align:right':''}">${i===0?plus('line',''):''}${c}${c?info('col',c):''}</th>`).join('')}</tr></thead><tbody>`;
     const nc=cols.length;const shut=new Set(BB().shut||[]);let inShut=null;
     for(const r of rows){const R=X.rows[r.id]||{};
       if(r.k==='person'||r.k==='group'){inShut=shut.has(r.id)?r.id:null;const sum=rows.filter(z=>(r.k==='person'?z.pr===r.id:X.rows[z.id]&&X.rows[z.id].grp===r.id)).reduce((s,z)=>s+((X.rows[z.id]||{}).t||0),0);
@@ -366,7 +375,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(addAt&&addAt.acct===a)h+=`<tr><td colspan="${nc}" style="padding:0;border:0">${addPopHTML(ac,rows)}</td></tr>`;
     h+=`<tr class="bb-tot"><td colspan="${nc-2}" style="background:${ti}">Total ${e(ac.name)}</td><td class="n" style="background:${ti}">${money((X.acc[a]||{}).t)}</td><td style="background:${ti}"></td></tr>`;
     if((X.acc[a]||{}).def)h+=`<tr><td colspan="${nc-2}" style="font-weight:700">Deferred · not in total</td><td class="n" style="font-weight:700">${money(X.acc[a].def)}</td><td></td></tr>`;
-    h+=`</tbody></table></div>`;return h}
+    h+=`</tbody></table></div>`;if(rows.length&&ed)h+=`<div><select class="bb-fld" aria-label="Copy this account's lines to" onchange="GroveBB.copyAcct(this.value);this.value=''"><option value="">Copy lines to…</option>${acctOptsAll(chart(),L)}</select></div>`;return h}
 
   // ---------- the "+" pop-up at detail level: built-in items (or a person's phases), new item, group
   function people(){const h=H(),out=[];try{for(const r of h.all('pp')){const d=r.d||{};if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',kind:'crew',union:d.union||''}))}
@@ -460,6 +469,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 
   // ---------- pop-ups (assumptions, view, row menu, show hidden)
   function popAt(at,html,ev){menu={at,html:`<div class="bb-pop" style="${at==='bar'?'right:0;top:34px':at.startsWith('row:')?'right:0;top:24px':'left:0;top:30px'}" onclick="event.stopPropagation()">${html}</div>`};rerender()}
+  function acctOptsAll(C,L){return Object.values(C).map(c=>{const A=Object.values(c.acc).filter(a=>inUse(a.code,L,a));return A.length?`<optgroup label="${c.code} ${e(c.name)}">${A.map(a=>`<option value="${a.code}">${a.code} ${e(a.name)}</option>`).join('')}</optgroup>`:''}).join('')}
+  function copyRows(src,to){const map={};const out=src.map(r=>{const n=clone(r);n.id=nid();map[r.id]=n.id;return n});out.forEach(n=>{if(n.pr)n.pr=map[n.pr]||''});mutL(L=>{L.A[to]=(L.A[to]||[]).concat(out)},1);const ac=acctOf(to);toast(`Copied to ${to} ${ac?ac.name:''}`)}
   function pop(k,ev){if(ev)ev.stopPropagation();if(menu&&menu.k===k){menu=null;rerender();return}const b=BB(),C=chart(),L=LN();
     if(k==='as'){const ag=(AGS.find(a=>a[0]===agreement())||[,''])[1];popAt('bar',`<h4>Assumptions</h4><div class="bb-f" style="line-height:1.9">
       <div><span class="bb-lbl">Shoot places</span> ${e(places().map(p=>[p.city,p.state||p.country].filter(Boolean).join(', ')).join(' · ')||'—')}</div>
@@ -477,6 +488,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         ${r.k==='line'?`<div class="bb-lbl" style="margin-top:8px">Vendor</div><input class="bb-fld" style="width:100%" list="bbVendL" value="${e(r.vn||'')}" placeholder="None" onchange="GroveBB.cell('${id}','vn',this.value.trim(),1)"><datalist id="bbVendL">${vendorNames().map(v=>`<option value="${e(v)}">`).join('')}</datalist>
           <div class="bb-lbl" style="margin-top:8px">Pays</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','py',this.value,1)"><option value="">${(()=>{const t=r.vn&&vendTerms(r.vn);return t&&t.pays?'Vendor terms · '+((PAYS.find(p=>p[0]===t.pays)||[,''])[1]):r.vn?'At booking · terms not known':'Account timing'})()}</option>${PAYS.map(([k,l])=>`<option value="${k}" ${r.py===k?'selected':''}>${l}</option>`).join('')}</select>
           <div class="bb-lbl" style="margin-top:8px">Basis</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','bs',this.value,1)"><option value="">${basis(Object.assign({},r,{bs:''}),calc().rows[r.id])}</option>${BASES.map(k=>`<option ${r.bs===k?'selected':''}>${k}</option>`).join('')}</select>`:''}
+        <div class="bb-lbl" style="margin-top:8px">Copy to</div><select class="bb-fld" style="width:100%" onchange="GroveBB.copyRow('${id}',this.value)"><option value="">Account…</option>${acctOptsAll(C,L)}</select>
         <div class="ft"><button class="bb-btn s" onclick="GroveBB.del('${id}')">Delete</button></div>`)}
     menu.k=k}
 
@@ -502,11 +514,14 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     py(v){mutBB(b=>{const n=+v;if(!n||n<2000||n>2100)return false;b.setup.py=n},1)},
     view(k,on){view[k]=on;try{localStorage.setItem('g.bbview',JSON.stringify(view))}catch(x){}menu=null;api.pop('view')},
     pop,
-    ver(v){if(v==='+'){const nm=prompt('Name this version','Prelim v'+(BB().vers.length+1));if(!nm){render2();return}
+    ver(v,nm){if(v==='+'&&!nm){render2();ask('Name this version','Prelim v'+(BB().vers.length+1),n=>api.ver('+',n));return}if(v==='+'){
         mutBB(b=>{const id='v'+nid();const L=LN(b.cv);b.vers.push({id,name:nm.slice(0,60),at:Date.now()});H().sensPut('bbl~'+id,'money',L);b.cv=id},1);return}
       mutBB(b=>{b.cv=v},1)},
     lock(){mutBB(b=>{const x=b.vers.find(z=>z.id===b.cv);if(x)x.locked=!x.locked},1)},
     cmp(){cmp=cmp?null:((BB().vers.find(v=>v.id!==BB().cv)||{}).id||'none');render2()},cmpWith(v){cmp=v;render2()},
+    copyRow(id,to){if(!to)return;const rows=LN().A[curA]||[];const i=rows.findIndex(r=>r.id===id);if(i<0)return;const r=rows[i];let src=[r];
+      if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group'){for(let j=i+1;j<rows.length&&rows[j].k==='line'&&!rows[j].pr;j++)src.push(rows[j])}menu=null;copyRows(src,to)},
+    copyAcct(to){if(!to)return;menu=null;copyRows(LN().A[curA]||[],to)},info,ask,
     unshow(c){mutBB(b=>{const a=b.chart.accts[c]||{};if(a.added)delete b.chart.accts[c];else b.chart.accts[c]=Object.assign({},a,{show:false})},1);lvl='cat';render2()},
     show(k,c){mutBB(b=>{if(k==='cat'){b.chart.cats[c]=Object.assign({},b.chart.cats[c],{show:true,hide:false})}else b.chart.accts[c]=Object.assign({},b.chart.accts[c],{show:true,hide:false})},1);menu=null},
     cell(id,f,v,commit){const L=LN(),rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return;
@@ -525,9 +540,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     add(where,arg,ev){if(where==='cat'||where==='acct'||where==='acct0'){menu=null;if(where==='cat'){popAt('showcat',`<button class="it" onclick="GroveBB.addCat('${arg}')"><b>Category</b></button><button class="it" onclick="GroveBB.addAcct('${arg}',1)"><b>Account</b></button>`);menu.k='showcat';return}
         api.addAcct(arg,0);return}
       const ac=acctOf(curA);addAt={acct:curA,after:arg,pick:[],q:'',person:null,unpaid:false};render2();setTimeout(()=>{const i=document.querySelector('[data-k="bbpq"],[data-k="bbnew"]');if(i)i.focus()},20)},
-    addCat(after){const b=BB(),C=chart();let code=+after+100;while(C[code])code+=10;const nm=prompt('Category name','');if(!nm)return;mutBB(b=>{b.chart.cats[code]={name:nm.slice(0,60),added:true,show:true}},1);menu=null},
-    addAcct(after,top){const C=chart();const cat=top?after:(acctOf(after)||{}).cat||after;const used=Object.keys(C[cat].acc).map(Number);let code=top?Math.max(...used.concat(+cat))+1:+after+1;while(used.includes(code))code++;
-      const nm=prompt('Account name','');if(!nm)return;mutBB(b=>{b.chart.accts[code]={name:nm.slice(0,60),cat,added:true,show:true}},1);menu=null;if(top){lvl='cat';cur=cat}},
+    addCat(after,nm){const b=BB(),C=chart();const gr=GROUPS.find(g=>+after>=g[2]&&+after<=g[3])||GROUPS[3];let code=+after+100;while(C[code]&&code+100<=gr[3])code+=100;while(C[code])code+=10;if(!nm){menu=null;ask('Category name','',n=>api.addCat(after,n));return}mutBB(b=>{b.chart.cats[code]={name:nm.slice(0,60),added:true,show:true}},1);menu=null},
+    addAcct(after,top,nm){const C=chart();const cat=top?after:(acctOf(after)||{}).cat||after;const used=Object.keys(C[cat].acc).map(Number);let code=top?Math.max(...used.concat(+cat))+1:+after+1;while(used.includes(code))code++;
+      if(!nm){menu=null;ask('Account name','',n=>api.addAcct(after,top,n));return}mutBB(b=>{b.chart.accts[code]={name:nm.slice(0,60),cat,added:true,show:true}},1);menu=null;if(top){lvl='cat';cur=cat}},
     addQ(v,isNew){addAt.q=v;api._q=v;render2()},_q:'',
     addWho(pid,typed){const P=people();const p=pid?P.find(x=>x.id===pid):{id:'',name:typed||'',role:typed||'',kind:'crew'};const ac=acctOf(curA);const L=LN();const ex=(L.A[curA]||[]).find(r=>r.k==='person'&&pid&&r.pid===pid);
       addAt.person=p;addAt.block=ex?ex.id:null;addAt.pick=[];addAt.unpaid=false;render2()},
@@ -535,7 +550,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     addAll(on){const ac=acctOf(curA);if(isLabor(ac)){const L=LN();const have=new Set((L.A[curA]||[]).filter(r=>r.pr&&r.pr===addAt.block).map(r=>r.ph));addAt.pick=on?phOf(ac).filter(x=>!have.has(x)):[]}
       else{const sch=school();const spec=sch&&ITEMS.productionSpecifics[sch]&&ITEMS.productionSpecifics[sch][curA]||[];addAt.pick=on?(ac.items||[]).concat(BB().items[curA]||[]).concat(spec).map(x=>x.name):[]}render2()},
     addPaid(u){addAt.unpaid=u;render2()},addCancel(){addAt=null;render2()},
-    addGroup(){const nm=(addAt.q||'').trim()||prompt('Group name','');if(!nm)return;mutL(L=>{const rows=L.A[curA]=L.A[curA]||[];const i=rows.findIndex(x=>x.id===addAt.after);rows.splice(i+1,0,{id:nid(),k:'group',d:nm});addAt=null},1)},
+    addGroup(nm){nm=nm||(addAt.q||'').trim();if(!nm){ask('Group name','',n=>api.addGroup(n));return}mutL(L=>{const rows=L.A[curA]=L.A[curA]||[];const i=rows.findIndex(x=>x.id===addAt.after);rows.splice(i+1,0,{id:nid(),k:'group',d:nm});addAt=null},1)},
     addGo(){const ac=acctOf(curA);const st=addAt;if(!st)return;const g=G();
       mutL(L=>{const rows=L.A[curA]=L.A[curA]||[];let i=st.after?rows.findIndex(x=>x.id===st.after):-1;const ins=[];
         if(isLabor(ac)){const p=st.person;const nyu=school()==='NYU';const castA=ac.labor==='cast';const sagM=castA&&agreement()&&/SAG-AFTRA Member/i.test(p.union||'');let blk=st.block;
@@ -577,5 +592,14 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();selI=Math.max(0,Math.min(R.length-1,selI+(ev.key==='ArrowDown'?1:-1)));markSel()}
     else if(ev.key==='Enter'&&R[selI]){ev.preventDefault();const a=R[selI].querySelector('a[onclick]');selI=0;a.click();setTimeout(markSel,30)}});
   window.GroveBB=api;
+  // ---------- globals picker: start typing a name or code in Amount, X or Rate
+  let gp=null;const gpOff=()=>{if(gp){gp.remove();gp=null}};
+  document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.k||!/\.(a|x|r)$/.test(t.dataset.k)||!t.closest('.bb-t')||tab!=='Budget'){return}
+    const m=/[A-Za-z_][A-Za-z0-9_ ]*$/.exec(t.value);gpOff();if(!m)return;const q=m[0].trim().toLowerCase();if(!q)return;const g=G();
+    const L=gDefs().flatMap(d=>d.rows).filter(r=>r[0].toLowerCase().startsWith(q)||String(r[1]).toLowerCase().includes(q)).slice(0,12);if(!L.length||(L.length===1&&L[0][0].toLowerCase()===q))return;
+    gp=document.createElement('div');gp.className='bb-gp';gp.innerHTML=L.map(r=>`<button data-c="${r[0]}"><b>${r[0]}</b><span>${e(r[1])}</span><span>${g[r[0]]==null?'':+g[r[0]]}</span></button>`).join('');
+    const b=t.getBoundingClientRect();gp.style.left=Math.min(b.left,window.innerWidth-270)+'px';gp.style.top=(b.bottom+2)+'px';document.body.appendChild(gp);
+    const key=t.dataset.k,val=t.value;gp.addEventListener('mousedown',e2=>{const bt=e2.target.closest('button');if(!bt)return;e2.preventDefault();const el=document.querySelector('.bb-t [data-k="'+key+'"]')||t;el.value=val.slice(0,m.index)+bt.dataset.c;gpOff();el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))})});
+  document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.k&&/\.(a|x|r)$/.test(a.dataset.k)))gpOff()},160));document.addEventListener('scroll',gpOff,true);
   load();
 })();
