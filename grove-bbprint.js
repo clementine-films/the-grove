@@ -7,15 +7,15 @@
   'use strict';
   const B=()=>window.GroveBB,X_=()=>window.GroveBBX;const H=()=>window.GroveBoard&&GroveBoard.handle();
   const e=t=>B().e(t),money=n=>B().money(n),num=v=>B().num(v);const r2=n=>Math.round(n*100)/100;
-  const BUD=[['top','Topsheet'],['det','Account Detail'],['narr','Budget Narrative'],['nyu','NYU Production Review Budget'],['catsum','Category Summary'],['cover','Cover'],['info','Budget Info'],['coa','Chart of Accounts'],['tags','Tag Totals'],['notes','Notes'],['cmp','Budget Comparison'],['setup','Setup · Globals, Fringes, Units']];
+  const BUD=[['cover','Cover'],['top','Topsheet'],['acc','Accounts'],['det','Accounts with Detail'],['nyu','NYU Production Review Budget'],['catsum','Category Summary'],['info','Budget Info'],['coa','Chart of Accounts'],['tags','Tag Totals'],['notes','Notes'],['cmp','Budget Comparison'],['setup','Setup · Globals, Fringes, Units']];
   const TRK=[['cost','Cost Report'],['cash','Cash Flow'],['fin','Financing'],['hot','Daily Hot Costs'],['exp','Expenses'],['petty','Petty Cash']];
   const NAME=Object.fromEntries(BUD.concat(TRK));
   // nine presets (agreed Dec 7). $0 lines show in every preset unless she hides them. Production Approval uses the NYU
   // layout on NYU productions (labeled "NYU Production Review"); elsewhere the Movie Magic layout.
   const isNYU=()=>B().school()==='NYU';
   const PRESETS={Investors:()=>({sel:['cover','top','cash','fin']}),
-    'Production Approval':()=>isNYU()?{sel:['nyu','narr']}:{sel:['cover','top','det','narr']},
-    'Grant Applications':()=>({sel:['cover','top','narr','fin']}),
+    'Production Approval':()=>isNYU()?{sel:['nyu']}:{sel:['cover','top','det']},
+    'Grant Applications':()=>({sel:['cover','top','acc','fin']}),
     'Department Heads':()=>({sel:['det'],cols:['a','u','x','r','s']}),
     'Payroll Service':()=>({sel:['det','setup'],labor:true,cols:['a','u','x','r','s','f']}),
     'Union Signatory':()=>({sel:['cover','info','top','det','setup']}),
@@ -36,7 +36,7 @@
 .bbp tr.gt td{background:var(--bbth,#3c4650);color:#fff;font-weight:900}h3.bbp{font:600 14px "EB Garamond",serif;margin:8px 0 4px}.bbp .tg{display:inline-block;font-size:7.5px;font-weight:900;color:#fff;padding:0 4px;margin-left:4px}
 .bbp-cover{display:flex;flex-direction:column;justify-content:center;height:100%;gap:10px;padding:0 .6in}.bbp-cover h1{font:600 44px "EB Garamond",serif;margin:0}.bbp-cover .s{font:700 14px Lato,sans-serif}
 .bbpr{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}.bbpr .pv{background:#e9e3d8;padding:14px;max-height:calc(100vh - 210px);overflow:auto;--z:.72;display:flex;flex-direction:column;gap:12px;align-items:center}
-.bbpr .pv .pgw{flex:none;margin:0}
+.bbpr .pv .pgw{flex:none;margin:0;box-shadow:0 4px 14px rgba(0,0,0,.2);background:#fff;overflow:hidden;position:relative}.bbpr .pv .pgw>*{transform:scale(var(--z));transform-origin:0 0;zoom:1!important;margin:0!important;box-shadow:none!important;position:absolute;left:0;top:0}
 .bbpr .opt label{display:flex;gap:8px;align-items:center;padding:3px 0;font-weight:700;cursor:pointer}.bbpr .chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 14px 12px}.bbpr .chips button{font:700 12px Lato,sans-serif;border:1.5px solid #111;background:#fff;padding:4px 9px;cursor:pointer}.bbpr .chips button.on{background:#111;color:#fff}`;
   function addCss(){if(document.getElementById('bbpCss'))return;const s=document.createElement('style');s.id='bbpCss';s.textContent=css;document.head.appendChild(s)}
 
@@ -45,35 +45,49 @@
   function sub(c){const b=B().BB(),g=B().G();const v=b.vers.find(x=>x.id===c.v)||{};const ty={short:'Short',student:'Student Short',feature:'Feature',custom:'Custom'}[b.setup.type]||'';
     const pl=((H().doc||{}).places||[]).map(p=>p.city||p.state||p.country).filter(Boolean).join(' · ');return [v.name,ty,g.SD?g.SD+' shoot days':'',pl].filter(Boolean).join(' · ')}
   const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  const hd=(c,name)=>`<div class="prhd"><h1>${e(title())}</h1><span class="s">${e(name)}</span><span class="s">${e(sub(c))}</span><span class="d">${today()}</span></div>`;
+  const TRKN=new Set(['Cost Report','Cash Flow','Financing','Expenses','Petty Cash','Topsheet','Accounts','Account Detail','Budget Comparison','Category Summary','Chart of Accounts','Tag Totals','Notes','Budget Info','Setup']);
+  function who(c){const out=[];try{const P=B().people();const nm=re=>[...new Set(P.filter(p=>re.test(p.role||'')&&p.name).map(p=>p.name))];
+      if(c.hdir){const d=nm(/^director$/i);if(d.length)out.push('Directed by '+d.join(', '))}if(c.hprod){const d=nm(/^producer$/i);if(d.length)out.push('Produced by '+d.join(', '))}}catch(z){}
+    if(c.hco)out.push(c.hco);return out}
+  const verName=c=>((B().BB().vers.find(x=>x.id===c.v)||{}).name||'');
+  const hd=(c,name)=>`<div class="prhd"><h1>${e(title())}</h1>${who(c).map(w=>`<span class="s">${e(w)}</span>`).join('')}${c.hpk?`<span class="s">${e(c.hpk)}</span>`:''}${name&&!TRKN.has(name)?`<span class="s">${e(name)}</span>`:''}<span class="d">${e(verName(c))}${verName(c)?' · ':''}${today()}</span></div>`;
   const sec=(o,inner)=>`<section class="prpage ${o} bbp">${inner}</section>`;
   const tagsH=T=>(T||[]).map(t=>`<span class="tg" style="background:${B().TAGC[t]||'#3c4650'}">${e(t)}</span>`).join('');
   const deps=c=>c.deps&&c.deps.length?c.deps:null;
   function topsheet(c){const X=B().calc(B().LN(c.v)),C=B().chart(),L=B().LN(c.v);const pgc=c.sel.includes('det');const G=[['ABOVE THE LINE',1100,1999,'Total Above-the-Line'],['PRODUCTION',2000,3999,'Total Production'],['POST PRODUCTION',4000,4999,'Total Post Production'],['OTHER COSTS',5000,9999,'Total Other']];
     let r='';for(const [l,lo,hi,t] of G){const ks=Object.keys(X.cat).filter(k=>+k>=lo&&+k<=hi&&(X.cat[k].t||(!c.hz&&Object.values(C[k].acc).some(a=>(L.A[a.code]||[]).length))));if(!ks.length)continue;
-      r+=`<tr class="g"><td colspan="4">${l}</td></tr>`+ks.map(k=>`<tr><td style="font-weight:900;width:60px">${k}</td><td>${e(C[k].name)}</td>${pgc?`<td class="n pdfonly" style="width:40px"><span data-pgof="cat${k}"></span></td>`:''}<td class="n">${X.cat[k].fr?money(X.cat[k].fr):''}</td><td class="n">${money(X.cat[k].t)}</td></tr>`).join('')+`<tr class="t"><td></td><td>${t}</td>${pgc?'<td class="pdfonly"></td>':''}<td></td><td class="n">${money(ks.reduce((s,k)=>s+X.cat[k].t,0))}</td></tr>`}
-    const T=(l,v)=>`<tr class="t"><td></td><td>${l}</td>${pgc?'<td class="pdfonly"></td>':''}<td></td><td class="n">${money(v)}</td></tr>`;
-    r+=T('Total Above-the-Line',X.atl)+T('Total Below-the-Line',X.btl)+T('Total Above &amp; Below the Line',X.ab)+T(`Contingency ${B().pctS(X.contPct)}`,X.cont)+X.cc.map(z=>T(`${e(z.name)} ${B().pctS(z.pct)}`,z.amt)).join('')+`<tr class="gt"><td></td><td>Grand Total</td>${pgc?'<td class="pdfonly"></td>':''}<td class="n">${money(X.fr)}</td><td class="n">${money(X.total)}</td></tr>`;
-    if(c.def&&X.deferred)r+=`<tr><td></td><td style="font-weight:700">Deferred · not in total</td>${pgc?'<td class="pdfonly"></td>':''}<td></td><td class="n">${money(X.deferred)}</td></tr>`;
+      r+=`<tr class="g"><td colspan="9">${l}</td></tr>`+ks.map(k=>`<tr><td style="font-weight:900;width:60px">${k}</td><td>${e(C[k].name)}</td>${pgc?`<td class="n pdfonly" style="width:40px"><span data-pgof="cat${k}"></span></td>`:''}${c.nofr?'':`<td class="n">${X.cat[k].fr?money(X.cat[k].fr):''}</td>`}<td class="n">${money(X.cat[k].t)}</td></tr>`).join('')+`<tr class="t"><td></td><td>${t}</td>${pgc?'<td class="pdfonly"></td>':''}${c.nofr?'':'<td></td>'}<td class="n">${money(ks.reduce((s,k)=>s+X.cat[k].t,0))}</td></tr>`}
+    const T=(l,v)=>`<tr class="t"><td></td><td>${l}</td>${pgc?'<td class="pdfonly"></td>':''}${c.nofr?'':'<td></td>'}<td class="n">${money(v)}</td></tr>`;
+    r+=T('Total Above-the-Line',X.atl)+T('Total Below-the-Line',X.btl)+T('Total Above &amp; Below the Line',X.ab)+T(`Contingency ${B().pctS(X.contPct)}`,X.cont)+X.cc.map(z=>T(`${e(z.name)} ${B().pctS(z.pct)}`,z.amt)).join('')+`<tr class="gt"><td></td><td>Grand Total</td>${pgc?'<td class="pdfonly"></td>':''}${c.nofr?'':`<td class="n">${money(X.fr)}</td>`}<td class="n">${money(X.total)}</td></tr>`;
+    if(c.def&&X.deferred)r+=`<tr><td></td><td style="font-weight:700">Deferred · not in total</td>${pgc?'<td class="pdfonly"></td>':''}${c.nofr?'':'<td></td>'}<td class="n">${money(X.deferred)}</td></tr>`;
     const cap=num(B().BB().setup.cap);
-    return sec('portrait',hd(c,'Topsheet')+`<div class="sm"><span>Grand Total <b>${money(X.total)}</b></span>${cap!=null?`<span>Cap <b>${money(cap)}</b></span>`:''}<span>Fringes <b>${money(X.fr)}</b></span>${X.deferred?`<span>Deferred <b>${money(X.deferred)}</b></span>`:''}</div><table><thead><tr><th>Acct #</th><th>Category</th>${pgc?'<th class="n pdfonly">Page</th>':''}<th class="n">Fringes</th><th class="n">Total</th></tr></thead><tbody>${r}</tbody></table>`)}
+    return sec('portrait',hd(c,'Topsheet')+`<div class="sm"><span>Grand Total <b>${money(X.total)}</b></span>${cap!=null?`<span>Cap <b>${money(cap)}</b></span>`:''}${c.nofr?'':`<span>Fringes <b>${money(X.fr)}</b></span>`}${X.deferred?`<span>Deferred <b>${money(X.deferred)}</b></span>`:''}</div><table><thead><tr><th>Acct #</th><th>Category</th>${pgc?'<th class="n pdfonly">Page</th>':''}${c.nofr?'':'<th class="n">Fringes</th>'}<th class="n">Total</th></tr></thead><tbody>${r}</tbody></table>`)}
+  // accounts without line detail, grouped Above / Below the line
+  const GRP=[['ABOVE THE LINE',1100,1999],['PRODUCTION',2000,3999],['POST PRODUCTION',4000,4999],['OTHER COSTS',5000,9999]];
+  function accounts(c){const L=B().LN(c.v),X=B().calc(L),C=B().chart();const D=deps(c);let r='';const nc=c.nofr?3:4;
+    for(const [l,lo,hi] of GRP){let g='';let gt=0;for(const k in C){if(+k<lo||+k>hi||(D&&!D.includes(k)))continue;const accs=Object.values(C[k].acc).filter(a=>(L.A[a.code]||[]).length&&(!c.hz||(X.acc[a.code]||{}).t));if(!accs.length)continue;
+        g+=`<tr class="p"><td>${k}</td><td colspan="${nc-1}">${e(C[k].name)}</td></tr>`+accs.map(a=>{const A=X.acc[a.code]||{};return `<tr><td style="font-weight:900;width:60px">${a.code}</td><td>${e(a.name)}</td>${c.nofr?'':`<td class="n">${A.fr?money(A.fr):''}</td>`}<td class="n">${money(A.t)}</td></tr>`}).join('')+`<tr class="t"><td></td><td colspan="${nc-2}">Total ${e(C[k].name)}</td><td class="n">${money(X.cat[k].t)}</td></tr>`;gt+=X.cat[k].t}
+      if(g)r+=(c.noatl?'':`<tr class="g"><td colspan="${nc}">${l}</td></tr>`)+g+(c.noatl?'':`<tr class="gt"><td></td><td colspan="${nc-2}">Total ${l.charAt(0)+l.slice(1).toLowerCase().replace(/ (\w)/g,m=>m.toUpperCase()).replace('The','the')}</td><td class="n">${money(gt)}</td></tr>`)}
+    if(!D)r+=`<tr class="t"><td></td><td colspan="${nc-2}">Contingency ${B().pctS(X.contPct)}</td><td class="n">${money(X.cont)}</td></tr>`+X.cc.map(z=>`<tr class="t"><td></td><td colspan="${nc-2}">${e(z.name)} ${B().pctS(z.pct)}</td><td class="n">${money(z.amt)}</td></tr>`).join('')+`<tr class="gt"><td></td><td colspan="${nc-2}">Grand Total</td><td class="n">${money(X.total)}</td></tr>`;
+    return sec('portrait',hd(c,'Accounts')+`<table><thead><tr><th>Acct #</th><th>Account</th>${c.nofr?'':'<th class="n">Fringes</th>'}<th class="n">Total</th></tr></thead><tbody>${r}</tbody></table>`)}
   function detail(c){const L=B().LN(c.v),X=B().calc(L),C=B().chart();const D=deps(c);const cols=COLS.filter(([k])=>c.cols.includes(k));
     let h=hd(c,'Account Detail')+`<div class="sm"><span>Grand Total <b>${money(X.total)}</b></span><span>${Object.keys(X.cat).filter(k=>X.cat[k].t).length} categories</span></div>`;
-    for(const k in C){if(D&&!D.includes(k))continue;const accs=Object.values(C[k].acc).filter(a=>(!c.labor||B().isLabor(a))&&(L.A[a.code]||[]).some(r=>r.k==='line'&&(!c.hz||(X.rows[r.id]||{}).t||(X.rows[r.id]||{}).def)));if(!accs.length)continue;
+    let lastG='';for(const k in C){if(D&&!D.includes(k))continue;const accs=Object.values(C[k].acc).filter(a=>(!c.labor||B().isLabor(a))&&(L.A[a.code]||[]).some(r=>r.k==='line'&&(!c.hz||(X.rows[r.id]||{}).t||(X.rows[r.id]||{}).def)));if(!accs.length)continue;
+      {const gl=(GRP.find(([l,lo,hi])=>+k>=lo&&+k<=hi)||[''])[0];if(!c.noatl&&gl!==lastG){lastG=gl;h+=`<table><tbody><tr class="g"><td>${gl}</td></tr></tbody></table>`}}
       h+=`<h3 class="prcat" data-pgcat="cat${k}">${k} · ${e(C[k].name)}</h3>`;
       for(const a of accs){const rows=L.A[a.code]||[];let tb=`<table><thead><tr><th style="width:52px">${a.code}</th><th>${e(a.name)}</th>${cols.map(([k2,l])=>`<th class="${['a','x','r','s','f'].includes(k2)?'n':''}">${l}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>`;
-        for(const r of rows){const z=X.rows[r.id]||{};if(r.k!=='line'){tb+=`<tr class="p"><td></td><td colspan="${cols.length+2}">${e(r.d||'')}${tagsH(r.tg)}</td></tr>`;continue}
+        for(const r of rows){const z=X.rows[r.id]||{};if(r.k!=='line'){tb+=`<tr class="p"><td></td><td colspan="${cols.length+2}">${e(r.d||'')}${c.cols.includes('t')?tagsH(r.tg):''}</td></tr>`;continue}
           if(c.hz&&!z.t&&!z.def)continue;if(z.def&&!c.def)continue;
           const nv=v=>{const n=B().evn(v);return n==null?'':String(Math.round(n*100)/100)};const rn=B().evn(r.r);
           const cell={a:`<td class="n">${nv(r.a)}</td>`,u:`<td>${e(r.u||'')}</td>`,x:`<td class="n">${nv(r.x)}</td>`,r:`<td class="n">${rn==null?'':money(rn)}</td>`,s:`<td class="n">${z.unp?'':money(z.s)}</td>`,f:`<td class="n">${z.fr?money(z.fr):''}</td>`,t:`<td>${tagsH(z.tags)}</td>`,n:`<td>${e(r.note||'')}</td>`};
-          tb+=`<tr><td></td><td>${e(r.d||'')}${c.cols.includes('t')?'':tagsH(r.tg)}</td>${cols.map(([k2])=>cell[k2]).join('')}<td class="n">${z.def?'('+money(z.s)+')':money(z.t)}</td></tr>`}
+          tb+=`<tr><td></td><td>${e(r.d||'')}</td>${cols.map(([k2])=>cell[k2]).join('')}<td class="n">${z.def?'('+money(z.s)+')':money(z.t)}</td></tr>`}
         tb+=`<tr class="t"><td></td><td colspan="${cols.length+1}">Total ${a.code}</td><td class="n">${money((X.acc[a.code]||{}).t)}</td></tr></tbody></table>`;h+=tb}
       h+=`<table><tbody><tr class="gt"><td>Total ${k} · ${e(C[k].name)}</td><td class="n">${money(X.cat[k].t)}</td></tr></tbody></table>`}
     return sec('portrait',h)}
   function catsum(c){const L=B().LN(c.v),X=B().calc(L),C=B().chart();let r='';for(const k in X.cat){if(!X.cat[k].t&&c.hz)continue;r+=`<tr class="p"><td>${k}</td><td>${e(C[k].name)}</td><td class="n">${money(X.cat[k].t)}</td></tr>`;
       for(const a of Object.values(C[k].acc)){const t=(X.acc[a.code]||{}).t||0;if(!t&&(c.hz||!(L.A[a.code]||[]).length))continue;r+=`<tr><td>${a.code}</td><td>${e(a.name)}</td><td class="n">${money(t)}</td></tr>`}}
     return sec('portrait',hd(c,'Category Summary')+`<table><thead><tr><th>Acct #</th><th>Account</th><th class="n">Total</th></tr></thead><tbody>${r}<tr class="gt"><td></td><td>Grand Total</td><td class="n">${money(X.total)}</td></tr></tbody></table>`)}
-  function cover(c){const X=B().calc(B().LN(c.v));const w=wmCfgB();return `<section class="prpage prcover bbp"><div class="bbp-cover"><span class="s">BUDGET</span><h1>${e(title())}</h1><span class="s">${e(sub(c))}</span><span class="s">Grand Total ${money(X.total)}</span><span class="s">${today()}</span>${w.prep&&w.name?`<span class="s">Prepared for ${e(w.name)}</span>`:''}</div></section>`}
+  function cover(c){const X=B().calc(B().LN(c.v));const w=wmCfgB();return `<section class="prpage prcover bbp"><div class="bbp-cover"><h1>${e(title())}</h1>${who(c).map(x=>`<span class="s">${e(x)}</span>`).join('')}${c.hpk?`<span class="s">${e(c.hpk)}</span>`:''}<span class="s">${e(verName(c))}</span><span class="s">${today()}</span>${w.prep&&w.name?`<span class="s">Prepared for ${e(w.name)}</span>`:''}</div></section>`}
   function info(c){const b=B().BB(),g=B().G();const ag=(B().agreement&&B().agreement())||'';const kv=(k,v)=>v===''||v==null?'':`<tr><td style="font-weight:900;width:200px">${k}</td><td>${e(v)}</td></tr>`;const pl=((H().doc||{}).places||[]).map(p=>[p.city,p.state||p.country].filter(Boolean).join(', ')).join(' · ');
     return sec('portrait',hd(c,'Budget Info')+`<table><tbody>${kv('Production type',{short:'Short',student:'Student Short',feature:'Feature',custom:'Custom'}[b.setup.type]||'')}${kv('School',B().school())}${kv('SAG-AFTRA agreement',ag)}${kv('Shoot places',pl)}${kv('Shoot days',g.SD)}${kv('Prep days',g.PREP)}${kv('Wrap days',g.WRAP)}${kv('Post weeks',g.POST)}${kv('Pay year',B().payYear())}${kv('Contingency',B().pctS(b.cont))}${kv('Cap',num(b.setup.cap)!=null?money(num(b.setup.cap)):'')}${kv('Version',(b.vers.find(v=>v.id===c.v)||{}).name)}</tbody></table>`)}
   function coa(c){const C=B().chart(),L=B().LN(c.v);let r='';for(const k in C){const acc=Object.values(C[k].acc).filter(a=>!c.hz||(L.A[a.code]||[]).length);if(!acc.length)continue;r+=`<tr class="p"><td>${k}</td><td>${e(C[k].name)}</td></tr>`+acc.map(a=>`<tr><td>${a.code}</td><td>${e(a.name)}</td></tr>`).join('')}
@@ -147,8 +161,8 @@
   function petty(c){const x=X_().X();const P=x.cards.filter(k=>k.kind==='PETTY');if(!P.length)return sec('portrait',hd(c,'Petty Cash')+'<div>No petty cash.</div>');
     return sec('portrait',hd(c,'Petty Cash')+P.map(k=>{const E=X_().entries(x).filter(r=>r.card===k.id);const sp=r2(E.reduce((s,r)=>s+r.amt,0));
       return `<h3>${e(k.name)} · held by ${e(k.holder||'')}</h3><div class="sm"><span>Float <b>${money(num(k.float)||0)}</b></span><span>Spent <b>${money(sp)}</b></span><span>Left <b>${X_().sm(r2((num(k.float)||0)-sp))}</b></span></div><table><thead><tr><th>Date</th><th>Vendor</th><th>What</th><th>Account</th><th>Receipt</th><th class="n">Amount</th></tr></thead><tbody>${E.map(r=>`<tr><td>${X_().md(r.dt)||'Day '+e(r.dpr||'')}</td><td>${e(r.ven)}</td><td>${e(r.desc)}</td><td>${e(X_().acctName(r.acct))}</td><td>${r.rc?'Yes':'No'}</td><td class="n">${X_().sm(r.amt)}</td></tr>`).join('')}</tbody></table>`}).join(''))}
-  const BUILD={top:topsheet,det:detail,narr,nyu,catsum,cover,info,coa,tags,notes,cmp,setup,cost,cash,fin,hot,exp,petty};
-  function src(){const c=cfg();const sel=BUD.concat(TRK).map(x=>x[0]).filter(k=>c.sel.includes(k));
+  const BUILD={top:topsheet,acc:accounts,det:detail,nyu,catsum,cover,info,coa,tags,notes,cmp,setup,cost,cash,fin,hot,exp,petty};
+  function src(){const c=cfg();const sel=BUD.concat(TRK).map(x=>x[0]).filter(k=>c.sel.includes(k)&&BUILD[k]);
     // the tracking parts render their own pages; keep the person's place in them
     let h=sel.map(k=>BUILD[k](c)).join('');{const t=document.createElement('div');t.innerHTML=h;t.querySelectorAll(':scope>section.prpage>*').forEach(x=>x.classList.add('bbp'));h=t.innerHTML}
     const w=wmCfgB(),bw=!!w.bw;const d=new Date(),date=`${d.getMonth()+1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`;const th=B().theme();
@@ -196,11 +210,14 @@
     const grp=(id,t,L)=>X_().sec(id,t,`${L.filter(([k])=>c.sel.includes(k)).length} of ${L.length}`,`<div class="opt" style="padding:0 14px 12px">${L.map(([k,l])=>box(k,l)).join('')}</div>`);
     const pk=b.pkts||[];const cats=Object.keys(X.cat).filter(k=>X.cat[k].t);
     const left=`<div style="display:flex;flex-direction:column;gap:12px">
-      ${X_().sec('prpk','Packets',pk.length||'',`<div class="chips">${pk.map(p=>`<button onclick="GroveBBPrint.pkt('${p.id}')">${e(p.name)}</button>`).join('')}${ed?`<button onclick="GroveBBPrint.pktAdd()">+ Packet</button>`:''}</div><div class="chips" style="padding-top:0"><span class="bb-lbl" style="align-self:center">Try</span>${Object.keys(PRESETS).map(n=>`<button onclick="GroveBBPrint.preset('${n}')">${e(presetName(n))}</button>`).join('')}</div>`)}
-      ${grp('prbud','Budget',BUD.filter(([k])=>k!=='nyu'||isNYU()))}${c.sel.includes('narr')?narrEdit(c):''}${grp('prtrk','Tracking',TRK)}
+      ${X_().sec('prpk','Packets',pk.length||'',`<div class="chips">${pk.map(p=>`<button onclick="GroveBBPrint.pkt('${p.id}')">${e(p.name)}</button>`).join('')}${ed?`<button onclick="GroveBBPrint.pktAdd()">+ Packet</button>`:''}</div><details style="padding:0 14px 10px"><summary class="bb-lbl" style="cursor:pointer">Suggested</summary><div class="chips" style="padding:8px 0 0">${Object.keys(PRESETS).map(n=>`<button onclick="GroveBBPrint.preset('${n}')">${e(presetName(n))}</button>`).join('')}</div></details>`)}
+      ${grp('prbud','Budget',BUD.filter(([k])=>k!=='nyu'||isNYU()))}${grp('prtrk','Tracking',TRK)}
       ${X_().sec('propt','Options','',`<div class="opt" style="padding:0 14px 12px;display:flex;flex-direction:column;gap:8px">
         <label>Version <select class="bb-fld" onchange="GroveBBPrint.set('v',this.value)">${b.vers.map(v=>`<option value="${v.id}" ${v.id===c.v?'selected':''}>${e(v.name)}</option>`).join('')}</select></label>
         ${c.sel.includes('cmp')?`<label>Compare with <select class="bb-fld" onchange="GroveBBPrint.set('cmp',this.value)">${b.vers.filter(v=>v.id!==c.v).map(v=>`<option value="${v.id}" ${v.id===c.cmp?'selected':''}>${e(v.name)}</option>`).join('')}</select></label>`:''}
+        <span class="bb-lbl">Header</span><label><input type="checkbox" ${c.hdir?'checked':''} onchange="GroveBBPrint.set('hdir',this.checked)">Director</label><label><input type="checkbox" ${c.hprod?'checked':''} onchange="GroveBBPrint.set('hprod',this.checked)">Producer</label>
+        <input class="bb-fld" style="width:100%" placeholder="Production company" value="${e(c.hco||'')}" onchange="GroveBBPrint.set('hco',this.value.trim())"><input class="bb-fld" style="width:100%" placeholder="Packet name" value="${e(c.hpk||'')}" onchange="GroveBBPrint.set('hpk',this.value.trim())">
+        <span class="bb-lbl">Show</span><label><input type="checkbox" ${c.nofr?'':'checked'} onchange="GroveBBPrint.set('nofr',!this.checked)">Fringes column</label><label><input type="checkbox" ${c.noatl?'':'checked'} onchange="GroveBBPrint.set('noatl',!this.checked)">Above and below the line</label><label><input type="checkbox" ${c.cols.includes('t')?'checked':''} onchange="GroveBBPrint.col('t')">Tags</label>
         <label><input type="checkbox" ${c.hz?'checked':''} onchange="GroveBBPrint.set('hz',this.checked)">Hide $0 lines</label>${c.labor?`<label><input type="checkbox" checked onchange="GroveBBPrint.set('labor',this.checked)">Labor accounts only</label>`:''}<label><input type="checkbox" ${c.def?'checked':''} onchange="GroveBBPrint.set('def',this.checked)">Show deferred</label>
         <span class="bb-lbl">Departments</span><div class="chips" style="padding:0"><button class="${!c.deps.length?'on':''}" onclick="GroveBBPrint.dep('')">All</button>${cats.map(k=>`<button class="${c.deps.includes(k)?'on':''}" onclick="GroveBBPrint.dep('${k}')">${e(C[k].name)}</button>`).join('')}</div>
         <span class="bb-lbl">Columns</span><div class="chips" style="padding:0">${COLS.map(([k,l])=>`<button class="${c.cols.includes(k)?'on':''}" onclick="GroveBBPrint.col('${k}')">${l}</button>`).join('')}</div></div>`,'',false)}
@@ -221,7 +238,7 @@
     narr(k,v){B().mutBB(b=>{b.narr=Object.assign({},b.narr||{});const t=String(v).trim();if(t)b.narr[k]=t;else delete b.narr[k]},1);queue()},
     pkt(id){const p=(B().BB().pkts||[]).find(x=>x.id===id);if(!p)return;setCfg(c=>{Object.assign(c,JSON.parse(JSON.stringify(p.c)))})},
     pktAdd(){const nm=prompt('Name this packet','');if(!nm)return;const c=cfg();B().mutBB(b=>{b.pkts=(b.pkts||[]).concat([{id:B().nid(),name:nm.slice(0,40),c:{sel:c.sel,hz:c.hz,def:c.def,deps:c.deps,cols:c.cols}}])},1)},
-    go(){if(fmt==='PDF'){GrovePrint.print(src);return}const {T,file}=tablesOf();if(!T.length)return;
+    go(){if(fmt==='PDF'){const b=document.querySelector('.bbpr .bb-btn.o');if(b){b.textContent='Preparing pages…';b.disabled=true}setTimeout(()=>GrovePrint.print(src).then(()=>B().render2(),()=>B().render2()),30);return}const {T,file}=tablesOf();if(!T.length)return;
       if(fmt==='CSV'){if(T.length===1)dl(file+'.csv',new Blob([csvOf(T[0].rows)],{type:'text/csv'}));else dl(file+'.zip',zip(T.map((t,i)=>({name:`${String(i+1).padStart(2,'0')} ${t.nm.replace(/[\\/:*?"<>|]/g,' ')}.csv`,text:csvOf(t.rows)}))))}
       else dl(file+'.xlsx',xlsx(T))},xlsx,tablesOf};
   window.GroveBBPrint=api;
