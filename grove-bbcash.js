@@ -121,11 +121,16 @@
   function barChart(L,lbl,C){if(!L.length)return '';const W=1100,Hh=210,top=30,bot=34,n=L.length,bw=Math.max(4,Math.min(56,(W-20)/n*0.7)),step=(W-20)/n;const mx=Math.max(...L.map(o=>o.amt),1);
     let s=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" style="display:block;font-family:Lato,sans-serif" role="img" aria-label="Cash needed each period">`;
     // phase bands across the top
-    let cur=null,start=0;const band=(p,a,b)=>{if(!p)return '';const x=10+a*step,w=(b-a)*step;return `<rect x="${x}" y="4" width="${w-2}" height="16" fill="${PHC[p]}"/><text x="${x+6}" y="16" font-size="10.5" font-weight="900" fill="#fff" letter-spacing=".05em">${p}</text>`};
+    let cur=null,start=0;const band=(p,a,b)=>{if(!p)return '';const x=10+a*step,w=(b-a)*step;return `<rect x="${x}" y="4" width="${w-2}" height="16" fill="${PHC[p]}"/>${w-2>=String(p).length*7.6+12?`<text x="${x+6}" y="16" font-size="10.5" font-weight="900" fill="#fff" letter-spacing=".05em">${p}</text>`:''}`};
     L.forEach((o,i)=>{if(o.ph1!==cur){s+=band(cur,start,i);cur=o.ph1;start=i}});s+=band(cur,start,n);
-    L.forEach((o,i)=>{const h=(Hh-top-bot-14)*o.amt/mx;const x=10+i*step+(step-bw)/2,y=Hh-bot-h;s+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,o.amt?1:0)}" fill="${PHC[o.ph1]||'#3c4650'}"/>`;
-      if(o.amt&&(n<=20||o.amt>=mx*.4))s+=`<text x="${x+bw/2}" y="${y-4}" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">${kShort(o.amt)}</text>`;
-      if(n<=20||i%Math.ceil(n/20)===0)s+=`<text x="${x+bw/2}" y="${Hh-bot+15}" font-size="10.5" text-anchor="middle" fill="#111">${e(gran==='Monthly'?MON[+o.k.slice(5)-1].slice(0,3):md(o.k))}</text>`});
+    const lab=o=>gran==='Monthly'?MON[+o.k.slice(5)-1].slice(0,3):md(o.k);const cx=i=>10+i*step+step/2;
+    // value labels: tallest first, and only where they don't run into one already placed
+    const took=[];const fits=(c,w)=>!took.some(([a,b])=>c-w/2<b+3&&c+w/2>a-3);const show=new Set();
+    L.map((o,i)=>i).filter(i=>L[i].amt&&(n<=20||L[i].amt>=mx*0.06)).sort((a,b)=>L[b].amt-L[a].amt||a-b).forEach(i=>{const w=kShort(L[i].amt).length*6.6;const c=cx(i);if(fits(c,w)){took.push([c-w/2,c+w/2]);show.add(i)}});
+    const every=Math.max(1,Math.ceil(Math.max(...L.map(o=>String(lab(o)).length))*6.2/step+0.35));
+    L.forEach((o,i)=>{const h=(Hh-top-bot-14)*o.amt/mx;const x=10+i*step+(step-bw)/2,y=Hh-bot-h;s+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,o.amt?1:0)}" fill="${PHC[o.ph1]||'#3c4650'}"><title>${e(lab(o))} · ${money(o.amt)}</title></rect>`;
+      if(show.has(i))s+=`<text x="${cx(i)}" y="${y-4}" font-size="10.5" font-weight="700" text-anchor="middle" fill="#111">${kShort(o.amt)}</text>`;
+      if(i%every===0)s+=`<text x="${cx(i)}" y="${Hh-bot+15}" font-size="10.5" text-anchor="middle" fill="#111">${e(lab(o))}</text>`});
     s+=`<line x1="10" x2="${W-10}" y1="${Hh-bot}" y2="${Hh-bot}" stroke="#111"/></svg>`;return s}
 
   // ---------- In the bank
@@ -236,7 +241,7 @@
     const sumA=f=>r2(E.filter(r=>f(+B().oldOf(r.acct))).reduce((s,r)=>s+r.amt,0));const C=window.GroveBBCost?GroveBBCost.C():{draws:[]};
     const auto={cat:sumA(a=>a===3416||a===3415),med:sumA(a=>a===2610),un:r2((C.draws||[]).filter(z=>!z.hold&&iso_&&z.dt===iso_).reduce((s,z)=>s+(num(z.amt)||0),0))};
     const A={};for(const [k] of HC){const t=o.act[k];A[k]=t!=null&&t!==''?{v:+t,typed:true}:auto[k]!=null&&(auto[k]||k==='un')?{v:auto[k]}:{v:bud[k]}}return A}
-  const hm=m=>m==null?'':`${String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')}:${String(((m%60)+60)%60).padStart(2,'0')}`;
+  const hm=m0=>{if(m0==null||isNaN(m0))return '';const m=Math.round(m0);return `${String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')}:${String(((m%60)+60)%60).padStart(2,'0')}`};
   const dur=m=>m==null?'':`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
   const pg8=n=>{n=+n||0;const w=Math.floor(n/8),r=n%8;return w&&r?`${w} ${r}/8`:w?`${w}`:r?`${r}/8`:'0'};
   function hotHTML(){let ks=[];try{ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b)}catch(z){}if(!ks.length)return `<div class="bb-empty">No shoot days yet.</div>`;
