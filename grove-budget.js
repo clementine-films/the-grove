@@ -470,7 +470,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   // ---------- pop-ups (assumptions, view, row menu, show hidden)
   function popAt(at,html,ev){menu={at,html:`<div class="bb-pop" style="${at==='bar'?'right:0;top:34px':at.startsWith('row:')?'right:0;top:24px':'left:0;top:30px'}" onclick="event.stopPropagation()">${html}</div>`};rerender()}
   function acctOptsAll(C,L){return Object.values(C).map(c=>{const A=Object.values(c.acc).filter(a=>inUse(a.code,L,a));return A.length?`<optgroup label="${c.code} ${e(c.name)}">${A.map(a=>`<option value="${a.code}">${a.code} ${e(a.name)}</option>`).join('')}</optgroup>`:''}).join('')}
-  function copyRows(src,to){const map={};const out=src.map(r=>{const n=clone(r);n.id=nid();map[r.id]=n.id;return n});out.forEach(n=>{if(n.pr)n.pr=map[n.pr]||''});mutL(L=>{L.A[to]=(L.A[to]||[]).concat(out)},1);const ac=acctOf(to);toast(`Copied to ${to} ${ac?ac.name:''}`)}
+  function copyRows(src,to,after){const map={};const out=src.map(r=>{const n=clone(r);n.id=nid();map[r.id]=n.id;return n});out.forEach(n=>{if(n.pr)n.pr=map[n.pr]||''});mutL(L=>{const rows=L.A[to]=L.A[to]||[];let i=after?rows.findIndex(r=>r.id===after):-1;if(i<0){rows.push(...out)}else{const r=rows[i];const pr=r.k==='person'?r.id:r.pr;if(pr){while(i+1<rows.length&&rows[i+1].pr===pr)i++}else if(r.k==='group'){while(i+1<rows.length&&rows[i+1].k==='line'&&!rows[i+1].pr)i++}rows.splice(i+1,0,...out)}},1);if(!after||to!==curA){const ac=acctOf(to);toast(`Copied to ${to} ${ac?ac.name:''}`)}return out[0]&&out[0].id}
   function pop(k,ev){if(ev)ev.stopPropagation();if(menu&&menu.k===k){menu=null;rerender();return}const b=BB(),C=chart(),L=LN();
     if(k==='as'){const ag=(AGS.find(a=>a[0]===agreement())||[,''])[1];popAt('bar',`<h4>Assumptions</h4><div class="bb-f" style="line-height:1.9">
       <div><span class="bb-lbl">Shoot places</span> ${e(places().map(p=>[p.city,p.state||p.country].filter(Boolean).join(', ')).join(' · ')||'—')}</div>
@@ -601,7 +601,18 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(lvl==='acct'){const id=typing&&t.dataset.k?t.dataset.k.split('.')[0]:null;const src=id?rowSrc(L.A[curA]||[],id):(L.A[curA]||[]);if(!src.length)return;clip=clone(src);toast(id?(src.length>1?`Copied ${src.length} lines`:'Copied line'):`Copied ${src.length} lines from ${curA}`)}
       else if(lvl==='cat'){const a=selAcct();if(!a||!(L.A[a]||[]).length)return;clip=clone(L.A[a]);toast(`Copied ${clip.length} lines from ${a}`)}
       return}
-    if(typing||!clip||!canEdit()||locked())return;const to=lvl==='acct'?curA:lvl==='cat'?selAcct():null;if(!to)return;ev.preventDefault();copyRows(clip,to)});
+    if(typing||!clip||!canEdit()||locked())return;const to=lvl==='acct'?curA:lvl==='cat'?selAcct():null;if(!to)return;ev.preventDefault();copyRows(clip,to,lvl==='acct'&&lastRow&&lastRow.a===curA?lastRow.id:null)});
+  // ---------- line keys: ⌘Return new line · ⌘I panel · ⌘D duplicate · ⌥↑/↓ move · ⌘Delete remove
+  let lastRow=null;document.addEventListener('focusin',ev=>{const t=ev.target;if(t&&t.dataset&&t.dataset.k&&t.closest('.bb-t')&&tab==='Budget'&&lvl==='acct'&&/^[^.]+\.[a-z]+$/.test(t.dataset.k))lastRow={id:t.dataset.k.split('.')[0],a:curA}});
+  const focusCell=(id,f)=>setTimeout(()=>{const el=document.querySelector('.bb-t [data-k="'+id+'.'+f+'"]')||document.querySelector('.bb-t [data-k="'+id+'.d"]');if(el){el.focus();if(el.select&&el.tagName==='INPUT')el.select()}},40);
+  document.addEventListener('keydown',ev=>{if(!window.GroveBoard||GroveBoard.tool()!=='budget'||tab!=='Budget'||lvl!=='acct'||document.querySelector('.bb-ask'))return;const t=ev.target;const cmd=(ev.metaKey||ev.ctrlKey)&&!ev.altKey&&!ev.shiftKey,opt=ev.altKey&&!ev.metaKey&&!ev.ctrlKey;const k=ev.key;let key=t&&t.dataset&&t.dataset.k&&t.closest('.bb-t')?t.dataset.k:null;
+    if(cmd&&k.toLowerCase()==='i'){const rid=key?key.split('.')[0]:lastRow&&lastRow.a===curA?lastRow.id:null;if(!rid)return;ev.preventDefault();if(menu&&menu.at==='row:'+rid){menu=null;render2();focusCell(rid,'d')}else pop('row:'+rid);return}
+    if(!key)return;const [id,f]=key.split('.');
+    if(!canEdit()||locked())return;const rows=LN().A[curA]||[];const i=rows.findIndex(r=>r.id===id);if(i<0)return;const r=rows[i];
+    if(cmd&&k==='Enter'){ev.preventDefault();ev.stopPropagation();t.blur();const nw=nid();const pr=r.k==='person'?r.id:r.pr||'';mutL(L=>{const R=L.A[curA];let j=R.findIndex(x=>x.id===id);if(R[j].k==='group'){}R.splice(j+1,0,Object.assign({id:nw,k:'line',d:'',a:'',u:'',x:1,r:''},pr?{pr}:{}))},1);focusCell(nw,'d');return}
+    if(cmd&&k.toLowerCase()==='d'){ev.preventDefault();t.blur();const nw=copyRows(rowSrc(rows,id),curA,id);if(nw)focusCell(nw,f);return}
+    if(cmd&&(k==='Backspace'||k==='Delete')){ev.preventDefault();const nx=rows[i+1]||rows[i-1];t.blur();api.del(id);if(nx)focusCell(nx.id,f);return}
+    if(opt&&(k==='ArrowUp'||k==='ArrowDown')&&r.k==='line'){ev.preventDefault();ev.stopPropagation();const j=i+(k==='ArrowUp'?-1:1);const n=rows[j];if(!n||n.k!=='line'||(n.pr||'')!==(r.pr||''))return;t.blur();mutL(L=>{const R=L.A[curA];const x=R[i];R[i]=R[j];R[j]=x},1);focusCell(id,f)}},true);
   // ---------- globals picker: start typing a name or code in Amount, X or Rate
   let gp=null;const gpOff=()=>{if(gp){gp.remove();gp=null}};
   document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.k||!/\.(a|x|r)$/.test(t.dataset.k)||!t.closest('.bb-t')||tab!=='Budget'){return}
