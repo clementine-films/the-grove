@@ -99,7 +99,7 @@
   // ---------- the engine: one plan → every time, every check
   function compute(F,p,rules){p=p||F.plan;rules=rules||cfg().rules.filter(r=>r.on!==false);const res={P:{},V:{},missing:[],late:[],broken:[],cost:0};
     const meetName=F.meet?(F.meet.name||F.meet.address||'Crew meet'):'';
-    const need=(a,b,mode,t,who)=>{const m=legGet(a,b,mode,t);if(m==null){const k=legKey(a,b,mode,t);if(!res.missing.some(x=>x.k===k))res.missing.push({k,a,b,mode,t,who})}return m};
+    res.legs=[];const need=(a,b,mode,t,who)=>{const m=legGet(a,b,mode,t);const k=legKey(a,b,mode,t);if(a&&b&&norm(a)!==norm(b)){const L=res.legs.find(x=>x.k===k);if(L)L.n++;else res.legs.push({k,a,b,mode,t,who,m,n:1})}if(m==null){if(!res.missing.some(x=>x.k===k))res.missing.push({k,a,b,mode,t,who})}return m};
     const way=o=>{const pl=p.ppl[o.id]||{};const dv=p.veh.find(v=>v.driver===o.id);if(dv)return {w:'drive',veh:dv.id};
       if(pl.way==='pickup'&&p.veh.some(v=>v.id===pl.veh))return {w:'pickup',veh:pl.veh};
       if(pl.way==='meet'&&F.meet&&p.veh.some(v=>v.id===pl.veh))return {w:'meet',veh:pl.veh};
@@ -205,25 +205,47 @@
   function mapSVG(F,R,p){const W=1120;const meetName=F.meet?(F.meet.name||'Crew meet'):'';
     const groups=[];const gi={};for(const o of F.people){const k=o.from||'Start point not set';if(!(k in gi)){gi[k]=groups.length;groups.push({k,ps:[]})}groups[gi[k]].ps.push(o)}
     const P=[];const t=(x,y,s,sz,w,anc,fill)=>P.push(`<text x="${x}" y="${y}" font-family="Lato" font-weight="${w||700}" font-size="${sz||11}" fill="${fill||'#111'}" text-anchor="${anc||'start'}">${esc(s)}</text>`);
-    const am=view==='am';let y=40;const dots={};
-    for(const g of groups){const h=22+g.ps.length*14+4;P.push(`<rect x="12" y="${y}" width="230" height="${h}" fill="#fff" stroke="#111" stroke-width="1.5"/>`);t(22,y+16,g.k,12,900);
-      g.ps.forEach((o,i)=>{const r=R.P[o.id],yy=y+32+i*14;const V=r.veh&&R.V[r.veh];const vn=V?(V.v.name||'vehicle'):'';
-        const s=r.way==='drive'?`drives the ${vn}`:r.way==='pickup'?`picked up${am&&r.pickAt!=null?' '+clk(r.pickAt):''}`:`${(r.mode||'').toLowerCase()} ${r.own!=null?r.own+' min':''}${r.way==='set'?' to set':''}`;
-        t(22,yy,`${o.name.split(' ')[0]} · ${s}`,11,700,null,r.late?'#b00012':'#111');dots[o.id]=[242,yy-4]});y+=h+8}
+    const am=view==='am';let y=40;const dots={};const q=x=>JSON.stringify(x).replace(/"/g,'&quot;');const BX=12,BW=272,RX=BX+BW;
+    // people leaving one place the same way at the same time are one line: fewer rows, one route
+    const bundles=[];
+    for(const g of groups){const B={};
+      for(const o of g.ps){const r=R.P[o.id];const V=r.veh&&R.V[r.veh];const vn=V?(V.v.name||'vehicle'):'';let k,head,legArr=null,min=null,dest;
+        if(!am){const rides=V&&V.home&&V.home.includes(o);dest=rides?'veh':'set';k='h|'+(rides?r.veh:String(r.mode))+'|'+r.hLeave;head=rides?`${vn} home`:`${r.mode||'Own way'} home · leaves set ${clk(r.hLeave)}`}
+        else if(r.way==='drive'){dest=F.meet?'meet':'veh';k='d|'+r.veh;head=`Drives the ${vn}`+(F.meet&&r.own!=null?` · ${String(r.mode).toLowerCase()} to crew meet`:'');if(F.meet){legArr=[o.from,meetName,r.mode,F.crewCall];min=r.own}}
+        else if(r.way==='pickup'){dest='veh';k='p|'+r.veh+'|'+r.pickAt;head=`Picked up ${clk(r.pickAt)} · ${vn}`}
+        else if(r.way==='set'){dest='set';k='s|'+r.mode+'|'+r.leave+'|'+o.call;head=`${r.mode} to set`;legArr=[o.from,F.setName,r.mode,o.call];min=r.own}
+        else{dest='meet';k='m|'+r.mode+'|'+r.leave+'|'+(r.veh||'');head=`${r.mode} to crew meet`;legArr=[o.from,meetName,r.mode,F.crewCall];min=r.own}
+        (B[k]=B[k]||{head,legArr,min,dest,leave:am?r.leave:null,ps:[],late:false}).ps.push(o);if(r.late)B[k].late=true}
+      const list=Object.values(B);const lines=b=>{const out=[[]];let w=0;for(const o of b.ps){const n=o.name.split(' ')[0];const cw=n.length*6.1+10;if(w+cw>BW-24&&out.at(-1).length){out.push([]);w=0}out.at(-1).push(o);w+=cw}return out};
+      const h=24+list.reduce((a,b)=>a+16+lines(b).length*14+4,0)+2;P.push(`<rect x="${BX}" y="${y}" width="${BW}" height="${h}" fill="#fff" stroke="#111" stroke-width="1.5"/>`);t(BX+10,y+16,g.k,12,900);let yy=y+34;
+      for(const b of list){const edit=b.legArr&&canEdit();const mtx=b.legArr?(b.min!=null?b.min+' min':'? min'):'';
+        P.push(`<text x="${BX+10}" y="${yy}" font-family="Lato" font-size="11" font-weight="900" fill="${b.late?'#b00012':'#111'}">${b.ps.length>1?b.ps.length+' · ':''}${esc(b.head)}${mtx?` · <tspan ${edit?`style="cursor:pointer" text-decoration="underline" onclick="GroveTravel.legAsk(event,${q(b.legArr)})"`:''} ${b.min==null?'fill="#bd5103"':''}>${mtx}</tspan>`:''}${b.leave!=null?` · leaves ${clk(b.leave)}`:''}</text>`);
+        b.y=yy-4;bundles.push(b);b.ps.forEach(o=>dots[o.id]=[RX,b.y]);
+        const LL=lines(b),lastO=b.ps.at(-1);for(const ln of LL){yy+=14;let x=BX+10;for(const o of ln){const n=o.name.split(' ')[0];P.push(`<text x="${x}" y="${yy}" font-family="Lato" font-size="11" font-weight="700" fill="#111" style="cursor:pointer" onclick="GroveTravel.pickP('${o.id}')">${esc(n)}${o===lastO?'':','}</text>`);x+=n.length*6.1+10}}
+        yy+=20}
+      y+=h+8}
     const H0=Math.max(y,40);const vs=p.veh;const laneH=118;const lanes=vs.map((v,i)=>60+i*laneH);
-    const lanesBottom=vs.length?lanes[lanes.length-1]+40:120;const busY0=lanesBottom+30;
+    const lanesBottom=vs.length?lanes[lanes.length-1]+40:120;const MX=372;
     const meetY=vs.length?(lanes[0]+lanes[lanes.length-1])/2-10:120;const setX=W-206;
-    const ownSet=F.people.filter(o=>R.P[o.id].way==='set');
-    const Hh=Math.max(H0,busY0+ownSet.length*16+30,260);
+    const ownSet=F.people.filter(o=>R.P[o.id].way==='set');const viaMeet=F.meet&&am?F.people.filter(o=>R.P[o.id].way==='meetown'):[];
+    const toSet=bundles.filter(b=>b.dest==='set'),toMeet=am&&F.meet?bundles.filter(b=>b.dest==='meet'):[];
+    const busY0=Math.max(lanesBottom+30,F.meet?meetY+(viaMeet.length?136:90):0);
+    const Hh=Math.max(H0,busY0+50,260);
     const Q=[];
-    // feeders to the crew meet
-    if(F.meet){const mine=F.people.filter(o=>['meet','drive','meetown'].includes(R.P[o.id].way));mine.forEach((o,i)=>{const [x,yy]=dots[o.id];const ty=meetY-30+((i+1)*(80/(mine.length+1)));
-      Q.push(`<path d="M${x} ${yy} C ${x+60} ${yy}, ${320-50} ${ty}, 330 ${ty}" stroke="#111" stroke-width="1.6" fill="none" ${/walk/i.test(R.P[o.id].mode)?'stroke-dasharray="2 3"':''}/>`)})}
-    // own way to set
-    ownSet.forEach((o,i)=>{const [x,yy]=dots[o.id];const by=busY0+i*16,ex=setX+18+i*9;Q.push(`<path d="M${x} ${yy} C ${x+40} ${yy}, ${x+40} ${by}, ${x+80} ${by} H ${ex-14} C ${ex} ${by}, ${ex} ${by-8}, ${ex} ${Math.min(by,lanesBottom+8)}" stroke="#111" stroke-width="1.6" fill="none" ${/walk/i.test(R.P[o.id].mode)?'stroke-dasharray="2 3"':''}/>`);
-      Q.push(`<text x="${x+90}" y="${by-4}" font-family="Lato" font-weight="700" font-size="10.5" fill="#111">${esc(o.name.split(' ')[0])} · ${esc(String(R.P[o.id].mode||'').toLowerCase())}${R.P[o.id].own!=null?' '+R.P[o.id].own+' min':''} · leaves ${am?clk(R.P[o.id].leave):clk(R.P[o.id].hLeave)}</text>`)});
+    // to the crew meet: one bracket
+    if(toMeet.length){const tx=RX+34;const ys=toMeet.map(b=>b.y).concat([meetY+6]);toMeet.forEach(b=>Q.push(`<path d="M${RX} ${b.y} H ${tx}" stroke="#111" stroke-width="1.6" fill="none"/>`));
+      Q.push(`<path d="M${tx} ${Math.min(...ys)} V ${Math.max(...ys)} M${tx} ${meetY+6} H ${MX}" stroke="#111" stroke-width="2.4" fill="none"/>`)}
+    // own way to set: one bracket and one line across
+    if(toSet.length){const tx=RX+16;const ys=toSet.map(b=>b.y).concat([busY0]);toSet.forEach(b=>Q.push(`<path d="M${RX} ${b.y} H ${tx}" stroke="#111" stroke-width="1.6" fill="none"/>`));const ex=setX+30;const n=toSet.reduce((a,b)=>a+b.ps.length,0);
+      Q.push(`<path d="M${tx} ${Math.min(...ys)} V ${busY0-10} Q ${tx} ${busY0} ${tx+10} ${busY0} H ${ex-12} Q ${ex} ${busY0} ${ex} ${busY0-12} V ${lanesBottom+10}" stroke="#111" stroke-width="2.4" fill="none"/>`);
+      Q.push(`<text x="${(tx+ex)/2}" y="${busY0-7}" font-family="Lato" font-weight="900" font-size="11" fill="#111" text-anchor="middle">${n} own way ${am?'to set':'home'}</text>`)}
+    // crew meet on to set without a vehicle: drawn and timed
+    if(viaMeet.length){const o0=viaMeet[0],r0=R.P[o0.id];const mode2=(p.ppl[o0.id]||{}).mode2||'Subway';const arr=[meetName,F.setName,mode2,F.crewCall];const m2=legGet(...arr);const ly=meetY+66;const s=`${viaMeet.length} · ${mode2} · ${m2==null?'? min':m2+' min'}`;const w=s.length*6.4+18;const cx=(MX+150+setX)/2;
+      Q.push(`<path d="M${MX+75} ${meetY+52} V ${ly-10} Q ${MX+75} ${ly} ${MX+85} ${ly} H ${setX+2} Q ${setX+14} ${ly} ${setX+14} ${ly-12} V ${lanesBottom+10}" stroke="#111" stroke-width="2.4" fill="none"/>`);
+      Q.push(`<g ${canEdit()?`style="cursor:pointer" onclick="GroveTravel.legAsk(event,${q(arr)})"`:''}><rect x="${cx-w/2}" y="${ly-11}" width="${w}" height="22" rx="11" fill="${m2==null?'#fff':'#111'}" stroke="${m2==null?'#bd5103':'#111'}" stroke-width="2"/><text x="${cx}" y="${ly+4}" font-family="Lato" font-weight="900" font-size="11" fill="${m2==null?'#bd5103':'#fff'}" text-anchor="middle">${esc(s)}</text></g>`);
+      if(r0.arrive!=null&&m2!=null)Q.push(`<text x="${cx}" y="${ly+26}" font-family="Lato" font-weight="700" font-size="10.5" fill="#111" text-anchor="middle">leaves ${clk(r0.arrive-m2)} · at set ${clk(r0.arrive)}</text>`)}
     // vehicle lines
-    vs.forEach((v,i)=>{const V=R.V[v.id];const col=v.color||COLORS[i%COLORS.length];const ly=lanes[i]+34;const x0=F.meet?480:(V.drv&&dots[V.drv.id]?dots[V.drv.id][0]:480);const y0=F.meet?meetY+20+i*8:(V.drv&&dots[V.drv.id]?dots[V.drv.id][1]:ly);
+    vs.forEach((v,i)=>{const V=R.V[v.id];const col=v.color||COLORS[i%COLORS.length];const ly=lanes[i]+34;const x0=F.meet?MX+150:(V.drv&&dots[V.drv.id]?dots[V.drv.id][0]:MX+150);const y0=F.meet?meetY+20+i*8:(V.drv&&dots[V.drv.id]?dots[V.drv.id][1]:ly);
       const st=am?V.stops:(V.hStops||[]);const tms=am?null:V.hTimes;const picks=st.filter(s=>s.kind==='pick'||s.kind==='drop');
       const xs=picks.map((s,j)=>560+(setX-640)*(j+1)/(picks.length+1));const ty=60+i*14;
       let d=`M${x0} ${y0} C ${x0+50} ${y0}, 500 ${ly}, 540 ${ly}`;d+=` H ${setX-40} C ${setX-10} ${ly}, ${setX-20} ${ty+20}, ${setX} ${ty+20}`;
@@ -232,24 +254,25 @@
         Q.push(`<text x="${xs[j]}" y="${ly+24}" font-family="Lato" font-weight="900" font-size="11" fill="#111" text-anchor="middle">${am?'Pickup':'Drop-off'} · ${esc(o.name.split(' ')[0])}</text><text x="${xs[j]}" y="${ly+38}" font-family="Lato" font-weight="700" font-size="10.5" fill="#111" text-anchor="middle">${esc(s.at)} · ${clk(tm)}</text>`)});
       // minutes per leg
       const segs=am?V.segs:[];if(am&&segs.length){const pts=[540].concat(xs).concat([setX-40]);segs.forEach((m,j)=>{const cx=(pts[j]+pts[j+1])/2;if(pts[j+1]-pts[j]<50)return;const s=m==null?'? min':m+' min';const w=s.length*6.3+14;
-        Q.push(`<g><rect x="${cx-w/2}" y="${ly-10}" width="${w}" height="20" rx="10" fill="${m==null?'#fff':col}" stroke="${col}" stroke-width="2"/><text x="${cx}" y="${ly+4}" font-family="Lato" font-weight="900" font-size="11" fill="${m==null?col:'#fff'}" text-anchor="middle">${s}</text></g>`)})}
+        Q.push(`<g ${canEdit()?`style="cursor:pointer" onclick="GroveTravel.legAsk(event,${q([V.stops[j].at,V.stops[j+1].at,'Car',F.crewCall])})"`:''}><rect x="${cx-w/2}" y="${ly-10}" width="${w}" height="20" rx="10" fill="${m==null?'#fff':col}" stroke="${col}" stroke-width="2"/><text x="${cx}" y="${ly+4}" font-family="Lato" font-weight="900" font-size="11" fill="${m==null?col:'#fff'}" text-anchor="middle">${s}</text></g>`)})}
       // badge
       const riders=V.aboard;const maxW=setX-560;const bw=Math.min(maxW,Math.max(250,riders.reduce((a,o)=>a+o.name.split(' ')[0].length*6.2+(V.drv===o?52:16)+5,16)));
       Q.push(`<g style="cursor:pointer" onclick="GroveTravel.pickV('${v.id}')"><rect x="540" y="${ly-62}" width="${bw}" height="48" fill="#fff" stroke="${col}" stroke-width="2"/><rect x="540" y="${ly-62}" width="${bw}" height="20" fill="${col}"/>
         <text x="548" y="${ly-48}" font-family="Lato" font-weight="900" font-size="11" fill="#fff">${esc((v.name||'Vehicle').toUpperCase())} · ${riders.length}/${v.seats||'?'} seats · ${am?'leaves '+clk(V.dep):'leaves set '+clk(V.hDep)}</text>`);
       let cx=548;let hid=0;riders.forEach(o=>{const lab=o.name.split(' ')[0]+(V.drv===o?' · drives':'');const w=lab.length*6.2+16;if(cx+w>540+bw-34){hid++;return}Q.push(`<rect x="${cx}" y="${ly-37}" width="${w}" height="18" rx="9" fill="#fff" stroke="${col}" stroke-width="2"/><text x="${cx+8}" y="${ly-24}" font-family="Lato" font-weight="700" font-size="10.5" fill="#111">${esc(lab)}</text>`);cx+=w+5});if(hid)Q.push(`<text x="${cx+2}" y="${ly-24}" font-family="Lato" font-weight="900" font-size="10.5" fill="#111">+${hid}</text>`);Q.push('</g>')});
     // crew meet
-    if(F.meet){Q.push(`<rect x="330" y="${meetY-40}" width="150" height="92" fill="#f3e7d2" stroke="#111" stroke-width="2"/>`);const tt=(yy,s,sz,w)=>Q.push(`<text x="340" y="${yy}" font-family="Lato" font-weight="${w}" font-size="${sz}" fill="#111">${esc(s)}</text>`);
+    if(F.meet){Q.push(`<rect x="${MX}" y="${meetY-40}" width="150" height="92" fill="#f3e7d2" stroke="#111" stroke-width="2"/>`);const tt=(yy,s,sz,w)=>Q.push(`<text x="${MX+10}" y="${yy}" font-family="Lato" font-weight="${w}" font-size="${sz}" fill="#111">${esc(s)}</text>`);
       tt(meetY-22,'Crew Meet',10.5,900);tt(meetY-7,(F.meet.name||'').slice(0,24),12,900);tt(meetY+8,(F.meet.address||'').slice(0,26),10.5,700);tt(meetY+26,'Crew call '+clk(F.crewCall),11.5,900);if(p.loadIn)tt(meetY+41,'Load-in '+p.loadIn+' min',10.5,700)}
     // set
-    const setH=Math.max(110,94+(vs.length+ownSet.length)*14);Q.push(`<rect x="${setX}" y="40" width="196" height="${setH}" fill="#fff" stroke="#111" stroke-width="2"/><rect x="${setX}" y="40" width="196" height="4" fill="#111"/>`);
+    const arrOf=o=>am?R.P[o.id].arrive:R.P[o.id].hLeave;const AG={};ownSet.concat(viaMeet).forEach(o=>{const k=String(arrOf(o));(AG[k]=AG[k]||[]).push(o)});const AR=Object.values(AG).sort((a,b)=>(arrOf(a[0])??1e9)-(arrOf(b[0])??1e9));
+    const setH=Math.max(110,94+(vs.length+AR.length)*14);Q.push(`<rect x="${setX}" y="40" width="196" height="${setH}" fill="#fff" stroke="#111" stroke-width="2"/><rect x="${setX}" y="40" width="196" height="4" fill="#111"/>`);
     const L0=LOCS[F.setName]||{};const ts=(yy,s,sz,w,anc,xx)=>Q.push(`<text x="${xx||setX+9}" y="${yy}" font-family="Lato" font-weight="${w}" font-size="${sz}" fill="#111" text-anchor="${anc||'start'}">${esc(s)}</text>`);
     ts(60,'SET',10.5,900);ts(75,(F.setName||'No location yet').slice(0,28),12.5,900);ts(90,(L0.address||'').slice(0,32),10.5,700);ts(108,(am?'On-set call ':'Est. wrap ')+clk(am?F.onset:F.wrap),11.5,900);
-    let yy=124;vs.forEach(v=>{const V=R.V[v.id];ts(yy,v.name||'Vehicle',11,700);ts(yy,clk(am?V.arr:V.hDep),11,900,'end',setX+187);yy+=14});ownSet.forEach(o=>{const r=R.P[o.id];ts(yy,o.name.split(' ')[0],11,700);ts(yy,clk(am?r.arrive:r.hLeave),11,900,'end',setX+187);yy+=14});
+    let yy=124;vs.forEach(v=>{const V=R.V[v.id];ts(yy,v.name||'Vehicle',11,700);ts(yy,clk(am?V.arr:V.hDep),11,900,'end',setX+187);yy+=14});AR.forEach(g=>{const nm=g.length<=2?g.map(o=>o.name.split(' ')[0]).join(', '):g.length+' own way';ts(yy,nm,11,700);ts(yy,clk(arrOf(g[0])),11,900,'end',setX+187);yy+=14});
     for(const m of F.moves)Q.push(`<text x="${setX}" y="${40+setH+18}" font-family="Lato" font-weight="900" font-size="11" fill="#111">Company move ${clk(m.at)} → ${esc(m.b)}</text>`);
-    const head=[[14,'COMING FROM'],[330,F.meet?'CREW MEET':''],[540,'VEHICLES'],[setX,'SET']].map(([x,s])=>`<text x="${x}" y="22" font-family="Lato" font-weight="900" font-size="10.5" fill="#111" letter-spacing="1.2">${s}</text>`).join('');
+    const head=[[14,'COMING FROM'],[MX,F.meet?'CREW MEET':''],[540,vs.length?'VEHICLES':''],[setX,'SET']].map(([x,s])=>`<text x="${x}" y="22" font-family="Lato" font-weight="900" font-size="10.5" fill="#111" letter-spacing="1.2">${s}</text>`).join('');
     const HH=Math.max(Hh,40+setH+30);
-    return `<svg viewBox="0 0 ${W} ${HH}" width="100%" role="img" aria-label="Travel routes for Day ${F.d}"><rect width="${W}" height="${HH}" fill="#fbf9f5"/>${head}${Q.join('')}${P.join('')}${Object.values(dots).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#111" stroke-width="2"/>`).join('')}</svg>`}
+    return `<svg viewBox="0 0 ${W} ${HH}" width="100%" role="img" aria-label="Travel routes for Day ${F.d}"><rect width="${W}" height="${HH}" fill="#fbf9f5"/>${head}${Q.join('')}${P.join('')}${[...new Set(Object.values(dots).map(d=>d.join(',')))].map(d=>d.split(',')).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#111" stroke-width="2"/>`).join('')}</svg>`}
 
   // ---------- everyone's plan (when)
   function timeline(F,R,p){const am=view==='am';const ts=[];
@@ -296,7 +319,8 @@
   .tv-card.warn{border:2px solid #bd5103}.tv-card.bad{border:2px solid #b00012}
   .tv-vrow{display:grid;grid-template-columns:12px 1fr auto;gap:4px 8px;align-items:baseline;padding:6px 0;border-top:1px solid #eee5d8;cursor:pointer;font-size:12.5px}.tv-vrow:first-of-type{border-top:0}
   .tv-vrow i{width:12px;height:12px;display:inline-block}.tv-vrow .w{grid-column:2/4;font-size:11.5px;font-weight:700}.tv-vrow .s{grid-column:2/4;font-size:11.5px}
-  .tv-miss{display:grid;grid-template-columns:1fr 70px;gap:6px 8px;align-items:center;font-size:12px}.tv-miss input{font:inherit;font-size:12.5px;border:1.5px solid #c9c0b0;padding:3px 6px;width:100%;box-sizing:border-box}
+  .tv-miss{max-height:330px;overflow:auto;padding-right:6px;display:grid;grid-template-columns:1fr 70px;gap:6px 8px;align-items:center;font-size:12px}.tv-miss input{font:inherit;font-size:12.5px;border:1.5px solid #c9c0b0;padding:3px 6px;width:100%;box-sizing:border-box}
+  details.tv-card>summary{cursor:pointer}
   .tv-cg{font-size:12px;columns:3 300px;column-gap:28px}.tv-cg .gh{break-after:avoid}.tv-cg .row{break-inside:avoid}.tv-cg .row{display:grid;grid-template-columns:18px 1fr 120px;gap:6px;align-items:center;padding:4px 0;border-top:1px solid #f0e9dd}.tv-cg .row:first-child{border-top:0}
   .tv-cg select{font:inherit;font-size:11.5px;border:1px solid #c9c0b0;padding:2px 4px;width:100%}.tv-cg .st{cursor:pointer;font-size:15px;line-height:1;color:#111;background:none;border:0;padding:0;width:18px;display:block;text-align:left}.tv-cg .st.on{color:#bd5103}
   .tv-cg .gh{font-weight:900;font-size:10.5px;letter-spacing:.06em;padding:8px 0 2px}
@@ -327,7 +351,7 @@
     const F=facts(day);const p=F.plan;const R=compute(F);const ed=canEdit();const am=view==='am';const dis=ed?'':'disabled';
     const nbad=R.late.length+R.broken.length;const st=!F.people.length?'':R.missing.length?`<span class="tv-ok bad"><i>!</i>${plural(R.missing.length,'travel time')} to fill in</span>`:nbad?`<span class="tv-ok bad"><i>!</i>${R.late.length?plural(R.late.length,'person')+' late':''}${R.late.length&&R.broken.length?' · ':''}${R.broken.length?plural(R.broken.length,'rule')+' not met':''}</span>`:`<span class="tv-ok"><i>✓</i>All ${F.people.length} reach their call on time</span>`;
     let h=`<div class="tv-top"><h1>Travel · ${esc(DAYS[day].date||'Day '+day)}</h1><span class="tv-days">${ks.map(k=>`<button class="${k===day?'on':''}" onclick="GroveTravel.day(${k})">Day ${k}</button>`).join('')}</span>${st}
-      <div class="sp">${ed?`<button class="tv-b" onclick="GroveTravel.rules()">Constraints &amp; goal${cfg().rules.filter(r=>r.on!==false).length?' · '+cfg().rules.filter(r=>r.on!==false).length:''}</button><button class="tv-b" onclick="GroveTravel.copy()">Copy from another day…</button>`:''}<button class="tv-b" onclick="GroveTravel.print()">Driver sheets</button>${ed?`<button class="tv-b o" onclick="GroveTravel.suggest()">Suggest plan</button>`:''}</div></div>`;
+      <div class="sp">${ed?`<button class="tv-b" onclick="GroveTravel.rules()">Constraints &amp; goal${cfg().rules.filter(r=>r.on!==false).length?' · '+cfg().rules.filter(r=>r.on!==false).length:''}</button><button class="tv-b" onclick="GroveTravel.copy()">Copy from another day…</button>${resetAsk?`<span class="tv-seg"><button onclick="GroveTravel.reset(1)">Clear Day ${day}’s plan</button><button onclick="GroveTravel.reset(0)">Keep it</button></span>`:`<button class="tv-b" onclick="GroveTravel.reset()">Start over</button>`}`:''}<button class="tv-b" onclick="GroveTravel.print()">Driver sheets</button>${ed?`<button class="tv-b o" onclick="GroveTravel.suggest()">Suggest plan</button>`:''}</div></div>`;
     const ops=F.ops;const meetOpts=ops.slice().sort((a,b)=>(a.type==='Crew Meet'?0:1)-(b.type==='Crew Meet'?0:1));
     h+=`<div class="tv-bar0"><label class="tv-f"><span>CREW MEET</span><select ${dis} onchange="GroveTravel.setDay('meet',this.value)"><option value="">None · everyone reports to set</option>${meetOpts.map(o=>`<option value="${o.id}" ${p.meet===o.id?'selected':''}>${esc(o.name||'Unnamed')}${o.type!=='Crew Meet'?' ('+esc(o.type)+')':''}</option>`).join('')}</select></label>
       ${F.meet?`<label class="tv-f"><span>CREW CALL</span><input class="t" ${dis} value="${clk(F.crewCall)}" onchange="GroveTravel.setDay('crewCall',this.value)"></label><label class="tv-f"><span>LOAD-IN (MIN)</span><input class="n" ${dis} type="number" min="0" value="${p.loadIn??''}" placeholder="—" onchange="GroveTravel.setDay('loadIn',this.value)"></label>`:''}
@@ -339,7 +363,8 @@
     if(!F.setName)h+=`<div class="tv-card warn">No location on Day ${day}’s scenes yet. Give its scenes a location on the Schedule to plan travel to set.</div>`;
     // side column
     let side='';
-    if(R.missing.length)side+=`<div class="tv-card warn"><h3>TRAVEL TIMES TO FILL IN · ${R.missing.length}</h3><div class="tv-miss">${R.missing.slice(0,14).map(m=>`<span><b>${esc(m.a||'?')}</b> → <b>${esc(m.b||'?')}</b><br>${esc(m.mode)} · ${esc(per(m.t))}${m.who?' · '+esc(m.who):''}</span><input ${dis} type="number" min="0" placeholder="min" aria-label="Minutes" onchange="GroveTravel.leg(${JSON.stringify([m.a,m.b,m.mode,m.t]).replace(/"/g,'&quot;')},this.value)">`).join('')}</div>${R.missing.length>14?`<div class="tv-sug">${R.missing.length-14} more after these</div>`:''}<div class="tv-sug">Each time is remembered for these two places at this time of day.</div></div>`;
+    {const Ls=R.legs.slice().sort((a,b)=>(a.m==null?0:1)-(b.m==null?0:1));const q=x=>JSON.stringify(x).replace(/"/g,'&quot;');
+      if(Ls.length)side+=`<details class="tv-card${R.missing.length?' warn':''}" ${R.missing.length||legsOpen?'open':''} ontoggle="GroveTravel.legsOpen(this.open)"><summary><h3 style="display:inline">TRAVEL TIMES${R.missing.length?` · ${R.missing.length} TO FILL IN`:''}</h3></summary><div class="tv-miss" style="margin-top:8px">${Ls.map(m=>`<span><b>${esc(m.a||'?')}</b> → <b>${esc(m.b||'?')}</b><br>${esc(m.mode)} · ${esc(per(m.t))}${m.n>1?' · '+m.n+' people':m.who?' · '+esc(m.who):''}</span><input ${dis} type="number" min="0" step="5" placeholder="min" aria-label="Minutes" data-fk="${esc(m.k)}" value="${m.m??''}" onchange="GroveTravel.leg(${q([m.a,m.b,m.mode,m.t])},this.value)">`).join('')}</div></details>`}
     if(R.broken.length)side+=`<div class="tv-card bad"><h3>NOT MET</h3>${R.broken.map(b=>`<div style="font-size:12.5px;padding:3px 0">${esc(b.msg)}</div>`).join('')}</div>`;
     side+=`<div class="tv-card"><h3 style="display:flex">VEHICLES · DAY ${day}${ed?`<a style="margin-left:auto;letter-spacing:0;font-size:12px" onclick="GroveTravel.addV()">+ Vehicle</a>`:''}</h3>${p.veh.map((v,i)=>{const V=R.V[v.id];const col=v.color||COLORS[i%COLORS.length];
         const why=am?(V.dep==null?'Fill in its travel times':V.lim==='loadin'?`Leaves ${clk(V.dep)} · after load-in`:v.leave!=null?`Leaves ${clk(V.dep)} (set by you)`:V.binder?`Leaves ${clk(V.dep)} · set by ${V.binder.name.split(' ')[0]}’s ${clk(V.binder.setBy)} call`:`Leaves ${clk(V.dep)}`):`Leaves set ${clk(V.hDep)}`;
@@ -374,7 +399,7 @@
         f('How',`<span class="tv-seg" style="flex-wrap:wrap">${F.meet?`<button ${dis} class="${wayK==='meet'?'on':''}" onclick="GroveTravel.setP('${id}','way','meet')">Crew meet, then a vehicle</button>`:''}<button ${dis} class="${wayK==='pickup'?'on':''}" onclick="GroveTravel.setP('${id}','way','pickup')">Picked up</button><button ${dis} class="${wayK==='set'?'on':''}" onclick="GroveTravel.setP('${id}','way','set')">Own way to set</button></span>`)}
       ${(wayK==='meet'||wayK==='pickup')&&!isDrv?f('Vehicle',`<select ${dis} onchange="GroveTravel.setP('${id}','veh',this.value)"><option value="">${wayK==='meet'?'Own way from the crew meet':'Choose'}</option>${p.veh.map(v=>`<option value="${v.id}" ${pl.veh===v.id?'selected':''}>${esc(v.name||'Vehicle')} · ${R.V[v.id].aboard.length}/${v.seats||'?'}</option>`).join('')}</select>`):''}
       ${wayK==='pickup'?f('Pickup spot',`<input ${dis} value="${esc(pl.pick||'')}" placeholder="${esc(o.from||'Their start point')}" onchange="GroveTravel.setP('${id}','pick',this.value)">`):''}
-      ${wayK!=='pickup'?f(wayK==='set'?'Travels by':(isDrv?'Gets to the crew meet by':'Gets to the crew meet by'),`<select ${dis} onchange="GroveTravel.setP('${id}','mode',this.value)">${MODES.map(m=>`<option ${r.mode===m?'selected':''}>${m}</option>`).join('')}</select>`)+(r.own!=null||wayK!=='pickup'?f('Minutes',`<input ${dis} type="number" min="0" style="width:90px" value="${r.own??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([o.from,wayK==='set'?F.setName:(F.meet?F.meet.name:''),r.mode,wayK==='set'?o.call:F.crewCall]).replace(/"/g,'&quot;')},this.value)"> <span class="gp-sm" style="display:inline">remembered for this trip</span>`):''):''}
+      ${wayK!=='pickup'?f(wayK==='set'?'Travels by':(isDrv?'Gets to the crew meet by':'Gets to the crew meet by'),`<select ${dis} onchange="GroveTravel.setP('${id}','mode',this.value)">${MODES.map(m=>`<option ${r.mode===m?'selected':''}>${m}</option>`).join('')}</select>`)+(r.own!=null||wayK!=='pickup'?f('Minutes',`<input ${dis} type="number" min="0" step="5" data-fk="pm:${id}" style="width:90px" value="${r.own??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([o.from,wayK==='set'?F.setName:(F.meet?F.meet.name:''),r.mode,wayK==='set'?o.call:F.crewCall]).replace(/"/g,'&quot;')},this.value)"> <span class="gp-sm" style="display:inline">remembered for this trip</span>`):''):''}
       ${ed?`<label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700"><input type="checkbox" style="width:auto" ${pl.lk?'checked':''} onchange="GroveTravel.setP('${id}','lk',this.checked)">Keep this when suggesting a plan</label>`:''}</div>`;
     if(wayK==='pickup'&&am&&r.veh){const alt=JSON.parse(JSON.stringify(p));alt.ppl[id]=Object.assign({},alt.ppl[id],{way:F.meet?'meet':'set'});const R2=compute(F,alt);const r2=R2.P[id];const V1=R.V[r.veh],V2=R2.V[r.veh];
       h+=`<div class="gp-sec"><h3>Compare</h3><table class="tv-cmp"><tr><th></th><th>Picked up</th><th>${F.meet?'Meets at the car':'Own way to set'}</th></tr><tr><td>Leaves</td><td class="b">${clk(r.leave)}</td><td class="b">${clk(r2.leave)}</td></tr><tr><td>${esc(V1.v.name)} at set</td><td class="b">${clk(V1.arr)}</td><td class="b">${clk(V2.arr)}</td></tr><tr><td>Everyone on time</td><td>${R.late.length?'No':'Yes'}</td><td>${R2.late.length?'No':'Yes'}</td></tr></table>${ed?`<button class="tv-b" onclick="GroveTravel.setP('${id}','way','${F.meet?'meet':'set'}')">Use ${F.meet?'meets at the car':'own way'}</button>`:''}</div>`}
@@ -394,7 +419,7 @@
       ${f('Leaves the '+(F.meet?'crew meet':'start'),`<input ${dis} style="width:110px" value="${v.leave!=null?clk(v.leave):''}" placeholder="${clk(V.dep)}" onchange="GroveTravel.setV('${vid}','leave',this.value)"><div class="gp-sm">${v.leave!=null?'Set by you. Clear it to work back from calls.':'Worked back from the calls of everyone aboard.'}</div>`)}
       ${F.meet?f('Going home',`<span class="tv-seg"><button ${dis} class="${(v.ret||'meet')==='meet'?'on':''}" onclick="GroveTravel.setV('${vid}','ret','meet')">Crew meet first</button><button ${dis} class="${v.ret==='drop'?'on':''}" onclick="GroveTravel.setV('${vid}','ret','drop')">Drop-offs first</button></span>`):''}</div>`;
     const st=am?V.stops:(V.hStops||[]),tm=am?(V.dep!=null?[V.dep].concat(V.segs.reduce((a,m)=>{a.push((a.length?a[a.length-1]:V.dep)+(m||0));return a},[])):[]):(V.hTimes||[]);
-    h+=`<div class="gp-sec"><h3>Route · ${am?'getting in':'going home'}</h3>${st.map((s,i)=>`${i&&am?`<div style="display:flex;align-items:center;gap:6px;margin:2px 0 2px 10px;font-size:12px">↓ <input ${dis} type="number" min="0" style="width:62px;font:inherit;font-size:12px;border:1.5px solid #c9c0b0;padding:2px 5px" value="${V.segs[i-1]??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([st[i-1].at,s.at,'Car',F.crewCall]).replace(/"/g,'&quot;')},this.value)"> min</div>`:''}<div style="font-size:12.5px;display:flex;gap:8px"><b style="width:66px">${clk(tm[i])}</b><span><b>${esc(s.kind==='meet'?'Crew meet':s.kind==='set'?'Set':s.kind==='pick'?'Pick up '+s.who[0].name.split(' ')[0]:s.kind==='drop'?'Drop off '+s.who[0].name.split(' ')[0]:'Start')}</b> · ${esc(s.at||'')}</span></div>`).join('')}</div>`;
+    h+=`<div class="gp-sec"><h3>Route · ${am?'getting in':'going home'}</h3>${st.map((s,i)=>`${i&&am?`<div style="display:flex;align-items:center;gap:6px;margin:2px 0 2px 10px;font-size:12px">↓ <input ${dis} type="number" min="0" step="5" data-fk="vs:${vid}:${i}" style="width:62px;font:inherit;font-size:12px;border:1.5px solid #c9c0b0;padding:2px 5px" value="${V.segs[i-1]??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([st[i-1].at,s.at,'Car',F.crewCall]).replace(/"/g,'&quot;')},this.value)"> min</div>`:''}<div style="font-size:12.5px;display:flex;gap:8px"><b style="width:66px">${clk(tm[i])}</b><span><b>${esc(s.kind==='meet'?'Crew meet':s.kind==='set'?'Set':s.kind==='pick'?'Pick up '+s.who[0].name.split(' ')[0]:s.kind==='drop'?'Drop off '+s.who[0].name.split(' ')[0]:'Start')}</b> · ${esc(s.at||'')}</span></div>`).join('')}</div>`;
     const it=cargo(F).filter(x=>(p.cargo[x.k]||{}).veh===vid);h+=`<div class="gp-sec"><h3>Carrying</h3><div style="font-size:12.5px">${it.map(x=>esc(x.name)).join(' · ')||'Nothing placed yet. Use What’s going where.'}</div></div>`;
     if(ed)h+=`<div class="gp-sec"><button class="tv-b" onclick="GroveTravel.delV('${vid}',this)">Remove vehicle from Day ${F.d}</button></div>`;
     return h}
@@ -487,13 +512,21 @@
     return `Own way${r.mode?' ('+String(r.mode).toLowerCase()+')':''} to ${r.at==='meet'?'the crew meet':'set'} by ${clk(r.reach)}`}
 
   // ---------- render hook
-  {const _r=render;render=function(){_r();if(typeof PROD==='undefined'||!PROD)return;if(GroveBoard.tool()!=='call'||page!=='Travel')return;addCss();
+  {const _r=render;render=function(){const ae=document.activeElement,fk=ae&&ae.dataset?ae.dataset.fk:null;_r();if(typeof PROD==='undefined'||!PROD)return;if(GroveBoard.tool()!=='call'||page!=='Travel')return;addCss();
     const h0=H();if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact)h0.sensLoad('contact').then(()=>render());
     main.innerHTML=pageHTML();const pp=document.getElementById('pp');let ph='';
     if((psel||vsel)&&days().length){const F=facts(day);const R=compute(F);ph=psel?personPanel(F,R,psel):vehPanel(F,R,vsel)}
-    if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
+    if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}
+    if(fk){const el=[...document.querySelectorAll('[data-fk]')].find(x=>x.dataset.fk===fk);if(el)el.focus({preventScroll:true})}}}
 
-  window.GroveTravel={day(k){day=k;psel=null;vsel=null;render()},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
+  let resetAsk=false,legsOpen=false;
+  function legAsk(ev,arr){if(!canEdit())return;const old=document.getElementById('tvLeg');if(old)old.remove();const cur=legGet(arr[0],arr[1],arr[2],arr[3]);
+    const b=document.createElement('div');b.id='tvLeg';b.style.cssText=`position:fixed;left:${Math.min(innerWidth-150,ev.clientX-40)}px;top:${ev.clientY-18}px;z-index:800;background:#fff;border:2px solid #111;padding:5px 7px;font:700 12.5px Lato,sans-serif;display:flex;gap:6px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)`;
+    b.innerHTML=`<input type="number" min="0" step="5" value="${cur??''}" style="width:64px;font:inherit;border:1.5px solid #c9c0b0;padding:3px 5px"> min`;document.body.appendChild(b);const i=b.firstChild;i.focus();i.select();
+    let done=false;const fin=ok=>{if(done)return;done=true;const v=i.value;b.remove();if(ok&&String(v)!==String(cur??''))leg(arr,v)};
+    i.onkeydown=e=>{if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true)}
+  window.GroveTravel={legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit())save(day,blank())}render()},
+    day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
     setP,setHome,setDay,setV,addV,delV,cargo:setCargo,leg,copy,copyGo,suggest:doSuggest,applySug,rules:rulesModal,ruleAdd,ruleSet,ruleDel,
     goal(k){const c=cfg();c.goal=k;saveCfg(c)},
     firstAdd(){const i=document.getElementById('tvFirst');const v=i&&i.value.trim();if(!v)return;const c=cfg();c.first=firstList().concat([v]);saveCfg(c);rulesModal()},
