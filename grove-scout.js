@@ -1,0 +1,365 @@
+/* The Grove · Locations · Scouting (agreed with Arsh Dec 8, canvas 57–61 + 59a, 60a).
+   Sets to Find come from the script's sets (scene sluglines). A candidate is a real place that could play one or more
+   sets; candidates for the same place are compared side by side, each with a scout report in our own ten groups.
+     scand~<id>  (area loc) {name, stage Scouting|On Hold|Locked|Dropped, address, owner, sets:[set], free:{day:'y'|'n'}, meet, other,
+                  on, at, who, rep:{group:[{id,l,s 'ok'|'p'|'', n note, ph:[img], fo owner, fb by, fd done}]},
+                  pwr:[{id,name,kind 'house'|'ext',a,v,set,sent}], ph:[img], loc (the Shooting Location once Locked), lockSets}
+     tscout~<id> {loc, date, start, who:[person], also, notes:[{id,dept,n,set,fix,own,by,done,ph:[img]}]}
+     scoutcfg    {fx:[{id,n,loc,own,by,done}]}   fixes added by hand
+     pwrq        (area base) {q:[{id,cand,name,kind,a,v,loc,set,by,at,ig}]}   power sources waiting in the Lighting Plan
+   Locking a candidate writes the Shooting Location (stage Locked), queues scene moves for the Schedule as Locations
+   does, and sends its power sources to the Lighting Plan to Accept · Deny · Ignore · Review. A place's Problems reach
+   the Fix List only once it is locked. Photos are only ever what someone adds. */
+(function(){
+  'use strict';
+  const H=()=>window.GroveBoard&&GroveBoard.handle();
+  const e=t=>esc(t);
+  const AR=()=>window.GROVE_AR||'';
+  const STG=['To find','Scouting','On Hold','Locked'];
+  const CST=['Scouting','On Hold','Locked','Dropped'];
+  const GROUPS=[['look','Look & story',['Matches the script','What gets dressed','What gets hidden','Sets that double here']],
+    ['frame','Frame',['Room for camera','Widest shot','Ceiling','Windows & mirrors','Background we can’t control']],
+    ['sound','Sound',['Road & aircraft','Refrigerator & heat','Neighbors & animals','Echo','At the hour we shoot']],
+    ['around','Around it',['Neighbors told','Work nearby','People passing','Cell signal']],
+    ['light','Light & weather',['Sun at the hour we shoot','Blackout','Rain plan','Night exterior spill']],
+    ['power','Power',['Breaker box','Outlets tested','Shared circuits','Outside source allowed']],
+    ['space','Space & holding',['Cast holding','Hair, makeup & wardrobe','Video village','Gear staging','Meal']],
+    ['park','Parking & load-in',['Vehicles','Load-in path','Stairs & doors','Transit']],
+    ['safe','Safety & facilities',['Bathrooms','Nearest hospital','Exits','First aid','Hazards']],
+    ['paper','Paperwork',['Owner signs','Agreement','Permit','Insurance certificate','House rules']]];
+  const DEPTS=['Camera','Grip','Electric','Sound','Art','Production'];
+  let view='Sets to Find',cmp=null,rep=null,selT=null,q='',flt='All';const open=new Map();const busy={};
+
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const pad=n=>String(n).padStart(2,'0');
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+  const dt=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+  const wd=s=>{const d=dt(s);return d?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):''};
+  const title=()=>{const h=H();return (h&&h.doc&&h.doc.title)||(typeof PROD!=='undefined'&&PROD&&PROD.title)||''};
+  const canEdit=()=>{const h=H();return !!h&&h.canEdit(['loc'])};
+  const all=t=>{const h=H();return h?h.all(t).map(r=>Object.assign({},JSON.parse(JSON.stringify(r.d||{})),{id:r.id})):[]};
+  const get=id=>{const h=H();const r=h&&h.get(id);return r?Object.assign({},JSON.parse(JSON.stringify(r.d||{})),{id}):null};
+  const put=(t,o)=>{const h=H();if(!h||!canEdit())return false;const d=Object.assign({},o);delete d.id;return h.put(o.id,{t,ar:'loc',w:['loc'],d})};
+  const cfg=()=>{const c=get('scoutcfg')||{};c.fx=c.fx||[];return c};
+  const putCfg=c=>{c.id='scoutcfg';put('scoutcfg',c)};
+  const CORD=['Locked','On Hold','Scouting','Dropped'];
+  const scands=()=>all('scand').sort((a,b)=>CORD.indexOf(a.stage)-CORD.indexOf(b.stage)||(a.name||'').localeCompare(b.name||''));
+  const techs=()=>all('tscout').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.loc||'').localeCompare(b.loc||''));
+  const crew=()=>{try{return GrovePeople.all().filter(p=>p.kind==='crew'&&p.name).map(p=>({id:p.id,name:p.name,title:((p.roles||[])[0]||{}).title||''}))}catch(x){return []}};
+  const pname=id=>{if(!id)return '';const p=crew().find(x=>x.id===id);return p?p.name:String(id).startsWith('pp~')?'':id};
+  const newRep=()=>{const r={};for(const [k,,L] of GROUPS)r[k]=L.map((l,i)=>({id:k+i,l,s:'',n:'',ph:[]}));return r};
+  const lines=(c,k)=>((c.rep||{})[k]||[]);
+  const tally=(c,k)=>{const L=k?lines(c,k):GROUPS.flatMap(g=>lines(c,g[0]));return {n:L.length,p:L.filter(l=>l.s==='p').length,nc:L.filter(l=>!l.s).length}};
+  const photos=c=>[...(c.ph||[]),...GROUPS.flatMap(g=>lines(c,g[0]).flatMap(l=>l.ph||[]))].filter(id=>window.GroveImg&&GroveImg.has(id));
+
+  // ---------- the script's sets
+  const scSort=(a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||String(a).localeCompare(String(b));
+  const placeOf=set=>String(set||'').split(/\s+[–—-]\s+|\s*\/\s*/)[0].trim().toUpperCase();
+  const pgs=n=>{try{return pages(n)}catch(x){return String(n/8)}};
+  function daysLabel(ds){if(!ds.length)return '';const out=[];let a=ds[0],b=a;for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push(a===b?a:a+'–'+b);a=ds[i];b=a}return (ds.length===1?'Day ':'Days ')+out.join(', ')}
+  function sets(){const by={};for(const k of Object.keys(S).sort(scSort)){const s=S[k];const n=String(s.set||'').trim();if(!n)continue;const x=by[n]=by[n]||{set:n,ie:[],dn:[],scs:[],e8:0,locs:[]};
+      if(s.ie&&!x.ie.includes(s.ie))x.ie.push(s.ie);const dn=String(s.dn||'').toUpperCase();if(dn&&!x.dn.includes(dn))x.dn.push(dn);x.scs.push(k);x.e8+=+s.e8||0;if(s.loc&&!x.locs.includes(s.loc))x.locs.push(s.loc)}
+    const out=Object.values(by);for(const x of out){const ds=new Set();const sc=new Set(x.scs.map(String));for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP'&&sc.has(String(r.sc)))ds.add(+d);x.days=[...ds].sort((a,b)=>a-b)}
+    const first={};out.forEach((x,i)=>{const k=placeOf(x.set);if(!(k in first))first[k]=i});return out.map((x,i)=>[x,i]).sort((a,b)=>first[placeOf(a[0].set)]-first[placeOf(b[0].set)]||a[1]-b[1]).map(a=>a[0])}
+  const dnShort=L=>L.map(v=>v==='DAY'?'D':v==='NIGHT'?'N':v).join(', ');
+  function setInfo(x,C){C=(C||scands()).filter(c=>(c.sets||[]).includes(x.set));const lk=C.find(c=>c.stage==='Locked'&&(c.lockSets||c.sets||[]).includes(x.set));
+    if(lk)return {n:4,C,where:[{t:lk.name,cand:lk.id}]};const L=x.locs.map(n=>({n,st:(LOCS[n]||{}).stage||''}));
+    const ll=L.find(l=>l.st==='Locked');if(ll)return {n:4,C,where:[{t:ll.n,loc:ll.n}]};
+    const hold=C.filter(c=>c.stage==='On Hold');if(hold.length)return {n:3,C,where:hold.map(c=>({t:c.name,cand:c.id}))};
+    const lh=L.filter(l=>l.st==='On Hold');if(lh.length)return {n:3,C,where:lh.map(l=>({t:l.n,loc:l.n}))};
+    if(C.some(c=>c.stage==='Scouting')||L.some(l=>l.st==='Scouting'))return {n:2,C,where:[]};
+    return {n:1,C,where:[]}}
+  const setChip=x=>`${x.ie.join('/')} ${x.set.includes(' – ')||x.set.includes(' - ')?x.set.split(/\s+[–-]\s+/).slice(1).join(' – '):x.set} · SC ${x.scs.join(', ')}${x.days.length?' · '+daysLabel(x.days).toUpperCase():''}`;
+
+  const css=`
+  .sc-cmp{border-collapse:collapse;width:100%;font-size:13.5px;table-layout:fixed;background:#fff;border:1px solid #ddd6c9}
+  .sc-cmp td,.sc-cmp th{padding:9px 14px;border-bottom:1px solid #ece4d6;vertical-align:top;text-align:left}.sc-cmp tr:last-child td,.sc-cmp tr:last-child th{border-bottom:0}
+  .sc-cmp th{background:#fff;color:#111;position:static;white-space:normal;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;width:168px}.sc-cmp td{border-left:1px solid #ece4d6}
+  .sc-cmp input{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid transparent;background:transparent;padding:3px 5px;margin:-3px -5px;color:#111}.sc-cmp input:hover,.sc-cmp input:focus{border-color:#c9c0b0;background:#fff;outline:0}
+  .sc-ph{border:1.5px dashed #111;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;box-sizing:border-box;height:132px;width:100%;cursor:pointer;color:#111;padding:0;overflow:hidden;position:relative}
+  .sc-ph img{width:100%;height:100%;object-fit:cover}.sc-ph span{position:absolute;right:6px;bottom:6px;background:#111;color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px}
+  .sc-steps{display:flex;padding-left:1.5px}.sc-steps button{flex:1;text-align:center;padding:7px 2px;border:1.5px solid #111;margin-left:-1.5px;font:700 11.5px Lato,sans-serif;background:#fff;color:#111;cursor:pointer}
+  .sc-steps button.on{background:#bd5103;border-color:#bd5103;color:#fff;font-weight:900;position:relative;z-index:1}.sc-steps button.on.k{background:#111;border-color:#111}.sc-steps button:disabled{cursor:default}
+  .sc-st{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.05em;padding:2px 8px;text-transform:uppercase;white-space:nowrap}
+  .sc-st.g{background:#d3ecd2;color:#12501a}.sc-st.r{background:#f8d9dc;color:#8a0010}.sc-st.w{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #111}
+  select.cl-scs.s0{background-color:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #111}
+  .sc-in{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid transparent;background:transparent;padding:4px 6px;color:#111}.sc-in:hover,.sc-in:focus{border-color:#c9c0b0;background:#fff;outline:0}.sc-in.b{font-weight:700}
+  .sc-meta{background:#fff;border:1px solid #ddd6c9;padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.sc-meta label>span,.sc-lbl{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .sc-meta input,.sc-meta select{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;background:#fff;padding:6px 8px;color:#111;box-sizing:border-box;width:100%}
+  .sc-rc{display:block;width:100%;box-sizing:border-box;text-align:left;padding:11px 14px;border:1px solid #ddd6c9;background:#fff;color:#111;font:inherit;cursor:pointer}.sc-rc.on{border:1.5px solid #111;box-shadow:inset 4px 0 0 #bd5103}.sc-rc b{font-size:14px}.sc-rc>span{display:block;margin-top:4px}
+  .sc-x{background:none;border:0;font:900 15px Lato,sans-serif;cursor:pointer;color:#111;padding:0 4px}
+  .sc-lk{color:#bd5103;font-weight:700;cursor:pointer;background:none;border:0;padding:0;font:inherit;font-weight:700;text-align:left}
+  .sc-chips{display:flex;gap:6px;flex-wrap:wrap}.sc-chips .cl-chip{margin-left:0}
+  .sc-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sc-gal figure{margin:0;border:1px solid #ddd6c9;position:relative}.sc-gal img{width:100%;height:130px;object-fit:cover;display:block;cursor:zoom-in}.sc-gal figcaption{font-size:11.5px;font-weight:700;padding:4px 6px}
+  .sc-gal button{position:absolute;right:4px;top:4px;background:#111;color:#fff;border:0;font:900 12px Lato,sans-serif;width:20px;height:20px;cursor:pointer;padding:0}
+  .sc-ck{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #ece4d6}.sc-ck b{width:136px;flex:none}.sc-ck input{align-self:center}
+  .sc-bl{break-inside:avoid;margin-bottom:10px}.sc-bl .ln{display:flex;gap:6px;align-items:flex-end;height:19px}.sc-bl .ln i{flex:1;border-bottom:1px solid #111}.sc-bx{display:inline-block;width:10px;height:10px;border:1.2px solid #111}
+  .sc-fl{display:flex;gap:6px;align-items:flex-end}.sc-fl i{flex:1;border-bottom:1px solid #111;height:16px}
+  `;
+  function addCss(){try{GroveClear.addCss()}catch(x){}if(document.getElementById('scCss'))return;const s=document.createElement('style');s.id='scCss';s.textContent=css;document.head.appendChild(s)}
+  const tbl=(w,heads,rows,min,cls)=>`<div class="cl-ox"><table class="cl-t ${cls||''}" style="min-width:${min||w.reduce((a,x)=>a+(x||240),0)}px"><colgroup>${w.map(x=>x?`<col style="width:${x}px">`:'<col>').join('')}</colgroup><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const grp=(key,t,cnt,body,dflt,right)=>{const op=open.has(key)?open.get(key):!!dflt;return `<details class="cl-g" ${op?'open':''} ontoggle="GroveScout.tog('${e(key)}',this.open)"><summary><span class="car">▸</span><b>${t}</b><span class="cnt">${cnt}</span>${right?`<span class="r">${right}</span>`:''}</summary>${body}</details>`};
+  const seg=(opts,cur,fn)=>`<div class="cl-seg" role="group">${opts.map(k=>`<button type="button" class="${k===cur?'on':''}" onclick="GroveScout.${fn}('${e(k)}')">${k}</button>`).join('')}</div>`;
+  const lad=(n,W)=>`<span class="cl-lad${n===W.length?' done':''}" role="img" aria-label="Step ${n} of ${W.length}">${W.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}<b>${W[n-1]}</b></span>`;
+  const top=(h1,mid,right)=>`<div class="cl-top"><h1>${h1}</h1>${mid||''}<div class="sp">${right||''}</div></div>`;
+  const vseg=()=>seg(['Sets to Find','Tech Scouts','Fix List'],view,'view');
+  const J=v=>e(JSON.stringify(v));
+  const stage=(c,ed)=>`<div class="sc-steps">${CST.map(s=>`<button type="button" class="${c.stage===s?'on'+(s==='Dropped'?' k':''):''}" ${ed?'':'disabled'} onclick="GroveScout.stage('${c.id}','${s}')">${s}</button>`).join('')}</div>`;
+
+  // ---------- 57 Sets to Find
+  function setsHTML(){const X=sets(),C=scands(),ed=canEdit();const ql=q.trim().toLowerCase();
+    const I=X.map(x=>({x,i:setInfo(x,C)}));const cnt=n=>I.filter(o=>o.i.n===n).length;
+    let h=top('Scouting',vseg(),`<input type="search" placeholder="Search" aria-label="Search scouting" value="${e(q)}" oninput="GroveScout.search(this.value)"><button class="cl-btn" onclick="GroveScout.print(['blank'])">Print</button>${ed?`<button class="cl-btn o" onclick="GroveScout.newCand()">+ Candidate</button>`:''}`);
+    if(!X.length)return h+`<div class="cl-empty">Sets appear here from the script’s scene headings.</div>`;
+    h+=`<div class="cl-sum"><span><b>${X.length}</b>set${X.length===1?'':'s'}</span><span><b>${cnt(4)}</b>locked</span><span><b>${cnt(3)}</b>on hold</span><span><b>${cnt(2)}</b>scouting</span><span class="${cnt(1)?'bad':''}"><b>${cnt(1)}</b>to find</span></div>`;
+    const W=[0,100,120,70,90,100,150,190],HD=['Set','I/E · D/N','Scenes','Pages','Days','Candidates','Stage','Location'];
+    const m=o=>!ql||(o.x.set+' '+o.i.C.map(c=>c.name).join(' ')+' '+o.x.locs.join(' ')).toLowerCase().includes(ql);
+    const row=o=>{const x=o.x,i=o.i;const K=J(placeOf(x.set));
+      return `<tr class="r" onclick="GroveScout.cmp(${K})"><td><span class="sc-lk"><b>${e(x.set)}</b></span></td><td>${e(x.ie.join('/'))} · ${e(dnShort(x.dn))}</td><td>Sc ${e(x.scs.join(', '))}</td><td>${pgs(x.e8)}</td><td>${daysLabel(x.days)}</td><td>${i.C.length}</td><td>${lad(i.n,STG)}</td>
+        <td>${i.where.map(w=>w.cand?`<button class="sc-lk" onclick="event.stopPropagation();GroveScout.rep('${w.cand}')">${e(w.t)}</button>`:`<button class="sc-lk" onclick="event.stopPropagation();GroveScout.goLoc(${J(w.loc)})">${e(w.t)}</button>`).join('<br>')}</td></tr>`};
+    const A=I.filter(o=>o.i.n<4).filter(m),B=I.filter(o=>o.i.n===4).filter(m);
+    if(A.length)h+=grp('open','Still open',String(A.length),tbl(W,HD,A.map(row).join(''),900),true);
+    if(B.length)h+=grp('locked','Locked',String(B.length),tbl(W,HD,B.map(row).join(''),900),true);
+    return h}
+
+  // ---------- 58 a place's candidates, side by side
+  function groupOf(key){const X=sets().filter(x=>placeOf(x.set)===key);const names=new Set(X.map(x=>x.set));const C=scands().filter(c=>(c.sets||[]).some(s=>names.has(s)));return {X,C}}
+  const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s\-–])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+  function photoBox(c,ed){const P=photos(c);return `<button type="button" class="sc-ph" onclick="GroveScout.${P.length?`gallery('${c.id}')`:ed?`addPhoto('${c.id}','')`:'nop()'}">${busy[c.id]?'Shrinking…':P.length?`<img data-img="${P[0]}" alt=""><span>${P.length} photo${P.length===1?'':'s'}</span>`:ed?'+ Photo':'No photos'}</button>`}
+  function cmpHTML(){const {X,C}=groupOf(cmp);const ed=canEdit(),dis=ed?'':'disabled';
+    let h=`<div><button class="sc-lk" onclick="GroveScout.back()">‹ Sets to Find</button></div>`+top(e(titleCase(cmp)),'',ed?`<button class="cl-btn o" onclick="GroveScout.newCand(${J(cmp)})">+ Candidate</button>`:'')+`<div class="sc-chips">${X.map(x=>`<span class="cl-chip">${e(setChip(x).toUpperCase())}</span>`).join('')}</div>`;
+    if(!C.length)return h+`<div class="cl-empty">No candidates for this place yet. ${ed?`<button class="cl-a" onclick="GroveScout.newCand(${J(cmp)})">+ Candidate</button>`:''}</div>`;
+    const days=[...new Set(X.flatMap(x=>x.days))].sort((a,b)=>a-b);
+    const inp=(c,k,ph)=>`<input ${dis} aria-label="${e(ph)}" placeholder="${e(ph)}" value="${e(c[k]||'')}" onchange="GroveScout.cset('${c.id}','${k}',this.value)">`;
+    const R=[];
+    R.push(['',C.map(c=>`${photoBox(c,ed)}<div style="margin-top:10px"><button class="sc-lk" style="font:600 22px 'EB Garamond',serif;color:#111" onclick="GroveScout.rep('${c.id}')">${e(c.name||'Unnamed')}</button></div><div style="margin-top:8px">${stage(c,ed)}</div>`)]);
+    R.push(['Address',C.map(c=>inp(c,'address','Address'))]);
+    R.push(['Sets it covers',C.map(c=>{const miss=X.filter(x=>!(c.sets||[]).includes(x.set));return X.filter(x=>(c.sets||[]).includes(x.set)).map(x=>e(titleCase(x.set.split(/\s+[–-]\s+/).slice(1).join(' – ')||x.set))).join(' · ')+miss.map(x=>`<span class="cl-tg">NO ${e((x.set.split(/\s+[–-]\s+/).slice(1).join(' – ')||x.set).toUpperCase())}</span>`).join('')})]);
+    if(days.length)R.push(['Free '+daysLabel(days),C.map(c=>days.map(d=>{const v=(c.free||{})[d]||'';return `<button type="button" class="sc-st ${v==='y'?'g':v==='n'?'r':'w'}" style="border:0;cursor:pointer;margin:0 4px 4px 0" ${dis} title="Click to change" onclick="GroveScout.free('${c.id}',${d})">Day ${d}${v==='y'?' · free':v==='n'?' · no':''}</button>`}).join(''))]);
+    R.push(['From the Crew Meet',C.map(c=>inp(c,'meet','e.g. 1 hr 20 min'))]);
+    R.push(['To the other location',C.map(c=>inp(c,'other','e.g. 25 min'))]);
+    R.push(['Scouted',C.map(c=>[[wd(c.on),c.at].filter(Boolean).join(' · '),c.who].filter(Boolean).map(e).join('<br>'))]);
+    R.push(['Owner',C.map(c=>inp(c,'owner','Name · phone'))]);
+    for(const [k,l] of GROUPS)R.push([e(l),C.map(c=>{const t=tally(c,k);return t.p?`<span class="sc-st r">${t.p} problem${t.p===1?'':'s'}</span>`:t.nc?`<span class="sc-st w">Not checked</span>`:`<span class="sc-st g">OK</span>`})]);
+    R.push(['',C.map(c=>`<div style="display:flex;gap:8px"><button class="cl-btn" onclick="GroveScout.rep('${c.id}')">Open report</button>${ed&&c.stage!=='Locked'&&c.stage!=='Dropped'?`<button class="cl-btn o" onclick="GroveScout.lock('${c.id}')">Lock</button>`:''}</div>`)]);
+    return h+`<div class="cl-ox"><table class="sc-cmp" style="min-width:${168+C.length*270}px">${R.map(([l,cs])=>`<tr><th>${l}</th>${cs.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`}
+
+  // ---------- 59 a candidate's scout report
+  function repHTML(){const c=get(rep);if(!c){rep=null;return setsHTML()}const ed=canEdit(),dis=ed?'':'disabled';const X=sets().filter(x=>(c.sets||[]).includes(x.set));const key=X.length?placeOf(X[0].set):null;const P=photos(c);
+    let h=`<div><button class="sc-lk" onclick="GroveScout.${key?`cmp(${J(key)})`:'back()'}">‹ ${e(key?titleCase(key):'Sets to Find')}</button></div>`
+      +`<div class="cl-top"><input class="sc-in" aria-label="Name" ${dis} value="${e(c.name||'')}" placeholder="Name of the place" style="font:600 32px 'EB Garamond',serif;width:min(440px,100%);padding:0 4px" onchange="GroveScout.cset('${c.id}','name',this.value)"><span style="width:330px">${stage(c,ed)}</span>
+        <div class="sp"><button class="cl-btn" onclick="GroveScout.gallery('${c.id}')">Photos · ${P.length}</button><button class="cl-btn" onclick="GroveScout.print(['report'])">Print</button>${ed&&c.stage!=='Locked'?`<button class="cl-btn o" onclick="GroveScout.lock('${c.id}')">Lock</button>`:''}</div></div>`
+      +`<div class="sc-chips">${X.map(x=>`<span class="cl-chip">${e(setChip(x).toUpperCase())}</span>`).join('')}${ed?`<button class="cl-a" onclick="GroveScout.editSets('${c.id}')">${X.length?'Change sets':'Choose its sets'}</button>`:''}</div>`;
+    const f=(l,inner,w,grow)=>`<label style="${grow?'flex:1;min-width:200px':'width:'+w+'px'}"><span>${l}</span>${inner}</label>`;const inp=(k,ty)=>`<input ${ty?`type="${ty}"`:''} ${dis} value="${e(c[k]||'')}" onchange="GroveScout.cset('${c.id}','${k}',this.value)">`;
+    h+=`<div class="sc-meta">${f('Scouted on',inp('on','date'),150)}${f('At',inp('at'),100)}${f('Who came',inp('who'),0,true)}${f('Address',inp('address'),0,true)}${f('Owner',inp('owner'),200)}</div>`;
+    const T=tally(c);
+    h+=`<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div class="cl-sum"><span><b>${T.n}</b>lines</span><span><b>${T.n-T.p-T.nc}</b>OK</span><span class="${T.p?'bad':''}"><b>${T.p}</b>problem${T.p===1?'':'s'}</span><span><b>${T.nc}</b>not checked</span></div><span style="margin-left:auto">${seg(['All','Problems','Not checked'],flt,'flt')}</span></div>`;
+    const show=l=>flt==='All'||(flt==='Problems'?l.s==='p':!l.s);
+    for(const [k,gl] of GROUPS){const L=lines(c,k);const t=tally(c,k);const vis=L.filter(show);if(flt!=='All'&&!vis.length)continue;
+      const right=(t.p?`<span class="cl-tg">${t.p} PROBLEM${t.p===1?'':'S'}</span>`:'')+(t.nc?`<span class="cnt">${t.nc} not checked</span>`:'');
+      let body=tbl([250,140,0,90,32],['','Status','Note','Photos',''],vis.map(l=>{const np=(l.ph||[]).filter(id=>GroveImg.has(id)).length;
+        return `<tr><td><input class="sc-in b" aria-label="Line" ${dis} value="${e(l.l)}" onchange="GroveScout.line('${c.id}','${k}','${l.id}','l',this.value)"></td>
+          <td><select class="cl-scs ${l.s==='ok'?'s3':l.s==='p'?'s1':'s0'}" aria-label="Status" ${dis} onchange="GroveScout.line('${c.id}','${k}','${l.id}','s',this.value)">${[['ok','OK'],['p','Problem'],['','Not checked']].map(([v,t2])=>`<option value="${v}" ${(l.s||'')===v?'selected':''}>${t2}</option>`).join('')}</select></td>
+          <td><input class="sc-in" aria-label="Note" ${dis} value="${e(l.n||'')}" onchange="GroveScout.line('${c.id}','${k}','${l.id}','n',this.value)"></td>
+          <td>${np?`<button class="sc-lk" onclick="GroveScout.gallery('${c.id}','${k}','${l.id}')">${np}${AR()}</button>`:''}${ed?` <button class="cl-btn s" aria-label="Add a photo" onclick="GroveScout.addPhoto('${c.id}','${k}','${l.id}')">${busy[c.id+k+l.id]?'…':'+'}</button>`:''}</td>
+          <td>${ed?`<button class="sc-x" aria-label="Remove line" onclick="GroveScout.lineDel('${c.id}','${k}','${l.id}')">×</button>`:''}</td></tr>`}).join('')
+        +(ed&&flt==='All'?`<tr><td colspan="5" style="padding:5px 10px"><input class="cl-add" aria-label="Add a line to ${e(gl)}" placeholder="Add a line…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.lineAdd('${c.id}','${k}',this.value)"></td></tr>`:''),860);
+      if(k==='power'&&flt==='All'){const PW=c.pwr||[];const unsent=PW.filter(p=>!p.sent&&p.name).length;
+        body+=`<div style="padding:4px 0 6px">${tbl([0,150,170,90,90,32],['Power source','Kind','Set','Amps','Volts',''],PW.map(p=>`<tr><td><input class="sc-in b" aria-label="Power source" ${dis} value="${e(p.name||'')}" onchange="GroveScout.pw('${c.id}','${p.id}','name',this.value)"></td>
+          <td><select class="sc-in" aria-label="Kind" ${dis} onchange="GroveScout.pw('${c.id}','${p.id}','kind',this.value)"><option value="house" ${p.kind!=='ext'?'selected':''}>House circuit</option><option value="ext" ${p.kind==='ext'?'selected':''}>External</option></select></td>
+          <td><select class="sc-in" aria-label="Set" ${dis} onchange="GroveScout.pw('${c.id}','${p.id}','set',this.value)"><option value="">All sets</option>${X.map(x=>`<option value="${e(x.set)}" ${p.set===x.set?'selected':''}>${e(titleCase(x.set))}</option>`).join('')}</select></td>
+          <td><input class="sc-in" aria-label="Amps" inputmode="decimal" ${dis} value="${e(p.a||'')}" onchange="GroveScout.pw('${c.id}','${p.id}','a',this.value)"></td><td><input class="sc-in" aria-label="Volts" inputmode="decimal" ${dis} value="${e(p.v||'')}" onchange="GroveScout.pw('${c.id}','${p.id}','v',this.value)"></td>
+          <td>${ed?`<button class="sc-x" aria-label="Remove" onclick="GroveScout.pwDel('${c.id}','${p.id}')">×</button>`:''}</td></tr>`).join('')
+          +(ed?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add a power source" placeholder="Add a power source…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.pwAdd('${c.id}',this.value)"></td></tr>`:''),760)}
+          ${ed&&c.stage==='Locked'&&unsent?`<div style="padding:8px 16px 4px"><button class="cl-btn s" onclick="GroveScout.pwSend('${c.id}')">Send ${unsent} to the Lighting Plan</button></div>`:''}</div>`}
+      h+=grp('g:'+k,e(gl),String(L.length),body,flt!=='All'||t.p>0||k==='look',right)}
+    if(ed&&c.stage!=='Locked')h+=`<div><button class="cl-btn" onclick="GroveScout.cdel('${c.id}',this)">Delete candidate</button></div>`;
+    return h}
+
+  // ---------- 60 Tech Scouts
+  function techHTML(){const L=techs(),ed=canEdit(),dis=ed?'':'disabled';if(selT&&!L.some(t=>t.id===selT))selT=null;if(!selT&&L.length)selT=L[0].id;const t=L.find(x=>x.id===selT);
+    const left=`<div style="width:250px;flex:none;display:flex;flex-direction:column;gap:8px">${L.map(x=>{const n=(x.notes||[]).length,fx=(x.notes||[]).filter(y=>y.fix).length;
+      return `<button type="button" class="sc-rc ${x.id===selT?'on':''}" onclick="GroveScout.tech('${x.id}')"><b>${e(x.loc||'No location')}</b><span>${e([wd(x.date),x.start].filter(Boolean).join(' · ')||'No date')}</span><span style="font-weight:700;margin-top:6px">${n?`${n} note${n===1?'':'s'}${fx?` · ${fx} fix${fx===1?'':'es'}`:''}`:'Planned'}</span></button>`}).join('')}${ed?`<button class="cl-btn" onclick="GroveScout.newTech()">+ Tech scout</button>`:''}</div>`;
+    let h=top('Scouting',vseg(),'');
+    if(!t)return h+`<div style="display:flex;gap:18px;align-items:flex-start">${left}<div style="flex:1" class="cl-empty">The walk-through with department heads at a location. ${ed?'<button class="cl-a" onclick="GroveScout.newTech()">+ Tech scout</button>':''}</div></div>`;
+    const places=[...new Set(Object.keys(LOCS).filter(n=>(LOCS[n]||{}).stage!=='Dropped').concat(scands().filter(c=>c.stage!=='Dropped'&&!c.loc).map(c=>c.name),t.loc?[t.loc]:[]))].filter(Boolean).sort();
+    const CR=crew();const who=new Set(t.who||[]);const setsHere=sets().filter(x=>x.locs.includes(t.loc)||scands().some(c=>(c.loc===t.loc||c.name===t.loc)&&(c.sets||[]).includes(x.set)));
+    const cand=scands().find(c=>c.loc===t.loc||c.name===t.loc);
+    const setup=`<div class="sc-meta" style="flex-direction:column;align-items:stretch"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end"><label style="width:240px"><span>Location</span><select ${dis} onchange="GroveScout.tset('${t.id}','loc',this.value)"><option value="">Choose…</option>${places.map(n=>`<option ${t.loc===n?'selected':''}>${e(n)}</option>`).join('')}</select></label>
+        <label style="width:150px"><span>Date</span><input type="date" ${dis} value="${e(t.date||'')}" onchange="GroveScout.tset('${t.id}','date',this.value)"></label><label style="width:100px"><span>Start</span><input ${dis} value="${e(t.start||'')}" placeholder="7:00 AM" onchange="GroveScout.tset('${t.id}','start',this.value)"></label>
+        <span style="margin-left:auto;display:flex;gap:8px">${cand?`<button class="cl-btn" onclick="GroveScout.rep('${cand.id}')">Scout report</button>`:''}<button class="cl-btn" onclick="GroveScout.print(['tech'])">Print</button>${ed?`<button class="cl-btn" onclick="GroveScout.techDel('${t.id}',this)">Delete</button>`:''}</span></div>
+      <div><span class="sc-lbl" style="margin-bottom:6px">Who came</span>${CR.map(p=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 14px 6px 0;width:auto"><input type="checkbox" class="cl-ck" style="width:16px" ${dis} ${who.has(p.id)?'checked':''} onchange="GroveScout.twho('${t.id}','${p.id}',this.checked)"> ${e(p.name)}${p.title?' · '+e(p.title):''}</label>`).join('')||'Add crew in People to tick who came.'}
+        <input ${dis} aria-label="Others who came" placeholder="Anyone else" value="${e(t.also||'')}" style="margin-top:4px;max-width:420px" onchange="GroveScout.tset('${t.id}','also',this.value)"></div></div>`;
+    let dp='';
+    for(const d of DEPTS){const N=(t.notes||[]).filter(n=>n.dept===d);const nf=N.filter(n=>n.fix).length;
+      dp+=grp('d:'+d,d,String(N.length),tbl([0,150,60,170,90,32],['Note','Set','Fix','Owner','Photos',''],N.map(n=>{const np=(n.ph||[]).filter(id=>GroveImg.has(id)).length;return `<tr><td><input class="sc-in" aria-label="Note" ${dis} value="${e(n.n||'')}" onchange="GroveScout.note('${t.id}','${n.id}','n',this.value)"></td>
+          <td><select class="sc-in" aria-label="Set" ${dis} onchange="GroveScout.note('${t.id}','${n.id}','set',this.value)"><option value="">All</option>${setsHere.map(x=>`<option value="${e(x.set)}" ${n.set===x.set?'selected':''}>${e(x.set)}</option>`).join('')}</select></td>
+          <td><input type="checkbox" class="cl-ck" aria-label="Fix" ${dis} ${n.fix?'checked':''} onchange="GroveScout.note('${t.id}','${n.id}','fix',this.checked)"></td>
+          <td>${n.fix?`<select class="sc-in" aria-label="Owner" ${dis} onchange="GroveScout.note('${t.id}','${n.id}','own',this.value)"><option value=""></option>${CR.map(p=>`<option value="${p.id}" ${n.own===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</select>`:''}</td>
+          <td>${np?`<button class="sc-lk" onclick="GroveScout.tgallery('${t.id}','${n.id}')">${np}${AR()}</button>`:''}${ed?` <button class="cl-btn s" aria-label="Add a photo" onclick="GroveScout.addNotePhoto('${t.id}','${n.id}')">${busy[t.id+n.id]?'…':'+'}</button>`:''}</td>
+          <td>${ed?`<button class="sc-x" aria-label="Remove note" onclick="GroveScout.noteDel('${t.id}','${n.id}')">×</button>`:''}</td></tr>`}).join('')
+        +(ed?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add a note to ${d}" placeholder="Add a note…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.noteAdd('${t.id}','${d}',this.value)"></td></tr>`:''),780),N.length>0,nf?`<span class="cl-tg a">${nf} FIX${nf===1?'':'ES'}</span>`:'')}
+    return h+`<div style="display:flex;gap:18px;align-items:flex-start">${left}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">${setup}${dp}</div></div>`}
+
+  // ---------- 60a Fix List: Problems at locked places + ticked tech scout notes + fixes added by hand
+  function fixes(){const out=[];
+    for(const c of scands())if(c.stage==='Locked')for(const [k,gl] of GROUPS)for(const l of lines(c,k))if(l.s==='p')out.push({k:['r',c.id,k,l.id].join('|'),fix:l.n||l.l,loc:c.loc||c.name,from:'Scout report · '+gl,own:l.fo||'',by:l.fb||'',done:!!l.fd});
+    for(const t of techs())for(const n of t.notes||[])if(n.fix)out.push({k:['t',t.id,n.id].join('|'),fix:n.n,loc:t.loc||'',from:'Tech scout · '+n.dept,own:n.own||'',by:n.by||'',done:!!n.done});
+    for(const f of cfg().fx)out.push({k:'m|'+f.id,fix:f.n,loc:f.loc||'',from:'Added',own:f.own||'',by:f.by||'',done:!!f.done,mine:true});return out}
+  function fixHTML(){const F=fixes(),ed=canEdit(),dis=ed?'':'disabled';const CR=crew();const places=Object.keys(LOCS).sort();
+    let h=top('Scouting',vseg(),`<button class="cl-btn" onclick="GroveScout.print(['fix'])">Print</button>`);
+    const todo=F.filter(f=>!f.done),done=F.filter(f=>f.done);
+    h+=`<div class="cl-sum"><span><b>${F.length}</b>fix${F.length===1?'':'es'}</span><span class="${todo.length?'bad':''}"><b>${todo.length}</b>to do</span><span><b>${done.length}</b>done</span></div>`;
+    const W=[44,0,180,190,160,110,32],HD=['','Fix','Location','From','Owner','By',''];
+    const row=f=>`<tr><td><input type="checkbox" class="cl-ck" aria-label="Done" ${dis} ${f.done?'checked':''} onchange="GroveScout.fix(${J(f.k)},'done',this.checked)"></td>
+      <td>${f.mine?`<input class="sc-in b" aria-label="Fix" ${dis} value="${e(f.fix||'')}" onchange="GroveScout.fix(${J(f.k)},'n',this.value)">`:(f.done?e(f.fix):`<b>${e(f.fix)}</b>`)}</td>
+      <td>${f.mine?`<select class="sc-in" aria-label="Location" ${dis} onchange="GroveScout.fix(${J(f.k)},'loc',this.value)"><option value=""></option>${places.map(n=>`<option ${f.loc===n?'selected':''}>${e(n)}</option>`).join('')}</select>`:e(f.loc)}</td><td>${e(f.from)}</td>
+      <td><select class="sc-in" aria-label="Owner" ${dis} onchange="GroveScout.fix(${J(f.k)},'own',this.value)"><option value=""></option>${CR.map(p=>`<option value="${p.id}" ${f.own===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</select></td>
+      <td><input class="sc-in" aria-label="By" ${dis} value="${e(f.by)}" onchange="GroveScout.fix(${J(f.k)},'by',this.value)"></td><td>${f.mine&&ed?`<button class="sc-x" aria-label="Remove" onclick="GroveScout.fixDel(${J(f.k)})">×</button>`:''}</td></tr>`;
+    h+=grp('todo','To do',String(todo.length),tbl(W,HD,todo.map(row).join('')+(ed?`<tr><td colspan="7" style="padding:5px 10px"><input class="cl-add" aria-label="Add a fix" placeholder="Add a fix…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.fixAdd(this.value)"></td></tr>`:''),940),true);
+    if(done.length)h+=grp('done','Done',String(done.length),tbl(W,HD,done.map(row).join(''),940),true);
+    return h}
+
+  // ---------- 61 locking a location
+  const noteOf=(c,k,label)=>{const l=lines(c,k).find(x=>x.l===label);return l?(l.n||''):''};
+  function lockFacts(c){const probs=GROUPS.flatMap(g=>lines(c,g[0]).filter(l=>l.s==='p').map(l=>l.n||l.l));
+    return {address:c.address||'',contact:c.owner||'',holding:noteOf(c,'space','Cast holding'),bath:noteOf(c,'safe','Bathrooms'),hosp:noteOf(c,'safe','Nearest hospital'),parking:[noteOf(c,'park','Vehicles'),noteOf(c,'park','Transit')].filter(Boolean).join(' · '),
+      notes:[noteOf(c,'paper','House rules')].concat(probs).filter(Boolean).join(' · ')}}
+  const LF=[['address','Address'],['contact','Owner / contact'],['holding','Holding'],['bath','Bathroom'],['hosp','Nearest hospital'],['parking','Parking / Transit'],['notes','Internal notes']];
+  function lockHTML(id){const c=get(id);if(!c)return;const X=sets().filter(x=>(c.sets||[]).includes(x.set));const F=lockFacts(c);const key=X.length?placeOf(X[0].set):null;
+    const others=key?groupOf(key).C.filter(o=>o.id!==id&&o.stage!=='Dropped'&&o.stage!=='Locked'):[];const cur=[...new Set(X.flatMap(x=>x.locs))];const np=tally(c).p;const PW=(c.pwr||[]).filter(p=>p.name);
+    const names=[...new Set(cur.concat([c.name]))].filter(Boolean);
+    const sec=(t,r)=>`<div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="sc-lbl" style="margin:0">${t}</span><span style="margin-left:auto">${r||''}</span></div>`;
+    modal(`<div class="clp" style="padding:0;gap:8px"><div class="hd"><h2>Lock ${e(c.name)}</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
+      ${sec('Sets')}<div class="sc-chips">${X.map(x=>`<label class="cl-chip" style="padding:4px 9px;font-size:12px;display:inline-flex;gap:6px;align-items:center;width:auto"><input type="checkbox" class="cl-ck scLS" style="width:16px" value="${e(x.set)}" checked> ${e(x.set)}</label>`).join('')||'No sets chosen yet.'}</div>
+      ${sec('To Shooting Locations')}<div>${names.length>1?`<label class="sc-ck" style="width:auto"><b>Shooting location</b><select id="scLN" style="width:auto;flex:1">${names.map(n=>`<option ${n===cur[0]?'selected':''}>${e(n)}</option>`).join('')}</select></label>`:''}
+        ${LF.filter(([k])=>F[k]).map(([k,l])=>`<label class="sc-ck" style="width:auto"><input type="checkbox" class="cl-ck scLF" style="width:16px" value="${k}" checked><b>${l}</b><i style="font-style:normal">${e(F[k])}</i></label>`).join('')}</div>
+      ${PW.length?sec('To the Lighting Plan')+`<div><label class="sc-ck" style="width:auto"><input type="checkbox" class="cl-ck" id="scLP" style="width:16px" checked><b>Power sources</b><i style="font-style:normal">${PW.map(p=>e(p.name)+(p.kind==='ext'?' (external)':p.a?` ${e(p.a)} A`:'')).join(' · ')}</i></label></div>`:''}
+      ${others.length?sec('Other candidates')+`<div>${others.map(o=>`<div style="display:flex;gap:10px;align-items:center;padding:6px 0"><b style="flex:1">${e(o.name)}</b><select class="scLO" data-id="${o.id}" style="width:auto;font:inherit;border:1.5px solid #c9c0b0;padding:4px 6px"><option>On Hold</option><option selected>Dropped</option></select></div>`).join('')}</div>`:''}
+      <div class="ft"><span style="align-self:center">${np?`<span class="cl-tg a" style="margin:0">${np} PROBLEM${np===1?'':'S'} ${np===1?'GOES':'GO'} TO THE FIX LIST</span>`:''}</span><button class="cl-btn" style="margin-left:auto" onclick="closeModal()">Cancel</button><button class="cl-btn o" onclick="GroveScout.lockGo('${id}')">Lock</button></div></div>`)}
+  const LQ=()=>{const h=H();const r=h&&h.get('locq');return (r&&r.d&&r.d.q)||[]};
+  function lockGo(id){const c=get(id);if(!c||!canEdit())return;const picked=[...document.querySelectorAll('#mdl .scLS:checked')].map(x=>x.value);const F=lockFacts(c);const patch={};document.querySelectorAll('#mdl .scLF:checked').forEach(x=>patch[x.value]=F[x.value]);
+    const name=((document.getElementById('scLN')||{}).value||[...new Set(sets().filter(x=>picked.includes(x.set)).flatMap(x=>x.locs))][0]||c.name||'').trim();if(!name){toast('Name the place first');return}
+    const sendP=!!(document.getElementById('scLP')||{}).checked;const oth=[...document.querySelectorAll('#mdl .scLO')].map(x=>[x.dataset.id,x.value]);
+    LOCS[name]=Object.assign({},LOCS[name]||{},patch,{stage:'Locked'});
+    // scenes of these sets that sit somewhere else wait for the Schedule, the same as assigning a scene in Locations
+    const q=LQ().slice();const who=(CFAccount.user()||{}).displayName||'';let moved=0;for(const x of sets())if(picked.includes(x.set))for(const sc of x.scs)if(S[sc]&&S[sc].loc!==name){const i=q.findIndex(y=>y.sc===sc);if(i>=0)q.splice(i,1);q.push({sc,to:name,from:S[sc].loc||'',by:who,at:Date.now()});moved++}
+    const h=H();if(moved)h.put('locq',{t:'locq',ar:'base',w:['loc','sched'],d:{q}});
+    c.stage='Locked';c.loc=name;c.lockSets=picked;put('scand',c);for(const [oid,st] of oth){const o=get(oid);if(o){o.stage=st;put('scand',o)}}
+    if(sendP)pwSend(id,true);saveSoon();h.note('loc',`${c.name} locked${name!==c.name?' as '+name:''}`);closeModal();render()}
+
+  // ---------- power sources → the Lighting Plan (they wait there to be accepted)
+  const PQ=()=>{const h=H();const r=h&&h.get('pwrq');return (r&&r.d&&r.d.q)||[]};
+  const setPQ=q=>{const h=H();if(h)h.put('pwrq',{t:'pwrq',ar:'base',w:['loc','seq'],d:{q}})};
+  function pwSend(id,quiet){const c=get(id);if(!c||c.stage!=='Locked')return;const q=PQ().slice();const who=(CFAccount.user()||{}).displayName||'';let n=0;
+    for(const p of c.pwr||[]){if(p.sent||!p.name)continue;q.push({id:'q'+nid(),cand:id,name:p.name,kind:p.kind==='ext'?'ext':'house',a:+p.a||(p.kind==='ext'?0:15),v:+p.v||120,loc:c.loc||c.name,set:p.set||'',by:who,at:Date.now()});p.sent=true;n++}
+    if(!n)return;setPQ(q);put('scand',c);if(!quiet){toast(`${n} sent to the Lighting Plan`);render()}}
+  function pwrHTML(){const q=PQ();if(!q.length)return '';const h=H();const ed=h&&h.canEdit(['seq']);const act=q.filter(x=>!x.ig),ig=q.filter(x=>x.ig);
+    const desc=x=>`${x.kind==='ext'?'External source':'House circuit'}${x.a?` · ${x.a} A`:''} · ${x.v||120} V`;
+    const card=x=>GroveChange.card({src:'SCOUTING · POWER SOURCE',who:[x.by?GroveChange.short(x.by).toUpperCase():'',x.at?GroveChange.when(x.at).toUpperCase():''].filter(Boolean).join(', '),title:`${e(x.name)} → ${e(x.loc)}`,
+      rows:[['LIGHTING PLAN',[e(desc(x)),x.set?`For Light IDs shooting ${e(x.set)}`:`For Light IDs shooting at ${e(x.loc)}`]]],
+      btns:[ed&&{l:'Accept',p:1,on:`GroveScout.pq('${x.id}','a')`},ed&&{l:'Deny',on:`GroveScout.pq('${x.id}','d')`},ed&&{l:'Ignore',on:`GroveScout.pq('${x.id}','i')`},{l:'Review Scouting',on:`GroveScout.pq('${x.id}','r')`}]});
+    return `<div class="gp-waitc" style="max-width:780px">${act.map(card).join('')}${ig.length?`<details class="gsq-upd"><summary>Waiting from Scouting · ${ig.length}</summary>${ig.map(x=>`<div class="u w"><span><b>${e(x.name)} → ${e(x.loc)}</b> · ${e(desc(x))}</span>${ed?`<span class="gsq-b"><button type="button" class="a" onclick="GroveScout.pq('${x.id}','a')">Accept</button><button type="button" onclick="GroveScout.pq('${x.id}','d')">Deny</button><button type="button" onclick="GroveScout.pq('${x.id}','r')">Review</button></span>`:''}</div>`).join('')}</details>`:''}</div>`}
+  function pq(id,a){const q=PQ().slice();const x=q.find(y=>y.id===id);if(!x)return;
+    if(a==='r'){view='Sets to Find';rep=x.cand;cmp=null;open.set('g:power',true);GroveShell.tool('loc','Scouting');return}
+    if(a==='i'){x.ig=true;setPQ(q);render();return}
+    if(a==='a'){SEQ.pwr=SEQ.pwr||{};SEQ.pwr['p'+nid()]={name:x.name,a:x.a||0,v:x.v||120,loc:x.loc,set:x.set||'',kind:x.kind,src:x.cand};const h=H();if(h)h.note('seq',`Power source ${x.name} added from Scouting`);saveSoon()}
+    setPQ(q.filter(y=>y.id!==id));render()}
+
+  // ---------- photos (only what someone adds)
+  async function shrinkPut(file){const o=await GroveImg.shrink(file,'photo');if(!o)return null;const id='i'+nid();H().put('img~'+id,{t:'img',ar:'loc',w:['loc'],d:{u:o.u,w:o.w,h:o.h,n:String(file.name||'').slice(0,120),k:'scout',at:Date.now()}});return id}
+  function pickFiles(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>cb([...(i.files||[])]);i.click()}
+  function addPhoto(cid,k,lid){if(!canEdit())return;pickFiles(async files=>{if(!files.length)return;const bk=cid+(k||'')+(lid||'');busy[bk]=true;render();const ids=[];for(const f of files){try{const id=await shrinkPut(f);if(id)ids.push(id)}catch(x){}}busy[bk]=false;
+      if(!ids.length){render();toast('This image can’t be opened here. Save it as JPG or PNG and try again.');return}
+      const c=get(cid);if(!c)return;if(k){const l=lines(c,k).find(x=>x.id===lid);if(l)l.ph=(l.ph||[]).concat(ids)}else c.ph=(c.ph||[]).concat(ids);put('scand',c);render();H().flush()})}
+  function addNotePhoto(tid,nid2){if(!canEdit())return;pickFiles(async files=>{if(!files.length)return;busy[tid+nid2]=true;render();const ids=[];for(const f of files){try{const id=await shrinkPut(f);if(id)ids.push(id)}catch(x){}}busy[tid+nid2]=false;
+      const t=get(tid);if(!t)return;const n=(t.notes||[]).find(x=>x.id===nid2);if(n&&ids.length){n.ph=(n.ph||[]).concat(ids);put('tscout',t)}render();H().flush()})}
+  function galleryHTML(titleTxt,items,del){const ed=canEdit();const b=modal(`<div class="clp" style="padding:0;gap:14px"><div class="hd"><h2>${e(titleTxt)}</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
+      ${items.length?`<div class="sc-gal">${items.map(it=>`<figure><img data-img="${it.id}" alt="" onclick="window.open(GroveImg.src('${it.id}'))">${ed?`<button type="button" aria-label="Remove photo" onclick="${del(it)}">×</button>`:''}${it.cap?`<figcaption>${e(it.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:'<div>No photos yet.</div>'}</div>`);
+    b.style.width='min(760px,94vw)';GroveImg.fill(b)}
+  function gallery(cid,k,lid){const c=get(cid);if(!c)return;const items=[];const ok=id=>GroveImg.has(id);
+    if(k){const l=lines(c,k).find(x=>x.id===lid);for(const id of (l&&l.ph)||[])if(ok(id))items.push({id,k,lid})}
+    else{for(const id of c.ph||[])if(ok(id))items.push({id});for(const [g,gl] of GROUPS)for(const l of lines(c,g))for(const id of l.ph||[])if(ok(id))items.push({id,k:g,lid:l.id,cap:gl+' · '+l.l})}
+    galleryHTML(c.name+(k?' · '+((lines(c,k).find(x=>x.id===lid)||{}).l||''):''),items,it=>`GroveScout.photoDel('${cid}','${it.id}','${k||''}','${lid||''}')`)}
+
+  // ---------- printing (through the shared Print panel)
+  const L=()=>window.GroveLook;
+  const blk=(gl,labels,th)=>`<div class="sc-bl"><div class="bar"><span>${e(gl.toUpperCase())}</span><span style="margin-left:auto;font-size:8.5px;letter-spacing:.04em">OK · PROBLEM</span></div>${labels.map(l=>`<div class="ln"><span class="sc-bx"></span><span class="sc-bx"></span><span style="white-space:nowrap">${e(l)}</span><i></i></div>`).join('')}<div class="ln"><i></i></div></div>`;
+  function prBlank(th){const c=rep?get(rep):null;const X=c?sets().filter(x=>(c.sets||[]).includes(x.set)):cmp?groupOf(cmp).X:[];const fl=(l,w)=>`<span class="sc-fl" style="flex:${w}"><b>${l}</b><i></i></span>`;
+    const right=X.length?`<b>${e(titleCase(placeOf(X[0].set)))}</b><br>${X.map(x=>e(`${x.ie.join('/')} ${x.set} · Sc ${x.scs.join(', ')}${x.days.length?' · '+daysLabel(x.days):''} (${dnShort(x.dn)})`)).join('<br>')}`:'';
+    return L().page(th,L().head(th,'Location Scout',right)+`<div style="display:flex;gap:14px;margin-bottom:10px">${fl('Location',2)}${fl('Address',3)}</div><div style="display:flex;gap:14px;margin-bottom:10px">${fl('Date',1)}${fl('Time',1)}${fl('Who came',2)}</div><div style="display:flex;gap:14px;margin-bottom:12px">${fl('Owner / contact',2)}${fl('Phone',1)}</div>
+      <div style="columns:2;column-gap:18px">${GROUPS.map(([k,gl,ls])=>blk(gl,c?lines(c,k).map(l=>l.l):ls,th)).join('')}<div class="sc-bl"><div class="bar">POWER SOURCES · WHERE · AMPS</div>${'<div class="ln"><i></i></div>'.repeat(4)}</div></div>`)}
+  function prReport(th){const c=get(rep);if(!c)return '';const X=sets().filter(x=>(c.sets||[]).includes(x.set));const ST={ok:'OK',p:'PROBLEM','':'Not checked'};
+    let h=L().head(th,'Scout Report',`<b>${e(c.name)}</b> · ${e(c.stage)}<br>${e(c.address||'')}${c.owner?'<br>'+e(c.owner):''}${c.on?'<br>Scouted '+e([wd(c.on),c.at].filter(Boolean).join(' · '))+(c.who?' · '+e(c.who):''):''}`);
+    if(X.length)h+=`<p style="font-size:11px"><b>Sets:</b> ${X.map(x=>e(`${x.ie.join('/')} ${x.set} · Sc ${x.scs.join(', ')}${x.days.length?' · '+daysLabel(x.days):''}`)).join(' &nbsp;|&nbsp; ')}</p>`;
+    for(const [k,gl] of GROUPS){const Ls=lines(c,k);if(!Ls.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col style="width:30%"><col style="width:14%"><col></colgroup><thead><tr><th>${e(gl)}</th><th>Status</th><th>Note</th></tr></thead><tbody>${Ls.map(l=>`<tr><td style="height:auto;padding:4px 6px"><b>${e(l.l)}</b></td><td style="height:auto">${l.s==='p'?'<b>PROBLEM</b>':ST[l.s||'']}</td><td style="height:auto">${e(l.n||'')}</td></tr>`).join('')}</tbody></table>`;
+      if(k==='power'&&(c.pwr||[]).length)h+=`<table style="margin-bottom:10px"><thead><tr><th>Power source</th><th>Kind</th><th>Set</th><th>Amps</th><th>Volts</th></tr></thead><tbody>${c.pwr.map(p=>`<tr><td style="height:auto;padding:4px 6px"><b>${e(p.name)}</b></td><td style="height:auto">${p.kind==='ext'?'External':'House circuit'}</td><td style="height:auto">${e(p.set||'All sets')}</td><td style="height:auto">${e(p.a||'')}</td><td style="height:auto">${e(p.v||(p.kind==='ext'?'':'120'))}</td></tr>`).join('')}</tbody></table>`}
+    return L().page(th,h)}
+  function prTech(th){const t=get(selT);if(!t)return '';const who=(t.who||[]).map(pname).filter(Boolean).concat(t.also?[t.also]:[]).join(', ');
+    let h=L().head(th,'Tech Scout',`<b>${e(t.loc||'')}</b><br>${e([wd(t.date),t.start].filter(Boolean).join(' · '))}${who?'<br>'+e(who):''}`);
+    for(const d of DEPTS){const N=(t.notes||[]).filter(n=>n.dept===d);if(!N.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th>${d}</th><th>Set</th><th>Fix · owner</th></tr></thead><tbody>${N.map(n=>`<tr><td style="height:auto;padding:5px 6px">${e(n.n)}</td><td style="height:auto">${e(n.set||'All')}</td><td style="height:auto">${n.fix?'<b>FIX</b>'+(pname(n.own)?' · '+e(pname(n.own)):''):''}</td></tr>`).join('')}</tbody></table>`}
+    return L().page(th,h)}
+  function prFix(th){const F=fixes();const tb=(t,R)=>R.length?`<table style="margin-bottom:12px"><colgroup><col style="width:5%"><col><col style="width:18%"><col style="width:20%"><col style="width:15%"><col style="width:10%"></colgroup><thead><tr><th></th><th>${t}</th><th>Location</th><th>From</th><th>Owner</th><th>By</th></tr></thead><tbody>${R.map(f=>`<tr><td style="text-align:center">${f.done?'✓':'<span class="sc-bx"></span>'}</td><td style="height:auto;padding:5px 6px"><b>${e(f.fix)}</b></td><td>${e(f.loc)}</td><td>${e(f.from)}</td><td>${e(pname(f.own))}</td><td>${e(f.by)}</td></tr>`).join('')}</tbody></table>`:'';
+    return L().page(th,L().head(th,'Fix List','')+tb('To do',F.filter(f=>!f.done))+tb('Done',F.filter(f=>f.done)))}
+  function printItems(){const its=[{k:'blank',l:'Blank scout sheet',fn:prBlank,foot:'Location Scout',file:'Location Scout_Blank'}];const c=rep?get(rep):null;const t=selT?get(selT):null;
+    if(c)its.push({k:'report',l:'Scout report · '+c.name,fn:prReport,foot:'Scout Report  ·  '+c.name,file:'Scout Report_'+c.name});
+    if(t)its.push({k:'tech',l:'Tech scout notes · '+(t.loc||''),fn:prTech,foot:'Tech Scout  ·  '+(t.loc||''),file:'Tech Scout_'+(t.loc||'')});
+    its.push({k:'fix',l:'Fix List',fn:prFix,foot:'Fix List',file:'Fix List'});return its}
+
+  // ---------- actions
+  function cupd(id,fn){const c=get(id);if(!c||!canEdit())return null;fn(c);put('scand',c);return c}
+  function tupd(id,fn){const t=get(id);if(!t||!canEdit())return null;fn(t);put('tscout',t);return t}
+  function newCandGo(){const name=((document.getElementById('scNN')||{}).value||'').trim();if(!name){toast('Name the place');return}const picked=[...document.querySelectorAll('#mdl .scNS:checked')].map(x=>x.value);
+    const id='scand~'+nid();put('scand',{id,name,stage:'Scouting',address:((document.getElementById('scNA')||{}).value||'').trim(),owner:'',sets:picked,free:{},rep:newRep(),pwr:[],ph:[]});closeModal();rep=id;cmp=null;view='Sets to Find';render()}
+  function setsPick(c,key){const X=sets();const has=new Set((c&&c.sets)||[]);return `<div class="gp-pick" style="max-height:38vh">${X.map(x=>`<label><input type="checkbox" class="scNS" value="${e(x.set)}" ${has.has(x.set)||(!c&&key&&placeOf(x.set)===key)?'checked':''}><span><b>${e(x.set)}</b> · Sc ${e(x.scs.join(', '))}${x.days.length?' · '+daysLabel(x.days):''}</span></label>`).join('')||'<div style="padding:14px">No sets in the script yet.</div>'}</div>`}
+
+  {const _r=render;render=function(){_r();if(typeof PROD==='undefined'||!PROD||GroveBoard.tool()!=='loc'||page!=='Scouting')return;addCss();
+    const inner=view==='Tech Scouts'?techHTML():view==='Fix List'?fixHTML():rep?repHTML():cmp?cmpHTML():setsHTML();
+    main.innerHTML=`<div class="cl" style="max-width:${view==='Tech Scouts'?1320:cmp&&!rep?1240:1100}px">${inner}</div>`;panel.classList.remove('open');document.getElementById('pp').innerHTML='';if(window.GroveImg)GroveImg.fill(main)}}
+
+  window.GroveScout={tog(k,on){open.set(k,!!on)},nop(){},
+    view(v){view=v;rep=null;cmp=null;render()},search(v){q=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    flt(v){flt=v;render()},back(){rep=null;cmp=null;render()},cmp(k){cmp=k;rep=null;view='Sets to Find';render();main.scrollTop=0},rep(id){rep=id;view='Sets to Find';flt='All';if(GroveBoard.tool()!=='loc'||page!=='Scouting')GroveShell.tool('loc','Scouting');else render();main.scrollTop=0},
+    goLoc(n){GroveShell.tool('loc','Shooting Locations');setTimeout(()=>{try{GrovePeople.pickLoc(n)}catch(x){}},60)},
+    newCand(key){if(!canEdit())return;modal(`<h2>New candidate</h2><div class="gp-f"><label>Name of the place</label><input id="scNN" placeholder="e.g. Pine Hill house"></div><div style="height:8px"></div><div class="gp-f"><label>Address</label><input id="scNA"></div><div style="height:8px"></div><div class="gp-f"><label>Sets it could play</label></div>${setsPick(null,key)}
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveScout.newCandGo()">Add</button></div>`);setTimeout(()=>{const i=document.getElementById('scNN');if(i)i.focus()},20)},
+    newCandGo,editSets(id){const c=get(id);if(!c||!canEdit())return;modal(`<h2>${e(c.name)}</h2><div class="gp-f"><label>Sets it could play</label></div>${setsPick(c)}<div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveScout.setsGo('${id}')">Save</button></div>`)},
+    setsGo(id){const picked=[...document.querySelectorAll('#mdl .scNS:checked')].map(x=>x.value);cupd(id,c=>{c.sets=picked;if(c.lockSets)c.lockSets=c.lockSets.filter(s=>picked.includes(s))});closeModal();render()},
+    cset(id,k,v){cupd(id,c=>{c[k]=v});render()},
+    free(id,d){cupd(id,c=>{c.free=Object.assign({},c.free||{});const v=c.free[d]||'';if(v==='y')c.free[d]='n';else if(v==='n')delete c.free[d];else c.free[d]='y'});render()},
+    stage(id,st){const c=get(id);if(!c||!canEdit()||c.stage===st)return;if(st==='Locked'){lockHTML(id);return}const was=c.stage;
+      cupd(id,x=>{x.stage=st;if(was==='Locked'){for(const p of x.pwr||[])delete p.sent}});
+      if(was==='Locked'){if(c.loc&&LOCS[c.loc]){LOCS[c.loc]=Object.assign({},LOCS[c.loc],{stage:st});saveSoon()}const q=PQ().filter(y=>y.cand!==id);if(q.length!==PQ().length)setPQ(q)}render()},
+    lock:lockHTML,lockGo,
+    cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);rep=null;render()}},
+    line(id,k,lid,f,v){cupd(id,c=>{const l=lines(c,k).find(x=>x.id===lid);if(l)l[f]=v});render()},
+    lineAdd(id,k,v){cupd(id,c=>{c.rep=c.rep||{};(c.rep[k]=c.rep[k]||[]).push({id:'u'+nid(),l:String(v).trim(),s:'',n:'',ph:[]})});open.set('g:'+k,true);render();setTimeout(()=>{const g=GROUPS.find(x=>x[0]===k);const i=document.querySelector(`.cl-add[aria-label="Add a line to ${CSS.escape(g[1])}"]`);if(i)i.focus()},30)},
+    lineDel(id,k,lid){cupd(id,c=>{c.rep[k]=lines(c,k).filter(x=>x.id!==lid)});render()},
+    pw(id,pid,f,v){cupd(id,c=>{const p=(c.pwr||[]).find(x=>x.id===pid);if(p){p[f]=v;delete p.sent}});render()},
+    pwAdd(id,v){cupd(id,c=>{c.pwr=(c.pwr||[]).concat([{id:'w'+nid(),name:String(v).trim(),kind:/generator|battery|tie-?in|station/i.test(v)?'ext':'house',a:'',v:'',set:''}])});render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a power source"]');if(i)i.focus()},30)},
+    pwDel(id,pid){cupd(id,c=>{c.pwr=(c.pwr||[]).filter(x=>x.id!==pid)});render()},pwSend,pwrHTML,pq,
+    addPhoto,addNotePhoto,gallery,
+    tgallery(tid,n2){const t=get(tid);if(!t)return;const n=(t.notes||[]).find(x=>x.id===n2);galleryHTML((t.loc||'Tech scout')+' · '+(n?n.dept:''),((n&&n.ph)||[]).filter(id=>GroveImg.has(id)).map(id=>({id})),it=>`GroveScout.tphotoDel('${tid}','${n2}','${it.id}')`)},
+    photoDel(cid,img,k,lid){cupd(cid,c=>{c.ph=(c.ph||[]).filter(x=>x!==img);for(const g of GROUPS)for(const l of lines(c,g[0]))if(l.ph)l.ph=l.ph.filter(x=>x!==img)});const h=H();if(h&&h.get('img~'+img))h.remove('img~'+img);render();gallery(cid,k||undefined,lid||undefined)},
+    tphotoDel(tid,n2,img){tupd(tid,t=>{const n=(t.notes||[]).find(x=>x.id===n2);if(n)n.ph=(n.ph||[]).filter(x=>x!==img)});const h=H();if(h&&h.get('img~'+img))h.remove('img~'+img);render();this.tgallery(tid,n2)},
+    tech(id){selT=id;render()},
+    newTech(){if(!canEdit())return;const id='tscout~'+nid();const lk=Object.keys(LOCS).find(n=>(LOCS[n]||{}).stage==='Locked'&&!techs().some(t=>t.loc===n))||'';put('tscout',{id,loc:lk,date:'',start:'',who:[],also:'',notes:[]});selT=id;render()},
+    tset(id,k,v){tupd(id,t=>{t[k]=v});render()},twho(id,pid,on){tupd(id,t=>{const s=new Set(t.who||[]);on?s.add(pid):s.delete(pid);t.who=[...s]});render()},
+    techDel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);selT=null;render()}},
+    note(id,n2,f,v){tupd(id,t=>{const n=(t.notes||[]).find(x=>x.id===n2);if(n)n[f]=v});render()},
+    noteAdd(id,dept,v){tupd(id,t=>{t.notes=(t.notes||[]).concat([{id:'n'+nid(),dept,n:String(v).trim(),set:'',fix:false,own:'',by:'',done:false,ph:[]}])});open.set('d:'+dept,true);render();setTimeout(()=>{const i=document.querySelector(`.cl-add[aria-label="Add a note to ${dept}"]`);if(i)i.focus()},30)},
+    noteDel(id,n2){tupd(id,t=>{t.notes=(t.notes||[]).filter(x=>x.id!==n2)});render()},
+    fix(k,f,v){const p=String(k).split('|');
+      if(p[0]==='r')cupd(p[1],c=>{const l=lines(c,p[2]).find(x=>x.id===p[3]);if(l)l[{own:'fo',by:'fb',done:'fd'}[f]]=v});
+      else if(p[0]==='t')tupd(p[1],t=>{const n=(t.notes||[]).find(x=>x.id===p[2]);if(n)n[f]=v});
+      else{const c=cfg();const x=c.fx.find(y=>y.id===p[1]);if(x){x[f]=v;putCfg(c)}}render()},
+    fixAdd(v){const c=cfg();c.fx.push({id:'f'+nid(),n:String(v).trim(),loc:'',own:'',by:'',done:false});putCfg(c);render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a fix"]');if(i)i.focus()},30)},
+    fixDel(k){const c=cfg();c.fx=c.fx.filter(y=>y.id!==String(k).split('|')[1]);putCfg(c);render()},
+    print(on){GroveLook.open(printItems(),on,'Scouting')},
+    // for the hub and the sample
+    tile(){try{const X=sets();if(!X.length)return '';const C=scands();const n=X.filter(x=>setInfo(x,C).n===4).length;return `${n} of ${X.length} sets locked`}catch(x){return ''}},
+    newRep,GROUPS,
+    seed(h,o){const P=(id,t,d)=>h.put(id,{t,ar:'loc',w:['loc'],d});for(const c of o.cands||[]){const d=Object.assign({},c);const id=d.id;delete d.id;P(id,'scand',d)}
+      for(const t of o.techs||[]){const d=Object.assign({},t);const id=d.id;delete d.id;P(id,'tscout',d)}if(o.cfg)P('scoutcfg','scoutcfg',o.cfg);
+      if(o.pq)h.put('pwrq',{t:'pwrq',ar:'base',w:['loc','seq'],d:{q:o.pq}})}};
+})();

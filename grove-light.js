@@ -1,7 +1,9 @@
 /* The Grove · Shot List Sequencer · Lighting Plan (agreed with Arsh Dec 4, canvas screen 22).
    SEQ.key[L] = {nat, turn, note, rows:[{role:[], fix:[{n,q}], grip:[], gel:[], dim, mount, pwr}]}
    A shot's Light ID is shot.light; it is set here only (one Light ID per shot). SEQ.lib holds the reusable chips
-   (fixtures carry their watts), SEQ.pwr the power sources {name, a (amps), v (volts)}. SEQ.noL[sc] = the "No Light ID
+   (fixtures carry their watts), SEQ.pwr the power sources {name, a (amps), v (volts), loc, set, kind 'house'|'ext'}: a
+   source with a location is offered only to Light IDs shooting there (and, with a set, only that set); one with no
+   location works everywhere (a generator carried from place to place). Scouting sends a locked location's sources here. SEQ.noL[sc] = the "No Light ID
    yet" row closed for that scene (its shots then work the no-lighting way). */
 (function(){
   'use strict';
@@ -39,8 +41,12 @@
   function fixCell(L,i){const r=SEQ.key[L].rows[i];const F=lib().fix||{};
     return (r.fix||[]).map((f,j)=>`<span class="chip">${esc(f.n)} <i>×</i><input class="lpq" type="number" min="1" value="${+f.q||1}" aria-label="Quantity" onchange="lpFixQ('${L}',${i},${j},this.value)"><b class="cx" onclick="lpFixDel('${L}',${i},${j})">✕</b></span>`).join('')+
       `<select class="lpadd" onchange="lpFixAdd('${L}',${i},this.value)"><option value="">+</option>${Object.keys(F).map(n=>`<option value="${esc(n)}">${esc(n)} · ${fmtW(+F[n]||0)}</option>`).join('')}<option value="__new">New fixture…</option></select>`}
-  function pwrCell(L,i){const r=SEQ.key[L].rows[i];const P=SEQ.pwr||{};
-    return `<select class="lpsrc" onchange="lpPwr('${L}',${i},this.value)"><option value="">—</option>${Object.keys(P).map(id=>`<option value="${id}" ${r.pwr===id?'selected':''}>${esc(P[id].name)} · ${P[id].a} A</option>`).join('')}<option value="__new">New power source…</option></select>`}
+  // where a Light ID shoots: the locations and sets of its shots
+  function lidPlace(L){const locs=new Set(),sets=new Set();for(const x of shotsOf(L)){const s=S[x.sc];if(!s)continue;if(s.loc)locs.add(s.loc);if(s.set)sets.add(s.set)}return {locs,sets}}
+  const pwrFits=(p,pl)=>!p.loc||!pl.locs.size||(pl.locs.has(p.loc)&&(!p.set||!pl.sets.size||pl.sets.has(p.set)));
+  const pwrLabel=p=>`${p.name}${p.kind==='ext'?' · external':''}${+p.a?` · ${p.a} A`:''}`;
+  function pwrCell(L,i){const r=SEQ.key[L].rows[i];const P=SEQ.pwr||{};const pl=lidPlace(L);const ids=Object.keys(P).filter(id=>id===r.pwr||pwrFits(P[id],pl));
+    return `<select class="lpsrc" onchange="lpPwr('${L}',${i},this.value)"><option value="">—</option>${ids.map(id=>`<option value="${id}" ${r.pwr===id?'selected':''}>${esc(pwrLabel(P[id]))}</option>`).join('')}<option value="__new">New power source…</option></select>`}
   const used=k=>[...new Set(Object.values(SEQ.key).flatMap(x=>(x.rows||[]).map(r=>r[k]).filter(Boolean)))];
 
   function idBody(L){const k=SEQ.key[L];const rows=k.rows||[];const span=rows.length?rows.length+1:1;const mine=shotsOf(L);const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
@@ -63,13 +69,20 @@
   function waitBody(sc,list){return `<tbody><tr><td colspan="9" class="lpwait"><div><b>Sc ${esc(sc)} · No Light ID yet</b>${list.map(x=>`<span class="lpsh off">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}
     <button type="button" aria-label="Close for Sc ${esc(sc)}" class="lpx" onclick="(SEQ.noL=SEQ.noL||{})['${esc(sc)}']=true;render()">✕</button></div></td></tr></tbody>`}
 
-  function powerPanel(){const P=power();
+  function powerPanel(){const P=power();const locs=[...new Set(Object.keys(LOCS||{}).concat(P.map(s=>s.p.loc).filter(Boolean)))].sort();
+    const setsAt=n=>[...new Set(Object.values(S).filter(s=>s.loc===n&&s.set).map(s=>s.set))].sort();
+    // grouped by location, then set; sources with no location (usable everywhere) come first
+    const ord=P.slice().sort((a,b)=>(a.p.loc||'').localeCompare(b.p.loc||'')||(a.p.set||'').localeCompare(b.p.set||''));let gl=null,gs=null;
+    const head=s=>{let h='';const l=s.p.loc||'',st=s.p.set||'';if(l!==gl){gl=l;gs=null;h+=`<div class="lppwg">${esc(l||'Any location')}</div>`}if(st!==gs){gs=st;if(st)h+=`<div class="lppwg s">${esc(st)}</div>`}return h};
     return `<aside class="lppw" aria-label="Power"><div class="lppwh"><div class="t">Power</div><label><input type="checkbox" ${SEQ.pwrPrint?'checked':''} onchange="SEQ.pwrPrint=this.checked;render()"> In print</label><button type="button" aria-label="Close power" onclick="lpPw(false)">×</button></div>
-    ${P.map(s=>`<div class="lppws"><div class="nm"><input value="${esc(s.p.name)}" aria-label="Power source name" onchange="SEQ.pwr['${s.id}'].name=this.value;render()">
+    ${ord.map(s=>`${head(s)}<div class="lppws"><div class="nm"><input value="${esc(s.p.name)}" aria-label="Power source name" onchange="SEQ.pwr['${s.id}'].name=this.value;render()">
       <select aria-label="Amps" onchange="SEQ.pwr['${s.id}'].a=+this.value;render()">${[15,20,30,60,100].concat([+s.p.a]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(a=>`<option value="${a}" ${+s.p.a===a?'selected':''}>${a} A</option>`).join('')}</select></div>
       <div class="sub"><input class="v" type="number" min="1" value="${+s.p.v||120}" aria-label="Volts" onchange="SEQ.pwr['${s.id}'].v=+this.value||120;render()"> V · limit ${Math.round((+s.p.a||0)*0.8*10)/10} A (80%)${s.lines.length?'':` · <button type="button" class="add" onclick="lpPwrDel('${s.id}')">Remove</button>`}</div>
       ${s.lines.map(l=>`<div class="lpln" title="${fmtW(l.w)} · ${(l.w/(+s.p.v||120)).toFixed(1)} A">${lidTag(l.L,1)}<span class="mt"><span style="width:${Math.min(100,l.pct)}%;background-size:${l.pct?Math.max(100,10000/Math.min(100,l.pct)):100}% 100%"></span></span><b class="pc${l.pct>100?' over':''}">${l.pct}%</b>
-        <span></span><span class="fx">${esc(l.fx.join(', '))} · ${fmtW(l.w)}</span></div>`).join('')||'<div class="sub">Nothing connected yet.</div>'}</div>`).join('')}
+        <span></span><span class="fx">${esc(l.fx.join(', '))} · ${fmtW(l.w)}</span></div>`).join('')||'<div class="sub">Nothing connected yet.</div>'}
+      <div class="lppwp"><select aria-label="Kind" onchange="SEQ.pwr['${s.id}'].kind=this.value;render()"><option value="house" ${s.p.kind!=='ext'?'selected':''}>House circuit</option><option value="ext" ${s.p.kind==='ext'?'selected':''}>External</option></select>
+        <select aria-label="Location" onchange="SEQ.pwr['${s.id}'].loc=this.value;SEQ.pwr['${s.id}'].set='';render()"><option value="">Any location</option>${locs.map(n=>`<option value="${esc(n)}" ${s.p.loc===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
+        ${s.p.loc?`<select aria-label="Set" onchange="SEQ.pwr['${s.id}'].set=this.value;render()"><option value="">All sets</option>${setsAt(s.p.loc).concat(s.p.set&&!setsAt(s.p.loc).includes(s.p.set)?[s.p.set]:[]).map(n=>`<option value="${esc(n)}" ${s.p.set===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}</div></div>`).join('')}
     <div class="lppws"><button type="button" class="add" onclick="lpPwrNew()">+ Power source</button></div></aside>`}
 
   window.planHTML=function(){const ls=order();const W8=waiting();const placed=new Set();let body='';
@@ -77,6 +90,7 @@
       for(const sc of scs){if(placed.has(sc)||!W8[sc])continue;const later=ls.slice(ls.indexOf(L)+1).some(M=>shotsOf(M).some(x=>String(x.sc)===sc));if(!later){body+=waitBody(sc,W8[sc]);placed.add(sc)}}}
     const over=overCount();
     return `<div class="ph1"><h1>Lighting Plan</h1><span class="hint">Story order · ${ls.length} Light Set Up${ls.length===1?'':'s'}</span></div>
+    ${window.GroveScout&&GroveScout.pwrHTML?GroveScout.pwrHTML():''}
     <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn" onclick="lpSendEq()">Send to Equipment</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
     <div class="lpwrap"><div class="lptab"><table class="lp"><thead><tr><th>ID#</th><th>Scene / Shot</th><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead>
     ${body||'<tbody><tr><td colspan="9">No Light IDs yet. Add one, then pick its scenes or shots.</td></tr></tbody>'}</table>
@@ -120,10 +134,12 @@
       lib().fix[n]=w;closeModal();const r=SEQ.key[L].rows[i];r.fix=r.fix||[];if(!r.fix.some(x=>x.n===n))r.fix.push({n,q:1});render()},
     lpPwr(L,i,v){if(v==='__new'){lpPwrNew(L,i);return}SEQ.key[L].rows[i].pwr=v;render()},
     lpPwrNew(L,i){modal(`<h2>New power source</h2><div class="f"><label>Name</label><input id="lpN" placeholder="e.g. Kitchen circuit 1"></div>
-      <div class="g2"><div class="f"><label>Rating</label><select id="lpA"><option value="15">15 A</option><option value="20" selected>20 A</option><option value="30">30 A</option><option value="60">60 A</option><option value="100">100 A</option></select></div><div class="f"><label>Volts</label><input id="lpV" type="number" value="120"></div></div>
+      <div class="g2"><div class="f"><label>Rating</label><select id="lpA"><option value="15">15 A</option><option value="20" selected>20 A</option><option value="30">30 A</option><option value="60">60 A</option><option value="100">100 A</option></select></div><div class="f"><label>Volts</label><input id="lpV" type="number" value="120"></div>
+        <div class="f"><label>Kind</label><select id="lpK"><option value="house">House circuit</option><option value="ext">External (generator, battery station, tie-in)</option></select></div>
+        <div class="f"><label>Location</label><select id="lpL"><option value="">Any location</option>${(()=>{const pl=L?lidPlace(L):{locs:new Set()};const one=pl.locs.size===1?[...pl.locs][0]:'';return Object.keys(LOCS||{}).sort().map(n=>`<option value="${esc(n)}" ${n===one?'selected':''}>${esc(n)}</option>`).join('')})()}</select></div></div>
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="lpPwrSave(${L?`'${L}'`:'null'},${i!=null?i:'null'})">Add</button><button class="btn" onclick="closeModal();render()">Cancel</button></div>`);setTimeout(()=>{const e=document.getElementById('lpN');if(e)e.focus()},0)},
     lpPwrSave(L,i){const n=(document.getElementById('lpN').value||'').trim();if(!n){toast('Name the power source');return}const id='p'+Date.now().toString(36);
-      SEQ.pwr=SEQ.pwr||{};SEQ.pwr[id]={name:n,a:+document.getElementById('lpA').value,v:+document.getElementById('lpV').value||120};closeModal();if(L&&i!=null)SEQ.key[L].rows[i].pwr=id;render()},
+      SEQ.pwr=SEQ.pwr||{};SEQ.pwr[id]={name:n,a:+document.getElementById('lpA').value,v:+document.getElementById('lpV').value||120,kind:document.getElementById('lpK').value,loc:document.getElementById('lpL').value,set:''};closeModal();if(L&&i!=null)SEQ.key[L].rows[i].pwr=id;render()},
     lpPwrDel(id){delete SEQ.pwr[id];render()},
     // ---- scenes / shots picker: the shot list in story order; a shot sits on one Light ID at a time
     lpPick(L){pick=L;pickQ='';drawPick()},
@@ -207,6 +223,8 @@
   .lppwh{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}.lppwh .t{font-family:'EB Garamond',serif;font-size:22px}
   .lppwh label{margin-left:auto;display:inline-flex;gap:5px;align-items:center;font-size:11.5px;font-weight:700}.lppwh button{background:none;border:0;font:900 18px Lato,sans-serif;color:#111;cursor:pointer}
   .lppws{padding:12px 16px;border-top:1px solid #ddd6c9}
+.lppwg{padding:8px 16px 6px;border-top:1.5px solid #111;font:900 10.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#111}.lppwg.s{border-top:1px solid #ddd6c9;font-weight:700;letter-spacing:.03em;padding-left:24px}
+.lppwp{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.lppwp select{font:700 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;background:#fff;max-width:100%}
   .lppws .nm{display:flex;gap:6px;align-items:center}.lppws .nm input{font:900 13px Lato,sans-serif;color:#111;border:1px solid transparent;padding:1px 3px;flex:1;min-width:0}.lppws .nm input:hover,.lppws .nm input:focus{border-color:#bdb5a6}
   .lppws .nm select{font:700 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6}
   .lppws .sub{font-size:11.5px;margin:2px 0 8px}.lppws .sub .v{width:44px;font:400 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:0 2px}

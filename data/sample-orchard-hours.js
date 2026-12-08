@@ -24,7 +24,7 @@
     8:mkSc('INT','DAY','BARN','Orchard',7,[2,3],'Walt shows Marisol the old cider press. She asks what it\'s worth.',{d:{'Props':'Cider press (practical), jugs'}}),
     9:mkSc('EXT','MAGIC HOUR','ORCHARD – ROWS','Orchard',5,[1],'June picks alone, faster now.',{reh:'Through once',pace:'A · Rehearsed'}),
     10:mkSc('INT','MORNING','FARMHOUSE – KITCHEN','Farmhouse',9,[1,2],'June makes coffee for two. She tells him she isn\'t signing.',{d:{'Props':'Coffee pot, two mugs, sale papers'}}),
-    11:mkSc('EXT','DAY','FARM STAND','Farm Stand',7,[1,3],'A sellout Saturday. Marisol and June close the stand together.',{bg:6,d:{'Background':'6 customers','Props':'Cash box'}}),
+    11:mkSc('EXT','DAY','FARM STAND','Farm Stand',7,[1,3],'A sellout Saturday. Marisol and June close the stand together.',{bg:6,d:{'Background':'6 customers','Day Players':'Regular','Props':'Cash box'}}),
     12:mkSc('INT','DAY','TRUCK – MOVING','Farm Stand',4,[1,2],'Driving the last crates to the stand, neither speaks, then both laugh.',{rigs:['Hostess tray'],pace:'E · Demanding',d:{'Vehicles':'Walt\'s pickup (picture car)'}}),
     13:mkSc('EXT','DAWN','ORCHARD – HILLTOP','Orchard',6,[1],'June watches the sun come up over the trees she is keeping.',{reh:'Static',pace:'A · Rehearsed',snote:'Roll at sunrise.'}),
     14:mkSc('INT','NIGHT','FARMHOUSE – PORCH','Farmhouse',8,[1,2],'On the porch, Walt hands June the orchard ledger.',{d:{'Props':'Orchard ledger (hero)'}})};
@@ -47,7 +47,8 @@
   const PEOPLE=crew.map(([name,dept,title,hood],i)=>({id:'pp~o'+(i+1),kind:'crew',name,roles:[{dept,title,o:i}],start:{m:'hood',v:hood},drives:i%3?'no':'yes',book:'Confirmed',contact:{cell:`(917) 555-01${pad(i+10)}`}}))
     .concat([{id:'pp~c1',kind:'cast',ck:'1',name:'Tess Albright',union:'SAG-AFTRA Member',start:{m:'hood',v:'Clinton Hill, BK'},drives:'no',book:'Confirmed',contact:{cell:'(917) 555-0142'}},
       {id:'pp~c2',kind:'cast',ck:'2',name:'Harold Brenner',union:'SAG-AFTRA Member',start:{m:'hood',v:'Park Slope, BK'},drives:'yes',book:'Confirmed',contact:{cell:'(646) 555-0188'}},
-      {id:'pp~c3',kind:'cast',ck:'3',name:'Luz Cardenas',union:'Non-Union',start:{m:'hood',v:'Corona, Queens'},drives:'no',book:'Confirmed',contact:{cell:'(347) 555-0102'}}]);
+      {id:'pp~c3',kind:'cast',ck:'3',name:'Luz Cardenas',union:'Non-Union',start:{m:'hood',v:'Corona, Queens'},drives:'no',book:'Confirmed',contact:{cell:'(347) 555-0102'}},
+      {id:'pp~dregular',kind:'dp',role:'Regular',name:'Gil Ostrow',union:'Non-Union',start:{m:'hood',v:'Warwick, NY'},drives:'yes',book:'Confirmed',contact:{cell:'(845) 555-0177'}}]);
   const LOCS={Orchard:{address:'Hollow Creek Orchard, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',parking:'Field lot by the barn',contact:'Dale H. · (845) 555-0141',rel:'Signed',stage:'Locked'},
     Farmhouse:{address:'Hollow Creek farmhouse, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',stage:'Locked',rel:'Signed'},
     'Farm Stand':{address:'Route 94 farm stand, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',stage:'Locked',rel:'Sent'}};
@@ -132,7 +133,7 @@
     const rw=(role,fix,grip,gel,dim,mount,pwr)=>({role,fix:fix.map(([n,q])=>({n,q})),grip,gel,dim,mount,pwr});
     if(typeof lpLibDefault==='function')Q.lib=lpLibDefault();
     if(Q.lib)Object.assign(Q.lib.fix,{'650 W Tungsten Fresnel':650,'Practical bulb 60 W':60});
-    Q.pwr={p1:{name:'Upstairs circuit',a:15,v:120},p2:{name:'Porch circuit',a:15,v:120}};
+    Q.pwr={p1:{name:'Upstairs circuit',a:15,v:120,kind:'house',loc:'Farmhouse',set:''},p2:{name:'Porch circuit',a:15,v:120,kind:'house',loc:'Farmhouse',set:'FARMHOUSE – PORCH'}};
     Q.key={A:{turn:false,nat:false,note:"June's room, bedside lamp",rows:[rw(['Practical'],[['Practical bulb 60 W',1]],[],[],'2700K','Bedside lamp','p1'),rw(['Fill'],[['650 W Tungsten Fresnel',1]],['Muslin bounce'],['1/2 CTO'],'30%','Bounced off the ceiling, camera left','p1')]},
       B:{turn:false,nat:false,note:'Porch, toward the door',rows:[rw(['Key'],[['650 W Tungsten Fresnel',1]],['Diffusion frame'],['1/4 CTO'],'60%','Inside the screen door, as the hall light','p2'),rw(['Practical'],[['Practical bulb 60 W',1]],[],[],'2700K','Porch fixture','p2')]},
       C:{turn:true,nat:false,note:'Reverse on June, toward the yard',rows:[rw(['Key'],[['650 W Tungsten Fresnel',1]],['Flag'],['1/4 CTO'],'50%','Porch rail, camera right','p2')]}};
@@ -235,6 +236,79 @@
         I(6,'Family photos, kitchen wall','Artwork & Photos','Permission',3,'3, 4, 10',16,{holder:'Dale H.',where:'All media'}),I(7,'Landscape painting, June’s room','Artwork & Photos','Remove',3,'6',16),
         I(8,'Buyer’s company on the envelope','Names & Likenesses','Original',3,'3',17),I(9,'Farm stand’s own sign','Names & Likenesses','Permission',2,'5, 11',1,{holder:'Route 94 farm stand',where:'All media'}),I(10,'Sale papers','Printed & On Screen','Original',3,'6, 10',17)]})}
     if(window.GroveInfo)GroveInfo.seed(h,{st:{'pp~c1':{st:3,on:dayIso(t0,-14),got:dayIso(t0,-12)},'pp~c2':{st:3,on:dayIso(t0,-14),got:dayIso(t0,-11)},'pp~c3':{st:2,on:dayIso(t0,-9)}}});
+    // Casting: who was met for each role, the sessions, the breakdown (the film is cast; second choices are kept)
+    if(window.GroveCast){const D=n=>dayIso(t0,n);const R=(round,o)=>Object.assign({round,out:'',choice:'',aud:'',cb:'',on:D(-34)},o||{});
+      const C=(id,name,rk,st,o,pv)=>Object.assign({id:'cand~'+id,name,roles:[rk],st:{[rk]:st},links:{},days:{}},o||{},{priv:pv||null});
+      const hs=n=>({head:'drive.google.com/sample/'+n+'-headshot',reel:'vimeo.com/sample/'+n});
+      GroveCast.seed(h,{cfg:{dates:{bd:D(-45),post:D(-43),aud:D(-27),cb:D(-20),offer:D(-15),reh:D(-8)},
+          proj:{format:'Short film · NYU graduate',genre:'Drama',union:'SAG-AFTRA Student Film Agreement',logline:'After six years away, June comes home to help her father sell the family orchard, and decides to keep it.',place:'Warwick, NY',pay:'Deferred · travel and meals provided · copy of the film',how:'Headshot, résumé and reel link to casting@orchardhours.example',by:D(-36)},
+          roles:{'c:1':{size:'Lead',gender:'Female',age:'28 – 35',desc:'Left the orchard six years ago and has not been back. Guarded, practical, funnier than she lets on.',sides:'3, 10'},
+            'c:2':{size:'Lead',gender:'Male',age:'60 – 70',desc:'June’s father. Has run the orchard alone since she left. Says little and means all of it.',sides:'3'},
+            'c:3':{size:'Supporting',gender:'Female',age:'25 – 35',desc:'Runs the family farm stand like she owns it. Quick, warm, unsentimental about money.',req:'Comfortable driving a pickup.',sides:'5'},
+            'd:Regular':{size:'Day Player',gender:'Any gender',age:'50 – 70',desc:'Has bought apples here every Saturday for thirty years and says so.',sides:'11'},'b:CUSTOMERS':{need:6}},extra:[]},
+        cands:[
+          C('s10','Tess Albright','c:1',R(4,{choice:1,aud:'y',cb:'y'}),{union:'SAG-AFTRA Member',home:'Clinton Hill, BK',links:hs('tess'),days:{1:'free',2:'free',3:'free',4:'free',5:'free'},pid:'pp~c1',offer:{on:D(-18),terms:'Deferred · Student Film Agreement'}},{cell:'(917) 555-0142',notes:'Found the humor without playing it. Listens.'}),
+          C('s11','Nora Whitfield','c:1',R(2,{choice:2,aud:'y',cb:'m'}),{union:'SAG-AFTRA Eligible',home:'Astoria, Queens',links:hs('nora')},{cell:'(646) 555-0119'}),
+          C('s12','Elise Tran','c:1',R(1,{aud:'n'}),{union:'Non-Union',home:'Jersey City, NJ',links:{head:'drive.google.com/sample/elise-headshot'}}),
+          C('s20','Harold Brenner','c:2',R(4,{choice:1,aud:'y',cb:'y'}),{union:'SAG-AFTRA Member',home:'Park Slope, BK',links:hs('harold'),pid:'pp~c2',offer:{on:D(-18),terms:'Deferred · Student Film Agreement'}},{cell:'(646) 555-0188'}),
+          C('s21','Frank Doyle','c:2',R(2,{choice:2,aud:'y',cb:'m'}),{union:'Non-Union',home:'Yonkers, NY',links:hs('frank')},{cell:'(914) 555-0127'}),
+          C('s30','Luz Cardenas','c:3',R(4,{choice:1,aud:'y',cb:'y'}),{union:'Non-Union',home:'Corona, Queens',links:Object.assign(hs('luz'),{res:'drive.google.com/sample/luz-resume',tape:'drive.google.com/sample/marisol-sc5'}),days:{2:'free',5:'free'},pid:'pp~c3',info:{conf:'Saturday market job, mornings only'}},{cell:'(347) 555-0102',email:'luz.cardenas@example.com',notes:'Took the adjustment right away: second read was drier, funnier.'}),
+          C('s31','Inés Valdez','c:3',R(2,{choice:2,aud:'y',cb:'y'}),{union:'SAG-AFTRA Eligible',home:'Jersey City, NJ',links:hs('ines'),days:{2:'free',5:'free'}},{cell:'(201) 555-0164'}),
+          C('s32','Camila Rojas','c:3',R(2,{choice:3,aud:'m',cb:'m'}),{union:'Non-Union',home:'Philadelphia, PA',hire:'Travels',links:{head:'drive.google.com/sample/camila-headshot',tape:'drive.google.com/sample/camila-sc5'},days:{2:'free',5:'no'}},{cell:'(215) 555-0133'}),
+          Object.assign(C('s33','Dani Soto','c:3',R(1,{aud:'n'}),{union:'Non-Union',home:'Bushwick, BK',links:{head:'drive.google.com/sample/dani-headshot'}}),{roles:['c:3','d:Regular'],st:{'c:3':R(1,{aud:'n'}),'d:Regular':R(1,{aud:'m'})}}),
+          C('s34','Marta Peña','c:3',R(0,{on:D(-31)}),{union:'SAG-AFTRA Member',home:'Astoria, Queens',links:hs('marta')}),
+          C('s35','Sofia Marín','c:3',R(0,{out:'Passed',on:D(-29)}),{union:'Non-Union',home:'Harlem',links:{head:'drive.google.com/sample/sofia-headshot'}}),
+          C('s40','Gil Ostrow','d:Regular',R(4,{choice:1,aud:'y'}),{union:'Non-Union',home:'Warwick, NY',days:{5:'free'},pid:'pp~dregular'},{cell:'(845) 555-0177'}),
+          C('s41','Walter Dunn','d:Regular',R(1,{choice:2,aud:'m'}),{union:'Non-Union',home:'Goshen, NY'}),
+          {id:'cand~s1',bg:true,name:'Ana Reyes',roles:['b:CUSTOMERS'],bst:'Confirmed',free:'y',home:'Sunset Park, BK',priv:{cell:'(917) 555-0151'}},
+          {id:'cand~s2',bg:true,name:'Milo Reyes',roles:['b:CUSTOMERS'],bst:'Confirmed',free:'y',minor:true,home:'Sunset Park, BK',priv:{cell:'(917) 555-0151'}},
+          {id:'cand~s3',bg:true,name:'Pat Lindqvist',roles:['b:CUSTOMERS'],bst:'Reached out',free:'y',home:'Warwick, NY',priv:{cell:'(845) 555-0190'}},
+          {id:'cand~s4',bg:true,name:'June Park',roles:['b:CUSTOMERS'],bst:'Reached out',free:'',home:'Astoria, Queens',priv:{cell:'(646) 555-0193'}}],
+        sessions:[
+          {id:'cses~s1',kind:'Self-tapes',date:D(-30),start:null,end:null,slot:10,place:'Link in the invite',reader:'',sl:{a:{c:'cand~s32',rk:'c:3',inv:'Confirmed',in:'y'},b:{c:'cand~s11',rk:'c:1',inv:'Confirmed',in:'y'},c:{c:'cand~s21',rk:'c:2',inv:'Confirmed',in:'y'}}},
+          {id:'cses~s2',kind:'Auditions',date:D(-27),start:600,end:780,slot:10,place:'Ripley-Grier Studios, Room 4B · 520 8th Ave',reader:'Mo Diallo',sl:{t600:{c:'cand~s10',rk:'c:1',inv:'Confirmed',in:'9:54 AM',out:'10:12 AM'},t610:{c:'cand~s12',rk:'c:1',inv:'Confirmed',in:'10:06 AM',out:'10:21 AM'},t620:{c:'cand~s20',rk:'c:2',inv:'Confirmed',in:'10:15 AM',out:'10:33 AM'},
+            t640:{c:'cand~s30',rk:'c:3',inv:'Confirmed',in:'10:36 AM',out:'10:52 AM'},t650:{c:'cand~s31',rk:'c:3',inv:'Confirmed',in:'10:44 AM',out:'11:02 AM'},t680:{c:'cand~s33',rk:'c:3',inv:'Confirmed',in:'11:18 AM',out:'11:31 AM'},t700:{c:'cand~s40',rk:'d:Regular',inv:'Confirmed',in:'11:35 AM',out:'11:50 AM'},t710:{c:'cand~s41',rk:'d:Regular',inv:'Invited'}}},
+          {id:'cses~s3',kind:'Callbacks',date:D(-20),start:780,end:900,slot:20,place:'Ripley-Grier Studios, Room 4B · 520 8th Ave',reader:'Mo Diallo',sl:{t780:{c:'cand~s30',rk:'c:3',w:'cand~s10',wrk:'c:1',inv:'Confirmed',in:'12:52 PM',out:'1:24 PM',note:'Easy together. Luz drives the scene, Tess lets her.'},
+            t800:{c:'cand~s31',rk:'c:3',w:'cand~s10',wrk:'c:1',inv:'Confirmed',in:'1:14 PM',out:'1:42 PM',note:'Sharper, less warm.'},t820:{c:'cand~s32',rk:'c:3',w:'cand~s10',wrk:'c:1',inv:'Confirmed',in:'1:38 PM',out:'2:02 PM'},t840:{c:'cand~s20',rk:'c:2',w:'cand~s11',wrk:'c:1',inv:'Confirmed',in:'1:55 PM',out:'2:22 PM'},t860:{c:'cand~s21',rk:'c:2',w:'cand~s10',wrk:'c:1',inv:'Confirmed',in:'2:16 PM',out:'2:41 PM'}}}]})}
+    // Scouting: the places looked at for each set, the reports, the tech scouts and what came out of them
+    if(window.GroveScout){const D=n=>dayIso(t0,n);const P=n=>'pp~o'+n;const G=GroveScout.GROUPS;
+      const report=notes=>{const r=GroveScout.newRep();for(const [k,,L] of G)r[k].forEach((l,i)=>{const v=(notes[k]||[])[i];if(v===undefined){l.s='ok';return}if(v===null){l.s='';return}if(Array.isArray(v)){l.s='p';l.n=v[0]}else{l.s='ok';l.n=v}});return r};
+      const FH=['FARMHOUSE – KITCHEN','FARMHOUSE – JUNE\'S ROOM','FARMHOUSE – PORCH'],OR=['ORCHARD – ROWS','ORCHARD – HILLTOP','ORCHARD – BARN','BARN'];
+      const C=(id,name,stage,sets,o)=>Object.assign({id:'scand~'+id,name,stage,sets,address:'',owner:'',free:{},rep:GroveScout.newRep(),pwr:[],ph:[]},o||{});
+      GroveScout.seed(h,{cands:[
+        C('s1','Hollow Creek farmhouse','Locked',FH,{loc:'Farmhouse',lockSets:FH,address:'Hollow Creek Rd, Warwick, NY',owner:'Dale H. · (845) 555-0141',free:{3:'y',4:'y'},meet:'1 hr 35 min',other:'On the same property',on:D(-48),at:'6:30 PM',who:'Arsh · Max Reyes · Priya Kaur',
+          rep:report({look:['Kitchen is the script’s kitchen','Clear the counters, swap the curtains','Microwave, smart thermostat','June’s Room = back bedroom'],frame:['Kitchen 14 × 16 ft','From the hallway door','8 ft, beams','Two windows over the sink',''],
+            sound:['Quiet road, a car every few minutes','Both shut off at the unit · tested',['Dog next door barks at dusk'],'Soft: rugs and curtains','Scouted 6:30 PM'],around:['Dale will tell them','None','','Two bars · wifi in the house'],
+            light:['Kitchen windows face west',['Sink windows face the road: headlights at night'],'Porch is covered',null],power:['Basement stairs, labeled','',['Porch circuit shares with the well pump'],'Generator can sit behind the barn'],
+            space:['Front parlor','Upstairs bedroom','Dining room','Mudroom','Barn, tables for 24'],park:['Field lot by the barn','Side door, three steps','',null],safe:['Two: downstairs and upstairs','St. Anthony Community Hospital, Warwick','Front, side, porch','Mudroom shelf','Steep basement stairs'],
+            paper:['Dale H.','NYU Location Agreement','Town of Warwick',null,'Shoes off upstairs · quiet after 10:00 PM']}),
+          pwr:[{id:'w1',name:'Kitchen counter circuit',kind:'house',a:20,v:120,set:'FARMHOUSE – KITCHEN',sent:true},{id:'w2',name:'Upstairs circuit',kind:'house',a:15,v:120,set:'',sent:true},{id:'w3',name:'Porch circuit',kind:'house',a:15,v:120,set:'FARMHOUSE – PORCH',sent:true},{id:'w4',name:'Generator behind the barn',kind:'ext',a:'',v:'',set:'',sent:true}]}),
+        C('s2','Pine Hill house','On Hold',FH,{address:'41 Pine Hill Rd, Chester, NY',owner:'Ruth P. · (845) 555-0166',free:{3:'y',4:'y'},meet:'1 hr 20 min',other:'25 min',on:D(-47),at:'2:00 PM',who:'Arsh · Max Reyes',
+          rep:report({frame:['Kitchen 11 × 12 ft',['No room to back up for the wide'],'','',''],around:[null,null,null,null],light:[null,null,null,null],space:['','',['No room big enough for the meal'],'',''],paper:[null,null,null,null,null]})}),
+        C('s3','Applewood guesthouse','Dropped',FH.slice(0,2),{address:'8 Mill St, Florida, NY',owner:'Front desk · (845) 555-0120',free:{3:'y',4:'n'},meet:'1 hr 30 min',other:'15 min',on:D(-47),at:'4:15 PM',who:'Arsh',
+          rep:report({look:['',['Renovated: reads as a rental, not a home'],'',''],sound:['',['Ice machine in the hall'],['Guests next door'],'',''],around:[null,null,null,null],light:[null,null,null,null],power:[null,null,null,null],space:[null,null,null,null,null],paper:[null,null,null,null,null]})}),
+        C('s4','Hollow Creek Orchard','Locked',OR,{loc:'Orchard',lockSets:OR,address:'Hollow Creek Orchard, Warwick, NY',owner:'Dale H. · (845) 555-0141',free:{1:'y',2:'y'},meet:'1 hr 35 min',other:'12 min to the farm stand',on:D(-48),at:'7:00 AM',who:'Arsh · Max Reyes · Priya Kaur',
+          rep:report({sound:[['Route 94 is audible from the lower rows'],'','','',''],power:['Barn, by the door','',['Barn has one 20 A circuit'],'Generator can sit behind the barn']}),pwr:[{id:'w1',name:'Barn circuit',kind:'house',a:20,v:120,set:'BARN',sent:true}]}),
+        C('s5','Stony Ridge Orchard','Dropped',OR.slice(0,2),{address:'210 Ridge Rd, Pine Island, NY',owner:'Farm office · (845) 555-0155',free:{1:'n',2:'y'},meet:'1 hr 50 min',on:D(-49),at:'10:00 AM',who:'Arsh',
+          rep:report({look:[['Trees are trellised: not the orchard in the script'],'','',''],around:[null,null,null,null],light:[null,null,null,null],power:[null,null,null,null],space:[null,null,null,null,null],park:[null,null,null,null],safe:[null,null,null,null,null],paper:[null,null,null,null,null]})}),
+        C('s6','Route 94 farm stand','Locked',['FARM STAND'],{loc:'Farm Stand',lockSets:['FARM STAND'],address:'Route 94 farm stand, Warwick, NY',owner:'Stand owner · (845) 555-0172',free:{2:'y',5:'y'},meet:'1 hr 40 min',other:'12 min to the orchard',on:D(-48),at:'11:30 AM',who:'Arsh · Max Reyes · Priya Kaur',
+          rep:report({sound:[['Trucks on Route 94: hold for sound'],'','','',''],look:['','','',['Stand’s own sign is in every wide']],power:['None on site',null,null,'Battery station only']})})],
+        techs:[
+          {id:'tscout~s1',loc:'Orchard',date:D(-27),start:'7:00 AM',who:[P(3),P(1),P(4),P(7),P(10),P(12),P(16)],also:'',notes:[
+            {id:'n1',dept:'Camera',n:'Dawn on the hilltop: sun clears the ridge at 6:52 AM, be built by 6:15 AM',set:'ORCHARD – HILLTOP',fix:false,ph:[]},{id:'n2',dept:'Camera',n:'Rows run north–south: shoot Sc 1 looking south before noon',set:'ORCHARD – ROWS',fix:false,ph:[]},
+            {id:'n3',dept:'Grip',n:'Dolly track won’t hold on the slope by row 9: bring wedges or go handheld',set:'ORCHARD – ROWS',fix:true,own:P(12),by:'Day 1',done:true,ph:[]},
+            {id:'n4',dept:'Electric',n:'Barn has one 20 A circuit: carry the generator for Sc 8',set:'BARN',fix:true,own:P(10),by:'Day 2',done:true,ph:[]},{id:'n5',dept:'Electric',n:'Dusk argument: bounce only, no units outside',set:'ORCHARD – BARN',fix:false,ph:[]},
+            {id:'n6',dept:'Sound',n:'Route 94 is audible from the lower rows: stay above row 6',set:'ORCHARD – ROWS',fix:false,ph:[]},
+            {id:'n7',dept:'Art',n:'Barn door sticks: Dale to fix before Day 2',set:'BARN',fix:true,own:P(16),by:'Day 2',done:true,ph:[]},{id:'n8',dept:'Art',n:'Cider press needs cleaning, not restoring',set:'BARN',fix:false,ph:[]},
+            {id:'n9',dept:'Production',n:'Company move to the farm stand: 12 min by van, field gate must be open',set:'',fix:true,own:P(4),by:'Day 2',done:true,ph:[]}]},
+          {id:'tscout~s2',loc:'Farm Stand',date:D(-27),start:'11:30 AM',who:[P(3),P(1),P(4),P(7),P(14)],also:'',notes:[
+            {id:'n1',dept:'Sound',n:'Hold for trucks: build two extra minutes into each setup',set:'FARM STAND',fix:false,ph:[]},{id:'n2',dept:'Art',n:'Stand owner’s sign stays up: permission in Clearances',set:'FARM STAND',fix:true,own:P(1),by:'Day 2',done:true,ph:[]},
+            {id:'n3',dept:'Production',n:'Customers park across the road: cones and a PA on Day 5',set:'FARM STAND',fix:true,own:P(5),by:'Day 5',done:false,ph:[]},{id:'n4',dept:'Camera',n:'Sun is behind the stand after 2:00 PM: shoot the counter first',set:'FARM STAND',fix:false,ph:[]}]},
+          {id:'tscout~s3',loc:'Farmhouse',date:D(-13),start:'5:30 PM',who:[P(3),P(1),P(4),P(7),P(10),P(14),P(16)],also:'',notes:[
+            {id:'n1',dept:'Electric',n:'Porch circuit shares with the well pump: porch units go on the generator',set:'FARMHOUSE – PORCH',fix:true,own:P(10),by:'Day 4',done:false,ph:[]},{id:'n2',dept:'Grip',n:'Black out the sink windows for Sc 3: duvetyne and a frame outside',set:'FARMHOUSE – KITCHEN',fix:true,own:P(12),by:'Day 3',done:true,ph:[]},
+            {id:'n3',dept:'Sound',n:'Refrigerator off during takes: a note on the door to turn it back on',set:'FARMHOUSE – KITCHEN',fix:false,ph:[]},{id:'n4',dept:'Camera',n:'June’s room fits a 35 mm from the doorway only',set:'FARMHOUSE – JUNE\'S ROOM',fix:false,ph:[]}]}],
+        cfg:{fx:[{id:'f1',n:'Ask Dale to keep the dog in at dusk on Day 4',loc:'Farmhouse',own:P(1),by:'Day 4',done:false}]},
+        pq:[{id:'qs1',cand:'scand~s1',name:'Kitchen counter circuit',kind:'house',a:20,v:120,loc:'Farmhouse',set:'FARMHOUSE – KITCHEN',by:'Arsh',at:now-2*864e5},{id:'qs2',cand:'scand~s1',name:'Generator behind the barn',kind:'ext',a:0,v:120,loc:'Farmhouse',set:'',by:'Arsh',at:now-2*864e5}]})}
     await h.flush()}
 
   window.GroveSample={title:'Sample · Orchard Hours',make,_data:{SCENES,CAST,BOARD,PEOPLE,LOCS,lines,money}};

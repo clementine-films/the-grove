@@ -128,9 +128,10 @@
     const cast=Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)||String(a).localeCompare(b)).map(k=>castPP(k));
     const dps=dpRoles().map(r=>dpPP(r));const crew=crewRoles();const ql=q.trim().toLowerCase();
     const m=p=>!ql||JSON.stringify([nameOf(p),p.role||'',(CAST[p.ck]||{}).ch||'',(p.roles||[]).map(r=>r.title+' '+r.dept)]).toLowerCase().includes(ql);
-    let h=`<div class="gp-top"><h1>People</h1><div class="gp-seg">${[['cast','Cast',cast.length],['dp','Day Players',dps.length],['crew','Crew',new Set(crew.map(x=>x.p.id)).size]].map(([k,l,n])=>`<button class="${tab===k?'on':''}" onclick="GrovePeople.tab('${k}')">${l} · ${n}</button>`).join('')}</div>
+    const bgs=window.GroveCast?GroveCast.bgConfirmed():[];if(tab==='bg'&&!bgs.length)tab='cast';
+    let h=`<div class="gp-top"><h1>People</h1><div class="gp-seg">${[['cast','Cast',cast.length],['dp','Day Players',dps.length]].concat(bgs.length?[['bg','Background',bgs.length]]:[],[['crew','Crew',new Set(crew.map(x=>x.p.id)).size]]).map(([k,l,n])=>`<button class="${tab===k?'on':''}" onclick="GrovePeople.tab('${k}')">${l} · ${n}</button>`).join('')}</div>
       <div class="sp"><input type="search" placeholder="Search name, role, character…" aria-label="Search people" value="${esc(q)}" oninput="GrovePeople.search(this.value)">
-      ${ed?`<button class="gp-btn" onclick="GrovePeople.fromDir()">+ From People &amp; Vendors</button>${tab==='crew'?`<button class="gp-btn" onclick="GrovePeople.paste()">Paste a list</button>`:''}${tab==='crew'?`<button class="gp-btn o" onclick="GrovePeople.newCrew()">+ New person</button>`:''}`:''}</div></div>`;
+      ${ed&&tab!=='bg'?`<button class="gp-btn" onclick="GrovePeople.fromDir()">+ From People &amp; Vendors</button>${tab==='crew'?`<button class="gp-btn" onclick="GrovePeople.paste()">Paste a list</button>`:''}${tab==='crew'?`<button class="gp-btn o" onclick="GrovePeople.newCrew()">+ New person</button>`:''}`:''}</div></div>`;
     if(tab==='cast'){
       if(!cast.length)h+=`<div class="gp-empty">No cast yet. Cast members come from the script: tag them in Script Desk or the Schedule’s Scene Data.</div>`;
       else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${cast.filter(m).map(p=>{const c=CAST[p.ck]||{};const ct=contact(p.id);
@@ -140,6 +141,8 @@
       if(!dps.length)h+=`<div class="gp-empty">No day players yet. Tag them as Day Players in Script Desk or the Schedule’s Scene Data.</div>`;
       else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>Role</th><th>Name</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${dps.filter(m).map(p=>{const ct=contact(p.id);
         return `<tr class="r ${sel===p.id?'on':''}" onclick="GrovePeople.pick('${p.id}')"><td><b>${esc(p.role)}</b></td><td>${esc(p.name||'')||'<i>Not cast yet</i>'}</td><td>${esc(p.union||'')}</td><td>${p.minor?'<span class="gp-minor">Minor</span>':'—'}</td>${cc?`<td>${esc(ct.cell||'')}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(dpDays(E,p.role))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(p.book)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>`}
+    else if(tab==='bg'){h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>Role</th><th>Name</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${bgs.filter(b=>!ql||(b.name+' '+b.role).toLowerCase().includes(ql)).map(b=>
+        `<tr class="r" onclick="GroveCast.openRole('${esc(encodeURIComponent(b.rk).replace(/'/g,'%27'))}')"><td><b>${esc(b.role)}</b></td><td>${esc(b.name)}</td><td>${b.minor?'<span class="gp-minor">Minor</span>':'—'}</td>${cc?`<td>${esc(b.cell)}</td>`:''}<td>${esc(b.home)}</td><td>${daysLabel(b.days)}</td><td><span class="gp-tag">Confirmed</span></td></tr>`).join('')}</tbody></table></div>`}
     else{const rows=crew.filter(x=>m(x.p));
       if(!crew.length)h+=`<div class="gp-empty">No crew yet. ${ed?`<a onclick="GrovePeople.newCrew()">+ New person</a> · <a onclick="GrovePeople.fromDir()">+ From People &amp; Vendors</a> · <a onclick="GrovePeople.paste()">Paste a list</a>`:''}</div>`;
       else{const by={};rows.forEach(x=>{const d=x.r.dept||'OTHER';(by[d]=by[d]||[]).push(x)});
@@ -171,7 +174,7 @@
     else if(ed)h+=`<div style="margin-top:8px"><a onclick="GrovePeople.roleAdd('${id}')">+ Also on the crew</a></div>`;
     h+=`</div>`;
     if(p.kind==='crew'&&nm&&window.GroveClear&&GroveClear.memoSt&&H()&&H().canSee('clear')){const m=GroveClear.memoSt(id);
-      h+=`<div class="gp-sec"><h3>Paperwork</h3><div class="gp-pw" role="button" tabindex="0" onclick="GroveClear.openMemo('${id}')" onkeydown="if(event.key==='Enter')GroveClear.openMemo('${id}')"><span>Deal memo</span><span class="gp-st s${m.n}">${esc(m.label)}</span>${m.on?`<span>${esc(fmtOn(m.on))}</span>`:''}<span class="go">Open ↗</span></div></div>`}
+      h+=`<div class="gp-sec"><h3>Paperwork</h3><div class="gp-pw" role="button" tabindex="0" onclick="GroveClear.openMemo('${id}')" onkeydown="if(event.key==='Enter')GroveClear.openMemo('${id}')"><span>Deal memo</span><span class="gp-st s${m.n}">${esc(m.label)}</span>${m.on?`<span>${esc(fmtOn(m.on))}</span>`:''}<span class="go">Open</span></div></div>`}
     // contact
     if(cc){h+=`<div class="gp-sec"><h3>Contact <span class="gp-conf" style="margin-left:6px">Production staff only</span></h3><div class="gp-g">${f('Cell',inp('cell',ct.cell,'','c'))}${f('Email',inp('email',ct.email,'','c'))}${f('Emergency contact',inp('emName',ct.emName,'Name','c'))}${f('Relation',inp('emRel',ct.emRel,'','c'))}<div style="grid-column:span 2">${f('Emergency contact cell',inp('emCell',ct.emCell,'','c'))}</div></div></div>`}
     // minor

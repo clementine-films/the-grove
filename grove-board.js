@@ -11,9 +11,9 @@
   const TOOLNAV={
     sched:[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Share',['Print & Reports']],['Design',['Strip Colors','Layouts']]],
     seq:[['Shots',['Shot List','Lighting Plan','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]],
-    people:[['People',['Roster','Contact List','Info Forms']]],
+    people:[['People',['Roster','Casting','Contact List','Info Forms']]],
     clear:[['Clearances & Releases',['Releases','Clearances','Forms','SAG-AFTRA']]],
-    loc:[['Locations',['Shooting Locations','Set Operations']]],
+    loc:[['Locations',['Shooting Locations','Scouting','Set Operations']]],
     call:[['Plan',['Days','Reminders','Travel']],['Sheets',['Sheet Layout','Sent Versions']]],
     onset:[['Today',["The Day's Packet"]],['Department Reports',['Continuity','Camera Reports','Sound Report','Equipment Checklist']],['Production',['Purchases & Receipts','Location Condition','Skins','Contacts & Emergency','Incident Reports']],['Setup',['Paperwork Setup']]],
     dpr:[['Reports',['Daily Reports','Script Progress']]],
