@@ -20,7 +20,7 @@ EXTRA = '''
 .cmp th{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;width:168px}
 .cmp td{border-left:1px solid #ece4d6}
 .pr{border-collapse:collapse;width:100%;font-size:11px}
-.pr th{background:#f8e7da;border:1px solid #1a1a1a;font-weight:900;padding:5px 6px;text-align:left}
+.pr th{background:#bd5103;color:#fff;border:1px solid #1a1a1a;font-weight:900;padding:5px 6px;text-align:left}
 .pr td{border:1px solid #1a1a1a;height:30px;padding:0 6px}
 .bx{display:inline-block;width:10px;height:10px;border:1.2px solid #111;vertical-align:-1px}
 textarea.fld{resize:vertical;min-height:84px;line-height:1.45}
@@ -300,11 +300,11 @@ out['ScoutReport'] = (page('Locations', LOCS, 'Scouting', 'Scouting · Hollow Cr
 # ---------- 59a blank scout sheet
 def blk(i):
     ls = ''.join('<div style="display: flex; gap: 6px; align-items: flex-end; height: 19px"><span class="bx"></span><span class="bx"></span><span style="white-space: nowrap">%s</span><span style="flex: 1; border-bottom: 1px solid #111"></span></div>' % r[0] for r in R[i])
-    return '<div style="break-inside: avoid; margin-bottom: 10px"><div style="background: #f8e7da; border: 1px solid #1a1a1a; font-weight: 900; padding: 3px 6px; display: flex"><span>%s</span><span style="margin-left: auto; font-size: 8.5px; letter-spacing: .04em">OK · PROBLEM</span></div>%s<div style="height: 19px; border-bottom: 1px solid #111"></div></div>' % (GROUPS[i].upper(), ls)
+    return '<div style="break-inside: avoid; margin-bottom: 10px"><div style="background: #bd5103; color: #fff; border: 1px solid #1a1a1a; font-weight: 900; padding: 3px 6px; display: flex"><span>%s</span><span style="margin-left: auto; font-size: 8.5px; letter-spacing: .04em">OK · PROBLEM</span></div>%s<div style="height: 19px; border-bottom: 1px solid #111"></div></div>' % (GROUPS[i].upper(), ls)
 fl = lambda l, w: '<span style="display: flex; gap: 6px; align-items: flex-end; flex: %s"><b>%s</b><span style="flex: 1; border-bottom: 1px solid #111; height: 16px"></span></span>' % (w, l)
 body = '''<div style="display: flex; align-items: flex-end; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 8px"><div><div style="%s; font-size: 26px; font-weight: 600; line-height: 1.1">Orchard Hours</div><div style="font-weight: 900; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; margin-top: 3px">Location Scout</div></div><div style="margin-left: auto; text-align: right; font-size: 11.5px; line-height: 1.5"><b>Farmhouse</b><br>INT KITCHEN · Sc 3, 4, 10 · Day 3 (D, N)<br>INT JUNE’S ROOM · Sc 6 · Day 4 (N) · INT PORCH · Sc 14 · Day 4 (N)</div></div>
 <div style="display: flex; gap: 14px">%s%s</div><div style="display: flex; gap: 14px">%s%s%s</div><div style="display: flex; gap: 14px">%s%s</div>
-<div style="columns: 2; column-gap: 18px; margin-top: 4px">%s<div style="break-inside: avoid"><div style="background: #f8e7da; border: 1px solid #1a1a1a; font-weight: 900; padding: 3px 6px">POWER SOURCES · WHERE · AMPS</div>%s</div></div>''' % (
+<div style="columns: 2; column-gap: 18px; margin-top: 4px">%s<div style="break-inside: avoid"><div style="background: #bd5103; color: #fff; border: 1px solid #1a1a1a; font-weight: 900; padding: 3px 6px">POWER SOURCES · WHERE · AMPS</div>%s</div></div>''' % (
     G, fl('Location', 2), fl('Address', 3), fl('Date', 1), fl('Time', 1), fl('Who came', 2), fl('Owner / contact', 2), fl('Phone', 1),
     ''.join(blk(i) for i in range(10)), '<div style="height: 19px; border-bottom: 1px solid #111"></div>' * 4)
 out['ScoutBlank'] = (paper('Location Scout · blank', body, 'ORCHARD HOURS · Location Scout · Farmhouse'), 816, 1056, '59a · Blank scout sheet (portrait)', False)

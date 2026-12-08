@@ -9,6 +9,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 - For those unmocked screens: mock first, collect all feedback in one round, then build and push.
 - Once an incoming change is accepted, denied or otherwise decided, don't keep marking it (no outlines, tags or highlights left behind).
 - Mac key conventions (no Home/End). No gray text. American spelling ("colors").
+- **No cream on main headers (her rule, Dec 8, 5:56 PM):** never fill a main header (page / document title bars, table header rows, section bars, on screen or in print) with cream or peach (`#f8e7da`, `#f3e7d2`, `#faf3e6`). Headers take the theme color (default `#bd5103`, white text) or black. Second time she has flagged it (see Dec 6, 04:28 "Theme color").
 - Anything typed recalculates automatically: no extra buttons, no notices.
 - Times on the Board display as hh:mm. "(hh:mm)" is labeled only under the stripboard Duration column. In explanations, never write ambiguous times like 0:45; say "45 min".
 - Never price anything on scheduling tools. Never invent numbers or quotes: cite a source or say "my assumption".
@@ -1367,3 +1368,4 @@ Her brief: no building or mocking; a written description of each Coming tool (pu
 - Sends: Budget & Books (asset sales, L&D cost, refunds), Credits (who actually worked, from DPRs), Delivery (signed releases, agreements), Post Schedule (wrap date, media), Producer Hat (open items, money still out, days to close).
 - Warns: a rental still out past its return date; someone on a DPR with no signed release or not in People; deposit not back N days after the after walk-through; a card marked cleared without two checked copies; the SAG clock.
 - Open questions sent: NYU's required wrap / production book (contents, due date); whether she tracks kept items after a grad shoot or "returned" is enough; Wrap Book as one PDF or a ZIP, and who receives it; hand-off to post in Wrap or in Post Schedule; which SAG agreement her spring films use (Student or Micro decides the closing packet).
+- (5:56 PM) Her note on the mocks: stop using cream for main headers → the two printed sheets (55a sign-in, 59a blank scout) now have theme-color header bars with white text; rule added to Working rules. Still waiting on her answers to the five questions.
