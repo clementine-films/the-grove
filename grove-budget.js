@@ -426,7 +426,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
             ${c.code==='1400'?'':`<label class="bb-f" style="display:flex;gap:8px;align-items:center">Allow<input class="bb-fld" style="width:110px" data-k="dp.${c.code}.allow" placeholder="Unpriced" value="${e(d.allow??'')}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','','allow',this.value)"></label>`}</div>`}).join('')}</div></div></details></div>
       <aside class="bb-aside"><span class="bb-lbl">First estimate</span><span class="big">${money(firstEst(X))}</span>${num(s.cap)!=null?`<div class="ln"><span>Cap</span><b>${money(num(s.cap))}</b></div>`:''}<div class="ln"><span>Contingency</span><b>${pctS(b.cont)}</b></div>
         <button class="bb-btn o" onclick="GroveBB.fo('start')" ${ed?'':'disabled'}>Start budgeting</button></aside></div>`}
-  function defTier(c){return ['1400','2600','2900','3400'].includes(c)?'Protect':['2800','4000'].includes(c)?'Skim':'Flex'}
+  function defTier(c){return ['1400','2600','2900','3400'].includes(c)?'Protect':'Flex'}
   function firstEst(X){const b=BB(),D=b.setup.dep||{};let t=0;for(const c in D)t+=num(D[c].allow)||0;return Math.round(t*(1+(+b.cont||0)/100)*100)/100}
   function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVE:0,PRIN:0};try{const E=window._E||evaluate(BOARD);const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
       for(const d of days){const st=E.L[d].rows.filter(r=>r.t==='STRIP').map(r=>S[r.sc]).filter(Boolean);if(st.some(s=>/NIGHT/i.test(s.dn||'')))o.NIGHT++;if(st.some(s=>/EXT/i.test(s.ie||'')))o.EXT++;

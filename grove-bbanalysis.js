@@ -81,11 +81,11 @@
     return `<div class="an-wrap"><nav class="an-nav" aria-label="Analysis">${PAGES.map(p=>`<button class="${p===page?'on':''}" onclick="GroveBBAn.page('${p}')">${p}</button>`).join('')}</nav><main class="an-main">${body()}</main></div>`}
 
   function moves(){const b=B().BB(),L=B().LN(ver()),X=B().calc(L),g=B().G(),th=B().theme(),ti=B().tint(th);const cap=num(b.setup.cap);
-    const D=[];const add=(k,name,from,step,fn,fmt)=>{if(from==null)return;const dn=from-step>=0?fn(from-step):null,up=fn(from+step);D.push({k,name,from,step,dn,up,fmt:fmt||(v=>String(v))})};
-    for(const [k,n] of [['SD','Shoot days'],['RBD','Rental billing days']]){const f=+g[k]||0;if(!f)continue;D.push({k,name:n,from:f,step:1,dn:f>1?tokStep(L,k,-1):null,up:tokStep(L,k,1),fmt:v=>String(v)})}
+    const D=[];const add=(k,name,from,step,fn,fmt)=>{if(from==null)return;const dn=from-step>=(k==='CONT'?9:0)?fn(from-step):null,up=fn(from+step);D.push({k,name,from,step,dn,up,fmt:fmt||(v=>String(v))})};
+    for(const [k,n] of [['SD','Shoot days'],['PREP','Prep days'],['WRAP','Wrap days'],['POST','Post weeks'],['MOVE','Company moves'],['NIGHT','Night days']]){const f=+g[k]||0;if(!f)continue;D.push({k,name:n,from:f,step:1,dn:f>1?tokStep(L,k,-1):null,up:tokStep(L,k,1),fmt:v=>String(v)})}
     add('CONT','Contingency',X.contPct,1,v=>withCont(L,v),v=>v+'%');
-    if(g.FED!=null)D.push({k:'FED',name:'Fed per day',from:+g.FED,step:1,dn:+g.FED>0?tokStep(L,'FED',-1):null,up:tokStep(L,'FED',1),fmt:v=>String(v)});
     for(const d of D){d.dv=d.dn?r2(d.dn.total-X.total):0;d.uv=r2(d.up.total-X.total);d.acc=[];for(const a in d.up.acc){const v=r2((d.up.acc[a]||{}).t-((X.acc[a]||{}).t||0));if(Math.abs(v)>0.004)d.acc.push([a,v])}if(d.k==='CONT')d.acc=[['Contingency',r2(d.up.cont-X.cont)]];d.acc.sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))}
+    for(let i=D.length-1;i>=0;i--)if(Math.abs(D[i].uv)<0.005&&Math.abs(D[i].dv)<0.005)D.splice(i,1);
     D.sort((x,y)=>Math.max(Math.abs(y.uv),Math.abs(y.dv))-Math.max(Math.abs(x.uv),Math.abs(x.dv)));const mx=Math.max(1,...D.map(d=>Math.max(Math.abs(d.uv),Math.abs(d.dv))));
     const sd=D.find(d=>d.k==='SD');
     let h=`<div class="bb-bar"><h1 class="bb-h1">What Moves the Total</h1>${verSel()}</div>`+sw(`${X_().stat('Grand total',money(X.total))}${cap!=null?X_().stat('Cap',money(cap))+X_().stat(X.total>cap?'Over cap':'Under cap',money(Math.abs(r2(X.total-cap))),X.total>cap?'bad':''):''}${sd?X_().stat('One shoot day','+'+money(sd.uv)):''}`);
