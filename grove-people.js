@@ -9,6 +9,7 @@
 (function(){
   'use strict';
   const H=()=>window.GroveBoard&&GroveBoard.handle();
+  const fmtOn=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso||'');return m?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+' '+(+m[3]):''};
   const DEPTS=['PRODUCTION','AD DEPARTMENT','SCRIPT','CAMERA','GRIP','ELECTRIC','SOUND','ART DEPARTMENT','PROPS','SET DRESSING','WARDROBE','HAIR & MAKEUP','LOCATIONS','TRANSPORTATION','CATERING & CRAFTY','STUNTS','VFX','POST'];
   const CAST_UNION=['','SAG-AFTRA Member','SAG-AFTRA Eligible','EQUITY','Non-Union'];
   const CREW_UNION=['','Non-Union','IATSE','Teamsters','DGA'];
@@ -36,6 +37,9 @@
   .gpt tr.drop td{box-shadow:inset 0 2px 0 #bd5103}
   .gpt .grip{cursor:grab;font-weight:900;user-select:none;padding-right:2px}
   .gp-tag{display:inline-block;font-size:11px;font-weight:900;padding:1px 7px;border:1.5px solid #111;white-space:nowrap}
+  .gp-pw{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;cursor:pointer;padding:6px 0}.gp-pw .go{margin-left:auto;font-weight:900;color:#bd5103}
+  .gp-st{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.05em;padding:2px 8px;text-transform:uppercase;white-space:nowrap}
+  .gp-st.s0{background:#e9e4d8;color:#111}.gp-st.s1{background:#f8d9dc;color:#8a0010}.gp-st.s2{background:#fbe7a1;color:#5a4200}.gp-st.s3{background:#d3ecd2;color:#12501a}
   .gp-tag.o{border-color:#bd5103;color:#bd5103}.gp-tag.f{background:#bd5103;border-color:#bd5103;color:#fff}
   .gp-minor{color:#bd5103;font-weight:900}
   .gp-note{font-size:12px;font-weight:700;margin-top:8px}
@@ -166,6 +170,8 @@
     if(p.kind==='crew'||(p.roles&&p.roles.length)){h+=`<div style="margin-top:10px"><label style="display:block;font-size:11px;font-weight:900;margin-bottom:4px">DEPARTMENT · TITLE</label>${(p.roles||[]).map((r,i)=>`<div class="gp-role"><input list="gpDepts" ${dis} value="${esc(r.dept||'')}" placeholder="Department" onchange="GrovePeople.role('${id}',${i},'dept',this.value)"><input ${dis} value="${esc(r.title||'')}" placeholder="Title" onchange="GrovePeople.role('${id}',${i},'title',this.value)">${ed&&(p.roles.length>1||p.kind!=='crew')?`<button class="gp-x" aria-label="Remove role" onclick="GrovePeople.roleDel('${id}',${i})">✕</button>`:'<span></span>'}</div>`).join('')}${ed?`<a onclick="GrovePeople.roleAdd('${id}')">+ another role</a>`:''}<datalist id="gpDepts">${DEPTS.map(d=>`<option>${d}</option>`).join('')}</datalist></div>`}
     else if(ed)h+=`<div style="margin-top:8px"><a onclick="GrovePeople.roleAdd('${id}')">+ Also on the crew</a></div>`;
     h+=`</div>`;
+    if(p.kind==='crew'&&nm&&window.GroveClear&&GroveClear.memoSt&&H()&&H().canSee('clear')){const m=GroveClear.memoSt(id);
+      h+=`<div class="gp-sec"><h3>Paperwork</h3><div class="gp-pw" role="button" tabindex="0" onclick="GroveClear.openMemo('${id}')" onkeydown="if(event.key==='Enter')GroveClear.openMemo('${id}')"><span>Deal memo</span><span class="gp-st s${m.n}">${esc(m.label)}</span>${m.on?`<span>${esc(fmtOn(m.on))}</span>`:''}<span class="go">Open ↗</span></div></div>`}
     // contact
     if(cc){h+=`<div class="gp-sec"><h3>Contact <span class="gp-conf" style="margin-left:6px">Production staff only</span></h3><div class="gp-g">${f('Cell',inp('cell',ct.cell,'','c'))}${f('Email',inp('email',ct.email,'','c'))}${f('Emergency contact',inp('emName',ct.emName,'Name','c'))}${f('Relation',inp('emRel',ct.emRel,'','c'))}<div style="grid-column:span 2">${f('Emergency contact cell',inp('emCell',ct.emCell,'','c'))}</div></div></div>`}
     // minor

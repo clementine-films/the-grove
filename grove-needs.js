@@ -186,6 +186,11 @@
   function onDay(d){return needs().filter(n=>!n.cut&&sees(n)&&daysOf(n).includes(d))}
   function dayInfo(d){let loc='',scs=[];try{const E=window._E||evaluate(BOARD);scs=((E.L[d]||{}).rows||[]).filter(r=>r.t==='STRIP').map(r=>r.sc);loc=[...new Set(scs.map(sc=>(S[sc]||{}).loc).filter(Boolean))].join(' · ')}catch(x){}
     return {loc,scs}}
+  // the day's needs in the grouping picked on the page (the page and its printout share this)
+  function dayGroups(d,N,I){const scOn=n=>scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);
+    return dayBy==='By scene'?I.scs.map(sc=>['Sc '+sc+((S[sc]||{}).set?' · '+S[sc].set:''),N.filter(n=>scOn(n).includes(String(sc)))]).concat([['All day',N.filter(n=>!scOn(n).length)]])
+      :dayBy==='By person'?[...new Set(N.map(n=>n.brings||n.own||''))].map(p=>[p?who(p):'No owner',N.filter(n=>(n.brings||n.own||'')===p)])
+      :DEPTS.concat(GDEPTS).map(dp=>[dp,N.filter(n=>n.dept===dp)])}
   function byDayHTML(){const ks=dayKeys();if(!ks.length)return `<div class="nd-top"><h1>By Day</h1></div><div class="nd-empty">Shoot days come from the Schedule.</div>`;
     const d=curDay(),N=onDay(d),I=dayInfo(d),ed=canEdit(),t=today();
     let h=`<div class="nd-top"><h1>By Day</h1><div class="nd-days" role="tablist">${ks.map(k=>`<button type="button" role="tab" class="${k===d?'on':''}" onclick="GroveNeeds.day(${k})">Day ${k}${isoOf(k)?' · '+md(isoOf(k)):''}</button>`).join('')}</div><div class="sp">${seg(['By department','By scene','By person'],dayBy,'dayBy')}${GrovePrint.bwToggle()}<button class="nd-btn" onclick="GroveNeeds.printDay()">Print</button></div></div>`;
@@ -193,9 +198,7 @@
     if(!N.length)h+=`<div class="nd-empty">Nothing is needed on set this day yet.</div>`;
     const W=[38,null,130,280];
     const scOn=n=>scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);
-    const G=dayBy==='By scene'?I.scs.map(sc=>['Sc '+sc+((S[sc]||{}).set?' · '+S[sc].set:''),N.filter(n=>scOn(n).includes(String(sc)))]).concat([['All day',N.filter(n=>!scOn(n).length)]])
-      :dayBy==='By person'?[...new Set(N.map(n=>n.brings||n.own||''))].map(p=>[p?who(p):'No owner',N.filter(n=>(n.brings||n.own||'')===p)])
-      :DEPTS.concat(GDEPTS).map(dp=>[dp,N.filter(n=>n.dept===dp)]);
+    const G=dayGroups(d,N,I);
     for(const [dp,R] of G){if(!R.length)continue;
       h+=grp('y:'+dayBy+dp,dp,R.length,tbl(W,['','Item','Scenes','Brings it'],R.map(n=>{const sc=scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);const s=st(n);const hot=isoOf(d)&&isoOf(d)<=addD(t,1);
         return `<tr><td style="padding-right:0"><input type="checkbox" class="nd-ck" aria-label="Ready" ${(n.ready||{})[d]?'checked':''} ${ed?'':'disabled'} onchange="GroveNeeds.ready('${n.id}',${d},this.checked)"></td><td class="r" style="cursor:pointer" onclick="GroveNeeds.pick('${n.id}')">${nm(n)}${s<4?`<span class="nd-tg${hot?'':' a'}">${LAD[n.src||'buy'][s-1].toUpperCase()}</span>`:''}</td><td>${sc.length?'Sc '+e(sc.join(', ')):''}</td><td>${e(who(n.brings||n.own))}</td></tr>`}).join('')),'',true)}
@@ -203,8 +206,10 @@
     if(last.length)h+=grp('y:last','Last day on set',last.length,tbl(W,['','Item','Return by','Who returns'],last.map(n=>`<tr><td></td><td>${nm(n)}</td><td>${e(md(n.ret))}</td><td>${e(who(n.retWho||n.own))}</td></tr>`).join('')),'',false);
     return h+'</div>'}
   function printSrc(){const d=curDay(),N=onDay(d),I=dayInfo(d);const t=(PROD&&PROD.title)||'';const iso=isoOf(d);const long=iso?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';
-    let b='';for(const dp of DEPTS.concat(GDEPTS)){const R=N.filter(n=>n.dept===dp);if(!R.length)continue;
-      b+=`<div style="break-inside:avoid;margin-bottom:12px"><div class="bh">${e(dp)}</div><table><tbody>${R.map(n=>{const sc=scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);return `<tr><td style="width:18px"><span class="bx"></span></td><td><b>${e(n.n)}</b></td><td style="width:44px;text-align:right">${e(n.q??1)}</td><td style="width:80px">${sc.length?'Sc '+e(sc.join(', ')):''}</td><td style="width:190px">${e(who(n.brings||n.own))}</td></tr>`}).join('')}</tbody></table></div>`}
+    const byS=dayBy==='By scene',byP=dayBy==='By person';
+    let b='';for(const [dp,R] of dayGroups(d,N,I)){if(!R.length)continue;
+      b+=`<div style="break-inside:avoid;margin-bottom:12px"><div class="bh">${e(dp)}</div><table><tbody>${R.map(n=>{const sc=scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);const scT=sc.length?'Sc '+e(sc.join(', ')):'',dpT=e(n.dept||''),whoT=e(who(n.brings||n.own));
+        return `<tr><td style="width:18px"><span class="bx"></span></td><td><b>${e(n.n)}</b></td><td style="width:44px;text-align:right">${e(n.q??1)}</td><td style="width:${byS?150:80}px">${byS?dpT:scT}</td><td style="width:190px">${byP?dpT:whoT}</td></tr>`}).join('')}</tbody></table></div>`}
     const last=N.filter(n=>returns(n)&&daysOf(n).slice(-1)[0]===d);
     if(last.length)b+=`<div style="break-inside:avoid"><div class="bh" style="background:#fff;color:#111;border:1.5px solid #111">Goes back after today</div><table><tbody>${last.map(n=>`<tr><td><b>${e(n.n)}</b></td><td style="width:200px">${n.ret?'Return by '+e(md(n.ret)):''}</td><td style="width:190px">${e(who(n.retWho||n.own))}</td></tr>`).join('')}</tbody></table></div>`;
     const h=`<section class="prpage portrait nd-pr"><div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:12px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(t)}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">Set Needs</div></div>

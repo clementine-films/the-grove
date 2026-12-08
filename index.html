@@ -2151,17 +2151,18 @@ function sceneTotHTML(){const {rows,T}=sceneTotData();
 // the Sequencer's own checks page: same grid, sequenced days as columns
 // ---- the Sequencer's own checks, added by the user (Arsh, Dec 4): same Must / Avoid, Why, On, Accept for now, Delete as the Schedule's rules
 const QTYPES=[['Cast released by',()=>Object.keys(CAST).length],['Shot before shot (same day)',()=>Object.keys(SEQ.shots).length>1],['Shot on day',()=>Object.keys(SEQ.shots).length],
- ['Scene on day',()=>Object.keys(S).length],['Shot finishes by',()=>Object.keys(SEQ.shots).length],['Day wraps by',()=>Object.keys(DAYS).length],['Lighting',()=>1],['Camera',()=>1]];
+ ['Scene on day',()=>Object.keys(S).length],['Shot finishes by',()=>Object.keys(SEQ.shots).length],['Day wraps by',()=>Object.keys(DAYS).length],['Scene during',()=>Object.keys(SEQ.shots).length],['Scene between',()=>Object.keys(SEQ.shots).length],['Lighting',()=>1],['Camera',()=>1]];
 const shName=id=>{const x=SEQ.shots[id];return x?`${x.sc}${x.sh}`:'?'};
 function qWhere(id){for(const d in SEQ.days){if(!DAYS[d])continue;const C=seqCalc(d);const o=C.rows.find(o=>o.sh&&o.sh.id===id);if(o)return {d:+d,o,C}}return null}
 function qGone(r){const t=r.type,has=id=>!!SEQ.shots[id];
  if(t==='Cast released by')return !CAST[r.a]||!DAYS[r.day];if(t==='Shot before shot (same day)')return !has(r.a)||!has(r.b);
- if(t==='Shot on day')return !has(r.a)||!DAYS[r.day];if(t==='Scene on day')return !S[r.a]||!DAYS[r.day];if(t==='Shot finishes by')return !has(r.a);if(t==='Day wraps by')return !DAYS[r.day];if(t==='Lighting'||t==='Camera')return false;return true}
+ if(t==='Shot on day')return !has(r.a)||!DAYS[r.day];if(t==='Scene on day')return !S[r.a]||!DAYS[r.day];if(t==='Scene during'||t==='Scene between')return !S[r.a];if(t==='Shot finishes by')return !has(r.a);if(t==='Day wraps by')return !DAYS[r.day];if(t==='Lighting'||t==='Camera')return false;return true}
 function qText(r){const who=k=>CAST[k]?`${castName(CAST[k].ch)} (#${k})`:`Cast #${k}`;
  if(r.type==='Cast released by')return `${who(r.a)} released by ${clock(r.val)} on Day ${r.day}`;
  if(r.type==='Shot before shot (same day)')return `Shot ${shName(r.a)} before shot ${shName(r.b)} (same day)`;
  if(r.type==='Shot on day')return `Shot ${shName(r.a)} on Day ${r.day}`;if(r.type==='Scene on day')return `All of Sc ${r.a}'s shots on Day ${r.day}`;
  if(r.type==='Shot finishes by')return `Shot ${shName(r.a)} finishes by ${clock(r.val)}`;
+ if(r.type==='Scene during')return `Sc ${r.a}'s shots during ${String(r.val).toLowerCase()}`;if(r.type==='Scene between')return `Sc ${r.a}'s shots between ${clock(r.val)} and ${clock(r.to)}`;
  if(r.type==='Lighting')return {back:'Going back to a Light ID after a turnaround',turns:`More than ${r.n} turnaround${r.n==1?'':'s'} in a day`,meal:'One Light ID split across the meal'}[r.a]||'Lighting';
  if(r.type==='Camera')return {back:'Going back to a rig after a rig change',rigs:`More than ${r.n} rig change${r.n==1?'':'s'} in a day`}[r.a]||'Camera';
  return `Day ${r.day} wraps by ${r.val}`}
@@ -2185,6 +2186,13 @@ function qCheck(r){if(r.type==='Lighting'||r.type==='Camera')return qPattern(r);
   if(t==='Scene on day'){const ids=Object.values(SEQ.shots).filter(x=>String(x.sc)===String(r.a)).map(x=>x.id);const off=[];let any=false;
    for(const id of ids){const A=qWhere(id);if(A){any=true;if(A.d!==r.day)off.push(`${shName(id)} on Day ${A.d}`)}}if(!any)na=true;else if(off.length){st='FAIL';brief=off.join(', ')}}
   if(t==='Shot finishes by'){const A=qWhere(r.a);if(!A)na=true;else{day=A.d;const end=A.o.start+A.o.tot;brief=`Finishes ${clock(end)} on Day ${A.d}`;if(end>r.val)st='FAIL'}}
+  if(t==='Scene during'||t==='Scene between'){const bad=[];let any=false,noW=false,wtxt='';
+   for(const d of Object.keys(SEQ.days).map(Number).sort((x,y)=>x-y)){if(!DAYS[d])continue;const mine=seqCalc(d).rows.filter(o=>o.sh&&String(o.sh.sc)===String(r.a));if(!mine.length)continue;any=true;
+    const W=t==='Scene between'?[[r.val,r.to>r.val?r.to:r.to+1440]]:GroveSun.windows(d,r.val,r.a);if(!W.length){noW=true;continue}
+    const out=mine.filter(o=>{const x0=o.start,x1=o.start+o.tot;return !W.some(([p,q])=>(x0>=p&&x1<=q)||(x0+1440>=p&&x1+1440<=q))});
+    if(out.length){if(day==null)day=d;wtxt=[...new Set(W.map(([p,q])=>clock((p%1440+1440)%1440)+' – '+clock((q%1440+1440)%1440)))].join(' or ');
+     bad.push(`Day ${d}: ${out.map(o=>`${shName(o.sh.id)} ${clock(o.start)} – ${clock(o.start+o.tot)}`).join(', ')} (${t==='Scene between'?'window':String(r.val).toLowerCase()} ${wtxt})`)}}
+   if(!any||(noW&&!bad.length))na=true;else if(bad.length){st='FAIL';brief=bad.join('<br>')}}
   if(t==='Day wraps by'){day=r.day;const sd=SEQ.days[r.day];if(!sd||!sd.rows.some(x=>x.t==='SHOT'))na=true;else{const C=seqCalc(r.day);const lim=r.val==='DUSK'?DAYS[r.day].sunset+30:DAYS[r.day].sunset;brief=`Wraps ${clock(C.end)}`;if(C.end>lim)st='FAIL'}}
  }catch(e){na=true}
  if(st==='FAIL'&&r.must===false)st='WARN';if(!r.on)st='OFF';else if(r.acc&&(st==='FAIL'||st==='WARN'))st='ACC';
@@ -2200,13 +2208,17 @@ function qSub(){const t=document.getElementById('qbt'),box=document.getElementBy
  if(v==='Scene on day')h=`<select id="qb1">${opt(Object.keys(S).sort(scCmp),x=>'Sc '+x)}</select> on ${dayS('qb3')}`;
  if(v==='Shot finishes by')h=`${shS('qb1')} by <input id="qb2" value="5:00 PM" style="width:76px">`;
  if(v==='Day wraps by')h=`${dayS('qb3')} by <select id="qb2"><option>SUNSET</option><option>DUSK</option></select>`;
+ const scS=()=>`<select id="qb1">${opt([...new Set(seqShots().map(x=>String(x.sc)))].filter(x=>S[x]).sort(scCmp),x=>'Sc '+x)}</select>`;
+ if(v==='Scene during')h=`${scS()} during <select id="qb2">${opt(GroveSun.WIN,x=>x)}</select>`;
+ if(v==='Scene between')h=`${scS()} between <input id="qb2" value="2:00 PM" style="width:76px"> and <input id="qb4" value="4:30 PM" style="width:76px">`;
  const nIn=`<span id="qbnw">more than <input id="qbn" type="number" min="0" value="2" style="width:46px"> a day</span>`;
  if(v==='Lighting')h=`<select id="qb1" onchange="document.getElementById('qbnw').hidden=this.value!=='turns'"><option value="back">Going back to a Light ID after a turnaround</option><option value="turns">Turnarounds</option><option value="meal">One Light ID split across the meal</option></select> ${nIn}`;
  if(v==='Camera')h=`<select id="qb1" onchange="document.getElementById('qbnw').hidden=this.value!=='rigs'"><option value="back">Going back to a rig after a rig change</option><option value="rigs">Rig changes</option></select> ${nIn}`;
  box.innerHTML=h;const nw=document.getElementById('qbnw');if(nw)nw.hidden=true;if(v==='Lighting'||v==='Camera'){const m=document.getElementById('qbm');if(m)m.value='0'}}
 function qAdd(){const g=id=>{const e=document.getElementById(id);return e?e.value:null};const t=g('qbt');if(!t)return;
  const r={id:Math.max(0,...(SEQ.rules||[]).map(x=>x.id))+1,type:t,must:g('qbm')==='1',why:g('qbw')||'',on:true,acc:false};
- if(['Cast released by','Shot before shot (same day)','Shot on day','Scene on day','Shot finishes by'].includes(t)){r.a=g('qb1');if(!r.a)return}
+ if(['Cast released by','Shot before shot (same day)','Shot on day','Scene on day','Shot finishes by','Scene during','Scene between'].includes(t)){r.a=g('qb1');if(!r.a)return}
+ if(t==='Scene during')r.val=g('qb2');if(t==='Scene between'){r.val=toClock(g('qb2'));r.to=toClock(g('qb4'));if(r.val==null||r.to==null){toast('Type times like 2:00 PM');return}}
  if(t==='Shot before shot (same day)'){r.b=g('qb2');if(!r.b||r.b===r.a){toast('Pick two different shots');return}}
  if(['Cast released by','Shot on day','Scene on day','Day wraps by'].includes(t))r.day=+g('qb3');
  if(t==='Cast released by'||t==='Shot finishes by'){r.val=toClock(g('qb2'));if(r.val==null){toast('Type a time like 1:30 PM');return}}

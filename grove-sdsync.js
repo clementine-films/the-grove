@@ -57,7 +57,7 @@
       s.els=(s.els||[]).filter(id=>!prev.includes(id)||now.includes(id));for(const id of now)if(!s.els.includes(id))s.els.push(id);
       for(const id of prev)if(!now.includes(id))off.add(id);s.sdEls=now;syncD(n);
       if(before!==s.els.join('|')&&!upd.includes(n)&&!added.includes(n))upd.push(n);
-      SCRIPTS[n]={brk:x.pgBreaks||null,text:x.text||'',tags:(x.bd||[]).flatMap(([c,items])=>(items||[]).map(it=>[it,cat(c)]))}}
+      SCRIPTS[n]={brk:x.pgBreaks||null,text:x.text||'',tags:(x.bd||[]).flatMap(([c,items])=>(items||[]).map(it=>[it,cat(c)]))};if((x.cl||[]).length)SCRIPTS[n].cl=x.cl}
     // scenes no longer in the script
     for(const k of Object.keys(S)){const s=S[k];if(s.src!=='sd'||seen.has(String(k).toUpperCase())||s.cut)continue;
       if(!onDay(k)&&!hasShots(k)){for(const id of s.sdEls||s.els||[])off.add(id);removeScene(k);cut.push(k)}else{s.cut=true;held.push(k)}}

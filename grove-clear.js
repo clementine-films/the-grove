@@ -212,21 +212,35 @@
 
   // ---------- clearances
   const cst=c=>Math.max(1,Math.min(4,+c.st||1));
-  function cScenes(c){if(c.el&&typeof EL!=='undefined'&&EL[c.el])return elScenes(c.el).sort((a,b)=>parseFloat(a)-parseFloat(b));return String(c.sc||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>x&&typeof S!=='undefined'&&S[x])}
+  // ---------- Script Desk's own clearance list, as it arrives with the linked script (SCRIPTS[scene].cl = [{id,x,type,plan,status,note}])
+  const SDKIND={'Music':'Music','Brand / logo':'Brands & Logos','Artwork':'Artwork & Photos','Screen content':'Printed & On Screen','Print':'Printed & On Screen','Identifier':'Names & Likenesses','Real person / business':'Names & Likenesses'};
+  const SDPLAN={'Replace / greek it':'Replace','Cut':'Remove'};
+  const sdKey=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  function sdFlags(){const out=new Map();if(typeof SCRIPTS==='undefined'||typeof S==='undefined')return out;
+    for(const n of Object.keys(SCRIPTS)){if(!S[n]||S[n].cut)continue;for(const c of (SCRIPTS[n]||{}).cl||[]){const k=sdKey(c.x);if(!k)continue;
+      const f=out.get(k)||{k,n:c.x,kind:SDKIND[c.type]||KINDS[1],plan:SDPLAN[c.plan]||'',st:1,note:'',scs:[],live:0};if(!out.has(k))out.set(k,f);
+      if(!f.scs.includes(n))f.scs.push(n);if(c.status!=='Not needed')f.live++;if(c.status==='Cleared')f.st=Math.max(f.st,3);else if(c.status==='Requested'||c.status==='Replaced')f.st=Math.max(f.st,2);
+      if(c.note&&!f.note.includes(c.note))f.note=(f.note?f.note+' · ':'')+c.note}}
+    for(const f of out.values())f.scs.sort((a,b)=>parseFloat(a)-parseFloat(b));return out}
+  const sdScenes=c=>{if(!c.sdk)return null;const f=sdFlags().get(c.sdk);return f?f.scs:null};
+  function cScenes(c){const sd=sdScenes(c);if(sd&&!(c.el&&typeof EL!=='undefined'&&EL[c.el]))return sd;if(c.el&&typeof EL!=='undefined'&&EL[c.el])return elScenes(c.el).sort((a,b)=>parseFloat(a)-parseFloat(b));return String(c.sc||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>x&&typeof S!=='undefined'&&S[x])}
   function cDays(c){const out=new Set();if(typeof BOARD!=='undefined')for(const s of cScenes(c)){const d=dayOf(BOARD,s);if(d)out.add(+d)}return [...out].sort((a,b)=>a-b)}
   const cIn=c=>{const d=cDays(c),s=cScenes(c);return [daysTxt(d),s.length?'Sc '+s.join(', '):''].filter(Boolean).join(' · ')};
   function cTags(c){const s=cst(c);if(s===3||c.nn)return [];const d=cDays(c).map(x=>[x,isoOf(x)]).filter(x=>x[1]);const t=today();const past=d.filter(x=>x[1]<t),now=d.find(x=>x[1]===t);
     if(now)return ['SHOOTS TODAY'];if(past.length)return ['SHOT DAY '+past[0][0]];return []}
   const clad=c=>{const s=cst(c);if(c.nn)return '<b>Not needed</b>';return `<span class="cl-lad ${s===3?'done':s===4?'no':''}" role="img" aria-label="${CST[s-1]}">${[0,1,2].map(i=>`<i class="${i<Math.min(s,3)?'on':''}"></i>`).join('')}<b>${CST[s-1]}</b></span>`};
   function sugg(){if(typeof EL==='undefined')return [];const c=cfg();const C=all('clc');const linked=new Set(C.map(x=>x.el).filter(Boolean));const out=[];
-    for(const x of Object.values(EL)){if(linked.has(x.id)||c.ign[x.id]||!elScenes(x.id).length)continue;let kind='';if(x.cat==='Sound & music')kind='Music';else if(x.cat==='Vehicles')kind='Brands & Logos';else if(['Props','Set dressing','Wardrobe'].includes(x.cat)){const w=WORDS.find(([k,re])=>re.test(x.name||''));if(w)kind=w[0]}
+    const have=new Set(C.map(x=>x.sdk).filter(Boolean)),named=new Set(C.map(x=>sdKey(x.n))),took=new Set();
+    for(const f of sdFlags().values()){if(!f.live||have.has(f.k)||named.has(f.k)||c.ign['sd:'+f.k])continue;const el=Object.values(EL).find(x=>sdKey(x.name)===f.k&&elScenes(x.id).length);if(el){if(linked.has(el.id)||c.ign[el.id])continue;took.add(el.id)}
+      out.push({sd:f.k,el:el?el.id:'',n:f.n,kind:f.kind,scs:f.scs})}
+    for(const x of Object.values(EL)){if(took.has(x.id)||linked.has(x.id)||c.ign[x.id]||!elScenes(x.id).length)continue;let kind='';if(x.cat==='Sound & music')kind='Music';else if(x.cat==='Vehicles')kind='Brands & Logos';else if(['Props','Set dressing','Wardrobe'].includes(x.cat)){const w=WORDS.find(([k,re])=>re.test(x.name||''));if(w)kind=w[0]}
       if(kind)out.push({el:x.id,n:x.name,kind})}return out}
   function cShow(c){if(cq&&!String(c.n||'').toLowerCase().includes(cq.toLowerCase()))return false;if(cf==='Still open')return !c.nn&&cst(c)<3;if(cf==='Problems')return cTags(c).length>0||cst(c)===4;return true}
   function clearHTML(){const C=all('clc'),ed=canEdit();const act=C.filter(c=>!c.nn);const prob=act.filter(c=>cTags(c).length||cst(c)===4).length;
     let h=`<div class="cl-top"><h1>Clearances</h1>${seg(['All','Still open','Problems'],cf,'cf')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search clearances" value="${e(cq)}" oninput="GroveClear.csearch(this.value)">${C.length?`${GrovePrint.bwToggle()}<button class="cl-btn" onclick="GroveClear.printLog()">Print log</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.cadd('${KINDS[0]}')">+ Item</button>`:''}</div></div>`;
     h+=`<div class="cl-sum"><span><b>${act.length}</b>item${act.length===1?'':'s'}</span><span><b>${act.filter(c=>cst(c)===3).length}</b>cleared</span>${prob?`<span class="bad"><b>${prob}</b>problem${prob===1?'':'s'}</span>`:''}</div>`;
-    const SG=sugg();if(SG.length&&ed&&cf==='All'&&!cq)h+=grp('c:sd','From the script',`${SG.length} to review`,tbl([0,200,220,150],['Item','Looks like','In',''],SG.map(x=>{const sc2=elScenes(x.el).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc2.map(s=>dayOf(BOARD,s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
-      return `<tr><td><b>${e(x.n)}</b></td><td>${e(x.kind)}</td><td>${e([daysTxt(ds),'Sc '+sc2.join(', ')].filter(Boolean).join(' · '))}</td><td class="act"><button class="cl-btn s o" data-el="${e(x.el)}" data-k="${e(x.kind)}" onclick="GroveClear.sdAdd(this.dataset.el,this.dataset.k)">Add</button> <button class="cl-btn s" data-el="${e(x.el)}" onclick="GroveClear.sdIgn(this.dataset.el)">Ignore</button></td></tr>`}).join('')),'',true);
+    const SG=sugg();if(SG.length&&ed&&cf==='All'&&!cq)h+=grp('c:sd','From the script',`${SG.length} to review`,tbl([0,200,220,150],['Item','Looks like','In',''],SG.map(x=>{const sc2=x.sd?x.scs:elScenes(x.el).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc2.map(s=>dayOf(BOARD,s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
+      return `<tr><td><b>${e(x.n)}</b></td><td>${e(x.kind)}</td><td>${e([daysTxt(ds),'Sc '+sc2.join(', ')].filter(Boolean).join(' · '))}</td><td class="act"><button class="cl-btn s o" data-el="${e(x.el)}" data-k="${e(x.kind)}" data-sd="${e(x.sd||'')}" onclick="GroveClear.sdAdd(this.dataset.el,this.dataset.k,this.dataset.sd)">Add</button> <button class="cl-btn s" data-el="${e(x.el)}" data-sd="${e(x.sd||'')}" onclick="GroveClear.sdIgn(this.dataset.el,this.dataset.sd)">Ignore</button></td></tr>`}).join('')),'',true);
     const W=[0,160,150,150,170,90],HD=['Item','In','Plan','Status','Owner','Paper'];let first=true;
     for(const k of KINDS){const rows=C.filter(c=>c.kind===k);const shown=rows.filter(cShow);if(!shown.length&&(cf!=='All'||cq||!ed))continue;const bad=rows.filter(c=>!c.nn&&(cTags(c).length||cst(c)===4)).length;const h0=H();
       const add=ed&&cf==='All'&&!cq?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add an item to ${e(k)}" placeholder="Add an item…" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.cadd('${e(k)}',this.value)}"></td></tr>`:'';
@@ -244,7 +258,7 @@
     return `<div class="clp"><div class="hd"><input class="nm" aria-label="Item" value="${e(c.n||'')}" ${dis} onchange="GroveClear.cset('${id}','n',this.value)"><button class="cl-btn" aria-label="Close" onclick="GroveClear.cpick(null)">✕</button></div>
       <div class="steps">${CST.map((w,i)=>`<button type="button" class="${c.nn?'':s===i+1?(i===3?'no':'on'):(i<s&&s<4&&i<2?'past':'')}" ${dis} onclick="GroveClear.cset('${id}','st',${i+1})">${w}</button>`).join('')}</div>
       ${cIn(c)||cTags(c).length?`<div class="chips">${cIn(c)?`<span class="cc">${e(cIn(c))}</span>`:''}${cTags(c).map(t=>`<span class="cl-tg" style="margin:0">${t}</span>`).join('')}</div>`:''}
-      <div class="g2">${Sel('Kind','kind',KINDS)}${Sel('Plan','plan',[''].concat(PLANS))}<label><span>Owner</span><select ${dis} onchange="GroveClear.cset('${id}','own',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===c.own?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label>${c.el?'':F('Scenes','sc')}</div>
+      <div class="g2">${Sel('Kind','kind',KINDS)}${Sel('Plan','plan',[''].concat(PLANS))}<label><span>Owner</span><select ${dis} onchange="GroveClear.cset('${id}','own',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===c.own?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label>${c.el||sdScenes(c)?'':F('Scenes','sc')}</div>
       ${ask?`<details open><summary>Who to ask</summary><div class="g2">${F('Rights holder','holder')}${F('Contact','contact')}${c.kind==='Music'?F('Second side','side2',{full:1}):''}${F('Asked on','askedOn',{type:'date'})}</div></details>
       <details open><summary>What it covers</summary><div class="g2">${F('Use','use')}${F('Length','len')}${Sel('Where it can show','where',['','Festivals only','Festivals and online','All media'])}${F('Until','until')}</div></details>`:''}
       <details ${c.then||c.with||s===4?'open':''}><summary>If it doesn’t clear</summary><div class="g2">${Sel('Then','then',[''].concat(['Replace','Keep out of frame','Remove','Cut the moment']))}${F('With','with')}</div></details>
@@ -404,7 +418,8 @@
     cpick(id){csel=id;render()},cset,cm,cadd,
     cdup(id){const c=get(id);if(!c||!canEdit())return;const n=Object.assign({},c,{id:'clc~'+nid(),at:Date.now(),st:1});put('clc',n);csel=n.id;render()},
     cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));csel=null;render()}},
-    sdAdd(el,kind){const x=EL[el];if(!x)return;cadd(kind,x.name,{el})},sdIgn(el){const c=cfg();c.ign[el]=1;putCfg(c);render()},
+    sdAdd(el,kind,sd){if(sd){const f=sdFlags().get(sd);if(!f)return;const o={sdk:sd,sc:f.scs.join(', '),plan:f.plan,st:f.st};if(el&&EL[el])o.el=el;if(f.note)o.note=f.note;cadd(f.kind,f.n,o);return}const x=EL[el];if(!x)return;cadd(kind,x.name,{el})},
+    sdIgn(el,sd){const c=cfg();if(sd)c.ign['sd:'+sd]=1;if(el)c.ign[el]=1;putCfg(c);render()},
     printLog(){GrovePrint.print(logSrc)},
     incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,
     fnew(){fnew()},freplace(id){fnew(id)},fsave,fpick(id){fsel=id;fas='';render()},fview(v){fview=v;render()},fas(v){fas=v;render()},fday(d){fday=d;render()},fadd,
@@ -427,6 +442,8 @@
     missing(d){try{return relRows().filter(r=>!r.nn&&rst(r)<3&&r.g!=='Crew Deal Memos'&&r.g!=='Locations'&&(r.days||[]).includes(+d)).map(r=>`${r.n}: ${(rForm(r)||{}).n||'release'} not signed`)}catch(x){return []}},
     bringHTML(d){const B=blanks(d).filter(b=>b.n>0);if(!B.length)return '';return `<table class="os-t"><tbody>${B.map(b=>`<tr><td><b>${e(b.form.n)}</b></td><td>${e(b.why)}</td><td style="text-align:right">× ${b.n}</td></tr>`).join('')}</tbody></table><div class="os-row"><button class="os-b" onclick="GroveClear.blanksDay(${+d})">Download blanks</button><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`},
     memo(pid){const r=get('clr~dm~'+pid);return r&&!r.nn?RST[Math.max(1,+r.st||1)-1]:r&&r.nn?'Not needed':RST[0]},
+    memoSt(pid){const r=get('clr~dm~'+pid)||{};const n=r.nn?0:Math.max(1,Math.min(3,+r.st||1));return {n,label:n?RST[n-1]:'Not needed',on:n===3?(r.on||''):n===2?(r.so||''):''}},
+    openMemo(pid){GroveShell.tool('clear','Releases');setTimeout(()=>{try{rsel='clr~dm~'+pid;render()}catch(x){}},60)},
     seed(h,o){for(const x of o.rel||[]){const d=Object.assign({},x);const id=d.id;delete d.id;h.put(id,{t:'clr',ar:'clear',w:['clear'],d})}
       for(const x of o.items||[]){const d=Object.assign({},x);const id=d.id;const m=d.m;delete d.id;delete d.m;h.put(id,{t:'clc',ar:'clear',w:['clear'],d});if(m)h.sensPut(id,'money',m)}}};
 })();

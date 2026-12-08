@@ -126,6 +126,27 @@
     const fin={src:[{id:'f1',name:'Producers · personal',kind:'PERSONAL',pledged:6000,rc:[{dt:d(-30),amt:6000}]},{id:'f2',name:'NYU Production Grant',kind:'GRANT',pledged:5000,rc:[{dt:d(-14),amt:5000}]},{id:'f3',name:'Seed&Spark crowdfund',kind:'CROWDFUND',pledged:6500,rc:[{dt:d(-10),amt:4100}]},{id:'f4',name:'Hollow Creek Orchard · location in-kind',kind:'IN-KIND',pledged:500,rc:[]}]};
     return {cards,ex,vp,vend,stm,dpr,pay,top,fin}}
 
+  // ---------- the Sequencer: Day 4 (today) has a full shooting order, so planned-shot paperwork, call sheet times and Checks have something real
+  function seqSample(Q){
+    const mk=(sc,sh,type,lens,rig,mv,light,act,cast,o)=>Object.assign({id:'smp'+sc+sh,sc:String(sc),sh,type,lens,rig,mv,light,act,cast,dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''},o||{});
+    const rw=(role,fix,grip,gel,dim,mount,pwr)=>({role,fix:fix.map(([n,q])=>({n,q})),grip,gel,dim,mount,pwr});
+    if(typeof lpLibDefault==='function')Q.lib=lpLibDefault();
+    if(Q.lib)Object.assign(Q.lib.fix,{'650 W Tungsten Fresnel':650,'Practical bulb 60 W':60});
+    Q.pwr={p1:{name:'Upstairs circuit',a:15,v:120},p2:{name:'Porch circuit',a:15,v:120}};
+    Q.key={A:{turn:false,nat:false,note:"June's room, bedside lamp",rows:[rw(['Practical'],[['Practical bulb 60 W',1]],[],[],'2700K','Bedside lamp','p1'),rw(['Fill'],[['650 W Tungsten Fresnel',1]],['Muslin bounce'],['1/2 CTO'],'30%','Bounced off the ceiling, camera left','p1')]},
+      B:{turn:false,nat:false,note:'Porch, toward the door',rows:[rw(['Key'],[['650 W Tungsten Fresnel',1]],['Diffusion frame'],['1/4 CTO'],'60%','Inside the screen door, as the hall light','p2'),rw(['Practical'],[['Practical bulb 60 W',1]],[],[],'2700K','Porch fixture','p2')]},
+      C:{turn:true,nat:false,note:'Reverse on June, toward the yard',rows:[rw(['Key'],[['650 W Tungsten Fresnel',1]],['Flag'],['1/4 CTO'],'50%','Porch rail, camera right','p2')]}};
+    [mk(6,'A',['Wide'],'35mm','Sticks',['Static'],'A','June on her childhood bed, the sale papers spread around her.',[1],{dn:[['Props','Sale papers',true],['Set dressing','Childhood room dressing']]}),
+     mk(6,'B',['MCU'],'50mm','Sticks',['Push In'],'A','June reads to the last page.',[1]),
+     mk(6,'C',['Insert'],'85mm','Sticks',['Static'],'A','The last page: a line waiting for her signature.',[1],{dn:[['Props','Sale papers, hero page',true]]}),
+     mk(14,'A',['Wide','Two Shot'],'35mm','Sticks',['Static'],'B','Walt comes out onto the porch. June is on the steps.',[1,2]),
+     mk(14,'B',['MCU','OTS'],'50mm','Sticks',['Static'],'B','Walt, over June: he holds out the orchard ledger.',[1,2],{dn:[['Props','Orchard ledger (hero)',true]]}),
+     mk(14,'C',['MCU','OTS'],'50mm','Sticks',['Static'],'C','June takes the ledger; reverse.',[1,2],{tk:6,notes:'Hold on her after he goes inside.'}),
+     mk(14,'D',['Insert'],'85mm','Sticks',['Static'],'B','The ledger changes hands.',[1,2],{dn:[['Props','Orchard ledger (hero)',true]]}),
+     mk(14,'E',['CU'],'85mm','Handheld',['Handheld Float'],'C','June opens the ledger alone.',[1])].forEach(x=>Q.shots[x.id]=x);
+    const sh=k=>({t:'SHOT',id:'smp'+k,ov:{},tot:null});
+    Q.days[4]={call:null,rows:[{t:'BAN',label:'CREW CALL & SET UP',min:45},sh('6A'),sh('6B'),sh('6C'),sh('14A'),sh('14B'),{t:'BAN',label:'MEAL',min:45},sh('14D'),sh('14C'),sh('14E'),{t:'BAN',label:'WRAP',min:30}]};}
+
   // ---------- make it
   async function make(h,t0){t0=t0||new Date();const first=dayIso(t0,-3);
     // production settings: NYU student short, SAG-AFTRA Student Film Agreement, shooting upstate New York
@@ -136,6 +157,7 @@
     st.P.cal=Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'Warwick, NY',lat:41.2565,lng:-74.3599,events:[],deadlines:[]},st.P.cal||{},{start:first,week:[true,true,true,true,true,true,true],
       deadlines:[{id:'dl1',name:'NYU Production Book due',fixed:dayIso(t0,-10)},{id:'dl2',name:'Estimated budget uploaded to NYU',fixed:dayIso(t0,-12)}]});
     st.LOCS=JSON.parse(JSON.stringify(LOCS));
+    seqSample(st.SEQ);
     await GroveBoard.seed(h,st,{sd:null});
     if(window.GrovePeople)GrovePeople.seed(h,{people:JSON.parse(JSON.stringify(PEOPLE)),ops:[{id:'op~meet',type:'Crew Meet',name:'Bushwick crew meet',address:'212 Knickerbocker Ave',near:'Bushwick, BK'}]});
     for(const k in LOCS)h.put('loc~'+k,{t:'loc',ar:'base',w:['sched','loc'],d:{k,s:LOCS[k]}});
