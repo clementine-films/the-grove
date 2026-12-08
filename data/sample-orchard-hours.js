@@ -166,6 +166,44 @@
     for(const k in M.pay)h.sensPut('dprpay~'+k,'money',M.pay[k]);
     h.sensPut('bbc','money',{tc:{},draws:[{id:'d1',dt:dayIso(t0,-2),to:'3409',why:'Parking not in the budget',amt:12}],wrap:{},snaps:[{id:'n1',at:now-3*864e5,label:'Before day 1'}]});
     h.sensPut('bbf','money',M.fin);
+    // Production & Set Needs: what's needed, where it stands, who has it (prices sit with the money)
+    if(window.GroveNeeds&&window.GroveNYUGear){const P=n=>'pp~o'+n,D=n=>dayIso(t0,n);let k=0;
+      const N=(dept,n,q,o,m)=>Object.assign({id:'nd~s'+(++k),n,q,dept,at:now+k,own:{'Props':P(17),'Set Dressing':P(16),'Wardrobe':P(18),'Hair & Makeup':P(19),'Expendables':P(5),'Set Operations':P(5),'Craft Service & Catering':P(1),'Vehicles':P(1)}[dept]||''},o,{m:m||{},acc:!(o.fresh)});
+      const needs=[
+        N('Props','Picking bags',4,{sc:'1, 2',src:'borrow',st:5,from:'Orchard owner',retAt:D(-3)}),
+        N('Props','Ladder',1,{sc:'1, 2',src:'borrow',st:5,from:'Orchard owner',retAt:D(-3)}),
+        N('Props','Supper plates',4,{sc:'3',src:'owned',st:4}),
+        N('Props','Envelope from the buyer',3,{sc:'3',src:'buy',st:5},{est:6}),
+        N('Props','Sale papers',2,{sc:'3, 10',src:'buy',st:5},{est:4}),
+        N('Props','Coffee pot',1,{sc:'10',src:'owned',st:4}),
+        N('Props','Two mugs',2,{sc:'10',src:'owned',st:4}),
+        N('Props','Cash box',1,{sc:'5',src:'bar',st:4,from:'Halsey Hardware',ret:D(3)},{est:24.99,paid:24.99,card:'c2'}),
+        N('Props','Price board',1,{sc:'5',src:'buy',st:5},{est:18}),
+        N('Props','Cider press (practical)',1,{sc:'8',src:'rent',st:4,from:'Hudson Valley Prop House',ret:D(2)},{est:120}),
+        N('Props','Jugs',6,{sc:'8',src:'buy',st:5},{est:42}),
+        N('Props','Orchard ledger (hero)',1,{sc:'14',src:'buy',st:3,from:'Online order',fresh:1}),
+        N('Set Dressing','Practical lamps',2,{sc:'3, 10, 14',src:'bar',st:4,from:'Halsey Hardware',brings:P(17),ret:D(3),retWho:P(17),note:'Warm bulbs. Keep the boxes and the receipt for the return.'},{est:86.4,paid:86.4,card:'c2'}),
+        N('Set Dressing','Stand dressing',1,{sc:'5',src:'borrow',st:4,from:'Farm stand owner',ret:D(2)}),
+        N('Set Dressing','Crates',8,{sc:'5',src:'borrow',st:4,from:'Farm stand owner',ret:D(2)}),
+        N('Set Dressing','Porch rocking chairs',2,{sc:'14',src:'borrow',st:2,own:'',by:D(-2)}),
+        N('Wardrobe','June · work jacket',1,{sc:'1, 2, 5',src:'buy',st:5,from:'Second Act Vintage'},{est:142.5}),
+        N('Wardrobe','Walt · coveralls',2,{sc:'1, 2, 8',src:'bar',st:4,from:'Second Act Vintage',keep:1,ret:D(5)},{est:78,paid:78}),
+        N('Wardrobe','Marisol · apron',1,{sc:'5',src:'buy',st:5},{est:16}),
+        N('Hair & Makeup','Makeup kit restock',1,{days:'1-5',src:'buy',st:5},{est:38}),
+        N('Expendables','Gaff tape, black',4,{days:'1-5',src:'buy',st:5},{est:71.96}),
+        N('Expendables','Diffusion roll, 216',1,{days:'5',src:'buy',st:3,own:P(10),from:'Bowery Grip & Electric',pu:D(0),fresh:1},{est:34}),
+        N('Set Operations','Pop-up tent, 10 × 10',1,{days:'1, 2',src:'rent',st:5,from:'Bowery Grip & Electric',retAt:D(-1)},{est:60}),
+        N('Set Operations','Walkies',8,{days:'1-5',src:'rent',st:4,from:'Bowery Grip & Electric',ret:D(2)},{est:160}),
+        N('Set Operations','Folding tables',3,{days:'1-5',src:'borrow',st:4,from:'Farmhouse owner',ret:D(2)}),
+        N('Set Operations','Rain ponchos',24,{days:'1',src:'bar',st:5,from:'Halsey Hardware',retAt:D(-2)},{est:48,paid:48,refIn:D(-2)}),
+        N('Set Operations','First aid kit',1,{days:'1-5',src:'owned',st:4}),
+        ...[1,2,3,4,5].map(d=>N('Craft Service & Catering','Lunch · Day '+d,24,{days:String(d),src:'buy',st:d<4?5:d===4?4:3,from:'Warwick Valley Kitchen'},{est:360})),
+        N('Craft Service & Catering','Crafty run',1,{days:'4-5',src:'buy',st:1,own:P(5),by:D(0),fresh:1}),
+        N('Vehicles','Cargo van',1,{days:'1-5',src:'rent',st:4,from:'Greenpoint Van Co.',ret:D(2)},{est:415}),
+        N('Lighting','Haze machine',1,{days:'4',src:'rent',st:4,gear:true,own:P(10),from:'Bowery Grip & Electric',ret:D(2),fresh:1},{est:45})];
+      const sch=(window.GroveNYUGear||[])[0];const items=[];if(sch)for(const d in sch.depts)sch.depts[d].forEach((it,i)=>items.push(Object.assign({id:'sg'+d[0]+i,dept:d},it)));
+      GroveNeeds.seed(h,{needs,cfg:{lead:{'Props':[P(17)],'Set Dressing':[P(16)],'Wardrobe':[P(18)],'Hair & Makeup':[P(19)],'Expendables':[P(5)],'Set Operations':[P(5)],'Craft Service & Catering':[P(1)],'Vehicles':[P(1)]},ign:{},gign:{},drop:[{id:'dr1',for:'Test shoot',item:'Sony FS7 M2 camera kit',out:D(-12),back:D(-10),done:true}],
+        school:{id:sch.id,sheets:sch.sheets,tot:sch.tot,items,out:D(-5),back:D(4),who:P(1),got:D(-5),ret:''}}})}
     await h.flush()}
 
   window.GroveSample={title:'Sample · Orchard Hours',make,_data:{SCENES,CAST,BOARD,PEOPLE,LOCS,lines,money}};

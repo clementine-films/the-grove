@@ -85,19 +85,21 @@
     try{const pp=(GroveBoard.handle().all('pp')||[]).filter(r=>r.d&&r.d.kind==='crew');if(pp.length){out.push({key:'pp.CREW',from:'People',code:null,what:'Crew in People',now:pp.length,info:true})}}catch(x){}
     const b=B().BB(),inc=b.inc||{};
     return out.filter(o=>!o.info&&o.now!=null&&+o.now!==+(g[o.code]??NaN)&&!(inc[o.key]&&inc[o.key].deny===o.now)).map(o=>Object.assign(o,{was:g[o.code]}))}
-  function incoming(){try{if(!B().BB().setup.done)return 0;return facts().length}catch(x){return 0}}
+  function incoming(){try{if(!B().BB().setup.done)return 0;return facts().length+(window.GroveNeeds?GroveNeeds.incN():0)}catch(x){return 0}}
   function delta(list){const b=B().BB();const b2=JSON.parse(JSON.stringify(b));for(const o of list)b2.g[o.code]=o.now;const A=B().calc(null,b),Z=B().calc(null,b2);return {A,Z,d:Z.total-A.total}}
   function lines(o){const {A,Z}=delta([o]);const L=B().LN(),out=[];for(const a in L.A)for(const r of L.A[a]){const x=A.rows[r.id],y=Z.rows[r.id];if(x&&y&&Math.abs(y.t-x.t)>.004)out.push([a,r,y.t-x.t])}return out}
   function incHTML(){const F=facts(),b=B().BB(),th=B().theme(),X=B().calc();const by={};F.forEach(o=>(by[o.from]=by[o.from]||[]).push(o));const all=delta(F);
     const sg=d=>d?`<span style="font-weight:900;color:${d>0?'#b00012':'#1f6b2a'}">${d>0?'+':'−'}${money(Math.abs(d))}</span>`:'<span class="bb-f">$0.00</span>';const ver=(b.vers.find(v=>v.id===b.cv)||{}).name||'';
     let h=`<div class="bb-bar"><a style="color:#bd5103;font-weight:900;cursor:pointer" onclick="GroveBB.tab('Budget')">‹ Budget</a><h1 class="bb-h1">Incoming</h1><span class="bb-f">${e(ver)}</span><div class="r">${F.length&&ed()?`<button class="bb-btn s o" onclick="GroveBBSetup.acceptAll()">Accept all</button>`:''}</div></div>`;
-    if(!F.length)h+=`<div class="bb-empty">Nothing waiting. The budget matches the Schedule, Locations and People.</div>`;
-    else{h+=`<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['','From','Change','Was → Now','Grand total',''].map((c,i)=>`<th style="background:${th};${i===4?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>`;
+    const ndH=window.GroveNeeds?GroveNeeds.incHTML(ed()):'';
+    if(!F.length&&!ndH)h+=`<div class="bb-empty">Nothing waiting. The budget matches the Schedule, Locations and People.</div>`;
+    else if(F.length){h+=`<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['','From','Change','Was → Now','Grand total',''].map((c,i)=>`<th style="background:${th};${i===4?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>`;
       for(const [from,L] of Object.entries(by))for(const o of L){const d=delta([o]).d;const op=openInc[o.key];
         h+=`<tr><td style="width:20px"><a style="cursor:pointer;font-weight:900" onclick="GroveBBSetup.openInc('${o.key}')">${op?'▾':'▸'}</a></td><td style="font-weight:900">${e(from)}</td><td>${e(o.what)}</td><td>${o.was??'—'} → <b>${o.now}</b></td><td class="n">${sg(d)}</td>
           <td style="text-align:right;white-space:nowrap">${ed()?`<button class="bb-btn s o" onclick="GroveBBSetup.acc('${o.key}')">Accept</button> <button class="bb-btn s" onclick="GroveBBSetup.deny('${o.key}')">Deny</button> `:''}<button class="bb-btn s" onclick="${o.go}">Review</button></td></tr>`;
         if(op){const ls=lines(o);h+=ls.length?ls.map(([a,r,dd])=>`<tr><td></td><td style="font-weight:900">${a}</td><td colspan="2">${e(r.d||'')}</td><td class="n">${sg(dd)}</td><td></td></tr>`).join(''):`<tr><td></td><td colspan="5" class="bb-f">No line uses ${e(o.code)} yet.</td></tr>`}}
       h+=`</tbody></table></div><div class="bb-card bb-stats"><div><span class="bb-lbl">Now</span><b>${money(X.total)}</b></div><div><span class="bb-lbl">If all accepted</span><b>${money(all.Z.total)}</b></div>${num(b.setup.cap)!=null?`<div><span class="bb-lbl">Cap</span><b>${money(num(b.setup.cap))}</b></div>`:''}</div>`}
+    h+=ndH;
     const H=b.hist||[];if(H.length)h+=`<details class="bb-card" ${histOpen?'open':''} ontoggle="GroveBBSetup.hist(this.open)" style="padding:0"><summary style="list-style:none;cursor:pointer;padding:11px 14px;display:flex;gap:10px"><b>${histOpen?'▾':'▸'}</b><b>History</b><span class="bb-f">${H.length} decided</span></summary>
       <table class="bb-t"><tbody>${H.slice().reverse().slice(0,80).map(x=>`<tr><td>${e(new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</td><td style="font-weight:900">${e(x.from)}</td><td>${e(x.what)}</td><td>${x.was??'—'} → ${x.now}</td><td><span class="bb-chip" style="margin:0">${x.st==='a'?'ACCEPTED':'DENIED'}</span></td></tr>`).join('')}</tbody></table></details>`;
     return h}
