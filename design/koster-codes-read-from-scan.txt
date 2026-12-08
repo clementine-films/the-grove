@@ -1,0 +1,322 @@
+1100 Development
+1200 Story and Other Rights
+1201 Story Rights Purchase
+1203 Story Consultant/Editor
+1205 Research
+1300 Continuity and Treatment
+1301 Writer
+1302 Research
+1305 Travel and Living Expenses
+1306 Story Editor
+1307 Consultants
+1308 Legal Clearances
+1311 Entertainment
+1312 Script Timing
+1400 Producers
+1401 Executive Producer
+1407 Associate Producer
+1408 Production Executive
+1409 Secretaries
+1500 Director and Staff
+1501 Director
+1502 Director’s Assistant
+1503 Choreographer
+1504 Dialogue Coach
+1506 Storyboard Artist
+1509 Second Unit Director
+1600 Cast
+1601 Stars
+1602 Supporting Cast
+1603 Day Players
+1604 Stunt Gaffer
+1606 Stunt Players
+1607 Stunt Doubles
+1608 Utility Stunt Players
+1609 Casting Office
+1610 Screen Tests
+1611 Overtime and Turnaround
+1612 Musicians
+1613 Looping
+1615 Contractuals
+1615 Welfare Worker/Teacher
+1700 Above-the-Line Travel and 
+2100 Production Staff
+2102 Unit Production Manager (UPM)
+2103 First Assistant Director
+2104 Key Second Assistant Director
+2105 Second Second Assistant Director
+2106 Other Second Assistants
+2107 DGA Trainee
+2108 Production Associates
+2109 Technical Advisor
+2110 Production Office Coordinator
+2111 Assistant POC
+2112 Local Production Office Coordinator
+2113 Script Supervisor
+2114 Production Accountant
+2115 Assistant Production Accountant
+2116 Payroll Secretary
+2117 Local Auditor
+2118 Location Manager
+2119 Assistant Location Manager
+2123 Safety Officer
+2200 Art Department
+2201 Production Designer
+2202 Art Director
+2204 Set Designer
+2205 Draftsman
+2206 Graphic Designer
+2207 Sketch Artist
+2208 Storyboard Artist
+2209 Models
+2210 Set Estimator
+2211 Blueprints
+2212 Materials and Supplies
+2214 Secretaries
+2297 Loss and Damage
+2300 Set Construction
+2301 Construction Coordinator
+2302 Construction Foreman
+2303 Construction Labor
+2304 Construction Coordinator
+2311 First Aid
+2312 Watchman
+2316 Backings
+2317 Trash Removal
+2322 Models
+2323 Construction Package
+2323 Miniatures
+2397 Loss and Damage
+2400 Set Decoration
+2401 Set Decorator
+2402 Lead Man
+2404 Extra Workers
+2406 Draper
+2408 Carpet Man
+2410 Fixture Man
+2412 Greensman
+2500 Property Department
+2502 Assistant Property Master
+2503 Buyer
+2504 Local Hires
+2508 Animals
+2509 Picture Vehicles
+2512 Video Playback System
+2513 Box Rentals
+2597 Loss and Damage
+2600 Camera Department
+2601 Director of Photography
+2602 Camera Operator
+2603 First Assistant Cameraman
+2604 Second Assistant Cameraman
+2605 Extra Operator
+2611 Rentals
+2613 Purchases
+2614 Video Assist
+2618 Process Photography
+2700 Electric Department
+2701 Chief Lighting Technician
+2702 Best Boy
+2703 Company Electricians
+2706 Generator Operator
+2709 Generator Rental
+2710 Equipment Rentals
+2711 Musco Lights
+2713 Purchases
+2800 Grip Department
+2801 Key Grip
+2802 Second Grip
+2803 Dolly Grip
+2806 Company Grips
+2807 Extra Grips
+2811 Equipment Rental
+2813 Special Equipment
+2814 Dolly Rental
+2815 Equipment Purchase
+2816 Crane
+2900 Production Sound
+2901 Production Sound Mixer
+2902 Boom Operator
+2903 Cable Puller
+2905 Playback
+2906 Public Address System (PA)
+2907 Sound Equipment
+2908 Communications
+3000 Mechanical Effects
+3001 Keyman
+3002 Assistant
+3008 Special Effects Equipment
+3010 Purchases
+3013 Electronics Effects
+3018 Effects Package
+3100 Special Visual Effects
+3109 FX Shop
+3110 Introvision
+3200 Set Operations
+3201 Set Carpenter
+3202 Set Painter
+3203 Greens Department
+3204 Craft Service
+3205 First Aid
+3206 Set Security
+3300 Wardrobe Department
+3301 Costume Designer
+3302 Men’s Costumer
+3307 Women’s Costumer
+3311 Seamstresses
+3316 Cleaning
+3398 Other Charges
+3400 Makeup and Hair Department
+3401 Makeup Artists
+3405 Body Makeup
+3406 Hair Stylists
+3410 Makeup Supplies
+3412 Wigs and Hairpieces
+3413 Special Makeup Design
+3414 Prostheses
+3415 Special Appliances
+3498 Other Charges
+3500 Location Department
+3501 Survey Costs
+3502 Travel Costs
+3503 Per Diem
+3504 Lodging
+3506 Caterer
+3507 Guards
+3508 Police
+3509 Fire Marshal
+3510 Local Contact
+3511 Government Representative
+3512 Site Rentals
+3513 Location Offices
+3514 Crew Mileage
+3515 Shipping
+3516 Customs Fees
+3517 Passports and Visas
+3520 Heating and Air-Conditioning
+3521 Location Weather Service
+3600 Transportation Department
+3601 Transportation Coordinator
+3603 Dispatcher
+3604 Mechanic
+3605 Picture Vehicles
+3607 Personnel Vehicles
+3609 Self-Drive Rentals
+3610 Pick-up and Delivery Charges
+3611 Gas, Oil, and Maintenance
+3612 Trucks to Location
+3613 Vehicle Preparation
+3614 Special Equipment
+3700 Videotape Department
+3704 Teleprompters
+3705 Production Unit
+3706 Video Display
+3707 Video Rawstock
+3800 Studio Requirements
+3801 Rehearsal Stage
+3802 Shooting Stage
+3803 Backlot
+3804 Electric Power
+3805 Heating and Air-Conditioning
+3806 Studio Charges
+3807 Office Charges
+3809 Storage Space Rentals
+3810 Dressing Rooms
+3900 Atmosphere
+3901 General Extras
+3902 Stand-ins
+3903 Silent Bits
+3904 Special Ability
+3905 Minors
+3909 Interviews
+3910 Wardrobe Fittings
+3911 Wardrobe Allowance
+3912 Miscellaneous Rentals
+3913 Extras Casting
+3914 Crowd Controllers
+4000 Production Film and Lab
+4001 Production Film
+4002 Production Developing
+4003 Print
+4100 Tests
+4101 Screen Tests
+4102 Makeup Tests
+4104 Camera Tests
+4200 Second Unit
+5000 Post-Production
+5100 Editing
+5101 Post-Production Supervisor
+5102 Editors
+5103 Assistant Editor
+5104 Extra Editors
+5106 Apprentice Editors
+5107 Music Editor
+5108 Sound Effects Editor
+5109 ADR or Looping Editor
+5113 Editing Rooms/Rentals
+5116 Coding
+5117 Projection
+5122 Travel and Living
+5200 Post-Production Film and Lab
+5201 Reprints
+5202 Color Master Positive
+5203 Duplicate Negatives
+5204 Develop Optical Negative
+5205 Negative Cutting
+5206 Answer Prints
+5207 Release Prints
+5208 Stock Shots
+5300 Post-Production Sound
+5301 Music Scoring Stage
+5303 ADR Stage
+5304 Foley Stage
+5305 Sound Effects
+5308 Pre-Dubb
+5309 First Combine Dubb
+5311 Foreign Dubbs
+5312 TV Version Dubb
+5314 Dolby
+5400 Music
+5416 Music Producer
+5501 Titles
+5502 Creative Design
+5503 Background Photography
+5504 Film/Lab
+5506 Title Package Fee
+5600 Optical Effects
+5608 Matte Shots
+5609 Process Plates
+5614 Travel and Lodging
+5700 Post-Production Video
+5701 Off-Line Editing
+5705 Studios/Rooms
+5706 Transfer and Assembly
+5710 Rental/Purchase of Audiotape
+5800 Facilities
+5900 Other Charges
+6100 Insurance
+6101 Pre-Production
+6102 Cast Insurance
+6104 Faulty Stock
+6105 Errors and Omissions
+6106 Props, Sets, and the Like
+6107 Third Party Liability
+6108 Guild Accident and Travel
+6109 Other Miscellaneous Insurance
+6110 Medical Exams
+6200 Legal Costs
+6300 Publicity
+6304 Still Photographer
+6307 Public Relations Fee
+6308 Design Work
+6400 Miscellaneous
+6401 Accounting Fees
+6402 Banking Fees
+6403 Foreign Exchange
+6405 Taxes and Licenses
+6406 MPAA Code Certification Fee
+6407 Finder’s Fees
+6412 Preview Expenses
+6413 Cast and Crew Expenses
+6500 Contractuals
+6600 Fringe Benefits
