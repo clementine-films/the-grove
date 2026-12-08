@@ -1,0 +1,428 @@
+1100 Development
+1101 Story & Sermenptayy 2 ESE Es ang Sees acres n
+1104 Budqet Preparation
+1105 Accounting
+1200 Story and Other Rights
+1201 Story Rights Purchase
+1203 Story ConsultanvEdito
+1204 Secretaries A786
+1205 Research
+1206 Research 0
+1207 Ounlieatian
+1234 Tools
+1298 Misceflaneous GC
+1299 Fringe Benefits Fae
+1300 Continuity & Treatment
+1301 Writer
+1302 lTypina
+1304 Duplication i
+1305 Travel and Living Expenses
+1306 re st
+1307 Consultants
+1308 sLewal Clearances
+1310 Office E i
+1311 Entertainment
+1312 Script Timing
+1399 Fringe Benefits j 0
+1400 Producers
+1401 Executive Producer
+1404 Line Producer an
+1405 Coordinating Producer
+1406 Co-Producer
+1407 Production Executive
+1408 Secretaries
+1498 Miscellaneous
+1499 Fringe Benefits
+1500 Director and Staff
+1501 Director
+1502 Directors Assistant
+1503 Choreographer
+1504 Dialogue Coach
+1506 Storyboard Artist
+1507 fice Expenses
+1508 TraveliLiving
+1509 Second Unit Director
+1599 Fringe Benefits
+1601 Stars
+1602 Supporting Cast
+1603 Day Players
+1604 Stunt Gaffer
+1605 Assistant Stunt Gaffer
+1606 Stunt Players
+1607 Stunt Doubles
+1610 for screen tests, in which case this account
+1612 iS a Or nr i
+1614 Second Run Residuals 4 A a OID
+1615 Welfare WorkerTeacher atten ie
+1616 Rehearsalexpenses wal
+1699 Fringe Benefits
+1700 Above-the-Line Travel and Living
+1702 Travel
+1703 aperDien 0
+1704 Car Rentals
+1705 Misc. Expenses
+2101 Production Manager
+2102 Unit Production Manager
+2103 First Assistant Director 9
+2104 Key 2nd Assistant Director
+2105 Qnd2ndAssistant
+2107 DGA Trainees
+2108 Production Associates 4
+2109 Techie aA ee ch L ao
+2112 Local Prod. Coord
+2113 Script Sunervisor
+2114 Production Auditor
+2115 Asst Production Auditor
+2121 Government Rep
+2123 Safety Cifficers
+2124 Production Board/Eudget Fs al)
+2198 Miscellaneous 0
+2201 Production Desianer a
+2202 Art Director a
+2203 Assistant Art Director 0
+2204 Set Desianar 9
+2205 Drafisman
+2206 Graphic Designer 7
+2208 Starboard Artist
+2210 Set Estimator i
+2211 Blueprints i tg I mest
+2213 Office Costs 0
+2297 Loss & Damage 0
+2298 Miscellaneous G
+2300 Minature
+2301 Construction Coordinator
+2302 Construction Foreman
+2303 Plasterers as
+2305 ss PaintDepartment
+2306 Carpenters
+2307 Plumbers
+2308 Electrical FoturesMen
+2310 Labor Department
+2312 WatchmenfSecuriy
+2313 Construction Space
+2315 Office Expenses ee
+2317 TrashRemoval
+2319 SpecialEquinment
+2320 Scaffolding
+2321 Striking
+2397 Loss &Damage
+2398 Miscellaneous
+2400 Production Stat a
+2401 Set Decorator
+2402 Lead Man
+2403 Swing Gana
+2404 ExtraMen
+2405 Local Labor aa
+2406 Draper
+2407 Drapery rs
+2408 Carpet Man 7
+2409 Carpets
+2410 FedureMan
+2412 Greensmen
+2414 Dressinas Purchased
+2498 Miscellaneous
+2500 Property Department
+2502 Assistant Prop Master
+2503 Buyer 9
+2504 Local Hire
+2506 Purchases
+2507 Manufactures '
+2508 Rentals
+2510 Armarer
+2511 Firearms
+2513 sce Exnenses
+2514 Box Rentals ice
+2597 Loss &Damane
+2598 Miscellaneous i
+2601 Director of Photography
+2602 Gperatar
+2603 First Assistant Cameraman
+2605 Extra Operator 4 i)
+2606 Extra Assistants
+2607 Extra Loader alll
+2608 Steadicam Onerator
+2609 Steadicam Equipment 7 iy
+2612 Special Rentals 0
+2613 Purchases oO
+2614 Video Assist 0
+2615 Stillsman )
+2616 Stil Equipment Q
+2617 Shinning & Handling , ny
+2618 Process Department )
+2697 Logs & Damage . 9
+2698 Miscellaneous Q
+2700 Electric Department
+2701 Chief Lighting Technician
+2702 Best Boy
+2703 Electricians
+2704 stra Electricians
+2705 Local Hires
+2706 Generator Operator
+2708 Strike Crew 3
+2712 Purchases x
+2713 Power charges
+2716 Equipment Rentals oO
+2797 Loss & Damage am
+2798 Miscellaneous 8
+2800 Grip Department
+2801 Key Grip
+2802 a i a
+2803 Dolly Grip
+2808 Local Hires
+2812 fee OO
+2815 Equipment Puremage
+2898 Miscellaneous i 0
+2900 Production Sound
+2901 Construction Coordinator 0 Ue se ee
+2902 Boom Operator
+2903 CablePuller
+2905 Playback ee aan Se
+2907 Sound Equipment
+2908 Set Communications
+2909 Special Equipment Rentals
+2970 Purchases , Q
+2997 Loss Damage
+2998 Miscellaneous
+3001 Keyman
+3002 Assistant
+3002BackLovRancn SS
+3004 hocalHires
+3005 Rigging Crew
+3006 Striking Crew et ek eB
+3007 Video Format Transfers
+3008 Equinment Rental
+3009 Ss Extra Ladies’ Costumers
+3010 Purchases
+3011 Show Rental . 0
+3012 FirearmsiWeapons
+3013 Electronic Effects
+3014 Explosions
+3016 Weather F s
+3017 cOfMice menses
+3097 loss & Damage i es)
+3098 Miscellaneous 0
+3100 Special Visual Effects
+3103 Holography
+3108 Rotoscope Photoaranhy
+3109 FX Shop
+3110 Introvision
+3112 gCongmtiteamGanaratonteye. ce EE a
+3113 Office Exnenses
+3198 Miscellaneous
+3200 Set Operations
+3201 Set Carpenter
+3202 Set Painter
+3204 CratSemice
+3208 Office Exnenses
+3209 Weather Service
+3210 Portable Bathrooms 0
+3211 Courtesy Payments
+3298 Miscellaneous ii
+3300 WardrobeDepartment
+3301 Costume Designer
+3306 Loval Hires
+3311 Seamstresses
+3316 Cleaning
+3397 loss & Damage
+3399 Miscellaneous
+3401 Makeup Artists
+3402 Assistant Makeup Artist
+3403 Extra Makeup Artists ia
+3405 Body Makeup Artists
+3407 Blue Screen
+3408 Extra Hair Stvists
+3409 Local Hires
+3410 Makeup Supplies a
+3411 Hair Supplies i
+3412 WigstHairpieces
+3413 Special Makeup Desian Q
+3414 Prosthetics
+3416 Rentals / 9
+3444 Miniatures
+3497 Loss & Damage a
+3498 Miscellaneous
+3500 the Location Account. But different Producers
+3501 Survey Costs
+3502 Travel Costs a
+3503 Per Diern
+3506 Meals
+3510 ocal Contact
+3511 Government Representative
+3512 Site Rentals or 1a
+3513 Location offices
+3514 ss CrewMileage
+3515 Shipping a ee
+3518 Editing Facilities
+3519 Dailies Screenings
+3520 Heating/Air Conditioning
+3521 Location Weather Serice is
+3598 Miscellaneous
+3600 Transportation Department
+3601 Transportation Coordinator
+3603 Dispatcher oO
+3604 Lodaina
+3605 Drivers
+3606 Picture Vehicles ut i)
+3607 Production vehicles i
+3608 Persotinel Vehicles 0
+3609 Selt-drive Rentals ee 7
+3610 PickupiDelwary Charges
+3611 Camera Package
+3612 Trucks to Location i
+3613 Vehicle Preparation
+3615 Stunt vehicles
+3697 Loss&Damaqe
+3698 Miscellaneous 0
+3700 Videotape Department
+3702 Playback Assistant 5
+3703 video Playback Package 8
+3704 Telenromnters 0
+3705 Production Unt
+3707 video RawStock maT
+3709 Generator Rental 8
+3711 Musco Liahts es
+3797 Loss & Damage
+3798 hiecellaneous 0
+3800 Studio Requirements
+3801 SurveyCosts
+3802 Transportation Captain 0
+3806 Studio Charges
+3807 Office Charges E
+3808 Constructian Charges i)
+3898 Miscellaneous 0
+3900 Atmosphere
+3901 General Extras
+3902 Stand-ins
+3903 Silent Bits a
+3904 Special Ability
+3905 Minors
+3906 Welfare Workers/Teachers i
+3907 Dancers/Sinaers
+3908 Sideline Musicians i)
+3909 Interviews
+3910 Wardrobe Fittings
+3911 Wardrobe Allowance
+3912 Misc. Rentals
+3913 Extras Casting
+3915 Pavroll Service Q
+3997 Loss & Damage a
+4000 Production Film and Lab
+4001 Production Film
+4002 Production Develap
+4003 Print i e
+4004 Sound
+4005 Projection 0
+4065 Copyists/Proofreaders ul
+4100 Tests
+4101 Screen Tests
+4102 Makeup Tests
+4103 Wardrobe Tests
+4104 iCamera Tests
+4200 Second Unit
+4202 Equipment
+4203 Locations
+4205 FilmiLab 0
+5100 Editing
+5101 Post-Production Supervisor
+5102 Editar 0
+5103 Assistant Editor
+5106 Apprentice Ecitar a
+5108 Sound FX Editer
+5109 ADR Editor
+5110 Supplemental Assistants a
+5113 Editing RoomsiRentals
+5114 Extra Apprentices 7 0
+5115 Storaae
+5116 Coding o
+5118 Continurty o
+5120 Videocassettes 0
+5121 Electronic Editing oO
+5122 TraveltLiving
+5123 Office Exnenses u
+5197 Loss & Damage 0
+5198 Miscellaneous 0
+5200 Post-Production Film and Lab
+5201 Reprints
+5202 Color Master Positive
+5204 Develop Optical Neqative
+5206 Negative Cutting
+5207 Release Prints
+5208 Miscellaneous
+5252 AstunitHiseeed
+5298 Miscellaneous 0
+5301 Music Scoring Stage
+5303 oo ie TT A ee eG
+5304 Assistant Men's Castumer
+5305 Soundefects
+5309 istCombine Qube
+5311 SSCS Frorelqan Dub ii - iis)
+5316 Dubbing Supervisor
+5318 Mag Stock & Transfers
+5319 Optical Sound Transfers
+5398 Miscellaneous
+5402 Lyricist
+5407 Musicians a
+5409 Rehearsal Pianist
+5410 Music Coaches Oo
+5412 Recording Facilities t
+5413 Music Stage Labor 0
+5414 Rights/Royalties 0
+5416 Music PackageFee
+5498 Miscellaneous F
+5500 Titles
+5501 Titles
+5502 Creative Design
+5503 Background Photography
+5598 Miscellaneous ae ee ll
+5600 Optical Effects
+5604 Consultarits ail
+5605 Special Editorial Labor
+5606 Other Labor
+5607 JOpteal Effects
+5608 Matte Shots
+5612 Raw Stock
+5613 Laboratory rf)
+5614 Trayel/Lodaina
+5700 Post-Production Video
+5701 Off-Line Editing
+5704 Additional Services
+5707 Lavdlown from Master
+5713 iPre-Biackina/Time Coding a
+5714 TravelfLodaing 9
+5800 Facilities
+5900 Other Charges
+6100 Car Allowance 0 Weeks 1, 0 0
+6101 Pre-Production
+6102 Cast
+6103 Negative & Video
+6104 Faulty Stack 3
+6105 Errors and Omissions
+6106 Props, Sets, and the Like
+6108 Guid Accident & Travel 4
+6110 MedicalExamination Fees
+6111 Miscellaneous (SSS OO
+6112 Secretanes a
+6200 Legal Costs
+6202 Color Master Positive
+6206 Other Labor ll
+6300 Publicity
+6301 Unit Publicist
+6302 Music Dubb-Down Stage
+6303 Secretary i QO
+6307 Public Relations Fee
+6308 Design Work
+6309 Trade Paper Ads
+6310 Press Screening Charaes ar
+6312 Publicity Office Expenses pt o
+6313 Entertainment
+6314 Travel & Ladaing
+6401 Accounting Fees
+6402 Banking Fees
+6403 Music Coordinator , 6
+6404 ArrangerssOrhestratars g
+6405 Taxes & Licenses
+6406 MPAA Code Certification Fee
+6407 Finder’s Fees
+6411 Studio Executwe Tyi/Loda i)
+6412 Preview Expenses
+6413 Cast/Crew Expenses 0
