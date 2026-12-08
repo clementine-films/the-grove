@@ -219,9 +219,9 @@
       const list=Object.values(B);const lines=b=>{const out=[[]];let w=0;for(const o of b.ps){const n=o.name.split(' ')[0];const cw=n.length*6.1+10;if(w+cw>BW-24&&out.at(-1).length){out.push([]);w=0}out.at(-1).push(o);w+=cw}return out};
       const h=24+list.reduce((a,b)=>a+16+lines(b).length*14+4,0)+2;P.push(`<rect x="${BX}" y="${y}" width="${BW}" height="${h}" fill="#fff" stroke="#111" stroke-width="1.5"/>`);t(BX+10,y+16,g.k,12,900);let yy=y+34;
       for(const b of list){const edit=b.legArr&&canEdit();const mtx=b.legArr?(b.min!=null?b.min+' min':'? min'):'';
-        P.push(`<text x="${BX+10}" y="${yy}" font-family="Lato" font-size="11" font-weight="900" fill="${b.late?'#b00012':'#111'}">${b.ps.length>1?b.ps.length+' · ':''}${esc(b.head)}${mtx?` · <tspan ${edit?`style="cursor:pointer" text-decoration="underline" onclick="GroveTravel.legAsk(event,${q(b.legArr)})"`:''} ${b.min==null?'fill="#bd5103"':''}>${mtx}</tspan>`:''}${b.leave!=null?` · leaves ${clk(b.leave)}`:''}</text>`);
+        P.push(`<text x="${BX+10}" y="${yy}" font-family="Lato" font-size="11" font-weight="900" fill="${b.late?'#b00012':'#111'}" ${am&&canEdit()?`style="cursor:grab" data-drag="${b.ps.map(o=>o.id).join(' ')}"`:''}>${b.ps.length>1?b.ps.length+' · ':''}${esc(b.head)}${mtx?` · <tspan ${edit?`style="cursor:pointer" text-decoration="underline" onclick="GroveTravel.legAsk(event,${q(b.legArr)})"`:''} ${b.min==null?'fill="#bd5103"':''}>${mtx}</tspan>`:''}${b.leave!=null?` · leaves ${clk(b.leave)}`:''}</text>`);
         b.y=yy-4;bundles.push(b);b.ps.forEach(o=>dots[o.id]=[RX,b.y]);
-        const LL=lines(b),lastO=b.ps.at(-1);for(const ln of LL){yy+=14;let x=BX+10;for(const o of ln){const n=o.name.split(' ')[0];P.push(`<text x="${x}" y="${yy}" font-family="Lato" font-size="11" font-weight="700" fill="#111" style="cursor:pointer" onclick="GroveTravel.pickP('${o.id}')">${esc(n)}${o===lastO?'':','}</text>`);x+=n.length*6.1+10}}
+        const LL=lines(b),lastO=b.ps.at(-1);for(const ln of LL){yy+=14;let x=BX+10;for(const o of ln){const n=o.name.split(' ')[0];P.push(`<text x="${x}" y="${yy}" font-family="Lato" font-size="11" font-weight="700" fill="#111" style="cursor:pointer" ${am&&canEdit()?`data-drag="${o.id}"`:''} onclick="GroveTravel.pickP('${o.id}')">${esc(n)}${o===lastO?'':','}</text>`);x+=n.length*6.1+10}}
         yy+=20}
       y+=h+8}
     const H0=Math.max(y,40);const vs=p.veh;const laneH=118;const lanes=vs.map((v,i)=>60+i*laneH);
@@ -237,7 +237,7 @@
       Q.push(`<path d="M${tx} ${Math.min(...ys)} V ${Math.max(...ys)} M${tx} ${meetY+6} H ${MX}" stroke="#111" stroke-width="2.4" fill="none"/>`)}
     // own way to set: one bracket and one line across
     if(toSet.length){const tx=RX+16;const ys=toSet.map(b=>b.y).concat([busY0]);toSet.forEach(b=>Q.push(`<path d="M${RX} ${b.y} H ${tx}" stroke="#111" stroke-width="1.6" fill="none"/>`));const ex=setX+30;const n=toSet.reduce((a,b)=>a+b.ps.length,0);
-      Q.push(`<path d="M${tx} ${Math.min(...ys)} V ${busY0-10} Q ${tx} ${busY0} ${tx+10} ${busY0} H ${ex-12} Q ${ex} ${busY0} ${ex} ${busY0-12} V ${lanesBottom+10}" stroke="#111" stroke-width="2.4" fill="none"/>`);
+      Q.push(`<path d="M${tx} ${Math.min(...ys)} V ${Math.max(...ys)} M${tx} ${busY0} H ${ex-12} Q ${ex} ${busY0} ${ex} ${busY0-12} V ${lanesBottom+10}" stroke="#111" stroke-width="2.4" fill="none"/>`);
       Q.push(`<text x="${(tx+ex)/2}" y="${busY0-7}" font-family="Lato" font-weight="900" font-size="11" fill="#111" text-anchor="middle">${n} own way ${am?'to set':'home'}</text>`)}
     // crew meet on to set without a vehicle: drawn and timed
     if(viaMeet.length){const o0=viaMeet[0],r0=R.P[o0.id];const mode2=(p.ppl[o0.id]||{}).mode2||'Subway';const arr=[meetName,F.setName,mode2,F.crewCall];const m2=legGet(...arr);const ly=meetY+66;const s=`${viaMeet.length} · ${mode2} · ${m2==null?'? min':m2+' min'}`;const w=s.length*6.4+18;const cx=(MX+150+setX)/2;
@@ -257,15 +257,15 @@
         Q.push(`<g ${canEdit()?`style="cursor:pointer" onclick="GroveTravel.legAsk(event,${q([V.stops[j].at,V.stops[j+1].at,'Car',F.crewCall])})"`:''}><rect x="${cx-w/2}" y="${ly-10}" width="${w}" height="20" rx="10" fill="${m==null?'#fff':col}" stroke="${col}" stroke-width="2"/><text x="${cx}" y="${ly+4}" font-family="Lato" font-weight="900" font-size="11" fill="${m==null?col:'#fff'}" text-anchor="middle">${s}</text></g>`)})}
       // badge
       const riders=V.aboard;const maxW=setX-560;const bw=Math.min(maxW,Math.max(250,riders.reduce((a,o)=>a+o.name.split(' ')[0].length*6.2+(V.drv===o?52:16)+5,16)));
-      Q.push(`<g style="cursor:pointer" onclick="GroveTravel.pickV('${v.id}')"><rect x="540" y="${ly-62}" width="${bw}" height="48" fill="#fff" stroke="${col}" stroke-width="2"/><rect x="540" y="${ly-62}" width="${bw}" height="20" fill="${col}"/>
+      Q.push(`<g style="cursor:pointer" data-drop="veh:${v.id}" onclick="GroveTravel.pickV('${v.id}')"><rect x="540" y="${ly-62}" width="${bw}" height="48" fill="#fff" stroke="${col}" stroke-width="2"/><rect x="540" y="${ly-62}" width="${bw}" height="20" fill="${col}"/>
         <text x="548" y="${ly-48}" font-family="Lato" font-weight="900" font-size="11" fill="#fff">${esc((v.name||'Vehicle').toUpperCase())} · ${riders.length}/${v.seats||'?'} seats · ${am?'leaves '+clk(V.dep):'leaves set '+clk(V.hDep)}</text>`);
       let cx=548;let hid=0;riders.forEach(o=>{const lab=o.name.split(' ')[0]+(V.drv===o?' · drives':'');const w=lab.length*6.2+16;if(cx+w>540+bw-34){hid++;return}Q.push(`<rect x="${cx}" y="${ly-37}" width="${w}" height="18" rx="9" fill="#fff" stroke="${col}" stroke-width="2"/><text x="${cx+8}" y="${ly-24}" font-family="Lato" font-weight="700" font-size="10.5" fill="#111">${esc(lab)}</text>`);cx+=w+5});if(hid)Q.push(`<text x="${cx+2}" y="${ly-24}" font-family="Lato" font-weight="900" font-size="10.5" fill="#111">+${hid}</text>`);Q.push('</g>')});
     // crew meet
-    if(F.meet){Q.push(`<rect x="${MX}" y="${meetY-40}" width="150" height="92" fill="#f3e7d2" stroke="#111" stroke-width="2"/>`);const tt=(yy,s,sz,w)=>Q.push(`<text x="${MX+10}" y="${yy}" font-family="Lato" font-weight="${w}" font-size="${sz}" fill="#111">${esc(s)}</text>`);
+    if(F.meet){Q.push(`<rect data-drop="meet" x="${MX}" y="${meetY-40}" width="150" height="92" fill="#f3e7d2" stroke="#111" stroke-width="2"/>`);const tt=(yy,s,sz,w)=>Q.push(`<text x="${MX+10}" y="${yy}" font-family="Lato" font-weight="${w}" font-size="${sz}" fill="#111">${esc(s)}</text>`);
       tt(meetY-22,'Crew Meet',10.5,900);tt(meetY-7,(F.meet.name||'').slice(0,24),12,900);tt(meetY+8,(F.meet.address||'').slice(0,26),10.5,700);tt(meetY+26,'Crew call '+clk(F.crewCall),11.5,900);if(p.loadIn)tt(meetY+41,'Load-in '+p.loadIn+' min',10.5,700)}
     // set
     const arrOf=o=>am?R.P[o.id].arrive:R.P[o.id].hLeave;const AG={};ownSet.concat(viaMeet).forEach(o=>{const k=String(arrOf(o));(AG[k]=AG[k]||[]).push(o)});const AR=Object.values(AG).sort((a,b)=>(arrOf(a[0])??1e9)-(arrOf(b[0])??1e9));
-    const setH=Math.max(110,94+(vs.length+AR.length)*14);Q.push(`<rect x="${setX}" y="40" width="196" height="${setH}" fill="#fff" stroke="#111" stroke-width="2"/><rect x="${setX}" y="40" width="196" height="4" fill="#111"/>`);
+    const setH=Math.max(110,94+(vs.length+AR.length)*14);Q.push(`<rect data-drop="set" x="${setX}" y="40" width="196" height="${setH}" fill="#fff" stroke="#111" stroke-width="2"/><rect x="${setX}" y="40" width="196" height="4" fill="#111"/>`);
     const L0=LOCS[F.setName]||{};const ts=(yy,s,sz,w,anc,xx)=>Q.push(`<text x="${xx||setX+9}" y="${yy}" font-family="Lato" font-weight="${w}" font-size="${sz}" fill="#111" text-anchor="${anc||'start'}">${esc(s)}</text>`);
     ts(60,'SET',10.5,900);ts(75,(F.setName||'No location yet').slice(0,28),12.5,900);ts(90,(L0.address||'').slice(0,32),10.5,700);ts(108,(am?'On-set call ':'Est. wrap ')+clk(am?F.onset:F.wrap),11.5,900);
     let yy=124;vs.forEach(v=>{const V=R.V[v.id];ts(yy,v.name||'Vehicle',11,700);ts(yy,clk(am?V.arr:V.hDep),11,900,'end',setX+187);yy+=14});AR.forEach(g=>{const nm=g.length<=2?g.map(o=>o.name.split(' ')[0]).join(', '):g.length+' own way';ts(yy,nm,11,700);ts(yy,clk(arrOf(g[0])),11,900,'end',setX+187);yy+=14});
@@ -520,12 +520,24 @@
     if(fk){const el=[...document.querySelectorAll('[data-fk]')].find(x=>x.dataset.fk===fk);if(el)el.focus({preventScroll:true})}}}
 
   let resetAsk=false,legsOpen=false;
+  // drag a name, or a whole line, onto a vehicle, the crew meet or the set
+  function dropOn(ids,to){mut(p=>{const hasMeet=!!p.meet;for(const id of ids){if(p.veh.some(v=>v.driver===id)&&to.startsWith('veh:')&&p.veh.find(v=>v.driver===id).id===to.slice(4))continue;
+      for(const v of p.veh)if(v.driver===id)v.driver='';const o=p.ppl[id]=Object.assign({},p.ppl[id]||{});o.lk=true;
+      if(to==='set'){o.way='set';o.veh=''}else if(to==='meet'){o.way='meet';o.veh=''}
+      else{const vid=to.slice(4);o.veh=vid;if(hasMeet)o.way='meet';else{o.way='pickup';o.ord=Object.values(p.ppl).filter(y=>y!==o&&y.way==='pickup'&&y.veh===vid).length}}}})}
+  let drag=null;
+  document.addEventListener('mousedown',ev=>{const el=ev.target&&ev.target.closest&&ev.target.closest('.tv-map [data-drag]');if(!el||ev.button)return;drag={ids:el.dataset.drag.split(' '),x:ev.clientX,y:ev.clientY,lab:el.dataset.drag.includes(' ')?el.dataset.drag.split(' ').length+' people':el.textContent.replace(/,$/,''),g:null};ev.preventDefault()});
+  document.addEventListener('mousemove',ev=>{if(!drag)return;if(!drag.g){if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)<6)return;drag.g=document.createElement('div');drag.g.textContent=drag.lab;drag.g.style.cssText='position:fixed;z-index:900;pointer-events:none;background:#111;color:#fff;font:900 12px Lato,sans-serif;padding:4px 9px';document.body.appendChild(drag.g);document.querySelectorAll('.tv-map [data-drop]').forEach(d=>d.setAttribute('stroke-dasharray','6 4'))}
+    drag.g.style.left=ev.clientX+12+'px';drag.g.style.top=ev.clientY+10+'px'});
+  document.addEventListener('mouseup',ev=>{if(!drag)return;const d=drag;drag=null;if(!d.g)return;d.g.remove();const z=[...document.querySelectorAll('.tv-map [data-drop]')].find(x=>{const r=x.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom});
+    document.querySelectorAll('.tv-map [data-drop]').forEach(x=>x.removeAttribute('stroke-dasharray'));swallow=Date.now();if(z)dropOn(d.ids,z.dataset.drop)});
+  let swallow=0;document.addEventListener('click',ev=>{if(Date.now()-swallow<250&&ev.target.closest&&ev.target.closest('.tv-map')){ev.stopPropagation();ev.preventDefault()}},true);
   function legAsk(ev,arr){if(!canEdit())return;const old=document.getElementById('tvLeg');if(old)old.remove();const cur=legGet(arr[0],arr[1],arr[2],arr[3]);
     const b=document.createElement('div');b.id='tvLeg';b.style.cssText=`position:fixed;left:${Math.min(innerWidth-150,ev.clientX-40)}px;top:${ev.clientY-18}px;z-index:800;background:#fff;border:2px solid #111;padding:5px 7px;font:700 12.5px Lato,sans-serif;display:flex;gap:6px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.25)`;
     b.innerHTML=`<input type="number" min="0" step="5" value="${cur??''}" style="width:64px;font:inherit;border:1.5px solid #c9c0b0;padding:3px 5px"> min`;document.body.appendChild(b);const i=b.firstChild;i.focus();i.select();
     let done=false;const fin=ok=>{if(done)return;done=true;const v=i.value;b.remove();if(ok&&String(v)!==String(cur??''))leg(arr,v)};
     i.onkeydown=e=>{if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true)}
-  window.GroveTravel={legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit())save(day,blank())}render()},
+  window.GroveTravel={dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit())save(day,blank())}render()},
     day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
     setP,setHome,setDay,setV,addV,delV,cargo:setCargo,leg,copy,copyGo,suggest:doSuggest,applySug,rules:rulesModal,ruleAdd,ruleSet,ruleDel,
     goal(k){const c=cfg();c.goal=k;saveCfg(c)},
