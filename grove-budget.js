@@ -291,10 +291,12 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     fix('bbc',c=>{c.tc=km(c.tc,K);for(const d of c.draws||[])if(d.to)d.to=K(String(d.to));delete c.snaps});
     fix('bbcf',c=>{c.t=km(c.t,K)});fix('bbf',f=>{for(const s of f.src||[])if(s.acct)s.acct=K(String(s.acct))});
     b.kv=2;h.sensPut('bb','money',b)}
-  function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m)return;
-    const a=document.activeElement,k=a&&a.dataset&&a.dataset.k,pos=a&&a.selectionStart;
-    m.innerHTML=pageHTML();
-    if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus();if(el.dataset.f!=null)el.value=el.dataset.f;try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(x){}}}}
+  function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
+    const a=document.activeElement,k0=a&&a.dataset&&a.dataset.k,want=wantK&&Date.now()-wantAt<700?wantK:null,k=want||k0,pos=want&&want!==k0?null:a&&a.selectionStart;
+    drawing=true;try{m.innerHTML=pageHTML()}finally{drawing=false}
+    if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus();if(el.dataset.f!=null)el.value=el.dataset.f;try{if(pos!=null)el.setSelectionRange(pos,pos);else if(el.select&&el.tagName==='INPUT')el.select()}catch(x){}}}}
+  let drawing=false,wantK=null,wantAt=0;const wantF=el=>{if(el&&el.dataset&&el.dataset.k){wantK=el.dataset.k;wantAt=Date.now()}};
+  document.addEventListener('mousedown',ev=>{const el=ev.target&&ev.target.closest&&ev.target.closest('[data-k]');if(el)wantF(el)},true);
   function pageHTML(){const h=H();if(!h)return '';
     if(!h.sensCan('money','v'))return `<div class="bb"><h1 class="bb-h1">Budget &amp; Books</h1><div class="bb-empty">Budget &amp; money is closed to you on this production.</div></div>`;
     if(!h._sensOn.money||!ITEMS)return `<div class="bb"><div class="bb-empty">Opening the budget…</div></div>`;
@@ -610,11 +612,14 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   function markSel(){const R=navRows();R.forEach((r,i)=>r.classList.toggle('bb-sel',i===selI));if(R[selI])R[selI].scrollIntoView({block:'nearest'})}
   document.addEventListener('keydown',ev=>{if(!window.GroveBoard||GroveBoard.tool()!=='budget'||tab!=='Budget'||ev.metaKey||ev.ctrlKey||ev.altKey)return;const t=ev.target,typing=t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName);
     if(ev.key==='Escape'){if(menu||addAt){menu=null;addAt=null;render2();return}if(typing){t.blur();return}if(lvl==='sub'){api.lvl('acct',curA);return}if(lvl==='acct'){const a=curA;api.lvl('cat',cur);setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(a));markSel()},30)}else if(lvl==='cat'){const c=cur;api.lvl('top');setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(c));markSel()},30)}return}
-    if(lvl==='acct'||lvl==='sub'){if(!typing&&(ev.key==='ArrowDown'||ev.key==='ArrowUp'||ev.key==='Enter')){ev.preventDefault();const back=lastRow&&lastRow.a===curA&&document.querySelector('.bb-t [data-k="'+lastRow.id+'.d"]');const el=back||document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}else if(canEdit()&&!locked()){lvl==='sub'?api.srow():api.add('line','')}return}if(!typing||!t.dataset.k||(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Enter'))return;if(t.tagName==='SELECT'&&ev.key!=='Enter')return;const f=t.dataset.k.split('.')[1];const all=[...document.querySelectorAll('.bb-t [data-k$=".'+f+'"]')];const i=all.indexOf(t);const n=all[i+(ev.key==='ArrowUp'?-1:1)];if(n){ev.preventDefault();n.focus();if(n.select)n.select()}return}
+    if(lvl==='acct'||lvl==='sub'){if(!typing&&(ev.key==='ArrowDown'||ev.key==='ArrowUp'||ev.key==='Enter')){ev.preventDefault();const back=lastRow&&lastRow.a===curA&&document.querySelector('.bb-t [data-k="'+lastRow.id+'.d"]');const el=back||document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}else if(canEdit()&&!locked()){lvl==='sub'?api.srow():api.add('line','')}return}if(!typing||!t.dataset.k||(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Enter'))return;if(t.tagName==='SELECT'&&ev.key!=='Enter')return;const f=t.dataset.k.split('.')[1];const all=[...document.querySelectorAll('.bb-t [data-k$=".'+f+'"]')];const i=all.indexOf(t);const n=all[i+(ev.key==='ArrowUp'?-1:1)];if(n){ev.preventDefault();wantF(n);n.focus();if(n.select)n.select()}return}
     if(typing)return;const R=navRows();if(!R.length)return;
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();selI=Math.max(0,Math.min(R.length-1,selI+(ev.key==='ArrowDown'?1:-1)));markSel()}
     else if(ev.key==='Enter'&&R[selI]){ev.preventDefault();const a=R[selI].querySelector('a[onclick]');selI=0;a.click();setTimeout(()=>{markSel();if(lvl==='acct'){const el=document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}}},40)}});
   window.GroveBB=api;
+  // Tab moves between fields by hand: a changed field redraws the page, and the browser's own Tab would then lose its place and land on the first tab
+  document.addEventListener('keydown',ev=>{if(ev.key!=='Tab'||ev.metaKey||ev.ctrlKey||ev.altKey||!window.GroveBoard||GroveBoard.tool()!=='budget')return;const t=ev.target;const m=document.getElementById('main');if(!t||!t.dataset||!t.dataset.k||!m||!m.contains(t))return;
+    const all=[...m.querySelectorAll('[data-k]')].filter(el=>!el.disabled&&el.offsetParent!==null);const i=all.indexOf(t);const n=all[i+(ev.shiftKey?-1:1)];if(!n)return;ev.preventDefault();wantF(n);n.focus();if(n.select&&n.tagName==='INPUT')try{n.select()}catch(x){}},true);
   // ---------- ⌘C / ⌘V: a line (with its person or group), or a whole account's lines
   let clip=null;const rowSrc=(rows,id)=>{const i=rows.findIndex(r=>r.id===id);if(i<0)return [];const r=rows[i];let src=[r];if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group'){for(let j=i+1;j<rows.length&&rows[j].k==='line'&&!rows[j].pr;j++)src.push(rows[j])}return src};
   const selAcct=()=>{const R=navRows();const r=R[selI];const m=r&&/^\+?\s*(\d{4})/.exec(r.innerText.trim());return m&&acctOf(m[1])?m[1]:null};
