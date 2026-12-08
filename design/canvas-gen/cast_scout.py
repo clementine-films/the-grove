@@ -20,7 +20,7 @@ EXTRA = '''
 .cmp th{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;width:168px}
 .cmp td{border-left:1px solid #ece4d6}
 .pr{border-collapse:collapse;width:100%;font-size:11px}
-.pr th{background:#bd5103;color:#fff;border:1px solid #1a1a1a;font-weight:900;padding:5px 6px;text-align:left}
+.pr th{background:var(--th,#bd5103);color:#fff;border:1px solid #1a1a1a;font-weight:900;padding:5px 6px;text-align:left}
 .pr td{border:1px solid #1a1a1a;height:30px;padding:0 6px}
 .bx{display:inline-block;width:10px;height:10px;border:1.2px solid #111;vertical-align:-1px}
 textarea.fld{resize:vertical;min-height:84px;line-height:1.45}
@@ -108,11 +108,11 @@ def panel(title, sub, steps, chips, gridh, secs, foot, h):
 </div>''' % (h, G, title, sub, steps, chips, gridh, se, foot) + FOOT(460, h)
 def steps(words, on, cls=None):
     return ''.join('<button type="button" class="step %s">%s</button>' % ((cls or 'on') if i == on else ('past' if i < on and not cls else ''), s) for i, s in enumerate(words))
-def paper(title, body, foot):
-    return HEAD(title) + '''<div style="width: 816px; height: 1056px; box-sizing: border-box; padding: 44px 48px 40px; background: #fff; font-family: Lato, sans-serif; color: #111; font-size: 11px; display: flex; flex-direction: column; gap: 12px">
+def paper(title, body, foot, th='#bd5103'):
+    return HEAD(title) + '''<div style="--th: %s; width: 816px; height: 1056px; box-sizing: border-box; padding: 44px 48px 40px; background: #fff; font-family: Lato, sans-serif; color: #111; font-size: 11px; display: flex; flex-direction: column; gap: 12px">
 %s
 <div style="margin-top: auto; text-align: center; font-size: 9.5px; font-weight: 700">%s</div>
-</div>''' % (body, foot) + FOOT(816, 1056)
+</div>''' % (th, body, foot) + FOOT(816, 1056)
 out = {}
 
 # =====================================================================  CASTING
@@ -192,9 +192,23 @@ out['CastSessions'] = (page('People', PEOPLE, 'Casting', 'Casting · Sessions', 
 
 # ---------- 55a sign-in printout
 rowsx = ''.join('<tr>' + '<td></td>' * 7 + '</tr>' for i in range(28))
-body = '''<div style="display: flex; align-items: flex-end; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 8px"><div><div style="%s; font-size: 26px; font-weight: 600; line-height: 1.1">Orchard Hours</div><div style="font-weight: 900; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; margin-top: 3px">Audition Sign-In</div></div><div style="margin-left: auto; text-align: right; font-size: 11.5px; line-height: 1.5"><b>Sat, Feb 13, 2027 · Callbacks</b><br>Ripley-Grier Studios, Room 4B · 520 8th Ave<br>Director Max Reyes · Producer Arsh</div></div>
+body = '''<div style="display: flex; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--th, #111); padding-bottom: 8px"><div><div style="%s; font-size: 26px; font-weight: 600; line-height: 1.1; color: var(--th, #111)">Orchard Hours</div><div style="font-weight: 900; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; margin-top: 3px">Audition Sign-In</div></div><div style="margin-left: auto; text-align: right; font-size: 11.5px; line-height: 1.5"><b>Sat, Feb 13, 2027 · Callbacks</b><br>Ripley-Grier Studios, Room 4B · 520 8th Ave<br>Director Max Reyes · Producer Arsh</div></div>
 <table class="pr"><colgroup><col style="width: 21%%"><col style="width: 12%%"><col style="width: 9%%"><col style="width: 9%%"><col style="width: 17%%"><col style="width: 19%%"><col style="width: 13%%"></colgroup><thead><tr><th>Name</th><th>Role</th><th>Time in</th><th>Time out</th><th>Union status / Agent</th><th>Email</th><th>Mobile</th></tr></thead><tbody>%s</tbody></table>''' % (G, rowsx)
 out['CastSignIn'] = (paper('Audition Sign-In', body, 'ORCHARD HOURS · Audition Sign-In · Feb 13, 2027'), 816, 1056, '55a · Sign-in sheet (portrait)', False)
+out['CastSignInAlt'] = (paper('Audition Sign-In', body, 'ORCHARD HOURS · Audition Sign-In · Feb 13, 2027', '#1f4e3d'), 816, 1056, '55c · The same sheet in another theme color', False)
+# ---------- 55b print look
+pk = lambda l, on: '<label style="display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid #ece4d6"><input type="checkbox" class="ck"%s><b>%s</b></label>' % (' checked' if on else '', l)
+sw = ''.join('<button type="button" aria-label="%s" style="width: 30px; height: 30px; background: %s; border: %s; cursor: pointer; padding: 0"></button>' % (n, c, '3px solid #111' if c == '#1f4e3d' else '1.5px solid #111') for n, c in [('Burnt Orange', '#bd5103'), ('Slate', '#3c4650'), ('Forest', '#1f4e3d'), ('Wine', '#5b2a3c'), ('Navy', '#2b3a67'), ('Umber', '#6b4f1d'), ('Black', '#111111')])
+look = '''<div style="width: 460px; height: 560px; box-sizing: border-box; padding: 22px; background: #fff; border: 1.5px solid #111; font-family: Lato, sans-serif; color: #111; font-size: 13.5px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><h1 style="%s; font-size: 28px; margin: 0; flex: 1">Print</h1><button type="button" class="btn" aria-label="Close">✕</button></div>
+<div>%s</div>
+<details open style="border-top: 1px solid #ddd6c9; padding-top: 12px"><summary style="display: flex; gap: 6px; align-items: baseline"><span class="car">▸</span><b style="font-size: 14px">Look</b></summary>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px"><span class="lbl">Theme color</span><div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">%s<input class="fld" aria-label="Theme color code" value="#1f4e3d" style="width: 96px; margin-left: 6px"></div>
+<label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" class="ck"> <b>Printing in B&amp;W</b></label>
+<label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" class="ck" checked> <b>Use this look for all of this production’s sheets</b></label></div></details>
+<div style="display: flex; gap: 8px; margin-top: auto; border-top: 1px solid #ddd6c9; padding-top: 14px"><button type="button" class="btn" style="margin-left: auto">Preview</button><button type="button" class="btn o">Print</button></div>
+</div>''' % (G, pk('Room schedule', True) + pk('Sign-in sheet', True) + pk('Breakdown', False) + pk('Candidate list · Marisol', False), sw)
+out['PrintLook'] = (HEAD('Print') + look + FOOT(460, 560), 460, 560, '55b · Print: what to print and its look (same panel in Scouting)', True)
 
 # ---------- 56 Breakdown
 proj = grid(inp('Title', 'Orchard Hours') + sel('Format', 'Short film · NYU graduate') + inp('Producer', 'Arsh') + inp('Director', 'Max Reyes') + inp('Genre', 'Drama') + sel('Union status', 'SAG-AFTRA Student Film Agreement') + area('Logline', 'After six years away, June comes home to help her father sell the family orchard, and decides to keep it.', 58) + inp('Shoot dates', 'Mar 8 – 12, 2027') + inp('Shoots in', 'Warwick, NY') + inp('Pay &amp; perks', 'Deferred · travel and meals provided · copy of the film', True) + inp('How to submit', 'Headshot, résumé and reel link to casting@orchardhours.film', True) + inp('Submit by', 'Wed, Feb 3'))
@@ -300,11 +314,11 @@ out['ScoutReport'] = (page('Locations', LOCS, 'Scouting', 'Scouting · Hollow Cr
 # ---------- 59a blank scout sheet
 def blk(i):
     ls = ''.join('<div style="display: flex; gap: 6px; align-items: flex-end; height: 19px"><span class="bx"></span><span class="bx"></span><span style="white-space: nowrap">%s</span><span style="flex: 1; border-bottom: 1px solid #111"></span></div>' % r[0] for r in R[i])
-    return '<div style="break-inside: avoid; margin-bottom: 10px"><div style="background: #bd5103; color: #fff; border: 1px solid #1a1a1a; font-weight: 900; padding: 3px 6px; display: flex"><span>%s</span><span style="margin-left: auto; font-size: 8.5px; letter-spacing: .04em">OK · PROBLEM</span></div>%s<div style="height: 19px; border-bottom: 1px solid #111"></div></div>' % (GROUPS[i].upper(), ls)
+    return '<div style="break-inside: avoid; margin-bottom: 10px"><div style="background: var(--th, #bd5103); color: #fff; border: 1px solid #1a1a1a; font-weight: 900; padding: 3px 6px; display: flex"><span>%s</span><span style="margin-left: auto; font-size: 8.5px; letter-spacing: .04em">OK · PROBLEM</span></div>%s<div style="height: 19px; border-bottom: 1px solid #111"></div></div>' % (GROUPS[i].upper(), ls)
 fl = lambda l, w: '<span style="display: flex; gap: 6px; align-items: flex-end; flex: %s"><b>%s</b><span style="flex: 1; border-bottom: 1px solid #111; height: 16px"></span></span>' % (w, l)
-body = '''<div style="display: flex; align-items: flex-end; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 8px"><div><div style="%s; font-size: 26px; font-weight: 600; line-height: 1.1">Orchard Hours</div><div style="font-weight: 900; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; margin-top: 3px">Location Scout</div></div><div style="margin-left: auto; text-align: right; font-size: 11.5px; line-height: 1.5"><b>Farmhouse</b><br>INT KITCHEN · Sc 3, 4, 10 · Day 3 (D, N)<br>INT JUNE’S ROOM · Sc 6 · Day 4 (N) · INT PORCH · Sc 14 · Day 4 (N)</div></div>
+body = '''<div style="display: flex; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--th, #111); padding-bottom: 8px"><div><div style="%s; font-size: 26px; font-weight: 600; line-height: 1.1; color: var(--th, #111)">Orchard Hours</div><div style="font-weight: 900; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; margin-top: 3px">Location Scout</div></div><div style="margin-left: auto; text-align: right; font-size: 11.5px; line-height: 1.5"><b>Farmhouse</b><br>INT KITCHEN · Sc 3, 4, 10 · Day 3 (D, N)<br>INT JUNE’S ROOM · Sc 6 · Day 4 (N) · INT PORCH · Sc 14 · Day 4 (N)</div></div>
 <div style="display: flex; gap: 14px">%s%s</div><div style="display: flex; gap: 14px">%s%s%s</div><div style="display: flex; gap: 14px">%s%s</div>
-<div style="columns: 2; column-gap: 18px; margin-top: 4px">%s<div style="break-inside: avoid"><div style="background: #bd5103; color: #fff; border: 1px solid #1a1a1a; font-weight: 900; padding: 3px 6px">POWER SOURCES · WHERE · AMPS</div>%s</div></div>''' % (
+<div style="columns: 2; column-gap: 18px; margin-top: 4px">%s<div style="break-inside: avoid"><div style="background: var(--th, #bd5103); color: #fff; border: 1px solid #1a1a1a; font-weight: 900; padding: 3px 6px">POWER SOURCES · WHERE · AMPS</div>%s</div></div>''' % (
     G, fl('Location', 2), fl('Address', 3), fl('Date', 1), fl('Time', 1), fl('Who came', 2), fl('Owner / contact', 2), fl('Phone', 1),
     ''.join(blk(i) for i in range(10)), '<div style="height: 19px; border-bottom: 1px solid #111"></div>' * 4)
 out['ScoutBlank'] = (paper('Location Scout · blank', body, 'ORCHARD HOURS · Location Scout · Farmhouse'), 816, 1056, '59a · Blank scout sheet (portrait)', False)
