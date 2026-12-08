@@ -19,7 +19,7 @@
     {id:'budget',name:'Budget & Books',stages:['pre'],live:true},
     {id:'people',name:'People',stages:['pre','phys'],live:true},
     {id:'loc',name:'Locations',stages:['pre','phys'],live:true},
-    {id:'clear',name:'Clearances & Releases',stages:['pre']},
+    {id:'clear',name:'Clearances & Releases',stages:['pre','phys'],live:true},
     {id:'rights',name:'Rights & Chain of Title',stages:['dev']},
     {id:'fin',name:'Financing Plan',stages:['dev'],live:true},
     {id:'call',name:'Call Sheets',stages:['phys'],live:true},

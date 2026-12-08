@@ -85,13 +85,13 @@
     try{const pp=(GroveBoard.handle().all('pp')||[]).filter(r=>r.d&&r.d.kind==='crew');if(pp.length){out.push({key:'pp.CREW',from:'People',code:null,what:'Crew in People',now:pp.length,info:true})}}catch(x){}
     const b=B().BB(),inc=b.inc||{};
     return out.filter(o=>!o.info&&o.now!=null&&+o.now!==+(g[o.code]??NaN)&&!(inc[o.key]&&inc[o.key].deny===o.now)).map(o=>Object.assign(o,{was:g[o.code]}))}
-  function incoming(){try{if(!B().BB().setup.done)return 0;return facts().length+(window.GroveNeeds?GroveNeeds.incN():0)}catch(x){return 0}}
+  function incoming(){try{if(!B().BB().setup.done)return 0;return facts().length+(window.GroveNeeds?GroveNeeds.incN():0)+(window.GroveClear?GroveClear.incN():0)}catch(x){return 0}}
   function delta(list){const b=B().BB();const b2=JSON.parse(JSON.stringify(b));for(const o of list)b2.g[o.code]=o.now;const A=B().calc(null,b),Z=B().calc(null,b2);return {A,Z,d:Z.total-A.total}}
   function lines(o){const {A,Z}=delta([o]);const L=B().LN(),out=[];for(const a in L.A)for(const r of L.A[a]){const x=A.rows[r.id],y=Z.rows[r.id];if(x&&y&&Math.abs(y.t-x.t)>.004)out.push([a,r,y.t-x.t])}return out}
   function incHTML(){const F=facts(),b=B().BB(),th=B().theme(),X=B().calc();const by={};F.forEach(o=>(by[o.from]=by[o.from]||[]).push(o));const all=delta(F);
     const sg=d=>d?`<span style="font-weight:900;color:${d>0?'#b00012':'#1f6b2a'}">${d>0?'+':'−'}${money(Math.abs(d))}</span>`:'<span class="bb-f">$0.00</span>';const ver=(b.vers.find(v=>v.id===b.cv)||{}).name||'';
     let h=`<div class="bb-bar"><a style="color:#bd5103;font-weight:900;cursor:pointer" onclick="GroveBB.tab('Budget')">‹ Budget</a><h1 class="bb-h1">Incoming</h1><span class="bb-f">${e(ver)}</span><div class="r">${F.length&&ed()?`<button class="bb-btn s o" onclick="GroveBBSetup.acceptAll()">Accept all</button>`:''}</div></div>`;
-    const ndH=window.GroveNeeds?GroveNeeds.incHTML(ed()):'';
+    const ndH=(window.GroveNeeds?GroveNeeds.incHTML(ed()):'')+(window.GroveClear?GroveClear.incHTML(ed()):'');
     if(!F.length&&!ndH)h+=`<div class="bb-empty">Nothing waiting. The budget matches the Schedule, Locations and People.</div>`;
     else if(F.length){h+=`<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['','From','Change','Was → Now','Grand total',''].map((c,i)=>`<th style="background:${th};${i===4?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>`;
       for(const [from,L] of Object.entries(by))for(const o of L){const d=delta([o]).d;const op=openInc[o.key];

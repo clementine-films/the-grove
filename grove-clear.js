@@ -1,0 +1,395 @@
+/* The Grove · Clearances & Releases (mocked Dec 8, canvas 49–51a; her feedback the same day).
+   Releases   everything that needs a signature, in one list: cast, day players, background, crew deal memos (records
+              here) and locations (status read from Locations). Status is a colored tag: Not sent red, Sent yellow,
+              Signed green. The NYU Media Release goes to everyone, union or not.
+   Clearances what is seen or heard on screen that someone else owns. To do → Planned → Cleared / Not cleared.
+              A license fee reaches the budget through its Incoming, like a need.
+   Forms      her own blank PDFs with fillable fields laid over them (GroveForms). Her wording is never changed.
+   SAG-AFTRA  a plain record of the union's forms (only on a production with union cast or an agreement).
+     clr~<who>   a release: st 1–3, form, by, on, col, f {field: typed value}, so, kept, note, link, nn (not needed);
+                 background adds kind 'bg', n, as, days, minor. Crew deal memos are clr~dm~<person>.
+     clx~<id>    a signed copy or a paper (u data address, n file name)
+     clc~<id>    a clearance: n, kind, plan, st 1–4, own, el / sc, askedOn, holder, contact, side2, use, len, where,
+                 until, then, with, note.   sens clc~<id> (k money): fee, acct, bud / den
+     clf~<id>    a blank form: n, kind, nyu, file {u, n, pages, W, H}, crop, flds [{k, p, x, y, w, h}]
+     cls~<id>    a SAG-AFTRA form: n, who, st, on, note
+     clear       settings: ign {element: 1}, cp {day: {form: copies}}, post {day: {on, img}} */
+(function(){
+  'use strict';
+  const H=()=>window.GroveBoard&&GroveBoard.handle();
+  const KINDS=['Music','Brands & Logos','Artwork & Photos','Names & Likenesses','Printed & On Screen'];
+  const PLANS=['License','Permission','Replace','Keep out of frame','Remove','Original'];
+  const CST=['To do','Planned','Cleared','Not cleared'];
+  const RST=['Not sent','Sent','Signed'];
+  const FKIND=[['release','Release'],['minor','Release for minors'],['deal','Crew deal memo'],['loc','Location agreement'],['notice','Crowd notice'],['other','Other']];
+  const FK=Object.fromEntries(FKIND);
+  const USED={release:'Cast · Day Players · Background',minor:'Minors',deal:'Crew',loc:'Locked locations',notice:'Posted on set',other:''};
+  // a script element that usually needs clearing, by the words in its name
+  const WORDS=[['Music',/\b(song|music|radio|record player|album|sings?|singing|hums?|humming|lullaby|jukebox|playlist|karaoke)\b/i],
+    ['Brands & Logos',/\b(logo|brand|branded|label|badge|t-?shirt|jersey|billboard|cereal|soda|beer)\b/i],
+    ['Artwork & Photos',/\b(photo|photos|photograph|painting|poster|artwork|mural|drawing|sculpture|portrait)\b/i],
+    ['Names & Likenesses',/\b(signage|storefront|business card|name ?tag|diploma|letterhead)\b/i],
+    ['Printed & On Screen',/\b(book|newspaper|magazine|comic|tv|television|movie|video game|website)\b/i]];
+  let rf='All',rq='',rsel=null,cf='All',cq='',csel=null,fsel=null,fview='Fields',fas='',fday=null;const open=new Map();const busy={};
+
+  const css=`
+  .cl{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px;font-size:13.5px;color:#111}
+  .cl-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cl-top h1{font:600 32px "EB Garamond",serif;margin:0}.cl-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .cl-top input[type=search]{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;padding:6px 8px;width:180px}
+  .cl-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}.cl-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.cl-btn.s{padding:3px 8px;font-size:11.5px}.cl-btn:disabled{opacity:.45;cursor:default}
+  .cl-a{color:#bd5103;font-weight:700;cursor:pointer;background:none;border:0;padding:0;font-size:inherit;font-family:inherit;white-space:nowrap}
+  .cl-seg{display:inline-flex;flex-wrap:wrap}.cl-seg button{font:700 12.5px Lato,sans-serif;padding:6px 12px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;margin-left:-1.5px}.cl-seg button:first-child{margin-left:0}.cl-seg button.on{background:#111;color:#fff;font-weight:900}
+  .cl-sum{display:flex;gap:26px;flex-wrap:wrap;align-items:baseline;font-size:14px}.cl-sum b{font:600 22px "EB Garamond",serif;margin-right:6px}.cl-sum .bad{color:#b00012}
+  .cl-g{background:#fff;border:1px solid #ddd6c9}.cl-g>summary{cursor:pointer;list-style:none;padding:11px 16px;display:flex;gap:10px;align-items:baseline}.cl-g>summary::-webkit-details-marker{display:none}
+  .cl-g>summary .car{display:inline-block;width:14px;font-weight:900;transition:transform .12s}.cl-g[open]>summary .car{transform:rotate(90deg)}.cl-g>summary b{font-size:14px}.cl-g>summary .cnt{font-size:12px;white-space:nowrap}.cl-g>summary .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .cl-ox{overflow-x:auto}
+  table.cl-t{border-collapse:collapse;width:100%;table-layout:fixed;border:0}
+  .cl-t th{background:#fff;color:#111;position:static;font-size:10.5px;font-weight:900;text-align:left;padding:4px 16px 7px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid #111;white-space:nowrap}
+  .cl-t td{font-size:13.5px;white-space:normal;padding:10px 16px;border-bottom:1px solid #ece4d6;vertical-align:middle;overflow-wrap:anywhere}.cl-t tr:last-child td{border-bottom:0}
+  .cl-t tr.r{cursor:pointer}.cl-t tr.r:hover td{background:#fbf5ec}.cl-t tr.on td{background:#faf3e6}.cl-t tr.nn td{text-decoration:line-through}
+  .cl-t .n{text-align:right;font-variant-numeric:tabular-nums}.cl-t td.act{text-align:right;white-space:nowrap}
+  .cl-sc{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.05em;padding:2px 8px;text-transform:uppercase;white-space:nowrap}
+  .cl-sc.s1{background:#f8d9dc;color:#8a0010}.cl-sc.s2{background:#fbe7a1;color:#5a4200}.cl-sc.s3{background:#d3ecd2;color:#12501a}
+  .cl-chip{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.04em;padding:1px 6px;border:1.5px solid #111;white-space:nowrap;background:#fff;margin-left:6px;vertical-align:1px}.cl-chip.c{background:#faf3e6}
+  .cl-tg{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.05em;padding:1px 5px;margin-left:6px;vertical-align:1px;white-space:nowrap;background:#f8d9dc;color:#8a0010}.cl-tg.a{background:#fbe3cf;color:#7a3400}
+  .cl-lad{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.cl-lad i{display:inline-block;width:11px;height:11px;border:1.5px solid #111;box-sizing:border-box;background:#fff}.cl-lad i.on{background:#bd5103;border-color:#bd5103}.cl-lad.done i{background:#111;border-color:#111}.cl-lad.no i{background:#b00012;border-color:#b00012}.cl-lad b{margin-left:6px;font-weight:700}.cl-lad.no b{color:#b00012}
+  .cl-add{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid transparent;background:transparent;padding:6px 8px;color:#111}.cl-add:focus{outline:0;border-color:#bd5103;background:#fff}.cl-add::placeholder{color:#111;font-style:italic;opacity:1}
+  .cl-ck{width:16px;height:16px;accent-color:#bd5103;vertical-align:middle;cursor:pointer}
+  .cl-fld{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;background:#fff;padding:5px 7px;color:#111;box-sizing:border-box}
+  .cl-empty{background:#fff;border:1px solid #ddd6c9;padding:26px;text-align:center}
+  .clp{padding:22px;display:flex;flex-direction:column;gap:16px;font-size:13.5px;color:#111}
+  .clp .hd{display:flex;gap:8px;align-items:center}.clp h2{font:600 26px "EB Garamond",serif;margin:0;flex:1}.clp h2 small{font:400 14px Lato,sans-serif}
+  .clp .nm{font:600 24px "EB Garamond",serif;border:1.5px solid transparent;padding:2px 4px;width:100%;box-sizing:border-box;color:#111}.clp .nm:hover,.clp .nm:focus{border-color:#c9c0b0;outline:0}
+  .clp .steps{display:flex;padding-left:1.5px}.clp .steps button{flex:1;text-align:center;padding:8px 2px;border:1.5px solid #111;margin-left:-1.5px;font:700 11.5px Lato,sans-serif;background:#fff;color:#111;cursor:pointer}
+  .clp .steps button.on{background:#bd5103;border-color:#bd5103;color:#fff;font-weight:900;position:relative;z-index:1}.clp .steps button.past{background:#111;color:#fff}
+  .clp .steps button.r1{background:#f8d9dc;color:#8a0010;font-weight:900}.clp .steps button.r2{background:#fbe7a1;color:#5a4200;font-weight:900}.clp .steps button.r3{background:#d3ecd2;color:#12501a;font-weight:900}.clp .steps button.no{background:#b00012;border-color:#b00012;color:#fff;font-weight:900}
+  .clp .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.clp .full{grid-column:1/-1}
+  .clp label>span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .clp label input,.clp label select,.clp textarea{width:100%;box-sizing:border-box;font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:7px 9px;color:#111}
+  .clp details{border-top:1px solid #ddd6c9;padding-top:12px}.clp details>summary{cursor:pointer;list-style:none;font-weight:900;font-size:14px}.clp details>summary::-webkit-details-marker{display:none}.clp details>.g2,.clp details>textarea{margin-top:12px}
+  .clp .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.clp .chips span.cc{font-size:11px;font-weight:900;padding:2px 8px;border:1.5px solid #111;background:#faf3e6}
+  .clp .ft{display:flex;gap:8px;border-top:1px solid #ddd6c9;padding-top:14px;margin-top:auto}
+  .cl-drop{border:1.5px dashed #111;padding:16px 12px;text-align:center;font-weight:700;background:#fbf9f5;cursor:pointer}.cl-drop.dr{border-color:#bd5103;background:#fdf1e6}
+  .cl-file{display:flex;gap:10px;align-items:center;border:1.5px solid #111;padding:8px 10px;background:#fff}.cl-file b{flex:1;overflow-wrap:anywhere}
+  .cl-fe{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}.cl-pgs{display:flex;flex-direction:column;gap:14px;flex:none}
+  .cl-pg{position:relative;background:#fff;border:1px solid #ddd6c9;box-shadow:0 2px 0 #ddd6c9;width:620px;overflow:hidden;touch-action:none}.cl-pg canvas{display:block;width:100%;height:auto}
+  .cl-pf{position:absolute;border:1.5px solid #bd5103;background:rgba(253,241,231,.92);font:700 11px Lato,sans-serif;box-sizing:border-box;white-space:nowrap;cursor:move;display:flex;align-items:center;padding:0 4px;overflow:visible;user-select:none}
+  .cl-pf small{position:absolute;left:-1.5px;top:-14px;background:#bd5103;color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.05em;padding:1px 4px;text-transform:uppercase;white-space:nowrap;display:none;z-index:3}.cl-pf:hover{z-index:2}.cl-pf:hover small{display:block}.cl-pf .ph{color:#bd5103;font-size:9px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;overflow:hidden}
+  .cl-pf .v{overflow:hidden;text-overflow:clip}.cl-pf .x{position:absolute;right:-9px;top:-9px;width:16px;height:16px;border-radius:50%;border:0;background:#111;color:#fff;font:900 10px Lato,sans-serif;line-height:16px;padding:0;cursor:pointer;display:none}.cl-pf:hover .x{display:block}
+  .cl-pf .rz{position:absolute;right:-4px;top:0;bottom:0;width:8px;cursor:ew-resize}
+  .cl-rail{background:#fff;border:1px solid #ddd6c9;flex:1;min-width:260px;padding:18px;display:flex;flex-direction:column;gap:18px}.cl-rail .lb{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px}
+  .cl-fc{font:700 12px Lato,sans-serif;padding:4px 9px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;margin:0 6px 6px 0}.cl-fc.on{background:#111;color:#fff}
+  .cl-pr table{border-collapse:collapse;width:100%;font:11.5px Lato,sans-serif}.cl-pr td,.cl-pr th{padding:6px 8px;border-bottom:1px solid #111;vertical-align:top;text-align:left}.cl-pr th{font-weight:900;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+  .cl-pr .bh{background:#111;color:#fff;font:900 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
+  function addCss(){if(document.getElementById('clCss'))return;const s=document.createElement('style');s.id='clCss';s.textContent=css;document.head.appendChild(s)}
+
+  // ---------- helpers
+  const e=t=>esc(t);
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const pad=n=>String(n).padStart(2,'0');
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+  const md=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+  const long=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
+  const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isNaN(n)?null:Math.round(n*100)/100};
+  const dayKeys=()=>typeof DAYS==='undefined'?[]:Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
+  const isoOf=d=>(typeof DAYS!=='undefined'&&DAYS[d]&&DAYS[d].iso)||'';
+  const isNYU=()=>{try{return GroveShell.isNYU()}catch(x){return false}};
+  const lvl=()=>{const h=H();return h?h.level('clear'):'n'};
+  const canEdit=()=>['e','o'].includes(lvl());
+  const seeMoney=()=>{const h=H();return !!h&&h.sensCan('money','v')};
+  const editMoney=()=>{const h=H();return !!h&&h.sensCan('money','e')};
+  const cfg=()=>{const h=H();const r=h&&h.get('clear');return Object.assign({ign:{},cp:{},post:{}},r&&r.d?JSON.parse(JSON.stringify(r.d)):{})};
+  const putCfg=c=>{const h=H();if(h&&canEdit())h.put('clear',{t:'clear',ar:'clear',w:['clear'],d:c})};
+  const all=t=>{const h=H();if(!h)return [];const out=[];for(const [id,r] of h.records)if(r&&!r.x&&r.t===t&&r.d)out.push(Object.assign({},r.d,{id}));return out.sort((a,b)=>(a.at||0)-(b.at||0))};
+  const get=id=>{const h=H();const r=h&&h.get(id);return r&&r.d?Object.assign({},r.d,{id}):null};
+  function put(t,o){const h=H();if(!h||!canEdit())return;const d=Object.assign({},o);delete d.id;h.put(o.id,{t,ar:'clear',w:['clear'],d})}
+  const runs=a=>{const out=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i+1?`${a[i]}–${a[j]}`:j>i?`${a[i]}, ${a[j]}`:`${a[i]}`);i=j}return out.join(', ')};
+  const daysTxt=d=>d.length?`Day${d.length>1?'s':''} ${runs(d)}`:'';
+  const tbl=(w,heads,rows)=>`<div class="cl-ox"><table class="cl-t" style="min-width:${w.reduce((a,x)=>a+(x||240),0)}px"><colgroup>${w.map(x=>x?`<col style="width:${x}px">`:'<col>').join('')}</colgroup><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const grp=(key,title,cnt,body,right,dflt)=>{const op=open.has(key)?open.get(key):!!dflt;return `<details class="cl-g" ${op?'open':''} ontoggle="GroveClear.tog('${e(key)}',this.open)"><summary><span class="car">▸</span><b>${e(title)}</b><span class="cnt">${cnt}</span><span class="r" onclick="event.stopPropagation()">${right||''}</span></summary>${body}</details>`};
+  const seg=(opts,cur,fn)=>`<div class="cl-seg" role="group">${opts.map(o=>`<button type="button" class="${o===cur?'on':''}" onclick="GroveClear.${fn}('${e(o)}')">${e(o)}</button>`).join('')}</div>`;
+  const ppl=()=>{try{return GrovePeople.all()}catch(x){return []}};
+  const pOf=id=>{try{return id?GrovePeople.get(id):null}catch(x){return null}};
+  const whoLong=id=>{const p=pOf(id);if(!p)return '';const r=(p.roles||[])[0];return r&&r.title?`${r.title} · ${p.name||''}`:(p.name||'')};
+  const title=()=>{const h=H();return (h&&h.doc&&h.doc.title)||(typeof PROD!=='undefined'&&PROD&&PROD.title)||''};
+  const crewBy=re=>ppl().filter(p=>p.kind==='crew'&&(p.roles||[]).some(r=>re.test(r.title||''))).map(p=>p.name).filter(Boolean).join(', ');
+
+  // ---------- who works when (from the Schedule)
+  const rowsOf=d=>(typeof BOARD!=='undefined'&&BOARD[d]||[]).filter(r=>r.sc!=null&&typeof S!=='undefined'&&S[r.sc]);
+  function castDays(ck){return dayKeys().filter(d=>rowsOf(d).some(r=>(S[r.sc].cast||[]).map(String).includes(String(ck))))}
+  function dpDays(role){return dayKeys().filter(d=>rowsOf(d).some(r=>String((S[r.sc].d||{})['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role)))}
+  function bgByDay(){const out={};for(const d of dayKeys()){let n=0;for(const r of rowsOf(d))n=Math.max(n,+S[r.sc].bg||0);if(n)out[d]=n}return out}
+  function locDays(name){return dayKeys().filter(d=>rowsOf(d).some(r=>S[r.sc].loc===name))}
+  const parseDays=t=>{const ks=dayKeys();const out=new Set();for(const part of String(t||'').split(/[,;]+/)){const m=part.match(/(\d+)\s*[-–]\s*(\d+)/);if(m){for(let d=+m[1];d<=+m[2];d++)if(ks.includes(d))out.add(d)}else{const d=parseInt(part,10);if(ks.includes(d))out.add(d)}}return [...out].sort((a,b)=>a-b)};
+
+  // ---------- forms
+  const forms=()=>all('clf').filter(f=>!f.nyu||isNYU());
+  const formOf=k=>forms().find(f=>f.kind===k)||null;
+  const fName=id=>{const f=id&&get(id);return f?f.n:''};
+
+  // ---------- releases: one row per person or place that signs something
+  function relRows(){const out=[];const R=id=>get(id)||{};
+    if(typeof CAST!=='undefined')Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(k=>{let p;try{p=GrovePeople.castPP(k)}catch(x){return}const nm=GrovePeople.nameOf(p);if(!nm)return;const id='clr~'+p.id;const r=R(id);
+      out.push(Object.assign({g:'Cast',id,pid:p.id,n:nm,as:(CAST[k]||{}).ch||'',days:castDays(k),minor:!!p.minor,dk:p.minor?'minor':'release'},r))});
+    try{GrovePeople.dpRoles().forEach(role=>{const p=GrovePeople.dpPP(role);if(!p.name)return;const id='clr~'+p.id;out.push(Object.assign({g:'Day Players',id,pid:p.id,n:p.name,as:role,days:dpDays(role),minor:!!p.minor,dk:p.minor?'minor':'release'},R(id)))})}catch(x){}
+    const named={};for(const r of all('clr').filter(x=>x.kind==='bg')){const ds=parseDays(r.days);ds.forEach(d=>named[d]=(named[d]||0)+1);out.push(Object.assign({g:'Background',dk:r.minor?'minor':'release'},r,{days:ds,bg:true}))}
+    const B=bgByDay();for(const d in B){const left=B[d]-(named[d]||0);if(left>0)out.push({g:'Background',id:'',n:`${left} background`,as:'',days:[+d],st:1,count:left,dk:'release'})}
+    for(const p of ppl().filter(p=>p.kind==='crew'&&p.name)){const id='clr~dm~'+p.id;const r0=(p.roles||[])[0]||{};out.push(Object.assign({g:'Crew Deal Memos',id,pid:p.id,n:p.name,as:r0.title||'',days:dayKeys(),dk:'deal'},R(id)))}
+    return out}
+  const rst=r=>r.nn?0:Math.max(1,Math.min(3,+r.st||1));
+  const rForm=r=>{const f=r.form&&get(r.form);return f||formOf(r.dk)};
+  function locRows(){if(typeof LOCS==='undefined')return [];return Object.keys(LOCS).map(n=>{const o=LOCS[n]||{};return {n,addr:o.address||'',days:locDays(n),st:o.rel==='Signed'?3:o.rel==='Sent'?2:1,stage:o.stage||''}}).filter(x=>x.stage!=='Dropped')}
+  const sc=(n,W)=>`<span class="cl-sc s${n}">${(W||RST)[n-1]}</span>`;
+  const fileBtn=r=>{const h=H();if(r.id&&h&&h.get('clx~'+r.id.slice(4)))return `<button class="cl-a" onclick="event.stopPropagation();GroveClear.viewFile('clx~${e(r.id.slice(4))}')">${/\.pdf$/i.test((h.get('clx~'+r.id.slice(4)).d||{}).n||'')?'PDF':'File'} ↗</button>`;if(r.link)return `<a class="cl-a" href="${e(r.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Link ↗</a>`;return ''};
+  function relShow(r){if(rq&&!JSON.stringify([r.n,r.as]).toLowerCase().includes(rq.toLowerCase()))return false;if(rf==='Not signed')return rst(r)>0&&rst(r)<3;return true}
+  function releasesHTML(){const R=relRows(),Lc=locRows(),ed=canEdit();const act=R.filter(r=>!r.nn);const cnt=x=>act.filter(r=>rst(r)===x).reduce((s,r)=>s+(r.count||1),0)+Lc.filter(l=>l.st===x).length;
+    const tot=act.reduce((s,r)=>s+(r.count||1),0)+Lc.length;
+    let h=`<div class="cl-top"><h1>Releases</h1>${seg(['All','Not signed'],rf,'rf')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search releases" value="${e(rq)}" oninput="GroveClear.rsearch(this.value)">${forms().length?`<button class="cl-btn" onclick="GroveClear.blanksAll()">Print blanks</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.addBg()">+ Release</button>`:''}</div></div>`;
+    if(!tot)return h+`<div class="cl-empty">Cast, day players and crew appear here once they are named in People.</div>`;
+    h+=`<div class="cl-sum"><span><b>${tot}</b>to sign</span><span><b>${cnt(3)}</b>signed</span><span><b>${cnt(2)}</b>sent</span><span><b>${cnt(1)}</b>not sent</span></div>`;
+    const W=[0,150,230,120,120,110],HD=['Name','As','Form','Works','Status','Signed copy'];
+    const row=r=>{const f=rForm(r);return `<tr class="${r.id?'r':''} ${rsel&&rsel===r.id?'on':''} ${r.nn?'nn':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}</td><td>${e(r.as||'')}</td><td>${f?e(f.n):''}</td><td>${e(daysTxt(r.days||[]))}</td><td>${r.nn?'<b>Not needed</b>':sc(rst(r))}</td><td>${fileBtn(r)||(r.id&&ed&&!r.nn&&rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`};
+    let first=true;
+    for(const g of ['Cast','Day Players','Background','Crew Deal Memos']){let rows=R.filter(r=>r.g===g);if(!rows.length&&g!=='Background')continue;const shown=rows.filter(relShow);const left=rows.filter(r=>!r.nn&&rst(r)<3).reduce((s,r)=>s+(r.count||1),0);const n=rows.reduce((s,r)=>s+(r.count||1),0);
+      if(g==='Background'&&!rows.length&&!ed)continue;
+      const add=g==='Background'&&ed?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add a background person" placeholder="Add a person…" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.addBg(this.value)}"></td></tr>`:'';
+      if(!shown.length&&!add)continue;
+      const cntTxt=g==='Crew Deal Memos'?(left?`${left} of ${n} to sign`:`${n}`):String(n);
+      const right=g==='Crew Deal Memos'?`<button class="cl-a" onclick="GroveShell.tool('people','Roster')">People ↗</button>`:'';
+      h+=grp('r:'+g,g,cntTxt,tbl(W,HD,shown.map(row).join('')+add),right,g==='Crew Deal Memos'?false:first||left>0);first=false}
+    if(Lc.length&&(rf==='All'||Lc.some(l=>l.st<3))){const rows=Lc.filter(l=>(rf==='All'||l.st<3)&&(!rq||l.n.toLowerCase().includes(rq.toLowerCase())));const f=formOf('loc');
+      if(rows.length)h+=grp('r:Locations','Locations',String(Lc.length),tbl(W,HD,rows.map(l=>`<tr class="r" data-n="${e(l.n)}" onclick="GroveShell.tool('loc','Shooting Locations');GrovePeople.pickLoc(this.dataset.n)"><td><b>${e(l.n)}</b></td><td>${e(l.stage)}</td><td>${f?e(f.n):''}</td><td>${e(daysTxt(l.days))}</td><td>${sc(l.st)}</td><td></td></tr>`).join('')),`<button class="cl-a" onclick="GroveShell.tool('loc','Shooting Locations')">Locations ↗</button>`,Lc.some(l=>l.st<3))}
+    const nf=formOf('notice');if(nf&&dayKeys().length&&rf==='All'){const c=cfg();
+      h+=grp('r:notice','Crowd Notice',String(dayKeys().length),tbl([0,200,120,150],['Day','Poster','Posted','Photo'],dayKeys().map(d=>{const p=c.post[d]||{};const locs=[...new Set(rowsOf(d).map(r=>S[r.sc].loc).filter(Boolean))].join(' · ');
+        return `<tr><td><b>Day ${d}</b>${isoOf(d)?' · '+e(md(isoOf(d))):''}${locs?' · '+e(locs):''}</td><td><button class="cl-btn s" onclick="GroveClear.poster(${d})">Download</button></td><td><input type="checkbox" class="cl-ck" aria-label="Posted on day ${d}" ${p.on?'checked':''} ${ed?'':'disabled'} onchange="GroveClear.post(${d},this.checked)"></td><td>${p.img&&window.GroveImg&&GroveImg.has(p.img)?`<button class="cl-a" onclick="GroveClear.viewImg('${e(p.img)}')">Photo ↗</button>`:ed?`<button class="cl-btn s" onclick="GroveClear.postPhoto(${d})">${busy['post'+d]?'Adding…':'Add photo'}</button>`:''}</td></tr>`}).join('')),'',false)}
+    return h}
+
+  // what goes on a person's form
+  function valsFor(r){const p=pOf(r.pid)||{};let c={};try{c=GrovePeople.contact(r.pid)||{}}catch(x){}const ds=(r.days||[]).map(isoOf).filter(Boolean).map(md).join(', ');
+    const v={name:r.n||'',role:r.as||'',email:c.email||'',phone:c.cell||'',addr:c.addr||'',guardian:c.gName||r.g2||'',union:p.union||'',credit:p.credit||r.n||'',title:title(),company:((H()&&H().doc&&H().doc.settings)||{}).company||'',producer:crewBy(/^(co-?)?producer$/i),director:crewBy(/^director$/i),dates:ds,today:long(today())};
+    return Object.assign(v,r.f||{})}
+  const fkeys=f=>[...new Set((f.flds||[]).map(x=>x.k))];
+  const flab=k=>k.startsWith('x:')?k.slice(2):(GroveForms.LABEL[k]||k);
+  function relPanel(id){const r=relRows().find(x=>x.id===id);if(!r)return '';const ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,f=rForm(r),v=valsFor(r),h=H();const file=h&&h.get('clx~'+id.slice(4));
+    const F=(l,k,val,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(val??'')}" ${dis} onchange="GroveClear.rset('${e(id)}','${k}',this.value)"></label>`;
+    const fs=forms().filter(x=>!['loc','notice'].includes(x.kind));
+    return `<div class="clp"><div class="hd">${r.bg&&ed?`<input class="nm" aria-label="Name" value="${e(r.n||'')}" onchange="GroveClear.rset('${e(id)}','n',this.value)">`:`<h2>${e(r.n)} <small>${e(r.as||'')}</small></h2>`}<button class="cl-btn" aria-label="Close" onclick="GroveClear.rpick(null)">✕</button></div>
+      <div class="steps">${RST.map((w,i)=>`<button type="button" class="${!r.nn&&s===i+1?'r'+(i+1):''}" ${dis} onclick="GroveClear.rset('${e(id)}','st',${i+1})">${w}</button>`).join('')}</div>
+      ${(r.days||[]).length||r.minor?`<div class="chips">${(r.days||[]).length?`<span class="cc">${e(daysTxt(r.days))}</span>`:''}${r.minor?'<span class="cc">MINOR</span>':''}</div>`:''}
+      <div class="g2">${r.bg?F('As','as',r.as)+F('Days','days',(r.days||[]).join(', '))+`<label><span>Minor</span><select ${dis} onchange="GroveClear.rset('${e(id)}','minor',this.value==='y')"><option value="">No</option><option value="y" ${r.minor?'selected':''}>Yes</option></select></label>`:''}
+        <label><span>Form</span><select ${dis} onchange="GroveClear.rset('${e(id)}','form',this.value)">${f?'':'<option value=""></option>'}${fs.map(x=>`<option value="${x.id}" ${f&&f.id===x.id?'selected':''}>${e(x.n)}</option>`).join('')}</select></label>
+        <label><span>Sent by</span><select ${dis} onchange="GroveClear.rset('${e(id)}','by',this.value)">${['','Email','Paper','In person'].map(x=>`<option ${r.by===x?'selected':''}>${x}</option>`).join('')}</select></label>
+        ${F('Sent on','on',r.on||'',{type:'date'})}<label><span>Collects it</span><select ${dis} onchange="GroveClear.rset('${e(id)}','col',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===r.col?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label></div>
+      ${f?`<details open><summary>On the form</summary><div class="g2">${fkeys(f).map(k=>`<label><span>${e(flab(k))}</span><input value="${e(v[k]??'')}" ${dis} onchange="GroveClear.rf2('${e(id)}','${e(k)}',this.value)"></label>`).join('')}
+        <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="cl-btn" onclick="GroveClear.rpdf('${e(id)}',0)">Preview</button><button class="cl-btn" onclick="GroveClear.rpdf('${e(id)}',1)">Download</button></div></div></details>`
+        :`<details open><summary>On the form</summary><div class="g2"><div class="full"><button class="cl-a" onclick="GroveShell.tool('clear','Forms')">Add your blank in Forms ↗</button></div></div></details>`}
+      <details open><summary>Signed copy</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'Signed copy')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${e(id.slice(4))}')">Open ↗</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${e(id)}')">Remove</button>`:''}</div>`
+        :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${e(id)}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${e(id)}')">${busy[id]?'Adding…':'Drop the signed copy here, or choose a file'}</div>`:''}
+        ${F('Or a link to it','link',r.link||'',{full:1})}${F('Signed on','so',r.so||'',{type:'date'})}${F('Kept as','kept',r.kept||'')}</div></details>
+      <details ${r.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.rset('${e(id)}','note',this.value)">${e(r.note||'')}</textarea></details>
+      ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.rset('${e(id)}','nn',${r.nn?'false':'true'})">${r.nn?'Needed again':'Not needed'}</button>${r.bg?`<button class="cl-btn" style="margin-left:auto" onclick="GroveClear.rdel('${e(id)}',this)">Delete</button>`:''}</div>`:''}</div>`}
+  function rset(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';
+    if(k==='st'){cur.st=+v;cur.nn=false;if(+v>=2&&!cur.on)cur.on=today();if(+v===3&&!cur.so)cur.so=today();if(+v<3)delete cur.so}
+    else if(k==='nn'){cur.nn=!!v}else cur[k]=v;put('clr',cur);render()}
+  function rf2(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.f=Object.assign({},cur.f||{});cur.f[k]=v;put('clr',cur);render()}
+  async function rpdf(id,dl){const r=relRows().find(x=>x.id===id);const f=r&&rForm(r);if(!f)return;try{const b=await GroveForms.fill(f,valsFor(r));const nm=fileName(f.n+'_'+r.n);if(dl)GroveForms.save(b,nm);else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
+  const fileName=l=>{try{return groveFile(l)}catch(x){return (title()?title()+'_':'')+l}};
+
+  // a signed copy (or a clearance's paper): small files are kept; anything bigger is linked
+  async function take(id,file,pre){if(!file||!canEdit())return;const key=(pre||'clx~')+id.slice(4);const h=H();busy[id]=true;render();let u='',n=String(file.name||'').slice(0,120);
+    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>600000){busy[id]=false;render();toast('This PDF is over 600 KB. Keep it in your Drive and paste its link instead.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
+      else{const o=await GroveImg.shrink(file,'line');if(!o){busy[id]=false;render();toast('This image is too detailed to keep. Paste a link to it instead.');return}u=o.u}}
+    catch(x){busy[id]=false;render();toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
+    busy[id]=false;h.put(key,{t:'clx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});
+    if(id.startsWith('clr~')){const cur=get(id)||{id,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';cur.st=3;cur.nn=false;if(!cur.so)cur.so=today();if(!cur.on)cur.on=today();put('clr',cur)}render();h.flush()}
+  function upload(id){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,image/*';i.onchange=()=>take(id,i.files&&i.files[0]);i.click()}
+  function viewFile(key){const h=H();const r=h&&h.get(key);if(!r||!r.d||!r.d.u)return;const m=(r.d.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(r.d.u),m)}
+
+  // ---------- clearances
+  const cst=c=>Math.max(1,Math.min(4,+c.st||1));
+  function cScenes(c){if(c.el&&typeof EL!=='undefined'&&EL[c.el])return elScenes(c.el).sort((a,b)=>parseFloat(a)-parseFloat(b));return String(c.sc||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>x&&typeof S!=='undefined'&&S[x])}
+  function cDays(c){const out=new Set();if(typeof BOARD!=='undefined')for(const s of cScenes(c)){const d=dayOf(BOARD,s);if(d)out.add(+d)}return [...out].sort((a,b)=>a-b)}
+  const cIn=c=>{const d=cDays(c),s=cScenes(c);return [daysTxt(d),s.length?'Sc '+s.join(', '):''].filter(Boolean).join(' · ')};
+  function cTags(c){const s=cst(c);if(s===3||c.nn)return [];const d=cDays(c).map(x=>[x,isoOf(x)]).filter(x=>x[1]);const t=today();const past=d.filter(x=>x[1]<t),now=d.find(x=>x[1]===t);
+    if(now)return ['SHOOTS TODAY'];if(past.length)return ['SHOT DAY '+past[0][0]];return []}
+  const clad=c=>{const s=cst(c);if(c.nn)return '<b>Not needed</b>';return `<span class="cl-lad ${s===3?'done':s===4?'no':''}" role="img" aria-label="${CST[s-1]}">${[0,1,2].map(i=>`<i class="${i<Math.min(s,3)?'on':''}"></i>`).join('')}<b>${CST[s-1]}</b></span>`};
+  function sugg(){if(typeof EL==='undefined')return [];const c=cfg();const C=all('clc');const linked=new Set(C.map(x=>x.el).filter(Boolean));const out=[];
+    for(const x of Object.values(EL)){if(linked.has(x.id)||c.ign[x.id]||!elScenes(x.id).length)continue;let kind='';if(x.cat==='Sound & music')kind='Music';else if(x.cat==='Vehicles')kind='Brands & Logos';else if(['Props','Set dressing','Wardrobe'].includes(x.cat)){const w=WORDS.find(([k,re])=>re.test(x.name||''));if(w)kind=w[0]}
+      if(kind)out.push({el:x.id,n:x.name,kind})}return out}
+  function cShow(c){if(cq&&!String(c.n||'').toLowerCase().includes(cq.toLowerCase()))return false;if(cf==='Still open')return !c.nn&&cst(c)<3;if(cf==='Problems')return cTags(c).length>0||cst(c)===4;return true}
+  function clearHTML(){const C=all('clc'),ed=canEdit();const act=C.filter(c=>!c.nn);const prob=act.filter(c=>cTags(c).length||cst(c)===4).length;
+    let h=`<div class="cl-top"><h1>Clearances</h1>${seg(['All','Still open','Problems'],cf,'cf')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search clearances" value="${e(cq)}" oninput="GroveClear.csearch(this.value)">${C.length?`<button class="cl-btn" onclick="GroveClear.printLog()">Print log</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.cadd('${KINDS[0]}')">+ Item</button>`:''}</div></div>`;
+    h+=`<div class="cl-sum"><span><b>${act.length}</b>item${act.length===1?'':'s'}</span><span><b>${act.filter(c=>cst(c)===3).length}</b>cleared</span>${prob?`<span class="bad"><b>${prob}</b>problem${prob===1?'':'s'}</span>`:''}</div>`;
+    const SG=sugg();if(SG.length&&ed&&cf==='All'&&!cq)h+=grp('c:sd','From the script',`${SG.length} to review`,tbl([0,200,220,150],['Item','Looks like','In',''],SG.map(x=>{const sc2=elScenes(x.el).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc2.map(s=>dayOf(BOARD,s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
+      return `<tr><td><b>${e(x.n)}</b></td><td>${e(x.kind)}</td><td>${e([daysTxt(ds),'Sc '+sc2.join(', ')].filter(Boolean).join(' · '))}</td><td class="act"><button class="cl-btn s o" data-el="${e(x.el)}" data-k="${e(x.kind)}" onclick="GroveClear.sdAdd(this.dataset.el,this.dataset.k)">Add</button> <button class="cl-btn s" data-el="${e(x.el)}" onclick="GroveClear.sdIgn(this.dataset.el)">Ignore</button></td></tr>`}).join('')),'',true);
+    const W=[0,160,150,150,170,90],HD=['Item','In','Plan','Status','Owner','Paper'];let first=true;
+    for(const k of KINDS){const rows=C.filter(c=>c.kind===k);const shown=rows.filter(cShow);if(!shown.length&&(cf!=='All'||cq||!ed))continue;const bad=rows.filter(c=>!c.nn&&(cTags(c).length||cst(c)===4)).length;const h0=H();
+      const add=ed&&cf==='All'&&!cq?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add an item to ${e(k)}" placeholder="Add an item…" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.cadd('${e(k)}',this.value)}"></td></tr>`:'';
+      h+=grp('c:'+k,k,String(rows.length),tbl(W,HD,shown.map(c=>`<tr class="r ${csel===c.id?'on':''} ${c.nn?'nn':''}" onclick="GroveClear.cpick('${c.id}')"><td><b>${e(c.n||'Untitled')}</b>${cTags(c).map(t=>`<span class="cl-tg">${t}</span>`).join('')}</td><td>${e(cIn(c))}</td><td>${e(c.plan||'')}</td><td>${clad(c)}</td><td>${e(whoLong(c.own).split(' · ')[0]||'')}</td><td>${h0&&h0.get('clx~'+c.id.slice(4))?`<button class="cl-a" onclick="event.stopPropagation();GroveClear.viewFile('clx~${c.id.slice(4)}')">File ↗</button>`:c.link?`<a class="cl-a" href="${e(c.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Link ↗</a>`:''}</td></tr>`).join('')+add),bad?`<span class="cl-tg">${bad}</span>`:'',first||bad>0||rows.some(c=>!c.nn&&cst(c)<3));if(rows.length)first=false}
+    return h}
+  const mny=id=>{const h=H();return (seeMoney()&&h.sens(id))||{}};
+  const acctName=c=>{try{const a=GroveBB.acctOf(c);return a?a.name:''}catch(x){return ''}};
+  function acctSel(id,cur,em){let C={};try{C=GroveBB.chart()||{}}catch(x){}const cats=Object.keys(C).sort();if(!cats.length)return `<input value="${e(cur||'')}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','acct',this.value)">`;
+    const og=cats.map(c=>{const A=Object.values(C[c].acc||{}).sort((x,y)=>String(x.code).localeCompare(String(y.code)));if(!A.length)return '';return `<optgroup label="${e(c)} ${e(C[c].name||'')}">${A.map(a=>`<option value="${e(a.code)}" ${String(a.code)===String(cur)?'selected':''}>${e(a.code)} ${e(a.name||'')}</option>`).join('')}</optgroup>`}).join('');
+    return `<select ${em?'':'disabled'} onchange="GroveClear.cm('${id}','acct',this.value)"><option value=""></option>${og}</select>`}
+  function clearPanel(id){const c=get(id);if(!c)return '';const ed=canEdit(),dis=ed?'':'disabled',s=cst(c),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
+    const F=(l,k,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(c[k]??'')}" ${dis} onchange="GroveClear.cset('${id}','${k}',this.value)"></label>`;
+    const Sel=(l,k,opts)=>`<label><span>${l}</span><select ${dis} onchange="GroveClear.cset('${id}','${k}',this.value)">${opts.map(x=>`<option ${c[k]===x?'selected':''}>${e(x)}</option>`).join('')}</select></label>`;
+    const ask=['License','Permission'].includes(c.plan);
+    return `<div class="clp"><div class="hd"><input class="nm" aria-label="Item" value="${e(c.n||'')}" ${dis} onchange="GroveClear.cset('${id}','n',this.value)"><button class="cl-btn" aria-label="Close" onclick="GroveClear.cpick(null)">✕</button></div>
+      <div class="steps">${CST.map((w,i)=>`<button type="button" class="${c.nn?'':s===i+1?(i===3?'no':'on'):(i<s&&s<4&&i<2?'past':'')}" ${dis} onclick="GroveClear.cset('${id}','st',${i+1})">${w}</button>`).join('')}</div>
+      ${cIn(c)||cTags(c).length?`<div class="chips">${cIn(c)?`<span class="cc">${e(cIn(c))}</span>`:''}${cTags(c).map(t=>`<span class="cl-tg" style="margin:0">${t}</span>`).join('')}</div>`:''}
+      <div class="g2">${Sel('Kind','kind',KINDS)}${Sel('Plan','plan',[''].concat(PLANS))}<label><span>Owner</span><select ${dis} onchange="GroveClear.cset('${id}','own',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===c.own?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label>${c.el?'':F('Scenes','sc')}</div>
+      ${ask?`<details open><summary>Who to ask</summary><div class="g2">${F('Rights holder','holder')}${F('Contact','contact')}${c.kind==='Music'?F('Second side','side2',{full:1}):''}${F('Asked on','askedOn',{type:'date'})}</div></details>
+      <details open><summary>What it covers</summary><div class="g2">${F('Use','use')}${F('Length','len')}${Sel('Where it can show','where',['','Festivals only','Festivals and online','All media'])}${F('Until','until')}</div></details>`:''}
+      <details ${c.then||c.with||s===4?'open':''}><summary>If it doesn’t clear</summary><div class="g2">${Sel('Then','then',[''].concat(['Replace','Keep out of frame','Remove','Cut the moment']))}${F('With','with')}</div></details>
+      <details ${file||c.link?'open':''}><summary>Paper</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'File')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${id.slice(4)}')">Open ↗</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}')">Remove</button>`:''}</div>`
+        :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${id}')">${busy[id]?'Adding…':'Drop the signed paper here, or choose a file'}</div>`:''}${F('Or a link to it','link',{full:1})}</div></details>
+      ${mon?`<details ${num(m.fee)!=null?'open':''}><summary>Money</summary><div class="g2"><label><span>Fee</span><input class="n" value="${num(m.fee)==null?'':money(num(m.fee))}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','fee',this.value)"></label><label><span>Account</span>${acctSel(id,m.acct||'',em)}</label>${m.bud?`<div class="full"><button class="cl-a" onclick="GroveShell.tool('budget')">Budget line ↗</button></div>`:''}</div></details>`:''}
+      <details ${c.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.cset('${id}','note',this.value)">${e(c.note||'')}</textarea></details>
+      ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.cset('${id}','nn',${c.nn?'false':'true'})">${c.nn?'Needed again':'Not needed'}</button><button class="cl-btn" onclick="GroveClear.cdup('${id}')">Duplicate</button><button class="cl-btn" style="margin-left:auto" onclick="GroveClear.cdel('${id}',this)">Delete</button></div>`:''}</div>`}
+  function cset(id,k,v){const c=get(id);if(!c||!canEdit())return;if(k==='st'){c.st=+v;c.nn=false;if(+v>=2&&!c.plan)c.plan='';}else if(k==='nn')c.nn=!!v;else c[k]=v;put('clc',c);render()}
+  function cm(id,k,v){if(!editMoney())return;const h=H();const m=Object.assign({},mny(id));if(k==='fee'){const n=num(v);if(n==null)delete m.fee;else m.fee=n}else m[k]=v;h.sensPut(id,'money',m);render()}
+  function cadd(kind,name,extra){if(!canEdit())return null;const id='clc~'+nid();put('clc',Object.assign({id,n:String(name||'').trim()||'New item',kind,plan:'',st:1,at:Date.now()},extra||{}));open.set('c:'+kind,true);if(!name)csel=id;render();
+    if(name)setTimeout(()=>{const i=document.querySelector(`.cl-add[aria-label="Add an item to ${CSS.escape(kind)}"]`);if(i)i.focus()},30);return id}
+  function logSrc(){const C=all('clc').filter(c=>!c.nn);let b='';for(const k of KINDS){const R=C.filter(c=>c.kind===k);if(!R.length)continue;
+      b+=`<div style="break-inside:avoid;margin-bottom:12px"><div class="bh">${e(k)}</div><table><thead><tr><th>Item</th><th style="width:120px">In</th><th style="width:110px">Plan</th><th style="width:90px">Status</th><th style="width:170px">Rights holder · covers</th></tr></thead><tbody>${R.map(c=>`<tr><td><b>${e(c.n)}</b>${c.note?`<div>${e(c.note)}</div>`:''}</td><td>${e(cIn(c))}</td><td>${e(c.plan||'')}</td><td>${CST[cst(c)-1]}</td><td>${e([c.holder,c.where,c.until?'until '+c.until:''].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`}
+    const h=`<section class="prpage portrait cl-pr"><div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:12px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(title())}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">Clearances</div></div><div style="text-align:right;font:12px Lato,sans-serif">${e(long(today()))}</div></div>${b}</section>`;
+    return {h,sel:[['cl','Clearances']],opt:{bw:false,prep:''},file:fileName('Clearances')}}
+
+  // license fees wait in the budget's Incoming, like needs
+  const csig=(c,m)=>[m.acct||'',c.n,c.nn||cst(c)===4?0:(num(m.fee)??''),c.nn?1:0].join('|');
+  function incFacts(){if(!seeMoney())return [];const out=[];for(const c of all('clc')){const m=mny(c.id);if(num(m.fee)==null&&!m.bud)continue;const s=csig(c,m);if(s===m.bud||s===m.den)continue;out.push({c,m,s})}return out}
+  function incHTML(ed){const F=incFacts();if(!F.length)return '';
+    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Clearance','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({c,m})=>{const now=c.nn||cst(c)===4?money(0):money(num(m.fee)||0);const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
+      return `<tr><td style="font-weight:900">Clearances</td><td>${e(c.n)} · ${e(c.plan||c.kind)}</td><td>${m.acct?e(m.acct)+' '+e(acctName(m.acct)):'<b>No account yet</b>'}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${c.id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveClear.incDeny('${c.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Clearances');GroveClear.cpick('${c.id}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}
+  function incAcc(id){const f=incFacts().find(x=>x.c.id===id);if(!f||!f.m.acct)return;const {c,m,s}=f;const r=c.nn||cst(c)===4?0:(num(m.fee)||0);const d=c.n+' · '+(c.plan||'clearance').toLowerCase();let ok=false;
+    GroveBB.mutL(L=>{let hit=null;for(const k in L.A)for(const row of L.A[k]){if(row.cl===id)hit=row}if(hit){hit.d=d;hit.a=1;hit.x=1;hit.r=r}else{(L.A[m.acct]=L.A[m.acct]||[]).push({id:nid(),k:'line',d,a:1,u:'Allow',x:1,r,cl:id})}ok=true},1);
+    if(ok){const m2=Object.assign({},m,{bud:s});delete m2.den;H().sensPut(id,'money',m2);GroveBB.render2()}}
+  function incDeny(id){const f=incFacts().find(x=>x.c.id===id);if(!f)return;H().sensPut(id,'money',Object.assign({},f.m,{den:f.s}));GroveBB.render2()}
+
+  // ---------- forms
+  function formsHTML(){if(fsel&&get(fsel))return fieldsHTML(fsel);fsel=null;const F=forms(),ed=canEdit();
+    let h=`<div class="cl-top"><h1>Forms</h1><div class="sp">${ed?`<button class="cl-btn o" onclick="GroveClear.fnew()">+ Form</button>`:''}</div></div>`;
+    if(!F.length)return h+`<div class="cl-empty">${ed?'<button class="cl-btn o" onclick="GroveClear.fnew()">Add your first blank</button>':'No forms yet.'}</div>`;
+    h+=grp('f:blank','Blank forms',String(F.length),tbl([0,240,130,90,190],['Form','Used for','Fields','Pages',''],F.map(f=>`<tr class="r" onclick="GroveClear.fpick('${f.id}')"><td><b>${e(f.n)}</b>${f.nyu?'<span class="cl-chip c">NYU</span>':''}</td><td>${e(USED[f.kind]||FK[f.kind]||'')}</td><td>${(f.flds||[]).length?`<span class="cl-a">${f.flds.length} placed</span>`:`<span class="cl-a">Place fields</span>`}</td><td>${(f.file||{}).pages||1}</td><td class="act">${ed?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.freplace('${f.id}')">Replace file</button>`:''}</td></tr>`).join('')),'',true);
+    const ks=dayKeys();if(ks.length){const d=ks.includes(fday)?fday:(ks.find(k=>isoOf(k)>=today())||ks[0]);fday=d;const B=blanks(d);const locs=[...new Set(rowsOf(d).map(r=>S[r.sc].loc).filter(Boolean))].join(' · ');
+      h+=grp('f:bring','Blank forms to bring',`Day ${d}${locs?' · '+e(locs):''}`,B.length?tbl([0,240,120],['Form','For','Copies'],B.map(b=>`<tr><td><b>${e(b.form.n)}</b></td><td>${e(b.why)}</td><td><input class="cl-fld n" style="width:64px;text-align:right" aria-label="Copies" value="${b.n}" ${ed?'':'disabled'} onchange="GroveClear.copies(${d},'${b.form.id}',this.value)"></td></tr>`).join('')):`<div style="padding:4px 16px 16px">Nothing to bring.</div>`,
+        `<div class="cl-seg">${ks.map(k=>`<button type="button" class="${k===d?'on':''}" onclick="GroveClear.fday(${k})">Day ${k}</button>`).join('')}</div>${B.length?`<button class="cl-btn s" onclick="GroveClear.blanksDay(${d})">Download</button>`:''}`,true)}
+    return h}
+  // the blanks a shoot day needs, with how many copies
+  function blanks(d){const c=cfg();const out=[];const R=relRows().filter(r=>!r.nn&&rst(r)<3&&(r.days||[]).includes(+d));const cp=(c.cp[d]||{});
+    const add=(f,n,why)=>{if(!f)return;const o=cp[f.id];const v=o!=null?+o:n;if(v>0||o!=null)out.push({form:f,n:v,why})};
+    const rel=R.filter(r=>r.dk==='release').reduce((s,r)=>s+(r.count||1),0),min=R.filter(r=>r.dk==='minor').length,dm=R.filter(r=>r.dk==='deal').length;
+    if(rel)add(formOf('release'),rel+2,`${rel} not signed`);if(min)add(formOf('minor'),min+1,`${min} not signed`);if(dm)add(formOf('deal'),dm,`${dm} not signed`);
+    const L=locRows().filter(l=>l.st<3&&l.days.includes(+d));if(L.length)add(formOf('loc'),L.length*2,L.map(l=>l.n).join(' · '));
+    const nf=formOf('notice');if(nf&&cp[nf.id]!=null)add(nf,0,'Posted on set');
+    for(const id in cp){if(!out.some(b=>b.form.id===id)){const f=get(id);if(f&&+cp[id]>0)out.push({form:f,n:+cp[id],why:''})}}
+    return out}
+  async function blanksDay(d){const B=blanks(d).filter(b=>b.n>0);if(!B.length)return;try{GroveForms.save(await GroveForms.blank(B),fileName('Blank Forms_D'+d))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
+  async function blanksAll(){const F=forms();if(!F.length)return;try{GroveForms.save(await GroveForms.blank(F.map(f=>({form:f,n:1}))),fileName('Blank Forms'))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
+  function fnew(rep){if(!canEdit())return;const f=rep&&get(rep);
+    modal(`<h2 style="font:600 24px 'EB Garamond',serif;margin:0 0 14px">${f?'Replace the file':'Add a form'}</h2><div class="clp" style="padding:0;gap:12px">
+      <label><span>Your blank (PDF)</span><input type="file" id="clFile" accept="application/pdf,.pdf" onchange="const n=document.getElementById('clName');if(n&&!n.value&&this.files[0])n.value=this.files[0].name.replace(/\\.pdf$/i,'').replace(/[_-]+/g,' ')"></label>
+      ${f?'':`<label><span>Name</span><input id="clName"></label><label><span>Used for</span><select id="clKind">${FKIND.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+      ${isNYU()?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="clNyu" style="width:auto"> <b>NYU productions only</b></label>`:''}`}
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="cl-btn" onclick="closeModal()">Cancel</button><button class="cl-btn o" id="clGo" onclick="GroveClear.fsave('${f?f.id:''}')">${f?'Replace':'Add'}</button></div></div>`)}
+  async function fsave(rep){const fi=document.getElementById('clFile');const file=fi&&fi.files&&fi.files[0];if(!file){toast('Choose a PDF');return}if(file.size>700000){toast('This PDF is over 700 KB. Export a smaller copy and try again.');return}
+    const go=document.getElementById('clGo');if(go){go.disabled=true;go.textContent='Reading…'}
+    try{const bytes=new Uint8Array(await file.arrayBuffer());const info=await GroveForms.pages(bytes);const old=rep&&get(rep);
+      const kind=old?old.kind:document.getElementById('clKind').value;const o=old||{id:'clf~'+nid(),at:Date.now(),n:(document.getElementById('clName').value||file.name.replace(/\.pdf$/i,'')).trim(),kind,nyu:!!(document.getElementById('clNyu')&&document.getElementById('clNyu').checked)};
+      o.file={u:GroveForms.toB64(bytes),n:String(file.name).slice(0,120),pages:info.n,W:info.W,H:info.H};const pre=GroveForms.preset(kind,info.W,info.H);
+      if(pre){o.crop=pre.crop;o.flds=pre.flds}else{delete o.crop;if(!old||!(old.flds||[]).length){let fl=[];try{fl=await GroveForms.detect(bytes)}catch(x){console.error(x)}if(kind==='notice')fl=[];o.flds=fl}}
+      put('clf',o);closeModal();fsel=o.id;pgCache.clear();render();H().flush()}
+    catch(x){console.error(x);if(go){go.disabled=false;go.textContent='Add'}toast('This PDF can’t be read here. Export it again and retry.')}}
+  // a form, opened: her page with the fields over it
+  const pgCache=new Map();
+  function fieldsHTML(id){const f=get(id),ed=canEdit();const used=new Set((f.flds||[]).map(x=>x.k));const P=relRows().filter(r=>r.pid);const who=P.find(r=>r.id===fas)||null;const v=who?valsFor(who):{title:title(),director:crewBy(/^director$/i),producer:crewBy(/^(co-?)?producer$/i),today:long(today())};
+    const n=(f.file||{}).pages||1;
+    let h=`<div class="cl-top"><button class="cl-a" style="font-weight:900" onclick="GroveClear.fpick(null)">‹ Forms</button>${ed?`<input class="cl-fld" style="font:600 28px 'EB Garamond',serif;border-color:transparent;min-width:280px;flex:1" aria-label="Form name" value="${e(f.n)}" onchange="GroveClear.fset('${id}','n',this.value)">`:`<h1>${e(f.n)}</h1>`}${seg(['Fields','Blank'],fview,'fview')}
+      <div class="sp"><select class="cl-fld" aria-label="Show as" onchange="GroveClear.fas(this.value)"><option value="">Show as…</option>${P.map(r=>`<option value="${e(r.id)}" ${r.id===fas?'selected':''}>${e(r.n)}</option>`).join('')}</select><button class="cl-btn" onclick="GroveClear.fprev('${id}')">Preview</button></div></div>`;
+    h+=`<div class="cl-fe"><div class="cl-pgs">${Array.from({length:Math.min(n,6)},(_,p)=>`<div class="cl-pg" data-form="${id}" data-p="${p}"><canvas></canvas>${fview==='Fields'?(f.flds||[]).map((x,i)=>x.p===p?`<div class="cl-pf" data-i="${i}" style="left:${x.x*100}%;top:${x.y*100}%;width:${x.w*100}%;height:${x.h*100}%"><small>${e(flab(x.k))}</small>${(v[x.k]??'')!==''?`<span class="v">${e(v[x.k])}</span>`:`<span class="ph">${e(flab(x.k))}</span>`}${ed?`<span class="rz" data-rz="1"></span><button class="x" aria-label="Remove field" onclick="GroveClear.fdel('${id}',${i})">×</button>`:''}</div>`:'').join(''):''}</div>`).join('')}</div>`;
+    if(ed)h+=`<div class="cl-rail">${GroveForms.FIELDS.map(([g,L])=>`<div><div class="lb">${g}</div>${L.map(([k,l])=>`<button type="button" class="cl-fc ${used.has(k)?'on':''}" onclick="GroveClear.fadd('${id}','${k}')">${e(l)}</button>`).join('')}</div>`).join('')}
+      <div><div class="lb">Your own</div><input class="cl-fld" style="width:100%" aria-label="Your own field" placeholder="Name it and press Return" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.fadd('${id}','x:'+this.value.trim())}"></div>
+      <div><div class="lb">Used for</div><select class="cl-fld" style="width:100%" onchange="GroveClear.fset('${id}','kind',this.value)">${FKIND.map(([k,l])=>`<option value="${k}" ${f.kind===k?'selected':''}>${l}</option>`).join('')}</select>${isNYU()?`<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" class="cl-ck" ${f.nyu?'checked':''} onchange="GroveClear.fset('${id}','nyu',this.checked)"> <b>NYU productions only</b></label>`:''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="cl-btn" onclick="GroveClear.freplace('${id}')">Replace file</button><button class="cl-btn" onclick="GroveClear.fremove('${id}',this)">Delete form</button></div></div>`;
+    return h+'</div>'}
+  // draw the pages and make the fields draggable, after each render
+  async function paintForm(){const boxes=document.querySelectorAll('.cl-pg[data-form]');if(!boxes.length)return;const id=boxes[0].dataset.form;const f=get(id);if(!f||!f.file)return;
+    for(const b of boxes){const p=+b.dataset.p;const key=id+':'+p+':'+(f.file.n||'')+':'+f.file.u.length;let o=pgCache.get(key);
+      if(!o){try{const r=await GroveForms.render(GroveForms.fromB64(f.file.u),p,1.6);o={c:r.c};pgCache.set(key,o)}catch(x){continue}}
+      const cv=b.querySelector('canvas');if(!cv||!b.isConnected)continue;let src=o.c,sx=0,sy=0,sw=src.width,sh=src.height;
+      if(f.crop&&p===0){const k=src.width/f.file.W;sx=f.crop[0]*k;sy=f.crop[1]*k;sw=f.crop[2]*k;sh=f.crop[3]*k}
+      cv.width=sw;cv.height=sh;cv.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
+      // with a cropped page the fields keep their place on the whole sheet: shift them to the part shown
+      if(f.crop&&p===0)b.querySelectorAll('.cl-pf').forEach(el=>{const x=f.flds[+el.dataset.i];el.style.left=((x.x*f.file.W-f.crop[0])/f.crop[2]*100)+'%';el.style.top=((x.y*f.file.H-f.crop[1])/f.crop[3]*100)+'%';el.style.width=(x.w*f.file.W/f.crop[2]*100)+'%';el.style.height=(x.h*f.file.H/f.crop[3]*100)+'%'})}
+    if(!canEdit())return;
+    document.querySelectorAll('.cl-pf').forEach(el=>{el.onpointerdown=ev=>{if(ev.target.closest('button'))return;ev.preventDefault();const box=el.parentElement,R=box.getBoundingClientRect();const i=+el.dataset.i;const rz=!!ev.target.dataset.rz;const f0=get(id);const x0=f0.flds[i];const p=+box.dataset.p;
+        const kx=f0.crop&&p===0?f0.crop[2]/f0.file.W:1,ky=f0.crop&&p===0?f0.crop[3]/f0.file.H:1;const sX=ev.clientX,sY=ev.clientY;let nx=x0.x,ny=x0.y,nw=x0.w;el.setPointerCapture(ev.pointerId);
+        el.onpointermove=m=>{const dx=(m.clientX-sX)/R.width*kx,dy=(m.clientY-sY)/R.height*ky;if(rz){nw=Math.max(0.02,x0.w+dx);el.style.width=(nw/kx*100)+'%'}else{nx=x0.x+dx;ny=x0.y+dy;el.style.left=(parseFloat(el.dataset.l0??(el.dataset.l0=parseFloat(el.style.left)))+(m.clientX-sX)/R.width*100)+'%';el.style.top=(parseFloat(el.dataset.t0??(el.dataset.t0=parseFloat(el.style.top)))+(m.clientY-sY)/R.height*100)+'%'}};
+        el.onpointerup=()=>{el.onpointermove=null;el.onpointerup=null;const g=get(id);if(!g)return;g.flds[i]=Object.assign({},g.flds[i],{x:nx,y:ny,w:nw});put('clf',g);render()}}})}
+  function fadd(id,k){const f=get(id);if(!f||!canEdit())return;const pg=document.querySelector('.cl-pg');let y=0.45;f.flds=(f.flds||[]).concat([{k,p:0,x:f.crop?(f.crop[0]+f.crop[2]*0.3)/f.file.W:0.3,y:f.crop?(f.crop[1]+f.crop[3]*y)/f.file.H:y,w:(f.crop?f.crop[2]/f.file.W:1)*0.3,h:(f.crop?f.crop[3]/f.file.H:1)*0.022}]);put('clf',f);fview='Fields';render()}
+
+  // ---------- SAG-AFTRA: a plain record
+  const sagOn=()=>{try{const h=H();if(((h.doc&&h.doc.settings)||{}).agreement)return true;const b=h.sens&&h.sens('bb');if(b&&b.setup&&b.setup.ag)return true}catch(x){}return ppl().some(p=>p.kind!=='crew'&&/^SAG-AFTRA Member$/.test(p.union||''))||all('cls').length>0};
+  function sagHTML(){const R=all('cls'),ed=canEdit();const perf=ppl().filter(p=>p.kind!=='crew'&&/SAG-AFTRA/.test(p.union||''));const h0=H();
+    let h=`<div class="cl-top"><h1>SAG-AFTRA</h1><div class="sp">${ed?`<button class="cl-btn o" onclick="GroveClear.sadd()">+ Form</button>`:''}</div></div>`;
+    if(R.length)h+=`<div class="cl-sum"><span><b>${R.length}</b>form${R.length===1?'':'s'}</span><span><b>${R.filter(r=>+r.st===3).length}</b>signed</span></div>`;
+    const row=r=>`<tr><td><input class="cl-add" style="font-weight:700" aria-label="Form" value="${e(r.n||'')}" ${ed?'':'disabled'} onchange="GroveClear.sset('${r.id}','n',this.value)"></td>
+      <td><select class="cl-fld" style="width:100%" ${ed?'':'disabled'} onchange="GroveClear.sset('${r.id}','who',this.value)"><option value="">Production</option>${perf.map(p=>`<option value="${p.id}" ${p.id===r.who?'selected':''}>${e(GrovePeople.nameOf(p)||p.name||'')}</option>`).join('')}</select></td>
+      <td><select class="cl-fld cl-sc s${Math.max(1,+r.st||1)}" style="border:0" ${ed?'':'disabled'} onchange="GroveClear.sset('${r.id}','st',+this.value)">${RST.map((w,i)=>`<option value="${i+1}" ${(+r.st||1)===i+1?'selected':''}>${w}</option>`).join('')}</select></td>
+      <td>${h0.get('clx~'+r.id.slice(4))?`<button class="cl-a" onclick="GroveClear.viewFile('clx~${r.id.slice(4)}')">File ↗</button>`:ed?`<button class="cl-btn s" onclick="GroveClear.upload('${r.id}')">${busy[r.id]?'Adding…':'Upload'}</button>`:''}</td>
+      <td class="act">${ed?`<button class="cl-btn s" onclick="GroveClear.sdel('${r.id}',this)">Delete</button>`:''}</td></tr>`;
+    h+=`<div class="cl-g" style="padding-top:8px">${tbl([0,220,130,110,100],['Form','For','Status','Signed copy',''],R.map(row).join('')+(ed?`<tr><td colspan="5" style="padding:5px 10px"><input class="cl-add" aria-label="Add a form" placeholder="Add a form…" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.sadd(this.value)}"></td></tr>`:''))}</div>`;
+    return h}
+
+  // ---------- pages
+  const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
+  {const _r=render;render=function(){_r();if(typeof PROD==='undefined'||!PROD||GroveBoard.tool()!=='clear')return;const fn=PAGES[page];if(!fn)return;addCss();const h0=H();
+    if(h0&&h0.sensCan('money','v')&&!h0._sensOn.money){h0.sensLoad('money').then(()=>render())}
+    if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact){h0.sensLoad('contact').then(()=>render())}
+    main.innerHTML=`<div class="cl">${fn()}</div>`;const pp=document.getElementById('pp');let ph='';
+    if(page==='Releases'&&rsel)ph=relPanel(rsel);else if(page==='Clearances'&&csel)ph=clearPanel(csel);
+    if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}
+    if(page==='Forms'&&fsel)paintForm()}}
+
+  window.GroveClear={
+    addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p!=='SAG-AFTRA'||sagOn()},
+    rf(v){rf=v;render()},rsearch(v){rq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    rpick(id){rsel=id;render()},rset,rf2,rpdf,take,upload,viewFile,
+    viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg')},
+    dropFile(id){const h=H();if(!canEdit())return;h.remove('clx~'+id.slice(4));render()},
+    addBg(name){if(!canEdit())return;const id='clr~bg'+nid();const B=bgByDay();put('clr',{id,kind:'bg',n:String(name||'').trim(),as:'Background',days:Object.keys(B).join(', '),st:1,at:Date.now()});open.set('r:Background',true);if(!name)rsel=id;render();
+      if(name)setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a background person"]');if(i)i.focus()},30)},
+    rdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));rsel=null;render()}},
+    post(d,on){const c=cfg();c.post[d]=Object.assign({},c.post[d]||{},{on:!!on});putCfg(c);render()},
+    postPhoto(d){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const file=i.files&&i.files[0];if(!file)return;busy['post'+d]=true;render();let o=null;try{o=await GroveImg.shrink(file,'photo')}catch(x){}busy['post'+d]=false;if(!o){render();toast('This image can’t be opened here.');return}
+        const id='i'+nid();H().put('img~'+id,{t:'img',ar:'clear',w:['clear'],d:{u:o.u,w:o.w,h:o.h,n:String(file.name||'').slice(0,120),k:'post',at:Date.now()}});const c=cfg();c.post[d]={on:true,img:id};putCfg(c);render()};i.click()},
+    async poster(d){const f=formOf('notice');if(!f)return;const iso=isoOf(d);try{GroveForms.save(await GroveForms.fill(f,{locDates:iso?long(iso):'',dates:iso?long(iso):'',today:iso?long(iso):'',title:title(),company:((H().doc.settings)||{}).company||title()},{cover:true}),fileName('Crowd Notice_D'+d))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
+    blanksAll,blanksDay,
+    cf(v){cf=v;render()},csearch(v){cq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    cpick(id){csel=id;render()},cset,cm,cadd,
+    cdup(id){const c=get(id);if(!c||!canEdit())return;const n=Object.assign({},c,{id:'clc~'+nid(),at:Date.now(),st:1});put('clc',n);csel=n.id;render()},
+    cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));csel=null;render()}},
+    sdAdd(el,kind){const x=EL[el];if(!x)return;cadd(kind,x.name,{el})},sdIgn(el){const c=cfg();c.ign[el]=1;putCfg(c);render()},
+    printLog(){GrovePrint.print(logSrc)},
+    incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,
+    fnew(){fnew()},freplace(id){fnew(id)},fsave,fpick(id){fsel=id;fas='';render()},fview(v){fview=v;render()},fas(v){fas=v;render()},fday(d){fday=d;render()},fadd,
+    fset(id,k,v){const f=get(id);if(!f||!canEdit())return;f[k]=v;put('clf',f);render()},
+    fdel(id,i){const f=get(id);if(!f||!canEdit())return;f.flds=(f.flds||[]).filter((_,j)=>j!==i);put('clf',f);render()},
+    fremove(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);fsel=null;render()}},
+    async fprev(id){const f=get(id);if(!f)return;const who=relRows().find(r=>r.id===fas);try{GroveForms.show(await GroveForms.fill(f,who?valsFor(who):{title:title(),director:crewBy(/^director$/i),producer:crewBy(/^(co-?)?producer$/i)}))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
+    copies(d,fid,v){const c=cfg();c.cp[d]=Object.assign({},c.cp[d]||{});const n=parseInt(v,10);if(isNaN(n))delete c.cp[d][fid];else c.cp[d][fid]=Math.max(0,n);putCfg(c);render()},
+    sadd(name){if(!canEdit())return;put('cls',{id:'cls~'+nid(),n:String(name||'').trim(),who:'',st:1,at:Date.now()});render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a form"]');if(i)i.focus()},30)},
+    sset(id,k,v){const r=get(id);if(!r||!canEdit())return;r[k]=v;put('cls',r);render()},
+    sdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));render()}},
+    // for the hub, On-Set Paperwork and People
+    rows:relRows,blanks,
+    tile(){try{const R=relRows().filter(r=>!r.nn);const n=R.reduce((s,r)=>s+(r.count||1),0);if(!n&&!all('clc').length)return '';const sg=R.filter(r=>rst(r)===3).length;const c=all('clc').filter(x=>!x.nn);return `${sg} of ${n} signed${c.length?` · ${c.filter(x=>cst(x)===3).length} of ${c.length} cleared`:''}`}catch(x){return ''}},
+    missing(d){try{return relRows().filter(r=>!r.nn&&rst(r)<3&&r.g!=='Crew Deal Memos'&&(r.days||[]).includes(+d)).map(r=>`${r.n}: ${(rForm(r)||{}).n||'release'} not signed`)}catch(x){return []}},
+    bringHTML(d){const B=blanks(d).filter(b=>b.n>0);if(!B.length)return '';return `<table class="os-t"><tbody>${B.map(b=>`<tr><td><b>${e(b.form.n)}</b></td><td>${e(b.why)}</td><td style="text-align:right">× ${b.n}</td></tr>`).join('')}</tbody></table><div class="os-row"><button class="os-b" onclick="GroveClear.blanksDay(${+d})">Download blanks</button><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`},
+    memo(pid){const r=get('clr~dm~'+pid);return r&&!r.nn?RST[Math.max(1,+r.st||1)-1]:r&&r.nn?'Not needed':RST[0]},
+    seed(h,o){for(const x of o.rel||[]){const d=Object.assign({},x);const id=d.id;delete d.id;h.put(id,{t:'clr',ar:'clear',w:['clear'],d})}
+      for(const x of o.items||[]){const d=Object.assign({},x);const id=d.id;const m=d.m;delete d.id;delete d.m;h.put(id,{t:'clc',ar:'clear',w:['clear'],d});if(m)h.sensPut(id,'money',m)}}};
+})();

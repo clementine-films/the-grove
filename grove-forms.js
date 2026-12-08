@@ -1,0 +1,134 @@
+/* The Grove · form files (built Dec 8 for Clearances & Releases and People's Info Forms).
+   Blanks are the person's own PDFs: The Grove never writes or changes their wording. It only lays fillable fields over
+   the page (fields are kept as fractions of the page: p page, x / y from the top-left, w / h) and fills them.
+     GroveForms.fill(form, vals)        her PDF with fillable fields over it, filled with what The Grove knows
+     GroveForms.blank(list)             blank copies for set, one file ([{form, n}])
+     GroveForms.detect(bytes)           finds the blank lines on a page (works on scanned pages too) and guesses each field
+     GroveForms.infoPdf(questions, o)   a fillable information form built from a question list
+     GroveForms.read(bytes)             the answers typed into a returned information form
+   pdf-lib (vendor/pdf-lib.min.js, MIT) is fetched the first time a PDF is made. */
+(function(){
+  'use strict';
+  let libP=null;
+  function lib(){if(window.PDFLib)return Promise.resolve(window.PDFLib);if(libP)return libP;
+    libP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/pdf-lib.min.js';s.onload=()=>res(window.PDFLib);s.onerror=()=>{libP=null;rej(new Error('pdflib'))};document.head.appendChild(s)});return libP}
+  let pdfP=null;
+  function pdfjs(){if(window.pdfjsLib)return Promise.resolve();if(pdfP)return pdfP;
+    pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js'}catch(e){}res()};s.onerror=()=>{pdfP=null;rej(new Error('pdf'))};document.head.appendChild(s)});return pdfP}
+  function toB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+  function fromB64(b){b=String(b||'');const i=b.indexOf(',');if(b.startsWith('data:')&&i>0)b=b.slice(i+1);const bin=atob(b);const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return a}
+  // the built-in font only knows Western European letters: anything else is dropped so a PDF is still made
+  const MAP={'‘':"'",'’':"'",'“':'"','”':'"','–':'-','—':'-','…':'...','•':'*',' ':' ','→':'->'};
+  const safe=t=>String(t==null?'':t).replace(/[‘’“”–—…• →]/g,c=>MAP[c]).replace(/[^\x09\x0A\x20-\x7E\xA1-\xFF]/g,'');
+
+  // ---------- fields a blank can carry
+  const FIELDS=[['Person',[['name','Name'],['role','Role'],['email','Email'],['phone','Phone'],['addr','Address'],['guardian','Guardian'],['union','Union'],['credit','Credit']]],
+    ['Production',[['title','Production'],['company','Company'],['producer','Producer'],['director','Director'],['dates','Shoot dates'],['today','Today’s date']]],
+    ['Location',[['loc','Location'],['locAddr','Location address'],['owner','Owner'],['locDates','Location dates'],['fee','Fee']]]];
+  const LABEL=Object.fromEntries(FIELDS.flatMap(g=>g[1]));
+  // what a blank's printed label most likely asks for
+  function guess(label){const t=String(label||'').toLowerCase().replace(/[_:]+/g,' ').trim();if(!t)return '';
+    if(/signature|accepted by|sign here/.test(t))return '-';
+    if(/date of birth|dob/.test(t))return '';
+    if(/relationship/.test(t))return '';
+    if(/parent|guardian/.test(t))return 'guardian';
+    if(/director/.test(t))return 'director';
+    if(/producer/.test(t))return 'producer';
+    if(/(film|project|production|picture)\b.*(name|title)|title of|name of (film|project)/.test(t))return 'title';
+    if(/company/.test(t))return 'company';
+    if(/e-?mail/.test(t))return 'email';
+    if(/phone|tel\b|cell|mobile/.test(t))return 'phone';
+    if(/address/.test(t))return /location|premises|property/.test(t)?'locAddr':'addr';
+    if(/owner/.test(t))return 'owner';
+    if(/location|premises|property/.test(t))return 'loc';
+    if(/position|role|character|title/.test(t))return 'role';
+    if(/credit/.test(t))return 'credit';
+    if(/crew member|releasor|performer|talent|printed/.test(t))return 'name';
+    if(/fee|amount|\$/.test(t))return 'fee';
+    if(/name/.test(t))return 'name';
+    if(/\bdate/.test(t))return '';
+    return ''}
+
+  // her two NYU releases arrive as a picture of the page inside a wider sheet (1313 × 714 pt): where the blanks are, and the
+  // part of the sheet that is the page itself. x / y / w in points from the top-left; turned into fractions below.
+  const PRE={release:{crop:[345,11,613,703],f:[['director',453,111.5,45],['title',729,152,50],['title',525,484,287],['name',497,502.5,358],['email',495,521,149],['phone',725,521,116],['x:NYU affiliation',520,540,127],['x:NYU ID',701.5,540,138],['x:Date',684,558.5,160]]},
+    minor:{crop:[345,11,613,703],f:[['director',804.5,111,95],['title',443,186.5,205],['title',514,642.5,121],['name',475.5,658.5,179],['x:Date of birth',767.5,658.5,85],['guardian',537,674.5,116],['x:Relationship',770.5,674.5,84],['x:Date',681,690,174]]}};
+  function preset(kind,W,H){const P=PRE[kind];if(!P||Math.abs(W-1313)>3||Math.abs(H-714)>3)return null;
+    return {crop:P.crop.slice(),flds:P.f.map(([k,x,y,w])=>({k,p:0,x:x/W,y:(y-13)/H,w:w/W,h:14/H}))}}
+
+  // ---------- finding the blank lines on a page
+  async function render(bytes,pn,scale){await pdfjs();const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;const pg=await pdf.getPage(pn+1);const v=pg.getViewport({scale});
+    const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;
+    let text=[];try{const tc=await pg.getTextContent();text=tc.items.map(i=>{const [a,b,cc,d,e,f]=pdfjsLib.Util.transform(v.transform,i.transform);return {s:i.str,x:e,y:f,w:i.width*scale}})}catch(e){}
+    return {c,n:pdf.numPages,W:v.width/scale,H:v.height/scale,text}}
+  async function pages(bytes){await pdfjs();const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;const pg=await pdf.getPage(1);const v=pg.getViewport({scale:1});return {n:pdf.numPages,W:v.width,H:v.height}}
+  async function detect(bytes){const out=[];const first=await pages(bytes);
+    for(let pn=0;pn<Math.min(first.n,6);pn++){const sc=2;const {c,text}=await render(bytes,pn,sc);const w=c.width,h=c.height;const d=c.getContext('2d').getImageData(0,0,w,h).data;const runs=[];
+      for(let y=0;y<h;y++){let x0=-1;for(let x=0;x<=w;x++){const i=(y*w+x)*4;const dark=x<w&&d[i]<125&&d[i+1]<125&&d[i+2]<125;if(dark){if(x0<0)x0=x}else if(x0>=0){if(x-x0>=56)runs.push([y,x0,x]);x0=-1}}}
+      const L=[];for(const [y,x0,x1] of runs){const m=L.find(m=>Math.abs(m[0]-y)<=3&&!(x1<m[1]-6||x0>m[2]+6));if(m){m[3]=Math.min(m[3],y);m[0]=y;m[1]=Math.min(m[1],x0);m[2]=Math.max(m[2],x1)}else L.push([y,x0,x1,y])}
+      for(const [y1,x0,x1,y0] of L){if(y1-y0>5||x1-x0>w*0.9)continue;                       // a rule or a box edge, not a blank
+        let lab='';const same=text.filter(t=>Math.abs(t.y-y1)<14&&t.x<x0+4&&t.s.trim()).sort((a,b)=>a.x-b.x);if(same.length)lab=same.map(t=>t.s).join(' ').replace(/_+/g,' ').trim().split(/\s{3,}/).pop();
+        const k=guess(lab);if(k==='-')continue;
+        out.push({k:k||('x:'+(lab.replace(/[:\s]+$/,'')||'Blank')),p:pn,x:x0/w,y:(y1-26)/h,w:(x1-x0)/w,h:26/h})}}
+    return out}
+
+  // ---------- filling
+  async function open(form){const L=await lib();const doc=await L.PDFDocument.load(fromB64(form.file.u));const pg=doc.getPage(0);const S0=pg.getSize();
+    if(form.crop){const [x,y,w,h]=form.crop;pg.setMediaBox(x,S0.height-y-h,w,h);pg.setCropBox(x,S0.height-y-h,w,h)}return {L,doc,S0}}
+  async function fill(form,vals,o){o=o||{};const {L,doc,S0}=await open(form);const font=await doc.embedFont(L.StandardFonts.Helvetica);const F=doc.getForm();const pg=doc.getPages();vals=vals||{};
+    (form.flds||[]).forEach((f,i)=>{const p=pg[f.p];if(!p)return;const s=f.p===0?S0:p.getSize();const W=s.width,H=s.height;
+      const w=f.w*W,h=Math.max(10,f.h*H),x=f.x*W,y=H-f.y*H-h;const v=safe(f.k.startsWith('x:')?(vals[f.k]??f.v??''):(vals[f.k]??''));
+      const tf=F.createTextField('g'+i+'_'+f.k.replace(/[^a-zA-Z0-9]+/g,'_'));tf.setText(v);tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:o.cover?L.rgb(1,1,1):undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});let sz=Math.min(11,h*0.72);if(v){const tw=font.widthOfTextAtSize(v,sz);if(tw>w-5)sz=sz*(w-5)/tw}tf.setFontSize(Math.max(5.5,sz))});
+    if(o.flat)F.flatten();doc.setTitle(safe(o.title||form.n||''));return doc.save()}
+  async function blank(list){const L=await lib();const out=await L.PDFDocument.create();
+    for(const {form,n} of list){if(!form||!form.file)continue;const src=await L.PDFDocument.load(fromB64(form.file.u));const P=src.getPages();
+      const boxes=P.map((p,i)=>{const s=p.getSize();if(form.crop&&i===0){const [x,y,w,h]=form.crop;return {left:x,bottom:s.height-y-h,right:x+w,top:s.height-y}}return {left:0,bottom:0,right:s.width,top:s.height}});
+      const emb=await out.embedPages(P,boxes);for(let k=0;k<Math.max(1,n||1);k++)emb.forEach((e,i)=>{const w=boxes[i].right-boxes[i].left,h=boxes[i].top-boxes[i].bottom;out.addPage([w,h]).drawPage(e,{x:0,y:0,width:w,height:h})})}
+    return out.save()}
+
+  // ---------- an information form from a question list
+  const ONE=['Short text','Phone','Email','Date'];
+  const hex=(L,h)=>{const m=String(h||'').match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);return m?L.rgb(parseInt(m[1],16)/255,parseInt(m[2],16)/255,parseInt(m[3],16)/255):L.rgb(0.07,0.07,0.07)};
+  // laid out like her own Cast & Crew Info Form: a serif title in the production's color, section bars, two answers to a
+  // row with the question above each box, long answers and choices across the page
+  async function infoPdf(qs,o){o=o||{};const L=await lib();const doc=await L.PDFDocument.create();const font=await doc.embedFont(L.StandardFonts.Helvetica),bold=await doc.embedFont(L.StandardFonts.HelveticaBold),serif=await doc.embedFont(L.StandardFonts.TimesRomanBold),ital=await doc.embedFont(L.StandardFonts.TimesRomanBoldItalic);const F=doc.getForm();
+    const W=612,H=792,M=43,CW=W-M*2,G=10,HALF=(CW-G)/2;let pg=null,y=0,sec='',n=0;const K=L.rgb(0.07,0.07,0.07),T=hex(L,o.theme),O=L.rgb(0.741,0.318,0.012),LINE=L.rgb(0.79,0.75,0.69),BOX=L.rgb(0.98,0.965,0.945),RED=L.rgb(0.69,0,0.07);
+    const wrap=(t,f,sz,w)=>{const out=[];for(const para of safe(t).split('\n')){let line='';for(const word of para.split(/\s+/)){const tt=line?line+' '+word:word;if(f.widthOfTextAtSize(tt,sz)>w&&line){out.push(line);line=word}else line=tt}out.push(line)}return out};
+    const page=()=>{pg=doc.addPage([W,H]);y=H-M};
+    const need=h=>{if(y-h<M+16){page();if(sec)bar(sec)}};
+    const bar=s=>{pg.drawRectangle({x:M,y:y-19,width:CW,height:19,color:T});pg.drawText(safe(s).toUpperCase(),{x:M+6,y:y-13,size:8.5,font:bold,color:L.rgb(1,1,1)});y-=30};
+    const label=(q,x,w)=>{const ls=wrap(q.f,bold,8.5,w-(q.req?8:0));ls.forEach((l,i)=>{pg.drawText(l,{x,y:y-8-i*11,size:8.5,font:bold,color:K});if(q.req&&i===ls.length-1)pg.drawText('*',{x:x+bold.widthOfTextAtSize(l,8.5)+3,y:y-8-i*11,size:8.5,font:bold,color:RED})});return ls.length*11+4};
+    const box=(nm,x,yy,w,h,v,multi)=>{const tf=F.createTextField(nm);if(multi)tf.enableMultiline();tf.setText(safe(v||''));tf.addToPage(pg,{x,y:yy,width:w,height:h,font,borderWidth:0.75,borderColor:LINE,backgroundColor:BOX,textColor:K});tf.setFontSize(10)};
+    page();pg.drawText(safe(o.head||'Information Form'),{x:M,y:y-22,size:24,font:serif,color:T});y-=34;
+    if(o.sub){pg.drawText(safe(o.sub),{x:M,y:y-8,size:8,font:bold,color:K});y-=15}
+    pg.drawText(safe('* required   ·   Kept confidential to the producing team.').replace('·','\xB7'),{x:M,y:y-8,size:8,font,color:K});y-=24;
+    const Q=qs.filter(q=>q.inc!==false&&q.t!=='Signature'||q.inc!==false&&q.t==='Signature');
+    for(let i=0;i<Q.length;i++){const q=Q[i];const nm='q_'+q.id;const val=o.vals&&o.vals[q.id];
+      if(q.t==='Page break'){page();if(sec)bar(sec);continue}
+      if((q.sec||'')!==sec){sec=q.sec||'';if(sec){if(y-110<M+16)page();else if(n)y-=6;bar(sec)}}n++;
+      if(q.t==='Section note'||q.t==='Agreement terms'){for(const l of wrap(q.f,font,9,CW)){need(12);pg.drawText(l,{x:M,y:y-9,size:9,font:/^[A-Z ,&']+:?$/.test(l)?bold:font,color:K});y-=12}y-=8;continue}
+      if(q.t==='Signature'){need(46);pg.drawRectangle({x:M,y:y-30,width:HALF,height:0.9,color:K});pg.drawText(safe(q.f)+(q.req?' *':''),{x:M,y:y-41,size:8.5,font:bold,color:K});
+        const nx=Q[i+1];if(nx&&nx.t==='Date'&&(nx.sec||'')===sec){box('q_'+nx.id,M+HALF+G,y-31,HALF*0.6,20,'');pg.drawText(safe(nx.f)+(nx.req?' *':''),{x:M+HALF+G,y:y-41,size:8.5,font:bold,color:K});i++}y-=52;continue}
+      if(ONE.includes(q.t)){const nx=Q[i+1];const pair=nx&&ONE.includes(nx.t)&&(nx.sec||'')===sec;const lh=Math.max(wrap(q.f,bold,8.5,HALF-8).length,pair?wrap(nx.f,bold,8.5,HALF-8).length:1)*11+4;need(lh+30);
+        label(q,M,HALF);if(pair)label(nx,M+HALF+G,HALF);y-=lh;box(nm,M,y-21,pair?HALF:HALF,21,val);if(pair){box('q_'+nx.id,M+HALF+G,y-21,HALF,21,o.vals&&o.vals[nx.id]);i++}y-=31;continue}
+      if(q.t==='Long text'){const lh=wrap(q.f,bold,8.5,CW-8).length*11+4;need(lh+46);label(q,M,CW);y-=lh;box(nm,M,y-34,CW,34,val,true);y-=44;continue}
+      const opts=q.t==='Yes/No'?['Yes','No']:String(q.opt||'').split(';').map(x=>x.trim()).filter(Boolean);const hint=q.t==='Choose any'?'(tick any)':'(tick one)';const ls=wrap(q.f,bold,8.5,CW-60);need(ls.length*11+28);
+      ls.forEach((l,k)=>{pg.drawText(l,{x:M,y:y-8-k*11,size:8.5,font:bold,color:K});if(k===ls.length-1){let x=M+bold.widthOfTextAtSize(l,8.5)+3;if(q.req){pg.drawText('*',{x,y:y-8-k*11,size:8.5,font:bold,color:RED});x+=8}pg.drawText(hint,{x:x+3,y:y-8-k*11,size:8,font,color:K})}});y-=ls.length*11+5;
+      let x=M;const rg=q.t==='Choose any'?null:F.createRadioGroup(nm);
+      opts.forEach((op,k)=>{const tw=font.widthOfTextAtSize(safe(op),9)+34;if(x+tw>W-M&&x>M){x=M;y-=16;need(18)}
+        if(rg)rg.addOptionToPage(safe(op)||('o'+k),pg,{x,y:y-11,width:10,height:10,borderWidth:0.75,borderColor:K,backgroundColor:L.rgb(1,1,1)});
+        else{const cb=F.createCheckBox(nm+'_'+k);cb.addToPage(pg,{x,y:y-11,width:10,height:10,borderWidth:0.75,borderColor:K,backgroundColor:L.rgb(1,1,1)})}
+        pg.drawText(safe(op),{x:x+15,y:y-9.5,size:9,font,color:K});x+=tw});
+      y-=22}
+    doc.getPages().forEach((p,i,a)=>{if(o.mark!==false){const t='Clementine Films';p.drawText(t,{x:W-M-ital.widthOfTextAtSize(t,8),y:26,size:8,font:ital,color:O})}if(a.length>1)p.drawText(`${i+1} of ${a.length}`,{x:M,y:26,size:7.5,font,color:K})});
+    doc.setTitle(safe((o.head||'')+' '+(o.title||'')));doc.setSubject('grove-info|'+(o.kind||'')+'|'+(o.pid||''));return doc.save()}
+  // answers typed into a returned form: {question id: answer}. A "Choose any" comes back as the ticked option numbers.
+  async function read(bytes){const L=await lib();const doc=await L.PDFDocument.load(bytes,{ignoreEncryption:true});const sub=String(doc.getSubject()||'');const m=sub.match(/^grove-info\|([^|]*)\|(.*)$/);const vals={};let F;try{F=doc.getForm()}catch(e){return {ok:false,vals}}
+    for(const f of F.getFields()){const n=f.getName();if(!n.startsWith('q_'))continue;const id=n.slice(2);
+      try{if(f instanceof L.PDFTextField)vals[id]=f.getText()||'';else if(f instanceof L.PDFRadioGroup)vals[id]=f.getSelected()||'';else if(f instanceof L.PDFCheckBox){const mm=id.match(/^(.*)_(\d+)$/);if(mm&&f.isChecked())(vals[mm[1]]=vals[mm[1]]||[]).push(+mm[2])}}catch(e){}}
+    return {ok:!!m,kind:m?m[1]:'',pid:m?m[2]:'',vals}}
+
+  function save(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=String(name||'form').replace(/[\\/:*?"<>|]+/g,' ')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+  function show(bytes,type){const url=URL.createObjectURL(new Blob([bytes],{type:type||'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  window.GroveForms={lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
+})();

@@ -194,7 +194,7 @@
       <div class="os-grid3"><div class="os-card"><h3>Print the packet</h3>${pr}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button></div></div>
         <div class="os-card dk"><h3>Feeds the DPR · Day ${d}</h3>${feedHTML(F)}<p class="os-fine">Your DPR answers stay the source of truth; these only suggest.</p><button class="os-b" onclick="GroveShell.tool('dpr','Daily Reports')">Open the DPR</button></div>
         <div class="os-card"><h3>Still missing before wrap</h3>${miss.length?miss.map(x=>`<div class="os-miss">${e(x)}</div>`).join(''):'<div class="os-ok">Nothing flagged yet.</div>'}</div></div>
-      <div class="os-card"><h3>Blank forms to bring</h3><p>Your own release and location-agreement blanks come from Clearances &amp; Releases once your templates are in. The Grove never writes legal forms.</p></div>`}
+      ${(()=>{let b='';try{b=window.GroveClear?GroveClear.bringHTML(d):''}catch(x){}return `<div class="os-card"><h3>Blank forms to bring</h3>${b||`<div class="os-row"><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`}</div>`})()}`}
   function feedHTML(F){const L=[];
     if(F.complete.length||F.part.length)L.push(`Scenes completed: <b>${e(F.complete.join(', ')||'none')}</b>${F.part.length?` (${e(F.part.join(', '))} in progress)`:''}`);
     L.push(`Setups: <b>${F.setups}</b>${F.plannedSetups?` of ${F.plannedSetups} planned`:''} · Takes <b>${F.takes}</b>, circled <b>${F.circled}</b>`);
@@ -203,7 +203,7 @@
     if(F.first!=null)L.push(`First take <b>${e(clk(F.first))}</b>`);
     if(F.loss.length)L.push(`Loss &amp; damage: <b>${plural(F.loss.length,'item')}</b>`);
     return L.map(x=>`<div class="os-fd">${x}</div>`).join('')}
-  function missing(d,o,F){const out=[];
+  function missing(d,o,F){const out=[];try{if(window.GroveClear)out.push(...GroveClear.missing(d))}catch(x){}
     for(const f of sound(d,o).files)if(f.type==='RT'&&!String(f.f||'').trim())out.push(`Room tone · ${String(f.desc||'').replace(/^Room tone · /,'')}`);
     for(const n of locsOf(d)){const x=o.loc[n];if(x&&(x.rooms||[]).length&&(x.rooms||[]).some(r=>r.b||r.bp)&&!(x.rooms||[]).some(r=>r.a||r.ap))out.push(`Location Condition · after walkthrough, ${n}`);
       const l=LOCS[n]||{};if(l.rel&&l.rel!=='Signed')out.push(`Location release · ${n} (${l.rel})`)}

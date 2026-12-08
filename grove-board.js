@@ -11,14 +11,15 @@
   const TOOLNAV={
     sched:[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Share',['Print & Reports']],['Design',['Strip Colors','Layouts']]],
     seq:[['Shots',['Shot List','Lighting Plan','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]],
-    people:[['People',['Roster','Contact List']]],
+    people:[['People',['Roster','Contact List','Info Forms']]],
+    clear:[['Clearances & Releases',['Releases','Clearances','Forms','SAG-AFTRA']]],
     loc:[['Locations',['Shooting Locations','Set Operations']]],
     call:[['Plan',['Days','Reminders','Travel']],['Sheets',['Sheet Layout','Sent Versions']]],
     onset:[['Today',["The Day's Packet"]],['Department Reports',['Continuity','Camera Reports','Sound Report','Equipment Checklist',"Script Supervisor's Log"]],['Production',['Purchases & Receipts','Location Condition','Skins','Contacts & Emergency','Incident Reports']],['Setup',['Paperwork Setup']]],
     dpr:[['Reports',['Daily Reports','Script Progress']]],
     needs:[['Production & Set Needs',['Needs','By Day','To Do','Returns','Gear']]],
     budget:[['Budget & Books',['Budget']]]};
-  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",dpr:'Daily Reports',budget:'Budget',needs:'Needs'};
+  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
   function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];
@@ -141,7 +142,7 @@
   goHome=function(){if(window.GroveShell)GroveShell.home();else leave()};
   {const _go=go;go=function(p){_go(p);remember()}}
   // the side menu shows only this tool's pages
-  {const _r=render;render=function(){if(TOOL){NAV.length=0;TOOLNAV[TOOL].forEach(x=>NAV.push(x))}_r();if(window.GroveShell&&PROD)GroveShell.toolChrome()}}
+  {const _r=render;render=function(){if(TOOL){NAV.length=0;TOOLNAV[TOOL].forEach(x=>NAV.push(TOOL==='clear'&&window.GroveClear?[x[0],x[1].filter(p=>GroveClear.pageOn(p))]:x))}_r();if(window.GroveShell&&PROD)GroveShell.toolChrome()}}
 
   // open one of the two tools on an open production
   function show(h,tool,pg){const same=H===h&&PROD;H=h;TOOL=tool;

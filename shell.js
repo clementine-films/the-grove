@@ -142,6 +142,7 @@
     if(t.id==='budget'){const r=H.sens&&H.sens('bb');return r&&r.setup&&r.setup.done?(r.setup.cap?'Cap '+Number(r.setup.cap).toLocaleString('en-US',{style:'currency',currency:'USD'}):'Budget started'):'Topsheet · accounts · detail'}
     if(t.id==='fin'){const f=window.GroveBBCash&&H.sens&&H.sens('bbf');if(!f||!(f.src||[]).length)return 'Sources · pledged · received';let F;try{F=GroveBBCash.finFacts()}catch(x){return 'Sources · pledged · received'}const m=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});return `${m(F.pl)} pledged · ${m(F.got)} received`}
     if(t.id==='needs'){const n=H.all('nd').length;let due=0;try{due=window.GroveNeeds?GroveNeeds.due():0}catch(x){}return n?`${n} need${n===1?'':'s'}${due?` · ${due} due this week`:''}`:'Props · wardrobe · set · gear'}
+    if(t.id==='clear'){let s='';try{s=window.GroveClear?GroveClear.tile():''}catch(x){}return s||'Releases · clearances · forms'}
     if(t.id==='dpr'){const nd=H.all('day').length,n=H.all('dpr').length;return nd?(n?`${n} of ${nd} days reported`:'No DPRs yet'):'Daily production reports'}
     if(t.id==='call'){const nd=H.all('day').length,ns=H.all('cs').filter(r=>r.d&&Object.keys(r.d.sent||{}).length).length;return nd?(ns?`${ns} of ${nd} days sent`:`${nd} shoot day${nd===1?'':'s'} · none sent yet`):'Call sheets'}return ''}
   function tile(t){if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';if(!t.live)return `<div class="gtile soon">${e(t.name)}<div class="s">Coming</div></div>`;

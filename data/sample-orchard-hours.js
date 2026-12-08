@@ -204,6 +204,15 @@
       const sch=(window.GroveNYUGear||[])[0];const items=[];if(sch)for(const d in sch.depts)sch.depts[d].forEach((it,i)=>items.push(Object.assign({id:'sg'+d[0]+i,dept:d},it)));
       GroveNeeds.seed(h,{needs,cfg:{lead:{'Props':[P(17)],'Set Dressing':[P(16)],'Wardrobe':[P(18)],'Hair & Makeup':[P(19)],'Expendables':[P(5)],'Set Operations':[P(5)],'Craft Service & Catering':[P(1)],'Vehicles':[P(1)]},ign:{},gign:{},drop:[{id:'dr1',for:'Test shoot',item:'Sony FS7 M2 camera kit',out:D(-12),back:D(-10),done:true}],
         school:{id:sch.id,sheets:sch.sheets,tot:sch.tot,items,out:D(-5),back:D(4),who:P(1),got:D(-5),ret:''}}})}
+    if(window.GroveClear){const P=n=>'pp~o'+n,D=n=>dayIso(t0,n);const rel=[{id:'clr~pp~c1',st:3,by:'Email',on:D(-9),so:D(-7),kept:'Paper original · Producer',col:P(5)},{id:'clr~pp~c2',st:3,by:'Email',on:D(-9),so:D(-6),kept:'Paper original · Producer',col:P(5)},{id:'clr~pp~c3',st:2,by:'Email',on:D(-5),col:P(5)},
+        {id:'clr~bgs1',kind:'bg',n:'Ana Reyes',as:'Customer',days:'5',st:2,by:'Email',on:D(-2),at:1},{id:'clr~bgs2',kind:'bg',n:'Milo Reyes',as:'Customer',days:'5',minor:true,st:2,by:'Email',on:D(-2),at:2}];
+      for(let i=1;i<=21;i++)if(i!==9&&i!==21)rel.push({id:'clr~dm~'+P(i),kind:'deal',st:3,on:D(-12),so:D(-10)});rel.push({id:'clr~dm~'+P(9),kind:'deal',st:2,on:D(-12)});
+      const I=(id,n,kind,plan,st,sc,own,x)=>Object.assign({id:'clc~s'+id,n,kind,plan,st,sc,own:P(own),at:id},x||{});
+      GroveClear.seed(h,{rel,items:[I(1,'Radio song in the kitchen','Music','License',2,'10',1,{holder:'[PUBLISHER]',contact:'[NAME · EMAIL]',side2:'[LABEL · MASTER]',askedOn:D(-7),use:'Background · on the radio',len:'20 sec',where:'Festivals only',then:'Replace',with:'Original cue'}),
+        I(2,'June’s lullaby (hummed)','Music','Original',3,'6',3),I(3,'Feed bags in the barn','Brands & Logos','Replace',3,'8',16),I(4,'Coffee can label','Brands & Logos','Replace',3,'10',17),I(5,'Truck badge and plates','Brands & Logos','Keep out of frame',2,'12',7),
+        I(6,'Family photos, kitchen wall','Artwork & Photos','Permission',3,'3, 4, 10',16,{holder:'Dale H.',where:'All media'}),I(7,'Landscape painting, June’s room','Artwork & Photos','Remove',3,'6',16),
+        I(8,'Buyer’s company on the envelope','Names & Likenesses','Original',3,'3',17),I(9,'Farm stand’s own sign','Names & Likenesses','Permission',2,'5, 11',1,{holder:'Route 94 farm stand',where:'All media'}),I(10,'Sale papers','Printed & On Screen','Original',3,'6, 10',17)]})}
+    if(window.GroveInfo)GroveInfo.seed(h,{st:{'pp~c1':{st:3,on:dayIso(t0,-14),got:dayIso(t0,-12)},'pp~c2':{st:3,on:dayIso(t0,-14),got:dayIso(t0,-11)},'pp~c3':{st:2,on:dayIso(t0,-9)}}});
     await h.flush()}
 
   window.GroveSample={title:'Sample · Orchard Hours',make,_data:{SCENES,CAST,BOARD,PEOPLE,LOCS,lines,money}};
