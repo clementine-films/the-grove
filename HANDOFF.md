@@ -1136,3 +1136,4 @@ STILL TO BUILD (agreed, in this order)
 - **Names asked in the page** (`GroveBB.ask`) — no browser prompts left.
 - Toolbar and stats are one band (`.bb-one`). Expenses: "Needs attention"; ledger rows are plain text, click a row to edit; only problem tags; tag colors are three (problem red, done green, neutral slate). Financing: Type column, aligned figures, + Source in the table, Deferrals with headings, In-kind card removed.
 - STILL OPEN: Arsh to confirm the `unsure` Koster codes; definitions cover categories and ~90 accounts plus common patterns, not all 562.
+- ⌘C / ⌘V on the Budget tab: with the cursor in a line and no text selected, ⌘C copies that line (a person or group brings its lines); with nothing focused it copies the whole account (or the highlighted account at category level). ⌘V pastes into the open or highlighted account when no field is focused. Inside a field with text selected, both stay ordinary text copy and paste.

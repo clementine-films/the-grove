@@ -592,6 +592,16 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();selI=Math.max(0,Math.min(R.length-1,selI+(ev.key==='ArrowDown'?1:-1)));markSel()}
     else if(ev.key==='Enter'&&R[selI]){ev.preventDefault();const a=R[selI].querySelector('a[onclick]');selI=0;a.click();setTimeout(markSel,30)}});
   window.GroveBB=api;
+  // ---------- ⌘C / ⌘V: a line (with its person or group), or a whole account's lines
+  let clip=null;const rowSrc=(rows,id)=>{const i=rows.findIndex(r=>r.id===id);if(i<0)return [];const r=rows[i];let src=[r];if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group'){for(let j=i+1;j<rows.length&&rows[j].k==='line'&&!rows[j].pr;j++)src.push(rows[j])}return src};
+  const selAcct=()=>{const R=navRows();const r=R[selI];const m=r&&/^\+?\s*(\d{4})/.exec(r.innerText.trim());return m&&acctOf(m[1])?m[1]:null};
+  document.addEventListener('keydown',ev=>{if(!window.GroveBoard||GroveBoard.tool()!=='budget'||tab!=='Budget'||!(ev.metaKey||ev.ctrlKey)||ev.shiftKey||ev.altKey)return;const k=ev.key.toLowerCase();if(k!=='c'&&k!=='v')return;
+    const t=ev.target,typing=t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName);if(document.querySelector('.bb-ask'))return;
+    if(k==='c'){if(typing&&t.tagName!=='SELECT'&&t.selectionStart!==t.selectionEnd)return;if(!typing&&String(window.getSelection()||'').trim())return;const L=LN();
+      if(lvl==='acct'){const id=typing&&t.dataset.k?t.dataset.k.split('.')[0]:null;const src=id?rowSrc(L.A[curA]||[],id):(L.A[curA]||[]);if(!src.length)return;clip=clone(src);toast(id?(src.length>1?`Copied ${src.length} lines`:'Copied line'):`Copied ${src.length} lines from ${curA}`)}
+      else if(lvl==='cat'){const a=selAcct();if(!a||!(L.A[a]||[]).length)return;clip=clone(L.A[a]);toast(`Copied ${clip.length} lines from ${a}`)}
+      return}
+    if(typing||!clip||!canEdit()||locked())return;const to=lvl==='acct'?curA:lvl==='cat'?selAcct():null;if(!to)return;ev.preventDefault();copyRows(clip,to)});
   // ---------- globals picker: start typing a name or code in Amount, X or Rate
   let gp=null;const gpOff=()=>{if(gp){gp.remove();gp=null}};
   document.addEventListener('input',ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.k||!/\.(a|x|r)$/.test(t.dataset.k)||!t.closest('.bb-t')||tab!=='Budget'){return}
