@@ -36,7 +36,7 @@
     ['Meals & Transport',[['FED','People fed / day','CREW + PRIN + DAYP + BG + STAND',null,null,'People'],['VEH','Vehicles',null,'Call Sheets',null,'Vehicles'],['VAND','Van days',null,null,null,'Days']]],
     ['Rentals',[['RW','Rental weeks','ROUNDUP(SW)',null,null,'Weeks'],['RBD','Billing days / week',null,null,3,'Days'],['RWE','Billing days / weekend',null,null,1,'Days']]]];
   const SPEC=[
-    ['SAG','SAG-AFTRA',[['PH','P&H %',null,'Rules'],['HOLD','Hold days'],['FITD','Fitting days'],['REHD','Rehearsal days']]],
+    ['SAG','SAG-AFTRA',[['HOLD','Hold days'],['FITD','Fitting days'],['REHD','Rehearsal days']]],
     ['NY','New York · NYC',[['MINW','NYC minimum wage',null,'Rules'],['STAX','Sales tax %',null,'Rules'],['MILE','IRS mileage',null,'Rules'],['TOLL','Toll & congestion days']]],
     ['NYU','NYU',[['CAGE','Cage pickup & return days']]],
     ['TRAVEL','Distant Location',[['TRAV','Travelers'],['PDD','Per diem days'],['HOTN','Hotel nights','TRAV × PDD']]]];
@@ -79,8 +79,10 @@
   const isLabor=ac=>!!(ac&&(ac.labor||ac.person));
 
   // ---------- globals: values and expressions
-  function gDefs(){const b=BB();const L=GL.map(([g,rows])=>({g,rows,spec:null}));const cg=Object.entries(b.cg||{});if(cg.length)L.push({g:'Custom',rows:cg.map(([c,o])=>[c,o.name||c,null,null,null,o.unit||'']),spec:null});
-    for(const [k,n,rows] of SPEC)if(specOn(k))L.push({g:n,rows,spec:k});return L}
+  function gDefs(){const b=BB();const gn=b.gn||{};const nm=r=>gn[r[0]]?[r[0],gn[r[0]]].concat(r.slice(2)):r;const L=GL.map(([g,rows])=>({g,rows:rows.map(nm),spec:null}));const late=[];
+    for(const [k,n,rows] of SPEC)if(specOn(k))late.push({g:n,rows:rows.map(nm),spec:k});
+    for(const [c,o] of Object.entries(b.cg||{})){const cat=o.cat||'Custom';let grp=L.concat(late).find(x=>x.g===cat);if(!grp){grp={g:cat,rows:[],spec:null,custom:true};L.push(grp)}grp.rows.push([c,o.name||c,o.f||null,null,null,o.unit||'',true])}
+    return L.concat(late)}
   function specOn(k){const s=BB().setup.spec||{};if(k in s)return !!s[k];if(k==='SAG')return !!agreement();if(k==='NY')return inNY();if(k==='NYU')return school()==='NYU';if(k==='TRAVEL')return !!S0().travel;return false}
   function rate(id,year){const r=RATES&&RATES.rates.find(x=>x.id===id);if(!r)return null;const ov=(BB().fr[id]||{})[year];
     if(r.byYear){const o=Object.assign({},r.byYear[year]||{},ov||{});return {pct:o.pct!=null?o.pct:(r.byYear[year]?r.pct:null),cutoff:r.noCutoff?null:o.cutoff,v:o.v,review:o.review&&!ov}}
@@ -93,6 +95,7 @@
     if(b.g.MILE==null){const m=rate('irs-mileage',y);if(m&&m.v!=null)g.MILE=m.v}
     if(b.g.PH==null){const a=agreement();const A=SAG&&a&&SAG.agreements[a];if(A&&A.ph)g.PH=A.ph.performers_pct}
     if(b.g.PAW==null&&g.MINW!=null)g.PAW=g.MINW;
+    const cgs=Object.entries(b.cg||{}).filter(([,o])=>o.f);for(let p=0;p<3&&cgs.length;p++)for(const [c,o] of cgs){const v=ev(o.f,g);if(v!=null)g[c]=Math.round(v*10000)/10000}
     return g}
   const derived=new Set(['TSD','SW','RW','CREW','FED','HOTN']);
   // a cell: a number, a global code, or a small expression of both (SD + PICK, RW * 2)
@@ -100,7 +103,7 @@
   const isFx=v=>v!=null&&typeof v!=='number'&&String(v).trim()!==''&&!/^[$\d.,\s-]+$/.test(String(v).trim());
   const fxShow=(f,n)=>n==null?'':f==='r'?money(n):String(Math.round(n*100)/100);
   function ev(v,g){if(v==null)return null;const s=String(v).trim();if(s==='')return null;const n=num(s);if(n!=null&&/^[$\d.,\s-]+$/.test(s))return n;
-    const toks=s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').match(/[A-Z][A-Z0-9]*|\d+(?:\.\d+)?|[-+*/()]/g);if(!toks||toks.join('')!==s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/[\s$,]/g,''))return null;
+    const toks=s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').match(/[A-Z][A-Z0-9_]*|\d+(?:\.\d+)?|[-+*/()]/g);if(!toks||toks.join('')!==s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/[\s$,]/g,''))return null;
     let i=0;const P=()=>{let x=T();while(toks[i]==='+'||toks[i]==='-'){const o=toks[i++],y=T();x=o==='+'?x+y:x-y}return x},
       T=()=>{let x=F();while(toks[i]==='*'||toks[i]==='/'){const o=toks[i++],y=F();x=o==='*'?x*y:(y?x/y:0)}return x},
       F=()=>{const t=toks[i++];if(t==='('){const x=P();i++;return x}if(t==='-')return -F();if(/^\d/.test(t))return +t;if(t==='ROUNDUP'){i++;const x=P();i++;return Math.ceil(x)}return +(g[t]||0)};
@@ -234,7 +237,10 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   const phOf=ac=>{const p=(ac.phases||[]).concat(ac.extras||[]);return p.length?p:(ac.items||[]).map(x=>x.name)};
   const TAGPAL=['#3c4650','#bd5103','#2b3a67','#1f4e3d','#5b2a3c','#6b4f1d','#b00012','#5a3d8a'];
   const tagColor=t=>(BB().tagc||{})[t]||TAGC[t]||'#3c4650';
-  const tagDot=t=>`<span class="bb-ico"><i class="bb-tdot" style="background:${tagColor(t)}"></i><span class="tip">${e(String(t).charAt(0)+String(t).slice(1).toLowerCase())}</span></span>`;
+  const tagSvg=c=>`<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9z" fill="${c}" stroke="#111" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="#fff"/></svg>`;
+  const FX_ICON=`<svg width="15" height="15" viewBox="0 0 24 24" aria-label="Formula"><rect x="2.5" y="2.5" width="19" height="19" fill="#fff" stroke="#111" stroke-width="1.6"/><path d="M15.5 6.5c-2.6-.6-3.6.6-3.9 2.6l-1 8c-.3 1.9-1.300 2.700-3.100 2.200M8 11.500h7" fill="none" stroke="#111" stroke-width="1.800" stroke-linecap="round"/></svg>`;
+  const NOTE_ICON=`<svg width="15" height="15" viewBox="0 0 24 24" aria-label="Note"><path d="M4 3h12l4 4v14H4z" fill="#faf3e6" stroke="#111" stroke-width="1.6"/><path d="M8 10h8M8 14h8M8 18h5" stroke="#111" stroke-width="1.5"/></svg>`;
+  const tagDot=t=>`<span class="bb-ico">${tagSvg(tagColor(t))}<span class="tip">${e(String(t).charAt(0)+String(t).slice(1).toLowerCase())}</span></span>`;
   const tagHTML=t=>`<span class="bb-tag" style="background:${tagColor(t)}">${e(t)}</span>`;
 
   // ---------- vendors and their payment terms (agreed Dec 7). A line can name its vendor (vn) and when it pays (py).
@@ -330,7 +336,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
           <td class="n">${money(sum)}</td><td style="text-align:right;white-space:nowrap"><button class="bb-more" aria-label="More" onclick="GroveBB.pop('row:${r.id}',event)">⋯</button><button class="bb-more" style="visibility:visible" aria-label="${shut.has(r.id)?'Expand':'Collapse'}" onclick="GroveBB.shut('${r.id}')">${shut.has(r.id)?'▸':'▾'}</button>${menu&&menu.at==='row:'+r.id?menu.html:''}</td></tr>`;continue}
       if((r.pr&&shut.has(r.pr))||(R.grp&&shut.has(R.grp)))continue;
       const fi=R.br&&R.br.length?`<span class="bb-ico">${FR_ICON}<span class="tip">${R.br.map(([n,v])=>v==null?`${e(n)} <b>NEEDS REVIEW</b>`:`${e(n)} ${money(v)}`).join('<br>')}</span></span>`:'';
-      const ti2=view.notags?'':(r.tg||[]).map(tagDot).join('');const isHL=hl&&usesG(r,hl);
+      const fxs=['a','x','r'].map(f=>r[f]).filter(isFx);const ti2=(view.notags?'':(r.tg||[]).map(tagDot).join(''))+(fxs.length?`<span class="bb-ico">${FX_ICON}<span class="tip">${fxs.map(v=>e(String(v).replace(/\*/g,' × ').replace(/\//g,' ÷ '))).join('<br>')}</span></span>`:'')+(r.note?`<span class="bb-ico">${NOTE_ICON}<span class="tip">${e(r.note)}</span></span>`:'');const isHL=hl&&usesG(r,hl);
       h+=`<tr class="${isHL?'bb-hl':''}" ondblclick="if(!event.target.closest('.bb-pop'))GroveBB.pop('row:${r.id}',event)"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td style="white-space:nowrap"><span style="display:inline-flex;gap:5px;align-items:center">${fi}${ti2}</span></td>
         <td class="desc"><span style="display:flex;align-items:center">${inp(r,'d',r.d,'','Description')}${r.vn&&!r.py&&!vendTerms(r.vn)?`<span class="bb-tag" style="background:#b00012" title="${e(r.vn)} · payment terms not known yet, so it pays at booking">TERMS?</span>`:''}</span></td>
         <td style="width:70px">${inp(r,'a',r.a,'n',r.u==='%'?'%':'1')}</td><td style="width:84px"><select class="bb-ci bb-usel" data-k="${r.id}.u" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','u',this.value,1)">${unitOpts(r.u)}</select></td>
@@ -374,7 +380,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       for(const {g:grp,rows,spec} of gDefs()){if(spec&&first){h+=`<div class="sl bb-lbl">Production Specifics</div>`;first=false}
         const R=rows.filter(([c,n])=>!q||(c+' '+n).toLowerCase().includes(q));if(!R.length)continue;const summ=gSum(grp,g);
         h+=`<details ${q||open.has(grp)?'open':''} ontoggle="GroveBB.gopen('${e(grp)}',this.open)"><summary><span class="car">${q||open.has(grp)?'▾':'▸'}</span><b>${e(grp)}</b><span class="c">${e(summ)}</span></summary><table><colgroup><col style="width:52px"><col><col style="width:88px"><col style="width:64px"></colgroup>`+
-          R.map(([c,n,f,s])=>{const isD=derived.has(c);const v=g[c];return `<tr class="${hl===c?'on':''}"><td class="cd" style="width:52px" onclick="GroveBB.hl('${c}')" title="Show the lines that use ${c}">${c}</td><td>${e(n)}</td><td class="bb-f">${f?e(f):s?`<span class="bb-src">${e(s.toUpperCase())}</span>`:''}</td><td style="text-align:right">${isD?`<b>${v==null?'':+v}</b>`:`<input class="bb-fld" data-k="g.${c}" value="${b.g[c]!=null?e(b.g[c]):v!=null?e(v):''}" ${ed?'':'disabled'} oninput="GroveBB.gset('${c}',this.value)">`}</td></tr>`}).join('')+`</table></details>`}}
+          R.map(([c,n,f,s])=>{const isD=derived.has(c)||!!((b.cg||{})[c]||{}).f;const v=g[c];return `<tr class="${hl===c?'on':''}"><td class="cd" style="width:52px" onclick="GroveBB.hl('${c}')" title="Show the lines that use ${c}">${c}</td><td>${e(n)}</td><td class="bb-f">${f?e(f):s?`<span class="bb-src">${e(s.toUpperCase())}</span>`:''}</td><td style="text-align:right">${isD?`<b>${v==null?'':+v}</b>`:`<input class="bb-fld" data-k="g.${c}" value="${b.g[c]!=null?e(b.g[c]):v!=null?e(v):''}" ${ed?'':'disabled'} oninput="GroveBB.gset('${c}',this.value)">`}</td></tr>`}).join('')+`</table></details>`}}
     else{const y=payYear();h+=`<div class="sl"><span class="bb-lbl">Pay year</span> <input class="bb-fld" style="width:70px" data-k="py" value="${y}" ${ed?'':'disabled'} onchange="GroveBB.py(this.value)"></div>`;
       for(const r of (RATES?RATES.rates:[]).filter(r=>r.kind==='fringe'&&(!q||r.name.toLowerCase().includes(q)))){const v=rate(r.id,y)||{};
         h+=`<details open><summary><span class="car">▾</span><b>${e(r.name)}</b><span class="c">${v.review?'<span class="bb-badge">REVIEW</span>':''}</span></summary><table><tr><td>Rate %</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.pct" value="${v.pct??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','pct',this.value)"></td></tr>${r.noCutoff?'':`<tr><td>Cutoff ${y}</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.cutoff" value="${v.cutoff??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','cutoff',this.value)"></td></tr>`}</table></details>`}
@@ -446,7 +452,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     else if(k==='showcat')popAt('showcat',`<div class="lst">${Object.values(C).filter(c=>!catInUse(c.code,C,L)).map(c=>`<button class="it" onclick="GroveBB.show('cat','${c.code}')"><b>${c.code}</b> ${e(c.name)}</button>`).join('')}</div>`);
     else if(k==='showacct')popAt('showacct',`<div class="lst">${Object.values(C[cur].acc).filter(a=>!inUse(a.code,L,a)).map(a=>`<button class="it" onclick="GroveBB.show('acct','${a.code}')"><b>${a.code}</b> ${e(a.name)}</button>`).join('')}</div>`);
     else if(k.startsWith('row:')){const id=k.slice(4);const r=(L.A[curA]||[]).find(x=>x.id===id);if(!r)return;const tg=r.tg||[];
-      popAt(k,`<h4>${e(r.d||'Item')}</h4><div class="bb-lbl">Tags</div>${['DEFERRED','SAG-AFTRA','OUTSIDE CREW','IN-KIND'].concat((b.tags||[])).map(t=>`<label><input type="checkbox" ${tg.includes(t)?'checked':''} onchange="GroveBB.tag('${id}',${e(JSON.stringify(t))},this.checked)"><span>${e(t.charAt(0)+t.slice(1).toLowerCase())}</span><button class="bb-tdot" style="margin-left:auto;cursor:pointer;background:${tagColor(t)}" aria-label="Color" onclick="event.preventDefault();event.stopPropagation();GroveBB.tagc(${e(JSON.stringify(t))})"></button></label>`).join('')}
+      popAt(k,`<h4>${e(r.d||'Item')}</h4><div class="bb-lbl">Tags</div>${['DEFERRED','SAG-AFTRA','OUTSIDE CREW','IN-KIND'].concat((b.tags||[])).map(t=>`<label><input type="checkbox" ${tg.includes(t)?'checked':''} onchange="GroveBB.tag('${id}',${e(JSON.stringify(t))},this.checked)"><span>${e(t.charAt(0)+t.slice(1).toLowerCase())}</span><button style="margin-left:auto;cursor:pointer;border:0;background:none;padding:0;line-height:0" aria-label="Color" onclick="event.preventDefault();event.stopPropagation();GroveBB.tagc(${e(JSON.stringify(t))})">${tagSvg(tagColor(t))}</button></label>`).join('')}
         <input class="bb-fld" style="width:100%" placeholder="New tag" onkeydown="if(event.key==='Enter'){GroveBB.tag('${id}',this.value.toUpperCase(),true,1)}">
         ${r.k!=='group'?`<div class="bb-lbl" style="margin-top:8px">Fringes</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','f',this.value,1)"><option value="">${r.k==='line'&&r.pr?'Same as person':'None'}</option>${pkgs().map(p=>`<option value="${p.id}" ${r.f===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</select>`:''}
         ${r.k==='line'?`<div class="bb-lbl" style="margin-top:8px">Vendor</div><input class="bb-fld" style="width:100%" list="bbVendL" value="${e(r.vn||'')}" placeholder="None" onchange="GroveBB.cell('${id}','vn',this.value.trim(),1)"><datalist id="bbVendL">${vendorNames().map(v=>`<option value="${e(v)}">`).join('')}</datalist>
