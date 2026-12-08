@@ -19,7 +19,7 @@
   let ITEMS=null,RATES=null,SAG=null,loading=null;
   function load(){if(loading)return loading;loading=Promise.all(['data/budget-items.json','data/budget-rates.json','data/sag-aftra-rates-2026.json'].map(u=>fetch(u).then(r=>r.json()).catch(()=>null)))
     .then(([a,b,c])=>{ITEMS=a;RATES=b;SAG=c;render2()});return loading}
-  const GROUPS=[['atl','ABOVE THE LINE',1100,1999],['prod','PRODUCTION',2000,3999],['post','POST PRODUCTION',4000,4999],['other','OTHER COSTS',5000,9999]];
+  const GROUPS=[['atl','ABOVE THE LINE',1100,1999],['prod','PRODUCTION',2000,4999],['post','POST PRODUCTION',5000,5999],['other','OTHER COSTS',6000,9999]];
   const grpOf=c=>GROUPS.find(g=>+c>=g[2]&&+c<=g[3])||GROUPS[3];
   const THEMES=['#3c4650','#bd5103','#1f4e3d','#5b2a3c','#2b3a67','#6b4f1d'];
   const AGS=[['MICRO','Micro-Budget'],['STUDENT','Student Film'],['SPA','Short Project'],['UPA','Ultra Low Budget'],['MPA','Moderate Low Budget'],['LBA','Low Budget']];
@@ -46,7 +46,7 @@
   try{view=JSON.parse(localStorage.getItem('g.bbview')||'{}')}catch(x){}
   const bbRaw=()=>{const h=H();return h&&h.sens('bb')};
   function BB(){const b=Object.assign({setup:{},chart:{cats:{},accts:{}},g:{},fr:{},items:{},vers:[{id:'v1',name:'Prelim v1',at:Date.now()}],cv:'v1',tier:{},cont:10,tags:[]},clone(bbRaw()||{}));
-    b.chart=Object.assign({cats:{},accts:{}},b.chart||{});return b}
+    b.chart=Object.assign({cats:{},accts:{}},b.chart||{});const raw=bbRaw();b.kv=raw?raw.kv:1;return b}
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['budget'])&&h.sensCan('money','e')};
   function saveBB(b){const h=H();if(!h||!canEdit())return false;h.sensPut('bb','money',b);return true}
   function mutBB(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}const b=BB();if(fn(b)===false)return;saveBB(b);keep?render2():rerender()}
@@ -66,11 +66,11 @@
   function payDate(){const f=S0().first;return f&&/\d{4}-\d\d-\d\d/.test(f)?f:payYear()+'-01-01'}
 
   // ---------- chart (built-in + this production's changes)
-  function chart(){const b=BB(),C={};if(!ITEMS)return C;const nyu=school()==='NYU';const minors=(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}})();
+  function chart(){const b=BB(),C={};if(!ITEMS)return C;const SET=new Set((ITEMS.sets||{})[b.setup.type]||[]);const nyu=school()==='NYU';const minors=(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}})();
     for(const [c,cat] of Object.entries(ITEMS.categories)){const oc=b.chart.cats[c]||{};if(oc.del)continue;C[c]={code:c,name:oc.name||cat.name,hide:!!oc.hide,show:!!oc.show,acc:{}};
       for(const [a,ac] of Object.entries(cat.accounts)){const oa=b.chart.accts[a]||{};if(oa.del)continue;
         if(ac.hide==='NYU'&&nyu&&!oa.show)continue;if(ac.show==='minors'&&!minors&&!oa.show)continue;
-        C[c].acc[a]=Object.assign({},ac,{code:a,cat:c,name:oa.name||ac.name,hide:!!oa.hide,show:!!oa.show})}}
+        C[c].acc[a]=Object.assign({},ac,{code:a,cat:c,name:oa.name||ac.name,hide:!!oa.hide,show:!!oa.show,on:SET.has(a)&&oa.show!==false})}}
     for(const [c,oc] of Object.entries(b.chart.cats))if(!C[c]&&!oc.del&&oc.added)C[c]={code:c,name:oc.name||'New category',hide:!!oc.hide,show:true,acc:{},added:true};
     for(const [a,oa] of Object.entries(b.chart.accts))if(oa.added&&!oa.del&&C[oa.cat]&&!C[oa.cat].acc[a])C[oa.cat].acc[a]={code:a,cat:oa.cat,name:oa.name||'New account',items:[],added:true,show:true};
     const sortK=o=>Object.fromEntries(Object.entries(o).sort((x,y)=>+x[0]-+y[0]));
@@ -139,7 +139,7 @@
     const gt={};for(const [k,,lo,hi] of GROUPS)gt[k]=Object.keys(out.cat).filter(c=>+c>=lo&&+c<=hi).reduce((s,c)=>s+out.cat[c].t,0);
     out.grp=gt;out.atl=gt.atl;out.btl=gt.prod+gt.post+gt.other;out.ab=out.atl+out.btl;const b=b0||BB();out.contPct=+b.cont||0;out.cont=Math.round(out.ab*out.contPct)/100;out.cc=(b.cc||[]).filter(x=>x.on!==false&&+x.pct).map(x=>({name:x.name,pct:+x.pct,amt:Math.round(out.ab*x.pct)/100}));out.total=out.ab+out.cont+out.cc.reduce((s,x)=>s+x.amt,0);return out}
   function sub(r,g){const R=ev(r.r,g);if(R==null)return null;const A=r.a===''||r.a==null?1:ev(r.a,g),X=r.x===''||r.x==null?1:ev(r.x,g);return Math.round((A||0)*(X||0)*R*100)/100}
-  const inUse=(a,L,x)=>(L.A[a]||[]).length>0||x.show;
+  const inUse=(a,L,x)=>(L.A[a]||[]).length>0||x.show||x.on;
   function catInUse(c,C,L){return C[c].show||Object.values(C[c].acc).some(x=>inUse(x.code,L,x))}
 
   // ---------- css
@@ -266,7 +266,25 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   const PARTS={};
   window.GroveBBMore={reg(t,o){PARTS[t]=o},tabs(){return Object.keys(PARTS)},page(t){const p=PARTS[t];return p?p.html():null},get solver(){return !!PARTS.Analysis},part:t=>PARTS[t]};
   function rerender(){if(typeof render==='function')render()}
-  function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;const m=document.getElementById('main');if(!m)return;
+  // ---------- Koster chart: old account codes → Koster's, once per production
+  const K=a=>(ITEMS&&ITEMS.remap&&ITEMS.remap[a])||a;let INV=null;
+  function oldOf(n){n=String(n);if(!ITEMS||!ITEMS.remap)return n;if(!INV){INV={};for(const o in ITEMS.remap)if(!INV[ITEMS.remap[o]])INV[ITEMS.remap[o]]=o}if(INV[n])return INV[n];const c=String(Math.floor(+n/100)*100);const oc=(ITEMS.catOld||{})[c];return oc?String(+oc+98):n}
+  function migrate(){const h=H();if(!h||!ITEMS||!ITEMS.remap)return;const raw=bbRaw();if(!raw||raw.kv===1||!canEdit())return;const M=ITEMS.remap;const catOf=a=>String(Math.floor(+a/100)*100);
+    const CM={};for(const o in M){const oc=catOf(o),nc=catOf(M[o]);(CM[oc]=CM[oc]||{})[nc]=((CM[oc]||{})[nc]||0)+1}const CK=c=>{const m=CM[c];return m?Object.keys(m).sort((x,y)=>m[y]-m[x])[0]:c};
+    const km=(o,f)=>{const n={};for(const k in o||{}){const nk=f(k);if(Array.isArray(n[nk])&&Array.isArray(o[k]))n[nk]=n[nk].concat(o[k]);else if(!(nk in n))n[nk]=o[k]}return n};
+    const b=clone(raw);b.tier=km(b.tier,k=>M[k]||(+k%100===0?CK(k):k));b.items=km(b.items,K);b.rng=km(b.rng,K);
+    const built=new Set();for(const c in ITEMS.categories)for(const a in ITEMS.categories[c].accounts)built.add(a);
+    {const A={};for(const a in (b.chart||{}).accts||{}){const o=b.chart.accts[a];if(o.added){const nc=CK(o.cat);let code=a;if(built.has(code)||catOf(code)!==nc){code=String(+nc+60);while(built.has(code)||A[code])code=String(+code+1)}A[code]=Object.assign({},o,{cat:nc});M[a]=M[a]||code}else A[K(a)]=o}
+      const Cc={};for(const c in (b.chart||{}).cats||{}){const o=b.chart.cats[c];Cc[o.added?c:CK(c)]=o}b.chart={cats:Cc,accts:A}}
+    if(b.setup&&b.setup.dep&&b.setup.done)delete b.setup.dep;if(b.pr&&b.pr.deps)b.pr.deps=[...new Set(b.pr.deps.map(CK))];if(b.pr&&b.pr.sel)b.pr.sel=b.pr.sel.filter(k=>k!=='narr');
+    for(const s of b.scen||[])for(const l of s.levers||[])if(l.a)l.a=K(l.a);
+    for(const v of b.vers||[]){const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;const LL=clone(L);LL.A=km(LL.A,K);h.sensPut('bbl~'+v.id,'money',LL)}
+    const fix=(id,fn)=>{const o=h.sens(id);if(!o)return;const c=clone(o);fn(c);h.sensPut(id,'money',c)};
+    fix('bbx',x=>{for(const r of x.ex||[])if(r.acct)r.acct=K(String(r.acct));for(const r of x.vp||[])if(r.acct)r.acct=K(String(r.acct));for(const k in x.dpr||{})if(x.dpr[k].acct)x.dpr[k].acct=K(String(x.dpr[k].acct))});
+    fix('bbc',c=>{c.tc=km(c.tc,K);for(const d of c.draws||[])if(d.to)d.to=K(String(d.to));delete c.snaps});
+    fix('bbcf',c=>{c.t=km(c.t,K)});fix('bbf',f=>{for(const s of f.src||[])if(s.acct)s.acct=K(String(s.acct))});
+    b.kv=1;h.sensPut('bb','money',b)}
+  function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m)return;
     const a=document.activeElement,k=a&&a.dataset&&a.dataset.k,pos=a&&a.selectionStart;
     m.innerHTML=pageHTML();
     if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){el.focus();if(el.dataset.f!=null)el.value=el.dataset.f;try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(x){}}}}
@@ -401,7 +419,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   // ---------- first open (34): optional; skip opens a blank budget on her chart
   function firstHTML(){const b=BB(),s=b.setup,g=G(),ed=canEdit();const X=calc();const ty=s.type||(school()?'student':'');
     const hasSched=typeof DAYS!=='undefined'&&Object.keys(S||{}).length&&Object.keys(DAYS||{}).length;const sc=hasSched?schedFacts():null;
-    const C=chart();const deps=Object.values(C).filter(c=>Object.values(c.acc).some(isLabor)||['3400'].includes(c.code));const D=s.dep||{};
+    const C=chart();const deps=Object.values(C).filter(c=>Object.values(c.acc).some(isLabor)||['3500'].includes(c.code));const D=s.dep||{};
     const typeB=(k,t,sub)=>`<button class="${ty===k?'on':''}" onclick="GroveBB.fo('type','${k}')" ${ed?'':'disabled'}><b>${t}</b>${sub}</button>`;
     const nP=Object.values(D).reduce((a,d)=>a+Object.values(d.r||{}).reduce((x,r)=>x+(+r.p||0),0),0),nU=Object.values(D).reduce((a,d)=>a+Object.values(d.r||{}).reduce((x,r)=>x+(+r.u||0),0),0);
     return `<div class="bb-bar"><h1 class="bb-h1">Set up the budget</h1><div class="r"><button class="bb-btn" onclick="GroveBB.fo('skip')" ${ed?'':'disabled'}>Skip · blank budget</button></div></div><div class="bb-fo"><div>
@@ -423,10 +441,10 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         ${deps.map(c=>{const d=D[c.code]||{};const roles=Object.values(c.acc).filter(isLabor).slice(0,6);const tier=b.tier[c.code]||defTier(c.code);
           return `<div class="bb-dep"><div class="t"><b>${c.code}</b><b>${e(c.name)}</b><button class="bb-tier ${tier}" onclick="GroveBB.tier('${c.code}')" ${ed?'':'disabled'}>${tier.toUpperCase()}</button></div>
             ${roles.length?`<table><tr><th></th><th>Paid</th><th>Unpaid</th></tr>${roles.map(r=>{const v=(d.r||{})[r.code]||{};return `<tr><td>${e(r.name)}</td><td><input class="bb-fld" data-k="dp.${r.code}.p" value="${v.p||''}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','${r.code}','p',this.value)"></td><td><input class="bb-fld" data-k="dp.${r.code}.u" value="${v.u||''}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','${r.code}','u',this.value)"></td></tr>`}).join('')}</table>`:''}
-            ${c.code==='1400'?'':`<label class="bb-f" style="display:flex;gap:8px;align-items:center">Allow<input class="bb-fld" style="width:110px" data-k="dp.${c.code}.allow" placeholder="Unpriced" value="${e(d.allow??'')}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','','allow',this.value)"></label>`}</div>`}).join('')}</div></div></details></div>
+            ${c.code==='1600'?'':`<label class="bb-f" style="display:flex;gap:8px;align-items:center">Allow<input class="bb-fld" style="width:110px" data-k="dp.${c.code}.allow" placeholder="Unpriced" value="${e(d.allow??'')}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','','allow',this.value)"></label>`}</div>`}).join('')}</div></div></details></div>
       <aside class="bb-aside"><span class="bb-lbl">First estimate</span><span class="big">${money(firstEst(X))}</span>${num(s.cap)!=null?`<div class="ln"><span>Cap</span><b>${money(num(s.cap))}</b></div>`:''}<div class="ln"><span>Contingency</span><b>${pctS(b.cont)}</b></div>
         <button class="bb-btn o" onclick="GroveBB.fo('start')" ${ed?'':'disabled'}>Start budgeting</button></aside></div>`}
-  function defTier(c){return ['1400','2600','2900','3400'].includes(c)?'Protect':'Flex'}
+  function defTier(c){return ['1600','2600','2900','3500'].includes(c)?'Protect':'Flex'}
   function firstEst(X){const b=BB(),D=b.setup.dep||{};let t=0;for(const c in D)t+=num(D[c].allow)||0;return Math.round(t*(1+(+b.cont||0)/100)*100)/100}
   function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVE:0,PRIN:0};try{const E=window._E||evaluate(BOARD);const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
       for(const d of days){const st=E.L[d].rows.filter(r=>r.t==='STRIP').map(r=>S[r.sc]).filter(Boolean);if(st.some(s=>/NIGHT/i.test(s.dn||'')))o.NIGHT++;if(st.some(s=>/EXT/i.test(s.ie||'')))o.EXT++;
@@ -547,7 +565,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     dep(c,role,f,v){const b=BB();const D=b.setup.dep=b.setup.dep||{};const d=D[c]=D[c]||{r:{}};if(f==='allow'){const n=num(v);if(String(v).trim()==='')delete d.allow;else if(n!=null)d.allow=n}else{d.r[role]=Object.assign({},d.r[role]||{},{[f]:Math.max(0,parseInt(v)||0)})}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
-    BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
+    K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
     get tab_(){return tab},go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   let selI=-1;
   function navRows(){return [...document.querySelectorAll('.bb-nav tbody tr')].filter(r=>r.querySelector('a[onclick]'))}

@@ -13,8 +13,8 @@
   const e=t=>B().e(t),money=n=>B().money(n),num=v=>B().num(v);
   const clone=o=>JSON.parse(JSON.stringify(o)),r2=n=>Math.round(n*100)/100;
   // starting tiers: cast, camera, sound, locations and feeding the crew are protected; everything else can flex. Skim is hers to fill.
-  const PROT_A=['2806','2807','2808','3415','3416','3204','3205','3506'];
-  const defTier=a=>{a=String(a);const c=String(Math.floor(+a/100)*100);return PROT_A.includes(a)||['1400','1600','2600','2900','3400'].includes(c)?'Protect':'Flex'};
+  const PROT_A=['3204','3205','3207','3506','3533'];
+  const defTier=a=>{a=String(a);const c=String(Math.floor(+a/100)*100);return PROT_A.includes(a)||['1600','2600','2900','3500'].includes(c)?'Protect':'Flex'};
   function tierOf(a){const b=B().BB();const c=String(Math.floor(+a/100)*100);return (b.tier||{})[a]||(a!==c&&PROT_A.includes(String(a))?'Protect':(b.tier||{})[c])||defTier(a)}
   const CONT_MIN=9;
   let tab='Gap',sel={},opt={},tgt={},kindF='All',undo=[],dragA=null;

@@ -59,7 +59,7 @@
   // the shoot day a date falls on (purchases made on a shoot day live in that day's DPR payments)
   function shootDay(dt){if(!dt||typeof DAYS==='undefined')return null;for(const k in DAYS)if(DAYS[k].iso===dt)return k;return null}
   // "For": a department or a person → the account it usually buys into (editable on each purchase)
-  const DEPT_ACCT={'PRODUCTION':'2120','AD DEPARTMENT':'2120','SCRIPT':'2120','CAMERA':'2610','GRIP':'2810','ELECTRIC':'2710','SOUND':'2910','ART DEPARTMENT':'2210','PROPS':'2410','SET DRESSING':'2310','WARDROBE':'3010','HAIR & MAKEUP':'3110','LOCATIONS':'3410','TRANSPORTATION':'3310','CATERING & CRAFTY':'2808','STUNTS':'1510','VFX':'4204','POST':'4010'};
+  const DEPT_ACCT={'PRODUCTION':'2130','AD DEPARTMENT':'2130','SCRIPT':'2130','CAMERA':'2613','GRIP':'2815','ELECTRIC':'2713','SOUND':'2910','ART DEPARTMENT':'2212','PROPS':'2505','SET DRESSING':'2414','WARDROBE':'3312','HAIR & MAKEUP':'3410','LOCATIONS':'3534','TRANSPORTATION':'3619','CATERING & CRAFTY':'3207','STUNTS':'1620','VFX':'3123','POST':'5124'};
   const DEPTS=Object.keys(DEPT_ACCT);
   const title=t=>String(t||'').toLowerCase().replace(/(^|[\s&·])(\w)/g,(m,a,b)=>a+b.toUpperCase());
   function people(){try{return (H().all('pp')||[]).filter(r=>r.d&&r.d.name&&r.d.kind!=='vendor').map(r=>({id:r.id,name:r.d.name,dept:((r.d.roles||[])[0]||{}).dept||''}))}catch(z){return []}}
@@ -144,7 +144,7 @@
   // ---------- cards (Producer / Director cards are the main buyers; petty cash cards carry set cash, float optional)
   // suggested float: budgeted cash-type purchases (expendables, craft, parking, mileage, small props) for the shoot days
   // still ahead, split across the petty cash cards. No published % exists (checked Dec 7), so it comes from the budget.
-  const CASHY=['2120','2808','2410','3409','3312','2310'];
+  const CASHY=['2130','3207','2505','3530','3620','2414'];
   function sugFloat(x){const X=B().calc();let t=0;for(const a of CASHY)t+=(X.acc[a]||{}).t||0;const g=B().G();const sd=+g.SD||0;if(!sd)return null;
     let left=sd;try{const td=today();left=Object.keys(DAYS).filter(k=>DAYS[k].iso&&DAYS[k].iso>=td).length}catch(z){}
     const n=Math.max(1,x.cards.filter(c=>c.kind==='PETTY').length);return Math.round(t/sd*left/n/10)*10}
@@ -250,7 +250,7 @@
     for(const d of days){const p=dayPay(d);putPay(d,p)}
     if(ch)h.sensPut('bbx','money',x)}
   function migrate(){unMile();const h=H();if(!h||!moneyOK())return false;const o=h.sens('os~pc');if(!o||o.moved||(!(o.env||[]).length&&!(o.rc||[]).length))return false;
-    const x=X();const CAT={'Catering & Craft Services':'2808','Transportation':'3312','Mileage':'3312','Props':'2410','Wardrobe':'3010','Set Dressing':'2310','Hair & Makeup':'3110','Expendables':'2120','Equipment Rental':'2811','Locations':'3410','Office & Admin':'2120'};
+    const x=X();const CAT={'Catering & Craft Services':'3207','Transportation':'3620','Mileage':'3620','Props':'2505','Wardrobe':'3312','Set Dressing':'2414','Hair & Makeup':'3410','Expendables':'2130','Equipment Rental':'2811','Locations':'3534','Office & Admin':'2130'};
     const nm=pid=>{try{const r=h.get(pid);return r&&r.d&&r.d.name||''}catch(z){return ''}};
     (o.env||[]).forEach((v,i)=>{if(!x.cards.find(c=>c.id==='pc_'+v.id))x.cards.push({id:'pc_'+v.id,name:'Petty cash · '+(nm(v.who)||'envelope '+(i+1)),kind:'PETTY',owner:'Production',holder:nm(v.who),float:num(v.fl),num:String(i+1)})});
     for(const r of (o.rc||[])){const k=String(r.d||'');if(!k)continue;const p=dayPay(k);const id='m'+r.id;if(p.rows.find(z=>z.id===id))continue;

@@ -123,7 +123,7 @@
       <td style="width:26px">${ed?`<button class="bb-more" style="visibility:visible" aria-label="Remove" onclick="GroveBBAn.riskDel('${id}')">×</button>`:''}</td></tr>`}).join('');
     h+=X_().sec('anrisk','Risks',K.length,`<table class="bb-t"><thead><tr>${['Risk','Acct','Chance','If it happens',''].map((c,i)=>`<th style="background:${th};${i===3?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rk}<tr class="bb-tot"><td colspan="3" style="background:${ti}">Priced risks</td><td class="n" style="background:${ti}">${money(priced)}</td><td style="background:${ti}"></td></tr></tbody></table>${ed?`<div style="padding:10px 16px"><button class="bb-btn s" onclick="GroveBBAn.riskAdd()">+ Risk</button></div>`:''}`);
     // ranges by account
-    const G=[['ABOVE THE LINE',1100,1999],['PRODUCTION',2000,3999],['POST PRODUCTION',4000,4999],['OTHER COSTS',5000,9999]];
+    const G=[['ABOVE THE LINE',1100,1999],['PRODUCTION',2000,4999],['POST PRODUCTION',5000,5999],['OTHER COSTS',6000,9999]];
     let rows='';for(const [l,lo,hi] of G){const ks=Object.keys(R.acc).filter(a=>+a>=lo&&+a<=hi).sort((x,y)=>+x-+y);if(!ks.length)continue;
       // accounts roll up to their category's header code
       rows+=`<tr><td colspan="6" style="background:#faf3e6;font-weight:900;letter-spacing:.04em">${l}</td></tr>`;
@@ -143,7 +143,7 @@
     const st=(l,src,v,n)=>`<div><span class="bb-lbl" style="display:flex;gap:6px;align-items:center">${l} ${chip(src)}</span><b>${v}</b><span class="bb-f">${n}</span></div>`;
     h+=`<div class="bb-card bb-stats">${st('Per shoot day','BOARD',sd?money(X.total/sd):'—',sd+' days')}${st('Per page','BOARD',pg?money(X.total/pg):'—',pages8(bc.e8)+' pages')}${st('Per scene','BOARD',sc?money(X.total/sc):'—',sc+' scenes')}
       <div><span class="bb-lbl" style="display:flex;gap:6px;align-items:center">Per finished minute ${chip('TYPED')}</span><b>${rt?money(X.total/rt):'—'}</b><span class="bb-f">Runtime <input class="bb-ci n" style="width:60px;display:inline-block;font-weight:900" value="${rt!=null?rt:''}" placeholder="min" ${ed?'':'disabled'} onchange="GroveBBAn.runtime(this.value)"> min</span></div></div>`;
-    const C=B().chart();const G=[['ABOVE THE LINE','atl',1100,1999],['PRODUCTION','prod',2000,3999],['POST PRODUCTION','post',4000,4999],['OTHER COSTS','other',5000,9999]];
+    const C=B().chart();const G=[['ABOVE THE LINE','atl',1100,1999],['PRODUCTION','prod',2000,4999],['POST PRODUCTION','post',5000,5999],['OTHER COSTS','other',6000,9999]];
     const td=v=>per(v).map(x=>`<td class="n">${x}</td>`).join('');let rows='';
     for(const [l,k,lo,hi] of G){const cats=Object.keys(X.cat).filter(c=>+c>=lo&&+c<=hi&&X.cat[c].t>0.004).sort((x,y)=>X.cat[y].t-X.cat[x].t);if(!cats.length)continue;const t=X.grp[k];const o=openG[k]!==false&&(openG[k]||k==='atl'||k==='prod');
       rows+=`<tr style="background:#faf3e6;font-weight:900"><td colspan="2"><span class="an-car" onclick="GroveBBAn.tglG('${k}',${!o})">${o?'▾':'▸'}</span>${l}</td><td class="n">${money(t)}</td>${td(t)}</tr>`;
@@ -151,9 +151,9 @@
     rows+=`<tr><td colspan="2" style="font-weight:700">Contingency ${B().pctS(X.contPct)}</td><td class="n">${money(X.cont)}</td>${td(X.cont)}</tr><tr class="bb-tot"><td colspan="2" style="background:${ti}">Grand total</td><td class="n" style="background:${ti}">${money(X.total)}</td>${per(X.total).map(x=>`<td class="n" style="background:${ti}">${x}</td>`).join('')}</tr>`;
     h+=X_().sec('anuc','By category','',`<table class="bb-t"><thead><tr>${['Acct','Account','Total','Per shoot day','Per page','Per scene','Per finished minute'].map((c,i)=>`<th style="background:${th};${i>=2?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`);
     // operating units: what one meal, one billing day, one location day costs
-    const U=[];const fed=+g.FED||0;const craft=['2808','3416'].filter(a=>X.acc[a]&&X.acc[a].t);if(fed&&sd&&craft.length){const t=craft.reduce((s,a)=>s+X.acc[a].t,0);U.push(['Meal (fed × shoot days)',craft.join(' · '),t,`${fed*sd} meals`,t/(fed*sd)])}
+    const U=[];const fed=+g.FED||0;const craft=['3207','3506'].filter(a=>X.acc[a]&&X.acc[a].t);if(fed&&sd&&craft.length){const t=craft.reduce((s,a)=>s+X.acc[a].t,0);U.push(['Meal (fed × shoot days)',craft.join(' · '),t,`${fed*sd} meals`,t/(fed*sd)])}
     const rbdA=Object.keys(L.A).filter(a=>(L.A[a]||[]).some(r=>r.k==='line'&&/\bRBD\b/i.test(String(r.a||'')+String(r.x||''))));const rbd=(+g.RBD||0)*(+g.RW||1);if(rbdA.length&&rbd){let t=0;for(const a of rbdA)for(const r of L.A[a])if(r.k==='line'&&/\bRBD\b/i.test(String(r.a||'')+String(r.x||'')))t+=(X.rows[r.id]||{}).t||0;U.push(['Rental billing day',rbdA.join(' · '),t,`${rbd} RBD`,t/rbd])}
-    const loc=Object.keys(X.acc).filter(a=>+a>=3400&&+a<3500&&X.acc[a].t);if(loc.length&&sd){const t=loc.reduce((s,a)=>s+X.acc[a].t,0);U.push(['Location day','3400',t,`${sd} SD`,t/sd])}
+    const loc=Object.keys(X.acc).filter(a=>+a>=3500&&+a<3600&&X.acc[a].t);if(loc.length&&sd){const t=loc.reduce((s,a)=>s+X.acc[a].t,0);U.push(['Location day','3500',t,`${sd} SD`,t/sd])}
     if(U.length)h+=X_().sec('anop','Operating units',U.length,`<table class="bb-t"><thead><tr>${['Unit','Acct','Total','Count','Each'].map((c,i)=>`<th style="background:${th};${i===2||i===4?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${U.map(u=>`<tr><td style="font-weight:700">${e(u[0])}</td><td>${e(u[1])}</td><td class="n">${money(u[2])}</td><td>${e(u[3])}</td><td class="n" style="font-weight:900">${money(u[4])}</td></tr>`).join('')}</tbody></table>`,'',false);
     return h}
 

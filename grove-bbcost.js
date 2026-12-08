@@ -21,7 +21,7 @@
       acc[a]={a,cat:k,name:Ch[k].acc[a].name,bud,act,op,com,tc,typed,efc,v:r2(bud-efc)};
       if((L.A[a]||[]).some(r=>r.k==='line'&&r.u==='Allow'))allow[k]=1}
     for(const a in acc){const r=acc[a];const t=cat[r.cat]=cat[r.cat]||{k:r.cat,name:Ch[r.cat].name,bud:0,act:0,op:0,com:0,tc:0,efc:0,v:0,allow:!!allow[r.cat]};for(const f of ['bud','act','op','com','tc','efc','v'])t[f]=r2(t[f]+r[f])}
-    const G=[['ABOVE THE LINE',1100,1999,'Total Above the Line'],['PRODUCTION',2000,3999,'Total Production'],['POST PRODUCTION',4000,4999,'Total Post Production'],['OTHER COSTS',5000,9999,'Total Other Costs']];
+    const G=[['ABOVE THE LINE',1100,1999,'Total Above the Line'],['PRODUCTION',2000,4999,'Total Production'],['POST PRODUCTION',5000,5999,'Total Post Production'],['OTHER COSTS',6000,9999,'Total Other Costs']];
     const grp=G.map(([l,lo,hi,t])=>{const ks=Object.keys(cat).filter(k=>+k>=lo&&+k<=hi);const s={bud:0,act:0,op:0,com:0,tc:0,efc:0,v:0};ks.forEach(k=>{for(const f in s)s[f]=r2(s[f]+cat[k][f])});return {l,t,ks,s}}).filter(g=>g.ks.length);
     const used=r2(c.draws.filter(d=>!d.hold).reduce((s,d)=>s+(num(d.amt)||0),0)),held=r2(c.draws.filter(d=>d.hold).reduce((s,d)=>s+(num(d.amt)||0),0));
     const cont={bud:X.cont,act:used,op:0,com:used,tc:r2(X.cont-used),efc:X.cont,v:0,held,free:r2(X.cont-used-held)};

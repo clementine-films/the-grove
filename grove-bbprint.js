@@ -54,7 +54,7 @@
   const sec=(o,inner)=>`<section class="prpage ${o} bbp">${inner}</section>`;
   const tagsH=T=>(T||[]).map(t=>`<span class="tg" style="background:${B().TAGC[t]||'#3c4650'}">${e(t)}</span>`).join('');
   const deps=c=>c.deps&&c.deps.length?c.deps:null;
-  function topsheet(c){const X=B().calc(B().LN(c.v)),C=B().chart(),L=B().LN(c.v);const pgc=c.sel.includes('det');const G=[['ABOVE THE LINE',1100,1999,'Total Above-the-Line'],['PRODUCTION',2000,3999,'Total Production'],['POST PRODUCTION',4000,4999,'Total Post Production'],['OTHER COSTS',5000,9999,'Total Other']];
+  function topsheet(c){const X=B().calc(B().LN(c.v)),C=B().chart(),L=B().LN(c.v);const pgc=c.sel.includes('det');const G=[['ABOVE THE LINE',1100,1999,'Total Above-the-Line'],['PRODUCTION',2000,4999,'Total Production'],['POST PRODUCTION',5000,5999,'Total Post Production'],['OTHER COSTS',6000,9999,'Total Other']];
     let r='';for(const [l,lo,hi,t] of G){const ks=Object.keys(X.cat).filter(k=>+k>=lo&&+k<=hi&&(X.cat[k].t||(!c.hz&&Object.values(C[k].acc).some(a=>(L.A[a.code]||[]).length))));if(!ks.length)continue;
       r+=`<tr class="g"><td colspan="9">${l}</td></tr>`+ks.map(k=>`<tr><td style="font-weight:900;width:60px">${k}</td><td>${e(C[k].name)}</td>${pgc?`<td class="n pdfonly" style="width:40px"><span data-pgof="cat${k}"></span></td>`:''}${c.nofr?'':`<td class="n">${X.cat[k].fr?money(X.cat[k].fr):''}</td>`}<td class="n">${money(X.cat[k].t)}</td></tr>`).join('')+`<tr class="t"><td></td><td>${t}</td>${pgc?'<td class="pdfonly"></td>':''}${c.nofr?'':'<td></td>'}<td class="n">${money(ks.reduce((s,k)=>s+X.cat[k].t,0))}</td></tr>`}
     const T=(l,v)=>`<tr class="t"><td></td><td>${l}</td>${pgc?'<td class="pdfonly"></td>':''}${c.nofr?'':'<td></td>'}<td class="n">${money(v)}</td></tr>`;
@@ -63,7 +63,7 @@
     const cap=num(B().BB().setup.cap);
     return sec('portrait',hd(c,'Topsheet')+`<div class="sm"><span>Grand Total <b>${money(X.total)}</b></span>${cap!=null?`<span>Cap <b>${money(cap)}</b></span>`:''}${c.nofr?'':`<span>Fringes <b>${money(X.fr)}</b></span>`}${X.deferred?`<span>Deferred <b>${money(X.deferred)}</b></span>`:''}</div><table><thead><tr><th>Acct #</th><th>Category</th>${pgc?'<th class="n pdfonly">Page</th>':''}${c.nofr?'':'<th class="n">Fringes</th>'}<th class="n">Total</th></tr></thead><tbody>${r}</tbody></table>`)}
   // accounts without line detail, grouped Above / Below the line
-  const GRP=[['ABOVE THE LINE',1100,1999],['PRODUCTION',2000,3999],['POST PRODUCTION',4000,4999],['OTHER COSTS',5000,9999]];
+  const GRP=[['ABOVE THE LINE',1100,1999],['PRODUCTION',2000,4999],['POST PRODUCTION',5000,5999],['OTHER COSTS',6000,9999]];
   function accounts(c){const L=B().LN(c.v),X=B().calc(L),C=B().chart();const D=deps(c);let r='';const nc=c.nofr?3:4;
     for(const [l,lo,hi] of GRP){let g='';let gt=0;for(const k in C){if(+k<lo||+k>hi||(D&&!D.includes(k)))continue;const accs=Object.values(C[k].acc).filter(a=>(L.A[a.code]||[]).length&&(!c.hz||(X.acc[a.code]||{}).t));if(!accs.length)continue;
         g+=`<tr class="p"><td>${k}</td><td colspan="${nc-1}">${e(C[k].name)}</td></tr>`+accs.map(a=>{const A=X.acc[a.code]||{};return `<tr><td style="font-weight:900;width:60px">${a.code}</td><td>${e(a.name)}</td>${c.nofr?'':`<td class="n">${A.fr?money(A.fr):''}</td>`}<td class="n">${money(A.t)}</td></tr>`}).join('')+`<tr class="t"><td></td><td colspan="${nc-2}">Total ${e(C[k].name)}</td><td class="n">${money(X.cat[k].t)}</td></tr>`;gt+=X.cat[k].t}
@@ -114,7 +114,7 @@
   // cost by NYU's categories (each shows, even at $0); Part 2 is paid cast & crew only. Crosswalk from The Grove's accounts:
   const NYU1=[['Cast','atl'],['Production'],['Camera'],['Grip & Electric'],['Sound'],['Production Design, Wardrobe, Hair & Makeup'],['Animals & Picture Vehicles'],['Stunts & Special Effects'],['Locations'],['Transportation & Travel'],['Food & Lodging'],['Stock & Lab','prodend'],
     ['Editorial','post'],['Music'],['Sound Post'],['Graphics, Animation, Effects'],['Post Production Lab','postend'],['Production Insurance','other'],['Screenings, Festivals, Publicity'],['Legal']];
-  function nyuCat(a){a=+a;const c=Math.floor(a/100)*100;
+  function nyuCat(a){a=+B().oldOf(a);const c=Math.floor(a/100)*100;
     if([2808,2215,2510,3015,3315,3415,3416,1602,1604,3602,3604].includes(a))return 'Food & Lodging';
     if([2406,2408].includes(a))return 'Animals & Picture Vehicles';if(a===2404||c===1500||c===3200)return 'Stunts & Special Effects';if(a===4405)return 'Graphics, Animation, Effects';if(a===3720)return 'Stock & Lab';
     return ({1100:'Legal',1200:'Production',1300:'Production',1400:'Cast',1600:'Transportation & Travel',2000:'Cast',2100:'Production',2200:'Production Design, Wardrobe, Hair & Makeup',2300:'Production Design, Wardrobe, Hair & Makeup',2400:'Production Design, Wardrobe, Hair & Makeup',2500:'Production Design, Wardrobe, Hair & Makeup',
@@ -137,7 +137,7 @@
     b1+=subR('TOTAL OTHER COSTS',oth);const cont=r2(run*(+B().BB().cont||0)/100);b1+=subR(`CONTINGENCY ${B().pctS(B().BB().cont)}`,cont)+`<tr class="gt"><td colspan="6">GRAND TOTAL (excl. paid cast &amp; crew)</td><td class="n">${money(r2(run+cont))}</td></tr>`;
     // part 2: paid cast & crew (a rate above $0, not deferred)
     const P2={};let paid=0;for(const a in L.A){const ac=B().acctOf(a);if(!ac||!B().isLabor(ac))continue;const per={};L.A[a].forEach(r=>{if(r.k==='person')per[r.id]=r});
-      for(const r of L.A[a]){if(r.k!=='line')continue;const z=X.rows[r.id]||{};if(z.def||!(z.t>0))continue;const G=NYU2.find(x=>x[1](+a));const sub2=G[2]?G[2](+a):'';const key=G[0]+(sub2?' · '+sub2:'');
+      for(const r of L.A[a]){if(r.k!=='line')continue;const z=X.rows[r.id]||{};if(z.def||!(z.t>0))continue;const G=NYU2.find(x=>x[1](+B().oldOf(a)))||NYU2[1];const sub2=G[2]?G[2](+B().oldOf(a)):'';const key=G[0]+(sub2?' · '+sub2:'');
         const nm=r.pr&&per[r.pr]?`${per[r.pr].d}${r.d&&r.d!=='Shoot'?' · '+r.d:''}`:r.d;(P2[key]=P2[key]||{rows:[],t:0}).rows.push(lineRow(r,z,nm));P2[key].t+=z.t;paid+=z.t}}
     const order=NYU2.flatMap(([n,,f])=>f?['Principal','Supporting','Dayplayers','Background','Casting Director'].map(s2=>n+' · '+s2):[n]);
     let b2=order.map(k=>`<tr class="p"><td colspan="6">${e(k.toUpperCase())}</td><td class="n">${money(r2((P2[k]||{t:0}).t))}</td></tr>`+((P2[k]||{rows:[]}).rows.join(''))).join('');

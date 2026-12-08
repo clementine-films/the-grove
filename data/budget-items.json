@@ -1,3385 +1,7272 @@
 {
- "version": "2026-12-06",
- "source": "Film Title_Budget_TEMPLATE Accounts tab, revised (approved Dec 6, 07:4x)",
- "rules": {
-  "crewPhases": [
-   "Prep",
-   "Shoot",
-   "Wrap",
-   "Post"
-  ],
-  "crewExtras": [
-   "6th Day",
-   "Overtime",
-   "Kit Rental"
-  ],
-  "castPhases": [
-   "Rehearsal",
-   "Fitting",
-   "Shoot"
-  ],
-  "castExtras": [
-   "ADR",
-   "Hold",
-   "Overtime",
-   "Travel Day",
-   "Agent Fee"
-  ],
-  "agentFee": "10% of that actor's fee items (phases + premiums)",
-  "sixthDay": "rate x 6th-day global (1.5x)",
-  "days": "from Schedule per person; editable",
-  "qty": "blank unless a global is named (RW, FED, BG, SD); no hard-coded quantities",
-  "rates": "blank unless the Rate Library has one",
-  "personBlock": "labor accounts: pick person from People first; checklist builds their block",
-  "locationBlock": "3406: pick location from Locations first",
-  "show": "NYC = shoot place in NYC; minors = cast includes minors",
-  "hide": "NYU = hidden on NYU productions (school insurance)",
-  "insurance": "Workers' Comp, NY Disability (DBL) and NY Paid Family Leave are premiums typed from a carrier quote (Allow lines), never percentage fringes; hidden on NYU productions with the rest of 5100"
- },
- "productionSpecifics": {
-  "NYU": {
-   "4012": [
-    {
-     "name": "Metropolis Post (NYU provided)",
-     "unit": "Feet"
-    },
-    {
-     "name": "Metropolis Post (excess)",
-     "unit": "Feet"
-    }
-   ]
-  }
- },
- "userAdded": {
-  "_": "per account code -> list of items the user adds; merged after built-ins in the + checklist; editable/removable in Setup"
- },
- "categories": {
-  "1100": {
-   "name": "Development",
-   "accounts": {
-    "1101": {
-     "name": "Story Rights",
-     "items": [
-      {
-       "name": "Option Fee",
-       "unit": "Allow"
-      },
-      {
-       "name": "Purchase Price",
-       "unit": "Allow"
-      },
-      {
-       "name": "Copyright Fees",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1102": {
-     "name": "Screenplay",
-     "items": [
-      {
-       "name": "Writer Fee",
-       "unit": "Allow"
-      },
-      {
-       "name": "Polish",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1103": {
-     "name": "Research & Clearances",
-     "items": [
-      {
-       "name": "Research Fees",
-       "unit": "Allow"
-      },
-      {
-       "name": "Script Clearance Report",
-       "unit": "Allow"
-      },
-      {
-       "name": "Title Report",
-       "unit": "Allow"
-      },
-      {
-       "name": "Clearance Fees",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1120": {
-     "name": "Misc Expenses",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "1200": {
-   "name": "Producers",
-   "accounts": {
-    "1201": {
-     "name": "Producer",
-     "items": [
-      {
-       "name": "Fee",
-       "unit": "Allow"
-      },
-      {
-       "name": "Producer Expenses",
-       "unit": "Allow"
-      }
-     ],
-     "person": true
-    },
-    "1202": {
-     "name": "Executive Producers",
-     "items": [
-      {
-       "name": "Fee",
-       "unit": "Allow"
-      },
-      {
-       "name": "Producer Expenses",
-       "unit": "Allow"
-      }
-     ],
-     "person": true
-    },
-    "1203": {
-     "name": "Co-Producers",
-     "items": [
-      {
-       "name": "Fee",
-       "unit": "Allow"
-      },
-      {
-       "name": "Producer Expenses",
-       "unit": "Allow"
-      }
-     ],
-     "person": true
-    },
-    "1285": {
-     "name": "Misc Expenses",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "1300": {
-   "name": "Director",
-   "accounts": {
-    "1301": {
-     "name": "Director",
-     "items": [
-      {
-       "name": "Fee",
-       "unit": "Allow"
-      },
-      {
-       "name": "Prep",
-       "unit": "Week"
-      },
-      {
-       "name": "Shoot",
-       "unit": "Week"
-      },
-      {
-       "name": "Post",
-       "unit": "Week"
-      }
-     ],
-     "person": true
-    },
-    "1385": {
-     "name": "Misc Expenses",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "1400": {
-   "name": "Cast",
-   "accounts": {
-    "1401": {
-     "name": "Principal Cast",
-     "labor": "cast",
-     "phases": [
-      "Rehearsal",
-      "Fitting",
-      "Shoot"
-     ],
-     "extras": [
-      "ADR",
-      "Hold",
-      "Overtime",
-      "Travel Day",
-      "Agent Fee"
-     ]
-    },
-    "1402": {
-     "name": "Supporting Cast",
-     "labor": "cast",
-     "phases": [
-      "Rehearsal",
-      "Fitting",
-      "Shoot"
-     ],
-     "extras": [
-      "ADR",
-      "Hold",
-      "Overtime",
-      "Travel Day",
-      "Agent Fee"
-     ]
-    },
-    "1403": {
-     "name": "Day Players",
-     "labor": "cast",
-     "phases": [
-      "Fitting",
-      "Shoot"
-     ],
-     "extras": [
-      "Overtime"
-     ]
-    },
-    "1404": {
-     "name": "Casting Expenses",
-     "items": [
-      {
-       "name": "Casting Director / Assistant",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1405": {
-     "name": "Choreographer",
-     "items": [
-      {
-       "name": "Choreographer Fee",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "1500": {
-   "name": "Stunts",
-   "accounts": {
-    "1501": {
-     "name": "Stunt Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot"
-     ],
-     "extras": [
-      "Overtime"
-     ]
-    },
-    "1502": {
-     "name": "Stunt Performers",
-     "labor": "crew",
-     "phases": [
-      "Shoot"
-     ],
-     "extras": [
-      "Overtime"
-     ]
-    },
-    "1510": {
-     "name": "Stunt Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1511": {
-     "name": "Stunt Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1550": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "1600": {
-   "name": "ATL Travel & Living",
-   "accounts": {
-    "1601": {
-     "name": "Travel",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1602": {
-     "name": "Housing",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1603": {
-     "name": "Transportation",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "1604": {
-     "name": "Per Diem",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2000": {
-   "name": "Background Talent",
-   "accounts": {
-    "2001": {
-     "name": "Background",
-     "labor": "bg",
-     "phases": [
-      "Shoot"
-     ],
-     "extras": [
-      "Wardrobe Allowance",
-      "Overtime"
-     ],
-     "x": "BG"
-    },
-    "2002": {
-     "name": "Background",
-     "labor": "bg",
-     "phases": [
-      "Shoot"
-     ],
-     "extras": [
-      "Wardrobe Allowance",
-      "Overtime"
-     ],
-     "x": "BG"
-    },
-    "2003": {
-     "name": "Stand-Ins",
-     "labor": "bg",
-     "phases": [
-      "Shoot"
-     ],
-     "extras": [
-      "Overtime"
-     ]
-    }
-   }
-  },
-  "2100": {
-   "name": "Production Staff",
-   "accounts": {
-    "2101": {
-     "name": "UPM",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2102": {
-     "name": "1st AD",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2103": {
-     "name": "2nd Assistant Director",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2104": {
-     "name": "Production Accountant",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2105": {
-     "name": "Script Supervisor",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2106": {
-     "name": "Production Supervisor",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2107": {
-     "name": "Production Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2108": {
-     "name": "Production Secretary",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2109": {
-     "name": "Production Assistant",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2120": {
-     "name": "Production Supplies",
-     "items": [
-      {
-       "name": "Expendables",
-       "unit": "Allow"
-      },
-      {
-       "name": "Printing",
-       "unit": "Allow"
-      },
-      {
-       "name": "Software",
-       "unit": "Allow"
-      },
-      {
-       "name": "Walkies",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Production Office",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2150": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2160": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2200": {
-   "name": "Art Department",
-   "accounts": {
-    "2201": {
-     "name": "Production Designer",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2202": {
-     "name": "Art Director",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2203": {
-     "name": "Art Department Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2204": {
-     "name": "Set Designer",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2205": {
-     "name": "Graphic Designers",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2206": {
-     "name": "Illustrators",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2207": {
-     "name": "Art Production Assistants",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2210": {
-     "name": "Art Department Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2211": {
-     "name": "Art Department Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2215": {
-     "name": "Meals",
-     "items": [
-      {
-       "name": "Meals",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2250": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2300": {
-   "name": "Set Dressing",
-   "accounts": {
-    "2301": {
-     "name": "Set Decorator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2302": {
-     "name": "Leadperson",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2303": {
-     "name": "Set Dressers",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2304": {
-     "name": "Additional Labor",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2310": {
-     "name": "Set Dressing Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2311": {
-     "name": "Set Dressing Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2350": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2360": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2400": {
-   "name": "Property",
-   "accounts": {
-    "2401": {
-     "name": "Property Master",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2402": {
-     "name": "Assistant Property Master",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2403": {
-     "name": "Weapons Wrangler",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2405": {
-     "name": "Animal Wrangler",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2407": {
-     "name": "Picture Vehicle Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2404": {
-     "name": "Weapon Purchases / Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2406": {
-     "name": "Animals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2408": {
-     "name": "Picture Vehicles",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2409": {
-     "name": "Additional Labor",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2410": {
-     "name": "Prop Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2411": {
-     "name": "Prop Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2450": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2460": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2500": {
-   "name": "Set Construction",
-   "accounts": {
-    "2501": {
-     "name": "Construction Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2502": {
-     "name": "Construction Foreman",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2503": {
-     "name": "Construction Labor",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2504": {
-     "name": "Greens",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2505": {
-     "name": "Warehouse Rental",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2506": {
-     "name": "Construction Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2507": {
-     "name": "Construction Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2510": {
-     "name": "Meals",
-     "items": [
-      {
-       "name": "Meals",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2511": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2515": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2600": {
-   "name": "Camera",
-   "accounts": {
-    "2601": {
-     "name": "Director of Photography",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental",
-      "Color Sessions"
-     ]
-    },
-    "2602": {
-     "name": "Camera Operator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2603": {
-     "name": "1st Assistant Camera",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2604": {
-     "name": "2nd Assistant Camera",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2605": {
-     "name": "Digital Utility",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2609": {
-     "name": "Steadicam Operator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2610": {
-     "name": "Camera Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2611": {
-     "name": "Camera Rentals",
-     "items": [
-      {
-       "name": "Camera Package",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Lenses",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Add-ons",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Media (cards & drives)",
-       "unit": "Allow"
-      },
-      {
-       "name": "Batteries",
-       "unit": "Week",
-       "qty": "RW"
-      }
-     ]
-    },
-    "2612": {
-     "name": "Special Equipment Rental",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2650": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2660": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2700": {
-   "name": "Lighting",
-   "accounts": {
-    "2701": {
-     "name": "Gaffer",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2702": {
-     "name": "Best Boy Electric",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2703": {
-     "name": "Electricians",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2705": {
-     "name": "Generator Operator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2704": {
-     "name": "Additional Labor",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2706": {
-     "name": "Generator Rental",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2707": {
-     "name": "Generator Fuel",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2710": {
-     "name": "Lighting Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2711": {
-     "name": "Lighting Rentals",
-     "items": [
-      {
-       "name": "Lighting Package",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Add-ons",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Expendables (gels, tape, sash)",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2750": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2760": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2800": {
-   "name": "Set Operations",
-   "accounts": {
-    "2801": {
-     "name": "Key Grip",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2802": {
-     "name": "Best Boy Grip",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2803": {
-     "name": "Dolly Grip",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2804": {
-     "name": "Company Grips",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2807": {
-     "name": "Craft Service",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2805": {
-     "name": "Additional Labor",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2808": {
-     "name": "Craft Service Purchases",
-     "items": [
-      {
-       "name": "Daily Craft",
-       "unit": "Per head",
-       "qty": "FED"
-      },
-      {
-       "name": "Water / Ice",
-       "unit": "Allow"
-      },
-      {
-       "name": "Coffee",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2810": {
-     "name": "Grip Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2811": {
-     "name": "Grip Rentals",
-     "items": [
-      {
-       "name": "Grip Package",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Add-ons",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Expendables (gels, tape, sash)",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2812": {
-     "name": "Dolly Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2813": {
-     "name": "Special Equipment Rental",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2850": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2860": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "2900": {
-   "name": "Production Sound",
-   "accounts": {
-    "2901": {
-     "name": "Production Sound Mixer",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2902": {
-     "name": "Boom Operator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2903": {
-     "name": "Sound Utility",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2904": {
-     "name": "Playback / Video Assist",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "2910": {
-     "name": "Sound Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "2911": {
-     "name": "Sound Rentals",
-     "items": [
-      {
-       "name": "Sound Package",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Wireless / Lavs",
-       "unit": "Week",
-       "qty": "RW"
-      },
-      {
-       "name": "Batteries",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "3000": {
-   "name": "Wardrobe",
-   "accounts": {
-    "3001": {
-     "name": "Costume Designer",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3002": {
-     "name": "Assistant Costume Designer",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3003": {
-     "name": "Costume Supervisor",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3004": {
-     "name": "Key Costumer",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3005": {
-     "name": "Set Costumers",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3006": {
-     "name": "Costume PA",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3010": {
-     "name": "Wardrobe Purchases",
-     "items": [
-      {
-       "name": "Purchases",
-       "unit": "Allow"
-      },
-      {
-       "name": "Returns",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3011": {
-     "name": "Wardrobe Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3012": {
-     "name": "Alterations & Repairs",
-     "items": [
-      {
-       "name": "Alterations & Repairs",
-       "unit": "Allow"
-      },
-      {
-       "name": "Dry Cleaning / Laundry",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3013": {
-     "name": "Manufacturing",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3015": {
-     "name": "Meals",
-     "items": [
-      {
-       "name": "Meals",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3050": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3060": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "3100": {
-   "name": "Makeup & Hairdressing",
-   "accounts": {
-    "3101": {
-     "name": "Key Makeup & Hair Artist",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3102": {
-     "name": "Makeup & Hair Artist",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3103": {
-     "name": "Assistant Makeup & Hair",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3104": {
-     "name": "Assistant Hair Stylist",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3106": {
-     "name": "Special Effects Makeup Artist",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3105": {
-     "name": "Additional Labor",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3107": {
-     "name": "SFX Purchases / Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3110": {
-     "name": "Makeup & Hair Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3111": {
-     "name": "Makeup & Hair Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3150": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3160": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "3200": {
-   "name": "Special Effects",
-   "accounts": {
-    "3201": {
-     "name": "SPFX Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3202": {
-     "name": "SPFX Labor",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3203": {
-     "name": "SPFX Pyrotechnicians",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3209": {
-     "name": "SPFX Permits",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3210": {
-     "name": "SPFX Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3211": {
-     "name": "SPFX Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3212": {
-     "name": "SPFX Manufacturing",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3250": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3260": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "3300": {
-   "name": "Transportation",
-   "accounts": {
-    "3301": {
-     "name": "Transportation Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3302": {
-     "name": "Transportation Captain",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3303": {
-     "name": "Drivers",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3306": {
-     "name": "Vehicle Rentals",
-     "items": [
-      {
-       "name": "Cargo Van",
-       "unit": "Day"
-      },
-      {
-       "name": "Passenger Van",
-       "unit": "Day"
-      },
-      {
-       "group": "Trucks",
-       "items": [
-        {
-         "name": "Production Cube",
-         "unit": "Week",
-         "qty": "RW"
-        },
-        {
-         "name": "Grip Truck",
-         "unit": "Week",
-         "qty": "RW"
-        },
-        {
-         "name": "Electric Truck",
-         "unit": "Week",
-         "qty": "RW"
-        },
-        {
-         "name": "Art Truck",
-         "unit": "Week",
-         "qty": "RW"
-        }
-       ]
-      },
-      {
-       "group": "Vans",
-       "items": [
-        {
-         "name": "Prop Van",
-         "unit": "Week",
-         "qty": "RW"
-        },
-        {
-         "name": "Camera Sprinter",
-         "unit": "Week",
-         "qty": "RW"
-        },
-        {
-         "name": "Construction Sprinter",
-         "unit": "Week",
-         "qty": "RW"
-        }
-       ]
-      }
-     ]
-    },
-    "3307": {
-     "name": "Gas & Fuel",
-     "items": [
-      {
-       "name": "Gas",
-       "unit": "Week",
-       "qty": "RW"
-      }
-     ]
-    },
-    "3308": {
-     "name": "Trailer Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3309": {
-     "name": "Trailer Supplies",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3310": {
-     "name": "Transportation Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3311": {
-     "name": "Special Equipment Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3312": {
-     "name": "Mileage, Parking, Tolls",
-     "items": [
-      {
-       "name": "Personal Vehicle Mileage",
-       "unit": "Mile",
-       "rate": "MILE"
-      },
-      {
-       "name": "Rideshare / Taxi",
-       "unit": "Allow"
-      },
-      {
-       "name": "Parking",
-       "unit": "Day"
-      },
-      {
-       "name": "Tolls",
-       "unit": "Day"
-      },
-      {
-       "name": "NYC Congestion Pricing",
-       "unit": "Day",
-       "show": "NYC"
-      }
-     ]
-    },
-    "3313": {
-     "name": "Repairs & Maintenance",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3315": {
-     "name": "Meals",
-     "items": [
-      {
-       "name": "Meals",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3350": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3360": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "3400": {
-   "name": "Locations",
-   "accounts": {
-    "3401": {
-     "name": "Location Manager",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3402": {
-     "name": "Assistant Location Manager",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3403": {
-     "name": "Location Scouts",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3404": {
-     "name": "Police & Fire",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3405": {
-     "name": "Security",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3406": {
-     "name": "Site Rentals",
-     "items": [
-      {
-       "name": "Prep / Dress Day",
-       "unit": "Day"
-      },
-      {
-       "name": "Shoot Day",
-       "unit": "Day"
-      },
-      {
-       "name": "Strike Day",
-       "unit": "Day"
-      },
-      {
-       "name": "Hold Day",
-       "unit": "Day"
-      },
-      {
-       "name": "Security Deposit",
-       "unit": "Allow",
-       "refundable": true
-      },
-      {
-       "name": "Holding Area",
-       "unit": "Day"
-      }
-     ],
-     "block": "location"
-    },
-    "3407": {
-     "name": "Permits",
-     "items": [
-      {
-       "name": "MOME Application",
-       "unit": "Allow",
-       "show": "NYC"
-      },
-      {
-       "name": "Parking Permits",
-       "unit": "Allow"
-      },
-      {
-       "name": "Permits",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3408": {
-     "name": "Survey Costs",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3409": {
-     "name": "Location Parking",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3410": {
-     "name": "Location / Production Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3411": {
-     "name": "Location / Production Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3412": {
-     "name": "Location Cleaning & Restoration",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3413": {
-     "name": "Bathrooms",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3414": {
-     "name": "Trash Removal",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3415": {
-     "name": "Working Meals",
-     "items": [
-      {
-       "name": "Meals",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3416": {
-     "name": "Catered Meals",
-     "items": [
-      {
-       "group": "Cast / Crew",
-       "items": [
-        {
-         "name": "Breakfast",
-         "unit": "Per head",
-         "qty": "FED"
-        },
-        {
-         "name": "Lunch",
-         "unit": "Per head",
-         "qty": "FED"
-        },
-        {
-         "name": "Second Meal",
-         "unit": "Per head",
-         "qty": "FED"
-        }
-       ]
-      },
-      {
-       "group": "Background",
-       "items": [
-        {
-         "name": "Breakfast",
-         "unit": "Per head",
-         "qty": "BG"
-        },
-        {
-         "name": "Lunch",
-         "unit": "Per head",
-         "qty": "BG"
-        },
-        {
-         "name": "Second Meal",
-         "unit": "Per head",
-         "qty": "BG"
-        }
-       ]
-      }
-     ]
-    },
-    "3450": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3460": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "3500": {
-   "name": "Health & Safety",
-   "accounts": {
-    "3501": {
-     "name": "Health & Safety Supervisor",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3502": {
-     "name": "Health & Safety Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3503": {
-     "name": "Health & Safety Staff",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3506": {
-     "name": "Set Medic",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3507": {
-     "name": "Intimacy Coordinator",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "3508": {
-     "name": "Studio Teacher",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ],
-     "show": "minors"
-    },
-    "3504": {
-     "name": "Testing",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3505": {
-     "name": "PPE",
-     "items": [
-      {
-       "name": "PPE",
-       "unit": "Allow"
-      },
-      {
-       "name": "First Aid Kit",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3550": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3560": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "3600": {
-   "name": "BTL Travel & Living",
-   "accounts": {
-    "3601": {
-     "name": "Travel",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3602": {
-     "name": "Housing",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3603": {
-     "name": "Transportation",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3604": {
-     "name": "Per Diem",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "3700": {
-   "name": "Special Units",
-   "accounts": {
-    "3701": {
-     "name": "Production Staff",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3702": {
-     "name": "Art Department",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3703": {
-     "name": "Camera",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3704": {
-     "name": "Lighting",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3705": {
-     "name": "Set Operations",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3706": {
-     "name": "Sound",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3707": {
-     "name": "Wardrobe",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3708": {
-     "name": "Makeup & Hairdressing",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3712": {
-     "name": "Transportation",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3713": {
-     "name": "Location",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3720": {
-     "name": "Film, Media & Lab",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3785": {
-     "name": "Misc Expenses",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "3750": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "4000": {
-   "name": "Editorial",
-   "accounts": {
-    "4001": {
-     "name": "Editor",
-     "labor": "crew",
-     "phases": [
-      "Shoot",
-      "Post"
-     ],
-     "extras": [
-      "Overtime"
-     ]
-    },
-    "4002": {
-     "name": "Assistant Editors",
-     "labor": "crew",
-     "phases": [
-      "Shoot",
-      "Post"
-     ],
-     "extras": [
-      "Overtime"
-     ]
-    },
-    "4004": {
-     "name": "Post Production Supervisor",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "4010": {
-     "name": "Editorial Purchases",
-     "items": [
-      {
-       "name": "Hard Drives / Storage",
-       "unit": "Allow"
-      },
-      {
-       "name": "Editing Software",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4011": {
-     "name": "Editorial Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4012": {
-     "name": "Dailies Service",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4050": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "4100": {
-   "name": "Score & Music",
-   "accounts": {
-    "4101": {
-     "name": "Composer",
-     "items": [
-      {
-       "name": "Composer Fee",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4102": {
-     "name": "Music Supervisor",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4105": {
-     "name": "Music Licensing",
-     "items": [
-      {
-       "group": "Song",
-       "items": [
-        {
-         "name": "Sync License",
-         "unit": "Allow"
-        },
-        {
-         "name": "Master Use License",
-         "unit": "Allow"
-        }
-       ]
-      }
-     ]
-    },
-    "4106": {
-     "name": "Music Recording",
-     "items": [
-      {
-       "name": "Musicians",
-       "unit": "Allow"
-      },
-      {
-       "name": "Recording Studio",
-       "unit": "Day"
-      }
-     ]
-    }
-   }
-  },
-  "4200": {
-   "name": "Visual Effects",
-   "accounts": {
-    "4201": {
-     "name": "Visual Effects Supervisor",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "4202": {
-     "name": "Visual Effects Labor",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "4203": {
-     "name": "Visual Effects Contract",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4204": {
-     "name": "Visual Effects Purchases",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4205": {
-     "name": "Visual Effects Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4206": {
-     "name": "Visual Effects Stock Footage",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4250": {
-     "name": "Car & Box Rental",
-     "items": [
-      {
-       "name": "Car & Box Rental",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4260": {
-     "name": "Loss & Damage",
-     "items": [
-      {
-       "name": "Loss & Damage",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "4300": {
-   "name": "Post Production Sound",
-   "accounts": {
-    "4301": {
-     "name": "Supervising Sound Editor",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ]
-    },
-    "4303": {
-     "name": "Sound Package",
-     "items": [
-      {
-       "name": "Dialogue Edit",
-       "unit": "Allow"
-      },
-      {
-       "name": "Sound Design",
-       "unit": "Allow"
-      },
-      {
-       "name": "Foley",
-       "unit": "Allow"
-      },
-      {
-       "name": "ADR Session",
-       "unit": "Allow"
-      },
-      {
-       "name": "Mix (stereo / 5.1)",
-       "unit": "Allow"
-      },
-      {
-       "name": "M&E",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4311": {
-     "name": "Stage Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4312": {
-     "name": "Other Costs",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "4400": {
-   "name": "Post Production Lab & Titles",
-   "accounts": {
-    "4401": {
-     "name": "Digital Assembly",
-     "items": [
-      {
-       "name": "Conform",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4402": {
-     "name": "Color Correction",
-     "items": [
-      {
-       "name": "Color",
-       "unit": "Day"
-      }
-     ]
-    },
-    "4403": {
-     "name": "Digital Archive",
-     "items": [
-      {
-       "name": "Archive Drives",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4404": {
-     "name": "Stock Footage",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4405": {
-     "name": "Main & End Titles",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "4406": {
-     "name": "Deliverables",
-     "items": [
-      {
-       "name": "DCP",
-       "unit": "Allow"
-      },
-      {
-       "name": "Captions / Subtitles",
-       "unit": "Allow"
-      },
-      {
-       "name": "QC",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "5000": {
-   "name": "Publicity",
-   "accounts": {
-    "5001": {
-     "name": "Publicist",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "5002": {
-     "name": "Videographer",
-     "labor": "crew",
-     "phases": [
-      "Prep",
-      "Shoot",
-      "Wrap",
-      "Post"
-     ],
-     "extras": [
-      "6th Day",
-      "Overtime",
-      "Kit Rental"
-     ],
-     "package": "Loan-out 0%"
-    },
-    "5003": {
-     "name": "Film Festivals",
-     "items": [
-      {
-       "group": "Festival Submissions",
-       "items": [
-        {
-         "name": "Tier 1",
-         "unit": "Allow"
-        },
-        {
-         "name": "Tier 2",
-         "unit": "Allow"
-        },
-        {
-         "name": "Tier 3",
-         "unit": "Allow"
-        }
-       ]
-      },
-      {
-       "name": "Festival Travel",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "5004": {
-     "name": "Publicity Assets",
-     "items": [
-      {
-       "name": "Stills Photographer",
-       "unit": "Day"
-      },
-      {
-       "name": "BTS / EPK",
-       "unit": "Allow"
-      },
-      {
-       "name": "Key Art / Poster",
-       "unit": "Allow"
-      },
-      {
-       "name": "Trailer",
-       "unit": "Allow"
-      },
-      {
-       "name": "Press Kit",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  },
-  "5100": {
-   "name": "Insurance",
-   "accounts": {
-    "5101": {
-     "name": "Production Package Insurance",
-     "items": [
-      {
-       "name": "General Liability",
-       "unit": "Allow"
-      },
-      {
-       "name": "Equipment / Rental Floater",
-       "unit": "Allow"
-      },
-      {
-       "name": "Hired & Non-Owned Auto",
-       "unit": "Allow"
-      },
-      {
-       "name": "Workers' Comp",
-       "unit": "Allow"
-      },
-      {
-       "name": "NY Disability (DBL) Premium",
-       "unit": "Allow"
-      },
-      {
-       "name": "NY Paid Family Leave Premium",
-       "unit": "Allow"
-      }
-     ],
-     "hide": "NYU"
-    },
-    "5102": {
-     "name": "Errors & Omissions",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ],
-     "hide": "NYU"
-    }
-   }
-  },
-  "5200": {
-   "name": "General Expenses",
-   "accounts": {
-    "5201": {
-     "name": "Legal Fees",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "5202": {
-     "name": "Business Taxes",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "5204": {
-     "name": "Finance Fees",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "5205": {
-     "name": "Bank Fees",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "5206": {
-     "name": "Office Rentals",
-     "items": [
-      {
-       "name": "Allowance",
-       "unit": "Allow"
-      }
-     ]
-    },
-    "5203": {
-     "name": "Accounting Fees",
-     "items": [
-      {
-       "name": "Payroll Service Fee",
-       "unit": "Allow"
-      },
-      {
-       "name": "Phones",
-       "unit": "Allow"
-      },
-      {
-       "name": "Software",
-       "unit": "Allow"
-      }
-     ]
-    }
-   }
-  }
- }
+"version": "koster-1",
+"source": "Film Title_Budget_TEMPLATE Accounts tab, revised (approved Dec 6, 07:4x)",
+"rules": {
+"crewPhases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"crewExtras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"castPhases": [
+"Rehearsal",
+"Fitting",
+"Shoot"
+],
+"castExtras": [
+"ADR",
+"Hold",
+"Overtime",
+"Travel Day",
+"Agent Fee"
+],
+"agentFee": "10% of that actor's fee items (phases + premiums)",
+"sixthDay": "rate x 6th-day global (1.5x)",
+"days": "from Schedule per person; editable",
+"qty": "blank unless a global is named (RW, FED, BG, SD); no hard-coded quantities",
+"rates": "blank unless the Rate Library has one",
+"personBlock": "labor accounts: pick person from People first; checklist builds their block",
+"locationBlock": "3406: pick location from Locations first",
+"show": "NYC = shoot place in NYC; minors = cast includes minors",
+"hide": "NYU = hidden on NYU productions (school insurance)",
+"insurance": "Workers' Comp, NY Disability (DBL) and NY Paid Family Leave are premiums typed from a carrier quote (Allow lines), never percentage fringes; hidden on NYU productions with the rest of 5100"
+},
+"productionSpecifics": {
+"NYU": {
+"4012": [
+{
+"name": "Metropolis Post (NYU provided)",
+"unit": "Feet"
+},
+{
+"name": "Metropolis Post (excess)",
+"unit": "Feet"
+}
+]
+}
+},
+"userAdded": {
+"_": "per account code -> list of items the user adds; merged after built-ins in the + checklist; editable/removable in Setup"
+},
+"categories": {
+"1100": {
+"name": "Development",
+"accounts": {
+"1101": {
+"name": "Story and Screenplay",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1104": {
+"name": "Budget Preparation",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1105": {
+"name": "Accounting",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1198": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"1200": {
+"name": "Story and Other Rights",
+"accounts": {
+"1201": {
+"name": "Story Rights Purchase",
+"items": [
+{
+"name": "Option Fee",
+"unit": "Allow"
+},
+{
+"name": "Purchase Price",
+"unit": "Allow"
+},
+{
+"name": "Copyright Fees",
+"unit": "Allow"
+}
+]
+},
+"1203": {
+"name": "Story Consultant/Editor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1204": {
+"name": "Secretaries",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1205": {
+"name": "Research",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1298": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"1300": {
+"name": "Continuity and Treatment",
+"accounts": {
+"1301": {
+"name": "Writer",
+"items": [
+{
+"name": "Writer Fee",
+"unit": "Allow"
+},
+{
+"name": "Polish",
+"unit": "Allow"
+}
+]
+},
+"1302": {
+"name": "Research",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1304": {
+"name": "Duplication",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1305": {
+"name": "Travel and Living Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1306": {
+"name": "Story Editor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1307": {
+"name": "Consultants",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1308": {
+"name": "Legal Clearances",
+"items": [
+{
+"name": "Research Fees",
+"unit": "Allow"
+},
+{
+"name": "Script Clearance Report",
+"unit": "Allow"
+},
+{
+"name": "Title Report",
+"unit": "Allow"
+},
+{
+"name": "Clearance Fees",
+"unit": "Allow"
+}
+]
+},
+"1310": {
+"name": "Office Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1311": {
+"name": "Entertainment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1312": {
+"name": "Script Timing",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1398": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"1400": {
+"name": "Producers",
+"accounts": {
+"1401": {
+"name": "Executive Producer",
+"items": [
+{
+"name": "Fee",
+"unit": "Allow"
+},
+{
+"name": "Producer Expenses",
+"unit": "Allow"
+}
+],
+"person": true
+},
+"1402": {
+"name": "Producer",
+"items": [
+{
+"name": "Fee",
+"unit": "Allow"
+},
+{
+"name": "Producer Expenses",
+"unit": "Allow"
+}
+],
+"person": true,
+"unsure": 1
+},
+"1403": {
+"name": "Supervising Producer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"unsure": 1
+},
+"1404": {
+"name": "Line Producer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1405": {
+"name": "Coordinating Producer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1406": {
+"name": "Co-Producer",
+"items": [
+{
+"name": "Fee",
+"unit": "Allow"
+},
+{
+"name": "Producer Expenses",
+"unit": "Allow"
+}
+],
+"person": true
+},
+"1407": {
+"name": "Associate Producer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1408": {
+"name": "Production Executive",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1409": {
+"name": "Secretaries",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1498": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"1500": {
+"name": "Director and Staff",
+"accounts": {
+"1501": {
+"name": "Director",
+"items": [
+{
+"name": "Fee",
+"unit": "Allow"
+},
+{
+"name": "Prep",
+"unit": "Week"
+},
+{
+"name": "Shoot",
+"unit": "Week"
+},
+{
+"name": "Post",
+"unit": "Week"
+}
+],
+"person": true
+},
+"1502": {
+"name": "Director's Assistant",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1503": {
+"name": "Choreographer",
+"items": [
+{
+"name": "Choreographer Fee",
+"unit": "Allow"
+}
+]
+},
+"1504": {
+"name": "Dialogue Coach",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1506": {
+"name": "Storyboard Artist",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1507": {
+"name": "Office Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1508": {
+"name": "Travel and Living",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1509": {
+"name": "Second Unit Director",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1598": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"1600": {
+"name": "Cast",
+"accounts": {
+"1601": {
+"name": "Stars",
+"labor": "cast",
+"phases": [
+"Rehearsal",
+"Fitting",
+"Shoot"
+],
+"extras": [
+"ADR",
+"Hold",
+"Overtime",
+"Travel Day",
+"Agent Fee"
+]
+},
+"1602": {
+"name": "Supporting Cast",
+"labor": "cast",
+"phases": [
+"Rehearsal",
+"Fitting",
+"Shoot"
+],
+"extras": [
+"ADR",
+"Hold",
+"Overtime",
+"Travel Day",
+"Agent Fee"
+]
+},
+"1603": {
+"name": "Day Players",
+"labor": "cast",
+"phases": [
+"Fitting",
+"Shoot"
+],
+"extras": [
+"Overtime"
+]
+},
+"1604": {
+"name": "Stunt Gaffer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot"
+],
+"extras": [
+"Overtime"
+]
+},
+"1605": {
+"name": "Assistant Stunt Gaffer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1606": {
+"name": "Stunt Players",
+"labor": "crew",
+"phases": [
+"Shoot"
+],
+"extras": [
+"Overtime"
+]
+},
+"1607": {
+"name": "Stunt Doubles",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1608": {
+"name": "Utility Stunt Players",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"1609": {
+"name": "Casting Office",
+"items": [
+{
+"name": "Casting Director / Assistant",
+"unit": "Allow"
+}
+]
+},
+"1610": {
+"name": "Screen Tests",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1611": {
+"name": "Overtime and Turnaround",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1612": {
+"name": "Musicians",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1613": {
+"name": "Looping",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1614": {
+"name": "Second Run Residuals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1615": {
+"name": "Welfare Worker/Teacher",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"show": "minors"
+},
+"1616": {
+"name": "Rehearsal Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1617": {
+"name": "Contractuals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"1618": {
+"name": "Intimacy Coordinator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"1620": {
+"name": "Stunt Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"1621": {
+"name": "Stunt Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"1622": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"1698": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"1700": {
+"name": "Above-the-Line Travel and Living",
+"accounts": {
+"1701": {
+"name": "Lodging",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"1702": {
+"name": "Travel",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1703": {
+"name": "Per Diem",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1704": {
+"name": "Car Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1705": {
+"name": "Miscellaneous Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2100": {
+"name": "Production Staff",
+"accounts": {
+"2101": {
+"name": "Production Manager",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2102": {
+"name": "Unit Production Manager",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2103": {
+"name": "First Assistant Director",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2104": {
+"name": "Key Second Assistant Director",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2105": {
+"name": "Second Second Assistant Director",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2106": {
+"name": "Other Second Assistants",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2107": {
+"name": "DGA Trainee",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2108": {
+"name": "Production Associates",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2109": {
+"name": "Technical Advisor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2110": {
+"name": "Production Office Coordinator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2111": {
+"name": "Assistant Production Office Coordinator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2112": {
+"name": "Local Production Office Coordinator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2113": {
+"name": "Script Supervisor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2114": {
+"name": "Production Accountant",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2115": {
+"name": "Assistant Production Accountant",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2116": {
+"name": "Payroll Secretary",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2117": {
+"name": "Local Auditor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2118": {
+"name": "Location Manager",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2119": {
+"name": "Assistant Location Manager",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2121": {
+"name": "Government Representative",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2123": {
+"name": "Safety Officer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2124": {
+"name": "Production Board/Budget",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2125": {
+"name": "Health and Safety Coordinator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"2126": {
+"name": "Health and Safety Staff",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"2127": {
+"name": "Testing",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2128": {
+"name": "Health and Safety Supplies",
+"items": [
+{
+"name": "PPE",
+"unit": "Allow"
+},
+{
+"name": "First Aid Kit",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2130": {
+"name": "Production Supplies",
+"items": [
+{
+"name": "Expendables",
+"unit": "Allow"
+},
+{
+"name": "Printing",
+"unit": "Allow"
+},
+{
+"name": "Software",
+"unit": "Allow"
+},
+{
+"name": "Walkies",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Production Office",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2131": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2197": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"2198": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2200": {
+"name": "Art Department",
+"accounts": {
+"2201": {
+"name": "Production Designer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2202": {
+"name": "Art Director",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2203": {
+"name": "Assistant Art Director",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2204": {
+"name": "Set Designer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2205": {
+"name": "Draftsman",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2206": {
+"name": "Graphic Designer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2207": {
+"name": "Sketch Artist",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2208": {
+"name": "Storyboard Artist",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2209": {
+"name": "Models",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2210": {
+"name": "Set Estimator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2211": {
+"name": "Blueprints",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2212": {
+"name": "Materials and Supplies",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2213": {
+"name": "Office Costs",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2214": {
+"name": "Secretaries",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2215": {
+"name": "Art Production Assistants",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"2216": {
+"name": "Art Department Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2217": {
+"name": "Meals",
+"items": [
+{
+"name": "Meals",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2218": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2297": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2298": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2300": {
+"name": "Set Construction",
+"accounts": {
+"2301": {
+"name": "Construction Coordinator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2302": {
+"name": "Construction Foreman",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2303": {
+"name": "Construction Labor",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2305": {
+"name": "Paint Department",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2306": {
+"name": "Carpenters",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2307": {
+"name": "Plumbers",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2308": {
+"name": "Electrical Fixtures Men",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2310": {
+"name": "Labor Department",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2311": {
+"name": "First Aid",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2312": {
+"name": "Watchman",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2313": {
+"name": "Construction Space",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2315": {
+"name": "Office Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2316": {
+"name": "Backings",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2317": {
+"name": "Trash Removal",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2319": {
+"name": "Special Equipment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2320": {
+"name": "Scaffolding",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2321": {
+"name": "Striking",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2322": {
+"name": "Models",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2323": {
+"name": "Miniatures",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2324": {
+"name": "Construction Package",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2325": {
+"name": "Greens",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2326": {
+"name": "Construction Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2327": {
+"name": "Construction Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2328": {
+"name": "Meals",
+"items": [
+{
+"name": "Meals",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2329": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2397": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"2398": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2400": {
+"name": "Set Decoration",
+"accounts": {
+"2401": {
+"name": "Set Decorator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2402": {
+"name": "Lead Man",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2403": {
+"name": "Swing Gang",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2404": {
+"name": "Extra Workers",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2405": {
+"name": "Local Labor",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2406": {
+"name": "Draper",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2407": {
+"name": "Drapery",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2408": {
+"name": "Carpet Man",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2409": {
+"name": "Carpets",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2410": {
+"name": "Fixture Man",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2411": {
+"name": "Fixtures",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2412": {
+"name": "Greensman",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2413": {
+"name": "Greens",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2414": {
+"name": "Dressings Purchased",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2415": {
+"name": "Dressings Rented",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2416": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2497": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2498": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2500": {
+"name": "Property Department",
+"accounts": {
+"2501": {
+"name": "Property Master",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"unsure": 1
+},
+"2502": {
+"name": "Assistant Property Master",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2503": {
+"name": "Buyer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2504": {
+"name": "Local Hires",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2505": {
+"name": "Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2506": {
+"name": "Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2507": {
+"name": "Manufactures",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2508": {
+"name": "Animals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2509": {
+"name": "Picture Vehicles",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2510": {
+"name": "Armorer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2511": {
+"name": "Firearms",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2512": {
+"name": "Video Playback System",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2513": {
+"name": "Box Rentals",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+]
+},
+"2514": {
+"name": "Animal Wrangler",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"2515": {
+"name": "Picture Vehicle Coordinator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"2597": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"2598": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2600": {
+"name": "Camera Department",
+"accounts": {
+"2601": {
+"name": "Director of Photography",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental",
+"Color Sessions"
+]
+},
+"2602": {
+"name": "Camera Operator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2603": {
+"name": "First Assistant Cameraman",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2604": {
+"name": "Second Assistant Cameraman",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2605": {
+"name": "Extra Operator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2606": {
+"name": "Extra Assistants",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2607": {
+"name": "Extra Loader",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2608": {
+"name": "Steadicam Operator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2609": {
+"name": "Steadicam Equipment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2611": {
+"name": "Rentals",
+"items": [
+{
+"name": "Camera Package",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Lenses",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Add-ons",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Media (cards & drives)",
+"unit": "Allow"
+},
+{
+"name": "Batteries",
+"unit": "Week",
+"qty": "RW"
+}
+]
+},
+"2612": {
+"name": "Special Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2613": {
+"name": "Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2614": {
+"name": "Video Assist",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2615": {
+"name": "Still Photographer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2616": {
+"name": "Still Equipment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2617": {
+"name": "Shipping and Handling",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2618": {
+"name": "Process Photography",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2619": {
+"name": "Digital Imaging Technician",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"2620": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2697": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"2698": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2700": {
+"name": "Electric Department",
+"accounts": {
+"2701": {
+"name": "Chief Lighting Technician",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2702": {
+"name": "Best Boy",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2703": {
+"name": "Company Electricians",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2704": {
+"name": "Extra Electricians",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2705": {
+"name": "Local Hires",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2706": {
+"name": "Generator Operator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2707": {
+"name": "Rigging Crew",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2708": {
+"name": "Strike Crew",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2709": {
+"name": "Generator Rental",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2710": {
+"name": "Equipment Rentals",
+"items": [
+{
+"name": "Lighting Package",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Add-ons",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Expendables (gels, tape, sash)",
+"unit": "Allow"
+}
+]
+},
+"2711": {
+"name": "Musco Lights",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2712": {
+"name": "Power Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2713": {
+"name": "Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2714": {
+"name": "Generator Fuel",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2715": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2797": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"2798": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2800": {
+"name": "Grip Department",
+"accounts": {
+"2801": {
+"name": "Key Grip",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2802": {
+"name": "Second Grip",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2803": {
+"name": "Dolly Grip",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2806": {
+"name": "Company Grips",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2807": {
+"name": "Extra Grips",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2808": {
+"name": "Local Hires",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2811": {
+"name": "Equipment Rental",
+"items": [
+{
+"name": "Grip Package",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Add-ons",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Expendables (gels, tape, sash)",
+"unit": "Allow"
+}
+]
+},
+"2813": {
+"name": "Special Equipment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2814": {
+"name": "Dolly Rental",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2815": {
+"name": "Equipment Purchase",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2816": {
+"name": "Crane",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2817": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"2897": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"2898": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"2900": {
+"name": "Production Sound",
+"accounts": {
+"2901": {
+"name": "Production Sound Mixer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2902": {
+"name": "Boom Operator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2903": {
+"name": "Cable Puller",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2905": {
+"name": "Playback",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"2906": {
+"name": "Public Address System",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2907": {
+"name": "Sound Equipment",
+"items": [
+{
+"name": "Sound Package",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Wireless / Lavs",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Batteries",
+"unit": "Allow"
+}
+]
+},
+"2908": {
+"name": "Communications",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2909": {
+"name": "Special Equipment Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2910": {
+"name": "Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2997": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"2998": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3000": {
+"name": "Mechanical Effects",
+"accounts": {
+"3001": {
+"name": "Keyman",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3002": {
+"name": "Assistant",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3004": {
+"name": "Local Hires",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3005": {
+"name": "Rigging Crew",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3006": {
+"name": "Striking Crew",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3008": {
+"name": "Special Effects Equipment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3010": {
+"name": "Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3012": {
+"name": "Firearms/Weapons",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3013": {
+"name": "Electronics Effects",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3014": {
+"name": "Explosions",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3016": {
+"name": "Weather Effects",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3018": {
+"name": "Effects Package",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3019": {
+"name": "Pyrotechnicians",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3020": {
+"name": "Permits",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3021": {
+"name": "Manufacturing",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3022": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3097": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"3098": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3100": {
+"name": "Special Visual Effects",
+"accounts": {
+"3108": {
+"name": "Rotoscope Photography",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3109": {
+"name": "FX Shop",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3110": {
+"name": "Introvision",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3112": {
+"name": "Computer-Generated Images",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"3120": {
+"name": "Visual Effects Supervisor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"3121": {
+"name": "Visual Effects Vendor Contract",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3122": {
+"name": "Visual Effects Labor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"3123": {
+"name": "Visual Effects Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3124": {
+"name": "Visual Effects Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3125": {
+"name": "Visual Effects Stock Footage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3198": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+},
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3200": {
+"name": "Set Operations",
+"accounts": {
+"3201": {
+"name": "Set Carpenter",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3202": {
+"name": "Set Painter",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3203": {
+"name": "Greens Department",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3204": {
+"name": "Craft Service",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3205": {
+"name": "First Aid",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3206": {
+"name": "Set Security",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3207": {
+"name": "Craft Service Purchases",
+"items": [
+{
+"name": "Daily Craft",
+"unit": "Per head",
+"qty": "FED"
+},
+{
+"name": "Water / Ice",
+"unit": "Allow"
+},
+{
+"name": "Coffee",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3210": {
+"name": "Portable Bathrooms",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3211": {
+"name": "Courtesy Payments",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3298": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3300": {
+"name": "Wardrobe Department",
+"accounts": {
+"3301": {
+"name": "Costume Designer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3302": {
+"name": "Men's Costumer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3303": {
+"name": "Assistant Men's Costumer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3306": {
+"name": "Local Hires",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3307": {
+"name": "Women's Costumer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3308": {
+"name": "Assistant Women's Costumer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3309": {
+"name": "Extra Costumers",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3311": {
+"name": "Seamstresses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3312": {
+"name": "Purchases",
+"items": [
+{
+"name": "Purchases",
+"unit": "Allow"
+},
+{
+"name": "Returns",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"3313": {
+"name": "Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"3314": {
+"name": "Manufacture",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"3316": {
+"name": "Cleaning",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3317": {
+"name": "Assistant Costume Designer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"3318": {
+"name": "Costume Supervisor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"3319": {
+"name": "Key Costumer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"3320": {
+"name": "Alterations and Repairs",
+"items": [
+{
+"name": "Alterations & Repairs",
+"unit": "Allow"
+},
+{
+"name": "Dry Cleaning / Laundry",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3321": {
+"name": "Meals",
+"items": [
+{
+"name": "Meals",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3322": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3323": {
+"name": "Costume Production Assistant",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"3397": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"3398": {
+"name": "Other Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3400": {
+"name": "Makeup and Hair Department",
+"accounts": {
+"3401": {
+"name": "Makeup Artists",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3402": {
+"name": "Assistant Makeup Artist",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3403": {
+"name": "Extra Makeup Artists",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3405": {
+"name": "Body Makeup",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3406": {
+"name": "Hair Stylists",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3407": {
+"name": "Assistant Hair Stylists",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"unsure": 1
+},
+"3408": {
+"name": "Extra Hair Stylists",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3409": {
+"name": "Local Hires",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3410": {
+"name": "Makeup Supplies",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3411": {
+"name": "Hair Supplies",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3412": {
+"name": "Wigs and Hairpieces",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3413": {
+"name": "Special Makeup Design",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3414": {
+"name": "Prostheses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3415": {
+"name": "Special Appliances",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3416": {
+"name": "Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3417": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3497": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"3498": {
+"name": "Other Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3500": {
+"name": "Location Department",
+"accounts": {
+"3501": {
+"name": "Survey Costs",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3502": {
+"name": "Travel Costs",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3503": {
+"name": "Per Diem",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3504": {
+"name": "Lodging",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3505": {
+"name": "Permits",
+"items": [
+{
+"name": "MOME Application",
+"unit": "Allow",
+"show": "NYC"
+},
+{
+"name": "Parking Permits",
+"unit": "Allow"
+},
+{
+"name": "Permits",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"3506": {
+"name": "Caterer",
+"items": [
+{
+"group": "Cast / Crew",
+"items": [
+{
+"name": "Breakfast",
+"unit": "Per head",
+"qty": "FED"
+},
+{
+"name": "Lunch",
+"unit": "Per head",
+"qty": "FED"
+},
+{
+"name": "Second Meal",
+"unit": "Per head",
+"qty": "FED"
+}
+]
+},
+{
+"group": "Background",
+"items": [
+{
+"name": "Breakfast",
+"unit": "Per head",
+"qty": "BG"
+},
+{
+"name": "Lunch",
+"unit": "Per head",
+"qty": "BG"
+},
+{
+"name": "Second Meal",
+"unit": "Per head",
+"qty": "BG"
+}
+]
+}
+]
+},
+"3507": {
+"name": "Guards",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3508": {
+"name": "Police",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3509": {
+"name": "Fire Marshal",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3510": {
+"name": "Local Contact",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3511": {
+"name": "Government Representative",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3512": {
+"name": "Site Rentals",
+"items": [
+{
+"name": "Prep / Dress Day",
+"unit": "Day"
+},
+{
+"name": "Shoot Day",
+"unit": "Day"
+},
+{
+"name": "Strike Day",
+"unit": "Day"
+},
+{
+"name": "Hold Day",
+"unit": "Day"
+},
+{
+"name": "Security Deposit",
+"unit": "Allow",
+"refundable": true
+},
+{
+"name": "Holding Area",
+"unit": "Day"
+}
+],
+"block": "location"
+},
+"3513": {
+"name": "Location Offices",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3514": {
+"name": "Crew Mileage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3515": {
+"name": "Shipping",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3516": {
+"name": "Customs Fees",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3517": {
+"name": "Passports and Visas",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3518": {
+"name": "Editing Facilities",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3519": {
+"name": "Dailies Screenings",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3520": {
+"name": "Heating and Air-Conditioning",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3521": {
+"name": "Location Weather Service",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3530": {
+"name": "Location Parking",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3532": {
+"name": "Cleaning and Restoration",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3533": {
+"name": "Working Meals",
+"items": [
+{
+"name": "Meals",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3534": {
+"name": "Location Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3535": {
+"name": "Location Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3536": {
+"name": "Location Scouts",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"3537": {
+"name": "Trash Removal",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3538": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3597": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3598": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3600": {
+"name": "Transportation Department",
+"accounts": {
+"3601": {
+"name": "Transportation Coordinator",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3602": {
+"name": "Drivers",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"unsure": 1
+},
+"3603": {
+"name": "Dispatcher",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3604": {
+"name": "Mechanic",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3605": {
+"name": "Picture Vehicles",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3606": {
+"name": "Production Vehicles",
+"items": [
+{
+"name": "Cargo Van",
+"unit": "Day"
+},
+{
+"name": "Passenger Van",
+"unit": "Day"
+},
+{
+"group": "Trucks",
+"items": [
+{
+"name": "Production Cube",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Grip Truck",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Electric Truck",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Art Truck",
+"unit": "Week",
+"qty": "RW"
+}
+]
+},
+{
+"group": "Vans",
+"items": [
+{
+"name": "Prop Van",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Camera Sprinter",
+"unit": "Week",
+"qty": "RW"
+},
+{
+"name": "Construction Sprinter",
+"unit": "Week",
+"qty": "RW"
+}
+]
+}
+],
+"unsure": 1
+},
+"3607": {
+"name": "Personnel Vehicles",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3609": {
+"name": "Self-Drive Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3610": {
+"name": "Pick-up and Delivery Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3611": {
+"name": "Gas, Oil and Maintenance",
+"items": [
+{
+"name": "Gas",
+"unit": "Week",
+"qty": "RW"
+}
+]
+},
+"3612": {
+"name": "Trucks to Location",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3613": {
+"name": "Vehicle Preparation",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3614": {
+"name": "Special Equipment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3615": {
+"name": "Stunt Vehicles",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3616": {
+"name": "Transportation Captain",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"3617": {
+"name": "Trailer Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3618": {
+"name": "Trailer Supplies",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3619": {
+"name": "Transportation Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3620": {
+"name": "Parking and Tolls",
+"items": [
+{
+"name": "Personal Vehicle Mileage",
+"unit": "Mile",
+"rate": "MILE"
+},
+{
+"name": "Rideshare / Taxi",
+"unit": "Allow"
+},
+{
+"name": "Parking",
+"unit": "Day"
+},
+{
+"name": "Tolls",
+"unit": "Day"
+},
+{
+"name": "NYC Congestion Pricing",
+"unit": "Day",
+"show": "NYC"
+}
+],
+"grove": 1
+},
+"3621": {
+"name": "Repairs",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3622": {
+"name": "Meals",
+"items": [
+{
+"name": "Meals",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3623": {
+"name": "Car and Box Rental",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"3697": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Loss & Damage",
+"unit": "Allow"
+}
+]
+},
+"3698": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3700": {
+"name": "Videotape Department",
+"accounts": {
+"3702": {
+"name": "Playback Assistant",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3703": {
+"name": "Video Playback Package",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3704": {
+"name": "Teleprompters",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3705": {
+"name": "Production Unit",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3706": {
+"name": "Video Display",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3707": {
+"name": "Video Rawstock",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3797": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3798": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3800": {
+"name": "Studio Requirements",
+"accounts": {
+"3801": {
+"name": "Rehearsal Stage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3802": {
+"name": "Shooting Stage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3803": {
+"name": "Backlot",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3804": {
+"name": "Electric Power",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3805": {
+"name": "Heating and Air-Conditioning",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3806": {
+"name": "Studio Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3807": {
+"name": "Office Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3808": {
+"name": "Construction Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3809": {
+"name": "Storage Space Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3810": {
+"name": "Dressing Rooms",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3898": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"3900": {
+"name": "Atmosphere",
+"accounts": {
+"3901": {
+"name": "General Extras",
+"labor": "bg",
+"phases": [
+"Shoot"
+],
+"extras": [
+"Wardrobe Allowance",
+"Overtime"
+],
+"x": "BG"
+},
+"3902": {
+"name": "Stand-ins",
+"labor": "bg",
+"phases": [
+"Shoot"
+],
+"extras": [
+"Overtime"
+]
+},
+"3903": {
+"name": "Silent Bits",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3904": {
+"name": "Special Ability",
+"labor": "bg",
+"phases": [
+"Shoot"
+],
+"extras": [
+"Wardrobe Allowance",
+"Overtime"
+],
+"x": "BG"
+},
+"3905": {
+"name": "Minors",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3906": {
+"name": "Welfare Workers/Teachers",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3907": {
+"name": "Dancers/Singers",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3908": {
+"name": "Sideline Musicians",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3909": {
+"name": "Interviews",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3910": {
+"name": "Wardrobe Fittings",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3911": {
+"name": "Wardrobe Allowance",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3912": {
+"name": "Miscellaneous Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3913": {
+"name": "Extras Casting",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3914": {
+"name": "Crowd Controllers",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3915": {
+"name": "Payroll Service",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3998": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"4000": {
+"name": "Production Media, Data and Lab",
+"accounts": {
+"4001": {
+"name": "Production Film",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4002": {
+"name": "Production Developing",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4003": {
+"name": "Print",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4004": {
+"name": "Sound",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4005": {
+"name": "Projection",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4010": {
+"name": "Media and Drives",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"4011": {
+"name": "Data Management",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"4012": {
+"name": "Dailies Service",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+}
+}
+},
+"4100": {
+"name": "Tests",
+"accounts": {
+"4101": {
+"name": "Screen Tests",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4102": {
+"name": "Makeup Tests",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4103": {
+"name": "Wardrobe Tests",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4104": {
+"name": "Camera Tests",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"4200": {
+"name": "Second Unit",
+"accounts": {
+"4201": {
+"name": "Production Staff",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"4202": {
+"name": "Equipment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4203": {
+"name": "Locations",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4204": {
+"name": "Transportation",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"4205": {
+"name": "Film/Lab",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"4206": {
+"name": "Art Department",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"4207": {
+"name": "Lighting",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"4208": {
+"name": "Set Operations",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"4209": {
+"name": "Sound",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"4210": {
+"name": "Wardrobe",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"4211": {
+"name": "Makeup and Hair",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"4298": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+},
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"5100": {
+"name": "Editing",
+"accounts": {
+"5101": {
+"name": "Post-Production Supervisor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"5102": {
+"name": "Editors",
+"labor": "crew",
+"phases": [
+"Shoot",
+"Post"
+],
+"extras": [
+"Overtime"
+]
+},
+"5103": {
+"name": "Assistant Editor",
+"labor": "crew",
+"phases": [
+"Shoot",
+"Post"
+],
+"extras": [
+"Overtime"
+]
+},
+"5104": {
+"name": "Extra Editors",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"5106": {
+"name": "Apprentice Editors",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"5107": {
+"name": "Music Editor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"5108": {
+"name": "Sound Effects Editor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"5109": {
+"name": "ADR Editor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"5110": {
+"name": "Supplemental Assistants",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5113": {
+"name": "Editing Rooms/Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5115": {
+"name": "Storage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5116": {
+"name": "Coding",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5117": {
+"name": "Projection",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5118": {
+"name": "Continuity",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5120": {
+"name": "Videocassettes",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5121": {
+"name": "Electronic Editing",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5122": {
+"name": "Travel and Living",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5123": {
+"name": "Office Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5124": {
+"name": "Editorial Purchases",
+"items": [
+{
+"name": "Hard Drives / Storage",
+"unit": "Allow"
+},
+{
+"name": "Editing Software",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"5197": {
+"name": "Loss and Damage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5198": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Car & Box Rental",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"5200": {
+"name": "Post-Production Film and Lab",
+"accounts": {
+"5201": {
+"name": "Reprints",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5202": {
+"name": "Color Master Positive",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5203": {
+"name": "Duplicate Negatives",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5204": {
+"name": "Develop Optical Negative",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5205": {
+"name": "Negative Cutting",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5206": {
+"name": "Answer Prints",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5207": {
+"name": "Release Prints",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5208": {
+"name": "Stock Shots",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5298": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"5300": {
+"name": "Post-Production Sound",
+"accounts": {
+"5301": {
+"name": "Music Scoring Stage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5302": {
+"name": "Music Dubb-Down Stage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5303": {
+"name": "ADR Stage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5304": {
+"name": "Foley Stage",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5305": {
+"name": "Sound Effects",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5308": {
+"name": "Pre-Dubb",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5309": {
+"name": "First Combine Dubb",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5311": {
+"name": "Foreign Dubbs",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5312": {
+"name": "TV Version Dubb",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5314": {
+"name": "Dolby",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5316": {
+"name": "Dubbing Supervisor",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5318": {
+"name": "Mag Stock and Transfers",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5319": {
+"name": "Optical Sound Transfers",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5320": {
+"name": "Supervising Sound Editor",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"grove": 1
+},
+"5321": {
+"name": "Sound Package",
+"items": [
+{
+"name": "Dialogue Edit",
+"unit": "Allow"
+},
+{
+"name": "Sound Design",
+"unit": "Allow"
+},
+{
+"name": "Foley",
+"unit": "Allow"
+},
+{
+"name": "ADR Session",
+"unit": "Allow"
+},
+{
+"name": "Mix (stereo / 5.1)",
+"unit": "Allow"
+},
+{
+"name": "M&E",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"5322": {
+"name": "Stage Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"5398": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"5400": {
+"name": "Music",
+"accounts": {
+"5401": {
+"name": "Composer",
+"items": [
+{
+"name": "Composer Fee",
+"unit": "Allow"
+}
+],
+"unsure": 1
+},
+"5402": {
+"name": "Lyricist",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5403": {
+"name": "Music Coordinator",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5404": {
+"name": "Arrangers/Orchestrators",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5405": {
+"name": "Copyists/Proofreaders",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5407": {
+"name": "Musicians",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5409": {
+"name": "Rehearsal Pianist",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5410": {
+"name": "Music Coaches",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5412": {
+"name": "Recording Facilities",
+"items": [
+{
+"name": "Musicians",
+"unit": "Allow"
+},
+{
+"name": "Recording Studio",
+"unit": "Day"
+}
+]
+},
+"5413": {
+"name": "Music Stage Labor",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5414": {
+"name": "Rights/Royalties",
+"items": [
+{
+"group": "Song",
+"items": [
+{
+"name": "Sync License",
+"unit": "Allow"
+},
+{
+"name": "Master Use License",
+"unit": "Allow"
+}
+]
+}
+]
+},
+"5416": {
+"name": "Music Package Fee",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5420": {
+"name": "Music Supervisor",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"5498": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"5500": {
+"name": "Titles",
+"accounts": {
+"5501": {
+"name": "Titles",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5502": {
+"name": "Creative Design",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5503": {
+"name": "Background Photography",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5504": {
+"name": "Film/Lab",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5506": {
+"name": "Title Package Fee",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5598": {
+"name": "Miscellaneous",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"5600": {
+"name": "Optical Effects",
+"accounts": {
+"5604": {
+"name": "Consultants",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5605": {
+"name": "Special Editorial Labor",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5606": {
+"name": "Other Labor",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5607": {
+"name": "Optical Effects",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5608": {
+"name": "Matte Shots",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5609": {
+"name": "Process Plates",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5612": {
+"name": "Raw Stock",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5613": {
+"name": "Laboratory",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5614": {
+"name": "Travel and Lodging",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+}
+}
+},
+"5700": {
+"name": "Post-Production Video and Digital Finishing",
+"accounts": {
+"5701": {
+"name": "Off-Line Editing",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5704": {
+"name": "Additional Services",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5705": {
+"name": "Studios/Rooms",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5706": {
+"name": "Transfer and Assembly",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5707": {
+"name": "Laydown from Master",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5710": {
+"name": "Rental/Purchase of Audiotape",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5713": {
+"name": "Pre-Blacking/Time Coding",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5714": {
+"name": "Travel and Lodging",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"5720": {
+"name": "Color Grade",
+"items": [
+{
+"name": "Color",
+"unit": "Day"
+}
+],
+"grove": 1
+},
+"5721": {
+"name": "Conform / Online",
+"items": [
+{
+"name": "Conform",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"5722": {
+"name": "Deliverables and Archive",
+"items": [
+{
+"name": "Archive Drives",
+"unit": "Allow"
+},
+{
+"name": "DCP",
+"unit": "Allow"
+},
+{
+"name": "Captions / Subtitles",
+"unit": "Allow"
+},
+{
+"name": "QC",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"5723": {
+"name": "DCP",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"5724": {
+"name": "Captions and Subtitles",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"5725": {
+"name": "QC",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+}
+}
+},
+"5800": {
+"name": "Facilities",
+"accounts": {
+"5801": {
+"name": "Facilities Fee",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+}
+}
+},
+"5900": {
+"name": "Other Charges",
+"accounts": {
+"5901": {
+"name": "Other Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+}
+}
+},
+"6100": {
+"name": "Insurance",
+"accounts": {
+"6101": {
+"name": "Pre-Production",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6102": {
+"name": "Cast Insurance",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6103": {
+"name": "Negative and Video",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6104": {
+"name": "Faulty Stock",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6105": {
+"name": "Errors and Omissions",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"hide": "NYU"
+},
+"6106": {
+"name": "Props, Sets, and the Like",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6107": {
+"name": "Third Party Liability",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6108": {
+"name": "Guild Accident and Travel",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6109": {
+"name": "Other Miscellaneous Insurance",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6110": {
+"name": "Medical Exams",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6111": {
+"name": "Production Package Insurance",
+"items": [
+{
+"name": "General Liability",
+"unit": "Allow"
+},
+{
+"name": "Equipment / Rental Floater",
+"unit": "Allow"
+},
+{
+"name": "Hired & Non-Owned Auto",
+"unit": "Allow"
+},
+{
+"name": "Workers' Comp",
+"unit": "Allow"
+},
+{
+"name": "NY Disability (DBL) Premium",
+"unit": "Allow"
+},
+{
+"name": "NY Paid Family Leave Premium",
+"unit": "Allow"
+}
+],
+"hide": "NYU",
+"grove": 1
+}
+}
+},
+"6200": {
+"name": "Legal Costs",
+"accounts": {
+"6201": {
+"name": "Legal Fees",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"unsure": 1
+}
+}
+},
+"6300": {
+"name": "Publicity",
+"accounts": {
+"6301": {
+"name": "Unit Publicist",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6303": {
+"name": "Secretary",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"6304": {
+"name": "Still Photographer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"6307": {
+"name": "Public Relations Fee",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6308": {
+"name": "Design Work",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6309": {
+"name": "Trade Paper Ads",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6310": {
+"name": "Press Screening Charges",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6312": {
+"name": "Publicity Office Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6313": {
+"name": "Entertainment",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6314": {
+"name": "Travel and Lodging",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6320": {
+"name": "Festival Submissions",
+"items": [
+{
+"group": "Festival Submissions",
+"items": [
+{
+"name": "Tier 1",
+"unit": "Allow"
+},
+{
+"name": "Tier 2",
+"unit": "Allow"
+},
+{
+"name": "Tier 3",
+"unit": "Allow"
+}
+]
+},
+{
+"name": "Festival Travel",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"6321": {
+"name": "Behind-the-Scenes Videographer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+],
+"package": "Loan-out 0%",
+"grove": 1
+},
+"6322": {
+"name": "Publicity Assets",
+"items": [
+{
+"name": "Stills Photographer",
+"unit": "Day"
+},
+{
+"name": "BTS / EPK",
+"unit": "Allow"
+},
+{
+"name": "Key Art / Poster",
+"unit": "Allow"
+},
+{
+"name": "Trailer",
+"unit": "Allow"
+},
+{
+"name": "Press Kit",
+"unit": "Allow"
+}
+],
+"grove": 1
+}
+}
+},
+"6400": {
+"name": "Miscellaneous",
+"accounts": {
+"6401": {
+"name": "Accounting Fees",
+"items": [
+{
+"name": "Payroll Service Fee",
+"unit": "Allow"
+},
+{
+"name": "Phones",
+"unit": "Allow"
+},
+{
+"name": "Software",
+"unit": "Allow"
+}
+]
+},
+"6402": {
+"name": "Banking Fees",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6403": {
+"name": "Foreign Exchange",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6405": {
+"name": "Taxes and Licenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6406": {
+"name": "MPAA Code Certification Fee",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6407": {
+"name": "Finder's Fees",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6411": {
+"name": "Studio Executive Travel and Lodging",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6412": {
+"name": "Preview Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6413": {
+"name": "Cast and Crew Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"6414": {
+"name": "Finance Fees",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"6420": {
+"name": "Screenings",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+},
+"6421": {
+"name": "Office Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+],
+"grove": 1
+}
+}
+}
+},
+"remap": {
+"1101": "1201",
+"1102": "1301",
+"1103": "1308",
+"1120": "1198",
+"1201": "1402",
+"1202": "1401",
+"1203": "1406",
+"1285": "1498",
+"1301": "1501",
+"1385": "1598",
+"1401": "1601",
+"1402": "1602",
+"1403": "1603",
+"1404": "1609",
+"1405": "1503",
+"1501": "1604",
+"1502": "1606",
+"1510": "1620",
+"1511": "1621",
+"1550": "1622",
+"1601": "1702",
+"1602": "1701",
+"1603": "1704",
+"1604": "1703",
+"2001": "3901",
+"2002": "3904",
+"2003": "3902",
+"2101": "2102",
+"2102": "2103",
+"2103": "2104",
+"2104": "2114",
+"2105": "2113",
+"2106": "2101",
+"2107": "2110",
+"2108": "2111",
+"2109": "2108",
+"2120": "2130",
+"2150": "2131",
+"2160": "2197",
+"2201": "2201",
+"2202": "2202",
+"2203": "2214",
+"2204": "2204",
+"2205": "2206",
+"2206": "2207",
+"2207": "2215",
+"2210": "2212",
+"2211": "2216",
+"2215": "2217",
+"2250": "2218",
+"2301": "2401",
+"2302": "2402",
+"2303": "2403",
+"2304": "2404",
+"2310": "2414",
+"2311": "2415",
+"2350": "2416",
+"2360": "2497",
+"2401": "2501",
+"2402": "2502",
+"2403": "2510",
+"2404": "2511",
+"2405": "2514",
+"2406": "2508",
+"2407": "2515",
+"2408": "2509",
+"2409": "2504",
+"2410": "2505",
+"2411": "2506",
+"2450": "2513",
+"2460": "2597",
+"2501": "2301",
+"2502": "2302",
+"2503": "2303",
+"2504": "2325",
+"2505": "2313",
+"2506": "2326",
+"2507": "2327",
+"2510": "2328",
+"2511": "2329",
+"2515": "2397",
+"2601": "2601",
+"2602": "2602",
+"2603": "2603",
+"2604": "2604",
+"2605": "2606",
+"2609": "2608",
+"2610": "2613",
+"2611": "2611",
+"2612": "2612",
+"2650": "2620",
+"2660": "2697",
+"2701": "2701",
+"2702": "2702",
+"2703": "2703",
+"2705": "2706",
+"2704": "2704",
+"2706": "2709",
+"2707": "2714",
+"2710": "2713",
+"2711": "2710",
+"2750": "2715",
+"2760": "2797",
+"2801": "2801",
+"2802": "2802",
+"2803": "2803",
+"2804": "2806",
+"2807": "3204",
+"2805": "2807",
+"2808": "3207",
+"2810": "2815",
+"2811": "2811",
+"2812": "2814",
+"2813": "2813",
+"2850": "2817",
+"2860": "2897",
+"2901": "2901",
+"2902": "2902",
+"2903": "2903",
+"2904": "2905",
+"2910": "2910",
+"2911": "2907",
+"3001": "3301",
+"3002": "3317",
+"3003": "3318",
+"3004": "3319",
+"3005": "3309",
+"3006": "3323",
+"3010": "3312",
+"3011": "3313",
+"3012": "3320",
+"3013": "3314",
+"3015": "3321",
+"3050": "3322",
+"3060": "3397",
+"3101": "3401",
+"3102": "3403",
+"3103": "3402",
+"3104": "3407",
+"3106": "3413",
+"3105": "3409",
+"3107": "3414",
+"3110": "3410",
+"3111": "3416",
+"3150": "3417",
+"3160": "3497",
+"3201": "3001",
+"3202": "3002",
+"3203": "3019",
+"3209": "3020",
+"3210": "3010",
+"3211": "3008",
+"3212": "3021",
+"3250": "3022",
+"3260": "3097",
+"3301": "3601",
+"3302": "3616",
+"3303": "3602",
+"3306": "3606",
+"3307": "3611",
+"3308": "3617",
+"3309": "3618",
+"3310": "3619",
+"3311": "3614",
+"3312": "3620",
+"3313": "3621",
+"3315": "3622",
+"3350": "3623",
+"3360": "3697",
+"3401": "2118",
+"3402": "2119",
+"3403": "3536",
+"3404": "3508",
+"3405": "3507",
+"3406": "3512",
+"3407": "3505",
+"3408": "3501",
+"3409": "3530",
+"3410": "3534",
+"3411": "3535",
+"3412": "3532",
+"3413": "3210",
+"3414": "3537",
+"3415": "3533",
+"3416": "3506",
+"3450": "3538",
+"3460": "3597",
+"3501": "2123",
+"3502": "2125",
+"3503": "2126",
+"3506": "3205",
+"3507": "1618",
+"3508": "1615",
+"3504": "2127",
+"3505": "2128",
+"3550": "2131",
+"3560": "2197",
+"3601": "3502",
+"3602": "3504",
+"3603": "3609",
+"3604": "3503",
+"3701": "4201",
+"3702": "4206",
+"3703": "4202",
+"3704": "4207",
+"3705": "4208",
+"3706": "4209",
+"3707": "4210",
+"3708": "4211",
+"3712": "4204",
+"3713": "4203",
+"3720": "4205",
+"3785": "4298",
+"3750": "4298",
+"4001": "5102",
+"4002": "5103",
+"4004": "5101",
+"4010": "5124",
+"4011": "5113",
+"4012": "4012",
+"4050": "5198",
+"4101": "5401",
+"4102": "5420",
+"4105": "5414",
+"4106": "5412",
+"4201": "3120",
+"4202": "3122",
+"4203": "3121",
+"4204": "3123",
+"4205": "3124",
+"4206": "3125",
+"4250": "3198",
+"4260": "3198",
+"4301": "5320",
+"4303": "5321",
+"4311": "5322",
+"4312": "5398",
+"4401": "5721",
+"4402": "5720",
+"4403": "5722",
+"4404": "5208",
+"4405": "5501",
+"4406": "5722",
+"5001": "6301",
+"5002": "6321",
+"5003": "6320",
+"5004": "6322",
+"5101": "6111",
+"5102": "6105",
+"5201": "6201",
+"5202": "6405",
+"5204": "6414",
+"5205": "6402",
+"5206": "6421",
+"5203": "6401"
+},
+"catOld": {
+"1100": "1100",
+"1200": "1100",
+"1300": "1100",
+"1400": "1200",
+"1500": "1300",
+"1600": "1400",
+"1700": "1600",
+"2100": "2100",
+"2200": "2200",
+"2300": "2500",
+"2400": "2300",
+"2500": "2400",
+"2600": "2600",
+"2700": "2700",
+"2800": "2800",
+"2900": "2900",
+"3000": "3200",
+"3100": "4200",
+"3200": "2800",
+"3300": "3000",
+"3400": "3100",
+"3500": "3400",
+"3600": "3300",
+"3700": "2900",
+"3800": "3400",
+"3900": "2000",
+"4000": "3700",
+"4100": "3700",
+"4200": "3700",
+"5100": "4000",
+"5200": "4400",
+"5300": "4300",
+"5400": "4100",
+"5500": "4400",
+"5600": "4200",
+"5700": "4400",
+"5800": "4400",
+"5900": "5200",
+"6100": "5100",
+"6200": "5200",
+"6300": "5000",
+"6400": "5200"
+},
+"sets": {
+"student": [
+"1201",
+"1301",
+"1308",
+"1402",
+"1501",
+"1601",
+"1602",
+"1603",
+"2103",
+"2108",
+"2113",
+"2118",
+"2130",
+"2201",
+"2212",
+"2297",
+"2414",
+"2415",
+"2505",
+"2506",
+"2597",
+"2601",
+"2603",
+"2611",
+"2613",
+"2701",
+"2710",
+"2713",
+"2801",
+"2811",
+"2815",
+"2901",
+"2907",
+"3204",
+"3207",
+"3205",
+"3301",
+"3312",
+"3313",
+"3316",
+"3401",
+"3410",
+"3501",
+"3505",
+"3506",
+"3512",
+"3514",
+"3530",
+"3533",
+"3609",
+"3611",
+"3606",
+"3620",
+"3901",
+"4010",
+"4011",
+"4012",
+"5102",
+"5113",
+"5305",
+"5309",
+"5401",
+"5414",
+"5501",
+"5720",
+"5722",
+"6320",
+"6308",
+"6413",
+"6420"
+],
+"short": [
+"1201",
+"1301",
+"1308",
+"1402",
+"1501",
+"1601",
+"1602",
+"1603",
+"2103",
+"2108",
+"2113",
+"2118",
+"2130",
+"2201",
+"2212",
+"2297",
+"2414",
+"2415",
+"2505",
+"2506",
+"2597",
+"2601",
+"2603",
+"2611",
+"2613",
+"2701",
+"2710",
+"2713",
+"2801",
+"2811",
+"2815",
+"2901",
+"2907",
+"3204",
+"3207",
+"3205",
+"3301",
+"3312",
+"3313",
+"3316",
+"3401",
+"3410",
+"3501",
+"3505",
+"3506",
+"3512",
+"3514",
+"3530",
+"3533",
+"3609",
+"3611",
+"3606",
+"3620",
+"3901",
+"4010",
+"4011",
+"5102",
+"5113",
+"5305",
+"5309",
+"5401",
+"5414",
+"5501",
+"5720",
+"5722",
+"6320",
+"6308",
+"6413",
+"6420",
+"1401",
+"1609",
+"1611",
+"2102",
+"2104",
+"2202",
+"2401",
+"2501",
+"2604",
+"2702",
+"2806",
+"2902",
+"2908",
+"6106",
+"6107",
+"6201",
+"6402"
+],
+"feature": [
+"1201",
+"1301",
+"1308",
+"1402",
+"1501",
+"1601",
+"1602",
+"1603",
+"2103",
+"2108",
+"2113",
+"2118",
+"2130",
+"2201",
+"2212",
+"2297",
+"2414",
+"2415",
+"2505",
+"2506",
+"2597",
+"2601",
+"2603",
+"2611",
+"2613",
+"2701",
+"2710",
+"2713",
+"2801",
+"2811",
+"2815",
+"2901",
+"2907",
+"3204",
+"3207",
+"3205",
+"3301",
+"3312",
+"3313",
+"3316",
+"3401",
+"3410",
+"3501",
+"3505",
+"3506",
+"3512",
+"3514",
+"3530",
+"3533",
+"3609",
+"3611",
+"3606",
+"3620",
+"3901",
+"4010",
+"4011",
+"5102",
+"5113",
+"5305",
+"5309",
+"5401",
+"5414",
+"5501",
+"5720",
+"5722",
+"6320",
+"6308",
+"6413",
+"6420",
+"1401",
+"1609",
+"1611",
+"2102",
+"2104",
+"2202",
+"2401",
+"2501",
+"2604",
+"2702",
+"2806",
+"2902",
+"2908",
+"6106",
+"6107",
+"6201",
+"6402",
+"1203",
+"1205",
+"1302",
+"1307",
+"1312",
+"1404",
+"1406",
+"1407",
+"1502",
+"1506",
+"1613",
+"1616",
+"2105",
+"2110",
+"2111",
+"2114",
+"2119",
+"2123",
+"2206",
+"2402",
+"2404",
+"2497",
+"2502",
+"2513",
+"2614",
+"2619",
+"2703",
+"2709",
+"2802",
+"2803",
+"2814",
+"3206",
+"3302",
+"3303",
+"3406",
+"3507",
+"3508",
+"3513",
+"3210",
+"3532",
+"3601",
+"3602",
+"3610",
+"3902",
+"3913",
+"4104",
+"4012",
+"5101",
+"5103",
+"5108",
+"5117",
+"5303",
+"5304",
+"5308",
+"5416",
+"5420",
+"5502",
+"5721",
+"5723",
+"5724",
+"5725",
+"6102",
+"6105",
+"6108",
+"6110",
+"6304",
+"6401",
+"6405"
+]
+}
 }

@@ -39,7 +39,7 @@
 
   // ---------- timing of each account (her call per account; these are the starting points)
   const TIMINGS=[['start','First prep day'],['prep','Across prep'],['book','Half on booking · half at return'],['shoot','Each shoot day'],['wrap','Wrap'],['post','Across post'],['delivery','Delivery']];
-  function dflt(a){a=+a;const c=Math.floor(a/100)*100,s=a%100;
+  function dflt(a){a=+B().oldOf(a);const c=Math.floor(a/100)*100,s=a%100;
     if(c===1100||c===5100||c===5200)return 'start';if(c>=4000&&c<5000)return 'post';if(c>=5000&&c<5100)return 'delivery';
     if(c===1400&&s>=4)return 'prep';if(c===1200||c===1300)return 'prep';if(c===1500||c===1600||c===3600||c===3700||c===2000)return 'shoot';
     if([2611,2612,2706,2711,2811,2812,2813,2911,3306,3308,3311].includes(a))return 'book';
@@ -226,7 +226,7 @@
   // ---------- Daily Hot Costs (optional)
   const HC=[['cot','Cast overtime'],['hrs','Company shooting hours'],['mp','Meal penalty'],['bg','Background & stand-ins'],['cat','Catering'],['med','Media / raw stock'],['un','Unanticipated']];
   function hotBudget(){const L=B().LN(B().BB().cv),X=B().calc(L);const g=B().G();const sd=+g.SD||1;const o={cot:0,hrs:0,mp:0,bg:0,cat:0,med:0,un:0};
-    for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const n=+a;for(const r of L.A[a]){if(r.k!=='line')continue;const z=X.rows[r.id];if(!z||z.def)continue;const t=z.t||0;
+    for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const n=+B().oldOf(a);for(const r of L.A[a]){if(r.k!=='line')continue;const z=X.rows[r.id];if(!z||z.def)continue;const t=z.t||0;
       if(/meal penalt/i.test(r.d||'')){o.mp+=t;continue}
       if(n>=1400&&n<1500&&r.ph==='Overtime'){o.cot+=t;continue}
       if(n>=2000&&n<2100){o.bg+=t;continue}
@@ -236,7 +236,7 @@
     for(const k in o)o[k]=r2(o[k]/sd);return o}
   function hotDay(d){const h=H();return Object.assign({act:{}},clone((h&&h.sens('bbh~'+d))||{}))}
   function hotActual(d,bud){const o=hotDay(d);const iso_=(typeof DAYS!=='undefined'&&DAYS[d]&&DAYS[d].iso)||'';const x=X_().X();const E=X_().entries(x).filter(r=>(iso_&&r.dt===iso_)||String(r.dpr)===String(d));
-    const sumA=f=>r2(E.filter(r=>f(+r.acct)).reduce((s,r)=>s+r.amt,0));const C=window.GroveBBCost?GroveBBCost.C():{draws:[]};
+    const sumA=f=>r2(E.filter(r=>f(+B().oldOf(r.acct))).reduce((s,r)=>s+r.amt,0));const C=window.GroveBBCost?GroveBBCost.C():{draws:[]};
     const auto={cat:sumA(a=>a===3416||a===3415),med:sumA(a=>a===2610),un:r2((C.draws||[]).filter(z=>!z.hold&&iso_&&z.dt===iso_).reduce((s,z)=>s+(num(z.amt)||0),0))};
     const A={};for(const [k] of HC){const t=o.act[k];A[k]=t!=null&&t!==''?{v:+t,typed:true}:auto[k]!=null&&(auto[k]||k==='un')?{v:auto[k]}:{v:bud[k]}}return A}
   const hm=m=>m==null?'':`${String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')}:${String(((m%60)+60)%60).padStart(2,'0')}`;
