@@ -1294,7 +1294,7 @@ function locPanel(){const n=locSel,L=LOCS[n]=LOCS[n]||{};const st=statsOf(locSce
  <div class="sec"><h3>Details</h3><div class="f"><label>Name (renames it on every scene)</label><input value="${esc(n)}" onchange="renameLoc(locSel,this.value)"></div>${f('address','Address',1)}<div class="g2">${f('contact','Contact')}${f('hours','Hours')}</div>${f('parking','Parking and load-in',1)}${f('notes','Notes',1)}</div>
  <div class="sec"><h3>Sets shot here</h3><div>${[...new Set(st.scs.map(sc=>S[sc].set))].map(esc).join('<br>')}</div></div>
  <div class="sec"><h3>Scenes and dates</h3>${scDates(st.scs)}</div>${imgSec}`}
-function renameLoc(a,b){b=b.trim();if(!b||a===b)return;for(const sc in S)if(S[sc].loc===a)S[sc].loc=b;LOCS[b]=Object.assign({},LOCS[b]||{},LOCS[a]||{});delete LOCS[a];locSel=b;render()}
+function renameLoc(a,b){b=b.trim();if(!b||a===b)return;for(const sc in S)if(S[sc].loc===a)S[sc].loc=b;LOCS[b]=Object.assign({},LOCS[b]||{},LOCS[a]||{});delete LOCS[a];locSel=b;try{if(window.GroveBB&&GroveBB.retag)GroveBB.retag(a,b)}catch(x){}render()}
 {const _rp=renderPanel;renderPanel=function(E){if(page==='Elements'){const h=elSel&&EL[elSel]?elPanel():castSel&&CAST[castSel]?castPanel():locSel?locPanel():'';if(h){panel.classList.add('open');document.getElementById('pp').innerHTML=h;return}panel.classList.remove('open');return}_rp(E)}}
 // ---- category settings
 function openCat(i){const c=i>=0?ECATS[i]:{name:'',color:'#5f3dc4',auto:true,off:false,daily:true,hold:false,drop:false,minDrop:0,fields:[]};const n=i>=0?Object.values(EL).filter(e=>e.cat===c.name).length:0;catEdit=i;

@@ -540,6 +540,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       mutBB(b=>{b.cv=v},1)},
     lock(){mutBB(b=>{const x=b.vers.find(z=>z.id===b.cv);if(x)x.locked=!x.locked},1)},
     cmp(){cmp=cmp?null:((BB().vers.find(v=>v.id!==BB().cv)||{}).id||'none');render2()},cmpWith(v){cmp=v;render2()},
+    retag(a,b){a=String(a).toUpperCase();b=String(b).toUpperCase();const h=H();if(!h||a===b||!canEdit())return;const raw=bbRaw();if(!raw)return;for(const v of raw.vers||[]){const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;let ch=false;const LL=clone(L);for(const k in LL.A)for(const r of LL.A[k])if(r.tg&&r.tg.includes(a)){r.tg=[...new Set(r.tg.map(t=>t===a?b:t))];ch=true}if(ch)h.sensPut('bbl~'+v.id,'money',LL)}
+      const bb=clone(raw);let ch=false;if(bb.tagc&&bb.tagc[a]){bb.tagc[b]=bb.tagc[a];delete bb.tagc[a];ch=true}if((bb.tags||[]).includes(a)){bb.tags=bb.tags.map(t=>t===a?b:t);ch=true}if(ch)h.sensPut('bb','money',bb)},
     copyRow(id,to){if(!to)return;const rows=LN().A[curA]||[];const i=rows.findIndex(r=>r.id===id);if(i<0)return;const r=rows[i];let src=[r];
       if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group'){for(let j=i+1;j<rows.length&&rows[j].k==='line'&&!rows[j].pr;j++)src.push(rows[j])}menu=null;copyRows(src,to)},
     copyAcct(to){if(!to)return;menu=null;copyRows(LN().A[curA]||[],to)},info,ask,
