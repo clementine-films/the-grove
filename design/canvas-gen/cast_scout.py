@@ -90,6 +90,7 @@ def sel(l, v, full=False, w=None):
 def area(l, v, h=84):
     return '<label style="grid-column: 1 / -1"><span class="lbl">%s</span><textarea class="fld" style="min-height: %dpx">%s</textarea></label>' % (l, h, v)
 def grid(inner, n=2): return '<div style="display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); gap: 12px">%s</div>' % (n, inner)
+AR = '<svg aria-hidden="true" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" style="vertical-align: -1px; margin-left: 3px"><path d="M3 9 9 3M4.5 3H9v4.5"></path></svg>'
 def lk(t, f='#'): return '<a href="%s" style="font-weight: 700">%s</a>' % (f, t)
 def btn(t, c='', f=None):
     if f: return '<a href="%s" class="btn %s" style="display: inline-block">%s</a>' % (f, c, t)
@@ -130,46 +131,65 @@ g += group('Cast', '3', '', RC, RH, [
     ['1', lk('JUNE', 'CastCandidates.dc.html'), '12 scenes · 9 6/8 pgs', 'Days 1–5', '6', '2', lad(4, ROLE), '<b>Tess Albright</b>'],
     ['2', lk('WALT', 'CastCandidates.dc.html'), '8 scenes · 7 pgs', 'Days 1–5', '5', '2', lad(3, ROLE), 'Harold Brenner'],
     ['3', lk('MARISOL', 'CastCandidates.dc.html'), '3 scenes · 2 4/8 pgs', 'Days 2, 5', '5', '2', lad(2, ROLE), '']], True, 'Add a role')
-g += group('Day Players &amp; Background', '1', '', RC, RH, [
-    ['', lk('CUSTOMERS', 'CastCandidates.dc.html') + ' <span class="q">× 6</span>', 'Sc 11', 'Day 5', '2', '2', lad(1, ROLE), '']], False, 'Add a role')
+g += group('Day Players', '1', '', RC, RH, [
+    ['', lk('REGULAR', 'CastCandidates.dc.html'), 'Sc 11 · 7/8 pg', 'Day 5', '3', '1', lad(2, ROLE), '']], True, 'Add a role')
+g += group('Background', '1', '', RC, RH, [
+    ['', lk('CUSTOMERS', 'CastBackground.dc.html') + ' <span class="q">× 6</span>', 'Sc 11 · 7/8 pg', 'Day 5', '', '', '<b>2 of 6</b> confirmed', '']], True, 'Add a role')
 body = top('Casting', seg(CSEG, 'Roles'), '<input class="fld" aria-label="Search casting" placeholder="Search" style="width: 180px">' + btn('+ Role', 'o'))
-body += summ([('4', 'roles', 0), ('1', 'cast', 0), ('1', 'offer out', 0), ('2', 'open', 0)]) + '<div style="display: flex; flex-direction: column; gap: 8px">%s</div>' % g
-out['CastRoles'] = (page('People', PEOPLE, 'Casting', 'Casting · Roles', 720, body), 1360, 720, '53 · Casting: Roles', True)
+body += summ([('5', 'roles', 0), ('1', 'cast', 0), ('1', 'offer out', 0), ('2', 'auditioning', 0)]) + '<div style="display: flex; flex-direction: column; gap: 8px">%s</div>' % g
+out['CastRoles'] = (page('People', PEOPLE, 'Casting', 'Casting · Roles', 940, body), 1360, 940, '53 · Casting: Roles', True)
 
 # ---------- 54 Candidates
 def rc(i, ch, st, n, on=False):
     return '<a href="#" class="rc%s"><span style="display: flex; gap: 8px; align-items: baseline"><b style="font-size: 14px">%s · %s</b><span style="margin-left: auto">%s</span></span><span style="display: block; margin-top: 7px">%s</span></a>' % (' on' if on else '', i, ch, n, lad(st, ROLE))
-left = '<div style="width: 236px; flex: none; display: flex; flex-direction: column; gap: 8px">' + rc('1', 'JUNE', 4, '6') + rc('2', 'WALT', 3, '5') + rc('3', 'MARISOL', 2, '5', True) + rc('BG', 'CUSTOMERS', 1, '2') + '</div>'
-links = lambda *a: ' · '.join(lk(x + ' ↗') for x in a)
-CC = [58, 0, 140, 140, 150, 90, 140, 156]; CH = ['Choice', 'Name', 'Union', 'Home base', 'Links', 'Days 2, 5', 'Round', '']
+bgc = lambda on: '<a href="CastBackground.dc.html" class="rc%s"><b style="font-size: 14px; display: block">BG · CUSTOMERS</b><span style="display: block; margin-top: 7px"><b>2 of 6</b> confirmed</span></a>' % (' on' if on else '')
+left = '<div style="width: 196px; flex: none; display: flex; flex-direction: column; gap: 8px">' + rc('1', 'JUNE', 4, '6') + rc('2', 'WALT', 3, '5') + rc('3', 'MARISOL', 2, '5', True) + rc('DP', 'REGULAR', 2, '3') + bgc(False) + '</div>'
+nw = lambda t: '<span style="white-space: nowrap">%s</span>' % t
+links = lambda *a: ' · '.join(nw(lk(x + AR)) for x in a)
+CC = [58, 0, 112, 116, 124, 76, 140, 92, 150]; CH = ['Choice', 'Name', 'Union', 'Home base', 'Links', 'Days 2, 5', 'Round', 'Audition', 'Callback']
+res = lambda i: sc(YMN[i], 'gyr'[i])
 ch = lambda n: '<select class="fld" aria-label="Choice" style="padding: 3px 4px; width: 44px"><option>%s</option></select>' % n
 rows = [
-    ['*', ch('1'), lk('<b>Luz Cardenas</b>', 'CastCandidatePanel.dc.html'), 'Non-Union', 'Corona, Queens', links('Headshot', 'Reel', 'Tape'), 'Free', '<b>Callback</b><br>Feb 13 · 1:00 PM', ymn(0)],
-    [ch('2'), '<b>Inés Valdez</b>', 'SAG-AFTRA Eligible', 'Jersey City, NJ', links('Headshot', 'Reel'), 'Free', '<b>Callback</b><br>Feb 13 · 1:20 PM', ymn(0)],
-    [ch('3'), '<b>Camila Rojas</b>', 'Non-Union', 'Philadelphia, PA ' + chip('TRAVELS', 'c'), links('Headshot', 'Tape'), tg('DAY 5'), '<b>Callback</b><br>Feb 13 · 1:40 PM', ymn(1)],
-    [ch('–'), '<b>Dani Soto</b>', 'Non-Union', 'Bushwick, BK', links('Headshot'), 'Free', '<b>Audition</b><br>Feb 6 · 11:20 AM', ymn(2)],
-    [ch('–'), '<b>Marta Peña</b>', 'SAG-AFTRA Member', 'Astoria, Queens', links('Headshot', 'Reel'), '', '<b>Reached out</b><br>Feb 2', ymn(-1)]]
+    ['*', ch('1'), lk('<b>Luz Cardenas</b>', 'CastCandidatePanel.dc.html'), 'Non-Union', 'Corona, Queens', links('Headshot', 'Reel', 'Tape'), 'Free', '<b>Callback</b><br>Feb 13 · 1:00 PM', res(0), ymn(-1)],
+    [ch('2'), '<b>Inés Valdez</b>', 'SAG-AFTRA Eligible', 'Jersey City, NJ', links('Headshot', 'Reel'), 'Free', '<b>Callback</b><br>Feb 13 · 1:20 PM', res(0), ymn(-1)],
+    [ch('3'), '<b>Camila Rojas</b>', 'Non-Union', 'Philadelphia, PA ' + chip('TRAVELS', 'c'), links('Headshot', 'Tape'), tg('DAY 5'), '<b>Callback</b><br>Feb 13 · 1:40 PM', res(1), ymn(-1)],
+    [ch('–'), '<b>Dani Soto</b><br>' + chip('ALSO REGULAR', 'c'), 'Non-Union', 'Bushwick, BK', links('Headshot'), 'Free', '<b>Audition</b><br>Feb 6 · 11:20 AM', res(2), ''],
+    [ch('–'), '<b>Marta Peña</b>', 'SAG-AFTRA Member', 'Astoria, Queens', links('Headshot', 'Reel'), '', '<b>Reached out</b><br>Feb 2', '', '']]
 tb = group('Meeting', '5', '', CC, CH, rows, True, 'Add a person', 1000)
-tb += group('Passed &amp; released', '1', '', CC, CH, [[ch('–'), '<b>Sofia Marín</b>', 'Non-Union', 'Harlem', links('Headshot'), 'Free', '<b>Passed</b><br>Feb 4', ymn(-1)]], False, None, 1000)
-right = '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><h2 style="%s; font-size: 26px; margin: 0">3 · Marisol</h2>%s%s%s<span style="margin-left: auto; display: flex; gap: 8px">%s%s</span></div>%s</div>' % (G, chip('DAYS 2, 5'), chip('SC 5, 8, 11'), lk('Sides · Sc 5 ↗'), tog(['All', 'Yes', 'Maybe', 'No']), btn('+ Person', 'o'), tb)
+tb += group('Passed &amp; released', '1', '', CC, CH, [[ch('–'), '<b>Sofia Marín</b>', 'Non-Union', 'Harlem', links('Headshot'), 'Free', '<b>Passed</b><br>Feb 4', '', '']], False, None, 1000)
+right = '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><h2 style="%s; font-size: 26px; margin: 0">3 · Marisol</h2>%s%s%s<span style="margin-left: auto; display: flex; gap: 8px">%s%s</span></div>%s</div>' % (G, chip('DAYS 2, 5'), chip('SC 5, 8, 11'), lk('Sides · Sc 5' + AR), tog(['All', 'Yes', 'Maybe', 'No']), btn('+ Person', 'o'), tb)
 body = top('Casting', seg(CSEG, 'Candidates'), '<input class="fld" aria-label="Search casting" placeholder="Search" style="width: 180px">')
 body += '<div style="display: flex; gap: 18px; align-items: flex-start">%s%s</div>' % (left, right)
-out['CastCandidates'] = (page('People', PEOPLE, 'Casting', 'Casting · Candidates', 740, body, 1320), 1360, 740, '54 · Casting: Candidates (Marisol open)', True)
+out['CastCandidates'] = (page('People', PEOPLE, 'Casting', 'Casting · Candidates', 800, body, 1320), 1360, 800, '54 · Casting: Candidates (Marisol open)', True)
+
+# ---------- 54b a background role: no auditions, callbacks, offers, choice or sort
+leftb = '<div style="width: 196px; flex: none; display: flex; flex-direction: column; gap: 8px">' + rc('1', 'JUNE', 4, '6') + rc('2', 'WALT', 3, '5') + rc('3', 'MARISOL', 2, '5') + rc('DP', 'REGULAR', 2, '3') + bgc(True) + '</div>'
+BC = [0, 150, 190, 110, 250]; BH = ['Name', 'Cell', 'Home base', 'Day 5', '']
+bst = lambda i: tog(['Reached out', 'Confirmed', 'Passed'], i, True)
+tbb = group('People', '4', '', BC, BH, [
+    ['<b>Ana Reyes</b>', '(917) 555-0151', 'Sunset Park, BK', 'Free', bst(1)],
+    ['<b>Milo Reyes</b> ' + chip('MINOR'), '(917) 555-0151', 'Sunset Park, BK', 'Free', bst(1)],
+    ['<b>Gil Ostrow</b>', '(845) 555-0177', 'Warwick, NY', 'Free', bst(0)],
+    ['<b>June Park</b>', '(646) 555-0193', 'Astoria, Queens', '', bst(0)]], True, 'Add a person', 780)
+rightb = '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><h2 style="%s; font-size: 26px; margin: 0">Customers</h2>%s%s<label style="display: inline-flex; gap: 6px; align-items: center; margin-left: 8px"><span class="lbl">Needed</span><input class="fld" aria-label="Needed" value="6" style="width: 52px; padding: 3px 6px"></label><span style="margin-left: auto">%s</span></div>%s</div>' % (G, chip('DAY 5'), chip('SC 11'), btn('+ Person', 'o'), tbb)
+body = top('Casting', seg(CSEG, 'Candidates'), '<input class="fld" aria-label="Search casting" placeholder="Search" style="width: 180px">')
+body += '<div style="display: flex; gap: 18px; align-items: flex-start">%s%s</div>' % (leftb, rightb)
+out['CastBackground'] = (page('People', PEOPLE, 'Casting', 'Casting · Background', 640, body, 1320), 1360, 640, '54b · Casting: a Background role (no auditions or callbacks)', True)
 
 # ---------- 54a candidate panel
-url = lambda l, v: '<label style="grid-column: 1 / -1; display: flex; gap: 8px; align-items: center"><span class="lbl" style="width: 76px; flex: none">%s</span><input class="fld" value="%s" placeholder="Paste a link"><a href="#" aria-label="Open %s" style="font-weight: 900">↗</a></label>' % (l, v, l)
+url = lambda l, v: ('<label style="grid-column: 1 / -1; display: flex; gap: 8px; align-items: center"><span class="lbl" style="width: 76px; flex: none">%s</span><input class="fld" value="%s" placeholder="Paste a link"><a href="#" aria-label="Open %s" style="font-weight: 900">%s</a></label>') % (l, v, l, AR)
 dayrow = lambda d, v: '<div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: center"><b style="width: 150px">%s</b>%s</div>' % (d, tog(['Free', 'Conflict', 'Not asked'], v, True))
-ses = lambda a, b, c: '<div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid #ece4d6; padding-bottom: 8px"><b style="width: 78px">%s</b><span style="flex: 1">%s</span><span>%s</span></div>' % (a, b, c)
+ses = lambda a, b, c: '<div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #ece4d6; padding-bottom: 8px"><b style="width: 66px">%s</b><span style="flex: 1">%s</span><span>%s</span></div>' % (a, b, c)
 out['CastCandidatePanel'] = (panel('Luz Cardenas', '3 · MARISOL', steps(['Reached out', 'Audition', 'Callback', 'Offer', 'Confirmed'], 2),
-    '<span class="lbl">Choice</span>' + tog(['1', '2', '3', '–'], 0, True) + '<span class="lbl" style="margin-left: 10px">Sort</span>' + ymn(0),
-    inp('Cell', '(347) 555-0102') + inp('Email', 'luz.cardenas@email.com') + sel('Union', 'Non-Union') + inp('Agent / manager', '') + inp('Home base', 'Corona, Queens') + sel('Hire', 'Local'),
+    '<span class="lbl">Choice</span>' + tog(['1', '2', '3', '–'], 0, True),
+    inp('Cell', '(347) 555-0102') + inp('Email', 'luz.cardenas@email.com') + sel('Union', 'Non-Union') + inp('Agent / manager', '') + inp('Home base', 'Corona, Queens') + sel('Hire', 'Local') + sel('Also reading for', '–', True),
     [('Links', True, url('Headshot', 'drive.google.com/…/luz-headshot') + url('Résumé', 'drive.google.com/…/luz-resume') + url('Reel', 'vimeo.com/…') + url('Self-tape', 'drive.google.com/…/marisol-sc5')),
      ('Shoot days', True, dayrow('Day 2 · Tue, Mar 9', 0) + dayrow('Day 5 · Fri, Mar 12', 0)),
-     ('Sessions', True, ses('Audition', 'Sat, Feb 6 · 10:40 AM', 'In 10:36 · Out 10:52') + ses('Callback', 'Sat, Feb 13 · 1:00 PM · with Tess Albright', sc('Confirmed', 'g'))),
+     ('Sessions', True, ses('Audition', 'Sat, Feb 6 · 10:40 AM<br>In 10:36 AM · Out 10:52 AM', ymn(0)) + ses('Callback', 'Sat, Feb 13 · 1:00 PM<br>with Tess Albright', ymn(-1)) + '<input class="fld" aria-label="Note on the pair" placeholder="Note on the pair" style="grid-column: 1 / -1">'),
      ('Private notes', True, area('Private notes', 'Took the adjustment right away: second read was drier, funnier. Listens. Ask about the Saturday market job on Day 5.', 92).replace('<span class="lbl">Private notes</span>', '')),
      ('Offer', False, ''),
      ('Info form', False, '')],
-    btn('Passed') + btn('Released') + '<button type="button" class="btn" style="margin-left: auto">Delete</button>', 1120), 460, 1120, '54a · A candidate, opened (slides in from the right)', False)
+    btn('Passed') + btn('Released') + '<button type="button" class="btn" style="margin-left: auto">Delete</button>', 1200), 460, 1200, '54a · A candidate, opened (slides in from the right)', False)
 
 # ---------- 55 Sessions
 def scard(kind, when, where, n, on=False):
@@ -178,12 +198,13 @@ left = '<div style="width: 250px; flex: none; display: flex; flex-direction: col
 setup = '<div class="card" style="padding: 14px 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end">' + sel('Kind', 'Callbacks', w=120) + inp('Date', 'Sat, Feb 13', w=120) + inp('Start', '1:00 PM', w=90) + inp('End', '3:00 PM', w=90) + inp('Slot', '20 min', w=78) + '<label style="flex: 1; min-width: 180px"><span class="lbl">Place</span><input class="fld" value="Ripley-Grier Studios, Room 4B · 520 8th Ave"></label>' + sel('Reader', 'Mo Diallo', w=130) + '</div>'
 pair = lambda a, b: '<b>%s</b><br>with %s' % (a, b)
 io = lambda v: '<input class="fld" aria-label="Time" value="%s" style="padding: 3px 6px">' % v
-SC = [86, 0, 120, 80, 120, 84, 84, 156]; SH = ['Time', 'Actor', 'Role', 'Sides', 'Invite', 'In', 'Out', '']
-empty = lambda t: ['<b>%s</b>' % t, '<input class="fld" aria-label="Add to this slot" placeholder="Add a candidate…" style="border-style: dashed; border-color: #111">', '', '', '', '', '', '']
+SC = [92, 0, 84, 70, 112, 66, 66, 170, 150]; SH = ['Time', 'Actor', 'Role', 'Sides', 'Invite', 'In', 'Out', 'Pair', '']
+pn = '<input class="fld" aria-label="Note on the pair" placeholder="Note on the pair" style="padding: 3px 6px">'
+empty = lambda t: ['<b>%s</b>' % t, '<input class="fld" aria-label="Add to this slot" placeholder="Add a candidate…" style="border-style: dashed; border-color: #111">', '', '', '', '', '', '', '']
 slots = group('Slots', '3 of 6', btn('Copy invite', 's') + btn('Print room schedule', 's') + btn('Print sign-in', 's', 'CastSignIn.dc.html'), SC, SH, [
-    ['<b>1:00 PM</b>', pair('Luz Cardenas', 'Tess Albright'), 'MARISOL<br>JUNE', lk('Sc 5 ↗'), sc('Confirmed', 'g'), io(''), io(''), ymn(-1)],
-    ['<b>1:20 PM</b>', pair('Inés Valdez', 'Tess Albright'), 'MARISOL<br>JUNE', lk('Sc 5 ↗'), sc('Confirmed', 'g'), io(''), io(''), ymn(-1)],
-    ['<b>1:40 PM</b>', pair('Camila Rojas', 'Tess Albright'), 'MARISOL<br>JUNE', lk('Sc 5 ↗'), sc('Invited', 'y'), io(''), io(''), ymn(-1)],
+    ['<b>1:00 PM</b>', pair('Luz Cardenas', 'Tess Albright'), 'MARISOL<br>JUNE', nw(lk('Sc 5' + AR)), sc('Confirmed', 'g'), io(''), io(''), pn, ymn(-1)],
+    ['<b>1:20 PM</b>', pair('Inés Valdez', 'Tess Albright'), 'MARISOL<br>JUNE', nw(lk('Sc 5' + AR)), sc('Confirmed', 'g'), io(''), io(''), pn, ymn(-1)],
+    ['<b>1:40 PM</b>', pair('Camila Rojas', 'Tess Albright'), 'MARISOL<br>JUNE', nw(lk('Sc 5' + AR)), sc('Invited', 'y'), io(''), io(''), pn, ymn(-1)],
     empty('2:00 PM'), empty('2:20 PM'), empty('2:40 PM')], True, None, 860)
 tray = '<div class="card" style="padding: 12px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><b style="font-size: 14px; margin-right: 6px">Not placed</b>%s%s</div>' % ('<span class="chip" style="padding: 4px 9px; font-size: 12px; cursor: grab">Marta Peña · MARISOL</span>', '<span class="chip" style="padding: 4px 9px; font-size: 12px; cursor: grab">Frank Doyle · WALT</span>')
 body = top('Casting', seg(CSEG, 'Sessions'), '')
@@ -214,15 +235,15 @@ out['PrintLook'] = (HEAD('Print') + look + FOOT(460, 560), 460, 560, '55b · Pri
 proj = grid(inp('Title', 'Orchard Hours') + sel('Format', 'Short film · NYU graduate') + inp('Producer', 'Arsh') + inp('Director', 'Max Reyes') + inp('Genre', 'Drama') + sel('Union status', 'SAG-AFTRA Student Film Agreement') + area('Logline', 'After six years away, June comes home to help her father sell the family orchard, and decides to keep it.', 58) + inp('Shoot dates', 'Mar 8 – 12, 2027') + inp('Shoots in', 'Warwick, NY') + inp('Pay &amp; perks', 'Deferred · travel and meals provided · copy of the film', True) + inp('How to submit', 'Headshot, résumé and reel link to casting@orchardhours.film', True) + inp('Submit by', 'Wed, Feb 3'))
 def role(i, n, op, inner=''):
     return '<details%s style="border-top: 1px solid #ddd6c9; padding: 10px 0"><summary style="display: flex; gap: 8px; align-items: baseline"><span class="car">▸</span><b style="font-size: 14px">%s · %s</b></summary><div style="margin-top: 12px">%s</div></details>' % (' open' if op else '', i, n, inner)
-mar = grid(sel('Size of role', 'Supporting') + inp('Days on set', '2') + inp('Gender', 'Female') + inp('Age range', '25 – 35') + area('Description', 'Runs the family farm stand like she owns it. Quick, warm, unsentimental about money.', 58) + inp('Special requirements', 'Comfortable driving a pickup', True) + '<div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: center"><span class="lbl">Sides</span>' + chip('SC 5') + lk('Open in Script Desk ↗') + '</div>')
-rolesb = role('1', 'JUNE', False) + role('2', 'WALT', False) + role('3', 'MARISOL', True, mar) + role('BG', 'CUSTOMERS', False)
-leftc = '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">' + box('Project', '', '', proj, True) + box('Roles', '4', '', rolesb, True) + '</div>'
+mar = grid(sel('Size of role', 'Supporting') + inp('Days on set', '2') + inp('Gender', 'Female') + inp('Age range', '25 – 35') + area('Description', 'Runs the family farm stand like she owns it. Quick, warm, unsentimental about money.', 58) + inp('Special requirements', 'Comfortable driving a pickup', True) + '<div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: center"><span class="lbl">Sides</span>' + chip('SC 5') + lk('Open in Script Desk' + AR) + '</div>')
+rolesb = role('1', 'JUNE', False) + role('2', 'WALT', False) + role('3', 'MARISOL', True, mar) + role('DP', 'REGULAR', False) + role('BG', 'CUSTOMERS', False)
+leftc = '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">' + box('Project', '', '', proj, True) + box('Roles', '5', '', rolesb, True) + '</div>'
 P = lambda t: '<p style="margin: 0 0 10px">%s</p>' % t
-txt = P('<b>ORCHARD HOURS</b><br>Short film · NYU graduate · Drama<br>SAG-AFTRA Student Film Agreement') + P('Producer: Arsh<br>Director: Max Reyes') + P('After six years away, June comes home to help her father sell the family orchard, and decides to keep it.') + P('Shoots Mar 8 – 12, 2027 in Warwick, NY.<br>Deferred · travel and meals provided · copy of the film.') + P('<b>JUNE</b> · Lead · Female, 28 – 35 · 5 days<br>Left the orchard six years ago and has not been back. Guarded, practical, funnier than she lets on.') + P('<b>WALT</b> · Lead · Male, 60 – 70 · 5 days<br>June’s father. Has run the orchard alone since she left. Says little and means all of it.') + P('<b>MARISOL</b> · Supporting · Female, 25 – 35 · 2 days<br>Runs the family farm stand like she owns it. Quick, warm, unsentimental about money. Comfortable driving a pickup.') + P('<b>CUSTOMERS</b> · Background · 6 people · 1 day') + '<p style="margin: 0">To submit: headshot, résumé and reel link to casting@orchardhours.film by Wed, Feb 3.</p>'
+txt = P('<b>ORCHARD HOURS</b><br>Short film · NYU graduate · Drama<br>SAG-AFTRA Student Film Agreement') + P('Producer: Arsh<br>Director: Max Reyes') + P('After six years away, June comes home to help her father sell the family orchard, and decides to keep it.') + P('Shoots Mar 8 – 12, 2027 in Warwick, NY.<br>Deferred · travel and meals provided · copy of the film.') + P('<b>JUNE</b> · Lead · Female, 28 – 35 · 5 days<br>Left the orchard six years ago and has not been back. Guarded, practical, funnier than she lets on.') + P('<b>WALT</b> · Lead · Male, 60 – 70 · 5 days<br>June’s father. Has run the orchard alone since she left. Says little and means all of it.') + P('<b>MARISOL</b> · Supporting · Female, 25 – 35 · 2 days<br>Runs the family farm stand like she owns it. Quick, warm, unsentimental about money. Comfortable driving a pickup.') + P('<b>REGULAR</b> · Day Player · Any gender, 50 – 70 · 1 day<br>Has bought apples here every Saturday for thirty years and says so.') + P('<b>CUSTOMERS</b> · Background · 6 people · 1 day') + '<p style="margin: 0">To submit: headshot, résumé and reel link to casting@orchardhours.film by Wed, Feb 3.</p>'
 rightc = '<div class="card" style="width: 470px; flex: none; padding: 16px 18px; box-sizing: border-box"><div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px"><b style="font-size: 14px; flex: 1">Breakdown</b>%s%s</div><div style="border: 1px solid #ddd6c9; background: #fbf9f5; padding: 16px 18px; font-size: 13.5px; line-height: 1.5">%s</div></div>' % (btn('Copy text', 'o'), btn('Print'), txt)
 body = top('Casting', seg(CSEG, 'Breakdown'), '')
 body += '<div style="display: flex; gap: 18px; align-items: flex-start">%s%s</div>' % (leftc, rightc)
-out['CastBreakdown'] = (page('People', PEOPLE, 'Casting', 'Casting · Breakdown', 1300, body, 1320), 1360, 1300, '56 · Casting: Breakdown', True)
+out['CastBreakdown'] = (page('People', PEOPLE, 'Casting', 'Casting · Breakdown', 1340, body, 1320), 1360, 1340, '56 · Casting: Breakdown', True)
 
 # =====================================================================  SCOUTING
 SSEG = [('Sets to Find', 'ScoutSets.dc.html'), ('Tech Scouts', 'ScoutTech.dc.html'), ('Fix List', 'ScoutFix.dc.html')]
@@ -276,7 +297,7 @@ out['ScoutCompare'] = (page('Locations', LOCS, 'Scouting', 'Scouting · Farmhous
 # ---------- 59 Scout report
 def st3(v): return {'ok': ok, 'p': sc('Problem', 'r'), 'n': nc}[v]
 def note(v): return '<input class="fld" aria-label="Note" value="%s" style="border-color: transparent; background: transparent; padding: 3px 0">' % v
-def pho(n): return lk('%d ↗' % n) if n else '<button type="button" class="btn s" aria-label="Add a photo">+</button>'
+def pho(n): return lk('%d' % n + AR) if n else '<button type="button" class="btn s" aria-label="Add a photo">+</button>'
 LC = [250, 130, 0, 70]; LH = ['', 'Status', 'Note', 'Photos']
 def lines(name, rows, op=False, extra=''):
     np = sum(1 for r in rows if r[1] == 'p'); nn = sum(1 for r in rows if r[1] == 'n')
@@ -328,7 +349,7 @@ def tcard(loc, when, n, on=False):
     return '<a href="#" class="rc%s"><b style="font-size: 14px">%s</b><span style="display: block; margin-top: 4px">%s</span><span style="display: block; margin-top: 6px; font-weight: 700">%s</span></a>' % (' on' if on else '', loc, when, n)
 left = '<div style="width: 250px; flex: none; display: flex; flex-direction: column; gap: 8px">' + tcard('Hollow Creek Orchard', 'Sat, Feb 6 · 7:00 AM', '9 notes · 3 fixes', True) + tcard('Route 94 farm stand', 'Sat, Feb 6 · 11:30 AM', '4 notes · 1 fix') + tcard('Hollow Creek farmhouse', 'Sat, Feb 20 · 5:30 PM', 'Planned') + btn('+ Tech scout') + '</div>'
 who = ''.join('<label style="display: inline-flex; gap: 6px; align-items: center; margin: 0 14px 6px 0"><input type="checkbox" class="ck"%s> %s</label>' % (' checked' if c else '', n) for n, c in [('Max Reyes · Director', 1), ('Arsh · Producer', 1), ('Leo Marsh · 1st AD', 1), ('Priya Kaur · DP', 1), ('Jo Kim · Gaffer', 1), ('Sal Romero · Key Grip', 1), ('Omar Haddad · Sound Mixer', 0), ('Ada Quinn · Production Designer', 1)])
-setup = '<div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end">' + sel('Location', 'Hollow Creek Orchard', w=220) + inp('Date', 'Sat, Feb 6', w=120) + inp('Start', '7:00 AM', w=90) + '<span style="margin-left: auto; display: flex; gap: 8px">%s%s</span></div><div><span class="lbl" style="display: block; margin-bottom: 6px">Who came</span>%s<button type="button" class="btn s">+ Person</button></div></div>' % (btn('Scout report ↗'), btn('Print notes'), who)
+setup = '<div class="card" style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end">' + sel('Location', 'Hollow Creek Orchard', w=220) + inp('Date', 'Sat, Feb 6', w=120) + inp('Start', '7:00 AM', w=90) + '<span style="margin-left: auto; display: flex; gap: 8px">%s%s</span></div><div><span class="lbl" style="display: block; margin-bottom: 6px">Who came</span>%s<button type="button" class="btn s">+ Person</button></div></div>' % (btn('Scout report'), btn('Print notes'), who)
 NC = [0, 120, 150, 70]; NH = ['Note', 'Set', 'Fix', 'Photos']
 fx = lambda o: '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" class="ck"%s> %s</label>' % ((' checked', o) if o else ('', ''))
 def dept(n, rows, op=True):
@@ -348,19 +369,16 @@ FC = [44, 0, 180, 190, 150, 100]; FH = ['', 'Fix', 'Location', 'From', 'Owner', 
 ck = lambda c=False: '<input type="checkbox" class="ck" aria-label="Done"%s>' % (' checked' if c else '')
 ow = lambda v: '<select class="fld" aria-label="Owner" style="padding: 3px 6px"><option>%s</option></select>' % v
 by = lambda v, t='': '<input class="fld" aria-label="By" value="%s" style="padding: 3px 6px">' % v
-g = group('To do', '6', '', FC, FH, [
+g = group('To do', '3', '', FC, FH, [
     [ck(), '<b>Barn has one 20 A circuit: carry the generator for Sc 8</b>', 'Hollow Creek Orchard', 'Tech scout · Electric', ow('Jo Kim'), by('Day 2')],
     [ck(), '<b>Barn door sticks: Dale to fix before Day 2</b>', 'Hollow Creek Orchard', 'Tech scout · Art', ow('Ada Quinn'), by('Mar 5')],
-    [ck(), '<b>Dolly track won’t hold on the slope by row 9</b>', 'Hollow Creek Orchard', 'Tech scout · Camera', ow('Sal Romero'), by('Day 1')],
-    [ck(), '<b>Dog next door barks at dusk</b>' + tg('ON HOLD', True), 'Hollow Creek farmhouse', 'Scout · Sound', ow('Arsh'), by('')],
-    [ck(), '<b>Sink windows face the road: headlights at night</b>' + tg('ON HOLD', True), 'Hollow Creek farmhouse', 'Scout · Light &amp; weather', ow('Priya Kaur'), by('')],
-    [ck(), '<b>Porch circuit shares with the well pump</b>' + tg('ON HOLD', True), 'Hollow Creek farmhouse', 'Scout · Power', ow('Jo Kim'), by('')]], True, 'Add a fix')
+    [ck(), '<b>Dolly track won’t hold on the slope by row 9</b>', 'Hollow Creek Orchard', 'Tech scout · Camera', ow('Sal Romero'), by('Day 1')]], True, 'Add a fix')
 g += group('Done', '2', '', FC, FH, [
     [ck(True), 'Stand owner’s sign stays up: permission in Clearances', 'Route 94 farm stand', 'Tech scout · Art', ow('Arsh'), by('Feb 8')],
     [ck(True), 'Field gate key for the company move', 'Hollow Creek Orchard', 'Tech scout · Production', ow('Leo Marsh'), by('Feb 9')]], True)
-body = top('Scouting', seg(SSEG, 'Fix List'), tog(['All locations', 'Locked only']) + btn('Print'))
-body += summ([('8', 'fixes', 0), ('6', 'to do', 0), ('2', 'done', 0)]) + '<div style="display: flex; flex-direction: column; gap: 8px">%s</div>' % g
-out['ScoutFix'] = (page('Locations', LOCS, 'Scouting', 'Scouting · Fix List', 880, body), 1360, 880, '60a · Scouting: Fix List', True)
+body = top('Scouting', seg(SSEG, 'Fix List'), btn('Print'))
+body += summ([('5', 'fixes', 0), ('3', 'to do', 0), ('2', 'done', 0)]) + '<div style="display: flex; flex-direction: column; gap: 8px">%s</div>' % g
+out['ScoutFix'] = (page('Locations', LOCS, 'Scouting', 'Scouting · Fix List', 720, body), 1360, 720, '60a · Scouting: Fix List', True)
 
 # ---------- 61 Lock
 cl = lambda l, v: '<label style="display: flex; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid #ece4d6"><input type="checkbox" class="ck" checked style="align-self: center"><b style="width: 136px; flex: none">%s</b><span>%s</span></label>' % (l, v)
@@ -375,8 +393,8 @@ lockb = '''<div style="width: 560px; height: 690px; box-sizing: border-box; padd
 <div style="display: flex; gap: 8px; margin-top: auto; border-top: 1px solid #ddd6c9; padding-top: 14px"><span style="align-self: center">%s</span><button type="button" class="btn" style="margin-left: auto">Cancel</button><button type="button" class="btn o">Lock</button></div>
 </div>''' % (G, sec('Sets'), ''.join('<label class="chip" style="padding: 4px 9px; font-size: 12px; display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" class="ck" checked> %s</label>' % s for s in ['KITCHEN', 'JUNE’S ROOM', 'PORCH']),
     sec('To Shooting Locations'), cl('Address', 'Hollow Creek Rd, Warwick, NY') + cl('Owner / contact', 'Dale H. · (845) 555-0141') + cl('Holding', 'Front parlor') + cl('Bathroom', 'Downstairs and upstairs') + cl('Nearest hospital', 'St. Anthony Community Hospital, Warwick') + cl('Parking / Transit', 'Field lot by the barn') + cl('Internal notes', 'Shoes off upstairs · quiet after 10:00 PM · dog next door barks at dusk'),
-    sec('To the Lighting Plan', lk('Sequencer ↗')), cl('Power sources', 'Kitchen counter 20 A · Upstairs 15 A · Porch 15 A · Generator (external)'),
-    sec('Other candidates'), other('Pine Hill house'), tg('3 OPEN FIXES', True))
+    sec('To the Lighting Plan', lk('Sequencer')), cl('Power sources', 'Kitchen counter 20 A · Upstairs 15 A · Porch 15 A · Generator (external)'),
+    sec('Other candidates'), other('Pine Hill house'), tg('3 PROBLEMS GO TO THE FIX LIST', True))
 out['ScoutLock'] = (HEAD('Lock a location') + lockb + FOOT(560, 690), 560, 690, '61 · Locking a location', True)
 
 os.makedirs(OUT, exist_ok=True)
