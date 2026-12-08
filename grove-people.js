@@ -242,7 +242,7 @@
     if(!cc)out.forEach(r=>{r.cell='';r.email=''});return out}
   function contactTable(rows,pr){let g=null;return `<table class="gpt ${pr?'gpprt':''}"><thead><tr><th style="width:28%">Role</th><th style="width:26%">Name</th><th style="width:18%">Cell</th><th>Email</th></tr></thead><tbody>${rows.map(r=>{let s='';if(r.g!==g){g=r.g;s=`<tr class="dh"><td colspan="4">${esc(g)}</td></tr>`}return s+`<tr><td><b>${esc(r.a)}</b></td><td>${esc(r.n)}</td><td>${esc(r.cell)}</td><td>${esc(r.email)}</td></tr>`}).join('')}</tbody></table>`}
   function contactHTML(){const rows=contactRows();const cc=canContact();
-    return `<div class="gp-top"><h1>Contact List</h1><span class="gp-conf">Production staff only</span><div class="sp">${rows.length?`<button class="gp-btn o" onclick="GrovePeople.printCL()">Print or save as PDF</button>`:''}</div></div>
+    return `<div class="gp-top"><h1>Contact List</h1><span class="gp-conf">Production staff only</span><div class="sp">${rows.length?`${GrovePrint.bwToggle()}<button class="gp-btn o" onclick="GrovePeople.printCL()">Print or save as PDF</button>`:''}</div></div>
       ${!cc?`<div class="gp-note" style="margin:0 0 10px">You can see names and roles. Phone numbers and emails are for production staff.</div>`:''}
       ${rows.length?contactTable(rows):`<div class="gp-empty">No one with a name yet. Add people in Roster.</div>`}`}
   function clSrc(){const rows=contactRows();const t=(PROD&&PROD.title)||'';const h=`<section class="prpage portrait"><div class="prhd" style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px"><h1 style="font:600 24px 'EB Garamond',serif;margin:0">${esc(t)}</h1><b style="font:900 11px Lato,sans-serif;letter-spacing:.08em">CONTACT LIST · CONFIDENTIAL</b></div>

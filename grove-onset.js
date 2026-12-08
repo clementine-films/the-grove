@@ -46,8 +46,8 @@
   function rec(d){const h=H();const r=h&&h.get('os~'+d);return Object.assign(blankDay(),r&&r.d?clone(r.d):{})}
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('os~'+d,{t:'os',ar:'onset',w:['onset'],d:o})}
   function mut(d,fn,keep){if(!canEdit()){toast('You can view On-Set Paperwork, not change it');return}const o=rec(d);if(fn(o)===false)return;put(d,o);if(!keep)render()}
-  const defCfg=()=>({cams:[{id:'A',fmt:(typeof SEQ!=='undefined'&&SEQ.t&&SEQ.t.fmt==='Film')?'Film':'Digital',lvl:'simple'}],tk:5,xp:1,who:{},er:{steward:'',kit:'',school:''},pk:{},snd:{rec:'',rate:''}});
-  function cfg(){const h=H();const r=h&&h.get('oscfg');const c=Object.assign(defCfg(),r&&r.d?clone(r.d):{});if(!c.cams.length)c.cams=defCfg().cams;return c}
+  const defCfg=()=>({cams:[{id:'A',fmt:(typeof SEQ!=='undefined'&&SEQ.t&&SEQ.t.fmt==='Film')?'Film':'Digital',lvl:'simple'}],tk:5,xp:0,who:{},er:{steward:'',kit:'',school:''},pk:{},snd:{rec:'',rate:''}});
+  function cfg(){const h=H();const r=h&&h.get('oscfg');const c=Object.assign(defCfg(),r&&r.d?clone(r.d):{});if(!c.cams.length)c.cams=defCfg().cams;if(!c.xv&&c.xp===1)c.xp=0;return c}
   function putCfg(c){const h=H();if(h&&canEdit())h.put('oscfg',{t:'oscfg',ar:'onset',w:['onset'],d:c})}
   function mutCfg(fn){if(!canEdit())return;const c=cfg();if(fn(c)===false)return;putCfg(c);render()}
   // petty cash (sensitive: budget & money)
@@ -162,7 +162,7 @@
     const all=ids.includes(id)||!id?L:L.concat([{id,name:nameOfId(id)||'Someone',title:''}]);
     return `<label class="os-who">Who fills it<select ${dis()} onchange="GroveOnset.who('${f}',this.value)"><option value="">Not set</option>${all.map(x=>`<option value="${e(x.id)}" ${x.id===id?'selected':''}>${e(x.name)}${x.title?' · '+e(x.title):''}</option>`).join('')}</select></label>`}
   function top(name,f,btns){const dt=DAYS[day]||{};const L=locsOf(day);
-    return `<div class="os-top"><div><h1>${e(name)} · Day ${day}</h1><div class="os-sub">${e(dt.date||'')}${L.length?' · '+e(L.join(', ')):''}</div></div>${f?whoSel(f):''}<div class="os-sp">${btns||''}</div></div>${chips()}`}
+    return `<div class="os-top"><div><h1>${e(name)} · Day ${day}</h1><div class="os-sub">${e(dt.date||'')}${L.length?' · '+e(L.join(', ')):''}</div></div>${f?whoSel(f):''}<div class="os-sp">${btns?GrovePrint.bwToggle()+btns:''}</div></div>${chips()}`}
   const pbtn=(f,lab,how)=>`<button class="os-b" onclick="GroveOnset.print('${f}','${how||'blank'}')">${lab}</button>`;
   const printBtns=f=>pbtn(f,'Print blank for the day','blank')+pbtn(f,'Print filled in','filled');
   const inp=(k,v,fn,o)=>{o=o||{};return `<input data-k="${e(k)}" class="${o.cls||''}" ${dis()} value="${e(v??'')}" ${o.ph?`placeholder="${e(o.ph)}"`:''} ${o.w?`style="width:${o.w}"`:''} aria-label="${e(o.label||k)}" onchange="${fn}" ${o.key?`onkeydown="${o.key}"`:''}>`};
@@ -191,7 +191,7 @@
       <p class="os-lead">${m?`Crew call ${e(clk(m.crewCall))} · `:''}Every form for the day, already filled with what The Grove knows. Print them blank for set or fill them here; paper typed back in lands in the same place.</p>
       <table class="os-t os-pkt"><thead><tr><th>Form · who fills it</th><th>Status</th><th>Pre-filled with</th><th>Gives the DPR</th><th></th></tr></thead><tbody>${rows}</tbody></table>
         <div class="os-note">${inc}</div>
-      <div class="os-grid3"><div class="os-card"><h3>Print the packet</h3>${pr}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button></div></div>
+      <div class="os-grid3"><div class="os-card"><h3>Print the packet</h3>${pr}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button>${GrovePrint.bwToggle()}</div></div>
         <div class="os-card dk"><h3>Feeds the DPR · Day ${d}</h3>${feedHTML(F)}<p class="os-fine">Your DPR answers stay the source of truth; these only suggest.</p><button class="os-b" onclick="GroveShell.tool('dpr','Daily Reports')">Open the DPR</button></div>
         <div class="os-card"><h3>Still missing before wrap</h3>${miss.length?miss.map(x=>`<div class="os-miss">${e(x)}</div>`).join(''):'<div class="os-ok">Nothing flagged yet.</div>'}</div></div>
       ${(()=>{let b='';try{b=window.GroveClear?GroveClear.bringHTML(d):''}catch(x){}return `<div class="os-card"><h3>Blank forms to bring</h3>${b||`<div class="os-row"><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`}</div>`})()}`}
@@ -353,7 +353,7 @@
       for(const x of m.cast){const c=con(x.id);out.cast.push({ch:x.ch,name:x.name,cell:x.minor&&c.gCell?'':c.cell||'',em:x.minor?[c.gName,c.gCell].filter(Boolean).join(' · ')+(c.gName||c.gCell?' (guardian)':''):[c.emName,c.emRel?'('+c.emRel+')':'',c.emCell].filter(Boolean).join(' ')})}
       for(const x of m.dps){const c=con(x.id);out.cast.push({ch:x.role,name:x.name,cell:c.cell||'',em:[c.emName,c.emCell].filter(Boolean).join(' ')})}}
     return out}
-  function ctHTML(){const d=day;const c=cfg();const X=ctData(d);let h=top('Contacts & Emergency','ct',pbtn('ct','Print for the set cart','filled')+pbtn('ct','Print blank','blank'));
+  function ctHTML(){const d=day;const c=cfg();const X=ctData(d);let h=top('Contacts & Emergency','ct',pbtn('ct','Print filled in','filled')+pbtn('ct','Print blank','blank'));
     h+=`<div class="os-alert">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
     if(!X.cc)h+=`<div class="os-note">Phone numbers are for production staff. You see names and roles only.</div>`;
     h+=`<h2 class="os-h2">Nearest emergency rooms</h2>${X.er.length?`<table class="os-t"><thead><tr><th>Location area</th><th>Nearest ER</th><th>Address</th></tr></thead><tbody>${X.er.map(r=>`<tr><td><b>${e(r.area)}</b></td><td>${e(r.er)||'<i>Add the nearest hospital in Locations</i>'}</td><td>${e(r.addr)}</td></tr>`).join('')}</tbody></table>`:empty('No location on this day yet.')}`;
@@ -405,142 +405,157 @@
 
   // ---------- printing: her template's look (header band, info grid, ruled tables). Nothing is shrunk.
   const pcss=`<style>
-  .osp{font:10px Lato,sans-serif;color:#111}
-  .osp .ph{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #111;margin-bottom:8px}.osp .ph>div{padding:7px 10px}.osp .ph>div+div{border-left:1.5px solid #111;text-align:right}
-  .osp .ph h1{font:700 15px Lato,sans-serif;letter-spacing:.08em;margin:0}.osp .ph small{display:block;font-size:9.5px;margin-top:2px}.osp .ph b{font:600 17px "EB Garamond",serif}
-  .osp table{width:100%;border-collapse:collapse;margin-bottom:8px}.osp th,.osp td{border:1px solid #111;padding:3px 5px;vertical-align:middle;text-align:left;font-size:10px;white-space:normal;line-height:1.25}
-  .osp th{position:static;white-space:normal;background:#f3e7d2;color:#111;font-weight:900;font-size:8.5px;letter-spacing:.04em;text-transform:uppercase}
-  .osp .ig td{height:20px}.osp .ig td.k{background:#f3e7d2;font-weight:900;font-size:8.5px;text-transform:uppercase;width:15%}
-  .osp tr.bl td{height:22px}.osp tr.dh td{background:#111;color:#fff;font-weight:900;font-size:9px}.osp tr.gh td{background:#f3e7d2;font-weight:900;font-size:9px;letter-spacing:.06em}
-  .osp h3{font:900 10px Lato,sans-serif;letter-spacing:.08em;margin:10px 0 4px;text-transform:uppercase}.osp p.i{font-size:9.5px;margin:0 0 5px;font-style:italic}
-  .osp .bx{border:1.5px solid #111;min-height:70px;padding:5px;margin-bottom:8px;white-space:pre-wrap}.osp .circ{display:inline-block;border:1.5px solid #111;border-radius:50%;padding:0 4px}
-  .osp .em{border:2px solid #111;font:900 12px Lato,sans-serif;padding:7px;text-align:center;margin-bottom:8px;letter-spacing:.04em}
-  .osp .ck{font-size:12px}.osp .c{text-align:center}</style>`;
-  const P1=(cls)=>`<section class="prpage ${cls||'portrait'}"><div class="osp">`;const P2=`</div></section>`;
+  .osp{font:10.5px Lato,sans-serif;color:#111;padding:0 1px;--th:#bd5103;--lt:#f6e6da;--md:#ecc9b0}
+  .pgx.bw .osp{--th:#111!important;--lt:#ececec!important;--md:#d9d9d9!important}
+  .osp *{box-sizing:border-box}
+  .osp .ph{display:flex;align-items:stretch;border:1.5px solid var(--th);margin-bottom:9px}
+  .osp .ph .t{background:var(--th);color:#fff;padding:9px 14px;flex:0 0 52%;display:flex;flex-direction:column;justify-content:center}
+  .osp .ph h1{font:900 15px Lato,sans-serif;letter-spacing:.1em;margin:0;color:#fff}.osp .ph small{display:block;font:700 9.5px Lato,sans-serif;margin-top:3px}
+  .osp .ph .p{flex:1;padding:7px 14px;text-align:right;display:flex;flex-direction:column;justify-content:center}.osp .ph .p b{font:600 19px "EB Garamond",serif;line-height:1.1}
+  .osp table{width:100%;border-collapse:collapse;margin-bottom:9px;table-layout:fixed}.osp th,.osp td{border:1px solid #111;padding:3px 5px;vertical-align:middle;text-align:left;font-size:10.5px;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
+  .osp th{position:static;background:var(--th);color:#fff;font-weight:900;font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;padding:4px 5px}
+  .osp .ig td{height:22px}.osp .ig td.k,.osp td.k{background:var(--lt);font-weight:900;font-size:8.5px;letter-spacing:.04em;text-transform:uppercase}.osp .ig td.k{width:16%}
+  .osp tr.bl td{height:24px}.osp tr.tt td{height:19px}.osp tr.dh td{background:var(--md);color:#111;font-weight:900;font-size:9.5px}.osp tr.gh td{background:var(--md);font-weight:900;font-size:9px;letter-spacing:.06em}
+  .osp h3{font:900 10.5px Lato,sans-serif;letter-spacing:.08em;margin:11px 0 4px;text-transform:uppercase;color:var(--th)}.osp p.i{font-size:9.5px;margin:0 0 5px;font-style:italic}
+  .osp .bx{border:1px solid #111;min-height:70px;padding:5px;margin-bottom:9px;white-space:pre-wrap}.osp .circ{display:inline-block;border:1.5px solid #111;border-radius:50%;padding:0 4px}
+  .osp .em{border:2px solid var(--th);color:var(--th);font:900 12px Lato,sans-serif;padding:7px;text-align:center;margin-bottom:9px;letter-spacing:.04em}
+  .osp .ck{font-size:13px}.osp .c{text-align:center}.osp .sqkeep{break-inside:avoid}
+  .pgx .pgcont.run{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #111;padding:0 1px 4px;margin:0 0 9px;letter-spacing:.08em}
+  .pgx .pgcont.run span{font-weight:700;letter-spacing:.02em;text-transform:none;font-size:9.5px}</style>`;
+  // the sheet theme color (Call Sheets · Sheet Layout): bars and titles in the color, light blocks a tint of it
+  const mix=(hex,p)=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return '#f6e6da';const n=parseInt(m[1],16);const c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*p));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+  const theme=()=>{let t='';try{const L=window.GroveSheets&&GroveSheets.lay();t=L&&L.theme}catch(x){}return /^#[0-9a-f]{6}$/i.test(t||'')?t:'#bd5103'};
+  let grp=0;
+  // one form = one section: its own page numbers, a footer naming it, and a slim heading on every page after the first
+  function P1(name,d,gen,same){const th=theme();const when=gen?'':[`Day ${d} of ${days().length}`,(DAYS[d]||{}).date||''].filter(Boolean).join(' · ');const ti=gen?'':title();
+    const run=`<b>${e(String(name).toUpperCase())} · continued</b><span>${e([ti,when].filter(Boolean).join(' · '))}</span>`;const foot=e([ti,name,when].filter(Boolean).join('  ·  '));
+    return `<section class="prpage portrait" data-grp="os${same?grp:++grp}" data-run="${e(run)}" data-foot="${e(foot)}"><div class="osp" style="--th:${th};--lt:${mix(th,0.86)};--md:${mix(th,0.68)}">`}
+  const P2=`</div></section>`;
+  const keep=h=>`<div class="sqkeep">${h}</div>`;
   function phead(name,d,gen){const H_=head();const sub=[H_.prog].filter(Boolean).join(' · ');
-    return `<div class="ph prhd"><div><h1>${e(name.toUpperCase())}</h1><small>${e(sub||(gen?'Program / Exercise · Format':''))}</small></div><div><b>${gen?'':e(title())}</b><small>${e(H_.co)}</small></div></div>`}
+    return P1(name,d,gen)+`<div class="ph"><div class="t"><h1>${e(name.toUpperCase())}</h1>${sub||gen?`<small>${e(sub||'Program / Exercise · Format')}</small>`:''}</div><div class="p"><b>${gen?'':e(title())}</b><small>${e(H_.co)}</small></div></div>`}
   function igrid(cells){// cells: [[label,value],…] two per row
     let r='';for(let i=0;i<cells.length;i+=2){const p=cells[i],q=cells[i+1]||['',''];r+=`<tr><td class="k">${e(p[0])}</td><td>${p[1]||''}</td><td class="k">${e(q[0])}</td><td>${q[1]||''}</td></tr>`}return `<table class="ig"><tbody>${r}</tbody></table>`}
   const dayOf=(d,gen)=>gen?'Day ___ of ___':`Day ${d} of ${days().length}`;
   const dateOf=(d,gen)=>gen?'':e((DAYS[d]||{}).date||'');
   const blankRows=(n,cols,pre)=>{let h='';for(let i=0;i<n;i++)h+=`<tr class="bl">${(pre?pre(i):[]).concat(Array(cols-(pre?pre(i).length:0)).fill('')).map(x=>`<td>${x}</td>`).join('')}</tr>`;return h};
-  const fillT=(th,body,cols)=>`<table class="fill" data-cols="${cols}"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;
-  const sig=rows=>`<table><thead><tr><th>Role</th><th>Name</th><th>Signature</th><th>Time</th></tr></thead><tbody>${rows.map(([r,n])=>`<tr class="bl"><td><b>${e(r)}</b></td><td>${e(n||'')}</td><td></td><td></td></tr>`).join('')}</tbody></table>`;
+  const fillT=(th,body,cols,row)=>`<table class="fill" data-cols="${cols}"${row?` data-row="${e(row)}"`:''}><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;
+  const sig=rows=>keep(`<table><thead><tr><th>Role</th><th>Name</th><th>Signature</th><th>Time</th></tr></thead><tbody>${rows.map(([r,n])=>`<tr class="bl"><td><b>${e(r)}</b></td><td>${e(n||'')}</td><td></td><td></td></tr>`).join('')}</tbody></table>`);
   const whoName=(d,f,gen)=>gen?'':e(nameOfId(whoId(d,f)));
 
   function prCont(d,how){const gen=how==='generic';const c=cfg();const o=gen?blankDay():rec(d);const m=gen?null:M(d);
-    let h=P1()+phead('Continuity Report',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Unit',''],['Script Supervisor',whoName(d,'cont',gen)],['Director',gen?'':e(dirName(d))],['Camera roll #s',how==='filled'?e(feed(d).cards.map(x=>x.n).join(', ')):''],['Page','____ of ____']]);
+    let h=phead('Continuity Report',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Unit',''],['Script Supervisor',whoName(d,'cont',gen)],['Director',gen?'':e(dirName(d))],['Camera roll #s',how==='filled'?e(feed(d).cards.map(x=>x.n).join(', ')):''],['Page','____ of ____']]);
     h+=`<h3>Shot log</h3><p class="i">Circle the takes the director wants printed. Note screen direction (L→R / R→L) and eyelines on every setup.</p>`;
-    const th=['Sc #','Shot','Take','Circle','Time','Lens / Framing','Action covered','Screen dir / Eyeline','Continuity notes'].map((x,i)=>`<th${i<4?' style="width:'+[6,7,6,6][i]+'%"':i===4?' style="width:8%"':''}>${x}</th>`).join('');
+    const th=['Sc #','Shot','Take','Circle','Time','Lens / Framing','Action covered','Screen dir / Eyeline','Continuity notes'].map((x,i)=>`<th style="width:${[6,7,6,7,9,14,18,14,19][i]}%">${x}</th>`).join('');
     let body='';if(!gen)for(const b of blocks(d)){if(!b.plan&&how!=='filled')continue;body+=`<tr class="dh"><td colspan="9">Sc ${e(b.sc)} / ${e(b.sc+b.name)}${b.sh?' · '+e([typeTxt(b.sh),b.sh.lens,b.sh.act].filter(Boolean).join(' · ')):' · unplanned'}</td></tr>`;
       if(how==='filled'&&b.takes.length)body+=b.takes.map(t=>`<tr class="bl"><td>${e(b.sc)}</td><td>${e(b.sc+b.name)}</td><td class="c">${t.n}</td><td class="c">${t.c?'<span class="circ">✓</span>':''}</td><td>${e(clk(t.t))}</td><td>${e(t.fr)}</td><td>${e(t.act)}</td><td>${e(t.dir)}</td><td>${e(t.note)}</td></tr>`).join('');
       else if(b.plan)body+=blankRows(c.tk,9,i=>[e(b.sc),e(b.sc+b.name),String(i+1)])}
     body+=blankRows(1,9);h+=fillT(th,body,9);
-    for(let i=0;i<(+c.xp||0);i++)h+=P2+P1()+`<h3>Shot log · unplanned shots · ${e(gen?'':`Day ${d}`)}</h3>`+fillT(th,blankRows(1,9),9);
-    if(+c.xp>0)h+=P2+P1();
+    let extra='';for(let i=0;i<(+c.xp||0);i++)extra+=P1('Continuity Report',d,gen,true)+`<h3>Shot log · unplanned shots${gen?'':` · Day ${d}`}</h3>`+fillT(th,blankRows(1,9),9)+P2;
     // character continuity
     const ch=[];if(m)for(const r of m.scenes)for(const k of r.cast||[]){const cc=CAST[k];if(cc&&!ch.some(x=>x.sc==r.sc&&x.ch===cc.ch))ch.push({sc:String(r.sc),ch:cc.ch})}
-    h+=`<h3>Character continuity</h3><p class="i">Record state at the end of each scene and photograph before the company moves.</p><table><thead><tr><th style="width:14%">Character</th><th style="width:6%">Sc #</th><th>Wardrobe</th><th>Hair / Makeup</th><th style="width:9%">Wet / Dry</th><th>Props in hand</th><th style="width:8%">Photo #</th></tr></thead><tbody>${ch.map(x=>{const v=how==='filled'?(o.chars[x.sc+'|'+x.ch]||{}):{};return `<tr class="bl"><td><b>${e(x.ch)}</b></td><td>${e(x.sc)}</td><td>${e(v.ward)}</td><td>${e(v.hair)}</td><td>${e(v.wet)}</td><td>${e(v.props)}</td><td>${e(v.photo)}</td></tr>`}).join('')}${blankRows(gen?9:3,7)}</tbody></table>`;
-    h+=`<h3>Notes</h3><p class="i">Set dressing, props on set, light / weather changes, notes for the editor</p><div class="bx">${how==='filled'?e(o.notes):''}</div>`+sig([['Script Supervisor',whoName(d,'cont',gen)],['Director',gen?'':dirName(d)]]);
-    return h+P2}
+    h+=`<div class="sqkeep"><h3>Character continuity</h3><p class="i">Record state at the end of each scene and photograph before the company moves.</p><table><thead><tr><th style="width:14%">Character</th><th style="width:6%">Sc #</th><th>Wardrobe</th><th>Hair / Makeup</th><th style="width:9%">Wet / Dry</th><th>Props in hand</th><th style="width:9%">Photo #</th></tr></thead><tbody>${ch.map(x=>{const v=how==='filled'?(o.chars[x.sc+'|'+x.ch]||{}):{};return `<tr class="bl"><td><b>${e(x.ch)}</b></td><td>${e(x.sc)}</td><td>${e(v.ward)}</td><td>${e(v.hair)}</td><td>${e(v.wet)}</td><td>${e(v.props)}</td><td>${e(v.photo)}</td></tr>`}).join('')}${blankRows(gen?9:3,7)}</tbody></table></div>`;
+    h+=keep(`<h3>Notes</h3><p class="i">Set dressing, props on set, light / weather changes, notes for the editor</p><div class="bx">${how==='filled'?e(o.notes):''}</div>`)+sig([['Script Supervisor',whoName(d,'cont',gen)],['Director',gen?'':dirName(d)]]);
+    return h+P2+extra}
   function dirName(d){const m=M(d==null?day:d);if(!m)return '';const x=m.crew.find(y=>(y.titles||[]).some(t=>/^director$/i.test(String(t).trim())));return x?x.name:''}
 
   function prCam(d,how,camId){const gen=how==='generic';const c=cfg();const cm=c.cams.find(x=>x.id===camId)||c.cams[0];const film=cm.fmt==='Film',full=cm.lvl==='full';const o=gen?blankDay():rec(d);const hh=o.camh[cm.id]||{};
     const dp=gen?'':(()=>{const m=M(d);const x=m&&m.crew.find(y=>(y.titles||[]).some(t=>/^dp$|director of photography|cinematographer/i.test(String(t).trim())));return x?x.name:''})();
-    let h=P1()+phead(`Camera Report · ${cm.id} cam`,d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)]].concat(film?[['Roll #',e(hh.roll)],['Mag #',e(hh.mag)],['Stock / Emulsion #',e(hh.stock)],['ASA / EI',e(hh.asa)]]:[['Format','Digital'],['Card #s',how==='filled'?e(usedCards(o,cm.id).join(', ')):'']])
+    let h=phead(`Camera Report · ${cm.id} cam`,d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)]].concat(film?[['Roll #',e(hh.roll)],['Mag #',e(hh.mag)],['Stock / Emulsion #',e(hh.stock)],['ASA / EI',e(hh.asa)]]:[['Format','Digital'],['Card #s',how==='filled'?e(usedCards(o,cm.id).join(', ')):'']])
       .concat([['Camera',e(hh.body)],['Frame rate',e(hh.fps)],['DP',e(dp)],['1st AC',whoName(d,'cam',gen)]]));
     const K=['Sc #','Shot','Take','Circle',film?'Roll':'Card','Lens (mm)','T-Stop'].concat(full?(film?['Filter','Counter start','Counter end','Footage']:['Filter','ISO / WB','FPS / Shutter']):[]).concat(['Notes']);const n=K.length;
-    const th=K.map(x=>`<th>${x}</th>`).join('');
+    const W={'Sc #':6,'Shot':7,'Take':6,'Circle':7,'Roll':8,'Card':8,'Lens (mm)':10,'T-Stop':8};const th=K.map(x=>`<th${W[x]?` style="width:${W[x]}%"`:''}>${x}</th>`).join('');
     let body='';if(!gen)for(const b of blocks(d)){const tk=b.takes.filter(t=>(t.cams||[]).includes(cm.id));if(!b.plan&&(!tk.length||how!=='filled'))continue;
       body+=`<tr class="dh"><td colspan="${n}">Sc ${e(b.sc)} / ${e(b.sc+b.name)}${b.sh?' · '+e([typeTxt(b.sh),b.sh.lens].filter(Boolean).join(' · ')):''}</td></tr>`;
       if(how==='filled'&&tk.length)body+=tk.map(t=>{const v=(t.cm||{})[cm.id]||{};return `<tr class="bl"><td>${e(b.sc)}</td><td>${e(b.sc+b.name)}</td><td class="c">${t.n}</td><td class="c">${t.c?'<span class="circ">✓</span>':''}</td><td>${e(v.card)}</td><td>${e(v.lens||(b.sh&&b.sh.lens)||'')}</td><td>${e(v.stop)}</td>${full?(film?`<td>${e(v.filt)}</td><td>${e(v.c0)}</td><td>${e(v.c1)}</td><td>${e(v.ft)}</td>`:`<td>${e(v.filt)}</td><td>${e(v.iso)}</td><td>${e(v.shut)}</td>`):''}<td>${e(v.note)}</td></tr>`}).join('');
       else if(b.plan)body+=blankRows(c.tk,n,i=>[e(b.sc),e(b.sc+b.name),String(i+1),'','',e(b.sh&&b.sh.lens||'')])}
     body+=blankRows(1,n);h+=fillT(th,body,n);
-    for(let i=0;i<(+c.xp||0);i++)h+=P2+P1()+`<h3>${e(cm.id)} cam · unplanned shots${gen?'':' · Day '+d}</h3>`+fillT(th,blankRows(1,n),n);
-    if(+c.xp>0)h+=P2+P1();
+    let extra='';for(let i=0;i<(+c.xp||0);i++)extra+=P1(`Camera Report · ${cm.id} cam`,d,gen,true)+`<h3>${e(cm.id)} cam · unplanned shots${gen?'':' · Day '+d}</h3>`+fillT(th,blankRows(1,n),n)+P2;
     if(film){const X=o.rolls[cm.id]||{};const used=gen?[]:usedCards(o,cm.id);
-      h+=`<h3>Rolls &amp; lab</h3><table><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good (circled) ft</th><th>No good ft</th><th>Waste ft</th><th>Short end ft</th><th>Canned &amp; labeled</th><th>Sent to lab · when / by</th><th>Lab received</th><th>Scans back</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.mag)}</td><td>${e(x.stock)}</td><td>${e(x.good)}</td><td>${e(x.ng)}</td><td>${e(x.waste)}</td><td>${e(x.short)}</td><td class="c ck">${x.can?'☑':'☐'}</td><td>${e(x.lab)}</td><td class="c ck">${x.rec?'☑':'☐'}</td><td class="c ck">${x.scan?'☑':'☐'}</td></tr>`}).join('')}${blankRows(gen||!used.length?3:1,11,()=>['','','','','','','','<span class="ck">☐</span>','','<span class="ck">☐</span>','<span class="ck">☐</span>'])}</tbody></table>
-        <h3>Lab / processing notes</h3><div class="bx"></div>`}
+      h+=`<div class="sqkeep"><h3>Rolls &amp; lab</h3><table><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good (circled) ft</th><th>No good ft</th><th>Waste ft</th><th>Short end ft</th><th>Canned &amp; labeled</th><th>Sent to lab · when / by</th><th>Lab received</th><th>Scans back</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.mag)}</td><td>${e(x.stock)}</td><td>${e(x.good)}</td><td>${e(x.ng)}</td><td>${e(x.waste)}</td><td>${e(x.short)}</td><td class="c ck">${x.can?'☑':'☐'}</td><td>${e(x.lab)}</td><td class="c ck">${x.rec?'☑':'☐'}</td><td class="c ck">${x.scan?'☑':'☐'}</td></tr>`}).join('')}${blankRows(gen||!used.length?3:1,11,()=>['','','','','','','','<span class="ck">☐</span>','','<span class="ck">☐</span>','<span class="ck">☐</span>'])}</tbody></table></div>
+        <div class="sqkeep"><h3>Lab / processing notes</h3><div class="bx"></div></div>`}
     else{const X=o.cards[cm.id]||{};const used=gen?[]:usedCards(o,cm.id);const ck=v=>`<span class="ck">${v?'☑':'☐'}</span>`;
-      h+=`<h3>Cards</h3><table><thead><tr><th>Card</th><th>GB</th><th>Drive 1</th><th>Drive 2</th><th>Checked</th><th>By</th><th>Time</th><th>Cleared to reuse</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.gb)}</td><td class="c">${ck(x.d1)}</td><td class="c">${ck(x.d2)}</td><td class="c">${ck(x.chk)}</td><td>${e(x.by)}</td><td>${e(clk(x.t))}</td><td class="c">${ck(x.clr)}</td></tr>`}).join('')}${blankRows(gen||!used.length?4:2,8,()=>['','',ck(),ck(),ck(),'','',ck()])}</tbody></table>`}
-    return h+P2}
+      h+=`<div class="sqkeep"><h3>Cards</h3><table><thead><tr><th>Card</th><th>GB</th><th>Drive 1</th><th>Drive 2</th><th>Checked</th><th>By</th><th>Time</th><th>Cleared to reuse</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.gb)}</td><td class="c">${ck(x.d1)}</td><td class="c">${ck(x.d2)}</td><td class="c">${ck(x.chk)}</td><td>${e(x.by)}</td><td>${e(clk(x.t))}</td><td class="c">${ck(x.clr)}</td></tr>`}).join('')}${blankRows(gen||!used.length?4:2,8,()=>['','',ck(),ck(),ck(),'','',ck()])}</tbody></table></div>`}
+    return h+P2+extra}
 
   function prSnd(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const s=gen?{h:{},files:[],wish:[]}:sound(d,o);const hh=s.h||{};const c=cfg();const fl=how==='filled';
-    let h=P1()+phead('Sound Report',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Recorder',e(hh.rec||(gen?'':c.snd.rec))],['Card #',fl?e(hh.card):''],['Sample rate / Bit',e(hh.rate||(gen?'':c.snd.rate))],['Mixer',whoName(d,'snd',gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Unit',fl?e(hh.unit):'']]);
+    let h=phead('Sound Report',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Recorder',e(hh.rec||(gen?'':c.snd.rec))],['Card #',fl?e(hh.card):''],['Sample rate / Bit',e(hh.rate||(gen?'':c.snd.rate))],['Mixer',whoName(d,'snd',gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Unit',fl?e(hh.unit):'']]);
     h+=`<p class="i">Log every file. Files copied to the director's drive at wrap.</p>`;
     const th=['File #','Sc #','Type','Description','Mic / Track','Length','Circle','Notes'].map((x,i)=>`<th${[' style="width:9%"',' style="width:7%"',' style="width:7%"','',' style="width:12%"',' style="width:8%"',' style="width:7%"',''][i]}>${x}</th>`).join('');
     const F=s.files.filter(f=>fl||f.type==='RT');
-    let body=F.map(f=>`<tr class="bl"><td>${fl?e(f.f):''}</td><td>${fl?e(f.sc):''}</td><td>${e(f.type)}</td><td>${e(f.desc)}</td><td>${fl?e(f.mic):''}</td><td>${fl?e(f.len):''}</td><td class="c">${fl&&f.circ?'<span class="circ">✓</span>':''}</td><td>${fl?e(f.note):''}</td></tr>`).join('')+blankRows(gen?14:1,8);
-    h+=`<table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table><p class="i">Type: WS = wild sound (a specific effect) · AMB = ambience · RT = room tone (30 sec minimum)</p>`;
-    h+=`<h3>Wild sound wish list</h3><table><thead><tr><th style="width:9%">Got it</th><th>Sound</th><th style="width:12%">For Sc #</th><th>Notes</th></tr></thead><tbody>${(fl||!gen?s.wish:[]).map(w=>`<tr class="bl"><td class="c ck">${fl&&w.got?'☑':'☐'}</td><td>${e(w.s)}</td><td>${e(w.sc)}</td><td>${fl?e(w.n):''}</td></tr>`).join('')}${blankRows(gen?7:3,4,()=>['<span class="ck">☐</span>'])}</tbody></table>`;
-    h+=`<table><tbody><tr class="bl"><td class="k" style="background:#f3e7d2;font-weight:900;width:22%">COPIED TO DRIVE BY</td><td>${fl?e(s.by):''}</td><td style="background:#f3e7d2;font-weight:900;width:10%">TIME</td><td style="width:18%">${fl&&s.t!=null&&s.t!==''?e(clk(s.t)):''}</td></tr></tbody></table>`;
+    let body=F.map(f=>`<tr class="bl"><td>${fl?e(f.f):''}</td><td>${fl?e(f.sc):''}</td><td>${e(f.type)}</td><td>${e(f.desc)}</td><td>${fl?e(f.mic):''}</td><td>${fl?e(f.len):''}</td><td class="c">${fl&&f.circ?'<span class="circ">✓</span>':''}</td><td>${fl?e(f.note):''}</td></tr>`).join('')+blankRows(1,8);
+    h+=`<table class="fill" data-cols="8"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table><p class="i">Type: WS = wild sound (a specific effect) · AMB = ambience · RT = room tone (30 sec minimum)</p>`;
+    h+=`<div class="sqkeep"><h3>Wild sound wish list</h3><table><thead><tr><th style="width:9%">Got it</th><th>Sound</th><th style="width:12%">For Sc #</th><th>Notes</th></tr></thead><tbody>${(fl||!gen?s.wish:[]).map(w=>`<tr class="bl"><td class="c ck">${fl&&w.got?'☑':'☐'}</td><td>${e(w.s)}</td><td>${e(w.sc)}</td><td>${fl?e(w.n):''}</td></tr>`).join('')}${blankRows(gen?5:3,4,()=>['<span class="ck">☐</span>'])}</tbody></table></div>`;
+    h+=`<table><tbody><tr class="bl"><td class="k" style="width:22%">COPIED TO DRIVE BY</td><td>${fl?e(s.by):''}</td><td class="k" style="width:10%">TIME</td><td style="width:18%">${fl&&s.t!=null&&s.t!==''?e(clk(s.t)):''}</td></tr></tbody></table>`;
     return h+P2}
 
   function prEq(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const I=gen?[]:eqItems(d,o);const fl=how==='filled';const ck=v=>`<span class="ck">${v?'☑':'☐'}</span>`;
-    let h=P1()+phead('Equipment Checklist',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Checked by',whoName(d,'eq',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
-    h+=`<p class="i">Tick at load-out and at wrap. For split-unit days, mark which unit each item goes with.</p><table><thead><tr><th>Item</th><th style="width:6%">Qty</th><th style="width:10%">Load-out</th><th style="width:10%">Wrap</th><th style="width:10%">Unit</th><th>Notes</th></tr></thead><tbody>`;
+    let h=phead('Equipment Checklist',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Checked by',whoName(d,'eq',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
+    h+=`<p class="i">Tick at load-out and at wrap. For split-unit days, mark which unit each item goes with.</p><table class="fill" data-cols="6" data-row="${e(`<td></td><td></td><td>${ck()}</td><td>${ck()}</td><td></td><td></td>`)}"><thead><tr><th>Item</th><th style="width:7%">Qty</th><th style="width:10%">Load-out</th><th style="width:10%">Wrap</th><th style="width:10%">Unit</th><th style="width:28%">Notes</th></tr></thead><tbody>`;
     for(const g of EQG){const L=I.filter(i=>i.g===g);if(!gen&&!L.length&&!['SAFETY','PRODUCTION'].includes(g))continue;if(gen&&['SFX','VIDEO VILLAGE'].includes(g))continue;
-      h+=`<tr class="gh"><td colspan="6">${g}</td></tr>${L.map(i=>{const t=fl?(o.eq.t[i.k]||{}):{};return `<tr class="bl"><td>${e(i.name)}</td><td class="c">${e(i.q)}</td><td class="c">${ck(t.o)}</td><td class="c">${ck(t.w)}</td><td>${e(t.u)}</td><td>${e(t.n)}</td></tr>`}).join('')}${blankRows(gen?3:1,6,()=>['','',ck(),ck()])}`}
+      h+=`<tr class="gh"><td colspan="6">${g}</td></tr>${L.map(i=>{const t=fl?(o.eq.t[i.k]||{}):{};return `<tr class="bl"><td>${e(i.name)}</td><td class="c">${e(i.q)}</td><td class="c">${ck(t.o)}</td><td class="c">${ck(t.w)}</td><td>${e(t.u)}</td><td>${e(t.n)}</td></tr>`}).join('')}${blankRows(gen?2:!L.length?3:1,6,()=>['','',ck(),ck()])}`}
+    h+=`<tr class="gh"><td colspan="6">ADDED ON THE DAY</td></tr>${blankRows(1,6,()=>['','',ck(),ck()])}`;
     const by=fl?(o.eq.by||{}):{};
-    h+=`</tbody></table><table><thead><tr><th>Checked by (initials + time)</th><th>Load-out</th><th>Wrap</th><th>Return</th></tr></thead><tbody><tr class="bl"><td></td><td>${e(by['Load-out'])}</td><td>${e(by.Wrap)}</td><td>${e(by.Return)}</td></tr></tbody></table>`;
-    const LS=fl?o.eq.loss:[];h+=`<h3>Loss &amp; damage</h3><table><thead><tr><th>Item</th><th style="width:13%">Lost / Damaged</th><th>What happened</th><th style="width:16%">Found by</th><th style="width:9%">Time</th></tr></thead><tbody>${LS.map(x=>`<tr class="bl"><td>${e(x.item)}</td><td>${e(x.kind||'Lost')}</td><td>${e(x.what)}</td><td>${e(x.by)}</td><td>${e(clk(x.t))}</td></tr>`).join('')}${blankRows(3,5)}</tbody></table>`;
+    h+=`</tbody></table><div class="sqkeep"><table><thead><tr><th>Checked by (initials + time)</th><th>Load-out</th><th>Wrap</th><th>Return</th></tr></thead><tbody><tr class="bl"><td></td><td>${e(by['Load-out'])}</td><td>${e(by.Wrap)}</td><td>${e(by.Return)}</td></tr></tbody></table>`;
+    const LS=fl?o.eq.loss:[];h+=`<h3>Loss &amp; damage</h3><table><thead><tr><th>Item</th><th style="width:13%">Lost / Damaged</th><th>What happened</th><th style="width:16%">Found by</th><th style="width:9%">Time</th></tr></thead><tbody>${LS.map(x=>`<tr class="bl"><td>${e(x.item)}</td><td>${e(x.kind||'Lost')}</td><td>${e(x.what)}</td><td>${e(x.by)}</td><td>${e(clk(x.t))}</td></tr>`).join('')}${blankRows(3,5)}</tbody></table></div>`;
     return h+P2}
 
   function prPC(d,how){const gen=how==='generic';const XX=X();const x=XX&&!gen?XX.X():{cards:[]};const E=XX&&!gen?XX.entries(x):[];
     let env=gen?[{id:'',name:'',holder:'',float:null,num:''}]:x.cards.filter(c=>c.kind==='PETTY');if(!env.length)env=[{id:'',name:'',holder:'',float:null,num:''}];let h='';
     const acct=a=>{const n=XX&&a?XX.acctName(a):'';return n||''};
-    for(const v of env){h+=P1()+phead('Petty Cash Envelope',d,gen)+igrid([['Held by',gen?'':e(v.holder||'')],['Float',gen?'':e(v.float!=null&&v.float!==''?money(v.float):'')],['Shoot day',dayOf(d,gen)],['Date',dateOf(d,gen)],['Envelope #',e(v.num||'')]]);
+    for(const v of env){h+=phead('Petty Cash Envelope',d,gen)+igrid([['Held by',gen?'':e(v.holder||'')],['Float',gen?'':e(v.float!=null&&v.float!==''?money(v.float):'')],['Shoot day',dayOf(d,gen)],['Date',dateOf(d,gen)],['Envelope #',e(v.num||'')]]);
       const R=gen||how!=='filled'?[]:E.filter(r=>r.card===v.id&&+r.dpr===+d);
-      h+=`<p class="i">One line per purchase; staple each receipt behind this sheet. Returns: money back, with the original receipt.</p><table class="fill" data-cols="6"><thead><tr><th style="width:4%">#</th><th>Vendor · what for</th><th style="width:14%">Amount</th><th style="width:20%">Account</th><th style="width:10%">Receipt</th><th style="width:8%">Return</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e([r.ven,r.desc].filter(Boolean).join(' · '))}</td><td>${e(money(Math.abs(r.amt)))}</td><td>${e(acct(r.acct))}</td><td class="c">${r.rc?'In':'Missing'}</td><td class="c ck">${r.ret?'☑':'☐'}</td></tr>`).join('')}${blankRows(1,6)}</tbody></table>
-        <table><tbody><tr class="bl"><td style="background:#f3e7d2;font-weight:900">FLOAT</td><td></td><td style="background:#f3e7d2;font-weight:900">SPENT</td><td></td><td style="background:#f3e7d2;font-weight:900">CASH RETURNED</td><td></td></tr></tbody></table>`+sig([['Held by',gen?'':(v.holder||'')],['Producer','']])+P2}
+      h+=`<p class="i">One line per purchase; staple each receipt behind this sheet. Returns: money back, with the original receipt.</p><table class="fill" data-cols="6"><thead><tr><th style="width:5%">#</th><th>Vendor · what for</th><th style="width:14%">Amount</th><th style="width:20%">Account</th><th style="width:10%">Receipt</th><th style="width:9%">Return</th></tr></thead><tbody>${R.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e([r.ven,r.desc].filter(Boolean).join(' · '))}</td><td>${e(money(Math.abs(r.amt)))}</td><td>${e(acct(r.acct))}</td><td class="c">${r.rc?'In':'Missing'}</td><td class="c ck">${r.ret?'☑':'☐'}</td></tr>`).join('')}${blankRows(1,6)}</tbody></table>
+        <div class="sqkeep"><table><tbody><tr class="bl"><td class="k">FLOAT</td><td></td><td class="k">SPENT</td><td></td><td class="k">CASH RETURNED</td><td></td></tr></tbody></table></div>`+sig([['Held by',gen?'':(v.holder||'')],['Producer','']])+P2}
     return h}
 
   function prLoc(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const L=gen?['']:(locsOf(d).length?locsOf(d):['']);let h='';
     for(const n of L){const x=o.loc[n]||{rooms:[]};const lo=LOCS[n]||{};const fl=how==='filled';
-      h+=P1()+phead('Location Condition Report',d,gen)+igrid([['Location',e(n)],['Address',e(lo.address||'')],['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location contact',e((fl&&x.who)||lo.contact||'')],['Walkthrough by',whoName(d,'loc',gen)]]);
+      h+=phead('Location Condition Report',d,gen)+igrid([['Location',e(n)],['Address',e(lo.address||'')],['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location contact',e((fl&&x.who)||lo.contact||'')],['Walkthrough by',whoName(d,'loc',gen)]]);
       h+=`<p class="i">Walk through before load-in and again after load-out. Photograph each room both times and note anything already damaged.</p><table class="fill" data-cols="5"><thead><tr><th style="width:18%">Room / area</th><th>Before · condition notes</th><th style="width:9%">Photo #</th><th>After · condition notes</th><th style="width:9%">Photo #</th></tr></thead><tbody>${(x.rooms||[]).map(r=>`<tr class="bl"><td><b>${e(r.r)}</b></td><td>${fl?e(r.b):''}</td><td class="c">${fl&&r.bp?'✓':''}</td><td>${fl?e(r.a):''}</td><td class="c">${fl&&r.ap?'✓':''}</td></tr>`).join('')}${blankRows(1,5)}</tbody></table>`;
-      h+=`<h3>Sign-off</h3><table><thead><tr><th></th><th>Location contact · name</th><th>Signature</th><th>Time</th><th>Production rep · signature</th></tr></thead><tbody><tr class="bl"><td><b>Before</b></td><td>${fl?e(x.who):''}</td><td></td><td>${fl&&x.bt!=null?e(clk(x.bt)):''}</td><td></td></tr><tr class="bl"><td><b>After</b></td><td>${fl?e(x.who):''}</td><td></td><td>${fl&&x.at!=null?e(clk(x.at)):''}</td><td></td></tr></tbody></table>`+P2}
+      h+=`<div class="sqkeep"><h3>Sign-off</h3><table><thead><tr><th style="width:10%"></th><th>Location contact · name</th><th>Signature</th><th>Time</th><th>Production rep · signature</th></tr></thead><tbody><tr class="bl"><td><b>Before</b></td><td>${fl?e(x.who):''}</td><td></td><td>${fl&&x.bt!=null?e(clk(x.bt)):''}</td><td></td></tr><tr class="bl"><td><b>After</b></td><td>${fl?e(x.who):''}</td><td></td><td>${fl&&x.at!=null?e(clk(x.at)):''}</td><td></td></tr></tbody></table></div>`+P2}
     return h}
 
   function prInc(d,how){const gen=how!=='filled';const o=rec(d);const list=gen?[{}]:o.inc.filter(x=>x.id===incSel);let h='';
-    for(const x of list){h+=P1()+phead('Incident Report',d,gen&&how==='generic')+igrid([['Production',how==='generic'?'':e(title())],['Shoot day',dayOf(d,how==='generic')],['Date',dateOf(d,how==='generic')],['Time of incident',e(x.t!=null?clk(x.t):'')]]);
+    for(const x of list){h+=phead('Incident Report',d,gen&&how==='generic')+igrid([['Production',how==='generic'?'':e(title())],['Shoot day',dayOf(d,how==='generic')],['Date',dateOf(d,how==='generic')],['Time of incident',e(x.t!=null?clk(x.t):'')]]);
       h+=`<div class="em">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
-      for(const [k,l] of INCF.filter(f=>f[0]!=='t'))h+=`<h3>${e(l)}</h3><div class="bx" style="min-height:${['what','inj','fu'].includes(k)?'80':'26'}px">${e(x[k])}</div>`;
+      for(const [k,l] of INCF.filter(f=>f[0]!=='t'))h+=keep(`<h3>${e(l)}</h3><div class="bx" style="min-height:${['what','inj','fu'].includes(k)?'74':'26'}px">${e(x[k])}</div>`);
       h+=sig([['Report filled by',x.by||''],['Producer','']])+P2}
     return h}
 
   function prCt(d,how){const gen=how==='generic';const X=gen?{cc:true,er:[],crew:[],cast:[],locs:[]}:ctData(d);const c=cfg();const er=c.er||{};const fl=how!=='blank'&&!gen;
-    let h=P1()+phead('Contacts & Emergency',d,gen)+`<div class="em">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
-    h+=`<h3>Nearest emergency rooms</h3><table><thead><tr><th>Location area</th><th>Nearest ER</th><th>Address</th><th>Phone</th></tr></thead><tbody>${X.er.map(r=>`<tr class="bl"><td><b>${e(r.area)}</b></td><td>${e(r.er)}</td><td>${e(r.addr)}</td><td>${e(r.ph)}</td></tr>`).join('')}${blankRows(gen?2:0,4)}</tbody></table>`;
-    h+=`<table><thead><tr><th>Role</th><th>Name</th><th>Phone</th></tr></thead><tbody><tr class="bl"><td>Shop Steward (elected at Day 1 call)</td><td colspan="2">${fl?e(er.steward):''}</td></tr><tr class="bl"><td>First aid kit is with</td><td colspan="2">${fl?e(er.kit):''}</td></tr><tr class="bl"><td>School / studio emergency contact</td><td colspan="2">${fl?e(er.school):''}</td></tr></tbody></table>`;
+    let h=phead('Contacts & Emergency',d,gen)+`<div class="em">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
+    h+=`<div class="sqkeep"><h3>Nearest emergency rooms</h3><table><thead><tr><th>Location area</th><th>Nearest ER</th><th>Address</th><th>Phone</th></tr></thead><tbody>${X.er.map(r=>`<tr class="bl"><td><b>${e(r.area)}</b></td><td>${e(r.er)}</td><td>${e(r.addr)}</td><td>${e(r.ph)}</td></tr>`).join('')}${blankRows(gen?2:X.er.length?0:1,4)}</tbody></table></div>`;
+    h+=`<table><thead><tr><th style="width:46%">Role</th><th>Name</th><th style="width:22%">Phone</th></tr></thead><tbody><tr class="bl"><td>Shop Steward (elected at Day 1 call)</td><td>${fl?e(er.steward):''}</td><td></td></tr><tr class="bl"><td>First aid kit is with</td><td>${fl?e(er.kit):''}</td><td></td></tr><tr class="bl"><td>School / studio emergency contact</td><td>${fl?e(er.school):''}</td><td></td></tr></tbody></table>`;
     const cell=v=>fl&&X.cc?e(v):'';
-    h+=`<h3>Crew</h3><table><thead><tr><th>Position</th><th>Name</th><th>Cell</th><th>Call</th></tr></thead><tbody>${X.crew.map(r=>`<tr class="bl"><td>${e(r.pos)}</td><td><b>${e(r.name)}</b></td><td>${cell(r.cell)}</td><td>${e(clk(r.call))}</td></tr>`).join('')}${blankRows(gen?8:1,4)}</tbody></table>`;
+    h+=`<h3>Crew</h3><table${gen?' class="fill" data-cols="4"':''}><thead><tr><th>Position</th><th>Name</th><th>Cell</th><th>Call</th></tr></thead><tbody>${X.crew.map(r=>`<tr class="bl"><td>${e(r.pos)}</td><td><b>${e(r.name)}</b></td><td>${cell(r.cell)}</td><td>${e(clk(r.call))}</td></tr>`).join('')}${blankRows(gen?8:1,4)}</tbody></table>`;
     h+=`<h3>Cast</h3><table><thead><tr><th>Character</th><th>Name</th><th>Cell</th><th>Guardian / emergency contact</th></tr></thead><tbody>${X.cast.map(r=>`<tr class="bl"><td><b>${e(r.ch)}</b></td><td>${e(r.name)}</td><td>${cell(r.cell)}</td><td>${cell(r.em)}</td></tr>`).join('')}${blankRows(gen?5:1,4)}</tbody></table>`;
-    h+=`<h3>Locations</h3><table><thead><tr><th>Location</th><th>Address</th><th>Contact</th><th>Bathroom / Holding</th></tr></thead><tbody>${X.locs.map(r=>`<tr class="bl"><td><b>${e(r.n)}</b></td><td>${e(r.addr)}</td><td>${e(r.contact)}</td><td>${e(r.bath)}</td></tr>`).join('')}${blankRows(gen?3:0,4)}</tbody></table>`;
-    return h+P2}
+    h+=`<div class="sqkeep"><h3>Locations</h3><table><thead><tr><th>Location</th><th>Address</th><th>Contact</th><th>Bathroom / Holding</th></tr></thead><tbody>${X.locs.map(r=>`<tr class="bl"><td><b>${e(r.n)}</b></td><td>${e(r.addr)}</td><td>${e(r.contact)}</td><td>${e(r.bath)}</td></tr>`).join('')}${blankRows(gen?3:X.locs.length?0:2,4)}</tbody></table></div>`;
+    return h.replace(/<tr class="bl">/g,'<tr class="bl tt">')+P2}
 
-  function prSkins(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const G=gen?[{k:'',role:'',n:12,call:null}]:skinGroups(d);const fl=how==='filled';
-    let h=P1()+phead('Skins · Background & Stand-ins',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Kept by',whoName(d,'skins',gen)]]);
+  function prSkins(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);let G=gen?[]:skinGroups(d);const open_=!G.length;if(open_)G=[{k:'',role:'',n:6,call:null}];const srow=`<td>{n}</td><td></td><td></td><td><span class="ck">☐</span></td><td class="c ck">☐</td><td></td>`;const fl=how==='filled';
+    let h=phead('Skins · Background & Stand-ins',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Kept by',whoName(d,'skins',gen)]]);
     for(const g of G){const s=fl?(o.skins[g.k]||{}):{};const rows=[];for(let i=0;i<Math.max(g.n,(s.rows||[]).length);i++)rows.push(((s.rows||[])[i])||{});
-      h+=`<table><thead><tr><th colspan="6" style="background:#111;color:#fff">${e(g.role||'Role')} · ${gen?'____':g.n}${g.call!=null?' · call '+e(clk(g.call)):''} <span style="float:right">MEAL BREAK <span class="ck">${s.meal?'☑':'☐'}</span> ${s.meal&&s.mealT!=null?e(clk(s.mealT)):'______'}</span></th></tr><tr><th style="width:5%">#</th><th>Name</th><th style="width:11%">Call</th><th style="width:16%">Checked in · time</th><th style="width:12%">Wardrobe OK</th><th style="width:11%">Out</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e(r.n)}</td><td>${e(r.call!=null?clk(r.call):(g.call!=null?clk(g.call):''))}</td><td><span class="ck">${r.in?'☑':'☐'}</span> ${r.in&&r.inT!=null?e(clk(r.inT)):''}</td><td class="c ck">${r.ward?'☑':'☐'}</td><td>${e(r.out!=null?clk(r.out):'')}</td></tr>`).join('')}</tbody></table>`}
+      h+=`<table${g===G.at(-1)&&(open_||!fl)?` class="fill" data-cols="6" data-row="${e(srow)}"`:''}><thead><tr><th colspan="6">${e(g.role||'Role')} · ${open_?'____':g.n}${g.call!=null?' · call '+e(clk(g.call)):''} <span style="float:right">MEAL BREAK <span class="ck">${s.meal?'☑':'☐'}</span> ${s.meal&&s.mealT!=null?e(clk(s.mealT)):'______'}</span></th></tr><tr><th style="width:5%;background:var(--md);color:#111">#</th><th style="background:var(--md);color:#111">Name</th><th style="width:11%;background:var(--md);color:#111">Call</th><th style="width:17%;background:var(--md);color:#111">Checked in · time</th><th style="width:13%;background:var(--md);color:#111">Wardrobe OK</th><th style="width:11%;background:var(--md);color:#111">Out</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e(r.n)}</td><td>${e(r.call!=null?clk(r.call):(g.call!=null?clk(g.call):''))}</td><td><span class="ck">${r.in?'☑':'☐'}</span> ${r.in&&r.inT!=null?e(clk(r.inT)):''}</td><td class="c ck">${r.ward?'☑':'☐'}</td><td>${e(r.out!=null?clk(r.out):'')}</td></tr>`).join('')}</tbody></table>`}
     return h+P2}
 
   function prLog(d,how){const gen=how==='generic';const R=gen?[]:logRows(d);const o=gen?blankDay():rec(d);
-    let h=P1()+phead("Script Supervisor's Daily Log",d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Script Supervisor',whoName(d,'log',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
+    let h=phead("Script Supervisor's Daily Log",d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Script Supervisor',whoName(d,'log',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
     const tot=R.reduce((s,r)=>({pg:s.pg+(+r.pg||0),su:s.su+r.setups,tk:s.tk+r.takes,c:s.c+r.circ,rt:s.rt+(r.rt||0)}),{pg:0,su:0,tk:0,c:0,rt:0});
-    h+=`<table><thead><tr><th style="width:8%">Sc #</th><th>Set</th><th style="width:13%">Status</th><th style="width:9%">Pages</th><th style="width:9%">Setups</th><th style="width:8%">Takes</th><th style="width:9%">Circled</th><th style="width:13%">Screen time (min:sec)</th></tr></thead><tbody>${R.map(r=>`<tr class="bl"><td><b>${e(r.sc)}</b></td><td>${e((S[r.sc]||{}).set||'')}</td><td>${e(r.st)}</td><td>${r.pg!=null?pages(r.pg):''}</td><td>${r.setups}</td><td>${r.takes}</td><td>${r.circ}</td><td>${mmss(r.rt)}</td></tr>`).join('')}${gen?blankRows(12,8):`<tr class="bl"><td colspan="3"><b>TOTAL</b></td><td><b>${pages(tot.pg)}</b></td><td><b>${tot.su}</b></td><td><b>${tot.tk}</b></td><td><b>${tot.c}</b></td><td><b>${mmss(tot.rt)}</b></td></tr>`}</tbody></table>
-      <h3>Notes for the editor</h3><div class="bx">${e(o.logNote)}</div>`+sig([['Script Supervisor',whoName(d,'log',gen)]]);
+    h+=`<table${gen?' class="fill" data-cols="8"':''}><thead><tr><th style="width:8%">Sc #</th><th>Set</th><th style="width:13%">Status</th><th style="width:9%">Pages</th><th style="width:9%">Setups</th><th style="width:8%">Takes</th><th style="width:9%">Circled</th><th style="width:13%">Screen time (min:sec)</th></tr></thead><tbody>${R.map(r=>`<tr class="bl"><td><b>${e(r.sc)}</b></td><td>${e((S[r.sc]||{}).set||'')}</td><td>${e(r.st)}</td><td>${r.pg!=null?pages(r.pg):''}</td><td>${r.setups}</td><td>${r.takes}</td><td>${r.circ}</td><td>${mmss(r.rt)}</td></tr>`).join('')}${gen?blankRows(1,8):`<tr class="bl"><td colspan="3"><b>TOTAL</b></td><td><b>${pages(tot.pg)}</b></td><td><b>${tot.su}</b></td><td><b>${tot.tk}</b></td><td><b>${tot.c}</b></td><td><b>${mmss(tot.rt)}</b></td></tr>`}</tbody></table>
+      <div class="sqkeep"><h3>Notes for the editor</h3><div class="bx" style="min-height:110px">${e(o.logNote)}</div></div>`+sig([['Script Supervisor',whoName(d,'log',gen)]]);
     return h+P2}
 
   const PR={cont:prCont,cam:prCam,snd:prSnd,eq:prEq,pc:prPC,loc:prLoc,inc:prInc,ct:prCt,skins:prSkins,log:prLog};
   function formHTML(f,d,how,copies){let h='';const one=()=>f==='cam'?(how==='generic'?prCam(d,how,cfg().cams[0].id):cfg().cams.map(c=>prCam(d,how,c.id)).join('')):PR[f](d,how);
     for(let i=0;i<Math.max(1,copies||1);i++)h+=one();return h}
 
-  // fill the rest of a page with blank rows when a ruled table is the last thing on it
-  function fillPages(pages){for(const p of pages){const c=p.querySelector('.pgc');if(!c)continue;const tabs=[...c.querySelectorAll('table.fill')];const t=tabs.at(-1);if(!t)continue;
-      const all=[...c.querySelectorAll('*')];const after=all.slice(all.indexOf(t)+1).filter(x=>!t.contains(x));if(after.length)continue;
-      const tb=t.tBodies[0];if(!tb)continue;const n=+t.dataset.cols||1;const mk=()=>{const r=document.createElement('tr');r.className='bl';for(let i=0;i<n;i++)r.appendChild(document.createElement('td'));return r};
-      for(let g=0;g<80;g++){const r=mk();tb.appendChild(r);if(c.scrollHeight>c.clientHeight+1){r.remove();break}}}}
+  // A ruled table marked "fill" takes up whatever room is left on its page with blank rows (what sits under it stays under it).
+  function fillPages(pages){for(const p of pages){const c=p.querySelector('.pgc');if(!c)continue;const t=[...c.querySelectorAll('table.fill')].at(-1);if(!t)continue;
+      const tb=t.tBodies[0];if(!tb)continue;const n=+t.dataset.cols||1;const lim=(c._lim||c.clientHeight)-4;const hh=c.style.height;c.style.height='auto';
+      const mk=()=>{const r=document.createElement('tr');r.className='bl';if(t.dataset.row)r.innerHTML=t.dataset.row.replace('{n}',tb.rows.length+1);else for(let i=0;i<n;i++)r.appendChild(document.createElement('td'));return r};
+      for(let g=0;g<80;g++){const r=mk();tb.appendChild(r);if(c.offsetHeight>lim){r.remove();break}}c.style.height=hh}}
+  const bwOn=()=>!!wmCfgB().bw;
   async function out(h,file,preview){const w=wmCfgB();const opt={bw:!!w.bw,prep:'',light:w.seal==='pages'?(w.bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''};
     const pages=await GrovePrint.build(h,opt);fillPages(pages);if(preview)return pages;
     let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
@@ -696,7 +711,7 @@
     lg(sc,k,v){mut(day,o=>{const L=o.log[sc]=Object.assign({},o.log[sc]||{});if(k==='st')L.st=v;else if(k==='pg'){if(!String(v).trim())delete L.pg;else{const x=parsePg(v);if(x==null){toast('Type pages like 4/8 or 1 2/8');return false}L.pg=x}}
       else if(k==='rt'){const x=parseMS(v);if(x===undefined){toast('Type screen time as min:sec, e.g. 1:30');return false}if(x==null)delete L.rt;else L.rt=x}})},
     // setup
-    cfg(k,v){mutCfg(c=>{if(k==='tk')c.tk=Math.max(1,Math.min(20,parseInt(v,10)||5));else if(k==='xp')c.xp=Math.max(0,Math.min(10,parseInt(v,10)||0));else if(k.startsWith('snd.'))c.snd=Object.assign({},c.snd,{[k.slice(4)]:v});else if(k.startsWith('who.'))c.who=Object.assign({},c.who,{[k.slice(4)]:v})})},
+    cfg(k,v){mutCfg(c=>{if(k==='tk')c.tk=Math.max(1,Math.min(20,parseInt(v,10)||5));else if(k==='xp'){c.xp=Math.max(0,Math.min(10,parseInt(v,10)||0));c.xv=1}else if(k.startsWith('snd.'))c.snd=Object.assign({},c.snd,{[k.slice(4)]:v});else if(k.startsWith('who.'))c.who=Object.assign({},c.who,{[k.slice(4)]:v})})},
     camSet(i,k,v){mutCfg(c=>{if(!c.cams[i])return false;c.cams[i][k]=v})},
     camAdd(){mutCfg(c=>{const used=c.cams.map(x=>x.id);const id='ABCDEFGH'.split('').find(x=>!used.includes(x));if(!id)return false;c.cams.push({id,fmt:c.cams[0].fmt,lvl:c.cams[0].lvl})})},
     camDel(i){const c=cfg();const id=c.cams[i]&&c.cams[i].id;if(!id)return;if(!confirm(`Remove ${id} cam? Takes keep what was typed for it, but it no longer gets a report.`))return;mutCfg(x=>{x.cams.splice(i,1)})},
@@ -707,9 +722,9 @@
       if(!h){toast('Tick at least one form to print');return}await out(wrapStyle(h),fname('Day Packet',d));markPrinted(d,fs)},
     async binder(){let h='';for(const [k] of FORMS)h+=formHTML(k,day,'generic',1);await out(wrapStyle(h),fname('Blank Set Forms'))},
     // for the DPR, the hub and tests
-    feed,rec,cfg,blocks,logRows,sound,eqItems,skinGroups,pcData:pc,
+    feed,rec,getCfg:cfg,blocks,logRows,sound,eqItems,skinGroups,pcData:pc,
     async pages(f,how,d){if(d!=null)day=+d;return out(wrapStyle(formHTML(f,day,how||'blank',1)),'test',true)}};
-  function wrapStyle(h){return h.replace('<div class="osp">','<div class="osp">'+pcss)}
+  function wrapStyle(h){return h.replace(/<div class="osp"[^>]*>/,m=>m+pcss)}
   function parsePg(v){v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null}
   window.GroveOnset=api;
 })();

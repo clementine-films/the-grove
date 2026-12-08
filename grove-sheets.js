@@ -196,7 +196,7 @@
       <div class="cx-sec"><div class="cx-st" style="background:${th}">EVERYONE WORKING TODAY<span>Sorted by department, then call</span></div><table class="cx-t fx"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr style="background:${lt}"><th>Name</th><th>Role</th><th>Call</th><th>Report to</th>${hasNote?'<th>Notes</th>':''}</tr></thead><tbody>${rows||`<tr><td colspan="4">No one is working this day yet.</td></tr>`}</tbody></table></div>`;
     return `<section class="prpage portrait"><div class="cx" style="--th:${th};--lt:${lt};--hi:${L.hi||'#fff1a8'};--md:${md}">${h}</div></section>`}
   async function callsPages(d,o){o=o||{};addCss();const M=GC().model(d);if(!M)return [];const L=lay();
-    const ps=await GrovePrint.build(callsHTML(M,L),{prep:`${e(PROD.title||'')}  ·  Today's Calls  ·  Day ${M.d} of ${days().length}${M.date?'  ·  '+e(M.date):''}`,noMark:true});
+    const ps=await GrovePrint.build(callsHTML(M,L),{prep:`${e(PROD.title||'')}  ·  Today's Calls  ·  Day ${M.d} of ${days().length}${M.date?'  ·  '+e(M.date):''}`,noMark:true,bw:!!wmCfgB().bw});
     if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(f)f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
     if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';ps.push(b)}return ps}
   async function calls(d){const ps=await callsPages(d);if(ps.length)printPages(ps,fname(d,"Today's Calls"))}
@@ -344,8 +344,8 @@
   async function pagesFor(d,ids,o){o=o||{};MC=null;addCss();const M=GC().model(d);if(!M)return [];const L=o.L||lay();
     const R=GC().recipients(M);let list=ids==='all'?R:R.filter(r=>ids.includes(r.id));
     if(!list.length&&ids.includes('_master'))list=[masterRc(M)];
-    const out=[];for(const rc of list){let ps=await GrovePrint.build(sheetHTML(M,rc,L,o),{prep:footer(M,rc),noMark:true});
-      if(ps.length>2){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o),{prep:footer(M,rc),noMark:true});if(p2.length<ps.length)ps=p2}
+    const out=[];for(const rc of list){let ps=await GrovePrint.build(sheetHTML(M,rc,L,o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});
+      if(ps.length>2){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});if(p2.length<ps.length)ps=p2}
       if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(!f)return;f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
       if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';out.push(...ps,b)}else out.push(...ps)}
     MC=null;return out}
@@ -383,7 +383,7 @@
     let h=`<div class="sl-card"><h3>PREVIEWING</h3><div class="sl-seg">${['Master','Cast','Crew'].map(k=>`<button class="${pv.t===k?'on':''}" onclick="GroveSheets.pv('t',${a(k)})">${k}</button>`).join('')}</div>
       <div class="sl-pv"><div><label>DAY</label><select onchange="GroveSheets.pv('d',+this.value)">${ks.map(k=>`<option value="${k}" ${k===pv.d?'selected':''}>Day ${k}${DAYS[k]&&DAYS[k].date?' · '+e(DAYS[k].date):''}</option>`).join('')}</select></div>
       ${pv.t!=='Master'?`<div><label>PERSON</label><select onchange="GroveSheets.pv('id',this.value)">${of.map(r=>`<option value="${e(r.id)}" ${rc&&r.id===rc.id?'selected':''}>${e(r.name||'Unnamed')}</option>`).join('')||'<option>No one today</option>'}</select></div>`:''}</div>
-      <div class="sl-btns" style="margin-top:10px"><button class="btn or" onclick="GroveSheets.printPv()">Print this sheet</button><button class="btn" onclick="GroveSheets.print(${pv.d},'all','Call Sheets_All')">Print all sheets for Day ${pv.d}</button></div></div>`;
+      <div class="sl-btns" style="margin-top:10px">${GrovePrint.bwToggle()}<button class="btn or" onclick="GroveSheets.printPv()">Print this sheet</button><button class="btn" onclick="GroveSheets.print(${pv.d},'all','Call Sheets_All')">Print all sheets for Day ${pv.d}</button></div></div>`;
     h+=`<div class="sl-card"><h3>THEME COLOR</h3><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${THEMES.map(([n,c])=>`<button class="sl-sw ${String(L.theme).toLowerCase()===c?'on':''}" ${dis} style="background:${c}" title="${n}" aria-label="${n}" onclick="GroveSheets.set('theme',${a(c)})"></button>`).join('')}<input type="text" ${dis} style="width:96px" value="${e(String(L.theme).toUpperCase())}" aria-label="Theme color hex" onchange="GroveSheets.hex(this.value)"></div>
       <div class="sl-note" style="display:flex;gap:8px;align-items:center"><span style="width:40px;height:16px;background:${e(L.theme)}"></span>Bars and titles<span style="width:40px;height:16px;background:${tint(L.theme,0.86)};border:1px solid #d8cfc0;margin-left:6px"></span>Light blocks</div>
       <label>HIGHLIGHT · A PERSON'S OWN ROWS</label><div style="display:flex;gap:8px;align-items:center">${['#fff1a8','#d9ecd0','#d6e6f5','#f3d9e6'].map(c=>`<button class="sl-sw ${String(L.hi||'').toLowerCase()===c?'on':''}" ${dis} style="background:${c}" aria-label="Highlight ${c}" onclick="GroveSheets.set('hi',${a(c)})"></button>`).join('')}<input type="text" ${dis} style="width:96px" value="${e(String(L.hi||'').toUpperCase())}" aria-label="Highlight hex" onchange="GroveSheets.hiHex(this.value)"></div></div>`;

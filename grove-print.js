@@ -20,6 +20,7 @@
   .pgx .pgf .pn{color:#111;min-width:60px;text-align:right}
   .pgx .prlight{position:absolute;left:50%;top:50%;width:5in;transform:translate(-50%,-50%);opacity:.12;pointer-events:none}
   .pgx .prbreak{display:none}
+  .gp-bw{display:inline-flex;align-items:center;gap:6px;font:700 12.5px Lato,sans-serif;color:#111;cursor:pointer;white-space:nowrap;align-self:center}.gp-bw input{accent-color:#bd5103;margin:0;width:15px;height:15px}
   .pgx table.bd{width:100%!important;table-layout:auto!important}
   .pgx .bd td:has(>.set){min-width:2.4in!important}
   .pgx .bd thead th{white-space:normal}
@@ -95,10 +96,11 @@
   function paginate(sec,bw){
     const ori=sec.classList.contains('portrait')?'portrait':'landscape';const pages=[];
     if(sec.classList.contains('prcover')){const b=blank(ori,bw);b.c.innerHTML=sec.innerHTML;b.p.classList.add('prcover');pages.push(b);return pages}
-    let cur=blank(ori,bw);pages.push(cur);
+    let cur=blank(ori,bw);pages.push(cur);const run=sec.dataset.run||'';
+    const runHd=()=>{if(run){const d=document.createElement('div');d.className='pgcont run';d.innerHTML=run;cur.c.appendChild(d)}};
     const queue=kids(sec);
     let dayHd='';
-    const next=lead=>{const h=cur.c.querySelector('.dsh h2');if(h)dayHd=h.textContent.replace(/\s*—.*$/,'');cur=blank(ori,bw);pages.push(cur);
+    const next=lead=>{const h=cur.c.querySelector('.dsh h2');if(h)dayHd=h.textContent.replace(/\s*—.*$/,'');cur=blank(ori,bw);pages.push(cur);runHd();
       if(dayHd&&lead&&!matches(lead,'.dsh,.prbreak')){const d=document.createElement('div');d.className='pgcont';d.textContent=dayHd+' · continued';cur.c.appendChild(d)}};
     while(queue.length){
       const n=queue.shift();
@@ -124,7 +126,7 @@
     const secs=[...t.querySelectorAll(':scope>section.prpage')];
     let out=[];for(const s of secs){const bw=s.classList.contains('bw')||opt.bw;
       if(s.classList.contains('prcover')){const first=secs.find(x=>!x.classList.contains('prcover'));if(first&&first.classList.contains('portrait'))s.classList.add('portrait');else s.classList.add('landscape')}
-      out=out.concat(paginate(s,bw))}
+      const ps=paginate(s,bw);ps.forEach(b=>{b.foot=s.dataset.foot;b.grp=s.dataset.grp});out=out.concat(ps)}
     out.forEach(b=>{markCont(b);b.c.style.height=b.c._h});
     const N=out.length;
     // page references (e.g. the budget Topsheet's Page column): [data-pgof=k] shows the page where [data-pgcat=k] first lands
@@ -132,12 +134,15 @@
     out.forEach((b,i)=>{
       if(opt.light){const im=document.createElement('img');im.className='prlight';im.src=opt.light;b.p.appendChild(im)}
       const f=document.createElement('div');f.className='pgf';
-      const noMk=opt.noMark||(typeof wmCfgB==='function'&&wmCfgB().mark===false);f.innerHTML=`${noMk?'<span style="min-width:60px"></span>':'<span class="mk">Clementine Films • The Grove</span>'}<span class="pf">${opt.prep||''}</span><span class="pn">${i+1} of ${N}</span>`;
+      const noMk=opt.noMark||(typeof wmCfgB==='function'&&wmCfgB().mark===false);f.innerHTML=`${noMk?'<span style="min-width:60px"></span>':'<span class="mk">Clementine Films • The Grove</span>'}<span class="pf">${b.foot!=null?b.foot:(opt.prep||'')}</span><span class="pn">${b.grp?`${out.slice(0,i+1).filter(x=>x.grp===b.grp).length} of ${out.filter(x=>x.grp===b.grp).length}`:`${i+1} of ${N}`}</span>`;
       b.p.appendChild(f)});
     return out.map(b=>b.p)}
 
   let seq=0;
-  window.GrovePrint={build,
+  // One switch for every tool's printing (kept on this computer, same as the Schedule's print options)
+  function bwToggle(){const on=!!(typeof wmCfgB==='function'&&wmCfgB().bw);return `<label class="gp-bw"><input type="checkbox" ${on?'checked':''} onchange="GrovePrint.setBW(this.checked)"> Printing in B&amp;W</label>`}
+  function setBW(v){const w=wmCfgB();w.bw=!!v;wmSave(w);render()}
+  window.GrovePrint={build,bwToggle,setBW,
     // fill the preview area with the real pages
     async preview(el,get){const my=++seq;const {h,sel,opt}=(get||prOpts)();if(!sel.length){el.innerHTML='<div class="hempty">Tick a report to see it here.</div>';return}
       const pages=await build(h,opt);if(my!==seq)return;

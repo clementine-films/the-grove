@@ -188,7 +188,7 @@
     return {loc,scs}}
   function byDayHTML(){const ks=dayKeys();if(!ks.length)return `<div class="nd-top"><h1>By Day</h1></div><div class="nd-empty">Shoot days come from the Schedule.</div>`;
     const d=curDay(),N=onDay(d),I=dayInfo(d),ed=canEdit(),t=today();
-    let h=`<div class="nd-top"><h1>By Day</h1><div class="nd-days" role="tablist">${ks.map(k=>`<button type="button" role="tab" class="${k===d?'on':''}" onclick="GroveNeeds.day(${k})">Day ${k}${isoOf(k)?' · '+md(isoOf(k)):''}</button>`).join('')}</div><div class="sp">${seg(['By department','By scene','By person'],dayBy,'dayBy')}<button class="nd-btn" onclick="GroveNeeds.printDay()">Print</button></div></div>`;
+    let h=`<div class="nd-top"><h1>By Day</h1><div class="nd-days" role="tablist">${ks.map(k=>`<button type="button" role="tab" class="${k===d?'on':''}" onclick="GroveNeeds.day(${k})">Day ${k}${isoOf(k)?' · '+md(isoOf(k)):''}</button>`).join('')}</div><div class="sp">${seg(['By department','By scene','By person'],dayBy,'dayBy')}${GrovePrint.bwToggle()}<button class="nd-btn" onclick="GroveNeeds.printDay()">Print</button></div></div>`;
     h+=`<div class="nd-sum"><span><b>${e(I.loc||'Day '+d)}</b>${I.scs.length?'Sc '+e(I.scs.join(', ')):''}</span><span class="r"><b>${N.filter(n=>(n.ready||{})[d]).length}</b>of ${N.length} ready</span></div><div style="display:flex;flex-direction:column;gap:8px">`;
     if(!N.length)h+=`<div class="nd-empty">Nothing is needed on set this day yet.</div>`;
     const W=[38,null,130,280];
@@ -209,7 +209,7 @@
     if(last.length)b+=`<div style="break-inside:avoid"><div class="bh" style="background:#fff;color:#111;border:1.5px solid #111">Goes back after today</div><table><tbody>${last.map(n=>`<tr><td><b>${e(n.n)}</b></td><td style="width:200px">${n.ret?'Return by '+e(md(n.ret)):''}</td><td style="width:190px">${e(who(n.retWho||n.own))}</td></tr>`).join('')}</tbody></table></div>`;
     const h=`<section class="prpage portrait nd-pr"><div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:12px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(t)}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">Set Needs</div></div>
       <div style="text-align:right;font:12px/1.5 Lato,sans-serif"><div style="font-weight:900;font-size:15px">Day ${d} of ${dayKeys().length}${long?' · '+e(long):''}</div><div>${e([I.loc,I.scs.length?'Sc '+I.scs.join(', '):''].filter(Boolean).join(' · '))}</div></div></div>${b}</section>`;
-    return {h,sel:[['nd','Set Needs']],opt:{bw:false,prep:''},file:typeof groveFile==='function'?groveFile('Set Needs_D'+d):'Set Needs'}}
+    return {h,sel:[['nd','Set Needs']],opt:{bw:!!wmCfgB().bw,prep:''},file:typeof groveFile==='function'?groveFile('Set Needs_D'+d):'Set Needs'}}
 
   // ---------- To Do
   function tasks(){const out=[];for(const n of needs()){if(n.cut||!sees(n))continue;const s=st(n),src=n.src||'buy';
