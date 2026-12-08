@@ -18,7 +18,7 @@
   function tierOf(a){const b=B().BB();const c=String(Math.floor(+a/100)*100);return (b.tier||{})[a]||(a!==c&&PROT_A.includes(String(a))?'Protect':(b.tier||{})[c])||defTier(a)}
   const CONT_MIN=9;
   let tab='Gap',sel={},opt={},tgt={},kindF='All',undo=[],dragA=null;
-  const KIND={g:'Structure',days:'Source',borrow:'Source',inkind:'Source',rate:'Negotiate',rbd:'Negotiate',allow:'Trim',qty:'Trim',drop:'Drop',cap:'Fund',back:'Restore'};
+  const KIND={g:'Structure',days:'Source',borrow:'Source',inkind:'Source',rent:'Source',rate:'Negotiate',rbd:'Negotiate',allow:'Trim',qty:'Trim',drop:'Drop',cap:'Fund',back:'Restore'};
 
   // ---------- what could change. One row per line, with the ways it could change (options); a saving is always a full recalculation.
   function floorOf(L){let rng={};try{rng=GroveBBAn.ranges(B().BB().cv).acc}catch(z){}return (a,R)=>{const o=rng[a];if(!o)return 0;return Math.max(0,o.lo-Math.max(0,o.li-R))}}
@@ -31,7 +31,7 @@
         const nm=r.d&&r.d.toLowerCase()!==ac.name.toLowerCase()&&!/^allowance$/i.test(r.d)?`${ac.name} · ${r.d}`:ac.name;
         const amt=B().ev?B().ev(r.a,g):null;const dayU=/day|week/i.test(r.u||'');
         if(r.u==='Allow'&&R>0){const f=fl(a,R);let to=over>0&&allowTot?Math.round((R-over*R/allowTot)/10)*10:Math.round(R*0.9/10)*10;if(to<f)to=Math.ceil(f/10)*10;if(to<R)O.push({k:'allow',label:'Lower the allowance',from:R,to,money:true,min:f})}
-        if(!labor&&R>0&&r.u!=='Allow'){O.push({k:'rate',label:'Ask for a lower rate',from:R,to:r2(Math.round(R*0.9)),money:true});O.push({k:'borrow',label:'Borrow it'});O.push({k:'inkind',label:'Get it in kind'})}
+        if(!labor&&R>0&&r.u!=='Allow'){O.push({k:'rate',label:'Ask for a lower rate',from:R,to:r2(Math.round(R*0.9)),money:true});if(RENT[a]&&!(r.tg||[]).some(t=>/RENT/i.test(t))&&!/\brent/i.test(r.d||''))O.push({k:'rent',label:'Rent it instead',from:R,to:r2(Math.round(R*0.5)),money:true});O.push({k:'borrow',label:'Borrow it'});O.push({k:'inkind',label:'Get it in kind'})}
         if(/\bRBD\b/i.test(String(r.a||''))&&(+g.RBD||0)>1)O.push({k:'rbd',label:'Ask for fewer billing days',from:+g.RBD,to:+g.RBD-1,unit:'days'});
         else if(typeof r.a==='number'&&r.a>1&&R!=null&&r.u!=='Allow')O.push({k:dayU?'days':'qty',label:dayU?`Fewer ${String(r.u).toLowerCase()}`:'Fewer',from:r.a,to:r.a-1,unit:String(r.u||'').toLowerCase()});
         if(tier==='Skim'&&!labor)O.push({k:'drop',label:'Drop it'});
@@ -41,12 +41,14 @@
     if((+g.MOVE||0)>0)out.push({id:'g:MOVE',a:'',tier:'',label:'Company moves',opts:[{k:'g',g:'MOVE',label:'No company moves',from:+g.MOVE,to:0,unit:'moves'}]});
     for(const m of out){m.o=m.opts.find(o=>o.k===opt[m.id])||m.opts[0];const t=tgt[m.id+':'+m.o.k];if(t!=null&&m.o.to!=null)m.o=Object.assign({},m.o,{to:m.o.min!=null?Math.max(m.o.min,t):t})}
     return out}
+  const RENT={'2506':'2505','2414':'2415','3314':'3313'};
   const lever=m=>({id:m.id,kind:m.o.k,a:m.a,line:m.line||null,sub:m.sub||null,g:m.o.g||null,from:m.o.from??null,to:m.o.to??null,label:`${m.label} · ${m.o.label}`,tier:m.tier});
   // kept for Scenarios and the other analysis pages: the same list in lever form
   function levers(){return moves().map(lever)}
   function applied(list){const b=B().BB(),L=B().LN();const LL=clone(L),bb=clone(b);
     for(const l of list){if(l.kind==='g'){bb.g[l.g]=l.to;continue}if(l.kind==='cap'){bb.setup.cap=l.to;continue}const rows=LL.A[l.a]||[];const i=rows.findIndex(r=>r.id===l.line);if(i<0)continue;let r=rows[i];
-      if(l.sub){const P=r;const q=(P.sub||[]).find(z=>z.id===l.sub);if(!q)continue;if(l.kind==='drop'){P.sub=P.sub.filter(z=>z.id!==l.sub);if(!P.sub.length)rows.splice(i,1);continue}r=q}
+      if(l.sub){const P=r;const q=(P.sub||[]).find(z=>z.id===l.sub);if(!q)continue;if(l.kind==='drop'||l.kind==='rent'){P.sub=P.sub.filter(z=>z.id!==l.sub);if(!P.sub.length)rows.splice(i,1);if(l.kind==='rent'&&RENT[l.a])(LL.A[RENT[l.a]]=LL.A[RENT[l.a]]||[]).push({id:B().nid(),k:'line',d:q.d,a:q.a,u:q.u,x:q.x,r:l.to,tg:['RENTAL']});continue}r=q}
+      if(l.kind==='rent'){r.r=l.to;r.tg=[...new Set((r.tg||[]).concat(['RENTAL']))];if(RENT[l.a]){rows.splice(i,1);(LL.A[RENT[l.a]]=LL.A[RENT[l.a]]||[]).push(r)}continue}
       if(l.kind==='drop')rows.splice(i,1);else if(l.kind==='rbd')r.a=String(r.a).replace(/\bRBD\b/gi,String(l.to));else if(l.kind==='allow'||l.kind==='rate'||l.kind==='back')r.r=l.to;else if(l.kind==='qty'||l.kind==='days')r.a=l.to;
       else if(l.kind==='borrow'||l.kind==='inkind'){r.r=0;r.tg=[...new Set((r.tg||[]).concat([l.kind==='borrow'?'BORROWED':'IN-KIND']))]}}
     return {L:LL,b:bb}}
