@@ -46,7 +46,7 @@
   try{view=JSON.parse(localStorage.getItem('g.bbview')||'{}')}catch(x){}
   const bbRaw=()=>{const h=H();return h&&h.sens('bb')};
   function BB(){const b=Object.assign({setup:{},chart:{cats:{},accts:{}},g:{},fr:{},items:{},vers:[{id:'v1',name:'Prelim v1',at:Date.now()}],cv:'v1',tier:{},cont:10,tags:[]},clone(bbRaw()||{}));
-    b.chart=Object.assign({cats:{},accts:{}},b.chart||{});const raw=bbRaw();b.kv=raw?raw.kv:1;return b}
+    b.chart=Object.assign({cats:{},accts:{}},b.chart||{});const raw=bbRaw();b.kv=raw?raw.kv:2;return b}
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['budget'])&&h.sensCan('money','e')};
   function saveBB(b){const h=H();if(!h||!canEdit())return false;h.sensPut('bb','money',b);return true}
   function mutBB(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}const b=BB();if(fn(b)===false)return;saveBB(b);keep?render2():rerender()}
@@ -274,13 +274,14 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   // ---------- Koster chart: old account codes → Koster's, once per production
   const K=a=>(ITEMS&&ITEMS.remap&&ITEMS.remap[a])||a;let INV=null;
   function oldOf(n){n=String(n);if(!ITEMS||!ITEMS.remap)return n;if(!INV){INV={};for(const o in ITEMS.remap)if(!INV[ITEMS.remap[o]])INV[ITEMS.remap[o]]=o}if(INV[n])return INV[n];const c=String(Math.floor(+n/100)*100);const oc=(ITEMS.catOld||{})[c];return oc?String(+oc+98):n}
-  function migrate(){const h=H();if(!h||!ITEMS||!ITEMS.remap)return;const raw=bbRaw();if(!raw||raw.kv===1||!canEdit())return;const M=ITEMS.remap;const catOf=a=>String(Math.floor(+a/100)*100);
+  function migrate(){const h=H();if(!h||!ITEMS||!ITEMS.remap)return;const raw=bbRaw();if(!raw||raw.kv===2||!canEdit())return;const M=Object.assign({},raw.kv===1?(ITEMS.fix2||{}):ITEMS.remap);const K=a=>M[a]||a;const catOf=a=>String(Math.floor(+a/100)*100);
     const CM={};for(const o in M){const oc=catOf(o),nc=catOf(M[o]);(CM[oc]=CM[oc]||{})[nc]=((CM[oc]||{})[nc]||0)+1}const CK=c=>{const m=CM[c];return m?Object.keys(m).sort((x,y)=>m[y]-m[x])[0]:c};
     const km=(o,f)=>{const n={};for(const k in o||{}){const nk=f(k);if(Array.isArray(n[nk])&&Array.isArray(o[k]))n[nk]=n[nk].concat(o[k]);else if(!(nk in n))n[nk]=o[k]}return n};
-    const b=clone(raw);b.tier=km(b.tier,k=>M[k]||(+k%100===0?CK(k):k));b.items=km(b.items,K);b.rng=km(b.rng,K);
-    const built=new Set();for(const c in ITEMS.categories)for(const a in ITEMS.categories[c].accounts)built.add(a);
-    {const A={};for(const a in (b.chart||{}).accts||{}){const o=b.chart.accts[a];if(o.added){const nc=CK(o.cat);let code=a;if(built.has(code)||catOf(code)!==nc){code=String(+nc+60);while(built.has(code)||A[code])code=String(+code+1)}A[code]=Object.assign({},o,{cat:nc});M[a]=M[a]||code}else A[K(a)]=o}
+    const b=clone(raw);const built=new Set();for(const c in ITEMS.categories)for(const a in ITEMS.categories[c].accounts)built.add(a);
+    {const A={};const acc=(b.chart||{}).accts||{};for(const a in acc){const o=acc[a];if(!o.added)continue;const nc=CK(o.cat);let code=a;if(built.has(code)||catOf(code)!==nc){code=String(+nc+60);while(built.has(code)||A[code])code=String(+code+1)}A[code]=Object.assign({},o,{cat:nc});M[a]=code}
+      for(const a in acc){const o=acc[a];if(!o.added&&!A[K(a)])A[K(a)]=o}
       const Cc={};for(const c in (b.chart||{}).cats||{}){const o=b.chart.cats[c];Cc[o.added?c:CK(c)]=o}b.chart={cats:Cc,accts:A}}
+    b.tier=km(b.tier,k=>M[k]||(+k%100===0?CK(k):k));b.items=km(b.items,K);b.rng=km(b.rng,K);
     if(b.setup&&b.setup.dep&&b.setup.done)delete b.setup.dep;if(b.pr&&b.pr.deps)b.pr.deps=[...new Set(b.pr.deps.map(CK))];if(b.pr&&b.pr.sel)b.pr.sel=b.pr.sel.filter(k=>k!=='narr');
     for(const s of b.scen||[])for(const l of s.levers||[])if(l.a)l.a=K(l.a);
     for(const v of b.vers||[]){const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;const LL=clone(L);LL.A=km(LL.A,K);h.sensPut('bbl~'+v.id,'money',LL)}
@@ -288,7 +289,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     fix('bbx',x=>{for(const r of x.ex||[])if(r.acct)r.acct=K(String(r.acct));for(const r of x.vp||[])if(r.acct)r.acct=K(String(r.acct));for(const k in x.dpr||{})if(x.dpr[k].acct)x.dpr[k].acct=K(String(x.dpr[k].acct))});
     fix('bbc',c=>{c.tc=km(c.tc,K);for(const d of c.draws||[])if(d.to)d.to=K(String(d.to));delete c.snaps});
     fix('bbcf',c=>{c.t=km(c.t,K)});fix('bbf',f=>{for(const s of f.src||[])if(s.acct)s.acct=K(String(s.acct))});
-    b.kv=1;h.sensPut('bb','money',b)}
+    b.kv=2;h.sensPut('bb','money',b)}
   function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m)return;
     const a=document.activeElement,k=a&&a.dataset&&a.dataset.k,pos=a&&a.selectionStart;
     m.innerHTML=pageHTML();

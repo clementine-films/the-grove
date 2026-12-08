@@ -1,5 +1,5 @@
 {
-"version": "koster-1",
+"version": "koster-2",
 "source": "Film Title_Budget_TEMPLATE Accounts tab, revised (approved Dec 6, 07:4x)",
 "rules": {
 "crewPhases": [
@@ -320,24 +320,21 @@
 "unit": "Allow"
 }
 ],
-"person": true,
-"unsure": 1
+"person": true
 },
 "1403": {
-"name": "Supervising Producer",
-"labor": "crew",
-"phases": [
-"Prep",
-"Shoot",
-"Wrap",
-"Post"
+"name": "Co-Producer",
+"items": [
+{
+"name": "Fee",
+"unit": "Allow"
+},
+{
+"name": "Producer Expenses",
+"unit": "Allow"
+}
 ],
-"extras": [
-"6th Day",
-"Overtime",
-"Kit Rental"
-],
-"unsure": 1
+"person": true
 },
 "1404": {
 "name": "Line Producer",
@@ -370,18 +367,19 @@
 ]
 },
 "1406": {
-"name": "Co-Producer",
-"items": [
-{
-"name": "Fee",
-"unit": "Allow"
-},
-{
-"name": "Producer Expenses",
-"unit": "Allow"
-}
+"name": "Supervising Producer",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
 ],
-"person": true
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
 },
 "1407": {
 "name": "Associate Producer",
@@ -426,6 +424,33 @@
 "6th Day",
 "Overtime",
 "Kit Rental"
+]
+},
+"1410": {
+"name": "Office Expenses",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1411": {
+"name": "Research",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"1412": {
+"name": "Packaging Fee",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
 ]
 },
 "1498": {
@@ -760,8 +785,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "1618": {
 "name": "Intimacy Coordinator",
@@ -830,8 +854,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "1702": {
 "name": "Travel",
@@ -1753,8 +1776,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "2325": {
 "name": "Greens",
@@ -1962,8 +1984,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "2412": {
 "name": "Greensman",
@@ -1987,8 +2008,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "2414": {
 "name": "Dressings Purchased",
@@ -2000,14 +2020,13 @@
 ]
 },
 "2415": {
-"name": "Dressings Rented",
+"name": "Dressing Rentals",
 "items": [
 {
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "2416": {
 "name": "Car and Box Rental",
@@ -2026,8 +2045,7 @@
 "name": "Loss & Damage",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "2498": {
 "name": "Miscellaneous",
@@ -2056,8 +2074,7 @@
 "6th Day",
 "Overtime",
 "Kit Rental"
-],
-"unsure": 1
+]
 },
 "2502": {
 "name": "Assistant Property Master",
@@ -2099,24 +2116,22 @@
 ]
 },
 "2505": {
-"name": "Purchases",
-"items": [
-{
-"name": "Allowance",
-"unit": "Allow"
-}
-],
-"unsure": 1
-},
-"2506": {
 "name": "Rentals",
 "items": [
 {
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
+},
+"2506": {
+"name": "Purchases",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
 },
 "2507": {
 "name": "Manufactures",
@@ -2604,8 +2619,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "2708": {
 "name": "Strike Crew",
@@ -2660,8 +2674,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "2713": {
 "name": "Purchases",
@@ -2865,8 +2878,7 @@
 "name": "Loss & Damage",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "2898": {
 "name": "Miscellaneous",
@@ -3225,14 +3237,13 @@
 ]
 },
 "3112": {
-"name": "Computer-Generated Images",
+"name": "Computer Generated FX",
 "items": [
 {
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "3120": {
 "name": "Visual Effects Supervisor",
@@ -3562,6 +3573,24 @@
 ]
 },
 "3312": {
+"name": "Manufacture",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3313": {
+"name": "Rentals",
+"items": [
+{
+"name": "Allowance",
+"unit": "Allow"
+}
+]
+},
+"3314": {
 "name": "Purchases",
 "items": [
 {
@@ -3572,28 +3601,7 @@
 "name": "Returns",
 "unit": "Allow"
 }
-],
-"unsure": 1
-},
-"3313": {
-"name": "Rentals",
-"items": [
-{
-"name": "Allowance",
-"unit": "Allow"
-}
-],
-"unsure": 1
-},
-"3314": {
-"name": "Manufacture",
-"items": [
-{
-"name": "Allowance",
-"unit": "Allow"
-}
-],
-"unsure": 1
+]
 },
 "3316": {
 "name": "Cleaning",
@@ -3807,8 +3815,7 @@
 "6th Day",
 "Overtime",
 "Kit Rental"
-],
-"unsure": 1
+]
 },
 "3408": {
 "name": "Extra Hair Stylists",
@@ -4114,6 +4121,10 @@
 {
 "name": "Holding Area",
 "unit": "Day"
+},
+{
+"name": "Permits and Fees",
+"unit": "Allow"
 }
 ],
 "block": "location"
@@ -4325,7 +4336,7 @@
 ]
 },
 "3602": {
-"name": "Drivers",
+"name": "Transportation Captain",
 "labor": "crew",
 "phases": [
 "Prep",
@@ -4337,8 +4348,7 @@
 "6th Day",
 "Overtime",
 "Kit Rental"
-],
-"unsure": 1
+]
 },
 "3603": {
 "name": "Dispatcher",
@@ -4371,6 +4381,21 @@
 ]
 },
 "3605": {
+"name": "Drivers",
+"labor": "crew",
+"phases": [
+"Prep",
+"Shoot",
+"Wrap",
+"Post"
+],
+"extras": [
+"6th Day",
+"Overtime",
+"Kit Rental"
+]
+},
+"3606": {
 "name": "Picture Vehicles",
 "items": [
 {
@@ -4379,7 +4404,7 @@
 }
 ]
 },
-"3606": {
+"3607": {
 "name": "Production Vehicles",
 "items": [
 {
@@ -4435,17 +4460,17 @@
 }
 ]
 }
-],
-"unsure": 1
+]
 },
-"3607": {
+"3608": {
 "name": "Personnel Vehicles",
 "items": [
 {
 "name": "Allowance",
 "unit": "Allow"
 }
-]
+],
+"unsure": 1
 },
 "3609": {
 "name": "Self-Drive Rentals",
@@ -4510,22 +4535,6 @@
 "unit": "Allow"
 }
 ]
-},
-"3616": {
-"name": "Transportation Captain",
-"labor": "crew",
-"phases": [
-"Prep",
-"Shoot",
-"Wrap",
-"Post"
-],
-"extras": [
-"6th Day",
-"Overtime",
-"Kit Rental"
-],
-"grove": 1
 },
 "3617": {
 "name": "Trailer Rentals",
@@ -5103,14 +5112,13 @@
 "name": "Second Unit",
 "accounts": {
 "4201": {
-"name": "Production Staff",
+"name": "Crew",
 "items": [
 {
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "4202": {
 "name": "Equipment",
@@ -5137,8 +5145,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "4205": {
 "name": "Film/Lab",
@@ -5746,8 +5753,7 @@
 "name": "Composer Fee",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 },
 "5402": {
 "name": "Lyricist",
@@ -6186,8 +6192,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 }
 }
 },
@@ -6201,8 +6206,7 @@
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 }
 }
 },
@@ -6337,14 +6341,13 @@
 "name": "Legal Costs",
 "accounts": {
 "6201": {
-"name": "Legal Fees",
+"name": "Legal Costs",
 "items": [
 {
 "name": "Allowance",
 "unit": "Allow"
 }
-],
-"unsure": 1
+]
 }
 }
 },
@@ -6657,7 +6660,7 @@
 "1120": "1198",
 "1201": "1402",
 "1202": "1401",
-"1203": "1406",
+"1203": "1403",
 "1285": "1498",
 "1301": "1501",
 "1385": "1598",
@@ -6718,8 +6721,8 @@
 "2407": "2515",
 "2408": "2509",
 "2409": "2504",
-"2410": "2505",
-"2411": "2506",
+"2410": "2506",
+"2411": "2505",
 "2450": "2513",
 "2460": "2597",
 "2501": "2301",
@@ -6779,10 +6782,10 @@
 "3004": "3319",
 "3005": "3309",
 "3006": "3323",
-"3010": "3312",
+"3010": "3314",
 "3011": "3313",
 "3012": "3320",
-"3013": "3314",
+"3013": "3312",
 "3015": "3321",
 "3050": "3322",
 "3060": "3397",
@@ -6807,9 +6810,9 @@
 "3250": "3022",
 "3260": "3097",
 "3301": "3601",
-"3302": "3616",
-"3303": "3602",
-"3306": "3606",
+"3302": "3602",
+"3303": "3605",
+"3306": "3607",
 "3307": "3611",
 "3308": "3617",
 "3309": "3618",
@@ -6971,8 +6974,8 @@
 "2297",
 "2414",
 "2415",
-"2505",
 "2506",
+"2505",
 "2597",
 "2601",
 "2603",
@@ -6990,7 +6993,7 @@
 "3207",
 "3205",
 "3301",
-"3312",
+"3314",
 "3313",
 "3316",
 "3401",
@@ -7004,7 +7007,7 @@
 "3533",
 "3609",
 "3611",
-"3606",
+"3607",
 "3620",
 "3901",
 "4010",
@@ -7043,8 +7046,8 @@
 "2297",
 "2414",
 "2415",
-"2505",
 "2506",
+"2505",
 "2597",
 "2601",
 "2603",
@@ -7062,7 +7065,7 @@
 "3207",
 "3205",
 "3301",
-"3312",
+"3314",
 "3313",
 "3316",
 "3401",
@@ -7076,7 +7079,7 @@
 "3533",
 "3609",
 "3611",
-"3606",
+"3607",
 "3620",
 "3901",
 "4010",
@@ -7131,8 +7134,8 @@
 "2297",
 "2414",
 "2415",
-"2505",
 "2506",
+"2505",
 "2597",
 "2601",
 "2603",
@@ -7150,7 +7153,7 @@
 "3207",
 "3205",
 "3301",
-"3312",
+"3314",
 "3313",
 "3316",
 "3401",
@@ -7164,7 +7167,7 @@
 "3533",
 "3609",
 "3611",
-"3606",
+"3607",
 "3620",
 "3901",
 "4010",
@@ -7205,7 +7208,7 @@
 "1307",
 "1312",
 "1404",
-"1406",
+"1403",
 "1407",
 "1502",
 "1506",
@@ -7240,7 +7243,7 @@
 "3210",
 "3532",
 "3601",
-"3602",
+"3605",
 "3610",
 "3902",
 "3913",
@@ -7268,5 +7271,18 @@
 "6401",
 "6405"
 ]
+},
+"fix2": {
+"1403": "1406",
+"1406": "1403",
+"2505": "2506",
+"2506": "2505",
+"3312": "3314",
+"3314": "3312",
+"3616": "3602",
+"3602": "3605",
+"3605": "3606",
+"3606": "3607",
+"3607": "3608"
 }
 }
