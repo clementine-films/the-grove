@@ -36,7 +36,7 @@
     ['pc','Purchases & Receipts','Producer'],['loc','Location Condition','Producer'],['skins','Skins','2nd AD'],['ct','Contacts & Emergency','2nd AD'],
     ['log',"Script Supervisor's Log",'Script Supervisor'],['inc','Incident Report','1st AD']];
   const FN=k=>(FORMS.find(f=>f[0]===k)||[k,k])[1];
-  const PAGE={cont:'Continuity',cam:'Camera Reports',snd:'Sound Report',eq:'Equipment Checklist',pc:'Purchases & Receipts',loc:'Location Condition',skins:'Skins',ct:'Contacts & Emergency',log:"Script Supervisor's Log",inc:'Incident Reports'};
+  const PAGE={cont:'Continuity',cam:'Camera Reports',snd:'Sound Report',eq:'Equipment Checklist',pc:'Purchases & Receipts',loc:'Location Condition',skins:'Skins',ct:'Contacts & Emergency',log:'Continuity',inc:'Incident Reports'};
   const GUESS={cont:[/script\s*sup/i],cam:[/^1st\s*ac$|first\s*ac|1st\s*assistant\s*camera/i,/^dp$|director of photography|cinematographer/i],snd:[/sound\s*mixer|production\s*sound|^sound/i,/boom/i],
     eq:[/^producer$/i,/producer/i],pc:[/^producer$/i,/producer/i],loc:[/location/i,/^producer$/i,/producer/i],skins:[/2nd\s*ad/i,/1st\s*ad/i],ct:[/2nd\s*ad/i,/1st\s*ad/i],log:[/script\s*sup/i],inc:[/1st\s*ad/i,/producer/i]};
 
@@ -155,7 +155,7 @@
   function restoreFocus(){if(!fk)return;const x=document.querySelector(`[data-k="${CSS.escape(fk.k)}"]`);if(x){x.focus();try{if(fk.s!=null)x.setSelectionRange(fk.s,fk.e)}catch(er){}}fk=null}
 
   // ---------- page shell
-  let day=null,camSel=null,locSel=null,incSel=null,pcAll=false,unSc='',unSh='';
+  let day=null,contTab='shots',camSel=null,locSel=null,incSel=null,pcAll=false,unSc='',unSh='';
   function dayOk(){const ks=days();if(!ks.includes(day)){const t=ks.find(isToday);day=t!=null?t:ks[0]}return ks.length}
   function chips(){return `<div class="os-days">${days().map(k=>`<button class="${k===day?'on':''}" onclick="GroveOnset.day(${k})">Day ${k}<small>${e((DAYS[k]||{}).date||'')}</small></button>`).join('')}</div>`}
   function whoSel(f){const L=crewOn(day);const id=whoId(day,f);const ids=L.map(x=>x.id);
@@ -176,7 +176,7 @@
     eq:d=>{const n=eqItems(d).length;return n?`${plural(n,'item')} from the Sequencer's Equipment`:'Blank groups'},pc:()=>{const XX=window.GroveBBX;const n=XX?XX.X().cards.filter(c=>c.kind==='PETTY').length:0;return n?`${plural(n,'envelope')}`:'Envelopes and purchases'},
     loc:d=>locsOf(d).join(', ')||'No location yet',skins:d=>skinGroups(d).map(g=>`${g.n} ${g.role}`).join(' · '),ct:()=>'Built from People + Locations',log:()=>'Built from Continuity',inc:()=>''};
   const GIVES={cont:'Scenes, setups, takes, circled, first shot',cam:'Cards / rolls, backups',snd:'Files, room tone',eq:'Missing / damaged items',pc:'Spent today (not on the DPR)',loc:'Damage noted',skins:'Background in / out',ct:'',log:'Scenes completed, pages, screen time',inc:'Incidents'};
-  function packetForms(d){return FORMS.filter(f=>f[0]!=='inc'&&(f[0]!=='skins'||skinGroups(d).length)&&(f[0]!=='pc'||pcCan()))}
+  function packetForms(d){return FORMS.filter(f=>f[0]!=='inc'&&f[0]!=='log'&&(f[0]!=='skins'||skinGroups(d).length)&&(f[0]!=='pc'||pcCan()))}
   function pk(f){const c=cfg();const x=c.pk[f]||{};const on=x.on!=null?x.on:f!=='pc';const n=x.n!=null?x.n:1;return {on,n}}
   function packetHTML(){const d=day;const o=rec(d);const m=M(d);const F=feed(d);const L=locsOf(d);
     const rows=packetForms(d).map(([k,n])=>{const [st,cls]=status(d,k,o);const w=whoLine(d,k);
@@ -224,7 +224,9 @@
         <td>${inp(tid+':fr',t?t.fr:'',fn('fr'),{ph:sug,label:'Lens / framing',key:kd})}</td><td>${inp(tid+':act',t?t.act:'',fn('act'),{label:'Action covered',key:kd})}</td>
         <td>${inp(tid+':dir',t?t.dir:'',fn('dir'),{w:'110px',label:'Screen direction / eyeline',key:kd})}</td><td>${inp(tid+':note',t?t.note:'',fn('note'),{label:'Continuity notes',key:kd})}</td>
         <td class="os-x">${t&&!virt&&canEdit()?`<button title="Remove this take" aria-label="Remove take" onclick="GroveOnset.tkDel(${a(t.id)})">×</button>`:''}</td></tr>`};
-    let h=top('Continuity','cont',printBtns('cont'));
+    let h=top('Continuity','cont',contTab==='daily'?pbtn('log','Print the daily log','filled'):printBtns('cont'));
+    h+=`<div class="os-tabs">${[['shots','Shot Log'],['daily','Daily Log']].map(([k,l])=>`<button class="${contTab===k?'on':''}" onclick="GroveOnset.contTab('${k}')">${l}</button>`).join('')}</div>`;
+    if(contTab==='daily')return h+logBody();
     h+=`<p class="os-lead">${B.some(b=>b.plan)?'Planned shots come in from the Sequencer in shooting order.':'This day isn’t sequenced yet: add each shot as it’s rolled.'} Click a take number to circle it. Return on the last take adds the next. Note screen direction and eyelines on every setup.</p>`;
     h+=`<table class="os-t os-log"><thead><tr><th style="width:54px">Take</th><th style="width:88px">Time</th>${multi?'<th style="width:'+(cams.length*30+10)+'px">Cam</th>':''}<th>Lens / Framing</th><th>Action covered</th><th style="width:120px">Screen dir / Eyeline</th><th>Continuity notes</th><th style="width:26px"></th></tr></thead>`;
     for(const b of B){h+=`<tbody><tr class="os-bh"><td colspan="${multi?8:7}"><b>Sc ${e(b.sc)} / ${e(b.sc+b.name)}</b>${b.sh?` · ${e([typeTxt(b.sh),b.sh.lens,b.sh.act].filter(Boolean).join(' · '))}`:' · <i>unplanned</i>'}<button class="os-add" ${dis()} onclick="GroveOnset.addTake(${a(b.key)})">+ Take</button></td></tr>`;
@@ -376,15 +378,14 @@
     return h}
 
   // ---------- Script Supervisor's Log
-  function logHTML(){const d=day;const o=rec(d);const R=logRows(d);let h=top("Script Supervisor's Log",'log',pbtn('log','Print the log','filled'));
-    h+=`<p class="os-lead">Built from Continuity. Status, pages and screen time start from the take log and the scene's pages; anything you type holds.</p>`;
+  function logHTML(){contTab='daily';return contHTML()}
+  function logBody(){const d=day;const o=rec(d);const R=logRows(d);let h='';
     if(!R.length)return h+empty('No scenes on this day yet.');
     const tot=R.reduce((s,r)=>({pg:s.pg+(+r.pg||0),su:s.su+r.setups,tk:s.tk+r.takes,c:s.c+r.circ,rt:s.rt+(r.rt||0)}),{pg:0,su:0,tk:0,c:0,rt:0});
     h+=`<table class="os-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:150px">Status</th><th style="width:96px">Pages</th><th style="width:80px">Setups</th><th style="width:70px">Takes</th><th style="width:70px">Circled</th><th style="width:150px">Screen time (min:sec)</th></tr></thead><tbody>${R.map(r=>{const s=S[r.sc]||{};const f=k=>`GroveOnset.lg(${a(r.sc)},'${k}',this.value)`;
       return `<tr><td><b>${e(r.sc)}</b></td><td>${e(s.set||'')}</td><td><select ${dis()} class="${r.stT?'':'os-sug'}" onchange="${f('st')}">${['Complete','Part','Not shot'].map(x=>`<option ${r.st===x?'selected':''}>${x}</option>`).join('')}</select></td>
         <td>${inp('lg'+r.sc+':pg',r.pg!=null?pages(r.pg):'',f('pg'),{cls:r.pgT?'':'os-sugi',ph:r.st==='Part'?'e.g. 4/8':'',label:'Pages'})}</td><td>${r.setups}${r.pl?' / '+r.pl:''}</td><td>${r.takes}</td><td>${r.circ}</td><td>${inp('lg'+r.sc+':rt',r.rt!=null?mmss(r.rt):'',f('rt'),{cls:r.rtT?'':'os-sugi',label:'Screen time'})}</td></tr>`}).join('')}
       <tr class="os-tot"><td colspan="3"><b>Total</b></td><td><b>${pages(tot.pg)}</b></td><td><b>${tot.su}</b></td><td><b>${tot.tk}</b></td><td><b>${tot.c}</b></td><td><b>${mmss(tot.rt)}</b></td></tr></tbody></table>
-      <p class="os-fine">Dashed values are suggestions: pages from the scene when complete, screen time from pages × the scene's run modifier. Type over them to hold your own.</p>
       <h2 class="os-h2">Notes for the editor</h2><textarea class="os-ta" data-k="lognote" ${dis()} onchange="GroveOnset.set('logNote',this.value)">${e(o.logNote)}</textarea>`;
     return h}
 
@@ -635,7 +636,7 @@
 
   // ---------- actions
   const api={
-    day(k){day=+k;render()},go(f){GroveShell.tool('onset',PAGE[f])},goPage(p){GroveShell.tool('onset',p)},
+    day(k){day=+k;render()},go(f){if(f==='log')contTab='daily';else if(f==='cont')contTab='shots';GroveShell.tool('onset',PAGE[f])},contTab(k){contTab=k;render()},goPage(p){GroveShell.tool('onset',p)},
     open(d,f){day=+d;GroveShell.tool('onset',f?PAGE[f]:"The Day's Packet")},
     who(f,v){mut(day,o=>{o.who[f]=v});const c=cfg();c.who[f]=v;putCfg(c);render()},
     backIn(f){mut(day,o=>{if(o.in[f])delete o.in[f];else o.in[f]=Date.now()})},
@@ -716,7 +717,7 @@
     camAdd(){mutCfg(c=>{const used=c.cams.map(x=>x.id);const id='ABCDEFGH'.split('').find(x=>!used.includes(x));if(!id)return false;c.cams.push({id,fmt:c.cams[0].fmt,lvl:c.cams[0].lvl})})},
     camDel(i){const c=cfg();const id=c.cams[i]&&c.cams[i].id;if(!id)return;if(!confirm(`Remove ${id} cam? Takes keep what was typed for it, but it no longer gets a report.`))return;mutCfg(x=>{x.cams.splice(i,1)})},
     // printing
-    async print(f,how){const d=day;await out(wrapStyle(formHTML(f,d,how||'blank',1)),fname(FN(f)+(how==='filled'?'':'_Blank'),d));if(how!=='filled')markPrinted(d,[f])},
+    async print(f,how){const d=day;await out(wrapStyle(formHTML(f,d,how||'blank',1)+(f==='cont'&&how==='filled'?formHTML('log',d,'filled',1):'')),fname(FN(f)+(how==='filled'?'':'_Blank'),d));if(how!=='filled')markPrinted(d,[f])},
     async printPacket(){const d=day;const L=locsOf(d);let h='';const fs=[];
       for(const [k] of packetForms(d)){if(k==='log')continue;const p=pk(k);if(!p.on)continue;fs.push(k);h+=formHTML(k,d,'blank',p.n)}
       if(!h){toast('Tick at least one form to print');return}await out(wrapStyle(h),fname('Day Packet',d));markPrinted(d,fs)},
