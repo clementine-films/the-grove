@@ -102,10 +102,42 @@
       const tf=F.createTextField('g'+i+'_'+f.k.replace(/[^a-zA-Z0-9]+/g,'_'));tf.setText(v);tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:o.cover?L.rgb(1,1,1):undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});let sz=Math.min(11,h*0.72);if(v){const tw=font.widthOfTextAtSize(v,sz);if(tw>w-5)sz=sz*(w-5)/tw}tf.setFontSize(Math.max(5.5,sz))});
     F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(safe(o.title||form.n||''));return doc.save({updateFieldAppearances:false})}
   async function blank(list){const L=await lib();const out=await L.PDFDocument.create();
-    for(const {form,n} of list){if(!form||!form.file)continue;const src=await L.PDFDocument.load(fromB64(form.file.u));const P=src.getPages();
-      const boxes=P.map((p,i)=>{const s=p.getSize();if(form.crop&&i===0){const [x,y,w,h]=form.crop;return {left:x,bottom:s.height-y-h,right:x+w,top:s.height-y}}return {left:0,bottom:0,right:s.width,top:s.height}});
+    for(const {form,n} of list){if(!form||(!form.file&&!form.doc))continue;const src=await L.PDFDocument.load(form.doc?await docPdf(form,{},{flat:true}):fromB64(form.file.u));const P=src.getPages();
+      const boxes=P.map((p,i)=>{const s=p.getSize();if(form.crop&&!form.doc&&i===0){const [x,y,w,h]=form.crop;return {left:x,bottom:s.height-y-h,right:x+w,top:s.height-y}}return {left:0,bottom:0,right:s.width,top:s.height}});
       const emb=await out.embedPages(P,boxes);for(let k=0;k<Math.max(1,n||1);k++)emb.forEach((e,i)=>{const w=boxes[i].right-boxes[i].left,h=boxes[i].top-boxes[i].bottom;out.addPage([w,h]).drawPage(e,{x:0,y:0,width:w,height:h})})}
     return out.save()}
+
+  // ---------- forms made here (no uploaded file): a deal memo, a notice poster
+  //   doc {t:'memo', title, secs:[{h, items:[text], sign}]}      doc {t:'notice', text}
+  const DOCKEYS={memo:['title','director','name','role','phone','email','credit'],notice:['locDates','company']};
+  async function docPdf(form,vals,o){o=o||{};vals=vals||{};const D=form.doc||{};const L=await lib();const doc=await L.PDFDocument.create();const FF=await fonts(doc);const sf=FF?(t=>String(t==null?'':t)):safe0;
+    const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica),bold=FF?FF.bold:await doc.embedFont(L.StandardFonts.HelveticaBold),serif=FF?FF.serif:await doc.embedFont(L.StandardFonts.TimesRomanBold);const F=doc.getForm();
+    const W=612,H=792,K=L.rgb(0.07,0.07,0.07);let pg,y,fi=0;
+    const field=(k,x,yy,w,h,v)=>{const tf=F.createTextField('g'+(fi++)+'_'+k);tf.setText(sf(v||''));tf.addToPage(pg,{x,y:yy,width:w,height:h,font,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:K});tf.setFontSize(10)};
+    if(D.t==='notice'){const M=54,CW=W-M*2;pg=doc.addPage([W,H]);const fillT=t=>sf(t).replace(/\[\s*DATE(\(S\)|S)?\s*\]/gi,vals.locDates||vals.dates||'[DATE(S)]').replace(/\[\s*(PRODUCTION )?COMPANY( NAME)?\s*\]/gi,vals.company||vals.title||'[PRODUCTION COMPANY NAME]');
+      const paras=fillT(D.text||'').split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean);if(!paras.length){return doc.save()}
+      const wrap=(t,f,sz,w)=>{const out=[];let line='';for(const word of t.split(/\s+/)){const tt=line?line+' '+word:word;if(f.widthOfTextAtSize(tt,sz)>w&&line){out.push(line);line=word}else line=tt}out.push(line);return out};
+      // the first line is the headline; the rest is set as large as the page allows
+      let sz=30,lay=null;for(;sz>=9;sz-=1){const hs=Math.min(54,sz*1.9);const hl=wrap(paras[0],bold,hs,CW);let h=hl.length*hs*1.15+sz*1.2;const body=paras.slice(1).map(p=>wrap(p,bold,sz,CW));for(const b of body)h+=b.length*sz*1.32+sz*0.9;if(h<=H-M*2){lay={hs,hl,body,h};break}}
+      if(!lay)lay={hs:16,hl:wrap(paras[0],bold,16,CW),body:paras.slice(1).map(p=>wrap(p,bold,9,CW)),h:H-M*2};
+      y=H-M-Math.max(0,(H-M*2-lay.h)/2);const center=(t,f,s)=>{pg.drawText(t,{x:(W-f.widthOfTextAtSize(t,s))/2,y:y-s,size:s,font:f,color:K})};
+      for(const l of lay.hl){center(l,bold,lay.hs);y-=lay.hs*1.15}y-=sz*0.5;pg.drawRectangle({x:M,y,width:CW,height:2,color:K});y-=sz*0.7;
+      for(const b of lay.body){for(const l of b){center(l,bold,sz);y-=sz*1.32}y-=sz*0.9}
+      doc.setTitle(sf(form.n||'Notice'));return doc.save()}
+    const M=54,CW=W-M*2;const page=()=>{pg=doc.addPage([W,H]);y=H-M};page();
+    const blank=(lab,k,x,w)=>{pg.drawText(lab,{x,y:y-9,size:10,font:bold,color:K});const lw=bold.widthOfTextAtSize(lab,10)+8;pg.drawRectangle({x:x+lw,y:y-11,width:w-lw,height:0.9,color:K});field(k,x+lw+2,y-10,w-lw-2,14,vals[k])};
+    const ttl=sf(D.title||'Crew Deal Memo');let ts=28;while(ts>16&&serif.widthOfTextAtSize(ttl,ts)>CW*0.5)ts--;pg.drawText(ttl,{x:M,y:y-27,size:ts,font:serif,color:K});
+    {const tw=serif.widthOfTextAtSize(ttl,ts)+30;const yy=y;blank('Title of Project:','title',M+tw,CW-tw);y=yy-22;blank('Director:','director',M+tw,CW-tw);y=yy}
+    y-=44;pg.drawRectangle({x:M,y,width:CW,height:1.5,color:K});y-=26;
+    const colW=(CW-24)/2;for(const [a,ka,b,kb] of [['Crew Member Name:','name','Crew Position:','role'],['Phone:','phone','Email:','email'],['On Screen Credit:','credit','','']]){blank(a,ka,M,colW);if(b)blank(b,kb,M+colW+24,colW);y-=26}
+    y-=10;
+    const rich=(t,w)=>{const k=t.indexOf(':');const lead=k>0&&k<60&&t.slice(0,k)===t.slice(0,k).toUpperCase()?t.slice(0,k+1):'';const words=[];lead.split(/\s+/).filter(Boolean).forEach(x=>words.push([x,bold]));t.slice(lead.length).trim().split(/\s+/).filter(Boolean).forEach(x=>words.push([x,font]));const lines=[];let line=[],lw=0;
+      for(const [x,f] of words){const ww=f.widthOfTextAtSize(x+' ',10);if(lw+ww>w&&line.length){lines.push(line);line=[];lw=0}line.push([x,f]);lw+=ww}if(line.length)lines.push(line);return lines};
+    for(const S of D.secs||[]){const items=(S.items||[]).map(sf).filter(x=>x.trim());if(y-60<M)page();if(S.h){pg.drawText(sf(S.h),{x:M,y:y-14,size:16,font:serif,color:K});y-=28}
+      items.forEach((t,i)=>{const lines=rich(t,CW-26);if(y-lines.length*14-4<M)page();pg.drawText((i+1)+'.',{x:M,y:y-10,size:10,font:bold,color:K});for(const ln of lines){let x=M+26;for(const [w,f] of ln){pg.drawText(w,{x,y:y-10,size:10,font:f,color:K});x+=f.widthOfTextAtSize(w+' ',10)}y-=14}y-=5});
+      if(S.sign){if(y-52<M-14)page();y-=22;const w1=CW*0.62,w2=CW-w1-24;pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(sf(S.sign),{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date:',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});field('date',M+w1+26,y+1,w2-2,14,'');y-=34}}
+    F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||ttl));return doc.save({updateFieldAppearances:false})}
+  const make=(form,vals,o)=>form.doc?docPdf(form,vals,o):fill(form,vals,o);
 
   // ---------- an information form from a question list
   const ONE=['Short text','Phone','Email','Date'];
@@ -151,5 +183,5 @@
 
   function save(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=String(name||'form').replace(/[\\/:*?"<>|]+/g,' ')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
   function show(bytes,type){const url=URL.createObjectURL(new Blob([bytes],{type:type||'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}
-  window.GroveForms={forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
+  window.GroveForms={docPdf,make,DOCKEYS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
 })();

@@ -56,7 +56,7 @@ tr.dropbad td:first-child{box-shadow:inset 6px 0 0 var(--bad)}
 .legend{display:flex;gap:14px;margin-top:10px;font-size:11.5px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border:1px solid #888;vertical-align:-2px;margin-right:4px}
 /* panel */
 .panel{width:0;overflow:hidden;border-left:1px solid var(--line);background:#fff;transition:width .15s}
-.panel.open{width:420px;overflow:auto}.pp{width:420px}
+.panel.open{width:420px;overflow:auto;overscroll-behavior:contain}.pp{width:420px;padding-bottom:110px}
 .phd{padding:12px 16px 10px;border-bottom:1px solid var(--line)}
 .phd .k{display:flex;justify-content:space-between;align-items:center}
 .phd h2{font-family:"EB Garamond",serif;font-size:22px;margin:0}.x{border:0;background:none;font-size:18px;font-weight:900}
@@ -2335,6 +2335,7 @@ boot();
 <script src="data/nyu-picksheets.js"></script>
 <script src="grove-needs.js"></script>
 <script src="grove-forms.js"></script>
+<script src="data/crew-deal-memo.js"></script>
 <script src="grove-clear.js"></script>
 <script src="grove-info.js"></script>
 <script src="data/sample-orchard-hours.js"></script>

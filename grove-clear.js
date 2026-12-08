@@ -77,7 +77,7 @@
   .cl-pf small{position:absolute;left:-1.5px;top:-14px;background:#bd5103;color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.05em;padding:1px 4px;text-transform:uppercase;white-space:nowrap;display:none;z-index:3}.cl-pf:hover{z-index:2}.cl-pf:hover small{display:block}.cl-pf .ph{color:#bd5103;font-size:9px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;overflow:hidden}
   .cl-pf .v{overflow:hidden;text-overflow:clip}.cl-pf .x{position:absolute;right:-9px;top:-9px;width:16px;height:16px;border-radius:50%;border:0;background:#111;color:#fff;font:900 10px Lato,sans-serif;line-height:16px;padding:0;cursor:pointer;display:none}.cl-pf:hover .x{display:block}
   .cl-pf .rz{position:absolute;right:-4px;top:0;bottom:0;width:8px;cursor:ew-resize}
-  .cl-rail{background:#fff;border:1px solid #ddd6c9;flex:1;min-width:260px;padding:18px;display:flex;flex-direction:column;gap:18px}.cl-rail .lb{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px}
+  .cl-rail{background:#fff;border:1px solid #ddd6c9;flex:1;min-width:260px;padding:18px;display:flex;flex-direction:column;gap:18px}.lbx,.cl-dl>span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}.cl-rail .lb{font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px}
   .cl-fc{font:700 12px Lato,sans-serif;padding:4px 9px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;margin:0 6px 6px 0}.cl-fc.on{background:#111;color:#fff}
   .cl-pr table{border-collapse:collapse;width:100%;font:11.5px Lato,sans-serif}.cl-pr td,.cl-pr th{padding:6px 8px;border-bottom:1px solid #111;vertical-align:top;text-align:left}.cl-pr th{font-weight:900;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
   .cl-pr .bh{background:#111;color:#fff;font:900 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}`;
@@ -169,7 +169,7 @@
     const v={name:r.n||'',role:r.as||'',email:c.email||'',phone:c.cell||'',addr:c.addr||'',guardian:c.gName||r.g2||'',union:p.union||'',credit:p.credit||r.n||'',title:title(),company:((H()&&H().doc&&H().doc.settings)||{}).company||'',producer:crewBy(/^(co-?)?producer$/i),director:crewBy(/^director$/i),dates:ds,today:long(today())};
     if(r.loc){const o=(typeof LOCS!=='undefined'&&LOCS[r.loc])||{};Object.assign(v,{name:'',role:'',loc:r.loc,locAddr:o.address||'',owner:String(o.contact||'').split(/\s*·\s*/)[0],locDates:ds,credit:''})}
     return Object.assign(v,r.f||{})}
-  const fkeys=f=>[...new Set((f.flds||[]).map(x=>x.k))];
+  const fkeys=f=>f.doc?(GroveForms.DOCKEYS[f.doc.t]||[]):[...new Set((f.flds||[]).map(x=>x.k))];
   const flab=k=>k.startsWith('x:')?k.slice(2):(GroveForms.LABEL[k]||k);
   function relPanel(id){const r=relRows().find(x=>x.id===id);if(!r)return '';const ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,f=rForm(r),v=valsFor(r),h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,val,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(val??'')}" ${dis} onchange="GroveClear.rset('${e(id)}','${k}',this.value)"></label>`;
@@ -195,7 +195,7 @@
     if(k==='st'){cur.st=+v;cur.nn=false;if(+v>=2&&!cur.on)cur.on=today();if(+v===3&&!cur.so)cur.so=today();if(+v<3)delete cur.so}
     else if(k==='nn'){cur.nn=!!v}else cur[k]=v;put('clr',cur);render()}
   function rf2(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.f=Object.assign({},cur.f||{});cur.f[k]=v;put('clr',cur);render()}
-  async function rpdf(id,dl){const r=relRows().find(x=>x.id===id);const f=r&&rForm(r);if(!f)return;try{const b=await GroveForms.fill(f,valsFor(r));const nm=fileName(f.n+'_'+r.n);if(dl)GroveForms.save(b,nm);else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
+  async function rpdf(id,dl){const r=relRows().find(x=>x.id===id);const f=r&&rForm(r);if(!f)return;try{const b=await GroveForms.make(f,valsFor(r));const nm=fileName(f.n+'_'+r.n);if(dl)GroveForms.save(b,nm);else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
   const fileName=l=>{try{return groveFile(l)}catch(x){return (title()?title()+'_':'')+l}};
 
   // a signed copy (or a clearance's paper): small files are kept; anything bigger is linked
@@ -272,10 +272,10 @@
   function incDeny(id){const f=incFacts().find(x=>x.c.id===id);if(!f)return;H().sensPut(id,'money',Object.assign({},f.m,{den:f.s}));GroveBB.render2()}
 
   // ---------- forms
-  function formsHTML(){if(fsel&&get(fsel))return fieldsHTML(fsel);fsel=null;const F=forms(),ed=canEdit();
+  function formsHTML(){if(fsel&&get(fsel))return get(fsel).doc?docHTML(fsel):fieldsHTML(fsel);fsel=null;const F=forms(),ed=canEdit();
     let h=`<div class="cl-top"><h1>Forms</h1><div class="sp">${ed?`<button class="cl-btn o" onclick="GroveClear.fnew()">+ Form</button>`:''}</div></div>`;
     if(!F.length)return h+`<div class="cl-empty">${ed?'<button class="cl-btn o" onclick="GroveClear.fnew()">Add your first blank</button>':'No forms yet.'}</div>`;
-    h+=grp('f:blank','Blank forms',String(F.length),tbl([0,240,130,90,190],['Form','Used for','Fields','Pages',''],F.map(f=>`<tr class="r" onclick="GroveClear.fpick('${f.id}')"><td><b>${e(f.n)}</b>${f.nyu?'<span class="cl-chip c">NYU</span>':''}</td><td>${e(USED[f.kind]||FK[f.kind]||'')}</td><td>${(f.flds||[]).length?`<span class="cl-a">${f.flds.length} placed</span>`:`<span class="cl-a">Place fields</span>`}</td><td>${(f.file||{}).pages||1}</td><td class="act">${ed?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.freplace('${f.id}')">Replace file</button>`:''}</td></tr>`).join('')),'',true);
+    h+=grp('f:blank','Blank forms',String(F.length),tbl([0,240,130,90,190],['Form','Used for','Fields','Pages',''],F.map(f=>`<tr class="r" onclick="GroveClear.fpick('${f.id}')"><td><b>${e(f.n)}</b>${f.nyu?'<span class="cl-chip c">NYU</span>':''}</td><td>${e(USED[f.kind]||FK[f.kind]||'')}</td><td>${f.doc?`<span class="cl-a">Edit text</span>`:(f.flds||[]).length?`<span class="cl-a">${f.flds.length} placed</span>`:`<span class="cl-a">Place fields</span>`}</td><td>${f.doc?'':(f.file||{}).pages||1}</td><td class="act">${ed&&!f.doc?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.freplace('${f.id}')">Replace file</button>`:''}</td></tr>`).join('')),'',true);
     const ks=dayKeys();if(ks.length){const d=ks.includes(fday)?fday:(ks.find(k=>isoOf(k)>=today())||ks[0]);fday=d;const B=blanks(d);const locs=[...new Set(rowsOf(d).map(r=>S[r.sc].loc).filter(Boolean))].join(' · ');
       h+=grp('f:bring','Blank forms to bring',`Day ${d}${locs?' · '+e(locs):''}`,B.length?tbl([0,240,120],['Form','For','Copies'],B.map(b=>`<tr><td><b>${e(b.form.n)}</b></td><td>${e(b.why)}</td><td><input class="cl-fld n" style="width:64px;text-align:right" aria-label="Copies" value="${b.n}" ${ed?'':'disabled'} onchange="GroveClear.copies(${d},'${b.form.id}',this.value)"></td></tr>`).join('')):`<div style="padding:4px 16px 16px">Nothing to bring.</div>`,
         `<div class="cl-seg">${ks.map(k=>`<button type="button" class="${k===d?'on':''}" onclick="GroveClear.fday(${k})">Day ${k}</button>`).join('')}</div>${B.length?`<button class="cl-btn s" onclick="GroveClear.blanksDay(${d})">Download</button>`:''}`,true)}
@@ -291,19 +291,47 @@
     return out}
   async function blanksDay(d){const B=blanks(d).filter(b=>b.n>0);if(!B.length)return;try{GroveForms.save(await GroveForms.blank(B),fileName('Blank Forms_D'+d))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
   async function blanksAll(){const F=forms();if(!F.length)return;try{GroveForms.save(await GroveForms.blank(F.map(f=>({form:f,n:1}))),fileName('Blank Forms'))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
-  function fnew(rep){if(!canEdit())return;const f=rep&&get(rep);
-    modal(`<h2 style="font:600 24px 'EB Garamond',serif;margin:0 0 14px">${f?'Replace the file':'Add a form'}</h2><div class="clp" style="padding:0;gap:12px">
-      <label><span>Your blank (PDF)</span><input type="file" id="clFile" accept="application/pdf,.pdf" onchange="const n=document.getElementById('clName');if(n&&!n.value&&this.files[0])n.value=this.files[0].name.replace(/\\.pdf$/i,'').replace(/[_-]+/g,' ')"></label>
+  // your forms: every blank you add is also kept in your own account, so a new production takes it in one click
+  let mine=null,mineP=null;const saveT={};
+  const acct=()=>{try{return CFAccount.collection('grove')}catch(x){return null}};
+  function loadMine(){if(mineP)return mineP;const c=acct();if(!c){mine=[];return Promise.resolve()}mineP=c.where('t','==','form').get().then(q=>{mine=q.docs.map(d=>Object.assign({},d.data(),{src:d.id.replace(/^form_/,'')}))}).catch(()=>{mine=[]});return mineP}
+  function saveMine(id){const c=acct();if(!c)return;clearTimeout(saveT[id]);saveT[id]=setTimeout(()=>{const f=get(id);if(!f)return;const src=f.src||id.slice(4);const d={t:'form',n:f.n||'',kind:f.kind||'other',nyu:!!f.nyu,at:Date.now()};
+      if(f.doc)d.doc=f.doc;else{d.file=f.file;d.flds=f.flds||[];if(f.crop)d.crop=f.crop}if(JSON.stringify(d).length>960000)return;
+      c.doc('form_'+src).set(d).then(()=>{if(mine){mine=mine.filter(x=>x.src!==src);mine.push(Object.assign({},d,{src}))}}).catch(()=>{})},900)}
+  function fnew(rep){if(!canEdit())return;const f=rep&&get(rep);const here=new Set(all('clf').map(x=>x.src||x.id.slice(4)));const M=(mine||[]).filter(x=>!here.has(x.src)&&(!x.nyu||isNYU())).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+    const has=k=>all('clf').some(x=>x.doc&&x.doc.t===k);
+    modal(`<h2 style="font:600 24px 'EB Garamond',serif;margin:0 0 14px">${f?'Replace the file':'Add a form'}</h2><div class="clp" style="padding:0;gap:14px">
+      ${f?'':`${M.length?`<div><div class="lbx">Your forms</div>${M.map(x=>`<div class="cl-file" style="margin-top:6px"><b>${e(x.n)}</b><button class="cl-a" onclick="GroveClear.fmine('${e(x.src)}')">Add</button><button class="cl-a" onclick="GroveClear.fmineDel('${e(x.src)}',this)">Forget</button></div>`).join('')}</div>`:''}
+      ${has('memo')&&has('notice')?'':`<div><div class="lbx">Make it here</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${has('memo')?'':`<button class="cl-btn" onclick="GroveClear.fmake('memo')">Crew Deal Memo</button>`}${has('notice')?'':`<button class="cl-btn" onclick="GroveClear.fmake('notice')">Crowd Notice</button>`}</div></div>`}
+      <div class="lbx" style="margin-bottom:-8px">Upload a PDF</div>`}
+      <label><span>Your blank</span><input type="file" id="clFile" accept="application/pdf,.pdf" onchange="const n=document.getElementById('clName');if(n&&!n.value&&this.files[0])n.value=this.files[0].name.replace(/\\.pdf$/i,'').replace(/[_-]+/g,' ')"></label>
       ${f?'':`<label><span>Name</span><input id="clName"></label><label><span>Used for</span><select id="clKind">${FKIND.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
       ${isNYU()?`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="clNyu" style="width:auto"> <b>NYU productions only</b></label>`:''}`}
-      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="cl-btn" onclick="closeModal()">Cancel</button><button class="cl-btn o" id="clGo" onclick="GroveClear.fsave('${f?f.id:''}')">${f?'Replace':'Add'}</button></div></div>`)}
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="cl-btn" onclick="closeModal()">Cancel</button><button class="cl-btn o" id="clGo" onclick="GroveClear.fsave('${f?f.id:''}')">${f?'Replace':'Add'}</button></div></div>`);
+    if(!f&&mine===null)loadMine().then(()=>{if(document.getElementById('clGo')&&(mine||[]).length)fnew()})}
+  function fmake(k){if(!canEdit())return;const id='clf~'+nid();const o=k==='memo'?{id,at:Date.now(),n:'Crew Deal Memo',kind:'deal',doc:JSON.parse(JSON.stringify(window.GroveMemo||{t:'memo',title:'Crew Deal Memo',secs:[]}))}:{id,at:Date.now(),n:'Crowd Notice',kind:'notice',doc:{t:'notice',text:''}};
+    put('clf',o);closeModal();fsel=id;render();saveMine(id)}
+  function fmine(src){if(!canEdit())return;const x=(mine||[]).find(m=>m.src===src);if(!x)return;const o=Object.assign({},x,{id:'clf~'+nid(),at:Date.now(),src});delete o.t;put('clf',o);closeModal();pgCache.clear();render();H().flush()}
+  // a form made here: its words
+  function docHTML(id){const f=get(id),D=f.doc,ed=canEdit(),dis=ed?'':'disabled';const P=relRows().filter(r=>f.kind==='notice'?false:r.pid&&r.dk==='deal');
+    let h=`<div class="cl-top"><button class="cl-a" style="font-weight:900" onclick="GroveClear.fpick(null)">‹ Forms</button>${ed?`<input class="cl-fld" style="font:600 28px 'EB Garamond',serif;border-color:transparent;min-width:280px;flex:1" aria-label="Form name" value="${e(f.n)}" onchange="GroveClear.fset('${id}','n',this.value)">`:`<h1>${e(f.n)}</h1>`}
+      <div class="sp">${P.length?`<select class="cl-fld" aria-label="Show as" onchange="GroveClear.fas(this.value)"><option value="">Show as…</option>${P.map(r=>`<option value="${e(r.id)}" ${r.id===fas?'selected':''}>${e(r.n)}</option>`).join('')}</select>`:''}<button class="cl-btn" onclick="GroveClear.fprev('${id}')">Preview</button>${ed?`<button class="cl-btn" onclick="GroveClear.fremove('${id}',this)">Delete form</button>`:''}</div></div>`;
+    const ta=(v,fn,rows,ph)=>`<textarea class="cl-fld" style="width:100%;line-height:1.5;resize:vertical" rows="${rows}" ${dis} placeholder="${ph||''}" onchange="${fn}">${e(v)}</textarea>`;
+    if(D.t==='notice')return h+`<div class="cl-g" style="padding:16px">${ta(D.text||'',`GroveClear.dset('${id}','text',this.value)`,18,'Paste your notice wording')}</div>`;
+    h+=`<div class="cl-g" style="padding:16px"><label class="cl-dl"><span>Title</span><input class="cl-fld" style="width:100%" value="${e(D.title||'')}" ${dis} onchange="GroveClear.dset('${id}','title',this.value)"></label></div>`;
+    (D.secs||[]).forEach((S,i)=>{h+=grp('d:'+id+':'+i,S.h||'Section',String((S.items||[]).length),`<div style="padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px"><label class="cl-dl"><span>Heading</span><input class="cl-fld" style="width:100%" value="${e(S.h||'')}" ${dis} onchange="GroveClear.dsec('${id}',${i},'h',this.value)"></label>
+      <label class="cl-dl"><span>Items</span>${ta((S.items||[]).join('\n\n'),`GroveClear.dsec('${id}',${i},'items',this.value)`,Math.min(22,Math.max(6,(S.items||[]).length*3)),'One item per paragraph')}</label>
+      <label class="cl-dl"><span>Signature line</span><input class="cl-fld" style="width:100%" value="${e(S.sign||'')}" ${dis} onchange="GroveClear.dsec('${id}',${i},'sign',this.value)"></label>
+      ${ed?`<div><button class="cl-btn s" onclick="GroveClear.dsecDel('${id}',${i},this)">Remove section</button></div>`:''}</div>`,'',i===0)});
+    if(ed)h+=`<div><button class="cl-btn" onclick="GroveClear.dsecAdd('${id}')">+ Section</button></div>`;
+    return h}
   async function fsave(rep){const fi=document.getElementById('clFile');const file=fi&&fi.files&&fi.files[0];if(!file){toast('Choose a PDF');return}if(file.size>700000){toast('This PDF is over 700 KB. Export a smaller copy and try again.');return}
     const go=document.getElementById('clGo');if(go){go.disabled=true;go.textContent='Reading…'}
     try{const bytes=new Uint8Array(await file.arrayBuffer());const info=await GroveForms.pages(bytes);const old=rep&&get(rep);
       const kind=old?old.kind:document.getElementById('clKind').value;const o=old||{id:'clf~'+nid(),at:Date.now(),n:(document.getElementById('clName').value||file.name.replace(/\.pdf$/i,'')).trim(),kind,nyu:!!(document.getElementById('clNyu')&&document.getElementById('clNyu').checked)};
       o.file={u:GroveForms.toB64(bytes),n:String(file.name).slice(0,120),pages:info.n,W:info.W,H:info.H};const pre=GroveForms.preset(kind,info.W,info.H);
       if(pre){o.crop=pre.crop;o.flds=pre.flds}else{delete o.crop;if(!old||!(old.flds||[]).length){let fl=[];try{fl=await GroveForms.detect(bytes)}catch(x){console.error(x)}if(kind==='notice')fl=[];if(kind==='loc')fl=fl.map(x=>Object.assign(x,{k:GroveForms.forLoc(x.k)}));o.flds=fl}}
-      put('clf',o);closeModal();fsel=o.id;pgCache.clear();render();H().flush()}
+      put('clf',o);closeModal();fsel=o.id;pgCache.clear();render();H().flush();saveMine(o.id)}
     catch(x){console.error(x);if(go){go.disabled=false;go.textContent='Add'}toast('This PDF can’t be read here. Export it again and retry.')}}
   // a form, opened: her page with the fields over it
   const pgCache=new Map();
@@ -330,8 +358,8 @@
     document.querySelectorAll('.cl-pf').forEach(el=>{el.onpointerdown=ev=>{if(ev.target.closest('button'))return;ev.preventDefault();const box=el.parentElement,R=box.getBoundingClientRect();const i=+el.dataset.i;const rz=!!ev.target.dataset.rz;const f0=get(id);const x0=f0.flds[i];const p=+box.dataset.p;
         const kx=f0.crop&&p===0?f0.crop[2]/f0.file.W:1,ky=f0.crop&&p===0?f0.crop[3]/f0.file.H:1;const sX=ev.clientX,sY=ev.clientY;let nx=x0.x,ny=x0.y,nw=x0.w;el.setPointerCapture(ev.pointerId);
         el.onpointermove=m=>{const dx=(m.clientX-sX)/R.width*kx,dy=(m.clientY-sY)/R.height*ky;if(rz){nw=Math.max(0.02,x0.w+dx);el.style.width=(nw/kx*100)+'%'}else{nx=x0.x+dx;ny=x0.y+dy;el.style.left=(parseFloat(el.dataset.l0??(el.dataset.l0=parseFloat(el.style.left)))+(m.clientX-sX)/R.width*100)+'%';el.style.top=(parseFloat(el.dataset.t0??(el.dataset.t0=parseFloat(el.style.top)))+(m.clientY-sY)/R.height*100)+'%'}};
-        el.onpointerup=()=>{el.onpointermove=null;el.onpointerup=null;const g=get(id);if(!g)return;g.flds[i]=Object.assign({},g.flds[i],{x:nx,y:ny,w:nw});put('clf',g);render()}}})}
-  function fadd(id,k){const f=get(id);if(!f||!canEdit())return;const pg=document.querySelector('.cl-pg');let y=0.45;f.flds=(f.flds||[]).concat([{k,p:0,x:f.crop?(f.crop[0]+f.crop[2]*0.3)/f.file.W:0.3,y:f.crop?(f.crop[1]+f.crop[3]*y)/f.file.H:y,w:(f.crop?f.crop[2]/f.file.W:1)*0.3,h:(f.crop?f.crop[3]/f.file.H:1)*0.022}]);put('clf',f);fview='Fields';render()}
+        el.onpointerup=()=>{el.onpointermove=null;el.onpointerup=null;const g=get(id);if(!g)return;g.flds[i]=Object.assign({},g.flds[i],{x:nx,y:ny,w:nw});put('clf',g);saveMine(id);render()}}})}
+  function fadd(id,k){const f=get(id);if(!f||!canEdit())return;const pg=document.querySelector('.cl-pg');let y=0.45;f.flds=(f.flds||[]).concat([{k,p:0,x:f.crop?(f.crop[0]+f.crop[2]*0.3)/f.file.W:0.3,y:f.crop?(f.crop[1]+f.crop[3]*y)/f.file.H:y,w:(f.crop?f.crop[2]/f.file.W:1)*0.3,h:(f.crop?f.crop[3]/f.file.H:1)*0.022}]);put('clf',f);saveMine(id);fview='Fields';render()}
 
   // ---------- SAG-AFTRA: a plain record
   const sagOn=()=>{try{const h=H();if(((h.doc&&h.doc.settings)||{}).agreement)return true;const b=h.sens&&h.sens('bb');if(b&&b.setup&&b.setup.ag)return true}catch(x){}return ppl().some(p=>p.kind!=='crew'&&/^SAG-AFTRA Member$/.test(p.union||''))||all('cls').length>0};
@@ -354,7 +382,7 @@
     main.innerHTML=`<div class="cl">${fn()}</div>`;const pp=document.getElementById('pp');let ph='';
     if(page==='Releases'&&rsel)ph=relPanel(rsel);else if(page==='Clearances'&&csel)ph=clearPanel(csel);
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}
-    if(page==='Forms'&&fsel)paintForm()}}
+    if(page==='Forms'&&fsel)paintForm();if(page==='Forms'&&mine===null)loadMine()}}
 
   window.GroveClear={
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p!=='SAG-AFTRA'||sagOn()},
@@ -368,7 +396,7 @@
     post(d,on){const c=cfg();c.post[d]=Object.assign({},c.post[d]||{},{on:!!on});putCfg(c);render()},
     postPhoto(d){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const file=i.files&&i.files[0];if(!file)return;busy['post'+d]=true;render();let o=null;try{o=await GroveImg.shrink(file,'photo')}catch(x){}busy['post'+d]=false;if(!o){render();toast('This image can’t be opened here.');return}
         const id='i'+nid();H().put('img~'+id,{t:'img',ar:'clear',w:['clear'],d:{u:o.u,w:o.w,h:o.h,n:String(file.name||'').slice(0,120),k:'post',at:Date.now()}});const c=cfg();c.post[d]={on:true,img:id};putCfg(c);render()};i.click()},
-    async poster(d){const f=formOf('notice');if(!f)return;const iso=isoOf(d);try{GroveForms.save(await GroveForms.fill(f,{locDates:iso?long(iso):'',dates:iso?long(iso):'',today:iso?long(iso):'',title:title(),company:((H().doc.settings)||{}).company||title()},{cover:true}),fileName('Crowd Notice_D'+d))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
+    async poster(d){const f=formOf('notice');if(!f)return;const iso=isoOf(d);try{GroveForms.save(await GroveForms.make(f,{locDates:iso?long(iso):'',dates:iso?long(iso):'',today:iso?long(iso):'',title:title(),company:((H().doc.settings)||{}).company||title()},{cover:true}),fileName('Crowd Notice_D'+d))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
     blanksAll,blanksDay,
     cf(v){cf=v;render()},csearch(v){cq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     cpick(id){csel=id;render()},cset,cm,cadd,
@@ -378,10 +406,15 @@
     printLog(){GrovePrint.print(logSrc)},
     incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,
     fnew(){fnew()},freplace(id){fnew(id)},fsave,fpick(id){fsel=id;fas='';render()},fview(v){fview=v;render()},fas(v){fas=v;render()},fday(d){fday=d;render()},fadd,
-    fset(id,k,v){const f=get(id);if(!f||!canEdit())return;f[k]=v;put('clf',f);render()},
-    fdel(id,i){const f=get(id);if(!f||!canEdit())return;f.flds=(f.flds||[]).filter((_,j)=>j!==i);put('clf',f);render()},
+    fset(id,k,v){const f=get(id);if(!f||!canEdit())return;f[k]=v;put('clf',f);saveMine(id);render()},
+    fdel(id,i){const f=get(id);if(!f||!canEdit())return;f.flds=(f.flds||[]).filter((_,j)=>j!==i);put('clf',f);saveMine(id);render()},
+    fmake,fmine,fmineDel(src,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Forget? Click again';return}const c=acct();if(c)c.doc('form_'+src).delete().catch(()=>{});mine=(mine||[]).filter(x=>x.src!==src);fnew()},
+    dset(id,k,v){const f=get(id);if(!f||!f.doc||!canEdit())return;f.doc=Object.assign({},f.doc,{[k]:v});put('clf',f);saveMine(id);render()},
+    dsec(id,i,k,v){const f=get(id);if(!f||!f.doc||!canEdit())return;const S=(f.doc.secs||[]).map(x=>Object.assign({},x));if(!S[i])return;S[i][k]=k==='items'?String(v).split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean):v;f.doc=Object.assign({},f.doc,{secs:S});put('clf',f);saveMine(id);render()},
+    dsecAdd(id){const f=get(id);if(!f||!f.doc||!canEdit())return;const S=(f.doc.secs||[]).concat([{h:'New section',items:[],sign:''}]);f.doc=Object.assign({},f.doc,{secs:S});open.set('d:'+id+':'+(S.length-1),true);put('clf',f);saveMine(id);render()},
+    dsecDel(id,i,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove? Click again';return}const f=get(id);if(!f||!f.doc||!canEdit())return;f.doc=Object.assign({},f.doc,{secs:(f.doc.secs||[]).filter((_,j)=>j!==i)});put('clf',f);saveMine(id);render()},
     fremove(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);fsel=null;render()}},
-    async fprev(id){const f=get(id);if(!f)return;const who=relRows().find(r=>r.id===fas);try{GroveForms.show(await GroveForms.fill(f,who?valsFor(who):{title:title(),director:crewBy(/^director$/i),producer:crewBy(/^(co-?)?producer$/i)}))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
+    async fprev(id){const f=get(id);if(!f)return;const who=relRows().find(r=>r.id===fas);try{GroveForms.show(await GroveForms.make(f,who?valsFor(who):{title:title(),director:crewBy(/^director$/i),producer:crewBy(/^(co-?)?producer$/i)}))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
     copies(d,fid,v){const c=cfg();c.cp[d]=Object.assign({},c.cp[d]||{});const n=parseInt(v,10);if(isNaN(n))delete c.cp[d][fid];else c.cp[d][fid]=Math.max(0,n);putCfg(c);render()},
     sadd(name){if(!canEdit())return;put('cls',{id:'cls~'+nid(),n:String(name||'').trim(),who:'',st:1,at:Date.now()});render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a form"]');if(i)i.focus()},30)},
     sset(id,k,v){const r=get(id);if(!r||!canEdit())return;r[k]=v;put('cls',r);render()},
