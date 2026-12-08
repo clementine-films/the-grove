@@ -75,7 +75,7 @@
     let lastG='';for(const k in C){if(D&&!D.includes(k))continue;const accs=Object.values(C[k].acc).filter(a=>(!c.labor||B().isLabor(a))&&(L.A[a.code]||[]).some(r=>r.k==='line'&&(!c.hz||(X.rows[r.id]||{}).t||(X.rows[r.id]||{}).def)));if(!accs.length)continue;
       {const gl=(GRP.find(([l,lo,hi])=>+k>=lo&&+k<=hi)||[''])[0];if(!c.noatl&&gl!==lastG){lastG=gl;h+=`<table><tbody><tr class="g"><td>${gl}</td></tr></tbody></table>`}}
       h+=`<h3 class="prcat" data-pgcat="cat${k}">${k} · ${e(C[k].name)}</h3>`;
-      for(const a of accs){const rows=L.A[a.code]||[];let tb=`<table><thead><tr><th style="width:52px">${a.code}</th><th>${e(a.name)}</th>${cols.map(([k2,l])=>`<th class="${['a','x','r','s','f'].includes(k2)?'n':''}">${l}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>`;
+      for(const a of accs){const rows=L.A[a.code]||[];let tb=`<table style="table-layout:fixed"><colgroup><col style="width:52px"><col>${cols.map(([k2])=>`<col style="width:${({a:56,u:58,x:36,r:78,s:84,f:70,t:110,n:130})[k2]||70}px">`).join('')}<col style="width:88px"></colgroup><thead><tr><th>${a.code}</th><th>${e(a.name)}</th>${cols.map(([k2,l])=>`<th class="${['a','x','r','s','f'].includes(k2)?'n':''}">${l}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>`;
         for(const r of rows){const z=X.rows[r.id]||{};if(r.k!=='line'){tb+=`<tr class="p"><td></td><td colspan="${cols.length+2}">${e(r.d||'')}${c.cols.includes('t')?tagsH(r.tg):''}</td></tr>`;continue}
           if(c.hz&&!z.t&&!z.def)continue;if(z.def&&!c.def)continue;
           const nv=v=>{const n=B().evn(v);return n==null?'':String(Math.round(n*100)/100)};const rn=B().evn(r.r);
@@ -83,7 +83,7 @@
           tb+=`<tr><td></td><td>${e(r.d||'')}</td>${cols.map(([k2])=>cell[k2]).join('')}<td class="n">${z.def?'('+money(z.s)+')':money(z.t)}</td></tr>`;
           if(c.items&&r.sub&&r.sub.length)for(const q of r.sub){const qr=B().evn(q.r);const qa=q.a===''||q.a==null?1:B().evn(q.a),qx=q.x===''||q.x==null?1:B().evn(q.x);const cl={a:`<td class="n">${nv(q.a)}</td>`,u:`<td>${e(q.u||'')}</td>`,x:`<td class="n">${nv(q.x)}</td>`,r:`<td class="n">${qr==null?'':money(qr)}</td>`,s:`<td class="n">${qr==null?'':money(Math.round((qa||0)*(qx||0)*qr*100)/100)}</td>`,f:'<td></td>',t:'<td></td>',n:'<td></td>'};tb+=`<tr><td></td><td style="padding-left:22px">${e(q.d||'')}</td>${cols.map(([k2])=>cl[k2]).join('')}<td></td></tr>`}}
         tb+=`<tr class="t"><td></td><td colspan="${cols.length+1}">Total ${a.code}</td><td class="n">${money((X.acc[a.code]||{}).t)}</td></tr></tbody></table>`;h+=tb}
-      h+=`<table><tbody><tr class="gt"><td>Total ${k} · ${e(C[k].name)}</td><td class="n">${money(X.cat[k].t)}</td></tr></tbody></table>`}
+      h+=`<table style="table-layout:fixed"><colgroup><col><col style="width:120px"></colgroup><tbody><tr class="gt"><td>Total ${k} · ${e(C[k].name)}</td><td class="n">${money(X.cat[k].t)}</td></tr></tbody></table>`}
     return sec('portrait',h)}
   function catsum(c){const L=B().LN(c.v),X=B().calc(L),C=B().chart();let r='';for(const k in X.cat){if(!X.cat[k].t&&c.hz)continue;r+=`<tr class="p"><td>${k}</td><td>${e(C[k].name)}</td><td class="n">${money(X.cat[k].t)}</td></tr>`;
       for(const a of Object.values(C[k].acc)){const t=(X.acc[a.code]||{}).t||0;if(!t&&(c.hz||!(L.A[a.code]||[]).length))continue;r+=`<tr><td>${a.code}</td><td>${e(a.name)}</td><td class="n">${money(t)}</td></tr>`}}
