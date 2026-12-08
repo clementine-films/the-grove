@@ -1,0 +1,223 @@
+/* The Grove · Schedule: light times, the Light calculator, Real light / Any time, schedule suggestions, keyboard shortcuts.
+   Light times are planning approximations (NOAA sunrise equation, within a minute or two).
+   Sun angles used:  sunrise / sunset 0.833° below the horizon · golden hour +6° to −4° · blue hour −4° to −6° ·
+   civil twilight to −6° · nautical to −12° · astronomical to −18°.
+   A place is {lat,lng,tz}: a shooting location once its address resolves to a town (only the town and region are
+   sent to the geocoder, never the street), otherwise the production's one place from the Calendar. */
+(function(){
+  'use strict';
+  const ST={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+  const e=t=>esc(t);
+
+  // ---------- time zone of a place on a date (hours ahead of UTC)
+  function tzOff(iso,tz){try{const d=new Date(iso+'T12:00:00Z');const p={};
+      for(const x of new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(d))p[x.type]=+x.value;
+      return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-d.getTime())/36e5}
+    catch(x){return -isoD(iso).getTimezoneOffset()/60}}
+
+  // ---------- places
+  // the town and region inside what was typed ("123 Main St, Warwick, NY 10990" → Warwick + NY)
+  function townOf(q){let p=String(q||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);if(!p.length)return null;
+    if(p.length>2&&/^(usa?|u\.s\.a?\.?|united states.*)$/i.test(p.at(-1)))p.pop();
+    const clean=x=>x.replace(/\b\d{4,}(-\d+)?\b/g,'').trim();
+    if(p.length===1)return {name:clean(p[0])||p[0],region:''};
+    if(p.length===2&&!/^\d/.test(p[0]))return {name:p[0],region:clean(p[1])};
+    return {name:p.at(-2),region:clean(p.at(-1))}}
+  const tried={};
+  const down={};
+  async function geocode(q){const t=townOf(q);if(!t||!t.name)return null;const key=(t.name+'|'+t.region).toLowerCase();if(key in tried)return tried[key];if(down[key])return null;
+    try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name='+encodeURIComponent(t.name));
+      const R=((await r.json()).results)||[];const want=(ST[t.region.toUpperCase()]||t.region).toLowerCase();
+      const hit=(want&&R.find(x=>[x.admin1,x.country,x.country_code,x.admin2].some(v=>v&&String(v).toLowerCase()===want)))||R[0];
+      tried[key]=null;if(hit)tried[key]={lat:hit.latitude,lng:hit.longitude,tz:hit.timezone||'',name:[hit.name,hit.admin1,hit.country_code].filter(Boolean).join(', ')}}
+    catch(x){down[key]=1;return null}   // offline: try again next session, record nothing
+    return tried[key]}
+  function after(){try{render();if(typeof saveSoon==='function')saveSoon()}catch(x){}}
+  function setCity(v){const c=cal();c.city=v;render();geocode(v).then(g=>{if(g&&cal().city===v){Object.assign(cal(),{lat:g.lat,lng:g.lng,tz:g.tz,geoQ:v});after()}})}
+  // look up anything typed but not yet placed (runs quietly; nothing changes if the look-up fails)
+  let busy=false;
+  function resolve(){if(busy||typeof PROD==='undefined'||!PROD)return;const jobs=[];const c=cal();
+    if(c.city&&c.geoQ!==c.city&&!(c.geoQ==null&&c.lat!==40.7128))jobs.push([c.city,g=>{const k=cal();if(k.city===c.city)Object.assign(k,{lat:g.lat,lng:g.lng,tz:g.tz,geoQ:k.city})},()=>{}]);
+    else if(c.geoQ==null&&c.lat!==40.7128)c.geoQ=c.city;
+    for(const n in LOCS){const L=LOCS[n];if(!L)continue;const a=String(L.address||'').trim();
+      if(!a){if(L.geo)delete L.geo;continue}if(L.geo&&L.geo.q===a)continue;
+      jobs.push([a,g=>{if(LOCS[n]&&String(LOCS[n].address||'').trim()===a)LOCS[n].geo={q:a,lat:g.lat,lng:g.lng,tz:g.tz,name:g.name}},()=>{if(LOCS[n])LOCS[n].geo={q:a}}])}
+    if(!jobs.length)return;busy=true;
+    (async()=>{let ch=false;for(const [q,ok,no] of jobs){const g=await geocode(q);if(g){ok(g);ch=true}else if(townOf(q)&&((townOf(q).name+'|'+townOf(q).region).toLowerCase() in tried))no()}busy=false;if(ch)after()})()}
+  const locPlace=n=>{const L=LOCS[n];return L&&L.geo&&L.geo.lat!=null?{lat:L.geo.lat,lng:L.geo.lng,tz:L.geo.tz,label:n}:null};
+  const prodPlace=()=>{const c=cal();return {lat:c.lat,lng:c.lng,tz:c.tz||'',label:c.city||''}};
+  function placeDay(k){for(const r of BOARD[k]||[])if(r.t==='STRIP'&&S[r.sc]){const p=locPlace(S[r.sc].loc);if(p)return p}return prodPlace()}
+  function placeOn(iso){const k=dayOnIso(iso);return k?placeDay(k):prodPlace()}
+  const placeSc=sc=>(S[sc]&&locPlace(S[sc].loc))||null;
+
+  // ---------- the light of one date at one place, in local minutes
+  function full(iso,pl){const z=a=>sunAt(iso,pl.lat,pl.lng,a,pl.tz);
+    const [rise,set]=z(90.833),[gE,gS]=z(84),[bD,bS]=z(94),[cD,cK]=z(96),[nD,nK]=z(102),[aD,aK]=z(108);
+    const T={aD,nD,cD,bD,rise,gE,gS,set,bS,cK,nK,aK};
+    if(rise!=null)for(const k of ['aD','nD','cD','bD'])if(T[k]!=null&&T[k]>rise)T[k]-=1440;
+    if(set!=null)for(const k of ['bS','cK','nK','aK'])if(T[k]!=null&&T[k]<set)T[k]+=1440;
+    return T}
+  const WIN=['Dawn','Morning golden hour','Daylight','Golden hour','Blue hour','Dusk','Night'];
+  function winOf(T,name){const w=(a,b)=>a!=null&&b!=null&&b>a?[[a,b]]:[];
+    switch(name){case 'Dawn':return w(T.cD,T.rise);case 'Morning golden hour':return w(T.bD,T.gE);case 'Daylight':return w(T.rise,T.set);
+      case 'Golden hour':return w(T.gS,T.bS);case 'Blue hour':return w(T.cD,T.bD).concat(w(T.bS,T.cK));case 'Dusk':return w(T.set,T.cK);
+      case 'Night':return T.cK!=null&&T.cD!=null?[[T.cK-1440,T.cD],[T.cK,T.cD+1440]]:[]}return []}
+  function windows(k,name,sc){const iso=DAYS[k]&&DAYS[k].iso;if(!iso)return [];return winOf(full(iso,(sc!=null&&placeSc(sc))||placeDay(k)),name)}
+
+  // ---------- Real light / Any time
+  const real=s=>s.rl?s.rl==='real':/EXT/.test(s.ie||'');
+  // the window a scene's own D/N asks for, when it needs real light
+  function need(T,dn){const w=(a,b)=>a!=null&&b!=null&&b>a?[[a,b]]:null;
+    switch(String(dn||'').toUpperCase()){case 'DAY':case 'MORNING':case 'AFTERNOON':case 'LATE AFTERNOON':return w(T.rise,T.set);
+      case 'SUNRISE':case 'DAWN':return w(T.cD,T.gE);case 'SUNSET':case 'MAGIC HOUR':return w(T.gS,T.cK);case 'DUSK':return w(T.set,T.cK);
+      case 'NIGHT':return T.cK!=null&&T.cD!=null?[[T.cK-1440,T.cD],[T.cK,T.cD+1440]]:null}return null}
+  const inWin=(W,a,b)=>W.some(([p,q])=>(a>=p-1&&b<=q+1)||(a+1440>=p-1&&b+1440<=q+1));
+  // real-light scenes sitting outside their light, on a metrics() result
+  function misfits(m){const out=[];for(const d in m.days){const iso=DAYS[d]&&DAYS[d].iso;if(!iso)continue;const seen={};
+      for(const r of m.days[d].rows){if(r.t!=='STRIP'||!S[r.sc]||!real(S[r.sc]))continue;(seen[r.sc]=seen[r.sc]||[r.start,r.end])[1]=r.end}
+      for(const sc in seen){const W=need(full(iso,placeSc(sc)||placeDay(d)),S[sc].dn);if(W&&!inWin(W,seen[sc][0],seen[sc][1]))out.push(sc)}}
+    return out}
+
+  // ---------- the Light calculator
+  let LC=null;
+  const PH=[['Night','#15161c','#fff'],['Astronomical twilight','#262a45','#fff'],['Nautical twilight','#36477a','#fff'],['Blue hour','#4d72b8','#fff'],['Golden hour','#e9a53a','#111'],['Daylight','#f7e9b4','#111']];
+  const SAY={'Night':'Full dark. Everything is lit.','Astronomical twilight':'Dark to the eye. Everything is lit.','Nautical twilight':'Horizon and shapes show. Faces and action need lights.',
+    'Blue hour':'Enough to see and move. Cool, even, low light.','Golden hour':'Low, warm, soft sun. Long shadows.','Daylight':'Full natural light.'};
+  function phases(T){const cut=[[T.aD,1],[T.nD,2],[T.cD,3],[T.bD,4],[T.gE,5],[T.gS,4],[T.bS,3],[T.cK,2],[T.nK,1],[T.aK,0]];
+    const out=[];let cur=0,at=-1440;const known=cut.filter(c=>c[0]!=null);
+    if(!known.length)return [{p:0,a:0,b:1440}];
+    // before the first known moment the phase is one step darker than what that moment begins
+    cur=Math.max(0,Math.min(5,known[0][1]+(cut.indexOf(known[0])<5?-1:1)));at=Math.min(0,known[0][0]);
+    for(const [t,p] of known){if(t>at)out.push({p:cur,a:at,b:t});cur=p;at=Math.max(at,t)}
+    out.push({p:cur,a:at,b:Math.max(1440,at)});return out.filter(x=>x.b>x.a)}
+  function placeOpts(){const o=[['p',prodPlace().label||'Production']];for(const n of Object.keys(LOCS).sort())if(locPlace(n))o.push(['l:'+n,n]);if(LC&&LC.typed)o.push(['t',LC.typed.name]);return o}
+  function curPlace(){if(LC.pk==='t'&&LC.typed)return LC.typed;if(LC.pk.startsWith('l:')){const p=locPlace(LC.pk.slice(2));if(p)return p}return prodPlace()}
+  function open(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);const k=(typeof selDay!=='undefined'&&selDay)||(selSc&&dayOf(BOARD,selSc))||(schTab==='Day Schedule'&&dsDay)||ks.find(x=>DAYS[x].iso)||null;
+    const iso=(k&&DAYS[k]&&DAYS[k].iso)||(typeof calSel!=='undefined'&&calSel)||dIso(new Date());let pk='p';
+    if(k)for(const r of BOARD[k]||[])if(r.t==='STRIP'&&S[r.sc]&&locPlace(S[r.sc].loc)){pk='l:'+S[r.sc].loc;break}
+    LC={iso,pk,at:'',typed:null};draw()}
+  function close(){LC=null;const o=document.getElementById('sunov');if(o)o.remove()}
+  function draw(){if(!LC)return;let o=document.getElementById('sunov');if(!o){o=document.createElement('div');o.id='sunov';o.className='sunov';o.onmousedown=ev=>{if(ev.target===o)close()};document.body.appendChild(o)}
+    const pl=curPlace(),T=full(LC.iso,pl),P_=phases(T);const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b).filter(k=>DAYS[k].iso);
+    const c=m=>m==null?'—':clock(((m%1440)+1440)%1440);const len=(a,b)=>a!=null&&b!=null&&b>a?dur(b-a):'—';
+    const band=P_.map(x=>{const a=Math.max(0,x.a),b=Math.min(1440,x.b);return b>a?`<i style="left:${a/14.4}%;width:${(b-a)/14.4}%;background:${PH[x.p][1]}" title="${PH[x.p][0]}"></i>`:''}).join('');
+    const at=toClock(LC.at);let now='';
+    if(at!=null){const ph=P_.find(x=>at>=x.a&&at<x.b)||P_.at(-1);const name=PH[ph.p][0];let left='';
+      if(T.cD!=null&&T.cK!=null){if(at<T.cD)left=`Natural light in ${dur(T.cD-at)}`;else if(at<T.cK)left=`${dur(T.cK-at)} of natural light left`+(T.set!=null&&at<T.set?` · sunset in ${dur(T.set-at)}`:'');else left=`Lights needed · natural light in ${dur(T.cD+1440-at)}`}
+      now=`<div class="sunnow"><b>${e(name)}</b><span>${e(SAY[name])}</span><span>${left}</span></div>`}
+    const kv=[['First light to work by',c(T.cD)],['Sunrise',c(T.rise)],['Sunset',c(T.set)],['Lights needed by',c(T.cK)],['Full dark',c(T.aK)],['Daylight',len(T.rise,T.set)]];
+    o.innerHTML=`<div class="sunbox" role="dialog" aria-label="Light"><div class="sunhd"><h2>Light</h2><button class="x" aria-label="Close" onclick="GroveSun.close()">✕</button></div>
+     <div class="sunin">${ks.length?`<label>Shoot day<select onchange="GroveSun.day(this.value)"><option value=""></option>${ks.map(k=>`<option value="${k}" ${DAYS[k].iso===LC.iso?'selected':''}>Day ${k}</option>`).join('')}</select></label>`:''}
+      <label>Date<input type="date" value="${LC.iso}" onchange="if(this.value)GroveSun.set('iso',this.value)"></label>
+      <label>Place<select onchange="GroveSun.set('pk',this.value)">${placeOpts().map(([v,l])=>`<option value="${e(v)}" ${v===LC.pk?'selected':''}>${e(l)}</option>`).join('')}</select></label>
+      <label>Another place<input placeholder="Town, State" onchange="GroveSun.typed(this.value)"></label>
+      <label>At<input placeholder="5:15 PM" value="${e(LC.at)}" style="width:86px" onchange="GroveSun.set('at',this.value)"></label></div>
+     ${now}
+     <div class="sunband">${band}${at!=null?`<u style="left:${at/14.4}%"></u>`:''}</div><div class="sunax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
+     <div class="sunkv">${kv.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>
+     <table class="suntb"><thead><tr><th></th><th>From</th><th>To</th><th>Length</th><th>Light</th></tr></thead><tbody>${P_.map(x=>{const n=PH[x.p][0];return `<tr><td><i style="background:${PH[x.p][1]}"></i><b>${n}</b></td><td>${x.a<=0&&x===P_[0]?'—':c(x.a)}</td><td>${x.b>=1440&&x===P_.at(-1)?'—':c(x.b)}</td><td>${x===P_[0]||x===P_.at(-1)?'—':dur(x.b-x.a)}</td><td>${SAY[n]}</td></tr>`}).join('')}</tbody></table>
+     <table class="suntb sunmo"><thead><tr><th>Morning</th><th></th><th>Evening</th><th></th></tr></thead><tbody>${[['Astronomical dawn',T.aD,'Golden hour starts',T.gS],['Nautical dawn',T.nD,'Sunset',T.set],['Civil dawn · blue hour starts',T.cD,'Blue hour starts',T.bS],['Blue hour ends',T.bD,'Civil dusk · blue hour ends',T.cK],['Sunrise',T.rise,'Nautical dusk',T.nK],['Golden hour ends',T.gE,'Astronomical dusk',T.aK]].map(r=>`<tr><td>${r[0]}</td><td><b>${c(r[1])}</b></td><td>${r[2]}</td><td><b>${c(r[3])}</b></td></tr>`).join('')}</tbody></table></div>`}
+  const setLC=(k,v)=>{if(!LC)return;LC[k]=v;draw()};
+  function dayLC(k){if(!LC||!k||!DAYS[k])return;LC.iso=DAYS[k].iso||LC.iso;LC.pk='p';for(const r of BOARD[k]||[])if(r.t==='STRIP'&&S[r.sc]&&locPlace(S[r.sc].loc)){LC.pk='l:'+S[r.sc].loc;break}draw()}
+  function typedLC(v){if(!LC||!v.trim())return;geocode(v).then(g=>{if(!LC)return;if(g){LC.typed={lat:g.lat,lng:g.lng,tz:g.tz,name:g.name,label:g.name};LC.pk='t';draw()}else toast('Place not found. Try "Town, State".')})}
+
+  // ---------- suggestions
+  let SG={key:null,groups:[]},sugList=[];const sgOpen={};
+  const locCh=m=>{let n=0;for(const d in m.days){let last=null;for(const r of m.days[d].rows){if(r.t!=='STRIP'||!S[r.sc]||!S[r.sc].loc)continue;const l=S[r.sc].loc;if(last!=null&&l!==last)n++;last=l}}return n};
+  const maxLen=m=>Math.max(0,...Object.values(m.days).map(x=>x.len));
+  const sumCD=m=>Object.values(m.castDays||{}).reduce((a,x)=>a+x,0);
+  const span=m=>{let n=0;for(const d in m.days)for(const c in m.days[d].cast){const x=m.days[d].cast[c];n+=Math.max(0,x.out-x.call)}return n};
+  function build(){const base=JSON.parse(dataSnap());const bm=metrics(base);const b={loc:locCh(bm),max:maxLen(bm),cd:sumCD(bm),span:span(bm),mis:misfits(bm)};
+    const G={bal:[],loc:[],cd:[],span:[],light:[]};
+    const consider=(st,mv)=>{const m=metrics(st);const nf=m.res.filter(r=>!bm.res.some(q=>q.text===r.text));
+      // never offered: a new failure of anything but an Avoid rule
+      if(nf.some(r=>{const q=RULES.find(u=>ruleText(u)===r.text);return !q||q.must!==false}))return;
+      const mis=misfits(m);const newMis=mis.filter(x=>!b.mis.includes(x));
+      const lc=locCh(m),mx=maxLen(m),cd=sumCD(m),sp=span(m);const fx=effects(bm,m,mv,nf);
+      const push=(g,gain,head)=>G[g].push(Object.assign({gain,head,fx,side:fx.length},mv));
+      if(b.mis.length-mis.length>0&&!newMis.length){const fixed=b.mis.filter(x=>!mis.includes(x));push('light',fixed.length*100-fx.length,`puts Sc ${fixed.join(', ')} inside ${fixed.length>1?'their':'its'} light`)}
+      if(newMis.length)return;                       // no other idea may push a real-light scene out of its light
+      if(mv.to!==mv.from){
+        if(b.max-mx>=15&&lc<=b.loc)push('bal',b.max-mx,`longest day ${dur(b.max-mx)} shorter`);
+        if(b.cd-cd>=1){const who=Object.keys(bm.castDays).filter(c=>(bm.castDays[c]||0)>(m.castDays[c]||0)).map(c=>CAST[c]?castName(CAST[c].ch):'#'+c);push('cd',(b.cd-cd)*100-fx.length,`${listAnd(who)} work${who.length===1?'s':''} one day fewer`)}}
+      if(b.loc-lc>=1&&mx<=Math.max(b.max,P.maxDay*60))push('loc',(b.loc-lc)*100-fx.length,`${b.loc-lc} fewer location change${b.loc-lc===1?'':'s'}`);
+      if(mv.to===mv.from&&b.span-sp>=30&&lc<=b.loc)push('span',b.span-sp,`cast on set ${dur(b.span-sp)} less in total`)};
+    const ks=Object.keys(base.BOARD).map(Number).sort((a,c)=>a-c);let n=0;const CAP=900;
+    for(const from of ks){const rows=base.BOARD[from];const strips=rows.map((r,i)=>[r,i]).filter(([r])=>r.t==='STRIP'&&!r.pt);
+      for(const [r,i] of strips){
+        for(const to of ks){if(to===from||n>=CAP)continue;n++;const st=clone(base);const [x]=st.BOARD[from].splice(i,1);const R=st.BOARD[to];const w=R.findIndex(q=>q.t==='WRAP');R.splice(w<0?R.length:w,0,x);consider(st,{sc:String(r.sc),from,to})}
+        for(const [r2,j] of strips){if(r2===r||n>=CAP)continue;for(const aft of [0,1]){if((aft?j+1:j)===i||(aft?j+1:j)===i+1)continue;n++;const st=clone(base);const R=st.BOARD[from];const [x]=R.splice(i,1);const k=R.findIndex(q=>q.t==='STRIP'&&String(q.sc)===String(r2.sc)&&!q.pt);R.splice(k+aft,0,x);consider(st,{sc:String(r.sc),from,to:from,ref:String(r2.sc),aft})}}}}
+    const top=(a)=>{a.sort((x,y)=>y.gain-x.gain||x.side-y.side);const seen=new Set(),out=[];for(const x of a){const k=x.sc+'>'+x.to+(x.ref||'')+x.aft;if(seen.has(x.sc)||seen.has(k))continue;seen.add(x.sc);out.push(x);if(out.length>=3)break}return out};
+    return [['Light',top(G.light)],['Balance days',top(G.bal)],['Fewer location changes',top(G.loc)],['Fewer cast work days',top(G.cd)],['Shorter cast days',top(G.span)]]}
+  function effects(bm,m,mv,nf){const fx=[];const ds=[...new Set([mv.from,mv.to])];
+    for(const d of ds){const a=bm.days[d],c=m.days[d];if(a&&c&&a.len!==c.len)fx.push(`Day ${d} runs <s>${hm(a.len)}</s> → <b>${hm(c.len)}</b>, ${dur(Math.abs(c.len-a.len))} ${c.len>a.len?'longer':'shorter'}${c.len>P.maxDay*60?' <b class="bad">over the limit</b>':''}`)}
+    for(const k in CAST)for(const d of ds){const p=(bm.days[d]||{cast:{}}).cast[k],q=(m.days[d]||{cast:{}}).cast[k];
+      if(p&&q&&(p.call!==q.call||p.out!==q.out))fx.push(`${e(castName(CAST[k].ch))}'s Day ${d}: ${clock(p.call)} – ${clock(p.out)} → <b>${clock(q.call)} – ${clock(q.out)}</b>`);else if(!p&&q)fx.push(`${e(castName(CAST[k].ch))} now works Day ${d}`);else if(p&&!q)fx.push(`${e(castName(CAST[k].ch))} no longer works Day ${d}`)}
+    for(const r of nf)fx.push(`<b class="bad">Goes against:</b> ${e(r.text)}`);for(const r of bm.res.filter(r=>!m.res.some(q=>q.text===r.text)))fx.push(`<b class="good">Now passes:</b> ${e(r.text)}`);
+    return fx}
+  function sugHTML(E){const key=dataSnap();if(SG.key!==key){let g=[];try{g=build()}catch(x){console.error(x);g=[]}SG={key:dataSnap(),groups:g}}
+    sugList=[];const G=SG.groups.filter(x=>x[1].length);
+    if(!G.length)return `<div class="hempty">Nothing to suggest.</div>`;
+    return G.map(([name,list])=>`<details class="sugg" ${sgOpen[name]?'open':''} ontoggle="GroveSun.tog('${name}',this.open)"><summary>${name}<b>${list.length}</b></summary>${list.map(x=>{const i=sugList.push(x)-1;
+      const what=x.to!==x.from?`Move Sc ${e(x.sc)} from Day ${x.from} to Day ${x.to}`:`Day ${x.from}: shoot Sc ${e(x.sc)} ${x.aft?'after':'before'} Sc ${e(x.ref)}`;
+      return `<div class="sugc"><div class="sugh"><b>${what}</b> · ${x.head}</div>${x.fx.length?`<div class="sugsub">Also changes</div><ul>${x.fx.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+       <div class="sugb"><button class="btn sm" onclick="GroveSun.sug(${i},true)">Preview as a scenario</button><button class="btn sm or" onclick="GroveSun.sug(${i},false)">Apply</button></div></div>`}).join('')}</details>`).join('')}
+  function place(sc,ref,aft){const d=dayOf(BOARD,sc);if(!d||dayOf(BOARD,ref)!==d)return;const R=BOARD[d];const i=R.findIndex(r=>r.t==='STRIP'&&r.sc==sc);const [x]=R.splice(i,1);const k=R.findIndex(r=>r.t==='STRIP'&&r.sc==ref);R.splice(k+(aft?1:0),0,x)}
+  function sug(i,asScn){const x=sugList[i];if(!x)return;if(asScn&&!SCN)newScenario();
+    if(x.to!==x.from)moveTo(x.sc,x.to,'last');else{place(x.sc,x.ref,x.aft);render()}
+    if(asScn){schTab='Board';scnOpen=true;render()}else toast('Done. ⌘Z undoes it.')}
+
+  // ---------- keyboard shortcuts on the stripboard (Mac keys)
+  const KEYS=[['↑ ↓','Previous or next scene'],['⌥ ↑ ↓','Move the scene up or down'],['⌥ ← →','Move it to the day before or after'],['⇧ ↑ ↓','Add the scene above or below to the selection'],['Return','Edit the scene'],['Delete','Unschedule'],['L','Light'],['⌘ Z · ⇧ ⌘ Z','Undo · Redo'],['Esc','Close'],['?','This list']];
+  function keys(){let o=document.getElementById('sunov');if(o&&o.dataset.k){close();return}close();o=document.createElement('div');o.id='sunov';o.className='sunov';o.dataset.k=1;o.onmousedown=ev=>{if(ev.target===o)close()};
+    o.innerHTML=`<div class="sunbox keys" role="dialog" aria-label="Keyboard shortcuts"><div class="sunhd"><h2>Keyboard shortcuts</h2><button class="x" aria-label="Close" onclick="GroveSun.close()">✕</button></div><table class="suntb"><tbody>${KEYS.map(([k,t])=>`<tr><td><b>${k}</b></td><td>${t}</td></tr>`).join('')}</tbody></table></div>`;document.body.appendChild(o)}
+  const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)};
+  const order=()=>{const o=[];for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b))for(const r of BOARD[d])if(r.t==='STRIP'&&!o.includes(String(r.sc)))o.push(String(r.sc));return o};
+  const show=sc=>requestAnimationFrame(()=>{const el=document.querySelector(`tr.strip[data-sc="${CSS.escape(String(sc))}"]`);if(el)el.scrollIntoView({block:'nearest'})});
+  function nudge(sc,dir){const d=dayOf(BOARD,sc);if(!d)return;const R=BOARD[d];const i=R.findIndex(r=>r.t==='STRIP'&&r.sc==sc);const lo=Math.max(1,R.findIndex(r=>r.t!=='DAY')),w=R.findIndex(r=>r.t==='WRAP'),hi=(w<0?R.length:w)-1;
+    const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b),n=ks[ks.indexOf(d)+dir];const j=i+dir;
+    if(j<lo||j>hi||(R[j]&&(R[j].t==='PREP'||R[j].t==='DAY'))){if(n==null)return;const [x]=R.splice(i,1);const T=BOARD[n];if(dir>0){const p=T.findIndex(r=>r.t==='STRIP');const q=T.findIndex(r=>r.t==='WRAP');T.splice(p>=0?p:(q<0?T.length:q),0,x)}else{const q=T.findIndex(r=>r.t==='WRAP');T.splice(q<0?T.length:q,0,x)}}
+    else{const [x]=R.splice(i,1);R.splice(j,0,x)}
+    render();show(sc)}
+  function toDay(list,dir){const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b);const d=dayOf(BOARD,list[0]);const n=d?ks[ks.indexOf(d)+dir]:(dir>0?ks[0]:null);if(n==null)return;
+    if(list.length>1)moveMany(list,n,'last');else moveTo(list[0],n,'last');render();show(list[0])}
+  document.addEventListener('keydown',ev=>{
+    if(ev.key==='Escape'&&document.getElementById('sunov')){close();return}
+    if(typeof PROD==='undefined'||!PROD||page!=='Schedule'||schTab!=='Board'||typing()||ev.metaKey||ev.ctrlKey)return;
+    if(document.getElementById('sunov')||document.querySelector('.wrap').hidden)return;
+    const k=ev.key;const done=()=>{ev.preventDefault();ev.stopPropagation()};
+    if(k==='?'){done();keys();return}
+    if((k==='l'||k==='L')&&!ev.altKey){done();open();return}
+    const O=order();if(!O.length)return;const cur=selSc!=null?String(selSc):(MSEL.length?String(MSEL.at(-1)):null);const many=MSEL.length?MSEL.map(String):null;
+    if(k==='ArrowDown'||k==='ArrowUp'){const dir=k==='ArrowDown'?1:-1;
+      if(ev.altKey){if(cur&&!many){done();nudge(cur,dir)}return}
+      const i=cur?O.indexOf(cur):-1;const nx=i<0?O[dir>0?0:O.length-1]:O[i+dir];if(nx==null){done();return}done();
+      if(ev.shiftKey){if(!MSEL.length&&cur)MSEL.push(cur);if(!MSEL.includes(nx))MSEL.push(nx);msAnchor=nx;selSc=null;render()}
+      else{MSEL=[];pick(nx)}
+      show(nx);return}
+    if((k==='ArrowLeft'||k==='ArrowRight')&&ev.altKey&&(cur||many)){done();toDay(many||[cur],k==='ArrowRight'?1:-1);return}
+    if(k==='Enter'&&cur&&!many){const f=document.querySelector('#pp .pbody input:not([type=checkbox]), #pp .pbody textarea');if(f){done();f.focus();f.select()}return}
+    if((k==='Backspace'||k==='Delete')&&cur&&!many&&dayOf(BOARD,cur)){done();moveToBone(cur);toast('Unscheduled. ⌘Z undoes it.')}
+  },true);
+
+  // ---------- hooks: look places up after each draw; a location's light follows its address
+  {const _r=render;render=function(){_r();try{resolve();if(LC)draw()}catch(x){}}}
+  const css=document.createElement('style');css.textContent=`
+  .schx{margin-left:auto;display:flex;gap:6px;align-items:center;padding-bottom:4px}
+  .schtabs button{white-space:nowrap}.schtabs .schx button{border:1px solid #111;background:#fff;font-size:12px;font-weight:700;padding:4px 10px;margin:0;border-bottom:1px solid #111}
+  .sunov{position:fixed;inset:0;background:rgba(17,17,17,.55);z-index:900;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
+  .sunbox{background:#fff;color:#111;width:min(880px,100%);border-top:6px solid #bd5103;padding:18px 22px 22px;font-size:13px}.sunbox.keys{width:min(440px,100%)}
+  .sunhd{display:flex;align-items:center;justify-content:space-between}.sunhd h2{font-family:"EB Garamond",serif;font-size:26px;margin:0}.sunhd .x{border:0;background:none;font-size:18px;cursor:pointer;color:#111}
+  .sunin{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 14px}.sunin label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.sunin input,.sunin select{font:inherit;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;border:1px solid #bdb5a6;padding:5px 7px;color:#111;background:#fff}.sunin input::placeholder{color:#111;opacity:1;font-style:italic}
+  .sunnow{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;background:#f3ead9;border-left:5px solid #bd5103;padding:9px 12px;margin-bottom:12px}.sunnow b{font-size:15px}
+  .sunband{position:relative;height:30px;background:#15161c;border:1px solid #111}.sunband i{position:absolute;top:0;bottom:0}.sunband u{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:#d92d20;outline:1px solid #fff}
+  .sunax{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin:3px 0 12px}
+  .sunkv{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#d9d2c4;border:1px solid #d9d2c4;margin-bottom:14px}.sunkv div{background:#fff;padding:8px 10px;display:flex;flex-direction:column;gap:3px}.sunkv span{font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.sunkv b{font-size:15px}
+  .suntb{width:100%;border-collapse:collapse;margin-bottom:14px}.suntb th{text-align:left;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;background:#3c4650;color:#fff;padding:5px 9px}.suntb td{padding:6px 9px;border-bottom:1px solid #e6dfd1;white-space:nowrap}.suntb td:last-child{white-space:normal}.suntb td i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border:1px solid #111}
+  .sunmo{margin-bottom:0}.sunmo td:nth-child(2),.sunmo td:nth-child(4){text-align:right;width:90px}
+  .sugg{margin-bottom:14px}.sugg summary{cursor:pointer;font-family:"EB Garamond",serif;font-size:21px;font-weight:600;padding:4px 0 8px;color:#111}.sugg summary b{font-family:Lato,sans-serif;font-size:11px;background:#bd5103;color:#fff;padding:1px 7px;margin-left:8px;vertical-align:3px}
+  @media(max-width:760px){.sunkv{grid-template-columns:repeat(3,1fr)}}
+  @media print{.sunov,.schx{display:none!important}}`;document.head.appendChild(css);
+
+  window.GroveSun={tog:(n,o)=>{sgOpen[n]=o},tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
+})();
