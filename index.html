@@ -547,14 +547,14 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 <script>
 // ===== SETUP (production defaults) =====
 let P={format:'Digital',sound:'Sync',overlap:2.0,takes:{Digital:5,Film:3},roll:{Sync:2,MOS:1.5},
- blockDef:15,camMin:15,lightLv:{'Natural light':{first:15,adj:2},'Minimal lighting':{first:30,adj:7.5},'Full lighting':{first:45,adj:15}},blockLv:{Simple:10,Moderate:20,Complex:30},takesN:3,resetMin:2,screenPerPage:1,thumbMin:120,setupMin:{'Full lighting':25,'Touch-up':15,'Available light':8},shotMin:15,pageMin:20,first:25,more:15,lightT:{'Touch-up':{first:12,more:8},'Available light':{first:5,more:3}},adjust:5,reframe:8,reh:{Static:5,Movement:10,Complex:20},through:15,
+ dv:2,blockDef:15,camMin:8,lightLv:{'Natural light':{first:15,adj:2},'Minimal lighting':{first:30,adj:7},'Full lighting':{first:45,adj:12}},blockLv:{Simple:10,Moderate:20,Complex:30},takesN:3,resetMin:1,screenPerPage:1,thumbMin:120,setupMin:{'Full lighting':25,'Touch-up':15,'Available light':8},shotMin:15,pageMin:20,first:25,more:15,lightT:{'Touch-up':{first:12,more:8},'Available light':{first:5,more:3}},adjust:5,reframe:8,reh:{Static:5,Movement:10,Complex:20},through:15,
  reset:{Normal:1,Wardrobe:5,'Wet-down':12,'SFX / stunt':10},
  pace:{'A · Rehearsed':0.67,'B · Simple':0.80,'C · Moving':0.83,'D · Standard':1.00,'E · Demanding':1.33},
  run:{'0.75x Balanced':0.75,'1x Standard':1,'1.25x Long':1.25,'1.5x Very long':1.5,'2x Extended':2},
  crewPresets:{Veteran:0.75,Seasoned:0.85,Standard:1.00,Green:1.20},crew:1.00,crewName:'Standard',
  rig:{'Dolly (Track)':30,'Doorway Dolly':15,'Slider':10,'Gimbal':15,'Steadicam':15,'Easy Rig':5,'Jib':30,'Crane':45,'Car Mount':45,'Hostess Tray':45,'Drone':20,'Handheld / Shoulder':5},
  elem:{Stunts:30,Intimacy:30,'Special effects':30,Vehicles:30,Animals:30,Minors:15},
- rows:{PREP:60,MOVE:30,MEAL:30,RESET:30,WRAP:30,NOTE:0},maxDay:12,meal:6,turnCrew:10,turnCast:12,prep:45,release:10};
+ rows:{PREP:60,MOVE:30,MEAL:45,RESET:30,WRAP:30,NOTE:0},maxDay:12,meal:6,turnCrew:10,turnCast:12,prep:45,release:10};
 let CAST={1:{ch:'NORA',actor:'R. Vance'},2:{ch:'THEO',actor:'J. Ortiz'},3:{ch:'ANA',actor:'M. Lee',off:[1]}};
 let DAYS={1:{date:'Saturday Jan 16',call:420,sunset:1012,crew:null},2:{date:'Sunday Jan 17',call:420,sunset:1013,crew:null}};
 const SDCATS=[['Day Players','#fa5252'],['Background','#2f9e44'],['Stunts','#f08c00'],['Props','#7048e8'],['Wardrobe','#0c8599'],['Makeup & hair','#c2255c'],['Set dressing','#8a6d3b'],['Vehicles','#e64980'],['Animals','#5c940d'],['Special effects','#1971c2'],['Visual effects','#12b886'],['Sound & music','#a0522d'],['Special equipment','#495057'],['Production notes','#868e96'],['Intimacy','#9c36b5'],['Minors','#e8590c'],['Safety / NYU level','#c92a2a'],['Permit / insurance','#364fc7'],['Light / weather','#e0a800']];
@@ -1330,7 +1330,7 @@ let UNDO=[],REDO=[],curSnap=null,undoBusy=false;
 const dataSnap=()=>JSON.stringify({P,CAST,DAYS,S,SCRIPTS,BOARD,BONE,RULES,SC,ECATS,EL,LOCS,SEQ});
 function resetUndo(){UNDO=[];REDO=[];curSnap=dataSnap();urBtns()}
 function recordUndo(){if(undoBusy)return;const now=dataSnap();if(curSnap&&now!==curSnap){UNDO.push(curSnap);if(UNDO.length>150)UNDO.shift();REDO=[]}curSnap=now;urBtns()}
-function setData(o){P=Object.assign(clone(BASEP),o.P);CAST=o.CAST;DAYS=o.DAYS;S={};for(const k in o.S)S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS;BOARD=o.BOARD;BONE=o.BONE;RULES=o.RULES;SC=o.SC;ECATS=o.ECATS;EL=o.EL;LOCS=o.LOCS;SEQ=seqFix(o.SEQ);applyCats();for(const k in SUGC)delete SUGC[k];elMerges=null;
+function setData(o){P=Object.assign(clone(BASEP),o.P);upP(o.P);CAST=o.CAST;DAYS=o.DAYS;S={};for(const k in o.S)S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS;BOARD=o.BOARD;BONE=o.BONE;RULES=o.RULES;SC=o.SC;ECATS=o.ECATS;EL=o.EL;LOCS=o.LOCS;SEQ=seqFix(o.SEQ);applyCats();for(const k in SUGC)delete SUGC[k];elMerges=null;
  if(selSc&&!S[selSc])selSc=null;if(elSel&&!EL[elSel])elSel=null;if(selDay&&!DAYS[selDay])selDay=null;selB=null}
 function undo(){if(!UNDO.length){toast('Nothing to undo');return}const prev=UNDO.pop();REDO.push(dataSnap());undoBusy=true;setData(JSON.parse(prev));curSnap=prev;render();undoBusy=false;urBtns();toast('Undone')}
 function redo(){if(!REDO.length){toast('Nothing to redo');return}const nx=REDO.pop();UNDO.push(dataSnap());undoBusy=true;setData(JSON.parse(nx));curSnap=nx;render();undoBusy=false;urBtns();toast('Redone')}
@@ -1907,6 +1907,10 @@ function sendBB(){const p=bbPackage();modal(`<h2>Send to Budget &amp; Books</h2>
 
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
+// Dec 8 defaults (later setups 8 min camera + 2 / 7 / 12 min lighting, 1 min reset, 45 min meal): a production saved
+// before them moves each value still sitting at its old default; anything she typed herself is left alone
+function upP(o){if(!o||o.dv>=2){P.dv=2;return}const L=P.lightLv||{},m=L['Minimal lighting'],f=L['Full lighting'];
+ if(P.camMin===15)P.camMin=8;if(m&&m.adj===7.5)m.adj=7;if(f&&f.adj===15)f.adj=12;if(P.resetMin===2)P.resetMin=1;if(P.rows&&P.rows.MEAL===30)P.rows.MEAL=45;P.dv=2}
 // ---- Sequencer (shot list, lighting key, timing, day shooting order, scene totals)
 function seqDefault(){return {
  t:{fmt:'Digital',sound:'Sync',cams:1,fps:24,mag:400,tkFilm:3,tkDig:5,rollMOS:1.5,rollSync:2,reload:5,play:2,blank:60,
@@ -2241,7 +2245,7 @@ const LSget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('This browser is out of space for saving');return false}};
 const freshDay=()=>[{t:'DAY'},{t:'PREP',label:'Crew call → first shot'},{t:'MEAL',label:'MEAL'},{t:'WRAP',label:'Last shot → wrap'},{t:'END'}];
 function emptyState(){return {ECATS:defaultCats(),EL:{},LOCS:{},v:1,P:clone(BASEP),CAST:{},DAYS:{1:{date:'',call:420,sunset:1020,crew:null}},S:{},SCRIPTS:{},BOARD:{1:freshDay()},BONE:[],RULES:[],SC:clone(SC_DEFAULT),SEQ:seqDefault(),sd:null}}
-function loadState(o){P=Object.assign(clone(BASEP),o.P||{});CAST=o.CAST||{};DAYS=o.DAYS||{};S={};for(const k in (o.S||{}))S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS||{};BOARD=o.BOARD||{};BONE=o.BONE||[];RULES=o.RULES||[];SC=o.SC||clone(SC_DEFAULT);ECATS=o.ECATS||defaultCats();EL=o.EL||{};LOCS=o.LOCS||{};SEQ=seqFix(o.SEQ);seqSel=null;applyCats();window._elAdopt=migrateEls(!!(o.EL&&Object.keys(o.EL).length));elSel=null;elMerges=null;
+function loadState(o){P=Object.assign(clone(BASEP),o.P||{});upP(o.P);CAST=o.CAST||{};DAYS=o.DAYS||{};S={};for(const k in (o.S||{}))S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS||{};BOARD=o.BOARD||{};BONE=o.BONE||[];RULES=o.RULES||[];SC=o.SC||clone(SC_DEFAULT);ECATS=o.ECATS||defaultCats();EL=o.EL||{};LOCS=o.LOCS||{};SEQ=seqFix(o.SEQ);seqSel=null;applyCats();window._elAdopt=migrateEls(!!(o.EL&&Object.keys(o.EL).length));elSel=null;elMerges=null;
  selSc=null;selDay=null;selB=null;sdSel=null;scSel=[];for(const k in SUGC)delete SUGC[k]}
 const list=()=>LSget('bb.list',[]);
 function touchList(){const L=list().filter(x=>x.id!==PROD.id);L.unshift({id:PROD.id,title:PROD.title,updated:PROD.updated,sd:PROD.sd?(PROD.sd.title||'')+(PROD.sd.draft?' ('+PROD.sd.draft+')':''):''});LSset('bb.list',L)}
