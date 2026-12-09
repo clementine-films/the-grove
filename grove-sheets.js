@@ -47,8 +47,8 @@
   // ---------- crew on the sheet: two columns of groups, arranged in Sheet Layout (L.cw = {left:[group], right:[group], ppl:{personId|roleIndex: group}, staff: name}).
   // Call sheet only: People and the budget keep their own departments. Production stays top left, Camera top right.
   const STAFF='~staff',STAFF_RE=/^(key )?(2nd|second)( 2nd| second)? (ad|assistant director)$|production assistant|^(key |set |office )?pa$/i;
-  const LEFT0=['PRODUCTION',STAFF,'WARDROBE','HAIR & MAKEUP','ART DEPARTMENT','PROPS','SET DRESSING','LOCATIONS','TRANSPORTATION','CATERING & CRAFTY'],RIGHT0=['CAMERA','ELECTRIC','GRIP','SOUND','STUNTS','VFX','POST'];
-  const cgName=(L,g)=>g===STAFF?(String((L.cw||{}).staff||'').trim()||'DIRECTION / PRODUCTION STAFF'):g;
+  const LEFT0=['PRODUCTION',STAFF,'WARDROBE','HAIR & MAKEUP','SET DRESSING','LOCATIONS','TRANSPORTATION','CATERING & CRAFTY'],RIGHT0=['CAMERA','ELECTRIC','GRIP','SOUND','ART DEPARTMENT','PROPS','STUNTS','VFX','POST'];
+  const cgName=(L,g)=>g===STAFF?(String((L.cw||{}).staff||'').trim()||'PRODUCTION STAFF'):g;
   const cgDef=x=>x.dept==='PRODUCTION'&&STAFF_RE.test(String(x.title||'').trim())?STAFF:x.dept;
   function crewCols(L,ents){const C=L.cw||{};const by={};ents.forEach(x=>{const g=(C.ppl||{})[x.key]||cgDef(x);(by[g]=by[g]||[]).push(x)});
     const left=(C.left||[]).slice(),right=(C.right||[]).slice();const has=g=>left.includes(g)||right.includes(g);
