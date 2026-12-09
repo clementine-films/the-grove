@@ -44,6 +44,16 @@
     const after=F.slice(ci+1).filter(k=>ABOVE.includes(k));if(!after.length)return F;
     const rest=F.filter(k=>!after.includes(k));rest.splice(rest.indexOf('cast'),0,...after);return rest}
   function putLay(L){const h=H();if(h&&canEdit())h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:L})}
+  // ---------- crew on the sheet: two columns of groups, arranged in Sheet Layout (L.cw = {left:[group], right:[group], ppl:{personId|roleIndex: group}, staff: name}).
+  // Call sheet only: People and the budget keep their own departments. Production stays top left, Camera top right.
+  const STAFF='~staff',STAFF_RE=/^(key )?(2nd|second)( 2nd| second)? (ad|assistant director)$|production assistant|^(key |set |office )?pa$/i;
+  const LEFT0=['PRODUCTION',STAFF,'WARDROBE','HAIR & MAKEUP','ART DEPARTMENT','PROPS','SET DRESSING','LOCATIONS','TRANSPORTATION','CATERING & CRAFTY'],RIGHT0=['CAMERA','ELECTRIC','GRIP','SOUND','STUNTS','VFX','POST'];
+  const cgName=(L,g)=>g===STAFF?(String((L.cw||{}).staff||'').trim()||'DIRECTION / PRODUCTION STAFF'):g;
+  const cgDef=x=>x.dept==='PRODUCTION'&&STAFF_RE.test(String(x.title||'').trim())?STAFF:x.dept;
+  function crewCols(L,ents){const C=L.cw||{};const by={};ents.forEach(x=>{const g=(C.ppl||{})[x.key]||cgDef(x);(by[g]=by[g]||[]).push(x)});
+    const left=(C.left||[]).slice(),right=(C.right||[]).slice();const has=g=>left.includes(g)||right.includes(g);
+    LEFT0.forEach(g=>{if(!has(g))left.push(g)});RIGHT0.forEach(g=>{if(!has(g))right.push(g)});Object.keys(by).forEach(g=>{if(!has(g))left.push(g)});
+    return {left,right,by}}
   const secOn=(L,k,t)=>{const s=(L.secs||{})[k];if(!s||!s.on)return true;return !!s.on[t]};
   const secTitle=(L,k)=>((L.secs||{})[k]||{}).title||(L.txt&&L.txt[k]?L.txt[k].title:L.img&&L.img[k]?L.img[k].title:SEC[k])||'';
   // a single day's own labels (cs~D.lab: section key → title, 's:'+strip id → label) over the every-day layout
@@ -132,12 +142,11 @@
         if(M.bg.length)o+=S_('dpbg',`<table class="cx-t">${TH(['Qty','Description','Scene(s)','Call','Report To','Remarks'])}<tbody>${M.bg.map(y=>`<tr><td>${tbd(y.qty)}</td><td>${tbd(y.desc)}</td><td>${tbd(y.scs)}</td><td><b>${clk(y.call)}</b></td><td>${rep(M,y.rep)}</td><td>${e(y.rem||'')}</td></tr>`).join('')}</tbody></table>`).replace(e(secTitle(L,'dpbg')).toUpperCase(),'BACKGROUND');
         return o},
       crew(){const on=M.crew.filter(y=>!y.off);if(!on.length)return '';const ph=!!(L.phones||{})[t];const mine=crewS?new Set(x.depts):new Set();
-        const order=GP()?GP().deptOrder():[];const by={};on.forEach(y=>y.depts.forEach((dp,i)=>{(by[dp]=by[dp]||[]).push({y,title:y.titles[i]||''})}));
-        const lines=[];order.concat(Object.keys(by).filter(k=>!order.includes(k))).filter(dp=>by[dp]).forEach(dp=>{lines.push({hd:dp});by[dp].forEach(r=>lines.push({r,dp}))});
-        // two balanced columns (a department heading never ends a column)
-        let cut=Math.ceil(lines.length/2);while(cut<lines.length&&lines[cut-1]&&lines[cut-1].hd)cut++;if(lines.length<=6)cut=lines.length;
-        const col=ls=>`<table class="cx-t cx-crew">${TH(['Title','Name'].concat(ph?['Phone']:[]).concat(['Call']))}<tbody>${ls.map(l=>l.hd?`<tr class="cx-dh"><td colspan="${ph?4:3}">${e(l.hd)}</td></tr>`:`<tr class="${!master&&(mine.has(l.dp)||l.r.y.id===pid)?'cx-hi':''}"><td>${e(l.r.title)}</td><td>${e(l.r.y.name)}</td>${ph?`<td>${e(phoneOf(l.r.y.id))}</td>`:''}<td><b>${clk(l.r.y.call)}</b>${l.r.y.wrapE!=null&&!master?'':''}</td></tr>`).join('')}</tbody></table>`;
-        return S_('crew',`<div class="cx-cols">${col(lines.slice(0,cut))}${cut<lines.length?col(lines.slice(cut)):'<div></div>'}</div>`,`Total Crew ${on.length}`)},
+        const ents=[];on.forEach(y=>y.depts.forEach((dp,i)=>ents.push({y,title:y.titles[i]||'',dept:dp,key:y.id+'|'+i})));const CC=crewCols(L,ents);
+        const side=list=>{const ls=[];list.filter(g=>CC.by[g]).forEach(g=>{ls.push({hd:cgName(L,g)});CC.by[g].forEach(r=>ls.push({r,dp:r.dept}))});return ls};
+        const col=ls=>`<table class="cx-t cx-crew">${TH(['Title','Name'].concat(ph?['Phone']:[]).concat(['Call']))}<tbody>${ls.map(l=>l.hd?`<tr class="cx-dh"><td colspan="${ph?4:3}">${e(l.hd)}</td></tr>`:`<tr class="${!master&&(mine.has(l.dp)||l.r.y.id===pid)?'cx-hi':''}"><td>${e(l.r.title)}</td><td>${e(l.r.y.name)}</td>${ph?`<td>${e(phoneOf(l.r.y.id))}</td>`:''}<td><b>${clk(l.r.y.call)}</b></td></tr>`).join('')}</tbody></table>`;
+        const A=side(CC.left),B=side(CC.right);
+        return S_('crew',`<div class="cx-cols">${A.length?col(A):'<div></div>'}${B.length?col(B):'<div></div>'}</div>`,`Total Crew ${on.length}`)},
       el(){let L2=elements(M);if(cast){const mine=new Set((x.scs||[]).map(s=>String(s).split(' ')[0]));L2=L2.filter(r=>/wardrobe|costume|makeup|hair/i.test(r.cat)&&r.scs.some(s=>mine.has(String(s).split(' ')[0])))}
         if(!L2.length)return '';const md=crewS?x.depts:[];
         // department of each item, in People's print order; categories with no department keep their own name
@@ -319,6 +328,10 @@
   .sl-side{flex:0 0 370px;display:flex;flex-direction:column;gap:12px}
   .sl-card{background:#fff;border:1px solid #ddd6c9;padding:12px 14px}
   .sl-card h3{font:900 11.5px Lato,sans-serif;letter-spacing:.04em;margin:0 0 8px;color:#111}
+  .sl-cw{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.sl-cc{display:flex;flex-direction:column;gap:6px;min-height:120px;padding-bottom:30px}
+  .sl-cg{border:1.5px solid #111;background:#fff;padding:0 0 6px;font:11.5px Lato,sans-serif;color:#111}.sl-cg.ov{box-shadow:0 -3px 0 #bd5103}.sl-cgh{display:flex;align-items:center;gap:6px;background:#111;color:#fff;padding:5px 7px;cursor:grab}.sl-cgh i{font-style:normal;font-weight:900;letter-spacing:-2px}.sl-cgh b{font-weight:900;font-size:11px;letter-spacing:.04em}.sl-cp{margin-left:6px;margin-right:6px}
+  .sl-card .sl-cg input.sl-cgn{flex:1;min-width:0;width:auto;height:auto;box-sizing:border-box;font:900 11px Lato,sans-serif!important;letter-spacing:.04em;border:0;background:#fff;color:#111;padding:2px 4px!important;margin:0;text-transform:uppercase}
+  .sl-cp{margin-top:4px;padding:3px 5px;background:#f6ece3;cursor:grab;font-weight:700;line-height:1.3}.sl-cp span{font-weight:400}
   .sl-card label{display:block;font:900 10.5px Lato,sans-serif;letter-spacing:.04em;margin:8px 0 3px;color:#111}
   .sl-card input:not([type]),.sl-card input[type=text],.sl-card textarea,.sl-card select{width:100%;box-sizing:border-box;border:1.5px solid #c9c0b0;padding:5px 7px;font:400 12.5px Lato,sans-serif;color:#111;background:#fff}
   .sl-tabs{display:flex;border-bottom:2px solid #111;margin:2px 0 0}.sl-tabs button{flex:1;font:900 12px Lato,sans-serif;padding:8px 6px;border:0;background:none;color:#111;cursor:pointer;white-space:nowrap}.sl-tabs button.on{background:#111;color:#fff}
@@ -391,6 +404,12 @@
       <div class="sl-note" style="display:flex;gap:8px;align-items:center"><span style="width:40px;height:16px;background:${e(L.theme)}"></span>Bars and titles<span style="width:40px;height:16px;background:${tint(L.theme,0.86)};border:1px solid #d8cfc0;margin-left:6px"></span>Light blocks</div>
       <label>HIGHLIGHT · A PERSON'S OWN ROWS</label><div style="display:flex;gap:8px;align-items:center">${['#fff1a8','#d9ecd0','#d6e6f5','#f3d9e6'].map(c=>`<button class="sl-sw ${String(L.hi||'').toLowerCase()===c?'on':''}" ${dis} style="background:${c}" aria-label="Highlight ${c}" onclick="GroveSheets.set('hi',${a(c)})"></button>`).join('')}<input type="text" ${dis} style="width:96px" value="${e(String(L.hi||'').toUpperCase())}" aria-label="Highlight hex" onchange="GroveSheets.hiHex(this.value)"></div></div>`;
     h+=`<div class="sl-card"><h3>WATERMARK</h3><div class="sl-seg">${[['none','None'],['can','Closed can'],['name','Clementine Films']].map(([k,l])=>`<button class="${(L.wm||'none')===k?'on':''}" ${dis} onclick="GroveSheets.set('wm','${k}')">${l}</button>`).join('')}</div></div>`;
+    {const ents=[],seen=new Set();(GP()?GP().crewRoles():[]).forEach(x=>{const key=x.p.id+'|'+x.i;if(seen.has(key))return;seen.add(key);ents.push({key,title:x.r.title||'',dept:x.r.dept||'OTHER',name:GP().nameOf(x.p)||'Unnamed'})});
+      const CC=crewCols(L,ents);const blk=(g,sd)=>`<div class="sl-cg" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.stopPropagation();GroveSheets.cwDrop(event,'${sd}',${a(g)})">
+          <div class="sl-cgh" ${ed?`draggable="true" ondragstart="GroveSheets.cwDrag(event,'g',${a(g)})"`:''}><i aria-hidden="true">⋮⋮</i>${g===STAFF?`<input type="text" class="sl-cgn" ${dis} value="${e(cgName(L,g))}" aria-label="Group name" onchange="GroveSheets.cwName(this.value)">`:`<b>${e(g)}</b>`}</div>
+          ${(CC.by[g]||[]).map(x=>`<div class="sl-cp" ${ed?`draggable="true" ondragstart="event.stopPropagation();GroveSheets.cwDrag(event,'p',${a(x.key)})"`:''}>${e(x.title||'—')} <span>${e(x.name)}</span></div>`).join('')}</div>`;
+      const colH=(list,sd,lab)=>`<div class="sl-cc" ondragover="event.preventDefault()" ondrop="GroveSheets.cwDrop(event,'${sd}',null)"><div class="sl-h">${lab}</div>${list.filter(g=>CC.by[g]||g===STAFF).map(g=>blk(g,sd)).join('')}</div>`;
+      h+=`<div class="sl-card"><h3>CREW</h3><div class="sl-cw">${colH(CC.left,'left','LEFT')}${colH(CC.right,'right','RIGHT')}</div>${ed&&L.cw?`<button class="sl-a" style="background:none;border:0;padding:0;margin-top:10px;cursor:pointer;font:inherit" onclick="GroveSheets.cwReset(this)">Reset</button>`:''}</div>`}
     h+=`<div class="sl-card"><h3>HEADER</h3><label>COMPANY LINE</label><input type="text" ${dis} value="${e(L.company)}" placeholder="e.g. Clementine Films" onchange="GroveSheets.set('company',this.value)">
       <label>PROGRAM LINE</label><input type="text" ${dis} value="${e(L.program)}" placeholder="e.g. NYU Tisch Grad Film" onchange="GroveSheets.set('program',this.value)">
       <label>PRODUCTION OFFICE / SAFETY CONTACTS</label><textarea ${dis} rows="5" placeholder="One per line, e.g. Campus Safety: 212.998.2222" onchange="GroveSheets.set('office',this.value)">${e(L.office)}</textarea>
@@ -414,7 +433,7 @@
     h+=`<div class="sl-card"><button class="btn" ${dis} onclick="GroveSheets.saveDef(this)">Use this layout for my new productions</button></div>`;
     // one tab at a time instead of one long column: what's on the sheet, its times and travel, its header, its look
     const cards=h.split('<div class="sl-card">').slice(1).map(c=>'<div class="sl-card">'+c);const by=t=>cards.filter(c=>t.some(x=>c.startsWith(`<div class="sl-card"><h3>${x}</h3>`)));
-    const TABS={Sections:by(['SECTIONS']),'Time strip':by(['TIME STRIP']),Header:by(['HEADER']),Style:by(['THEME COLOR','WATERMARK']).concat(cards.slice(-1))};if(!TABS[slTab])slTab='Sections';
+    const TABS={Sections:by(['SECTIONS']),Crew:by(['CREW']),'Time strip':by(['TIME STRIP']),Header:by(['HEADER']),Style:by(['THEME COLOR','WATERMARK']).concat(cards.slice(-1))};if(!TABS[slTab])slTab='Sections';
     return by(['PREVIEWING']).join('')+`<div class="sl-tabs">${Object.keys(TABS).map(t=>`<button class="${t===slTab?'on':''}" onclick="GroveSheets.tab(${a(t)})">${t}</button>`).join('')}</div>`+TABS[slTab].join('')}
   function pageHTML(){addCss();const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(pv.d))pv.d=ks[0];
     let M=null;try{M=GC().model(pv.d)}catch(x){console.error(x)}const L=lay();
@@ -554,6 +573,16 @@
       Promise.resolve(GroveData.setPersonal('_defaults',Object.assign({},base,{cslay:L}))).then(()=>{if(btn){btn.textContent='Saved for your new productions';btn.disabled=true}})},
     seedNew(h){try{const D=GroveData.getPersonal&&GroveData.getPersonal('_defaults');if(D&&D.cslay&&h&&!h.get('cslay'))h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:D.cslay})}catch(x){}}};
   api.tab=t=>{slTab=t;render()};
+  // crew columns: drag a group to reorder it or move it across; drag a person onto another group
+  let cwD=null;
+  api.cwDrag=(ev,kind,id)=>{cwD={kind,id};try{ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',id)}catch(x){}};
+  api.cwDrop=(ev,side,before)=>{if(ev)ev.preventDefault();const d=cwD;cwD=null;if(!d)return;
+    upd(L=>{const ents=[];(GP()?GP().crewRoles():[]).forEach(x=>ents.push({key:x.p.id+'|'+x.i,title:x.r.title||'',dept:x.r.dept||'OTHER'}));const CC=crewCols(L,ents);const C=L.cw=Object.assign({},L.cw||{});C.left=CC.left;C.right=CC.right;
+      if(d.kind==='p'){if(!before)return;const x=ents.find(z=>z.key===d.id);if(!x)return;C.ppl=Object.assign({},C.ppl||{});if(cgDef(x)===before)delete C.ppl[d.id];else C.ppl[d.id]=before;return}
+      if(d.id===before)return;C.left=C.left.filter(g=>g!==d.id);C.right=C.right.filter(g=>g!==d.id);const T=C[side];const at=before?T.indexOf(before):-1;T.splice(at<0?T.length:at,0,d.id)})};
+  api.cwName=v=>upd(L=>{L.cw=Object.assign({},L.cw||{},{staff:String(v||'').trim().toUpperCase()})});
+  api.cwReset=b=>{if(b&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm reset';return}upd(L=>{delete L.cw})};
+  api.crewCols=crewCols;
   window.GroveSheets=api;
 
   // ---------- page hook
