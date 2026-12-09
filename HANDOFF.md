@@ -1705,3 +1705,7 @@ No new screens with open design questions: build straight from this.
 
 ## Dec 9 (4:16 AM) — Stage pages + Hub: MERGED and LIVE (board-v1796812000) on her "push it live". `hub-lanes` = main.
 - GitHub Pages deployment for the push finished successfully. Not looked at on the live site from the workspace (github.io is not reachable from there): ask her to confirm, and to say whether the Budget & Books count (15 on the sample) is what she wants on the button.
+
+## Dec 9 (4:26–4:35 AM) — Development page light bar: four groups, strip colors. BUILT and LIVE (board-v1796813000).
+- **Her decision:** on the Development stage page only (the Schedule is not touched), the DAY / NIGHT bar becomes four groups: DAWN (Dawn, Sunrise) · DAY (Morning, Day, Afternoon, Late Afternoon) · SUNSET (Sunset, Golden / Magic Hour, Dusk) · NIGHT (Evening, Night). A group with no scenes does not show. Colors (her ask) come from the production's own Strip Colors: the EXT color of Dawn, Day, Sunset and Night (`SC.cell['EXT|…']`), with a fallback when a production has none. shell.js `devArt` (`grp`, `LG`).
+- Tested on the sample (Dawn 1 · Day 8 · Sunset 2 · Night 3) and blank (no bar), page opened twice, left and re-entered, refreshed; 760 and 1440 wide; no page errors. Not re-run: the full control test (nothing else changed).

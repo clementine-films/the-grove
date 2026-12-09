@@ -155,7 +155,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 .sp-f{padding:14px 16px;border-right:1px solid #111;border-bottom:1px solid #111}.sp-f:nth-child(4){border-right:0}
 .sp-f b{display:block;font:600 40px/1 "EB Garamond",serif}.sp-f span,.sp-split span,.sp-col h6{font:900 10.5px Lato,sans-serif;letter-spacing:.1em}
 .sp-split{grid-column:span 2;padding:14px 16px;border-right:1px solid #111}.sp-split+.sp-split{border-right:0}
-.sp-split>span{display:flex;justify-content:space-between}.sp-sb{display:flex;height:18px;border:1.5px solid #111;margin:8px 0 2px}.sp-sb u{display:block;background:#111}
+.sp-split>span{display:flex;justify-content:space-between}.sp-sb{display:flex;height:18px;border:1.5px solid #111;margin:8px 0 2px}.sp-sb u{display:block;background:#111}.sp-sb u+u{border-left:1.5px solid #111}.sp-lg em{font-style:normal;display:inline-flex;align-items:center;gap:5px}.sp-lg i{width:9px;height:9px;border:1.5px solid #111;box-sizing:border-box;display:inline-block}
 .sp-brk3{grid-column:span 4;display:grid;grid-template-columns:1fr 1.15fr;border-top:1px solid #111}.sp-brk3.sp-one{grid-template-columns:1fr}
 .sp-col{padding:12px 16px 14px;border-right:1px solid #111;min-width:0}.sp-col:last-child{border-right:0}
 .sp-col h6{margin:0 0 6px}.sp-col p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:2.5px 0;font-size:12.5px;font-weight:700}.sp-col p span{font-weight:400;white-space:nowrap}
@@ -333,13 +333,16 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     let L=by(d=>d.s.loc),lw='LOCATIONS';if(!L.length){L=by(d=>d.s.set);lw='SETS'}
     const ch=cast.map(c=>[c.s.ch||c.s.actor||('Cast '+c.k),S.filter(d=>(d.s.cast||[]).map(String).includes(String(c.k))).length]).sort((a,b)=>b[1]-a[1]);
     const int=S.filter(d=>/^INT$/i.test(d.s.ie||'')).length,ext=S.filter(d=>d.s.ie&&!/^INT$/i.test(d.s.ie)).length;
-    const night=S.filter(d=>/NIGHT|EVENING/i.test(d.s.dn||'')).length,day=S.filter(d=>d.s.dn&&!/NIGHT|EVENING/i.test(d.s.dn)).length;
+    // light, in the four groups that change how a scene is scheduled (short windows broken out)
+    const grp=x=>/DAWN|SUNRISE/i.test(x)?0:/SUNSET|MAGIC|GOLDEN|DUSK/i.test(x)?2:/NIGHT|EVENING/i.test(x)?3:1;const SCc=((recD('sched')||{}).SC||{}).cell||{};const LG=[['DAWN','#f9d3e0'],['DAY','#ffe599'],['SUNSET','#f6b26b'],['NIGHT','#a9c4e6']].map(([n,c])=>({n,c:(SCc['EXT|'+n]||{}).bg||c,v:0}));
+    S.forEach(d=>{if(d.s.dn)LG[grp(d.s.dn)].v++});const lg=LG.filter(g=>g.v),lt=lg.reduce((n,g)=>n+g.v,0);
+    const light=lt?`<div class="sp-split"><span class="sp-lg">${lg.map(g=>`<em><i style="background:${g.c}"></i>${g.n} ${g.v}</em>`).join('')}</span><div class="sp-sb">${lg.map(g=>`<u style="width:${(g.v/lt*100).toFixed(1)}%;background:${g.c}"></u>`).join('')}</div></div>`:'<div class="sp-split"></div>';
     const split=(a,an,b,bn)=>a+b?`<div class="sp-split"><span>${an} ${a}<em style="font-style:normal">${bn} ${b}</em></span><div class="sp-sb"><u style="width:${(a/(a+b)*100).toFixed(1)}%"></u></div></div>`:'<div class="sp-split"></div>';
     const col=(h,rows,more)=>`<div class="sp-col"><h6>${h}</h6>${rows.map(([a,b])=>`<p>${e(a)}<span>${e(b)}</span></p>`).join('')}${more>0?`<p><span>and ${more} more</span></p>`:''}</div>`;
     const cols=[ch.length?col('CHARACTERS',ch.slice(0,6).map(([n,c])=>[n,pl(c,'scene')]),ch.length-6):'',L.length?col(lw,L.slice(0,6).map(([n,o])=>[n,`${pl(o.n,'scene')} · ${f8(o.e)}`]),L.length-6):''].filter(Boolean);
     return `<div class="sp-dev">${sd&&sd.title?`<div class="sp-tp"><b>${e(sd.title)}</b>${sd.draft?`<i>${e(sd.draft)}</i>`:''}</div>`:''}
       <div class="sp-brk"><div class="sp-f"><b>${f8(pg)}</b><span>PAGES</span></div><div class="sp-f"><b>${S.length}</b><span>SCENES</span></div><div class="sp-f"><b>${cast.length}</b><span>CHARACTERS</span></div><div class="sp-f"><b>${L.length}</b><span>${lw}</span></div>
-      ${split(int,'INT',ext,'EXT')}${split(day,'DAY',night,'NIGHT')}${cols.length?`<div class="sp-brk3 ${cols.length===1?'sp-one':''}">${cols.join('')}</div>`:''}</div></div>`}
+      ${split(int,'INT',ext,'EXT')}${light}${cols.length?`<div class="sp-brk3 ${cols.length===1?'sp-one':''}">${cols.join('')}</div>`:''}</div></div>`}
   // Pre-Production: the stripboard in miniature (unscheduled strips, then each shoot day filling up)
   function preArt(){const S=scenes();if(!S.length)return '';const B=(recD('board')||{}).BOARD||{};const SC=((recD('sched')||{}).SC||{}).cell||{};const by={};S.forEach(d=>by[String(d.k)]=d);
     const strip=d=>{const s=d.s,c=SC[`${s.ie}|${s.dn}`]||SC[`Other|${s.dn}`]||{};const dn=/^DAY$/i.test(s.dn||'')?'D':/^NIGHT$/i.test(s.dn||'')?'N':(s.dn||'');
