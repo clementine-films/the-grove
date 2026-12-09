@@ -240,7 +240,7 @@
     if(window.GroveCast){const D=n=>dayIso(t0,n);const R=(round,o)=>Object.assign({round,out:'',choice:'',aud:'',cb:'',on:D(-34)},o||{});
       const C=(id,name,rk,st,o,pv)=>Object.assign({id:'cand~'+id,name,roles:[rk],st:{[rk]:st},links:{},days:{}},o||{},{priv:pv||null});
       const hs=n=>({head:'drive.google.com/sample/'+n+'-headshot',reel:'vimeo.com/sample/'+n});
-      GroveCast.seed(h,{cfg:{dates:{bd:D(-45),post:D(-43),aud:D(-27),cb:D(-20),offer:D(-15),reh:D(-8)},
+      GroveCast.seed(h,{cfg:{dates:{bd:D(-45),post:D(-43),aud:D(-27),cb:D(-20),offer:D(-15),reh:D(-8)},cal:{aud:true,cb:true,reh:true},
           proj:{format:'Short film · NYU graduate',genre:'Drama',union:'SAG-AFTRA Student Film Agreement',logline:'After six years away, June comes home to help her father sell the family orchard, and decides to keep it.',place:'Warwick, NY',pay:'Deferred · travel and meals provided · copy of the film',how:'Headshot, résumé and reel link to casting@orchardhours.example',by:D(-36)},
           roles:{'c:1':{size:'Lead',gender:'Female',age:'28 – 35',desc:'Left the orchard six years ago and has not been back. Guarded, practical, funnier than she lets on.',sides:'3, 10'},
             'c:2':{size:'Lead',gender:'Male',age:'60 – 70',desc:'June’s father. Has run the orchard alone since she left. Says little and means all of it.',sides:'3'},
@@ -253,7 +253,8 @@
           C('s20','Harold Brenner','c:2',R(4,{choice:1,aud:'y',cb:'y'}),{union:'SAG-AFTRA Member',home:'Park Slope, BK',links:hs('harold'),pid:'pp~c2',offer:{on:D(-18),terms:'Deferred · Student Film Agreement'}},{cell:'(646) 555-0188'}),
           C('s21','Frank Doyle','c:2',R(2,{choice:2,aud:'y',cb:'m'}),{union:'Non-Union',home:'Yonkers, NY',links:hs('frank')},{cell:'(914) 555-0127'}),
           C('s30','Luz Cardenas','c:3',R(4,{choice:1,aud:'y',cb:'y'}),{union:'Non-Union',home:'Corona, Queens',links:Object.assign(hs('luz'),{res:'drive.google.com/sample/luz-resume',tape:'drive.google.com/sample/marisol-sc5'}),days:{2:'free',5:'free'},pid:'pp~c3',info:{conf:'Saturday market job, mornings only'}},{cell:'(347) 555-0102',email:'luz.cardenas@example.com',notes:'Took the adjustment right away: second read was drier, funnier.'}),
-          C('s31','Inés Valdez','c:3',R(2,{choice:2,aud:'y',cb:'y'}),{union:'SAG-AFTRA Eligible',home:'Jersey City, NJ',links:hs('ines'),days:{2:'free',5:'free'}},{cell:'(201) 555-0164'}),
+          C('s31','Inés Valdez','c:3',R(2,{choice:2,aud:'y',cb:'y'}),{union:'SAG-AFTRA Eligible',home:'Jersey City, NJ',links:hs('ines'),days:{2:'free',5:'free'},form:{on:D(-28),got:D(-27),wait:4}},{cell:'(201) 555-0164',
+            form:{at:now-27*864e5,n:'Orchard Hours_Audition Form_Inés Valdez.pdf',vals:{d1:'Inés Valdez',d2:'(201) 555-0164',d3:'ines.valdez@example.com',d4:'SAG-AFTRA eligible',d6:'Out of town the weekend after the shoot',d7:'Fluent Spanish, drives stick',d8:'Yes',d9:'No'}}}),
           C('s32','Camila Rojas','c:3',R(2,{choice:3,aud:'m',cb:'m'}),{union:'Non-Union',home:'Philadelphia, PA',hire:'Travels',links:{head:'drive.google.com/sample/camila-headshot',tape:'drive.google.com/sample/camila-sc5'},days:{2:'free',5:'no'}},{cell:'(215) 555-0133'}),
           Object.assign(C('s33','Dani Soto','c:3',R(1,{aud:'n'}),{union:'Non-Union',home:'Bushwick, BK',links:{head:'drive.google.com/sample/dani-headshot'}}),{roles:['c:3','d:Regular'],st:{'c:3':R(1,{aud:'n'}),'d:Regular':R(1,{aud:'m'})}}),
           C('s34','Marta Peña','c:3',R(0,{on:D(-31)}),{union:'SAG-AFTRA Member',home:'Astoria, Queens',links:hs('marta')}),

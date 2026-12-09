@@ -172,6 +172,7 @@
         if(rg)rg.addOptionToPage(safe(op)||('o'+k),pg,{x,y:y-11,width:10,height:10,borderWidth:0.75,borderColor:K,backgroundColor:L.rgb(1,1,1)});
         else{const cb=F.createCheckBox(nm+'_'+k);cb.addToPage(pg,{x,y:y-11,width:10,height:10,borderWidth:0.75,borderColor:K,backgroundColor:L.rgb(1,1,1)})}
         pg.drawText(safe(op),{x:x+15,y:y-9.5,size:9,font,color:K});x+=tw});
+      if(rg&&val){try{const v=safe(val);if(opts.map(op=>safe(op)).includes(v))rg.select(v)}catch(e){}}
       y-=22}
     doc.getPages().forEach((p,i,a)=>{if(o.mark!==false){const t='Clementine Films';p.drawText(t,{x:W-M-ital.widthOfTextAtSize(t,9.5),y:26,size:9.5,font:ital,color:O})}if(a.length>1)p.drawText(`${i+1} of ${a.length}`,{x:M,y:26,size:7.5,font,color:K})});
     doc.setTitle(safe((o.head||'')+' '+(o.title||'')));doc.setSubject('grove-info|'+(o.kind||'')+'|'+(o.pid||''));F.updateFieldAppearances(font);return doc.save({updateFieldAppearances:false})}

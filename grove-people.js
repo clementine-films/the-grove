@@ -188,6 +188,7 @@
       <div class="gp-f" style="margin-top:8px"><label>Driving</label>${sl('drives',p.drives,DRIVE)}</div></div>`;
     // notes + sizes
     h+=`<div class="gp-sec">${f('Notes (dietary, allergies)',`<textarea ${dis} rows="2" oninput="GrovePeople.set('${id}','notes',this.value)" onchange="GrovePeople.set('${id}','notes',this.value,1)">${esc(p.notes||'')}</textarea>`)}</div>`;
+    if(p.kind!=='crew')h+=`<div class="gp-sec"><div class="gp-g">${f('Conflicts in the shoot window',`<input ${dis} value="${esc(p.conf||'')}" onchange="GrovePeople.set('${id}','conf',this.value,1)">`)}${f('Special skills',`<input ${dis} value="${esc(p.skills||'')}" onchange="GrovePeople.set('${id}','skills',this.value,1)">`)}</div></div>`;
     if(p.kind!=='crew'){const s=p.sizes||{};const sum=SIZES.filter(([k])=>s[k]).map(([k,l])=>l+' '+s[k]).join(' · ');
       h+=`<div class="gp-sec"><details class="gp-sz" ${window._gpSz===id?'open':''} ontoggle="window._gpSz=this.open?'${id}':null"><summary>Sizes ${window._gpSz===id?'▾':'▸'} <span style="font-weight:700;margin-left:6px">${esc(sum)}</span></summary><div class="gp-g">${SIZES.map(([k,l])=>f(l,`<input ${dis} value="${esc(s[k]||'')}" onchange="GrovePeople.set('${id}','size.${k}',this.value,1)">`)).join('')}</div></details></div>`}
     // on this production

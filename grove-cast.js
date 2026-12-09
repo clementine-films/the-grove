@@ -1,11 +1,15 @@
 /* The Grove · People · Casting (agreed with Arsh Dec 8, canvas 53–56 + 54a, 54b, 55a–55c).
    Roles come from the script: Cast (the Schedule's cast list), Day Players (the Day Players tags) and Background
    (scene background counts and tags, plus roles added here). Only people being met are listed.
-     castcfg     (area people) {dates:{bd,post,aud,cb,offer,reh}, proj:{…breakdown}, roles:{rk:{size,gender,age,desc,req,sides,need}}, extra:[{rk,name}]}
+     castcfg     (area people) {dates:{bd,post,aud,cb,offer,reh}, cal:{k: on the Calendar}, cnt:{k: weeks before Day 1}, proj:{…breakdown}, roles:{rk:{size,gender,age,desc,req,sides,need}}, extra:[{rk,name}]}
      cand~<id>   {name, roles:[rk], st:{rk:{round 0–4, out '', choice, aud, cb, on}}, union, home, hire, links:{head,res,reel,tape},
-                  days:{day:'free'|'no'}, minor, info:{conf,skills,bg}, offer:{on,terms}, pid (the Roster person once Confirmed)}
+                  days:{day:'free'|'no'}, minor, info:{conf,skills,bg}, offer:{on,terms}, pid (the Roster person once Confirmed),
+                  form:{on sent, got returned, wait answers to review}}  the audition form (Info Forms' Audition list)
                  a background person: {bg:true, roles:[rk], name, home, days, bst 'Reached out'|'Confirmed'|'Passed', minor}
-     sens cand~<id> (k contact)  {cell, email, agent, notes}   private notes and contact stay with production staff
+     sens cand~<id> (k contact)  {cell, email, agent, notes, gName, gCell, sizes{}, form:{at, vals, n}}   private notes, contact
+                  and the returned audition form's answers stay with production staff
+   A date with cnt is counted from Day 1 and moves with it until a date is typed over it. Ticked dates and every session
+   show on the Schedule's Calendar (calItems).
      cses~<id>   a session {kind 'Self-tapes'|'Auditions'|'Callbacks', date, start, end, slot, place, reader,
                   sl:{key:{c candidate, rk, w partner, inv '', 'Invited', 'Confirmed', in, out, note}}}
    Yes / Maybe / No is kept per round (st[rk].aud, st[rk].cb). The director ranks (Choice 1 · 2 · 3).
@@ -50,7 +54,8 @@
   const put=(t,o)=>{const h=H();if(!h||!canEdit())return false;const d=Object.assign({},o);delete d.id;return h.put(o.id,{t,ar:'people',w:['people'],d})};
   const priv=id=>{const h=H();return (h&&h.sens&&h.sens(id))||{}};
   const putPriv=(id,k,v)=>{const h=H();if(!h||!canContactEdit())return;h.sensPut(id,'contact',Object.assign({},priv(id),{[k]:v}))};
-  function cfg(){const c=get('castcfg')||{};c.dates=c.dates||{};c.proj=c.proj||{};c.roles=c.roles||{};c.extra=c.extra||[];return c}
+  function cfg(){const c=get('castcfg')||{};c.dates=c.dates||{};c.proj=c.proj||{};c.roles=c.roles||{};c.extra=c.extra||[];c.cal=c.cal||{};c.cnt=c.cnt||{};
+    const d1=day1();if(d1)for(const k in c.cnt)if(+c.cnt[k]>0)c.dates[k]=addDays(d1,-7*c.cnt[k]);return c}
   const putCfg=c=>{c.id='castcfg';put('castcfg',c)};
 
   // ---------- the roles, from the script
@@ -102,7 +107,9 @@
   const css=`
   .cs-dates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:4px 16px 16px}
   .cs-dates label>span,.cs-lbl{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-  .cs-dates input{width:100%}
+  .cs-dates input{width:100%}.cs-dates .cs-cal{display:flex;gap:6px;align-items:center;margin-top:7px;font-weight:700;font-size:12.5px;cursor:pointer}.cs-dates .cs-cal input{width:16px;flex:none}.cs-cnt{font-size:12px;margin-top:4px}
+  .cs-pr .fr{display:flex;gap:16px}.cs-pr .ff{flex:1;margin-top:11px;font-size:11px}.cs-pr .ff b{display:block}.cs-pr .ff .l1{display:block;height:24px;border-bottom:1px solid #1a1a1a}.cs-pr .ff .l2{display:block;height:44px;border:1px solid #1a1a1a;margin-top:5px}
+  .cs-pr .ops{display:flex;gap:20px;margin-top:6px;flex-wrap:wrap}.cs-pr .bx{display:inline-block;width:10px;height:10px;border:1px solid #1a1a1a;margin-right:5px;vertical-align:-1px}
   .cs-two{display:flex;gap:18px;align-items:flex-start}.cs-left{flex:none;display:flex;flex-direction:column;gap:8px}.cs-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
   .cs-rc{display:block;width:100%;box-sizing:border-box;text-align:left;padding:11px 14px;border:1px solid #ddd6c9;background:#fff;color:#111;font:inherit;cursor:pointer}
   .cs-rc.on{border:1.5px solid #111;box-shadow:inset 4px 0 0 #bd5103}.cs-rc b{font-size:14px}.cs-rc>span{display:block;margin-top:6px}
@@ -155,7 +162,7 @@
     let h=top(search()+(ed?`<button class="cl-btn o" onclick="GroveCast.newRole()">+ Role</button>`:''));
     const st=R.filter(r=>r.kind!=='bg').map(r=>roleStat(r).n);
     h+=`<div class="cl-sum"><span><b>${R.length}</b>role${R.length===1?'':'s'}</span><span><b>${st.filter(n=>n===4).length}</b>cast</span><span><b>${st.filter(n=>n===3).length}</b>offer out</span><span><b>${st.filter(n=>n===2).length}</b>auditioning</span><span><b>${st.filter(n=>n===1).length}</b>open</span></div>`;
-    h+=grp('dates','Casting dates',d1?'Day 1 is '+wd(d1):'',`<div class="cs-dates">${DATES.map(([k,l])=>`<label><span>${l}${soon(c.dates[k])}</span><input type="date" class="cl-fld" ${dis} value="${e(c.dates[k]||'')}" onchange="GroveCast.date('${k}',this.value)"></label>`).join('')}</div>`,true,
+    h+=grp('dates','Casting dates',d1?'Day 1 is '+wd(d1):'',`<div class="cs-dates">${DATES.map(([k,l])=>`<div><label><span>${l}${soon(c.dates[k])}</span><input type="date" class="cl-fld" ${dis} value="${e(c.dates[k]||'')}" onchange="GroveCast.date('${k}',this.value)"></label><label class="cs-cal"><input type="checkbox" class="cl-ck" ${c.cal[k]?'checked':''} ${dis} onchange="GroveCast.calTick('${k}',this.checked)">Calendar</label>${c.cnt[k]&&d1?`<div class="cs-cnt">${c.cnt[k]} week${c.cnt[k]===1?'':'s'} before Day 1</div>`:''}</div>`).join('')}</div>`,true,
       ed&&d1?`<button class="cl-btn s" onclick="event.preventDefault();GroveCast.rule()">6 · 5 · 4 · 3 · 2 · 1 weeks before Day 1</button>`:'');
     const W=[50,0,190,110,90,70,190,170],HD=['ID','Character','Scenes','Works','Meeting','Yes','Status','Cast'];
     const m=r=>!ql||(r.name+' '+forRole(r.rk).concat(bgFor(r.rk)).map(x=>x.name).join(' ')).toLowerCase().includes(ql);
@@ -219,6 +226,8 @@
     let info=`<label class="full"><span>Conflicts in the shoot window</span><input ${dis} value="${e((c.info||{}).conf||'')}" onchange="GroveCast.info('${id}','conf',this.value)"></label><label class="full"><span>Special skills</span><input ${dis} value="${e((c.info||{}).skills||'')}" onchange="GroveCast.info('${id}','skills',this.value)"></label>
       <label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" style="width:16px" ${dis} ${(c.info||{}).bg?'checked':''} onchange="GroveCast.info('${id}','bg',this.checked)"><b>Willing to do background</b></label>
       <label class="full" style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="cl-ck" style="width:16px" ${dis} ${c.minor?'checked':''} onchange="GroveCast.cset('${id}','minor',this.checked)"><b>Under 18</b></label>`;
+    const fm=c.form||{};const kept=!!pv.form;let GI=window.GroveInfo;
+    if(GI)info=`<div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${fm.wait?`<button class="cl-btn s o" onclick="GroveInfo.review('${id}')">Review ${fm.wait} answer${fm.wait===1?'':'s'}</button>`:kept?`<button class="cl-btn s" onclick="GroveInfo.review('${id}')">Answers</button>`:''}<button class="cl-btn s" onclick="GroveInfo.pdf('${id}',1)">PDF</button>${ed?`<button class="cl-btn s" onclick="GroveInfo.upload('${id}')">${GI.busy(id)?'Reading…':'Upload filled PDF'}</button>`:''}${fm.on||fm.got?`<span style="margin-left:auto">${[fm.on?'Sent '+e(md(fm.on)):'',fm.got?'Returned '+e(md(fm.got)):''].filter(Boolean).join(' · ')}</span>`:''}</div>`+info;
     if(c.pid&&s.round===4)info+=`<div class="full"><button class="cl-a" onclick="GroveShell.tool('people','Info Forms')">Info Forms</button></div>`;
     return `<div class="clp"><div class="hd"><input class="nm" aria-label="Name" ${dis} value="${e(c.name||'')}" placeholder="Name" onchange="GroveCast.cset('${id}','name',this.value)"><button class="cl-btn" aria-label="Close" onclick="GroveCast.pick(null)">✕</button></div>
       <div style="font-weight:700;margin-top:-10px">${e(roleLabel(r))}${s.out?` · ${s.out}`:''}</div>
@@ -231,7 +240,7 @@
       ${sec('ses','Sessions',sesRows||'<div class="full">Not in a session yet.</div>',true)}
       ${cc?`<details ${open.get('p:notes')===false?'':'open'} ontoggle="GroveCast.tog('p:notes',this.open)"><summary><span class="car">▸</span> Private notes</summary><textarea rows="4" ${ce?'':'disabled'} aria-label="Private notes" onchange="GroveCast.pset('${id}','notes',this.value)">${e(pv.notes||'')}</textarea></details>`:''}
       ${sec('offer','Offer',offer,s.round===3)}
-      ${sec('info','Info form',info,false)}
+      ${sec('info','Info form',info,!!(c.form||{}).wait)}
       ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveCast.out('${id}','${K}','Passed')">${s.out==='Passed'?'Passed ✓':'Passed'}</button><button class="cl-btn" onclick="GroveCast.out('${id}','${K}','Released')">${s.out==='Released'?'Released ✓':'Released'}</button><button class="cl-btn" style="margin-left:auto" onclick="GroveCast.cdel('${id}',this)">Delete</button></div>`:''}</div>`}
 
   // ---------- 55 Sessions
@@ -251,7 +260,7 @@
       ${f(tape?'Where the tape goes':'Place',`<input ${dis} value="${e(s.place||'')}" placeholder="${tape?'Link in the invite':'Room · address, or a video call link'}" onchange="GroveCast.sset('${s.id}','place',this.value)">`,0,true)}
       ${tape?'':f('Reader',`<input ${dis} list="csReaders" value="${e(s.reader||'')}" onchange="GroveCast.sset('${s.id}','reader',this.value)"><datalist id="csReaders">${crew.map(p=>`<option value="${e(p.name)}">`).join('')}</datalist>`,150)}
       ${ed?`<button class="cl-btn" style="margin-left:auto" onclick="GroveCast.sdel('${s.id}',this)">Delete session</button>`:''}</div>`;
-    const NP=notPlaced(s);const cb=s.kind==='Callbacks';const key=cb?'cb':'aud';
+    const NP=notPlaced(s);const cb=s.kind==='Callbacks';const key=cb?'cb':'aud';const n=slotKeys(s).filter(k=>(s.sl||{})[k]&&s.sl[k].c).length;
     const castNow=roles().filter(r=>r.kind!=='bg').map(r=>({r,p:rosterOf(r),st:roleStat(r)})).filter(x=>x.st.n===4&&x.p);
     const partnerOpts=(x)=>`<option value="">with…</option>`+cands().filter(c=>!c.bg&&c.id!==x.c).flatMap(c=>(c.roles||[]).filter(rk=>!stOf(c,rk).out&&rk!==x.rk).map(rk=>({id:c.id,rk,n:c.name,r:roleOf(rk)}))).filter(o=>o.r).map(o=>`<option value="${e(o.id+'|'+o.rk)}" ${x.w===o.id?'selected':''}>${e(o.n)} · ${e(o.r.name)}</option>`).join('')
       +castNow.filter(o=>o.r.rk!==x.rk&&!cands().some(c=>c.pid===o.p.id)).map(o=>`<option value="${e(o.p.id+'|'+o.r.rk)}" ${x.w===o.p.id?'selected':''}>${e(o.st.who)} · ${e(o.r.name)}</option>`).join('');
@@ -266,11 +275,10 @@
       return `<tr><td><b>${t!=null?fmtT(t):''}</b></td><td><span class="cs-lk" onclick="GroveCast.pick('${x.c}','${qk(x.rk)}')"><b>${e(c.name)}</b></span>${cb?` · ${e(r.name)}`+(ed?`<br><select class="cs-in" aria-label="Scene partner" style="margin-top:4px" onchange="GroveCast.pair('${s.id}','${k}',this.value)">${partnerOpts(x)}</select>`:x.w?'<br>with '+e(whoName(x.w))+(wr?' · '+e(wr.name):''):''):''}</td>${cb?'':`<td>${e(r.name)}</td>`}<td>${sidesOf(x.rk)}</td><td>${inv}</td><td>${io('in')}</td><td>${io('out')}</td>
         ${cb?`<td><input class="cs-in" aria-label="Note on the pair" placeholder="Note on the pair" ${dis} value="${e(x.note||'')}" onchange="GroveCast.slot('${s.id}','${k}','note',this.value)"></td>`:''}<td>${res}</td><td>${ed?`<button class="cs-x" aria-label="Take out of the slot" onclick="GroveCast.unplace('${s.id}','${k}')">×</button>`:''}</td></tr>`}).join('');
     const tapeAdd=tape&&ed?`<tr><td colspan="7" style="padding:5px 10px"><select class="cs-in" aria-label="Add a candidate" style="border-style:dashed;border-color:#111;max-width:300px" onchange="GroveCast.place('${s.id}','',this.value)"><option value="">Add a candidate…</option>${NP.map(o=>`<option value="${e(o.c.id+'|'+o.r.rk)}">${e(o.c.name)} · ${e(o.r.name)}</option>`).join('')}</select></td></tr>`:'';
-    const n=slotKeys(s).filter(k=>(s.sl||{})[k]&&s.sl[k].c).length;
     const W=tape?[0,130,80,130,60,150,30]:cb?[78,0,64,122,84,84,160,146,30]:[78,0,120,70,122,88,88,146,30];
     const HD=tape?['Actor','Role','Sides','Invite','In','','']:cb?['Time','Actor','Sides','Invite','In','Out','Pair','','']:['Time','Actor','Role','Sides','Invite','In','Out','',''];
     const slots=grp('slots',tape?'Tapes':'Slots',tape?String(n):`${n} of ${slotKeys(s).length}`,tbl(W,HD,rows+tapeAdd,0,'cs-tight'),true,
-      `<button class="cl-btn s" onclick="event.preventDefault();GroveCast.invite('${s.id}')">Copy invite</button><button class="cl-btn s" onclick="event.preventDefault();GroveCast.print(['room','sign'])">Print</button>`);
+      `<button class="cl-btn s" onclick="event.preventDefault();GroveCast.invite('${s.id}')">Copy invite</button>${n&&window.GroveInfo?`<button class="cl-btn s" onclick="event.preventDefault();GroveCast.forms('${s.id}')">Audition forms</button>`:''}<button class="cl-btn s" onclick="event.preventDefault();GroveCast.print(['room','sign'])">Print</button>`);
     const tray=NP.length?`<div class="cs-tray"><b style="font-size:14px;margin-right:6px">Not placed</b>${NP.map(o=>`<button type="button" ${dis} onclick="GroveCast.place('${s.id}','',${e(JSON.stringify(o.c.id+'|'+o.r.rk))})">${e(o.c.name)} · ${e(o.r.name)}</button>`).join('')}</div>`:'';
     return top()+`<div class="cs-two">${left}<div class="cs-right" style="gap:10px">${setup}${slots}${tray}</div></div>`}
 
@@ -343,13 +351,23 @@
     const rows=slotKeys(s).map(k=>{const x=(s.sl||{})[k]||{};const c=x.c?get(x.c):null;const r=x.rk?roleOf(x.rk):null;const w=x.w?whoName(x.w):'';const sd=x.rk?(cfg().roles[x.rk]||{}).sides:'';
       return `<tr><td><b>${slotT(k)!=null?fmtT(slotT(k)):''}</b></td><td>${c?`<b>${e(c.name)}</b>`:''}${w?'<br>with '+e(w):''}</td><td>${r?e(r.name):''}</td><td>${sd?'Sc '+e(sd):''}</td><td>${e(x.in&&x.in!=='y'?x.in:'')}</td><td>${e(x.out||'')}</td><td></td><td>${e(x.note||'')}</td></tr>`}).join('');
     return GroveLook.page(th,GroveLook.head(th,'Room Schedule',sesHead(s)+(s.reader?'<br>Reader '+e(s.reader):''))+`<table><colgroup><col style="width:10%"><col style="width:24%"><col style="width:13%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col></colgroup><thead><tr><th>Time</th><th>Actor</th><th>Role</th><th>Sides</th><th>In</th><th>Out</th><th>Callback</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`)}
+  // blank audition forms, one per person in the session (Info Forms' Audition list)
+  function prForm(th){const s=get(selS)||sessions()[0]||{};let qs=[];try{qs=GroveInfo.audQs()}catch(x){}const n=Math.max(1,slotKeys(s).filter(k=>(s.sl||{})[k]&&s.sl[k].c).length);
+    let body='',sc=null,row=[];const flush=()=>{if(row.length){body+=`<div class="fr">${row.join('')}${row.length===1?'<div class="ff"></div>':''}</div>`;row=[]}};
+    for(const q of qs){if(['Page break','Section note','Agreement terms'].includes(q.t))continue;if((q.sec||'')!==sc){flush();sc=q.sec||'';if(sc)body+=`<div class="bar" style="margin-top:14px">${e(sc.toUpperCase())}</div>`}
+      const lab=`<b>${e(q.f)}${q.req?' *':''}</b>`;
+      if(q.t==='Long text'){flush();body+=`<div class="ff">${lab}<i class="l2"></i></div>`}
+      else if(['Yes/No','Choose one','Choose any'].includes(q.t)){flush();const o=q.t==='Yes/No'?['Yes','No']:String(q.opt||'').split(';').map(x=>x.trim()).filter(Boolean);body+=`<div class="ff">${lab}<span class="ops">${o.map(x=>`<span><i class="bx"></i>${e(x)}</span>`).join('')}</span></div>`}
+      else{row.push(`<div class="ff">${lab}<i class="l1"></i></div>`);if(row.length===2)flush()}}
+    flush();return Array(n).fill(GroveLook.page(th,GroveLook.head(th,'Audition Form',sesHead(s))+body)).join('')}
   function prBd(th){return GroveLook.page(th,GroveLook.head(th,'Casting Breakdown','')+bdText(true).map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join(''))}
   function prList(th){const R=roles();const r=R.find(x=>x.rk===selRole)||R[0];if(!r)return '';const cc=canContact();
     if(r.kind==='bg'){const L=bgFor(r.rk);return GroveLook.page(th,GroveLook.head(th,'Background · '+nice(r.name),`<b>${e(daysLabel(r.days))}</b>${r.scs.length?'<br>Sc '+e(r.scs.join(', ')):''}${r.need?'<br>Needed '+r.need:''}`)+`<table><thead><tr><th>Name</th>${cc?'<th>Cell</th>':''}<th>Home base</th><th>Free</th><th>Status</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${e(x.name)}</b>${x.minor?' · Minor':''}</td>${cc?`<td>${e(priv(x.id).cell||'')}</td>`:''}<td>${e(x.home||'')}</td><td>${x.free==='y'?'Free':x.free==='n'?'Conflict':''}</td><td>${e(x.bst||'')}</td></tr>`).join('')}</tbody></table>`)}
     const L=forRole(r.rk).filter(c=>active(c,r.rk)).sort((a,b)=>(+stOf(a,r.rk).choice||9)-(+stOf(b,r.rk).choice||9)||a.name.localeCompare(b.name));const Y={y:'Yes',m:'Maybe',n:'No'};
     return GroveLook.page(th,GroveLook.head(th,'Candidates · '+(r.kind==='cast'?r.id+' · ':'')+nice(r.name),`<b>${e(daysLabel(r.days))}</b>${r.scs.length?'<br>Sc '+e(r.scs.join(', ')):''}`)+`<table><colgroup><col style="width:8%"><col style="width:22%"><col style="width:14%"><col style="width:16%">${cc?'<col style="width:14%">':''}<col><col style="width:9%"><col style="width:9%"></colgroup><thead><tr><th>Choice</th><th>Name</th><th>Union</th><th>Home base</th>${cc?'<th>Cell</th>':''}<th>Round</th><th>Audition</th><th>Callback</th></tr></thead><tbody>${L.map(c=>{const s=stOf(c,r.rk);return `<tr><td>${s.choice||''}</td><td><b>${e(c.name)}</b></td><td>${e(c.union||'')}</td><td>${e(c.home||'')}${c.hire==='Travels'?' · travels':''}</td>${cc?`<td>${e(priv(c.id).cell||'')}</td>`:''}<td>${ROUNDS[s.round]}${roundWhen(c,r.rk)?' · '+e(roundWhen(c,r.rk)):''}</td><td>${Y[s.aud]||''}</td><td>${Y[s.cb]||''}</td></tr>`}).join('')}</tbody></table>`)}
   function printItems(){const s=get(selS)||sessions()[0];const R=roles();const r=R.find(x=>x.rk===selRole)||R[0];const its=[];
-    if(s){const d=mdy(s.date);its.push({k:'room',l:s.kind==='Self-tapes'?'Self-tapes list':'Room schedule',fn:prRoom,foot:'Room Schedule'+(d?'  ·  '+d:''),file:'Room Schedule'},{k:'sign',l:'Sign-in sheet',fn:prSign,foot:'Audition Sign-In'+(d?'  ·  '+d:''),file:'Audition Sign-In'})}
+    if(s){const d=mdy(s.date);its.push({k:'room',l:s.kind==='Self-tapes'?'Self-tapes list':'Room schedule',fn:prRoom,foot:'Room Schedule'+(d?'  ·  '+d:''),file:'Room Schedule'},{k:'sign',l:'Sign-in sheet',fn:prSign,foot:'Audition Sign-In'+(d?'  ·  '+d:''),file:'Audition Sign-In'});
+      if(window.GroveInfo){const m=Math.max(1,slotKeys(s).filter(k=>(s.sl||{})[k]&&s.sl[k].c).length);its.push({k:'form',l:`Audition form · ${m} blank`,fn:prForm,foot:'Audition Form'+(d?'  ·  '+d:''),file:'Audition Form'})}}
     its.push({k:'bd',l:'Breakdown',fn:prBd,foot:'Casting Breakdown',file:'Casting Breakdown'});
     if(r)its.push({k:'list',l:(r.kind==='bg'?'Background list · ':'Candidate list · ')+nice(r.name),fn:prList,foot:'Candidates  ·  '+nice(r.name),file:'Candidates_'+nice(r.name)});return its}
 
@@ -357,10 +375,15 @@
   function cupd(id,fn){const c=get(id);if(!c||!canEdit())return null;fn(c);put('cand',c);return c}
   function setSt(id,rk,patch){return cupd(id,c=>{c.st=c.st||{};c.st[rk]=Object.assign(stOf(c,rk),patch)})}
   // the Roster follows the round: Offer → Offer out, Confirmed → the person on the Roster
+  // what Casting knows goes onto the Roster person: typed fields and accepted audition answers (contact, union, agent,
+  // minor / guardian, sizes, conflicts, skills), so their Cast info form comes prefilled
+  function rosterFill(c,p){const GP=GrovePeople;GP.set(p.id,'name',c.name||'');if(c.union)GP.set(p.id,'union',c.union);if(c.minor)GP.set(p.id,'minor',true);
+    if(c.home&&!(p.start&&(p.start.v||p.start.m==='addr')))GP.set(p.id,'start.v',c.home);
+    const pv=priv(c.id);if(canContactEdit())for(const k of ['cell','email','gName','gCell'])if(pv[k])GP.setC(p.id,k,pv[k]);if(pv.agent)GP.set(p.id,'agent',pv.agent);
+    for(const k in pv.sizes||{})if(pv.sizes[k])GP.set(p.id,'size.'+k,pv.sizes[k]);const i=c.info||{};if(i.conf)GP.set(p.id,'conf',i.conf);if(i.skills)GP.set(p.id,'skills',i.skills)}
+  const PRIVF=['cell','email','agent','gName','gCell'];
   function toRoster(c,rk,round,out){const r=roleOf(rk);if(!r||r.kind==='bg')return;const p=rosterOf(r);if(!p)return;const GP=GrovePeople;
-    if(round===4&&!out){GP.set(p.id,'name',c.name||'');if(c.union)GP.set(p.id,'union',c.union);GP.set(p.id,'book','Confirmed');if(c.minor)GP.set(p.id,'minor',true);
-      if(c.home&&!(p.start&&(p.start.v||p.start.m==='addr')))GP.set(p.id,'start.v',c.home);
-      const pv=priv(c.id);if(canContactEdit()){if(pv.cell)GP.setC(p.id,'cell',pv.cell);if(pv.email)GP.setC(p.id,'email',pv.email)}if(pv.agent)GP.set(p.id,'agent',pv.agent);
+    if(round===4&&!out){rosterFill(c,p);GP.set(p.id,'book','Confirmed');
       const cur=get(c.id);cur.pid=p.id;cur.roles=[rk];cur.st={[rk]:cur.st[rk]};put('cand',cur);
       for(const o of forRole(rk))if(o.id!==c.id&&stOf(o,rk).round===4&&!stOf(o,rk).out)setSt(o.id,rk,{round:3,out:'Released'});
       const h=H();if(h)h.note('people',`${c.name} cast as ${r.name}`);return}
@@ -396,8 +419,24 @@
     view(v){view=v;selC=null;render()},search(v){q=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     flt(v){flt=v;render()},role(k){selRole=uq(k);selC=null;render()},openRole(k){selRole=uq(k);view='Candidates';selC=null;if(GroveBoard.tool()!=='people'||page!=='Casting')GroveShell.tool('people','Casting');else render()},
     pick(id,k){selC=id;if(k)selRole=uq(k);render()},ses(id){selS=id;selC=null;render()},
-    date(k,v){const c=cfg();c.dates[k]=v;putCfg(c);render()},
-    rule(){const d1=day1();if(!d1||!canEdit())return;const c=cfg();DATES.forEach(([k,,w])=>c.dates[k]=addDays(d1,-7*w));putCfg(c);render()},
+    date(k,v){const c=cfg();c.dates[k]=v;delete c.cnt[k];putCfg(c);render()},
+    rule(){const d1=day1();if(!d1||!canEdit())return;const c=cfg();DATES.forEach(([k,,w])=>{c.cnt[k]=w;c.dates[k]=addDays(d1,-7*w)});putCfg(c);render()},
+    calTick(k,on){const c=cfg();if(on)c.cal[k]=true;else delete c.cal[k];putCfg(c);render()},
+    // the Schedule's Calendar: ticked casting dates are deadlines, every session is an event
+    calItems(){const out={dl:[],ses:[]};try{const c=cfg();const N={bd:'Casting breakdown ready',post:'Casting posted',aud:'Auditions',cb:'Callbacks',offer:'Casting offers accepted',reh:'Rehearsal'};
+      for(const [k] of DATES)if(c.cal[k]&&c.dates[k])out.dl.push({k,iso:c.dates[k],name:N[k],cnt:+c.cnt[k]||0});
+      for(const s of sessions())if(s.date)out.ses.push({id:s.id,iso:s.date,kind:s.kind==='Self-tapes'?'Self-tapes due':s.kind,at:s.start!=null?fmtT(s.start):'',time:s.start!=null?fmtT(s.start)+(s.end!=null?' – '+fmtT(s.end):''):'',place:s.kind==='Self-tapes'?'':s.place||''})}catch(x){}return out},
+    goSes(id){selS=id;view='Sessions';selC=null;GroveShell.tool('people','Casting')},goDates(){view='Roles';selC=null;open.set('dates',true);GroveShell.tool('people','Casting')},
+    // the audition form (Info Forms' Audition list) reads and writes the candidate through these
+    fget(id,m){const c=get(id)||{};const pv=priv(id);if(m==='name')return c.name||'';if(PRIVF.includes(m))return pv[m]||'';if(m==='union')return c.union||'';if(m==='minor')return c.minor?'Yes':'No';if(m==='bg')return (c.info||{}).bg?'Yes':'No';
+      if(m==='conf'||m==='skills')return (c.info||{})[m]||'';if(m.startsWith('size.'))return (pv.sizes||{})[m.slice(5)]||'';return ''},
+    fset(id,P){const h=H();if(!h||!canEdit())return;cupd(id,c=>{for(const m in P){const v=P[m];if(m==='name')c.name=v;else if(m==='union')c.union=v;else if(m==='minor')c.minor=v==='Yes';else if(m==='bg')c.info=Object.assign({},c.info||{},{bg:v==='Yes'});else if(m==='conf'||m==='skills')c.info=Object.assign({},c.info||{},{[m]:v})}});
+      if(canContactEdit()){const pv=Object.assign({},priv(id));let ch=false;for(const m in P){if(PRIVF.includes(m)){pv[m]=P[m];ch=true}else if(m.startsWith('size.')){pv.sizes=Object.assign({},pv.sizes||{},{[m.slice(5)]:P[m]});ch=true}}if(ch)h.sensPut(id,'contact',pv)}
+      const c=get(id);if(c&&!c.bg)for(const rk of c.roles||[])if(stOf(c,rk).round===4&&!stOf(c,rk).out){const r=roleOf(rk);const p=r&&rosterOf(r);if(p)rosterFill(c,p)}},
+    fkeep(id,o,wait){const h=H();if(!h||!canEdit())return;if(canContactEdit())h.sensPut(id,'contact',Object.assign({},priv(id),{form:o}));cupd(id,c=>{c.form=Object.assign({},c.form||{},{got:today()});if(wait)c.form.wait=wait;else delete c.form.wait;if(!c.form.on)c.form.on=today()})},
+    fkept(id){return priv(id).form||null},
+    fmark(id,p){if(!p)return (get(id)||{}).form||{};cupd(id,c=>{c.form=Object.assign({},c.form||{},p);if(!c.form.wait)delete c.form.wait})},
+    forms(sid){const s=get(sid);if(!s||!window.GroveInfo)return;const ids=[...new Set(slotKeys(s).map(k=>((s.sl||{})[k]||{}).c).filter(Boolean))];if(!ids.length){toast('No one is in this session yet');return}GroveInfo.audAll(ids)},
     newRole(){if(!canEdit())return;modal(`<h2>New background role</h2><div class="gp-f"><label>Name</label><input id="csNR" placeholder="e.g. Customers"></div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveCast.newRoleGo()">Add</button></div>`);setTimeout(()=>{const i=document.getElementById('csNR');if(i)i.focus()},20)},
     newRoleGo(){const v=((document.getElementById('csNR')||{}).value||'').trim().toUpperCase();if(!v)return;const c=cfg();const rk='b:'+v;if(!roles().some(r=>r.rk===rk)){c.extra.push({rk,name:v});putCfg(c)}closeModal();open.set('r:bg',true);render()},
     roleSet(k,f,v){const rk=uq(k);const c=cfg();c.roles[rk]=Object.assign({},c.roles[rk]||{},{[f]:v});putCfg(c);render()},
