@@ -1502,10 +1502,10 @@ No new screens with open design questions: build straight from this.
 - **One sheet per film.** A re-cut after sending = the same sheet marked Revision. A second sheet only when a different cut is itself distributed (rare; she adds it).
 - **Category defaults to Movie** for her films (changeable). NS shows as "NS (No Society)".
 - **SAG-AFTRA: nothing built in.** If a rep ever asks, she creates the requirement herself.
-- **No deadline dates built in** (ASCAP's change each year): sent / not sent, plus a target date if she types one. Proposed by me, not objected to.
+- **No ASCAP deadline dates built in** (confirmed by her, 7:20 PM): sent / not sent, plus a target date if she types one.
 - **Recording side (artist, label, master licensor) and IPI #: she said she does not know enough.** Decided by the template: no recording fields (the template has none; the master licence is a Clearances matter); IPI # is the template's optional column, kept, blank unless typed, never required. IPI is an industry number for writers and publishers, not a government ID. Either can change if she later says so.
-- Worth adding (in the proposal, she did not object): a review copy for the composer before sending; a missing-information request per piece to send to a composer or licensor.
+- **No composer review copy and no missing-information request** (hers, 7:20 PM: "not necessary"). She tells the composer to review the sheet herself; the composer already has Edit.
 - Pulls in: Post Schedule (locked runtime, lock date), Clearances & Releases (music items, status, credit wording), People (composer), production title and company. Sends: Credits (music credit wording into Promised), Delivery (the sheet), Producer Hat (sheet not sent, cues with gaps).
-- Prints: cue sheet (Excel + PDF), composer review copy, missing-information request.
+- Prints: the cue sheet only (Excel + PDF).
 - Warns: a cue with no cleared item behind it in Clearances (temp music still in the cut); shares off; a music item in Clearances that is not in the cut, or the reverse; the cut changed after the sheet was sent.
 - NEXT: Rights & Chain of Title, Delivery Checklist, Festival Plan, Distant Location, one at a time. No building until she has seen all eight.
