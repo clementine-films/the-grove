@@ -151,12 +151,12 @@
   // ---------- make it
   async function make(h,t0){t0=t0||new Date();const first=dayIso(t0,-3);
     // production settings: NYU student short, SAG-AFTRA Student Film Agreement, shooting upstate New York
-    await h.update({places:[{country:'United States',state:'New York',city:'Warwick'}],settings:Object.assign({},h.doc.settings,{days:5,first,school:'NYU',agreement:'STUDENT'}),stages:Object.assign({},h.doc.stages,{dev:'done',pre:'on',phys:'on'})});
+    await h.update({places:[{country:'United States',state:'New York',city:'Warwick'}],settings:Object.assign({},h.doc.settings,{days:5,first,school:'NYU',agreement:'STUDENT',keyDates:{lock:dayIso(t0,48),deliv:dayIso(t0,96)}}),stages:Object.assign({},h.doc.stages,{dev:'done',pre:'on',phys:'on'})});
     // schedule
     const st=emptyState();st.CAST=JSON.parse(JSON.stringify(CAST));st.S=JSON.parse(JSON.stringify(SCENES));st.BOARD=JSON.parse(JSON.stringify(BOARD));st.BONE=[];
     st.DAYS={};for(let k=1;k<=5;k++)st.DAYS[k]={date:'',call:k===1?360:420,sunset:1000,crew:null};
     st.P.cal=Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'Warwick, NY',lat:41.2565,lng:-74.3599,events:[],deadlines:[]},st.P.cal||{},{start:first,week:[true,true,true,true,true,true,true],
-      deadlines:[{id:'dl1',name:'NYU Production Book due',fixed:dayIso(t0,-10)},{id:'dl2',name:'Estimated budget uploaded to NYU',fixed:dayIso(t0,-12)}]});
+      deadlines:[{id:'dl1',name:'NYU Production Book due',fixed:dayIso(t0,-10)},{id:'dl2',name:'Estimated budget uploaded to NYU',fixed:dayIso(t0,-12)},{id:'dl3',name:'Festival deadline',fixed:dayIso(t0,62)},{id:'dl4',name:'Final screening',fixed:dayIso(t0,110)}]});
     st.LOCS=JSON.parse(JSON.stringify(LOCS));
     seqSample(st.SEQ);
     await GroveBoard.seed(h,st,{sd:null});

@@ -16,11 +16,11 @@
   const TOOLS=[
     {id:'sched',name:'Schedule',stages:['dev','pre','phys'],live:true},
     {id:'seq',name:'Shot List Sequencer',stages:['pre','phys'],live:true},
-    {id:'budget',name:'Budget & Books',stages:['pre'],live:true},
-    {id:'people',name:'People',stages:['pre','phys'],live:true},
+    {id:'budget',name:'Budget & Books',stages:['dev','pre','phys','post','dist'],live:true},
+    {id:'people',name:'People',stages:['pre','phys','post'],live:true},
     {id:'loc',name:'Locations',stages:['pre','phys'],live:true},
-    {id:'clear',name:'Clearances & Releases',stages:['pre','phys'],live:true},
-    {id:'rights',name:'Rights & Chain of Title',stages:['dev']},
+    {id:'clear',name:'Clearances & Releases',stages:['pre','phys','post'],live:true},
+    {id:'rights',name:'Rights & Chain of Title',stages:['dev','post']},
     {id:'fin',name:'Financing Plan',stages:['dev'],live:true},
     {id:'call',name:'Call Sheets',stages:['phys'],live:true},
     {id:'dpr',name:'DPRs',stages:['phys'],live:true},
@@ -30,7 +30,6 @@
     {id:'wrap',name:'Wrap',stages:['phys']},
     {id:'postsch',name:'Post Schedule',stages:['post']},
     {id:'credits',name:'Credits',stages:['post']},
-    {id:'cues',name:'Music Cue Sheets',stages:['post']},
     {id:'deliv',name:'Delivery Checklist',stages:['dist']},
     {id:'fest',name:'Festival Plan',stages:['dist']},
     {id:'hat',name:'Producer Hat',stages:[]}];
