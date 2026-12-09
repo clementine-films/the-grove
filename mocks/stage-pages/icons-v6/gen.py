@@ -79,19 +79,19 @@ def loc():
     s+='<rect x="0" y="85" width="100" height="3" fill="var(--ink)"/>'
     return s
 def needs():
-    items=('<rect x="38" y="36" width="28" height="24" rx="2"/><rect x="44" y="31" width="12" height="6"/><rect x="33" y="42" width="6" height="12"/>'
-      '<path d="M9 38h4l2 3h13v14H15l-2 3H9z"/>'
-      '<circle cx="70" cy="28" r="8"/><circle cx="83" cy="29" r="7"/><rect x="70" y="29" width="13" height="7"/>'
-      '<rect x="12" y="65" width="18" height="13"/><polygon points="12,65 30,65 28,61.500 14,61.500"/>'
-      '<circle cx="45" cy="72" r="6.500"/><rect x="50" y="70.500" width="12" height="3"/>'
-      '<rect x="72" y="45" width="16" height="15" rx="1.500"/><rect x="68" y="68" width="20" height="6.500" rx="3.200"/>')
-    s='<rect x="4" y="11" width="92" height="78" rx="4" fill="var(--ink)"/><rect x="8.500" y="15.500" width="83" height="66" rx="1.500" fill="none" stroke="var(--pap)" stroke-width=".7"/>'
-    s+='<rect x="28" y="85" width="10" height="5" fill="var(--acc)"/><rect x="62" y="85" width="10" height="5" fill="var(--acc)"/><rect x="44" y="86.500" width="12" height="2" fill="var(--pap)"/>'
-    s+=f'<g fill="var(--pap)" stroke="var(--pap)" stroke-width="3.600" stroke-linejoin="round">{items}</g><g fill="var(--ink)">{items}</g>'
-    s+='<rect x="9" y="39.500" width="2.600" height="17" fill="var(--acc)"/><path d="M19.500 41v14M23.500 41v14" stroke="var(--pap)" stroke-width="1"/>'
-    s+='<circle cx="52" cy="48" r="5.500" fill="none" stroke="var(--pap)" stroke-width="1.200"/><circle cx="52" cy="48" r="1.800" fill="var(--acc)"/><circle cx="61" cy="40" r="1.200" fill="var(--pap)"/>'
-    s+='<circle cx="70" cy="28" r="2.200" fill="var(--pap)"/><circle cx="83" cy="29" r="2" fill="var(--pap)"/><rect x="15" y="68" width="12" height="7" fill="var(--pap)"/><circle cx="45" cy="72" r="2.300" fill="var(--pap)"/>'
-    s+='<path d="M75 49h10M75 52.500h10M75 56h10" stroke="var(--pap)" stroke-width="1.100"/>'
+    # open road case from above: dark foam, the pieces themselves in cream so each one reads on either tile
+    s=f'<rect x="4" y="11" width="92" height="78" rx="4" {B}/><rect x="9" y="16" width="82" height="64" rx="1.500" fill="none" stroke="{CREAM}" stroke-width=".6" stroke-dasharray="1.500 1.500"/>'
+    s+=f'<rect x="27" y="85.500" width="11" height="5.500" fill="var(--acc)"/><rect x="62" y="85.500" width="11" height="5.500" fill="var(--acc)"/>'
+    s+=f'<g fill="{CREAM}"><rect x="38" y="33" width="30" height="25" rx="2"/><rect x="45" y="27.500" width="13" height="6"/><rect x="33" y="39" width="6" height="13"/>'
+    s+='<path d="M11 35h4.500l2.500 3.500h12v14H18l-2.500 3.500H11z"/>'
+    s+='<circle cx="72" cy="27" r="7.500"/><circle cx="84" cy="27.500" r="6.500"/><rect x="72" y="27" width="12" height="7"/>'
+    s+='<rect x="12" y="62" width="20" height="14"/><polygon points="12,62 32,62 29.500,58 14.500,58"/>'
+    s+='<rect x="38" y="64" width="26" height="6.500" rx="3.200"/><rect x="44" y="70" width="4" height="6"/><rect x="54" y="70" width="4" height="6"/>'
+    s+='<rect x="73" y="42" width="15" height="16" rx="1.500"/><rect x="71" y="64" width="17" height="11" rx="1.500"/></g>'
+    s+=f'<rect x="11" y="36.500" width="2.800" height="17" fill="var(--acc)"/><path d="M21.500 38.500v14M25.500 38.500v14" stroke="{DK}" stroke-width="1"/>'
+    s+=f'<circle cx="53" cy="45.500" r="6" fill="none" stroke="{DK}" stroke-width="1.300"/><circle cx="53" cy="45.500" r="2" fill="var(--acc)"/><circle cx="63" cy="37" r="1.300" fill="{DK}"/>'
+    s+=f'<circle cx="72" cy="27" r="2.200" fill="{DK}"/><circle cx="84" cy="27.500" r="2" fill="{DK}"/><rect x="15.500" y="65" width="13" height="8" fill="{DK}"/>'
+    s+=f'<path d="M76 46h9M76 50h9M76 54h9" stroke="{DK}" stroke-width="1.100"/><circle cx="79.500" cy="69.500" r="3" fill="{DK}"/>'
     return s
 def clear():
     s='<path d="M30 0 47 27M70 0 53 27" stroke="var(--ink)" stroke-width="4" fill="none"/><rect x="44" y="24" width="12" height="9" rx="1.500" fill="var(--ink)"/>'
