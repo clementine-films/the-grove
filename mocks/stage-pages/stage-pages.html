@@ -10,17 +10,17 @@ body{margin:0;background:#8d8d8d;padding:18px;width:1280px;box-sizing:content-bo
 .ghero{padding:16px 22px}.ghero h1{font-size:32px}.ghero .in{align-items:center;flex-wrap:nowrap}
 .ghero .gsw{margin:0 0 0 4px;border-color:#f6efe3}.ghero .gsw button{background:none;color:#f6efe3}.ghero .gsw button+button{border-left-color:#f6efe3}.ghero .gsw button.on-a{background:#bd5103;color:#fff}.ghero .gsw button.on-n{background:#f6efe3;color:#111}
 .sp-lb{white-space:nowrap;font:900 10px Lato,sans-serif;letter-spacing:.1em;color:#e8915a;margin-left:12px}
-.sp-bb{margin-left:auto;background:#f3e7d2;color:#111;border:1.5px solid #f3e7d2;padding:6px 12px 6px 8px;font:900 13px Lato,sans-serif;display:flex;gap:8px;align-items:center;white-space:nowrap;position:relative}.sp-bb svg{width:26px;height:26px}
+.sp-bb{margin-left:auto;background:#f3e7d2;color:#111;border:1.5px solid #f3e7d2;padding:6px 12px 6px 8px;font:900 13px Lato,sans-serif;display:flex;gap:8px;align-items:center;white-space:nowrap;position:relative}.sp-bb svg{width:40px;height:40px}
 .sp-bd{padding:24px 22px 24px}
-.sp-row{display:flex;gap:14px;align-items:flex-start}
-.sp-t{width:104px;background:none;border:0;padding:0;text-align:center;font:900 12.5px/1.25 Lato,sans-serif;color:#111;position:relative}
-.sp-i{width:104px;height:88px;border:1.5px solid #111;background:#f3e7d2;display:flex;align-items:center;justify-content:center;margin-bottom:7px;position:relative}
-.sp-i svg{width:50px;height:50px}
+.sp-row{display:flex;gap:14px 14px;align-items:flex-start;flex-wrap:wrap}.sp-br{flex-basis:100%;height:6px}
+.sp-t{width:150px;background:none;border:0;padding:0;text-align:center;font:900 12.5px/1.25 Lato,sans-serif;color:#111;position:relative}
+.sp-i{width:150px;height:128px;border:1.5px solid #111;background:#f3e7d2;display:flex;align-items:center;justify-content:center;margin-bottom:7px;position:relative}
+.sp-i svg{width:108px;height:108px}
 .sp-t.sp-new .sp-i{background:#111}
 .sp-t.sp-dim .sp-i{opacity:.45}
-.sp-t.sp-sd .sp-i{background:#f3e7d2;border:2px solid #111;box-shadow:0 5px 12px rgba(0,0,0,.28)}.sp-t.sp-sd img{width:78px;height:78px}
+.sp-t.sp-sd .sp-i{background:#f3e7d2;border:2px solid #111;box-shadow:0 5px 12px rgba(0,0,0,.28)}
 .sp-bg{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;border-radius:11px;background:#b00012;color:#fff;font:900 12px/22px Lato,sans-serif;padding:0 6px;box-sizing:border-box}
-.sp-sep{width:1px;background:#111;margin:0 6px;height:88px}
+.sp-sep{width:1px;background:#111;margin:0 6px;height:128px}
 .sp-art{margin-top:22px}
 /* Development: title page + breakdown */
 .sp-dev{display:flex;gap:22px;align-items:stretch}.sp-split{display:flex;flex-direction:column;justify-content:center}.sp-split>span{display:flex;justify-content:space-between}
@@ -47,31 +47,13 @@ body{margin:0;background:#8d8d8d;padding:18px;width:1280px;box-sizing:content-bo
 .sp-tl{position:relative;height:56px;margin:0 40px}.sp-tl:before{content:"";position:absolute;left:0;right:0;top:27px;height:2px;background:#111}
 .sp-tl span{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11.5px;font-weight:700;white-space:nowrap}.sp-tl span i{display:block;width:11px;height:11px;margin:6px auto 5px;transform:rotate(45deg);background:#111}.sp-tl span.sp-o i{background:#bd5103}
 .sp-box{background:#fff;border:1px solid #111;padding:14px}
-</style></head><body><script>
+</style></head><body><script src="icons-v6/icons.js"></script><script>
 const FULL=new URLSearchParams(location.search).get('d')!=='0';
-// Icons: thick rounded line drawings of one real object, after the three app logos. [path, detail?]
-const I={
- sched:[['M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'],['M3 9.300h18M3 14.700h18'],['M8.500 4v16',1]],
- seq:[['M3.500 6h4.500v6.500H3.500zM9.750 6h4.500v6.500H9.750zM16 6h4.500v6.500H16z'],['M3.500 16h4.500M9.750 16h4.500M16 16h4.500',1],['M3.500 19h3M9.750 19h3M16 19h3']],
- people:[['M6 21 18 12M18 21 6 12'],['M5 12h14'],['M6.500 12V4M17.500 12V4'],['M6.500 5h11M6.500 8.500h11',1]],
- loc:[['M12 3v2.500M12 12v9'],['M5.500 5.500h10l3.500 3.250-3.500 3.250h-10z',1],['M9 21h6']],
- needs:[['M4 9.500h16v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500z'],['M9 9.500V6.500A1.500 1.500 0 0 1 10.500 5h3A1.500 1.500 0 0 1 15 6.500v3',1],['M4 14h16M12 12.700v2.600']],
- clear:[['M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'],['M8.500 7.500h7M8.500 11h7'],['M8.300 17c1-2.800 2-2.800 2.500-.2.500-1.800 1.400-1.800 1.900 0 .4.700 1.200.700 3 .2',1]],
- call:[['M12 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6'],['M8.500 7h7'],['M8.500 10.500h5M8.500 14h2.500'],['M17 13.500a3.750 3.750 0 1 0 .01 0zM17 15.500v2l1.300 1',1]],
- onset:[['M8.500 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1.500'],['M10 3h4a1.300 1.300 0 0 1 1.300 1.300v1.400A1.300 1.300 0 0 1 14 7h-4a1.300 1.300 0 0 1-1.300-1.300V4.300A1.300 1.300 0 0 1 10 3z',1],['M8.500 11.500h7M8.500 15h7M8.500 18.200h4']],
- dpr:[['M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'],['M8.500 7.500h7'],['m8.500 14.500 2.500 2.500 4.500-5.200',1]],
- wrap:[['M12 3.500a8.500 8.500 0 1 0 .01 0z'],['M12 10.200a1.800 1.800 0 1 0 .01 0z',1],['M12 5.800v1.500M12 16.700v1.500M5.800 12h1.500M16.700 12h1.500']],
- fin:[['M12 3.500a8.500 8.500 0 1 0 .01 0z'],['M12 3.500V12l6.900 5',1]],
- rights:[['M9 8.500H7.500a3.500 3.500 0 0 0 0 7H9M15 8.500h1.500a3.500 3.500 0 0 1 0 7H15'],['M8.500 12h7',1]],
- postsch:[['M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'],['M3 10h18M3 14h18'],['M10 3.500v17',1],['M8.300 3.500h3.400',1]],
- credits:[['M8 4.500h8M5.500 8.500h13'],['M9.500 12.500h5',1],['M6.500 16.500h11M10 20.500h4']],
- deliv:[['M4 8.500 12 4l8 4.500v8L12 21l-8-4.500z'],['M4 8.500 12 13l8-4.500M12 13v8'],['m8 6.250 8 4.500',1]],
- fest:[['M7 4h10v5a5 5 0 0 1-10 0z'],['M7 5.500H4.500V7A3 3 0 0 0 7.500 10M17 5.500h2.500V7a3 3 0 0 1-3 3'],['M12 14v3.500M8.500 20.500h7M10 17.500h4',1]],
- budget:[['M6 3.500h11a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z'],['M8.500 3.500v17',1],['M11.500 8h4.500M11.500 12h4.500M11.500 16h3']]};
-const ic=(k,isNew)=>`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${I[k].map(([d,det])=>`<path d="${d}" stroke="${isNew?(det?'#e8742a':'#f3e7d2'):'#bd5103'}"/>`).join('')}</svg>`;
+// Icons: cut-out silhouettes (icons-v6/gen.py writes icons-v6/icons.js)
+const ic=(k,isNew)=>`<svg viewBox="0 0 100 100" style="overflow:hidden;${SPV[isNew?'black':SPO.includes(k)?'creamO':'cream']}"><g filter="url(#spcut)">${SPI[k]}</g></svg>`;
 const t=(k,n,cls,bg)=>`<button class="sp-t ${cls||''}"><span class="sp-i">${ic(k,/sp-new/.test(cls||''))}${FULL&&bg?`<span class="sp-bg">${bg}</span>`:''}</span>${n}</button>`;
 const N='sp-new',ND='sp-new sp-dim';
-const sd=`<button class="sp-t sp-sd"><span class="sp-i"><img src="sd-icon.png" alt=""></span>Script Desk ↗</button>`;
+const sd=`<button class="sp-t sp-sd"><span class="sp-i">${ic('sd',0)}</span>Script Desk ↗</button>`;
 const sep='<span class="sp-sep"></span>';
 const sw=s=>`<span class="gsw"><button class="${s==='off'?'on-n':''}">Not started</button><button class="${s==='on'?'on-a':''}">Active</button><button>Done</button></span>`;
 const strip=(c,n)=>`<div class="sp-s" style="background:${c}">${n||''}</div>`;
@@ -83,10 +65,10 @@ const S=[
    <div class="sp-split"><span>INT 15<em>EXT 9</em></span><div class="sp-sb"><u style="width:62.500%"></u></div></div><div class="sp-split"><span>DAY 17<em>NIGHT 7</em></span><div class="sp-sb"><u style="width:70.800%"></u></div></div></div></div>`},
  {n:'Pre-Production',st:sw('on'),bb:2,tools:t('seq','Shot List Sequencer',N)+t('people','People',N,5)+t('loc','Locations',N,1)+t('needs','Production & Set Needs',N,4)+t('clear','Clearances & Releases',N,3)+sep+t('sched','Schedule','',2),
   art:`<div class="sp-mb"><div class="sp-mc sp-un"><h5>UNSCHEDULED · 2</h5>${strip(B,'21')+strip(G,'23')}</div>${[['DAY 1 · SAT, DEC 19',[W,W,W,Y,Y]],['DAY 2 · SUN, DEC 20',[Y,Y,Y,G]],['DAY 3 · MON, DEC 21',[W,W,Y,Y,G]],['DAY 4 · SAT, DEC 26',[W,W,W,B,B]],['DAY 5 · SUN, DEC 27',[Y,W,B]]].map(([h,ss])=>`<div class="sp-mc"><h5>${h}</h5>${ss.map(c=>strip(c)).join('')}</div>`).join('')}</div>`},
- {n:'Physical Production',st:sw('on'),bb:8,tools:t('call','Call Sheets',N,1)+t('onset','On-Set Paperwork',N)+t('dpr','DPRs',N,1)+t('wrap','Wrap',ND)+sep+t('sched','Schedule')+t('seq','Shot List Sequencer')+t('people','People')+t('loc','Locations')+t('needs','Production & Set Needs','',4)+t('clear','Clearances & Releases','',3),
+ {n:'Physical Production',st:sw('on'),bb:8,tools:t('call','Call Sheets',N,1)+t('onset','On-Set Paperwork',N)+t('dpr','DPRs',N,1)+t('wrap','Wrap',ND)+'<span class="sp-br"></span>'+t('sched','Schedule')+t('seq','Shot List Sequencer')+t('people','People')+t('loc','Locations')+t('needs','Production & Set Needs','',4)+t('clear','Clearances & Releases','',3),
   art:`<div class="sp-days">${[['Day 1','Sat, Dec 19','7:00 AM','7:00 PM','Farmhouse','5 · 3 6/8',1,1],['Day 2','Sun, Dec 20','8:00 AM','8:00 PM','Orchard','4 · 3 1/8',1,1],['Day 3 · Today','Mon, Dec 21','7:00 AM','7:30 PM','Farmhouse','5 · 6',1,0],['Day 4','Sat, Dec 26','9:00 AM','9:00 PM','Diner','5 · 2 7/8',0,0],['Day 5','Sun, Dec 27','10:00 AM','8:00 PM','Orchard Road','3 · 1 2/8',0,0]].map((d,i)=>`<div class="sp-d ${i===2?'sp-on':''}"><h5><span>${d[0]}</span><span>${d[1]}</span></h5><dl><dt>Crew call</dt><dd>${d[2]}</dd><dt>Est. wrap</dt><dd>${d[3]}</dd><dt>Location</dt><dd>${d[4]}</dd><dt>Scenes · pages</dt><dd>${d[5]}</dd></dl><p><span>Call sheet ${d[6]?'sent ✓':'not sent'}</span><span>DPR ${d[7]?'filed ✓':'—'}</span></p></div>`).join('')}</div>`},
  {n:'Post-Production & Distribution',post:1,st:`<span class="sp-lb">POST-PRODUCTION</span>${sw('on')}<span class="sp-lb">DISTRIBUTION</span>${sw('off')}`,bb:1,
   tools:t('postsch','Post Schedule',N,9)+t('credits','Credits',N,3)+t('deliv','Delivery Checklist',ND)+t('fest','Festival Plan',ND)+sep+t('clear','Clearances & Releases','',1)+t('people','People')+t('rights','Rights & Chain of Title'),
   art:`<div class="sp-box"><div class="sp-tl"><span style="left:6%">Today<i></i>Feb 9</span><span class="sp-o" style="left:45%">Picture lock<i></i>Mar 2</span><span style="left:68%">Festival deadline<i></i>Mar 16</span><span style="left:95%">Final screening<i></i>May 8</span></div></div>`}];
-document.body.innerHTML=`<div class="sp-cap">${FULL?'With data':'Blank production'}</div>`+S.map(s=>`<div class="sp-pg ${s.post?'sp-post':''}"><div class="ghero"><div class="in"><h1 style="${s.post?'font-size:25px;white-space:nowrap':''}">${s.n}</h1>${s.st}<button class="sp-bb">${ic('budget',0)}Budget &amp; Books${FULL&&s.bb?`<span class="sp-bg">${s.bb}</span>`:''}</button></div></div><div class="sp-bd"><div class="sp-row">${s.tools}</div>${FULL?`<div class="sp-art">${s.art}</div>`:''}</div></div>`).join('');
+document.body.innerHTML=SPF+`<div class="sp-cap">${FULL?'With data':'Blank production'}</div>`+S.map(s=>`<div class="sp-pg ${s.post?'sp-post':''}"><div class="ghero"><div class="in"><h1 style="${s.post?'font-size:25px;white-space:nowrap':''}">${s.n}</h1>${s.st}<button class="sp-bb">${ic('budget',0)}Budget &amp; Books${FULL&&s.bb?`<span class="sp-bg">${s.bb}</span>`:''}</button></div></div><div class="sp-bd"><div class="sp-row">${s.tools}</div>${FULL?`<div class="sp-art">${s.art}</div>`:''}</div></div>`).join('');
 </script></body></html>
