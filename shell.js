@@ -44,7 +44,7 @@
 .gsub{position:relative;display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#f6ece3;border-bottom:1px solid #ddd6c9;padding:5px 20px;flex:none;min-height:36px;box-sizing:border-box}
 .gsub[hidden]{display:none}
 .gsub[data-cur=""]{position:absolute;left:0;right:0;top:100%;z-index:25;box-shadow:0 6px 14px rgba(0,0,0,.12)}
-.gsub .sn{font:600 italic 15px "EB Garamond",serif;color:#bd5103!important;margin-right:10px;white-space:nowrap;cursor:pointer;background:none;border:0;padding:0}
+.gsub button.sx{margin-right:8px;background:none;border:1.5px solid #111;width:24px;height:24px;padding:0;font:900 12px/1 Lato,sans-serif;color:#111;flex:none}.gsub button.sx:hover{background:#fff}
 .gsub button.tb{background:none;border:0;border-bottom:2px solid transparent;padding:5px 9px;font:700 12.5px Lato,sans-serif;color:#111;white-space:nowrap}
 .gsub button.tb:hover{background:#fff}.gsub button.tb.on{background:#111;color:#fff}
 .gsub span.tb{border:0;background:none;padding:5px 9px;font:400 12.5px Lato,sans-serif;color:#111;white-space:nowrap}
@@ -151,10 +151,18 @@
   function curStage(){if(view==='stage')return stage;if(view!=='tool')return null;const id=GroveBoard.tool();if(!id)return null;const t=D().tool(id);if(!t||!t.stages.length)return null;
     if(pin&&t.stages.includes(pin))return pin;const on=t.stages.filter(k=>st(k)==='on');return on.length?on[on.length-1]:t.stages[t.stages.length-1]}
   function subRow(k){if(!k)return '';const cur=view==='tool'?GroveBoard.tool():null;
-    return `<button class="sn" onclick="GroveShell.stage('${k}')">${e(D().stageName(k))}</button>`+toolsIn(k).map(t=>!t.live?`<span class="tb">${e(t.name)} · Coming</span>`:H.canSee(t.id)?`<button class="tb ${cur===t.id?'on':''}" onclick="GroveShell.pin('${k}');GroveShell.tool('${t.id}')">${e(t.name)}</button>`:'').join('')}
+    return (inStage()?`<button class="sx" title="${subShut()?'Keep the tools row open':'Close the tools row'}" aria-label="${subShut()?'Keep the tools row open':'Close the tools row'}" onclick="GroveShell.subToggle()">${subShut()?'▾':'▴'}</button>`:'')+toolsIn(k).map(t=>!t.live?`<span class="tb">${e(t.name)} · Coming</span>`:H.canSee(t.id)?`<button class="tb ${cur===t.id?'on':''}" onclick="GroveShell.pin('${k}');GroveShell.tool('${t.id}')">${e(t.name)}</button>`:'').join('')}
+  // the tools row can be closed: then it only drops down while a stage is pointed at, and never pushes the page
+  const subShut=()=>{try{return localStorage.getItem('g.sub')==='0'}catch(x){return false}};
+  // two rows can exist at once (the hub's and the open tool's): always the one on screen
+  const subEl=()=>[...document.querySelectorAll('#gSub')].find(x=>!x.closest('[hidden]:not(#gSub)'))||null;
+  const inStage=()=>{const el=subEl();return !!(el&&el.dataset.stage)||navStage!=null};
+  let navStage=null;
+  function subToggle(){const shut=!subShut();try{localStorage.setItem('g.sub',shut?'0':'1')}catch(x){}
+    const el=subEl();if(!el)return;const k=el.dataset.stage||'';el.dataset.cur=shut?'':k;el.dataset.show=shut?'':k;el.hidden=shut||!k;navStage=k||null;el.innerHTML=subRow(k);navStage=null}
   // the row under the stages: the tools of the stage you're in; pointing at another stage shows that stage's tools
-  function stageNav(cur){return `<div class="gstgw" onmouseleave="GroveShell.hover(null)"><nav class="gstg">${stageRow(cur)}</nav><nav class="gsub" id="gSub" data-cur="${cur||''}" ${cur?'':'hidden'}>${subRow(cur)}</nav></div>`}
-  function hover(k){const el=$('gSub');if(!el)return;const c=el.dataset.cur||'';const show=k||c;if(el.dataset.show===show)return;el.dataset.show=show;el.hidden=!show;el.innerHTML=subRow(show)}
+  function stageNav(cur){const open=cur&&!subShut();navStage=cur||null;const h=`<div class="gstgw" onmouseleave="GroveShell.hover(null)"><nav class="gstg">${stageRow(cur)}</nav><nav class="gsub" id="gSub" data-stage="${cur||''}" data-cur="${open?cur:''}" ${open?'':'hidden'}>${subRow(cur)}</nav></div>`;navStage=null;return h}
+  function hover(k){const el=subEl();if(!el)return;const c=el.dataset.cur||'';const show=k||c;if(el.dataset.show===show)return;el.dataset.show=show;el.hidden=!show;el.innerHTML=subRow(show)}
   function stageRow(cur){return STAGES().filter(([k])=>H.isOwner()||toolsIn(k).length).map(([k,n])=>{const s=st(k);
       return `<button class="${s==='on'?'on':s==='done'?'done':''} ${cur===k?'cur':''}" onmouseenter="GroveShell.hover('${k}')" onfocus="GroveShell.hover('${k}')" onclick="GroveShell.stage('${k}')">${s==='on'?'<span class="dot"></span>':''}${e(n)}${s==='done'?' <span class="ck">✓</span>':''}</button>`}).join('')+
     `<button class="hat" disabled title="Coming">Producer Hat <span>Coming</span></button>`}
@@ -264,10 +272,13 @@
     view='tool';at({pid:H.id,view:'tool'});$('gShell').hidden=true;GroveBoard.show(H,id,pg)}
   function back(){if(!prev||!H)return;const p=prev;tool(p.tool,p.page)}
   // after a refresh: straight back to the production and page this tab was on (no prompt)
-  let restored=false;
-  function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;
+  let restored=false,restoring=false;
+  function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;restoring=true;
     (async()=>{ensure();if(window.GroveHome)GroveHome.hide();const el=$('gShell');el.hidden=false;el.innerHTML='<div class="gbusy">Opening…</div>';
-      const h=D().open(a.pid);try{await h.ready}catch(x){at(null);el.hidden=true;GroveHome.render();return}
+      let h=null;for(let n=0;n<4&&!h;n++){const t=D().open(a.pid);try{await t.ready;h=t}catch(x){try{await t.close()}catch(y){}
+          if(x&&(x.code==='not-found'||x.code==='permission-denied')){at(null);break}if(n<3)await new Promise(r=>setTimeout(r,1500))}}
+      restoring=false;
+      if(!h){el.hidden=true;if(atGet())toast('That production couldn’t be opened. Check your connection.');GroveHome.render();return}
       H=h;H.dateStart();wire(H);H.markSeen();
       if(a.view==='tool'){const w=GroveBoard.where(a.pid);const t=w&&D().tool(w.tool);if(t&&t.live&&H.canSee(t.id)){tool(w.tool,w.page);return}}
       if(a.view==='stage'&&a.stage&&STAGES().some(([k])=>k===a.stage)){stagePage(a.stage);return}
@@ -351,7 +362,7 @@
     hub();if(fd)GroveScript.done(fd,false)}
 
   window.GroveShell={isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
-    back,restore,hover,pin(k){pin=k},
+    back,restore,busy:()=>!!H||restoring,subToggle,hover,pin(k){pin=k},
     tool,home,jump,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,
     async npFd(){const r=await GroveScript.pick(null);if(r&&np){np.fd=r;np.sd='';drawNP()}},
     npAdd(){np.places.push({country:'United States',state:'',city:''});drawNP()},npDel(i){np.places.splice(i,1);drawNP()},

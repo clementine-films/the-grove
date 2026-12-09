@@ -125,7 +125,7 @@ body.gcmopen #gcmP{display:flex}
   function stop(){if(unsub){try{unsub()}catch(x){}unsub=null}H=null;ar=null;list=[];document.body.classList.remove('gcm','gcmopen');const p=$('gcmP');if(p)p.remove()}
 
   function button(){const row=$('gStgRow');if(!row||!ar)return;let b=row.querySelector('.gcmB');
-    if(!b){b=document.createElement('button');b.type='button';b.className='gcmB';b.onclick=()=>toggle();const hat=row.querySelector('.hat');row.insertBefore(b,hat||null)}
+    if(!b){b=document.createElement('button');b.type='button';b.className='gcmB';b.onclick=()=>toggle();const hat=row.querySelector('.hat');if(hat)hat.parentNode.insertBefore(b,hat);else row.appendChild(b)}
     const n=openCounts().all;b.classList.toggle('on',open);b.setAttribute('aria-pressed',open);b.innerHTML=`${BUBL}Comments${n?` <span>${n}</span>`:''}`}
 
   function decorate(){const main=$('main');if(!main||!ar)return;const {n}=openCounts();const talk=H.canTalk(ar);
