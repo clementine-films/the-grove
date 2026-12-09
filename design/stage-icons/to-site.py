@@ -39,17 +39,19 @@ src = subprocess.run(['node', '-e', "global.window={};require(process.argv[1]);c
 W = json.loads(src)
 I = {k: untext(v) for k, v in W['SPI'].items()}
 
-# Shot Plot tile: CF over a floor plan seen from above (walls, a camera with its field of view, two lights)
+# Shot Plot tile: its own logo (CF over a camera on sticks with its field of view) redrawn as a cut-out
 cf = re.match(r'<path [^>]*/>', I['sd']).group(0)
 I['sp'] = cf + (
-    '<rect x="22" y="40" width="56" height="54" fill="var(--ink)"/>'
-    '<path d="M28 46h44v42h-16M46 88h-18z" fill="none" stroke="var(--pap)" stroke-width="1.6"/>'
-    '<path d="M56 88a10 10 0 0 0 -10 -10" fill="none" stroke="var(--pap)" stroke-width="1"/>'
-    '<path d="M50 78L33 55M50 78L67 55" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="3 2"/>'
-    '<rect x="44.500" y="78" width="11" height="7" fill="var(--pap)"/><polygon points="47,78 53,78 55,73 45,73" fill="var(--pap)"/>'
-    '<circle cx="34" cy="51" r="3.200" fill="var(--acc)"/><path d="M36.500 53.500l4 4" stroke="var(--acc)" stroke-width="1.600"/>'
-    '<circle cx="66" cy="51" r="3.200" fill="var(--acc)"/><path d="M63.500 53.500l-4 4" stroke="var(--acc)" stroke-width="1.600"/>'
-    '<path d="M46.500 60l7 6M53.500 60l-7 6" stroke="var(--pap)" stroke-width="1.800"/>')
+    '<rect x="27" y="42" width="13" height="5" fill="var(--ink)"/>'
+    '<rect x="20" y="46" width="27" height="17" rx="2.500" fill="var(--ink)"/>'
+    '<rect x="23.500" y="50" width="9" height="6" fill="var(--pap)"/>'
+    '<rect x="47" y="49" width="10" height="11" fill="var(--ink)"/>'
+    '<path d="M49.500 49v11M52 49v11M54.500 49v11" stroke="var(--pap)" stroke-width="1"/>'
+    '<polygon points="57,50.500 65,45 65,64 57,58.500" fill="var(--ink)"/>'
+    '<path d="M68 45.500L86 37M68 63.500L86 72" fill="none" stroke="var(--acc)" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="4.500 3.500"/>'
+    '<rect x="29" y="63" width="9" height="4" fill="var(--ink)"/>'
+    '<path d="M31 65L17 69.500" stroke="var(--ink)" stroke-width="2.800" stroke-linecap="round"/>'
+    '<path d="M33.500 67L23 93M33.500 67V93M33.500 67L44 93M27.500 82H39.500" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>')
 
 assert not any('<text' in v for v in I.values())
 out = ('/* The Grove · stage page icons (cut-out drawings, approved Dec 9). Generated: design/stage-icons/to-site.py. Do not edit by hand. */\n'

@@ -172,6 +172,11 @@
     const div=document.createElement('div');div.innerHTML=out;div.querySelectorAll('.dstop,button,select,input,script').forEach(x=>x.remove());
     div.querySelectorAll('[onclick],[onchange],[oninput]').forEach(x=>{x.removeAttribute('onclick');x.removeAttribute('onchange');x.removeAttribute('oninput')});
     return div.innerHTML}
-  window.GroveBoard={show,leave,seed,where,dayHTML,tool:()=>TOOL,handle:()=>H,
+  // run fn with this production's data in the tools' memory, out of sight (nothing is shown, saved or left behind):
+  // what the Hub and stage pages use to count what is waiting. When the production is already open in a tool, its live data is used.
+  function peek(h,fn){const cur=H===h&&PROD;const H0=H;let old=null;
+    if(!cur){old=snapState();H=h;try{setData(fromRecs().st);applyCal()}catch(e){setData(old);H=H0;return undefined}}
+    try{return fn()}finally{if(!cur){setData(old);H=H0}}}
+  window.GroveBoard={show,leave,seed,where,dayHTML,peek,tool:()=>TOOL,handle:()=>H,
     sdLink,fdLink,sdUnlink,sdWatch,sdTakeOn,castAs,fdKey:ck};
 })();
