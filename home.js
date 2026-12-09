@@ -176,7 +176,7 @@
   const SIZES=[['height','Height'],['weight','Weight'],['shirt','Shirt'],['jacket','Jacket'],['waist','Pants waist'],['inseam','Pants inseam'],['dress','Dress'],['shoe','Shoe'],['hat','Hat']];
   const VENDOR_TYPES=['Rentals','Grip & Electric','Camera','Catering','Crafty','Props','Wardrobe','Set Dressing','Expendables','Transportation','Locations','Post','Insurance','Payroll','Other'];
 
-  let tab='prod',data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
+  let tab=(()=>{try{const t=sessionStorage.getItem('g.htab');return ['prod','pv','rates','rules'].includes(t)?t:'prod'}catch(x){return 'prod'}})(),data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
   const $=id=>document.getElementById(id);
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -457,7 +457,7 @@
   // ---------- public
   window.GroveHome={render:()=>{rows=[];return render()},hide,
     shown:()=>!!$('gHome')&&!$('gHome').hidden,
-    tab(k){tab=k;menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},
+    tab(k){tab=k;try{sessionStorage.setItem('g.htab',k)}catch(x){}menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},
     menu(){const m=$('ghMenu');m.hidden=!m.hidden},
     settings(){$('ghMenu').hidden=true;const u=acct()||{};modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">Account settings</h2>
       <div class="gh-form"><label class="w">Name<input id="ghAN" value="${esc(u.displayName||'')}" oninput="GroveHome.name(this.value)"></label><label class="w">Email<input value="${esc(u.email||'')}" disabled></label></div>

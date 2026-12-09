@@ -40,6 +40,18 @@
 .gstg{display:flex;align-items:stretch;background:#fff;border-bottom:1px solid #ddd6c9;padding:0 20px;flex-wrap:wrap;flex:none}
 .gstg button{display:flex;align-items:center;gap:7px;padding:12px 16px;background:none;border:0;border-bottom:3px solid transparent;font-size:13px;color:#111;font-weight:400}
 .gstg button.on{font-weight:900;border-bottom-color:#bd5103}.gstg button.done{font-weight:700}.gstg button.cur{background:#f6ece3}
+.gstg button.cur{font-weight:900}
+.gsub{position:relative;display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#f6ece3;border-bottom:1px solid #ddd6c9;padding:5px 20px;flex:none;min-height:36px;box-sizing:border-box}
+.gsub[hidden]{display:none}
+.gsub[data-cur=""]{position:absolute;left:0;right:0;top:100%;z-index:25;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.gsub .sn{font:600 italic 15px "EB Garamond",serif;color:#bd5103!important;margin-right:10px;white-space:nowrap;cursor:pointer;background:none;border:0;padding:0}
+.gsub button.tb{background:none;border:0;border-bottom:2px solid transparent;padding:5px 9px;font:700 12.5px Lato,sans-serif;color:#111;white-space:nowrap}
+.gsub button.tb:hover{background:#fff}.gsub button.tb.on{background:#111;color:#fff}
+.gsub span.tb{border:0;background:none;padding:5px 9px;font:400 12.5px Lato,sans-serif;color:#111;white-space:nowrap}
+.gstgw{position:relative;flex:none}
+.gtop .gback{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #f3e7d2;background:none;color:#f3e7d2;font:700 12px Lato,sans-serif;padding:4px 9px;white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.gtop .gback:hover{background:#f3e7d2;color:#111}
+.gstg button:hover{background:#f6ece3}
 .gstg .dot{width:8px;height:8px;border-radius:50%;background:#bd5103}.gstg .ck{color:#1f6b2a;font-weight:900}
 #gShell .gstg .hat,.gstg .hat{margin-left:auto;align-self:center;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;background:#bd5103;color:#fff;font:600 italic 16px "EB Garamond",serif;border:0}
 #gShell .gstg .hat span,.gstg .hat span{font:700 10px Lato,sans-serif;font-style:normal;border:1px solid #fff;padding:0 5px}
@@ -101,9 +113,13 @@
 .gnp .cancel{background:none;border:0;color:#111;font-weight:700;font-size:13px}
 .gnp .err{color:#b00012;font-weight:700}
 .gbusy{padding:60px 24px;text-align:center;font-weight:700}
-@media print{.gtop,.gstg{display:none!important}}`;
+@media print{.gtop,.gstg,.gsub{display:none!important}}`;
 
-  let H=null,view='hub',stage=null,jumpSel=0,jumpItems=[];
+  let H=null,view='hub',stage=null,jumpSel=0,jumpItems=[],prev=null,pin=null,hov=null;
+  // where this tab is, so a refresh comes back to the same place (per browser tab)
+  function at(o){try{if(o)sessionStorage.setItem('g.at',JSON.stringify(o));else sessionStorage.removeItem('g.at')}catch(x){}}
+  function atGet(){try{return JSON.parse(sessionStorage.getItem('g.at')||'null')}catch(x){return null}}
+  const curPage=()=>{try{return page}catch(x){return ''}};
   const STAGES=()=>D().STAGES;
   const st=k=>((H&&H.doc&&H.doc.stages)||{})[k]||'off';
 
@@ -121,15 +137,26 @@
   function header(crumbs,inTool){const u=(CFAccount.user()||{});const nm=u.displayName||u.email||'';const ini=(nm.trim()[0]||'?').toUpperCase();
     const sd=H.doc.settings&&H.doc.settings.sd;
     return `<a class="mk" onclick="GroveShell.home()"><img src="grove-mark.png" alt="">The Grove</a>`+crumbs.map(([t,fn,cls],i)=>`<span class="gsl">/</span>${fn?`<a class="${cls||'gcr'}" onclick="${fn}">${e(t)}</a>`:`<span class="gcr">${e(t)}</span>`}${i===0&&isNYU()?`<span class="gnyu" title="NYU production. Change it in Settings.">NYU</span>`:''}`).join('')+
-    `<div class="r">${inTool?`<button class="ur" id="undoB" title="Undo (⌘Z)" aria-label="Undo" onclick="undo()">↶</button><button class="ur" id="redoB" title="Redo (⇧⌘Z)" aria-label="Redo" onclick="redo()">↷</button><span class="sv" id="saveSt"></span>`:''}
+    `<div class="r">${backChip()}${inTool?`<button class="ur" id="undoB" title="Undo (⌘Z)" aria-label="Undo" onclick="undo()">↶</button><button class="ur" id="redoB" title="Redo (⇧⌘Z)" aria-label="Redo" onclick="redo()">↷</button><span class="sv" id="saveSt"></span>`:''}
      <button class="jump" onclick="GroveShell.jump()">Jump to… <b>⌘K</b></button>
      <a class="tl" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a>
      <a class="tl" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
      ${H.isOwner()?`<button class="tl gset" onclick="GroveTeam.settings()">Settings</button>`:''}${H.isOwner()||((H.member()||{}).ow||[]).length?`<button class="tl gshare" onclick="GroveTeam.members()">Share</button>`:''}
      <button class="av" aria-label="Account menu" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">${e(ini)}</button>
      <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}
+  function backChip(){if(!prev||!H)return '';const t=D().tool(prev.tool);if(!t||!t.live||!H.canSee(t.id)||(view==='tool'&&GroveBoard.tool()===prev.tool))return '';
+    return `<button class="gback" title="Back to ${e(t.name)}${prev.page&&prev.page!==t.name?' · '+e(prev.page):''} (⌘K, then return)" onclick="GroveShell.back()">← ${e(t.name)}</button>`}
+  // the stage a screen belongs to: the stage page you're on, or the open tool's stage (the one you last picked if the tool
+  // sits in several, otherwise its latest active stage)
+  function curStage(){if(view==='stage')return stage;if(view!=='tool')return null;const id=GroveBoard.tool();if(!id)return null;const t=D().tool(id);if(!t||!t.stages.length)return null;
+    if(pin&&t.stages.includes(pin))return pin;const on=t.stages.filter(k=>st(k)==='on');return on.length?on[on.length-1]:t.stages[t.stages.length-1]}
+  function subRow(k){if(!k)return '';const cur=view==='tool'?GroveBoard.tool():null;
+    return `<button class="sn" onclick="GroveShell.stage('${k}')">${e(D().stageName(k))}</button>`+toolsIn(k).map(t=>!t.live?`<span class="tb">${e(t.name)} · Coming</span>`:H.canSee(t.id)?`<button class="tb ${cur===t.id?'on':''}" onclick="GroveShell.pin('${k}');GroveShell.tool('${t.id}')">${e(t.name)}</button>`:'').join('')}
+  // the row under the stages: the tools of the stage you're in; pointing at another stage shows that stage's tools
+  function stageNav(cur){return `<div class="gstgw" onmouseleave="GroveShell.hover(null)"><nav class="gstg">${stageRow(cur)}</nav><nav class="gsub" id="gSub" data-cur="${cur||''}" ${cur?'':'hidden'}>${subRow(cur)}</nav></div>`}
+  function hover(k){const el=$('gSub');if(!el)return;const c=el.dataset.cur||'';const show=k||c;if(el.dataset.show===show)return;el.dataset.show=show;el.hidden=!show;el.innerHTML=subRow(show)}
   function stageRow(cur){return STAGES().filter(([k])=>H.isOwner()||toolsIn(k).length).map(([k,n])=>{const s=st(k);
-      return `<button class="${s==='on'?'on':s==='done'?'done':''} ${cur===k?'cur':''}" onclick="GroveShell.stage('${k}')">${s==='on'?'<span class="dot"></span>':''}${e(n)}${s==='done'?' <span class="ck">✓</span>':''}</button>`}).join('')+
+      return `<button class="${s==='on'?'on':s==='done'?'done':''} ${cur===k?'cur':''}" onmouseenter="GroveShell.hover('${k}')" onfocus="GroveShell.hover('${k}')" onclick="GroveShell.stage('${k}')">${s==='on'?'<span class="dot"></span>':''}${e(n)}${s==='done'?' <span class="ck">✓</span>':''}</button>`}).join('')+
     `<button class="hat" disabled title="Coming">Producer Hat <span>Coming</span></button>`}
 
   // ---------- what each tile says
@@ -164,7 +191,7 @@
     return sameDay?'today, '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):d.toDateString()===y.toDateString()?'yesterday':d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 
   // ---------- hub
-  function hub(){view='hub';stage=null;const el=$('gShell');el.hidden=false;hideTool();
+  function hub(){if(view==='tool'&&GroveBoard.tool())prev={tool:GroveBoard.tool(),page:curPage()};view='hub';stage=null;at({pid:H.id,view:'hub'});const el=$('gShell');el.hidden=false;hideTool();
     const active=STAGES().filter(([k])=>st(k)==='on'&&(H.isOwner()||toolsIn(k).length)).map(([k])=>k);
     // a tool in several stages shows once, under the latest active stage it belongs to
     const placed=new Set();const order=[...active].reverse();const show={};
@@ -172,7 +199,7 @@
     const big=active.map(k=>`<section class="gsec"><div class="h"><a class="t" onclick="GroveShell.stage('${k}')">${e(D().stageName(k))}</a>${k==='phys'?dayOf():''}${sw(k)}</div>
       <div class="gtiles">${show[k].map(tile).join('')}</div>${lists(k)}</section>`).join('');
     const rest=STAGES().filter(([k])=>!active.includes(k)&&(H.isOwner()||toolsIn(k).length));
-    el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header><nav class="gstg">${stageRow(null)}</nav>
+    el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header>${stageNav(null)}
      <main>${H.isOwner()&&!(H.doc.settings||{}).sd?`<div class="gnoscr"><b>No script yet</b><a onclick="GroveTeam.settings('script')">Link from Script Desk</a><a onclick="GroveScript.pick(GroveShell.handle()).then(r=>{if(r)GroveShell.hub()})">Import a Final Draft file or PDF</a></div>`:''}${active.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:24px">${big}</div>`:''}
       ${rest.length?`<h2 class="gh2" ${active.length?'':'style="margin-top:0"'}>${active.length?'Other stages':'Stages'}</h2><div class="gother">${rest.map(([k,n])=>`<div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a style="font-size:14px;font-weight:900;color:#111;white-space:nowrap" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}</div>
         <div class="l">${toolsIn(k).filter(t=>t.live?H.canSee(t.id):true).map(t=>t.live?`<a onclick="GroveShell.tool('${t.id}')">${e(t.name)}</a>`:`<span>${e(t.name)}</span>`).join(' · ')}</div></div>`).join('')}</div>`:''}
@@ -183,8 +210,8 @@
     return k>=1&&k<=n?`<span style="font-size:12px;font-weight:700">Day ${k} of ${n}</span>`:''}
 
   // ---------- stage page
-  function stagePage(k){view='stage';stage=k;const el=$('gShell');el.hidden=false;hideTool();
-    el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production','GroveShell.hub()'],[D().stageName(k)]])}</header><nav class="gstg">${stageRow(k)}</nav>
+  function stagePage(k){view='stage';stage=k;pin=k;at({pid:H.id,view:'stage',stage:k});const el=$('gShell');el.hidden=false;hideTool();
+    el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production','GroveShell.hub()'],[D().stageName(k)]])}</header>${stageNav(k)}
      <main><section class="gsec"><div class="h"><h1>${e(D().stageName(k))}</h1>${sw(k)}</div>
       <div class="gtiles">${toolsIn(k).map(tile).join('')}</div>${lists(k)}</section></main>`;el.scrollTop=0}
 
@@ -195,8 +222,9 @@
     const w=document.querySelector('.wrap');if(w)w.classList.toggle('collapsed',localStorage.getItem('g.side')==='0');
     if(lv==='v'||lv==='c'){const c=top.querySelectorAll('.gcr');const last=c[c.length-1];if(last)last.insertAdjacentHTML('afterend',`<span class="vo">${lv==='v'?'View only':'Comment only'}</span>`)}
     document.body.classList.toggle('gro',lv==='v'||lv==='c');
-    let row=$('gStgRow');if(!row){row=document.createElement('nav');row.id='gStgRow';row.className='gstg';top.after(row)}
-    row.hidden=false;row.innerHTML=stageRow(null);try{urBtns()}catch(x){}
+    let row=$('gStgRow');if(!row){row=document.createElement('div');row.id='gStgRow';top.after(row)}
+    const cs=curStage();const sig=cs+'|'+t.id+'|'+STAGES().map(([k])=>st(k)).join('')+'|'+toolsIn(cs||'pre').length;
+    row.hidden=false;if(row.dataset.sig!==sig){row.dataset.sig=sig;row.innerHTML=stageNav(cs)}try{urBtns()}catch(x){}
     const sv=$('saveSt');if(sv&&!sv.textContent)sv.textContent=H.pending()?'Saving…':'Saved'}
   function hideTool(){const row=$('gStgRow');if(row)row.hidden=true}
 
@@ -232,9 +260,20 @@
     if(c.men&&window.GroveComments)GroveComments.show(t,c.on)}
 
   function tool(id,pg){if(id==='fin'){if(window.GroveBBCash)GroveBBCash.openFin();if(window.GroveBB)GroveBB.go('Cash Flow & Financing');id='budget'}const t=D().tool(id);if(!t||!t.live||!H)return;const b=$('gPrompt');if(b)b.remove();
-    $('gShell').hidden=true;GroveBoard.show(H,id,pg)}
-  async function closeCurrent(){const b=$('gPrompt');if(b)b.remove();if(GroveBoard.tool()||GroveBoard.handle())await GroveBoard.leave();if(H){await H.close();H=null}}
-  async function home(){await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
+    const was=view==='tool'?GroveBoard.tool():null;if(was&&was!==id)prev={tool:was,page:curPage()};
+    view='tool';at({pid:H.id,view:'tool'});$('gShell').hidden=true;GroveBoard.show(H,id,pg)}
+  function back(){if(!prev||!H)return;const p=prev;tool(p.tool,p.page)}
+  // after a refresh: straight back to the production and page this tab was on (no prompt)
+  let restored=false;
+  function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;
+    (async()=>{ensure();if(window.GroveHome)GroveHome.hide();const el=$('gShell');el.hidden=false;el.innerHTML='<div class="gbusy">Opening…</div>';
+      const h=D().open(a.pid);try{await h.ready}catch(x){at(null);el.hidden=true;GroveHome.render();return}
+      H=h;H.dateStart();wire(H);H.markSeen();
+      if(a.view==='tool'){const w=GroveBoard.where(a.pid);const t=w&&D().tool(w.tool);if(t&&t.live&&H.canSee(t.id)){tool(w.tool,w.page);return}}
+      if(a.view==='stage'&&a.stage&&STAGES().some(([k])=>k===a.stage)){stagePage(a.stage);return}
+      hub()})();return true}
+  async function closeCurrent(){prev=null;const b=$('gPrompt');if(b)b.remove();if(GroveBoard.tool()||GroveBoard.handle())await GroveBoard.leave();if(H){await H.close();H=null}}
+  async function home(){at(null);prev=null;pin=null;await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
 
   // ---------- Jump to (⌘K)
   function jump(){if(!H)return;const j=$('gJump');j.hidden=false;
@@ -242,6 +281,7 @@
      <div class="ft"><span><b>↑ ↓</b> move</span><span><b>return</b> open</span><span><b>esc</b> close</span></div></div>`;
     j.onclick=ev=>{if(ev.target===j)j.hidden=true};jumpQ('');setTimeout(()=>$('gJq').focus(),10)}
   function jumpQ(q){q=q.trim().toLowerCase();const m=s=>!q||String(s).toLowerCase().includes(q);const G=[];
+    if(!q&&prev&&D().tool(prev.tool)&&!(view==='tool'&&GroveBoard.tool()===prev.tool))G.push(['BACK TO',[{l:D().tool(prev.tool).name+(prev.page&&prev.page!==D().tool(prev.tool).name?' · '+prev.page:''),w:'Where you just were',n:1,go:'GroveShell.back()'}]]);
     const tools=D().TOOLS.filter(t=>t.stages.length&&m(t.name)&&!(t.travelOnly&&!(H.doc.settings||{}).travel)).map(t=>({l:t.name,w:t.live?D().stageName(t.stages[t.stages.length-1]):'Coming',soon:!t.live,go:t.live?`GroveShell.tool('${t.id}')`:''}));
     G.push(['TOOLS',tools]);
     G.push(['STAGES',STAGES().filter(([k,n])=>m(n)).map(([k,n])=>({l:n,w:st(k)==='on'?'Active':st(k)==='done'?'Done':'Not started',n:1,go:`GroveShell.stage('${k}')`}))]);
@@ -310,16 +350,17 @@
     if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x)}}
     hub();if(fd)GroveScript.done(fd,false)}
 
-  window.GroveShell={isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
+  window.GroveShell={isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
+    back,restore,hover,pin(k){pin=k},
     tool,home,jump,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,
     async npFd(){const r=await GroveScript.pick(null);if(r&&np){np.fd=r;np.sd='';drawNP()}},
     npAdd(){np.places.push({country:'United States',state:'',city:''});drawNP()},npDel(i){np.places.splice(i,1);drawNP()},
     async setStage(k,v){if(!H||!H.isOwner())return;await H.setStage(k,v);if(view==='hub')hub();else stagePage(stage)},
     scene(k){tool('sched','Scene Data');try{sdSel=k;render()}catch(x){}},
     acct(){document.querySelectorAll('.gtop .menu').forEach(m=>m.hidden=true);GroveHome.settings()},
-    async signOut(){await closeCurrent();const el=$('gShell');if(el)el.hidden=true;GroveHome.signOut()},
+    async signOut(){at(null);await closeCurrent();const el=$('gShell');if(el)el.hidden=true;GroveHome.signOut()},
     side(){const w=document.querySelector('.wrap');if(!w)return;const c=w.classList.toggle('collapsed');try{localStorage.setItem('g.side',c?'0':'1')}catch(x){}},
-    handle:()=>H,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){view=v},hideTool,US,
+    handle:()=>H,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){if(view==='tool'&&v!=='tool'&&GroveBoard.tool())prev={tool:GroveBoard.tool(),page:curPage()};view=v},hideTool,US,
     async leaveTool(){if(GroveBoard.tool())await GroveBoard.leave()},
     // the sample, as a production of its own
     async sample(){const S=window.GroveSample;const pid=await D().create({title:S?S.title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;wire(h);

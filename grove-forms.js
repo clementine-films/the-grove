@@ -33,7 +33,9 @@
   // ---------- fields a blank can carry
   const FIELDS=[['Person',[['name','Name'],['role','Role'],['email','Email'],['phone','Phone'],['addr','Address'],['guardian','Guardian'],['union','Union'],['credit','Credit']]],
     ['Production',[['title','Production'],['company','Company'],['producer','Producer'],['director','Director'],['dates','Shoot dates'],['today','Today’s date']]],
-    ['Location',[['loc','Location'],['locAddr','Location address'],['owner','Owner'],['locDates','Location dates'],['fee','Fee']]]];
+    ['Location',[['loc','Location'],['locAddr','Location address'],['owner','Owner'],['locDates','Location dates'],['fee','Fee']]],
+    ['Signing',[['sig','Signature'],['init','Initials']]]];
+  const SIGN={sig:'SIGN',init:'INITIAL'};
   const LABEL=Object.fromEntries(FIELDS.flatMap(g=>g[1]));
   // what a blank's printed label most likely asks for
   function guess(label){const t=String(label||'').toLowerCase().replace(/[_:]+/g,' ').trim();if(!t)return '';
@@ -96,15 +98,26 @@
   // ---------- filling
   async function open(form){const L=await lib();const doc=await L.PDFDocument.load(fromB64(form.file.u));const pg=doc.getPage(0);const S0=pg.getSize();
     if(form.crop){const [x,y,w,h]=form.crop;pg.setMediaBox(x,S0.height-y-h,w,h);pg.setCropBox(x,S0.height-y-h,w,h)}return {L,doc,S0}}
-  async function fill(form,vals,o){o=o||{};const {L,doc,S0}=await open(form);const FF=await fonts(doc,true);const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica);const sf=FF?(t=>String(t==null?'':t)):safe;const F=doc.getForm();const pg=doc.getPages();vals=vals||{};
+  // optional watermark on a form (form.wm): 'seal' = the light can seal across each page, 'name' = Clementine Films in the bottom corner
+  let wmP=null;
+  async function stamp(doc,L,wm,pages){if(!wm||wm==='none')return;pages=pages||doc.getPages();
+    try{if(wm==='seal'){if(!wmP)wmP=fetch('wm_closed_r14.png').then(r=>{if(!r.ok)throw new Error('wm');return r.arrayBuffer()});const img=await doc.embedPng(await wmP);
+        for(const p of pages){const b=p.getCropBox();const w=Math.min(b.width*0.6,360),h=w*img.height/img.width;p.drawImage(img,{x:b.x+(b.width-w)/2,y:b.y+(b.height-h)/2,width:w,height:h,opacity:0.12})}}
+      else if(wm==='name'){let f=null;try{await fk();if(!fontP)fontP=Promise.all(['Lato-Regular','Lato-Bold','EBGaramond-SemiBold','EBGaramond-SemiBoldItalic'].map(n=>fetch('vendor/fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()})));doc.registerFontkit(window.fontkit);f=await doc.embedFont((await fontP)[3],{subset:true})}catch(e){f=await doc.embedFont(L.StandardFonts.TimesRomanItalic)}
+        for(const p of pages){const b=p.getCropBox();p.drawText('Clementine Films',{x:b.x+26,y:b.y+18,size:11,font:f,color:L.rgb(0.741,0.318,0.012)})}}}
+    catch(e){wmP=null;console.warn('watermark',e)}}
+  async function fill(form,vals,o){o=o||{};const {L,doc,S0}=await open(form);await stamp(doc,L,form.wm);const FF=await fonts(doc,true);const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica);const sf=FF?(t=>String(t==null?'':t)):safe;const F=doc.getForm();const pg=doc.getPages();vals=vals||{};
     (form.flds||[]).forEach((f,i)=>{const p=pg[f.p];if(!p)return;const s=f.p===0?S0:p.getSize();const W=s.width,H=s.height;
-      const w=f.w*W,h=Math.max(10,f.h*H),x=f.x*W,y=H-f.y*H-h;const v=sf(f.k.startsWith('x:')?(vals[f.k]??f.v??''):(vals[f.k]??''));
+      const w=f.w*W,h=Math.max(10,f.h*H),x=f.x*W,y=H-f.y*H-h;
+      // a place to sign or initial: left empty for the signature itself, with a small flag pointing at it
+      if(SIGN[f.k]){const t=SIGN[f.k],tw=font.widthOfTextAtSize(t,6.5)+8;const fx=x-tw-3>=((p.getCropBox().x)||0)+4?x-tw-3:x,fy=fx===x?y+h+1:y+Math.max(0,(h-10)/2);p.drawRectangle({x:fx,y:fy,width:tw,height:10,color:L.rgb(0.741,0.318,0.012)});p.drawText(t,{x:fx+4,y:fy+2.6,size:6.5,font,color:L.rgb(1,1,1)});return}
+      const v=sf(f.k.startsWith('x:')?(vals[f.k]??f.v??''):(vals[f.k]??''));
       const tf=F.createTextField('g'+i+'_'+f.k.replace(/[^a-zA-Z0-9]+/g,'_'));tf.setText(v);tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:o.cover?L.rgb(1,1,1):undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});let sz=Math.min(11,h*0.72);if(v){const tw=font.widthOfTextAtSize(v,sz);if(tw>w-5)sz=sz*(w-5)/tw}tf.setFontSize(Math.max(5.5,sz))});
     F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(safe(o.title||form.n||''));return doc.save({updateFieldAppearances:false})}
   async function blank(list){const L=await lib();const out=await L.PDFDocument.create();
     for(const {form,n} of list){if(!form||(!form.file&&!form.doc))continue;const src=await L.PDFDocument.load(form.doc?await docPdf(form,{},{flat:true}):fromB64(form.file.u));const P=src.getPages();
       const boxes=P.map((p,i)=>{const s=p.getSize();if(form.crop&&!form.doc&&i===0){const [x,y,w,h]=form.crop;return {left:x,bottom:s.height-y-h,right:x+w,top:s.height-y}}return {left:0,bottom:0,right:s.width,top:s.height}});
-      const emb=await out.embedPages(P,boxes);for(let k=0;k<Math.max(1,n||1);k++)emb.forEach((e,i)=>{const w=boxes[i].right-boxes[i].left,h=boxes[i].top-boxes[i].bottom;out.addPage([w,h]).drawPage(e,{x:0,y:0,width:w,height:h})})}
+      const emb=await out.embedPages(P,boxes);for(let k=0;k<Math.max(1,n||1);k++){const made=[];emb.forEach((e,i)=>{const w=boxes[i].right-boxes[i].left,h=boxes[i].top-boxes[i].bottom;const np=out.addPage([w,h]);np.drawPage(e,{x:0,y:0,width:w,height:h});made.push(np)});if(form.wm&&!form.doc)await stamp(out,L,form.wm,made)}}
     return out.save()}
 
   // ---------- forms made here (no uploaded file): a deal memo, a notice poster
@@ -136,7 +149,7 @@
     for(const S of D.secs||[]){const items=(S.items||[]).map(sf).filter(x=>x.trim());if(y-60<M)page();if(S.h){pg.drawText(sf(S.h),{x:M,y:y-14,size:16,font:serif,color:K});y-=28}
       items.forEach((t,i)=>{const lines=rich(t,CW-26);if(y-lines.length*14-4<M)page();pg.drawText((i+1)+'.',{x:M,y:y-10,size:10,font:bold,color:K});for(const ln of lines){let x=M+26;for(const [w,f] of ln){pg.drawText(w,{x,y:y-10,size:10,font:f,color:K});x+=f.widthOfTextAtSize(w+' ',10)}y-=14}y-=5});
       if(S.sign){if(y-52<M-14)page();y-=22;const w1=CW*0.62,w2=CW-w1-24;pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(sf(S.sign),{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date:',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});field('date',M+w1+26,y+1,w2-2,14,'');y-=34}}
-    F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||ttl));return doc.save({updateFieldAppearances:false})}
+    await stamp(doc,L,form.wm);F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||ttl));return doc.save({updateFieldAppearances:false})}
   const make=(form,vals,o)=>form.doc?docPdf(form,vals,o):fill(form,vals,o);
 
   // ---------- an information form from a question list

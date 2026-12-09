@@ -24,7 +24,7 @@
   const VCOL=['#2f5d8a','#bd5103','#3f7a4a','#7a3f7a','#8a6d1f','#1f6f7a'];
   const THEMES=[['Burnt Orange','#bd5103'],['Maroon','#7a2e22'],['Navy','#1f3a5f'],['Forest','#2f5233'],['Charcoal','#333333'],['Plum','#5b2a5e']];
   const SEC={loc:'Locations',rem:'Reminders',sched:"Today's Schedule",cast:'Cast',dpbg:'Day Players / Background',crew:'Crew',el:'Elements',move:'Movement plan',adv:'Advance'};
-  const FRONT=['loc','rem','sched','cast'],BACK=['dpbg','crew','el','move','adv'];
+  const FRONT=['loc','rem','sched','cast'],BACK=['dpbg','crew','el','adv'];
   const SRC={call:'Crew call',onset:'On-set crew call',shoot:'Shooting call',meal:'Meal',wrap:'Est. wrap',meet:'Crew meet'};
   const UNDER={place:'Place',name:'Place name',typed:'Typed',none:'Nothing'};
   const ALL={M:1,C:1,X:1};
@@ -38,7 +38,7 @@
     for(const k of FRONT)if(!o.front.includes(k)&&!o.back.includes(k))o.front.splice(o.front.indexOf('cast')<0?o.front.length:o.front.indexOf('cast'),0,k);
     for(const k of BACK)if(!o.front.includes(k)&&!o.back.includes(k))o.back.push(k);
     // Cast is always on the front; Locations / Reminders / Today's Schedule stay above it, other sections may sit below it
-    o.front=normFront(o.front);o.back=o.back.filter(k=>k!=='cast');return o}
+    o.front=normFront(o.front).filter(k=>k!=='move');o.back=o.back.filter(k=>k!=='cast'&&k!=='move');return o}
   const ABOVE=['loc','rem','sched'];
   function normFront(F){F=F.filter((k,i)=>F.indexOf(k)===i);if(!F.includes('cast'))F.push('cast');const ci=F.indexOf('cast');
     const after=F.slice(ci+1).filter(k=>ABOVE.includes(k));if(!after.length)return F;
@@ -141,7 +141,7 @@
       el(){let L2=elements(M);if(cast){const mine=new Set((x.scs||[]).map(s=>String(s).split(' ')[0]));L2=L2.filter(r=>/wardrobe|costume|makeup|hair/i.test(r.cat)&&r.scs.some(s=>mine.has(String(s).split(' ')[0])))}
         if(!L2.length)return '';const md=crewS?x.depts:[];
         // department of each item, in People's print order; categories with no department keep their own name
-        const DL=['PRODUCTION','AD DEPARTMENT','SCRIPT','CAMERA','GRIP','ELECTRIC','SOUND','ART DEPARTMENT','PROPS','WARDROBE','HAIR & MAKEUP','SPECIAL EFFECTS','STUNTS','TRANSPORTATION'];const o0=GP()?GP().deptOrder():[];const order=o0.concat(DL.filter(d=>!o0.includes(d)));const dOf=cat=>{const m=DMAP.find(([re])=>re.test(cat));return m?m[1]:String(cat).toUpperCase()};
+        const DL=['PRODUCTION','ART DEPARTMENT','PROPS','CAMERA','ELECTRIC','GRIP','SOUND','SPECIAL EFFECTS','WARDROBE','HAIR & MAKEUP','TRANSPORTATION','STUNTS'];const o0=GP()?GP().deptOrder():[];const order=o0.concat(DL.filter(d=>!o0.includes(d)));const dOf=cat=>{const m=DMAP.find(([re])=>re.test(cat));return m?m[1]:String(cat).toUpperCase()};
         const G={};L2.forEach(r=>{const d=dOf(r.cat);(G[d]=G[d]||[]).push(r)});
         const ds=Object.keys(G).sort((p,q)=>{const i=order.indexOf(p),j=order.indexOf(q);return (i<0?99:i)-(j<0?99:j)||Math.min(...G[p].map(r=>r.at))-Math.min(...G[q].map(r=>r.at))});
         const merge=L.elMerge!==false;const lines=[];
@@ -166,7 +166,7 @@
       const q=SH(L,k);return S_(k,`<div class="cx-img"><img src="${src}" alt="" style="max-height:${q?`calc(${q*0.25}in - 30px)`:'3.5in'}">${T.cap?`<div class="cx-cap">${e(T.cap)}</div>`:''}</div>`)};
     // sections on a 6-column grid: full width alone, narrower ones side by side in a row that stays together
     const cell=(k,x)=>{const w=SW(L,k),q=SH(L,k);return `<div class="cx-cell${q?' sz':''}" data-k="${e(k)}" style="${w<6?`width:calc(${w} / 6 * (100% + 10px) - 10px);`:''}${q?`min-height:${q*0.25}in;`:''}">${x}</div>`};
-    const run=list=>{const ps=list.filter(k=>k==='move'?(()=>{const o=mvOn();return o.inn||o.home})():secOn(L,k,t)).map(k=>[k,F[k]?F[k]():(L.img||{})[k]?imgSec(k):txtSec(k)]).filter(p=>p[1]);
+    const run=list=>{const ps=list.filter(k=>k!=='move'&&secOn(L,k,t)).map(k=>[k,F[k]?F[k]():(L.img||{})[k]?imgSec(k):txtSec(k)]).filter(p=>p[1]);
       let out='',row=[],sum=0;const flush=()=>{if(row.length)out+=`<div class="cx-row sqkeep">${row.map(p=>cell(...p)).join('')}</div>`;row=[];sum=0};
       for(const p of ps){const w=SW(L,p[0]);if(w===6){flush();out+=cell(...p);continue}if(sum+w>6)flush();row.push(p);sum+=w}flush();return out};
     h+=run(L.front)+'<div class="prbreak"></div>'+`<div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  ${master?'Master':e(rc.name||'')}</div>`+run(L.back);
@@ -199,6 +199,9 @@
     const ps=await GrovePrint.build(callsHTML(M,L),{prep:`${e(PROD.title||'')}  ·  Today's Calls  ·  Day ${M.d} of ${days().length}${M.date?'  ·  '+e(M.date):''}`,noMark:true,bw:!!wmCfgB().bw});
     if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(f)f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
     if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';ps.push(b)}return ps}
+  function moveSrc(d){addCss();const M=GC().model(d);if(!M)return null;const L=lay();const th=L.theme||'#bd5103',lt=tint(th,0.86),md=tint(th,0.68);const body=movement(M,L,th,lt,true,true);if(!body)return null;
+    const hd=`<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid ${th};padding-bottom:6px;margin-bottom:10px"><h1 style="font:600 26px 'EB Garamond',serif;margin:0">${e(PROD.title||'')}</h1><div style="font:700 11.5px Lato,sans-serif;text-align:right">Day ${M.d} of ${days().length}${M.date?'<br>'+e(M.date):''}<br>Crew Call ${clk(M.crewCall)}</div></div>`;
+    return {h:`<section class="prpage portrait"><style>.mvp .mv table{table-layout:auto!important;width:100%!important}.mvp .mv td,.mvp .mv th{white-space:normal!important;overflow-wrap:anywhere}.mvp .mv td:first-child,.mvp .mv td:nth-child(2),.mvp .mv td:nth-child(3){white-space:nowrap!important}</style><div class="cx mvp" style="--th:${th};--lt:${lt};--hi:${L.hi||'#fff1a8'};--md:${md}">${hd}${body}</div></section>`,sel:[['mv','Movement Plan']],opt:{bw:!!wmCfgB().bw,prep:`${e(PROD.title||'')}  ·  Movement Plan  ·  Day ${M.d}`},file:groveFile('Movement Plan',[d])}}
   async function calls(d){const ps=await callsPages(d);if(ps.length)printPages(ps,fname(d,"Today's Calls"))}
   function callsPreview(d){addCss();const m=modal(`<h2 style="margin:0 0 4px">Today's Calls · Day ${d}</h2><div class="sl-btns" style="margin:8px 0 10px"><button class="btn or" onclick="GroveSheets.calls(${d})">Print or save as PDF</button><button class="btn" onclick="closeModal()">Close</button></div><div class="shp-pages prpages" id="shpP">Laying out the pages…</div>`);
     m.parentNode.classList.add('shp-m');callsPages(d).then(ps=>{const el=document.getElementById('shpP');if(!el)return;el.innerHTML='';ps.forEach(p=>{const w=document.createElement('div');w.className='pgw';w.style.width='calc(8.5in * var(--z))';w.style.height='calc(11in * var(--z))';w.appendChild(p);el.appendChild(w)});const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML=''})}
@@ -388,10 +391,6 @@
       <div class="sl-note" style="display:flex;gap:8px;align-items:center"><span style="width:40px;height:16px;background:${e(L.theme)}"></span>Bars and titles<span style="width:40px;height:16px;background:${tint(L.theme,0.86)};border:1px solid #d8cfc0;margin-left:6px"></span>Light blocks</div>
       <label>HIGHLIGHT · A PERSON'S OWN ROWS</label><div style="display:flex;gap:8px;align-items:center">${['#fff1a8','#d9ecd0','#d6e6f5','#f3d9e6'].map(c=>`<button class="sl-sw ${String(L.hi||'').toLowerCase()===c?'on':''}" ${dis} style="background:${c}" aria-label="Highlight ${c}" onclick="GroveSheets.set('hi',${a(c)})"></button>`).join('')}<input type="text" ${dis} style="width:96px" value="${e(String(L.hi||'').toUpperCase())}" aria-label="Highlight hex" onchange="GroveSheets.hiHex(this.value)"></div></div>`;
     h+=`<div class="sl-card"><h3>WATERMARK</h3><div class="sl-seg">${[['none','None'],['can','Closed can'],['name','Clementine Films']].map(([k,l])=>`<button class="${(L.wm||'none')===k?'on':''}" ${dis} onclick="GroveSheets.set('wm','${k}')">${l}</button>`).join('')}</div></div>`;
-    const crewPpl=[];const seen=new Set();(GP()?GP().crewRoles():[]).forEach(x=>{if(seen.has(x.p.id))return;seen.add(x.p.id);crewPpl.push(x.p)});const mv=L.mv||{};const mc=mv.crew||'none';
-    h+=`<div class="sl-card"><h3>MOVEMENT PLAN</h3>
-      <label>ON CREW SHEETS</label><div class="sl-seg">${[['none','No one'],['all','Every crew sheet'],['some','Chosen people']].map(([k,l])=>`<button class="${mc===k?'on':''}" ${dis} onclick="GroveSheets.mvCrew('${k}')">${l}</button>`).join('')}</div>
-      ${mc==='some'?`<div style="margin-top:8px;max-height:220px;overflow:auto">${crewPpl.map(p=>`<div><label class="sl-ck"><input type="checkbox" ${dis} ${(mv.ppl||[]).includes(p.id)?'checked':''} onchange="GroveSheets.mvPerson(${a(p.id)},this.checked)">${e(GP().nameOf(p)||'Unnamed')} <span style="font-weight:400">· ${e((p.roles||[]).map(r=>r.title).filter(Boolean).join(' / '))}</span></label></div>`).join('')||'<div class="sl-note">No crew in People yet.</div>'}</div>`:''}</div>`;
     h+=`<div class="sl-card"><h3>HEADER</h3><label>COMPANY LINE</label><input type="text" ${dis} value="${e(L.company)}" placeholder="e.g. Clementine Films" onchange="GroveSheets.set('company',this.value)">
       <label>PROGRAM LINE</label><input type="text" ${dis} value="${e(L.program)}" placeholder="e.g. NYU Tisch Grad Film" onchange="GroveSheets.set('program',this.value)">
       <label>PRODUCTION OFFICE / SAFETY CONTACTS</label><textarea ${dis} rows="5" placeholder="One per line, e.g. Campus Safety: 212.998.2222" onchange="GroveSheets.set('office',this.value)">${e(L.office)}</textarea>
@@ -415,7 +414,7 @@
     h+=`<div class="sl-card"><button class="btn" ${dis} onclick="GroveSheets.saveDef(this)">Use this layout for my new productions</button></div>`;
     // one tab at a time instead of one long column: what's on the sheet, its times and travel, its header, its look
     const cards=h.split('<div class="sl-card">').slice(1).map(c=>'<div class="sl-card">'+c);const by=t=>cards.filter(c=>t.some(x=>c.startsWith(`<div class="sl-card"><h3>${x}</h3>`)));
-    const TABS={Sections:by(['SECTIONS']),'Times & travel':by(['TIME STRIP','MOVEMENT PLAN']),Header:by(['HEADER']),Style:by(['THEME COLOR','WATERMARK']).concat(cards.slice(-1))};if(!TABS[slTab])slTab='Sections';
+    const TABS={Sections:by(['SECTIONS']),'Time strip':by(['TIME STRIP']),Header:by(['HEADER']),Style:by(['THEME COLOR','WATERMARK']).concat(cards.slice(-1))};if(!TABS[slTab])slTab='Sections';
     return by(['PREVIEWING']).join('')+`<div class="sl-tabs">${Object.keys(TABS).map(t=>`<button class="${t===slTab?'on':''}" onclick="GroveSheets.tab(${a(t)})">${t}</button>`).join('')}</div>`+TABS[slTab].join('')}
   function pageHTML(){addCss();const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(pv.d))pv.d=ks[0];
     let M=null;try{M=GC().model(pv.d)}catch(x){console.error(x)}const L=lay();
@@ -501,7 +500,7 @@
       <div class="sl-seg"><button class="${scope==='all'?'on':''}" onclick="GroveSheets.popScope('all')">Every day</button><button class="${scope==='day'?'on':''}" onclick="GroveSheets.popScope('day')">Day ${d} only</button></div>
       ${own?`<div class="sl-note">Day ${d} reads "${e(own)}". <a class="sl-a" onclick="GroveSheets.relabelClear()">Use the every-day label</a></div>`:''}`}
   const upd=fn=>{if(!canEdit())return;const L=lay();fn(L);putLay(L);render()};
-  const api={sheetHTML,pagesFor,preview,print,lay,callsHTML,callsPages,calls,callsPreview,
+  const api={sheetHTML,pagesFor,preview,print,lay,callsHTML,callsPages,calls,callsPreview,moveSrc,
     rename(ev,kind,key){if(!canEdit())return;closePop();const lab=dayRec(pv.d).lab||{};popS={kind,key,scope:String(lab[kind==='strip'?'s:'+key:key]||'').trim()?'day':'all'};
       const p2=mk('sl-pop');p2.id='slPop';p2.innerHTML=popHTML();document.body.appendChild(p2);
       const x=Math.min(ev.clientX,innerWidth-300),y=Math.min(ev.clientY+8,innerHeight-170);p2.style.left=x+'px';p2.style.top=y+'px';

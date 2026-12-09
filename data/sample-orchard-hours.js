@@ -37,14 +37,14 @@
   // ---------- people (crew of 21 + 3 cast = 24 fed a day)
   const crew=[
     ['Arsh','PRODUCTION','Producer','Fort Greene, BK'],['Nell Park','PRODUCTION','Producer','Bed-Stuy, BK'],['Max Reyes','PRODUCTION','Director','Williamsburg, BK'],
-    ['Leo Marsh','PRODUCTION','1st AD','Bushwick, BK'],['Ivy Chen','AD DEPARTMENT','2nd AD','Astoria, Queens'],['Ruth Okafor','SCRIPT','Script Supervisor','Harlem'],
+    ['Leo Marsh','PRODUCTION','1st AD','Bushwick, BK'],['Ivy Chen','PRODUCTION','2nd AD','Astoria, Queens'],['Ruth Okafor','PRODUCTION','Script Supervisor','Harlem'],
     ['Priya Kaur','CAMERA','DP','Ridgewood, Queens'],['Dev Shah','CAMERA','1st AC','Bushwick, BK'],['Kai Moreno','CAMERA','2nd AC','Sunset Park, BK'],
     ['Jo Kim','ELECTRIC','Gaffer','Ridgewood, Queens'],['Theo Vance','ELECTRIC','Electrician','Greenpoint, BK'],['Sal Romero','GRIP','Key Grip','Bushwick, BK'],['Nia Brooks','GRIP','Grip','Crown Heights, BK'],
     ['Omar Haddad','SOUND','Sound Mixer','Bushwick, BK'],['Lena Fox','SOUND','Boom Operator','Flatbush, BK'],
     ['Ada Quinn','ART DEPARTMENT','Production Designer','Fort Greene, BK'],['Sam Cole','PROPS','Prop Master','Crown Heights, BK'],
     ['Wren Ali','WARDROBE','Costume Designer','Bed-Stuy, BK'],['Bea Lindqvist','HAIR & MAKEUP','Key Makeup','Bed-Stuy, BK'],
     ['Gus Patel','TRANSPORTATION','Driver','Jackson Heights, Queens'],['Mo Diallo','PRODUCTION','Production Assistant','Bushwick, BK']];
-  const PEOPLE=crew.map(([name,dept,title,hood],i)=>({id:'pp~o'+(i+1),kind:'crew',name,roles:[{dept,title,o:i}],start:{m:'hood',v:hood},drives:i%3?'no':'yes',book:'Confirmed',contact:{cell:`(917) 555-01${pad(i+10)}`}}))
+  const PEOPLE=crew.map(([name,dept,title,hood],i)=>({id:'pp~o'+(i+1),kind:'crew',name,roles:[{dept,title}],start:{m:'hood',v:hood},drives:i%3?'no':'yes',book:'Confirmed',contact:{cell:`(917) 555-01${pad(i+10)}`}}))
     .concat([{id:'pp~c1',kind:'cast',ck:'1',name:'Tess Albright',union:'SAG-AFTRA Member',start:{m:'hood',v:'Clinton Hill, BK'},drives:'no',book:'Confirmed',contact:{cell:'(917) 555-0142'}},
       {id:'pp~c2',kind:'cast',ck:'2',name:'Harold Brenner',union:'SAG-AFTRA Member',start:{m:'hood',v:'Park Slope, BK'},drives:'yes',book:'Confirmed',contact:{cell:'(646) 555-0188'}},
       {id:'pp~c3',kind:'cast',ck:'3',name:'Luz Cardenas',union:'Non-Union',start:{m:'hood',v:'Corona, Queens'},drives:'no',book:'Confirmed',contact:{cell:'(347) 555-0102'}},

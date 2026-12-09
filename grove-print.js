@@ -28,6 +28,12 @@
   .prpages .pgw{margin:0 auto 18px;box-shadow:0 4px 14px rgba(0,0,0,.2);background:#fff;overflow:hidden;position:relative}.prpages .pgw .pgx{transform:scale(var(--z));transform-origin:0 0;zoom:1!important;margin:0!important;box-shadow:none!important;position:absolute;left:0;top:0}
   .prpages .pgnum{text-align:center;font:700 11px Lato,sans-serif;color:#111;margin:-10px 0 14px}
   #prMeasure{position:absolute;left:-20000px;top:0;visibility:hidden;pointer-events:none}
+  #prBusy{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:5000;background:#fff;border:1.5px solid #111;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 16px 14px;width:260px;font:700 12.5px Lato,sans-serif;color:#111}
+  #prBusy[hidden]{display:none}#prBusy .tr{height:6px;background:#eadfce;margin-top:9px;overflow:hidden;position:relative}
+  #prBusy .br{position:absolute;inset:0;background:#bd5103;transform-origin:0 50%;transform:scaleX(.05);transition:transform .15s linear}
+  #prBusy .sl{position:absolute;top:0;bottom:0;left:0;width:40%;background:rgba(255,255,255,.45);animation:prsl 1.1s linear infinite;will-change:transform}
+  @keyframes prsl{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+  @media print{#prBusy{display:none!important}}
   @page land{size:letter landscape;margin:0}
   @page port{size:letter portrait;margin:0}
   @media print{
@@ -119,14 +125,22 @@
   function markCont(b){b.c.querySelectorAll('table[data-cont]').forEach(t=>{const dh=t.querySelector('tr.dh .dhin .t');if(dh&&!dh.querySelector('.ct')){const s=document.createElement('small');s.className='ct';s.textContent=' continued';dh.appendChild(s)}})}
 
   // Main: the sections from prPages() → finished page elements (still in the measuring host; caller moves them).
-  async function build(h,opt){
+  // "Preparing pages" with a progress bar, on screen while any print or preview is being laid out
+  let busyN=0,busyT=0;
+  function busy(frac){let el=document.getElementById('prBusy');if(!el){el=document.createElement('div');el.id='prBusy';el.setAttribute('role','status');el.innerHTML='<span>Preparing pages…</span><div class="tr"><div class="br"></div><div class="sl"></div></div>';document.body.appendChild(el)}
+    clearTimeout(busyT);el.hidden=false;if(frac!=null)el.querySelector('.br').style.transform=`scaleX(${Math.max(.05,Math.min(1,frac))})`}
+  function idle(){clearTimeout(busyT);busyT=setTimeout(()=>{if(busyN>0)return;const el=document.getElementById('prBusy');if(el){el.hidden=true;el.querySelector('.br').style.transform='scaleX(.05)'}},350)}
+  const paint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+  async function build(h,opt){busyN++;if(busyN===1)busy(null);try{await paint();return await build0(h,opt,f=>{if(busyN===1)busy(f)})}finally{busyN--;idle()}}
+  async function build0(h,opt,prog){
     if(document.fonts&&document.fonts.ready)try{await document.fonts.ready}catch(e){}
     const hs=host();hs.innerHTML='';
     const t=document.createElement('div');t.innerHTML=h;
     const secs=[...t.querySelectorAll(':scope>section.prpage')];
     let out=[];for(const s of secs){const bw=s.classList.contains('bw')||opt.bw;
       if(s.classList.contains('prcover')){const first=secs.find(x=>!x.classList.contains('prcover'));if(first&&first.classList.contains('portrait'))s.classList.add('portrait');else s.classList.add('landscape')}
-      const ps=paginate(s,bw);ps.forEach(b=>{b.foot=s.dataset.foot;b.grp=s.dataset.grp});out=out.concat(ps)}
+      const ps=paginate(s,bw);ps.forEach(b=>{b.foot=s.dataset.foot;b.grp=s.dataset.grp});out=out.concat(ps);
+      if(secs.length>1){prog((secs.indexOf(s)+1)/secs.length);await paint()}}
     out.forEach(b=>{markCont(b);b.c.style.height=b.c._h});
     const N=out.length;
     // page references (e.g. the budget Topsheet's Page column): [data-pgof=k] shows the page where [data-pgcat=k] first lands
@@ -140,9 +154,10 @@
 
   let seq=0;
   // One switch for every tool's printing (kept on this computer, same as the Schedule's print options)
-  function bwToggle(){const on=!!(typeof wmCfgB==='function'&&wmCfgB().bw);return `<label class="gp-bw"><input type="checkbox" ${on?'checked':''} onchange="GrovePrint.setBW(this.checked)"> Printing in B&amp;W</label>`}
+  function bwToggle(){const w=typeof wmCfgB==='function'?wmCfgB():{};return `<label class="gp-bw"><input type="checkbox" ${w.bw?'checked':''} onchange="GrovePrint.setBW(this.checked)"> Printing in B&amp;W</label><label class="gp-bw"><input type="checkbox" ${w.mark===false?'':'checked'} onchange="GrovePrint.setMark(this.checked)"> Clementine Films credit</label>`}
+  function setMark(v){const w=wmCfgB();w.mark=!!v;wmSave(w);render()}
   function setBW(v){const w=wmCfgB();w.bw=!!v;wmSave(w);render()}
-  window.GrovePrint={build,bwToggle,setBW,
+  window.GrovePrint={build,bwToggle,setBW,setMark,busy(on){if(on){busyN++;busy(null)}else{busyN=Math.max(0,busyN-1);idle()}},
     // fill the preview area with the real pages
     async preview(el,get){const my=++seq;const {h,sel,opt}=(get||prOpts)();if(!sel.length){el.innerHTML='<div class="hempty">Tick a report to see it here.</div>';return}
       const pages=await build(h,opt);if(my!==seq)return;

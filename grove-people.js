@@ -10,7 +10,12 @@
   'use strict';
   const H=()=>window.GroveBoard&&GroveBoard.handle();
   const fmtOn=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso||'');return m?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+' '+(+m[3]):''};
-  const DEPTS=['PRODUCTION','AD DEPARTMENT','SCRIPT','CAMERA','GRIP','ELECTRIC','SOUND','ART DEPARTMENT','PROPS','SET DRESSING','WARDROBE','HAIR & MAKEUP','LOCATIONS','TRANSPORTATION','CATERING & CRAFTY','STUNTS','VFX','POST'];
+  // crew departments in the budget's category order (Production Staff holds the ADs and the Script Supervisor: no AD department)
+  const DEPTS=['PRODUCTION','ART DEPARTMENT','SET DRESSING','PROPS','CAMERA','ELECTRIC','GRIP','SOUND','VFX','CATERING & CRAFTY','WARDROBE','HAIR & MAKEUP','LOCATIONS','TRANSPORTATION','STUNTS','POST'];
+  const FOLD={'AD DEPARTMENT':'PRODUCTION','SCRIPT':'PRODUCTION','DIRECTION':'PRODUCTION'};
+  // inside Production: Director first, then Producers, then the staff in the usual order (a hand-set order still wins)
+  const RANK=[/^director$/i,/^(executive |co-?|associate |line |supervising )?producer/i,/^(upm|unit production manager|production manager|production supervisor)/i,/^(1st|first) (ad|assistant director)/i,/^(2nd|second) (ad|assistant director)/i,/^(2nd 2nd|second second)/i,/script supervisor/i,/production coordinator/i];
+  const rank=t=>{const i=RANK.findIndex(re=>re.test(String(t||'').trim()));return i<0?RANK.length:i};
   const CAST_UNION=['','SAG-AFTRA Member','SAG-AFTRA Eligible','EQUITY','Non-Union'];
   const CREW_UNION=['','Non-Union','IATSE','Teamsters','DGA'];
   const BOOK=['','Offer out','Confirmed','Passed'];
@@ -74,7 +79,7 @@
   function addCss(){if(document.getElementById('gpCss'))return;const s=document.createElement('style');s.id='gpCss';s.textContent=css;document.head.appendChild(s)}
 
   // ---------- reading
-  const recs=()=>{const h=H();return h?h.all('pp').map(r=>Object.assign({},r.d||{},{id:r.id})):[]};
+  const recs=()=>{const h=H();return h?h.all('pp').map(r=>{const p=Object.assign({},r.d||{},{id:r.id});if(p.roles&&p.roles.some(x=>FOLD[x.dept]))p.roles=p.roles.map(x=>FOLD[x.dept]?Object.assign({},x,{dept:FOLD[x.dept]}):x);return p}):[]};
   const get=id=>{const h=H();const r=h&&h.get(id);return r?Object.assign({},r.d||{},{id}):null};
   const castId=ck=>'pp~c'+String(ck).replace(/[^A-Za-z0-9]/g,'_');
   const dpId=role=>'pp~d'+String(role).toLowerCase().replace(/[^a-z0-9]+/g,'_');
@@ -87,7 +92,8 @@
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['people'])};
   const canLoc=()=>{const h=H();return !!h&&h.canEdit(['loc'])};
   function nameOf(p){if(!p)return '';if(p.kind==='cast'){const c=CAST[p.ck]||{};return p.name||c.actor||''}return p.name||''}
-  function crewRoles(){const out=[];for(const p of recs())(p.roles||[]).forEach((r,i)=>out.push({p,r,i}));return out}
+  function crewRoles(){const out=[];for(const p of recs())(p.roles||[]).forEach((r,i)=>out.push({p,r,i}));
+    return out.map((x,n)=>[x,n]).sort((a,b)=>((a[0].r.o??500+rank(a[0].r.title))-(b[0].r.o??500+rank(b[0].r.title)))||a[1]-b[1]).map(a=>a[0])}
   function cfg(){const h=H();const r=h&&h.get('ppcfg');return Object.assign({depts:[]},r&&r.d||{})}
   function deptOrder(){const used=[...new Set(crewRoles().map(x=>x.r.dept||'OTHER'))];const o=cfg().depts.filter(d=>used.includes(d));
     DEPTS.forEach(d=>{if(used.includes(d)&&!o.includes(d))o.push(d)});used.forEach(d=>{if(!o.includes(d))o.push(d)});return o}
@@ -96,6 +102,12 @@
     for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push(a===b?a:a+'–'+b);a=ds[i];b=a}return (ds.length===1?'Day ':'Days ')+out.join(', ')}
   function castDays(E,ck){const ct=castTimes(E.L);return Object.keys(ct).filter(d=>ct[d][ck])}
   function dpDays(E,role){return Object.keys(E.L).filter(d=>E.L[d].rows.some(r=>r.t==='STRIP'&&String((S[r.sc].d||{})['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role)))}
+  // a Crew Meet can be someone's home: the day's meet is then 'home~<person id>'
+  const meetOf=id=>{if(!id)return null;id=String(id);if(!id.startsWith('home~'))return ops().find(o=>o.id===id)||null;
+    const p=recs().find(x=>x.id===id.slice(5));if(!p)return null;const a=contact(p.id).addr,s=p.start||{};
+    return {id,type:'Crew Meet',home:p.id,name:(nameOf(p)||'Someone')+'’s home',address:canContact()&&a?a:(s.m==='addr'?'':(s.v||'')),near:s.m==='addr'?'':(s.v||'')}};
+  const homeOpts=()=>{const out=[],seen=new Set();for(const x of crewRoles()){if(seen.has(x.p.id)||!nameOf(x.p))continue;seen.add(x.p.id);out.push({id:'home~'+x.p.id,label:`${nameOf(x.p)}’s home · ${x.r.title||'Crew'}`})}
+    for(const p of recs()){if(seen.has(p.id)||p.kind==='crew'||!nameOf(p))continue;seen.add(p.id);out.push({id:'home~'+p.id,label:`${nameOf(p)}’s home · ${p.kind==='cast'?((CAST[p.ck]||{}).ch||'Cast'):(p.role||'Day Player')}`})}return out};
   const startLabel=p=>{const s=p.start||{};if(s.m==='addr'){const a=contact(p.id).addr;return a?(canContact()?a:'Home address (private)'):''}return s.v||''};
 
   // ---------- writing
@@ -146,7 +158,7 @@
     else{const rows=crew.filter(x=>m(x.p));
       if(!crew.length)h+=`<div class="gp-empty">No crew yet. ${ed?`<a onclick="GrovePeople.newCrew()">+ New person</a> · <a onclick="GrovePeople.fromDir()">+ From People &amp; Vendors</a> · <a onclick="GrovePeople.paste()">Paste a list</a>`:''}</div>`;
       else{const by={};rows.forEach(x=>{const d=x.r.dept||'OTHER';(by[d]=by[d]||[]).push(x)});
-        for(const d in by)by[d].sort((a,b)=>((a.r.o??999)-(b.r.o??999))||nameOf(a.p).localeCompare(nameOf(b.p)));
+        for(const d in by)by[d].sort((a,b)=>((a.r.o??500+rank(a.r.title))-(b.r.o??500+rank(b.r.title)))||nameOf(a.p).localeCompare(nameOf(b.p)));
         h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th style="width:18px"></th><th>Title</th><th>Name</th><th>Union</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Drives</th><th>Booking</th></tr></thead><tbody>${deptOrder().filter(d=>by[d]).map(d=>
           `<tr class="dh" ${ed?`draggable="true" ondragstart="GrovePeople.dragD('${esc(d)}')" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GrovePeople.dropOn(event,'${esc(d)}',null)"`:''}><td colspan="${cc?8:7}">${ed?'<span class="grip">⋮⋮</span> ':''}${esc(d)}</td></tr>`+
           by[d].map(x=>{const p=x.p,ct=contact(p.id);return `<tr class="r ${sel===p.id?'on':''}" onclick="GrovePeople.pick('${p.id}')" ${ed?`draggable="true" ondragstart="GrovePeople.drag('${p.id}',${x.i})" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GrovePeople.dropOn(event,'${esc(d)}','${p.id}',${x.i})"`:''}><td>${ed?'<span class="grip">⋮⋮</span>':''}</td><td><b>${esc(x.r.title||'')}</b></td><td>${esc(nameOf(p))}</td><td>${esc(p.union||'')}</td>${cc?`<td>${esc(ct.cell||'')}</td>`:''}<td>${esc(startLabel(p))}</td><td>${esc((DRIVE.find(z=>z[0]===p.drives)||['',''])[1].replace('Has a license · ','').replace('Not set',''))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(p.book)}</span>`:''}</td></tr>`}).join('')).join('')}</tbody></table></div>
@@ -210,7 +222,7 @@
   // drag to print order
   function dropOn(ev,dept,targetId,ti){ev.preventDefault();document.querySelectorAll('.gpt tr.drop').forEach(x=>x.classList.remove('drop'));
     if(dragDept){const o=deptOrder().filter(d=>d!==dragDept);const at=o.indexOf(dept);o.splice(at<0?o.length:at,0,dragDept);const h=H();h.put('ppcfg',{t:'ppcfg',ar:'people',w:['people'],d:Object.assign(cfg(),{depts:o})});dragDept=null;render();return}
-    if(!dragId)return;const [pid,pi]=dragId;dragId=null;const all=crewRoles().filter(x=>(x.r.dept||'OTHER')===dept).sort((a,b)=>((a.r.o??999)-(b.r.o??999)));
+    if(!dragId)return;const [pid,pi]=dragId;dragId=null;const all=crewRoles().filter(x=>(x.r.dept||'OTHER')===dept).sort((a,b)=>((a.r.o??500+rank(a.r.title))-(b.r.o??500+rank(b.r.title))));
     const mv=crewRoles().find(x=>x.p.id===pid&&x.i===pi);if(!mv)return;const L=all.filter(x=>!(x.p.id===pid&&x.i===pi));let at=targetId?L.findIndex(x=>x.p.id===targetId&&x.i===ti):0;if(at<0)at=L.length;L.splice(at,0,mv);
     if((mv.r.dept||'OTHER')!==dept)mv.r.dept=dept==='OTHER'?'':dept;
     const touched=new Map();L.forEach((x,n)=>{const p=touched.get(x.p.id)||get(x.p.id);p.roles=(p.roles||[]).slice();p.roles[x.i]=Object.assign({},p.roles[x.i],{o:n},x===mv?{dept:mv.r.dept}:{});touched.set(p.id,p)});
@@ -248,7 +260,7 @@
     Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(k=>{const p=castPP(k);if(!nameOf(p))return;const c=contact(p.id);out.push({g:'CAST',a:`${k} · ${(CAST[k]||{}).ch||''}`,n:nameOf(p),cell:p.minor&&c.gCell?`${c.gCell} (guardian)`:c.cell||'',email:c.email||''})});
     dpRoles().forEach(r=>{const p=dpPP(r);if(!p.name)return;const c=contact(p.id);out.push({g:'DAY PLAYERS',a:r,n:p.name,cell:c.cell||'',email:c.email||''})});
     const cr=crewRoles();const by={};cr.forEach(x=>{(by[x.r.dept||'OTHER']=by[x.r.dept||'OTHER']||[]).push(x)});
-    deptOrder().forEach(d=>(by[d]||[]).sort((a,b)=>((a.r.o??999)-(b.r.o??999))).forEach(x=>{const c=contact(x.p.id);out.push({g:d,a:x.r.title||'',n:nameOf(x.p),cell:c.cell||'',email:c.email||''})}));
+    deptOrder().forEach(d=>(by[d]||[]).sort((a,b)=>((a.r.o??500+rank(a.r.title))-(b.r.o??500+rank(b.r.title)))).forEach(x=>{const c=contact(x.p.id);out.push({g:d,a:x.r.title||'',n:nameOf(x.p),cell:c.cell||'',email:c.email||''})}));
     if(!cc)out.forEach(r=>{r.cell='';r.email=''});return out}
   function contactTable(rows,pr){let g=null;return `<table class="gpt ${pr?'gpprt':''}"><thead><tr><th style="width:28%">Role</th><th style="width:26%">Name</th><th style="width:18%">Cell</th><th>Email</th></tr></thead><tbody>${rows.map(r=>{let s='';if(r.g!==g){g=r.g;s=`<tr class="dh"><td colspan="4">${esc(g)}</td></tr>`}return s+`<tr><td><b>${esc(r.a)}</b></td><td>${esc(r.n)}</td><td>${esc(r.cell)}</td><td>${esc(r.email)}</td></tr>`}).join('')}</tbody></table>`}
   function contactHTML(){const rows=contactRows();const cc=canContact();
@@ -354,7 +366,7 @@
     pickLoc(n){locSel2=n;render()},locSet,locRename,newLoc,newLocGo,assign,unq,locSearch(v){locQ=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     pickOp(id){opSel=id;render()},opSet,newOp,opDel,lqDo,
     // for Travel and Call Sheets
-    all:recs,get,nameOf,contact,castId,dpId,castPP,dpPP,dpRoles,crewRoles,deptOrder,ops,startLabel,castDays,dpDays,DEPTS,
+    all:recs,get,nameOf,contact,castId,dpId,castPP,dpPP,dpRoles,crewRoles,deptOrder,ops,meetOf,homeOpts,startLabel,castDays,dpDays,DEPTS,
     seed(h,o){for(const p of o.people||[]){const d=Object.assign({},p);const id=d.id;delete d.id;const c=d.contact;delete d.contact;h.put(id,{t:'pp',ar:'people',w:['people','call'],d});if(c)h.sensPut(id,'contact',c)}
       for(const x of o.ops||[]){const d=Object.assign({},x);const id=d.id;delete d.id;h.put(id,{t:'op',ar:'loc',w:['loc','call'],d})}}};
 })();
