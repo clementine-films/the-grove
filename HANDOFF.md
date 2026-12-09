@@ -1725,3 +1725,6 @@ No new screens with open design questions: build straight from this.
 
 ## Dec 9 (5:11 AM) — Icons cleaned up (on `hub-home`, NOT live).
 - Her note: she likes the drawings and style, but not "crooked lines for no reason" or edges "rough … in a way that looks like a glitch". Fix: the `#spcut` filter no longer displaces edges (the feDisplacementMap is gone); the print grain (small specks) stays. Set in design/stage-icons/to-site.py (overrides gen.py's filter), grove-icons.js regenerated, cache board-v1796815000. Intentional tilts (film strip, WRAP stamp, slate arm) are untouched. Sheet sent: "All icons - cleaned". Checked by rendering all 19 on cream and black; the site pages were not re-tested for this change (the filter's id and the drawings are the same).
+
+## Dec 9 (5:13 AM) — Hub home page + cleaned icons: MERGED and LIVE (board-v1796815000) on her "push live". `hub-home` = main.
+- Not looked at on the live site from the workspace (github.io is not reachable from there): she checks. Still hers to judge: carried tools repeated under each stage on the Hub (vs her idea of rows spanning stages); the Budget & Books count (15 on the sample).
