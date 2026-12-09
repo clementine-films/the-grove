@@ -117,8 +117,9 @@
 
   let H=null,view='hub',stage=null,jumpSel=0,jumpItems=[],prev=null,pin=null,hov=null;
   // where this tab is, so a refresh comes back to the same place (per browser tab)
-  function at(o){try{if(o)sessionStorage.setItem('g.at',JSON.stringify(o));else sessionStorage.removeItem('g.at')}catch(x){}}
-  function atGet(){try{return JSON.parse(sessionStorage.getItem('g.at')||'null')}catch(x){return null}}
+  // also kept on the device, so closing the window and reopening the site comes back to the same place
+  function at(o){for(const S of [sessionStorage,localStorage]){try{if(o)S.setItem('g.at',JSON.stringify(o));else S.removeItem('g.at')}catch(x){}}}
+  function atGet(){for(const S of [sessionStorage,localStorage]){try{const v=JSON.parse(S.getItem('g.at')||'null');if(v&&v.pid)return v}catch(x){}}return null}
   const curPage=()=>{try{return page}catch(x){return ''}};
   const STAGES=()=>D().STAGES;
   const st=k=>((H&&H.doc&&H.doc.stages)||{})[k]||'off';
