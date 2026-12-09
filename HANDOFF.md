@@ -1702,3 +1702,6 @@ No new screens with open design questions: build straight from this.
 - shell.js: `stageBlock(k,onHub)` is shared by `stagePage` and `hub()`; `.sp-stages` = the five stage cards on the Hub. The old Hub panels, "IN PROGRESS" lists and tool-name lists are gone from the Hub (`tile` subtitles `sub()` now only feed `progress()`, unused on screen).
 - **Tested:** sample 285 checks, blank 269 checks, 0 failed, no page errors (adds: Hub stage links twice, every Hub status tag twice round, Hub tiles twice, Hub refresh twice). The harness processes die between turns: restart the emulators and `python3 -m http.server 8000` first.
 - Still open from before: "The script calls for" column; title page needs a linked script; DAY / NIGHT grouping is my assumption; sample's Budget & Books badge reads 15 (the tool's own incoming changes + expense checks): ask her if that count is what she wants on the button.
+
+## Dec 9 (4:16 AM) — Stage pages + Hub: MERGED and LIVE (board-v1796812000) on her "push it live". `hub-lanes` = main.
+- GitHub Pages deployment for the push finished successfully. Not looked at on the live site from the workspace (github.io is not reachable from there): ask her to confirm, and to say whether the Budget & Books count (15 on the sample) is what she wants on the button.
