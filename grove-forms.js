@@ -37,6 +37,16 @@
     ['Signing',[['sig','Signature'],['init','Initials']]]];
   const SIGN={sig:'SIGN',init:'INITIAL'};
   const LABEL=Object.fromEntries(FIELDS.flatMap(g=>g[1]));
+  // a form written here: [Director], [Production], [Name]… in the wording are replaced with what The Grove knows.
+  // Matching ignores case and punctuation; a bracket that names nothing known is left as typed.
+  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const TOK=(()=>{const m={};FIELDS.forEach(g=>{if(g[0]!=='Signing')g[1].forEach(([k,l])=>{m[norm(l)]=k})});
+    return Object.assign(m,{'production title':'title','production name':'title','title':'title','title of project':'title','film':'title','project':'title','production company':'company','production company name':'company','company name':'company',
+      'date':'today','today':'today','dates':'dates','date s':'dates','shoot date':'dates','position':'role','full name':'name','printed name':'name','parent guardian':'guardian','location name':'loc','location owner':'owner','blank':'blank','blank line':'blank'})})();
+  const tokKey=l=>TOK[norm(l)]||null;
+  const TOKRE=()=>/\[([^\[\]\n]{1,40})\]/g;
+  const TOKENS=FIELDS.filter(g=>g[0]!=='Signing').map(g=>[g[0],g[1].map(x=>x[1])]);
+  function docKeys(form){const D=(form&&form.doc)||{};if(D.t!=='text')return DOCKEYS[D.t]||[];const out=[];let m;const re=TOKRE();while((m=re.exec(String(D.text||'')))){const k=tokKey(m[1]);if(k&&k!=='blank'&&!out.includes(k))out.push(k)}return out}
   // what a blank's printed label most likely asks for
   function guess(label){const t=String(label||'').toLowerCase().replace(/[_:]+/g,' ').trim();if(!t)return '';
     if(/signature|accepted by|sign here/.test(t))return '-';
@@ -114,8 +124,8 @@
       const v=sf(f.k.startsWith('x:')?(vals[f.k]??f.v??''):(vals[f.k]??''));
       const tf=F.createTextField('g'+i+'_'+f.k.replace(/[^a-zA-Z0-9]+/g,'_'));tf.setText(v);tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:o.cover?L.rgb(1,1,1):undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});let sz=Math.min(11,h*0.72);if(v){const tw=font.widthOfTextAtSize(v,sz);if(tw>w-5)sz=sz*(w-5)/tw}tf.setFontSize(Math.max(5.5,sz))});
     F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(safe(o.title||form.n||''));return doc.save({updateFieldAppearances:false})}
-  async function blank(list){const L=await lib();const out=await L.PDFDocument.create();
-    for(const {form,n} of list){if(!form||(!form.file&&!form.doc))continue;const src=await L.PDFDocument.load(form.doc?await docPdf(form,{},{flat:true}):fromB64(form.file.u));const P=src.getPages();
+  async function blank(list,vals){const L=await lib();const out=await L.PDFDocument.create();
+    for(const {form,n} of list){if(!form||(!form.file&&!form.doc))continue;const src=await L.PDFDocument.load(form.doc?await docPdf(form,form.doc.t==='text'?(vals||{}):{},{flat:true}):fromB64(form.file.u));const P=src.getPages();
       const boxes=P.map((p,i)=>{const s=p.getSize();if(form.crop&&!form.doc&&i===0){const [x,y,w,h]=form.crop;return {left:x,bottom:s.height-y-h,right:x+w,top:s.height-y}}return {left:0,bottom:0,right:s.width,top:s.height}});
       const emb=await out.embedPages(P,boxes);for(let k=0;k<Math.max(1,n||1);k++){const made=[];emb.forEach((e,i)=>{const w=boxes[i].right-boxes[i].left,h=boxes[i].top-boxes[i].bottom;const np=out.addPage([w,h]);np.drawPage(e,{x:0,y:0,width:w,height:h});made.push(np)});if(form.wm&&!form.doc)await stamp(out,L,form.wm,made)}}
     return out.save()}
@@ -138,6 +148,25 @@
       for(const b of lay.body){for(const l of b){center(l,bold,sz);y-=sz*1.32}y-=sz*0.9}
       doc.setTitle(sf(form.n||'Notice'));return doc.save()}
     const M=54,CW=W-M*2;const page=()=>{pg=doc.addPage([W,H]);y=H-M};page();
+    if(D.t==='text'){const SZ=10.5,LH=15.5,BW={today:110,dates:130,locDates:130,fee:80,phone:110,blank:170};
+      const ttl=sf(form.n||'Form');let ts=26;while(ts>14&&serif.widthOfTextAtSize(ttl,ts)>CW)ts--;pg.drawText(ttl,{x:M,y:y-ts,size:ts,font:serif,color:K});y-=ts+12;pg.drawRectangle({x:M,y,width:CW,height:1.5,color:K});y-=20;
+      // a paragraph as words and blanks. g = no space before it (punctuation right after a blank stays attached)
+      const atoms=t=>{const out=[];const k=t.indexOf(':');const hd=t.slice(0,Math.max(0,k));const lead=k>0&&k<60&&!/\[/.test(hd)&&/[A-Z]/.test(hd)&&hd===hd.toUpperCase()?k+1:0;const caps=t.length<90&&/[A-Z]/.test(t)&&t===t.toUpperCase()&&!/\[/.test(t);
+        const re=/\[([^\[\]\n]{1,40})\]|\s+|[^\s\[]+|\[/g;let m,sp=true;
+        while((m=re.exec(t))){const s=m[0];if(/^\s+$/.test(s)){sp=true;continue}const g=!sp&&out.length>0;sp=false;const f=caps||m.index<lead?bold:font;
+          const key=m[1]!=null?tokKey(m[1]):null;
+          if(!key){out.push({t:s,f,g});continue}
+          const v=key==='blank'?'':String(vals[key]==null?'':vals[key]).trim();
+          if(v){sf(v).split(/\s+/).filter(Boolean).forEach((w,i)=>out.push({t:w,f,g:i===0&&g}))}else out.push({b:key,w:BW[key]||150,g})}
+        return {out,caps}};
+      const lay=A=>{const lines=[];let line=[],x=0;const sw=font.widthOfTextAtSize(' ',SZ);
+        for(const a of A){const w=a.b?a.w:a.f.widthOfTextAtSize(a.t,SZ);const gap=line.length&&!a.g?sw:0;if(x+gap+w>CW&&line.length&&!a.g){lines.push(line);line=[{a,x:0,w}];x=w}else{line.push({a,x:x+gap,w});x+=gap+w}}
+        if(line.length)lines.push(line);return lines};
+      for(const para of sf(D.text||'').split('\n')){const t=para.trim();if(!t){y-=7;continue}const A=atoms(t);const lines=lay(A.out);if(A.caps&&y-LH*2<M)page();
+        for(const ln of lines){if(y-LH<M)page();for(const it of ln){if(it.a.b){pg.drawRectangle({x:M+it.x,y:y-SZ-2.5,width:it.w,height:0.8,color:K});field(it.a.b,M+it.x+1,y-SZ-1.5,it.w-2,13.5,'')}else pg.drawText(it.a.t,{x:M+it.x,y:y-SZ,size:SZ,font:it.a.f,color:K})}y-=LH}
+        y-=5}
+      for(const lab of (D.signs||[]).map(x=>sf(x).trim()).filter(Boolean)){if(y-62<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});field('date',M+w1+26,y+1,w2-2,14,'');y-=22}
+      await stamp(doc,L,form.wm);F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||'Form'));return doc.save({updateFieldAppearances:false})}
     const blank=(lab,k,x,w)=>{pg.drawText(lab,{x,y:y-9,size:10,font:bold,color:K});const lw=bold.widthOfTextAtSize(lab,10)+8;pg.drawRectangle({x:x+lw,y:y-11,width:w-lw,height:0.9,color:K});field(k,x+lw+2,y-10,w-lw-2,14,vals[k])};
     const ttl=sf(D.title||'Crew Deal Memo');let ts=28;while(ts>16&&serif.widthOfTextAtSize(ttl,ts)>CW*0.5)ts--;pg.drawText(ttl,{x:M,y:y-27,size:ts,font:serif,color:K});
     {const tw=serif.widthOfTextAtSize(ttl,ts)+30;const yy=y;blank('Title of Project:','title',M+tw,CW-tw);y=yy-22;blank('Director:','director',M+tw,CW-tw);y=yy}
@@ -197,5 +226,5 @@
 
   function save(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=String(name||'form').replace(/[\\/:*?"<>|]+/g,' ')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
   function show(bytes,type){const url=URL.createObjectURL(new Blob([bytes],{type:type||'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}
-  window.GroveForms={docPdf,make,DOCKEYS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
+  window.GroveForms={docPdf,make,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
 })();
