@@ -53,6 +53,12 @@ I['sp'] = cf + (
     '<path d="M31 65L17 69.500" stroke="var(--ink)" stroke-width="2.800" stroke-linecap="round"/>'
     '<path d="M33.500 67L23 93M33.500 67V93M33.500 67L44 93M27.500 82H39.500" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>')
 
+# Clean edges (her note, Dec 9): the cut-out filter no longer pushes the edges around, which read as crooked lines and
+# glitches. Straight lines stay straight; the print grain (small specks) stays, so the drawings keep their feel.
+W['SPF'] = ('<svg width="0" height="0" style="position:absolute"><filter id="spcut" x="-5%" y="-5%" width="110%" height="110%">'
+            '<feTurbulence type="fractalNoise" baseFrequency="1.300" numOctaves="1" seed="9" result="g"/>'
+            '<feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -30 8.300" result="sp"/>'
+            '<feComposite in="SourceGraphic" in2="sp" operator="out"/></filter></svg>')
 assert not any('<text' in v for v in I.values())
 out = ('/* The Grove · stage page icons (cut-out drawings, approved Dec 9). Generated: design/stage-icons/to-site.py. Do not edit by hand. */\n'
        '(function(){\'use strict\';\n'
