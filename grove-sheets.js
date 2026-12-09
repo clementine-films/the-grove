@@ -54,6 +54,9 @@
     const left=(C.left||[]).slice(),right=(C.right||[]).slice();const has=g=>left.includes(g)||right.includes(g);
     LEFT0.forEach(g=>{if(!has(g))left.push(g)});RIGHT0.forEach(g=>{if(!has(g))right.push(g)});Object.keys(by).forEach(g=>{if(!has(g))left.push(g)});
     return {left,right,by}}
+  // the same groups and order for lists that follow the call sheet (Today's Calls, the DPR): left column first, then right
+  function crewOrder(crew,L){L=L||lay();const ents=crew.map(y=>({y,title:(y.titles||[])[0]||y.title||'',dept:(y.depts||[])[0]||y.dept||'OTHER',key:y.id+'|0'}));const CC=crewCols(L,ents);const of={};for(const g in CC.by)CC.by[g].forEach(x=>{of[x.y.id]=g});
+    return {seq:CC.left.concat(CC.right),of,name:g=>cgName(L,g)}}
   const secOn=(L,k,t)=>{const s=(L.secs||{})[k];if(!s||!s.on)return true;return !!s.on[t]};
   const secTitle=(L,k)=>((L.secs||{})[k]||{}).title||(L.txt&&L.txt[k]?L.txt[k].title:L.img&&L.img[k]?L.img[k].title:SEC[k])||'';
   // a single day's own labels (cs~D.lab: section key → title, 's:'+strip id → label) over the every-day layout
@@ -190,8 +193,8 @@
       return firstLoc?`<b>Set · ${e(firstLoc)}</b>${locAddr(firstLoc)?'<br>'+e(locAddr(firstLoc)):''}`:'<b>Set</b>'};
     const byCall=(x,y)=>(x.call??9e9)-(y.call??9e9)||String(x.name||'').localeCompare(String(y.name||''));
     const groups=[];const on=M.crew.filter(y=>!y.off);
-    const order=GP()?GP().deptOrder():[];const by={};on.forEach(y=>{const dp=y.depts[0]||'CREW';(by[dp]=by[dp]||[]).push(y)});
-    order.concat(Object.keys(by).filter(k=>!order.includes(k))).filter(dp=>by[dp]).forEach(dp=>groups.push({hd:dp,rows:by[dp].sort(byCall).map(y=>({name:y.name,role:y.titles.join(' / '),call:y.call,rep:y.rep,note:y.wrapE!=null?'Early wrap '+clk(y.wrapE):''}))}));
+    const CO=crewOrder(on,L);const order=CO.seq;const by={};on.forEach(y=>{const dp=CO.of[y.id]||'CREW';(by[dp]=by[dp]||[]).push(y)});
+    order.concat(Object.keys(by).filter(k=>!order.includes(k))).filter(dp=>by[dp]).forEach(dp=>groups.push({hd:CO.name(dp),rows:by[dp].sort(byCall).map(y=>({name:y.name,role:y.titles.join(' / '),call:y.call,rep:y.rep,note:y.wrapE!=null?'Early wrap '+clk(y.wrapE):''}))}));
     if(M.cast.length)groups.push({hd:'CAST',rows:M.cast.slice().sort(byCall).map(y=>({name:y.name||castName(y.ch),role:`${y.ck?y.ck+' · ':''}${y.ch||''}`,call:y.call,rep:y.rep,note:[y.hmu!=null?'Wdrb / HMU '+clk(y.hmu):'',y.onset!=null?'On set '+clk(y.onset):'',y.minor?'Minor':''].filter(Boolean).join(' · ')}))});
     if(M.dps.length)groups.push({hd:'DAY PLAYERS',rows:M.dps.slice().sort(byCall).map(y=>({name:y.name||castName(y.role),role:y.role||'',call:y.call,rep:y.rep,note:y.onset!=null?'On set '+clk(y.onset):''}))});
     if(M.bg.length)groups.push({hd:'BACKGROUND',rows:M.bg.map(y=>({name:`${y.qty?e(y.qty)+' × ':''}${y.desc||'Background'}`,role:y.scs?'Sc '+y.scs:'',call:y.call,rep:y.rep,note:y.rem||'',raw:1}))});
@@ -582,7 +585,7 @@
       if(d.id===before)return;C.left=C.left.filter(g=>g!==d.id);C.right=C.right.filter(g=>g!==d.id);const T=C[side];const at=before?T.indexOf(before):-1;T.splice(at<0?T.length:at,0,d.id)})};
   api.cwName=v=>upd(L=>{L.cw=Object.assign({},L.cw||{},{staff:String(v||'').trim().toUpperCase()})});
   api.cwReset=b=>{if(b&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm reset';return}upd(L=>{delete L.cw})};
-  api.crewCols=crewCols;
+  api.crewCols=crewCols;api.crewOrder=crewOrder;
   window.GroveSheets=api;
 
   // ---------- page hook

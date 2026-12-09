@@ -122,9 +122,11 @@
     for(const x of m.dps){const key='d'+x.role;L.push({key,no:'DP',name:x.name,ch:x.role,status:'',T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}
     return L}
   function crewRows(Y){const {o,m}=Y;if(!m)return [];const order=GP()&&GP().deptOrder?GP().deptOrder():[];
+    // departments and their order follow the call sheet's Crew layout
+    let CO=null;try{CO=window.GroveSheets&&GroveSheets.crewOrder?GroveSheets.crewOrder(m.crew.filter(x=>!x.off)):null}catch(z){}const gi=r=>CO?(CO.seq.indexOf(r.g)<0?999:CO.seq.indexOf(r.g)):(r.dept==='PRODUCTION'?-1:order.indexOf(r.dept));
     return m.crew.filter(x=>!x.off).map(x=>{const c=o.crew[x.id]||{};const T=(k,p)=>({v:c[k]!==undefined?c[k]:p,typed:c[k]!==undefined,plan:p});
       const pin=o.t.call!=null&&Math.round(x.call)===Math.round(m.crewCall)?o.t.call:x.call,pout=o.t.out!=null&&Math.round(x.release)===Math.round(m.release)?o.t.out:x.release;
-      return {id:x.id,dept:x.dept,title:x.title,name:x.name,T:{in:T('in',pin),out:T('out',pout)},note:c.note||''}}).sort((p,q)=>{const a1=p.dept==='PRODUCTION'?-1:order.indexOf(p.dept),b1=q.dept==='PRODUCTION'?-1:order.indexOf(q.dept);return a1-b1})}
+      const g=CO?(CO.of[x.id]||x.dept):x.dept;return {id:x.id,g,dept:CO?CO.name(g):x.dept,title:x.title,name:x.name,T:{in:T('in',pin),out:T('out',pout)},note:c.note||''}}).map((r,n)=>[r,n]).sort((p,q)=>gi(p[0])-gi(q[0])||p[1]-q[1]).map(p=>p[0])}
 
   function mediaRows(Y){const out=[];let prev={cards:0,gb:0,bk:0,rolls:0,ft:0};
     for(const k of days()){if(k>=Y.d)break;const v=mediaOf(k);prev.cards+=v.cards;prev.gb+=v.gb;prev.bk+=v.bk;prev.rolls+=v.rolls;prev.ft+=v.ft}
