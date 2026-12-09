@@ -143,6 +143,17 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 .sp-art{margin-top:24px}
 .sp-pg.sp-onhub{border:1px solid #111}.sp-pg.sp-onhub.sp-post{border:4px solid #111}#gShell .sp-onhub .sp-hero h1 a{color:#f6efe3}#gShell .sp-onhub .sp-hero h1 a:hover{text-decoration:underline}.sp-onhub .sp-bd{padding-bottom:26px}
 .sp-hero>span[style]{color:#f6efe3}
+.sp-hero.sp-home{border:1px solid #111;gap:14px 26px;padding:18px 22px}#gShell .sp-home h1{font-size:30px}
+.sp-facts{display:flex;gap:10px 28px;flex-wrap:wrap;flex:1 1 0;min-width:220px}.sp-fa{font-size:13px;color:#f6efe3}.sp-fa b{display:block;font:900 10px Lato,sans-serif;letter-spacing:.1em;color:#e8915a;margin-bottom:2px}#gShell .sp-fa a{color:#f6efe3;text-decoration:underline;font-weight:700;margin-left:8px}
+.sp-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px;align-items:start}
+@media(max-width:1180px){.sp-map{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:780px){.sp-map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sp-st{background:#fff;border:1px solid #111;padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}.sp-st.sp-cur{border-top:5px solid #bd5103;padding-top:10px}
+#gShell a.sp-sn{font:600 22px/1.15 "EB Garamond",serif;color:#111}#gShell a.sp-sn:hover{text-decoration:underline}.sp-st .gsw{margin:0}
+.sp-tl{align-self:stretch;border-top:1px solid #111;margin-top:2px;padding-top:6px}
+#gShell .sp-r{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:none;border:0;padding:5px 4px;text-align:left;font:900 12.5px/1.25 Lato,sans-serif;color:#111;text-decoration:none}
+#gShell button.sp-r:hover,#gShell a.sp-r:hover{background:#f6ece3}.sp-r.sp-soon{cursor:default}.sp-r>span:nth-child(2){flex:1;min-width:0}.sp-r i{display:block;font-style:normal;font-weight:700;font-size:11px}
+.sp-r em{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#b00012;color:#fff;font:900 11.5px/20px Lato,sans-serif;padding:0 6px;box-sizing:border-box;text-align:center;flex:none}
+.sp-mi{flex:none;width:44px;height:38px;box-sizing:border-box;border:1.5px solid #111;background:#f3e7d2;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.2)}.sp-mi.sp-new{background:#111}.sp-mi.sp-x{box-shadow:inset 0 0 0 1.5px #bd5103,0 2px 5px rgba(0,0,0,.2)}.sp-mi svg{width:32px;height:32px;display:block}
 .sp-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:22px}
 .sp-stages>div{background:#fff;border:1px solid #111;padding:12px 14px;display:flex;flex-direction:column;gap:9px;align-items:flex-start}.sp-stages>div.sp-cur{border-width:2.5px;padding:10.5px 12.5px}
 #gShell .sp-stages a{font:600 20px/1.15 "EB Garamond",serif;color:#111}#gShell .sp-stages a:hover{text-decoration:underline}.sp-stages .gsw{margin:0}
@@ -308,12 +319,22 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 
   // ---------- hub
   function hub(){if(window.GroveIcons)GroveIcons.ensure();counts();{const g=$('gShell');if(g)delete g.dataset.sp}if(view==='tool'&&GroveBoard.tool())prev={tool:GroveBoard.tool(),page:curPage()};view='hub';stage=null;at({pid:H.id,view:'hub'});const el=$('gShell');el.hidden=false;hideTool();
-    const mine=STAGES().filter(([k])=>H.isOwner()||toolsIn(k).length);const active=mine.filter(([k])=>st(k)==='on').map(([k])=>k);
-    // the furthest active stage gets the Hub; every stage sits below it as a name and its status
-    const feat=active.length?active[active.length-1]:null;
+    // the production's home page: one line about the whole production, then the five stages with their status and tools
+    const mine=STAGES().filter(([k])=>H.isOwner()||toolsIn(k).length);const sd=(H.doc.settings||{}).sd;const today=iso(new Date());
+    const SD=shootDays(),dts=SD.map(d=>d.iso).filter(Boolean);const dn=dayOf();
+    const shoot=dts.length?`${e(dfm(dts[0],{month:'short',day:'numeric'}))}${dts.length>1?' – '+e(dfm(dts[dts.length-1],{month:'short',day:'numeric'})):''}`:SD.length?pl(SD.length,'shoot day'):'';
+    const nx=upcoming().filter(x=>x[1]>=today)[0];
+    const fact=(l,v)=>v?`<div class="sp-fa"><b>${l}</b><span>${v}</span></div>`:'';
+    const script=sd&&sd.title?e(sd.title)+(sd.draft?' · '+e(sd.draft):''):H.isOwner()?`No script yet <a onclick="GroveTeam.settings('script')">Link from Script Desk</a> <a onclick="GroveScript.pick(GroveShell.handle()).then(r=>{if(r)GroveShell.hub()})">Import a file</a>`:'';
+    const bud=D().tool('budget');const bb=bud&&bud.live&&H.canSee('budget')?`<button class="sp-bb" onclick="GroveShell.tool('budget')">${ic('budget',false)}Budget &amp; Books${badge(NEED.budget||0)}</button>`:'';
+    const rowOf=(t,k)=>{if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';const nw=isNew(t,k);const mi=`<span class="sp-mi ${nw?'sp-new':''}">${ic(t.id,nw)}</span>`;
+      if(!t.live)return `<div class="sp-r sp-soon">${mi}<span>${e(t.name)}<i>Coming</i></span></div>`;if(!H.canSee(t.id))return '';const n=NEED[t.id]||0;
+      return `<button class="sp-r" onclick="GroveShell.pin('${k}');GroveShell.tool('${t.id}')">${mi}<span>${e(t.name)}</span>${n?`<em aria-label="${n} waiting for you">${n>99?'99+':n}</em>`:''}</button>`};
+    const extRow=(k,n,u)=>`<a class="sp-r" href="${u}" target="_blank" rel="noopener"><span class="sp-mi sp-x">${ic(k,false)}</span><span>${n} ↗</span></a>`;
     el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header>${stageNav(null)}
-     <main>${H.isOwner()&&!(H.doc.settings||{}).sd?`<div class="gnoscr"><b>No script yet</b><a onclick="GroveTeam.settings('script')">Link from Script Desk</a><a onclick="GroveScript.pick(GroveShell.handle()).then(r=>{if(r)GroveShell.hub()})">Import a Final Draft file or PDF</a></div>`:''}${feat?stageBlock(feat,true):''}
-      <div class="sp-stages">${mine.map(([k,n])=>`<div class="${k===feat||(isDuo(k)&&isDuo(feat||'')&&st(k)==='on')?'sp-cur':''}"><a onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}</div>`).join('')}</div>
+     <main><div class="sp-hero sp-home"><h1>${e(H.doc.title||'Untitled production')}</h1><div class="sp-facts">${fact('SCRIPT',script)}${fact('SHOOT',shoot+(dn?' · '+dn.replace(/<[^>]+>/g,''):''))}${fact('NEXT',nx?`${e(nx[0])} · ${e(dfm(nx[1]))}`:'')}</div>${bb}</div>
+      <div class="sp-map">${mine.map(([k,n])=>`<div class="sp-st ${st(k)==='on'?'sp-cur':''}"><a class="sp-sn" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}
+        <div class="sp-tl">${k==='dev'?extRow('sd','Script Desk',SD_URL):k==='pre'?extRow('sp','Shot Plot',SP_URL):''}${toolsIn(k).filter(t=>t.id!=='budget').sort((a,b)=>isNew(b,k)-isNew(a,k)).map(t=>rowOf(t,k)).join('')}</div></div>`).join('')}</div>
       ${window.GroveTeam?GroveTeam.sharedHTML():''}
      </main>`;
     el.scrollTop=0;if(window.GroveTeam)GroveTeam.afterHub()}
@@ -361,6 +382,10 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       return can?`<button class="sp-d ${on?'sp-on':''}" onclick="GroveShell.pin('phys');GroveShell.tool('call')" aria-label="Day ${e(d.k)}: open Call Sheets">${body}</button>`:`<div class="sp-d ${on?'sp-on':''}">${body}</div>`}).join('')}</div>`}
   const D_tool=id=>{const t=D().tool(id);return !!(t&&t.live)};
   // Post-Production & Distribution: the dates that exist (Settings' key dates and deadlines) on two lanes, and what is next
+  // every dated thing ahead of or behind the production: Settings' key dates and deadlines, soonest first
+  function upcoming(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const L=[['Prep start',kd.prep],['Picture lock',kd.lock],['Delivery',kd.deliv]].filter(x=>x[1]);
+    for(const x of calOf().deadlines||[]){if(!x.name)continue;if(x.fixed){L.push([x.name,x.fixed]);continue}const d=D.find(y=>String(y.k)===String(x.day));if(!d||!d.iso||!x.days)continue;const c=isoD(d.iso);let n=+x.days;while(n>0){c.setDate(c.getDate()-1);if(!x.biz||c.getDay()%6!==0)n--}L.push([x.name,iso(c)])}
+    return L.sort((a,b)=>a[1]<b[1]?-1:1)}
   function postArt(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const last=D.map(d=>d.iso).filter(Boolean).sort().pop()||'';const today=iso(new Date());
     const post=[['Picture lock',kd.lock,'sp-o'],['Delivery',kd.deliv,'']].filter(x=>x[1]);
     const dl=(calOf().deadlines||[]).map(x=>{if(x.fixed)return [x.name,x.fixed,''];const d=D.find(y=>String(y.k)===String(x.day));if(!d||!d.iso||!x.days)return null;const c=isoD(d.iso);let n=+x.days;while(n>0){c.setDate(c.getDate()-1);if(!x.biz||c.getDay()%6!==0)n--}return [x.name,iso(c),'']})
