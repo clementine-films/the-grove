@@ -222,7 +222,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
      <a class="tl" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
      ${H.isOwner()?`<button class="tl gset" onclick="GroveTeam.settings()">Settings</button>`:''}${H.isOwner()||((H.member()||{}).ow||[]).length?`<button class="tl gshare" onclick="GroveTeam.members()">Share</button>`:''}
      <button class="av" aria-label="Account menu" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">${e(ini)}</button>
-     <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}
+     <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}
   function backChip(){if(!prev||!H)return '';const t=D().tool(prev.tool);if(!t||!t.live||!H.canSee(t.id)||(view==='tool'&&GroveBoard.tool()===prev.tool))return '';
     return `<button class="gback" title="Back to ${e(t.name)}${prev.page&&prev.page!==t.name?' · '+e(prev.page):''} (⌘K, then return)" onclick="GroveShell.back()">← ${e(t.name)}</button>`}
   // the stage a screen belongs to: the stage page you're on, or the open tool's stage (the one you last picked if the tool

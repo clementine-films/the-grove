@@ -66,6 +66,7 @@
   .clp .steps button.on{background:#bd5103;border-color:#bd5103;color:#fff;font-weight:900;position:relative;z-index:1}.clp .steps button.past{background:#111;color:#fff}
   .clp .steps button.r1{background:#f8d9dc;color:#8a0010;font-weight:900}.clp .steps button.r2{background:#fbe7a1;color:#5a4200;font-weight:900}.clp .steps button.r3{background:#d3ecd2;color:#12501a;font-weight:900}.clp .steps button.no{background:#b00012;border-color:#b00012;color:#fff;font-weight:900}
   .clp .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.clp .full{grid-column:1/-1}
+  .clp .cl-sg>span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}.clp .cl-sg .bx{display:flex;gap:10px;align-items:center;border:1.5px solid #c9c0b0;background:#fff;min-height:46px;padding:5px 9px;box-sizing:border-box}.clp .cl-sg img{height:34px;max-width:55%;object-fit:contain;object-position:left center}.clp .cl-sg b{font:700 12.5px Lato,sans-serif;color:#111;white-space:nowrap}.clp .cl-sg i{flex:1}
   .clp label>span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
   .clp label input,.clp label select,.clp textarea{width:100%;box-sizing:border-box;font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:7px 9px;color:#111}
   .clp details{border-top:1px solid #ddd6c9;padding-top:12px}.clp details>summary{cursor:pointer;list-style:none;font-weight:900;font-size:14px}.clp details>summary::-webkit-details-marker{display:none}.clp details>.g2,.clp details>textarea{margin-top:12px}
@@ -181,6 +182,16 @@
   function prodVals(d){const iso=d!=null?isoOf(d):'';const v={title:title(),company:((H()&&H().doc&&H().doc.settings)||{}).company||'',producer:crewBy(/^(co-?)?producer$/i),director:crewBy(/^director$/i)};if(iso){v.dates=long(iso);v.locDates=long(iso)}return v}
   const fkeys=f=>f.doc?GroveForms.docKeys(f):[...new Set((f.flds||[]).map(x=>x.k))];
   const flab=k=>k.startsWith('x:')?k.slice(2):(GroveForms.LABEL[k]||k);
+  // the production's own signature lines on a form made here: a saved signature goes on by its owner's "Sign" click
+  // on this person's copy (clr.sig {line:{img,at,by,for,lab}}). The other party's line is never touched.
+  const GS=()=>window.GroveSign;const myId=()=>{const u=window.CFAccount&&CFAccount.user();return u?u.uid:null};
+  const sigOf=(r,l)=>{const s=(r.sig||{})[l.k];return s&&s.img&&(!s.lab||s.lab===l.lab)?s:null};
+  function sigRows(id,r,f,ed){const G=GS();if(!G||!f||!f.doc)return '';const me=myId();
+    return GroveForms.prodLines(f).map(l=>{const s=sigOf(r,l);const cn=ed?G.open2(l.role,s):null;if(!s&&!cn)return '';const nm=l.lab.replace(/\s*\(signature\)\s*:?\s*$/i,'').replace(/[:\s]+$/,'');
+      return `<div class="full cl-sg"><span>${e(nm)}</span><div class="bx">${s?`<img src="${e(s.img)}" alt="${e(nm)}"><b>${e(G.date(s.at))}</b>`:''}<i></i>${cn?`<button class="cl-btn s" onclick="GroveClear.rsign('${e(id)}','${l.k}')">Sign</button>`:''}${s&&ed&&s.by===me?`<button class="cl-btn s" onclick="GroveClear.runsign('${e(id)}','${l.k}')">Remove</button>`:''}</div></div>`}).join('')}
+  function rsign(id,k){if(!canEdit()||!GS())return;const r=relRows().find(x=>x.id===id);const f=r&&rForm(r);const l=f&&GroveForms.prodLines(f).find(x=>x.k===k);if(!l)return;const c=GS().open2(l.role,sigOf(r,l));if(!c)return;
+    const cur=get(id)||{id,st:1,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';if(id.startsWith('clr~loc~'))cur.kind='loc';cur.sig=Object.assign({},cur.sig||{});cur.sig[k]=Object.assign(GS().mark(c),{lab:l.lab});put('clr',cur);render()}
+  function runsign(id,k){if(!canEdit())return;const cur=get(id);if(!cur||!cur.sig||!cur.sig[k]||cur.sig[k].by!==myId())return;cur.sig=Object.assign({},cur.sig);delete cur.sig[k];if(!Object.keys(cur.sig).length)delete cur.sig;put('clr',cur);render()}
   function relPanel(id){const r=relRows().find(x=>x.id===id);if(!r)return '';const ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,f=rForm(r),v=valsFor(r),h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,val,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(val??'')}" ${dis} onchange="GroveClear.rset('${e(id)}','${k}',this.value)"></label>`;
     const fs=forms().filter(x=>r.loc?x.kind==='loc'||x.kind==='other':!['loc','notice'].includes(x.kind));
@@ -192,7 +203,7 @@
         <label><span>Sent by</span><select ${dis} onchange="GroveClear.rset('${e(id)}','by',this.value)">${['','Email','Paper','In person'].map(x=>`<option ${r.by===x?'selected':''}>${x}</option>`).join('')}</select></label>
         ${F('Sent on','on',r.on||'',{type:'date'})}<label><span>Collects it</span><select ${dis} onchange="GroveClear.rset('${e(id)}','col',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===r.col?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label></div>
       ${f?`<details open><summary>On the form</summary><div class="g2">${fkeys(f).map(k=>`<label><span>${e(flab(k))}</span><input value="${e(v[k]??'')}" ${dis} onchange="GroveClear.rf2('${e(id)}','${e(k)}',this.value)"></label>`).join('')}
-        <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="cl-btn" onclick="GroveClear.rpdf('${e(id)}',0)">Preview</button><button class="cl-btn" onclick="GroveClear.rpdf('${e(id)}',1)">Download</button></div></div></details>`
+        ${sigRows(id,r,f,ed)}<div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="cl-btn" onclick="GroveClear.rpdf('${e(id)}',0)">Preview</button><button class="cl-btn" onclick="GroveClear.rpdf('${e(id)}',1)">Download</button></div></div></details>`
         :`<details open><summary>On the form</summary><div class="g2"><div class="full"><button class="cl-a" onclick="GroveShell.tool('clear','Forms')">Add your blank in Forms</button></div></div></details>`}
       <details open><summary>Signed copy</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'Signed copy')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${e(id.slice(4))}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${e(id)}')">Remove</button>`:''}</div>`
         :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${e(id)}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${e(id)}')">${busy[id]?'Adding…':'Drop the signed copy here, or choose a file'}</div>`:''}
@@ -205,7 +216,7 @@
     if(k==='st'){cur.st=+v;cur.nn=false;if(+v>=2&&!cur.on)cur.on=today();if(+v===3&&!cur.so)cur.so=today();if(+v<3)delete cur.so}
     else if(k==='nn'){cur.nn=!!v}else cur[k]=v;put('clr',cur);render()}
   function rf2(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.f=Object.assign({},cur.f||{});cur.f[k]=v;put('clr',cur);render()}
-  async function rpdf(id,dl){const r=relRows().find(x=>x.id===id);const f=r&&rForm(r);if(!f)return;try{const b=await GroveForms.make(f,valsFor(r));const nm=fileName(f.n+'_'+r.n);if(dl)GroveForms.save(b,nm);else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
+  async function rpdf(id,dl){const r=relRows().find(x=>x.id===id);const f=r&&rForm(r);if(!f)return;try{const b=await GroveForms.make(f,valsFor(r),{sig:r.sig});const nm=fileName(f.n+'_'+r.n);if(dl)GroveForms.save(b,nm);else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
   const fileName=l=>{try{return groveFile(l)}catch(x){return (title()?title()+'_':'')+l}};
 
   // a signed copy (or a clearance's paper): small files are kept; anything bigger is linked
@@ -412,6 +423,7 @@
 
   // ---------- pages
   const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
+  let sgAsk=false;
   {const _r=render;render=function(){
     // a redraw (a save coming back, a teammate's change) must not take the words being typed, the cursor or the open menu.
     // Read before _r(): the redraws wrapped inside it empty the page first.
@@ -419,6 +431,7 @@
     _r();if(typeof PROD==='undefined'||!PROD||GroveBoard.tool()!=='clear')return;const fn=PAGES[page];if(!fn)return;addCss();const h0=H();
     if(h0&&h0.sensCan('money','v')&&!h0._sensOn.money){h0.sensLoad('money').then(()=>render())}
     if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact){h0.sensLoad('contact').then(()=>render())}
+    if(GS()&&!GS().loaded()&&myId()&&!sgAsk){sgAsk=true;GS().load().then(()=>{sgAsk=false;if(GS().loaded())render()})}
     main.innerHTML=`<div class="cl">${fn()}</div>`;
     for(const o of keep){const el=[...main.querySelectorAll('[data-keep]')].find(x=>x.dataset.keep===o.k);if(!el)continue;if(o.t)el.dataset.t=o.t;if(o.f){if(el.value!==o.v)el.value=o.v;el.focus();try{el.selectionStart=o.a;el.selectionEnd=o.b}catch(x){}}el.scrollTop=o.s}
     if(insOpen){const m=main.querySelector('#clIns .cl-insm');if(m)m.hidden=false}
@@ -432,7 +445,7 @@
   window.GroveClear={
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p!=='SAG-AFTRA'||sagOn()},
     rf(v){rf=v;render()},rsearch(v){rq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
-    rpick(id){rsel=id;render()},rset,rf2,rpdf,take,upload,viewFile,
+    rpick(id){rsel=id;render()},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,
     viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg')},
     dropFile(id){const h=H();if(!canEdit())return;h.remove('clx~'+id.slice(4));render()},
     addBg(name){if(!canEdit())return;const id='clr~bg'+nid();const B=bgByDay();put('clr',{id,kind:'bg',n:String(name||'').trim(),as:'Background',days:Object.keys(B).join(', '),st:1,at:Date.now()});open.set('r:Background',true);if(!name)rsel=id;render();

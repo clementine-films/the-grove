@@ -232,7 +232,7 @@
     return `<header class="gh-top"><span class="gh-mark"><img src="grove-mark.png" alt="">The Grove</span>
     <div class="gh-r"><a class="gh-tool" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a><a class="gh-tool" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
     <button class="gh-av" aria-label="Account menu" onclick="GroveHome.menu()">${esc(ini)}</button>
-    <div class="gh-menu" id="ghMenu" hidden><div class="who"><b>${esc(u.displayName||'Your account')}</b>${esc(u.email||'')}</div><button onclick="GroveHome.settings()">Account settings</button><button onclick="GroveHome.signOut()">Sign out</button></div></div></header>
+    <div class="gh-menu" id="ghMenu" hidden><div class="who"><b>${esc(u.displayName||'Your account')}</b>${esc(u.email||'')}</div><button onclick="GroveHome.settings()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveHome.signOut()">Sign out</button></div></div></header>
     <nav class="gh-tabs">${[['prod','Productions'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Union & Permit Rules']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
     <div id="ghBody"></div>`}
   async function render(){ensure();const el=$('gHome');el.hidden=false;el.innerHTML=header();body();

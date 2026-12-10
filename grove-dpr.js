@@ -11,7 +11,9 @@
 (function(){
   'use strict';
   const H=()=>window.GroveBoard&&GroveBoard.handle();
-  const GC=()=>window.GroveCall,GO=()=>window.GroveOnset,GP=()=>window.GrovePeople;
+  const GC=()=>window.GroveCall,GO=()=>window.GroveOnset,GP=()=>window.GrovePeople,GS=()=>window.GroveSign;
+  const uid=()=>{const u=window.CFAccount&&CFAccount.user();return u?u.uid:null};
+  const sigDate=at=>at?new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
   const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const a=v=>e(JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
@@ -176,8 +178,11 @@
       S_('meals','Meals / Catering',kv(2,[['First meal',rng(T.m1i,T.m1o)],['Meals ordered',mv('ord','Meals ordered',crewN||'')],['Second meal / break',rng(T.m2i,T.m2o)],['Plate count',mv('plates','Plate count')],['Substantials',mv('subs','Substantials')],['Caterer',mv('cat','Caterer',cat)]]))}
     if(on('final'))S_('final','Final Comments',area(ed,'final',o.final,"GroveDPR.set('final',this.value)",{label:'Final comments'}));
     if(on('appr')){const ad=o.appr?new Date(o.appr).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
-      // signed by hand: blank signature and date lines, never names filled in
-      S_('appr','Approval',`<div class="dqk dq-sig">${['Director','Producer','1st AD'].map(r=>`<div><b class="dqkl">${r} signature</b></div><div><b class="dqkl">Date</b></div>`).join('')}</div>`+(ed?`<label class="dq-ap"><input type="checkbox" data-k="appr" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved${ad?' · '+e(ad):''}</label>`:''))}
+      // signed by hand: blank signature and date lines, never names filled in. A saved signature is placed only by a
+      // "Sign" click in your own box (Producer, Director; or the Director's, held by an owner), which stamps the date.
+      const SG=o.sig||{},G=GS(),me=uid(),may=ed&&canEdit();
+      S_('appr','Approval',`<div class="dqk dq-sig">${['Director','Producer','1st AD'].map(r=>{const s=SG[r]&&SG[r].img?SG[r]:null;const cn=may&&G&&r!=='1st AD'?G.open2(r,s):null;
+        return `<div class="dq-sgc"><b class="dqkl">${r} signature</b>${s?`<img class="dq-si" src="${e(s.img)}" alt="${r} signature">`:''}${cn?`<button class="dq-sn" data-k="sig:${r}" onclick="GroveDPR.sign('${r}')">Sign</button>`:''}${s&&may&&s.by===me?`<button class="dq-sn" data-k="unsig:${r}" onclick="GroveDPR.unsign('${r}')">Remove</button>`:''}</div><div><b class="dqkl">Date</b>${s?`<span class="dq-sd">${e(sigDate(s.at))}</span>`:''}</div>`}).join('')}</div>`+(ed?`<label class="dq-ap"><input type="checkbox" data-k="appr" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved${ad?' · '+e(ad):''}</label>`:''))}
     return out}
   function rowsHTML(sd,Y,ed){const c=cfg();const secs=sections(sd,Y,ed);const by={};secs.forEach(s=>by[s.k]=s);const rz=ed&&canEdit();
     return pack(secs.map(s=>s.k),c).map(r=>`<div class="dq-row${r.length>1?' sqkeep':''}">${r.map(k=>{const s=by[k];const w=Wd(c,k),q=Hq(c,k);
@@ -270,8 +275,10 @@
   async function build(d){const w=wmCfgB();return GrovePrint.build(printHTML(d),{bw:!!w.bw,prep:'',light:w.seal==='pages'?(w.bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''})}
   let fitSeq=0,fitN=0;
   function fitShow(now){const el=document.getElementById('dpFit');if(!el)return;const bad=now||fitN>2;el.textContent=now?'Runs past the page':fitN>2?`Prints on ${fitN} pages`:fitN?'Fits on one page, front and back':'';el.className='dp-fit '+(bad?'bad':'ok')}
-  async function fit(){const my=++fitSeq;const d=day;let n=0;try{const pages=await build(d);n=pages.length;const m=document.getElementById('prMeasure');if(m)m.innerHTML=''}catch(x){return}
-    if(my!==fitSeq)return;fitN=n;fitShow(false)}
+  // one measure at a time: two at once shared the hidden measuring area, and the loser left its copy of the sheet behind
+  let fitP=Promise.resolve();
+  function fit(){const my=++fitSeq;fitP=fitP.then(async()=>{if(my!==fitSeq)return;const d=day;let n=0,okk=true;try{const pages=await build(d);n=pages.length}catch(x){okk=false}
+      const m=document.getElementById('prMeasure');if(m)m.innerHTML='';if(!okk||my!==fitSeq)return;fitN=n;fitShow(false)});return fitP}
 
   // ---------- section size: drag the bottom edge for height, the side edge for width (the sections beside it trade width)
   function sizeW(k,v,ctx){mutCfg(c=>{c.sz=c.sz||{};const set=(key,w)=>{const s=c.sz[key]=c.sz[key]||{};if(w>=COLS)delete s.w;else s.w=w;if(!Object.keys(s).length)delete c.sz[key]};
@@ -316,6 +323,8 @@
 .dpp .dqk{display:grid;border:1px solid #111;border-right:0;border-bottom:0}.dpp .dqk>div{padding:3px 6px;border-right:1px solid #111;border-bottom:1px solid #111;min-height:26px;box-sizing:border-box;min-width:0}
 .dpp .dqk b.dqkl{display:block;font:900 7.5px/1.3 Lato,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:var(--th);color:#fff;margin:-3px -6px 2px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dpp .dq-sig{grid-template-columns:repeat(3,2.2fr 1fr)}.dpp .dq-sig>div{min-height:46px}
+.dpp .dq-sgc{position:relative}.dpp .dq-si{display:block;height:29px;max-width:calc(100% - 46px);object-fit:contain;object-position:left center;margin-top:1px}.dpp .dq-sd{display:block;font:700 9px Lato,sans-serif;color:#111;margin-top:12px;white-space:nowrap}
+.dq-page .dq-sn{border:1px solid #111;background:#fff;color:#111;font:700 8px Lato,sans-serif;padding:2px 7px;cursor:pointer;margin-top:9px}.dq-page .dq-si+.dq-sn{position:absolute;right:4px;bottom:5px;margin:0}.pgx.bw .dq-si,.dq-page.bw .dq-si{filter:grayscale(1)}
 .dpp .dqx{border:1px solid #d8cfc0;padding:4px 7px;white-space:pre-wrap;min-height:26px;line-height:1.5;box-sizing:border-box;font-size:9.5px}`;
   const css=`
 .dp-wrap{display:flex;gap:20px;align-items:flex-start}.dp-rail{flex:0 0 170px;border-top:1px solid #ddd6c9}
@@ -369,6 +378,7 @@
   // Never redraw the page between a press and its release: a redraw there (a field saving as she clicks a button, or a
   // save coming back from the server) swaps the button out from under the pointer and the click is lost.
   let downAt=0,pend=false,pT=0;
+  let sgAsk=false;
   const held=()=>downAt&&Date.now()-downAt<1500;
   const rel=()=>{downAt=0;if(pend){pend=false;clearTimeout(pT);setTimeout(render,40)}};
   document.addEventListener('pointerdown',()=>{downAt=Date.now()},true);
@@ -377,6 +387,7 @@
     if(held()&&window.GroveBoard&&GroveBoard.tool()==='dpr'&&typeof main!=='undefined'&&main.querySelector('.dp-wrap')){pend=true;clearTimeout(pT);pT=setTimeout(()=>{if(pend){pend=false;render()}},1600);return}
     const x=document.activeElement;fk=x&&x.dataset&&x.dataset.k?x.dataset.k:null;_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='dpr')return;
     const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render());
+    if(GS()&&!GS().loaded()&&uid()&&!sgAsk){sgAsk=true;GS().load().then(()=>{sgAsk=false;if(GS().loaded())render()})}
     const sy=main.scrollTop,wy=window.scrollY;
     main.innerHTML=page==='Script Progress'?progHTML():pageHTML();panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';
     post();main.scrollTop=sy;if(window.scrollY!==wy)window.scrollTo(0,wy);
@@ -395,6 +406,9 @@
       Promise.resolve(GroveData.setPersonal('_defaults',Object.assign({},base,{dprlay:{hide:c.hide||{},sz:c.sz||{}}}))).then(()=>{if(btn&&btn.isConnected){btn.textContent='Saved for your new productions';btn.disabled=true}})},
     seedNew(h){try{const D=GroveData.getPersonal&&GroveData.getPersonal('_defaults');if(D&&D.dprlay&&h&&!h.get('dprcfg'))h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:clone(D.dprlay)})}catch(x){}},
     set(k,v){mut(day,o=>{o[k]=v},k==='notes'||k==='final')},
+    // a saved signature, placed by its owner's click (never by itself); the date is the day of the click
+    sign(r){const G=GS();if(!G)return;const cur=(rec(day).sig||{})[r]||null;const c=G.open2(r,cur&&cur.img?cur:null);if(!c)return;mut(day,o=>{o.sig=Object.assign({},o.sig||{});o.sig[r]=G.mark(c)})},
+    unsign(r){const me=uid();mut(day,o=>{if(!o.sig||!o.sig[r]||o.sig[r].by!==me)return false;o.sig=Object.assign({},o.sig);delete o.sig[r];if(!Object.keys(o.sig).length)delete o.sig})},
     t(k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{if(t==null)delete o.t[k];else o.t[k]=t})},
     // what was shot
     wsOpen(){stepOpen=day;render()},
