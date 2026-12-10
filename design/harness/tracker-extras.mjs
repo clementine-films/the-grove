@@ -76,7 +76,7 @@ ok(await cnt('.lv-ntr')===0&&!(await has('#lvDn')),'no notes while the day is on
 // ---- the next morning: Day 4 is a past day
 await ctx.clock.setSystemTime(new Date('2026-12-11T09:30:00-05:00'));await reload();
 await ev(()=>GroveLive.openDay(4));await W(2500);
-const rows=await page.$$eval('.lv-ntr .lv-ntk',x=>x.map(y=>y.textContent));ok(rows.length===2&&rows.every(t=>/^Setup, steps not tapped · /.test(t)),'note rows for shots with untapped setup',rows);
+const rows=await page.$$eval('.lv-ntr:not(.lv-asr) .lv-ntk',x=>x.map(y=>y.textContent));ok(rows.length===2&&rows.every(t=>/^Setup, steps not tapped · /.test(t)),'note rows for shots with untapped setup',rows);
 ok(await has('#lvDn'),'day note box');
 for(const [i,v] of [[0,'Waited on the bed linens'],[1,'Bed linens late from the truck']]){await page.fill('.lv-ntr input >> nth=0',v);await page.keyboard.press('Tab');await W(1200);const o=await rec(4);ok(o.st.smp6A&&o.st.smp6A.nt===v,'shot note saved '+i,o.st.smp6A)}
 for(const [i,v] of [[0,'Rain until 8.'],[1,'Rain until 8; truck late.']]){await page.fill('#lvDn',v);await page.keyboard.press('Tab');await W(1200);ok((await rec(4)).dn===v,'day note saved '+i)}

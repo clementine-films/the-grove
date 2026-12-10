@@ -5,6 +5,57 @@
 (function(){
   'use strict';
   const css=`
+#gHome .pr-wrap{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start}
+#gHome .pr-list{background:#fff;border:1px solid #ddd6c9;position:sticky;top:110px}
+#gHome .pr-list .ctl{padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #ddd6c9}
+#gHome .pr-list .ctl label{font:900 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#gHome .pr-list select{font-weight:700;border-width:1.5px}
+#gHome .pr-row,.pr-pick .pr-row{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #ddd6c9;border-left:4px solid transparent;padding:10px 14px;color:#111;font:13px Lato,sans-serif}
+#gHome .pr-list .pr-row:nth-child(2){border-top:0}
+#gHome .pr-row:hover,.pr-pick .pr-row:hover{background:#fbf6ef}
+#gHome .pr-row.on{background:#f6ece3;border-left-color:#bd5103}
+#gHome .pr-row b,.pr-pick .pr-row b{display:block;font-weight:900;font-size:13.5px}#gHome .pr-row span{font-size:12px;display:block}
+#gHome .pr-row .pr-dd{font-weight:900;margin-top:3px}
+#gHome .pr-pick,.pr-pick{border:1px solid #ddd6c9;max-height:50vh;overflow:auto}
+#gHome .pr-rec,.pr-rec{background:#fff;border:1px solid #ddd6c9;padding:22px 26px;min-width:0}
+#gHome .pr-rec h2{font:600 32px/1.1 "EB Garamond",serif;margin:0}
+#gHome .pr-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+#gHome .pr-meta{font-size:13px;font-weight:700;margin-bottom:16px}
+#gHome .pr-crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));border:1.5px solid #111;margin-bottom:18px}
+#gHome .pr-crew div{padding:8px 12px;border-right:1px solid #e4ddd0;border-bottom:1px solid #e4ddd0}
+#gHome .pr-crew i{display:block;font:900 10px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-style:normal}
+#gHome .pr-crew b{font-size:14px}#gHome .pr-crew a{color:#111;cursor:pointer;border-bottom:1px dotted #111}#gHome .pr-crew a:hover{color:#bd5103}
+#gHome .pr-days{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+#gHome .pr-day{border:1.5px solid #111;padding:6px 10px;font-size:12px;font-weight:700;min-width:98px}#gHome .pr-day b{display:block;font-size:13px}#gHome .pr-day .s{font-weight:900}
+#gHome .pr-red{color:#b00012}#gHome .pr-grn{color:#1d6b2a}
+#gHome .pr-box{background:#fff;border:1.5px solid #111;padding:0 14px 14px}
+#gHome .pr-tabs{display:flex;border-bottom:1.5px solid #111;margin:0 -14px 4px;padding:0 14px}
+#gHome .pr-tabs span{font:900 12.5px Lato,sans-serif;padding:9px 14px;color:#111;border:1.5px solid transparent;border-bottom:0;margin-bottom:-1.5px;cursor:pointer}
+#gHome .pr-tabs span.on{background:#fff;border-color:#111;border-bottom:1.5px solid #fff;color:#bd5103}
+#gHome .pr-key{display:flex;gap:16px;font-size:11.5px;font-weight:700;align-items:center;padding:8px 0 2px}#gHome .pr-key i{display:inline-block;width:18px;height:9px;margin-right:5px;vertical-align:-1px}
+#gHome .pr-key i.e{border:1.5px solid #111;box-sizing:border-box;background:#fff}#gHome .pr-key i.o{background:#bd5103}#gHome .pr-key i.f{background:#1d6b2a}
+#gHome .pr-sec{font:900 11px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 2px;display:flex;justify-content:space-between}
+#gHome .pr-cat{display:grid;grid-template-columns:210px minmax(0,1fr) 110px 86px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #e4ddd0}
+#gHome .pr-cat .l b{font-size:13.5px;display:block}#gHome .pr-cat .l span{font-size:11.5px;display:block}#gHome .pr-cat .n{font-size:12px;text-align:right;font-weight:700;white-space:nowrap}#gHome .pr-cat .df{font-weight:900;font-size:14px;text-align:right;white-space:nowrap}
+#gHome .pr-bar{position:relative;height:22px}#gHome .pr-bar .e{position:absolute;left:0;top:0;height:9px;border:1.5px solid #111;box-sizing:border-box;background:#fff}#gHome .pr-bar .a{position:absolute;left:0;top:12px;height:10px}#gHome .pr-bar .a.o{background:#bd5103}#gHome .pr-bar .a.f{background:#1d6b2a}
+#gHome .pr-t{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+#gHome .pr-t th{background:#3c4650;color:#fff;font:900 10.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:8px 9px;vertical-align:bottom}
+#gHome .pr-t th.r,#gHome .pr-t td.r{text-align:right}
+#gHome .pr-t .pr-hd{font-weight:700;text-transform:none;letter-spacing:0}
+#gHome .pr-t td{padding:6px 9px;border-bottom:1px solid #e4ddd0;vertical-align:top}
+#gHome .pr-t td b{font-size:13.5px}
+#gHome .pr-t tr.pr-g td{background:#141414;color:#fff;font:900 11px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 9px;cursor:pointer}
+#gHome .pr-c{white-space:nowrap}#gHome .pr-c span{display:block;font-size:11px;font-weight:700}
+#gHome .pr-c span.pr-d{display:inline;margin-left:4px;font-weight:900;font-size:11.5px}
+#gHome .pr-t td.all{background:#fbf6ee}
+#gHome .pr-u{font-size:11.5px}
+#gHome .pr-no{font-weight:700}
+#gHome .pr-who{display:inline-flex;align-items:center;gap:8px;background:#111;color:#fff;padding:5px 10px;font-weight:900;font-size:12.5px}
+#gHome .pr-who a{color:#f3e7d2!important;font-weight:900;font-size:15px;cursor:pointer}
+#gHome .pr-use{border:1.5px solid #111;padding:12px 14px;margin-top:18px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+#gHome .pr-use b{font-size:13.5px}
+#gHome .pr-nt{padding:9px 0;border-bottom:1px solid #e4ddd0;font-size:13px}#gHome .pr-nt b{margin-right:10px}
+@media (max-width:900px){#gHome .pr-wrap{grid-template-columns:1fr}#gHome .pr-list{position:static}}
 .gh-nyu{font:900 10px Lato,sans-serif;letter-spacing:.08em;color:#57068c;border:1.5px solid #57068c;border-radius:4px;padding:1px 5px;white-space:nowrap;vertical-align:3px;margin-left:4px}
 #gHome{position:fixed;inset:0;z-index:150;background:#fbf9f5;color:#111;font:13px/1.45 Lato,sans-serif;overflow:auto}
 #gHome[hidden]{display:none}
@@ -176,7 +227,7 @@
   const SIZES=[['height','Height'],['weight','Weight'],['shirt','Shirt'],['jacket','Jacket'],['waist','Pants waist'],['inseam','Pants inseam'],['dress','Dress'],['shoe','Shoe'],['hat','Hat']];
   const VENDOR_TYPES=['Rentals','Grip & Electric','Camera','Catering','Crafty','Props','Wardrobe','Set Dressing','Expendables','Transportation','Locations','Post','Insurance','Payroll','Other'];
 
-  let tab=(()=>{try{const t=sessionStorage.getItem('g.htab');return ['prod','pv','rates','rules'].includes(t)?t:'prod'}catch(x){return 'prod'}})(),data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
+  let tab=(()=>{try{const t=sessionStorage.getItem('g.htab');return ['prod','pv','rates','rules','pace'].includes(t)?t:'prod'}catch(x){return 'prod'}})(),data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
   const $=id=>document.getElementById(id);
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -233,12 +284,12 @@
     <div class="gh-r"><a class="gh-tool" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a><a class="gh-tool" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
     <button class="gh-av" aria-label="Account menu" onclick="GroveHome.menu()">${esc(ini)}</button>
     <div class="gh-menu" id="ghMenu" hidden><div class="who"><b>${esc(u.displayName||'Your account')}</b>${esc(u.email||'')}</div><button onclick="GroveHome.settings()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveHome.signOut()">Sign out</button></div></div></header>
-    <nav class="gh-tabs">${[['prod','Productions'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Union & Permit Rules']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
+    <nav class="gh-tabs">${[['prod','Productions'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Union & Permit Rules'],['pace','Pace Record']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
     <div id="ghBody"></div>`}
-  async function render(){ensure();const el=$('gHome');el.hidden=false;el.innerHTML=header();body();
+  async function render(){ensure();prLoaded=false;const el=$('gHome');el.hidden=false;el.innerHTML=header();body();
     if(!data){await loadData();if(!$('gHome').hidden){el.innerHTML=header();body()}}
     if(!loaded){await loadAccount();if(!$('gHome').hidden&&tab!=='prod')body()}}
-  function body(){if(tab==='prod')renderProd();else if(tab==='pv')renderPV();else if(tab==='rates')renderRates();else renderRules()}
+  function body(){if(tab==='prod')renderProd();else if(tab==='pv')renderPV();else if(tab==='rates')renderRates();else if(tab==='pace')renderPace();else renderRules()}
   function hide(){const el=$('gHome');if(el)el.hidden=true}
 
   // ---------- Productions
@@ -454,10 +505,89 @@
       <input type="search" placeholder="Search" aria-label="Search union and permit rules" value="${esc(ruQ)}" oninput="GroveHome.ruSearch(this.value)" style="width:240px"></div>
       <div id="ghRules">${rulesList()}</div></main>`}
 
+  // ---------- Pace Record (agreed Dec 10): each production's Day Tracker pace, saved into the account of each of its Owners.
+  // Only the signed-in person can read it (users/{uid}/grove, docs pace_<production>). A removed production keeps a {gone:true} stub so it doesn't come back.
+  let pr={},prLoaded=false,prSel='all',prWho='',prTab='cat',prShut={day:true};
+  async function loadPace(){const c=col();if(!c){prLoaded=true;return}try{const q=await c.where('kind','==','pace').get();pr={};q.docs.forEach(d=>{const o=d.data();if(!o.gone&&o.pid)pr[o.pid]=o})}catch(e){}prLoaded=true}
+  const prDur=m=>{m=Math.round(Math.abs(m));const h=Math.floor(m/60),n=m%60;return h?`${h} hr${n?' '+n+' min':''}`:`${n} min`};
+  const prMS=m=>{const s=Math.max(0,Math.round(m*60));const a=Math.floor(s/60),b=s%60;return a?`${a} min${b?' '+b+' sec':''}`:`${b} sec`};
+  const prSigned=m=>(Math.round(m)>0?'+':Math.round(m)<0?'−':'')+prDur(m);
+  const prWhen=o=>{const f=o.first,l=o.last;if(!f)return '';const F=new Date(f+'T12:00:00'),L=new Date((l||f)+'T12:00:00');const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    return f===l?fmtDate(f):F.getFullYear()===L.getFullYear()?(F.getMonth()===L.getMonth()?`${md(F)}–${L.getDate()}, ${L.getFullYear()}`:`${md(F)} – ${md(L)}, ${L.getFullYear()}`):`${fmtDate(f)} – ${fmtDate(l)}`};
+  const prTracked=o=>(o.days||[]).length;
+  const prList=()=>Object.values(pr).filter(o=>!prWho||(o.crew||[]).some(c=>(c.n||[]).includes(prWho))).sort((a,b)=>(b.first||'').localeCompare(a.first||''));
+  const prPeople=()=>{const m={};for(const o of Object.values(pr))for(const {r,n:ns} of o.crew||[])for(const n of ns||[]){m[n]=m[n]||new Set();m[n].add(r)}return Object.keys(m).sort().map(n=>[n,[...m[n]].join(', ')])};
+  const prRoleOf=n=>{const s=new Set();for(const o of Object.values(pr))for(const {r,n:ns} of o.crew||[])if((ns||[]).includes(n))s.add(r);return [...s].join(', ')};
+  const LK2={newL:'first setup',natNew:'first setup · natural',turn:'turnaround',natTurn:'turnaround · natural',relight:'re-light',reframe:'reframe',natReframe:'reframe · natural',insert:'insert',natInsert:'insert · natural'};
+  function prRows(L){const keys=new Set();L.forEach(o=>Object.keys(o.u||{}).forEach(k=>keys.add(k)));const has=k=>keys.has(k);const out=[];
+    const grp=(g,lab,items)=>{const it=items.filter(x=>has(x[0]));if(it.length)out.push([g,lab,it])};
+    const LO=['newL','natNew','turn','natTurn','relight','reframe','natReframe','insert','natInsert'];
+    grp('set','Setups',[['call','Crew call to first shot','per day'],['block','Blocking','per shot'],...LO.map(k=>['light:'+k,'Lighting · '+LK2[k],'per setup']),
+      ...[...keys].filter(k=>k.startsWith('rig:')).sort().map(k=>[k,'Rig change · '+k.slice(4),'per change']),['reh','Rehearsal','per shot']]);
+    grp('roll','Rolling',[['takes','Takes','per shot, vs planned'],['reset','Reset between takes','per take']]);
+    grp('day','The day',[['meal','Meal','per meal'],['move','Company move','per move'],['wrap','Camera wrap vs planned','per finished day']]);return out}
+  function prCell(k,z){if(!z||!z.n)return '<span class="pr-no">—</span>';const a=z.a/z.n,e=z.e/z.n;
+    const pc=e>0?Math.round((a-e)/e*100):null;const P=pc==null?'':pc===0?'<span class="pr-d">on est.</span>':`<span class="pr-d ${pc>0?'pr-red':'pr-grn'}">${pc>0?'+':'−'}${Math.abs(pc)}%</span>`;
+    if(k==='wrap')return `<b class="${Math.round(a)>0?'pr-red':Math.round(a)<0?'pr-grn':''}">${Math.abs(Math.round(a))<1?'on time':prSigned(a)}</b><span>${z.n} ${z.n===1?'day':'days'}</span>`;
+    if(k==='takes')return `<b>${a.toFixed(1)}</b> takes ${P}<span>planned ${e.toFixed(1)}</span>`;
+    if(k==='reset')return `<b>${prMS(a)}</b> ${P}<span>est. ${prMS(e)}</span>`;
+    return `<b>${prDur(a)}</b> ${P}<span>est. ${prDur(e)}</span>`}
+  const prPool=(L,k)=>{const z={a:0,e:0,n:0};for(const o of L){const x=(o.u||{})[k];if(x){z.a+=x.a;z.e+=x.e;z.n+=x.n}}return z};
+  function prAll(){const L=prList();if(!L.length)return `<div class="gh-empty" style="text-align:left">No production with ${esc(prWho)} has tracked days yet.</div>`;
+    const G=prRows(L);const nD=L.reduce((s,o)=>s+prTracked(o),0);const nS=L.reduce((s,o)=>s+((o.u||{}).takes?o.u.takes.n:0),0);
+    const head=`<tr><th style="width:230px"></th>${L.map(o=>`<th class="r">${esc(o.title)}<div class="pr-hd">${esc(prWhen(o))}</div></th>`).join('')}${L.length>1?`<th class="r">${prWho?'With '+esc(prWho.split(' ')[0]):'All'} · average</th>`:''}</tr>`;
+    const body=G.map(([g,lab,items])=>{const cl=!!prShut[g];return `<tr class="pr-g${cl?' cl':''}" onclick="GroveHome.prShut('${g}')"><td colspan="${L.length+2}"><span class="pr-car">${cl?'▸':'▾'}</span> ${lab}</td></tr>`+(cl?'':items.map(([k,l,u])=>
+      `<tr><td><b>${esc(l)}</b><div class="pr-u">${u}</div></td>${L.map(o=>`<td class="r pr-c">${prCell(k,(o.u||{})[k])}</td>`).join('')}${L.length>1?`<td class="r pr-c all">${prCell(k,prPool(L,k))}</td>`:''}</tr>`).join(''))}).join('');
+    return `<div class="pr-top"><h2>${prWho?'With '+esc(prWho):'All productions'}</h2>${prWho?`<span class="pr-who">${esc(prRoleOf(prWho))} on ${L.length} ${L.length===1?'production':'productions'} <a onclick="GroveHome.prWho('')" aria-label="Show everyone">×</a></span>`:''}</div>
+      <div class="pr-meta">${L.length} ${L.length===1?'production':'productions'} · ${nD} ${nD===1?'day':'days'} tracked · ${nS} ${nS===1?'shot':'shots'}</div>
+      <div style="overflow-x:auto"><table class="pr-t">${head}${body}</table></div>
+      <div class="pr-use"><div><b>Start a new production's Timing from these averages</b><div class="pr-u">Only averages from 3 or more of a kind.</div></div><button class="gh-btn" onclick="GroveHome.prUse()">Choose a production…</button></div>`}
+  function prOne(o){const crew=(o.crew||[]).map(({r,n})=>`<div><i>${esc(r)}</i><b>${n.map(x=>`<a onclick="GroveHome.prWho(${esc(JSON.stringify(x))})">${esc(x)}</a>`).join(' · ')}</b></div>`).join('');
+    const days=(o.days||[]).map(x=>`<div class="pr-day"><b>Day ${x.n}</b>${esc(x.iso?new Date(x.iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'')}<div class="s ${x.w==null?'':x.w>0?'pr-red':x.w<0?'pr-grn':''}">${x.w==null?'In progress':Math.abs(x.w)<1?'On time':prSigned(x.w)}</div></div>`).join('');
+    const tabs=[['cat','By category'],['type','By shot type'],['rig','Rig changes'],['notes','Day notes']];let b='';
+    if(prTab==='cat'){const C=(o.cat||[]).filter(c=>!c.noE&&Math.abs(c.a-c.e)>=0.5);const mx=Math.max(1,...(o.cat||[]).map(c=>Math.max(c.a,c.e)));
+      const sec=(t,L,cls)=>L.length?`<div class="pr-sec"><span class="${cls}">${t}</span><span class="${cls}">${prSigned(L.reduce((s,c)=>s+c.a-c.e,0))}</span></div>`+L.map(c=>{const df=c.a-c.e;return `<div class="pr-cat"><div class="l"><b>${esc(c.n)}</b><span>${c.cnt} ${c.cnt===1?'time':'times'}</span></div><div class="pr-bar"><span class="e" style="width:${c.e/mx*100}%"></span><span class="a ${df>0?'o':'f'}" style="width:${c.a/mx*100}%"></span></div><div class="n">${prDur(c.a)}<br>est. ${prDur(c.e)}</div><div class="df ${df>0?'pr-red':'pr-grn'}">${prSigned(df)}</div></div>`}).join(''):'';
+      const sl=C.filter(c=>c.a>c.e).sort((x,y)=>(y.a-y.e)-(x.a-x.e)),fs=C.filter(c=>c.a<c.e).sort((x,y)=>(x.a-x.e)-(y.a-y.e));
+      b=(sl.length||fs.length)?`<div class="pr-key"><span><i class="e"></i>est.</span><span><i class="o"></i>Actual, slower</span><span><i class="f"></i>Actual, faster</span></div>${sec('Eating time',sl,'pr-red')}${sec('Going faster',fs,'pr-grn')}`:'<div class="pr-u" style="padding:12px 0">Everything ran on its estimate.</div>'}
+    else if(prTab==='type'){const T=Object.entries(o.typ||{}).sort((x,y)=>y[1].n-x[1].n);
+      b=T.length?`<table class="pr-t" style="margin-top:10px"><tr><th>Shot type</th><th class="r">Shots</th><th class="r">Setup, average</th><th class="r">est.</th><th class="r">Takes, average</th><th class="r">planned</th></tr>${T.map(([t,y])=>`<tr><td><b>${esc(t)}</b></td><td class="r">${y.n}</td><td class="r">${y.su!=null?prDur(y.su):'—'}</td><td class="r">${y.sue!=null?prDur(y.sue):'—'}</td><td class="r">${y.tk!=null?y.tk.toFixed(1):'—'}</td><td class="r">${y.tke!=null?y.tke.toFixed(1):'—'}</td></tr>`).join('')}</table>`:'<div class="pr-u" style="padding:12px 0">No finished shots.</div>'}
+    else if(prTab==='rig'){const L=Object.entries(o.u||{}).filter(([k])=>k.startsWith('rig:'));
+      b=L.length?`<table class="pr-t" style="margin-top:10px"><tr><th>Rig change</th><th class="r">Times</th><th class="r">Average</th><th class="r">est.</th></tr>${L.map(([k,z])=>`<tr><td><b>${esc(k.slice(4))}</b></td><td class="r">${z.n}</td><td class="r">${prCell(k,z).replace(/<span>est\.[^<]*<\/span>/,'')}</td><td class="r">${prDur(z.e/z.n)}</td></tr>`).join('')}</table>`:'<div class="pr-u" style="padding:12px 0">No rig changes were tapped.</div>'}
+    else b=(o.notes||[]).length?(o.notes||[]).map(x=>`<div class="pr-nt"><b>Day ${x.n}</b>${esc(x.t)}</div>`).join(''):'<div class="pr-u" style="padding:12px 0">No day notes.</div>';
+    return `<div class="pr-top"><h2>${esc(o.title)}</h2>${o.school==='NYU'?'<span class="gh-nyu">NYU</span>':''}<button class="gh-btn" style="margin-left:auto" onclick="GroveHome.prRemove('${esc(o.pid)}')">Remove from Pace Record</button></div>
+      <div class="pr-meta">${esc(prWhen(o))} · ${prTracked(o)} of ${o.nDays||prTracked(o)} days tracked</div>
+      ${crew?`<div class="pr-crew">${crew}</div>`:''}<div class="pr-days">${days}</div>
+      <div class="pr-box"><div class="pr-tabs">${tabs.map(([k,l])=>`<span class="${prTab===k?'on':''}" onclick="GroveHome.prTab('${k}')">${l}</span>`).join('')}</div>${b}</div>`}
+  function renderPace(){const b=$('ghBody');if(!b)return;const conf=`<div class="gh-conf"><b>CONFIDENTIAL</b>Only you can see your Pace Record.</div>`;
+    if(!prLoaded){b.innerHTML=conf+'<main>Loading…</main>';loadPace().then(()=>{if(tab==='pace'&&!$('gHome').hidden)renderPace()});return}
+    if(!Object.keys(pr).length){b.innerHTML=conf+`<main style="max-width:900px"><div class="gh-empty" style="text-align:left">No tracked days yet. Each production's Pace comes here as its days are tracked on the Day Tracker.</div></main>`;return}
+    if(prWho&&!prPeople().some(([n])=>n===prWho))prWho='';if(prSel!=='all'&&!pr[prSel])prSel='all';const L=prList();if(prSel!=='all'&&!L.some(o=>o.pid===prSel))prSel='all';
+    const people=prPeople();
+    const list=`<aside class="pr-list"><div class="ctl"><label for="prWho">Key crew</label><select id="prWho" onchange="GroveHome.prWho(this.value)"><option value="">Anyone</option>${people.map(([n,r])=>`<option value="${esc(n)}" ${n===prWho?'selected':''}>${esc(n)} · ${esc(r)}</option>`).join('')}</select></div>
+      <button class="pr-row ${prSel==='all'?'on':''}" onclick="GroveHome.prSel('all')"><b>All productions</b><span>${L.length} ${L.length===1?'production':'productions'} · ${(t=>t+' '+(t===1?'day':'days'))(L.reduce((s,o)=>s+prTracked(o),0))} tracked</span></button>
+      ${L.map(o=>{const w=(o.u||{}).wrap;const av=w&&w.n?w.a/w.n:null;return `<button class="pr-row ${prSel===o.pid?'on':''}" onclick="GroveHome.prSel('${esc(o.pid)}')"><b>${esc(o.title)}</b><span>${esc(prWhen(o))} · ${prTracked(o)} of ${o.nDays||prTracked(o)} days tracked</span>${av!=null?`<span class="pr-dd ${Math.round(av)>0?'pr-red':Math.round(av)<0?'pr-grn':''}">Camera wrap ${Math.abs(av)<1?'on time':prSigned(av)+' on average'}</span>`:''}</button>`}).join('')}</aside>`;
+    b.innerHTML=conf+`<div class="pr-wrap">${list}<section class="pr-rec">${prSel==='all'?prAll():prOne(pr[prSel])}</section></div>`}
+  // averages a new production's Timing can start from: pooled over the productions shown, 3 or more of a kind
+  function prFits(){const L=prList();const S={};for(const o of L)for(const [id,[s,n]] of Object.entries(o.fit||{})){const z=S[id]||(S[id]=[0,0]);z[0]+=s;z[1]+=n}
+    return Object.entries(S).filter(([,z])=>z[1]>=3).map(([id,z])=>({id,v:z[0]/z[1],n:z[1]}))}
+  function prUse(){const uid=(acct()||{}).uid;const mine=rows.length?rows:[];
+    const go=()=>{const L=(rows||[]).filter(r=>(r.owners||[]).includes(uid)&&!r.arch);
+      modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 6px">Start a production's Timing from these averages</h2><div style="font-weight:700;margin-bottom:12px">${prFits().length} averages · ${prWho?'with '+esc(prWho):'all productions'}</div>
+      <div class="pr-pick">${L.map(r=>`<button class="pr-row" onclick="GroveHome.prApply('${esc(r.id)}')"><b>${esc(r.title||'Untitled production')}</b></button>`).join('')||'<div class="gh-empty">You don’t own a production yet.</div>'}</div>
+      <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`)};
+    if(!mine.length)fetchRows().then(go);else go()}
+  async function prApply(id){const L=prFits();const from=prWho?'Averages with '+prWho:'Averages across '+prList().length+' '+(prList().length===1?'production':'productions');closeModal();rows=[];hide();
+    await GroveShell.open(id);for(let i=0;i<80;i++){if(window.GroveLive&&typeof SEQ!=='undefined'&&SEQ&&SEQ.t&&window.GroveBoard&&GroveBoard.handle())break;await new Promise(r=>setTimeout(r,250))}
+    try{GroveShell.tool('seq','Timing')}catch(e){}setTimeout(()=>GroveLive.fromRecord(L,from),900)}
+  function prRemove(pid){const o=pr[pid];if(!o)return;modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 10px">Remove ${esc(o.title)} from your Pace Record?</h2><div>Its averages leave your record. The production itself and its Day Tracker don’t change.</div>
+    <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveHome.prRemoveGo('${esc(pid)}')">Remove</button></div>`)}
+  async function prRemoveGo(pid){const c=col();const o=pr[pid];closeModal();delete pr[pid];prSel='all';renderPace();if(c)try{await c.doc('pace_'+pid).set({kind:'pace',pid,gone:true,title:o?o.title:''})}catch(e){toast2('Couldn’t save to your account. Check your connection.')}}
+
   // ---------- public
   window.GroveHome={render:()=>{rows=[];return render()},hide,
     shown:()=>!!$('gHome')&&!$('gHome').hidden,
-    tab(k){tab=k;try{sessionStorage.setItem('g.htab',k)}catch(x){}menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},
+    prSel(k){prSel=k;prTab='cat';renderPace()},prWho(n){prWho=n||'';prSel='all';renderPace()},prTab(k){prTab=k;renderPace()},prShut(g){prShut[g]=!prShut[g];renderPace()},prUse,prApply,prRemove,prRemoveGo,
+    tab(k){tab=k;if(k==='pace')prLoaded=false;try{sessionStorage.setItem('g.htab',k)}catch(x){}menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},
     menu(){const m=$('ghMenu');m.hidden=!m.hidden},
     settings(){$('ghMenu').hidden=true;const u=acct()||{};modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">Account settings</h2>
       <div class="gh-form"><label class="w">Name<input id="ghAN" value="${esc(u.displayName||'')}" oninput="GroveHome.name(this.value)"></label><label class="w">Email<input value="${esc(u.email||'')}" disabled></label></div>

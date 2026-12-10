@@ -64,7 +64,7 @@
   function planNow(d,o){return o.plan||planOf(d)}
 
   // ---------- one shot's facts
-  function shotOf(o,k,P){if(o.sh[k])return o.sh[k];const r=P&&P[k];if(r&&r.scene){const s=S[r.sc]||{};return {sc:r.sc,sh:'',act:s.syn||'',cast:(s.cast||[]).slice(),type:[],scene:true,lab:r.lab}}return SEQ.shots[k]||null}
+  function shotOf(o,k,P){if(o.sh[k])return o.sh[k];const r=P&&P[k];if(r&&r.scene){const s=S[r.sc]||{};return {sc:r.sc,sh:'',act:s.syn||'',cast:(s.cast||[]).slice(),type:[],scene:true,lab:r.lab}}return SEQ.shots[k]||(window.GroveRev&&GroveRev.find(k))||null}
   function nameOf(o,k,P){const st=o.st[k]||{};if(st.nm)return st.nm;const sh=shotOf(o,k,P);if(!sh)return k;if(sh.scene)return 'Sc '+sh.lab;return String(sh.sc)+String(sh.sh)}
   function priOf(o,k,P){const st=o.st[k]||{};if(st.pri)return st.pri;const sh=shotOf(o,k,P);if(!sh||sh.scene)return null;if(o.sh[k]&&o.sh[k].pri)return o.sh[k].pri;return prio().pri[k]||'W'}
   const minTOf=k=>{const v=prio().minT[k];return v!=null&&v!==''?+v:null};
@@ -95,7 +95,7 @@
     const nf=nowF();const live=isToday(d)&&nf>=pl.call-60&&nf<=end0+360?nf:null;let cur=pl.call;const rows=[];
     for(const k of keys){const p=P[k];const ban=p&&p.kind==='BAN';const st=(ban?o.ban[k]:o.st[k])||{};
       const r={k,ban,p,st,label:ban?p.label:null,move:ban&&p.move};
-      if(!ban){r.sh=shotOf(o,k,P);r.name=nameOf(o,k,P);r.pri=priOf(o,k,P);r.scene=!!(r.sh&&r.sh.scene);r.live=!!o.sh[k];r.add=!!(o.sh[k]&&o.sh[k].add);r.owed=o.sh[k]&&o.sh[k].owed||((o.ow||{})[k]);r.ex=!!(o.sh[k]&&o.sh[k].ex);r.from=o.sh[k]&&o.sh[k].from||null;
+      if(!ban){r.sh=shotOf(o,k,P);if(!o.sh[k]&&window.GroveRev&&!(r.sh&&r.sh.scene)){const x=GroveRev.shotFor(d,k);if(x)r.sh=x}r.name=nameOf(o,k,P);r.pri=priOf(o,k,P);r.scene=!!(r.sh&&r.sh.scene);r.live=!!o.sh[k];r.add=!!(o.sh[k]&&o.sh[k].add);r.owed=o.sh[k]&&o.sh[k].owed||((o.ow||{})[k]);r.ex=!!(o.sh[k]&&o.sh[k].ex);r.from=o.sh[k]&&o.sh[k].from||null;
         r.gone=st.ns?'ns':st.abs?'abs':st.mrg?'mrg':null}
       if(r.gone){r.s=r.f=null;r.state='gone';rows.push(r);continue}
       const est=ban?(+p.pt||0):(st.trm!=null?Math.min(estOf(o,k,P),+st.trm):estOf(o,k,P));r.est=est;r.trm=!ban&&st.trm!=null?+st.trm:null;r.ps=p?p.ps:null;r.pf=p?p.ps+p.pt:null;
@@ -216,6 +216,70 @@
   function untapped(r){if(r.ban||r.scene||r.state!=='done'||!r.p)return null;const T=r.takes.filter(t=>t.t!=null);if(!T.length)return null;
     const setup=Math.max(0,T[0].t-r.s);const st=r.st.stp||{};const SG=[];for(const q of ['r','b','l','h'])if(st[q]&&st[q].f!=null)SG.push(...segs(st[q]));
     const m=setup-segLen(union(SG));return m>0.5||!SG.length?Math.max(0,m):null}
+  // ---------- As shot (after the day): what the shot really was. Never touches the Shot List; Revisions shows it as the day's As shot version.
+  const LKS=[['light','New light'],['light|N','New light · natural'],['turn','Turnaround'],['turn|N','Turnaround · natural'],['relight','Re-light'],['reframe','Reframe'],['reframe|N','Reframe · natural'],['insert','Insert'],['insert|N','Insert · natural']];
+  const lkLabel=v=>(LKS.find(x=>x[0]===v)||[0,v])[1];
+  // the plan's values and the as-shot values of one tracked shot
+  function asPlan(r){const sh=r.sh||{};return {ty:(sh.type||[]).join(', '),rg:sh.rig||'',lk:r.p&&r.p.lk?r.p.lk+(r.p.nat?'|N':''):''}}
+  function asOf(r){const P0=asPlan(r);const a=(r.st&&r.st.as)||{};return {ty:a.ty!=null?a.ty:P0.ty,rg:a.rg!=null?a.rg:P0.rg,lk:a.lk!=null?a.lk:P0.lk,ch:Object.keys(a)}}
+  function asRow(d,r,ed){if(r.ban||r.scene||!r.sh)return '';const P0=asPlan(r),A=asOf(r);const dis=ed?'':'disabled';
+    const opts=(L,v)=>{const ks=[...new Set([v].concat(L))].filter(x=>x!=='');return (v===''?'<option value=""></option>':'')+ks.map(o=>`<option value="${e(o)}" ${o===v?'selected':''}>${e(o)}</option>`).join('')};
+    const sel=(f,l,html,ch)=>`<label class="lv-asl">${l}<select class="${ch?'chg':''}" ${dis} aria-label="${l} as shot, ${e(r.name)}" onchange="GroveLive.asSet(${d},${a(r.k)},'${f}',this.value)">${html}</select></label>`;
+    const ty=sel('ty','Type',opts(Object.keys(SEQ.types||{}),A.ty),A.ty!==P0.ty);
+    const rg=sel('rg','Rig',opts(Object.keys(SEQ.rigs||{}),A.rg),A.rg!==P0.rg);
+    const lk=r.p?sel('lk','Lighting',(A.lk?'':'<option value=""></option>')+LKS.map(([v,l])=>`<option value="${v}" ${v===A.lk?'selected':''}>${l}</option>`).join(''),A.lk!==P0.lk):'';
+    const chg=A.ty!==P0.ty||A.rg!==P0.rg||A.lk!==P0.lk;
+    return `<tr class="lv-ntr lv-asr"><td colspan="8"><span class="lv-ntk">As shot</span>${ty}${rg}${lk}${chg?'<span class="lv-ast">*</span>':''}</td></tr>`}
+  // the day as it was shot, for Shot List → Revisions (only once the day is over)
+  function asShotRows(d){if(!has(d))return null;const M=model(d);if(!M||!afterDay(d,M))return null;const out=[];
+    for(const r of M.rows){if(r.ban||r.scene||!r.sh)continue;if(r.gone==='abs'||r.gone==='mrg')continue;const sh=r.sh;const A=asOf(r);
+      out.push({k:r.k,id:SEQ.shots[r.k]?r.k:null,name:r.name,sc:String(sh.sc),act:sh.act||'',cast:(sh.cast||[]).slice(),ty:A.ty,rg:A.rg,lk:A.lk,lens:sh.lens||'',mv:(sh.mv||[]).join(', '),light:sh.light||'',
+        tk:r.state==='done'?r.tc:null,ns:r.gone==='ns',add:!SEQ.shots[r.k]||r.add||r.ex,from:r.from?r.from.map(x=>nameOf(M.o,x,M.P)):null})}
+    return out}
+  // ---------- the account's Pace Record: this production's pace, saved into each Owner's own account
+  const LKID={light:['newL','natNew'],turn:['turn','natTurn'],relight:['relight','relight'],reframe:['reframe','natReframe'],insert:['insert','natInsert']};
+  function snap(){const h=H();const ks=days().filter(has);if(!ks.length||!h)return null;const u={};const A=(key,x,y)=>{const z=u[key]||(u[key]={a:0,e:0,n:0});z.a+=x;z.e+=(y||0);z.n++};
+    const dl=[];
+    for(const k of ks){const M=model(k);if(!M)continue;const fin=afterDay(k,M);dl.push({n:days().indexOf(k)+1,iso:(DAYS[k]||{}).iso||'',w:fin?Math.round(M.camEst-M.camPlan):null});if(fin)A('wrap',M.camEst-M.camPlan,0);
+      let prevT=null;
+      for(const r of M.rows){if(r.state!=='done')continue;
+        if(r.ban){if(!r.p)continue;const x=r.f-r.s;if(/CREW CALL/i.test(r.label))A('call',x,r.p.pt);else if(/MEAL|LUNCH/i.test(r.label))A('meal',x,r.p.pt);else if(r.move)A('move',x,r.p.pt);continue}
+        if(r.scene||!r.p)continue;const v=r.p.v||{};const st=r.st.stp||{};const AS=asOf(r);
+        for(const q of ['b','l','r','h']){const z=st[q];if(!z||z.f==null)continue;const m=segLen(segs(z));
+          if(q==='b')A('block',m,+v.b||0);else if(q==='h')A('reh',m,+v.h||0);
+          else if(q==='r')A('rig:'+(AS.rg||'Other'),m,+SEQ.rigs[AS.rg]||+v.r||0);
+          else if(AS.lk){const [lk,n]=AS.lk.split('|');const id=(LKID[lk]||[lk,lk])[n?1:0];A('light:'+id,m,+v.l||0)}}
+        A('takes',r.tc,r.tp!=null?r.tp:(r.p.tk||0));
+        const T=r.takes.filter(t=>t.t!=null&&t.len!=null);for(let i=1;i<T.length;i++){const g=T[i].t-(T[i-1].t+T[i-1].len/60);if(g>0&&g<30)A('reset',g,+SEQ.reset.Normal||0)}}}
+    // the same averages Pace → Apply to Timing uses (ids match the Timing page)
+    const D=paceData('all');const F=D.fit;const fit={};const put=(id,L)=>{if(L&&L.length)fit[id]=[L.reduce((x,y)=>x+y,0),L.length]};
+    put('tk',F.tk);put('reset',F.reset);for(const k in F.light){const nat=k.endsWith('N');const b=nat?k.slice(0,-1):k;const m=LKID[b];if(m)put('light:'+m[nat?1:0],F.light[k])}
+    for(const rg in F.rig)put('rig:'+rg,F.rig[rg]);for(const g of ['block','reh'])for(const c in F[g])put(g+':'+c,F[g][c]);
+    const cat=D.cat.map(c=>({n:c.n,a:Math.round(c.a*10)/10,e:Math.round(c.e*10)/10,noE:!!c.noE,cnt:c.cnt}));
+    const typ={};for(const t in D.typ){const y=D.typ[t];const av=L=>L.length?Math.round(L.reduce((x,z)=>x+z,0)/L.length*10)/10:null;typ[t]={n:y.n,su:av(y.su),sue:av(y.sue),tk:av(y.tk),tke:av(y.tke)}}
+    const notes=D.dn.map(x=>({n:days().indexOf(x.k)+1,t:x.t}));
+    const doc=h.doc||{};const set=doc.settings||{};const iso=days().map(k=>(DAYS[k]||{}).iso).filter(Boolean);
+    return {title:doc.title||'Untitled production',school:set.school||'',nDays:days().length,first:iso[0]||'',last:iso[iso.length-1]||'',days:dl,crew:keyCrew(),u,fit,cat,typ,notes,shots:Object.values(u.takes||{}).length?u.takes.n:0}}
+  // key crew from the production's People (agreed Dec 10: + Gaffer, Wardrobe / HMU, Props)
+  const KEY=[['Director',/^director$/i],['Producers',/^(co-)?producer$/i],['1st AD',/^1st (ad|assistant director)$/i],['DP',/^(dp|director of photography|cinematographer)$/i],['1st AC',/^1st (ac|assistant camera)$/i],
+    ['Gaffer',/^gaffer$/i],['Sound Mixer',/sound mixer|production sound/i],['Script Supervisor',/script supervisor/i],['Wardrobe / HMU',/costume designer|wardrobe|key makeup|key hair|hair & makeup|hmu|makeup artist|hair stylist/i],['Props',/prop(s|erty)? master|^props$/i]];
+  function keyCrew(){const h=H();if(!h)return [];const L=h.all('pp').map(x=>x.d||{}).filter(p=>p.name);const out=[];
+    for(const [lab,re] of KEY){const n=[...new Set(L.filter(p=>(p.roles||[]).some(r=>re.test(String(r.title||'').trim())&&!/assistant|2nd/i.test(r.title||''))).map(p=>p.name))];if(n.length)out.push({r:lab,n})}return out}
+  let kT=0,kLast={};
+  function keep(){const h=H();if(!h||!h.isOwner()||!window.CFAccount||!CFAccount.collection)return;const pid=h.id;clearTimeout(kT);
+    kT=setTimeout(async()=>{try{const c=CFAccount.collection('grove');if(!c)return;const s=snap();if(!s)return;const j=JSON.stringify(s);if(kLast[pid]===j)return;const ref=c.doc('pace_'+pid);
+      const g=await ref.get();if(g.exists&&g.data().gone)return;   // removed from the Pace Record: stays out
+      await ref.set(Object.assign({kind:'pace',pid,at:Date.now()},s));kLast[pid]=j}catch(x){console.warn('pace record',x)}},2500)}
+  // Pace Record → "Start a new production's Timing from these averages": the averages arrive here as a list to tick and apply
+  const TL=id=>{const [g,k]=id.split(':');const C={first:'first shot of a scene',newL:'new lighting',turn:'turnaround',reframe:'reframe',insert:'insert'};
+    const LN={newL:'Lighting · first setup',natNew:'Lighting · first setup · natural',turn:'Lighting · turnaround',natTurn:'Lighting · turnaround · natural',relight:'Lighting · re-light',reframe:'Lighting · reframe',natReframe:'Lighting · reframe · natural',insert:'Lighting · insert',natInsert:'Lighting · insert · natural'};
+    return g==='tk'?'Takes per shot':g==='reset'?'Reset between takes':g==='light'?LN[k]||k:g==='rig'?'Rig change · '+k:(g==='block'?'Blocking':'Rehearsal')+' · '+(C[k]||k)};
+  function curOf(id){const T=SEQ.t;const [g,k]=id.split(':');if(id==='tk')return defTk();if(id==='reset')return SEQ.reset.Normal;if(g==='light')return T.light[k];if(g==='rig')return SEQ.rigs[k];return (T[g]||{})[k]}
+  function setOf(id,v){const T=SEQ.t;const [g,k]=id.split(':');if(id==='tk'){if(T.fmt==='Digital')T.tkDig=v;else T.tkFilm=v}else if(id==='reset')SEQ.reset.Normal=v;else if(g==='light')T.light[k]=v;else if(g==='rig')SEQ.rigs[k]=v;else T[g][k]=v}
+  let recDlg=null;
+  function recHTML(){const L=recDlg.L.filter(x=>curOf(x.id)!=null);const fmt=(id,v)=>id==='tk'?String(v):id==='reset'?minSec(v):dur(v);
+    return `<h2>From your Pace Record</h2><div style="font:700 13px Lato,sans-serif;margin:-4px 0 12px">${e(recDlg.from)}</div>${L.length?`<table class="lv-t"><thead><tr><th style="width:28px"></th><th></th><th class="r">Timing now</th><th class="r">Average</th></tr></thead><tbody>${L.map(x=>`<tr><td><input type="checkbox" class="lv-rck" ${recDlg.on[x.id]!==false?'checked':''} onchange="GroveLive.recTick('${e(x.id)}',this.checked)" aria-label="${e(TL(x.id))}"></td><td><b>${e(TL(x.id))}</b><div class="lv-pl">${plural(x.n,'time')}</div></td><td class="r">${e(fmt(x.id,curOf(x.id)))}</td><td class="r"><b>${e(fmt(x.id,x.v))}</b> average</td></tr>`).join('')}</tbody></table>`:'<div class="lv-empty">None of these averages has 3 or more of a kind yet.</div>'}
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">Cancel</button>${L.length?`<button class="btn or" onclick="GroveLive.recApply()">Apply to Timing</button>`:''}</div>`}
   // the two "i" buttons: what counts under each step; how to use the tracker
   const INFO={steps:`<b>Rig change</b> Changing the camera support (sticks, dolly, slider, handheld rig). Only when the shot needs one.
     <b>Blocking</b> Working out the moves with the actors; marks laid.<b>Lighting</b> Lighting the shot, adjusting it, and any re-light.
@@ -276,7 +340,8 @@
         <td>${e(r.sh?r.sh.act:'')}${abs.length?`<div class="lv-why">Covers ${abs.map(e).join(', ')}</div>`:''}${r.state==='cur'?'<div class="lv-now">Shooting now</div>':''}${r.trm!=null&&r.state!=='done'?`<div class="lv-why">Aim: ${e(dur(r.trm))}${ed?` <span class="lv-lnk" onclick="GroveLive.untrim(${d},${a(r.k)})">clear</span>`:''}</div>`:''}</td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td>
         <td class="r">${startC}${r.p?`<div class="lv-pl">plan ${clk(r.ps)}</div>`:''}</td><td class="r">${finC}${r.p?`<div class="lv-pl">plan ${clk(r.pf)}</div>`:''}</td><td class="r">${takesCell(r)}</td>
         <td style="position:relative">${ed?`<span class="lv-mw"><span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}</span>`:''}</td></tr>`;
-      {const um=r.state==='done'&&afterDay(d,M)?untapped(r):null;if(um!=null)h+=`<tr class="lv-ntr"><td colspan="8"><span class="lv-ntk">Setup, steps not tapped · ${e(dur(um))}</span><input class="lv-nti" ${ed?'':'disabled'} value="${e(r.st.nt||'')}" placeholder="Note" aria-label="Note on ${e(r.name)}" onchange="GroveLive.note(${d},${a(r.k)},this.value)"></td></tr>`}
+      {const um=r.state==='done'&&afterDay(d,M)?untapped(r):null;if(um!=null)h+=`<tr class="lv-ntr"><td colspan="8"><span class="lv-ntk">Setup, steps not tapped · ${e(dur(um))}</span><input class="lv-nti" ${ed?'':'disabled'} value="${e(r.st.nt||'')}" placeholder="Note" aria-label="Note on ${e(r.name)}" onchange="GroveLive.note(${d},${a(r.k)},this.value)"></td></tr>`;
+        if(r.state==='done'&&afterDay(d,M))h+=asRow(d,r,ed)}
       if(r.state==='cur'){const R=rollHTML(d,r,ed);h+=`<tr class="lv-curx"><td colspan="8">${r.scene?'':stepsHTML(d,r,ed)}${r.scene||!ed?'':`<div class="lv-stl"><span class="lv-lnk" onclick="GroveLive.stpOpen(${a(r.k)})">Step times</span></div>`}<div class="lv-rollrow">${r.scene?'':R.btn}<div class="lv-tl">${R.log}</div><span style="flex:1"></span>
         ${r.scene?'':(menu&&menu.k===r.k+'#tc'?`<span class="lv-tcin">Takes <input type="number" min="0" value="${r.tc}" onchange="GroveLive.tc(${d},${a(r.k)},this.value)" aria-label="Takes"></span>`:`<span class="lv-lnk" onclick="GroveLive.typeTakes(${a(r.k)})">Type takes instead</span>`)}
         ${ed?`<button class="lv-b or big" onclick="GroveLive.done(${d},${a(r.k)})">Done</button>`:''}</div></td></tr>`}}
@@ -404,9 +469,9 @@
           for(const [s_,l,vk] of [['r','Rig changes','r'],['b','Blocking','b'],['l','Lighting','l'],['h','Rehearsal','h']]){const z=st[s_];if(!z||z.f==null)continue;const m=segLen(SG[s_]);
             for(const q in SG){if(q===s_)continue;const ov=inter(SG[s_],union(SG[q]));if(ov>0.05){const c=cat[l]||(cat[l]={n:l,sub:new Set(),a:0,e:0,noE:true,cnt:0});c.ov=c.ov||{};c.ov[NM[q]]=(c.ov[NM[q]]||0)+ov}}
             // a rig change counts only when it was tapped, against that rig's minutes on the Timing page
-            const est=s_==='r'?(+SEQ.rigs[sh.rig]||+v.r||0):(+v[vk]||0);tE+=est;used.push(vk);add(l,null,m,est,r.name);
-            if(s_==='r'){const rg=sh.rig||'Other';(fit.rig[rg]=fit.rig[rg]||[]).push(m)}
-            if(s_==='l'){const lk=r.p.lk+(r.p.nat?'N':'');(fit.light[lk]=fit.light[lk]||[]).push(m)}if(s_==='b')(fit.block[p.cat]=fit.block[p.cat]||[]).push(m);if(s_==='h')(fit.reh[p.cat]=fit.reh[p.cat]||[]).push(Math.max(0,m-(p.mv||0)))}
+            const AS=asOf(r);const est=s_==='r'?(+SEQ.rigs[AS.rg]||+v.r||0):(+v[vk]||0);tE+=est;used.push(vk);add(l,null,m,est,r.name);
+            if(s_==='r'){const rg=AS.rg||'Other';(fit.rig[rg]=fit.rig[rg]||[]).push(m)}
+            if(s_==='l'&&AS.lk){const lk=AS.lk.replace('|N','N');(fit.light[lk]=fit.light[lk]||[]).push(m)}if(s_==='b')(fit.block[p.cat]=fit.block[p.cat]||[]).push(m);if(s_==='h')(fit.reh[p.cat]=fit.reh[p.cat]||[]).push(Math.max(0,m-(p.mv||0)))}
           const restE=['b','l','r','h'].filter(z=>!used.includes(z)).reduce((s,z)=>s+(+v[z]||0),0);
           if(setup-tapped>0.5||!used.length){add('Setup, steps not tapped',null,Math.max(0,setup-tapped),restE);if(r.st.nt){const c=cat['Setup, steps not tapped'];(c.notes=c.notes||[]).push({d:k,name:r.name,m:Math.max(0,setup-tapped),nt:r.st.nt})}}
           const lens=T.filter(t=>t.len!=null);const tAct=lens.reduce((s,t)=>s+t.len/60,0);const tE2=(p.tk||0)*(ln(sh)+roll());add('Takes',null,tAct,tE2);{const c=cat['Takes'];c.tn=(c.tn||0)+r.tc;c.tpn=(c.tpn||0)+(r.tp!=null?r.tp:(p.tk||0))}
@@ -414,7 +479,7 @@
           for(let i=1;i<lens.length;i++){const g=lens[i].t-(lens[i-1].t+lens[i-1].len/60);if(g>0&&g<30)fit.reset.push(g)}}
         else add('Shots with no timed takes',null,act,p.pt);
         if(!sh.tk&&sh.tk!==0)fit.tk.push(r.tc);
-        const ty=(sh.type||[])[0]||'Other';const y=typ[ty]=typ[ty]||{n:0,su:[],sue:[],tk:[],tke:[],len:[],rs:[]};y.n++;
+        const ty=(asOf(r).ty||'').split(',')[0].trim()||'Other';const y=typ[ty]=typ[ty]||{n:0,su:[],sue:[],tk:[],tke:[],len:[],rs:[]};y.n++;
         if(T.length){y.su.push(Math.max(0,T[0].t-r.s));y.sue.push((+v.b||0)+(+v.l||0)+(+v.r||0)+(+v.h||0))}y.tk.push(r.tc);y.tke.push(p.tk||0);T.filter(t=>t.len!=null).forEach(t=>y.len.push(t.len));
         for(let i=1;i<T.length;i++)if(T[i-1].len!=null){const g=T[i].t-(T[i-1].t+T[i-1].len/60);if(g>0&&g<30)y.rs.push(g)}}
       if(k===day&&isToday(k)&&M.cur){const p=M.cur.p;if(p)behindAt={m:Math.round(M.cur.s-p.ps),t:M.cur.s}}
@@ -437,7 +502,7 @@
       for(const r of M.rows){if(r.state!=='done')continue;
         if(r.ban){const n=/MEAL|LUNCH/i.test(r.label)?'Meals':r.move?'Moves':null;if(n&&r.p)ban[n].push([r.f-r.s,+r.p.pt||0]);continue}
         if(r.scene||!r.p)continue;const pl=r.tp!=null?r.tp:(r.p.tk||0);tn+=r.tc;tp+=pl;ns++;
-        const t=((r.sh||{}).type||[])[0]||'Other';(ty[t]=ty[t]||[]).push([r.tc,pl]);
+        const t=(asOf(r).ty||'').split(',')[0].trim()||'Other';(ty[t]=ty[t]||[]).push([r.tc,pl]);
         const c=(S[(r.sh||{}).sc]||{}).pace||'D · Standard';(cx[c]=cx[c]||[]).push([r.tc,pl])}}
     const av=(L,i)=>L.reduce((s,x)=>s+x[i],0)/L.length;
     return {ban,ty,cx,tn,tp,ns,av}}
@@ -662,6 +727,7 @@
 .lv-ipop b{display:block;font-weight:900;margin-top:6px}.lv-ipop b:first-child{margin-top:0}.lv-ipop i{display:block;margin-top:8px;font-style:normal;font-weight:700}
 .lv-ipop ol{margin:0;padding-left:18px}.lv-ipop li{margin:3px 0}.lv-ipop li b{display:inline;margin:0}
 h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{left:auto;right:0}
+.lv-asl{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font:700 12px Lato,sans-serif;color:#111}.lv-asl select{font:700 12.5px Lato,sans-serif;padding:3px 6px;border:1.5px solid #111;background:#fff;color:#111;max-width:200px}.lv-asl select.chg{border-color:#bd5103;box-shadow:inset 0 0 0 1px #bd5103}.lv-ast{font:900 16px Lato,sans-serif;color:#bd5103;vertical-align:middle}
 .lv-ntr td{background:#fbf6ee;padding:6px 10px!important;border-top:0!important}.lv-ntk{font:900 12px Lato,sans-serif;margin-right:10px;white-space:nowrap}
 .lv-nti{width:min(520px,60%);border:1px solid #b9b2a5;padding:5px 7px;font:13px Lato,sans-serif;color:#111;background:#fff}
 .lv-dn{display:block;margin-top:14px;font:900 12px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -690,7 +756,7 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
   const ours=()=>window.GroveBoard&&typeof PROD!=='undefined'&&PROD&&(GroveBoard.tool()==='live'||(GroveBoard.tool()==='seq'&&(page==='Priorities'||page==='Owed')));
   {const _r=render;render=function(){
     if(held()&&ours()&&main.querySelector('.lv-wrap')){pend=true;clearTimeout(pT);pT=setTimeout(()=>{if(pend){pend=false;render()}},1600);return}
-    const x=document.activeElement;const fid=x&&x.id&&/^lv/.test(x.id)?x.id:null;_r();if(!ours()){document.body.classList.remove('lv-on');return}
+    const x=document.activeElement;const fid=x&&x.id&&/^lv/.test(x.id)?x.id:null;_r();if(typeof PROD!=='undefined'&&PROD)keep();if(!ours()){document.body.classList.remove('lv-on');return}
     const sy=main.scrollTop;const tool=GroveBoard.tool();document.body.classList.toggle('lv-on',tool==='live');
     main.innerHTML=tool==='seq'?(page==='Priorities'?prioHTML():owedHTML()):page==='Pace'?paceHTML():page==='Past days'?pastHTML():todayHTML();
     panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';if(scr&&window.GroveLinedPrint)GroveLinedPrint.fitScreen(document.body);main.scrollTop=sy;
@@ -713,6 +779,13 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
     paceScope(s){paceScope=s;render()},paceTab(t){paceTab=t;render()},
     info(k,ev){if(ev)ev.stopPropagation();info=info===k?null:k;menu=null;pop=false;render()},
     script(){scr=!scr;info=null;render()},scrSc(v){scrSc=String(v);render()},ntTog(){ntOpen=!ntOpen;render()},
+    asSet(d,k,f,v){mut(d,o=>{const M=model(d,o);const r=M&&M.rows.find(x=>x.k===k);if(!r)return false;const P0=asPlan(r);const st=o.st[k]=Object.assign({},o.st[k]||{});const A=Object.assign({},st.as||{});
+      if(String(v)===String(P0[f]))delete A[f];else A[f]=String(v);if(Object.keys(A).length)st.as=A;else delete st.as})},
+    asShot(d){return asShotRows(d)},snap,keyCrew,
+    fromRecord(L,from){if(!can('seq')){toast('Changing Timing needs Edit on the Sequencer');return}recDlg={L,from,on:{}};modal(recHTML())},
+    recTick(id,v){if(recDlg)recDlg.on[id]=!!v},
+    recApply(){if(!recDlg)return;let n=0;for(const x of recDlg.L){if(recDlg.on[x.id]===false||curOf(x.id)==null)continue;setOf(x.id,x.id==='reset'?Math.round(x.v*2)/2:Math.round(x.v));n++}
+      recDlg=null;closeModal();if(typeof saveNow==='function')saveNow();toast(n?`${plural(n,'Timing default')} set from your Pace Record`:'Nothing applied');render()},
     note(d,k,v){mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});const t=String(v||'').trim();if(t)st.nt=t;else delete st.nt})},
     dayNote(d,v){mut(d,o=>{const t=String(v||'').trim();if(t)o.dn=t;else delete o.dn})},
     menu(k,ev,mode){if(ev)ev.stopPropagation();if(menu&&menu.k===k&&(menu.mode||null)===(mode||null)&&ev){menu=null}else menu={k,mode:mode||null};pop=false;render()},
