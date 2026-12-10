@@ -277,7 +277,7 @@
         <td class="r">${startC}${r.p?`<div class="lv-pl">plan ${clk(r.ps)}</div>`:''}</td><td class="r">${finC}${r.p?`<div class="lv-pl">plan ${clk(r.pf)}</div>`:''}</td><td class="r">${takesCell(r)}</td>
         <td style="position:relative">${ed?`<span class="lv-mw"><span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}</span>`:''}</td></tr>`;
       {const um=r.state==='done'&&afterDay(d,M)?untapped(r):null;if(um!=null)h+=`<tr class="lv-ntr"><td colspan="8"><span class="lv-ntk">Setup, steps not tapped · ${e(dur(um))}</span><input class="lv-nti" ${ed?'':'disabled'} value="${e(r.st.nt||'')}" placeholder="Note" aria-label="Note on ${e(r.name)}" onchange="GroveLive.note(${d},${a(r.k)},this.value)"></td></tr>`}
-      if(r.state==='cur'){const R=rollHTML(d,r,ed&&isToday(d));h+=`<tr class="lv-curx"><td colspan="8">${r.scene?'':stepsHTML(d,r,ed)}${r.scene||!ed?'':`<div class="lv-stl"><span class="lv-lnk" onclick="GroveLive.stpOpen(${a(r.k)})">Step times</span></div>`}<div class="lv-rollrow">${r.scene?'':R.btn}<div class="lv-tl">${R.log}</div><span style="flex:1"></span>
+      if(r.state==='cur'){const R=rollHTML(d,r,ed);h+=`<tr class="lv-curx"><td colspan="8">${r.scene?'':stepsHTML(d,r,ed)}${r.scene||!ed?'':`<div class="lv-stl"><span class="lv-lnk" onclick="GroveLive.stpOpen(${a(r.k)})">Step times</span></div>`}<div class="lv-rollrow">${r.scene?'':R.btn}<div class="lv-tl">${R.log}</div><span style="flex:1"></span>
         ${r.scene?'':(menu&&menu.k===r.k+'#tc'?`<span class="lv-tcin">Takes <input type="number" min="0" value="${r.tc}" onchange="GroveLive.tc(${d},${a(r.k)},this.value)" aria-label="Takes"></span>`:`<span class="lv-lnk" onclick="GroveLive.typeTakes(${a(r.k)})">Type takes instead</span>`)}
         ${ed?`<button class="lv-b or big" onclick="GroveLive.done(${d},${a(r.k)})">Done</button>`:''}</div></td></tr>`}}
     return h+'</tbody></table>'}
@@ -336,7 +336,7 @@
         <label class="lv-fl">Shot name<input id="lvRen" value="${e(dlg.v||nameOf(M.o,dlg.k,M.P))}" oninput="GroveLive.dlgSet('v',this.value,1)" onkeydown="if(event.key==='Enter')GroveLive.renameGo(${d})"></label>
         <div class="lv-df"><button class="lv-b" onclick="GroveLive.dlgClose()">Cancel</button><button class="lv-b or" onclick="GroveLive.renameGo(${d})">Rename</button></div></div></div>`}
     if(dlg.t==='stp'){const r=M.rows.find(x=>x.k===dlg.k);if(!r)return '';const S_=r.st.stp||{};const NM=[['r','Rig change'],['b','Blocking'],['l','Lighting'],['h','Rehearsal']];
-      const rows=NM.map(([x,l])=>{const z=S_[x];if(!z)return '';const L=stretches(z);return `<div class="lv-sth">${l}</div>`+L.map((g,i)=>`<div class="lv-sx"><input value="${e(clk(g[0]))}" aria-label="${l} start" onchange="GroveLive.stpT(${d},${a(r.k)},'${x}',${i},0,this.value)"><span>to</span><input value="${g[1]==null?'':e(clk(g[1]))}" placeholder="now" aria-label="${l} end" onchange="GroveLive.stpT(${d},${a(r.k)},'${x}',${i},1,this.value)"><span class="lv-sl">${g[1]!=null?e(dur(g[1]-g[0])):''}</span><button class="lv-x" aria-label="Remove this stretch" onclick="GroveLive.stpDel(${d},${a(r.k)},'${x}',${i})">×</button></div>`).join('')}).join('');
+      const rows=NM.map(([x,l])=>{const z=S_[x];if(!z)return '';const L=stretches(z);return `<div class="lv-sth">${l}</div>`+L.map((g,i)=>`<div class="lv-sx"><input value="${e(clk(g[0]))}" aria-label="${l} start" onchange="GroveLive.stpT(${d},${a(r.k)},'${x}',${i},0,this.value)"><span>to</span><input value="${g[1]==null?'':e(clk(g[1]))}" placeholder="${isToday(d)?'now':'end'}" aria-label="${l} end" onchange="GroveLive.stpT(${d},${a(r.k)},'${x}',${i},1,this.value)"><span class="lv-sl">${g[1]!=null?e(dur(g[1]-g[0])):''}</span><button class="lv-x" aria-label="Remove this stretch" onclick="GroveLive.stpDel(${d},${a(r.k)},'${x}',${i})">×</button></div>`).join('')}).join('');
       return `<div class="lv-modal" onclick="if(event.target===this)GroveLive.dlgClose()"><div class="lv-dlg"><h3>Step times · ${e(r.name)}</h3><div class="lv-stb">${rows||'<div class="lv-c">No steps were tapped on this shot.</div>'}</div><div class="lv-df"><button class="lv-b" onclick="GroveLive.dlgClose()">Close</button></div></div></div>`}
     if(dlg.t==='ban'){return `<div class="lv-modal" onclick="if(event.target===this)GroveLive.dlgClose()"><div class="lv-dlg"><h3>New banner</h3>
         <label class="lv-fl">Label<input id="lvBan" value="${e(dlg.label||'')}" placeholder="e.g. COMPANY MOVE" oninput="GroveLive.dlgSet('label',this.value,1)"></label>
@@ -358,7 +358,7 @@
   function phoneHTML(d,M,ed,sel){const W=warnings(M);const c=M.cur;const R=routes(M);const ks=days();
     const st=M.done||M.cur?(Math.abs(M.behind)<1?'<span class="lv-ontime">On time</span>':M.behind<0?`<span class="lv-ahead">${dur(-M.behind)} ahead</span>`:`<span class="lv-behind">${dur(M.behind)} behind</span>`):'';
     let card='';
-    if(c&&!c.ban){const RR=rollHTML(d,c,ed&&isToday(d),true);
+    if(c&&!c.ban){const RR=rollHTML(d,c,ed,true);
       card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${SW(c.sh?c.sh.sc:'')}${e(c.name)}${LT(c.sh)}</span>${P_(c.pri)}</div>
         ${c.from?`<div><span class="lv-tag m" style="margin:2px 0 0">${c.from.map(k=>e(nameOf(M.o,k,M.P))).join(' + ')}</span></div>`:''}
         <div class="lv-pact">${e(c.sh?c.sh.act:'')}</div><div class="lv-now">Started ${clk(c.st.s)} · est. done ${clk(c.f)}</div>
@@ -724,12 +724,14 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
     // a shot's own Start (a shot never starts by itself when the one before is Done)
     start(d,k){const t=needT(d,k,'s');if(t==null)return;mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t})},
     step(d,k,x){const t=needT(d,k,'s');if(t==null)return;mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t;st.stp=Object.assign({},st.stp||{});const cur=st.stp[x];
-      if(cur&&cur.f==null){cur.f=Math.max(t,cur.s);return}if(cur&&cur.f!=null){st.stp[x]={s:t,g:(cur.g||[]).concat([[cur.s,cur.f]])};return}st.stp[x]={s:t}})},
+      if(cur&&cur.f==null){cur.f=Math.max(t,cur.s);return}if(cur&&cur.f!=null){st.stp[x]={s:t,g:(cur.g||[]).concat([[cur.s,cur.f]])};return}st.stp[x]={s:t}});
+      // a past day has no clock to read: the tap starts the step at its planned time and opens Step times to type the real ones
+      if(!isToday(d)){dlg={t:'stp',k};menu=null;render()}},
     stpOpen(k){dlg={t:'stp',k};menu=null;render()},
     stpT(d,k,x,i,j,v){const t=parseT(v);if(t===undefined||(t==null&&j===0)){toast('Type a time like 9:46 AM');render();return}
       mut(d,o=>{const st=o.st[k];if(!st||!st.stp||!st.stp[x])return false;st.stp=Object.assign({},st.stp);const L=stretches(st.stp[x]);if(!L[i])return false;L[i][j]=t;if(L[i][1]!=null&&L[i][1]<L[i][0])L[i][1]=L[i][0];L.sort((p,q)=>p[0]-q[0]);st.stp[x]=fromStretches(L)})},
     stpDel(d,k,x,i){mut(d,o=>{const st=o.st[k];if(!st||!st.stp||!st.stp[x])return false;st.stp=Object.assign({},st.stp);const L=stretches(st.stp[x]);L.splice(i,1);const z=fromStretches(L);if(z)st.stp[x]=z;else delete st.stp[x]})},
-    roll(d,k){if(!isToday(d)){toast('Roll and Cut time takes on the day itself. Type the takes in instead.');return}const t=nowF();mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t;closeSteps(st,t);if(st.roll)return false;st.roll=Date.now();st.rollM=t})},
+    roll(d,k){if(!isToday(d)){GroveLive.typeTakes(k);return}const t=nowF();mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t;closeSteps(st,t);if(st.roll)return false;st.roll=Date.now();st.rollM=t})},
     cut(d,k){mut(d,o=>{const pl=o.plan;const P={};pl.rows.forEach(r=>P[r.k]=r);cutNow(d,o,k,P)})},
     done(d,k){const t=stamp(d);mut(d,o=>{const pl=o.plan;const P={};pl.rows.forEach(r=>P[r.k]=r);const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.roll)cutNow(d,o,k,P);
       const f=t!=null?t:(st.s!=null?st.s+estOf(o,k,P):null);if(f==null)return false;if(st.s==null)st.s=f;closeSteps(st,f);st.f=Math.max(f,st.s)});menu=null;render()},
