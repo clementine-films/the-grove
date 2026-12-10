@@ -48,10 +48,25 @@ ok((await page.$$eval('tr.lv-curx .lv-st',x=>x.map(y=>y.textContent.trim().repla
 // rig change step: start, finish, remove
 for(let i=0;i<2;i++){await click('tr.lv-curx .lv-st:has-text("Rig change")',700);ok(await ev(k=>{const s=GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{};return s.r&&s.r.f==null},m.cur),'rig change running '+i);
   await click('tr.lv-curx .lv-st:has-text("Rig change")',700);ok(await ev(k=>{const s=GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{};return s.r&&s.r.f!=null},m.cur),'rig change finished '+i);
-  await click('tr.lv-curx .lv-st:has-text("Rig change")',700);ok(await ev(k=>!(GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{}).r,m.cur),'rig change removed '+i)}
+  await click('tr.lv-curx .lv-st:has-text("Rig change")',700);ok(await ev(([k,i])=>{const s=(GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{}).r;return s&&s.f==null&&(s.g||[]).length===2*i+1},[m.cur,i]),'rig change resumes '+i);
+  await click('tr.lv-curx .lv-st:has-text("Rig change")',700)}
+// overlap: Blocking and Lighting run at once; Roll stops both
+{const pre=await ev(k=>JSON.stringify(GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{}),m.cur);
+ await click('tr.lv-curx .lv-st:has-text("Blocking")',600);await click('tr.lv-curx .lv-st:has-text("Lighting")',600);
+ const both=await ev(k=>{const s=GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{};return [s.b&&s.b.f==null,s.l&&s.l.f==null]},m.cur);ok(both[0]&&both[1],'two steps run at once',both);
+ await click('tr.lv-curx .lv-roll',700);const off=await ev(k=>{const s=GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{};return Object.values(s).every(x=>x.f!=null)},m.cur);ok(off,'Roll stops every running step');await W(1200);await click('tr.lv-curx .lv-cut',800)}
+// step times editor: open twice, edit a stretch, remove one
+for(let i=0;i<2;i++){await click('tr.lv-curx .lv-lnk:has-text("Step times")',500);ok(await has('.lv-dlg h3:has-text("Step times")'),'step times opens '+i);await click('.lv-dlg button:has-text("Close")',500);ok(!(await has('.lv-dlg')),'step times closes '+i)}
+await click('tr.lv-curx .lv-lnk:has-text("Step times")',500);
+{const n0=await page.$$eval('.lv-dlg .lv-sx',x=>x.length);ok(n0>=2,'stretches listed',n0);
+ const f0=await page.$eval('.lv-dlg .lv-sx input >> nth=1',e=>e.value).catch(()=>null);
+ await page.fill('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1','');await page.type('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1','11:58 PM');await page.keyboard.press('Tab');await W(700);
+ ok(await page.$eval('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1',e=>e.value)==='11:58 PM','stretch end edited');
+ await click('.lv-dlg .lv-sx >> nth=0 >> button.lv-x',700);ok((await page.$$eval('.lv-dlg .lv-sx',x=>x.length))===n0-1,'stretch removed');
+ await click('.lv-dlg button:has-text("Close")',500)}
 // type takes instead
 await click('tr.lv-curx .lv-lnk:has-text("Type takes instead")',500);ok(await has('.lv-tcin input'),'typed takes box');await page.fill('.lv-tcin input','3');await page.keyboard.press('Tab');await W(700);
-ok((await M()).rows.find(r=>r.name===curName).st.tc===3,'typed count kept (log rows win)');
+{const x=(await M()).rows.find(r=>r.name===curName);ok(x&&x.st.tc===3,'typed count kept (log rows win)',x&&[x.state,x.st.tc,x.name])}
 await shot('03-current-shot',{fullPage:true});
 // ---- Done → next shot waits for its own Start (twice round)
 for(let i=0;i<2;i++){const mm=await M();const cn=mm.cur;await click('tr.lv-curx button:has-text("Done")',900);let m2=await M();ok(!m2.cur,'Done: nothing starts by itself '+i,m2.cur);
@@ -166,7 +181,7 @@ ok(await has('.lv-cat')||await has('.lv-empty'),'pace categories');await shot('1
 await click('.lv-tabs span:has-text("By shot type")',500);await shot('14-pace-type',{clip:{x:0,y:0,width:1440,height:760}});
 await click('.lv-tabs span:has-text("By scene")',500);await shot('15-pace-scene',{clip:{x:0,y:0,width:1440,height:700}});
 // Apply to Timing (if a suggestion is ready)
-if(await has('.lv-app button:has-text("Apply")')){const c0=(await page.$$('.lv-app button')).length;await click('.lv-app button:has-text("Apply") >> nth=0',900);ok((await page.$$('.lv-app button')).length===c0-1,'apply removes the suggestion')}
+if(await has('.lv-app button:has-text("Apply")')){const t0=await page.$$eval('.lv-app .h',x=>x.map(y=>y.textContent));await click('.lv-app button:has-text("Apply") >> nth=0',900);const t1=await page.$$eval('.lv-app .h',x=>x.map(y=>y.textContent));ok(!t1.includes(t0[0]),'apply removes the suggestion',[t0,t1])}
 // ---- the DPR gets the tracker's times; Continuity shows the takes
 await ev(()=>GroveDPR.open(4));await W(3000);if(!(await has('.dq-sg')))await ev(()=>GroveDPR.day(4));await W(2500);ok(await has('.dq-sg:has-text("Day Tracker")'),'DPR suggests Day Tracker times');await shot('16-dpr-times',{clip:{x:0,y:0,width:1440,height:800}});
 await ev(()=>GroveOnset.open(4,'cont'));await W(2500);await shot('17-continuity',{fullPage:false});

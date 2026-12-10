@@ -177,6 +177,9 @@
   const segLen=L=>L.reduce((a,[x,y])=>a+Math.max(0,y-x),0);
   function union(L){const A=L.map(x=>x.slice()).sort((p,q)=>p[0]-q[0]);const out=[];for(const x of A){const l=out[out.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else out.push(x)}return out}
   function inter(A,B){let t=0;for(const [a1,a2] of A)for(const [b1,b2] of B)t+=Math.max(0,Math.min(a2,b2)-Math.max(a1,b1));return t}
+  // a step's stretches in order, the running one last with no end
+  const stretches=z=>z?(z.g||[]).map(g=>g.slice()).concat([[z.s,z.f!=null?z.f:null]]):[];
+  function fromStretches(L){if(!L.length)return null;const last=L[L.length-1];const o={s:last[0]};if(last[1]!=null)o.f=last[1];const g=L.slice(0,-1).filter(x=>x[1]!=null);if(g.length)o.g=g;return o}
   const stepMin=z=>segLen(segs(z))+(z&&z.f==null?0:0);
   function cutNow(d,o,k,P){const st=o.st[k];if(!st||!st.roll)return;const len=Math.max(1,(Date.now()-st.roll)/1000);const t=st.rollM!=null?st.rollM:now()-len/60;const sh=shotOf(o,k,P)||{};
     const nm=nameOf(o,k,P);const letters=nm.startsWith(String(sh.sc))?nm.slice(String(sh.sc).length):nm;
@@ -205,7 +208,8 @@
   // ---------- Today
   const P_=p=>p?`<span class="lv-p ${p.toLowerCase()}">${PRI[p]}</span>`:'';
   // the shot's Light ID from the Lighting Plan (shown beside its name)
-  const LT=sh=>sh&&sh.light&&SEQ.key&&SEQ.key[sh.light]?`<span class="lv-lt">Light ${e(sh.light)}</span>`:'';
+  const LAMP='<svg viewBox="0 0 24 18" width="22" height="16" aria-hidden="true"><path d="M3 4h10l5 -3v16l-5 -3H3z" fill="#bd5103"/><rect x="1" y="6" width="2.4" height="6" fill="#bd5103"/><path d="M19.5 5.5l3 -2M20 9h3.5M19.5 12.5l3 2" stroke="#bd5103" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="9" r="2.6" fill="#fff"/></svg>';
+  const LT=sh=>sh&&sh.light&&SEQ.key&&SEQ.key[sh.light]?`<span class="lv-lt" title="Light ID ${e(sh.light)}" aria-label="Light ID ${e(sh.light)}">${LAMP}<b>${e(sh.light)}</b></span>`:'';
   const SW=sc=>{let c='#fff';try{c=stripColor(S[sc]||{})}catch(x){}return `<span class="lv-sw" style="background:${e(c)}"></span>`};
   function tIn(d,k,f,v,ban,ed){if(!ed)return `<b>${e(clk(v))}</b>`;return `<input class="lv-tin" value="${e(clk(v))}" aria-label="${f==='s'?'Start':'Finish'} time" onchange="GroveLive.tm(${d},${a(k)},'${f}',this.value,${ban?1:0})">`}
   function head(M){const k=M.d;const tgt=M.o.tgt!=null;const ahead=M.behind<0;const ks=days();
@@ -241,7 +245,7 @@
         <td>${e(r.sh?r.sh.act:'')}${abs.length?`<div class="lv-why">Covers ${abs.map(e).join(', ')}</div>`:''}${r.state==='cur'?'<div class="lv-now">Shooting now</div>':''}</td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td>
         <td class="r">${startC}${r.p?`<div class="lv-pl">plan ${clk(r.ps)}</div>`:''}</td><td class="r">${finC}${r.p?`<div class="lv-pl">plan ${clk(r.pf)}</div>`:''}</td><td class="r">${takesCell(r)}</td>
         <td style="position:relative">${ed?`<span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}`:''}</td></tr>`;
-      if(r.state==='cur'){const R=rollHTML(d,r,ed&&isToday(d));h+=`<tr class="lv-curx"><td colspan="8">${r.scene?'':stepsHTML(d,r,ed)}<div class="lv-rollrow">${r.scene?'':R.btn}<div class="lv-tl">${R.log}</div><span style="flex:1"></span>
+      if(r.state==='cur'){const R=rollHTML(d,r,ed&&isToday(d));h+=`<tr class="lv-curx"><td colspan="8">${r.scene?'':stepsHTML(d,r,ed)}${r.scene||!ed?'':`<div class="lv-stl"><span class="lv-lnk" onclick="GroveLive.stpOpen(${a(r.k)})">Step times</span></div>`}<div class="lv-rollrow">${r.scene?'':R.btn}<div class="lv-tl">${R.log}</div><span style="flex:1"></span>
         ${r.scene?'':(menu&&menu.k===r.k+'#tc'?`<span class="lv-tcin">Takes <input type="number" min="0" value="${r.tc}" onchange="GroveLive.tc(${d},${a(r.k)},this.value)" aria-label="Takes"></span>`:`<span class="lv-lnk" onclick="GroveLive.typeTakes(${a(r.k)})">Type takes instead</span>`)}
         ${ed?`<button class="lv-b or big" onclick="GroveLive.done(${d},${a(r.k)})">Done</button>`:''}</div></td></tr>`}}
     return h+'</tbody></table>'}
@@ -254,6 +258,7 @@
     const L=[[`GroveLive.rename(${d},${a(k)})`,'Rename'],[`GroveLive.addOpen(${a(k)})`,`Add a shot after ${e(r.name)}`]];
     if(!r.scene&&r.state!=='done'){L.push([`GroveLive.menu(${a(k)},null,'abs')`,`Absorb another shot into ${e(r.name)}…`],[`GroveLive.menu(${a(k)},null,'mrg')`,'Merge with another shot…'])}
     if(r.from&&!r.takes.length&&r.state!=='done')L.push([`GroveLive.unmerge(${d},${a(k)})`,'Undo the merge']);
+    if(!r.scene&&(r.state==='done'||r.state==='cur'))L.push([`GroveLive.stpOpen(${a(k)})`,'Step times…']);
     if(r.state!=='done')L.push([`GroveLive.nsOpen(${a(k)})`,'Not shot…']);else L.push([`GroveLive.undone(${d},${a(k)})`,'Not done yet']);
     return `<div class="lv-menu">${L.map(([f,l])=>`<div onclick="${f}">${l}</div>`).join('')}</div>`}
   function routeList(d,M,ed,R){const prod=isProducer();
@@ -298,6 +303,9 @@
     if(dlg.t==='ren'){return `<div class="lv-modal" onclick="if(event.target===this)GroveLive.dlgClose()"><div class="lv-dlg"><h3>Rename ${e(nameOf(M.o,dlg.k,M.P))}</h3>
         <label class="lv-fl">Shot name<input id="lvRen" value="${e(dlg.v||nameOf(M.o,dlg.k,M.P))}" oninput="GroveLive.dlgSet('v',this.value,1)" onkeydown="if(event.key==='Enter')GroveLive.renameGo(${d})"></label>
         <div class="lv-df"><button class="lv-b" onclick="GroveLive.dlgClose()">Cancel</button><button class="lv-b or" onclick="GroveLive.renameGo(${d})">Rename</button></div></div></div>`}
+    if(dlg.t==='stp'){const r=M.rows.find(x=>x.k===dlg.k);if(!r)return '';const S_=r.st.stp||{};const NM=[['r','Rig change'],['b','Blocking'],['l','Lighting'],['h','Rehearsal']];
+      const rows=NM.map(([x,l])=>{const z=S_[x];if(!z)return '';const L=stretches(z);return `<div class="lv-sth">${l}</div>`+L.map((g,i)=>`<div class="lv-sx"><input value="${e(clk(g[0]))}" aria-label="${l} start" onchange="GroveLive.stpT(${d},${a(r.k)},'${x}',${i},0,this.value)"><span>to</span><input value="${g[1]==null?'':e(clk(g[1]))}" placeholder="now" aria-label="${l} end" onchange="GroveLive.stpT(${d},${a(r.k)},'${x}',${i},1,this.value)"><span class="lv-sl">${g[1]!=null?e(dur(g[1]-g[0])):''}</span><button class="lv-x" aria-label="Remove this stretch" onclick="GroveLive.stpDel(${d},${a(r.k)},'${x}',${i})">×</button></div>`).join('')}).join('');
+      return `<div class="lv-modal" onclick="if(event.target===this)GroveLive.dlgClose()"><div class="lv-dlg"><h3>Step times · ${e(r.name)}</h3><div class="lv-stb">${rows||'<div class="lv-c">No steps were tapped on this shot.</div>'}</div><div class="lv-df"><button class="lv-b" onclick="GroveLive.dlgClose()">Close</button></div></div></div>`}
     if(dlg.t==='ban'){return `<div class="lv-modal" onclick="if(event.target===this)GroveLive.dlgClose()"><div class="lv-dlg"><h3>New banner</h3>
         <label class="lv-fl">Label<input id="lvBan" value="${e(dlg.label||'')}" placeholder="e.g. COMPANY MOVE" oninput="GroveLive.dlgSet('label',this.value,1)"></label>
         <label class="lv-fl">Minutes<input type="number" min="0" value="${e(dlg.min??15)}" oninput="GroveLive.dlgSet('min',this.value,1)"></label>
@@ -321,7 +329,7 @@
       card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${SW(c.sh?c.sh.sc:'')}${e(c.name)}${LT(c.sh)}</span>${P_(c.pri)}</div>
         ${c.from?`<div><span class="lv-tag m" style="margin:2px 0 0">${c.from.map(k=>e(nameOf(M.o,k,M.P))).join(' + ')}</span></div>`:''}
         <div class="lv-pact">${e(c.sh?c.sh.act:'')}</div><div class="lv-now">Started ${clk(c.st.s)} · est. done ${clk(c.f)}</div>
-        ${c.scene?'':stepsHTML(d,c,ed,true)}
+        ${c.scene?'':stepsHTML(d,c,ed,true)}${c.scene||!ed?'':`<div class="lv-stl"><span class="lv-lnk" onclick="GroveLive.stpOpen(${a(c.k)})">Step times</span></div>`}
         ${c.scene?'':`<div class="lv-ptk"><span><b>${c.tc}</b> ${c.tc===1?'take':'takes'}${c.tp!=null?` <span class="${c.tc>c.tp?'lv-red':''}">of ${c.tp}</span>`:''}</span>${c.rolling?`<span class="lv-red">Take ${c.tc+1} · <i class="lv-rs" data-at="${c.rolling}">${secs((Date.now()-c.rolling)/1000)}</i></span>`:''}</div>${RR.btn}`}
         <div class="lv-pbtn">${ed?`<button class="lv-b or big" onclick="GroveLive.done(${d},${a(c.k)})">Done</button>`:''}</div>
         <div class="lv-pf">${c.scene?'<span></span>':(menu&&menu.k===c.k+'#tc'?`<span class="lv-tcin">Takes <input type="number" min="0" value="${c.tc}" onchange="GroveLive.tc(${d},${a(c.k)},this.value)" aria-label="Takes"></span>`:`<span class="lv-lnk" onclick="GroveLive.typeTakes(${a(c.k)})">Type takes instead</span>`)}<span class="lv-lnk" style="position:relative" onclick="GroveLive.menu(${a(c.k)},event)">More${menu&&menu.k===c.k?menuHTML(d,M,c):''}</span></div></div>`}
@@ -585,8 +593,12 @@
   body.lv-on .gtop .gsl,body.lv-on .gtop span.gcr{display:none}body.lv-on .gtop a.gcr{margin-left:8px;color:#fff}
   body.lv-on #main{padding:0}
   .lv-wrap{padding:16px 12px 60px}.lv-wrap.lv-phone{padding:0 0 60px}}
-.lv-lt{display:inline-block;font:900 10px Lato,sans-serif;letter-spacing:.04em;padding:2px 6px;border:1.5px solid #bd5103;color:#bd5103;background:#fff;white-space:nowrap;margin-left:8px;vertical-align:middle;text-transform:uppercase}
-.lv-t .lv-lt{margin:4px 0 0 16px}
+.lv-lt{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin-left:8px;vertical-align:middle}.lv-lt b{font:900 14px Lato,sans-serif;color:#bd5103}
+.lv-t .lv-lt{margin:3px 0 0 16px;display:flex}
+.lv-stl{margin-top:6px}.lv-sth{font:900 11px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 4px}
+.lv-stb{padding:0 16px 4px;max-height:60vh;overflow:auto}.lv-sx{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px;font-weight:700}
+.lv-sx input{width:92px;border:1px solid #b9b2a5;padding:5px 6px;font:13px Lato,sans-serif;color:#111}.lv-sl{flex:1;font-weight:900}
+.lv-x{border:1.5px solid #111;background:#fff;font:900 14px Lato,sans-serif;width:28px;height:28px;cursor:pointer;color:#111}
 .gdot{width:7px;height:7px;border-radius:50%;background:#e0141e;display:inline-block;margin-right:6px;vertical-align:1px}`;
   {const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 
@@ -631,6 +643,10 @@
     start(d,k){const t=needT(d,k,'s');if(t==null)return;mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t})},
     step(d,k,x){const t=needT(d,k,'s');if(t==null)return;mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t;st.stp=Object.assign({},st.stp||{});const cur=st.stp[x];
       if(cur&&cur.f==null){cur.f=Math.max(t,cur.s);return}if(cur&&cur.f!=null){st.stp[x]={s:t,g:(cur.g||[]).concat([[cur.s,cur.f]])};return}st.stp[x]={s:t}})},
+    stpOpen(k){dlg={t:'stp',k};menu=null;render()},
+    stpT(d,k,x,i,j,v){const t=parseT(v);if(t===undefined||(t==null&&j===0)){toast('Type a time like 9:46 AM');render();return}
+      mut(d,o=>{const st=o.st[k];if(!st||!st.stp||!st.stp[x])return false;st.stp=Object.assign({},st.stp);const L=stretches(st.stp[x]);if(!L[i])return false;L[i][j]=t;if(L[i][1]!=null&&L[i][1]<L[i][0])L[i][1]=L[i][0];L.sort((p,q)=>p[0]-q[0]);st.stp[x]=fromStretches(L)})},
+    stpDel(d,k,x,i){mut(d,o=>{const st=o.st[k];if(!st||!st.stp||!st.stp[x])return false;st.stp=Object.assign({},st.stp);const L=stretches(st.stp[x]);L.splice(i,1);const z=fromStretches(L);if(z)st.stp[x]=z;else delete st.stp[x]})},
     roll(d,k){if(!isToday(d)){toast('Roll and Cut time takes on the day itself. Type the takes in instead.');return}const t=nowF();mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t;closeSteps(st,t);if(st.roll)return false;st.roll=Date.now();st.rollM=t})},
     cut(d,k){mut(d,o=>{const pl=o.plan;const P={};pl.rows.forEach(r=>P[r.k]=r);cutNow(d,o,k,P)})},
     done(d,k){const t=stamp(d);mut(d,o=>{const pl=o.plan;const P={};pl.rows.forEach(r=>P[r.k]=r);const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.roll)cutNow(d,o,k,P);
