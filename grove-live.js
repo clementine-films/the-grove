@@ -171,7 +171,13 @@
   function stamp(d){return isToday(d)?now():null}
   // today: the clock; another day: the time the tracker estimated, typed over afterwards if it was different
   function needT(d,k,f){const t=stamp(d);if(t!=null)return t;const M=model(d);const r=M&&M.rows.find(x=>x.k===k);return r?(f==='f'?r.f:r.s):null}
-  function closeSteps(st,t){for(const x of Object.values(st.stp||{}))if(x.f==null)x.f=t}
+  function closeSteps(st,t){for(const x of Object.values(st.stp||{}))if(x.f==null)x.f=Math.max(t,x.s)}
+  // steps may overlap: each keeps its own clock; a step tapped again after it stopped resumes (earlier stretches in g)
+  const segs=z=>z?(z.g||[]).concat(z.f!=null?[[z.s,z.f]]:[]):[];
+  const segLen=L=>L.reduce((a,[x,y])=>a+Math.max(0,y-x),0);
+  function union(L){const A=L.map(x=>x.slice()).sort((p,q)=>p[0]-q[0]);const out=[];for(const x of A){const l=out[out.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else out.push(x)}return out}
+  function inter(A,B){let t=0;for(const [a1,a2] of A)for(const [b1,b2] of B)t+=Math.max(0,Math.min(a2,b2)-Math.max(a1,b1));return t}
+  const stepMin=z=>segLen(segs(z))+(z&&z.f==null?0:0);
   function cutNow(d,o,k,P){const st=o.st[k];if(!st||!st.roll)return;const len=Math.max(1,(Date.now()-st.roll)/1000);const t=st.rollM!=null?st.rollM:now()-len/60;const sh=shotOf(o,k,P)||{};
     const nm=nameOf(o,k,P);const letters=nm.startsWith(String(sh.sc))?nm.slice(String(sh.sc).length):nm;
     let ok=null;try{if(GO()&&GO().canLog())ok=GO().logTake(d,{s:k,sc:sh.sc,sh:letters,t,len})}catch(x){}
@@ -206,8 +212,8 @@
       ${M.done||M.cur?(Math.abs(M.behind)<1?'<span class="lv-ontime">On time</span>':ahead?`<span class="lv-ahead">${dur(-M.behind)} ahead</span>`:`<span class="lv-behind">${dur(M.behind)} behind</span>`):''}
       <span><span class="lv-k">Est. camera wrap</span><span class="lv-v">${clk(M.camEst)}</span><span class="lv-sub">${tgt?'approved':'planned'} ${clk(M.target)}</span></span></div>`}
   function stepsHTML(d,r,ed,ph){const st=r.st;const S_=st.stp||{};const L=[['r','Rig change'],['b','Blocking'],['l','Lighting'],['h','Rehearsal']];const firstRoll=r.takes.length?r.takes[0].t:null;
-    return `<div class="lv-steps">${L.map(([x,l])=>{const v=S_[x];const on=v&&v.f==null;const dn=v&&v.f!=null;const cls=dn?'d':on?'n':x==='r'?'o':'';
-        return `<button class="lv-st ${cls}" ${ed?'':'disabled'} onclick="GroveLive.step(${d},${a(r.k)},'${x}')">${l}${dn?' '+e(dur(v.f-v.s)):on?' · now':''}</button>${ph?'':'<span class="lv-arr">→</span>'}`}).join('')}<span class="lv-st ${r.takes.length||r.rolling?'n':''}" style="cursor:default">Takes</span></div>`}
+    return `<div class="lv-steps">${L.map(([x,l])=>{const v=S_[x];const on=v&&v.f==null;const dn=v&&v.f!=null;const tot=v?segLen(segs(v)):0;const cls=dn?'d':on?'n':x==='r'?'o':'';
+        return `<button class="lv-st ${cls}" ${ed?'':'disabled'} onclick="GroveLive.step(${d},${a(r.k)},'${x}')">${l}${dn?' '+e(dur(tot)):on?' · now':''}</button>${ph?'':'<span class="lv-arr">→</span>'}`}).join('')}<span class="lv-st ${r.takes.length||r.rolling?'n':''}" style="cursor:default">Takes</span></div>`}
   function rollHTML(d,r,ed,big){const tl=r.takes.filter(t=>t.len!=null);
     const log=tl.map((t,i)=>`<span>T${t.n||i+1} · ${secs(t.len)}</span>`).join('')+(r.rolling?`<span class="r">T${r.tc+1} · rolling <i class="lv-rs" data-at="${r.rolling}">${secs((Date.now()-r.rolling)/1000)}</i></span>`:'');
     const btn=r.rolling?`<button class="lv-cut${big?' big':''}" ${ed?'':'disabled'} onclick="GroveLive.cut(${d},${a(r.k)})"><i></i>CUT</button>`:`<button class="lv-roll${big?' big':''}" ${ed?'':'disabled'} onclick="GroveLive.roll(${d},${a(r.k)})"><i></i>ROLL</button>`;
@@ -350,7 +356,10 @@
         if(!p){add(r.add||r.ex?'Added shots':'Owed shots',r.name,act,null);continue}
         const v=p.v||{};const T=r.takes.filter(t=>t.t!=null);const st=r.st.stp||{};
         if(T.length){const fr=T[0].t;const setup=Math.max(0,fr-r.s);let tapped=0,tE=0;const used=[];
-          for(const [s_,l,vk] of [['r','Rig changes','r'],['b','Blocking','b'],['l','Lighting','l'],['h','Rehearsal','h']]){const z=st[s_];if(!z||z.f==null)continue;const m=z.f-z.s;tapped+=m;
+          const SG={};for(const q of ['r','b','l','h'])if(st[q]&&st[q].f!=null)SG[q]=segs(st[q]);tapped=segLen(union(Object.values(SG).flat()));
+          const NM={r:'Rig changes',b:'Blocking',l:'Lighting',h:'Rehearsal'};
+          for(const [s_,l,vk] of [['r','Rig changes','r'],['b','Blocking','b'],['l','Lighting','l'],['h','Rehearsal','h']]){const z=st[s_];if(!z||z.f==null)continue;const m=segLen(SG[s_]);
+            for(const q in SG){if(q===s_)continue;const ov=inter(SG[s_],union(SG[q]));if(ov>0.05){const c=cat[l]||(cat[l]={n:l,sub:new Set(),a:0,e:0,noE:true,cnt:0});c.ov=c.ov||{};c.ov[NM[q]]=(c.ov[NM[q]]||0)+ov}}
             // a rig change counts only when it was tapped, against that rig's minutes on the Timing page
             const est=s_==='r'?(+SEQ.rigs[sh.rig]||+v.r||0):(+v[vk]||0);tE+=est;used.push(vk);add(l,null,m,est,r.name);
             if(s_==='r'){const rg=sh.rig||'Other';(fit.rig[rg]=fit.rig[rg]||[]).push(m)}
@@ -385,7 +394,7 @@
     const over=D.cat.filter(c=>!c.noE?c.a-c.e>0.5:c.a>0.5).sort((x,y)=>(y.a-(y.noE?0:y.e))-(x.a-(x.noE?0:x.e)));
     const fast=D.cat.filter(c=>!c.noE&&c.a-c.e<-0.5).sort((x,y)=>(x.a-x.e)-(y.a-y.e));const even=D.cat.filter(c=>!over.includes(c)&&!fast.includes(c));
     const mx=Math.max(1,...D.cat.map(c=>Math.max(c.a,c.e)));
-    const row=c=>{const df=c.a-(c.noE?0:c.e);return `<div class="lv-cat"><div class="l"><b>${e(c.n)}</b><span>${c.n==='Between shots'?plural(c.cnt,'gap')+' · not in Timing':['Crew call & set up','Wrap','Other banners'].includes(c.n)?(c.cnt>1?plural(c.cnt,'day'):''):plural(c.cnt,c.n==='Meals'?'meal':c.n==='Moves'?'move':c.n==='Rig changes'?'change':'shot')}</span></div>
+    const row=c=>{const df=c.a-(c.noE?0:c.e);return `<div class="lv-cat"><div class="l"><b>${e(c.n)}</b>${c.ov&&Object.keys(c.ov).length?`<span>${Object.entries(c.ov).map(([n,m],i)=>`${dur(m)} ${i?'':'overlapped '}${e(n)}`).join(' · ')}</span>`:''}<span>${c.n==='Between shots'?plural(c.cnt,'gap')+' · not in Timing':['Crew call & set up','Wrap','Other banners'].includes(c.n)?(c.cnt>1?plural(c.cnt,'day'):''):plural(c.cnt,c.n==='Meals'?'meal':c.n==='Moves'?'move':c.n==='Rig changes'?'change':'shot')}</span></div>
       <div class="lv-pbar">${c.noE?'':`<div class="e" style="width:${c.e/mx*100}%"></div>`}<div class="a ${df>0.5?'o':'f'}" style="width:${c.a/mx*100}%"></div></div><div class="n">${dur(c.a)}<br>${c.noE?'no est.':'est. '+dur(c.e)}</div><div class="df ${df>0.5?'lv-red':df<-0.5?'lv-grn':''}">${Math.abs(df)<0.5?'on time':(df>0?'+':'−')+dur(Math.abs(df))}</div></div>`};
     const sO=over.reduce((s,c)=>s+c.a-(c.noE?0:c.e),0),sF=fast.reduce((s,c)=>s+c.a-c.e,0);
     let body;
@@ -542,7 +551,7 @@
 .lv-key i.e{border:1.5px solid #111;box-sizing:border-box;background:#fff}.lv-key i.o{background:#bd5103}.lv-key i.f{background:#1d6b2a}
 .lv-sec{font:900 11px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 2px;display:flex;justify-content:space-between}
 .lv-cat{display:grid;grid-template-columns:190px minmax(0,1fr) 92px 86px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #e4ddd0}
-.lv-cat .l b{font-size:13.5px;display:block}.lv-cat .l span{font-size:11.5px}.lv-cat .n{font-size:12px;text-align:right;font-weight:700;white-space:nowrap}.lv-cat .df{font-weight:900;font-size:14px;text-align:right;white-space:nowrap}
+.lv-cat .l b{font-size:13.5px;display:block}.lv-cat .l span{font-size:11.5px;display:block}.lv-cat .n{font-size:12px;text-align:right;font-weight:700;white-space:nowrap}.lv-cat .df{font-weight:900;font-size:14px;text-align:right;white-space:nowrap}
 .lv-pbar{position:relative;height:22px}.lv-pbar .e{position:absolute;left:0;top:0;height:9px;border:1.5px solid #111;box-sizing:border-box;background:#fff}.lv-pbar .a{position:absolute;left:0;top:12px;height:10px}.lv-pbar .a.o{background:#bd5103}.lv-pbar .a.f{background:#1d6b2a}
 .lv-even{font-size:13px;font-weight:700;padding:6px 0}
 .lv-app{border-bottom:1px solid #e4ddd0;padding:10px 0}.lv-app:last-child{border:0}.lv-app .h{font-weight:900;font-size:13px}.lv-app .v{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12.5px;gap:8px}.lv-app .v b{font-size:15px}
@@ -617,7 +626,7 @@
     // a shot's own Start (a shot never starts by itself when the one before is Done)
     start(d,k){const t=needT(d,k,'s');if(t==null)return;mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t})},
     step(d,k,x){const t=needT(d,k,'s');if(t==null)return;mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t;st.stp=Object.assign({},st.stp||{});const cur=st.stp[x];
-      if(cur&&cur.f==null){cur.f=t;return}if(cur&&cur.f!=null){delete st.stp[x];return}closeSteps(st,t);st.stp[x]={s:t}})},
+      if(cur&&cur.f==null){cur.f=Math.max(t,cur.s);return}if(cur&&cur.f!=null){st.stp[x]={s:t,g:(cur.g||[]).concat([[cur.s,cur.f]])};return}st.stp[x]={s:t}})},
     roll(d,k){if(!isToday(d)){toast('Roll and Cut time takes on the day itself. Type the takes in instead.');return}const t=nowF();mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.s==null)st.s=t;closeSteps(st,t);if(st.roll)return false;st.roll=Date.now();st.rollM=t})},
     cut(d,k){mut(d,o=>{const pl=o.plan;const P={};pl.rows.forEach(r=>P[r.k]=r);cutNow(d,o,k,P)})},
     done(d,k){const t=stamp(d);mut(d,o=>{const pl=o.plan;const P={};pl.rows.forEach(r=>P[r.k]=r);const st=o.st[k]=Object.assign({},o.st[k]||{});if(st.roll)cutNow(d,o,k,P);
