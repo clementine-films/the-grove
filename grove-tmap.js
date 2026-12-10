@@ -87,7 +87,7 @@
   const dist=(a,b)=>{const R=6371000,t=Math.PI/180;const x=(b.lo-a.lo)*t*Math.cos((a.la+b.la)/2*t),y=(b.la-a.la)*t;return Math.sqrt(x*x+y*y)*R};
   function homeView(){let la=40.7128,lo=-74.006;try{const c=((typeof P!=='undefined'&&P)||{}).cal||{};if(c.lat&&c.lng){la=+c.lat;lo=+c.lng}}catch(x){}return {n:la+.012,s:la-.012,w:lo-.02,e:lo+.02}}
   function fitAll(M){const S_=M.pins.filter(p=>p.ll).map(p=>p.ll);if(!S_.length){const P_=M.places.filter(p=>p.ll).map(p=>p.ll);return boundsOf(P_)||homeView()}
-    const near=M.places.filter(p=>p.ll&&S_.some(s=>dist(s,p.ll)<900)).map(p=>p.ll);return boundsOf(S_.concat(near))}
+    const near=M.places.filter(p=>p.ll&&!p.ty.includes('hosp')&&S_.some(s=>dist(s,p.ll)<350)).map(p=>p.ll);return boundsOf(S_.concat(near),.12)}
 
   // ---------- symbols (black on white: they read the same in black and white)
   function glyph(t,x,y,s){s=s||16;const k=s/16;const g=inner=>`<g transform="translate(${x-s/2},${y-s/2}) scale(${k})">${inner}</g>`;
