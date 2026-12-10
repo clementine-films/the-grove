@@ -74,6 +74,8 @@ await tool('live','Today');
 // ---- today (not finished): no notes yet
 ok(await cnt('.lv-ntr')===0&&!(await has('#lvDn')),'no notes while the day is on');
 // ---- the next morning: Day 4 is a past day
+// a sample made on an earlier day replaces itself on open (Dec 10, 3:10 PM): rename it so it stays put for the next-morning checks
+await ev(()=>GroveShell.handle().update({title:'Orchard Hours · test'}));await W(1500);
 await ctx.clock.setSystemTime(new Date('2026-12-11T09:30:00-05:00'));await reload();
 await ev(()=>GroveLive.openDay(4));await W(2500);
 const rows=await page.$$eval('.lv-ntr:not(.lv-asr) .lv-ntk',x=>x.map(y=>y.textContent));ok(rows.length===2&&rows.every(t=>/^Setup, steps not tapped · /.test(t)),'note rows for shots with untapped setup',rows);

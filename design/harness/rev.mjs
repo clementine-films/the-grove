@@ -105,6 +105,8 @@ await reload();await tool('seq','Shot List');ok(await has('.rv-side')&&(await re
 // ---------- Pace Record saved while the producer has the production open
 await W(4000);let PR=await pace();ok(PR.some(o=>o.pid===PID&&o.crew.some(c=>c.r==='Gaffer')&&o.crew.some(c=>c.r==='Props')&&o.crew.some(c=>c.r==='Wardrobe / HMU')),'Pace Record saved with Gaffer, Wardrobe / HMU, Props',PR.map(o=>o.crew));
 // ---------- the next morning: Day 4 is over → As shot
+// a sample made on an earlier day replaces itself on open (Dec 10, 3:10 PM): rename it so it stays put for the next-morning checks
+await ev(()=>GroveShell.handle().update({title:'Orchard Hours · test'}));await W(1500);
 await ctx.clock.setSystemTime(new Date('2026-12-11T09:30:00-05:00'));await reload();
 await ev(()=>GroveLive.openDay(4));await W(2500);
 ok(await cnt('.lv-asr')>=2,'As shot rows on finished shots',await cnt('.lv-asr'));
