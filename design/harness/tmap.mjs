@@ -6,7 +6,7 @@ const ctx=await browser.newContext({viewport:{width:W,height:Hh},deviceScaleFact
 await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
 const tile=fs.readFileSync('tile.png');
 await ctx.route(/tile\.openstreetmap|arcgisonline/,r=>r.fulfill({status:200,contentType:'image/png',body:tile}));
-await ctx.route(/nominatim/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+await ctx.route(/nominatim/,r=>{const u=r.request().url();const body=/\/search/.test(u)&&/Rogers/i.test(decodeURIComponent(u))?JSON.stringify([{lat:'40.6741',lon:'-73.9529',display_name:'99, Rogers Avenue, Crown Heights, Brooklyn, New York'},{lat:'40.70',lon:'-73.90',display_name:'Rogers Avenue, Elsewhere, Queens, New York'}]):'[]';r.fulfill({status:200,contentType:'application/json',body})});
 const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(String(e.stack||e)));page.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|Failed to load resource/.test(m.text()))errs.push(m.text())});
 await page.goto('http://127.0.0.1:8000/');await page.waitForFunction(()=>window.CFAccount);
 await page.evaluate(async e=>{await CFAccount.create(e,'testtest1','Arsh')},`arsh${Date.now()}@example.com`);await page.reload();

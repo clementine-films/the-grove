@@ -56,6 +56,11 @@ for(let i=0;i<2;i++){await page.click('.tm-h a:has-text("+ Place")');await w(700
   await page.keyboard.type('Holding van');await page.keyboard.press('Tab');await w(600);ok('place named '+i,await ev(()=>GroveTMap.model(1).places.some(p=>p.name==='Holding van')));
   const row='.tm-side .tm-row:has(input[value="Holding van"])';await page.click(row+' .tm-role:has-text("Holding")');await w(500);ok('place type '+i,await ev(()=>GroveTMap.model(1).places.find(p=>p.name==='Holding van').ty.includes('hold')));
   await page.click(row+' .tm-x');await w(200);await page.click(row+' .tm-x');await w(700);ok('place removed '+i,await ev(()=>GroveTMap.model(1).places.length===4))}
+// typed address: pick from matches (twice), then None of these
+for(let i=0;i<2;i++){const sel='.tm-side [data-row="pl:pbr"] .tm-ad';await page.fill(sel,i?'99 Rogers Ave, Brooklyn':'99 Rogers Avenue');await page.press(sel,'Enter');await w(1200);
+  ok('hits shown '+i,(await page.$$('.tm-hits button')).length===2);if(!i){await page.evaluate(()=>document.querySelector('.tm-hits').scrollIntoView({block:'center'}));await shot('hits')}await page.click('.tm-hits button >> nth='+i);await w(900);
+  ok('hit placed '+i,await ev(i=>{const p=GroveTMap.model(1).places.find(x=>x.id==='pbr');return p.ll&&Math.abs(p.ll.la-(i?40.70:40.6741))<1e-6},i));ok('hits closed '+i,!(await page.$('.tm-hits')))}
+{const sel='.tm-side [data-row="pl:pbr"] .tm-ad';await page.fill(sel,'99 Rogers Ave');await page.press(sel,'Enter');await w(1200);await page.click('.tm-hits a');await w(500);ok('none of these',!(await page.$('.tm-hits'))&&await ev(()=>GroveTMap.model(1).places.find(x=>x.id==='pbr').addr==='99 Rogers Ave'))}
 // print map twice
 for(let i=0;i<2;i++){await page.click('#tmBar button:has-text("Print map")');await w(2500);ok('print map '+i,await ev(()=>!!document.querySelector('#prbody .tmx')&&window._printed===1+0));await ev(()=>{window.dispatchEvent(new Event('afterprint'));window._printed=0});await w(400)}
 // share twice

@@ -51,7 +51,7 @@
     const addrOf=k=>{if(R.addr[k]!=null)return R.addr[k];const loc=k.slice(4);return ((LOCS||{})[loc]||{}).address||''};
     const sets=visits.map((v,i)=>{const pk='loc:'+(v.loc||v.set);const addr=addrOf(pk);const ak=addr?gk(addr):'';
       let pin=pins.find(p=>p.key===pk)||(ak?pins.find(p=>p.ak===ak):null);
-      if(!pin){pin={key:pk,ak,addr,nums:[],sets:[],roles:[],kind:'pin'};pins.push(pin)}
+      if(!pin){pin={key:pk,ak,addr,typed:R.addr[pk]!=null,nums:[],sets:[],roles:[],kind:'pin'};pins.push(pin)}
       const o={n:i+1,set:v.set,loc:v.loc,scs:v.scs,name:R.nm['set:'+v.set]!=null&&String(R.nm['set:'+v.set]).trim()?R.nm['set:'+v.set]:shortName(v.set),pin:pin.key};
       pin.nums.push(o.n);pin.sets.push(o);pinOf[o.n]=pin;return o});
     for(const p of pins){p.ll=R.ll[p.key]||(p.ak&&G[p.ak]&&!G[p.ak].miss?G[p.ak]:null);p.miss=!p.ll&&!!(p.ak&&G[p.ak]&&G[p.ak].miss);
@@ -205,7 +205,7 @@
   // ---------- geocoding (OpenStreetMap Nominatim, one request a second, remembered per address)
   const Q=[];let qRun=false;const asked=new Set();
   function cleanAddr(a){return String(a||'').replace(/\([^)]*\)/g,' ').replace(/^\s*(empty lot|lot|corner|parking lot)?\s*(across (the street )?from|corner of|next to|behind|in front of|near|off|outside)\s+/i,'').replace(/\s*&\s*/g,' and ').replace(/\s+/g,' ').trim()}
-  function need(M){if(!canEdit())return;const G=geo();for(const it of M.pins.concat(M.places)){if(!it.addr||it.ll)continue;const k=gk(it.addr);if(!k||G[k]||asked.has(k))continue;asked.add(k);Q.push({k,a:it.addr})}run()}
+  function need(M){if(!canEdit())return;const G=geo();for(const it of M.pins.concat(M.places)){if(!it.addr||it.ll||(it.kind==='pin'?it.typed:!it.auto))continue;const k=gk(it.addr);if(!k||G[k]||asked.has(k))continue;asked.add(k);Q.push({k,a:it.addr})}run()}
   async function run(){if(qRun)return;qRun=true;try{while(Q.length){const j=Q.shift();let v=homeView();
         try{if(day!=null){const M=model(day);const L=M.pins.concat(M.places).filter(x=>x.ll).map(x=>x.ll);if(L.length)v=boundsOf(L,0)}}catch(x){}
         const c={la:(v.n+v.s)/2,lo:(v.w+v.e)/2};const span=Math.max(.06,Math.abs(v.n-v.s)*3,Math.abs(v.e-v.w)*3);
@@ -214,11 +214,24 @@
             const L=await r.json();if(L&&L[0]){hit={la:+L[0].lat,lo:+L[0].lon};break}}catch(x){break}await new Promise(r=>setTimeout(r,1100))}
         putGeo(j.k,hit?Object.assign(hit,{at:Date.now()}):{miss:1,at:Date.now()});await new Promise(r=>setTimeout(r,1100))}}finally{qRun=false}}
 
+  // ---------- typed addresses: up to 5 matches, nothing placed until one is picked
+  let hits=null;
+  async function find(k,t){if(!t){hits=null;side();return}hits={k,t,L:null};side();let v=homeView();
+    try{const M=model(day);const L=M.pins.concat(M.places).filter(x=>x.ll&&x.key!==k).map(x=>x.ll);if(L.length)v=boundsOf(L,0)}catch(x){}
+    const c={la:(v.n+v.s)/2,lo:(v.w+v.e)/2};const sp=Math.max(.06,Math.abs(v.n-v.s)*3,Math.abs(v.e-v.w)*3);
+    let L=[];try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=us&viewbox=${c.lo-sp},${c.la+sp},${c.lo+sp},${c.la-sp}&q=${encodeURIComponent(cleanAddr(t))}`,{headers:{'Accept-Language':'en'}});L=await r.json()}catch(x){L=[]}
+    if(!hits||hits.k!==k||hits.t!==t)return;hits.L=(L||[]).map(o=>({la:+o.lat,lo:+o.lon,n:String(o.display_name||'').split(',').slice(0,4).join(',')}));side()}
+  function pickHit(i){if(!hits||!hits.L)return;const o=hits.L[i];if(!o)return;const k=hits.k;hits=null;const ll={la:o.la,lo:o.lo};
+    if(k.startsWith('pl:')){const id=k.slice(3);mut(R=>{const p=R.places.find(x=>x.id===id);if(p)p.ll=ll})}else mut(R=>{R.ll[k]=ll});
+    if(map){const b=frameRect();const q=map.latLngToContainerPoint([ll.la,ll.lo]);if(q.x<b.x||q.x>b.x+b.w||q.y<b.y||q.y>b.y+b.h)map.panTo([ll.la,ll.lo])}}
+  const hitsHTML=k=>{if(!hits||hits.k!==k)return '';if(!hits.L)return `<div class="tm-hits"><div class="tm-hm">Searching…</div></div>`;
+    return `<div class="tm-hits">${hits.L.map((o,i)=>`<button onclick="GroveTMap.hit(${i})">${e(o.n)}</button>`).join('')||'<div class="tm-hm">No matches. Place it on the map instead.</div>'}<a onclick="GroveTMap.hitsOff()">None of these</a></div>`};
+
   // ---------- first open of a day: nearby places from Locations and Travel's set operations
   function seed(d){if(!canEdit())return;const R=rec(d);if(R.seed)return;const M=model(d,R);if(!M.sets.length)return;
     const add=(ty,name,addr)=>{name=String(name||'').trim();addr=String(addr||'').trim();if(!name&&!addr)return null;
       const ex=R.places.find(p=>(name&&(p.name||'').toLowerCase()===name.toLowerCase())||(addr&&gk(p.addr)===gk(addr)));if(ex){if(!ex.ty.includes(ty))ex.ty.push(ty);return ex}
-      const o={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ty:[ty],name,addr};R.places.push(o);return o};
+      const o={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ty:[ty],name,addr,auto:1};R.places.push(o);return o};
     const split=v=>{const s=String(v||'');const i=s.indexOf('·');return i<0?[s.trim(),s.trim()]:[s.slice(0,i).trim(),s.slice(i+1).trim()]};
     for(const loc of [...new Set(M.sets.map(s=>s.loc).filter(Boolean))]){const o=(LOCS||{})[loc]||{};
       if(o.hosp){const [n,a]=split(o.hosp);add('hosp',n,a)}if(o.parking&&!/^street/i.test(o.parking)){const [n,a]=split(o.parking);add('park',n,a)}}
@@ -348,8 +361,8 @@
     for(const p of M.pins){const n0=p.nums[0];
       h+=`<div class="tm-row ${sel===p.key?'on':''}" data-row="${e(p.key)}"><div class="tm-r1"><svg width="${Math.max(22,pinW(p.nums,{r:11}))}" height="22" class="tm-pick" onclick="GroveTMap.pick(${q(p.key)})">${pinSVG(p.nums,Math.max(22,pinW(p.nums,{r:11}))/2,11,{r:11,sw:0})}</svg>
         <div class="tm-names">${p.sets.map(s=>`<input class="tm-nm" ${dis} value="${e(s.name)}" aria-label="Name on the map for set ${s.n}" onchange="GroveTMap.name(${q(s.set)},this.value)">`).join('')}</div></div>
-        <div class="tm-r2"><input class="tm-ad" ${dis} value="${e(p.addr)}" placeholder="Address" aria-label="Address" onchange="GroveTMap.addr(${q(p.key)},this.value)">${!p.ll?(e_?`<button class="tv-b tm-put ${tool==='put:'+p.key?'on':''}" onclick="GroveTMap.put(${q(p.key)})">${tool==='put:'+p.key?'Tap the map':p.addr?(p.miss?'Not found · place it':'Finding…'):'Place on map'}</button>`:''):''}</div>
-        <div class="tm-r3">${roleBtns(p)}<a class="tm-go" href="${gmaps(prevAddr(n0),where(p),'walk')}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
+        <div class="tm-r2"><input class="tm-ad" ${dis} value="${e(p.addr)}" placeholder="Address" aria-label="Address" onchange="GroveTMap.addr(${q(p.key)},this.value)">${!p.ll?(e_?`<button class="tv-b tm-put ${tool==='put:'+p.key?'on':''}" onclick="GroveTMap.put(${q(p.key)})">${tool==='put:'+p.key?'Tap the map':p.addr&&!p.typed?(p.miss?'Not found · place it':'Finding…'):'Place on map'}</button>`:''):''}</div>
+        ${hitsHTML(p.key)}<div class="tm-r3">${roleBtns(p)}<a class="tm-go" href="${gmaps(prevAddr(n0),where(p),'walk')}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
         ${p.roles.includes('lunch')?`<div class="tm-r2"><label class="tm-pk">Pick up at <select ${dis} onchange="GroveTMap.pickup(this.value)"><option value="">—</option>${M.places.map(x=>`<option value="${x.id}" ${M.pick&&M.pick.id===x.id?'selected':''}>${e(x.name||x.addr||'Unnamed')}</option>`).join('')}</select></label></div>`:''}</div>`}
     h+=`<div class="tm-h" style="margin-top:14px">NEARBY ${e_?`<a onclick="GroveTMap.addPlace()">+ Place</a>`:''}</div>`;
     if(!M.places.length)h+=`<div class="tm-empty">Parking, bathrooms, holding, the hospital${e_?'. <a onclick="GroveTMap.addPlace()">+ Place</a>':'.'}</div>`;
@@ -357,8 +370,8 @@
     for(const p of M.places){const syms=[...p.ty.filter(t=>t!=='other'),...p.roles,...(M.pick&&M.pick.id===p.id?['pick']:[])];
       h+=`<div class="tm-row ${sel===p.key?'on':''}" data-row="${e(p.key)}"><div class="tm-r1"><span class="tm-pick" onclick="GroveTMap.pick(${q(p.key)})">${(syms.length?syms:['other']).map(t=>`<svg width="20" height="20" viewBox="0 0 16 16">${glyph(t,8,8,16)}</svg>`).join('')}</span>
         <div class="tm-names"><input class="tm-nm" ${dis} value="${e(p.name||'')}" placeholder="Name" aria-label="Name" onchange="GroveTMap.pset('${p.id}','name',this.value)"></div>${e_?`<button class="tm-x" aria-label="Remove place" onclick="GroveTMap.pdel('${p.id}',this)">×</button>`:''}</div>
-        <div class="tm-r2"><input class="tm-ad" ${dis} value="${e(p.addr||'')}" placeholder="Address" aria-label="Address" onchange="GroveTMap.pset('${p.id}','addr',this.value)">${!p.ll&&e_?`<button class="tv-b tm-put ${tool==='put:'+p.key?'on':''}" onclick="GroveTMap.put(${q(p.key)})">${tool==='put:'+p.key?'Tap the map':p.addr?(p.miss?'Not found · place it':'Finding…'):'Place on map'}</button>`:''}</div>
-        <div class="tm-r3">${TYPES.map(([t,l])=>`<button class="tm-role ${p.ty.includes(t)?'on':''}" ${dis} aria-pressed="${p.ty.includes(t)}" onclick="GroveTMap.ptype('${p.id}','${t}')">${t!=='other'?`<svg width="15" height="15" viewBox="0 0 16 16">${glyph(t,8,8,16)}</svg>`:''}${l}</button>`).join('')}${ROLES.filter(r=>r[0]!=='lunch').map(([k,l])=>{const on=p.roles.includes(k);return `<button class="tm-role ${on?'on':''}" ${dis} aria-pressed="${on}" onclick="GroveTMap.role('${k}',${q(p.key)})"><svg width="15" height="15" viewBox="0 0 16 16">${glyph(k,8,8,16)}</svg>${l}</button>`}).join('')}
+        <div class="tm-r2"><input class="tm-ad" ${dis} value="${e(p.addr||'')}" placeholder="Address" aria-label="Address" onchange="GroveTMap.pset('${p.id}','addr',this.value)">${!p.ll&&e_?`<button class="tv-b tm-put ${tool==='put:'+p.key?'on':''}" onclick="GroveTMap.put(${q(p.key)})">${tool==='put:'+p.key?'Tap the map':p.addr&&p.auto?(p.miss?'Not found · place it':'Finding…'):'Place on map'}</button>`:''}</div>
+        ${hitsHTML(p.key)}<div class="tm-r3">${TYPES.map(([t,l])=>`<button class="tm-role ${p.ty.includes(t)?'on':''}" ${dis} aria-pressed="${p.ty.includes(t)}" onclick="GroveTMap.ptype('${p.id}','${t}')">${t!=='other'?`<svg width="15" height="15" viewBox="0 0 16 16">${glyph(t,8,8,16)}</svg>`:''}${l}</button>`).join('')}${ROLES.filter(r=>r[0]!=='lunch').map(([k,l])=>{const on=p.roles.includes(k);return `<button class="tm-role ${on?'on':''}" ${dis} aria-pressed="${on}" onclick="GroveTMap.role('${k}',${q(p.key)})"><svg width="15" height="15" viewBox="0 0 16 16">${glyph(k,8,8,16)}</svg>${l}</button>`}).join('')}
           <a class="tm-go" href="${gmaps(near(p),where(p),p.ty.includes('hosp')?'drive':'walk')}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div></div>`}
     el.innerHTML=h}
   function pageHTML(d){day=d;return `<div class="tm-bar" id="tmBar"></div><div class="tm-wrap"><div class="tm-col"><div id="tmSlot"></div></div><aside class="tm-side" id="tmSide"></aside></div>`}
@@ -392,6 +405,7 @@
   .tm-role{font:700 11px Lato,sans-serif;color:#111;background:#fff;border:1px solid #c9c0b0;padding:2px 7px 2px 4px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}.tm-role.on{background:#111;color:#fff;border-color:#111}.tm-role.on svg rect,.tm-role.on svg circle{stroke:#fff}
   .tm-role:disabled{cursor:default}.tm-go{font:700 11.5px Lato,sans-serif;color:#bd5103;margin-left:auto;white-space:nowrap}
   .tm-put{padding:4px 9px;font-size:11.5px;white-space:nowrap}.tm-put.on{background:#111;color:#fff}
+  .tm-hits{border:1.5px solid #111;background:#fff;margin-top:4px;display:flex;flex-direction:column}.tm-hits button{border:0;border-bottom:1px solid #e6dfd2;background:#fff;text-align:left;font:12.5px Lato,sans-serif;color:#111;padding:6px 8px;cursor:pointer}.tm-hits button:hover{background:#fdf3ea}.tm-hits a{font:700 11.5px Lato,sans-serif;color:#bd5103;padding:5px 8px;cursor:pointer}.tm-hm{font:12.5px Lato,sans-serif;color:#111;padding:6px 8px}
   .tm-x{border:0;background:none;font:700 18px Lato,sans-serif;color:#111;cursor:pointer;line-height:1;padding:0 2px}
   @media (max-width:700px){.wrap.tm-on{grid-template-columns:0 1fr auto}.wrap.tm-on .side{overflow:hidden;border:0;padding:0}.wrap.tm-on .main{padding:12px 10px 40px}.tv-top h1{font-size:24px}}
   @media (max-width:900px){.tm-wrap{grid-template-columns:1fr}.tm-host{height:58vh;min-height:300px}.tm-side{max-height:none}.tm-bar .sp{margin-left:0}}`;
@@ -407,12 +421,13 @@
     size(s){mut(R=>{R.size=s});setTimeout(()=>{const R=rec(day);showView(R.view||fitAll(model(day)));mount.sz=sizeOf(model(day));toolbar()},20)},
     pick(k){sel=sel===k?null:k;const M=model(day);const it=M.pins.find(p=>p.key===k)||M.places.find(p=>p.key===k);if(sel&&it&&it.ll&&map){const b=frameRect();const q=map.latLngToContainerPoint([it.ll.la,it.ll.lo]);if(q.x<b.x||q.x>b.x+b.w||q.y<b.y||q.y>b.y+b.h)map.panTo([it.ll.la,it.ll.lo])}draw();side()},
     name(set,v){mut(R=>{const t=String(v||'').trim();if(t&&t!==shortName(set))R.nm['set:'+set]=t;else delete R.nm['set:'+set]})},
-    addr(k,v){mut(R=>{R.addr[k]=String(v||'').trim();delete R.ll[k]});setTimeout(()=>need(model(day)),50)},
+    addr(k,v){const t=String(v||'').trim();mut(R=>{R.addr[k]=t});find(k,t)},
     role(r,k){mut(R=>{R.roles[r]=R.roles[r]===k?'':k})},
     pickup(id){mut(R=>{R.pick=id})},
     put(k){tool=tool==='put:'+k?null:'put:'+k;side();toolbar();draw()},
     addPlace(){const id='p'+Date.now().toString(36);mut(R=>{R.places.push({id,ty:['park'],name:'',addr:''})});setTimeout(()=>{const i=document.querySelector(`.tm-side [data-row="pl:${id}"] .tm-nm`);if(i)i.focus()},60)},
-    pset(id,k,v){mut(R=>{const p=R.places.find(x=>x.id===id);if(!p)return;p[k]=String(v||'').trim();if(k==='addr')delete p.ll});if(k==='addr')setTimeout(()=>need(model(day)),50)},
+    pset(id,k,v){const t=String(v||'').trim();mut(R=>{const p=R.places.find(x=>x.id===id);if(!p)return;p[k]=t;if(k==='addr')delete p.auto});if(k==='addr')find('pl:'+id,t)},
+    hit(i){pickHit(i)},hitsOff(){hits=null;side()},
     ptype(id,t){mut(R=>{const p=R.places.find(x=>x.id===id);if(!p)return;p.ty=p.ty||[];p.ty=p.ty.includes(t)?p.ty.filter(x=>x!==t):p.ty.concat(t)})},
     pdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';btn.style.fontSize='11.5px';return}mut(R=>{R.places=R.places.filter(x=>x.id!==id);for(const r in R.roles)if(R.roles[r]==='pl:'+id)R.roles[r]='';if(R.pick===id)R.pick='';R.lines=R.lines.filter(l=>l.a!=='pl:'+id&&l.b!=='pl:'+id)})},
     print:printMap,
