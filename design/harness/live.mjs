@@ -5,6 +5,8 @@ const out='/home/claude/shots/live';fs.mkdirSync(out,{recursive:true});
 const BASE='http://127.0.0.1:8000/';
 const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const ctx=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1.5,serviceWorkers:'block',timezoneId:'America/New_York'});
+// the sample's Day 4 is tracked up to the time it's made: run it at 11:20 AM (14A being shot) so the test never depends on the hour
+await ctx.clock.install({time:new Date(process.env.TT||'2026-12-10T11:20:00-05:00')});
 await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
 const page=await ctx.newPage();
 const errs=[];page.on('pageerror',e=>errs.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|Failed to load resource|open-meteo/.test(m.text()))errs.push(m.text())});

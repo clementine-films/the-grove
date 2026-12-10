@@ -208,8 +208,9 @@
   // ---------- Today
   const P_=p=>p?`<span class="lv-p ${p.toLowerCase()}">${PRI[p]}</span>`:'';
   // the shot's Light ID from the Lighting Plan (shown beside its name)
-  const LAMP='<svg viewBox="0 0 24 18" width="22" height="16" aria-hidden="true"><path d="M3 4h10l5 -3v16l-5 -3H3z" fill="#bd5103"/><rect x="1" y="6" width="2.4" height="6" fill="#bd5103"/><path d="M19.5 5.5l3 -2M20 9h3.5M19.5 12.5l3 2" stroke="#bd5103" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="9" r="2.6" fill="#fff"/></svg>';
-  const LT=sh=>sh&&sh.light&&SEQ.key&&SEQ.key[sh.light]?`<span class="lv-lt" title="Light ID ${e(sh.light)}" aria-label="Light ID ${e(sh.light)}">${LAMP}<b>${e(sh.light)}</b></span>`:'';
+  const LAMP='<svg viewBox="0 0 30 30" width="20" height="20" aria-hidden="true"><path d="M15 22v5.2M10.5 29.2l4.5-2 4.5 2" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.2 12.5v8.3h19.6v-8.3" stroke="#111" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M8 4.8L5.5 .8h19L22 4.8zM8 20.2L5.5 24.2h19L22 20.2z" fill="#111"/><path d="M7.6 7.5L3.2 5.5v14l4.4-2zM22.4 7.5l4.4-2v14l-4.4-2z" fill="#111"/><rect x="7.2" y="4.6" width="15.6" height="15.8" rx="2" fill="#111" stroke="#fff" stroke-width=".9"/><circle cx="15" cy="12.5" r="6" fill="#f6b81c"/><circle cx="15" cy="12.5" r="4" fill="none" stroke="#bd5103" stroke-width="1.1"/><circle cx="15" cy="12.5" r="1.9" fill="none" stroke="#bd5103" stroke-width="1.1"/></svg>';
+  const SUN='<svg viewBox="0 0 26 26" width="19" height="19" aria-hidden="true"><g fill="#bd5103">'+[0,45,90,135,180,225,270,315].map(a=>`<path d="M13 1.2l2 4.6h-4z" transform="rotate(${a} 13 13)"/>`).join('')+'</g><circle cx="13" cy="13" r="6.6" fill="#bd5103"/><circle cx="13" cy="13" r="4.4" fill="#f6b81c"/></svg>';
+  const LT=sh=>{const k=sh&&sh.light&&SEQ.key&&SEQ.key[sh.light];if(!k)return '';const nm=`Light ID ${e(sh.light)}${k.nat?' · natural light':''}`;return `<span class="lv-lt${k.nat?' nat':''}" title="${nm}" aria-label="${nm}">${k.nat?SUN:LAMP}<b>${e(sh.light)}</b></span>`};
   const SW=sc=>{let c='#fff';try{c=stripColor(S[sc]||{})}catch(x){}return `<span class="lv-sw" style="background:${e(c)}"></span>`};
   function tIn(d,k,f,v,ban,ed){if(!ed)return `<b>${e(clk(v))}</b>`;return `<input class="lv-tin" value="${e(clk(v))}" aria-label="${f==='s'?'Start':'Finish'} time" onchange="GroveLive.tm(${d},${a(k)},'${f}',this.value,${ban?1:0})">`}
   function head(M){const k=M.d;const tgt=M.o.tgt!=null;const ahead=M.behind<0;const ks=days();
@@ -233,9 +234,9 @@
         h+=`<tr class="lv-ban ${r.state==='cur'?'bnow':''}"><td colspan="4">${e(r.label)}</td>
           <td class="r">${st.s!=null?`<span class="lv-ok">${tIn(d,r.k,'s',st.s,1,ed)}</span>`:nx&&ed?`<button class="lv-b" onclick="GroveLive.banGo(${d},${a(r.k)},'s')">Start</button>`:`<span class="${hasP&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`}${plS}</td>
           <td class="r">${st.f!=null?`<span class="lv-ok">${tIn(d,r.k,'f',st.f,1,ed)}</span>`:r.state==='cur'&&ed?`<button class="lv-b or" onclick="GroveLive.banGo(${d},${a(r.k)},'f')">Finish</button><div class="lv-pl">est. ${clk(r.f)}</div>`:`<span class="${hasP&&r.f>r.pf+0.5?'lv-red':''}">${clk(r.f)}</span>`}${plF}</td>
-          <td colspan="2" class="r" style="position:relative">${ed?`<span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}`:''}</td></tr>`;continue}
+          <td colspan="2" class="r" style="position:relative">${ed?`<span class="lv-mw"><span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}</span>`:''}</td></tr>`;continue}
       if(r.state==='gone'){if(r.gone==='mrg')continue;const why=r.gone==='abs'?`Covered in ${e(nameOf(M.o,r.st.abs,M.P))}`:r.st.ns==='cut'?'Not shot · Cut from the film':'Not shot · Still needed';
-        h+=`<tr class="lv-gone"><td>${SW(r.sh?r.sh.sc:'')}<span class="lv-sh">${e(r.name)}</span></td><td>${P_(r.pri)}</td><td>${e(r.sh?r.sh.act:'')}<div class="lv-why">${why}</div></td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td><td colspan="3"></td><td>${ed?`<span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}`:''}</td></tr>`;continue}
+        h+=`<tr class="lv-gone"><td>${SW(r.sh?r.sh.sc:'')}<span class="lv-sh">${e(r.name)}</span></td><td>${P_(r.pri)}</td><td>${e(r.sh?r.sh.act:'')}<div class="lv-why">${why}</div></td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td><td colspan="3"></td><td>${ed?`<span class="lv-mw"><span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}</span>`:''}</td></tr>`;continue}
       const tag=r.add?'<span class="lv-tag">Added</span>':r.owed?`<span class="lv-tag">Owed · Day ${days().indexOf(+r.owed)+1}</span>`:r.ex?'<span class="lv-tag">Extra</span>':'';
       const mg=r.from?`<br><span class="lv-tag m">${r.from.map(k=>e(nameOf(M.o,k,M.P))).join(' + ')}</span>`:'';
       const abs=M.rows.filter(x=>x.st&&x.st.abs===r.k).map(x=>x.name);
@@ -244,7 +245,7 @@
       h+=`<tr class="${r.state==='cur'?'lv-cur':r.state==='done'?'lv-done':''}"><td>${SW(r.sh?r.sh.sc:'')}<span class="lv-sh">${e(r.name)}</span>${tag}${LT(r.sh)?'<br>'+LT(r.sh):''}${mg}</td><td>${ed&&!r.scene?`<span class="lv-pc" onclick="GroveLive.menu(${a(r.k)},event,'pri')">${P_(r.pri)}</span>`:P_(r.pri)}</td>
         <td>${e(r.sh?r.sh.act:'')}${abs.length?`<div class="lv-why">Covers ${abs.map(e).join(', ')}</div>`:''}${r.state==='cur'?'<div class="lv-now">Shooting now</div>':''}</td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td>
         <td class="r">${startC}${r.p?`<div class="lv-pl">plan ${clk(r.ps)}</div>`:''}</td><td class="r">${finC}${r.p?`<div class="lv-pl">plan ${clk(r.pf)}</div>`:''}</td><td class="r">${takesCell(r)}</td>
-        <td style="position:relative">${ed?`<span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}`:''}</td></tr>`;
+        <td style="position:relative">${ed?`<span class="lv-mw"><span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}</span>`:''}</td></tr>`;
       if(r.state==='cur'){const R=rollHTML(d,r,ed&&isToday(d));h+=`<tr class="lv-curx"><td colspan="8">${r.scene?'':stepsHTML(d,r,ed)}${r.scene||!ed?'':`<div class="lv-stl"><span class="lv-lnk" onclick="GroveLive.stpOpen(${a(r.k)})">Step times</span></div>`}<div class="lv-rollrow">${r.scene?'':R.btn}<div class="lv-tl">${R.log}</div><span style="flex:1"></span>
         ${r.scene?'':(menu&&menu.k===r.k+'#tc'?`<span class="lv-tcin">Takes <input type="number" min="0" value="${r.tc}" onchange="GroveLive.tc(${d},${a(r.k)},this.value)" aria-label="Takes"></span>`:`<span class="lv-lnk" onclick="GroveLive.typeTakes(${a(r.k)})">Type takes instead</span>`)}
         ${ed?`<button class="lv-b or big" onclick="GroveLive.done(${d},${a(r.k)})">Done</button>`:''}</div></td></tr>`}}
@@ -507,6 +508,7 @@
 .lv-tin:hover,.lv-tin:focus{border-color:#b9b2a5;background:#fff}
 .lv-b{border:1.5px solid #111;background:#fff;font:700 12px Lato,sans-serif;padding:4px 10px;cursor:pointer;color:#111;white-space:nowrap}
 .lv-b.or{background:#bd5103;border-color:#bd5103;color:#fff}.lv-b.bk{background:#111;color:#fff}.lv-b.big{font-size:15px;padding:10px 16px}.lv-b.wide{width:100%;margin-top:10px;font-size:17px;padding:14px}
+.lv-mw{position:relative;display:inline-block}.lv-mw>.lv-menu{top:24px}
 .lv-more{font-weight:900;font-size:16px;cursor:pointer;padding:0 4px;user-select:none}
 .lv-menu{position:absolute;right:0;top:30px;background:#fff;border:1.5px solid #111;box-shadow:0 8px 22px rgba(0,0,0,.18);z-index:20;min-width:240px;font-size:12.5px;text-align:left;letter-spacing:0;text-transform:none}
 .lv-menu div{padding:8px 12px;font-weight:700;border-bottom:1px solid #eee;cursor:pointer;color:#111}.lv-menu div:last-child{border:0}.lv-menu div:hover{background:#f3e7d2}
