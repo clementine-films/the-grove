@@ -42,7 +42,7 @@
   function put(d,o){const h=H();if(!h||!can('live'))return false;return h.put('live~'+d,{t:'live',ar:'live',w:['live'],d:o})}
   function mut(d,fn,quiet){if(!can('live')){toast('You can view the Day Tracker, not change it');return false}const o=rec(d);if(!o.plan){const p=planOf(d);if(!p){toast('This day has nothing scheduled yet');return false}o.plan=p}
     if(!o.rows)o.rows=o.plan.rows.map(r=>r.k);if(fn(o)===false)return false;put(d,o);if(!quiet)render();return true}
-  const prioBlank=()=>({pri:{},minT:{},fb:{},prx:{}});
+  const prioBlank=()=>({pri:{},minT:{},fb:{},fbm:{},prx:{}});
   function prio(){const h=H();const r=h&&h.get('prio');return Object.assign(prioBlank(),r&&r.d?clone(r.d):{})}
   function mutPrio(fn){if(!can('prio')){toast('You can view Priorities, not change them');return}const o=prio();if(fn(o)===false)return;H().put('prio',{t:'prio',ar:'prio',w:['prio'],d:o});render()}
 
@@ -77,6 +77,7 @@
     if(r&&!r.scene){let t=r.pt;if(st.tkp!=null&&r.tk!=null){const sh=SEQ.shots[k]||{};t=t-seqTakes(Object.assign({},sh,{tk:r.tk}))+seqTakes(Object.assign({},sh,{tk:st.tkp}))}return Math.max(1,t)}
     if(r)return r.pt;const L=o.sh[k];if(!L)return estNew(SEQ.shots[k]);
     // merged / fallback: the longest of the shots it covers (my assumption); added: a reframe at the Timing page's minutes
+    if(L.est!=null&&L.est!=='')return Math.max(1,+L.est);
     let t=L.from&&L.from.length?Math.max(...L.from.map(x=>estOf(Object.assign({},o,{st:Object.assign({},o.st,{[x]:Object.assign({},o.st[x]||{},{tkp:null})})}),x,P))):estNew(L);
     if(st.tkp!=null){const p0=L.from&&L.from.length?null:defTk();if(p0!=null)t=t-seqTakes({type:L.type||[],tk:p0})+seqTakes({type:L.type||[],tk:st.tkp})}return Math.max(1,t)}
   // takes: the log in On-Set Paperwork, plus any kept here (no access to the log), or the count typed in
@@ -142,7 +143,7 @@
   function applyMods(o,mods,M){o=clone(o);if(!o.plan)o.plan=M.pl;if(!o.rows)o.rows=M.pl.rows.map(r=>r.k);
     for(const k in mods.ns||{}){o.st[k]=Object.assign({},o.st[k]||{},{ns:mods.ns[k]})}
     for(const k in mods.tkp||{}){o.st[k]=Object.assign({},o.st[k]||{},{tkp:mods.tkp[k]})}
-    for(const m of mods.merge||[]){mergeInto(o,m.from,m.act,M.P,m.fb)}
+    for(const m of mods.merge||[]){mergeInto(o,m.from,m.act,M.P,m.fb,m.est)}
     return o}
   function routes(M){if(!M||M.behind<=0)return [];const R=[];const rem=remaining(M);const cur=M.cur&&!M.cur.ban&&!M.cur.scene?M.cur:null;
     const sim=mods=>{const m=model(M.d,applyMods(M.o,mods,M));return m};
@@ -160,7 +161,7 @@
     if(r1&&r2){const ns=Object.assign({},r1.mods.ns);const r3=mk('both','Drop the If time shots + fewer takes',`${r1.desc} · ${r2.desc}`,{ns,tkp},r1.cost);if(r3&&r3.save>Math.max(r1.save,r2.save))R.push(r3)}
     // 3 a scene's fallback (the director's, from Priorities)
     const fb=prio().fb;const byS={};rem.forEach(r=>{if(r.sh)(byS[r.sh.sc]=byS[r.sh.sc]||[]).push(r)});
-    for(const sc in byS){const t=String(fb[sc]||'').trim();if(!t||byS[sc].length<2)continue;const rr=mk('fb:'+sc,`Sc ${sc} fallback`,`${byS[sc].map(r=>e(r.name)).join(' + ')} as ${e(t)}`,{merge:[{from:byS[sc].map(r=>r.k),act:t,fb:true}]},[{txt:"The director's fallback for Sc "+e(sc)+'.'}]);if(rr)R.push(rr)}
+    for(const sc in byS){const t=String(fb[sc]||'').trim();if(!t||byS[sc].length<2)continue;const rr=mk('fb:'+sc,`Sc ${sc} fallback`,`${byS[sc].map(r=>e(r.name)).join(' + ')} as ${e(t)}`,{merge:[{from:byS[sc].map(r=>r.k),act:t,fb:true,est:(prio().fbm||{})[sc]}]},[{txt:"The director's fallback for Sc "+e(sc)+'.'}]);if(rr)R.push(rr)}
     // 4 go later (producer approves)
     R.push({key:'later',name:'Go later',desc:'Keep every shot',save:0,wrap:M.camEst,later:true,warn:warnings(M),cost:[]});
     return R}
@@ -182,10 +183,10 @@
     const h=H();if(h)for(const r of h.all('live'))for(const x of Object.values((r.d&&r.d.sh)||{}))if(String(x.sc)===String(sc))add(x.sh);
     let max=64;for(const n of used){const c=n.toUpperCase().charCodeAt(n.length-1);if(c>=65&&c<=90&&c>max)max=c}
     if(max<90)return String.fromCharCode(max+1);let i=0;while(used.has('A'+String.fromCharCode(65+i)))i++;return 'A'+String.fromCharCode(65+Math.min(i,25))}
-  function mergeInto(o,from,act,P,fb){const shs=from.map(k=>shotOf(o,k,P)).filter(Boolean);if(!shs.length)return null;const sc=String(shs[0].sc);
+  function mergeInto(o,from,act,P,fb,est){const shs=from.map(k=>shotOf(o,k,P)).filter(Boolean);if(!shs.length)return null;const sc=String(shs[0].sc);
     const names=from.map(k=>nameOf(o,k,P));const letters=names.map(n=>n.startsWith(sc)?n.slice(sc.length):n).join('');
     const key='L'+nid();const pri=from.map(k=>priOf(o,k,P)).reduce((x,y)=>hi(x,y),'I');
-    o.sh[key]={sc,sh:letters,act:act||shs[0].act||'',cast:[...new Set(shs.flatMap(s=>(s.cast||[]).map(Number)))].sort((x,y)=>x-y),type:[...new Set(shs.flatMap(s=>s.type||[]))],pri,from:from.slice(),fb:!!fb};
+    o.sh[key]={sc,sh:letters,act:act||shs[0].act||'',cast:[...new Set(shs.flatMap(s=>(s.cast||[]).map(Number)))].sort((x,y)=>x-y),type:[...new Set(shs.flatMap(s=>s.type||[]))],pri,from:from.slice(),fb:!!fb};if(est!=null&&est!=='')o.sh[key].est=+est;
     const at=Math.min(...from.map(k=>o.rows.indexOf(k)).filter(i=>i>=0));o.rows.splice(at<0||!isFinite(at)?o.rows.length:at,0,key);
     for(const k of from)o.st[k]=Object.assign({},o.st[k]||{},{mrg:key});return key}
 
@@ -204,9 +205,9 @@
       <span><span class="lv-k">Crew call</span><span class="lv-v">${clk(M.call)}</span></span><span><span class="lv-k">Shots</span><span class="lv-v">${M.done} of ${M.count}</span></span>
       ${M.done||M.cur?(Math.abs(M.behind)<1?'<span class="lv-ontime">On time</span>':ahead?`<span class="lv-ahead">${dur(-M.behind)} ahead</span>`:`<span class="lv-behind">${dur(M.behind)} behind</span>`):''}
       <span><span class="lv-k">Est. camera wrap</span><span class="lv-v">${clk(M.camEst)}</span><span class="lv-sub">${tgt?'approved':'planned'} ${clk(M.target)}</span></span></div>`}
-  function stepsHTML(d,r,ed){const st=r.st;const S_=st.stp||{};const L=[['b','Blocking'],['l','Lighting'],['r','Rig change'],['h','Rehearsal']];const firstRoll=r.takes.length?r.takes[0].t:null;
+  function stepsHTML(d,r,ed,ph){const st=r.st;const S_=st.stp||{};const L=[['r','Rig change'],['b','Blocking'],['l','Lighting'],['h','Rehearsal']];const firstRoll=r.takes.length?r.takes[0].t:null;
     return `<div class="lv-steps">${L.map(([x,l])=>{const v=S_[x];const on=v&&v.f==null;const dn=v&&v.f!=null;const cls=dn?'d':on?'n':x==='r'?'o':'';
-        return `<button class="lv-st ${cls}" ${ed?'':'disabled'} onclick="GroveLive.step(${d},${a(r.k)},'${x}')">${l}${dn?' '+e(dur(v.f-v.s)):on?' · now':''}</button><span class="lv-arr">→</span>`}).join('')}<span class="lv-st ${r.takes.length||r.rolling?'n':''}" style="cursor:default">Takes</span></div>`}
+        return `<button class="lv-st ${cls}" ${ed?'':'disabled'} onclick="GroveLive.step(${d},${a(r.k)},'${x}')">${l}${dn?' '+e(dur(v.f-v.s)):on?' · now':''}</button>${ph?'':'<span class="lv-arr">→</span>'}`}).join('')}<span class="lv-st ${r.takes.length||r.rolling?'n':''}" style="cursor:default">Takes</span></div>`}
   function rollHTML(d,r,ed,big){const tl=r.takes.filter(t=>t.len!=null);
     const log=tl.map((t,i)=>`<span>T${t.n||i+1} · ${secs(t.len)}</span>`).join('')+(r.rolling?`<span class="r">T${r.tc+1} · rolling <i class="lv-rs" data-at="${r.rolling}">${secs((Date.now()-r.rolling)/1000)}</i></span>`:'');
     const btn=r.rolling?`<button class="lv-cut${big?' big':''}" ${ed?'':'disabled'} onclick="GroveLive.cut(${d},${a(r.k)})"><i></i>CUT</button>`:`<button class="lv-roll${big?' big':''}" ${ed?'':'disabled'} onclick="GroveLive.roll(${d},${a(r.k)})"><i></i>ROLL</button>`;
@@ -304,23 +305,30 @@
       <div class="lv-bar">${sel}${ed?`<span style="position:relative"><button class="lv-b or" onclick="GroveLive.pop(event)">+ Shot</button>${pop?addPopHTML(d,M):''}</span><button class="lv-b" onclick="GroveLive.banOpen()">+ Banner</button>`:''}</div>
       ${head(M)}${W.map(w=>`<div class="lv-warn"><span class="lv-dot"></span><span>${w}</span></div>`).join('')}
       <div class="lv-grid"><div>${tableHTML(d,M,ed)}</div><div>${apprHTML(d,M,ed)}${aheadHTML(d,M,ed)}${routesHTML(d,M,ed)}</div></div>${dlgHTML(d,M)}</div>`}
-  function phoneHTML(d,M,ed,sel){const W=warnings(M);const c=M.cur;const R=routes(M);
-    let card='';if(c&&!c.ban){const RR=rollHTML(d,c,ed&&isToday(d),true);card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${SW(c.sh?c.sh.sc:'')}${e(c.name)}${c.from?`<span class="lv-tag m">${c.from.map(k=>e(nameOf(M.o,k,M.P))).join(' + ')}</span>`:''}</span>${P_(c.pri)}</div>
-      <div class="lv-pact">${e(c.sh?c.sh.act:'')}</div><div class="lv-now">Started ${clk(c.st.s)}</div>${c.scene?'':stepsHTML(d,c,ed)}
-      ${c.scene?'':`<div class="lv-ptk"><span><b>${c.tc}</b> ${c.tc===1?'take':'takes'}${c.tp!=null?' · of '+c.tp:''}</span>${c.rolling?`<span class="lv-red">Take ${c.tc+1} · rolling <i class="lv-rs" data-at="${c.rolling}">${secs((Date.now()-c.rolling)/1000)}</i></span>`:''}</div>${RR.btn}`}
-      ${ed?`<button class="lv-b or big wide" onclick="GroveLive.done(${d},${a(c.k)})">Done</button>`:''}
-      <div class="lv-pf">${c.scene?'':(menu&&menu.k===c.k+'#tc'?`<span class="lv-tcin">Takes <input type="number" min="0" value="${c.tc}" onchange="GroveLive.tc(${d},${a(c.k)},this.value)" aria-label="Takes"></span>`:`<span class="lv-lnk" onclick="GroveLive.typeTakes(${a(c.k)})">Type takes instead</span>`)}<span class="lv-lnk" onclick="GroveLive.menu(${a(c.k)},event)">⋯ More</span></div>${menu&&menu.k===c.k?`<div style="position:relative">${menuHTML(d,M,c)}</div>`:''}</div>`}
-    else if(c&&c.ban)card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${e(c.label)}</span></div><div class="lv-now">Started ${clk(c.st.s)} · est. ${clk(c.f)}</div>${ed?`<button class="lv-b or big wide" onclick="GroveLive.banGo(${d},${a(c.k)},'f')">Finish</button>`:''}</div>`;
+  // the phone: one compact status bar, the shot being shot, then what's next (site chrome slimmed in CSS)
+  function phoneHTML(d,M,ed,sel){const W=warnings(M);const c=M.cur;const R=routes(M);const ks=days();
+    const st=M.done||M.cur?(Math.abs(M.behind)<1?'<span class="lv-ontime">On time</span>':M.behind<0?`<span class="lv-ahead">${dur(-M.behind)} ahead</span>`:`<span class="lv-behind">${dur(M.behind)} behind</span>`):'';
+    let card='';
+    if(c&&!c.ban){const RR=rollHTML(d,c,ed&&isToday(d),true);
+      card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${SW(c.sh?c.sh.sc:'')}${e(c.name)}</span>${P_(c.pri)}</div>
+        ${c.from?`<div><span class="lv-tag m" style="margin:2px 0 0">${c.from.map(k=>e(nameOf(M.o,k,M.P))).join(' + ')}</span></div>`:''}
+        <div class="lv-pact">${e(c.sh?c.sh.act:'')}</div><div class="lv-now">Started ${clk(c.st.s)} · est. done ${clk(c.f)}</div>
+        ${c.scene?'':stepsHTML(d,c,ed,true)}
+        ${c.scene?'':`<div class="lv-ptk"><span><b>${c.tc}</b> ${c.tc===1?'take':'takes'}${c.tp!=null?` <span class="${c.tc>c.tp?'lv-red':''}">of ${c.tp}</span>`:''}</span>${c.rolling?`<span class="lv-red">Take ${c.tc+1} · <i class="lv-rs" data-at="${c.rolling}">${secs((Date.now()-c.rolling)/1000)}</i></span>`:''}</div>${RR.btn}`}
+        <div class="lv-pbtn">${ed?`<button class="lv-b or big" onclick="GroveLive.done(${d},${a(c.k)})">Done</button>`:''}</div>
+        <div class="lv-pf">${c.scene?'<span></span>':(menu&&menu.k===c.k+'#tc'?`<span class="lv-tcin">Takes <input type="number" min="0" value="${c.tc}" onchange="GroveLive.tc(${d},${a(c.k)},this.value)" aria-label="Takes"></span>`:`<span class="lv-lnk" onclick="GroveLive.typeTakes(${a(c.k)})">Type takes instead</span>`)}<span class="lv-lnk" style="position:relative" onclick="GroveLive.menu(${a(c.k)},event)">More${menu&&menu.k===c.k?menuHTML(d,M,c):''}</span></div></div>`}
+    else if(c&&c.ban)card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${e(c.label)}</span></div><div class="lv-now">Started ${clk(c.st.s)} · est. ${clk(c.f)}</div>${ed?`<div class="lv-pbtn"><button class="lv-b or big" onclick="GroveLive.banGo(${d},${a(c.k)},'f')">Finish</button></div>`:''}</div>`;
     const up=M.rows.filter(r=>r.state==='next');
-    return `<div class="lv-wrap lv-phone"><div class="lv-phead"><span>Day Tracker</span>${isToday(d)?'<span class="lv-live"><span class="lv-dot"></span>LIVE</span>':''}</div>
-      <div class="lv-phead2">${M.done||M.cur?(Math.abs(M.behind)<1?'<span class="lv-ontime">On time</span>':M.behind<0?`<span class="lv-ahead">${dur(-M.behind)} ahead</span>`:`<span class="lv-behind">${dur(M.behind)} behind</span>`):''}<span><span class="lv-k">Est. wrap</span><span class="lv-v">${clk(M.camEst)}</span></span><span><span class="lv-k">Shots</span><span class="lv-v">${M.done}/${M.count}</span></span></div>
-      <div class="lv-bar" style="margin:10px 12px 0">${sel}${ed?`<button class="lv-b or" onclick="GroveLive.pop(event)">+ Shot</button>`:''}</div>${pop?`<div style="position:relative;margin:0 12px">${addPopHTML(d,M)}</div>`:''}
-      ${W.map(w=>`<div class="lv-warn" style="margin:10px 12px 0"><span class="lv-dot"></span><span>${w}</span></div>`).join('')}${apprHTML(d,M,ed)?`<div style="margin:10px 12px 0">${apprHTML(d,M,ed)}</div>`:''}
+    return `<div class="lv-wrap lv-phone">
+      <div class="lv-sbar"><div class="lv-pl1"><span class="lv-pday">Day ${ks.indexOf(d)+1} of ${ks.length}</span>${isToday(d)?'<span class="lv-live"><span class="lv-dot"></span>LIVE</span>':''}<span style="flex:1"></span>${st}</div>
+        <div class="lv-pl2"><span><span class="lv-k">Est. wrap</span><span class="lv-v">${clk(M.camEst)}</span></span><span><span class="lv-k">Shots</span><span class="lv-v">${M.done}/${M.count}</span></span></div></div>
+      <div class="lv-prow">${sel}${ed?`<span style="position:relative"><button class="lv-b or" onclick="GroveLive.pop(event)">+ Shot</button></span>`:''}</div>${pop?`<div class="lv-ppop">${addPopHTML(d,M)}</div>`:''}
+      ${W.map(w=>`<div class="lv-warn lv-pw"><span class="lv-dot"></span><span>${w}</span></div>`).join('')}${apprHTML(d,M,ed)?`<div class="lv-pm">${apprHTML(d,M,ed)}</div>`:''}
       ${card}
-      ${R.length?`<div class="lv-card" style="margin:12px"><h3 onclick="GroveLive.rcard()"><span><span class="lv-chev">${rCard?'▾':'▸'}</span>Get back on time</span><span class="lv-hs">${plural(R.length,'route')}</span></h3>${rCard?`<div class="lv-cb">${routeList(d,M,ed,R)}</div>`:''}</div>`:''}
-      ${aheadHTML(d,M,ed)?`<div style="margin:12px">${aheadHTML(d,M,ed)}</div>`:''}
-      <div class="lv-uh">Up next</div>${up.map(r=>r.ban?`<div class="lv-urow ban"><span>${e(r.label)}</span><span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.banGo(${d},${a(r.k)},'s')">Start</button> `:''}${clk(r.s)} → ${clk(r.f)}</span></div>`:
-        `<div class="lv-urow">${SW(r.sh?r.sh.sc:'')}<b>${e(r.name)}</b><span class="lv-ua">${e(r.sh?r.sh.act:'')}<br>${P_(r.pri)}</span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:''}<span class="${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span></div>`).join('')||'<div class="lv-urow">Nothing left today</div>'}
+      ${R.length?`<div class="lv-card lv-pm"><h3 onclick="GroveLive.rcard()"><span><span class="lv-chev">${rCard?'▾':'▸'}</span>Get back on time</span><span class="lv-hs">${plural(R.length,'route')}</span></h3>${rCard?`<div class="lv-cb">${routeList(d,M,ed,R)}</div>`:''}</div>`:''}
+      ${aheadHTML(d,M,ed)?`<div class="lv-pm">${aheadHTML(d,M,ed)}</div>`:''}
+      <div class="lv-uh">Up next</div>${up.map(r=>r.ban?`<div class="lv-urow ban"><span>${e(r.label)}</span><span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.banGo(${d},${a(r.k)},'s')">Start</button> `:''}${clk(r.s)}</span></div>`:
+        `<div class="lv-urow">${SW(r.sh?r.sh.sc:'')}<b>${e(r.name)}</b><span class="lv-ua">${e(r.sh?r.sh.act:'')}</span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:`<span class="lv-ut ${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`}</div>`).join('')||'<div class="lv-urow">Nothing left today</div>'}
       ${dlgHTML(d,M)}</div>`}
 
   // ---------- Past days
@@ -331,7 +339,7 @@
 
   // ---------- Pace: what is eating time, what is going faster
   function paceData(scope){const ks=days().filter(k=>has(k)&&(scope==='all'||k===day));const cat={};const add=(n,sub,act,est)=>{const c=cat[n]||(cat[n]={n,sub:new Set(),a:0,e:0,noE:est==null,cnt:0});c.a+=act;if(est!=null){c.e+=est;c.noE=false}c.cnt++;if(sub)c.sub.add(sub)};
-    const scn={};const typ={};const fit={tk:[],reset:[],light:{},block:{},reh:{}};let behindAt=null;
+    const scn={};const typ={};const fit={tk:[],reset:[],light:{},block:{},reh:{},rig:{}};let behindAt=null;
     for(const k of ks){const M=model(k);if(!M)continue;let prevF=null;
       for(const r of M.rows){if(r.state==='gone')continue;
         if(r.state!=='done'){prevF=null;continue}
@@ -342,7 +350,10 @@
         if(!p){add(r.add||r.ex?'Added shots':'Owed shots',r.name,act,null);continue}
         const v=p.v||{};const T=r.takes.filter(t=>t.t!=null);const st=r.st.stp||{};
         if(T.length){const fr=T[0].t;const setup=Math.max(0,fr-r.s);let tapped=0,tE=0;const used=[];
-          for(const [s_,l,vk] of [['b','Blocking','b'],['l','Lighting','l'],['r','Rig change','r'],['h','Rehearsal','h']]){const z=st[s_];if(!z||z.f==null)continue;const m=z.f-z.s;tapped+=m;const est=+v[vk]||0;tE+=est;used.push(vk);add(l,null,m,est,r.name);
+          for(const [s_,l,vk] of [['r','Rig changes','r'],['b','Blocking','b'],['l','Lighting','l'],['h','Rehearsal','h']]){const z=st[s_];if(!z||z.f==null)continue;const m=z.f-z.s;tapped+=m;
+            // a rig change counts only when it was tapped, against that rig's minutes on the Timing page
+            const est=s_==='r'?(+SEQ.rigs[sh.rig]||+v.r||0):(+v[vk]||0);tE+=est;used.push(vk);add(l,null,m,est,r.name);
+            if(s_==='r'){const rg=sh.rig||'Other';(fit.rig[rg]=fit.rig[rg]||[]).push(m)}
             if(s_==='l'){const lk=r.p.lk+(r.p.nat?'N':'');(fit.light[lk]=fit.light[lk]||[]).push(m)}if(s_==='b')(fit.block[p.cat]=fit.block[p.cat]||[]).push(m);if(s_==='h')(fit.reh[p.cat]=fit.reh[p.cat]||[]).push(Math.max(0,m-(p.mv||0)))}
           const restE=['b','l','r','h'].filter(z=>!used.includes(z)).reduce((s,z)=>s+(+v[z]||0),0);
           if(setup-tapped>0.5||!used.length)add(used.length?'Setup, steps not tapped':'Setup, steps not tapped',null,Math.max(0,setup-tapped),restE);
@@ -363,6 +374,7 @@
     const rs=avg(F.reset);const rD=SEQ.reset.Normal;if(F.reset.length>=N&&Math.abs(rs-rD)>=0.5)out.push({id:'reset',l:'Reset between takes',from:dur(rD),to:`${minSec(rs)} average`,n:F.reset.length,v:Math.round(rs*2)/2});
     const LN={light:['newL','natNew','Lighting · first setup'],turn:['turn','natTurn','Lighting · turnaround'],relight:['relight','relight','Lighting · re-light'],reframe:['reframe','natReframe','Lighting · reframe'],insert:['insert','natInsert','Lighting · insert']};
     for(const k in F.light){const nat=k.endsWith('N');const base=nat?k.slice(0,-1):k;const m=LN[base];if(!m)continue;const key=nat?m[1]:m[0];const L=F.light[k];const v=avg(L);const cur=T.light[key];if(L.length>=N&&Math.abs(v-cur)>=1)out.push({id:'light:'+key,l:m[2]+(nat?' · natural':''),from:dur(cur),to:`${dur(v)} average`,n:L.length,v:Math.round(v)})}
+    for(const rg in F.rig){const L=F.rig[rg];const v=avg(L);const cur=+SEQ.rigs[rg]||0;if(L.length>=N&&SEQ.rigs[rg]!=null&&Math.abs(v-cur)>=1)out.push({id:'rig:'+rg,l:'Rig change · '+rg,from:dur(cur),to:`${dur(v)} average`,n:L.length,v:Math.round(v)})}
     const CN={first:'first shot of a scene',newL:'new lighting',turn:'turnaround',reframe:'reframe',insert:'insert'};
     for(const g of ['block','reh'])for(const c in F[g]){const L=F[g][c];const v=avg(L);const cur=T[g][c];if(L.length>=N&&Math.abs(v-cur)>=1)out.push({id:g+':'+c,l:(g==='block'?'Blocking':'Rehearsal')+' · '+CN[c],from:dur(cur),to:`${dur(v)} average`,n:L.length,v:Math.round(v)})}
     return out}
@@ -373,14 +385,15 @@
     const over=D.cat.filter(c=>!c.noE?c.a-c.e>0.5:c.a>0.5).sort((x,y)=>(y.a-(y.noE?0:y.e))-(x.a-(x.noE?0:x.e)));
     const fast=D.cat.filter(c=>!c.noE&&c.a-c.e<-0.5).sort((x,y)=>(x.a-x.e)-(y.a-y.e));const even=D.cat.filter(c=>!over.includes(c)&&!fast.includes(c));
     const mx=Math.max(1,...D.cat.map(c=>Math.max(c.a,c.e)));
-    const row=c=>{const df=c.a-(c.noE?0:c.e);return `<div class="lv-cat"><div class="l"><b>${e(c.n)}</b><span>${c.n==='Between shots'?plural(c.cnt,'gap')+' · not in Timing':['Crew call & set up','Wrap','Other banners'].includes(c.n)?(c.cnt>1?plural(c.cnt,'day'):''):plural(c.cnt,c.n==='Meals'?'meal':c.n==='Moves'?'move':c.n==='Takes'||c.n==='Resets'?'shot':'shot')}</span></div>
+    const row=c=>{const df=c.a-(c.noE?0:c.e);return `<div class="lv-cat"><div class="l"><b>${e(c.n)}</b><span>${c.n==='Between shots'?plural(c.cnt,'gap')+' · not in Timing':['Crew call & set up','Wrap','Other banners'].includes(c.n)?(c.cnt>1?plural(c.cnt,'day'):''):plural(c.cnt,c.n==='Meals'?'meal':c.n==='Moves'?'move':c.n==='Rig changes'?'change':'shot')}</span></div>
       <div class="lv-pbar">${c.noE?'':`<div class="e" style="width:${c.e/mx*100}%"></div>`}<div class="a ${df>0.5?'o':'f'}" style="width:${c.a/mx*100}%"></div></div><div class="n">${dur(c.a)}<br>${c.noE?'no est.':'est. '+dur(c.e)}</div><div class="df ${df>0.5?'lv-red':df<-0.5?'lv-grn':''}">${Math.abs(df)<0.5?'on time':(df>0?'+':'−')+dur(Math.abs(df))}</div></div>`};
     const sO=over.reduce((s,c)=>s+c.a-(c.noE?0:c.e),0),sF=fast.reduce((s,c)=>s+c.a-c.e,0);
     let body;
     if(paceTab==='scene')body=D.scn.length?`<table class="lv-t" style="margin-top:8px"><thead><tr><th>Scene</th><th class="r">Shots done</th><th class="r">Actual</th><th class="r">est.</th><th class="r"></th></tr></thead><tbody>${D.scn.map(x=>{const df=x.a-x.e;return `<tr><td><b>Sc ${e(x.sc)}</b>${S[x.sc]&&S[x.sc].set?' · '+e(S[x.sc].set):''}</td><td class="r">${x.n} of ${x.of}</td><td class="r">${dur(x.a)}</td><td class="r">${dur(x.e)}</td><td class="r ${df>0.5?'lv-red':df<-0.5?'lv-grn':''}" style="font-weight:900">${Math.abs(df)<0.5?'on time':(df>0?'+':'−')+dur(Math.abs(df))}</td></tr>`}).join('')}</tbody></table>`:'<div class="lv-empty">No finished shots yet.</div>';
     else if(paceTab==='type'){const TY=Object.entries(D.typ);const f=(L,fn)=>L.length?fn(avg(L)):'—';
       body=TY.length?`<table class="lv-t" style="margin-top:8px"><thead><tr><th>Shot type</th><th class="r">Shots</th><th class="r">Setup · average</th><th class="r">est.</th><th class="r">Takes · average</th><th class="r">est.</th><th class="r">Take length · average</th><th class="r">Reset · average</th></tr></thead><tbody>${TY.map(([t,y])=>{const su=avg(y.su),se=avg(y.sue),tk=avg(y.tk),te=avg(y.tke);
-        return `<tr><td><b>${e(t)}</b></td><td class="r">${y.n}</td><td class="r ${su!=null&&se!=null?(su>se+0.5?'lv-red':su<se-0.5?'lv-grn':''):''}" style="font-weight:900">${su!=null?dur(su):'—'}</td><td class="r">${se!=null?dur(se):'—'}</td><td class="r ${tk>te+0.25?'lv-red':tk<te-0.25?'lv-grn':''}" style="font-weight:900">${tk!=null?tk.toFixed(1):'—'}</td><td class="r">${te!=null?te.toFixed(1):'—'}</td><td class="r">${f(y.len,v=>secs(v))}</td><td class="r">${f(y.rs,v=>minSec(v))}</td></tr>`}).join('')}</tbody></table>`:'<div class="lv-empty">No finished shots yet.</div>'}
+        return `<tr><td><b>${e(t)}</b></td><td class="r">${y.n}</td><td class="r ${su!=null&&se!=null?(su>se+0.5?'lv-red':su<se-0.5?'lv-grn':''):''}" style="font-weight:900">${su!=null?dur(su):'—'}</td><td class="r">${se!=null?dur(se):'—'}</td><td class="r ${tk>te+0.25?'lv-red':tk<te-0.25?'lv-grn':''}" style="font-weight:900">${tk!=null?tk.toFixed(1):'—'}</td><td class="r">${te!=null?te.toFixed(1):'—'}</td><td class="r">${f(y.len,v=>secs(v))}</td><td class="r">${f(y.rs,v=>minSec(v))}</td></tr>`}).join('')}</tbody></table>`:'<div class="lv-empty">No finished shots yet.</div>';
+      const RG=Object.entries(D.fit.rig);if(RG.length)body+=`<div class="lv-sec" style="margin-top:18px"><span>Rig changes</span><span></span></div><table class="lv-t"><thead><tr><th>Changed to</th><th class="r">Changes</th><th class="r">Average</th><th class="r">est.</th></tr></thead><tbody>${RG.map(([rg,L])=>{const v=avg(L),es=+SEQ.rigs[rg]||0;return `<tr><td><b>${e(rg)}</b></td><td class="r">${L.length}</td><td class="r ${v>es+0.5?'lv-red':v<es-0.5?'lv-grn':''}" style="font-weight:900">${dur(v)}</td><td class="r">${dur(es)}</td></tr>`}).join('')}</tbody></table>`}
     else body=`<div class="lv-key"><span><i class="e"></i>est.</span><span><i class="o"></i>Actual, slower</span><span><i class="f"></i>Actual, faster</span></div>
       ${over.length?`<div class="lv-sec lv-red"><span>Eating time</span><span>+${dur(sO)}</span></div>${over.map(row).join('')}`:''}
       ${fast.length?`<div class="lv-sec lv-grn"><span>Going faster</span><span>${dur(sF)}</span></div>${fast.map(row).join('')}`:''}
@@ -405,7 +418,7 @@
       if(!open)continue;
       for(const x of L)h+=`<tr class="${x.ex?'lv-x':''}"><td><span class="lv-sh">${e(sc+x.sh)}</span>${x.ex?'<span class="lv-tag">Extra</span>':''}</td><td>${x.ex&&ed?`<input class="lv-fb" value="${e(x.act||'')}" onchange="GroveLive.exAct(${a(x.id)},this.value)" aria-label="Action on screen">`:e(x.act||'')}</td><td>${seg(x)}</td>
         <td class="r">${x.ex?'':`<input class="lv-in" type="number" min="1" ${ed?'':'disabled'} value="${e(Q.minT[x.id]??'')}" onchange="GroveLive.minT(${a(x.id)},this.value)" aria-label="Minimum takes">`}</td><td class="r">${x.ex&&ed?`<button class="lv-b" onclick="GroveLive.exMove(${a(x.id)})">Move to Shot List</button> <span class="lv-lnk" onclick="GroveLive.exDel(${a(x.id)})">Remove</span>`:''}</td></tr>`;
-      h+=`<tr><td colspan="2" style="font-weight:700;font-size:12px">Fallback if behind</td><td colspan="3"><input class="lv-fb" ${ed?'':'disabled'} value="${e(Q.fb[sc]||'')}" placeholder="e.g. the scene as one handheld oner" onchange="GroveLive.fb(${a(sc)},this.value)" aria-label="Fallback if behind"></td></tr>${ed?`<tr><td colspan="5"><button class="lv-b" onclick="GroveLive.exAdd(${a(sc)})">+ Extra shot</button></td></tr>`:''}`}
+      h+=`<tr><td colspan="2" style="font-weight:700;font-size:12px">Fallback if behind</td><td colspan="2"><input class="lv-fb" ${ed?'':'disabled'} value="${e(Q.fb[sc]||'')}" placeholder="e.g. the scene as one handheld oner" onchange="GroveLive.fb(${a(sc)},this.value)" aria-label="Fallback if behind"></td><td class="r"><span class="lv-fbm"><input class="lv-in" type="number" min="1" ${ed?'':'disabled'} value="${e((Q.fbm||{})[sc]??'')}" placeholder="" onchange="GroveLive.fbm(${a(sc)},this.value)" aria-label="Fallback minutes (optional)"> min</span></td></tr>${ed?`<tr><td colspan="5"><button class="lv-b" onclick="GroveLive.exAdd(${a(sc)})">+ Extra shot</button></td></tr>`:''}`}
     return h+'</tbody></table></div>'}
   // ---------- Sequencer → Owed
   function owedHTML(){const L=owedOpen();const ed=typeof canSeqEdit==='function'?canSeqEdit():can('seq');
@@ -533,19 +546,34 @@
 .lv-pbar{position:relative;height:22px}.lv-pbar .e{position:absolute;left:0;top:0;height:9px;border:1.5px solid #111;box-sizing:border-box;background:#fff}.lv-pbar .a{position:absolute;left:0;top:12px;height:10px}.lv-pbar .a.o{background:#bd5103}.lv-pbar .a.f{background:#1d6b2a}
 .lv-even{font-size:13px;font-weight:700;padding:6px 0}
 .lv-app{border-bottom:1px solid #e4ddd0;padding:10px 0}.lv-app:last-child{border:0}.lv-app .h{font-weight:900;font-size:13px}.lv-app .v{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12.5px;gap:8px}.lv-app .v b{font-size:15px}
-.lv-phone .lv-phead{background:#111;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;font:600 19px 'EB Garamond',Garamond,Georgia,serif}
 .lv-wrap.lv-phone{padding:0 0 60px;max-width:none}
+.lv-sbar{background:#111;color:#fff;padding:10px 12px 9px}.lv-pl1{display:flex;align-items:center;gap:8px}.lv-pday{font:600 20px 'EB Garamond',Garamond,Georgia,serif;color:#fff}
+.lv-sbar .lv-live{margin:0;padding:3px 7px;font-size:10.5px}.lv-sbar .lv-behind,.lv-sbar .lv-ahead,.lv-sbar .lv-ontime{font-size:12px;padding:3px 8px}
+.lv-pl2{display:flex;gap:16px;margin-top:6px}
+.lv-prow{display:flex;gap:8px;align-items:center;padding:8px 12px 0}.lv-prow .lv-day{flex:1;min-width:0;font-size:13px;padding:6px 4px}.lv-prow .lv-b{padding:7px 12px;font-size:13px}
+.lv-ppop{position:relative;margin:0 12px}.lv-ppop .lv-pop{top:6px;width:100%;max-width:none}
+.lv-pw{margin:8px 12px 0;font-size:12.5px;padding:8px 10px}.lv-pm{margin:10px 12px 0}
+.lv-pc2{margin:10px 12px 0;border:2px solid #bd5103;background:#fff;padding:12px}
+.lv-pt{display:flex;justify-content:space-between;align-items:center;gap:8px}.lv-pn{font-weight:900;font-size:24px;display:flex;align-items:center}
+.lv-pact{font-size:14px;margin:4px 0 2px;line-height:1.3}
+.lv-phone .lv-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+.lv-phone .lv-st{padding:9px 2px;font-size:11px;white-space:normal;line-height:1.15;text-align:center}.lv-phone .lv-st.d:before{content:'✓';display:block}
+.lv-ptk{display:flex;align-items:baseline;justify-content:space-between;margin:10px 0 6px;font-size:14px;font-weight:700}.lv-ptk b{font-size:34px;line-height:1}
+.lv-pbtn .lv-b{width:100%;margin-top:8px;font-size:17px;padding:13px}
+.lv-pf{display:flex;justify-content:space-between;margin-top:10px}.lv-pf .lv-menu{top:22px}
+.lv-phone .lv-card h3{padding:12px}
+.lv-uh{margin:14px 12px 4px;font-weight:900;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.lv-urow{margin:0 12px;background:#fff;border-bottom:1px solid #e4ddd0;padding:9px 10px;display:flex;align-items:center;gap:8px;font-size:13px}.lv-urow b{font-size:15px;min-width:36px}.lv-ua{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv-ut{font-weight:700;white-space:nowrap}
+.lv-urow.ban{background:#e7e2d8;font-weight:900;font-size:12px;justify-content:space-between}
 @media(max-width:759px){body.lv-on .wrap{grid-template-columns:0 1fr auto}body.lv-on .wrap .side{overflow:hidden;border:0;padding:0}
   body.lv-on .wrap.collapsed{grid-template-columns:184px 1fr auto}body.lv-on .wrap.collapsed .side{overflow:auto;border-right:1px solid #e4ddd0;padding:10px 0}
+  body.lv-on #gStgRow{display:none}
+  body.lv-on .gtop{flex-wrap:nowrap;overflow:hidden;padding-top:6px;padding-bottom:6px;min-height:0}
+  body.lv-on .gtop .r>*:not(:last-child),body.lv-on .gtop .gnyu,body.lv-on .gtop .vo{display:none}
+  body.lv-on .gtop .mk{font-size:0;gap:0}body.lv-on .gtop .gcr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13px}
+  body.lv-on .gtop .gsl,body.lv-on .gtop span.gcr{display:none}body.lv-on .gtop a.gcr{margin-left:8px;color:#fff}
+  body.lv-on #main{padding:0}
   .lv-wrap{padding:16px 12px 60px}.lv-wrap.lv-phone{padding:0 0 60px}}
-.lv-phead2{background:#111;color:#fff;padding:0 14px 12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.lv-pc2{margin:12px;border:2px solid #bd5103;background:#fff;padding:14px}
-.lv-pt{display:flex;justify-content:space-between;align-items:center;gap:8px}.lv-pn{font-weight:900;font-size:26px}.lv-pact{font-size:14px;margin:6px 0 2px}
-.lv-ptk{display:flex;align-items:flex-end;justify-content:space-between;margin:14px 0 8px;font-size:14px;font-weight:700}.lv-ptk b{font-size:42px;line-height:1}
-.lv-pf{display:flex;justify-content:space-between;margin-top:12px}
-.lv-uh{margin:14px 12px 4px;font-weight:900;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-.lv-urow{margin:0 12px;background:#fff;border-bottom:1px solid #e4ddd0;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px}.lv-urow b{font-size:16px;min-width:40px}.lv-ua{flex:1}
-.lv-urow.ban{background:#e7e2d8;font-weight:900;font-size:12px;justify-content:space-between}
 .gdot{width:7px;height:7px;border-radius:50%;background:#e0141e;display:inline-block;margin-right:6px;vertical-align:1px}`;
   {const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 
@@ -624,13 +652,14 @@
         if(so.sh&&so.sh[k])o.sh[k]=Object.assign({},so.sh[k],{owed:from,add:0});else{o.ow=Object.assign({},o.ow||{},{[k]:from})}
         const M=model(d,o);const i=M.cur?o.rows.indexOf(M.cur.k)+1:(M.next?o.rows.indexOf(M.next.k):o.rows.length);o.rows.splice(Math.max(0,i),0,k)});pop=false;render()},
     use(d,key){const M=model(d);const r=routes(M).find(x=>x.key===key);if(!r||r.later)return;mut(d,o=>{const P={};o.plan.rows.forEach(z=>P[z.k]=z);const m=r.mods;
-      for(const k in m.ns||{})o.st[k]=Object.assign({},o.st[k]||{},{ns:m.ns[k]});for(const k in m.tkp||{})o.st[k]=Object.assign({},o.st[k]||{},{tkp:m.tkp[k]});for(const g of m.merge||[])mergeInto(o,g.from,g.act,P,g.fb)});rOpen={};render()},
+      for(const k in m.ns||{})o.st[k]=Object.assign({},o.st[k]||{},{ns:m.ns[k]});for(const k in m.tkp||{})o.st[k]=Object.assign({},o.st[k]||{},{tkp:m.tkp[k]});for(const g of m.merge||[])mergeInto(o,g.from,g.act,P,g.fb,g.est)});rOpen={};render()},
     request(d){const M=model(d);if(!M)return;mut(d,o=>{o.req={wrap:Math.round(M.camEst),by:uid(),name:myName(),at:Date.now(),st:'wait'}})},
     approve(d,yes){mut(d,o=>{if(!o.req)return false;if(yes&&isProducer()){o.tgt=o.req.wrap;o.req.st='ok'}else{o.req.st=yes?'wait':'no';if(!yes)o.req=null}})},
     approveNow(d){if(!isProducer())return;const M=model(d);mut(d,o=>{o.tgt=Math.round(M.camEst);if(o.req)o.req.st='ok'})},
     clearTgt(d){mut(d,o=>{o.tgt=null;o.req=null})},
     // Priorities
     pri(id,p){mutPrio(Q=>{Q.pri[id]=p})},minT(id,v){mutPrio(Q=>{const n=Math.round(+v);if(!String(v).trim()||!(n>0))delete Q.minT[id];else Q.minT[id]=n})},
+    fbm(sc,v){mutPrio(Q=>{Q.fbm=Q.fbm||{};const n=Math.round(+v);if(!String(v).trim()||!(n>0))delete Q.fbm[sc];else Q.fbm[sc]=n})},
     fb(sc,v){mutPrio(Q=>{if(String(v).trim())Q.fb[sc]=String(v);else delete Q.fb[sc]})},
     exAdd(sc){mutPrio(Q=>{const id='x'+nid();Q.prx[id]={id,sc:String(sc),sh:nextLetter(sc),act:''}});prOpen[sc]=true;setTimeout(()=>{const L=main.querySelectorAll('tr.lv-x input.lv-fb');if(L.length)L[L.length-1].focus()},40)},
     exAct(id,v){mutPrio(Q=>{if(Q.prx[id])Q.prx[id].act=String(v)})},exDel(id){mutPrio(Q=>{delete Q.prx[id]})},
@@ -646,7 +675,7 @@
     owedCut(k,from){if(!can('seq')){toast('Deciding owed shots needs Edit on the Sequencer');return}SEQ.owed=Object.assign({},SEQ.owed||{},{[k]:{cut:true,d:from}});if(typeof saveNow==='function')saveNow();render()},
     // Pace → Timing (one tap; the Sequencer's Timing page changes for the days not yet shot)
     apply(id){if(!can('seq')){toast('Changing Timing needs Edit on the Sequencer');return}const x=fits().find(f=>f.id===id);if(!x)return;const T=SEQ.t;
-      if(id==='tk'){if(T.fmt==='Digital')T.tkDig=x.v;else T.tkFilm=x.v}else if(id==='reset')SEQ.reset.Normal=x.v;else{const [g,k]=id.split(':');if(g==='light')T.light[k]=x.v;else T[g][k]=x.v}
+      if(id==='tk'){if(T.fmt==='Digital')T.tkDig=x.v;else T.tkFilm=x.v}else if(id==='reset')SEQ.reset.Normal=x.v;else{const i=id.indexOf(':');const g=id.slice(0,i),k=id.slice(i+1);if(g==='light')T.light[k]=x.v;else if(g==='rig')SEQ.rigs[k]=x.v;else T[g][k]=x.v}
       if(typeof saveNow==='function')saveNow();toast(`${x.l} set to ${x.to.replace(' average','')}`);render()}};
   window.GroveLive=api;
 })();

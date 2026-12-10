@@ -43,6 +43,8 @@ for(let i=0;i<2;i++){await click('tr.lv-curx .lv-roll',700);ok(await has('tr.lv-
   const t=(await M()).rows.find(r=>r.name===curName).tc;ok(t===tk0+i+1,'Cut counts the take '+i,[t,tk0]);ok(await has('tr.lv-curx .lv-roll'),'back to ROLL '+i)}
 const osT=await ev(k=>GroveOnset.rec(4).takes.filter(t=>t.s===k).length,m.cur);ok(osT===tk0+2,'takes in the Continuity log',[osT,tk0]);
 const lastLen=await ev(k=>{const L=GroveOnset.rec(4).takes.filter(t=>t.s===k);return L[L.length-1].len},m.cur);ok(lastLen>=1&&lastLen<10,'take length in seconds',lastLen);
+ok((await page.$$eval('tr.lv-curx .lv-st',x=>x.map(y=>y.textContent.trim().replace(/^✓\s*/,'').split(' ')[0]).join(','))).startsWith('Rig,Blocking,Lighting,Rehearsal'),'steps: Rig change first');
+// out of order: Lighting before Blocking, each timed on its own
 // rig change step: start, finish, remove
 for(let i=0;i<2;i++){await click('tr.lv-curx .lv-st:has-text("Rig change")',700);ok(await ev(k=>{const s=GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{};return s.r&&s.r.f==null},m.cur),'rig change running '+i);
   await click('tr.lv-curx .lv-st:has-text("Rig change")',700);ok(await ev(k=>{const s=GroveLive.model(4).rows.find(r=>r.k===k).st.stp||{};return s.r&&s.r.f!=null},m.cur),'rig change finished '+i);
@@ -146,6 +148,7 @@ for(const p of ['If time','Essential']){await click(`tr:has(.lv-sh:text-is("14B"
 await page.fill('tr:has(.lv-sh:text-is("14B")) input.lv-in','2');await page.keyboard.press('Tab');await W(700);ok(await ev(()=>GroveLive.prio().minT.smp14B===2),'min takes');
 await page.fill('tr:has(.lv-sh:text-is("14B")) input.lv-in','');await page.keyboard.press('Tab');await W(700);ok(await ev(()=>GroveLive.prio().minT.smp14B==null),'min takes cleared');
 const fbSel='tr:has-text("Fallback if behind") input.lv-fb';await page.fill(fbSel,'one handheld oner');await page.keyboard.press('Tab');await W(700);ok(await ev(()=>GroveLive.prio().fb['14']==='one handheld oner'),'fallback');
+for(const v of ['20','25']){await page.fill('tr:has-text("Fallback if behind") input.lv-in',v);await page.keyboard.press('Tab');await W(700);ok(await ev(()=>GroveLive.prio().fbm['14'])===+v,'fallback minutes '+v)}
 for(let i=0;i<2;i++){await click('button:has-text("+ Extra shot")',900);ok(Object.keys(await ev(()=>GroveLive.prio().prx)).length===2+i,'extra added '+i)}
 await page.fill('tr.lv-x >> nth=-1 >> input.lv-fb','Wide of the dark porch');await page.keyboard.press('Tab');await W(700);ok(await ev(()=>Object.values(GroveLive.prio().prx).some(x=>x.act==='Wide of the dark porch')),'extra action');
 await shot('11-priorities');
