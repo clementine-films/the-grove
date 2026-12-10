@@ -553,6 +553,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       await GroveBoard.seed(h,st,{sd:null})}
     if(window.GroveRemind)await GroveRemind.seedNew(h);
     if(window.GroveSheets)GroveSheets.seedNew(h);
+    if(window.GroveDPR&&GroveDPR.seedNew)GroveDPR.seedNew(h);
     if(sdm){try{await GroveBoard.sdLink(h,sdm.id)}catch(x){console.warn('script desk',x)}}
     if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x)}}
     hub();if(fd)GroveScript.done(fd,false)}

@@ -1,12 +1,13 @@
-/* The Grove · Physical Production · DPRs (canvas mocks 32/33, agreed Dec 5–6).
-   One Daily Production Report per shoot day, front and back, one page each. Built on her own DPR, refined to last
-   beyond school: every part appears only when it's relevant to the production, and she can collapse parts she
-   doesn't use (customizing a DPR = condensing / collapsing, never reflowing past one page front and back).
-   Source of truth: what she types on the DPR. Times start from the planned times (call sheet / schedule) shown
-   dashed until typed over; the day's scenes start as scheduled and she answers Shot / Part / Not shot / Omitted, plus
-   Added and Retakes. On-Set Paperwork only SUGGESTS (a "Paperwork" chip she can take); it never overrides an answer.
-   Records (area 'dpr'):  dpr~D  the day's answers     dprcfg  collapsed sections
-   Payments are money: sens dprpay~D (k 'money'), kept so they flow into Budget & Books expenses once it exists. */
+/* The Grove · Physical Production · DPRs (canvas mocks 32 front / 33 back; rebuilt Dec 9).
+   One Daily Production Report per shoot day. The page IS the sheet, front and back, typed into directly; the same
+   sheet prints. Every part appears only when it's relevant to the production; she can collapse a part, and drag a
+   part's bottom edge (height) or side edge (width, 12-column grid) to size it. Sizes and collapsed parts are the
+   production's layout for every day (dprcfg); what's typed belongs to that day (dpr~D).
+   Source of truth: what she types. Times start from the plan (call sheet / schedule) shown dashed until typed over.
+   "What was shot": a past shoot day asks first. Everything starts as Shot, she changes the exceptions, and nothing
+   counts until she confirms (dpr~D.ws). On-Set Paperwork only SUGGESTS; the continuity log is shown dashed to confirm.
+   Records (area 'dpr'):  dpr~D  the day's answers     dprcfg  {hide, sz}
+   Payments are money: sens dprpay~D (k 'money'); they flow into Budget & Books expenses. */
 (function(){
   'use strict';
   const H=()=>window.GroveBoard&&GroveBoard.handle();
@@ -25,14 +26,14 @@
   const pcCan=k=>{const h=H();return !!h&&h.sensCan('money',k||'v')};
   const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-  const blank=()=>({t:{},sc:{},add:[],re:[],cast:{},crew:{},notes:'',ot:null,media:{},cl:{},eqn:null,tal:{},lr:{},meals:{},final:'',weather:null});
+  const blank=()=>({t:{},sc:{},add:[],re:[],cast:{},crew:{},notes:'',ot:null,media:{},sh:{},cl:{},eqn:null,tal:{},lr:{},meals:{},final:'',weather:null});
   function rec(d){const h=H();const r=h&&h.get('dpr~'+d);return Object.assign(blank(),r&&r.d?clone(r.d):{})}
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('dpr~'+d,{t:'dpr',ar:'dpr',w:['dpr'],d:o})}
-  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);if(fn(o)===false)return;put(d,o);if(!keep)render()}
-  function cfg(){const h=H();const r=h&&h.get('dprcfg');return Object.assign({hide:{}},r&&r.d?clone(r.d):{})}
+  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);if(fn(o)===false)return;put(d,o);if(!keep)later()}
+  function cfg(){const h=H();const r=h&&h.get('dprcfg');return Object.assign({hide:{},sz:{}},r&&r.d?clone(r.d):{})}
   function mutCfg(fn){const h=H();if(!h||!canEdit())return;const c=cfg();fn(c);h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:c});render()}
   function pay(d){const h=H();return Object.assign({rows:[]},clone((h&&h.sens('dprpay~'+d))||{}))}
-  function mutPay(d,fn,keep){const h=H();if(!h||!pcCan('e')){toast('Payments are for people who can edit budget & money');return}const o=pay(d);if(fn(o)===false)return;h.sensPut('dprpay~'+d,'money',o);if(!keep)render()}
+  function mutPay(d,fn,keep){const h=H();if(!h||!pcCan('e')){toast('Payments are for people who can edit budget & money');return}const o=pay(d);if(fn(o)===false)return;h.sensPut('dprpay~'+d,'money',o);if(!keep)later()}
 
   // ---------- what the day was planned to be
   function M(d){try{return GC()?GC().model(d):null}catch(x){return null}}
@@ -55,23 +56,50 @@
     for(const [k] of TIMES){const typed=o.t[k]!==undefined;out[k]={v:typed?o.t[k]:p[k],typed,plan:p[k],sug:s[k]}}
     const st=out.call.v,en=out.out.v;const total=st!=null&&en!=null?en-st:null;const ot=total!=null?Math.max(0,total-(+P.maxDay||12)*60):0;return {T:out,total,ot}}
 
-  // Shot / Part / Not shot / Omitted for each scheduled scene; the paperwork's log only suggests
-  function answers(d,o,m,f){o=o||rec(d);const L=sched(d,m);const log={};try{for(const r of (f||F(d)||{}).rows||[])log[r.sc]=r}catch(x){}
-    const anyTakes=!!((f||F(d)||{}).takes);
-    const rows=L.map(x=>{const A=o.sc[x.sc]||{};const lg=log[x.sc];const sug=anyTakes&&lg?(lg.st==='Complete'?'Shot':lg.st==='Part'?'Part':'Not shot'):null;
-      const st=A.st||sug||'Shot';const pgSug=lg&&lg.st==='Part'&&lg.pg!=null?lg.pg:null;
+  // ---------- "what was shot": her answers are the record; nothing counts until she confirms
+  // dpr~D: sc {sc:{st,set,pg,why}} · sh {shotId:'N'} (only the shots NOT shot) · add · re · ws (when she confirmed) · wd (answers in progress)
+  // DPRs filed before this step (approved, or with a status typed) count as confirmed and keep reading the way they did.
+  const todayIso=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+  const past=d=>{const i=(DAYS[d]||{}).iso;return !!i&&i<todayIso()};
+  const confirmed=o=>!!o.ws||!!o.appr||Object.values(o.sc||{}).some(x=>x&&x.st)||(o.add||[]).length>0||(o.re||[]).length>0;
+  function shotsOf(d){const sd=SEQ&&SEQ.days&&SEQ.days[d];if(!sd)return [];return (sd.rows||[]).filter(r=>r.t==='SHOT'&&SEQ.shots[r.id]).map(r=>SEQ.shots[r.id])}
+  const typeTxt=sh=>(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean).join(' / ');
+  function answers(d,o,m,f){o=o||rec(d);const L=sched(d,m);const ok=confirmed(o);const old=ok&&!o.ws;const log={};let anyTakes=false;
+    if(old){try{const fd=f||F(d)||{};for(const r of fd.rows||[])log[r.sc]=r;anyTakes=!!fd.takes}catch(x){}}
+    const rows=L.map(x=>{const A=o.sc[x.sc]||{};const lg=log[x.sc];const sug=old&&anyTakes&&lg?(lg.st==='Complete'?'Shot':lg.st==='Part'?'Part':'Not shot'):null;
+      const st=ok?(A.st||sug||'Shot'):null;const pgSug=lg&&lg.st==='Part'&&lg.pg!=null?lg.pg:null;
       const pg=st==='Shot'?x.e8:st==='Part'?(A.pg!=null?A.pg:(pgSug!=null?pgSug:0)):0;
       return Object.assign({},x,{st,typed:!!A.st,sug,pg,pgT:A.pg!=null,pgSug,why:A.why||''})});
-    const add=(o.add||[]).map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)}));
-    const re=(o.re||[]).map(x=>String(x));
-    return {rows,add,re,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)},
+    const add=ok?(o.add||[]).map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)})):[];
+    const re=ok?(o.re||[]).map(x=>String(x)):[];
+    return {ok,rows,add,re,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)},
       omit:rows.filter(r=>r.st==='Omitted').map(r=>r.sc)}}
-  function progress(d){const all=Object.keys(S);const tot={n:all.length,pg:all.reduce((s,k)=>s+((S[k]||{}).e8||0),0)};let prev={n:0,pg:0},om=0;const done=new Set();
-    for(const k of days()){if(k>=d)break;const A=answers(k);prev.n+=A.today.n;prev.pg+=A.today.pg;om+=A.omit.length;A.rows.filter(r=>r.st==='Shot').forEach(r=>done.add(r.sc));A.add.forEach(r=>done.add(r.sc))}
+  function progress(d){const all=Object.keys(S);const tot={n:all.length,pg:all.reduce((s,k)=>s+((S[k]||{}).e8||0),0)};let prev={n:0,pg:0},om=0;
+    for(const k of days()){if(k>=d)break;const A=answers(k);prev.n+=A.today.n;prev.pg+=A.today.pg;om+=A.omit.length}
     const A=answers(d);const to={n:prev.n+A.today.n,pg:prev.pg+A.today.pg};om+=A.omit.length;
     return {tot,prev,today:A.today,to,rem:{n:Math.max(0,tot.n-to.n-om),pg:Math.max(0,tot.pg-to.pg)},A}}
 
-  // ---------- sections (each can be collapsed; each appears only when relevant)
+  // the step's working answers: everything starts as Shot, what's already on the DPR carries in
+  function start(d,o){const D={sc:{},sh:Object.assign({},o.sh||{}),add:clone(o.add||[]),re:clone(o.re||[]),log:false};const A0=answers(d,o);
+    for(const r of A0.rows){const A=o.sc[r.sc]||{};const x=D.sc[r.sc]={st:A.st||r.st||'Shot',set:o.ws?!!A.set:!!(A.st||r.sug)};if(A.pg!=null)x.pg=A.pg;else if(r.st==='Part'&&r.pgSug!=null)x.pg=r.pgSug;if(A.why)x.why=A.why}
+    return D}
+  const draft=(d,o)=>o.wd?clone(o.wd):start(d,o);
+  // what the continuity log marked, per shot (it has takes or it doesn't) and per scene: shown dashed, never applied by itself
+  function logMarks(d){const out={on:false,sh:{},sc:{}};try{const r=GO().rec(d);if(!r.takes.length)return out;out.on=true;
+      for(const s of shotsOf(d))out.sh[s.id]=r.takes.some(t=>t.s===s.id)?'Shot':'Not shot';
+      for(const x of (F(d)||{}).rows||[])out.sc[x.sc]={st:x.st==='Complete'?'Shot':x.st==='Part'?'Part':'Not shot',pg:x.st==='Part'&&x.pg!=null?x.pg:null}}catch(z){}return out}
+  function stepModel(d,o){o=o||rec(d);const D=draft(d,o);const SH=shotsOf(d);const LG=D.log?logMarks(d):{on:false,sh:{},sc:{}};let diff=0;
+    const rows=sched(d).map(x=>{const shots=SH.filter(s=>String(s.sc)===x.sc);const A=D.sc[x.sc]||{st:'Shot'};const nN=shots.filter(s=>D.sh[s.id]==='N').length;
+      const st=A.set||!shots.length?(A.st||'Shot'):(nN===0?'Shot':nN===shots.length?'Not shot':'Part');
+      const pg=st==='Shot'?x.e8:st==='Part'?(A.pg!=null?A.pg:0):0;
+      const sh=shots.map(s=>{const v=D.sh[s.id]==='N'?'Not shot':'Shot';const lg=LG.on&&LG.sh[s.id]&&LG.sh[s.id]!==v?LG.sh[s.id]:null;if(lg)diff++;return {s,v,lg}});
+      const l=LG.on&&!shots.length?LG.sc[x.sc]:null;const lg=l&&l.st!==st?l:null;if(lg)diff++;
+      return Object.assign({},x,{st,pg,pgT:A.pg!=null,why:A.why||'',sh,lg})});
+    const add=D.add.map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)}));
+    return {D,rows,add,re:D.re.map(String),diff,hasLog:logMarks(d).on,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)}}}
+  function mutD(fn){const d=day;mut(d,o=>{const D=draft(d,o);if(fn(D,o)===false)return false;o.wd=D})}
+
+  // ---------- sections (each can be collapsed; each appears only when relevant) and their size on the sheet
   const FRONT=[['times','Recorded Times'],['prog','Script Progress'],['sched','Scheduled Scenes'],['cast','Cast'],['crew','Crew']];
   const BACK=[['notes','Notes / Explanations'],['ot','Overtime'],['media','Media Usage'],['cl','Card Log'],['eqn','Equipment / Tech Notes'],['tal','Talent Releases Log'],['lr','Locations & Releases Log'],['pay','Payments'],['meals','Meals / Catering'],['final','Final Comments'],['appr','Approval']];
   const hidden=k=>!!cfg().hide[k];
@@ -79,42 +107,79 @@
     case 'tal':return X.m&&(X.m.cast.length+X.m.dps.length)>0;case 'lr':return X.m&&X.m.locs.length>0;case 'pay':return pcCan();default:return true}}
   const film=()=>{try{return GO()?GO().cfg().cams.some(c=>c.fmt==='Film'):false}catch(x){return false}};
   const digital=()=>{try{return GO()?GO().cfg().cams.some(c=>c.fmt!=='Film'):true}catch(x){return true}};
+  const COLS=12,MINW=3,GAP=10,QIN=0.25,PGW=8.5*96,LIM=(11-0.4-0.4-0.34)*96-3;
+  const Wd=(c,k)=>{const w=+((c.sz||{})[k]||{}).w;return w>=MINW&&w<COLS?w:COLS};
+  const Hq=(c,k)=>{const h=+((c.sz||{})[k]||{}).h;return h>0?h:0};
+  const wcss=w=>w<COLS?`calc(${w} / ${COLS} * (100% + ${GAP}px) - ${GAP}px)`:'100%';
+  const visible=(side,Y,c)=>(side==='front'?FRONT:BACK).map(x=>x[0]).filter(k=>!c.hide[k]&&relevant(Y.d,k,Y));
+  function pack(ks,c){const rows=[];let cur=[],sum=0;for(const k of ks){const w=Wd(c,k);if(cur.length&&sum+w>COLS){rows.push(cur);cur=[];sum=0}cur.push(k);sum+=w}if(cur.length)rows.push(cur);return rows}
 
-  let day=null,side='front',menu=false;
+  let day=null,side='front',stepOpen=null;
+  const mem=()=>{try{const o=JSON.parse(localStorage.getItem('g.dpr')||'{}');const h=H();return (h&&o[h.id])||{}}catch(x){return {}}};
+  const keep=()=>{try{const h=H();if(!h)return;const o=JSON.parse(localStorage.getItem('g.dpr')||'{}');o[h.id]={day,side};localStorage.setItem('g.dpr',JSON.stringify(o))}catch(x){}};
   function X(d){const o=rec(d);const m=M(d);const f=F(d);return {d,o,m,f,tm:times(d,o,m,f),pr:progress(d)}}
+  const theme=()=>{const t=lay().theme||'';return /^#[0-9a-f]{6}$/i.test(t)?t:'#bd5103'};
 
-  // ---------- fields
-  const tf=(k,x,fn,lab)=>{const w=!x.typed;const v=x.v;const sug=x.sug!=null&&(v==null||Math.round(x.sug)!==Math.round(v))?x.sug:null;
-    return `<span class="dp-tf"><input class="${w?'w':''}" data-k="${e(k)}" ${dis()} value="${e(clk(v))}" aria-label="${e(lab)}" title="${w?'Planned time. Type over it to record what happened.':'Recorded'}" onchange="${fn}">${sug!=null&&canEdit()?`<button class="dp-sg" title="On-Set Paperwork suggests this" onclick="${fn.replace('this.value',a(clk(sug)))}">Paperwork ${e(clk(sug))}</button>`:''}</span>`};
-  const inp=(k,v,fn,o)=>{o=o||{};return `<input data-k="${e(k)}" class="${o.cls||''}" ${dis()} value="${e(v??'')}" ${o.ph?`placeholder="${e(o.ph)}"`:''} aria-label="${e(o.label||k)}" onchange="${fn}">`};
-  const sec=(k,t,body,extra)=>hidden(k)?'':`<section class="dp-sec" data-s="${k}"><div class="dp-sh"><h3>${t}</h3>${extra||''}<button class="dp-col" ${dis()} title="Collapse ${e(t)} on this production's DPR" onclick="GroveDPR.hide('${k}')">Collapse</button></div>${body}</section>`;
+  // ---------- fields: typed into on the sheet; the same sheet prints as plain text
+  const tf=(ed,k,x,fn,lab)=>{const v=x.v;if(!ed)return e(clk(v))||'—';const w=!x.typed;const sug=x.sug!=null&&(v==null||Math.round(x.sug)!==Math.round(v))?x.sug:null;
+    return `<input class="dqf${w?' dqw':''}" data-k="${e(k)}" ${dis()} value="${e(clk(v))}" aria-label="${e(lab)}" onchange="${fn}">${sug!=null&&canEdit()?`<button class="dq-sg" onclick="${fn.replace('this.value',a(clk(sug)))}">Paperwork ${e(clk(sug))}</button>`:''}`};
+  const inp=(ed,k,v,fn,o)=>{o=o||{};if(!ed)return e(v??'');return `<input class="dqf${o.w?' dqw':''}" data-k="${e(k)}" ${o.dis!=null?o.dis:dis()} value="${e(v??'')}" ${o.ph?`placeholder="${e(o.ph)}"`:''} aria-label="${e(o.label||k)}" onchange="${fn}">`};
+  const area=(ed,k,v,fn,o)=>{o=o||{};if(!ed)return `<div class="dqx">${e(v)}</div>`;return `<textarea class="dqf dqx${o.w?' dqw':''}" data-k="${e(k)}" rows="1" ${dis()} aria-label="${e(o.label||k)}" oninput="GroveDPR.grow(this)" onchange="${fn}">${e(v)}</textarea>`};
+  const kv=(n,cells)=>`<div class="dqk" style="grid-template-columns:repeat(${n},1fr)">${cells.map(([l,v])=>`<div><b class="dqkl">${l?e(l):'&nbsp;'}</b>${v}</div>`).join('')}</div>`;
+  const tbl=(heads,rows,cls)=>`<table class="dqt${cls?' '+cls:''}"><thead><tr>${heads.map(h=>`<th scope="col"${h[1]?` style="width:${h[1]}"`:''}>${e(h[0])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 
-  // ---------- the page
-  function frontHTML(Y){const {d,o,m,tm,pr}=Y;let h='<div class="dp-g2">';const T=tm.T;
-    h+=sec('times','Recorded Times',`<table class="dp-t dp-kv"><tbody>${TIMES.map(([k,l])=>`<tr><td>${e(l)}</td><td>${tf('t:'+k,T[k],`GroveDPR.t('${k}',this.value)`,l)}</td></tr>`).join('')}
-      <tr class="dp-tot"><td>Total day</td><td><b>${e(dur(tm.total))}</b></td></tr><tr class="dp-tot"><td>Overtime</td><td><b class="${tm.ot?'dp-o':''}">${tm.ot?e(dur(tm.ot)):'None'}</b></td></tr></tbody></table>
-      <p class="dp-fine">Dashed times are the plan. Type over them with what happened; your times are the record.</p>`);
-    const p=pr;const A=p.A;
-    h+=sec('prog','Script Progress',`<table class="dp-t"><thead><tr><th></th><th>Scenes</th><th>Pages</th></tr></thead><tbody>${[['Script total',p.tot],['Previously shot',p.prev],['Today',p.today],['To date',p.to],['Remaining',p.rem]].map(([l,v])=>`<tr><td><b>${l}</b></td><td>${v.n}</td><td>${pages(v.pg)}</td></tr>`).join('')}</tbody></table>
-      <h4>Today, scene by scene</h4><table class="dp-t"><thead><tr><th style="width:56px">Sc</th><th style="width:300px">Answer</th><th style="width:110px">Pages</th><th>If not shot: why / moved to</th></tr></thead><tbody>${A.rows.map(r=>`<tr><td><b>${e(r.sc)}</b></td>
-        <td><div class="dp-seg ${r.typed?'':'w'}">${['Shot','Part','Not shot','Omitted'].map(s=>`<button class="${r.st===s?'on':''}" ${dis()} onclick="GroveDPR.sc(${a(r.sc)},'st','${s}')">${s}</button>`).join('')}</div>${!r.typed&&r.sug&&r.sug!=='Shot'?`<small class="dp-sgt">Paperwork suggests ${e(r.sug)}</small>`:''}</td>
-        <td>${r.st==='Part'?inp('pg:'+r.sc,r.pgT||r.pgSug!=null?pages(r.pg):'',`GroveDPR.sc(${a(r.sc)},'pg',this.value)`,{cls:r.pgT?'':'w',ph:'e.g. 4/8',label:'Pages shot'}):pages(r.pg)}</td>
-        <td>${r.st==='Not shot'||r.st==='Part'?inp('why:'+r.sc,r.why,`GroveDPR.sc(${a(r.sc)},'why',this.value)`,{label:'Why or moved to',ph:moved(d,r.sc)}):''}</td></tr>`).join('')||`<tr><td colspan="4" class="dp-none">No scenes scheduled on this day.</td></tr>`}</tbody></table>
-      <div class="dp-row"><b>Added</b>${A.add.map(x=>`<span class="dp-chip">Sc ${e(x.sc)} · ${pages(x.pg)}<button ${dis()} aria-label="Remove" onclick="GroveDPR.addDel(${a(x.sc)})">×</button></span>`).join('')}${scPick('add',d)}
-        <b style="margin-left:18px">Retakes</b>${A.re.map(x=>`<span class="dp-chip">Sc ${e(x)}<button ${dis()} aria-label="Remove" onclick="GroveDPR.reDel(${a(x)})">×</button></span>`).join('')}${scPick('re',d)}</div>`);
-    h+='</div>';
-    h+=sec('sched','Scheduled Scenes',`<table class="dp-t"><thead><tr><th>Sc.</th><th>Slug line</th><th>Synopsis</th><th>D/N</th><th>Cast</th><th>Pages</th><th>Shots</th></tr></thead><tbody>${sched(d,m).map(x=>`<tr><td><b>${e(x.sc)}</b></td><td>${e(x.slug)}</td><td>${e(x.syn)}</td><td>${e(x.dn)}</td><td>${e(x.cast.join(', '))}</td><td>${pages(x.e8)}</td><td>${x.shots||''}</td></tr>`).join('')}
-      <tr class="dp-tot"><td colspan="5"><b>Total scheduled</b></td><td><b>${pages(sched(d,m).reduce((s,x)=>s+x.e8,0))}</b></td><td></td></tr></tbody></table>`);
-    if(relevant(d,'cast',Y)){const CF=[['hmu','HMU'],['rep','Report'],['on','On set'],['wrap','Wrap'],['mi','Meal in'],['mo','Meal out'],['leave','Leave loc.']];
-      h+=sec('cast','Cast',`<table class="dp-t dp-tm"><thead><tr><th>#</th><th>Cast</th><th>Character</th><th>Status</th>${CF.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${castRows(Y).map(x=>`<tr><td>${e(x.no)}</td><td><b>${e(x.name)}</b></td><td>${e(x.ch)}</td><td>${e(x.status)}</td>${CF.map(([k,l])=>`<td>${tf('c:'+x.key+':'+k,x.T[k],`GroveDPR.cast(${a(x.key)},'${k}',this.value)`,l)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="dp-fine">SW Start/Work · W Work · WF Work/Finish · H Hold</p>`)}
-    const CR=crewRows(Y);
-    h+=sec('crew','Crew',CR.length?`<table class="dp-t dp-tm"><thead><tr><th>#</th><th>Department</th><th>Title</th><th>Name</th><th>In</th><th>Out</th><th>Notes</th></tr></thead><tbody>${CR.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.dept)}</td><td>${e(x.title)}</td><td><b>${e(x.name)}</b></td><td>${tf('w:'+x.id+':in',x.T.in,`GroveDPR.crew(${a(x.id)},'in',this.value)`,'In')}</td><td>${tf('w:'+x.id+':out',x.T.out,`GroveDPR.crew(${a(x.id)},'out',this.value)`,'Out')}</td><td>${inp('w:'+x.id+':n',x.note,`GroveDPR.crew(${a(x.id)},'note',this.value)`,{label:'Notes'})}</td></tr>`).join('')}
-      <tr class="dp-tot"><td colspan="6"><b>Total crew (unique names)</b></td><td><b>${new Set(CR.map(x=>x.name)).size}</b></td></tr></tbody></table>`:`<div class="dp-none">No crew working this day. Add crew in People.</div>`);
-    return h}
+  // ---------- the sheet (canvas mocks 32 front / 33 back)
+  function headHTML(Y,ed){const {d,o,m}=Y;const L=lay();const ks=days();const prods=crewBy(m,/producer/i),ad=crewBy(m,/^1st\s*ad$|first assistant director/i),dir=crewBy(m,/^director$/i);
+    const wx=cs(d);const w=o.weather!=null?o.weather:[wx.weather,wx.hi||wx.lo?`${wx.hi||''}° / ${wx.lo||''}°`:''].filter(Boolean).join(' · ');
+    const dates=ks.map(k=>DAYS[k]&&DAYS[k].date).filter(Boolean);
+    return `<div class="dq-hd sqkeep"><div><div class="dq-co">${e([L.company,L.program].filter(x=>String(x||'').trim()).join(' | '))}</div><div class="dq-ti">${e(PROD.title||'')}</div><div class="dq-dp">DAILY PRODUCTION REPORT</div>
+      <div class="dq-pr"><b>PRODUCERS</b>&nbsp; ${e(prods.join(', '))}<br><b>1ST AD</b>&nbsp; ${e(ad.join(', '))}</div></div>
+      <div class="dq-bx"><div><b>DAY</b> Day ${d} of ${ks.length}</div><div><b>SHOOT DATE</b> ${e((DAYS[d]||{}).date||'')}</div><div><b>START</b> ${e(dates[0]||'')} · <b>END</b> ${e(dates.at(-1)||'')}</div><div><b>DIRECTOR</b> ${e(dir.join(', '))}</div>
+        <div class="dq-wx"><b>WEATHER</b> ${inp(ed,'wx',w,"GroveDPR.set('weather',this.value)",{w:o.weather==null,label:'Weather'})}</div></div></div>`}
+  function sections(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
+    if(sd==='front'){
+      if(on('times'))S_('times','Recorded Times',kv(6,TIMES.map(([k,l])=>[l,tf(ed,'t:'+k,T[k],`GroveDPR.t('${k}',this.value)`,l)]).concat([['Total day',e(dur(tm.total))||'—'],['Overtime',tm.ot?e(dur(tm.ot)):'—']])));
+      if(on('prog')){const A=pr.A;const ls=st=>A.rows.filter(r=>r.st===st).map(r=>r.sc+(r.why?' ('+r.why+')':'')).join(', ')||'—';const part=A.rows.filter(r=>r.st==='Part').map(r=>`${r.sc} (${pages(r.pg)}${r.why?', '+r.why:''})`).join(', ');
+        const sp=[['Shot',ls('Shot')]].concat(part?[['Part',part]]:[],[['Not shot',ls('Not shot')],['Added',A.add.map(x=>x.sc).join(', ')||'—'],['Retakes',A.re.join(', ')||'—'],['Omitted',ls('Omitted')]]);
+        S_('prog','Script Progress',`<div class="dq-two">${tbl([[''],['Scenes'],['Pages']],[['Script total',pr.tot],['Previously shot',pr.prev],['Today',pr.today],['To date',pr.to],['Remaining',pr.rem]].map(([l,v])=>`<tr><td class="dqu">${l}</td><td>${v.n}</td><td>${pages(v.pg)}</td></tr>`).join(''))}
+          ${tbl([['Specifics','28%'],['']],sp.map(([l,v])=>`<tr><td class="dqu">${l}</td><td>${e(v)}</td></tr>`).join(''))}</div>`,ed&&canEdit()?`<button class="dq-ws" onclick="GroveDPR.wsOpen()">What was shot</button>`:'')}
+      if(on('sched')){const SS=sched(d,m);S_('sched','Scheduled Scenes',tbl([['Sc.'],['Slug line'],['Synopsis'],['D/N'],['Cast'],['Pages'],['Shots']],SS.map(x=>`<tr><td>${e(x.sc)}</td><td>${e(x.slug)}</td><td>${e(x.syn)}</td><td>${e(x.dn)}</td><td>${e(x.cast.join(', '))}</td><td>${pages(x.e8)}</td><td>${x.shots||''}</td></tr>`).join('')+`<tr class="dqs"><td colspan="5">TOTAL SCHEDULED</td><td>${pages(SS.reduce((s,x)=>s+x.e8,0))}</td><td></td></tr>`))}
+      if(on('cast')){const CF=[['hmu','HMU'],['rep','Report'],['on','On set'],['wrap','Wrap'],['mi','Meal in'],['mo','Meal out'],['leave','Leave loc.']];
+        S_('cast','Cast',tbl([['#'],['Cast'],['Character'],['Status']].concat(CF.map(x=>[x[1],'9.5%'])),castRows(Y).map(x=>`<tr><td>${e(x.no)}</td><td>${e(x.name)}</td><td>${e(x.ch)}</td><td>${e(x.status)}</td>${CF.map(([k,l])=>`<td>${tf(ed,'c:'+x.key+':'+k,x.T[k],`GroveDPR.cast(${a(x.key)},'${k}',this.value)`,l)}</td>`).join('')}</tr>`).join('')),'SW Start/Work · W Work · WF Work/Finish · H Hold')}
+      if(on('crew')){const CR=crewRows(Y);S_('crew','Crew',tbl([['#','4%'],['Department'],['Title'],['Name'],['In','10%'],['Out','10%'],['Notes','22%']],CR.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.dept)}</td><td>${e(x.title)}</td><td>${e(x.name)}</td><td>${tf(ed,'w:'+x.id+':in',x.T.in,`GroveDPR.crew(${a(x.id)},'in',this.value)`,'In')}</td><td>${tf(ed,'w:'+x.id+':out',x.T.out,`GroveDPR.crew(${a(x.id)},'out',this.value)`,'Out')}</td><td>${inp(ed,'w:'+x.id+':n',x.note,`GroveDPR.crew(${a(x.id)},'note',this.value)`,{label:'Notes'})}</td></tr>`).join('')+`<tr class="dqs"><td colspan="3">TOTAL CREW (UNIQUE NAMES)</td><td>${new Set(CR.map(x=>x.name)).size}</td><td colspan="3"></td></tr>`))}
+      return out}
+    if(on('notes'))S_('notes','Notes / Explanations',area(ed,'notes',o.notes,"GroveDPR.set('notes',this.value)",{label:'Notes and explanations'}));
+    if(on('ot')){const R=o.ot||[{who:'Full crew',amt:tm.ot,why:''}];const typed=!!o.ot;
+      S_('ot','Overtime',tbl([['Who'],['How much','22%'],['Reason']].concat(ed?[['','4%']]:[]),R.map((r,i)=>`<tr><td>${inp(ed,'ot'+i+':w',r.who,`GroveDPR.ot(${i},'who',this.value)`,{w:!typed,label:'Who'})}</td><td>${inp(ed,'ot'+i+':a',dur(r.amt),`GroveDPR.ot(${i},'amt',this.value)`,{w:!typed,label:'How much'})}</td><td>${inp(ed,'ot'+i+':r',r.why,`GroveDPR.ot(${i},'why',this.value)`,{label:'Reason'})}</td>${ed?`<td class="dqd">${typed&&canEdit()?`<button aria-label="Remove" onclick="GroveDPR.otDel(${i})">×</button>`:''}</td>`:''}</tr>`).join(''))+(ed&&canEdit()?`<div class="dq-add"><button onclick="GroveDPR.otAdd()">+ Row</button></div>`:''))}
+    if(on('media')){const R=mediaRows(Y);const t=R.today;const fld=(k,v,lab)=>inp(ed,'md:'+k,v,`GroveDPR.media('${k}',this.value)`,{w:!(t.typed[k]!=null&&t.typed[k]!==''),label:lab});let b='';
+      if(digital())b+=tbl([[''],['# of cards used'],['Shot (GB)'],['Backup checked?'],['Drives with']],`<tr><td class="dqu">Previously</td><td>${R.prev.cards}</td><td>${R.prev.gb||''}</td><td>${R.prev.bk}</td><td></td></tr><tr><td class="dqu">Today</td><td>${fld('cards',t.cards,'Cards used today')}</td><td>${fld('gb',t.gb||'','Gigabytes shot today')}</td><td>${fld('bk',t.bk,'Backups checked')}</td><td>${inp(ed,'md:drv',t.drv,`GroveDPR.media('drv',this.value)`,{label:'Drives with'})}</td></tr><tr class="dqs"><td>TO DATE</td><td>${R.to.cards}</td><td>${R.to.gb||''}</td><td>${R.to.bk}</td><td></td></tr>`);
+      if(film())b+=tbl([[''],['Rolls used'],['Footage exposed (ft)']],`<tr><td class="dqu">Previously</td><td>${R.prev.rolls}</td><td>${R.prev.ft}</td></tr><tr><td class="dqu">Today</td><td>${fld('rolls',t.rolls,'Rolls used today')}</td><td>${fld('ft',t.ft,'Feet exposed today')}</td></tr><tr class="dqs"><td>TO DATE</td><td>${R.to.rolls}</td><td>${R.to.ft}</td></tr>`);
+      S_('media','Media Usage',b)}
+    if(on('cl')){const L=cardLog(Y);const nt=L.some(x=>String(x.note||'').trim());
+      S_('cl','Card Log',tbl([['Card / Roll #','16%'],['Footage description'],['Audio notes']].concat(nt?[['Notes']]:[]),L.map(x=>`<tr><td>${e(x.n)}</td><td>${inp(ed,'cl:'+x.n+':d',x.desc,`GroveDPR.cl(${a(x.n)},'desc',this.value)`,{w:!x.descT,label:'Footage description'})}</td><td>${inp(ed,'cl:'+x.n+':a',x.audio,`GroveDPR.cl(${a(x.n)},'audio',this.value)`,{w:!x.audioT,label:'Audio notes'})}</td>${nt?`<td>${inp(ed,'cl:'+x.n+':n',x.note,`GroveDPR.cl(${a(x.n)},'note',this.value)`,{label:'Notes'})}</td>`:''}</tr>`).join('')||`<tr><td>&nbsp;</td><td></td><td></td></tr>`)+(ed&&canEdit()?`<div class="dq-add"><input class="dqf" data-k="cl:new" placeholder="+ Card or roll #" aria-label="New card or roll" onchange="GroveDPR.clAdd(this.value)"></div>`:''))}
+    if(on('eqn')){const sug=(f&&f.loss||[]).map(x=>`${x.item}: ${String(x.kind||'Lost').toLowerCase()}${x.what?' ('+x.what+')':''}`).join('. ');
+      S_('eqn','Equipment / Tech Notes',area(ed,'eqn',o.eqn!=null?o.eqn:sug,"GroveDPR.set('eqn',this.value)",{w:o.eqn==null&&!!sug,label:'Equipment and tech notes'}))}
+    const missCell=(key,v,miss,why,fn,wM,wY)=>ed?`<span class="dq-ms"><select class="dqf${wM?' dqw':''}" data-k="${e(key+':m')}" ${dis()} aria-label="Any releases missing" onchange="${fn('miss')}">${['','No','Yes'].map(s=>`<option ${miss===s?'selected':''}>${s}</option>`).join('')}</select>${inp(ed,key+':y',why,fn('why'),{w:wY,label:'Why'})}</span>`:e(miss==='Yes'?('Yes'+(why?': '+why:'')):miss==='No'?'—':(why||''));
+    if(on('tal')){const L=(m.cast.map(x=>({k:'c'+x.ck,name:x.name,role:x.ch||'Cast'}))).concat(m.dps.map(x=>({k:'d'+x.role,name:x.name,role:`Day Player · ${x.role}`})));
+      S_('tal','Talent Releases Log',tbl([['Log #','11%'],['Name'],["Where it's filed"],['Role'],['Any releases missing? Why?','30%']],L.map(x=>{const v=o.tal[x.k]||{};const fn=k=>`GroveDPR.tal(${a(x.k)},'${k}',this.value)`;
+        return `<tr><td>${inp(ed,'tl:'+x.k+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.name||'Not cast yet')}</td><td>${inp(ed,'tl:'+x.k+':w',v.where,fn('where'),{label:'Where it is filed'})}</td><td>${e(x.role)}</td><td>${missCell('tl:'+x.k,v,v.miss||'',v.why||'',fn)}</td></tr>`}).join('')))}
+    if(on('lr'))S_('lr','Locations & Releases Log',tbl([['Log #','11%'],['Location'],['Owner name'],['Scenes'],['Any releases missing? Why?','30%']],m.locs.map(x=>{const v=o.lr[x.n]||{};const lo=LOCS[x.n]||{};const sugM=lo.rel==='Signed'?'No':lo.rel?'Yes':'';const miss=v.miss!=null?v.miss:sugM;const why=v.why!=null?v.why:(lo.rel&&lo.rel!=='Signed'?'Release '+lo.rel.toLowerCase():'');const fn=k=>`GroveDPR.lr(${a(x.n)},'${k}',this.value)`;
+      return `<tr><td>${inp(ed,'lr:'+x.n+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.n)}</td><td>${inp(ed,'lr:'+x.n+':o',v.owner!=null?v.owner:(lo.contact||''),fn('owner'),{w:v.owner==null,label:'Owner name'})}</td><td>${e(x.scs.join(', '))}</td><td>${missCell('lr:'+x.n,v,miss,why,fn,v.miss==null,v.why==null)}</td></tr>`}).join('')));
+    if(on('pay')){const p=pay(d);const can=pcCan('e');const di=can?'':'disabled';const tot=p.rows.reduce((s,r)=>s+(+r.amt||0),0);
+      S_('pay','Payments',tbl([['To whom'],['For what'],['Amount','16%'],['Rcpt #','14%']].concat(ed?[['','4%']]:[]),p.rows.map((r,i)=>{const fn=k=>`GroveDPR.pay(${i},'${k}',this.value)`;
+        return `<tr><td>${inp(ed,'py'+i+':t',r.to,fn('to'),{dis:di,label:'To whom'})}</td><td>${inp(ed,'py'+i+':w',r.what,fn('what'),{dis:di,label:'For what'})}</td><td>${ed?inp(ed,'py'+i+':a',r.amt,fn('amt'),{dis:di,ph:'$',label:'Amount'}):e(r.amt?money(r.amt):'')}</td><td>${inp(ed,'py'+i+':r',r.rc,fn('rc'),{dis:di,label:'Receipt number'})}</td>${ed?`<td class="dqd">${can?`<button aria-label="Remove" onclick="GroveDPR.payDel(${i})">×</button>`:''}</td>`:''}</tr>`}).join('')+(!ed&&!p.rows.length?'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>':'')+`<tr class="dqs"><td colspan="2">TOTAL PAID TODAY</td><td>${money(tot)}</td><td${ed?' colspan="2"':''}></td></tr>`)+(ed&&can?`<div class="dq-add"><button onclick="GroveDPR.payAdd()">+ Payment</button></div>`:''))}
+    if(on('meals')){const ml=o.meals||{};const cat=(m&&m.places&&m.places.Catering&&m.places.Catering.op)?(m.places.Catering.op.name||''):'';const crewN=m?m.crew.filter(x=>!x.off).length+m.cast.length+m.dps.length:0;
+      const mv=(k,lab,sug)=>inp(ed,'ml:'+k,ml[k]!=null?ml[k]:(sug||''),`GroveDPR.meal('${k}',this.value)`,{w:ml[k]==null&&!!sug,label:lab});const rng=(x,y)=>x.v!=null?e(clk(x.v))+' – '+e(clk(y.v)):'—';
+      S_('meals','Meals / Catering',kv(2,[['First meal',rng(T.m1i,T.m1o)],['Meals ordered',mv('ord','Meals ordered',crewN||'')],['Second meal / break',rng(T.m2i,T.m2o)],['Plate count',mv('plates','Plate count')],['Substantials',mv('subs','Substantials')],['Caterer',mv('cat','Caterer',cat)]]))}
+    if(on('final'))S_('final','Final Comments',area(ed,'final',o.final,"GroveDPR.set('final',this.value)",{label:'Final comments'}));
+    if(on('appr')){const ad=o.appr?new Date(o.appr).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+      S_('appr','Approval',kv(3,[['Producer',e(crewBy(m,/producer/i).join(', '))],['Date',ad],['Director',e(crewBy(m,/^director$/i).join(', '))],['1st AD',e(crewBy(m,/^1st\s*ad$|first assistant director/i).join(', '))],['Date',''],['','']])+(ed?`<label class="dq-ap"><input type="checkbox" data-k="appr" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved</label>`:''))}
+    return out}
+  function rowsHTML(sd,Y,ed){const c=cfg();const secs=sections(sd,Y,ed);const by={};secs.forEach(s=>by[s.k]=s);const rz=ed&&canEdit();
+    return pack(secs.map(s=>s.k),c).map(r=>`<div class="dq-row${r.length>1?' sqkeep':''}">${r.map(k=>{const s=by[k];const w=Wd(c,k),q=Hq(c,k);
+      return `<div class="dq-cell${q?' sz':''}" data-s="${k}" style="width:${wcss(w)};${q?`min-height:${q*QIN}in`:''}"><h3 class="dqh"><i>${e(s.t)}</i>${s.x?`<span>${s.x}</span>`:''}${rz?`<button class="dq-col" onclick="GroveDPR.hide('${k}')">Collapse</button>`:''}</h3><div class="dq-b">${s.body}</div>${rz?'<i class="rz rz-r" aria-hidden="true"></i><i class="rz rz-b" aria-hidden="true"></i>':''}</div>`}).join('')}</div>`).join('')}
+  const sheetHTML=(sd,Y,ed)=>`<div class="dpp" style="--th:${theme()}">${sd==='front'?headHTML(Y,ed):''}${rowsHTML(sd,Y,ed)}</div>`;
   function moved(d,sc){for(const k of days()){if(k===d)continue;const m=M(k);if(m&&m.scenes.some(r=>String(r.sc)===String(sc)))return `e.g. moved to Day ${k}`}return 'Why'}
-  function scPick(kind,d){if(!canEdit())return '';const have=new Set(sched(d).map(x=>x.sc));const o=rec(d);const used=kind==='add'?o.add.map(x=>String(x.sc)):o.re.map(String);
-    const L=Object.keys(S).filter(k=>(kind==='re'||!have.has(k))&&!used.includes(k)).sort((x,y)=>(typeof scCmp==='function'?scCmp(x,y):String(x).localeCompare(String(y),undefined,{numeric:true})));
-    return `<select class="dp-pick" onchange="GroveDPR.${kind}(this.value)" aria-label="${kind==='add'?'Add a scene shot today':'Add a retake'}"><option value="">+ Scene</option>${L.map(k=>`<option>${e(k)}</option>`).join('')}</select>`}
   function castRows(Y){const {o,m}=Y;if(!m)return [];const mi=planned(Y.d,m).m1i,mo=planned(Y.d,m).m1o;const L=[];
     const T=(key,k,plan)=>{const v=(o.cast[key]||{})[k];return {v:v!==undefined?v:plan,typed:v!==undefined,plan}};
     const eatsAt=(x)=>mi!=null&&x.first<=mi&&x.last>=mo;
@@ -144,158 +209,194 @@
     for(const n of Object.keys(o.cl))if(!seen.has(n)){const x=o.cl[n];L.push({n,desc:x.desc||'',descT:true,audio:x.audio||'',audioT:true,note:x.note||''})}
     return L}
 
-  function backHTML(Y){const {d,o,m,f,tm}=Y;let h='';
-    h+=sec('notes','Notes / Explanations',`<textarea class="dp-ta" data-k="notes" ${dis()} placeholder="Safety meeting, delays and why, anything the reader needs to know" onchange="GroveDPR.set('notes',this.value)">${e(o.notes)}</textarea>`);
-    if(relevant(d,'ot',Y)){const R=o.ot||[{who:'Full crew',amt:tm.ot,why:''}];const typed=!!o.ot;
-      h+=sec('ot','Overtime',`<table class="dp-t"><thead><tr><th>Who</th><th style="width:150px">How much</th><th>Reason</th><th style="width:26px"></th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${inp('ot'+i+':w',r.who,`GroveDPR.ot(${i},'who',this.value)`,{cls:typed?'':'w',label:'Who'})}</td><td>${inp('ot'+i+':a',dur(r.amt),`GroveDPR.ot(${i},'amt',this.value)`,{cls:typed?'':'w',label:'How much',ph:'e.g. 55 min'})}</td><td>${inp('ot'+i+':r',r.why,`GroveDPR.ot(${i},'why',this.value)`,{label:'Reason'})}</td><td class="dp-x">${typed&&canEdit()?`<button aria-label="Remove" onclick="GroveDPR.otDel(${i})">×</button>`:''}</td></tr>`).join('')}</tbody></table><div class="dp-row"><button class="dp-b" ${dis()} onclick="GroveDPR.otAdd()">+ Row</button></div>`,'<span class="dp-fine">only when there was overtime</span>')}
-    {const R=mediaRows(Y);const t=R.today;const fld=(k,v,sug,lab)=>inp('md:'+k,v,`GroveDPR.media('${k}',this.value)`,{cls:t.typed[k]!=null&&t.typed[k]!==''?'':'w',label:lab})+(t.typed[k]!=null&&t.typed[k]!==''&&+t.typed[k]!==+sug&&sug?`<small class="dp-sgt">Paperwork ${e(sug)}</small>`:'');
-      let b='';if(digital())b+=`<table class="dp-t"><thead><tr><th></th><th># of cards used</th><th>Shot (GB)</th><th>Backup checked?</th><th>Drives with</th></tr></thead><tbody>
-        <tr><td><b>Previously</b></td><td>${R.prev.cards}</td><td>${R.prev.gb||''}</td><td>${R.prev.bk}</td><td></td></tr>
-        <tr><td><b>Today</b></td><td>${fld('cards',t.cards,t.sug.cards,'Cards used today')}</td><td>${fld('gb',t.gb||'',t.sug.gb,'Gigabytes shot today')}</td><td>${fld('bk',t.bk,t.sug.bk,'Backups checked')}</td><td>${inp('md:drv',t.drv,`GroveDPR.media('drv',this.value)`,{label:'Drives with'})}</td></tr>
-        <tr class="dp-tot"><td><b>To date</b></td><td><b>${R.to.cards}</b></td><td><b>${R.to.gb||''}</b></td><td><b>${R.to.bk}</b></td><td></td></tr></tbody></table>`;
-      if(film())b+=`<table class="dp-t"><thead><tr><th></th><th>Rolls used</th><th>Footage exposed (ft)</th></tr></thead><tbody><tr><td><b>Previously</b></td><td>${R.prev.rolls}</td><td>${R.prev.ft}</td></tr><tr><td><b>Today</b></td><td>${fld('rolls',t.rolls,t.sug.rolls,'Rolls used today')}</td><td>${fld('ft',t.ft,t.sug.ft,'Feet exposed today')}</td></tr><tr class="dp-tot"><td><b>To date</b></td><td><b>${R.to.rolls}</b></td><td><b>${R.to.ft}</b></td></tr></tbody></table>`;
-      h+=sec('media','Media Usage',b+`<p class="dp-fine">Dashed numbers come from the Camera Reports' Cards / Rolls &amp; Lab boxes. Type over them to hold your own.</p>`)}
-    {const L=cardLog(Y);h+=sec('cl','Card Log',`<table class="dp-t"><thead><tr><th style="width:120px">Card / Roll #</th><th>Footage description</th><th>Audio</th><th>Notes</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${e(x.n)}</b></td><td>${inp('cl:'+x.n+':d',x.desc,`GroveDPR.cl(${a(x.n)},'desc',this.value)`,{cls:x.descT?'':'w',label:'Footage description'})}</td><td>${inp('cl:'+x.n+':a',x.audio,`GroveDPR.cl(${a(x.n)},'audio',this.value)`,{cls:x.audioT?'':'w',label:'Audio'})}</td><td>${inp('cl:'+x.n+':n',x.note,`GroveDPR.cl(${a(x.n)},'note',this.value)`,{label:'Notes'})}</td></tr>`).join('')||`<tr><td colspan="4" class="dp-none">No cards or rolls logged yet. They come from the Camera Reports, or add one here.</td></tr>`}</tbody></table>${canEdit()?`<div class="dp-row"><input class="dp-new" placeholder="Card or roll #" aria-label="New card or roll" onchange="GroveDPR.clAdd(this.value)"></div>`:''}`)}
-    {const sug=(f&&f.loss||[]).map(x=>`${x.item}: ${String(x.kind||'Lost').toLowerCase()}${x.what?' ('+x.what+')':''}`).join('. ');const v=o.eqn!=null?o.eqn:sug;
-      h+=sec('eqn','Equipment / Tech Notes',`<textarea class="dp-ta ${o.eqn!=null?'':'w'}" data-k="eqn" ${dis()} placeholder="Missing or damaged gear, tech problems" onchange="GroveDPR.set('eqn',this.value)">${e(v)}</textarea>${o.eqn==null&&sug?'<p class="dp-fine">Dashed: from the Equipment Checklist\'s Loss &amp; Damage.</p>':''}`)}
-    if(relevant(d,'tal',Y)){const L=(m.cast.map(x=>({k:'c'+x.ck,name:x.name,role:x.ch||'Cast'}))).concat(m.dps.map(x=>({k:'d'+x.role,name:x.name,role:`Day Player · ${x.role}`})));
-      h+=sec('tal','Talent Releases Log',`<table class="dp-t"><thead><tr><th style="width:90px">Log #</th><th>Name</th><th>Where it's filed</th><th>Role</th><th style="width:130px">Any releases missing?</th><th>Why?</th></tr></thead><tbody>${L.map(x=>{const v=o.tal[x.k]||{};const fn=k=>`GroveDPR.tal(${a(x.k)},'${k}',this.value)`;
-        return `<tr><td>${inp('tl:'+x.k+':l',v.log,fn('log'),{label:'Log number'})}</td><td><b>${e(x.name||'Not cast yet')}</b></td><td>${inp('tl:'+x.k+':w',v.where,fn('where'),{label:'Where it is filed'})}</td><td>${e(x.role)}</td><td><select ${dis()} onchange="${fn('miss')}">${['','No','Yes'].map(s=>`<option ${v.miss===s?'selected':''}>${s}</option>`).join('')}</select></td><td>${inp('tl:'+x.k+':y',v.why,fn('why'),{label:'Why'})}</td></tr>`}).join('')}</tbody></table>`)}
-    if(relevant(d,'lr',Y)){h+=sec('lr','Locations & Releases Log',`<table class="dp-t"><thead><tr><th style="width:90px">Log #</th><th>Location</th><th>Owner name</th><th>Scenes</th><th style="width:130px">Any releases missing?</th><th>Why?</th></tr></thead><tbody>${m.locs.map(x=>{const v=o.lr[x.n]||{};const lo=LOCS[x.n]||{};const sugM=lo.rel==='Signed'?'No':lo.rel?'Yes':'';const miss=v.miss!=null?v.miss:sugM;const fn=k=>`GroveDPR.lr(${a(x.n)},'${k}',this.value)`;
-      return `<tr><td>${inp('lr:'+x.n+':l',v.log,fn('log'),{label:'Log number'})}</td><td><b>${e(x.n)}</b></td><td>${inp('lr:'+x.n+':o',v.owner!=null?v.owner:(lo.contact||''),fn('owner'),{cls:v.owner!=null?'':'w',label:'Owner name'})}</td><td>${e(x.scs.join(', '))}</td><td><select class="${v.miss!=null?'':'w'}" ${dis()} onchange="${fn('miss')}">${['','No','Yes'].map(s=>`<option ${miss===s?'selected':''}>${s}</option>`).join('')}</select></td><td>${inp('lr:'+x.n+':y',v.why!=null?v.why:(lo.rel&&lo.rel!=='Signed'?'Release '+lo.rel.toLowerCase():''),fn('why'),{cls:v.why!=null?'':'w',label:'Why'})}</td></tr>`}).join('')}</tbody></table>`)}
-    if(relevant(d,'pay',Y)){const p=pay(d);const ed=pcCan('e');const tot=p.rows.reduce((s,r)=>s+(+r.amt||0),0);
-      h+=sec('pay','Payments',`<table class="dp-t"><thead><tr><th>To whom</th><th>For what</th><th style="width:130px">Amount</th><th style="width:110px">Rcpt #</th><th style="width:26px"></th></tr></thead><tbody>${p.rows.map((r,i)=>{const fn=k=>`GroveDPR.pay(${i},'${k}',this.value)`;const di=ed?'':'disabled';
-        return `<tr><td><input ${di} data-k="py${i}:t" value="${e(r.to)}" aria-label="To whom" onchange="${fn('to')}"></td><td><input ${di} data-k="py${i}:w" value="${e(r.what)}" aria-label="For what" onchange="${fn('what')}"></td><td><input ${di} data-k="py${i}:a" value="${e(r.amt)}" placeholder="$" aria-label="Amount" onchange="${fn('amt')}"></td><td><input ${di} data-k="py${i}:r" value="${e(r.rc)}" aria-label="Receipt number" onchange="${fn('rc')}"></td><td class="dp-x">${ed?`<button aria-label="Remove" onclick="GroveDPR.payDel(${i})">×</button>`:''}</td></tr>`}).join('')}
-        <tr class="dp-tot"><td colspan="2"><b>Total paid today</b></td><td><b>${money(tot)}</b></td><td colspan="2"></td></tr></tbody></table><div class="dp-row"><button class="dp-b" ${ed?'':'disabled'} onclick="GroveDPR.payAdd()">+ Payment</button></div>`,'<span class="dp-fine">kept for Budget &amp; Books expenses</span>')}
-    {const T=tm.T;const ml=o.meals||{};const cat=(m&&m.places&&m.places.Catering&&m.places.Catering.op)?(m.places.Catering.op.name||''):'';const mv=(k,lab,sug)=>inp('ml:'+k,ml[k]!=null?ml[k]:(sug||''),`GroveDPR.meal('${k}',this.value)`,{cls:ml[k]!=null?'':'w',label:lab});
-      const crewN=m?m.crew.filter(x=>!x.off).length+m.cast.length+m.dps.length:0;
-      h+=sec('meals','Meals / Catering',`<table class="dp-t dp-kv"><tbody><tr><td>First meal</td><td>${T.m1i.v!=null?e(clk(T.m1i.v))+' – '+e(clk(T.m1o.v)):'—'}</td><td>Meals ordered</td><td>${mv('ord','Meals ordered',crewN||'')}</td></tr>
-        <tr><td>Second meal / break</td><td>${T.m2i.v!=null?e(clk(T.m2i.v))+' – '+e(clk(T.m2o.v)):'—'}</td><td>Plate count</td><td>${mv('plates','Plate count')}</td></tr><tr><td>Substantials</td><td>${mv('subs','Substantials')}</td><td>Caterer</td><td>${mv('cat','Caterer',cat)}</td></tr></tbody></table>`)}
-    h+=sec('final','Final Comments',`<textarea class="dp-ta" data-k="final" ${dis()} onchange="GroveDPR.set('final',this.value)">${e(o.final)}</textarea>`);
-    h+=sec('appr','Approval',`<table class="dp-t dp-kv"><tbody><tr><td>Producer</td><td>${e(crewBy(m,/producer/i).join(', '))}</td><td>Date</td><td></td></tr><tr><td>Director</td><td>${e(crewBy(m,/^director$/i).join(', '))}</td><td></td><td></td></tr><tr><td>1st AD</td><td>${e(crewBy(m,/^1st\s*ad$|first assistant director/i).join(', '))}</td><td>Date</td><td></td></tr></tbody></table><div class="dp-row" style="display:flex;gap:10px;align-items:center"><label style="display:flex;gap:6px;align-items:center;font-weight:900"><input type="checkbox" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved</label>${o.appr?`<span class="dp-fine">${e(new Date(o.appr).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}</span>`:''}<span class="dp-fine">Signed on paper.</span></div>`);
-    return h}
 
-  function pageHTML(){const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet. Build the Schedule first.</div>`;
-    if(!ks.includes(day)){const done=ks.filter(k=>{const h=H();return h&&h.get('dpr~'+k)});day=done.length?done.at(-1):ks[0]}
-    const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);
+  // ---------- the "what was shot" step
+  function pick(kind,d,Mo){const have=new Set(sched(d).map(x=>x.sc));const used=kind==='add'?Mo.add.map(x=>x.sc):Mo.re;
+    const L=Object.keys(S).filter(k=>(kind==='re'||!have.has(k))&&!used.includes(k)).sort((x,y)=>(typeof scCmp==='function'?scCmp(x,y):String(x).localeCompare(String(y),undefined,{numeric:true})));
+    return `<select class="dp-pick" data-k="ws:${kind}" onchange="GroveDPR.${kind==='add'?'wsAdd':'wsRe'}(this.value)" aria-label="${kind==='add'?'Add a scene shot today':'Add a retake'}"><option value="">+ Scene</option>${L.map(k=>`<option>${e(k)}</option>`).join('')}</select>`}
+  function stepHTML(Y){const d=Y.d;const Mo=stepModel(d,Y.o);const must=past(d)&&!confirmed(Y.o);const dt=DAYS[d]||{};
+    const seg=(cur,opts,fn,lg)=>`<div class="dp-seg">${opts.map(s=>`<button class="${cur===s?'on':''}" onclick="${fn(s)}">${s}</button>`).join('')}</div>${lg?`<button class="dw-lg" onclick="${fn(lg,1)}">Log: ${e(lg)}</button>`:''}`;
+    const body=Mo.rows.map(r=>{const scA=a(r.sc);
+      let h=`<tr class="dw-sc"><td><b>Sc ${e(r.sc)}</b> ${e(r.slug)}</td><td>${seg(r.st,['Shot','Part','Not shot','Omitted'],(s,l)=>l?`GroveDPR.wsTake('sc',${scA})`:`GroveDPR.wsSc(${scA},'${s}')`,r.lg?r.lg.st:null)}</td>
+        <td>${r.st==='Part'?`<input data-k="ws:pg:${e(r.sc)}" value="${r.pgT?e(pages(r.pg)):''}" placeholder="of ${e(pages(r.e8))}" aria-label="Pages shot" onchange="GroveDPR.wsF(${scA},'pg',this.value)">`:e(pages(r.pg))}</td>
+        <td>${r.st==='Not shot'||r.st==='Part'?`<input data-k="ws:why:${e(r.sc)}" value="${e(r.why)}" placeholder="${e(moved(d,r.sc))}" aria-label="Why, or where it moved" onchange="GroveDPR.wsF(${scA},'why',this.value)">`:''}</td></tr>`;
+      h+=r.sh.map(x=>`<tr class="dw-sh"><td><b>${e(String(x.s.sc)+String(x.s.sh))}</b> ${e([typeTxt(x.s),x.s.lens,x.s.act].filter(v=>String(v||'').trim()).join(' · '))}</td><td>${seg(x.v,['Shot','Not shot'],(s,l)=>l?`GroveDPR.wsTake('sh',${a(x.s.id)})`:`GroveDPR.wsSh(${a(x.s.id)},'${s}')`,x.lg)}</td><td></td><td></td></tr>`).join('');
+      return h}).join('')||`<tr><td colspan="4" class="dp-none">No scenes were scheduled on this day.</td></tr>`;
+    return `<div class="dp-top"><div><h1>Day ${d} · What was shot</h1><div class="dp-sub">${e(dt.date||'')}</div></div>
+        <div class="dp-sp">${Mo.hasLog?`<button class="dp-b${Mo.D.log?' k':''}" onclick="GroveDPR.wsLog()">${Mo.D.log?'Hide the continuity log':'Bring in the continuity log'}</button>`:''}${Mo.D.log&&Mo.diff?`<button class="dp-b" onclick="GroveDPR.wsTakeAll()">Take all ${Mo.diff}</button>`:''}${must?'':`<button class="dp-b" onclick="GroveDPR.wsCancel()">Cancel</button>`}<button class="dp-b o" onclick="GroveDPR.wsConfirm()">Confirm</button></div></div>
+      <table class="dp-t dw-t"><thead><tr><th>Scene / shot</th><th style="width:340px">Answer</th><th style="width:110px">Pages</th><th style="width:28%">Why / moved to</th></tr></thead><tbody>${body}</tbody></table>
+      <div class="dw-ft"><div class="dp-row"><b>Added</b>${Mo.add.map(x=>`<span class="dp-chip">Sc ${e(x.sc)} · ${pages(x.pg)}<button aria-label="Remove" onclick="GroveDPR.wsAddDel(${a(x.sc)})">×</button></span>`).join('')}${pick('add',d,Mo)}
+        <b style="margin-left:18px">Retakes</b>${Mo.re.map(x=>`<span class="dp-chip">Sc ${e(x)}<button aria-label="Remove" onclick="GroveDPR.wsReDel(${a(x)})">×</button></span>`).join('')}${pick('re',d,Mo)}</div>
+        <div class="dw-tot"><span>Today</span><b>${plural(Mo.today.n,'scene')} · ${pages(Mo.today.pg)} pages</b></div></div>`}
+
+  // ---------- the page
+  let zoom=1;
+  function pageHTML(){const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet.</div>`;
+    if(!ks.includes(day)){const mm=mem();if(ks.includes(+mm.day)){day=+mm.day;side=mm.side==='back'?'back':'front'}else{const done=ks.filter(k=>{const h=H();return h&&h.get('dpr~'+k)});day=done.length?done.at(-1):ks[0]}}
+    keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();
     const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
-    const wx=cs(day);const w=Y.o.weather!=null?Y.o.weather:[wx.weather,wx.hi||wx.lo?`${wx.hi||''}° / ${wx.lo||''}°`:''].filter(Boolean).join(' · ');
-    let h=`<div class="dp-top"><div><h1>DPR · Day ${day} of ${ks.length}</h1><div class="dp-sub">${e(dt.date||'')} · ${e(Y.m?Y.m.locs.map(x=>x.n).join(', '):'')} · Weather ${inp('wx',w,"GroveDPR.set('weather',this.value)",{cls:Y.o.weather!=null?'':'w',label:'Weather'})}</div></div>
-      <div class="dp-sp"><span id="dpFit" class="dp-fit"></span><button class="dp-b" onclick="GroveOnset.open(${day})">Day ${day} packet</button>${GrovePrint.bwToggle()}<button class="dp-b o" onclick="GroveDPR.print()">Print DPR</button></div></div>
-      <div class="dp-tabs"><button class="${side==='front'?'on':''}" onclick="GroveDPR.side('front')">Front</button><button class="${side==='back'?'on':''}" onclick="GroveDPR.side('back')">Back</button>${hid.length?`<span class="dp-hid">Collapsed: ${hid.map(([k,l])=>`<button ${dis()} onclick="GroveDPR.show('${k}')">${e(l)} ↺</button>`).join('')}</span>`:''}</div>`;
-    h+=side==='front'?frontHTML(Y):backHTML(Y);
-    return `<div class="dp-wrap">${rail}<div class="dp-main">${h}</div></div>`}
+    if(ed&&(stepOpen===day||Y.o.wd||(past(day)&&!confirmed(Y.o))))return `<div class="dp-wrap">${rail}<div class="dp-main">${stepHTML(Y)}</div></div>`;
+    const sized=Object.keys(c.sz||{}).length>0;const bw=!!wmCfgB().bw;
+    zoom=Math.max(.85,Math.min(1.45,((main.clientWidth||1200)-170-20-56)/PGW));
+    return `<div class="dp-wrap">${rail}<div class="dp-main"><div class="dp-top"><div><h1>DPR · Day ${day} of ${ks.length}</h1><div class="dp-sub">${e([dt.date,Y.m?Y.m.locs.map(x=>x.n).join(', '):''].filter(Boolean).join(' · '))}</div></div>
+        <div class="dp-sp"><span id="dpFit" class="dp-fit"></span><button class="dp-b" onclick="GroveOnset.open(${day})">Day ${day} packet</button>${GrovePrint.bwToggle()}<button class="dp-b o" onclick="GroveDPR.print()">Print DPR</button></div></div>
+      <div class="dp-tabs"><button class="${side==='front'?'on':''}" onclick="GroveDPR.side('front')">Front</button><button class="${side==='back'?'on':''}" onclick="GroveDPR.side('back')">Back</button>${hid.length?`<span class="dp-hid">Collapsed: ${hid.map(([k,l])=>`<button ${dis()} onclick="GroveDPR.show('${k}')">${e(l)} ↺</button>`).join('')}</span>`:''}
+        ${ed?`<span class="dp-lay">${sized?`<button onclick="GroveDPR.resetSz()">Reset sizes</button>`:''}<button onclick="GroveDPR.saveDef(this)">Use this layout for my new productions</button></span>`:''}</div>
+      <div class="dq-stage"><div class="dq-page${bw?' bw':''}" id="dqPage" style="zoom:${zoom.toFixed(3)}">${sheetHTML(side,Y,true)}<div class="dq-ft"><span>${e(PROD.title||'')}  ·  Daily Production Report  ·  Day ${day} of ${ks.length}</span><span>${side==='front'?'Front':'Back'}</span></div><div class="dq-cut" hidden><span>Page ends</span></div></div></div></div></div>`}
+  // after a draw: boxes grow to their text, and the page shows where one sheet of paper ends
+  function grow(t){if(!t)return;t.style.minHeight='0';t.style.height='0';const h=t.scrollHeight;t.style.height='';t.style.minHeight=h+'px'}
+  function over(){const pg=document.getElementById('dqPage');if(!pg)return false;const b=pg.querySelector('.dpp');const z=pg.getBoundingClientRect().width/PGW||1;const h=b.getBoundingClientRect().height/z;const o=h>LIM;
+    const cut=pg.querySelector('.dq-cut');if(cut){cut.hidden=!o;cut.style.top=`calc(0.4in + ${LIM}px)`}return o}
+  function post(){document.querySelectorAll('#dqPage textarea.dqx').forEach(grow);over()}
 
   // ---------- Script Progress (every scene, across days)
-  function progHTML(){const ks=days();const st={};for(const k of ks){const A=answers(k);for(const r of A.rows){const x=st[r.sc]=st[r.sc]||[];x.push({d:k,st:r.st,typed:r.typed})}for(const r of A.add)(st[r.sc]=st[r.sc]||[]).push({d:k,st:'Added',typed:true});for(const sc of A.re)(st[sc]=st[sc]||[]).push({d:k,st:'Retake',typed:true})}
+  function progHTML(){const ks=days();const st={};for(const k of ks){const A=answers(k);for(const r of A.rows){const x=st[r.sc]=st[r.sc]||[];x.push({d:k,st:r.st||'Scheduled',typed:!!r.st})}for(const r of A.add)(st[r.sc]=st[r.sc]||[]).push({d:k,st:'Added',typed:true});for(const sc of A.re)(st[sc]=st[sc]||[]).push({d:k,st:'Retake',typed:true})}
     const all=Object.keys(S).sort((x,y)=>(typeof scCmp==='function'?scCmp(x,y):String(x).localeCompare(String(y),undefined,{numeric:true})));
     const fin=sc=>{const L=st[sc]||[];if(L.some(x=>x.st==='Omitted'))return 'Omitted';if(L.some(x=>x.st==='Shot'||x.st==='Added'))return 'Shot';if(L.some(x=>x.st==='Part'))return 'Part';return L.length?'Not shot yet':'Unscheduled'};
     const n=k=>all.filter(sc=>fin(sc)===k).length;
-    return `<div class="dp-top"><div><h1>Script Progress</h1><div class="dp-sub">From each day's DPR answers. Days without answers count as scheduled.</div></div></div>
+    return `<div class="dp-top"><div><h1>Script Progress</h1></div></div>
       <div class="dp-sum">${['Shot','Part','Not shot yet','Omitted','Unscheduled'].map(k=>`<div><span>${k}</span><b>${n(k)}</b></div>`).join('')}</div>
       <table class="dp-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:80px">Pages</th><th style="width:130px">Status</th><th>By day</th></tr></thead><tbody>${all.map(sc=>{const s=S[sc]||{};return `<tr><td><b>${e(sc)}</b></td><td>${e([s.ie,s.set].filter(Boolean).join(' '))}</td><td>${pages(s.e8||0)}</td><td><b>${e(fin(sc))}</b></td><td>${(st[sc]||[]).map(x=>`<a class="dp-dl ${x.typed?'':'w'}" onclick="GroveDPR.open(${x.d})">Day ${x.d}: ${e(x.st)}</a>`).join(' ')}</td></tr>`}).join('')}</tbody></table>`}
 
-  // ---------- print: front and back, one page each
-  const pcss=`<style>
-  .dpp{font:9px Lato,sans-serif;color:#111;--th:#bd5103;--lt:#f6e6da}.pgx.bw .dpp{--th:#111!important;--lt:#ececec!important}.dpp table{width:100%;border-collapse:collapse;margin-bottom:5px}.dpp th,.dpp td{border:1px solid #111;padding:2px 4px;text-align:left;vertical-align:middle;font-size:9px;white-space:normal;height:auto;line-height:1.25}.dpp td b{font-weight:900}
-  .dpp .hd .r b{font:900 8px Lato,sans-serif;letter-spacing:.06em}.dpp .hd>div:first-child b{font:900 9px Lato,sans-serif}
-  .dpp th{position:static;white-space:normal;background:var(--lt);color:#111;font-weight:900;font-size:7.5px;letter-spacing:.04em;text-transform:uppercase}.dpp h3{background:var(--th);color:#fff;font:900 8.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 0;padding:3px 5px}
-  .dpp .hd{display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;border-bottom:2px solid var(--th);padding-bottom:5px;margin-bottom:5px}.dpp .hd .t{text-align:center}.dpp .hd .t b{display:block;font:600 17px "EB Garamond",serif}.dpp .hd .t span{font:900 10px Lato,sans-serif;letter-spacing:.1em}
-  .dpp .hd .r{text-align:right}.dpp .k{font-weight:900;font-size:7.5px;text-transform:uppercase;background:var(--lt)}.dpp .g2{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
-  .dpp .bx{border:1px solid #111;min-height:34px;padding:3px 5px;white-space:pre-wrap;margin-bottom:5px}.dpp .dtt td{font-weight:900;border:1px solid #111;background:#fff}.dpp .ft{display:flex;justify-content:space-between;font-weight:700;font-size:8px;margin-top:4px}</style>`;
-  function printHTML(d){const Y=X(d);const {o,m,tm,pr}=Y;const T=tm.T;const L=lay();const ks=days();const thC=/^#[0-9a-f]{6}$/i.test(L.theme||'')?L.theme:'#bd5103';const thS=`--th:${thC};--lt:${'#'+[1,3,5].map(i=>Math.round(parseInt(thC.substr(i,2),16)*0.14+255*0.86).toString(16).padStart(2,'0')).join('')}`;const prods=crewBy(m,/producer/i),ad=crewBy(m,/^1st\s*ad$|first assistant director/i),dir=crewBy(m,/^director$/i);
-    const wx=cs(d);const w=o.weather!=null?o.weather:[wx.weather,wx.hi||wx.lo?`${wx.hi||''}° / ${wx.lo||''}°`:''].filter(Boolean).join(' · ');
-    const iso=ks.map(k=>DAYS[k]&&DAYS[k].date).filter(Boolean);const H_=(k,t)=>hidden(k)?'':`<h3>${t}</h3>`;
-    let f=`<section class="prpage portrait"><div class="dpp" style="${thS}">${pcss}<div class="hd prhd"><div><b>${e([L.company,L.program].filter(x=>String(x||'').trim()).join(' | '))}</b></div><div class="t"><b>${e(PROD.title||'')}</b><span>DAILY PRODUCTION REPORT</span></div><div class="r"><b>PRODUCERS</b> ${e(prods.join(', '))}<br><b>1ST AD</b> ${e(ad.join(', '))}</div></div>
-      <table><tbody><tr><td class="k">Day</td><td>Day ${d} of ${ks.length}</td><td class="k">Shoot date</td><td>${e((DAYS[d]||{}).date||'')}</td><td class="k">Start · End</td><td>${e(iso[0]||'')} · ${e(iso.at(-1)||'')}</td></tr><tr><td class="k">Director</td><td>${e(dir.join(', '))}</td><td class="k">Weather</td><td colspan="3">${e(w)}</td></tr></tbody></table>`;
-    const showT=!hidden('times'),showP=!hidden('prog');
-    if(showT||showP){f+=`<div class="${showT&&showP?'g2':''}">`;
-      if(showT)f+=`<div><h3>Recorded times</h3><table><tbody>${TIMES.map(([k,l])=>`<tr><td class="k">${e(l)}</td><td>${e(clk(T[k].v))||'—'}</td></tr>`).join('')}<tr class="dtt"><td class="k">Total day</td><td>${e(dur(tm.total))}</td></tr><tr class="dtt"><td class="k">Overtime</td><td>${tm.ot?e(dur(tm.ot)):'—'}</td></tr></tbody></table></div>`;
-      if(showP){const p=pr,A=p.A;const list=st=>A.rows.filter(r=>r.st===st).map(r=>r.sc+(r.why?' ('+r.why+')':''));
-        f+=`<div><h3>Script progress</h3><table><thead><tr><th></th><th>Scenes</th><th>Pages</th></tr></thead><tbody>${[['Script total',p.tot],['Previously shot',p.prev],['Today',p.today],['To date',p.to],['Remaining',p.rem]].map(([l,v])=>`<tr><td class="k">${l}</td><td>${v.n}</td><td>${pages(v.pg)}</td></tr>`).join('')}</tbody></table>
-          <table><tbody><tr><td class="k">Shot</td><td>${e(list('Shot').join(', ')||'—')}</td></tr><tr><td class="k">Part</td><td>${e(A.rows.filter(r=>r.st==='Part').map(r=>`${r.sc} (${pages(r.pg)}${r.why?', '+r.why:''})`).join(', ')||'—')}</td></tr><tr><td class="k">Not shot</td><td>${e(list('Not shot').join(', ')||'—')}</td></tr><tr><td class="k">Added</td><td>${e(A.add.map(x=>x.sc).join(', ')||'—')}</td></tr><tr><td class="k">Retakes</td><td>${e(A.re.join(', ')||'—')}</td></tr><tr><td class="k">Omitted</td><td>${e(list('Omitted').join(', ')||'—')}</td></tr></tbody></table></div>`}
-      f+=`</div>`}
-    if(!hidden('sched')){const SS=sched(d,m);f+=`<h3>Scheduled scenes</h3><table><thead><tr><th>Sc.</th><th>Slug line</th><th>Synopsis</th><th>D/N</th><th>Cast</th><th>Pages</th><th>Shots</th></tr></thead><tbody>${SS.map(x=>`<tr><td><b>${e(x.sc)}</b></td><td>${e(x.slug)}</td><td>${e(x.syn)}</td><td>${e(x.dn)}</td><td>${e(x.cast.join(', '))}</td><td>${pages(x.e8)}</td><td>${x.shots||''}</td></tr>`).join('')}<tr class="dtt"><td colspan="5">TOTAL SCHEDULED</td><td>${pages(SS.reduce((s,x)=>s+x.e8,0))}</td><td></td></tr></tbody></table>`}
-    if(relevant(d,'cast',Y)&&!hidden('cast'))f+=`<h3>Cast <span style="font-weight:700;letter-spacing:0;text-transform:none">SW Start/Work · W Work · WF Work/Finish · H Hold</span></h3><table><thead><tr><th>#</th><th>Cast</th><th>Character</th><th>Status</th><th>HMU</th><th>Report</th><th>On set</th><th>Wrap</th><th>Meal in</th><th>Meal out</th><th>Leave loc.</th></tr></thead><tbody>${castRows(Y).map(x=>`<tr><td>${e(x.no)}</td><td><b>${e(x.name)}</b></td><td>${e(x.ch)}</td><td>${e(x.status)}</td>${['hmu','rep','on','wrap','mi','mo','leave'].map(k=>`<td>${e(clk(x.T[k].v))||'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-    if(!hidden('crew')){const CR=crewRows(Y);f+=`<h3>Crew</h3><table><thead><tr><th>#</th><th>Department</th><th>Title</th><th>Name</th><th>In</th><th>Out</th><th>Notes</th></tr></thead><tbody>${CR.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.dept)}</td><td>${e(x.title)}</td><td>${e(x.name)}</td><td>${e(clk(x.T.in.v))}</td><td>${e(clk(x.T.out.v))}</td><td>${e(x.note)}</td></tr>`).join('')}<tr class="dtt"><td colspan="6">TOTAL CREW (UNIQUE NAMES)</td><td>${new Set(CR.map(x=>x.name)).size}</td></tr></tbody></table>`}
-    f+=`</div></section>`;
-    // back
-    let b=`<section class="prpage portrait"><div class="dpp" style="${thS}">`;
-    if(!hidden('notes'))b+=`<h3>Notes / Explanations</h3><div class="bx">${e(o.notes)}</div>`;
-    if(relevant(d,'ot',Y)&&!hidden('ot')){const R=o.ot||[{who:'Full crew',amt:tm.ot,why:''}];b+=`<h3>Overtime</h3><table><thead><tr><th>Who</th><th>How much</th><th>Reason</th></tr></thead><tbody>${R.map(r=>`<tr><td>${e(r.who)}</td><td>${e(dur(r.amt))}</td><td>${e(r.why)}</td></tr>`).join('')}</tbody></table>`}
-    if(!hidden('media')){const R=mediaRows(Y);b+=`<h3>Media usage</h3>`;if(digital())b+=`<table><thead><tr><th></th><th># of cards used</th><th>Shot (GB)</th><th>Backup checked?</th><th>Drives with</th></tr></thead><tbody><tr><td class="k">Previously</td><td>${R.prev.cards}</td><td>${R.prev.gb||''}</td><td>${R.prev.bk}</td><td></td></tr><tr><td class="k">Today</td><td>${R.today.cards}</td><td>${R.today.gb||''}</td><td>${R.today.bk}</td><td>${e(R.today.drv)}</td></tr><tr class="dtt"><td class="k">To date</td><td>${R.to.cards}</td><td>${R.to.gb||''}</td><td>${R.to.bk}</td><td></td></tr></tbody></table>`;
-      if(film())b+=`<table><thead><tr><th></th><th>Rolls used</th><th>Footage exposed (ft)</th></tr></thead><tbody><tr><td class="k">Previously</td><td>${R.prev.rolls}</td><td>${R.prev.ft}</td></tr><tr><td class="k">Today</td><td>${R.today.rolls}</td><td>${R.today.ft}</td></tr><tr class="dtt"><td class="k">To date</td><td>${R.to.rolls}</td><td>${R.to.ft}</td></tr></tbody></table>`}
-    if(!hidden('cl')){const L=cardLog(Y);b+=`<h3>Card log</h3><table><thead><tr><th>Card / Roll #</th><th>Footage description</th><th>Audio</th><th>Notes</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${e(x.n)}</b></td><td>${e(x.desc)}</td><td>${e(x.audio)}</td><td>${e(x.note)}</td></tr>`).join('')||'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>'}</tbody></table>`}
-    if(!hidden('eqn')){const sug=((Y.f&&Y.f.loss)||[]).map(x=>`${x.item}: ${String(x.kind||'Lost').toLowerCase()}${x.what?' ('+x.what+')':''}`).join('. ');b+=`<h3>Equipment / tech notes</h3><div class="bx" style="min-height:20px">${e(o.eqn!=null?o.eqn:sug)}</div>`}
-    if(relevant(d,'tal',Y)&&!hidden('tal')){const L=m.cast.map(x=>({k:'c'+x.ck,name:x.name,role:x.ch})).concat(m.dps.map(x=>({k:'d'+x.role,name:x.name,role:'Day Player · '+x.role})));
-      b+=`<h3>Talent releases log</h3><table><thead><tr><th>Log #</th><th>Name</th><th>Where it's filed</th><th>Role</th><th>Any releases missing?</th><th>Why?</th></tr></thead><tbody>${L.map(x=>{const v=o.tal[x.k]||{};return `<tr><td>${e(v.log)}</td><td>${e(x.name)}</td><td>${e(v.where)}</td><td>${e(x.role)}</td><td>${e(v.miss||'')}</td><td>${e(v.why)}</td></tr>`}).join('')}</tbody></table>`}
-    if(relevant(d,'lr',Y)&&!hidden('lr'))b+=`<h3>Locations &amp; releases log</h3><table><thead><tr><th>Log #</th><th>Location</th><th>Owner name</th><th>Scenes</th><th>Any releases missing?</th><th>Why?</th></tr></thead><tbody>${m.locs.map(x=>{const v=o.lr[x.n]||{};const lo=LOCS[x.n]||{};return `<tr><td>${e(v.log)}</td><td>${e(x.n)}</td><td>${e(v.owner!=null?v.owner:(lo.contact||''))}</td><td>${e(x.scs.join(', '))}</td><td>${e(v.miss!=null?v.miss:(lo.rel==='Signed'?'No':lo.rel?'Yes':''))}</td><td>${e(v.why!=null?v.why:(lo.rel&&lo.rel!=='Signed'?'Release '+lo.rel.toLowerCase():''))}</td></tr>`}).join('')}</tbody></table>`;
-    if(relevant(d,'pay',Y)&&!hidden('pay')){const p=pay(d);b+=`<h3>Payments</h3><table><thead><tr><th>To whom</th><th>For what</th><th>Amount</th><th>Rcpt #</th></tr></thead><tbody>${p.rows.map(r=>`<tr><td>${e(r.to)}</td><td>${e(r.what)}</td><td>${e(r.amt?money(r.amt):'')}</td><td>${e(r.rc)}</td></tr>`).join('')||'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>'}<tr class="dtt"><td colspan="2">TOTAL PAID TODAY</td><td>${money(p.rows.reduce((s,r)=>s+(+r.amt||0),0))}</td><td></td></tr></tbody></table>`}
-    if(!hidden('meals')){const ml=o.meals||{};const crewN=m?m.crew.filter(x=>!x.off).length+m.cast.length+m.dps.length:0;const cat=(m&&m.places&&m.places.Catering&&m.places.Catering.op)?(m.places.Catering.op.name||''):'';const v=(k,s)=>e(ml[k]!=null?ml[k]:(s||''));
-      b+=`<h3>Meals / catering</h3><table><tbody><tr><td class="k">First meal</td><td>${T.m1i.v!=null?e(clk(T.m1i.v)+' – '+clk(T.m1o.v)):'—'}</td><td class="k">Meals ordered</td><td>${v('ord',crewN||'')}</td></tr><tr><td class="k">Second meal / break</td><td>${T.m2i.v!=null?e(clk(T.m2i.v)+' – '+clk(T.m2o.v)):'—'}</td><td class="k">Plate count</td><td>${v('plates')}</td></tr><tr><td class="k">Substantials</td><td>${v('subs')}</td><td class="k">Caterer</td><td>${v('cat',cat)}</td></tr></tbody></table>`}
-    if(!hidden('final'))b+=`<h3>Final comments</h3><div class="bx">${e(o.final)}</div>`;
-    if(!hidden('appr'))b+=`<h3>Approval</h3><table><tbody><tr><td class="k">Producer</td><td>${e(prods.join(', '))}</td><td class="k">Signature</td><td style="width:28%"></td><td class="k">Date</td><td style="width:12%"></td></tr><tr><td class="k">Director</td><td>${e(dir.join(', '))}</td><td class="k">Signature</td><td></td><td class="k">Date</td><td></td></tr><tr><td class="k">1st AD</td><td>${e(ad.join(', '))}</td><td class="k">Signature</td><td></td><td class="k">Date</td><td></td></tr></tbody></table>`;
-    b+=`</div></section>`;
-    return f+b}
+  // ---------- print: the same sheet, front and back, one page each
+  function printHTML(d){const Y=X(d);const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${d} of ${ks.length}`);
+    return `<section class="prpage portrait" data-foot="${foot}">${sheetHTML('front',Y,false)}</section><section class="prpage portrait" data-foot="${foot}">${sheetHTML('back',Y,false)}</section>`}
   async function build(d){const w=wmCfgB();return GrovePrint.build(printHTML(d),{bw:!!w.bw,prep:'',light:w.seal==='pages'?(w.bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''})}
-  let fitSeq=0;
+  let fitSeq=0,fitN=0;
+  function fitShow(now){const el=document.getElementById('dpFit');if(!el)return;const bad=now||fitN>2;el.textContent=now?'Runs past the page':fitN>2?`Prints on ${fitN} pages`:fitN?'Fits on one page, front and back':'';el.className='dp-fit '+(bad?'bad':'ok')}
   async function fit(){const my=++fitSeq;const d=day;let n=0;try{const pages=await build(d);n=pages.length;const m=document.getElementById('prMeasure');if(m)m.innerHTML=''}catch(x){return}
-    if(my!==fitSeq)return;const el=document.getElementById('dpFit');if(!el)return;el.textContent=n<=2?'Fits on one page, front and back':`Prints on ${n} pages: collapse a section to fit front and back`;el.className='dp-fit '+(n<=2?'ok':'bad')}
+    if(my!==fitSeq)return;fitN=n;fitShow(false)}
 
+  // ---------- section size: drag the bottom edge for height, the side edge for width (the sections beside it trade width)
+  function sizeW(k,v,ctx){mutCfg(c=>{c.sz=c.sz||{};const set=(key,w)=>{const s=c.sz[key]=c.sz[key]||{};if(w>=COLS)delete s.w;else s.w=w;if(!Object.keys(s).length)delete c.sz[key]};
+      if(ctx.nb){if(v>ctx.w0+ctx.wn-MINW){set(k,COLS-ctx.before);set(ctx.nb,COLS)}else{set(k,v);set(ctx.nb,ctx.w0+ctx.wn-v)}}
+      else{set(k,v);const rem=COLS-ctx.before-v;if(rem>=MINW&&ctx.next)set(ctx.next,rem)}})}
+  function sizeH(k,q){mutCfg(c=>{c.sz=c.sz||{};const s=c.sz[k]=c.sz[k]||{};if(q)s.h=q;else delete s.h;if(!Object.keys(s).length)delete c.sz[k]})}
+  function grab(ev){if(ev.button)return;const rz=ev.target.closest&&ev.target.closest('#dqPage .rz');if(!rz||!canEdit())return;ev.preventDefault();
+    const cl=rz.closest('.dq-cell'),k=cl.dataset.s,row=cl.parentElement,pg=document.getElementById('dqPage');const z=pg.getBoundingClientRect().width/PGW||1;const dim=rz.classList.contains('rz-r')?'w':'h';const c=cfg();
+    const cells=[...row.children];const i=cells.indexOf(cl);const before=cells.slice(0,i).reduce((s,x)=>s+Wd(c,x.dataset.s),0);const nbEl=cells[i+1]||null;const Y=X(day);const order=visible(side,Y,c);
+    const ctx={before,nb:nbEl?nbEl.dataset.s:null,w0:Wd(c,k),wn:nbEl?Wd(c,nbEl.dataset.s):0,next:order[order.indexOf(k)+1]||null};
+    const rr=row.getBoundingClientRect(),r0=cl.getBoundingClientRect();const gp=GAP*z;
+    const mh=cl.style.minHeight,as=cl.style.alignSelf;cl.style.minHeight='';cl.style.alignSelf='flex-start';const nat=cl.getBoundingClientRect().height/z;cl.style.minHeight=mh;cl.style.alignSelf=as;
+    let val=null;const tip=document.createElement('div');tip.className='dq-tip';document.body.appendChild(tip);pg.classList.add('drag');cl.classList.add('rzon');
+    const mv=e2=>{e2.preventDefault();
+      if(dim==='w'){let v=Math.round((e2.clientX-r0.left+gp)/(rr.width+gp)*COLS);v=Math.max(MINW,Math.min(COLS-before,v));
+        if(ctx.nb){if(v>ctx.w0+ctx.wn-MINW)v=COLS-before}else{const rem=COLS-before-v;if(rem>0&&rem<MINW)v=rem*2>=MINW?COLS-before-MINW:COLS-before}
+        val=v;cl.style.width=wcss(v);if(nbEl){const nw=v>ctx.w0+ctx.wn-MINW?0:ctx.w0+ctx.wn-v;nbEl.style.width=nw?wcss(nw):wcss(ctx.wn);nbEl.style.display=nw?'':'none'}
+        tip.textContent=v>=COLS?'Full width':`${v} of ${COLS} columns`}
+      else{let q=Math.round((e2.clientY-r0.top)/z/(QIN*96));if(q*QIN*96<nat-2)q=0;val=q;cl.style.minHeight=q?q*QIN+'in':'';cl.classList.toggle('sz',!!q);tip.textContent=q?`${(q*QIN).toFixed(2)} in tall`:'Fits its content'}
+      tip.style.left=e2.clientX+14+'px';tip.style.top=e2.clientY+14+'px';fitShow(over())};
+    const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);tip.remove();pg.classList.remove('drag');cl.classList.remove('rzon');
+      if(val==null)return;if(dim==='w')sizeW(k,val,ctx);else sizeH(k,val)};
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
+  document.addEventListener('pointerdown',grab);
+  window.addEventListener('resize',()=>{const pg=document.getElementById('dqPage');if(!pg)return;zoom=Math.max(.85,Math.min(1.45,((main.clientWidth||1200)-170-20-56)/PGW));pg.style.zoom=zoom.toFixed(3)});
+
+  // the sheet itself: shared by the page and the print
+  const scss=`
+.dpp{font:9.5px/1.3 Lato,sans-serif;color:#111;--th:#bd5103;text-align:left}.pgx.bw .dpp,.dq-page.bw .dpp{--th:#111!important}
+.dpp .dq-hd{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:9px;align-items:start}.dpp .dq-co{font-weight:900;font-size:9.5px;min-height:12px}.dpp .dq-ti{font:600 20px/1.15 "EB Garamond",serif}
+.dpp .dq-dp{font-weight:900;font-size:12px;letter-spacing:.06em}.dpp .dq-pr{margin-top:4px;line-height:1.5}.dpp .dq-bx{border:1.5px solid #111;padding:5px 8px;line-height:1.55}.dpp .dq-bx b,.dpp .dq-pr b{font-weight:900}
+.dpp .dq-wx{display:flex;gap:4px;align-items:baseline}.dpp .dq-wx input{flex:1}
+.dpp .dq-row{display:flex;gap:${GAP}px;align-items:stretch;margin-bottom:6px}.dpp .dq-cell{box-sizing:border-box;min-width:0;flex:0 0 auto;position:relative;display:flex;flex-direction:column}
+.dpp .dq-b{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}.dpp .dq-b>.dqt,.dpp .dq-b>.dqk,.dpp .dq-b>.dqx,.dpp .dq-b>.dq-two{flex:1 1 auto}
+.dpp h3.dqh{color:var(--th);font:600 14px/1.2 "EB Garamond",serif;letter-spacing:0;text-transform:none;background:none;margin:0 0 2px;padding:1px 0;display:flex;align-items:baseline;gap:8px;border:0}.dpp h3.dqh i{font-style:normal}
+.dpp h3.dqh span{margin-left:auto;font:900 9px Lato,sans-serif;color:var(--th)}
+.dpp table.dqt{border-collapse:collapse;width:100%;font-size:9.5px;margin:0;table-layout:auto}
+.dpp .dqt th{background:var(--th);color:#fff;font:900 7.5px/1.3 Lato,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:3px 5px;text-align:left;border:0;position:static;white-space:nowrap;height:auto}
+.dpp .dqt td{padding:2px 5px;border:0;border-bottom:1px solid #d8cfc0;vertical-align:top;white-space:normal;height:auto;line-height:1.25;font-size:9.5px;text-align:left}
+.dpp .dqt td.dqu,.dpp .dqt tr.dqs td{text-transform:uppercase}.dpp .dqt tr.dqs td{font-weight:900}
+.dpp .dq-two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:start}
+.dpp .dqk{display:grid;border:1px solid #111;border-right:0;border-bottom:0}.dpp .dqk>div{padding:3px 6px;border-right:1px solid #111;border-bottom:1px solid #111;min-height:26px;box-sizing:border-box;min-width:0}
+.dpp .dqk b.dqkl{display:block;font:900 7.5px/1.3 Lato,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:var(--th);color:#fff;margin:-3px -6px 2px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpp .dqx{border:1px solid #d8cfc0;padding:4px 7px;white-space:pre-wrap;min-height:26px;line-height:1.5;box-sizing:border-box;font-size:9.5px}`;
   const css=`
 .dp-wrap{display:flex;gap:20px;align-items:flex-start}.dp-rail{flex:0 0 170px;border-top:1px solid #ddd6c9}
 .dp-rail button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ddd6c9;padding:8px 12px;font:400 12px Lato,sans-serif;color:#111;cursor:pointer}.dp-rail button b{display:block;font-size:13.5px}.dp-rail button i{display:block;font-style:normal;font-weight:900;font-size:11.5px;margin-top:2px}.dp-rail button.on{background:#fff3e8;box-shadow:inset 3px 0 0 #bd5103}
-.dp-main{flex:1;min-width:0;max-width:1180px}
-.dp-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:10px}.dp-top h1{font:600 30px "EB Garamond",serif;margin:0}.dp-sub{font:700 12.5px Lato,sans-serif;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dp-sub input{font:inherit;border:1px solid #c9c0b0;padding:3px 6px;width:200px}
+.dp-main{flex:1;min-width:0;max-width:1240px}
+.dp-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:10px}.dp-top h1{font:600 30px "EB Garamond",serif;margin:0}.dp-sub{font:700 12.5px Lato,sans-serif;margin-top:3px}
 .dp-sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.dp-b{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111}.dp-b.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.dp-b:disabled{opacity:.5}
+.dp-b{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111}.dp-b.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.dp-b.k{background:#111;color:#fff}.dp-b:disabled{opacity:.5}
 .dp-fit{font:900 11.5px Lato,sans-serif}.dp-fit.bad{color:#bd5103}
-.dp-tabs{display:flex;align-items:center;margin:4px 0 12px;flex-wrap:wrap;gap:0}.dp-tabs>button{border:1.5px solid #111;margin-right:-1.5px;background:#fff;color:#111;font:700 13px Lato,sans-serif;padding:6px 18px;cursor:pointer}.dp-tabs>button.on{background:#111;color:#fff}
+.dp-tabs{display:flex;align-items:center;margin:4px 0 12px;flex-wrap:wrap;gap:0;row-gap:8px}.dp-tabs>button{border:1.5px solid #111;margin-right:-1.5px;background:#fff;color:#111;font:700 13px Lato,sans-serif;padding:6px 18px;cursor:pointer}.dp-tabs>button.on{background:#111;color:#fff}
 .dp-hid{margin-left:18px;font:700 12px Lato,sans-serif;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dp-hid button{border:1.5px solid #bd5103;color:#bd5103;background:#fff;font:700 11.5px Lato,sans-serif;padding:2px 8px;cursor:pointer}
-.dp-g2{display:grid;grid-template-columns:minmax(330px,.8fr) minmax(0,1.6fr);gap:12px;align-items:start}.dp-g2>.dp-sec{margin-bottom:12px}@media (max-width:1250px){.dp-g2{grid-template-columns:1fr}}
-.dp-sec{background:#fff;border:1px solid #ddd6c9;padding:10px 14px 12px;margin-bottom:12px}.dp-sh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.dp-sh h3{font:900 11.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0}
-.dp-col{margin-left:auto;border:0;background:none;font:700 11.5px Lato,sans-serif;color:#111;text-decoration:underline;cursor:pointer}
-.dp-sec h4{font:900 10.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 4px}
+.dp-lay{margin-left:auto;display:flex;gap:14px;align-items:center}.dp-lay button{border:0;background:none;font:700 12px Lato,sans-serif;color:#111;text-decoration:underline;cursor:pointer;padding:0}.dp-lay button:disabled{text-decoration:none;cursor:default}
 .dp-t{width:100%;border-collapse:collapse;font-size:12.5px}.dp-t th{background:#111;color:#fff;font:900 10px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:5px 7px}.dp-t td{padding:4px 7px;border-top:1px solid #eee5d6;vertical-align:middle}
-.dp-t input,.dp-t select{font:inherit;font-size:12.5px;border:1px solid #c9c0b0;padding:3px 6px;width:100%;box-sizing:border-box;background:#fff;color:#111}.dp-t input::placeholder,.dp-ta::placeholder,.dp-new::placeholder{color:#bd5103;opacity:1;font-style:italic}
-.dp-t input:disabled,.dp-t select:disabled{border-color:transparent;background:transparent}
-.dp-kv td:first-child,.dp-kv td:nth-child(3){font:900 10.5px Lato,sans-serif;letter-spacing:.04em;text-transform:uppercase;width:24%}.dp-g2 .dp-kv td:first-child{width:46%}
-.dp-tm input{min-width:76px}.dp-tf{display:inline-flex;gap:6px;align-items:center}.dp-tf input{width:96px}
-input.w,select.w,textarea.w,.dp-seg.w{border-style:dashed!important}.dp-seg.w{border:1.5px dashed #111}
-.dp-sg{border:1.5px solid #bd5103;color:#bd5103;background:#fff3e8;font:900 10.5px Lato,sans-serif;padding:2px 6px;cursor:pointer;white-space:nowrap}
-.dp-sgt{display:block;font:900 10.5px Lato,sans-serif;color:#bd5103;margin-top:2px}
-.dp-tot td{border-top:2px solid #111}.dp-o{color:#bd5103}
-.dp-fine{font:700 11.5px Lato,sans-serif;margin:6px 0 0}.dp-none{font:700 12.5px Lato,sans-serif;padding:8px}.dp-empty{background:#fff;border:1px solid #ddd6c9;padding:16px;font-size:13px}
-.dp-seg{display:inline-flex;border:1.5px solid #111}.dp-seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:700 12px Lato,sans-serif;padding:4px 10px;cursor:pointer}.dp-seg button:first-child{border-left:0}.dp-seg button.on{background:#111;color:#fff}
-.dp-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12.5px}.dp-chip{border:1.5px solid #111;padding:2px 4px 2px 8px;font:700 12px Lato,sans-serif;display:inline-flex;align-items:center;gap:4px}.dp-chip button{border:0;background:none;font-size:15px;cursor:pointer;color:#111}
+.dp-none{font:700 12.5px Lato,sans-serif;padding:8px}.dp-empty{background:#fff;border:1px solid #ddd6c9;padding:16px;font-size:13px}
+.dp-seg{display:inline-flex;border:1.5px solid #111;vertical-align:middle}.dp-seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:700 12px Lato,sans-serif;padding:4px 10px;cursor:pointer}.dp-seg button:first-child{border-left:0}.dp-seg button.on{background:#111;color:#fff}
+.dp-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px}.dp-chip{border:1.5px solid #111;padding:2px 4px 2px 8px;font:700 12px Lato,sans-serif;display:inline-flex;align-items:center;gap:4px;background:#fff}.dp-chip button{border:0;background:none;font-size:15px;cursor:pointer;color:#111}
 .dp-pick{font:700 12px Lato,sans-serif;border:1.5px solid #bd5103;color:#bd5103;padding:3px 6px;background:#fff}
-.dp-ta{width:100%;min-height:80px;font:inherit;font-size:13px;border:1px solid #c9c0b0;padding:8px;box-sizing:border-box}
-.dp-x button{border:0;background:none;font-size:17px;color:#111;cursor:pointer}.dp-new{font:inherit;border:1px solid #c9c0b0;padding:4px 6px}
 .dp-sum{display:flex;border:1.5px solid #111;background:#fff;margin-bottom:12px;flex-wrap:wrap}.dp-sum>div{padding:8px 16px;border-right:1px solid #ddd6c9;display:flex;flex-direction:column}.dp-sum span{font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase}.dp-sum b{font:900 20px Lato,sans-serif}
-.dp-dl{color:#bd5103;font-weight:900;cursor:pointer;margin-right:8px;font-size:12px;text-decoration:underline}.dp-dl.w{color:#111;font-weight:700}`;
-  function addCss(){if(document.getElementById('dpCss'))return;const s=document.createElement('style');s.id='dpCss';s.textContent=css;document.head.appendChild(s)}
+.dp-dl{color:#bd5103;font-weight:900;cursor:pointer;margin-right:8px;font-size:12px;text-decoration:underline}.dp-dl.w{color:#111;font-weight:700}
+.dw-t{background:#fff;border:1px solid #ddd6c9}.dw-t td{padding:6px 9px}.dw-t .dw-sc td{border-top:1.5px solid #111;font-size:13px}.dw-sc td:first-child b{margin-right:8px}.dw-sh td{border-top:1px solid #eee5d6}.dw-sh td:first-child{padding-left:30px}.dw-sh td:first-child b{margin-right:8px}
+.dw-t input{font:inherit;font-size:12.5px;border:1px solid #c9c0b0;padding:4px 6px;width:100%;box-sizing:border-box;background:#fff;color:#111}.dw-t input::placeholder{color:#bd5103;opacity:1;font-style:italic}
+.dw-lg{margin-left:10px;border:1.5px dashed #bd5103;color:#bd5103;background:#fff;font:900 11.5px Lato,sans-serif;padding:3px 8px;cursor:pointer;vertical-align:middle}
+.dw-ft{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:12px}.dw-tot{margin-left:auto;display:flex;gap:10px;align-items:baseline;font:700 12.5px Lato,sans-serif}.dw-tot span{font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase}.dw-tot b{font:900 15px Lato,sans-serif}
+.dq-stage{overflow-x:auto;padding:2px 2px 30px}
+.dq-page{width:8.5in;min-height:11in;box-sizing:border-box;padding:.4in .4in .74in;background:#fff;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.dq-ft{position:absolute;left:.4in;right:.4in;bottom:.3in;display:flex;justify-content:space-between;border-top:1.5px solid #111;padding-top:5px;font:700 9px Lato,sans-serif;white-space:pre}
+.dq-cut{position:absolute;left:0;right:0;border-top:1.5px dashed #bd5103;pointer-events:none;z-index:3}.dq-cut span{position:absolute;right:6px;top:2px;font:900 8px Lato,sans-serif;color:#bd5103;letter-spacing:.05em;text-transform:uppercase}.dq-cut[hidden]{display:none}
+.dq-page .dqf{font:inherit;color:#111;border:0;border-bottom:1px solid transparent;background:transparent;padding:0;margin:0;width:100%;min-width:0;box-sizing:border-box;height:1.25em;line-height:1.25;outline:0;border-radius:0;display:block;-webkit-appearance:none;appearance:none}
+.dq-page select.dqf{-webkit-appearance:auto;appearance:auto;height:auto}.dq-page .dqf.dqw{border-bottom:1px dashed #111}
+.dq-page .dqf:not(:disabled):hover{background:#fdf1e7}.dq-page .dqf:focus{background:#fdf1e7;box-shadow:inset 0 -1.5px 0 var(--th)}
+.dq-page .dqf::placeholder{color:#bd5103;opacity:1;font-style:italic}
+.dq-page textarea.dqf.dqx{height:auto;border:1px solid #d8cfc0;padding:4px 7px;line-height:1.5;resize:none;overflow:hidden;white-space:pre-wrap}.dq-page textarea.dqf.dqx.dqw{border-style:dashed;border-color:#111}
+.dq-page .dq-ms{display:flex;gap:4px;align-items:baseline}.dq-page .dq-ms select{flex:0 0 44px;width:44px}.dq-page .dq-ms input{flex:1}
+.dq-page .dq-sg{display:block;margin-top:2px;border:1px solid #bd5103;color:#bd5103;background:#fff;font:900 7px Lato,sans-serif;padding:1px 4px;cursor:pointer;white-space:nowrap}
+.dq-page .dq-ws{margin-left:auto;border:1px solid #111;background:#111;color:#fff;font:900 8px Lato,sans-serif;letter-spacing:.03em;padding:2px 7px;cursor:pointer}.dq-page h3.dqh span:has(.dq-ws){display:contents}
+.dq-page .dq-col{border:0;background:none;font:700 8px Lato,sans-serif;color:#111;text-decoration:underline;cursor:pointer;padding:0;opacity:0}.dq-page h3.dqh span+.dq-col{margin-left:0}.dq-page h3.dqh i+.dq-col{margin-left:auto}
+.dq-page .dq-cell:hover .dq-col,.dq-page .dq-col:focus{opacity:1}
+.dq-page .dqt td.dqd{padding:1px 0;text-align:center}.dq-page .dqt td.dqd button{border:0;background:none;font-size:12px;line-height:1;color:#111;cursor:pointer;padding:0 3px}
+.dq-page .dq-add{margin-top:3px;flex:0 0 auto}.dq-page .dq-add button{border:1px solid #111;background:#fff;color:#111;font:700 8px Lato,sans-serif;padding:2px 6px;cursor:pointer}.dq-page .dq-add input{width:120px;border-bottom:1px solid #c9c0b0}
+.dq-page .dq-ap{display:inline-flex;gap:5px;align-items:center;font:900 9.5px Lato,sans-serif;margin-top:5px;flex:0 0 auto;cursor:pointer}.dq-page .dq-ap input{accent-color:#bd5103;margin:0;width:11px;height:11px}
+.dq-page .rz{position:absolute;z-index:2;opacity:0;background:var(--th);touch-action:none}.dq-page .rz-r{right:-7px;top:50%;width:5px;height:30px;margin-top:-15px;cursor:ew-resize}.dq-page .rz-b{bottom:-6px;left:50%;width:30px;height:5px;margin-left:-15px;cursor:ns-resize}
+.dq-page .rz::after{content:"";position:absolute;inset:-5px}
+.dq-page .dq-cell:hover>.rz,.dq-page .dq-cell.rzon>.rz{opacity:1}.dq-page .dq-cell:hover,.dq-page .dq-cell.rzon{outline:1px dashed #111;outline-offset:3px}
+.dq-page.drag{user-select:none;background-image:repeating-linear-gradient(to right,rgba(189,81,3,.10) 0 1px,transparent 1px calc((100% - .8in + ${GAP}px) / ${COLS}));background-position:.4in 0;background-repeat:repeat-y;background-size:calc(100% - .8in) 100%}
+.dq-tip{position:fixed;z-index:6000;background:#111;color:#fff;font:900 11px Lato,sans-serif;padding:3px 8px;pointer-events:none}`;
+  function addCss(){if(document.getElementById('dpCss'))return;const s=document.createElement('style');s.id='dpCss';s.textContent=scss+css;document.head.appendChild(s)}
+  addCss();
 
-  let fk=null;
-  {const _r=render;render=function(){const x=document.activeElement;fk=x&&x.dataset&&x.dataset.k?x.dataset.k:null;_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='dpr')return;addCss();
+  let fk=null,rT=0;
+  const later=()=>{clearTimeout(rT);rT=setTimeout(render,0)};
+  {const _r=render;render=function(){const x=document.activeElement;fk=x&&x.dataset&&x.dataset.k?x.dataset.k:null;_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='dpr')return;
     const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render());
+    const sy=main.scrollTop,wy=window.scrollY;
     main.innerHTML=page==='Script Progress'?progHTML():pageHTML();panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';
-    if(fk){const el=document.querySelector(`[data-k="${CSS.escape(fk)}"]`);if(el)el.focus()}
-    if(page!=='Script Progress'&&days().length)clearTimeout(window._dpFitT),window._dpFitT=setTimeout(fit,400)}}
+    post();main.scrollTop=sy;if(window.scrollY!==wy)window.scrollTo(0,wy);
+    if(fk){const el=document.querySelector(`[data-k="${CSS.escape(fk)}"]`);if(el&&el!==document.activeElement)el.focus({preventScroll:true})}
+    if(page!=='Script Progress'&&document.getElementById('dqPage')){fitShow(false);clearTimeout(window._dpFitT);window._dpFitT=setTimeout(fit,400)}}}
 
   const tparse=v=>{const t=parseT(v);if(t===undefined){toast('Type a time like 7:52 AM');return undefined}return t};
+  const scShots=(sc)=>shotsOf(day).filter(s=>String(s.sc)===String(sc));
   const api={
     // for Budget & Books · Daily Hot Costs: the day's times, progress and media as the DPR has them
     facts(d){const Y=X(d);return {tm:Y.tm,pr:Y.pr,media:mediaOf(d),days:days()}},
-    day(k){day=+k;render()},side(s){side=s;render()},open(d){day=+d;GroveShell.tool('dpr','Daily Reports')},
+    day(k){day=+k;stepOpen=null;render()},side(s){side=s;render()},open(d){day=+d;stepOpen=null;GroveShell.tool('dpr','Daily Reports')},
     hide(k){mutCfg(c=>{c.hide[k]=true})},show(k){mutCfg(c=>{delete c.hide[k]})},
-    set(k,v){mut(day,o=>{o[k]=v})},
-    t(k,v){const t=tparse(v);if(t===undefined)return render();mut(day,o=>{if(t==null)delete o.t[k];else o.t[k]=t})},
-    sc(sc,k,v){mut(day,o=>{const x=o.sc[sc]=Object.assign({},o.sc[sc]||{});if(k==='st')x.st=v;else if(k==='pg'){if(!String(v).trim())delete x.pg;else{const p=pg8(v);if(p==null){toast('Type pages like 4/8 or 1 2/8');return false}x.pg=p}}else x.why=v})},
-    add(sc){if(!sc)return;mut(day,o=>{o.add=(o.add||[]).concat([{sc:String(sc)}])})},addDel(sc){mut(day,o=>{o.add=(o.add||[]).filter(x=>String(x.sc)!==String(sc))})},
-    re(sc){if(!sc)return;mut(day,o=>{o.re=(o.re||[]).concat([String(sc)])})},reDel(sc){mut(day,o=>{o.re=(o.re||[]).filter(x=>String(x)!==String(sc))})},
-    cast(key,k,v){const t=tparse(v);if(t===undefined)return render();mut(day,o=>{const x=o.cast[key]=Object.assign({},o.cast[key]||{});if(t==null)delete x[k];else x[k]=t})},
-    crew(id,k,v){if(k==='note')return mut(day,o=>{o.crew[id]=Object.assign({},o.crew[id]||{},{note:v})},true);const t=tparse(v);if(t===undefined)return render();mut(day,o=>{const x=o.crew[id]=Object.assign({},o.crew[id]||{});if(t==null)delete x[k];else x[k]=t})},
-    ot(i,k,v){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];const r=o.ot[i];if(!r)return false;if(k==='amt'){const m=durParse(v);if(m==null){toast('Type a length like 55 min or 1 hr 10 min');return false}r.amt=m}else r[k]=v})},
+    resetSz(){mutCfg(c=>{delete c.sz})},grow,
+    saveDef(btn){if(!window.GroveData||!GroveData.setPersonal)return;const c=cfg();const base=(GroveData.getPersonal&&GroveData.getPersonal('_defaults'))||{};
+      Promise.resolve(GroveData.setPersonal('_defaults',Object.assign({},base,{dprlay:{hide:c.hide||{},sz:c.sz||{}}}))).then(()=>{if(btn&&btn.isConnected){btn.textContent='Saved for your new productions';btn.disabled=true}})},
+    seedNew(h){try{const D=GroveData.getPersonal&&GroveData.getPersonal('_defaults');if(D&&D.dprlay&&h&&!h.get('dprcfg'))h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:clone(D.dprlay)})}catch(x){}},
+    set(k,v){mut(day,o=>{o[k]=v},k==='notes'||k==='final')},
+    t(k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{if(t==null)delete o.t[k];else o.t[k]=t})},
+    // what was shot
+    wsOpen(){stepOpen=day;render()},
+    wsSc(sc,st){mutD(D=>{const x=D.sc[sc]=Object.assign({},D.sc[sc]||{});x.st=st;x.set=true;for(const s of scShots(sc)){if(st==='Shot')delete D.sh[s.id];else if(st==='Not shot'||st==='Omitted')D.sh[s.id]='N'}})},
+    wsSh(id,v){const s=SEQ.shots[id];if(!s)return;mutD(D=>{if(v==='Not shot')D.sh[id]='N';else delete D.sh[id];const x=D.sc[String(s.sc)]=Object.assign({st:'Shot'},D.sc[String(s.sc)]||{});x.set=false})},
+    wsF(sc,k,v){mutD(D=>{const x=D.sc[sc]=Object.assign({st:'Shot'},D.sc[sc]||{});if(k==='pg'){if(!String(v).trim())delete x.pg;else{const p=pg8(v);if(p==null){toast('Type pages like 4/8 or 1 2/8');later();return false}x.pg=p}}else x.why=v})},
+    wsAdd(sc){if(!sc)return;mutD(D=>{if(!D.add.some(x=>String(x.sc)===String(sc)))D.add.push({sc:String(sc)})})},wsAddDel(sc){mutD(D=>{D.add=D.add.filter(x=>String(x.sc)!==String(sc))})},
+    wsRe(sc){if(!sc)return;mutD(D=>{if(!D.re.map(String).includes(String(sc)))D.re.push(String(sc))})},wsReDel(sc){mutD(D=>{D.re=D.re.filter(x=>String(x)!==String(sc))})},
+    wsLog(){let on=false;mutD(D=>{D.log=on=!D.log});if(on&&!stepModel(day).diff)toast('The log matches your answers')},
+    wsTake(kind,id){const L=logMarks(day);if(kind==='sh'){if(L.sh[id])api.wsSh(id,L.sh[id])}else{const l=L.sc[id];if(!l)return;mutD(D=>{const x=D.sc[id]=Object.assign({},D.sc[id]||{});x.st=l.st;x.set=true;if(l.pg!=null)x.pg=l.pg})}},
+    wsTakeAll(){const L=logMarks(day);const Mo=stepModel(day);mutD(D=>{for(const r of Mo.rows){for(const x of r.sh)if(x.lg){if(x.lg==='Not shot')D.sh[x.s.id]='N';else delete D.sh[x.s.id];const y=D.sc[r.sc]=Object.assign({st:'Shot'},D.sc[r.sc]||{});y.set=false}
+        if(r.lg){const y=D.sc[r.sc]=Object.assign({},D.sc[r.sc]||{});y.st=r.lg.st;y.set=true;if(r.lg.pg!=null)y.pg=r.lg.pg}}})},
+    wsConfirm(){const d=day;stepOpen=null;mut(d,o=>{const Mo=stepModel(d,o);const sc=clone(o.sc||{});for(const r of Mo.rows){const A=Mo.D.sc[r.sc]||{};const x=sc[r.sc]={st:r.st,set:!!A.set};if(r.st==='Part'&&A.pg!=null)x.pg=A.pg;if(A.why&&(r.st==='Part'||r.st==='Not shot'))x.why=A.why}
+      o.sc=sc;o.sh=Mo.D.sh;o.add=Mo.D.add;o.re=Mo.D.re;o.ws=Date.now();delete o.wd})},
+    wsCancel(){const d=day;stepOpen=null;if(rec(d).wd)mut(d,o=>{delete o.wd});else render()},
+    cast(key,k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.cast[key]=Object.assign({},o.cast[key]||{});if(t==null)delete x[k];else x[k]=t})},
+    crew(id,k,v){if(k==='note')return mut(day,o=>{o.crew[id]=Object.assign({},o.crew[id]||{},{note:v})},true);const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.crew[id]=Object.assign({},o.crew[id]||{});if(t==null)delete x[k];else x[k]=t})},
+    ot(i,k,v){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];const r=o.ot[i];if(!r)return false;if(k==='amt'){const m=durParse(v);if(m==null){toast('Type a length like 55 min or 1 hr 10 min');later();return false}r.amt=m}else r[k]=v})},
     otAdd(){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];o.ot.push({who:'',amt:0,why:''})})},otDel(i){mut(day,o=>{if(o.ot){o.ot.splice(i,1);if(!o.ot.length)o.ot=null}})},
     media(k,v){mut(day,o=>{o.media=Object.assign({},o.media||{});if(String(v).trim()==='')delete o.media[k];else o.media[k]=v})},
     cl(n,k,v){mut(day,o=>{o.cl[n]=Object.assign({},o.cl[n]||{},{[k]:v})})},clAdd(n){n=String(n||'').trim();if(!n)return;mut(day,o=>{o.cl[n]=Object.assign({desc:'',audio:'',note:''},o.cl[n]||{})})},
@@ -309,7 +410,7 @@ input.w,select.w,textarea.w,.dp-seg.w{border-style:dashed!important}.dp-seg.w{bo
       document.title=typeof groveFile==='function'?groveFile('DPR',[d]):'DPR';document.body.classList.add('printing');
       const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)},
     // tests
-    X,answers,progress,times,build,printHTML};
+    X,answers,progress,times,build,printHTML,stepModel,confirmed,cfg};
   function pg8(v){v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null}
   function durParse(v){v=String(v).trim().toLowerCase();if(!v)return 0;let m=v.match(/^(?:(\d+)\s*h(?:r|rs|ours?)?)?\s*(?:(\d+)\s*m(?:in)?s?)?$/);if(m&&(m[1]||m[2]))return (+(m[1]||0))*60+(+(m[2]||0));if(/^\d+$/.test(v))return +v;return null}
   window.GroveDPR=api;
