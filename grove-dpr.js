@@ -136,8 +136,8 @@
     const wx=cs(d);const w=o.weather!=null?o.weather:[wx.weather,wx.hi||wx.lo?`${wx.hi||''}° / ${wx.lo||''}°`:''].filter(Boolean).join(' · ');
     const dates=ks.map(k=>DAYS[k]&&DAYS[k].date).filter(Boolean);
     return `<div class="dq-hd sqkeep"><div><div class="dq-co">${e([L.company,L.program].filter(x=>String(x||'').trim()).join(' | '))}</div><div class="dq-ti">${e(PROD.title||'')}</div><div class="dq-dp">DAILY PRODUCTION REPORT</div>
-      <div class="dq-pr"><b>PRODUCERS</b>&nbsp; ${e(prods.join(', '))}<br><b>1ST AD</b>&nbsp; ${e(ad.join(', '))}</div></div>
-      <div class="dq-bx"><div><b>DAY</b> Day ${d} of ${ks.length}</div><div><b>SHOOT DATE</b> ${e((DAYS[d]||{}).date||'')}</div><div><b>START</b> ${e(dates[0]||'')} · <b>END</b> ${e(dates.at(-1)||'')}</div><div><b>DIRECTOR</b> ${e(dir.join(', '))}</div>
+      <div class="dq-pr"><b>DIRECTOR</b>&nbsp; ${e(dir.join(', '))}<br><b>PRODUCERS</b>&nbsp; ${e(prods.join(', '))}<br><b>1ST AD</b>&nbsp; ${e(ad.join(', '))}</div></div>
+      <div class="dq-bx"><div><b>DAY</b> Day ${d} of ${ks.length}</div><div><b>SHOOT DATE</b> ${e((DAYS[d]||{}).date||'')}</div><div><b>START</b> ${e(dates[0]||'')} · <b>END</b> ${e(dates.at(-1)||'')}</div>
         <div class="dq-wx"><b>WEATHER</b> ${inp(ed,'wx',w,"GroveDPR.set('weather',this.value)",{w:o.weather==null,label:'Weather'})}</div></div></div>`}
   function sections(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
     if(sd==='front'){
@@ -176,7 +176,8 @@
       S_('meals','Meals / Catering',kv(2,[['First meal',rng(T.m1i,T.m1o)],['Meals ordered',mv('ord','Meals ordered',crewN||'')],['Second meal / break',rng(T.m2i,T.m2o)],['Plate count',mv('plates','Plate count')],['Substantials',mv('subs','Substantials')],['Caterer',mv('cat','Caterer',cat)]]))}
     if(on('final'))S_('final','Final Comments',area(ed,'final',o.final,"GroveDPR.set('final',this.value)",{label:'Final comments'}));
     if(on('appr')){const ad=o.appr?new Date(o.appr).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
-      S_('appr','Approval',kv(3,[['Producer',e(crewBy(m,/producer/i).join(', '))],['Date',ad],['Director',e(crewBy(m,/^director$/i).join(', '))],['1st AD',e(crewBy(m,/^1st\s*ad$|first assistant director/i).join(', '))],['Date',''],['','']])+(ed?`<label class="dq-ap"><input type="checkbox" data-k="appr" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved</label>`:''))}
+      // signed by hand: blank signature and date lines, never names filled in
+      S_('appr','Approval',`<div class="dqk dq-sig">${['Director','Producer','1st AD'].map(r=>`<div><b class="dqkl">${r} signature</b></div><div><b class="dqkl">Date</b></div>`).join('')}</div>`+(ed?`<label class="dq-ap"><input type="checkbox" data-k="appr" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved${ad?' · '+e(ad):''}</label>`:''))}
     return out}
   function rowsHTML(sd,Y,ed){const c=cfg();const secs=sections(sd,Y,ed);const by={};secs.forEach(s=>by[s.k]=s);const rz=ed&&canEdit();
     return pack(secs.map(s=>s.k),c).map(r=>`<div class="dq-row${r.length>1?' sqkeep':''}">${r.map(k=>{const s=by[k];const w=Wd(c,k),q=Hq(c,k);
@@ -314,6 +315,7 @@
 .dpp .dq-two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:start}
 .dpp .dqk{display:grid;border:1px solid #111;border-right:0;border-bottom:0}.dpp .dqk>div{padding:3px 6px;border-right:1px solid #111;border-bottom:1px solid #111;min-height:26px;box-sizing:border-box;min-width:0}
 .dpp .dqk b.dqkl{display:block;font:900 7.5px/1.3 Lato,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:var(--th);color:#fff;margin:-3px -6px 2px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dpp .dq-sig{grid-template-columns:repeat(3,2.2fr 1fr)}.dpp .dq-sig>div{min-height:46px}
 .dpp .dqx{border:1px solid #d8cfc0;padding:4px 7px;white-space:pre-wrap;min-height:26px;line-height:1.5;box-sizing:border-box;font-size:9.5px}`;
   const css=`
 .dp-wrap{display:flex;gap:20px;align-items:flex-start}.dp-rail{flex:0 0 170px;border-top:1px solid #ddd6c9}

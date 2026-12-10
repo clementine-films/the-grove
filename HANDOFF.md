@@ -1762,3 +1762,9 @@ Canvas mocks 32 (`project/DPRFront.dc.html`) and 33 (`project/DPRBack.dc.html`) 
 - Test: `design/harness/dpr.mjs` (sample + blank production; every control twice, leave and come back, refresh; `BLANK=1` runs only the blank part). The sample's Day 3 is past and unapproved (asks), Day 4 is today and sequenced (shots).
 - NOT done / open: Not shot scenes do not go back to the Schedule as an incoming change (asked in the plan, not in the agreed section). Hub badge still counts past days with no approved report.
 - **NEXT (unchanged order):** day-of live schedule (plan + mock first), Travel blank-slate rethink (three questions first), marked-up map section (mock).
+
+## Dec 9 (7:43–8:10 PM) — DPR: her two changes, BUILT and LIVE (board-v1796821000), full DPR test re-run (153 checks). Stored signatures: ASKED, NOT agreed, NOT built.
+- **Director first:** the header's left block reads DIRECTOR, PRODUCERS, 1ST AD (Director moved out of the Day box).
+- **Approval = signatures:** one row of blank boxes, Director signature · Date · Producer signature · Date · 1st AD signature · Date. No names or dates filled in (her words: "signatures not dropped in text"). The Approved tick stays under it, with the date it was ticked beside it, on screen only. One row on purpose: three stacked rows pushed the sample's back past the page whenever Overtime shows.
+- **Her question (7:43 PM): "is there a way as an optional thing to store signatures?"** Answered yes, with questions sent (whose signatures; drawn or uploaded; where it's kept; whether placing one on a DPR is a per-report click). Nothing built: wait for her answers. Forms already have Signature / Initials fields (`grove-forms.js`), left blank to sign by hand.
+- Seen once in a test run and not reproduced in three more: "+ Payment" clicked twice added a different number of rows than expected on Day 1. Watch for it.
