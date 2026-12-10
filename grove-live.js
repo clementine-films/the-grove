@@ -200,10 +200,34 @@
     for(const k of from)o.st[k]=Object.assign({},o.st[k]||{},{mrg:key});return key}
 
   // ---------- view state
-  let day=null,menu=null,dlg=null,pop=false,rOpen={},rCard=true,showGone=false,paceScope='day',paceTab='cat',prOpen={};
+  let day=null,menu=null,dlg=null,pop=false,info=null,scr=false,scrSc=null,ntOpen=false,rOpen={},rCard=true,showGone=false,paceScope='day',paceTab='cat',prOpen={};
   function dayOk(){const ks=days();if(!ks.includes(day)){const t=ks.find(isToday);day=t!=null?t:(ks.find(k=>!has(k)&&(DAYS[k].iso||'')>=todayIso())||ks[0])}return ks.length}
   const dayLabel=k=>`Day ${days().indexOf(+k)+1} · ${DAYS[k]&&DAYS[k].iso?new Date(DAYS[k].iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}):'no date yet'}`;
   const phone=()=>window.innerWidth<760;
+  // after the day: a past day, or today once every shot and banner is done or gone
+  const afterDay=(d,M)=>!isToday(d)||M.rows.every(r=>r.state==='done'||r.state==='gone');
+  // a finished shot's setup time that no tapped step covers (Start → first Roll), as Pace counts it
+  function untapped(r){if(r.ban||r.scene||r.state!=='done'||!r.p)return null;const T=r.takes.filter(t=>t.t!=null);if(!T.length)return null;
+    const setup=Math.max(0,T[0].t-r.s);const st=r.st.stp||{};const SG=[];for(const q of ['r','b','l','h'])if(st[q]&&st[q].f!=null)SG.push(...segs(st[q]));
+    const m=setup-segLen(union(SG));return m>0.5||!SG.length?Math.max(0,m):null}
+  // the two "i" buttons: what counts under each step; how to use the tracker
+  const INFO={steps:`<b>Rig change</b> Changing the camera support (sticks, dolly, slider, handheld rig). Only when the shot needs one.
+    <b>Blocking</b> Working out the moves with the actors; marks laid.<b>Lighting</b> Lighting the shot, adjusting it, and any re-light.
+    <b>Rehearsal</b> Rehearsing with camera before the first roll.<b>Takes</b> Roll to Cut is a take; the time between takes is the reset.
+    <b>Setup, steps not tapped</b> Time from Start to the first Roll that no step covers.
+    <i>Steps can run at the same time. Tap a running step to stop it; tap it again later for another stretch. Roll and Done stop every step.</i>`,
+    how:`<ol><li><b>Start</b> a shot when the crew begins on it.</li><li>Tap the <b>steps</b> as they happen (optional).</li><li><b>ROLL</b> when the camera rolls, <b>CUT</b> when it cuts, or type the takes instead.</li>
+    <li><b>Done</b> when the shot is finished. Everything after it recalculates.</li><li><b>Banners</b> (meals, moves, wrap): Start and Finish.</li><li>Running behind: <b>Get back on time</b> lists routes. A later wrap needs the producer.</li>
+    <li><b>⋯</b> on a shot: rename, add a shot after it, absorb, merge, not shot.</li><li><b>Script</b> shows the lined script for the shot being shot.</li><li>After the day, open it from <b>Past days</b> to correct times and add notes.</li></ol>`};
+  const iBtn=(k,lab)=>`<span class="lv-iw"><button type="button" class="lv-i${info===k?' on':''}" aria-label="${lab}" onclick="GroveLive.info('${k}',event)">i</button>${info===k?`<div class="lv-ipop">${INFO[k]}</div>`:''}</span>`;
+  // the lined script beside the tracker: the scene of the shot being shot (or next), in the printed lined script's markings
+  function scriptHTML(d,M,ph){const LP=window.GroveLinedPrint;if(!LP)return '';const scs=GroveSides.dayScenes(d);if(!scs.length)return '';
+    const c=M.cur&&!M.cur.ban?M.cur:M.rows.find(r=>r.state==='next'&&!r.ban);const auto=c&&c.sh?String(c.sh.sc):scs[0];const sc=scrSc&&scs.includes(scrSc)?scrSc:auto;
+    const shots=LP.dayShots(d);const hi=c&&c.sh&&c.sh.id&&shots.some(x=>x.id===c.sh.id)?c.sh.id:null;
+    const pages=[];for(const [pg,list] of LP.pageMap())if(list.some(x=>x.sc===sc))pages.push(LP.scriptPage(pg,list,{inSet:x=>scs.includes(x),shots,label:'',hi,screen:true}));
+    const sel=scs.length>1?`<select class="lv-sel" aria-label="Scene" onchange="GroveLive.scrSc(this.value)">${scs.map(x=>`<option value="${e(x)}" ${x===sc?'selected':''}>Sc ${e(x)}</option>`).join('')}</select>`:`<b>Sc ${e(sc)}</b>`;
+    return `<div class="lv-card lv-scr${ph?' ph':''}"><h3><span>Script</span><span class="lv-scb">${sel}<button class="lv-b" onclick="GroveLinedPrint.print(${d})">Print</button><button class="lv-x" aria-label="Close the script" onclick="GroveLive.script()">×</button></span></h3>
+      <div class="lv-scbody">${LP.css}${pages.length?pages.map(p=>`<div class="lv-scp">${p}</div>`).join(''):'<div class="lv-c" style="padding:12px">No script text for this scene.</div>'}</div></div>`}
 
   // ---------- Today
   const P_=p=>p?`<span class="lv-p ${p.toLowerCase()}">${PRI[p]}</span>`:'';
@@ -220,7 +244,7 @@
       <span><span class="lv-k">Est. camera wrap</span><span class="lv-v">${clk(M.camEst)}</span><span class="lv-sub">${tgt?'approved':'planned'} ${clk(M.target)}</span></span></div>`}
   function stepsHTML(d,r,ed,ph){const st=r.st;const S_=st.stp||{};const L=[['r','Rig change'],['b','Blocking'],['l','Lighting'],['h','Rehearsal']];const firstRoll=r.takes.length?r.takes[0].t:null;
     return `<div class="lv-steps">${L.map(([x,l])=>{const v=S_[x];const on=v&&v.f==null;const dn=v&&v.f!=null;const tot=v?segLen(segs(v)):0;const cls=dn?'d':on?'n':x==='r'?'o':'';
-        return `<button class="lv-st ${cls}" ${ed?'':'disabled'} onclick="GroveLive.step(${d},${a(r.k)},'${x}')">${l}${dn?' '+e(dur(tot)):on?' · now':''}</button>${ph?'':'<span class="lv-arr">→</span>'}`}).join('')}<span class="lv-st ${r.takes.length||r.rolling?'n':''}" style="cursor:default">Takes</span></div>`}
+        return `<button class="lv-st ${cls}" ${ed?'':'disabled'} onclick="GroveLive.step(${d},${a(r.k)},'${x}')">${l}${dn?' '+e(dur(tot)):on?' · now':''}</button>${ph?'':'<span class="lv-arr">→</span>'}`}).join('')}<span class="lv-st ${r.takes.length||r.rolling?'n':''}" style="cursor:default">Takes</span>${iBtn('steps','What counts under each step')}</div>`}
   function rollHTML(d,r,ed,big){const tl=r.takes.filter(t=>t.len!=null);
     const log=tl.map((t,i)=>`<span>T${t.n||i+1} · ${secs(t.len)}</span>`).join('')+(r.rolling?`<span class="r">T${r.tc+1} · rolling <i class="lv-rs" data-at="${r.rolling}">${secs((Date.now()-r.rolling)/1000)}</i></span>`:'');
     const btn=r.rolling?`<button class="lv-cut${big?' big':''}" ${ed?'':'disabled'} onclick="GroveLive.cut(${d},${a(r.k)})"><i></i>CUT</button>`:`<button class="lv-roll${big?' big':''}" ${ed?'':'disabled'} onclick="GroveLive.roll(${d},${a(r.k)})"><i></i>ROLL</button>`;
@@ -246,6 +270,7 @@
         <td>${e(r.sh?r.sh.act:'')}${abs.length?`<div class="lv-why">Covers ${abs.map(e).join(', ')}</div>`:''}${r.state==='cur'?'<div class="lv-now">Shooting now</div>':''}</td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td>
         <td class="r">${startC}${r.p?`<div class="lv-pl">plan ${clk(r.ps)}</div>`:''}</td><td class="r">${finC}${r.p?`<div class="lv-pl">plan ${clk(r.pf)}</div>`:''}</td><td class="r">${takesCell(r)}</td>
         <td style="position:relative">${ed?`<span class="lv-mw"><span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}</span>`:''}</td></tr>`;
+      {const um=r.state==='done'&&afterDay(d,M)?untapped(r):null;if(um!=null)h+=`<tr class="lv-ntr"><td colspan="8"><span class="lv-ntk">Setup, steps not tapped · ${e(dur(um))}</span><input class="lv-nti" ${ed?'':'disabled'} value="${e(r.st.nt||'')}" placeholder="Note" aria-label="Note on ${e(r.name)}" onchange="GroveLive.note(${d},${a(r.k)},this.value)"></td></tr>`}
       if(r.state==='cur'){const R=rollHTML(d,r,ed&&isToday(d));h+=`<tr class="lv-curx"><td colspan="8">${r.scene?'':stepsHTML(d,r,ed)}${r.scene||!ed?'':`<div class="lv-stl"><span class="lv-lnk" onclick="GroveLive.stpOpen(${a(r.k)})">Step times</span></div>`}<div class="lv-rollrow">${r.scene?'':R.btn}<div class="lv-tl">${R.log}</div><span style="flex:1"></span>
         ${r.scene?'':(menu&&menu.k===r.k+'#tc'?`<span class="lv-tcin">Takes <input type="number" min="0" value="${r.tc}" onchange="GroveLive.tc(${d},${a(r.k)},this.value)" aria-label="Takes"></span>`:`<span class="lv-lnk" onclick="GroveLive.typeTakes(${a(r.k)})">Type takes instead</span>`)}
         ${ed?`<button class="lv-b or big" onclick="GroveLive.done(${d},${a(r.k)})">Done</button>`:''}</div></td></tr>`}}
@@ -318,10 +343,11 @@
     if(!M)return `<div class="lv-wrap"><h1>Today${isToday(d)?'<span class="lv-live"><span class="lv-dot"></span>LIVE</span>':''}</h1><div class="lv-bar">${sel}</div><div class="lv-empty">Nothing is scheduled on this day yet. Put scenes on it in the Schedule (or shots in the Sequencer's Day Shooting Order).</div></div>`;
     if(phone())return phoneHTML(d,M,ed,sel);
     const W=warnings(M);
-    return `<div class="lv-wrap"><h1>Today${isToday(d)?'<span class="lv-live"><span class="lv-dot"></span>LIVE</span>':''}</h1>
-      <div class="lv-bar">${sel}${ed?`<span style="position:relative"><button class="lv-b or" onclick="GroveLive.pop(event)">+ Shot</button>${pop?addPopHTML(d,M):''}</span><button class="lv-b" onclick="GroveLive.banOpen()">+ Banner</button>`:''}</div>
+    const aft=afterDay(d,M);
+    return `<div class="lv-wrap"><h1>Today${isToday(d)?'<span class="lv-live"><span class="lv-dot"></span>LIVE</span>':''}${iBtn('how','How to use the Day Tracker')}</h1>
+      <div class="lv-bar">${sel}${ed?`<span style="position:relative"><button class="lv-b or" onclick="GroveLive.pop(event)">+ Shot</button>${pop?addPopHTML(d,M):''}</span><button class="lv-b" onclick="GroveLive.banOpen()">+ Banner</button>`:''}<button class="lv-b${scr?' bk':''}" onclick="GroveLive.script()">Script</button></div>
       ${head(M)}${W.map(w=>`<div class="lv-warn"><span class="lv-dot"></span><span>${w}</span></div>`).join('')}
-      <div class="lv-grid"><div>${tableHTML(d,M,ed)}</div><div>${apprHTML(d,M,ed)}${aheadHTML(d,M,ed)}${routesHTML(d,M,ed)}</div></div>${dlgHTML(d,M)}</div>`}
+      <div class="lv-grid${scr?' scr':''}"><div>${tableHTML(d,M,ed)}${aft?`<label class="lv-dn">Day note<textarea id="lvDn" ${ed?'':'disabled'} rows="3" onchange="GroveLive.dayNote(${d},this.value)">${e(M.o.dn||'')}</textarea></label>`:''}</div><div>${scr?scriptHTML(d,M):''}${apprHTML(d,M,ed)}${aheadHTML(d,M,ed)}${routesHTML(d,M,ed)}</div></div>${dlgHTML(d,M)}</div>`}
   // the phone: one compact status bar, the shot being shot, then what's next (site chrome slimmed in CSS)
   function phoneHTML(d,M,ed,sel){const W=warnings(M);const c=M.cur;const R=routes(M);const ks=days();
     const st=M.done||M.cur?(Math.abs(M.behind)<1?'<span class="lv-ontime">On time</span>':M.behind<0?`<span class="lv-ahead">${dur(-M.behind)} ahead</span>`:`<span class="lv-behind">${dur(M.behind)} behind</span>`):'';
@@ -339,7 +365,7 @@
     return `<div class="lv-wrap lv-phone">
       <div class="lv-sbar"><div class="lv-pl1"><span class="lv-pday">Day ${ks.indexOf(d)+1} of ${ks.length}</span>${isToday(d)?'<span class="lv-live"><span class="lv-dot"></span>LIVE</span>':''}<span style="flex:1"></span>${st}</div>
         <div class="lv-pl2"><span><span class="lv-k">Est. wrap</span><span class="lv-v">${clk(M.camEst)}</span></span><span><span class="lv-k">Shots</span><span class="lv-v">${M.done}/${M.count}</span></span></div></div>
-      <div class="lv-prow">${sel}${ed?`<span style="position:relative"><button class="lv-b or" onclick="GroveLive.pop(event)">+ Shot</button></span>`:''}</div>${pop?`<div class="lv-ppop">${addPopHTML(d,M)}</div>`:''}
+      <div class="lv-prow">${sel}${ed?`<span style="position:relative"><button class="lv-b or" onclick="GroveLive.pop(event)">+ Shot</button></span>`:''}<button class="lv-b${scr?' bk':''}" onclick="GroveLive.script()">Script</button>${iBtn('how','How to use the Day Tracker')}</div>${scr?`<div class="lv-modal lv-sheet" onclick="if(event.target===this)GroveLive.script()">${scriptHTML(d,M,true)}</div>`:''}${pop?`<div class="lv-ppop">${addPopHTML(d,M)}</div>`:''}
       ${W.map(w=>`<div class="lv-warn lv-pw"><span class="lv-dot"></span><span>${w}</span></div>`).join('')}${apprHTML(d,M,ed)?`<div class="lv-pm">${apprHTML(d,M,ed)}</div>`:''}
       ${card}
       ${R.length?`<div class="lv-card lv-pm"><h3 onclick="GroveLive.rcard()"><span><span class="lv-chev">${rCard?'▾':'▸'}</span>Get back on time</span><span class="lv-hs">${plural(R.length,'route')}</span></h3>${rCard?`<div class="lv-cb">${routeList(d,M,ed,R)}</div>`:''}</div>`:''}
@@ -376,7 +402,7 @@
             if(s_==='r'){const rg=sh.rig||'Other';(fit.rig[rg]=fit.rig[rg]||[]).push(m)}
             if(s_==='l'){const lk=r.p.lk+(r.p.nat?'N':'');(fit.light[lk]=fit.light[lk]||[]).push(m)}if(s_==='b')(fit.block[p.cat]=fit.block[p.cat]||[]).push(m);if(s_==='h')(fit.reh[p.cat]=fit.reh[p.cat]||[]).push(Math.max(0,m-(p.mv||0)))}
           const restE=['b','l','r','h'].filter(z=>!used.includes(z)).reduce((s,z)=>s+(+v[z]||0),0);
-          if(setup-tapped>0.5||!used.length)add(used.length?'Setup, steps not tapped':'Setup, steps not tapped',null,Math.max(0,setup-tapped),restE);
+          if(setup-tapped>0.5||!used.length){add('Setup, steps not tapped',null,Math.max(0,setup-tapped),restE);if(r.st.nt){const c=cat['Setup, steps not tapped'];(c.notes=c.notes||[]).push({d:k,name:r.name,m:Math.max(0,setup-tapped),nt:r.st.nt})}}
           const lens=T.filter(t=>t.len!=null);const tAct=lens.reduce((s,t)=>s+t.len/60,0);const tE2=(p.tk||0)*(ln(sh)+roll());add('Takes',null,tAct,tE2);
           add('Resets',null,Math.max(0,(r.f-fr)-tAct),Math.max(0,(+v.k||0)-tE2));
           for(let i=1;i<lens.length;i++){const g=lens[i].t-(lens[i-1].t+lens[i-1].len/60);if(g>0&&g<30)fit.reset.push(g)}}
@@ -387,7 +413,8 @@
         for(let i=1;i<T.length;i++)if(T[i-1].len!=null){const g=T[i].t-(T[i-1].t+T[i-1].len/60);if(g>0&&g<30)y.rs.push(g)}}
       if(k===day&&isToday(k)&&M.cur){const p=M.cur.p;if(p)behindAt={m:Math.round(M.cur.s-p.ps),t:M.cur.s}}
       for(const r of M.rows)if(!r.ban&&r.sh&&scn[r.sh.sc]&&r.state!=='gone')scn[r.sh.sc].of++}
-    return {ks,cat:Object.values(cat),scn:Object.values(scn).sort((x,y)=>scCmp(x.sc,y.sc)),typ,fit,behindAt}}
+    const dn=ks.map(k=>({k,t:(rec(k).dn||'').trim()})).filter(x=>x.t);
+    return {ks,dn,cat:Object.values(cat),scn:Object.values(scn).sort((x,y)=>scCmp(x.sc,y.sc)),typ,fit,behindAt}}
   const avg=L=>L.length?L.reduce((s,x)=>s+x,0)/L.length:null;
   function fits(){const F=paceData('all').fit;const out=[];const T=SEQ.t;const N=3;
     const tk=avg(F.tk);const tkD=defTk();if(F.tk.length>=N&&Math.abs(tk-tkD)>=0.5)out.push({id:'tk',l:'Takes per shot',from:`${tkD}`,to:`${tk.toFixed(1)} average`,n:F.tk.length,v:Math.round(tk)});
@@ -405,8 +432,9 @@
     const over=D.cat.filter(c=>!c.noE?c.a-c.e>0.5:c.a>0.5).sort((x,y)=>(y.a-(y.noE?0:y.e))-(x.a-(x.noE?0:x.e)));
     const fast=D.cat.filter(c=>!c.noE&&c.a-c.e<-0.5).sort((x,y)=>(x.a-x.e)-(y.a-y.e));const even=D.cat.filter(c=>!over.includes(c)&&!fast.includes(c));
     const mx=Math.max(1,...D.cat.map(c=>Math.max(c.a,c.e)));
-    const row=c=>{const df=c.a-(c.noE?0:c.e);return `<div class="lv-cat"><div class="l"><b>${e(c.n)}</b>${c.ov&&Object.keys(c.ov).length?`<span>${Object.entries(c.ov).map(([n,m],i)=>`${dur(m)} ${i?'':'overlapped '}${e(n)}`).join(' · ')}</span>`:''}<span>${c.n==='Between shots'?plural(c.cnt,'gap')+' · not in Timing':['Crew call & set up','Wrap','Other banners'].includes(c.n)?(c.cnt>1?plural(c.cnt,'day'):''):plural(c.cnt,c.n==='Meals'?'meal':c.n==='Moves'?'move':c.n==='Rig changes'?'change':'shot')}</span></div>
-      <div class="lv-pbar">${c.noE?'':`<div class="e" style="width:${c.e/mx*100}%"></div>`}<div class="a ${df>0.5?'o':'f'}" style="width:${c.a/mx*100}%"></div></div><div class="n">${dur(c.a)}<br>${c.noE?'no est.':'est. '+dur(c.e)}</div><div class="df ${df>0.5?'lv-red':df<-0.5?'lv-grn':''}">${Math.abs(df)<0.5?'on time':(df>0?'+':'−')+dur(Math.abs(df))}</div></div>`};
+    const notes=c=>c.notes&&c.notes.length?`<div class="lv-ntl"><span class="lv-lnk" onclick="GroveLive.ntTog()">${ntOpen?'▾':'▸'} ${plural(c.notes.length,'note')}</span>${ntOpen?c.notes.map(x=>`<div class="lv-ntx"><b>${D.ks.length>1?e(dayLabel(x.d).split(' · ')[0])+' · ':''}${e(x.name)} · ${e(dur(x.m))}</b>${e(x.nt)}</div>`).join(''):''}</div>`:'';
+    const row=c=>{const df=c.a-(c.noE?0:c.e);return `<div class="lv-cat${c.notes&&c.notes.length?' wn':''}"><div class="l"><b>${e(c.n)}</b>${c.ov&&Object.keys(c.ov).length?`<span>${Object.entries(c.ov).map(([n,m],i)=>`${dur(m)} ${i?'':'overlapped '}${e(n)}`).join(' · ')}</span>`:''}<span>${c.n==='Between shots'?plural(c.cnt,'gap')+' · not in Timing':['Crew call & set up','Wrap','Other banners'].includes(c.n)?(c.cnt>1?plural(c.cnt,'day'):''):plural(c.cnt,c.n==='Meals'?'meal':c.n==='Moves'?'move':c.n==='Rig changes'?'change':'shot')}</span></div>
+      <div class="lv-pbar">${c.noE?'':`<div class="e" style="width:${c.e/mx*100}%"></div>`}<div class="a ${df>0.5?'o':'f'}" style="width:${c.a/mx*100}%"></div></div><div class="n">${dur(c.a)}<br>${c.noE?'no est.':'est. '+dur(c.e)}</div><div class="df ${df>0.5?'lv-red':df<-0.5?'lv-grn':''}">${Math.abs(df)<0.5?'on time':(df>0?'+':'−')+dur(Math.abs(df))}</div></div>${notes(c)}`};
     const sO=over.reduce((s,c)=>s+c.a-(c.noE?0:c.e),0),sF=fast.reduce((s,c)=>s+c.a-c.e,0);
     let body;
     if(paceTab==='scene')body=D.scn.length?`<table class="lv-t" style="margin-top:8px"><thead><tr><th>Scene</th><th class="r">Shots done</th><th class="r">Actual</th><th class="r">est.</th><th class="r"></th></tr></thead><tbody>${D.scn.map(x=>{const df=x.a-x.e;return `<tr><td><b>Sc ${e(x.sc)}</b>${S[x.sc]&&S[x.sc].set?' · '+e(S[x.sc].set):''}</td><td class="r">${x.n} of ${x.of}</td><td class="r">${dur(x.a)}</td><td class="r">${dur(x.e)}</td><td class="r ${df>0.5?'lv-red':df<-0.5?'lv-grn':''}" style="font-weight:900">${Math.abs(df)<0.5?'on time':(df>0?'+':'−')+dur(Math.abs(df))}</td></tr>`}).join('')}</tbody></table>`:'<div class="lv-empty">No finished shots yet.</div>';
@@ -423,7 +451,7 @@
     const hd=paceScope==='all'?`<h2>${D.ks.length>1?`Days ${days().indexOf(D.ks[0])+1}–${days().indexOf(D.ks[D.ks.length-1])+1}`:e(dayLabel(D.ks[0]).split(' · ')[0])}</h2><span><span class="lv-k">Eating time</span><span class="lv-v">+${dur(sO)}</span></span><span><span class="lv-k">Going faster</span><span class="lv-v">${dur(sF)}</span></span>`
       :`<h2>${e(scopeL)}${isToday(day)?' · so far':''}</h2>${D.behindAt?(D.behindAt.m>0?`<span class="lv-behind">${dur(D.behindAt.m)} behind at ${clk(D.behindAt.t)}</span>`:D.behindAt.m<0?`<span class="lv-ahead">${dur(-D.behindAt.m)} ahead at ${clk(D.behindAt.t)}</span>`:''):''}<span><span class="lv-k">Eating time</span><span class="lv-v">+${dur(sO)}</span></span><span><span class="lv-k">Going faster</span><span class="lv-v">${dur(sF)}</span></span>`;
     return `<div class="lv-wrap"><h1>Pace</h1><div class="lv-bar">${seg}${paceScope==='day'?sel:''}</div><div class="lv-head">${hd}</div>
-      <div class="lv-grid" style="grid-template-columns:minmax(0,1fr) 360px"><div class="lv-box"><div class="lv-tabs">${[['cat','By category'],['scene','By scene'],['type','By shot type']].map(([k,l])=>`<span class="${paceTab===k?'on':''}" onclick="GroveLive.paceTab('${k}')">${l}</span>`).join('')}</div>${body}</div><div>${apply}</div></div></div>`}
+      <div class="lv-grid" style="grid-template-columns:minmax(0,1fr) 360px"><div class="lv-box"><div class="lv-tabs">${[['cat','By category'],['scene','By scene'],['type','By shot type']].map(([k,l])=>`<span class="${paceTab===k?'on':''}" onclick="GroveLive.paceTab('${k}')">${l}</span>`).join('')}</div>${body}${D.dn.length?`<div class="lv-sec" style="margin-top:18px"><span>Day notes</span><span></span></div>${D.dn.map(x=>`<div class="lv-ntx">${D.ks.length>1?`<b>${e(dayLabel(x.k).split(' · ')[0])}</b>`:''}${e(x.t)}</div>`).join('')}`:''}</div><div>${apply}</div></div></div>`}
 
   // ---------- Sequencer → Priorities
   function prioHTML(){const Q=prio();const ed=can('prio');const by={};for(const s of seqShots())(by[s.sc]=by[s.sc]||[]).push(s);for(const x of Object.values(Q.prx))(by[x.sc]=by[x.sc]||[]).push(Object.assign({ex:true},x));
@@ -601,6 +629,24 @@
 .lv-stb{padding:0 16px 4px;max-height:60vh;overflow:auto}.lv-sx{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px;font-weight:700}
 .lv-sx input{width:92px;border:1px solid #b9b2a5;padding:5px 6px;font:13px Lato,sans-serif;color:#111}.lv-sl{flex:1;font-weight:900}
 .lv-x{border:1.5px solid #111;background:#fff;font:900 14px Lato,sans-serif;width:28px;height:28px;cursor:pointer;color:#111}
+.lv-iw{position:relative;display:inline-flex;vertical-align:middle;margin-left:8px}
+.lv-i{width:22px;height:22px;border-radius:50%;border:1.5px solid #111;background:#fff;color:#111;font:italic 900 13px/1 Georgia,serif;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.lv-i.on{background:#111;color:#fff}
+.lv-ipop{position:absolute;top:28px;left:0;z-index:60;width:340px;max-width:calc(100vw - 30px);background:#fff;border:1.5px solid #111;box-shadow:0 10px 28px rgba(0,0,0,.22);padding:12px 14px;font:400 13px/1.45 Lato,sans-serif;color:#111;letter-spacing:0;text-transform:none;white-space:normal;text-align:left}
+.lv-ipop b{display:block;font-weight:900;margin-top:6px}.lv-ipop b:first-child{margin-top:0}.lv-ipop i{display:block;margin-top:8px;font-style:normal;font-weight:700}
+.lv-ipop ol{margin:0;padding-left:18px}.lv-ipop li{margin:3px 0}.lv-ipop li b{display:inline;margin:0}
+h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{left:auto;right:0}
+.lv-ntr td{background:#fbf6ee;padding:6px 10px!important;border-top:0!important}.lv-ntk{font:900 12px Lato,sans-serif;margin-right:10px;white-space:nowrap}
+.lv-nti{width:min(520px,60%);border:1px solid #b9b2a5;padding:5px 7px;font:13px Lato,sans-serif;color:#111;background:#fff}
+.lv-dn{display:block;margin-top:14px;font:900 12px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.lv-dn textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;border:1.5px solid #111;padding:8px 10px;font:400 13.5px/1.4 Lato,sans-serif;letter-spacing:0;text-transform:none;color:#111;resize:vertical}
+.lv-ntl{margin:-2px 0 8px;padding-left:2px}.lv-ntx{font:400 13px/1.4 Lato,sans-serif;padding:5px 0;border-bottom:1px solid #e6dccb}.lv-ntx b{margin-right:8px}
+.lv-grid.scr{grid-template-columns:minmax(680px,1fr) minmax(380px,560px)}
+@media(max-width:1300px){.lv-grid.scr{grid-template-columns:minmax(0,1fr)}.lv-grid.scr>div:last-child{order:-1}}
+.lv-scr h3{display:flex;align-items:center;justify-content:space-between;gap:8px}.lv-scb{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0}
+.lv-scbody{max-height:76vh;overflow:auto;background:#e9e2d4;padding:10px}
+.lv-scp{background:#fff;margin:0 auto 10px;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden}
+.lv-sheet{align-items:stretch;justify-content:stretch}.lv-sheet .lv-scr{width:100%;margin:0;display:flex;flex-direction:column}.lv-sheet .lv-scbody{max-height:none;flex:1;min-height:0}.lv-sheet .lv-scr{height:100%;border:0}
 .gdot{width:7px;height:7px;border-radius:50%;background:#e0141e;display:inline-block;margin-right:6px;vertical-align:1px}`;
   {const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 
@@ -609,7 +655,8 @@
   const rel=()=>{downAt=0;if(pend){pend=false;clearTimeout(pT);setTimeout(render,40)}};
   document.addEventListener('pointerdown',ev=>{downAt=Date.now();
     // a click outside an open menu / popover closes it
-    if((menu||pop)&&!(ev.target.closest&&ev.target.closest('.lv-menu,.lv-pop,.lv-more,.lv-pc,.lv-lnk,[onclick*="GroveLive.pop"],[onclick*="GroveLive.menu"],[onclick*="typeTakes"]'))){menu=null;pop=false;setTimeout(render,0)}},true);
+    if((menu||pop)&&!(ev.target.closest&&ev.target.closest('.lv-menu,.lv-pop,.lv-more,.lv-pc,.lv-lnk,[onclick*="GroveLive.pop"],[onclick*="GroveLive.menu"],[onclick*="typeTakes"]'))){menu=null;pop=false;setTimeout(render,0)}
+    if(info&&!(ev.target.closest&&ev.target.closest('.lv-ipop,.lv-i'))){info=null;setTimeout(render,0)}},true);
   document.addEventListener('pointerup',rel,true);document.addEventListener('pointercancel',rel,true);window.addEventListener('blur',rel);
   const ours=()=>window.GroveBoard&&typeof PROD!=='undefined'&&PROD&&(GroveBoard.tool()==='live'||(GroveBoard.tool()==='seq'&&(page==='Priorities'||page==='Owed')));
   {const _r=render;render=function(){
@@ -617,7 +664,7 @@
     const x=document.activeElement;const fid=x&&x.id&&/^lv/.test(x.id)?x.id:null;_r();if(!ours()){document.body.classList.remove('lv-on');return}
     const sy=main.scrollTop;const tool=GroveBoard.tool();document.body.classList.toggle('lv-on',tool==='live');
     main.innerHTML=tool==='seq'?(page==='Priorities'?prioHTML():owedHTML()):page==='Pace'?paceHTML():page==='Past days'?pastHTML():todayHTML();
-    panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';main.scrollTop=sy;
+    panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';if(scr&&window.GroveLinedPrint)GroveLinedPrint.fitScreen(document.body);main.scrollTop=sy;
     if(fid){const el=document.getElementById(fid);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(z){}}}}}
   // the Day Shooting Order's "Go live"
   if(typeof dayOrderHTML==='function'){const _d=dayOrderHTML;dayOrderHTML=function(){const h=_d();if(!see('live'))return h;
@@ -635,6 +682,10 @@
     openDay(k){day=+k;GroveShell.tool('live','Today')},
     go(d){day=+d;GroveShell.tool('live','Today')},
     paceScope(s){paceScope=s;render()},paceTab(t){paceTab=t;render()},
+    info(k,ev){if(ev)ev.stopPropagation();info=info===k?null:k;menu=null;pop=false;render()},
+    script(){scr=!scr;info=null;render()},scrSc(v){scrSc=String(v);render()},ntTog(){ntOpen=!ntOpen;render()},
+    note(d,k,v){mut(d,o=>{const st=o.st[k]=Object.assign({},o.st[k]||{});const t=String(v||'').trim();if(t)st.nt=t;else delete st.nt})},
+    dayNote(d,v){mut(d,o=>{const t=String(v||'').trim();if(t)o.dn=t;else delete o.dn})},
     menu(k,ev,mode){if(ev)ev.stopPropagation();if(menu&&menu.k===k&&(menu.mode||null)===(mode||null)&&ev){menu=null}else menu={k,mode:mode||null};pop=false;render()},
     pop(ev){if(ev)ev.stopPropagation();pop=!pop;menu=null;render()},
     rtog(k){rOpen[k]=!rOpen[k];render()},rcard(){rCard=!rCard;render()},

@@ -88,9 +88,9 @@ function lineHTML(text,ln,cov,col){if(!cov){return e(ln.toks.map((tk,k)=>(k?' ':
 // one script page, 612 × 792 pt. o: {inSet(sc), shots (lined), label, pg, rev, notes (day lined: scaled + Notes column)}
 function scriptPage(pg,list,o){const {els,lh}=layout(list);const Y=r=>72+r*lh;const R=o.rev;
   const shots=o.shots||[];const laneOf={},nL={},colOf={};
-  // lanes: within each scene, shots left to right in shot order; each shot its own color
+  // lanes: within each scene, shots left to right in shot order; each shot its own color (o.hi: that shot strong, the rest faded)
   const byScene={};shots.forEach(x=>(byScene[x.sc]=byScene[x.sc]||[]).push(x));
-  Object.values(byScene).forEach(L=>{L.sort((p,q)=>String(p.sh).localeCompare(String(q.sh),undefined,{numeric:true}));L.forEach((x,j)=>{laneOf[x.id]=j;colOf[x.id]=PAL[j%PAL.length]});nL[L[0].sc]=L.length});
+  Object.values(byScene).forEach(L=>{L.sort((p,q)=>String(p.sh).localeCompare(String(q.sh),undefined,{numeric:true}));L.forEach((x,j)=>{laneOf[x.id]=j;colOf[x.id]=PAL[j%PAL.length]+(o.hi&&o.hi!==x.id?'59':'')});nL[L[0].sc]=L.length});
   const col=j=>colOf[shots[j].id];
   let t='';const runs=[];let run=null;
   for(const el of els){const sel=o.inSet(el.sc);const cov=sel&&shots.length?covOf(shots,el.sc,el.i,el.l.t.length):null;
@@ -240,6 +240,8 @@ window.GroveSides={page,fill,build,sets,dayScenes,pageMap,REVS,
   // print every chosen set (or open the page from elsewhere first)
   async print(d){const k=K();if(d!=null)k.setDay(+d);const h=build(k.day());if(!h){toast('Tick a set that has scenes');return}await k.out(h,k.fname('Sides',k.day()))},
   open(d){GroveOnset.open(d,'sides')}};
-window.GroveLinedPrint={day:linedDay,all:linedAll,dayShots:dayLinedShots,scriptPage,pageMap,
+// on screen (the Day Tracker): a page cropped to its text and scene numbers (76–572 × 24–762 pt), scaled to its box's width
+function fitScreen(root){(root||document).querySelectorAll('.lv-scp').forEach(el=>{const w=el.clientWidth;if(!w)return;const z=w/(496*4/3);el.style.height=(738*4/3*z)+'px';const i=el.querySelector('.spg');if(i){i.style.transform=`scale(${z}) translate(-76pt,-24pt)`;i.style.transformOrigin='0 0'}})}
+window.GroveLinedPrint={day:linedDay,all:linedAll,dayShots:dayLinedShots,scriptPage,pageMap,css,fitScreen,
   async print(d){const k=K();if(d!=null)k.setDay(+d);const h=linedDay(k.day());if(!h){toast('No scenes on this day yet');return}await k.out(h,k.fname('Lined Script',k.day()))}};
 })();
