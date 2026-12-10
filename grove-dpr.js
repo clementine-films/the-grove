@@ -29,7 +29,7 @@
   const blank=()=>({t:{},sc:{},add:[],re:[],cast:{},crew:{},notes:'',ot:null,media:{},sh:{},cl:{},eqn:null,tal:{},lr:{},meals:{},final:'',weather:null});
   function rec(d){const h=H();const r=h&&h.get('dpr~'+d);return Object.assign(blank(),r&&r.d?clone(r.d):{})}
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('dpr~'+d,{t:'dpr',ar:'dpr',w:['dpr'],d:o})}
-  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);if(fn(o)===false)return;put(d,o);if(!keep)later()}
+  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);keepOld(d,o);if(fn(o)===false)return;put(d,o);if(!keep)later()}
   function cfg(){const h=H();const r=h&&h.get('dprcfg');return Object.assign({hide:{},sz:{}},r&&r.d?clone(r.d):{})}
   function mutCfg(fn){const h=H();if(!h||!canEdit())return;const c=cfg();fn(c);h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:c});render()}
   function pay(d){const h=H();return Object.assign({rows:[]},clone((h&&h.sens('dprpay~'+d))||{}))}
@@ -79,9 +79,12 @@
     const A=answers(d);const to={n:prev.n+A.today.n,pg:prev.pg+A.today.pg};om+=A.omit.length;
     return {tot,prev,today:A.today,to,rem:{n:Math.max(0,tot.n-to.n-om),pg:Math.max(0,tot.pg-to.pg)},A}}
 
+  // a DPR filed before this step existed: the first change to it writes down the answers it was already showing, so they stay hers
+  function keepOld(d,o){if(o.ws||!confirmed(o))return;const A=answers(d,o);for(const r of A.rows){const x=o.sc[r.sc]=Object.assign({},o.sc[r.sc]||{});x.st=r.st;x.set=true;if(r.st==='Part'&&x.pg==null&&r.pgSug!=null)x.pg=r.pgSug}o.ws=o.appr||Date.now()}
   // the step's working answers: everything starts as Shot, what's already on the DPR carries in
   function start(d,o){const D={sc:{},sh:Object.assign({},o.sh||{}),add:clone(o.add||[]),re:clone(o.re||[]),log:false};const A0=answers(d,o);
-    for(const r of A0.rows){const A=o.sc[r.sc]||{};const x=D.sc[r.sc]={st:A.st||r.st||'Shot',set:o.ws?!!A.set:!!(A.st||r.sug)};if(A.pg!=null)x.pg=A.pg;else if(r.st==='Part'&&r.pgSug!=null)x.pg=r.pgSug;if(A.why)x.why=A.why}
+    for(const r of A0.rows){const A=o.sc[r.sc]||{};const x=D.sc[r.sc]={st:A.st||r.st||'Shot',set:o.ws?!!A.set:!!(A.st||r.sug)};if(A.pg!=null)x.pg=A.pg;else if(r.st==='Part'&&r.pgSug!=null)x.pg=r.pgSug;if(A.why)x.why=A.why;
+      if(x.set&&(x.st==='Not shot'||x.st==='Omitted'))for(const sh of shotsOf(d))if(String(sh.sc)===r.sc)D.sh[sh.id]='N'}
     return D}
   const draft=(d,o)=>o.wd?clone(o.wd):start(d,o);
   // what the continuity log marked, per shot (it has takes or it doesn't) and per scene: shown dashed, never applied by itself
@@ -166,8 +169,8 @@
     if(on('lr'))S_('lr','Locations & Releases Log',tbl([['Log #','11%'],['Location'],['Owner name'],['Scenes'],['Any releases missing? Why?','30%']],m.locs.map(x=>{const v=o.lr[x.n]||{};const lo=LOCS[x.n]||{};const sugM=lo.rel==='Signed'?'No':lo.rel?'Yes':'';const miss=v.miss!=null?v.miss:sugM;const why=v.why!=null?v.why:(lo.rel&&lo.rel!=='Signed'?'Release '+lo.rel.toLowerCase():'');const fn=k=>`GroveDPR.lr(${a(x.n)},'${k}',this.value)`;
       return `<tr><td>${inp(ed,'lr:'+x.n+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.n)}</td><td>${inp(ed,'lr:'+x.n+':o',v.owner!=null?v.owner:(lo.contact||''),fn('owner'),{w:v.owner==null,label:'Owner name'})}</td><td>${e(x.scs.join(', '))}</td><td>${missCell('lr:'+x.n,v,miss,why,fn,v.miss==null,v.why==null)}</td></tr>`}).join('')));
     if(on('pay')){const p=pay(d);const can=pcCan('e');const di=can?'':'disabled';const tot=p.rows.reduce((s,r)=>s+(+r.amt||0),0);
-      S_('pay','Payments',tbl([['To whom'],['For what'],['Amount','16%'],['Rcpt #','14%']].concat(ed?[['','4%']]:[]),p.rows.map((r,i)=>{const fn=k=>`GroveDPR.pay(${i},'${k}',this.value)`;
-        return `<tr><td>${inp(ed,'py'+i+':t',r.to,fn('to'),{dis:di,label:'To whom'})}</td><td>${inp(ed,'py'+i+':w',r.what,fn('what'),{dis:di,label:'For what'})}</td><td>${ed?inp(ed,'py'+i+':a',r.amt,fn('amt'),{dis:di,ph:'$',label:'Amount'}):e(r.amt?money(r.amt):'')}</td><td>${inp(ed,'py'+i+':r',r.rc,fn('rc'),{dis:di,label:'Receipt number'})}</td>${ed?`<td class="dqd">${can?`<button aria-label="Remove" onclick="GroveDPR.payDel(${i})">×</button>`:''}</td>`:''}</tr>`}).join('')+(!ed&&!p.rows.length?'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>':'')+`<tr class="dqs"><td colspan="2">TOTAL PAID TODAY</td><td>${money(tot)}</td><td${ed?' colspan="2"':''}></td></tr>`)+(ed&&can?`<div class="dq-add"><button onclick="GroveDPR.payAdd()">+ Payment</button></div>`:''))}
+      S_('pay','Payments',tbl([['To whom'],['For what'],['Amount','16%'],['Rcpt #','14%']].concat(ed?[['','4%']]:[]),p.rows.map((r,i)=>{const fn=k=>`GroveDPR.pay(${i},'${k}',this.value)`;if(!ed&&![r.to,r.what,r.amt,r.rc].some(v=>String(v??'').trim()))return '';
+        return `<tr><td>${inp(ed,'py'+i+':t',r.to,fn('to'),{dis:di,label:'To whom'})}</td><td>${inp(ed,'py'+i+':w',r.what,fn('what'),{dis:di,label:'For what'})}</td><td>${ed?inp(ed,'py'+i+':a',r.amt,fn('amt'),{dis:di,ph:'$',label:'Amount'}):e(r.amt?money(r.amt):'')}</td><td>${inp(ed,'py'+i+':r',r.rc,fn('rc'),{dis:di,label:'Receipt number'})}</td>${ed?`<td class="dqd">${can?`<button aria-label="Remove" onclick="GroveDPR.payDel(${i})">×</button>`:''}</td>`:''}</tr>`}).join('')+(!ed&&!p.rows.some(r=>[r.to,r.what,r.amt,r.rc].some(v=>String(v??'').trim()))?'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>':'')+`<tr class="dqs"><td colspan="2">TOTAL PAID TODAY</td><td>${money(tot)}</td><td${ed?' colspan="2"':''}></td></tr>`)+(ed&&can?`<div class="dq-add"><button onclick="GroveDPR.payAdd()">+ Payment</button></div>`:''))}
     if(on('meals')){const ml=o.meals||{};const cat=(m&&m.places&&m.places.Catering&&m.places.Catering.op)?(m.places.Catering.op.name||''):'';const crewN=m?m.crew.filter(x=>!x.off).length+m.cast.length+m.dps.length:0;
       const mv=(k,lab,sug)=>inp(ed,'ml:'+k,ml[k]!=null?ml[k]:(sug||''),`GroveDPR.meal('${k}',this.value)`,{w:ml[k]==null&&!!sug,label:lab});const rng=(x,y)=>x.v!=null?e(clk(x.v))+' – '+e(clk(y.v)):'—';
       S_('meals','Meals / Catering',kv(2,[['First meal',rng(T.m1i,T.m1o)],['Meals ordered',mv('ord','Meals ordered',crewN||'')],['Second meal / break',rng(T.m2i,T.m2o)],['Plate count',mv('plates','Plate count')],['Substantials',mv('subs','Substantials')],['Caterer',mv('cat','Caterer',cat)]]))}
@@ -231,7 +234,9 @@
 
   // ---------- the page
   let zoom=1;
-  function pageHTML(){const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet.</div>`;
+  let pidOn=null;
+  function pageHTML(){const hh=H();if(hh&&hh.id!==pidOn){pidOn=hh.id;day=null;side='front';stepOpen=null;fitN=0}
+    const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet.</div>`;
     if(!ks.includes(day)){const mm=mem();if(ks.includes(+mm.day)){day=+mm.day;side=mm.side==='back'?'back':'front'}else{const done=ks.filter(k=>{const h=H();return h&&h.get('dpr~'+k)});day=done.length?done.at(-1):ks[0]}}
     keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();
     const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
@@ -359,7 +364,16 @@
 
   let fk=null,rT=0;
   const later=()=>{clearTimeout(rT);rT=setTimeout(render,0)};
-  {const _r=render;render=function(){const x=document.activeElement;fk=x&&x.dataset&&x.dataset.k?x.dataset.k:null;_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='dpr')return;
+  // Never redraw the page between a press and its release: a redraw there (a field saving as she clicks a button, or a
+  // save coming back from the server) swaps the button out from under the pointer and the click is lost.
+  let downAt=0,pend=false,pT=0;
+  const held=()=>downAt&&Date.now()-downAt<1500;
+  const rel=()=>{downAt=0;if(pend){pend=false;clearTimeout(pT);setTimeout(render,40)}};
+  document.addEventListener('pointerdown',()=>{downAt=Date.now()},true);
+  document.addEventListener('pointerup',rel,true);document.addEventListener('pointercancel',rel,true);window.addEventListener('blur',rel);
+  {const _r=render;render=function(){
+    if(held()&&window.GroveBoard&&GroveBoard.tool()==='dpr'&&typeof main!=='undefined'&&main.querySelector('.dp-wrap')){pend=true;clearTimeout(pT);pT=setTimeout(()=>{if(pend){pend=false;render()}},1600);return}
+    const x=document.activeElement;fk=x&&x.dataset&&x.dataset.k?x.dataset.k:null;_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='dpr')return;
     const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render());
     const sy=main.scrollTop,wy=window.scrollY;
     main.innerHTML=page==='Script Progress'?progHTML():pageHTML();panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';

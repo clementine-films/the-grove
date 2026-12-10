@@ -3,3 +3,5 @@ Rebuild: `mkdir harness && cd harness && npm i firebase-tools playwright-core`, 
 `npx firebase emulators:start --only auth,firestore --project clementine-films &`, serve the repo with `python3 -m http.server 8000 --bind 127.0.0.1`,
 then `node shot.mjs steps.json shots`. It signs up a fresh account and clicks Home's sample, which builds "Sample · Orchard Hours"
 from `data/sample-orchard-hours.js` — the same file the live site uses. Steps: `[{"js":"GroveShell.tool('budget')","wait":3000,"shot":"name","eval":"…"}]`.
+
+`dpr.mjs` = the DPR's own test (sample + a blank production): `node dpr.mjs` (or `BLANK=1 node dpr.mjs`). Refresh waits on `.dp-top h1`, not `#gShell` (hidden inside a tool).

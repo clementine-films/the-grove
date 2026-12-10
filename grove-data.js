@@ -122,6 +122,7 @@
         // needs the (ar, up) index; without it, fall back to the whole area
         first.push(T?listen(recs.where('ar','==',a).where('up','>',T),full):full())}
       await Promise.all(first);await fillParts([...H.records.keys()]);
+      try{H.restoreUnsent()}catch(e){}
       setPersonal(pid,{opened:Date.now()});
       return H})();
 
@@ -137,6 +138,15 @@
       const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now()});H.records.set(id,r);H._q.set(id,r);flushSoon();return true};
     H.note=(ar,text)=>{if(!text)return;const k=ar;const L=H._logs.get(k)||[];if(!L.includes(text))L.push(text);H._logs.set(k,L)};
     function flushSoon(){clearTimeout(H._t);H._t=setTimeout(H.flush,900)}
+    // an edit still waiting its 0.9 s goes out when the page is refreshed, closed or put in the background (it used to be dropped)
+    // The send can't finish while the page is going away, so the waiting edits are also noted on this device and put back when
+    // the production next opens here (H.restoreUnsent), unless something newer has been saved since.
+    const UK='g.unsent.'+pid;
+    const flushNow=()=>{if(!H._q.size)return;try{localStorage.setItem(UK,JSON.stringify([...H._q.values()].map(r=>({id:r.id,ar:r.ar,w:r.w,t:r.t,d:r.d,x:!!r.x,at:r._local||Date.now()}))))}catch(e){}H.flush()};
+    const flushHid=()=>{if(document.visibilityState==='hidden')flushNow()};
+    H.restoreUnsent=()=>{let L=null;try{L=JSON.parse(localStorage.getItem(UK)||'null');localStorage.removeItem(UK)}catch(e){}if(!Array.isArray(L))return 0;let n=0;
+      for(const it of L){if(!it||!it.id)continue;const cur=H.records.get(it.id);if(cur&&(cur.up||0)>=it.at)continue;if(it.x){if(H.remove(it.id))n++}else if(H.put(it.id,{ar:it.ar,w:it.w,t:it.t,d:it.d}))n++}return n};
+    window.addEventListener('pagehide',flushNow);document.addEventListener('visibilitychange',flushHid);
     H.pending=()=>H._q.size>0;
     H.flush=async()=>{clearTimeout(H._t);if(!H._q.size)return true;const items=[...H._q.values()];H._q.clear();
       const recs=PROD(pid).collection('rec');let ok=true;const touched=new Map();
@@ -207,7 +217,7 @@
         try{const q=await PROD(pid).collection('com').where('ar','==',a).get();q.docs.forEach(d=>{const c=cdata(d);
           if(c.by!==uid&&(c.men||[]).includes(uid)&&c.at>(t||0)&&!c.del)out.push(c)})}catch(e){}}return out}};
 
-    H.close=async()=>{try{await H.flush()}catch(e){}H._ls.forEach(u=>{try{u()}catch(e){}});H._ls=[];H._subs=[]};
+    H.close=async()=>{window.removeEventListener('pagehide',flushNow);document.removeEventListener('visibilitychange',flushHid);try{await H.flush()}catch(e){}H._ls.forEach(u=>{try{u()}catch(e){}});H._ls=[];H._subs=[]};
     return H}
 
   // creator: delete for everyone. Anyone else: leave.
