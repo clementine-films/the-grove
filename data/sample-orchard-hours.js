@@ -399,7 +399,7 @@ She reads.`};
     // linked script lines (lined script): non-blank lines of the scene, slugline = 0
     const NB=sc=>SCRIPT[sc].split('\n').map(l=>l.trim()).filter(Boolean);const ln=(sc,a,b)=>({a,b,t:NB(sc).slice(a,b+1)});
     Object.assign(Q.shots.smp6A,{ln:[ln(6,0,4)]});Object.assign(Q.shots.smp6B,{ln:[ln(6,2,3)]});Object.assign(Q.shots.smp6C,{ln:[ln(6,3,3)]});
-    Object.assign(Q.shots.smp14A,{ln:[ln(14,0,11)]});Object.assign(Q.shots.smp14B,{ln:[ln(14,2,8)]});Object.assign(Q.shots.smp14C,{ln:[ln(14,4,9)]});Object.assign(Q.shots.smp14D,{ln:[ln(14,9,9)]});Object.assign(Q.shots.smp14E,{ln:[ln(14,10,11)]});
+    Object.assign(Q.shots.smp14A,{ln:[ln(14,0,11)]});Object.assign(Q.shots.smp14B,{ln:[ln(14,2,8)]});Object.assign(Q.shots.smp14C,{ln:[ln(14,4,9)]});Object.assign(Q.shots.smp14D,{ln:[Object.assign(ln(14,9,9),{bc:NB(14)[9].indexOf(' He squeezes')})]});Object.assign(Q.shots.smp14E,{ln:[Object.assign(ln(14,10,11),{ac:NB(14)[10].indexOf('She opens')})]});
     const sh=k=>({t:'SHOT',id:'smp'+k,ov:{},tot:null});
     Q.days[4]={call:null,rows:[{t:'BAN',label:'CREW CALL & SET UP',min:45},sh('6A'),sh('6B'),sh('6C'),sh('14A'),sh('14B'),{t:'BAN',label:'MEAL',min:45},sh('14D'),sh('14C'),sh('14E'),{t:'BAN',label:'WRAP',min:30}]};}
 

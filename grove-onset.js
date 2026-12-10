@@ -189,16 +189,20 @@
     const SD=window.GroveSides;const sdSc=SD?SD.dayScenes(d):[];const sdOn=pk('sides').on;
     const sdRow=SD?`<tr><td><b><a onclick="GroveOnset.go('sides')">Sides</a></b><small>${sdSc.length?'Sc '+sdSc.map(e).join(', '):'No scenes yet'}</small></td><td></td><td>${sdSc.length?e(plural(SD.sets(d).filter(x=>x.scenes.length).length,'set')):''}</td><td></td>
         <td class="r">${sdSc.length?`<button class="os-b" onclick="GroveSides.print()">Print sides</button>`:''} <button class="os-b o" onclick="GroveOnset.go('sides')">Open</button></td></tr>`:'';
+    const LP=window.GroveLinedPrint;const lnN=LP&&sdSc.length?LP.dayShots(d).length:0;
+    const lnRow=LP&&sdSc.length?`<tr><td><b>Lined script</b><small>${lnN?plural(lnN,'shot')+' lined':'No shots lined yet'}</small></td><td></td><td>The Sequencer's lining</td><td></td>
+        <td class="r"><button class="os-b" onclick="GroveLinedPrint.print()">Print lined script</button></td></tr>`:'';
     const inc=o.inc.length?`<b>${plural(o.inc.length,'incident')} reported today.</b> <a onclick="GroveOnset.go('inc')">Open</a>`:`The Incident Report isn't in the packet; it opens only when something happens. <a onclick="GroveOnset.newInc()">Report an incident</a>`;
     const miss=missing(d,o,F);
     const pr=packetForms(d).filter(f=>f[0]!=='log').map(([k,n])=>{const p=pk(k);const each=k==='cam'?cfg().cams.length:k==='loc'?Math.max(1,L.length):1;
       return `<label class="os-pk"><input type="checkbox" ${p.on?'checked':''} onchange="GroveOnset.pk('${k}','on',this.checked)"> <b>${e(n)}</b><span>×</span><input type="number" min="1" max="20" value="${p.n}" onchange="GroveOnset.pk('${k}','n',this.value)" aria-label="Copies of ${e(n)}">${each>1?`<i>each, ${each} ${k==='cam'?'cameras':'locations'}</i>`:''}${k==='pc'?'<i>producer only</i>':''}</label>`}).join('');
     const prS=SD&&sdSc.length?`<label class="os-pk"><input type="checkbox" ${sdOn?'checked':''} onchange="GroveOnset.pk('sides','on',this.checked)"> <b>Sides</b><i>sets and copies on <a onclick="GroveOnset.go('sides')">Sides</a></i></label>`:'';
+    const prL=LP&&sdSc.length?`<label class="os-pk"><input type="checkbox" ${pk('lined').on?'checked':''} onchange="GroveOnset.pk('lined','on',this.checked)"> <b>Lined script</b><span>×</span><input type="number" min="1" max="20" value="${pk('lined').n}" onchange="GroveOnset.pk('lined','n',this.value)" aria-label="Copies of the lined script"></label>`:'';
     return `${top("The day's packet",'',`<button class="os-b" onclick="GroveOnset.binder()">Blank forms for the binder</button>`)}
       <p class="os-lead">${m?`Crew call ${e(clk(m.crewCall))} · `:''}Every form for the day, already filled with what The Grove knows. Print them blank for set or fill them here; paper typed back in lands in the same place.</p>
-      <table class="os-t os-pkt"><thead><tr><th>Form · who fills it</th><th>Status</th><th>Pre-filled with</th><th>Gives the DPR</th><th></th></tr></thead><tbody>${rows}${sdRow}</tbody></table>
+      <table class="os-t os-pkt"><thead><tr><th>Form · who fills it</th><th>Status</th><th>Pre-filled with</th><th>Gives the DPR</th><th></th></tr></thead><tbody>${rows}${sdRow}${lnRow}</tbody></table>
         <div class="os-note">${inc}</div>
-      <div class="os-grid3"><div class="os-card"><h3>Print the packet</h3>${pr}${prS}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button>${GrovePrint.bwToggle()}</div></div>
+      <div class="os-grid3"><div class="os-card"><h3>Print the packet</h3>${pr}${prS}${prL}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button>${GrovePrint.bwToggle()}</div></div>
         <div class="os-card dk"><h3>Feeds the DPR · Day ${d}</h3>${feedHTML(F)}<p class="os-fine">Your DPR answers stay the source of truth; these only suggest.</p><button class="os-b" onclick="GroveShell.tool('dpr','Daily Reports')">Open the DPR</button></div>
         <div class="os-card"><h3>Still missing before wrap</h3>${miss.length?miss.map(x=>`<div class="os-miss">${e(x)}</div>`).join(''):'<div class="os-ok">Nothing flagged yet.</div>'}</div></div>
       ${(()=>{let b='';try{b=window.GroveClear?GroveClear.bringHTML(d):''}catch(x){}return `<div class="os-card"><h3>Blank forms to bring</h3>${b||`<div class="os-row"><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`}</div>`})()}`}
@@ -729,6 +733,7 @@
     async printPacket(){const d=day;const L=locsOf(d);let h='';const fs=[];
       for(const [k] of packetForms(d)){if(k==='log')continue;const p=pk(k);if(!p.on)continue;fs.push(k);h+=formHTML(k,d,'blank',p.n)}
       h=wrapStyle(h);if(window.GroveSides&&pk('sides').on)h+=GroveSides.build(d);
+      if(window.GroveLinedPrint&&pk('lined').on){const ln=GroveLinedPrint.day(d);for(let i=0;i<pk('lined').n;i++)h+=ln.replace(/data-grp="ln(\d+)"/,`data-grp="ln$1_${i}"`)}
       if(!h){toast('Tick at least one form to print');return}await out(h,fname('Day Packet',d));markPrinted(d,fs)},
     async binder(){let h='';for(const [k] of FORMS)h+=formHTML(k,day,'generic',1);await out(wrapStyle(h),fname('Blank Set Forms'))},
     // for the DPR, the hub and tests

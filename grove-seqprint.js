@@ -3,13 +3,14 @@
    - Shooting days: each day in portrait by default (landscape offered), in shooting order or story order, with or
      without department notes. Columns follow Arsh's "Day N Print" template (Shotlist Sequencer sheet); portrait
      stacks the same fields into fewer columns so nothing is squeezed, landscape is the template's own row.
-   - Lined shots: each scene's script with its shots' brackets, and a key of those shots. Portrait.
+   - Lined script: the whole script with the Sequencer's lining (GroveLinedPrint in grove-sides.js, Script Desk's page
+     frame). Portrait. Replaced "Lined shots" Dec 10.
    - Lighting Plan: one block per Light ID (portrait by default, landscape offered), Light ID images optional, and
      the Power panel when "In print" is ticked there.
    Settings live in SEQ.pr. */
 (function(){
   'use strict';
-  const REP=[['days','Shotlist Sequence'],['lined','Lined shots'],['lp','Lighting Plan'],['tot','Scene Totals']];
+  const REP=[['days','Shotlist Sequence'],['lined','Lined script'],['lp','Lighting Plan'],['tot','Scene Totals']];
   function cfg(){SEQ.pr=Object.assign({sel:['days'],from:null,to:null,order:'shoot',dn:true,dayOri:'portrait',lpOri:'portrait',plots:true,ver:''},SEQ.pr||{});return SEQ.pr}
   const seqDays=()=>Object.keys(SEQ.days).map(Number).filter(d=>DAYS[d]&&(SEQ.days[d].rows||[]).some(r=>r.t==='SHOT'&&SEQ.shots[r.id])).sort((a,b)=>a-b);
   function pDays(){const c=cfg(),ks=seqDays();if(!ks.length)return [];const f=c.from!=null&&ks.includes(c.from)?c.from:ks[0],t=c.to!=null&&ks.includes(c.to)?c.to:ks.at(-1);return ks.filter(k=>k>=Math.min(f,t)&&k<=Math.max(f,t))}
@@ -57,20 +58,9 @@
       const info=crew().concat([`Crew Call: <b>${clock(C.call)}</b>`,`Shots: ${C.n}`,`Day ends: <b>${clock(C.end)}</b>`,`Turnarounds: ${C.turns}`,`Rig changes: ${C.rigs}`]).join('   ·   ');
       return (i?'<div class="prbreak"></div>':'')+head(`${esc(PROD.title)} · Day ${d} of ${ks.length}${D.date?' — '+esc(D.date):''}`,`Shotlist Sequence (${tl})`,info)+seqTable(rows,{land,story})}).join('')}
 
-  // ---- lined shots: the script is cut into page-size runs of lines, measured at print size
-  const PAGE_H=(11-0.8-0.34)*96;
-  function measure(sc){const m=document.createElement('div');m.style.cssText='position:absolute;left:-20000px;top:0;width:7.7in;visibility:hidden';m.innerHTML=linedHTML(sc,{print:true,colors:true,label:x=>x.sc+x.sh});document.body.appendChild(m);
-    const out=[...m.querySelectorAll('.lnt')].map(e=>[e.offsetTop,e.offsetTop+e.offsetHeight]);m.remove();return out}
-  function linedRep(){const scs=[...new Set(seqShots().filter(x=>x.ln&&x.ln.length).map(x=>String(x.sc)))].sort(scCmp);
-    if(!scs.length)return head(`${esc(PROD.title)} · Lined shots`,'')+'<p class="sqnone">No shots have linked script lines yet. Link lines from the Script section of a shot.</p>';
-    let h='';scs.forEach((sc,si)=>{const s=S[sc]||{};const L=GroveLined.lines(sc);if(!L.length)return;const pos=measure(sc);
-      const title=`${esc(PROD.title)} · Sc ${esc(sc)}`,sub=`Lined shots · ${slug(s)}${s.dn?' · '+esc(s.dn):''}${s.e8!=null?' · '+pages(s.e8)+' pg':''}`;
-      // runs of lines that fit: the first page has the heading, later ones a smaller one
-      const runs=[];let a=0;while(a<L.length){const room=PAGE_H-(runs.length?56:70);let b=a;while(b+1<L.length&&pos[b+1][1]-pos[a][0]<=room)b++;runs.push([a,b]);a=b+1}
-      runs.forEach(([a,b],ri)=>{h+=(si||ri?'<div class="prbreak"></div>':'')+head(ri?`${title} · continued`:title,sub)+linedHTML(sc,{print:true,colors:true,from:a,to:b,label:x=>x.sc+x.sh})});
-      const shots=seqShots().filter(x=>String(x.sc)===sc&&x.ln&&x.ln.length);
-      h+=`<table class="sqpt key"><colgroup><col style="width:8%"><col style="width:9%"><col style="width:11%"><col style="width:8%"><col style="width:11%"><col style="width:15%"><col></colgroup><thead><tr><th>Shot</th><th>Lines</th><th>Type</th><th>Lens</th><th>Rig</th><th>Mvmt.</th><th>Action on Screen</th></tr></thead><tbody>${shots.map(x=>`<tr><td><b>${esc(x.sc)}${esc(x.sh)}</b></td><td>${x.ln.map(r=>r.a===r.b?r.a+1:`${r.a+1}–${r.b+1}`).join(', ')}</td><td>${esc((x.type||[]).join(', '))}</td><td>${esc(x.lens||'')}</td><td>${esc(x.rig||'')}</td><td>${esc((x.mv||[]).join(', '))}</td><td>${esc(x.act||'')}</td></tr>`).join('')}</tbody></table>`});
-    return h}
+  // ---- lined script: the whole script, every page, in Script Desk's frame with each shot's color, underlined words and lane
+  function linedRep(){const h=window.GroveLinedPrint?GroveLinedPrint.all():'';
+    return h||head(`${esc(PROD.title)} · Lined script`,'')+'<p class="sqnone">No script yet. Link a script from Script Desk or import one.</p>'}
 
   // ---- Lighting Plan
   function lpRep(){const c=cfg();const ls=Object.keys(SEQ.key);const first={};for(const x of seqShots())if(x.light&&SEQ.key[x.light]&&!(x.light in first))first[x.light]=seqShots().indexOf(x);
