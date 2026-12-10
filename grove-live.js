@@ -98,7 +98,7 @@
       if(!ban){r.sh=shotOf(o,k,P);r.name=nameOf(o,k,P);r.pri=priOf(o,k,P);r.scene=!!(r.sh&&r.sh.scene);r.live=!!o.sh[k];r.add=!!(o.sh[k]&&o.sh[k].add);r.owed=o.sh[k]&&o.sh[k].owed||((o.ow||{})[k]);r.ex=!!(o.sh[k]&&o.sh[k].ex);r.from=o.sh[k]&&o.sh[k].from||null;
         r.gone=st.ns?'ns':st.abs?'abs':st.mrg?'mrg':null}
       if(r.gone){r.s=r.f=null;r.state='gone';rows.push(r);continue}
-      const est=ban?(+p.pt||0):estOf(o,k,P);r.est=est;r.ps=p?p.ps:null;r.pf=p?p.ps+p.pt:null;
+      const est=ban?(+p.pt||0):(st.trm!=null?Math.min(estOf(o,k,P),+st.trm):estOf(o,k,P));r.est=est;r.trm=!ban&&st.trm!=null?+st.trm:null;r.ps=p?p.ps:null;r.pf=p?p.ps+p.pt:null;
       const s=st.s!=null?st.s:null,f=st.f!=null?st.f:null;
       if(!ban){r.takes=takesOf(d,o,k);r.tc=r.takes.length||(st.tc!=null?+st.tc:0);r.tp=plannedTakes(o,k,P);r.rolling=st.roll?st.roll:null}
       if(f!=null){r.s=s!=null?s:cur;r.f=f;r.state='done'}
@@ -108,6 +108,7 @@
           const base=(live!=null?live:s)+(r.rolling?Math.max(0,tl-rollingFor):0);const n=r.tc+(r.rolling?1:0);
           // the planned takes left, each an average take plus a reset; past the plan, one more is assumed until Done
           fe=base+Math.max(0,r.tp-n)*per+(r.tc>r.tp?per:0)}
+        if(r.trm!=null)fe=Math.min(fe,s+r.trm);   // trim route: aim for this many minutes
         r.f=live!=null?Math.max(fe,live):fe}
       else{r.s=cur;if(live!=null&&!rows.some(x=>x.state==='cur')&&r.s<live&&!ban)r.s=live;r.f=r.s+est;r.state='next'}
       if(r.state!=='done'&&ban&&r.st.s==null&&live!=null&&r.s<live&&!rows.some(x=>x.state==='cur'))r.f=(r.s=live)+est;
@@ -143,6 +144,7 @@
   function applyMods(o,mods,M){o=clone(o);if(!o.plan)o.plan=M.pl;if(!o.rows)o.rows=M.pl.rows.map(r=>r.k);
     for(const k in mods.ns||{}){o.st[k]=Object.assign({},o.st[k]||{},{ns:mods.ns[k]})}
     for(const k in mods.tkp||{}){o.st[k]=Object.assign({},o.st[k]||{},{tkp:mods.tkp[k]})}
+    for(const k in mods.trm||{}){o.st[k]=Object.assign({},o.st[k]||{},{trm:mods.trm[k]})}
     for(const m of mods.merge||[]){mergeInto(o,m.from,m.act,M.P,m.fb,m.est)}
     return o}
   function routes(M){if(!M||M.behind<=0)return [];const R=[];const rem=remaining(M);const cur=M.cur&&!M.cur.ban&&!M.cur.scene?M.cur:null;
@@ -159,6 +161,10 @@
     let r2=null;if(parts.length){const mins=Object.keys(tkp).filter(k=>minTOf(k)!=null&&tkp[k]===minTOf(k)).map(k=>M.rows.find(x=>x.k===k)).filter(Boolean);
       r2=mk('takes','Fewer takes',parts.join(' · '),{tkp},mins.length?[{txt:`${mins.map(x=>e(x.name)).join(', ')} stay${mins.length===1?'s':''} at the director's minimum.`}]:[]);if(r2)R.push(r2)}
     if(r1&&r2){const ns=Object.assign({},r1.mods.ns);const r3=mk('both','Drop the If time shots + fewer takes',`${r1.desc} · ${r2.desc}`,{ns,tkp},r1.cost);if(r3&&r3.save>Math.max(r1.save,r2.save))R.push(r3)}
+    // 2b trim: a shot running long against its own estimate aims for its estimate ("14C: aim for 35 min instead of 54")
+    for(const r of (cur?[cur]:[]).concat(rem)){if(!r.p||r.trm!=null)continue;const plan=Math.round(r.p.pt);const fc=Math.round(r.f-r.s);
+      const el=r===cur&&M.live!=null?Math.ceil(M.live-r.s):0;const aim=Math.max(plan,el+(r===cur?Math.ceil(avgTake(r.takes,r.sh)+resetM(r.sh)):0));
+      if(fc-aim<2)continue;const t=mk('trim:'+r.k,`Trim ${r.name}`,`${e(r.name)}: aim for ${dur(aim)} instead of ${dur(fc)}`,{trm:{[r.k]:aim}},[{txt:`${e(r.name)} is running ${dur(fc-plan)} over its estimate.`}]);if(t)R.push(t)}
     // 3 a scene's fallback (the director's, from Priorities)
     const fb=prio().fb;const byS={};rem.forEach(r=>{if(r.sh)(byS[r.sh.sc]=byS[r.sh.sc]||[]).push(r)});
     for(const sc in byS){const t=String(fb[sc]||'').trim();if(!t||byS[sc].length<2)continue;const rr=mk('fb:'+sc,`Sc ${sc} fallback`,`${byS[sc].map(r=>e(r.name)).join(' + ')} as ${e(t)}`,{merge:[{from:byS[sc].map(r=>r.k),act:t,fb:true,est:(prio().fbm||{})[sc]}]},[{txt:"The director's fallback for Sc "+e(sc)+'.'}]);if(rr)R.push(rr)}
@@ -267,7 +273,7 @@
       const startC=r.state==='done'||r.state==='cur'?`<span class="lv-ok">${tIn(d,r.k,'s',r.st.s,0,ed)}</span>`:(ed&&!anyCur&&first===r?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:`<span class="${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`);
       const finC=r.state==='done'?`<span class="lv-ok">${tIn(d,r.k,'f',r.st.f,0,ed)}</span>`:`<span class="${r.p&&r.f>r.pf+0.5?'lv-red':''}">${clk(r.f)}</span>`;
       h+=`<tr class="${r.state==='cur'?'lv-cur':r.state==='done'?'lv-done':''}"><td>${SW(r.sh?r.sh.sc:'')}<span class="lv-sh">${e(r.name)}</span>${tag}${LT(r.sh)?'<br>'+LT(r.sh):''}${mg}</td><td>${ed&&!r.scene?`<span class="lv-pc" onclick="GroveLive.menu(${a(r.k)},event,'pri')">${P_(r.pri)}</span>`:P_(r.pri)}</td>
-        <td>${e(r.sh?r.sh.act:'')}${abs.length?`<div class="lv-why">Covers ${abs.map(e).join(', ')}</div>`:''}${r.state==='cur'?'<div class="lv-now">Shooting now</div>':''}</td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td>
+        <td>${e(r.sh?r.sh.act:'')}${abs.length?`<div class="lv-why">Covers ${abs.map(e).join(', ')}</div>`:''}${r.state==='cur'?'<div class="lv-now">Shooting now</div>':''}${r.trm!=null&&r.state!=='done'?`<div class="lv-why">Aim: ${e(dur(r.trm))}${ed?` <span class="lv-lnk" onclick="GroveLive.untrim(${d},${a(r.k)})">clear</span>`:''}</div>`:''}</td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td>
         <td class="r">${startC}${r.p?`<div class="lv-pl">plan ${clk(r.ps)}</div>`:''}</td><td class="r">${finC}${r.p?`<div class="lv-pl">plan ${clk(r.pf)}</div>`:''}</td><td class="r">${takesCell(r)}</td>
         <td style="position:relative">${ed?`<span class="lv-mw"><span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}</span>`:''}</td></tr>`;
       {const um=r.state==='done'&&afterDay(d,M)?untapped(r):null;if(um!=null)h+=`<tr class="lv-ntr"><td colspan="8"><span class="lv-ntk">Setup, steps not tapped · ${e(dur(um))}</span><input class="lv-nti" ${ed?'':'disabled'} value="${e(r.st.nt||'')}" placeholder="Note" aria-label="Note on ${e(r.name)}" onchange="GroveLive.note(${d},${a(r.k)},this.value)"></td></tr>`}
@@ -403,7 +409,7 @@
             if(s_==='l'){const lk=r.p.lk+(r.p.nat?'N':'');(fit.light[lk]=fit.light[lk]||[]).push(m)}if(s_==='b')(fit.block[p.cat]=fit.block[p.cat]||[]).push(m);if(s_==='h')(fit.reh[p.cat]=fit.reh[p.cat]||[]).push(Math.max(0,m-(p.mv||0)))}
           const restE=['b','l','r','h'].filter(z=>!used.includes(z)).reduce((s,z)=>s+(+v[z]||0),0);
           if(setup-tapped>0.5||!used.length){add('Setup, steps not tapped',null,Math.max(0,setup-tapped),restE);if(r.st.nt){const c=cat['Setup, steps not tapped'];(c.notes=c.notes||[]).push({d:k,name:r.name,m:Math.max(0,setup-tapped),nt:r.st.nt})}}
-          const lens=T.filter(t=>t.len!=null);const tAct=lens.reduce((s,t)=>s+t.len/60,0);const tE2=(p.tk||0)*(ln(sh)+roll());add('Takes',null,tAct,tE2);
+          const lens=T.filter(t=>t.len!=null);const tAct=lens.reduce((s,t)=>s+t.len/60,0);const tE2=(p.tk||0)*(ln(sh)+roll());add('Takes',null,tAct,tE2);{const c=cat['Takes'];c.tn=(c.tn||0)+r.tc;c.tpn=(c.tpn||0)+(r.tp!=null?r.tp:(p.tk||0))}
           add('Resets',null,Math.max(0,(r.f-fr)-tAct),Math.max(0,(+v.k||0)-tE2));
           for(let i=1;i<lens.length;i++){const g=lens[i].t-(lens[i-1].t+lens[i-1].len/60);if(g>0&&g<30)fit.reset.push(g)}}
         else add('Shots with no timed takes',null,act,p.pt);
@@ -425,6 +431,26 @@
     const CN={first:'first shot of a scene',newL:'new lighting',turn:'turnaround',reframe:'reframe',insert:'insert'};
     for(const g of ['block','reh'])for(const c in F[g]){const L=F[g][c];const v=avg(L);const cur=T[g][c];if(L.length>=N&&Math.abs(v-cur)>=1)out.push({id:g+':'+c,l:(g==='block'?'Blocking':'Rehearsal')+' · '+CN[c],from:dur(cur),to:`${dur(v)} average`,n:L.length,v:Math.round(v)})}
     return out}
+  // For the next days: what the tracked days say about meals, moves and takes (averages; nothing changes by itself)
+  function nextDays(){const ks=days().filter(has);const ban={Meals:[],Moves:[]};const ty={},cx={};let tn=0,tp=0,ns=0;
+    for(const k of ks){const M=model(k);if(!M)continue;
+      for(const r of M.rows){if(r.state!=='done')continue;
+        if(r.ban){const n=/MEAL|LUNCH/i.test(r.label)?'Meals':r.move?'Moves':null;if(n&&r.p)ban[n].push([r.f-r.s,+r.p.pt||0]);continue}
+        if(r.scene||!r.p)continue;const pl=r.tp!=null?r.tp:(r.p.tk||0);tn+=r.tc;tp+=pl;ns++;
+        const t=((r.sh||{}).type||[])[0]||'Other';(ty[t]=ty[t]||[]).push([r.tc,pl]);
+        const c=(S[(r.sh||{}).sc]||{}).pace||'D · Standard';(cx[c]=cx[c]||[]).push([r.tc,pl])}}
+    const av=(L,i)=>L.reduce((s,x)=>s+x[i],0)/L.length;
+    return {ban,ty,cx,tn,tp,ns,av}}
+  function nextHTML(){const N=nextDays();if(!N.ns&&!N.ban.Meals.length&&!N.ban.Moves.length)return '';const av=N.av;
+    const cls=(a,b,tol)=>a>b+tol?'lv-red':a<b-tol?'lv-grn':'';
+    const bl=['Meals','Moves'].filter(n=>N.ban[n].length).map(n=>{const L=N.ban[n];const a=av(L,0),b=av(L,1);
+      return `<div class="lv-nx"><span><b>${n==='Meals'?'Meal':'Move'} length</b><i>${plural(L.length,n==='Meals'?'meal':'move')}</i></span><span class="v ${cls(a,b,1)}">${dur(a)} average</span><span>planned ${dur(b)}</span></div>`}).join('');
+    const tk=(L,lab)=>{const a=av(L,0),b=av(L,1);return `<div class="lv-nx"><span><b>${e(lab)}</b><i>${plural(L.length,'shot')}</i></span><span class="v ${cls(a,b,.25)}">${a.toFixed(1)} average</span><span>planned ${b.toFixed(1)}</span></div>`};
+    const TY=Object.entries(N.ty).sort((x,y)=>y[1].length-x[1].length),CX=Object.entries(N.cx).sort((x,y)=>x[0].localeCompare(y[0]));
+    return `<div class="lv-card"><h3><span>For the next days</span><span class="lv-hs">${plural(days().filter(has).length,'day')} tracked</span></h3><div class="lv-cb">
+      ${N.ns?`<div class="lv-nx lv-nxt"><span><b>Takes</b><i>${plural(N.ns,'shot')}</i></span><span class="v ${cls(N.tn,N.tp,.5)}">${N.tn} taken</span><span>planned ${N.tp}</span></div>`:''}${bl}
+      ${TY.length?`<div class="lv-nh">Takes per shot · by shot type</div>${TY.map(([t,L])=>tk(L,t)).join('')}`:''}
+      ${CX.length?`<div class="lv-nh">Takes per shot · by scene complexity</div>${CX.map(([c,L])=>tk(L,c)).join('')}`:''}</div></div>`}
   function paceHTML(){dayOk();const D=paceData(paceScope);const has1=D.ks.length;const scopeL=paceScope==='all'?'All days':isToday(day)?'Today':dayLabel(day).split(' · ')[0];
     const seg=`<span class="lv-seg">${[['day',isToday(day)?'Today':dayLabel(day).split(' · ')[0]],['all','All days']].map(([k,l])=>`<span class="${paceScope===k?'on':''}" onclick="GroveLive.paceScope('${k}')">${e(l)}</span>`).join('')}</span>`;
     const sel=`<select class="btn lv-day" onchange="GroveLive.day(this.value)">${days().filter(has).map(k=>`<option value="${k}" ${k===day?'selected':''}>${e(dayLabel(k))}</option>`).join('')}</select>`;
@@ -433,7 +459,7 @@
     const fast=D.cat.filter(c=>!c.noE&&c.a-c.e<-0.5).sort((x,y)=>(x.a-x.e)-(y.a-y.e));const even=D.cat.filter(c=>!over.includes(c)&&!fast.includes(c));
     const mx=Math.max(1,...D.cat.map(c=>Math.max(c.a,c.e)));
     const notes=c=>c.notes&&c.notes.length?`<div class="lv-ntl"><span class="lv-lnk" onclick="GroveLive.ntTog()">${ntOpen?'▾':'▸'} ${plural(c.notes.length,'note')}</span>${ntOpen?c.notes.map(x=>`<div class="lv-ntx"><b>${D.ks.length>1?e(dayLabel(x.d).split(' · ')[0])+' · ':''}${e(x.name)} · ${e(dur(x.m))}</b>${e(x.nt)}</div>`).join(''):''}</div>`:'';
-    const row=c=>{const df=c.a-(c.noE?0:c.e);return `<div class="lv-cat${c.notes&&c.notes.length?' wn':''}"><div class="l"><b>${e(c.n)}</b>${c.ov&&Object.keys(c.ov).length?`<span>${Object.entries(c.ov).map(([n,m],i)=>`${dur(m)} ${i?'':'overlapped '}${e(n)}`).join(' · ')}</span>`:''}<span>${c.n==='Between shots'?plural(c.cnt,'gap')+' · not in Timing':['Crew call & set up','Wrap','Other banners'].includes(c.n)?(c.cnt>1?plural(c.cnt,'day'):''):plural(c.cnt,c.n==='Meals'?'meal':c.n==='Moves'?'move':c.n==='Rig changes'?'change':'shot')}</span></div>
+    const row=c=>{const df=c.a-(c.noE?0:c.e);return `<div class="lv-cat${c.notes&&c.notes.length?' wn':''}"><div class="l"><b>${e(c.n)}</b>${c.ov&&Object.keys(c.ov).length?`<span>${Object.entries(c.ov).map(([n,m],i)=>`${dur(m)} ${i?'':'overlapped '}${e(n)}`).join(' · ')}</span>`:''}<span>${c.n==='Takes'&&c.tpn!=null?`${c.tn} take${c.tn===1?'':'s'} · ${c.tpn} planned · `:''}${c.n==='Between shots'?plural(c.cnt,'gap')+' · not in Timing':['Crew call & set up','Wrap','Other banners'].includes(c.n)?(c.cnt>1?plural(c.cnt,'day'):''):plural(c.cnt,c.n==='Meals'?'meal':c.n==='Moves'?'move':c.n==='Rig changes'?'change':'shot')}</span></div>
       <div class="lv-pbar">${c.noE?'':`<div class="e" style="width:${c.e/mx*100}%"></div>`}<div class="a ${df>0.5?'o':'f'}" style="width:${c.a/mx*100}%"></div></div><div class="n">${dur(c.a)}<br>${c.noE?'no est.':'est. '+dur(c.e)}</div><div class="df ${df>0.5?'lv-red':df<-0.5?'lv-grn':''}">${Math.abs(df)<0.5?'on time':(df>0?'+':'−')+dur(Math.abs(df))}</div></div>${notes(c)}`};
     const sO=over.reduce((s,c)=>s+c.a-(c.noE?0:c.e),0),sF=fast.reduce((s,c)=>s+c.a-c.e,0);
     let body;
@@ -451,7 +477,7 @@
     const hd=paceScope==='all'?`<h2>${D.ks.length>1?`Days ${days().indexOf(D.ks[0])+1}–${days().indexOf(D.ks[D.ks.length-1])+1}`:e(dayLabel(D.ks[0]).split(' · ')[0])}</h2><span><span class="lv-k">Eating time</span><span class="lv-v">+${dur(sO)}</span></span><span><span class="lv-k">Going faster</span><span class="lv-v">${dur(sF)}</span></span>`
       :`<h2>${e(scopeL)}${isToday(day)?' · so far':''}</h2>${D.behindAt?(D.behindAt.m>0?`<span class="lv-behind">${dur(D.behindAt.m)} behind at ${clk(D.behindAt.t)}</span>`:D.behindAt.m<0?`<span class="lv-ahead">${dur(-D.behindAt.m)} ahead at ${clk(D.behindAt.t)}</span>`:''):''}<span><span class="lv-k">Eating time</span><span class="lv-v">+${dur(sO)}</span></span><span><span class="lv-k">Going faster</span><span class="lv-v">${dur(sF)}</span></span>`;
     return `<div class="lv-wrap"><h1>Pace</h1><div class="lv-bar">${seg}${paceScope==='day'?sel:''}</div><div class="lv-head">${hd}</div>
-      <div class="lv-grid" style="grid-template-columns:minmax(0,1fr) 360px"><div class="lv-box"><div class="lv-tabs">${[['cat','By category'],['scene','By scene'],['type','By shot type']].map(([k,l])=>`<span class="${paceTab===k?'on':''}" onclick="GroveLive.paceTab('${k}')">${l}</span>`).join('')}</div>${body}${D.dn.length?`<div class="lv-sec" style="margin-top:18px"><span>Day notes</span><span></span></div>${D.dn.map(x=>`<div class="lv-ntx">${D.ks.length>1?`<b>${e(dayLabel(x.k).split(' · ')[0])}</b>`:''}${e(x.t)}</div>`).join('')}`:''}</div><div>${apply}</div></div></div>`}
+      <div class="lv-grid" style="grid-template-columns:minmax(0,1fr) 360px"><div class="lv-box"><div class="lv-tabs">${[['cat','By category'],['scene','By scene'],['type','By shot type']].map(([k,l])=>`<span class="${paceTab===k?'on':''}" onclick="GroveLive.paceTab('${k}')">${l}</span>`).join('')}</div>${body}${D.dn.length?`<div class="lv-sec" style="margin-top:18px"><span>Day notes</span><span></span></div>${D.dn.map(x=>`<div class="lv-ntx">${D.ks.length>1?`<b>${e(dayLabel(x.k).split(' · ')[0])}</b>`:''}${e(x.t)}</div>`).join('')}`:''}</div><div>${apply}${nextHTML()}</div></div></div>`}
 
   // ---------- Sequencer → Priorities
   function prioHTML(){const Q=prio();const ed=can('prio');const by={};for(const s of seqShots())(by[s.sc]=by[s.sc]||[]).push(s);for(const x of Object.values(Q.prx))(by[x.sc]=by[x.sc]||[]).push(Object.assign({ex:true},x));
@@ -647,6 +673,9 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
 .lv-scbody{max-height:76vh;overflow:auto;background:#e9e2d4;padding:10px}
 .lv-scp{background:#fff;margin:0 auto 10px;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden}
 .lv-sheet{align-items:stretch;justify-content:stretch}.lv-sheet .lv-scr{width:100%;margin:0;display:flex;flex-direction:column}.lv-sheet .lv-scbody{max-height:none;flex:1;min-height:0}.lv-sheet .lv-scr{height:100%;border:0}
+.lv-nx{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #e6dccb;font:400 13px Lato,sans-serif;color:#111}
+.lv-nx span:first-child b{display:block;font-weight:900}.lv-nx span:first-child i{font-style:normal;font-size:12px}.lv-nx .v{font-weight:900;text-align:right}.lv-nx span:last-child{text-align:right}
+.lv-nx.lv-nxt{border-bottom:1.5px solid #111}.lv-nh{font:900 11px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 2px}
 .gdot{width:7px;height:7px;border-radius:50%;background:#e0141e;display:inline-block;margin-right:6px;vertical-align:1px}`;
   {const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 
@@ -734,7 +763,8 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
         if(so.sh&&so.sh[k])o.sh[k]=Object.assign({},so.sh[k],{owed:from,add:0});else{o.ow=Object.assign({},o.ow||{},{[k]:from})}
         const M=model(d,o);const i=M.cur?o.rows.indexOf(M.cur.k)+1:(M.next?o.rows.indexOf(M.next.k):o.rows.length);o.rows.splice(Math.max(0,i),0,k)});pop=false;render()},
     use(d,key){const M=model(d);const r=routes(M).find(x=>x.key===key);if(!r||r.later)return;mut(d,o=>{const P={};o.plan.rows.forEach(z=>P[z.k]=z);const m=r.mods;
-      for(const k in m.ns||{})o.st[k]=Object.assign({},o.st[k]||{},{ns:m.ns[k]});for(const k in m.tkp||{})o.st[k]=Object.assign({},o.st[k]||{},{tkp:m.tkp[k]});for(const g of m.merge||[])mergeInto(o,g.from,g.act,P,g.fb,g.est)});rOpen={};render()},
+      for(const k in m.ns||{})o.st[k]=Object.assign({},o.st[k]||{},{ns:m.ns[k]});for(const k in m.tkp||{})o.st[k]=Object.assign({},o.st[k]||{},{tkp:m.tkp[k]});for(const k in m.trm||{})o.st[k]=Object.assign({},o.st[k]||{},{trm:m.trm[k]});for(const g of m.merge||[])mergeInto(o,g.from,g.act,P,g.fb,g.est)});rOpen={};render()},
+    untrim(d,k){mut(d,o=>{const st=o.st[k];if(!st||st.trm==null)return false;delete st.trm})},
     request(d){const M=model(d);if(!M)return;mut(d,o=>{o.req={wrap:Math.round(M.camEst),by:uid(),name:myName(),at:Date.now(),st:'wait'}})},
     approve(d,yes){mut(d,o=>{if(!o.req)return false;if(yes&&isProducer()){o.tgt=o.req.wrap;o.req.st='ok'}else{o.req.st=yes?'wait':'no';if(!yes)o.req=null}})},
     approveNow(d){if(!isProducer())return;const M=model(d);mut(d,o=>{o.tgt=Math.round(M.camEst);if(o.req)o.req.st='ok'})},

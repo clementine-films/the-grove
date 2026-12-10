@@ -53,6 +53,24 @@ await page.setViewportSize({width:390,height:844});await W(1500);
 for(let i=0;i<2;i++){await click('.lv-prow button:has-text("Script")',1500);ok(await has('.lv-sheet .lv-scp'),'phone script sheet '+i);if(i===0)await shot('04-phone-script');await click('.lv-sheet .lv-x',900);ok(!(await has('.lv-sheet')),'phone sheet closes '+i)}
 for(let i=0;i<2;i++){await click('.lv-prow .lv-i',600);ok(await has('.lv-ipop'),'phone i '+i);await click('.lv-prow .lv-i',600);ok(!(await has('.lv-ipop')),'phone i closes '+i)}
 await page.setViewportSize({width:1440,height:1000});await W(1200);
+// ---- Pace: For the next days + takes vs planned on the Takes row
+await tool('live','Pace');await W(800);
+ok(await has('.lv-card h3:has-text("For the next days")'),'For the next days card');
+ok(/taken/.test(await page.$eval('.lv-nxt',e=>e.textContent))&&await cnt('.lv-nh')===2,'takes total + by shot type + by complexity');
+ok(/\d+ takes · \d+ planned/.test(await page.$eval('.lv-cat:has-text("Takes")',e=>e.textContent)),'Takes row: takes vs planned');
+for(let i=0;i<2;i++){await click('.lv-seg span:has-text("All days")',700);ok(await has('.lv-nxt'),'next days on All days '+i);await click('.lv-seg span >> nth=0',700);ok(await has('.lv-nxt'),'next days on the day '+i)}
+await shot('07-pace-next-days',{fullPage:true});
+// ---- trim route: 14A running long against its own estimate
+await ev(()=>{const h=GroveShell.handle();const r=h.get('live~4');const d=JSON.parse(JSON.stringify(r.d));d.st.smp14A.tkp=22;h.put('live~4',{t:'live',ar:'live',w:['live'],d})});await W(1200);
+await tool('live','Today');ok(await has('.lv-rt:has-text("Trim 14A")'),'trim route offered');
+for(let i=0;i<2;i++){await click('.lv-rt:has-text("Trim 14A") .lv-rh',600);ok(/14A: aim for 1 hr 25 min instead of/.test(await page.$eval('.lv-rt:has-text("Trim 14A")',e=>e.textContent)),'trim route opens '+i);if(i===0)await shot('08-trim-route');
+  await click('.lv-rt:has-text("Trim 14A") .lv-rh',600);ok(!(await has('.lv-rt:has-text("Trim 14A") .lv-rb')),'trim route closes '+i)}
+for(let i=0;i<2;i++){await click('.lv-rt:has-text("Trim 14A") .lv-rh',600);const b0=await ev(()=>GroveLive.model(4).behind);await click('.lv-rt:has-text("Trim 14A") button:has-text("Use")',1500);
+  const o=await rec(4);ok(o.st.smp14A.trm===85&&await has('.lv-cur .lv-why:has-text("Aim: 1 hr 25 min")'),'trim used '+i,o.st.smp14A.trm);ok(await ev(()=>GroveLive.model(4).behind)<b0,'est. wrap earlier '+i);
+  ok(!(await has('.lv-rt:has-text("Trim 14A")')),'trim route gone once used '+i);
+  await click('.lv-cur .lv-why .lv-lnk:has-text("clear")',1500);ok((await rec(4)).st.smp14A.trm==null&&await has('.lv-rt:has-text("Trim 14A")'),'aim cleared, route back '+i)}
+await ev(()=>{const h=GroveShell.handle();const r=h.get('live~4');const d=JSON.parse(JSON.stringify(r.d));delete d.st.smp14A.tkp;h.put('live~4',{t:'live',ar:'live',w:['live'],d})});await W(1200);
+await tool('live','Today');
 // ---- today (not finished): no notes yet
 ok(await cnt('.lv-ntr')===0&&!(await has('#lvDn')),'no notes while the day is on');
 // ---- the next morning: Day 4 is a past day

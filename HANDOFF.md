@@ -1906,3 +1906,10 @@ After this: Day Tracker item 3 (notes after the day, two "i" buttons, lined scri
 - Not changed: the Sequencer shot panel's lining (her 1:15 PM instruction: stays exactly as it is), so its bracket labels stay the shot letter.
 - Tests: new `design/harness/tracker-extras.mjs` 63 checks 0 failed (sample + blank; Script open / close, scene picker, print, leave / come back, refresh, phone sheet; both i buttons; clock moved to the next morning for notes, refresh, Pace toggles). `live.mjs` 176.
 - **NEXT:** item 4, Pace "For the next days" + trim route.
+
+## Dec 10 (2:45–3:10 PM) — Pace "For the next days" + trim route: BUILT and LIVE (board-v1796840900)
+- **For the next days** (Pace, right column under Apply to Timing; all tracked days): Takes taken vs planned (total), meal length and move length (average vs planned, done banners only), takes per shot by shot type and by scene complexity (= the scene's pace A–E, MY READING of "complexity"). Information only; nothing changes by itself. Takes row in By category now says "N takes · N planned".
+- **Trim route** in Get back on time: a shot running long against its own estimate (the shot being shot, or a remaining one) → "Trim 14A · 14A: aim for 1 hr 25 min instead of 1 hr 48 min", cost line "running N over its estimate". Use stores `st.trm` (minutes); the estimate is capped at it; the row shows "Aim: 1 hr 25 min · clear". For the shot being shot the aim is never below what's already elapsed + one take and reset.
+- Tests: `tracker-extras.mjs` 83 checks 0 failed; `live.mjs` 176; `dpr.mjs` 153.
+- **(1:58 PM) Her question: "Why aren't the sides taking up the full page?"** Cause: the sample script's text is far shorter than its page counts (Sc 14 is "1 page" but ~12 lines), so each page is mostly empty; the layout itself is Script Desk's (a 55-line page fills to the footer). Answer + options sent; waiting.
+- **NEXT:** her answer on the sides; then item 5 (mock the account-level Pace record and the Shot List Revisions tab), Travel rethink (three questions first), marked-up map (mock first). Start a fresh session (this one is long).
