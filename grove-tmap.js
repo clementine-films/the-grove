@@ -18,7 +18,7 @@
   const clone=o=>JSON.parse(JSON.stringify(o));
   const LF=()=>window.Leaf;
   const TILES={
-    street:{u:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',s:'abcd',max:20,attr:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',a:'© OpenStreetMap contributors © CARTO'},
+    street:{u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',s:'',max:19,attr:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',a:'© OpenStreetMap contributors'},
     sat:{u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',s:'',max:19,attr:'Imagery © Esri, Maxar, Earthstar Geographics',a:'Imagery © Esri, Maxar, Earthstar Geographics'}};
   // print sizes, inches: map box + key. Quarter = half the page's width.
   const SIZES={q:{l:'Quarter page',w:3.75,h:2.5,f:7.2},h:{l:'Half page',w:7.7,h:3.25,f:8.4},x:{l:'Extra sheet',w:7.7,h:7.2,f:10}};
@@ -188,7 +188,7 @@
     const zt=Math.max(1,Math.min(TILES[base].max,base==='sat'?Math.round(z)+1:Math.round(z)));const k=Math.pow(2,z-zt);const t0={x:tl.x/k,y:tl.y/k};
     const x0=Math.floor(t0.x/TS),y0=Math.floor(t0.y/TS),x1=Math.floor((t0.x+W/k)/TS),y1=Math.floor((t0.y+Hh/k)/TS);const urls=[];let imgs='';
     const flt=o.bw?'filter:grayscale(1) contrast(.92) brightness(1.06);':'';
-    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const u=tileURL(base,zt,tx,ty,base==='street');urls.push(u);const sz=TS*k;
+    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const u=tileURL(base,zt,tx,ty,false);urls.push(u);const sz=TS*k;
       imgs+=`<img src="${u}" alt="" style="position:absolute;left:${(tx*TS-t0.x)*k}px;top:${(ty*TS-t0.y)*k}px;width:${sz+.6}px;height:${sz+.6}px;max-width:none;${flt}">`}
     const proj=ll=>{const p=wp(ll,z);return {x:p.x-tl.x,y:p.y-tl.y}};
     const svg=`<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" style="position:absolute;left:0;top:0;overflow:visible">${overlay(M,proj,{x:0,y:0,w:W,h:Hh},{k:o.k||1})}</svg>`;
@@ -246,7 +246,8 @@
     // when the box changes size (phone turned, panels), keep the same framed area
     let rw=0,rh=0;new ResizeObserver(()=>{if(!host.isConnected)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h||(w===rw&&h===rh))return;const first=!rw;rw=w;rh=h;map.invalidateSize({animate:false});
       if(!first&&day!=null){const R=rec(day);showView(R.view||fitAll(model(day)))}draw()}).observe(host);
-    map.on('move zoom resize',draw);map.on('moveend',()=>{if(prog||!ed()||!day)return;clearTimeout(ensureHost.t);ensureHost.t=setTimeout(()=>{const R=rec(day);const v=frameView();
+    let lastUser=0;const mark=()=>{lastUser=Date.now()};['pointerdown','wheel','touchstart','keydown','dblclick'].forEach(t=>el.addEventListener(t,mark,{passive:true,capture:true}));
+    map.on('move zoom resize',draw);map.on('moveend',()=>{if(prog||!ed()||!day||Date.now()-lastUser>2500)return;clearTimeout(ensureHost.t);ensureHost.t=setTimeout(()=>{const R=rec(day);const v=frameView();
       if(R.view&&['n','s','e','w'].every(k=>Math.abs(R.view[k]-v[k])<1e-7))return;R.view=v;put(day,R)},450)});
     map.on('click',ev=>{if(!ed())return;const ll={la:ev.latlng.lat,lo:ev.latlng.lng};
       if(tool==='note'){const id='n'+Date.now().toString(36);mut(R=>{R.notes.push({id,ll,t:''})});tool=null;toolbar();setTimeout(()=>noteEdit(id),40);return}
@@ -274,7 +275,7 @@
     const at=host.querySelector('.tm-attr');if(at)at.innerHTML=TILES[M.R.base==='sat'?'sat':'street'].attr+' · Search © OpenStreetMap';
     host.classList.toggle('tool',!!tool)}
   function setBase(R){const base=R.base==='sat'?'sat':'street';if(tl&&tl._base===base)return;if(tl)map.removeLayer(tl);const T=TILES[base];
-    tl=LF().tileLayer(T.u,{subdomains:T.s||'abc',maxZoom:20,maxNativeZoom:T.max,detectRetina:false});tl._base=base;tl.addTo(map)}
+    tl=LF().tileLayer(T.u,{subdomains:T.s||'abc',r:'',maxZoom:20,maxNativeZoom:T.max,detectRetina:false});tl._base=base;tl.addTo(map)}
   function mount(d){const slot=document.getElementById('tmSlot');if(!slot)return;const wr=document.querySelector('.wrap');if(wr)wr.classList.add('tm-on');ensureHost();const dayChanged=day!==d;day=d;slot.replaceWith(host);
     if(!map){return}const R=rec(d);setBase(R);host.classList.toggle('bw',!!wmCfgB().bw);map.invalidateSize({animate:false});
     seed(d);const M=model(d);need(M);

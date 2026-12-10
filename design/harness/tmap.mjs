@@ -5,7 +5,7 @@ const W=+(process.env.W||1440),Hh=+(process.env.HH||1000);
 const ctx=await browser.newContext({viewport:{width:W,height:Hh},deviceScaleFactor:1,serviceWorkers:'block'});
 await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
 const tile=fs.readFileSync('tile.png');
-await ctx.route(/cartocdn|arcgisonline/,r=>r.fulfill({status:200,contentType:'image/png',body:tile}));
+await ctx.route(/tile\.openstreetmap|arcgisonline/,r=>r.fulfill({status:200,contentType:'image/png',body:tile}));
 await ctx.route(/nominatim/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
 const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(String(e.stack||e)));page.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|Failed to load resource/.test(m.text()))errs.push(m.text())});
 await page.goto('http://127.0.0.1:8000/');await page.waitForFunction(()=>window.CFAccount);
