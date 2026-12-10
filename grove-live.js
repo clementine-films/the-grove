@@ -204,6 +204,8 @@
 
   // ---------- Today
   const P_=p=>p?`<span class="lv-p ${p.toLowerCase()}">${PRI[p]}</span>`:'';
+  // the shot's Light ID from the Lighting Plan (shown beside its name)
+  const LT=sh=>sh&&sh.light&&SEQ.key&&SEQ.key[sh.light]?`<span class="lv-lt">Light ${e(sh.light)}</span>`:'';
   const SW=sc=>{let c='#fff';try{c=stripColor(S[sc]||{})}catch(x){}return `<span class="lv-sw" style="background:${e(c)}"></span>`};
   function tIn(d,k,f,v,ban,ed){if(!ed)return `<b>${e(clk(v))}</b>`;return `<input class="lv-tin" value="${e(clk(v))}" aria-label="${f==='s'?'Start':'Finish'} time" onchange="GroveLive.tm(${d},${a(k)},'${f}',this.value,${ban?1:0})">`}
   function head(M){const k=M.d;const tgt=M.o.tgt!=null;const ahead=M.behind<0;const ks=days();
@@ -235,7 +237,7 @@
       const abs=M.rows.filter(x=>x.st&&x.st.abs===r.k).map(x=>x.name);
       const startC=r.state==='done'||r.state==='cur'?`<span class="lv-ok">${tIn(d,r.k,'s',r.st.s,0,ed)}</span>`:(ed&&!anyCur&&first===r?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:`<span class="${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`);
       const finC=r.state==='done'?`<span class="lv-ok">${tIn(d,r.k,'f',r.st.f,0,ed)}</span>`:`<span class="${r.p&&r.f>r.pf+0.5?'lv-red':''}">${clk(r.f)}</span>`;
-      h+=`<tr class="${r.state==='cur'?'lv-cur':r.state==='done'?'lv-done':''}"><td>${SW(r.sh?r.sh.sc:'')}<span class="lv-sh">${e(r.name)}</span>${tag}${mg}</td><td>${ed&&!r.scene?`<span class="lv-pc" onclick="GroveLive.menu(${a(r.k)},event,'pri')">${P_(r.pri)}</span>`:P_(r.pri)}</td>
+      h+=`<tr class="${r.state==='cur'?'lv-cur':r.state==='done'?'lv-done':''}"><td>${SW(r.sh?r.sh.sc:'')}<span class="lv-sh">${e(r.name)}</span>${tag}${LT(r.sh)?'<br>'+LT(r.sh):''}${mg}</td><td>${ed&&!r.scene?`<span class="lv-pc" onclick="GroveLive.menu(${a(r.k)},event,'pri')">${P_(r.pri)}</span>`:P_(r.pri)}</td>
         <td>${e(r.sh?r.sh.act:'')}${abs.length?`<div class="lv-why">Covers ${abs.map(e).join(', ')}</div>`:''}${r.state==='cur'?'<div class="lv-now">Shooting now</div>':''}</td><td>${e(((r.sh||{}).cast||[]).join(', ')||'—')}</td>
         <td class="r">${startC}${r.p?`<div class="lv-pl">plan ${clk(r.ps)}</div>`:''}</td><td class="r">${finC}${r.p?`<div class="lv-pl">plan ${clk(r.pf)}</div>`:''}</td><td class="r">${takesCell(r)}</td>
         <td style="position:relative">${ed?`<span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}`:''}</td></tr>`;
@@ -316,7 +318,7 @@
     const st=M.done||M.cur?(Math.abs(M.behind)<1?'<span class="lv-ontime">On time</span>':M.behind<0?`<span class="lv-ahead">${dur(-M.behind)} ahead</span>`:`<span class="lv-behind">${dur(M.behind)} behind</span>`):'';
     let card='';
     if(c&&!c.ban){const RR=rollHTML(d,c,ed&&isToday(d),true);
-      card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${SW(c.sh?c.sh.sc:'')}${e(c.name)}</span>${P_(c.pri)}</div>
+      card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${SW(c.sh?c.sh.sc:'')}${e(c.name)}${LT(c.sh)}</span>${P_(c.pri)}</div>
         ${c.from?`<div><span class="lv-tag m" style="margin:2px 0 0">${c.from.map(k=>e(nameOf(M.o,k,M.P))).join(' + ')}</span></div>`:''}
         <div class="lv-pact">${e(c.sh?c.sh.act:'')}</div><div class="lv-now">Started ${clk(c.st.s)} · est. done ${clk(c.f)}</div>
         ${c.scene?'':stepsHTML(d,c,ed,true)}
@@ -334,7 +336,7 @@
       ${R.length?`<div class="lv-card lv-pm"><h3 onclick="GroveLive.rcard()"><span><span class="lv-chev">${rCard?'▾':'▸'}</span>Get back on time</span><span class="lv-hs">${plural(R.length,'route')}</span></h3>${rCard?`<div class="lv-cb">${routeList(d,M,ed,R)}</div>`:''}</div>`:''}
       ${aheadHTML(d,M,ed)?`<div class="lv-pm">${aheadHTML(d,M,ed)}</div>`:''}
       <div class="lv-uh">Up next</div>${up.map(r=>r.ban?`<div class="lv-urow ban"><span>${e(r.label)}</span><span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.banGo(${d},${a(r.k)},'s')">Start</button> `:''}${clk(r.s)}</span></div>`:
-        `<div class="lv-urow">${SW(r.sh?r.sh.sc:'')}<b>${e(r.name)}</b><span class="lv-ua">${e(r.sh?r.sh.act:'')}</span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:`<span class="lv-ut ${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`}</div>`).join('')||'<div class="lv-urow">Nothing left today</div>'}
+        `<div class="lv-urow">${SW(r.sh?r.sh.sc:'')}<b>${e(r.name)}</b>${LT(r.sh)}<span class="lv-ua">${e(r.sh?r.sh.act:'')}</span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:`<span class="lv-ut ${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`}</div>`).join('')||'<div class="lv-urow">Nothing left today</div>'}
       ${dlgHTML(d,M)}</div>`}
 
   // ---------- Past days
@@ -583,6 +585,8 @@
   body.lv-on .gtop .gsl,body.lv-on .gtop span.gcr{display:none}body.lv-on .gtop a.gcr{margin-left:8px;color:#fff}
   body.lv-on #main{padding:0}
   .lv-wrap{padding:16px 12px 60px}.lv-wrap.lv-phone{padding:0 0 60px}}
+.lv-lt{display:inline-block;font:900 10px Lato,sans-serif;letter-spacing:.04em;padding:2px 6px;border:1.5px solid #bd5103;color:#bd5103;background:#fff;white-space:nowrap;margin-left:8px;vertical-align:middle;text-transform:uppercase}
+.lv-t .lv-lt{margin:4px 0 0 16px}
 .gdot{width:7px;height:7px;border-radius:50%;background:#e0141e;display:inline-block;margin-right:6px;vertical-align:1px}`;
   {const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 
