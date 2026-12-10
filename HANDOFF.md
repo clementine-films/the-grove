@@ -1913,3 +1913,4 @@ After this: Day Tracker item 3 (notes after the day, two "i" buttons, lined scri
 - Tests: `tracker-extras.mjs` 83 checks 0 failed; `live.mjs` 176; `dpr.mjs` 153.
 - **(1:58 PM) Her question: "Why aren't the sides taking up the full page?"** Cause: the sample script's text is far shorter than its page counts (Sc 14 is "1 page" but ~12 lines), so each page is mostly empty; the layout itself is Script Desk's (a 55-line page fills to the footer). Answer + options sent; waiting.
 - **NEXT:** her answer on the sides; then item 5 (mock the account-level Pace record and the Shot List Revisions tab), Travel rethink (three questions first), marked-up map (mock first). Start a fresh session (this one is long).
+- **(2:27 PM) Sides: she's good with them as built** (no sample change). START HERE (fresh session): item 5.
