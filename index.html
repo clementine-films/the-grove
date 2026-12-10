@@ -536,6 +536,9 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .lensm .lr{display:flex;align-items:center}.lensm .li{flex:1;display:block;width:100%;text-align:left;background:#fff;border:0;padding:6px 10px;font:inherit;color:#111;cursor:pointer}.lensm .li:hover{background:#f6efe3}.lensm .li.on{font-weight:900}
 .lensm .lx{border:0;background:none;color:#111;font:900 12px Lato,sans-serif;padding:6px 10px;cursor:pointer;white-space:nowrap}.lensm .lx:hover{color:#b00012}.lensm .lx.ask{color:#fff;background:#b00012}
 .lensm .ln{width:calc(100% - 12px);margin:6px;font:inherit;border:1px solid #111;padding:5px 7px;color:#111}
+.tmhd{display:flex;align-items:center;gap:12px}.tmi{width:26px;height:26px;border-radius:50%;border:1.5px solid #111;background:#fff;color:#111;font:italic 700 15px Georgia,serif;cursor:pointer;padding:0}.tmi.on{background:#111;color:#fff}
+.tminfo{border:1.5px solid #111;background:#fff;padding:10px 14px;margin:0 0 14px;max-width:760px;font:400 13px/1.45 Lato,sans-serif;color:#111}.tminfo p{margin:4px 0}.tminfo b{font-weight:900;margin-right:4px}
+#sqWhy{position:fixed;z-index:9999;display:none;max-width:340px;background:#111;color:#fff;font:600 12.5px/1.45 Lato,sans-serif;padding:8px 10px;white-space:pre-line;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}#sqWhy.on{display:block}
 </style></head><body>
 <div class="top"><button class="sbt" title="Show or hide the sidebar" onclick="document.querySelector('.wrap').classList.toggle('collapsed')">☰</button><span class="logo"><img src="grove-mark.png" alt="">The Grove</span>
 <button class="tb prodbtn" id="prodBtn" onclick="goHome()" title="All productions">All productions</button><b id="prodTitle"></b>
@@ -2006,8 +2009,33 @@ function seqCalc(d){const sd=seqDayOf(d),T=SEQ.t;let t=seqCall(d),pL=null,pR=nul
   let tot=r.tot!=null&&r.tot!==''?+r.tot:own+v.l+v.r;
   if(kind==='turn'){turns++;if(L)lastTurn=i}if(kind==='relight')relights++;if(v.r>0&&pR)rigs++;
   if(L)lastUse[L]=i;if(first)scs.push(sh.sc);pL=L;pR=R;pSc=sh.sc;t+=tot;
-  return {i,r,sh,start,c,v,tot,L,R,kind,nat,num:n}});
+  return {i,r,sh,start,c,v,tot,L,R,kind,nat,num:n,cat,ov}});
  return {rows:out,call:seqCall(d),end:t,n,turns,relights,rigs}}
+// what makes up each time on the shooting order (hover a Blocking / Lighting / Rig chg. / Rehearsal / Takes cell)
+function seqWhy(o,x){const T=SEQ.t,sh=o.sh||{};const m=v=>{v=Math.round(v*60);const a=Math.floor(v/60),b=v%60;return a&&b?`${a} min ${b} sec`:a?`${a} min`:`${b} sec`};
+ const CAT={first:'First shot of a scene',newL:'New angle, lighting tweaked',turn:'Reverse angle (turnaround)',reframe:'New frame, similar light',insert:'Insert / cutaway'};
+ const KIND={light:'First lighting of the scene',relight:'New angle, lighting tweaked',turn:'Reverse angle (turnaround)',reframe:'New frame, similar light',insert:'Insert / cutaway'};
+ const L=[];const typed=o.ov&&o.ov[x]!=null&&o.ov[x]!=='';
+ if(x==='b'){L.push(sh.blk!==''&&sh.blk!=null?`Set on the shot: ${m(o.c.b)}`:`Timing · Blocking · ${CAT[o.cat]}: ${m(o.c.b)}`)}
+ else if(x==='l'){L.push(`Timing · Lighting · ${KIND[o.kind]}${o.nat?', natural':''}: ${m(o.c.l)}`)}
+ else if(x==='r'){L.push(o.c.r>0?`Rig change to ${o.R} (Timing · Rigs): ${m(o.c.r)}`:'Same rig as the shot before: 0 min')}
+ else if(x==='h'){const base=o.c.h-mvMin(sh);L.push(sh.reh!==''&&sh.reh!=null?`Set on the shot: ${m(base)}`:`Timing · Rehearsal · ${CAT[o.cat]}: ${m(base)}`);(sh.mv||[]).forEach(v=>{if(+SEQ.mv[v])L.push(`+ ${v} (camera movement): ${m(+SEQ.mv[v])}`)});if(L.length>1)L.push(`= ${m(o.c.h)}`)}
+ else if(x==='k'){const tk=sh.tk!==''&&sh.tk!=null?+sh.tk:(T.fmt==='Digital'?T.tkDig:T.tkFilm);const ty=(sh.type||[]).filter(t=>+SEQ.types[t]>0).sort((a,b)=>SEQ.types[b]-SEQ.types[a])[0];
+  const ln=(ty?+SEQ.types[ty]:T.blank)/60;const roll=T.sound==='MOS'?T.rollMOS:T.rollSync;const rs=SEQ.reset[sh.reset||'Normal']??SEQ.reset.Normal;
+  L.push(`${tk} take${tk===1?'':'s'}${sh.tk!==''&&sh.tk!=null?' (set on the shot)':''} × (${m(ln)} ${ty?ty:'no type'} + ${m(roll)} roll, ${T.sound==='MOS'?'MOS':'sync'})`);
+  if(tk>1)L.push(`+ ${tk-1} reset${tk-1===1?'':'s'} × ${m(rs)} (${sh.reset||'Normal'})`);
+  if(T.fmt==='Digital'){if(T.play)L.push(`+ playback check: ${m(T.play)}`)}else{const mm=T.mag*(T.fmt==='16mm'?40:16)/T.fps/60;const rl=tk*ln*T.cams/mm*T.reload;if(rl>0)L.push(`+ mag reloads: ${m(rl)}`)}
+  L.push(`= ${m(o.c.k)}`)}
+ if(typed)L.unshift(`Typed for this day: ${m(o.v[x])}`,'Worked out:');
+ return L.join('\n')}
+{let px=0,py=0;document.addEventListener('mousemove',e=>{px=e.clientX;py=e.clientY},true);const tip=document.createElement('div');tip.id='sqWhy';tip.setAttribute('role','tooltip');document.body.appendChild(tip);let cur=null,tmr=0;
+ const hide=()=>{clearTimeout(tmr);cur=null;tip.classList.remove('on')};
+ document.addEventListener('mouseover',e=>{let td=e.target.closest&&e.target.closest('td[data-why]');if(td===cur)return;
+  // the table redrew under a still pointer (a save landing): same cell, keep the pop-up
+  if(cur&&td&&!cur.isConnected&&td.dataset.why===cur.dataset.why){cur=td;return}hide();if(!td||td.contains(document.activeElement))return;cur=td;
+  tmr=setTimeout(()=>{if(cur!==td)return;let c=td;if(!c.isConnected){const u=document.elementFromPoint(px,py);c=u&&u.closest&&u.closest('td[data-why]');if(!c)return;cur=c}if(c.contains(document.activeElement))return;td=c;tip.textContent=td.dataset.why;tip.classList.add('on');const r=td.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+   let x=Math.min(Math.max(8,r.right-w),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=r.top-h-6;tip.style.left=x+'px';tip.style.top=y+'px'},350)});
+ document.addEventListener('focusin',hide,true);document.addEventListener('scroll',e=>{if(cur&&cur.isConnected&&e.target&&e.target.contains&&e.target.contains(cur))hide()},true);document.addEventListener('pointerdown',hide,true);}
 function seqSched(id){const ds=[];for(const d in SEQ.days)if(SEQ.days[d].rows.some(r=>r.id===id))ds.push(+d);return ds.sort((a,b)=>a-b)}
 const parseClk=s=>{const m=String(s).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])?/i);if(!m)return null;let h=+m[1]%12,mm=+(m[2]||0);if(/p/i.test(m[3]||''))h+=12;else if(!m[3]&&+m[1]===12)h=12;return h*60+mm};
 const parseHM=s=>{s=String(s).trim();if(!s)return null;const m=s.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:+s};
@@ -2097,7 +2125,8 @@ const cam=card('Camera &amp; takes',row('Capture format',sel('fmt',T.fmt,['Digit
   +row('Roll per take, sync',num('rollSync',T.rollSync,'min'))+row('Roll per take, MOS',num('rollMOS',T.rollMOS,'min'))+row('Take length with no type',num('blank',T.blank,'sec')));
  const lit=card('Lighting',`<div class="tmh three"><span></span><span>Lit</span><span>Natural</span></div>`+[['First lighting of the scene','newL','natNew'],['New angle, lighting tweaked','relight',null],['Reverse angle (turnaround)','turn','natTurn'],['New frame, similar light','reframe','natReframe'],['Insert / cutaway','insert','natInsert']].map(([n,a,b])=>`<div class="tmr three"><span>${n}</span>${num('light.'+a,L[a],'min')}${b?num('light.'+b,L[b],'min'):'<span class="tmv"><b>—</b><i></i></span>'}</div>`).join(''));
  const blk=card('Blocking &amp; rehearsal',`<div class="tmh three"><span></span><span>Blocking</span><span>Rehearsal</span></div>`+[['first','First shot of a scene'],['newL','New angle, lighting tweaked'],['turn','Reverse angle (turnaround)'],['reframe','New frame, similar light'],['insert','Insert / cutaway']].map(([k,n])=>`<div class="tmr three"><span>${n}</span>${num('block.'+k,T.block[k],'min')}${num('reh.'+k,T.reh[k],'min')}</div>`).join(''));
- return `<div class="ph1"><h1>Timing</h1></div><div class="tmcols"><div>${cam}${lib('types')}</div><div>${lit}${lib('mv')}${lib('reset')}</div><div>${blk}${lib('rigs')}</div></div>`}
+ return `<div class="ph1 tmhd"><h1>Timing</h1><button class="tmi${tmInfo?' on':''}" onclick="tmInfo=!tmInfo;render()" aria-label="How a shot's time is made up">i</button></div>${tmInfo?`<div class="tminfo"><p><b>Take length</b> How long the action runs, from action to the end of the moment. Set per shot type, in seconds; the longest type on a shot counts.</p><p><b>Roll per take</b> Around every take: roll camera and sound, speed, slate, action, cut. Sync is longer than MOS.</p><p><b>Reset between takes</b> Back to first positions between takes, so one fewer than the takes.</p><p><b>Takes</b> takes × (take length + roll) + resets + playback check (digital) or mag reloads (film).</p><p><b>Blocking · Lighting · Rehearsal</b> By the kind of shot: first of a scene, new angle, turnaround, new frame, insert. Camera movement adds to rehearsal; a new rig adds its build time.</p><p>On the Day Shooting Order, rest the pointer on any of these times to see how it was worked out.</p></div>`:''}<div class="tmcols"><div>${cam}${lib('types')}</div><div>${lit}${lib('mv')}${lib('reset')}</div><div>${blk}${lib('rigs')}</div></div>`}
+let tmInfo=false;
 function seqT(path,v,str){const p=path.split('.');let o=SEQ.t;while(p.length>1)o=o[p.shift()];o[p[0]]=str?v:+v;render()}
 // Day shooting order
 function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);if(!ks.includes(seqDay))seqDay=ks[0];const d=seqDay;const C=seqCalc(d);const D=DAYS[d]||{};
@@ -2117,7 +2146,7 @@ function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
   const cell={sc:`<td class="sostr" style="${sc}"><b>${esc(x.sc)}</b></td>`,shot:`<td class="sostr" style="${sc}"><b onclick="seqSel='${x.id}';render()" style="cursor:pointer">${esc(x.sh)}</b></td>`,slug:`<td class="sostr soslug" style="${sc}">${esc((s.ie?s.ie+' ':'')+(s.set||''))}</td>`,dn:`<td class="sostr" style="${sc}">${esc(s.dn||'')}</td>`,
    type:`<td class="sokey">${esc((x.type||[]).join(', '))}</td>`,lens:`<td class="sokey">${esc(x.lens||'')}</td>`,rig:`<td class="sokey">${esc(o.R||'')}</td>`,mv:`<td class="sokey">${esc((x.mv||[]).join(', '))}</td>`,light:`<td class="sokey">${ltTag(o.L)}</td>`,gne:`<td>${gneCell(x)}</td>`,act:`<td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td>`,cast:`<td>${(x.cast||[]).join(', ')}</td>`};
   h+=`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" ${drag}><td class="hdl">⋮⋮</td><td>${o.num}</td>${K.map(c=>cell[c[0]]).join('')}${st?`<td class="r">${clock(o.start)}</td>`:''}<td class="r"><b class="sqtot" onclick="seqTot(${d},${i},${o.tot})">${hm(o.tot)}</b></td>
-  ${TK.map(c=>`<td class="r">${tin(i,c[0],o.v[c[0]])}</td>`).join('')}<td>${o.kind==='turn'?`<span class="sqflag" title="Turnaround">${TURNSVG(16)}</span>`:''}<b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`}
+  ${TK.map(c=>`<td class="r" data-why="${esc(seqWhy(o,c[0]))}">${tin(i,c[0],o.v[c[0]])}</td>`).join('')}<td>${o.kind==='turn'?`<span class="sqflag" title="Turnaround">${TURNSVG(16)}</span>`:''}<b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`}
  return h+`</tbody></table></div>`}
 function seqPut(d,id){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'SHOT',id,ov:{},tot:null});render()}
 function seqBan(d){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'BAN',label:'BANNER',min:15});render()}
