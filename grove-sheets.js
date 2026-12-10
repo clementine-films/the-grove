@@ -23,8 +23,8 @@
   const days=()=>Object.keys(DAYS).map(Number).sort((x,y)=>x-y);
   const VCOL=['#2f5d8a','#bd5103','#3f7a4a','#7a3f7a','#8a6d1f','#1f6f7a'];
   const THEMES=[['Burnt Orange','#bd5103'],['Maroon','#7a2e22'],['Navy','#1f3a5f'],['Forest','#2f5233'],['Charcoal','#333333'],['Plum','#5b2a5e']];
-  const SEC={loc:'Locations',rem:'Reminders',sched:"Today's Schedule",cast:'Cast',dpbg:'Day Players / Background',crew:'Crew',el:'Elements',move:'Movement plan',adv:'Advance'};
-  const FRONT=['loc','rem','sched','cast'],BACK=['dpbg','crew','el','adv'];
+  const SEC={loc:'Locations',rem:'Reminders',sched:"Today's Schedule",cast:'Cast',dpbg:'Day Players / Background',crew:'Crew',el:'Elements',move:'Movement plan',map:'Map',adv:'Advance'};
+  const FRONT=['loc','rem','sched','cast'],BACK=['dpbg','crew','el','map','adv'];
   const SRC={call:'Crew call',onset:'On-set crew call',shoot:'Shooting call',meal:'Meal',wrap:'Est. wrap',meet:'Crew meet'};
   const UNDER={place:'Place',name:'Place name',typed:'Typed',none:'Nothing'};
   const ALL={M:1,C:1,X:1};
@@ -36,7 +36,7 @@
   function lay(){const h=H();const r=h&&h.get('cslay');const d=defLay();if(!(r&&r.d))return d;const o=Object.assign(d,clone(r.d));
     // sections added in later builds join their page
     for(const k of FRONT)if(!o.front.includes(k)&&!o.back.includes(k))o.front.splice(o.front.indexOf('cast')<0?o.front.length:o.front.indexOf('cast'),0,k);
-    for(const k of BACK)if(!o.front.includes(k)&&!o.back.includes(k))o.back.push(k);
+    for(const k of BACK)if(!o.front.includes(k)&&!o.back.includes(k)){const ai=o.back.indexOf('adv');if(k==='map'&&ai>=0)o.back.splice(ai,0,k);else o.back.push(k)}
     // Cast is always on the front; Locations / Reminders / Today's Schedule stay above it, other sections may sit below it
     o.front=normFront(o.front).filter(k=>k!=='move');o.back=o.back.filter(k=>k!=='cast'&&k!=='move');return o}
   const ABOVE=['loc','rem','sched'];
@@ -62,7 +62,7 @@
   // a single day's own labels (cs~D.lab: section key → title, 's:'+strip id → label) over the every-day layout
   function dayLay(L,c){const lab=(c&&c.lab)||{};const ks=Object.keys(lab).filter(k=>String(lab[k]||'').trim());if(!ks.length)return L;L=clone(L);
     for(const k of ks){if(k.startsWith('s:')){const b=(L.strip||[]).find(x=>x.id===k.slice(2));if(b)b.label=lab[k]}else{L.secs=L.secs||{};L.secs[k]=Object.assign({},L.secs[k],{title:lab[k]})}}return L}
-  const SW=(L,k)=>Math.min(6,Math.max(1,((L.secs||{})[k]||{}).w||6)),SH=(L,k)=>((L.secs||{})[k]||{}).h||0;
+  const SW0=(L,k)=>Math.min(6,Math.max(1,((L.secs||{})[k]||{}).w||6)),SW=SW0,SH=(L,k)=>((L.secs||{})[k]||{}).h||0;
   // theme: bars and titles in the color, light blocks a tint of it
   function tint(hex,f){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return '#f8e7da';const n=parseInt(m[1],16);const c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*f));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
 
@@ -125,7 +125,11 @@
     // sections
     const S_=(k,inner,right)=>inner?`<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(secTitle(L,k)).toUpperCase()}${right?`<span>${right}</span>`:''}</div>${inner}</div>`:'';
     const TH=cols=>`<thead><tr style="background:${lt}">${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>`;
+    // the day's map from Travel: a quarter page (half width), a half page, or its own extra sheet after the back
+    let TMr=null;try{TMr=window.GroveTMap?GroveTMap.printHTML(M.d,{bw:!!wmCfgB().bw,size:o.mapX?'x':undefined}):null}catch(x){TMr=null}
+    const SW=(L_,k)=>k==='map'&&TMr?(TMr.size==='q'?3:6):SW0(L_,k);
     const F={
+      map(){if(!TMr||TMr.size==='x')return '';return `<div class="sqkeep">${S_('map',TMr.html)}</div>`},
       loc(){if(!M.locs.length)return S_('loc',`<div class="cx-p">Location TBD</div>`);
         const hold=M.places.Holding&&M.places.Holding.op?M.places.Holding.op.name:'';const park=M.places['Crew Parking']&&M.places['Crew Parking'].op?M.places['Crew Parking'].op:null;
         return S_('loc',`<table class="cx-t">${TH(['Set Location','Holding / Bathroom','Nearest Hospital','Parking / Transit','Scene(s)'])}<tbody>${M.locs.map(Lc=>{const o=(LOCS||{})[Lc.n]||{};const v=locBits(M,Lc.n);
@@ -184,7 +188,8 @@
     h+=run(L.front)+'<div class="prbreak"></div>'+`<div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  ${master?'Master':e(rc.name||'')}</div>`+run(L.back);
     // columns removed from the layout (grove-cut.js) are off every sheet, every day
     if(L.cut&&window.GroveCut)h=GroveCut.apply(h,{tool:'cs',cut:L.cut}).html;
-    return `<section class="prpage portrait"><div class="cx${L.compact?' cmp':''}" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'" data-c="'+(L.compact?1:0)+'">')}</div></section>`}
+    const xMap=TMr&&TMr.size==='x'&&secOn(L,'map',t)?`<div class="prbreak"></div><div class="cx" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}"><div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  Map</div>${S_('map',TMr.html)}</div>`:'';
+    return `<section class="prpage portrait"><div class="cx${L.compact?' cmp':''}" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'" data-c="'+(L.compact?1:0)+'">')}</div>${xMap}</section>`}
 
   function rep(M,r){return r==='meet'&&M.meetOp?e(M.meetOp.name||'Crew Meet'):'Set'}
 
@@ -365,10 +370,15 @@
   const sheetName=rc=>rc.sheet==='Master'?'Master':`${String(rc.name||'').replace(/[^\p{L}\p{N} ._-]/gu,'')}`;
   function footer(M,rc){return `${e(PROD.title||'')}  ·  Call Sheet  ·  ${rc.sheet==='Master'?'Master':e(rc.name||'')+(rc.sheet==='Cast'&&rc.x&&(rc.x.ch||rc.x.role)?' · '+e(rc.x.ch||rc.x.role):rc.x&&rc.x.title?' · '+e(rc.x.title):'')}  ·  Day ${M.d} of ${days().length}${M.date?'  ·  '+e(M.date):''}`}
   async function pagesFor(d,ids,o){o=o||{};MC=null;addCss();const M=GC().model(d);if(!M)return [];const L=o.L||lay();
+    try{if(window.GroveTMap){const r=GroveTMap.printHTML(d,{});if(r)await GroveTMap.prefetch(r.urls,4000)}}catch(x){}
     const R=GC().recipients(M);let list=ids==='all'?R:R.filter(r=>ids.includes(r.id));
     if(!list.length&&ids.includes('_master'))list=[masterRc(M)];
     const out=[];for(const rc of list){let ps=await GrovePrint.build(sheetHTML(M,rc,L,o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});
       if(ps.length>2){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});if(p2.length<ps.length)ps=p2}
+      // the map never runs off the back: when it doesn't fit there, it gets its own sheet
+      const over=P=>P.some(p=>{const c=p.querySelector('.pgc');return c&&c._lim&&c.scrollHeight>c._lim+3});
+      if(over(ps)&&ps.some(p=>p.querySelector('.tmx'))){const o2=Object.assign({},o,{mapX:true});ps=await GrovePrint.build(sheetHTML(M,rc,L,o2),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});
+        if(ps.length>3){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o2),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});if(p2.length<ps.length)ps=p2}}
       if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(!f)return;f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
       if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';out.push(...ps,b)}else out.push(...ps)}
     MC=null;return out}

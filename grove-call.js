@@ -189,13 +189,13 @@
     if(JSON.stringify(was)===JSON.stringify(cur))return;
     const map={};const used=new Set();
     for(const x in was){const s=was[x];if(!s||cur[x]===s)continue;const to=Object.keys(cur).find(y=>y!==x&&cur[y]===s&&was[y]!==s);if(to&&!used.has(to)){map[x]=to;used.add(to)}}
-    if(Object.keys(map).length){const C={},T={},hasC={},hasT={};for(const x of new Set([...Object.keys(map),...Object.values(map)])){hasC[x]=!!h.get('cs~'+x);hasT[x]=!!h.get('trv~'+x);C[x]=cs(x);T[x]=tv(x)}
+    if(Object.keys(map).length){const C={},T={},hasC={},hasT={},TMP={};for(const x of new Set([...Object.keys(map),...Object.values(map)])){hasC[x]=!!h.get('cs~'+x);hasT[x]=!!h.get('trv~'+x);C[x]=cs(x);T[x]=tv(x);const tm=h.get('tmap~'+x);TMP[x]=tm&&tm.d?clone(tm.d):null}
       const swap=Object.keys(map).every(x=>map[map[x]]===x);
       for(const x in map){const y=map[x];if(!hasC[x]&&!hasT[x])continue;const n=blankCS();const src=C[x],dst=C[y];
         for(const k in src)n[k]=DATEBOUND.includes(k)?dst[k]:src[k];
         if(Object.keys(dst.sent||{}).length)n.moved={from:+x,swap:swap&&!!map[y],at:Date.now(),by:uid()};else n.moved=null;
-        putCS(y,n);putTV(y,T[x]);
-        if(!Object.values(map).includes(x)){const k=blankCS();for(const f of DATEBOUND)k[f]=src[f];putCS(x,k);putTV(x,blankTRV())}}}
+        putCS(y,n);putTV(y,T[x]);if(TMP[x]||TMP[y])h.put('tmap~'+y,{t:'tmap',ar:'call',w:['call'],d:TMP[x]||{seed:0}});
+        if(!Object.values(map).includes(x)){const k=blankCS();for(const f of DATEBOUND)k[f]=src[f];putCS(x,k);putTV(x,blankTRV());if(TMP[x])h.put('tmap~'+x,{t:'tmap',ar:'call',w:['call'],d:{seed:0}})}}}
     h.put('csig',{t:'csig',ar:'call',w:['call'],d:{s:cur}})}
 
   // ---------- actions

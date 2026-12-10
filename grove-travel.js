@@ -306,7 +306,7 @@
   .tv-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.tv-top h1{font:600 30px "EB Garamond",serif;margin:0}
   .tv-days{display:inline-flex}.tv-days button{font:700 12.5px Lato,sans-serif;padding:5px 10px;border:1.5px solid #111;margin-left:-1.5px;background:#fff;color:#111;cursor:pointer}.tv-days button.on{background:#111;color:#fff}
   .tv-ok{display:inline-flex;align-items:center;gap:7px;font-weight:900;font-size:13px}.tv-ok i{display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;font-style:normal;font-size:11px;background:#bd5103;color:#fff}.tv-ok.bad i{background:#b00012}.tv-ok.bad{color:#b00012}
-  .tv-top .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .tv-top .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.tv-tabs button{padding:5px 16px;font-size:12.5px}
   .tv-b{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111}.tv-b.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.tv-b:disabled{opacity:.5;cursor:default}
   .tv-bar0{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid #d9d2c4;padding:10px 14px;margin-bottom:12px}
   .tv-f{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.tv-f>span{font-size:10.5px;font-weight:900;letter-spacing:.06em}
@@ -348,9 +348,11 @@
   function addCss(){if(document.getElementById('tvCss'))return;const s=document.createElement('style');s.id='tvCss';s.textContent=css;document.head.appendChild(s)}
 
   function pageHTML(){const ks=days();if(!ks.length)return `<div class="gp-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(day))day=ks[0];
+    const TM=window.GroveTMap;const tabs=TM?`<span class="tv-seg tv-tabs"><button class="${TM.tab()==='map'?'':'on'}" onclick="GroveTMap.setTab('plan')">Plan</button><button class="${TM.tab()==='map'?'on':''}" onclick="GroveTMap.setTab('map')">Map</button></span>`:'';
+    if(TM&&TM.tab()==='map')return `<div class="tv-top"><h1>Travel · ${esc(DAYS[day].date||'Day '+day)}</h1><span class="tv-days">${ks.map(k=>`<button class="${k===day?'on':''}" onclick="GroveTravel.day(${k})">Day ${k}</button>`).join('')}</span>${tabs}<div class="sp">${GrovePrint.bwToggle()}</div></div>`+TM.pageHTML(day);
     const F=facts(day);const p=F.plan;const R=compute(F);const ed=canEdit();const am=view==='am';const dis=ed?'':'disabled';
     const nbad=R.late.length+R.broken.length;const st=!F.people.length?'':R.missing.length?`<span class="tv-ok bad"><i>!</i>${plural(R.missing.length,'travel time')} to fill in</span>`:nbad?`<span class="tv-ok bad"><i>!</i>${R.late.length?plural(R.late.length,'person')+' late':''}${R.late.length&&R.broken.length?' · ':''}${R.broken.length?plural(R.broken.length,'rule')+' not met':''}</span>`:`<span class="tv-ok"><i>✓</i>All ${F.people.length} reach their call on time</span>`;
-    let h=`<div class="tv-top"><h1>Travel · ${esc(DAYS[day].date||'Day '+day)}</h1><span class="tv-days">${ks.map(k=>`<button class="${k===day?'on':''}" onclick="GroveTravel.day(${k})">Day ${k}</button>`).join('')}</span>${st}
+    let h=`<div class="tv-top"><h1>Travel · ${esc(DAYS[day].date||'Day '+day)}</h1><span class="tv-days">${ks.map(k=>`<button class="${k===day?'on':''}" onclick="GroveTravel.day(${k})">Day ${k}</button>`).join('')}</span>${tabs}${st}
       <div class="sp">${ed?`<button class="tv-b" onclick="GroveTravel.rules()">Constraints &amp; goal${cfg().rules.filter(r=>r.on!==false).length?' · '+cfg().rules.filter(r=>r.on!==false).length:''}</button><button class="tv-b" onclick="GroveTravel.copy()">Copy from another day…</button>${resetAsk?`<span class="tv-seg"><button onclick="GroveTravel.reset(1)">Clear Day ${day}’s plan</button><button onclick="GroveTravel.reset(0)">Keep it</button></span>`:`<button class="tv-b" onclick="GroveTravel.reset()">Start over</button>`}`:''}${GrovePrint.bwToggle()}<button class="tv-b" onclick="GroveTravel.printMove()">Print movement plan</button><button class="tv-b" onclick="GroveTravel.print()">Print driver sheets</button>${ed?`<button class="tv-b o" onclick="GroveTravel.suggest()">Suggest plan</button>`:''}</div></div>`;
     const ops=F.ops;const meetOpts=ops.slice().sort((a,b)=>(a.type==='Crew Meet'?0:1)-(b.type==='Crew Meet'?0:1));
     h+=`<div class="tv-bar0"><label class="tv-f"><span>CREW MEET</span><select ${dis} onchange="GroveTravel.setDay('meet',this.value)"><option value="">None · everyone reports to set</option>${meetOpts.map(o=>`<option value="${o.id}" ${p.meet===o.id?'selected':''}>${esc(o.name||'Unnamed')}${o.type!=='Crew Meet'?' ('+esc(o.type)+')':''}</option>`).join('')}${(()=>{const hs=GP().homeOpts?GP().homeOpts():[];return hs.length?`<optgroup label="Someone’s home">${hs.map(o=>`<option value="${esc(o.id)}" ${p.meet===o.id?'selected':''}>${esc(o.label)}</option>`).join('')}</optgroup>`:''})()}</select></label>
@@ -514,7 +516,8 @@
   // ---------- render hook
   {const _r=render;render=function(){const ae=document.activeElement,fk=ae&&ae.dataset?ae.dataset.fk:null;_r();if(typeof PROD==='undefined'||!PROD)return;if(GroveBoard.tool()!=='call'||page!=='Travel')return;addCss();
     const h0=H();if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact)h0.sensLoad('contact').then(()=>render());
-    main.innerHTML=pageHTML();const pp=document.getElementById('pp');let ph='';
+    main.innerHTML=pageHTML();if(window.GroveTMap&&GroveTMap.tab()==='map'&&days().length){panel.classList.remove('open');document.getElementById('pp').innerHTML='';GroveTMap.mount(day);return}
+    const pp=document.getElementById('pp');let ph='';
     if((psel||vsel)&&days().length){const F=facts(day);const R=compute(F);ph=psel?personPanel(F,R,psel):vehPanel(F,R,vsel)}
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}
     if(fk){const el=[...document.querySelectorAll('[data-fk]')].find(x=>x.dataset.fk===fk);if(el)el.focus({preventScroll:true})}}}
