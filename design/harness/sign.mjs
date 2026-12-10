@@ -126,7 +126,7 @@ const recSig=d=>ev(d=>{const r=GroveShell.handle().get('dpr~'+d);const s=(r&&r.d
 const cell=r=>`.dq-sig .dq-sgc:has(b:text-is("${r} signature"))`;
 const before1=await ev(()=>JSON.stringify(GroveShell.handle().get('dpr~1').d));
 ok(await has(cell('Producer')+' button:has-text("Sign")')&&await has(cell('Director')+' button:has-text("Sign")'),'Sign in the Producer box (mine) and the Director box (Max Reyes, held)');
-ok(!(await has(cell('1st AD')+' button')),'1st AD box has no Sign');ok(!(await has('.dq-sig img')),'nothing placed by itself');
+ok(!(await has(cell('1st AD')+' button.dq-sn')),'1st AD box has no Sign');ok(!(await has('.dq-sig img')),'nothing placed by itself');
 ok(await ev(()=>JSON.stringify(GroveShell.handle().get('dpr~1').d))===before1,'opening changes nothing recorded');
 const fit0=await txt('#dpFit');
 await elShot('.dq-cell[data-s="appr"]','07-dpr-approval-before');
@@ -163,7 +163,7 @@ await page.click('.dp-sp button:has-text("B&W"), .dp-sp label:has-text("B&W"), .
 // my saved signature removed: nothing already placed changes, and Sign goes away
 await page.click('.gtop .av');await W(250);await page.click('.gtop .menu button:has-text("My signature")');await W(900);await page.click('.gs>.gs-row button:has-text("Remove")');await W(150);await page.click('.gs>.gs-row button[data-sure]');await W(900);await page.click('.gs .mf button');await W(900);
 ok((await page.$$('.dq-sig img')).length===2,'removing my saved signature leaves the signed report alone');await ev(()=>GroveDPR.day(2));await W(1500);
-ok(!(await has(cell('Producer')+' button'))&&await has(cell('Director')+' button:has-text("Sign")'),'no saved signature: my box stays blank to sign by hand');
+ok(!(await has(cell('Producer')+' button.dq-sn'))&&await has(cell('Director')+' button:has-text("Sign")'),'no saved signature: my box stays blank to sign by hand');
 await elShot('.dq-cell[data-s="appr"]','10-dpr-no-saved-signature');
 await page.click('.gtop .av');await W(250);await page.click('.gtop .menu button:has-text("My signature")');await W(900);await scribble();await page.click('#gsSave');await W(1000);await page.click('.gs .mf button');await W(900);
 ok(await has(cell('Producer')+' button:has-text("Sign")'),'saved again: Sign is back without a refresh');
@@ -227,12 +227,12 @@ await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&Gro
 await ev(()=>GroveShell.tool('dpr'));await W(4000);
 if(await has('.dw-t')){await page.click('.dp-sp button:has-text("Confirm")');await W(1000)}
 ok(await has('#dqPage'),'blank: the sheet shows');await page.click('.dp-tabs button:has-text("Back")');await W(900);
-ok(await has(cell('Producer')+' button:has-text("Sign")')&&!(await has(cell('Director')+' button'))&&!(await has(cell('1st AD')+' button')),'blank: Sign in my box only (no Director on this production yet)');
+ok(await has(cell('Producer')+' button:has-text("Sign")')&&!(await has(cell('Director')+' button.dq-sn'))&&!(await has(cell('1st AD')+' button.dq-sn')),'blank: Sign in my box only (no Director on this production yet)');
 const bday=await ev(()=>+Object.keys(DAYS)[0]);
 for(let i=0;i<2;i++){await page.click(cell('Producer')+' button:has-text("Sign")');await W(1300);ok((await recSig(bday)).Producer&&await has(cell('Producer')+' img'),'blank: Producer Sign '+i);if(i===0){await page.click(cell('Producer')+' button:has-text("Remove")');await W(1300);ok(!(await recSig(bday)).Producer,'blank: Remove')}}
 // a Director who is NOT someone I hold a signature for: still nothing
 await ev(()=>{GroveShell.tool('people')});await W(2500);await ev(()=>GrovePeople.newCrew({name:'Sam Other',roles:[{dept:'PRODUCTION',title:'Director'}]}));await W(1200);
-await ev(()=>GroveShell.tool('dpr'));await W(3000);ok(!(await has(cell('Director')+' button')),'blank: a Director I hold nothing for: box stays blank');
+await ev(()=>GroveShell.tool('dpr'));await W(3000);ok(!(await has(cell('Director')+' button.dq-sn')),'blank: a Director I hold nothing for: box stays blank');
 // the Director is the person linked from my People & Vendors
 await ev(()=>{const p=GrovePeople.all().find(x=>x.name==='Sam Other');GrovePeople.set(p.id,'name','M. Reyes');const u=CFAccount.user().uid;const h=GroveShell.handle();const r=h.get(p.id);h.put(p.id,{t:'pp',ar:'people',w:['people','call'],d:Object.assign({},r.d,{name:'M. Reyes',pv:'max1',pvBy:u})})});await W(1500);await ev(()=>render());await W(900);
 ok(await has(cell('Director')+' button:has-text("Sign")'),'blank: Director linked from People & Vendors: Sign shows (even with the name typed differently)');

@@ -187,7 +187,13 @@
   function rowsHTML(sd,Y,ed){const c=cfg();const secs=sections(sd,Y,ed);const by={};secs.forEach(s=>by[s.k]=s);const rz=ed&&canEdit();
     return pack(secs.map(s=>s.k),c).map(r=>`<div class="dq-row${r.length>1?' sqkeep':''}">${r.map(k=>{const s=by[k];const w=Wd(c,k),q=Hq(c,k);
       return `<div class="dq-cell${q?' sz':''}" data-s="${k}" style="width:${wcss(w)};${q?`min-height:${q*QIN}in`:''}"><h3 class="dqh"><i>${e(s.t)}</i>${s.x?`<span>${s.x}</span>`:''}${rz?`<button class="dq-col" onclick="GroveDPR.hide('${k}')">Collapse</button>`:''}</h3><div class="dq-b">${s.body}</div>${rz?'<i class="rz rz-r" aria-hidden="true"></i><i class="rz rz-b" aria-hidden="true"></i>':''}</div>`}).join('')}</div>`).join('')}
-  const sheetHTML=(sd,Y,ed)=>`<div class="dpp" style="--th:${theme()}">${sd==='front'?headHTML(Y,ed):''}${rowsHTML(sd,Y,ed)}</div>`;
+  const sheetRaw=(sd,Y,ed)=>`<div class="dpp" style="--th:${theme()}">${sd==='front'?headHTML(Y,ed):''}${rowsHTML(sd,Y,ed)}</div>`;
+  // cells, rows and columns removed from the layout (grove-cut.js). A day that has something typed in one keeps it:
+  // that is read off the sheet as it is typed into, so the printed copy agrees with the screen.
+  const hasCut=c=>Object.keys(c.cut||{}).some(k=>Object.keys(c.cut[k]||{}).length);
+  function sheetHTML(sd,Y,ed){const raw=sheetRaw(sd,Y,ed);const G=window.GroveCut;if(!G)return raw;const c=cfg();const rz=ed&&canEdit();if(!hasCut(c)&&!rz)return raw;
+    if(ed)return G.apply(raw,{tool:'dpr',cut:c.cut,edit:rz}).html;
+    const keep=hasCut(c)?G.apply(sheetRaw(sd,Y,true),{tool:'dpr',cut:c.cut}).typed:null;return G.apply(raw,{tool:'dpr',cut:c.cut,keep}).html}
   function moved(d,sc){for(const k of days()){if(k===d)continue;const m=M(k);if(m&&m.scenes.some(r=>String(r.sc)===String(sc)))return `e.g. moved to Day ${k}`}return 'Why'}
   function castRows(Y){const {o,m}=Y;if(!m)return [];const mi=planned(Y.d,m).m1i,mo=planned(Y.d,m).m1o;const L=[];
     const T=(key,k,plan)=>{const v=(o.cast[key]||{})[k];return {v:v!==undefined?v:plan,typed:v!==undefined,plan}};
@@ -244,14 +250,14 @@
   function pageHTML(){const hh=H();if(hh&&hh.id!==pidOn){pidOn=hh.id;day=null;side='front';stepOpen=null;fitN=0}
     const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet.</div>`;
     if(!ks.includes(day)){const mm=mem();if(ks.includes(+mm.day)){day=+mm.day;side=mm.side==='back'?'back':'front'}else{const done=ks.filter(k=>{const h=H();return h&&h.get('dpr~'+k)});day=done.length?done.at(-1):ks[0]}}
-    keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();
+    keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();const SECN={};FRONT.concat(BACK).forEach(([k,l])=>SECN[k]=l);const cuts=window.GroveCut?GroveCut.list(c.cut):[];
     const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
     if(ed&&(stepOpen===day||Y.o.wd||(past(day)&&!confirmed(Y.o))))return `<div class="dp-wrap">${rail}<div class="dp-main">${stepHTML(Y)}</div></div>`;
     const sized=Object.keys(c.sz||{}).length>0;const bw=!!wmCfgB().bw;
     zoom=Math.max(.85,Math.min(1.45,((main.clientWidth||1200)-170-20-56)/PGW));
     return `<div class="dp-wrap">${rail}<div class="dp-main"><div class="dp-top"><div><h1>DPR · Day ${day} of ${ks.length}</h1><div class="dp-sub">${e([dt.date,Y.m?Y.m.locs.map(x=>x.n).join(', '):''].filter(Boolean).join(' · '))}</div></div>
         <div class="dp-sp"><span id="dpFit" class="dp-fit"></span><button class="dp-b" onclick="GroveOnset.open(${day})">Day ${day} packet</button>${GrovePrint.bwToggle()}<button class="dp-b o" onclick="GroveDPR.print()">Print DPR</button></div></div>
-      <div class="dp-tabs"><button class="${side==='front'?'on':''}" onclick="GroveDPR.side('front')">Front</button><button class="${side==='back'?'on':''}" onclick="GroveDPR.side('back')">Back</button>${hid.length?`<span class="dp-hid">Collapsed: ${hid.map(([k,l])=>`<button ${dis()} onclick="GroveDPR.show('${k}')">${e(l)} ↺</button>`).join('')}</span>`:''}
+      <div class="dp-tabs"><button class="${side==='front'?'on':''}" onclick="GroveDPR.side('front')">Front</button><button class="${side==='back'?'on':''}" onclick="GroveDPR.side('back')">Back</button>${hid.length||cuts.length?`<span class="dp-hid">Collapsed: ${hid.map(([k,l])=>`<button ${dis()} onclick="GroveDPR.show('${k}')">${e(l)} ↺</button>`).join('')}${cuts.map(([s2,k,l])=>`<button ${dis()} data-cut="${e(s2+'|'+k)}" onclick="GroveDPR.uncut(${a(s2)},${a(k)})">${e((SECN[s2]||s2)+' · '+l)} ↺</button>`).join('')}</span>`:''}
         ${ed?`<span class="dp-lay">${sized?`<button onclick="GroveDPR.resetSz()">Reset sizes</button>`:''}<button onclick="GroveDPR.saveDef(this)">Use this layout for my new productions</button></span>`:''}</div>
       <div class="dq-stage"><div class="dq-page${bw?' bw':''}" id="dqPage" style="zoom:${zoom.toFixed(3)}">${sheetHTML(side,Y,true)}<div class="dq-ft"><span>${e(PROD.title||'')}  ·  Daily Production Report  ·  Day ${day} of ${ks.length}</span><span>${side==='front'?'Front':'Back'}</span></div><div class="dq-cut" hidden><span>Page ends</span></div></div></div></div></div>`}
   // after a draw: boxes grow to their text, and the page shows where one sheet of paper ends
@@ -318,6 +324,7 @@
 .dpp table.dqt{border-collapse:collapse;width:100%;font-size:9.5px;margin:0;table-layout:auto}
 .dpp .dqt th{background:var(--th);color:#fff;font:900 7.5px/1.3 Lato,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:3px 5px;text-align:left;border:0;position:static;white-space:nowrap;height:auto}
 .dpp .dqt td{padding:2px 5px;border:0;border-bottom:1px solid #d8cfc0;vertical-align:top;white-space:normal;height:auto;line-height:1.25;font-size:9.5px;text-align:left}
+.dpp .dqt th.gx-h,.dpp .dqt td.gx-h{position:relative}.dpp .dqk b.dqkl.gx-h{padding-right:18px}
 .dpp .dqt td.dqu,.dpp .dqt tr.dqs td{text-transform:uppercase}.dpp .dqt tr.dqs td{font-weight:900}
 .dpp .dq-two{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:start}
 .dpp .dqk{display:grid;border:1px solid #111;border-right:0;border-bottom:0}.dpp .dqk>div{padding:3px 6px;border-right:1px solid #111;border-bottom:1px solid #111;min-height:26px;box-sizing:border-box;min-width:0}
@@ -401,9 +408,12 @@
     facts(d){const Y=X(d);return {tm:Y.tm,pr:Y.pr,media:mediaOf(d),days:days()}},
     day(k){day=+k;stepOpen=null;render()},side(s){side=s;render()},open(d){day=+d;stepOpen=null;GroveShell.tool('dpr','Daily Reports')},
     hide(k){mutCfg(c=>{c.hide[k]=true})},show(k){mutCfg(c=>{delete c.hide[k]})},
+    // one cell, row or column of a section, off every day's sheet (grove-cut.js); "Collapsed" brings it back
+    cut(s,k,l){mutCfg(c=>{c.cut=c.cut||{};(c.cut[s]=c.cut[s]||{})[k]=l||''})},
+    uncut(s,k){mutCfg(c=>{if(!c.cut||!c.cut[s])return;delete c.cut[s][k];if(!Object.keys(c.cut[s]).length)delete c.cut[s];if(!Object.keys(c.cut).length)delete c.cut})},
     resetSz(){mutCfg(c=>{delete c.sz})},grow,
-    saveDef(btn){if(!window.GroveData||!GroveData.setPersonal)return;const c=cfg();const base=(GroveData.getPersonal&&GroveData.getPersonal('_defaults'))||{};
-      Promise.resolve(GroveData.setPersonal('_defaults',Object.assign({},base,{dprlay:{hide:c.hide||{},sz:c.sz||{}}}))).then(()=>{if(btn&&btn.isConnected){btn.textContent='Saved for your new productions';btn.disabled=true}})},
+    saveDef(btn){if(!window.GroveData||!GroveData.putPersonal)return;const c=cfg();
+      Promise.resolve(GroveData.putPersonal('_defaults','dprlay',Object.assign({hide:c.hide||{},sz:c.sz||{}},c.cut?{cut:c.cut}:{}))).then(()=>{if(btn&&btn.isConnected){btn.textContent='Saved for your new productions';btn.disabled=true}})},
     seedNew(h){try{const D=GroveData.getPersonal&&GroveData.getPersonal('_defaults');if(D&&D.dprlay&&h&&!h.get('dprcfg'))h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:clone(D.dprlay)})}catch(x){}},
     set(k,v){mut(day,o=>{o[k]=v},k==='notes'||k==='final')},
     // a saved signature, placed by its owner's click (never by itself); the date is the day of the click
@@ -444,4 +454,5 @@
   function pg8(v){v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null}
   function durParse(v){v=String(v).trim().toLowerCase();if(!v)return 0;let m=v.match(/^(?:(\d+)\s*h(?:r|rs|ours?)?)?\s*(?:(\d+)\s*m(?:in)?s?)?$/);if(m&&(m[1]||m[2]))return (+(m[1]||0))*60+(+(m[2]||0));if(/^\d+$/.test(v))return +v;return null}
   window.GroveDPR=api;
+  if(window.GroveCut)GroveCut.handle('dpr',(s,k,l)=>api.cut(s,k,l));
 })();

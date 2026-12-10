@@ -62,11 +62,17 @@
     return q.docs.map(d=>{const o=d.data();const pl=mine['pl_'+d.id]||{};return Object.assign({id:d.id},o,{opened:pl.opened||0,hidden:!!pl.hidden})})
       .filter(r=>!r.hidden&&!(r.arch&&r.creator!==u)).sort((a,b)=>(b.opened||tms(b.updated))-(a.opened||tms(a.updated)))}
   // per-person notes about a production (last opened, last visit, hidden from Home) live in the person's own storage
-  let PL=null;
-  async function personal(){if(PL)return PL;PL={};const c=A().collection('grove');if(!c)return PL;
-    try{const q=await c.where('kind','==','pl').get();q.docs.forEach(d=>PL[d.id]=d.data())}catch(e){}return PL}
+  // PLall: the whole store has been read. Something saved before that (a page refreshed inside a production, then a
+  // "use this layout" click) must not stand in for the whole store, or everything else saved there reads as missing.
+  let PL=null,PLall=false,PLp=null;
+  async function personal(){if(PL&&PLall)return PL;if(PLp)return PLp;const c=A().collection('grove');if(!c){PL=PL||{};return PL}
+    PLp=(async()=>{const got={};let okk=false;try{const q=await c.where('kind','==','pl').get();q.docs.forEach(d=>got[d.id]=d.data());okk=true}catch(e){}
+      const mine=PL||{};PL=got;Object.keys(mine).forEach(k=>{PL[k]=Object.assign({},PL[k]||{},mine[k])});PLall=okk;PLp=null;return PL})();return PLp}
   function setPersonal(pid,patch){const c=A().collection('grove');if(!c)return;PL=PL||{};const k='pl_'+pid;PL[k]=Object.assign({},PL[k]||{},patch);
     return c.doc(k).set(Object.assign({kind:'pl'},patch),{merge:true}).catch(()=>{})}
+  // one whole setting replaced (a saved layout): a merge would keep what was since taken out of it
+  function putPersonal(pid,key,val){const c=A().collection('grove');if(!c)return;PL=PL||{};const k='pl_'+pid;PL[k]=Object.assign({},PL[k]||{},{[key]:val});const d=c.doc(k);
+    return d.set({kind:'pl'},{merge:true}).then(()=>d.update({[key]:val})).catch(()=>{})}
   function getPersonal(pid){return (PL&&PL['pl_'+pid])||{}}
 
   async function create(o){await A().init();const U=A().user();if(!U)throw {code:'auth/required'};const id=newId();
@@ -228,6 +234,6 @@
   async function archive(pid,v){await A().init();const s=await PROD(pid).get();if(!s.exists)return;const o=s.data();
     if(o.creator===me()){await PROD(pid).update({arch:!!v,updated:ts()});return 'all'}setPersonal(pid,{hidden:!!v});return 'me'}
 
-  window.GroveData={STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,setPersonal,getPersonal,newId,
-    reset(){PL=null}};
+  window.GroveData={STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,setPersonal,putPersonal,getPersonal,newId,
+    reset(){PL=null;PLall=false;PLp=null}};
 })();

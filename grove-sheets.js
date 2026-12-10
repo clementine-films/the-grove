@@ -182,6 +182,8 @@
       let out='',row=[],sum=0;const flush=()=>{if(row.length)out+=`<div class="cx-row sqkeep">${row.map(p=>cell(...p)).join('')}</div>`;row=[];sum=0};
       for(const p of ps){const w=SW(L,p[0]);if(w===6){flush();out+=cell(...p);continue}if(sum+w>6)flush();row.push(p);sum+=w}flush();return out};
     h+=run(L.front)+'<div class="prbreak"></div>'+`<div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  ${master?'Master':e(rc.name||'')}</div>`+run(L.back);
+    // columns removed from the layout (grove-cut.js) are off every sheet, every day
+    if(L.cut&&window.GroveCut)h=GroveCut.apply(h,{tool:'cs',cut:L.cut}).html;
     return `<section class="prpage portrait"><div class="cx${L.compact?' cmp':''}" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'" data-c="'+(L.compact?1:0)+'">')}</div></section>`}
 
   function rep(M,r){return r==='meet'&&M.meetOp?e(M.meetOp.name||'Crew Meet'):'Set'}
@@ -330,6 +332,8 @@
   .sl-prev{flex:1 1 auto;min-width:0;background:#ece6db;padding:14px;--z:.82}
   .sl-side{flex:0 0 370px;display:flex;flex-direction:column;gap:12px}
   .sl-card{background:#fff;border:1px solid #ddd6c9;padding:12px 14px}
+  .sl-cut{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}.sl-cut button{border:1.5px solid #111;background:#fff;color:#111;font:700 11px Lato,sans-serif;padding:3px 8px;cursor:pointer}
+  .sl-ed .cx-t th.gx-h{position:relative}.sl-ed .gx{width:13px;height:13px;line-height:11px;font-size:10px}
   .sl-card h3{font:900 11.5px Lato,sans-serif;letter-spacing:.04em;margin:0 0 8px;color:#111}
   .sl-cw{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.sl-cc{display:flex;flex-direction:column;gap:6px;min-height:120px;padding-bottom:30px}
   .sl-cg{border:1.5px solid #111;background:#fff;padding:0 0 6px;font:11.5px Lato,sans-serif;color:#111}.sl-cg.ov{box-shadow:0 -3px 0 #bd5103}.sl-cgh{display:flex;align-items:center;gap:6px;background:#111;color:#fff;padding:5px 7px;cursor:grab}.sl-cgh i{font-style:normal;font-weight:900;letter-spacing:-2px}.sl-cgh b{font-weight:900;font-size:11px;letter-spacing:.04em}.sl-cp{margin-left:6px;margin-right:6px}
@@ -397,7 +401,7 @@
   // ---------- Sheet Layout page
   let pv={t:'Master',d:null,id:null},slTab='Sections';
   function pvRc(M){const R=GC().recipients(M);const of=R.filter(r=>r.sheet===pv.t);let rc=of.find(r=>r.id===pv.id)||of[0];if(!rc&&pv.t==='Master')rc=masterRc(M);return {rc,of}}
-  function sideHTML(L,M){const ed=canEdit(),dis=ed?'':'disabled';const ks=days();
+  function sideHTML(L,M){const ed=canEdit(),dis=ed?'':'disabled';const ks=days();const cutL=window.GroveCut?GroveCut.list(L.cut):[];
     const {rc,of}=M?pvRc(M):{rc:null,of:[]};
     let h=`<div class="sl-card"><h3>PREVIEWING</h3><div class="sl-seg">${['Master','Cast','Crew'].map(k=>`<button class="${pv.t===k?'on':''}" onclick="GroveSheets.pv('t',${a(k)})">${k}</button>`).join('')}</div>
       <div class="sl-pv"><div><label>DAY</label><select onchange="GroveSheets.pv('d',+this.value)">${ks.map(k=>`<option value="${k}" ${k===pv.d?'selected':''}>Day ${k}${DAYS[k]&&DAYS[k].date?' · '+e(DAYS[k].date):''}</option>`).join('')}</select></div>
@@ -429,7 +433,7 @@
         <td style="white-space:nowrap">${ed&&!fixed?`${i>0?`<button class="sl-mv" title="Up" onclick="GroveSheets.mv(${a(side)},${i},-1)">↑</button>`:''}${i<n-1&&!(side==='front'&&pinned&&L.front[i+1]==='cast')?`<button class="sl-mv" title="Down" onclick="GroveSheets.mv(${a(side)},${i},1)">↓</button>`:''}<button class="sl-mv" title="${side==='front'?'Move to the back':'Move to the front'}" onclick="GroveSheets.flip(${a(k)})">${side==='front'?'→ Back':'→ Front'}</button>${isT||isI?`<button class="sl-x" title="Remove section" onclick="GroveSheets.txtDel(${a(k)})">✕</button>`:''}`:''}</td></tr>`};
     h+=`<div class="sl-card"><h3>SECTIONS</h3><div class="sl-h">FRONT</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.front.map((k,i)=>row(k,'front',i,L.front.length)).join('')}</tbody></table>
       <div class="sl-h">BACK</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.back.map((k,i)=>row(k,'back',i,L.back.length)).join('')}</tbody></table>
-      <div class="sl-h">COLUMNS</div><div>${['M','C','X'].map(t=>ck(!!(L.phones||{})[t],`GroveSheets.col('phones','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Phone numbers on the Crew list</b></div>
+      <div class="sl-h">COLUMNS</div>${cutL.length?`<div class="sl-cut">${cutL.map(([s2,k,l])=>`<button ${dis} data-cut="${e(s2+'|'+k)}" onclick="GroveSheets.uncut(${a(s2)},${a(k)})">${e(secTitle(L,s2)+' · '+l)} ↺</button>`).join('')}</div>`:''}<div>${['M','C','X'].map(t=>ck(!!(L.phones||{})[t],`GroveSheets.col('phones','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Phone numbers on the Crew list</b></div>
       <div>${['M','C','X'].map(t=>ck(!!(L.letters||{})[t],`GroveSheets.col('letters','${t}',this.checked)`,({M:'Master',C:'Cast',X:'Crew'})[t])).join('')} <b style="font-size:11px">Shot letters under split scenes</b></div>
       <div style="margin-top:6px">${ck(L.elMerge!==false,`GroveSheets.set('elMerge',this.checked)`,'Elements: items in the same department and scenes share one line')}</div><label style="margin-top:8px">TODAY'S SCHEDULE · SYNOPSIS</label><div class="sl-seg">${[[1,'1 line'],[2,'2 lines'],[3,'3 lines'],[0,'Full']].map(([k,l])=>`<button class="${(L.synLines??2)===k?'on':''}" ${dis} onclick="GroveSheets.set('synLines',${k})">${l}</button>`).join('')}</div><div class="sl-note" style="margin:2px 0 6px">Longer synopses end with "…" so rows stay short.</div><div style="margin-top:4px">${ck(L.adv,`GroveSheets.set('adv',this.checked)`,'Advance schedule (next day)')}</div>
       ${ed?`<div style="margin-top:8px"><a class="sl-a" onclick="GroveSheets.txtAdd()">+ Text section</a>  ·  <a class="sl-a" onclick="GroveSheets.imgAdd()">+ Image section</a></div>`:''}</div>`;
@@ -478,6 +482,7 @@
         fitK=null;upd(L2=>{L2.front=L2.front.filter(x=>x!==k);L2.back.unshift(k)});toast(`${secTitle(L,k)} doesn't fit on the front, so it starts the back`);return}
       fitK=null}
     toolbar(el,fp);
+    if(canEdit()&&window.GroveCut)GroveCut.tools(el,{tool:'cs',cut:lay().cut});
     if(el._ed)return;el._ed=1;
     el.addEventListener('pointerdown',ev=>{if(ev.button)return;const cl=ev.target.closest('.cx-cell[data-k]');if(!cl)return;const k=cl.dataset.k;
       const rz=ev.target.closest('.rz');if(rz){ev.preventDefault();resize(ev,el,cl,k,rz.classList.contains('rz-r')?'w':'h');return}
@@ -572,8 +577,8 @@
     txtAdd(){upd(L=>{const k='t'+Date.now().toString(36);L.txt=L.txt||{};L.txt[k]={title:'Notes',body:''};L.back.push(k)})},
     txt(k,f,v){upd(L=>{if(L.txt&&L.txt[k])L.txt[k][f]=v})},
     txtDel(k){const L0=lay();const old=L0.img&&L0.img[k]?L0.img[k].id:'';upd(L=>{if(L.txt)delete L.txt[k];if(L.img)delete L.img[k];if(L.secs)delete L.secs[k];L.front=L.front.filter(x=>x!==k);L.back=L.back.filter(x=>x!==k)});const h=H();if(old&&h&&h.get('img~'+old))h.remove('img~'+old);if(sel===k)sel=null},
-    saveDef(btn){if(!window.GroveData||!GroveData.setPersonal)return;const L=lay();const base=(GroveData.getPersonal&&GroveData.getPersonal('_defaults'))||{};
-      Promise.resolve(GroveData.setPersonal('_defaults',Object.assign({},base,{cslay:L}))).then(()=>{if(btn){btn.textContent='Saved for your new productions';btn.disabled=true}})},
+    saveDef(btn){if(!window.GroveData||!GroveData.putPersonal)return;const L=lay();
+      Promise.resolve(GroveData.putPersonal('_defaults','cslay',L)).then(()=>{if(btn){btn.textContent='Saved for your new productions';btn.disabled=true}})},
     seedNew(h){try{const D=GroveData.getPersonal&&GroveData.getPersonal('_defaults');if(D&&D.cslay&&h&&!h.get('cslay'))h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:D.cslay})}catch(x){}}};
   api.tab=t=>{slTab=t;render()};
   // crew columns: drag a group to reorder it or move it across; drag a person onto another group
@@ -586,6 +591,10 @@
   api.cwName=v=>upd(L=>{L.cw=Object.assign({},L.cw||{},{staff:String(v||'').trim().toUpperCase()})});
   api.cwReset=b=>{if(b&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm reset';return}upd(L=>{delete L.cw})};
   api.crewCols=crewCols;api.crewOrder=crewOrder;
+  // one column of a section's table, off every sheet; the COLUMNS list brings it back
+  api.cut=(s2,k,l)=>upd(L=>{L.cut=L.cut||{};(L.cut[s2]=L.cut[s2]||{})[k]=l||''});
+  api.uncut=(s2,k)=>upd(L=>{if(!L.cut||!L.cut[s2])return;delete L.cut[s2][k];if(!Object.keys(L.cut[s2]).length)delete L.cut[s2];if(!Object.keys(L.cut).length)delete L.cut});
+  if(window.GroveCut)GroveCut.handle('cs',(s2,k,l)=>api.cut(s2,k,l));
   window.GroveSheets=api;
 
   // ---------- page hook
