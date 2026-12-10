@@ -206,8 +206,10 @@
   const Q=[];let qRun=false;const asked=new Set();
   function cleanAddr(a){return String(a||'').replace(/\([^)]*\)/g,' ').replace(/^\s*(empty lot|lot|corner|parking lot)?\s*(across (the street )?from|corner of|next to|behind|in front of|near|off|outside)\s+/i,'').replace(/\s*&\s*/g,' and ').replace(/\s+/g,' ').trim()}
   function need(M){if(!canEdit())return;const G=geo();for(const it of M.pins.concat(M.places)){if(!it.addr||it.ll)continue;const k=gk(it.addr);if(!k||G[k]||asked.has(k))continue;asked.add(k);Q.push({k,a:it.addr})}run()}
-  async function run(){if(qRun)return;qRun=true;try{while(Q.length){const j=Q.shift();const v=homeView();const c={la:(v.n+v.s)/2,lo:(v.w+v.e)/2};
-        const vb=`${c.lo-.45},${c.la+.35},${c.lo+.45},${c.la-.35}`;const q=encodeURIComponent(cleanAddr(j.a));let hit=null;
+  async function run(){if(qRun)return;qRun=true;try{while(Q.length){const j=Q.shift();let v=homeView();
+        try{if(day!=null){const M=model(day);const L=M.pins.concat(M.places).filter(x=>x.ll).map(x=>x.ll);if(L.length)v=boundsOf(L,0)}}catch(x){}
+        const c={la:(v.n+v.s)/2,lo:(v.w+v.e)/2};const span=Math.max(.06,Math.abs(v.n-v.s)*3,Math.abs(v.e-v.w)*3);
+        const vb=`${c.lo-span},${c.la+span},${c.lo+span},${c.la-span}`;const q=encodeURIComponent(cleanAddr(j.a));let hit=null;
         for(const b of ['&bounded=1','']){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&viewbox=${vb}${b}&q=${q}`,{headers:{'Accept-Language':'en'}});
             const L=await r.json();if(L&&L[0]){hit={la:+L[0].lat,lo:+L[0].lon};break}}catch(x){break}await new Promise(r=>setTimeout(r,1100))}
         putGeo(j.k,hit?Object.assign(hit,{at:Date.now()}):{miss:1,at:Date.now()});await new Promise(r=>setTimeout(r,1100))}}finally{qRun=false}}
@@ -217,7 +219,7 @@
     const add=(ty,name,addr)=>{name=String(name||'').trim();addr=String(addr||'').trim();if(!name&&!addr)return null;
       const ex=R.places.find(p=>(name&&(p.name||'').toLowerCase()===name.toLowerCase())||(addr&&gk(p.addr)===gk(addr)));if(ex){if(!ex.ty.includes(ty))ex.ty.push(ty);return ex}
       const o={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),ty:[ty],name,addr};R.places.push(o);return o};
-    const split=v=>{const s=String(v||'');const i=s.indexOf('·');return i<0?[s.trim(),'']:[s.slice(0,i).trim(),s.slice(i+1).trim()]};
+    const split=v=>{const s=String(v||'');const i=s.indexOf('·');return i<0?[s.trim(),s.trim()]:[s.slice(0,i).trim(),s.slice(i+1).trim()]};
     for(const loc of [...new Set(M.sets.map(s=>s.loc).filter(Boolean))]){const o=(LOCS||{})[loc]||{};
       if(o.hosp){const [n,a]=split(o.hosp);add('hosp',n,a)}if(o.parking&&!/^street/i.test(o.parking)){const [n,a]=split(o.parking);add('park',n,a)}}
     try{const F=GT().facts(d);const ops=F.ops||[];const used=new Set((F.plan.veh||[]).map(v=>v.park).filter(Boolean));
@@ -294,9 +296,13 @@
     if(g.dataset.note){noteEdit(g.dataset.note);return}
     const k=g.dataset.pin||(g.dataset.pl?'pl:'+g.dataset.pl:null);if(k){sel=sel===k?null:k;draw();side();const row=document.querySelector(`.tm-side [data-row="${CSS.escape(k)}"]`);if(row&&sel)row.scrollIntoView({block:'nearest'})}}
   function moveTo(k,ll){if(!ed())return;if(k.startsWith('nt:')){const id=k.slice(3);mut(R=>{const n=R.notes.find(x=>x.id===id);if(n)n.ll=ll});return}
-    const M=model(day);const it=M.pins.find(p=>p.key===k)||M.places.find(p=>p.key===k);if(!it)return;
-    if(it.kind==='pl'){mut(R=>{const p=R.places.find(x=>x.id===it.id);if(p)p.ll=ll});return}
-    if(it.ak){putGeo(it.ak,Object.assign({},ll,{hand:1,at:Date.now()}));mut(R=>{delete R.ll[k]})}else mut(R=>{R.ll[k]=ll})}
+    const M=model(day);const it=M.pins.find(p=>p.key===k)||M.places.find(p=>p.key===k);if(!it)return;const d0=day;
+    if(it.kind==='pl')mut(R=>{const p=R.places.find(x=>x.id===it.id);if(p)p.ll=ll});else mut(R=>{R.ll[k]=ll});
+    reverse(ll).then(a=>{if(!a||day!==d0)return;const R=rec(d0);if(it.kind==='pl'){const p=R.places.find(x=>x.id===it.id);if(!p||!p.ll||p.ll.la!==ll.la||p.ll.lo!==ll.lo)return;p.addr=a}
+      else{if(!R.ll[k]||R.ll[k].la!==ll.la||R.ll[k].lo!==ll.lo)return;R.addr[k]=a}put(d0,R);setTimeout(()=>{draw();side()},0)})}
+  async function reverse(ll){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&lat=${ll.la}&lon=${ll.lo}`,{headers:{'Accept-Language':'en'}});const j=await r.json();const a=j&&j.address;if(!a)return null;
+      const st=[a.house_number,a.road||a.pedestrian||a.footway].filter(Boolean).join(' ');const area=a.city_district||a.borough||a.suburb||a.city||a.town||a.village||'';const top=a.state==='New York'?'NY':(a.state||'');
+      return [st||j.name||'',area,top].filter(Boolean).join(', ')||null}catch(x){return null}}
   function placeAt(k,ll){moveTo(k,ll);toolbar()}
   function mut(fn){if(!ed()||day==null)return;const R=rec(day);fn(R);put(day,R);setTimeout(()=>{draw();side()},0)}
 
@@ -306,7 +312,7 @@
     const x=Math.max(6,Math.min(r.width-pop.offsetWidth-6,(ev?ev.clientX-r.left:r.width/2)-pop.offsetWidth/2)),y=Math.max(6,Math.min(r.height-pop.offsetHeight-6,(ev?ev.clientY-r.top:r.height/2)+14));
     pop.style.left=x+'px';pop.style.top=y+'px';pop.addEventListener('pointerdown',x=>x.stopPropagation());return pop}
   function gmaps(a,b,mode){const tm=mode==='drive'?'driving':mode==='subway'?'transit':'walking';return `https://www.google.com/maps/dir/?api=1${a?'&origin='+encodeURIComponent(a):''}&destination=${encodeURIComponent(b||'')}&travelmode=${tm}`}
-  const where=it=>it?(it.addr||(it.ll?`${it.ll.la.toFixed(6)},${it.ll.lo.toFixed(6)}`:'')):'';
+  const where=it=>it?(it.ll?`${it.ll.la.toFixed(6)},${it.ll.lo.toFixed(6)}`:(it.addr||'')):'';
   function minEdit(kind,id,ev){const M=model(day);const it=kind==='mv'?M.moves.find(m=>m.k===id):M.lines.find(l=>l.id===id);if(!it)return;const A=M.at(it.a),B=M.at(it.b);const e_=ed();
     const p=popAt(ev,`<div class="tm-pr"><b>${e(A?A.name||'—':'')}</b> → <b>${e(B?B.name||'—':'')}</b></div>
       <div class="tm-pr"><span class="tv-seg">${['walk','drive','subway'].map(m=>`<button data-m="${m}" class="${it.mode===m?'on':''}" ${e_?'':'disabled'}>${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</span></div>

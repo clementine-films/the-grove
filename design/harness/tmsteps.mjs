@@ -31,7 +31,7 @@ for(let i=0;i<2;i++){const g=await page.$('.tm-svg g[data-pl="ppk"]');const b=aw
   ok('drag place '+i,await ev(b=>JSON.stringify(GroveTMap.model(1).places.find(p=>p.id==='ppk').ll)!==b,before))}
 // drag a set pin (has address -> geo)
 {const g=await page.$('.tm-svg g[data-pin="loc:Empty lot"]');const b=await g.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.mouse.move(b.x-30,b.y+20,{steps:6});await page.mouse.up();await w(900);
- ok('drag set -> geo hand',await ev(()=>Object.values(GroveBoard.handle().get('geo').d.m).some(v=>v.hand)))}
+ ok('drag set -> its own spot',await ev(()=>!!GroveTMap.model(1).R.ll['loc:Empty lot']));ok('directions go to the pin',await ev(()=>{const a=document.querySelector('.tm-side [data-row="loc:Empty lot"] .tm-go');const ll=GroveTMap.model(1).R.ll['loc:Empty lot'];return a.href.includes(ll.la.toFixed(6))}))}
 // line tool twice
 for(let i=0;i<2;i++){await page.click('#tmBar button:has-text("Line")');await w(300);
   let g=await page.$('.tm-svg g[data-pl="pbr"]');let b=await g.boundingBox();await page.mouse.click(b.x+b.width/2,b.y+b.height/2);await w(400);
