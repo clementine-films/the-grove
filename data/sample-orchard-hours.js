@@ -29,6 +29,257 @@
     13:mkSc('EXT','DAWN','ORCHARD – HILLTOP','Orchard',6,[1],'June watches the sun come up over the trees she is keeping.',{reh:'Static',pace:'A · Rehearsed',snote:'Roll at sunrise.'}),
     14:mkSc('INT','NIGHT','FARMHOUSE – PORCH','Farmhouse',8,[1,2],'On the porch, Walt hands June the orchard ledger.',{d:{'Props':'Orchard ledger (hero)'}})};
   const CAST={1:{ch:'JUNE',actor:'Tess Albright'},2:{ch:'WALT',actor:'Harold Brenner'},3:{ch:'MARISOL',actor:'Luz Cardenas'}};
+  // ---------- the sample's script (scene text with page breaks), so Sides and the lined script have pages to show
+  const SCRIPT={
+1:`EXT. ORCHARD – ROWS – DAY
+
+Rows of apple trees run downhill to a creek. Half of them are heavy with fruit nobody has picked.
+
+JUNE (30s), city coat, wrong shoes, walks beside her father WALT (60s). He moves slowly, a picking bag over one shoulder.
+
+WALT
+Northern Spy at the bottom. Macouns up here. Your mother planted the Macouns.
+
+JUNE
+I remember.
+
+WALT
+You don't. You were four.
+
+He stops at a tree and twists an apple off without looking at it.
+
+WALT (CONT'D)
+They drop if you wait a week. Then the deer get them.
+
+JUNE
+So pick them.
+
+WALT
+With what crew?
+
+She looks down the hill. The rows go on and on.
+
+JUNE
+How many trees, Dad?
+
+WALT
+Eleven hundred and some.
+
+He hands her the apple and keeps walking.`,
+2:`EXT. ORCHARD – ROWS – DAY
+
+June climbs a three-legged ladder into a tree, a picking bag strapped wrong across her chest.
+
+She reaches. The ladder tips. She grabs a branch. Apples rain into the grass.
+
+JUNE
+Okay. Okay.
+
+She picks one, then another, and drops both into the bag. The bag swings and spills.
+
+She laughs once, alone, and starts again.`,
+3:`INT. FARMHOUSE – KITCHEN – NIGHT
+
+A single bulb over the table. Cold chicken, bread, two plates. An envelope sits by Walt's elbow, unopened.
+
+WALT
+The buyer called again.
+
+June keeps eating.
+
+WALT (CONT'D)
+They'll take the house too. Clean. Before the frost.
+
+JUNE
+You want to sell.
+
+WALT
+I want you to tell me what you want.
+
+She looks at the envelope. She doesn't touch it.
+
+JUNE
+I want to finish my supper.
+
+He nods and slides the envelope under the bread basket.`,
+4:`INT. FARMHOUSE – KITCHEN – DAY
+
+Morning light. Walt stands at the sink with three buckets at his feet, sorting bruised apples from good ones.
+
+Good in one. Bruised in another. Rotten in the third.
+
+He holds one up to the window, turns it, and sets it with the good ones anyway.`,
+5:`EXT. FARM STAND – DAY
+
+A plywood stand on Route 94. Crates, a hand-lettered price board. MARISOL (20s) makes change from a cash box without counting.
+
+MARISOL
+Macoun's four a quart, six for the half peck. Cider's off till Saturday.
+
+JUNE
+Who set the prices?
+
+MARISOL
+Me. Your dad charges like it's 1990.
+
+A car pulls in. Marisol is already moving.
+
+MARISOL (CONT'D)
+Watch the box. Don't give anybody the old price.`,
+6:`INT. FARMHOUSE – JUNE'S ROOM – NIGHT
+
+A narrow childhood bed. Faded ribbons on a corkboard. June sits cross-legged on the quilt, the sale papers spread around her.
+
+She reads by the bedside lamp. Page after page.
+
+She turns to the last page. A line waits for her signature.
+
+She takes a pen from the nightstand, uncaps it, and holds it there.`,
+7:`EXT. ORCHARD – BARN – DUSK
+
+The sky going orange behind the barn. Walt drags a crate toward the door. June follows him.
+
+JUNE
+You didn't tell me it was this bad.
+
+WALT
+You didn't ask.
+
+JUNE
+I'm asking now.
+
+WALT
+Now it's late.
+
+He sets the crate down hard. Apples roll across the gravel.
+
+JUNE
+Then sell it. Sell all of it. I'll sign.
+
+WALT
+That's not what I asked you either.
+
+They stand there as the light goes out of the trees.`,
+8:`INT. BARN – DAY
+
+Dust in the light from the high window. Walt pulls a tarp off an old wooden cider press. Marisol whistles.
+
+MARISOL
+Does it work?
+
+WALT
+Did in '88.
+
+MARISOL
+What's it worth?
+
+WALT
+To who?
+
+She runs a hand along the press and doesn't answer.`,
+9:`EXT. ORCHARD – ROWS – MAGIC HOUR
+
+Low gold light through the trees. June on the ladder again, the bag strapped right this time.
+
+She picks with both hands now. Fast. The bag fills.
+
+She climbs down, empties it into a bin, and goes back up without stopping.`,
+10:`INT. FARMHOUSE – KITCHEN – MORNING
+
+June at the stove. A coffee pot, two mugs. Walt comes in, sees the second mug, and stops.
+
+WALT
+You're up.
+
+JUNE
+I made enough for two.
+
+She pours. He sits. She sets the sale papers on the table between them.
+
+JUNE (CONT'D)
+I'm not signing.
+
+WALT
+June.
+
+JUNE
+I'm not signing, and you're not either. We pick what's left and we sell it at the stand.
+
+WALT
+And next year?
+
+JUNE
+Next year we prune.
+
+He looks at her a long time. Then he drinks his coffee.`,
+11:`EXT. FARM STAND – DAY
+
+A line of CUSTOMERS out to the road. Marisol and June work side by side, bagging, making change.
+
+A REGULAR (70s) in a feed cap holds up an empty jug.
+
+REGULAR
+Cider?
+
+MARISOL
+Saturday.
+
+REGULAR
+It's Saturday.
+
+Marisol looks at June. June grins and pulls a jug from under the counter.
+
+Later. The crates are empty. Marisol flips the board to CLOSED.
+
+MARISOL
+Sold out.
+
+JUNE
+Sold out.`,
+12:`INT. TRUCK – MOVING – DAY
+
+Walt drives. June in the passenger seat, a crate on her lap. The road unspools between the trees.
+
+Neither of them speaks.
+
+The truck hits a pothole. An apple jumps out of the crate and rolls along the dash.
+
+They both reach for it. Their hands collide. Walt laughs first, then June.`,
+13:`EXT. ORCHARD – HILLTOP – DAWN
+
+June alone on the hilltop, a mug in both hands. Below her, the rows run down to the creek in the first light.
+
+The sun clears the trees.
+
+She watches it the whole way up.`,
+14:`INT. FARMHOUSE – PORCH – NIGHT
+
+The porch light hums. June sits on the steps. The screen door creaks and Walt comes out holding a worn ledger.
+
+WALT
+Your mother kept this. Every tree, every year.
+
+He holds it out. She doesn't take it yet.
+
+JUNE
+Dad.
+
+WALT
+Take it.
+
+She takes the ledger. He squeezes her shoulder once and goes inside. The screen door bangs.
+
+June sits with the ledger in her lap. She opens it to the first page. Her mother's handwriting.
+
+She reads.`};
+  // page breaks the way Script Desk sends them: [character offset, page number], placed by each scene's eighths
+  function scriptPages(){const out={};let at=0;const ord=Object.keys(SCRIPT).map(Number).sort((a,b)=>a-b);
+    for(const sc of ord){const t=SCRIPT[sc];const e8=SCENES[sc].e8;const L=t.split('\n');const off=[];let o=0;for(const l of L){off.push(o);o+=l.length+1}
+      const brk=[[0,String(Math.floor(at/8)+1)]];
+      for(let k=Math.floor(at/8)+1;k*8<at+e8;k++){const f=(k*8-at)/e8;let i=Math.round(f*L.length);while(i<L.length&&L[i].trim()!=='')i++;if(i>0&&i<L.length-1)brk.push([off[i+1]||off[i],String(k+1)])}
+      const last=brk[brk.length-1][1];SCENES[sc].pg=brk[0][1]===last?brk[0][1]:brk[0][1]+'-'+last;
+      out[sc]={brk,text:t,tags:[]};at+=e8}
+    return out}
   const day=list=>[{t:'DAY'},{t:'PREP',label:'Crew call → first shot'},...list.slice(0,2).map(sc=>({t:'STRIP',sc})),{t:'MEAL',label:'MEAL'},...list.slice(2).map(sc=>typeof sc==='object'?sc:({t:'STRIP',sc})),{t:'WRAP',label:'Last shot → wrap'},{t:'END'}];
   const BOARD={1:day([13,1,2,9]),2:day([8,7,{t:'MOVE',label:'COMPANY MOVE: Orchard → Farm Stand',ovr:40},5]),3:day([10,4,3]),4:day([6,14]),5:day([11,12])};
   // the move belongs after the barn scenes on day 2
@@ -145,6 +396,10 @@
      mk(14,'C',['MCU','OTS'],'50mm','Sticks',['Static'],'C','June takes the ledger; reverse.',[1,2],{tk:6,notes:'Hold on her after he goes inside.'}),
      mk(14,'D',['Insert'],'85mm','Sticks',['Static'],'B','The ledger changes hands.',[1,2],{dn:[['Props','Orchard ledger (hero)',true]]}),
      mk(14,'E',['CU'],'85mm','Handheld',['Handheld Float'],'C','June opens the ledger alone.',[1])].forEach(x=>Q.shots[x.id]=x);
+    // linked script lines (lined script): non-blank lines of the scene, slugline = 0
+    const NB=sc=>SCRIPT[sc].split('\n').map(l=>l.trim()).filter(Boolean);const ln=(sc,a,b)=>({a,b,t:NB(sc).slice(a,b+1)});
+    Object.assign(Q.shots.smp6A,{ln:[ln(6,0,4)]});Object.assign(Q.shots.smp6B,{ln:[ln(6,2,3)]});Object.assign(Q.shots.smp6C,{ln:[ln(6,3,3)]});
+    Object.assign(Q.shots.smp14A,{ln:[ln(14,0,11)]});Object.assign(Q.shots.smp14B,{ln:[ln(14,2,8)]});Object.assign(Q.shots.smp14C,{ln:[ln(14,4,9)]});Object.assign(Q.shots.smp14D,{ln:[ln(14,9,9)]});Object.assign(Q.shots.smp14E,{ln:[ln(14,10,11)]});
     const sh=k=>({t:'SHOT',id:'smp'+k,ov:{},tot:null});
     Q.days[4]={call:null,rows:[{t:'BAN',label:'CREW CALL & SET UP',min:45},sh('6A'),sh('6B'),sh('6C'),sh('14A'),sh('14B'),{t:'BAN',label:'MEAL',min:45},sh('14D'),sh('14C'),sh('14E'),{t:'BAN',label:'WRAP',min:30}]};}
 
@@ -173,7 +428,7 @@
     // production settings: NYU student short, SAG-AFTRA Student Film Agreement, shooting upstate New York
     await h.update({places:[{country:'United States',state:'New York',city:'Warwick'}],settings:Object.assign({},h.doc.settings,{days:5,first,school:'NYU',agreement:'STUDENT',keyDates:{lock:dayIso(t0,48),deliv:dayIso(t0,96)}}),stages:Object.assign({},h.doc.stages,{dev:'done',pre:'on',phys:'on'})});
     // schedule
-    const st=emptyState();st.CAST=JSON.parse(JSON.stringify(CAST));st.S=JSON.parse(JSON.stringify(SCENES));st.BOARD=JSON.parse(JSON.stringify(BOARD));st.BONE=[];
+    const st=emptyState();st.CAST=JSON.parse(JSON.stringify(CAST));st.SCRIPTS=scriptPages();st.S=JSON.parse(JSON.stringify(SCENES));st.BOARD=JSON.parse(JSON.stringify(BOARD));st.BONE=[];
     st.DAYS={};for(let k=1;k<=5;k++)st.DAYS[k]={date:'',call:k===1?360:420,sunset:1000,crew:null};
     st.P.cal=Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'Warwick, NY',lat:41.2565,lng:-74.3599,events:[],deadlines:[]},st.P.cal||{},{start:first,week:[true,true,true,true,true,true,true],
       deadlines:[{id:'dl1',name:'NYU Production Book due',fixed:dayIso(t0,-10)},{id:'dl2',name:'Estimated budget uploaded to NYU',fixed:dayIso(t0,-12)},{id:'dl3',name:'Festival deadline',fixed:dayIso(t0,62)},{id:'dl4',name:'Final screening',fixed:dayIso(t0,110)}]});

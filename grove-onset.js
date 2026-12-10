@@ -36,7 +36,7 @@
     ['pc','Purchases & Receipts','Producer'],['loc','Location Condition','Producer'],['skins','Skins','2nd AD'],['ct','Contacts & Emergency','2nd AD'],
     ['log',"Script Supervisor's Log",'Script Supervisor'],['inc','Incident Report','1st AD']];
   const FN=k=>(FORMS.find(f=>f[0]===k)||[k,k])[1];
-  const PAGE={cont:'Continuity',cam:'Camera Reports',snd:'Sound Report',eq:'Equipment Checklist',pc:'Purchases & Receipts',loc:'Location Condition',skins:'Skins',ct:'Contacts & Emergency',log:'Continuity',inc:'Incident Reports'};
+  const PAGE={cont:'Continuity',cam:'Camera Reports',snd:'Sound Report',eq:'Equipment Checklist',pc:'Purchases & Receipts',loc:'Location Condition',skins:'Skins',ct:'Contacts & Emergency',log:'Continuity',inc:'Incident Reports',sides:'Sides'};
   const GUESS={cont:[/script\s*sup/i],cam:[/^1st\s*ac$|first\s*ac|1st\s*assistant\s*camera/i,/^dp$|director of photography|cinematographer/i],snd:[/sound\s*mixer|production\s*sound|^sound/i,/boom/i],
     eq:[/^producer$/i,/producer/i],pc:[/^producer$/i,/producer/i],loc:[/location/i,/^producer$/i,/producer/i],skins:[/2nd\s*ad/i,/1st\s*ad/i],ct:[/2nd\s*ad/i,/1st\s*ad/i],log:[/script\s*sup/i],inc:[/1st\s*ad/i,/producer/i]};
 
@@ -186,15 +186,19 @@
       return `<tr><td><b><a onclick="GroveOnset.go('${k}')">${e(n)}</a></b>${k==='cont'?'<i class="os-imp">Most important</i>':''}<small>${w?e(w):'Who fills it: not set'}</small></td>
         <td><span class="os-st ${cls}">${st}</span>${k!=='ct'&&k!=='log'?`<button class="os-lk" ${dis()} onclick="GroveOnset.backIn('${k}')">${o.in[k]?'Undo back in':'Mark back in'}</button>`:''}</td><td>${e(PRE[k](d))}</td><td>${e(GIVES[k])}</td>
         <td class="r">${k==='log'?'':pbtn(k,'Print blank')} <button class="os-b o" onclick="GroveOnset.go('${k}')">Open</button></td></tr>`}).join('');
+    const SD=window.GroveSides;const sdSc=SD?SD.dayScenes(d):[];const sdOn=pk('sides').on;
+    const sdRow=SD?`<tr><td><b><a onclick="GroveOnset.go('sides')">Sides</a></b><small>${sdSc.length?'Sc '+sdSc.map(e).join(', '):'No scenes yet'}</small></td><td></td><td>${sdSc.length?e(plural(SD.sets(d).filter(x=>x.scenes.length).length,'set')):''}</td><td></td>
+        <td class="r">${sdSc.length?`<button class="os-b" onclick="GroveSides.print()">Print sides</button>`:''} <button class="os-b o" onclick="GroveOnset.go('sides')">Open</button></td></tr>`:'';
     const inc=o.inc.length?`<b>${plural(o.inc.length,'incident')} reported today.</b> <a onclick="GroveOnset.go('inc')">Open</a>`:`The Incident Report isn't in the packet; it opens only when something happens. <a onclick="GroveOnset.newInc()">Report an incident</a>`;
     const miss=missing(d,o,F);
     const pr=packetForms(d).filter(f=>f[0]!=='log').map(([k,n])=>{const p=pk(k);const each=k==='cam'?cfg().cams.length:k==='loc'?Math.max(1,L.length):1;
       return `<label class="os-pk"><input type="checkbox" ${p.on?'checked':''} onchange="GroveOnset.pk('${k}','on',this.checked)"> <b>${e(n)}</b><span>×</span><input type="number" min="1" max="20" value="${p.n}" onchange="GroveOnset.pk('${k}','n',this.value)" aria-label="Copies of ${e(n)}">${each>1?`<i>each, ${each} ${k==='cam'?'cameras':'locations'}</i>`:''}${k==='pc'?'<i>producer only</i>':''}</label>`}).join('');
+    const prS=SD&&sdSc.length?`<label class="os-pk"><input type="checkbox" ${sdOn?'checked':''} onchange="GroveOnset.pk('sides','on',this.checked)"> <b>Sides</b><i>sets and copies on <a onclick="GroveOnset.go('sides')">Sides</a></i></label>`:'';
     return `${top("The day's packet",'',`<button class="os-b" onclick="GroveOnset.binder()">Blank forms for the binder</button>`)}
       <p class="os-lead">${m?`Crew call ${e(clk(m.crewCall))} · `:''}Every form for the day, already filled with what The Grove knows. Print them blank for set or fill them here; paper typed back in lands in the same place.</p>
-      <table class="os-t os-pkt"><thead><tr><th>Form · who fills it</th><th>Status</th><th>Pre-filled with</th><th>Gives the DPR</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="os-t os-pkt"><thead><tr><th>Form · who fills it</th><th>Status</th><th>Pre-filled with</th><th>Gives the DPR</th><th></th></tr></thead><tbody>${rows}${sdRow}</tbody></table>
         <div class="os-note">${inc}</div>
-      <div class="os-grid3"><div class="os-card"><h3>Print the packet</h3>${pr}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button>${GrovePrint.bwToggle()}</div></div>
+      <div class="os-grid3"><div class="os-card"><h3>Print the packet</h3>${pr}${prS}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button>${GrovePrint.bwToggle()}</div></div>
         <div class="os-card dk"><h3>Feeds the DPR · Day ${d}</h3>${feedHTML(F)}<p class="os-fine">Your DPR answers stay the source of truth; these only suggest.</p><button class="os-b" onclick="GroveShell.tool('dpr','Daily Reports')">Open the DPR</button></div>
         <div class="os-card"><h3>Still missing before wrap</h3>${miss.length?miss.map(x=>`<div class="os-miss">${e(x)}</div>`).join(''):'<div class="os-ok">Nothing flagged yet.</div>'}</div></div>
       ${(()=>{let b='';try{b=window.GroveClear?GroveClear.bringHTML(d):''}catch(x){}return `<div class="os-card"><h3>Blank forms to bring</h3>${b||`<div class="os-row"><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`}</div>`})()}`}
@@ -622,7 +626,7 @@
   function addCss(){if(document.getElementById('osCss'))return;const s=document.createElement('style');s.id='osCss';s.textContent=css;document.head.appendChild(s)}
 
   // ---------- page hook
-  const PAGES={"The Day's Packet":packetHTML,'Continuity':contHTML,'Camera Reports':camHTML,'Sound Report':sndHTML,'Equipment Checklist':eqHTML,'Purchases & Receipts':pcHTML,'Location Condition':locHTML,'Incident Reports':incHTML,'Contacts & Emergency':ctHTML,'Skins':skinsHTML,"Script Supervisor's Log":logHTML,'Paperwork Setup':setupHTML};
+  const PAGES={"The Day's Packet":packetHTML,'Sides':()=>window.GroveSides?GroveSides.page():'','Continuity':contHTML,'Camera Reports':camHTML,'Sound Report':sndHTML,'Equipment Checklist':eqHTML,'Purchases & Receipts':pcHTML,'Location Condition':locHTML,'Incident Reports':incHTML,'Contacts & Emergency':ctHTML,'Skins':skinsHTML,"Script Supervisor's Log":logHTML,'Paperwork Setup':setupHTML};
   {const _r=render;render=function(){keepFocus();_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='onset'){fk=null;return}addCss();
     const h=H();if(h&&h.sensCan('money','v')&&!h._sensOn.money)h.sensLoad('money').then(()=>render());if(h&&h.sensCan('contact','v')&&!h._sensOn.contact&&page==='Contacts & Emergency')h.sensLoad('contact').then(()=>render());
     if(page==='Paperwork Setup')main.innerHTML=setupHTML();
@@ -639,6 +643,7 @@
 
   // ---------- actions
   const api={
+    _k:{cfg:()=>cfg(),mutCfg:f=>mutCfg(f),day:()=>day,setDay:k=>{day=+k},top:(n,f,b)=>top(n,f,b),empty:t=>empty(t),canEdit:()=>canEdit(),out:(h,f)=>out(h,f),fname:(l,d)=>fname(l,d)},
     day(k){day=+k;render()},go(f){if(f==='log')contTab='daily';else if(f==='cont')contTab='shots';GroveShell.tool('onset',PAGE[f])},contTab(k){contTab=k;render()},goPage(p){GroveShell.tool('onset',p)},
     open(d,f){day=+d;GroveShell.tool('onset',f?PAGE[f]:"The Day's Packet")},
     who(f,v){mut(day,o=>{o.who[f]=v});const c=cfg();c.who[f]=v;putCfg(c);render()},
@@ -723,7 +728,8 @@
     async print(f,how){const d=day;await out(wrapStyle(formHTML(f,d,how||'blank',1)+(f==='cont'&&how==='filled'?formHTML('log',d,'filled',1):'')),fname(FN(f)+(how==='filled'?'':'_Blank'),d));if(how!=='filled')markPrinted(d,[f])},
     async printPacket(){const d=day;const L=locsOf(d);let h='';const fs=[];
       for(const [k] of packetForms(d)){if(k==='log')continue;const p=pk(k);if(!p.on)continue;fs.push(k);h+=formHTML(k,d,'blank',p.n)}
-      if(!h){toast('Tick at least one form to print');return}await out(wrapStyle(h),fname('Day Packet',d));markPrinted(d,fs)},
+      h=wrapStyle(h);if(window.GroveSides&&pk('sides').on)h+=GroveSides.build(d);
+      if(!h){toast('Tick at least one form to print');return}await out(h,fname('Day Packet',d));markPrinted(d,fs)},
     async binder(){let h='';for(const [k] of FORMS)h+=formHTML(k,day,'generic',1);await out(wrapStyle(h),fname('Blank Set Forms'))},
     // for the DPR, the hub and tests
     // the Day Tracker's Cut: one take into this day's log (number, start, length); the script supervisor completes it here

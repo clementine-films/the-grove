@@ -4,7 +4,10 @@ import fs from 'fs';
 const out='shots';fs.mkdirSync(out,{recursive:true});
 const BASE='http://127.0.0.1:8000/';
 const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
-const ctx=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,serviceWorkers:'block'});
+const ctx=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,serviceWorkers:'block',timezoneId:'America/New_York'});
+// the sample's Day 4 is tracked up to the time it's made: shift the page's clock to 9:30 AM tomorrow (forward, so saves stay newer than the server's) (6A logged, six shots not yet;
+// 6C is Not shot). Only Date moves; timers stay real (a fake clock broke the quick approval clicks).
+await ctx.addInitScript(t=>{const off=t-Date.now();const D=Date;class FD extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+off)}static now(){return D.now()+off}};window.Date=FD},(()=>{if(process.env.TT)return new Date(process.env.TT).getTime();const n=new Date();return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1,14,30)})());
 await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
 const page=await ctx.newPage();
 const errs=[];page.on('pageerror',e=>errs.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|Failed to load resource/.test(m.text()))errs.push(m.text())});

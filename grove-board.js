@@ -15,7 +15,7 @@
     clear:[['Clearances & Releases',['Releases','Clearances','Forms','SAG-AFTRA']]],
     loc:[['Locations',['Shooting Locations','Scouting','Set Operations']]],
     call:[['Plan',['Days','Reminders','Travel']],['Sheets',['Sheet Layout','Sent Versions']]],
-    onset:[['Today',["The Day's Packet"]],['Department Reports',['Continuity','Camera Reports','Sound Report','Equipment Checklist']],['Production',['Purchases & Receipts','Location Condition','Skins','Contacts & Emergency','Incident Reports']],['Setup',['Paperwork Setup']]],
+    onset:[['Today',["The Day's Packet",'Sides']],['Department Reports',['Continuity','Camera Reports','Sound Report','Equipment Checklist']],['Production',['Purchases & Receipts','Location Condition','Skins','Contacts & Emergency','Incident Reports']],['Setup',['Paperwork Setup']]],
     live:[['Day Tracker',['Today','Past days','Pace']]],
     dpr:[['Reports',['Daily Reports','Script Progress']]],
     needs:[['Production & Set Needs',['Needs','By Day','To Do','Returns','Gear']]],
