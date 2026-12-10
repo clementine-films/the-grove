@@ -367,7 +367,7 @@
   .tm-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.tm-bar .sp{margin-left:auto;display:flex;gap:6px}
   .tm-size{display:inline-flex;align-items:center;gap:6px;font:900 10.5px Lato,sans-serif;letter-spacing:.06em}.tm-size span{text-transform:uppercase}.tm-size select{font:700 12.5px Lato,sans-serif;padding:5px 6px;border:1.5px solid #111;background:#fff;color:#111}
   .tm-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
-  .tm-col{min-width:0}.tm-host{position:relative;height:min(68vh,640px);min-height:360px;border:1.5px solid #111;background:#e9e6df;overflow:hidden;touch-action:none}
+  .tm-col{min-width:0}.tm-host{position:relative;z-index:0;isolation:isolate;height:min(68vh,640px);min-height:360px;border:1.5px solid #111;background:#e9e6df;overflow:hidden;touch-action:none}
   .tm-leaf{position:absolute!important;left:0;top:0;width:100%;height:100%}.tm-host.bw .leaflet-tile-pane{filter:grayscale(1) contrast(.92) brightness(1.06)}
   .tm-svg{position:absolute;left:0;top:0;z-index:450;pointer-events:none;overflow:visible}.tm-svg [data-pin],.tm-svg [data-pl],.tm-svg [data-note],.tm-svg [data-mv],.tm-svg [data-mvm],.tm-svg [data-ln],.tm-svg [data-lnm]{pointer-events:auto}
   .tm-host.tool .leaflet-container{cursor:crosshair}
