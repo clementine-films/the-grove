@@ -53,9 +53,12 @@
   const TIMES=[['call','Crew call'],['shoot','Sched. shooting call'],['first','Actual 1st shot'],['m1i','First meal in'],['m1o','First meal out'],['after','1st shot after lunch'],['m2i','2nd meal in'],['m2o','2nd meal out'],['wrap','Camera wrap'],['out','Last person out']];
   function planned(d,m){m=m||M(d);if(!m)return {};const meals=m.rows.filter(r=>r.kind==='MEAL');const m1=meals[0],m2=meals[1];const after=m1?m.scenes.find(r=>r.start>=m1.end-0.01):null;
     return {call:m.crewCall,shoot:m.first?m.first.start:null,first:m.first?m.first.start:null,m1i:m1?m1.start:null,m1o:m1?m1.end:null,after:after?after.start:null,m2i:m2?m2.start:null,m2o:m2?m2.end:null,wrap:m.wrapStart,out:m.release}}
-  function sugg(d,f){f=f||F(d);if(!f)return {};return {first:f.first}}
+  // suggestions: the Day Tracker's actual times first (labelled Day Tracker), else the paperwork's first take
+  const LV=d=>{try{return window.GroveLive&&GroveLive.has(d)?GroveLive.facts(d):null}catch(x){return null}};
+  function sugg(d,f){f=f||F(d);const L=LV(d);const out={};if(f&&f.first!=null)out.first=f.first;if(L)Object.assign(out,L.t);return out}
+  const suggSrc=(d,k)=>{const L=LV(d);return L&&L.t[k]!=null?'Day Tracker':'Paperwork'};
   function times(d,o,m,f){o=o||rec(d);const p=planned(d,m);const s=sugg(d,f);const out={};
-    for(const [k] of TIMES){const typed=o.t[k]!==undefined;out[k]={v:typed?o.t[k]:p[k],typed,plan:p[k],sug:s[k]}}
+    for(const [k] of TIMES){const typed=o.t[k]!==undefined;out[k]={v:typed?o.t[k]:p[k],typed,plan:p[k],sug:s[k],src:s[k]!=null?suggSrc(d,k):''}}
     const st=out.call.v,en=out.out.v;const total=st!=null&&en!=null?en-st:null;const ot=total!=null?Math.max(0,total-(+P.maxDay||12)*60):0;return {T:out,total,ot}}
 
   // ---------- "what was shot": her answers are the record; nothing counts until she confirms
@@ -90,15 +93,20 @@
     return D}
   const draft=(d,o)=>o.wd?clone(o.wd):start(d,o);
   // what the continuity log marked, per shot (it has takes or it doesn't) and per scene: shown dashed, never applied by itself
-  function logMarks(d){const out={on:false,sh:{},sc:{}};try{const r=GO().rec(d);if(!r.takes.length)return out;out.on=true;
+  // the log: the Day Tracker (what was marked Not shot, absorbed, merged or done) over the take log in On-Set Paperwork
+  function logMarks(d){const out={on:false,sh:{},sc:{}};try{const r=GO().rec(d);if(r.takes.length){out.on=true;
       for(const s of shotsOf(d))out.sh[s.id]=r.takes.some(t=>t.s===s.id)?'Shot':'Not shot';
-      for(const x of (F(d)||{}).rows||[])out.sc[x.sc]={st:x.st==='Complete'?'Shot':x.st==='Part'?'Part':'Not shot',pg:x.st==='Part'&&x.pg!=null?x.pg:null}}catch(z){}return out}
+      for(const x of (F(d)||{}).rows||[])out.sc[x.sc]={st:x.st==='Complete'?'Shot':x.st==='Part'?'Part':'Not shot',pg:x.st==='Part'&&x.pg!=null?x.pg:null}}}catch(z){}
+    const L=LV(d);if(L){out.on=true;for(const s of shotsOf(d))if(L.sh[s.id])out.sh[s.id]=L.sh[s.id];
+      // a scene whose every shot was cut from the film: Omitted
+      const by={};for(const s of shotsOf(d))(by[s.sc]=by[s.sc]||[]).push(s);for(const sc in by)if(by[sc].every(s=>L.cut[s.id]))out.sc[sc]={st:'Omitted',pg:null}}
+    return out}
   function stepModel(d,o){o=o||rec(d);const D=draft(d,o);const SH=shotsOf(d);const LG=D.log?logMarks(d):{on:false,sh:{},sc:{}};let diff=0;
     const rows=sched(d).map(x=>{const shots=SH.filter(s=>String(s.sc)===x.sc);const A=D.sc[x.sc]||{st:'Shot'};const nN=shots.filter(s=>D.sh[s.id]==='N').length;
       const st=A.set||!shots.length?(A.st||'Shot'):(nN===0?'Shot':nN===shots.length?'Not shot':'Part');
       const pg=st==='Shot'?x.e8:st==='Part'?(A.pg!=null?A.pg:0):0;
       const sh=shots.map(s=>{const v=D.sh[s.id]==='N'?'Not shot':'Shot';const lg=LG.on&&LG.sh[s.id]&&LG.sh[s.id]!==v?LG.sh[s.id]:null;if(lg)diff++;return {s,v,lg}});
-      const l=LG.on&&!shots.length?LG.sc[x.sc]:null;const lg=l&&l.st!==st?l:null;if(lg)diff++;
+      const l=LG.on&&(!shots.length||(LG.sc[x.sc]&&LG.sc[x.sc].st==='Omitted'))?LG.sc[x.sc]:null;const lg=l&&l.st!==st?l:null;if(lg)diff++;
       return Object.assign({},x,{st,pg,pgT:A.pg!=null,why:A.why||'',sh,lg})});
     const add=D.add.map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)}));
     return {D,rows,add,re:D.re.map(String),diff,hasLog:logMarks(d).on,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)}}}
@@ -127,7 +135,7 @@
 
   // ---------- fields: typed into on the sheet; the same sheet prints as plain text
   const tf=(ed,k,x,fn,lab)=>{const v=x.v;if(!ed)return e(clk(v))||'—';const w=!x.typed;const sug=x.sug!=null&&(v==null||Math.round(x.sug)!==Math.round(v))?x.sug:null;
-    return `<input class="dqf${w?' dqw':''}" data-k="${e(k)}" ${dis()} value="${e(clk(v))}" aria-label="${e(lab)}" onchange="${fn}">${sug!=null&&canEdit()?`<button class="dq-sg" onclick="${fn.replace('this.value',a(clk(sug)))}">Paperwork ${e(clk(sug))}</button>`:''}`};
+    return `<input class="dqf${w?' dqw':''}" data-k="${e(k)}" ${dis()} value="${e(clk(v))}" aria-label="${e(lab)}" onchange="${fn}">${sug!=null&&canEdit()?`<button class="dq-sg" onclick="${fn.replace('this.value',a(clk(sug)))}">${e(x.src||'Paperwork')} ${e(clk(sug))}</button>`:''}`};
   const inp=(ed,k,v,fn,o)=>{o=o||{};if(!ed)return e(v??'');return `<input class="dqf${o.w?' dqw':''}" data-k="${e(k)}" ${o.dis!=null?o.dis:dis()} value="${e(v??'')}" ${o.ph?`placeholder="${e(o.ph)}"`:''} aria-label="${e(o.label||k)}" onchange="${fn}">`};
   const area=(ed,k,v,fn,o)=>{o=o||{};if(!ed)return `<div class="dqx">${e(v)}</div>`;return `<textarea class="dqf dqx${o.w?' dqw':''}" data-k="${e(k)}" rows="1" ${dis()} aria-label="${e(o.label||k)}" oninput="GroveDPR.grow(this)" onchange="${fn}">${e(v)}</textarea>`};
   const kv=(n,cells)=>`<div class="dqk" style="grid-template-columns:repeat(${n},1fr)">${cells.map(([l,v])=>`<div><b class="dqkl">${l?e(l):'&nbsp;'}</b>${v}</div>`).join('')}</div>`;

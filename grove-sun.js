@@ -219,5 +219,5 @@
   @media(max-width:760px){.sunkv{grid-template-columns:repeat(3,1fr)}}
   @media print{.sunov,.schx{display:none!important}}`;document.head.appendChild(css);
 
-  window.GroveSun={tog:(n,o)=>{sgOpen[n]=o},tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
+  window.GroveSun={tog:(n,o)=>{sgOpen[n]=o},need,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
 })();

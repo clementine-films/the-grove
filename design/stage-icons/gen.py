@@ -193,8 +193,25 @@ def sd():
     s+='</g><rect x="26" y="42.500" width="48" height="1.200" fill="var(--pap)"/>'
     s+='<path d="M40 54h20M45 59h10" stroke="var(--pap)" stroke-width="1.800"/><path d="M33 68h34M33 73h28M33 78h34M33 83h20M33 88h30" stroke="var(--pap)" stroke-width="1.200"/><path d="M29 66v24" stroke="var(--acc)" stroke-width="1.500"/>'
     return s
+def live():
+    # Day Tracker (LIVE): stopwatch over a film strip, the finished frames ticked (her pick, Dec 10)
+    import math
+    s='<rect x="3" y="63" width="94" height="27" fill="var(--ink)"/>'
+    for i in range(12):
+        x=6+i*7.8; s+=f'<rect x="{x:.1f}" y="65" width="3.6" height="3" rx=".6" fill="var(--pap)"/><rect x="{x:.1f}" y="85" width="3.6" height="3" rx=".6" fill="var(--pap)"/>'
+    for i,x in enumerate((8,31,54,77)):
+        s+=f'<rect x="{x}" y="70.5" width="16" height="12.5" fill="var(--pap)"/>'
+        if i<3: s+=f'<path d="M{x+3.5} 77l3.6 3.4 6-6.8" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    s+='<rect x="44" y="3" width="12" height="6" rx="1.5" fill="var(--ink)"/><rect x="47.5" y="8" width="5" height="6" fill="var(--ink)"/>'
+    s+='<rect x="68" y="12" width="7" height="5" rx="1" fill="var(--ink)" transform="rotate(42 71.5 14.5)"/>'
+    s+='<circle cx="50" cy="37" r="24" fill="var(--ink)"/><circle cx="50" cy="37" r="19" fill="var(--pap)"/><path d="M50 37L50 18A19 19 0 0 1 66.5 46.5Z" fill="var(--acc)"/>'
+    for i in range(12):
+        a=i*math.pi/6; r1=16 if i%3 else 14.2; r2=18.2
+        s+=f'<path d="M{50+math.sin(a)*r1:.2f} {37-math.cos(a)*r1:.2f}L{50+math.sin(a)*r2:.2f} {37-math.cos(a)*r2:.2f}" stroke="var(--ink)" stroke-width="{1.1 if i%3 else 2}"/>'
+    s+='<path d="M50 37L66.5 46.5" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="37" r="2.6" fill="var(--ink)"/>'
+    return s
 ICONS={'sd':('Script Desk',sd()),'fin':('Financing Plan',fin()),'rights':('Rights & Chain of Title',rights()),'sched':('Schedule',sched()),'seq':('Shot List Sequencer',seq()),'people':('People',people()),
- 'loc':('Locations',loc()),'needs':('Production & Set Needs',needs()),'clear':('Clearances & Releases',clear()),'call':('Call Sheets',call()),'onset':('On-Set Paperwork',onset()),'dpr':('DPRs',dpr()),'wrap':('Wrap',wrap()),
+ 'loc':('Locations',loc()),'needs':('Production & Set Needs',needs()),'clear':('Clearances & Releases',clear()),'call':('Call Sheets',call()),'onset':('On-Set Paperwork',onset()),'live':('Day Tracker (LIVE)',live()),'dpr':('DPRs',dpr()),'wrap':('Wrap',wrap()),
  'postsch':('Post Schedule',postsch()),'credits':('Credits',credits()),'deliv':('Delivery Checklist',deliv()),'fest':('Festival Plan',fest()),'budget':('Budget & Books',budget())}
 ORANGE_ON_CREAM={'call','fest','fin','budget'}   # cream tile: orange cut-out, black detail (her "some can be orange where it makes sense")
 FILT='''<svg width="0" height="0" style="position:absolute"><filter id="spcut" x="-5%" y="-5%" width="110%" height="110%">

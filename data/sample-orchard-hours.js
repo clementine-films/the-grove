@@ -148,6 +148,26 @@
     const sh=k=>({t:'SHOT',id:'smp'+k,ov:{},tot:null});
     Q.days[4]={call:null,rows:[{t:'BAN',label:'CREW CALL & SET UP',min:45},sh('6A'),sh('6B'),sh('6C'),sh('14A'),sh('14B'),{t:'BAN',label:'MEAL',min:45},sh('14D'),sh('14C'),sh('14E'),{t:'BAN',label:'WRAP',min:30}]};}
 
+  // ---------- Day Tracker sample: Day 4 tracked through the morning (cut off at the time the sample is made)
+  function liveSample(h,t0){
+    h.put('prio',{t:'prio',ar:'prio',w:['prio'],d:{pri:{smp6A:'E',smp6B:'W',smp6C:'I',smp14A:'E',smp14B:'W',smp14C:'E',smp14D:'I',smp14E:'W'},minT:{smp14C:3},
+      fb:{14:'14D + 14E as one slow push-in on June'},prx:{xs14F:{id:'xs14F',sc:'14',sh:'F',act:'The porch light clicks off behind them'}}}});
+    const now=t0.getHours()*60+t0.getMinutes();if(now<425)return;
+    const B='b:CREW CALL & SET UP#1';
+    // [key, start, finish, steps, takes [start, seconds]]
+    const tk=(s0,n,len,gap)=>Array.from({length:n},(_,i)=>[s0+i*(len/60+gap),len+(i%2?-8:6)]);
+    const EV=[[B,420,469],['smp6A',472,571,{b:[472,490],l:[490,526],h:[526,538]},tk(539,6,68,4.5)],['smp6B',574,606,null,tk(586,4,55,3)],
+      ['smp14A',609,690,{l:[609,652]},tk(660,5,62,4)],['smp14B',693,null,{b:[693,701],l:[701,716]},tk(718,2,80,3)]];
+    const st={},ban={},takes=[];let n=0;
+    for(const [k,s,f,stp,T] of EV){if(s>now)break;const fin=f!=null&&f<=now;const box=k===B?ban:st;const x=box[k]={s};if(fin)x.f=f;
+      if(stp){x.stp={};for(const q in stp){if(stp[q][0]>now)continue;x.stp[q]={s:stp[q][0]};if(stp[q][1]<=now)x.stp[q].f=stp[q][1]}}
+      for(const [ts,len] of T||[]){if(ts+len/60>now)break;const sh=k.replace('smp','');takes.push({id:'tk'+(++n),s:k,sc:sh.replace(/\D+$/,''),sh:sh.replace(/^\d+/,''),n:takes.filter(t=>t.s===k).length+1,c:false,t:ts,len,fr:'',act:'',dir:'',note:'',cams:['A'],cm:{A:{card:'A00'+(n<10?1:2)}}})}
+      if(!fin)break}
+    // 6C, an If time insert, was let go this morning and is still needed (it waits on the Owed list)
+    st.smp6C={ns:'need'};
+    h.put('live~4',{t:'live',ar:'live',w:['live'],d:{plan:null,rows:null,sh:{},st,ban,req:null,tgt:null,tk:{}}});
+    if(takes.length)h.put('os~4',{t:'os',ar:'onset',w:['onset'],d:{takes,chars:{},notes:'',who:{},in:{},printed:{},camh:{},cards:{},rolls:{},snd:{h:{},files:null,wish:[],by:'',t:''},eq:{t:{},x:[],by:{},loss:[]},loc:{},inc:[],skins:{},log:{},logNote:''}})}
+
   // ---------- make it
   async function make(h,t0){t0=t0||new Date();const first=dayIso(t0,-3);
     // production settings: NYU student short, SAG-AFTRA Student Film Agreement, shooting upstate New York
@@ -167,6 +187,8 @@
     h.put('dpr~1',{t:'dpr',ar:'dpr',w:['dpr'],d:{appr:now-2*864e5,notes:'Lost 20 min to fog at dawn.'}});
     h.put('dpr~2',{t:'dpr',ar:'dpr',w:['dpr'],d:{appr:now-864e5,notes:'Company move ran 15 min long.'}});
     h.put('dpr~3',{t:'dpr',ar:'dpr',w:['dpr'],d:{notes:''}});
+    // Day Tracker + the director's priorities (Dec 10): Day 4 is tracked up to the moment the sample is made
+    liveSample(h,t0);
     // money (sensitive)
     await h.sensLoad('money');
     const M=money(t0);

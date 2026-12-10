@@ -23,9 +23,12 @@
     {id:'rights',name:'Rights & Chain of Title',stages:['dev','post']},
     {id:'fin',name:'Financing Plan',stages:['dev'],live:true},
     {id:'call',name:'Call Sheets',stages:['phys'],live:true},
+    {id:'live',name:'Day Tracker (LIVE)',stages:['phys'],live:true},
     {id:'dpr',name:'DPRs',stages:['phys'],live:true},
     {id:'onset',name:'On-Set Paperwork',stages:['phys'],live:true},
     {id:'needs',name:'Production & Set Needs',stages:['pre','phys'],live:true},
+    // part of the Shot List Sequencer with its own access (the director's priorities); no tile of its own
+    {id:'prio',name:'Shot List Sequencer · Priorities',stages:['pre','phys'],live:true,part:'seq'},
     {id:'travel',name:'Distant Location',stages:['phys'],travelOnly:true},
     {id:'wrap',name:'Wrap',stages:['phys']},
     {id:'postsch',name:'Post Schedule',stages:['post']},
@@ -39,9 +42,9 @@
   function roleDefaults(r){const a={},all=v=>TOOLS.forEach(t=>a[t.id]=v);
     if(r==='Producer'||r==='Co-producer')return {owner:true,a:{},s:{}};
     if(r==='Director'){all('e');a.budget='v';return {a,s:{}}}
-    if(r==='1st AD'){['sched','seq','call','dpr','onset','needs'].forEach(k=>a[k]='e');['loc','people'].forEach(k=>a[k]='v');return {a,s:{}}}
-    if(r==='DP'){a.seq='e';['sched','call','loc','needs'].forEach(k=>a[k]='v');return {a,s:{}}}
-    if(r==='Script Supervisor'){a.onset='e';['sched','seq','call'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='1st AD'){['sched','seq','call','dpr','onset','needs','live'].forEach(k=>a[k]='e');['loc','people','prio'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='DP'){a.seq='e';['sched','call','loc','needs','live','prio'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='Script Supervisor'){a.onset='e';['sched','seq','call','live','prio'].forEach(k=>a[k]='v');return {a,s:{}}}
     return {a,s:{}}}
   const tool=id=>TOOLS.find(t=>t.id===id);
   const stageName=k=>(STAGES.find(s=>s[0]===k)||[k,k])[1];

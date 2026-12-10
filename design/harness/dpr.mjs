@@ -101,7 +101,7 @@ await segExact(5,'Not shot');ok((await page.$$eval('.dw-sh .dp-seg button.on',b=
 await segExact(5,'Shot');ok((await page.$$eval('.dw-sh .dp-seg button.on',b=>b.slice(3).map(x=>x.textContent).join()))==='Shot,Shot,Shot,Shot,Shot','setting it Shot sets them back');
 await segExact(5,'Omitted');await segExact(7,'Shot');ok(await on(5)==='Part','a shot changed after the scene was set: scene follows its shots');
 await segExact(5,'Shot');
-ok(!(await has('.dp-sp button:has-text("continuity log")')),'no log button when the log is empty');
+ok(await has('.dp-sp button:has-text("continuity log")'),'log button: the sample\'s Day 4 is tracked live (Day Tracker + its takes)');
 await page.click('.dp-sp button:has-text("Cancel")');await W(800);
 // log two takes in On-Set Paperwork (6A, 14A), then bring it in
 await ev(()=>{GroveOnset.open(4)});await W(2500);await ev(()=>{GroveOnset.addTake('smp6A');GroveOnset.addTake('smp14A')});await W(1200);

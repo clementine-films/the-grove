@@ -58,7 +58,10 @@
   // ---------- what The Grove knows about the day
   function M(d){try{return GC()?GC().model(d):null}catch(x){return null}}
   const seqd=d=>!!(SEQ.days&&SEQ.days[d]&&(SEQ.days[d].rows||[]).some(r=>r.t==='SHOT'&&SEQ.shots[r.id]));
-  function planned(d){if(!seqd(d))return [];let C;try{C=seqCalc(d)}catch(x){return []}
+  // a day being tracked live (Day Tracker) lists its shots as they stand on the day: added, merged and renamed shots
+  // under their new names; shots marked Not shot, absorbed or merged away drop out
+  function planned(d){try{if(window.GroveLive&&GroveLive.has(d)){const L=GroveLive.planned(d);if(L)return L}}catch(x){}
+    if(!seqd(d))return [];let C;try{C=seqCalc(d)}catch(x){return []}
     return C.rows.filter(o=>o.sh&&!o.missing).map(o=>({id:o.r.id,sh:o.sh,start:o.start}))}
   const typeTxt=sh=>(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean).join(' / ');
   const shotLine=sh=>[`Sc ${sh.sc} / ${sh.sc}${sh.sh}`,typeTxt(sh),sh.lens,sh.act].filter(x=>String(x||'').trim()).join(' · ');
@@ -723,6 +726,10 @@
       if(!h){toast('Tick at least one form to print');return}await out(wrapStyle(h),fname('Day Packet',d));markPrinted(d,fs)},
     async binder(){let h='';for(const [k] of FORMS)h+=formHTML(k,day,'generic',1);await out(wrapStyle(h),fname('Blank Set Forms'))},
     // for the DPR, the hub and tests
+    // the Day Tracker's Cut: one take into this day's log (number, start, length); the script supervisor completes it here
+    canLog:()=>canEdit(),
+    logTake(d,x){const h=H();if(!h||!canEdit())return null;const o=rec(d);const mine=o.takes.filter(t=>t.s===x.s);const prev=mine.length?mine.reduce((p,t)=>t.n>p.n?t:p):null;
+      const t=newTake(o,{sid:x.s,sc:String(x.sc),name:String(x.sh)},(prev?prev.n:0)+1,prev);t.t=x.t;t.len=x.len;put(d,o);return t},
     feed,rec,getCfg:cfg,blocks,logRows,sound,eqItems,skinGroups,pcData:pc,
     async pages(f,how,d){if(d!=null)day=+d;return out(wrapStyle(formHTML(f,day,how||'blank',1)),'test',true)}};
   function wrapStyle(h){return h.replace(/<div class="osp"[^>]*>/,m=>m+pcss)}
