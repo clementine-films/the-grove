@@ -24,6 +24,7 @@
 .gt input:focus,.gt select:focus{outline:2px solid #bd5103;outline-offset:-1px}
 .gt select.gt-lv{padding:5px 6px;font-weight:700;font-size:12.5px;min-width:96px}
 .gt select:disabled,.gt input:disabled{border-color:#bdb5a6;background:#f6f3ee}
+.gt .gt-kl{display:flex;gap:10px;align-items:center;padding:5px 0}.gt .gt-kl a{font-weight:900;text-decoration:underline;cursor:pointer}
 .gt .gt-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .gt .gt-k{font-weight:900;font-size:12px}.gt .gt-k span{font-weight:700}
 .gt a,.gt .gt-lk{color:#bd5103;font-weight:900;cursor:pointer;background:none;border:0;padding:0;font:900 13px Lato,sans-serif;text-decoration:none}
@@ -151,7 +152,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
         `<div><a onclick="GroveTeam.placeAdd()">+ Add another place</a></div>`)}
      ${sec('days','Days &amp; dates',`<div class="gt-row"><label class="gt-f" style="max-width:220px">Number of shoot days<input inputmode="numeric" value="${days.length||''}" onchange="GroveTeam.dayCount(this.value)"></label></div>
         ${days.length?`<div class="gt-k">SHOOT DATES <span>· same days as the Schedule</span></div><div class="gt-days">${days.map(d=>`<label>Day ${e(d.k)}<input type="date" value="${e(d.iso||'')}" onchange="GroveTeam.dayDate('${e(d.k)}',this.value)" aria-label="Day ${e(d.k)} date"></label>`).join('')}</div>`:''}
-        <div class="gt-k">KEY DATES</div><div class="gt-row">${[['prep','Prep start'],['lock','Picture lock'],['deliv','Delivery']].map(([k,t])=>`<label class="gt-f">${t}<input type="date" value="${e(kd[k]||'')}" onchange="GroveTeam.keyDate('${k}',this.value)"></label>`).join('')}</div>
+        <div class="gt-k">KEY DATES</div><div class="gt-row">${[['prep','Prep start'],['lock','Picture lock'],['deliv','Delivery']].map(([k,t])=>`<label class="gt-f">${t}${k==='lock'&&window.GrovePost&&GrovePost.lockIso(H)?`<span class="gt-kl"><b>${e(new Date(GrovePost.lockIso(H)+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}</b><a onclick="GroveShell.tool('postsch','Timeline')">Post Schedule</a></span>`:`<input type="date" value="${e(kd[k]||'')}" onchange="GroveTeam.keyDate('${k}',this.value)">`}</label>`).join('')}</div>
         <div class="gt-bh"><span class="gt-k">DEADLINES</span><a class="gt-r" onclick="GroveTeam.dlAdd()">+ Add a deadline</a></div>
         <div>${(cal.deadlines||[]).map((x,i)=>`<div class="gt-dl"><input class="gt-nm2" value="${e(x.name)}" placeholder="What’s due" aria-label="Deadline" oninput="GroveTeam.dl(${i},'name',this.value)">
           <select onchange="GroveTeam.dl(${i},'kind',this.value,1)" aria-label="Kind"><option value="f" ${x.fixed?'selected':''}>Fixed date</option><option value="s" ${x.fixed?'':'selected'}>Counted from a shoot day</option></select>

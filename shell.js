@@ -254,6 +254,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(t.id==='sched'){const days=H.all('day').length,sc=H.all('scene').length;return sc?`${sc} scene${sc===1?'':'s'} · ${days} day${days===1?'':'s'}`:'No scenes yet'}
     if(t.id==='seq'){const n=H.all('shot').length;return n?`${n} shot${n===1?'':'s'}`:'No shots yet'}
     if(t.id==='wrap')return window.GroveWrap?GroveWrap.sub(H):'Close-out';
+    if(t.id==='postsch')return window.GrovePost?GrovePost.sub(H):'Timeline';
     if(t.id==='sb'){const n=H.all('sbp').length,m=H.all('sbm').length;return n?`${n} panel${n===1?'':'s'}`:m?`${m} moodboard image${m===1?'':'s'}`:'Moodboard · boards · animatic'}
     if(t.id==='people'){const n=H.all('pp').length;return n?`${n} ${n===1?'person':'people'}`:'No one yet'}
     if(t.id==='loc'){const n=H.all('loc').length,o=H.all('op').length;return n||o?`${n} location${n===1?'':'s'}${o?` · ${o} set operation${o===1?'':'s'}`:''}`:'No locations yet'}
@@ -303,6 +304,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(id==='loc')return T(()=>H.all('tscout').reduce((n,r)=>n+((r.d&&r.d.notes)||[]).filter(x=>x.fix&&!x.done).length,0)+(((recD('scoutcfg')||{}).fx)||[]).filter(x=>!x.done).length);
     if(id==='fin')return T(()=>((H.sens('bbf')||{}).src||[]).reduce((n,s)=>n+(s.rc||[]).filter(r=>r.exp&&r.dt&&r.dt<today).length,0));
     if(id==='wrap')return T(()=>GroveWrap.due(H));
+    if(id==='postsch')return T(()=>GrovePost.due(H));
     if(id==='budget')return T(()=>(window.GroveBBSetup?GroveBBSetup.incoming():0)+(window.GroveBBX&&H.sens('bbx')?GroveBBX.checks(H.sens('bbx')).length:0));
     return 0}
   const badge=n=>n?`<span class="sp-bg" aria-label="${n} waiting for you">${n>99?'99+':n}</span>`:'';
@@ -395,7 +397,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // every dated thing ahead of or behind the production: Settings' key dates and deadlines, soonest first
   // the header row: Production Timeline, then Budget & Books (both are used in every stage)
   function hdrBtns(k,bb){const t=D().tool('tl');const tb=t&&t.live&&H.canSee('tl')?`<button class="sp-bb sp-tlb" onclick="${k?`GroveShell.pin('${k}');`:''}GroveShell.tool('tl')">${ic('tl',false)}Production Timeline</button>`:'';return tb||bb?`<span class="sp-hb">${tb}${bb}</span>`:''}
-  function upcoming(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const L=[['Prep start',kd.prep],['Picture lock',kd.lock],['Delivery',kd.deliv]].filter(x=>x[1]);
+  function upcoming(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const L=[['Prep start',kd.prep],['Picture lock',(window.GrovePost&&GrovePost.lockIso(H))||kd.lock],['Delivery',kd.deliv]].filter(x=>x[1]);
     for(const x of calOf().deadlines||[]){if(!x.name)continue;if(x.fixed){L.push([x.name,x.fixed]);continue}const d=D.find(y=>String(y.k)===String(x.day));if(!d||!d.iso||!x.days)continue;const c=isoD(d.iso);let n=+x.days;while(n>0){c.setDate(c.getDate()-1);if(!x.biz||c.getDay()%6!==0)n--}L.push([x.name,iso(c)])}
     if(window.GroveTL){const seen=new Set(L.map(x=>x[0]+'|'+x[1]));for(const x of GroveTL.upcoming(H))if(!seen.has(x[0]+'|'+x[1])){seen.add(x[0]+'|'+x[1]);L.push(x)}}
     return L.sort((a,b)=>a[1]<b[1]?-1:1)}

@@ -47,6 +47,11 @@
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('os~'+d,{t:'os',ar:'onset',w:['onset'],d:o})}
   function mut(d,fn,keep){if(!canEdit()){toast('You can view On-Set Paperwork, not change it');return}const o=rec(d);if(fn(o)===false)return;put(d,o);if(!keep)render()}
   const defCfg=()=>({cams:[{id:'A',fmt:(typeof SEQ!=='undefined'&&SEQ.t&&SEQ.t.fmt==='Film')?'Film':'Digital',lvl:'simple'}],tk:5,xp:0,who:{},er:{steward:'',kit:'',school:''},pk:{},snd:{rec:'',rate:''}});
+  // drive columns for the Cards table: the drives named in Post Schedule › Hand-off (each keeps its own key d1, d2, d3…),
+  // or Drive 1 · Drive 2 when none are named. need = the copies typed there (2 when nothing is typed, as before).
+  function drives(){const D=window.GrovePost&&GrovePost.drives?GrovePost.drives():[];return D.length?D.map(x=>({k:x.k,n:x.n||'Drive'})):[{k:'d1',n:'Drive 1'},{k:'d2',n:'Drive 2'}]}
+  const need=()=>{const n=window.GrovePost&&GrovePost.copies?GrovePost.copies():null;return n||2};
+  const onN=x=>drives().filter(D=>x&&x[D.k]).length;
   function cfg(){const h=H();const r=h&&h.get('oscfg');const c=Object.assign(defCfg(),r&&r.d?clone(r.d):{});if(!c.cams.length)c.cams=defCfg().cams;if(!c.xv&&c.xp===1)c.xp=0;return c}
   function putCfg(c){const h=H();if(h&&canEdit())h.put('oscfg',{t:'oscfg',ar:'onset',w:['onset'],d:c})}
   function mutCfg(fn){if(!canEdit())return;const c=cfg();if(fn(c)===false)return;putCfg(c);render()}
@@ -105,7 +110,7 @@
       const rtS=Math.round(e8/8*60*runMult(sc));const rt=L.rt!=null?L.rt:(st==='Complete'?rtS:null);
       return {sc,pl:pl.length,setups,takes:tk.length,circ,sug,st,stT:!!L.st,e8,pg,pgT:L.pg!=null,rt,rtS,rtT:L.rt!=null}})}
   function feed(d){const o=rec(d);const B=blocks(d);const tk=o.takes;const rows=logRows(d);const c=cfg();
-    const cards=[];for(const cm of c.cams)for(const n of usedCards(o,cm.id)){const x=((o.cards[cm.id]||{})[n])||{};cards.push({cam:cm.id,fmt:cm.fmt,n,chk:!!x.chk,d1:!!x.d1,d2:!!x.d2,gb:x.gb||''})}
+    const cards=[];for(const cm of c.cams)for(const n of usedCards(o,cm.id)){const x=((o.cards[cm.id]||{})[n])||{};cards.push({cam:cm.id,fmt:cm.fmt,n,chk:!!x.chk,d1:!!x.d1,d2:!!x.d2,ds:Object.fromEntries(drives().map(D=>[D.k,!!x[D.k]])),on:onN(x),gb:x.gb||''})}
     const times=tk.map(t=>t.t).filter(t=>t!=null);const snd=sound(d,o);const files=snd.files.filter(f=>String(f.f||'').trim());const rt=snd.files.filter(f=>f.type==='RT');
     const eqI=eqItems(d,o);const ticked=eqI.filter(i=>(o.eq.t[i.k]||{}).w).length;
     return {complete:rows.filter(r=>r.st==='Complete').map(r=>r.sc),part:rows.filter(r=>r.st==='Part').map(r=>r.sc),notShot:rows.filter(r=>r.st==='Not shot').map(r=>r.sc),
@@ -266,8 +271,8 @@
       :empty(`No takes for ${cm.id} cam yet. Takes are typed once in Continuity${cfg().cams.length>1?' (tick which cameras rolled)':''} and appear here.`);
     // Cards (digital) or Rolls & Lab (film)
     const used=usedCards(o,cm.id);
-    if(!film){const X=o.cards[cm.id]||{};h+=`<h2 class="os-h2">Cards</h2>${used.length?`<table class="os-t"><thead><tr><th>Card</th><th style="width:70px">GB</th><th style="width:70px">Drive 1</th><th style="width:70px">Drive 2</th><th style="width:70px">Checked</th><th>By</th><th style="width:90px">Time</th><th style="width:90px">Cleared to reuse</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.card('${cm.id}',${a(n)},'${k}'`;
-      return `<tr><td><b>${e(n)}</b></td><td>${inp('cd:'+n+':gb',x.gb,f('gb')+',this.value)',{label:'Gigabytes'})}</td><td>${tick(x.d1,f('d1')+')','Drive 1')}</td><td>${tick(x.d2,f('d2')+')','Drive 2')}</td><td>${tick(x.chk,f('chk')+')','Checked')}</td><td>${inp('cd:'+n+':by',x.by,f('by')+',this.value)',{label:'Checked by'})}</td><td>${inp('cd:'+n+':t',x.t!=null?clk(x.t):'',f('t')+',this.value)',{label:'Time'})}</td><td>${tick(x.clr,f('clr')+')','Cleared to reuse')}</td></tr>`}).join('')}</tbody></table>`:empty('Card names come from the takes: type a card on a take and it shows here.')}`}
+    if(!film){const X=o.cards[cm.id]||{};h+=`<h2 class="os-h2">Cards</h2>${used.length?`<table class="os-t"><thead><tr><th>Card</th><th style="width:70px">GB</th>${drives().map(D=>`<th style="width:80px">${e(D.n)}</th>`).join('')}<th style="width:70px">Checked</th><th>By</th><th style="width:90px">Time</th><th style="width:90px">Cleared to reuse</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.card('${cm.id}',${a(n)},'${k}'`;
+      return `<tr><td><b>${e(n)}</b></td><td>${inp('cd:'+n+':gb',x.gb,f('gb')+',this.value)',{label:'Gigabytes'})}</td>${drives().map(D=>`<td>${tick(x[D.k],f(D.k)+')',D.n)}</td>`).join('')}<td>${tick(x.chk,f('chk')+')','Checked')}</td><td>${inp('cd:'+n+':by',x.by,f('by')+',this.value)',{label:'Checked by'})}</td><td>${inp('cd:'+n+':t',x.t!=null?clk(x.t):'',f('t')+',this.value)',{label:'Time'})}</td><td>${tick(x.clr,f('clr')+')','Cleared to reuse')}</td></tr>`}).join('')}</tbody></table>`:empty('Card names come from the takes: type a card on a take and it shows here.')}`}
     else{const X=o.rolls[cm.id]||{};h+=`<h2 class="os-h2">Rolls &amp; Lab</h2>${used.length?`<table class="os-t"><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good ft</th><th>NG ft</th><th>Waste ft</th><th>Short end ft</th><th>Canned &amp; labeled</th><th>Sent to lab · when / by</th><th>Lab received</th><th>Scans back</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.roll('${cm.id}',${a(n)},'${k}'`;const i=(k,l)=>inp('rl:'+n+':'+k,x[k],f(k)+',this.value)',{label:l});
       return `<tr><td><b>${e(n)}</b></td><td>${i('mag','Mag')}</td><td>${i('stock','Stock')}</td><td>${i('good','Good feet')}</td><td>${i('ng','No good feet')}</td><td>${i('waste','Waste feet')}</td><td>${i('short','Short end feet')}</td><td>${tick(x.can,f('can')+')','Canned and labeled')}</td><td>${i('lab','Sent to lab')}</td><td>${tick(x.rec,f('rec')+')','Lab received')}</td><td>${tick(x.scan,f('scan')+')','Scans back')}</td></tr>`}).join('')}</tbody></table>`:empty('Roll numbers come from the takes: type a roll on a take and it shows here.')}`}
     return h}
@@ -487,7 +492,7 @@
       h+=`<div class="sqkeep"><h3>Rolls &amp; lab</h3><table><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good (circled) ft</th><th>No good ft</th><th>Waste ft</th><th>Short end ft</th><th>Canned &amp; labeled</th><th>Sent to lab · when / by</th><th>Lab received</th><th>Scans back</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.mag)}</td><td>${e(x.stock)}</td><td>${e(x.good)}</td><td>${e(x.ng)}</td><td>${e(x.waste)}</td><td>${e(x.short)}</td><td class="c ck">${x.can?'☑':'☐'}</td><td>${e(x.lab)}</td><td class="c ck">${x.rec?'☑':'☐'}</td><td class="c ck">${x.scan?'☑':'☐'}</td></tr>`}).join('')}${blankRows(gen||!used.length?3:1,11,()=>['','','','','','','','<span class="ck">☐</span>','','<span class="ck">☐</span>','<span class="ck">☐</span>'])}</tbody></table></div>
         <div class="sqkeep"><h3>Lab / processing notes</h3><div class="bx"></div></div>`}
     else{const X=o.cards[cm.id]||{};const used=gen?[]:usedCards(o,cm.id);const ck=v=>`<span class="ck">${v?'☑':'☐'}</span>`;
-      h+=`<div class="sqkeep"><h3>Cards</h3><table><thead><tr><th>Card</th><th>GB</th><th>Drive 1</th><th>Drive 2</th><th>Checked</th><th>By</th><th>Time</th><th>Cleared to reuse</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.gb)}</td><td class="c">${ck(x.d1)}</td><td class="c">${ck(x.d2)}</td><td class="c">${ck(x.chk)}</td><td>${e(x.by)}</td><td>${e(clk(x.t))}</td><td class="c">${ck(x.clr)}</td></tr>`}).join('')}${blankRows(gen||!used.length?4:2,8,()=>['','',ck(),ck(),ck(),'','',ck()])}</tbody></table></div>`}
+      h+=`<div class="sqkeep"><h3>Cards</h3><table><thead><tr><th>Card</th><th>GB</th>${drives().map(D=>`<th>${e(D.n)}</th>`).join('')}<th>Checked</th><th>By</th><th>Time</th><th>Cleared to reuse</th></tr></thead><tbody>${used.map(r=>{const x=how==='filled'?(X[r]||{}):{};return `<tr class="bl"><td><b>${e(r)}</b></td><td>${e(x.gb)}</td>${drives().map(D=>`<td class="c">${ck(x[D.k])}</td>`).join('')}<td class="c">${ck(x.chk)}</td><td>${e(x.by)}</td><td>${e(clk(x.t))}</td><td class="c">${ck(x.clr)}</td></tr>`}).join('')}${blankRows(gen||!used.length?4:2,6+drives().length,()=>['',''].concat(drives().map(()=>ck()),[ck(),'','',ck()]))}</tbody></table></div>`}
     return h+P2+extra}
 
   function prSnd(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const s=gen?{h:{},files:[],wish:[]}:sound(d,o);const hh=s.h||{};const c=cfg();const fl=how==='filled';
@@ -648,7 +653,7 @@
   // ---------- actions
   // Wrap's Close-Out: one entry per day that has anything left (a day not started yet has nothing)
   function wrapFacts(){const h=H();const out=[];const t=(()=>{const x=new Date(),p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`})();for(const d of days()){if(!(h&&h.get('os~'+d)))continue;const iso=(DAYS[d]||{}).iso||'';if(!iso||iso>=t)continue;const o=rec(d);let F;try{F=feed(d)}catch(x){continue}
-      const miss=missing(d,o,F,true);for(const c of F.cards)if(c.fmt!=='Film'&&c.chk&&!(c.d1&&c.d2))miss.push(`Card ${c.n} · not on two drives`);
+      const miss=missing(d,o,F,true);for(const c of F.cards)if(c.fmt!=='Film'&&c.chk&&c.on<need())miss.push(`Card ${c.n} · on ${c.on} of ${need()} drives`);
       const loss=o.eq.loss.map((x,i)=>({k:d+':'+(x.id||i),item:String(x.item||'').trim(),kind:x.kind||'Lost',what:x.what||''})).filter(x=>x.item);
       const inc=o.inc.map((x,i)=>({id:x.id,i:i+1,t:x.t,what:x.what||x.desc||''}));
       if(miss.length||loss.length||inc.length)out.push({d,iso:(DAYS[d]||{}).iso||'',miss,loss,inc})}
@@ -657,6 +662,12 @@
     // the Wrap Book: a day's filled form as letter pages (every incident of the day for 'inc')
     async wrapPages(f,d){const pd=day,pi=incSel;day=+d;try{if(f==='inc'){let P=[];for(const x of rec(d).inc){incSel=x.id;P=P.concat(await out(wrapStyle(formHTML('inc',d,'filled',1)),'x',true))}return P}
       return await out(wrapStyle(formHTML(f,d,'filled',1)),'x',true)}finally{day=pd;incSel=pi}},
+    // Post Schedule › Hand-off: every camera card and sound card, and its drive ticks
+    cardsAll(){const h=H();const out=[];const c=cfg();for(const d of days()){const r=h&&h.get('os~'+d);if(!r)continue;const o=rec(d);
+        for(const cm of c.cams){if(cm.fmt==='Film')continue;for(const n of usedCards(o,cm.id)){const x=((o.cards[cm.id]||{})[n])||{};out.push({d,kind:'cam',cam:cm.id,n,x})}}
+        const sc=String(((o.snd||{}).h||{}).card||'').trim();if(sc)out.push({d,kind:'snd',n:sc})}return out},
+    cardSet(d,cam,n,k){if(!canEdit()||!/^d\d+$/.test(k))return;mut(+d,o=>{const X=o.cards[cam]=o.cards[cam]||{};const x=X[n]=Object.assign({},X[n]||{});x[k]=!x[k]})},
+    sndRate(){const c=cfg();return (c.snd&&c.snd.rate)||''},camFmt(){return cfg().cams.map(x=>x.fmt).filter((v,i,A)=>A.indexOf(v)===i).join(' · ')},
     hasDay(d){const h=H();return !!(h&&h.get('os~'+d))},
     wrapFacts,incOpen(d,id){day=+d;incSel=id;GroveShell.tool('onset','Incident Reports')},
     _k:{cfg:()=>cfg(),mutCfg:f=>mutCfg(f),day:()=>day,setDay:k=>{day=+k},top:(n,f,b)=>top(n,f,b),empty:t=>empty(t),canEdit:()=>canEdit(),out:(h,f)=>out(h,f),fname:(l,d)=>fname(l,d)},
@@ -686,7 +697,7 @@
     cam(id){camSel=id;render()},
     camH(c,k,v){mut(day,o=>{o.camh[c]=Object.assign({},o.camh[c]||{},{[k]:v})},true)},
     cm(tid,c,k,v){mut(day,o=>{const t=o.takes.find(x=>x.id===tid);if(!t)return false;t.cm=t.cm||{};t.cm[c]=Object.assign({},t.cm[c]||{},{[k]:String(v)})},k!=='card')},
-    card(c,n,k,v){mut(day,o=>{const X=o.cards[c]=o.cards[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(['d1','d2','chk','clr'].includes(k)){x[k]=!x[k];if(k==='chk'&&x.chk&&x.t==null&&isToday(day))x.t=nowMin()}else if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 1:30 PM');return false}x.t=t}else x[k]=v})},
+    card(c,n,k,v){mut(day,o=>{const X=o.cards[c]=o.cards[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(/^d\d+$/.test(k)||['chk','clr'].includes(k)){x[k]=!x[k];if(k==='chk'&&x.chk&&x.t==null&&isToday(day))x.t=nowMin()}else if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 1:30 PM');return false}x.t=t}else x[k]=v})},
     roll(c,n,k,v){mut(day,o=>{const X=o.rolls[c]=o.rolls[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(['can','rec','scan'].includes(k))x[k]=!x[k];else x[k]=v})},
     // sound
     sndH(k,v){mut(day,o=>{const s=sound(day,o);if(k==='$by')s.by=v;else if(k==='$t'){const t=parseT(v);if(t===undefined){toast('Type a time like 7:10 PM');return false}s.t=t}else s.h=Object.assign({},s.h,{[k]:v});o.snd=s},true)},

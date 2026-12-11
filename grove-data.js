@@ -35,18 +35,20 @@
     {id:'prio',name:'Shot List Sequencer · Priorities',stages:['pre','phys'],live:true,part:'seq'},
     {id:'travel',name:'Distant Location',stages:['phys'],travelOnly:true},
     {id:'wrap',name:'Wrap',stages:['phys'],live:true},
-    {id:'postsch',name:'Post Schedule',stages:['post']},
+    {id:'postsch',name:'Post Schedule',stages:['post'],live:true},
     {id:'credits',name:'Credits',stages:['post']},
     {id:'deliv',name:'Delivery Checklist',stages:['dist']},
     {id:'fest',name:'Festival Plan',stages:['dist']},
     {id:'hat',name:'Producer Hat',stages:[]}];
   const SENS=[['pay','Pay & deal terms'],['contact','Personal contact info'],['money','Budget & money']];
-  const ROLES=['Producer','Co-producer','Director','1st AD','DP','Script Supervisor','2nd AD','UPM','Production Designer','Gaffer','Key Grip','Sound Mixer','Editor','Storyboard Artist','Other'];
+  const ROLES=['Producer','Co-producer','Director','1st AD','DP','Script Supervisor','2nd AD','UPM','Production Designer','Gaffer','Key Grip','Sound Mixer','Editor','Sound Designer','Colorist','Composer','Storyboard Artist','Other'];
   // starting access by role (agreed Dec 4). 'o' = Owner. Anything not listed is None.
   function roleDefaults(r){const a={},all=v=>TOOLS.forEach(t=>a[t.id]=v);
     if(r==='Producer'||r==='Co-producer')return {owner:true,a:{},s:{}};
     if(r==='Director'){all('e');a.budget='v';a.tl='v';return {a,s:{}}}
     if(r==='1st AD'){['sched','seq','call','dpr','onset','needs','live'].forEach(k=>a[k]='e');['loc','people','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='Editor'){a.postsch='e';['seq','sched','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='Sound Designer'||r==='Colorist'||r==='Composer'){a.postsch='c';a.tl='v';return {a,s:{}}}
     if(r==='Storyboard Artist'){a.sb='e';['seq','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     if(r==='Production Designer'){a.sb='c';return {a,s:{}}}
     if(r==='DP'){a.seq='e';a.sb='c';['sched','call','loc','needs','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}

@@ -83,6 +83,7 @@
     try{if(typeof LOCS!=='undefined'){const n=Object.keys(LOCS).length;if(n)out.push({key:'loc.LOCS',from:'Locations',code:'LOCS',what:'Locations (LOCS)',now:n,go:"GroveShell.tool('loc')"});
         const sets=new Set(Object.values(S||{}).map(s=>s&&s.set).filter(Boolean));if(sets.size)out.push({key:'loc.SETS',from:'Locations',code:'SETS',what:'Sets (SETS)',now:sets.size,go:"GroveShell.tool('loc')"})}}catch(x){}
     try{const pp=(GroveBoard.handle().all('pp')||[]).filter(r=>r.d&&r.d.kind==='crew');if(pp.length){out.push({key:'pp.CREW',from:'People',code:null,what:'Crew in People',now:pp.length,info:true})}}catch(x){}
+    try{if(window.GrovePost)out.push(...GrovePost.budgetFacts())}catch(x){}
     const b=B().BB(),inc=b.inc||{};
     return out.filter(o=>!o.info&&o.now!=null&&+o.now!==+(g[o.code]??NaN)&&!(inc[o.key]&&inc[o.key].deny===o.now)).map(o=>Object.assign(o,{was:g[o.code]}))}
   function incoming(){try{if(!B().BB().setup.done)return 0;return facts().length+(window.GroveNeeds?GroveNeeds.incN():0)+(window.GroveClear?GroveClear.incN():0)}catch(x){return 0}}

@@ -405,6 +405,23 @@ She reads.`};
 
   // ---------- Wrap sample (Dec 11): a close date and one deadline she typed; Day 2's paperwork left a card on one
   // drive, a damaged stand knuckle and one incident, so Close-Out has something to close.
+  // Post Schedule (Dec 11): the Grad film short steps with lengths typed for most (three left blank), a final screening,
+  // two drives, one cut with notes, a feedback screening, two pickups, one ADR line, one VFX shot
+  function postSample(h,t0){if(!window.GrovePost||!GrovePost._starter)return;const S=GrovePost._starter('Grad film short');
+    const D={'Ingest & sync':2,'Assembly':10,'Rough cut':15,"Director's cut":10,'Feedback screening':1,'Fine cut':10,'Turnover':2,'Online / conform':2,'Color grade':5,'Spotting session':1,'Dialogue edit':8,'Foley & sound design':10,'Music spotting':1,'Score':15,'Final mix':4,'Final master':2,'Captions':2,'QC':1,'Masters':1};
+    S.forEach(x=>{if(D[x.n]!=null)x.days=D[x.n]});
+    h.put('post',{t:'post',ar:'postsch',w:['postsch'],d:{type:'Grad film short',wrapT:'',scr:dayIso(t0,150),target:15*60,steps:S,lock:{on:false,iso:'',by:'',at:0,was:null},
+      drives:[{id:'dra',k:'d1',n:'Drive A · Master',who:'',where:'Edit room',chk:dayIso(t0,2)},{id:'drb',k:'d2',n:'Drive B · Backup',who:'',where:'Production office',chk:dayIso(t0,2)}],copies:2,sd:{},rx:{cam:dayIso(t0,3),snd:dayIso(t0,3)},specs:{fps:'23.976',res:'3840 × 2160'},pcs:{}}});
+    const u=window.CFAccount&&CFAccount.user&&CFAccount.user();const uid=u?u.uid:'';const me=(u&&(u.displayName||u.email))||'Producer';const at=Date.now();
+    h.put('pcut~smp1',{t:'pcut',ar:'postsch',w:['postsch'],d:{n:'Assembly',date:dayIso(t0,16),rt:24*60+10,link:'vimeo.com/orchard-hours/assembly',seen:'Director · Producer',ord:1,notes:[
+      {id:'pn1',by:uid,bn:me,at,tc:134,t:'The pause before she climbs feels long now that the barn scene moved.',ad:false,rs:'',rb:''},
+      {id:'pn2',by:uid,bn:me,at,tc:null,t:'The last two minutes land. Keep the ending as it is.',ad:true,rs:'Agreed, untouched.',rb:'Director'},
+      {id:'pn3',by:'smp-dir',bn:'Director',at,tc:540,t:'Temp score still in from 9:00. Swap before the screening.',ad:false,rs:'',rb:''}]}});
+    h.put('pscr~smp1',{t:'pscr',ar:'postsch',w:['postsch'],d:{n:'Class screening',date:dayIso(t0,40),time:19*60,cut:'pcut~smp1',ppl:[{id:'pp1',n:'Faculty advisor',pid:'',inv:true,came:true,ans:{}},{id:'pp2',n:'Classmate',pid:'',inv:true,came:false,ans:{}}],q:[],name:'opt'}});
+    h.put('ppu~smp1',{t:'ppu',ar:'postsch',w:['postsch'],d:{n:"Insert · June's hands on the ladder",st:0,by:'smp-dir',bn:'Director',date:'',loc:'Orchard',who:[],at:at}});
+    h.put('ppu~smp2',{t:'ppu',ar:'postsch',w:['postsch'],d:{n:'Wide · orchard at dawn, no cast',st:2,by:'smp-dir',bn:'Director',date:dayIso(t0,45),loc:'Orchard',who:[{n:'Camera operator',pid:''}],at:at+1}});
+    h.put('padr~smp1',{t:'padr',ar:'postsch',w:['postsch'],d:{actor:'',lines:'Sc 5 · two lines under the wind',av:'',who:'',date:'',time:null}});
+    h.put('pvfx~smp1',{t:'pvfx',ar:'postsch',w:['postsch'],d:{shot:'smp6A',n:'Remove the parked car at frame left',who:'',st:'To do',due:''}})}
   function wrapSample(h,t0){
     h.put('clp~sp1',{t:'clp',ar:'clear',w:['clear'],d:{n:'Village filming permit',by:'Other',kind:'Permit',locs:['Farm Stand'],days:'5',st:3,appOn:dayIso(t0,-20),apprOn:dayIso(t0,-12),from:dayIso(t0,1),to:dayIso(t0,1),at:1}});
     h.put('clp~sp2',{t:'clp',ar:'clear',w:['clear'],d:{n:'Certificate of insurance',by:'School',kind:'Insurance certificate',locs:['Orchard','Farmhouse','Farm Stand'],days:'1-5',st:3,apprOn:dayIso(t0,-14),from:dayIso(t0,-3),to:dayIso(t0,1),at:2}});
@@ -485,6 +502,7 @@ She reads.`};
     // Day Tracker + the director's priorities (Dec 10): Day 4 is tracked up to the moment the sample is made
     liveSample(h,t0);
     wrapSample(h,t0);
+    postSample(h,t0);
     // money (sensitive)
     await h.sensLoad('money');
     const M=money(t0);
