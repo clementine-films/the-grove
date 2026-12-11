@@ -2183,5 +2183,5 @@ Tests (cloud harness only): `wbtest.mjs` 75/0 · `wbph.mjs` phone 10/0 · `wbbla
 - Finalize: Producer's signature makes it FINAL vN (sections + fingerprints saved); Director's box any time (before, or after on that final). "Changed since final: …" lists sections whose data changed; Make vN+1 reopens a draft; Versions list keeps each final with a "Link to the saved PDF" field (her Drive).
 - Recipients: add, own selection (tick while picked), Who (a member → their missing money / contact access drops those sections; Outside The Grove = what's ticked), Sent tick, PDF (file name ends with their initials), delete (click again).
 - Hooks added: GroveSheets.pagesFor, GroveOnset.wrapPages / hasDay, GroveSeqPrint.srcFor / has, GroveBBPrint.srcFor (loads budget styles), GroveBB.addCss, GroveSB.wrapSrc / kfN, GrovePeople.clSrc, GroveNeeds.returnsLog, GroveClear permits / permitsFor / relLog / files / logSrc.
-- NOT done: the call sheet does not list the day's permit yet (proposed earlier; small follow-up).
+- Call sheets do NOT list permits (her call, Dec 11, 3:00 PM).
 - NEXT in order: Shot Plot setups → Light IDs import (Part 5), then Post Schedule.
