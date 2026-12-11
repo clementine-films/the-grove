@@ -43,6 +43,7 @@
   // the day's strips, kept for a moment so panning and dragging don't re-run the Schedule
   let RC={d:null,at:0,rows:[]};
   function stripsOf(d){if(window._tmRows&&window._tmRows[d])return window._tmRows[d];if(RC.d===d&&Date.now()-RC.at<1200)return RC.rows;let rows=[];try{const F=GT().facts(d);rows=F.L?F.L.rows.filter(r=>r.t==='STRIP'):[]}catch(x){rows=[]}RC={d,at:Date.now(),rows};return rows}
+  function stripLoc(n,loc){n=String(n||'');const L=String(loc||'');if(L&&n.toLowerCase().startsWith(L.toLowerCase())){const r=n.slice(L.length).replace(/^\s*[-–—:,·]\s*/,'').trim();return r||n}return n}
   function model(d,R){R=R||rec(d);const G=geo();
     const rows=stripsOf(d);
     const visits=[];for(const r of rows){const s=S[r.sc]||{};const set=String(s.set||s.loc||'').trim();if(!set)continue;const last=visits[visits.length-1];
@@ -55,7 +56,11 @@
       const o={n:i+1,set:v.set,loc:v.loc,scs:v.scs,name:R.nm['set:'+v.set]!=null&&String(R.nm['set:'+v.set]).trim()?R.nm['set:'+v.set]:shortName(v.set),pin:pin.key};
       pin.nums.push(o.n);pin.sets.push(o);pinOf[o.n]=pin;return o});
     for(const p of pins){p.ll=R.ll[p.key]||(p.ak&&G[p.ak]&&!G[p.ak].miss?G[p.ak]:null);p.miss=!p.ll&&!!(p.ak&&G[p.ak]&&G[p.ak].miss);
-      p.name=[...new Set(p.sets.map(s=>s.name))].join(' / ')}
+      const locs=[...new Set(p.sets.map(x=>x.loc).filter(Boolean))],names=[...new Set(p.sets.map(x=>x.name))];p.rooms=[];
+      // several sets in one place (an all-interiors day): the pin carries the place's name, the rooms go in the key
+      if(names.length>1&&locs.length===1){p.shared=true;const pn=R.nm['pin:'+p.key];p.name=pn!=null&&String(pn).trim()?pn:locs[0];
+        p.sets.forEach(x=>{x.room=stripLoc(x.name,locs[0])});p.rooms=[...new Set(p.sets.map(x=>x.room))].filter(x=>x&&x.toLowerCase()!==String(p.name).toLowerCase())}
+      else p.name=names.join(' / ')}
     const places=(R.places||[]).map(x=>{const ak=x.addr?gk(x.addr):'';const ll=x.ll||(ak&&G[ak]&&!G[ak].miss?G[ak]:null);
       return Object.assign({},x,{key:'pl:'+x.id,ak,ll,miss:!ll&&!!(ak&&G[ak]&&G[ak].miss),ty:x.ty||[],roles:[],kind:'pl'})});
     const at=k=>pins.find(p=>p.key===k)||places.find(p=>p.key===k)||null;
@@ -72,6 +77,7 @@
   function keyRows(M){const right=rightRows(M).length;return {left:M.pins.length,right}}
   function autoSize(M){const k=keyRows(M);const n=Math.max(k.left,k.right);if(M.pins.length<=3&&n<=3)return 'q';if(n<=8)return 'h';return 'x'}
   function sizeOf(M){const s=M.R.size;return s&&s!=='auto'&&SIZES[s]?s:autoSize(M)}
+  const offDay=M=>M.R.size==='off';
   function hasMap(M){return M.pins.some(p=>p.ll)||M.places.some(p=>p.ll)}
 
   // ---------- projection
@@ -176,7 +182,7 @@
     return R}
   function keyHTML(M,sz){const f=SIZES[sz].f;const sym=Math.round(f*1.5);
     const left=M.pins.map(p=>{const w=Math.max(sym,pinW(p.nums,{r:sym/2})),rs=p.roles.length;const W=w+(rs?rs*(sym*.82+1)+2:0);
-      return `<tr><td style="width:${W}px;padding:1.5px 5px 1.5px 0;vertical-align:middle"><svg width="${W}" height="${sym}" viewBox="0 0 ${W} ${sym}">${pinSVG(p.nums,w/2,sym/2,{r:sym/2,sw:0})}${p.roles.map((t,i)=>glyph(t,w+2+sym*.41+i*(sym*.82+1),sym/2,sym*.82)).join('')}</svg></td><td style="padding:1.5px 0;vertical-align:middle;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${e(p.name)}</b>${p.addr?` <span>${e(p.addr)}</span>`:''}</td></tr>`}).join('');
+      return `<tr><td style="width:${W}px;padding:1.5px 5px 1.5px 0;vertical-align:middle"><svg width="${W}" height="${sym}" viewBox="0 0 ${W} ${sym}">${pinSVG(p.nums,w/2,sym/2,{r:sym/2,sw:0})}${p.roles.map((t,i)=>glyph(t,w+2+sym*.41+i*(sym*.82+1),sym/2,sym*.82)).join('')}</svg></td><td style="padding:1.5px 0;vertical-align:middle;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${e(p.name)}</b>${p.rooms&&p.rooms.length?` <span>${e(p.rooms.join(' · '))}</span>${p.addr?',':''}`:''}${p.addr?` <span>${e(p.addr)}</span>`:''}</td></tr>`}).join('');
     const right=rightRows(M).map(([t,l,d])=>`<tr><td style="width:${sym}px;padding:1.5px 5px 1.5px 0;vertical-align:middle"><svg width="${sym}" height="${sym}" viewBox="0 0 ${sym} ${sym}">${glyph(t,sym/2,sym/2,sym)}</svg></td><td style="padding:1.5px 0;vertical-align:middle;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l?`<b>${e(l)}</b> `:''}<span>${e(d)}</span></td></tr>`).join('');
     const T=x=>`<table style="border-collapse:collapse;width:100%;table-layout:fixed;font:${f}px/1.2 Lato,Arial,sans-serif;color:#111">${x}</table>`;
     return `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:${f*1.4}px;margin-top:${f*.6}px">${T(left)}${T(right)}</div>`}
@@ -195,12 +201,12 @@
     const attr=`<div style="position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);font:6.5px Lato,Arial,sans-serif;color:#111;padding:1px 3px">${e(TILES[base].a)}</div>`;
     return {html:`<div class="tmx-map" style="position:relative;width:${W}px;height:${Hh}px;overflow:hidden;background:#e9e6df;border:1px solid #111;box-sizing:content-box">${imgs}${svg}${attr}</div>`,urls}}
   // the call sheet section (and the shared document): map + key, sized
-  function printHTML(d,o){o=o||{};const M=model(d);if(!hasMap(M))return null;const sz=o.size||sizeOf(M);const S_=SIZES[sz];const W=Math.round(S_.w*96)-2,Hh=Math.round(S_.h*96);
+  function printHTML(d,o){o=o||{};const M=model(d);if(!hasMap(M)||(offDay(M)&&!o.size))return null;const sz=o.size||sizeOf(M);const S_=SIZES[sz];const W=Math.round(S_.w*96)-2,Hh=Math.round(S_.h*96);
     const k=sz==='q'?.82:sz==='x'?1.08:.92;const m=staticMap(M,W,Hh,{bw:o.bw,k});
     return {size:sz,html:`<div class="tmx" style="width:${W+2}px">${m.html}${keyHTML(M,sz)}</div>`,urls:m.urls}}
   function prefetch(urls,ms){return new Promise(res=>{if(!urls||!urls.length)return res();let n=urls.length;const t=setTimeout(res,ms||5000);
     urls.forEach(u=>{const i=new Image();i.onload=i.onerror=()=>{if(--n<=0){clearTimeout(t);res()}};i.src=u})})}
-  function sizeFor(d){const M=model(d);return hasMap(M)?sizeOf(M):null}
+  function sizeFor(d){const M=model(d);return hasMap(M)&&!offDay(M)?sizeOf(M):null}
 
   // ---------- geocoding (OpenStreetMap Nominatim, one request a second, remembered per address)
   const Q=[];let qRun=false;const asked=new Set();
@@ -349,7 +355,7 @@
     el.innerHTML=`<span class="tv-seg"><button class="${R.base!=='sat'?'on':''}" onclick="GroveTMap.base('street')" ${dis}>Street</button><button class="${R.base==='sat'?'on':''}" onclick="GroveTMap.base('sat')" ${dis}>Satellite</button></span>
       ${e_?`<span class="tv-seg"><button class="${tool==='line'?'on':''}" onclick="GroveTMap.tool('line')">${tool==='line'?(lineA?'Tap the second pin':'Tap the first pin'):'Line'}</button><button class="${tool==='note'?'on':''}" onclick="GroveTMap.tool('note')">${tool==='note'?'Tap the map':'Note'}</button></span>`:''}
       <button class="tv-b" onclick="GroveTMap.fit()">Fit to sets</button>
-      <label class="tm-size"><span>Prints on the call sheet</span><select ${dis} onchange="GroveTMap.size(this.value)">${['auto','q','h','x'].map(s=>`<option value="${s}" ${(R.size||'auto')===s?'selected':''}>${s==='auto'?'Auto · '+SIZES[auto].l:SIZES[s].l}</option>`).join('')}</select></label>
+      <label class="tm-size"><span>Prints on the call sheet</span><select ${dis} onchange="GroveTMap.size(this.value)">${['auto','q','h','x','off'].map(s=>`<option value="${s}" ${(R.size||'auto')===s?'selected':''}>${s==='auto'?'Auto · '+SIZES[auto].l:s==='off'?'Don’t print':SIZES[s].l}</option>`).join('')}</select></label>
       <span class="sp"><button class="tv-b" onclick="GroveTMap.print()">Print map</button>${window.GroveTeam&&H()&&(H().isOwner()||((H().member&&H().member()||{}).ow||[]).includes('call'))?`<button class="tv-b" onclick="GroveTMap.share()">Share</button>`:''}</span>`;
     host&&host.classList.toggle('tool',!!tool)}
   function side(){const el=document.getElementById('tmSide');if(!el||day==null)return;const M=model(day);const e_=ed();const dis=e_?'':'disabled';
@@ -360,7 +366,7 @@
     if(!M.sets.length)h+=`<div class="tm-empty">No scenes on Day ${day} have a location yet. Give them one on the Schedule.</div>`;
     for(const p of M.pins){const n0=p.nums[0];
       h+=`<div class="tm-row ${sel===p.key?'on':''}" data-row="${e(p.key)}"><div class="tm-r1"><svg width="${Math.max(22,pinW(p.nums,{r:11}))}" height="22" class="tm-pick" onclick="GroveTMap.pick(${q(p.key)})">${pinSVG(p.nums,Math.max(22,pinW(p.nums,{r:11}))/2,11,{r:11,sw:0})}</svg>
-        <div class="tm-names">${p.sets.map(s=>`<input class="tm-nm" ${dis} value="${e(s.name)}" aria-label="Name on the map for set ${s.n}" onchange="GroveTMap.name(${q(s.set)},this.value)">`).join('')}</div></div>
+        <div class="tm-names">${p.shared?`<input class="tm-nm" ${dis} value="${e(p.name)}" aria-label="Name on the map" onchange="GroveTMap.pname(${q(p.key)},this.value)">${p.sets.map(s=>`<label class="tm-rm"><b>${s.n}</b><input ${dis} value="${e(s.room)}" aria-label="Room for set ${s.n}" onchange="GroveTMap.name(${q(s.set)},this.value)"></label>`).join('')}`:p.sets.map(s=>`<input class="tm-nm" ${dis} value="${e(s.name)}" aria-label="Name on the map for set ${s.n}" onchange="GroveTMap.name(${q(s.set)},this.value)">`).join('')}</div></div>
         <div class="tm-r2"><input class="tm-ad" ${dis} value="${e(p.addr)}" placeholder="Address" aria-label="Address" onchange="GroveTMap.addr(${q(p.key)},this.value)">${!p.ll?(e_?`<button class="tv-b tm-put ${tool==='put:'+p.key?'on':''}" onclick="GroveTMap.put(${q(p.key)})">${tool==='put:'+p.key?'Tap the map':p.addr&&!p.typed?(p.miss?'Not found · place it':'Finding…'):'Place on map'}</button>`:''):''}</div>
         ${hitsHTML(p.key)}<div class="tm-r3">${roleBtns(p)}<a class="tm-go" href="${gmaps(prevAddr(n0),where(p),'walk')}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
         ${p.roles.includes('lunch')?`<div class="tm-r2"><label class="tm-pk">Pick up at <select ${dis} onchange="GroveTMap.pickup(this.value)"><option value="">—</option>${M.places.map(x=>`<option value="${x.id}" ${M.pick&&M.pick.id===x.id?'selected':''}>${e(x.name||x.addr||'Unnamed')}</option>`).join('')}</select></label></div>`:''}</div>`}
@@ -401,6 +407,7 @@
   .tm-r1{display:flex;align-items:flex-start;gap:8px}.tm-r2{display:flex;gap:6px;align-items:center;margin-top:5px}.tm-r3{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
   .tm-pick{cursor:pointer;flex:none;display:inline-flex;gap:2px}.tm-names{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
   .tm-nm{font:900 13px Lato,sans-serif;color:#111;border:1px solid transparent;padding:2px 4px;width:100%;box-sizing:border-box;background:transparent}.tm-nm:hover:not(:disabled),.tm-nm:focus{border-color:#c9c0b0;background:#fff}
+  .tm-rm{display:flex;align-items:center;gap:6px;font:12px Lato,sans-serif;color:#111}.tm-rm b{width:16px;text-align:right}.tm-rm input{flex:1;min-width:0;font:12.5px Lato,sans-serif;color:#111;border:1px solid transparent;padding:2px 4px;background:transparent}.tm-rm input:hover:not(:disabled),.tm-rm input:focus{border-color:#c9c0b0;background:#fff}
   .tm-ad{flex:1;min-width:0;font:12.5px Lato,sans-serif;color:#111;border:1px solid #d9d2c4;padding:4px 6px;background:#fff}
   .tm-role{font:700 11px Lato,sans-serif;color:#111;background:#fff;border:1px solid #c9c0b0;padding:2px 7px 2px 4px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}.tm-role.on{background:#111;color:#fff;border-color:#111}.tm-role.on svg rect,.tm-role.on svg circle{stroke:#fff}
   .tm-role:disabled{cursor:default}.tm-go{font:700 11.5px Lato,sans-serif;color:#bd5103;margin-left:auto;white-space:nowrap}
@@ -421,6 +428,7 @@
     size(s){mut(R=>{R.size=s});setTimeout(()=>{const R=rec(day);showView(R.view||fitAll(model(day)));mount.sz=sizeOf(model(day));toolbar()},20)},
     pick(k){sel=sel===k?null:k;const M=model(day);const it=M.pins.find(p=>p.key===k)||M.places.find(p=>p.key===k);if(sel&&it&&it.ll&&map){const b=frameRect();const q=map.latLngToContainerPoint([it.ll.la,it.ll.lo]);if(q.x<b.x||q.x>b.x+b.w||q.y<b.y||q.y>b.y+b.h)map.panTo([it.ll.la,it.ll.lo])}draw();side()},
     name(set,v){mut(R=>{const t=String(v||'').trim();if(t&&t!==shortName(set))R.nm['set:'+set]=t;else delete R.nm['set:'+set]})},
+    pname(k,v){mut(R=>{const t=String(v||'').trim();if(t)R.nm['pin:'+k]=t;else delete R.nm['pin:'+k]})},
     addr(k,v){const t=String(v||'').trim();mut(R=>{R.addr[k]=t});find(k,t)},
     role(r,k){mut(R=>{R.roles[r]=R.roles[r]===k?'':k})},
     pickup(id){mut(R=>{R.pick=id})},

@@ -75,6 +75,20 @@ const cs=await ev(async()=>{const ps=await GroveSheets.pagesFor(1,['_master'],{}
 ok('call sheet has map',cs.m.some(Boolean));console.log('callsheet',JSON.stringify(cs));
 await ev(async()=>{const ps=await GroveSheets.pagesFor(1,['_master'],{});const w=document.createElement('div');w.id='tprev';w.style.cssText='position:fixed;inset:0;background:#888;z-index:99999;overflow:auto;display:flex;gap:16px;padding:16px;zoom:.55';ps.forEach(x=>w.appendChild(x));document.body.appendChild(w)});
 await w(1500);await shot('04-callsheet');await ev(()=>document.getElementById('tprev').remove());
+// all-interiors day: one place, three rooms
+await ev(()=>{const ks=Object.keys(S).slice(6,9);const rs=['INT. BROWNSTONE - KITCHEN - DAY','INT. BROWNSTONE - STAIRS - NIGHT','INT. BROWNSTONE - BEDROOM - DAY'];ks.forEach((k,i)=>{S[k].loc='Brownstone';S[k].set=rs[i]});window._tmRows[3]=ks.map(k=>({t:'STRIP',sc:k}))});
+await page.click('.tv-days button:has-text("Day 3")');await w(2000);
+const m3=await ev(()=>{const M=GroveTMap.model(3);const p=M.pins[0];return {n:M.pins.length,name:p.name,rooms:p.rooms,nums:p.nums,moves:M.moves.length}});console.log('interiors',JSON.stringify(m3));
+ok('one shared pin',m3.n===1&&m3.name==='Brownstone'&&m3.rooms.join()==='Kitchen,Stairs,Bedroom'&&m3.nums.join()==='1,2,3'&&m3.moves===0);
+ok('rooms in key',await ev(()=>{const r=GroveTMap.printHTML(3,{});return !!r&&r.html.includes('Kitchen · Stairs · Bedroom')}));
+await shot('06-interiors');
+for(const v of ['Brownstone house','Brownstone']){await page.fill('.tm-side .tm-nm >> nth=0',v);await page.press('.tm-side .tm-nm >> nth=0','Tab');await w(700);ok('pin rename '+v,await ev(v=>GroveTMap.model(3).pins[0].name===v,v))}
+for(const v of ['Upstairs','Stairs']){await page.fill('.tm-side .tm-rm input >> nth=1',v);await page.press('.tm-side .tm-rm input >> nth=1','Tab');await w(700);ok('room rename '+v,await ev(v=>GroveTMap.model(3).pins[0].rooms[1]===v,v))}
+for(let i=0;i<2;i++){await page.selectOption('.tm-size select','off');await w(700);ok('off '+i,await ev(()=>GroveTMap.printHTML(3,{})===null&&GroveTMap.sizeFor(3)===null));
+  const cs=await ev(async()=>{const ps=await GroveSheets.pagesFor(3,['_master'],{});document.getElementById('prMeasure').innerHTML='';return ps.some(p=>p.querySelector('.tmx'))});ok('no map on sheet '+i,!cs);
+  ok('print map still works '+i,await ev(()=>!!GroveTMap.printHTML(3,{size:'x'})));
+  await page.selectOption('.tm-size select','auto');await w(700);ok('auto again '+i,await ev(()=>GroveTMap.sizeFor(3)==='q'))}
+await page.click('.tv-days button:has-text("Day 1")');await w(1500);
 // refresh: tab and data stay
 await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle&&GroveShell.handle(),null,{timeout:60000}).catch(()=>{});await w(5000);
 await page.addScriptTag({path:'yr.js'});await ev(()=>GroveShell.tool('call'));await w(1500);await ev(()=>__yr());await goTravel();await w(1500);
