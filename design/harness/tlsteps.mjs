@@ -126,7 +126,7 @@ export default async function(page,ok,shot,errs){const w=t=>page.waitForTimeout(
   await vis('.ps-card > .gh-btn').filter({hasText:'+ Break'}).first().click();await w(400);ok('add break',await ev(()=>GroveSlate._state().avail.br.length===1));await shot('14-avail');
   await click('.ps-tabs button',3);ok('cadence editor',await ev(()=>!!document.querySelector('.ps-et')));await shot('15-cad');
   for(const r of [1,2]){await vis('.ps-card > .gh-btn').filter({hasText:'+ Date'}).first().click();await w(400)}ok('add cadence dates',await ev(()=>GroveSlate._state().cad[0].ev.filter(v=>v.name==='New date').length===2));
-  await click('.ps-tabs button',4);ok('program calendar',await ev(()=>/Production windows/.test(document.querySelector('.sl').textContent)));await shot('16-prog');
+  await click('.ps-tabs button',4);ok('program calendar',await ev(()=>/Production windows/.test(document.querySelector('.ps').textContent)));await shot('16-prog');
   // link the sample to the cadence → pencils in its Timeline → accept one, skip one
   await click('.ps-tabs button',0);const sel=vis('.ps-t select').filter({has:page.locator('option',{hasText:'Spring Narrative'})}).first();await sel.selectOption({label:'Spring Narrative'});await w(800);
   ok('sample linked to cadence',await ev(()=>GroveSlate._state().plans.some(p=>p.pid&&p.cad)));

@@ -2062,7 +2062,7 @@ Each still follows the working rules: mock first only where a screen has open de
 
 - Step 1 (Production Timeline + Slate) is BUILT and LIVE; see the next section.
 
-## Dec 11 (9:08–) — STEP 1: PRODUCTION TIMELINE + PRODUCTION SLATE: BUILT and LIVE (board-v1796842200), tested in the cloud harness only (desktop 91/0, phone 390 px 87/0, blank production 18/0; live.mjs 176/0)
+## Dec 11 (9:08–) — STEP 1: PRODUCTION TIMELINE + PRODUCTION SLATE: BUILT and LIVE (board-v1796842300), tested in the cloud harness only (desktop 91/0, phone 390 px 87/0, blank production 18/0; live.mjs 176/0)
 Nothing was mocked: both were agreed in detail on Dec 11 and follow existing site patterns. Tests: `design/harness/tlsteps.mjs` (`STEPS=./tlsteps.mjs node jb.mjs out`, phone `W=390 HH=844`), `tlblank.mjs` (`BLANK=1`).
 
 **Production Timeline (`grove-timeline.js`, `GroveTL`, tool id `tl`, area `tl`)**
@@ -2081,7 +2081,7 @@ Nothing was mocked: both were agreed in detail on Dec 11 and follow existing sit
 - Owners' accounts get `tls_<pid>` (title, T, last, days, dated items) whenever the Hub or Timeline renders; the Slate reads it.
 - NOT built (no source exists yet): auto-tick for "Shot List done", "permits signed" (permits aren't tracked anywhere) and "boards approved" (Storyboard is step 2). Badge: none (nothing in it waits on her decision except pencils, which live in her account).
 
-**Production Slate (`grove-slate.js`, `GroveSlate`, Home tab "Production Slate", CSS prefix `ps-` — `sl-` and `lv-` were already taken by Sheet Layout and Day Tracker)**
+**Production Slate (`grove-slate.js`, `GroveSlate`, Home tab "Production Slate", CSS prefix `ps-` and root `.ps` — `sl-` and `lv-` were already taken by Sheet Layout and Day Tracker)**
 - Account doc `users/uid/grove/slate` `{kind:'slate', j: JSON}`: `plans[{id,title,first,days,cad,pid,color,on,acc}]`, `other[{id,title,color,items[{n,d,d2,imp}],cad,first,on}]`, `avail{wk[7] free|partial|class, br[{name,from,to,st}], ov[{d,st,note}]}`, `cad[{id,name,type,ev[{id,name,s,e,imp,firm,own,stage,biz}]}]`, `prog{school,name,win[],hol[],fixed[]}`, `ign{key:1}`.
 - Seeded on first open from her Spring Narrative Tracker's STRUCTURE: the "Spring Narrative" cadence (Slot Planner event rules + Week-by-Week firm items: Shot list done T–10, Call sheet out T–2), weekly availability (Mon–Thu Partial, Fri–Sun Free) and the NYU program calendar (window 3/12–4/11/2027, MLK + Presidents' Day, script due 2/10, structural lock 2/17, final crew asks 1/8, checkout 3/10–11, partnership meeting 12/11). No planned productions (her director slots are guesses).
 - Lanes: every production she's on (from `tls_` copies, else settings first/days) + planned + other projects; prep bar, shoot block, dashed post; every date a marker, only Full days and Meetings labeled; program window band, holidays, breaks, today, ⛔/⚠ markers (click → Check). Productions table under it (include, color, title, first shoot day, days, cadence, link to a production in The Grove, delete); Other projects table + "Edit dates".

@@ -103,15 +103,15 @@
       for(const m of E.filter(x=>x.imp==='meet')){const o=bigs.filter(x=>x.l!==m.l);if(o.length)out.push({d:s,lv:'w',t:`You’d miss ${m.l.title} · ${m.n} (${o.map(lbl).join(', ')})`,ls:[m.l,...new Set(o.map(x=>x.l))],own:m.own})}
       for(const m of E.filter(x=>x.imp==='nice')){const o=bigs.filter(x=>x.l!==m.l);if(o.length||st==='class')out.push({d:s,lv:'i',t:`${m.l.title} · ${m.n}: ${o.length?o.map(lbl).join(', '):'class day'}`,ls:[m.l,...new Set(o.map(x=>x.l))],own:m.own})}}
     const W=(S.prog&&S.prog.win)||[];if(W.length)for(const l of L){if(!l.on||!l.T||l.kind==='other')continue;const w=W.find(x=>x.from&&x.to&&x.from<=l.T&&x.to>=l.T);
-      if(!w)out.push({d:l.T,lv:'w',t:`${l.title} shoots outside the production window`,ls:[l]});else if((l.last||l.T)>=w.to)out.push({d:l.last||l.T,lv:'w',t:`${l.title}: no backup day · ${w.name||'the window'} closes ${sh(w.to)}`,ls:[l]})}
+      if(!w)out.push({d:l.T,lv:'w',t:`${l.title} shoots outside the production window`,ls:[l],nd:1});else if((l.last||l.T)>=w.to)out.push({d:l.last||l.T,lv:'w',t:`${l.title}: no backup day · ${w.name||'the window'} closes ${sh(w.to)}`,ls:[l],nd:1})}
     out.forEach(c=>{c.key=c.d+'|'+c.t.replace(/\s+/g,' ')});return out.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:'xwi'.indexOf(x.lv)-'xwi'.indexOf(y.lv))}
   const movable=l=>l.kind!=='other'&&!!l.T;
   // a suggested fix: the smallest move of one of the productions involved that clears its ⛔ (and adds none)
   function fixFor(c,base){const ord=c.ls.slice().sort((p,q)=>(p.kind==='plan'?0:1)-(q.kind==='plan'?0:1));const n0=base.filter(x=>x.lv==='x').length;const cnt=(lid)=>base.filter(x=>x.lv!=='i'&&x.ls.some(l=>l.id===lid)).length;
     for(const l of ord){if(!movable(l))continue;const mine=cnt(l.id);
       for(const k of [7,-7,1,-1,2,-2,3,-3,14,-14,4,-4,5,-5,6,-6,21,-21]){const keep=wi[l.id]||0;wi[l.id]=keep+k;const C=checks();wi[l.id]=keep;if(!wi[l.id])delete wi[l.id];
-        const n1=C.filter(x=>x.lv==='x').length;const m1=C.filter(x=>x.lv!=='i'&&x.ls.some(y=>y.id===l.id)).length;
-        if(n1<=n0&&m1<mine)return {l,k,to:add(l.T,k)}}}return null}
+        const n1=C.filter(x=>x.lv==='x').length;const m1=C.filter(x=>x.lv!=='i'&&x.ls.some(y=>y.id===l.id)).length;const still=c.nd?C.some(x=>x.t===c.t):C.some(x=>x.key===c.key);
+        if(!still&&n1<=n0&&m1<mine)return {l,k,to:add(l.T,k)}}}return null}
 
   // ---------- page
   const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(x){return null}};
@@ -120,7 +120,7 @@
   async function render(target){el=target||el;if(!el)return;addCss();if(!ready){el.innerHTML='<main>Loading…</main>';await loadAll();ready=true;if(!el.isConnected)return;draw();return}draw();const t0=el;await loadAll();if(t0===el&&el.isConnected)draw()}
   function draw(){if(!el||!el.isConnected||!S)return;const sx=($('psSc')||{}).scrollLeft;const L=lanes();const C=checks(L);const vis=C.filter(c=>!S.ign[c.key]);const n={x:0,w:0,i:0};vis.forEach(c=>n[c.lv]++);
     const tabs=[['lanes','Lanes'],['check','Check'],['avail','Availability'],['cad','Cadences'],['prog','Program calendar']];
-    el.innerHTML=`<div class="gh-conf"><b>PRIVATE</b>Only you can see your Production Slate.</div><main class="sl"><div class="ps-top"><h1>Production Slate</h1><nav class="ps-tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveSlate.tab('${k}')">${l}${k==='check'&&(n.x+n.w)?`<i>${n.x+n.w}</i>`:''}</button>`).join('')}</nav></div>
+    el.innerHTML=`<div class="gh-conf"><b>PRIVATE</b>Only you can see your Production Slate.</div><main class="ps"><div class="ps-top"><h1>Production Slate</h1><nav class="ps-tabs">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveSlate.tab('${k}')">${l}${k==='check'&&(n.x+n.w)?`<i>${n.x+n.w}</i>`:''}</button>`).join('')}</nav></div>
       ${tab==='check'?checkHTML(L,C):tab==='avail'?availHTML():tab==='cad'?cadHTML():tab==='prog'?progHTML():lanesHTML(L,C,n)}</main>`;
     const sc=$('psSc');if(sc){if(sx!=null)sc.scrollLeft=sx;else{const cv=sc.querySelector('.ps-cv');if(cv)sc.scrollLeft=Math.max(0,diff(cv.dataset.s,today())*+cv.dataset.px-160)}}}
   function wiBar(L,C){const ks=Object.keys(wi).filter(k=>wi[k]);if(!ks.length&&!swap)return '';if(swap)return `<div class="ps-wi"><b>Swap two shoots</b><span>${swap.a?`${e((L.find(l=>l.id===swap.a)||{}).title||'')} · now pick the other`:'Pick the first production'}</span><button class="gh-btn" onclick="GroveSlate.swapOff()">Cancel</button></div>`;
@@ -195,9 +195,9 @@
     const A=L.find(x=>x.id===swap.a);const k=diff(A.T,l.T);wi[A.id]=(wi[A.id]||0)+k;wi[l.id]=(wi[l.id]||0)-k;[A.id,l.id].forEach(i=>{if(!wi[i])delete wi[i]});swap=null;draw()}
 
   const css=`
-  .sl{max-width:1400px}.ps-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}.ps-top h1{font:600 32px "EB Garamond",serif;margin:0}
+  .ps{max-width:1400px}.ps-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}.ps-top h1{font:600 32px "EB Garamond",serif;margin:0}
   .ps-tabs{display:flex;border-bottom:2px solid #111;flex-wrap:wrap}.ps-tabs button{border:0;background:none;font:700 13.5px Lato,sans-serif;padding:8px 14px;border-bottom:4px solid transparent;margin-bottom:-2px;cursor:pointer;color:#111}.ps-tabs button.on{border-bottom-color:#bd5103}.ps-tabs i{font-style:normal;background:#b00012;color:#fff;font:900 10.5px Lato,sans-serif;padding:0 6px;margin-left:6px}
-  .sl .gh-btn{cursor:pointer}.sl .gh-btn.on{background:#111;color:#fff}.sl .gh-btn.or{background:#bd5103;border-color:#bd5103;color:#fff}.sl a{color:#bd5103;font-weight:900;cursor:pointer;text-decoration:underline;margin-left:6px}
+  #gHome .ps .gh-btn{cursor:pointer}#gHome .ps .gh-btn.on{background:#111;color:#fff;border-color:#111}#gHome .ps .gh-btn.or{background:#bd5103;border-color:#bd5103;color:#fff}.ps a{color:#bd5103;font-weight:900;cursor:pointer;text-decoration:underline;margin-left:6px}
   .ps-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}.ps-r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.ps-cnt{display:flex;gap:10px;font:900 13px Lato,sans-serif}.ps-cnt .x{color:#b00012}.ps-cnt .w{color:#8a3a02}.ps-cnt .ok{color:#1f6b2a}
   .ps-wi{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#111;color:#fff;padding:8px 12px;margin-bottom:10px}.ps-wi b{background:#bd5103;padding:1px 7px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}.ps-wi span{flex:1;min-width:200px}.ps-wi .gh-btn{background:#fff}.ps-wi .gh-btn.or{background:#bd5103;color:#fff}
   .ps-ch{display:grid;grid-template-columns:190px minmax(0,1fr);border:1.5px solid #111;background:#fff}.ps-names{position:relative;border-right:1.5px solid #111}
