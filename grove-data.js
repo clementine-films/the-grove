@@ -48,7 +48,8 @@
     if(r==='Director'){all('e');a.budget='v';a.tl='v';return {a,s:{}}}
     if(r==='1st AD'){['sched','seq','call','dpr','onset','needs','live'].forEach(k=>a[k]='e');['loc','people','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     if(r==='Editor'){a.postsch='e';['seq','sched','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
-    if(r==='Sound Designer'||r==='Colorist'||r==='Composer'){a.postsch='c';a.tl='v';return {a,s:{}}}
+    if(r==='Sound Designer'||r==='Colorist'){a.postsch='c';a.tl='v';return {a,s:{}}}
+    if(r==='Composer'){a.postsch='c';a.tl='v';a.clear='e';return {a,s:{}}}
     if(r==='Storyboard Artist'){a.sb='e';['seq','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     if(r==='Production Designer'){a.sb='c';return {a,s:{}}}
     if(r==='DP'){a.seq='e';a.sb='c';['sched','call','loc','needs','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}

@@ -281,7 +281,9 @@
       <div class="g2">${Sel('Kind','kind',KINDS)}${Sel('Plan','plan',[''].concat(PLANS))}<label><span>Owner</span><select ${dis} onchange="GroveClear.cset('${id}','own',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===c.own?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label>${c.el||sdScenes(c)?'':F('Scenes','sc')}</div>
       ${ask?`<details open><summary>Who to ask</summary><div class="g2">${F('Rights holder','holder')}${F('Contact','contact')}${c.kind==='Music'?F('Second side','side2',{full:1}):''}${F('Asked on','askedOn',{type:'date'})}</div></details>
       <details open><summary>What it covers</summary><div class="g2">${F('Use','use')}${F('Length','len')}${Sel('Where it can show','where',['','Festivals only','Festivals and online','All media'])}${F('Until','until')}</div></details>`:''}
-      <details ${c.tc||c.tf?'open':''}><summary>In the cut</summary><div class="g2">${F('In the cut at (min:sec)','tc')}${Sel('Temp or final','tf',['','Temp','Final'])}</div></details>
+      ${(()=>{const Q=c.kind==='Music'&&window.GroveMusic?GroveMusic.cuesFor(id):[];if(!Q.length)return `<details ${c.tc||c.tf?'open':''}><summary>In the cut</summary><div class="g2">${F('In the cut at (min:sec)','tc')}${Sel('Temp or final','tf',['','Temp','Final'])}</div></details>`;
+        const t=s=>s==null?'':`${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`;
+        return `<details open><summary>In the cut</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;font-weight:700">${Q.map(q=>`<div><b style="display:inline-block;min-width:22px">${q.no}</b>${q.i!=null?`${t(q.i)} → ${t(q.o)} · `:''}${q.l!=null?`${pad(Math.floor(q.l/60))}:${pad(q.l%60)} (min:sec)`:''}</div>`).join('')}</div><div class="g2">${Sel('Temp or final','tf',['','Temp','Final'])}<div style="align-self:end"><button class="cl-a" onclick="GroveShell.tool('clear','Music');GroveMusic.pick('${id}')">Open in Music</button></div></div></details>`})()}
       <details ${c.then||c.with||s===4?'open':''}><summary>If it doesn’t clear</summary><div class="g2">${Sel('Then','then',[''].concat(['Replace','Keep out of frame','Remove','Cut the moment']))}${F('With','with')}</div></details>
       <details ${file||c.link?'open':''}><summary>Paper</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'File')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}')">Remove</button>`:''}</div>`
         :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${id}')">${busy[id]?'Adding…':'Drop the signed paper here, or choose a file'}</div>`:''}${F('Or a link to it','link',{full:1})}</div></details>
@@ -470,13 +472,13 @@
     return `<tr><td style="font-weight:900">Permits</td><td>${e(p.n)}${p.by?' · '+e(p.by):''}</td><td>${e(a)} ${e(acctName(a))}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${p.id}')">Accept</button> <button class="bb-btn s" onclick="GroveClear.incDeny('${p.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Permits');GroveClear.ppick('${p.id}')">Review</button></td></tr>`}).join('')}
 
   // ---------- pages
-  const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Permits':permitsHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
+  const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Music':()=>window.GroveMusic?GroveMusic.html():'','Permits':permitsHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
   let sgAsk=false;
   {const _r=render;render=function(){
     // a redraw (a save coming back, a teammate's change) must not take the words being typed, the cursor or the open menu.
     // Read before _r(): the redraws wrapped inside it empty the page first.
     const M0=document.getElementById('main');const keep=M0?[...M0.querySelectorAll('[data-keep]')].map(el=>({k:el.dataset.keep,v:el.value,a:el.selectionStart,b:el.selectionEnd,f:document.activeElement===el,s:el.scrollTop,t:el.dataset.t})):[];const insOpen=!!(M0&&M0.querySelector('#clIns .cl-insm:not([hidden])'));const sure=M0?[...M0.querySelectorAll('button[data-sure]')].map(b=>[b.getAttribute('onclick'),b.textContent]):[];
-    _r();if(typeof PROD==='undefined'||!PROD||GroveBoard.tool()!=='clear')return;const fn=PAGES[page];if(!fn)return;addCss();const h0=H();
+    _r();{const wr=document.querySelector('.wrap');if(wr)wr.classList.remove('mu-on')}if(typeof PROD==='undefined'||!PROD||GroveBoard.tool()!=='clear')return;const fn=PAGES[page];if(!fn)return;addCss();const h0=H();
     if(h0&&h0.sensCan('money','v')&&!h0._sensOn.money){h0.sensLoad('money').then(()=>render())}
     if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact){h0.sensLoad('contact').then(()=>render())}
     if(GS()&&!GS().loaded()&&myId()&&!sgAsk){sgAsk=true;GS().load().then(()=>{sgAsk=false;if(GS().loaded())render()})}
@@ -486,7 +488,7 @@
     // a "click again" button that was already clicked once stays that way
     for(const [oc,tx] of sure){const b=[...main.querySelectorAll('button[onclick]')].find(x=>x.getAttribute('onclick')===oc);if(b){b.dataset.sure=1;b.textContent=tx}}
     const pp=document.getElementById('pp');let ph='';
-    if(page==='Releases'&&rsel)ph=relPanel(rsel);else if(page==='Clearances'&&csel)ph=clearPanel(csel);else if(page==='Permits'&&psel){ph=permitPanel(psel);if(!ph)psel=null}
+    if(page==='Releases'&&rsel)ph=relPanel(rsel);else if(page==='Clearances'&&csel)ph=clearPanel(csel);else if(page==='Permits'&&psel){ph=permitPanel(psel);if(!ph)psel=null}else if(page==='Music'&&window.GroveMusic)ph=GroveMusic.panel();
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}
     if(page==='Forms'&&fsel)paintForm();if(page==='Forms'&&mine===null)loadMine()}}
 
@@ -514,7 +516,7 @@
     sdIgn(el,sd){const c=cfg();if(sd)c.ign['sd:'+sd]=1;if(el)c.ign[el]=1;putCfg(c);render()},
     printLog(){GrovePrint.print(logSrc)},
     // Post Schedule's picture lock: items in the cut (a time or Temp / Final typed) that aren't cleared yet, or are still temp
-    inCut(){try{return all('clc').filter(c=>!c.nn&&(String(c.tc||'').trim()||c.tf)).map(c=>({id:c.id,n:c.n||'Untitled',tc:c.tc||'',temp:c.tf==='Temp',cleared:cst(c)===3}))}catch(x){return []}},
+    inCut(){try{const mc=c=>c.kind==='Music'&&window.GroveMusic&&GroveMusic.cuesFor(c.id).length;return all('clc').filter(c=>!c.nn&&(String(c.tc||'').trim()||c.tf||mc(c))).map(c=>({id:c.id,n:c.n||'Untitled',tc:c.tc||'',temp:c.tf==='Temp',cleared:cst(c)===3}))}catch(x){return []}},
     incN(){try{return incFacts().length+pincFacts().length}catch(x){return 0}},
     psearch(v){pq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     ppick(id){psel=id;render()},

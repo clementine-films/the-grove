@@ -1,6 +1,6 @@
 export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);
   await ev(()=>GroveShell.tool('clear','Clearances'));await w(2000);
-  const id=await ev(()=>{const r=GroveBoard.handle().all('clc')[0];return r?r.id:null});ok('a clearance',!!id);
+  const id=await ev(()=>{const r=GroveBoard.handle().all('clc').find(x=>!x.x&&x.d.kind!=='Music');return r?r.id:null});ok('a clearance',!!id);
   await ev(id=>GroveClear.cpick(id),id);await w(800);ok('In the cut section',await ev(()=>/In the cut/.test(document.querySelector('.clp').textContent)));
   await page.locator('.clp summary:text-is("In the cut")').click();await w(300);
   for(const v of ['4:10','5:20']){const i=page.locator('.clp label:has-text("In the cut at") input');await i.fill(v);await i.press('Tab');await w(600)}

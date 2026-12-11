@@ -12,7 +12,7 @@
     sched:[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Share',['Print & Reports']],['Design',['Strip Colors','Layouts']]],
     seq:[['Shots',['Shot List','Priorities','Lighting Plan','Owed','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]],
     people:[['People',['Roster','Casting','Contact List','Info Forms']]],
-    clear:[['Clearances & Releases',['Releases','Clearances','Permits','Forms','SAG-AFTRA']]],
+    clear:[['Clearances & Releases',['Releases','Clearances','Music','Permits','Forms','SAG-AFTRA']]],
     loc:[['Locations',['Shooting Locations','Scouting','Set Operations']]],
     call:[['Plan',['Days','Reminders','Travel']],['Sheets',['Sheet Layout','Sent Versions']]],
     onset:[['Today',["The Day's Packet",'Sides']],['Department Reports',['Continuity','Camera Reports','Sound Report','Equipment Checklist']],['Production',['Purchases & Receipts','Location Condition','Skins','Contacts & Emergency','Incident Reports']],['Setup',['Paperwork Setup']]],

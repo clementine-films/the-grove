@@ -296,7 +296,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(id==='sched')return T(()=>H.all('scene').filter(r=>r.d&&r.d.s&&r.d.s.cut).length);
     if(id==='seq')return T(()=>GroveSeqSync.incoming().length);
     if(id==='needs')return T(()=>GroveNeeds.due());
-    if(id==='clear')return T(()=>{const wk=iso(new Date(Date.now()+7*864e5));return shootDays().filter(d=>d.iso&&d.iso>=today&&d.iso<=wk).reduce((n,d)=>n+GroveClear.missing(d.k).length,0)});
+    if(id==='clear')return T(()=>{const wk=iso(new Date(Date.now()+7*864e5));return shootDays().filter(d=>d.iso&&d.iso>=today&&d.iso<=wk).reduce((n,d)=>n+GroveClear.missing(d.k).length,0)+(window.GroveMusic?GroveMusic.outOfDate():0)});
     if(id==='call')return T(()=>shootDays().reduce((n,d)=>n+((GroveCall.sentImpact(+d.k)||{}).changed||0),0));
     if(id==='live')return T(()=>H.isOwner()?H.all('live').filter(r=>r.d&&r.d.req&&r.d.req.st==='wait').length:0);
     if(id==='dpr')return T(()=>{const R=dprOf();return shootDays().filter(d=>d.iso&&d.iso<today&&R[String(d.k)]!==2).length});
