@@ -169,7 +169,7 @@ body.spl-drag,body.spl-drag *{cursor:col-resize!important;user-select:none!impor
 .spl.ph{grid-template-columns:1fr}.spl.ph .spl-d{display:none}.spl.ph .spl-p.off{display:none}
 .spl.ph .spl-t{display:flex;border:1.5px solid #111;margin:10px 10px 0;position:sticky;top:0;z-index:20;background:#fff}.spl.ph .spl-t button{flex:1;padding:8px;border:0;background:#fff;font:900 12.5px Lato,sans-serif;color:#111}.spl.ph .spl-t button.on{background:#bd5103;color:#fff}
 .spl-sbar{display:flex;gap:10px;align-items:center;margin:0 0 10px;font:900 12.5px Lato,sans-serif}.spl-sbar select{border:1.5px solid #111;padding:5px;font:900 12.5px Lato,sans-serif}
-.spl-scr .lnbox{max-height:none}.spl-p .cs-wrap{grid-template-columns:1fr}.spl-p .cs-side{position:static}.spl-p .sb-h1 h1{font-size:24px}
+.spl-scr .lnbox{max-height:none}.spl-p .cs-wrap{display:block}.spl-p .cs-mid{width:100%}.spl-p .cs-side{display:none!important}.spl-p .cs-tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.spl-p .cs-trio{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.spl-p .cs-depts{grid-template-columns:1fr}.spl-p .sb-h1 h1{font-size:24px}
 .spl.ph .spl-p{padding:10px}.spl.ph .spl-tabs,.spl.ph .spl-pb button[title="Swap sides"]{display:none}
 @media print{.spl-w,.spl-pb,.spl-d,.spl-t{display:none!important}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
