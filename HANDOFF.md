@@ -2005,13 +2005,14 @@ Replaces the Plan tab's transit diagram (`mapSVG` + "Everyone's plan" timeline i
 
 ## Dec 11 (8:51–9:07 AM) — Three NEW tools described and AGREED: Production Timeline + Slate, Storyboard, Placements. Build order for all remaining tools CONFIRMED. NOTHING mocked, NOTHING built.
 
-**BUILD ORDER — CONFIRMED by her Dec 11, 9:07 AM** (replaces the Dec 8 proposed order of the Coming tools; Distant Location stays closed, Music Cue Sheets is a Clearances & Releases tab):
-1. Production Timeline + Production Slate (most later tools send dates into it; she plans five productions by hand now).
-2. Storyboard + the three split views (spring films are in prep; boards come before the shot list) + the Shot Plot link (Part 5) + Shot Plot diagram capture for the Lighting Plan (added Dec 11, 9:50 AM; see below).
-3. Wrap. 4. Post Schedule.
-5. Clearances & Releases: Music tab + Placements tab, built together (Credits reads both).
-6. Credits. 7. Rights & Chain of Title. 8. Delivery Checklist (picks up placement proof stills then). 9. Festival Plan.
-Each still follows the working rules: mock first only where a screen has open design questions.
+**BUILD ORDER — REVISED and CONFIRMED by her Dec 11, 10:03 AM** (supersedes the 9:07 AM order; Distant Location stays closed, Music Cue Sheets is a Clearances & Releases tab):
+1. Production Timeline + Production Slate — she is building it now (Dec 11, ~10 AM).
+2. **ONE mock canvas for every remaining screen that has open design questions** (Storyboard incl. sketch canvas + animatic, split views, Shot Plot picker / Build in Shot Plot, Wrap, Post Schedule, Music tab, Credits, Rights & Chain of Title, Delivery Checklist). She gives ONE round of feedback on the whole canvas; after that every build below runs straight through with no mock pauses (ship live → screenshots → fixes).
+3. Storyboard + the three split views + the Shot Plot link (Part 5) + Shot Plot diagram capture — ONE pass, NOT split (her call).
+4. Wrap. 5. Post Schedule. 6. Clearances & Releases: Music tab. 7. Credits. 8. Rights & Chain of Title. 9. Delivery Checklist.
+10. **Whole-site audit + polish pass.** Go through every tool on a sample production in the cloud harness (never her live account): every button / tab clicked twice, left and re-entered, refreshed; desktop + phone sizes; her standing rules (no clutter text, no gray text, no cream main headers, collapsible / grouped sections ordered by importance, no long scrolling pages, 12-hour times, Mac keys, typing recalculates with no buttons or notices); visual consistency across tools; cross-tool data flows end to end; plus the polish items parked until the end. Send her the findings as one list to triage; she decides what changes; then build the changes.
+11. **DEFERRED — hers to pick up later, after everything above is done:** Clearances & Releases **Placements** tab, and **Festival Plan** (not submitting this cycle). When built, wire their connections into the tools that already exist (Credits reads placement wording; Delivery picks up proof stills; Festival acceptance drafts a Delivery).
+Batch screenshot reviews where possible (two or three tools' screenshots at once, one fix list).
 
 ### Production Timeline (each production) — AGREED
 - One plan with every date. Sits in the header row next to Budget & Books.
@@ -2052,7 +2053,7 @@ Each still follows the working rules: mock first only where a screen has open de
 - Feeds: Production & Set Needs (loans = Borrowed with return date; gifts end in Wrap as Kept); Budget & Books via Incoming (fee = income for the financing plan, in-kind = cost avoided; never automatic); Credits (wording as a suggestion she and the director accept); Delivery (proof stills, brand as recipient; wired when Delivery is built); Production Timeline (outreach start counted back from the shoot, approvals, payment and return dates).
 - Prints: Pitch sheet (logline, tone, audience, shoot and release dates, open scenes) and Obligations sheet (promises per scene for props, wardrobe, 1st AD).
 
-### Shot Plot diagram capture for the Lighting Plan — AGREED Dec 11 (9:46–9:50 AM), part of step 2
+### Shot Plot diagram capture for the Lighting Plan — AGREED Dec 11 (9:46–9:50 AM), part of step 3 (Storyboard step)
 - Needs the Shot Plot link (Part 5, agreed, never built) — build it in step 2.
 - **Shot Plot change (shot-plot repo):** each setup saves a picture of its PLAN DIAGRAM (the printed overhead diagram, legible at print size) whenever the setup is saved. **Plan diagram only** — no mock-up frame.
 - **The Grove:** the Light ID image slot (Notes strip, `SEQ.key[L].img`) gets **From Shot Plot** next to Upload: picker of the linked plots by scene → setup with thumbnails; never automatic. The per-shot Diagram slot (`shot.dia`) gets the same option. The Grove stores its own copy (uploads size rules) so teammates without Shot Plot access see it; prints in the Lighting Plan print.
