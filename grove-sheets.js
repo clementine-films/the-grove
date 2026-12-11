@@ -242,7 +242,7 @@
     const first=n=>String(n||'').split(' ')[0];const both=inn&&home;
     let h='';
     if(inn){if(both)h+=`<div class="mv-sh">GETTING IN</div>`;
-      vs.forEach((v,i)=>{const V=R.V[v.id];if(!V)return;const col=v.color||VCOL[i%VCOL.length];const times=[];if(V.dep!=null){let t=V.dep;times.push(t);V.segs.forEach(m=>{t+=m||0;times.push(t)})}
+      vs.forEach((v,i)=>{const V=R.V[v.id];if(!V)return;const col=v.color||VCOL[i%VCOL.length];const times=V.ar&&V.ar[0]!=null?V.ar.slice():[];if(!times.length&&V.dep!=null){let t=V.dep;times.push(t);V.segs.forEach(m=>{t+=m||0;times.push(t)})}
       const stops=V.stops.map((s,j)=>{const who=s.kind==='pick'?s.who.map(o=>first(o.name)).join(', '):s.kind==='set'?'':j===0?(V.aboard.filter(o=>!V.picks.includes(o)).map(o=>first(o.name)).join(', ')):'';
         // the place's own name is the label; a kind label only where it adds something
         const lab=s.kind==='set'?'Set':s.kind==='pick'?'Pick up':s.kind==='meet'?'':'Start';

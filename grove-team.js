@@ -347,16 +347,16 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   const dsId=k=>'ds_'+String(k).replace(/[^\w-]/g,'_');
   // a pick is 'ds|<day>' (Day Schedule) or 'tm|<day>' (Travel map); a bare day is a Day Schedule
   const pk=x=>{x=String(x);return x.includes('|')?x:'ds|'+x};
-  const docIdOf=x=>{const [kd,k]=pk(x).split('|');return (kd==='tm'?'tm_':'ds_')+String(k).replace(/[^\w-]/g,'_')};
+  const docIdOf=x=>{const [kd,k]=pk(x).split('|');return (kd==='tm'?'tm_':kd==='tp'?'tp_':'ds_')+String(k).replace(/[^\w-]/g,'_')};
   function shareDoc(forUid,preset){ensure();H=S().handle();if(watchFor!==H)listenAll();const box=document.createElement('div');box.className='gtm';box.id='gtShare';
     const days=H.all('day').map(r=>r.d).filter(Boolean).sort((a,b)=>+a.k-+b.k);const st={pick:preset?pk(preset):null,chips:[],lv:'v'};
     if(forUid){const m=(H.doc.members||{})[forUid];if(m)st.chips.push({u:forUid,l:nameOf(m)})}
     const status=k=>{const d=docs.find(x=>x.id===docIdOf(k));return d&&d.status?' · '+d.status[0].toUpperCase()+d.status.slice(1):''};
-    const maps=days.filter(d=>H.get('tmap~'+d.k));
+    const maps=days.filter(d=>H.get('tmap~'+d.k));const plans=days.filter(d=>H.get('trv~'+d.k));
     const draw=()=>{const q=(($('gtSq')||{}).value||'').toLowerCase();const L=days.filter(d=>!q||('day schedule day '+d.k+' '+((d.s||{}).date||'')).toLowerCase().includes(q));
       box.innerHTML=`<div class="gt-mb"><div class="gt-mh"><h2>Share one document</h2><button class="gt-x" aria-label="Close" data-a="x">×</button></div><div class="gt-cols">
         <div><input id="gtSq" placeholder="Find a document" aria-label="Find a document" value="${e(q)}"><div class="gt-g">SCHEDULE</div>${L.map(d=>`<div class="gt-dr ${st.pick==='ds|'+d.k?'on':''}" data-k="ds|${e(d.k)}"><input type="radio" name="gtDoc" ${st.pick==='ds|'+d.k?'checked':''} style="width:auto" aria-label="Day Schedule · Day ${e(d.k)}"><span>Day Schedule · Day ${e(d.k)}${status('ds|'+d.k)}</span></div>`).join('')||'<div class="gt-note" style="padding:8px 0">No shoot days yet.</div>'}
-          ${(()=>{const M=maps.filter(d=>!q||('travel map day '+d.k+' '+((d.s||{}).date||'')).toLowerCase().includes(q));return M.length?`<div class="gt-g">TRAVEL</div>${M.map(d=>`<div class="gt-dr ${st.pick==='tm|'+d.k?'on':''}" data-k="tm|${e(d.k)}"><input type="radio" name="gtDoc" ${st.pick==='tm|'+d.k?'checked':''} style="width:auto" aria-label="Travel map · Day ${e(d.k)}"><span>Travel map · Day ${e(d.k)}${status('tm|'+d.k)}</span></div>`).join('')}`:''})()}</div>
+          ${(()=>{const M=maps.filter(d=>!q||('travel map day '+d.k+' '+((d.s||{}).date||'')).toLowerCase().includes(q));const TP=plans.filter(d=>!q||('travel plan day '+d.k+' '+((d.s||{}).date||'')).toLowerCase().includes(q));return M.length||TP.length?`<div class="gt-g">TRAVEL</div>${TP.map(d=>`<div class="gt-dr ${st.pick==='tp|'+d.k?'on':''}" data-k="tp|${e(d.k)}"><input type="radio" name="gtDoc" ${st.pick==='tp|'+d.k?'checked':''} style="width:auto" aria-label="Travel plan · Day ${e(d.k)}"><span>Travel plan · Day ${e(d.k)}${status('tp|'+d.k)}</span></div>`).join('')}${M.map(d=>`<div class="gt-dr ${st.pick==='tm|'+d.k?'on':''}" data-k="tm|${e(d.k)}"><input type="radio" name="gtDoc" ${st.pick==='tm|'+d.k?'checked':''} style="width:auto" aria-label="Travel map · Day ${e(d.k)}"><span>Travel map · Day ${e(d.k)}${status('tm|'+d.k)}</span></div>`).join('')}`:''})()}</div>
         <div><label class="gt-k" for="gtWith">With</label><input id="gtWith" autocomplete="off" placeholder="A person, a role, or an email"><div class="gt-sug" id="gtSug"></div>
           <div class="gt-chips">${st.chips.map((c,i)=>`<span class="gt-chip">${e(c.l)}<button data-rm="${i}" aria-label="Remove">×</button></span>`).join('')}</div>
           <label class="gt-k" for="gtLv">Access</label><select id="gtLv"><option value="v" ${st.lv==='v'?'selected':''}>View</option><option value="c" ${st.lv==='c'?'selected':''}>Comment</option></select>
@@ -380,7 +380,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     document.body.appendChild(box);draw()}
   async function ensureDoc(x){const [kd,k]=pk(x).split('|');const id=docIdOf(x);const ref=PR().collection('docs').doc(id);let d=docs.find(y=>y.id===id);
     if(!d){try{const sn=await ref.get();if(sn.exists){d=Object.assign({id},sn.data());docs.push(d)}}catch(x){}}
-    if(!d){const tm=kd==='tm';const html=tm?GroveTMap.docHTML(H,k):GroveBoard.dayHTML(H,k);const o={ar:tm?'call':'sched',cl:false,kind:kd,day:String(k),title:(tm?'Travel map':'Day Schedule')+' · Day '+k,status:tm?'':'draft',html,see:[],cm:[],ed:[],own:[],by:me(),at:Date.now(),up:Date.now()};
+    if(!d){const tm=kd==='tm',tp=kd==='tp';const html=tp?GroveTravel.docHTML(H,k):tm?GroveTMap.docHTML(H,k):GroveBoard.dayHTML(H,k);const o={ar:tm||tp?'call':'sched',cl:false,kind:kd,day:String(k),title:(tp?'Travel plan':tm?'Travel map':'Day Schedule')+' · Day '+k,status:tm||tp?'':'draft',html,see:[],cm:[],ed:[],own:[],by:me(),at:Date.now(),up:Date.now()};
       await ref.set(o);d=Object.assign({id},o);docs.push(d)}return id}
   async function doShare(k,chips,lv){const id=await ensureDoc(k);const ref=PR().collection('docs').doc(id);const uids=new Set();const emails=[];
     for(const c of chips){if(c.u)uids.add(c.u);else if(c.role)people().filter(m=>m.r===c.role).forEach(m=>uids.add(m.u));else if(c.email)emails.push(c.email)}
@@ -391,8 +391,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     try{if(v==='n')await ref.update({see:FV().arrayRemove(uid),cm:FV().arrayRemove(uid),ed:FV().arrayRemove(uid)});
       else if(v==='c')await ref.update({see:FV().arrayUnion(uid),cm:FV().arrayUnion(uid)});else await ref.update({see:FV().arrayUnion(uid),cm:FV().arrayRemove(uid)})}catch(x){flash('That change didn’t go through.')}}
   // a shared Day Schedule follows the Schedule by itself (it isn't sent or signed)
-  let docT=0;function changed(h){if(!h||!docs.length||watchFor!==h)return;clearTimeout(docT);docT=setTimeout(()=>{for(const d of docs.filter(x=>(x.kind==='ds'||x.kind==='tm')&&!['sent','signed','filed'].includes(x.status))){
-      let html='';try{html=d.kind==='tm'?(window.GroveTMap?GroveTMap.docHTML(h,d.day):''):GroveBoard.dayHTML(h,d.day)}catch(x){continue}if(html&&html!==d.html){d.html=html;PR().collection('docs').doc(d.id).update({html,up:Date.now()}).catch(()=>{})}}},2500)}
+  let docT=0;function changed(h){if(!h||!docs.length||watchFor!==h)return;clearTimeout(docT);docT=setTimeout(()=>{for(const d of docs.filter(x=>(x.kind==='ds'||x.kind==='tm'||x.kind==='tp')&&!['sent','signed','filed'].includes(x.status))){
+      let html='';try{html=d.kind==='tp'?(window.GroveTravel?GroveTravel.docHTML(h,d.day):''):d.kind==='tm'?(window.GroveTMap?GroveTMap.docHTML(h,d.day):''):GroveBoard.dayHTML(h,d.day)}catch(x){continue}if(html&&html!==d.html){d.html=html;PR().collection('docs').doc(d.id).update({html,up:Date.now()}).catch(()=>{})}}},2500)}
 
   // ---------- what a teammate sees: their documents on the hub, and one document on its own page
   function sharedHTML(){H=S().handle();if(!H)return '';if(watchFor!==H)listenAll();if(H.isOwner())return '';const L=docs.filter(d=>(d.see||[]).includes(me()));

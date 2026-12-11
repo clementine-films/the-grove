@@ -419,7 +419,7 @@
   function addCss(){if(document.getElementById('tmCss'))return;const s=document.createElement('style');s.id='tmCss';s.textContent=css;document.head.appendChild(s)}
 
   // on a phone the map gets the whole width (the side list folds away while the map is open)
-  {const _r=render;render=function(){_r();const w=document.querySelector('.wrap');if(w)w.classList.toggle('tm-on',typeof PROD!=='undefined'&&!!PROD&&window.GroveBoard&&GroveBoard.tool()==='call'&&page==='Travel'&&tab==='map')}}
+  {const _r=render;render=function(){_r();const w=document.querySelector('.wrap');if(w)w.classList.toggle('tm-on',typeof PROD!=='undefined'&&!!PROD&&window.GroveBoard&&GroveBoard.tool()==='call'&&page==='Travel')}}
   window.GroveTMap={
     tab:()=>tab,setTab,pageHTML(d){addCss();return pageHTML(d)},mount,model,printHTML,prefetch,sizeFor,docHTML,SIZES,
     base(b){mut(R=>{R.base=b});const R=rec(day);setBase(R);toolbar()},

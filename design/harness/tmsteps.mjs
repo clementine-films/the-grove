@@ -3,7 +3,7 @@ const goTravel=async()=>{await ev(()=>GroveShell.tool('call'));await w(1800);awa
 await ev(()=>GroveShell.tool('call'));await w(1500);await ev(()=>__yr());await goTravel();
 await ev(()=>{window.print=()=>{window._printed=(window._printed||0)+1}});
 // tabs twice
-for(let i=0;i<2;i++){await page.click('.tv-tabs button:nth-child(2)');await w(1500);ok('map tab '+i,await page.$('.tm-host .leaflet-container'));await page.click('.tv-tabs button:nth-child(1)');await w(1200);ok('plan tab '+i,!(await page.$('.tm-host'))&&await page.$('.tv-map'))}
+for(let i=0;i<2;i++){await page.click('.tv-tabs button:nth-child(2)');await w(1500);ok('map tab '+i,await page.$('.tm-host .leaflet-container'));await page.click('.tv-tabs button:nth-child(1)');await w(1200);ok('plan tab '+i,!(await page.$('.tm-host'))&&await page.$('.jb-wrap'))}
 await page.click('.tv-tabs button:nth-child(2)');await w(1800);
 ok('pins',(await page.$$('.tm-svg g[data-pin]')).length===5);
 ok('moves',(await page.$$('.tm-svg [data-mv]')).length===4);
