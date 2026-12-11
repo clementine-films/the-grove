@@ -2001,3 +2001,54 @@ Replaces the Plan tab's transit diagram (`mapSVG` + "Everyone's plan" timeline i
 - Share: Share one document lists TRAVEL → "Travel plan · Day N" (doc kind `tp`, `GroveTravel.docHTML`, follows the plan). Rideshares go to Budget & Books with rentals (counts only).
 - Phone: `.wrap.tm-on` now folds the side menu for the whole Travel page (Plan and Map).
 - Not built (not in the mock): touch drag on phones (tap a name opens their panel instead).
+
+## Dec 11 (8:51–9:07 AM) — Three NEW tools described and AGREED: Production Timeline + Slate, Storyboard, Placements. Build order for all remaining tools CONFIRMED. NOTHING mocked, NOTHING built.
+
+**BUILD ORDER — CONFIRMED by her Dec 11, 9:07 AM** (replaces the Dec 8 proposed order of the Coming tools; Distant Location stays closed, Music Cue Sheets is a Clearances & Releases tab):
+1. Production Timeline + Production Slate (most later tools send dates into it; she plans five productions by hand now).
+2. Storyboard + the three split views (spring films are in prep; boards come before the shot list).
+3. Wrap. 4. Post Schedule.
+5. Clearances & Releases: Music tab + Placements tab, built together (Credits reads both).
+6. Credits. 7. Rights & Chain of Title. 8. Delivery Checklist (picks up placement proof stills then). 9. Festival Plan.
+Each still follows the working rules: mock first only where a screen has open design questions.
+
+### Production Timeline (each production) — AGREED
+- One plan with every date. Sits in the header row next to Budget & Books.
+- Tabs: **Roadmap** (lanes by stage across the production, zoom month ↔ week) · **Month** (calendar; the Schedule's Calendar tab becomes this view filtered to shoot-related dates, one set of dates, edit in either) · **Plan** (her Week-by-Week: loose windows early, week by week from T–5, day by day at the end, columns per owner).
+- Milestone fields: Rule (Fixed / Counted from the first shoot day or any milestone / Window e.g. T–10 to T–7); guardrails (not before / not after, skip holidays and weekends); Firm or Target (Firm is ALWAYS a flag, never a block); importance (Shoot · Full day · Meeting · Nice · Desk); owner(s) from People roles; Done (ticks itself when the linked tool says so — Shot List done, permits signed, Master call sheet sent, boards approved — or by hand).
+- Dates that live in other tools show read-only and open their tool (shoot days, casting, rentals, Wrap closing deadline, post steps, festival deadlines, placement approvals, storyboard due dates). Moving the first shoot day moves everything counted from it; a hand-moved date stays and shows its default beside it. Past-due red only when waiting on her. Feeds the Hub's next date, The Squeeze, stage pages.
+- ONLY OWNERS add milestones. One-way calendar export file (.ics; never reads her accounts).
+- Prints: landscape roadmap, the director countdown (prints, yes), the Week-by-Week plan.
+
+### Production Slate (account level, private) — AGREED
+- Tabs: **Lanes** (every production stacked: prep, shoot, post, delivery) · **Check** (only days with a problem ⛔ / ⚠ / ℹ, who's involved, a suggested fix to apply with a tap or ignore) · **Availability** (weekly Free / Partial / Class, breaks, one-off overrides) · **Cadences** (saved templates, e.g. her Spring Narrative cadence, one per production type) · **Program calendar** (school calendar entered once; every production reads it).
+- Planned productions = title + shoot window + cadence → all dates pencilled. When created for real, pencilled dates are ACCEPTED ONE BY ONE.
+- What-ifs: drag a shoot slot or swap two, checks update live. Buffer check: shoot at the end of a window with no backup day.
+- Clash rules from importance (Shoot / Full day clash with class and other shoots; Meeting only on shoot or scout days; Desk never).
+- **Other Projects** lane (e.g. her festival of plays): title, windows, dates with importance; counts in the checks; never becomes or feeds a production; own color; private; can use saved cadences.
+- Source of her logic: "Spring Narrative Tracker" (SPRING NARRATIVES 2027 Drive folder). Take structure only; its director dates are guesses.
+
+### Storyboard (Pre-Production) — AGREED
+- Lives in Pre-Production; Development gets a Key Frames entry that opens this tool on Key Frames (tool never shown twice).
+- Tabs: **Boards** (grid grouped by scene; collapsible scene groups with number, slugline, status; scenes come from the script, never typed; a scene can be marked **No boards**) · **Animatic** · **Key Frames** (pitch set in its own order) · **Print** (print hub pattern).
+- Panel: number scene-panel (12-3); numbers re-flow while the scene is drafting; once the scene is Approved or sent to the Shot List an insert becomes 12-3A. Frame in the production's aspect ratio. Drawing uploaded (multi-drop numbered in order; phone photos croppable) or sketched on site (pen, eraser, simple shapes, frame guides: thirds / safe area, figure stamps standing / sitting / walking × front / side / back, scalable; a location scouting photo can sit underneath to draw over; ⌘Z, ⌘D duplicates a panel). Optional movement arrow: subject arrow on the figure, or thick camera arrow snapped to the frame edge (direction only). **Optional one-line caption (action or dialogue cue) — YES.** NO camera specs (those live only in the Shot List). Earlier drawings kept and restorable. Comments pinned per panel, @mentions, never print.
+- Scene status Not started → Drafting → Review → Approved, optional due date → Production Timeline (read-only there); "Boards approved" milestone ticks itself.
+- **Animatic (plays on the site ONLY — no video download):** same panels, not a copy (edits flow through). Per-panel length in seconds, drag the thumbnail edge or type; **default 3 sec**. **Scratch tracks per scene AND for the whole film** (waveform under the strip; panels keep their own lengths, the track plays underneath). Space plays / pauses, ← → step panels; captions and arrows shown. Comment on a paused panel. Scenes marked No boards play as a **slugline card held for the script's estimated time** (not skipped). Total per scene and film shown next to the script's estimate — labelled an estimate (she calls it super rough); never feeds the Schedule or any timing.
+- Send to Shot List: select panels → one panel = one shot by default, or group selected panels into one shot; accept / reject per line before anything is created; new shots take the scene's next letter. In split view, drag panels onto empty space = new shot, onto a shot = its reference panels. Linked panels are the shot's thumbnails; redraw updates them; deleting either side never deletes the other; no lingering marks.
+- Script changes: renumbered scene renumbers its panels; omitted scene's panels go to an Omitted group (never deleted).
+- Prints (naming e.g. TITLE_Storyboard_Sc 12_2026-12-11): 3 per page portrait (panel left, caption + notes lines right); 6 per page (2 × 3); Key Frames pitch (landscape, 1–2 frames a page, title cover, no section headers, Garamond titles, optional watermark). One scene, a selection or all; each scene on a new page optional.
+- Access (proposed, she didn't object): Edit = Director + new **Storyboard Artist** role; Comment = Producer, DP, Production Designer.
+- Icon (AGREED): three stacked frames with a pencil, black tile, cream drawing, in the cut-out style.
+- **Split views (AGREED earlier):** ONLY Storyboard | Shot List, Shot List | Lighting Plan, Shooting Sequencer | Shot List or Lighting Plan. Split button in the tool's header offers only its pairs; swap sides; both sides fully working (own tabs, editing, shortcuts, printing); selecting a shot / panel / Light ID highlights the match on the other side and clears on click-away; live updates both ways; drag panels → shots, shots → a Light ID, shots → a day; draggable divider, both sides re-flow, refresh returns to the same split; phone = one side at a time with a toggle.
+
+### Placements tab (Clearances & Releases) — AGREED
+- A placement = a Brands & Logos clearance with a deal; one row per brand; signing marks the clearance Cleared. Tab appears only after "Make it a placement" on a clearance row.
+- Row: brand + product(s); contact = People & Vendors record of type Brand or Agency; deal Loan / Gift / Paid / mix, fee + held-back part, in-kind value, payment dates, signed agreement upload; status Prospect → Pitched → In talks → Signed → Proof sent, or Passed; **promises** per scene (background / seen / handled / mentioned in dialogue; minimum screen time; exclusivity; contexts to avoid; credit wording; what happens if cut); checkpoints (script, rough cut, final cut approvals; proof stills after lock; loan return date).
+- Flags only: promised scene omitted or Not shot on a DPR; competing brand in the same category tagged elsewhere when exclusive; school production → check the agreement against the school's rules (NYU educational use).
+- **Directors SEE the promises, not the money** (tab otherwise producers).
+- **Promised placements print on that day's call sheet under Elements.**
+- **She marks scenes "Open to placement" herself;** accepted Script Desk brand flags also show as suggestions. Both feed the pitch sheet.
+- Feeds: Production & Set Needs (loans = Borrowed with return date; gifts end in Wrap as Kept); Budget & Books via Incoming (fee = income for the financing plan, in-kind = cost avoided; never automatic); Credits (wording as a suggestion she and the director accept); Delivery (proof stills, brand as recipient; wired when Delivery is built); Production Timeline (outreach start counted back from the shoot, approvals, payment and return dates).
+- Prints: Pitch sheet (logline, tone, audience, shoot and release dates, open scenes) and Obligations sheet (promises per scene for props, wardrobe, 1st AD).
+
+- NEXT: build step 1 of the order above (Production Timeline + Slate) when she says go; mock first only screens with open design questions.
