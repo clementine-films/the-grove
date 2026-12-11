@@ -215,7 +215,7 @@
 
   // ---------- building the book
   function cover(R,rc,toc){const F=final(R);const S=sigsOf(R);const n=F?F.n:nextN(R);
-    const sg=r=>{const s=S[r];return `<div>${s?`<img src="${e(s.img)}" alt="">`:''}<b>${r}</b><span>${s?e((s.for?s.for+' · ':'')+dLong(s.at)):''}</span></div>`};
+    const who=s=>s.for||((((H().doc||{}).members||{})[s.by]||{}).n)||'';const sg=r=>{const s=S[r];return `<div>${s?`<img src="${e(s.img)}" alt="">`:''}<b>${r}</b><span>${s?e((who(s)?who(s)+' · ':'')+dLong(s.at)):''}</span></div>`};
     return `<section class="prpage portrait"><div class="wb-cv" style="--th:${th()}"><div class="wb-crl"></div><h1 class="wb-ct">${e(title())}</h1><div class="wb-ck">Wrap Book</div>
       <div class="wb-cst">${F?`Final · v${n} · ${e(dLong(F.at))}`:`Draft · v${n} · ${e(dLong())}`}</div>${rc?`<div class="wb-cfor">Prepared for ${e(rc.n)}</div>`:''}<div class="wb-csg">${sg('Director')}${sg('Producer')}</div></div></section>`+
       `<section class="prpage portrait"><div class="wb-tc" style="--th:${th()}"><h2 class="wb-th2">Contents</h2>${G.map(([g,gn])=>{const T=toc.filter(t=>byK[t.k].g===g);return T.length?`<div class="wb-tgh">${e(gn)}</div>`+T.map(t=>`<div class="wb-ttr"><b>${e(byK[t.k].n)}</b><i></i><span>${t.p==null?'':t.p}</span></div>`).join(''):''}).join('')}</div></section>`}
