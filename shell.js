@@ -214,13 +214,15 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // ---------- header (hub, stage pages and inside a tool)
   // an NYU production: its own switch in Settings; before it's ever set, a Student Short budget still counts as NYU
   function isNYU(){const st=(H&&H.doc&&H.doc.settings)||{};if('school' in st)return st.school==='NYU';try{const b=H.sens&&H.sens('bb');return !!(b&&b.setup&&b.setup.type==='student')}catch(x){return false}}
+  // the header's Shot Plot button opens the production's linked plan (the first one, when several are linked)
+  function spHref(){const L=((H&&H.doc&&H.doc.settings||{}).sp||[]).filter(x=>x&&x.id);return L.length?`${SP_URL}?grove=${encodeURIComponent(H.id)}&plot=${encodeURIComponent(L[0].id)}`:SP_URL}
   function header(crumbs,inTool){const u=(CFAccount.user()||{});const nm=u.displayName||u.email||'';const ini=(nm.trim()[0]||'?').toUpperCase();
     const sd=H.doc.settings&&H.doc.settings.sd;
     return `<a class="mk" onclick="GroveShell.home()"><img src="grove-mark.png" alt="">The Grove</a>`+crumbs.map(([t,fn,cls],i)=>`<span class="gsl">/</span>${fn?`<a class="${cls||'gcr'}" onclick="${fn}">${e(t)}</a>`:`<span class="gcr">${e(t)}</span>`}${i===0&&isNYU()?`<span class="gnyu" title="NYU production. Change it in Settings.">NYU</span>`:''}`).join('')+
     `<div class="r">${backChip()}${inTool?`<button class="ur" id="undoB" title="Undo (⌘Z)" aria-label="Undo" onclick="undo()">↶</button><button class="ur" id="redoB" title="Redo (⇧⌘Z)" aria-label="Redo" onclick="redo()">↷</button><span class="sv" id="saveSt"></span>`:''}
      <button class="jump" onclick="GroveShell.jump()">Jump to… <b>⌘K</b></button>
      <a class="tl" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a>
-     <a class="tl" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
+     <a class="tl" href="${spHref()}" target="_blank" rel="noopener">Shot Plot</a>
      ${H.isOwner()?`<button class="tl gset" onclick="GroveTeam.settings()">Settings</button>`:''}${H.isOwner()||((H.member()||{}).ow||[]).length?`<button class="tl gshare" onclick="GroveTeam.members()">Share</button>`:''}
      <button class="av" aria-label="Account menu" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">${e(ini)}</button>
      <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}

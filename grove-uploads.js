@@ -3,7 +3,7 @@
    (SEQ.key[L].img). Nothing is ever attached automatically: only what the person uploads.
    Images are kept on the free Firebase plan as their own shared records (img~id, area 'seq'), shrunk first:
    photos to at most 1600 px, line art (diagrams, PDFs) to at most 2200 px and never below 1200 px, so it stays
-   legible at printed size. "From Shot Plot" comes later with the Shot Plot link. */
+   legible at printed size. "From Shot Plot" (grove-spdia.js, Dec 11) adds the linked plans' setup diagrams to the Light ID and Diagram slots. */
 (function(){
   'use strict';
   const LIMIT=450000;                  // characters of image data per record (well inside Firestore's 1 MiB)
@@ -65,8 +65,9 @@
   function slot(t,o,opt){opt=opt||{};const id=getRef(t,o);const on=has(id);const key=t+':'+o;const ed=canEdit();const sm=opt.small;
     const dnd=ed?` ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');upTake('${t}','${esc(o)}',event.dataTransfer.files[0])"`:'';
     if(busy[key])return `<div class="ups${sm?' sm':''} wk"><span>Shrinking…</span></div>`;
-    if(on)return `<div class="ups${sm?' sm':''} has"${dnd}><button type="button" class="pic" aria-label="View ${esc(NAME[t])}" onclick="upView('${t}','${esc(o)}')"><img data-img="${id}" alt=""></button>${!sm&&ed?`<div class="act"><button type="button" onclick="upChoose('${t}','${esc(o)}')">Replace</button><button type="button" onclick="if(this.dataset.ok){upRemove('${t}','${esc(o)}')}else{this.dataset.ok=1;this.textContent='Confirm remove'}">Remove</button></div>`:''}</div>`;
+    if(on)return `<div class="ups${sm?' sm':''} has"${dnd}><button type="button" class="pic" aria-label="View ${esc(NAME[t])}" onclick="upView('${t}','${esc(o)}')"><img data-img="${id}" alt=""></button>${!sm&&ed?`<div class="act"><button type="button" onclick="upChoose('${t}','${esc(o)}')">Replace</button>${window.GroveSPD?GroveSPD.extra(t,o,true):''}<button type="button" onclick="if(this.dataset.ok){upRemove('${t}','${esc(o)}')}else{this.dataset.ok=1;this.textContent='Confirm remove'}">Remove</button></div>`:''}</div>`;
     if(!ed)return sm?'':`<div class="ups none">No ${esc(NAME[t].toLowerCase())}</div>`;
+    const sp=!sm&&window.GroveSPD?GroveSPD.extra(t,o):'';if(sp)return `<div class="ups"><button type="button" class="ups empty"${dnd} onclick="upChoose('${t}','${esc(o)}')"><span class="pl">+</span><span>Upload</span></button>${sp}</div>`;
     if(sm)return `<button type="button" class="add upadd"${dnd} onclick="upChoose('${t}','${esc(o)}')">+ Image</button>`;
     return `<button type="button" class="ups empty"${dnd} onclick="upChoose('${t}','${esc(o)}')"><span class="pl">+</span><span>Upload</span></button>`}
   // the shot panel's Images section
@@ -75,7 +76,7 @@
   // fill pictures after each draw
   function fill(root){(root||document).querySelectorAll('img[data-img]').forEach(im=>{const s=src(im.dataset.img);if(s&&im.getAttribute('src')!==s)im.src=s})}
   Object.assign(window,{upTake:take,upChoose:choose,upRemove:remove,upView:view,upSlot:slot,upShotSec:shotSec});
-  window.GroveImg={src,has,rec,fill,slot,shrink};
+  window.GroveImg={src,has,rec,fill,slot,shrink,getRef,setRef,drop,label,NAME};
 
   // a shot or Light ID that is deleted takes its images with it
   const _sd=window.seqDel;window.seqDel=function(id){const x=SEQ.shots[id];if(x){drop(x.ref);drop(x.dia)}return _sd.apply(this,arguments)};

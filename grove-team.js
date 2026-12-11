@@ -140,7 +140,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     const days=dayInfo();const cal=calOf();const kd=st.keyDates||{};
     const creator=H.isCreator();const cName=nameOf((H.doc.members||{})[H.doc.creator]||{});
     const sec=(id,t,b,sub)=>`<section class="gt-box" id="gs_${id}"><div class="gt-bh"><h2>${t}</h2>${sub?`<small>${sub}</small>`:''}</div>${b}</section>`;
-    frame([['Settings']],`<div class="gt-sw"><nav class="gt-snav" aria-label="Settings sections">${[['general','General'],['where','Where you’re shooting'],['days','Days & dates'],['script','Script'],['stages','Stages']].map(([k,t])=>`<a onclick="document.getElementById('gs_${k}').scrollIntoView({behavior:'smooth'})">${t}</a>`).join('')}<a onclick="GroveTeam.members()">Members &amp; access</a><a onclick="document.getElementById('gs_arch').scrollIntoView({behavior:'smooth'})">Archive or delete</a></nav><div>
+    frame([['Settings']],`<div class="gt-sw"><nav class="gt-snav" aria-label="Settings sections">${[['general','General'],['where','Where you’re shooting'],['days','Days & dates'],['script','Script'],['shotplot','Shot Plot'],['stages','Stages']].map(([k,t])=>`<a onclick="document.getElementById('gs_${k}').scrollIntoView({behavior:'smooth'})">${t}</a>`).join('')}<a onclick="GroveTeam.members()">Members &amp; access</a><a onclick="document.getElementById('gs_arch').scrollIntoView({behavior:'smooth'})">Archive or delete</a></nav><div>
      <h1>Production settings</h1>
      ${sec('general','General',`<div class="gt-row"><label class="gt-f">Title<input value="${e(H.doc.title||'')}" oninput="GroveTeam.set('title',this.value)"></label><label class="gt-f">Company<input value="${e(st.company||'')}" oninput="GroveTeam.set('company',this.value)"></label></div>
         <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:900;cursor:pointer"><input type="checkbox" style="accent-color:#bd5103;width:16px;height:16px" ${S().isNYU()?'checked':''} onchange="GroveTeam.set('school',this.checked?'NYU':'');GroveTeam.settings()"> NYU production <span class="gnyu2">NYU</span></label>`)}
@@ -165,6 +165,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
         <div class="gt-row" style="margin-top:12px"><button class="gt-wb" onclick="GroveTeam.importFd()">Import a Final Draft file or PDF instead</button></div>`:
         `<label class="gt-f" style="max-width:520px">Link from Script Desk<select id="gtSd" onchange="GroveTeam.link(this.value)"><option value="">Choose a script…</option></select></label><div class="gt-note" id="gtSdN"></div>
         <div class="gt-row" style="margin-top:12px;align-items:center"><span class="gt-note" style="margin:0">or</span><button class="gt-wb" onclick="GroveTeam.importFd()">Import a Final Draft file (.fdx) or PDF</button></div>`)}
+     ${sec('shotplot','Shot Plot',spSec())}
      ${sec('stages','Stages',D().STAGES.map(([k,n])=>{const s=(H.doc.stages||{})[k]||'off';const b=(v,l,c)=>`<button class="${s===v?c:''}" aria-pressed="${s===v}" onclick="GroveTeam.stage('${k}','${v}')">${l}</button>`;
         return `<div class="gt-stg"><b>${e(n)}</b><span class="gsw" role="group" aria-label="${e(n)} status">${b('off','Not started','on-n')}${b('on','Active','on-a')}${b('done','Done','on-d')}</span></div>`}).join(''))}
      <section class="gt-box" id="gs_arch"><div class="gt-bh"><h2>Archive or delete</h2></div>
@@ -173,7 +174,26 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
         `<div><span class="gt-tag">Owner</span> ${e(cName)} created this production. These only affect you.</div>
         <div class="gt-row"><button class="gt-wb" onclick="GroveTeam.hide()">Hide from my Home</button><button class="gt-rd" id="gtDel" onclick="GroveTeam.leave()">Leave production</button></div>`}</section>
     </div></div>`);
-    if(!sd||sd.kind==='fd')fillScripts()}
+    if(!sd||sd.kind==='fd')fillScripts();fillPlots()}
+  // ---- Shot Plot plans linked to this production (agreed Dec 4, Part 5; built Dec 11). Linking only lets the
+  // plan's setup diagrams reach this production; nothing is attached until someone picks it on a Light ID or shot.
+  const SPURL='https://clementine-films.github.io/shot-plot/';
+  const spLinks=()=>((H.doc.settings||{}).sp||[]).filter(x=>x&&x.id);
+  function spSec(){const L=spLinks();
+    return `${L.map(x=>`<div class="gt-linked"><div><b>${e(x.title||'Untitled plan')}</b><div>${e([x.team?'Team project':'Your plan',x.by&&x.by!==CFAccount.user().uid?'linked by '+nameOf((H.doc.members||{})[x.by]||{}):'',x.at?'linked '+new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''].filter(Boolean).join(' · '))}</div></div>
+      <a class="gt-wb" style="color:#111;font-weight:700" href="${SPURL}?grove=${e(H.id)}&plot=${encodeURIComponent(x.id)}" target="_blank" rel="noopener">Open in Shot Plot</a><button class="gt-lk gt-u" onclick="GroveTeam.spUnlink('${e(x.id)}')">Unlink</button></div>`).join('')}
+      <label class="gt-f" style="max-width:520px${L.length?';margin-top:12px':''}">${L.length?'Link another plan':'Link a Shot Plot plan'}<select id="gtSp" onchange="GroveTeam.spLink(this.value)"><option value="">Choose a plan…</option></select></label><div class="gt-note" id="gtSpN"></div>`}
+  async function plotList(){const u=CFAccount.user();if(!u)return [];const out=[];
+    try{const q=await CFAccount.collection('shotplot').get();q.docs.forEach(d=>{const v=d.data();if(v&&typeof v.json==='string')out.push({id:d.id,title:v.title||'Untitled',up:v.updated||0})})}catch(x){}
+    try{const q=await DB().collection('projects').where('memberIds','array-contains',u.uid).get();q.docs.forEach(d=>{const v=d.data();const m=(v.members||{})[u.uid]||{};if((v.owners||[]).includes(u.uid)||(m.sp&&m.sp!=='n'))out.push({id:'t_'+d.id,title:v.title||'Untitled',team:true,up:(v.updated&&v.updated.toMillis)?v.updated.toMillis():0})})}catch(x){}
+    return out.sort((a,b)=>(b.up||0)-(a.up||0))}
+  async function fillPlots(){const sel=$('gtSp');if(!sel)return;const have=new Set(spLinks().map(x=>x.id));const L=(await plotList()).filter(x=>!have.has(x.id));
+    if(!$('gtSp'))return;sel.innerHTML='<option value="">Choose a plan…</option>'+L.map(x=>`<option value="${e(x.id)}">${e(x.title)}${x.team?' · team project':''}</option>`).join('');
+    if(!L.length)$('gtSpN').textContent=have.size?'Every plan in your account is linked.':'No plans in your Shot Plot account yet.'}
+  async function spLink(id){if(!id||!H.isOwner())return;const x=(await plotList()).find(p=>p.id===id);if(!x)return;
+    const L=spLinks().concat([{id:x.id,title:x.title,team:!!x.team,by:CFAccount.user().uid,at:Date.now()}]);const st=Object.assign({},H.doc.settings||{},{sp:L});H.doc.settings=st;await H.update({settings:st});
+    flash('Linked. Its setup diagrams arrive the next time the plan is saved in Shot Plot.');drawSettings()}
+  async function spUnlink(id){if(!H.isOwner())return;const L=spLinks().filter(x=>x.id!==id);const st=Object.assign({},H.doc.settings||{},{sp:L});H.doc.settings=st;await H.update({settings:st});drawSettings()}
   async function fillScripts(){const sel=$('gtSd');if(!sel)return;try{const col=CFAccount.collection('scriptdesk');const [a,b]=await Promise.all([col.where('kind','==','m').get(),col.where('kind','==','lm').get()]);
       const ls={};b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());const L=a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]).sort((x,y)=>(y.updated||0)-(x.updated||0));
       if(!$('gtSd'))return;sel.innerHTML='<option value="">Choose a script…</option>'+L.map(m=>`<option value="${e(m.id)}">${e(m.title||'Untitled')}${ls[m.id].draft?' · '+e(ls[m.id].draft):''}</option>`).join('');
@@ -455,6 +475,6 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   {const _sd=window.startDrag;if(typeof _sd==='function')startDrag=function(){if(document.body.classList.contains('gro'))return;return _sd.apply(this,arguments)}}
 
   {const _o=GroveShell.open,_h=GroveShell.home;GroveShell.open=function(){stopListen();view=null;return _o.apply(this,arguments)};GroveShell.home=function(){stopListen();view=null;return _h.apply(this,arguments)}}
-  window.GroveTeam={importFd,settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,dayDate,keyDate,dl,dlAdd,dlDel,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
+  window.GroveTeam={spLink,spUnlink,importFd,settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,dayDate,keyDate,dl,dlAdd,dlDel,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
     roleSet,addRole,level,remove,passCreator,personSet,personRole,backToRole,invite,copyInv,cancelInv,letIn,decline,shareDoc,docLevel,changed,sharedHTML,afterHub,doc,docPost,redraw,join};
 })();

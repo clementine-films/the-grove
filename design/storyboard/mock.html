@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grove storyboard mock</title>
+<meta name="claude:search" content="A clickable mock-up of new screens for a film production planning site: storyboard boards grid, panel drawing editor, send-to-shot-list review, animatic player, key frames, split views and picking lighting diagrams. Nine screens switch from a bar at the top, each with design questions above it.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--or:#bd5103;--ink:#111;--slate:#3c4650;--cream:#f3e7d2;--tint:#f6ece3;--line:#111}
+*{box-sizing:border-box}body{margin:0;font:13px/1.4 Lato,sans-serif;color:#111;background:#e9e4dc}
+button{font:inherit;color:inherit;cursor:pointer}
+/* mock navigator (not part of the design) */
+.mnav{position:sticky;top:0;z-index:99;background:#fff;border-bottom:3px solid var(--or);padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mnav b{font:600 17px "EB Garamond",serif;margin-right:8px}.mnav a{border:1.5px solid #111;padding:3px 9px;font-weight:900;font-size:11.5px;color:#111;text-decoration:none;background:#fff}
+.mnav a.on{background:#111;color:#fff}
+.scr{display:none;padding:18px}.scr.on{display:block}
+.q{max-width:1440px;margin:0 auto 12px;background:#fff;border:1.5px solid #111;border-left:6px solid var(--or);padding:10px 14px;font-size:13px}
+.q b{font-weight:900}.q ol{margin:6px 0 0;padding-left:20px}.q li{margin:3px 0}
+/* app chrome, copied from the live site */
+.app{max-width:1440px;margin:0 auto;background:#fff;border:1px solid #111;box-shadow:0 8px 30px rgba(0,0,0,.18);overflow:hidden}
+.top{background:#161616;color:#f6efe3;display:flex;align-items:center;gap:14px;padding:10px 18px;height:52px}
+.top .mk{font:italic 600 22px "EB Garamond",serif;display:flex;gap:8px;align-items:center}.top .mk i{display:inline-block;width:22px;height:26px;border:1.5px solid #f6efe3;border-radius:2px}
+.top .crumb{font-weight:900;font-size:13px}.top .crumb span{margin:0 8px}
+.top .r{margin-left:auto;display:flex;gap:8px}.top .r button{background:none;border:1.5px solid #f6efe3;color:#f6efe3;padding:6px 10px;font-weight:900;font-size:13px}.top .r button.sh{background:var(--or);border-color:var(--or)}
+.stg{display:flex;gap:6px;padding:0 18px;border-bottom:1px solid #d9cfc2;height:46px;align-items:stretch;font-weight:900;font-size:13px}
+.stg span{display:flex;align-items:center;padding:0 14px}.stg .on{border-bottom:3px solid var(--or);background:var(--tint)}
+.tools{background:var(--tint);padding:8px 18px;display:flex;gap:20px;font-weight:900;font-size:13px;flex-wrap:wrap;border-bottom:1px solid #d9cfc2}
+.tools .on{background:#111;color:#fff;padding:2px 8px;margin:-2px -8px}
+.body{display:grid;grid-template-columns:184px 1fr;min-height:760px}
+.side{border-right:1px solid #d9cfc2;padding:16px 0}.side h4{font:italic 500 17px "EB Garamond",serif;color:var(--or);margin:12px 16px 6px}
+.side a{display:block;padding:7px 20px;font-weight:900;font-size:13px}.side a.on{background:var(--tint);border-left:4px solid var(--or);padding-left:16px}
+.main{padding:22px 34px 40px;min-width:0}
+.ph{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}.ph h1{font:600 32px "EB Garamond",serif;margin:0}
+.ph .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{border:1.5px solid #111;background:#fff;padding:4px 10px;font-weight:900;font-size:12px}.b.or{background:var(--or);border-color:var(--or);color:#fff}.b.bk{background:#111;color:#fff}
+.chip{display:inline-block;border:1.5px solid #111;font-weight:900;font-size:10.5px;padding:0 5px;line-height:16px}
+.chip.bk{background:#111;color:#fff}
+.tabs{display:flex;border-bottom:1.5px solid #111;margin-bottom:14px}.tabs span{padding:8px 16px;font-weight:900;border:1.5px solid transparent;margin-bottom:-1.5px}.tabs .on{border-color:#111;border-bottom-color:#fff;color:var(--or)}
+/* storyboard */
+.sb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;border:1.5px solid #111}.seg span{padding:3px 10px;font-weight:900;font-size:12px}.seg span+span{border-left:1.5px solid #111}.seg .on{background:#111;color:#fff}
+.scn{border:1px solid #111;margin-bottom:14px}
+.scn-h{background:#111;color:#fff;display:flex;align-items:center;gap:12px;padding:8px 12px;font-weight:900;font-size:12.5px;flex-wrap:wrap}
+.scn-h .tw{width:12px;display:inline-block}.scn-h .st{display:inline-flex;border:1.5px solid #fff}.scn-h .st span{padding:1px 8px;font-size:11px}.scn-h .st span+span{border-left:1.5px solid #fff}
+.scn-h .st .on{background:#fff;color:#111}.scn-h .st .on.ap{background:var(--or);color:#fff}
+.scn-h .due{border:1.5px solid #fff;padding:1px 7px;font-size:11px}.scn-h .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.scn-h .b{background:#111;color:#fff;border-color:#fff;font-size:11px;padding:2px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pw,212px),1fr));gap:18px 16px;padding:14px}
+.pn{position:relative}.pn .fr{position:relative;border:1.5px solid #111;background:#fff;aspect-ratio:1.85}
+.pn .fr svg{position:absolute;inset:0;width:100%;height:100%}
+.pn .no{display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:900;font-size:12px}.pn .no .chip{margin-left:auto}
+.pn .cap{font-size:12px;margin-top:2px}
+.pn .ck{position:absolute;left:6px;top:6px;width:18px;height:18px;border:1.5px solid #111;background:#fff}
+.pn.sel .fr{outline:3px solid var(--or);outline-offset:2px}.pn.sel .ck{background:var(--or);border-color:var(--or)}
+.pn.sel .ck:after{content:"";position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pn .cm{position:absolute;right:6px;top:6px;background:var(--or);color:#fff;font-weight:900;font-size:10.5px;border-radius:9px;padding:0 6px;line-height:18px}
+.pn.add .fr{border-style:dashed;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-weight:900;font-size:12px}
+.pn.add .fr b{font-size:26px;color:var(--or);line-height:1}
+.nob{padding:10px 14px;font-weight:900;font-size:12px;border-top:1px solid #111}
+.selbar{position:sticky;bottom:12px;margin:12px auto 0;width:max-content;background:#111;color:#fff;display:flex;gap:10px;align-items:center;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-weight:900}
+.selbar .b{background:#fff;color:#111}.selbar .b.or{background:var(--or);color:#fff}
+/* panel editor */
+.ed{display:grid;grid-template-columns:56px 1fr 300px;gap:0;border:1px solid #111;min-height:640px}
+.rail{border-right:1px solid #111;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;background:#fff}
+.rail span{width:40px;height:40px;border:1.5px solid transparent;display:flex;align-items:center;justify-content:center}.rail span.on{border-color:#111;background:var(--tint)}
+.rail svg{width:22px;height:22px}.rail hr{width:30px;border:0;border-top:1px solid #111;margin:4px 0}
+.stage{background:#ece6dd;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:10px;position:relative}
+.stage .fr{width:100%;max-width:760px;aspect-ratio:1.85;background:#fff;border:1.5px solid #111;position:relative}
+.stage .fr svg{position:absolute;inset:0;width:100%;height:100%}
+.optbar{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid #111;padding:6px 10px;font-weight:900;font-size:12px;flex-wrap:wrap}
+.optbar .sw{width:18px;height:18px;border-radius:50%;border:1.5px solid #111;display:inline-block}
+.insp{border-left:1px solid #111;padding:14px;display:flex;flex-direction:column;gap:14px;background:#fff}
+.insp h3{font:600 20px "EB Garamond",serif;margin:0}.insp label{display:block;font-weight:900;font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.in{border:1.5px solid #111;padding:6px 8px;width:100%;font:inherit;background:#fff}.in::placeholder{color:#111;opacity:1}
+svg path,svg rect,svg ellipse,svg circle,svg line{vector-effect:non-scaling-stroke}
+.hist{display:flex;gap:8px}.hist>div{flex:1}.hist .h{border:1.5px solid #111;aspect-ratio:1.85;position:relative}.hist .h.on{outline:3px solid var(--or);outline-offset:1px}.hist svg{position:absolute;inset:0;width:100%;height:100%}
+.hist small{display:block;font-weight:700;font-size:11px;margin-top:3px}
+.cmt{border:1.5px solid #111;padding:8px;font-size:12.5px}.cmt b{display:block;font-size:12px}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.stamps span{border:1.5px solid #111;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex-direction:column}
+.stamps svg{width:26px;height:30px}
+/* send dialog */
+.dlg-wrap{background:rgba(0,0,0,.45);padding:40px;display:flex;justify-content:center}
+.dlg{background:#fff;border:1.5px solid #111;width:760px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.dlg h2{font:600 24px "EB Garamond",serif;margin:0;padding:16px 18px 4px}.dlg .sub{padding:0 18px 10px;font-size:13px}
+.dlg table{width:100%;border-collapse:collapse}.dlg th{background:var(--slate);color:#fff;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:6px 10px}
+.dlg td{border-bottom:1px solid #111;padding:8px 10px;vertical-align:middle}.dlg .th{width:92px;aspect-ratio:1.85;border:1.5px solid #111;position:relative}.dlg .th svg{position:absolute;inset:0;width:100%;height:100%}
+.dlg .ths{display:flex;gap:4px}.dlg .ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1.5px solid #111}
+.dlg tr.rej td{text-decoration:line-through}.dlg tr.rej td:last-child{text-decoration:none}
+/* animatic */
+.an{display:grid;grid-template-columns:1fr 260px;gap:16px}
+.scr-fr{background:#111;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.scr-fr .fr{width:100%;max-width:820px;aspect-ratio:1.85;background:#fff;position:relative}.scr-fr .fr svg{position:absolute;inset:0;width:100%;height:100%}
+.scr-fr .capline{color:#fff;font-weight:700;font-size:14px}
+.ctl{display:flex;gap:10px;align-items:center;color:#fff;font-weight:900;width:100%;max-width:820px}
+.ctl .pl{width:34px;height:34px;border-radius:50%;background:var(--or);display:flex;align-items:center;justify-content:center}
+.ctl .t{margin-left:auto}
+.strip{border:1px solid #111;margin-top:14px;overflow:hidden}
+.lane{display:flex;align-items:stretch;border-bottom:1px solid #111;min-height:58px}.lane:last-child{border-bottom:0}
+.lane>b{width:120px;flex:none;padding:8px;font-size:11px;font-weight:900;border-right:1px solid #111;background:var(--tint);display:flex;align-items:center}
+.lane .row{display:flex;flex:1;position:relative}
+.cell{border-right:1px solid #111;position:relative;height:58px;flex:none}.cell svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 20px)}
+.cell small{position:absolute;bottom:1px;left:4px;font-weight:900;font-size:10px}.cell.slug{background:#111;color:#fff;font-weight:900;font-size:10.5px;padding:6px}
+.cell.cur{outline:3px solid var(--or);outline-offset:-3px;z-index:2}
+.cell .grab{position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
+.scband{height:22px;font-size:10.5px;font-weight:900;display:flex;align-items:center;padding:0 6px;border-right:1px solid #111;flex:none;background:#fff}
+.wave{position:absolute;inset:6px 0}.wave svg{width:100%;height:100%}
+.ph-mark{position:absolute;top:0;bottom:0;width:2px;background:var(--or);z-index:3}
+.tot{border:1px solid #111}.tot h4{margin:0;background:#111;color:#fff;padding:7px 10px;font-size:12px}
+.tot table{width:100%;border-collapse:collapse;font-size:12.5px}.tot td{padding:6px 10px;border-top:1px solid #111}.tot td:last-child,.tot td:nth-child(2){text-align:right}
+.tot .ft{padding:8px 10px;border-top:1.5px solid #111;font-size:12px;font-weight:700}
+/* key frames */
+.kf{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.kf .pn .fr{aspect-ratio:1.85}
+.kf .ord{position:absolute;left:-10px;top:-10px;width:26px;height:26px;background:#111;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:2}
+/* split */
+.splitwrap{display:grid;grid-template-columns:1fr 10px 1fr;min-height:720px}
+.pane{min-width:0;display:flex;flex-direction:column}.pane-h{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #111;background:#fff}
+.pane-h h2{font:600 22px "EB Garamond",serif;margin:0}.pane-h .tabs2{display:flex;gap:2px;margin-left:8px}.pane-h .tabs2 span{font-weight:900;font-size:12px;padding:3px 8px}.pane-h .tabs2 .on{background:#111;color:#fff}
+.pane-h .sp{margin-left:auto;display:flex;gap:6px}.pane-b{padding:14px 16px;overflow:hidden;flex:1}
+.divd{background:#111;position:relative;cursor:col-resize}.divd:after{content:"";position:absolute;left:3px;top:50%;width:4px;height:40px;margin-top:-20px;border-left:1.5px solid #fff;border-right:1.5px solid #fff}
+.spl-menu{position:absolute;right:0;top:34px;background:#fff;border:1.5px solid #111;box-shadow:0 10px 24px rgba(0,0,0,.25);width:250px;z-index:5}
+.spl-menu div{padding:8px 12px;font-weight:900;font-size:12.5px;border-bottom:1px solid #111}.spl-menu div:last-child{border:0}.spl-menu div.on{background:var(--tint)}
+.spl-menu i{font-style:normal;display:block;font-weight:700;font-size:11px}
+table.sl{width:100%;border-collapse:collapse;font-size:12px}table.sl th{background:var(--slate);color:#fff;font-size:10px;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:6px}
+table.sl td{padding:7px 6px;border-bottom:1px solid #d9cfc2;vertical-align:top}table.sl tr.sc td{background:#111;color:#fff;font-weight:900;font-size:11.5px;border-bottom:1px solid #444}
+table.sl tr.hl td{background:#fbe3d1}table.sl tr.hl td:first-child{box-shadow:inset 4px 0 0 var(--or)}
+.thm{display:flex;gap:3px}.thm span{width:44px;aspect-ratio:1.85;border:1px solid #111;position:relative;display:block}.thm svg{position:absolute;inset:0;width:100%;height:100%}
+table.sl tr.drop td{outline:2px dashed var(--or);outline-offset:-2px}
+.ghost{position:absolute;width:120px;border:2px solid var(--or);background:#fff;box-shadow:0 10px 20px rgba(0,0,0,.3);transform:rotate(-3deg);z-index:9}
+.ghost .fr{aspect-ratio:1.85;position:relative}.ghost svg{position:absolute;inset:0;width:100%;height:100%}.ghost b{position:absolute;right:-8px;top:-8px;background:var(--or);color:#fff;border-radius:9px;font-size:10.5px;padding:0 6px}
+/* Light ID + picker */
+.lid{border:1px solid #111;margin-bottom:16px}.lid-r{display:grid;grid-template-columns:46px 160px 1fr;border-bottom:1px solid #111}
+.lid-r>div{padding:8px}.lid-l{border-right:1px solid #111;font-weight:900}.lid-l span{border:1.5px solid #111;padding:1px 7px;font-size:15px}
+.notes{display:flex;gap:14px;align-items:flex-start;padding:8px;background:var(--tint)}
+.img-slot{width:200px;border:1.5px dashed #111;aspect-ratio:1.4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;font-weight:900;font-size:12px}
+.img-slot.full{border-style:solid;position:relative}.img-slot.full svg{position:absolute;inset:0;width:100%;height:100%}
+.pick{display:grid;grid-template-columns:220px 1fr;min-height:360px}
+.pick .ls{border-right:1.5px solid #111}.pick .ls div{padding:9px 12px;border-bottom:1px solid #111;font-weight:900;font-size:12.5px}.pick .ls div.on{background:#111;color:#fff}
+.pick .ls i{font-style:normal;font-weight:700;font-size:11px;display:block}
+.pick .gr{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px}
+.su{border:1.5px solid #111}.su.on{outline:3px solid var(--or);outline-offset:2px}.su .dg{aspect-ratio:1.3;position:relative;border-bottom:1.5px solid #111;background:#fff}.su .dg svg{position:absolute;inset:0;width:100%;height:100%}
+.su div.n{padding:6px 8px;font-weight:900;font-size:12px}.su div.n i{font-style:normal;font-weight:700;font-size:11px;display:block}
+.card{border:1.5px solid #111;max-width:780px;margin-bottom:14px;background:#fff}
+.card .h{padding:10px 16px;border-bottom:1px solid #111}.card .h small{font-weight:900;font-size:11px;letter-spacing:.08em}.card .h div{font-weight:900;font-size:15px}
+.card .c{display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid #111;align-items:center}
+.card .c .dgs{display:flex;gap:10px;align-items:center}.card .c .dgs div{width:170px;aspect-ratio:1.3;border:1.5px solid #111;position:relative}.card .c .dgs svg{position:absolute;inset:0;width:100%;height:100%}
+.card .c .dgs small{display:block;font-weight:900;font-size:11px}
+.card .f{display:flex;gap:8px;padding:12px 16px}
+/* phone */
+.phones{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}
+.phone{width:390px;height:844px;background:#fff;border:10px solid #111;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.phone .top{height:auto;padding:12px 14px;gap:10px}.phone .top .mk{font-size:19px}
+.phone .ptabs{display:flex;border-bottom:1.5px solid #111}.phone .ptabs span{flex:1;text-align:center;padding:9px 0;font-weight:900;font-size:12px}.phone .ptabs .on{background:#111;color:#fff}
+.phone .pb{flex:1;overflow:hidden;padding:12px}
+.toggle{display:flex;border:1.5px solid #111;margin-bottom:10px}.toggle span{flex:1;text-align:center;padding:7px;font-weight:900;font-size:12.5px}.toggle .on{background:var(--or);color:#fff}
+.phone .grid{grid-template-columns:1fr 1fr;padding:10px;gap:12px}
+@media(max-width:900px){.scr{padding:8px}}
+</style></head><body>
+<div class="mnav"><b>Mock · The Grove · Storyboard step</b>
+<a href="#boards">1 Boards</a><a href="#panel">2 Draw a panel</a><a href="#send">3 Send to Shot List</a><a href="#animatic">4 Animatic</a><a href="#keyframes">5 Key Frames</a><a href="#split">6 Split view</a><a href="#lid">7 Light ID: From Shot Plot</a><a href="#redraw">8 Redrawn in Shot Plot</a><a href="#phone">9 Phone</a></div>
+
+<!-- 1 BOARDS -->
+<section class="scr" id="s-boards">
+<div class="q"><b>Questions on this screen</b><ol>
+<li>Scene bar holds status (Not started · Drafting · Review · Approved) as a switch, due date, panel count and its buttons. OK there, or should status + due date sit under the bar?</li>
+<li>Panel size: Small · Medium · Large switch at the top (remembered on this device). Keep, or one fixed size?</li>
+<li>The orange chip under a panel is the shot it's linked to (6A). A panel linked to nothing shows no chip.</li></ol></div>
+<div class="app">
+ <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Storyboard</span><span class="r"><button>Script Desk</button><button>Shot Plot</button><button>Settings</button><button class="sh">Share</button></span></div>
+ <div class="stg"><span>Development ✓</span><span class="on">● Pre-Production</span><span>● Physical Production</span><span>Post-Production</span><span>Distribution</span></div>
+ <div class="tools"><span>Schedule</span><span class="on">Storyboard</span><span>Shot List Sequencer</span><span>Budget &amp; Books</span><span>Production Timeline</span><span>People</span><span>Locations</span><span>Casting</span></div>
+ <div class="body"><div class="side"><h4>Storyboard</h4><a class="on">Boards</a><a>Animatic</a><a>Key Frames</a><h4>Share</h4><a>Print</a></div>
+ <div class="main">
+  <div class="ph"><h1>Boards</h1><span>14 scenes · 2 approved · 1 in review · 31 panels</span><span class="sp"><span class="seg"><span>S</span><span class="on">M</span><span>L</span></span><button class="b">Collapse all</button><button class="b">Comments 3</button><button class="b">Split ▾</button></span></div>
+  <div class="scn"><div class="scn-h"><span class="tw">▾</span>Sc 6 · FARMHOUSE – JUNE'S ROOM · INT · NIGHT · 4/8 pg
+   <span class="st"><span>Not started</span><span>Drafting</span><span>Review</span><span class="on ap">Approved</span></span><span class="due">Due Mon, Dec 14</span>
+   <span class="r">4 panels<button class="b">+ Panel</button><button class="b">Upload</button><button class="b">⋯</button></span></div>
+   <div class="grid" data-g="6"></div></div>
+  <div class="scn"><div class="scn-h"><span class="tw">▾</span>Sc 7 · ORCHARD – BARN · EXT · DUSK · 1 pg
+   <span class="st"><span>Not started</span><span class="on">Drafting</span><span>Review</span><span>Approved</span></span><span class="due">Due Wed, Dec 16</span>
+   <span class="r">5 panels<button class="b">+ Panel</button><button class="b">Upload</button><button class="b">⋯</button></span></div>
+   <div class="grid" data-g="7"></div></div>
+  <div class="scn"><div class="scn-h"><span class="tw">▸</span>Sc 8 · BARN · INT · DAY · 7/8 pg<span class="st"><span class="on">Not started</span><span>Drafting</span><span>Review</span><span>Approved</span></span><span class="due">+ Due date</span><span class="r">0 panels<button class="b">+ Panel</button><button class="b">Upload</button><button class="b">⋯</button></span></div></div>
+  <div class="scn"><div class="scn-h"><span class="tw">▸</span>Sc 9 · ORCHARD – ROWS · EXT · MAGIC HOUR · 5/8 pg<span class="chip" style="border-color:#fff">NO BOARDS</span><span class="r"><button class="b">Board this scene</button></span></div></div>
+  <div class="scn"><div class="scn-h" style="background:#fff;color:#111"><span class="tw">▸</span>Omitted · 2 panels (Sc 4A, cut in Script Desk)</div></div>
+  <div class="selbar">3 panels selected · Sc 7<button class="b or">Send to Shot List</button><button class="b">Add to Key Frames</button><button class="b">Duplicate</button><button class="b">Clear</button></div>
+ </div></div></div>
+</section>
+
+<!-- 2 PANEL EDITOR -->
+<section class="scr" id="s-panel">
+<div class="q"><b>Questions on this screen</b><ol>
+<li>Drawing opens as a full page inside the tool (Boards grid behind it, ← Back to Boards). Prefer a large pop-up instead?</li>
+<li>Tools on the left rail: Pen · Eraser · Line · Box · Ellipse · Figure · Movement arrow · Photo underneath. Figure stamps (bottom of the rail): Stand · Sit · Walk, each Front · Side · Back; drag a corner to scale. Pen size and color (black, orange, blue) in the bar above the frame.</li>
+<li>Earlier drawings: newest first, click one to see it, Restore makes it current again.</li></ol></div>
+<div class="app">
+ <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Storyboard<span>/</span>Sc 7 · Panel 7-3</span><span class="r"><button>Settings</button><button class="sh">Share</button></span></div>
+ <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #111"><button class="b">← Back to Boards</button><b style="font:600 22px 'EB Garamond',serif">Panel 7-3</b><span>Sc 7 · ORCHARD – BARN · EXT · DUSK</span><span style="margin-left:auto;display:flex;gap:6px"><button class="b">← 7-2</button><button class="b">7-4 →</button><button class="b">⌘D Duplicate</button><button class="b">Upload instead</button></span></div>
+ <div class="ed">
+  <div class="rail" id="rail"></div>
+  <div class="stage">
+   <div class="optbar">Size <span class="sw" style="width:10px;height:10px;background:#111"></span><span class="sw" style="width:14px;height:14px;background:#111;border-width:3px;border-color:#fff;outline:1.5px solid #111"></span><span class="sw" style="background:#111"></span>
+    &nbsp;Color <span class="sw" style="background:#111;outline:2px solid var(--or);outline-offset:2px"></span><span class="sw" style="background:#bd5103"></span><span class="sw" style="background:#1f4e8c"></span>
+    &nbsp;Guides <span class="seg"><span class="on">Thirds</span><span>Safe area</span><span>Off</span></span>&nbsp;<button class="b">⌘Z Undo</button><button class="b">Redo</button></div>
+   <div class="fr" id="bigfr"></div>
+   <div class="optbar">Frame 1.85 : 1 (from Production Settings) · Photo underneath: Barn, west side (Scouting) <button class="b">Remove photo</button></div>
+  </div>
+  <div class="insp">
+   <div><label>Caption</label><input class="in" value="Walt drags the ladder toward the barn door."></div>
+   <div><label>Movement arrow</label><span class="seg"><span>None</span><span class="on">Subject</span><span>Camera</span></span></div>
+   <div><label>Linked shot</label><span class="chip bk">7C</span> <button class="b" style="margin-left:6px">Open in Shot List</button></div>
+   <div><label>Earlier drawings</label><div class="hist" id="hist"></div><div style="margin-top:6px"><button class="b">Restore this one</button></div></div>
+   <div><label>Comments · 2</label>
+    <div class="cmt"><b>Dir. · Ruth</b>Lower the horizon here, he should feel small against the barn.</div>
+    <div class="cmt" style="margin-top:6px"><b>DP · Lena</b>@Ruth agree, and we can hold the wide longer.</div>
+    <input class="in" style="margin-top:6px" placeholder="Comment, @name to flag someone"></div>
+  </div>
+ </div></div>
+</section>
+
+<!-- 3 SEND -->
+<section class="scr" id="s-send">
+<div class="q"><b>Questions on this screen</b><ol>
+<li>Each line is one shot to be made. Untick a line to leave it out; "Group into one shot" joins the ticked panels into a single line (7-4 + 7-5 below).</li><li>A panel already linked to a shot comes in unticked and says which shot (7-3 → 7C); tick it to make a second shot from it anyway.</li>
+<li>Shot letters are the scene's next free letters; nothing is created until Create shots.</li></ol></div>
+<div class="dlg-wrap"><div class="dlg">
+ <h2>Send to Shot List · Sc 7</h2><div class="sub">3 panels → 1 new shot. Camera details are filled in on the Shot List.</div>
+ <table><thead><tr><th style="width:36px"></th><th>Panels</th><th>New shot</th><th>Action on screen (from captions)</th><th></th></tr></thead><tbody id="sendrows"></tbody></table>
+ <div class="ft"><span style="margin-right:auto;display:flex;gap:8px"><button class="b">Group into one shot</button><button class="b">One panel = one shot</button></span><button class="b">Cancel</button><button class="b or">Create 1 shot</button></div>
+</div></div>
+</section>
+
+<!-- 4 ANIMATIC -->
+<section class="scr" id="s-animatic">
+<div class="q"><b>Questions on this screen</b><ol>
+<li>Viewer on top, strip underneath: panels sized by their length (drag a panel's right edge, or type it on the right), the scene's scratch track and the whole-film track as lanes below.</li>
+<li>Sc 9 is marked No boards, so it plays as its slugline card for the script's estimated time. Sc 8 has no panels yet and isn't marked No boards: it's left out of the animatic and shows — in the totals. (Or should it play as a slugline card too?)</li>
+<li>Totals on the right sit beside the script estimate and say it's an estimate. Nothing here goes to the Schedule.</li></ol></div>
+<div class="app"><div class="body" style="grid-template-columns:184px 1fr"><div class="side"><h4>Storyboard</h4><a>Boards</a><a class="on">Animatic</a><a>Key Frames</a><h4>Share</h4><a>Print</a></div>
+ <div class="main">
+  <div class="ph"><h1>Animatic</h1><span class="seg"><span>Whole film</span><span class="on">Sc 6 – 9</span><span>One scene</span></span><span class="sp"><button class="b">+ Scratch track</button><button class="b">Comments 1</button></span></div>
+  <div class="an"><div>
+   <div class="scr-fr"><div class="fr" id="anfr"></div><div class="capline">7-3 · Walt drags the ladder toward the barn door.</div>
+    <div class="ctl"><span>⏮</span><span class="pl">❚❚</span><span>⏭</span><span>0:21 / 1:04 (min:sec)</span><span class="t">Space play / pause · ← → step panels</span></div></div>
+   <div class="strip"><div class="lane"><b>Panels</b><div class="row" id="anrow"></div></div>
+    <div class="lane"><b>Sc 7 track<br>barn-temp.m4a</b><div class="row" style="position:relative"><div style="width:288px;flex:none"></div><div class="wave" style="left:288px;right:150px" id="w1"></div></div></div>
+    <div class="lane"><b>Film track<br>score-sketch.wav</b><div class="row" style="position:relative"><div class="wave" style="left:0;right:0" id="w2"></div></div></div></div>
+  </div>
+  <div><div class="tot"><h4>Running time · estimate</h4><table><tr><td><b>Sc</b></td><td><b>Boards</b></td><td><b>Script est.</b></td></tr>
+   <tr><td>6</td><td>0:16</td><td>0:30</td></tr><tr><td>7</td><td>0:20</td><td>1:00</td></tr><tr><td>8</td><td>—</td><td>0:53</td></tr><tr><td>9 · No boards</td><td>0:38</td><td>0:38</td></tr>
+   <tr><td><b>Sc 6 – 9</b></td><td><b>1:14</b></td><td><b>3:01</b></td></tr></table><div class="ft">Times in min:sec. A rough guide only.</div></div>
+   <div style="margin-top:14px;border:1.5px solid #111;padding:10px"><b style="font-size:11px;letter-spacing:.06em">SELECTED PANEL 7-3</b><div style="display:flex;gap:8px;align-items:center;margin-top:6px">Length <input class="in" value="4" style="width:60px"> sec</div><div style="margin-top:8px"><label style="font-weight:900;font-size:12px"><input type="checkbox" checked> Show caption</label><br><label style="font-weight:900;font-size:12px"><input type="checkbox" checked> Show movement arrow</label></div></div></div>
+  </div></div></div></div>
+</section>
+
+<!-- 5 KEY FRAMES -->
+<section class="scr" id="s-keyframes">
+<div class="q"><b>Questions on this screen</b><ol>
+<li>Key Frames is its own ordered set for pitching: drag to reorder, the number is the pitch order. It opens from Development as "Key Frames".</li>
+<li>Add from any scene's panels (select → Add to Key Frames) or upload a frame that belongs to no scene (mood frames).</li></ol></div>
+<div class="app"><div class="body"><div class="side"><h4>Storyboard</h4><a>Boards</a><a>Animatic</a><a class="on">Key Frames</a><h4>Share</h4><a>Print</a></div>
+ <div class="main"><div class="ph"><h1>Key Frames</h1><span>6 frames · pitch order</span><span class="sp"><button class="b">Upload a frame</button><button class="b or">Print pitch</button></span></div>
+ <div class="kf" id="kf"></div></div></div></div>
+</section>
+
+<!-- 6 SPLIT -->
+<section class="scr" id="s-split">
+<div class="q"><b>Questions on this screen</b><ol>
+<li>Split ▾ sits at the right of each tool's page header and lists only that tool's pairs (menu shown open on the right side). Each side keeps its own tabs, buttons and printing; ⇄ swaps sides; ✕ closes that side.</li>
+<li>Selecting 7C on the Shot List outlines its panels on the left (and the reverse); click anywhere else and it clears.</li>
+<li>Dragging panels 7-4 + 7-5 onto the empty row below 7C makes a new shot; dropping onto a shot adds them as its reference panels.</li></ol></div>
+<div class="app">
+ <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Storyboard | Shot List</span><span class="r"><button>Settings</button><button class="sh">Share</button></span></div>
+ <div class="splitwrap">
+  <div class="pane"><div class="pane-h"><h2>Storyboard</h2><span class="tabs2"><span class="on">Boards</span><span>Animatic</span><span>Key Frames</span><span>Print</span></span><span class="sp"><button class="b">⇄</button><button class="b">✕</button></span></div>
+   <div class="pane-b" style="position:relative"><div class="scn"><div class="scn-h"><span class="tw">▾</span>Sc 7 · ORCHARD – BARN · EXT · DUSK<span class="r">5 panels</span></div><div class="grid" style="--pw:150px;gap:14px 12px" data-g="7s"></div></div>
+   <div class="ghost" style="left:62%;top:300px"><div class="fr" id="gh"></div><b>2</b></div></div></div>
+  <div class="divd"></div>
+  <div class="pane"><div class="pane-h" style="position:relative"><h2>Shot List</h2><span class="tabs2"><span class="on">Shot List</span><span>Lighting Plan</span><span>Day Order</span></span><span class="sp"><button class="b or">+ Shot</button><button class="b bk">Split ▾</button></span>
+    <div class="spl-menu"><div class="on">Storyboard | Shot List<i>Open now</i></div><div>Shot List | Lighting Plan</div><div>Shooting Order | Shot List</div><div>Shooting Order | Lighting Plan</div><div>Close split</div></div></div>
+   <div class="pane-b"><table class="sl"><thead><tr><th>Shot</th><th>Boards</th><th>Type</th><th>Lens</th><th>Action on screen</th></tr></thead><tbody id="slrows"></tbody></table></div></div>
+ </div></div>
+</section>
+
+<!-- 7 LIGHT ID -->
+<section class="scr" id="s-lid">
+<div class="q"><b>Questions on this screen</b><ol>
+<li>The image slot in a Light ID's Notes strip gets <b>From Shot Plot</b> beside Upload, and <b>Build in Shot Plot</b> when the Light ID has no picture. Same three choices on a shot's Diagram slot.</li>
+<li>The picker lists the linked plots' scenes on the left and each setup's plan diagram on the right. A setup already used on another Light ID says so.</li></ol></div>
+<div class="app"><div class="body"><div class="side"><h4>Shots</h4><a>Shot List</a><a>Priorities</a><a class="on">Lighting Plan</a><a>Owed</a><a>Day Shooting Order</a></div>
+ <div class="main"><div class="ph"><h1>Lighting Plan</h1><span>Story order · 3 Light Set Ups</span></div>
+  <div class="lid"><div class="lid-r"><div class="lid-l"><span>B</span></div><div><b>Sc 14</b><div style="margin-top:4px"><span class="chip bk">14A</span> <span class="chip bk">14B</span> <span class="chip bk">14D</span></div></div><div>Key · 650 W Tungsten Fresnel × 1 · Diffusion frame · 1/4 CTO · 60% · Inside the screen door, as the hall light</div></div>
+   <div class="notes"><b style="padding-top:4px">Notes</b><input class="in" style="flex:1" value="Porch, toward the door"><div><div class="img-slot"><span>No picture yet</span><span style="display:flex;gap:6px"><button class="b">Upload</button><button class="b or">From Shot Plot</button></span><button class="b">Build in Shot Plot</button></div></div></div></div>
+  <div class="dlg" style="width:auto;max-width:900px;box-shadow:0 20px 50px rgba(0,0,0,.35)"><h2>From Shot Plot · Light ID B</h2><div class="sub">Linked plots: <b>Orchard Hours lighting</b> (Lena). Plan diagrams only.</div>
+   <div class="pick"><div class="ls"><div>Sc 6 · June's room<i>2 setups</i></div><div class="on">Sc 14 · Porch<i>3 setups</i></div><div>Sc 7 · Barn<i>1 setup</i></div></div>
+    <div class="gr" id="pickgr"></div></div>
+   <div class="ft"><button class="b">Cancel</button><button class="b or">Use Setup 2 · Porch reverse</button></div></div>
+ </div></div></div>
+</section>
+
+<!-- 8 REDRAW -->
+<section class="scr" id="s-redraw">
+<div class="q"><b>Questions on this screen</b><ol>
+<li>When a setup used on a Light ID is redrawn in Shot Plot, this card waits at the top of the Lighting Plan (the same card as every other incoming change). Old and new side by side.</li>
+<li>Accept swaps the picture, Deny keeps the old one, Ignore parks it in Waiting, Review Shot Plot opens that setup. Nothing stays marked once decided.</li></ol></div>
+<div class="app"><div class="body"><div class="side"><h4>Shots</h4><a>Shot List</a><a class="on">Lighting Plan</a></div><div class="main"><div class="ph"><h1>Lighting Plan</h1></div>
+ <div class="card"><div class="h"><small>SHOT PLOT · DIAGRAM REDRAWN · LENA (DP), TODAY 10:41 AM</small><div>Sc 14 · Setup 2 · Porch reverse → Light ID B</div></div>
+  <div class="c"><b style="width:110px;font-size:11px;letter-spacing:.06em">LIGHTING PLAN</b><div class="dgs"><div><span id="old1"></span></div><b>→</b><div><span id="new1"></span></div></div></div>
+  <div class="f"><button class="b or">Accept</button><button class="b">Deny</button><button class="b">Ignore</button><button class="b">Review Shot Plot</button></div></div>
+ </div></div></div>
+</section>
+
+<!-- 9 PHONE -->
+<section class="scr" id="s-phone">
+<div class="q"><b>Questions on these screens</b><ol>
+<li>On a phone a split shows one side at a time with a toggle at the top (left). Selection still carries across: pick 7C, switch, and its panels are outlined.</li>
+<li>Boards go two across; the scene bar wraps; selecting panels brings up the same black bar.</li>
+<li>Drawing on a phone uses the same rail along the bottom (right).</li></ol></div>
+<div class="phones">
+ <div class="phone"><div class="top"><span class="mk"><i></i>The Grove</span><span style="margin-left:auto;font-weight:900">☰</span></div>
+  <div class="ptabs"><span class="on">Boards</span><span>Animatic</span><span>Key Frames</span><span>Print</span></div>
+  <div class="pb"><div class="toggle"><span class="on">Storyboard</span><span>Shot List</span></div>
+   <div class="scn"><div class="scn-h" style="font-size:11.5px"><span class="tw">▾</span>Sc 7 · BARN · EXT · DUSK<span class="st" style="margin-top:4px"><span>Drafting</span><span class="on">Review</span><span>Approved</span></span></div><div class="grid" data-g="7p"></div></div></div></div>
+ <div class="phone"><div class="top"><span class="mk"><i></i>The Grove</span><span style="margin-left:auto;font-weight:900">☰</span></div>
+  <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #111"><button class="b">←</button><b style="font:600 19px 'EB Garamond',serif">Panel 7-3</b><span style="margin-left:auto;display:flex;gap:6px"><button class="b">⟲</button><button class="b">⟳</button></span></div>
+  <div style="flex:1;background:#ece6dd;display:flex;flex-direction:column;justify-content:center;padding:10px;gap:10px"><div style="aspect-ratio:1.85;background:#fff;border:1.5px solid #111;position:relative" id="phfr"></div>
+   <input class="in" value="Walt drags the ladder toward the barn door."></div>
+  <div class="rail" id="rail2" style="flex-direction:row;justify-content:space-around;border-right:0;border-top:1.5px solid #111;padding:8px"></div></div>
+</div>
+</section>
+
+<script>
+// ------- pencil sketches (sample art only) -------
+let SEED=1;const rnd=()=>{SEED=(SEED*9301+49297)%233280;return SEED/233280};
+const j=(v,a)=>v+(rnd()-.5)*a;
+function ln(x1,y1,x2,y2,w,c){let d=`M${j(x1,1)} ${j(y1,1)} Q${j((x1+x2)/2,2.5)} ${j((y1+y2)/2,2.5)} ${j(x2,1)} ${j(y2,1)}`;return `<path d="${d}" stroke="${c||'#1d1d1d'}" stroke-width="${w||1.4}" fill="none" stroke-linecap="round"/>`}
+function fig(x,y,s,pose){s=s||1;let g=`<circle cx="${x}" cy="${y-36*s}" r="${6.5*s}" stroke="#1d1d1d" stroke-width="1.5" fill="#fff"/>`;
+ g+=ln(x,y-29*s,x,y-8*s,1.6);g+=ln(x,y-24*s,x-9*s,y-13*s,1.3)+ln(x,y-24*s,x+(pose==='reach'?14:9)*s,y-(pose==='reach'?28:13)*s,1.3);
+ if(pose==='sit'){g+=ln(x,y-8*s,x+12*s,y-8*s,1.5)+ln(x+12*s,y-8*s,x+12*s,y+4*s,1.5)}else g+=ln(x,y-8*s,x-6*s,y+8*s,1.5)+ln(x,y-8*s,x+6*s,y+8*s,1.5);return g}
+function hatch(x,y,w,h,n){let g='';for(let i=0;i<n;i++){const t=i/n;g+=ln(x+w*t,y+h,x+w*t+h*.5,y,.6,'#555')}return g}
+const ART={
+ room:()=>ln(0,74,185,74,1)+ln(40,0,40,74,1)+`<rect x="${j(118,2)}" y="16" width="34" height="30" stroke="#1d1d1d" stroke-width="1.3" fill="none"/>`+ln(135,16,135,46,.8)+hatch(0,74,185,26,22)+`<rect x="58" y="62" width="60" height="14" fill="#fff" stroke="#1d1d1d" stroke-width="1.3"/>`+fig(88,64,.9,'sit'),
+ cu:()=>`<ellipse cx="${j(96,3)}" cy="52" rx="34" ry="42" fill="#fff" stroke="#1d1d1d" stroke-width="1.6"/>`+ln(80,44,90,44,1.2)+ln(104,44,114,44,1.2)+ln(96,50,93,62,1)+ln(88,72,104,72,1.2)+hatch(0,0,40,100,10)+ln(62,100,70,86,1.4)+ln(130,100,122,86,1.4),
+ paper:()=>`<rect x="40" y="22" width="100" height="62" transform="rotate(${j(-6,4)} 90 53)" fill="#fff" stroke="#1d1d1d" stroke-width="1.5"/>`+[34,42,50,58,66].map(y=>ln(54,y,124,y-6,.8,'#444')).join('')+ln(0,100,40,70,1.6)+ln(185,100,150,74,1.6),
+ barn:()=>ln(0,78,185,74,1.1)+`<path d="M95 78 L95 30 L125 12 L160 30 L160 78" fill="none" stroke="#1d1d1d" stroke-width="1.6"/>`+`<rect x="116" y="46" width="22" height="32" fill="none" stroke="#1d1d1d" stroke-width="1.3"/>`+hatch(95,30,65,48,14)+fig(52,80,.8,'reach')+ln(60,66,86,46,1.8)+ln(64,70,90,50,1.8),
+ wide:()=>ln(0,60,185,58,1)+[20,46,72,98,124,150,176].map(x=>`<circle cx="${j(x,2)}" cy="${j(44,3)}" r="${j(11,3)}" fill="none" stroke="#1d1d1d" stroke-width="1.2"/>`+ln(x,54,x,62,1.2)).join('')+fig(94,88,.55)+hatch(0,62,185,38,16),
+ ots:()=>`<path d="M0 100 Q20 40 60 36 Q86 38 90 100Z" fill="#fff" stroke="#1d1d1d" stroke-width="1.6"/>`+hatch(0,40,80,60,12)+fig(130,86,1.1),
+ porch:()=>ln(0,70,185,70,1.1)+[20,60,100,140].map(x=>ln(x,30,x,70,1.4)).join('')+ln(0,30,185,30,1.4)+fig(70,96,.9)+fig(132,78,.75,'sit')+`<rect x="150" y="14" width="22" height="40" fill="none" stroke="#1d1d1d" stroke-width="1.3"/>`,
+ ladder:()=>ln(0,82,185,80,1.1)+ln(30,82,120,20,1.8)+ln(44,86,134,24,1.8)+[0,1,2,3,4,5].map(i=>ln(36+i*15,78-i*10,50+i*15,82-i*10,1.2)).join('')+fig(150,86,.85,'reach'),
+};
+const ORDER=['room','cu','paper','wide','barn','ladder','ots','porch'];
+function arrow(kind){if(kind==='sub')return `<path d="M60 84 L118 70" stroke="#bd5103" stroke-width="3" fill="none"/><path d="M118 70 l-10 -6 l2 12 z" fill="#bd5103"/>`;if(kind==='cam')return `<path d="M178 30 L178 70" stroke="#bd5103" stroke-width="6"/><path d="M170 66 l8 14 l8 -14z" fill="#bd5103"/>`;return ''}
+function sk(k,seed,o){SEED=seed||7;o=o||{};return `<svg viewBox="0 0 185 100" preserveAspectRatio="none">${o.photo?`<rect width="185" height="100" fill="#d8d2c8"/>`:''}${ART[k]()}${o.arr?arrow(o.arr):''}${o.guides?[61.7,123.3].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="100" stroke="#1f4e8c" stroke-width=".6" stroke-dasharray="2 2"/>`).join('')+[33.3,66.7].map(y=>`<line x1="0" y1="${y}" x2="185" y2="${y}" stroke="#1f4e8c" stroke-width=".6" stroke-dasharray="2 2"/>`).join(''):''}</svg>`}
+function diag(seed,alt){SEED=seed;let g=`<svg viewBox="0 0 130 100"><rect width="130" height="100" fill="#fff"/>`;for(let x=0;x<130;x+=10)g+=`<line x1="${x}" y1="0" x2="${x}" y2="100" stroke="#e6e1d8" stroke-width=".5"/>`;for(let y=0;y<100;y+=10)g+=`<line x1="0" y1="${y}" x2="130" y2="${y}" stroke="#e6e1d8" stroke-width=".5"/>`;
+ g+=`<path d="M10 14 H120 V86 H10Z" fill="none" stroke="#1d1d1d" stroke-width="2.2"/><path d="M56 86 h18" stroke="#fff" stroke-width="3"/>`;
+ const L=(x,y,a,c)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0 L26 -12 L26 12Z" fill="${c}" opacity=".18"/><rect x="-5" y="-5" width="10" height="10" fill="${c}"/></g>`;
+ g+=L(alt?100:22,alt?24:26,alt?140:30,'#d97706')+L(alt?28:104,alt?70:70,alt?-30:200,'#d97706')+`<circle cx="${alt?60:70}" cy="${alt?46:52}" r="5" fill="#1d1d1d"/><circle cx="${alt?74:58}" cy="${alt?54:44}" r="5" fill="#7b3fa0"/>`;
+ g+=`<g transform="translate(${alt?98:34} ${alt?78:80}) rotate(${alt?-140:-40})"><rect x="-7" y="-5" width="14" height="10" fill="#2b6cb0"/><path d="M7 0 L40 -16 M7 0 L40 16" stroke="#2b6cb0" stroke-width=".8" stroke-dasharray="2 2"/></g>`;
+ return g+`<text x="6" y="96" font-family="Lato" font-size="6.5" font-weight="700" fill="#1d1d1d">PLAN · SC 14 · SETUP ${alt?2:1}</text></svg>`}
+const P6=[['6-1','room','June on the bed, papers around her','6A',12],['6-2','paper','The sale papers, close','6C',13],['6-3','cu','June reads','6B',14,'cam'],['6-4','paper','The last page','6C',15]];
+const P7=[['7-1','wide','Rows at dusk, Walt small in frame','',21],['7-2','barn','Walt reaches for the ladder','7B',22,'sub'],['7-3','ladder','Walt drags the ladder toward the barn door','7C',23,'sub'],['7-4','ots','June watches from the rows','',24],['7-5','cu','June, closer','',25]];
+function pn(p,o){o=o||{};return `<div class="pn${o.sel?' sel':''}"><div class="fr">${sk(p[1],p[4],{arr:p[5]})}${o.ck!==false?'<span class="ck"></span>':''}${o.cm?`<span class="cm">${o.cm}</span>`:''}</div><div class="no">${p[0]}${p[3]?`<span class="chip bk">${p[3]}</span>`:''}</div>${o.cap!==false?`<div class="cap">${p[2]}</div>`:''}</div>`}
+document.querySelector('[data-g="6"]').innerHTML=P6.map((p,i)=>pn(p,{cm:i==2?2:0})).join('')+`<div class="pn add"><div class="fr"><b>+</b>Draw or drop images</div></div>`;
+document.querySelector('[data-g="7"]').innerHTML=P7.map((p,i)=>pn(p,{sel:i>=2})).join('')+`<div class="pn add"><div class="fr"><b>+</b>Draw or drop images</div></div>`;
+document.querySelector('[data-g="7s"]').innerHTML=P7.map((p,i)=>`<div class="pn${i==2?' sel':''}${i>=3?' sel':''}" style="${i>=3?'outline:2px dashed #bd5103;outline-offset:3px':''}"><div class="fr">${sk(p[1],p[4],{arr:p[5]})}</div><div class="no">${p[0]}${p[3]?`<span class="chip bk">${p[3]}</span>`:''}</div></div>`).join('');
+document.querySelector('[data-g="7p"]').innerHTML=P7.slice(0,4).map((p,i)=>pn(p,{sel:i==2,cap:i<4})).join('');
+document.getElementById('gh').innerHTML=sk('ots',24);
+// rail
+const IC={pen:'<path d="M4 20l4-1 11-11-3-3L5 16z" stroke="#111" stroke-width="1.8" fill="none"/>',erase:'<path d="M4 17l8-9 7 6-6 6H8z" stroke="#111" stroke-width="1.8" fill="none"/><path d="M4 21h16" stroke="#111" stroke-width="1.8"/>',line:'<path d="M5 19L19 5" stroke="#111" stroke-width="2"/>',box:'<rect x="5" y="6" width="14" height="12" stroke="#111" stroke-width="1.8" fill="none"/>',ell:'<ellipse cx="12" cy="12" rx="8" ry="6" stroke="#111" stroke-width="1.8" fill="none"/>',fig:'<circle cx="12" cy="5" r="2.6" stroke="#111" stroke-width="1.6" fill="none"/><path d="M12 8v7M8 11h8M12 15l-3 6M12 15l3 6" stroke="#111" stroke-width="1.6"/>',arr:'<path d="M4 18L18 6" stroke="#bd5103" stroke-width="2.4"/><path d="M18 6l-7 1 6 6z" fill="#bd5103"/>',photo:'<rect x="3" y="5" width="18" height="14" stroke="#111" stroke-width="1.6" fill="none"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke="#111" stroke-width="1.6" fill="none"/>'};
+const railH=(on)=>['pen','erase','|','line','box','ell','|','fig','arr','photo'].map(k=>k==='|'?'<hr>':`<span class="${k===on?'on':''}" title="${k}"><svg viewBox="0 0 24 24">${IC[k]}</svg></span>`).join('');
+document.getElementById('rail').innerHTML=railH('fig')+`<div style="margin-top:auto;padding:6px"><div class="stamps" style="grid-template-columns:1fr;width:44px">${['Stand','Sit','Walk'].map((s,i)=>`<span${i==0?' style="background:#f6ece3"':''}><svg viewBox="0 0 20 30">${fig(10,26,.55,i==1?'sit':i==2?'reach':'')}</svg>${s}</span>`).join('')}<span style="aspect-ratio:auto;padding:3px 0;gap:2px"><b style="background:#111;color:#fff;width:100%;text-align:center">Front</b><b>Side</b><b>Back</b></span></div></div>`;
+document.getElementById('rail2').innerHTML=railH('pen').replace(/<hr>/g,'');
+document.getElementById('bigfr').innerHTML=sk('ladder',23,{arr:'sub',guides:1,photo:1});
+document.getElementById('phfr').innerHTML=sk('ladder',23,{arr:'sub'});
+document.getElementById('hist').innerHTML=[['Now',23,1],['Dec 10',31],['Dec 9',44]].map(([t,s,on])=>`<div><div class="h ${on?'on':''}">${sk('ladder',s)}</div><small>${t}</small></div>`).join('');
+// send rows
+const SR=[[[P7[3],P7[4]],'7D','June watches from the rows; closer.',1,1],[[P7[2]],'—','Walt drags the ladder toward the barn door.',0,0,'Already shot 7C']];
+document.getElementById('sendrows').innerHTML=SR.map(function([ps,l,a,on,g]){return `<tr class="${on?'':'rej'}"><td><input type="checkbox" ${on?'checked':''}></td><td><div class="ths">${ps.map(p=>`<div class="th">${sk(p[1],p[4])}</div>`).join('')}</div><b style="font-size:11px">${ps.map(p=>p[0]).join(' + ')}${g?' · grouped':''}</b></td><td><b>${l}</b></td><td>${a}</td><td>${on?'':(arguments[0][5]||'Left out')}</td></tr>`}).join('');
+// animatic strip
+const AN=[['6-1','room',12,4],['6-2','paper',13,3],['6-3','cu',14,5],['6-4','paper',15,4],['7-1','wide',21,6],['7-2','barn',22,3],['7-3','ladder',23,4],['7-4','ots',24,4],['7-5','cu',25,3],['SC 9 · NO BOARDS','',0,6]];
+document.getElementById('anrow').innerHTML=AN.map(([n,k,s,sec],i)=>k?`<div class="cell${i==6?' cur':''}" style="width:${sec*18}px">${sk(k,s)}<small>${n} · ${sec}s</small><span class="grab"></span></div>`:`<div class="cell slug" style="width:${sec*18}px">${n}<br>38s, script est.</div>`).join('')+`<div class="ph-mark" style="left:${(4+3+5+4+6+3+2)*18}px"></div>`;
+const wave=(id,n,s)=>{SEED=s;let p='';for(let i=0;i<n;i++){const h=4+rnd()*20;p+=`<rect x="${i*3}" y="${22-h}" width="2" height="${h*2}" fill="#111"/>`}document.getElementById(id).innerHTML=`<svg viewBox="0 0 ${n*3} 44" preserveAspectRatio="none">${p}</svg>`};wave('w1',90,3);wave('w2',300,9);
+document.getElementById('anfr').innerHTML=sk('ladder',23,{arr:'sub'});
+// key frames
+const KF=[['room',12,'June, the sale papers'],['wide',21,'The rows at dusk'],['ladder',23,'Walt and the ladder'],['ots',24,'June watches'],['porch',31,'The porch, night'],['cu',25,'June, last look']];
+document.getElementById('kf').innerHTML=KF.map(([k,s,c],i)=>`<div class="pn" style="position:relative"><span class="ord">${i+1}</span><div class="fr">${sk(k,s)}</div><div class="no">${c}</div></div>`).join('');
+// shot list rows (split)
+const SL=[['sc','Sc 7 · ORCHARD – BARN · EXT · DUSK · 1 pg'],['7A','Wide','21mm','Rows at dusk, Walt small in frame.',[['wide',21]]],['7B','MW','35mm','Walt reaches for the ladder.',[['barn',22]]],['7C','Full Shot','35mm','Walt drags the ladder toward the barn door.',[['ladder',23]],'hl'],['+','','','Drop panels here for a new shot','','drop']];
+document.getElementById('slrows').innerHTML=SL.map(r=>r[0]==='sc'?`<tr class="sc"><td colspan="5">${r[1]}</td></tr>`:`<tr class="${r[5]||''}"><td><b>${r[0]}</b></td><td>${r[4]?`<div class="thm">${r[4].map(([k,s])=>`<span>${sk(k,s)}</span>`).join('')}</div>`:''}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+// picker
+document.getElementById('pickgr').innerHTML=[[41,0,'Setup 1 · Porch wide','On Light ID C'],[42,1,'Setup 2 · Porch reverse','14B, 14D'],[43,0,'Setup 3 · Door insert','14E']].map(([s,a,n,i],k)=>`<div class="su${k==1?' on':''}"><div class="dg">${diag(s,a)}</div><div class="n">${n}<i>${i}</i></div></div>`).join('');
+document.getElementById('old1').outerHTML=diag(42,0);document.getElementById('new1').outerHTML=diag(42,1);
+// navigation
+function show(){const h=(location.hash||'#boards').slice(1);document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+h));document.querySelectorAll('.mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));scrollTo(0,0)}
+addEventListener('hashchange',show);show();
+</script></body></html>
