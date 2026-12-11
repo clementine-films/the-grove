@@ -1,5 +1,5 @@
 /* The Grove · Production Slate (account level, private; agreed with Arsh Dec 11). Every production she plans, stacked.
-   Tabs: Lanes (each production: prep, shoot, post, delivery) · Check (only days with a problem ⛔ / ⚠ / ℹ, who's
+   Tabs: Lanes (each production: prep, shoot, post, delivery) · Check (only days with a problem clash / check / minor, who's
    involved, a suggested fix to apply with a tap, or ignore) · Availability (weekly Free / Partial / Class, breaks,
    one-off days) · Cadences (saved templates, counted from the first shoot day T) · Program calendar (the school calendar,
    entered once; every production marked as that school's reads it through its Production Timeline).
@@ -105,6 +105,8 @@
     const W=(S.prog&&S.prog.win)||[];if(W.length)for(const l of L){if(!l.on||!l.T||l.kind==='other')continue;const w=W.find(x=>x.from&&x.to&&x.from<=l.T&&x.to>=l.T);
       if(!w)out.push({d:l.T,lv:'w',t:`${l.title} shoots outside the production window`,ls:[l],nd:1});else if((l.last||l.T)>=w.to)out.push({d:l.last||l.T,lv:'w',t:`${l.title}: no backup day · ${w.name||'the window'} closes ${sh(w.to)}`,ls:[l],nd:1})}
     out.forEach(c=>{c.key=c.d+'|'+c.t.replace(/\s+/g,' ')});return out.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:'xwi'.indexOf(x.lv)-'xwi'.indexOf(y.lv))}
+  // the three marks, drawn in the site's own style (flat squares, Lato), never emoji, so they match on every device
+  const mk=lv=>`<i class="ps-mk2 ps-m${lv}" aria-label="${lv==='x'?'Clash':lv==='w'?'Check':'Minor'}">${lv==='x'?'×':lv==='w'?'!':'i'}</i>`;
   const movable=l=>l.kind!=='other'&&!!l.T;
   // a suggested fix: the smallest move of one of the productions involved that clears its ⛔ (and adds none)
   function fixFor(c,base){const ord=c.ls.slice().sort((p,q)=>(p.kind==='plan'?0:1)-(q.kind==='plan'?0:1));const n0=base.filter(x=>x.lv==='x').length;const cnt=(lid)=>base.filter(x=>x.lv!=='i'&&x.ls.some(l=>l.id===lid)).length;
@@ -146,11 +148,11 @@
       for(const b of (S.avail&&S.avail.br)||[])if(b.from&&b.to)bg+=`<div class="ps-br" style="left:${diff(s,b.from)*px}px;width:${(diff(b.from,b.to)+1)*px}px;top:${top}px;height:${y-top}px" title="${e(b.name||'Break')}"></div>`;
       const td=today();if(td>=s&&td<=t)bg+=`<div class="ps-td" style="left:${diff(s,td)*px}px;top:${top-4}px;height:${y-top+4}px"></div>`;
       const byD={};C.filter(c=>!S.ign[c.key]).forEach(c=>{const z=byD[c.d]=byD[c.d]||{x:0,w:0,i:0};z[c.lv]++});
-      const ck=Object.entries(byD).filter(([,z])=>z.x||z.w).map(([dd,z])=>`<button class="ps-ck ${z.x?'x':'w'}" style="left:${diff(s,dd)*px-6}px;top:${top+2}px" onclick="GroveSlate.tab('check')" title="${e(fmt(dd))}">${z.x?'⛔':'⚠'}</button>`).join('');
+      const ck=Object.entries(byD).filter(([,z])=>z.x||z.w).map(([dd,z])=>`<button class="ps-ck ${z.x?'x':'w'}" style="left:${diff(s,dd)*px-6}px;top:${top+2}px" onclick="GroveSlate.tab('check')" title="${e(fmt(dd))}">${mk(z.x?'x':'w')}</button>`).join('');
       chart=`<div class="ps-ch"><div class="ps-names" style="height:${y}px">${names}</div><div class="ps-sc" id="psSc"><div class="ps-cv" data-s="${s}" data-px="${px}" style="width:${W}px;height:${y}px">${ax}${bg}${ck}${rows}</div></div></div>`}
     else chart=`<div class="gh-empty">Add a planned production, or open a production’s Production Timeline.</div>`;
     return `<div class="ps-bar"><div class="gh-seg"><button class="gh-btn ${zoom==='m'?'on':''}" onclick="GroveSlate.zoom('m')">Months</button><button class="gh-btn ${zoom==='w'?'on':''}" onclick="GroveSlate.zoom('w')">Weeks</button></div>
-      <span class="ps-cnt">${n.x?`<b class="x">⛔ ${n.x}</b>`:''}${n.w?`<b class="w">⚠ ${n.w}</b>`:''}${n.i?`<b>ℹ ${n.i}</b>`:''}${!n.x&&!n.w&&!n.i?'<b class="ok">No conflicts</b>':''}</span>
+      <span class="ps-cnt">${n.x?`<b>${mk('x')}${n.x} clash${n.x===1?'':'es'}</b>`:''}${n.w?`<b>${mk('w')}${n.w} to check</b>`:''}${n.i?`<b>${mk('i')}${n.i} minor</b>`:''}${!n.x&&!n.w&&!n.i?'<b class="ok">No conflicts</b>':''}</span>
       <span class="ps-r"><button class="gh-btn" onclick="GroveSlate.swapOn()">Swap two shoots</button><button class="gh-btn" onclick="GroveSlate.addOther()">+ Other project</button><button class="gh-btn or" onclick="GroveSlate.addPlan()">+ Planned production</button></span></div>
       ${wiBar(L,C)}${chart}${listHTML(L)}`}
   function listHTML(L){const cads=S.cad||[];const cs=(v,f)=>`<select onchange="${f}"><option value="">No cadence</option>${cads.map(c=>`<option value="${e(c.id)}" ${v===c.id?'selected':''}>${e(c.name)}</option>`).join('')}</select>`;
@@ -163,7 +165,7 @@
     return `<h2 class="ps-h2">Productions</h2><div class="ps-tw"><table class="ps-t"><thead><tr><th>On</th><th></th><th>Title</th><th>First shoot day</th><th>Days</th><th>Cadence</th><th>Status</th><th></th></tr></thead><tbody>${P.map(rowP).join('')||'<tr><td colspan="8">None yet.</td></tr>'}</tbody></table></div>
       ${O.length?`<h2 class="ps-h2">Other projects</h2><div class="ps-tw"><table class="ps-t"><thead><tr><th>On</th><th></th><th>Title</th><th>Dates</th><th>Cadence</th><th>Counted from</th><th></th></tr></thead><tbody>${O.map(rowO).join('')}</tbody></table></div>`:''}`}
   function checkHTML(L,C){const vis=C.filter(c=>showIgn||!S.ign[c.key]);const ig=C.filter(c=>S.ign[c.key]).length;const by={};vis.forEach(c=>(by[c.d]=by[c.d]||[]).push(c));
-    const ic={x:'⛔',w:'⚠',i:'ℹ'};const fixes={};const base=C.filter(c=>!S.ign[c.key]);
+    const ic={x:mk('x'),w:mk('w'),i:mk('i')};const fixes={};const base=C.filter(c=>!S.ign[c.key]);
     const body=Object.keys(by).sort().map(dd=>`<div class="ps-day"><h3>${e(fmt(dd,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))} <span>${e(WK[D0(dd).getDay()])} · ${e((ST.find(x=>x[0]===status(dd))||ST[0])[1])}</span></h3>${by[dd].map(c=>{let f=null;if(c.lv!=='i'&&!S.ign[c.key]){f=fixFor(c,base)}
       const who=[...new Set(c.ls.map(l=>l.title))].join(' · ')+(c.own&&c.own.length?' · '+c.own.join(', '):'');
       return `<div class="ps-c ps-l${c.lv}"><span class="ic">${ic[c.lv]}</span><div class="tx"><b>${e(c.t)}</b><small>${e(who)}</small></div><div class="fx">${f?`<button class="gh-btn or" onclick="GroveSlate.fix(${a(f.l.id)},${f.k})">Move ${e(f.l.title)} shoot to ${e(sh(f.to))}${f.l.kind==='prod'?' · what-if':''}</button>`:''}<button class="gh-btn" onclick="GroveSlate.ign(${a(c.key)})">${S.ign[c.key]?'Bring back':'Ignore'}</button></div></div>`}).join('')}</div>`).join('');
@@ -198,7 +200,7 @@
   .ps{max-width:1400px}.ps-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}.ps-top h1{font:600 32px "EB Garamond",serif;margin:0}
   .ps-tabs{display:flex;border-bottom:2px solid #111;flex-wrap:wrap}.ps-tabs button{border:0;background:none;font:700 13.5px Lato,sans-serif;padding:8px 14px;border-bottom:4px solid transparent;margin-bottom:-2px;cursor:pointer;color:#111}.ps-tabs button.on{border-bottom-color:#bd5103}.ps-tabs i{font-style:normal;background:#b00012;color:#fff;font:900 10.5px Lato,sans-serif;padding:0 6px;margin-left:6px}
   #gHome .ps .gh-btn{cursor:pointer}#gHome .ps .gh-btn.on{background:#111;color:#fff;border-color:#111}#gHome .ps .gh-btn.or{background:#bd5103;border-color:#bd5103;color:#fff}.ps a{color:#bd5103;font-weight:900;cursor:pointer;text-decoration:underline;margin-left:6px}
-  .ps-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}.ps-r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.ps-cnt{display:flex;gap:10px;font:900 13px Lato,sans-serif}.ps-cnt .x{color:#b00012}.ps-cnt .w{color:#8a3a02}.ps-cnt .ok{color:#1f6b2a}
+  .ps-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}.ps-r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.ps-cnt{display:flex;gap:14px;font:900 13px Lato,sans-serif;color:#111}.ps-cnt b{display:inline-flex;align-items:center}.ps-cnt .ok{color:#1f6b2a}
   .ps-wi{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#111;color:#fff;padding:8px 12px;margin-bottom:10px}.ps-wi b{background:#bd5103;padding:1px 7px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}.ps-wi span{flex:1;min-width:200px}.ps-wi .gh-btn{background:#fff}.ps-wi .gh-btn.or{background:#bd5103;color:#fff}
   .ps-ch{display:grid;grid-template-columns:190px minmax(0,1fr);border:1.5px solid #111;background:#fff}.ps-names{position:relative;border-right:1.5px solid #111}
   .ps-ln{position:absolute;left:0;right:0;border-top:1px solid #d9d2c4;border-left:6px solid;padding:8px 10px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px}.ps-ln b{font:600 16px "EB Garamond",serif}.ps-ln span{font:700 11px Lato,sans-serif}
@@ -207,7 +209,8 @@
   .ps-lane{position:absolute;left:0;right:0;border-top:1px solid #d9d2c4}
   .ps-win{position:absolute;background:rgba(189,81,3,.07);border-left:1.5px dashed #bd5103;border-right:1.5px dashed #bd5103;pointer-events:none}.ps-win b{position:absolute;bottom:3px;left:4px;font:900 10px Lato,sans-serif;color:#bd5103;white-space:nowrap}
   .ps-hol{position:absolute;border-left:2px dotted #5b2a4f;pointer-events:none}.ps-br{position:absolute;background:repeating-linear-gradient(135deg,rgba(0,0,0,0) 0 6px,rgba(17,17,17,.06) 6px 8px);pointer-events:none}.ps-td{position:absolute;border-left:2px solid #b00012;pointer-events:none;z-index:2}
-  .ps-ck{position:absolute;width:14px;height:16px;padding:0;border:0;background:none;font-size:12px;line-height:1;cursor:pointer;z-index:4}
+  .ps-ck{position:absolute;width:16px;height:16px;padding:0;border:0;background:none;line-height:1;cursor:pointer;z-index:4}
+  .ps-mk2{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none;font:900 12px/1 Lato,sans-serif;font-style:normal;color:#fff;vertical-align:-2px;margin-right:6px}.ps-ck .ps-mk2{margin:0}.ps-mx{background:#b00012}.ps-mw{background:#bd5103}.ps-mi{background:#1f3863}.ps-c .ic .ps-mk2{width:20px;height:20px;font-size:14px;margin:0}
   .ps-shoot{position:absolute;top:6px;height:20px;color:#fff;display:flex;align-items:center;cursor:grab;z-index:3;touch-action:none;min-width:6px}.ps-shoot span{font:900 10px Lato,sans-serif;white-space:nowrap;padding:0 5px;background:#fff;position:absolute;left:100%;color:#111;letter-spacing:.04em}.ps-shoot.drag{opacity:.7;cursor:grabbing}.ps-shoot.pick{outline:2px dashed #111;cursor:pointer}.ps-shoot.on{outline:3px solid #b00012}
   .ps-mk{position:absolute;top:31px;width:7px;height:7px;transform:rotate(45deg);border:1.5px solid;background:#fff;z-index:2}.ps-mk.pen{border-style:dashed}
   .ps-prep{position:absolute;top:15px;height:3px;opacity:.55}.ps-post{position:absolute;top:15px;height:0;border-top:2px dashed}
@@ -219,8 +222,8 @@
   .ps-card{background:#fff;border:1px solid #d9d2c4;padding:14px 16px;margin-bottom:14px}.ps-card h2{font:600 22px "EB Garamond",serif;margin:0 0 10px}.ps-card .gh-btn{margin-top:10px}.ps-sm{margin-top:8px;font-weight:700}
   .ps-wkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.ps-wkg>div{display:flex;flex-direction:column;gap:6px}.ps-wkg .gh-seg{flex-wrap:wrap}.ps-wkg .gh-btn{padding:4px 7px;font-size:11.5px}
   .ps-day{background:#fff;border:1px solid #d9d2c4;margin-bottom:10px}.ps-day h3{margin:0;background:#111;color:#fff;font:900 13px Lato,sans-serif;padding:7px 12px}.ps-day h3 span{font-weight:700;margin-left:8px}
-  .ps-c{display:flex;gap:12px;align-items:center;padding:9px 12px;border-top:1px solid #d9d2c4;flex-wrap:wrap}.ps-c{font-size:13px}.ps-c.ps-lx{border-left:5px solid #b00012}.ps-c.ps-lw{border-left:5px solid #e0752a}.ps-c.ps-li{border-left:5px solid #1f3863}.ps-c .ic{font-size:16px}.ps-c .tx{flex:1;min-width:240px}.ps-c .tx small{display:block;font-weight:700}.ps-c .fx{display:flex;gap:8px;flex-wrap:wrap}.ps-c .fx .gh-btn{margin:0}
-  .ps-cw{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}.ps-cl{display:flex;flex-direction:column;gap:6px}.ps-cl>button:not(.gh-btn){text-align:left;border:1.5px solid #111;background:#fff;padding:8px 10px;cursor:pointer;color:#111;font:13px Lato,sans-serif}.ps-cl>button.on{background:#111;color:#fff}.ps-cl b{display:block}.ps-cl span{font-size:11.5px}
+  .ps-c{display:flex;gap:12px;align-items:center;padding:9px 12px;border-top:1px solid #d9d2c4;flex-wrap:wrap}.ps-c{font-size:13px}.ps-c.ps-lx{border-left:5px solid #b00012}.ps-c.ps-lw{border-left:5px solid #e0752a}.ps-c.ps-li{border-left:5px solid #1f3863}.ps-c .ic{display:flex}.ps-c .tx{flex:1;min-width:240px}.ps-c .tx small{display:block;font-weight:700}.ps-c .fx{display:flex;gap:8px;flex-wrap:wrap}.ps-c .fx .gh-btn{margin:0}
+  .ps-cw{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}.ps-cl{display:flex;flex-direction:column;gap:6px}.ps-cl>button:not(.gh-btn){-webkit-appearance:none;appearance:none;border-radius:0;margin:0;text-align:left;border:1.5px solid #111;background:#fff;padding:8px 10px;cursor:pointer;color:#111;font:13px Lato,sans-serif}.ps-cl>button.on{background:#111;color:#fff}.ps-cl b{display:block}.ps-cl span{font-size:11.5px}
   .ps-ch2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.ps-ch2 label{font-weight:900;display:flex;gap:6px;align-items:center}.ps-ch2 .gh-btn{margin:0}.ps-nm{font:600 22px "EB Garamond",serif!important;min-width:260px}
   .ps-own{display:flex;flex-wrap:wrap;gap:4px;max-width:360px}.ps-own button{border:1.5px solid #111;background:#fff;padding:1px 6px;font:700 11px Lato,sans-serif;cursor:pointer;color:#111}.ps-own button.on{background:#111;color:#fff}
   .ps-mdl input,.ps-mdl select{font:13px Lato,sans-serif;border:1.5px solid #111;padding:3px 6px}

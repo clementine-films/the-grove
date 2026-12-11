@@ -2094,3 +2094,4 @@ Nothing was mocked: both were agreed in detail on Dec 11 and follow existing sit
 **Open for her eye (send screenshots, wait for notes):** the Timeline icon; whether the Schedule's own Calendar should now be fully replaced by the Month view; the seeded Spring Narrative cadence values.
 
 - NEXT: step 2 of the REVISED order (10:03 AM) — ONE mock canvas for all remaining screens with open design questions, one round of her feedback; then step 3, Storyboard + split views + Shot Plot link + diagram capture in one pass.
+- (10:07–10:20 AM, LIVE board-v1796842400) Slate marks are drawn squares in the site's style, never emoji: clash = red square ×, check = orange square !, minor = navy square i (`mk()` in grove-slate.js); counts read "N clashes · N to check · N minor". Month view day cells are buttons: Chrome on a Mac kept the native bevel and shrank them to their number; fixed with `appearance:none;width:100%` (do the same for any new grid of buttons).
