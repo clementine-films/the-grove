@@ -2244,3 +2244,18 @@ Tests (cloud harness only, `design/harness/`): `post.mjs` desktop 112/0 · `post
 - Sample: Grad film short steps with lengths (VFX & graphics, ADR, Titles & credits left blank), screening +150 days, two drives (copies 2), Assembly cut with 3 notes, a class screening, two pickups (one Scheduled), one ADR line, one VFX shot (6A). Only new sample productions get it.
 - NOT done / to confirm: ADR availability is typed (no automatic check against People); the pickup call sheet lives in Post Schedule (Call Sheets' own sheets are built on Schedule days) — printed with the Sheet Layout theme color.
 - NEXT: Clearances & Releases → Music tab.
+
+## Dec 11 (5:33–5:50 PM) — MUSIC TAB (Clearances & Releases): plan AGREED, MOCK SENT, waiting for her ONE round of answers. NOTHING BUILT.
+Mock: `design/music/mock.html` (generator `design/music/gen.py`, uses the live grove-clear.js css), artifact https://claude.ai/artifact/T5EzAGqFPtZAEii6pe5rYd. Screens #p1–#p7.
+**AGREED (her yes, 5:41 PM, to all four recs + plan):**
+- Music is a page in Clearances & Releases between Clearances and Permits (`PAGES`). One page, folding sections by importance: **Cues** (film order) → **Pieces** → **Sheet details** (folded). Top bar: Sent log · Print · Export Excel. Checks line only when something needs her.
+- **A piece IS its Music clearance record (`clc~`, kind Music)** — one record. Adding a piece in Music adds the clearance and the reverse. Licence status/plan stay on the Clearances side; Music adds writer/publisher/arranger rows (role, name, society, IPI # optional, share %).
+- **Source** per piece: Original score / Licensed / Library / Public domain, defaulted from Plan (Original → Original score, License → Licensed), changeable.
+- **"In the cut" on Music items:** once a piece has cues, the section lists its cues (In → Out · length) instead of the single field; before cues exist, a typed time becomes the first cue's In. Temp or final stays on the piece.
+- Cues carry the piece's writer rows automatically (never retyped per cue). Length works out from In/Out or is typed alone. In/Out h:mm:ss, Length min:sec, labeled in headers.
+- **Program duration** = runtime of the latest Post Schedule cut dated on/before picture lock (`GrovePost.lockIso`), typed override.
+- **Out of date:** unlock or relock after an export → bar on Music. **Clears on the next Excel/PDF export or print.** If a send was logged, Classification switches to **Revision** by itself (Original still choosable).
+- **NEW (her yes, 5:41 PM): each export / logged send keeps a snapshot;** the bar shows "Since the sheet sent <date>: N added · N changed · N removed" with the list; changed rows carry Added / Changed tags until the next export.
+- What happens with music changes: the sheet follows the CURRENT cut (no per-cut cue lists before lock). Swapped song → old piece flagged "Not in the cut" (mark Not needed). A separately distributed cut = a second sheet (rare), own cues + Version, same pieces.
+- Everything else from "Dec 8 (6:55–7:20 PM)" stands (ASCAP template cell for cell, Excel + PDF, checks, sent log she fills, never sends, Category default Movie, NS "(No Society)", feeds Credits / Delivery / Producer Hat). Drop `cues` leftovers.
+**Questions sent with the mock (one round):** p1 usage code + words vs code only; In/Out h:mm:ss + Length min:sec OK; Checks line at top vs row tags only · p4 comparison list open vs folded to one line · p5 Prepared by + Email default to creator or blank; Version default Non Broadcast or blank. NEXT: her answers → build straight through → test (cloud harness only, desktop + 390 px, sample + blank) → push → screenshots → Credits.
