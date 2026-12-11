@@ -227,7 +227,7 @@
   const SIZES=[['height','Height'],['weight','Weight'],['shirt','Shirt'],['jacket','Jacket'],['waist','Pants waist'],['inseam','Pants inseam'],['dress','Dress'],['shoe','Shoe'],['hat','Hat']];
   const VENDOR_TYPES=['Rentals','Grip & Electric','Camera','Catering','Crafty','Props','Wardrobe','Set Dressing','Expendables','Transportation','Locations','Post','Insurance','Payroll','Other'];
 
-  let tab=(()=>{try{const t=sessionStorage.getItem('g.htab');return ['prod','pv','rates','rules','pace'].includes(t)?t:'prod'}catch(x){return 'prod'}})(),data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
+  let tab=(()=>{try{const t=sessionStorage.getItem('g.htab');return ['prod','slate','pv','rates','rules','pace'].includes(t)?t:'prod'}catch(x){return 'prod'}})(),data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
   const $=id=>document.getElementById(id);
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -284,12 +284,12 @@
     <div class="gh-r"><a class="gh-tool" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a><a class="gh-tool" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
     <button class="gh-av" aria-label="Account menu" onclick="GroveHome.menu()">${esc(ini)}</button>
     <div class="gh-menu" id="ghMenu" hidden><div class="who"><b>${esc(u.displayName||'Your account')}</b>${esc(u.email||'')}</div><button onclick="GroveHome.settings()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveHome.signOut()">Sign out</button></div></div></header>
-    <nav class="gh-tabs">${[['prod','Productions'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Union & Permit Rules'],['pace','Pace Record']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
+    <nav class="gh-tabs">${[['prod','Productions'],['slate','Production Slate'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Union & Permit Rules'],['pace','Pace Record']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
     <div id="ghBody"></div>`}
   async function render(){ensure();prLoaded=false;const el=$('gHome');el.hidden=false;el.innerHTML=header();body();
     if(!data){await loadData();if(!$('gHome').hidden){el.innerHTML=header();body()}}
     if(!loaded){await loadAccount();if(!$('gHome').hidden&&tab!=='prod')body()}}
-  function body(){if(tab==='prod')renderProd();else if(tab==='pv')renderPV();else if(tab==='rates')renderRates();else if(tab==='pace')renderPace();else renderRules()}
+  function body(){if(tab==='slate'){const b=$('ghBody');if(b&&window.GroveSlate)GroveSlate.render(b);return}if(tab==='prod')renderProd();else if(tab==='pv')renderPV();else if(tab==='rates')renderRates();else if(tab==='pace')renderPace();else renderRules()}
   function hide(){const el=$('gHome');if(el)el.hidden=true}
 
   // ---------- Productions

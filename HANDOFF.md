@@ -5,6 +5,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 **READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
 
 ## Working rules (always)
+- **PERMISSION TO PUSH (her standing permission, Dec 9 and again Dec 11, 9:20 AM: "I give you permission to push as well. Add that to the next handoff so it's always there"):** push to `the-grove` (and merge to main / go live) without asking, once the work is tested in the cloud harness.
 - **Build and push without waiting (Dec 4, 06:47):** anything already mocked on the canvas or agreed in this handoff gets built and pushed live without waiting for Arsh. Send screenshots after it's live; she flags fixes. Only stop to mock up and ask first for screens that aren't on the canvas AND have open design questions.
 - For those unmocked screens: mock first, collect all feedback in one round, then build and push.
 - Once an incoming change is accepted, denied or otherwise decided, don't keep marking it (no outlines, tags or highlights left behind).
@@ -2059,4 +2060,35 @@ Each still follows the working rules: mock first only where a screen has open de
 - **Build in Shot Plot** on a Light ID with no diagram: opens Shot Plot with a new setup pre-filled (scene, Light ID letter, its shots, fixture rows); saving there sends the diagram back to that Light ID.
 - Picking a diagram never changes the Lighting Plan's fixture rows (rows come only from the Shot Plot import).
 
-- NEXT: build step 1 of the order above (Production Timeline + Slate) when she says go; mock first only screens with open design questions.
+- Step 1 (Production Timeline + Slate) is BUILT and LIVE; see the next section.
+
+## Dec 11 (9:08–) — STEP 1: PRODUCTION TIMELINE + PRODUCTION SLATE: BUILT and LIVE (board-v1796842200), tested in the cloud harness only (desktop 91/0, phone 390 px 87/0, blank production 18/0; live.mjs 176/0)
+Nothing was mocked: both were agreed in detail on Dec 11 and follow existing site patterns. Tests: `design/harness/tlsteps.mjs` (`STEPS=./tlsteps.mjs node jb.mjs out`, phone `W=390 HH=844`), `tlblank.mjs` (`BLANK=1`).
+
+**Production Timeline (`grove-timeline.js`, `GroveTL`, tool id `tl`, area `tl`)**
+- Registered in `TOOLS` with `hdr:true` (all five stages); NOT a stage tile: shown in the header row next to Budget & Books on the Hub and every stage page (`hdrBtns` in shell.js), and in the tools row. Icon `tl` (new `tl()` in `design/stage-icons/gen.py`: ruler with dated pennants + milestone diamonds; regenerate with `python3 gen.py && python3 to-site.py`). Role defaults: Director, 1st AD, DP, Script Supervisor = View.
+- Pages: Roadmap · Month · Plan · Print (side menu; on phones the menu folds away and the same four are tabs at the top, `.wrap.tl-on`).
+- Record `tl` `{ms:[…], prog, cd:{role}}`. Milestone: `rule {k:'fix'|'from'|'win', date, date2, a:'T'|'L'|msId, off, off2}`, `nb`/`na` (date or `ms:<id>`), `skipW`, `skipH` (rolls away from the anchor), `firm`, `imp` shoot|full|meet|nice|desk, `own` [roles], `done`, `auto` ('master' = Day 1 Master call sheet sent, 'locrel' = every Locked location's release Signed), `hand` (moved by hand; default shown beside it, "Put back"), `note`, `cad` (which cadence date it came from).
+- Firm = a flag marker (Target = a diamond); Firm turns red ("Firm · was …") when moved later, clamped by Not after, or past and not done. Never blocks. Past-due red only when the milestone's owners include the viewer's role.
+- Read-only dates (dashed, "From …", Open button): Shoot (Schedule), Settings key dates, Schedule Calendar events + deadlines, Casting dates/sessions (when the tool is open), program calendar windows + dates. Later tools add theirs with `GroveTL.provide((h,ctx)=>[{name,d,d2,stage,imp,src,go}])` (Wrap closing deadline, post steps, festival deadlines, placement approvals, storyboard due dates — NOT wired yet, those tools don't exist).
+- Only owners (of the production or the tool) add, change, move (drag on the roadmap, listeners on the document) or delete; Edit can tick Done. Month day panel: Working / Off day / Holiday / Company travel writes the Schedule Calendar (same dates, edit in either) + "+ Milestone on this day".
+- Schedule Calendar (index.html `calHTML`) shows Pre-Production + Physical Production milestones in its cells and a "Production Timeline" list with Open. (The Board calendar's own controls stayed; it was not replaced by the Month view.)
+- Plan = her Week-by-Week: months before T–35 as loose windows, Week T–5 … Week T–2 (T–2 ends T–11), day by day T–10 … T–1, SHOOT, then after the shoot by month; a column per owner role (Director, Producer first) + No owner + Firm this stage.
+- Print hub: Roadmap (landscape, split into pages, ≥10 px a day), Countdown for a chosen role (portrait), Week-by-Week (landscape). File `TITLE_Timeline_…`. One-way `.ics` calendar file (Roadmap toolbar and Print).
+- Hub NEXT and the post timeline read `GroveTL.upcoming(H)` (milestones + program dates not done).
+- Pencilled from the Slate: "Pencil in a cadence" links the production to a cadence in her Slate; the pencilled list sits on the Roadmap with Accept / Skip, one by one (accepted = a real milestone counted from T; the Slate remembers `plan.acc[evId]` 'a'/'s').
+- Program calendar: copied by an owner into `tl.prog` when the production's `settings.school` matches the Slate's program school, so teammates read the same holidays and dates.
+- Owners' accounts get `tls_<pid>` (title, T, last, days, dated items) whenever the Hub or Timeline renders; the Slate reads it.
+- NOT built (no source exists yet): auto-tick for "Shot List done", "permits signed" (permits aren't tracked anywhere) and "boards approved" (Storyboard is step 2). Badge: none (nothing in it waits on her decision except pencils, which live in her account).
+
+**Production Slate (`grove-slate.js`, `GroveSlate`, Home tab "Production Slate", CSS prefix `ps-` — `sl-` and `lv-` were already taken by Sheet Layout and Day Tracker)**
+- Account doc `users/uid/grove/slate` `{kind:'slate', j: JSON}`: `plans[{id,title,first,days,cad,pid,color,on,acc}]`, `other[{id,title,color,items[{n,d,d2,imp}],cad,first,on}]`, `avail{wk[7] free|partial|class, br[{name,from,to,st}], ov[{d,st,note}]}`, `cad[{id,name,type,ev[{id,name,s,e,imp,firm,own,stage,biz}]}]`, `prog{school,name,win[],hol[],fixed[]}`, `ign{key:1}`.
+- Seeded on first open from her Spring Narrative Tracker's STRUCTURE: the "Spring Narrative" cadence (Slot Planner event rules + Week-by-Week firm items: Shot list done T–10, Call sheet out T–2), weekly availability (Mon–Thu Partial, Fri–Sun Free) and the NYU program calendar (window 3/12–4/11/2027, MLK + Presidents' Day, script due 2/10, structural lock 2/17, final crew asks 1/8, checkout 3/10–11, partnership meeting 12/11). No planned productions (her director slots are guesses).
+- Lanes: every production she's on (from `tls_` copies, else settings first/days) + planned + other projects; prep bar, shoot block, dashed post; every date a marker, only Full days and Meetings labeled; program window band, holidays, breaks, today, ⛔/⚠ markers (click → Check). Productions table under it (include, color, title, first shoot day, days, cadence, link to a production in The Grove, delete); Other projects table + "Edit dates".
+- What-ifs: drag a shoot block, or "Swap two shoots"; bar shows the moves with Keep (planned only) / Put back. Real productions only move as what-ifs.
+- Check: only days with a problem. ⛔ two lanes' Shoot/Full day on one day, or Shoot/Full on a Class day; ⚠ Shoot/Full on a Partial day, a Meeting you'd miss because of another lane's Shoot/Full day, a shoot outside the program window, no backup day before the window closes; ℹ a Nice date clashing. Each: who's involved, a suggested move (smallest shift of a planned lane first that lowers its problems and adds no ⛔; real productions as a what-if) and Ignore / Bring back.
+- Availability · Cadences (table editor, owners chips, business days) · Program calendar (school, windows, holidays, program dates).
+
+**Open for her eye (send screenshots, wait for notes):** the Timeline icon; whether the Schedule's own Calendar should now be fully replaced by the Month view; the seeded Spring Narrative cadence values.
+
+- NEXT: step 2 of the confirmed order — Storyboard + the three split views (agreed above). Mock first only screens with open design questions.

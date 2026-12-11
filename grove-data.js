@@ -17,6 +17,8 @@
     {id:'sched',name:'Schedule',stages:['dev','pre','phys'],live:true},
     {id:'seq',name:'Shot List Sequencer',stages:['pre','phys'],live:true},
     {id:'budget',name:'Budget & Books',stages:['dev','pre','phys','post','dist'],live:true},
+    // every date of the production; in the header row next to Budget & Books (agreed Dec 11)
+    {id:'tl',name:'Production Timeline',stages:['dev','pre','phys','post','dist'],live:true,hdr:true},
     {id:'people',name:'People',stages:['pre','phys','post'],live:true},
     {id:'loc',name:'Locations',stages:['pre','phys'],live:true},
     {id:'clear',name:'Clearances & Releases',stages:['pre','phys','post'],live:true},
@@ -41,10 +43,10 @@
   // starting access by role (agreed Dec 4). 'o' = Owner. Anything not listed is None.
   function roleDefaults(r){const a={},all=v=>TOOLS.forEach(t=>a[t.id]=v);
     if(r==='Producer'||r==='Co-producer')return {owner:true,a:{},s:{}};
-    if(r==='Director'){all('e');a.budget='v';return {a,s:{}}}
-    if(r==='1st AD'){['sched','seq','call','dpr','onset','needs','live'].forEach(k=>a[k]='e');['loc','people','prio'].forEach(k=>a[k]='v');return {a,s:{}}}
-    if(r==='DP'){a.seq='e';['sched','call','loc','needs','live','prio'].forEach(k=>a[k]='v');return {a,s:{}}}
-    if(r==='Script Supervisor'){a.onset='e';['sched','seq','call','live','prio'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='Director'){all('e');a.budget='v';a.tl='v';return {a,s:{}}}
+    if(r==='1st AD'){['sched','seq','call','dpr','onset','needs','live'].forEach(k=>a[k]='e');['loc','people','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='DP'){a.seq='e';['sched','call','loc','needs','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='Script Supervisor'){a.onset='e';['sched','seq','call','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     return {a,s:{}}}
   const tool=id=>TOOLS.find(t=>t.id===id);
   const stageName=k=>(STAGES.find(s=>s[0]===k)||[k,k])[1];

@@ -210,9 +210,27 @@ def live():
         s+=f'<path d="M{50+math.sin(a)*r1:.2f} {37-math.cos(a)*r1:.2f}L{50+math.sin(a)*r2:.2f} {37-math.cos(a)*r2:.2f}" stroke="var(--ink)" stroke-width="{1.1 if i%3 else 2}"/>'
     s+='<path d="M50 37L66.5 46.5" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="50" cy="37" r="2.6" fill="var(--ink)"/>'
     return s
+def tl():
+    # Production Timeline (Dec 11): a production-office wall roadmap. A long ruler with week ticks, dated pennants on poles
+    # (orange = firm), a diamond milestone row underneath, and a pushpin holding the strip.
+    s='<rect x="6" y="54" width="88" height="11" fill="var(--ink)"/>'
+    for i in range(12):
+        x=10+i*7.4; h=5 if i%4==0 else 2.6
+        s+=f'<rect x="{x:.1f}" y="{65-h:.1f}" width="1.3" height="{h}" fill="var(--pap)"/>'
+    s+='<path d="M94 50.500L99 59.500L94 68.500Z" fill="var(--ink)"/>'
+    for x,top,c in [(17,14,'var(--acc)'),(41,26,'var(--ink)'),(63,8,'var(--acc)'),(83,30,'var(--ink)')]:
+        s+=f'<rect x="{x}" y="{top}" width="2.200" height="{54-top}" fill="var(--ink)"/>'
+        s+=f'<path d="M{x+2.200} {top}L{x+17} {top+5.500}L{x+2.200} {top+11}Z" fill="{c}"/>'
+    for x,c in [(14,'var(--ink)'),(31,'var(--acc)'),(52,'var(--ink)'),(70,'var(--ink)'),(88,'var(--acc)')]:
+        s+=f'<path d="M{x} 72L{x+5} 77L{x} 82L{x-5} 77Z" fill="{c}"/>'
+    s+='<path d="M10 77H90" stroke="var(--ink)" stroke-width="1.100" stroke-dasharray="2 2.600"/>'
+    for x in (14,52,70): s+=f'<path d="M{x} 72L{x+5} 77L{x} 82L{x-5} 77Z" fill="var(--ink)"/>'
+    s+='<rect x="38" y="86" width="24" height="6" fill="var(--ink)"/><rect x="41" y="88.300" width="18" height="1.400" fill="var(--pap)"/>'
+    s+='<circle cx="8" cy="59.500" r="4.200" fill="var(--acc)"/><circle cx="8" cy="59.500" r="1.500" fill="var(--pap)"/>'
+    return s
 ICONS={'sd':('Script Desk',sd()),'fin':('Financing Plan',fin()),'rights':('Rights & Chain of Title',rights()),'sched':('Schedule',sched()),'seq':('Shot List Sequencer',seq()),'people':('People',people()),
  'loc':('Locations',loc()),'needs':('Production & Set Needs',needs()),'clear':('Clearances & Releases',clear()),'call':('Call Sheets',call()),'onset':('On-Set Paperwork',onset()),'live':('Day Tracker (LIVE)',live()),'dpr':('DPRs',dpr()),'wrap':('Wrap',wrap()),
- 'postsch':('Post Schedule',postsch()),'credits':('Credits',credits()),'deliv':('Delivery Checklist',deliv()),'fest':('Festival Plan',fest()),'budget':('Budget & Books',budget())}
+ 'postsch':('Post Schedule',postsch()),'credits':('Credits',credits()),'deliv':('Delivery Checklist',deliv()),'fest':('Festival Plan',fest()),'budget':('Budget & Books',budget()),'tl':('Production Timeline',tl())}
 ORANGE_ON_CREAM={'call','fest','fin','budget'}   # cream tile: orange cut-out, black detail (her "some can be orange where it makes sense")
 FILT='''<svg width="0" height="0" style="position:absolute"><filter id="spcut" x="-5%" y="-5%" width="110%" height="110%">
 <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.200" result="d"/>

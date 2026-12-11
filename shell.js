@@ -124,6 +124,7 @@
 .sp-lb{white-space:nowrap;font:900 10px Lato,sans-serif;letter-spacing:.1em;color:#e8915a;margin-left:6px}
 .sp-stg{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
 #gShell .sp-bb{margin-left:auto;background:#f3e7d2;color:#111;border:1.5px solid #f3e7d2;padding:6px 12px 6px 8px;font:900 13px Lato,sans-serif;display:flex;gap:8px;align-items:center;white-space:nowrap;position:relative}
+#gShell .sp-hb{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}#gShell .sp-hb .sp-bb{margin-left:0}
 #gShell .sp-bb:hover{background:#fff;border-color:#fff}.sp-bb svg{width:40px;height:40px;display:block}
 .sp-bd{padding:26px 24px 60px}
 .sp-row{display:flex;gap:16px 14px;align-items:flex-start;flex-wrap:wrap}.sp-br{flex-basis:100%;height:4px}
@@ -190,7 +191,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 .sp-nx{display:grid;grid-template-columns:104px repeat(auto-fit,minmax(180px,1fr));border-top:1.5px solid #111;margin:14px -14px -14px}.sp-nx>b{padding:12px 14px}
 .sp-nx div{padding:10px 14px;border-left:1px solid #111;font-size:12.5px;display:flex;justify-content:space-between;gap:10px}.sp-nx div b{font-weight:900}
 @media(max-width:900px){.sp-brk{grid-template-columns:repeat(2,1fr)}.sp-f:nth-child(2){border-right:0}.sp-f:nth-child(4){border-right:0}.sp-split{grid-column:span 2;border-right:0}.sp-split+.sp-split{border-top:1px solid #111}.sp-brk3{grid-column:span 2;grid-template-columns:1fr}.sp-col{border-right:0}.sp-col+.sp-col{border-top:1px solid #111}
- .sp-sep{display:none}.sp-ln{grid-template-columns:1fr;gap:28px}.sp-nx{grid-template-columns:1fr}.sp-nx div{border-left:0;border-top:1px solid #111}#gShell .sp-bb{margin-left:0}}
+ .sp-sep{display:none}.sp-ln{grid-template-columns:1fr;gap:28px}.sp-nx{grid-template-columns:1fr}.sp-nx div{border-left:0;border-top:1px solid #111}#gShell .sp-bb{margin-left:0}#gShell .sp-hb{margin-left:0}}
 @media print{.gtop,.gstg,.gsub{display:none!important}}`;
 
   let H=null,view='hub',stage=null,jumpSel=0,jumpItems=[],prev=null,pin=null,hov=null;
@@ -330,7 +331,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const nx=upcoming().filter(x=>x[1]>=today)[0];
     const fact=(l,v)=>v?`<div class="sp-fa"><b>${l}</b><span>${v}</span></div>`:'';
     const script=sd&&sd.title?e(sd.title)+(sd.draft?' · '+e(sd.draft):''):H.isOwner()?`No script yet <a onclick="GroveTeam.settings('script')">Link from Script Desk</a> <a onclick="GroveScript.pick(GroveShell.handle()).then(r=>{if(r)GroveShell.hub()})">Import a file</a>`:'';
-    const bud=D().tool('budget');const bb=bud&&bud.live&&H.canSee('budget')?`<button class="sp-bb" onclick="GroveShell.tool('budget')">${ic('budget',false)}Budget &amp; Books${badge(NEED.budget||0)}</button>`:'';
+    const bud=D().tool('budget');const bb=hdrBtns('',bud&&bud.live&&H.canSee('budget')?`<button class="sp-bb" onclick="GroveShell.tool('budget')">${ic('budget',false)}Budget &amp; Books${badge(NEED.budget||0)}</button>`:'');
     const rowOf=(t,k)=>{if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';const nw=isNew(t,k);const mi=`<span class="sp-mi ${nw?'sp-new':''}">${ic(t.id,nw)}</span>`;
       if(!t.live)return `<div class="sp-r sp-soon">${mi}<span>${e(t.name)}<i>Coming</i></span></div>`;if(!H.canSee(t.id))return '';const n=NEED[t.id]||0;
       return `<button class="sp-r" onclick="GroveShell.pin('${k}');GroveShell.tool('${t.id}')">${mi}<span>${tnm(t)}</span>${n?`<em aria-label="${n} waiting for you">${n>99?'99+':n}</em>`:''}</button>`};
@@ -338,10 +339,10 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header>${stageNav(null)}
      <main><div class="sp-hero sp-home"><h1>${e(H.doc.title||'Untitled production')}</h1><div class="sp-facts">${fact('SCRIPT',script)}${fact('SHOOT',shoot+(dn?' · '+dn.replace(/<[^>]+>/g,''):''))}${fact('NEXT',nx?`${e(nx[0])} · ${e(dfm(nx[1]))}`:'')}</div>${bb}</div>
       <div class="sp-map">${mine.map(([k,n])=>`<div class="sp-st ${st(k)==='on'?'sp-cur':''}"><a class="sp-sn" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}
-        <div class="sp-tl">${k==='dev'?extRow('sd','Script Desk',SD_URL):k==='pre'?extRow('sp','Shot Plot',SP_URL):''}${toolsIn(k).filter(t=>t.id!=='budget').sort((a,b)=>isNew(b,k)-isNew(a,k)).map(t=>rowOf(t,k)).join('')}</div></div>`).join('')}</div>
+        <div class="sp-tl">${k==='dev'?extRow('sd','Script Desk',SD_URL):k==='pre'?extRow('sp','Shot Plot',SP_URL):''}${toolsIn(k).filter(t=>t.id!=='budget'&&!t.hdr).sort((a,b)=>isNew(b,k)-isNew(a,k)).map(t=>rowOf(t,k)).join('')}</div></div>`).join('')}</div>
       ${window.GroveTeam?GroveTeam.sharedHTML():''}
      </main>`;
-    el.scrollTop=0;if(window.GroveTeam)GroveTeam.afterHub()}
+    el.scrollTop=0;if(window.GroveTeam)GroveTeam.afterHub();if(window.GroveTL)GroveTL.snap(H)}
   function dayOf(){const f=(H.doc.settings||{}).first;const n=H.all('day').length;if(!f||!n)return '';const d0=new Date(f+'T00:00:00');const k=Math.floor((Date.now()-d0)/864e5)+1;
     return k>=1&&k<=n?`<span style="font-size:12px;font-weight:700">Day ${k} of ${n}</span>`:''}
 
@@ -387,8 +388,11 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   const D_tool=id=>{const t=D().tool(id);return !!(t&&t.live)};
   // Post-Production & Distribution: the dates that exist (Settings' key dates and deadlines) on two lanes, and what is next
   // every dated thing ahead of or behind the production: Settings' key dates and deadlines, soonest first
+  // the header row: Production Timeline, then Budget & Books (both are used in every stage)
+  function hdrBtns(k,bb){const t=D().tool('tl');const tb=t&&t.live&&H.canSee('tl')?`<button class="sp-bb sp-tlb" onclick="${k?`GroveShell.pin('${k}');`:''}GroveShell.tool('tl')">${ic('tl',false)}Production Timeline</button>`:'';return tb||bb?`<span class="sp-hb">${tb}${bb}</span>`:''}
   function upcoming(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const L=[['Prep start',kd.prep],['Picture lock',kd.lock],['Delivery',kd.deliv]].filter(x=>x[1]);
     for(const x of calOf().deadlines||[]){if(!x.name)continue;if(x.fixed){L.push([x.name,x.fixed]);continue}const d=D.find(y=>String(y.k)===String(x.day));if(!d||!d.iso||!x.days)continue;const c=isoD(d.iso);let n=+x.days;while(n>0){c.setDate(c.getDate()-1);if(!x.biz||c.getDay()%6!==0)n--}L.push([x.name,iso(c)])}
+    if(window.GroveTL){const seen=new Set(L.map(x=>x[0]+'|'+x[1]));for(const x of GroveTL.upcoming(H))if(!seen.has(x[0]+'|'+x[1])){seen.add(x[0]+'|'+x[1]);L.push(x)}}
     return L.sort((a,b)=>a[1]<b[1]?-1:1)}
   function postArt(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const last=D.map(d=>d.iso).filter(Boolean).sort().pop()||'';const today=iso(new Date());
     const post=[['Picture lock',kd.lock,'sp-o'],['Delivery',kd.deliv,'']].filter(x=>x[1]);
@@ -403,14 +407,14 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // ---------- stage page
   let spT=null;
   // one stage's block: title band (name, status tags, Budget & Books), its tool tiles, its picture. The Hub shows it for the furthest active stage.
-  function stageBlock(k,onHub){const duo=isDuo(k);const ks=duo?DUO:[k];const seen=new Set(['budget']);const T=[];for(const s of ks)for(const t of toolsIn(s))if(!seen.has(t.id)){seen.add(t.id);T.push(t)}
+  function stageBlock(k,onHub){const duo=isDuo(k);const ks=duo?DUO:[k];const seen=new Set(['budget','tl']);const T=[];for(const s of ks)for(const t of toolsIn(s))if(!seen.has(t.id)){seen.add(t.id);T.push(t)}
     const nw=T.filter(t=>isNew(t,k)),ca=T.filter(t=>!isNew(t,k));
     const tl=t=>tile(t,k,{dim:duo&&t.stages[0]==='dist'&&st('dist')==='off'});
     const ext=k==='dev'?extTile('sd','Script Desk',SD_URL):k==='pre'?extTile('sp','Shot Plot',SP_URL):'';
     const a=nw.map(tl).filter(Boolean),b=ca.map(tl).filter(Boolean);const wide=a.length+b.length+(ext?1:0)>7;
     const sepH=wide?'<span class="sp-br"></span>':'<span class="sp-sep"></span>';
     const row=[ext,a.join(''),b.join('')].filter(Boolean).join(sepH);
-    const bud=D().tool('budget');const bb=bud&&bud.live&&H.canSee('budget')?`<button class="sp-bb" onclick="GroveShell.pin('${k}');GroveShell.tool('budget')">${ic('budget',false)}Budget &amp; Books${badge(NEED.budget||0)}</button>`:'';
+    const bud=D().tool('budget');const bb=hdrBtns(k,bud&&bud.live&&H.canSee('budget')?`<button class="sp-bb" onclick="GroveShell.pin('${k}');GroveShell.tool('budget')">${ic('budget',false)}Budget &amp; Books${badge(NEED.budget||0)}</button>`:'');
     let art='';try{art=k==='dev'?devArt():k==='pre'?preArt():k==='phys'?physArt():postArt()}catch(x){art=''}
     const name=duo?'Post-Production &amp; Distribution':e(D().stageName(k));
     const stat=duo?DUO.map(s=>sw(s)?`<span class="sp-stg"><span class="sp-lb">${e(D().stageName(s)).toUpperCase()}</span>${sw(s)}</span>`:'').join(''):sw(k);
