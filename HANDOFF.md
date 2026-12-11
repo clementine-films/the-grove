@@ -2092,4 +2092,4 @@ Nothing was mocked: both were agreed in detail on Dec 11 and follow existing sit
 
 **Open for her eye (send screenshots, wait for notes):** the Timeline icon; whether the Schedule's own Calendar should now be fully replaced by the Month view; the seeded Spring Narrative cadence values.
 
-- NEXT: step 2 of the confirmed order — Storyboard + the three split views (agreed above). Mock first only screens with open design questions.
+- NEXT: step 2 of the REVISED order (10:03 AM) — ONE mock canvas for all remaining screens with open design questions, one round of her feedback; then step 3, Storyboard + split views + Shot Plot link + diagram capture in one pass.
