@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel · Journey board (mock)</title>
+<style>
+@font-face{font-family:Lato;src:url(../../vendor/fonts/Lato-Regular.ttf)}
+@font-face{font-family:Lato;font-weight:700;src:url(../../vendor/fonts/Lato-Bold.ttf)}
+@font-face{font-family:"EB Garamond";font-weight:600;src:url(../../vendor/fonts/EBGaramond-SemiBold.ttf)}
+@font-face{font-family:"EB Garamond";font-weight:600;font-style:italic;src:url(../../vendor/fonts/EBGaramond-SemiBoldItalic.ttf)}
+:root{--or:#bd5103;--ink:#111;--line:#ddd6c9;--paper:#fbf9f5;--bad:#b00012;--ok:#1f6b2a;--tint:#f6e6d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.35 Lato,sans-serif}
+h1,h2{font-family:"EB Garamond",serif;font-weight:600;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar{background:#111;color:#fff;display:flex;align-items:center;gap:18px;padding:10px 22px}
+.bar .tool{font-family:"EB Garamond",serif;font-size:20px;font-weight:600}
+.bar .crumb{font-size:13px}
+.top{display:flex;align-items:flex-end;gap:22px;padding:18px 22px 0;border-bottom:1px solid var(--line)}
+.top h1{font-size:30px;line-height:1}
+.day{border:1px solid var(--ink);border-radius:6px;padding:6px 10px;font-weight:700;background:#fff}
+.tabs{display:flex;gap:4px}
+.tabs b,.tabs span{padding:9px 16px;font-size:14px}
+.tabs b{border-bottom:3px solid var(--or)}
+.acts{margin-left:auto;display:flex;gap:8px;padding-bottom:10px}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:6px;padding:6px 12px;font-size:13px}
+.btn.or{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+.wrap{display:grid;grid-template-columns:1fr 300px;gap:22px;padding:16px 22px 30px}
+.phases{display:flex;gap:0;border:1px solid var(--ink);border-radius:8px;overflow:hidden;width:max-content;background:#fff}
+.phases div{padding:8px 18px;font-size:14px;border-right:1px solid var(--ink)}
+.phases div:last-child{border-right:0}
+.phases div.on{background:#111;color:#fff;font-weight:700}
+.phases small{font-size:12px;margin-left:6px}
+.errands{display:flex;gap:10px;align-items:center;margin:14px 0 12px;flex-wrap:wrap}
+.errands .lab{font-weight:700;font-size:13px}
+.err{border:1px dashed var(--or);border-radius:20px;padding:5px 12px;background:#fff;font-size:13px}
+.err b{color:var(--or)}
+.find::placeholder{color:#111}.find{margin-left:auto;border:1px solid var(--ink);border-radius:6px;padding:6px 10px;background:#fff;font-size:13px;min-width:190px}
+/* board */
+.board{border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.bhead,.row{display:grid;grid-template-columns:210px 1.05fr 1.5fr 1.05fr 1fr}
+.bhead{background:#111;color:#fff;font-weight:700;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+.bhead div{padding:9px 12px}
+.row{border-top:1px solid var(--line);position:relative}
+.row>div{padding:10px 12px;min-height:74px}
+.row.bad{box-shadow:inset 4px 0 0 var(--bad)}
+.who .vn{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:7px}
+.who .dr{font-size:13px;margin-top:2px}
+.who .st{font-size:12px;margin-top:4px;display:inline-block;border:1px solid var(--ink);border-radius:10px;padding:0 7px}
+.who .st.full{background:#111;color:#fff}
+.ic{width:20px;height:20px;flex:none}
+.stop{border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:6px;background:#fff;position:relative}
+.stop .t{font-weight:700}
+.stop .p{font-size:13px}
+.stop .ppl{font-size:12.5px;margin-top:2px}
+.stop.meet{border-color:var(--or)}
+.stop.arr{background:#111;color:#fff;border-color:#111}
+.leg{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-bottom:1px dotted var(--ink);margin:0 0 5px;cursor:pointer}
+.leg.miss{color:var(--bad);border-color:var(--bad);font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;border-radius:3px;padding:1px 6px;margin:3px 4px 0 0;background:var(--or);color:#fff}
+.tag.off{background:#fff;color:var(--or);border:1px solid var(--or)}
+.tag.re{background:var(--ok)}
+.dash{font-size:13px;padding-top:6px}
+.cf{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:8px 12px 10px 16px!important;min-height:0!important;border-top:1px dashed var(--bad);font-size:13px}
+.cf b{color:var(--bad)}
+.fix{border:1px solid var(--bad);color:var(--bad);background:#fff;border-radius:14px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.own{grid-template-columns:210px 1fr}
+.own .list{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px}
+.ol{font-size:13px;display:flex;gap:6px;align-items:baseline}
+.ol b{min-width:62px}
+.hl{background:#ffe9a8;border-radius:3px;padding:0 2px}
+/* side */
+.side .card{border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:14px;overflow:hidden}
+.side .card h2{font-size:18px;padding:9px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.side .card h2 i{font-style:normal;font-family:Lato;font-size:12px;font-weight:700;background:var(--bad);color:#fff;border-radius:10px;padding:1px 8px}
+.ck{padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.ck:last-child{border-bottom:0}
+.ck .fx{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.gear{width:100%;border-collapse:collapse;font-size:13px}
+.gear th{background:#111;color:#fff;text-align:left;padding:6px 10px;font-size:12px}
+.gear td{padding:7px 10px;border-top:1px solid var(--line)}
+.gear .mv{color:var(--or);font-weight:700}
+/* phone */
+.phone{width:390px;min-height:844px;background:var(--paper);position:relative;overflow:hidden}
+.pbar{background:#111;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+.pbar .tool{font-family:"EB Garamond",serif;font-size:19px;font-weight:600}
+.ptop{padding:12px 14px 0}
+.ptop .r{display:flex;align-items:center;justify-content:space-between}
+.ptop h1{font-size:26px}
+.ptabs{display:flex;border-bottom:1px solid var(--line);margin-top:8px}
+.ptabs b,.ptabs span{padding:8px 14px}
+.ptabs b{border-bottom:3px solid var(--or)}
+.pph{display:flex;overflow:hidden;margin:12px 14px 0;border:1px solid var(--ink);border-radius:8px;background:#fff}
+.pph div{flex:1;text-align:center;padding:7px 2px;font-size:13px;border-right:1px solid var(--ink)}
+.pph div:last-child{border-right:0}
+.pph div.on{background:#111;color:#fff;font-weight:700}
+.perr{margin:10px 14px 0}
+.pcards{padding:10px 14px 30px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.pc.bad{border-color:var(--bad)}
+.pc .h{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.pc .h .vn{font-weight:700}
+.pc .h .st{margin-left:auto;font-size:12px;border:1px solid var(--ink);border-radius:10px;padding:0 7px}
+.pc .h .st.full{background:#111;color:#fff}
+.tl{padding:8px 12px 10px}
+.ts{display:grid;grid-template-columns:62px 1fr;gap:8px;position:relative}
+.ts .t{font-weight:700;font-size:13.5px;padding-top:1px}
+.ts .p{font-size:13.5px;font-weight:700}
+.ts .ppl{font-size:12.5px}
+.ts .k{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--or)}
+.ts.arr .p,.ts.arr .t{font-size:14.5px}
+.tl .lg{margin:4px 0 4px 70px;font-size:12px}
+.tl .lg span{border-bottom:1px dotted var(--ink)}
+.pcf{padding:8px 12px;border-top:1px dashed var(--bad);font-size:12.5px}
+.pcf b{color:var(--bad)}
+.pcf .fx{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pchk{margin:10px 14px 0;border:1px solid var(--bad);border-radius:8px;background:#fff;padding:7px 12px;font-size:13px;display:flex;justify-content:space-between}
+.pchk b{color:var(--bad)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:10px 18px 26px;box-shadow:0 -6px 24px rgba(0,0,0,.25)}
+.grab{width:42px;height:5px;border-radius:3px;background:#111;margin:0 auto 12px}
+.sheet h2{font-size:22px;line-height:1.15}
+.sheet .sub{font-size:13px;margin-top:3px}
+.field{margin-top:14px}
+.field label{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px}
+.seg{display:flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg div{flex:1;text-align:center;padding:8px 0;font-size:13.5px;border-right:1px solid var(--ink)}
+.seg div:last-child{border-right:0}
+.seg div.on{background:#111;color:#fff;font-weight:700}
+.min{display:flex;align-items:center;gap:10px}
+.min .box{border:1.5px solid var(--ink);border-radius:8px;padding:8px 14px;font-size:20px;font-weight:700;width:96px;text-align:center}
+.min .stp{border:1px solid var(--ink);border-radius:8px;width:40px;height:40px;display:grid;place-items:center;font-size:20px}
+.note{border:1px solid var(--ink);border-radius:8px;padding:9px 11px;font-size:14px;min-height:62px}
+.used{font-size:12.5px;margin-top:6px}
+.gm{margin-top:16px;display:flex;gap:10px}
+.gm .btn{flex:1;text-align:center;padding:10px;font-size:14px}
+.xp{border:0;background:none;padding:2px 0;font-size:12.5px;font-weight:700;color:var(--or)}
+.pl{grid-column:1/-1;padding:4px 12px 12px 222px!important;min-height:0!important;display:grid;grid-template-columns:repeat(3,1fr);gap:5px 22px;border-top:1px dashed var(--line)}
+.pl>div{display:grid;grid-template-columns:62px 1fr auto;gap:6px;font-size:13px;align-items:baseline}
+.ppl2{border-top:1px dashed var(--line);padding:6px 12px 10px}
+.ppl2>div{display:grid;grid-template-columns:62px 1fr auto;gap:6px;font-size:12.5px;padding:3px 0}
+.more{border-top:1px dashed var(--line);padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--or)}
+</style></head><body>
+<div id="app"></div>
+<script>
+const I={
+ van:'<svg class="ic" viewBox="0 0 24 24"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7z" fill="none" stroke="#111" stroke-width="1.8"/><circle cx="6" cy="17.5" r="1.8" fill="#111"/><circle cx="17" cy="17.5" r="1.8" fill="#111"/></svg>',
+ car:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 15v-3l2-4h14l2 4v3z" fill="none" stroke="#111" stroke-width="1.8"/><circle cx="7" cy="16.5" r="1.8" fill="#111"/><circle cx="17" cy="16.5" r="1.8" fill="#111"/></svg>',
+ ride:'<svg class="ic" viewBox="0 0 24 24"><path d="M3 15v-3l2-4h14l2 4v3z" fill="none" stroke="#bd5103" stroke-width="1.8"/><circle cx="7" cy="16.5" r="1.8" fill="#bd5103"/><circle cx="17" cy="16.5" r="1.8" fill="#bd5103"/><path d="M10 4h4" stroke="#bd5103" stroke-width="2"/></svg>',
+ sub:'<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3" fill="none" stroke="#111" stroke-width="1.8"/><path d="M5 11h14" stroke="#111" stroke-width="1.6"/><path d="M8 21l2-3M16 21l-2-3" stroke="#111" stroke-width="1.8"/></svg>',
+ walk:'<svg class="ic" viewBox="0 0 24 24"><circle cx="13" cy="4" r="2" fill="#111"/><path d="M12 7l-3 6 3 2-1 6M12 7l3 5h3M9 13l-3 3" fill="none" stroke="#111" stroke-width="1.8"/></svg>',
+ own:'<svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" fill="none" stroke="#111" stroke-width="1.8"/><circle cx="16" cy="9" r="2.5" fill="none" stroke="#111" stroke-width="1.8"/><path d="M3 19c0-3 2-5 5-5s5 2 5 5M13 19c0-2.4 1.4-4 3-4s3 1.6 3 4" fill="none" stroke="#111" stroke-width="1.8"/></svg>'
+};
+const mi={drive:'drive',sub:'subway',walk:'walk'};
+// stops: [kind, time, place, people, tags, legMin, legMode]
+const P={
+in:{label:'Getting in',meet:'Nostrand Av',
+ errands:[{who:'Bea',what:'Crafty pickup',where:'Nostrand Av deli',t:'5:45 AM',to:'Crew Meet'}],
+ rows:[
+ {ic:'ride',name:'Rideshare',dr:'Priya · HMU',st:'1 of 1',tags:['Reimbursed'],
+  leaves:['4:40 AM','Priya’s home · Astoria','',['HMU kit']],way:[],meet:null,arr:['5:15 AM','Set 1 · Hart apartment',null,[],35,'drive']},
+ {ic:'van',name:'Cargo van',dr:'Marco · Key Grip',st:'2 of 2',full:1,
+  leaves:['5:30 AM','Marco’s home · Bed-Stuy','',['Grip','Electric']],
+  way:[['5:42 AM','Nostrand Av & Fulton St','Picks up Sol',[],12,'drive']],
+  meet:['5:55 AM','Crew Meet · Nostrand Av','Load-in',[],8,'drive'],
+  arr:['6:15 AM','Set 1 · Hart apartment',null,[],10,'drive']},
+ {ic:'car',name:'SUV',dr:'Lena · DP',st:'4 of 5',
+  leaves:['5:45 AM','Lena’s home · Prospect Heights','',['Camera']],
+  way:[['5:55 AM','Franklin Av–Eastern Pkwy','Picks up Dani',[],10,'drive'],['6:07 AM','Ruth’s home · Clinton Hill','Picks up Ruth, Kofi',[],12,'drive']],
+  meet:null,arr:['6:25 AM','Set 1 · Hart apartment',null,['Camera'],13,'drive']},
+ {ic:'sub',name:'Subway group',dr:'7 crew',st:'',
+  leaves:['5:20–5:35 AM','From home','Ava, Theo, Nell, Sam, Bea, Eli, Fin',[]],way:[],
+  meet:['5:55 AM','Crew Meet · Nostrand Av','Load-in',[],25,'sub'],
+  arr:['6:15 AM','Set 1 · Hart apartment','Walks with the van',['Sound'],14,'walk']},
+ {ic:'car',name:'Sedan',dr:'Jo · Producer',st:'4 of 4',full:1,bad:1,
+  leaves:['7:05 AM','Jo’s home · Park Slope','',[]],
+  way:[['7:15 AM','Windsor Terrace','Picks up Mira (15) + Carla, guardian',[],10,'drive'],['7:25 AM','Prospect Park S','Picks up Rosa',[],null,'drive']],
+  meet:null,arr:['7:45 AM','Set 1 · Hart apartment',null,[],20,'drive'],
+  cf:['Rosa’s call is 7:30 AM. Sedan arrives 7:45 AM.',['Leave 6:50 AM','Rosa goes own way'],'Prospect Park S → Set 1 has no minutes yet.']},
+ ],
+ own:[['6:15 AM','Theo','Own car → Set 1 · parks Pacific St lot'],['7:40 AM','June','Subway → Set 1'],['8:40 AM','Omar','Subway → Set 1'],['8:40 AM','Dev','Subway → Set 1']]
+},
+move:{label:'Company move',meet:'Grand Army Plaza',
+ errands:[{who:'Eli',what:'Lunch run',where:'Cafe Rustica',t:'12:10 PM',to:'Set 1'}],
+ rows:[
+ {ic:'van',name:'Cargo van',dr:'Marco · Key Grip',st:'2 of 2',full:1,
+  leaves:['1:30 PM','Set 1 · Hart apartment','Marco, Sol',['Grip','Electric']],way:[],meet:null,
+  arr:['1:55 PM','Set 2 · Laundromat',null,['Grip','Electric'],25,'drive']},
+ {ic:'car',name:'SUV',dr:'Lena · DP',st:'4 of 5',
+  leaves:['1:35 PM','Set 1 · Hart apartment','Lena, Dani, Ruth, Kofi',['Camera']],way:[],meet:null,
+  arr:['2:00 PM','Set 2 · Laundromat',null,['Camera'],25,'drive']},
+ {ic:'sub',name:'Subway group',dr:'9 crew + cast',st:'',
+  leaves:['1:30 PM','Set 1 · Hart apartment','Ava, Theo, Nell, Sam, Bea, Eli, Fin, June, Omar',['Sound']],way:[],
+  meet:['1:50 PM','Crew Meet · Grand Army Plaza','Headcount',[],20,'sub'],
+  arr:['2:05 PM','Set 2 · Laundromat',null,['Sound'],15,'walk']},
+ {ic:'car',name:'Sedan',dr:'Jo · Producer',st:'4 of 4',full:1,
+  leaves:['1:40 PM','Set 1 · Hart apartment','Jo, Mira (15), Carla, Rosa',['Wardrobe']],way:[],meet:null,
+  arr:['2:05 PM','Set 2 · Laundromat',null,[],25,'drive']},
+ ],
+ own:[['1:30 PM','Priya','Wraps at Set 1 · rideshare home'],['2:30 PM','Dev','Subway → Set 2']]
+}
+};
+const ph=location.hash.slice(1)||'desk-in';
+const phase=ph.includes('move')?'move':'in';
+const D=P[phase];
+const hl=s=>s;
+const tags=a=>a.map(t=>`<span class="tag${t==='Reimbursed'?' re':''}">${t==='Reimbursed'?'✓ Reimbursed':t.toUpperCase()}</span>`).join('');
+const leg=(m,mode)=>m==null?`<div class="leg miss">${mode==='sub'?'Subway':'Drive'} · add minutes</div>`:`<div class="leg">${m} min ${mi[mode]}</div>`;
+function stopD(s,cls){if(!s)return '<div class="dash">—</div>';const [t,p,ppl,tg,m,mode]=s;return (m!==undefined&&cls!=='lv'?leg(m,mode):'')+`<div class="stop ${cls||''}"><div class="t">${t}</div><div class="p">${p}</div>${ppl?`<div class="ppl">${hl(ppl)}</div>`:''}${tags(tg||[])}</div>`}
+function desk(){
+ const ck=D.rows.filter(r=>r.cf);
+ const rows=D.rows.map(r=>`<div class="row ${r.bad?'bad':''}">
+  <div class="who"><div class="vn">${I[r.ic]}${r.name}</div><div class="dr">${hl(r.dr)}</div>${r.st?`<span class="st ${r.full?'full':''}">${r.st}</span>`:''}${tags(r.tags||[])}</div>
+  <div>${stopD(r.leaves,'lv')}</div>
+  <div>${r.way.length?r.way.map(w=>stopD(w)).join(''):'<div class="dash">—</div>'}</div>
+  <div>${r.meet?stopD(r.meet,'meet'):'<div class="dash">Straight to set</div>'}</div>
+  <div>${stopD(r.arr,'arr')}</div>
+  ${r.cf?`<div class="cf"><b>⚠ ${r.cf[0]}</b>${r.cf[1].map(f=>`<button class="fix">${f}</button>`).join('')}</div>`:''}
+ </div>`).join('');
+ const own=`<div class="row own"><div class="who"><div class="vn">${I.own}Own way</div><div class="dr">${D.own.length} people</div></div>
+  <div class="list">${D.own.map(o=>`<div class="ol"><b>${o[0]}</b><span><b style="min-width:0">${o[1]}</b> · ${o[2]}</span></div>`).join('')}</div></div>`;
+ return `<div class="bar"><span class="tool">The Grove</span><span class="crumb">Sample · Orchard Hours › Physical Production › Call Sheets</span></div>
+ <div class="top"><h1>Travel</h1><span class="day">Day 3 · Thu, Mar 12 ▾</span>
+  <div class="tabs"><b>Plan</b><span>Map</span></div>
+  <div class="acts"><button class="btn">Share</button><button class="btn">Print</button><button class="btn">Start over</button></div></div>
+ <div class="wrap"><div>
+  <div class="phases"><div class="${phase==='in'?'on':''}">Getting in<small>Crew call 5:55 AM</small></div><div class="${phase==='move'?'on':''}">Company move<small>1:30 PM</small></div><div>Going home<small>Wrap 6:30 PM</small></div></div>
+  <div class="errands"><span class="lab">Errands</span>${D.errands.map(e=>`<span class="err"><b>${e.what}</b> · ${e.who} · ${e.where} ${e.t} → ${e.to}</span>`).join('')}<button class="btn">+ Errand</button><input class="find" placeholder="Find someone"></div>
+  <div class="board"><div class="bhead"><div>Vehicle or group</div><div>Leaves</div><div>On the way</div><div>Crew Meet</div><div>Arrives</div></div>${rows}${own}</div>
+  <div style="margin-top:10px"><button class="btn">+ Vehicle</button> <button class="btn">+ Rideshare</button> <button class="btn">+ Crew Meet</button></div>
+ </div>
+ <div class="side">
+  <div class="card"><h2>Checks ${ck.length?`<i>${ck.length+ (phase==='in'?1:0)}</i>`:''}</h2>
+   ${ck.map(r=>`<div class="ck"><b>Sedan</b> · ${r.cf[0]}<div class="fx">${r.cf[1].map(f=>`<button class="fix">${f}</button>`).join('')}</div></div>${r.cf[2]?`<div class="ck"><b>Sedan</b> · ${r.cf[2]}<div class="fx"><button class="fix">Add minutes</button></div></div>`:''}`).join('')}
+   ${phase==='in'?'':'<div class="ck">All clear.</div>'}
+  </div>
+  <div class="card"><h2>Gear</h2><table class="gear"><tr><th></th><th>Last night</th><th>Tonight</th></tr>
+   <tr><td><b>Camera</b></td><td>Lena’s</td><td class="mv">Ruth’s</td></tr>
+   <tr><td><b>Grip</b></td><td>Marco’s</td><td>Marco’s</td></tr>
+   <tr><td><b>Electric</b></td><td>Marco’s</td><td>Marco’s</td></tr>
+   <tr><td><b>Sound</b></td><td>Theo’s</td><td>Theo’s</td></tr>
+   <tr><td><b>HMU kit</b></td><td>Priya’s</td><td>Priya’s</td></tr>
+   <tr><td><b>Wardrobe</b></td><td>Nell’s</td><td>Nell’s</td></tr></table></div>
+ </div></div>`;
+}
+function stopP(s,k,arr){if(!s)return'';const[t,p,ppl,tg]=s;return `<div class="ts ${arr?'arr':''}"><div class="t">${t}</div><div>${k?`<div class="k">${k}</div>`:''}<div class="p">${p}</div>${ppl?`<div class="ppl">${hl(ppl)}</div>`:''}${tags(tg||[])}</div></div>`}
+const lgP=s=>s&&s[4]!==undefined?`<div class="lg">${s[4]==null?'<span style="color:var(--bad);border-color:var(--bad);font-weight:700">Add minutes</span>':`<span>${s[4]} min ${mi[s[5]]}</span>`}</div>`:'';
+function phone(sheet){
+ const cards=D.rows.map(r=>`<div class="pc ${r.bad?'bad':''}"><div class="h">${I[r.ic]}<div><div class="vn">${r.name}</div><div style="font-size:12.5px">${hl(r.dr)}</div></div>${r.st?`<span class="st ${r.full?'full':''}">${r.st}</span>`:''}</div>
+  <div class="tl">${stopP(r.leaves,'Leaves')}${r.way.map(w=>lgP(w)+stopP(w,'')).join('')}${r.meet?lgP(r.meet)+stopP(r.meet,'Crew Meet'):''}${lgP(r.arr)+stopP(r.arr,'Arrives',1)}</div>
+  ${r.cf?`<div class="pcf"><b>⚠ ${r.cf[0]}</b><div class="fx">${r.cf[1].map(f=>`<button class="fix">${f}</button>`).join('')}</div></div>`:''}</div>`).join('');
+ const own=`<div class="pc"><div class="h">${I.own}<div class="vn">Own way</div><span class="st">${D.own.length}</span></div><div class="tl">${D.own.map(o=>`<div class="ts"><div class="t">${o[0]}</div><div><div class="p">${o[1]}</div><div class="ppl">${o[2]}</div></div></div>`).join('<div style="height:6px"></div>')}</div></div>`;
+ return `<div class="phone" style="${sheet?"height:844px":""}"><div class="pbar"><span class="tool">The Grove</span><span>☰</span></div>
+ <div class="ptop"><div class="r"><h1>Travel</h1><span class="day" style="font-size:13px">Day 3 · Mar 12 ▾</span></div>
+ <div class="ptabs"><b>Plan</b><span>Map</span></div></div>
+ <div class="pph"><div class="on">Getting in</div><div>Co. move</div><div>Home</div></div>
+ <div class="pchk"><span><b>⚠ 2 checks</b></span><span>View</span></div>
+ <div class="perr">${D.errands.map(e=>`<span class="err"><b>${e.what}</b> · ${e.who} · ${e.t}</span>`).join('')}</div>
+ <div class="pcards">${cards}${own}</div>
+ ${sheet?`<div class="dim"></div><div class="sheet"><div class="grab"></div>
+  <h2>Lena’s home → Franklin Av–Eastern Pkwy</h2><div class="sub">SUV · Lena · leaves 5:45 AM</div>
+  <div class="field"><label>How</label><div class="seg"><div class="on">Drive</div><div>Subway</div><div>Walk</div></div></div>
+  <div class="field"><label>Minutes</label><div class="min"><span class="stp">−</span><span class="box">10</span><span class="stp">+</span></div></div>
+  <div class="field"><label>Route note</label><div class="note">Washington Ave, not Classon. Pull over on the Eastern Pkwy service road, north side.</div><div class="used">Used on Days 2, 3 and 5</div></div>
+  <div class="gm"><span class="btn">Open in Google Maps</span><span class="btn or">Done</span></div></div>`:''}
+ </div>`;
+}
+
+const OWN=[
+ {ic:'sub',how:'Subway',to:'Crew Meet',n:'13 crew',lv:'5:10–5:40 AM',meet:['5:55 AM','Crew Meet · Nostrand Av','Load-in'],arr:['6:15 AM','Set 1 · Hart apartment','14 min walk'],open:1,
+  ppl:[['5:10 AM','Fin','PA','Bushwick',null],['5:15 AM','Marco','Key Grip','Bed-Stuy',25],['5:18 AM','Sol','Gaffer','Crown Heights',20],['5:20 AM','Ava','1st AD','Fort Greene',30],['5:20 AM','Theo','Sound','Clinton Hill',30],['5:22 AM','Nell','Wardrobe','Bed-Stuy',25],['5:25 AM','Sam','Script Sup','Prospect Heights',20],['5:25 AM','Bea','Props','Crown Heights',20],['5:28 AM','Eli','PA','Flatbush',25],['5:30 AM','Dani','1st AC','Crown Heights',20],['5:30 AM','Kofi','2nd AC','Prospect Heights',20],['5:35 AM','Jo','Producer','Park Slope',20],['5:40 AM','Priya','HMU','Crown Heights',15]],tags:['Grip','Electric','Sound']},
+ {ic:'sub',how:'Subway',to:'Set 1',n:'2 crew',lv:'5:35–5:40 AM',meet:null,arr:['6:05 AM','Set 1 · Hart apartment','First on location'],
+  ppl:[['5:35 AM','Lena','DP','Prospect Heights',30],['5:40 AM','Ruth','Director','Clinton Hill',25]],tags:['Camera']},
+ {ic:'sub',how:'Subway',to:'Set 1',n:'5 cast',lv:'6:45–8:05 AM',meet:null,arr:['7:30–8:40 AM','Set 1 · Hart apartment','Each at their call'],
+  ppl:[['6:45 AM','Mira (15) + Carla, guardian','Cast','Windsor Terrace',30],['6:55 AM','Rosa','Cast','Flatbush',35],['7:00 AM','June','Cast','Harlem',40],['8:00 AM','Omar','Cast','Bed-Stuy',40],['8:05 AM','Dev','Cast','Astoria',35]]},
+];
+function ownRowsD(){return OWN.map(g=>`<div class="row">
+ <div class="who"><div class="vn">${I.own}Own way</div><div class="dr">${g.how} → ${g.to}</div><span class="st">${g.n}</span></div>
+ <div><div class="stop"><div class="t">${g.lv}</div><div class="p">From home</div>${tags(g.tags||[])}</div><button class="xp">${g.open?'Hide people ▴':'Show people ▾'}</button></div>
+ <div><div class="dash">—</div></div>
+ <div>${g.meet?`<div class="stop meet"><div class="t">${g.meet[0]}</div><div class="p">${g.meet[1]}</div><div class="ppl">${g.meet[2]}</div></div>`:'<div class="dash">Straight to set</div>'}</div>
+ <div><div class="leg">${g.arr[2]}</div><div class="stop arr"><div class="t">${g.arr[0]}</div><div class="p">${g.arr[1]}</div></div></div>
+ ${g.open?`<div class="pl">${g.ppl.map(p=>`<div><b>${p[0]}</b><span><b>${p[1]}</b> · ${p[2]} · ${p[3]}</span>${p[4]==null?'<span class="leg miss" style="margin:0">add minutes</span>':`<span class="leg" style="margin:0">${p[4]} min</span>`}</div>`).join('')}</div>`:''}
+</div>`).join('')}
+function deskOwn(){
+ return `<div class="bar"><span class="tool">The Grove</span><span class="crumb">Sample · Orchard Hours › Physical Production › Call Sheets</span></div>
+ <div class="top"><h1>Travel</h1><span class="day">Day 3 · Thu, Mar 12 ▾</span><div class="tabs"><b>Plan</b><span>Map</span></div>
+ <div class="acts"><button class="btn">Share</button><button class="btn">Print</button><button class="btn">Start over</button></div></div>
+ <div class="wrap"><div>
+ <div class="phases"><div class="on">Getting in<small>Crew call 5:55 AM</small></div><div>Company move<small>1:30 PM</small></div><div>Going home<small>Wrap 6:30 PM</small></div></div>
+ <div class="errands"><span class="lab">Errands</span><button class="btn">+ Errand</button><input class="find" placeholder="Find someone"></div>
+ <div class="board"><div class="bhead"><div>Vehicle or group</div><div>Leaves</div><div>On the way</div><div>Crew Meet</div><div>Arrives</div></div>${ownRowsD()}</div>
+ <div style="margin-top:10px"><button class="btn">+ Vehicle</button> <button class="btn">+ Rideshare</button> <button class="btn">+ Crew Meet</button></div>
+ </div><div class="side"><div class="card"><h2>Checks <i>1</i></h2><div class="ck"><b>Fin</b> · Bushwick → Nostrand Av has no minutes yet.<div class="fx"><button class="fix">Add minutes</button></div></div></div>
+ <div class="card"><h2>Gear</h2><table class="gear"><tr><th></th><th>Last night</th><th>Tonight</th></tr>
+ <tr><td><b>Camera</b></td><td>Lena’s</td><td class="mv">Ruth’s</td></tr><tr><td><b>Grip</b></td><td>Marco’s</td><td>Marco’s</td></tr><tr><td><b>Electric</b></td><td>Marco’s</td><td>Marco’s</td></tr><tr><td><b>Sound</b></td><td>Theo’s</td><td>Theo’s</td></tr></table></div></div></div>`;
+}
+function phoneOwn(){
+ const cards=OWN.map(g=>`<div class="pc"><div class="h">${I.own}<div><div class="vn">Own way</div><div style="font-size:12.5px">${g.how} → ${g.to}</div></div><span class="st">${g.n}</span></div>
+ <div class="tl"><div class="ts"><div class="t">${g.lv.replace('–','–<br>')}</div><div><div class="k">Leaves</div><div class="p">From home</div>${tags(g.tags||[])}</div></div>
+ ${g.meet?`<div class="ts" style="margin-top:6px"><div class="t">${g.meet[0]}</div><div><div class="k">Crew Meet</div><div class="p">${g.meet[1]}</div></div></div>`:''}
+ <div class="lg"><span>${g.arr[2]}</span></div><div class="ts arr"><div class="t">${g.arr[0].replace('–','–<br>')}</div><div><div class="k">Arrives</div><div class="p">${g.arr[1]}</div></div></div></div>
+ ${g.open?`<div class="ppl2">${g.ppl.map(p=>`<div><b>${p[0]}</b><span><b>${p[1]}</b> · ${p[3]}</span>${p[4]==null?'<span style="color:var(--bad);font-weight:700">+ min</span>':`<span>${p[4]} min</span>`}</div>`).join('')}</div>`:`<div class="more">Show people ▾</div>`}</div>`).join('');
+ return `<div class="phone"><div class="pbar"><span class="tool">The Grove</span><span>☰</span></div>
+ <div class="ptop"><div class="r"><h1>Travel</h1><span class="day" style="font-size:13px">Day 3 · Mar 12 ▾</span></div><div class="ptabs"><b>Plan</b><span>Map</span></div></div>
+ <div class="pph"><div class="on">Getting in</div><div>Co. move</div><div>Home</div></div>
+ <div class="pchk"><span><b>⚠ 1 check</b></span><span>View</span></div>
+ <div class="pcards">${cards}<div style="display:flex;gap:8px"><span class="btn">+ Vehicle</span><span class="btn">+ Rideshare</span><span class="btn">+ Crew Meet</span></div></div></div>`;
+}
+
+document.getElementById('app').innerHTML=ph==='desk-own'?deskOwn():ph==='phone-own'?phoneOwn():ph.startsWith('phone')?phone(ph==='phone2'):desk();
+</script></body></html>

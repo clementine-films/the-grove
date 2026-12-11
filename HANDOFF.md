@@ -1949,3 +1949,46 @@ Agreed with Arsh in chat (Dec 10) before this build; see her message for the ful
 - **(6:43–7:10 PM) Fixes from her test (LIVE board-v1796841800):** (1) "Open in Google Maps" now goes to the pin's coordinates, not the typed address. (2) Dragging a pin keeps that spot for the day (`R.ll[key]` / place `ll`, no longer written to the shared `geo` cache) and fills the address with a reverse lookup (Nominatim reverse) of where it was dropped. (3) Lookups search near the day's other pins first. (4) A seeded hospital / parking with no "·" is looked up by its whole text. (5) MY MISTAKE: the live YR check had saved fixture scene locations (Sc 1–6) and five Brownstone/Mama Dee's/etc. locations into her account's Sample · Orchard Hours; restored to the sample file's values, test map + geo records removed. Never run a fixture against her live account again.
 - **(6:50 PM) Address picker (her OK):** typing an address on the map (set or place) saves the words and opens up to 5 Nominatim matches under the field (biased near the day's other pins); nothing moves until one is picked ("None of these" closes it). Automatic lookups now only run for addresses from Locations / Set Operations (pins without a map-typed address, places with `auto:1`). LIVE board-v1796841900, tmap.mjs 73/0.
 - **(7:06 PM) All-interiors days (her yes):** several sets at one location share a pin named after the location (renamable: `R.nm['pin:<key>']`), with the rooms (set names minus the location prefix, renamable per set) listed after the name in the key. New print size **Don't print** (`size:'off'`) keeps a day's map off its call sheets; Print map still works. LIVE board-v1796842000, tmap.mjs 87/0.
+
+## Dec 11 (1:30–8:15 AM) — TRAVEL PLAN TAB RETHINK: AGREED and MOCKED, her phone test done. NOT BUILT. Build when she says go.
+Replaces the Plan tab's transit diagram (`mapSVG` + "Everyone's plan" timeline in `grove-travel.js`) with a **journey board**. The Map tab stays exactly as built (no new map). Mock: `design/travel-board/mock.html` (open with `#desk-in`, `#desk-move`, `#desk-own`, `#phone1`, `#phone2`, `#phone-own`); its names, places and times are invented sample data.
+
+**The board**
+- One row per vehicle or group, read left to right: **Vehicle or group · Leaves · On the way · Crew Meet · Arrives**. The row header shows the vehicle, its driver (name · role) and seats used ("4 of 5", filled black when full). Each stop shows its time, place, who gets on, and gear tags.
+- **Three phase tabs:** Getting in (shows crew call) · Company move (shows its time) · Going home (shows wrap). A company move phase exists only when the day changes locations.
+- **Errands** (lunch run, crafty pickup) sit in a strip above the board: what · who · where · time → destination. "+ Errand".
+- **Own way** comes last. People going their own way are grouped by how and where they go (e.g. Subway → Crew Meet · 13 crew, Subway → Set 1 · 5 cast), and each group is a full row with the same columns. **Groups start closed** (her OK, Dec 11): the row shows the leave-time range; "Show people" opens one line per person (leave time, name, role, neighborhood, minutes). Own cars show where they park.
+- **Rideshares** are their own rows and can be marked **Reimbursed** (feeds Budget & Books like the Rentals card, counts only, no prices on scheduling tools). Typical cases: cast reimbursement, anyone leaving before 5 AM.
+- **Crew Meets belong to a phase,** so a day can have two (stress day: Nostrand Av in Getting in, Grand Army Plaza in Company move). Vehicles that skip the meet say "Straight to set".
+- Buttons under the board: + Vehicle · + Rideshare · + Crew Meet. Top bar: Share · Print · Start over. "Find someone" field (no gray placeholder).
+- Drag people between rows / stops (the Dec 8 drag rules carry over: drags listen on the document).
+
+**Gear**
+- Gear rides as tags on the stop where it gets on and on the arrival. Gear sleeps at people's homes and can move between homes.
+- Side panel **Gear · Last night / Tonight**: one row per gear group; a move is shown in orange (stress day: Camera Lena's (DP) → Ruth's (Director)). Critical gear only suggests who rides with it (Dec 5 rule), never required or flagged.
+
+**Legs**
+- Every leg shows "N min drive / subway / walk" above the stop it leads to (dotted underline = tappable). A leg with no minutes reads "add minutes" in red and appears in Checks.
+- Tapping a leg opens it (desktop pop-up; phone: a sheet that slides up): How (Drive · Subway · Walk), Minutes (− / box / +, steps of 5, typing works), **Route note** (remembered for every day that uses that leg, with "Used on Days 2, 3 and 5"), Open in Google Maps, Done.
+- Legs stay in the existing remembered-legs store (`legs`), with the route note added.
+
+**Conflicts and checks**
+- A conflict sits on its own row (red left edge, dashed red line under the row with the problem and one-tap fixes) and again in the **Checks** side panel with the same fixes. Example: "Rosa's call is 7:30 AM. Sedan arrives 7:45 AM." → Leave 6:50 AM · Rosa goes own way.
+- Never accept a plan that doesn't work with the schedule (Dec 5 rule).
+
+**Typed values**
+- Typed values never change by themselves. When something they were based on changes (address, call time, a leg), raise the shared change card (`grove-change.js`) instead.
+
+**Start over** (her OK, Dec 11)
+- Resets the day: no vehicles, no rideshares, everyone own way. **The day's Crew Meet stays** (the call sheet's crew call is the report time there, and it must not change by itself): crew go own way to the Crew Meet, cast go straight to set at their call. Remembered legs and route notes stay. Removing the Crew Meet is its own one-tap action.
+
+**Phone (≤700px)**
+- Rows become cards: header (icon, vehicle, driver, seats), then a vertical timeline (time on the left; LEAVES / CREW MEET / ARRIVES labels in orange; legs between stops), conflicts at the bottom of the card. Phase tabs shorten to Getting in · Co. move · Home. Checks become a red bar ("⚠ 2 checks · View"). Own-way groups are cards with "Show people ▾".
+- Her phone test on the mock (Dec 11, 8:14 AM): seen, no changes asked; she said write the plan.
+
+**Stress-test day (use for the harness fixture, NOT her live account):** 15 crew + 5 cast incl. a 15-year-old (Mira) with a guardian (Carla); two sets with a 1:30 PM company move; cargo van with 2 seats (Key Grip + Gaffer, Grip / Electric); sedan (Producer, picks up Mira + Carla, Rosa); SUV (DP, picks up 1st AC Dani and the Director, Camera); a rideshare before 5 AM (HMU, reimbursed); Crew Meets at Nostrand Av (Getting in) and Grand Army Plaza (Company move); camera moving from the DP's home to the Director's; one own-way variant with everyone own way and no vehicles.
+
+**Build notes**
+- Keep `compute()` / `suggest()` (vehicles work back from the earliest call aboard, pickups, seats, rules); the board is a new view on the same `trv~D` plan. Add: phase per Crew Meet and per vehicle trip, errands, rideshare + reimbursed, gear home last night / tonight, route notes on legs.
+- Driver sheets, Rentals → Budget & Books, and the call sheet's movement plan print option keep working off the same data.
+- Test every control twice on the sample and a blank production (click, again, leave the tab and return, refresh) in the cloud harness only, desktop and 390 px phone; send phone-sized screenshots. Run `live.mjs`, `tmap.mjs`, `tmphone.mjs` too.
