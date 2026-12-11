@@ -214,10 +214,10 @@
     if(F.first!=null)L.push(`First take <b>${e(clk(F.first))}</b>`);
     if(F.loss.length)L.push(`Loss &amp; damage: <b>${plural(F.loss.length,'item')}</b>`);
     return L.map(x=>`<div class="os-fd">${x}</div>`).join('')}
-  function missing(d,o,F){const out=[];try{if(window.GroveClear)out.push(...GroveClear.missing(d))}catch(x){}
+  function missing(d,o,F,noRel){const out=[];try{if(window.GroveClear&&!noRel)out.push(...GroveClear.missing(d))}catch(x){}
     for(const f of sound(d,o).files)if(f.type==='RT'&&!String(f.f||'').trim())out.push(`Room tone · ${String(f.desc||'').replace(/^Room tone · /,'')}`);
     for(const n of locsOf(d)){const x=o.loc[n];if(x&&(x.rooms||[]).length&&(x.rooms||[]).some(r=>r.b||r.bp)&&!(x.rooms||[]).some(r=>r.a||r.ap))out.push(`Location Condition · after walkthrough, ${n}`);
-      const l=LOCS[n]||{};if(l.rel&&l.rel!=='Signed')out.push(`Location release · ${n} (${l.rel})`)}
+      const l=LOCS[n]||{};if(!noRel&&l.rel&&l.rel!=='Signed')out.push(`Location release · ${n} (${l.rel})`)}
     const unchk=F.cards.filter(c=>c.fmt!=='Film'&&!c.chk);if(unchk.length)out.push(`Cards not checked · ${unchk.map(c=>c.n).join(', ')}`);
     const unc=F.rolls.filter(r=>!r.can);if(unc.length)out.push(`Rolls not canned & labeled · ${unc.map(r=>r.n).join(', ')}`);
     if(F.eqAll&&F.eqTicked<F.eqAll&&Object.keys(o.eq.t).length)out.push(`Equipment · ${F.eqAll-F.eqTicked} of ${F.eqAll} not ticked at wrap`);
@@ -646,7 +646,15 @@
       if(!o){toast('This image is too detailed to keep. Try a smaller photo.');return}const id='i'+nid();H().put('img~'+id,{t:'img',ar:'onset',w:['onset'],d:{u:o.u,w:o.w,h:o.h,n:String(f.name||'').slice(0,120),k:'os',at:Date.now()}});cb(id);H().flush()};i.click()}
 
   // ---------- actions
+  // Wrap's Close-Out: one entry per day that has anything left (a day not started yet has nothing)
+  function wrapFacts(){const h=H();const out=[];const t=(()=>{const x=new Date(),p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`})();for(const d of days()){if(!(h&&h.get('os~'+d)))continue;const iso=(DAYS[d]||{}).iso||'';if(!iso||iso>=t)continue;const o=rec(d);let F;try{F=feed(d)}catch(x){continue}
+      const miss=missing(d,o,F,true);for(const c of F.cards)if(c.fmt!=='Film'&&c.chk&&!(c.d1&&c.d2))miss.push(`Card ${c.n} · not on two drives`);
+      const loss=o.eq.loss.map((x,i)=>({k:d+':'+(x.id||i),item:String(x.item||'').trim(),kind:x.kind||'Lost',what:x.what||''})).filter(x=>x.item);
+      const inc=o.inc.map((x,i)=>({id:x.id,i:i+1,t:x.t,what:x.what||x.desc||''}));
+      if(miss.length||loss.length||inc.length)out.push({d,iso:(DAYS[d]||{}).iso||'',miss,loss,inc})}
+    return out}
   const api={
+    wrapFacts,incOpen(d,id){day=+d;incSel=id;GroveShell.tool('onset','Incident Reports')},
     _k:{cfg:()=>cfg(),mutCfg:f=>mutCfg(f),day:()=>day,setDay:k=>{day=+k},top:(n,f,b)=>top(n,f,b),empty:t=>empty(t),canEdit:()=>canEdit(),out:(h,f)=>out(h,f),fname:(l,d)=>fname(l,d)},
     day(k){day=+k;render()},go(f){if(f==='log')contTab='daily';else if(f==='cont')contTab='shots';GroveShell.tool('onset',PAGE[f])},contTab(k){contTab=k;render()},goPage(p){GroveShell.tool('onset',p)},
     open(d,f){day=+d;GroveShell.tool('onset',f?PAGE[f]:"The Day's Packet")},
@@ -692,7 +700,7 @@
     eqDel(k){mut(day,o=>{o.eq.x=o.eq.x.filter(y=>'x:'+y.id!==k);delete o.eq.t[k]})},
     eqBy(k,v){mut(day,o=>{o.eq.by=Object.assign({},o.eq.by||{},{[k]:v})},true)},
     loss(i,k,v){mut(day,o=>{const x=o.eq.loss[i];if(!x)return false;if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:20 PM');return false}x.t=t}else x[k]=v},k!=='t')},
-    lossAdd(){mut(day,o=>{o.eq.loss.push({item:'',kind:'Lost',what:'',by:'',t:null})})},lossDel(i){mut(day,o=>{o.eq.loss.splice(i,1)})},
+    lossAdd(){mut(day,o=>{o.eq.loss.push({id:nid(),item:'',kind:'Lost',what:'',by:'',t:null})})},lossDel(i){mut(day,o=>{o.eq.loss.splice(i,1)})},
     // petty cash
     pcAll(v){pcAll=!!v;render()},refresh(){render()},
     pset(id,f,v){if(!X())return;X().setField(id,f,f==='retDone'?!!v:v);render()},

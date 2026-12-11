@@ -21,8 +21,9 @@
     needs:[['Production & Set Needs',['Needs','By Day','To Do','Returns','Gear']]],
     budget:[['Budget & Books',['Budget']]],
     tl:[['Production Timeline',['Roadmap','Month','Plan']],['Share',['Print']]],
-    sb:[['Storyboard',['Moodboard','Storyboard','Animatic','Key Frames']],['Share',['Print']]]};
-  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard'};
+    sb:[['Storyboard',['Moodboard','Storyboard','Animatic','Key Frames']],['Share',['Print']]],
+    wrap:[['Wrap',['Close-Out','Union']]]};
+  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
   function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];
@@ -145,7 +146,7 @@
   goHome=function(){if(window.GroveShell)GroveShell.home();else leave()};
   {const _go=go;go=function(p){_go(p);remember()}}
   // the side menu shows only this tool's pages
-  {const _r=render;render=function(){if(TOOL){NAV.length=0;TOOLNAV[TOOL].forEach(x=>NAV.push(TOOL==='clear'&&window.GroveClear?[x[0],x[1].filter(p=>GroveClear.pageOn(p))]:TOOL==='seq'&&H&&!H.isOwner()&&!H.canSee('prio')?[x[0],x[1].filter(p=>p!=='Priorities')]:x))}_r();if(window.GroveShell&&PROD)GroveShell.toolChrome()}}
+  {const _r=render;render=function(){if(TOOL){NAV.length=0;TOOLNAV[TOOL].forEach(x=>NAV.push(TOOL==='clear'&&window.GroveClear?[x[0],x[1].filter(p=>GroveClear.pageOn(p))]:TOOL==='wrap'&&window.GroveWrap?[x[0],x[1].filter(p=>GroveWrap.pageOn(p))]:TOOL==='seq'&&H&&!H.isOwner()&&!H.canSee('prio')?[x[0],x[1].filter(p=>p!=='Priorities')]:x))}_r();if(window.GroveShell&&PROD)GroveShell.toolChrome()}}
 
   // open one of the two tools on an open production
   function show(h,tool,pg){const same=H===h&&PROD;H=h;TOOL=tool;

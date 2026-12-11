@@ -443,6 +443,8 @@
     if(page==='Forms'&&fsel)paintForm();if(page==='Forms'&&mine===null)loadMine()}}
 
   window.GroveClear={
+    wrapFacts(){return relRows().filter(r=>!r.nn&&rst(r)<3).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:rst(r),count:r.count||1,days:r.days||[]}))},
+    sagFor(pid){return all('cls').filter(x=>x.who===pid).map(x=>({id:x.id,n:x.n||'',st:Math.max(1,+x.st||1)}))},sagOn(){return sagOn()},
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p!=='SAG-AFTRA'||sagOn()},
     rf(v){rf=v;render()},rsearch(v){rq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     rpick(id){rsel=id;render()},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,

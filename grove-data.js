@@ -34,7 +34,7 @@
     // part of the Shot List Sequencer with its own access (the director's priorities); no tile of its own
     {id:'prio',name:'Shot List Sequencer · Priorities',stages:['pre','phys'],live:true,part:'seq'},
     {id:'travel',name:'Distant Location',stages:['phys'],travelOnly:true},
-    {id:'wrap',name:'Wrap',stages:['phys']},
+    {id:'wrap',name:'Wrap',stages:['phys'],live:true},
     {id:'postsch',name:'Post Schedule',stages:['post']},
     {id:'credits',name:'Credits',stages:['post']},
     {id:'deliv',name:'Delivery Checklist',stages:['dist']},

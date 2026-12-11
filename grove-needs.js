@@ -413,7 +413,17 @@
     main.innerHTML=`<div class="nd">${fn()}</div>`;const pp=document.getElementById('pp');const ph=sel&&get(sel)?panelHTML(sel):'';
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{sel=null;panel.classList.remove('open');pp.innerHTML=''}}}
 
+  // Wrap's Close-Out reads these. Bought items leave out what is used up (expendables, food).
+  const USED_UP=['Expendables','Craft Service & Catering'];
+  function wrapFacts(){const N=needs().filter(n=>!n.cut&&sees(n)),t=today(),mon=seeMoney();const c=cfg();
+    const out=N.filter(n=>returns(n)&&st(n)>=3&&st(n)<5).map(n=>({id:n.id,n:n.n,q:+n.q||1,src:n.src,from:n.from||'',ret:n.ret||'',who:who(n.retWho||n.own),late:!!(n.ret&&n.ret<t)}));
+    const sc=isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got&&!c.school.ret&&!myLead()?{back:c.school.back||'',who:who(c.school.who),late:!!(c.school.back&&c.school.back<t)}:null;
+    const val=n=>{if(!mon)return null;const m=mny(n.id);return num(m.paid)??num(m.est)};
+    const bought=N.filter(n=>n.src==='buy'&&st(n)>=3&&!USED_UP.includes(n.dept)).map(n=>{const m=mon?mny(n.id):{};return {id:n.id,n:n.n,q:+n.q||1,dept:n.dept,st:st(n),from:n.from||'',cost:val(n),acct:m.acct||acctFor(n),card:m.card||''}});
+    const kept=N.filter(n=>n.src==='bar'&&(+n.keep||0)>0).map(n=>({id:n.id,n:n.n,q:+n.q||1,keep:Math.min(+n.q||1,+n.keep||0),dept:n.dept,from:n.from||''}));
+    return {out,school:sc,bought,kept}}
   window.GroveNeeds={
+    wrapFacts,
     filt(v){filt=v;render()},search(v){q=v;render();const i=document.querySelector('.nd-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     tog(k,on){open.set(k,!!on)},
     pick(id){sel=id;render()},set,setM,add,expense,

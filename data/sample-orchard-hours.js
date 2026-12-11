@@ -403,6 +403,14 @@ She reads.`};
     const sh=k=>({t:'SHOT',id:'smp'+k,ov:{},tot:null});
     Q.days[4]={call:null,rows:[{t:'BAN',label:'CREW CALL & SET UP',min:45},sh('6A'),sh('6B'),sh('6C'),sh('14A'),sh('14B'),{t:'BAN',label:'MEAL',min:45},sh('14D'),sh('14C'),sh('14E'),{t:'BAN',label:'WRAP',min:30}]};}
 
+  // ---------- Wrap sample (Dec 11): a close date and one deadline she typed; Day 2's paperwork left a card on one
+  // drive, a damaged stand knuckle and one incident, so Close-Out has something to close.
+  function wrapSample(h,t0){
+    h.put('wrap',{t:'wrap',ar:'wrap',w:['wrap'],d:{close:dayIso(t0,15),dl:[{id:'wdl1',n:'Returns receipts to the producer',d:dayIso(t0,4),done:false},{id:'wdl2',n:'Final budget to NYU',d:dayIso(t0,10),done:false}],end:{},ld:{},inc:{},un:{done:{},extra:[]}}});
+    h.put('os~2',{t:'os',ar:'onset',w:['onset'],d:{takes:[],chars:{},notes:'',who:{},in:{},printed:{},camh:{},cards:{A:{A002:{chk:true,d1:true,d2:false}}},rolls:{},snd:{h:{},files:null,wish:[],by:'',t:''},
+      eq:{t:{},x:[],by:{},loss:[{id:'wls1',item:'C-stand knuckle',kind:'Damaged',what:'Stripped in the wind on the hill',by:'Key Grip',t:null}]},loc:{},
+      inc:[{id:'winc1',t:640,where:'Orchard, row 4',who:'Grip',what:'A grip turned an ankle on uneven ground between rows. Iced on set; kept working.',inj:'Sprained ankle (mild)',aid:'Ice pack · 2nd AD'}],skins:{},log:{},logNote:''}})}
+
   // ---------- Day Tracker sample: Day 4 tracked through the morning (cut off at the time the sample is made)
   function liveSample(h,t0){
     h.put('prio',{t:'prio',ar:'prio',w:['prio'],d:{pri:{smp6A:'E',smp6B:'W',smp6C:'I',smp14A:'E',smp14B:'W',smp14C:'E',smp14D:'I',smp14E:'W'},minT:{smp14C:3},
@@ -474,6 +482,7 @@ She reads.`};
     h.put('dpr~3',{t:'dpr',ar:'dpr',w:['dpr'],d:{notes:''}});
     // Day Tracker + the director's priorities (Dec 10): Day 4 is tracked up to the moment the sample is made
     liveSample(h,t0);
+    wrapSample(h,t0);
     // money (sensitive)
     await h.sensLoad('money');
     const M=money(t0);

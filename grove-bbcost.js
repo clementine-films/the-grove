@@ -114,7 +114,7 @@
     return `<div class="bb-bar"><h1 class="bb-h1">Cost Report <span>Snapshot · ${e(new Date(z.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${z.label?' · '+e(z.label):''}</span></h1><div class="r"><button class="bb-btn k" onclick="GroveBBCost.snapView(null)">Back to today</button></div></div>
       <div class="bb-card bb-stats">${X_().stat('Budget',money(S.tot.bud))}${X_().stat('Actual',money(S.tot.act))}${X_().stat('Committed',money(S.tot.op))}${X_().stat('Estimated final',money(S.tot.efc))}${X_().stat('Variance',par(S.tot.v),S.tot.v<0?'bad':'')}</div>
       <div class="bb-card"><table class="bb-t"><thead><tr><th style="background:${th};width:70px">Acct #</th><th style="background:${th}">Category</th>${['Budget','Actual','Committed','To complete','Estimated final','Variance'].map(c=>`<th style="background:${th};text-align:right">${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`}
-  const api={report,bver,C,snapDue,pageFor(o){const k=lv,q=pg;lv=o.lv||'top';pg='Report';try{return html()}finally{lv=k;pg=q}},
+  const api={report,bver,C,snapDue,wrapOpen(){return wrapItems(report())},pageFor(o){const k=lv,q=pg;lv=o.lv||'top';pg='Report';try{return html()}finally{lv=k;pg=q}},
     pg(v){pg=v;B().render2()},bv(v){mutC(c=>{c.bv=v})},lv(l){lv=l;B().render2()},det(a){det=a;lv='det';B().render2()},hz(){mutC(c=>{c.hz=!c.hz})},cmp(v){mutC(c=>{c.cmp=v})},
     tc(a,v){mutC(c=>{const s=String(v).trim();if(s===''){delete c.tc[a];return}const n=num(s);if(n==null)return false;c.tc[a]=n})},
     drawAdd(hold){mutC(c=>{c.draws.push({id:B().nid(),dt:X_().today(),to:hold?'Post':'',why:hold?'POST RESERVE':'',amt:null,hold:!!hold})})},
