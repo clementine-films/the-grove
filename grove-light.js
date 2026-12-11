@@ -167,7 +167,7 @@
   window.gneAdd=(id,v)=>{if(!v)return;if(v==='__new'){const n=prompt('New G&E');if(!n||!n.trim())return render();v=n.trim();if(!lib().grip.includes(v))lib().grip.push(v)}const x=SEQ.shots[id];x.gne=x.gne||[];if(!x.gne.includes(v))x.gne.push(v);render()};
   window.gneDel=(id,j)=>{SEQ.shots[id].gne.splice(j,1);render()};
   // ---- Columns menu on the Shot List (sl) and Day Shooting Order (so); hidden columns kept in SEQ.lay[t]
-  const COLS={sl:[['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['gne','G&amp;E'],['cast','Cast'],['blk','Blocking'],['reh','Rehearsal'],['tk','Takes'],['reset','Reset'],['sched','Scheduled']],
+  const COLS={sl:[['bd','Boards'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['gne','G&amp;E'],['cast','Cast'],['blk','Blocking'],['reh','Rehearsal'],['tk','Takes'],['reset','Reset'],['sched','Scheduled']],
     so:[['sc','Sc.'],['slug','Slugline'],['dn','D/N'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['gne','G&amp;E'],['act','Action on screen'],['cast','Cast'],['start','Est. start'],['tb','Blocking'],['tl','Lighting'],['tr','Rig chg.'],['th','Rehearsal'],['tk','Takes']]};
   const lay=()=>{let L=SEQ.lay;if(!L||Array.isArray(L)||typeof L!=='object')L={};if(L.gne===false){L={sl:['gne'],so:['gne']}}if(!Array.isArray(L.sl))L.sl=[];if(!Array.isArray(L.so))L.so=[];delete L.gne;SEQ.lay=L;return L};
   let colOpen=null;

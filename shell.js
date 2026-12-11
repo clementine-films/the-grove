@@ -253,6 +253,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   function sub(t){if(!t.live)return 'Coming';
     if(t.id==='sched'){const days=H.all('day').length,sc=H.all('scene').length;return sc?`${sc} scene${sc===1?'':'s'} · ${days} day${days===1?'':'s'}`:'No scenes yet'}
     if(t.id==='seq'){const n=H.all('shot').length;return n?`${n} shot${n===1?'':'s'}`:'No shots yet'}
+    if(t.id==='sb'){const n=H.all('sbp').length,m=H.all('sbm').length;return n?`${n} panel${n===1?'':'s'}`:m?`${m} moodboard image${m===1?'':'s'}`:'Moodboard · boards · animatic'}
     if(t.id==='people'){const n=H.all('pp').length;return n?`${n} ${n===1?'person':'people'}`:'No one yet'}
     if(t.id==='loc'){const n=H.all('loc').length,o=H.all('op').length;return n||o?`${n} location${n===1?'':'s'}${o?` · ${o} set operation${o===1?'':'s'}`:''}`:'No locations yet'}
     if(t.id==='onset'){const nd=H.all('day').length,n=H.all('os').length;return nd?(n?`${n} of ${nd} days started`:`${nd} day packet${nd===1?'':'s'} ready`):'The day\'s packet'}

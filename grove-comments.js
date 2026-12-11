@@ -74,7 +74,7 @@ body.gcmopen #gcmP{display:flex}
   const me=()=>{const u=CFAccount.user();return u?u.uid:''};
   const PAL=['#3c4650','#bd5103','#1f6b2a','#6b3fa0','#1c5d99','#8a3a02','#7a1f3d'];
   const color=u=>{let h=0;for(const c of String(u))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
-  const toolName=()=>ar==='seq'?'Sequencer':'Schedule';
+  const toolName=()=>ar==='seq'?'Sequencer':ar==='sb'?'Storyboard':'Schedule';
 
   function ensure(){if($('gcmCss'))return;const s=document.createElement('style');s.id='gcmCss';s.textContent=css;document.head.appendChild(s);
     // markers sit inside drag handles: keep a press on them from starting a drag
@@ -92,12 +92,14 @@ body.gcmopen #gcmP{display:flex}
   function shotOf(id){return (typeof SEQ!=='undefined'&&SEQ.shots&&SEQ.shots[id])||null}
   function short(on){if(!on)return 'All';const i=on.indexOf(':'),t=on.slice(0,i),k=on.slice(i+1);
     if(t==='sc')return 'Sc '+k;if(t==='day')return 'Day '+k;if(t==='light')return 'Light '+k;
-    if(t==='cast')return k+(CAST[k]?' '+CAST[k].ch:'');if(t==='shot'){const x=shotOf(k);return x?x.sc+x.sh:'Removed shot'}return on}
+    if(t==='cast')return k+(CAST[k]?' '+CAST[k].ch:'');if(t==='shot'){const x=shotOf(k);return x?x.sc+x.sh:'Removed shot'}
+    if(t==='sbp'){const p=window.GroveSB&&GroveSB.P(k);return p?'Panel '+GroveSB.label(p):'Removed panel'}return on}
   function long(on){if(!on)return 'the '+toolName();const i=on.indexOf(':'),t=on.slice(0,i),k=on.slice(i+1);
     if(t==='sc'){const s=S[k]||{};const d=dayOfScene(k);return `Sc ${k}${s.ie||s.set?' · '+[s.ie?s.ie+'.':'',s.set||''].join(' ').trim():''}${d?' · Day '+d:''}`}
     if(t==='day'){const D=DAYS[k]||{};return `Day ${k}${D.date?' · '+D.date:''}`}
     if(t==='cast'){const c=CAST[k]||{};return `Cast ${k}${c.ch?' · '+c.ch:''}${c.actor?' · '+c.actor:''}`}
     if(t==='shot'){const x=shotOf(k);return x?`${x.sc}${x.sh}${x.act?' · '+x.act:''}`:'Removed shot'}
+    if(t==='sbp'){const p=window.GroveSB&&GroveSB.P(k);return p?`Panel ${GroveSB.label(p)}${p.cap?' · '+p.cap:''}`:'Removed panel'}
     if(t==='light')return `Light ${k}`+((SEQ.key[k]||{}).note?' · '+SEQ.key[k].note:'');return on}
   // the shooting day an item sits on (Sequencer)
   function dayOfItem(on){if(!on)return null;const i=on.indexOf(':'),t=on.slice(0,i),k=on.slice(i+1);
@@ -112,13 +114,13 @@ body.gcmopen #gcmP{display:flex}
 
   // ---------- after every render of the tool
   function after(){ensure();const t=window.GroveBoard&&GroveBoard.tool();const h=t&&GroveBoard.handle();
-    if(!t||!h||(t!=='sched'&&t!=='seq')){stop();return}
+    if(!t||!h||(t!=='sched'&&t!=='seq'&&t!=='sb')){stop();return}
     if(h!==H||t!==ar){stop();H=h;ar=t;sel=null;mode='all';list=[];unsub=H.comments.listen(ar,L=>{list=L.filter(c=>!c.doc);decorate();button();draw()})}
     document.body.classList.add('gcm');document.body.classList.toggle('gcmopen',open);
     if(!$('gcmP')){const a=document.createElement('aside');a.id='gcmP';a.setAttribute('aria-label','Comments');document.querySelector('.wrap').appendChild(a);
       a.addEventListener('click',onPanel);a.addEventListener('input',onInput);a.addEventListener('keydown',onKey)}
     // follow the selection in the tool
-    if(open){const s=ar==='sched'?(selSc!=null?'sc:'+selSc:selDay!=null?'day:'+selDay:null):(seqSel&&(page==='Shot List'||page==='Day Shooting Order')?'shot:'+seqSel:null);
+    if(open){const s=ar==='sb'?(window.GroveSB&&GroveSB.cur()?'sbp:'+GroveSB.cur():null):ar==='sched'?(selSc!=null?'sc:'+selSc:selDay!=null?'day:'+selDay:null):(seqSel&&(page==='Shot List'||page==='Day Shooting Order')?'shot:'+seqSel:null);
       if(s&&s!==sel&&s!==lastToolSel){sel=s;mode='item'}lastToolSel=s}
     decorate();button();draw()}
   let lastToolSel=null;
@@ -131,7 +133,7 @@ body.gcmopen #gcmP{display:flex}
   function decorate(){const main=$('main');if(!main||!ar)return;const {n}=openCounts();const talk=H.canTalk(ar);
     main.querySelectorAll('[data-cm]').forEach(el=>{if(el.closest('.prprev,#prbody'))return;const on=el.dataset.cm;
       // Schedule items live in the Schedule; Sequencer items in the Sequencer
-      const t=on.slice(0,on.indexOf(':'));if(ar==='sched'&&!['sc','day','cast'].includes(t))return;if(ar==='seq'&&!['shot','day','light'].includes(t))return;
+      const t=on.slice(0,on.indexOf(':'));if(ar==='sched'&&!['sc','day','cast'].includes(t))return;if(ar==='seq'&&!['shot','day','light'].includes(t))return;if(ar==='sb'&&t!=='sbp')return;
       let host=el.classList.contains('sqdh')?el:el.firstElementChild;if(!host)return;host.classList.add('gcm-c');
       let m=host.querySelector(':scope>.gcm-m');if(!m){m=document.createElement('span');m.className='gcm-m';host.insertBefore(m,host.firstChild)}
       const k=n[on]||0;
@@ -237,6 +239,7 @@ body.gcmopen #gcmP{display:flex}
   // ---------- show an item in the tool
   function reveal(on){if(!on)return;const i=on.indexOf(':'),t=on.slice(0,i),k=on.slice(i+1);
     if(ar==='sched'){if(t==='cast'){schTab='DOOD';doodCat='Cast';page='Schedule'}else{schTab='Board';page='Schedule';if(t==='sc'){selSc=k;selDay=null;selB=null}else{selDay=+k;selSc=null;selB=null}}}
+    else if(ar==='sb'){if(t==='sbp'&&window.GroveSB&&GroveSB.P(k)){GroveSB.edit(k);return}}
     else{if(t==='light')page='Lighting Plan';else if(t==='day'){page='Day Shooting Order';seqDay=+k}else if(t==='shot'){const d=seqSched(k);if(page==='Day Shooting Order'&&d.length){if(!d.includes(seqDay))seqDay=d[0]}else page='Shot List';seqSel=k}}
     lastToolSel=null;render();
     setTimeout(()=>{const el=[...document.querySelectorAll('#main [data-cm]')].find(x=>x.dataset.cm===on&&!x.closest('.prprev'));if(el)el.scrollIntoView({block:'center',behavior:'smooth'})},60)}
@@ -246,5 +249,5 @@ body.gcmopen #gcmP{display:flex}
 
   {const _r=render;render=function(){_r();try{after()}catch(x){console.error(x)}}}
   {const _l=GroveBoard.leave;GroveBoard.leave=async function(){const r=await _l.apply(this,arguments);stop();return r}}
-  window.GroveComments={after,show,toggle,short,long};
+  window.GroveComments={after,show,toggle,short,long,count:on=>ar?(openCounts().n[on]||0):0};
 })();

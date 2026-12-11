@@ -15,7 +15,8 @@ export default async function(page,ok,shot,errs){const w=t=>page.waitForTimeout(
   ok('roadmap: shoot from Schedule shown',await ev(()=>!!document.querySelector('.tl-it.ro')));
   await shot('03-roadmap-empty');
   // add milestones (twice)
-  for(const r of [1,2]){await click('.tl-top .btn.or');ok('add milestone '+r,(await tl()).ms.length===r);ok('editor opens '+r,await ev(()=>!!document.querySelector('.tl-ed .tl-nm')))}
+  const m0=(await tl()).ms.length;
+  for(const r of [1,2]){await click('.tl-top .btn.or');ok('add milestone '+r,(await tl()).ms.length===m0+r);ok('editor opens '+r,await ev(()=>!!document.querySelector('.tl-ed .tl-nm')))}
   let ms=(await tl()).ms;
   await page.fill('.tl-ed .tl-nm','Tech scout');await page.keyboard.press('Tab');await w(500);
   ok('rename',(await tl()).ms.find(m=>m.name==='Tech scout'));

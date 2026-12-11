@@ -460,12 +460,12 @@
     return h}
 
   let curE=null;
-  function pageHTML(){const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(day))day=ks[0];
+  function pageHTML(side){const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(day))day=ks[0];
     curE=evalE();const M=model(day,{E:curE});if(!M)return `<div class="cs-empty">Day ${day} has nothing scheduled yet.</div>`;
     syncSrc(day,M);
     const counts={sch:plural(M.scenes.length,'scene'),cast:`${M.cast.length}${M.dps.length?` + ${plural(M.dps.length,'day player')}`:''}${M.bg.length?' + BG':''}`,crew:`${M.crew.filter(x=>!x.off).length}${M.crew.some(x=>x.exc)?` · ${plural(M.crew.filter(x=>x.exc).length,'exception')}`:''}`};
     const tabs=[['day','Day',''],['sch','Schedule',counts.sch],['cast','Cast',counts.cast],['crew','Crew',counts.crew]];
-    let mid=`<div class="cs-top"><h1>Day ${day}${M.date?' · '+e(M.date):''}</h1>${M.c.rev?`<span class="cs-rev">REVISED · Rev ${M.c.rev} · ${e(clk((()=>{const d=new Date(M.c.revAt||Date.now());return d.getHours()*60+d.getMinutes()})()))}</span>`:''}</div>${tiles(M)}
+    let mid=`<div class="cs-top"><h1>Day ${day}${M.date?' · '+e(M.date):''}</h1>${window.GroveSplit?GroveSplit.head('Days',side):''}${M.c.rev?`<span class="cs-rev">REVISED · Rev ${M.c.rev} · ${e(clk((()=>{const d=new Date(M.c.revAt||Date.now());return d.getHours()*60+d.getMinutes()})()))}</span>`:''}</div>${tiles(M)}
       <div class="schtabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" class="${tab===k?'on':''}" onclick="GroveCall.tab('${k}')">${l}${n?` · ${e(n)}`:''}</button>`).join('')}</div>`;
     mid+=tab==='sch'?schedTab(M):tab==='cast'?castTab(M):tab==='crew'?crewTab(M):dayTab(M);
     railHTML=rail(ks);return `<div class="cs-wrap"><div class="cs-mid">${mid}</div><div class="cs-side">${sideHTML(M)}</div></div>`}
@@ -531,6 +531,9 @@
   document.addEventListener('click',ev=>{if(!menu)return;if(ev.target.closest('.cs-menu'))return;menu=false;render()});
 
   // for the change card and Travel
+  // the Call Sheets side of a split (Shooting Order | Call Sheets): the same Days page, on the day the other side shows
+  api.paneHTML=side=>{addCss();const h0=H();if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact)h0.sensLoad('contact').then(()=>render());return pageHTML(side)};
+  api.getDay=()=>day;api.setDay=d=>{if(d!=null)day=+d};
   api.model=model;api.recipients=recipients;api.groups=groups;api.sheetLines=sheetLines;
   api.sentImpact=d=>{const c=cs(d);const n=Object.keys(c.sent).length;if(!n)return {sent:0,changed:0};const M=model(d);if(!M)return {sent:n,changed:0};return {sent:n,changed:new Set(groups(M).flatMap(g=>g.ppl)).size}};
   window.GroveCall=api;

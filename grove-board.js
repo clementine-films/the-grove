@@ -20,8 +20,9 @@
     dpr:[['Reports',['Daily Reports','Script Progress']]],
     needs:[['Production & Set Needs',['Needs','By Day','To Do','Returns','Gear']]],
     budget:[['Budget & Books',['Budget']]],
-    tl:[['Production Timeline',['Roadmap','Month','Plan']],['Share',['Print']]]};
-  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap'};
+    tl:[['Production Timeline',['Roadmap','Month','Plan']],['Share',['Print']]],
+    sb:[['Storyboard',['Moodboard','Storyboard','Animatic','Key Frames']],['Share',['Print']]]};
+  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
   function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];
@@ -179,6 +180,9 @@
   function peek(h,fn){const cur=H===h&&PROD;const H0=H;let old=null;
     if(!cur){old=snapState();H=h;try{setData(fromRecs().st);applyCal()}catch(e){setData(old);H=H0;return undefined}}
     try{return fn()}finally{if(!cur){setData(old);H=H0}}}
-  window.GroveBoard={show,leave,seed,where,dayHTML,peek,tool:()=>TOOL,handle:()=>H,
+  // a split view across two tools (Storyboard | Shot List, Shooting Order | Call Sheets): the side being worked on
+  // becomes the open tool (its side menu and header) without reopening anything
+  function retool(t){if(!H||!PROD||!t||TOOL===t||!TOOLNAV[t])return;TOOL=t;remember()}
+  window.GroveBoard={show,leave,seed,where,dayHTML,peek,retool,tool:()=>TOOL,handle:()=>H,
     sdLink,fdLink,sdUnlink,sdWatch,sdTakeOn,castAs,fdKey:ck};
 })();

@@ -16,6 +16,8 @@
   const TOOLS=[
     {id:'sched',name:'Schedule',stages:['dev','pre','phys'],live:true},
     {id:'seq',name:'Shot List Sequencer',stages:['pre','phys'],live:true},
+    // one tool in Development and Pre-Production (agreed Dec 11): Moodboard · Storyboard · Animatic · Key Frames · Print
+    {id:'sb',name:'Storyboard',stages:['dev','pre'],live:true},
     {id:'budget',name:'Budget & Books',stages:['dev','pre','phys','post','dist'],live:true},
     // every date of the production; in the header row next to Budget & Books (agreed Dec 11)
     {id:'tl',name:'Production Timeline',stages:['dev','pre','phys','post','dist'],live:true,hdr:true},
@@ -39,13 +41,15 @@
     {id:'fest',name:'Festival Plan',stages:['dist']},
     {id:'hat',name:'Producer Hat',stages:[]}];
   const SENS=[['pay','Pay & deal terms'],['contact','Personal contact info'],['money','Budget & money']];
-  const ROLES=['Producer','Co-producer','Director','1st AD','DP','Script Supervisor','2nd AD','UPM','Production Designer','Gaffer','Key Grip','Sound Mixer','Editor','Other'];
+  const ROLES=['Producer','Co-producer','Director','1st AD','DP','Script Supervisor','2nd AD','UPM','Production Designer','Gaffer','Key Grip','Sound Mixer','Editor','Storyboard Artist','Other'];
   // starting access by role (agreed Dec 4). 'o' = Owner. Anything not listed is None.
   function roleDefaults(r){const a={},all=v=>TOOLS.forEach(t=>a[t.id]=v);
     if(r==='Producer'||r==='Co-producer')return {owner:true,a:{},s:{}};
     if(r==='Director'){all('e');a.budget='v';a.tl='v';return {a,s:{}}}
     if(r==='1st AD'){['sched','seq','call','dpr','onset','needs','live'].forEach(k=>a[k]='e');['loc','people','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
-    if(r==='DP'){a.seq='e';['sched','call','loc','needs','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='Storyboard Artist'){a.sb='e';['seq','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
+    if(r==='Production Designer'){a.sb='c';return {a,s:{}}}
+    if(r==='DP'){a.seq='e';a.sb='c';['sched','call','loc','needs','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     if(r==='Script Supervisor'){a.onset='e';['sched','seq','call','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     return {a,s:{}}}
   const tool=id=>TOOLS.find(t=>t.id===id);

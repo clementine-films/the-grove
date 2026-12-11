@@ -228,9 +228,22 @@ def tl():
     s+='<rect x="38" y="86" width="24" height="6" fill="var(--ink)"/><rect x="41" y="88.300" width="18" height="1.400" fill="var(--pap)"/>'
     s+='<circle cx="8" cy="59.500" r="4.200" fill="var(--acc)"/><circle cx="8" cy="59.500" r="1.500" fill="var(--pap)"/>'
     return s
+def sb():
+    # Storyboard (Dec 11): three stacked panels, a rough sketch in the front one, a pencil across the corner (black tile, cream drawing)
+    s=''
+    for x,y in ((34,8),(22,20)):
+        s+=f'<rect x="{x}" y="{y}" width="58" height="40" fill="var(--pap)" stroke="var(--ink)" stroke-width="4"/>'
+    s+='<rect x="10" y="32" width="58" height="40" fill="var(--pap)" stroke="var(--ink)" stroke-width="4.500"/>'
+    s+='<path d="M14 60C26 57 44 58 64 55" fill="none" stroke="var(--ink)" stroke-width="2"/>'
+    s+='<path d="M20 60L33 42L45 58" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>'
+    s+='<circle cx="53" cy="43" r="3.200" fill="var(--ink)"/><path d="M53 46.500V54M53 54L49.500 60M53 54L56.500 60M48.500 49.500H57.500" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>'
+    s+='<path d="M24 52L38 49" stroke="var(--acc)" stroke-width="2.400" stroke-linecap="round"/><path d="M38 49L34.500 46.300M38 49L35 52.300" stroke="var(--acc)" stroke-width="2.400" stroke-linecap="round"/>'
+    s+='<g transform="rotate(-42 72 78)"><rect x="50" y="72.500" width="38" height="11" fill="var(--ink)"/><rect x="50" y="76.900" width="38" height="2.200" fill="var(--pap)"/>'
+    s+='<rect x="88" y="72.500" width="6" height="11" fill="var(--acc)"/><path d="M50 72.500L38 78L50 83.500Z" fill="var(--ink)"/><path d="M42.500 76L38 78L42.500 80Z" fill="var(--acc)"/></g>'
+    return s
 ICONS={'sd':('Script Desk',sd()),'fin':('Financing Plan',fin()),'rights':('Rights & Chain of Title',rights()),'sched':('Schedule',sched()),'seq':('Shot List Sequencer',seq()),'people':('People',people()),
  'loc':('Locations',loc()),'needs':('Production & Set Needs',needs()),'clear':('Clearances & Releases',clear()),'call':('Call Sheets',call()),'onset':('On-Set Paperwork',onset()),'live':('Day Tracker (LIVE)',live()),'dpr':('DPRs',dpr()),'wrap':('Wrap',wrap()),
- 'postsch':('Post Schedule',postsch()),'credits':('Credits',credits()),'deliv':('Delivery Checklist',deliv()),'fest':('Festival Plan',fest()),'budget':('Budget & Books',budget()),'tl':('Production Timeline',tl())}
+ 'postsch':('Post Schedule',postsch()),'credits':('Credits',credits()),'deliv':('Delivery Checklist',deliv()),'fest':('Festival Plan',fest()),'budget':('Budget & Books',budget()),'tl':('Production Timeline',tl()),'sb':('Storyboard',sb())}
 ORANGE_ON_CREAM={'call','fest','fin','budget'}   # cream tile: orange cut-out, black detail (her "some can be orange where it makes sense")
 FILT='''<svg width="0" height="0" style="position:absolute"><filter id="spcut" x="-5%" y="-5%" width="110%" height="110%">
 <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.200" result="d"/>

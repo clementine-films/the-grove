@@ -2045,14 +2045,15 @@ function seqLetters(){return Object.keys(SEQ.key).sort()}
 function ltTag(L){const k=SEQ.key[L]||{};return L?`<span class="sqlt${k.nat?' nat':''}">${esc(L)}</span>`:''}
 function shotListHTML(){const all=seqShots();const by={};all.forEach(s=>(by[s.sc]=by[s.sc]||[]).push(s));
  const scs=[...new Set([...Object.keys(S),...Object.keys(by)])].sort(scCmp);
- const C=[['shot','Shot',x=>`<b>${esc(x.sc)}${esc(x.sh)}</b>`,1],['type','Type',x=>esc((x.type||[]).join(', '))],['lens','Lens',x=>esc(x.lens||'')],['rig','Rig',x=>esc(x.rig||'')],['mv','Movement',x=>esc((x.mv||[]).join(', '))],['gne','G&amp;E',x=>gneCell(x)],
+ const sbOn=!!(window.GroveSB&&GroveSB.anyBd());
+ const C=[['shot','Shot',x=>`<b>${esc(x.sc)}${esc(x.sh)}</b>`,1],['bd','Boards',x=>window.GroveSB?GroveSB.cell(x):''],['type','Type',x=>esc((x.type||[]).join(', '))],['lens','Lens',x=>esc(x.lens||'')],['rig','Rig',x=>esc(x.rig||'')],['mv','Movement',x=>esc((x.mv||[]).join(', '))],['gne','G&amp;E',x=>gneCell(x)],
   ['act','Action on screen',x=>x.act?esc(x.act):'<i>Write the action…</i>',1,'style="width:30%"'],['cast','Cast',x=>(x.cast||[]).map(c=>`<span class="sqchip">${c}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')],
-  ['blk','Blocking<div class="u">(min)</div>',x=>x.blk??'',0,'',1],['reh','Rehearsal<div class="u">(min)</div>',x=>x.reh??'',0,'',1],['tk','Takes',x=>x.tk??'',0,'',1],['reset','Reset',x=>esc(x.reset||'Normal')],['sched','Scheduled',x=>seqSched(x.id).map(d=>'Day '+d).join(', ')||'Not scheduled']].filter(c=>c[3]||colOn('sl',c[0]));
+  ['blk','Blocking<div class="u">(min)</div>',x=>x.blk??'',0,'',1],['reh','Rehearsal<div class="u">(min)</div>',x=>x.reh??'',0,'',1],['tk','Takes',x=>x.tk??'',0,'',1],['reset','Reset',x=>esc(x.reset||'Normal')],['sched','Scheduled',x=>seqSched(x.id).map(d=>'Day '+d).join(', ')||'Not scheduled']].filter(c=>c[3]||(colOn('sl',c[0])&&(c[0]!=='bd'||sbOn)));
  let h=`<div class="ph1"><h1>Shot List</h1></div><div class="sqbar"><button class="btn or" onclick="seqAdd()">+ Shot</button>${colBtn('sl')}</div>
  <table class="sqt"><thead><tr>${C.map(c=>`<th${c[5]?' class="r"':''} ${c[4]||''}>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
  for(const sc of scs){const s=S[sc]||{};const list=by[sc]||[];
   h+=`<tr class="sqsc"><td colspan="${C.length}">Sc ${esc(sc)}${s.set?' · '+esc(s.set):''}${s.ie?' · '+esc(s.ie):''}${s.dn?' · '+esc(s.dn):''}${s.e8!=null?' · '+pages(s.e8)+' pg':''}<button class="sqadd" onclick="seqAdd('${esc(sc)}')">+ Shot</button></td></tr>`;
-  h+=list.map(x=>`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" onclick="seqSel='${x.id}';render()">${C.map(c=>`<td${c[5]?' class="r"':''}>${c[2](x)}</td>`).join('')}</tr>`).join('')}
+  h+=list.map(x=>`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" onclick="seqSel='${x.id}';render()">${C.map(c=>`<td${c[5]?' class="r"':''}>${c[2](x)}</td>`).join('')}</tr>`).join('')+(window.GroveSB?GroveSB.dropRow(sc,C.length):'')}
  return h+`</tbody></table>`}
 function seqNextShot(sc){const used=Object.values(SEQ.shots).filter(x=>x.sc==sc).map(x=>x.sh);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'X'}
 function seqAdd(sc){if(sc==null){const ks=Object.keys(S).sort(scCmp);modal(`<h2>New shot</h2><div class="f"><label>Scene</label><select id="nsS">${ks.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="closeModal();seqAdd(nsS.value)">Add</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);return}
@@ -2080,6 +2081,7 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  <div class="g2"><div class="f"><label>Reset</label><select onchange="seqSet('${id}','reset',this.value)">${opt(Object.keys(SEQ.reset),x.reset||'Normal')}</select></div></div>
  <div class="g4"><div class="f"><label>Blocking</label><input type="number" min="0" value="${x.blk??''}" onchange="seqSet('${id}','blk',this.value)"></div><div class="f"><label>Rehearsal</label><input type="number" min="0" value="${x.reh??''}" onchange="seqSet('${id}','reh',this.value)"></div><div class="f"><label>Takes</label><input type="number" min="1" value="${x.tk??''}" placeholder="${SEQ.t.fmt==='Digital'?SEQ.t.tkDig:SEQ.t.tkFilm}" onchange="seqSet('${id}','tk',this.value)"></div><div class="f"><label>Override</label><input type="number" min="0" value="${x.ov??''}" onchange="seqSet('${id}','ov',this.value)"></div></div>
  <div class="why">Blank boxes follow the Timing page. Override (in minutes) replaces the shot's own time (blocking, rehearsal, takes); lighting and rig changes still come from its place in the day.</div></div>
+ ${window.GroveSB?GroveSB.shotSec(x):''}
  ${upShotSec(x)}
  <div class="sec"><h3>G&amp;E</h3><div class="ms">${gneCell(x,1)}</div><div class="why">${x.light&&SEQ.key[x.light]?`On Light ID ${esc(x.light)} in the Lighting Plan.`:'No Light ID: timing uses the natural-light minutes, and a change in G&amp;E from the shot before counts as a turnaround.'}</div></div>
  <div class="sec"><h3>Cast in this shot</h3>${(s.cast||[]).map(c=>`<label class="chk"><input type="checkbox" ${(x.cast||[]).includes(c)?'checked':''} onchange="seqCast('${id}',${c},this.checked)"> ${c} · ${esc((CAST[c]||{}).ch||'')}</label>`).join('')||'<div class="why">No cast on this scene.</div>'}</div>
@@ -2423,6 +2425,8 @@ boot();
 <script src="grove-timeline.js"></script>
 <script src="grove-slate.js"></script>
 <script src="grove-spdia.js"></script>
+<script src="grove-sbdraw.js"></script>
+<script src="grove-sb.js"></script>
 <script src="grove-split.js"></script>
 <script src="data/sample-orchard-hours.js"></script>
 </body></html>

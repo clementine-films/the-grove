@@ -34,7 +34,9 @@
   const IMP=[['shoot','Shoot','#bd5103'],['full','Full day','#111111'],['meet','Meeting','#1f3863'],['nice','Nice','#2e5d39'],['desk','Desk','#5b2a4f']];
   const impC=k=>(IMP.find(x=>x[0]===k)||IMP[4])[2],impN=k=>(IMP.find(x=>x[0]===k)||IMP[4])[1];
   const STG=[['dev','Development'],['pre','Pre-Production'],['phys','Physical Production'],['post','Post-Production'],['dist','Distribution']];
-  const AUTO=[['','By hand'],['master','Master call sheet sent (Day 1)'],['locrel','Every locked location’s release signed']];
+  const AUTO=[['','By hand'],['master','Master call sheet sent (Day 1)'],['locrel','Every locked location’s release signed'],['boards','Boards approved (every boarded scene)']];
+  // a milestone named for approved boards ticks itself from the Storyboard even before "Ticks itself when" is set
+  const autoOf=m=>m.auto||(/\b(story)?boards?\b.*\b(approved|locked|signed off)\b/i.test(m.name||'')?'boards':'');
   const roles=()=>{const R=(window.GroveData&&GroveData.ROLES||[]).filter(r=>r!=='Other');return R};
   const tOff=n=>n===0?'T':n<0?`T–${-n}`:`T+${n}`;
 
@@ -70,11 +72,12 @@
     const out={};for(const m of ms)out[m.id]=at(m.id)||{d:null};return out}
   // done by itself: what the linked tool says
   function autoDone(h,k,ctx){try{if(k==='master'){const d1=(ctx.SD[0]||{}).k;if(d1==null)return false;const r=h.get('cs~'+d1);return !!(r&&r.d&&(r.d.hist||[]).some(x=>x.sheet==='Master'))}
+      if(k==='boards')return !!(window.GroveSB&&GroveSB.approved(h));
       if(k==='locrel'){const L=h.all('loc').map(r=>(r.d&&r.d.s)||{}).filter(o=>o.stage==='Locked');return L.length>0&&L.every(o=>o.rel==='Signed')}}catch(x){}return false}
   const providers=[];
   // every dated thing: milestones, then read-only dates from other tools
   function items(h,opt){h=h||H();opt=opt||{};if(!h)return [];const ctx=opt.ctx||ctxOf(h);const R=ctx.R;const C=compute(R.ms,ctx);const me=myRole(h);const td=today();const out=[];
-    for(const m of R.ms){const c=C[m.id]||{};const auto=m.auto?autoDone(h,m.auto,ctx):false;const done=!!m.done||auto;
+    for(const m of R.ms){const c=C[m.id]||{};const ak=autoOf(m);const auto=ak?autoDone(h,ak,ctx):false;const done=!!m.done||auto;
       const stage=m.stage||(!c.d||!ctx.T?'pre':c.d<ctx.T?'pre':ctx.last&&c.d<=ctx.last?'phys':'post');
       const moved=!!(m.hand&&c.def&&m.hand!==c.def);
       const late=!done&&c.d&&(c.d2||c.d)<td&&(m.own||[]).includes(me);
@@ -180,7 +183,7 @@
      <h3>Importance</h3><div class="seg tl-seg tl-imp">${IMP.map(([k,n,c])=>`<button ${dis} class="${(m.imp||'desk')===k?'on':''}" style="${(m.imp||'desk')===k?`background:${c};border-color:${c}`:''}" onclick="GroveTL.set(${ID},'imp','${k}')">${n}</button>`).join('')}</div>
      <h3>Lane</h3><select ${dis} onchange="GroveTL.set(${ID},'stage',this.value)"><option value="" ${!m.stage?'selected':''}>By its date</option>${STG.map(([k,n])=>`<option value="${k}" ${m.stage===k?'selected':''}>${n}</option>`).join('')}</select>
      <h3>Owners</h3><div class="tl-own">${roles().map(r=>`<button ${dis} class="${(m.own||[]).includes(r)?'on':''}" onclick="GroveTL.own(${ID},${a(r)})">${e(r)}</button>`).join('')}</div>
-     <h3>Done</h3><label class="chk"><input type="checkbox" ${tk} ${it.done?'checked':''} ${it.auto&&!m.done?'disabled':''} onchange="GroveTL.done(${ID},this.checked)"> Done${it.auto?' · ticked by '+e((AUTO.find(z=>z[0]===m.auto)||['',''])[1].replace(/ \(Day 1\)/,'')):''}</label>
+     <h3>Done</h3><label class="chk"><input type="checkbox" ${tk} ${it.done?'checked':''} ${it.auto&&!m.done?'disabled':''} onchange="GroveTL.done(${ID},this.checked)"> Done${it.auto?' · ticked by '+e((AUTO.find(z=>z[0]===autoOf(m))||['',''])[1].replace(/ \(Day 1\)/,'')):''}</label>
      <div class="tl-f"><label>Ticks itself when</label><select ${dis} onchange="GroveTL.set(${ID},'auto',this.value)">${AUTO.map(([k,n])=>`<option value="${k}" ${(m.auto||'')===k?'selected':''}>${e(n)}</option>`).join('')}</select></div>
      <h3>Note</h3><textarea ${dis} rows="3" onchange="GroveTL.set(${ID},'note',this.value)">${e(m.note||'')}</textarea>
      ${ed?`<div class="tl-del"><button class="btn danger" onclick="GroveTL.del(${ID})">Delete milestone</button></div>`:''}`}

@@ -423,10 +423,39 @@ She reads.`};
     h.put('live~4',{t:'live',ar:'live',w:['live'],d:{plan:null,rows:null,sh:{},st,ban,req:null,tgt:null,tk:{}}});
     if(takes.length)h.put('os~4',{t:'os',ar:'onset',w:['onset'],d:{takes,chars:{},notes:'',who:{},in:{},printed:{},camh:{},cards:{},rolls:{},snd:{h:{},files:null,wish:[],by:'',t:''},eq:{t:{},x:[],by:{},loss:[]},loc:{},inc:[],skins:{},log:{},logNote:''}})}
 
+  // ---------- the Storyboard (Dec 11): drawn boards for Sc 6 (approved, linked to 6A–6C), Sc 7 (drafting) and Sc 14
+  // (in review); Sc 9 is marked No boards. Drawings are kept as drawing steps (grove-sbdraw.js), 1600 × 865 at 1.85 : 1.
+  function boards(t0){const W=1600,Hh=865;const ink=[],K='#111111';
+    const L=(x1,y1,x2,y2,w)=>({k:'line',c:K,w:w||6,a:[x1,y1,x2,y2]}),B=(x1,y1,x2,y2,w)=>({k:'box',c:K,w:w||6,a:[x1,y1,x2,y2]}),E=(x1,y1,x2,y2,w)=>({k:'ell',c:K,w:w||6,a:[x1,y1,x2,y2]});
+    const F=(f,v,x,y,h)=>({k:'fig',f,v,x,y,h,c:K,w:7});
+    const P=pts=>({k:'s',t:'pen',c:K,w:6,p:pts.flatMap(([x,y])=>[x,y,55])});
+    const hatch=(x1,y1,x2,y2,n,dx)=>Array.from({length:n},(_,i)=>{const x=x1+(x2-x1)*i/(n-1);return {k:'s',t:'pencil',c:'#555555',w:5,p:[Math.round(x),y2,45,Math.round(x+dx),y1,60]}});
+    const lay=(sk,ik)=>[{k:'photo',vis:true,op:0.5,ops:[]},{k:'sketch',vis:true,op:1,ops:sk||[]},{k:'ink',vis:true,op:1,ops:ik||[]}];
+    const paper=[P([[430,690],[520,180],[1180,230],[1110,740],[430,690]]),...[0,1,2,3,4,5].map(i=>L(560+i*8,300+i*62,1060+i*6,330+i*62,4))];
+    const face=[E(560,90,1040,760,7),L(690,340,770,330,5),L(860,330,940,340,5),P([[805,400],[780,500],[815,505]]),L(740,600,870,600,5),L(600,760,560,865,6),L(1000,760,1040,865,6)];
+    const trees=[0,1,2,3,4,5,6,7].map(i=>E(40+i*200,190,180+i*200,330,5)).concat([0,1,2,3,4,5,6,7].map(i=>L(110+i*200,330,112+i*200,380,5)),[L(0,380,1600,370,6)]);
+    const barn=[P([[820,560],[820,280],[1060,150],[1300,280],[1300,560]]),B(980,380,1120,560,6),L(0,560,1600,550,6)];
+    const ladder=[L(620,700,1260,240,7),L(760,760,1380,300,7),...[0,1,2,3,4,5].map(i=>L(660+i*100,672-i*72,800+i*100,732-i*76,5)),L(0,720,1600,700,6)];
+    const S6={1:lay([...hatch(0,560,1600,865,22,-60)],[L(420,0,420,560,6),L(0,560,1600,560,6),B(1040,140,1300,400,6),L(1170,140,1170,400,4),B(560,470,960,580,6),F('sit','front',780,560,420)]),
+      2:lay([],paper),3:lay([...hatch(0,0,560,865,16,-200)],face),4:lay([],paper.concat([L(560,640,840,656,9)]))};
+    const S7={1:lay(hatch(0,380,1600,865,24,-90),trees.concat([F('walk','front',820,620,200)])),2:lay(hatch(860,300,1300,560,14,-60),barn.concat([F('stand','side',560,640,330),L(560,420,700,330,6)])),
+      3:lay([],ladder.concat([F('stand','side',1380,690,340)])),4:lay(hatch(60,300,520,760,14,-120),[P([[40,760],[180,420],[360,330],[520,440],[600,760]]),F('stand','front',1180,760,430)]),5:lay(hatch(0,0,560,865,16,-200),face)};
+    const S14={1:lay([],[L(0,520,1600,520,6),B(180,120,520,520,6),L(180,620,1600,620,5),F('stand','front',520,620,430),F('sit','front',1060,780,360)]),
+      2:lay([],[E(0,250,520,1000,8),F('stand','front',1080,820,520),B(1180,520,1320,600,6)]),3:lay([],[B(380,330,1220,700,7),L(800,330,800,700,5),L(300,820,560,660,8),L(1300,820,1040,660,8)])};
+    const ap=[['6',S6,{1:['Sit on the bed, the sale papers around her',null],2:['The sale papers, close',null],3:['June reads',{k:'cam',d:90}],4:['The last page',null]}],
+      ['7',S7,{1:['The rows at dusk',null],2:['Walt reaches the barn',{k:'subj',a:[0.38,0.6,0.5,0.48]}],3:['Walt drags the ladder toward the barn door',{k:'subj',a:[0.3,0.88,0.48,0.82]}],4:['June watches from the rows',null],5:['Closer on June',null]}],
+      ['14',S14,{1:['Walt comes out onto the porch',null],2:['Walt holds out the ledger, over June',null],3:['The ledger changes hands',null]}]];
+    const panels=[];for(const [sc,D0,cap] of ap)for(const n in D0)panels.push({id:`sbs${sc}_${n}`,sc,cap:cap[n][0],arrow:cap[n][1],len:sc==='7'&&n==='1'?5:3,cam:sc==='6'&&n==='3'?'in':sc==='7'&&n==='1'?'r':'',layers:D0[n],num:sc==='6'?String(n):undefined});
+    const due=n=>dayIso(t0,n);
+    return {sb:{sc:{'6':{st:'ap',ord:[1,2,3,4].map(n=>'sbs6_'+n)},'7':{st:'dr',due:due(3),ord:[1,2,3,4,5].map(n=>'sbs7_'+n)},'14':{st:'rv',due:due(1),ord:[1,2,3].map(n=>'sbs14_'+n)},'9':{st:'',nob:true,ord:[]}},
+      kf:[{id:'kf1',p:'sbs6_1',cap:'June, the sale papers'},{id:'kf2',p:'sbs7_1',cap:'The rows at dusk'},{id:'kf3',p:'sbs7_3',cap:'Walt and the ladder'},{id:'kf4',p:'sbs14_1',cap:'The porch, night'}],cats:[],an:{film:'',sc:{}}},panels}}
+  // which shots the Sc 6 panels became
+  const BD={smp6A:['sbs6_1'],smp6B:['sbs6_3'],smp6C:['sbs6_2','sbs6_4']};
+
   // ---------- make it
   async function make(h,t0){t0=t0||new Date();const first=dayIso(t0,-3);
     // production settings: NYU student short, SAG-AFTRA Student Film Agreement, shooting upstate New York
-    await h.update({places:[{country:'United States',state:'New York',city:'Warwick'}],settings:Object.assign({},h.doc.settings,{days:5,first,school:'NYU',agreement:'STUDENT',keyDates:{lock:dayIso(t0,48),deliv:dayIso(t0,96)}}),stages:Object.assign({},h.doc.stages,{dev:'done',pre:'on',phys:'on'})});
+    await h.update({places:[{country:'United States',state:'New York',city:'Warwick'}],settings:Object.assign({},h.doc.settings,{days:5,first,school:'NYU',agreement:'STUDENT',ar:'1.85',keyDates:{lock:dayIso(t0,48),deliv:dayIso(t0,96)}}),stages:Object.assign({},h.doc.stages,{dev:'done',pre:'on',phys:'on'})});
     // schedule
     const st=emptyState();st.CAST=JSON.parse(JSON.stringify(CAST));st.SCRIPTS=scriptPages();st.S=JSON.parse(JSON.stringify(SCENES));st.BOARD=JSON.parse(JSON.stringify(BOARD));st.BONE=[];
     st.DAYS={};for(let k=1;k<=5;k++)st.DAYS[k]={date:'',call:k===1?360:420,sunset:1000,crew:null};
@@ -434,6 +463,7 @@ She reads.`};
       deadlines:[{id:'dl1',name:'NYU Production Book due',fixed:dayIso(t0,-10)},{id:'dl2',name:'Estimated budget uploaded to NYU',fixed:dayIso(t0,-12)},{id:'dl3',name:'Festival deadline',fixed:dayIso(t0,62)},{id:'dl4',name:'Final screening',fixed:dayIso(t0,110)}]});
     st.LOCS=JSON.parse(JSON.stringify(LOCS));
     seqSample(st.SEQ);
+    for(const id in BD)if(st.SEQ.shots[id])st.SEQ.shots[id].bd=BD[id];
     await GroveBoard.seed(h,st,{sd:null});
     if(window.GrovePeople)GrovePeople.seed(h,{people:JSON.parse(JSON.stringify(PEOPLE)),ops:[{id:'op~meet',type:'Crew Meet',name:'Bushwick crew meet',address:'212 Knickerbocker Ave',near:'Bushwick, BK'}]});
     for(const k in LOCS)h.put('loc~'+k,{t:'loc',ar:'base',w:['sched','loc'],d:{k,s:LOCS[k]}});
@@ -587,6 +617,9 @@ She reads.`};
             {id:'n3',dept:'Sound',n:'Refrigerator off during takes: a note on the door to turn it back on',set:'FARMHOUSE – KITCHEN',fix:false,ph:[]},{id:'n4',dept:'Camera',n:'June’s room fits a 35 mm from the doorway only',set:'FARMHOUSE – JUNE\'S ROOM',fix:false,ph:[]}]}],
         cfg:{fx:[{id:'f1',n:'Ask Dale to keep the dog in at dusk on Day 4',loc:'Farmhouse',own:P(1),by:'Day 4',done:false}]},
         pq:[{id:'qs1',cand:'scand~s1',name:'Kitchen counter circuit',kind:'house',a:20,v:120,loc:'Farmhouse',set:'FARMHOUSE – KITCHEN',by:'Arsh',at:now-2*864e5},{id:'qs2',cand:'scand~s1',name:'Generator behind the barn',kind:'ext',a:0,v:120,loc:'Farmhouse',set:'',by:'Arsh',at:now-2*864e5}]})}
+    if(window.GroveSB)try{await GroveSB.seed(h,boards(t0))}catch(x){console.warn('storyboard sample',x)}
+    // the Production Timeline's "Boards approved" milestone ticks itself from the Storyboard
+    h.put('tl',{t:'tl',ar:'tl',w:['tl'],d:{ms:[{id:'msBoards',name:'Boards approved',stage:'pre',rule:{k:'from',a:'T',off:-10},imp:'desk',own:['Director'],auto:'boards'}],prog:null,cd:{role:'Director'}}});
     await h.flush()}
 
   window.GroveSample={title:'Sample · Orchard Hours',make,_data:{SCENES,CAST,BOARD,PEOPLE,LOCS,lines,money}};
