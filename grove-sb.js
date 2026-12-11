@@ -625,6 +625,8 @@ tr.sbdrop{display:none}body.sb-dragging tr.sbdrop.on{display:table-row}tr.sbdrop
     trkMenu(){moodMenu=moodMenu==='trk'?null:'trk';render()},trk:addTrack,trkDel:delTrack,
     // print
     pr(k,v,w){if(k==='sel'){PR.sel=w?REP.map(r=>r[0]).filter(x=>x===v||PR.sel.includes(x)):PR.sel.filter(x=>x!==v)}else if(k==='pz')PR.pz=Math.min(1.2,Math.max(0.3,Math.round((PR.pz+v)*10)/10));else PR[k]=v;render()}};
+  api.wrapSrc=sel=>{const k=PR.sel;PR.sel=sel;try{return prSrc()}finally{PR.sel=k}};
+  api.kfN=()=>{try{return base().kf.filter(f=>kfSrc(f)).length}catch(x){return 0}};
   window.GroveSB=api;
   // its styles are needed wherever its pieces show (the Shot List's Boards column, the shot panel, split views), not only on its own pages
   addCss();

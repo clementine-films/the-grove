@@ -25,7 +25,8 @@
   const presetName=n=>n==='Production Approval'&&isNYU()?'NYU Production Review':n;
   const COLS=[['a','Amount'],['u','Unit'],['x','X'],['r','Rate'],['s','Subtotal'],['f','Fringe'],['t','Tags'],['n','Notes']];
   let fmt='PDF';
-  function cfg(){const b=B().BB();return Object.assign({sel:['top'],v:b.cv,hz:false,def:true,deps:[],cols:['a','u','x','r','s','f'],cmp:null},b.pr||{})}
+  let OV=null;
+  function cfg(){const b=B().BB();return Object.assign({sel:['top'],v:b.cv,hz:false,def:true,deps:[],cols:['a','u','x','r','s','f'],cmp:null},b.pr||{},OV||{})}
   function setCfg(fn){B().mutBB(b=>{const c=Object.assign({sel:['top'],v:b.cv,hz:false,def:true,deps:[],cols:['a','u','x','r','s','f'],cmp:null},b.pr||{});fn(c);b.pr=c},1);queue()}
   const css=`
 .bbp{font:10px/1.35 Lato,sans-serif;color:#111}table.bbp{border-collapse:collapse;width:100%}.bbp td,.bbp th{padding:3px 6px;border-bottom:1px solid #ddd6c9;text-align:left;vertical-align:top}
@@ -231,7 +232,7 @@
     setTimeout(queue,0);
     return `<div class="bb-bar"><h1 class="bb-h1">Print &amp; Reports</h1>${X_().seg(['CSV','Excel','PDF'],fmt,'GroveBBPrint.fmt')}</div><div class="bbpr">${left}${right}</div>`}
 
-  const api={src,
+  const api={src,srcFor(sel){addCss();X_().addCss();try{B().addCss()}catch(x){}OV={sel};try{return src()}finally{OV=null}},
     fmt(f){fmt=f;B().render2()},pick(k,on){setCfg(c=>{const s=new Set(c.sel);on?s.add(k):s.delete(k);c.sel=[...s]})},set(k,v){setCfg(c=>{c[k]=v})},
     dep(k){setCfg(c=>{if(!k){c.deps=[];return}const s=new Set(c.deps);s.has(k)?s.delete(k):s.add(k);c.deps=[...s]})},col(k){setCfg(c=>{const s=new Set(c.cols);s.has(k)?s.delete(k):s.add(k);c.cols=COLS.map(x=>x[0]).filter(x=>s.has(x))})},
     wm(k,v){const w=wmCfgB();if(k==='seal')w.seal=v?'pages':'stamp';else w[k]=v;wmSave(w);B().render2()},

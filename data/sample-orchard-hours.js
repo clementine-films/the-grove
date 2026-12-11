@@ -406,6 +406,8 @@ She reads.`};
   // ---------- Wrap sample (Dec 11): a close date and one deadline she typed; Day 2's paperwork left a card on one
   // drive, a damaged stand knuckle and one incident, so Close-Out has something to close.
   function wrapSample(h,t0){
+    h.put('clp~sp1',{t:'clp',ar:'clear',w:['clear'],d:{n:'Village filming permit',by:'Other',kind:'Permit',locs:['Farm Stand'],days:'5',st:3,appOn:dayIso(t0,-20),apprOn:dayIso(t0,-12),from:dayIso(t0,1),to:dayIso(t0,1),at:1}});
+    h.put('clp~sp2',{t:'clp',ar:'clear',w:['clear'],d:{n:'Certificate of insurance',by:'School',kind:'Insurance certificate',locs:['Orchard','Farmhouse','Farm Stand'],days:'1-5',st:3,apprOn:dayIso(t0,-14),from:dayIso(t0,-3),to:dayIso(t0,1),at:2}});
     h.put('wrap',{t:'wrap',ar:'wrap',w:['wrap'],d:{close:dayIso(t0,15),dl:[{id:'wdl1',n:'Returns receipts to the producer',d:dayIso(t0,4),done:false},{id:'wdl2',n:'Final budget to NYU',d:dayIso(t0,10),done:false}],end:{},ld:{},inc:{},un:{done:{},extra:[]}}});
     h.put('os~2',{t:'os',ar:'onset',w:['onset'],d:{takes:[],chars:{},notes:'',who:{},in:{},printed:{},camh:{},cards:{A:{A002:{chk:true,d1:true,d2:false}}},rolls:{},snd:{h:{},files:null,wish:[],by:'',t:''},
       eq:{t:{},x:[],by:{},loss:[{id:'wls1',item:'C-stand knuckle',kind:'Damaged',what:'Stripped in the wind on the hill',by:'Key Grip',t:null}]},loc:{},

@@ -422,8 +422,13 @@
     const bought=N.filter(n=>n.src==='buy'&&st(n)>=3&&!USED_UP.includes(n.dept)).map(n=>{const m=mon?mny(n.id):{};return {id:n.id,n:n.n,q:+n.q||1,dept:n.dept,st:st(n),from:n.from||'',cost:val(n),acct:m.acct||acctFor(n),card:m.card||''}});
     const kept=N.filter(n=>n.src==='bar'&&(+n.keep||0)>0).map(n=>({id:n.id,n:n.n,q:+n.q||1,keep:Math.min(+n.q||1,+n.keep||0),dept:n.dept,from:n.from||''}));
     return {out,school:sc,bought,kept}}
+  // the Wrap Book's returns log: everything that went back (or still has to)
+  function returnsLog(){const N=needs().filter(n=>!n.cut&&returns(n)&&st(n)>=3&&sees(n));const S={rent:'Rented',bar:'Buy and return',borrow:'Borrowed'};
+    const L=N.map(n=>({n:n.n,q:+n.q||1,src:S[n.src]||'',from:n.from||'',ret:n.ret||'',who:who(n.retWho||n.own),done:st(n)===5,at:n.retAt||'',keep:+n.keep||0}));
+    const c=cfg();if(isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got)L.push({n:'School gear',q:1,src:'School',from:'NYU Production Center',ret:c.school.back||'',who:who(c.school.who),done:!!c.school.ret,at:c.school.ret||''});
+    return L}
   window.GroveNeeds={
-    wrapFacts,
+    wrapFacts,returnsLog,
     filt(v){filt=v;render()},search(v){q=v;render();const i=document.querySelector('.nd-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     tog(k,on){open.set(k,!!on)},
     pick(id){sel=id;render()},set,setM,add,expense,

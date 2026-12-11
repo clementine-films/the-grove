@@ -605,6 +605,7 @@
   api.cut=(s2,k,l)=>upd(L=>{L.cut=L.cut||{};(L.cut[s2]=L.cut[s2]||{})[k]=l||''});
   api.uncut=(s2,k)=>upd(L=>{if(!L.cut||!L.cut[s2])return;delete L.cut[s2][k];if(!Object.keys(L.cut[s2]).length)delete L.cut[s2];if(!Object.keys(L.cut).length)delete L.cut});
   if(window.GroveCut)GroveCut.handle('cs',(s2,k,l)=>api.cut(s2,k,l));
+  api.pagesFor=pagesFor;
   window.GroveSheets=api;
 
   // ---------- page hook

@@ -152,4 +152,6 @@ h3.sqpw{font:600 16px "EB Garamond",serif;margin:14px 0 6px;border-bottom:1.5px 
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const _r=render;render=function(){_r();if(typeof PROD==='undefined'||!PROD||page!=='Printouts'||!(window.GroveBoard&&GroveBoard.tool&&GroveBoard.tool()==='seq'))return;
     main.innerHTML=seqPrintHTML();panel.classList.remove('open');const e=document.getElementById('sqPages');if(e&&cfg().sel.length)GrovePrint.preview(e,pagesSrc)};
+  // the Wrap Book asks for one report with its own settings; the person's own print settings are put back
+  window.GroveSeqPrint={srcFor(o){const keep=SEQ.pr;SEQ.pr=Object.assign({},keep||{},{from:null,to:null,ver:''},o);try{return pagesSrc()}finally{SEQ.pr=keep}},has(){return seqDays().length>0}};
 })();

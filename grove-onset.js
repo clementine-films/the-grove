@@ -654,6 +654,10 @@
       if(miss.length||loss.length||inc.length)out.push({d,iso:(DAYS[d]||{}).iso||'',miss,loss,inc})}
     return out}
   const api={
+    // the Wrap Book: a day's filled form as letter pages (every incident of the day for 'inc')
+    async wrapPages(f,d){const pd=day,pi=incSel;day=+d;try{if(f==='inc'){let P=[];for(const x of rec(d).inc){incSel=x.id;P=P.concat(await out(wrapStyle(formHTML('inc',d,'filled',1)),'x',true))}return P}
+      return await out(wrapStyle(formHTML(f,d,'filled',1)),'x',true)}finally{day=pd;incSel=pi}},
+    hasDay(d){const h=H();return !!(h&&h.get('os~'+d))},
     wrapFacts,incOpen(d,id){day=+d;incSel=id;GroveShell.tool('onset','Incident Reports')},
     _k:{cfg:()=>cfg(),mutCfg:f=>mutCfg(f),day:()=>day,setDay:k=>{day=+k},top:(n,f,b)=>top(n,f,b),empty:t=>empty(t),canEdit:()=>canEdit(),out:(h,f)=>out(h,f),fname:(l,d)=>fname(l,d)},
     day(k){day=+k;render()},go(f){if(f==='log')contTab='daily';else if(f==='cont')contTab='shots';GroveShell.tool('onset',PAGE[f])},contTab(k){contTab=k;render()},goPage(p){GroveShell.tool('onset',p)},

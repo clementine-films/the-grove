@@ -79,7 +79,7 @@
     for(const s of ed.strokes){if(s.length===1){x.beginPath();x.arc(s[0][0],s[0][1],1.5,0,Math.PI*2);x.fill();continue}
       x.beginPath();x.moveTo(s[0][0],s[0][1]);for(let i=1;i<s.length-1;i++){const mx=(s[i][0]+s[i+1][0])/2,my=(s[i][1]+s[i+1][1])/2;x.quadraticCurveTo(s[i][0],s[i][1],mx,my)}const l=s[s.length-1];x.lineTo(l[0],l[1]);x.stroke()}}
   const inked=()=>!!ed&&(ed.how==='draw'?ed.strokes.length>0:!!ed.up);
-  const ready=()=>inked()&&(ed.who==='me'||(!!ed.pv&&ed.ok));
+  const ready=()=>inked()&&(ed.who==='me'||ed.who==='ip'||(!!ed.pv&&ed.ok));
   function sync(){const b=document.getElementById('gsSave');if(b)b.disabled=!ready();const c=document.getElementById('gsClear');if(c)c.disabled=!(ed&&ed.strokes.length)}
   // drawing listens on the document, so a redraw or the pointer leaving the pad never drops a stroke
   let cur=null;
@@ -127,8 +127,17 @@
     const sy=b.scrollTop;b.innerHTML=html();b.scrollTop=sy;paint();sync()}
   const fresh=(who,pv)=>({who,pv:pv||'',rep:!!pv,how:'draw',strokes:[],up:null,ok:false});
   let pickEl=null;
+  function dirName(h){let L=[];try{L=GrovePeople.all()}catch(x){return ''}const p=L.find(p=>p&&p.kind==='crew'&&(p.roles||[]).some(r=>/^director$/i.test(String(r.title||'').trim())));return p?p.name||'':''}
+  let ipCb=null;
+  function ipDraw(){const b=document.querySelector('#mdl .mbox');if(!b)return;b.innerHTML=`<div class="gs"><h2>${e(ed.label)}</h2><canvas class="gs-pad" id="gsPad" aria-label="Sign here"></canvas>
+      <div class="gs-row"><button class="btn" id="gsClear" disabled onclick="GroveSign.clear()">Clear</button><span class="sp"><button class="btn" onclick="GroveSign.ipCancel()">Cancel</button><button class="btn or" id="gsSave" disabled onclick="GroveSign.ipPlace()">Place</button></span></div></div>`;paint()}
   const api={
-    load,loaded,can,open2,mark,date,heldFor,
+    load,loaded,can,open2,mark,date,heldFor,dirName,
+    // the Director signs in person on an owner's computer: drawn here, placed once on this one report, saved nowhere
+    inPerson(role,name,cb){const h=window.GroveShell&&GroveShell.handle&&GroveShell.handle();if(!h||!h.isOwner()||typeof modal!=='function')return;if(!document.getElementById('gsCss')){const s=document.createElement('style');s.id='gsCss';s.textContent=css;document.head.appendChild(s)}ipCb=cb;
+      ed={who:'ip',how:'draw',strokes:[],ok:true,label:`${role} signs${name?' · '+name:''}`};modal('<div class="gs"></div>');ipDraw()},
+    ipCancel(){ed=null;ipCb=null;if(typeof closeModal==='function')closeModal()},
+    ipPlace(){const cv=document.getElementById('gsPad');const img=cv?crop(cv):null;if(!img)return;const cb=ipCb,nm=ed&&ed.label;ed=null;ipCb=null;if(typeof closeModal==='function')closeModal();if(cb)cb(img)},
     mine:()=>ME,held:()=>HELD,
     async open(){document.querySelectorAll('.gtop .menu,#ghMenu').forEach(m=>m.hidden=true);if(typeof modal!=='function')return;modal(`<div class="gs"><h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">My signature</h2></div>`);
       await load();ed=ME?null:fresh('me');dirOpen=Object.keys(HELD).length>0;if(document.querySelector('#mdl .gs'))draw()},

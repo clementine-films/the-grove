@@ -12,7 +12,7 @@
     sched:[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Share',['Print & Reports']],['Design',['Strip Colors','Layouts']]],
     seq:[['Shots',['Shot List','Priorities','Lighting Plan','Owed','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]],
     people:[['People',['Roster','Casting','Contact List','Info Forms']]],
-    clear:[['Clearances & Releases',['Releases','Clearances','Forms','SAG-AFTRA']]],
+    clear:[['Clearances & Releases',['Releases','Clearances','Permits','Forms','SAG-AFTRA']]],
     loc:[['Locations',['Shooting Locations','Scouting','Set Operations']]],
     call:[['Plan',['Days','Reminders','Travel']],['Sheets',['Sheet Layout','Sent Versions']]],
     onset:[['Today',["The Day's Packet",'Sides']],['Department Reports',['Continuity','Camera Reports','Sound Report','Equipment Checklist']],['Production',['Purchases & Receipts','Location Condition','Skins','Contacts & Emergency','Incident Reports']],['Setup',['Paperwork Setup']]],
@@ -22,7 +22,7 @@
     budget:[['Budget & Books',['Budget']]],
     tl:[['Production Timeline',['Roadmap','Month','Plan']],['Share',['Print']]],
     sb:[['Storyboard',['Moodboard','Storyboard','Animatic','Key Frames']],['Share',['Print']]],
-    wrap:[['Wrap',['Close-Out','Union']]]};
+    wrap:[['Wrap',['Close-Out','Union','Wrap Book']]]};
   const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 

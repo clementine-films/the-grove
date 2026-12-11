@@ -296,6 +296,7 @@
     <div class="gp-sec"><h3>On the call sheet</h3>${f('Address',inp('address'))}<div style="height:8px"></div>${f('Map link',inp('map','https://…'))}<div style="height:8px"></div>
       <div class="gp-g">${f('Holding',inp('holding'))}${f('Bathroom',inp('bath'))}</div><div style="height:8px"></div>${f('Nearest hospital',inp('hosp','Name · address'))}<div style="height:8px"></div>${f('Parking / Transit',inp('parking'))}</div>
     <div class="gp-sec"><h3>Owner &amp; release</h3><div class="gp-g">${f('Owner / contact',inp('contact'))}${f('Hours',inp('hours'))}${f('Location release',`<select ${dis} onchange="GrovePeople.locSet(${N},'rel',this.value,1)">${['','Sent','Signed'].map(s=>`<option value="${s}" ${(o.rel||'')===s?'selected':''}>${s||'Not signed'}</option>`).join('')}</select>`)}${f('Date',`<input type="date" ${dis} value="${esc(o.relAt||'')}" onchange="GrovePeople.locSet(${N},'relAt',this.value,1)">`)}</div></div>
+    ${(()=>{let P=[];try{P=window.GroveClear&&GroveBoard.handle().canSee('clear')?GroveClear.permitsFor(n):[]}catch(x){}return P.length?`<div class="gp-sec"><h3>Permits</h3>${P.map(p=>`<div style="font-size:12.5px;line-height:1.8"><a onclick="GroveShell.tool('clear','Permits');GroveClear.ppick('${p.id}')"><b>${esc(p.n)}</b></a>${p.by?' · '+esc(p.by):''} <span class="gp-tag${p.st==='Approved'?'':' o'}">${esc(p.st)}</span></div>`).join('')}</div>`:''})()}
     <div class="gp-sec">${f('Internal notes · never printed',`<textarea ${dis} rows="3" oninput="GrovePeople.locSet(${N},'notes',this.value)" onchange="GrovePeople.locSet(${N},'notes',this.value,1)">${esc(o.notes||'')}</textarea>`)}</div>
     <div class="gp-sec"><h3>Scenes here</h3><div style="font-size:12.5px;line-height:1.7">${scs.map(k=>{const w=waitOut.find(x=>x.sc===k);return `<div><b>Sc ${esc(k)}</b> · ${esc(S[k].set||'')}${w?` <span class="gp-tag o">Moving to ${esc(w.to)} · waiting on the Schedule</span>`:''}</div>`}).join('')||'None yet.'}
       ${waitIn.map(x=>`<div><b>Sc ${esc(x.sc)}</b> · ${esc((S[x.sc]||{}).set||'')} <span class="gp-tag o">Waiting on the Schedule</span>${ed?` <a onclick="GrovePeople.unq('${esc(x.sc)}')">Cancel</a>`:''}</div>`).join('')}</div>
@@ -362,7 +363,7 @@
   window.GrovePeople={tab(k){tab=k;sel=null;render()},search(v){q=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     pick(id){sel=id;render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,addDir,paste,pasteGo,
     drag(id,i){dragId=[id,i];dragDept=null},dragD(d){dragDept=d;dragId=null},dropOn,
-    printCL(){GrovePrint.print(clSrc)},
+    printCL(){GrovePrint.print(clSrc)},clSrc:()=>clSrc(),
     pickLoc(n){locSel2=n;render()},locSet,locRename,newLoc,newLocGo,assign,unq,locSearch(v){locQ=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     pickOp(id){opSel=id;render()},opSet,newOp,opDel,lqDo,
     // for Travel and Call Sheets

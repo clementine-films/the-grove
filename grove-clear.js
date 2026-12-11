@@ -34,6 +34,7 @@
 
   const css=`
   .cl{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px;font-size:13.5px;color:#111}
+  .cl-locs{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.cl-lk{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.cl-lk input{accent-color:#bd5103;width:15px;height:15px;margin:0}
   .cl-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cl-top h1{font:600 32px "EB Garamond",serif;margin:0}.cl-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .cl-top input[type=search]{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;padding:6px 8px;width:180px}
   .cl-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}.cl-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.cl-btn.s{padding:3px 8px;font-size:11.5px}.cl-btn:disabled{opacity:.45;cursor:default}
@@ -298,13 +299,17 @@
   // license fees wait in the budget's Incoming, like needs
   const csig=(c,m)=>[m.acct||'',c.n,c.nn||cst(c)===4?0:(num(m.fee)??''),c.nn?1:0].join('|');
   function incFacts(){if(!seeMoney())return [];const out=[];for(const c of all('clc')){const m=mny(c.id);if(num(m.fee)==null&&!m.bud)continue;const s=csig(c,m);if(s===m.bud||s===m.den)continue;out.push({c,m,s})}return out}
-  function incHTML(ed){const F=incFacts();if(!F.length)return '';
+  function incHTML(ed){const F=incFacts();const PR=pincFacts();if(!F.length&&!PR.length)return '';
     return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Clearance','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({c,m})=>{const now=c.nn||cst(c)===4?money(0):money(num(m.fee)||0);const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
-      return `<tr><td style="font-weight:900">Clearances</td><td>${e(c.n)} · ${e(c.plan||c.kind)}</td><td>${m.acct?e(m.acct)+' '+e(acctName(m.acct)):'<b>No account yet</b>'}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${c.id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveClear.incDeny('${c.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Clearances');GroveClear.cpick('${c.id}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}
-  function incAcc(id){const f=incFacts().find(x=>x.c.id===id);if(!f||!f.m.acct)return;const {c,m,s}=f;const r=c.nn||cst(c)===4?0:(num(m.fee)||0);const d=c.n+' · '+(c.plan||'clearance').toLowerCase();let ok=false;
+      return `<tr><td style="font-weight:900">Clearances</td><td>${e(c.n)} · ${e(c.plan||c.kind)}</td><td>${m.acct?e(m.acct)+' '+e(acctName(m.acct)):'<b>No account yet</b>'}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${c.id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveClear.incDeny('${c.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Clearances');GroveClear.cpick('${c.id}')">Review</button></td></tr>`}).join('')}${pincRows(ed)}</tbody></table></div>`}
+  function incAcc(id){if(id.startsWith('clp~')){const g=pincFacts().find(x=>x.p.id===id);if(!g)return;const {p,m,s}=g;const a=m.acct||'3505';const r=pst(p)===4?0:(num(m.fee)||0);const d=p.n+' · permit';
+      GroveBB.mutL(L=>{let hit=null;for(const k in L.A)for(const row of L.A[k]){if(row.cl===id)hit=row}if(hit){hit.d=d;hit.a=1;hit.x=1;hit.r=r}else{(L.A[a]=L.A[a]||[]).push({id:nid(),k:'line',d,a:1,u:'Allow',x:1,r,cl:id})}},1);
+      const m2=Object.assign({},m,{bud:s,acct:a});delete m2.den;H().sensPut(id,'money',m2);GroveBB.render2();return}
+    const f=incFacts().find(x=>x.c.id===id);if(!f||!f.m.acct)return;const {c,m,s}=f;const r=c.nn||cst(c)===4?0:(num(m.fee)||0);const d=c.n+' · '+(c.plan||'clearance').toLowerCase();let ok=false;
     GroveBB.mutL(L=>{let hit=null;for(const k in L.A)for(const row of L.A[k]){if(row.cl===id)hit=row}if(hit){hit.d=d;hit.a=1;hit.x=1;hit.r=r}else{(L.A[m.acct]=L.A[m.acct]||[]).push({id:nid(),k:'line',d,a:1,u:'Allow',x:1,r,cl:id})}ok=true},1);
     if(ok){const m2=Object.assign({},m,{bud:s});delete m2.den;H().sensPut(id,'money',m2);GroveBB.render2()}}
-  function incDeny(id){const f=incFacts().find(x=>x.c.id===id);if(!f)return;H().sensPut(id,'money',Object.assign({},f.m,{den:f.s}));GroveBB.render2()}
+  function incDeny(id){if(id.startsWith('clp~')){const g=pincFacts().find(x=>x.p.id===id);if(g){H().sensPut(id,'money',Object.assign({},g.m,{den:g.s}));GroveBB.render2()}return}
+    const f=incFacts().find(x=>x.c.id===id);if(!f)return;H().sensPut(id,'money',Object.assign({},f.m,{den:f.s}));GroveBB.render2()}
 
   // ---------- forms
   function formsHTML(){if(fsel&&get(fsel))return get(fsel).doc?docHTML(fsel):fieldsHTML(fsel);fsel=null;const F=forms(),ed=canEdit();
@@ -421,8 +426,50 @@
     h+=`<div class="cl-g" style="padding-top:8px">${tbl([0,220,130,110,100],['Form','For','Status','Signed copy',''],R.map(row).join('')+(ed?`<tr><td colspan="5" style="padding:5px 10px"><input class="cl-add" aria-label="Add a form" placeholder="Add a form…" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.sadd(this.value)}"></td></tr>`:''))}</div>`;
     return h}
 
+  // ---------- permits (agreed Dec 11): the record and the paper live here; Locations shows each place's permits.
+  //   clp~<id>  n, by (issuer), kind, locs [location names], days, st 1–4, appOn, apprOn, from, to, num, contact, link, note
+  //   sens clp~<id> (money): fee, acct (3505 Permits by default)          signed copy: clx~<id> like every paper here
+  const PST=['To apply','Applied','Approved','Denied'];
+  const ISSUERS=['MOME','NYC Parks','School','Federal agency','State agency','Police','Property owner','Other'];
+  const PKINDS=['Permit','Fee waiver','Approval','Insurance certificate','Other'];
+  const pst=p=>Math.max(1,Math.min(4,+p.st||1));
+  const permits=()=>all('clp');
+  const pIn=p=>[(p.locs||[]).join(' · '),p.days?'Days '+p.days:''].filter(Boolean).join(' · ');
+  const pValid=p=>p.from||p.to?[md(p.from),md(p.to)].filter(Boolean).join(' – '):'';
+  let psel=null,pq='';
+  function permitsHTML(){const P=permits(),ed=canEdit();
+    let h=`<div class="cl-top"><h1>Permits</h1><div class="sp"><input type="search" placeholder="Search" aria-label="Search permits" value="${e(pq)}" oninput="GroveClear.psearch(this.value)">${ed?`<button class="cl-btn o" onclick="GroveClear.padd()">+ Permit</button>`:''}</div></div>`;
+    if(!P.length)return h+`<div class="cl-empty">${ed?'<button class="cl-btn o" onclick="GroveClear.padd()">Add the first permit</button>':'No permits yet.'}</div>`;
+    const cnt=x=>P.filter(p=>pst(p)===x).length;
+    h+=`<div class="cl-sum"><span><b>${P.length}</b>permit${P.length===1?'':'s'}</span><span><b>${cnt(3)}</b>approved</span><span><b>${cnt(2)}</b>applied</span><span><b>${cnt(1)}</b>to apply</span>${cnt(4)?`<span><b>${cnt(4)}</b>denied</span>`:''}</div>`;
+    const show=p=>!pq||JSON.stringify([p.n,p.by,p.kind,p.locs,p.num]).toLowerCase().includes(pq.toLowerCase());
+    const W=[0,110,190,100,110,70],HD=['Permit','Issued by','Covers','Status','Valid','Paper'];
+    const sc4=n=>`<span class="cl-sc s${n===4?1:n===3?3:n===2?2:1}">${PST[n-1]}</span>`;
+    const row=p=>`<tr class="r ${psel===p.id?'on':''}" onclick="GroveClear.ppick('${p.id}')"><td><b>${e(p.n||'Untitled')}</b></td><td>${e(p.by||'')}</td><td>${e(pIn(p))}</td><td>${sc4(pst(p))}</td><td>${e(pValid(p))}</td><td>${fileBtn(p)}</td></tr>`;
+    for(const k of PKINDS){const R=P.filter(p=>(p.kind||'Permit')===k).filter(show);if(!R.length)continue;h+=grp('p:'+k,k==='Permit'?'Permits':k==='Fee waiver'?'Fee waivers':k==='Approval'?'Approvals':k==='Insurance certificate'?'Insurance certificates':'Other',String(R.length),tbl(W,HD,R.map(row).join('')),'',true)}
+    return h}
+  function permitPanel(id){const p=get(id);if(!p)return '';const ed=canEdit(),dis=ed?'':'disabled',s=pst(p),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
+    const F=(l,k,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(p[k]??'')}" ${dis} onchange="GroveClear.pset('${id}','${k}',this.value)"></label>`;
+    const Sel=(l,k,opts)=>`<label><span>${l}</span><select ${dis} onchange="GroveClear.pset('${id}','${k}',this.value)">${(opts.includes(p[k]||'')?opts:[p[k]].concat(opts)).map(x=>`<option ${(p[k]||'')===x?'selected':''}>${e(x)}</option>`).join('')}</select></label>`;
+    const L=typeof LOCS==='undefined'?[]:Object.keys(LOCS).filter(n=>(LOCS[n]||{}).stage!=='Dropped');
+    return `<div class="clp"><div class="hd"><input class="nm" aria-label="Permit" value="${e(p.n||'')}" ${dis} onchange="GroveClear.pset('${id}','n',this.value)"><button class="cl-btn" aria-label="Close" onclick="GroveClear.ppick(null)">✕</button></div>
+      <div class="steps">${PST.map((w,i)=>`<button type="button" class="${s===i+1?(i===3?'no':'on'):(i<s&&s<4?'past':'')}" ${dis} onclick="GroveClear.pset('${id}','st',${i+1})">${w}</button>`).join('')}</div>
+      <div class="g2">${Sel('Issued by','by',['',...ISSUERS])}${Sel('Kind','kind',PKINDS)}${F('Permit number','num')}${F('Contact','contact')}</div>
+      <details open><summary>Covers</summary><div class="cl-locs">${L.map(n=>`<label class="cl-lk"><input type="checkbox" ${dis} ${(p.locs||[]).includes(n)?'checked':''} onchange="GroveClear.ploc('${id}',${e(JSON.stringify(n))},this.checked)"> ${e(n)}</label>`).join('')||'No locations yet.'}</div><div class="g2" style="margin-top:10px">${F('Days','days')}</div></details>
+      <details open><summary>Dates</summary><div class="g2">${F('Applied','appOn',{type:'date'})}${F('Approved','apprOn',{type:'date'})}${F('Valid from','from',{type:'date'})}${F('Valid to','to',{type:'date'})}</div></details>
+      <details open><summary>Paper</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'File')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}')">Remove</button>`:''}</div>`
+        :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${id}')">${busy[id]?'Adding…':'Drop the permit here, or choose a file'}</div>`:''}${F('Or a link to it','link',{full:1})}</div></details>
+      ${mon?`<details ${num(m.fee)!=null?'open':''}><summary>Money</summary><div class="g2"><label><span>Fee</span><input class="n" value="${num(m.fee)==null?'':money(num(m.fee))}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','fee',this.value)"></label><label><span>Account</span>${acctSel(id,m.acct||'3505',em)}</label>${m.bud?`<div class="full"><button class="cl-a" onclick="GroveShell.tool('budget')">Budget line</button></div>`:''}</div></details>`:''}
+      <details ${p.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.pset('${id}','note',this.value)">${e(p.note||'')}</textarea></details>
+      ${ed?`<div><button class="cl-btn s" onclick="GroveClear.pdel('${id}',this)">Delete</button></div>`:''}</div>`}
+  // permit fees wait in the budget's Incoming like license fees (3505 Permits unless she picks another account)
+  const psig=(p,m)=>[m.acct||'3505',p.n,pst(p)===4?0:(num(m.fee)??'')].join('|');
+  function pincFacts(){if(!seeMoney())return [];const out=[];for(const p of permits()){const m=mny(p.id);if(num(m.fee)==null&&!m.bud)continue;const s=psig(p,m);if(s===m.bud||s===m.den)continue;out.push({p,m,s})}return out}
+  function pincRows(ed){return pincFacts().map(({p,m})=>{const a=m.acct||'3505';const now=pst(p)===4?money(0):money(num(m.fee)||0);const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
+    return `<tr><td style="font-weight:900">Permits</td><td>${e(p.n)}${p.by?' · '+e(p.by):''}</td><td>${e(a)} ${e(acctName(a))}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${p.id}')">Accept</button> <button class="bb-btn s" onclick="GroveClear.incDeny('${p.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Permits');GroveClear.ppick('${p.id}')">Review</button></td></tr>`}).join('')}
+
   // ---------- pages
-  const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
+  const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Permits':permitsHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
   let sgAsk=false;
   {const _r=render;render=function(){
     // a redraw (a save coming back, a teammate's change) must not take the words being typed, the cursor or the open menu.
@@ -438,7 +485,7 @@
     // a "click again" button that was already clicked once stays that way
     for(const [oc,tx] of sure){const b=[...main.querySelectorAll('button[onclick]')].find(x=>x.getAttribute('onclick')===oc);if(b){b.dataset.sure=1;b.textContent=tx}}
     const pp=document.getElementById('pp');let ph='';
-    if(page==='Releases'&&rsel)ph=relPanel(rsel);else if(page==='Clearances'&&csel)ph=clearPanel(csel);
+    if(page==='Releases'&&rsel)ph=relPanel(rsel);else if(page==='Clearances'&&csel)ph=clearPanel(csel);else if(page==='Permits'&&psel){ph=permitPanel(psel);if(!ph)psel=null}
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}
     if(page==='Forms'&&fsel)paintForm();if(page==='Forms'&&mine===null)loadMine()}}
 
@@ -465,7 +512,23 @@
     sdAdd(el,kind,sd){if(sd){const f=sdFlags().get(sd);if(!f)return;const o={sdk:sd,sc:f.scs.join(', '),plan:f.plan,st:f.st};if(el&&EL[el])o.el=el;if(f.note)o.note=f.note;cadd(f.kind,f.n,o);return}const x=EL[el];if(!x)return;cadd(kind,x.name,{el})},
     sdIgn(el,sd){const c=cfg();if(sd)c.ign['sd:'+sd]=1;if(el)c.ign[el]=1;putCfg(c);render()},
     printLog(){GrovePrint.print(logSrc)},
-    incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,
+    incN(){try{return incFacts().length+pincFacts().length}catch(x){return 0}},
+    psearch(v){pq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    ppick(id){psel=id;render()},
+    padd(){if(!canEdit())return;const id='clp~'+nid();put('clp',{id,n:'New permit',kind:'Permit',st:1,locs:[],at:Date.now()});open.set('p:Permit',true);psel=id;render();setTimeout(()=>{const i=document.querySelector('.clp .nm');if(i){i.focus();i.select()}},40)},
+    pset(id,k,v){const p=get(id);if(!p||!canEdit())return;if(k==='st')p.st=+v;else if(k==='n')p.n=String(v).trim()||p.n;else p[k]=v;put('clp',p);render()},
+    ploc(id,n,on){const p=get(id);if(!p||!canEdit())return;const L=new Set(p.locs||[]);if(on)L.add(n);else L.delete(n);p.locs=[...L];put('clp',p);render()},
+    pdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));psel=null;render()}},
+    // other tools read these: Locations (a place's permits), the Timeline, the Wrap Book
+    permits(){return permits().map(p=>Object.assign({},p,{st:pst(p),stN:PST[pst(p)-1],file:!!(H()&&H().get('clx~'+p.id.slice(4)))}))},
+    permitsFor(loc){return permits().filter(p=>(p.locs||[]).includes(loc)).map(p=>({id:p.id,n:p.n,by:p.by||'',st:PST[pst(p)-1]}))},
+    relLog(){return relRows().filter(r=>!r.bg||r.id).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:r.nn?'Not needed':RST[rst(r)-1],on:r.on||r.so||'',file:!!(r.id&&H().get('clx~'+r.id.slice(4))),days:r.days||[],count:r.count||1}))},
+    files(){const h=H();const out=[];if(!h)return out;const R=relRows();
+      for(const r of R){if(!r.id)continue;const x=h.get('clx~'+r.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:r.g==='Crew Deal Memos'?'dm':r.g==='Locations'?'la':'rel',n:r.n,file:x.d.n||'',u:x.d.u})}
+      for(const s of all('cls')){const x=h.get('clx~'+s.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:'sag',n:s.n||'SAG-AFTRA form',file:x.d.n||'',u:x.d.u})}
+      for(const p of permits()){const x=h.get('clx~'+p.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:'perm',n:p.n,file:x.d.n||'',u:x.d.u})}
+      return out},
+    logSrc(){return logSrc()},incHTML,incAcc,incDeny,
     fnew(){fnew()},freplace(id){fnew(id)},fsave,fpick(id){fsel=id;fas='';render()},fview(v){fview=v;render()},fas(v){fas=v;render()},fday(d){fday=d;render()},fadd,
     fset(id,k,v){const f=get(id);if(!f||!canEdit())return;f[k]=v;put('clf',f);saveMine(id);render()},
     fdel(id,i){const f=get(id);if(!f||!canEdit())return;f.flds=(f.flds||[]).filter((_,j)=>j!==i);put('clf',f);saveMine(id);render()},

@@ -227,12 +227,12 @@ await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&Gro
 await ev(()=>GroveShell.tool('dpr'));await W(4000);
 if(await has('.dw-t')){await page.click('.dp-sp button:has-text("Confirm")');await W(1000)}
 ok(await has('#dqPage'),'blank: the sheet shows');await page.click('.dp-tabs button:has-text("Back")');await W(900);
-ok(await has(cell('Producer')+' button:has-text("Sign")')&&!(await has(cell('Director')+' button.dq-sn'))&&!(await has(cell('1st AD')+' button.dq-sn')),'blank: Sign in my box only (no Director on this production yet)');
+ok(await has(cell('Producer')+' button:has-text("Sign")')&&!(await has(cell('Director')+' button.dq-sn:not([data-k^="sigip"])'))&&!(await has(cell('1st AD')+' button.dq-sn')),'blank: Sign in my box only (no Director on this production yet)');
 const bday=await ev(()=>+Object.keys(DAYS)[0]);
 for(let i=0;i<2;i++){await page.click(cell('Producer')+' button:has-text("Sign")');await W(1300);ok((await recSig(bday)).Producer&&await has(cell('Producer')+' img'),'blank: Producer Sign '+i);if(i===0){await page.click(cell('Producer')+' button:has-text("Remove")');await W(1300);ok(!(await recSig(bday)).Producer,'blank: Remove')}}
 // a Director who is NOT someone I hold a signature for: still nothing
 await ev(()=>{GroveShell.tool('people')});await W(2500);await ev(()=>GrovePeople.newCrew({name:'Sam Other',roles:[{dept:'PRODUCTION',title:'Director'}]}));await W(1200);
-await ev(()=>GroveShell.tool('dpr'));await W(3000);ok(!(await has(cell('Director')+' button.dq-sn')),'blank: a Director I hold nothing for: box stays blank');
+await ev(()=>GroveShell.tool('dpr'));await W(3000);ok(!(await has(cell('Director')+' button.dq-sn:not([data-k^="sigip"])')),'blank: a Director I hold nothing for: box stays blank');
 // the Director is the person linked from my People & Vendors
 await ev(()=>{const p=GrovePeople.all().find(x=>x.name==='Sam Other');GrovePeople.set(p.id,'name','M. Reyes');const u=CFAccount.user().uid;const h=GroveShell.handle();const r=h.get(p.id);h.put(p.id,{t:'pp',ar:'people',w:['people','call'],d:Object.assign({},r.d,{name:'M. Reyes',pv:'max1',pvBy:u})})});await W(1500);await ev(()=>render());await W(900);
 ok(await has(cell('Director')+' button:has-text("Sign")'),'blank: Director linked from People & Vendors: Sign shows (even with the name typed differently)');

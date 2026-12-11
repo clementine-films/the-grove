@@ -185,7 +185,7 @@
       if(cur)Object.assign(cur,{amt:o.amtS,desc:o.desc,acct:o.acct||cur.acct});else{id=nid();x.ex.push({id,at:Date.now(),dt:today(),ven:o.ven||'',desc:o.desc,acct:o.acct||'',card:o.card||'',amt:o.amtS,rc:false,ret:o.amtS<0,wr:key})}},true);return id}
 
   // ---------- page plumbing
-  const PAGES={'Close-Out':closeHTML,'Union':unionHTML};
+  const PAGES={'Close-Out':closeHTML,'Union':unionHTML,'Wrap Book':()=>window.GroveWBook?GroveWBook.html():''};
   const css=`
   .wr{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px;font-size:13.5px;color:#111}
   .wr-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.wr-top h1{font:600 32px "EB Garamond",serif;margin:0}.wr-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -228,7 +228,7 @@
     .wr-t td{display:block;padding:0;border:0!important}.wr-t td:empty{display:none}.wr-t td.m{flex:1 1 62%}.wr-t td.act{margin-left:auto}.wr-t tr.open{box-shadow:inset 4px 0 0 #bd5103}.wr-t tr.open td:first-child{box-shadow:none}}`;
   function addCss(){if(document.getElementById('wrCss'))return;const s=document.createElement('style');s.id='wrCss';s.textContent=css;document.head.appendChild(s)}
   const pageOn=p=>p!=='Union'||unionOn();
-  function ptabs(){const P=['Close-Out','Union'].filter(pageOn);return P.length>1?`<nav class="wr-ptabs">${P.map(p=>`<button class="${p===page?'on':''}" onclick="go('${p}')">${p}</button>`).join('')}</nav>`:''}
+  function ptabs(){const P=['Close-Out','Union','Wrap Book'].filter(pageOn);return P.length>1?`<nav class="wr-ptabs">${P.map(p=>`<button class="${p===page?'on':''}" onclick="go('${p}')">${p}</button>`).join('')}</nav>`:''}
   {const _r=render;render=function(){
     // a redraw (a save coming back, a teammate's change) keeps the field being typed in
     const M0=document.getElementById('main');const f=M0&&document.activeElement&&M0.contains(document.activeElement)&&document.activeElement.dataset&&document.activeElement.dataset.k?{k:document.activeElement.dataset.k,v:document.activeElement.value,s:document.activeElement.selectionStart,t:document.activeElement.selectionEnd}:null;
