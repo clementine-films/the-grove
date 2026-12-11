@@ -2006,7 +2006,7 @@ Replaces the Plan tab's transit diagram (`mapSVG` + "Everyone's plan" timeline i
 
 **BUILD ORDER — CONFIRMED by her Dec 11, 9:07 AM** (replaces the Dec 8 proposed order of the Coming tools; Distant Location stays closed, Music Cue Sheets is a Clearances & Releases tab):
 1. Production Timeline + Production Slate (most later tools send dates into it; she plans five productions by hand now).
-2. Storyboard + the three split views (spring films are in prep; boards come before the shot list).
+2. Storyboard + the three split views (spring films are in prep; boards come before the shot list) + the Shot Plot link (Part 5) + Shot Plot diagram capture for the Lighting Plan (added Dec 11, 9:50 AM; see below).
 3. Wrap. 4. Post Schedule.
 5. Clearances & Releases: Music tab + Placements tab, built together (Credits reads both).
 6. Credits. 7. Rights & Chain of Title. 8. Delivery Checklist (picks up placement proof stills then). 9. Festival Plan.
@@ -2050,5 +2050,13 @@ Each still follows the working rules: mock first only where a screen has open de
 - **She marks scenes "Open to placement" herself;** accepted Script Desk brand flags also show as suggestions. Both feed the pitch sheet.
 - Feeds: Production & Set Needs (loans = Borrowed with return date; gifts end in Wrap as Kept); Budget & Books via Incoming (fee = income for the financing plan, in-kind = cost avoided; never automatic); Credits (wording as a suggestion she and the director accept); Delivery (proof stills, brand as recipient; wired when Delivery is built); Production Timeline (outreach start counted back from the shoot, approvals, payment and return dates).
 - Prints: Pitch sheet (logline, tone, audience, shoot and release dates, open scenes) and Obligations sheet (promises per scene for props, wardrobe, 1st AD).
+
+### Shot Plot diagram capture for the Lighting Plan — AGREED Dec 11 (9:46–9:50 AM), part of step 2
+- Needs the Shot Plot link (Part 5, agreed, never built) — build it in step 2.
+- **Shot Plot change (shot-plot repo):** each setup saves a picture of its PLAN DIAGRAM (the printed overhead diagram, legible at print size) whenever the setup is saved. **Plan diagram only** — no mock-up frame.
+- **The Grove:** the Light ID image slot (Notes strip, `SEQ.key[L].img`) gets **From Shot Plot** next to Upload: picker of the linked plots by scene → setup with thumbnails; never automatic. The per-shot Diagram slot (`shot.dia`) gets the same option. The Grove stores its own copy (uploads size rules) so teammates without Shot Plot access see it; prints in the Lighting Plan print.
+- **Redrawn in Shot Plot:** the new picture WAITS as an Accept · Deny · Ignore · Review Shot Plot card (same pattern as other Shot Plot changes; nothing marked after a decision).
+- **Build in Shot Plot** on a Light ID with no diagram: opens Shot Plot with a new setup pre-filled (scene, Light ID letter, its shots, fixture rows); saving there sends the diagram back to that Light ID.
+- Picking a diagram never changes the Lighting Plan's fixture rows (rows come only from the Shot Plot import).
 
 - NEXT: build step 1 of the order above (Production Timeline + Slate) when she says go; mock first only screens with open design questions.
