@@ -9,9 +9,9 @@ export default async (page,ok,shot,errs)=>{
     const t=await page.locator(dst).boundingBox();await page.mouse.move(t.x+Math.min(60,t.width/2),t.y+t.height/2,{steps:12});await w(200);await page.mouse.up();await w(900)};
   // ================= Storyboard | Shot List
   await ev(()=>GroveShell.tool('sb','Storyboard'));await w(2500);
-  await click('.sb-h1 .spl-b');ok('menu open',await ev(()=>/Storyboard \| Shot List/.test(document.querySelector('.spl-m').textContent)));
+  await click('.sb-h1 .spl-b');ok('menu open',await ev(()=>/Shot List/.test(document.querySelector('.spl-m').textContent)));
   await click('.sb-h1 .spl-b');ok('menu closed',await ev(()=>!document.querySelector('.spl-m')));
-  await click('.sb-h1 .spl-b');await click('.spl-m button:text-is("Storyboard | Shot List")');await w(800);
+  await click('.sb-h1 .spl-b');await click('.spl-m button:text-is("Shot List")');await w(800);
   ok('split open',await ev(()=>document.querySelectorAll('.spl-p').length===2&&!!document.querySelector('.spl-p[data-pg="Storyboard"] .sb-card')&&!!document.querySelector('.spl-p[data-pg="Shot List"] .sqt')));
   ok('split cards have pictures',await ev(()=>[...document.querySelectorAll('.spl-p .sb-card img')].some(i=>i.src)));
   await shot('30-split-sb');
@@ -46,8 +46,8 @@ export default async (page,ok,shot,errs)=>{
   await click('.spl-p[data-side="b"] button[title="Close this side"]');ok('closed the Shot List side',await ev(()=>!document.querySelector('.spl')&&page==='Storyboard'));
   // ================= Shot List | Script
   await ev(()=>GroveShell.tool('seq','Shot List'));await w(1500);
-  await click('.ph1 .spl-b');ok('Shot List pairs',await ev(()=>{const t=document.querySelector('.spl-m').textContent;return /Storyboard \| Shot List/.test(t)&&/Shot List \| Script/.test(t)&&/Shot List \| Lighting Plan/.test(t)&&/Shooting Order \| Shot List/.test(t)}));
-  await click('.spl-m button:text-is("Shot List | Script")');await w(800);ok('script side',await ev(()=>!!document.querySelector('.spl-p[data-pg="Script"] .lnd')));
+  await click('.ph1 .spl-b');ok('Shot List pairs',await ev(()=>{const t=document.querySelector('.spl-m').textContent;return ['Storyboard','Script','Lighting Plan','Shooting Order','Schedule'].every(x=>[...document.querySelectorAll('.spl-m button')].some(b=>b.textContent===x))}));
+  await click('.spl-m button:text-is("Script")');await w(800);ok('script side',await ev(()=>!!document.querySelector('.spl-p[data-pg="Script"] .lnd')));
   await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp14A"] td',1);await w(600);
   ok('script follows the shot (Sc 14)',await ev(()=>document.querySelector('.spl-p[data-pg="Script"] .spl-sbar select').value==='14'));
   const L0=await ev(()=>(SEQ.shots.smp14A.ln||[]).length);
@@ -64,8 +64,8 @@ export default async (page,ok,shot,errs)=>{
   await click('.spl-p[data-side="b"] button[title="Close this side"]');
   // ================= Shooting Order | Call Sheets
   await ev(()=>{page='Day Shooting Order';render()});await w(1200);
-  await click('.ph1 .spl-b');ok('Shooting Order pairs',await ev(()=>/Shooting Order \| Call Sheets/.test(document.querySelector('.spl-m').textContent)));
-  await click('.spl-m button:text-is("Shooting Order | Call Sheets")');await w(1500);
+  await click('.ph1 .spl-b');ok('Shooting Order pairs',await ev(()=>[...document.querySelectorAll('.spl-m button')].some(b=>b.textContent==='Call Sheets')));
+  await click('.spl-m button:text-is("Call Sheets")');await w(1500);
   ok('call sheet side',await ev(()=>!!document.querySelector('.spl-p[data-pg="Days"] .cs-top h1')));
   const dayOf=()=>ev(()=>({s:seqDay,c:+(document.querySelector('.spl-p[data-pg="Days"] .cs-top h1').textContent.match(/Day (\d+)/)||[])[1]}));
   await page.locator('.spl-p[data-pg="Day Shooting Order"] select.btn').first().selectOption('4');await w(1200);let d=await dayOf();ok(`call sheet follows the day (${d.s}/${d.c})`,d.s===4&&d.c===4);
@@ -75,7 +75,7 @@ export default async (page,ok,shot,errs)=>{
   await reload();ok('refresh keeps it',await ev(()=>!!document.querySelector('.spl-p[data-pg="Days"]')&&!!document.querySelector('.spl-p[data-pg="Day Shooting Order"]')));
   await click('.spl-p[data-side="b"] button[title="Close this side"]');ok('closed',await ev(()=>!document.querySelector('.spl')));
   // the three earlier pairs still open
-  await ev(()=>GroveShell.tool('seq','Shot List'));await w(1200);await click('.ph1 .spl-b');await click('.spl-m button:text-is("Shot List | Lighting Plan")');await w(800);
+  await ev(()=>GroveShell.tool('seq','Shot List'));await w(1200);await click('.ph1 .spl-b');await click('.spl-m button:text-is("Lighting Plan")');await w(800);
   ok('Shot List | Lighting Plan still works',await ev(()=>!!document.querySelector('.spl-p[data-pg="Lighting Plan"]')));
   await click('.spl-p[data-side="b"] button[title="Close this side"]');
   console.log('PAGE ERRORS:',errs.length?errs.slice(0,8).join('\n'):'none');
