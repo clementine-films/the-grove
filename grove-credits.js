@@ -114,7 +114,7 @@
     const cat=rows.filter(x=>dep(x.r)==='CATERING & CRAFTY');if(cat.length){line('crawl','h',{x:dlab('CATERING & CRAFTY')});cat.forEach(x=>line('crawl','p',{r:longRole(x.r.title),who:[{pid:x.p.id}],d:'CATERING & CRAFTY'}))}
     line('crawl','thx',{});
     const pl=(doc().places||[]).filter(x=>x.city||x.state);if(pl.length)line('crawl','t',{x:'Filmed on location in '+pl.map(x=>[x.city,x.state].filter(Boolean).join(', ')).join(' and ')});
-    const owner=co||by('Produced by').map(credName).join(', ');line('crawl','t',{x:`© ${new Date().getFullYear()}${owner?' '+owner:''}. All rights reserved.`});
+    line('crawl','t',{x:cpLine(co,by),cp:1});
     line('crawl','t',{x:'The characters and events depicted in this film are fictitious. Any similarity to actual persons, living or dead, is purely coincidental.'});
     return L}
 
@@ -164,6 +164,7 @@
     if(h)for(const r of h.all('nd')){const d=r.d||{};if(d.src!=='borrow'||!T(d.from)||d.cut)continue;const k='nd:'+T(d.from).toLowerCase();if(out.some(z=>z.key===k))continue;out.push({key:k,from:'Borrowed',who:T(d.from),w:'Thanks',met:any(T(d.from)),add:{k:'th',x:T(d.from)}})}
     for(const p of music())if(T(p.lw))out.push({key:'mu:'+p.n,from:'Music license',who:p.n,w:'Credit lines as licensed',met:hasM,add:{k:'m'}});
     try{const f=h&&h.sens('bbf');for(const s of (f&&f.src)||[]){if(!T(s.name)||!['GRANT','SPONSOR','INVESTOR','IN-KIND'].includes(s.kind))continue;const w=`Made with support from ${T(s.name)}`;out.push({key:'fin:'+s.id,from:'Financing Plan',who:T(s.name),w:`“${w}”`,met:any(T(s.name)),add:{k:'t',x:w}})}}catch(x){}
+    try{for(const s of (window.GroveRights?GroveRights.basedOn():[]))out.push({key:'rt:'+s.id,from:'Rights · Based on',who:s.who,w:`“${s.w}”`,met:txt.some(t=>close(t,s.w)),add:{k:'t',x:s.w}})}catch(x){}
     let ag=settings().agreement||'';try{if(!ag){const b=h.sens('bb');if(b&&b.setup&&b.setup.ag)ag=b.setup.ag}}catch(x){}
     if(ag==='SPA')out.push({key:'union:spa',from:'SAG-AFTRA Short Project',who:'SAG-AFTRA',w:'“Special thanks to SAG-AFTRA.” + logo',met:any('SAG-AFTRA'),add:{k:'t',x:'Special thanks to SAG-AFTRA.'}});
     for(const q of o.req)if(T(q.w))out.push({key:'req:'+q.id,from:'Your requirement',who:T(q.who)||'',w:`${q.place?q.place+': ':''}“${T(q.w)}”`,met:txt.some(t=>close(t,q.w)),add:{k:'req',id:q.id},req:q});
@@ -171,16 +172,22 @@
   function logos(o){const L=o.req.filter(q=>q.logo&&T(q.w)).map(q=>({key:'req:'+q.id,n:T(q.lg)||T(q.who)||T(q.w)}));let ag=settings().agreement||'';try{if(!ag){const b=H().sens('bb');if(b&&b.setup&&b.setup.ag)ag=b.setup.ag}}catch(x){}
     if(ag==='SPA')L.unshift({key:'union:spa',n:'SAG-AFTRA logo'});return L.map(x=>Object.assign(x,o.lg[x.key]||{}))}
 
+  // the © line reads the Rights owner and the year of the first public screening (the current year until then). It follows
+  // them until she retypes it (agreed Dec 12, 1:45 PM).
+  function cpLine(co,by){let ow='';try{ow=window.GroveRights?T(GroveRights.owner().n):''}catch(x){}let y=null;try{y=window.GroveRights?GroveRights.firstYear():null}catch(x){}
+    const owner=ow||co||(by?by('Produced by').map(credName).join(', '):'');return `© ${y||new Date().getFullYear()}${owner?' '+owner:''}. All rights reserved.`}
+  const isCp=l=>l.k==='t'&&!l.cpx&&(l.cp||/^© \d{4}\b.*All rights reserved\.$/.test(T(l.x)));
+  const lx=l=>isCp(l)?cpLine(T(settings().company)):T(l.x);
   // ---------- the list as it reads (what Preview, prints and exports use)
   function model(o,P){o=o||rec();P=P||pmap();const live=l=>l.k!=='p'||!(l.who||[]).length||(l.who||[]).some(w=>!w.pid||P.has(w.pid));
     const one=l=>{if(l.k==='title')return {k:'title',x:T(l.x)||title()};if(l.k==='p')return {k:'p',r:T(l.r),n:(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).filter(Boolean)};
-      if(l.k==='m')return {k:'m',L:musicLines()};if(l.k==='thx')return {k:'thx',L:thanks(o).map(x=>x.x)};return {k:l.k,x:T(l.x)}};
+      if(l.k==='m')return {k:'m',L:musicLines()};if(l.k==='thx')return {k:'thx',L:thanks(o).map(x=>x.x)};return {k:l.k,x:lx(l)}};
     const sec=s=>o.L.filter(l=>l.s===s&&live(l)).map(one).filter(x=>!(x.k==='p'&&!x.n.length&&!x.r)&&!(x.k==='m'&&!x.L.length)&&!(x.k==='thx'&&!x.L.length));
     return {open:sec('open'),end:sec('end'),crawl:sec('crawl')}}
   function thanks(o){const L=o.L.filter(l=>l.s==='th');return o.thOrd?L:L.slice().sort((x,y)=>T(x.x).localeCompare(T(y.x)))}
   const lineTxt=x=>x.k==='p'?`${x.r}\t${x.n.join(', ')}`:x.k==='m'?x.L.map(m=>[m.t,...m.l].join('\n')).join('\n\n'):x.k==='thx'?['Special Thanks',...x.L].join('\n'):x.k==='h'?x.x.toUpperCase():x.x;
   function snap(o,P){P=P||pmap();const out=[];for(const s of ['open','end','crawl','th'])o.L.filter(l=>l.s===s).forEach(l=>{let t='';
-      if(l.k==='p')t=`${T(l.r)} · ${(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).join(', ')}`;else if(l.k==='title')t='TITLE '+(T(l.x)||title());else if(l.k==='m')t='MUSIC';else if(l.k==='thx')t='THANKS';else t=T(l.x);
+      if(l.k==='p')t=`${T(l.r)} · ${(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).join(', ')}`;else if(l.k==='title')t='TITLE '+(T(l.x)||title());else if(l.k==='m')t='MUSIC';else if(l.k==='thx')t='THANKS';else t=lx(l);
       out.push({id:l.id,s,t})});return out}
   const SECN={open:'Opening titles',end:'End cards',crawl:'Crawl',th:'Thanks'};
   function vstate(o,P){const V=o.v;const last=V[V.length-1];const signed=last&&last.P&&last.D;const cur=snap(o,P);
@@ -214,7 +221,7 @@
     const edge=`<td class="cr-e${bad}" ${f.length?`onclick="GroveCredits.why('${l.id}')"`:''}></td>`;let r='';
     if(l.k==='title')r=`<tr class="cr-r cr-ti" data-id="${l.id}">${edge}${h}<td colspan="2"><span class="cr-tt">Title</span><input class="cr-in tt" ${dis} aria-label="Title card" value="${e(T(l.x)||title())}" onchange="GroveCredits.text('${l.id}',this.value)">${tg}</td>${x}</tr>`;
     else if(l.k==='h')r=`<tr class="cr-r cr-hd" data-id="${l.id}">${edge}${h}<td colspan="2"><input class="cr-in hh" ${dis} aria-label="Heading" value="${e(l.x||'')}" placeholder="Heading" onchange="GroveCredits.text('${l.id}',this.value)">${tg}</td>${x}</tr>`;
-    else if(l.k==='t')r=`<tr class="cr-r" data-id="${l.id}">${edge}${h}<td colspan="2"><input class="cr-in" ${dis} aria-label="Line of text" value="${e(l.x||'')}" placeholder="Line of text" onchange="GroveCredits.text('${l.id}',this.value)">${tg}</td>${x}</tr>`;
+    else if(l.k==='t')r=`<tr class="cr-r" data-id="${l.id}">${edge}${h}<td colspan="2"><input class="cr-in" ${dis} aria-label="Line of text" value="${e(lx(l)||'')}" placeholder="Line of text" onchange="GroveCredits.text('${l.id}',this.value)">${tg}</td>${x}</tr>`;
     else if(l.k==='m'){const M=musicLines();r=`<tr class="cr-r cr-mu" data-id="${l.id}">${edge}${h}<td colspan="2"><div class="cr-ml"><span class="cr-tt d">Music</span>${M.length?M.map(m=>`<div><b>${e(m.t)}</b>${m.l.map(z=>`<span>${e(z)}</span>`).join('')}</div>`).join(''):'<div>No licensed songs in the cut</div>'}<button type="button" class="cr-a" onclick="GroveShell.tool('clear','Music')">Open in Music</button>${tg}</div></td><td></td></tr>`}
     else if(l.k==='thx'){const L=thanks(o);r=`<tr class="cr-r cr-mu" data-id="${l.id}">${edge}${h}<td colspan="2"><span class="cr-tt d">Thanks</span>${L.length?e(L.map(z=>T(z.x)).join(' · ')):'Nobody yet'}${tg}</td><td></td></tr>`}
     else{const W=(l.who||[]).map((w,i)=>({w,i})).filter(z=>!z.w.pid||P.has(z.w.pid));
@@ -491,7 +498,7 @@
       if(w.pid){const p=P.get(w.pid);if(v===credName(p)&&!T(w.n))return false;if(p&&(v===T(p.credit)||(!T(p.credit)&&v===baseName(p)))){delete w.n;delete w.fv}else{w.n=v;w.fv=T(p&&p.credit)}}
       else{const q=people().find(x=>credName(x).toLowerCase()===v.toLowerCase());if(q&&!l.who.some(z=>z.pid===q.id)){l.who[i]={pid:q.id};o.nc=o.nc.filter(x=>x!==q.id)}else w.n=v}})},
     role(id,v){mut(o=>{const l=o.L.find(x=>x.id===id);if(!l)return false;l.r=T(v)})},
-    text(id,v){mut(o=>{const l=o.L.find(x=>x.id===id);if(!l)return false;l.x=T(v)})},
+    text(id,v){mut(o=>{const l=o.L.find(x=>x.id===id);if(!l)return false;if(isCp(l)&&T(v)!==lx(l)){delete l.cp;l.cpx=1}l.x=T(v)})},
     del(id,b){const o0=rec();const l=o0.L.find(x=>x.id===id);if(!l)return;const person=l.k==='p'&&(l.who||[]).some(w=>w.pid);if(!person&&!conf(b))return;
       mut(o=>{const i=o.L.findIndex(x=>x.id===id);if(i<0)return false;const ln=o.L[i];o.L.splice(i,1);(ln.who||[]).forEach(w=>{if(w.pid&&!o.L.some(x=>(x.who||[]).some(z=>z.pid===w.pid))&&!o.nc.includes(w.pid))o.nc.push(w.pid)})})},
     restore(pid){mut(o=>{o.nc=o.nc.filter(x=>x!==pid)});ncOpen=false},

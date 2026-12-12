@@ -240,5 +240,5 @@
 
   function save(bytes,name){const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=String(name||'form').replace(/[\\/:*?"<>|]+/g,' ')+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
   function show(bytes,type){const url=URL.createObjectURL(new Blob([bytes],{type:type||'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}
-  window.GroveForms={docPdf,make,prodLines,prodRole,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
+  window.GroveForms={fonts,docPdf,make,prodLines,prodRole,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
 })();

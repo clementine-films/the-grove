@@ -1,0 +1,433 @@
+/* The Grove · Development + Post-Production · Rights & Chain of Title
+   (agreed with Arsh Dec 8, 7:28 PM; plan answers Dec 12, 1:45 PM; mock design/rights answered 1:50 PM).
+   Shows, link by link, how every piece of the film reaches its owner on signed paper, and where a link is missing.
+   The Grove tracks papers; it never writes or judges them (not legal advice).
+   Pages: Owner & Sources · Chain · Registrations · Print.
+   Signed files are kept ONCE, where they already live: releases, deal memos, location agreements and music licenses stay
+   in Clearances & Releases (and Locations) and the Chain opens them there. Only papers with no home elsewhere (source
+   papers, writer papers, marketing papers, title search report, registration certificates) are uploaded here.
+   Crew, composer and editor on her NYU films are covered by their agreement as NYU students: nothing is added or flagged
+   for them. "Papers by role" (none ticked) makes a ticked role's people sign a paper made with "Your own form" in
+   Clearances & Releases (Releases › Rights Papers), and only those count in the Chain.
+   Gaps (her answer): unsigned cast releases, clearances at To do / Planned; background is covered on a day whose crowd
+   notice is Posted; Not cleared counts only while the item is still in the cut. The "Cleared for" line always shows,
+   from the narrowest "Where it can show" on what is cleared, with the open count.
+   Records (area rights):
+     rts   {own:{k:'auto'|'p'|'n'|'c', pid, n}, st:'Original'|'Based on', src:[{id,kind,what,holder,paper,signed,exp,lim,cr}],
+            wr:[{id,n,dr,pt}] (empty = the owner wrote it), roles:{role:1}, mk:[{id,n,what}], ts:{by,date,res},
+            reg:[{id,k:'reg'|'rec',org,what,no,date,exp}], fy:'YYYY-MM-DD' (first public screening)}
+     rtx~<key>  an uploaded paper {u, n, at}: s<src id>, w<writer id>, m<marketing id>, ts, r<registration id>
+     sens rtm~<id> (money)  {fee, acct, bud, den}: option payments (account 1200) and registration fees → Budget Incoming */
+(function(){
+  'use strict';
+  const H=()=>window.GroveBoard&&GroveBoard.handle();
+  const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const a=v=>e(JSON.stringify(v));
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const p2=n=>String(n).padStart(2,'0');
+  const isoD=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+  const today=()=>isoD(new Date());
+  const D0=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+  const md=s=>{const d=D0(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''};
+  const T=s=>String(s||'').replace(/\s+/g,' ').trim();
+  const money=n=>(+n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isNaN(n)?null:Math.round(n*100)/100};
+  const ON=()=>typeof PROD!=='undefined'&&!!PROD&&!!window.GroveBoard&&GroveBoard.tool()==='rights';
+  const lvl=()=>{const h=H();return h?h.level('rights'):'n'};
+  const canEdit=()=>['e','o'].includes(lvl());
+  const seeMoney=()=>{const h=H();return !!h&&!!h.sensCan&&h.sensCan('money','v')};
+  const editMoney=()=>{const h=H();return !!h&&!!h.sensCan&&h.sensCan('money','e')};
+  const safe=(f,d)=>{try{const v=f();return v===undefined?d:v}catch(x){return d}};
+  const doc=()=>(H()&&H().doc)||{};
+  const settings=()=>doc().settings||{};
+  const title=()=>doc().title||(typeof PROD!=='undefined'&&PROD&&PROD.title)||'Untitled';
+  const fname=l=>typeof groveFile==='function'?groveFile(l):(title()+'_'+l);
+  // a remove asks once more; the second click counts even if the page redrew in between (the ask is kept by the button's action)
+  let sure=null;
+  function conf(b){if(!b)return true;const k=b.getAttribute('onclick');if(sure&&sure.k===k&&Date.now()-sure.at<5000){sure=null;return true}sure={k,at:Date.now()};document.querySelectorAll('.rt [data-sure]').forEach(x=>{delete x.dataset.sure;x.textContent=x.dataset.txt||x.textContent});b.dataset.txt=b.textContent;b.dataset.sure='1';b.textContent=b.classList.contains('rt-x')?'Remove?':'Remove? Click again';return false}
+  function sureMark(){if(!sure||Date.now()-sure.at>=5000)return;const b=[...main.querySelectorAll('button[onclick]')].find(x=>x.getAttribute('onclick')===sure.k);if(b){b.dataset.txt=b.textContent;b.dataset.sure='1';b.textContent=b.classList.contains('rt-x')?'Remove?':'Remove? Click again'}}
+
+  // ---------- record
+  const BLANK=()=>({own:{k:'auto'},st:'Original',src:[],wr:[],roles:{},mk:[],ts:{},reg:[],fy:''});
+  function rec(h){h=h||H();const r=h&&h.get('rts');return Object.assign(BLANK(),r&&r.d?clone(r.d):{})}
+  function put(o){const h=H();if(!h||!canEdit())return false;return h.put('rts',{t:'rts',ar:'rights',w:['rights'],d:o})}
+  let soonT=0;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(()=>{if(ON())render()},0)};
+  function mut(fn,quiet){if(!canEdit()){toast('You can view Rights, not change it');return}const o=rec();if(fn(o)===false)return;put(o);if(!quiet)soon()}
+  const fileRec=k=>{const h=H();const r=h&&h.get('rtx~'+k);return r&&r.d&&r.d.u?r.d:null};
+  const mny=id=>{const h=H();return Object.assign({},(h&&h.sens&&h.sens('rtm~'+id))||{})};
+
+  // ---------- people
+  const GP=()=>window.GrovePeople;
+  const people=()=>safe(()=>GP().all(),[]);
+  const nameOf=p=>p?safe(()=>GP().nameOf(p),p.name||'')||p.name||'':'';
+  const titles=p=>(p.roles||[]).map(r=>T(r.title)).filter(Boolean);
+  const director=()=>people().find(p=>p.kind==='crew'&&titles(p).some(t=>/^director$/i.test(t)))||null;
+  // the owner: the production's Director by default (her films), or a person or company she picks
+  function owner(o){o=o||rec();const w=o.own||{k:'auto'};
+    if(w.k==='p'){const p=people().find(x=>x.id===w.pid);if(p)return {n:nameOf(p),role:titles(p)[0]||'',k:'p',pid:p.id}}
+    if((w.k==='n'||w.k==='c')&&T(w.n))return {n:T(w.n),role:w.k==='c'?'Company':'',k:w.k};
+    const d=director();return d?{n:nameOf(d),role:'Director',k:'auto',pid:d.id}:{n:'',role:'Director',k:'auto'}}
+  const same=(x,y)=>T(x).toLowerCase()===T(y).toLowerCase()&&!!T(x);
+  const draft=()=>{const sd=(typeof PROD!=='undefined'&&PROD&&PROD.sd)||settings().sd||null;return sd?T(sd.draft||''):''};
+  const writers=o=>{const ow=owner(o);return o.wr.length?o.wr:[{id:'own',n:ow.n,dr:'',pt:'',auto:true}]};
+  const PT=[['cert','Certificate of authorship'],['collab','Collaboration agreement'],['assign','Assignment']];
+  const ptName=k=>(PT.find(x=>x[0]===k)||PT[0])[1];
+  const ROLES0=['Producer','Co-producer','Director','1st AD','DP','Production Designer','Editor','Composer','Storyboard Artist','Sound Designer','Colorist'];
+  const roleList=()=>{const s=new Set(ROLES0);people().filter(p=>p.kind==='crew').forEach(p=>titles(p).forEach(t=>s.add(t)));return [...s]};
+
+  // ---------- the chain, worked out from what the tools already hold
+  const WH=['Festivals only','Festivals and online','All media'];
+  const TAG={ok:['Signed','s3'],sent:['Sent','s2'],ns:['Not sent','s1'],cl:['Cleared','s3'],pl:['Planned','s2'],todo:['To do','s1'],no:['Not cleared','s1'],none:['No paper needed','s3'],post:['Notice posted','s3'],up:['Paper uploaded','s3'],miss:['No paper yet','s1'],over:['Option ended','s1']};
+  const CTAG=['todo','pl','cl','no'];
+  const relTag=st=>st>=3?'ok':st===2?'sent':'ns';
+  function firstShoot(){return safe(()=>GroveTL.ctxOf(H()).T,'')||''}
+  const lockIso=()=>safe(()=>GrovePost.lockIso(H()),'')||'';
+  function model(o){o=o||rec();const ow=owner(o);const links=[];
+    const L=(k,name,rows,cnt)=>{links.push({k,name,rows,cnt:cnt||''})};
+    // 1 · sources
+    if(o.st!=='Based on'||!o.src.length)L('src','Sources',[{w:'Original story',d:ow.n||'The owner',tag:'none'}],'Original');
+    else{const fs=firstShoot(),lk=lockIso(),t=today();
+      L('src','Sources',o.src.map(s=>{const f=fileRec('s'+s.id);let gap='',tag=f||s.signed?'ok':'miss';
+        if(s.exp&&s.exp<t){tag='over';gap=`The ${(s.paper||'option').toLowerCase()} ended ${md(s.exp)}`}
+        else if(!f&&!s.signed)gap=`${s.paper||'The paper'} for ${T(s.what)||'this source'} isn’t signed yet`;
+        else if(s.exp&&((fs&&s.exp<fs)||(lk&&s.exp<lk)))gap=`The ${(s.paper||'option').toLowerCase()} ends ${md(s.exp)}, before ${fs&&s.exp<fs?'the first shoot day':'picture lock'}`;
+        return {w:T(s.what)||'Source',d:[s.kind,s.holder,s.paper].filter(Boolean).join(' · '),tag,gap,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'s'+s.id}}),`${o.src.length} source${o.src.length===1?'':'s'}`)}
+    // 2 · script
+    {const W=writers(o);const rows=W.map(w=>{const own=w.auto||same(w.n,ow.n);const f=fileRec('w'+w.id);
+        return {w:'Written by',d:`${T(w.n)||'Writer'}${own?' · the owner':''}${T(w.dr)?' · '+T(w.dr):draft()?' · '+draft():''}`,tag:own?'none':f?'up':'miss',gap:own||f?'':`${ptName(w.pt)} from ${T(w.n)||'this writer'} isn’t uploaded`,home:own?'':'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'w'+w.id}});
+      const ownOnly=W.every(w=>w.auto||same(w.n,ow.n));L('script','Script',rows,ownOnly&&W.length===1?'1 writer · the owner':`${W.length} writer${W.length===1?'':'s'}`)}
+    // 3 · cast (releases, day players, background)
+    const R=safe(()=>GroveClear.rows(),[])||[];const posted=d=>safe(()=>GroveClear.posted(d),false);
+    {const C=R.filter(r=>['Cast','Day Players','Background'].includes(r.g)&&!r.nn);
+      const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));let tag=relTag(st),gap='';
+        if(st<3&&r.g==='Background'&&(r.days||[]).length&&(r.days||[]).every(posted))tag='post';
+        else if(st<3)gap=st===2?`Sent${r.on?' '+md(r.on):''} · not signed back`:'Release not sent';
+        const who=r.g==='Background'?(r.n||'Background'):r.n;const fn=r.g==='Background'?'':safe(()=>GroveClear.formName(r),'');const tc=x=>String(x||'').toLowerCase().replace(/(^|[\s\-'(])([a-z])/g,(m,b,c)=>b+c.toUpperCase());
+        return {w:r.g==='Cast'?(tc(r.as)||'Cast'):r.g==='Day Players'?`Day player · ${tc(r.as)}`:`Background${(r.days||[]).length?' · Day '+(r.days||[]).join(', '):''}`,d:`${who}${fn?' · '+fn:''}`,tag,gap,home:r.id?'Releases':'',go:r.id?`GroveClear.open('Releases',${a(r.id)})`:"GroveShell.tool('clear','Releases')"}});
+      const sg=rows.filter(x=>!x.gap).length;if(rows.length)L('cast','Cast',rows,`${sg} of ${rows.length} covered`)}
+    // 4 · contributors: only the roles she ticked
+    {const C=R.filter(r=>r.g==='Rights Papers'&&!r.nn);if(Object.keys(o.roles||{}).length){const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.as||'Contributor',d:`${r.n} · ${safe(()=>GroveClear.formName(r),'')||'Rights paper'}`,tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Rights paper not sent'):'',home:'Releases',go:`GroveClear.open('Releases',${a(r.id)})`}});
+      L('contrib','Contributors',rows.length?rows:[{w:'Papers by role',d:Object.keys(o.roles).join(', ')+' · nobody in People yet',tag:'none'}],rows.length?`${rows.filter(x=>!x.gap).length} of ${rows.length} signed`:'')}}
+    // 5 · music  ·  6 · on screen
+    const I=safe(()=>GroveClear.items(),[])||[];const lims=[];
+    {const M=I.filter(c=>c.kind==='Music'&&!c.nn);const rows=[];
+      for(const c of M){const src=c.srcK;
+        if(src==='Original score'||src==='Public domain'){rows.push({w:c.n||'Music',d:src+(c.by?' · '+c.by:''),tag:'none',home:'Music',go:`GroveClear.open('Music',${a(c.id)})`});continue}
+        const one=(lab,st,holder,where,file)=>{let tag=CTAG[st-1],gap='';if(st<3)gap=`${st===2?'Planned':'To do'} · no signed ${lab?lab.toLowerCase()+' ':''}license yet`;else if(st===4&&c.cut)gap='Not cleared and still in the cut';if(st===3&&where)lims.push({w:where,n:c.n+(lab?' · '+lab:'')});
+          return {w:(c.n||'Music')+(lab?' · '+lab:''),d:[holder,src==='Library'?'Library':'',st===3&&where?where:''].filter(Boolean).join(' · ')||src||'License',tag,gap,home:'Clearances',go:`GroveClear.open('Clearances',${a(c.id)})`,file}};
+        if(c.lic){rows.push(one('Sync',c.st1,c.holder,c.where,c.file));rows.push(one('Master',c.st2,(c.m2||{}).holder||c.side2||'',(c.m2||{}).where,c.mfile))}
+        else rows.push(one('',c.st1,c.holder,c.where,c.file))}
+      if(rows.length)L('music','Music',rows,`${M.length} piece${M.length===1?'':'s'}${rows.filter(x=>x.gap).length?' · '+rows.filter(x=>x.gap).length+' open':''}`)}
+    {const C=I.filter(c=>c.kind!=='Music'&&!c.nn);const rows=C.map(c=>{const st=c.st1;let gap='';if(st<3)gap=`${st===2?'Planned':'To do'} · ${['License','Permission'].includes(c.plan)?'permission not in hand':'not done yet'}`;else if(st===4&&c.cut)gap='Not cleared and still in the cut';
+        if(st===3&&['License','Permission'].includes(c.plan)&&c.where)lims.push({w:c.where,n:c.n});
+        return {w:c.n||'Item',d:[c.kind,c.plan,st===3&&c.where?c.where:''].filter(Boolean).join(' · '),tag:CTAG[st-1],gap,home:'Clearances',go:`GroveClear.open('Clearances',${a(c.id)})`}});
+      if(rows.length)L('screen','On screen',rows,`${C.length} item${C.length===1?'':'s'}${rows.filter(x=>x.gap).length?' · '+rows.filter(x=>x.gap).length+' open':''}`)}
+    // 7 · locations
+    {const C=R.filter(r=>r.g==='Locations'&&!r.nn);const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.n,d:'Location agreement',tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Agreement not sent'):'',home:'Locations',go:"GroveShell.tool('loc','Shooting Locations')"}});
+      if(rows.length)L('locs','Locations',rows,`${rows.filter(x=>!x.gap).length} of ${rows.length} signed`)}
+    // 8 · marketing (only when someone is listed)
+    if(o.mk.length)L('mk','Marketing',o.mk.map(m=>{const f=fileRec('m'+m.id);return {w:T(m.what)||'Marketing',d:T(m.n)||'Someone',tag:f?'up':'miss',gap:f?'':'No signed paper uploaded',home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'m'+m.id}}),`${o.mk.length}`);
+    links.forEach((l,i)=>{l.no=i+1;l.gaps=l.rows.filter(r=>r.gap).length});
+    const open=links.reduce((s,l)=>s+l.gaps,0);
+    lims.sort((x,y)=>WH.indexOf(x.w)-WH.indexOf(y.w));const lim=lims[0]&&lims[0].w!=='All media'?lims[0]:null;
+    return {links,open,owner:ow,cleared:lim?lim.w:'All media',lim}}
+  const clearedLine=M=>`Cleared for ${M.cleared.toLowerCase()}${M.open?` · ${M.open} item${M.open===1?'':'s'} open`:''}`;
+
+  // ---------- page
+  let rid=null,why=new Set(),fold={};
+  const btn=(l,on,o)=>`<button type="button" class="rt-btn${o&&o.or?' o':''}${o&&o.s?' s':''}" ${o&&o.dis?'disabled':''} ${o&&o.al?`aria-label="${e(o.al)}"`:''} onclick="${on}">${l}</button>`;
+  const tagH=k=>{const t=TAG[k]||TAG.none;return `<span class="rt-sc ${t[1]}">${t[0]}</span>`};
+  const top=(h1,right)=>`<div class="rt-top"><h1>${h1}</h1><div class="sp">${right||''}</div></div>`;
+  const grp=(key,t,cnt,body,dflt,cls)=>{const op=key in fold?fold[key]:dflt;return `<details class="rt-g${cls?' '+cls:''}" ${op?'open':''} ontoggle="GroveRights.fold(${a(key)},this.open)"><summary><span class="car">›</span><b>${t}</b><span class="cnt">${e(cnt)}</span></summary>${body}</details>`};
+  function chainHTML(){const o=rec();const M=model(o);
+    const cf=`<div class="rt-cf"><span class="rt-cfl">Cleared for</span><b>${e(M.cleared)}</b>${M.open?`<button type="button" class="rt-op" onclick="GroveRights.whyAll()">${M.open} item${M.open===1?'':'s'} open</button>`:'<span class="rt-ok">Nothing open</span>'}${M.lim?`<span class="rt-lim">Narrowest: <b>${e(M.lim.n)}</b></span>`:''}</div>`;
+    let h=top('Chain of Title',btn('Print','GroveRights.go(\'Print\')')+btn('Chain binder','GroveRights.binder()',{or:1}))+cf+'<div class="rt-ch">';
+    for(const l of M.links){const rows=l.rows.map((r,i)=>{const key=l.k+':'+i;const op=why.has(key)||why.has('*');
+        return `<tr class="rt-r"><td class="rt-e${r.gap?' bad':''}" ${r.gap?`onclick="GroveRights.why(${a(key)})" title="What’s missing"`:''}></td><td class="rt-w"><b>${e(r.w)}</b></td><td>${e(r.d)}</td><td class="rt-tg">${tagH(r.tag)}</td><td class="rt-h">${r.home?`<button type="button" class="rt-a" onclick="${e(r.go)}">${e(r.home)}</button>`:''}</td></tr>`+
+          (r.gap&&op?`<tr class="rt-why"><td colspan="5"><b>Missing link</b><span>${e(r.gap)}</span>${r.home?btn('Open in '+e(r.home),e(r.go),{s:1}):''}</td></tr>`:'')}).join('');
+      const body=`<table class="rt-t"><colgroup><col style="width:8px"><col style="width:26%"><col><col style="width:140px"><col style="width:110px"></colgroup><tbody>${rows}</tbody></table>`;
+      h+=`<div class="rt-lk"><span class="rt-n${l.gaps?' bad':''}">${l.no}</span>${grp('c:'+l.k,e(l.name),l.cnt,body,l.gaps>0)}</div>`}
+    h+=`<div class="rt-lk end"><span class="rt-n own">✓</span><div class="rt-own"><span>Owner</span><b>${e(M.owner.n||'No owner yet')}</b>${M.owner.role?`<em>${e(M.owner.role)}</em>`:''}${canEdit()?`<button type="button" class="rt-a" onclick="GroveRights.go('Owner &amp; Sources')">Change</button>`:''}</div></div></div>`;
+    return h}
+
+  // Owner & Sources
+  const inp=(al,v,on,o)=>`<input class="rt-in${o&&o.cls?' '+o.cls:''}" aria-label="${e(al)}" ${o&&o.type?`type="${o.type}"`:''} ${o&&o.ph?`placeholder="${e(o.ph)}"`:''} value="${e(v??'')}" ${canEdit()?'':'disabled'} onchange="${on}">`;
+  const sel=(al,v,opts,on)=>`<select class="rt-in" aria-label="${e(al)}" ${canEdit()?'':'disabled'} onchange="${on}">${opts.map(x=>{const [k,l]=Array.isArray(x)?x:[x,x];return `<option value="${e(k)}" ${k===v?'selected':''}>${e(l)}</option>`}).join('')}</select>`;
+  const fl=(l,c)=>`<label class="rt-f"><span>${l}</span>${c}</label>`;
+  function upCell(key,label){const f=fileRec(key);const ed=canEdit();
+    if(f)return `<span class="rt-file"><button type="button" class="rt-a" onclick="GroveRights.view(${a(key)})">${e(f.n||label||'Paper')}</button>${ed?`<button type="button" class="rt-x" aria-label="Remove the paper" onclick="GroveRights.unfile(${a(key)},this)">✕</button>`:''}</span>`;
+    return ed?btn('Upload signed',`GroveRights.upload(${a(key)})`,{s:1}):'<span>None</span>'}
+  function ownerHTML(){const o=rec(),ed=canEdit(),ow=owner(o);const w=o.own||{k:'auto'};const P=people().filter(p=>p.kind==='crew'&&nameOf(p));
+    const cur=w.k==='p'?'p:'+w.pid:w.k==='n'?'n':w.k==='c'?'c':'auto';const d=director();
+    const opts=[['auto',d?`${nameOf(d)} · Director`:'The Director (from People)'],...P.filter(p=>!d||p.id!==d.id).map(p=>['p:'+p.id,`${nameOf(p)}${titles(p)[0]?' · '+titles(p)[0]:''}`]),['n','Another person…'],['c','A company…']];
+    let h=top('Owner &amp; Sources')+`<div class="rt-card"><div class="rt-ck"><span>Owner</span><b>${e(ow.n||'No owner yet')}</b><em>${e(ow.k==='auto'?'Director · from People':ow.role||'')}</em></div><div class="rt-ca">${sel('Owner',cur,opts,'GroveRights.setOwner(this.value)')}${w.k==='n'||w.k==='c'?inp(w.k==='c'?'Company':'Name',w.n||'','GroveRights.ownName(this.value)',{ph:w.k==='c'?'Company name':'Full name'}):''}</div></div>`;
+    // sources
+    const sb=o.st==='Based on'?`<table class="rt-t rt-ed"><colgroup><col style="width:8px"><col><col style="width:16%"><col style="width:16%"><col style="width:13%"><col style="width:120px"><col style="width:120px"><col style="width:36px"></colgroup><thead><tr><th></th><th>What it’s based on</th><th>Kind</th><th>Rights holder</th><th>Paper</th><th>Signed</th><th>Ends</th><th></th></tr></thead><tbody>${o.src.map(s=>{const M=model(o);const r=(M.links.find(l=>l.k==='src')||{rows:[]}).rows.find(x=>x.key==='s'+s.id)||{};
+        return `<tr class="rt-r"><td class="rt-e${r.gap?' bad':''}"></td><td>${inp('Source',s.what,`GroveRights.sset('${s.id}','what',this.value)`,{ph:'Title or person'})}</td><td>${sel('Kind',s.kind||'',['','A book or story','An article','A real person’s life','An earlier script','Other'],`GroveRights.sset('${s.id}','kind',this.value)`)}</td><td>${inp('Rights holder',s.holder,`GroveRights.sset('${s.id}','holder',this.value)`)}</td><td>${sel('Paper',s.paper||'',['','Option','Purchase','Life rights','License','Other'],`GroveRights.sset('${s.id}','paper',this.value)`)}</td><td>${inp('Signed',s.signed,`GroveRights.sset('${s.id}','signed',this.value)`,{type:'date'})}</td><td>${inp('Ends',s.exp,`GroveRights.sset('${s.id}','exp',this.value)`,{type:'date'})}</td><td>${ed?`<button type="button" class="rt-x" aria-label="Remove source" onclick="GroveRights.sdel('${s.id}',this)">✕</button>`:''}</td></tr>
+          <tr class="rt-sub"><td></td><td colspan="7"><div class="rt-subw">${fl('Limits',inp('Limits',s.lim,`GroveRights.sset('${s.id}','lim',this.value)`,{ph:'e.g. one short film, festivals only'}))}${fl('Credit wording',inp('Credit wording',s.cr,`GroveRights.sset('${s.id}','cr',this.value)`,{ph:'Based on the story by…'}))}${seeMoney()?fl('Option payment',`<input class="rt-in" aria-label="Option payment" value="${num(mny(s.id).fee)==null?'':money(num(mny(s.id).fee))}" ${editMoney()?'':'disabled'} onchange="GroveRights.fee('${s.id}',this.value,'1200')">`):''}${fl('Signed paper',upCell('s'+s.id,'Paper'))}</div></td></tr>`}).join('')}${ed?`<tr><td></td><td colspan="7">${btn('+ Source','GroveRights.sadd()',{s:1})}</td></tr>`:''}</tbody></table>`:'';
+    h+=grp('o:src','Sources',o.st==='Based on'?`Based on · ${o.src.length}`:'Original',`<div class="rt-pad">${fl('Based on',sel('Based on',o.st,[['Original','Original (no source)'],['Based on','Based on something']],'GroveRights.setSt(this.value)'))}</div>${sb}`,o.st==='Based on');
+    // script
+    const W=writers(o);const M=model(o);const sr=(M.links.find(l=>l.k==='script')||{rows:[]}).rows;
+    h+=grp('o:wr','Script',`${W.length} writer${W.length===1?'':'s'}${sr.filter(r=>r.gap).length?' · '+sr.filter(r=>r.gap).length+' need'+(sr.filter(r=>r.gap).length===1?'s':'')+' a paper':''}`,
+      `<table class="rt-t rt-ed"><colgroup><col style="width:8px"><col style="width:24%"><col><col style="width:330px"><col style="width:36px"></colgroup><thead><tr><th></th><th>Writer</th><th>Drafts</th><th>Paper</th><th></th></tr></thead><tbody>${W.map((w,i)=>{const own=w.auto||same(w.n,owner(o).n);const r=sr[i]||{};
+        return `<tr class="rt-r"><td class="rt-e${r.gap?' bad':''}"></td><td>${w.auto?`<b>${e(w.n||'The owner')}</b>`:inp('Writer',w.n,`GroveRights.wset('${w.id}','n',this.value)`,{cls:'b'})}</td><td>${w.auto?`<span>${e(draft()||'Every draft')}</span>`:inp('Drafts',w.dr,`GroveRights.wset('${w.id}','dr',this.value)`,{ph:draft()||'Which drafts'})}</td><td>${own?tagH('none'):`<span class="rt-pp">${sel('Paper type',w.pt||'cert',PT,`GroveRights.wset('${w.id}','pt',this.value)`)}${upCell('w'+w.id,ptName(w.pt))}</span>`}</td><td>${ed&&!w.auto?`<button type="button" class="rt-x" aria-label="Remove writer" onclick="GroveRights.wdel('${w.id}',this)">✕</button>`:''}</td></tr>`}).join('')}
+      ${ed?`<tr><td></td><td colspan="4"><input class="rt-in add" aria-label="Add a writer" placeholder="+ Writer" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveRights.wadd(this.value)"></td></tr>`:''}</tbody></table>`,sr.some(r=>r.gap));
+    // papers by role
+    const RL=roleList();const nR=Object.keys(o.roles||{}).length;
+    h+=grp('o:roles','Papers by role',nR?Object.keys(o.roles).join(', '):'none',`<div class="rt-roles">${RL.map(r=>`<label class="rt-cb"><input type="checkbox" ${o.roles[r]?'checked':''} ${ed?'':'disabled'} onchange="GroveRights.role(${a(r)},this.checked)"> ${e(r)}</label>`).join('')}</div>${nR?`<div class="rt-pad"><button type="button" class="rt-a" onclick="GroveClear.open('Releases','')">Their papers are in Releases</button></div>`:''}`,false);
+    // marketing
+    h+=grp('o:mk','Marketing',o.mk.length?String(o.mk.length):'none',`<table class="rt-t rt-ed"><colgroup><col style="width:8px"><col style="width:30%"><col><col style="width:200px"><col style="width:36px"></colgroup><tbody>${o.mk.map(m=>{const f=fileRec('m'+m.id);return `<tr class="rt-r"><td class="rt-e${f?'':' bad'}"></td><td>${inp('Name',m.n,`GroveRights.mset('${m.id}','n',this.value)`,{cls:'b',ph:'Name'})}</td><td>${inp('Makes',m.what,`GroveRights.mset('${m.id}','what',this.value)`,{ph:'Poster, trailer, website…'})}</td><td>${upCell('m'+m.id)}</td><td>${ed?`<button type="button" class="rt-x" aria-label="Remove" onclick="GroveRights.mdel('${m.id}',this)">✕</button>`:''}</td></tr>`}).join('')}
+      ${ed?`<tr><td></td><td colspan="4"><input class="rt-in add" aria-label="Add a marketing person" placeholder="+ Person (poster, trailer, website…)" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveRights.madd(this.value)"></td></tr>`:''}</tbody></table>`,o.mk.length>0);
+    // title search
+    const ts=o.ts||{};
+    h+=grp('o:ts','Title search',ts.res||'',`<div class="rt-g4">${fl('Searched by',inp('Searched by',ts.by,"GroveRights.tset('by',this.value)"))}${fl('Date',inp('Title search date',ts.date,"GroveRights.tset('date',this.value)",{type:'date'}))}${fl('Result',sel('Result',ts.res||'',['','Clear','Similar titles found'],"GroveRights.tset('res',this.value)"))}${fl('Report',upCell('ts','Report'))}</div>`,!!(ts.res||ts.by));
+    // first screening (for the © line in Credits)
+    h+=grp('o:fy','First public screening',o.fy?md(o.fy):'',`<div class="rt-g4">${fl('Date',inp('First public screening',o.fy,'GroveRights.setFy(this.value)',{type:'date'}))}<div class="rt-note">Credits’ © line takes this year and the owner.</div></div>`,!!o.fy);
+    return h}
+
+  // Registrations
+  function regHTML(){const o=rec(),ed=canEdit(),mon=seeMoney(),em=editMoney();
+    const rows=o.reg.map(r=>`<tr class="rt-r"><td>${sel('Kind',r.k,[['reg','Registration'],['rec','Recorded document']],`GroveRights.rset('${r.id}','k',this.value)`)}</td><td>${sel('Where',r.org||'',['','Copyright Office','WGA East','WGA West','Other'],`GroveRights.rset('${r.id}','org',this.value)`)}</td><td>${inp('What',r.what,`GroveRights.rset('${r.id}','what',this.value)`,{ph:r.k==='rec'?'Document, parties':'Title · kind of work'})}</td><td>${inp('Number',r.no,`GroveRights.rset('${r.id}','no',this.value)`)}</td><td>${inp(r.k==='rec'?'Recorded on':'Date',r.date,`GroveRights.rset('${r.id}','date',this.value)`,{type:'date'})}</td><td>${inp('Expires',r.exp,`GroveRights.rset('${r.id}','exp',this.value)`,{type:'date'})}</td>${mon?`<td><input class="rt-in" aria-label="Fee" value="${num(mny(r.id).fee)==null?'':money(num(mny(r.id).fee))}" ${em?'':'disabled'} onchange="GroveRights.fee('${r.id}',this.value)"></td>`:''}<td>${upCell('r'+r.id,'Certificate')}</td><td>${ed?`<button type="button" class="rt-x" aria-label="Remove" onclick="GroveRights.rdel('${r.id}',this)">✕</button>`:''}</td></tr>`).join('');
+    const add=ed?`<div class="rt-add">${btn('+ Registration',"GroveRights.radd('reg')",{s:1})}${btn('+ Recorded document',"GroveRights.radd('rec')",{s:1})}</div>`:'';
+    const body=o.reg.length?`<div class="rt-ox"><table class="rt-t rt-ed" style="min-width:${mon?980:880}px"><colgroup><col style="width:140px"><col style="width:130px"><col><col style="width:120px"><col style="width:130px"><col style="width:130px">${mon?'<col style="width:100px">':''}<col style="width:150px"><col style="width:36px"></colgroup><thead><tr><th>Kind</th><th>Where</th><th>What</th><th>Number</th><th>Date</th><th>Expires</th>${mon?'<th>Fee</th>':''}<th>Certificate</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${add}`:`<div class="rt-empty">No registrations.</div>${add}`;
+    return top('Registrations')+grp('g:reg','Registrations',String(o.reg.length),body,true)}
+
+  // Print
+  function printHTML(){const row=(n,d,b)=>`<div class="rt-pi"><div><b>${n}</b><div class="rt-d">${d}</div></div><div class="rt-pb">${b}</div></div>`;
+    return top('Print')+`<div class="rt-card col">${row('Chain summary','One page: every link, its paper, what’s open, and what the film is cleared for',btn('PDF',"GroveRights.print('sum')"))}${row('Document index','Every paper in the chain, where it lives, and when it was signed',btn('PDF',"GroveRights.print('idx')"))}${row('Chain binder','The index plus every linked paper, ready to hand over. It also goes inside the Wrap Book ZIP.',btn('ZIP','GroveRights.binder()',{or:1}))}</div>`}
+
+  // ---------- documents
+  function index(o){o=o||rec();const M=model(o);const out=[];const h=H();
+    for(const l of M.links)for(const r of l.rows){if(r.tag==='none')continue;out.push({link:l.name,w:r.w,d:r.d,st:(TAG[r.tag]||TAG.none)[0],home:r.home||'',gap:!!r.gap})}
+    if(o.ts&&(o.ts.res||fileRec('ts')))out.push({link:'Title',w:'Title search',d:[o.ts.by,o.ts.date?md(o.ts.date):''].filter(Boolean).join(' · '),st:o.ts.res||'',home:'Owner & Sources',gap:false});
+    for(const r of o.reg)out.push({link:'Registrations',w:r.k==='rec'?'Recorded document':'Registration',d:[r.org,r.what,r.no].filter(Boolean).join(' · '),st:r.date?md(r.date):'',home:'Registrations',gap:false});
+    return {M,rows:out}}
+  const phd=t=>`<div class="prhd rtp-hd"><b>${e(title())}</b><span>${e(t)} · ${e(new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</span></div>`;
+  function summaryHTML(){const o=rec();const M=model(o);
+    return `<section class="prpage portrait rtp">${phd('Chain of Title')}<div class="rtp-o">Owner: <b>${e(M.owner.n||'—')}</b> · Cleared for: <b>${e(M.cleared)}</b>${M.open?` · <span class="rtp-bad">${M.open} open</span>`:''}</div>
+      <table class="rtp-t"><thead><tr><th>Link</th><th>Paper</th><th>Status</th></tr></thead><tbody>${M.links.map(l=>{const n={};l.rows.forEach(r=>{const t=(TAG[r.tag]||TAG.none)[0];n[t]=(n[t]||0)+1});return `<tr class="sqkeep"><td><b>${l.no} · ${e(l.name)}</b></td><td>${e(l.cnt||'')}</td><td class="${l.gaps?'rtp-bad':''}">${Object.entries(n).map(([k,v])=>`${v} ${k.toLowerCase()}`).join(' · ')}</td></tr>`}).join('')}<tr><td><b>Owner</b></td><td>${e(M.owner.n||'')}</td><td>${e(M.owner.role||'')}</td></tr></tbody></table>
+      ${M.open?`<h3 class="rtp-s">Open</h3><table class="rtp-t"><tbody>${M.links.flatMap(l=>l.rows.filter(r=>r.gap).map(r=>`<tr class="sqkeep"><td><b>${e(l.name)}</b></td><td>${e(r.w)}</td><td class="rtp-bad">${e(r.gap)}</td></tr>`)).join('')}</tbody></table>`:''}</section>`}
+  function indexHTML(){const I=index();
+    return `<section class="prpage portrait rtp">${phd('Document Index')}<table class="rtp-t"><thead><tr><th>Link</th><th>Paper</th><th>Who · what</th><th>Status</th><th>Where it lives</th></tr></thead><tbody>${I.rows.map(r=>`<tr class="sqkeep"><td>${e(r.link)}</td><td><b>${e(r.w)}</b></td><td>${e(r.d)}</td><td class="${r.gap?'rtp-bad':''}">${e(r.st)}</td><td>${e(r.home)}</td></tr>`).join('')||'<tr><td colspan="5">No papers yet</td></tr>'}</tbody></table></section>`}
+  function src(kind){return ()=>{const h=kind==='sum'?summaryHTML():kind==='idx'?indexHTML():summaryHTML()+indexHTML();const lbl=kind==='sum'?'Chain of Title':kind==='idx'?'Chain of Title Index':'Chain of Title';return {h,sel:[['rts',lbl]],opt:{bw:false,prep:''},file:fname(lbl)}}}
+
+  // ---------- the binder: the index as a PDF plus every linked paper, as its own files
+  function papers(o){o=o||rec();const out=[];const h=H();if(!h)return out;
+    const own=(key,grp,n)=>{const f=fileRec(key);if(f)out.push({grp,n,file:f.n||'',u:f.u})};
+    o.src.forEach(s=>own('s'+s.id,'1 Sources',T(s.what)||'Source'));
+    writers(o).forEach(w=>own('w'+w.id,'2 Script',T(w.n)||'Writer'));
+    const F=safe(()=>GroveClear.files(),[])||[];
+    const by=g=>F.filter(f=>f.grp===g);
+    by('rel').forEach(f=>out.push(Object.assign({},f,{grp:'3 Cast releases'})));
+    by('rp').forEach(f=>out.push(Object.assign({},f,{grp:'4 Contributors'})));
+    by('mus').forEach(f=>out.push(Object.assign({},f,{grp:'5 Music licenses'})));
+    by('clc').forEach(f=>out.push(Object.assign({},f,{grp:'6 On screen'})));
+    by('la').forEach(f=>out.push(Object.assign({},f,{grp:'7 Location agreements'})));
+    o.mk.forEach(m=>own('m'+m.id,'8 Marketing',T(m.n)||'Marketing'));
+    own('ts','9 Title search','Title search');
+    o.reg.forEach(r=>own('r'+r.id,'9 Registrations',[r.org,r.no].filter(Boolean).join(' ')||'Registration'));
+    return out}
+  async function indexPdf(){const L=await GroveForms.lib();const D=await L.PDFDocument.create();let F=null;try{F=GroveForms.fonts?await GroveForms.fonts(D):null}catch(x){F=null}
+    const sf=F?(t=>String(t==null?'':t)):GroveForms.safe;const font=F?F.font:await D.embedFont(L.StandardFonts.Helvetica),bold=F?F.bold:await D.embedFont(L.StandardFonts.HelveticaBold),serif=F?F.serif:await D.embedFont(L.StandardFonts.TimesRomanBold),ital=F?F.ital:await D.embedFont(L.StandardFonts.TimesRomanItalic);
+    const W=612,Hh=792,M=43,K=L.rgb(0.07,0.07,0.07),O=L.rgb(0.741,0.318,0.012),RED=L.rgb(0.69,0,0.07),LN=L.rgb(0.85,0.82,0.77),WH=L.rgb(1,1,1);
+    const I=index();const P=papers();let pg,y;const page=()=>{pg=D.addPage([W,Hh]);y=Hh-M};page();
+    const fit=(t,f,s,w)=>{t=sf(t);if(f.widthOfTextAtSize(t,s)<=w)return t;while(t.length&&f.widthOfTextAtSize(t+'…',s)>w)t=t.slice(0,-1);return t+'…'};
+    pg.drawText(fit(title(),serif,24,W-2*M),{x:M,y:y-24,size:24,font:serif,color:K});y-=32;pg.drawText(sf('Chain of Title · Document Index · '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})),{x:M,y:y-11,size:11,font,color:K});y-=24;
+    pg.drawText(sf(`Owner: ${I.M.owner.n||'—'}   ·   ${clearedLine(I.M)}`),{x:M,y:y-10,size:10,font:bold,color:I.M.open?RED:K});y-=24;
+    const C=[[M,96,'Link'],[M+96,150,'Paper'],[M+246,170,'Who · what'],[M+416,72,'Status'],[M+488,W-M-(M+488),'Where it lives']];
+    const head=()=>{pg.drawRectangle({x:M,y:y-18,width:W-2*M,height:18,color:O});C.forEach(([x,w,t])=>pg.drawText(sf(t),{x:x+4,y:y-13,size:8.5,font:bold,color:WH}));y-=18};head();
+    const rows=I.rows.length?I.rows:[{link:'',w:'No papers yet',d:'',st:'',home:''}];
+    for(const r of rows){if(y<M+40){page();head()}const vals=[r.link,r.w,r.d,r.st,r.home];C.forEach(([x,w],i)=>pg.drawText(fit(vals[i],i===1?bold:font,9,w-8),{x:x+4,y:y-13,size:9,font:i===1?bold:font,color:i===3&&r.gap?RED:K}));pg.drawLine({start:{x:M,y:y-18},end:{x:W-M,y:y-18},thickness:0.6,color:LN});y-=18}
+    if(P.length){y-=16;if(y<M+60)page();pg.drawText(sf('In this binder'),{x:M,y:y-14,size:14,font:serif,color:K});y-=24;
+      for(const f of P){if(y<M+30)page();pg.drawText(fit(`${f.grp.replace(/^\d+ /,'')} · ${f.n}${f.file?' · '+f.file:''}`,font,9.5,W-2*M),{x:M,y:y-11,size:9.5,font,color:K});y-=15}}
+    const mark=typeof wmCfgB!=='function'||wmCfgB().mark!==false;D.getPages().forEach((p,i,A)=>{if(mark){const t='Clementine Films';p.drawText(t,{x:W-M-ital.widthOfTextAtSize(t,9.5),y:26,size:9.5,font:ital,color:O})}if(A.length>1)p.drawText(`${i+1} of ${A.length}`,{x:M,y:26,size:7.5,font,color:K})});
+    D.setTitle(sf(title()+' · Chain of Title Index'));return D.save()}
+  const clean=s=>String(s||'').replace(/[\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
+  const b64=u=>GroveForms.fromB64(u);
+  // files for a ZIP: [{name, data}] under a folder (the Wrap Book puts them in its own numbered folder)
+  async function binderFiles(dir){const out=[];const seen=new Set();const pre=dir?dir+'/':'';
+    try{out.push({name:pre+'00 Document Index.pdf',data:await indexPdf()})}catch(x){console.warn('index pdf',x)}
+    for(const f of papers()){const ext=/^data:application\/pdf/.test(f.u)?'.pdf':/^data:image\/png/.test(f.u)?'.png':'.jpg';let base=clean(f.file?f.file.replace(/\.[a-z0-9]+$/i,''):'')||clean(f.n)||'Paper';let nm=`${pre}${f.grp}/${base}${ext}`;let i=2;while(seen.has(nm))nm=`${pre}${f.grp}/${base} ${i++}${ext}`;seen.add(nm);out.push({name:nm,data:b64(f.u)})}
+    return out}
+  let binding=false;
+  async function binder(){if(binding)return;binding=true;try{toast('Making the binder…');const F=await binderFiles('');const blob=GroveWBook&&GroveWBook.zipOf?GroveWBook.zipOf(F):null;if(!blob){toast('The binder could not be made');return}
+      const x=document.createElement('a');x.href=URL.createObjectURL(blob);x.download=fname('Chain of Title Binder')+'.zip';document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove()},800);window._rtLast={k:'binder',n:F.length,names:F.map(f=>f.name)}}
+    catch(x){console.error(x);toast('The binder could not be made. Check your connection and try again.')}finally{binding=false}}
+
+  // ---------- uploads (small files kept; anything bigger is linked elsewhere)
+  async function take(key,file){if(!file||!canEdit())return;const h=H();const n=String(file.name||'').slice(0,120);let u='';
+    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>600000){toast('This PDF is over 600 KB. Keep it in your Drive instead.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
+      else{const o=await GroveImg.shrink(file,'line');if(!o){toast('This image is too detailed to keep.');return}u=o.u}}
+    catch(x){toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
+    h.put('rtx~'+key,{t:'rtx',ar:'rights',w:['rights'],d:{u,n,at:Date.now()}});soon();h.flush()}
+
+  // ---------- Budget Incoming: option payments (1200) and registration fees
+  const fsig=(x,m,lab)=>[m.acct||'',lab,num(m.fee)??''].join('|');
+  function incFacts(){if(!seeMoney())return [];const o=rec();const out=[];
+    const add=(id,lab,dflt)=>{const m=mny(id);if(num(m.fee)==null&&!m.bud)return;if(!m.acct&&dflt)m.acct=dflt;const s=fsig(null,m,lab);if(s===m.bud||s===m.den)return;out.push({id,lab,m,s})};
+    if(o.st==='Based on')o.src.forEach(s=>add(s.id,`${T(s.what)||'Source'} · ${(s.paper||'option').toLowerCase()} payment`,'1200'));
+    o.reg.forEach(r=>add(r.id,`${r.k==='rec'?'Recording':'Registration'}${r.org?' · '+r.org:''}${r.what?' · '+T(r.what):''}`));return out}
+  const acctName=c=>safe(()=>{const x=GroveBB.acctOf(c);return x?x.name:''},'');
+  function incHTML(ed){const F=incFacts();if(!F.length)return '';
+    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Paper','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({id,lab,m})=>{const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
+      return `<tr><td style="font-weight:900">Rights</td><td>${e(lab)}</td><td>${m.acct?e(m.acct)+' '+e(acctName(m.acct)):'<b>No account yet</b>'}</td><td>${was} → <b>${money(num(m.fee)||0)}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveRights.incAcc('${id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveRights.incDeny('${id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('rights','${o2page(id)}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}
+  const o2page=id=>rec().reg.some(r=>r.id===id)?'Registrations':'Owner & Sources';
+  function incAcc(id){const f=incFacts().find(x=>x.id===id);if(!f||!f.m.acct)return;const r=num(f.m.fee)||0;let ok=false;
+    GroveBB.mutL(L=>{let hit=null;for(const k in L.A)for(const row of L.A[k]){if(row.cl===id)hit=row}if(hit){hit.d=f.lab;hit.a=1;hit.x=1;hit.r=r}else{(L.A[f.m.acct]=L.A[f.m.acct]||[]).push({id:nid(),k:'line',d:f.lab,a:1,u:'Allow',x:1,r,cl:id})}ok=true},1);
+    if(ok){const m2=Object.assign({},f.m,{bud:f.s});delete m2.den;H().sensPut('rtm~'+id,'money',m2);GroveBB.render2()}}
+  function incDeny(id){const f=incFacts().find(x=>x.id===id);if(!f)return;H().sensPut('rtm~'+id,'money',Object.assign({},f.m,{den:f.s}));GroveBB.render2()}
+
+  // ---------- Producer Role (NYU's "1st Year Spring Narrative Producer Role"), made on the site in Clearances & Releases.
+  // "It's just a document": the ticks set nothing else in The Grove.
+  const PR=[
+    {h:'Pre-production support',L:[{k:'sound',t:'Serve as sounding board for story ideas, development'},{k:'pre',t:'Support with pre-production:',sub:[{k:'cast',t:'Casting'},{k:'loc',t:'Location scouting, paperwork (as agreed)'},{k:'sched',t:'Scheduling'},{k:'bud',t:'Budgeting (as needed)'},{k:'other',t:'Other - specify:',x:1}]},
+      {k:'rev',t:'Assist with Production Review paperwork (director remains lead). If producer will assist with this, define which elements they will assist with:',n:3}]},
+    {h:'Production support',L:[{k:'set',t:'Discuss with Producer ahead of production what role you’d like them to serve on set. List items you’d like support with:',n:3}]},
+    {h:'Post-Production support',L:[{k:'psound',t:'Serve as sounding board during editing process'},{k:'post',t:'Discuss with your Producer ahead what role they will serve during post-production. List items you’d like support with:',n:3}]}];
+  const PR_TITLE='1st Year Spring Narrative Producer Guidelines';
+  const PR_INTRO=['Directors, it’s important to agree in advance on how your producer can support you and to be realistic about what is possible. The production review process is managed by the director. It may be supported by the producer, but it is the responsibility of the director to complete a successful review.',
+    'In both the real world and at NYU, the best producing/directing partnerships lead to the most fulfilled experiences for both the director and the producer. There is no greater gift than the creative and logistical support a producer can give a director which allows them to focus on directing!',
+    'A productive collaboration can lead to many years of filmmaking together.',
+    'Discuss which of these areas you would like support and ask your producer how they can lend that support from pre-production through post. It is best to agree in advance on the expectations.'];
+  const crewName=re=>people().filter(p=>p.kind==='crew'&&titles(p).some(t=>re.test(t))).map(nameOf).filter(Boolean).join(', ');
+  function proleHTML(r,ed){const pr=r.pr||{c:{},t:{}};const c=pr.c||{},t=pr.t||{};const dis=ed?'':'disabled';
+    const ck=(k,txt)=>`<label class="rt-pck"><input type="checkbox" ${c[k]?'checked':''} ${dis} onchange="GroveRights.pr('c','${k}',this.checked)"><span>${e(txt)}</span></label>`;
+    const tx=(k,ph)=>`<input class="rt-pin" aria-label="${e(ph)}" placeholder="${e(ph)}" value="${e(t[k]||'')}" ${dis} onchange="GroveRights.pr('t','${k}',this.value)">`;
+    const item=x=>`<div class="rt-pit">${ck(x.k,x.t)}${x.x?tx(x.k+'_x','Specify'):''}${x.sub?`<div class="rt-psub">${x.sub.map(item).join('')}</div>`:''}${x.n?`<ol class="rt-pol">${[1,2,3].map(i=>`<li>${tx(x.k+'_'+i,'Item '+i)}</li>`).join('')}</ol>`:''}</div>`;
+    return `<div class="rt-prd"><div class="rt-prt">${e(PR_TITLE)}</div>${PR.map(s=>`<div class="rt-prh">${e(s.h)}</div>${s.L.map(item).join('')}`).join('')}
+      <div class="rt-prs"><label><span>Director</span>${tx('dir',crewName(/^director$/i)||'Director')}</label><label><span>Producer</span>${tx('prod',crewName(/^(co-?)?producer$/i)||'Producer')}</label></div></div>`}
+  async function prolePdf(r){const L=await GroveForms.lib();const D=await L.PDFDocument.create();let F=null;try{F=GroveForms.fonts?await GroveForms.fonts(D):null}catch(x){F=null}
+    const sf=F?(t=>String(t==null?'':t)):GroveForms.safe;const font=F?F.font:await D.embedFont(L.StandardFonts.Helvetica),bold=F?F.bold:await D.embedFont(L.StandardFonts.HelveticaBold),serif=F?F.serif:await D.embedFont(L.StandardFonts.TimesRomanBold),ital=F?F.ital:await D.embedFont(L.StandardFonts.TimesRomanItalic);
+    const W=612,Hh=792,M=54,CW=W-2*M,K=L.rgb(0.07,0.07,0.07),O=L.rgb(0.741,0.318,0.012),LN=L.rgb(0.45,0.45,0.45);const pr=r.pr||{c:{},t:{}};const c=pr.c||{},t=pr.t||{};let pg,y;
+    const page=()=>{pg=D.addPage([W,Hh]);y=Hh-M};page();const need=h=>{if(y-h<M+30)page()};
+    const wrap=(s,f,sz,w)=>{const out=[];let line='';for(const word of sf(s).split(/\s+/)){const tt=line?line+' '+word:word;if(f.widthOfTextAtSize(tt,sz)>w&&line){out.push(line);line=word}else line=tt}if(line)out.push(line);return out};
+    const para=(s,f,sz,x,w,gap)=>{for(const l of wrap(s,f,sz,w)){need(sz*1.4);pg.drawText(l,{x,y:y-sz,size:sz,font:f,color:K});y-=sz*1.4}y-=gap||0};
+    pg.drawText(sf(PR_TITLE),{x:M,y:y-20,size:20,font:serif,color:K});y-=28;pg.drawText(sf(title()),{x:M,y:y-11,size:11,font:bold,color:O});y-=18;pg.drawRectangle({x:M,y,width:CW,height:1.5,color:K});y-=16;
+    PR_INTRO.forEach((p,i)=>para(p,i===2?bold:font,10,M,CW,7));y-=4;
+    const box=(x,on)=>{pg.drawRectangle({x,y:y-11,width:10,height:10,borderColor:K,borderWidth:1});if(on){pg.drawLine({start:{x:x+2,y:y-6},end:{x:x+4.5,y:y-9.5},thickness:1.4,color:K});pg.drawLine({start:{x:x+4.5,y:y-9.5},end:{x:x+9,y:y-2.5},thickness:1.4,color:K})}};
+    const fill=(x,w,v)=>{pg.drawLine({start:{x,y:y-12},end:{x:x+w,y:y-12},thickness:0.7,color:LN});if(T(v))pg.drawText(wrap(v,font,10,w-4)[0]||'',{x:x+2,y:y-10,size:10,font,color:K})};
+    const item=(x0,it)=>{need(16);box(x0,!!c[it.k]);const lines=wrap(it.t,font,10,CW-(x0-M)-18);lines.forEach((l,i)=>{if(i)need(14);pg.drawText(l,{x:x0+16,y:y-10,size:10,font,color:K});if(i<lines.length-1)y-=14});
+      if(it.x){const lw=font.widthOfTextAtSize(lines[lines.length-1],10);fill(x0+20+lw,CW-(x0-M)-24-lw,t[it.k+'_x'])}y-=17;
+      if(it.sub)it.sub.forEach(s=>item(x0+18,s));
+      if(it.n)for(let i=1;i<=3;i++){need(18);pg.drawText(i+'.',{x:x0+18,y:y-10,size:10,font,color:K});fill(x0+32,CW-(x0-M)-32,t[it.k+'_'+i]);y-=18}};
+    for(const s of PR){y-=6;need(30);pg.drawText(sf(s.h),{x:M,y:y-12,size:12,font:bold,color:K});y-=20;s.L.forEach(it=>{item(M,it);y-=3})}
+    y-=14;need(90);const half=(CW-30)/2;[['Director',t.dir||crewName(/^director$/i)],['Producer',t.prod||crewName(/^(co-?)?producer$/i)]].forEach(([lab,n],i)=>{const x=M+i*(half+30);
+      pg.drawLine({start:{x,y:y-34},end:{x:x+half,y:y-34},thickness:0.8,color:K});pg.drawText(sf(`${lab} signature`),{x,y:y-46,size:8.5,font:bold,color:K});
+      pg.drawText(sf(T(n)),{x,y:y-60,size:10,font,color:K});pg.drawLine({start:{x,y:y-76},end:{x:x+half,y:y-76},thickness:0.6,color:LN});pg.drawText('Date',{x,y:y-86,size:8.5,font:bold,color:K})});
+    const mark=typeof wmCfgB!=='function'||wmCfgB().mark!==false;D.getPages().forEach((p,i,A)=>{if(mark){const s='Clementine Films';p.drawText(s,{x:W-M-ital.widthOfTextAtSize(s,9.5),y:26,size:9.5,font:ital,color:O})}if(A.length>1)p.drawText(`${i+1} of ${A.length}`,{x:M,y:26,size:7.5,font,color:K})});
+    D.setTitle(sf(title()+' · Producer Role'));return D.save()}
+
+  // ---------- CSS
+  const css=`
+  .rt{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px;font-size:13.5px;color:#111}
+  .rt-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.rt-top h1{font:600 32px "EB Garamond",serif;margin:0}.rt-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .rt-btn{border:1.5px solid #111;background:#fff;color:#111;font:900 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;border-radius:0;white-space:nowrap}.rt-btn.o{background:#bd5103;border-color:#bd5103;color:#fff}.rt-btn.s{padding:3px 9px;font-size:11.5px}.rt-btn:disabled{opacity:.5;cursor:default}
+  .rt-a{border:0;background:none;font:900 12.5px Lato,sans-serif;color:#bd5103;cursor:pointer;padding:3px 4px;white-space:nowrap}
+  .rt-x{border:0;background:none;font:900 13px Lato,sans-serif;cursor:pointer;color:#111;padding:4px 6px}.rt-x:hover,.rt-x[data-sure]{color:#b00012}.rt-x[data-sure]{font-size:11px}
+  .rt-cf{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border:1.5px solid #111;background:#fff;padding:10px 14px}
+  .rt-cfl{font:900 11px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}.rt-cf b{font:600 22px "EB Garamond",serif}
+  .rt-op{font:900 13.5px Lato,sans-serif;color:#b00012;border:0;background:none;padding:0;cursor:pointer}.rt-ok{font-weight:900;color:#12501a}.rt-lim{margin-left:auto;font-size:12.5px}.rt-lim b{font:900 12.5px Lato,sans-serif}
+  .rt-ch{display:flex;flex-direction:column;gap:10px}
+  .rt-lk{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;position:relative}
+  .rt-lk:not(.end)::before{content:"";position:absolute;left:16px;top:30px;bottom:-12px;border-left:2px solid #111}
+  .rt-n{width:30px;height:30px;border-radius:50%;background:#12501a;color:#fff;font:900 13px Lato,sans-serif;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;margin-top:5px}
+  .rt-n.bad{background:#b00012}.rt-n.own{background:#bd5103}
+  .rt-own{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border:1.5px solid #bd5103;background:#fff;padding:8px 14px}.rt-own>span{font:900 11px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}.rt-own b{font:600 22px "EB Garamond",serif}.rt-own em{font-style:normal}
+  .rt-g{background:#fff;border:1px solid #ddd6c9;min-width:0}.rt-g>summary{display:flex;gap:10px;align-items:baseline;padding:11px 16px;cursor:pointer;list-style:none}.rt-g>summary::-webkit-details-marker{display:none}.rt-g>summary b{font-weight:900;font-size:14px}.rt-g>summary .cnt{font-size:12px;font-weight:700}
+  .rt-g .car{display:inline-block;transition:transform .15s;font-weight:900}.rt-g[open]>summary .car{transform:rotate(90deg)}
+  .rt-t{width:100%;border-collapse:collapse;table-layout:fixed}.rt-t td,.rt-t th{border-top:1px solid #ece4d6;padding:6px 8px;vertical-align:middle;overflow-wrap:anywhere}.rt-t th{font:900 10.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:7px 8px;background:#111;color:#fff;border-top:0}
+  .rt-e{padding:0!important}.rt-e.bad{box-shadow:inset 6px 0 0 #b00012;cursor:pointer}.rt-e.bad:hover{box-shadow:inset 9px 0 0 #b00012}
+  .rt-tg{white-space:nowrap}.rt-h{text-align:right}
+  .rt-sc{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.05em;padding:2px 8px;text-transform:uppercase;white-space:nowrap}.rt-sc.s1{background:#f8d9dc;color:#8a0010}.rt-sc.s2{background:#fbe7a1;color:#5a4200}.rt-sc.s3{background:#d3ecd2;color:#12501a}
+  .rt-why td{border-top:1px dashed #b00012!important;padding:7px 16px 9px 28px!important}.rt-why td{display:table-cell}.rt-why b{color:#b00012;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;margin-right:10px}.rt-why span{margin-right:12px}
+  .rt-card{display:flex;align-items:center;gap:16px;border:1.5px solid #111;background:#fff;padding:12px 16px;flex-wrap:wrap}.rt-card.col{flex-direction:column;align-items:stretch;gap:0;padding:0}
+  .rt-ck{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.rt-ck span{font:900 11px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}.rt-ck b{font:600 24px "EB Garamond",serif}.rt-ck em{font-style:normal}.rt-ca{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .rt-in{font:inherit;font-size:13px;border:1.5px solid #ddd6c9;padding:5px 6px;background:#fff;color:#111;width:100%;box-sizing:border-box;border-radius:0}.rt-in:focus{outline:0;border-color:#bd5103}.rt-in:disabled{border-color:transparent;background:transparent;color:#111;opacity:1}.rt-in.b{font-weight:900}.rt-in.add{max-width:320px}
+  .rt-ca .rt-in{width:auto;min-width:220px}
+  .rt-f{display:flex;flex-direction:column;gap:4px;min-width:0}.rt-f>span{font:900 10.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+  .rt-pad{padding:4px 16px 12px;max-width:360px}.rt-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:4px 16px 14px;align-items:end}.rt-note{grid-column:span 3;font-weight:700}
+  .rt-sub td{border-top:0!important;padding-top:0!important}.rt-subw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 0 8px;align-items:end}
+  .rt-pp{display:flex;gap:8px;align-items:center}.rt-pp select{width:auto;max-width:190px}.rt-file{display:inline-flex;gap:2px;align-items:center}
+  .rt-roles{display:flex;flex-wrap:wrap;gap:8px 20px;padding:4px 16px 14px}.rt-cb{display:inline-flex;gap:6px;align-items:center;font-weight:700;cursor:pointer}.rt-cb input{accent-color:#bd5103;width:16px;height:16px;margin:0}
+  .rt-empty{padding:12px 16px;font-weight:700}.rt-add{display:flex;gap:8px;padding:10px 16px;flex-wrap:wrap}.rt-ox{overflow-x:auto}
+  .rt-pi{display:flex;gap:16px;align-items:center;padding:14px 16px;border-top:1px solid #ece4d6}.rt-pi:first-child{border-top:0}.rt-pi b{font-size:14px}.rt-d{font-size:12.5px;margin-top:3px}.rt-pb{margin-left:auto;display:flex;gap:6px}
+  .rt-ptabs{display:none}
+  .rt-prd{border:1.5px solid #111;background:#fff;padding:16px 18px;margin-top:10px;display:flex;flex-direction:column;gap:6px}.rt-prt{font:600 20px "EB Garamond",serif}
+  .rt-prh{font:900 11px Lato,sans-serif;letter-spacing:.07em;text-transform:uppercase;margin-top:10px;border-bottom:1.5px solid #111;padding-bottom:3px}
+  .rt-pck{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-weight:700;line-height:1.35}.rt-pck input,.clp .rt-pck input{accent-color:#bd5103;width:16px;height:16px;margin:1px 0 0;flex:none;padding:0;border:0}
+  .clp .rt-pck>span{display:inline;font:700 13.5px Lato,sans-serif;letter-spacing:0;text-transform:none;margin:0}
+  .rt-pit{display:flex;flex-direction:column;gap:5px;padding:3px 0}.rt-psub{padding-left:24px;display:flex;flex-direction:column;gap:3px}.rt-pol{margin:0 0 0 24px;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+  .rt-pin{font:inherit;font-size:13px;border:0;border-bottom:1.5px solid #c9c0b0;padding:4px 2px;background:transparent;width:100%;max-width:520px;color:#111}.rt-pin:focus{outline:0;border-color:#bd5103}.rt-pit>.rt-pin{margin-left:24px;width:calc(100% - 24px)}
+  .rt-prs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}.rt-prs label{display:flex;flex-direction:column;gap:4px}.rt-prs span{font:900 10.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+  /* print */
+  .rtp{font:10.5pt Lato,sans-serif;color:#111}.rtp-hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #bd5103;padding-bottom:6px;margin-bottom:10px}.rtp-hd b{font:600 22pt "EB Garamond",serif}.rtp-hd span{font-size:9.5pt}
+  .rtp-o{margin:6px 0 12px}.rtp-bad{color:#b00012;font-weight:900}.rtp-s{font:600 15pt "EB Garamond",serif;margin:16px 0 6px}
+  .rtp-t{width:100%;border-collapse:collapse;font-size:9.5pt}.rtp-t th{background:#bd5103;color:#fff;text-align:left;padding:5px 7px}.rtp-t td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:top}
+  @media (max-width:760px){.wrap.rt-on{grid-template-columns:0 1fr auto}.wrap.rt-on .side{overflow:hidden;border:0;padding:0}.wrap.rt-on .main{padding:12px 10px 40px}
+    .rt-ptabs{display:flex;border-bottom:1.5px solid #111;overflow-x:auto}.rt-ptabs button{border:0;background:none;padding:8px 12px;font:900 13px Lato,sans-serif;color:#111;white-space:nowrap}.rt-ptabs button.on{color:#bd5103;box-shadow:inset 0 -3px 0 #bd5103}
+    .rt-top h1{font-size:26px}.rt-top .sp{margin-left:0}.rt-lim{margin-left:0}
+    .rt-lk{grid-template-columns:28px minmax(0,1fr);gap:8px}.rt-lk:not(.end)::before{left:13px}.rt-n{width:26px;height:26px;font-size:12px}
+    .rt-t,.rt-t tbody{display:block;width:100%}.rt-t colgroup,.rt-t thead{display:none}
+    .rt-t tr{display:flex;flex-wrap:wrap;align-items:center;width:100%;position:relative;border-top:1px solid #ece4d6;box-sizing:border-box;padding:4px 0 4px 12px;gap:2px 8px}.rt-t tr>td{border-top:0!important;box-sizing:border-box;padding:3px 4px}
+    .rt-t td.rt-e{position:absolute;left:0;top:0;bottom:0;width:8px}.rt-t td.rt-w{flex:1 0 100%}.rt-t td.rt-h{margin-left:auto}
+    .rt-ed tr>td{flex:1 1 140px}.rt-ed tr>td:last-child{flex:0 0 auto}.rt-why td{flex:1 0 100%}.rt-why td{padding-left:14px!important}
+    .rt-g4,.rt-subw{grid-template-columns:minmax(0,1fr)}.rt-note{grid-column:auto}.rt-ca{margin-left:0;width:100%}.rt-ca .rt-in{width:100%;min-width:0}
+    .rt-pi{flex-wrap:wrap}.rt-pb{margin-left:0}.rt-prs{grid-template-columns:1fr}}`;
+  function addCss(){if(document.getElementById('rtCss'))return;const s=document.createElement('style');s.id='rtCss';s.textContent=css;document.head.appendChild(s)}
+  addCss(); // the print classes are needed by the Wrap Book even when Rights isn't open
+  const PAGES={'Owner & Sources':ownerHTML,'Chain':chainHTML,'Registrations':regHTML,'Print':printHTML};
+  function ptabs(){return `<nav class="rt-ptabs">${Object.keys(PAGES).map(p=>`<button type="button" class="${p===page?'on':''}" onclick="go(${a(p)})">${e(p)}</button>`).join('')}</nav>`}
+  {const _r=render;render=function(){
+    const ae=document.activeElement;const M0=document.getElementById('main');let keep=null;
+    if(ON()&&M0&&ae&&M0.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!['checkbox','date'].includes(ae.type)){keep={l:ae.getAttribute('aria-label'),v:ae.value,s:ae.selectionStart,e:ae.selectionEnd}}
+    _r();{const w=document.querySelector('.wrap');if(w)w.classList.toggle('rt-on',ON())}if(!ON())return;addCss();if(!PAGES[page])page='Chain';
+    const sy=main.scrollTop;main.innerHTML=`<div class="rt">${ptabs()}${PAGES[page]()}</div>`;panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';main.scrollTop=sy;sureMark();
+    if(keep&&keep.l){const x=[...main.querySelectorAll('input')].find(y=>y.getAttribute('aria-label')===keep.l);if(x&&!x.disabled&&x.value===keep.v){x.focus();try{x.setSelectionRange(keep.s,keep.e)}catch(z){}}}}}
+
+  // ---------- Timeline: an option's end date
+  if(window.GroveTL)GroveTL.provide(h=>{if(!h.canSee('rights'))return [];const o=rec(h);if(o.st!=='Based on')return [];return o.src.filter(s=>s.exp).map(s=>({name:`${s.paper||'Option'} ends · ${T(s.what)||'source'}`,d:s.exp,stage:'dev',imp:'desk',src:'Rights & Chain of Title',go:"GroveShell.tool('rights','Owner & Sources')"}))});
+
+  // ---------- API
+  window.GroveRights={
+    go(p){if(ON()){go(p)}else GroveShell.tool('rights',p)},
+    fold(k,v){fold[k]=!!v},
+    why(k){if(why.has(k))why.delete(k);else why.add(k);render()},
+    whyAll(){if(why.has('*'))why.clear();else why.add('*');render()},
+    setOwner(v){mut(o=>{if(v==='auto')o.own={k:'auto'};else if(v.startsWith('p:'))o.own={k:'p',pid:v.slice(2)};else o.own={k:v,n:(o.own&&o.own.k===v?o.own.n:'')||''}})},
+    ownName(v){mut(o=>{o.own=Object.assign({},o.own,{n:T(v)})})},
+    setSt(v){mut(o=>{o.st=v==='Based on'?'Based on':'Original';if(o.st==='Based on'&&!o.src.length)o.src.push({id:nid(),what:'',kind:'',holder:'',paper:'Option'});fold['o:src']=true})},
+    sadd(){mut(o=>{o.src.push({id:nid(),what:'',kind:'',holder:'',paper:'Option'})})},
+    sset(id,k,v){mut(o=>{const s=o.src.find(x=>x.id===id);if(!s)return false;s[k]=k==='signed'||k==='exp'?v:T(v)})},
+    sdel(id,b){if(!conf(b))return;mut(o=>{o.src=o.src.filter(x=>x.id!==id);if(!o.src.length)o.st='Original'});const h=H();if(h&&canEdit())h.remove('rtx~s'+id)},
+    wadd(n){mut(o=>{if(!o.wr.length){const ow=owner(o);if(ow.n&&!same(ow.n,n))o.wr.push({id:nid(),n:ow.n,dr:'',pt:''})}o.wr.push({id:nid(),n:T(n),dr:'',pt:'cert'})})},
+    wset(id,k,v){mut(o=>{const w=o.wr.find(x=>x.id===id);if(!w)return false;w[k]=T(v)})},
+    wdel(id,b){if(!conf(b))return;mut(o=>{o.wr=o.wr.filter(x=>x.id!==id);if(o.wr.length===1&&same(o.wr[0].n,owner(o).n))o.wr=[]});const h=H();if(h&&canEdit())h.remove('rtx~w'+id)},
+    role(r,on){mut(o=>{o.roles=Object.assign({},o.roles);if(on)o.roles[r]=1;else delete o.roles[r]})},
+    madd(n){mut(o=>{o.mk.push({id:nid(),n:T(n),what:''})});fold['o:mk']=true},
+    mset(id,k,v){mut(o=>{const m=o.mk.find(x=>x.id===id);if(!m)return false;m[k]=T(v)})},
+    mdel(id,b){if(!conf(b))return;mut(o=>{o.mk=o.mk.filter(x=>x.id!==id)});const h=H();if(h&&canEdit())h.remove('rtx~m'+id)},
+    tset(k,v){mut(o=>{o.ts=Object.assign({},o.ts,{[k]:k==='date'?v:T(v)})})},
+    setFy(v){mut(o=>{o.fy=v||''})},
+    radd(k){mut(o=>{o.reg.push({id:nid(),k,org:'Copyright Office',what:k==='reg'?title():'',no:'',date:'',exp:''})})},
+    rset(id,k,v){mut(o=>{const r=o.reg.find(x=>x.id===id);if(!r)return false;r[k]=['date','exp','k'].includes(k)?v:T(v)})},
+    rdel(id,b){if(!conf(b))return;mut(o=>{o.reg=o.reg.filter(x=>x.id!==id)});const h=H();if(h&&canEdit())h.remove('rtx~r'+id)},
+    fee(id,v,dflt){if(!editMoney())return;const h=H();const m=mny(id);const n=num(v);if(n==null)delete m.fee;else m.fee=n;if(dflt&&!m.acct)m.acct=dflt;h.sensPut('rtm~'+id,'money',m);soon()},
+    upload(key){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,image/*';i.onchange=()=>take(key,i.files&&i.files[0]);i.click()},
+    take,
+    view(key){const f=fileRec(key);if(!f)return;const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m)},
+    unfile(key,b){if(!conf(b))return;const h=H();if(h&&canEdit()){h.remove('rtx~'+key);soon()}},
+    print(k){GrovePrint.print(src(k))},
+    binder,binderFiles,indexPdf,
+    // other tools
+    model:()=>model(),owner:()=>owner(),clearedLine:()=>clearedLine(model()),
+    cleared(){const M=model();return {w:M.cleared,open:M.open,line:clearedLine(M)}},
+    firstYear(){const o=rec();return o.fy?+o.fy.slice(0,4):null},
+    roles(){return Object.keys(rec().roles||{})},
+    basedOn(){const o=rec();if(o.st!=='Based on')return [];return o.src.filter(s=>T(s.cr)).map(s=>({id:s.id,who:T(s.what)||'Source',w:T(s.cr)}))},
+    summaryHTML,indexHTML,papers,
+    sub(h){try{const M=model(rec(h));return `Cleared for ${M.cleared.toLowerCase()}${M.open?` · ${M.open} open`:''}`}catch(x){return 'Owner · chain · registrations'}},
+    incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,
+    proleHTML,prolePdf,PR,
+    pr(kind,k,v){if(!window.GroveClear)return;GroveClear.prSet(kind,k,v)}};
+})();

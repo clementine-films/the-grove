@@ -24,7 +24,7 @@
     {id:'people',name:'People',stages:['pre','phys','post'],live:true},
     {id:'loc',name:'Locations',stages:['pre','phys'],live:true},
     {id:'clear',name:'Clearances & Releases',stages:['pre','phys','post'],live:true},
-    {id:'rights',name:'Rights & Chain of Title',stages:['dev','post']},
+    {id:'rights',name:'Rights & Chain of Title',stages:['dev','post'],live:true},
     {id:'fin',name:'Financing Plan',stages:['dev'],live:true},
     {id:'call',name:'Call Sheets',stages:['phys'],live:true},
     {id:'live',name:'Day Tracker (LIVE)',stages:['phys'],live:true},

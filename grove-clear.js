@@ -57,6 +57,7 @@
   .cl-tg{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.05em;padding:1px 5px;margin-left:6px;vertical-align:1px;white-space:nowrap;background:#f8d9dc;color:#8a0010}.cl-tg.a{background:#fbe3cf;color:#7a3400}
   .cl-lad{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.cl-lad i{display:inline-block;width:11px;height:11px;border:1.5px solid #111;box-sizing:border-box;background:#fff}.cl-lad i.on{background:#bd5103;border-color:#bd5103}.cl-lad.done i{background:#111;border-color:#111}.cl-lad.no i{background:#b00012;border-color:#b00012}.cl-lad b{margin-left:6px;font-weight:700}.cl-lad.no b{color:#b00012}
   .cl-add{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid transparent;background:transparent;padding:6px 8px;color:#111}.cl-add:focus{outline:0;border-color:#bd5103;background:#fff}.cl-add::placeholder{color:#111;font-style:italic;opacity:1}
+  .cl-lbl{display:block;font:900 10.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
   .cl-ck{width:16px;height:16px;accent-color:#bd5103;vertical-align:middle;cursor:pointer}
   .cl-fld{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;background:#fff;padding:5px 7px;color:#111;box-sizing:border-box}
   .cl-empty{background:#fff;border:1px solid #ddd6c9;padding:26px;text-align:center}
@@ -146,6 +147,10 @@
     const named={};for(const r of all('clr').filter(x=>x.kind==='bg')){const ds=parseDays(r.days);ds.forEach(d=>named[d]=(named[d]||0)+1);out.push(Object.assign({g:'Background',dk:r.minor?'minor':'release'},r,{days:ds,bg:true}))}
     const B=bgByDay();for(const d in B){const left=B[d]-(named[d]||0);if(left>0)out.push({g:'Background',id:'',n:`${left} background`,as:'',days:[+d],st:1,count:left,dk:'release'})}
     for(const p of ppl().filter(p=>p.kind==='crew'&&p.name)){const id='clr~dm~'+p.id;const r0=(p.roles||[])[0]||{};out.push(Object.assign({g:'Crew Deal Memos',id,pid:p.id,n:p.name,as:r0.title||'',days:dayKeys(),dk:'deal'},R(id)))}
+    // a role ticked under Rights › Papers by role: each person in it signs a rights paper (made with "Your own form")
+    try{const RL=window.GroveRights?GroveRights.roles():[];if(RL.length)for(const p of ppl().filter(p=>p.kind==='crew'&&p.name)){const t=(p.roles||[]).map(r=>r.title||'').find(x=>RL.some(y=>y.toLowerCase()===String(x).toLowerCase()));if(!t)continue;const id='clr~rp~'+p.id;out.push(Object.assign({g:'Rights Papers',id,pid:p.id,n:p.name,as:t,days:[],dk:'other'},R(id)))}}catch(x){}
+    // NYU's Producer Role document: one per production, ticked and filled on the site, signed by director and producer
+    if(isNYU()||get('clr~prole'))out.push(Object.assign({g:'Producer Role',id:'clr~prole',n:'Producer Role',as:'Director & Producer',days:[],dk:'prole'},R('clr~prole'),{days:[]}));
     if(typeof LOCS!=='undefined')for(const n of Object.keys(LOCS)){const o=LOCS[n]||{};if(o.stage==='Dropped')continue;const id='clr~loc~'+encodeURIComponent(n).replace(/\./g,'%2E');out.push(Object.assign({g:'Locations',id,loc:n,n,as:o.stage||'',days:locDays(n),dk:'loc'},R(id),{st:o.rel==='Signed'?3:o.rel==='Sent'?2:1}))}
     return out}
   const rst=r=>r.nn?0:Math.max(1,Math.min(3,+r.st||1));
@@ -160,14 +165,14 @@
     if(!tot)return h+`<div class="cl-empty">Cast, day players and crew appear here once they are named in People.</div>`;
     h+=`<div class="cl-sum"><span><b>${tot}</b>to sign</span><span><b>${cnt(3)}</b>signed</span><span><b>${cnt(2)}</b>sent</span><span><b>${cnt(1)}</b>not sent</span></div>`;
     const W=[0,150,230,120,120,110],HD=['Name','As','Form','Works','Status','Signed copy'];
-    const row=r=>{const f=rForm(r);return `<tr class="${r.id?'r':''} ${rsel&&rsel===r.id?'on':''} ${r.nn?'nn':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}</td><td>${e(r.as||'')}</td><td>${f?e(f.n):''}</td><td>${e(daysTxt(r.days||[]))}</td><td>${r.nn?'<b>Not needed</b>':sc(rst(r))}</td><td>${fileBtn(r)||(r.id&&ed&&!r.nn&&rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`};
+    const row=r=>{const f=r.dk==='prole'?{n:'Producer Role (NYU)'}:rForm(r);return `<tr class="${r.id?'r':''} ${rsel&&rsel===r.id?'on':''} ${r.nn?'nn':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}</td><td>${e(r.as||'')}</td><td>${f?e(f.n):''}</td><td>${e(daysTxt(r.days||[]))}</td><td>${r.nn?'<b>Not needed</b>':sc(rst(r))}</td><td>${fileBtn(r)||(r.id&&ed&&!r.nn&&rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`};
     let first=true;
-    for(const g of ['Cast','Day Players','Background','Locations','Crew Deal Memos']){let rows=R.filter(r=>r.g===g);if(!rows.length&&g!=='Background')continue;const shown=rows.filter(relShow);const left=rows.filter(r=>!r.nn&&rst(r)<3).reduce((s,r)=>s+(r.count||1),0);const n=rows.reduce((s,r)=>s+(r.count||1),0);
+    for(const g of ['Cast','Day Players','Background','Locations','Crew Deal Memos','Rights Papers','Producer Role']){let rows=R.filter(r=>r.g===g);if(!rows.length&&g!=='Background')continue;const shown=rows.filter(relShow);const left=rows.filter(r=>!r.nn&&rst(r)<3).reduce((s,r)=>s+(r.count||1),0);const n=rows.reduce((s,r)=>s+(r.count||1),0);
       if(g==='Background'&&!rows.length&&!ed)continue;
       const add=g==='Background'&&ed?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add a background person" placeholder="Add a person…" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.addBg(this.value)}"></td></tr>`:'';
       if(!shown.length&&!add)continue;
       const cntTxt=g==='Crew Deal Memos'?(left?`${left} of ${n} to sign`:`${n}`):String(n);
-      const right=g==='Crew Deal Memos'?`<button class="cl-a" onclick="GroveShell.tool('people','Roster')">People</button>`:g==='Locations'?`<button class="cl-a" onclick="GroveShell.tool('loc','Shooting Locations')">Locations</button>`:'';
+      const right=g==='Rights Papers'?`<button class="cl-a" onclick="GroveShell.tool('rights','Owner &amp; Sources')">Rights</button>`:g==='Crew Deal Memos'?`<button class="cl-a" onclick="GroveShell.tool('people','Roster')">People</button>`:g==='Locations'?`<button class="cl-a" onclick="GroveShell.tool('loc','Shooting Locations')">Locations</button>`:'';
       h+=grp('r:'+g,g,cntTxt,tbl(W,HD,shown.map(row).join('')+add),right,g==='Crew Deal Memos'?false:first||left>0);first=false}
     const nf=formOf('notice');if(nf&&dayKeys().length&&rf==='All'){const c=cfg();
       h+=grp('r:notice','Crowd Notice',String(dayKeys().length),tbl([0,200,120,150],['Day','Poster','Posted','Photo'],dayKeys().map(d=>{const p=c.post[d]||{};const locs=[...new Set(rowsOf(d).map(r=>S[r.sc].loc).filter(Boolean))].join(' · ');
@@ -193,7 +198,7 @@
   function rsign(id,k){if(!canEdit()||!GS())return;const r=relRows().find(x=>x.id===id);const f=r&&rForm(r);const l=f&&GroveForms.prodLines(f).find(x=>x.k===k);if(!l)return;const c=GS().open2(l.role,sigOf(r,l));if(!c)return;
     const cur=get(id)||{id,st:1,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';if(id.startsWith('clr~loc~'))cur.kind='loc';cur.sig=Object.assign({},cur.sig||{});cur.sig[k]=Object.assign(GS().mark(c),{lab:l.lab});put('clr',cur);render()}
   function runsign(id,k){if(!canEdit())return;const cur=get(id);if(!cur||!cur.sig||!cur.sig[k]||cur.sig[k].by!==myId())return;cur.sig=Object.assign({},cur.sig);delete cur.sig[k];if(!Object.keys(cur.sig).length)delete cur.sig;put('clr',cur);render()}
-  function relPanel(id){const r=relRows().find(x=>x.id===id);if(!r)return '';const ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,f=rForm(r),v=valsFor(r),h=H();const file=h&&h.get('clx~'+id.slice(4));
+  function relPanel(id){const r=relRows().find(x=>x.id===id);if(!r)return '';if(r.dk==='prole')return prolePanel(r);const ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,f=rForm(r),v=valsFor(r),h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,val,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(val??'')}" ${dis} onchange="GroveClear.rset('${e(id)}','${k}',this.value)"></label>`;
     const fs=forms().filter(x=>r.loc?x.kind==='loc'||x.kind==='other':!['loc','notice'].includes(x.kind));
     return `<div class="clp"><div class="hd">${r.bg&&ed?`<input class="nm" aria-label="Name" value="${e(r.n||'')}" onchange="GroveClear.rset('${e(id)}','n',this.value)">`:`<h2>${e(r.n)} <small>${e(r.loc?'':r.as||'')}</small></h2>`}<button class="cl-btn" aria-label="Close" onclick="GroveClear.rpick(null)">✕</button></div>
@@ -211,9 +216,21 @@
         ${F('Or a link to it','link',r.link||'',{full:1})}${F('Signed on','so',r.so||'',{type:'date'})}${F('Kept as','kept',r.kept||'')}</div></details>
       <details ${r.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.rset('${e(id)}','note',this.value)">${e(r.note||'')}</textarea></details>
       ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.rset('${e(id)}','nn',${r.nn?'false':'true'})">${r.nn?'Needed again':'Not needed'}</button>${r.bg?`<button class="cl-btn" style="margin-left:auto" onclick="GroveClear.rdel('${e(id)}',this)">Delete</button>`:''}</div>`:''}</div>`}
+  function prolePanel(r){const id=r.id,ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,h=H();const file=h&&h.get('clx~'+id.slice(4));
+    const F=(l,k,val,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(val??'')}" ${dis} onchange="GroveClear.rset('${id}','${k}',this.value)"></label>`;
+    return `<div class="clp"><div class="hd"><h2>Producer Role <small>Director &amp; Producer</small></h2><button class="cl-btn" aria-label="Close" onclick="GroveClear.rpick(null)">✕</button></div>
+      <div class="steps">${RST.map((w,i)=>`<button type="button" class="${!r.nn&&s===i+1?'r'+(i+1):''}" ${dis} onclick="GroveClear.rset('${id}','st',${i+1})">${w}</button>`).join('')}</div>
+      <details open><summary>The document</summary>${window.GroveRights?GroveRights.proleHTML(r,ed):''}<div class="g2"><div class="full" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="cl-btn" onclick="GroveClear.prPdf(0)">Preview</button><button class="cl-btn" onclick="GroveClear.prPdf(1)">Download</button></div></div></details>
+      <details open><summary>Signed copy</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'Signed copy')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}')">Remove</button>`:''}</div>`
+        :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${id}')">${busy[id]?'Adding…':'Drop the signed copy here, or choose a file'}</div>`:''}
+        ${F('Sent on','on',r.on||'',{type:'date'})}${F('Signed on','so',r.so||'',{type:'date'})}</div></details>
+      <details ${r.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.rset('${id}','note',this.value)">${e(r.note||'')}</textarea></details>
+      ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.rset('${id}','nn',${r.nn?'false':'true'})">${r.nn?'Needed again':'Not needed'}</button></div>`:''}</div>`}
+  function prSet(kind,k,v){if(!canEdit())return;const cur=get('clr~prole')||{id:'clr~prole',st:1,at:Date.now(),kind:'prole'};cur.kind='prole';const pr=Object.assign({c:{},t:{}},cur.pr||{});pr[kind]=Object.assign({},pr[kind]||{});if(kind==='c'){if(v)pr.c[k]=1;else delete pr.c[k]}else pr.t[k]=String(v||'').trim();cur.pr=pr;put('clr',cur);render()}
+  async function prPdf(dl){const r=relRows().find(x=>x.id==='clr~prole');if(!r||!window.GroveRights)return;try{const b=await GroveRights.prolePdf(r);if(dl)GroveForms.save(b,fileName('Producer Role'));else GroveForms.show(b)}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
   const locOf=id=>{const r=id.startsWith('clr~loc~')&&relRows().find(x=>x.id===id);return r?r.loc:''};
   const locRel=(id,st)=>{const n=locOf(id);if(n)try{GrovePeople.locSet(n,'rel',st===3?'Signed':st===2?'Sent':'')}catch(x){}};
-  function rset(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';if(id.startsWith('clr~loc~'))cur.kind='loc';if(k==='st')locRel(id,+v);
+  function rset(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';if(id.startsWith('clr~loc~'))cur.kind='loc';if(id==='clr~prole')cur.kind='prole';if(id.startsWith('clr~rp~'))cur.kind='rp';if(k==='st')locRel(id,+v);
     if(k==='st'){cur.st=+v;cur.nn=false;if(+v>=2&&!cur.on)cur.on=today();if(+v===3&&!cur.so)cur.so=today();if(+v<3)delete cur.so}
     else if(k==='nn'){cur.nn=!!v}else cur[k]=v;put('clr',cur);render()}
   function rf2(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.f=Object.assign({},cur.f||{});cur.f[k]=v;put('clr',cur);render()}
@@ -221,17 +238,21 @@
   const fileName=l=>{try{return groveFile(l)}catch(x){return (title()?title()+'_':'')+l}};
 
   // a signed copy (or a clearance's paper): small files are kept; anything bigger is linked
-  async function take(id,file,pre){if(!file||!canEdit())return;const key=(pre||'clx~')+id.slice(4);const h=H();busy[id]=true;render();let u='',n=String(file.name||'').slice(0,120);
-    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>600000){busy[id]=false;render();toast('This PDF is over 600 KB. Keep it in your Drive and paste its link instead.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
-      else{const o=await GroveImg.shrink(file,'line');if(!o){busy[id]=false;render();toast('This image is too detailed to keep. Paste a link to it instead.');return}u=o.u}}
-    catch(x){busy[id]=false;render();toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
-    busy[id]=false;h.put(key,{t:'clx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});
+  async function take(id,file,pre){if(!file||!canEdit())return;const key=(pre||'clx~')+id.slice(4);const h=H();const bk=pre&&pre!=='clx~'?id+pre:id;busy[bk]=true;render();let u='',n=String(file.name||'').slice(0,120);
+    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>600000){busy[bk]=false;render();toast('This PDF is over 600 KB. Keep it in your Drive and paste its link instead.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
+      else{const o=await GroveImg.shrink(file,'line');if(!o){busy[bk]=false;render();toast('This image is too detailed to keep. Paste a link to it instead.');return}u=o.u}}
+    catch(x){busy[bk]=false;render();toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
+    busy[bk]=false;h.put(key,{t:'clx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});
     if(id.startsWith('clr~')){const cur=get(id)||{id,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';cur.st=3;cur.nn=false;if(!cur.so)cur.so=today();if(!cur.on)cur.on=today();if(id.startsWith('clr~loc~'))cur.kind='loc';put('clr',cur);locRel(id,3)}render();h.flush()}
-  function upload(id){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,image/*';i.onchange=()=>take(id,i.files&&i.files[0]);i.click()}
+  function upload(id,pre){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,image/*';i.onchange=()=>take(id,i.files&&i.files[0],pre);i.click()}
   function viewFile(key){const h=H();const r=h&&h.get(key);if(!r||!r.d||!r.d.u)return;const m=(r.d.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(r.d.u),m)}
 
   // ---------- clearances
-  const cst=c=>Math.max(1,Math.min(4,+c.st||1));
+  // a licensed song is two licenses: sync (the song, from the publisher: st, holder, where…) and master (the recording,
+  // from the label: m2). The list shows the less finished of the two (her answer, Dec 12), so a half-licensed song never looks cleared.
+  const isLic=c=>c.kind==='Music'&&(c.src||(c.plan==='License'?'Licensed':''))==='Licensed';
+  const st1=c=>Math.max(1,Math.min(4,+c.st||1));const st2=c=>Math.max(1,Math.min(4,+((c.m2||{}).st)||1));
+  const cst=c=>{const x=st1(c);if(!isLic(c))return x;const y=st2(c);return x===4||y===4?4:Math.min(x,y)};
   // ---------- Script Desk's own clearance list, as it arrives with the linked script (SCRIPTS[scene].cl = [{id,x,type,plan,status,note}])
   const SDKIND={'Music':'Music','Brand / logo':'Brands & Logos','Artwork':'Artwork & Photos','Screen content':'Printed & On Screen','Print':'Printed & On Screen','Identifier':'Names & Likenesses','Real person / business':'Names & Likenesses'};
   const SDPLAN={'Replace / greek it':'Replace','Cut':'Remove'};
@@ -274,23 +295,29 @@
   function clearPanel(id){const c=get(id);if(!c)return '';const ed=canEdit(),dis=ed?'':'disabled',s=cst(c),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(c[k]??'')}" ${dis} onchange="GroveClear.cset('${id}','${k}',this.value)"></label>`;
     const Sel=(l,k,opts)=>`<label><span>${l}</span><select ${dis} onchange="GroveClear.cset('${id}','${k}',this.value)">${opts.map(x=>`<option ${c[k]===x?'selected':''}>${e(x)}</option>`).join('')}</select></label>`;
-    const ask=['License','Permission'].includes(c.plan);
+    const ask=['License','Permission'].includes(c.plan);const lic=isLic(c);
+    // a licensed song: Sync and Master, each with its own holder, status, scope and signed copy
+    const side=(t,pre,o,fileKey)=>{const v=k=>o[k]??'';const on=k=>pre?`GroveClear.cset('${id}','m2.${k}',this.value)`:`GroveClear.cset('${id}','${k}',this.value)`;const st=pre?st2(c):st1(c);const fr=h&&h.get(fileKey+id.slice(4));
+      const FF=(l,k,ty)=>`<label><span>${l}</span><input ${ty?`type="${ty}"`:''} value="${e(v(k))}" ${dis} onchange="${on(k)}"></label>`;
+      return `<details open><summary>${t}</summary><div class="g2">${FF('Rights holder','holder')}<label><span>Status</span><select class="cl-scs s${st===3?3:st===2?2:1}" aria-label="${pre?'Master status':'Sync status'}" ${dis} onchange="${on('st')}">${CST.map((w,i)=>`<option value="${i+1}" ${st===i+1?'selected':''}>${w}</option>`).join('')}</select></label>
+        ${FF('Contact','contact')}<label><span>Where it can show</span><select ${dis} onchange="${on('where')}">${['','Festivals only','Festivals and online','All media'].map(x=>`<option ${v('where')===x?'selected':''}>${x}</option>`).join('')}</select></label>${FF('Until','until')}${FF('Asked on','askedOn','date')}
+        <div class="full"><span class="cl-lbl">Signed copy</span>${fr&&fr.d?`<div class="cl-file"><b>${e(fr.d.n||'Signed copy')}</b><button class="cl-a" onclick="GroveClear.viewFile('${fileKey}${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}','${fileKey}')">Remove</button>`:''}</div>`:ed?`<div class="cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0],'${fileKey}')" onclick="GroveClear.upload('${id}','${fileKey}')">${busy[id+fileKey]?'Adding…':'Drop the signed license here, or choose a file'}</div>`:'<b>None</b>'}</div></div></details>`};
     return `<div class="clp"><div class="hd"><input class="nm" aria-label="Item" value="${e(c.n||'')}" ${dis} onchange="GroveClear.cset('${id}','n',this.value)"><button class="cl-btn" aria-label="Close" onclick="GroveClear.cpick(null)">✕</button></div>
-      <div class="steps">${CST.map((w,i)=>`<button type="button" class="${c.nn?'':s===i+1?(i===3?'no':'on'):(i<s&&s<4&&i<2?'past':'')}" ${dis} onclick="GroveClear.cset('${id}','st',${i+1})">${w}</button>`).join('')}</div>
+      ${lic?`<div class="chips"><span class="cl-sc s${s===3?3:s===2?2:1}">${CST[s-1]}</span><span class="cc">Music · Licensed · sync and master</span></div>`:`<div class="steps">${CST.map((w,i)=>`<button type="button" class="${c.nn?'':s===i+1?(i===3?'no':'on'):(i<s&&s<4&&i<2?'past':'')}" ${dis} onclick="GroveClear.cset('${id}','st',${i+1})">${w}</button>`).join('')}</div>`}
       ${cIn(c)||cTags(c).length?`<div class="chips">${cIn(c)?`<span class="cc">${e(cIn(c))}</span>`:''}${cTags(c).map(t=>`<span class="cl-tg" style="margin:0">${t}</span>`).join('')}</div>`:''}
       <div class="g2">${Sel('Kind','kind',KINDS)}${Sel('Plan','plan',[''].concat(PLANS))}<label><span>Owner</span><select ${dis} onchange="GroveClear.cset('${id}','own',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===c.own?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label>${c.el||sdScenes(c)?'':F('Scenes','sc')}</div>
-      ${ask?`<details open><summary>Who to ask</summary><div class="g2">${F('Rights holder','holder')}${F('Contact','contact')}${c.kind==='Music'?F('Second side','side2',{full:1}):''}${F('Asked on','askedOn',{type:'date'})}</div></details>
+      ${lic?side('Sync · the song (publisher)','',c,'clx~')+side('Master · the recording (label)','m2',Object.assign({holder:c.side2||''},c.m2||{}),'clm~')+`<details open><summary>What it covers</summary><div class="g2">${F('Use','use')}${F('Length','len')}</div></details>`:ask?`<details open><summary>Who to ask</summary><div class="g2">${F('Rights holder','holder')}${F('Contact','contact')}${c.kind==='Music'?F('Second side','side2',{full:1}):''}${F('Asked on','askedOn',{type:'date'})}</div></details>
       <details open><summary>What it covers</summary><div class="g2">${F('Use','use')}${F('Length','len')}${Sel('Where it can show','where',['','Festivals only','Festivals and online','All media'])}${F('Until','until')}</div></details>`:''}
       ${(()=>{const Q=c.kind==='Music'&&window.GroveMusic?GroveMusic.cuesFor(id):[];if(!Q.length)return `<details ${c.tc||c.tf?'open':''}><summary>In the cut</summary><div class="g2">${F('In the cut at (min:sec)','tc')}${Sel('Temp or final','tf',['','Temp','Final'])}</div></details>`;
         const t=s=>s==null?'':`${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`;
         return `<details open><summary>In the cut</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;font-weight:700">${Q.map(q=>`<div><b style="display:inline-block;min-width:22px">${q.no}</b>${q.i!=null?`${t(q.i)} → ${t(q.o)} · `:''}${q.l!=null?`${pad(Math.floor(q.l/60))}:${pad(q.l%60)} (min:sec)`:''}</div>`).join('')}</div><div class="g2">${Sel('Temp or final','tf',['','Temp','Final'])}<div style="align-self:end"><button class="cl-a" onclick="GroveShell.tool('clear','Music');GroveMusic.pick('${id}')">Open in Music</button></div></div></details>`})()}
       <details ${c.then||c.with||s===4?'open':''}><summary>If it doesn’t clear</summary><div class="g2">${Sel('Then','then',[''].concat(['Replace','Keep out of frame','Remove','Cut the moment']))}${F('With','with')}</div></details>
-      <details ${file||c.link?'open':''}><summary>Paper</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'File')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}')">Remove</button>`:''}</div>`
-        :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${id}')">${busy[id]?'Adding…':'Drop the signed paper here, or choose a file'}</div>`:''}${F('Or a link to it','link',{full:1})}</div></details>
+      ${lic?`<details ${c.link?'open':''}><summary>Paper</summary><div class="g2">${F('Or a link to it','link',{full:1})}</div></details>`:`<details ${file||c.link?'open':''}><summary>Paper</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'File')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}')">Remove</button>`:''}</div>`
+        :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${id}')">${busy[id]?'Adding…':'Drop the signed paper here, or choose a file'}</div>`:''}${F('Or a link to it','link',{full:1})}</div></details>`}
       ${mon?`<details ${num(m.fee)!=null?'open':''}><summary>Money</summary><div class="g2"><label><span>Fee</span><input class="n" value="${num(m.fee)==null?'':money(num(m.fee))}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','fee',this.value)"></label><label><span>Account</span>${acctSel(id,m.acct||'',em)}</label>${m.bud?`<div class="full"><button class="cl-a" onclick="GroveShell.tool('budget')">Budget line</button></div>`:''}</div></details>`:''}
       <details ${c.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.cset('${id}','note',this.value)">${e(c.note||'')}</textarea></details>
       ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.cset('${id}','nn',${c.nn?'false':'true'})">${c.nn?'Needed again':'Not needed'}</button><button class="cl-btn" onclick="GroveClear.cdup('${id}')">Duplicate</button><button class="cl-btn" style="margin-left:auto" onclick="GroveClear.cdel('${id}',this)">Delete</button></div>`:''}</div>`}
-  function cset(id,k,v){const c=get(id);if(!c||!canEdit())return;if(k==='st'){c.st=+v;c.nn=false;if(+v>=2&&!c.plan)c.plan='';}else if(k==='nn')c.nn=!!v;else c[k]=v;put('clc',c);render()}
+  function cset(id,k,v){const c=get(id);if(!c||!canEdit())return;if(k.startsWith('m2.')){const q=k.slice(3);c.m2=Object.assign({holder:c.side2||''},c.m2||{});c.m2[q]=q==='st'?+v:v;c.nn=false;put('clc',c);render();return}if(k==='st'){c.st=+v;c.nn=false;if(+v>=2&&!c.plan)c.plan='';}else if(k==='nn')c.nn=!!v;else c[k]=v;put('clc',c);render()}
   function cm(id,k,v){if(!editMoney())return;const h=H();const m=Object.assign({},mny(id));if(k==='fee'){const n=num(v);if(n==null)delete m.fee;else m.fee=n}else m[k]=v;h.sensPut(id,'money',m);render()}
   function cadd(kind,name,extra){if(!canEdit())return null;const id='clc~'+nid();put('clc',Object.assign({id,n:String(name||'').trim()||'New item',kind,plan:'',st:1,at:Date.now()},extra||{}));open.set('c:'+kind,true);if(!name)csel=id;render();
     if(name)setTimeout(()=>{const i=document.querySelector(`.cl-add[aria-label="Add an item to ${CSS.escape(kind)}"]`);if(i)i.focus()},30);return id}
@@ -499,7 +526,7 @@
     rf(v){rf=v;render()},rsearch(v){rq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     rpick(id){rsel=id;render()},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,
     viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg')},
-    dropFile(id){const h=H();if(!canEdit())return;h.remove('clx~'+id.slice(4));render()},
+    dropFile(id,pre){const h=H();if(!canEdit())return;h.remove((pre||'clx~')+id.slice(4));render()},
     addBg(name){if(!canEdit())return;const id='clr~bg'+nid();const B=bgByDay();put('clr',{id,kind:'bg',n:String(name||'').trim(),as:'Background',days:Object.keys(B).join(', '),st:1,at:Date.now()});open.set('r:Background',true);if(!name)rsel=id;render();
       if(name)setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a background person"]');if(i)i.focus()},30)},
     rdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));rsel=null;render()}},
@@ -529,7 +556,8 @@
     permitsFor(loc){return permits().filter(p=>(p.locs||[]).includes(loc)).map(p=>({id:p.id,n:p.n,by:p.by||'',st:PST[pst(p)-1]}))},
     relLog(){return relRows().filter(r=>!r.bg||r.id).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:r.nn?'Not needed':RST[rst(r)-1],on:r.on||r.so||'',file:!!(r.id&&H().get('clx~'+r.id.slice(4))),days:r.days||[],count:r.count||1}))},
     files(){const h=H();const out=[];if(!h)return out;const R=relRows();
-      for(const r of R){if(!r.id)continue;const x=h.get('clx~'+r.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:r.g==='Crew Deal Memos'?'dm':r.g==='Locations'?'la':'rel',n:r.n,file:x.d.n||'',u:x.d.u})}
+      for(const r of R){if(!r.id)continue;const x=h.get('clx~'+r.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:r.g==='Crew Deal Memos'?'dm':r.g==='Locations'?'la':r.g==='Rights Papers'?'rp':r.g==='Producer Role'?'pr':'rel',n:r.n,file:x.d.n||'',u:x.d.u})}
+      for(const c of all('clc')){if(c.nn)continue;const x=h.get('clx~'+c.id.slice(4));const m=c.kind==='Music';if(x&&x.d&&x.d.u)out.push({grp:m?'mus':'clc',n:c.n+(m&&isLic(c)?' · sync':''),file:x.d.n||'',u:x.d.u});const y=m&&isLic(c)&&h.get('clm~'+c.id.slice(4));if(y&&y.d&&y.d.u)out.push({grp:'mus',n:c.n+' · master',file:y.d.n||'',u:y.d.u})}
       for(const s of all('cls')){const x=h.get('clx~'+s.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:'sag',n:s.n||'SAG-AFTRA form',file:x.d.n||'',u:x.d.u})}
       for(const p of permits()){const x=h.get('clx~'+p.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:'perm',n:p.n,file:x.d.n||'',u:x.d.u})}
       return out},
@@ -556,7 +584,13 @@
     sset(id,k,v){const r=get(id);if(!r||!canEdit())return;r[k]=v;put('cls',r);render()},
     sdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));render()}},
     // for the hub, On-Set Paperwork and People
-    rows:relRows,blanks,
+    rows:relRows,blanks,prSet,prPdf,
+    // for Rights & Chain of Title
+    items(){const h=H();let cut=new Set();try{cut=new Set(this.inCut().map(x=>x.id))}catch(x){}return all('clc').map(c=>{let by='';try{by=(c.wr||[]).filter(w=>w.r==='Composer').map(w=>w.n).filter(Boolean).join(', ')}catch(x){}
+      return Object.assign({},c,{lic:isLic(c),st1:st1(c),st2:st2(c),stc:cst(c),cut:cut.has(c.id),srcK:c.src||(c.plan==='Original'?'Original score':c.plan==='License'?'Licensed':''),by,file:!!(h&&h.get('clx~'+c.id.slice(4))),mfile:!!(h&&h.get('clm~'+c.id.slice(4)))})})},
+    posted(d){const p=cfg().post[d];return !!(p&&p.on)},
+    formName(r){if(r.dk==='prole')return 'Producer Role (NYU)';const f=rForm(r);return f?f.n:''},
+    open(pg,id){GroveShell.tool('clear',pg);setTimeout(()=>{try{if(!id)return;if(pg==='Releases')rsel=id;else if(pg==='Clearances')csel=id;else if(pg==='Music'&&window.GroveMusic){GroveMusic.pick(id);return}render()}catch(x){}},60)},
     tile(){try{const R=relRows().filter(r=>!r.nn);const n=R.reduce((s,r)=>s+(r.count||1),0);if(!n&&!all('clc').length)return '';const sg=R.filter(r=>rst(r)===3).length;const c=all('clc').filter(x=>!x.nn);return `${sg} of ${n} signed${c.length?` · ${c.filter(x=>cst(x)===3).length} of ${c.length} cleared`:''}`}catch(x){return ''}},
     missing(d){try{return relRows().filter(r=>!r.nn&&rst(r)<3&&r.g!=='Crew Deal Memos'&&r.g!=='Locations'&&(r.days||[]).includes(+d)).map(r=>`${r.n}: ${(rForm(r)||{}).n||'release'} not signed`)}catch(x){return []}},
     bringHTML(d){const B=blanks(d).filter(b=>b.n>0);if(!B.length)return '';return `<table class="os-t"><tbody>${B.map(b=>`<tr><td><b>${e(b.form.n)}</b></td><td>${e(b.why)}</td><td style="text-align:right">× ${b.n}</td></tr>`).join('')}</tbody></table><div class="os-row"><button class="os-b" onclick="GroveClear.blanksDay(${+d})">Download blanks</button><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`},

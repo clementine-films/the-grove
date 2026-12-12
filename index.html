@@ -131,6 +131,7 @@ details summary{cursor:pointer;font-weight:700;margin-top:8px}.how{font-size:12p
 
 .wrap{position:relative}
 .panel{position:absolute;right:0;top:0;bottom:0;z-index:20;box-shadow:-12px 0 28px rgba(0,0,0,.12)}
+@media(max-width:500px){.panel.open,.panel.open .pp{width:100vw;max-width:100vw;box-sizing:border-box}}
 .boardbar{display:flex;align-items:center;gap:18px;margin:0 0 14px;font-size:12.5px}
 .boardbar .castkey b{letter-spacing:.6px;font-size:11px;text-transform:uppercase;margin-right:6px}
 .dayblock{margin:0 0 34px;background:#fff;border:1px solid #d6cfc2}
@@ -2432,6 +2433,7 @@ boot();
 <script src="grove-wrap.js"></script>
 <script src="grove-post.js"></script>
 <script src="grove-credits.js"></script>
+<script src="grove-rights.js"></script>
 <script src="grove-wbook.js"></script>
 <script src="grove-split.js"></script>
 <script src="data/sample-orchard-hours.js"></script>
