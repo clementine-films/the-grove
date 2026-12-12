@@ -2281,7 +2281,7 @@ Also: Composer Edit on all of Clearances & Releases APPROVED by her (Dec 11, 6:3
 Mock questions (one round): c1 full standard opening vs short opening for shorts; name edits update People's credit name or Credits only · c4 preview static vs rolling crawl · c5 Word cards stacked vs one per page · c7 promise met on close wording or exact only · c9 short-list limits typed vs saved per festival.
 NEXT: her answers → build straight through → test (cloud harness only, desktop + 390 px, sample + blank) → push → screenshots → Rights & Chain of Title.
 
-## Dec 11 (6:56–9:30 PM) — CREDITS: BUILT and LIVE (board-v1796843500), tested in the cloud harness only
+## Dec 11 (6:56–9:30 PM) — CREDITS: BUILT and LIVE (board-v1796843510), tested in the cloud harness only
 Her mock answers (6:56 PM): (1) shorts start with a SHORT opening (company, "a film by", title; the rest on end cards; features get the full standard order) · (2) a name retyped in Credits stays in Credits and is written to People's credits name only once the credits are LOCKED (signed by producer AND director) · (3) the preview ROLLS · (4) Word cards stack down the page · (5) promises count as met on CLOSE wording · (6) festival short-list limits are SAVED per festival (editable).
 Tests (`design/harness/`): `credits.mjs` desktop 152/0 · `creditsph.mjs` phone 390 px 34/0 · `creditsblank.mjs` (BLANK=1) 13/0 · regression music.mjs 75/0, post.mjs 112/0, live.mjs 176/0. Word export opened in LibreOffice.
 - **`grove-credits.js` (`GroveCredits`)**, tool `credits` (Post-Production), pages Credit List · Promised · Sign-Off · Print (`TOOLNAV`, `FIRST`, live in grove-data). Record `crd` (area credits), shape in the file's header comment.
