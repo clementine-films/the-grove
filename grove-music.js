@@ -116,6 +116,7 @@
   .mu-bar{background:#fff;border:1.5px solid #111;border-left:6px solid #bd5103;padding:12px 16px;display:flex;flex-direction:column;gap:10px}
   .mu-bar .cmp{display:flex;gap:14px;align-items:baseline;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:#111}.mu-bar .cmp b{font:600 18px "EB Garamond",serif}
   .mu-k{width:110px;white-space:nowrap;font-weight:900;font-size:11px;letter-spacing:.05em;text-transform:uppercase}.mu-k.a{color:#12501a}.mu-k.c{color:#bd5103}.mu-k.d{color:#b00012}
+  .mu-cr{display:flex;flex-direction:column;gap:10px;margin-top:10px}.mu-cr span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}.mu-cr input,.mu-cr textarea{width:100%;box-sizing:border-box;border:1.5px solid #c9c0b0;padding:6px 8px;font:13px Lato,sans-serif}
   .mu-hd{padding:4px 16px 16px}.mu-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .mu-g4 label>span,.mu-lb{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
   .mu-g4 input,.mu-g4 select{width:100%;box-sizing:border-box;font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:7px 9px;color:#111}
@@ -228,6 +229,7 @@
         ${ed?`<div class="mu-add">${ROLES.map(r=>`<button class="cl-a" onclick="GroveMusic.wadd('${p.id}','${r}')">+ ${r}</button>`).join('')}</div>`:''}
         ${hasW||hasP?`<div class="mu-tot">${hasW?`<span>Composers <b class="${off(wsum,1)?'off':''}">${+wsum.toFixed(2)}%</b></span>`:''}${hasP?`<span>Publishers <b class="${off(psum,1)?'off':''}">${+psum.toFixed(2)}%</b></span>`:''}</div>`:''}</details>
       <details open><summary>Cues</summary>${Q.length?`<div class="mu-cl">${Q.map(q=>`<div><b>${q.no}</b><span style="flex:1">${[q.i!=null&&q.o!=null?`${hms(q.i)} → ${hms(q.o)}`:'',q.u,cueLen(q)!=null?ms(cueLen(q))+' (min:sec)':''].filter(Boolean).map(e).join(' · ')||'Not timed yet'}</span>${ed?`<button class="mu-x" aria-label="Remove cue ${q.no}" onclick="GroveMusic.qdel('${q.id}',this)">✕</button>`:''}</div>`).join('')}</div>`:''}${ed?`<div class="mu-add"><button class="cl-a" onclick="GroveMusic.qaddP('${p.id}')">+ Cue</button></div>`:''}</details>
+      <details ${p.pf||p.cy||p.lw?'open':''}><summary>Credits</summary><div class="mu-cr"><label><span>Performed by</span><input ${dis} aria-label="Performed by" value="${e(p.pf||'')}" onchange="GroveMusic.pset('${p.id}','pf',this.value.trim())"></label><label><span>Courtesy of</span><input ${dis} aria-label="Courtesy of" value="${e(p.cy||'')}" onchange="GroveMusic.pset('${p.id}','cy',this.value.trim())"></label><label><span>License wording</span><textarea rows="3" ${dis} aria-label="License wording" onchange="GroveMusic.pset('${p.id}','lw',this.value.trim())">${e(p.lw||'')}</textarea></label></div></details>
       <details ${p.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveMusic.pset('${p.id}','note',this.value)">${e(p.note||'')}</textarea></details></div>`}
 
   // ---------- actions
@@ -299,7 +301,7 @@
     cuesFor(pid){const P=new Map(pieces().map(p=>[p.id,p]));if(!P.has(pid))return [];const out=[];for(const s of cfg().sheets)for(const q of cuesOf(s.id))if(q.p===pid)out.push({no:q.no,i:q.i,o:q.o,u:q.u,l:cueLen(q),sheet:s.id});return out},
     outOfDate(){try{return cfg().sheets.some(s=>stale(s))?1:0}catch(x){return 0}},
     facts(){try{const c=cfg();return c.sheets.map(s=>{const Q=cuesOf(s.id);return {sheet:s.n||'Main sheet',cues:Q.length,sent:s.sent.length,stale:stale(s),gaps:Q.filter(q=>cueLen(q)==null||!q.u).length}})}catch(x){return []}},
-    credits(){return pieces().filter(p=>all('clq').some(q=>q.p===p.id)).map(p=>({n:p.n,src:srcOf(p),wr:(p.wr||[]).map(w=>({r:w.r,n:w.n}))}))},
+    credits(){const Q=all('clq');const first=p=>Math.min(...Q.filter(q=>q.p===p.id).map(q=>q.i??1e9));return pieces().filter(p=>Q.some(q=>q.p===p.id)).sort((x,y)=>first(x)-first(y)).map(p=>({id:p.id,n:p.n,src:srcOf(p),wr:(p.wr||[]).map(w=>({r:w.r,n:w.n})),pf:p.pf||'',cy:p.cy||'',lw:p.lw||''}))},
     pick(id){psel=id;rerender()},rowPick(ev,pid){if(ev.target.closest('input,select,button'))return;psel=pid;rerender()},
     why(k){why.has(k)?why.delete(k):why.add(k);allWhy=false;rerender()},whyAll(){allWhy=!allWhy;why.clear();rerender()},
     cmp(){cmpOpen=!cmpOpen;rerender()},mtab(t){mtab=t;rerender()},

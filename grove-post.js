@@ -220,7 +220,7 @@
   function askHTML(){const p=getI(ask.prev);const n=p?(p.notes||[]).filter(x=>!x.ad).length:0;
     return `<div class="ps-ask"><b>Bring over the ${plural(n,'open note')} from ${e(p?p.n:'the last cut')}?</b><span>Their responses come with them.</span><div>${btn('Bring them over',"GrovePost.cutAdd(true)",{or:1})}${btn('Start empty',"GrovePost.cutAdd(false)")}</div></div>`}
   function cutHTML(id,R,lim){const c=getI(id);if(!c)return '';const ed=canEdit();const M=me();const N=(c.notes||[]).slice();
-    const shown=N.filter(n=>!noteOpen||!n.ad);const over=c.rt!=null&&((R.target!=null&&c.rt>R.target)||(lim&&lim.s&&c.rt>lim.s));
+    const shown=N.filter(n=>!noteOpen||!n.ad);const crl=(()=>{try{return window.GroveCredits?GroveCredits.length():null}catch(x){return null}})();const tot=c.rt!=null&&crl!=null?c.rt+crl:c.rt;const over=tot!=null&&((R.target!=null&&tot>R.target)||(lim&&lim.s&&tot>lim.s));
     const nrow=(n,who)=>{const mine=n.by===M.uid;const can=ed;const isEd=editNote===n.id&&mine;
       return `<div class="ps-nr${n.ad?' ad':''}"><span class="tc">${n.tc!=null?e(msS(n.tc)):'General'}</span><div class="nt">${isEd?`<input class="ps-in" value="${e(n.t)}" aria-label="Note" onchange="GrovePost.nset(${a(id)},${a(n.id)},'t',this.value)" onblur="GrovePost.noteEd(null)">`:`<div>${who?`<b>${e(n.bn||'')}</b> · `:''}${e(n.t)}</div>`}
         <small>${e(md(I(new Date(n.at||Date.now()))))}${n.from?' · from '+e(n.from):''}${mine&&!isEd?` · <button type="button" class="ps-ln" onclick="GrovePost.noteEd(${a(n.id)})">Edit</button> · <button type="button" class="ps-ln" onclick="GrovePost.ndel(${a(id)},${a(n.id)},this)">Delete</button>`:''}</small>
@@ -229,10 +229,10 @@
     let body='';if(noteView==='person'){const by=new Map();shown.forEach(n=>{const k=n.bn||'';if(!by.has(k))by.set(k,[]);by.get(k).push(n)});for(const [k,L] of by)body+=`<div class="ps-np">${e(k)}</div>`+L.map(n=>nrow(n,false)).join('')}
     else body=shown.slice().sort((x,y)=>(x.tc==null)-(y.tc==null)||(x.tc||0)-(y.tc||0)).map(n=>nrow(n,true)).join('');
     return `<div class="ps-cdh"><input class="ps-in h2" value="${e(c.n||'')}" aria-label="Cut name" ${ed?'':'disabled'} onchange="GrovePost.cset(${a(id)},'n',this.value)">${ed?btn('Delete cut',`GrovePost.cutDel(${a(id)},this)`):''}</div>
-      <div class="ps-cf"><label class="ps-f"><span>Date</span>${fld(c.date,`GrovePost.cset(${a(id)},'date',this.value)`,{type:'date',al:'Date'})}</label><label class="ps-f"><span>Runtime (min:sec)</span>${fld(c.rt!=null?msS(c.rt):'',`GrovePost.cset(${a(id)},'rt',this.value)`,{al:'Runtime',cls:over?'bad':''})}</label>
+      <div class="ps-cf"><label class="ps-f"><span>Date</span>${fld(c.date,`GrovePost.cset(${a(id)},'date',this.value)`,{type:'date',al:'Date'})}</label><label class="ps-f"><span>Runtime (min:sec)</span>${fld(c.rt!=null?msS(c.rt):'',`GrovePost.cset(${a(id)},'rt',this.value)`,{al:'Runtime',cls:over?'bad':''})}${c.rt!=null&&crl!=null?`<small class="ps-wc">${e(msS(tot))} with ${e(msS(crl))} of credits</small>`:''}</label>
         <label class="ps-f w"><span>Link</span><span class="ps-lk">${fld(c.link,`GrovePost.cset(${a(id)},'link',this.value)`,{al:'Link',ph:'vimeo.com/…'})}${c.link?`<a class="ps-a" href="${e(/^https?:/i.test(c.link)?c.link:'https://'+c.link)}" target="_blank" rel="noopener">Open${window.GROVE_AR||''}</a>`:''}</span></label>
         <label class="ps-f w"><span>Seen by</span>${fld(c.seen,`GrovePost.cset(${a(id)},'seen',this.value)`,{al:'Seen by'})}</label></div>
-      ${over?`<div class="ps-note bad">Longer than ${R.target!=null&&c.rt>R.target?'the target':e(lim.n)+"'s limit"}</div>`:''}
+      ${over?`<div class="ps-note bad">Longer than ${R.target!=null&&tot>R.target?'the target':e(lim.n)+"'s limit"}</div>`:''}
       <div class="ps-nb"><span class="ps-seg">${[['person','By person'],['time','By time in the cut']].map(([k,l])=>`<button type="button" class="${noteView===k?'on':''}" onclick="GrovePost.nview('${k}')">${l}</button>`).join('')}</span><span class="ps-seg"><button type="button" class="${noteOpen?'':'on'}" onclick="GrovePost.nopen(false)">All · ${N.length}</button><button type="button" class="${noteOpen?'on':''}" onclick="GrovePost.nopen(true)">Open · ${N.filter(n=>!n.ad).length}</button></span></div>
       ${H()&&H().canTalk('postsch')||ed?`<div class="ps-nadd"><input class="ps-in" id="psTc" placeholder="Time in cut (min:sec)" aria-label="Time in cut (min:sec)"><input class="ps-in" id="psNt" placeholder="Note" aria-label="Note" onkeydown="if(event.key==='Enter')GrovePost.nadd(${a(id)})">${btn('Add',`GrovePost.nadd(${a(id)})`,{or:1})}</div>`:''}
       ${body||`<div class="ps-empty">No notes${noteOpen?' open':''} on this cut.</div>`}`}
@@ -311,6 +311,7 @@
   // ---------- render
   const PAGES={'Timeline':timelineHTML,'Hand-off':handoffHTML,'Cuts':cutsHTML,'Finishing':finishingHTML,'Print':printHTML};
   const css=`
+  .ps-wc{display:block;font-size:11.5px;font-weight:700;margin-top:3px}
   .ps{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:14px;font-size:13.5px;color:#111}
   .ps-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ps-top h1{font:600 32px "EB Garamond",serif;margin:0}.ps-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .ps-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}.ps-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.ps-btn:disabled{cursor:default;opacity:.45}

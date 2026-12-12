@@ -23,8 +23,9 @@
     tl:[['Production Timeline',['Roadmap','Month','Plan']],['Share',['Print']]],
     sb:[['Storyboard',['Moodboard','Storyboard','Animatic','Key Frames']],['Share',['Print']]],
     wrap:[['Wrap',['Close-Out','Union','Wrap Book']]],
-    postsch:[['Post Schedule',['Timeline','Hand-off','Cuts','Finishing']],['Share',['Print']]]};
-  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline'};
+    postsch:[['Post Schedule',['Timeline','Hand-off','Cuts','Finishing']],['Share',['Print']]],
+    credits:[['Credits',['Credit List','Promised','Sign-Off']],['Share',['Print']]]};
+  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline',credits:'Credit List'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
   function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];

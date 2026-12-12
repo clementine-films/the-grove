@@ -255,6 +255,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(t.id==='seq'){const n=H.all('shot').length;return n?`${n} shot${n===1?'':'s'}`:'No shots yet'}
     if(t.id==='wrap')return window.GroveWrap?GroveWrap.sub(H):'Close-out';
     if(t.id==='postsch')return window.GrovePost?GrovePost.sub(H):'Timeline';
+    if(t.id==='credits')return window.GroveCredits?GroveCredits.sub(H):'Credit list';
     if(t.id==='sb'){const n=H.all('sbp').length,m=H.all('sbm').length;return n?`${n} panel${n===1?'':'s'}`:m?`${m} moodboard image${m===1?'':'s'}`:'Moodboard · boards · animatic'}
     if(t.id==='people'){const n=H.all('pp').length;return n?`${n} ${n===1?'person':'people'}`:'No one yet'}
     if(t.id==='loc'){const n=H.all('loc').length,o=H.all('op').length;return n||o?`${n} location${n===1?'':'s'}${o?` · ${o} set operation${o===1?'':'s'}`:''}`:'No locations yet'}
@@ -305,6 +306,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(id==='fin')return T(()=>((H.sens('bbf')||{}).src||[]).reduce((n,s)=>n+(s.rc||[]).filter(r=>r.exp&&r.dt&&r.dt<today).length,0));
     if(id==='wrap')return T(()=>GroveWrap.due(H));
     if(id==='postsch')return T(()=>GrovePost.due(H));
+    if(id==='credits')return T(()=>GroveCredits.due(H));
     if(id==='budget')return T(()=>(window.GroveBBSetup?GroveBBSetup.incoming():0)+(window.GroveBBX&&H.sens('bbx')?GroveBBX.checks(H.sens('bbx')).length:0));
     return 0}
   const badge=n=>n?`<span class="sp-bg" aria-label="${n} waiting for you">${n>99?'99+':n}</span>`:'';
