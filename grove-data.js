@@ -37,7 +37,7 @@
     {id:'wrap',name:'Wrap',stages:['phys'],live:true},
     {id:'postsch',name:'Post Schedule',stages:['post'],live:true},
     {id:'credits',name:'Credits',stages:['post'],live:true},
-    {id:'deliv',name:'Delivery Checklist',stages:['dist']},
+    {id:'deliv',name:'Delivery Checklist',stages:['dist'],live:true},
     {id:'fest',name:'Festival Plan',stages:['dist']},
     {id:'hat',name:'Producer Hat',stages:[]}];
   const SENS=[['pay','Pay & deal terms'],['contact','Personal contact info'],['money','Budget & money']];

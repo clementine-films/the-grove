@@ -257,6 +257,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(t.id==='postsch')return window.GrovePost?GrovePost.sub(H):'Timeline';
     if(t.id==='credits')return window.GroveCredits?GroveCredits.sub(H):'Credit list';
     if(t.id==='rights')return window.GroveRights?GroveRights.sub(H):'Owner · chain · registrations';
+    if(t.id==='deliv')return window.GroveDeliv?GroveDeliv.sub(H):'Deliveries · assets · press kit';
     if(t.id==='sb'){const n=H.all('sbp').length,m=H.all('sbm').length;return n?`${n} panel${n===1?'':'s'}`:m?`${m} moodboard image${m===1?'':'s'}`:'Moodboard · boards · animatic'}
     if(t.id==='people'){const n=H.all('pp').length;return n?`${n} ${n===1?'person':'people'}`:'No one yet'}
     if(t.id==='loc'){const n=H.all('loc').length,o=H.all('op').length;return n||o?`${n} location${n===1?'':'s'}${o?` · ${o} set operation${o===1?'':'s'}`:''}`:'No locations yet'}

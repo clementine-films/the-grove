@@ -89,6 +89,7 @@
     {k:'la',g:'paper',n:'Location agreements',src:'Locations · uploaded copies',tool:'clear',sign:1,has:()=>{const n=files('la').length;return n?plural(n,'signed copy','signed copies'):''},fp:()=>recJ('clx'),pages:()=>filesPages(files('la'),'Location agreement'),zip:'Location agreements',files:()=>files('la')},
     {k:'prole',g:'paper',n:'Producer Role',src:'Clearances & Releases · signed copy',tool:'clear',sign:1,has:()=>files('pr').length?'Signed copy':'',fp:()=>recJ('clx'),pages:()=>filesPages(files('pr'),'Producer Role'),zip:'Producer Role',files:()=>files('pr')},
     {k:'chain',g:'paper',n:'Chain of title binder',src:'Rights & Chain of Title · index and every linked paper',tool:'rights',has:()=>window.GroveRights?safe(()=>GroveRights.cleared().line,''):'',fp:()=>recJ('rts','rtx','clx','clm','clr','clc'),pages:()=>build(GroveRights.summaryHTML()+GroveRights.indexHTML()),zip:'Chain of title',binder:true},
+    {k:'deliv',g:'paper',n:'Delivery paper',src:'Delivery Checklist · each delivery’s checklist and papers',tool:'deliv',has:()=>window.GroveDeliv&&GroveDeliv.has()?safe(()=>GroveDeliv.sub(H()),''):'',fp:()=>recJ('dlv','dlx','rts','rtx','clx','crd'),pages:()=>build(GroveDeliv.wbHTML()),zip:'Delivery paper',binder:true,bfn:'GroveDeliv'},
     {k:'clog',g:'paper',n:'Clearances log',src:'Clearances & Releases',tool:'clear',has:()=>{const n=H().all('clc').length;return n?plural(n,'item'):''},fp:()=>recJ('clc'),pages:()=>fromSrc(GroveClear.logSrc())},
     {k:'ucast',g:'union',n:'Cast list',src:'Wrap · Union',tool:'wrap',union:1,has:()=>'Name, role, days worked',fp:()=>recJ('dpr','pp','cast'),pages:()=>fromSrc(GroveWrap._src('cast'))},
     {k:'utime',g:'union',n:'Time record',src:'Wrap · Union · from the DPRs',tool:'wrap',union:1,has:()=>dprDays().length?plural(dprDays().length,'day'):'',fp:()=>recJ('dpr'),pages:()=>fromSrc(GroveWrap._src('time'))},
@@ -252,10 +253,10 @@
   const clean=s=>String(s||'').replace(/[\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
   function zipFiles(rcId){const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;const keys=chosen(R,rc);const out=[];const seen=new Set();
     const add=(dir,f)=>{const ext=/^data:application\/pdf/.test(f.u)?'.pdf':/^data:image\/png/.test(f.u)?'.png':'.jpg';let base=clean(f.file?f.file.replace(/\.[a-z0-9]+$/i,''):'')||clean(f.n)||'File';let nm=`${dir}/${base}${ext}`;let i=2;while(seen.has(nm))nm=`${dir}/${base} ${i++}${ext}`;seen.add(nm);out.push({name:nm,data:b64(f.u)})};
-    keys.forEach((k,i)=>{const x=byK[k];const dir=`${p2(i+1)} ${clean(x.n)}`;if(x.binder){out.push({dir,binder:true});return}if(x.files)for(const f of x.files())add(dir,f);if(k==='perm')for(const f of files('perm'))add(dir,f)});
+    keys.forEach((k,i)=>{const x=byK[k];const dir=`${p2(i+1)} ${clean(x.n)}`;if(x.binder){out.push({dir,binder:true,bfn:x.bfn||''});return}if(x.files)for(const f of x.files())add(dir,f);if(k==='perm')for(const f of files('perm'))add(dir,f)});
     return out}
   // the chain of title binder goes in as its own folder (the index PDF plus every linked paper)
-  async function zipAll(rcId){const F=zipFiles(rcId);const out=[];for(const f of F){if(f.binder){try{(await GroveRights.binderFiles(f.dir)).forEach(x=>out.push(x))}catch(x){console.warn('binder',x)}}else out.push(f)}return out}
+  async function zipAll(rcId){const F=zipFiles(rcId);const out=[];for(const f of F){if(f.binder){try{(await (f.bfn&&window[f.bfn]?window[f.bfn]:GroveRights).binderFiles(f.dir)).forEach(x=>out.push(x))}catch(x){console.warn('binder',x)}}else out.push(f)}return out}
   async function zip(rcId){const F=await zipAll(rcId);if(!F.length){toast('No signed copies or permits to zip yet');return}const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;
     const a2=document.createElement('a');a2.href=URL.createObjectURL(zipOf(F));a2.download=fname(R,rc)+'.zip';document.body.appendChild(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},800)}
 
