@@ -21,7 +21,7 @@
    "group": "elite",
    "category": "elite",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.sundance.org",
    "oscar": {
     "qualifies": true,
     "awards": "Short Film Grand Jury Prize; Jury Awards: Intl Fiction, U.S. Fiction, Animation, Nonfiction",
@@ -29,14 +29,98 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": "2027-01-21",
+    "end": "2027-01-31",
+    "src": "https://www.sundance.org/blogs/2027-sundance-film-festival-to-take-place-january-21-31-in-boulder-colorado/",
+    "note": "First Boulder edition; world premieres Jan 21–26; online screenings Jan 28–31"
+   },
+   "sections": [
+    {
+     "name": "U.S. Short Films",
+     "notes": "At least half of financing from the U.S."
+    },
+    {
+     "name": "International Short Films",
+     "notes": "At least half of financing from outside the U.S."
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition: Early Jul 13, 2026 $55 · Official Aug 3, 2026 $75 · Late Aug 31, 2026 $95 (closed). Next cycle (2028) expected on the same calendar.",
+     "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 50 minutes including credits",
+     "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Dec 31, 2025 (2027 edition)",
+     "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "No premiere status required for eligibility; any public exhibition before Jan 1, 2026 makes it ineligible",
+     "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Made available to the public online (free or paid, incl. streaming) before Jan 1, 2026 = ineligible",
+     "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "Festival screenings before Jan 1, 2026 = ineligible",
+     "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "screener format",
+     "section": "All shorts",
+     "value": "Submitted through FilmFreeway",
+     "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Shorts competition",
+     "value": "Short Film Grand Jury Prize and Jury Awards qualify for the Oscars (99th list)",
+     "src": null,
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Scripted, nonfiction, experimental, animation and music videos all eligible",
+     "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Top U.S. shorts slot",
+    "buyers": true,
+    "press": true,
+    "prizes": "Jury awards",
+    "perks": null
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "cannes-film-festival",
@@ -46,7 +130,7 @@
    "group": "elite",
    "category": "elite",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.festival-cannes.com",
    "oscar": {
     "qualifies": true,
     "awards": "Palme d'Or – Best Short Film",
@@ -54,14 +138,133 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": "2027-05-11",
+    "end": "2027-05-22",
+    "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+    "note": "80th edition"
+   },
+   "sections": [
+    {
+     "name": "Short Films in Competition",
+     "notes": "Palme d'Or; under 15 min"
+    },
+    {
+     "name": "La Cinef",
+     "notes": "Film-school films only; fiction or animation, no documentaries; up to 60 min"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Short Films in Competition",
+     "value": "Entry form by Mar 1, 2027; film uploaded by Mar 8, 2027 (midnight French time). Fee €25 excl. VAT / €30 incl. VAT",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "deadline",
+     "section": "La Cinef",
+     "value": "Feb 15, 2027 (form filled and film uploaded). No fee",
+     "src": "https://cdn.festival-cannes.com/media/uploads/2026/06/reglement_la-cinef_2027_en.pdf",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "Short Films in Competition",
+     "value": "Under 15 minutes including credits (Cannes takes nothing between 15 and 60 min outside La Cinef)",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "La Cinef",
+     "value": "60 minutes maximum",
+     "src": "https://cdn.festival-cannes.com/media/uploads/2026/06/reglement_la-cinef_2027_en.pdf",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "Short Films in Competition",
+     "value": "Produced within the 12 months before the Festival",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "La Cinef",
+     "value": "Made within the 18 months before the Festival",
+     "src": "https://cdn.festival-cannes.com/media/uploads/2026/06/reglement_la-cinef_2027_en.pdf",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "Short Films in Competition",
+     "value": "Not shown in any international festival selection (one that screens shorts from several countries)",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "La Cinef",
+     "value": "Not presented at major international festivals; festivals in the country of origin allowed",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "Short Films in Competition",
+     "value": "Never shown on the Internet; distribution only in country of origin",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "student",
+     "section": "La Cinef",
+     "value": "Must be a student film made within a film-school curriculum",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "screener format",
+     "section": "All",
+     "value": "Upload via My Account portal; one multiplexed file up to 8 GB, max 1920×1080 (.mp4, .mov, WMV, .avi, FLV)",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Short Films in Competition",
+     "value": "Palme d'Or – Best Short Film qualifies for the Oscars (99th list)",
+     "src": null,
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "La Cinef",
+     "value": "Prizes: 1st €15,000 · 2nd €11,000 · 3rd €7,500",
+     "src": "https://cdn.festival-cannes.com/media/uploads/2026/06/reglement_la-cinef_2027_en.pdf",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "Short Films in Competition",
+     "value": "Selected films must carry the Festival logo and a Cannes title card",
+     "src": "https://www.festival-cannes.com/en/take-part/submit-a-film/",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Highest",
+    "buyers": true,
+    "press": true,
+    "prizes": "Palme d'Or (jury); La Cinef cash prizes",
+    "perks": null
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false,
+   "researched": true,
    "also": [
     "student (La Cinef)"
    ]
@@ -76,7 +279,7 @@
    "sameCity": [
     "interfilm-berlin"
    ],
-   "site": null,
+   "site": "https://www.berlinale.de",
    "oscar": {
     "qualifies": true,
     "awards": "Golden Bear – Short Film",
@@ -85,13 +288,94 @@
     "read": "2026-12-13"
    },
    "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "sections": [
+    {
+     "name": "Berlinale Shorts",
+     "notes": "Up to 25 world and international premieres"
+    },
+    {
+     "name": "Generation (shorts)",
+     "notes": "Young-audience section"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition: Nov 4, 2026, fee €75 (closed)",
+     "src": "https://www.berlinale.de/en/film-entry/submission/start.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "Berlinale Shorts",
+     "value": "30 minutes maximum",
+     "src": "https://www.berlinale.de/en/film-entry/submission/start.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "Generation (shorts)",
+     "value": "20 minutes maximum",
+     "src": "https://www.berlinale.de/en/film-entry/submission/start.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed within the 12 months before the festival; re-submissions not eligible",
+     "src": "https://www.berlinale.de/en/film-entry/submission/start.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "Berlinale Shorts",
+     "value": "International premiere at least (world premiere for German productions)",
+     "src": "https://www.berlinale.de/en/film-entry/submission/start.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "Generation (shorts)",
+     "value": "European premiere at least",
+     "src": "https://www.berlinale.de/en/film-entry/submission/start.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "screener format",
+     "section": "All shorts",
+     "value": "MP4 (H.264, AAC stereo); can’t be swapped after upload; at least picture lock",
+     "src": "https://www.berlinale.de/en/film-entry/submission/start.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Berlinale Shorts",
+     "value": "Golden Bear for Best Short qualifies for the Oscars; jury nominates the European Film Awards short candidate",
+     "src": "https://www.berlinale.de/en/festival/sections/berlinale-shorts.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "Berlinale Shorts",
+     "value": "Prizes: Golden Bear, Silver Bear Jury Prize, CUPRA Filmmaker Award €20,000",
+     "src": "https://www.berlinale.de/en/festival/sections/berlinale-shorts.html",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Highest",
+    "buyers": true,
+    "press": true,
+    "prizes": "Golden/Silver Bear; €20,000 award",
+    "perks": null
+   },
    "payToPlay": null,
-   "notes": [],
+   "notes": [
+    "2027 festival dates not on the entry page; usually mid-February. Rules links: /en/film-entry/guidelines/berlinale-shorts.html"
+   ],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "venice-film-festival",
@@ -101,7 +385,7 @@
    "group": "elite",
    "category": "elite",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.labiennale.org/en/cinema",
    "oscar": {
     "qualifies": true,
     "awards": "Orizzonti – Best Short Film",
@@ -109,14 +393,66 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": null,
+    "end": null,
+    "src": "https://www.labiennale.org/en/cinema/2026/submitting-film",
+    "note": "84th edition (2027) not announced; 2026 ran Sep 2–12. Usually late Aug–early Sep."
+   },
+   "sections": [
+    {
+     "name": "Orizzonti Short Films (Orizzonti Corti)",
+     "notes": "Competition; own submission form"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Orizzonti Short Films",
+     "value": "2026 cycle (reference until 2027 rules post): opens Feb 9; regular Apr 29, €80; late May 28, €100 (late fee from Apr 30)",
+     "src": "https://web9.labiennale.org/Selezione26/One?culture=en",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "Orizzonti Short Films",
+     "value": "20 minutes maximum including credits",
+     "src": "https://www.labiennale.org/en/cinema/2026/submitting-film",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "Orizzonti Short Films",
+     "value": "2026 cycle: completed after Sep 6, 2025 (about one year before the festival)",
+     "src": "https://www.labiennale.org/en/cinema/2026/submitting-film",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "Orizzonti Short Films",
+     "value": "World premiere; never shown publicly in any form, anywhere",
+     "src": "https://www.labiennale.org/en/cinema/2026/information",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Orizzonti Short Films",
+     "value": "Orizzonti Best Short Film qualifies for the Oscars (99th list)",
+     "src": null,
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Highest",
+    "buyers": true,
+    "press": true,
+    "prizes": "Orizzonti short award",
+    "perks": null
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "locarno-film-festival",
@@ -126,7 +462,7 @@
    "group": "elite",
    "category": "elite",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.locarnofestival.ch",
    "oscar": {
     "qualifies": true,
     "awards": "Pardino – Best Intl Short; Pardino – Best Swiss Short",
@@ -134,14 +470,70 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": null,
+    "end": null,
+    "src": "https://www.locarnofestival.ch/extra/rules-regulations.html",
+    "note": "Locarno80 (2027); August, exact dates not on the rules page"
+   },
+   "sections": [
+    {
+     "name": "Pardi di domani – Concorso Internazionale",
+     "notes": "Filmmakers who have not yet made a feature"
+    },
+    {
+     "name": "Pardi di domani – Concorso Nazionale",
+     "notes": "Swiss productions and co-productions"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Pardi di domani",
+     "value": "2027: Early Feb 18, CHF 40 · Regular Apr 8, CHF 60 · Late Apr 22, CHF 80 (all 2 pm Central European time); shorts fee applies up to 40 min",
+     "src": "https://www.locarnofestival.ch/five-tips-short-films-submissions.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "Pardi di domani",
+     "value": "59 minutes maximum; all genres",
+     "src": "https://www.locarnofestival.ch/extra/rules-regulations.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "Pardi di domani",
+     "value": "World or international premiere",
+     "src": "https://www.locarnofestival.ch/extra/rules-regulations.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "Pardi di domani",
+     "value": "Open only to filmmakers who have not yet made a feature-length film",
+     "src": "https://www.locarnofestival.ch/extra/rules-regulations.html",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Pardi di domani",
+     "value": "Pardino – Best Intl Short and Pardino – Best Swiss Short qualify for the Oscars (99th list)",
+     "src": null,
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "High",
+    "buyers": true,
+    "press": true,
+    "prizes": "Pardino awards (jury of three)",
+    "perks": null
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "international-film-festival-rotterdam",
@@ -151,7 +543,7 @@
    "group": "elite",
    "category": "elite",
    "sameCity": [],
-   "site": null,
+   "site": "https://iffr.com",
    "oscar": {
     "qualifies": false,
     "awards": null,
@@ -159,14 +551,90 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": "2027-01-28",
+    "end": "2027-02-07",
+    "src": "https://iffr.com/en/awards-competitions/tiger-short-competition"
+   },
+   "sections": [
+    {
+     "name": "Tiger Short Competition",
+     "notes": "22 films; three equal awards; open to all filmmakers, not only emerging"
+    },
+    {
+     "name": "Short & mid-length programme (non-competitive)",
+     "notes": "Shorts also play in combined programmes and installations"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition: early Jun 15, 2026 €40 · standard Aug 31, 2026 €55 · final Sep 15, 2026 (all ex. VAT, 17:00 CEST) (closed)",
+     "src": "https://iffr.com/en/iffr-pro-submissions/film-entry",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 64 minutes (1–63 min)",
+     "src": "https://iffr.com/en/frequently-asked-questions/professionals-faq/film-entry-films-eligible-for-submission",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Jan 1 of the year before the festival (2027: after Jan 1, 2026)",
+     "src": "https://iffr.com/en/iffr-pro-submissions/film-entry",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "Tiger Short Competition",
+     "value": "World premiere in Rotterdam",
+     "src": "https://iffr.com/en/frequently-asked-questions/professionals-faq/film-entry-films-eligible-for-submission",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "Short & mid-length programme (non-competitive)",
+     "value": "World, international or European premiere; a Dutch-premiere-only short is not considered or refunded",
+     "src": "https://iffr.com/en/wp-content/uploads/sites/2/2026/05/Terms-Conditions-submissions-IFFR-2027.pdf",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "A film submitted before and not selected is not reconsidered",
+     "src": "https://iffr.com/en/frequently-asked-questions/professionals-faq/film-entry-films-eligible-for-submission",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "Finished screening copy due six weeks before the festival",
+     "src": "https://iffr.com/en/iffr-pro-submissions/film-entry",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "Tiger Short Competition",
+     "value": "Three Tiger Short Awards of €5,000 each",
+     "src": "https://iffr.com/en/awards-competitions/tiger-short-competition",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "High",
+    "buyers": true,
+    "press": true,
+    "prizes": "3 × €5,000 (jury)",
+    "perks": null
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "toronto-international-film-festival",
@@ -176,7 +644,7 @@
    "group": "elite",
    "category": "elite",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.tiff.net",
    "oscar": {
     "qualifies": true,
     "awards": "Best Intl Short; Best Canadian Short",
@@ -184,14 +652,54 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": null,
+    "end": null,
+    "src": "https://www.tiff.net/submissions",
+    "note": "52nd festival, September 2027; dates not posted"
+   },
+   "sections": [
+    {
+     "name": "Short Cuts",
+     "notes": "Shorts section still runs (48 films in 2025)"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Short Cuts",
+     "value": "2027 submissions not open yet; rules and deadlines to be posted",
+     "src": "https://www.tiff.net/submissions",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Short Cuts",
+     "value": "Best Intl Short and Best Canadian Short qualify for the Oscars (99th list)",
+     "src": null,
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "Short Cuts",
+     "value": "Awards: Best International Short, Best Canadian Short, Best Animated Short; each a $10,000 CAD bursary",
+     "src": "https://tiff.net/awards",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Highest",
+    "buyers": true,
+    "press": true,
+    "prizes": "$10,000 CAD bursaries (jury)",
+    "perks": null
+   },
    "payToPlay": null,
-   "notes": [],
+   "notes": [
+    "Re-check runtime, premiere and fee rules when 2027 submissions open (usually spring)."
+   ],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "sxsw-film-tv-festival",
@@ -204,7 +712,7 @@
     "austin-film-festival",
     "fantastic-fest"
    ],
-   "site": null,
+   "site": "https://sxsw.com",
    "oscar": {
     "qualifies": true,
     "awards": "Shorts Jury Awards: Animated, Documentary, Narrative",
@@ -212,14 +720,86 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": "2027-03-15",
+    "end": "2027-03-21",
+    "src": "https://sxsw.com/film-tv-festival/"
+   },
+   "sections": [
+    {
+     "name": "Shorts competition",
+     "notes": "Narrative, Documentary, Animated (plus other shorts programs)"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition: opened Jul 28, 2026; first Aug 25; second Sep 15 ($70); final Oct 1, 2026 ($90) (closed; late entry by coupon only)",
+     "src": "https://sxsw.com/film-submissions/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 40 minutes",
+     "src": "https://cart.sxsw.com/products/filmapp-short",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed in 2025, 2026, or on track for early 2027",
+     "src": "https://support.sxsw.com/hc/en-us/articles/206421345-SHORTS-What-is-the-SXSW-premiere-and-eligibility-policy-for-short-films",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Premiere status tiers (World, North American, U.S.); none may have been broadcast/streamed on TV in any country",
+     "src": "https://support.sxsw.com/hc/en-us/articles/206421345-SHORTS-What-is-the-SXSW-premiere-and-eligibility-policy-for-short-films",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Not available on the Internet for any period before SXSW",
+     "src": "https://support.sxsw.com/hc/en-us/articles/206421345-SHORTS-What-is-the-SXSW-premiere-and-eligibility-policy-for-short-films",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "screener format",
+     "section": "All shorts",
+     "value": "Private online link (Vimeo, unlisted YouTube) working before you apply and kept unchanged until March; submissions only via sxsw.com",
+     "src": "https://cart.sxsw.com/products/filmapp-short",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "Invited films screen on DCP (2026 rules)",
+     "src": "https://cart.sxsw.com/products/filmapp-short",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Shorts competition",
+     "value": "Narrative, Documentary and Animated short jury winners qualify for the Oscars; also BAFTA and Spirit Awards qualifying",
+     "src": "https://sxsw.com/film-tv-festival/",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "High",
+    "buyers": true,
+    "press": true,
+    "prizes": "Jury awards",
+    "perks": null
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "bfi-london-film-festival",
@@ -229,7 +809,7 @@
    "group": "elite",
    "category": "elite",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.bfi.org.uk/london-film-festival",
    "oscar": {
     "qualifies": false,
     "awards": null,
@@ -237,14 +817,54 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": null,
+    "end": null,
+    "src": "https://www.bfi.org.uk/explore-our-festivals/70th-bfi-london-film-festival-submissions",
+    "note": "71st edition, October 2027; dates not posted"
+   },
+   "sections": [
+    {
+     "name": "Short Film Competition",
+     "notes": "Shortlisted from across the festival programme"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "UK & Ireland shorts",
+     "value": "2026 edition closed; 2025 reference: UK and Ireland shorts (25 min or less) and mid-length (26–50 min) by May 23, 17:00 BST",
+     "src": "https://www.bfi.org.uk/explore-our-festivals/69th-bfi-london-film-festival-submissions-are-open",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "UK & Ireland shorts",
+     "value": "Shorts 25 minutes or less; mid-length 26–50 minutes",
+     "src": "https://www.bfi.org.uk/explore-our-festivals/69th-bfi-london-film-festival-submissions-are-open",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Open submissions are listed for UK and Ireland shorts only; a U.S. short likely enters by invitation. Confirm with the festival.",
+     "src": "https://www.bfi.org.uk/explore-our-festivals/69th-bfi-london-film-festival-submissions-are-open",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "High",
+    "buyers": true,
+    "press": true,
+    "prizes": "Short Film Award (jury)",
+    "perks": null
+   },
    "payToPlay": null,
-   "notes": [],
+   "notes": [
+    "Important for NYU films: open submission appears limited to UK/Irish shorts."
+   ],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "palm-springs-shortfest",
