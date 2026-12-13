@@ -84,7 +84,7 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 </style>
 
 <nav class="mnav" id="mnav"><b>Producer Hat · mock</b>
-<a href="#lang">0 Color language</a><a href="#decide">1 The Squeeze · Decide</a><a href="#gardener">2 A decision</a><a href="#shared">3 Shared view</a><a href="#loc">4 What-if stack</a><a href="#day1">5 On the day</a><a href="#gate">6 A rule gate</a><a href="#status">7 Status</a><a href="#brief">8 Producer's Brief</a><a href="#split">9 Split view</a><a href="#print">10 Report</a>
+<a href="#lang">0 Color language</a><a href="#decide">1 The Squeeze · Decide</a><a href="#gardener">2 A decision</a><a href="#shared">3 Shared view</a><a href="#loc">4 What-if stack</a><a href="#day1">5 On the day</a><a href="#gate">6 A hard stop</a><a href="#status">7 Status</a><a href="#brief">8 Producer's Brief</a><a href="#split">9 Split view</a><a href="#print">10 Report</a>
 <span class="smp">Sample production: Orchard Hours · names and amounts are samples</span></nav>
 
 <!-- 0 LANGUAGE -->
@@ -99,8 +99,10 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 <div class="sw" style="--c:var(--amb)"><div class="c"></div><div><b>Needs attention</b><span>At risk, unconfirmed, due this week</span></div></div>
 <div class="sw"><div class="c" style="border:1.5px solid #111;display:grid;place-items:center;font-weight:900">✓</div><div><b>Ready</b><span>A quiet black check. No green.</span></div></div></div>
 <div class="lc"><h3>How soon?</h3>
-<div class="urg"><span style="background:rgba(17,17,17,.22)"></span><span style="background:rgba(17,17,17,.4)"></span><span style="background:rgba(17,17,17,.6)"></span><span style="background:rgba(17,17,17,.9)"></span><span style="background:#111;outline:3px solid #111;outline-offset:2px"></span></div>
-<p>Weeks away is faded. This week is full strength. Today gets a heavy border. Decided, snoozed and past items fade back.</p></div>
+<p><b>Grouped:</b> Today · Next 48 hours · This week · Later</p>
+<div class="fbar"><span><i style="width:85%"></i></span>plenty left</div><div class="fbar"><span><i style="width:30%"></i></span>burning down</div><div class="fbar"><span><i style="width:6%"></i></span>almost spent</div>
+<p style="margin-top:10px"><span class="cdn">6 days</span> &nbsp; <span class="cdn">by 6:00 PM Thu</span> &nbsp; <span class="cdn now">Tonight · 10:30 PM</span></p>
+<p>Decided items get a check and go to the log.</p></div>
 <div class="lc"><h3>Where does it hit?</h3><p style="margin:0 0 6px">Thin stripes only, never fills.</p>
 <p><span class="ln L-story">Story</span> <span class="ln L-sch">Schedule</span> <span class="ln L-bud">Budget</span></p><p><span class="ln L-ppl">People</span> <span class="ln L-sent">Sent &amp; signed</span> <span class="ln L-due">Deadlines</span></p>
 <p>Green appears only for money, including a covered meter.</p></div>
@@ -115,7 +117,7 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 <div><div style="height:30px;background:#111"></div><b>Real</b></div><div><div style="height:30px;border:2.5px dotted #111"></div><b>Suggested</b></div><div><div style="height:30px;--c:#111" class="hatch"></div><b>What-if</b></div></div>
 <p><span class="dep onew" style="padding-right:14px">Deal memo · signed</span> &nbsp;Notched corner: can't be undone</p>
 <p><span class="dep">Art</span> <span class="dep">Camera &amp; Lighting</span> Department</p>
-<p><span class="tk">Thread</span> <span class="tk knot">Knot</span> <span class="tk gate">Gate</span></p></div>
+<p><span class="tk">Quick fix</span> <span class="tk knot">Trade-off</span> <span class="tk gate">Hard stop</span></p></div>
 </div></div></div></section>
 
 <style>
@@ -131,7 +133,7 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 .hz-g .cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr)}
 .hz-g .cols i{border-left:1px solid var(--ln)}.hz-g .cols i.sd{background:rgba(189,81,3,.07)}
 .hz-now{position:absolute;top:0;bottom:0;width:2px;background:#111}
-.fuse{position:absolute;top:12px;height:14px;background:var(--fc)}
+.fuse{position:absolute;top:12px;height:14px;background:#111}
 .fuse::after{content:"";position:absolute;right:-7px;top:-4px;width:12px;height:22px;background:var(--fc);clip-path:polygon(0 0,100% 50%,0 100%)}
 .tail{position:absolute;top:18px;height:0;border-top:2px dotted #111}
 .tail b{position:absolute;right:-4px;top:-9px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #111}
@@ -147,6 +149,9 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 .dc .t h3{font-size:21px}
 .dc .meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .dc .by{font-weight:900}.dc .by em{font-style:normal}
+.cdn{font-weight:900}.cdn.now{background:#111;color:#fff;padding:2px 8px}
+.fbar{display:flex;align-items:center;gap:8px;font-weight:900;font-size:11px;margin-top:6px}.fbar span{flex:1;height:8px;border:1.5px solid #111;position:relative}.fbar span i{position:absolute;left:0;top:0;bottom:0;background:#111}
+.dc.today{border-width:3px}
 .dc .rec{margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .dc .rec b{font-size:11px;text-transform:none}
 .dc .st{margin-left:auto;font-weight:900;font-size:11.5px;background:var(--or);color:#fff;padding:2px 8px}
@@ -176,7 +181,7 @@ details.col>summary .c{font:900 12px Lato}
 <div class="q"><b>The Squeeze · Decide.</b> What you see when you open Producer Hat. Today in the sample: Wed, Mar 10, two days before Day 1.
 <ol><li>The horizon strip: each fuse runs from now to the decide-by date, and the dotted tail runs on to what it protects. Click a row to find its card; click a card to open it. Is this the right first thing to see?</li>
 <li>"Shot list late" shows root-cause grouping: one decision with the four things it holds up. Right?</li>
-<li>Right rail: quick ones (tick to fix, or Do all), room found with where the Brief would spend it, and two check-in questions. Is that the right order?</li>
+<li>Right rail: quick fixes (tick to fix, or Do all), room found with where the Brief would spend it, and two check-in questions. Is that the right order?</li>
 <li>"Later" and "Snoozed" start collapsed. What's new since your last visit shows as a count in the side nav only.</li></ol></div>
 <div class="app">
 <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button>Script Desk</button><button>Shot Plot</button><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
@@ -188,7 +193,7 @@ details.col>summary .c{font:900 12px Lato}
 <div class="hz" id="hz"></div>
 <div class="dgrid"><div id="dlist"></div>
 <div class="rail">
-<div class="box"><h4>Quick ones <button class="b" id="doall" style="padding:2px 8px">Do all 3</button></h4><div class="bd" id="quick"></div></div>
+<div class="box"><h4>Quick fixes <button class="b" id="doall" style="padding:2px 8px">Do all 3</button></h4><div class="bd" id="quick"></div></div>
 <div class="box"><h4>Room found</h4><div class="bd">
 <div class="rm"><b>Day 3 runs 1 hr 10 min under its day.</b><div class="to">Brief would spend it on → owed shot 4C <span class="pip"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></div></div>
 <div class="rm"><b>Crafty: Allow $180, Needs total $122.</b><div class="to">$58 free → <span class="kd k-protect"><i></i>Gardener travel</span></div></div></div></div>
@@ -250,7 +255,7 @@ details.col>summary .c{font:900 12px Lato}
 <div class="main">
 <a class="back" href="#decide">‹ The Squeeze</a>
 <div class="dh"><div><h1>Who plays the Gardener</h1>
-<div class="tags"><span class="tk knot">Knot</span><span class="own" data-own="joint">Joint · Director</span><span class="ln L-story">Story</span><span class="ln L-bud">Budget</span><span class="ln L-ppl">People</span><span class="ln L-sent">Sent &amp; signed</span><span class="ln L-due">Deadlines</span><span>Highest scene <span class="pip" data-w="4"></span> · average 3.5</span></div></div>
+<div class="tags"><span class="tk knot">Trade-off</span><span class="own" data-own="joint">Joint · Director</span><span class="ln L-story">Story</span><span class="ln L-bud">Budget</span><span class="ln L-ppl">People</span><span class="ln L-sent">Sent &amp; signed</span><span class="ln L-due">Deadlines</span><span>Highest scene <span class="pip" data-w="4"></span> · average 3.5</span></div></div>
 <div class="fz"><b>Decide by</b><span class="big">Thu, Mar 11 · 6:00 PM</span><div class="bar"><i style="width:72%"></i></div><b style="margin-top:4px">27 hr left · first work day Sat, Mar 13</b></div></div>
 <div class="nothing"><b>If nothing is decided:</b> Scenes 3 and 8 shoot without the Gardener on Sat and Sun. Wardrobe fitting can't happen.</div>
 
@@ -350,7 +355,7 @@ details.col>summary .c{font:900 12px Lato}
 <div class="main">
 <a class="back" href="#decide">‹ The Squeeze</a>
 <div class="dh"><div><h1>The kitchen location fell through</h1>
-<div class="tags"><span class="tk knot">Knot</span><span class="own" data-own="mine">Mine</span><span>Sc 4 · Kitchen <span class="pip" data-w="5"></span></span><span class="kd k-protect"><i></i>Protect · the kitchen's morning light</span></div></div>
+<div class="tags"><span class="tk knot">Trade-off</span><span class="own" data-own="mine">Mine</span><span>Sc 4 · Kitchen <span class="pip" data-w="5"></span></span><span class="kd k-protect"><i></i>Protect · the kitchen's morning light</span></div></div>
 <div class="fz"><b>Decide by</b><span class="big">Thu, Mar 11 · 12:00 PM</span><div class="bar"><i style="width:84%"></i></div><b style="margin-top:4px">21 hr left · Day 3 Sun, Mar 14</b></div></div>
 <div class="applied" id="applied">Applied · Board, Locations, Lighting Plan and Travel updated · Budget +$95 accepted · logged Wed, Mar 10</div>
 <div class="optb" id="locopt"><a class="on" data-o="a">A · Halsey St apartment<small>Scouted second choice</small></a><a data-o="b">B · Re-dress Day 1's kitchen<small>Moves sc 4 to Day 1</small></a><a data-o="c">C · Keep looking<small>Cutoff Thu 12:00 PM</small></a></div>
@@ -380,7 +385,10 @@ details.col>summary .c{font:900 12px Lato}
 .shot{border:1.5px solid #111;padding:6px 10px;display:grid;gap:2px;min-width:118px}
 .shot b{font-size:14px}.shot.cut{opacity:.45;text-decoration:line-through}
 .fixd{display:inline-flex;align-items:center;gap:6px;font-weight:900;background:#111;color:#fff;padding:2px 8px;font-size:11.5px}
-.o3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.o3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.o3 .oc.fbk{background:#ececec;color:#222;border-style:dashed}.o3 .oc.fbk.on{background:#e2e2e2}
+.fbl{display:inline-block;font-weight:900;font-size:11px;background:#222;color:#fff;padding:1px 7px;margin-bottom:6px}
+.shot{min-width:170px}.shot.pu{border-style:dashed;background:#ececec}
 .o3 .oc{border:1.5px solid #111;padding:12px;cursor:pointer}
 .o3 .oc.on{box-shadow:inset 0 5px 0 var(--or);background:var(--tint)}
 .o3 .oc h3{font-size:19px;margin-bottom:6px}
@@ -392,14 +400,16 @@ details.col>summary .c{font:900 12px Lato}
 <div class="q"><b>On the day · Day 1 wrapped two hours behind.</b> Fri, Mar 12, 9:40 PM. The revised Day 2 call sheet has to go out by 10:30 PM.
 <ol><li>The day bars show plan vs actual and what each option does to Days 2 and 3, hatched. The 12-hour line is drawn on every day. Click each option.</li>
 <li>Owed shots show their story weight, and the ones an option drops are struck out. Readable at 9:40 PM on your phone? The phone version comes after this round.</li>
-<li>"3 days · Fixed" sits in the header as a fact, and a fourth day is never offered. Right?</li></ol></div>
+<li>"3 days · Fixed" sits in the header as a fact, and a fourth day is never offered. Right?</li>
+<li>D is a small-unit pickup, the fallback. It's gray and dashed so it reads as held in reserve, never recommended. Only Pickup-safe shots can go to it: inserts, details, cutaways, wides without actors, POV, MOS singles of one actor, silhouettes. The DP confirms the tag.</li>
+<li>Does a small-unit pickup count against the 3-day Fixed limit, or sit outside it?</li></ol></div>
 <div class="app">
 <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb mark">Producer Hat <span class="ct">5</span></button></span></div>
 <div class="body"><div class="side" data-side="squeeze"></div>
 <div class="main">
 <a class="back" href="#decide">‹ The Squeeze</a>
 <div class="dh"><div><h1>Day 1 ran two hours long</h1>
-<div class="tags"><span class="tk knot">Knot</span><span class="own" data-own="mine">Mine</span><span class="ln L-story">Story</span><span class="ln L-sch">Schedule</span><span class="ln L-sent">Sent &amp; signed</span><span class="fixd">3 days · Fixed</span></div></div>
+<div class="tags"><span class="tk knot">Trade-off</span><span class="own" data-own="mine">Mine</span><span class="ln L-story">Story</span><span class="ln L-sch">Schedule</span><span class="ln L-sent">Sent &amp; signed</span><span class="fixd">3 days · Fixed</span></div></div>
 <div class="fz now"><b>Decide by</b><span class="big">Tonight · 10:30 PM</span><div class="bar"><i style="width:93%"></i></div><b style="margin-top:4px">50 min left · revised Day 2 call sheet</b></div></div>
 <b>Owed from Day 1</b>
 <div class="owed" id="owed"></div>
@@ -430,7 +440,7 @@ details.col>summary .c{font:900 12px Lato}
 
 <!-- 6 GATE -->
 <section class="scr" id="s-gate">
-<div class="q"><b>A rule gate · A plugged-in light in the bathroom.</b> The director added a mirror practical to sc 7. A plugged-in light in a bathroom makes the production NYU Level 3, and the Level 3 window closed Feb 24. You can't trade the gate, but you can decide how to clear it.
+<div class="q"><b>A hard stop · A plugged-in light in the bathroom.</b> The director added a mirror practical to sc 7. A plugged-in light in a bathroom makes the production NYU Level 3, and the Level 3 window closed Feb 24. You can't trade the gate, but you can decide how to clear it.
 <ol><li>The level strip shows where you are, where the change takes you (hatched red), and that the window has closed. Only the level and its date show, never "approved" or "safe". OK?</li>
 <li>The fallback written in the Creative Core is the first option and the recommendation. Options that would leave the gate open aren't shown at all. Right?</li>
 <li>When an option needs someone else's yes (DP, director), it's marked Ask first on the card.</li>
@@ -441,7 +451,7 @@ details.col>summary .c{font:900 12px Lato}
 <div class="main">
 <a class="back" href="#decide">‹ The Squeeze</a>
 <div class="dh"><div><h1>The mirror practical raises the NYU level</h1>
-<div class="tags"><span class="tk gate">Gate</span><span class="own" data-own="joint">Joint · Director</span><span>Sc 7 · Bathroom <span class="pip" data-w="3"></span></span><span class="ln L-story">Story</span><span class="ln L-due">Deadlines</span></div></div>
+<div class="tags"><span class="tk gate">Hard stop</span><span class="own" data-own="joint">Joint · Director</span><span>Sc 7 · Bathroom <span class="pip" data-w="3"></span></span><span class="ln L-story">Story</span><span class="ln L-due">Deadlines</span></div></div>
 <div class="fz"><b>Decide by</b><span class="big">Thu, Mar 11 · 5:00 PM</span><div class="bar"><i style="width:68%"></i></div><b style="margin-top:4px">Gear checkout Fri, Mar 12 · 9:00 AM</b></div></div>
 <div class="lvl"><div><h3>Level 1</h3>No special scenes</div><div class="cur"><h3>Level 2 · now</h3>Production Advisor · simple scenes</div><div class="tgt"><h3>Level 3</h3>Risk Management · plugged-in light in a bathroom<br><span class="cl">Window closed Feb 24</span></div></div>
 <div class="core" style="border-color:#111"><div class="ic" style="background:#fff;border:5px solid var(--or)"></div><div><b>Flex · The mirror's warm glow</b> <span class="pip" data-w="3"></span><br>Fallback written Jan 19: battery LED bulb strip, same 2700K, taped behind the mirror frame.</div></div>
@@ -479,7 +489,7 @@ details.col>summary .c{font:900 12px Lato}
 .risk-t th{background:#111;color:#fff;text-align:left;padding:6px 8px;font-size:11.5px}
 .risk-t td{padding:7px 8px;border-bottom:1px solid var(--ln)}
 .ch{font-weight:900;font-size:11px;padding:0 6px;border:1.5px solid #111}
-.ch.l{background:#111;color:#fff}.ch.u{opacity:.45}
+.ch.l{background:#111;color:#fff}.ch.u{background:#e4e4e4;color:#2a2a2a;border-color:#e4e4e4}
 </style>
 
 <!-- 7 STATUS -->
@@ -660,7 +670,9 @@ const OWN={mine:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#111
 $$('[data-w]').forEach(e=>e.outerHTML=pips(+e.dataset.w));
 $$('[data-own]').forEach(e=>e.innerHTML=OWN[e.dataset.own]+e.innerHTML);
 $('#own-demo').innerHTML=OWN.mine+'Mine &nbsp; '+OWN.joint+'Joint &nbsp; '+OWN.theirs+'Theirs';
-const fc=h=>'rgba(17,17,17,'+(h<12?1:h<30?.9:h<60?.6:h<120?.4:.22)+')';
+const fc=h=>'#111';
+const band=h=>h<12?'Today':h<48?'Next 48 hours':h<168?'This week':'Later';
+const cdn=d=>d.h<12?`<span class="cdn now">${d.by}</span>`:d.h<48?`<span class="cdn">by ${d.by}</span>`:`<span class="cdn">${Math.round(d.h/24)} days</span>`;
 
 // side nav
 const SIDE=[['Producer Hat'],['The Squeeze','squeeze','#decide','2 new'],["Producer's Brief",'brief','#brief'],['Decision log','log','#decide'],['Share'],['Print','print','#print']];
@@ -668,21 +680,21 @@ $$('.side').forEach(s=>{s.innerHTML=SIDE.map(([t,k,h,n])=>k?`<a href="${h}" clas
 
 // decide
 const D=[
-{id:'gardener',t:'Who plays the Gardener',k:'knot',own:'joint',ow:'Joint · Director',by:'Thu, Mar 11 · 6:00 PM',h:27,ev:3,evl:'Sat · first work day',dx:1.75,lanes:['story','bud','ppl','sent','due'],w:4,rec:'Go with Maya R. · cover $320 from Gives first and shared rides',st:'Money to confirm',href:'#gardener'},
-{id:'loc',t:'The kitchen location fell through',k:'knot',own:'mine',ow:'Mine',by:'Thu, Mar 11 · 12:00 PM',h:21,ev:4,evl:'Sun · Day 3',dx:1.5,lanes:['story','sch','bud','sent','ppl','due'],w:5,rec:'Halsey St apartment, with the Crew Meet moved and fixtures spread',href:'#loc'},
-{id:'gate',t:'The mirror practical raises the NYU level',k:'gate',own:'joint',ow:'Joint · Director',by:'Thu, Mar 11 · 5:00 PM',h:26,ev:2,evl:'Fri · gear checkout',dx:1.7,lanes:['story','due'],w:3,rec:'Battery bulb strip behind the mirror · stays Level 2',href:'#gate'},
-{id:'shots',t:'Shot list is five days late',k:'knot',own:'theirs',ow:'Theirs · Director',by:'Thu, Mar 11 · 10:00 AM',h:19,ev:2,evl:'Fri · checkout',dx:1.42,lanes:['sch','due'],w:0,rec:'Ask the director for Day 1 shots first; Day 2 and 3 by Fri',kids:['Lighting Plan for Day 1 can\'t start','Send to Equipment is waiting','Sequencer Day 2 has no order','Drop-in gear form due Thu']}];
+{id:'gardener',t:'Who plays the Gardener',k:'knot',own:'joint',ow:'Joint · Director',by:'Thu, Mar 11 · 6:00 PM',h:27,lead:72,ev:3,evl:'Sat · first work day',dx:1.75,lanes:['story','bud','ppl','sent','due'],w:4,rec:'Go with Maya R. · cover $320 from Gives first and shared rides',st:'Money to confirm',href:'#gardener'},
+{id:'loc',t:'The kitchen location fell through',k:'knot',own:'mine',ow:'Mine',by:'Thu, Mar 11 · 12:00 PM',h:21,lead:96,ev:4,evl:'Sun · Day 3',dx:1.5,lanes:['story','sch','bud','sent','ppl','due'],w:5,rec:'Halsey St apartment, with the Crew Meet moved and fixtures spread',href:'#loc'},
+{id:'gate',t:'The mirror practical raises the NYU level',k:'gate',own:'joint',ow:'Joint · Director',by:'Thu, Mar 11 · 5:00 PM',h:26,lead:72,ev:2,evl:'Fri · gear checkout',dx:1.7,lanes:['story','due'],w:3,rec:'Battery bulb strip behind the mirror · stays Level 2',href:'#gate'},
+{id:'shots',t:'Shot list is five days late',k:'knot',own:'theirs',ow:'Theirs · Director',by:'Today · 6:00 PM',h:5,lead:120,ev:2,evl:'Fri · checkout',dx:0.75,lanes:['sch','due'],w:0,rec:'Ask the director for Day 1 shots first; Day 2 and 3 by Fri',kids:['Lighting Plan for Day 1 can\'t start','Send to Equipment is waiting','Sequencer Day 2 has no order','Drop-in gear form due Thu']}];
 const LN={story:['Story','L-story'],sch:['Schedule','L-sch'],bud:['Budget','L-bud'],ppl:['People','L-ppl'],sent:['Sent & signed','L-sent'],due:['Deadlines','L-due']};
 const DAYS=[['Wed 10',0],['Thu 11',0],['Fri 12 · D1',1],['Sat 13 · D2',1],['Sun 14 · D3',1],['Mon 15',0]];
 const now=0.55/6*100;
 $('#hz').innerHTML=`<div class="hz-h"><span style="padding:6px 12px">Decide by → what it protects</span><div class="hz-days">${DAYS.map(([d,s])=>`<span class="${s?'sd':''}">${d}</span>`).join('')}</div></div>`+
 D.map(d=>{const x=(d.dx/6)*100,ev=((d.ev+0.5)/6)*100;return `<div class="hz-r" data-id="${d.id}"><div class="hz-n">${OWN[d.own]}${d.t}</div><div class="hz-g"><div class="cols">${DAYS.map(([,s])=>`<i class="${s?'sd':''}"></i>`).join('')}</div><span class="hz-now" style="left:${now}%"></span><span class="fuse" style="--fc:${fc(d.h)};left:${now}%;width:${x-now}%"></span><span class="tail" style="left:${x+1.2}%;width:${ev-x-1.2}%"><b></b></span><span class="hz-lab" style="left:${ev+1.5}%">${d.evl}</span></div></div>`}).join('');
-const card=d=>`<div class="dc" data-id="${d.id}"><div class="u" style="--fc:${fc(d.h)}"></div><div class="in"><div class="t"><span class="tk ${d.k}">${d.k==='knot'?'Knot':d.k==='gate'?'Gate':'Thread'}</span><h3>${d.t}</h3>${d.st?`<span class="st">${d.st}</span>`:''}</div>
-<div class="meta"><span class="own">${OWN[d.own]}${d.ow}</span><span class="by">Decide by ${d.by} · <em>${d.h} hr</em></span>${d.w?pips(d.w):''}</div>
-<div class="meta">${d.lanes.map(l=>`<span class="ln ${LN[l][1]}">${LN[l][0]}</span>`).join('')}</div>
-${d.kids?`<ul class="kids">${d.kids.map(k=>`<li><span class="tk">Thread</span>${k}</li>`).join('')}</ul>`:''}
+const card=d=>`<div class="dc${d.h<12?' today':''}" data-id="${d.id}"><div class="u" style="--fc:${fc(d.h)}"></div><div class="in"><div class="t"><span class="tk ${d.k}">${d.k==='knot'?'Trade-off':d.k==='gate'?'Hard stop':'Quick fix'}</span><h3>${d.t}</h3>${d.st?`<span class="st">${d.st}</span>`:''}</div>
+<div class="meta"><span class="own">${OWN[d.own]}${d.ow}</span><span class="by">Decide ${cdn(d)}</span>${d.w?pips(d.w):''}</div>
+${d.lead?`<div class="fbar"><span><i style="width:${d.h/d.lead*100}%"></i></span>${d.h} hr left</div>`:''}<div class="meta">${d.lanes.map(l=>`<span class="ln ${LN[l][1]}">${LN[l][0]}</span>`).join('')}</div>
+${d.kids?`<ul class="kids">${d.kids.map(k=>`<li><span class="tk">Quick fix</span>${k}</li>`).join('')}</ul>`:''}
 <div class="rec"><b>Recommended</b><span>${d.rec}</span></div></div></div>`;
-$('#dlist').innerHTML=`<div class="grp">This week <span class="c">${D.length}</span></div>`+D.map(card).join('')+
+$('#dlist').innerHTML=['Today','Next 48 hours','This week'].map(b=>{const L=D.filter(d=>band(d.h)===b);return L.length?`<div class="grp">${b} <span class="c">${L.length}</span></div>`+L.map(card).join(''):''}).join('')+
 `<details class="col"><summary>Later <span class="c">3</span></summary>${card({id:'x1',t:'Festival submission budget has no line',k:'thread',own:'mine',ow:'Mine',by:'Mon, Apr 5',h:600,lanes:['bud'],w:0,rec:'Add a Festivals account at $0 Allow'})}</details>
 <details class="col"><summary>Snoozed <span class="c">1</span></summary><div style="padding:6px 0">Second camera body · snoozed to Mon, Mar 15 · "decide after Day 1"</div></details>`;
 const sel=id=>{$$('#s-decide [data-id]').forEach(e=>e.classList.toggle('sel',e.dataset.id===id))};
@@ -694,7 +706,7 @@ $$('#quick input').forEach(c=>c.addEventListener('change',()=>{Q[+c.dataset.i].d
 const left=Q.filter(q=>!q.d).length;$('#doall').textContent=left?'Do all '+left:'Done';$('#doall').disabled=!left};
 $('#doall').addEventListener('click',()=>{Q.forEach(q=>q.d=true);drawQ()});drawQ();
 const CI=[['Has anyone been promised a credit, a meal or a ride you haven\'t logged?'],['Did the director mention new props since the last breakdown?']];
-const drawCI=()=>{$('#checkin').innerHTML=CI.map((c,i)=>c.a?`<div class="ci"><b>${c[0]}</b><div style="margin-top:4px;font-weight:900">${c.a==='y'?'Yes → added as a thread':'No · asked again next week'}</div></div>`:`<div class="ci"><b>${c[0]}</b><div class="yn"><button class="b" data-i="${i}" data-a="n">No</button><button class="b" data-i="${i}" data-a="y">Yes…</button></div></div>`).join('');
+const drawCI=()=>{$('#checkin').innerHTML=CI.map((c,i)=>c.a?`<div class="ci"><b>${c[0]}</b><div style="margin-top:4px;font-weight:900">${c.a==='y'?'Yes → added as a quick fix':'No · asked again next week'}</div></div>`:`<div class="ci"><b>${c[0]}</b><div class="yn"><button class="b" data-i="${i}" data-a="n">No</button><button class="b" data-i="${i}" data-a="y">Yes…</button></div></div>`).join('');
 $$('#checkin button').forEach(b=>b.addEventListener('click',()=>{CI[+b.dataset.i].a=b.dataset.a;drawCI()}))};drawCI();
 
 // gardener money
@@ -777,17 +789,18 @@ $('#clear').addEventListener('click',()=>{lon[lo]=[0,0,0];drawLoc()});
 $$('#locopt a').forEach(a=>a.addEventListener('click',()=>{$$('#locopt a').forEach(x=>x.classList.toggle('on',x===a));lo=a.dataset.o;$('#s-loc .stk h4').textContent='Stacked edits · Option '+lo.toUpperCase();$('#applied').classList.remove('on');drawLoc()}));
 
 // day 1
-const OW=[['2B','Sc 2',2,'25 min'],['2C','Sc 2',2,'20 min'],['5A','Sc 5',4,'35 min'],['5B','Sc 5',4,'30 min']];
+const OW=[['2B','Sc 2 · wide, Ines waits',2,'25 min',0],['2C','Sc 2 · insert, bus timetable',2,'20 min',1],['5A','Sc 5 · Ines and the flowers',4,'35 min',0],['5B','Sc 5 · Ines’s hands, cutting',4,'30 min',1]];
 const OPT=[{t:'Fold into Day 3\'s room, drop 2C',d:[[0,14],[0,11.6],[0,10.5,0,1.3]],cut:['2C'],p:['Day 3 wraps 6:50 PM · inside 12 hr','2C was covered by the 2A wide','Revised Day 2 sheet: no change'],rec:1},
 {t:'Combine 5A + 5B in one setup',ask:'DP',d:[[0,14],[0,11.6,0,0.3],[0,10.5,0,0.6]],cut:[],p:['Saves 35 min · 2B, 2C fit Day 2','Day 2 wraps 6:55 PM','Revised Day 2 sheet: wrap +20 min']},
-{t:'Cut Day 1\'s owed sc 2 shots',ask:'Director',d:[[0,14],[0,11.6],[0,10.5,0,1.1]],cut:['2B','2C'],p:['Sc 2 '+pips(2)+' loses two angles','Day 3 wraps 6:35 PM','Revised Day 2 sheet: no change']}];
+{t:'Cut Day 1\'s owed sc 2 shots',ask:'Director',d:[[0,14],[0,11.6],[0,10.5,0,1.1]],cut:['2B','2C'],p:['Sc 2 '+pips(2)+' loses two angles','Day 3 wraps 6:35 PM','Revised Day 2 sheet: no change']},
+{t:'Pick up 2C and 5B later with a small unit',fb:1,ask:'DP',d:[[0,14],[0,11.6],[0,10.5,0,1]],cut:[],pu:['2C','5B'],p:['Director, DP and Ines · half day, date to set','Day 3 takes 2B and 5A · wraps 6:30 PM','Needs Ines, the backyard and the gear again']}];
 let os=0;
 const drawD1=()=>{const o=OPT[os];
-$('#owed').innerHTML=OW.map(s=>`<div class="shot${o.cut.includes(s[0])?' cut':''}"><b>${s[0]}</b><span>${s[1]} · ${s[3]}</span>${pips(s[2])}</div>`).join('');
+$('#owed').innerHTML=OW.map(s=>`<div class="shot${o.cut.includes(s[0])?' cut':''}${(o.pu||[]).includes(s[0])?' pu':''}"><b>${s[0]}</b><span>${s[1]} · ${s[3]}</span>${pips(s[2])}${s[4]?`<span class="dep" style="justify-self:start">${(o.pu||[]).includes(s[0])?'To pickup':'Pickup-safe'}</span>`:''}</div>`).join('');
 const row=(n,base,extra,over,len)=>`<div class="dr"><div class="n">${n}</div><div class="tr"><span class="ax"></span><span class="seg" style="left:0;width:${base/14*100}%"></span>${over?`<span class="ov" style="left:${base/14*100}%;width:${over/14*100}%"></span>`:''}${extra?`<span class="wi hatch" style="left:${base/14*100}%;width:${extra/14*100}%"></span>`:''}<span class="lim" style="left:${12/14*100}%"></span></div><div class="v">${len}</div></div>`;
 const d2=o.d[1],d3=o.d[2];
 $('#days').innerHTML=row('Day 1 · Fri',12,0,2,'14 hr · <span style="color:var(--ambk)">+2 hr</span>')+row('Day 2 · Sat',d2[1],d2[3]||0,0,(d2[1]+(d2[3]||0)).toFixed(1)+' hr')+row('Day 3 · Sun',d3[1],d3[3]||0,0,(d3[1]+(d3[3]||0)).toFixed(1)+' hr');
-$('#o3').innerHTML=OPT.map((x,i)=>`<div class="oc${i===os?' on':''}" data-i="${i}"><h3>${'ABC'[i]} · ${x.t}</h3>${x.ask?`<span class="kd k-ask"><i></i>Ask first · ${x.ask}</span>`:''}${x.p.map(p=>`<p>${p}</p>`).join('')}${x.rec?'<b style="color:var(--or)">Recommended</b>':''}</div>`).join('');
+$('#o3').innerHTML=OPT.map((x,i)=>`<div class="oc${i===os?' on':''}${x.fb?' fbk':''}" data-i="${i}">${x.fb?'<span class="fbl">Fallback · only if necessary</span>':''}<h3>${'ABCD'[i]} · ${x.t}</h3>${x.ask?`<span class="kd k-ask"><i></i>Ask first · ${x.ask}</span>`:''}${x.p.map(p=>`<p>${p}</p>`).join('')}${x.rec?'<b style="color:var(--or)">Recommended</b>':''}</div>`).join('');
 $$('#o3 .oc').forEach(e=>e.addEventListener('click',()=>{os=+e.dataset.i;drawD1()}))};drawD1();
 
 // gate: editable estimate
