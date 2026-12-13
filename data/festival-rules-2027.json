@@ -2,7 +2,7 @@
  "kind": "grove-festival-rules",
  "cycle": "2027",
  "built": "2026-12-13",
- "about": "Starter festival rule sheets for Rules & Requirements. Read from each festival's own site (and the Academy for Oscar marks). Every row carries its source and date read; nothing is verified until the user ticks it; flag when the year turns.",
+ "about": "Starter festival rule sheets for Rules & Requirements. Read from each festival's own site (and the Academy for Oscar marks). Every row carries its source and date read; nothing is verified until the user ticks it; flag when the year turns. STATES: a row is a rule read on the festival's own pages (src + read date), unverified until the user ticks it; snapshot:\"reference\" = read from the last cycle because the next isn't posted; gaps[] = headline fields with no row (not-read: not on the festival's pages when read; hidden-while-closed / partial: fees); third-party claims live in notes as \"Unconfirmed\" and never drive warnings or fit; status dormant / no-shorts keeps a sheet out of suggestions.",
  "academy": {
   "list": "99th Academy Awards Short Films Qualifying Festival List",
   "window": "2025-10-01 to 2026-09-30",
@@ -27,7 +27,8 @@
     "awards": "Short Film Grand Jury Prize; Jury Awards: Intl Fiction, U.S. Fiction, Animation, Nonfiction",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-01-21",
@@ -120,7 +121,14 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "cannes-film-festival",
@@ -136,7 +144,8 @@
     "awards": "Palme d'Or – Best Short Film",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-05-11",
@@ -267,6 +276,17 @@
    "researched": true,
    "also": [
     "student (La Cinef)"
+   ],
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
    ]
   },
   {
@@ -285,7 +305,8 @@
     "awards": "Golden Bear – Short Film",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": null,
    "sections": [
@@ -375,7 +396,22 @@
     "2027 festival dates not on the entry page; usually mid-February. Rules links: /en/film-entry/guidelines/berlinale-shorts.html"
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "venice-film-festival",
@@ -391,7 +427,8 @@
     "awards": "Orizzonti – Best Short Film",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -411,7 +448,8 @@
      "section": "Orizzonti Short Films",
      "value": "2026 cycle (reference until 2027 rules post): opens Feb 9; regular Apr 29, €80; late May 28, €100 (late fee from Apr 30)",
      "src": "https://web9.labiennale.org/Selezione26/One?culture=en",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -425,7 +463,8 @@
      "section": "Orizzonti Short Films",
      "value": "2026 cycle: completed after Sep 6, 2025 (about one year before the festival)",
      "src": "https://www.labiennale.org/en/cinema/2026/submitting-film",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "premiere",
@@ -452,7 +491,26 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "locarno-film-festival",
@@ -468,7 +526,8 @@
     "awards": "Pardino – Best Intl Short; Pardino – Best Swiss Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -533,7 +592,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "international-film-festival-rotterdam",
@@ -549,7 +631,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-01-28",
@@ -634,7 +717,26 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "toronto-international-film-festival",
@@ -650,7 +752,8 @@
     "awards": "Best Intl Short; Best Canadian Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -699,7 +802,42 @@
     "Re-check runtime, premiere and fee rules when 2027 submissions open (usually spring)."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "sxsw-film-tv-festival",
@@ -718,7 +856,8 @@
     "awards": "Shorts Jury Awards: Animated, Documentary, Narrative",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-03-15",
@@ -779,7 +918,8 @@
      "section": "All shorts",
      "value": "Invited films screen on DCP (2026 rules)",
      "src": "https://cart.sxsw.com/products/filmapp-short",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "qualifies for",
@@ -799,7 +939,14 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "bfi-london-film-festival",
@@ -815,7 +962,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -835,7 +983,8 @@
      "section": "UK & Ireland shorts",
      "value": "2026 edition closed; 2025 reference: UK and Ireland shorts (25 min or less) and mid-length (26–50 min) by May 23, 17:00 BST",
      "src": "https://www.bfi.org.uk/explore-our-festivals/69th-bfi-london-film-festival-submissions-are-open",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -864,7 +1013,42 @@
     "Important for NYU films: open submission appears limited to UK/Irish shorts."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "palm-springs-shortfest",
@@ -882,7 +1066,8 @@
     "awards": "Best of Festival; Best Animated; Best Documentary; Best Live Action (15 min and under); Best Live Action (over 15 min)",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-06-22",
@@ -985,7 +1170,18 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "clermont-ferrand-international-short-film-festival",
@@ -1001,7 +1197,8 @@
     "awards": "Grand Prix – Intl; Grand Prix – National",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-01-29",
@@ -1072,7 +1269,34 @@
     "Unconfirmed (third-party): no premiere rule; past entries not accepted even in a new version."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "aspen-shortsfest",
@@ -1088,7 +1312,8 @@
     "awards": "Best Animation, Comedy, Documentary, Drama, Short Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-06",
@@ -1160,7 +1385,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "tampere-film-festival",
@@ -1176,7 +1424,8 @@
     "awards": "Grand Prix – Intl; Best Fiction – Intl; Best Documentary – Intl; Main Prize – National",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-03-10",
@@ -1276,7 +1525,18 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "encounters-film-festival",
@@ -1292,7 +1552,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-09-29",
@@ -1379,7 +1640,22 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "interfilm-berlin",
@@ -1397,7 +1673,8 @@
     "awards": "Best Animation; Best Live Action (Intl Competition)",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -1421,7 +1698,8 @@
      "section": "All",
      "value": "Reference 2026: Jan 26 – May 29 via Shortfilmdepot only",
      "src": "https://www.interfilm.de/en/service/submit-films-at-interfilm/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -1451,7 +1729,38 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "hollyshorts-film-festival",
@@ -1476,7 +1785,8 @@
     "awards": "Best Short Grand Prize; Animation; Live Action; Documentary",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-08-12",
@@ -1528,7 +1838,34 @@
     "Beware look-alike FilmFreeway listings (Hollywood ShortsFest, Holly Shorts Fest - HSF) — not the same festival."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "la-shorts-international-film-festival",
@@ -1553,7 +1890,8 @@
     "awards": "Best of Fest; Animation; Documentary; Best Intl",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": null,
    "sections": [],
@@ -1616,7 +1954,26 @@
     "Festival dates not on the submit page (usually July). Beware similar names (Los Angeles Short Film Festival, LA Indie Shorts)."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "oberhausen-international-short-film-festival",
@@ -1632,7 +1989,8 @@
     "awards": "Grand Prize of the City; Grand Prize – German Competition",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-27",
@@ -1730,7 +2088,22 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "afi-fest",
@@ -1755,7 +2128,8 @@
     "awards": "Grand Jury Prize – Animated, Documentary, Live Action Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -1770,7 +2144,8 @@
      "section": "All",
      "value": "Reference 2026: Mar 1 / Apr 12 / May 31; waivers by email to fest.programming@AFI.com",
      "src": "https://www.afi.com/news/afi-fest-2026-dates-announced-and-submissions-open/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -1784,7 +2159,8 @@
      "section": "All",
      "value": "Reference 2026: completed after Oct 1, 2025",
      "src": "https://www.afi.com/news/afi-fest-2026-dates-announced-and-submissions-open/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "qualifies for",
@@ -1804,7 +2180,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "austin-film-festival",
@@ -1823,7 +2226,8 @@
     "awards": "Jury Awards – Animated, Documentary, Narrative Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -1847,7 +2251,42 @@
     "Unconfirmed (third-party): ≤40 min, completed after Apr 1, 2025, Austin premiere."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "cleveland-international-film-festival",
@@ -1863,7 +2302,8 @@
     "awards": "Best Animated, Documentary, Live Action Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-13",
@@ -1919,7 +2359,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "florida-film-festival",
@@ -1935,14 +2402,24 @@
     "awards": "Grand Jury Award – Animated, Documentary, Narrative Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-09",
     "end": "2027-04-18",
     "src": "https://filmfreeway.com/FloridaFilmFestival"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Competition",
+     "notes": ""
+    },
+    {
+     "name": "American Independent Competition",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -1977,7 +2454,38 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "atlanta-film-festival",
@@ -1993,14 +2501,20 @@
     "awards": "Best Animated, Documentary, Narrative Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-22",
     "end": "2027-05-02",
     "src": "https://filmfreeway.com/ATLFF"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Animated shorts",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "runtime",
@@ -2030,7 +2544,34 @@
     "2027 deadlines likely closed (final Nov 6, 2026 per third party); notification Feb 12, 2027."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "deadline",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "nashville-film-festival",
@@ -2046,7 +2587,8 @@
     "awards": "Best Animated, Documentary, Narrative Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": null,
    "sections": [],
@@ -2093,7 +2635,30 @@
     "58th festival dates and deadlines not read."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "deadline",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "seattle-international-film-festival",
@@ -2111,7 +2676,8 @@
     "awards": "Grand Jury Prize – Animated, Documentary, Live Action Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-05-13",
@@ -2184,7 +2750,18 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "chicago-international-film-festival",
@@ -2200,7 +2777,8 @@
     "awards": "Gold Hugo – Animated, Documentary, Live Action Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -2231,7 +2809,8 @@
      "section": "All",
      "value": "Reference (62nd/2026 call): completed after Aug 1, 2025",
      "src": "https://www.chicagofilmfestival.com/festival/submit/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "premiere",
@@ -2263,7 +2842,26 @@
     "2027 call and fees not read."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "deadline",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "indy-shorts-international-film-festival",
@@ -2279,7 +2877,8 @@
     "awards": "Grand Prize – Animated, Documentary, Narrative",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-07-20",
@@ -2361,7 +2960,26 @@
     "Unconfirmed (asianfilmfestivals.com): completed on/after Jan 1, 2026; no premiere requirement."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "rhode-island-international-film-festival",
@@ -2377,14 +2995,28 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-08-03",
     "end": "2027-08-08",
     "src": "https://filmfreeway.com/RIFilmFest"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Most categories",
+     "notes": ""
+    },
+    {
+     "name": "Exceptions",
+     "notes": ""
+    },
+    {
+     "name": "College / High School",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -2438,7 +3070,34 @@
     "Unconfirmed: completed after Jan 1, 2025."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "ann-arbor-film-festival",
@@ -2454,7 +3113,8 @@
     "awards": "Ken Burns Best of Fest; Chris Frayne Animation; Kasdan Narrative",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -2539,7 +3199,26 @@
     "Official page silent on premiere and online rules."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "blackstar-film-festival",
@@ -2557,14 +3236,20 @@
     "awards": "Short Documentary Jury; Short Narrative Jury",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-08-05",
     "end": "2027-08-08",
     "src": "https://filmfreeway.com/BlackStarFest"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Short Narrative / Short Documentary",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -2629,7 +3314,26 @@
     "Official site submissions page still shows 2022 text; FilmFreeway is current."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "student-academy-awards",
@@ -2654,7 +3358,8 @@
     "awards": "Award route: Gold, Silver or Bronze medal qualifies the film (Academy rules)",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -2686,7 +3391,8 @@
      "section": "All",
      "value": "Reference 2026: completed and submitted for credit May 19, 2025–Apr 26, 2026, within one year of graduation",
      "src": "https://filmfreeway.com/StudentAcademyAwards",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -2748,7 +3454,30 @@
    ],
    "verified": false,
    "researched": true,
-   "route": true
+   "route": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "deadline",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "bafta-student-film-awards",
@@ -2773,7 +3502,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": null,
    "sections": [],
@@ -2793,7 +3523,46 @@
    ],
    "verified": false,
    "researched": true,
-   "route": true
+   "route": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "deadline",
+     "state": "not-read"
+    },
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "nyu-tisch-first-run-film-festival",
@@ -2819,7 +3588,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-07",
@@ -2827,7 +3597,12 @@
     "src": "https://filmfreeway.com/FirstRun_NYU",
     "note": "721 Broadway"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Grad Film",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -2873,7 +3648,38 @@
    "notes": [],
    "verified": false,
    "researched": true,
-   "schoolOnly": "NYU"
+   "schoolOnly": "NYU",
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "savannah-film-festival",
@@ -2889,7 +3695,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-10-23",
@@ -2971,7 +3778,22 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "national-film-festival-for-talented-youth-nffty",
@@ -2989,7 +3811,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-01",
@@ -3027,7 +3850,46 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "sehsuchte-international-student-film-festival",
@@ -3043,7 +3905,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-21",
@@ -3072,7 +3935,8 @@
      "section": "All",
      "value": "None required (2026 rules)",
      "src": "https://sehsuechte.de/wp-content/uploads/2025/11/Regularien-2026_EN_FINAL.pdf",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "prior festivals",
@@ -3093,7 +3957,8 @@
      "section": "All",
      "value": "English subtitles for non-English films (2026 rules)",
      "src": "https://sehsuechte.de/wp-content/uploads/2025/11/Regularien-2026_EN_FINAL.pdf",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "other",
@@ -3109,7 +3974,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "student",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "camerimage",
@@ -3125,7 +4013,8 @@
     "awards": "Golden Frog – Short Documentary only",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3145,7 +4034,8 @@
      "section": "Études",
      "value": "Reference 2026: Jul 31, free",
      "src": "https://camerimage.pl/en/news/last-call-for-student-etudes--pilot-episodes-and-music-videos",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "student",
@@ -3177,7 +4067,38 @@
     "Unconfirmed: 35 min per étude, 120 min per school."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "tribeca-festival",
@@ -3203,14 +4124,20 @@
     "awards": "Best Animated; Best Short Documentary; Best Narrative Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-06-03",
     "end": "2027-06-12",
     "src": "https://tribecafilm.com/festival/submissions"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Student shorts",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -3265,7 +4192,26 @@
     "A public NYC screening (e.g. First Run in April) can spend the NY premiere — check with Tribeca before playing both."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "new-york-film-festival",
@@ -3291,7 +4237,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3311,7 +4258,8 @@
      "section": "Shorts",
      "value": "Reference 2025: FilmFreeway, through May 5, $50",
      "src": "https://www.filmlinc.org/nyff/daily/flc-announces-63rd-new-york-film-festival-call-for-short-film-submissions/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -3327,7 +4275,38 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "bamcinemafest",
@@ -3353,7 +4332,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": null,
    "sections": [],
@@ -3372,7 +4352,10 @@
     "Dormant — keep hidden from suggestions until BAM announces an edition."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "dormant",
+   "statusNote": "No 2025 or 2026 edition found",
+   "gaps": []
   },
   {
    "id": "brooklyn-film-festival",
@@ -3398,14 +4381,24 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-05-20",
     "end": "2027-06-03",
     "src": "https://filmfreeway.com/BrooklynFilmFestival"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Narrative & Doc Shorts",
+     "notes": ""
+    },
+    {
+     "name": "Competition",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -3464,7 +4457,22 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "urbanworld-film-festival",
@@ -3490,7 +4498,8 @@
     "awards": "Best Narrative Short (U.S.)",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3498,14 +4507,20 @@
     "src": "https://filmfreeway.com/UrbanworldFilmFestival",
     "note": "Five days in Manhattan; 2027 dates not posted"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Competition",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
      "section": "All",
      "value": "Fees not shown while entries are closed; reference 2026 cycle: extended deadline Jul 17, 2026",
      "src": "https://filmfreeway.com/UrbanworldFilmFestival",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -3519,7 +4534,8 @@
      "section": "All",
      "value": "After Jan 1, 2025 (2026 cycle)",
      "src": "https://filmfreeway.com/UrbanworldFilmFestival",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "prior festivals",
@@ -3549,7 +4565,30 @@
     "FEES NOT FOUND: listing hides fees while closed; check when the 2027 call opens."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "newfest",
@@ -3575,7 +4614,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3583,7 +4623,12 @@
     "src": "https://filmfreeway.com/NewFest",
     "note": "39th edition October 2027; call opens January 2027"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Features",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -3620,7 +4665,38 @@
     "FEES NOT FOUND: check when the 2027 call opens."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "asian-american-international-film-festival",
@@ -3646,7 +4722,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3692,7 +4769,38 @@
     "Unconfirmed: shorts under 40 minutes."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "rooftop-films",
@@ -3718,7 +4826,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3733,7 +4842,8 @@
      "section": "Shorts",
      "value": "Reference 2026 Summer Series (USD): Early Oct 17, 2025 $20 · Regular Dec 5 $25 · Late Jan 23, 2026 $35; submitters get two tickets",
      "src": "https://rooftopfilms.com/submit/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -3768,7 +4878,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "hamptons-international-film-festival",
@@ -3784,7 +4921,8 @@
     "awards": "Best Narrative Short; Best Documentary Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3808,7 +4946,8 @@
      "section": "All",
      "value": "Fees not shown while closed; reference 2026 deadlines: Earlybird Mar 16 · Regular Apr 2 · Late Apr 23 · Extended May 14",
      "src": "https://hamptonsfilmfest.org/hiff34-submissions/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "one entry",
@@ -3862,7 +5001,30 @@
     "FEES NOT FOUND: check when the 2027 call opens."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "woodstock-film-festival",
@@ -3878,7 +5040,8 @@
     "awards": "Best Animated, Narrative, Documentary Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3886,7 +5049,16 @@
     "src": "https://filmfreeway.com/WoodstockFilmFestival",
     "note": "October"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Narrative / Doc / Animated / Teen / Hudson Valley Shorts",
+     "notes": ""
+    },
+    {
+     "name": "Student Short",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -3928,7 +5100,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "montclair-film",
@@ -3944,7 +5143,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -3952,14 +5152,20 @@
     "src": "https://filmfreeway.com/MontclairFilm",
     "note": "October; 2026 ran Oct 16–25"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Emerging Filmmakers Competition",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
      "section": "Shorts",
      "value": "Reference 2026 cycle (USD): before Apr 24 $35 · to May 29 $40 · Late Jun 19 $50; Student films $30/$35/$45 with student ID",
      "src": "https://filmfreeway.com/MontclairFilm",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -3980,7 +5186,38 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "san-sebastian-international-film-festival",
@@ -3996,7 +5233,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -4016,7 +5254,8 @@
      "section": "Nest",
      "value": "Reference 2026: Jun 2 – Jul 2, free",
      "src": "https://www.sansebastianfestival.com/2026/film_registration/reglamentos/1/23022/in",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -4071,6 +5310,25 @@
    "researched": true,
    "also": [
     "student (Nest)"
+   ],
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
    ]
   },
   {
@@ -4087,7 +5345,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -4114,7 +5373,8 @@
      "section": "All",
      "value": "Reference 2026: Jun 2, 18:00 KST, free",
      "src": "https://www.biff.kr/pop/file/2026_Official_Submission_and_Selection_Rules_&_Regulation_eng_final_as_of_2026-03-10.pdf",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -4144,7 +5404,34 @@
     "Not an open route for a U.S. short unless it has Asian elements."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "melbourne-international-film-festival",
@@ -4160,14 +5447,24 @@
     "awards": "City of Melbourne Grand Prix; Best Australian Short; Best Animation; Best Documentary Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-08-05",
     "end": "2027-08-22",
     "src": "https://filmfreeway.com/MelbourneInternationalFilmFestival"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "International Shorts",
+     "notes": ""
+    },
+    {
+     "name": "Australian Shorts",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -4197,7 +5494,38 @@
     "Unconfirmed: completed after Jan 1, 2026; no prior Victoria screening or online availability; previously submitted films ineligible."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "edinburgh-international-film-festival",
@@ -4213,7 +5541,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -4228,7 +5557,8 @@
      "section": "Shorts",
      "value": "Reference 2026: Jan 6 – Apr 17; $55 early, $75 regular; non-refundable",
      "src": "https://www.edfilmfest.org/submissions/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -4260,7 +5590,34 @@
     "Relaunched format since 2024; separate from Edinburgh Short Film Festival."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "cork-international-film-festival",
@@ -4276,7 +5633,8 @@
     "awards": "Grand Prix – Intl Short; Irish Short; Documentary Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -4284,7 +5642,24 @@
     "src": "https://corkfilmfest.org/submissions/",
     "note": "November"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "International Shorts",
+     "notes": ""
+    },
+    {
+     "name": "Irish / Cork Shorts",
+     "notes": ""
+    },
+    {
+     "name": "Competition",
+     "notes": ""
+    },
+    {
+     "name": "Grand Prix",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -4333,7 +5708,26 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "glasgow-short-film-festival",
@@ -4349,7 +5743,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-03-17",
@@ -4405,7 +5800,26 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "hamburg-international-short-film-festival",
@@ -4421,14 +5835,24 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-06-01",
     "end": "2027-06-06",
     "src": "https://festival.shortfilm.com/en/submissions"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "International / German / Mo&Friese",
+     "notes": ""
+    },
+    {
+     "name": "Competitions",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -4465,7 +5889,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "vis-vienna-shorts",
@@ -4481,14 +5928,28 @@
     "awards": "Vienna Short Film Award; ASIFA Austria Award; Austrian Short Film Award",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-05-25",
     "end": "2027-05-30",
     "src": "https://filmfreeway.com/viennashorts"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Austrian / Non-competitive",
+     "notes": ""
+    },
+    {
+     "name": "Competitions",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -4546,7 +6007,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "uppsala-international-short-film-festival",
@@ -4562,14 +6046,24 @@
     "awards": "Uppsala Grand Prix; Best Swedish Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-10-25",
     "end": "2027-10-31",
     "src": "https://filmfreeway.com/UppsalaShortFilmFestival"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Competitions",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -4613,7 +6107,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "regard-saguenay-international-short-film-festival",
@@ -4629,14 +6146,20 @@
     "awards": "Grand Prix; Canadian Grand Prix",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-03-17",
     "end": "2027-03-21",
     "src": "https://festivalregard.com/en/call-for-entries"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Official Competition",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -4667,7 +6190,42 @@
     "Unconfirmed: under 40 minutes."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "sarajevo-film-festival",
@@ -4683,7 +6241,8 @@
     "awards": "Heart of Sarajevo – Best Short; Best European Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -4691,21 +6250,32 @@
     "src": "https://www.sff.ba/en/news/12803/film-submissions-for-the-32nd-sarajevo-film-festival-programmes",
     "note": "August; 2026 ran Aug 14–21"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Competition – Short Film",
+     "notes": ""
+    },
+    {
+     "name": "Other programmes",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
      "section": "Competition – Short Film",
      "value": "FREE; reference 2026 deadline May 25",
      "src": "https://www.sff.ba/en/news/12803/film-submissions-for-the-32nd-sarajevo-film-festival-programmes",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "deadline",
      "section": "Other programmes",
      "value": "Short up to 30 min: 40 BAM / €20; reference deadline May 15",
      "src": "https://www.sff.ba/en/news/12803/film-submissions-for-the-32nd-sarajevo-film-festival-programmes",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -4726,7 +6296,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "palm-springs-international-film-festival",
@@ -4744,7 +6341,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-01-07",
@@ -4767,7 +6365,10 @@
     "No shorts route."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "no-shorts",
+   "goTo": "palm-springs-shortfest",
+   "gaps": []
   },
   {
    "id": "slamdance-film-festival",
@@ -4792,7 +6393,8 @@
     "awards": "Grand Jury Award – Animated, Narrative Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-02-18",
@@ -4871,7 +6473,26 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "new-orleans-film-festival",
@@ -4889,14 +6510,24 @@
     "awards": "Helen Hill Animated, Documentary, Narrative Short Jury Awards",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-10-21",
     "end": "2027-10-26",
     "src": "https://filmfreeway.com/NewOrleansFilmFestival"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Narrative / Doc / Experimental Short",
+     "notes": ""
+    },
+    {
+     "name": "Animated Short",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -4941,7 +6572,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "outfest-los-angeles",
@@ -4966,7 +6624,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -4997,7 +6656,10 @@
     "DORMANT: check whether Outfest LA returns in 2027."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "dormant",
+   "statusNote": "Paused for 2026; OutfestNEXT ran instead",
+   "gaps": []
   },
   {
    "id": "santa-barbara-international-film-festival",
@@ -5013,7 +6675,8 @@
     "awards": "Best Animated, Live Action, Documentary Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-02-03",
@@ -5048,7 +6711,38 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "mill-valley-film-festival",
@@ -5064,7 +6758,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -5079,7 +6774,8 @@
      "section": "All",
      "value": "Fees not shown while closed; reference deadlines Early Apr 20 · Final May 11 · Late Jun 1",
      "src": "https://www.mvff.com/call-for-entries/",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "completion",
@@ -5109,7 +6805,34 @@
     "FEES NOT FOUND for current cycle. Old official reference (2016 form): shorts 30 min and under $35–$45."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    }
+   ]
   },
   {
    "id": "denver-film-festival",
@@ -5125,14 +6848,20 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-10-21",
     "end": "2027-10-31",
     "src": "https://filmfreeway.com/DenverFilmFestival"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Colorado Local / Animated Student Shorts",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -5174,7 +6903,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "philadelphia-film-festival",
@@ -5192,7 +6944,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -5237,7 +6990,42 @@
     "Fees only partly read; full table hidden while closed."
    ],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    },
+    {
+     "kind": "fee",
+     "state": "partial"
+    }
+   ]
   },
   {
    "id": "sarasota-film-festival",
@@ -5253,14 +7041,20 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-09",
     "end": "2027-04-18",
     "src": "https://www.sarasotafilmfestival.com/"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "NYU Students",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -5295,7 +7089,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "fantastic-fest",
@@ -5314,7 +7135,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-09-16",
@@ -5356,7 +7178,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "sitges-film-festival",
@@ -5372,7 +7221,8 @@
     "awards": "SOFC Best Short; Best Animated Short",
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -5380,14 +7230,24 @@
     "src": "https://filmfreeway.com/SITGES-InternationalFantasticFilmFestivalofCatalonia",
     "note": "October"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Official Fantàstic",
+     "notes": ""
+    },
+    {
+     "name": "Best Short (Fantàstic, Anima’t)",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
      "section": "Shorts",
      "value": "Reference 2026 cycle: €60 early (Jun 18) · €70 final (Jul 16); waivers only through partners or schools",
      "src": "https://filmfreeway.com/SITGES-InternationalFantasticFilmFestivalofCatalonia",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -5422,7 +7282,26 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "fantasia-international-film-festival",
@@ -5438,14 +7317,24 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-07-15",
     "end": "2027-08-01",
     "src": "https://filmfreeway.com/FantasiaFilmFestival"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "International / Asian Short",
+     "notes": ""
+    },
+    {
+     "name": "Canadian Short",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -5494,7 +7383,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "beyond-fest",
@@ -5519,7 +7431,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -5527,7 +7440,12 @@
     "src": "https://beyondfest.com/submit/",
     "note": "LA 2027 dates not posted; Beyond Chicago Mar 24–28, 2027"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Beyond Chicago",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -5569,7 +7487,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "screamfest",
@@ -5594,14 +7535,24 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-10-05",
     "end": "2027-10-14",
     "src": "https://filmfreeway.com/ScreamfestHorrorFilmFestival"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Shorts (10–25.9 min)",
+     "notes": ""
+    },
+    {
+     "name": "Super / Extended Shorts",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -5636,7 +7587,38 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "overlook-film-festival",
@@ -5654,7 +7636,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-04-15",
@@ -5696,7 +7679,34 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "neuchatel-international-fantastic-film-festival",
@@ -5712,7 +7722,8 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": null,
@@ -5727,7 +7738,8 @@
      "section": "Shorts",
      "value": "CHF 20 per entry (reference 2025 terms; school films exempt); 2027 call open",
      "src": "https://nifff.ch/wp-content/uploads/2024/11/CallEntries_2025_TermsShorts_V2.pdf",
-     "read": "2026-12-13"
+     "read": "2026-12-13",
+     "snapshot": "reference"
     },
     {
      "kind": "runtime",
@@ -5769,7 +7781,26 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "brooklyn-horror-film-festival",
@@ -5795,14 +7826,24 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-10-14",
     "end": "2027-10-21",
     "src": "https://filmfreeway.com/BrooklynHorrorFest"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Horror & Head Trip Shorts",
+     "notes": ""
+    },
+    {
+     "name": "NYC, Slayed & Culture Shock Shorts",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -5844,7 +7885,30 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   },
   {
    "id": "popcorn-frights",
@@ -5860,14 +7924,20 @@
     "awards": null,
     "list": "99th",
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
-    "read": "2026-12-13"
+    "read": "2026-12-13",
+    "recheck": "100th list"
    },
    "dates": {
     "start": "2027-08-05",
     "end": "2027-08-15",
     "src": "https://filmfreeway.com/PopcornFrights"
    },
-   "sections": [],
+   "sections": [
+    {
+     "name": "Horror/Genre Shorts",
+     "notes": ""
+    }
+   ],
    "rows": [
     {
      "kind": "deadline",
@@ -5888,7 +7958,38 @@
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": true
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    },
+    {
+     "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
   }
  ]
 }
