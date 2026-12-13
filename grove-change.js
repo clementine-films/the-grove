@@ -55,8 +55,10 @@
   const short=n=>{const p=String(n||'').trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]||''};
 
   // ---------- trying a change on a copy of the Schedule and Sequencer data
+  // fn works on a detached copy: the open data can share objects with the saved records, so changing it in place
+  // would leak the tried change into them (a waiting Schedule move was silently put back when its card was drawn)
   function sandbox(fn){const keep=dataSnap(),u=undoBusy,E0=window._E,sel=[selSc,selDay,selB];undoBusy=true;
-    try{return fn()}finally{setData(JSON.parse(keep));undoBusy=u;window._E=E0;[selSc,selDay,selB]=sel}}
+    try{setData(JSON.parse(keep));return fn()}finally{setData(JSON.parse(keep));undoBusy=u;window._E=E0;[selSc,selDay,selB]=sel}}
   const seqd=d=>!!(SEQ.days&&SEQ.days[d]&&(SEQ.days[d].rows||[]).some(r=>r.t!=='BAN'));
   // what the cards compare, for the days a change touches
   function metrics(ds){applyCal();const E=evaluate(BOARD);window._E=E;const out={end:{},call:{},code:{},rel:{},turns:{},sent:{},late:{},has:{}};

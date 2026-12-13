@@ -17,11 +17,13 @@
     pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js'}catch(e){}res()};s.onerror=()=>{pdfP=null;rej(new Error('pdf'))};document.head.appendChild(s)});return pdfP}
   // her documents are set in Lato with EB Garamond titles (both SIL Open Font License, vendor/fonts). If they can't be
   // fetched the PDF falls back to the built-in Helvetica / Times so a form is still made.
+  // ligatures off: joined fi / fl / ff glyphs came out with a wrong width ("Confi dentiality")
+  const NOLIG={liga:false,clig:false,dlig:false};
   let fontP=null,fkP=null;
   function fk(){if(window.fontkit)return Promise.resolve();if(fkP)return fkP;fkP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/fontkit.umd.min.js';s.onload=()=>res();s.onerror=()=>{fkP=null;rej(new Error('fontkit'))};document.head.appendChild(s)});return fkP}
   async function fonts(doc,only){try{await fk();if(!fontP)fontP=Promise.all(['Lato-Regular','Lato-Bold','EBGaramond-SemiBold','EBGaramond-SemiBoldItalic'].map(n=>fetch('vendor/fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()})));
-      const [a,b,c,d]=await fontP;doc.registerFontkit(window.fontkit);const font=await doc.embedFont(a,{subset:false});if(only)return {font,custom:true};
-      return {font,bold:await doc.embedFont(b,{subset:true}),serif:await doc.embedFont(c,{subset:false}),ital:await doc.embedFont(d,{subset:false}),custom:true}}
+      const [a,b,c,d]=await fontP;doc.registerFontkit(window.fontkit);const font=await doc.embedFont(a,{subset:false,features:NOLIG});if(only)return {font,custom:true};
+      return {font,bold:await doc.embedFont(b,{subset:true,features:NOLIG}),serif:await doc.embedFont(c,{subset:false,features:NOLIG}),ital:await doc.embedFont(d,{subset:false,features:NOLIG}),custom:true}}
     catch(e){fontP=null;return null}}
   function toB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
   function fromB64(b){b=String(b||'');const i=b.indexOf(',');if(b.startsWith('data:')&&i>0)b=b.slice(i+1);const bin=atob(b);const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return a}
@@ -122,7 +124,7 @@
   async function stamp(doc,L,wm,pages){if(!wm||wm==='none')return;pages=pages||doc.getPages();
     try{if(wm==='seal'){if(!wmP)wmP=fetch('wm_closed_r14.png').then(r=>{if(!r.ok)throw new Error('wm');return r.arrayBuffer()});const img=await doc.embedPng(await wmP);
         for(const p of pages){const b=p.getCropBox();const w=Math.min(b.width*0.6,360),h=w*img.height/img.width;p.drawImage(img,{x:b.x+(b.width-w)/2,y:b.y+(b.height-h)/2,width:w,height:h,opacity:0.12})}}
-      else if(wm==='name'){let f=null;try{await fk();if(!fontP)fontP=Promise.all(['Lato-Regular','Lato-Bold','EBGaramond-SemiBold','EBGaramond-SemiBoldItalic'].map(n=>fetch('vendor/fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()})));doc.registerFontkit(window.fontkit);f=await doc.embedFont((await fontP)[3],{subset:true})}catch(e){f=await doc.embedFont(L.StandardFonts.TimesRomanItalic)}
+      else if(wm==='name'){let f=null;try{await fk();if(!fontP)fontP=Promise.all(['Lato-Regular','Lato-Bold','EBGaramond-SemiBold','EBGaramond-SemiBoldItalic'].map(n=>fetch('vendor/fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()})));doc.registerFontkit(window.fontkit);f=await doc.embedFont((await fontP)[3],{subset:true,features:NOLIG})}catch(e){f=await doc.embedFont(L.StandardFonts.TimesRomanItalic)}
         for(const p of pages){const b=p.getCropBox();p.drawText('Clementine Films',{x:b.x+26,y:b.y+18,size:11,font:f,color:L.rgb(0.741,0.318,0.012)})}}}
     catch(e){wmP=null;console.warn('watermark',e)}}
   async function fill(form,vals,o){o=o||{};const {L,doc,S0}=await open(form);await stamp(doc,L,form.wm);const FF=await fonts(doc,true);const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica);const sf=FF?(t=>String(t==null?'':t)):safe;const F=doc.getForm();const pg=doc.getPages();vals=vals||{};
@@ -146,6 +148,8 @@
     const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica),bold=FF?FF.bold:await doc.embedFont(L.StandardFonts.HelveticaBold),serif=FF?FF.serif:await doc.embedFont(L.StandardFonts.TimesRomanBold);const F=doc.getForm();
     const W=612,H=792,K=L.rgb(0.07,0.07,0.07);let pg,y,fi=0;
     const field=(k,x,yy,w,h,v)=>{const tf=F.createTextField('g'+(fi++)+'_'+k);tf.setText(sf(v||''));tf.addToPage(pg,{x,y:yy,width:w,height:h,font,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:K});tf.setFontSize(10)};
+    // a fillable signature box sitting on each signature line (typed, or signed over in Acrobat / Preview); none where stored ink is placed
+    const sigField=(x,yy,w)=>{const tf=F.createTextField('g'+(fi++)+'_signature');tf.addToPage(pg,{x,y:yy+1,width:w,height:24,font,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:K});tf.setFontSize(14)};
     // the production's own signature, where its owner clicked Sign on this person's copy (o.sig {line:{img,at,lab}}).
     // Only on the line it was placed on: if the line's wording has changed since, it stays blank.
     const SG=o.sig||{};
@@ -179,7 +183,7 @@
       for(const para of sf(D.text||'').split('\n')){const t=para.trim();if(!t){y-=7;continue}const A=atoms(t);const lines=lay(A.out);if(A.caps&&y-LH*2<M)page();
         for(const ln of lines){if(y-LH<M)page();for(const it of ln){if(it.a.b){pg.drawRectangle({x:M+it.x,y:y-SZ-2.5,width:it.w,height:0.8,color:K});field(it.a.b,M+it.x+1,y-SZ-1.5,it.w-2,13.5,'')}else pg.drawText(it.a.t,{x:M+it.x,y:y-SZ,size:SZ,font:it.a.f,color:K})}y-=LH}
         y-=5}
-      {let si=0;for(const lab of (D.signs||[]).map(x=>sf(x).trim()).filter(Boolean)){if(y-62<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;const sg=await sigAt('s'+(si++),lab);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=22}}
+      {let si=0;for(const lab of (D.signs||[]).map(x=>sf(x).trim()).filter(Boolean)){if(y-62<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;const sg=await sigAt('s'+(si++),lab);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=22}}
       await stamp(doc,L,form.wm);F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||'Form'));return doc.save({updateFieldAppearances:false})}
     const blank=(lab,k,x,w)=>{pg.drawText(lab,{x,y:y-9,size:10,font:bold,color:K});const lw=bold.widthOfTextAtSize(lab,10)+8;pg.drawRectangle({x:x+lw,y:y-11,width:w-lw,height:0.9,color:K});field(k,x+lw+2,y-10,w-lw-2,14,vals[k])};
     const ttl=sf(D.title||'Crew Deal Memo');let ts=28;while(ts>16&&serif.widthOfTextAtSize(ttl,ts)>CW*0.5)ts--;pg.drawText(ttl,{x:M,y:y-27,size:ts,font:serif,color:K});
@@ -191,7 +195,7 @@
       for(const [x,f] of words){const ww=f.widthOfTextAtSize(x+' ',10);if(lw+ww>w&&line.length){lines.push(line);line=[];lw=0}line.push([x,f]);lw+=ww}if(line.length)lines.push(line);return lines};
     let mi=-1;for(const S of D.secs||[]){mi++;const items=(S.items||[]).map(sf).filter(x=>x.trim());if(y-60<M)page();if(S.h){pg.drawText(sf(S.h),{x:M,y:y-14,size:16,font:serif,color:K});y-=28}
       items.forEach((t,i)=>{const lines=rich(t,CW-26);if(y-lines.length*14-4<M)page();pg.drawText((i+1)+'.',{x:M,y:y-10,size:10,font:bold,color:K});for(const ln of lines){let x=M+26;for(const [w,f] of ln){pg.drawText(w,{x,y:y-10,size:10,font:f,color:K});x+=f.widthOfTextAtSize(w+' ',10)}y-=14}y-=5});
-      if(S.sign){if(y-52<M-14)page();y-=22;const w1=CW*0.62,w2=CW-w1-24;const sg=await sigAt('m'+mi,S.sign);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(sf(S.sign),{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date:',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1,19);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=34}}
+      if(S.sign){if(y-52<M-14)page();y-=22;const w1=CW*0.62,w2=CW-w1-24;const sg=await sigAt('m'+mi,S.sign);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(sf(S.sign),{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date:',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1,19);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=34}}
     await stamp(doc,L,form.wm);F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||ttl));return doc.save({updateFieldAppearances:false})}
   const make=(form,vals,o)=>form.doc?docPdf(form,vals,o):fill(form,vals,o);
 

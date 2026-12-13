@@ -854,7 +854,7 @@ function schedHTML(E){const L=E.L,fails={},rowFail={};window._why={};for(const r
  let h=`<div class="ph1"><h1>Schedule</h1>${SCN?'':`<button class="btn or scbtn" onclick="newScenario()">Try a scenario</button>`}</div><div class="boardbar">${Object.keys(CAST).length?`<button class="btn ${castKeyOpen?'on':''}" onclick="castKeyOpen=!castKeyOpen;selSc=null;selDay=null;selB=null;render()">Cast · ${Object.keys(CAST).length}</button>`:''}<span class="hint">Click a strip, banner or day header to open it · drag by ⋮⋮ · hover a row and click + to add a banner below</span></div>`;
  const bo=!P.boneClosed;h+=`<div class="bonebox ${bo?'':'shut'}" id="bonebox"><h3 class="bonehd" onclick="P.boneClosed=!P.boneClosed;render()" title="${bo?'Collapse':'Expand'} the boneyard"><span class="tw">${bo?'▾':'▸'}</span>Boneyard · unscheduled<span class="bcount">${BONE.length} scene${BONE.length===1?'':'s'}${BONE.length?' · '+pages(BONE.reduce((a,sc)=>a+(S[sc]?S[sc].e8:0),0))+' pgs':''}</span></h3>${!bo?'':BONE.length?`<table class="bd">${colgroup()}<tbody>${BONE.map(sc=>stripRow({t:'STRIP',sc},null,fails,-1)).join('')}</tbody></table>`:'<div class="why" style="padding:10px 12px">Empty. Drag a strip here to unschedule it.</div>'}</div>`;
  for(const d in L){const l=L[d],len=l.wrap-l.call,ok=len/60<=P.maxDay;
-  h+=`<div class="dayblock"><table class="bd">${colgroup()}<thead><tr class="dh" onclick="pickDay(${d})" data-day="${d}" data-cm="day:${d}"><th colspan="${NCOL}"><div class="dhin"><span class="t">Day ${d}<small> of ${nd}</small></span><span class="dt">${DAYS[d].date}</span><span class="m"><span class="k">Crew call</span>${clock(l.call)}</span><span class="m"><span class="k">Wrap</span>${clock(l.wrap)}</span><span class="m"><span class="k">Length</span>${hm(len)}</span></div></th></tr>${colHead()}</thead><tbody>`;
+  h+=`<div class="dayblock"><table class="bd">${colgroup()}<thead><tr class="dh" onclick="pickDay(${d})" data-day="${d}" data-cm="day:${d}"><th colspan="${NCOL}"><div class="dhin"><span class="t">Day ${d}<small> of ${nd}</small></span><span class="dt">${DAYS[d].date}</span><span class="m"><span class="k">Crew call</span>${clock(l.call)}</span><span class="m"><span class="k">Wrap</span>${clock(l.wrap)}</span><span class="m"><span class="k">Length</span>${hm(len)}</span>${window.coverMark?coverMark(d):''}</div></th></tr>${colHead()}</thead><tbody>`;
   l.rows.forEach((r,i)=>{
    if(r.t==='DAY'||r.t==='END')return;
    if(r.t==='STRIP')h+=stripRow(r,d,fails,i);
@@ -2385,6 +2385,7 @@ boot();
 <script src="grove-print.js"></script>
 <script src="grove-change.js"></script>
 <script src="grove-seqsync.js"></script>
+<script src="grove-cover.js"></script>
 <script src="grove-light.js"></script>
 <script src="grove-sun.js"></script>
 <script src="grove-gear.js"></script>
