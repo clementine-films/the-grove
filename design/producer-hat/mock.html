@@ -338,6 +338,35 @@ details.col>summary .c{font:900 12px Lato}
 .br .arrow{color:#111}
 .si .num{width:22px;height:22px;border-radius:50%;border:1.5px solid #111;display:grid;place-items:center;font-weight:900;font-size:11.5px}
 .si.on .num{background:#111;color:#fff}
+.tbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1.5px solid #111;font-weight:900}
+.tcount{padding:3px 10px;border:1.5px solid #111}.tcount.bad{background:var(--red);border-color:var(--red);color:#fff}
+.treq{margin-left:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:12px}
+.tile{border:1.5px solid #111;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:8px;background:#fff}
+.tile.wi{background:repeating-linear-gradient(45deg,rgba(17,17,17,.05) 0 3px,transparent 3px 9px)}
+.tile.bad{border:2.5px solid var(--red)}
+.th{display:flex;gap:6px;align-items:center}
+.cz2{width:20px;height:20px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:11px;display:grid;place-items:center}
+.th .cz2:first-of-type{margin-left:auto}
+.tw{font:600 18px "EB Garamond",serif}
+.tc2{font-weight:900;font-size:13px}.tile.bad .tc2{color:var(--red)}
+.tm{display:none;font-size:12px;border-top:1px solid var(--ln);padding-top:6px}.tile.op .tm{display:block}
+.dw{display:flex;flex-direction:column;gap:3px}.dwa{position:relative;height:26px;border:1.5px solid #111;background:#fff}
+.dww{position:absolute;top:0;bottom:0;background:var(--cream);border-left:1.5px dashed #111;border-right:1.5px dashed #111}
+.dwb{position:absolute;top:6px;height:12px;background:#111}.dwb.hatch{--c:#111}.dwb.bad{background:var(--red)}
+.dwx{display:flex;justify-content:space-between;font-size:10.5px;font-weight:900}
+.dg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:11px;font-weight:900}
+.dgb{position:relative;height:16px;border:1.5px solid #111;background:#fff}
+.dgb i{position:absolute;top:0;bottom:0;left:0;background:#111}.dgb i.hatch{--c:#111}
+.dgb i.ovr{background:var(--red)}
+.dgb b{position:absolute;top:-5px;bottom:-5px;width:3px;background:#111}
+.dm{display:flex;height:16px;border:1.5px solid #111}.dm i{display:block;background:var(--bud)}.dm i.cut{background:#fff;--c:var(--bud)}.dm i.cut.hatch{background:repeating-linear-gradient(45deg,var(--bud) 0 2px,#fff 2px 6px)}
+.dmx{display:flex;justify-content:space-between;font-size:11px;font-weight:900}
+.dch{display:flex;flex-wrap:wrap;gap:5px}
+.dc2{font-size:11px;font-weight:900;padding:2px 7px;border:1.5px solid #111;position:relative}
+.dc2.done{background:#111;color:#fff;padding-right:14px}.dc2.done::after{content:"";position:absolute;top:0;right:0;border-top:8px solid #fff;border-left:8px solid transparent}
+.dc2.todo{background:#fff}.dc2.block{background:var(--red);border-color:var(--red);color:#fff}.dc2.void{text-decoration:line-through;background:#e4e4e4;border-color:#e4e4e4;color:#2a2a2a}
+.dpp{font-weight:900;font-size:12px;display:flex;gap:6px;align-items:center}
 .reqline{padding:8px 12px;border-bottom:1.5px solid #111;font-size:12px}
 .applied{display:none;padding:10px 14px;background:#111;color:#fff;font-weight:900;margin-bottom:12px}
 .applied.on{display:block}
@@ -346,8 +375,8 @@ details.col>summary .c{font:900 12px Lato}
 <!-- 4 LOCATION / WHAT-IF -->
 <section class="scr" id="s-loc">
 <div class="q"><b>What-if stack · The kitchen location fell through.</b> Sc 4 (weight 5) on Day 3, four days out. The what-if workspace sits inside the decision. Each option can stack edits that show hatched until you apply them.
-<ol><li>v2: Now → With these edits. One row per thing that changes. The number in the circle is the edit that caused it. Untick edit 2 and its row goes back, and the problem it fixed comes back in red.</li>
-<li>The top line checks the option against the location's requirements (Essential, Preferred). Switch to B to see an option that misses an Essential.</li>
+<ol><li>v3: tiles. One tile per area that changes, each drawn by the kind of measure (a light window, a load gauge, travel against crew call, money carved from a tier, paperwork chips, story weight). The circle is the edit that caused it. Problems sort first with a red border. Click a tile for its one sentence.</li>
+<li>Untick edit 2 and the travel bar runs past crew call; untick 3 and Circuit A overfills. Switch to B to see the light block fall outside any window, and to C for waiting.</li>
 <li>Apply sends every edit to its tool at once (Board, Locations, Lighting Plan, Travel), and the budget change is accepted straight away. OK?</li></ol></div>
 <div class="app">
 <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
@@ -751,42 +780,50 @@ $$('#sv .rs').forEach(r=>r.addEventListener('click',()=>{rp=+r.dataset.i;drawSV(
 $('#why').classList.toggle('on',rp!==0);$('#svstate').textContent=rp===0?'Same as the director · no reason needed':'Overriding · reason required'};drawSV();
 $('#svgo').addEventListener('click',()=>{$('#svstate').textContent='Decided · both positions logged';});
 
-// location what-if · Now → With these edits
+// location what-if · tiles
+const T2=m=>{const h=Math.floor(m/60),mi=m%60;return ((h-1)%12+1)+':'+String(mi).padStart(2,'0')+(h>=12?' PM':' AM')};
+const DRAW={
+win:(w,blk,wi)=>{const X=m=>(m-360)/360*100;return `<div class="dw"><div class="dwa">${w?`<span class="dww" style="left:${X(w[0])}%;width:${X(w[1])-X(w[0])}%"></span>`:''}<span class="dwb${wi?' hatch':''}${w&&blk[0]>=w[0]&&blk[1]<=w[1]?'':' bad'}" style="left:${X(blk[0])}%;width:${X(blk[1])-X(blk[0])}%"></span></div><div class="dwx"><span>6 AM</span><span>9 AM</span><span>12 PM</span></div></div>`},
+gauge:(v,max,lab,wi)=>{const pct=Math.min(v/max,1.4)*100/1.4,lim=100/1.4;return `<div class="dg"><span class="dgl">${lab}</span><div class="dgb"><i class="${wi?'hatch':''}" style="width:${Math.min(pct,lim)}%"></i>${v>max?`<i class="ovr" style="left:${lim}%;width:${Math.max(pct-lim,4)}%"></i>`:''}<b style="left:${lim}%"></b></div></div>`},
+dur:(v,lim,lab,wi)=>{const sc=Math.max(v,lim)*1.25;return `<div class="dg"><span class="dgl">${lab}</span><div class="dgb"><i class="${wi?'hatch':''}" style="width:${Math.min(v,lim)/sc*100}%"></i>${v>lim?`<i class="ovr" style="left:${lim/sc*100}%;width:${(v-lim)/sc*100}%"></i>`:''}<b style="left:${lim/sc*100}%"></b></div></div>`},
+money:(tot,cut,tier,wi)=>`<div class="dm"><i style="width:${(tot-cut)/tot*100}%"></i>${cut?`<i class="cut${wi?' hatch':''}" style="width:${cut/tot*100}%"></i>`:''}</div><div class="dmx"><span>$${tot-cut} left</span>${cut?`<span>−$${cut} · ${tier}</span>`:''}</div>`,
+chips:L=>`<div class="dch">${L.map(([t,st])=>`<span class="dc2 ${st}">${t}</span>`).join('')}</div>`,
+pips:(n,w)=>`<div class="dpp"><b>${n}</b> ${pips(w)}</div>`};
 const LOCO={a:{edits:[{t:'Swap sc 4 to Halsey St apartment',s:'Locations · Board'},{t:'Move the Day 3 Crew Meet to Halsey St',s:'Travel · call sheet'},{t:'Spread kitchen fixtures across both circuits',s:'Lighting Plan'}],
-req:'Meets every Essential <span class="req E">East-facing window</span><span class="req E">Room for camera + 4</span> · misses <span class="req P">Third floor or lower</span> (it’s the fourth)',
-rows:[
-{l:'story',w:'Sc 4 · Kitchen',n:['No kitchen · Greenpoint fell through',1],f:o=>o[0]?['Halsey St · east window, light 7:40–9:10 AM',0,1]:null},
-{l:'bud',w:'Location fee',n:['$0 · Greenpoint fee refunded',0],f:o=>o[0]?['+$95 · from Flex',0,1]:null},
-{l:'sent',w:'Location agreement',n:['Greenpoint · signed, now void',0,1],f:o=>o[0]?['Halsey St · to sign',0,1]:null},
-{l:'due',w:'Insurance certificate',n:['Names Greenpoint',0],f:o=>o[0]?['Names Halsey St · due Thu 12:00 PM',0,1]:null},
-{l:'ppl',w:'Day 3 Crew Meet',n:['Bergen St · Car 2 leaves 6:30 AM',0],f:o=>o[1]?['Halsey St corner · Car 2 leaves 6:10 AM',0,2]:o[0]?['Bergen St is 35 min from Halsey St · misses crew call',1,1]:null},
-{l:'sch',w:'Kitchen power',n:['2,100 W planned',0],f:o=>o[2]?['1,050 W + 1,050 W on two circuits',0,3]:o[0]?['2,100 W on one 15 A circuit · over',1,1]:null}]},
+req:[['E','East-facing window',1],['E','Room for camera + 4',1],['P','Third floor or lower',0]],
+tiles:([a,b,c])=>[
+{l:'story',w:'Sc 4 · Kitchen',e:a?[1]:[],bad:!a,d:DRAW.pips('Sc 4',5)+(a?DRAW.win([460,550],[465,545],1):DRAW.win(null,[465,545])),cap:a?'Light 7:40–9:10 AM · block fits':'No kitchen',more:a?'Halsey St’s east window gives usable light 7:40–9:10 AM. Sc 4 is blocked 7:45–9:05 AM.':'Greenpoint fell through. Sc 4 has no location.'},
+a&&{l:'bud',w:'Uncommitted money',e:[1],d:DRAW.money(410,95,'Flex',1),cap:'+$95 location fee',more:'Halsey St’s fee comes from Flex. No Protect line touched.'},
+{l:'sent',w:'Paperwork',e:a?[1]:[],bad:!a,d:DRAW.chips(a?[['Greenpoint agreement','void'],['Halsey St agreement','todo'],['Insurance · Halsey St','todo'],['Day 3 call sheet','todo']]:[['Greenpoint agreement','void'],['Insurance certificate','block']]),cap:a?'Sign 1 · file 1 · Thu 12:00 PM':'Certificate has no address',more:a?'Location agreement to sign; insurance certificate names Halsey St, due Thu 12:00 PM.':'The insurance certificate can’t be issued without a location.'},
+a&&{l:'ppl',w:'Crew Meet → set',e:b?[2]:[1],bad:!b,d:DRAW.dur(b?5:35,20,'Travel vs time before call',1),cap:b?'5 min walk':'15 min late for crew call',more:b?'Crew Meet moves to the Halsey St corner. Car 2 leaves 6:10 AM.':'From Bergen St it’s 35 min to Halsey St, with only 20 min before crew call.'},
+a&&{l:'sch',w:'Kitchen power',e:c?[3]:[1],bad:!c,d:DRAW.gauge(c?1050:2100,1800,'Circuit A',1)+DRAW.gauge(c?1050:0,1800,'Circuit B',1),cap:c?'1,050 W + 1,050 W':'2,100 W on one 15 A circuit',more:c?'Fixtures split across both kitchen circuits, each under 1,800 W.':'All kitchen fixtures sit on one 15 A circuit (about 1,800 W).'}].filter(Boolean)},
 b:{edits:[{t:'Move sc 4 to Day 1, Bergen St apartment',s:'Board · Sequencer'},{t:'Re-dress the Bergen St kitchen at lunch',s:'Needs · +40 min'},{t:'Trim sc 6 to one setup',s:'Sequencer · Ask first: Director'}],
-req:'Misses an Essential <span class="req E">East-facing window</span> (Bergen St faces north)',
-rows:[
-{l:'story',w:'Sc 4 · Kitchen',n:['No kitchen · Greenpoint fell through',1],f:o=>o[0]?['Bergen St · north light, morning light lost',1,1]:null},
-{l:'sch',w:'Day 1 length',n:['10.5 hr',0],f:o=>{let h=10.5+(o[0]?1:0)+(o[1]?.7:0)-(o[2]?.6:0);return o[0]||o[1]||o[2]?[h.toFixed(1)+' hr'+(h>12?' · over the 12-hour day':''),h>12,o[2]?3:o[1]?2:1]:null}},
-{l:'sent',w:'Day 1 call sheet',n:['Sent Tue to 14 people',0,1],f:o=>o[0]?['Re-send to 14 people',0,1]:null},
-{l:'bud',w:'Set dressing',n:['$0',0],f:o=>o[1]?['+$30 · from Gives first',0,2]:null}]},
+req:[['E','East-facing window',0],['E','Room for camera + 4',1],['P','Third floor or lower',1]],
+tiles:([a,b,c])=>{const h=10.5+(a?1:0)+(b?.7:0)-(c?.6:0);return [
+{l:'story',w:'Sc 4 · Kitchen',e:a?[1]:[],bad:1,d:DRAW.pips('Sc 4',5)+DRAW.win(null,[465,545],a),cap:a?'North window · no morning light':'No kitchen',more:a?'Bergen St’s kitchen faces north. The scene’s Essential light is lost.':'Greenpoint fell through.'},
+(a||b||c)&&{l:'sch',w:'Day 1 length',e:[a&&1,b&&2,c&&3].filter(Boolean),bad:h>12,d:DRAW.gauge(h,12,'Day 1 hours',1),cap:h.toFixed(1)+' hr'+(h>12?' · over 12':''),more:'Day 1 runs '+h.toFixed(1)+' hr against the 12-hour day.'},
+a&&{l:'sent',w:'Paperwork',e:[1],d:DRAW.chips([['Day 1 call sheet · re-send 14','done']]),cap:'Re-send 1 sheet',more:'The Day 1 call sheet went out Tue to 14 people.'},
+b&&{l:'bud',w:'Uncommitted money',e:[2],d:DRAW.money(410,30,'Gives first',1),cap:'+$30 set dressing',more:'Re-dress comes from Gives first.'}].filter(Boolean)}},
 c:{edits:[{t:'Ask Halsey St to hold until Thu 12:00 PM',s:'Hold expires then'},{t:'Re-post the location call',s:'Scouting'},{t:'Keep the Day 3 call sheet unsent',s:'Call sheet'}],
-req:'Waiting costs nothing until the cutoff · Thu 12:00 PM',
-rows:[
-{l:'story',w:'Sc 4 · Kitchen',n:['No kitchen · Greenpoint fell through',1],f:o=>['Still no kitchen',1,0]},
-{l:'ppl',w:'Halsey St',n:['Available',0],f:o=>o[0]?['Holding until Thu 12:00 PM',0,1]:null},
-{l:'due',w:'Insurance certificate',n:['Names Greenpoint',0],f:o=>['Can’t be issued without an address',1,0]},
-{l:'sent',w:'Day 3 call sheet',n:['Not sent',0],f:o=>o[2]?['Held until a location is set',0,3]:null}]}};
-let lo='a';const lon={a:[1,1,1],b:[1,1,0],c:[1,0,1]};
+req:[],
+tiles:([a,b,c])=>[
+{l:'story',w:'Sc 4 · Kitchen',e:[],bad:1,d:DRAW.pips('Sc 4',5)+DRAW.win(null,[465,545]),cap:'Still no kitchen',more:'Waiting leaves sc 4 without a location until the cutoff.'},
+{l:'due',w:'Insurance certificate',e:[],bad:1,d:DRAW.dur(24,21,'Lead time vs time left',0),cap:'Needs 24 hr · 21 hr left',more:'The certificate takes 24 hr; the cutoff is 21 hr away.'},
+a&&{l:'ppl',w:'Halsey St',e:[1],d:DRAW.chips([['Hold · until Thu 12:00 PM','todo']]),cap:'Hold expires Thu 12:00 PM',more:'Asking a location to hold is a move with its own expiry.'},
+c&&{l:'sent',w:'Paperwork',e:[3],d:DRAW.chips([['Day 3 call sheet · held','todo']]),cap:'Held until a location is set',more:''}].filter(Boolean)}};
+let lo='a';const lon={a:[1,1,1],b:[1,1,0],c:[1,0,1]},applied={};
 const drawLoc=()=>{const O=LOCO[lo],on=lon[lo].map(Boolean);
 $('#stack').innerHTML=O.edits.map((e,i)=>`<div class="si${on[i]?' on':''}" data-i="${i}"><span class="num">${i+1}</span><span><b>${e.t}</b><small>${e.s}</small></span></div>`).join('');
-$$('#stack .si').forEach(e=>e.addEventListener('click',()=>{lon[lo][+e.dataset.i]=lon[lo][+e.dataset.i]?0:1;drawLoc()}));
-const n=on.filter(Boolean).length;$('#apply').textContent=n?'Apply '+n+' edit'+(n>1?'s':''):'Nothing to apply';$('#apply').disabled=!n;
-const R=O.rows.map(r=>({...r,a:r.f(on)}));const bad=R.filter(r=>r.a?r.a[1]:r.n[1]).length;
-$('#bfa').innerHTML=`<div class="reqline">${O.req}</div><div class="bfa-sum">${n} edit${n===1?'':'s'} stacked · ${bad?`<span class="bad">${bad} problem${bad>1?'s':''} left</span>`:'No problems left'}</div><div class="bfa-h"><span>What</span><span>Now</span><span>With these edits</span></div>`+
-R.map(r=>`<div class="br"><div class="wl"><span class="ln ${LN[r.l][1]}">${LN[r.l][0]}</span>${r.w}</div><div class="nw${r.n[2]?' onew':''}">${r.n[1]?`<span class="bad">${r.n[0]}</span>`:r.n[0]}</div>${r.a?`<div class="af ch${r.a[2]===1&&r.l==='sent'?' onew':''}">${r.a[2]?`<span class="cz">${r.a[2]}</span>`:''}${r.a[1]?`<span class="bad">${r.a[0]}</span>`:r.a[0]}</div>`:`<div class="af same">No change</div>`}</div>`).join('')};
+$$('#stack .si').forEach(e=>e.addEventListener('click',()=>{if(applied[lo])return;lon[lo][+e.dataset.i]=lon[lo][+e.dataset.i]?0:1;drawLoc()}));
+const n=on.filter(Boolean).length;$('#apply').textContent=applied[lo]?'Applied':n?'Apply '+n+' edit'+(n>1?'s':''):'Nothing to apply';$('#apply').disabled=!n||applied[lo];$('#applied').classList.toggle('on',!!applied[lo]);
+const TL=O.tiles(on).sort((x,y)=>(y.bad?1:0)-(x.bad?1:0)),bad=TL.filter(t=>t.bad).length;
+$('#bfa').innerHTML=`<div class="tbar"><span class="tcount${bad?' bad':''}">${bad?bad+' problem'+(bad>1?'s':''):'No problems'}</span><span>${n} edit${n===1?'':'s'}</span>${O.req.length?`<span class="treq">${O.req.map(([k,t,m])=>`<span class="req ${k}">${m?'✓':'✕'} ${t}</span>`).join('')}</span>`:''}</div><div class="tiles">`+
+TL.map((t,i)=>`<div class="tile${t.bad?' bad':''}${t.e.length&&!applied[lo]?' wi':''}" data-i="${i}"><div class="th"><span class="ln ${LN[t.l][1]}">${LN[t.l][0]}</span>${t.e.map(x=>`<span class="cz2">${x}</span>`).join('')}</div><b class="tw">${t.w}</b>${t.d}<div class="tc2">${t.cap}</div>${t.more?`<div class="tm">${t.more}</div>`:''}</div>`).join('')+'</div>';
+$$('#bfa .tile').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('op')))};
 drawLoc();
-$('#apply').addEventListener('click',()=>{$('#applied').classList.add('on');lon[lo]=[0,0,0];drawLoc();$('#apply').textContent='Applied'});
-$('#clear').addEventListener('click',()=>{lon[lo]=[0,0,0];drawLoc()});
-$$('#locopt a').forEach(a=>a.addEventListener('click',()=>{$$('#locopt a').forEach(x=>x.classList.toggle('on',x===a));lo=a.dataset.o;$('#s-loc .stk h4').textContent='Stacked edits · Option '+lo.toUpperCase();$('#applied').classList.remove('on');drawLoc()}));
+$('#apply').addEventListener('click',()=>{applied[lo]=1;drawLoc()});
+$('#clear').addEventListener('click',()=>{applied[lo]=0;lon[lo]=[0,0,0];drawLoc()});
+$$('#locopt a').forEach(a=>a.addEventListener('click',()=>{$$('#locopt a').forEach(x=>x.classList.toggle('on',x===a));lo=a.dataset.o;$('#s-loc .stk h4').textContent='Stacked edits · Option '+lo.toUpperCase();drawLoc()}));
 
 // day 1
 const OW=[['2B','Sc 2 · wide, Ines waits',2,'25 min',0],['2C','Sc 2 · insert, bus timetable',2,'20 min',1],['5A','Sc 5 · Ines and the flowers',4,'35 min',0],['5B','Sc 5 · Ines’s hands, cutting',4,'30 min',1]];
