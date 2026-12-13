@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grove · Producer Hat mock</title>
+<meta name="claude:search" content="A clickable mock-up of Producer Hat, a decision-making dashboard for a film production planning site. It shows The Squeeze with decisions on a time horizon, open decisions with option columns and traced consequences, a shared view for producer and director, what-if stacking, a readiness grid by shoot day, the Producer's Brief plotted on two axes, a split view beside a stripboard and a printable report. Burnt orange and black with a color language of lanes and marks.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--or:#bd5103;--ink:#111;--tint:#f6ece3;--cream:#f3e7d2;--ln:#d9cfc2;
+--story:#bd5103;--sch:#14666b;--bud:#2c5e34;--ppl:#6d2d62;--sent:#1f3a80;--due:#9a6a06;
+--ox:#7a1020;--red:#c0000f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:13px/1.45 Lato,sans-serif;color:#111;background:#e6e0d6}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.own svg,.hz-n svg{width:13px;height:13px;flex:none}
+h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.mnav{position:sticky;top:0;z-index:99;background:#fff;border-bottom:3px solid var(--or);padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mnav b{font:600 17px "EB Garamond",serif;margin-right:8px}
+.mnav a{border:1.5px solid #111;padding:3px 9px;font-weight:900;font-size:11.5px;color:#111;text-decoration:none;background:#fff}
+.mnav a.on{background:#111;color:#fff}
+.mnav .smp{margin-left:auto;font-size:11.5px;font-weight:700}
+.scr{display:none;padding:18px}.scr.on{display:block}
+.q{max-width:1440px;margin:0 auto 12px;background:#fff;border:1.5px solid #111;border-left:6px solid var(--or);padding:10px 14px}
+.q b{font-weight:900}.q ol{margin:6px 0 0;padding-left:20px}.q li{margin:3px 0}
+.app{max-width:1440px;margin:0 auto;background:#fff;border:1px solid #111;box-shadow:0 8px 30px rgba(0,0,0,.18);overflow:hidden}
+.top{background:#161616;color:#f6efe3;display:flex;align-items:center;gap:14px;padding:0 18px;height:52px}
+.top .mk{font:italic 600 22px "EB Garamond",serif;display:flex;gap:8px;align-items:center}.top .mk i{display:inline-block;width:20px;height:24px;border:1.5px solid #f6efe3;border-radius:2px}
+.top .crumb{font-weight:900}.top .crumb span{margin:0 8px}
+.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.top .r button{background:none;border:1.5px solid #f6efe3;color:#f6efe3;padding:6px 10px;font-weight:900}
+.phb{position:relative;background:var(--or)!important;border-color:var(--or)!important;display:flex;gap:8px;align-items:center}
+.phb .ct{background:#fff;color:var(--or);font-size:11px;min-width:20px;height:20px;border-radius:10px;display:inline-grid;place-items:center;padding:0 5px}
+.phb.mark::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid var(--red)}
+.stg{display:flex;gap:6px;padding:0 18px;border-bottom:1px solid var(--ln);height:44px;align-items:stretch;font-weight:900}
+.stg span{display:flex;align-items:center;padding:0 14px}.stg .on{border-bottom:3px solid var(--or);background:var(--tint)}
+.body{display:grid;grid-template-columns:188px minmax(0,1fr);min-height:780px}
+.side{border-right:1px solid var(--ln);padding:14px 0}.side h4{font:italic 500 17px "EB Garamond",serif;color:var(--or);margin:12px 16px 6px}
+.side a{display:flex;justify-content:space-between;padding:7px 18px 7px 20px;font-weight:900;cursor:pointer}
+.side a.on{background:var(--tint);border-left:4px solid var(--or);padding-left:16px}
+.side a .n{font-size:11px;border:1.5px solid #111;border-radius:9px;padding:0 6px}
+.main{padding:22px 30px 40px}
+.ph{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}.ph h1{font-size:32px}
+.ph .sub{font-weight:900}.ph .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{border:1.5px solid #111;background:#fff;padding:5px 11px;font-weight:900;font-size:12px}
+.b.or{background:var(--or);border-color:var(--or);color:#fff}.b.bk{background:#111;color:#fff}
+.b:disabled{opacity:.35;cursor:not-allowed}
+.tabs{display:flex;border-bottom:1.5px solid #111;margin-bottom:16px}
+.tabs a{padding:8px 16px;font-weight:900;border:1.5px solid transparent;margin-bottom:-1.5px;cursor:pointer}
+.tabs a.on{border-color:#111;border-bottom-color:#fff;color:var(--or)}
+.smpl{font-size:11px;font-weight:700;color:#111;border:1px dashed #111;padding:1px 6px}
+</style>
+
+<style>
+/* language */
+.ln{display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:11px;padding:1px 7px 1px 0;white-space:nowrap}
+.ln::before{content:"";width:5px;height:15px;background:var(--c)}
+.L-story{--c:var(--story)}.L-sch{--c:var(--sch)}.L-bud{--c:var(--bud)}.L-ppl{--c:var(--ppl)}.L-sent{--c:var(--sent)}.L-due{--c:var(--due)}
+.pip{display:inline-flex;gap:2px;vertical-align:middle}.pip i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--or)}.pip i.f{background:var(--or)}
+.own{display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:11.5px}
+.own svg{width:13px;height:13px}
+.kd{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:11.5px}
+.kd i{width:14px;height:14px;display:inline-block}
+.k-fixed i{background:#111}.k-protect i{background:var(--or)}.k-flex i{border:3px solid var(--or)}
+.k-gives i{border:2px dotted var(--or)}.k-ask i{border:2px solid #111}
+.k-und i{border:1.5px solid #111;background:repeating-linear-gradient(45deg,#111 0 1.5px,transparent 1.5px 5px)}
+.tk{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;line-height:17px;border:1.5px solid #111}
+.tk.knot{background:#111;color:#fff}.tk.gate{background:var(--red);border-color:var(--red);color:#fff}
+.hatch{background:repeating-linear-gradient(45deg,var(--c,#111) 0 2px,transparent 2px 7px)}
+.lang{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.lc{border:1.5px solid #111;padding:16px}
+.lc h3{font-size:22px;margin-bottom:10px}
+.sw{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.sw .c{height:34px;background:var(--c)}
+.sw b{display:block}.sw span{font-size:12px}
+.urg{display:flex;height:34px;margin:8px 0}.urg span{flex:1}
+</style>
+
+<nav class="mnav" id="mnav"><b>Producer Hat · mock</b>
+<a href="#lang">0 Color language</a><a href="#decide">1 The Squeeze · Decide</a><a href="#gardener">2 A decision</a><a href="#shared">3 Shared view</a><a href="#loc">4 What-if stack</a><a href="#day1">5 On the day</a><a href="#gate">6 A rule gate</a><a href="#status">7 Status</a><a href="#brief">8 Producer's Brief</a><a href="#split">9 Split view</a><a href="#print">10 Report</a>
+<span class="smp">Sample production: Orchard Hours · names and amounts are samples</span></nav>
+
+<!-- 0 LANGUAGE -->
+<section class="scr" id="s-lang">
+<div class="q"><b>The color language.</b> Burnt orange and black stay the theme. Every other color means one thing, everywhere in Producer Hat and in print.
+<ol><li>I changed one thing from chat: the Brief's six kinds now use only orange and black (fill strength = how firmly it's held), so Flex can't be mistaken for the Schedule lane's teal. OK?</li>
+<li>Do the five lane colors read as distinct to you on your screen? Any you'd swap?</li>
+<li>Oxblood for time pressure, bright red only for blocked. Right split?</li></ol></div>
+<div class="app"><div class="main">
+<div class="ph"><h1>One meaning per color</h1></div>
+<div class="lang">
+<div class="lc"><h3>Where a consequence lands</h3>
+<div class="sw" style="--c:var(--story)"><div class="c"></div><div><b>Story</b><span>Scenes, weights, Creative Core elements</span></div></div>
+<div class="sw" style="--c:var(--sch)"><div class="c"></div><div><b>Schedule</b><span>Board, Sequencer, day lengths, call times</span></div></div>
+<div class="sw" style="--c:var(--bud)"><div class="c"></div><div><b>Budget</b><span>Lines, Allows, money not yet committed</span></div></div>
+<div class="sw" style="--c:var(--ppl)"><div class="c"></div><div><b>People</b><span>Cast, crew, availability, travel</span></div></div>
+<div class="sw" style="--c:var(--sent)"><div class="c"></div><div><b>Sent &amp; signed</b><span>Call sheets out, memos, releases, agreements</span></div></div>
+<div class="sw" style="--c:var(--due)"><div class="c"></div><div><b>Deadlines</b><span>Timeline dates, lead times, filing windows</span></div></div></div>
+<div class="lc"><h3>What's fixed and what gives</h3>
+<p class="kd k-fixed"><i></i>Fixed</p><br><p class="kd k-protect"><i></i>Protect</p><br><p class="kd k-flex"><i></i>Flex</p><br><p class="kd k-gives"><i></i>Gives first</p><br><p class="kd k-ask"><i></i>Ask first</p><br><p class="kd k-und"><i></i>Undecided</p>
+<h3 style="margin-top:18px">Story weight</h3><p><span class="pip"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span> 5 · film doesn't work without it &nbsp; <span class="pip"><i class="f"></i><i></i><i></i><i></i><i></i></span> 1 · could be cut</p></div>
+<div class="lc"><h3>Time pressure</h3>
+<div class="urg"><span style="background:#e9cfd3"></span><span style="background:#c98a94"></span><span style="background:#a5404f"></span><span style="background:var(--ox)"></span><span style="background:#4a0712"></span></div>
+<p>Weeks away → hours away. Fuses deepen as the decide-by date gets close.</p>
+<div class="urg" style="height:20px"><span style="background:var(--red)"></span></div><p><b>Blocked</b> — the only bright red on screen. A rule gate or a date that has passed.</p>
+<h3 style="margin-top:18px">Owners</h3>
+<p class="own" id="own-demo"></p></div>
+<div class="lc"><h3>Real, suggested, what-if</h3>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px">
+<div><div style="height:40px;background:var(--bud)"></div><b>Real</b><br>Solid</div>
+<div><div style="height:40px;border:2.5px dotted var(--bud)"></div><b>Suggested</b><br>Dotted, as in the Sequencer</div>
+<div><div style="height:40px;--c:var(--bud)" class="hatch"></div><b>What-if</b><br>Hatched until applied</div></div>
+<h3 style="margin-top:18px">Threads and knots</h3>
+<p><span class="tk">Thread</span> one obvious fix &nbsp; <span class="tk knot">Knot</span> a trade-off &nbsp; <span class="tk gate">Gate</span> a rule</p></div>
+</div></div></div></section>
+
+<style>
+/* decide */
+.hz{border:1.5px solid #111;margin-bottom:18px}
+.hz-h{display:grid;grid-template-columns:250px minmax(0,1fr);background:#111;color:#fff;font-weight:900;font-size:11.5px}
+.hz-days{display:grid;grid-template-columns:repeat(6,1fr)}
+.hz-days span{padding:6px 8px;border-left:1px solid #444}.hz-days span.sd{background:var(--or)}
+.hz-r{display:grid;grid-template-columns:250px minmax(0,1fr);border-top:1px solid var(--ln);cursor:pointer;min-height:40px}
+.hz-r:hover,.hz-r.sel{background:var(--tint)}
+.hz-n{padding:8px 12px;font-weight:900;display:flex;gap:8px;align-items:center}
+.hz-g{position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),transparent 0);}
+.hz-g .cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr)}
+.hz-g .cols i{border-left:1px solid var(--ln)}.hz-g .cols i.sd{background:rgba(189,81,3,.07)}
+.hz-now{position:absolute;top:0;bottom:0;width:2px;background:#111}
+.fuse{position:absolute;top:12px;height:14px;background:var(--fc)}
+.fuse::after{content:"";position:absolute;right:-7px;top:-4px;width:12px;height:22px;background:var(--fc);clip-path:polygon(0 0,100% 50%,0 100%)}
+.tail{position:absolute;top:18px;height:0;border-top:2px dotted #111}
+.tail b{position:absolute;right:-4px;top:-9px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #111}
+.hz-lab{position:absolute;top:11px;font-weight:900;font-size:11px;white-space:nowrap}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+.grp{font:600 20px "EB Garamond",serif;margin:2px 0 8px;display:flex;align-items:baseline;gap:10px}
+.grp .c{font:900 12px Lato}
+.dc{border:1.5px solid #111;margin-bottom:12px;display:grid;grid-template-columns:8px minmax(0,1fr);cursor:pointer;background:#fff}
+.dc>.u{background:var(--fc)}
+.dc .in{padding:12px 14px}
+.dc.sel{box-shadow:0 0 0 3px var(--or)}
+.dc .t{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dc .t h3{font-size:21px}
+.dc .meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.dc .by{font-weight:900}.dc .by em{font-style:normal;color:var(--ox)}
+.dc .rec{margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dc .rec b{font-size:11px;text-transform:none}
+.dc .st{margin-left:auto;font-weight:900;font-size:11.5px;background:var(--or);color:#fff;padding:2px 8px}
+.kids{margin:8px 0 0;padding:0;list-style:none;border-top:1px solid var(--ln)}
+.kids li{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--ln)}
+details.col>summary{list-style:none;cursor:pointer;font:600 20px "EB Garamond",serif;display:flex;gap:10px;align-items:baseline;margin:16px 0 8px}
+details.col>summary::-webkit-details-marker{display:none}
+details.col>summary::before{content:"›";font:900 16px Lato;transition:transform .15s}
+details.col[open]>summary::before{transform:rotate(90deg)}
+details.col>summary .c{font:900 12px Lato}
+.rail .box{border:1.5px solid #111;margin-bottom:14px}
+.rail .box h4 .b{color:#111}
+.rail .box h4{margin:0;background:#111;color:#fff;font-weight:900;font-size:12.5px;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}
+.rail .box .bd{padding:10px 12px}
+.qk{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--ln)}
+.qk:last-child{border:0}
+.qk input{width:16px;height:16px;accent-color:#111;margin-top:2px}
+.qk.done span{text-decoration:line-through}
+.rm{padding:8px 0;border-bottom:1px solid var(--ln)}.rm:last-child{border:0}
+.rm .to{display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:900;font-size:12px}
+.ci{padding:8px 0;border-bottom:1px solid var(--ln)}.ci:last-child{border:0}
+.ci .yn{display:flex;gap:6px;margin-top:6px}
+</style>
+
+<!-- 1 DECIDE -->
+<section class="scr" id="s-decide">
+<div class="q"><b>The Squeeze · Decide.</b> What you see when you open Producer Hat. Today in the sample: Wed, Mar 10, two days before Day 1.
+<ol><li>The horizon strip: each fuse runs from now to the decide-by date, and the dotted tail runs on to what it protects. Click a row to find its card; click a card to open it. Is this the right first thing to see?</li>
+<li>"Shot list late" shows root-cause grouping: one decision with the four things it holds up. Right?</li>
+<li>Right rail: quick ones (tick to fix, or Do all), room found with where the Brief would spend it, and two check-in questions. Is that the right order?</li>
+<li>"Later" and "Snoozed" start collapsed. What's new since your last visit shows as a count in the side nav only.</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button>Script Desk</button><button>Shot Plot</button><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
+<div class="stg"><span>Development ✓</span><span class="on">● Pre-Production</span><span class="on">● Physical Production</span><span>Post-Production</span><span>Distribution</span></div>
+<div class="body"><div class="side" data-side="squeeze"></div>
+<div class="main">
+<div class="ph"><h1>The Squeeze</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><button class="b">Print</button></span></div>
+<div class="tabs"><a class="on">Decide</a><a href="#status">Status</a></div>
+<div class="hz" id="hz"></div>
+<div class="dgrid"><div id="dlist"></div>
+<div class="rail">
+<div class="box"><h4>Quick ones <button class="b" id="doall" style="padding:2px 8px">Do all 3</button></h4><div class="bd" id="quick"></div></div>
+<div class="box"><h4>Room found</h4><div class="bd">
+<div class="rm"><b>Day 3 runs 1 hr 10 min under its day.</b><div class="to">Brief would spend it on → owed shot 4C <span class="pip"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></div></div>
+<div class="rm"><b>Crafty: Allow $180, Needs total $122.</b><div class="to">$58 free → <span class="kd k-protect"><i></i>Gardener travel</span></div></div></div></div>
+<div class="box"><h4>Check-in <span style="font-weight:700">2 of 28</span></h4><div class="bd" id="checkin"></div></div>
+</div></div>
+</div></div></div></section>
+
+<style>
+/* decision page */
+.back{font-weight:900;cursor:pointer;display:inline-block;margin-bottom:8px}
+.dh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:14px}
+.dh h1{font-size:34px;line-height:1.05}
+.dh .tags{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.fz{border:1.5px solid #111;padding:8px 12px;min-width:250px}
+.fz b{display:block;font-size:11.5px}.fz .big{font:600 22px "EB Garamond",serif}
+.fz .bar{height:8px;background:#eee3dc;margin-top:6px;position:relative}.fz .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ox)}
+.nothing{border-left:4px solid var(--ox);padding:6px 12px;margin-bottom:14px;background:#f8eef0}
+.nothing b{color:var(--ox)}
+.mon{border:2px solid var(--or);margin-bottom:16px}
+.mon-h{background:var(--or);color:#fff;padding:9px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mon-h h3{font-size:21px}.mon-h .who{margin-left:auto;font-weight:700;font-size:12px}
+.mon-b{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:14px}
+.cv{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln)}
+.cv input{width:17px;height:17px;accent-color:var(--bud)}
+.cv .amt{font-weight:900;font-variant-numeric:tabular-nums}
+.cv.lock{opacity:1}.cv.lock .amt{color:var(--or)}
+.cv small{display:block;font-size:11.5px}
+.meter{border:1.5px solid #111;padding:12px}
+.meter .big{font:600 30px "EB Garamond",serif;font-variant-numeric:tabular-nums}
+.mbar{height:20px;border:1.5px solid #111;margin:8px 0;position:relative;display:flex}
+.mbar i{display:block;height:100%}
+.opts{display:grid;grid-template-columns:120px repeat(3,minmax(0,1fr));border:1.5px solid #111}
+.opts>div{padding:9px 11px;border-top:1px solid var(--ln);border-left:1px solid var(--ln)}
+.opts .lh{border-left:0;font-weight:900;display:flex;align-items:flex-start}
+.opts .oh{border-top:0;background:#fff;cursor:pointer;position:relative}
+.opts .oh h3{font-size:19px;line-height:1.15}
+.opts .oh .pk{display:inline-block;margin-top:5px;font-weight:900;font-size:10.5px;background:#111;color:#fff;padding:0 6px}
+.opts .oh .rc{display:inline-block;margin-top:5px;font-weight:900;font-size:10.5px;background:var(--or);color:#fff;padding:0 6px}
+.opts .c0{border-top:0;border-left:0;background:#111;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:flex-end}
+.opts .sel{background:var(--tint)}
+.opts .oh.sel{box-shadow:inset 0 4px 0 var(--or)}
+.opts .wt{font-style:italic;font-family:"EB Garamond",serif;font-size:15px}
+.opts .bad{color:var(--red);font-weight:900}
+.opts .x{font-weight:900}
+.rec2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;border:1.5px solid #111;border-top:0;padding:12px 14px;background:#fff}
+.rec2 .r1{font:600 20px "EB Garamond",serif;color:var(--or)}
+</style>
+
+<!-- 2 GARDENER -->
+<section class="scr" id="s-gardener">
+<div class="q"><b>A decision · Who plays the Gardener.</b> A joint call. The director has picked, so their pick is the default. It costs money, so it comes to you to confirm the money first, with ways to cover it.
+<ol><li>The money panel: tick ways to cover the $320 and the meter fills as you go. Protect lines are locked and Gives first comes first. Contingency can't go below its floor. Confirm stays off until it's covered. Right behavior?</li>
+<li>The option grid: one column per option, one row per lane, with "What has to be true" at the bottom. Click a column header to preview it. Too dense, or right?</li>
+<li>"If nothing is decided" sits above the options in oxblood. Keep it there?</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
+<div class="body"><div class="side" data-side="squeeze"></div>
+<div class="main">
+<a class="back" href="#decide">‹ The Squeeze</a>
+<div class="dh"><div><h1>Who plays the Gardener</h1>
+<div class="tags"><span class="tk knot">Knot</span><span class="own" data-own="joint">Joint · Director</span><span class="ln L-story">Story</span><span class="ln L-bud">Budget</span><span class="ln L-ppl">People</span><span class="ln L-sent">Sent &amp; signed</span><span class="ln L-due">Deadlines</span><span>Highest scene <span class="pip" data-w="4"></span> · average 3.5</span></div></div>
+<div class="fz"><b>Decide by</b><span class="big">Thu, Mar 11 · 6:00 PM</span><div class="bar"><i style="width:72%"></i></div><b style="margin-top:4px">27 hr left · first work day Sat, Mar 13</b></div></div>
+<div class="nothing"><b>If nothing is decided:</b> Scenes 3 and 8 shoot without the Gardener on Sat and Sun. Wardrobe fitting can't happen.</div>
+
+<div class="mon"><div class="mon-h"><h3>Director picked: Go with Maya R. · Confirm the money</h3><span class="who">Entered by Arsh after talking with the director · Wed, Mar 10, 2:10 PM</span></div>
+<div class="mon-b"><div id="cover"></div>
+<div><div class="meter"><b>Covered</b><div class="big" id="cvbig">$0 of $320</div><div class="mbar" id="cvbar"></div>
+<div id="cvleft" style="font-weight:900"></div></div>
+<button class="b or" id="cvgo" style="width:100%;margin-top:10px;padding:9px" disabled>Confirm Maya R. and the money</button></div></div></div>
+
+<div class="opts" id="gopts"></div>
+<div class="rec2"><span class="r1">Recommended</span><div><b>Go with Maya R.</b> She fits every Essential trait and the money comes from Gives first and two shared rides, with no Protect line touched. <b>This would change if</b> a Thursday self-tape fits every Essential trait and lives near the Crew Meet.</div></div>
+</div></div></div></section>
+
+<style>
+.sv{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);border:1.5px solid #111}
+.sv .hd{padding:12px 16px;color:#fff}
+.sv .hd h3{font-size:22px}
+.sv .hd.l{background:var(--ppl)}.sv .hd.r{background:#111}
+.sv .mid{background:#fff;border-left:1px solid #111;border-right:1px solid #111}
+.sv .row{display:contents}
+.sv .row>div{padding:11px 16px;border-top:1px solid var(--ln)}
+.sv .row .op{text-align:center;padding:11px 4px;font:600 22px "EB Garamond",serif;border-left:1px solid #111;border-right:1px solid #111}
+.sv .pick{outline:3px solid var(--ppl);outline-offset:-3px}
+.sv .rpick{outline:3px solid #111;outline-offset:-3px}
+.sv .rs{cursor:pointer}
+.sv .q2{font-style:italic;font-family:"EB Garamond",serif;font-size:16px}
+.ent{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;margin-top:6px}
+.ent label{display:flex;gap:6px;align-items:center;font-weight:900}.ent input{accent-color:#fff;width:15px;height:15px}
+.why{border:1.5px solid #111;border-top:0;padding:14px 16px;display:none;background:var(--tint)}
+.why.on{display:block}
+.why textarea{width:100%;font:16px Lato;border:1.5px solid #111;padding:8px;margin-top:6px;min-height:54px}
+.lg{border:1.5px solid #111;border-top:0;padding:10px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+</style>
+
+<!-- 3 SHARED -->
+<section class="scr" id="s-shared">
+<div class="q"><b>Shared view.</b> What you and the director look at together, or what you fill in for them after a call. Their side is plum, yours is black. The option letters sit in the middle so you can read across.
+<ol><li>"Entered by Arsh" stays on their side with the date. If the director opens it later and changes something, the change shows here and on the decision. OK?</li>
+<li>Click a different option on your side: a reason box opens because you'd be overriding a creative call. The director's position stays in the log either way. Right?</li>
+<li>Should the director see the money detail on your side, or only that it's covered?</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
+<div class="body"><div class="side" data-side="squeeze"></div>
+<div class="main">
+<a class="back" href="#gardener">‹ Who plays the Gardener</a>
+<div class="ph"><h1>Who plays the Gardener · Shared view</h1></div>
+<div class="sv" id="sv"></div>
+<div class="why" id="why"><b>Overriding the director's creative call.</b> Your reason goes in the log beside their position.<textarea placeholder="Reason"></textarea></div>
+<div class="lg"><b>Creative call · director's pick leads</b><span id="svstate">Decision unlocked for you</span><span style="margin-left:auto"></span><button class="b or" id="svgo">Decide</button></div>
+</div></div></div></section>
+
+<style>
+.ws{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+.optb{display:flex;gap:0;margin-bottom:14px;border:1.5px solid #111}
+.optb a{flex:1;padding:9px 12px;font-weight:900;cursor:pointer;border-left:1px solid #111}
+.optb a:first-child{border-left:0}
+.optb a.on{background:#111;color:#fff}
+.optb a small{display:block;font-weight:700;font-size:11px}
+.stk{border:1.5px solid #111}
+.stk h4{margin:0;padding:8px 12px;background:#111;color:#fff;font-weight:900;font-size:12.5px}
+.si{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:10px 12px;border-top:1px solid var(--ln);cursor:pointer}
+.si .bx{width:18px;height:18px;border:1.5px solid #111}
+.si.on .bx{--c:#111}.si.on .bx{background:repeating-linear-gradient(45deg,#111 0 2px,transparent 2px 5px)}
+.si small{display:block}
+.stk .ft{padding:10px 12px;border-top:1.5px solid #111;display:flex;gap:8px;align-items:center}
+.rip{border:1.5px solid #111;padding:0}
+.rip svg{display:block;width:100%;height:auto}
+.rlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border-top:1.5px solid #111}
+.rl{padding:10px 12px;border-left:1px solid var(--ln);border-top:1px solid var(--ln)}
+.rl h5{margin:0 0 6px;font-size:12px}
+.rl p{margin:3px 0;padding-left:16px;position:relative}
+.rl p::before{content:"";position:absolute;left:0;top:5px;width:10px;height:10px}
+.rl p.ok::before{background:#111}.rl p.new::before{background:var(--red)}
+.rl p.wi::before{background:repeating-linear-gradient(45deg,#111 0 2px,transparent 2px 4px);border:1px solid #111}
+.applied{display:none;padding:10px 14px;background:#111;color:#fff;font-weight:900;margin-bottom:12px}
+.applied.on{display:block}
+</style>
+
+<!-- 4 LOCATION / WHAT-IF -->
+<section class="scr" id="s-loc">
+<div class="q"><b>What-if stack · The kitchen location fell through.</b> Sc 4 (weight 5) on Day 3, four days out. The what-if workspace sits inside the decision. Each option can stack edits that show hatched until you apply them.
+<ol><li>Tick and untick the three stacked edits: the ripple and the lists recompute as you go. Red = a new problem, hatched = changed but not applied, black = handled.</li>
+<li>The ripple puts the scene in the middle with the six lanes around it. Is the drawing the right idea, or would you rather have the lists alone?</li>
+<li>Apply sends every edit to its tool at once (Board, Locations, Lighting Plan, Travel), and the budget change is accepted straight away. OK?</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
+<div class="body"><div class="side" data-side="squeeze"></div>
+<div class="main">
+<a class="back" href="#decide">‹ The Squeeze</a>
+<div class="dh"><div><h1>The kitchen location fell through</h1>
+<div class="tags"><span class="tk knot">Knot</span><span class="own" data-own="mine">Mine</span><span>Sc 4 · Kitchen <span class="pip" data-w="5"></span></span><span class="kd k-protect"><i></i>Protect · the kitchen's morning light</span></div></div>
+<div class="fz"><b>Decide by</b><span class="big">Thu, Mar 11 · 12:00 PM</span><div class="bar"><i style="width:84%"></i></div><b style="margin-top:4px">21 hr left · Day 3 Sun, Mar 14</b></div></div>
+<div class="applied" id="applied">Applied · Board, Locations, Lighting Plan and Travel updated · Budget +$95 accepted · logged Wed, Mar 10</div>
+<div class="optb" id="locopt"><a class="on" data-o="a">A · Halsey St apartment<small>Scouted second choice</small></a><a data-o="b">B · Re-dress Day 1's kitchen<small>Moves sc 4 to Day 1</small></a><a data-o="c">C · Keep looking<small>Cutoff Thu 12:00 PM</small></a></div>
+<div class="ws"><div class="stk"><h4>Stacked edits · Option A</h4><div id="stack"></div>
+<div class="ft"><button class="b or" id="apply">Apply 3 edits</button><button class="b" id="clear">Clear</button></div></div>
+<div class="rip"><svg id="ripple" viewBox="0 0 760 330"></svg><div class="rlist" id="rlist"></div></div></div>
+</div></div></div></section>
+
+<style>
+.dayv{border:1.5px solid #111;margin-bottom:16px}
+.dr{display:grid;grid-template-columns:150px minmax(0,1fr) 140px;align-items:center;border-top:1px solid var(--ln);min-height:46px}
+.dr:first-child{border-top:0}
+.dr .n{padding:8px 12px;font-weight:900}
+.dr .tr{position:relative;height:26px;margin:0 8px}
+.dr .tr .ax{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--ln) 0 1px,transparent 1px calc(100%/14))}
+.dr .tr .seg{position:absolute;top:3px;height:20px;background:var(--sch)}
+.dr .tr .ov{position:absolute;top:3px;height:20px;background:var(--red)}
+.dr .tr .wi{position:absolute;top:3px;height:20px;--c:var(--sch)}
+.dr .tr .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:#111}
+.dr .tr .lim::after{content:"12 hr";position:absolute;top:-16px;left:4px;font-weight:900;font-size:10px;white-space:nowrap}
+.dr+.dr .tr .lim::after{content:none}
+.axl .tk2{position:relative;height:24px;padding:0!important}.axl .tk2 span{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap}.axl .tk2 span:first-child{transform:none}.axl .tk2 span:last-child{transform:translateX(-100%)}
+.dr .v{padding:8px 12px;font-weight:900;font-variant-numeric:tabular-nums}
+.axl{display:grid;grid-template-columns:150px minmax(0,1fr) 140px;font-size:11px;font-weight:900;background:#111;color:#fff}
+.axl>div{padding:5px 8px}
+.owed{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.shot{border:1.5px solid #111;padding:6px 10px;display:grid;gap:2px;min-width:118px}
+.shot b{font-size:14px}.shot.cut{opacity:.45;text-decoration:line-through}
+.fixd{display:inline-flex;align-items:center;gap:6px;font-weight:900;background:#111;color:#fff;padding:2px 8px;font-size:11.5px}
+.o3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.o3 .oc{border:1.5px solid #111;padding:12px;cursor:pointer}
+.o3 .oc.on{box-shadow:inset 0 5px 0 var(--or);background:var(--tint)}
+.o3 .oc h3{font-size:19px;margin-bottom:6px}
+.o3 .oc p{margin:4px 0}
+</style>
+
+<!-- 5 DAY 1 -->
+<section class="scr" id="s-day1">
+<div class="q"><b>On the day · Day 1 wrapped two hours behind.</b> Fri, Mar 12, 9:40 PM. The revised Day 2 call sheet has to go out by 10:30 PM.
+<ol><li>The day bars show plan vs actual and what each option does to Days 2 and 3, hatched. The 12-hour line is drawn on every day. Click each option.</li>
+<li>Owed shots show their story weight, and the ones an option drops are struck out. Readable at 9:40 PM on your phone? The phone version comes after this round.</li>
+<li>"3 days · Fixed" sits in the header as a fact, and a fourth day is never offered. Right?</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb mark">Producer Hat <span class="ct">5</span></button></span></div>
+<div class="body"><div class="side" data-side="squeeze"></div>
+<div class="main">
+<a class="back" href="#decide">‹ The Squeeze</a>
+<div class="dh"><div><h1>Day 1 ran two hours long</h1>
+<div class="tags"><span class="tk knot">Knot</span><span class="own" data-own="mine">Mine</span><span class="ln L-story">Story</span><span class="ln L-sch">Schedule</span><span class="ln L-sent">Sent &amp; signed</span><span class="fixd">3 days · Fixed</span></div></div>
+<div class="fz"><b>Decide by</b><span class="big">Tonight · 10:30 PM</span><div class="bar"><i style="width:93%;background:#4a0712"></i></div><b style="margin-top:4px">50 min left · revised Day 2 call sheet</b></div></div>
+<b>Owed from Day 1</b>
+<div class="owed" id="owed"></div>
+<div class="dayv"><div class="axl"><div>Day</div><div class="tk2"><span style="left:8px">7:00 AM</span><span style="left:calc(8px + (100% - 16px)*5/14)">12:00 PM</span><span style="left:calc(8px + (100% - 16px)*10/14)">5:00 PM</span><span style="left:calc(100% - 8px)">9:00 PM</span></div><div>Length</div></div><div id="days"></div></div>
+<div class="o3" id="o3"></div>
+</div></div></div></section>
+
+<style>
+.lvl{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #111;margin-bottom:14px}
+.lvl div{padding:12px 14px;border-left:1px solid #111;position:relative}
+.lvl div:first-child{border-left:0}
+.lvl div h3{font-size:22px}
+.lvl .cur{background:#111;color:#fff}
+.lvl .tgt{--c:var(--red);background:repeating-linear-gradient(45deg,#f6d5d8 0 6px,#fff 6px 12px)}
+.lvl .tgt .cl{display:inline-block;margin-top:6px;background:var(--red);color:#fff;font-weight:900;font-size:11px;padding:1px 7px}
+.gopt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gopt .oc{border:1.5px solid #111;padding:12px;display:flex;flex-direction:column;gap:6px}
+.gopt .oc.rec{border:2.5px solid var(--or)}
+.gopt .oc h3{font-size:19px}
+.lv2{align-self:flex-start;display:inline-block;font-weight:900;font-size:11px;border:1.5px solid #111;padding:0 6px}
+.core{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;border:1.5px solid var(--or);padding:12px 14px;margin-bottom:14px}
+.core .ic{width:44px;height:44px;background:var(--or)}
+</style>
+
+<!-- 6 GATE -->
+<section class="scr" id="s-gate">
+<div class="q"><b>A rule gate · A plugged-in light in the bathroom.</b> The director added a mirror practical to sc 7. A plugged-in light in a bathroom makes the production NYU Level 3, and the Level 3 window closed Feb 24. You can't trade the gate, but you can decide how to clear it.
+<ol><li>The level strip shows where you are, where the change takes you (hatched red), and that the window has closed. Only the level and its date show, never "approved" or "safe". OK?</li>
+<li>The fallback written in the Creative Core is the first option and the recommendation. Options that would leave the gate open aren't shown at all. Right?</li>
+<li>When an option needs someone else's yes (DP, director), it's marked Ask first on the card.</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
+<div class="body"><div class="side" data-side="squeeze"></div>
+<div class="main">
+<a class="back" href="#decide">‹ The Squeeze</a>
+<div class="dh"><div><h1>The mirror practical raises the NYU level</h1>
+<div class="tags"><span class="tk gate">Gate</span><span class="own" data-own="joint">Joint · Director</span><span>Sc 7 · Bathroom <span class="pip" data-w="3"></span></span><span class="ln L-story">Story</span><span class="ln L-due">Deadlines</span></div></div>
+<div class="fz"><b>Decide by</b><span class="big">Thu, Mar 11 · 5:00 PM</span><div class="bar"><i style="width:68%"></i></div><b style="margin-top:4px">Gear checkout Fri, Mar 12 · 9:00 AM</b></div></div>
+<div class="lvl"><div><h3>Level 1</h3>No special scenes</div><div class="cur"><h3>Level 2 · now</h3>Production Advisor · simple scenes</div><div class="tgt"><h3>Level 3</h3>Risk Management · plugged-in light in a bathroom<br><span class="cl">Window closed Feb 24</span></div></div>
+<div class="core" style="border-color:#111"><div class="ic" style="background:#fff;border:5px solid var(--or)"></div><div><b>Flex · The mirror's warm glow</b> <span class="pip" data-w="3"></span><br>Fallback written Jan 19: battery LED bulb strip, same 2700K, taped behind the mirror frame.</div></div>
+<div class="gopt">
+<div class="oc rec"><h3>Battery bulb strip behind the mirror</h3><span class="lv2">Stays Level 2</span><p><span class="ln L-bud">Budget</span> +$18 · from Gives first</p><p><span class="ln L-story">Story</span> Same glow, per the fallback</p><p><span class="ln L-due">Deadlines</span> Buy by Thu 7:00 PM for Fri pickup</p><span style="margin-top:auto;font-weight:900;color:var(--or)">Recommended</span></div>
+<div class="oc"><h3>Light the mirror from the hallway</h3><span class="lv2">Stays Level 2</span><span class="kd k-ask"><i></i>Ask first · DP</span><p><span class="ln L-sch">Schedule</span> +20 min re-rig on Day 2</p><p><span class="ln L-story">Story</span> Glow reads from one side only</p></div>
+<div class="oc"><h3>No practical · warm it in the grade</h3><span class="lv2">Stays Level 2</span><span class="kd k-ask"><i></i>Ask first · Director</span><p><span class="ln L-story">Story</span> Director: "the bulb has to be in frame"</p><p><span class="ln L-bud">Budget</span> $0</p></div>
+</div>
+</div></div></div></section>
+
+<style>
+.rg{display:grid;grid-template-columns:180px repeat(5,minmax(0,1fr));border:1.5px solid #111}
+.rg>div{border-top:1px solid var(--ln);border-left:1px solid var(--ln);min-height:56px}
+.rg .hh{background:#111;color:#fff;font-weight:900;font-size:12px;padding:8px 10px;border-top:0;min-height:0}
+.rg .hh.sd{background:var(--or)}
+.rg .rh{border-left:0;padding:10px 12px;font-weight:900;display:flex;align-items:center}
+.cell{padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:12px}
+.cell .s{font-weight:900;font-size:11.5px}
+.cell.ready{background:#fff}.cell.ready .s::before{content:"✓ "}
+.cell.open{background:#fff;box-shadow:inset 0 0 0 1.5px #111}
+.cell.risk{background:#f1dde0}.cell.risk .s{color:var(--ox)}
+.cell.block{background:var(--red);color:#fff}
+.cell.na{background:repeating-linear-gradient(45deg,#f4efe8 0 4px,#fff 4px 8px);cursor:default}
+.cell.sel{outline:3px solid var(--or);outline-offset:-3px}
+.cell .lk{font-weight:900;font-size:11px;color:var(--or)}
+.cell.block .lk{color:#fff}
+.stw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.pane{border:1.5px solid #111}
+.pane h4{margin:0;background:#111;color:#fff;padding:8px 12px;font-size:13px}
+.pane .it{padding:9px 12px;border-top:1px solid var(--ln)}
+.pane .it .t2{font-weight:900}
+.pane .it .go{font-weight:900;font-size:11.5px;color:var(--or)}
+.risk-t{width:100%;border-collapse:collapse;margin-top:6px}
+.risk-t th{background:#111;color:#fff;text-align:left;padding:6px 8px;font-size:11.5px}
+.risk-t td{padding:7px 8px;border-bottom:1px solid var(--ln)}
+.ch{font-weight:900;font-size:11px;padding:0 6px;border:1.5px solid #111}
+.ch.l{background:var(--ox);color:#fff;border-color:var(--ox)}
+</style>
+
+<!-- 7 STATUS -->
+<section class="scr" id="s-status">
+<div class="q"><b>The Squeeze · Status.</b> The detail behind the decisions, as a readiness grid by shoot day. Click any cell. A cell tied to a decision shows its name and opens it.
+<ol><li>Five states: ready (✓), open (outlined), at risk (oxblood tint), blocked (red), doesn't apply (hatched). Readable at a glance?</li>
+<li>Your Summary of Risks lives below as a generated list: every catch is a row, Low / Base / High amounts with a chance tag, no percentages. Right?</li>
+<li>Coming due, Needs review and loose ends by tool are collapsed groups. Order OK?</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
+<div class="body"><div class="side" data-side="squeeze"></div>
+<div class="main">
+<div class="ph"><h1>The Squeeze</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><button class="b">Print</button></span></div>
+<div class="tabs"><a href="#decide">Decide</a><a class="on">Status</a></div>
+<div class="stw"><div><div class="rg" id="rg"></div>
+<details class="col" open><summary>Risks <span class="c">4</span></summary>
+<table class="risk-t"><thead><tr><th>Risk</th><th>Chance</th><th>Low</th><th>Base</th><th>High</th><th>Mitigation</th></tr></thead><tbody id="risks"></tbody></table></details>
+<details class="col"><summary>Coming due <span class="c">6</span></summary><div class="pane" style="border:0"><div class="it">Thu, Mar 11 · Insurance certificate for Day 3 location</div><div class="it">Thu, Mar 11 · Wardrobe fitting, Gardener</div><div class="it">Fri, Mar 12 · Gear checkout, 9:00 AM</div></div></details>
+<details class="col"><summary>Needs review <span class="c">2</span></summary><div class="pane" style="border:0"><div class="it">Day 1 call sheet sent Tue · crew call moved 30 min since</div><div class="it">Deal memo signed · Ines's Day 3 hours changed</div></div></details>
+<details class="col"><summary>Loose ends by tool <span class="c">9</span></summary><div class="pane" style="border:0"><div class="it"><b>Sequencer</b> · 3 shots on Day 2 have no Light ID</div><div class="it"><b>Needs</b> · 4 items with no buyer</div><div class="it"><b>Travel</b> · Day 3 plan not started</div></div></details>
+</div>
+<div class="pane" id="cellpane"><h4>Click a cell</h4></div></div>
+</div></div></div></section>
+
+<style>
+.bt{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.plot{border:1.5px solid #111;position:relative}
+.plot svg{display:block;width:100%;height:auto}
+.pt{cursor:pointer}
+.ec{border:1.5px solid #111}
+.ec h4{margin:0;background:var(--or);color:#fff;padding:10px 14px;font:600 20px "EB Garamond",serif}
+.ec .r{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:8px 14px;border-top:1px solid var(--ln)}
+.ec .r b{font-size:11.5px}
+.ec .fl{background:#fbe9ec;border-left:4px solid var(--ox)}
+.prs{display:flex;height:10px;border:1.5px solid #111;margin-top:4px}
+.prs i{display:block}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kc{border:1.5px solid #111;min-height:150px}
+.kc h3{font-size:20px;padding:10px 12px 6px;display:flex;align-items:center;gap:8px}
+.kc h3 i{width:16px;height:16px;display:inline-block}
+.kc ul{list-style:none;margin:0;padding:0 12px 10px}
+.kc li{padding:6px 0;border-top:1px solid var(--ln)}
+.kc li small{display:block}
+.scw{border:1.5px solid #111}
+.scr2{display:grid;grid-template-columns:70px 220px minmax(0,1fr) 110px;align-items:center;border-top:1px solid var(--ln);min-height:40px;cursor:pointer}
+.scr2:first-child{border-top:0}
+.scr2>div{padding:6px 10px}
+.scr2 .bar{height:16px;background:var(--or)}
+.scr2:hover{background:var(--tint)}
+.scr2 .why2{display:none;grid-column:1/-1;padding:4px 10px 10px 80px;font-family:"EB Garamond",serif;font-style:italic;font-size:16px}
+.scr2.op .why2{display:block}
+.tr4{display:flex;gap:6px}
+.tr4 span{font-weight:900;font-size:11px;padding:1px 7px;border:1.5px solid #111}
+.tr4 .E{background:#111;color:#fff}.tr4 .P{border-style:solid}.tr4 .O{border-style:dashed}
+</style>
+
+<!-- 8 BRIEF -->
+<section class="scr" id="s-brief">
+<div class="q"><b>Producer's Brief.</b> Three tabs, so it's never one long page: what we protect, what's fixed and what gives, and scene weights.
+<ol><li>The Creative Core is plotted on its two axes, so the tier comes from where an element sits and is never set twice. Click a point to see its links, fallback, current pressure (calculated from open catches) and its ethical flag if it has one.</li>
+<li>Scene weights: click a scene to read why. Each role's traits sit under its scenes as Essential, Preferred or Open.</li>
+<li>The fixed-and-gives tab is the same data as the Cap Solver's money view.</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
+<div class="body"><div class="side" data-side="brief"></div>
+<div class="main">
+<div class="ph"><h1>Producer's Brief</h1><span class="sp"><button class="b">Print</button></span></div>
+<div class="tabs" id="btabs"><a class="on" data-t="core">What we protect</a><a data-t="kinds">What's fixed and what gives</a><a data-t="w">Scene weights</a></div>
+<div data-p="core" class="bp"><div class="bt"><div class="plot"><svg id="plot" viewBox="0 0 700 470"></svg></div><div class="ec" id="ec"></div></div></div>
+<div data-p="kinds" class="bp" style="display:none"><div class="kinds" id="kinds"></div></div>
+<div data-p="w" class="bp" style="display:none"><div class="scw" id="scw"></div>
+<h2 style="margin:18px 0 8px;font-size:22px">Role traits · The Gardener</h2>
+<div class="tr4"><span class="E">Older woman · Essential</span><span class="E">Spanish-speaking · Essential</span><span class="P">Age 60–70 · Preferred</span><span class="P">Knows plants by touch · Preferred</span><span class="O">Height · Open</span></div></div>
+</div></div></div></section>
+
+<style>
+.spl{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:600px}
+.board{padding:18px 22px;border-right:3px solid var(--or)}
+.bdays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bday{border:1.5px solid #111}
+.bday h4{margin:0;background:#111;color:#fff;padding:7px 10px;font-size:12.5px;display:flex;justify-content:space-between}
+.strip{display:grid;grid-template-columns:44px minmax(0,1fr) 46px;align-items:center;border-top:1px solid #111;min-height:40px;cursor:pointer;font-size:12px}
+.strip>span{padding:4px 8px}
+.strip .no{font-weight:900;font-size:14px}
+.strip.ext{background:#fff7cf}.strip.int{background:#fff}.strip.nt{background:#cfe0f5}
+.strip.mv{outline:3px dashed var(--or);outline-offset:-3px}
+.strip.ghost{opacity:.35}
+.dl{padding:6px 10px;font-weight:900;border-top:1.5px solid #111;font-size:12px;display:flex;justify-content:space-between}
+.dl.over{background:var(--red);color:#fff}
+.dock{background:#fff;display:flex;flex-direction:column}
+.dock .dh2{background:var(--or);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.dock .dh2 h3{font-size:22px}
+.dock .db{padding:12px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.dock .cq{border-left:5px solid var(--c);padding:6px 10px;background:#fff;box-shadow:inset 0 0 0 1px var(--ln)}
+.dock .cq b{display:block;font-size:11.5px}
+.dock .idle{font:italic 500 19px "EB Garamond",serif}
+.dock .ft{padding:12px 14px;border-top:1.5px solid #111;display:flex;gap:8px}
+</style>
+
+<!-- 9 SPLIT -->
+<section class="scr" id="s-split">
+<div class="q"><b>Split view.</b> Producer Hat docks beside the Board, Sequencer or Budget whenever a move there is a trade-off. Story weight shows only in the dock, never on the strips.
+<ol><li>Click sc 9 (golden hour, Day 3) to move it to Day 1. The dock shows what it does across story, schedule, budget and sent sheets before you let go.</li>
+<li>Undo or Keep from the dock. Keep logs it as a decision. Right?</li>
+<li>The dock opens on its own only when a move creates a consequence, and the header button marks itself. No pop-ups.</li></ol></div>
+<div class="app">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Schedule</span><span class="r"><button class="phb" id="sphb">Producer Hat <span class="ct" id="spct">4</span></button></span></div>
+<div class="spl"><div class="board"><div class="ph"><h1>Board</h1><span class="sub">Stripboard · v4</span></div><div class="bdays" id="bdays"></div></div>
+<div class="dock" id="dock"></div></div>
+</div></section>
+
+<style>
+.pg{width:816px;max-width:100%;margin:0 auto;background:#fff;padding:44px 52px;box-shadow:0 8px 30px rgba(0,0,0,.2);aspect-ratio:8.5/11}
+.pg .rh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--or);padding-bottom:8px}
+.pg .rh h1{font-size:30px}
+.pg h2{font-size:18px;margin:16px 0 6px;display:flex;justify-content:space-between}
+.pg table{width:100%;border-collapse:collapse;font-size:11.5px}
+.pg th{background:var(--or);color:#fff;text-align:left;padding:5px 6px}
+.pg td{padding:5px 6px;border-bottom:1px solid var(--ln);vertical-align:top}
+.pg .mini{display:grid;grid-template-columns:120px repeat(5,1fr);font-size:10.5px;font-weight:900}
+.pg .mini span{padding:4px 5px;border:1px solid #fff}
+.pg .ft{margin-top:20px;display:flex;justify-content:space-between;font-size:10px}
+.pg .tag{background:#111;color:#fff;padding:2px 8px;font-weight:900}
+</style>
+
+<!-- 10 PRINT -->
+<section class="scr" id="s-print">
+<div class="q"><b>The printed report · one-page summary.</b> For you, the director and your co-producers, with the money detail included. Letter portrait, in the theme color and black.
+<ol><li>Order: decisions open, then readiness by day, then room found, then decisions made since the last report. Right order?</li>
+<li>Full detail pages follow this one (each decision's options, risks, coming due). Want a choice of summary only vs full?</li></ol></div>
+<div class="pg">
+<div class="rh"><h1>Orchard Hours · The Squeeze</h1><b>Wed, Mar 10, 2027</b></div>
+<h2>Open decisions <span style="font:900 11px Lato">4</span></h2>
+<table><thead><tr><th>Decision</th><th>Owner</th><th>Decide by</th><th>Recommended</th></tr></thead><tbody id="prt"></tbody></table>
+<h2>Readiness by day</h2><div class="mini" id="prmini"></div>
+<h2>Room found</h2><table><tbody><tr><td>Day 3 runs 1 hr 10 min under its day</td><td>→ owed shot 4C</td></tr><tr><td>Crafty $58 under its Allow</td><td>→ Gardener travel</td></tr></tbody></table>
+<h2>Decided since last report</h2><table><tbody><tr><td>Mon, Mar 8</td><td>Second slider dropped from Equipment</td><td>Arsh</td></tr><tr><td>Sun, Mar 7</td><td>Sc 6 trimmed to one setup</td><td>Arsh · Director</td></tr></tbody></table>
+<div class="ft"><span class="tag">Clementine Films • The Grove</span><span>ORCHARD HOURS_The Squeeze_2027-03-10</span></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pips=w=>'<span class="pip">'+[1,2,3,4,5].map(i=>'<i'+(i<=w?' class="f"':'')+'></i>').join('')+'</span>';
+const OWN={mine:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#111"/></svg>',joint:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="#111" stroke-width="1.6"/><path d="M7 1a6 6 0 0 1 0 12z" fill="#111"/></svg>',theirs:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="#111" stroke-width="1.6"/></svg>'};
+$$('[data-w]').forEach(e=>e.outerHTML=pips(+e.dataset.w));
+$$('[data-own]').forEach(e=>e.innerHTML=OWN[e.dataset.own]+e.innerHTML);
+$('#own-demo').innerHTML=OWN.mine+'Mine &nbsp; '+OWN.joint+'Joint &nbsp; '+OWN.theirs+'Theirs';
+const fc=h=>h<12?'#4a0712':h<30?'var(--ox)':h<60?'#a5404f':h<120?'#c98a94':'#e3c3c8';
+
+// side nav
+const SIDE=[['Producer Hat'],['The Squeeze','squeeze','#decide','2 new'],["Producer's Brief",'brief','#brief'],['Decision log','log','#decide'],['Share'],['Print','print','#print']];
+$$('.side').forEach(s=>{s.innerHTML=SIDE.map(([t,k,h,n])=>k?`<a href="${h}" class="${s.dataset.side===k?'on':''}">${t}${n?'<span class="n">'+n+'</span>':''}</a>`:`<h4>${t}</h4>`).join('')});
+
+// decide
+const D=[
+{id:'gardener',t:'Who plays the Gardener',k:'knot',own:'joint',ow:'Joint · Director',by:'Thu, Mar 11 · 6:00 PM',h:27,ev:3,evl:'Sat · first work day',dx:1.75,lanes:['story','bud','ppl','sent','due'],w:4,rec:'Go with Maya R. · cover $320 from Gives first and shared rides',st:'Money to confirm',href:'#gardener'},
+{id:'loc',t:'The kitchen location fell through',k:'knot',own:'mine',ow:'Mine',by:'Thu, Mar 11 · 12:00 PM',h:21,ev:4,evl:'Sun · Day 3',dx:1.5,lanes:['story','sch','bud','sent','ppl','due'],w:5,rec:'Halsey St apartment, with the Crew Meet moved and fixtures spread',href:'#loc'},
+{id:'gate',t:'The mirror practical raises the NYU level',k:'gate',own:'joint',ow:'Joint · Director',by:'Thu, Mar 11 · 5:00 PM',h:26,ev:2,evl:'Fri · gear checkout',dx:1.7,lanes:['story','due'],w:3,rec:'Battery bulb strip behind the mirror · stays Level 2',href:'#gate'},
+{id:'shots',t:'Shot list is five days late',k:'knot',own:'theirs',ow:'Theirs · Director',by:'Thu, Mar 11 · 10:00 AM',h:19,ev:2,evl:'Fri · checkout',dx:1.42,lanes:['sch','due'],w:0,rec:'Ask the director for Day 1 shots first; Day 2 and 3 by Fri',kids:['Lighting Plan for Day 1 can\'t start','Send to Equipment is waiting','Sequencer Day 2 has no order','Drop-in gear form due Thu']}];
+const LN={story:['Story','L-story'],sch:['Schedule','L-sch'],bud:['Budget','L-bud'],ppl:['People','L-ppl'],sent:['Sent & signed','L-sent'],due:['Deadlines','L-due']};
+const DAYS=[['Wed 10',0],['Thu 11',0],['Fri 12 · D1',1],['Sat 13 · D2',1],['Sun 14 · D3',1],['Mon 15',0]];
+const now=0.55/6*100;
+$('#hz').innerHTML=`<div class="hz-h"><span style="padding:6px 12px">Decide by → what it protects</span><div class="hz-days">${DAYS.map(([d,s])=>`<span class="${s?'sd':''}">${d}</span>`).join('')}</div></div>`+
+D.map(d=>{const x=(d.dx/6)*100,ev=((d.ev+0.5)/6)*100;return `<div class="hz-r" data-id="${d.id}"><div class="hz-n">${OWN[d.own]}${d.t}</div><div class="hz-g"><div class="cols">${DAYS.map(([,s])=>`<i class="${s?'sd':''}"></i>`).join('')}</div><span class="hz-now" style="left:${now}%"></span><span class="fuse" style="--fc:${fc(d.h)};left:${now}%;width:${x-now}%"></span><span class="tail" style="left:${x+1.2}%;width:${ev-x-1.2}%"><b></b></span><span class="hz-lab" style="left:${ev+1.5}%">${d.evl}</span></div></div>`}).join('');
+const card=d=>`<div class="dc" data-id="${d.id}"><div class="u" style="--fc:${fc(d.h)}"></div><div class="in"><div class="t"><span class="tk ${d.k}">${d.k==='knot'?'Knot':d.k==='gate'?'Gate':'Thread'}</span><h3>${d.t}</h3>${d.st?`<span class="st">${d.st}</span>`:''}</div>
+<div class="meta"><span class="own">${OWN[d.own]}${d.ow}</span><span class="by">Decide by ${d.by} · <em>${d.h} hr</em></span>${d.w?pips(d.w):''}</div>
+<div class="meta">${d.lanes.map(l=>`<span class="ln ${LN[l][1]}">${LN[l][0]}</span>`).join('')}</div>
+${d.kids?`<ul class="kids">${d.kids.map(k=>`<li><span class="tk">Thread</span>${k}</li>`).join('')}</ul>`:''}
+<div class="rec"><b>Recommended</b><span>${d.rec}</span></div></div></div>`;
+$('#dlist').innerHTML=`<div class="grp">This week <span class="c">${D.length}</span></div>`+D.map(card).join('')+
+`<details class="col"><summary>Later <span class="c">3</span></summary>${card({id:'x1',t:'Festival submission budget has no line',k:'thread',own:'mine',ow:'Mine',by:'Mon, Apr 5',h:600,lanes:['bud'],w:0,rec:'Add a Festivals account at $0 Allow'})}</details>
+<details class="col"><summary>Snoozed <span class="c">1</span></summary><div style="padding:6px 0">Second camera body · snoozed to Mon, Mar 15 · "decide after Day 1"</div></details>`;
+const sel=id=>{$$('#s-decide [data-id]').forEach(e=>e.classList.toggle('sel',e.dataset.id===id))};
+$$('#s-decide .dc').forEach(e=>e.addEventListener('click',()=>{const d=D.find(x=>x.id===e.dataset.id);if(d&&d.href)location.hash=d.href;else sel(e.dataset.id)}));
+$$('#s-decide .hz-r').forEach(e=>e.addEventListener('click',()=>{sel(e.dataset.id);const c=$('#dlist .dc[data-id="'+e.dataset.id+'"]');c&&c.scrollIntoView({behavior:'smooth',block:'center'})}));
+const Q=[['Assign the lens kit return Mon, Mar 15, 10:00 AM','→ Sam (has a car)'],['Crafty for Day 1 has no buyer','→ Priya'],['Car 2 on Day 1 is one seat over','→ move Theo to Car 1']];
+const drawQ=()=>{$('#quick').innerHTML=Q.map((q,i)=>`<label class="qk${q.d?' done':''}"><input type="checkbox" data-i="${i}"${q.d?' checked':''}><span><b>${q[0]}</b> ${q[1]}</span></label>`).join('');
+$$('#quick input').forEach(c=>c.addEventListener('change',()=>{Q[+c.dataset.i].d=c.checked;drawQ()}));
+const left=Q.filter(q=>!q.d).length;$('#doall').textContent=left?'Do all '+left:'Done';$('#doall').disabled=!left};
+$('#doall').addEventListener('click',()=>{Q.forEach(q=>q.d=true);drawQ()});drawQ();
+const CI=[['Has anyone been promised a credit, a meal or a ride you haven\'t logged?'],['Did the director mention new props since the last breakdown?']];
+const drawCI=()=>{$('#checkin').innerHTML=CI.map((c,i)=>c.a?`<div class="ci"><b>${c[0]}</b><div style="margin-top:4px;font-weight:900">${c.a==='y'?'Yes → added as a thread':'No · asked again next week'}</div></div>`:`<div class="ci"><b>${c[0]}</b><div class="yn"><button class="b" data-i="${i}" data-a="n">No</button><button class="b" data-i="${i}" data-a="y">Yes…</button></div></div>`).join('');
+$$('#checkin button').forEach(b=>b.addEventListener('click',()=>{CI[+b.dataset.i].a=b.dataset.a;drawCI()}))};drawCI();
+
+// gardener money
+const CV=[{k:'gives',t:'Extra gear beyond the pick sheets',s:'Haze machine $45 · second slider $55 · LED tube kit $40',a:140,on:true},
+{k:'flex',t:'Maya rides in Car 1 from the Crew Meet on Sun',s:'Shares the morning leg',a:80,on:true,st:1},
+{k:'flex',t:'Sat return leg in Car 2',s:'Car 2 passes her area',a:80,on:false,st:1},
+{k:'flex',t:'Crafty Allow $180 → $160',s:'Room found: $58 under',a:20,on:false},
+{k:'floor',t:'Contingency',s:'At its $60 floor',a:0,lock:'At floor'},
+{k:'protect',t:'Greenhouse location fee',s:'Protect',a:0,lock:'Protect'}];
+const KN={gives:'k-gives',flex:'k-flex',protect:'k-protect',floor:'k-fixed'};
+const KT={gives:'Gives first',flex:'Flex',protect:'Protect',floor:'Floor'};
+const drawCV=()=>{$('#cover').innerHTML='<b style="display:block;margin-bottom:4px">Ways to cover $320 · in Brief order</b>'+CV.map((c,i)=>`<label class="cv${c.lock?' lock':''}"><input type="checkbox" data-i="${i}"${c.on?' checked':''}${c.lock?' disabled':''}><span><span class="kd ${KN[c.k]}"><i></i>${c.st?'Structure':KT[c.k]}</span> <b>${c.t}</b><small>${c.s}</small></span><span class="amt">${c.lock?c.lock:'−$'+c.a}</span></label>`).join('');
+$$('#cover input').forEach(x=>x.addEventListener('change',()=>{CV[+x.dataset.i].on=x.checked;drawCV()}));
+const got=CV.filter(c=>c.on&&!c.lock).reduce((s,c)=>s+c.a,0),need=320;
+$('#cvbig').textContent='$'+Math.min(got,need)+' of $'+need;
+$('#cvbar').innerHTML=CV.filter(c=>c.on&&!c.lock).map(c=>`<i style="width:${c.a/need*100}%;background:${c.k==='gives'?'repeating-linear-gradient(90deg,var(--bud) 0 3px,#cfe0d1 3px 5px)':'var(--bud)'};border-right:2px solid #fff"></i>`).join('');
+$('#cvleft').textContent=got>=need?(got>need?'Covered · $'+(got-need)+' to spare':'Covered'):'$'+(need-got)+' still to find';
+$('#cvleft').style.color=got>=need?'var(--bud)':'var(--ox)';
+$('#cvgo').disabled=got<need};drawCV();
+$('#cvgo').addEventListener('click',()=>{$('#cvgo').textContent='Confirmed · logged Wed, Mar 10';$('#cvgo').disabled=true});
+const GO=[['Go with Maya R.','Director\'s pick'],['Keep looking','until Thu 6:00 PM'],['Widen the description','2 Preferred traits']];
+const GR=[['Story','L-story',['Every Essential trait · sc 3 '+pips(4)+' sc 8 '+pips(3),'Two self-tapes due Thu noon','<span class="wt">A younger Gardener changes what she means to Ines.</span>']],
+['Schedule','L-sch',['No change','No change until the cutoff, then sc 3 and 8 at risk','No change']],
+['Budget','L-bud',['<span class="x">+$320</span> rideshares · 78% of the $410 not yet committed','$0','$0 · both local options ride with the Crew Meet']],
+['People','L-ppl',['Available Sat and Sun · non-union','Ask Maya to hold until Thu 6:00 PM · hold expires then','2 local actors in Casting fit every Essential trait']],
+['Sent & signed','L-sent',['Deal memo and release to send · Day 2 sheet not out yet','None yet','Casting breakdown re-posts']],
+['Deadlines','L-due',['Fitting Fri 5:00 PM','<span class="bad">Fitting moves to Sat 7:00 AM</span>','Fitting Fri 5:00 PM']],
+['What has to be true','',['$320 comes from Gives first and structure, no Protect line','A tape fits every Essential trait and lives near the Crew Meet','The director accepts a Gardener under 60']]];
+let gsel=0;
+const drawGO=()=>{let h='<div class="c0">Option</div>'+GO.map((o,i)=>`<div class="oh${i===gsel?' sel':''}" data-i="${i}"><h3>${'ABC'[i]} · ${o[0]}</h3>${i===0?'<span class="pk">Director\'s pick</span> <span class="rc">Recommended</span>':`<b style="font-size:11.5px">${o[1]}</b>`}</div>`).join('');
+GR.forEach(([n,c,v])=>{h+=`<div class="lh">${c?`<span class="ln ${c}">${n}</span>`:n}</div>`+v.map((x,i)=>`<div class="${i===gsel?'sel':''}">${x}</div>`).join('')});
+$('#gopts').innerHTML=h;$$('#gopts .oh').forEach(o=>o.addEventListener('click',()=>{gsel=+o.dataset.i;drawGO()}))};drawGO();
+
+// shared view
+const SV=[['A','Go with Maya R.','<span class="q2">"Her hands are the greenhouse scenes. This is her."</span>','+$320 · covered from Gives first and shared rides'],
+['B','Keep looking','<span class="q2">"A stand-in kills the reveal in sc 8."</span>','$0 · fitting slips to Sat 7:00 AM'],
+['C','Widen the description','<span class="q2">"A younger Gardener changes what she means to Ines."</span>','$0 · two local actors fit']];
+let rp=0;
+const drawSV=()=>{$('#sv').innerHTML=`<div class="hd l"><h3>Director</h3><div class="ent"><label><input type="checkbox" checked> Entered by Arsh after talking</label><span>Wed, Mar 10, 2:10 PM</span></div></div><div class="mid"></div><div class="hd r"><h3>Producer · Arsh</h3><div class="ent" style="color:#fff">Money, schedule, people</div></div>`+
+SV.map((s,i)=>`<div class="row"><div class="${i===0?'pick':''}"><b>${s[1]}</b><br>${s[2]}${i===0?'<br><b style="color:var(--ppl)">Director\'s pick</b>':''}</div><div class="op">${s[0]}</div><div class="rs ${i===rp?'rpick':''}" data-i="${i}"><b>${s[1]}</b><br>${s[3]}${i===rp?'<br><b>Your call</b>':''}</div></div>`).join('');
+$$('#sv .rs').forEach(r=>r.addEventListener('click',()=>{rp=+r.dataset.i;drawSV()}));
+$('#why').classList.toggle('on',rp!==0);$('#svstate').textContent=rp===0?'Same as the director · no reason needed':'Overriding · reason required'};drawSV();
+$('#svgo').addEventListener('click',()=>{$('#svstate').textContent='Decided · both positions logged';});
+
+// location what-if
+const ST=[{t:'Swap sc 4 to Halsey St apartment',s:'Locations · Board',on:true},{t:'Move the Day 3 Crew Meet to Halsey St',s:'Travel · call sheet',on:true},{t:'Spread kitchen fixtures across both circuits',s:'Lighting Plan',on:true}];
+const ripData=()=>{const [a,b,c]=ST.map(s=>s.on);return {
+story:[[a?'wi':'new',a?'Morning light: east window, 7:40–9:10 AM':'No kitchen for sc 4 '+'(weight 5)']],
+sch:[[a?'wi':'ok','Day 3 order unchanged']],
+bud:[[a?'wi':'ok',a?'+$95 location fee · from Flex':'$0']],
+ppl:[[a&&!b?'new':a?'wi':'ok',a&&!b?'Crew Meet is 35 min from set · misses crew call':a?'Crew Meet moves · Car 2 leaves 6:10 AM':'No change']],
+sent:[[a?'wi':'ok',a?'New location agreement to sign · Day 3 sheet not out yet':'Old agreement void']],
+due:[[a?'wi':'new',a?'Insurance certificate names Halsey St · Thu 12:00 PM':'Insurance certificate has no address'],[a&&!c?'new':a?'wi':'ok',a&&!c?'Lighting Plan draws 2,100 W on one 15 A circuit':a?'Fixtures split 1,050 W / 1,050 W':'—']]}};
+const LP=[['story',380,52],['sch',640,110],['bud',640,240],['ppl',380,295],['sent',120,240],['due',120,110]];
+const COL={story:'#bd5103',sch:'#14666b',bud:'#2c5e34',ppl:'#6d2d62',sent:'#1f3a80',due:'#9a6a06'};
+const drawLoc=()=>{$('#stack').innerHTML=ST.map((s,i)=>`<div class="si${s.on?' on':''}" data-i="${i}"><span class="bx"></span><span><b>${s.t}</b><small>${s.s}</small></span></div>`).join('');
+$$('#stack .si').forEach(e=>e.addEventListener('click',()=>{ST[+e.dataset.i].on=!ST[+e.dataset.i].on;drawLoc()}));
+const n=ST.filter(s=>s.on).length;$('#apply').textContent=n?'Apply '+n+' edit'+(n>1?'s':''):'Nothing to apply';$('#apply').disabled=!n;
+const R=ripData();
+let svg='<defs><pattern id="ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="#111"/></pattern></defs>';
+LP.forEach(([k,x,y])=>{const bad=R[k].some(r=>r[0]==='new'),wi=R[k].some(r=>r[0]==='wi');
+svg+=`<line x1="380" y1="170" x2="${x}" y2="${y}" stroke="${bad?'#c0000f':'#111'}" stroke-width="${bad?3:1.5}" ${wi&&!bad?'stroke-dasharray="6 5"':''}/>`});
+svg+='<rect x="290" y="140" width="180" height="62" fill="#bd5103"/><text x="380" y="166" text-anchor="middle" font-family="EB Garamond,serif" font-weight="600" font-size="20" fill="#fff">Sc 4 · Kitchen</text><text x="380" y="188" text-anchor="middle" font-family="Lato,sans-serif" font-weight="900" font-size="12" fill="#fff">Day 3 · weight 5</text>';
+LP.forEach(([k,x,y])=>{const bad=R[k].some(r=>r[0]==='new'),wi=R[k].some(r=>r[0]==='wi'),w=150;
+svg+=`<g><rect x="${x-w/2}" y="${y-20}" width="${w}" height="40" fill="#fff" stroke="${bad?'#c0000f':'#111'}" stroke-width="${bad?3:1.5}"/>${wi&&!bad?`<rect x="${x-w/2}" y="${y-20}" width="${w}" height="40" fill="url(#ht)" opacity=".12"/>`:''}<rect x="${x-w/2}" y="${y-20}" width="7" height="40" fill="${COL[k]}"/><text x="${x-w/2+16}" y="${y+5}" font-family="Lato,sans-serif" font-weight="900" font-size="13" fill="${bad?'#c0000f':'#111'}">${LN[k][0]}${bad?' · new problem':''}</text></g>`});
+$('#ripple').innerHTML=svg;
+$('#rlist').innerHTML=LP.map(([k])=>`<div class="rl"><h5><span class="ln ${LN[k][1]}">${LN[k][0]}</span></h5>${R[k].map(([s,t])=>`<p class="${s}">${t}</p>`).join('')}</div>`).join('')};
+drawLoc();
+$('#apply').addEventListener('click',()=>{$('#applied').classList.add('on');ST.forEach(s=>s.on=false);drawLoc();$('#apply').textContent='Applied'});
+$('#clear').addEventListener('click',()=>{ST.forEach(s=>s.on=false);drawLoc()});
+$$('#locopt a').forEach(a=>a.addEventListener('click',()=>{$$('#locopt a').forEach(x=>x.classList.toggle('on',x===a));$('#s-loc .stk h4').textContent='Stacked edits · Option '+a.dataset.o.toUpperCase();
+const o=a.dataset.o;ST.splice(0,3,...(o==='a'?[{t:'Swap sc 4 to Halsey St apartment',s:'Locations · Board',on:true},{t:'Move the Day 3 Crew Meet to Halsey St',s:'Travel · call sheet',on:true},{t:'Spread kitchen fixtures across both circuits',s:'Lighting Plan',on:true}]:o==='b'?[{t:'Move sc 4 to Day 1, Bergen St apartment',s:'Board · Sequencer',on:true},{t:'Re-dress Bergen St kitchen at lunch',s:'Needs · Schedule +40 min',on:true},{t:'Shift Day 1 wrap to 7:40 PM',s:'Call sheet (sent Tue)',on:false}]:[{t:'Ask Halsey St to hold until Thu 12:00 PM',s:'Hold expires then',on:true},{t:'Re-post the location call',s:'Scouting',on:false},{t:'Keep the Day 3 sheet unsent',s:'Call sheet',on:true}]));
+$('#applied').classList.remove('on');drawLoc()}));
+
+// day 1
+const OW=[['2B','Sc 2',2,'25 min'],['2C','Sc 2',2,'20 min'],['5A','Sc 5',4,'35 min'],['5B','Sc 5',4,'30 min']];
+const OPT=[{t:'Fold into Day 3\'s room, drop 2C',d:[[0,14],[0,11.6],[0,10.5,0,1.3]],cut:['2C'],p:['Day 3 wraps 6:50 PM · inside 12 hr','2C was covered by the 2A wide','Revised Day 2 sheet: no change'],rec:1},
+{t:'Combine 5A + 5B in one setup',ask:'DP',d:[[0,14],[0,11.6,0,0.3],[0,10.5,0,0.6]],cut:[],p:['Saves 35 min · 2B, 2C fit Day 2','Day 2 wraps 6:55 PM','Revised Day 2 sheet: wrap +20 min']},
+{t:'Cut Day 1\'s owed sc 2 shots',ask:'Director',d:[[0,14],[0,11.6],[0,10.5,0,1.1]],cut:['2B','2C'],p:['Sc 2 '+pips(2)+' loses two angles','Day 3 wraps 6:35 PM','Revised Day 2 sheet: no change']}];
+let os=0;
+const drawD1=()=>{const o=OPT[os];
+$('#owed').innerHTML=OW.map(s=>`<div class="shot${o.cut.includes(s[0])?' cut':''}"><b>${s[0]}</b><span>${s[1]} · ${s[3]}</span>${pips(s[2])}</div>`).join('');
+const row=(n,base,extra,over,len)=>`<div class="dr"><div class="n">${n}</div><div class="tr"><span class="ax"></span><span class="seg" style="left:0;width:${base/14*100}%"></span>${over?`<span class="ov" style="left:${base/14*100}%;width:${over/14*100}%"></span>`:''}${extra?`<span class="wi hatch" style="left:${base/14*100}%;width:${extra/14*100}%"></span>`:''}<span class="lim" style="left:${12/14*100}%"></span></div><div class="v">${len}</div></div>`;
+const d2=o.d[1],d3=o.d[2];
+$('#days').innerHTML=row('Day 1 · Fri',12,0,2,'14 hr · <span style="color:var(--red)">+2 hr</span>')+row('Day 2 · Sat',d2[1],d2[3]||0,0,(d2[1]+(d2[3]||0)).toFixed(1)+' hr')+row('Day 3 · Sun',d3[1],d3[3]||0,0,(d3[1]+(d3[3]||0)).toFixed(1)+' hr');
+$('#o3').innerHTML=OPT.map((x,i)=>`<div class="oc${i===os?' on':''}" data-i="${i}"><h3>${'ABC'[i]} · ${x.t}</h3>${x.ask?`<span class="kd k-ask"><i></i>Ask first · ${x.ask}</span>`:''}${x.p.map(p=>`<p>${p}</p>`).join('')}${x.rec?'<b style="color:var(--or)">Recommended</b>':''}</div>`).join('');
+$$('#o3 .oc').forEach(e=>e.addEventListener('click',()=>{os=+e.dataset.i;drawD1()}))};drawD1();
+
+// status grid
+const COLS=['Prep','Day 1 · Fri','Day 2 · Sat','Day 3 · Sun','Wrap'];
+const RG=[['Cast',['ready','ready','risk:Gardener uncast:gardener','risk:Gardener uncast:gardener','na']],
+['Crew',['ready','ready','ready','open:2nd AC unconfirmed','na']],
+['Locations',['ready','ready','ready','block:No kitchen:loc','na']],
+['Paperwork & NYU',['risk:Level 2 · practical:gate','ready','ready','open:Agreement to sign','open:Returns form']],
+['Gear & Needs',['open:4 no buyer','risk:Shot list late:shots','open','open','risk:Lens kit return']],
+['Travel',['na','ready','open:Plan drafted','open:Not started','na']],
+['Schedule & shots',['na','ready','risk:3 no Light ID','ready','na']],
+['Budget',['risk:$320 to confirm:gardener','na','na','na','open:Actuals']]];
+let h=`<div class="hh">Area</div>`+COLS.map((c,i)=>`<div class="hh${i>0&&i<4?' sd':''}">${c}</div>`).join('');
+RG.forEach(([n,cs],r)=>{h+=`<div class="rh">${n}</div>`+cs.map((c,i)=>{const [s,t,l]=c.split(':');return `<div class="cell ${s}" data-r="${r}" data-c="${i}"><span class="s">${s==='na'?'':s==='ready'?'Ready':t||'Open'}</span>${l?`<span class="lk">${D.find(d=>d.id===l).t} ›</span>`:''}</div>`}).join('')});
+$('#rg').innerHTML=h;
+$$('#rg .cell:not(.na)').forEach(c=>c.addEventListener('click',()=>{$$('#rg .cell').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
+const [s,t,l]=RG[+c.dataset.r][1][+c.dataset.c].split(':');const d=l&&D.find(x=>x.id===l);
+$('#cellpane').innerHTML=`<h4>${RG[+c.dataset.r][0]} · ${COLS[+c.dataset.c]}</h4><div class="it"><div class="t2">${s==='ready'?'Everything in place':t||'Open items'}</div>${s==='ready'?'Deal memos, releases and sizes in for everyone called.':'Open in its tool to finish it.'}</div>${d?`<div class="it"><div class="t2">${d.t}</div><a class="go" href="${d.href||'#decide'}">Open the decision ›</a></div>`:''}`}));
+$('#rg .cell[data-r="0"][data-c="2"]').click();
+$('#risks').innerHTML=[['Rain on Day 3 exterior','Possible','$0','$40','$120','Rain cover from Needs'],['Gardener travel','Likely','$240','$320','$400','Shared rides'],['Kitchen location','Likely','$0','$95','$180','Halsey St'],['Lens kit late fee','Unlikely','$0','$0','$35','Sam returns Mon']].map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="ch${r[1]==='Likely'?' l':''}">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+
+// brief plot
+const EL=[{n:'Ines\'s performance',c:5,a:1,k:'protect',links:'Role: Ines · sc 1–9',fb:'None. No other Ines.',pr:[0,0,1],sc:'5'},
+{n:'The Gardener\'s hands',c:4,a:2,k:'protect',links:'Role: Gardener · sc 3, 8',fb:'Hands double for inserts',pr:[1,0,0],sc:'4'},
+{n:'Kitchen morning light',c:5,a:2.4,k:'protect',links:'Sc 4 · Kitchen · Day 3',fb:'East-facing window before 9:30 AM',pr:[1,1,0],sc:'5'},
+{n:'Mirror\'s warm glow',c:3.3,a:3.4,k:'flex',links:'Sc 7 · Bathroom · prop: mirror',fb:'Battery LED bulb strip, 2700K',pr:[0,1,0],sc:'3'},
+{n:'Last song',c:3.6,a:3.9,k:'flex',links:'Music · sc 9',fb:'Second track from the composer',pr:[0,0,0],sc:'4'},
+{n:'Greenhouse location',c:4.2,a:4.1,k:'flex',links:'Location · sc 3, 8',fb:'Botanic garden glasshouse',pr:[0,0,0],sc:'4'},
+{n:'Hand-me-down shears',c:2.2,a:4.3,k:'gives',links:'Prop · sc 3',fb:'Any vintage shears',pr:[0,0,0],sc:'3'},
+{n:'Abuela\'s photographs',c:3.4,a:1.6,k:'protect',links:'Props · sc 6',fb:'Recreate from family scans',pr:[0,0,0],sc:'3',flag:'Real family images · any change is joint and the trait is never loosened'}];
+let esel=0;
+const PX=a=>70+(a-.6)/4.8*590,PY=c=>400-(c-1)/4*300;
+const drawPlot=()=>{let s=`<rect x="70" y="40" width="295" height="210" fill="#bd5103" opacity=".12"/><rect x="365" y="40" width="295" height="210" fill="#bd5103" opacity=".05"/><rect x="70" y="250" width="590" height="170" fill="none" stroke="#bd5103" stroke-dasharray="3 4"/>
+<text x="82" y="64" font-family="EB Garamond,serif" font-weight="600" font-size="20" fill="#bd5103">Protect</text><text x="377" y="64" font-family="EB Garamond,serif" font-weight="600" font-size="20" fill="#111">Find another way</text><text x="82" y="408" font-family="EB Garamond,serif" font-weight="600" font-size="20" fill="#111">Gives first</text>
+<line x1="70" y1="420" x2="660" y2="420" stroke="#111" stroke-width="1.5"/><line x1="70" y1="420" x2="70" y2="50" stroke="#111" stroke-width="1.5"/>
+<text x="365" y="452" text-anchor="middle" font-family="Lato,sans-serif" font-weight="900" font-size="12">Adaptability →</text><text x="22" y="235" text-anchor="middle" font-family="Lato,sans-serif" font-weight="900" font-size="12" transform="rotate(-90 22 235)">Criticality →</text>`;
+EL.forEach((e,i)=>{const x=PX(e.a),y=PY(e.c),on=i===esel,f=e.k==='protect'?'#bd5103':'#fff',st=e.k==='gives'?'stroke-dasharray="3 3"':'';
+s+=`<g class="pt" data-i="${i}"><circle cx="${x}" cy="${y}" r="${on?15:11}" fill="${f}" stroke="${e.k==='protect'?'#bd5103':'#bd5103'}" stroke-width="${e.k==='flex'?4:2}" ${st}/>${on?`<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#111" stroke-width="2"/>`:''}${e.flag?`<rect x="${x+9}" y="${y-19}" width="9" height="9" fill="#7a1020"/>`:''}<text x="${x}" y="${y+(e.c>4.6?32:-20)}" text-anchor="middle" font-family="Lato,sans-serif" font-weight="900" font-size="12" paint-order="stroke" stroke="#fff" stroke-width="4">${e.n}</text></g>`});
+$('#plot').innerHTML=s;$$('#plot .pt').forEach(g=>g.addEventListener('click',()=>{esel=+g.dataset.i;drawPlot()}));
+const e=EL[esel];const pc=e.pr.reduce((a,b)=>a+b,0);
+$('#ec').innerHTML=`<h4>${e.n}</h4><div class="r"><b>Tier</b><span class="kd ${KN[e.k]||'k-gives'}"><i></i>${KT[e.k]||'Gives first'}</span></div><div class="r"><b>Linked to</b><span>${e.links}</span></div><div class="r"><b>Highest scene</b><span>${pips(+e.sc)}</span></div><div class="r"><b>Fallback</b><span>${e.fb}</span></div><div class="r"><b>Current pressure</b><span>${pc?pc+' open catch'+(pc>1?'es':''):'None'}<div class="prs">${pc?e.pr.map(p=>p?'<i style="flex:1;background:var(--ox)"></i>':'').join(''):''}<i style="flex:${3-pc};background:#fff"></i></div></span></div>${e.flag?`<div class="r fl"><b>Ethical flag</b><span>${e.flag}</span></div>`:''}<div class="r"><b>Evidence on screen</b><span>Asked after each shoot day</span></div>`};drawPlot();
+const KS=[['k-fixed','Fixed',[['Three shoot days','Hard maximum'],['NYU Level 2','Rule gate']]],['k-protect','Protect',[['Ines\'s performance',''],['Kitchen morning light',''],['The Gardener\'s hands',''],['Abuela\'s photographs','Ethical flag']]],['k-flex','Flex',[['Crafty','Allow $180'],['Day 2 crew call','±30 min'],['Greenhouse location','Find another way']]],['k-gives','Gives first',[['Extra gear beyond the pick sheets','$140'],['Hand-me-down shears','']]],['k-ask','Ask first',[['Merging or cutting a scene','Director'],['Natural light on a Light ID','DP']]],['k-und','Undecided',[['Second camera body','Snoozed to Mon, Mar 15']]]];
+$('#kinds').innerHTML=KS.map(([c,t,its])=>`<div class="kc"><h3 class="kd ${c}"><i></i>${t}</h3><ul>${its.map(([a,b])=>`<li><b>${a}</b>${b?`<small>${b}</small>`:''}</li>`).join('')}</ul></div>`).join('');
+const SC=[[1,'Ines alone in the greenhouse',5,'Sets up everything she loses.'],[2,'Bus stop',2,'Transition. Covered by the wide.'],[3,'The Gardener teaches her to prune',4,'The relationship starts here.'],[4,'Kitchen at dawn',5,'The turn. The film doesn\'t work without it.'],[5,'Backyard, cutting flowers',4,'Payoff of sc 3.'],[6,'The photographs',3,'Why she stays.'],[7,'Bathroom mirror',3,'Her private moment.'],[8,'The Gardener leaves',3,'Loss mirrored.'],[9,'Golden hour, alone',4,'The ending.']];
+$('#scw').innerHTML=SC.map(([n,t,w,y])=>`<div class="scr2"><div><b>Sc ${n}</b></div><div>${t}</div><div><div class="bar" style="width:${w*20}%"></div></div><div>${pips(w)}</div><div class="why2">${y}</div></div>`).join('');
+$$('#scw .scr2').forEach(r=>r.addEventListener('click',()=>r.classList.toggle('op')));
+$$('#btabs a').forEach(a=>a.addEventListener('click',()=>{$$('#btabs a').forEach(x=>x.classList.toggle('on',x===a));$$('#s-brief .bp').forEach(p=>p.style.display=p.dataset.p===a.dataset.t?'':'none')}));
+
+// split
+const BD=[[['1','EXT','Greenhouse','ext'],['2','EXT','Bus stop','ext'],['6','INT','Living room','int']],[['3','EXT','Greenhouse','ext'],['7','INT','Bathroom','int'],['8','EXT','Greenhouse','ext']],[['4','INT','Kitchen','int'],['5','EXT','Backyard','ext'],['9','EXT','Golden hour','ext']]];
+const LEN=[[10.5,'7:00 AM–5:30 PM'],[11.6,'7:00 AM–6:40 PM'],[10.5,'7:00 AM–5:30 PM']];
+let moved=false;
+const drawSplit=()=>{const b=BD.map(d=>d.slice());if(moved){b[0].push(b[2][2]);b[2]=b[2].slice(0,2)}
+$('#bdays').innerHTML=b.map((d,i)=>{const ov=moved&&i===0;return `<div class="bday"><h4><span>Day ${i+1}</span><span>${['Fri, Mar 12','Sat, Mar 13','Sun, Mar 14'][i]}</span></h4>${d.map(s=>`<div class="strip ${s[3]}${s[0]==='9'?(moved?' mv':''):''}" data-s="${s[0]}"><span class="no">${s[0]}</span><span><b>${s[1]}</b> ${s[2]}</span><span>${s[0]==='9'?'1 2/8':'2/8'}</span></div>`).join('')}<div class="dl${ov?' over':''}"><span>${ov?'12.8 hr':moved&&i===2?'9.3 hr':LEN[i][0]+' hr'}</span><span>${ov?'over 12 hr':moved&&i===2?'7:00 AM–4:15 PM':LEN[i][1]}</span></div></div>`}).join('');
+$$('#bdays .strip').forEach(s=>s.addEventListener('click',()=>{if(s.dataset.s==='9'){moved=!moved;drawSplit()}}));
+$('#sphb').classList.toggle('mark',moved);$('#spct').textContent=moved?5:4;
+$('#dock').innerHTML=`<div class="dh2"><h3>Producer Hat</h3><span>${moved?'1 move':'Watching'}</span></div><div class="db">${moved?`
+<div style="font:600 21px 'EB Garamond',serif">Sc 9 to Day 1</div>
+<div class="cq" style="--c:var(--story)"><b>Story</b>Sc 9 ${pips(4)} · the ending loses its golden hour: Day 1's sun sets 5:58 PM, sc 9 would start 6:40 PM</div>
+<div class="cq" style="--c:var(--sch)"><b>Schedule</b>Day 1 runs 12.8 hr · over the 12-hour day · Day 3 frees 1 hr 15 min</div>
+<div class="cq" style="--c:var(--sent)"><b>Sent &amp; signed</b>Day 1 call sheet went out Tue · 14 people to re-send</div>
+<div class="cq" style="--c:var(--bud)"><b>Budget</b>No change</div>
+<div style="border:2px solid var(--or);padding:8px 10px"><b style="color:var(--or)">Better move</b><br>Sc 6 (2/8, interior) to Day 3 gives Day 1 the same 1 hr 15 min with no story cost.</div>`:`<div class="idle">Make a move on the Board. Anything it costs shows here before you let go.</div>`}</div>
+<div class="ft">${moved?'<button class="b" id="undo">Undo</button><button class="b bk" id="keep">Keep · log it</button>':''}</div>`;
+if(moved){$('#undo').addEventListener('click',()=>{moved=false;drawSplit()});$('#keep').addEventListener('click',()=>{$('#keep').textContent='Logged';$('#keep').disabled=true})}};drawSplit();
+
+// print
+$('#prt').innerHTML=D.map(d=>`<tr><td><b>${d.t}</b></td><td>${d.ow}</td><td>${d.by}</td><td>${d.rec}</td></tr>`).join('');
+const MC={ready:'#fff',open:'#fff',risk:'#f1dde0',block:'#c0000f',na:'#f4efe8'};
+$('#prmini').innerHTML='<span></span>'+COLS.map(c=>`<span style="background:#111;color:#fff">${c}</span>`).join('')+RG.map(([n,cs])=>`<span>${n}</span>`+cs.map(c=>{const s=c.split(':')[0];return `<span style="background:${MC[s]};${s==='block'?'color:#fff;':''}${s==='open'?'outline:1.5px solid #111;outline-offset:-2px;':''}">${s==='ready'?'✓':s==='na'?'':s==='block'?'Blocked':s==='risk'?'At risk':'Open'}</span>`}).join('')).join('');
+
+// router
+const go=()=>{const k=(location.hash||'#decide').slice(1);const s=document.getElementById('s-'+k)?k:'decide';
+$$('.scr').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));$$('#mnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+s));window.scrollTo(0,0)};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body></html>
