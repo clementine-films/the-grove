@@ -677,7 +677,7 @@ details.col>summary .c{font:900 12px Lato}
 <li>Requirements tab: every element's requirements in one place, plus days (Day 3 needs light before 9:30 AM). Decisions check options against these, as on the kitchen what-if.</li>
 <li>Scene weights: click a scene to read why.</li>
 <li>New: <b>Must land</b> sits beside each scene's weight, 1 to 3 lines saying what the scene has to do. Click a scene: the Core elements linked to it are listed, and a Core card shows its scenes' must-land lines when you open it.</li>
-<li>New: <b>Changes agreed ahead</b>, marked with Lena at the scoring session. Solid black is agreed. Dotted is one The Grove suggests from facts it has (one actor and no lines → fewer setups or MOS; weight 1–2 → could be cut). Accept or reject each. A weight 4–5 scene with nothing agreed is amber, and it's listed on the Backups tab too. Accept sc 5's one-moving-shot suggestion and watch option B on screen 5 turn solid.</li>
+<li>New: <b>Changes agreed ahead</b>, marked with Lena at the scoring session. Solid black is agreed. Dotted is one The Grove suggests from facts it has (one actor and no lines → fewer setups; weight 1–2 → could be cut). It never suggests MOS. Accept or reject each. A weight 4–5 scene with nothing agreed is amber, and it's listed on the Backups tab too. Accept sc 5's one-moving-shot suggestion and watch option B on screen 5 turn solid.</li>
 <li>New: anything that needs new words carries <span class="rw">Rewrite needed · Lena</span>. The Grove can suggest cutting existing lines or action, but never writes new ones.</li>
 <li>The fixed-and-gives tab is the same data as the Cap Solver's money view.</li>
 <li>Audit fix: cards say "N open items" and link to them, not "open catches".</li>
@@ -1236,16 +1236,16 @@ $('#clear').addEventListener('click',()=>{if(applied[lo]){delete S.decided.loc;l
 $$('#locopt a').forEach(a=>a.addEventListener('click',()=>{$$('#locopt a').forEach(x=>x.classList.toggle('on',x===a));lo=a.dataset.o;$('#s-loc .stk h4').textContent='Stacked edits · Option '+lo.toUpperCase();drawLoc()}));
 
 // scenes · must land + changes agreed ahead
-const CK=['Trim lines or action','Fewer setups · a oner','Combine two scenes','Re-stage','Shift time of day','Make it MOS or VO','Move action off screen','Merge or drop a minor character','Swap a prop','Send part to a pickup'];
+const CK=['Trim lines or action','Fewer setups · a oner','Combine two scenes','Re-stage','Shift time of day','Play it as VO','Move action off screen','Merge or drop a minor character','Swap a prop','Send part to a pickup'];
 const SC=[
 {n:1,t:'Ines alone in the greenhouse',w:5,y:'Sets up everything she loses.',ml:['Ines is at home among the plants','The greenhouse is closing'],ag:[],sg:[{k:'Fewer setups · a oner',d:'one slow move through the glasshouse',why:'One actor, no lines'}]},
 {n:2,t:'Bus stop',w:2,y:'Transition. Covered by the wide.',ml:['Ines leaves the greenhouse behind'],ag:[{k:'Fewer setups',d:'the wide only',src:'Scoring session · Fri, Feb 26'}],sg:[{k:'Could be cut',d:'the whole scene',why:'Weight 2'}]},
 {n:3,t:'The Gardener teaches her to prune',w:4,y:'The relationship starts here.',ml:['The Gardener’s hands show Ines how to prune','Ines lets someone in'],ag:[{k:'Send part to a pickup',d:'hand inserts',src:'Scoring session · Fri, Feb 26'}],sg:[]},
 {n:4,t:'Kitchen at dawn',w:5,y:'The turn. The film doesn\'t work without it.',ml:['Ines sees the morning light and decides to stay'],ag:[{k:'Re-stage',d:'any east-facing window before 9:30 AM',rw:1,src:'Scoring session · Fri, Feb 26'}],sg:[]},
-{n:5,t:'Backyard, cutting flowers',w:4,y:'Payoff of sc 3.',ml:['Ines cuts the flowers the way the Gardener taught her','Her hands are sure now'],ag:[],sg:[{id:'5ab',k:'Fewer setups · a oner',d:'5A + 5B as one moving shot',why:'One actor, MOS'}]},
+{n:5,t:'Backyard, cutting flowers',w:4,y:'Payoff of sc 3.',ml:['Ines cuts the flowers the way the Gardener taught her','Her hands are sure now'],ag:[],sg:[{id:'5ab',k:'Fewer setups · a oner',d:'5A + 5B as one moving shot',why:'One actor, no lines'}]},
 {n:6,t:'The photographs',w:3,y:'Why she stays.',ml:['Ines finds herself in Abuela’s photographs'],ag:[{k:'Trim lines or action',d:'cut lines 4–7',src:'Scoring session · Fri, Feb 26'},{k:'Fewer setups',d:'one wide, no coverage',src:'From a decision · Sun, Mar 7'}],sg:[]},
-{n:7,t:'Bathroom mirror',w:3,y:'Her private moment.',ml:['Ines lets her guard down, alone'],ag:[{k:'Swap a prop',d:'battery bulb strip, the written fallback',src:'Scoring session · Fri, Feb 26'}],sg:[{k:'Make it MOS or VO',d:'MOS',why:'One actor, 2 lines'}]},
-{n:8,t:'The Gardener leaves',w:3,y:'Loss mirrored.',ml:['The Gardener goes without saying goodbye'],ag:[{k:'Move action off screen',d:'the drive away',src:'Scoring session · Fri, Feb 26'}],sg:[{k:'Make it MOS or VO',d:'MOS',why:'Short dialogue',rw:1}]},
+{n:7,t:'Bathroom mirror',w:3,y:'Her private moment.',ml:['Ines lets her guard down, alone'],ag:[{k:'Swap a prop',d:'battery bulb strip, the written fallback',src:'Scoring session · Fri, Feb 26'}],sg:[]},
+{n:8,t:'The Gardener leaves',w:3,y:'Loss mirrored.',ml:['The Gardener goes without saying goodbye'],ag:[{k:'Move action off screen',d:'the drive away',src:'Scoring session · Fri, Feb 26'}],sg:[]},
 {n:9,t:'Golden hour, alone',w:4,y:'The ending.',ml:['Ines stays, alone, and it’s enough'],ag:[{k:'Shift time of day',d:'any low sun, morning or evening',src:'Scoring session · Fri, Feb 26'}],sg:[]}];
 S.screj=0;
 const scOf=n=>SC.find(x=>x.n===n);
