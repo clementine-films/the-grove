@@ -575,7 +575,7 @@ details.col>summary .c{font:900 12px Lato}
 </div></div></div></section>
 
 <style>
-.spl{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:600px}
+.spl{display:grid;grid-template-columns:minmax(0,1fr) 470px;min-height:760px}
 .board{padding:18px 22px;border-right:3px solid var(--or)}
 .bdays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .bday{border:1.5px solid #111}
@@ -596,12 +596,25 @@ details.col>summary .c{font:900 12px Lato}
 .dock .cq b{display:block;font-size:11.5px}
 .dock .idle{font:italic 500 19px "EB Garamond",serif}
 .dock .ft{padding:12px 14px;border-top:1.5px solid #111;display:flex;gap:8px}
+.dsum{display:flex;gap:8px;flex-wrap:wrap}.dsum span{font-weight:900;font-size:12px;padding:3px 9px}
+.dsum .r{background:var(--red);color:#fff}.dsum .a{background:var(--ambt);color:var(--ambk);border:1.5px solid var(--amb)}.dsum .k{border:1.5px solid #111}
+.dmode{display:flex;border:1.5px solid #111}.dmode a{flex:1;text-align:center;padding:6px;font-weight:900;font-size:12px;cursor:pointer}.dmode a.on{background:#111;color:#fff}
+.ar{border:1.5px solid #111;border-left-width:6px}
+.ar.r{border-left-color:var(--red)}.ar.a{border-left-color:var(--amb)}
+.ar>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:130px minmax(0,1fr) 16px;gap:8px;padding:8px 10px;align-items:start}
+.ar>summary::-webkit-details-marker{display:none}
+.ar>summary::after{content:"›";font-weight:900;transition:transform .15s}.ar[open]>summary::after{transform:rotate(90deg)}
+.ar .an{font-weight:900}.ar .an small{display:block;font-weight:700;font-size:11px}
+.ar.r .hl{color:var(--red);font-weight:900}
+.ar ul{margin:0;padding:0 10px 8px 148px;list-style:none}.ar li{padding:3px 0;border-top:1px solid var(--ln);font-size:12px}
+.unch{border:1.5px dashed #111;padding:8px 10px;font-size:12px}.unch b{display:block;margin-bottom:3px}
 </style>
 
 <!-- 9 SPLIT -->
 <section class="scr" id="s-split">
 <div class="q"><b>Split view.</b> Producer Hat docks beside the Board, Sequencer or Budget whenever a move there is a trade-off. Story weight shows only in the dock, never on the strips.
-<ol><li>Click sc 9 (golden hour, Day 3) to move it to Day 1. The dock shows what it does across story, schedule, budget and sent sheets before you let go.</li>
+<ol><li>v2: click sc 9 (golden hour, Day 3) to move it to Day 1. The dock checks every area of the production, the same rows as the Status grid: blocked first (open), then needs attention, then areas that change but are fine, then one line of everything it checked that doesn't change. Click a row for its detail.</li>
+<li>The better move is a tab in the dock with the same breakdown, so you compare like for like.</li>
 <li>Undo or Keep from the dock. Keep logs it as a decision. Right?</li>
 <li>The dock opens on its own only when a move creates a consequence, and the header button marks itself. No pop-ups.</li></ol></div>
 <div class="app">
@@ -835,20 +848,35 @@ $$('#btabs a').forEach(a=>a.addEventListener('click',()=>{$$('#btabs a').forEach
 // split
 const BD=[[['1','EXT','Greenhouse','ext'],['2','EXT','Bus stop','ext'],['6','INT','Living room','int']],[['3','EXT','Greenhouse','ext'],['7','INT','Bathroom','int'],['8','EXT','Greenhouse','ext']],[['4','INT','Kitchen','int'],['5','EXT','Backyard','ext'],['9','EXT','Golden hour','ext']]];
 const LEN=[[10.5,'7:00 AM–5:30 PM'],[11.6,'7:00 AM–6:40 PM'],[10.5,'7:00 AM–5:30 PM']];
+const IMP={mv:[
+['r','Story','Sc 9 '+pips(4),'Loses golden hour · Day 1 sunset 5:58 PM, sc 9 would start 6:40 PM',['Misses an Essential: <span class="req E">Golden hour light</span>','Creative Core: the ending · Protect']],
+['r','Schedule & shots','Board · Sequencer','Day 1 runs 12.8 hr · over the 12-hour day',['Day 3 frees 1 hr 15 min','Sc 9’s 4 shots leave Day 3’s order; Day 1 needs re-sequencing','Light IDs C and D move with them']],
+['a','Locations','Garden · Day 3','Company move to the garden: +40 min on Day 1',['Garden agreement covers Sun only <span class="onew" style="padding-right:12px">signed</span>','Sun times: garden faces west, no light after 6:05 PM']],
+['a','Crew','Day 1','2nd AC is released at 6:00 PM on Fri',['Gaffer on Day 1 until 8:00 PM · fine']],
+['a','Gear & Needs','Rentals','Bounce kit booked Sun only',['Extend to Fri–Sun: +$35','Sun-tracker app: no change']],
+['a','Travel','Day 1 return','Car 2’s last drop-off moves to 9:10 PM',['Sam drives both days']],
+['a','Budget','Lines','+$35 bounce kit · from Gives first',['Contingency untouched']],
+['a','Sent & signed','Day 1 call sheet','Sent Tue to 14 people · re-send',['Garden location agreement dated Sun only']],
+['k','Cast','Ines','Already called Day 1 · wrap 7:48 PM, Sat call 7:00 AM',['11 hr 12 min between days']]],
+unch:['Paperwork & NYU · level stays 2','Deadlines','Clearances & releases','Catering count']};
+const BET=[['a','Schedule & shots','Board','Day 1 gains 1 hr 15 min · wraps 4:15 PM',['Sc 6 is one setup, interior']],['k','Locations','Living room','Bergen St is booked both days · no move needed',[]],['k','Sent & signed','Day 1 call sheet','Re-send to 2 people (Ines, sound)',[]]];
+let dm='mv';
+const area=([st,n,sub,hl,more])=>`<details class="ar ${st}"${st==='r'?' open':''}><summary><span class="an">${n}<small>${sub}</small></span><span class="hl">${hl}</span></summary>${more.length?`<ul>${more.map(m=>`<li>${m}</li>`).join('')}</ul>`:''}</details>`;
+const dockBody=()=>{const L=dm==='mv'?IMP.mv:BET,c=k=>L.filter(x=>x[0]===k).length;
+return `<div style="font:600 21px 'EB Garamond',serif">Sc 9 to Day 1</div>
+<div class="dmode"><a data-m="mv" class="${dm==='mv'?'on':''}">This move</a><a data-m="bt" class="${dm==='bt'?'on':''}">Better move · sc 6 to Day 3</a></div>
+<div class="dsum">${c('r')?`<span class="r">${c('r')} blocked</span>`:''}${c('a')?`<span class="a">${c('a')} need attention</span>`:''}<span class="k">${dm==='mv'?IMP.unch.length:9} areas unchanged</span></div>
+${L.filter(x=>x[0]!=='k').map(area).join('')}${L.filter(x=>x[0]==='k').map(area).join('')}
+<div class="unch"><b>Checked · no change</b>${(dm==='mv'?IMP.unch:['Story','Cast','Crew','Gear & Needs','Travel','Budget','Paperwork & NYU','Deadlines','Catering count']).join(' · ')}</div>`};
 let moved=false;
 const drawSplit=()=>{const b=BD.map(d=>d.slice());if(moved){b[0].push(b[2][2]);b[2]=b[2].slice(0,2)}
 $('#bdays').innerHTML=b.map((d,i)=>{const ov=moved&&i===0;return `<div class="bday"><h4><span>Day ${i+1}</span><span>${['Fri, Mar 12','Sat, Mar 13','Sun, Mar 14'][i]}</span></h4>${d.map(s=>`<div class="strip ${s[3]}${s[0]==='9'?(moved?' mv':''):''}" data-s="${s[0]}"><span class="no">${s[0]}</span><span><b>${s[1]}</b> ${s[2]}</span><span>${s[0]==='9'?'1 2/8':'2/8'}</span></div>`).join('')}<div class="dl${ov?' over':''}"><span>${ov?'12.8 hr':moved&&i===2?'9.3 hr':LEN[i][0]+' hr'}</span><span>${ov?'over 12 hr':moved&&i===2?'7:00 AM–4:15 PM':LEN[i][1]}</span></div></div>`}).join('');
 $$('#bdays .strip').forEach(s=>s.addEventListener('click',()=>{if(s.dataset.s==='9'){moved=!moved;drawSplit()}}));
 $('#sphb').classList.toggle('mark',moved);$('#spct').textContent=moved?5:4;
-$('#dock').innerHTML=`<div class="dh2"><h3>Producer Hat</h3><span>${moved?'1 move':'Watching'}</span></div><div class="db">${moved?`
-<div style="font:600 21px 'EB Garamond',serif">Sc 9 to Day 1</div>
-<div class="cq" style="--c:var(--story)"><b>Story</b>Sc 9 ${pips(4)} · the ending loses its golden hour: Day 1's sun sets 5:58 PM, sc 9 would start 6:40 PM</div>
-<div class="cq" style="--c:var(--sch)"><b>Schedule</b>Day 1 runs 12.8 hr · over the 12-hour day · Day 3 frees 1 hr 15 min</div>
-<div class="cq onew" style="--c:var(--sent)"><b>Sent &amp; signed</b>Day 1 call sheet went out Tue · 14 people to re-send</div>
-<div class="cq" style="--c:var(--bud)"><b>Budget</b>No change</div>
-<div style="border:2px solid var(--or);padding:8px 10px"><b style="color:var(--or)">Better move</b><br>Sc 6 (2/8, interior) to Day 3 gives Day 1 the same 1 hr 15 min with no story cost.</div>`:`<div class="idle">Make a move on the Board. Anything it costs shows here before you let go.</div>`}</div>
-<div class="ft">${moved?'<button class="b" id="undo">Undo</button><button class="b bk" id="keep">Keep · log it</button>':''}</div>`;
-if(moved){$('#undo').addEventListener('click',()=>{moved=false;drawSplit()});$('#keep').addEventListener('click',()=>{$('#keep').textContent='Logged';$('#keep').disabled=true})}};drawSplit();
+$('#dock').innerHTML=`<div class="dh2"><h3>Producer Hat</h3><span>${moved?'1 move':'Watching'}</span></div><div class="db">${moved?dockBody():`<div class="idle">Make a move on the Board. Anything it costs shows here before you let go.</div>`}</div>
+<div class="ft">${moved?'<button class="b" id="undo">Undo</button><button class="b bk" id="keep">'+(dm==='mv'?'Keep · log it':'Do the better move')+'</button>':''}</div>`;
+$$('#dock .dmode a').forEach(a=>a.addEventListener('click',()=>{dm=a.dataset.m;drawSplit()}));
+if(moved){$('#undo').addEventListener('click',()=>{moved=false;dm='mv';drawSplit()});$('#keep').addEventListener('click',()=>{$('#keep').textContent=dm==='mv'?'Logged':'Done · logged';$('#keep').disabled=true})}};drawSplit();
 
 // print
 $('#prt').innerHTML=D.map(d=>`<tr><td><b>${d.t}</b></td><td>${d.ow}</td><td>${d.by}</td><td>${d.rec}</td></tr>`).join('');
