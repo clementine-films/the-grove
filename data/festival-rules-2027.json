@@ -1547,7 +1547,7 @@
     "beyond-fest",
     "screamfest"
    ],
-   "site": null,
+   "site": "https://www.lashortsfest.com",
    "oscar": {
     "qualifies": true,
     "awards": "Best of Fest; Animation; Documentary; Best Intl",
@@ -1557,12 +1557,66 @@
    },
    "dates": null,
    "sections": [],
-   "rows": [],
-   "why": {},
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Shorts",
+     "value": "2027: early Oct 23, 2026 $49 · regular Nov 20 $59 · extended Dec 18, 2026 · late Jan 22, 2027; notification Feb 5, 2027",
+     "src": "https://www.lashortsfest.com/submit-film",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "Shorts",
+     "value": "40 minutes or under",
+     "src": "https://www.lashortsfest.com/submit-film",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All",
+     "value": "Completed after Jan 1, 2026",
+     "src": "https://www.lashortsfest.com/submit-film",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "All",
+     "value": "Must not screen in Los Angeles County before the festival (FilmFreeway rules); site says LA screenings are weighed",
+     "src": "https://filmfreeway.com/LAShortsFest",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "All",
+     "value": "Prefers films not online before the festival",
+     "src": "https://www.lashortsfest.com/submit-film",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All",
+     "value": "English subtitles for non-English films",
+     "src": "https://www.lashortsfest.com/submit-film",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All",
+     "value": "Works in progress considered if finished 4 weeks before the festival; enter each film separately",
+     "src": "https://www.lashortsfest.com/submit-film",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Large LA shorts program"
+   },
    "payToPlay": null,
-   "notes": [],
+   "notes": [
+    "Festival dates not on the submit page (usually July). Beware similar names (Los Angeles Short Film Festival, LA Indie Shorts)."
+   ],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "oberhausen-international-short-film-festival",
@@ -1986,7 +2040,7 @@
    "group": "us_oq",
    "category": "second tier",
    "sameCity": [],
-   "site": null,
+   "site": "https://nashvillefilmfestival.org",
    "oscar": {
     "qualifies": true,
     "awards": "Best Animated, Documentary, Narrative Short",
@@ -1996,12 +2050,50 @@
    },
    "dates": null,
    "sections": [],
-   "rows": [],
+   "rows": [
+    {
+     "kind": "runtime",
+     "section": "Shorts",
+     "value": "Under 40 minutes",
+     "src": "https://filmfreeway.com/NashFilm",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All",
+     "value": "Not premiered to the public (in person or virtually) before Jan 1, 2026 (58th festival)",
+     "src": "https://filmfreeway.com/NashFilm",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "All",
+     "value": "At least a Tennessee premiere — no public festival screening or any screening in Tennessee before",
+     "src": "https://filmfreeway.com/NashFilm",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "All",
+     "value": "Public online/streaming availability or theatrical release before the festival disqualifies",
+     "src": "https://filmfreeway.com/NashFilm",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All",
+     "value": "Alumni directors get full fee waivers for future submissions",
+     "src": "https://filmfreeway.com/NashFilm",
+     "read": "2026-12-13"
+    }
+   ],
    "why": {},
    "payToPlay": null,
-   "notes": [],
+   "notes": [
+    "58th festival dates and deadlines not read."
+   ],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "seattle-international-film-festival",
