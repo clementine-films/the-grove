@@ -1170,7 +1170,7 @@
    "group": "shorts",
    "category": "shorts",
    "sameCity": [],
-   "site": null,
+   "site": "https://tamperefilmfestival.fi",
    "oscar": {
     "qualifies": true,
     "awards": "Grand Prix – Intl; Best Fiction – Intl; Best Documentary – Intl; Main Prize – National",
@@ -1178,14 +1178,105 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": "2027-03-10",
+    "end": "2027-03-14",
+    "src": "https://tamperefilmfestival.fi/en/last-chance-to-enter-the-national-competition-submission-closes-on-1-december-2026/"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Genre Competition",
+     "notes": ""
+    },
+    {
+     "name": "National Competition",
+     "notes": "Finnish director or producer"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "International & Genre",
+     "value": "2027: final Nov 3, 2026, €20 (early-bird price until early September)",
+     "src": "https://tamperefilmfestival.fi/en/international-genre-competition-the-final-deadline-is-3-november/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "International Competition",
+     "value": "30 minutes maximum including credits",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/regulations-international-competition-2027/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "International Competition",
+     "value": "Completed Jan 1, 2025 or later",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/regulations-international-competition-2027/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "All",
+     "value": "Premiere not required",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/regulations-international-competition-2027/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "one entry",
+     "section": "All",
+     "value": "A film can be submitted only once; working copies only if agreed in advance",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/regulations-international-competition-2027/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "screener format",
+     "section": "All",
+     "value": "FilmFreeway or Shortfilmdepot; one 300 dpi still",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/regulations-international-competition-2027/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All",
+     "value": "DCP or digital file (ProRes 422 or H.264)",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/regulations-international-competition-2027/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All",
+     "value": "English or English subtitles throughout",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/regulations-international-competition-2027/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All",
+     "value": "Festival states Oscar, BAFTA, Goya and EFA qualifying; FIAPF-accredited",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All",
+     "value": "Submitting commits the film to screen if selected; no screening fee paid",
+     "src": "https://tamperefilmfestival.fi/en/industry/competitions/regulations-international-competition-2027/",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Major European shorts competition",
+    "prizes": "Grand Prix (jury)"
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "encounters-film-festival",
@@ -1195,7 +1286,7 @@
    "group": "shorts",
    "category": "shorts",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.encounters.film",
    "oscar": {
     "qualifies": false,
     "awards": null,
@@ -1203,14 +1294,92 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": "2027-09-29",
+    "end": "2027-10-03",
+    "src": "https://www.encounters.film/submissions"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": "Live Action, Animated, Documentary"
+    },
+    {
+     "name": "Music Video",
+     "notes": ""
+    },
+    {
+     "name": "DepicT!",
+     "notes": "90 seconds or less; free"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All",
+     "value": "2027: Dec 21, 2026 £25 (student £20) · Mar 8, 2027 £30/£25 · May 10 £40/£35 · final May 31 £40/£35; notification Jul 22, 2027",
+     "src": "https://filmfreeway.com/EncountersFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "All",
+     "value": "40 minutes maximum including credits (DepicT! 90 seconds)",
+     "src": "https://filmfreeway.com/EncountersFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All",
+     "value": "Completed on or after Jan 1, 2026",
+     "src": "https://filmfreeway.com/EncountersFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "All",
+     "value": "None required",
+     "src": "https://filmfreeway.com/EncountersFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "All",
+     "value": "Films already online are eligible",
+     "src": "https://filmfreeway.com/EncountersFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All",
+     "value": "English subtitles if selected",
+     "src": "https://filmfreeway.com/EncountersFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All",
+     "value": "BAFTA, BIFA, Grierson, Canadian Screen Awards, Goya; UK nominating festival for the European Film Awards",
+     "src": "https://www.encounters.film/submissions",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All",
+     "value": "£8,000 in cash prizes shared by winners",
+     "src": "https://www.encounters.film/submissions",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "UK’s longest-running intl short competition",
+    "prizes": "£8,000 cash",
+    "buyers": true
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "interfilm-berlin",
@@ -1222,7 +1391,7 @@
    "sameCity": [
     "berlinale"
    ],
-   "site": null,
+   "site": "https://www.interfilm.de",
    "oscar": {
     "qualifies": true,
     "awards": "Best Animation; Best Live Action (Intl Competition)",
@@ -1230,14 +1399,59 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": null,
+    "end": null,
+    "src": "https://www.interfilm.de/en/service/submit-films-at-interfilm/",
+    "note": "November each year; 2026 ran Nov 10–15"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": "All forms and countries"
+    },
+    {
+     "name": "KUKI (young audiences)",
+     "notes": "Sister festival; entries considered for both"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All",
+     "value": "Reference 2026: Jan 26 – May 29 via Shortfilmdepot only",
+     "src": "https://www.interfilm.de/en/service/submit-films-at-interfilm/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "All",
+     "value": "20 minutes maximum",
+     "src": "https://www.interfilm.de/en/service/submit-films-at-interfilm/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "International Competition",
+     "value": "Best Live Action and Best Animation winners eligible for the Oscars",
+     "src": "https://www.interfilm.de/en/service/submit-films-at-interfilm/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All",
+     "value": "7,000+ submissions a year, about 500 selected; KUKI entry €8",
+     "src": "https://www.interfilm.de/en/interfilm-festival/about-the-festival/",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Berlin’s oldest shorts festival"
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "hollyshorts-film-festival",
@@ -1256,7 +1470,7 @@
     "beyond-fest",
     "screamfest"
    ],
-   "site": null,
+   "site": "https://www.hollyshorts.com",
    "oscar": {
     "qualifies": true,
     "awards": "Best Short Grand Prize; Animation; Live Action; Documentary",
@@ -1264,14 +1478,57 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": "2027-08-12",
+    "end": "2027-08-22",
+    "src": "https://filmfreeway.com/HollyShortsFilmFestival"
+   },
+   "sections": [
+    {
+     "name": "Short Live Action",
+     "notes": "Plus animation, documentary and genre categories"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All",
+     "value": "2027: early Jan 29 · regular Apr 2 · late May 7 · extended Jun 1, 2027; notification Jul 13 (fees not read)",
+     "src": "https://filmfreeway.com/HollyShortsFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "Short Live Action",
+     "value": "40 minutes or less",
+     "src": "https://filmfreeway.com/HollyShortsFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "All",
+     "value": "Selected films must be a Los Angeles premiere (first LA screening)",
+     "src": "https://filmfreeway.com/HollyShortsFilmFestival",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Short Live Action",
+     "value": "Best Short Live Action winner qualifies for the Oscars (99th list)",
+     "src": "https://filmfreeway.com/HollyShortsFilmFestival",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "LA shorts with industry crowds",
+    "buyers": true
+   },
    "payToPlay": null,
-   "notes": [],
+   "notes": [
+    "Beware look-alike FilmFreeway listings (Hollywood ShortsFest, Holly Shorts Fest - HSF) — not the same festival."
+   ],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "la-shorts-international-film-festival",
@@ -1315,7 +1572,7 @@
    "group": "shorts",
    "category": "shorts",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.kurzfilmtage.de",
    "oscar": {
     "qualifies": true,
     "awards": "Grand Prize of the City; Grand Prize – German Competition",
@@ -1323,14 +1580,103 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": "2027-04-27",
+    "end": "2027-05-02",
+    "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+    "note": "73rd edition"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "German Competition",
+     "notes": "German productions/co-productions"
+    },
+    {
+     "name": "Children's and Youth Film Competition",
+     "notes": ""
+    },
+    {
+     "name": "Music Video Competition",
+     "notes": "Own deadline"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All",
+     "value": "2027: films Jan 18, 2027; music videos Feb 22, 2027. First five entries free, then €20 each",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "International Competition",
+     "value": "35 minutes maximum (rare exceptions)",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "German Competition",
+     "value": "45 minutes maximum",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All",
+     "value": "Completed after Jan 1, 2026 (2027 edition)",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "International Competition",
+     "value": "Must not have screened at any German festival before Oberhausen",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "Children's and Youth Film Competition",
+     "value": "No premiere required for international entries",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "International Competition",
+     "value": "Selected films may stream 24 hours on THIS IS SHORT; consent not required to compete",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "International Competition",
+     "value": "Jury nominates one film for the European Film Awards",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "International Competition",
+     "value": "Grand Prize of the City €8,000; Main Prize €4,000; Förderpreis €1,500",
+     "src": "https://www.kurzfilmtage.de/de/festival/reglements/",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "Experimental/formally bold shorts",
+    "prizes": "Cash (jury)"
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "afi-fest",
