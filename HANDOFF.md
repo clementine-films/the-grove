@@ -2471,3 +2471,12 @@ Report sent (thin sheets, unposted rules, missing fees, dormant, Oscar changes).
 - Update from The Grove: ACCEPTING COUNTS AS THE CHECK. The yearly research is HERS, pushed across all accounts; users can also research and update their own sheets (account-only, never overwritten; conflicts shown side by side, theirs kept unless accepted).
 - Pre-Production early plan: right, but cover cases needing more info. v2 adds: runtime caps strip (15 OutfestNEXT · 20 Venice · 25 BFI · 30 Berlinale/Busan · 40 most · 50 Sundance/Philadelphia · 60 La Cinef), Film facts festivals check (focus tags, country, language, genre), Protect now (premiere hold, what may go online, music licence scope → Clearances, captions/format → Delivery), Student (school, faculty advisor, grading date). CONFIRMED to her: a student film is NOT limited to student festivals — no such Grove rule; only a festival's own sheet can limit (Cannes La Cinef rule still Unconfirmed, search excerpt only).
 - NEXT: her answers on f4 route line, f6/f7 suggestions, f12 anything missing → build (fresh chat).
+
+### Dec 13 (1:50 AM) — FESTIVAL PLAN MOCK v2: ALL AGREED ("This seems good to me"). BUILD NEXT (fresh chat), START HERE.
+Agreed as in mock v2 (design/festival/mock.html, artifact https://claude.ai/artifact/QLajsr7VeupuUGkkP8JjSp) + the 1:44 AM entry above:
+- Map keeps the dashed route line, numbered pins in play order, abroad inset, run list beside (real outlines from design/festival/map.json).
+- Rule sheet: five states — ✓ Checked (ticked OR accepted update) · Read (usable for warnings immediately) · Last year's (dated fields roll Jan 1) · Not posted / Fee hidden (with when to look) · Unconfirmed (folded, never used). User-added rules marked "Yours", account-only, never overwritten; conflicts side by side.
+- Library: Needs your check + Not posted default to festivals targeted on any film, with an All switch; Dormant / no-shorts kept out of suggestions and + Target.
+- Suggested fit blank (—) until the needed rule is posted, naming what it waits on.
+- Early plan (Pre-Production) groups as mocked: basics + runtime caps strip, Film facts festivals check, Protect now (feeds Clearances › Music and Delivery), Student, First targets. No student-only restriction anywhere.
+- Starter data: data/festival-rules-2027.json (status, snapshot, gaps fields from b10). Yearly research is hers, shipped to all accounts as update cards.
