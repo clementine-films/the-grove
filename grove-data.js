@@ -38,7 +38,8 @@
     {id:'postsch',name:'Post Schedule',stages:['post'],live:true},
     {id:'credits',name:'Credits',stages:['post'],live:true},
     {id:'deliv',name:'Delivery Checklist',stages:['dist'],live:true},
-    {id:'fest',name:'Festival Plan',stages:['dist']},
+    // a light early plan in Pre-Production, the full plan in Post-Production and Distribution (agreed Dec 12, 7:47 PM)
+    {id:'fest',name:'Festival Plan',stages:['pre','post','dist'],live:true},
     {id:'hat',name:'Producer Hat',stages:[]}];
   const SENS=[['pay','Pay & deal terms'],['contact','Personal contact info'],['money','Budget & money']];
   const ROLES=['Producer','Co-producer','Director','1st AD','DP','Script Supervisor','2nd AD','UPM','Production Designer','Gaffer','Key Grip','Sound Mixer','Editor','Post Supervisor','Sound Designer','Colorist','Composer','Storyboard Artist','Other'];

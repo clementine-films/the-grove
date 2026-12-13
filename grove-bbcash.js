@@ -199,7 +199,7 @@
     return s+`</svg>`}
 
   // ---------- Financing
-  const KINDS=['GRANT','CROWDFUND','PERSONAL','INVESTOR','LOAN','SPONSOR','IN-KIND'];
+  const KINDS=['GRANT','CROWDFUND','PERSONAL','INVESTOR','LOAN','SPONSOR','IN-KIND','PRIZE'];
   const KC={GRANT:'#1f4e3d',CROWDFUND:'#bd5103',PERSONAL:'#5b2a3c',INVESTOR:'#2b3a67',LOAN:'#6b4f1d',SPONSOR:'#3c4650','IN-KIND':'#1f6b2a'};
   let fOpen=null;
   function finFacts(){const f=FN();const S=f.src.map(s=>{const rc=s.rc||[];const pl=num(s.pledged)||0;const got=s.kind==='IN-KIND'?pl:r2(rc.filter(r=>!r.exp).reduce((a,r)=>a+(num(r.amt)||0),0));return Object.assign({},s,{pl,got,out:r2(Math.max(0,pl-got)),exp:rc.filter(r=>r.exp&&r.dt).map(r=>r.dt)})});

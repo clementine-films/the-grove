@@ -1,5 +1,6 @@
 /* The Grove · Home.
-   Four account-level tabs: Productions · People & Vendors · Rate Library · Union & Permit Rules.
+   Account-level tabs: Productions · Production Slate · People & Vendors · Rate Library · Rules & Requirements · Pace Record.
+   Rules & Requirements (renamed from Union & Permit Rules, agreed Dec 12): Unions · Permits · Festivals · Awards (festival sheets in grove-festlib.js).
    People & Vendors and Your rates live in the signed-in person's own storage (users/{uid}/grove) and nobody else can read them.
    Verified rates and union rules come from data/sag-aftra-rates-2026.json (read from SAG-AFTRA's official sheets). */
 (function(){
@@ -284,7 +285,7 @@
     <div class="gh-r"><a class="gh-tool" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a><a class="gh-tool" href="${SP_URL}" target="_blank" rel="noopener">Shot Plot</a>
     <button class="gh-av" aria-label="Account menu" onclick="GroveHome.menu()">${esc(ini)}</button>
     <div class="gh-menu" id="ghMenu" hidden><div class="who"><b>${esc(u.displayName||'Your account')}</b>${esc(u.email||'')}</div><button onclick="GroveHome.settings()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveHome.signOut()">Sign out</button></div></div></header>
-    <nav class="gh-tabs">${[['prod','Productions'],['slate','Production Slate'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Union & Permit Rules'],['pace','Pace Record']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
+    <nav class="gh-tabs">${[['prod','Productions'],['slate','Production Slate'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Rules & Requirements'],['pace','Pace Record']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="GroveHome.tab('${k}')">${l}${k==='rules'&&due?`<span class="gh-due">${due} due</span>`:''}</button>`).join('')}</nav>
     <div id="ghBody"></div>`}
   async function render(){ensure();prLoaded=false;const el=$('gHome');el.hidden=false;el.innerHTML=header();body();
     if(!data){await loadData();if(!$('gHome').hidden){el.innerHTML=header();body()}}
@@ -328,13 +329,14 @@
   async function archProduction(id){try{await GroveData.archive(id,true)}catch(e){}menuFor=null;rows=rows.filter(x=>x.id!==id);renderProd(false)}
 
   // ---------- People & Vendors
-  const isVendor=o=>o.type==='vendor';
+  const isVendor=o=>o.type==='vendor';const isInd=o=>o.type==='industry';
+  const IND_KINDS=['Programmer','Festival staff','Sales agent','Distributor','Publicist','Mentor','Fellow filmmaker','Other'];
   const label=o=>isVendor(o)?(o.company||o.contact||'New vendor'):(o.name||'New person');
-  const subLabel=o=>{if(isVendor(o))return 'Vendor'+(o.vtype?' · '+o.vtype:'');const k=[];if(o.cast)k.push('Cast');if(o.crew)k.push('Crew');
+  const subLabel=o=>{if(isVendor(o))return 'Vendor'+(o.vtype?' · '+o.vtype:'');if(isInd(o))return 'Industry'+(o.ik?' · '+o.ik:'')+(o.org?' · '+o.org:'');const k=[];if(o.cast)k.push('Cast');if(o.crew)k.push('Crew');
     const r=o.crew&&o.crewRoles?o.crewRoles.split(',')[0].trim():'';return (k.join(' · ')||'Person')+(r&&!o.cast?' · '+r:'')};
   const curVal=a=>{if(!a||!a.length)return null;return a.find(x=>x.cur)||a[0]};
   function pvList(){const q=pvQ.trim().toLowerCase();return Object.entries(pv).filter(([id,o])=>{
-      if(pvFilter==='cast'&&!o.cast)return false;if(pvFilter==='crew'&&!o.crew)return false;if(pvFilter==='vendor'&&!isVendor(o))return false;
+      if(pvFilter==='cast'&&!o.cast)return false;if(pvFilter==='crew'&&!o.crew)return false;if(pvFilter==='vendor'&&!isVendor(o))return false;if(pvFilter==='industry'&&!isInd(o))return false;
       if(!q)return true;return JSON.stringify(o).toLowerCase().includes(q)}).sort((a,b)=>label(a[1]).localeCompare(label(b[1])))}
   function renderPVList(){const L=$('ghPVL');if(!L)return;const ls=pvList();
     L.innerHTML=ls.map(([id,o])=>`<button class="row ${sel===id?'on':''}" onclick="GroveHome.pick('${id}')"><b>${esc(label(o))}</b><span>${esc(subLabel(o))}</span></button>`).join('')||
@@ -343,7 +345,7 @@
     if(sel&&!pv[sel])sel=null;
     b.innerHTML=`<div class="gh-conf"><b>CONFIDENTIAL</b>Only you can see People &amp; Vendors. Nothing here goes into a production unless you add it.</div>
     <div class="gh-pv"><aside class="gh-list"><div class="ctl"><input type="search" placeholder="Search" aria-label="Search people and vendors" value="${esc(pvQ)}" oninput="GroveHome.pvSearch(this.value)">
-     <div class="gh-seg">${[['all','All'],['cast','Cast'],['crew','Crew'],['vendor','Vendors']].map(([k,l])=>`<button class="gh-btn ${pvFilter===k?'on':''}" onclick="GroveHome.pvFilter('${k}')">${l}</button>`).join('')}</div>
+     <div class="gh-seg">${[['all','All'],['cast','Cast'],['crew','Crew'],['vendor','Vendors'],['industry','Industry']].map(([k,l])=>`<button class="gh-btn ${pvFilter===k?'on':''}" onclick="GroveHome.pvFilter('${k}')">${l}</button>`).join('')}</div>
      <a style="font-weight:900" onclick="GroveHome.newPV()">+ New person or vendor</a></div><div id="ghPVL"></div></aside>
      <section class="gh-rec" id="ghRec">${sel?recordHTML(sel):`<div style="padding:30px 0;text-align:center;font-size:13.5px">${Object.keys(pv).length?'Choose someone on the left.':'Add the cast, crew and vendors you work with. <a onclick="GroveHome.newPV()">+ New person or vendor</a>'}</div>`}</section></div>`;
     renderPVList()}
@@ -364,7 +366,17 @@
   function lastWorked(id,o){const [y,m]=(o.lastMonth||'-').split('-');const yr=new Date().getFullYear();const ys=[];for(let k=yr+2;k>=yr-25;k--)ys.push(String(k));
     const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
     return fld('Last worked with',`<select aria-label="Month" data-id="${id}" data-lw="m" onchange="GroveHome.lw(this)"><option value="">Month</option>${MO.map((n,i)=>`<option value="${String(i+1).padStart(2,'0')}" ${m===String(i+1).padStart(2,'0')?'selected':''}>${n}</option>`).join('')}</select><select aria-label="Year" data-id="${id}" data-lw="y" onchange="GroveHome.lw(this)"><option value="">Year</option>${ys.map(v=>`<option ${y===v?'selected':''}>${v}</option>`).join('')}</select><input ${P(id,'lastProd')} value="${esc(o.lastProd||'')}" placeholder="Production" oninput="GroveHome.set(this)">`)}
-  function recordHTML(id){const o=pv[id];if(!o)return '';const V=isVendor(o);
+  function indHTML(id,o){const lst=(k,cols)=>(o[k]||[]).map((x,i)=>`<div class="gh-mvr">${cols.map(([f,ph,t])=>`<input ${t?`type="${t}"`:''} aria-label="${esc(ph)}" placeholder="${esc(ph)}" value="${esc(x[f]||'')}" onchange="GroveHome.ind('${id}','${k}',${i},'${f}',this.value)">`).join('')}<a class="gh-x" onclick="GroveHome.ind('${id}','${k}','del',${i})">Remove</a></div>`).join('');
+    return `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><input class="nm" ${P(id,'name')} value="${esc(o.name||'')}" placeholder="Name" oninput="GroveHome.set(this,1)" aria-label="Name"><span class="gh-kinds"><span class="gh-kind on">Industry</span></span>
+      <label style="display:flex;gap:6px;align-items:center;font-weight:900"><input type="checkbox" ${P(id,'champ')} ${o.champ?'checked':''} onchange="GroveHome.set(this)">Champion</label></div>
+      <div class="gh-h3">Who</div>${fld('Kind',`<select ${P(id,'ik')} aria-label="Industry kind" onchange="GroveHome.set(this,1)">${['',...IND_KINDS].map(v=>`<option value="${esc(v)}" ${(o.ik||'')===v?'selected':''}>${v||'Not set'}</option>`).join('')}</select>`)}
+      ${fld('Company or festival',txt(id,o,'org'))}${fld('Festivals',txt(id,o,'fests','Festivals they’re linked to, separated by commas'))}
+      <div class="gh-h3">Contact</div>${mv(id,o,'cell','Cell','tel')}${mv(id,o,'email','Email','email')}
+      <div class="gh-mv"><div class="hd"><span>Waiver codes</span><a onclick="GroveHome.ind('${id}','waiv','add')">+ Add</a></div>${lst('waiv',[['f','Festival'],['code','Code'],['until','Good until','date']])}</div>
+      <div class="gh-mv"><div class="hd"><span>Contact history</span><a onclick="GroveHome.ind('${id}','hist','add')">+ Add</a></div>${lst('hist',[['d','When','date'],['t','What was said or sent']])}</div>
+      ${fld('Notes',`<textarea ${P(id,'notes')} rows="2" oninput="GroveHome.set(this)">${esc(o.notes||'')}</textarea>`)}
+      <div class="gh-dz"><button class="gh-del" onclick="GroveHome.pvDel('${id}',this)">Delete person</button></div>`}
+  function recordHTML(id){const o=pv[id];if(!o)return '';if(isInd(o))return indHTML(id,o);const V=isVendor(o);
     let h=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
       <input class="nm" ${P(id,V?'company':'name')} value="${esc(V?o.company:o.name)}" placeholder="${V?'Company':'Name'}" oninput="GroveHome.set(this,1)" aria-label="${V?'Company':'Name'}">
       <span class="gh-kinds">${V?'<span class="gh-kind on">Vendor</span>':`<button class="gh-kind ${o.cast?'on':''}" onclick="GroveHome.kind('${id}','cast')">Cast</button><button class="gh-kind ${o.crew?'on':''}" onclick="GroveHome.kind('${id}','crew')">Crew</button>`}</span></div>`;
@@ -392,9 +404,9 @@
     h+=`<div class="gh-dz"><button class="gh-del" onclick="GroveHome.pvDel('${id}',this)">Delete ${V?'vendor':'person'}</button></div>`;
     return h}
   function newPVDialog(){modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">New person or vendor</h2>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('cast')">Cast</button><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('crew')">Crew</button><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('vendor')">Vendor</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('cast')">Cast</button><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('crew')">Crew</button><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('vendor')">Vendor</button><button class="btn" style="padding:8px 14px;font-size:13px" onclick="GroveHome.mkPV('industry')">Industry</button></div>
     <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`)}
-  function mkPV(k){closeModal();const id=uid();pv[id]=k==='vendor'?{type:'vendor',created:Date.now()}:{type:'person',cast:k==='cast',crew:k==='crew',created:Date.now()};
+  function mkPV(k){closeModal();const id=uid();pv[id]=k==='vendor'?{type:'vendor',created:Date.now()}:k==='industry'?{type:'industry',created:Date.now()}:{type:'person',cast:k==='cast',crew:k==='crew',created:Date.now()};
     sel=id;pvFilter='all';pvQ='';save('pv',id);renderPV();setTimeout(()=>{const n=document.querySelector('#ghRec .nm');if(n)n.focus()},20)}
   function setField(el,relist){const o=pv[el.dataset.id];if(!o)return;o[el.dataset.p]=el.type==='checkbox'?el.checked:el.value;save('pv',el.dataset.id);if(relist)renderPVList()}
   const dated=(extra)=>Object.assign({added:today()},extra||{});
@@ -497,12 +509,16 @@
       <span class="sm">Rates effective ${fmtDate(data.effective[0])} through ${fmtDate(end.toISOString())} · ${AG_ORDER.length} agreements</span>${due?'<span class="gh-due">Due for an update</span>':''}<span class="ar"></span></summary>
       <div class="in"><div class="gh-note" style="margin:0 0 10px">${esc(data.rules.ALL.filming)} on every agreement. <a onclick="GroveHome.tab('rates')">See the rates</a></div>${ags||'<div class="gh-note">No agreements match.</div>'}</div></details>`:'';
     const pay=payList(q);
-    return `<h2 class="gh-sec" style="margin:0 0 10px">Unions</h2>${unions||'<div class="gh-empty" style="text-align:left">No unions match.</div>'}
-      ${pay?`<h2 class="gh-sec" style="margin:30px 0 10px">Payroll &amp; Taxes</h2>${pay}`:''}
-      <h2 class="gh-sec" style="margin:30px 0 10px">Permits</h2><div class="gh-empty" style="text-align:left">${q?'No permit rules match.':'None recorded yet.'}</div>`}
-  function renderRules(){const b=$('ghBody');if(!b)return;if(!data){b.innerHTML='<main>Loading…</main>';return}
-    b.innerHTML=`<main><div class="gh-head" style="margin-bottom:18px"><h1>Union &amp; Permit Rules</h1>
-      <input type="search" placeholder="Search" aria-label="Search union and permit rules" value="${esc(ruQ)}" oninput="GroveHome.ruSearch(this.value)" style="width:240px"></div>
+    if(ruSeg==='Permits')return `<div class="gh-empty" style="text-align:left">${q?'No permit rules match.':'None recorded yet.'}</div>`;
+    return `${unions||'<div class="gh-empty" style="text-align:left">No unions match.</div>'}
+      ${pay?`<h2 class="gh-sec" style="margin:30px 0 10px">Payroll &amp; Taxes</h2>${pay}`:''}`}
+  let ruSeg=(()=>{try{const v=sessionStorage.getItem('g.ruSeg');return ['Unions','Permits','Festivals','Awards'].includes(v)?v:'Unions'}catch(x){return 'Unions'}})();
+  const ruSegH=()=>`<div class="gh-seg gh-ruseg" role="tablist">${['Unions','Permits','Festivals','Awards'].map(k=>`<button class="gh-btn ${ruSeg===k?'on':''}" role="tab" onclick="GroveHome.ruSeg('${k}')">${k}</button>`).join('')}</div>`;
+  function renderRules(){const b=$('ghBody');if(!b)return;
+    if(ruSeg==='Festivals'||ruSeg==='Awards'){b.innerHTML=`<main>${ruSegH()}<div id="ghFest" style="margin-top:18px"></div></main>`;if(window.GroveFestLib)GroveFestLib.render($('ghFest'),ruSeg);return}
+    if(!data){b.innerHTML='<main>Loading…</main>';return}
+    b.innerHTML=`<main>${ruSegH()}<div class="gh-head" style="margin:18px 0"><h1>${ruSeg}</h1>
+      <input type="search" placeholder="Search" aria-label="Search ${ruSeg==='Unions'?'union':'permit'} rules" value="${esc(ruQ)}" oninput="GroveHome.ruSearch(this.value)" style="width:240px"></div>
       <div id="ghRules">${rulesList()}</div></main>`}
 
   // ---------- Pace Record (agreed Dec 10): each production's Day Tracker pace, saved into the account of each of its Owners.
@@ -622,6 +638,12 @@
     // rates
     rtMode(m){rtMode=m;renderRates()},
     ruToggle,ruSearch(v){ruQ=v;const r=$('ghRules');if(r)r.innerHTML=rulesList()},
+    ruSeg(k){ruSeg=k;try{sessionStorage.setItem('g.ruSeg',k)}catch(x){}renderRules()},
+    // Industry people for Festival Plan (contacts, recommended-by, attending, waiver codes)
+    industry(){return Object.entries(pv).filter(([,o])=>o.type==='industry').map(([id,o])=>({id,name:o.name||'',org:o.org||'',ik:o.ik||'',champ:!!o.champ,email:((o.email||[])[0]||{}).v||'',cell:((o.cell||[])[0]||{}).v||'',
+      fests:String(o.fests||'').split(',').map(x=>x.trim()).filter(Boolean),waiv:o.waiv||[],hist:o.hist||[]}))},
+    loadAccount:()=>loaded?Promise.resolve():loadAccount(),
+    ind(id,k,i,f,v){const o=pv[id];if(!o)return;const L=o[k]=o[k]||[];if(i==='add'){L.push(k==='hist'?{d:today(),t:''}:{f:'',code:'',until:''})}else if(i==='del'){L.splice(f,1)}else{if(!L[i])return;L[i][f]=v}save('pv',id);if(i==='add'||i==='del'){const r=$('ghRec');if(r)r.innerHTML=recordHTML(id)}},
     rtSearch(v){rtQ=v;const q=v.trim().toLowerCase();const a=$('ghYour'),b=$('ghVer');if(a)a.innerHTML=yourTable(q);if(b)b.innerHTML=verifiedTable(q)},
     rate:rateDialog,rateSave,
     async rateDel(id,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm: delete';return}await remove('rt',id);closeModal();renderRates()},
