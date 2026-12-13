@@ -2604,3 +2604,29 @@ Done in chat: **the Gardener** (role uncast 2 days out; recommended actor needs 
 - Her call: the what-if was still too word-heavy; she liked tiles, and asked what happens with changes beyond the examples.
 - **Tile system (agreed, built in the mock):** one tile per AREA that changes (lane stripe + title + numbered circle(s) for the edit(s) that caused it). The drawing is chosen by the KIND OF MEASURE, from a fixed library of eight: window of time (strip with the window shaded, block placed) · load vs limit (gauge to a max line, overflow red) · duration vs deadline (bar against a marker) · money (uncommitted bar, cost carved out of its tier, hatched while a what-if) · status (chips: done black + notch / to do outline / blocked red / void gray struck) · requirements (indigo ✓/✕ chips) · story (weight pips) · things that move (before / after chips with an arrow; not yet in the mock). Several changes in one area stack in one tile; anything that fits no type still gets a plain before → after tile, never dropped. Problems sort first with a red border; tile caption = label + number; click a tile for its one sentence. Top bar: problems count (red) · edit count · requirement checks. Apply turns hatched tiles solid and keeps the applied state shown (Clear resets).
 - The same drawings are meant to be reused in the split view dock and on decision pages, so one kind of change always looks the same.
+
+## Dec 13 (3:43–3:48 PM) — PRODUCER HAT AUDIT: ALL APPROVED. NEXT = mock pass (fresh chat), then her review. Mock: design/producer-hat/mock.html · artifact https://claude.ai/artifact/XFGhKdDJrj79PdYofse7CA
+She said the mock "is looking good"; asked for an audit + suggestions, then approved ALL seven fixes and ALL six suggestions, plus a new report requirement.
+
+### Seven fixes (do all)
+1. Orange is identity / Protect only: "Money to confirm" → amber; "Recommended" → black label (everywhere).
+2. Shared view director side: plum clashes with the People lane → black outline + the director's name as label.
+3. Gardener money panel: shared rides are STRUCTURE, not a Brief kind → plain "Structure" label, not the Flex mark.
+4. Day 1 option A text: 2C is now the bus timetable insert → "2C dropped or to pickup", not "covered by the 2A wide".
+5. Printed report: bring it up to the current language (Today / 48 hours bands, fuses, Quick fix · Trade-off · Hard stop, amber / red, requirements).
+6. Split view dock: reuse the tile drawings (same library as the what-if), not sentences.
+7. User-facing "open catch" → "N open items" linking to them ("catch" is a planning word).
+Also fill the gaps: a Decision log screen; how to snooze (reason + date); how to add your own decision; assigning an owner to a Quick fix ("nobody owns it" needs a fix path); the phone version.
+
+### Six suggestions (do all)
+1. **Reserves strip** at the top of The Squeeze: money contingency left · schedule slack per shoot day · backup coverage (how many Protect / Essential items have a second choice).
+2. **Saved what-ifs as ready plans:** name a stack ("Rain on Day 3"), park it; when a Possible risk turns Likely it's one click. The risk table's "mitigation chosen ahead" points to it.
+3. **Option expiry on the fuse:** each option's own close date marked on the decision's fuse (e.g. Halsey St hold expires Thu 12:00 PM), so losing choices is visible, not just time.
+4. **Backup gap check at lock** (script, location, schedule lock): list every Protect / Essential item with no second choice (no backup location, no ranked second actor).
+5. **Send to the director** from any Joint decision: one button shares the decision with them with its decide-by; she can still fill their side herself.
+6. **After-wrap mode on the phone:** once the DPR is in, Producer Hat opens straight to tonight's calls, sized for a phone at night.
+
+### NEW: the report doubles as a DECISION BRIEF for the director (her requirement)
+For any critical decision she can print / share a brief that lays everything out for the director to give feedback: (1) the problem at hand · (2) its consequences (what happens if nothing is decided, traced across areas, using the tile drawings) · (3) the options or solutions · (4) the trade-offs of each (cost, story, schedule, people, what it protects, what has to be true) · (5) the PRODUCER'S RECOMMENDATION — one of the options OR something completely different she writes herself, with her reason. Plus a place for the director's response (their position / creative cost), which flows back into the shared view. Design it in the theme (black + theme color, no cream headers, no gray text), one decision per brief, printable letter portrait and shareable by link. Keep the existing one-page Squeeze report as the other report type.
+
+**NEXT (fresh chat):** read this section + the Dec 13 Producer Hat sections above → apply the 7 fixes + gaps → add the 6 suggestions and the Decision Brief to the mock (same artifact; test every control twice; desktop + phone screenshots) → her ONE round of answers → write the agreed version here. Build stays step 3, after the combined books + Placements session.
