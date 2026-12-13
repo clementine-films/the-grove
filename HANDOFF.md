@@ -2546,3 +2546,18 @@ Done in chat: **the Gardener** (role uncast 2 days out; recommended actor needs 
 - Already decided long ago and still standing: what-ifs preview without making versions, stack edits before applying, applying accepts budget changes straight away, Cap Solver Structure moves hand to Producer Hat, creator grants View / Edit (what-if) access, prints as a report with a one-page summary.
 
 **NEXT for Producer Hat (fresh chat, after the combined books + Placements session):** read this section + the doc → walk her chosen cases → mock Decide · Status · a shared view · the Brief (both halves) · split view → ONE round of answers → build. Special scenes (rule set, tags, Production Book view) is a separate piece: ask her where it goes in the build order.
+
+## Dec 13 (2:41 PM) — HER ADDITIONS TO STEP 2 (combined books + Placements session). Bugs = build directly; open-design items go on that session's ONE mock canvas.
+**Bugs / agreed fixes (build, no mock needed):**
+- **Written forms ("your own form", `grove-forms.js` docPdf): title gap.** "Confidentiality Agreement" printed as "Confi dentiality" — the "fi" ligature in EB Garamond SemiBold (embedded with fontkit) gets a wrong advance. Turn ligatures off for every embedded font (pdf-lib `embedFont(bytes,{subset:…, features:{liga:false}})` or equivalent) and re-check every title / body word with fi, fl, ff, ffi.
+- **Written forms: no fillable signature field.** Signature lines in `D.signs` draw only a rule (line ~182); only Date gets a field. Add a real fillable signature field on each signature line (a true PDF signature field /FT /Sig if it opens and signs in Acrobat/Preview — test it; otherwise a fillable text field over the line). Keep stored-signature ink (Sign click) working. Her "Producer" fill-in field in the body was on purpose (the company is the "Producer") — don't touch it.
+- **Sequencer printouts (`grove-seqprint.js`): crew line.** Header shows only Director/Producer (line ~20) and on her production only Producer appeared. Show Director, Producer(s), DP, 1st AD and Gaffer from People roles (in that order, each only when set); check why Director didn't show.
+- **Sequencer printouts: column header.** Portrait header crams "Action on Screen · Cast · Dept. · Notes" on one line. Put Cast · Dept. · Notes on a SECOND line under "Action on Screen" in the header cell, matching how the rows already sit under the description.
+- **Lighting Plan printout: add an Order choice** — Story order (today) or Shooting order (Light IDs in the order they first come up in the shooting order; by day when several days are printed).
+**Open design — mock with the rest of step 2, ONE round of answers, then build (Forms tab, Clearances & Releases):**
+- **Categories for forms** (she can't group them today): her own categories, forms filed under them, collapsible.
+- **Combine forms**: pick several forms (built-in, uploaded, written) and make one combined form / PDF packet, saved as its own form.
+- **"Blank forms to bring"** is built only from release rows per day (`blanks()` in `grove-clear.js` ~354). Let her add any form by hand to a day, with copies.
+- **Text formatting in written forms**: bold, italic, underline, strikethrough, and choosing which parts are EB Garamond vs Lato (today only leading caps auto-bold).
+- **Signature placement**: she places signature / initials / date lines where she wants (today they only go at the end).
+- **Seal watermark placement**: today forms offer only the light seal across the page or the "Clementine Films" name in the corner. Add the seal as a small stamp in a top or bottom corner (closed or open can, like the Sequencer's stamp options), corner chosen.
