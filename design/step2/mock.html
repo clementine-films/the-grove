@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grove · Step 2 mock</title>
+<meta name="claude:search" content="A clickable mock-up of additions to a film production site: a brand Placements tab, a pitch packet print, financing fees and rounds, payment installments, insurance, rights and chain of title dates, scene hazard flags, casting callbacks, day load, rate and location fields, and forms categories, combining, blanks to bring and a written-form editor. Questions above each screen.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700;900&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+:root{--or:#bd5103;--ink:#111;--tint:#f6ece3;--amb:#e3a400;--ambt:#fcecc0;--red:#c0000f;--ind:#2f3590;--grn:#2c5e34;--teal:#14666b;--plum:#6d2d62}
+*{box-sizing:border-box}body{margin:0;font:13px/1.4 Lato,sans-serif;color:#111;background:#e9e4dc}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input[type=text],input[type=number],input[type=date],select,textarea{border:1.5px solid #111;background:#fff;padding:3px 6px;font-size:12.5px;font-weight:700;min-width:0}
+input[type=number]{width:72px}
+/* mock navigator (not part of the design) */
+.mnav{position:sticky;top:0;z-index:99;background:#fff;border-bottom:3px solid var(--or);padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mnav b{font:600 17px "EB Garamond",serif;margin-right:8px}.mnav a{border:1.5px solid #111;padding:3px 9px;font-weight:900;font-size:11.5px;color:#111;text-decoration:none;background:#fff;cursor:pointer}
+.mnav a.on{background:#111;color:#fff}
+.scr{display:none;padding:18px}.scr.on{display:block}
+.q{max-width:1440px;margin:0 auto 12px;background:#fff;border:1.5px solid #111;border-left:6px solid var(--or);padding:10px 14px;font-size:13px}
+.q b{font-weight:900}.q ol{margin:6px 0 0;padding-left:20px}.q li{margin:3px 0}.q .nb{border-top:1px solid #111;margin-top:8px;padding-top:6px}
+/* app chrome, from the live site */
+.app{max-width:1440px;margin:0 auto;background:#fff;border:1px solid #111;box-shadow:0 8px 30px rgba(0,0,0,.18);overflow:hidden}
+.top{background:#161616;color:#f6efe3;display:flex;align-items:center;gap:14px;padding:10px 18px;height:52px}
+.top .mk{font:italic 600 22px "EB Garamond",serif;display:flex;gap:8px;align-items:center}.top .mk img{width:24px;height:24px}
+.top .crumb{font-weight:900;font-size:13px}.top .crumb span{margin:0 8px}
+.top .r{margin-left:auto;display:flex;gap:8px}.top .r button{background:none;border:1.5px solid #f6efe3;color:#f6efe3;padding:6px 10px;font-weight:900;font-size:13px}
+.stg{display:flex;gap:6px;padding:0 18px;border-bottom:1px solid #d9cfc2;height:42px;align-items:stretch;font-weight:900;font-size:13px}
+.stg span{display:flex;align-items:center;padding:0 14px}.stg .on{border-bottom:3px solid var(--or);background:var(--tint)}
+.body{display:grid;grid-template-columns:184px 1fr;min-height:700px}
+.side{border-right:1px solid #d9cfc2;padding:16px 0}.side h4{font:italic 500 17px "EB Garamond",serif;color:var(--or);margin:12px 16px 6px}
+.side a{display:block;padding:7px 20px;font-weight:900;font-size:13px}.side a.on{background:var(--tint);border-left:4px solid var(--or);padding-left:16px}
+.main{padding:22px 30px 40px;min-width:0;overflow-x:auto}
+.ph{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}.ph h1{font:600 30px "EB Garamond",serif;margin:0}
+.ph .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.b{border:1.5px solid #111;background:#fff;padding:4px 10px;font-weight:900;font-size:12px}.b.or{background:var(--or);border-color:var(--or);color:#fff}.b.bk{background:#111;color:#fff}
+.b:disabled{background:#fff;color:#111;border-color:#111;border-style:dashed;cursor:default}
+.chip{display:inline-block;border:1.5px solid #111;font-weight:900;font-size:10.5px;padding:0 5px;line-height:16px;white-space:nowrap}
+.chip.bk{background:#111;color:#fff}.chip.or{background:var(--or);border-color:var(--or);color:#fff}.chip.am{background:var(--ambt);border-color:var(--amb)}.chip.rd{background:var(--red);border-color:var(--red);color:#fff}
+.chip.ol{border-style:dashed}
+.tabs{display:flex;border-bottom:1.5px solid #111;margin-bottom:14px;flex-wrap:wrap}.tabs span{padding:8px 16px;font-weight:900;border:1.5px solid transparent;margin-bottom:-1.5px;cursor:pointer}.tabs .on{border-color:#111;border-bottom-color:#fff;color:var(--or)}
+table.t{border-collapse:collapse;width:100%}table.t th{background:#111;color:#fff;font-weight:900;font-size:11px;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:6px 8px}
+table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle}table.t tr.sel td{background:var(--tint)}table.t tr.click{cursor:pointer}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.sec{border:1.5px solid #111;margin-bottom:12px;background:#fff}.sec>h3{margin:0;display:flex;align-items:center;gap:10px;padding:8px 12px;font:600 18px "EB Garamond",serif;cursor:pointer;border-bottom:1.5px solid #111}
+.sec>h3:before{content:"▾";font:900 12px Lato,sans-serif;width:12px}.sec.shut>h3:before{content:"▸"}.sec.shut>h3{border-bottom:0}.sec.shut>.in{display:none}
+.sec>h3 .sp{margin-left:auto;font:900 12px Lato,sans-serif;display:flex;gap:6px;align-items:center}
+.sec>.in{padding:10px 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.f{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:900;letter-spacing:.03em;text-transform:uppercase}
+.f>*:not(span){text-transform:none;letter-spacing:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row+.row{margin-top:8px}
+.tick{display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}.tick input{accent-color:#111;width:15px;height:15px}
+.paper{background:#fff;border:1px solid #111;box-shadow:0 4px 18px rgba(0,0,0,.18);width:100%;aspect-ratio:8.5/11;position:relative;padding:7% 8%;font-size:10.5px;overflow:hidden}
+.paper h2{font:600 22px "EB Garamond",serif;margin:0 0 4px}.paper h5{font:600 13px "EB Garamond",serif;margin:10px 0 3px;border-bottom:1.5px solid #111}
+.cfmark{position:absolute;left:0;bottom:0;background:#111;color:#f3e7d2;font:900 8px Lato,sans-serif;letter-spacing:.08em;padding:3px 8px;text-transform:uppercase}
+.mini{font-size:11px;font-weight:700}
+.bar{height:10px;border:1.5px solid #111;position:relative;background:#fff}.bar i{position:absolute;left:0;top:0;bottom:0;background:#111}
+.tl{position:relative;height:56px;border-bottom:2px solid #111;margin:10px 60px 62px}
+.tl .seg{position:absolute;top:18px;height:22px;border:1.5px solid #111;font:900 10.5px Lato,sans-serif;padding:3px 6px;white-space:nowrap;overflow:hidden}
+.tl .pin{position:absolute;top:0;bottom:-6px;border-left:2px solid #111}.tl .pin i{position:absolute;bottom:-20px;left:-60px;width:120px;text-align:center;font:900 10.5px Lato,sans-serif;font-style:normal}
+.tl .pin.or{border-color:var(--or)}.tl .pin.or i{color:var(--or)}
+.drw{position:fixed;right:0;top:0;bottom:0;width:380px;background:#fff;border-left:2px solid #111;box-shadow:-8px 0 24px rgba(0,0,0,.18);z-index:120;display:none;overflow:auto}
+.drw.on{display:block}.drw h2{margin:0;padding:12px 16px;background:#111;color:#fff;font:600 20px "EB Garamond",serif;display:flex;align-items:center}.drw h2 button{margin-left:auto;background:none;border:0;color:#fff;font-size:18px}
+.drw .in{padding:14px 16px}
+.lane{border-left:4px solid var(--or);padding-left:8px}
+.pipe{display:flex;gap:0;margin:6px 0}.pipe span{flex:1;border:1.5px solid #111;margin-left:-1.5px;text-align:center;font:900 10.5px Lato,sans-serif;padding:3px 2px;cursor:pointer;background:#fff}
+.pipe span.on{background:#111;color:#fff}.pipe span.past{background:var(--tint)}.pipe span.pass.on{background:#fff;color:#111;border-style:dashed}
+.sw{display:inline-flex;border:1.5px solid #111}.sw span{padding:3px 10px;font-weight:900;font-size:12px;cursor:pointer}.sw span.on{background:#111;color:#fff}
+.pip{display:inline-block;width:8px;height:8px;border:1.5px solid var(--or);margin-right:2px}.pip.f{background:var(--or)}
+.warn{border:1.5px solid var(--amb);background:var(--ambt);padding:6px 10px;font-weight:700;margin:8px 0}
+.stop{border:1.5px solid var(--red);padding:6px 10px;font-weight:700;margin:8px 0;color:var(--red)}
+.hz{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #111;padding:2px 8px;font-weight:900;font-size:11.5px;cursor:pointer;background:#fff;margin:0 4px 6px 0}
+.hz.on{background:#111;color:#fff}
+.strip{display:grid;grid-template-columns:52px 1fr 90px 64px;border:1px solid #111;margin-bottom:-1px;font-weight:700;font-size:12px}.strip>span{padding:5px 8px}
+.fm{display:grid;grid-template-columns:22px 1fr 110px 90px;align-items:center;border-bottom:1px solid #e2d8ca;padding:5px 8px;gap:8px}
+.fm:hover{background:#faf6f0}.fm .nm{font-weight:900}
+.ed{border:1.5px solid #111;min-height:280px;padding:14px 18px;font:13px/1.55 Lato,sans-serif;outline:none;background:#fff}
+.ed .g{font-family:"EB Garamond",serif;font-size:15px}
+.sigb{display:inline-block;border-bottom:1.5px solid #111;min-width:200px;margin:10px 18px 2px 0;padding-top:16px;font:900 9.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:bottom;user-select:none}
+.sigb.ini{min-width:70px}.sigb.dt{min-width:110px}
+.tb{display:flex;gap:4px;border:1.5px solid #111;border-bottom:0;padding:5px;background:#fff;flex-wrap:wrap;align-items:center}.tb button{border:1.5px solid #111;background:#fff;min-width:30px;padding:2px 7px;font-weight:900}.tb button.on{background:#111;color:#fff}
+.tb .div{width:1px;align-self:stretch;background:#111;margin:0 4px}
+.corner{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:84px}.corner span{border:1.5px solid #111;height:28px;cursor:pointer;position:relative}.corner span.on{background:#111}
+.ph-note{font-weight:700}
+.body.sx{grid-template-columns:minmax(0,1fr) 360px}.sxp{border-left:1.5px solid #111;padding:14px}
+.g2a{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px}.g2b{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px}
+.flex{display:flex;gap:16px;align-items:flex-start}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{border:1.5px solid #111;padding:10px;position:relative;background:#fff}.card h4{margin:0 0 4px;font:600 16px "EB Garamond",serif}
+.card.sch{border-style:dashed}
+.hide{display:none!important}
+.cfb{display:inline-flex;gap:2px;align-items:flex-end;height:46px}.cfb i{display:block;width:14px;background:#111}.cfb i.hat{background:repeating-linear-gradient(135deg,#111 0 2px,#fff 2px 5px);border:1px solid #111}
+.wk{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;align-items:end;height:90px;border-bottom:1.5px solid #111;margin-top:8px}.wk div{background:var(--grn);position:relative}.wk div b{position:absolute;top:-15px;left:0;right:0;text-align:center;font-size:9.5px}
+.wkl{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;font:900 9.5px Lato,sans-serif;text-align:center;margin-top:3px}
+@media(max-width:820px){.body,.body.sx{grid-template-columns:1fr}.g2a,.g2b{grid-template-columns:1fr}.sxp{border-left:0;border-top:1.5px solid #111}.paper{font-size:8px}.side{display:none}.main{padding:14px}.grid2,.cards{grid-template-columns:1fr}.drw{width:100%}.top .r{display:none}.stg{overflow:auto}}
+</style></head><body>
+<div class="mnav" id="mnav"><b>Step 2 mock</b></div>
+
+<!-- ===================== 1 PLACEMENTS ===================== -->
+<section class="scr" id="s1" data-n="1 Placements">
+<div class="q"><b>1 · Placements tab</b> (Clearances & Releases). Built to the design agreed Dec 11, plus the two book terms. Click a row; try the status steps and "Director's view".
+<ol><li>The two new terms (<b>digital changes to the product need the brand's approval</b>, <b>brand publicity needs our consent</b>) sit in the deal's <b>Terms</b> block, ticked on for every new placement. Should either be off by default?</li>
+<li>Terms that need an approval (digital change, script / cut approvals) show as checkpoints with dates. OK that a ticked term creates its checkpoint by itself?</li>
+<li>Director's view hides Deal and money, keeps promises and checkpoints. Anything else to hide?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances & Releases</span><div class="r"><button>Producer Hat</button><button>Share</button></div></div>
+<div class="stg"><span>Development</span><span class="on">Pre-Production</span><span class="on">Physical Production</span><span>Post-Production</span><span>Distribution</span></div>
+<div class="body"><div class="side"><h4>Clearances</h4><a>Releases</a><a>Clearances</a><a class="on">Placements</a><a>Music</a><a>Permits</a><a>Insurance</a><a>Forms</a><a>SAG-AFTRA</a></div>
+<div class="main"><div class="ph"><h1>Placements</h1><div class="sp"><span class="sw" data-sw="pdir"><span class="on" data-v="p">Producer's view</span><span data-v="d">Director's view</span></span><button class="b">Print</button></div></div>
+<table class="t" id="plT"><thead><tr><th>Brand</th><th>Product</th><th>Deal</th><th class="mon">Value</th><th>Scenes</th><th>Status</th></tr></thead><tbody></tbody></table>
+<div id="plD" style="margin-top:14px"></div>
+</div></div></div></section>
+
+<!-- ===================== 2 PITCH PACKET ===================== -->
+<section class="scr" id="s2" data-n="2 Pitch packet">
+<div class="q"><b>2 · Pitch packet</b> — a print from Financing Plan (not a new tool). Tick sections on and off, move them up or down, switch the recipient.
+<ol><li>Sections The Grove fills itself are marked <span class="chip bk">From The Grove</span>; the rest are typed once here and saved with the production. Right split?</li>
+<li>Budget in the packet = the top sheet only (category totals). Or a single total line?</li>
+<li>"Prepared for" adds the recipient's name to the cover letter salutation and the file name (TITLE_Pitch Packet_V1_date_INITIALS). One cover letter per recipient, or one shared letter?</li>
+<li>The pledge / commitment letter page explains how money reaches the production account (account name, fiscal sponsor if any). Typed by you each time, or kept as a reusable block?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Budget & Books<span>›</span>Financing Plan</span></div>
+<div class="body"><div class="side"><h4>Financing</h4><a>Sources</a><a>Rounds</a><a class="on">Print</a></div>
+<div class="main"><div class="ph"><h1>Pitch packet</h1><div class="sp"><label class="f"><span>Prepared for</span><select id="ppFor"><option value="">No one</option><option>Hudson Valley Arts Fund</option><option>Dana Whitlock</option></select></label><button class="b or">Download PDF</button></div></div>
+<div class="g2a">
+<div id="ppList"></div>
+<div style="max-width:560px;margin:0 auto;width:100%"><div class="paper" id="ppPage"></div><div class="row" style="justify-content:center;margin-top:8px"><button class="b" id="ppPrev">‹</button><b id="ppNum"></b><button class="b" id="ppNext">›</button></div><div id="ppEdit" style="margin-top:10px"></div></div>
+</div></div></div></div></section>
+
+<!-- ===================== 3 FINANCING ===================== -->
+<section class="scr" id="s3" data-n="3 Financing">
+<div class="q"><b>3 · Financing Plan additions</b>: fees per source, two rounds (Shoot / Finish), crowdfund rewards as a real cost, and backers into Credits. Type any number; everything recalculates.
+<ol><li>Fees: one platform fee % and one fiscal sponsor fee % per source, taken off what's pledged to give <b>Net received</b>. Do you also want card processing as its own %?</li>
+<li>Rounds: every source sits in <b>Shoot</b> or <b>Finish</b>; the strip on top shows each round's net against what that round needs (Shoot = everything through wrap; Finish = post + delivery, from the budget). OK?</li>
+<li>Reward costs go to Budget & Books Incoming as one line per tier (account 6500 Publicity, your pick to accept). Different account?</li>
+<li>Credits: crowdfund backers come in as one "Backers" group with your thanks wording; names typed or pasted from the platform's export. Should backers below a tier you set be left out of the credits?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Budget & Books<span>›</span>Financing Plan</span></div>
+<div class="body"><div class="side"><h4>Financing</h4><a class="on">Sources</a><a>Rounds</a><a>Print</a></div>
+<div class="main"><div class="ph"><h1>Financing Plan</h1></div>
+<div class="grid2" id="fRounds" style="margin-bottom:14px"></div>
+<table class="t" id="fT"><thead><tr><th>Source</th><th>Type</th><th>Round</th><th class="num">Pledged</th><th class="num">Platform %</th><th class="num">Sponsor %</th><th class="num">Net received</th></tr></thead><tbody></tbody></table>
+<div class="sec" style="margin-top:14px"><h3>Crowdfund rewards<span class="sp" id="rwTot"></span></h3><div class="in">
+<table class="t" id="rwT"><thead><tr><th>Tier</th><th class="num">Pledge</th><th class="num">Backers</th><th class="num">Cost each</th><th class="num">Shipping each</th><th class="num">Cost</th></tr></thead><tbody></tbody></table>
+<div class="row" style="margin-top:10px"><button class="b bk" id="rwSend">Send to Budget Incoming</button><span class="mini" id="rwSent"></span></div></div></div>
+<div class="sec shut"><h3>Backers in Credits<span class="sp"><span class="chip">42 names</span></span></h3><div class="in">
+<div class="row"><label class="f" style="flex:1"><span>Thanks wording</span><input type="text" value="With gratitude to our Seed&amp;Spark backers" style="width:100%"></label></div>
+<div class="row"><label class="f"><span>Names</span><textarea rows="3" style="width:420px">A. Moreno, B. Chen, the Okafor family, …</textarea></label><button class="b">Paste from export</button></div></div></div>
+</div></div></div></section>
+
+<!-- ===================== 4 PAYMENTS ===================== -->
+<section class="scr" id="s4" data-n="4 Payments">
+<div class="q"><b>4 · Payment schedules</b> on a budget line. Choose <b>In parts</b> under Pays; pick a preset or type your own parts.
+<ol><li>Presets offered: 50 / 50 (signing / delivery) and 20 / 60 / 10 / 10 (director: signing / first shoot day / picture lock / delivery). Others you use?</li>
+<li>Post milestones (director's cut, picture lock, final mix) take their dates from Post Schedule; before Post Schedule has them, they fall back to the budget's post weeks. OK?</li>
+<li>Parts that don't add to 100% show amber on the line, never block. Right?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Budget & Books<span>›</span>Budget</span></div>
+<div class="body"><div class="side"><h4>Budget & Books</h4><a class="on">Budget</a><a>Cash Flow</a><a>Expenses</a><a>Financing Plan</a></div>
+<div class="main"><div class="ph"><h1>Budget</h1></div>
+<table class="t"><thead><tr><th>Acct</th><th>Description</th><th class="num">Amount</th><th>Pays</th></tr></thead><tbody>
+<tr><td>1300</td><td><b>Director</b> · Lena M.</td><td class="num">$1,500</td><td id="payCell"></td></tr>
+<tr><td>2100</td><td>Production Designer</td><td class="num">$450</td><td>Each shoot day</td></tr>
+<tr><td>4600</td><td>Editor</td><td class="num">$900</td><td>Across post</td></tr></tbody></table>
+<div class="sec" style="margin-top:14px"><h3>Director · Lena M. · $1,500</h3><div class="in">
+<div class="row"><label class="f"><span>Pays</span><select id="paySel"><option value="first">First shoot day</option><option value="parts" selected>In parts</option><option value="delivery">At delivery</option></select></label>
+<span id="payPre"><button class="b" data-pre="50">50 / 50</button> <button class="b" data-pre="20">20 / 60 / 10 / 10</button></span></div>
+<div id="payParts" style="margin-top:10px"></div>
+<div class="mini" style="margin-top:12px">Cash Flow · weeks</div><div class="wk" id="payWk"></div><div class="wkl" id="payWkl"></div>
+</div></div></div></div></div></section>
+
+<!-- ===================== 5 INSURANCE ===================== -->
+<section class="scr" id="s5" data-n="5 Insurance">
+<div class="q"><b>5 · Insurance</b> — its own side tab in Clearances & Releases (location certificates stay in Permits; E&amp;O stays in Delivery). Tracks who needs what by when; never says what a rule requires.
+<ol><li>Own tab, or a section inside Permits?</li>
+<li>"Covered by school" (school productions) marks a policy as the school's and asks only for the school's certificate when a vendor needs one. OK?</li>
+<li>Certificate request steps: Needed → Requested → Received → Sent to vendor. Right steps?</li>
+<li>A rental with a certificate still not sent shows a small amber "COI" chip on that rental in Production & Set Needs. OK?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances & Releases</span></div>
+<div class="body"><div class="side"><h4>Clearances</h4><a>Releases</a><a>Clearances</a><a>Placements</a><a>Music</a><a>Permits</a><a class="on">Insurance</a><a>Forms</a></div>
+<div class="main"><div class="ph"><h1>Insurance</h1><div class="sp"><label class="tick"><input type="checkbox" id="insSch" checked>School production · NYU</label></div></div>
+<div class="sec"><h3>Our policies</h3><div class="in"><div class="cards" id="insCards"></div></div></div>
+<div class="sec"><h3>Certificate requests<span class="sp" id="insCount"></span></h3><div class="in">
+<table class="t" id="insT"><thead><tr><th>Vendor</th><th>For</th><th>Additional insured</th><th>Due</th><th>Status</th></tr></thead><tbody></tbody></table></div></div>
+<div class="sec"><h3>How it shows in Production & Set Needs</h3><div class="in">
+<div class="strip" style="grid-template-columns:1fr 160px 120px 90px"><span>Arri Alexa Mini LF kit</span><span>Hand Held Films</span><span>Pickup Mar 11</span><span id="insChip"></span></div></div></div>
+</div></div></div></section>
+
+<!-- ===================== 6 RIGHTS ===================== -->
+<section class="scr" id="s6" data-n="6 Rights">
+<div class="q"><b>6 · Rights &amp; Chain of Title</b> — option dates, purchase price and true-story paperwork on a rights record. Change any field; the line and the price redraw.
+<ol><li>The dates line: option start → expiry → extension (if paid before expiry) → deemed exercised at the first shoot day → price due N business days later → reversion. Readable?</li>
+<li>Purchase price = % of the final budget less contingency and financing costs, kept between the floor and ceiling, minus option fees paid when "applies against the price" is on. Anything missing from that formula in your deals?</li>
+<li>True stories: one row per real person depicted (release status) and the annotated script (status + upload). Should the annotated script also live in Delivery's E&amp;O list?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Rights & Chain of Title</span></div>
+<div class="body"><div class="side"><h4>Rights</h4><a class="on">Underlying rights</a><a>Writers</a><a>Chain of title</a></div>
+<div class="main"><div class="ph"><h1>"The Orchard Keeper" · short story</h1><div class="sp"><span class="chip bk">Option</span><span class="chip">True story</span></div></div>
+<div class="sec"><h3>Dates</h3><div class="in">
+<div class="row">
+<label class="f"><span>Option start</span><input type="date" id="rgS" value="2026-09-01"></label>
+<label class="f"><span>Option ends</span><input type="date" id="rgE" value="2027-03-01"></label>
+<label class="f"><span>Extension (months)</span><input type="number" id="rgXm" value="6"></label>
+<label class="f"><span>Extension fee</span><input type="number" id="rgXf" value="250"></label>
+<label class="tick"><input type="checkbox" id="rgXp">Extension paid</label>
+<label class="f"><span>Price due (business days after first shoot day)</span><input type="number" id="rgDue" value="10"></label>
+<label class="f"><span>Reversion (years)</span><input type="number" id="rgRev" value="3"></label></div>
+<div class="tl" id="rgTl"></div><div class="row"><span class="chip" id="rgRevT"></span></div><div id="rgMsg"></div></div></div>
+<div class="sec"><h3>Purchase price<span class="sp" id="rgPrice"></span></h3><div class="in"><div class="row">
+<label class="f"><span>Final budget</span><input type="number" id="rgB" value="8000"></label>
+<label class="f"><span>Less contingency</span><input type="number" id="rgC" value="800"></label>
+<label class="f"><span>Less financing costs</span><input type="number" id="rgFc" value="300"></label>
+<label class="f"><span>%</span><input type="number" id="rgP" value="2.5" step="0.5"></label>
+<label class="f"><span>Floor</span><input type="number" id="rgFl" value="250"></label>
+<label class="f"><span>Ceiling</span><input type="number" id="rgCe" value="1000"></label>
+<label class="f"><span>Option fees paid</span><input type="number" id="rgO" value="100"></label>
+<label class="tick"><input type="checkbox" id="rgAp" checked>Option fees apply against the price</label></div>
+<div class="mini" id="rgWork" style="margin-top:8px"></div></div></div>
+<div class="sec"><h3>True story</h3><div class="in">
+<table class="t" id="rgPpl"><thead><tr><th>Real person depicted</th><th>Depicted in</th><th>Release</th></tr></thead><tbody>
+<tr><td><b>Marion Pell</b></td><td>Sc 3, 7, 12</td><td><span class="pipe" data-pipe="Not asked,Sent,Signed" data-v="2" style="width:240px"></span></td></tr>
+<tr><td><b>Orchard owner (unnamed)</b></td><td>Sc 7</td><td><span class="pipe" data-pipe="Not asked,Sent,Signed" data-v="0" style="width:240px"></span></td></tr></tbody></table>
+<div class="row" style="margin-top:10px"><b>Annotated script</b><span class="pipe" data-pipe="Not started,In progress,Done" data-v="1" style="width:270px"></span><button class="b">Upload</button></div></div></div>
+</div></div></div></section>
+
+<!-- ===================== 7 SAFETY + DAY ===================== -->
+<section class="scr" id="s7" data-n="7 Safety & day">
+<div class="q"><b>7 · Scene hazard flags, the day's safety officer and the day-1 load</b> (Schedule). Click hazards on Sc 7; pick a different officer; move a scene to see the load change.
+<ol><li><b>Hazard flags vs NYU special scenes:</b> the Producer Hat plan makes NYU's special-scene chart its own piece (school rule set, levels). Make these flags the SAME tags (on an NYU production each flag shows its level), so a scene is tagged once? I'd recommend yes.</li>
+<li>Each flag names its specialist (stunt coordinator, armorer, fire safety, wrangler, studio teacher) and adds one line to that day's call sheet safety note. Also add the specialist to the day's Crew list as a reminder, or the note only?</li>
+<li>Safety officer: default the 1st AD, changeable per day, printed on the call sheet next to the safety note. OK?</li>
+<li>Day load: Light / Average / Heavy against the production's average day (pages and setups), shown only in the day panel, quiet. Measured on pages + setups, or estimated hours?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Schedule</span></div>
+<div class="body sx"><div class="main">
+<div class="ph"><h1>Board</h1></div>
+<div style="background:#111;color:#fff;font-weight:900;padding:5px 10px;display:flex"><span>DAY 1 · Fri, Mar 12</span><span style="margin-left:auto" id="dHdr"></span></div>
+<div id="dStrips"></div>
+<div style="background:#111;color:#fff;font-weight:900;padding:5px 10px;margin-top:10px">DAY 2 · Sat, Mar 13</div>
+<div id="dStrips2"></div>
+</div>
+<div class="sxp">
+<div class="sec"><h3>Day 1 · Fri, Mar 12</h3><div class="in">
+<div class="row"><b style="width:110px">Load</b><span id="dLoad"></span></div>
+<div class="row"><b style="width:110px">Safety officer</b><select id="dOff"><option>Rae P. · 1st AD</option><option>Ari · DP</option><option>Jo K. · Producer</option></select></div>
+<div class="row"><b style="width:110px">Cover set</b><span class="mini">Sc 12 · INT. KITCHEN</span></div></div></div>
+<div class="sec"><h3>Sc 7 · EXT. ORCHARD ROAD — NIGHT</h3><div class="in"><div class="mini" style="margin-bottom:6px">Hazards</div><div id="hzList"></div><div id="hzSpec"></div></div></div>
+<div class="sec"><h3>Call sheet · safety note</h3><div class="in" id="hzNote" style="font-size:12px"></div></div>
+</div></div></div></section>
+
+<!-- ===================== 8 CASTING ===================== -->
+<section class="scr" id="s8" data-n="8 Casting">
+<div class="q"><b>8 · Casting: callbacks and "Notified"</b>. Add callbacks; cast a role, then "Notify the rest".
+<div class="nb"><b>I checked the "three free callbacks, then paid" rule from the book against SAG-AFTRA's own documents and could not verify it.</b> SAG-AFTRA's notice on audition pay under the Codified Basic Agreement lists three cases it pursues pay for when the actor isn't hired: being told to memorize lines in advance, a network or studio test, and waiting more than one hour. None is a callback count, and the low-budget and student agreements I checked don't add one. So the mock counts callbacks with <b>no paid flag</b>.</div>
+<ol><li>Keep the plain count (no flag), and instead add two ticks per audition for SAG-AFTRA members: "asked to memorize" and "waited over 1 hr"? Those are the cases SAG-AFTRA names.</li>
+<li>"Notified" = the actor has been told they weren't cast. "Notify the rest" marks every remaining candidate for that role in one go (you send the messages yourself; The Grove sends nothing). OK?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>People<span>›</span>Casting</span></div>
+<div class="body"><div class="side"><h4>Casting</h4><a class="on">Roles</a><a>Breakdown</a><a>Sessions</a></div>
+<div class="main"><div class="ph"><h1>The Gardener</h1><div class="sp"><button class="b" id="caNot">Notify the rest</button></div></div>
+<table class="t" id="caT"><thead><tr><th>Actor</th><th>Union</th><th>Callbacks</th><th class="sagc">Memorize · Waited 1 hr+</th><th>Status</th></tr></thead><tbody></tbody></table>
+</div></div></div></section>
+
+<!-- ===================== 9 SMALL FIELDS ===================== -->
+<section class="scr" id="s9" data-n="9 Small fields">
+<div class="q"><b>9 · Small fields</b>: Rate Library and the location agreement.
+<ol><li>Rate Library: "Quoted by" (a name) and "Confirmed in writing" (a tick). Should an unconfirmed rate show differently when the budget reads it?</li>
+<li>Location agreement: Reshoot rights, Power included in fee, Owner is the signer. When "Owner is the signer" is off, ask for the signer's name and their relation to the owner?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Account<span>›</span>Rate Library</span></div>
+<div class="main">
+<div class="ph"><h1>Rate Library</h1></div>
+<table class="t"><thead><tr><th>Item</th><th>Rate</th><th>As of</th><th>Quoted by</th><th>Confirmed in writing</th></tr></thead><tbody>
+<tr><td><b>Hand Held Films</b> · camera package</td><td>$350 / day</td><td>Jan 2027</td><td><input type="text" value="Mike T." style="width:120px"></td><td><label class="tick"><input type="checkbox" checked></label></td></tr>
+<tr><td><b>Grand Street Catering</b> · lunch</td><td>$18 / head</td><td>Feb 2027</td><td><input type="text" value="Sofia" style="width:120px"></td><td><label class="tick"><input type="checkbox"></label></td></tr></tbody></table>
+<div class="ph" style="margin-top:22px"><h1 style="font-size:24px">Location agreement · 41 Halsey St (kitchen)</h1></div>
+<div class="row"><label class="tick"><input type="checkbox" checked>Reshoot rights</label><label class="f"><span>Reshoot window (days)</span><input type="number" value="30"></label></div>
+<div class="row"><label class="tick"><input type="checkbox" checked>Power included in fee</label></div>
+<div class="row"><label class="tick"><input type="checkbox" id="locOwn">Owner is the signer</label><span id="locSig" class="row" style="margin:0"><label class="f"><span>Signer</span><input type="text" value="Dee Halsey"></label><label class="f"><span>Relation to owner</span><input type="text" value="Building manager"></label></span></div>
+</div></div></section>
+
+<!-- ===================== 10 FORMS ===================== -->
+<section class="scr" id="s10" data-n="10 Forms">
+<div class="q"><b>10 · Forms tab: categories, combine, blank forms to bring</b>. Collapse a category; drag a form into another category; tick two or more forms and Combine; add a form to a day.
+<ol><li>Categories are yours (add, rename, reorder); every form sits in one; new forms land in "Unfiled". OK?</li>
+<li>A combined packet is saved as its own form (its own row, in a category) and remembers its parts, so editing a part updates the packet. Or a frozen copy?</li>
+<li>Blank forms to bring: release rows still fill each day by themselves; "+ Add form" puts any form on a day with a number of copies. Should hand-added forms repeat on every day by choice?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances & Releases</span></div>
+<div class="body"><div class="side"><h4>Clearances</h4><a>Releases</a><a>Clearances</a><a>Placements</a><a>Music</a><a>Permits</a><a>Insurance</a><a class="on">Forms</a></div>
+<div class="main"><div class="ph"><h1>Forms</h1><div class="sp"><button class="b" id="fmCat">+ Category</button><button class="b bk" id="fmComb" disabled>Combine</button></div></div>
+<div class="tabs" data-tabs="fm"><span class="on" data-t="all">All forms</span><span data-t="bring">Blank forms to bring</span></div>
+<div data-p="fm:all"><div id="fmCats"></div><div id="fmPack"></div></div>
+<div data-p="fm:bring" class="hide"><div id="fmDays"></div></div>
+</div></div></div></section>
+
+<!-- ===================== 11 FORM EDITOR ===================== -->
+<section class="scr" id="s11" data-n="11 Written form">
+<div class="q"><b>11 · Written form editor: formatting, signature placement, seal stamp</b>. Select text and use B / I / U / S and the font switch; put the cursor anywhere and add a Signature, Initials or Date line; pick the stamp corner.
+<ol><li>Font switch per selection: Garamond or Lato. Titles default to Garamond, body Lato (your typography rule). Also a size choice, or keep two fixed sizes?</li>
+<li>Signature / Initials / Date lines go wherever the cursor is, and each becomes a fillable field in the PDF. Initials also offered at the bottom of every page as one tick?</li>
+<li>Seal stamp: Off · Light seal across the page · Name in the corner (today) · <b>Stamp · closed can</b> · <b>Stamp · open can</b>, in a corner you choose. Size fixed small (like the Sequencer's), or a size choice?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Forms<span>›</span>Confidentiality Agreement</span></div>
+<div class="main"><div class="g2b">
+<div><div class="tb" id="edTb"><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button><button data-c="strikeThrough"><s>S</s></button><span class="div"></span><select id="edFont"><option value="">Font</option><option value="g">EB Garamond</option><option value="l">Lato</option></select><span class="div"></span><button data-ins="sig">+ Signature</button><button data-ins="ini">+ Initials</button><button data-ins="dt">+ Date</button></div>
+<div class="ed" id="ed" contenteditable="true"><div class="g" style="font-size:22px;font-weight:600">Confidentiality Agreement</div>
+<p>This agreement is between <b>Clementine Films</b> (the "Producer") and the undersigned, who will work on the film <i>Orchard Hours</i>.</p>
+<p>1. The undersigned will not share the script, footage, or any production information without the Producer's written consent.</p>
+<p>2. This agreement remains in force for two years after the film's first public screening.</p>
+<p>Agreed by:</p></div></div>
+<div><div class="sec"><h3>Seal</h3><div class="in">
+<select id="stMode" style="width:100%"><option value="off">Off</option><option value="pages">Light seal across the page</option><option value="name">Name in the corner</option><option value="closed" selected>Stamp · closed can</option><option value="open">Stamp · open can</option></select>
+<div class="row" id="stCornerRow" style="margin-top:10px"><b>Corner</b><div class="corner" id="stCorner"><span data-c="tl"></span><span data-c="tr" class="on"></span><span data-c="bl"></span><span data-c="br"></span></div></div></div></div>
+<div class="paper" id="stPrev" style="padding:9% 10%"><div style="font:600 15px 'EB Garamond',serif">Confidentiality Agreement</div><div style="height:6px"></div>
+<div style="height:4px;background:#111;width:90%;margin:4px 0"></div><div style="height:4px;background:#111;width:80%;margin:4px 0"></div><div style="height:4px;background:#111;width:86%;margin:4px 0"></div><div style="height:4px;background:#111;width:60%;margin:4px 0"></div>
+<div id="stSigs" style="margin-top:14px"></div></div></div>
+</div></div></div></section>
+
+<div class="drw" id="drw"><h2><span id="drwT"></span><button id="drwX" aria-label="Close">✕</button></h2><div class="in" id="drwB"></div></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+/* ---------- navigator: remembers the screen on refresh ---------- */
+const scr=$$('.scr');
+scr.forEach(s=>{const a=document.createElement('a');a.textContent=s.dataset.n;a.dataset.go=s.id;$('#mnav').appendChild(a)});
+function go(id){scr.forEach(s=>s.classList.toggle('on',s.id===id));$$('#mnav a').forEach(a=>a.classList.toggle('on',a.dataset.go===id));try{history.replaceState(null,'','#'+id)}catch(e){}window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a)go(a.dataset.go)});
+/* ---------- generic: tabs, collapsible sections, switches, pipes ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tabs] [data-t]');
+  if(t){const g=t.parentNode.dataset.tabs;[...t.parentNode.children].forEach(x=>x.classList.toggle('on',x===t));$$(`[data-p^="${g}:"]`).forEach(p=>p.classList.toggle('hide',p.dataset.p!==g+':'+t.dataset.t))}
+  const h=e.target.closest('.sec>h3');if(h&&!e.target.closest('button,input,select,label'))h.parentNode.classList.toggle('shut');
+  const sw=e.target.closest('[data-sw] [data-v]');if(sw){[...sw.parentNode.children].forEach(x=>x.classList.toggle('on',x===sw));const k=sw.parentNode.dataset.sw;SW[k]&&SW[k](sw.dataset.v)}
+  const p=e.target.closest('.pipe[data-pipe]>span');if(p){const w=p.parentNode;w.dataset.v=[...w.children].indexOf(p);pipe(w)}
+});
+const SW={};
+function pipe(w){const steps=w.dataset.pipe.split(','),v=+w.dataset.v;w.innerHTML=steps.map((s,i)=>`<span class="${i===v?'on':i<v?'past':''}">${s}</span>`).join('')}
+$$('.pipe[data-pipe]').forEach(pipe);
+function drawer(t,html){$('#drwT').textContent=t;$('#drwB').innerHTML=html;$('#drw').classList.add('on')}
+$('#drwX').onclick=()=>$('#drw').classList.remove('on');
+
+/* ================= 1 PLACEMENTS ================= */
+const ST=['Prospect','Pitched','In talks','Signed','Proof sent'];
+const PL=[
+ {id:1,brand:'Hudson Cider Co.',prod:'Hard cider, 2 cases',deal:'Gift',val:'$140 in-kind',sc:'Sc 3, 12',st:3,pass:0,
+  prom:[['Sc 3','Handled','Label to camera once'],['Sc 12','Seen','On the table, wide and medium']],ex:'Category: cider',avoid:'No drinking while driving; no minors near it',credit:'Cider courtesy of Hudson Cider Co.',cut:'If both scenes are cut, product is returned'},
+ {id:2,brand:'Fieldwork Boots',prod:'Work boots (Gardener)',deal:'Loan',val:'$0 · return Mar 20',sc:'Sc 7, 9',st:2,pass:0,
+  prom:[['Sc 7','Seen','Boots in frame walking in'],['Sc 9','Background','—']],ex:'—',avoid:'No mud on the logo',credit:'Footwear by Fieldwork',cut:'Loan returned either way'},
+ {id:3,brand:'Little Kettle Tea',prod:'Tea tin',deal:'Paid',val:'$300 · $100 held to proof',sc:'Sc 5',st:1,pass:0,
+  prom:[['Sc 5','Mentioned in dialogue','Line 14, "the Little Kettle tin"']],ex:'Category: tea',avoid:'—',credit:'Thanks to Little Kettle Tea',cut:'Held-back $100 not paid if cut'}];
+let plSel=1,plDir=false;
+const TERMS=[['dig','Digital changes to the product need the brand\'s approval',1],['pub','The brand can\'t publicize the placement without our consent',1],['scr','Brand approves the script pages',0],['rc','Brand sees the rough cut',0]];
+const plTerms={1:{dig:1,pub:1,scr:1,rc:0},2:{dig:1,pub:1,scr:0,rc:0},3:{dig:1,pub:1,scr:1,rc:1}};
+function plDraw(){
+ $('#plT tbody').innerHTML=PL.map(p=>`<tr class="click ${p.id===plSel?'sel':''}" data-pl="${p.id}"><td><b>${p.brand}</b></td><td>${p.prod}</td><td class="mon">${plDir?'':p.deal}</td><td class="mon">${plDir?'':p.val}</td><td>${p.sc}</td><td>${p.pass?'<span class="chip ol">Passed</span>':`<span class="chip ${p.st>=3?'bk':''}">${ST[p.st]}</span>`}</td></tr>`).join('');
+ $$('#plT .mon').forEach(c=>c.classList.toggle('hide',plDir));
+ const p=PL.find(x=>x.id===plSel),tm=plTerms[p.id];
+ const cps=[];if(tm.scr)cps.push(['Script pages approved','Feb 26']);if(tm.rc)cps.push(['Rough cut seen','Apr 30']);if(tm.dig)cps.push(['Any digital change approved','Before picture lock']);cps.push(['Proof stills sent','After lock']);if(p.deal==='Loan')cps.push(['Loan returned','Mar 20']);
+ $('#plD').innerHTML=`<div class="grid2">
+ <div><div class="sec"><h3>${p.brand}<span class="sp">${p.pass?'':''}<button class="b" data-plpass>${p.pass?'Reopen':'Passed'}</button></span></h3><div class="in">
+  <div class="pipe" id="plPipe">${ST.map((s,i)=>`<span data-st="${i}" class="${p.pass?'':i===p.st?'on':i<p.st?'past':''}">${s}</span>`).join('')}</div>
+  ${plDir?'':`<div class="row" style="margin-top:10px"><label class="f"><span>Deal</span><select><option ${p.deal==='Loan'?'selected':''}>Loan</option><option ${p.deal==='Gift'?'selected':''}>Gift</option><option ${p.deal==='Paid'?'selected':''}>Paid</option><option>Mix</option></select></label><label class="f"><span>Value</span><input type="text" value="${p.val}"></label><label class="f"><span>Contact</span><input type="text" value="Brand · Hana R."></label><button class="b">Agreement</button></div>`}
+  <div class="mini" style="margin:12px 0 4px">Terms</div>
+  ${TERMS.map(([k,l])=>`<label class="tick" style="display:flex;margin:4px 0"><input type="checkbox" data-term="${k}" ${tm[k]?'checked':''} ${plDir?'disabled':''}>${l}</label>`).join('')}
+  <div class="row" style="margin-top:8px"><span class="f"><span>Exclusivity</span><b>${p.ex}</b></span><span class="f"><span>Contexts to avoid</span><b>${p.avoid}</b></span></div>
+  <div class="row"><span class="f"><span>Credit wording</span><b>${p.credit}</b></span><span class="f"><span>If cut</span><b>${p.cut}</b></span></div>
+ </div></div></div>
+ <div><div class="sec"><h3>Promises</h3><div class="in"><table class="t"><thead><tr><th>Scene</th><th>How</th><th>Note</th></tr></thead><tbody>${p.prom.map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="chip">${r[1]}</span></td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="sec"><h3>Checkpoints</h3><div class="in">${cps.map(c=>`<div class="row" style="margin:5px 0"><label class="tick"><input type="checkbox"> ${c[0]}</label><span class="chip" style="margin-left:auto">${c[1]}</span></div>`).join('')}</div></div></div></div>`;
+}
+document.addEventListener('click',e=>{
+ const r=e.target.closest('[data-pl]');if(r){plSel=+r.dataset.pl;plDraw()}
+ const s=e.target.closest('#plPipe [data-st]');if(s&&!plDir){const p=PL.find(x=>x.id===plSel);p.st=+s.dataset.st;p.pass=0;plDraw()}
+ if(e.target.closest('[data-plpass]')){const p=PL.find(x=>x.id===plSel);p.pass=p.pass?0:1;plDraw()}
+});
+document.addEventListener('change',e=>{const t=e.target.closest('[data-term]');if(t){plTerms[plSel][t.dataset.term]=t.checked?1:0;plDraw()}});
+SW.pdir=v=>{plDir=v==='d';plDraw()};plDraw();
+
+/* ================= 2 PITCH PACKET ================= */
+const PP=[['cover','Cover letter',0],['title','Title page',1],['log','Logline & synopsis',0],['dir','Director\'s statement',0],['hist','Project history',0],['bud','Budget top sheet',1],['sch','Schedule',1],['cast','Cast',1],['team','Team bios',1],['fest','Festival plan',1],['sup','Letters of support',0],['pledge','Pledge / commitment letter',0]];
+let ppOn=new Set(PP.map(p=>p[0])),ppOrder=PP.map(p=>p[0]),ppPg=0;
+const ppTx={log:'An aging gardener teaches a runaway how to graft a dying tree, and loses the orchard to save her.',dir:'',hist:'',sup:'',pledge:'Gifts go to Orchard Hours Production through our fiscal sponsor.',cover:'We\'re writing to invite you into Orchard Hours, a 12-minute drama we shoot in March 2027.'};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function ppDraw(keepEd){
+ $('#ppList').innerHTML=`<div class="sec"><h3>Sections</h3><div class="in" style="padding:4px 0">${ppOrder.map((k,i)=>{const p=PP.find(x=>x[0]===k);return `<div class="row" style="padding:4px 10px;margin:0;border-bottom:1px solid #eee"><label class="tick" style="flex:1"><input type="checkbox" data-pp="${k}" ${ppOn.has(k)?'checked':''}>${p[1]}</label>${p[2]?'<span class="chip bk">From The Grove</span>':'<span class="chip">Typed</span>'}<button class="b" data-ppu="${i}" ${i?'':'disabled'} aria-label="Up">↑</button><button class="b" data-ppd="${i}" ${i<ppOrder.length-1?'':'disabled'} aria-label="Down">↓</button></div>`}).join('')}</div></div>`;
+ const pages=ppOrder.filter(k=>ppOn.has(k));if(ppPg>=pages.length)ppPg=Math.max(0,pages.length-1);
+ const k=pages[ppPg],who=$('#ppFor').value;
+ const C={cover:`<h2>Dear ${who||'Friend of the film'},</h2><p>${esc(ppTx.cover)}</p><p style="margin-top:30px">Arsh<br>Producer, Clementine Films</p>`,
+ title:`<div style="text-align:center;margin-top:30%"><div style="font:italic 600 34px 'EB Garamond',serif">Orchard Hours</div><div style="margin-top:8px;font-weight:900;letter-spacing:.1em">A SHORT FILM BY LENA M.</div>${who?`<div style="margin-top:40px">Prepared for ${who}</div>`:''}</div>`,
+ log:`<h2>Logline</h2><p>${esc(ppTx.log)}</p>`,
+ dir:`<h2>Director's statement</h2><p>${esc(ppTx.dir)}</p>`,hist:`<h2>Project history</h2><p>${esc(ppTx.hist)}</p>`,
+ bud:`<h2>Budget</h2><table class="t" style="font-size:10px"><thead><tr><th>Category</th><th class="num">Total</th></tr></thead><tbody><tr><td>Above the line</td><td class="num">$1,950</td></tr><tr><td>Production</td><td class="num">$4,120</td></tr><tr><td>Post-production</td><td class="num">$1,130</td></tr><tr><td>Other</td><td class="num">$800</td></tr><tr><td><b>Total</b></td><td class="num"><b>$8,000</b></td></tr></tbody></table>`,
+ sch:`<h2>Schedule</h2><p><b>Prep</b> Feb 1 – Mar 11 · <b>Shoot</b> Mar 12–14 · <b>Post</b> Mar 15 – May 30 · <b>Delivery</b> Jun 15</p>`,
+ cast:`<h2>Cast</h2><p><b>The Gardener</b> — to be cast<br><b>June</b> — Talia R.</p>`,team:`<h2>Team</h2><p><b>Lena M.</b>, director …<br><b>Ari</b>, director of photography …</p>`,
+ fest:`<h2>Festival plan</h2><p>Premiere targets: Tribeca, Palm Springs ShortFest, Aspen Shortsfest.</p>`,sup:`<h2>Letters of support</h2><p>${esc(ppTx.sup)}</p>`,
+ pledge:`<h2>How to give</h2><p>${esc(ppTx.pledge)}</p>`};
+ $('#ppPage').innerHTML=(k?C[k]:'<p>No sections on.</p>')+'<span class="cfmark">Clementine Films • The Grove</span>';
+ const typed=k&&!PP.find(x=>x[0]===k)[2];
+ if(!keepEd)$('#ppEdit').innerHTML=typed?`<label class="f"><span>${PP.find(x=>x[0]===k)[1]}</span><textarea id="ppTa" data-k="${k}" rows="4" style="width:100%">${esc(ppTx[k]||'')}</textarea></label>${k==='sup'?'<button class="b" style="margin-top:6px">Upload letters</button>':''}`:'';
+ $('#ppNum').textContent=pages.length?`${ppPg+1} / ${pages.length}`:'0 / 0';
+ $('#ppPrev').disabled=ppPg<=0;$('#ppNext').disabled=ppPg>=pages.length-1;
+}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-pp]');if(c){c.checked?ppOn.add(c.dataset.pp):ppOn.delete(c.dataset.pp);ppDraw()}if(e.target.id==='ppFor')ppDraw()});
+document.addEventListener('click',e=>{const u=e.target.closest('[data-ppu]'),d=e.target.closest('[data-ppd]');
+ if(u&&!u.disabled){const i=+u.dataset.ppu;[ppOrder[i-1],ppOrder[i]]=[ppOrder[i],ppOrder[i-1]];ppDraw()}
+ if(d&&!d.disabled){const i=+d.dataset.ppd;[ppOrder[i+1],ppOrder[i]]=[ppOrder[i],ppOrder[i+1]];ppDraw()}});
+document.addEventListener('input',e=>{if(e.target.id==='ppTa'){ppTx[e.target.dataset.k]=e.target.value;ppDraw(1)}});
+$('#ppPrev').onclick=()=>{ppPg--;ppDraw()};$('#ppNext').onclick=()=>{ppPg++;ppDraw()};ppDraw();
+
+/* ================= 3 FINANCING ================= */
+const FS=[{n:'Hudson Valley Arts Fund',k:'Grant',r:'Shoot',p:3000,pf:0,sp:5},{n:'Seed&Spark campaign',k:'Crowdfund',r:'Shoot',p:4200,pf:5,sp:0},{n:'Personal',k:'Personal',r:'Shoot',p:800,pf:0,sp:0},{n:'Finishing grant (applied)',k:'Grant',r:'Finish',p:1500,pf:0,sp:5}];
+const NEED={Shoot:6870,Finish:1130};
+const RW=[{t:'Digital thank-you',pl:10,b:120,c:0,s:0},{t:'Poster',pl:50,b:30,c:6,s:4},{t:'Producer credit',pl:500,b:2,c:0,s:0}];
+const net=f=>f.p*(1-(f.pf+f.sp)/100);
+function fDraw(keep){
+ if(!keep)$('#fT tbody').innerHTML=FS.map((f,i)=>`<tr><td><b>${f.n}</b></td><td>${f.k}</td><td><select data-fr="${i}"><option ${f.r==='Shoot'?'selected':''}>Shoot</option><option ${f.r==='Finish'?'selected':''}>Finish</option></select></td><td class="num"><input type="number" data-f="${i}:p" value="${f.p}"></td><td class="num"><input type="number" data-f="${i}:pf" value="${f.pf}" style="width:56px"></td><td class="num"><input type="number" data-f="${i}:sp" value="${f.sp}" style="width:56px"></td><td class="num"><b data-fn="${i}"></b></td></tr>`).join('');
+ FS.forEach((f,i)=>{const c=$(`[data-fn="${i}"]`);if(c)c.textContent=money(net(f))});
+ $('#fRounds').innerHTML=['Shoot','Finish'].map(r=>{const n=FS.filter(f=>f.r===r).reduce((a,f)=>a+net(f),0),need=NEED[r],pct=Math.min(100,n/need*100),short=need-n;
+  return `<div class="card"><h4>${r==='Shoot'?'Shoot round':'Finish round'}</h4><div class="row" style="margin:0 0 6px"><b style="font-size:18px">${money(n)}</b><span class="mini">of ${money(need)} needed</span>${short>0?`<span class="chip am" style="margin-left:auto">${money(short)} short</span>`:`<span class="chip bk" style="margin-left:auto">Covered</span>`}</div><div class="bar"><i style="width:${pct}%;background:${short>0?'var(--amb)':'var(--grn)'}"></i></div></div>`}).join('');
+ if(!keep)$('#rwT tbody').innerHTML=RW.map((r,i)=>`<tr><td><b>${r.t}</b></td><td class="num">${money(r.pl)}</td><td class="num"><input type="number" data-rw="${i}:b" value="${r.b}" style="width:60px"></td><td class="num"><input type="number" data-rw="${i}:c" value="${r.c}" style="width:60px"></td><td class="num"><input type="number" data-rw="${i}:s" value="${r.s}" style="width:60px"></td><td class="num"><b data-rwc="${i}"></b></td></tr>`).join('');
+ let tot=0;RW.forEach((r,i)=>{const c=r.b*(r.c+r.s);tot+=c;const el=$(`[data-rwc="${i}"]`);if(el)el.textContent=money(c)});
+ $('#rwTot').innerHTML=`<span class="chip bk">${money(tot)} reward cost</span>`;
+}
+document.addEventListener('input',e=>{const f=e.target.closest('[data-f]');if(f){const[i,k]=f.dataset.f.split(':');FS[i][k]=+f.value||0;fDraw(1)}
+ const r=e.target.closest('[data-rw]');if(r){const[i,k]=r.dataset.rw.split(':');RW[i][k]=+r.value||0;fDraw(1);$('#rwSent').textContent=''}});
+document.addEventListener('change',e=>{const r=e.target.closest('[data-fr]');if(r){FS[r.dataset.fr].r=r.value;fDraw(1)}});
+$('#rwSend').onclick=()=>{$('#rwSent').textContent='Sent: '+RW.filter(r=>r.b*(r.c+r.s)>0).length+' lines waiting in Budget Incoming'};fDraw();
+
+/* ================= 4 PAYMENTS ================= */
+const MS=[['sign','Signing','Feb 15'],['first','First shoot day','Mar 12'],['wrap','Wrap','Mar 14'],['dcut','Director\'s cut','Apr 9'],['lock','Picture lock','Apr 23'],['mix','Final mix','May 21'],['deliv','Delivery','Jun 15']];
+const WEEK={sign:0,first:4,wrap:4,dcut:8,lock:10,mix:13,deliv:13};
+let parts=[[20,'sign'],[60,'first'],[10,'lock'],[10,'deliv']];
+function paySum(){const sum=parts.reduce((a,p)=>a+(+p[0]||0),0),mode=$('#paySel').value;
+ $('#payCell').innerHTML=mode==='parts'?`In parts · ${parts.map(p=>+p[0]||0).join(' / ')}${sum!==100?' <span class="chip am">'+sum+'%</span>':''}`:$('#paySel').selectedOptions[0].text;
+ const ps=$('#paySumC');if(ps)ps.innerHTML=sum!==100?`<span class="chip am">Parts add to ${sum}%</span>`:'';
+ parts.forEach((p,i)=>{const a=$(`[data-pa="${i}"]`);if(a)a.textContent=money(1500*(+p[0]||0)/100)});
+ const wk=Array(14).fill(0);
+ if(mode==='parts')parts.forEach(p=>wk[WEEK[p[1]]]+=1500*(+p[0]||0)/100);else wk[mode==='first'?4:13]+=1500;
+ const mx=Math.max(...wk,1);
+ $('#payWk').innerHTML=wk.map(v=>`<div style="height:${v/mx*100}%">${v?`<b>${money(v)}</b>`:''}</div>`).join('');
+ $('#payWkl').innerHTML=wk.map((v,i)=>`<span>W${i+1}</span>`).join('');}
+function payDraw(){
+ const mode=$('#paySel').value;$('#payPre').classList.toggle('hide',mode!=='parts');
+ $('#payParts').innerHTML=mode!=='parts'?'':`<table class="t" style="max-width:640px"><thead><tr><th class="num">%</th><th>When</th><th>Date</th><th class="num">Amount</th><th></th></tr></thead><tbody>${parts.map((p,i)=>`<tr><td class="num"><input type="number" data-pp2="${i}" value="${p[0]}" style="width:60px"></td><td><select data-pw="${i}">${MS.map(m=>`<option value="${m[0]}" ${m[0]===p[1]?'selected':''}>${m[1]}</option>`).join('')}</select></td><td>${MS.find(m=>m[0]===p[1])[2]}</td><td class="num" data-pa="${i}"></td><td><button class="b" data-prm="${i}" aria-label="Remove part">✕</button></td></tr>`).join('')}
+ <tr><td colspan="5"><button class="b" id="payAdd">+ Part</button> <span id="paySumC"></span></td></tr></tbody></table>`;
+ paySum();
+}
+$('#paySel').onchange=payDraw;
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pre]');if(p){parts=p.dataset.pre==='50'?[[50,'sign'],[50,'deliv']]:[[20,'sign'],[60,'first'],[10,'lock'],[10,'deliv']];payDraw()}
+ const r=e.target.closest('[data-prm]');if(r){parts.splice(+r.dataset.prm,1);payDraw()}
+ if(e.target.id==='payAdd'){parts.push([0,'wrap']);payDraw()}});
+document.addEventListener('input',e=>{const p=e.target.closest('[data-pp2]');if(p){parts[p.dataset.pp2][0]=+p.value||0;paySum()}});
+document.addEventListener('change',e=>{const w=e.target.closest('[data-pw]');if(w){parts[w.dataset.pw][1]=w.value;payDraw()}});
+payDraw();
+
+/* ================= 5 INSURANCE ================= */
+const POL=[['General liability','gl'],['Equipment','eq'],['Hired / non-owned auto','au'],['Workers\' comp','wc']];
+const polOwn={gl:{sch:1,ins:'',no:''},eq:{sch:1},au:{sch:0,ins:'Front Row Insurance',no:'FR-20931'},wc:{sch:1}};
+const CR=[{v:'Hand Held Films',f:'Camera package',ai:'Hand Held Films LLC',d:'Mar 4',st:1},{v:'Grip Stix',f:'Grip truck',ai:'Grip Stix Inc.',d:'Mar 6',st:3},{v:'Enterprise',f:'Minivan',ai:'Enterprise Rent-A-Car',d:'Mar 9',st:0}];
+const CST=['Needed','Requested','Received','Sent to vendor'];
+function insDraw(){
+ const sch=$('#insSch').checked;
+ $('#insCards').innerHTML=POL.map(([n,k])=>{const o=polOwn[k],bySch=sch&&o.sch;return `<div class="card ${bySch?'sch':''}"><h4>${n}</h4>${bySch?`<span class="chip bk">Covered by school</span>`:`<div class="f" style="margin-top:4px"><span>Insurer</span><input type="text" value="${o.ins||''}"></div><div class="f" style="margin-top:4px"><span>Policy no.</span><input type="text" value="${o.no||''}"></div>`}${sch?`<label class="tick" style="margin-top:8px"><input type="checkbox" data-polsch="${k}" ${o.sch?'checked':''}>School covers it</label>`:''}</div>`}).join('');
+ $('#insT tbody').innerHTML=CR.map((c,i)=>`<tr><td><b>${c.v}</b></td><td>${c.f}</td><td><input type="text" value="${c.ai}" style="width:180px"></td><td>${c.d}</td><td><span class="pipe" data-crp="${i}" style="width:340px">${CST.map((s,j)=>`<span data-crs="${i}:${j}" class="${j===c.st?'on':j<c.st?'past':''}">${s}</span>`).join('')}</span></td></tr>`).join('');
+ const open=CR.filter(c=>c.st<3).length;$('#insCount').innerHTML=open?`<span class="chip am">${open} not sent</span>`:'<span class="chip bk">All sent</span>';
+ $('#insChip').innerHTML=CR[0].st<3?'<span class="chip am">COI</span>':'';
+}
+$('#insSch').onchange=insDraw;
+document.addEventListener('change',e=>{const c=e.target.closest('[data-polsch]');if(c){polOwn[c.dataset.polsch].sch=c.checked?1:0;insDraw()}});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-crs]');if(s){const[i,j]=s.dataset.crs.split(':');CR[i].st=+j;insDraw()}});
+insDraw();
+
+/* ================= 6 RIGHTS ================= */
+const D=s=>new Date(s+'T12:00:00'),fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function addBiz(d,n){d=new Date(d);while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d}
+function rgDraw(){
+ const s=D($('#rgS').value),e=D($('#rgE').value),xm=+$('#rgXm').value||0,xp=$('#rgXp').checked;
+ const xe=new Date(e);xe.setMonth(xe.getMonth()+xm);
+ const shoot=D('2027-03-12'),due=addBiz(shoot,+$('#rgDue').value||0),rev=new Date(s);rev.setFullYear(rev.getFullYear()+(+$('#rgRev').value||0));
+ const end=new Date(Math.max(xe,due));end.setMonth(end.getMonth()+1);
+ const x=d=>((d-s)/(end-s)*100).toFixed(2)+'%';
+ const lastLive=xp?xe:e;
+ const lab=(d,t,lvl,cls)=>`<div class="pin ${cls||''}" style="left:${x(d)}"><i style="bottom:${-20-lvl*16}px">${t}</i></div>`;
+ $('#rgTl').innerHTML=`<div class="seg" style="left:0;width:${x(e)};background:var(--tint)">Option</div>
+  <div class="seg" style="left:${x(e)};width:calc(${x(xe)} - ${x(e)});${xp?'background:var(--tint)':'border-style:dashed;background:#fff'}">Extension${xp?'':' · not paid'}</div>
+  ${lab(s,'Start '+fmt(s).replace(/, \d+/,''),0)}${lab(e,'Ends '+fmt(e).replace(/, \d+/,''),0)}${lab(shoot,'First shoot day',1,'or')}${lab(due,'Price due '+fmt(due).replace(/, \d+/,''),2)}${lab(xe,'Extension ends '+fmt(xe).replace(/, \d+/,''),0)}`;
+ $('#rgRevT').textContent=`Reverts ${fmt(rev)} if photography hasn't started`;
+ $('#rgMsg').innerHTML=shoot>lastLive?`<div class="stop">The option ends before the first shoot day${xp?'':' unless the extension is paid'} (${fmt(e)}). Extension fee ${money(+$('#rgXf').value||0)} due by then.</div>`:`<div class="mini">Option covers the first shoot day. Deemed exercised Mar 12, 2027.</div>`;
+ const base=(+$('#rgB').value||0)-(+$('#rgC').value||0)-(+$('#rgFc').value||0),raw=base*(+$('#rgP').value||0)/100,fl=+$('#rgFl').value||0,ce=+$('#rgCe').value||Infinity,kept=Math.min(ce,Math.max(fl,raw)),less=$('#rgAp').checked?(+$('#rgO').value||0)+(xp?(+$('#rgXf').value||0):0):0,pr=Math.max(0,kept-less);
+ $('#rgWork').textContent=`${money(base)} × ${+$('#rgP').value||0}% = ${money(raw)} → ${raw<fl?'raised to the floor':raw>ce?'capped at the ceiling':'within floor and ceiling'} ${money(kept)}${less?` − ${money(less)} option fees paid`:''}`;
+ $('#rgPrice').innerHTML=`<span class="chip bk">${money(pr)} due ${fmt(due)}</span>`;
+}
+['#rgS','#rgE','#rgXm','#rgXf','#rgXp','#rgDue','#rgRev','#rgB','#rgC','#rgFc','#rgP','#rgFl','#rgCe','#rgO','#rgAp'].forEach(s=>{$(s).addEventListener('input',rgDraw);$(s).addEventListener('change',rgDraw)});rgDraw();
+
+/* ================= 7 SAFETY + DAY LOAD ================= */
+const HZ=[['roof','Rooftop',''],['water','Water',''],['rail','Rail / subway',''],['bridge','Bridge',''],['weap','Prop weapons','Armorer'],['stunt','Stunts','Stunt coordinator'],['fire','Fire / smoke','Fire safety officer'],['anim','Animals','Wrangler'],['veh','Vehicles','Picture car coordinator'],['minor','Minors','Studio teacher'],['nite','Night EXT','']];
+let hzOn=new Set(['veh','nite']);
+let S1=[{n:'7',s:'EXT. ORCHARD ROAD — NIGHT',pg:1.5,su:4},{n:'3',s:'INT. GREENHOUSE — DAY',pg:2.25,su:5},{n:'5',s:'INT. KITCHEN — DAY',pg:1,su:3}],S2=[{n:'9',s:'EXT. ORCHARD — DUSK',pg:1.75,su:4},{n:'12',s:'INT. KITCHEN — NIGHT',pg:.75,su:2}];
+const AVG={pg:3.9,su:9};
+function dDraw(){
+ const row=(s,d)=>`<div class="strip"><span>${s.n}</span><span>${s.s}</span><span>${Math.floor(s.pg)} ${Math.round(s.pg%1*8)?Math.round(s.pg%1*8)+'/8':''} pg</span><span><button class="b" data-mv="${d}:${s.n}" aria-label="Move to other day">⇅</button></span></div>`;
+ $('#dStrips').innerHTML=S1.map(s=>row(s,1)).join('');$('#dStrips2').innerHTML=S2.map(s=>row(s,2)).join('');
+ const pg=S1.reduce((a,s)=>a+s.pg,0),su=S1.reduce((a,s)=>a+s.su,0),r=(pg/AVG.pg+su/AVG.su)/2,lab=r<.85?'Light':r>1.15?'Heavy':'Average';
+ $('#dLoad').innerHTML=`<span class="chip ${lab==='Heavy'?'am':lab==='Light'?'ol':'bk'}">${lab}</span> <span class="mini">${pg.toFixed(2).replace(/\.?0+$/,'')} pg · ${su} setups vs avg ${AVG.pg} pg · ${AVG.su} setups</span>`;
+ $('#hzList').innerHTML=HZ.map(([k,l])=>`<span class="hz ${hzOn.has(k)?'on':''}" data-hz="${k}">${l}</span>`).join('');
+ const sp=HZ.filter(h=>hzOn.has(h[0])&&h[2]);
+ $('#hzSpec').innerHTML=sp.length?`<div class="mini" style="margin-top:4px">Needs</div>${sp.map(h=>`<div class="row" style="margin:4px 0"><b>${h[2]}</b><input type="text" placeholder="Name" style="width:140px"></div>`).join('')}`:'';
+ const lines=HZ.filter(h=>hzOn.has(h[0])).map(h=>`Sc 7 · ${h[1]}${h[2]?' · '+h[2]+' on set':''}`);
+ $('#hzNote').innerHTML=`<div><b>Safety officer:</b> ${$('#dOff').value}</div>${lines.map(l=>`<div>• ${l}</div>`).join('')||'<div>• No scene hazards today</div>'}`;
+}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hz]');if(h){const k=h.dataset.hz;hzOn.has(k)?hzOn.delete(k):hzOn.add(k);dDraw()}
+ const m=e.target.closest('[data-mv]');if(m){const[d,n]=m.dataset.mv.split(':');const from=d==='1'?S1:S2,to=d==='1'?S2:S1,i=from.findIndex(s=>s.n===n);to.push(from.splice(i,1)[0]);dDraw()}});
+$('#dOff').onchange=dDraw;dDraw();
+
+/* ================= 8 CASTING ================= */
+const CA=[{n:'Ruth Abara',u:'SAG-AFTRA Member',cb:2,mem:0,w:0,st:'Callback'},{n:'Dolores Vance',u:'Non-Union',cb:1,mem:0,w:0,st:'Callback'},{n:'Mae Hollis',u:'SAG-AFTRA Member',cb:1,mem:1,w:0,st:'Callback'},{n:'Ines Paredes',u:'Non-Union',cb:0,mem:0,w:0,st:'Auditioned'}];
+const CAST=['Auditioned','Callback','Offer out','Cast','Notified'];
+function caDraw(){
+ const cast=CA.some(c=>c.st==='Cast');$('#caNot').disabled=!cast||!CA.some(c=>c.st!=='Cast'&&c.st!=='Notified');
+ $('#caT tbody').innerHTML=CA.map((c,i)=>{const sag=c.u==='SAG-AFTRA Member';return `<tr><td><b>${c.n}</b></td><td>${c.u}</td><td><div class="row" style="margin:0"><button class="b" data-cb="${i}:-1" aria-label="One fewer callback" ${c.cb?'':'disabled'}>−</button><b style="min-width:18px;text-align:center">${c.cb}</b><button class="b" data-cb="${i}:1" aria-label="One more callback">+</button></div></td><td>${sag?`<label class="tick"><input type="checkbox" data-cm="${i}:mem" ${c.mem?'checked':''}>Memorize</label> <label class="tick"><input type="checkbox" data-cm="${i}:w" ${c.w?'checked':''}>Waited 1 hr+</label>`:''}</td><td><select data-cs="${i}">${CAST.map(s=>`<option ${s===c.st?'selected':''}>${s}</option>`).join('')}</select></td></tr>`}).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(b&&!b.disabled){const[i,d]=b.dataset.cb.split(':');CA[i].cb=Math.max(0,CA[i].cb+ +d);caDraw()}});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-cs]');if(s){CA[s.dataset.cs].st=s.value;caDraw()}const m=e.target.closest('[data-cm]');if(m){const[i,k]=m.dataset.cm.split(':');CA[i][k]=m.checked?1:0}});
+$('#caNot').onclick=()=>{CA.forEach(c=>{if(c.st!=='Cast')c.st='Notified'});caDraw()};caDraw();
+
+/* ================= 9 SMALL FIELDS ================= */
+const locDraw=()=>$('#locSig').classList.toggle('hide',$('#locOwn').checked);$('#locOwn').onchange=locDraw;locDraw();
+
+/* ================= 10 FORMS ================= */
+let CATS=[{n:'Releases',open:1,f:['Talent release','Location release','Minor release','Materials release']},{n:'Crew paperwork',open:1,f:['Crew Deal Memo','Confidentiality Agreement','W-9 (upload)']},{n:'NYU',open:0,f:['NYU Production Book cover','NYU Safety Plan']},{n:'Unfiled',open:1,f:[]}];
+let fmSel=new Set(),packs=[],drag=null;
+function fmDraw(){
+ $('#fmCats').innerHTML=CATS.map((c,ci)=>`<div class="sec ${c.open?'':'shut'}" data-cat="${ci}"><h3 data-catt="${ci}">${c.n}<span class="sp"><span class="chip">${c.f.length}</span></span></h3><div class="in" style="padding:0">${c.f.length?c.f.map(f=>`<div class="fm" draggable="true" data-fm="${f}"><input type="checkbox" data-fs="${f}" ${fmSel.has(f)?'checked':''} aria-label="Select ${f}"><span class="nm">${f}${packs.some(p=>p.n===f)?' <span class="chip bk">Packet</span>':''}</span><span class="mini">${/upload/.test(f)?'Uploaded':packs.some(p=>p.n===f)?packs.find(p=>p.n===f).parts.length+' forms':/Release|release/.test(f)?'Built-in':'Written'}</span><span class="mini">⠿ drag</span></div>`).join(''):'<div class="fm" style="grid-template-columns:1fr"><span class="mini">Drop forms here</span></div>'}</div></div>`).join('');
+ $('#fmComb').disabled=fmSel.size<2;$('#fmComb').textContent=fmSel.size>=2?`Combine ${fmSel.size}`:'Combine';
+}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-fs]');if(s){s.checked?fmSel.add(s.dataset.fs):fmSel.delete(s.dataset.fs);fmDraw()}});
+document.addEventListener('click',e=>{const h=e.target.closest('[data-catt]');if(h){const c=CATS[h.dataset.catt];c.open=c.open?0:1;setTimeout(fmDraw)}});
+document.addEventListener('dragstart',e=>{const f=e.target.closest&&e.target.closest('[data-fm]');if(f){drag=f.dataset.fm;e.dataTransfer.setData('text/plain',drag)}});
+document.addEventListener('dragover',e=>{if(drag&&e.target.closest&&e.target.closest('[data-cat]'))e.preventDefault()});
+document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('[data-cat]');if(drag&&c){e.preventDefault();moveForm(drag,+c.dataset.cat)}drag=null});
+function moveForm(f,ci){CATS.forEach(c=>c.f=c.f.filter(x=>x!==f));CATS[ci].f.push(f);CATS[ci].open=1;fmDraw()}
+$('#fmCat').onclick=()=>{CATS.splice(CATS.length-1,0,{n:'New category',open:1,f:[]});fmDraw()};
+$('#fmComb').onclick=()=>{const parts=[...fmSel];$('#fmPack').innerHTML=`<div class="sec"><h3>New packet</h3><div class="in"><div class="row"><label class="f"><span>Name</span><input type="text" id="pkN" value="Day 1 Talent Packet" style="width:240px"></label><label class="f"><span>Category</span><select id="pkC">${CATS.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('')}</select></label></div>
+ <div id="pkL" style="margin:10px 0">${parts.map((p,i)=>`<div class="row" style="margin:3px 0"><b style="width:22px">${i+1}</b><span style="flex:1;font-weight:700">${p}</span></div>`).join('')}</div><button class="b or" id="pkSave">Save packet</button> <button class="b" id="pkX">Cancel</button></div></div>`};
+document.addEventListener('click',e=>{if(e.target.id==='pkSave'){const n=$('#pkN').value||'Packet';packs.push({n,parts:[...fmSel]});CATS[+$('#pkC').value].f.push(n);fmSel.clear();$('#fmPack').innerHTML='';fmDraw()}if(e.target.id==='pkX'){$('#fmPack').innerHTML=''}});
+const DAYS=[{d:'Day 1 · Fri, Mar 12',auto:[['Talent release',3],['Location release',1]],add:[]},{d:'Day 2 · Sat, Mar 13',auto:[['Talent release',2],['Minor release',1]],add:[]},{d:'Day 3 · Sun, Mar 14',auto:[['Talent release',2]],add:[]}];
+const ALLF=()=>CATS.flatMap(c=>c.f);
+function bringDraw(){$('#fmDays').innerHTML=DAYS.map((d,di)=>`<div class="sec"><h3>${d.d}<span class="sp"><span class="chip">${d.auto.reduce((a,x)=>a+x[1],0)+d.add.reduce((a,x)=>a+x[1],0)} copies</span></span></h3><div class="in">
+ ${d.auto.map(a=>`<div class="row" style="margin:4px 0"><b style="flex:1">${a[0]}</b><span class="chip">From releases</span><b style="width:60px;text-align:right">× ${a[1]}</b></div>`).join('')}
+ ${d.add.map((a,ai)=>`<div class="row" style="margin:4px 0"><b style="flex:1">${a[0]}</b><span class="chip bk">Added</span><button class="b" data-bc="${di}:${ai}:-1" aria-label="Fewer copies">−</button><b style="width:24px;text-align:center">${a[1]}</b><button class="b" data-bc="${di}:${ai}:1" aria-label="More copies">+</button><button class="b" data-br="${di}:${ai}" aria-label="Remove">✕</button></div>`).join('')}
+ <div class="row" style="margin-top:8px"><select data-ba="${di}"><option value="">+ Add form</option>${ALLF().map(f=>`<option>${f}</option>`).join('')}</select></div></div></div>`).join('')}
+document.addEventListener('change',e=>{const a=e.target.closest('[data-ba]');if(a&&a.value){DAYS[a.dataset.ba].add.push([a.value,1]);bringDraw()}});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-bc]');if(c){const[d,a,n]=c.dataset.bc.split(':');const r=DAYS[d].add[a];r[1]=Math.max(1,r[1]+ +n);bringDraw()}
+ const r=e.target.closest('[data-br]');if(r){const[d,a]=r.dataset.br.split(':');DAYS[d].add.splice(a,1);bringDraw()}
+ if(e.target.closest('[data-t="bring"]'))bringDraw()});
+fmDraw();bringDraw();
+
+/* ================= 11 FORM EDITOR ================= */
+const ed=$('#ed');let savedRange=null;
+const keep=()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))savedRange=s.getRangeAt(0).cloneRange()};
+document.addEventListener('selectionchange',()=>{keep();tbState()});
+function restore(){if(!savedRange){const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);savedRange=r}const s=getSelection();s.removeAllRanges();s.addRange(savedRange)}
+function tbState(){$$('#edTb [data-c]').forEach(b=>{let on=false;try{on=document.queryCommandState(b.dataset.c)}catch(e){}b.classList.toggle('on',on&&ed.contains(getSelection().anchorNode))})}
+$('#edTb').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#edTb').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){restore();document.execCommand(b.dataset.c);keep();tbState()}
+ const i=e.target.closest('[data-ins]');if(i){restore();const lab={sig:'Signature',ini:'Initials',dt:'Date'}[i.dataset.ins];document.execCommand('insertHTML',false,`<span class="sigb ${i.dataset.ins}" contenteditable="false">${lab}</span>&nbsp;`);keep();sigDraw()}});
+$('#edFont').onchange=e=>{const v=e.target.value;if(!v)return;restore();const s=getSelection();if(!s.isCollapsed){const r=s.getRangeAt(0),sp=document.createElement('span');sp.className=v==='g'?'g':'';sp.style.fontFamily=v==='g'?'"EB Garamond",serif':'Lato,sans-serif';try{r.surroundContents(sp)}catch(err){sp.appendChild(r.extractContents());r.insertNode(sp)}}e.target.value='';keep()};
+function sigDraw(){const n=$$('#ed .sigb');$('#stSigs').innerHTML=n.map(s=>`<span style="display:inline-block;border-bottom:1.5px solid #111;width:${s.classList.contains('ini')?30:s.classList.contains('dt')?50:90}px;margin:10px 10px 0 0;font:900 6px Lato,sans-serif;padding-top:8px">${s.textContent.toUpperCase()}</span>`).join('')}
+ed.addEventListener('input',sigDraw);
+let stC='tr';
+function stDraw(){const m=$('#stMode').value;$('#stCornerRow').classList.toggle('hide',!(m==='closed'||m==='open'));
+ $$('#stCorner span').forEach(s=>s.classList.toggle('on',s.dataset.c===stC));
+ $$('#stPrev .stx').forEach(x=>x.remove());const p=$('#stPrev');
+ if(m==='closed'||m==='open'){const i=document.createElement('img');i.className='stx';i.src=m==='open'?'seal-open.png':'seal-closed.png';i.alt='';i.style.cssText=`position:absolute;width:15%;${stC[0]==='t'?'top:3%':'bottom:3%'};${stC[1]==='l'?'left:3%':'right:3%'}`;p.appendChild(i)}
+ if(m==='pages'){const i=document.createElement('img');i.className='stx';i.src='seal-closed.png';i.alt='';i.style.cssText='position:absolute;width:70%;left:15%;top:22%;opacity:.12';p.appendChild(i)}
+ if(m==='name'){const d=document.createElement('span');d.className='stx cfmark';d.textContent='Clementine Films';p.appendChild(d)}}
+$('#stMode').onchange=stDraw;$('#stCorner').onclick=e=>{const s=e.target.closest('[data-c]');if(s){stC=s.dataset.c;stDraw()}};stDraw();sigDraw();
+
+/* ---------- start ---------- */
+go((location.hash||'#s1').slice(1)&&document.getElementById((location.hash||'#s1').slice(1))?(location.hash||'#s1').slice(1):'s1');
+</script>
+</body></html>
