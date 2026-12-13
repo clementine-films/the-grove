@@ -391,7 +391,9 @@ details.col>summary .c{font:900 12px Lato}
 <ol><li>v3: tiles. One tile per area that changes, each drawn by the kind of measure (a light window, a load gauge, travel against crew call, money carved from a tier, paperwork chips, story weight). The circle is the edit that caused it. Problems sort first with a red border. Click a tile for its one sentence.</li>
 <li>Untick edit 2 and the travel bar runs past crew call; untick 3 and Circuit A overfills. Switch to B to see the light block fall outside any window, and to C for waiting.</li>
 <li>Apply sends every edit to its tool at once (Board, Locations, Lighting Plan, Travel), and the budget change is accepted straight away. OK?</li>
-<li>New: <b>Save as ready plan</b> names the stack and parks it on Status without applying it, so it's one click when the risk turns real. Options close sits under the decide-by here too.</li></ol></div>
+<li>New: <b>Save as ready plan</b> names the stack and parks it on Status without applying it, so it's one click when the risk turns real. Options close sits under the decide-by here too.</li>
+<li>New: <b>D · Re-stage at Bergen St's window</b>, a change to the scene itself. Sc 4's Essential is east light before 9:30 AM, not a kitchen, and Lena agreed ahead that it can play at any east-facing window, so it's solid black. The check line reads it against the must-land line and the requirements: every Essential met, one Preferred missed (a kitchen). Untick edit 2 to see the unwritten line as a problem.</li>
+<li>The recommendation moved from Halsey St to D: structural moves come before money, and D costs $0 with nothing new to sign. Right?</li></ol></div>
 <div class="app">
 <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct" data-live>4</span></button></span></div>
 <div class="body"><div class="side" data-side="squeeze"></div>
@@ -401,7 +403,7 @@ details.col>summary .c{font:900 12px Lato}
 <div class="tags"><span class="tk knot">Trade-off</span><span class="own" data-own="mine">Mine</span><span>Sc 4 · Kitchen <span class="pip" data-w="5"></span></span><span class="kd k-protect"><i></i>Protect · the kitchen's morning light</span></div></div>
 <div class="fz"><b>Decide by</b><span class="big">Thu, Mar 11 · 12:00 PM</span><div class="bar"><i style="width:84%"></i></div><b style="margin-top:4px">21 hr left · Day 3 Sun, Mar 14</b><div class="xtr" data-ex="loc"></div></div></div>
 <div class="applied" id="applied">Applied · Board, Locations, Lighting Plan and Travel updated · Budget +$95 accepted · logged Wed, Mar 10</div>
-<div class="optb" id="locopt"><a class="on" data-o="a">A · Halsey St apartment<small>Scouted second choice</small></a><a data-o="b">B · Re-dress Day 1's kitchen<small>Moves sc 4 to Day 1</small></a><a data-o="c">C · Keep looking<small>Cutoff Thu 12:00 PM</small></a></div>
+<div class="optb" id="locopt"><a class="on" data-o="a">A · Halsey St apartment<small>Scouted second choice</small></a><a data-o="b">B · Re-dress Day 1's kitchen<small>Moves sc 4 to Day 1</small></a><a data-o="c">C · Keep looking<small>Cutoff Thu 12:00 PM</small></a><a data-o="d">D · Re-stage at Bergen St’s window<small><span class="scg">Change the scene · agreed ahead</span><span class="rl">Recommended</span></small></a></div>
 <div class="ws"><div class="stk"><h4>Stacked edits · Option A</h4><div id="stack"></div>
 <div class="ft"><button class="b or" id="apply">Apply 3 edits</button><button class="b" id="clear">Clear</button><button class="b" id="saveplan" style="margin-left:auto">Save as ready plan</button></div><div class="spf" id="spf"></div></div>
 <div class="bfa" id="bfa"></div></div>
@@ -446,7 +448,9 @@ details.col>summary .c{font:900 12px Lato}
 <li>"3 days · Fixed" sits in the header as a fact, and a fourth day is never offered. Right?</li>
 <li>D is a small-unit pickup, the fallback. It's gray and dashed so it reads as held in reserve, never recommended. Only Pickup-safe shots can go to it: inserts, details, cutaways, wides without actors, POV, MOS singles of one actor, silhouettes. The DP confirms the tag.</li>
 <li>Does a small-unit pickup count against the 3-day Fixed limit, or sit outside it?</li>
-<li>Audit fix: option A now reads "2C dropped or to pickup" (2C is the bus timetable insert). Decide at the bottom updates the Day 2 sheet and logs it. The same call is on the phone's after-wrap screen (13).</li></ol></div>
+<li>Audit fix: option A now reads "2C dropped or to pickup" (2C is the bus timetable insert). Decide at the bottom updates the Day 2 sheet and logs it. The same call is on the phone's after-wrap screen (13).</li>
+<li>New: <b>Change the scene</b> is a standing option type, tried before money. A uses a change Lena agreed ahead (sc 2: the wide only), so it's solid black and needs no ask. B, <b>play 5A + 5B as one moving shot</b>, and C aren't agreed yet: dotted, Ask first · Lena, with her creative cost left blank. Decide stays shut on B or C until her position is in (you can type it after talking to her).</li>
+<li>Each scene change is checked against the scene's must-land lines. Once Lena agrees to B here, it's added to sc 5 in the Brief.</li></ol></div>
 <div class="app">
 <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb mark">Producer Hat <span class="ct">5</span></button></span></div>
 <div class="body"><div class="side" data-side="squeeze"></div>
@@ -612,6 +616,59 @@ details.col>summary .c{font:900 12px Lato}
 .tr4 .E{background:#111;color:#fff}.tr4 .P{border-style:solid}.tr4 .O{border-style:dashed}
 </style>
 
+<style>
+/* scene changes */
+.scg{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:10.5px;line-height:17px;padding:0 7px;background:#111;color:#fff;border:1.5px solid #111;white-space:nowrap}
+.scs{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:10.5px;line-height:17px;padding:0 7px;background:#fff;color:#111;border:2px dotted #111;white-space:nowrap}
+.rw{display:inline-block;font-weight:900;font-size:10.5px;line-height:15px;padding:0 6px;border:1.5px solid #111;border-left-width:5px;background:#fff;color:#111;white-space:nowrap}
+.mlk{font-size:12px;font-weight:700;margin:4px 0}.mlk b{font-weight:900}.mlk.x b{color:var(--red)}
+.o3 .oc.sgd{border:2px dotted #111}
+.o3 .oc .scrow{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.ccb{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-weight:900;font-size:11.5px}
+.ccb input{font:700 12.5px Lato;border:0;border-bottom:2px solid #111;padding:3px 2px;background:#fff}
+.ccb input:focus{outline:2px solid var(--or);outline-offset:2px}
+.optb a .scg,.optb a .scs{margin-top:4px}.optb a.on .scg{background:#fff;color:#111;border-color:#fff}
+.optb a .rl{margin-left:6px}.optb a.on .rl{background:#fff;color:#111}
+.mlb{display:inline-flex;gap:6px;align-items:center;font-size:11.5px;font-weight:900;padding:1px 8px;border:1.5px solid #111}.mlb.x{border-color:var(--red);color:var(--red)}
+.scwh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-weight:900}
+.scwh .lk2{font-size:11.5px}
+.scw3{border:1.5px solid #111}
+.sch3,.scr3{display:grid;grid-template-columns:54px 190px 96px minmax(0,1.1fr) minmax(0,1.2fr);align-items:start}
+.sch3{background:#111;color:#fff;font-weight:900;font-size:11.5px}.sch3>div{padding:6px 10px}
+.scr3{border-top:1px solid var(--ln);cursor:pointer}.scr3>div{padding:9px 10px}
+.scr3:hover{background:#faf6f1}
+.scr3.gap{box-shadow:inset 5px 0 0 var(--amb)}
+.scr3 .mlx{margin:0;padding:0;list-style:none}.scr3 .mlx li{font:500 15.5px/1.3 "EB Garamond",serif;padding:0 0 4px 12px;position:relative}
+.scr3 .mlx li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;background:var(--or)}
+.scr3 .wb{height:8px;background:var(--or);margin-top:5px}
+.chg{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.scx{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;padding:2px 8px}
+.scx b{font-weight:900}
+.scx.ag{background:#111;color:#fff;border:1.5px solid #111}
+.scx.sg{border:2px dotted #111;background:#fff}
+.scx.sg small{font-weight:700;font-size:11px}
+.scx .ok,.scx .no{border:1.5px solid #111;background:#fff;font-weight:900;font-size:11px;padding:0 6px;line-height:16px}
+.scx .ok{background:#111;color:#fff}
+.scx .rw{margin-left:2px}
+.scx.ag .rw{border-color:#fff}
+.scd{display:none;grid-column:1/-1;padding:4px 10px 14px 64px!important;cursor:default}
+.scr3.op .scd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.scd h5{margin:0 0 5px;font:900 11.5px Lato}
+.scd .why3{font:italic 500 16px "EB Garamond",serif}
+.scd ul{margin:0;padding:0;list-style:none}.scd li{padding:3px 0;border-top:1px solid var(--ln);font-size:12px}
+.scd .addc{display:flex;flex-direction:column;gap:6px}
+.scd select,.scd input[type=text]{font:700 12.5px Lato;border:1.5px solid #111;padding:4px 6px;background:#fff}
+.scd label.nw{display:flex;gap:6px;align-items:center;font-weight:700;font-size:12px}
+.scbk{margin-top:18px}
+.cml{margin:6px 0;padding:6px 8px;border-left:3px solid var(--or);font-size:12px}.cml div{margin:2px 0}
+.pno.sgd{border-style:dotted!important;border-width:2px!important}
+.pno em.scA{border:1.5px solid currentColor;font-style:normal;font-weight:900;font-size:10.5px;padding:0 6px;align-self:flex-start}
+.pno em.scS{border:2px dotted currentColor;font-style:normal;font-weight:900;font-size:10.5px;padding:0 6px;align-self:flex-start}
+.pcc{display:flex;flex-direction:column;gap:4px;font-weight:900;font-size:13px;margin:6px 0}.pcc input{font:700 15px Lato;padding:8px;border:1.5px solid currentColor;background:transparent;color:inherit}
+.scbk h3{font-size:22px;margin-bottom:8px}
+@media (max-width:760px){.sch3{display:none}.scr3{grid-template-columns:44px minmax(0,1fr) 80px}.scr3>div:nth-child(4),.scr3>div:nth-child(5){grid-column:2/-1;padding-top:0}.scd{padding-left:10px!important}.scr3.op .scd{grid-template-columns:1fr}}
+</style>
+
 <!-- 8 BRIEF -->
 <section class="scr" id="s-brief">
 <div class="q"><b>Producer's Brief.</b> Four tabs, so it's never one long page.
@@ -619,6 +676,9 @@ details.col>summary .c{font:900 12px Lato}
 <li>Department tags on every card, with filter chips above the columns. Click a card's name to see its requirements in indigo: solid Essential, pale Preferred, dashed Open.</li>
 <li>Requirements tab: every element's requirements in one place, plus days (Day 3 needs light before 9:30 AM). Decisions check options against these, as on the kitchen what-if.</li>
 <li>Scene weights: click a scene to read why.</li>
+<li>New: <b>Must land</b> sits beside each scene's weight, 1 to 3 lines saying what the scene has to do. Click a scene: the Core elements linked to it are listed, and a Core card shows its scenes' must-land lines when you open it.</li>
+<li>New: <b>Changes agreed ahead</b>, marked with Lena at the scoring session. Solid black is agreed. Dotted is one The Grove suggests from facts it has (one actor and no lines → fewer setups or MOS; weight 1–2 → could be cut). Accept or reject each. A weight 4–5 scene with nothing agreed is amber, and it's listed on the Backups tab too. Accept sc 5's one-moving-shot suggestion and watch option B on screen 5 turn solid.</li>
+<li>New: anything that needs new words carries <span class="rw">Rewrite needed · Lena</span>. The Grove can suggest cutting existing lines or action, but never writes new ones.</li>
 <li>The fixed-and-gives tab is the same data as the Cap Solver's money view.</li>
 <li>Audit fix: cards say "N open items" and link to them, not "open catches".</li>
 <li>New: <b>Backups</b> tab, the gap check that runs at each lock (script, location, schedule). Every Protect or Essential item with no second choice is amber; add a second choice or accept going without, with a reason.</li></ol></div>
@@ -628,11 +688,11 @@ details.col>summary .c{font:900 12px Lato}
 <div class="main">
 <div class="ph"><h1>Producer's Brief</h1><span class="sp"><button class="b">Print</button></span></div>
 <div class="tabs" id="btabs"><a class="on" data-t="core">What we protect</a><a data-t="kinds">What's fixed and what gives</a><a data-t="rq">Requirements</a><a data-t="w">Scene weights</a><a data-t="bk">Backups</a></div>
-<div data-p="bk" class="bp" style="display:none"><div id="bkp"></div></div>
+<div data-p="bk" class="bp" style="display:none"><div id="bkp"></div><div class="scbk" id="scbk"></div></div>
 <div data-p="core" class="bp"><div class="dchips" id="dchips"></div><div class="tc" id="tc"></div></div>
 <div data-p="rq" class="bp" style="display:none"><div class="rqt" id="rqt"></div></div>
 <div data-p="kinds" class="bp" style="display:none"><div class="kinds" id="kinds"></div></div>
-<div data-p="w" class="bp" style="display:none"><div class="scw" id="scw"></div>
+<div data-p="w" class="bp" style="display:none"><div class="scwh" id="scwh"></div><div class="scw3" id="scw"></div>
 <h2 style="margin:18px 0 8px;font-size:22px">Role traits · The Gardener</h2>
 <div><span class="req E">Older woman · Essential</span><span class="req E">Spanish-speaking · Essential</span><span class="req P">Age 60–70 · Preferred</span><span class="req P">Knows plants by touch · Preferred</span><span class="req O">Height · Open</span></div></div>
 </div></div></div></section>
@@ -882,7 +942,7 @@ ul.tm{margin:0;padding:6px 0 0 16px}ul.tm li{margin:2px 0}
 .pno.on{background:#fff;color:#111;box-shadow:inset 6px 0 0 var(--or)}.pno.on em.r{background:#111;color:#fff}
 .pno.fb{border-style:dashed;background:#2a2a2a}.pno.fb.on{background:#ececec;color:#111}
 .pno:disabled{cursor:default}
-.pgo{width:100%;margin-top:12px;padding:14px;background:var(--or);color:#fff;border:0;font:900 15px Lato}.pgo:disabled{background:#fff;color:#111}
+.pgo{width:100%;margin-top:12px;padding:14px;background:var(--or);color:#fff;border:0;font:900 15px Lato}.pgo:disabled{background:#fff;color:#111}.pgo.wt{background:transparent;color:#fff;border:2px dashed #fff}
 
 .fl2 input[type=radio],.fl2 input[type=checkbox]{width:auto;padding:0}
 .dbfz>span{font:600 17px "EB Garamond",serif}.dbfz .pex span{font:700 11px Lato}
@@ -985,8 +1045,8 @@ const logIt=(d,ch,why,own,who,extra)=>{S.log.unshift(Object.assign({id:'n'+(++S.
 const D=[
 {id:'gardener',t:'Who plays the Gardener',k:'knot',own:'joint',ow:'Joint · Lena (director)',by:'Thu, Mar 11 · 6:00 PM',h:27,lead:72,ev:3,evl:'Sat · first work day',dx:1.75,lanes:['story','bud','ppl','sent','due'],w:4,rec:'Go with Maya R. · cover $320 from Gives first and shared rides',st:'Money to confirm',href:'#gardener',
  ex:[{x:.75,o:'C',t:'Wed 6:00 PM',w:'Re-post the breakdown'},{x:1.5,o:'B',t:'Thu 12:00 PM',w:'Self-tapes due'},{x:1.75,o:'A',t:'Thu 6:00 PM',w:'Maya’s hold expires'}]},
-{id:'loc',t:'The kitchen location fell through',k:'knot',own:'mine',ow:'Mine',by:'Thu, Mar 11 · 12:00 PM',h:21,lead:96,ev:4,evl:'Sun · Day 3',dx:1.5,lanes:['story','sch','bud','sent','ppl','due'],w:5,rec:'Halsey St apartment, with the Crew Meet moved and fixtures spread',href:'#loc',
- ex:[{x:.5,o:'C',t:'Wed 12:00 PM',w:'Insurance needs 24 hr',gone:1},{x:.875,o:'B',t:'Wed 9:00 PM',w:'Day 1 props run for the re-dress'},{x:1.5,o:'A',t:'Thu 12:00 PM',w:'Halsey St hold expires'}]},
+{id:'loc',t:'The kitchen location fell through',k:'knot',own:'mine',ow:'Mine',by:'Thu, Mar 11 · 12:00 PM',h:21,lead:96,ev:4,evl:'Sun · Day 3',dx:1.5,lanes:['story','sch','bud','sent','ppl','due'],w:5,rec:'Re-stage sc 4 at Bergen St’s east window · agreed ahead · $0',href:'#loc',
+ ex:[{x:.5,o:'C',t:'Wed 12:00 PM',w:'Insurance needs 24 hr',gone:1},{x:.875,o:'B',t:'Wed 9:00 PM',w:'Day 1 props run for the re-dress'},{x:1.42,o:'D',t:'Thu 10:00 AM',w:'Lena’s rewritten line for the Day 3 sheet'},{x:1.5,o:'A',t:'Thu 12:00 PM',w:'Halsey St hold expires'}]},
 {id:'gate',t:'The mirror practical raises the NYU level',k:'gate',own:'joint',ow:'Joint · Lena (director)',by:'Thu, Mar 11 · 5:00 PM',h:26,lead:72,ev:2,evl:'Fri · gear checkout',dx:1.7,lanes:['story','due'],w:3,rec:'Battery bulb strip behind the mirror · stays Level 2',href:'#gate',
  ex:[{x:1.7,o:'B',t:'Thu 5:00 PM',w:'DP needs the Lighting Plan'},{x:1.79,o:'A',t:'Thu 7:00 PM',w:'Buy for Fri pickup'}]},
 {id:'shots',t:'Shot list is five days late',k:'knot',own:'theirs',ow:'Theirs · Lena (director)',by:'Today · 6:00 PM',h:5,lead:120,ev:2,evl:'Fri · checkout',dx:0.75,lanes:['sch','due'],w:0,rec:'Ask Lena for Day 1 shots first; Day 2 and 3 by Fri',kids:['Lighting Plan for Day 1 can\'t start','Send to Equipment is waiting','Sequencer Day 2 has no order','Drop-in gear form due Thu']},
@@ -1068,7 +1128,7 @@ const TITLE={gardener:'Who plays the Gardener',loc:'The kitchen location fell th
 const drawDS=id=>$$(`.dstate[data-ds="${id}"]`).forEach(el=>{const v=S.decided[id];el.innerHTML=v?`<div class="dsb"><span>✓ Decided · option ${v} · logged</span><a href="#log">Decision log ›</a><button class="b reo" data-id="${id}">Reopen</button></div>`:'';
 el.querySelectorAll('.reo').forEach(b=>b.addEventListener('click',()=>reopen(b.dataset.id)))});
 const reopen=id=>{if(!S.decided[id])return;delete S.decided[id];if(id==='loc'){Object.keys(applied).forEach(k=>applied[k]=0)}logIt(TITLE[id]||id,'Reopened','',D.find(d=>d.id===id)?.own||'mine');redrawAll()};
-const redrawAll=()=>{drawDecide();drawCV();drawSV();drawSVresp();drawLoc();drawGate();drawD1();drawDS('gardener');drawDS('gate');drawDS('loc');drawXtr();drawSnd();drawRisks();drawPlans();drawBK();drawLog();drawDB();drawPrint();drawRsv();drawPhone()};
+const redrawAll=()=>{drawDecide();drawCV();drawSV();drawSVresp();drawLoc();drawGate();drawD1();drawDS('gardener');drawDS('gate');drawDS('loc');drawXtr();drawSnd();drawRisks();drawPlans();drawBK();drawLog();drawDB();drawPrint();drawRsv();drawPhone();if(typeof drawSCW==='function')drawSCW()};
 // send to the director
 const drawSnd=()=>$$('.snd').forEach(el=>{const id=el.dataset.d,d=D.find(x=>x.id===id),st=S.sent[id];
 el.innerHTML=`<div class="sndr"><button class="b snb">${st?'Sent to Lena · '+st+' · Resend':'Send to Lena'}</button><span>${st?'Waiting on her position. You can still fill her side yourself.':'Joint decision · shares it with Lena with its decide-by.'}</span><a class="b" href="#dbrief">Decision Brief</a></div>${el.dataset.o?`<div class="sndp"><p><b>Lena gets a link to this decision.</b> She sees the options, what each costs and protects, and decide by <b>${d.by}</b>. She can add her position and the creative cost; it lands on the shared view.</p><label class="fl2"><b>Note to Lena</b><input type="text" value="Need your call on this by ${d.by.split(' · ')[0]}."></label><div class="snb2"><button class="b bk sgo2">Send</button><button class="b scx2">Cancel</button></div></div>`:''}`;
@@ -1131,7 +1191,7 @@ money:(tot,cut,tier,wi)=>`<div class="dm"><i style="width:${(tot-cut)/tot*100}%"
 chips:L=>`<div class="dch">${L.map(([t,st])=>`<span class="dc2 ${st}">${t}</span>`).join('')}</div>`,
 pips:(n,w)=>`<div class="dpp"><b>${n}</b> ${pips(w)}</div>`};
 const LOCO={a:{edits:[{t:'Swap sc 4 to Halsey St apartment',s:'Locations · Board'},{t:'Move the Day 3 Crew Meet to Halsey St',s:'Travel · call sheet'},{t:'Spread kitchen fixtures across both circuits',s:'Lighting Plan'}],
-req:[['E','East-facing window',1],['E','Room for camera + 4',1],['P','Third floor or lower',0]],
+req:[['E','East-facing window',1],['E','Light before 9:30 AM',1],['E','Room for camera + 4',1],['P','A kitchen',1],['P','Third floor or lower',0]],ml:1,ap:'Applied · Board, Locations, Lighting Plan and Travel updated · Budget +$95 accepted · logged Wed, Mar 10',why:'Keeps sc 4\u2019s morning light; +$95 from Flex.',
 tiles:([a,b,c])=>[
 {l:'story',w:'Sc 4 · Kitchen',e:a?[1]:[],bad:!a,d:DRAW.pips('Sc 4',5)+(a?DRAW.win([460,550],[465,545],1):DRAW.win(null,[465,545])),cap:a?'Light 7:40–9:10 AM · block fits':'No kitchen',more:a?'Halsey St’s east window gives usable light 7:40–9:10 AM. Sc 4 is blocked 7:45–9:05 AM.':'Greenpoint fell through. Sc 4 has no location.'},
 a&&{l:'bud',w:'Uncommitted money',e:[1],d:DRAW.money(410,95,'Flex',1),cap:'+$95 location fee',more:'Halsey St’s fee comes from Flex. No Protect line touched.'},
@@ -1139,47 +1199,97 @@ a&&{l:'bud',w:'Uncommitted money',e:[1],d:DRAW.money(410,95,'Flex',1),cap:'+$95 
 a&&{l:'ppl',w:'Crew Meet → set',e:b?[2]:[1],bad:!b,d:DRAW.dur(b?5:35,20,'Travel vs time before call',1),cap:b?'5 min walk':'15 min late for crew call',more:b?'Crew Meet moves to the Halsey St corner. Car 2 leaves 6:10 AM.':'From Bergen St it’s 35 min to Halsey St, with only 20 min before crew call.'},
 a&&{l:'sch',w:'Kitchen power',e:c?[3]:[1],bad:!c,d:DRAW.gauge(c?1050:2100,1800,'Circuit A',1)+DRAW.gauge(c?1050:0,1800,'Circuit B',1),cap:c?'1,050 W + 1,050 W':'2,100 W on one 15 A circuit',more:c?'Fixtures split across both kitchen circuits, each under 1,800 W.':'All kitchen fixtures sit on one 15 A circuit (about 1,800 W).'}].filter(Boolean)},
 b:{edits:[{t:'Move sc 4 to Day 1, Bergen St apartment',s:'Board · Sequencer'},{t:'Re-dress the Bergen St kitchen at lunch',s:'Needs · +40 min'},{t:'Trim sc 6 to one setup',s:'Sequencer · Ask first: Lena'}],
-req:[['E','East-facing window',0],['E','Room for camera + 4',1],['P','Third floor or lower',1]],
+req:[['E','East-facing window',0],['E','Light before 9:30 AM',0],['E','Room for camera + 4',1],['P','A kitchen',1],['P','Third floor or lower',1]],ml:0,ap:'Applied · Board, Sequencer and Needs updated · Day 1 call sheet re-sent · Budget +$30 accepted · logged Wed, Mar 10',why:'Loses the morning light; +$30 from Gives first.',
 tiles:([a,b,c])=>{const h=10.5+(a?1:0)+(b?.7:0)-(c?.6:0);return [
 {l:'story',w:'Sc 4 · Kitchen',e:a?[1]:[],bad:1,d:DRAW.pips('Sc 4',5)+DRAW.win(null,[465,545],a),cap:a?'North window · no morning light':'No kitchen',more:a?'Bergen St’s kitchen faces north. The scene’s Essential light is lost.':'Greenpoint fell through.'},
 (a||b||c)&&{l:'sch',w:'Day 1 length',e:[a&&1,b&&2,c&&3].filter(Boolean),bad:h>12,d:DRAW.gauge(h,12,'Day 1 hours',1),cap:h.toFixed(1)+' hr'+(h>12?' · over 12':''),more:'Day 1 runs '+h.toFixed(1)+' hr against the 12-hour day.'},
 a&&{l:'sent',w:'Paperwork',e:[1],d:DRAW.chips([['Day 1 call sheet · re-send 14','done']]),cap:'Re-send 1 sheet',more:'The Day 1 call sheet went out Tue to 14 people.'},
 b&&{l:'bud',w:'Uncommitted money',e:[2],d:DRAW.money(410,30,'Gives first',1),cap:'+$30 set dressing',more:'Re-dress comes from Gives first.'}].filter(Boolean)}},
 c:{edits:[{t:'Ask Halsey St to hold until Thu 12:00 PM',s:'Hold expires then'},{t:'Re-post the location call',s:'Scouting'},{t:'Keep the Day 3 call sheet unsent',s:'Call sheet'}],
-req:[],
+req:[],ap:'Applied · Halsey St asked to hold · location call re-posted · Day 3 call sheet held · logged Wed, Mar 10',why:'Waiting until the cutoff.',
 tiles:([a,b,c])=>[
 {l:'story',w:'Sc 4 · Kitchen',e:[],bad:1,d:DRAW.pips('Sc 4',5)+DRAW.win(null,[465,545]),cap:'Still no kitchen',more:'Waiting leaves sc 4 without a location until the cutoff.'},
 {l:'due',w:'Insurance certificate',e:[],bad:1,d:DRAW.dur(24,21,'Lead time vs time left',0),cap:'Needs 24 hr · 21 hr left',more:'The certificate takes 24 hr; the cutoff is 21 hr away.'},
 a&&{l:'ppl',w:'Halsey St',e:[1],d:DRAW.chips([['Hold · until Thu 12:00 PM','todo']]),cap:'Hold expires Thu 12:00 PM',more:'Asking a location to hold is a move with its own expiry.'},
-c&&{l:'sent',w:'Paperwork',e:[3],d:DRAW.chips([['Day 3 call sheet · held','todo']]),cap:'Held until a location is set',more:''}].filter(Boolean)}};
-let lo='a';const lon={a:[1,1,1],b:[1,1,0],c:[1,0,1]},applied={};
+c&&{l:'sent',w:'Paperwork',e:[3],d:DRAW.chips([['Day 3 call sheet · held','todo']]),cap:'Held until a location is set',more:''}].filter(Boolean)},
+d:{sc:1,edits:[{t:'Re-stage sc 4 at the Bergen St living-room window',s:'Change the scene · agreed ahead with Lena, Feb 26'},{t:'Rewrite one action line · “She fills the kettle at the sink”',s:'Rewrite needed · Lena · goes to Script Desk as a suggested revision'},{t:'Move the kitchen dressing to the living room',s:'Needs · Lighting Plan'}],
+req:[['E','East-facing window',1],['E','Light before 9:30 AM',1],['E','Room for camera + 4',1],['P','A kitchen',0],['P','Third floor or lower',1]],ml:1,ap:'Applied · Board, Needs and Lighting Plan updated · a note on sc 4 in the Sequencer, Sides and Day 3 call sheet · suggested revision waiting for Lena in Script Desk · logged Wed, Mar 10',why:'Agreed ahead with Lena. Keeps the morning light, $0, nothing new to sign.',
+tiles:([a,b,c])=>[
+{l:'story',w:'Sc 4 · Living room',e:a?[1]:[],bad:!a,d:DRAW.pips('Sc 4',5)+(a?DRAW.win([450,560],[465,545],1):DRAW.win(null,[465,545])),cap:a?'Light 7:30–9:20 AM · block fits':'No kitchen',more:a?'Bergen St’s living-room window faces east. Sc 4 is blocked 7:45–9:05 AM. Ines still sees the morning light and decides to stay.':'Greenpoint fell through. Sc 4 has no location.'},
+a&&{l:'story',w:'Script',e:b?[2]:[1],bad:!b,d:DRAW.chips(b?[['Action line · Lena rewrites','todo'],['Suggested revision · Script Desk','todo']]:[['“She fills the kettle at the sink”','block']]),cap:b?'Rewrite needed · Lena · by Thu 10:00 AM':'One action line names the sink',more:b?'Lena writes the new line. It reaches the script only when she accepts the revision in Script Desk; Sides and the call sheet get a note now.':'The living room has no sink. The line needs new words, and only Lena writes those.'},
+a&&{l:'bud',w:'Uncommitted money',e:[1],d:DRAW.money(410,0,'',1),cap:'$0',more:'Bergen St is already booked for Sun. No new fee.'},
+{l:'sent',w:'Paperwork',e:a?[1]:[],bad:!a,d:DRAW.chips(a?[['Greenpoint agreement','void'],['Insurance · Bergen St','done'],['Day 3 call sheet','todo']]:[['Greenpoint agreement','void'],['Insurance certificate','block']]),cap:a?'Nothing new to sign · 1 sheet to update':'Certificate has no address',more:a?'Bergen St is already on the insurance certificate. The Day 3 call sheet gets the new set.':'The insurance certificate can’t be issued without a location.'},
+a&&{l:'ppl',w:'Crew Meet → set',e:[1],d:DRAW.dur(2,20,'Travel vs time before call',1),cap:'Already there',more:'The Day 3 Crew Meet is at Bergen St.'},
+a&&{l:'sch',w:'Set dressing',e:c?[3]:[1],bad:!c,d:c?DRAW.move('Kitchen dressing','Living room · sill'):DRAW.chips([['Dressing list · kitchen','block']]),cap:c?'Kettle, cups and plant to the sill':'Dressing list still says kitchen',more:c?'Needs moves the kitchen dressing to the living-room window; the Lighting Plan moves the fixture.':'The dressing list and Lighting Plan still point at a kitchen.'}].filter(Boolean)}};
+let lo='a';const lon={a:[1,1,1],b:[1,1,0],c:[1,0,1],d:[1,1,1]},applied={};
 const drawLoc=()=>{const O=LOCO[lo],on=lon[lo].map(Boolean);
 $('#stack').innerHTML=O.edits.map((e,i)=>`<div class="si${on[i]?' on':''}" data-i="${i}"><span class="num">${i+1}</span><span><b>${e.t}</b><small>${e.s}</small></span></div>`).join('');
 $$('#stack .si').forEach(e=>e.addEventListener('click',()=>{if(applied[lo])return;lon[lo][+e.dataset.i]=lon[lo][+e.dataset.i]?0:1;drawLoc()}));
-const n=on.filter(Boolean).length;$('#apply').textContent=applied[lo]?'Applied':n?'Apply '+n+' edit'+(n>1?'s':''):'Nothing to apply';$('#apply').disabled=!n||applied[lo];$('#applied').classList.toggle('on',!!applied[lo]);
+const n=on.filter(Boolean).length;$('#applied').textContent=O.ap;$('#apply').textContent=applied[lo]?'Applied':n?'Apply '+n+' edit'+(n>1?'s':''):'Nothing to apply';$('#apply').disabled=!n||applied[lo];$('#applied').classList.toggle('on',!!applied[lo]);
 const TL=O.tiles(on).sort((x,y)=>(y.bad?1:0)-(x.bad?1:0)),bad=TL.filter(t=>t.bad).length;
-$('#bfa').innerHTML=`<div class="tbar"><span class="tcount${bad?' bad':''}">${bad?bad+' problem'+(bad>1?'s':''):'No problems'}</span><span>${n} edit${n===1?'':'s'}</span>${O.req.length?`<span class="treq">${O.req.map(([k,t,m])=>`<span class="req ${k}">${m?'✓':'✕'} ${t}</span>`).join('')}</span>`:''}</div><div class="tiles">`+
+$('#bfa').innerHTML=`<div class="tbar"><span class="tcount${bad?' bad':''}">${bad?bad+' problem'+(bad>1?'s':''):'No problems'}</span><span>${n} edit${n===1?'':'s'}</span>${O.ml!==undefined?`<span class="mlb${O.ml?'':' x'}">${O.ml?'✓':'✕'} Must land · Ines sees the morning light and decides to stay</span>`:''}${O.req.length?`<span class="treq">${O.req.map(([k,t,m])=>`<span class="req ${k}">${m?'✓':'✕'} ${t}</span>`).join('')}</span>`:''}</div><div class="tiles">`+
 TL.map((t,i)=>`<div class="tile${t.bad?' bad':''}${t.e.length&&!applied[lo]?' wi':''}" data-i="${i}"><div class="th"><span class="ln ${LN[t.l][1]}">${LN[t.l][0]}</span>${t.e.map(x=>`<span class="cz2">${x}</span>`).join('')}</div><b class="tw">${t.w}</b>${t.d}<div class="tc2">${t.cap}</div>${t.more?`<div class="tm">${t.more}</div>`:''}</div>`).join('')+'</div>';
 $$('#bfa .tile').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('op')))};
 drawLoc();
-$('#apply').addEventListener('click',()=>{if(applied[lo])return;applied[lo]=1;const O=LOCO[lo],on=lon[lo];S.decided.loc=lo.toUpperCase();logIt('The kitchen location fell through',$('#locopt a.on').childNodes[0].textContent.trim()+' · '+on.filter(Boolean).length+' edits applied','Keeps sc 4\u2019s morning light; +$95 from Flex.','mine','Arsh',{did:'loc'});drawLoc()});
+$('#apply').addEventListener('click',()=>{if(applied[lo])return;applied[lo]=1;const O=LOCO[lo],on=lon[lo];S.decided.loc=lo.toUpperCase();logIt('The kitchen location fell through',$('#locopt a.on').childNodes[0].textContent.trim()+' · '+on.filter(Boolean).length+' edits applied',O.why,'mine','Arsh',{did:'loc'});if(lo==='d')scAdd(4,{k:'Re-stage',d:'Bergen St living-room window',rw:1,src:'From a decision · Wed, Mar 10'});drawLoc()});
 $('#clear').addEventListener('click',()=>{if(applied[lo]){delete S.decided.loc;logIt('The kitchen location fell through','Reopened · applied edits cleared','','mine')}applied[lo]=0;lon[lo]=[0,0,0];drawLoc()});
 $$('#locopt a').forEach(a=>a.addEventListener('click',()=>{$$('#locopt a').forEach(x=>x.classList.toggle('on',x===a));lo=a.dataset.o;$('#s-loc .stk h4').textContent='Stacked edits · Option '+lo.toUpperCase();drawLoc()}));
 
+// scenes · must land + changes agreed ahead
+const CK=['Trim lines or action','Fewer setups · a oner','Combine two scenes','Re-stage','Shift time of day','Make it MOS or VO','Move action off screen','Merge or drop a minor character','Swap a prop','Send part to a pickup'];
+const SC=[
+{n:1,t:'Ines alone in the greenhouse',w:5,y:'Sets up everything she loses.',ml:['Ines is at home among the plants','The greenhouse is closing'],ag:[],sg:[{k:'Fewer setups · a oner',d:'one slow move through the glasshouse',why:'One actor, no lines'}]},
+{n:2,t:'Bus stop',w:2,y:'Transition. Covered by the wide.',ml:['Ines leaves the greenhouse behind'],ag:[{k:'Fewer setups',d:'the wide only',src:'Scoring session · Fri, Feb 26'}],sg:[{k:'Could be cut',d:'the whole scene',why:'Weight 2'}]},
+{n:3,t:'The Gardener teaches her to prune',w:4,y:'The relationship starts here.',ml:['The Gardener’s hands show Ines how to prune','Ines lets someone in'],ag:[{k:'Send part to a pickup',d:'hand inserts',src:'Scoring session · Fri, Feb 26'}],sg:[]},
+{n:4,t:'Kitchen at dawn',w:5,y:'The turn. The film doesn\'t work without it.',ml:['Ines sees the morning light and decides to stay'],ag:[{k:'Re-stage',d:'any east-facing window before 9:30 AM',rw:1,src:'Scoring session · Fri, Feb 26'}],sg:[]},
+{n:5,t:'Backyard, cutting flowers',w:4,y:'Payoff of sc 3.',ml:['Ines cuts the flowers the way the Gardener taught her','Her hands are sure now'],ag:[],sg:[{id:'5ab',k:'Fewer setups · a oner',d:'5A + 5B as one moving shot',why:'One actor, MOS'}]},
+{n:6,t:'The photographs',w:3,y:'Why she stays.',ml:['Ines finds herself in Abuela’s photographs'],ag:[{k:'Trim lines or action',d:'cut lines 4–7',src:'Scoring session · Fri, Feb 26'},{k:'Fewer setups',d:'one wide, no coverage',src:'From a decision · Sun, Mar 7'}],sg:[]},
+{n:7,t:'Bathroom mirror',w:3,y:'Her private moment.',ml:['Ines lets her guard down, alone'],ag:[{k:'Swap a prop',d:'battery bulb strip, the written fallback',src:'Scoring session · Fri, Feb 26'}],sg:[{k:'Make it MOS or VO',d:'MOS',why:'One actor, 2 lines'}]},
+{n:8,t:'The Gardener leaves',w:3,y:'Loss mirrored.',ml:['The Gardener goes without saying goodbye'],ag:[{k:'Move action off screen',d:'the drive away',src:'Scoring session · Fri, Feb 26'}],sg:[{k:'Make it MOS or VO',d:'MOS',why:'Short dialogue',rw:1}]},
+{n:9,t:'Golden hour, alone',w:4,y:'The ending.',ml:['Ines stays, alone, and it’s enough'],ag:[{k:'Shift time of day',d:'any low sun, morning or evening',src:'Scoring session · Fri, Feb 26'}],sg:[]}];
+S.screj=0;
+const scOf=n=>SC.find(x=>x.n===n);
+const scHas=id=>SC.some(x=>x.ag.some(a=>a.id===id));
+const scAdd=(n,a,id)=>{const x=scOf(n);if(id){if(x.ag.some(g=>g.id===id))return;a.id=id;x.sg=x.sg.filter(g=>g.id!==id)}x.ag.push(a)};
+const scGap=()=>SC.filter(x=>x.w>=4&&!x.ag.length);
+const RWT='<span class="rw">Rewrite needed · Lena</span>';
+const chipA=a=>`<span class="scx ag"><b>${a.k}</b>${a.d?' · '+a.d:''}${a.rw?' '+RWT:''}</span>`;
+let scOpen={};
+const drawSCW=()=>{const nsg=SC.reduce((t,x)=>t+x.sg.length,0),gp=scGap();
+$('#scwh').innerHTML=`<span class="lk2 dn">✓ Scored with Lena · Fri, Feb 26</span>${nsg?`<span class="scs">${nsg} suggested · accept or reject</span>`:''}${gp.length?`<span class="noo">${gp.length} weight 4–5 scene${gp.length>1?'s':''} with nothing agreed ahead</span>`:''}<span class="lk2">Schedule lock · Thu, Mar 11 · checks again</span>`;
+$('#scw').innerHTML=`<div class="sch3"><div>Scene</div><div></div><div>Weight</div><div>Must land</div><div>Changes agreed ahead</div></div>`+SC.map((x,i)=>{const core=EL.filter(e=>(e.scs||[]).includes(x.n));const gap=x.w>=4&&!x.ag.length;
+return `<div class="scr3${gap?' gap':''}${scOpen[x.n]?' op':''}" data-n="${x.n}"><div><b>Sc ${x.n}</b></div><div>${x.t}</div><div>${pips(x.w)}<div class="wb" style="width:${x.w*20}%"></div></div><div><ul class="mlx">${x.ml.map(m=>`<li>${m}</li>`).join('')}</ul></div>
+<div class="chg">${x.ag.map(chipA).join('')}${x.sg.map((g,j)=>`<span class="scx sg"><b>${g.k}</b>${g.d?' · '+g.d:''}${g.rw?' '+RWT:''} <small>${g.why}</small><button class="ok" data-n="${x.n}" data-j="${j}">Accept</button><button class="no" data-n="${x.n}" data-j="${j}">Reject</button></span>`).join('')}${gap&&!x.sg.length?'<span class="noo">Nothing agreed ahead</span>':gap?'<span class="noo">Nothing agreed ahead yet</span>':''}</div>
+<div class="scd"><div><h5>Why it matters</h5><div class="why3">${x.y}</div><h5 style="margin-top:10px">Linked to the Core</h5><ul>${core.length?core.map(e=>`<li>${e.n}</li>`).join(''):'<li>No Core element</li>'}</ul></div>
+<div><h5>Agreed ahead</h5><ul>${x.ag.length?x.ag.map(a=>`<li><b>${a.k}</b>${a.d?' · '+a.d:''}${a.rw?' · Rewrite needed · Lena':''}<br>${a.src}</li>`).join(''):'<li>Nothing yet</li>'}</ul></div>
+<div class="addc"><h5>Add a change agreed with Lena</h5><select data-n="${x.n}">${CK.map(k=>`<option>${k}</option>`).join('')}</select><input type="text" data-n="${x.n}" placeholder="What exactly"><label class="nw"><input type="checkbox" data-n="${x.n}"> Needs new words</label><button class="b bk scadd" data-n="${x.n}">Add</button></div></div></div>`}).join('');
+$$('#scw .scr3').forEach(r=>r.addEventListener('click',e=>{if(e.target.closest('.scd,button'))return;const n=+r.dataset.n;scOpen[n]=!scOpen[n];drawSCW()}));
+$$('#scw .ok').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const x=scOf(+b.dataset.n),g=x.sg[+b.dataset.j];x.sg.splice(+b.dataset.j,1);x.ag.push(Object.assign({},g,{src:'Accepted Wed, Mar 10 · with Lena'}));logIt('Sc '+x.n+' · change agreed ahead',g.k+(g.d?' · '+g.d:''),'Suggested by The Grove, accepted.','joint','Arsh · Lena');drawSCW();drawBKsc();drawD1();drawPhone()}));
+$$('#scw .no').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const x=scOf(+b.dataset.n),g=x.sg[+b.dataset.j];x.sg.splice(+b.dataset.j,1);S.screj++;logIt('Sc '+x.n+' · suggestion rejected',g.k+(g.d?' · '+g.d:''),'','joint','Arsh · Lena');drawSCW();drawBKsc()}));
+$$('#scw .scadd').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const n=+b.dataset.n,k=$(`#scw select[data-n="${n}"]`).value,d=$(`#scw input[type=text][data-n="${n}"]`).value.trim(),rw=$(`#scw input[type=checkbox][data-n="${n}"]`).checked;if(!d)return;scAdd(n,{k,d,rw:rw?1:0,src:'Added Wed, Mar 10 · with Lena'});logIt('Sc '+n+' · change agreed ahead',k+' · '+d,'','joint','Arsh · Lena');drawSCW();drawBKsc()}));
+drawBKsc()};
+const drawBKsc=()=>{if(!$('#scbk'))return;const gp=scGap();$('#scbk').innerHTML=`<h3>Scenes · weight 4 or 5</h3><div class="bksum${gp.length?' a':''}"><b>${gp.length?gp.length+' scene'+(gp.length>1?'s have':' has')+' no change agreed ahead':'Every weight 4–5 scene has a change agreed ahead'}</b><span>Mark them with Lena on Scene weights</span></div>
+<div class="bkt">${SC.filter(x=>x.w>=4).map(x=>`<div class="bkr${x.ag.length?'':' gap'}"><div><b>Sc ${x.n} · ${x.t}</b><br>${pips(x.w)}</div><div>${x.ag.length?x.ag.map(chipA).join(' '):`<span class="noo">Nothing agreed ahead</span> <button class="b scgo">Open Scene weights</button>`}</div></div>`).join('')}</div>`;
+$$('#scbk .scgo').forEach(b=>b.addEventListener('click',()=>$('#btabs a[data-t="w"]').click()))};
+
 // day 1
 const OW=[['2B','Sc 2 · wide, Ines waits',2,'25 min',0],['2C','Sc 2 · insert, bus timetable',2,'20 min',1],['5A','Sc 5 · Ines and the flowers',4,'35 min',0],['5B','Sc 5 · Ines’s hands, cutting',4,'30 min',1]];
-const OPT=[{t:'Fold into Day 3\'s room, drop 2C',d:[[0,14],[0,11.6],[0,10.5,0,1.3]],cut:['2C'],p:['Day 3 wraps 6:50 PM · inside 12 hr','2C dropped or to pickup','Revised Day 2 sheet: no change'],rec:1},
-{t:'Combine 5A + 5B in one setup',ask:'DP',d:[[0,14],[0,11.6,0,0.3],[0,10.5,0,0.6]],cut:[],p:['Saves 35 min · 2B, 2C fit Day 2','Day 2 wraps 6:55 PM','Revised Day 2 sheet: wrap +20 min']},
-{t:'Cut Day 1\'s owed sc 2 shots',ask:'Lena',d:[[0,14],[0,11.6],[0,10.5,0,1.1]],cut:['2B','2C'],p:['Sc 2 '+pips(2)+' loses two angles','Day 3 wraps 6:35 PM','Revised Day 2 sheet: no change']},
+const OPT=[{t:'Fold into Day 3\'s room, drop 2C',sc:{n:2,ag:1,txt:'Sc 2 · the wide only'},ml:'Ines leaves the greenhouse behind',d:[[0,14],[0,11.6],[0,10.5,0,1.3]],cut:['2C'],p:['Day 3 wraps 6:50 PM · inside 12 hr','2C dropped or to pickup','Revised Day 2 sheet: no change'],rec:1},
+{t:'Play 5A + 5B as one moving shot',sc:{n:5,sid:'5ab',txt:'Sc 5 · fewer setups, a oner'},lena:1,ask2:'Ari (DP) · can it be lit as one move',ml:'Her hands are sure now · the move ends on her hands',d:[[0,14],[0,11.6,0,0.3],[0,10.5,0,0.6]],cut:[],p:['Saves 35 min · 2B, 2C fit Day 2','Day 2 wraps 6:55 PM','Revised Day 2 sheet: wrap +20 min']},
+{t:'Cut Day 1\'s owed sc 2 shots',sc:{n:2,txt:'Sc 2 · trim to what Day 1 shot'},lena:1,ml:'Ines leaves the greenhouse behind · carried by 2A',d:[[0,14],[0,11.6],[0,10.5,0,1.1]],cut:['2B','2C'],p:['Sc 2 '+pips(2)+' loses two angles','Day 3 wraps 6:35 PM','Revised Day 2 sheet: no change']},
 {t:'Pick up 2C and 5B later with a small unit',fb:1,ask:'DP',d:[[0,14],[0,11.6],[0,10.5,0,1]],cut:[],pu:['2C','5B'],p:['Lena, Ari (DP) and Ines · half day, date to set','Day 3 takes 2B and 5A · wraps 6:30 PM','Needs Ines, the backyard and the gear again']}];
-let os=0;
+let os=0;S.cc=S.cc||{};
+const scAgreed=x=>x.sc&&(x.sc.ag||(x.sc.sid&&scHas(x.sc.sid)));
+const needLena=i=>{const x=OPT[i];return x.lena&&!scAgreed(x)&&!(S.cc[i]||'').trim()};
+const scTag=x=>x.sc?(scAgreed(x)?`<span class="scg">Change the scene · agreed ahead</span>`:`<span class="scs">Change the scene · not yet asked</span>`):'';
 const drawD1=()=>{const o=OPT[os];
 $('#owed').innerHTML=OW.map(s=>`<div class="shot${o.cut.includes(s[0])?' cut':''}${(o.pu||[]).includes(s[0])?' pu':''}"><b>${s[0]}</b><span>${s[1]} · ${s[3]}</span>${pips(s[2])}${s[4]?`<span class="dep" style="justify-self:start">${(o.pu||[]).includes(s[0])?'To pickup':'Pickup-safe'}</span>`:''}</div>`).join('');
 const row=(n,base,extra,over,len)=>`<div class="dr"><div class="n">${n}</div><div class="tr"><span class="ax"></span><span class="seg" style="left:0;width:${base/14*100}%"></span>${over?`<span class="ov" style="left:${base/14*100}%;width:${over/14*100}%"></span>`:''}${extra?`<span class="wi hatch" style="left:${base/14*100}%;width:${extra/14*100}%"></span>`:''}<span class="lim" style="left:${12/14*100}%"></span></div><div class="v">${len}</div></div>`;
 const d2=o.d[1],d3=o.d[2];
 $('#days').innerHTML=row('Day 1 · Fri',12,0,2,'14 hr · <span style="color:var(--ambk)">+2 hr</span>')+row('Day 2 · Sat',d2[1],d2[3]||0,0,(d2[1]+(d2[3]||0)).toFixed(1)+' hr')+row('Day 3 · Sun',d3[1],d3[3]||0,0,(d3[1]+(d3[3]||0)).toFixed(1)+' hr');
-$('#o3').innerHTML=OPT.map((x,i)=>`<div class="oc${i===os?' on':''}${x.fb?' fbk':''}" data-i="${i}">${x.fb?'<span class="fbl">Fallback · only if necessary</span>':''}<h3>${'ABCD'[i]} · ${x.t}</h3>${x.ask?`<span class="kd k-ask"><i></i>Ask first · ${x.ask}</span>`:''}${x.p.map(p=>`<p>${p}</p>`).join('')}${x.rec?'<span class="rl">Recommended</span>':''}</div>`).join('');
-$$('#o3 .oc').forEach(e=>e.addEventListener('click',()=>{if(S.d1)return;os=+e.dataset.i;drawD1()}));drawD1bar()};
+$('#o3').innerHTML=OPT.map((x,i)=>{const sg=x.sc&&!scAgreed(x);return `<div class="oc${i===os?' on':''}${x.fb?' fbk':''}${sg?' sgd':''}" data-i="${i}">${x.fb?'<span class="fbl">Fallback · only if necessary</span>':''}${x.sc?`<div class="scrow">${scTag(x)}</div>`:''}<h3>${'ABCD'[i]} · ${x.t}</h3>${x.sc?`<p><b>${x.sc.txt}</b></p>`:''}${sg?`<span class="kd k-ask"><i></i>Ask first · Lena</span> `:''}${x.ask?`<span class="kd k-ask"><i></i>Ask first · ${x.ask}</span>`:''}${x.ask2?`<span class="kd k-ask"><i></i>Ask first · ${x.ask2}</span>`:''}${x.ml?`<p class="mlk">✓ <b>Must land</b> · ${x.ml}</p>`:''}${x.p.map(p=>`<p>${p}</p>`).join('')}${x.rec?'<span class="rl">Recommended</span>':''}${sg?`<label class="ccb">Lena’s creative cost<input type="text" data-cc="${i}" value="${(S.cc[i]||'').replace(/"/g,'&quot;')}"${S.d1?' disabled':''}></label>`:''}</div>`}).join('');
+$$('#o3 .oc').forEach(e=>e.addEventListener('click',()=>{if(S.d1)return;os=+e.dataset.i;drawD1()}));
+$$('#o3 input[data-cc]').forEach(inp=>{inp.addEventListener('click',ev=>ev.stopPropagation());inp.addEventListener('input',()=>{const i=+inp.dataset.cc;S.cc[i]=inp.value;if(i!==os){os=i;drawD1();const f=$(`#o3 input[data-cc="${i}"]`);f.focus();f.setSelectionRange(f.value.length,f.value.length)}else drawD1bar()})});drawD1bar()};
 
 // gate: editable estimate
 const gw=()=>{const m=Math.max(0,+$('#rerig').value||0),t=7*60+11.6*60+m,h=Math.floor(t/60),mi=Math.round(t%60);$('#gwrap').textContent=((h-1)%12+1)+':'+String(mi).padStart(2,'0')+(h>=12?' PM':' AM');$('#g12').hidden=(11.6*60+m)<=720};
@@ -1204,15 +1314,15 @@ $('#cellpane').innerHTML=`<h4>${RG[+c.dataset.r][0]} · ${COLS[+c.dataset.c]}</h
 $('#rg .cell[data-r="0"][data-c="2"]').click();
 
 // brief · what we protect
-const EL=[{n:'Ines\'s performance',dep:'Cast',rq:[["E", "Lead in every scene"]],c:5,a:1,links:'Role: Ines · sc 1–9',fb:'None. No other Ines.',pr:1,sc:5},
-{n:'Kitchen morning light',dep:'Locations',rq:[["E", "East-facing window"], ["E", "Light before 9:30 AM"], ["P", "Third floor or lower"], ["O", "Neighborhood"]],c:5,a:2,links:'Sc 4 · Kitchen · Day 3',fb:'East-facing window before 9:30 AM',pr:2,sc:5},
-{n:'The Gardener\'s hands',dep:'Cast',rq:[["E", "Older woman"], ["E", "Spanish-speaking"], ["P", "Age 60–70"], ["P", "Knows plants by touch"], ["O", "Height"]],c:4,a:2,links:'Role: Gardener · sc 3, 8',fb:'Hands double for inserts',pr:1,sc:4},
-{n:'Abuela\'s photographs',dep:'Art',rq:[["E", "Real family images"], ["P", "Original prints, not scans"]],c:3,a:2,links:'Props · sc 6',fb:'Recreate from family scans',pr:0,sc:3,flag:'Real family images'},
-{n:'Greenhouse location',dep:'Locations',rq:[["E", "Glass roof"], ["E", "Room for camera + 4"], ["P", "Within 30 min of Crew Meet"]],c:4,a:4,links:'Location · sc 3, 8',fb:'Botanic garden glasshouse',pr:0,sc:4},
-{n:'Last song',dep:'Sound & Music',rq:[["E", "Clearable for festivals"], ["P", "Spanish lyrics"], ["O", "Artist"]],c:4,a:4,links:'Music · sc 9',fb:'Second track from the composer',pr:0,sc:4},
-{n:'Mirror\'s warm glow',dep:'Camera & Lighting',rq:[["E", "Bulb in frame"], ["P", "2700K warm"], ["O", "Fixture type"]],c:3,a:3,links:'Sc 7 · Bathroom · prop: mirror',fb:'Battery LED bulb strip, 2700K',pr:1,sc:3},
-{n:'Hand-me-down shears',dep:'Art',rq:[["P", "Visibly old"], ["O", "Brand"]],c:2,a:4,links:'Prop · sc 3',fb:'Any vintage shears',pr:0,sc:3},
-{n:'Ines\'s cardigan',dep:'Wardrobe & Makeup',rq:[["E", "Two matching copies"], ["P", "Oatmeal"], ["O", "Brand"]],c:2,a:5,links:'Wardrobe · sc 1, 4, 9',fb:'Any oatmeal cardigan in her size',pr:0,sc:5}];
+const EL=[{n:'Ines\'s performance',scs:[1,2,3,4,5,6,7,8,9],dep:'Cast',rq:[["E", "Lead in every scene"]],c:5,a:1,links:'Role: Ines · sc 1–9',fb:'None. No other Ines.',pr:1,sc:5},
+{n:'Kitchen morning light',scs:[4],dep:'Locations',rq:[["E", "East-facing window"], ["E", "Light before 9:30 AM"], ["P", "A kitchen"], ["P", "Third floor or lower"], ["O", "Neighborhood"]],c:5,a:2,links:'Sc 4 · Kitchen · Day 3',fb:'East-facing window before 9:30 AM',pr:2,sc:5},
+{n:'The Gardener\'s hands',scs:[3,8],dep:'Cast',rq:[["E", "Older woman"], ["E", "Spanish-speaking"], ["P", "Age 60–70"], ["P", "Knows plants by touch"], ["O", "Height"]],c:4,a:2,links:'Role: Gardener · sc 3, 8',fb:'Hands double for inserts',pr:1,sc:4},
+{n:'Abuela\'s photographs',scs:[6],dep:'Art',rq:[["E", "Real family images"], ["P", "Original prints, not scans"]],c:3,a:2,links:'Props · sc 6',fb:'Recreate from family scans',pr:0,sc:3,flag:'Real family images'},
+{n:'Greenhouse location',scs:[1,3,8],dep:'Locations',rq:[["E", "Glass roof"], ["E", "Room for camera + 4"], ["P", "Within 30 min of Crew Meet"]],c:4,a:4,links:'Location · sc 3, 8',fb:'Botanic garden glasshouse',pr:0,sc:4},
+{n:'Last song',scs:[9],dep:'Sound & Music',rq:[["E", "Clearable for festivals"], ["P", "Spanish lyrics"], ["O", "Artist"]],c:4,a:4,links:'Music · sc 9',fb:'Second track from the composer',pr:0,sc:4},
+{n:'Mirror\'s warm glow',scs:[7],dep:'Camera & Lighting',rq:[["E", "Bulb in frame"], ["P", "2700K warm"], ["O", "Fixture type"]],c:3,a:3,links:'Sc 7 · Bathroom · prop: mirror',fb:'Battery LED bulb strip, 2700K',pr:1,sc:3},
+{n:'Hand-me-down shears',scs:[3],dep:'Art',rq:[["P", "Visibly old"], ["O", "Brand"]],c:2,a:4,links:'Prop · sc 3',fb:'Any vintage shears',pr:0,sc:3},
+{n:'Ines\'s cardigan',scs:[1,4,9],dep:'Wardrobe & Makeup',rq:[["E", "Two matching copies"], ["P", "Oatmeal"], ["O", "Brand"]],c:2,a:5,links:'Wardrobe · sc 1, 4, 9',fb:'Any oatmeal cardigan in her size',pr:0,sc:5}];
 const tier=e=>e.c<=2?'G':e.a<=2?'P':'F';
 const TC=[['P','Protect','Critical · hard to adapt'],['F','Flex','Critical · the fallback is the plan'],['G','Gives first','Less critical']];
 let flash=-1;
@@ -1223,15 +1333,13 @@ $('#tc').innerHTML=TC.map(([t,nm,r])=>{const its=EL.map((e,i)=>[e,i]).filter(([e
 return `<div class="tcol ${t}"><h3><i></i>${nm}<span class="c">${its.length}</span></h3><div class="rule">${r}</div>${its.map(([e,i])=>`<div class="cd${i===flash?' flash':''}${e.op?' op':''}" data-i="${i}"><div class="hd2" data-i="${i}"><b>${e.n}</b>${pips(e.sc)}</div><div style="padding:0 11px 4px"><span class="dep">${e.dep.replace('&','&amp;')}</span></div>
 <div class="mt"><span>Critical</span>${segs(i,'c',e.c)}<span>Adaptable</span>${segs(i,'a',e.a)}</div>
 <div class="fb"><b>Fallback</b> ${e.fb}</div>${e.pr||e.flag?`<div class="bdg">${e.pr?`<a class="pr" href="#decide">${e.pr} open item${e.pr>1?'s':''} ›</a>`:''}${e.flag?`<span class="fl">Ethical flag · ${e.flag}</span>`:''}</div>`:''}
-<div class="more"><div>${e.rq.map(([k,t])=>`<span class="req ${k}">${t}</span>`).join('')}</div><b>Linked to</b> ${e.links}<br><b>Evidence on screen</b> asked after each shoot day</div></div>`).join('')}</div>`}).join('');
+<div class="more"><div>${e.rq.map(([k,t])=>`<span class="req ${k}">${t}</span>`).join('')}</div><b>Linked to</b> ${e.links}${(e.scs||[]).length<=3?`<div class="cml">${e.scs.map(n=>`<div><b>Must land · sc ${n}</b> ${scOf(n).ml.join(' · ')}</div>`).join('')}</div>`:''}<b>Evidence on screen</b> the DPR asks “did this land?” for each scene shot</div></div>`).join('')}</div>`}).join('');
 $$('#tc .seg button').forEach(b=>b.addEventListener('click',()=>{const e=EL[+b.dataset.i],was=tier(e);e[b.dataset.k]=+b.dataset.v;flash=tier(e)!==was?+b.dataset.i:-1;drawTC();drawKinds()}));
 $$('#tc .hd2').forEach(h=>h.addEventListener('click',()=>{const e=EL[+h.dataset.i];e.op=!e.op;drawTC()}))};
 const drawKinds=()=>{const of=t=>EL.filter(e=>tier(e)===t).map(e=>[e.n,'']);
 const KS=[['k-fixed','Fixed',[['Three shoot days','Hard maximum'],['NYU Level 2','Rule gate']]],['k-protect','Protect',of('P')],['k-flex','Flex',[...of('F'),['Crafty','Allow $180'],['Day 2 crew call','±30 min']]],['k-gives','Gives first',[['Extra gear beyond the pick sheets','$140'],...of('G')]],['k-ask','Ask first',[['Merging or cutting a scene','Director'],['Natural light on a Light ID','DP']]],['k-und','Undecided',[['Second camera body','Snoozed to Mon, Mar 15']]]];
 $('#kinds').innerHTML=KS.map(([c,t,its])=>`<div class="kc"><h3 class="kd ${c}"><i></i>${t}</h3><ul>${its.map(([a,b])=>`<li><b>${a}</b>${b?`<small>${b}</small>`:''}</li>`).join('')}</ul></div>`).join('')};drawKinds();drawTC();
-const SC=[[1,'Ines alone in the greenhouse',5,'Sets up everything she loses.'],[2,'Bus stop',2,'Transition. Covered by the wide.'],[3,'The Gardener teaches her to prune',4,'The relationship starts here.'],[4,'Kitchen at dawn',5,'The turn. The film doesn\'t work without it.'],[5,'Backyard, cutting flowers',4,'Payoff of sc 3.'],[6,'The photographs',3,'Why she stays.'],[7,'Bathroom mirror',3,'Her private moment.'],[8,'The Gardener leaves',3,'Loss mirrored.'],[9,'Golden hour, alone',4,'The ending.']];
-$('#scw').innerHTML=SC.map(([n,t,w,y])=>`<div class="scr2"><div><b>Sc ${n}</b></div><div>${t}</div><div><div class="bar" style="width:${w*20}%"></div></div><div>${pips(w)}</div><div class="why2">${y}</div></div>`).join('');
-$$('#scw .scr2').forEach(r=>r.addEventListener('click',()=>r.classList.toggle('op')));
+drawSCW();
 $('#rqt').innerHTML=EL.map(e=>`<div class="rqr"><div><b>${e.n}</b><br><span class="dep">${e.dep.replace('&','&amp;')}</span></div><div>${['E','P','O'].map(k=>e.rq.filter(r=>r[0]===k).map(([k2,t])=>`<span class="req ${k2}">${t}</span>`).join('')).join('')}</div></div>`).join('')+`<div class="rqr"><div><b>Day 3 · Sun, Mar 14</b><br><span class="dep">Schedule</span></div><div><span class="req E">Light before 9:30 AM for sc 4</span><span class="req P">Wrap by 6:00 PM</span></div></div>`;
 $$('#btabs a').forEach(a=>a.addEventListener('click',()=>{$$('#btabs a').forEach(x=>x.classList.toggle('on',x===a));$$('#s-brief .bp').forEach(p=>p.style.display=p.dataset.p===a.dataset.t?'':'none')}));
 
@@ -1282,8 +1390,12 @@ $('#ggo').addEventListener('click',()=>{if(S.decided.gate)return;S.decided.gate=
 $$('#gopt .oc').forEach(o=>o.addEventListener('click',ev=>{if(ev.target.closest('input'))return;if(S.decided.gate)return;gs=+o.dataset.i;drawGate()}));drawGate();
 // day 1 · decide
 S.d1=null;
-const drawD1bar=()=>{const o=OPT[os];$('#d1bar').innerHTML=`<b>Selected · ${'ABCD'[os]} · ${o.t}</b>${o.fb?'<span class="fbl" style="margin:0">Fallback · only if necessary</span>':''}<span style="margin-left:auto">${S.d1?'✓ Decided · '+S.d1+' · Day 2 sheet ready to send':''}</span><button class="b bk" id="d1go"${S.d1?' disabled':''}>${S.d1?'Decided':'Decide · update the Day 2 sheet'}</button>`;
-$('#d1go').addEventListener('click',()=>{if(S.d1)return;S.d1='ABCD'[os];logIt('Day 1 ran two hours long',S.d1+' · '+o.t,o.fb?'Fallback used: nothing else fit.':'Keeps the 3 Fixed days.','mine','Arsh');drawD1bar();drawPhone()})};
+const decideD1=(i,where)=>{if(S.d1||needLena(i))return;const o=OPT[i];os=i;S.d1='ABCD'[i];const lp=o.lena&&!scAgreed(o)?S.cc[i].trim():'';
+logIt('Day 1 ran two hours long',S.d1+' · '+o.t,where||(o.fb?'Fallback used: nothing else fit.':o.sc&&scAgreed(o)?'Change agreed ahead with Lena. Keeps the 3 Fixed days.':'Keeps the 3 Fixed days.'),'mine','Arsh',lp?{pos:['Lena: “'+lp+'”']}:{});
+if(lp&&i===1)scAdd(5,{k:'Fewer setups · a oner',d:'5A + 5B as one moving shot',src:'From a decision · Fri, Mar 12'},'5ab');
+if(lp&&i===2)scAdd(2,{k:'Trim lines or action',d:'drop 2B and 2C',src:'From a decision · Fri, Mar 12'})};
+const drawD1bar=()=>{const o=OPT[os],wl=needLena(os);$('#d1bar').innerHTML=`<b>Selected · ${'ABCD'[os]} · ${o.t}</b>${o.fb?'<span class="fbl" style="margin:0">Fallback · only if necessary</span>':''}${wl&&!S.d1?'<span class="kd k-ask"><i></i>Ask first · Lena · her creative cost goes in first</span>':''}<span style="margin-left:auto">${S.d1?'✓ Decided · '+S.d1+' · Day 2 sheet ready to send':''}</span><button class="b bk" id="d1go"${S.d1||wl?' disabled':''}>${S.d1?'Decided':wl?'Waiting on Lena':'Decide · update the Day 2 sheet'}</button>`;
+$('#d1go').addEventListener('click',()=>{decideD1(os);drawD1();drawPhone()})};
 // risks + ready plans
 const RK=[{n:'Rain on Day 3 exterior',ch:'Possible',lo:0,b:40,hi:120,m:'Rain cover from Needs',plan:'Rain on Day 3'},{n:'Gardener travel',ch:'Likely',lo:240,b:320,hi:400,m:'Shared rides'},{n:'Kitchen location',ch:'Likely',lo:0,b:95,hi:180,m:'Halsey St'},{n:'Lens kit late fee',ch:'Unlikely',lo:0,b:0,hi:35,m:'Sam returns Mon'}];
 S.plans=[{n:'Rain on Day 3',risk:'Rain on Day 3 exterior',from:'Saved Mon, Mar 8',edits:['Swap sc 5 (backyard) to after sc 4','Rain cover and two pop-up tents from Needs','Day 3 call sheet: rain call 8:00 AM'],used:0}];
@@ -1362,8 +1474,8 @@ gate:{t:'The mirror practical raises the NYU level',p:'Lena added a mirror pract
  tr:[['Cost','L-bud',['+$18 · from Gives first','$0','$0']],['Story','L-story',['Same glow, per the fallback','Glow reads from one side only','Bulb not in frame']],['Schedule','L-sch',['No change','+20 min re-rig · Day 2 wraps 6:56 PM','No change']],['People','L-ppl',['Priya buys by Thu 7:00 PM','Ask first · Ari (DP)','Ask first · Lena']],['Protects','',['<span class="kd k-flex"><i></i>Mirror’s warm glow</span> as written','Partly','No']],['What has to be true','',['The strip reads warm on camera','Ari can light it in 20 min','You accept no bulb in frame']]],rec:0,why:'It’s the fallback we wrote in January. It keeps the bulb in frame, stays Level 2, and costs $18 from Gives first.'},
 loc:{t:'The kitchen location fell through',p:'Greenpoint pulled out of Day 3 this morning. Sc 4, the turn of the film, needs an east-facing kitchen with light before 9:30 AM, and the insurance certificate needs a location name 24 hours ahead.',
  nt:()=>[{st:'r',a:'Story',l:'story',d:()=>DRAW.pips('Sc 4 · the turn',5)+DRAW.win(null,[465,545]),cap:'No kitchen for sc 4',more:[]},{st:'r',a:'Deadlines',l:'due',d:()=>DRAW.dur(24,21,'Insurance lead time vs time left',0),cap:'Needs 24 hr · 21 hr left',more:[]},{st:'a',a:'Sent & signed',l:'sent',d:()=>DRAW.chips([['Greenpoint agreement','void'],['Day 3 call sheet','todo']]),cap:'Day 3 sheet can’t go out',more:[]}],
- opts:[['Halsey St apartment','Scouted second choice. East window, 4th floor.'],['Re-dress Day 1’s kitchen','Move sc 4 to Day 1 at Bergen St.'],['Keep looking','Hold Halsey St until Thu 12:00 PM.']],
- tr:[['Cost','L-bud',['+$95 · from Flex','+$30 · from Gives first','$0']],['Story','L-story',['Morning light 7:40–9:10 AM','North window · morning light lost','Still no kitchen']],['Schedule','L-sch',['Crew Meet moves · no change to length','Day 1 runs 11.6 hr','No change until the cutoff']],['People','L-ppl',['Car 2 leaves 6:10 AM','Day 1 sheet re-sent to 14','Halsey St asked to hold']],['Protects','',['<span class="kd k-protect"><i></i>Kitchen morning light</span>','No','No']],['What has to be true','',['Halsey St signs by Thu 12:00 PM','You accept a north window','A new kitchen turns up by Thu noon']]],rec:0,why:'It’s the only option that keeps the morning light, and the money comes from Flex.'},
+ opts:[['Halsey St apartment','Scouted second choice. East window, 4th floor.'],['Re-dress Day 1’s kitchen','Move sc 4 to Day 1 at Bergen St.'],['Keep looking','Hold Halsey St until Thu 12:00 PM.'],['Re-stage at Bergen St’s window','Change the scene, agreed ahead: sc 4 plays at the east-facing living-room window on Day 3.']],
+ tr:[['Cost','L-bud',['+$95 · from Flex','+$30 · from Gives first','$0','$0']],['Story','L-story',['Morning light 7:40–9:10 AM','North window · morning light lost','Still no kitchen','Morning light 7:30–9:20 AM · living room, not a kitchen']],['Schedule','L-sch',['Crew Meet moves · no change to length','Day 1 runs 11.6 hr','No change until the cutoff','No change']],['People','L-ppl',['Car 2 leaves 6:10 AM','Day 1 sheet re-sent to 14','Halsey St asked to hold','<span class="rw">Rewrite needed · Lena</span> one action line']],['Protects','',['<span class="kd k-protect"><i></i>Kitchen morning light</span>','No','No','<span class="kd k-protect"><i></i>Kitchen morning light</span>']],['What has to be true','',['Halsey St signs by Thu 12:00 PM','You accept a north window','A new kitchen turns up by Thu noon','Lena rewrites the sink line by Thu 10:00 AM']]],rec:3,why:'Lena agreed ahead that sc 4 can play at any east-facing window. It keeps the morning light and every Essential, costs $0 and needs nothing new signed. It misses one Preferred, a kitchen.'},
 gardener:{t:'Who plays the Gardener',p:'The Gardener is still uncast two days before her first day. Maya R. fits every Essential trait but needs $320 of rideshares on an $800 film.',
  nt:()=>[{st:'r',a:'Story',l:'story',d:()=>DRAW.pips('Sc 3 · she teaches Ines',4)+DRAW.pips('Sc 8 · she leaves',3),cap:'Sc 3 and 8 shoot without her',more:[]},{st:'a',a:'Deadlines',l:'due',d:()=>DRAW.chips([['Wardrobe fitting · Fri 5:00 PM','block']]),cap:'Fitting can’t happen',more:[]}],
  opts:GO.map(o=>[o[0],o[1]]),tr:GR.map(r=>[r[0],r[1],r[2]]),rec:0,why:'She fits every Essential trait and the money comes from Gives first and two shared rides, with no Protect line touched.'}};
@@ -1398,7 +1510,7 @@ const drawSVresp=()=>{const R=S.resp.gardener;$('#svresp').innerHTML=R?`<div cla
 // phone
 S.pd='gardener';
 const PHO={gardener:{nt:'Sc 3 and 8 shoot without her on Sat and Sun.',o:[['Go with Maya R.','+$320 · covered from Gives first and shared rides',1],['Keep looking','Fitting slips to Sat 7:00 AM'],['Widen the description','Two local actors fit · Lena: “changes what she means”']]},
-loc:{nt:'Sc 4 has no kitchen and the Day 3 sheet can’t go out.',o:[['Halsey St apartment','+$95 Flex · light 7:40–9:10 AM',1],['Re-dress Day 1’s kitchen','North window · loses the morning light'],['Keep looking','Insurance needs 24 hr · closed']]},
+loc:{nt:'Sc 4 has no kitchen and the Day 3 sheet can’t go out.',o:[['Halsey St apartment','+$95 Flex · light 7:40–9:10 AM'],['Re-dress Day 1’s kitchen','North window · loses the morning light'],['Keep looking','Insurance needs 24 hr · closed'],['Re-stage at Bergen St’s window','$0 · agreed ahead · rewrite needed · Lena',1]]},
 gate:{nt:'Sc 7 can’t shoot as written.',o:[['Battery bulb strip','+$18 Gives first · stays Level 2',1],['Light from the hallway','+20 min re-rig · ask Ari'],['No practical','$0 · ask Lena']]}};
 let p3=0;
 const drawPhone=()=>{if(!$('#phones'))return;const O=OPEN().filter(d=>d.h<168),pd=D.find(x=>x.id===S.pd)||D[0],P=PHO[pd.id],o=OPT[p3];
@@ -1408,16 +1520,18 @@ ${['Today','Next 48 hours','This week'].map(b=>{const L=O.filter(d=>band(d.h)===
 <div class="prow"><b>Quick fixes</b><span>${Q.filter(q=>!q.d).length}${Q.some(q=>!q.o)?' · <b class="ak">1 no owner</b>':''} ›</span></div><div class="prow"><b>Status</b><span>1 blocked · 6 need attention ›</span></div></div></div></div>
 <div class="pfw"><div class="pcap">A decision</div><div class="pf"><div class="phd"><span>‹</span><b>${pd.t}</b></div><div class="pbd">${P?`<div class="ptg"><span class="tk ${pd.k}">${kname(pd.k)}</span><span class="own">${OWN[pd.own]}${pd.ow}</span></div>
 <div class="pfz"><b>Decide by</b><span class="big">${pd.by}</span><div class="fbar"><span><i style="width:${Math.min(100,pd.h/pd.lead*100)}%"></i></span>${pd.h} hr left</div>${(pd.ex||[]).map(e=>`<div class="pxl${e.gone?' gone':''}"><span class="xm s">${e.o}</span>${e.gone?'Closed':'Closes'} ${e.t}</div>`).join('')}</div>
-<div class="nothing"><b>If nothing is decided:</b> ${P.nt}</div>${P.o.map((x,i)=>`<div class="pop${x[2]?' rc':''}"><b>${'ABC'[i]} · ${x[0]}</b><span>${x[1]}</span>${x[2]?'<span class="rl">Recommended</span>':''}</div>`).join('')}
+<div class="nothing"><b>If nothing is decided:</b> ${P.nt}</div>${P.o.map((x,i)=>`<div class="pop${x[2]?' rc':''}"><b>${'ABCD'[i]} · ${x[0]}</b><span>${x[1]}</span>${x[2]?'<span class="rl">Recommended</span>':''}</div>`).join('')}
 ${pd.own==='joint'?`<button class="b pbig">${S.sent[pd.id]?'Sent to Lena · '+S.sent[pd.id]:'Send to Lena'}</button>`:''}<a class="b bk pbig" href="${pd.href}">${S.decided[pd.id]?'✓ Decided':'Decide'}</a>`:'<p>Tap a decision on The Squeeze.</p>'}</div></div></div>
 <div class="pfw"><div class="pcap">After wrap · tonight</div><div class="pf night"><div class="phd"><b>Tonight’s calls</b><span class="phb2">${S.d1?0:1}</span></div><div class="pbd"><div class="pdate">Day 1 wrapped 9:40 PM · DPR in ✓</div>
 <div class="pn ${S.d1?'dn':''}"><div class="pct"><span class="tk knot">Trade-off</span><span class="cdn now">Tonight · 10:30 PM</span></div><b class="pnt">Day 1 ran two hours long</b><div class="fbar"><span><i style="width:7%"></i></span>50 min left</div><p>Owed: 2B, 2C, 5A, 5B · revised Day 2 sheet by 10:30 PM</p>
-${OPT.map((x,i)=>`<button class="pno${i===p3?' on':''}${x.fb?' fb':''}" data-i="${i}"${S.d1?' disabled':''}><b>${'ABCD'[i]} · ${x.t}</b><span>${x.p[0].replace(/<[^>]+>/g,'')}</span>${x.fb?'<em>Fallback · only if necessary</em>':''}${x.rec?'<em class="r">Recommended</em>':''}</button>`).join('')}
-<button class="pgo" id="pgo"${S.d1?' disabled':''}>${S.d1?'✓ Decided · '+S.d1+' · Day 2 sheet ready':'Decide '+'ABCD'[p3]+' · update the Day 2 sheet'}</button></div>
+${OPT.map((x,i)=>`<button class="pno${i===p3?' on':''}${x.fb?' fb':''}${x.sc&&!scAgreed(x)?' sgd':''}" data-i="${i}"${S.d1?' disabled':''}><b>${'ABCD'[i]} · ${x.t}</b><span>${x.p[0].replace(/<[^>]+>/g,'')}</span>${x.sc?`<em class="${scAgreed(x)?'scA':'scS'}">${scAgreed(x)?'Change the scene · agreed ahead':'Change the scene · ask Lena first'}</em>`:''}${x.fb?'<em>Fallback · only if necessary</em>':''}${x.rec?'<em class="r">Recommended</em>':''}</button>`).join('')}
+${OPT[p3].lena&&!scAgreed(OPT[p3])&&!S.d1?`<label class="pcc">Lena’s creative cost<input type="text" id="pcc" value="${(S.cc[p3]||'').replace(/"/g,'&quot;')}"></label>`:''}
+<button class="pgo${!S.d1&&needLena(p3)?' wt':''}" id="pgo"${S.d1||needLena(p3)?' disabled':''}>${S.d1?'✓ Decided · '+S.d1+' · Day 2 sheet ready':needLena(p3)?'Waiting on Lena':'Decide '+'ABCD'[p3]+' · update the Day 2 sheet'}</button></div>
 <div class="pn"><b>Checked for tomorrow</b><p>✓ Ines’s turnaround 11 hr 12 min · needs 10</p><p>✓ Day 2 crew call 7:00 AM holds</p></div></div></div></div>`;
 $$('#phones .pc').forEach(c=>c.addEventListener('click',()=>{S.pd=c.dataset.id;drawPhone()}));
 $$('#phones .pno').forEach(b=>b.addEventListener('click',()=>{p3=+b.dataset.i;drawPhone()}));
-$('#pgo').addEventListener('click',()=>{if(S.d1)return;os=p3;S.d1='ABCD'[p3];logIt('Day 1 ran two hours long',S.d1+' · '+OPT[p3].t,'Decided on the phone after wrap.','mine');drawD1();drawPhone()});
+$('#pgo').addEventListener('click',()=>{decideD1(p3,'Decided on the phone after wrap.');drawD1();drawPhone()});
+if($('#pcc'))$('#pcc').addEventListener('input',e=>{S.cc[p3]=e.target.value;const g=$('#pgo'),w=needLena(p3);g.disabled=w;g.classList.toggle('wt',w);g.textContent=w?'Waiting on Lena':'Decide '+'ABCD'[p3]+' · update the Day 2 sheet'});
 drawRsv()};
 // first draws
 drawD1();drawXtr();drawSnd();drawRisks();drawPlans();drawBK();drawRsv();drawLog();drawDB();drawSVresp();drawPhone();drawPrint();
