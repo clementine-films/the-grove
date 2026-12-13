@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Grove · Producer Hat mock</title>
-<meta name="claude:search" content="A clickable mock-up of Producer Hat, a decision-making dashboard for a film production planning site. It shows The Squeeze with decisions on a time horizon, open decisions with option columns and traced consequences, a shared view for producer and director, what-if stacking, a readiness grid by shoot day, the Producer's Brief plotted on two axes, a split view beside a stripboard and a printable report. Burnt orange and black with a color language of lanes and marks.">
+<meta name="claude:search" content="A clickable mock-up of Producer Hat, a decision-making dashboard for a film production planning site. It shows The Squeeze with decisions on a time horizon, open decisions with option columns and traced consequences, a shared view for producer and director, what-if stacking, a readiness grid by shoot day, the Producer's Brief sorted into Protect, Flex and Gives first columns, a split view beside a stripboard and a printable report. Burnt orange and black with a color language of lanes and marks.">
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--or:#bd5103;--ink:#111;--tint:#f6ece3;--cream:#f3e7d2;--ln:#d9cfc2;
@@ -468,7 +468,7 @@ details.col>summary .c{font:900 12px Lato}
 <section class="scr" id="s-status">
 <div class="q"><b>The Squeeze · Status.</b> The detail behind the decisions, as a readiness grid by shoot day. Click any cell. A cell tied to a decision shows its name and opens it.
 <ol><li>Five states: ready (✓), open (outlined), at risk (oxblood tint), blocked (red), doesn't apply (hatched). Readable at a glance?</li>
-<li>Your Summary of Risks lives below as a generated list: every catch is a row, Low / Base / High amounts with a chance tag, no percentages. Right?</li>
+<li>Risks: Likely puts the Base amount in the budget now, Possible puts the High amount on the contingency log, Unlikely holds no money and is only watched. The Held column shows it.</li>
 <li>Coming due, Needs review and loose ends by tool are collapsed groups. Order OK?</li></ol></div>
 <div class="app">
 <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct">4</span></button></span></div>
@@ -478,7 +478,7 @@ details.col>summary .c{font:900 12px Lato}
 <div class="tabs"><a href="#decide">Decide</a><a class="on">Status</a></div>
 <div class="stw"><div><div class="rg" id="rg"></div>
 <details class="col" open><summary>Risks <span class="c">4</span></summary>
-<table class="risk-t"><thead><tr><th>Risk</th><th>Chance</th><th>Low</th><th>Base</th><th>High</th><th>Mitigation</th></tr></thead><tbody id="risks"></tbody></table></details>
+<table class="risk-t"><thead><tr><th>Risk</th><th>Chance</th><th>Low</th><th>Base</th><th>High</th><th>Held</th><th>Mitigation</th></tr></thead><tbody id="risks"></tbody></table></details>
 <details class="col"><summary>Coming due <span class="c">6</span></summary><div class="pane" style="border:0"><div class="it">Thu, Mar 11 · Insurance certificate for Day 3 location</div><div class="it">Thu, Mar 11 · Wardrobe fitting, Gardener</div><div class="it">Fri, Mar 12 · Gear checkout, 9:00 AM</div></div></details>
 <details class="col"><summary>Needs review <span class="c">2</span></summary><div class="pane" style="border:0"><div class="it">Day 1 call sheet sent Tue · crew call moved 30 min since</div><div class="it">Deal memo signed · Ines's Day 3 hours changed</div></div></details>
 <details class="col"><summary>Loose ends by tool <span class="c">9</span></summary><div class="pane" style="border:0"><div class="it"><b>Sequencer</b> · 3 shots on Day 2 have no Light ID</div><div class="it"><b>Needs</b> · 4 items with no buyer</div><div class="it"><b>Travel</b> · Day 3 plan not started</div></div></details>
@@ -487,17 +487,31 @@ details.col>summary .c{font:900 12px Lato}
 </div></div></div></section>
 
 <style>
-.bt{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
-.plot{border:1.5px solid #111;position:relative}
-.plot svg{display:block;width:100%;height:auto}
-.pt{cursor:pointer}
-.ec{border:1.5px solid #111}
-.ec h4{margin:0;background:var(--or);color:#fff;padding:10px 14px;font:600 20px "EB Garamond",serif}
-.ec .r{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:8px 14px;border-top:1px solid var(--ln)}
-.ec .r b{font-size:11.5px}
-.ec .fl{background:#fbe9ec;border-left:4px solid var(--ox)}
-.prs{display:flex;height:10px;border:1.5px solid #111;margin-top:4px}
-.prs i{display:block}
+.tc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.tcol{border:1.5px solid #111;min-height:420px}
+.tcol>h3{font-size:22px;padding:10px 14px;display:flex;align-items:center;gap:9px;border-bottom:1.5px solid #111}
+.tcol>h3 i{width:17px;height:17px;display:inline-block}
+.tcol.P>h3{background:var(--or);color:#fff}.tcol.P>h3 i{background:#fff}
+.tcol.F>h3 i{border:3px solid var(--or)}.tcol.G>h3 i{border:2px dotted var(--or)}
+.tcol>h3 .c{margin-left:auto;font:900 12px Lato}
+.tcol .rule{padding:6px 14px;font-weight:700;font-size:11.5px;border-bottom:1px solid var(--ln)}
+.cd{margin:10px;border:1.5px solid #111;background:#fff;transition:box-shadow .4s}
+.cd.flash{box-shadow:0 0 0 4px var(--or)}
+.tcol.P .cd{border-left:6px solid var(--or)}.tcol.F .cd{border-left:6px double var(--or)}.tcol.G .cd{border-left:4px dotted var(--or)}
+.cd .hd2{display:flex;gap:8px;align-items:center;padding:9px 11px 4px;cursor:pointer}
+.cd .hd2 b{font:600 18px "EB Garamond",serif;line-height:1.1}
+.cd .hd2 .pip{margin-left:auto;flex:none}
+.cd .mt{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 8px;align-items:center;padding:4px 11px;font-weight:900;font-size:11px}
+.seg{display:flex;gap:3px}
+.seg button{width:100%;height:14px;border:1.5px solid #111;background:#fff;padding:0}
+.seg button.f{background:#111}
+.seg button:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+.cd .fb{padding:5px 11px 9px;font-size:12px}.cd .fb b{font-size:11px}
+.cd .bdg{display:flex;gap:6px;flex-wrap:wrap;padding:0 11px 9px}
+.cd .bdg span{font-weight:900;font-size:10.5px;padding:1px 6px}
+.cd .pr{background:var(--ox);color:#fff}.cd .fl{background:#fff;color:var(--ox);border:1.5px solid var(--ox)}
+.cd .more{display:none;border-top:1px solid var(--ln);padding:7px 11px;font-size:12px}
+.cd.op .more{display:block}
 .kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .kc{border:1.5px solid #111;min-height:150px}
 .kc h3{font-size:20px;padding:10px 12px 6px;display:flex;align-items:center;gap:8px}
@@ -521,7 +535,7 @@ details.col>summary .c{font:900 12px Lato}
 <!-- 8 BRIEF -->
 <section class="scr" id="s-brief">
 <div class="q"><b>Producer's Brief.</b> Three tabs, so it's never one long page: what we protect, what's fixed and what gives, and scene weights.
-<ol><li>The Creative Core is plotted on its two axes, so the tier comes from where an element sits and is never set twice. Click a point to see its links, fallback, current pressure (calculated from open catches) and its ethical flag if it has one.</li>
+<ol><li>What we protect, v2: three columns (Protect, Flex, Gives first) replace the plot. Each card's two meters say why it sits there. Click a meter square and the card moves to its new column if the tier changes. Click a card's name for its links.</li>
 <li>Scene weights: click a scene to read why. Each role's traits sit under its scenes as Essential, Preferred or Open.</li>
 <li>The fixed-and-gives tab is the same data as the Cap Solver's money view.</li></ol></div>
 <div class="app">
@@ -530,7 +544,7 @@ details.col>summary .c{font:900 12px Lato}
 <div class="main">
 <div class="ph"><h1>Producer's Brief</h1><span class="sp"><button class="b">Print</button></span></div>
 <div class="tabs" id="btabs"><a class="on" data-t="core">What we protect</a><a data-t="kinds">What's fixed and what gives</a><a data-t="w">Scene weights</a></div>
-<div data-p="core" class="bp"><div class="bt"><div class="plot"><svg id="plot" viewBox="0 0 700 470"></svg></div><div class="ec" id="ec"></div></div></div>
+<div data-p="core" class="bp"><div class="tc" id="tc"></div></div>
 <div data-p="kinds" class="bp" style="display:none"><div class="kinds" id="kinds"></div></div>
 <div data-p="w" class="bp" style="display:none"><div class="scw" id="scw"></div>
 <h2 style="margin:18px 0 8px;font-size:22px">Role traits · The Gardener</h2>
@@ -750,30 +764,32 @@ $$('#rg .cell:not(.na)').forEach(c=>c.addEventListener('click',()=>{$$('#rg .cel
 const [s,t,l]=RG[+c.dataset.r][1][+c.dataset.c].split(':');const d=l&&D.find(x=>x.id===l);
 $('#cellpane').innerHTML=`<h4>${RG[+c.dataset.r][0]} · ${COLS[+c.dataset.c]}</h4><div class="it"><div class="t2">${s==='ready'?'Everything in place':t||'Open items'}</div>${s==='ready'?'Deal memos, releases and sizes in for everyone called.':'Open in its tool to finish it.'}</div>${d?`<div class="it"><div class="t2">${d.t}</div><a class="go" href="${d.href||'#decide'}">Open the decision ›</a></div>`:''}`}));
 $('#rg .cell[data-r="0"][data-c="2"]').click();
-$('#risks').innerHTML=[['Rain on Day 3 exterior','Possible','$0','$40','$120','Rain cover from Needs'],['Gardener travel','Likely','$240','$320','$400','Shared rides'],['Kitchen location','Likely','$0','$95','$180','Halsey St'],['Lens kit late fee','Unlikely','$0','$0','$35','Sam returns Mon']].map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="ch${r[1]==='Likely'?' l':''}">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+$('#risks').innerHTML=[['Rain on Day 3 exterior','Possible','$0','$40','$120','Rain cover from Needs'],['Gardener travel','Likely','$240','$320','$400','Shared rides'],['Kitchen location','Likely','$0','$95','$180','Halsey St'],['Lens kit late fee','Unlikely','$0','$0','$35','Sam returns Mon']].map(r=>`<tr><td><b>${r[0]}</b></td><td><span class="ch${r[1]==='Likely'?' l':''}">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><b>${r[1]==='Likely'?'Base in budget':r[1]==='Possible'?'High in contingency log':'Watched'}</b></td><td>${r[5]}</td></tr>`).join('');
 
-// brief plot
-const EL=[{n:'Ines\'s performance',c:5,a:1,k:'protect',links:'Role: Ines · sc 1–9',fb:'None. No other Ines.',pr:[0,0,1],sc:'5'},
-{n:'The Gardener\'s hands',c:4,a:2,k:'protect',links:'Role: Gardener · sc 3, 8',fb:'Hands double for inserts',pr:[1,0,0],sc:'4'},
-{n:'Kitchen morning light',c:5,a:2.4,k:'protect',links:'Sc 4 · Kitchen · Day 3',fb:'East-facing window before 9:30 AM',pr:[1,1,0],sc:'5'},
-{n:'Mirror\'s warm glow',c:3.3,a:3.4,k:'flex',links:'Sc 7 · Bathroom · prop: mirror',fb:'Battery LED bulb strip, 2700K',pr:[0,1,0],sc:'3'},
-{n:'Last song',c:3.6,a:3.9,k:'flex',links:'Music · sc 9',fb:'Second track from the composer',pr:[0,0,0],sc:'4'},
-{n:'Greenhouse location',c:4.2,a:4.1,k:'flex',links:'Location · sc 3, 8',fb:'Botanic garden glasshouse',pr:[0,0,0],sc:'4'},
-{n:'Hand-me-down shears',c:2.2,a:4.3,k:'gives',links:'Prop · sc 3',fb:'Any vintage shears',pr:[0,0,0],sc:'3'},
-{n:'Abuela\'s photographs',c:3.4,a:1.6,k:'protect',links:'Props · sc 6',fb:'Recreate from family scans',pr:[0,0,0],sc:'3',flag:'Real family images · any change is joint and the trait is never loosened'}];
-let esel=0;
-const PX=a=>70+(a-.6)/4.8*590,PY=c=>400-(c-1)/4*300;
-const drawPlot=()=>{let s=`<rect x="70" y="40" width="295" height="210" fill="#bd5103" opacity=".12"/><rect x="365" y="40" width="295" height="210" fill="#bd5103" opacity=".05"/><rect x="70" y="250" width="590" height="170" fill="none" stroke="#bd5103" stroke-dasharray="3 4"/>
-<text x="82" y="64" font-family="EB Garamond,serif" font-weight="600" font-size="20" fill="#bd5103">Protect</text><text x="377" y="64" font-family="EB Garamond,serif" font-weight="600" font-size="20" fill="#111">Find another way</text><text x="82" y="408" font-family="EB Garamond,serif" font-weight="600" font-size="20" fill="#111">Gives first</text>
-<line x1="70" y1="420" x2="660" y2="420" stroke="#111" stroke-width="1.5"/><line x1="70" y1="420" x2="70" y2="50" stroke="#111" stroke-width="1.5"/>
-<text x="365" y="452" text-anchor="middle" font-family="Lato,sans-serif" font-weight="900" font-size="12">Adaptability →</text><text x="22" y="235" text-anchor="middle" font-family="Lato,sans-serif" font-weight="900" font-size="12" transform="rotate(-90 22 235)">Criticality →</text>`;
-EL.forEach((e,i)=>{const x=PX(e.a),y=PY(e.c),on=i===esel,f=e.k==='protect'?'#bd5103':'#fff',st=e.k==='gives'?'stroke-dasharray="3 3"':'';
-s+=`<g class="pt" data-i="${i}"><circle cx="${x}" cy="${y}" r="${on?15:11}" fill="${f}" stroke="${e.k==='protect'?'#bd5103':'#bd5103'}" stroke-width="${e.k==='flex'?4:2}" ${st}/>${on?`<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#111" stroke-width="2"/>`:''}${e.flag?`<rect x="${x+9}" y="${y-19}" width="9" height="9" fill="#7a1020"/>`:''}<text x="${x}" y="${y+(e.c>4.6?32:-20)}" text-anchor="middle" font-family="Lato,sans-serif" font-weight="900" font-size="12" paint-order="stroke" stroke="#fff" stroke-width="4">${e.n}</text></g>`});
-$('#plot').innerHTML=s;$$('#plot .pt').forEach(g=>g.addEventListener('click',()=>{esel=+g.dataset.i;drawPlot()}));
-const e=EL[esel];const pc=e.pr.reduce((a,b)=>a+b,0);
-$('#ec').innerHTML=`<h4>${e.n}</h4><div class="r"><b>Tier</b><span class="kd ${KN[e.k]||'k-gives'}"><i></i>${KT[e.k]||'Gives first'}</span></div><div class="r"><b>Linked to</b><span>${e.links}</span></div><div class="r"><b>Highest scene</b><span>${pips(+e.sc)}</span></div><div class="r"><b>Fallback</b><span>${e.fb}</span></div><div class="r"><b>Current pressure</b><span>${pc?pc+' open catch'+(pc>1?'es':''):'None'}<div class="prs">${pc?e.pr.map(p=>p?'<i style="flex:1;background:var(--ox)"></i>':'').join(''):''}<i style="flex:${3-pc};background:#fff"></i></div></span></div>${e.flag?`<div class="r fl"><b>Ethical flag</b><span>${e.flag}</span></div>`:''}<div class="r"><b>Evidence on screen</b><span>Asked after each shoot day</span></div>`};drawPlot();
-const KS=[['k-fixed','Fixed',[['Three shoot days','Hard maximum'],['NYU Level 2','Rule gate']]],['k-protect','Protect',[['Ines\'s performance',''],['Kitchen morning light',''],['The Gardener\'s hands',''],['Abuela\'s photographs','Ethical flag']]],['k-flex','Flex',[['Crafty','Allow $180'],['Day 2 crew call','±30 min'],['Greenhouse location','Find another way']]],['k-gives','Gives first',[['Extra gear beyond the pick sheets','$140'],['Hand-me-down shears','']]],['k-ask','Ask first',[['Merging or cutting a scene','Director'],['Natural light on a Light ID','DP']]],['k-und','Undecided',[['Second camera body','Snoozed to Mon, Mar 15']]]];
-$('#kinds').innerHTML=KS.map(([c,t,its])=>`<div class="kc"><h3 class="kd ${c}"><i></i>${t}</h3><ul>${its.map(([a,b])=>`<li><b>${a}</b>${b?`<small>${b}</small>`:''}</li>`).join('')}</ul></div>`).join('');
+// brief · what we protect
+const EL=[{n:'Ines\'s performance',c:5,a:1,links:'Role: Ines · sc 1–9',fb:'None. No other Ines.',pr:1,sc:5},
+{n:'Kitchen morning light',c:5,a:2,links:'Sc 4 · Kitchen · Day 3',fb:'East-facing window before 9:30 AM',pr:2,sc:5},
+{n:'The Gardener\'s hands',c:4,a:2,links:'Role: Gardener · sc 3, 8',fb:'Hands double for inserts',pr:1,sc:4},
+{n:'Abuela\'s photographs',c:3,a:2,links:'Props · sc 6',fb:'Recreate from family scans',pr:0,sc:3,flag:'Real family images'},
+{n:'Greenhouse location',c:4,a:4,links:'Location · sc 3, 8',fb:'Botanic garden glasshouse',pr:0,sc:4},
+{n:'Last song',c:4,a:4,links:'Music · sc 9',fb:'Second track from the composer',pr:0,sc:4},
+{n:'Mirror\'s warm glow',c:3,a:3,links:'Sc 7 · Bathroom · prop: mirror',fb:'Battery LED bulb strip, 2700K',pr:1,sc:3},
+{n:'Hand-me-down shears',c:2,a:4,links:'Prop · sc 3',fb:'Any vintage shears',pr:0,sc:3},
+{n:'Ines\'s cardigan',c:2,a:5,links:'Wardrobe · sc 1, 4, 9',fb:'Any oatmeal cardigan in her size',pr:0,sc:5}];
+const tier=e=>e.c<=2?'G':e.a<=2?'P':'F';
+const TC=[['P','Protect','Critical · hard to adapt'],['F','Flex','Critical · the fallback is the plan'],['G','Gives first','Less critical']];
+let flash=-1;
+const segs=(i,k,v)=>`<div class="seg">${[1,2,3,4,5].map(n=>`<button aria-label="${k} ${n}" data-i="${i}" data-k="${k}" data-v="${n}" class="${n<=v?'f':''}"></button>`).join('')}</div>`;
+const drawTC=()=>{$('#tc').innerHTML=TC.map(([t,nm,r])=>{const its=EL.map((e,i)=>[e,i]).filter(([e])=>tier(e)===t);
+return `<div class="tcol ${t}"><h3><i></i>${nm}<span class="c">${its.length}</span></h3><div class="rule">${r}</div>${its.map(([e,i])=>`<div class="cd${i===flash?' flash':''}${e.op?' op':''}" data-i="${i}"><div class="hd2" data-i="${i}"><b>${e.n}</b>${pips(e.sc)}</div>
+<div class="mt"><span>Critical</span>${segs(i,'c',e.c)}<span>Adaptable</span>${segs(i,'a',e.a)}</div>
+<div class="fb"><b>Fallback</b> ${e.fb}</div>${e.pr||e.flag?`<div class="bdg">${e.pr?`<span class="pr">${e.pr} open catch${e.pr>1?'es':''}</span>`:''}${e.flag?`<span class="fl">Ethical flag · ${e.flag}</span>`:''}</div>`:''}
+<div class="more"><b>Linked to</b> ${e.links}<br><b>Evidence on screen</b> asked after each shoot day</div></div>`).join('')}</div>`}).join('');
+$$('#tc .seg button').forEach(b=>b.addEventListener('click',()=>{const e=EL[+b.dataset.i],was=tier(e);e[b.dataset.k]=+b.dataset.v;flash=tier(e)!==was?+b.dataset.i:-1;drawTC();drawKinds()}));
+$$('#tc .hd2').forEach(h=>h.addEventListener('click',()=>{const e=EL[+h.dataset.i];e.op=!e.op;drawTC()}))};
+const drawKinds=()=>{const of=t=>EL.filter(e=>tier(e)===t).map(e=>[e.n,'']);
+const KS=[['k-fixed','Fixed',[['Three shoot days','Hard maximum'],['NYU Level 2','Rule gate']]],['k-protect','Protect',of('P')],['k-flex','Flex',[...of('F'),['Crafty','Allow $180'],['Day 2 crew call','±30 min']]],['k-gives','Gives first',[['Extra gear beyond the pick sheets','$140'],...of('G')]],['k-ask','Ask first',[['Merging or cutting a scene','Director'],['Natural light on a Light ID','DP']]],['k-und','Undecided',[['Second camera body','Snoozed to Mon, Mar 15']]]];
+$('#kinds').innerHTML=KS.map(([c,t,its])=>`<div class="kc"><h3 class="kd ${c}"><i></i>${t}</h3><ul>${its.map(([a,b])=>`<li><b>${a}</b>${b?`<small>${b}</small>`:''}</li>`).join('')}</ul></div>`).join('')};drawKinds();drawTC();
 const SC=[[1,'Ines alone in the greenhouse',5,'Sets up everything she loses.'],[2,'Bus stop',2,'Transition. Covered by the wide.'],[3,'The Gardener teaches her to prune',4,'The relationship starts here.'],[4,'Kitchen at dawn',5,'The turn. The film doesn\'t work without it.'],[5,'Backyard, cutting flowers',4,'Payoff of sc 3.'],[6,'The photographs',3,'Why she stays.'],[7,'Bathroom mirror',3,'Her private moment.'],[8,'The Gardener leaves',3,'Loss mirrored.'],[9,'Golden hour, alone',4,'The ending.']];
 $('#scw').innerHTML=SC.map(([n,t,w,y])=>`<div class="scr2"><div><b>Sc ${n}</b></div><div>${t}</div><div><div class="bar" style="width:${w*20}%"></div></div><div>${pips(w)}</div><div class="why2">${y}</div></div>`).join('');
 $$('#scw .scr2').forEach(r=>r.addEventListener('click',()=>r.classList.toggle('op')));

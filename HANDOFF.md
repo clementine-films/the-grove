@@ -2582,3 +2582,7 @@ Done in chat: **the Gardener** (role uncast 2 days out; recommended actor needs 
 - Carried over: the three "(new field)" catches; full-catch fields; school deadline gating; where special scenes go in the build order.
 - Phone version of Producer Hat comes after this round.
 **NEXT:** fresh chat → read this section → collect her answers → mock v2 (same artifact) if needed → write the agreed version here. Build only in step 3, after the combined books + Placements session.
+### Dec 13 (2:57–3:05 PM) — mock v2 of the Brief + risk tags (same artifact)
+- **Risk chance tags AGREED ("makes sense"):** Likely = Base amount goes into the budget now as an Allow · Possible = a mitigation chosen ahead and the High amount goes on the budget's contingency log · Unlikely = no money held, only watched. Status risks table gets a "Held" column showing this.
+- **What we protect:** she found the criticality × adaptability scatter plot confusing (zone names didn't match the Brief, tier hidden in position, Flex mismatch with the kinds tab). v2 on screen 8: three columns Protect · Flex · Gives first; each Creative Core element is a card with two 5-step meters (Critical, Adaptable), highest-scene pips, fallback, open-catch count, ethical flag; clicking a meter square re-tiers the card (rule: critical ≤2 → Gives first; else adaptable ≤2 → Protect; else Flex). Fixed / Ask first / Undecided stay on the "What's fixed and what gives" tab, which reads the same list. Waiting for her reaction.
+
