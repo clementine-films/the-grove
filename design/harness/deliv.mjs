@@ -95,15 +95,20 @@ export default async (page,ok,shot,errs)=>{
   await shot('d6-paperwork');
   // press kit
   await ev(()=>go('Press Kit'));await w(500);
+  const seg=async n=>{await page.locator(`.dv-seg button:text-is("${n}")`).click();await w(350)};
+  await seg('Bios');
   ok('bios start listed',await page.locator('details:has(>summary b:text-is("Bios")) tr.dv-r').count()>=2);
+  await seg('Text');
   await page.locator('textarea[aria-label="Logline"]').fill('A girl who sorts apples spends one last harvest deciding whether to stay.');await page.locator('textarea[aria-label="Logline"]').press('Tab');await w(400);
   ok('logline saved',(await R()).pk.t.log.startsWith('A girl'));
   await page.locator('textarea[aria-label="Short synopsis"]').fill('Short one.');await page.locator('textarea[aria-label="Short synopsis"]').press('Tab');await w(400);
   s=await ST();ok('synopsis item reads Ready by itself',s[0].find(x=>x[0]==='Synopsis')[1]==='ready');
+  await seg('Press');
   await page.locator('details:has(>summary b:text-is("Screenings & awards"))').evaluate(d=>d.open=true);
   await page.locator('input[aria-label="Add a screening or award"]').fill('NYU First-Year Showcase');await page.locator('input[aria-label="Add a screening or award"]').press('Enter');await w(400);ok('screening logged',(await R()).pk.scr.length===1);
-  await page.locator('details:has(>summary b:text-is("Files"))').evaluate(d=>d.open=true);
+  await seg('Media');await page.locator('details:has(>summary b:has-text("Stills & files"))').evaluate(d=>d.open=true);
   await page.locator('input[aria-label="Add a file"]').fill('Still 01');await page.locator('input[aria-label="Add a file"]').press('Enter');await w(400);
+  await seg('Facts');
   await page.locator('details:has(>summary b:text-is("Technical sheet"))').evaluate(d=>d.open=true);await w(200);
   ok('runtime filled from the site or blank',await page.locator('input[aria-label="Runtime"]').count()===1);
   await shot('d7-presskit');

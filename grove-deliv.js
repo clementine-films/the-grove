@@ -9,10 +9,16 @@
    Her mock answers: recipients as cards · status dropdown · Compare kept · checks per asset · bios start with the
    director, producers and leads · Archive offers Post Schedule's named drives · the delivery paper also goes in the
    Wrap Book ZIP · every built-in item has an "i" saying what it is.
+   Press Kit (Festival Plan proposal, approved Dec 12, 7:41 PM; made Dec 12): synopses in four lengths, production notes,
+   bios + the filmmaker's story, journalist FAQs, captioned stills with one lead image, EPK, press clips held back until the
+   first public screening (only cleared ones print), a cover sheet per recipient with the attending contact + cell, and the
+   "capture during production" list. Sections: Text · Bios · Media · Press · Facts.
    Records (area deliv):
      dlv   {dl:[{id,n,due,fold,items:[{id,k,n,spec,src,st,rr,sub}]}], sel, tpl:[{id,n,items:[{k,n,spec}]}],
             sent:[{id,dl,d,what,how,sub,re}], as:[{id,n,cut,fmt,size,fps,au,rt,link,chk:{n,d},ck:[{id,t,on}]}],
-            pw:{<key>:'need'|'hand'|'nn'}, own:[{id,n,st}], eo:{…}, pk:{…}, ar:{it:[{id,n,what,w:[],chk}]}, clr:{flag:sig}}
+            pw:{<key>:'need'|'hand'|'nn'}, own:[{id,n,st}], eo:{…}, pk:{t:{log,sum,syS,syL,stmt,notes,story},bios,tech,scr,files:[{id,n,cap,ph,cr,link}],lead,ct,
+            epk:{tr,split,logo,use,from,to,sc:[{id,n,rt,link}]},clips:[{id,o,q,d,link,ok}],cov:{<delivery id>:{n,c}},
+            faq:[{id,q,a}]|null, cap:[{id,k,n,who,when,done}]|null}, ar:{it:[{id,n,what,w:[],chk}]}, clr:{flag:sig}}
        item.k = built-in name key or '' (her own row); item.src = 'a:<asset id>' | 'p:<paper key>' | 'k:<press kit part>' | ''
        item.st = need | ready | sent | acc | rej (paper items read Ready by themselves once the paper is done)
      dlx~<key>  an uploaded paper {u, n, at}
@@ -66,6 +72,8 @@
       ['bts','Behind-the-scenes stills','Photos of the production at work, approved for press.'],
       ['syn','Synopsis','A summary of the story. Recipients often ask for set lengths.'],
       ['stmt','Director’s statement','The director’s note on why they made the film and how.'],
+      ['pnotes','Production notes','The story of making the film, 500–1,000+ words, with quotes from cast and crew and the production’s facts and numbers.'],
+      ['epk','EPK','Electronic press kit: the trailer, a split-track trailer, selected scenes under a minute each, a title-logo still and the terms for using them.'],
       ['bios','Bios','Short biographies of the director, producers and key cast and crew.'],
       ['tech','Technical sheet','The film’s facts: runtime, aspect ratio, sound, language, country, year, shooting format.'],
       ['pk','Press kit','The whole press package: text, technical sheet, credits and links to stills, poster and trailer.']]],
@@ -90,7 +98,27 @@
       ['resid','Residuals statement','What is owed to union cast or crew when the film earns money from later uses.']]]];
   const NAMES=new Map();G.forEach(([g,L])=>L.forEach(([k,n,i])=>NAMES.set(k,{k,n,i,g})));
   const byName=n=>{const t=T(n).toLowerCase();for(const x of NAMES.values())if(x.n.toLowerCase()===t)return x;return null};
-  const info=k=>(NAMES.get(k)||{}).i||'';
+  const PKI={
+    'pk:log':'One sentence that sells the story: who, what they want, what stands in the way.',
+    'pk:sum':'A 25–50-word summary, for program guides and listings with little room.',
+    'pk:syS':'About 100–250 words. The length most festival program copy asks for.',
+    'pk:syL':'500–1,000 words. Tells the story in full but never gives away the ending.',
+    'pk:notes':'The story of making the film, 500–1,000+ words: how it came together, quotes from cast and crew, and the production’s facts and numbers.',
+    'pk:story':'The filmmaker’s own story: where they come from and what brought them to this film. Journalists often lead with it.',
+    'pk:bio':'100–500 words each.',
+    'pk:faq':'The questions journalists ask most, answered ahead so every interview starts from the same facts. Only answered questions print.',
+    'pk:lead':'The one image that represents the film. It goes first and on the cover sheet.',
+    'pk:split':'The trailer with dialogue and effects on separate tracks from the music, and no narration, so a broadcaster can re-cut or translate it.',
+    'pk:sc':'Clips under one minute each, with their running times, for broadcasters and online press.',
+    'pk:logo':'The film’s title treatment as a still image, for press and broadcasters to use.',
+    'pk:use':'The terms for using the EPK and stills: who may use them, for what, and for how long.',
+    'pk:clips':'Reviews, articles and quotes about the film. They stay out of the press kit until the film’s first public screening, and only cleared ones print.',
+    'pk:cov':'The first page of the press kit sent to each recipient, with the person attending that festival and their cell.',
+    'pk:cap':'What the press kit needs that can only be made while shooting. Hand this list to the people who will capture it.',
+    'cap:stills':'Photos of key scenes taken on the day, with the actors and characters noted for captions.',
+    'cap:bts':'Photos of the cast and crew at work.',
+    'cap:epk':'Short interviews with cast and crew recorded on set, answered in 10–15-second sound bites.'};
+  const info=k=>PKI[k]||(NAMES.get(k)||{}).i||'';
 
   // papers: made on the site (read) and uploaded here
   const SITE=['chain','cue','credits','rel','la','prole','crew'];
@@ -107,7 +135,7 @@
   const BLANK=()=>({dl:[],sel:'',tpl:[],sent:[],as:[],pw:{},own:[],eo:{},pk:{},ar:{it:null},clr:{}});
   function rec(h){h=h||H();const r=h&&h.get('dlv');const o=Object.assign(BLANK(),r&&r.d?clone(r.d):{});
     if(!Array.isArray(o.ar.it))o.ar.it=ARCH.map(([n,w])=>({id:'k'+n.replace(/\W/g,''),n,what:w,w:[],chk:''}));
-    o.pk=Object.assign({t:{},bios:null,tech:{},scr:[],files:[],ct:{}},o.pk);return o}
+    o.pk=Object.assign({t:{},bios:null,tech:{},scr:[],files:[],ct:{},lead:'',epk:{},clips:[],cov:{},faq:null,cap:null},o.pk);o.pk.epk=Object.assign({sc:[]},o.pk.epk);return o}
   function put(o){const h=H();if(!h||!canEdit())return false;return h.put('dlv',{t:'dlv',ar:'deliv',w:['deliv'],d:o})}
   let soonT=0;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(()=>{if(ON())render()},0)};
   function mut(fn,quiet){if(!canEdit()){toast('You can view Delivery, not change it');return}const o=rec();if(fn(o)===false)return;put(o);if(!quiet)soon()}
@@ -142,8 +170,8 @@
   function paperOf(o,k){if(SITE.includes(k))return sitePaper(k);if(UP.includes(k)){const u=upPaper(o,k);return {ok:u.ok,d:u.st==='hand'?'In hand':u.st==='need'?'Needed':'Not needed',home:'Paperwork',go:"GroveDeliv.go('Paperwork')"}}
     const w=o.own.find(x=>'o'+x.id===k);if(w){const f=fileRec('o'+w.id);return {ok:!!f,d:f?'In hand':'Not in hand',home:'Paperwork',go:"GroveDeliv.go('Paperwork')"}}return null}
   // press kit parts
-  const PKP=[['log','Logline'],['syS','Short synopsis'],['syL','Long synopsis'],['stmt','Director’s statement'],['bios','Bios'],['tech','Technical sheet'],['cred','Credit block'],['files','Stills & files'],['pk','Whole press kit']];
-  function pkOk(o,k){const t=o.pk.t||{};if(['log','syS','syL','stmt'].includes(k))return !!T(t[k]);if(k==='bios')return bios(o).some(b=>T(b.t));if(k==='tech')return Object.values(techVals(o)).filter(Boolean).length>=4;if(k==='cred')return !!safe(()=>GroveCredits.facts().lines,0);if(k==='files')return (o.pk.files||[]).some(f=>T(f.link));return !!T(t.log)&&!!T(t.syS)}
+  const PKP=[['log','Logline'],['sum','Summary'],['syS','Short synopsis'],['syL','Long synopsis'],['stmt','Director’s statement'],['notes','Production notes'],['bios','Bios'],['faq','Journalist FAQs'],['tech','Technical sheet'],['cred','Credit block'],['files','Stills & files'],['epk','EPK'],['pk','Whole press kit']];
+  function pkOk(o,k){const t=o.pk.t||{};if(['log','sum','syS','syL','stmt','notes'].includes(k))return !!T(t[k]);if(k==='faq')return faqs(o).some(f=>T(f.q)&&T(f.a));if(k==='epk'){const x=o.pk.epk||{};return !!T(x.tr)}if(k==='bios')return bios(o).some(b=>T(b.t));if(k==='tech')return Object.values(techVals(o)).filter(Boolean).length>=4;if(k==='cred')return !!safe(()=>GroveCredits.facts().lines,0);if(k==='files')return (o.pk.files||[]).some(f=>T(f.link));return !!T(t.log)&&!!T(t.syS)}
   const asset=(o,id)=>o.as.find(x=>x.id===id)||null;
   function srcInfo(o,src){if(!src)return null;const [t,id]=[src[0],src.slice(2)];
     if(t==='a'){const x=asset(o,id);return x?{t,n:x.n||'Asset',d:[x.cut?cutName(x.cut):'',x.fmt].filter(Boolean).join(' · '),x,go:`GroveDeliv.asel(${a(id)})`}:null}
@@ -152,7 +180,7 @@
   const cutName=id=>{const c=cuts().find(x=>x.id===id);return c?c.n:(String(id).startsWith('t:')?id.slice(2):'')};
   // a new item's starting source
   const AS_RE={master:/master/i,mezz:/mezz|master/i,dcp:/dcp/i,textless:/textless/i,trailer:/trailer/i,stereo:/stereo|mix/i,m51:/5\.1/i,me:/m ?& ?e|m&e/i,stems:/stem/i,sdh:/caption|sdh/i,cc:/caption/i,subs:/subtitle/i,poster:/poster/i,keyart:/key art|poster/i,stills:/still/i,bts:/behind/i};
-  const PK_OF={syn:'k:syS',stmt:'k:stmt',bios:'k:bios',tech:'k:tech',pk:'k:pk'};
+  const PK_OF={syn:'k:syS',stmt:'k:stmt',pnotes:'k:notes',bios:'k:bios',tech:'k:tech',epk:'k:epk',pk:'k:pk'};
   function guess(o,k){if(PK_OF[k])return PK_OF[k];if(SITE.includes(k)||UP.includes(k)){if(k==='prole'&&!isNYU())return '';return 'p:'+k}
     if(AS_RE[k]){const x=o.as.find(z=>AS_RE[k].test(z.n||''));return x?'a:'+x.id:''}return ''}
   // what an item's status reads as: papers and press kit parts show Ready by themselves once done
@@ -172,7 +200,7 @@
 
   // ---------- page state
   let selLocal='';
-  let why=new Set(),fold={},newOn=false,newSel={},newOwn=[],newTpl='',newN='',newDue='',tip='',aSel=null,cmp=false,dlMenu=false,bioEd=null;
+  let pkSeg='Text';let why=new Set(),fold={},newOn=false,newSel={},newOwn=[],newTpl='',newN='',newDue='',tip='',aSel=null,cmp=false,dlMenu=false,bioEd=null;
   const btn=(l,on,o)=>`<button type="button" class="dv-btn${o&&o.or?' o':''}${o&&o.s?' s':''}" ${o&&o.dis?'disabled':''} ${o&&o.al?`aria-label="${e(o.al)}"`:''} onclick="${on}">${l}</button>`;
   const top=(h1,right)=>`<div class="dv-top"><h1>${h1}</h1><div class="sp">${right||''}</div></div>`;
   const grp=(key,t,cnt,body,dflt)=>{const op=key in fold?fold[key]:dflt;return `<details class="dv-g" ${op?'open':''} ontoggle="GroveDeliv.fold(${a(key)},this.open)"><summary><span class="car">›</span><b>${t}</b><span class="cnt">${e(cnt)}</span></summary>${body}</details>`};
@@ -276,24 +304,68 @@
     P.filter(p=>p.kind==='crew'&&titles(p).some(t=>/^director$/i.test(t))).forEach(p=>add(p,'Director'));
     P.filter(p=>p.kind==='crew'&&titles(p).some(t=>/^(co-?)?producer$/i.test(t))).forEach(p=>add(p,titles(p).find(t=>/producer/i.test(t))));
     P.filter(p=>p.kind==='cast'&&nameOf(p)).slice(0,2).forEach(p=>add(p,safe(()=>{const c=CAST[p.ck]||{};return T(c.ch||c.name||'').toLowerCase().replace(/(^|[\s\-'(])([a-z])/g,(m,b,c2)=>b+c2.toUpperCase())},'')||'Cast'));return out}
-  function pkHTML(){const o=rec(),ed=canEdit();const t=o.pk.t||{};const B=bios(o);const tv=techVals(o);
-    const tx=(k,l,rows)=>`<div class="dv-tx"><label for="dvT${k}">${l}</label><textarea id="dvT${k}" rows="${rows}" aria-label="${e(l)}" ${dis()} oninput="this.nextElementSibling.textContent=GroveDeliv.wc(this.value)" onchange="GroveDeliv.pkt('${k}',this.value)">${e(t[k]||'')}</textarea><span class="dv-wc">${words(t[k])} words</span></div>`;
-    const TX=[['log','Logline',2],['syS','Short synopsis',3],['syL','Long synopsis',6],['stmt','Director’s statement',5]];
+  // starting journalist questions and capture list (hers to change; unanswered questions never print)
+  const FAQ0=['Where did the idea for the film come from?','Why did you want to tell this story now?','How did you find your cast?','Where did you shoot, and for how long?','What was the hardest part of making it?','What do you hope audiences take from it?','What are you working on next?'];
+  const CAP0=[['stills','Stills from the film'],['bts','Behind-the-scenes stills'],['epk','EPK interviews']];
+  const faqs=o=>Array.isArray(o.pk.faq)?o.pk.faq:FAQ0.map((q,i)=>({id:'q'+i,q,a:''}));
+  const caps=o=>Array.isArray(o.pk.cap)?o.pk.cap:CAP0.map(([k,n])=>({id:'c'+k,k,n,who:'',when:'',done:false}));
+  // word targets: [min,max]
+  const WT={sum:[25,50],syS:[100,250],syL:[500,1000],notes:[500,null],bio:[100,500]};
+  const wcH=(v,k)=>{const n=words(v);const r=WT[k];const bad=r&&n&&((r[0]&&n<r[0])||(r[1]&&n>r[1]));return `<span class="dv-wc${bad?' dv-bad':''}">${n} word${n===1?'':'s'}</span>`};
+  const rng=k=>{const r=WT[k];return r?`${r[0].toLocaleString()}${r[1]?'–'+r[1].toLocaleString():'+'} words`:''};
+  // press clips wait for the first public screening that has happened
+  function firstPublic(o){const L=(o.pk.scr||[]).filter(x=>x.pub!=='Invite-only'&&(x.k||'Screening')==='Screening'&&x.d&&x.d<=today()).map(x=>x.d).sort();return L[0]||''}
+  const clipsOut=o=>firstPublic(o)?(o.pk.clips||[]).filter(c=>c.ok&&(T(c.q)||T(c.o))):[];
+  const leadOf=o=>{const F=o.pk.files||[];return F.find(f=>f.id===o.pk.lead)||null};
+  const msP=v=>{v=T(v);if(!v)return null;const m=/^(\d+):(\d{1,2})$/.exec(v);if(m&&+m[2]<60)return +m[1]*60+ +m[2];if(/^\d+$/.test(v))return +v;return undefined};
+  const SEGS=['Text','Bios','Media','Press','Facts'];
+  function pkHTML(){const o=rec(),ed=canEdit();const t=o.pk.t||{};
+    const ib=k=>`<button type="button" class="dv-i${tip===k?' on':''}" aria-label="What this is" onclick="event.preventDefault();event.stopPropagation();GroveDeliv.tip(${a(k)})">i</button>`;
+    const tx=(k,l,rows)=>`<div class="dv-tx"><div class="dv-txl"><span class="dv-txn">${l}${ib('pk:'+k)}</span>${WT[k]?`<span class="dv-rg">${rng(k)}</span>`:''}</div><textarea id="dvT${k}" rows="${rows}" aria-label="${e(l)}" ${dis()} oninput="this.nextElementSibling.outerHTML=GroveDeliv.wc(this.value,'${k}')" onchange="GroveDeliv.pkt('${k}',this.value)">${e(t[k]||'')}</textarea>${wcH(t[k],k)}${tip==='pk:'+k?`<div class="dv-txt">${tipBox('pk:'+k)}</div>`:''}</div>`;
     let h=top('Press Kit',btn('PDF',"GroveDeliv.print('pk')")+btn('Word','GroveDeliv.pkWord()'));
-    h+=grp('pk:t','Text',`${TX.filter(x=>T(t[x[0]])).length} of 4`,TX.map(x=>tx(...x)).join(''),true);
-    h+=grp('pk:b','Bios',`${B.filter(b=>T(b.t)).length} of ${B.length}`,`<table class="dv-t dv-ed"><colgroup><col style="width:8px"><col style="width:22%"><col style="width:18%"><col><col style="width:34px"></colgroup><tbody>${B.map(b=>`<tr class="dv-r"><td class="dv-e"></td><td><b>${e(b.n)}</b></td><td>${inp('Role',b.r,`GroveDeliv.bset(${a(b.id)},'r',this.value)`)}</td><td><textarea class="dv-in" rows="${T(b.t)?3:1}" aria-label="Bio of ${e(b.n)}" placeholder="Bio" ${dis()} onchange="GroveDeliv.bset(${a(b.id)},'t',this.value)">${e(b.t||'')}</textarea></td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove bio" onclick="GroveDeliv.bdel(${a(b.id)},this)">✕</button>`:''}</td></tr>`).join('')}
-      ${ed?`<tr class="dv-addr"><td></td><td colspan="4"><input class="dv-in add" list="dvPeople" aria-label="Add a bio" placeholder="+ Person from People" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.badd(this.value)"><datalist id="dvPeople">${people().filter(p=>nameOf(p)&&!B.some(b=>b.pid===p.id)).map(p=>`<option value="${e(nameOf(p))}">`).join('')}</datalist></td></tr>`:''}</tbody></table>`,true);
-    h+=grp('pk:tech','Technical sheet',String(Object.values(tv).filter(Boolean).length),`<div class="dv-g4">${TECH.map(([k,l])=>fl(l,inp(l,tv[k],`GroveDeliv.tech('${k}',this.value)`))).join('')}</div>`,false);
-    const ct=safe(()=>GroveCredits.plainText(),'')||'';
-    h+=grp('pk:cr','Credit block',ct?'from Credits':'none',ct?`<pre class="dv-pre">${e(ct.split('\n').slice(0,40).join('\n'))}${ct.split('\n').length>40?'\n…':''}</pre>`:`<div class="dv-pad"><button type="button" class="dv-a" onclick="GroveShell.tool('credits','Credit List')">Credits</button></div>`,false);
-    const S=o.pk.scr||[];
-    h+=grp('pk:scr','Screenings &amp; awards',String(S.length),`<table class="dv-t dv-ed"><colgroup><col style="width:150px"><col><col style="width:130px"><col style="width:150px"><col style="width:34px"></colgroup><tbody>${S.map(x=>`<tr class="dv-r"><td>${inp('Date',x.d,`GroveDeliv.scset(${a(x.id)},'d',this.value)`,{type:'date'})}</td><td>${inp('Screening or award',x.n,`GroveDeliv.scset(${a(x.id)},'n',this.value)`,{cls:'b'})}</td><td>${sel('Kind',x.k||'Screening',['Screening','Award','Laurel'],`GroveDeliv.scset(${a(x.id)},'k',this.value)`)}</td><td>${sel('Public or invite-only',x.pub||'Public',['Public','Invite-only'],`GroveDeliv.scset(${a(x.id)},'pub',this.value)`)}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove screening" onclick="GroveDeliv.scdel(${a(x.id)},this)">✕</button>`:''}</td></tr>`).join('')}
-      ${ed?`<tr class="dv-addr"><td colspan="5"><input class="dv-in add" aria-label="Add a screening or award" placeholder="+ Screening or award" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.scadd(this.value)"></td></tr>`:''}</tbody></table>`,S.length>0);
-    const F=o.pk.files||[];
-    h+=grp('pk:f','Files',`${F.filter(f=>T(f.link)).length} linked`,`<table class="dv-t dv-ed"><colgroup><col style="width:8px"><col style="width:20%"><col><col style="width:32%"><col style="width:34px"></colgroup><tbody>${F.map(f=>`<tr class="dv-r"><td class="dv-e${T(f.link)?'':' bad'}"></td><td>${inp('File',f.n,`GroveDeliv.fset(${a(f.id)},'n',this.value)`,{cls:'b'})}</td><td>${inp('Caption and credit',f.cap,`GroveDeliv.fset(${a(f.id)},'cap',this.value)`,{ph:'Caption · Photo: name'})}</td><td>${inp('Link',f.link,`GroveDeliv.fset(${a(f.id)},'link',this.value)`,{ph:'Link'})}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove file" onclick="GroveDeliv.fdel(${a(f.id)},this)">✕</button>`:''}</td></tr>`).join('')}
-      ${ed?`<tr class="dv-addr"><td></td><td colspan="4"><input class="dv-in add" aria-label="Add a file" placeholder="+ File by link" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.fadd(this.value)"></td></tr>`:''}</tbody></table>`,F.length>0);
-    const C=o.pk.ct||{};
-    h+=grp('pk:ct','Contact',T(C.n)||'',`<div class="dv-g4">${fl('Name',inp('Contact name',C.n,"GroveDeliv.ct('n',this.value)"))}${fl('Email',inp('Contact email',C.e,"GroveDeliv.ct('e',this.value)"))}${fl('Phone',inp('Contact phone',C.p,"GroveDeliv.ct('p',this.value)"))}</div>`,false);
+    if(!SEGS.includes(pkSeg))pkSeg='Text';
+    h+=`<div class="dv-seg" role="tablist">${SEGS.map(s=>`<button type="button" role="tab" class="${s===pkSeg?'on':''}" onclick="GroveDeliv.pkSeg(${a(s)})">${s}</button>`).join('')}</div>`;
+    if(pkSeg==='Text'){
+      const SY=[['log','Logline',2],['sum','Summary',3],['syS','Short synopsis',5],['syL','Long synopsis',10]];
+      h+=grp('pk:t','Synopses',`${SY.filter(x=>T(t[x[0]])).length} of 4`,SY.map(x=>tx(...x)).join(''),true);
+      const NT=[['stmt','Director’s statement',6],['notes','Production notes',10]];
+      h+=grp('pk:n','Statement &amp; production notes',`${NT.filter(x=>T(t[x[0]])).length} of 2`,NT.map(x=>tx(...x)).join(''),true);
+      const Q=faqs(o);
+      h+=grp('pk:faq','Journalist FAQs'+ib('pk:faq'),`${Q.filter(f=>T(f.q)&&T(f.a)).length} answered`,`${tip==='pk:faq'?`<div class="dv-pad">${tipBox('pk:faq')}</div>`:''}<table class="dv-t dv-ed"><colgroup><col style="width:36%"><col><col style="width:34px"></colgroup><tbody>${Q.map(f=>`<tr class="dv-r"><td><textarea class="dv-in b" rows="2" aria-label="Question" ${dis()} onchange="GroveDeliv.qset(${a(f.id)},'q',this.value)">${e(f.q)}</textarea></td><td><textarea class="dv-in" rows="${T(f.a)?3:2}" aria-label="Answer to ${e(f.q)}" placeholder="Answer" ${dis()} onchange="GroveDeliv.qset(${a(f.id)},'a',this.value)">${e(f.a||'')}</textarea></td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove question" onclick="GroveDeliv.qdel(${a(f.id)},this)">✕</button>`:''}</td></tr>`).join('')}
+        ${ed?`<tr class="dv-addr"><td colspan="3"><input class="dv-in add" aria-label="Add a question" placeholder="+ Question" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.qadd(this.value)"></td></tr>`:''}</tbody></table>`,false)}
+    else if(pkSeg==='Bios'){const B=bios(o);
+      h+=grp('pk:st','The filmmaker’s story',T(t.story)?wcH(t.story).replace(/<[^>]+>/g,''):'',tx('story','The filmmaker’s story',6),true);
+      h+=grp('pk:b','Bios',`${B.filter(b=>T(b.t)).length} of ${B.length} · ${rng('bio')} each`,`<table class="dv-t dv-ed dv-bio"><colgroup><col style="width:8px"><col style="width:20%"><col style="width:17%"><col><col style="width:78px"><col style="width:34px"></colgroup><tbody>${B.map(b=>`<tr class="dv-r"><td class="dv-e"></td><td><b>${e(b.n)}</b></td><td>${inp('Role',b.r,`GroveDeliv.bset(${a(b.id)},'r',this.value)`)}</td><td><textarea class="dv-in" rows="${T(b.t)?4:1}" aria-label="Bio of ${e(b.n)}" placeholder="Bio" ${dis()} oninput="this.closest('tr').querySelector('.dv-wc').outerHTML=GroveDeliv.wc(this.value,'bio')" onchange="GroveDeliv.bset(${a(b.id)},'t',this.value)">${e(b.t||'')}</textarea></td><td>${wcH(b.t,'bio')}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove bio" onclick="GroveDeliv.bdel(${a(b.id)},this)">✕</button>`:''}</td></tr>`).join('')}
+        ${ed?`<tr class="dv-addr"><td></td><td colspan="5"><input class="dv-in add" list="dvPeople" aria-label="Add a bio" placeholder="+ Person from People" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.badd(this.value)"><datalist id="dvPeople">${people().filter(p=>nameOf(p)&&!B.some(b=>b.pid===p.id)).map(p=>`<option value="${e(nameOf(p))}">`).join('')}</datalist></td></tr>`:''}</tbody></table>`,true);
+      const C=o.pk.ct||{};
+      h+=grp('pk:ct','Press contact',T(C.n)||'',`<div class="dv-g4">${fl('Name',inp('Contact name',C.n,"GroveDeliv.ct('n',this.value)"))}${fl('Email',inp('Contact email',C.e,"GroveDeliv.ct('e',this.value)"))}${fl('Phone',inp('Contact phone',C.p,"GroveDeliv.ct('p',this.value)"))}</div>`,false)}
+    else if(pkSeg==='Media'){const F=o.pk.files||[];const L=leadOf(o);
+      h+=grp('pk:f','Stills &amp; files'+ib('pk:lead'),`${F.filter(f=>T(f.link)).length} linked${L?' · lead: '+T(L.n):''}`,`${tip==='pk:lead'?`<div class="dv-pad">${tipBox('pk:lead')}</div>`:''}<table class="dv-t dv-ed dv-stl"><colgroup><col style="width:8px"><col style="width:78px"><col style="width:15%"><col><col style="width:15%"><col style="width:13%"><col style="width:22%"><col style="width:34px"></colgroup><thead><tr><th></th><th>Lead</th><th>File</th><th>Actors &amp; characters</th><th>Photographer</th><th>Copyright</th><th>Link</th><th></th></tr></thead><tbody>${F.map(f=>`<tr class="dv-r"><td class="dv-e${T(f.link)?'':' bad'}"></td><td class="dv-ld"><label><input type="radio" name="dvLead" aria-label="Lead image ${e(f.n)}" ${o.pk.lead===f.id?'checked':''} ${dis()} onclick="GroveDeliv.lead(${a(f.id)})"><span class="dv-lbm">Lead image</span></label></td><td>${inp('File',f.n,`GroveDeliv.fset(${a(f.id)},'n',this.value)`,{cls:'b'})}</td><td>${inp('Actors and characters',f.cap,`GroveDeliv.fset(${a(f.id)},'cap',this.value)`,{ph:'Actor as Character'})}</td><td>${inp('Photographer',f.ph,`GroveDeliv.fset(${a(f.id)},'ph',this.value)`,{ph:'Photo: name'})}</td><td>${inp('Copyright',f.cr,`GroveDeliv.fset(${a(f.id)},'cr',this.value)`,{ph:'© year owner'})}</td><td>${inp('Link',f.link,`GroveDeliv.fset(${a(f.id)},'link',this.value)`,{ph:'Link'})}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove file" onclick="GroveDeliv.fdel(${a(f.id)},this)">✕</button>`:''}</td></tr>`).join('')}
+        ${ed?`<tr class="dv-addr"><td></td><td colspan="7"><input class="dv-in add" aria-label="Add a file" placeholder="+ Still or file by link" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.fadd(this.value)"></td></tr>`:''}</tbody></table>`,true);
+      const X=o.pk.epk||{};const SC=X.sc||[];const nE=['tr','split','logo'].filter(k=>T(X[k])).length+SC.filter(z=>T(z.link)).length;
+      const lnk=(k,l)=>`<tr class="dv-r"><td class="dv-e"></td><td><b>${l}</b>${['split','logo'].includes(k)?ib('pk:'+k):''}${tipBox('pk:'+k)}</td><td colspan="2">${inp(l+' link',X[k],`GroveDeliv.epk('${k}',this.value)`,{ph:'Link'})}</td><td></td></tr>`;
+      h+=grp('pk:epk','EPK',nE?`${nE} linked`:'',`<table class="dv-t dv-ed"><colgroup><col style="width:8px"><col style="width:26%"><col><col style="width:110px"><col style="width:34px"></colgroup><tbody>${lnk('tr','Trailer')}${lnk('split','Split-track trailer')}${lnk('logo','Title-logo still')}
+        <tr class="dv-sh"><td></td><td colspan="4"><b>Selected scenes</b>${ib('pk:sc')}${tipBox('pk:sc')}</td></tr>
+        ${SC.map(z=>`<tr class="dv-r"><td class="dv-e${z.rt>60?' bad':''}" ${z.rt>60?'title="Over one minute"':''}></td><td>${inp('Scene',z.n,`GroveDeliv.scn(${a(z.id)},'n',this.value)`,{cls:'b'})}</td><td>${inp('Scene link',z.link,`GroveDeliv.scn(${a(z.id)},'link',this.value)`,{ph:'Link'})}</td><td>${inp('Running time (min:sec)',z.rt!=null?ms(z.rt):'',`GroveDeliv.scn(${a(z.id)},'rt',this.value)`,{ph:'0:45',cls:z.rt>60?'dv-over':''})}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove scene" onclick="GroveDeliv.scdl(${a(z.id)},this)">✕</button>`:''}</td></tr>`).join('')}
+        ${ed?`<tr class="dv-addr"><td></td><td colspan="4"><input class="dv-in add" aria-label="Add a selected scene" placeholder="+ Scene" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.scnadd(this.value)"></td></tr>`:''}
+        <tr class="dv-sh"><td></td><td colspan="4"><b>Usage terms</b>${ib('pk:use')}${tipBox('pk:use')}</td></tr>
+        <tr class="dv-r"><td></td><td colspan="3"><textarea class="dv-in" rows="2" aria-label="Usage terms" placeholder="For press and festival promotion of the film only." ${dis()} onchange="GroveDeliv.epk('use',this.value)">${e(X.use||'')}</textarea></td><td></td></tr>
+        <tr class="dv-r"><td></td><td colspan="3"><div class="dv-win">${fl('From',inp('Usage from',X.from,"GroveDeliv.epk('from',this.value)",{type:'date'}))}${fl('Until',inp('Usage until',X.to,"GroveDeliv.epk('to',this.value)",{type:'date'}))}</div></td><td></td></tr></tbody></table>`,false);
+      const CP=caps(o);
+      h+=grp('pk:cap','Capture during production'+ib('pk:cap'),`${CP.filter(c=>c.done).length} of ${CP.length} done`,`${tip==='pk:cap'?`<div class="dv-pad">${tipBox('pk:cap')}</div>`:''}<table class="dv-t dv-ed"><colgroup><col style="width:44px"><col style="width:30%"><col><col style="width:26%"><col style="width:34px"></colgroup><thead><tr><th>Done</th><th>What</th><th>Who</th><th>When</th><th></th></tr></thead><tbody>${CP.map(c=>`<tr class="dv-r${c.done?' dv-dn':''}"><td class="dv-ld"><label><input type="checkbox" aria-label="Done: ${e(c.n)}" ${c.done?'checked':''} ${dis()} onchange="GroveDeliv.cset(${a(c.id)},'done',this.checked)"><span class="dv-lbm">Done</span></label></td><td><span class="dv-wn">${inp('What to capture',c.n,`GroveDeliv.cset(${a(c.id)},'n',this.value)`,{cls:'b'})}${c.k?ib('cap:'+c.k):''}</span>${c.k?tipBox('cap:'+c.k):''}</td><td>${inp('Who captures '+c.n,c.who,`GroveDeliv.cset(${a(c.id)},'who',this.value)`,{ph:'Who',list:'dvPeople2'})}</td><td>${inp('When '+c.n,c.when,`GroveDeliv.cset(${a(c.id)},'when',this.value)`,{ph:'Shoot days'})}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove capture item" onclick="GroveDeliv.cdel(${a(c.id)},this)">✕</button>`:''}</td></tr>`).join('')}
+        ${ed?`<tr class="dv-addr"><td colspan="5"><input class="dv-in add" aria-label="Add something to capture" placeholder="+ Something to capture" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.cadd(this.value)"></td></tr>`:''}</tbody></table><datalist id="dvPeople2">${people().filter(p=>nameOf(p)).map(p=>`<option value="${e(nameOf(p))}">`).join('')}</datalist>`,true)}
+    else if(pkSeg==='Press'){const S=o.pk.scr||[];
+      h+=grp('pk:scr','Screenings &amp; awards',String(S.length),`<table class="dv-t dv-ed"><colgroup><col style="width:150px"><col><col style="width:130px"><col style="width:150px"><col style="width:34px"></colgroup><tbody>${S.map(x=>`<tr class="dv-r"><td>${inp('Date',x.d,`GroveDeliv.scset(${a(x.id)},'d',this.value)`,{type:'date'})}</td><td>${inp('Screening or award',x.n,`GroveDeliv.scset(${a(x.id)},'n',this.value)`,{cls:'b'})}</td><td>${sel('Kind',x.k||'Screening',['Screening','Award','Laurel'],`GroveDeliv.scset(${a(x.id)},'k',this.value)`)}</td><td>${sel('Public or invite-only',x.pub||'Public',['Public','Invite-only'],`GroveDeliv.scset(${a(x.id)},'pub',this.value)`)}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove screening" onclick="GroveDeliv.scdel(${a(x.id)},this)">✕</button>`:''}</td></tr>`).join('')}
+        ${ed?`<tr class="dv-addr"><td colspan="5"><input class="dv-in add" aria-label="Add a screening or award" placeholder="+ Screening or award" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.scadd(this.value)"></td></tr>`:''}</tbody></table>`,true);
+      const CL=o.pk.clips||[];const fp=firstPublic(o);
+      h+=grp('pk:cl','Press clips'+ib('pk:clips'),`${CL.length} clip${CL.length===1?'':'s'}${CL.length?fp?` · ${CL.filter(c=>c.ok).length} cleared`:' · held back until the first public screening':''}`,`${tip==='pk:clips'?`<div class="dv-pad">${tipBox('pk:clips')}</div>`:''}<table class="dv-t dv-ed"><colgroup><col style="width:92px"><col style="width:18%"><col><col style="width:150px"><col style="width:20%"><col style="width:34px"></colgroup><thead><tr><th>Cleared</th><th>Outlet</th><th>Quote or headline</th><th>Date</th><th>Link</th><th></th></tr></thead><tbody>${CL.map(c=>`<tr class="dv-r"><td class="dv-ld"><label><input type="checkbox" aria-label="Cleared to use: ${e(c.o)}" ${c.ok?'checked':''} ${dis()} onchange="GroveDeliv.clset(${a(c.id)},'ok',this.checked)"><span class="dv-lbm">Cleared to use</span></label></td><td>${inp('Outlet',c.o,`GroveDeliv.clset(${a(c.id)},'o',this.value)`,{cls:'b'})}</td><td><textarea class="dv-in" rows="${T(c.q)?2:1}" aria-label="Quote or headline" ${dis()} onchange="GroveDeliv.clset(${a(c.id)},'q',this.value)">${e(c.q||'')}</textarea></td><td>${inp('Clip date',c.d,`GroveDeliv.clset(${a(c.id)},'d',this.value)`,{type:'date'})}</td><td>${inp('Clip link',c.link,`GroveDeliv.clset(${a(c.id)},'link',this.value)`,{ph:'Link'})}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove clip" onclick="GroveDeliv.cldel(${a(c.id)},this)">✕</button>`:''}</td></tr>`).join('')}
+        ${ed?`<tr class="dv-addr"><td colspan="6"><input class="dv-in add" aria-label="Add a press clip" placeholder="+ Clip (outlet)" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.cladd(this.value)"></td></tr>`:''}</tbody></table>`,CL.length>0);
+      const D=o.dl;const CV=o.pk.cov||{};
+      h+=grp('pk:cov','Cover sheets'+ib('pk:cov'),D.length?`${D.filter(d=>T((CV[d.id]||{}).n)).length} of ${D.length}`:'',`${tip==='pk:cov'?`<div class="dv-pad">${tipBox('pk:cov')}</div>`:''}${D.length?`<table class="dv-t dv-ed"><colgroup><col style="width:28%"><col><col style="width:22%"><col style="width:84px"></colgroup><thead><tr><th>Recipient</th><th>Attending contact</th><th>Cell</th><th></th></tr></thead><tbody>${D.map(d=>{const c=CV[d.id]||{};return `<tr class="dv-r"><td><b>${e(d.n||'Delivery')}</b></td><td>${inp('Attending contact for '+(d.n||'Delivery'),c.n,`GroveDeliv.cov(${a(d.id)},'n',this.value)`,{ph:'Name',list:'dvPeople2'})}</td><td>${inp('Cell for '+(d.n||'Delivery'),c.c,`GroveDeliv.cov(${a(d.id)},'c',this.value)`,{ph:'Cell'})}</td><td>${btn('PDF',`GroveDeliv.print('pkc',${a(d.id)})`,{s:1,al:'Press kit with cover sheet for '+(d.n||'Delivery')})}</td></tr>`}).join('')}</tbody></table><datalist id="dvPeople2">${people().filter(p=>nameOf(p)).map(p=>`<option value="${e(nameOf(p))}">`).join('')}</datalist>`:`<div class="dv-empty dv-pad">No deliveries yet.</div>`}`,D.length>0)}
+    else{const tv=techVals(o);
+      h+=grp('pk:tech','Technical sheet',String(Object.values(tv).filter(Boolean).length),`<div class="dv-g4">${TECH.map(([k,l])=>fl(l,inp(l,tv[k],`GroveDeliv.tech('${k}',this.value)`))).join('')}</div>`,true);
+      const ct=safe(()=>GroveCredits.plainText(),'')||'';
+      h+=grp('pk:cr','Credit block',ct?'from Credits':'none',ct?`<pre class="dv-pre">${e(ct.split('\n').slice(0,40).join('\n'))}${ct.split('\n').length>40?'\n…':''}</pre>`:`<div class="dv-pad"><button type="button" class="dv-a" onclick="GroveShell.tool('credits','Credit List')">Credits</button></div>`,true)}
     return h}
 
   // ---------- Archive
@@ -328,22 +400,40 @@
   function pwRows(o){const out=[];SITE.forEach(k=>{const p=sitePaper(k);if(p)out.push([pname(k),p.home,p.ok?'Ready':'Not ready',p.d])});UP.forEach(k=>{const u=upPaper(o,k);if(u.st!=='nn')out.push([pname(k),'Uploaded here',u.st==='hand'?'In hand':'Needed',u.f?u.f.n:''])});o.own.forEach(w=>out.push([T(w.n)||'Paper','Uploaded here',fileRec('o'+w.id)?'In hand':'Not in hand','']));return out}
   function pwHTML(){const o=rec();return `<section class="prpage portrait dvp">${phd('Paperwork Index')}<table class="dvp-t"><thead><tr><th>Paper</th><th>Comes from</th><th>Status</th><th>Detail</th></tr></thead><tbody>${pwRows(o).map(r=>`<tr class="sqkeep"><td><b>${e(r[0])}</b></td><td>${e(r[1])}</td><td class="${/Not|Needed/.test(r[2])?'dvp-bad':''}">${e(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></section>`}
   function asHTML(){const o=rec();return `<section class="prpage portrait dvp">${phd('Asset List')}<table class="dvp-t"><thead><tr><th>Asset</th><th>Cut</th><th>Facts</th><th>Where it lives</th><th>Checked</th></tr></thead><tbody>${o.as.map(x=>`<tr class="sqkeep"><td><b>${e(x.n)}</b></td><td>${e(x.cut?cutName(x.cut):'')}</td><td>${e([x.fmt,x.size,T(x.fps)?x.fps+' fps':'',x.au,x.rt!=null&&x.rt!==''?ms(x.rt):''].filter(Boolean).join(' · '))}</td><td>${T(x.link)?lk(x.link):'<span class="dvp-bad">No link</span>'}</td><td>${x.chk&&x.chk.d?e(x.chk.n+' · '+mdS(x.chk.d)):''}</td></tr>`).join('')||'<tr><td colspan="5">No assets</td></tr>'}</tbody></table></section>`}
-  function pkHTMLp(){const o=rec();const t=o.pk.t||{};const tv=techVals(o);const B=bios(o).filter(b=>T(b.t));const ct=safe(()=>GroveCredits.plainText(),'')||'';const S=o.pk.scr||[];const F=(o.pk.files||[]).filter(f=>T(f.link));const C=o.pk.ct||{};
-    const sec=(h,b)=>b?`<h2 class="dvp-s">${h}</h2>${b}`:'';const para=s=>T(s)?String(s).split(/\n\s*\n/).map(p=>`<p>${e(p.trim())}</p>`).join(''):'';
-    return `<section class="prpage portrait dvp dvp-pk"><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${T(t.log)?`<p class="dvp-log">${e(t.log)}</p>`:''}
-      ${sec('Synopsis',para(t.syS))}${sec('Long synopsis',para(t.syL))}${sec('Director’s statement',para(t.stmt))}
-      ${sec('Technical sheet',Object.values(tv).some(Boolean)?`<table class="dvp-kv">${TECH.filter(([k])=>tv[k]).map(([k,l])=>`<tr><td>${l}</td><td>${e(tv[k])}</td></tr>`).join('')}</table>`:'')}
-      ${sec('Bios',B.map(b=>`<p><b>${e(b.n)}</b>${b.r?' · '+e(b.r):''}<br>${e(b.t)}</p>`).join(''))}
-      ${sec('Screenings &amp; awards',S.length?`<table class="dvp-kv">${S.map(x=>`<tr><td>${e(md(x.d))}</td><td>${e(x.n)}${x.k&&x.k!=='Screening'?' · '+e(x.k):''}</td></tr>`).join('')}</table>`:'')}
-      ${sec('Stills &amp; files',F.length?`<table class="dvp-kv">${F.map(f=>`<tr><td>${e(f.n)}</td><td>${e(f.cap)}<br>${lk(f.link)}</td></tr>`).join('')}</table>`:'')}
-      ${sec('Credits',ct?`<pre class="dvp-pre">${e(ct)}</pre>`:'')}
-      ${sec('Contact',T(C.n)||T(C.e)?`<p>${[C.n,C.e,C.p].filter(T).map(e).join(' · ')}</p>`:'')}</section>`}
+  // the press kit as printed / Word: one list of parts so both read the same
+  function pkParts(o){const t=o.pk.t||{};const tv=techVals(o);const X=o.pk.epk||{};
+    const P=[];const add=(h,k,v)=>{if(v&&(!Array.isArray(v)||v.length))P.push({h,k,v})};
+    add('Summary','p',T(t.sum));add('Synopsis','p',t.syS);add('Long synopsis','p',t.syL);add('Director’s statement','p',t.stmt);add('Production notes','p',t.notes);
+    add('Technical sheet','kv',TECH.filter(([k])=>tv[k]).map(([k,l])=>[l,tv[k]]));
+    add('The filmmaker’s story','p',t.story);
+    add('Bios','bio',bios(o).filter(b=>T(b.t)).map(b=>[b.n+(b.r?' · '+b.r:''),b.t]));
+    add('Journalist FAQs','faq',faqs(o).filter(f=>T(f.q)&&T(f.a)).map(f=>[f.q,f.a]));
+    add('Screenings & awards','kv',(o.pk.scr||[]).map(x=>[md(x.d),x.n+(x.k&&x.k!=='Screening'?' · '+x.k:'')]));
+    add('Press','faq',clipsOut(o).map(c=>[[c.o,mdS(c.d)].filter(Boolean).join(' · '),[T(c.q)?'“'+T(c.q).replace(/^["“]|["”]$/g,'')+'”':'',T(c.link)].filter(Boolean).join('\n')]));
+    const F=(o.pk.files||[]).filter(f=>T(f.link));const L=leadOf(o);if(L&&T(L.link))F.sort((x,y)=>(y.id===L.id)-(x.id===L.id));
+    add('Stills & files','still',F.map(f=>({n:f.n+(L&&f.id===L.id?' · Lead image':''),cap:[T(f.cap),T(f.ph)?(/^photo/i.test(T(f.ph))?T(f.ph):'Photo: '+T(f.ph)):'',T(f.cr)].filter(Boolean).join(' · '),link:f.link})));
+    const ep=[['Trailer',X.tr],['Split-track trailer',X.split],['Title-logo still',X.logo]].filter(x=>T(x[1])).map(x=>[x[0],T(x[1])]).concat((X.sc||[]).filter(z=>T(z.link)).map(z=>[(z.n||'Scene')+(z.rt!=null?' · '+ms(z.rt):''),T(z.link)]));
+    if(T(X.use)||X.from||X.to)ep.push(['Usage',[T(X.use),X.from||X.to?[X.from?'from '+md(X.from):'',X.to?'until '+md(X.to):''].filter(Boolean).join(' '):''].filter(Boolean).join(' · ')]);
+    add('EPK','kv',ep);
+    add('Credits','pre',safe(()=>GroveCredits.plainText(),'')||'');
+    const C=o.pk.ct||{};add('Press contact','p',[C.n,C.e,C.p].filter(T).join(' · '));
+    return P}
+  function pkHTMLp(D){const o=rec();const t=o.pk.t||{};const tv=techVals(o);
+    const para=s=>T(s)?String(s).split(/\n\s*\n/).map(p=>`<p>${e(p.trim())}</p>`).join(''):'';
+    const body=pkParts(o).map(x=>`<h2 class="dvp-s">${e(x.h)}</h2>`+(x.k==='p'?para(x.v):x.k==='pre'?`<pre class="dvp-pre">${e(x.v)}</pre>`:x.k==='kv'?`<table class="dvp-kv">${x.v.map(([k,v])=>`<tr><td>${e(k)}</td><td>${/^https?:/i.test(v)?lk(v):e(v)}</td></tr>`).join('')}</table>`:x.k==='still'?`<table class="dvp-kv">${x.v.map(f=>`<tr><td>${e(f.n)}</td><td>${e(f.cap)}${f.cap?'<br>':''}${lk(f.link)}</td></tr>`).join('')}</table>`:x.v.map(([a1,b1])=>`<p><b>${e(a1)}</b><br>${String(b1).split('\n').map(z=>/^https?:/i.test(z)?lk(z):e(z)).join('<br>')}</p>`).join(''))).join('');
+    let cov='';if(D){const c=(o.pk.cov||{})[D.id]||{};const L=leadOf(o);const C=o.pk.ct||{};
+      cov=`<section class="prpage portrait dvp dvp-cov"><div class="dvp-cb">${e(D.n||'')}</div><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${T(t.log)?`<p class="dvp-log">${e(t.log)}</p>`:''}
+        <table class="dvp-kv">${[['Runtime',tv.rt],['Year',tv.yr],['Country',tv.ctry],['Language',tv.lang]].filter(x=>T(x[1])).map(([k,v])=>`<tr><td>${k}</td><td>${e(v)}</td></tr>`).join('')}</table>
+        ${T(c.n)||T(c.c)?`<div class="dvp-att"><span>Attending</span><b>${e(T(c.n))}</b>${T(c.c)?`<em>${e(T(c.c))}</em>`:''}</div>`:''}
+        ${T(C.n)||T(C.e)?`<div class="dvp-att"><span>Press contact</span><b>${e(T(C.n))}</b><em>${[C.e,C.p].filter(T).map(e).join(' · ')}</em></div>`:''}
+        ${L&&T(L.link)?`<div class="dvp-ld"><span>Lead image</span>${e(L.n)}${T(L.cap)?' · '+e(L.cap):''}<br>${lk(L.link)}</div>`:''}</section>`}
+    return cov+`<section class="prpage portrait dvp dvp-pk"><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${T(t.log)?`<p class="dvp-log">${e(t.log)}</p>`:''}${body}</section>`}
   function paperHTMLp(D){const ct=safe(()=>GroveCredits.plainText(),'')||'';let h=listHTML(D);
     if(D.items.some(it=>it.src==='p:credits')&&ct)h+=`<section class="prpage portrait dvp">${phd('Final Credits')}<pre class="dvp-pre">${e(ct)}</pre></section>`;
     if(D.items.some(it=>it.src==='p:chain')&&window.GroveRights)h+=safe(()=>GroveRights.summaryHTML()+GroveRights.indexHTML(),'');
     return h+pwHTML()}
   function src(kind,id){return ()=>{const o=rec();const D=o.dl.find(x=>x.id===id);let h='',lbl='Delivery';
-    if(kind==='list'&&D){h=listHTML(D);lbl='Delivery_'+D.n}else if(kind==='paper'&&D){h=paperHTMLp(D);lbl='Delivery Paper_'+D.n}else if(kind==='pw'){h=pwHTML();lbl='Paperwork Index'}else if(kind==='as'){h=asHTML();lbl='Asset List'}else if(kind==='pk'){h=pkHTMLp();lbl='Press Kit'}
+    if(kind==='list'&&D){h=listHTML(D);lbl='Delivery_'+D.n}else if(kind==='paper'&&D){h=paperHTMLp(D);lbl='Delivery Paper_'+D.n}else if(kind==='pw'){h=pwHTML();lbl='Paperwork Index'}else if(kind==='as'){h=asHTML();lbl='Asset List'}else if(kind==='pk'){h=pkHTMLp();lbl='Press Kit'}else if(kind==='pkc'&&D){h=pkHTMLp(D);lbl='Press Kit_'+D.n}
     return {h,sel:h?[['dlv',lbl]]:[],opt:{bw:false,prep:''},file:fname(lbl)}}}
 
   // ---------- ZIP: checklist PDF, credits text, chain of title folder, signed and uploaded papers
@@ -382,15 +472,14 @@
       const x=document.createElement('a');x.href=URL.createObjectURL(blob);x.download=fname('Delivery Paper_'+D.n)+'.zip';document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove()},800);window._dvLast={k:'zip',n:F.length,names:F.map(f=>f.name)}}
     catch(x){console.error(x);toast('The ZIP could not be made. Check your connection and try again.')}finally{zipping=false;if(ON())render()}}
   // Word (.docx) press kit
-  function pkWord(){const o=rec();const t=o.pk.t||{};const tv=techVals(o);const X=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const P=(s,f)=>{f=f||{};return `<w:p><w:pPr><w:spacing w:before="${f.bf||0}" w:after="${f.af??120}"/></w:pPr>${String(s).split('\n').map((x,i)=>`${i?'<w:r><w:br/></w:r>':''}<w:r><w:rPr><w:rFonts w:ascii="${f.g?'EB Garamond':'Lato'}" w:hAnsi="${f.g?'EB Garamond':'Lato'}"/>${f.b?'<w:b/>':''}<w:sz w:val="${(f.sz||11)*2}"/></w:rPr><w:t xml:space="preserve">${X(x)}</w:t></w:r>`).join('')}</w:p>`};
+  function pkWord(){const o=rec();const t=o.pk.t||{};const X=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const P=(s,f)=>{f=f||{};return `<w:p><w:pPr><w:spacing w:before="${f.bf||0}" w:after="${f.af??120}"/></w:pPr>${String(s).split('\n').map((x,i)=>`${i?'<w:r><w:br/></w:r>':''}<w:r><w:rPr><w:rFonts w:ascii="${f.g?'EB Garamond':'Lato'}" w:hAnsi="${f.g?'EB Garamond':'Lato'}"/>${f.b?'<w:b/>':''}${f.i?'<w:i/>':''}<w:sz w:val="${(f.sz||11)*2}"/></w:rPr><w:t xml:space="preserve">${X(x)}</w:t></w:r>`).join('')}</w:p>`};
     const S=h=>P(h,{g:1,sz:16,bf:240,af:80});let b=P(title(),{g:1,sz:28,af:40})+P('Press Kit',{sz:10,af:240});
-    if(T(t.log))b+=P(t.log,{sz:12});if(T(t.syS))b+=S('Synopsis')+P(t.syS);if(T(t.syL))b+=S('Long synopsis')+P(t.syL);if(T(t.stmt))b+=S('Director’s statement')+P(t.stmt);
-    if(Object.values(tv).some(Boolean))b+=S('Technical sheet')+TECH.filter(([k])=>tv[k]).map(([k,l])=>P(`${l}: ${tv[k]}`,{af:20})).join('');
-    const B=bios(o).filter(x=>T(x.t));if(B.length)b+=S('Bios')+B.map(x=>P(`${x.n}${x.r?' · '+x.r:''}`,{b:1,af:20})+P(x.t)).join('');
-    const SC=o.pk.scr||[];if(SC.length)b+=S('Screenings & awards')+SC.map(x=>P(`${md(x.d)}  ${x.n}${x.k&&x.k!=='Screening'?' · '+x.k:''}`,{af:20})).join('');
-    const F=(o.pk.files||[]).filter(f=>T(f.link));if(F.length)b+=S('Stills & files')+F.map(f=>P(`${f.n}${f.cap?' · '+f.cap:''}\n${f.link}`,{af:60})).join('');
-    const ct=safe(()=>GroveCredits.plainText(),'');if(ct)b+=S('Credits')+P(ct,{sz:10});const C=o.pk.ct||{};if(T(C.n)||T(C.e))b+=S('Contact')+P([C.n,C.e,C.p].filter(T).join(' · '));
+    if(T(t.log))b+=P(t.log,{g:1,i:1,sz:13});
+    for(const x of pkParts(o)){b+=S(x.h);
+      if(x.k==='p')b+=String(x.v).split(/\n\s*\n/).map(z=>P(z.trim())).join('');else if(x.k==='pre')b+=P(x.v,{sz:10});
+      else if(x.k==='kv')b+=x.v.map(([k,v])=>P(`${k}: ${v}`,{af:20})).join('');else if(x.k==='still')b+=x.v.map(f=>P(`${f.n}${f.cap?'\n'+f.cap:''}\n${f.link}`,{af:80})).join('');
+      else b+=x.v.map(([a1,b1])=>P(a1,{b:1,af:20})+P(b1)).join('')}
     const d=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
     const en=s=>new TextEncoder().encode(s);
     const Z=GroveWBook.zipOf([{name:'[Content_Types].xml',data:en('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')},
@@ -462,6 +551,15 @@
   .dv-ws{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dv-bad{color:#b00012;font-weight:900}
   .dv-pi{display:flex;gap:16px;align-items:center;padding:14px 16px;border-top:1px solid #ece4d6}.dv-pi:first-child{border-top:0}.dv-pi b{font-size:14px}.dv-pb{margin-left:auto;display:flex;gap:6px}.dv-psel{width:auto;min-width:220px}
   .dv-ptabs{display:none}
+  .dv-seg{display:flex;border:1.5px solid #111;background:#fff;overflow-x:auto}.dv-seg button{flex:1;border:0;background:#fff;padding:8px 12px;font:900 13px Lato,sans-serif;color:#111;cursor:pointer;white-space:nowrap}.dv-seg button+button{border-left:1.5px solid #111}.dv-seg button.on{background:#111;color:#fff}
+  .dv-txl{display:flex;flex-direction:column;gap:2px;padding-top:6px}.dv-txn{display:inline-flex;align-items:center;font-weight:900}.dv-rg{font-size:12px;font-weight:700;color:#111}.dv-txt{grid-column:1/-1;margin-top:-4px}
+  .dv-g>summary .dv-i{align-self:center}.dv-tipr td{border-top:0!important;padding:0 16px 6px!important}
+  .dv-ld{text-align:center}.dv-ld label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-weight:900;font-size:12.5px}.dv-lbm{display:none}.dv-stl th{white-space:nowrap}.dv-stl th .dv-i{vertical-align:-3px}.dv-ld input{accent-color:#bd5103;width:17px;height:17px;margin:0;cursor:pointer}
+  .dv-sh td{background:#fbf7f0;padding-top:9px!important}.dv-sh b{font-size:12.5px}
+  .dv-win{display:grid;grid-template-columns:repeat(2,180px);gap:12px}.dv-in.dv-over{border-color:#b00012;color:#b00012;font-weight:900}
+  .dv-dn .dv-in.b{text-decoration:line-through}
+  .dvp-cov{display:flex;flex-direction:column;gap:12px}.dvp-cov .dvp-kv{width:auto!important}.dvp-cov .dvp-kv td{padding-right:28px}.dvp-cov .dvp-tt{font-size:40pt;margin-top:70px}.dvp-cb{font:900 10pt Lato,sans-serif;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid #bd5103;padding-bottom:6px}
+  .dvp-att{display:flex;flex-direction:column;border-left:5px solid #bd5103;padding:4px 12px;margin-top:6px}.dvp-att span,.dvp-ld span{font:900 8.5pt Lato,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#bd5103}.dvp-att b{font:600 17pt "EB Garamond",serif}.dvp-att em{font-style:normal;font-weight:900;font-size:12pt}.dvp-ld{font-size:9.5pt;margin-top:10px}.dvp-ld span{display:block}
   .dvp{font:10.5pt Lato,sans-serif;color:#111}.dvp-hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #bd5103;padding-bottom:6px;margin-bottom:10px;gap:12px}.dvp-hd b{font:600 22pt "EB Garamond",serif}.dvp-hd span{font-size:9.5pt;text-align:right}
   .dvp-o{margin:6px 0 12px}.dvp-bad{color:#b00012;font-weight:900}.dvp-s{font:600 15pt "EB Garamond",serif;margin:16px 0 6px;border-bottom:1px solid #111;padding-bottom:2px}
   .dvp-t{width:100%;border-collapse:collapse;font-size:9.5pt}.dvp-t th{background:#bd5103;color:#fff;text-align:left;padding:5px 7px}.dvp-t td{border-bottom:1px solid #ddd;padding:5px 7px;vertical-align:top;overflow-wrap:anywhere}.dvp a{color:#111}
@@ -474,7 +572,7 @@
     .dv-t,.dv-t tbody{display:block;width:100%}.dv-t colgroup,.dv-t thead{display:none}
     .dv-t tr{display:flex;flex-wrap:wrap;align-items:center;width:100%;position:relative;border-top:1px solid #ece4d6;box-sizing:border-box;padding:4px 0 4px 12px;gap:2px 8px}.dv-t tr>td{border-top:0!important;box-sizing:border-box;padding:3px 4px;flex:1 1 140px}.dv-t tr>td:last-child{flex:0 0 auto}
     .dv-t td.dv-e{position:absolute;left:0;top:0;bottom:0;width:8px;flex:none}.dv-t td.dv-w{flex:1 0 100%}.dv-why td,.dv-rj td,.dv-addr td{flex:1 0 100%!important}.dv-why td{padding-left:14px!important}
-    .dv-cmp tr>td{flex:1 1 100px}.dv-g3,.dv-g4,.dv-g2,.dv-rjw{grid-template-columns:minmax(0,1fr)}.dv-tx{grid-template-columns:minmax(0,1fr)}.dv-tx label{padding-top:0}
+    .dv-cmp tr>td{flex:1 1 100px}.dv-g3,.dv-g4,.dv-g2,.dv-rjw{grid-template-columns:minmax(0,1fr)}.dv-tx{grid-template-columns:minmax(0,1fr)}.dv-txl{padding-top:0;flex-direction:row;gap:10px;align-items:baseline}.dv-win{grid-template-columns:1fr 1fr}.dv-lbm{display:inline}.dv-t td.dv-ld{flex:1 0 100%;text-align:left}.dv-seg button{flex:0 0 auto}
     .dv-in.rq::placeholder{color:#111;font-style:italic}
     .dv-pi{flex-wrap:wrap}.dv-pb{margin-left:0}.dv-psel{min-width:0;width:100%}}`;
   function addCss(){if(document.getElementById('dvCss'))return;const s=document.createElement('style');s.id='dvCss';s.textContent=css;document.head.appendChild(s)}
@@ -548,7 +646,23 @@
     view(k){const f=fileRec(k);if(!f)return;const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m)},
     unfile(k,b){if(!conf(b))return;const h=H();if(h&&canEdit()){h.remove('dlx~'+k);if(UP.includes(k))mut(o=>{o.pw[k]='need'});soon()}},
     // press kit
-    wc:v=>`${words(v)} words`,
+    wc:(v,k)=>wcH(v,k),
+    pkSeg(sg){pkSeg=sg;tip='';render()},
+    qset(id,k,v){mut(o=>{const Q=clone(faqs(o));const f=Q.find(x=>x.id===id);if(!f)return false;f[k]=String(v||'').trim();if(k==='q'&&!f.q)return false;o.pk.faq=Q})},
+    qadd(v){mut(o=>{o.pk.faq=clone(faqs(o)).concat([{id:'q'+nid(),q:T(v),a:''}])});setTimeout(()=>{const x=main.querySelector('input[aria-label="Add a question"]');if(x)x.focus()},40)},
+    qdel(id,b){if(!conf(b))return;mut(o=>{o.pk.faq=clone(faqs(o)).filter(x=>x.id!==id)})},
+    lead(id){mut(o=>{o.pk.lead=id})},
+    epk(k,v){mut(o=>{o.pk.epk=Object.assign({sc:[]},o.pk.epk,{[k]:['from','to'].includes(k)?v:(k==='use'?String(v||'').trim():T(v))})})},
+    scnadd(v){mut(o=>{o.pk.epk.sc=(o.pk.epk.sc||[]).concat([{id:nid(),n:T(v),rt:null,link:''}])});setTimeout(()=>{const x=main.querySelector('input[aria-label="Add a selected scene"]');if(x)x.focus()},40)},
+    scn(id,k,v){mut(o=>{const z=(o.pk.epk.sc||[]).find(y=>y.id===id);if(!z)return false;if(k==='rt'){const r=msP(v);if(r===undefined){toast('Type a running time like 0:45 (min:sec)');return false}z.rt=r}else{z[k]=T(v);if(k==='n'&&!z.n)return false}})},
+    scdl(id,b){if(!conf(b))return;mut(o=>{o.pk.epk.sc=(o.pk.epk.sc||[]).filter(x=>x.id!==id)})},
+    cset(id,k,v){mut(o=>{const C=clone(caps(o));const c=C.find(x=>x.id===id);if(!c)return false;c[k]=k==='done'?!!v:T(v);if(k==='n'&&!c.n)return false;o.pk.cap=C})},
+    cadd(v){mut(o=>{o.pk.cap=clone(caps(o)).concat([{id:'c'+nid(),k:'',n:T(v),who:'',when:'',done:false}])});setTimeout(()=>{const x=main.querySelector('input[aria-label="Add something to capture"]');if(x)x.focus()},40)},
+    cdel(id,b){if(!conf(b))return;mut(o=>{o.pk.cap=clone(caps(o)).filter(x=>x.id!==id)})},
+    cladd(v){mut(o=>{o.pk.clips=(o.pk.clips||[]).concat([{id:nid(),o:T(v),q:'',d:'',link:'',ok:false}])});setTimeout(()=>{const x=main.querySelector('input[aria-label="Add a press clip"]');if(x)x.focus()},40)},
+    clset(id,k,v){mut(o=>{const c=(o.pk.clips||[]).find(y=>y.id===id);if(!c)return false;c[k]=k==='ok'?!!v:k==='d'?v:k==='q'?String(v||'').trim():T(v)})},
+    cldel(id,b){if(!conf(b))return;mut(o=>{o.pk.clips=(o.pk.clips||[]).filter(x=>x.id!==id)})},
+    cov(id,k,v){const p=k==='n'?people().find(x=>nameOf(x).toLowerCase()===T(v).toLowerCase()):null;mut(o=>{o.pk.cov=Object.assign({},o.pk.cov);const c=Object.assign({},o.pk.cov[id]);c[k]=T(v);if(p&&!T(c.c)){const cell=safe(()=>T(p.cell||p.phone||''),'');if(cell)c.c=cell}o.pk.cov[id]=c})},
     pkt(k,v){mut(o=>{o.pk.t=Object.assign({},o.pk.t,{[k]:String(v||'').trim()})},true)},
     bset(id,k,v){mut(o=>{const B=clone(bios(o));const b=B.find(x=>x.id===id);if(!b)return false;b[k]=k==='t'?String(v||'').trim():T(v);o.pk.bios=B})},
     badd(v){const p=people().find(x=>nameOf(x).toLowerCase()===T(v).toLowerCase());mut(o=>{const B=clone(bios(o));B.push(p?{id:'b'+p.id,pid:p.id,n:nameOf(p),r:titles(p)[0]||(p.kind==='cast'?'Cast':''),t:''}:{id:'b'+nid(),pid:'',n:T(v),r:'',t:''});o.pk.bios=B})},
@@ -557,9 +671,9 @@
     scadd(v){mut(o=>{o.pk.scr=(o.pk.scr||[]).concat([{id:nid(),d:'',n:T(v),k:'Screening',pub:'Public'}])})},
     scset(id,k,v){mut(o=>{const x=(o.pk.scr||[]).find(y=>y.id===id);if(!x)return false;x[k]=k==='d'?v:T(v)})},
     scdel(id,b){if(!conf(b))return;mut(o=>{o.pk.scr=(o.pk.scr||[]).filter(x=>x.id!==id)})},
-    fadd(v){mut(o=>{o.pk.files=(o.pk.files||[]).concat([{id:nid(),n:T(v),cap:'',link:''}])})},
+    fadd(v){const id=nid();mut(o=>{o.pk.files=(o.pk.files||[]).concat([{id,n:T(v),cap:'',ph:'',cr:'',link:''}]);if(!o.pk.lead)o.pk.lead=id});setTimeout(()=>{const x=main.querySelector('input[aria-label="Add a file"]');if(x)x.focus()},40)},
     fset(id,k,v){mut(o=>{const x=(o.pk.files||[]).find(y=>y.id===id);if(!x)return false;x[k]=T(v)})},
-    fdel(id,b){if(!conf(b))return;mut(o=>{o.pk.files=(o.pk.files||[]).filter(x=>x.id!==id)})},
+    fdel(id,b){if(!conf(b))return;mut(o=>{o.pk.files=(o.pk.files||[]).filter(x=>x.id!==id);if(o.pk.lead===id)o.pk.lead=(o.pk.files[0]||{}).id||''})},
     ct(k,v){mut(o=>{o.pk.ct=Object.assign({},o.pk.ct,{[k]:T(v)})})},
     // archive
     copies(v){if(window.GrovePost)GrovePost.set('copies',v);soon()},
@@ -579,7 +693,8 @@
     has(){try{return rec().dl.length>0}catch(x){return false}},
     // Festival Plan (later): draft a delivery from a festival's rule rows; read the press kit and screening history
     draft(n,due,rows){const id=nid();mut(o=>{const items=(rows||[]).map(r=>{const b=byName(r.n);return mkItem(o,b?b.k:'',b?b.n:r.n,r.spec||'')});needPapers(o,items);o.dl.push({id,n:T(n)||'Festival',due:due||'',fold:'',items});o.sel=id},true);return id},
-    pressKit(){const o=rec();return {t:clone(o.pk.t||{}),tech:techVals(o),bios:clone(bios(o)),scr:clone(o.pk.scr||[]),files:clone(o.pk.files||[])}},
+    pressKit(){const o=rec();return {t:clone(o.pk.t||{}),tech:techVals(o),bios:clone(bios(o)),scr:clone(o.pk.scr||[]),files:clone(o.pk.files||[]),lead:o.pk.lead||'',epk:clone(o.pk.epk||{}),faq:clone(faqs(o)),clips:clone(o.pk.clips||[]),clipsOut:clone(clipsOut(o)),firstPublic:firstPublic(o),cov:clone(o.pk.cov||{}),capture:clone(caps(o))}},
+    _pkParts:()=>pkParts(rec()),_pkSeg:()=>pkSeg,
     NAMES:()=>[...NAMES.values()],
     _rec:()=>rec(),_flags:()=>{const o=rec();return o.dl.map(d=>d.items.map(it=>[it.n,itemFlags(o,it).map(f=>f.t)]))},_st:()=>{const o=rec();return o.dl.map(d=>d.items.map(it=>[it.n,stOf(o,it),it.src]))},_src:(k,id)=>src(k,id)()};
 })();
