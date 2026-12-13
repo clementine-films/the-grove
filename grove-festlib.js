@@ -296,9 +296,9 @@
   .fl-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fl-g4{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}.fl-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding:10px 0 0}
   .fl-add{border:1.5px solid #111;background:#fff;padding:12px 14px}.fl-upd{border:1.5px solid #bd5103;background:#fff;padding:12px 14px}.fl-uh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}.fl-uh b{font:600 20px "EB Garamond",serif}.fl-uh span{font-size:12.5px}.fl-nw{background:#fff7eb;font-weight:900}
   .fl-un{border-left:4px solid #999;padding:2px 10px}.fl-ct{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.fl-hi{display:grid;grid-template-columns:150px minmax(0,1fr) 30px;gap:8px}
-  .fl-tk{text-align:center;width:36px}
+  .fl-tk{text-align:center;width:36px}.fl-g>.fl-t,.fl-upd .fl-t{table-layout:fixed}.fl-g>.fl-t th:nth-child(1){width:140px}.fl-g>.fl-t th:nth-child(3){width:130px}.fl-g>.fl-t th:nth-child(4){width:230px}.fl-g>.fl-t th:nth-child(5){width:44px}.fl-upd .fl-t th:nth-child(1){width:140px}.fl-upd .fl-t th:nth-child(4){width:90px}
   @media (max-width:900px){.fl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-hls{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-g3,.fl-g4{grid-template-columns:minmax(0,1fr)}.fl-q{width:100%}}
-  @media (max-width:640px){.fl-top h1{font-size:28px}.fl-hls{grid-template-columns:minmax(0,1fr)}
+  @media (max-width:640px){.fl-g>.fl-t,.fl-upd .fl-t{table-layout:auto}.fl-top h1{font-size:28px}.fl-hls{grid-template-columns:minmax(0,1fr)}
     .fl-t,.fl-t tbody{display:block;width:100%}.fl-t thead{display:none}.fl-t tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 4px;border-top:1px solid #ece4d6}.fl-t td{border:0!important;padding:2px 4px!important;flex:1 1 140px}.fl-t td:nth-child(2){flex:1 1 100%}.fl-t td.fl-tk{flex:0 0 auto}.fl-hi{grid-template-columns:minmax(0,1fr) 30px}.fl-hi input[type=date]{grid-column:1/-1}}`;
   function addCss(){if(document.getElementById('flCss'))return;const s=document.createElement('style');s.id='flCss';s.textContent=css;document.head.appendChild(s)}
 
