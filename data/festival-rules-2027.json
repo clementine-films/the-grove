@@ -2105,7 +2105,7 @@
    "sameCity": [
     "national-film-festival-for-talented-youth-nffty"
    ],
-   "site": null,
+   "site": "https://www.siff.net",
    "oscar": {
     "qualifies": true,
     "awards": "Grand Jury Prize – Animated, Documentary, Live Action Short",
@@ -2113,14 +2113,78 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
+   "dates": {
+    "start": "2027-05-13",
+    "end": "2027-05-23",
+    "src": "https://filmfreeway.com/SIFF"
+   },
    "sections": [],
-   "rows": [],
-   "why": {},
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Shorts",
+     "value": "2027: Oct 1, 2026 $60 · Dec 17, 2026 $80 · late Jan 7, 2027 $100; notification about Apr 9, 2027",
+     "src": "https://filmfreeway.com/SIFF",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "runtime",
+     "section": "Shorts",
+     "value": "40 minutes or less (narrative, animated, experimental, documentary)",
+     "src": "https://filmfreeway.com/SIFF",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "Shorts",
+     "value": "Premiered on or after January 2026",
+     "src": "https://filmfreeway.com/SIFF",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "Shorts",
+     "value": "At least a Western Washington premiere; preference for films not yet shown in the Pacific Northwest",
+     "src": "https://filmfreeway.com/SIFF",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "Shorts",
+     "value": "Already broadcast or on U.S. VOD/virtual cinema = ineligible",
+     "src": "https://filmfreeway.com/SIFF",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "screener format",
+     "section": "Shorts",
+     "value": "Secure online screener (e.g. Vimeo); later updates may not be viewed",
+     "src": "https://filmfreeway.com/SIFF",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Shorts",
+     "value": "Festival states Oscar qualifier in all three short categories; Canadian Screen Awards",
+     "src": "https://filmfreeway.com/SIFF",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "Shorts",
+     "value": "Three $2,500 jury prizes (Live Action, Animation, Documentary); audience Golden Space Needle awards",
+     "src": "https://filmfreeway.com/SIFF",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "One of the largest U.S. festivals",
+    "prizes": "$2,500 × 3"
+   },
    "payToPlay": null,
    "notes": [],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "chicago-international-film-festival",
@@ -2130,7 +2194,7 @@
    "group": "us_oq",
    "category": "second tier",
    "sameCity": [],
-   "site": null,
+   "site": "https://www.chicagofilmfestival.com",
    "oscar": {
     "qualifies": true,
     "awards": "Gold Hugo – Animated, Documentary, Live Action Short",
@@ -2138,14 +2202,68 @@
     "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
     "read": "2026-12-13"
    },
-   "dates": null,
-   "sections": [],
-   "rows": [],
-   "why": {},
+   "dates": {
+    "start": null,
+    "end": null,
+    "src": "https://www.chicagofilmfestival.com/festival/submit/",
+    "note": "October; 2026 ran Oct 14–25"
+   },
+   "sections": [
+    {
+     "name": "Shorts competition",
+     "notes": ""
+    },
+    {
+     "name": "City & State",
+     "notes": "Illinois filmmakers"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "runtime",
+     "section": "Shorts",
+     "value": "Under 40 minutes",
+     "src": "https://www.chicagofilmfestival.com/festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "completion",
+     "section": "All",
+     "value": "Reference (62nd/2026 call): completed after Aug 1, 2025",
+     "src": "https://www.chicagofilmfestival.com/festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "premiere",
+     "section": "All",
+     "value": "At least a Chicago premiere; U.S. premieres get priority; private cast/crew screenings OK",
+     "src": "https://www.chicagofilmfestival.com/festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All",
+     "value": "No public theatrical screening in the Chicago area, U.S. theatrical run or U.S. TV airing before the festival",
+     "src": "https://www.chicagofilmfestival.com/festival/submit/",
+     "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "Shorts",
+     "value": "Shorts under 40 min may be available online",
+     "src": "https://www.chicagofilmfestival.com/festival/submit/",
+     "read": "2026-12-13"
+    }
+   ],
+   "why": {
+    "prestige": "North America’s longest-running competitive festival"
+   },
    "payToPlay": null,
-   "notes": [],
+   "notes": [
+    "2027 call and fees not read."
+   ],
    "verified": false,
-   "researched": false
+   "researched": true
   },
   {
    "id": "indy-shorts-international-film-festival",
