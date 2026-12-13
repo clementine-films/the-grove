@@ -1,6 +1,6 @@
 # usage: python3 merge.py batchfile.py  -- batch defines D = {id: {...}}; rows as (kind, section, value, src)
 import json,sys,runpy
-P=''+__import__('os').path.dirname(__file__)+'/../../data/festival-rules-2027.json'
+P=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'../../data/festival-rules-2027.json')
 R='2026-12-13'
 doc=json.load(open(P)); by={f['id']:f for f in doc['festivals']}
 D=runpy.run_path(sys.argv[1])['D']
