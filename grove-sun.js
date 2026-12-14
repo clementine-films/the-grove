@@ -168,7 +168,7 @@
     if(asScn){schTab='Board';scnOpen=true;render()}else toast('Done. ⌘Z undoes it.')}
 
   // ---------- keyboard shortcuts on the stripboard (Mac keys)
-  const KEYS=[['↑ ↓','Previous or next scene'],['⌥ ↑ ↓','Move the scene up or down'],['⌥ ← →','Move it to the day before or after'],['⇧ ↑ ↓','Add the scene above or below to the selection'],['Return','Edit the scene'],['Delete','Unschedule'],['L','Light'],['⌘ Z · ⇧ ⌘ Z','Undo · Redo'],['Esc','Close'],['?','This list']];
+  const KEYS=[['↑ ↓','Previous or next row'],['⌥ ↑ ↓','Move the scene or banner up or down'],['⌥ ← →','Move it to the day before or after'],['⇧ ↑ ↓','Add the scene above or below to the selection'],['Return','Edit the scene, banner or day'],['Delete','Unschedule the scene · delete the banner'],['L','Light'],['⌘ Z · ⇧ ⌘ Z','Undo · Redo'],['Esc','Close'],['?','This list']];
   function keys(){let o=document.getElementById('sunov');if(o&&o.dataset.k){close();return}close();o=document.createElement('div');o.id='sunov';o.className='sunov';o.dataset.k=1;o.onmousedown=ev=>{if(ev.target===o)close()};
     o.innerHTML=`<div class="sunbox keys" role="dialog" aria-label="Keyboard shortcuts"><div class="sunhd"><h2>Keyboard shortcuts</h2><button class="x" aria-label="Close" onclick="GroveSun.close()">✕</button></div><table class="suntb"><tbody>${KEYS.map(([k,t])=>`<tr><td><b>${k}</b></td><td>${t}</td></tr>`).join('')}</tbody></table></div>`;document.body.appendChild(o)}
   const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)};
@@ -188,16 +188,34 @@
     const k=ev.key;const done=()=>{ev.preventDefault();ev.stopPropagation()};
     if(k==='?'){done();keys();return}
     if((k==='l'||k==='L')&&!ev.altKey){done();open();return}
-    const O=order();if(!O.length)return;const cur=selSc!=null?String(selSc):(MSEL.length?String(MSEL.at(-1)):null);const many=MSEL.length?MSEL.map(String):null;
+    const O=order();const many=MSEL.length?MSEL.map(String):null;
+    // every row the Board shows, top to bottom: day header, then its banners and strips
+    const R=[];const seen=new Set();for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b)){R.push({k:'day',d});BOARD[d].forEach((r,i)=>{if(r.t==='STRIP'){const sc=String(r.sc);if(!seen.has(sc)){seen.add(sc);R.push({k:'sc',sc,d,i})}}else if(r.t!=='DAY'&&r.t!=='END')R.push({k:'ban',d,i,t:r.t})})}
+    if(!R.length)return;
+    const sb=typeof selB!=='undefined'&&selB&&BOARD[selB.d]&&BOARD[selB.d][selB.i]?selB:null;const sd=typeof selDay!=='undefined'&&selDay!=null&&BOARD[selDay]?+selDay:null;
+    const cur=selSc!=null?String(selSc):(MSEL.length?String(MSEL.at(-1)):null);
+    const at=cur!=null?R.findIndex(x=>x.k==='sc'&&x.sc===cur):sb?R.findIndex(x=>x.k==='ban'&&x.d==sb.d&&x.i==sb.i):sd!=null?R.findIndex(x=>x.k==='day'&&x.d===sd):-1;
+    const rowEl=x=>x.k==='sc'?`tr.strip[data-sc="${CSS.escape(x.sc)}"]`:x.k==='ban'?`tr.ban[data-d="${x.d}"][data-i="${x.i}"]`:`tr.dh[data-day="${x.d}"]`;
+    const see=x=>requestAnimationFrame(()=>{const el=document.querySelector('#main '+rowEl(x));if(el)el.scrollIntoView({block:'nearest'})});
+    const go=x=>{MSEL=[];if(x.k==='sc')pick(x.sc);else if(x.k==='ban')pickBan(x.d,x.i);else pickDay(x.d);see(x)};
+    const fixed=b=>b&&(b.t==='PREP'||b.t==='WRAP');
     if(k==='ArrowDown'||k==='ArrowUp'){const dir=k==='ArrowDown'?1:-1;
-      if(ev.altKey){if(cur&&!many){done();nudge(cur,dir)}return}
-      const i=cur?O.indexOf(cur):-1;const nx=i<0?O[dir>0?0:O.length-1]:O[i+dir];if(nx==null){done();return}done();
-      if(ev.shiftKey){if(!MSEL.length&&cur)MSEL.push(cur);if(!MSEL.includes(nx))MSEL.push(nx);msAnchor=nx;selSc=null;render()}
-      else{MSEL=[];pick(nx)}
-      show(nx);return}
-    if((k==='ArrowLeft'||k==='ArrowRight')&&ev.altKey&&(cur||many)){done();toDay(many||[cur],k==='ArrowRight'?1:-1);return}
-    if(k==='Enter'&&cur&&!many){const f=document.querySelector('#pp .pbody input:not([type=checkbox]), #pp .pbody textarea');if(f){done();f.focus();f.select()}return}
-    if((k==='Backspace'||k==='Delete')&&cur&&!many&&dayOf(BOARD,cur)){done();moveToBone(cur);toast('Unscheduled. ⌘Z undoes it.')}
+      if(ev.altKey){if(cur&&!many&&at>=0){done();nudge(cur,dir)}else if(sb&&!cur){done();const B=BOARD[sb.d],b=B[sb.i];if(fixed(b))return;
+          const lo=Math.max(1,B.findIndex(r=>r.t!=='DAY'&&r.t!=='PREP')),w=B.findIndex(r=>r.t==='WRAP'),hi=(w<0?B.findIndex(r=>r.t==='END'):w)-1,j=sb.i+dir;
+          if(j<lo||j>hi)return;B.splice(sb.i,1);B.splice(j,0,b);selB={d:sb.d,i:j};render();see({k:'ban',d:sb.d,i:j})}
+        return}
+      if(ev.shiftKey){if(!O.length)return;const i=cur?O.indexOf(cur):-1;const nx=i<0?O[dir>0?0:O.length-1]:O[i+dir];done();if(nx==null)return;
+        if(!MSEL.length&&cur)MSEL.push(cur);if(!MSEL.includes(nx))MSEL.push(nx);msAnchor=nx;selSc=null;selB=null;selDay=null;render();show(nx);return}
+      const nx=at<0?R[dir>0?0:R.length-1]:R[at+dir];done();if(nx)go(nx);return}
+    if((k==='ArrowLeft'||k==='ArrowRight')&&ev.altKey){const dir=k==='ArrowRight'?1:-1;
+      if(cur||many){done();toDay(many||[cur],dir);return}
+      if(sb){done();const B=BOARD[sb.d],b=B[sb.i];if(fixed(b))return;const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b),n=ks[ks.indexOf(+sb.d)+dir];if(n==null)return;
+        B.splice(sb.i,1);const T=BOARD[n];let w=T.findIndex(r=>r.t==='WRAP');if(w<0)w=T.findIndex(r=>r.t==='END');if(w<0)w=T.length;T.splice(w,0,b);selB={d:n,i:w};render();see({k:'ban',d:n,i:w})}
+      return}
+    if(k==='Enter'&&!many&&(cur||sb||sd!=null)){const f=document.querySelector('#pp .pbody input:not([type=checkbox]), #pp .pbody textarea')||document.querySelector('#pp input:not([type=checkbox]):not([type=date]), #pp textarea');if(f){done();f.focus();if(f.select)f.select()}return}
+    if(k==='Backspace'||k==='Delete'){
+      if(cur&&!many&&dayOf(BOARD,cur)){done();moveToBone(cur);toast('Unscheduled. ⌘Z undoes it.');return}
+      if(sb&&!cur&&!many){done();const B=BOARD[sb.d];if(fixed(B[sb.i]))return;B.splice(sb.i,1);selB=null;render();toast('Banner deleted. ⌘Z undoes it.')}}
   },true);
 
   // ---------- hooks: look places up after each draw; a location's light follows its address

@@ -22,6 +22,16 @@
   function canEdit(){try{const h=window.GroveBoard&&GroveBoard.handle&&GroveBoard.handle();return !h||!h.canEdit||h.canEdit(['sched'])}catch(x){return true}}
   function shows(){if(typeof page==='undefined'||page!=='Schedule'||schTab!=='Board'||!canEdit())return false;
     if(!scenes().length)return false;if(!placed())return true;return !!(P.brk&&P.brk.sig&&P.brk.sig===sig())}
+  // the bar lives behind a button next to "Try a scenario"; open or tucked away is remembered with the schedule
+  function toggle(){commit();P.brkOpen=!P.brkOpen;raw.n=raw.ppd=null;render()}
+
+  // ---- Board zoom: − and + beside Layout shrink the strips and day headers only (kept on this device)
+  const ZS=[100,85,70,55];
+  function zGet(){let v=100;try{v=+localStorage.getItem('g.bzoom')||100}catch(x){}return ZS.includes(v)?v:100}
+  function zoom(dir){const i=Math.max(0,Math.min(ZS.length-1,ZS.indexOf(zGet())+(dir<0?1:-1)));try{localStorage.setItem('g.bzoom',String(ZS[i]))}catch(x){}zApply();
+    const b=document.querySelector('.bzoom');if(b)b.outerHTML=zHTML()}
+  function zApply(){const m=document.getElementById('main');if(!m)return;if(typeof page!=='undefined'&&page==='Schedule'&&schTab==='Board')m.style.setProperty('--bz',String(zGet()/100));else m.style.removeProperty('--bz')}
+  function zHTML(){const z=zGet();return `<span class="bzoom"><button type="button" class="btn sm" title="Zoom out" ${z===ZS.at(-1)?'disabled':''} onclick="GroveBreak.zoom(-1)">−</button><b>${z}%</b><button type="button" class="btn sm" title="Zoom in" ${z===ZS[0]?'disabled':''} onclick="GroveBreak.zoom(1)">+</button></span>`}
 
   // ---- the two ways to deal scenes onto n days (every day gets at least one scene; n is never more than the scenes)
   // Script Order: cut the sequence into n runs, each as close to the average as whole scenes allow
@@ -83,7 +93,7 @@
   function bar(){const b=P.brk||{};const live=!!(b.sig&&b.sig===sig()&&placed());const val=k=>esc(raw[k]!=null?raw[k]:shown(k));
     const seg=(m,t)=>`<button type="button" class="${live&&b.mode===m?'on':''}" onmousedown="event.preventDefault();GroveBreak.mode('${m}')" onclick="if(!event.detail)GroveBreak.mode('${m}')">${t}</button>`;
     const days=live?dayKeys().map(d=>{const s=stripsOf(d);return `<span class="brkd">Day ${d}<b>${pages(s.reduce((a,r)=>a+e8(r.sc),0))}</b></span>`}).join(''):'';
-    return `<div class="boardbar brk" id="brkbar"><b class="brkt">Break Into Days</b>
+    return `<div class="boardbar brk" id="brkbar">
       <label>Days<input id="brkn" inputmode="numeric" autocomplete="off" value="${val('n')}" oninput="GroveBreak.type('n',this.value)" onblur="GroveBreak.leave('n')" onkeydown="if(event.key==='Enter')this.blur()"></label>
       <label>Pages Per Day<input id="brkppd" autocomplete="off" value="${val('ppd')}" oninput="GroveBreak.type('ppd',this.value)" onblur="GroveBreak.leave('ppd')" onkeydown="if(event.key==='Enter')this.blur()"></label>
       <span class="seg">${seg('script','Script Order')}${seg('even','Even')}</span>${days?`<span class="brkds">${days}</span>`:''}</div>`}
@@ -91,13 +101,21 @@
   // any redraw (her typing, or a save coming back) leaves the cursor where it was in the bar's fields
   let drawing=false;
   {const _r=render;render=function(){const el=document.activeElement,k=el&&el.id==='brkn'?'n':el&&el.id==='brkppd'?'ppd':null,sel=k?[el.selectionStart,el.selectionEnd]:null;
-    drawing=true;try{_r.apply(this,arguments)}finally{drawing=false}
+    drawing=true;try{_r.apply(this,arguments)}finally{drawing=false}zApply();
+    try{if(page==='Schedule'&&schTab==='Board'&&selDay!=null){const h=document.querySelector('#main tr.dh[data-day="'+selDay+'"]');if(h)h.classList.add('ksel')}}catch(x){}
     if(k){const f=document.getElementById('brk'+k);if(f){if(document.activeElement!==f)f.focus({preventScroll:true});try{f.setSelectionRange(sel[0],sel[1])}catch(x){}}else raw[k]=null}}}
-  const f0=schedHTML;schedHTML=function(E){const h=f0(E);if(!shows())return h;const i=h.indexOf('<div class="bonebox');return i<0?h:h.slice(0,i)+bar()+h.slice(i)};
+  const f0=schedHTML;schedHTML=function(E){let h=f0(E);if(typeof page==='undefined'||page!=='Schedule'||schTab!=='Board')return h;
+    h=h.replace('<span class="lysel">','<span class="lysel">'+zHTML());if(!shows())return h;
+    const btn=`<button type="button" class="btn brkbtn ${P.brkOpen?'on':''}" onclick="GroveBreak.toggle()">Break Into Days</button>`;
+    const t=h.indexOf('Try a scenario</button>');if(t>=0)h=h.slice(0,t+23)+btn+h.slice(t+23);else h=h.replace('</h1>','</h1>'+btn);
+    if(!P.brkOpen)return h;const i=h.indexOf('<div class="bonebox');return i<0?h:h.slice(0,i)+bar()+h.slice(i)};
   const st=document.createElement('style');st.textContent=`.boardbar.brk{flex-wrap:wrap;gap:10px 16px;padding:9px 12px;border:1.5px solid #111;background:#fff;margin:0 0 14px;color:#111}
 .brk .brkt{font-size:12.5px;font-weight:900}.brk label{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px}
 .brk input{width:58px;font:inherit;font-weight:700;padding:4px 6px;border:1.5px solid #111;background:#fff;text-align:center}.brk #brkppd{width:72px}
 .brk .brkds{display:flex;flex-wrap:wrap;gap:6px 14px;flex-basis:100%;font-size:12.5px}.brk .brkd b{margin-left:6px}
+.ph1 .brkbtn{cursor:pointer}.ph1 .brkbtn.on{background:#111;color:#fff}.ph1 h1+.brkbtn{margin-left:auto}
+.bzoom{display:inline-flex;align-items:center;gap:6px;margin-right:16px}.bzoom b{min-width:40px;text-align:center;font-size:12.5px}.schtabs .bzoom button.btn{min-width:26px;font-size:14px;line-height:1.2;cursor:pointer;border:1.5px solid #111;background:#fff;color:#111;padding:1px 7px;margin:0;font-weight:900}.schtabs .bzoom button.btn:disabled{border-style:dashed;cursor:default;color:#111}
+tr.dh.ksel th{box-shadow:inset 0 0 0 3px #bd5103}.boardbar[hidden]{display:none}
 @media print{.boardbar.brk{display:none!important}}`;document.head.appendChild(st);
-  window.GroveBreak={type,leave,mode,shows,run,_parts:{inOrder,evenly}};
+  window.GroveBreak={type,leave,mode,shows,run,toggle,zoom,_parts:{inOrder,evenly}};
 })();
