@@ -309,6 +309,9 @@
   const pips=(w,cls,sug,title)=>`<span class="hb-pip ${w==null?'none':''} ${cls||''}" title="${e(title||'')}">${[1,2,3,4,5].map(i=>`<i class="${w!=null&&i<=w?(sug?'s':'f'):''}"></i>`).join('')}</span>`;
   const kd=t=>`<i class="hb-k ${tcls(t)}"></i>`;
   const dtag=d=>`<span class="hb-dep">${e(d)}</span>`;
+  // department icons: on the sub-labels only (row tags stay text)
+  const DICON={'STORY':'<path d="M8 4v10M8 4C6 3 4 3 2 3.5v10C4 13 6 13 8 14c2-1 4-1 6-.5v-10C12 3 10 3 8 4"/>','CAST':'<circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-3 2.2-5 5-5s5 2 5 5"/>','PRODUCTION':'<path d="M2 7h12v7H2zM2 7l11.5-3.5M6 5.8l1.2-2.6M10 4.6l1.2-2.6"/>','ART DEPARTMENT':'<path d="M8 2a6 6 0 100 12c1 0 1.5-.7 1.5-1.5S9 11 9 10.2 9.8 9 10.8 9H12a2 2 0 002-2C14 4.2 11.3 2 8 2z"/><circle cx="5" cy="7" r=".8"/><circle cx="8" cy="5" r=".8"/>','SET DRESSING':'<path d="M2 7v6h12V7M4 7V4h8v3M2 10h12"/>','PROPS':'<path d="M8 2l6 3v6l-6 3-6-3V5zM2 5l6 3 6-3M8 8v6"/>','CAMERA':'<path d="M2 5h9v7H2zM11 8l3-2v6l-3-2"/>','ELECTRIC':'<path d="M9 1L3 9h4l-1 6 6-8H8z"/>','GRIP':'<path d="M10 2a3 3 0 00-2.8 4L2 11.2 4.8 14 10 8.8A3 3 0 0014 6l-2 1-1.5-1.5 1-2A3 3 0 0010 2z"/>','SOUND':'<rect x="6" y="2" width="4" height="7" rx="2"/><path d="M4 8a4 4 0 008 0M8 12v2M6 14h4"/>','VFX':'<path d="M8 2v12M2 8h12M4 4l8 8M12 4l-8 8"/>','CATERING & CRAFTY':'<path d="M3 5h8v5a3 3 0 01-3 3H6a3 3 0 01-3-3zM11 6h1.5a1.5 1.5 0 010 3H11"/>','WARDROBE':'<path d="M6.5 3.5A1.5 1.5 0 118 5v1l-6 5h12L8 6"/>','HAIR & MAKEUP':'<circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M5.5 10.5L12 2M10.5 10.5L4 2"/>','LOCATIONS':'<path d="M8 14s-5-4.5-5-8a5 5 0 0110 0c0 3.5-5 8-5 8z"/><circle cx="8" cy="6" r="1.8"/>','TRANSPORTATION':'<path d="M1 4h9v7H1zM10 7h3l2 2v2h-5"/><circle cx="4" cy="12.5" r="1.5"/><circle cx="12" cy="12.5" r="1.5"/>','STUNTS':'<path d="M8 2l6.5 11h-13zM8 6v3.5M8 11.5v.2"/>','POST':'<path d="M2 3h12v8H2zM6 14h4M8 11v3"/>','MUSIC':'<path d="M6 12V3l7-1.5v9"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="11.5" cy="10.5" r="1.5"/>','DISTRIBUTION':'<circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"/>'};
+  const dIcon=d=>DICON[d]?`<svg class="hb-di" viewBox="0 0 16 16" aria-hidden="true">${DICON[d]}</svg>`:'';
   const amb=(o,sc)=>scW(o,sc)>=4&&!((o.sw[sc]||{}).ch||[]).length;
 
   // ---------- Scenes tab
@@ -334,7 +337,8 @@
     const opts=CATS.map(cat=>`<optgroup label="${e(cat)}">${KINDS.filter(k=>k.cat===cat).map(k=>`<option value="${k.k}">${e(k.n)}</option>`).join('')}${own().filter(k=>k.cat===cat).map(k=>`<option value="${e(k.k)}">${e(k.n)} · yours</option>`).join('')}</optgroup>`).join('');
     const nl=land.length?land:[''];
     return `<aside class="hb-pan" data-scp="${e(sc)}"><div class="hb-phd"><button type="button" class="btn s hb-back" onclick="GroveHat.sc(null)">‹ All scenes</button><h2>Sc ${e(sc)} · ${e(scSet2(sc))}</h2>${d?`<span class="hb-dday">${e(dayName(d))}</span>`:''}<button type="button" class="btn s" aria-label="Close" onclick="GroveHat.sc(null)">✕</button></div>
-      <div class="hb-pbody">
+      <div class="hb-ptabs"><button type="button" class="${u.stab!=='script'?'on':''}" onclick="GroveHat.stab('decide')">Decide</button><button type="button" class="${u.stab==='script'?'on':''}" onclick="GroveHat.stab('script')">Script</button></div>
+      <div class="hb-pbody">${u.stab==='script'?scScript(sc):`
       <div class="hb-fd"><h4>Weight</h4><div class="hb-irow">${wPips(sc,w,ed,'big')}${w?`<span class="hb-mean">${w} · ${WM[w][0]}. ${e(WM[w][1])}</span>`:''}</div></div>
       <div class="hb-fd"><h4>Why it matters</h4><div class="hb-inl"><input type="text" aria-label="Sc ${e(sc)} why it matters" value="${e(SW.why||'')}" ${ed?'':'disabled'} onchange="GroveHat.why(${a(sc)},this.value)"></div></div>
       <div class="hb-fd"><h4>Must land <span class="hb-h4n">· 1 to 3 lines</span></h4>${nl.map((l,i)=>`<div class="hb-mlr"><input aria-label="Sc ${e(sc)} must land ${i+1}" value="${e(l)}" ${ed?'':'disabled'} onchange="GroveHat.land(${a(sc)},${i},this.value)">${ed&&land.length>1?`<button type="button" class="btn s" aria-label="Remove must land ${i+1}" onclick="GroveHat.landDel(${a(sc)},${i})">✕</button>`:''}</div>`).join('')}${ed&&land.length&&land.length<3&&!u['ml'+sc]?`<button type="button" class="btn s" onclick="GroveHat.landAdd(${a(sc)})">+ Add a line</button>`:''}${u['ml'+sc]&&land.length<3?`<div class="hb-mlr"><input aria-label="Sc ${e(sc)} must land ${land.length+1}" value="" onchange="GroveHat.land(${a(sc)},${land.length},this.value)"></div>`:''}</div>
@@ -343,7 +347,8 @@
       ${sug.length?`<div class="hb-fd"><h4>The Grove suggests</h4>${sug.map(x=>`<div class="hb-sgr"><span class="hb-cx sg">${e(kindOf(x.k).n)}${x.det?' · '+e(x.det):''}</span><span class="hb-why">${e(x.why)}</span>${ed?`<span class="hb-r"><button type="button" class="btn s" onclick="GroveHat.sugAcc(${a(sc)},${a(x.key)})">Accept</button><button type="button" class="btn s" onclick="GroveHat.sugRej(${a(sc)},${a(x.key)})">Reject</button></span>`:''}</div>`).join('')}</div>`:''}
       ${ed?`<div class="hb-fd"><h4>Add a change agreed with ${e(dirFull()||'the director')}</h4><div class="hb-inl"><select aria-label="Kind of change" id="hbChK"><option value="">Kind of change…</option>${opts}<option value="__own">+ Your own change…</option></select><input type="text" aria-label="Change detail" id="hbChD" placeholder="Detail"></div>
         <div class="hb-inl"><label class="hb-tog"><input type="checkbox" id="hbChR"> Needs new words</label><button type="button" class="btn bk" style="margin-left:auto" onclick="GroveHat.chAdd(${a(sc)})">Add</button></div></div>`:''}
-      ${u.ownEd?ownHTML(sc):''}</div></aside>`}
+      ${u.ownEd?ownHTML(sc):''}`}</div></aside>`}
+  function scScript(sc){const B=blocks(scriptOf(sc));return `<div class="hb-fd"><h4>Script</h4>${B.length?`<div class="hb-scp">${B.map(b=>`<div class="sp-${b.k}">${e(b.t)}</div>`).join('')}</div>`:'<div class="hb-b">No script text for this scene.</div>'}</div>`}
 
   // ---------- Elements tab
   function visible(o){const u=ui();const q=T(u.q).toLowerCase();return o.el.filter(x=>(!q||x.n.toLowerCase().includes(q))&&(!u.ess||essN(x)>0)&&(!u.gaps||gap(x))&&(!u.und||!x.tier))}
@@ -366,12 +371,12 @@
       const all=o.el.filter(x=>(x.tier||'')===t).length;if(t===''&&!all)continue;
       const open=t===''?(u.grp['']!==0):!!u.grp[t];let inner='';
       if(open){const R=sortR(rows);
-        if(R.length>6){for(const d of DEPTS().concat([...new Set(R.map(x=>x.home))].filter(d=>!DEPTS().includes(d)))){const g=R.filter(x=>x.home===d);if(g.length)inner+=`<div class="hb-subl"><span class="hb-depb">${e(d)}</span><span>${g.length} element${g.length===1?'':'s'}</span></div>`+g.map(x=>rowHTML(o,x,1)).join('')}}
+        if(R.length>6){for(const d of DEPTS().concat([...new Set(R.map(x=>x.home))].filter(d=>!DEPTS().includes(d)))){const g=R.filter(x=>x.home===d);if(g.length)inner+=`<div class="hb-subl"><span class="hb-depb">${dIcon(d)}${e(d)}</span><span>${g.length} element${g.length===1?'':'s'}</span></div>`+g.map(x=>rowHTML(o,x,1)).join('')}}
         else inner=R.map(x=>rowHTML(o,x)).join('');
         if(also.length)inner+=`<div class="hb-also">Also touches ${e(u.dept)}</div>`+sortR(also).map(x=>rowHTML(o,x)).join('');
         if(!R.length&&!also.length)inner=`<div class="hb-none">Nothing here${u.dept||u.q||u.ess||u.gaps||u.und?' with these filters':''}.</div>`}
       const n=rows.length+also.length;
-      h+=`<div class="hb-grp g-${tcls(t)} ${open?'op':''}" data-g="${e(t)}"><button type="button" class="hb-gh" onclick="GroveHat.grp(${a(t)})">${kd(t)}<span class="hb-gn">${label}</span><span class="hb-gm">${e(mean)}</span><span class="hb-ct">${n}${n!==all?' of '+all:''}</span></button>${inner}</div>`}
+      h+=`<div class="hb-grp g-${tcls(t)} ${open?'op':''}" data-g="${e(t)}"><button type="button" class="hb-gh" onclick="GroveHat.grp(${a(t)})"><span class="hb-gn">${label}</span><span class="hb-gm">${e(mean)}</span><span class="hb-ct">${n}${n!==all?' of '+all:''}</span></button>${inner}</div>`}
     return h}
   function rowHTML(o,x,inSub){const u=ui();const im=impOf(o,x);const sg=x.imp==null&&im!=null;const pb=gap(x)?'<span class="hb-nopb">No Plan B</span>':x.pb.k==='none'?'<span class="hb-pbok">No Plan B · accepted</span>':x.pb.k?'<span class="hb-pbok">Plan B ✓</span>':'<span></span>';
     return `<button type="button" class="hb-erow ${u.open===x.id?'op':''}" data-el="${e(x.id)}" onclick="GroveHat.open(${a(x.id)})"><span class="hb-nm">${e(x.n)}</span><span class="hb-mk2">${pips(im,'',sg,im?`${im} · ${IM[im][0]}. ${IM[im][1]}`:'')}<span>${inSub?'':dtag(x.home)}</span><span>${essN(x)?`<span class="hb-essn">${essN(x)} Essential</span>`:''}</span>${pb}</span></button>`}
@@ -539,12 +544,12 @@
   .hb-gn{font:600 21px 'EB Garamond',Garamond,serif}.hb-gm{font-weight:700;font-size:12px}.hb-ct{margin-left:auto;font-weight:900;border:1.5px solid #111;border-radius:10px;padding:0 8px;font-size:11.5px}.hb-grp.op .hb-gh{border-bottom:1.5px solid #111}
   .lk-done{background:#111;color:#fff}.lk-done input{color-scheme:dark;background:#111!important;color:#fff!important;border-color:#fff!important}.lk-soon{background:${AMBT};color:${AMBK};box-shadow:inset 0 0 0 2px ${AMB}}
   .hb-grp.g-fx{border-color:#111}.g-fx .hb-gh{background:#111;color:#fff}.g-pr{border-color:${OR}!important}.g-pr .hb-gh{background:${OR};color:#fff}.hb-grp.g-pr.op .hb-gh{border-bottom-color:${OR}}
-  .g-fx .hb-gh .hb-k,.g-pr .hb-gh .hb-k{background:#fff}.g-fx .hb-ct,.g-pr .hb-ct{border-color:#fff}
+  .g-fx .hb-ct,.g-pr .hb-ct{border-color:#fff}
   .hb-grp.g-fl{border:3px solid ${OR}}.hb-grp.g-fl.op .hb-gh{border-bottom:1.5px solid ${OR}}.hb-grp.g-gf{border:2px dotted ${OR}}.hb-grp.g-gf.op .hb-gh{border-bottom:2px dotted ${OR}}
   .hb-grp.g-ud{border-left:8px solid transparent;background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(45deg,#111 0 2px,#fff 2px 6px) border-box}
   .g-fx .hb-erow{border-left:6px solid #111;padding-left:8px}.g-pr .hb-erow{border-left:6px solid ${OR};padding-left:8px}.g-fl .hb-erow{border-left:6px double ${OR};padding-left:8px}.g-gf .hb-erow{border-left:4px dotted ${OR};padding-left:10px}
   .hb-subl{display:flex;gap:8px;align-items:center;font-weight:700;font-size:11.5px;padding:7px 12px;border-top:1.5px solid #111}.hb-grp .hb-subl:nth-child(2){border-top:0}
-  .hb-depb{display:inline-block;background:#111;color:#fff;font-weight:900;font-size:10.5px;padding:0 6px;line-height:18px;letter-spacing:.06em}
+  .hb-depb{display:inline-flex;align-items:center;gap:5px;background:#111;color:#fff;font-weight:900;font-size:10.5px;padding:0 6px;line-height:18px;letter-spacing:.06em}.hb-di{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .hb-erow{display:grid;grid-template-columns:minmax(0,1fr) 78px 150px 92px 128px 14px;gap:10px;align-items:center;padding:7px 12px;border:0;border-top:1px solid ${LN};cursor:pointer;background:#fff;width:100%;text-align:left;color:#111;font:13px Lato,sans-serif}
   .hb-subl+.hb-erow{border-top:0}.hb-erow:hover{background:#fbf7f2}.hb-erow::after{content:"›";font-weight:900}.hb-erow.op{background:${TINT};box-shadow:inset 0 0 0 2px ${OR}}
   .hb-nm{font-weight:900;font-size:13.5px}.hb-mk2{display:contents}.hb-mk2>*{justify-self:start}
@@ -632,6 +637,7 @@
     // scenes
     sf(v){const u=ui();u.sf=u.sf===v?'':v;render()},
     sumT(){const u=ui();u.sum=u.sum?0:1;render()},
+    stab(k){ui().stab=k;render()},
     sc(k){const u=ui();u.scOpen=k==null?null:(u.scOpen===k?null:k);u.ownEd=null;render();if(u.scOpen)scrollPan()},
     scJump(k){const u=ui();u.sf='';u.scOpen=u.scOpen===k?null:k;u.ownEd=null;render();if(u.scOpen){const r=main.querySelector(`.hb-srow[data-sc="${CSS.escape(k)}"]`);if(r&&window.innerWidth>900)r.scrollIntoView({block:'center'});else scrollPan()}},
     w(sc,i){mut(o=>{const SW=o.sw[sc]=o.sw[sc]||{};const was=+SW.w||0;if(was===i)return false;SW.w=i;if(o.scored)logIt(o,`Sc ${sc} weight ${was||'—'} → ${i}`,'Changed after scoring')})},

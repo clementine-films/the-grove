@@ -79,6 +79,8 @@ export default async (page,ok,shot,errs)=>{
   await sel(pan+' #hbChK','trim');await page.check(pan+' #hbChR');await click(pan+' button:text-is("Add")');ok('second change with Needs new words',await P(o=>o.sw['7'].ch.length===2&&o.sw['7'].ch[1].rw===1));
   ok('Rewrite needed · Max shows',/Rewrite needed · Max/.test(await txt(pan)));
   await click(pan+' .hb-sgr button:text-is("Remove")',1);ok('Remove asks Sure?',/Sure\?/.test(await txt(pan)));await click(pan+' button:text-is("Sure?")');ok('removed',await P(o=>o.sw['7'].ch.length===1));
+  for(const r of [1,2]){await click(pan+' .hb-ptabs button:text-is("Script")');ok('Script tab shows the scene '+r,/INT\.|EXT\./.test(await txt(pan+' .hb-scp')))}
+  for(const r of [1,2]){await click(pan+' .hb-ptabs button:text-is("Decide")');ok('Decide tab '+r,await has(pan+' input[aria-label="Sc 7 why it matters"]'))}
   await click(pan+' button[aria-label="Close"]');ok('✕ closes the scene',!(await has(pan)));
   // a dotted suggestion: Accept, Reject (sc 4 = weight 1 → Cut the scene, and a oner)
   await openSc('4');ok('sc 4 shows suggestions',/The Grove suggests/.test(await txt(pan))&&/Cut the scene/.test(await txt(pan)));
@@ -262,6 +264,8 @@ export default async (page,ok,shot,errs)=>{
   for(const n of ['5 shoot days','$18,500 cap']){await openEl(n);await click(pan+' .hb-tq button:has-text("Never moves")')}
   await openEl('Haze machine');await click(pan+' .hb-tq button:has-text("It goes first")');await click(pan+' button[aria-label="Close"]');
   ok('Protect has more than 6 rows → department sub-labels',await ev(()=>document.querySelectorAll('.hb-grp[data-g="Protect"] .hb-subl').length>=3));
+  ok('sub-labels carry a department icon; rows under them drop their tag',await ev(()=>{const g=document.querySelector('.hb-grp[data-g="Protect"]');return [...g.querySelectorAll('.hb-depb')].every(b=>b.querySelector('svg.hb-di'))&&!g.querySelector('.hb-erow .hb-dep')}));
+  ok('no tier icon in the group headers',await ev(()=>!document.querySelector('.hb-gh .hb-k')));
   ok('sub-labels in order: Cast before Locations',await ev(()=>{const L=[...document.querySelectorAll('.hb-grp[data-g="Protect"] .hb-depb')].map(x=>x.textContent);return L.indexOf('CAST')<L.indexOf('LOCATIONS')}));
   ok('Fixed limits show blank importance',await ev(()=>{const r=[...document.querySelectorAll('.hb-grp[data-g="Fixed"] .hb-erow')].find(x=>/shoot days/.test(x.textContent));return r&&!!r.querySelector('.hb-pip.none')}));
   const gst=()=>ev(()=>['','Fixed','Protect','Flex','Gives first'].map(g=>{const x=document.querySelector(`.hb-grp[data-g="${g}"]`);return x?x.classList.contains('op'):null}).join());
