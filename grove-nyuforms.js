@@ -16,13 +16,13 @@
      Rentals / Edge Auto / U-Haul (no $500k liability); fewer than 4 on the NYU check-in; more than 12 hours from a
      driver's call to the vehicle secured.
    Records: nyf~<form> {a:{field:value}, b:{field:fact when edited}, inc:{}, add:[], split, sc}  (area clear)
-   Account (users/{uid}/grove): school_nyu {std:{}, certs:[{n,a}], blanks:{key:{n,at}}} · nyub_<key> {u} (her uploads
+   Account (users/{uid}/grove): school_nyu {std:{}, certs:[{n,a}], blanks:{key:{n,at}}} · nyub_<key> {n} + nyub_<key>_<i> {u} pieces of 700,000 characters, ≤15 MB (her uploads
    of NYU's blank forms — never in this public repo: they are NYU-login documents). */
 (function(){
   'use strict';
   const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const q=s=>e(JSON.stringify(String(s)));
-  const H=()=>window.GroveBoard&&GroveBoard.handle&&GroveBoard.handle();
+  const H=()=>(window.GroveBoard&&GroveBoard.handle&&GroveBoard.handle())||(window.GroveShell&&GroveShell.handle&&GroveShell.handle());
   const SP=()=>window.GroveSpecial;
   const canEd=()=>{const h=H();return !!h&&['e','o'].includes(h.level('clear'))};
   const p2=n=>String(n).padStart(2,'0');
@@ -65,7 +65,10 @@
   function loadRS(){if(RS||rsLoading)return;const c=acct();if(!c){RS={std:{},certs:[],blanks:{}};return}rsLoading=true;
     c.doc('school_nyu').get().then(d=>{RS=Object.assign({std:{},certs:[],blanks:{}},d.exists?d.data():{});rsLoading=false;rr();schoolsRe()}).catch(()=>{RS={std:{},certs:[],blanks:{}};rsLoading=false})}
   function saveRS(){const c=acct();if(!c||!RS)return Promise.resolve();return c.doc('school_nyu').set({kind:'school',std:RS.std,certs:RS.certs,blanks:RS.blanks}).catch(()=>tst('Couldn’t save to your account. Check your connection.'))}
-  async function blank(key){if(BL[key])return BL[key];const c=acct();if(!c)return null;try{const d=await c.doc('nyub_'+key).get();if(!d.exists)return null;BL[key]=GroveForms.fromB64(d.data().u);return BL[key]}catch(x){return null}}
+  // a blank is kept in pieces (nyub_<key> {n} + nyub_<key>_<i> {u}), so NYU's larger PDFs fit; older single-doc uploads still read
+  const PIECE=700000;
+  async function blank(key){if(BL[key])return BL[key];const c=acct();if(!c)return null;try{const d=await c.doc('nyub_'+key).get();if(!d.exists)return null;const o=d.data();let u=o.u||'';
+      if(!u&&o.n){const P=await Promise.all(Array.from({length:o.n},(_,i)=>c.doc('nyub_'+key+'_'+i).get()));u=P.map(x=>x.exists?x.data().u:'').join('')}if(!u)return null;BL[key]=GroveForms.fromB64(u);return BL[key]}catch(x){return null}}
   const stdV=k=>RS&&RS.std?RS.std[k]:undefined;
   const CERTS0=['Abel Cine','Adorama','A-Frame','ARRI','Cinema-Vision','CSI Rentals','Du-All','Gotham Sound','Greenwood','Hand Held','Lightbulb G&E','Panavision','Scheimpflüg','The Specialists'];
 
@@ -429,9 +432,13 @@
     async bytes(k){const F=def(k);if(!F)return null;if(F.pdf){const b=await pdfBytes(k);return b?{name:fileFor(k,'pdf'),data:new Uint8Array(b)}:null}
       if(F.kind==='ssf'){const bl=await docxBytes(k);return {name:fileFor(k,'docx'),data:new Uint8Array(await bl.arrayBuffer())}}if(F.xlsx){const o=await xlsxBytes();return o?{name:fileFor(k,'xlsx'),data:new Uint8Array(await o.blob.arrayBuffer())}:null}return null},
     toSchools(){try{GroveShell.home();setTimeout(()=>{try{GroveHome.tab('rules');GroveHome.ruSeg('Schools')}catch(x){}},500)}catch(x){}},
-    upBlank(k){const i=document.createElement('input');i.type='file';i.accept=k==='task'?'.xlsx':k.startsWith('ssf_')?'.docx':'application/pdf';i.onchange=async()=>{const fl=i.files&&i.files[0];if(!fl)return;if(fl.size>700000){tst('This file is over 700 KB.');return}
-        const c=acct();if(!c)return;loadRS();const u='data:;base64,'+GroveForms.toB64(new Uint8Array(await fl.arrayBuffer()));try{await c.doc('nyub_'+k).set({kind:'nyub',u});RS=RS||{std:{},certs:[],blanks:{}};RS.blanks=Object.assign({},RS.blanks,{[k]:{n:String(fl.name).slice(0,120),at:Date.now()}});delete BL[k];await saveRS();tst('Uploaded to your NYU rule set');schoolsRe()}catch(x){tst('Couldn’t save to your account. Check your connection.')}};i.click()},
-    rmBlank(k,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}const c=acct();if(!c||!RS)return;c.doc('nyub_'+k).delete().catch(()=>{});RS.blanks=Object.assign({},RS.blanks);delete RS.blanks[k];delete BL[k];saveRS();schoolsRe()},
+    upBlank(k){const i=document.createElement('input');i.type='file';i.accept=k==='task'?'.xlsx':k.startsWith('ssf_')?'.docx':'application/pdf';i.onchange=async()=>{const fl=i.files&&i.files[0];if(!fl)return;if(fl.size>15000000){tst('This file is over 15 MB.');return}
+        const c=acct();if(!c)return;loadRS();const u='data:;base64,'+GroveForms.toB64(new Uint8Array(await fl.arrayBuffer()));const n=Math.ceil(u.length/PIECE);
+        try{const old=(await c.doc('nyub_'+k).get().catch(()=>null));const was=old&&old.exists?(old.data().n||0):0;
+          for(let j=0;j<n;j++)await c.doc('nyub_'+k+'_'+j).set({kind:'nyubp',u:u.slice(j*PIECE,(j+1)*PIECE)});
+          await c.doc('nyub_'+k).set({kind:'nyub',n});for(let j=n;j<was;j++)c.doc('nyub_'+k+'_'+j).delete().catch(()=>{});
+          RS=RS||{std:{},certs:[],blanks:{}};RS.blanks=Object.assign({},RS.blanks,{[k]:{n:String(fl.name).slice(0,120),at:Date.now()}});delete BL[k];await saveRS();tst('Uploaded to your NYU rule set');schoolsRe()}catch(x){tst('Couldn’t save to your account. Check your connection.')}};i.click()},
+    rmBlank(k,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}const c=acct();if(!c||!RS)return;c.doc('nyub_'+k).get().then(d=>{const n=d.exists?(d.data().n||0):0;for(let j=0;j<n;j++)c.doc('nyub_'+k+'_'+j).delete().catch(()=>{});c.doc('nyub_'+k).delete().catch(()=>{})}).catch(()=>{});RS.blanks=Object.assign({},RS.blanks);delete RS.blanks[k];delete BL[k];saveRS();schoolsRe()},
     cert(i,k,v){loadRS();if(!RS)return;let C=(RS.certs&&RS.certs.length?RS.certs:CERTS0.map(n=>({n,a:''}))).map(x=>Object.assign({},x));if(i<0)C.push({n:'',a:''});else if(C[i])C[i][k]=String(v||'').trim();RS.certs=C;saveRS();if(i<0)schoolsRe()},
     certDel(i,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}loadRS();if(!RS)return;const C=(RS.certs&&RS.certs.length?RS.certs:CERTS0.map(n=>({n,a:''}))).slice();C.splice(i,1);RS.certs=C;saveRS();schoolsRe()},
     _rs:()=>RS,_reset(){cur=null}};
