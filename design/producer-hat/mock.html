@@ -1125,21 +1125,15 @@ details.col>summary .c{font:900 12px Lato}
 
 <!-- 9 SPLIT -->
 <section class="scr" id="s-split">
-<div class="zq"><b>Producer Hat beside a tool, and Scenarios.</b> One side-by-side control: Producer Hat is the last entry in each tool’s existing <b>Split ▾</b> menu, always orange with italic text. It never opens itself. Wed, Mar 10, 2:30 PM in the sample, same production as screens 1 / 7 / 12.
-<div class="vmode"><b>Two places:</b><button class="b" data-vmode="dock">Beside a tool</button><button class="b" data-vmode="work">Scenarios page</button></div>
+<div class="zq"><b>One Scenarios.</b> The same Scenarios opens beside the tool you’re in (the last entry in each tool’s <b>Split ▾</b> menu, always orange with italic text) and from Producer Hat’s side nav, where you pick the tool shown on the left. It never opens itself. Wed, Mar 10, 2:30 PM in the sample, same production as screens 1 / 7 / 12.
+<div class="vmode"><b>Two ways in:</b><button class="b" data-vmode="tool">From a tool</button><button class="b" data-vmode="hat">From Producer Hat</button></div>
 <ol>
-<li><b>Beside a tool.</b> Split ▾ (right of the page title) → <em>Producer Hat · Test Moves</em>. On the Schedule, click a strip, then <b>Move here</b> on a day: try sc 13 to Day 1. On Budget & Books, each line has its change as a button. Every move is a hatched, numbered draft; untick it or ✕ it. The other Split ▾ entries are the pairs the Schedule already has (not wired in this mock).</li>
-<li><b>Closing the side with drafts in it</b> asks: Apply · Save as plan · Discard · Keep testing.</li>
-<li><b>Tiles by area</b>, blocked first. Every number in a dashed field is yours to change; a changed number is marked with your badge and ↺ puts the suggestion back. Try sc 8 to Day 4, then change the company move.</li>
-<li><b>Stacking catches a new problem:</b> with sc 13 on Day 1, add “Vintage primes on Days 2 and 4 only” (Budget & Books tab). Story turns amber; the fix is a button on the tile.</li>
-<li><b>Scenarios</b> (Producer Hat side nav): + Add a move · Start From a Tool’s Scenario · Work Backward From a Goal · Saved Plans. <b>+</b> adds scenario B, <b>Compare</b> puts them side by side.</li>
-<li><b>Lenses:</b> Effects · Who’s Affected · What’s Fragile · <b>Against</b> a lock instead of today. <b>Ask</b> sends only the moves that need a Check-with person.</li>
-<li><b>Ends in</b> Apply (writes to the tools, logs it, lists what to re-send, Undo until something is re-sent) · Save as plan · Make it a decision · Discard.</li>
-</ol>
-<p class="zbt"><b>Two calls I made, tell me if either is wrong:</b></p>
-<ol>
-<li>Apply is held while a scenario breaks something new (a day over 12 hr, more over the cap). A scenario that improves a break without clearing it can be applied (amber “still”).</li>
-<li>A move not yet checked with its Check-with person can still be applied, marked “Not checked”.</li>
+<li><b>From a tool:</b> Split ▾ (right of the page title) → <em>Producer Hat · Scenarios</em>. Drag a strip onto another day (or click it, then <b>Move here</b>): try sc 13 to Day 1. On Budget & Books each line has its change as a button. Every move is a hatched, numbered draft. In the build the left side is the real tool, so everything in it works as it does today. The other Split ▾ entries are the Schedule’s existing pairs (not wired in this mock).</li>
+<li><b>Three tabs</b> so it never scrolls long: <b>Moves</b> (the stack, + Add a move, Start From a Tool’s Scenario, Work Backward From a Goal, Saved Plans) · <b>Effects</b> (tiles by area, blocked first; lenses Effects · Who’s Affected · What’s Fragile; Against a lock) · <b>Finish</b> (Apply · Save as plan · Make it a decision · Discard).</li>
+<li><b>Ways to Fix</b> on any blocked or needs-attention tile: ranked in the Brief’s order, one click adds the fix to the stack. Try sc 13 to Day 1 plus “Vintage primes on Days 2 and 4 only”, then Ways to Fix on Story and on Budget.</li>
+<li><b>Every number in a dashed field is yours to change</b>; a changed number is marked with your badge and ↺ puts the suggestion back.</li>
+<li><b>Apply is held only when the scenario breaks something Fixed or a rule</b> (try sc 8 to Day 4 alone: more over the cap). A scenario that reduces a break without clearing it can be applied (“$40 left to cover”). A move not yet checked with its Check-with person can be applied, marked “Not checked”.</li>
+<li><b>+</b> adds scenario B; <b>Compare</b> takes the full width. Closing the side with drafts in it asks Apply · Save as plan · Discard · Keep testing.</li>
 </ol>
 <p class="smpl2">Names, scene weights, amounts and dates are mock samples.</p></div>
 <div class="zapp" id="vapp"></div>
@@ -2459,6 +2453,14 @@ all();
 .vsmm button:hover{background:var(--tint)}
 .vsmm .vphe,.vsmm .vphe:hover{background:var(--or);color:#fff;font:italic 600 17px "EB Garamond",serif;border-bottom:0;border-top:1.5px solid #111}
 .vdh h3 em,.vpk em{font:italic 600 1em "EB Garamond",serif}.vpk em{font-size:16px}
+.vpt{position:static;padding:0;margin-bottom:12px}
+.vwf{padding:0 9px 9px}.vwf .vfix{display:inline-flex;gap:6px;align-items:center}
+.vwy{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1.5px solid #111;border-top:0;padding:6px 8px;font-size:12px}
+.vwf .vfix+.vwy{border-top:1.5px solid #111;margin-top:6px}
+.vwy small{display:block;font-weight:700}
+.vhat{min-width:0}.vhat>.ph{padding:18px 20px 0;margin-bottom:6px}
+.vspl.op.cmp{grid-template-columns:minmax(0,1fr)}.vspl.op.cmp>.vtool{display:none}.vspl.op.cmp .vdock{border-left:0}
+.vstrip[draggable=true]{cursor:grab}
 .vcl{border:2.5px solid #111;padding:10px 12px;margin-bottom:12px}.vcl .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .vmode{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.vmode .b.on{background:#111;color:#fff}
 .vtl{display:flex;border-bottom:1.5px solid #111;padding:0 14px;gap:2px;overflow-x:auto}
@@ -2585,7 +2587,7 @@ all();
 .vcmp td:first-child{font-weight:900;border-left:0;white-space:nowrap}
 .vcmp td.r{box-shadow:inset 5px 0 0 var(--red);color:var(--red);font-weight:900}.vcmp td.a{box-shadow:inset 5px 0 0 var(--amb);background:var(--ambt)}.vcmp td.k{box-shadow:inset 5px 0 0 #111}
 /* actions, applied */
-.vact{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1.5px solid #111;align-items:center}
+.vact{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .vact .sp{margin-left:auto}
 .vform{border:1.5px solid #111;padding:10px 12px;margin-top:10px}
 .vform input[type=text]{font:13px Lato,sans-serif;border:1.5px solid #111;padding:6px 8px;background:#fff;color:#111;width:100%;margin:4px 0 8px}
@@ -2614,7 +2616,7 @@ all();
 }
 </style>
 <script>
-/* Split view v3 · screen 9 (Dec 14). Self-contained (window.ZSV), CSS prefix v. Producer Hat is a side in each tool's existing Split ▾ menu (orange, italic), never opens itself; its page is Scenarios.
+/* Split view v3 · screen 9 (Dec 14). ONE Scenarios: the same pane beside a tool (Split ▾ → Producer Hat · Scenarios) and on Producer Hat's Scenarios page (tool picked on the left). Self-contained (window.ZSV), CSS prefix v. Producer Hat is a side in each tool's existing Split ▾ menu (orange, italic), never opens itself; its page is Scenarios.
    Dock mode (beside a tool) + workspace mode (inside Producer Hat). Every move is a draft until Apply; every effect number is editable. */
 (function(){
 const root=document.getElementById('vapp');if(!root)return;
@@ -2662,6 +2664,7 @@ pick:{t:'Pick up the primes with the camera package, one trip',tool:'Budget & Bo
 bg4:{t:'Four farm stand customers, not six',tool:'Budget & Books',kind:'Gives first',els:['bg']},
 haze:{t:'Drop the haze machine on Day 4',tool:'Budget & Books',kind:'Gives first',els:['haze']},
 fs5:{t:'Shoot the farm stand first on Day 5',tool:'Sequencer',kind:'Structure',els:['marisol'],cw:'Max Reyes'},
+cut4:{t:'Cut sc 4, its beat folds into sc 3',tool:'Schedule',kind:'Change the scene',els:['walt'],cw:'Max Reyes'},
 recast:{t:'Recast Marisol with Ana Ruiz',tool:'Casting',kind:'Plan B',els:['marisol'],cw:'Max Reyes'}};
 const DEF={min:m=>SC[m.sc][5],cm:()=>50,gap:()=>GAP,meal:m=>m.t==='bg4'?30:24,ride:()=>72,notice:()=>48,amt:m=>m.t==='haze'?45:40,save:()=>25};
 const title=m=>m.t==='mv'?`Sc ${m.sc} to Day ${m.to}${m.sc===13&&m.to!==2?', at dusk':''}`:LIB[m.t].t;
@@ -2676,7 +2679,7 @@ const owner=m=>{if(m.t==='mv'&&m.sc===13)return {k:'ok',p:'Max Reyes',note:'Agre
 /* ---------- state ---------- */
 let uid=0;const mk=(o)=>Object.assign({u:'m'+(++uid),on:true},o);
 const newScn=n=>({name:n,moves:[],adj:{}});
-const V={mode:'dock',open:false,tool:'sch',sel:null,scn:[newScn('Scenario A')],cur:0,cmp:false,lens:'fx',base:'now',tile:null,
+const V={mode:'tool',tab:'fx',fixes:null,open:false,tool:'sch',sel:null,scn:[newScn('Scenario A')],cur:0,cmp:false,lens:'fx',base:'now',tile:null,
 box:{},goal:{k:'day',d:2,h:12,amt:640},form:null,ftxt:'',done:null,made:null,view:{},asked:{},
 plans:[{name:'Day 5 if Luz Leaves at 1:00 PM',moves:[mk({t:'fs5'})],adj:{},at:'Sat, Mar 6'},{name:'Marisol Recast',moves:[mk({t:'recast'})],adj:{},at:'Wed, Feb 24'}]};
 const S=()=>V.scn[V.cur];
@@ -2693,6 +2696,7 @@ const calc=(moves,adj)=>{const P=(m,k)=>{const v=adj[m.u+'.'+k];return v==null?D
   else if(m.t==='pr2')prime=prime.filter(d=>d===2||d===4);
   else if(m.t==='pick'||m.t==='haze'){est-=P(m,'amt');money.push({m,a:-P(m,'amt')})}
   else if(m.t==='bg4'){est-=2*P(m,'meal');money.push({m,a:-2*P(m,'meal')})}
+  else if(m.t==='cut4')scd[4]=0;
   else if(m.t==='fs5')d5=P(m,'save');else if(m.t==='recast')recast=true});
  moves.forEach(m=>{if(m.t==='pr1'&&!prime.includes(1))prime=[1,...prime]});
  const rate=adj['g.rate']==null?200:adj['g.rate'];est+=(prime.length-5)*rate;
@@ -2716,18 +2720,19 @@ const build=scn=>{const mv=scn.moves.filter(m=>m.on),adj=Object.assign({},doneAd
  /* schedule */
  const chg=[0,1,2,3,4].filter(d=>A.day[d]!==bday[d]);
  chg.forEach(d=>{const a=A.day[d],b=bday[d],over=a>720,st=over?(a<b?'a':'r'):(720-a<30&&a>b?'a':'k');
-  row('Schedule & Shots',st,`<b>Day ${d+1}</b> ${hm(b)} → <b>${hm(a)}</b>${over?'':' <span class="ok">✓</span>'}`,over?(a<b?`Day ${d+1} is still ${hm(a-720)} over 12 hr`:`Day ${d+1} is ${hm(a)} · over the 12-hour day`):st==='a'?`Day ${d+1} has ${hm(720-a)} left`:`Day ${d+1} · ${hm(a)}`)});
+  row('Schedule & Shots',st,`<b>Day ${d+1}</b> ${hm(b)} → <b>${hm(a)}</b>${over?'':' <span class="ok">✓</span>'}`,over?(a<b?`Day ${d+1} · ${hm(a-720)} left to cut`:`Day ${d+1} is ${hm(a)} · over the 12-hour day`):st==='a'?`Day ${d+1} has ${hm(720-a)} left`:`Day ${d+1} · ${hm(a)}`)});
  mv.forEach(m=>{if(m.t==='mv'){row('Schedule & Shots','k',`${scl(m.sc)} on Day ${m.to} ${inp(m.u+'.min',P(m,'min'),'min')}`,'',m);
    if(m.sc===13&&m.to!==2)row('Schedule & Shots','k',`Day 2 without the dawn call saves ${inp(m.u+'.gap',P(m,'gap'),'min')}`,'',m);
    const c=A.cms.find(c=>c.m===m);if(c)row('Schedule & Shots','k',`Company move to ${esc(SC[m.sc][0])} ${inp(m.u+'.cm',c.min,'min')}`,'',m)}
   if(m.t==='fs5')row('Schedule & Shots','k',`<b>Day 5</b> sc 5, 11 first, then sc 12 · saves ${inp(m.u+'.save',P(m,'save'),'min')}`,'Day 5 reordered',m)});
  /* story */
  mv.forEach(m=>{if(m.t==='mv')row('Story','k',`${scl(m.sc)} ${m.sc===13&&m.to!==2?'Dawn → dusk':`Day ${SC[m.sc][3]} → Day ${m.to}`} · must land ✓ “${esc(SC[m.sc][7])}”`,`Sc ${m.sc} keeps what must land`,m);
+  if(m.t==='cut4'){row('Story','k',`${scl(4)} cut · must land “Walt is still working the harvest” moves to sc 3`,'Sc 4 cut, its beat moves to sc 3',m,{sc:[4,3]});W('Max Reyes','Director','Sc 4 cut · its beat folds into sc 3')}
   if(m.t==='bg4')row('Story','k',`${scl(11)} six customers → four · must land ✓ “They sell out”`,'Sc 11 keeps what must land',m,{sc:[11]});
   if(m.t==='fs5')row('Story','k',`${scl(5)} ${scl(11)} in morning light · must land ✓`,'Sc 5 and 11 keep what must land',m,{sc:[5,11]})});
   if(mv.some(m=>m.t==='pr2'||m.t==='pr1'||m.t==='mv')&&A.prime.length<5){const lost=PRIMESC.filter(n=>!A.prime.includes(A.scd[n])),kept=PRIMESC.filter(n=>A.prime.includes(A.scd[n]));
   const pm=mv.find(m=>m.t==='pr2');
-  lost.forEach(n=>{const src=mv.find(m=>m.t==='mv'&&m.sc===n)||pm;row('Story','a',`${scl(n)} shoots Day ${A.scd[n]} on house primes · misses Preferred “Soft flare at dusk”${A.scd[n]===1?` <button class="vfix" data-act="fix">Add Day 1 to the primes · +${usd(A.rate)}</button>`:''}`,`Sc ${n} loses the vintage primes`,src,{sc:[n]})});
+  lost.forEach(n=>{const src=mv.find(m=>m.t==='mv'&&m.sc===n)||pm;row('Story','a',`${scl(n)} shoots Day ${A.scd[n]} on house primes · misses Preferred “Soft flare at dusk”`,`Sc ${n} loses the vintage primes`,src,{sc:[n]})});
   if(pm&&kept.length)row('Story','k',`Sc ${kept.join(', ')} keep${kept.length>1?'':'s'} the flare`,`Sc ${kept.join(', ')} keep the flare`,pm,{sc:kept})}
  /* cast */
  A.calls.filter(c=>mv.includes(c.m)).forEach(c=>{const [role,actor]=CAST[c.k];if(c.k==='marisol'){const h=P(c.m,'notice'),dl=new Date(2027,2,11+c.day,7,0);dl.setHours(dl.getHours()-h);const late=dl<NOWD;
@@ -2743,11 +2748,11 @@ const build=scn=>{const mv=scn.moves.filter(m=>m.on),adj=Object.assign({},doneAd
   W('Leo Marsh','1st AD',`Day ${d+1} schedule · ${hm(B.day[d])} → ${hm(A.day[d])}`);
   if(ae>be){const dr=adj['g.drive']==null?90:adj['g.drive'];row('Travel','k',`<b>Day ${d+1}</b> van back ${ck(be+dr)} → ${ck(ae+dr)} · drive back ${inp('g.drive',dr,'min')}`,`Day ${d+1} van back ${ck(ae+dr)}`);W('Gus Patel','Driver',`Day ${d+1} van back ${ck(be+dr)} → ${ck(ae+dr)}`)}});
  mv.forEach(m=>{const o=owner(m),v=V.view[m.u];
-  if(o.k==='joint'&&v==='no'&&m.t!=='pr2')row(m.t==='recast'||m.t==='mv'?'Cast':'Story','r',`<b>${esc(o.p)}</b> is not OK with “${esc(title(m))}”`,`${o.p} is not OK with it`,m,{ask:o.p});
+  if(o.k==='joint'&&v==='no'&&m.t!=='pr2')row(m.t==='recast'||m.t==='mv'?'Cast':'Story','a',`<b>${esc(o.p)}</b> is not OK with “${esc(title(m))}”`,`${o.p} is not OK with it`,m,{ask:o.p});
   if(m.t==='fs5'){row('Cast','k',`<b>Luz Cardenas</b> (Marisol) wraps 12:30 PM ✓ · free until 1:00 PM`,'Luz Cardenas wraps 12:30 PM',m);row('Cast','k',`<b>Harold Brenner</b> (Walt) call 9:30 AM → 11:30 AM`,'',m);row('Locations','k','Village permit 8:00 AM – 4:00 PM · fits','Village permit fits',m);W('Luz Cardenas','Marisol','Day 5 · wraps 12:30 PM');W('Harold Brenner','Walt','Day 5 call 9:30 AM → 11:30 AM')}
   if(m.t==='bg4'){row('Cast','k','Farm stand customers 6 → 4 · the two not yet confirmed','Four customers, not six',m)}
   if(m.t==='recast'){row('Cast','r','<b>Ana Ruiz</b> is no longer holding the days · her hold ended Wed, Mar 10 · 12:00 PM','Ana Ruiz’s hold has ended',m)}
-  if(m.t==='pr2'){row('Crew',v==='ok'?'k':v==='no'?'r':'a',`<b>Priya Kaur</b> shoots Days 1, 3, 5 on house primes · ${v==='ok'?'fine with it':v==='no'?'not OK with it':'view needed'}`,v==='ok'?'Priya Kaur is fine with it':v==='no'?'Priya Kaur is not OK with it':'Priya Kaur’s view needed',m,{ask:'Priya Kaur'});
+  if(m.t==='pr2'){row('Crew',v==='ok'?'k':'a',`<b>Priya Kaur</b> shoots Days 1, 3, 5 on house primes · ${v==='ok'?'fine with it':v==='no'?'not OK with it':'view needed'}`,v==='ok'?'Priya Kaur is fine with it':v==='no'?'Priya Kaur is not OK with it':'Priya Kaur’s view needed',m,{ask:'Priya Kaur'});
    row('Deadlines','k','Bowery’s hold on the primes ends <b>Thu, Mar 11 · 12:00 PM</b> · the quote changes before then','Bowery’s hold ends Thu 12:00 PM',m);W('Priya Kaur','DP','Days 1, 3, 5 on house primes');W('Bowery Grip & Electric','Vendor','Quote for the primes changes · nothing is sent from here')}
   if(m.t==='pr2'||m.t==='pr1')row('Gear & Needs','k',`Vintage primes Days 1–5 → <b>Days ${A.prime.join(', ')}</b> · Bowery quote to update`,`Primes on Days ${A.prime.join(', ')}`,m);
   if(m.t==='haze'){row('Gear & Needs','k','Haze machine · Day 4 · dropped','Haze machine dropped',m);W('Wren Ali','Gaffer','No haze machine on Day 4')}
@@ -2760,8 +2765,8 @@ const build=scn=>{const mv=scn.moves.filter(m=>m.on),adj=Object.assign({},doneAd
    if(A.calls.some(c=>c.m===m&&c.k==='marisol'))row('Travel','k',`Luz Cardenas’s rideshare added on Day ${m.to}`,`Rideshare on Day ${m.to}`,m)}});
  /* budget */
  if(A.est!==best||A.money.some(x=>mv.includes(x.m))||mv.some(m=>m.t==='pr2'||m.t==='pr1')){const over=A.est-CAP,ob=best-CAP;
-  const st=over>0?(over<ob?'a':'r'):'k';
-  row('Budget',st,`Estimate ${usd(best)} → <b>${usd(A.est)}</b> · ${over>0?usd(over)+' over the cap':over===0?'at the cap ✓':usd(-over)+' under the cap ✓'}`,over>0?(over<ob?`Still ${usd(over)} over the cap`:`${usd(over)} over the cap`):over===0?'At the cap':`${usd(-over)} under the cap`);
+  const st=over>0?(over>ob?'r':'a'):'k';
+  row('Budget',st,`Estimate ${usd(best)} → <b>${usd(A.est)}</b> · ${over>0?usd(over)+' over the cap':over===0?'at the cap ✓':usd(-over)+' under the cap ✓'}`,over>0?(over>ob?`${usd(over)} over the cap · ${usd(over-ob)} more`:`${usd(over)} left to cover`):over===0?'At the cap':`${usd(-over)} under the cap`);
   A.calls.filter(c=>mv.includes(c.m)).forEach(c=>{row('Budget','k',`<b>Cast · Supporting Cast</b> · meals, ${CAST[c.k][1]}, Day ${c.day} ${inp(c.m.u+'.meal',P(c.m,'meal'),'$','+$')}`,'',c.m);
    if(c.k==='marisol')row('Budget','k',`<b>Transportation Department · Personnel Vehicles</b> · rideshare, Luz Cardenas ${inp(c.m.u+'.ride',P(c.m,'ride'),'$','+$')}`,'',c.m)});
   const pm=mv.find(m=>m.t==='pr2'||m.t==='pr1');if(pm)row('Budget','k',`<b>Camera Department · Rentals</b> · lens add-on, vintage primes ${usd(5*A.rate)} → ${usd(A.prime.length*A.rate)} · ${inp('g.rate',A.rate,'$','$')} a day`,'',pm);
@@ -2776,9 +2781,19 @@ const build=scn=>{const mv=scn.moves.filter(m=>m.on),adj=Object.assign({},doneAd
  Object.keys(L[3]||{}).forEach(a=>{if(T[a])T[a].rows.push({st:'k',html:esc(L[3][a]),cap:''})});
  const rank={r:0,a:1,k:2};
  const tiles=AREAS.filter(a=>T[a]).map(a=>{const t=T[a];t.st=t.rows.reduce((s,r)=>rank[r.st]<rank[s]?r.st:s,'k');const h=t.rows.find(r=>r.st===t.st&&r.cap)||t.rows.find(r=>r.cap);t.cap=h?h.cap:'';return t});
+ tiles.forEach(t=>{t.bad=t.a==='Schedule & Shots'?A.day.reduce((x,v,i)=>x+Math.max(0,v-720)*10+(v!==bday[i]&&v<=720&&720-v<30?1:0),0):t.a==='Budget'?Math.max(0,A.est-CAP):t.rows.reduce((x,r)=>x+(r.st==='r'?10:r.st==='a'?1:0),0)});
  const asks={};scn.moves.filter(m=>m.on).forEach(m=>{const o=owner(m);if(o.k==='joint')(asks[o.p]=asks[o.p]||[]).push(m)});
  return {A,B,bday,best,tiles,unch:mv.length?AREAS.filter(a=>!T[a]):[],who,resend,write:[...write],asks,n:mv.length,
   red:tiles.filter(t=>t.st==='r').length,amb:tiles.filter(t=>t.st==='a').length}};
+
+/* ---------- ways to fix a tile: single moves in the Brief's order that make it better and block nothing new ---------- */
+const CAND=()=>[{t:'mv',sc:13,to:1},{t:'mv',sc:8,to:4},{t:'cut4'},{t:'pr2'},{t:'pr1'},{t:'pick'},{t:'haze'},{t:'bg4'},{t:'fs5'}];
+const ckey=c=>c.t==='mv'?`mv:${c.sc}:${c.to}`:c.t;
+const ways=(scn,R,t)=>{if(t.st==='k')return [];const out=[];
+ CAND().forEach(c=>{if(scn.moves.some(m=>c.t==='mv'?m.t==='mv'&&m.sc===c.sc:m.t===c.t))return;if(c.t==='pr1'&&R.A.prime.length===5)return;
+  const m=Object.assign({u:'x'+ckey(c),on:true},c),R2=build({name:'',moves:[...scn.moves,m],adj:scn.adj}),t2=R2.tiles.find(x=>x.a===t.a),bad=t2?t2.bad:0;
+  if(bad<t.bad&&R2.red<=R.red)out.push({c,m,cap:t2&&t2.bad?t2.cap:'Clears it',bad})});
+ return out.sort((a,b)=>KO[mkind(a.m)]-KO[mkind(b.m)]||a.bad-b.bad).slice(0,4)};
 
 /* ---------- drawings ---------- */
 const dDays=(b,a)=>`<div class="vdb2">${[0,1,2,3,4].map(d=>{const ch=a[d]!==b[d],cls=a[d]>720?'r':ch&&720-a[d]<30?'a':'';
@@ -2796,21 +2811,22 @@ const stackHTML=(scn,R)=>{const ms=scn.moves;
  return `<div class="vstk">${ms.length?ms.map((m,i)=>`<div class="vmv${m.on?'':' off'}"><span class="vnum">${i+1}</span><input type="checkbox" data-tog="${m.u}" data-fk="tg${m.u}"${m.on?' checked':''} aria-label="Include move ${i+1}"><span class="vmt">${esc(title(m))}<small>${esc(mtool(m))}${m.src?' · from '+esc(m.src):''} ${kindTag(m)}</small></span><button class="vmx" data-del="${m.u}" aria-label="Remove move ${i+1}">✕</button>${ownHTML(m)}</div>`).join(''):`<div class="vempty">No moves yet</div>`}</div>
  ${Object.keys(R.asks).some(p=>R.asks[p].some(m=>!V.asked[m.u]&&!V.view[m.u]))?`<div class="vasks">${Object.keys(R.asks).filter(p=>R.asks[p].some(m=>!V.asked[m.u]&&!V.view[m.u])).map(p=>`<button class="b" data-ask="${esc(p)}">${AV('joint',p)}Ask ${esc(p)} · ${R.asks[p].filter(m=>!V.asked[m.u]&&!V.view[m.u]).length}</button>`).join('')}</div>`:''}`};
 const tabsHTML=()=>`<div class="vsct">${V.scn.map((s,i)=>`<button class="b${i===V.cur&&!V.cmp?' on':''}" data-scn="${i}">${esc(s.name)} <span class="vnum">${s.moves.filter(m=>m.on).length}</span></button>`).join('')}${V.scn.length<3?`<button class="b" data-act="addscn" aria-label="Add a scenario">+</button>`:''}<span class="sp">${V.scn.length>1?`<button class="b${V.cmp?' on':''}" data-act="cmp">Compare</button>`:''}</span></div>`;
-const tileHTML=(t,inl)=>{const ln=LN[t.a],open=V.tile===t.a;
- return `<div class="vt ${t.st}${open?' sel':''}"><button class="vth" data-tile="${esc(t.a)}" aria-expanded="${open}">${ln?`<span class="ln L-${ln}">${t.a}</span>`:`<b class="ta">${t.a}</b>`}<span class="nums">${[...t.mv].map(n=>`<span class="vnum">${n}</span>`).join('')}</span><span class="car">${open?(inl?'▾':'‹'):'›'}</span></button>
+const tileHTML=(t,R)=>{const ln=LN[t.a],open=V.tile===t.a,w=t.st==='k'?[]:ways(S(),R,t),wo=V.fixes===t.a;
+ return `<div class="vt ${t.st}${open?' sel':''}"><button class="vth" data-tile="${esc(t.a)}" aria-expanded="${open}">${ln?`<span class="ln L-${ln}">${t.a}</span>`:`<b class="ta">${t.a}</b>`}<span class="nums">${[...t.mv].map(n=>`<span class="vnum">${n}</span>`).join('')}</span><span class="car">${open?'▾':'›'}</span></button>
  <div class="vcap">${esc(t.cap)}</div>${t.a==='Schedule & Shots'?`<div class="vdr">${dDays(t.bd,t.ad)}</div>`:t.a==='Budget'?`<div class="vdr">${dMoney(t.be,t.ae)}</div>`:''}
- ${t.st!=='k'||(open&&inl)?`<div class="vrows">${t.rows.map(r=>`<div class="vr ${r.st}">${r.html}</div>`).join('')}</div>`:'<div style="height:8px"></div>'}${open&&inl?`<div class="vdet">${detHTML(t)}</div>`:''}</div>`};
+ ${t.st!=='k'||open?`<div class="vrows">${t.rows.map(r=>`<div class="vr ${r.st}">${r.html}</div>`).join('')}</div>`:'<div style="height:8px"></div>'}
+ ${w.length?`<div class="vwf"><button class="vfix" data-fixes="${esc(t.a)}" aria-expanded="${wo}">Ways to Fix <span class="vnum" style="background:#fff;color:#111">${w.length}</span> ${wo?'▾':'›'}</button>${wo?w.map(x=>`<div class="vwy"><span><b>${esc(title(x.m))}</b> ${kindTag(x.m)}${owner(x.m).k==='joint'?' '+AV('joint',owner(x.m).p):''}<small>→ ${esc(x.cap)}</small></span><button class="b" data-add="${ckey(x.c)}">Add</button></div>`).join(''):''}</div>`:''}
+ ${open?`<div class="vdet">${detHTML(t)}</div>`:''}</div>`};
 const ROLE={'Max Reyes':'Director','Priya Kaur':'DP','Leo Marsh':'1st AD'};
 const detHTML=t=>{const scn=S();
  return `<h5>From</h5>${[...t.mv].map(n=>`<div class="vwl"><span class="vnum">${n}</span>${esc(title(scn.moves[n-1]))}</div>`).join('')||'<div class="vwl"><span>The plan since the lock</span></div>'}
  ${t.ask.size?`<h5>Who It Asks</h5>${[...t.ask].map(p=>`<div class="vwl">${AV('joint',p)}${esc(p)} <span>${ROLE[p]||''}</span></div>`).join('')}`:''}
  ${t.els.size||t.sc.size?`<h5>Touches</h5><div>${[...t.els].filter(k=>E[k]).map(k=>`<span class="zel" style="cursor:default">${tmark(E[k].tier)}${esc(E[k].n)}</span>`).join('')}${[...t.sc].map(n=>`<span class="zsc">Sc ${n} ${pips(SC[n][4])}</span>`).join('')}</div>`:''}
  <h5>On Apply</h5><div class="vwl">Written to ${esc(TOOL[t.a])}</div>`};
-const effectsHTML=(R,inl)=>{if(!R.n)return inl?'':`<div class="vempty">No moves yet</div>`;
+const effectsHTML=R=>{if(!R.n)return `<div class="vempty">No moves yet</div>`;
  R.tiles.forEach(t=>{t.bd=R.bday;t.ad=R.A.day;t.be=R.best;t.ae=R.A.est});
- const g=(k,nm)=>{const l=R.tiles.filter(t=>t.st===k);return l.length?`<div class="vgrp">${nm}<span class="c">${l.length}</span></div><div class="vtiles">${l.map(t=>tileHTML(t,inl)).join('')}</div>`:''};
- return `<div class="vsum">${R.red?`<span class="r">${R.red} blocked</span>`:''}${R.amb?`<span class="a">${R.amb} need${R.amb>1?'':'s'} attention</span>`:''}<span>${R.tiles.length-R.red-R.amb} fine</span><span>${R.unch.length} unchanged</span></div>
- ${g('r','Blocked')}${g('a','Needs Attention')}${g('k','Changes, Fine')}${R.unch.length?`<div class="vun"><b>Checked · No Change</b>${R.unch.join(' · ')}</div>`:''}`};
+ const g=(k,nm)=>{const l=R.tiles.filter(t=>t.st===k);return l.length?`<div class="vgrp">${nm}<span class="c">${l.length}</span></div><div class="vtiles">${l.map(t=>tileHTML(t,R)).join('')}</div>`:''};
+ return `${g('r','Blocked')}${g('a','Needs Attention')}${g('k','Changes, Fine')}${R.unch.length?`<div class="vun"><b>Checked · No Change</b>${R.unch.join(' · ')}</div>`:''}`};
 const whoHTML=R=>{const k=Object.keys(R.who);if(!k.length)return `<div class="vempty">No one’s day changes</div>`;
  return k.map(p=>`<div class="vwho"><div class="vwhh"><span class="zav zav-joint" style="outline:none" aria-hidden="true">${esc(ini(p))}</span>${esc(p)} <span>${esc(R.who[p].r)}</span></div><ul>${[...new Set(R.who[p].l)].map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')};
 const fragHTML=R=>{const A=R.A,days=[0,1,2,3,4].map(d=>[d,720-A.day[d]]).sort((a,b)=>a[1]-b[1]);
@@ -2828,7 +2844,8 @@ const cmpHTML=()=>{const Rs=V.scn.map(build),areas=AREAS.filter(a=>Rs.some(R=>R.
 const lensHTML=()=>`<div class="vlens">${[['fx','Effects'],['who','Who’s Affected'],['frag','What’s Fragile']].map(([k,n])=>`<button class="${V.lens===k&&!V.cmp?'on':''}" data-lens="${k}">${n}</button>`).join('')}<label>Against<select data-base data-fk="base">${Object.keys(BASEL).map(k=>`<option value="${k}"${V.base===k?' selected':''}>${BASEL[k][0]}</option>`).join('')}</select></label></div>`;
 const applyHold=R=>R.red>0||!R.n;
 const actHTML=R=>{const f=V.form;
- return `<div class="vact"><button class="b or" data-act="apply"${applyHold(R)?' disabled':''}>Apply</button><button class="b${f==='plan'?' bk':''}" data-act="fplan"${R.n?'':' disabled'}>Save as plan</button><button class="b${f==='dec'?' bk':''}" data-act="fdec"${R.n?'':' disabled'}>Make it a decision</button>${Object.keys(R.asks).filter(p=>R.asks[p].some(m=>!V.view[m.u])).map(p=>`<span class="vtag a">Not checked · ${esc(p)}</span>`).join('')}<span class="sp"><button class="b" data-act="discard"${S().moves.length||V.scn.length>1?'':' disabled'}>Discard</button></span></div>
+ return `<div class="vsum">${R.red?`<span class="r">${R.red} blocked</span>`:''}${R.amb?`<span class="a">${R.amb} need${R.amb>1?'':'s'} attention</span>`:''}<span>${R.tiles.length-R.red-R.amb} fine</span><span>${R.unch.length} unchanged</span>${Object.keys(R.asks).filter(p=>R.asks[p].some(m=>!V.view[m.u])).map(p=>`<span class="a">Not checked · ${esc(p)}</span>`).join('')}</div>
+ <div class="vact"><button class="b or" data-act="apply"${applyHold(R)?' disabled':''}>Apply</button><button class="b${f==='plan'?' bk':''}" data-act="fplan"${R.n?'':' disabled'}>Save as plan</button><button class="b${f==='dec'?' bk':''}" data-act="fdec"${R.n?'':' disabled'}>Make it a decision</button><span class="sp"><button class="b" data-act="discard"${S().moves.length||V.scn.length>1?'':' disabled'}>Discard</button></span></div>
  ${f==='plan'?`<div class="vform"><b>Plan name</b><input type="text" data-ftxt data-fk="ftxt" value="${esc(V.ftxt)}"><div class="row"><button class="b bk" data-act="saveplan">Save</button><button class="b" data-act="fclose">Cancel</button></div></div>`:''}
  ${f==='dec'?`<div class="vform"><b>The call</b><input type="text" data-ftxt data-fk="ftxt" value="${esc(V.ftxt)}">${V.scn.filter(s=>s.moves.some(m=>m.on)).map((s,i)=>`<div class="vopt"><b>${'ABC'[i]}</b><span>${esc(s.moves.filter(m=>m.on).map(title).join(' + '))}</span></div>`).join('')}<div class="row" style="margin-top:8px"><button class="b bk" data-act="savedec">Add to The Squeeze</button><button class="b" data-act="fclose">Cancel</button></div></div>`:''}`};
 const doneHTML=()=>{const d=V.done;if(!d||d.hide)return '';const sent=Object.keys(d.sent).length;
@@ -2838,12 +2855,14 @@ const doneHTML=()=>{const d=V.done;if(!d||d.hide)return '';const sent=Object.key
  ${sent?`<div class="vapr"><b>Can’t be undone</b>${d.resend.filter((r,i)=>d.sent[i]).map(r=>esc(r[0])+' re-sent to '+esc(r[1])).join(' · ')}</div>`:''}</div></div>`};
 const madeHTML=()=>V.made?`<div class="vcard"><div style="display:flex;gap:8px;align-items:center"><span class="vtag k">On The Squeeze</span>${AV(V.made.own.k==='you'?'you':'joint',V.made.own.p)}<b>${V.made.own.k==='you'?'You decide':'Check with '+esc(V.made.own.p)}</b><button class="vmx" data-act="hidemade" style="margin-left:auto" aria-label="Close">✕</button></div><h3>${esc(V.made.t)}</h3>${V.made.opts.map((o,i)=>`<div class="vopt"><b>${'ABC'[i]}</b><span>${esc(o)}</span></div>`).join('')}<a class="zlnk" href="#decide">Open The Squeeze ›</a></div>`:'';
 const headHTML=()=>`${doneHTML()}${madeHTML()}${tabsHTML()}`;
-const viewHTML=inl=>{const R=build(S());
- return `${inl?headHTML():''}${V.cmp?cmpHTML():`${inl?`<input class="vname" data-name data-fk="name" value="${esc(S().name)}" aria-label="Scenario name">${stackHTML(S(),R)}`:''}${lensHTML()}${V.lens==='fx'?effectsHTML(R,inl):V.lens==='who'?whoHTML(R):fragHTML(R)}`}${V.cmp?'':actHTML(R)}`};
+const paneHTML=()=>{const R=build(S());if(V.cmp)return headHTML()+cmpHTML();
+ return `${headHTML()}<input class="vname" data-name data-fk="name" value="${esc(S().name)}" aria-label="Scenario name">
+ <div class="zptabs vpt" role="tablist">${[['mv','Moves',`<span class="zpn">${R.n}</span>`],['fx','Effects',`${R.red?`<span class="zpn" style="background:var(--red);color:#fff;border-color:var(--red)">${R.red}</span>`:''}${R.amb?`<span class="zpn a">${R.amb}</span>`:''}`],['fin','Finish','']].map(([k,n,b])=>`<button class="${V.tab===k?'on':''}" data-tab="${k}" role="tab" aria-selected="${V.tab===k}">${n}${b}</button>`).join('')}</div>
+ <div class="vtb">${V.tab==='mv'?builderHTML(R):V.tab==='fx'?`${lensHTML()}${V.lens==='fx'?effectsHTML(R):V.lens==='who'?whoHTML(R):fragHTML(R)}`:actHTML(R)}</div>`};
 
 /* ---------- work backward from a goal ---------- */
-const POOL=()=>[mk({t:'mv',sc:13,to:1}),mk({t:'mv',sc:8,to:4}),mk({t:'pr2'}),mk({t:'pick'}),mk({t:'haze'}),mk({t:'bg4'})];
 const KO={'Change the scene':0,Structure:1,'Gives first':2,Flex:3,Money:4,'Plan B':5};
+const POOL=()=>[mk({t:'mv',sc:13,to:1}),mk({t:'mv',sc:8,to:4}),mk({t:'pr2'}),mk({t:'pick'}),mk({t:'haze'}),mk({t:'bg4'})];
 const solve=()=>{const g=V.goal,pool=POOL(),B=calc(doneMoves(),doneAdj()),out=[];
  const ok=c=>g.k==='day'?c.day[g.d-1]<=g.h*60:B.est-c.est>=g.amt;
  const fine=c=>c.day.every((v,i)=>v<=720||v<=B.day[i])&&(c.est<=CAP||c.est<=B.est)&&!c.recast;
@@ -2856,7 +2875,7 @@ const goalHTML=()=>{const g=V.goal,res=(g.k==='day'?g.h>0:g.amt>0)?solve():[];
  return `<div class="vgf"><select data-goal="k" data-fk="gk"><option value="day"${g.k==='day'?' selected':''}>Get a day under</option><option value="amt"${g.k==='amt'?' selected':''}>Free money</option></select>
  ${g.k==='day'?`<select data-goal="d" data-fk="gd" aria-label="Day">${[1,2,3,4,5].map(d=>`<option value="${d}"${g.d===d?' selected':''}>Day ${d}</option>`).join('')}</select>under<input data-goal="h" data-fk="gh" inputmode="decimal" value="${g.h}" aria-label="Hours">hr`:`$<input data-goal="amt" data-fk="ga" inputmode="numeric" value="${g.amt}" aria-label="Amount">`}</div>
  ${res.length?res.map((o,i)=>`<div class="vgs"><div class="vgr"><span class="vnum">${i+1}</span>${g.k==='day'?`Day ${g.d} · ${hm(o.c.day[g.d-1])}`:`Frees ${usd(o.B.est-o.c.est)}`}${g.k==='day'&&o.c.est!==o.B.est?`<span class="vtag">${sgn(o.c.est-o.B.est)}</span>`:''}<button class="b" data-use="${i}">Use</button></div><ol>${o.s.map(m=>`<li>${esc(title(m))} ${kindTag(m)}${owner(m).k==='joint'?' '+AV('joint',owner(m).p):''}</li>`).join('')}</ol></div>`).join(''):`<div class="vempty">Nothing in the Brief’s order reaches it</div>`}`};
-const ADDS=[['Schedule',[['mv:13:1','Sc 13 to Day 1, at dusk'],['mv:8:4','Sc 8 to Day 4'],['mv:4:4','Sc 4 to Day 4'],['fs5','Shoot the farm stand first on Day 5']]],['Budget & Books',[['pr2',LIB.pr2.t],['pick',LIB.pick.t],['bg4',LIB.bg4.t],['haze',LIB.haze.t]]]];
+const ADDS=[['Schedule',[['mv:13:1','Sc 13 to Day 1, at dusk'],['mv:8:4','Sc 8 to Day 4'],['cut4',LIB.cut4.t],['fs5','Shoot the farm stand first on Day 5']]],['Budget & Books',[['pr2',LIB.pr2.t],['pick',LIB.pick.t],['bg4',LIB.bg4.t],['haze',LIB.haze.t]]]];
 const has=(scn,key)=>{const [t,sc]=key.split(':');return scn.moves.some(m=>t==='mv'?m.t==='mv'&&m.sc===+sc:m.t===t)};
 const fromKey=(key,src)=>{const [t,sc,to]=key.split(':');return mk(t==='mv'?{t,sc:+sc,to:+to,src}:{t,src})};
 const box=(k,ttl,body,n)=>`<div class="vbx${V.box[k]?' op':''}"><button class="vbxh" data-box="${k}" aria-expanded="${!!V.box[k]}">${ttl}${n!=null?`<span class="vnum" style="background:#111">${n}</span>`:''}<span class="car">${V.box[k]?'▾':'›'}</span></button><div class="vbxb">${V.box[k]?body():''}</div></div>`;
@@ -2864,46 +2883,45 @@ const planSt=p=>{const R=calc([...doneMoves(),...p.moves],Object.assign({},doneA
  if(R.recast)return ['a','Needs a look · Ana Ruiz’s hold ended Wed 12:00 PM'];const d=R.day.findIndex((v,i)=>v>720&&v>B.day[i]);
  return d>=0?['a',`Needs a look · Day ${d+1} would be ${hm(R.day[d])}`]:['k','Re-checked today · still works']};
 const plansHTML=()=>V.plans.length?V.plans.map((p,i)=>{const s=planSt(p);return `<div class="vpl"><button class="nm" data-plan="${i}">${esc(p.name)}</button><span class="vtag${s[0]==='a'?' a':''}">${s[0]==='a'?'Needs a look':'Still works'}</span><button class="vmx" data-delplan="${i}" style="margin-left:auto" aria-label="Delete the plan">✕</button><small>${esc(s[1])} · saved ${esc(p.at)}</small></div>`}).join(''):`<div class="vempty">No saved plans</div>`;
-const builderHTML=R=>`<input class="vname" data-name data-fk="name" value="${esc(S().name)}" aria-label="Scenario name">${stackHTML(S(),R)}
+const builderHTML=R=>`${stackHTML(S(),R)}
  ${box('add','+ Add a move',()=>ADDS.map(([g,l])=>`<div class="vgh">${g}</div>${l.map(([k,t])=>`<button class="vpick" data-add="${k}"${has(S(),k)?' disabled':''}>${esc(t)}</button>`).join('')}`).join(''))}
  ${box('imp','Start From a Tool’s Scenario',()=>`<button class="vpick" data-imp="board">Board version · v5 · Barn on Day 4<small>Schedule · 1 move</small></button><button class="vpick" data-imp="cap">Cap Solver scenario · Primes Two Days<small>Budget & Books · 2 moves</small></button>`)}
  ${box('goal','Work Backward From a Goal',goalHTML)}
  ${box('plans','Saved Plans',plansHTML,V.plans.length)}`;
 
 /* ---------- the tool beside the dock ---------- */
-const boardHTML=()=>{const scn=S(),on=V.open?scn.moves.filter(m=>m.on&&m.t==='mv'):[],A=calc([...doneMoves(),...(V.open?scn.moves.filter(m=>m.on):[])],Object.assign({},doneAdj(),scn.adj)),B=calc(doneMoves(),doneAdj());
+const boardHTML=()=>{const live=V.open||V.mode==='hat';const scn=S(),on=live?scn.moves.filter(m=>m.on&&m.t==='mv'):[],A=calc([...doneMoves(),...(live?scn.moves.filter(m=>m.on):[])],Object.assign({},doneAdj(),scn.adj)),B=calc(doneMoves(),doneAdj());
  return `<div class="ph"><h1>Board</h1><span class="sub">Stripboard · v4</span>${splitBtn()}</div><div class="vdays">${[1,2,3,4,5].map(d=>{const here=ORDER.filter(n=>A.scd[n]===d),gone=ORDER.filter(n=>B.scd[n]===d&&A.scd[n]!==d),over=A.day[d-1]>720;
-  return `<div class="vday"><h4><span>Day ${d} · ${DAYN[d-1]}</span>${V.open&&V.sel&&A.scd[V.sel]!==d?`<button class="b" data-moveto="${d}">Move here</button>`:''}</h4>
-  ${here.map(n=>{const m=on.find(m=>m.sc===n);return `<button class="vstrip ${SC[n][1]}${m?' dr':''}${V.sel===n?' sel':''}" data-strip="${n}"${V.open?'':' tabindex="-1"'} aria-pressed="${V.sel===n}"><span class="no">${n}</span><span><b>${esc(SC[n][0])}</b><small>${SC[n][2]}</small></span><span>${SC[n][6]}</span>${m?`<span class="vnum">${scn.moves.indexOf(m)+1}</span>`:''}</button>`}).join('')}
+  return `<div class="vday" data-day="${d}"><h4><span>Day ${d} · ${DAYN[d-1]}</span>${live&&V.sel&&A.scd[V.sel]!==d?`<button class="b" data-moveto="${d}">Move here</button>`:''}</h4>
+  ${here.map(n=>{const m=on.find(m=>m.sc===n);return `<button class="vstrip ${SC[n][1]}${m?' dr':''}${V.sel===n?' sel':''}" data-strip="${n}" draggable="${V.open||V.mode==='hat'}" aria-pressed="${V.sel===n}"><span class="no">${n}</span><span><b>${esc(SC[n][0])}</b><small>${SC[n][2]}</small></span><span>${SC[n][6]}</span>${m?`<span class="vnum">${scn.moves.indexOf(m)+1}</span>`:''}</button>`}).join('')}
   ${gone.map(n=>`<div class="vstrip gh"><span class="no">${n}</span><span>${esc(SC[n][0])}</span><span></span></div>`).join('')}
   <div class="vdl${over?' over':''}"><span>${hm(A.day[d-1])}</span><span>${A.day[d-1]?span(A,d-1).map(ck).join(' – '):''}</span></div></div>`}).join('')}</div>`};
 const BUD=[['pr2','Camera Department · Rentals','Lens add-on, vintage primes','Flex',1000,'Days 2 and 4 only'],['haze','Electric Department · Equipment Rentals','Haze machine, Day 4','Gives first',45,'Drop'],['bg4','Cast · Extras','Meals, six farm stand customers','Gives first',180,'Four, not six'],['pick','Transportation Department · Personnel Vehicles','Pickup run to Bowery','Flex',40,'One trip with the camera package'],['','Location Department · Site Rentals','Orchard site fee','Protect',400,'']];
-const budHTML=()=>{const scn=S(),ms=V.open?scn.moves.filter(m=>m.on):[],A=calc([...doneMoves(),...ms],Object.assign({},doneAdj(),scn.adj)),over=A.est-CAP;
+const budHTML=()=>{const live=V.open||V.mode==='hat';const scn=S(),ms=live?scn.moves.filter(m=>m.on):[],A=calc([...doneMoves(),...ms],Object.assign({},doneAdj(),scn.adj)),over=A.est-CAP;
  const now=k=>k==='pr2'?A.prime.length*A.rate:k==='bg4'?180+A.money.filter(x=>x.m.t==='bg4').reduce((a,x)=>a+x.a,0):k==='haze'||k==='pick'?(A.money.some(x=>x.m.t===k)?BUD.find(b=>b[0]===k)[4]+A.money.find(x=>x.m.t===k).a:BUD.find(b=>b[0]===k)[4]):null;
  return `<div class="ph"><h1>Budget</h1><span class="sub">Prelim v2</span>${splitBtn()}</div><div class="vcapl${over>0?' over':''}"><span>Estimate ${usd(A.est)}</span><span>Cap ${usd(CAP)}</span><span>${over>0?usd(over)+' over':over===0?'At the cap':usd(-over)+' under'}</span></div>
- <div class="vbw"><table class="vbt"><thead><tr><th>Account · Line</th><th class="r">Amount</th><th></th></tr></thead><tbody>${BUD.map(([k,dep,line,tier,amt,btn])=>{const m=k&&scn.moves.find(m=>m.t===k),dr=V.open&&m&&m.on,n=k?now(k):amt;
-  return `<tr class="${dr?'dr':''}"><td>${tmark(tier)} <span class="dep">${dep}</span> · ${line}</td><td class="r">${dr&&n!==amt?`<s>${usd(amt)}</s> <b>${usd(n)}</b>`:usd(amt)}</td><td class="r">${dr?`<span class="vnum">${scn.moves.indexOf(m)+1}</span>`:k&&V.open&&!m?`<button class="b" data-add="${k}">${btn}</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
+ <div class="vbw"><table class="vbt"><thead><tr><th>Account · Line</th><th class="r">Amount</th><th></th></tr></thead><tbody>${BUD.map(([k,dep,line,tier,amt,btn])=>{const m=k&&scn.moves.find(m=>m.t===k),dr=live&&m&&m.on,n=k?now(k):amt;
+  return `<tr class="${dr?'dr':''}"><td>${tmark(tier)} <span class="dep">${dep}</span> · ${line}</td><td class="r">${dr&&n!==amt?`<s>${usd(amt)}</s> <b>${usd(n)}</b>`:usd(amt)}</td><td class="r">${dr?`<span class="vnum">${scn.moves.indexOf(m)+1}</span>`:k&&live&&!m?`<button class="b" data-add="${k}">${btn}</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
 
 /* ---------- screens ---------- */
 const PAIRS={sch:['Schedule | Shooting Order','Schedule | Shot List','Schedule | Call Sheets'],bud:[]};
-const splitBtn=()=>`<span class="sp vsm"><button class="b${V.open?' bk':''}" data-act="menu" aria-expanded="${!!V.menu}">Split ▾</button>${V.menu?`<div class="vsmm">${PAIRS[V.tool].map(p=>`<button data-act="pair">${p}</button>`).join('')}<button class="vphe" data-act="sv" aria-pressed="${V.open}">${V.open?'✓ ':''}Producer Hat · Test Moves</button></div>`:''}</span>`;
+const splitBtn=()=>V.mode==='hat'?'':`<span class="sp vsm"><button class="b${V.open?' bk':''}" data-act="menu" aria-expanded="${!!V.menu}">Split ▾</button>${V.menu?`<div class="vsmm">${PAIRS[V.tool].map(p=>`<button data-act="pair">${p}</button>`).join('')}<button class="vphe" data-act="sv" aria-pressed="${V.open}">${V.open?'✓ ':''}Producer Hat · Scenarios</button></div>`:''}</span>`;
 const SVI='<svg viewBox="0 0 16 14" aria-hidden="true"><rect x=".75" y=".75" width="14.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="12" fill="currentColor"/></svg>';
-const topHTML=(crumb,on)=>`<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>${crumb}</span><span class="r"><button class="phb" data-act="work"><span class="lbl">Producer Hat</span> <span class="ct">4</span></button></span></div>
+const topHTML=crumb=>`<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>${crumb}</span><span class="r"><button class="phb" data-act="work"><span class="lbl">Producer Hat</span> <span class="ct">4</span></button></span></div>
 <div class="stg"><span>Development ✓</span><span class="on">● Pre-Production</span><span class="on">● Physical Production</span><span>Post-Production</span><span>Distribution</span></div>`;
 const NAV=[['Producer Hat'],['The Squeeze','#decide'],['Scenarios',''],["Producer's Brief",'https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF'],['Decision Log','#log'],['Reports'],['The Squeeze Report','#print'],['Decision Brief','#dbrief']];
 const drafts=()=>V.scn.reduce((a,s)=>a+s.moves.length,0);
 const closeHTML=()=>{const n=drafts(),R=build(S());return `<div class="vcl"><b>${n} draft${n===1?'':'s'} still open</b><div class="row"><button class="b or" data-act="clapply"${applyHold(R)?' disabled':''}>Apply</button><button class="b" data-act="clplan">Save as plan</button><button class="b" data-act="cldiscard">Discard</button><button class="b" data-act="clkeep">Keep testing</button></div></div>`};
-const dockScreen=()=>`${topHTML(V.tool==='sch'?'Schedule':'Budget & Books',V.open)}
-<div class="vtl" role="tablist"><button class="${V.tool==='sch'?'on':''}" data-tool="sch">Schedule</button><button class="${V.tool==='bud'?'on':''}" data-tool="bud">Budget & Books</button></div>
-<div class="vspl${V.open?' op':''}${V.peek?' pk':''}"><div class="vtool">${V.open?`<button class="b bk vpk" data-act="peek"><em>Producer Hat</em> <span class="vnum">${S().moves.filter(m=>m.on).length}</span> ›</button>`:''}${V.tool==='sch'?boardHTML():budHTML()}</div>
-${V.open?`<div class="vdock"><button class="vbk" data-act="peek">‹ ${V.tool==='sch'?'Schedule':'Budget & Books'}</button><div class="vdh"><h3><em>Producer Hat</em></h3><button class="zlnk" data-act="work">Open in Scenarios ›</button><button class="x" data-act="sv" aria-label="Close this side">✕</button></div><div class="vdb">${V.closing?closeHTML():''}${viewHTML(true)}</div></div>`:''}</div>`;
-const workScreen=()=>{const R=build(S()),t=V.tile&&!V.cmp&&V.lens==='fx'&&R.tiles.find(t=>t.a===V.tile),po=!!t;
- return `${topHTML('Producer Hat',null)}<div class="zbody${po?' po':''}"><div class="side">${NAV.map(([n,h])=>h==null?`<h4>${n}</h4>`:`<a ${h?`href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}`:''} class="${n==='Scenarios'?'on':''}">${n}</a>`).join('')}</div>
- <div class="zmain"><div class="zsplit${po?' po':''}"><div class="zlist"><div class="ph"><h1>Scenarios</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span></div>
- ${headHTML()}<div class="vwk"><div>${builderHTML(R)}</div><div>${viewHTML(false)}</div></div></div>
- <div class="zpan">${po?`<div class="zph"><div style="flex:1"><button class="zbk" data-act="closetile">‹ Scenarios</button>${LN[t.a]?`<span class="ln L-${LN[t.a]}">${t.a}</span>`:''}<h2>${esc(LN[t.a]?t.cap:t.a+' · '+t.cap)}</h2></div><button class="x" data-act="closetile" aria-label="Close">✕</button></div><div class="zpb"><h5>What Changes</h5><div class="vrows" style="padding:0 0 8px">${t.rows.map(r=>`<div class="vr ${r.st}">${r.html.replace(/data-fk="/g,'data-fk="p-')}</div>`).join('')}</div>${detHTML(t)}</div>`:''}</div></div></div></div>`};
+const TN={sch:'Schedule',bud:'Budget & Books'};
+const screen=()=>{const hat=V.mode==='hat',open=hat||V.open;
+ const tl=`<div class="vtl" role="tablist"><button class="${V.tool==='sch'?'on':''}" data-tool="sch">Schedule</button><button class="${V.tool==='bud'?'on':''}" data-tool="bud">Budget & Books</button></div>`;
+ const spl=`<div class="vspl${open?' op':''}${V.peek?' pk':''}${open&&V.cmp?' cmp':''}"><div class="vtool">${open?`<button class="b bk vpk" data-act="peek"><em>Scenarios</em> <span class="vnum">${S().moves.filter(m=>m.on).length}</span> ›</button>`:''}${V.tool==='sch'?boardHTML():budHTML()}</div>
+ ${open?`<div class="vdock"><button class="vbk" data-act="peek">‹ ${TN[V.tool]}</button>${hat?'':`<div class="vdh"><h3><em>Scenarios</em></h3><button class="x" data-act="sv" aria-label="Close this side">✕</button></div>`}<div class="vdb">${V.closing?closeHTML():''}${paneHTML()}</div></div>`:''}</div>`;
+ if(!hat)return topHTML(TN[V.tool])+tl+spl;
+ return `${topHTML('Producer Hat')}<div class="zbody po"><div class="side">${NAV.map(([n,h])=>h==null?`<h4>${n}</h4>`:`<a ${h?`href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}`:''} class="${n==='Scenarios'?'on':''}">${n}</a>`).join('')}</div>
+ <div class="vhat"><div class="ph"><h1>Scenarios</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span></div>${tl}${spl}</div></div>`};
 const draw=()=>{const ae=document.activeElement,fk=ae&&root.contains(ae)&&ae.dataset.fk,ss=fk&&ae.selectionStart,raw=fk&&ae.tagName==='INPUT'&&ae.type!=='checkbox'?ae.value:null;
- root.innerHTML=V.mode==='dock'?dockScreen():workScreen();
+ root.innerHTML=screen();
  $$('[data-vmode]').forEach(b=>{b.classList.toggle('on',b.dataset.vmode===V.mode);b.setAttribute('aria-pressed',b.dataset.vmode===V.mode)});
  if(fk){const el=root.querySelector(`[data-fk="${fk}"]`);if(el){if(raw!=null&&parseFloat(raw)===parseFloat(el.value))el.value=raw;el.focus({preventScroll:true});try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}};
 
@@ -2920,15 +2938,13 @@ const act={
  clplan(){const s=S();V.plans.unshift({name:s.name,moves:s.moves.filter(m=>m.on),adj:Object.assign({},s.adj),at:'Wed, Mar 10'});resetAll();V.open=false;V.closing=false},
  cldiscard(){resetAll();V.open=false;V.closing=false},
  peek(){V.peek=!V.peek;V.sel=null},
- work(){V.mode='work';V.tile=null;V.closing=false;V.menu=false},
+ work(){V.mode='hat';V.tile=null;V.closing=false;V.menu=false;V.peek=false},
  addscn(){if(V.scn.length<3){V.scn.push(newScn('Scenario '+'ABC'[V.scn.length]));V.cur=V.scn.length-1;V.cmp=false;V.tile=null;V.form=null}},
  cmp(){V.cmp=!V.cmp;V.tile=null;V.form=null},
- fix(){if(!S().moves.some(m=>m.t==='pr1'))addMove(S(),mk({t:'pr1'}))},
- closetile(){V.tile=null},
  fplan(){V.form=V.form==='plan'?null:'plan';V.ftxt=S().name},
  fdec(){V.form=V.form==='dec'?null:'dec';V.ftxt=S().name},
  fclose(){V.form=null},
- saveplan(){const s=S();V.plans.unshift({name:V.ftxt.trim()||s.name,moves:s.moves.filter(m=>m.on),adj:Object.assign({},s.adj),at:'Wed, Mar 10'});V.box.plans=true;clearScn()},
+ saveplan(){V.tab='mv';const s=S();V.plans.unshift({name:V.ftxt.trim()||s.name,moves:s.moves.filter(m=>m.on),adj:Object.assign({},s.adj),at:'Wed, Mar 10'});V.box.plans=true;clearScn()},
  savedec(){const sc=V.scn.filter(s=>s.moves.some(m=>m.on)),all=sc.flatMap(s=>s.moves.filter(m=>m.on));let own={k:'you'};all.forEach(m=>{const o=owner(m);if(o.k==='joint'&&!V.view[m.u])own=o});
   V.made={t:V.ftxt.trim()||S().name,opts:sc.map(s=>s.moves.filter(m=>m.on).map(title).join(' + ')),own};resetAll()},
  hidemade(){V.made=null},
@@ -2939,11 +2955,13 @@ const act={
  hidedone(){if(V.done)V.done.hide=true}};
 root.addEventListener('click',e=>{const t=e.target.closest('button,[data-act]');if(!t||!root.contains(t)||t.disabled)return;const d=t.dataset;
  if(d.act&&act[d.act])act[d.act]();
- else if(d.tool){V.tool=d.tool;V.sel=null;if(V.open&&matchMedia('(max-width:700px)').matches)V.peek=true}
- else if(d.strip){if(!V.open)return;V.sel=V.sel===+d.strip?null:+d.strip}
+ else if(d.tool){V.tool=d.tool;V.sel=null;if((V.open||V.mode==='hat')&&matchMedia('(max-width:700px)').matches)V.peek=true}
+ else if(d.tab){V.tab=d.tab;V.tile=null;V.form=null}
+ else if(d.fixes){V.fixes=V.fixes===d.fixes?null:d.fixes}
+ else if(d.strip){if(!(V.open||V.mode==='hat'))return;V.sel=V.sel===+d.strip?null:+d.strip}
  else if(d.moveto){const s=S(),ex=s.moves.find(m=>m.t==='mv'&&m.sc===V.sel),to=+d.moveto,B=calc(doneMoves(),doneAdj());
   if(ex){if(B.scd[V.sel]===to)s.moves.splice(s.moves.indexOf(ex),1);else{ex.to=to;ex.on=true}}else addMove(s,mk({t:'mv',sc:V.sel,to}));V.sel=null}
- else if(d.add){if(!has(S(),d.add))addMove(S(),fromKey(d.add))}
+ else if(d.add){if(!has(S(),d.add))addMove(S(),fromKey(d.add));V.fixes=null}
  else if(d.imp){const s=S();(d.imp==='board'?[['mv:8:4','Board v5']]:[['pr2','Cap Solver'],['pick','Cap Solver']]).forEach(([k,src])=>{if(!has(s,k))addMove(s,fromKey(k,src))});if(/^Scenario [ABC]$/.test(s.name))s.name=d.imp==='board'?'Barn on Day 4':'Primes Two Days'}
  else if(d.del){const s=S();s.moves=s.moves.filter(m=>m.u!==d.del);Object.keys(s.adj).forEach(k=>{if(k.startsWith(d.del+'.'))delete s.adj[k]})}
  else if(d.rst){delete S().adj[d.rst]}
@@ -2971,8 +2989,14 @@ root.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.adj!=null){if(t.value.trim()===''||isNaN(parseFloat(t.value)))delete S().adj[d.adj]}
  else if(d.goal){}
  else return;draw()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&(location.hash||'')==='#split'&&(V.tile||V.menu)){V.tile=null;V.menu=false;draw()}});
-document.addEventListener('click',e=>{if(V.menu&&!e.target.closest('.vsm')){V.menu=false;draw()}const b=e.target.closest('[data-vmode]');if(!b)return;V.mode=b.dataset.vmode;if(V.mode==='dock')V.open=true;V.tile=null;V.sel=null;draw()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(location.hash||'')==='#split'&&(V.tile||V.menu||V.fixes)){V.tile=null;V.menu=false;V.fixes=null;draw()}});
+document.addEventListener('click',e=>{if(V.menu&&!e.target.closest('.vsm')){V.menu=false;draw()}const b=e.target.closest('[data-vmode]');if(!b)return;V.mode=b.dataset.vmode;V.tile=null;V.sel=null;V.peek=false;V.closing=false;draw()});
+/* drag a strip onto a day (the build uses the real Board's own drag) */
+const dropOn=(sc,to)=>{const s=S(),ex=s.moves.find(m=>m.t==='mv'&&m.sc===sc),B=calc(doneMoves(),doneAdj());if(B.scd[sc]===to){if(ex)s.moves.splice(s.moves.indexOf(ex),1)}else if(ex){ex.to=to;ex.on=true}else addMove(s,mk({t:'mv',sc,to}));V.sel=null;draw()};
+root.addEventListener('dragstart',e=>{const t=e.target.closest('[data-strip]');if(!t||!(V.open||V.mode==='hat')){e.preventDefault();return}V.drag=+t.dataset.strip;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',t.dataset.strip)}catch(x){}});
+root.addEventListener('dragover',e=>{if(V.drag&&e.target.closest('[data-day]'))e.preventDefault()});
+root.addEventListener('drop',e=>{const d=e.target.closest('[data-day]');if(!d||!V.drag)return;e.preventDefault();const sc=V.drag;V.drag=null;dropOn(sc,+d.dataset.day)});
+root.addEventListener('dragend',()=>{V.drag=null});
 window.ZSV={V,draw,build,calc,solve};
 draw();
 })();
