@@ -15,10 +15,20 @@ export default async function(page,ok,shot,errs){
     const secs=await page.$$eval('.bb-pop .bb-sec>button',b=>b.map(x=>x.innerText.replace(/\s+/g,' ').trim()));
     OK(secs.length===3&&/^Money/i.test(secs[0])&&/^Tags/i.test(secs[1])&&/^More/i.test(secs[2]),'three sections '+secs.join('|'));
     OK(await page.isVisible('.bb-pop select[aria-label=Vendor]')&&!(await page.isVisible('.bb-pop select[aria-label="Copy to"]')),'Money open, More closed '+i);
+    const bx=await page.$eval('.bb-pop',el=>{const r=el.getBoundingClientRect();return {t:r.top,b:r.bottom,r:r.right,l:r.left,vh:innerHeight,vw:innerWidth,pos:getComputedStyle(el).position}});
+    OK(bx.pos==='fixed'&&bx.t>=0&&bx.b<=bx.vh+1&&bx.r<=bx.vw+1&&bx.l>=0,'drawer fully on screen '+JSON.stringify(bx));
+    OK(await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'mouse open puts focus in the drawer '+i);
+    for(let t=0;t<8;t++)await page.keyboard.press('Tab');OK(await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'Tab stays inside '+i);
+    await page.keyboard.press('Shift+Tab');OK(await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'Shift+Tab stays inside '+i);
+    await page.focus('.bb-pop select[aria-label=Pays]');await page.keyboard.press('ArrowDown');await W(500);
+    OK(await page.isVisible('.bb-pop')&&await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'arrow keys stay in the drawer '+i);
+    await page.selectOption('.bb-pop select[aria-label=Pays]','');await W(600);
     const bc=await page.$eval('.bb-pop select[aria-label=Basis]',el=>getComputedStyle(el).borderTopColor);OK(bc==='rgb(17, 17, 17)','black field border '+bc);
     const ta=await page.$eval('.bb-pop .bb-lbl',el=>getComputedStyle(el).textAlign);OK(ta==='left'||ta==='start','labels left '+ta);
     const bopts=await page.$$eval('.bb-pop select[aria-label=Basis] option',o=>o.map(x=>x.textContent));OK(bopts.every(t=>t===t.charAt(0)+t.slice(1).toLowerCase()),'basis sentence case '+bopts.join(','));
     // sections toggle (each twice)
+    await page.focus('.bb-pop [data-sec="tags"]');await page.keyboard.press('Enter');await W(400);OK(await page.isVisible('.bb-pop input[aria-label="New tag"]')&&await page.evaluate(()=>document.activeElement.getAttribute('data-sec')==='tags'),'Return on Tags opens it, focus kept '+i);
+    await page.keyboard.press('Enter');await W(400);
     await page.click('.bb-pop .bb-sec>button:has-text("Tags")');await W(400);OK(await page.isVisible('.bb-pop input[aria-label="New tag"]')&&!(await page.isVisible('.bb-pop select[aria-label=Vendor]')),'Tags opens, Money closes '+i);
     await page.click('.bb-pop .bb-sec>button:has-text("Tags")');await W(400);OK(!(await page.isVisible('.bb-pop input[aria-label="New tag"]')),'Tags closes '+i);
     await page.click('.bb-pop .bb-sec>button:has-text("More")');await W(400);OK(await page.isVisible('.bb-pop select[aria-label="Copy to"]'),'More opens '+i);
@@ -29,6 +39,7 @@ export default async function(page,ok,shot,errs){
     await page.selectOption('.bb-pop select[aria-label=Vendor]','Lensworks Rentals');await W(800);
     OK((await row()).vn==='Lensworks Rentals'&&await page.isVisible('.bb-pop'),'vendor picked, panel stays '+i);
     OK(await page.$eval('.bb-pop select[aria-label=Vendor]',s=>s.value)==='Lensworks Rentals','vendor shows selected '+i);
+    OK(await page.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('aria-label')==='Vendor'),'focus stays on Vendor after a change '+i);
     await page.selectOption('.bb-pop select[aria-label=Vendor]','+');await W(500);
     OK(await page.isVisible('.bb-pop input[aria-label="New vendor"]'),'new vendor box '+i);
     const nm='Hudson Prop House '+i;await page.fill('.bb-pop input[aria-label="New vendor"]',nm);await page.press('.bb-pop input[aria-label="New vendor"]','Enter');await W(900);
@@ -45,6 +56,7 @@ export default async function(page,ok,shot,errs){
     OK(await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'focus inside panel '+i);
     await page.keyboard.press('Escape');await W(500);
     await page.focus(btn);await page.keyboard.press('Enter');await W(600);OK(await page.isVisible('.bb-pop'),'Return opens again '+i);
+    await page.click('.bb-pop button[aria-label=Close]');await W(500);OK(!(await page.isVisible('.bb-pop'))&&await page.evaluate(b=>document.activeElement===document.querySelector(b),btn),'✕ closes, focus back on ⋯ '+i);
     await close();
     // leave the tool and come back
     await page.evaluate(()=>GroveBB.tab('Cap Solver'));await W(1200);await page.evaluate(()=>GroveBB.tab('Budget'));await W(1500);await goAcct();

@@ -208,6 +208,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-t tr:hover .bb-more,.bb-more:focus{visibility:visible}
 .bb-more:focus-visible{outline:2px solid #bd5103;outline-offset:1px}
 .bb-pop{position:absolute;z-index:30;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px 14px;min-width:260px;font-size:13px;white-space:normal;text-align:left}
+.bb-pop.bb-drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);overflow:auto;z-index:300;border-width:0 0 0 1.5px;box-shadow:-10px 0 28px rgba(0,0,0,.22);padding:0 14px 14px}
+.bb-drawer .bb-dh{position:sticky;top:0;background:#fff;display:flex;align-items:center;gap:8px;padding:14px 0 10px;margin:0;z-index:1}.bb-drawer .bb-dh h4{margin:0;flex:1;font-size:15px}
+.bb-pop .bb-sec:focus-within>button,.bb-pop .bb-sec>button:focus-visible{outline:none}.bb-pop .bb-sec>button:focus-visible{box-shadow:inset 0 0 0 2px #bd5103}
 .bb-pop .bb-sec{border-top:1.5px solid #111;margin:0 -14px}.bb-pop .bb-sec>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:#fff;padding:8px 14px;font:900 11px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#111;cursor:pointer}
 .bb-pop .bb-sec>button::after{content:"›";font-size:14px;transition:transform .15s}.bb-pop .bb-sec.op>button::after{transform:rotate(90deg)}
 .bb-pop .bb-sec>button .n{font-size:10.5px;border:1.5px solid #111;border-radius:9px;padding:0 6px;letter-spacing:0;margin-left:auto;margin-right:6px}
@@ -322,7 +325,10 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     b.kv=2;h.sensPut('bb','money',b)}
   function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
     const a=document.activeElement,k0=a&&a.dataset&&a.dataset.k,want=wantK&&Date.now()-wantAt<700?wantK:null,k=want||k0,same=!!k0&&k===k0,pos=same?a.selectionStart:null,pe=same?a.selectionEnd:null,typed=same&&a.tagName==='INPUT'?a.value:null;
+    const inPop=popWant||(a&&a.closest&&a.closest('.bb-pop')?(a.getAttribute('aria-label')||a.getAttribute('data-sec')||''):(!a||a===document.body?popLast:null));
     drawing=true;try{m.innerHTML=pageHTML()}finally{drawing=false}
+    const pop=document.querySelector('.bb-pop.bb-drawer');
+    if(pop&&(inPop!=null||popFocusFirst)){let el=null;if(inPop)el=pop.querySelector(`[aria-label="${CSS.escape(inPop)}"],[data-sec="${CSS.escape(inPop)}"]`);if(!el)el=pop.querySelector('.bb-sec.op select')||pop.querySelector('.bb-sec.op input')||pop.querySelector('.bb-sec>button');popFocusFirst=false;popWant=null;if(el){el.focus();return}}
     if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el){restoring=true;try{el.focus()}finally{restoring=false}if(typed!=null)el.value=typed;else if(el.dataset.f!=null)el.value=el.dataset.f;try{if(pos!=null)el.setSelectionRange(pos,pe==null?pos:pe);else if(el.select&&el.tagName==='INPUT')el.select()}catch(x){}}}}
   let drawing=false,restoring=false,wantK=null,wantAt=0;
   // clicking into a number selects it, so typing replaces it instead of landing in the middle of $300.00
@@ -525,8 +531,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       H().sensPut('bbl~'+b.cv,'money',L)})}
 
   // ---------- pop-ups (assumptions, view, row menu, show hidden)
-  let rowSec='money',newVend=null,rowId=null;
-  function popAt(at,html,ev){menu={at,html:`<div class="bb-pop" style="${at==='bar'?'right:0;top:34px':at.startsWith('row:')?'right:0;top:24px':'left:0;top:30px'}" onclick="event.stopPropagation()">${html}</div>`};rerender()}
+  let rowSec='money',newVend=null,rowId=null,popFocusFirst=false,popWant=null,popLast=null,popK=null;
+  document.addEventListener('focusin',ev=>{const t=ev.target;if(t&&t.closest&&t.closest('.bb-pop.bb-drawer'))popLast=t.getAttribute('aria-label')||t.getAttribute('data-sec')||null});
+  function popAt(at,html,ev){const dr=at.startsWith('row:');menu={at,html:`<div class="bb-pop${dr?' bb-drawer':''}" ${dr?'role="dialog" aria-label="Line details"':''} style="${at==='bar'?'right:0;top:34px':dr?'':'left:0;top:30px'}" onclick="event.stopPropagation()">${html}</div>`};rerender()}
   function acctOptsAll(C,L){return Object.values(C).map(c=>{const A=Object.values(c.acc).filter(a=>inUse(a.code,L,a));return A.length?`<optgroup label="${c.code} ${e(c.name)}">${A.map(a=>`<option value="${a.code}">${a.code} ${e(a.name)}</option>`).join('')}</optgroup>`:''}).join('')}
   function copyRows(src,to,after){const map={};const out=src.map(r=>{const n=clone(r);n.id=nid();map[r.id]=n.id;return n});out.forEach(n=>{if(n.pr)n.pr=map[n.pr]||''});mutL(L=>{const rows=L.A[to]=L.A[to]||[];let i=after?rows.findIndex(r=>r.id===after):-1;if(i<0){rows.push(...out)}else{const r=rows[i];const pr=r.k==='person'?r.id:r.pr;if(pr){while(i+1<rows.length&&rows[i+1].pr===pr)i++}else if(r.k==='group'){while(i+1<rows.length&&rows[i+1].k==='line'&&!rows[i+1].pr)i++}rows.splice(i+1,0,...out)}},1);if(!after||to!==curA){const ac=acctOf(to);toast(`Copied to ${to} ${ac?ac.name:''}`)}return out[0]&&out[0].id}
   const locTags=()=>{try{return typeof LOCS!=='undefined'?Object.keys(LOCS).filter(Boolean).map(n=>n.toUpperCase()):[]}catch(x){return []}};
@@ -551,7 +558,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     else if(k==='showcat')popAt('showcat',`<div class="lst">${Object.values(C).filter(c=>!catInUse(c.code,C,L)).map(c=>`<button class="it" onclick="GroveBB.show('cat','${c.code}')"><b>${c.code}</b> ${e(c.name)}</button>`).join('')}</div>`);
     else if(k==='showacct')popAt('showacct',`<div class="lst">${Object.values(C[cur].acc).filter(a=>!inUse(a.code,L,a)).map(a=>`<button class="it" onclick="GroveBB.show('acct','${a.code}')"><b>${a.code}</b> ${e(a.name)}</button>`).join('')}</div>`);
     else if(k.startsWith('row:')){const id=k.slice(4);const r=(L.A[curA]||[]).find(x=>x.id===id);if(!r)return;const tg=r.tg||[];
-      const sec=(key,label,n,body)=>`<div class="bb-sec${rowSec===key?' op':''}"><button type="button" onclick="GroveBB.rsec('${id}','${key}')">${label}${n?`<span class="n">${n}</span>`:''}</button>${rowSec===key?`<div>${body}</div>`:''}</div>`;
+      const sec=(key,label,n,body)=>`<div class="bb-sec${rowSec===key?' op':''}"><button type="button" data-sec="${key}" aria-expanded="${rowSec===key}" onclick="GroveBB.rsec('${id}','${key}')">${label}${n?`<span class="n">${n}</span>`:''}</button>${rowSec===key?`<div>${body}</div>`:''}</div>`;
       const tcase=s=>String(s||'').charAt(0)+String(s||'').slice(1).toLowerCase();
       const base=['DEFERRED','SAG-AFTRA','OUTSIDE CREW','IN-KIND'].concat((b.tags||[]));const LT=locTags().filter(t=>!base.includes(t));
       const tagRow=(t,nm)=>`<label><input type="checkbox" ${tg.includes(t)?'checked':''} onchange="GroveBB.tag('${id}',${e(JSON.stringify(t))},this.checked)"><span>${e(nm)}</span><button style="margin-left:auto;cursor:pointer;border:0;background:none;padding:0;line-height:0" aria-label="Color" onclick="event.preventDefault();event.stopPropagation();GroveBB.tagc(${e(JSON.stringify(t))})">${tagSvg(tagColor(t))}</button></label>`;
@@ -567,9 +574,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         <div class="bb-lbl" style="margin-top:8px">Copy to</div><select class="bb-fld" style="width:100%" aria-label="Copy to" onchange="GroveBB.copyRow('${id}',this.value)"><option value="">Account…</option>${acctOptsAll(C,L)}</select>
         <div class="ft"><button class="bb-btn s" onclick="GroveBB.del('${id}')">Delete</button></div>`;
       const nTag=tg.length;
-      const kb=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('bb-more');
-      if(kb)setTimeout(()=>{const f=document.querySelector('.bb-pop .bb-sec.op select,.bb-pop .bb-sec.op input,.bb-pop .bb-sec>button');if(f)f.focus()},30);
-      popAt(k,`<h4>${e(r.d||'Item')}</h4>${sec('money',r.k==='line'?'Money':'Fringes','',money)}${sec('tags','Tags',nTag?String(nTag):'',tags)}${sec('more','More','',more)}`)}
+      if(!menu||menu.k!==k)popFocusFirst=true;if(popK!==k){popK=k;popLast=null}
+      popAt(k,`<div class="bb-dh"><h4>${e(r.d||'Item')}</h4><button type="button" class="bb-btn s" aria-label="Close" onclick="GroveBB.pclose()">✕</button></div>${sec('money',r.k==='line'?'Money':'Fringes','',money)}${sec('tags','Tags',nTag?String(nTag):'',tags)}${sec('more','More','',more)}`)}
     menu.k=k}
 
   function vendorNames(){const S=new Set(Object.keys(BB().vend||{}).concat(Object.keys(acctVend())));const L=LN();for(const a in L.A)for(const r of L.A[a])if(r.vn)S.add(r.vn);try{for(const v of (window.GroveBBX?GroveBBX.X().vp:[]))if(v.ven)S.add(v.ven)}catch(z){}return [...S].filter(Boolean).sort()}
@@ -620,9 +626,10 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(f==='u'&&v==='Allow'&&(r.a===''||r.a==null))r.a=1;
       if(f==='py'&&r.vn&&v){r.py='';H().sensPut('bbl~'+V(),'money',L);saveVend(r.vn,{pays:v});menu=null;render2();return}
       if(!canEdit()||locked())return;H().sensPut('bbl~'+V(),'money',L);clearTimeout(cT);if(commit)render2();else cT=setTimeout(render2,300)},
-    rsec(id,key){rowSec=rowSec===key?'':key;rowId=id;newVend=null;menu=null;pop('row:'+id)},
+    rsec(id,key){popWant=key;rowSec=rowSec===key?'':key;rowId=id;newVend=null;menu=null;pop('row:'+id)},
+    pclose(){const mk=menu&&menu.k;menu=null;newVend=null;popK=null;popLast=null;render2();if(mk&&mk.startsWith('row:'))setTimeout(()=>{const b=document.querySelector(`button[onclick="GroveBB.pop('${mk}',event)"]`);if(b)b.focus()},40)},
     vnew(id){newVend=id||null;const k=menu&&menu.k;menu=null;if(k)pop(k)},
-    vset(id,v){if(v==='+'){newVend=id;menu=null;pop('row:'+id);return}newVend=null;api.cell(id,'vn',v,1);menu=null;pop('row:'+id)},
+    vset(id,v){if(v==='+'){newVend=id;popWant='New vendor';menu=null;pop('row:'+id);return}newVend=null;popWant='Vendor';api.cell(id,'vn',v,1);menu=null;pop('row:'+id)},
     tag(id,t,on,clear){t=String(t||'').trim().toUpperCase();if(!t)return;mutL(L=>{const r=(L.A[curA]||[]).find(x=>x.id===id);if(!r)return false;const s=new Set(r.tg||[]);on?s.add(t):s.delete(t);r.tg=[...s]},1);
       if(clear){mutBB(b=>{b.tags=b.tags||[];if(!b.tags.includes(t)&&!TAGC[t])b.tags.push(t)},1)}menu=null;render2()},
     del(id){mutL(L=>{const rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return false;L.A[curA]=rows.filter(x=>x.id!==id&&!(r.k==='person'&&x.pr===id))},1);menu=null;render2()},
@@ -682,11 +689,13 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   document.addEventListener('keydown',ev=>{if(!window.GroveBoard||GroveBoard.tool()!=='budget'||tab!=='Budget'||ev.metaKey||ev.ctrlKey||ev.altKey)return;const t=ev.target,typing=t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName);
     if(ev.key==='Escape'){if(menu||addAt){const mk=menu&&menu.k;menu=null;addAt=null;render2();if(mk&&mk.startsWith('row:'))setTimeout(()=>{const b=document.querySelector(`button[onclick="GroveBB.pop('${mk}',event)"]`);if(b)b.focus()},40);return}if(typing){t.blur();return}if(lvl==='sub'){api.lvl('acct',curA);return}if(lvl==='acct'){const a=curA;api.lvl('cat',cur);setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(a));markSel()},30)}else if(lvl==='cat'){const c=cur;api.lvl('top');setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(c));markSel()},30)}return}
     if(ev.key==='Enter'&&t&&t.tagName==='BUTTON')return;
+    if(t&&t.closest&&t.closest('.bb-pop'))return;
     if(lvl==='acct'||lvl==='sub'){if(!typing&&(ev.key==='ArrowDown'||ev.key==='ArrowUp'||ev.key==='Enter')){ev.preventDefault();const back=lastRow&&lastRow.a===curA&&document.querySelector('.bb-t [data-k="'+lastRow.id+'.d"]');const el=back||document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}else if(canEdit()&&!locked()){lvl==='sub'?api.srow():api.add('line','')}return}if(!typing||!t.dataset.k||(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Enter'))return;if(t.tagName==='SELECT'&&ev.key!=='Enter')return;const f=t.dataset.k.split('.')[1];const all=[...document.querySelectorAll('.bb-t [data-k$=".'+f+'"]')];const i=all.indexOf(t);const n=all[i+(ev.key==='ArrowUp'?-1:1)];if(n){ev.preventDefault();wantF(n);n.focus();if(n.select)n.select()}return}
     if(typing)return;const R=navRows();if(!R.length)return;
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();selI=Math.max(0,Math.min(R.length-1,selI+(ev.key==='ArrowDown'?1:-1)));markSel()}
     else if(ev.key==='Enter'&&R[selI]){ev.preventDefault();const a=R[selI].querySelector('a[onclick]');selI=0;a.click();setTimeout(()=>{markSel();if(lvl==='acct'){const el=document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}}},40)}});
   window.GroveBB=api;
+  document.addEventListener('keydown',ev=>{if(ev.key!=='Tab')return;const d=document.querySelector('.bb-pop.bb-drawer');if(!d)return;const f=[...d.querySelectorAll('button,select,input,[tabindex]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const i=f.indexOf(document.activeElement);ev.preventDefault();ev.stopPropagation();const n=i<0?f[0]:f[(i+(ev.shiftKey?-1:1)+f.length)%f.length];n.focus()},true);
   // Tab moves between fields by hand: a changed field redraws the page, and the browser's own Tab would then lose its place and land on the first tab
   document.addEventListener('keydown',ev=>{if(ev.key!=='Tab'||ev.metaKey||ev.ctrlKey||ev.altKey||!window.GroveBoard||GroveBoard.tool()!=='budget')return;const t=ev.target;const m=document.getElementById('main');if(!t||!t.dataset||!t.dataset.k||!m||!m.contains(t))return;
     const all=[...m.querySelectorAll('[data-k]')].filter(el=>!el.disabled&&el.offsetParent!==null);const i=all.indexOf(t);const n=all[i+(ev.shiftKey?-1:1)];if(!n)return;ev.preventDefault();wantF(n);n.focus();if(n.select&&n.tagName==='INPUT')try{n.select()}catch(x){}},true);
