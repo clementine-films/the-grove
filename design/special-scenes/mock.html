@@ -190,7 +190,7 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 <!-- ===================== 3 PROPOSED + OVERVIEW ===================== -->
 <section class="scr" id="s3" data-n="3 Proposed tags">
 <div class="q"><b>3 · Proposed tags</b> (Clearances &amp; Releases › <b>Production Book</b>, new side tab, renamed from Special scenes; its tabs are Special scenes · Book · Reviews &amp; filings). The Grove proposes a tag when a fact you already entered matches the chart; it shows here and as a dashed chip on that scene's panel. <b>Confirm</b>, <b>Pick another</b> (same kind, different line), or <b>Not this</b>. It never lowers a level on its own.
-<ol><li>A dismissed proposal stays dismissed until the fact behind it changes (e.g. the light gets a new wattage). OK?</li>
+<ol><li><b>Added (agreed):</b> with no Script Desk link, The Grove runs Script Desk's word spotting on an imported Final Draft / PDF (Sc 12 "candles"). On NYU productions a word only gives the category, so <b>Choose type</b> opens the tagging flow with Fire picked. With Script Desk linked, word spotting stays in Script Desk; with no script, scene headings (EXT + NIGHT, MOVING) are read.</li><li>A dismissed proposal stays dismissed until the fact behind it changes (e.g. the light gets a new wattage). OK?</li>
 <li>Should proposals also show a small count on this side tab (the badge rule: only things waiting on your decision)? I'd say yes.</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances &amp; Releases</span></div>
 <div class="body"><div class="side" id="sideA"></div><div class="main">
@@ -285,17 +285,20 @@ const P_NYU=[
  {id:'p1',sc:5,c:sub('water','b'),alt:sub('water','a'),why:'Lighting Plan · Light C (650W Fresnel) is plugged in · Sc 5 is in a bathroom'},
  {id:'p2',sc:9,c:sub('heights','b'),alt:sub('heights','a'),why:'Locations · Hale Building rooftop is on the 6th floor'},
  {id:'p3',sc:7,c:sub('vehicles','d'),alt:sub('vehicles','a'),why:'Production & Set Needs · "1979 pickup, driven" on Sc 7'},
- {id:'p4',sc:10,c:sub('animals','a'),alt:sub('animals','b'),why:'Casting · Biscuit (dog) is cast for Sc 10'}];
+ {id:'p4',sc:10,c:sub('animals','a'),alt:sub('animals','b'),why:'Casting · Biscuit (dog) is cast for Sc 10'},
+ {id:'p5',sc:12,code:'fire',why:'Script (imported Final Draft) · "candles" in Sc 12'}];
 const P_OUT=[
  {id:'q2',sc:9,k:'heights',why:'Locations · Hale Building rooftop is on the 6th floor'},
  {id:'q3',sc:7,k:'vehicles',why:'Production & Set Needs · "1979 pickup, driven" on Sc 7'},
- {id:'q4',sc:10,k:'animals',why:'Casting · Biscuit (dog) is cast for Sc 10'}];
+ {id:'q4',sc:10,k:'animals',why:'Casting · Biscuit (dog) is cast for Sc 10'},
+ {id:'q5',sc:12,k:'fire',why:'Script (imported Final Draft) · "candles" in Sc 12'}];
 let PROP={nyu:P_NYU.map(p=>({...p})),out:P_OUT.map(p=>({...p}))},DIS={nyu:[],out:[]};
 const props=()=>PROP[KIND],dis=()=>DIS[KIND];
 /* one normalized view of a scene's tags, whichever list is in use */
 function tagsOf(n){return NYU()?(TAG[n]||[]).map((t,i)=>{const c=CH[t.c];return {i,code:c.code,cat:c.catS,lab:c.short,full:c.full,lv:t.lv,ask:c.lv===23,spec:c.spec,note:t.note}})
  :(STAG[n]||[]).map((t,i)=>({i,code:t.k,cat:SAFEN[t.k],lab:t.note,lv:0,spec:SAFESPEC[t.k],note:t.note}))}
-const propLab=p=>NYU()?`${lvChip(CH[p.c].lv===23?3:CH[p.c].lv,1)} ${CH[p.c].catS} — ${esc(CH[p.c].short)}`:`<b>${esc(SAFEN[p.k])}</b>`;
+const pCode=p=>p.c!=null?CH[p.c].code:p.code;
+const propLab=p=>NYU()?(p.c==null?`${CATN[p.code]} — <i>type to choose</i>`:`${lvChip(CH[p.c].lv===23?3:CH[p.c].lv,1)} ${CH[p.c].catS} — ${esc(CH[p.c].short)}`):`<b>${esc(SAFEN[p.k])}</b>`;
 function sevLevel(){if(!NYU())return 0;let m=1;SC.forEach(s=>tagsOf(s.n).forEach(t=>{if(t.lv>m)m=t.lv}));return m}
 const levelIf=l=>Math.max(sevLevel(),l||0);
 let selSc=12;
@@ -350,7 +353,7 @@ function pickerHTML(){
  <div class="row" style="margin-top:8px"><button class="b or" id="pkAdd">Add</button><button class="b" id="pkX">Cancel</button></div></div>`;
 }
 function pkSave(){
- if(NYU()){const it=CH.find(x=>x.code===PK.code&&x.sub===PK.sub);TAG[PK.sc].push({c:it.id,lv:it.lv===23?PK.lv:it.lv,note:PK.note});PROP.nyu=PROP.nyu.filter(p=>!(p.sc===PK.sc&&CH[p.c].code===PK.code))}
+ if(NYU()){const it=CH.find(x=>x.code===PK.code&&x.sub===PK.sub);TAG[PK.sc].push({c:it.id,lv:it.lv===23?PK.lv:it.lv,note:PK.note});PROP.nyu=PROP.nyu.filter(p=>!(p.sc===PK.sc&&pCode(p)===PK.code))}
  else{STAG[PK.sc].push({k:PK.k,note:PK.note});PROP.out=PROP.out.filter(p=>!(p.sc===PK.sc&&p.k===PK.k))}
  const w=PK.where;PK=null;if(w==='sd')$('#drw').classList.remove('on');drawAll();
 }
@@ -404,6 +407,7 @@ $('#bPanel').addEventListener('click',e=>{
  const no=t.closest('[data-pno]');if(no){dismissP(no.dataset.pno);return}
 });
 function confirmP(id,alt){const p=props().find(x=>x.id===id);if(!p)return;
+ if(NYU()&&p.c==null){selSc=p.sc;pkOpen(p.sc,'b');PK.code=p.code;PK.sub='';pkFix();go('s2');return}
  if(NYU()){const c=CH[alt?p.alt:p.c];TAG[p.sc].push({c:c.id,lv:c.lv===23?3:c.lv,note:''})}else STAG[p.sc].push({k:p.k,note:''});
  PROP[KIND]=props().filter(x=>x!==p);drawAll()}
 function dismissP(id){const p=props().find(x=>x.id===id);if(!p)return;PROP[KIND]=props().filter(x=>x!==p);dis().push(p);drawAll()}
@@ -441,10 +445,10 @@ function drawOV(){
  $('#ovTab').textContent=NYU()?'Special scenes':'Safety';
  const P=props();
  $('#prCount').innerHTML=P.length?`<span class="chip rd">${P.length}</span>`:'';
- $('#prList').innerHTML=P.length?P.map(p=>{const L=NYU()?(CH[p.c].lv===23?3:CH[p.c].lv):0;return `<div class="prop" data-prop="${p.id}"><b style="font-size:15px">Sc ${p.sc}</b>
+ $('#prList').innerHTML=P.length?P.map(p=>{const L=NYU()&&p.c!=null?(CH[p.c].lv===23?3:CH[p.c].lv):0;return `<div class="prop" data-prop="${p.id}"><b style="font-size:15px">Sc ${p.sc}</b>
   <div><div style="font-weight:900;margin-bottom:3px">${propLab(p)}</div><div class="why">${esc(p.why)}</div>
   ${NYU()&&levelIf(L)>sevLevel()?`<div class="mini" style="margin-top:3px;color:var(--red)">Confirming makes the production Level ${levelIf(L)}${levelIf(L)===3?' · due to Risk Management '+fmt(RMDUE()):''}</div>`:''}</div>
-  <div class="row" style="justify-content:flex-end"><button class="b or" data-ok="${p.id}">Confirm</button>${NYU()?`<button class="b" data-alt="${p.id}">Pick another: ${esc(CH[p.alt].short)} · L${CH[p.alt].lv}</button>`:''}<button class="b" data-no="${p.id}">Not this</button></div></div>`}).join(''):'<div class="mini">Nothing waiting.</div>';
+  <div class="row" style="justify-content:flex-end"><button class="b or" data-ok="${p.id}">${NYU()&&p.c==null?'Choose type':'Confirm'}</button>${NYU()&&p.c!=null?`<button class="b" data-alt="${p.id}">Pick another: ${esc(CH[p.alt].short)} · L${CH[p.alt].lv}</button>`:''}<button class="b" data-no="${p.id}">Not this</button></div></div>`}).join(''):'<div class="mini">Nothing waiting.</div>';
  $('#ovT').innerHTML=SC.filter(s=>tagsOf(s.n).length).map(s=>`<tr><td><b>${s.n}</b></td><td>${s.slug}</td><td>${tagsOf(s.n).map(t=>`<div>${lvChip(t.lv,1)} ${esc(t.cat)}${NYU()?' — '+esc(t.lab):t.note?' — '+esc(t.note):''}</div>`).join('')}</td><td>${[...new Set(tagsOf(s.n).map(t=>t.spec).filter(Boolean))].join(', ')||'—'}</td><td>Day ${s.d}</td></tr>`).join('');
  $('#disCount').textContent=dis().length||'';
  $('#disList').innerHTML=dis().length?dis().map(p=>`<div class="row" style="margin-bottom:6px"><b>Sc ${p.sc}</b><span>${propLab(p)}</span><button class="b" data-rs="${p.id}" style="margin-left:auto">Restore</button></div>`).join(''):'<div class="mini">None</div>';

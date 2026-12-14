@@ -66,12 +66,13 @@ for(const r of [1,2]){
 await shot('2-outside');
 await p.click('[data-sw="kind"] [data-v="nyu"]');
 // 3
-await nav('s3');
+await nav('s3');await p.reload();await p.waitForTimeout(300);
 chk((await txt('#prList')).includes('Sc 5'),'proposals');
 await p.click('[data-ok="p1"]');chk((await txt('#ovT')).includes('Bathroom with film lights'),'confirm');chk((await txt('#lvBar')).includes('Level 3'),'lvl3 after confirm');
 await p.click('[data-alt="p2"]');chk((await txt('#ovT')).includes('Under 30 ft'),'pick another');
 await p.click('[data-no="p3"]');chk((await txt('#disList')).includes('Moving vehicle'),'dismiss');
 await p.click('#disSec>h3');await p.click('[data-rs="p3"]');chk((await txt('#prList')).includes('Moving vehicle'),'restore');
+await p.click('[data-ok="p5"]');chk(await p.isVisible('#s2 #pkC'),'word prop opens picker');chk((await p.inputValue('#pkC'))==='fire','word prop fire');await p.click('#pkAdd');await nav('s3');chk(!(await txt('#prList')).includes('type to choose'),'word prop cleared');
 await nav('s2');await p.click('[data-sc="7"]');chk(await p.isVisible('#tagL .tg.pr'),'panel proposed');
 await p.click('#tagL [data-pno]');await nav('s3');chk((await txt('#disList')).includes('Moving vehicle'),'panel dismiss shows');
 await p.click('[data-rs="p3"]');
