@@ -64,6 +64,7 @@
   .clp{padding:22px;display:flex;flex-direction:column;gap:16px;font-size:13.5px;color:#111}
   .clp .hd{display:flex;gap:8px;align-items:center}.clp h2{font:600 26px "EB Garamond",serif;margin:0;flex:1}.clp h2 small{font:400 14px Lato,sans-serif}
   .clp .nm{font:600 24px "EB Garamond",serif;border:1.5px solid transparent;padding:2px 4px;width:100%;box-sizing:border-box;color:#111}.clp .nm:hover,.clp .nm:focus{border-color:#c9c0b0;outline:0}
+  .cl-t .steps{display:flex;padding-left:1.5px;min-width:380px}.cl-t .steps button{flex:1;text-align:center;padding:6px 2px;border:1.5px solid #111;margin-left:-1.5px;font:700 11px Lato,sans-serif;background:#fff;color:#111;cursor:pointer}.cl-t .steps button.r1{background:#f8d9dc;color:#8a0010;font-weight:900}.cl-t .steps button.r2{background:#fbe7a1;color:#5a4200;font-weight:900}.cl-t .steps button.r3{background:#d3ecd2;color:#12501a;font-weight:900}.cl-late input{border-color:#b00012;color:#b00012;font-weight:700}
   .clp .steps{display:flex;padding-left:1.5px}.clp .steps button{flex:1;text-align:center;padding:8px 2px;border:1.5px solid #111;margin-left:-1.5px;font:700 11.5px Lato,sans-serif;background:#fff;color:#111;cursor:pointer}
   .clp .steps button.on{background:#bd5103;border-color:#bd5103;color:#fff;font-weight:900;position:relative;z-index:1}.clp .steps button.past{background:#111;color:#fff}
   .clp .steps button.r1{background:#f8d9dc;color:#8a0010;font-weight:900}.clp .steps button.r2{background:#fbe7a1;color:#5a4200;font-weight:900}.clp .steps button.r3{background:#d3ecd2;color:#12501a;font-weight:900}.clp .steps button.no{background:#b00012;border-color:#b00012;color:#fff;font-weight:900}
@@ -593,7 +594,28 @@
     return `<tr><td style="font-weight:900">Permits</td><td>${e(p.n)}${p.by?' · '+e(p.by):''}</td><td>${e(a)} ${e(acctName(a))}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${p.id}')">Accept</button> <button class="bb-btn s" onclick="GroveClear.incDeny('${p.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Permits');GroveClear.ppick('${p.id}')">Review</button></td></tr>`}).join('')}
 
   // ---------- pages
-  const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Music':()=>window.GroveMusic?GroveMusic.html():'','Permits':permitsHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
+  // ---------- Insurance: the production's own policies and certificate requests for vendors. Tracks who needs what by
+  //   when; never says what a rule requires.   cfg.ins {school, pol:{k:{on, carrier, no, from, to, lim, note}}}
+  //   cli~<id> a certificate request {ven, what, ai, due, st 1–4, note}
+  const POLS=[['gl','General liability'],['eq','Equipment'],['auto','Hired / non-owned auto'],['wc','Workers’ comp']];
+  const IST=['Needed','Requested','Received','Sent to vendor'];
+  const insCfg=()=>{const c=cfg();return Object.assign({school:isNYU(),pol:{}},c.ins||{})};
+  const coiOpen=()=>all('cli').filter(x=>(+x.st||1)<4);
+  function insHTML(){const I=insCfg(),ed=canEdit(),dis=ed?'':'disabled';const R=all('cli');const sch=!!I.school;
+    let h=`<div class="cl-top"><h1>Insurance</h1><div class="sp">${isNYU()||I.school?`<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${sch?'checked':''} ${dis} onchange="GroveClear.ins('school','',this.checked)"> School production${isNYU()?' · NYU':''}</label>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:''}</div></div>`;
+    const card=([k,l])=>{const P=Object.assign({on:false},(I.pol||{})[k]||{});const sc=sch&&P.sc!==false;const F=(lab,f,o)=>`<label style="display:flex;flex-direction:column;gap:3px"><span class="lbx">${lab}</span><input class="cl-fld" style="width:100%;min-width:0" aria-label="${lab}" ${o&&o.type?`type="${o.type}"`:''} value="${e(P[f]||'')}" ${dis} onchange="GroveClear.ins('${k}','${f}',this.value)"></label>`;
+      return `<div class="cl-g" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:260px;flex:1"><div style="display:flex;align-items:center;gap:10px"><b style="font:600 19px 'EB Garamond',serif">${l}</b><label style="margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${P.on?'checked':''} ${dis} onchange="GroveClear.ins('${k}','on',this.checked)"> Carried</label></div>
+        ${P.on?`${sch?`<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${sc?'checked':''} ${dis} onchange="GroveClear.ins('${k}','sc',this.checked)"> School covers it</label>`:''}
+          ${sc?`<div>Vendors who need a certificate get the school’s.</div>`:`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">${F('Carrier','carrier')}${F('Policy number','no')}${F('From','from',{type:'date'})}${F('To','to',{type:'date'})}${F('Limit','lim')}</div>`}`:''}</div>`};
+    h+=grp('i:pol','Our policies',String(POLS.filter(([k])=>((I.pol||{})[k]||{}).on).length)+' carried',`<div style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 16px 16px">${POLS.map(card).join('')}</div>`,'',true);
+    const vens=[...new Set(all('nd').map(n=>n.src==='rent'&&n.from?String(n.from).trim():'').filter(Boolean))];
+    const seg=x=>`<div class="steps" style="margin:0">${IST.map((w,i)=>`<button type="button" class="${(+x.st||1)===i+1?(i===3?'r3':i===0?'r1':'r2'):''}" ${dis} onclick="GroveClear.coiSet('${x.id}','st',${i+1})">${w}</button>`).join('')}</div>`;
+    const inp=(x,f,ph,o)=>`<input class="cl-fld" style="width:100%" aria-label="${ph}" ${o&&o.type?`type="${o.type}"`:''} ${o&&o.list?`list="${o.list}"`:''} value="${e(x[f]||'')}" placeholder="${ph}" ${dis} onchange="GroveClear.coiSet('${x.id}','${f}',this.value)">`;
+    const late=x=>(+x.st||1)<4&&x.due&&x.due<today();
+    h+=grp('i:coi','Certificate requests',`${coiOpen().length} open`,R.length?`<datalist id="clVen">${vens.map(v=>`<option value="${e(v)}">`).join('')}</datalist>`+tbl([170,170,190,130,0,40],['Vendor','For','Additional insured','Due','Status',''],R.map(x=>`<tr><td>${inp(x,'ven','Vendor',{list:'clVen'})}</td><td>${inp(x,'what','e.g. Camera package')}</td><td>${inp(x,'ai','Name on the certificate')}</td><td class="${late(x)?'cl-late':''}">${inp(x,'due','Due',{type:'date'})}</td><td>${seg(x)}</td><td class="act">${ed?`<button class="cl-a" aria-label="Remove" onclick="GroveClear.coiDel('${x.id}',this)">✕</button>`:''}</td></tr>`).join(''))
+      :`<div style="padding:4px 16px 16px">${ed?`A rental house or vendor that asks for a certificate of insurance goes here. <button class="cl-a" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:'No certificate requests.'}</div>`,'',true);
+    return h}
+  const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Music':()=>window.GroveMusic?GroveMusic.html():'','Permits':permitsHTML,'Insurance':insHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
   let sgAsk=false;
   {const _r=render;render=function(){
     // a redraw (a save coming back, a teammate's change) must not take the words being typed, the cursor or the open menu.
@@ -619,6 +641,12 @@
     wrapFacts(){return relRows().filter(r=>!r.nn&&rst(r)<3).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:rst(r),count:r.count||1,days:r.days||[]}))},
     sagFor(pid){return all('cls').filter(x=>x.who===pid).map(x=>({id:x.id,n:x.n||'',st:Math.max(1,+x.st||1)}))},sagOn(){return sagOn()},
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p!=='SAG-AFTRA'||sagOn()},
+    ins(k,f,v){if(!canEdit())return;const c=cfg();const I=Object.assign({school:isNYU(),pol:{}},c.ins||{});if(k==='school')I.school=!!v;else{I.pol=Object.assign({},I.pol);I.pol[k]=Object.assign({},I.pol[k]||{});I.pol[k][f]=f==='on'||f==='sc'?!!v:String(v||'').trim()}c.ins=I;putCfg(c);render()},
+    coiAdd(ven){if(!canEdit())return;const id='cli~'+nid();put('cli',{id,ven:ven||'',what:'',ai:'',due:'',st:1,at:Date.now()});open.set('i:coi',true);render();setTimeout(()=>{const L=[...document.querySelectorAll('input[aria-label=Vendor]')].filter(i=>!i.value);if(L[0])L[0].focus()},40)},
+    coiSet(id,k,v){const x=get(id);if(!x||!canEdit())return;x[k]=k==='st'?+v:String(v||'').trim();put('cli',x);render()},
+    coiDel(id,btn){if(!canEdit())return;if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}H().remove(id);render()},
+    // a rental from this vendor whose certificate isn't sent yet (Production & Set Needs shows a small amber COI)
+    coiPending(ven){const v=String(ven||'').trim().toLowerCase();if(!v)return false;return coiOpen().some(x=>String(x.ven||'').trim().toLowerCase()===v)},
     lterm(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.kind='loc';const T=Object.assign({},cur.terms||{});if(k==='rw'){const n=parseInt(v,10);if(isNaN(n))delete T.rw;else T.rw=Math.max(0,n)}else if(k==='sn'||k==='sr')T[k]=String(v||'').trim();else T[k]=!!v;cur.terms=T;put('clr',cur);render()},
     rf(v){rf=v;render()},rsearch(v){rq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     rpick(id){rsel=id;render()},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,
