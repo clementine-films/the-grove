@@ -777,7 +777,11 @@
     b.innerHTML=`<input type="number" min="0" step="5" value="${cur??''}" style="width:64px;font:inherit;border:1.5px solid #c9c0b0;padding:3px 5px"> min`;document.body.appendChild(b);const i=b.firstChild;i.focus();i.select();
     let done=false;const fin=ok=>{if(done)return;done=true;const v=i.value;b.remove();if(ok&&String(v)!==String(cur??''))leg(arr,v)};
     i.onkeydown=e=>{if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};i.onblur=()=>fin(true)}
-  window.GroveTravel={dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
+  // the NYU Safety Plan's transportation schedule (grove-nyuforms.js): each vehicle, its driver, when it leaves, who rides, what it carries
+  function nyuRows(d){try{const F=facts(d);if(!F||!F.plan||!(F.plan.veh||[]).length)return [];const R=compute(F);const C=cargo(F);
+    return F.plan.veh.filter(v=>v.kind!=='Rideshare').map(v=>{const V=R.V[v.id]||{};const dv=(V.aboard||[]).find(o=>o.id===v.driver)||V.drv||null;
+      return {veh:[v.name||'',v.kind||''].filter(Boolean).join(' · ')||'Vehicle',driver:dv?dv.name||'':'',call:V.dep,pass:(V.aboard||[]).filter(o=>o.id!==v.driver).map(o=>o.name).filter(Boolean),eq:C.filter(it=>((F.plan.cargo||{})[it.k]||{}).veh===v.id).map(x=>x.name)}})}catch(x){return []}}
+  window.GroveTravel={nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
       if(n.meet)for(const x of F.people)if(x.kind==='crew'&&x.rep==='meet')n.ppl[x.id]={way:'meet'};save(day,n)}}render()},
     day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
     setP,setHome,setDay,setV,addV,delV,cargo:setCargo,leg,copy,copyGo,suggest:doSuggest,applySug,rules:rulesModal,ruleAdd,ruleSet,ruleDel,

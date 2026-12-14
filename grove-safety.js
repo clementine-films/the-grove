@@ -1,4 +1,7 @@
 /* The Grove · Safety (Schedule). Agreed Dec 13 (step 2 mock, screen 7, "Agree with all").
+   Since the Special scenes build (Dec 13 night) the TAGS live in grove-special.js (Script Desk's RISK on NYU productions,
+   SAFE outside, stored as S[sc].risk / S[sc].safe); this file keeps the specialists' names, the officer, load and the
+   call-sheet lines, reading GroveSpecial.items(sc).
    - Scene hazard flags: S[sc].hz = [Script Desk SAFE ids]. The SAME tags as special scenes: on an NYU production each
      flag shows its level once the special-scenes rule set exists (GroveSpecial.level(key, sc)). Levels are never invented.
    - Each flag that needs one names its specialist: S[sc].hzw = {key: name}. ✕ removes the specialist from that scene
@@ -14,10 +17,8 @@
   // Script Desk's general hazards list (SAFE, script-desk index.html), same ids and wording, so one tag works in both
   // tools. On NYU productions the Special scenes build swaps in Script Desk's RISK list (levels). key, label, specialist.
   // Specialists: the six agreed on the step 2 mock (Dec 13); the rest have none until she names one.
-  const HZ=[['stunts','Stunts, fights & falls','Stunt coordinator'],['weapons','Weapons & prop firearms','Armorer'],['vehicles','Moving vehicles & picture cars','Picture car coordinator'],
-    ['heights','Heights, rooftops & ladders',''],['water','Water',''],['fire','Fire, smoke, haze & effects','Fire safety officer'],['animals','Animals','Wrangler'],
-    ['minors','Minors on set','Studio teacher'],['intimacy','Intimacy & nudity',''],['public','Public space, crowds & uniforms',''],['night','Night exteriors & weather',''],
-    ['rigging','Rigging, electrical & heavy gear',''],['air','Drones & aircraft',''],['other','Other','']];
+  const SP=()=>window.GroveSpecial;
+  const HZ=(window.GroveSpecial?GroveSpecial.SAFE:[]);
   const HM=Object.fromEntries(HZ.map(h=>[h[0],h]));
   const css=`
 .sf-hz{display:flex;flex-wrap:wrap;gap:6px}
@@ -34,8 +35,7 @@
   function ensure(){if(document.getElementById('sfCss'))return;const s=document.createElement('style');s.id='sfCss';s.textContent=css;document.head.appendChild(s)}
   const GP=()=>window.GrovePeople;
   const isNYU=()=>{try{return GroveShell.isNYU()}catch(x){return false}};
-  const level=(k,sc)=>{try{return isNYU()&&window.GroveSpecial&&GroveSpecial.level?GroveSpecial.level(k,sc):null}catch(x){return null}};
-  const flags=sc=>{const s=S[sc];if(!s||!Array.isArray(s.hz))return [];return s.hz.filter(k=>HM[k])};
+  const flags=sc=>SP()?SP().items(sc).map(x=>x.k):[];
   const strips=d=>((BOARD||{})[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>r.sc);
   const slug=sc=>{const s=S[sc]||{};return `${s.ie?s.ie+'. ':''}${s.set||''}`.trim()};
 
@@ -48,7 +48,7 @@
 
   // ---------- the day: hazards, specialists, load
   const off=(sc,k)=>!!(((S[sc]||{}).hzx||{})[k]);
-  function dayHaz(d){const out=[];for(const sc of strips(d))for(const k of flags(sc)){const h=HM[k];out.push({sc,k,lab:h[1],spec:off(sc,k)?'':h[2],who:String(((S[sc]||{}).hzw||{})[k]||'').trim(),lv:level(k,sc)})}return out}
+  function dayHaz(d){const out=[];for(const sc of strips(d))for(const x of (SP()?SP().items(sc):[]))out.push({sc,k:x.k,lab:x.lab,spec:off(sc,x.k)?'':x.spec,who:String(((S[sc]||{}).hzw||{})[x.k]||'').trim(),lv:x.lv?'L'+x.lv:null});return out}
   // one slot per specialist role the day needs (a name typed on any of its scenes fills it)
   function specs(d){const by=new Map();for(const x of dayHaz(d)){if(!x.spec)continue;const o=by.get(x.spec)||{title:x.spec,names:[],scs:[]};if(x.who&&!o.names.includes(x.who))o.names.push(x.who);if(!o.scs.includes(x.sc))o.scs.push(x.sc);by.set(x.spec,o)}
     return [...by.values()].map(o=>({title:o.title,name:o.names.join(', '),scs:o.scs}))}
@@ -69,17 +69,11 @@
   {const _dp=dayPanel;dayPanel=function(E,d){let h=_dp(E,d);const s=daySection(E,d);if(!s)return h;
     const at=h.indexOf('<div class="sec"><h3>Issues on this day</h3>');const cv=h.indexOf('<div class="sec" id="cvSec">');const i=cv>=0?cv:at;return i>=0?h.slice(0,i)+s+h.slice(i):h+s}}
 
-  // ---------- the scene panel: Hazards (after the scene's I/E grid)
-  function sceneSection(sc){ensure();const on=new Set(flags(sc));const W=(S[sc]||{}).hzw||{};
-    const names=crew().map(p=>p.name);
-    let h=`<div class="sec" id="sfSec"><h3>Hazards</h3><div class="sf-hz">${HZ.map(([k,l])=>{const lv=on.has(k)?level(k,sc):null;return `<button type="button" class="sf-t ${on.has(k)?'on':''}" aria-pressed="${on.has(k)}" onclick="safHz(${q(sc)},'${k}')">${esc(l)}${lv?`<span class="lv">${esc(lv)}</span>`:''}</button>`}).join('')}</div>`;
-    const sp=HZ.filter(x=>on.has(x[0])&&x[2]&&!off(sc,x[0]));
-    if(sp.length)h+=`<datalist id="sfPpl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+sp.map(([k,l,t])=>`<div class="sf-sp"><b>${esc(t)}</b><input list="sfPpl" aria-label="${esc(t)} for Sc ${esc(sc)}" placeholder="Name" value="${esc(W[k]||'')}" onchange="safWho(${q(sc)},'${k}',this.value)"><button type="button" class="cv-x" style="background:none;border:0;color:#111;font-size:14px;cursor:pointer;padding:0 4px" aria-label="Remove ${esc(t)} from Sc ${esc(sc)}" onclick="safNoSpec(${q(sc)},'${k}')">✕</button></div>`).join('');
-    return h+'</div>'}
-  window.safHz=function(sc,k){const s=S[sc];if(!s||!HM[k])return;const L=flags(sc);const i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.push(k);
-    L.sort((a,b)=>HZ.findIndex(h=>h[0]===a)-HZ.findIndex(h=>h[0]===b));if(L.length)s.hz=L;else delete s.hz;if(!L.includes(k)){if(s.hzw){delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw}if(s.hzx){delete s.hzx[k];if(!Object.keys(s.hzx).length)delete s.hzx}}render()};
-  window.safNoSpec=function(sc,k){const s=S[sc];if(!s)return;s.hzx=Object.assign({},s.hzx||{},{[k]:1});if(s.hzw){delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw}render()};
-  window.safWho=function(sc,k,v){const s=S[sc];if(!s)return;v=String(v||'').trim();s.hzw=Object.assign({},s.hzw||{});if(v)s.hzw[k]=v;else delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw;render()};
+  // ---------- the scene panel: Special scenes (NYU) / Hazards (outside), drawn by grove-special.js
+  function sceneSection(sc){ensure();return SP()?SP().sceneHTML(sc):''}
+  window.safHz=function(sc,k){if(SP())SP().safeT(sc,k)};
+  window.safNoSpec=function(sc,k){const x=SP()&&SP().items(sc).find(i=>i.k===k);if(x)SP().noSpec(sc,x.spec)};
+  window.safWho=function(sc,k,v){const s=S[sc];if(!s)return;v=String(v||'').trim();s.hzw=Object.assign({},s.hzw||{});if(v)s.hzw[k]=v;else delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw;saveSoon();render()};
   {const _rp=renderPanel;renderPanel=function(E){_rp(E);try{if(selB||selDay||!selSc||!S[selSc])return;const pp=document.getElementById('pp');if(!pp||pp.querySelector('#sfSec'))return;
       const grid=[...pp.querySelectorAll(':scope > .sec')].find(x=>x.querySelector('.g3'));const html=sceneSection(selSc);if(grid)grid.insertAdjacentHTML('afterend',html);else pp.insertAdjacentHTML('beforeend',html)}catch(x){}}}
 

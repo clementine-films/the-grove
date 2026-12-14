@@ -50,6 +50,14 @@
       if(s){prev=s.sdEls||(s.src==='sd'?(s.els||[]).slice():[]);const was=JSON.stringify([s.pg,s.ie,s.dn,s.set,s.syn,s.e8,s.cast]);
         Object.assign(s,base);delete s.cut;if(was!==JSON.stringify([s.pg,s.ie,s.dn,s.set,s.syn,s.e8,s.cast]))upd.push(n)}
       else{s=S[n]=mk(Object.assign(base,{loc:'',d:{}}));BONE.push(n);added.push(n)}
+      // special scenes / safety flags: Script Desk's list as sent (theirs from now on); tags made in The Grove that
+      // Script Desk hasn't taken in yet stay (src 'g', see grove-special.js)
+      if(Array.isArray(x.risk)||Array.isArray(x.safe)){const gone=new Set(s.ssx||[]);const sdIds=new Set();
+        for(const f of ['risk','safe']){const sdL=(x[f]||[]).map(t=>Object.assign({},t,{src:'sd'}));sdL.forEach(t=>sdIds.add(t.id));const pend=(s[f]||[]).filter(t=>t.src==='g');const out=[];
+          for(const t of sdL){if(gone.has(t.id))continue;const p=pend.find(y=>y.id===t.id);out.push(p&&(p.ed||0)>(t.gEd||0)?p:t)}
+          for(const p of pend)if(!sdL.some(t=>t.id===p.id))out.push(p);
+          const was=JSON.stringify(s[f]||[]);if(out.length)s[f]=out;else delete s[f];if(was!==JSON.stringify(s[f]||[])&&!upd.includes(n)&&!added.includes(n))upd.push(n)}
+        if(s.ssx){s.ssx=s.ssx.filter(id=>sdIds.has(id));if(!s.ssx.length)delete s.ssx}}
       // what Script Desk tags in this scene now, with each element's linked elements
       const now=[];const take=e=>{if(e&&!now.includes(e.id)){now.push(e.id);fresh.add(e.id)}return e};
       for(const [c,items] of (x.bd||[]))for(const it of (items||[])){const e=take(sdEl(cat(c),it));if(e)for(const l of e.links||[])take(sdEl(l.cat,l.name))}

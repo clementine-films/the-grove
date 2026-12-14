@@ -514,9 +514,10 @@
     if(ruSeg==='Permits')return `<div class="gh-empty" style="text-align:left">${q?'No permit rules match.':'None recorded yet.'}</div>`;
     return `${unions||'<div class="gh-empty" style="text-align:left">No unions match.</div>'}
       ${pay?`<h2 class="gh-sec" style="margin:30px 0 10px">Payroll &amp; Taxes</h2>${pay}`:''}`}
-  let ruSeg=(()=>{try{const v=sessionStorage.getItem('g.ruSeg');return ['Unions','Permits','Festivals','Awards'].includes(v)?v:'Unions'}catch(x){return 'Unions'}})();
-  const ruSegH=()=>`<div class="gh-seg gh-ruseg" role="tablist">${['Unions','Permits','Festivals','Awards'].map(k=>`<button class="gh-btn ${ruSeg===k?'on':''}" role="tab" onclick="GroveHome.ruSeg('${k}')">${k}</button>`).join('')}</div>`;
+  let ruSeg=(()=>{try{const v=sessionStorage.getItem('g.ruSeg');return ['Unions','Permits','Festivals','Awards','Schools'].includes(v)?v:'Unions'}catch(x){return 'Unions'}})();
+  const ruSegH=()=>`<div class="gh-seg gh-ruseg" role="tablist">${['Unions','Permits','Festivals','Awards','Schools'].map(k=>`<button class="gh-btn ${ruSeg===k?'on':''}" role="tab" onclick="GroveHome.ruSeg('${k}')">${k}</button>`).join('')}</div>`;
   function renderRules(){const b=$('ghBody');if(!b)return;
+    if(ruSeg==='Schools'){b.innerHTML=`<main>${ruSegH()}<div id="ghFest" style="margin-top:18px"></div></main>`;if(window.GroveSpecial)GroveSpecial.schools($('ghFest'));return}
     if(ruSeg==='Festivals'||ruSeg==='Awards'){b.innerHTML=`<main>${ruSegH()}<div id="ghFest" style="margin-top:18px"></div></main>`;if(window.GroveFestLib)GroveFestLib.render($('ghFest'),ruSeg);return}
     if(!data){b.innerHTML='<main>Loading…</main>';return}
     b.innerHTML=`<main>${ruSegH()}<div class="gh-head" style="margin:18px 0"><h1>${ruSeg}</h1>

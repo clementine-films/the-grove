@@ -2,8 +2,9 @@
 export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);
   const click=async(sel,n)=>{for(let k=0;k<3;k++){try{const l=page.locator(sel).nth(n||0);await l.scrollIntoViewIfNeeded({timeout:4000});await l.click({timeout:4000});break}catch(x){if(k===2)throw x;await w(500)}}await w(500)};
-  const reload=async()=>{await page.reload();await page.waitForFunction(()=>window.GroveBoard&&GroveBoard.tool&&GroveShell.handle(),null,{timeout:40000});await w(4000)};
-  const sched=async()=>{await ev(()=>GroveShell.tool('sched','Schedule'));await w(2000);await ev(()=>{schTab='Board';render()});await w(500)};
+  const reload=async()=>{await page.reload();await page.waitForFunction(()=>window.GroveBoard&&GroveBoard.tool&&GroveShell.handle(),null,{timeout:40000});await w(4000);await outside()};
+  const outside=async()=>{await ev(()=>{GroveShell.handle().doc.settings.school='Other'})};
+  const sched=async()=>{await outside();await ev(()=>GroveShell.tool('sched','Schedule'));await w(2000);await ev(()=>{schTab='Board';render()});await w(500)};
   const phone=page.viewportSize().width<700;
   await sched();
   const sc=await ev(()=>BOARD[1].find(r=>r.t==='STRIP').sc);
@@ -29,12 +30,12 @@ export default async (page,ok,shot,errs)=>{
   await ev(s=>pick(s),sc);await w(700);
   ok('scene panel: Hazards section with Script Desk’s 14 flags',await ev(()=>document.querySelectorAll('#sfSec .sf-t').length===14));
   const t=l=>`#sfSec .sf-t:text-is("${l}")`;
-  await click(t('Stunts, fights & falls'));ok('Stunts on',await ev(s=>(S[s].hz||[]).join()==='stunts',sc));
+  await click(t('Stunts, fights & falls'));ok('Stunts on',await ev(s=>(S[s].safe||[]).map(x=>x.cat).join()==='stunts',sc));
   ok('specialist field: Stunt coordinator',await ev(()=>/Stunt coordinator/.test(document.querySelector('#sfSec .sf-sp')?.textContent||'')));
-  await click(t('Stunts, fights & falls'));ok('Stunts off (no leftovers)',await ev(s=>!S[s].hz&&!S[s].hzw,sc));
+  await click(t('Stunts, fights & falls'));ok('Stunts off (no leftovers)',await ev(s=>!S[s].safe&&!S[s].hzw,sc));
   ok('no specialist field when off',await ev(()=>!document.querySelector('#sfSec .sf-sp')));
   await click(t('Stunts, fights & falls'));await click(t('Night exteriors & weather'));await click(t('Moving vehicles & picture cars'));
-  ok('Stunts + Vehicles + Night EXT on, in list order',await ev(s=>(S[s].hz||[]).join()==='stunts,vehicles,night',sc));
+  ok('Stunts + Vehicles + Night EXT on, in list order',await ev(s=>(S[s].safe||[]).map(x=>x.cat).join()==='stunts,vehicles,night',sc));
   ok('two specialist fields (stunts, vehicles)',await ev(()=>document.querySelectorAll('#sfSec .sf-sp').length===2));
   await page.fill('#sfSec .sf-sp input >> nth=0','Dana Cole');await page.press('#sfSec .sf-sp input >> nth=0','Tab');await w(600);
   ok('stunt coordinator named',await ev(s=>(S[s].hzw||{}).stunts==='Dana Cole',sc));
@@ -47,11 +48,11 @@ export default async (page,ok,shot,errs)=>{
   // ---- leave and come back, refresh
   await ev(()=>GroveShell.tool('budget'));await w(2000);await sched();await ev(s=>pick(s),sc);await w(600);
   ok('after leaving: flags kept and drawn on',await ev(()=>[...document.querySelectorAll('#sfSec .sf-t.on')].map(b=>b.textContent).join()==='Stunts, fights & falls,Moving vehicles & picture cars,Night exteriors & weather'));
-  await click(t('Moving vehicles & picture cars'));ok('click after return works (Vehicles off)',await ev(s=>(S[s].hz||[]).join()==='stunts,night',sc));
-  await click(t('Moving vehicles & picture cars'));ok('and on again',await ev(s=>(S[s].hz||[]).join()==='stunts,vehicles,night',sc));
+  await click(t('Moving vehicles & picture cars'));ok('click after return works (Vehicles off)',await ev(s=>(S[s].safe||[]).map(x=>x.cat).join()==='stunts,night',sc));
+  await click(t('Moving vehicles & picture cars'));ok('and on again',await ev(s=>(S[s].safe||[]).map(x=>x.cat).join()==='stunts,vehicles,night',sc));
   await w(2500);await reload();await sched();
-  ok('refresh: flags + name + officer saved',await ev(([s,o])=>(S[s].hz||[]).join()==='stunts,vehicles,night'&&(S[s].hzw||{}).stunts==='Dana R. Cole'&&DAYS[1].sOff===o,[sc,other]));
-  await ev(s=>pick(s),sc);await w(600);await click(t('Stunts, fights & falls'));ok('click after refresh (Stunts off)',await ev(s=>(S[s].hz||[]).join()==='vehicles,night'&&!(S[s].hzw||{}).stunts,sc));
+  ok('refresh: flags + name + officer saved',await ev(([s,o])=>(S[s].safe||[]).map(x=>x.cat).join()==='stunts,vehicles,night'&&(S[s].hzw||{}).stunts==='Dana R. Cole'&&DAYS[1].sOff===o,[sc,other]));
+  await ev(s=>pick(s),sc);await w(600);await click(t('Stunts, fights & falls'));ok('click after refresh (Stunts off)',await ev(s=>(S[s].safe||[]).map(x=>x.cat).join()==='vehicles,night'&&!(S[s].hzw||{}).stunts,sc));
   await click(t('Stunts, fights & falls'));await page.fill('#sfSec .sf-sp input >> nth=0','Dana Cole');await page.press('#sfSec .sf-sp input >> nth=0','Tab');await w(600);
   // ✕ removes a specialist from the scene (twice: remove, re-tag brings it back, remove again)
   await ev(s=>pick(s),sc);await w(500);
@@ -86,7 +87,7 @@ export default async (page,ok,shot,errs)=>{
   ok('removed line shows struck with Put back',await ev(()=>/Put back/.test(document.querySelector('.cs-sfx').textContent)));
   await click('.cs-sfx button:text-is("Put back")');ok('Put back',/Stunts, fights &amp; falls/.test(await mh()));
   await click('.cs-sfx button[aria-label="Remove from this day’s sheet"] >> nth=0');ok('remove the officer line',!/Safety officer:/.test(await mh()));
-  ok('the Schedule still has the hazard (day override only)',await ev(s=>(S[s].hz||[]).includes('stunts'),sc0));
+  ok('the Schedule still has the hazard (day override only)',await ev(s=>(S[s].safe||[]).map(x=>x.cat).includes('stunts'),sc0));
   ok('Day 2 sheet still has its officer',await ev(()=>{const M=GroveCall.model(2);const R=GroveCall.recipients(M);return /Safety officer:/.test(GroveSheets.sheetHTML(M,R.find(r=>r.sheet==='Master')||R[0]))}));
   await ev(()=>GroveShell.tool('budget'));await w(1500);await ev(()=>GroveShell.tool('call','Days'));await w(2000);await ev(()=>{GroveCall.day(1);GroveCall.tab('Day')});await w(1200);
   await click('.cs-sfx button:text-is("Put back")');ok('Put back works after leaving',/Safety officer:/.test(await mh()));

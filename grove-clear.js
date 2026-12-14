@@ -615,7 +615,7 @@
     h+=grp('i:coi','Certificate requests',`${coiOpen().length} open`,R.length?`<datalist id="clVen">${vens.map(v=>`<option value="${e(v)}">`).join('')}</datalist>`+tbl([170,170,190,130,0,40],['Vendor','For','Additional insured','Due','Status',''],R.map(x=>`<tr><td>${inp(x,'ven','Vendor',{list:'clVen'})}</td><td>${inp(x,'what','e.g. Camera package')}</td><td>${inp(x,'ai','Name on the certificate')}</td><td class="${late(x)?'cl-late':''}">${inp(x,'due','Due',{type:'date'})}</td><td>${seg(x)}</td><td class="act">${ed?`<button class="cl-a" aria-label="Remove" onclick="GroveClear.coiDel('${x.id}',this)">✕</button>`:''}</td></tr>`).join(''))
       :`<div style="padding:4px 16px 16px">${ed?`A rental house or vendor that asks for a certificate of insurance goes here. <button class="cl-a" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:'No certificate requests.'}</div>`,'',true);
     return h}
-  const PAGES={'Releases':releasesHTML,'Clearances':clearHTML,'Placements':()=>window.GrovePlace?GrovePlace.html():'','Music':()=>window.GroveMusic?GroveMusic.html():'','Permits':permitsHTML,'Insurance':insHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
+  const PAGES={'Production Book':()=>window.GroveSpecial?GroveSpecial.html():'','Safety / Hazards':()=>window.GroveSpecial?GroveSpecial.html():'','Releases':releasesHTML,'Clearances':clearHTML,'Placements':()=>window.GrovePlace?GrovePlace.html():'','Music':()=>window.GroveMusic?GroveMusic.html():'','Permits':permitsHTML,'Insurance':insHTML,'Forms':formsHTML,'SAG-AFTRA':sagHTML};
   let sgAsk=false;
   {const _r=render;render=function(){
     // a redraw (a save coming back, a teammate's change) must not take the words being typed, the cursor or the open menu.
@@ -641,7 +641,7 @@
     _k:{H,e,nid,today,md,long,money,num,isoOf,get,put,all,canEdit,seeMoney,editMoney,mny,cfg,putCfg,ppl,cScenes,cDays,cst,grp,tbl,seg,isNYU,sdFlags,title,fileName,busy,open,whoLong,addCss},
     wrapFacts(){return relRows().filter(r=>!r.nn&&rst(r)<3).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:rst(r),count:r.count||1,days:r.days||[]}))},
     sagFor(pid){return all('cls').filter(x=>x.who===pid).map(x=>({id:x.id,n:x.n||'',st:Math.max(1,+x.st||1)}))},sagOn(){return sagOn()},
-    addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p==='Placements'?all('clc').some(c=>c.pl):p!=='SAG-AFTRA'||sagOn()},
+    addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p==='Production Book'?isNYU():p==='Safety / Hazards'?!isNYU():p==='Placements'?all('clc').some(c=>c.pl):p!=='SAG-AFTRA'||sagOn()},
     ins(k,f,v){if(!canEdit())return;const c=cfg();const I=Object.assign({school:isNYU(),pol:{}},c.ins||{});if(k==='school')I.school=!!v;else{I.pol=Object.assign({},I.pol);I.pol[k]=Object.assign({},I.pol[k]||{});I.pol[k][f]=f==='on'||f==='sc'?!!v:String(v||'').trim()}c.ins=I;putCfg(c);render()},
     coiAdd(ven){if(!canEdit())return;const id='cli~'+nid();put('cli',{id,ven:ven||'',what:'',ai:'',due:'',st:1,at:Date.now()});open.set('i:coi',true);render();setTimeout(()=>{const L=[...document.querySelectorAll('input[aria-label=Vendor]')].filter(i=>!i.value);if(L[0])L[0].focus()},40)},
     coiSet(id,k,v){const x=get(id);if(!x||!canEdit())return;x[k]=k==='st'?+v:String(v||'').trim();put('cli',x);render()},
