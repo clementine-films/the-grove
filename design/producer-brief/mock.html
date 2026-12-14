@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grove · Producer's Brief mock</title>
+<meta name="claude:search" content="A clickable mock-up of the redesigned Producer's Brief in The Grove, a film production planning site: a Scenes tab of story weights and must-land lines, an Elements tab of compact rows grouped Fixed, Protect, Flex and Gives first with departments, requirements, Plan B, Check with and budget lines held or supported, a Suggested tray, the Cap Solver's tier cards with a protected line, and phone views.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--or:#bd5103;--tint:#f6ece3;--ln:#d9cfc2;--amb:#e3a400;--ambt:#fcecc0;--ambk:#5c4200;--ind:#2f3590;--indt:#dfe1f5;--red:#c0000f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:13px/1.45 Lato,sans-serif;color:#111;background:#e6e0d6}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
+.mnav{position:sticky;top:0;z-index:99;background:#fff;border-bottom:3px solid var(--or);padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mnav b{font:600 17px "EB Garamond",serif;margin-right:8px}
+.mnav a{border:1.5px solid #111;padding:3px 9px;font-weight:900;font-size:11.5px;color:#111;text-decoration:none;background:#fff;cursor:pointer}
+.mnav a.on{background:#111;color:#fff}
+.mnav .vw{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:900;font-size:11.5px}
+.seg{display:inline-flex;border:1.5px solid #111}.seg button{border:0;background:#fff;padding:3px 9px;font-weight:900;font-size:11.5px}.seg button.on{background:#111;color:#fff}
+.wrap{padding:18px}
+.q{max-width:1440px;margin:0 auto 12px;background:#fff;border:1.5px solid #111;border-left:6px solid var(--or);padding:10px 14px}
+.q b{font-weight:900}.q ol{margin:6px 0 0;padding-left:20px}.q li{margin:3px 0}
+.smp{font-size:11.5px;font-weight:700;margin-top:6px}
+/* app chrome */
+.app{max-width:1440px;margin:0 auto;background:#fff;border:1px solid #111;box-shadow:0 8px 30px rgba(0,0,0,.18);container-type:inline-size}
+.top{background:#161616;color:#f6efe3;display:flex;align-items:center;gap:14px;padding:0 18px;height:52px}
+.top .mk{font:italic 600 22px "EB Garamond",serif;display:flex;gap:8px;align-items:center;white-space:nowrap}.top .mk i{display:inline-block;width:18px;height:22px;border:1.5px solid #f6efe3;border-radius:2px}
+.top .crumb{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .crumb span{margin:0 8px}
+.body{display:grid;grid-template-columns:188px minmax(0,1fr);min-height:760px}
+.side{border-right:1px solid var(--ln);padding:14px 0}.side h4{font:italic 500 17px "EB Garamond",serif;color:var(--or);margin:4px 16px 6px}
+.side a{display:block;padding:7px 18px 7px 20px;font-weight:900}
+.side a.on{background:var(--tint);border-left:4px solid var(--or);padding-left:16px}
+.main{padding:22px 30px 40px}
+.ph{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}.ph h1{font-size:32px}.ph .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.b{border:1.5px solid #111;background:#fff;padding:5px 11px;font-weight:900;font-size:12px;white-space:nowrap}
+.b.or{background:var(--or);border-color:var(--or);color:#fff}.b.bk{background:#111;color:#fff}.b.s{padding:2px 8px;font-size:11.5px}
+.b.sure{background:var(--red);border-color:var(--red);color:#fff}
+.lk{border:0;background:none;padding:0;font-weight:900;text-decoration:underline;text-underline-offset:2px}
+.tabs{display:flex;border-bottom:1.5px solid #111;margin-bottom:14px}
+.tabs button{padding:8px 16px;font-weight:900;border:1.5px solid transparent;margin-bottom:-1.5px;background:none}
+.tabs button.on{border-color:#111;border-bottom-color:#fff;color:var(--or)}
+.tabs .n{font-size:11px;border:1.5px solid currentColor;border-radius:9px;padding:0 6px;margin-left:6px}
+/* marks */
+.pip{display:inline-flex;gap:3px;vertical-align:middle}
+.pip i,.pip button{width:11px;height:11px;border:1.5px solid #111;background:#fff;padding:0;display:inline-block}
+.pip .f{background:#111}
+.pip.big button{width:20px;height:20px}
+.pip.none i{border-style:dashed}
+.dep{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;border:1.5px solid #111;line-height:16px;white-space:nowrap;background:#fff}
+.req{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:11px;padding:2px 7px;margin:2px 4px 2px 0;border:1.5px solid var(--ind)}
+.req.E{background:var(--ind);color:#fff}.req.P{background:var(--indt);color:var(--ind);border-color:var(--indt)}.req.O{background:#fff;color:var(--ind);border-style:dashed}
+.req.sg{background:#fff;color:var(--ind);border:1.5px dotted var(--ind)}
+.req button{border:0;background:none;color:inherit;padding:0;font-weight:900}
+.essn{display:inline-block;font-weight:900;font-size:10.5px;background:var(--ind);color:#fff;padding:0 6px;line-height:17px;white-space:nowrap}
+.nopb{display:inline-block;font-weight:900;font-size:10.5px;background:var(--ambt);color:var(--ambk);border:1.5px solid var(--amb);padding:0 6px;line-height:15px;white-space:nowrap}
+.pbok{font-weight:900;font-size:10.5px;white-space:nowrap}
+.kd{display:inline-flex;align-items:center;gap:6px;font-weight:900}
+.kd i{width:13px;height:13px;display:inline-block;flex:none}
+.k-Fixed i{background:#111}.k-Protect i{background:var(--or)}.k-Flex i{border:3px solid var(--or)}
+.k-Gives i{border:2px dotted var(--or)}.k-und i{border:1.5px solid #111;background:repeating-linear-gradient(45deg,#111 0 1.5px,transparent 1.5px 5px)}
+.tag{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;line-height:17px;border:1.5px solid #111;white-space:nowrap}
+.tag.bk{background:#111;color:#fff}
+.rw{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;border:1.5px solid #111;background:#fff}
+/* lock strip + filters */
+.lks{display:flex;gap:0;border:1.5px solid #111;margin-bottom:10px;flex-wrap:wrap}
+.lks>div{flex:1;min-width:150px;padding:7px 12px;display:flex;align-items:center;gap:8px;border-right:1.5px solid #111}
+.lks>div:last-child{border-right:0}
+.lks b{font-weight:900}
+.lks .done{font-weight:900}.lks .fut{border:1.5px dashed #111;padding:0 6px;font-weight:900;font-size:11px;white-space:nowrap}
+.lks>div{flex-wrap:wrap}
+.lks input{border:1px solid #111;padding:1px 4px;font-size:12px;width:128px}
+.flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.flt select,.flt input[type=search]{border:1.5px solid #111;padding:4px 8px;font-weight:700;background:#fff}
+.flt input[type=search]{width:200px}
+.chip{border:1.5px solid #111;background:#fff;padding:4px 10px;font-weight:900;font-size:12px}
+.chip.on{background:#111;color:#fff}
+/* suggested tray */
+.tray{border:1.5px dotted #111;margin-bottom:14px}
+.tray>button.th{width:100%;text-align:left;border:0;background:#fff;padding:8px 12px;font-weight:900;display:flex;gap:10px;align-items:center}
+.tray>button.th::after{content:"›";margin-left:auto;transition:transform .15s}.tray.op>button.th::after{transform:rotate(90deg)}
+.tray .tb{padding:4px 12px 12px}
+.trow{display:grid;grid-template-columns:24px minmax(0,1.2fr) 150px minmax(0,1.4fr);gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--ln)}
+.trow .src{font-size:12px}
+.tact{display:flex;gap:8px;margin-top:10px}
+/* groups + rows */
+.grp{border:1.5px solid #111;margin-bottom:12px}
+.grp>button.gh{width:100%;border:0;background:#fff;padding:9px 12px;display:flex;gap:10px;align-items:center;text-align:left}
+.grp>button.gh .gn{font:600 21px "EB Garamond",serif}
+.grp>button.gh .gm{font-weight:700;font-size:12px}
+.grp>button.gh .ct{margin-left:auto;font-weight:900;border:1.5px solid #111;border-radius:10px;padding:0 8px;font-size:11.5px}
+.grp>button.gh::after{content:"›";font-weight:900;transition:transform .15s}.grp.op>button.gh::after{transform:rotate(90deg)}
+.grp.op>button.gh{border-bottom:1.5px solid #111}
+.sub{font-weight:900;font-size:11px;letter-spacing:.06em;padding:8px 12px 3px;border-top:1px solid var(--ln)}
+.sub:first-child{border-top:0}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 78px 150px 92px 118px 18px;gap:10px;align-items:center;padding:7px 12px;border-top:1px solid var(--ln);cursor:pointer;background:#fff;width:100%;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.sub+.erow{border-top:0}
+.erow:hover{background:#fbf7f2}
+.erow .nm{font-weight:900;font-size:13.5px}
+.erow::after{content:"›";font-weight:900}
+.erow.op{background:var(--tint)}.erow.op::after{transform:rotate(90deg)}
+.also{border-top:3px double #111;padding:6px 12px 2px;font-weight:900;font-size:11.5px}
+.empty{padding:14px 12px;font-weight:700}
+/* open element */
+.eo{border-top:1.5px solid #111;border-bottom:1.5px solid #111;background:#fff;padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 26px;cursor:default}
+.eo .hd{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eo .hd input.en{font:600 24px "EB Garamond",serif;border:0;border-bottom:1.5px solid #111;padding:0 2px;width:340px;max-width:100%}
+.eo .hd select{border:1.5px solid #111;padding:2px 6px;font-weight:900;font-size:11.5px;background:#fff}
+.eo .hd .cn{font-weight:900}
+.fd{margin-bottom:14px}
+.fd>h4{margin:0 0 6px;font:900 11px Lato,sans-serif;letter-spacing:.07em;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.fd .mean{font-weight:700;font-size:12px;margin-top:4px}
+.srv{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;padding:1px 7px;font-weight:900;font-size:11.5px;margin:2px 4px 2px 0}
+.srv button{border:0;background:none;padding:0;font-weight:900}
+.tq{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tq button{border:1.5px solid #111;background:#fff;padding:7px 10px;text-align:left;font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.tq button b{display:block;font-weight:900}
+.tq button.on{background:#111;color:#fff}.tq button.on .kd i{outline:1.5px solid #fff}
+.inl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.inl input[type=text],.inl select{border:1.5px solid #111;padding:4px 7px;background:#fff}
+.inl input[type=text]{flex:1;min-width:160px}
+.pbk{display:flex;gap:0;border:1.5px solid #111;width:max-content;max-width:100%;flex-wrap:wrap}.pbk button{border:0;border-right:1.5px solid #111;background:#fff;padding:4px 10px;font-weight:900;font-size:12px}.pbk button:last-child{border-right:0}.pbk button.on{background:#111;color:#fff}
+.tog{display:inline-flex;gap:7px;align-items:center;font-weight:900;cursor:pointer}
+.tog input{width:16px;height:16px;accent-color:#111}
+.tch{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.tch .why{font-size:11.5px;font-weight:700}
+.tchl{display:grid;grid-template-columns:150px minmax(0,1fr) 18px;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--ln)}
+.tchl:first-child{border-top:0}
+.bl{border:1.5px solid #111}
+.bl .r{display:grid;grid-template-columns:minmax(0,1fr) 92px 106px;gap:8px;padding:6px 10px;border-top:1px solid var(--ln);align-items:center}
+.bl .r:first-child{border-top:0}
+.bl .r .an{font-size:11.5px;font-weight:700}
+.bl .r .amt{text-align:right;font-weight:900}
+.bl .r.uns{border:1.5px dotted #111;margin:4px}
+.bl .r.gone{background:var(--ambt)}
+.bl .tot{background:var(--or);color:#fff;font-weight:900;padding:6px 10px;display:flex;justify-content:space-between}
+.rl{font-weight:900;font-size:10.5px;padding:0 6px;line-height:17px;border:1.5px solid #111;text-align:center;white-space:nowrap}
+.rl.h{background:#111;color:#fff}.rl.o{border-style:dashed}
+.ef{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--ln);padding-top:10px}
+/* scenes */
+.sch{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.wkey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.5px solid #111;margin-bottom:12px}
+.wkey div{padding:6px 9px;border-right:1px solid var(--ln);font-size:11.5px;font-weight:700}.wkey div:last-child{border-right:0}
+.wkey b{display:flex;gap:6px;align-items:center;font-weight:900;margin-bottom:2px}
+.sth,.srow{display:grid;grid-template-columns:110px 106px minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.2fr) 18px;gap:12px;align-items:start}
+.sth{background:var(--or);color:#fff;font-weight:900;font-size:11.5px;padding:7px 12px}
+.srow{padding:9px 12px;border:1px solid var(--ln);border-top:0;background:#fff;cursor:pointer}
+.srow.amb{background:var(--ambt);border-left:6px solid var(--amb);padding-left:6px}
+.srow::after{content:"›";font-weight:900}.srow.op::after{transform:rotate(90deg)}
+.srow .sn b{display:block;font-weight:900}.srow .sn span{font-size:11.5px;font-weight:700}
+.ml{margin:0;padding:0;list-style:none;font:500 15px/1.3 "EB Garamond",serif}.ml li{margin-bottom:2px}
+.cx{display:inline-block;font-weight:900;font-size:11px;padding:1px 7px;margin:2px 4px 2px 0;border:1.5px solid #111;background:#fff}
+.cx.sg{border-style:dotted}
+.so{border:1.5px solid #111;border-top:0;padding:12px 14px 14px;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px}
+.so .full{grid-column:1/-1}
+.mlr{display:flex;gap:6px;margin-bottom:5px}.mlr input{flex:1;border:1.5px solid #111;padding:4px 7px;font:500 15px "EB Garamond",serif}
+.sgr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--ln)}
+.sgr:first-child{border-top:0}
+.elk{display:flex;gap:6px;flex-wrap:wrap}
+/* cap solver */
+.capc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.tcol{border:1.5px solid #111;padding:10px;min-height:200px;display:flex;flex-direction:column;gap:8px}
+.tcol>h3{display:flex;align-items:center;gap:8px;font-size:21px}
+.acc{border:1px solid #111;padding:7px 9px}
+.tcol.gf .acc{border-style:dashed}
+.acc .ah{display:flex;gap:8px;align-items:baseline}.acc .ah b{flex:1}.acc .ah small{font-weight:700}
+.acc .am{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:11.5px;font-weight:700}
+.acc select{border:1.5px solid #111;padding:1px 4px;font-weight:900;font-size:11.5px;background:#fff}
+.hl{margin-top:6px;border-top:1px solid var(--ln);padding-top:5px;display:grid;gap:4px}
+.hl div{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}
+.mvt{width:100%;border-collapse:collapse;margin-top:16px;border:1.5px solid #111}
+.mvt th{background:var(--or);color:#fff;text-align:left;padding:7px 10px;font-size:11.5px}
+.mvt td{padding:7px 10px;border-top:1px solid var(--ln);vertical-align:top}
+.mvt td.n{text-align:right;font-weight:900;white-space:nowrap}
+.noacc{border:1.5px solid #111;padding:22px;font:500 20px "EB Garamond",serif}
+/* phone */
+.phones{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.phones>div{width:390px;max-width:100%}
+.pf{width:100%;height:800px;border:10px solid #111;border-radius:34px;overflow:auto;background:#fff}
+.pf .app{box-shadow:none;border:0}
+.pcap{text-align:center;font-weight:900;margin-top:8px}
+@container (max-width:640px){
+ .top{padding:0 12px;height:46px}.top .mk{font-size:18px}
+ .body{grid-template-columns:1fr}.side{display:none}
+ .main{padding:14px 12px 30px}.ph h1{font-size:26px}
+ .tabs{overflow-x:auto}
+ .lks>div{min-width:100%;border-right:0;border-bottom:1px solid #111}.lks>div:last-child{border-bottom:0}
+ .flt input[type=search]{width:100%}
+ .erow{grid-template-columns:minmax(0,1fr) 18px;gap:4px 8px}
+ .erow .nm{grid-column:1}.erow::after{grid-column:2;grid-row:1}
+ .erow>span:not(.nm){grid-column:1}
+ .erow .mk2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+ .eo{grid-template-columns:1fr;padding:12px}
+ .tq{grid-template-columns:1fr}
+ .trow{grid-template-columns:24px minmax(0,1fr)}.trow>*:nth-child(n+3){grid-column:2}
+ .wkey{grid-template-columns:1fr}.wkey div{border-right:0;border-bottom:1px solid var(--ln)}
+ .sth{display:none}
+ .srow{grid-template-columns:minmax(0,1fr) 18px;gap:6px}.srow>div{grid-column:1}.srow::after{grid-column:2;grid-row:1}
+ .so{grid-template-columns:1fr}
+ .bl .r{grid-template-columns:minmax(0,1fr) 80px}.bl .r .amt{grid-column:2;grid-row:1}
+ .capc{grid-template-columns:1fr}
+ .mvw{overflow-x:auto}
+ .tchl{grid-template-columns:minmax(0,1fr) 18px}.tchl .why{grid-column:1}
+}
+@container (min-width:641px){.erow .mk2{display:contents}}
+@media (max-width:640px){.wrap{padding:8px}.mnav{flex-wrap:nowrap;overflow-x:auto}.mnav a,.mnav b{white-space:nowrap;flex:none}.mnav .vw{margin-left:12px;flex:none}.pf{border-width:6px}}
+</style></head><body>
+<nav class="mnav" id="mnav"><b>Producer's Brief · mock</b>
+<a data-go="s1">1 Scenes</a><a data-go="s2">2 Elements</a><a data-go="s3">3 An open element</a><a data-go="s4">4 A role</a><a data-go="s5">5 Off screen</a><a data-go="s6">6 Suggested</a><a data-go="s7">7 Cap Solver</a><a data-go="s8">8 Phone</a>
+<span class="vw">View as <span class="seg" id="vw"><button data-v="p" class="on">Producer</button><button data-v="d">Director · no money access</button></span></span></nav>
+<div class="wrap">
+<div class="q" id="q"></div>
+<div id="mainApp" class="app" data-app="0"></div>
+<div id="phones" class="phones" style="display:none">
+ <div><div class="pf"><div class="app" data-app="1"></div></div><div class="pcap">Scenes</div></div>
+ <div><div class="pf"><div class="app" data-app="2"></div></div><div class="pcap">Elements</div></div>
+ <div><div class="pf"><div class="app" data-app="3"></div></div><div class="pcap">A role, open</div></div>
+</div>
+</div>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+let NID=100;const nid=()=>'x'+(++NID);
+
+// ---------- sample production (Orchard Hours, director Max Reyes, DP Priya Kaur)
+const DIR='Max Reyes';
+const DEPTS=['STORY','CAST','PRODUCTION','ART DEPARTMENT','SET DRESSING','PROPS','CAMERA','ELECTRIC','GRIP','SOUND','VFX','CATERING & CRAFTY','WARDROBE','HAIR & MAKEUP','LOCATIONS','TRANSPORTATION','STUNTS','POST','MUSIC','DISTRIBUTION'];
+const PEOPLE=[['Max Reyes','Director'],['Nell Park','Producer'],['Leo Marsh','1st AD'],['Priya Kaur','DP'],['Jo Kim','Gaffer'],['Omar Haddad','Sound Mixer'],['Ada Quinn','Production Designer'],['Sam Cole','Prop Master'],['Wren Ali','Costume Designer'],['Gus Patel','Driver']];
+const WM={5:'The film doesn’t work without it. What it must land can’t happen anywhere else.',4:'A turning point. It can change shape but can’t go.',3:'Carries a needed beat that could land in another scene.',2:'Texture. Could be trimmed hard or folded in.',1:'Could be cut without the audience missing it.'};
+const IM={5:'The film breaks without it.',4:'Clearly worse without it.',3:'Matters. Survives a weaker version.',2:'Noticeable to us, barely to the audience.',1:'Nice to have.'};
+const TIERS=[['Fixed','Never moves','A limit you chose.'],['Protect','Keep it as is','Nothing about it changes.'],['Flex','It can change within what it needs','Its Essentials hold; the rest can give.'],['Gives first','It goes first','First place to find room.']];
+const CATS=['Story and words','People','Coverage','Place','Time and light','Action, props and hazards','Sound and music'];
+const KINDS=[['Trim lines or action',0],['Cut the scene',0],['Combine two scenes',0],['Fold a cut scene’s beat into another',0],['Show the aftermath',0],['Make it a call',0],['Fewer story days',0],['Play it as VO',0],['Merge or drop a minor character',1],['Fewer people in the scene',1],['Thin the crowd',1],['Older actor for a child’s role',1],['Animal off screen',1],['Fewer setups',2],['Cheat the reverse',2],['Shoot one side first',2],['Swap for a double on the risky beat',2],['Send part to a pickup',2],['Re-stage',3],['Bring it inside',3],['Shrink the set to its corner',3],['Use a set we already have',3],['Shift time of day',4],['Play it in available light',4],['Hear it, don’t show it',5],['Move action off screen',5],['Lower the NYU level',5],['Park the car',5],['Keep the boat docked',5],['Swap a prop',5],['Music in post, not on set',6]];
+const OWN=[['Play it on the porch',3]];
+const SC=[
+{n:1,set:'Orchard · Rows',day:1,syn:'June walks the rows with her father for the first time in six years.',w:4,why:'Sets up what she’d be selling.',ml:['June sees how far the orchard has fallen'],ag:[{id:'a1',k:'Fewer setups',d:'walk-and-talk as one moving shot'}],sg:[]},
+{n:2,set:'Orchard · Rows',day:1,syn:'June climbs a ladder alone and fills a bag, badly.',w:2,why:'Texture. Pays off in sc 9.',ml:['June can’t do this yet'],ag:[],sg:[{id:'g2',k:'Fewer setups',d:'a oner up the ladder',why:'One actor, no lines'}]},
+{n:3,set:'Farmhouse · Kitchen',day:3,syn:'Over cold supper Walt says the buyer called again.',w:4,why:'The pressure arrives.',ml:['The buyer is real and close'],ag:[{id:'a3',k:'Trim lines or action',d:'cut lines 6–9'}],sg:[]},
+{n:4,set:'Farmhouse · Kitchen',day:3,syn:'Walt sorts bruised apples into buckets by the sink.',w:1,why:'Atmosphere only.',ml:['Walt is still working the harvest'],ag:[],sg:[{id:'g4',k:'Cut the scene',d:'its beat folds into sc 3',why:'Weight 1'}]},
+{n:5,set:'Farm Stand',day:5,syn:'Marisol runs the stand like she owns it. June learns the prices.',w:3,why:'Shows the orchard can pay.',ml:['The stand makes real money'],ag:[],sg:[]},
+{n:6,set:'Farmhouse · June’s room',day:4,syn:'June reads the sale papers in her childhood bed.',w:3,why:'Her private doubt.',ml:['June reads what she’d be giving up'],ag:[{id:'a6',k:'Trim lines or action',d:'no read-aloud, just her face'}],sg:[{id:'g6',k:'Fewer setups',d:'one locked-off wide',why:'One actor, no dialogue'}]},
+{n:7,set:'Orchard · Barn',day:2,syn:'Father and daughter argue outside the barn as the light goes.',w:5,why:'The fight. Everything at stake gets said.',ml:['June says she won’t let him sell','Walt says he can’t keep it'],ag:[{id:'a7',k:'Send part to a pickup',d:'the barn-door inserts'}],sg:[]},
+{n:8,set:'Orchard · Barn',day:2,syn:'Walt shows Marisol the old cider press.',w:2,why:'Marisol sees value where Walt sees junk.',ml:['The press is worth something'],ag:[],sg:[{id:'g8',k:'Cheat the reverse',d:'both singles from the press side',why:'Two actors, one lighting turnaround'}]},
+{n:9,set:'Orchard · Rows',day:1,syn:'June picks alone, faster now.',w:3,why:'Payoff of sc 2.',ml:['June has learned the work'],ag:[],sg:[{id:'g9',k:'Fewer setups',d:'one moving shot down the row',why:'One actor, no lines'}]},
+{n:10,set:'Farmhouse · Kitchen',day:3,syn:'June makes coffee for two. She tells him she isn’t signing.',w:5,why:'The turn. The film doesn’t work without it.',ml:['June tells him she isn’t signing'],ag:[],sg:[]},
+{n:11,set:'Farm Stand',day:5,syn:'A sellout Saturday. Marisol and June close the stand together.',w:3,why:'Proof the plan works.',ml:['They sell out'],ag:[],sg:[{id:'g11',k:'Thin the crowd',d:'4 customers, after the rush',why:'6 background'}]},
+{n:12,set:'Truck · Moving',day:5,syn:'Driving the last crates, neither speaks, then both laugh.',w:3,why:'They’re a team again.',ml:['Father and daughter laugh together'],ag:[],sg:[{id:'g12',k:'Park the car',d:'parked, engine running, background plate',why:'Picture car, moving'}]},
+{n:13,set:'Orchard · Hilltop',day:2,syn:'June watches the sun come up over the trees she is keeping.',w:4,why:'The image the film is remembered by.',ml:['June is keeping it'],ag:[{id:'a13',k:'Shift time of day',d:'any low sun, dawn or dusk'}],sg:[]},
+{n:14,set:'Farmhouse · Porch',day:4,syn:'On the porch, Walt hands June the orchard ledger.',w:5,why:'The ending. He trusts her with it.',ml:['Walt hands June the orchard ledger','He trusts her with it'],ag:[{id:'a14',k:'Trim lines or action',d:'cut lines 3–5',rw:1}],sg:[]}];
+const SCD={1:['PROPS'],2:['PROPS'],3:['PROPS'],4:['PROPS'],5:['PROPS','SET DRESSING'],6:['PROPS'],8:['PROPS'],10:['PROPS','MUSIC'],11:['CAST','PROPS'],12:['TRANSPORTATION','GRIP'],14:['PROPS']};
+let SCORED={on:'Fri, Feb 26',dir:DIR};
+const LOCKS=[{k:'Script',d:'2027-02-19'},{k:'Locations',d:'2027-03-01'},{k:'Schedule',d:'2027-03-08'}];
+const TODAY='2027-03-04';
+const L=(code,acct,an,d,amt,dept,o)=>Object.assign({id:nid(),code,acct,an,d,amt,dept},o||{});
+let EL=[
+{id:'days',n:'5 shoot days',home:'PRODUCTION',tier:'Fixed',srv:{},req:[],pb:{k:''},cw:'',lines:[],auto:[['TRANSPORTATION','Travel plan, Days 1–5'],['CATERING & CRAFTY','Meals, Days 1–5']]},
+{id:'cap',n:'$18,500 cap',home:'PRODUCTION',tier:'Fixed',srv:{},req:[],pb:{k:''},cw:'',lines:[],auto:[]},
+{id:'nyu',n:'Stay at NYU Level 2',home:'PRODUCTION',tier:'Fixed',srv:{},req:[],pb:{k:''},cw:'',lines:[],auto:[['STUNTS','Special scenes'],['ELECTRIC','Special scenes']]},
+{id:'june',n:'June',home:'CAST',tier:'Protect',role:{actor:'Tess Albright',union:'SAG-AFTRA Member'},srv:{sc:[1,2,3,5,6,7,9,10,11,12,13,14]},req:[{id:'r1',n:'Late 20s to mid 30s, reads as Walt’s daughter',lv:'E'},{id:'r2',n:'Climbs a 12 ft orchard ladder',lv:'E'},{id:'r3',n:'Grew up somewhere rural',lv:'P'},{id:'r4',n:'Hair color',lv:'O'},{id:'r5',n:'Free all 5 shoot days',lv:'E',sg:'From the Casting breakdown'}],pb:{k:'2nd',v:'Maya Lindgren · ranked second in Casting'},cw:DIR,their:false,eth:false,
+ lines:[L('1601','Cast','Principal Cast','June · Tess Albright · 5 days, deferred',1245,'CAST'),L('3608','Transportation Department','Personnel Vehicles','Rideshares · Tess Albright',90,'TRANSPORTATION',{allow:1})],linkEl:['cardigan'],auto:[['WARDROBE','Wardrobe fittings'],['HAIR & MAKEUP','Makeup, Days 1–5']]},
+{id:'walt',n:'Walt',home:'CAST',tier:'Protect',role:{actor:'Harold Brenner',union:'SAG-AFTRA Member'},srv:{sc:[1,3,4,7,8,10,12,14]},req:[{id:nid(),n:'Sixties, a working farmer’s hands',lv:'E'}],pb:{k:''},cw:DIR,lines:[L('1601','Cast','Principal Cast','Walt · Harold Brenner · 4 days, deferred',996,'CAST')],auto:[['WARDROBE','Wardrobe fittings'],['HAIR & MAKEUP','Makeup, Days 2–5']]},
+{id:'ledger',n:'The orchard ledger (hero)',home:'PROPS',tier:'Protect',srv:{sc:[14]},req:[{id:nid(),n:'Hand-written, decades of entries',lv:'E'},{id:nid(),n:'Cloth spine',lv:'P'}],pb:{k:'less',v:'A new ledger aged by Props'},cw:'',lines:[L('2506','Property Department','Purchases','Prop purchases',350,'PROPS',{allow:1,shared:{known:60}})],auto:[['ART DEPARTMENT','Needs · Props'],['CAMERA','Insert in the shot list']]},
+{id:'orchard',n:'Hollow Creek Orchard',home:'LOCATIONS',tier:'Protect',srv:{sc:[1,2,7,8,9,13]},req:[{id:nid(),n:'Rows of old trees, half unpicked',lv:'E'},{id:nid(),n:'Barn faces west',lv:'E'},{id:nid(),n:'Sc 7 dusk window, Day 2',lv:'E',sg:'From the Board · real light'}],pb:{k:'none',why:'The owner is locked and no other orchard is within an hour'},cw:'',lines:[L('3512','Location Department','Site Rentals','Orchard · site fee',400,'LOCATIONS')],auto:[['TRANSPORTATION','Travel plan'],['ELECTRIC','Scouted power']]},
+{id:'farmhouse',n:'Hollow Creek farmhouse',home:'LOCATIONS',tier:'Protect',srv:{sc:[3,4,6,10,14]},req:[{id:nid(),n:'Kitchen with east morning light',lv:'E'}],pb:{k:'2nd',v:'Pine Hill house · On Hold in Scouting'},cw:'',lines:[L('3512','Location Department','Site Rentals','Farmhouse · site fee',500,'LOCATIONS')],auto:[['ELECTRIC','Scouted power']]},
+{id:'dp',n:'DP · Priya Kaur',home:'CAMERA',tier:'Protect',srv:{day:[1,2,3,4,5]},req:[],pb:{k:''},cw:'',lines:[],auto:[['ELECTRIC','Lighting Plan'],['GRIP','Lighting Plan']]},
+{id:'ending',n:'The ending, as written',home:'STORY',tier:'Protect',srv:{sc:[13,14]},req:[{id:nid(),n:'No words about the sale',lv:'E'}],pb:{k:'none',why:'It is the film'},cw:DIR,their:true,lines:[],auto:[]},
+{id:'prem',n:'Premiere status',home:'DISTRIBUTION',tier:'Protect',imp:3,srv:{},req:[{id:nid(),n:'Nothing posted online before the festival run',lv:'E'}],pb:{k:'less',v:'Regional premiere only'},cw:'',lines:[],auto:[['POST','Delivery schedule']]},
+{id:'cardigan',n:'June’s cardigan',home:'WARDROBE',tier:'Flex',imp:4,srv:{el:['june']},req:[{id:nid(),n:'Hand-knit, faded green',lv:'P'}],pb:{k:'less',v:'Any worn cardigan in the same green'},cw:'',lines:[L('3314','Wardrobe Department','Purchases','Wardrobe purchases › June’s cardigan',45,'WARDROBE',{sub:1})],auto:[]},
+{id:'van',n:'Cargo van',home:'TRANSPORTATION',tier:'Flex',imp:4,srv:{day:[2]},req:[{id:nid(),n:'Fits the camera and lighting packages',lv:'E'},{id:nid(),n:'At the Crew Meet by 4:30 AM',lv:'P'}],pb:{k:'less',v:'Gus’s SUV and a second run'},cw:'',
+ lines:[L('3609','Transportation Department','Self-Drive Rentals','Cargo van · Day 2',150,'TRANSPORTATION'),{id:'gas',uns:[L('3609','Transportation Department','Self-Drive Rentals','Gas · Day 2',24,'TRANSPORTATION'),L('3607','Transportation Department','Production Vehicles','Gas and tolls · all vehicles',60,'TRANSPORTATION')]},L('3512','Location Department','Site Rentals','Crew Meet parking',20,'LOCATIONS',{allow:1})],
+ auto:[['CAMERA','Equipment it carries'],['ELECTRIC','Equipment it carries'],['GRIP','Equipment it carries'],['PRODUCTION','Day 2 travel plan']]},
+{id:'primes',n:'Vintage primes',home:'CAMERA',tier:'Flex',imp:3,srv:{sc:[7,13,14]},req:[{id:nid(),n:'Soft flare at dusk',lv:'P'}],pb:{k:'less',v:'House primes with a diffusion filter'},cw:'Priya Kaur',lines:[L('2611','Camera Department','Rentals','Lens add-on · vintage primes',1000,'CAMERA')],auto:[]},
+{id:'marisol',n:'Marisol',home:'CAST',tier:'Flex',role:{actor:'Luz Cardenas',union:'Non-Union'},srv:{sc:[5,8,11]},req:[{id:nid(),n:'Runs a register like she owns it',lv:'P'}],pb:{k:'2nd',v:'Ana Ruiz · ranked second in Casting'},cw:DIR,lines:[L('1602','Cast','Supporting Cast','Marisol · Luz Cardenas',0,'CAST')],auto:[['WARDROBE','Wardrobe fittings']]},
+{id:'radio',n:'Radio song in the kitchen',home:'MUSIC',tier:'Flex',imp:2,srv:{sc:[10]},req:[],pb:{k:'2nd',v:'Original cue by Theo Lang'},cw:'',lines:[L('5416','Music','Music Package Fee','Radio song · license',500,'MUSIC',{gone:1})],auto:[['SOUND','Playback on set']]},
+{id:'bg',n:'Six farm stand customers',home:'CAST',tier:'Gives first',srv:{sc:[11]},req:[],pb:{k:'less',v:'Four customers'},cw:'',lines:[],auto:[]},
+{id:'haze',n:'Haze machine · Day 4',home:'ELECTRIC',tier:'Gives first',imp:2,srv:{day:[4]},req:[],pb:{k:''},cw:'',lines:[],auto:[]},
+{id:'pickup',n:'Walt’s pickup (picture car)',home:'TRANSPORTATION',tier:'Gives first',srv:{sc:[12]},req:[],pb:{k:'less',v:'Parked, engine running'},cw:'',lines:[],auto:[['GRIP','Hostess tray rig']]},
+{id:'press',n:'Cider press (practical)',home:'PROPS',tier:'',srv:{sc:[8]},req:[],pb:{k:''},cw:'',lines:[],auto:[]},
+{id:'composer',n:'Composer · Theo Lang',home:'MUSIC',tier:'',srv:{},req:[],pb:{k:''},cw:'',lines:[],auto:[['POST','Post Schedule']]}];
+let SUG=[
+{id:'s1',n:'Route 94 farm stand',home:'LOCATIONS',src:'Locations · locked',sc:[5,11],pb:''},
+{id:'s2',n:'The sale papers',home:'PROPS',src:'Sc 10 breakdown · weight 5',sc:[6,10],pb:''},
+{id:'s3',n:'Coffee pot and two mugs',home:'PROPS',src:'Sc 10 breakdown · weight 5',sc:[10],pb:''},
+{id:'s4',n:'Sound Mixer · Omar Haddad',home:'SOUND',src:'People · key crew',day:[1,2,3,4,5],pb:''},
+{id:'s5',n:'Lighting package',home:'ELECTRIC',src:'Needs + Sequencer Equipment',day:[1,2,3,4,5],pb:''},
+{id:'s6',n:'Camera package',home:'CAMERA',src:'Needs + Sequencer Equipment',day:[1,2,3,4,5],pb:''},
+{id:'s7',n:'Regular (day player) · Gil Ostrow',home:'CAST',src:'Casting · booked',sc:[11],pb:'Second choice from Casting'},
+{id:'s8',n:'Color grade',home:'POST',src:'Post Schedule',pb:''}];
+let BROKEN=false;
+const MARK={};
+let VIEW='p';
+let sure=null;
+
+// ---------- helpers
+const scOf=n=>SC.find(x=>x.n===n);
+const elOf=id=>EL.find(x=>x.id===id);
+const dayW=d=>Math.max(...SC.filter(s=>s.day===d).map(s=>s.w));
+function sugImp(el,seen){seen=seen||{};if(seen[el.id])return null;seen[el.id]=1;const s=el.srv||{};let best=null,from='';
+ (s.sc||[]).forEach(n=>{const w=scOf(n).w;if(best==null||w>best){best=w;from=`sc ${n} (weight ${w})`}});
+ (s.day||[]).forEach(d=>{const w=dayW(d);if(best==null||w>best){const sc=SC.filter(x=>x.day===d&&x.w===w)[0];best=w;from=`Day ${d} (sc ${sc.n} is weight ${w})`}});
+ (s.el||[]).forEach(id=>{const o=elOf(id);if(!o)return;const w=impOf(o,seen);if(w!=null&&(best==null||w>best)){best=w;from=o.n}});
+ return best==null?null:{w:best,from}}
+function impOf(el,seen){if(el.imp!=null)return el.imp;const s=sugImp(el,seen);return s?s.w:null}
+const essN=el=>el.req.filter(r=>r.lv==='E'&&!r.sg).length;
+const gap=el=>(el.tier==='Protect'||essN(el)>0)&&!el.pb.k;
+const tierCls=t=>t==='Gives first'?'Gives':t||'und';
+const deptName=d=>d;
+const lineRole=(el,l)=>l.dept===el.home?'held':'supports';
+function touches(el){const m=new Map();
+ (el.srv.sc||[]).forEach(n=>(SCD[n]||[]).forEach(d=>{if(d!==el.home&&!m.has(d))m.set(d,`Sc ${n} breakdown`)}));
+ (el.auto||[]).forEach(([d,w])=>{if(d!==el.home&&!m.has(d))m.set(d,w)});
+ (el.lines||[]).forEach(l=>{const x=l.uns?null:l;if(x&&x.dept!==el.home&&!m.has(x.dept))m.set(x.dept,'Budget line · '+x.acct)});
+ (el.hand||[]).forEach(d=>{if(d!==el.home&&!m.has(d))m.set(d,'Added by you')});
+ return [...m.entries()]}
+function dispDate(s){const [y,mo,d]=s.split('-').map(Number);const dt=new Date(y,mo-1,d);return dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+const pips=(w,cls='')=>`<span class="pip ${w==null?'none':''} ${cls}" title="${w?`${w} · ${e(IM[w])}`:'No importance yet'}">${[1,2,3,4,5].map(i=>`<i class="${w!=null&&i<=w?'f':''}"></i>`).join('')}</span>`;
+const sureBtn=(k,label,attrs)=>`<button class="b s${sure&&sure.k===k?' sure':''}" data-a="sure" data-k="${e(k)}" ${attrs||''}>${sure&&sure.k===k?'Sure?':label}</button>`;
+const sureX=(k,attrs)=>`<button data-a="sure" data-k="${e(k)}" ${attrs||''} title="Remove" style="${sure&&sure.k===k?'color:var(--red)':''}">${sure&&sure.k===k?'Sure?':'✕'}</button>`;
+
+// ---------- app instances
+const APPS=[];
+function mkApp(i,st){APPS[i]={el:$(`[data-app="${i}"]`),st:Object.assign({scr:'s1',tab:'scenes',open:null,scOpen:null,dept:'',ess:0,gaps:0,und:0,q:'',tray:0,tick:{},grp:{'':1,Fixed:1,Protect:1,Flex:0,'Gives first':0}},st||{})}}
+mkApp(0);mkApp(1,{tab:'scenes',phone:1});mkApp(2,{tab:'el',phone:1});mkApp(3,{tab:'el',open:'june',phone:1,grp:{'':0,Fixed:0,Protect:1,Flex:0,'Gives first':0}});
+function renderAll(){APPS.forEach((a,i)=>render(i))}
+function render(i){const A=APPS[i],st=A.st;if(st.cap){A.el.innerHTML=capApp(st);return}
+ const top=`<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span></div>`;
+ const nE=EL.length,nS=SC.length;
+ A.el.innerHTML=`${top}<div class="body"><div class="side"><h4>Producer Hat</h4><a class="on">Producer’s Brief</a></div><div class="main">
+ <div class="ph"><h1>Producer’s Brief</h1><span class="sp"><button class="b" data-a="print">Print</button></span></div>
+ <div class="tabs"><button data-a="tab" data-v="scenes" class="${st.tab==='scenes'?'on':''}">Scenes<span class="n">${nS}</span></button><button data-a="tab" data-v="el" class="${st.tab==='el'?'on':''}">Elements<span class="n">${nE}</span></button></div>
+ ${st.tab==='scenes'?scenesHTML(st):elementsHTML(st)}</div></div>`}
+
+// ---------- Scenes tab
+function scenesHTML(st){
+ return `<div class="sch">${SCORED?`<span class="tag bk">Scored with ${e(SCORED.dir)} · ${e(SCORED.on)}</span> ${sureBtn('unscore','Clear')}`:`<button class="b" data-a="score">Mark as scored with ${e(DIR)}</button>`}</div>
+ <div class="wkey">${[5,4,3,2,1].map(w=>`<div><b>${pips(w)} ${w}</b>${e(WM[w])}</div>`).join('')}</div>
+ <div class="sth"><span>Scene</span><span>Weight</span><span>Why it matters</span><span>Must land</span><span>Changes agreed ahead</span><span></span></div>
+ ${SC.map(s=>{const amb=s.w>=4&&!s.ag.length;const op=st.scOpen===s.n;
+  return `<div class="srow${amb?' amb':''}${op?' op':''}" data-a="scopen" data-n="${s.n}"><div class="sn"><b>Sc ${s.n}</b><span>${e(s.set)} · Day ${s.day}</span></div>
+  <div><span class="pip big">${[1,2,3,4,5].map(i=>`<button class="${i<=s.w?'f':''}" data-a="sw" data-n="${s.n}" data-w="${i}" title="${i} · ${e(WM[i])}" aria-label="Weight ${i}"></button>`).join('')}</span></div>
+  <div>${e(s.why)}</div><div><ul class="ml">${s.ml.map(m=>`<li>${e(m)}</li>`).join('')}</ul></div>
+  <div>${s.ag.map(a=>`<span class="cx">${e(a.k)}${a.d?' · '+e(a.d):''}${a.rw?` <span class="rw">Rewrite needed · ${e(DIR.split(' ')[0])}</span>`:''}</span>`).join('')}${s.sg.map(g=>`<span class="cx sg">${e(g.k)} · ${e(g.d)}</span>`).join('')}${amb?'<span class="cx" style="border-color:var(--amb)">Nothing agreed yet</span>':''}</div></div>
+  ${op?sceneOpen(s):''}`}).join('')}`}
+function sceneOpen(s){const els=EL.filter(x=>(x.srv.sc||[]).includes(s.n));
+ const opts=CATS.map((c,ci)=>`<optgroup label="${e(c)}">${KINDS.filter(k=>k[1]===ci).map(k=>`<option>${e(k[0])}</option>`).join('')}${OWN.filter(k=>k[1]===ci).map(k=>`<option value="${e(k[0])}">${e(k[0])} · yours</option>`).join('')}</optgroup>`).join('');
+ return `<div class="so" data-scn="${s.n}">
+ <div><div class="fd"><h4>Weight ${s.w}</h4><div class="mean">${e(WM[s.w])}</div></div>
+  <div class="fd"><h4>Why it matters</h4><div class="inl" style="margin:0"><input type="text" data-f="why" value="${e(s.why)}" aria-label="Why it matters"></div></div>
+  <div class="fd"><h4>Must land <span style="font-weight:700;letter-spacing:0;text-transform:none">· 1 to 3 lines</span></h4>${s.ml.map((m,i)=>`<div class="mlr"><input data-f="ml" data-i="${i}" value="${e(m)}" aria-label="Must land ${i+1}">${s.ml.length>1?`<button class="b s" data-a="mlrm" data-i="${i}">✕</button>`:''}</div>`).join('')}${s.ml.length<3?`<button class="b s" data-a="mladd">+ Add a line</button>`:''}</div>
+  <div class="fd"><h4>Elements serving this scene</h4><div class="elk">${els.length?els.map(x=>`<button class="lk" data-a="goel" data-id="${x.id}">${e(x.n)}</button>`).join(' · '):'None yet'}</div></div></div>
+ <div><div class="fd"><h4>Changes agreed ahead</h4>${s.ag.length?s.ag.map(a=>`<div class="sgr"><span class="cx">${e(a.k)}${a.d?' · '+e(a.d):''}</span>${a.rw?`<span class="rw">Rewrite needed · ${e(DIR.split(' ')[0])}</span>`:''}<span style="margin-left:auto">${sureBtn('ag:'+s.n+':'+a.id,'Remove')}</span></div>`).join(''):'<div style="font-weight:700">Nothing agreed yet.</div>'}</div>
+  ${s.sg.length?`<div class="fd"><h4>The Grove suggests</h4>${s.sg.map(g=>`<div class="sgr"><span class="cx sg">${e(g.k)} · ${e(g.d)}</span><span style="font-size:11.5px;font-weight:700">${e(g.why)}</span><span style="margin-left:auto;display:flex;gap:6px"><button class="b s" data-a="sgacc" data-id="${g.id}">Accept</button><button class="b s" data-a="sgrej" data-id="${g.id}">Reject</button></span></div>`).join('')}</div>`:''}
+  <div class="fd"><h4>Add a change agreed with ${e(DIR)}</h4><div class="inl"><select data-f="kind" aria-label="Kind of change">${opts}</select><input type="text" data-f="kdet" placeholder="Detail" aria-label="Change detail"></div>
+  <div class="inl"><label class="tog"><input type="checkbox" data-f="knew"> Needs new words</label><button class="b bk" data-a="agadd" style="margin-left:auto">Add</button></div></div></div></div>`}
+
+// ---------- Elements tab
+function visible(st){const q=st.q.trim().toLowerCase();return EL.filter(x=>(!q||x.n.toLowerCase().includes(q))&&(!st.ess||essN(x)>0)&&(!st.gaps||gap(x))&&(!st.und||!x.tier))}
+function elementsHTML(st){
+ const used=[...new Set(EL.flatMap(x=>[x.home,...touches(x).map(t=>t[0])]))].sort((a,b)=>DEPTS.indexOf(a)-DEPTS.indexOf(b));
+ const lk=LOCKS.map((l,i)=>{const past=l.d<=TODAY;return `<div><b>${l.k} lock</b>${past?`<span class="done">✓ ${dispDate(l.d)}</span>`:`<span class="fut">${dispDate(l.d)} · checks again</span>`}<input type="date" data-f="lock" data-i="${i}" value="${l.d}" aria-label="${l.k} lock date"></div>`}).join('');
+ const V=visible(st);
+ const groups=[['','To place','Not decided yet'],...TIERS.map(t=>[t[0],t[0],t[1]])];
+ let body='';
+ for(const [t,label,mean] of groups){
+  let rows=V.filter(x=>x.tier===t);let also=[];
+  if(st.dept){also=rows.filter(x=>x.home!==st.dept&&touches(x).some(d=>d[0]===st.dept));rows=rows.filter(x=>x.home===st.dept)}
+  const all=EL.filter(x=>x.tier===t).length;
+  if(t===''&&!all)continue;
+  const open=st.grp[t];
+  const sort=a=>a.slice().sort((x,y)=>(impOf(y)??-1)-(impOf(x)??-1)||x.n.localeCompare(y.n));
+  let inner='';
+  if(open){const R=sort(rows);
+   if(R.length>6){for(const d of DEPTS){const g=R.filter(x=>x.home===d);if(g.length)inner+=`<div class="sub">${d}</div>`+g.map(x=>rowHTML(x,st)).join('')}}
+   else inner=R.map(x=>rowHTML(x,st)).join('');
+   if(also.length)inner+=`<div class="also">Also touches ${e(st.dept)}</div>`+sort(also).map(x=>rowHTML(x,st)).join('');
+   if(!R.length&&!also.length)inner=`<div class="empty">Nothing here${st.dept||st.q||st.ess||st.gaps||st.und?' with these filters':''}.</div>`}
+  body+=`<div class="grp${open?' op':''}" data-g="${e(t)}"><button class="gh" data-a="grp" data-t="${e(t)}"><span class="kd k-${tierCls(t)}"><i></i></span><span class="gn">${label}</span><span class="gm">${e(mean)}</span><span class="ct">${rows.length+also.length}${rows.length+also.length!==all?' of '+all:''}</span></button>${inner}</div>`}
+ const sn=SUG.length;
+ return `<div class="lks">${lk}</div>
+ <div class="flt"><select data-f="dept" aria-label="Department"><option value="">All departments</option>${used.map(d=>`<option ${st.dept===d?'selected':''}>${d}</option>`).join('')}</select>
+ <button class="chip${st.ess?' on':''}" data-a="flt" data-k="ess">Essentials</button><button class="chip${st.gaps?' on':''}" data-a="flt" data-k="gaps">Gaps · ${EL.filter(gap).length}</button><button class="chip${st.und?' on':''}" data-a="flt" data-k="und">Undecided · ${EL.filter(x=>!x.tier).length}</button>
+ <input type="search" data-f="q" placeholder="Search elements" value="${e(st.q)}" aria-label="Search elements"><button class="b" data-a="newel" style="margin-left:auto">+ Element</button></div>
+ ${sn?`<div class="tray${st.tray?' op':''}"><button class="th" data-a="tray">Suggested · ${sn}<span style="font-weight:700;font-size:12px">From what The Grove already knows</span></button>${st.tray?`<div class="tb">${SUG.map(s=>`<label class="trow"><input type="checkbox" data-f="tick" data-id="${s.id}" ${st.tick[s.id]?'checked':''} aria-label="Pick ${e(s.n)}"><b>${e(s.n)}</b><span><span class="dep">${s.home}</span></span><span class="src">${e(s.src)}</span></label>`).join('')}
+  <div class="tact"><button class="b bk" data-a="sugadd" ${Object.values(st.tick).some(Boolean)?'':'disabled'}>Add ${Object.values(st.tick).filter(Boolean).length||''}</button><button class="b" data-a="sugdis" ${Object.values(st.tick).some(Boolean)?'':'disabled'}>Dismiss</button><button class="b" data-a="sugall">${SUG.every(s=>st.tick[s.id])?'Untick all':'Tick all'}</button></div></div>`:''}</div>`:''}
+ ${body}`}
+function rowHTML(x,st){const op=st.open===x.id;const im=impOf(x);
+ const pb=gap(x)?'<span class="nopb">No Plan B</span>':x.pb.k==='none'?'<span class="pbok">No Plan B · accepted</span>':x.pb.k?'<span class="pbok">Plan B ✓</span>':'<span></span>';
+ return `<button class="erow${op?' op':''}" data-a="open" data-id="${x.id}"><span class="nm">${e(x.n)}</span><span class="mk2">${pips(im)} <span><span class="dep">${x.home}</span></span> <span>${essN(x)?`<span class="essn">${essN(x)} Essential</span>`:''}</span> ${pb}</span></button>${op?openHTML(x,st):''}`}
+function openHTML(x,st){const im=impOf(x),sg=sugImp(x);const meaning=im?IM[im]:'Not set';
+ const srvChips=[...(x.srv.sc||[]).map(n=>[`sc:${n}`,`Sc ${n} · ${scOf(n).set} · w${scOf(n).w}`]),...(x.srv.day||[]).map(d=>[`day:${d}`,`Day ${d}`]),...(x.srv.el||[]).map(id=>[`el:${id}`,elOf(id)?elOf(id).n:id])];
+ const srvOpts=[...SC.filter(s=>!(x.srv.sc||[]).includes(s.n)).map(s=>`<option value="sc:${s.n}">Sc ${s.n} · ${e(s.set)}</option>`),...[1,2,3,4,5].filter(d=>!(x.srv.day||[]).includes(d)).map(d=>`<option value="day:${d}">Day ${d}</option>`),...EL.filter(o=>o.id!==x.id&&!(x.srv.el||[]).includes(o.id)).map(o=>`<option value="el:${o.id}">${e(o.n)}</option>`)].join('');
+ const impNote=sg?(x.imp!=null&&x.imp!==sg.w?`You set ${x.imp}. Suggested ${sg.w} from ${e(sg.from)}. <button class="lk" data-a="impuse">Use ${sg.w}</button>`:`Suggested from ${e(sg.from)}.`):(x.imp!=null?'Set by you. It serves nothing, so nothing to suggest from.':'It serves nothing yet, so there is nothing to suggest from.');
+ const tq=TIERS.map(([t,q,s])=>`<button class="${x.tier===t?'on':''}" data-a="tier" data-v="${t}"><span class="kd k-${tierCls(t)}"><i></i></span><span><b>${q}</b>${t}</span></button>`).join('');
+ const reqs=x.req.map(r=>r.sg?`<span class="req sg" title="${e(r.sg)}">${e(r.n)} · Essential <button data-a="racc" data-id="${r.id}">Accept</button> <button data-a="rrej" data-id="${r.id}">Reject</button></span>`:`<span class="req ${r.lv}"><button data-a="rcyc" data-id="${r.id}" title="Click to change">${e(r.n)} · ${{E:'Essential',P:'Preferred',O:'Open'}[r.lv]}</button>${sureX('rq:'+x.id+':'+r.id)}</span>`).join('');
+ const pbk=[['2nd','Second choice'],['less','A lesser version'],['none','None · accepted']];
+ const ppl=`<option value="">No one · you decide</option>`+PEOPLE.map(([n,r])=>`<option value="${e(n)}" ${x.cw===n?'selected':''}>${e(n)} · ${e(r)}</option>`).join('');
+ const T=touches(x);
+ const handOpts=DEPTS.filter(d=>d!==x.home&&!T.some(t=>t[0]===d)).map(d=>`<option>${d}</option>`).join('');
+ let money='';
+ if(VIEW==='p'){let tot=0,al=0,n=0;const rows=(x.lines||[]).map(l=>{
+   if(l.uns)return `<div class="r uns"><span><b>Which line?</b><br>${l.uns.map((o,i)=>`<button class="b s" data-a="unspick" data-i="${i}" style="margin:3px 4px 0 0">${e(o.acct)} · ${e(o.an)} <small>${o.code}</small> · ${e(o.d)} · ${money_(o.amt)}</button>`).join('')}</span><span></span><span class="rl o">Not sure</span></div>`;
+   const role=lineRole(x,l);if(!l.gone){tot+=l.amt;n++;if(l.allow)al++}
+   return `<div class="r${l.gone?' gone':''}"><span><b>${e(l.d)}</b><br><span class="an">${e(l.acct)} · ${e(l.an)} <small>${l.code}</small>${l.gone?' · not in this budget version':''}</span>${l.shared&&!BROKEN&&x.id==='ledger'?`<br><button class="b s" data-a="breakout" style="margin-top:4px">Break out its cost</button> <span class="an">Shared allowance. Until then the Cap Solver won’t cut it below ${money_(l.shared.known)} (from Needs).</span>`:''}</span><span class="amt">${l.allow?'about ':''}${money_(l.amt)}</span><span class="rl ${role==='held'?'h':''}">${role==='held'?'Held':'Supports'}</span></div>`}).join('');
+  const linked=(x.linkEl||[]).map(id=>{const o=elOf(id);if(!o)return '';const amt=o.lines.reduce((a,l)=>a+(l.uns||l.gone?0:l.amt),0);return `<div class="r"><span><button class="lk" data-a="goel" data-id="${o.id}">${e(o.n)}</button><br><span class="an">its own element · ${o.lines.length} line${o.lines.length===1?'':'s'}</span></span><span class="amt">${money_(amt)}</span><span class="rl o">Its own element</span></div>`}).join('');
+  money=`<div class="fd"><h4>Budget lines</h4>${rows||linked?`<div class="bl">${rows}${linked}<div class="tot"><span>${e(x.n)}: ${al?'about ':''}${money_(tot)} across ${n} line${n===1?'':'s'}${al?` · ${al} allowance${al===1?'':'s'}`:''}</span></div></div>`:'<div style="font-weight:700">No budget lines found.</div>'}<div class="inl"><button class="b s" data-a="addline">+ Link a line by hand</button></div></div>`}
+ const cwTag=x.cw?(x.their?`<span class="tag bk">${e(x.cw)} decides</span>`:`<span class="tag">Check with ${e(x.cw.split(' ')[0])}</span>`):'';
+ return `<div class="eo" data-eid="${x.id}">
+ <div class="hd"><input class="en" data-f="name" value="${e(x.n)}" aria-label="Element name"><select data-f="home" aria-label="Home department">${DEPTS.map(d=>`<option ${x.home===d?'selected':''}>${d}</option>`).join('')}</select>${x.role?`<span class="cn">Cast now: ${e(x.role.actor)} · ${e(x.role.union)}</span> <button class="lk" data-a="nav" data-t="Casting">Casting ›</button>`:''}${cwTag}</div>
+ <div>
+  <div class="fd"><h4>What it serves</h4>${srvChips.length?srvChips.map(([k,t])=>`<span class="srv">${e(t)} ${sureX('srv:'+x.id+':'+k)}</span>`).join(''):'<span style="font-weight:700">Nothing</span>'}<div class="inl"><select data-f="srvadd" aria-label="Add what it serves"><option value="">+ Serves…</option>${srvOpts}</select></div></div>
+  <div class="fd"><h4>Importance</h4><span class="pip big">${[1,2,3,4,5].map(i=>`<button class="${im!=null&&i<=im?'f':''}" data-a="imp" data-v="${i}" title="${i} · ${e(IM[i])}" aria-label="Importance ${i}"></button>`).join('')}</span><div class="mean">${im?`${im} · ${e(meaning)}`:'Not set'}</div><div class="mean">${impNote}</div></div>
+  <div class="fd"><h4>How much can it move?</h4><div class="tq">${tq}</div>${x.tier?`<div class="inl"><button class="lk" data-a="tier" data-v="">Not decided yet</button></div>`:''}</div>
+  <div class="fd"><h4>${x.role?'Role description · its requirements':'Requirements'}</h4>${reqs||'<span style="font-weight:700">None yet</span>'}<div class="inl"><input type="text" data-f="reqadd" placeholder="Type and press Return to add an Essential" aria-label="Add a requirement"></div></div>
+  <div class="fd"><h4>Plan B</h4><div class="pbk">${pbk.map(([k,t])=>`<button class="${x.pb.k===k?'on':''}" data-a="pb" data-v="${k}">${t}</button>`).join('')}</div>
+   ${x.pb.k==='2nd'||x.pb.k==='less'?`<div class="inl"><input type="text" data-f="pbv" value="${e(x.pb.v||'')}" placeholder="${x.pb.k==='2nd'?'Who or what':'What the lesser version is'}" aria-label="Plan B"></div>`:''}
+   ${x.pb.k==='none'?`<div class="inl"><input type="text" data-f="pbwhy" value="${e(x.pb.why||'')}" placeholder="Why you accept going without (required)" aria-label="Reason for no Plan B"></div>`:''}
+   ${x.pb.k?`<div class="inl"><button class="lk" data-a="pb" data-v="">Clear Plan B</button></div>`:''}</div>
+ </div>
+ <div>
+  <div class="fd"><h4>Check with</h4><div class="inl" style="margin:0"><select data-f="cw" ${x.eth?'disabled':''} aria-label="Check with">${ppl}</select>${x.cw?`<label class="tog"><input type="checkbox" data-f="their" ${x.their?'checked':''}> Their call</label>`:''}</div>
+   <div class="mean">${x.cw?(x.their?`${e(x.cw)} decides any change to it.`:`Producer Hat won’t settle a change until ${e(x.cw.split(' ')[0])}’s view is in. You can enter it yourself.`):'You decide.'}</div></div>
+  <div class="fd"><h4>Ethical or representational</h4><label class="tog"><input type="checkbox" data-f="eth" ${x.eth?'checked':''}> Flag it</label>${x.eth?`<div class="mean">Check with is set to ${e(DIR)} while this is on.</div>`:''}</div>
+  <div class="fd"><h4>Departments it touches</h4><div class="tchl"><span><span class="dep">${x.home}</span></span><span class="why">Home</span><span></span></div>${T.map(([d,w])=>`<div class="tchl"><span><span class="dep">${d}</span></span><span class="why">${e(w)}</span>${(x.hand||[]).includes(d)?`<button class="lk" data-a="handrm" data-d="${d}" title="Remove">✕</button>`:'<span></span>'}</div>`).join('')}<div class="inl"><select data-f="handadd" aria-label="Add a department"><option value="">+ Add a department</option>${handOpts}</select></div></div>
+  ${money}
+ </div>
+ <div class="ef">${sureBtn('del:'+x.id,'Delete element')}<button class="b" data-a="close">Close</button></div></div>`}
+const money_=money;
+
+// ---------- Cap Solver (Budget & Books)
+function capData(){const ledger=elOf('ledger'),card=elOf('cardigan'),van=elOf('van'),primes=elOf('primes');
+ const A=[
+ {code:'1601',d:'Cast',an:'Principal Cast',t:'Protect',lines:[['June · Tess Albright',1245,elOf('june')],['Walt · Harold Brenner',996,elOf('walt')]]},
+ {code:'3512',d:'Location Department',an:'Site Rentals',t:'Protect',lines:[['Orchard · site fee',400,elOf('orchard')],['Farmhouse · site fee',500,elOf('farmhouse')],['Farm stand',0,null]]},
+ {code:'2611',d:'Camera Department',an:'Rentals',t:'Flex',lines:[['Camera package',1250,null],['Lens add-on · vintage primes',1000,primes]]},
+ {code:'3609',d:'Transportation Department',an:'Self-Drive Rentals',t:'Flex',lines:[['Cargo van · Days 1, 3, 4, 5',600,null],['Cargo van · Day 2',150,van]]},
+ {code:'2506',d:'Property Department',an:'Purchases',t:'Gives first',lines:BROKEN?[['Prop purchases',290,null],['Orchard ledger (hero)',60,ledger]]:[['Prop purchases',350,null,ledger]]},
+ {code:'3314',d:'Wardrobe Department',an:'Purchases',t:'Gives first',lines:[['Wardrobe purchases',355,null],['June’s cardigan',45,card]]},
+ {code:'5416',d:'Music',an:'Music Package Fee',t:'Gives first',lines:[['Music licensing',500,null]]}];
+ return A.map(a=>Object.assign(a,{tot:a.lines.reduce((s,l)=>s+l[1],0),mk:MARK[a.code]||''}))}
+const fate=el=>!el?null:el.tier==='Protect'?'Skipped':el.tier==='Fixed'?'Never touched':el.tier==='Flex'?'After the account’s other lines':'Cut with the account';
+function capApp(st){
+ const top=`<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Budget &amp; Books</span></div>`;
+ if(VIEW==='d')return `${top}<div class="main"><div class="noacc">Budget &amp; Books isn’t shared with ${e(DIR)}. The Brief shows him every element and its requirements, with no lines or totals.</div></div>`;
+ const A=capData();
+ const card=a=>{const held=a.lines.filter(l=>l[2]);const guard=a.lines.filter(l=>l[3]);const allHeld=a.lines.every(l=>l[2]&&l[2].tier==='Protect');
+  return `<div class="acc"><div class="ah"><b>${e(a.d)} · ${e(a.an)} <small>${a.code}</small></b><span style="font-weight:900">${money(a.tot)}</span></div>
+  <div class="am">Mark <select data-f="mark" data-code="${a.code}" aria-label="Mark for ${e(a.d)} ${e(a.an)}"><option value="">None</option><option ${a.mk==='Fixed'?'selected':''}>Fixed</option><option ${a.mk==='Ask first'?'selected':''}>Ask first</option></select>${a.mk?`<span class="tag${a.mk==='Fixed'?' bk':''}">${a.mk}</span>`:''}${allHeld?'<span>No moves · every line is held</span>':''}</div>
+  ${held.length||guard.length?`<div class="hl">${held.map(l=>`<div><span class="kd k-${tierCls(l[2].tier)}"><i></i></span><b>${e(l[0])}</b> ${money(l[1])} · held by <button class="lk" data-a="goel2" data-id="${l[2].id}">${e(l[2].n)}</button> · ${e(fate(l[2]))}${l[2].cw&&l[2].tier!=='Protect'&&l[2].tier!=='Fixed'?` <span class="tag">Check with ${e(l[2].cw.split(' ')[0])}</span>`:''}</div>`).join('')}${guard.map(l=>`<div><span class="kd k-${tierCls(l[3].tier)}"><i></i></span><b>${e(l[0])}</b> · shared with <button class="lk" data-a="goel2" data-id="${l[3].id}">${e(l[3].n)}</button> · never below $60 <button class="b s" data-a="breakout">Break out its cost</button></div>`).join('')}</div>`:''}</div>`};
+ const col=t=>`<div class="tcol ${t==='Gives first'?'gf':''}"><h3><span class="kd k-${tierCls(t)}"><i></i></span>${t}</h3>${A.filter(a=>a.t===t).map(card).join('')}</div>`;
+ // moves, in the order the Cap Solver tries them
+ const mv=[];
+ for(const a of A.filter(a=>a.t==='Gives first'&&a.mk!=='Fixed')){const own=a.lines.filter(l=>!l[2]),held=a.lines.filter(l=>l[2]);
+  own.forEach(l=>{if(!l[1])return;const floor=l[3]&&l[3].tier==='Protect'?60:0;const to=Math.max(floor,Math.round(l[1]*0.6/10)*10);mv.push([`${a.d} · ${a.an}`,l[0],l[1],to,floor?'Never below $60 · the ledger':'' ,a.mk==='Ask first'?'Ask first':''])});
+  held.forEach(l=>{const el=l[2];if(el.tier==='Protect'||el.tier==='Fixed')return;mv.push([`${a.d} · ${a.an}`,l[0],l[1],Math.round(l[1]*0.5),el.tier==='Flex'?'After the account’s other lines':'',el.cw?`Check with ${el.cw.split(' ')[0]}`:''])})}
+ for(const a of A.filter(a=>a.t==='Flex'&&a.mk!=='Fixed')){a.lines.filter(l=>!l[2]&&l[1]).forEach(l=>mv.push([`${a.d} · ${a.an}`,l[0],l[1],Math.round(l[1]*0.8/10)*10,'',a.mk==='Ask first'?'Ask first':'']));
+  a.lines.filter(l=>l[2]&&l[2].tier!=='Protect'&&l[2].tier!=='Fixed').forEach(l=>mv.push([`${a.d} · ${a.an}`,l[0],l[1],Math.round(l[1]*0.5),l[2].tier==='Flex'?'After the account’s other lines':'',l[2].cw?`Check with ${l[2].cw.split(' ')[0]}`:'']))}
+ return `${top}<div class="body"><div class="side"><h4>Budget &amp; Books</h4><a>Budget</a><a class="on">Cap Solver</a><a>Expenses</a></div><div class="main">
+ <div class="ph"><h1>Cap Solver</h1><span style="font-weight:900">Cap $18,500 · estimate $19,056</span></div>
+ <div class="tabs"><button>Moves</button><button class="on">Priorities</button><button>Routes</button></div>
+ <div class="capc" id="capc">${col('Protect')}${col('Flex')}${col('Gives first')}</div>
+ <div class="mvw"><table class="mvt"><thead><tr><th>Account</th><th>Line</th><th style="text-align:right">Now</th><th style="text-align:right">Move to</th><th>Order</th><th>Tag</th></tr></thead><tbody id="mvb">${mv.map(m=>`<tr><td><b>${e(m[0])}</b></td><td>${e(m[1])}</td><td class="n">${money(m[2])}</td><td class="n">${money(m[3])}</td><td>${e(m[4])}</td><td>${m[5]?`<span class="tag">${e(m[5])}</span>`:''}</td></tr>`).join('')}</tbody></table></div>
+ </div></div>`}
+
+// ---------- screens
+const Q={
+s1:`<b>1 · Scenes</b> (first tab). One row per scene, scored with Max once the script locks. No role traits, no requirements here.<ol>
+<li>Every weight is defined. The key sits above the table so it reads on a phone too, and each pip also shows its meaning on hover. Keep the key, or hover only?</li>
+<li>A weight 4 or 5 scene with nothing agreed stays amber (sc 10). Keep?</li>
+<li>Open a scene: why, must-land lines, changes agreed ahead, The Grove’s dotted suggestions (Accept / Reject), and <b>Elements serving this scene</b> as links only. The elements live on the Elements tab.</li>
+<li>Try it: set sc 14 to weight 3, then open the ledger on Elements. Its suggested importance follows the scene.</li></ol>`,
+s2:`<b>2 · Elements.</b> One compact row per element: name · importance · home department · Essentials · Plan B. Click a row to open it in place, one at a time.<ol>
+<li>Protect has 8 rows, so it splits into department sub-labels. I ordered them <b>Story, Cast</b>, then People’s list, then <b>Music, Distribution</b>. Is that the order you want?</li>
+<li>“No Plan B” in amber only where it’s a gap (Protect, or anything with an Essential). Other rows say “Plan B ✓” or “No Plan B · accepted”, or nothing. OK?</li>
+<li>Fixed limits (5 shoot days, the cap, NYU Level 2) serve nothing, so their importance is blank (dashed pips) unless you set one. OK?</li>
+<li>Lock strip: past = black ✓, future = dashed “checks again”. Gaps is the check that runs at each lock.</li>
+<li>Try the department filter on PROPS: Props-owned rows first, then “Also touches Props” below.</li></ol>`,
+s3:`<b>3 · An open element</b>: the orchard ledger. Fields in order: what it serves · importance · how much it can move · requirements · Plan B · Check with · ethical flag · departments it touches · budget lines.<ol>
+<li>The tier question is one plain choice. “Not decided yet” puts it back in To place. Change it and the row moves group (the group opens so it stays in view).</li>
+<li>Its line is a shared “Prop purchases” allowance, so it offers <b>Break out its cost</b>. Click it, then look at screen 7.</li>
+<li>“Check with” is empty, so you decide. Pick someone and it reads “Check with ___”; tick <b>Their call</b> and it reads “___ decides”.</li>
+<li>Departments it touches show only here (not on the row), each with where it came from. You can add one by hand.</li></ol>`,
+s4:`<b>4 · A role</b>: June is one element under Cast. The role, not the actor.<ol>
+<li>“Cast now: Tess Albright” sits in the header. Her description is the requirements. The dotted one comes from the Casting breakdown, waiting for Accept / Reject.</li>
+<li>Plan B = the second-ranked actor in Casting (sample name).</li>
+<li>Money: “June: about $1,335 across 2 lines · 1 allowance”. The cast line is <b>held</b>, the rideshares <b>support</b>, and her cardigan is <b>its own element</b>, so it’s listed as a link, not a line.</li>
+<li>Switch “View as” to Director (top right): the lines and totals disappear and everything else stays.</li></ol>`,
+s5:`<b>5 · An off-screen element</b>: the cargo van serving Day 2.<ol>
+<li>Suggested importance is 5 because sc 7 (weight 5) shoots that day. You set 4, so it says so and offers “Use 5”.</li>
+<li>Gas could be on two lines, so it’s dotted until you pick. Its parking line is in Locations, so it <b>supports</b>.</li>
+<li>Its departments come from the Equipment it carries and the Day 2 travel plan.</li>
+<li>Make it Protect, then open screen 7: the Cap Solver skips its Day 2 line.</li></ol>`,
+s6:`<b>6 · Suggested tray</b>, collapsed at the top of Elements. Facts only, nothing invented.<ol>
+<li>Tick some and Add: they land in <b>To place</b> with what it knows already filled in (scenes it serves, department, importance suggestion). Tier, Plan B and anything it can’t know stay yours.</li>
+<li>Dismiss removes them from the tray. Each row says where the fact came from in one line. Enough?</li></ol>`,
+s7:`<b>7 · Cap Solver · Priorities.</b> Money tiers live only here now. The Brief has no account list.<ol>
+<li><b>Fixed / Ask first marks</b> for accounts are set on the tier cards (moved out of the Brief).</li>
+<li>Lines held by elements are listed under their account: a Protect element’s line is skipped, a Flex element’s line is cut only after the account’s other lines, and a Check-with line carries a tag. The ledger is Protect inside Gives first Property Purchases. No flag for that.</li>
+<li>Before Break out its cost, the shared allowance never goes below the ledger’s $60. After it, the ledger line is held on its own.</li></ol>`,
+s8:`<b>8 · Phone</b> (390 px). Side nav hidden, rows stack (name, then marks), an open element is one column. These three frames work: click anything.`};
+const SCR={s1:{tab:'scenes',open:null,scOpen:14},s2:{tab:'el',open:null,scOpen:null,tray:0},s3:{tab:'el',open:'ledger',tray:0},s4:{tab:'el',open:'june',tray:0},s5:{tab:'el',open:'van',tray:0},s6:{tab:'el',open:null,tray:1}};
+function go(s,keep){const a=APPS[0];location.hash=s;document.querySelectorAll('#mnav a').forEach(x=>x.classList.toggle('on',x.dataset.go===s));$('#q').innerHTML=Q[s];
+ $('#mainApp').style.display=s==='s8'?'none':'';$('#phones').style.display=s==='s8'?'flex':'none';
+ a.st.cap=s==='s7';if(SCR[s]&&!keep){Object.assign(a.st,SCR[s],{dept:'',ess:0,gaps:0,und:0,q:'',grp:{'':1,Fixed:1,Protect:1,Flex:0,'Gives first':0}});const el=elOf(a.st.open);if(el)a.st.grp[el.tier]=1}
+ a.st.scr=s;sure=null;renderAll();window.scrollTo(0,0)}
+
+// ---------- actions
+function appOf(t){const n=t.closest('[data-app]');return n?APPS[+n.dataset.app]:null}
+function ctxEl(t){const o=t.closest('[data-eid]');return o?elOf(o.dataset.eid):null}
+function ctxSc(t){const o=t.closest('[data-scn]');return o?scOf(+o.dataset.scn):null}
+function doSure(k,A){const [kind,a,b,c]=k.split(':');
+ if(kind==='unscore')SCORED=null;
+ if(kind==='ag'){const s=scOf(+a);s.ag=s.ag.filter(x=>x.id!==b)}
+ if(kind==='rq'){const x=elOf(a);x.req=x.req.filter(r=>r.id!==b)}
+ if(kind==='srv'){const x=elOf(a);const key=b==='sc'||b==='day'?b:'el';const v=key==='el'?c:+c;x.srv[key]=(x.srv[key]||[]).filter(y=>y!==v)}
+ if(kind==='del'){EL=EL.filter(x=>x.id!==a);EL.forEach(o=>{if(o.srv.el)o.srv.el=o.srv.el.filter(y=>y!==a);if(o.linkEl)o.linkEl=o.linkEl.filter(y=>y!==a)});APPS.forEach(p=>{if(p.st.open===a)p.st.open=null})}}
+document.addEventListener('click',ev=>{
+ const nav=ev.target.closest('#mnav a');if(nav){go(nav.dataset.go);return}
+ const vb=ev.target.closest('#vw button');if(vb){VIEW=vb.dataset.v;document.querySelectorAll('#vw button').forEach(b=>b.classList.toggle('on',b===vb));renderAll();return}
+ const t=ev.target.closest('[data-a]');if(!t)return;const A=appOf(t);if(!A)return;const st=A.st;const act=t.dataset.a;
+ if(t.closest('.eo')&&act==='open')return;
+ if(act!=='sure')sure=null;
+ switch(act){
+ case 'tab':st.tab=t.dataset.v;break;
+ case 'scopen':if(ev.target.closest('[data-a="sw"]'))return;st.scOpen=st.scOpen===+t.dataset.n?null:+t.dataset.n;break;
+ case 'sw':{ev.stopPropagation();const s=scOf(+t.dataset.n),w=+t.dataset.w;if(s.w!==w)s.w=w;break}
+ case 'mladd':{const s=ctxSc(t);if(s.ml.length<3)s.ml.push('');break}
+ case 'mlrm':{const s=ctxSc(t);s.ml.splice(+t.dataset.i,1);break}
+ case 'sgacc':{const s=ctxSc(t);const g=s.sg.find(x=>x.id===t.dataset.id);if(g){s.sg=s.sg.filter(x=>x!==g);s.ag.push({id:nid(),k:g.k,d:g.d})}break}
+ case 'sgrej':{const s=ctxSc(t);s.sg=s.sg.filter(x=>x.id!==t.dataset.id);break}
+ case 'agadd':{const s=ctxSc(t),box=t.closest('.so');const k=box.querySelector('[data-f="kind"]').value,d=box.querySelector('[data-f="kdet"]').value.trim(),rw=box.querySelector('[data-f="knew"]').checked;s.ag.push({id:nid(),k,d,rw});break}
+ case 'score':SCORED={on:'Thu, Mar 4',dir:DIR};break;
+ case 'goel':case 'goel2':{const id=t.dataset.id,x=elOf(id);if(!x)return;if(A===APPS[0]&&st.cap){go('s2');}st.tab='el';st.open=id;st.grp[x.tier]=1;st.dept='';st.q='';st.ess=st.gaps=st.und=0;renderAll();const r=A.el.querySelector(`[data-eid="${id}"]`);if(r)r.scrollIntoView({block:'nearest'});return}
+ case 'flt':st[t.dataset.k]=st[t.dataset.k]?0:1;break;
+ case 'grp':{const g=t.dataset.t;st.grp[g]=st.grp[g]?0:1;break}
+ case 'open':st.open=st.open===t.dataset.id?null:t.dataset.id;break;
+ case 'close':st.open=null;break;
+ case 'tray':st.tray=st.tray?0:1;break;
+ case 'sugall':{const all=SUG.every(s=>st.tick[s.id]);SUG.forEach(s=>st.tick[s.id]=!all);break}
+ case 'sugadd':{const pick=SUG.filter(s=>st.tick[s.id]);pick.forEach(s=>{EL.push({id:nid(),n:s.n,home:s.home,tier:'',srv:Object.assign({},s.sc?{sc:s.sc}:{},s.day?{day:s.day}:{}),req:[],pb:{k:''},cw:['CAMERA','ELECTRIC'].includes(s.home)?'Priya Kaur':s.home==='CAST'||s.home==='STORY'?DIR:'',lines:[],auto:[]})});SUG=SUG.filter(s=>!st.tick[s.id]);st.tick={};st.grp['']=1;break}
+ case 'sugdis':SUG=SUG.filter(s=>!st.tick[s.id]);st.tick={};break;
+ case 'newel':{const id=nid();EL.push({id,n:'New element',home:'PRODUCTION',tier:'',srv:{},req:[],pb:{k:''},cw:'',lines:[],auto:[]});st.open=id;st.grp['']=1;st.dept='';st.q='';st.ess=st.gaps=st.und=0;renderAll();setTimeout(()=>{const i=A.el.querySelector(`[data-eid="${id}"] .en`);if(i){i.focus();i.select()}},20);return}
+ case 'imp':{const x=ctxEl(t),v=+t.dataset.v;if(impOf(x)!==v)x.imp=v;break}
+ case 'impuse':{const x=ctxEl(t);x.imp=null;break}
+ case 'tier':{const x=ctxEl(t);x.tier=t.dataset.v;st.grp[x.tier]=1;break}
+ case 'rcyc':{const x=ctxEl(t),r=x.req.find(y=>y.id===t.dataset.id);r.lv={E:'P',P:'O',O:'E'}[r.lv];break}
+ case 'racc':{const x=ctxEl(t),r=x.req.find(y=>y.id===t.dataset.id);delete r.sg;break}
+ case 'rrej':{const x=ctxEl(t);x.req=x.req.filter(y=>y.id!==t.dataset.id);break}
+ case 'pb':{const x=ctxEl(t),k=t.dataset.v;if(x.pb.k!==k)x.pb={k,v:'',why:''};break}
+ case 'unspick':{const x=ctxEl(t),i=x.lines.findIndex(l=>l.uns);if(i>=0)x.lines[i]=x.lines[i].uns[+t.dataset.i];break}
+ case 'breakout':BROKEN=true;{const x=elOf('ledger');x.lines=[L('2506','Property Department','Purchases','Prop purchases › Orchard ledger (hero)',60,'PROPS',{sub:1})]}break;
+ case 'handrm':{const x=ctxEl(t);x.hand=(x.hand||[]).filter(d=>d!==t.dataset.d);break}
+ case 'addline':case 'print':case 'nav':toast(act==='print'?'Prints the Brief (portrait)':act==='nav'?'Opens Casting':'Opens the budget tree to pick a line or sub-line');return;
+ case 'sure':{const k=t.dataset.k;if(sure&&sure.k===k&&Date.now()-sure.at<5000){sure=null;doSure(k,A)}else{sure={k,at:Date.now()};setTimeout(()=>{if(sure&&sure.k===k&&Date.now()-sure.at>=5000){sure=null;renderAll()}},5100)}break}
+ }
+ renderAll()});
+document.addEventListener('change',ev=>{const t=ev.target;const A=appOf(t);if(!A)return;const st=A.st,f=t.dataset.f;if(!f)return;
+ const x=ctxEl(t),s=ctxSc(t);
+ if(f==='dept')st.dept=t.value;
+ else if(f==='tick'){st.tick[t.dataset.id]=t.checked}
+ else if(f==='lock'){if(t.value)LOCKS[+t.dataset.i].d=t.value}
+ else if(f==='home'){x.home=t.value}
+ else if(f==='cw'){x.cw=t.value;if(!x.cw)x.their=false}
+ else if(f==='their'){x.their=t.checked}
+ else if(f==='eth'){x.eth=t.checked;if(x.eth)x.cw=DIR}
+ else if(f==='srvadd'){if(!t.value)return;const [k,v]=t.value.split(':');x.srv[k]=(x.srv[k]||[]).concat([k==='el'?v:+v])}
+ else if(f==='handadd'){if(!t.value)return;x.hand=(x.hand||[]).concat([t.value])}
+ else if(f==='mark'){MARK[t.dataset.code]=t.value}
+ else if(f==='name'){x.n=t.value.trim()||x.n}
+ else if(f==='pbv'){x.pb.v=t.value}
+ else if(f==='pbwhy'){x.pb.why=t.value}
+ else if(f==='why'){s.why=t.value}
+ else if(f==='ml'){s.ml[+t.dataset.i]=t.value}
+ else return;
+ renderAll()});
+document.addEventListener('input',ev=>{const t=ev.target;const A=appOf(t);if(!A||t.dataset.f!=='q')return;A.st.q=t.value;const pos=t.selectionStart;render(+t.closest('[data-app]').dataset.app);const n=A.el.querySelector('[data-f="q"]');n.focus();n.setSelectionRange(pos,pos)});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(t.dataset&&t.dataset.f==='reqadd'&&ev.key==='Enter'){const v=t.value.trim();if(!v)return;const x=ctxEl(t);x.req.push({id:nid(),n:v,lv:'E'});const A=appOf(t);renderAll();const n=A.el.querySelector(`[data-eid="${x.id}"] [data-f="reqadd"]`);if(n)n.focus()}});
+let toastT;function toast(m){let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;font-weight:900;z-index:200';document.body.appendChild(d)}d.textContent=m;d.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>d.style.display='none',1800)}
+go(Q[location.hash.slice(1)]?location.hash.slice(1):'s1');
+</script>
+</body></html>
