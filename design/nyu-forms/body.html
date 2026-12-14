@@ -1,0 +1,136 @@
+<style>
+/* ---- NYU forms mock: extra pieces ---- */
+.lvbar{display:flex;align-items:stretch;border:1.5px solid #111;margin-bottom:14px;background:#fff}
+.lvbar .big{background:#111;color:#fff;padding:10px 16px;font:600 26px "EB Garamond",serif;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.lvbar .big.l2{background:#fff;color:#111;border-right:1.5px solid #111}.lvbar .big.l1{background:#fff;color:#111;border-right:1.5px dashed #111}
+.lvbar .dt{padding:8px 16px;display:flex;flex-direction:column;justify-content:center;gap:2px;border-right:1px solid #e2d8ca}
+.lvbar .dt b{font-size:15px}.lvbar .dt span{font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.src{font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;gap:5px}.src i{font-style:normal;color:var(--grn)}
+.trg{font:900 10px Lato,sans-serif;border:1.5px solid #111;padding:0 5px;line-height:15px;white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.prog{height:9px;border:1.5px solid #111;display:flex;background:#fff}.prog i{display:block;height:100%}.prog i.c{background:#111}.prog i.r{background:var(--grn)}
+.ok-g{color:var(--grn);font-weight:900}
+.lv{display:inline-block;font:900 10.5px Lato,sans-serif;line-height:16px;padding:0 5px;border:1.5px solid #111;white-space:nowrap}.lv.l2{background:#fff}.lv.l3{background:#111;color:#fff}
+.mini{font-size:11.5px;font-weight:700}
+.st{display:inline-flex;flex-wrap:wrap}.st span{border:1.5px solid #111;margin:0 0 -1.5px -1.5px;padding:2px 7px;font:900 10.5px Lato,sans-serif;cursor:pointer;background:#fff;white-space:nowrap;line-height:15px}
+.st span:first-child{margin-left:0}.st span.done{background:var(--tint)}.st span.on{background:#111;color:#fff}.st span.on.ap{background:var(--grn);border-color:var(--grn)}
+.st span.fx{border-color:var(--red);color:var(--red)}.st span.fx.on{background:var(--red);color:#fff}
+.st span i{font-style:normal;font-weight:700;margin-left:4px}
+.bkr{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,auto) 96px;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #e2d8ca;font-size:12.5px}
+.bkr:last-child{border-bottom:0}.bkr .nm{font-weight:900}.bkr .nm .mini{font-weight:700}
+.bkr .fillp{display:flex;flex-direction:column;gap:3px}
+.sendd{display:inline-flex;align-items:center;gap:4px;margin-left:6px}.sendd input{width:118px;padding:1px 4px;font-size:11.5px}
+.sg{display:inline-flex;align-items:center;gap:4px;font:900 10.5px Lato,sans-serif;line-height:16px;padding:0 6px;border:1.5px solid #111;white-space:nowrap;background:#fff}
+.sg.g{border-color:var(--grn);color:var(--grn)}.sg.g:before{content:"●";font-size:9px}
+.sg.y{background:#111;color:#fff}
+.sg.s{border-color:var(--or);color:var(--or)}.sg.s:before{content:"★";font-size:9px}
+.sg.n{background:var(--ambt);border-color:var(--amb)}
+.sg.e{background:#fff}.sg.e:before{content:"✎"}
+.sg.sig{border-style:dashed}
+.fr{display:grid;grid-template-columns:230px minmax(0,1fr) 190px;gap:12px;align-items:start;padding:8px 12px;border-bottom:1px solid #e2d8ca}
+.fr:last-child{border-bottom:0}.fr>label{font-weight:900;font-size:12.5px;padding-top:4px}.fr>label .mini{display:block;font-weight:700;margin-top:2px}
+.fr textarea{width:100%;min-height:54px;resize:vertical;font-weight:400;font-size:13px;line-height:1.45}
+.fr input[type=text]{width:100%;font-weight:400;font-size:13px}
+.fr .tg2{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding-top:3px}
+.fr .tg2 button.lk{border:0;background:none;padding:0;font:900 11px Lato,sans-serif;text-decoration:underline;color:var(--or)}
+.fr.need{box-shadow:inset 4px 0 0 var(--amb)}.fr.red{box-shadow:inset 4px 0 0 var(--red)}
+.chg{grid-column:2/4;border:1.5px solid var(--amb);background:var(--ambt);padding:6px 10px;font-weight:700;font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chg .b{padding:2px 8px}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.redl{border-left:4px solid var(--red);padding:4px 10px;font-weight:700;font-size:12px;margin:6px 0;cursor:pointer;background:#fff}
+.redl .why{display:none;font-weight:400;margin-top:3px}.redl.open .why{display:block}
+.trt{width:100%;border-collapse:collapse;font-size:12px}.trt th{background:#111;color:#fff;font:900 10.5px Lato,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:5px 7px}
+.trt td{border-bottom:1px solid #e2d8ca;padding:5px 7px;vertical-align:top}.trt tr.red td:first-child{box-shadow:inset 4px 0 0 var(--red)}
+.inc{border:1.5px solid #111;padding:8px 10px;background:#fff}.inc h5{margin:0 0 4px;font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.inc label{display:flex;gap:6px;align-items:flex-start;font-size:12px;font-weight:700;padding:2px 0}.inc label input{margin-top:2px;accent-color:#111}
+.inc label.auto{color:var(--grn)}
+.sec.shut>.box{display:none}.box{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;padding:10px 12px}
+.box textarea{width:100%;min-height:150px;font-weight:400;font-size:13px;line-height:1.5;resize:vertical}
+.bxh{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.flist{border-right:1.5px solid #111;padding:10px 0;min-width:0}.flist .g{font:italic 600 15px "EB Garamond",serif;color:var(--or);padding:8px 14px 2px}
+.flist a{display:flex;justify-content:space-between;gap:6px;padding:6px 14px;font-weight:900;font-size:12.5px;cursor:pointer;color:#111}
+.flist a.on{background:var(--tint);box-shadow:inset 4px 0 0 var(--or)}.flist a .mini{white-space:nowrap}
+.fwrap{display:grid;grid-template-columns:250px minmax(0,1fr)}
+.pm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pm .card ul{margin:4px 0 0;padding-left:16px;font-size:12px}.pm .card li{margin:2px 0}
+.pm .card h4 .mini{font:900 10.5px Lato,sans-serif;margin-left:6px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.xl{width:100%;border-collapse:collapse;font-size:12px}.xl th{background:#111;color:#fff;font:900 10.5px Lato,sans-serif;text-align:left;padding:5px 6px;text-transform:uppercase}.xl td{border:1px solid #e2d8ca;padding:4px 6px}
+.xl td.n{background:var(--ambt)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;font-weight:900;z-index:200;display:none}.toast.on{display:block}
+@media(max-width:820px){.sec>h3 .prog{display:none}[data-sw=tday],.sw{flex-wrap:wrap}.lvbar{flex-wrap:wrap}.lvbar .big{width:100%}.lvbar .dt{flex:1 1 45%;border-right:0;border-bottom:1px solid #e2d8ca}.bkr{grid-template-columns:1fr;gap:5px}.fr{grid-template-columns:1fr;gap:5px}.chg{grid-column:1}.box{grid-template-columns:1fr}.fwrap{grid-template-columns:1fr}.flist{border-right:0;border-bottom:1.5px solid #111;display:flex;overflow-x:auto;padding:0}.flist .g{display:none}.flist a{white-space:nowrap}.pm{grid-template-columns:1fr}.trt{display:block;overflow-x:auto}.xlw{overflow-x:auto}}
+</style>
+<div class="mnav" id="mnav"><b>NYU forms mock</b></div>
+
+<!-- ===================== 1 PLAN ===================== -->
+<section class="scr" id="s1" data-n="1 The plan">
+<div class="q"><b>1 · The plan: who fills what.</b> Every NYU form in the Production Book, and where each answer comes from. <span class="sg g">From a tool</span> = The Grove fills it from a fact it already holds. <span class="sg n">Needs you</span> = you type it (never guessed). <span class="sg sig">Sign</span> = initials / signatures. <span class="sg s">Standard answer</span> = something you type once and reuse.
+<ol><li>Do the sources look right? Anything here you'd rather always type yourself?</li>
+<li><b>Two small additions</b> so these come from facts instead of typing: <b>Locations</b> gets Fire station, Police station and a miles field beside the hospital (NYU's Project Agreement asks for all three for each location; the Fire form asks for the nearest fire department). <b>People</b> gets NYU affiliation (NYU Student / NYU Alumnus / Non-NYU) and NYU safety training on NYU productions only (the Task List's crew columns). OK?</li>
+<li><b>Standard answers:</b> answers that don't change between productions (how to call for help, which weather service, how often it's checked, the cast & crew safety summary) can be saved once to your NYU rule set and come in filled on the next NYU production, tagged <span class="sg s">Standard answer</span>, still editable. OK?</li>
+<li>Forms NYU has you <b>submit online</b> (I&amp;RM Project Information Form) can't be filled from here. They stay a row with a "Submitted on" date. OK?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Production Book</span></div>
+<div class="main" style="padding:20px 26px">
+<div class="ph"><h1>What The Grove fills</h1></div>
+<div class="legend"><span class="sg g">From a tool</span><span class="sg n">Needs you</span><span class="sg s">Standard answer</span><span class="sg sig">Sign</span><label class="tick" style="margin-left:auto"><input type="checkbox" id="pmYou"> Show only what needs you</label></div>
+<div class="pm" id="pmGrid"></div>
+</div></div></section>
+
+<!-- ===================== 2 BOOK ===================== -->
+<section class="scr" id="s2" data-n="2 Book rows">
+<div class="q"><b>2 · Book rows: "Sent to PA / RM" lives on the row.</b> Click any step. A Sent step stamps today and its date stays editable. Rows in a Level 3 subfolder carry the RM steps; every other row stops at the PA.
+<ol><li>Steps: <b>Needed → Complete → Sent to PA → Approved</b>; Level 3 rows: <b>Needed → Complete → Sent to PA → Ready for RM → Sent to RM → Approved</b>; <b>Fix</b> can be set from any step (the Review tab's notes still set it). "Ready for RM" uses NYU's own Task List word for the PA's go-ahead. OK?</li>
+<li><b>Approved</b> is new. I'd keep it: Producer Hat needs it for the one serious NYU warning you agreed (not approved on the shoot day). Keep?</li>
+<li><b>Mark sent…</b> (top right): NYU wants one email when you finish, not one per piece, so it stamps "Sent to PA" with one date on every Complete row you tick. OK?</li>
+<li>Form rows show <b>how many answers are filled</b> and a <b>Fill</b> button. Rows without a form keep Upload or their green source.</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances &amp; Releases</span></div>
+<div class="body"><div class="side" id="sideA"></div><div class="main">
+<div class="ph"><h1>Production Book</h1><span class="sp"><button class="b" id="mkSent">Mark sent…</button><button class="b bk" id="pbZip">Download book</button></span></div>
+<div class="tabs"><span>Special scenes</span><span class="on">Book</span><span>Reviews &amp; filings</span></div>
+<div id="bkHead"></div>
+<div id="bkSend" class="sec hide"><h3>Mark sent to your Production Advisor<span class="sp"><button class="b" id="msX">Cancel</button></span></h3><div class="in"><div class="row"><label class="f"><span>Sent on</span><input type="date" id="msD"></label><label class="tick" style="align-self:flex-end"><input type="checkbox" id="msAll" checked> Every Complete row</label><button class="b or" id="msGo" style="align-self:flex-end">Mark sent</button></div><div id="msList" style="margin-top:8px"></div></div></div>
+<div id="bkFolders"></div>
+</div></div></div></section>
+
+<!-- ===================== 3 SAFETY PLAN ===================== -->
+<section class="scr" id="s3" data-n="3 Safety Plan">
+<div class="q"><b>3 · Safety Plan</b> (The Grove's own document in NYU's section order, signed PDF out, as agreed). Sections collapse; the bar on each shows what's left. Edit anything: your edit wins.
+<ol><li><b>"Changed in &lt;tool&gt;":</b> when a fact changes after you edited its answer, a bar asks <b>Use new · Keep mine</b> (try it: the Transportation section has one waiting). Confirm?</li>
+<li><b>Red lines from NYU's own rules</b> (click one to see why): the Director as a driver on a shoot day, a vehicle from CC Rentals / Edge Auto / U-Haul, fewer than 4 people on the NYU check-in, anyone (drivers included) past 12 hours from call to vehicle secured. They flag the row and never block. OK?</li>
+<li><b>Transportation schedule</b> is built from the Travel plan for each shoot day, plus the pickup and return days from Production &amp; Set Needs. A long schedule prints as its own attached page (NYU allows "a link to a separate document"). OK?</li>
+<li><b>Who monitors the weather</b> starts empty. Should it default to that day's safety officer (1st AD unless changed)? Your call.</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Production Book<span>›</span>Safety Plan</span></div>
+<div class="main">
+<div class="ph"><h1>Safety Plan</h1><span class="mini" id="spCount"></span><span class="sp"><span id="spSt"></span><button class="b" id="spPrev">Preview</button><button class="b or" id="spPdf">Download PDF</button></span></div>
+<div id="spRed"></div>
+<div id="spSecs"></div>
+</div></div></section>
+
+<!-- ===================== 4 SPECIAL SCENE FORM ===================== -->
+<section class="scr" id="s4" data-n="4 Special Scene Form">
+<div class="q"><b>4 · Special Scene Form</b> (written into NYU's own Word form: header + the five response boxes; Word and PDF out, as agreed). Switch the form at the top: Fire is the full example, MPV/Cars uses the same five boxes.
+<ol><li><b>One form per kind</b> covering every tagged scene of that kind (NYU allows one form if clear), with <b>Split per scene</b> when it's clearer. OK?</li>
+<li>The Grove writes boxes 1–3 as <b>plain factual lines</b> from what it holds (scenes, pages, dates, addresses, INT/EXT, public/private, who's in the scene, the specialist, the safety officer). <b>Box 4 (How) is always yours</b>: The Grove never writes how something is done safely. NYU's "Include" list sits beside each box as your checklist; items The Grove filled tick themselves in green. OK?</li>
+<li><b>Underwriter addendum:</b> you tick the triggers that apply; any tick adds "Addendum presentation for the underwriter (RM will advise)" to Folder 2 › Fire. OK?</li>
+<li><b>Box 5</b> lists the subfolder's supporting files by the names they'll have in the book ZIP (The Grove never links into NYU's Drive). OK?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Production Book<span>›</span>Special Scene Form</span></div>
+<div class="main">
+<div class="ph"><h1 id="ssH">Fire, Open Flames &amp; Pyrotechnics</h1><span class="sp"><span class="sw" data-sw="ssK"><span data-v="fire" class="on">Fire</span><span data-v="mpv">MPV/Cars</span></span><span class="sw" data-sw="ssSplit"><span data-v="one" class="on">One form</span><span data-v="per">Split per scene</span></span><button class="b" id="ssWord">Download Word</button><button class="b or" id="ssPdf">Download PDF</button></span></div>
+<div class="row" style="margin-bottom:10px" id="ssMeta"></div>
+<div id="ssBody"></div>
+</div></div></section>
+
+<!-- ===================== 5 OTHER FORMS ===================== -->
+<section class="scr" id="s5" data-n="5 Other forms">
+<div class="q"><b>5 · The other Production Book forms.</b> Pick a form on the left. Same tags and edits as the Safety Plan.
+<ol><li><b>Marsh and CSI COI requests are already fillable PDFs</b>: The Grove fills NYU's own fields from Insurance › certificate requests, the Needs rental and the vendor record. NYU's common cert-holder list (in the Rentals read-me) ships in the NYU rule set, so listed vendors fill themselves. File names follow NYU's rename rule (director's name). OK?</li>
+<li><b>Production Task List:</b> The Grove fills a copy of NYU's workbook (the blank you upload) with the Prod. Info header, scene breakdown, special scene YES/NO and levels, locations, rentals and the cast &amp; crew list, in NYU's exact dropdown wording. Its Student / Advisor status columns stay yours. OK?</li>
+<li><b>Student Project Agreement:</b> header filled; the ten "Dir. Initial" lines and both signatures are fillable fields, with your stored signatures if you choose (as on DPRs). OK?</li>
+<li><b>Location Condition Report:</b> one per locked location; header and location filled; pre-existing damage is typed by you and can pull photos from that location's scouting photos (you pick, never automatic). OK?</li></ol></div>
+<div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Production Book<span>›</span>Forms</span></div>
+<div class="fwrap"><div class="flist" id="ofList"></div><div class="main" style="padding:18px 22px">
+<div class="ph"><h1 id="ofH"></h1><span class="mini" id="ofCount"></span><span class="sp"><span id="ofSt"></span><button class="b or" id="ofDl">Download</button></span></div>
+<div id="ofBody"></div>
+</div></div></div></section>
+
+<div class="drw" id="drw"><h2><span id="drwT"></span><button id="drwX" aria-label="Close">✕</button></h2><div class="in" id="drwB"></div></div>
+<div class="toast" id="toast"></div>
