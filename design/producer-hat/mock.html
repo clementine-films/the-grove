@@ -2103,7 +2103,7 @@ const ZD=[
   {L:'C',t:'Thin the crowd and trim sc 11 to fit before 1:00 PM',kind:'asked',kd:'Thin the crowd · 6 → 4 customers · cut lines 9–12',rows:[['story','Sc 11','Must land ✓ “They sell out” · lines 9–12 go'],['sch','Day 5','Sc 11 −35 min · Luz wraps 12:50 PM'],['bud','Money','−$60 · two fewer meals']],ess:'Meets every Essential',
    ck:[['a','Story','STORY','Max Reyes · Director','Sc 11 as written','lines 9–12 cut · Max’s call'],['k','Cast','CAST','AD','6 customers','4 customers'],['k','Budget','PRODUCTION','AD','—','−$60']],none:['Camera','Locations','Travel','Paperwork & NYU']}],
  money:[['d','Cast · Supporting Cast','Marisol · Luz Cardenas · deferred',0,'marisol','Flex'],['r','Transportation Department · Personnel Vehicles','Rideshares · Luz Cardenas',72,'marisol','Flex','Paid from Transportation to serve Marisol']],acct:[['Cast · Supporting Cast','Protect']]},
-{id:'z4',t:'The shot list for Days 3–5 is four days late',k:'knot',els:[],ask:['Max Reyes','Priya Kaur'],by:'Today · 6:00 PM',h:3.5,lead:120,dx:0.75,ev:4.5,evl:'Sun · Day 3',lanes:['sch','due','ppl'],prot:{el:['days'],sc:[3,10]},
+{id:'z4',t:'The shot list for Days 3–5 is four days late',k:'knot',els:[],ask:['Max Reyes','Priya Kaur'],by:'Today · 6:00 PM',h:3.5,lead:120,dx:0.75,ev:4.5,evl:'Sun · Day 3',lanes:['sch','due','ppl'],prot:{el:['days'],sc:[3,4,10,6,14,5,11,12]},
  kids:['Lighting Plan for Day 3 can’t start','Send to Equipment is waiting','Sequencer Days 3–5 have no order','NYU drop-in gear form due Thu'],
  nothing:'Four things stay stuck behind it, and the NYU drop-in gear form misses Thursday.',
  ex:[{o:'A',x:0.75,t:'Today 6:00 PM',w:'tonight’s message to Max and Priya'}],rec:'A',
@@ -2152,6 +2152,7 @@ const kname=k=>k==='knot'?'Trade-off':k==='gate'?'Hard stop':'Quick fix';
 const tk=k=>`<span class="ztk ${k}">${kname(k)}</span>`;
 const rankKey=d=>{const p=d.prot||{};const fp=(p.el||[]).some(id=>['Fixed','Protect'].includes(E[id]?.tier));const st=(p.sc||[]).reduce((a,n)=>a+SC[n].w,0)+(p.el||[]).reduce((a,id)=>a+(E[id]?.imp||0),0);return [d.k==='gate'?0:1,fp?0:1,d.h,-st]};
 const cmp=(a,b)=>{const x=rankKey(a),y=rankKey(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
+const scTop=d=>{const L=(d.prot.sc||[]).slice().sort((a,b)=>SC[b].w-SC[a].w||a-b);return L.slice(0,3).map(scChip).join('')+(L.length>3?`<button class="zlnk" data-zmore="${d.id}" title="${L.slice(3).map(n=>'Sc '+n+' · '+WT[SC[n].w]).join(', ')}">+${L.length-3} more ›</button>`:'')};
 const elChip=id=>{const e=E[id];if(!e)return '';return `<button class="zel" data-ref="${id}" title="Open its Reference">${tico(e.tier)}${esc(e.n)}${e.imp?`<span class="im">${IMP[e.imp]}</span>`:''}</button>`};
 const scChip=n=>`<span class="zsc">Sc ${n} ${pips(SC[n].w)}</span>`;
 const covT=d=>{const c=ZS.cov[d.id]||{};return COVER.flatMap(([g,L],gi)=>L.map((x,i)=>c[gi+'-'+i]?(x[3]||contFree()):0)).reduce((a,b)=>a+b,0)};
@@ -2189,7 +2190,7 @@ const snzForm=(d,ctx)=>`<div class="zsnz" data-zsnz="${d.id}" data-ctx="${ctx}">
 const card=d=>{const o=own(d),r=optOf(d,d.rec);return `<div class="zdc ${d.k}${d.h<12?' today':''}${isOpen('d',d.id)?' sel':''}" data-zopen="${d.id}" role="button" tabindex="0"><div class="u"></div><div class="in"><div class="t">${tk(d.k)}<h3>${esc(d.t)}</h3>${status(d)}</div>
 <div class="zmeta">${ownChip(d)}<span>Decide ${cdn(d)}</span><button class="b zsnzb" data-zsz="${d.id}">Snooze</button></div>
 ${d.lead?`<div class="zfb"><span><i style="width:${Math.min(100,d.h/d.lead*100)}%"></i></span>${d.h<48?Math.round(d.h)+' hr left':Math.round(d.h/24)+' days left'}</div>`:''}
-<div class="zprot"><b>Protects</b>${(d.prot.el||[]).map(elChip).join('')}${(d.prot.sc||[]).map(scChip).join('')}${d.rule?`<span class="ztk gate" style="margin-left:4px">${d.rule}</span>`:''}</div>
+<div class="zprot"><b>Protects</b>${(d.prot.el||[]).map(elChip).join('')}${scTop(d)}${d.rule?`<span class="ztk gate" style="margin-left:4px">${d.rule}</span>`:''}</div>
 <div class="zlns">${d.lanes.map(l=>`<span class="ln ${LN[l][1]}">${LN[l][0]}</span>`).join('')}</div>
 ${d.ex&&d.ex.length?`<div class="zexl">${d.ex.map(e=>`<span class="zexc${e.gone?' gone':''}"><span class="zxo${e.gone?' gone':''}">${e.o}</span>${e.gone?'closed':'closes'} ${e.t}</span>`).join('')}</div>`:''}
 ${d.kids?`<ul class="zkids">${d.kids.map(k=>`<li><span class="ztk">Quick fix</span>${k}</li>`).join('')}</ul>`:''}
@@ -2205,7 +2206,8 @@ $$('#s-decide .zsnzb').forEach(b=>b.onclick=ev=>{ev.stopPropagation();ZS.sz=ZS.s
 bindSnz($('#zdlist'));
 $$('#s-decide .zwake').forEach(b=>b.onclick=()=>{delete ZS.snz[b.dataset.id];all()});
 if(ZS.adding)bindAdd();updCount()};
-const bindOpeners=(root,s)=>{root.querySelectorAll('[data-zopen]').forEach(e=>{const go=ev=>{if(ev.target.closest('.zsnz,.zsnzb,[data-ref]'))return;openPanel(s,{k:'dec',id:e.dataset.zopen},true)};e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target===e)go(ev)}});
+const bindOpeners=(root,s)=>{root.querySelectorAll('[data-zopen]').forEach(e=>{const go=ev=>{if(ev.target.closest('.zsnz,.zsnzb,[data-ref],[data-zmore]'))return;openPanel(s,{k:'dec',id:e.dataset.zopen},true)};e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target===e)go(ev)}});
+root.querySelectorAll('.zlist [data-zmore]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openPanel(s,{k:'dec',id:b.dataset.zmore},true);if(ZS.p[s]){ZS.ptab[s]='ref';drawPanel(s)}});
 root.querySelectorAll('.zlist [data-ref]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openPanel(s,{k:'el',id:b.dataset.ref},true)})};
 const bindSnz=root=>root.querySelectorAll('.zsnz').forEach(f=>{const go=f.querySelector('.zsgo'),chk=()=>{go.disabled=!(f.querySelector('input[type=radio]:checked')&&f.querySelector('.zszw').value.trim())};
  f.oninput=chk;f.onchange=chk;f.onclick=ev=>ev.stopPropagation();
