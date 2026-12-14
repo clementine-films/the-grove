@@ -2706,6 +2706,7 @@ Screens + questions on each: 1 NYU chart in Rules & Requirements › Schools (se
 - Build rule: The Grove reads/writes the SAME records and lists (one tag, either tool). NYU production → RISK; outside → SAFE. Grove-only additions: specialist per type (my matches, she must check), call-sheet safety note, production level + RM date, fact-based proposals (Lighting Plan, Locations, Needs, Casting). Script Desk's word spotting stays in Script Desk. Supersedes the mock's earlier own chart list and "Other safety" (minors / night EXT are on SAFE only).
 - Asked (screen 2): specialists OK; proposals split OK; when linked, production's NYU setting decides and Script Desk follows (asks once on disagreement); strip mark L2/L3 + category.
 - Reviews & filings triggers keyed by category codes (shared by RISK and SAFE where they overlap).
+- (8:11 PM) Board display DECIDED: NO mark on strips. A day with special scenes shows ONE small mark beside its date in the day header: the day's highest level (L2 / L3) on NYU productions, "Safety" on outside productions; hover lists scenes + categories + specialists. Proposals show only in the scene panel and the Production Book page.
 
 ## Dec 13 (3:54–4:40 PM) — STEP 2, PART 1: BUGS + COVER SET BUILT and LIVE (board-v1796844000), tested in the cloud harness only (cover.mjs 37/0, coverph.mjs 390 px 5/0, sch.mjs 49/0, live.mjs 176/0, forms-own.mjs 53/0). NEXT = the ONE mock canvas (start here).
 Built (all from the 2:41 PM list + the Cover set):

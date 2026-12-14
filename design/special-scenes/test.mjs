@@ -30,7 +30,7 @@ for(const r of [1,2]){
  await p.click('#pkAdd');chk((await txt('#bLvl')).includes('Level 3'),'level 3 '+r);
  chk((await txt('#bPanel')).includes('Fire safety officer'),'specialist '+r);
  chk((await txt('#bPanel')).includes('Eight candles'),'note kept '+r);
- chk((await txt('[data-sc="12"]')).includes('L3'),'strip mark '+r);
+ chk(!(await txt('[data-sc="12"]')).includes('L3'),'no strip mark '+r);chk((await p.getAttribute('[data-dmk="1"]','title')).includes('Sc 12'),'day mark tip '+r);chk((await txt('[data-dmk="1"]'))==='L3','day mark L3 '+r);
  let rm=await p.$$('#tagL [data-rm]');await rm[rm.length-1].click();
  chk(!(await txt('#bLvl')).includes('Level 3'),'level back '+r);
  // Level 2 or 3 line (misc b)
