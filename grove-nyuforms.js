@@ -161,12 +161,14 @@
       {id:'lc',h:'Location',rows:[f('ln','Location name in the script','txt',()=>[...new Set(scs.map(k=>S[k].set).filter(Boolean))].join(', ')||undefined,'Script'),f('ad','Address','txt',()=>l.address,'Locations'),f('ow','Owner contact name / email','txt',()=>l.contact,'Locations')]},
       {id:'cd',h:'Condition',rows:[f('wt','Normal wear and tear present?','yn',null,'',{opts:['YES','NO']}),f('pe','Pre-existing damage: when, where, description','area',null,'',{sub:'Two or more photos of each, in the Book.'}),f('dd','Damage during production and claim steps','area',null,'')]}]}}
   function marshDef(key){const isLoc=key.startsWith('mloc:');const n=key.slice(5);const l=isLoc?L(n):{};const D=dir();const cert=(RS&&RS.certs||[]).find(c=>c.n.toLowerCase()===n.toLowerCase());
+    // only the fields NYU highlights on the Marsh form (her screenshot, Dec 13 10:58 PM); the rest stay blank
     return {id:key,title:`Marsh COI Request · ${n}`,folder:isLoc?'F3':'F4',pdf:isLoc?'marsh_loc':'marsh_ven',secs:[
-      {id:'rq',h:'Request',rows:[f('rd','Request date','date',today,'Today'),f('pn','Production Advisor name','txt',PAn,'Settings'),f('pe','Production Advisor email','txt',PAe,'Settings'),f('dn','Date certificate needed','date',()=>isLoc?firstD():(SP()?SP().checkout():''),isLoc?'Schedule':'Settings')]},
-      {id:'ch',h:'Certificate holder',rows:[f('co','Company name','txt',()=>isLoc?(l.contact?String(l.contact).split(/[·,]/)[0].trim():undefined):n,isLoc?'Locations':'Production & Set Needs'),f('cp','Contact person','txt',()=>isLoc?l.contact:undefined,'Locations'),
-        f('ad','Address','txt',()=>isLoc?l.address:(cert&&cert.a),isLoc?'Locations':'NYU rule set'),f('cz','City, State, Zip','txt',null,''),f('ph','Phone','txt',null,''),f('em','Email','txt',null,'')]},
-      {id:'op',h:'Description of operations',rows:[f('de','Description of operations','area',()=>[title(),firstD()?(firstD()===lastD()?long(firstD()):`${long(firstD())} – ${long(lastD())}`):'',nm(D)].filter(Boolean).join(', ')||undefined,'Settings · Schedule · People'),f('tt','Project title','txt',title,'Settings'),f('sd','Start date','date',firstD,'Schedule'),f('ed','End date','date',lastD,'Schedule'),
-        f('dr','Director name','txt',()=>nm(D),'People'),f('de2','Director email','txt',()=>ct(D).email,'People')]}]}}
+      {id:'rq',h:'Requestor',rows:[f('rd','Request date','date',today,'Today'),f('pn','Production Advisor name','txt',PAn,'Settings'),f('pe','Production Advisor email','txt',PAe,'Settings')]},
+      {id:'ch',h:'Certificate holder',rows:[f('co','Entity name','txt',()=>isLoc?(l.contact?String(l.contact).split(/[·,]/)[0].trim():undefined):n,isLoc?'Locations':'Production & Set Needs'),
+        f('ad','Address','txt',()=>isLoc?l.address:(cert&&cert.a),isLoc?'Locations':'NYU rule set'),f('cz','City, State, Zip','txt',null,'')]},
+      {id:'op',h:'Production',rows:[f('tt','Title of student production','txt',title,'Settings'),f('sd','Filming / shooting start date','date',firstD,'Schedule'),f('ed','Shoot end date','date',lastD,'Schedule'),
+        f('dr','Director name','txt',()=>nm(D),'People'),f('de2','Director email address','txt',()=>ct(D).email,'People'),
+        f('de','Description of operations: [Production Title, Filming Dates, Director Name]','txt',()=>[title(),firstD()?(firstD()===lastD()?long(firstD()):`${long(firstD())} – ${long(lastD())}`):'',nm(D)].filter(Boolean).join(', ')||undefined,'Settings · Schedule · People')]}]}}
   function csiDef(key){const n=key.slice(4);const D=dir();const cert=(RS&&RS.certs||[]).find(c=>c.n.toLowerCase()===n.toLowerCase());const pol=(()=>{try{return ((((H().get('clear')||{}).d||{}).ins||{}).pol||{}).eq||{}}catch(x){return {}}})();
     const rent=nds().filter(x=>x.src==='rent'&&String(x.from||'').trim()===n);const rd=[...new Set(rent.map(x=>x.pickAt||x.at2||'').filter(Boolean))];
     return {id:key,title:`CSI COI Request · ${n}`,folder:'F4',pdf:'csi',secs:[
@@ -334,7 +336,7 @@
   const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
 
   // ---------- filled PDFs: NYU's own fields, matched by name
-  const PDFMAP={marsh_loc:[[/request.?date/i,'rd'],[/advisor.*name|production advisor$/i,'pn'],[/advisor.*e-?mail/i,'pe'],[/company/i,'co'],[/date.*cert|cert.*needed/i,'dn'],[/contact/i,'cp'],[/^address/i,'ad'],[/city|zip/i,'cz'],[/^phone/i,'ph'],[/^e-?mail/i,'em'],[/operation|description/i,'de'],[/^text2$/i,'tt'],[/^text3$/i,'sd'],[/^text4$/i,'ed'],[/^text5$/i,'dr'],[/^text6$/i,'de2']],
+  const PDFMAP={marsh_loc:[[/request.?date/i,'rd'],[/advisor.*name|production advisor$/i,'pn'],[/advisor.*e-?mail/i,'pe'],[/company|entity/i,'co'],[/date.*cert|cert.*needed/i,''],[/contact/i,''],[/^address/i,'ad'],[/city|zip/i,'cz'],[/phone/i,''],[/fax/i,''],[/^e-?mail/i,''],[/operation|description|comment/i,'de'],[/title/i,'tt'],[/start/i,'sd'],[/end/i,'ed'],[/director.*e-?mail/i,'de2'],[/director/i,'dr'],[/^text2$/i,'tt'],[/^text3$/i,'sd'],[/^text4$/i,'ed'],[/^text5$/i,'dr'],[/^text6$/i,'de2']],
     csi:[[/^name$/i,'nm'],[/policy/i,'pn'],[/home.*street|street/i,'ad'],[/city|zip/i,'cz'],[/e-?mail/i,'em'],[/telephone|phone/i,'tp'],[/advisor/i,'pa'],[/production.?name/i,'pd'],[/shoot|start.*end/i,'sd'],[/holder|loss payee/i,'ch'],[/value/i,'ev'],[/rental.?date/i,'rd']]};
   PDFMAP.marsh_ven=PDFMAP.marsh_loc;
   async function pdfBytes(k){const F=def(k);const bl=await blank(F.pdf);if(!bl)return null;const Lb=await GroveForms.lib();const doc=await Lb.PDFDocument.load(bl,{ignoreEncryption:true});const form=doc.getForm();const o=A(k);
