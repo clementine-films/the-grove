@@ -264,7 +264,7 @@
     // Folder 3 — one group per locked location
     locked().forEach((n,i)=>{const L=LOCS[n]||{};const scs=locScs(n);const g=`Location ${i+1}_${n}${scs.length?', Scenes '+scs.join(', '):''}`;
       // only real permits count (not an insurance certificate kept on the Permits page); "Public location" is her switch, on by itself when a permit is linked
-      const permits=(()=>{try{return GroveClear.permitsFor(n).filter(p=>!/insurance|certificate|coi/i.test((p.kind||'')+' '+(p.n||'')))}catch(x){return []}})();const pb0=(PB().pub||{})[n];const pub=pb0!=null?!!pb0:permits.length>0;const coiOn=!!PB().coi[n];
+      const permits=permitsOf(n);const pub=pubOf(n);const coiOn=!!PB().coi[n];
       R('F3','Condition Report · '+n,{grp:g,loc:n,form:'cr:'+n});
       R('F3','Signed NYU Location Agreement · '+n,{grp:g,loc:n,trg:'Always',on:!pub,src:L.rel==='Signed'?'Clearances · location agreement':''});
       R('F3','Permit, or NYC Limited Size & Scope · '+n,{grp:g,loc:n,trg:'Public location',on:pub,pubSw:true,ck:pub,src:permits.some(p=>p.st==='Approved')?'Permits':''});
@@ -479,7 +479,10 @@
   // ---------- API
   const _grp=(k,t,c,b,op)=>K().grp(k,t,c,b,'',op);const _steps=r=>stepsHTML(r,rowSt(r),canBook());
   const findP=(sc,key)=>facts().find(p=>p.sc===sc&&p.key===key);
-  window.GroveSpecial={_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,
+  // only real permits count (not an insurance certificate kept on the Permits page); "Public location" is her switch, on by itself when a permit is linked
+  const permitsOf=n=>{try{return GroveClear.permitsFor(n).filter(p=>!/insurance|certificate|coi/i.test((p.kind||'')+' '+(p.n||'')))}catch(x){return []}};
+  const pubOf=n=>{const pb0=((PB()||{}).pub||{})[n];return pb0!=null?!!pb0:permitsOf(n).length>0};
+  window.GroveSpecial={pubOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,
     paDue,rmDue,reviewDue,day1,checkout,retDate,pageName,isNYU,bback,fmt,upOf,
     level(k,sc){const x=items(sc).find(i=>i.k===k);return x&&x.lv?'L'+x.lv:null},
     // scene panel
