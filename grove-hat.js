@@ -129,7 +129,7 @@
   const BBok=()=>{const h=H();return !!(h&&window.GroveBB&&h.canSee('budget')&&h.sensLevel('money')!=='n')};
   const bbEd=()=>safe(()=>GroveBB.canEdit(),false);
   function accts(){if(!BBok())return [];const C=safe(()=>GroveBB.chart(),{});if(!Object.keys(C).length){safe(()=>GroveBB.load&&GroveBB.load().then(soon));return []}
-    const b=safe(()=>GroveBB.BB(),{tier:{}});const LA=safe(()=>GroveBB.LN().A,{})||{};const out=[];Object.values(C).forEach(c=>{if(c.hide)return;Object.values(c.acc||{}).forEach(x=>{if(x.hide||!(LA[x.code]||[]).length)return;out.push({code:x.code,name:x.name,cat:c.code,tier:acctTier(x.code,b)})})});return out}
+    const b=safe(()=>GroveBB.BB(),{tier:{}});const LA=safe(()=>GroveBB.LN().A,{})||{};const out=[];Object.values(C).forEach(c=>{if(c.hide)return;Object.values(c.acc||{}).forEach(x=>{if(x.hide||!(LA[x.code]||[]).length)return;out.push({code:x.code,name:x.name,catN:c.name,cat:c.code,tier:acctTier(x.code,b)})})});return out}
   function acctTier(code,b){b=b||safe(()=>GroveBB.BB(),{tier:{}});const t=safe(()=>window.GroveBBCap&&GroveBBCap.tierOf?GroveBBCap.tierOf(code):null,null)||(b.tier||{})[code]||(b.tier||{})[String(Math.floor(+code/100)*100)]||'Flex';return t==='Skim'?'Gives first':t}
 
   // ---------- page state
@@ -185,7 +185,7 @@
         ${core.map(c=>`<div class="hb-ki"><button type="button" class="hb-kl" onclick="GroveHat.tab('core');GroveHat.open(${a(c.id)})">${e(c.n)}</button></div>`).join('')}
         ${mine.map(x=>kEd===x.id&&ed?kForm(x):`<div class="hb-ki"><button type="button" class="hb-kl" ${ed?`onclick="GroveHat.kedit(${a(x.id)})"`:'disabled'}>${e(x.n)}</button>${x.note||x.who?`<small>${e([x.note,k==='Ask first'&&x.who?x.who:''].filter(Boolean).join(' · '))}</small>`:''}</div>`).join('')}
         ${kAdd===k&&ed?kForm({id:'',n:'',note:'',kind:k,who:''}):''}
-        ${ac.length?`<details class="hb-acc" ${accOpen[k]?'open':''} ontoggle="GroveHat.accT(${a(k)},this.open)"><summary>Budget · ${ac.length} account${ac.length===1?'':'s'}</summary>${ac.map(x=>`<div class="hb-ar"><span><b>${e(x.code)}</b> ${e(x.name)}</span><select aria-label="Kind for ${e(x.code)}" ${bbEd()&&ed?'':'disabled'} onchange="GroveHat.acct(${a(x.code)},this.value)">${SIX.map(s=>`<option ${(acm[x.code]||x.tier)===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}</details>`:''}
+        ${ac.length?`<details class="hb-acc" ${accOpen[k]?'open':''} ontoggle="GroveHat.accT(${a(k)},this.open)"><summary>Budget · ${ac.length} account${ac.length===1?'':'s'}</summary>${ac.map((x,i)=>`${i===0||ac[i-1].cat!==x.cat?`<div class="hb-acat">${e(x.catN)}</div>`:''}<div class="hb-ar"><span><b>${e(x.name)}</b> <small>${e(x.code)}</small></span><select aria-label="Kind for ${e(x.code)}" title="${e(x.catN)} · ${e(x.name)}" ${bbEd()&&ed?'':'disabled'} onchange="GroveHat.acct(${a(x.code)},this.value)">${SIX.map(s=>`<option ${(acm[x.code]||x.tier)===s?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')}</details>`:''}
         ${!auto.length&&!core.length&&!mine.length&&!ac.length&&kAdd!==k?'<div class="hb-none">Nothing yet</div>':''}</div>`};
     return `<div class="hb-kg">${SIX.map(box).join('')}</div>`}
   function kForm(x){const id=x.id;return `<div class="hb-kf"><input aria-label="Item name" placeholder="What it is" value="${e(x.n)}" id="hbKn"><input aria-label="Item note" placeholder="Note, e.g. hard maximum" value="${e(x.note||'')}" id="hbKo">
@@ -338,7 +338,7 @@
   .hb-ki{border-bottom:1px solid #ddd6c9;padding:7px 0}.hb-ki b,.hb-kl{font:900 13px Lato,sans-serif;color:#111}.hb-ki small{display:block;font:700 11px Lato,sans-serif;color:#111;margin-top:2px}
   .hb-kl{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:inline-flex;align-items:center;margin:2px 10px 2px 0}.hb-kl:hover:not(:disabled){text-decoration:underline}.hb-kl:disabled{cursor:default}
   .hb-kf{border:1.5px solid #111;padding:8px;margin:8px 0;display:flex;flex-direction:column;gap:6px}.hb-kf input,.hb-kf select{border:1px solid #111;padding:4px 6px;font:12.5px Lato,sans-serif;min-width:0}.hb-kfr{display:flex;gap:6px;flex-wrap:wrap}.hb-kfr input{flex:1}
-  .hb-acc{margin-top:8px}.hb-acc summary{font:900 12px Lato,sans-serif;cursor:pointer;padding:4px 0}.hb-ar{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:3px 0;font:12px Lato,sans-serif;border-top:1px solid #ddd6c9}.hb-ar select{font:700 11.5px Lato,sans-serif;border:1px solid #111;background:#fff}
+  .hb-acc{margin-top:8px}.hb-acc summary{font:900 12px Lato,sans-serif;cursor:pointer;padding:4px 0}.hb-ar{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:3px 0;font:12px Lato,sans-serif;border-top:1px solid #ddd6c9}.hb-acat{font:900 11px Lato,sans-serif;text-transform:uppercase;letter-spacing:.4px;padding:8px 0 3px;border-top:1.5px solid #111;margin-top:4px}.hb-ar small{font:700 10.5px Lato,sans-serif;color:#111}.hb-ar select{font:700 11.5px Lato,sans-serif;border:1px solid #111;background:#fff}
   .hb-rl{border:1.5px solid #111;background:#fff}.hb-rr{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;padding:10px 12px;border-top:1px solid #ddd6c9;align-items:center}.hb-rr:first-child{border-top:0}
   .hb-rn{font:600 18px 'EB Garamond',Garamond,serif;display:block}
   .hb-lg{display:flex;gap:8px;margin-top:10px}

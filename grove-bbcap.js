@@ -18,6 +18,8 @@
   const defTier=a=>{a=String(a);const c=String(Math.floor(+a/100)*100);return PROT_A.includes(a)||['1600','2600','2900','3500'].includes(c)?'Protect':'Flex'};
   function tierOf(a){const b=B().BB();const c=String(Math.floor(+a/100)*100);const t=(b.tier||{})[a]||(a!==c&&PROT_A.includes(String(a))?'Protect':(b.tier||{})[c])||defTier(a);return t==='Skim'?'Gives first':t}
   const markOf=a=>{try{return window.GroveHat?GroveHat.acctMark(String(a))||GroveHat.acctMark(String(Math.floor(+a/100)*100)):''}catch(x){return ''}};
+  // an account always reads with its department, so "Purchases" is never on its own (her rule, Dec 14)
+  const fullName=(cat,acc)=>{const c=String(cat||'').trim(),n=String(acc||'').trim();if(!c)return n;const cw=c.toLowerCase().split(/[\s&,/-]+/).filter(w=>w.length>3);return cw.some(w=>n.toLowerCase().includes(w))?n:`${c} · ${n}`};
   const tcls=t=>String(t||'').replace(/\s+/g,'');
   const CONT_MIN=9;
   let tab='Gap',sel={},opt={},tgt={},kindF='All',undo=[],dragA=null;
@@ -27,11 +29,11 @@
   function floorOf(L){let rng={};try{rng=GroveBBAn.ranges(B().BB().cv).acc}catch(z){}return (a,R)=>{const o=rng[a];if(!o)return 0;return Math.max(0,o.lo-Math.max(0,o.li-R))}}
   function moves(){const b=B().BB(),L=B().LN(),X=B().calc(L),g=B().G();const out=[];const keep=b.capkeep||{},done=b.capdone||{};const fl=floorOf(L);const cap=num(b.setup.cap);
     const mult=1+(X.contPct+X.cc.reduce((s,z)=>s+z.pct,0))/100;const over=cap!=null?Math.max(0,(X.total-cap)/mult):0;
-    const allowPool=[];for(const a in L.A){if(tierOf(a)==='Protect')continue;for(const r of L.A[a])if(r.k==='line'&&r.u==='Allow'&&num(r.r)>0&&!keep[r.id]&&!done[r.id])allowPool.push(num(r.r))}const allowTot=allowPool.reduce((s,x)=>s+x,0);
+    const CH=B().chart();const allowPool=[];for(const a in L.A){if(tierOf(a)==='Protect')continue;for(const r of L.A[a])if(r.k==='line'&&r.u==='Allow'&&num(r.r)>0&&!keep[r.id]&&!done[r.id])allowPool.push(num(r.r))}const allowTot=allowPool.reduce((s,x)=>s+x,0);
     for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const tier=tierOf(a);if(tier==='Protect'||markOf(a)==='Fixed')continue;const ask=markOf(a)==='Ask first';
       for(const p0 of L.A[a]){if(p0.k!=='line')continue;const z=X.rows[p0.id];if(!z||z.def||!z.t)continue;const cands=p0.sub&&p0.sub.length?p0.sub.map(q=>Object.assign({},q,{id:p0.id+'~'+q.id,_p:p0.id,_s:q.id,pr:p0.pr,d:q.d||p0.d})):[p0];
       for(const r of cands){if(keep[r.id]||done[r.id])continue;const R=num(r.r);if(r._s&&!(R>0))continue;const labor=!!r.pr;const O=[];
-        const nm=r.d&&r.d.toLowerCase()!==ac.name.toLowerCase()&&!/^allowance$/i.test(r.d)?`${ac.name} · ${r.d}`:ac.name;
+        const an=fullName((Object.values(CH).find(c=>c.acc&&c.acc[a])||{}).name,ac.name);const nm=r.d&&r.d.toLowerCase()!==ac.name.toLowerCase()&&!/^allowance$/i.test(r.d)?`${an} · ${r.d}`:an;
         const amt=B().ev?B().ev(r.a,g):null;const dayU=/day|week/i.test(r.u||'');
         if(r.u==='Allow'&&R>0){const f=fl(a,R);let to=over>0&&allowTot?Math.round((R-over*R/allowTot)/10)*10:Math.round(R*0.9/10)*10;if(to<f)to=Math.ceil(f/10)*10;if(to<R)O.push({k:'allow',label:'Lower the allowance',from:R,to,money:true,min:f})}
         if(!labor&&R>0&&r.u!=='Allow'){O.push({k:'rate',label:'Ask for a lower rate',from:R,to:r2(Math.round(R*0.9)),money:true});if(RENT[a]&&!(r.tg||[]).some(t=>/RENT/i.test(t))&&!/\brent/i.test(r.d||''))O.push({k:'rent',label:'Rent it instead',from:R,to:r2(Math.round(R*0.5)),money:true});O.push({k:'borrow',label:'Borrow it'});O.push({k:'inkind',label:'Get it in kind'})}
@@ -115,9 +117,9 @@
       <div style="padding:10px 14px;display:flex;gap:8px"><button class="bb-btn s o" ${ed?'':'disabled'} onclick="GroveBBCap.useRoute(${i})">Use</button><button class="bb-btn s" ${ed?'':'disabled'} onclick="GroveBBCap.useRoute(${i},1)">Save as scenario</button></div></div>`}).join('')||`<div class="bb-empty">Nothing can move yet. Open Priorities.</div>`}</div>`}
 
   function tierHTML(ed){const L=B().LN(),C=B().chart(),X=B().calc(L);const T={Protect:[],Flex:[],'Gives first':[]};
-    for(const c in C)for(const a in C[c].acc){if(!(L.A[a]||[]).length)continue;T[tierOf(a)].push([a,C[c].acc[a].name,(X.acc[a]||{}).t||0])}
+    for(const c in C)for(const a in C[c].acc){if(!(L.A[a]||[]).length)continue;T[tierOf(a)].push([a,fullName(C[c].name,C[c].acc[a].name),(X.acc[a]||{}).t||0])}
     const col=k=>`<div class="bb-card" style="flex:1;min-width:240px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:220px" ondragover="event.preventDefault()" ondrop="GroveBBCap.dropT('${k}')"><div style="display:flex;justify-content:space-between;align-items:center"><span class="bb-tier ${tcls(k)}" style="cursor:default;font-size:11px;padding:1px 8px;margin:0">${k.toUpperCase()}</span>${B().info('col',k)}<b style="margin-left:auto">${money(T[k].reduce((s,x)=>s+x[2],0))}</b></div>
-      ${T[k].map(([a,nm,t])=>`<div class="bb-btn s" draggable="${ed}" ondragstart="GroveBBCap.dragT('${a}')" style="display:flex;gap:8px;text-align:left;border-width:1px;cursor:grab;${k==='Gives first'?'border-style:dashed':''}"><b>${a}</b><span style="flex:1">${e(nm)}${markOf(a)?` <span class="bb-mk">${e(markOf(a))}</span>`:''}</span><span>${money(t)}</span></div>`).join('')}</div>`;
+      ${T[k].map(([a,nm,t])=>`<div class="bb-btn s" draggable="${ed}" ondragstart="GroveBBCap.dragT('${a}')" style="display:flex;gap:8px;text-align:left;border-width:1px;cursor:grab;${k==='Gives first'?'border-style:dashed':''}"><span style="flex:1"><b>${e(nm)}</b> <span style="font-size:10.5px">${a}</span>${markOf(a)?` <span class="bb-mk">${e(markOf(a))}</span>`:''}</span><span>${money(t)}</span></div>`).join('')}</div>`;
     return `<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:stretch">${col('Protect')}${col('Flex')}${col('Gives first')}</div>`}
 
   const cur=()=>{const M=moves();return M.filter(m=>sel[m.id]).map(lever)};
