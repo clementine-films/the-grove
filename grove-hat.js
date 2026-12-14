@@ -336,7 +336,8 @@
   function scPanel(o,sc,ed){const SW=o.sw[sc]||{};const w=scW(o,sc);const d=scDay(sc);const sug=suggest(sc,o);const els=o.el.filter(x=>(x.srv.sc||[]).includes(sc));const land=(SW.land||[]).filter(Boolean);const u=ui();
     const opts=CATS.map(cat=>`<optgroup label="${e(cat)}">${KINDS.filter(k=>k.cat===cat).map(k=>`<option value="${k.k}">${e(k.n)}</option>`).join('')}${own().filter(k=>k.cat===cat).map(k=>`<option value="${e(k.k)}">${e(k.n)} · yours</option>`).join('')}</optgroup>`).join('');
     const nl=land.length?land:[''];
-    return `<aside class="hb-pan" data-scp="${e(sc)}"><div class="hb-phd"><button type="button" class="btn s hb-back" onclick="GroveHat.sc(null)">‹ All scenes</button><h2>Sc ${e(sc)} · ${e(scSet2(sc))}</h2>${d?`<span class="hb-dday">${e(dayName(d))}</span>`:''}<button type="button" class="btn s" aria-label="Close" onclick="GroveHat.sc(null)">✕</button></div>
+    const cl=safe(()=>typeof scCell==='function'?scCell(SCN()[sc]):null,null);const hs=cl?` style="background:${e(cl.bg)};color:${e(cl.fg)}"`:'';
+    return `<aside class="hb-pan" data-scp="${e(sc)}"><div class="hb-phd"${hs}><button type="button" class="btn s hb-back" onclick="GroveHat.sc(null)">‹ All scenes</button><h2>Sc ${e(sc)} · ${e(scSet2(sc))}</h2>${d?`<span class="hb-dday">${e(dayName(d))}</span>`:''}<button type="button" class="btn s" aria-label="Close" onclick="GroveHat.sc(null)">✕</button></div>
       <div class="hb-ptabs"><button type="button" class="${u.stab!=='script'?'on':''}" onclick="GroveHat.stab('decide')">Decide</button><button type="button" class="${u.stab==='script'?'on':''}" onclick="GroveHat.stab('script')">Script</button></div>
       <div class="hb-pbody">${u.stab==='script'?scScript(sc):`
       <div class="hb-fd"><h4>Weight</h4><div class="hb-irow">${wPips(sc,w,ed,'big')}${w?`<span class="hb-mean">${w} · ${WM[w][0]}. ${e(WM[w][1])}</span>`:''}</div></div>

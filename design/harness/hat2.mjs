@@ -79,6 +79,7 @@ export default async (page,ok,shot,errs)=>{
   await sel(pan+' #hbChK','trim');await page.check(pan+' #hbChR');await click(pan+' button:text-is("Add")');ok('second change with Needs new words',await P(o=>o.sw['7'].ch.length===2&&o.sw['7'].ch[1].rw===1));
   ok('Rewrite needed · Max shows',/Rewrite needed · Max/.test(await txt(pan)));
   await click(pan+' .hb-sgr button:text-is("Remove")',1);ok('Remove asks Sure?',/Sure\?/.test(await txt(pan)));await click(pan+' button:text-is("Sure?")');ok('removed',await P(o=>o.sw['7'].ch.length===1));
+  ok('scene header takes its strip color from the Schedule',await ev(()=>{const h=document.querySelector('.hb-pan .hb-phd');const t=document.createElement('div');t.style.background=scCell(S['7']).bg;document.body.appendChild(t);const c=getComputedStyle(t).backgroundColor;t.remove();return getComputedStyle(h).backgroundColor===c}));
   for(const r of [1,2]){await click(pan+' .hb-ptabs button:text-is("Script")');ok('Script tab shows the scene '+r,/INT\.|EXT\./.test(await txt(pan+' .hb-scp')))}
   for(const r of [1,2]){await click(pan+' .hb-ptabs button:text-is("Decide")');ok('Decide tab '+r,await has(pan+' input[aria-label="Sc 7 why it matters"]'))}
   await click(pan+' button[aria-label="Close"]');ok('✕ closes the scene',!(await has(pan)));
