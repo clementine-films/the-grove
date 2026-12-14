@@ -3109,3 +3109,36 @@ Who decides = the strongest Check with on the elements a decision touches (Their
 **Tests (cloud harness only):** new `design/harness/hat3.mjs` (its `fixture()` wakes the catches on the sample: Brief elements, a 12 hr 50 min Day 5, an uncast role, a lower cap): 1440 px 176 passed · 1024 px 177 passed · 390 px 168 passed · blank production (`BLANK=1`) 16 passed, 0 failed everywhere, no console errors, no sideways scroll; every control twice, leave / re-enter each tab and the tool, refresh on Decide, Status and the Decision Log. Still passing: `hat2.mjs` 215 · `hat2b.mjs` 15 · `hatblank.mjs` 22 · `money.mjs` 41. `hat2.mjs`, `hat2b.mjs`, `hatblank.mjs` were changed only where they open the tool (the header button now lands on The Squeeze, so they step to the Brief through the side nav).
 
 **NOT built (part 3 onward, no buttons left for them):** full decision pages (option grid by lane), shared view, Send to the director with their own link, Decision Brief, The Squeeze printed report and its Print button, Reports group in the side nav · part 4 Scenarios / tile library / Apply to tools / Ready Plans · part 5 after-wrap mode. **NEXT:** her one round of fixes on part 2, then part 3.
+
+## Dec 14 (11:30 AM – 12:50 PM) — PART 2B · AGREED WITH ARSH AFTER SHE SAW THE SQUEEZE LIVE (NOT BUILT YET)
+
+Build these BEFORE part 3. All agreed in chat; no mock round needed except where marked.
+
+**A. Catches I wrongly left out (the facts DO exist; I checked the sample's data, not the tools' fields):**
+1. **One-of-a-kind props:** a Need (or script element) with quantity 1 (`nd~.q`, element `qty`), for a scene still to shoot, whose Brief element has no Plan B → Quick fix; Trade-off when the scene's weight is 4–5.
+2. **Card / drive count:** DPR media part (`dpr~D.media`: cards used, GB, "Drives with"), On-Set Paperwork's Cards table, Post Schedule Hand-off (`post.drives`, `post.copies`). Cards used so far vs cards on the pick sheet / in Needs; drives named vs copies needed.
+3. **Media backed up:** a shot day whose DPR has cards used but "Backup checked?" not done, or a card not on every drive (`post.sd`) → loud the same night (Hard stop at wrap).
+4. **NYU "Verified" tick:** the NYU special-scenes rule set has a Verified tick + date (`GroveSpecial.chVf`, account doc `vf_school`). When not ticked, the NYU-level item says "Can't check" instead of stating the level as current. (No verified flag exists on the Schedule's Agreement checks; leave catch 7 as is.)
+5. **Decide-by from Needs dates:** where a Need has "get it by" / "pick up" (`by`, `pu`), use it as the decide-by instead of the day's crew call. No lead-time field exists on vendors (vendor terms = payment timing only).
+
+**B. Contingency floor = CALCULATED, never typed (her yes, 11:41 AM):**
+- Floor = contingency % (Budget Setup) × the part of the estimate not yet spent (Expenses ledger).
+- Ranges raise it, never lower it: for an unspent account with a High in Ranges & Risk, the floor is at least High − estimate.
+- Possible risks stay separate: Free = contingency − floor − set aside; never negative ("Nothing free to spend").
+- Reserves strip shows free / set aside / floor; "From contingency" in Cover offers only what is above the floor.
+- **It must say when it is likely out of date and why** (her ask), in amber with a link to Expenses, e.g. "Floor may be high: 3 purchases not in Expenses yet". Flag when: a shoot day has passed with no expense entered since · a Need is Ordered / Picked up / In hand with nothing in the ledger · a payment's due date has passed unpaid.
+
+**C. Check-In, reworked (her rules):**
+- Every question is self-contained (names its subject and its shoot day; no category or timing context needed), asks about a FACT (never a feeling such as "unhappy"), and its triggering answer opens a short pick-and-type row for the specifics, which becomes a Quick fix / Trade-off / Hard stop linked to the Brief element it touches. A Quick fix made from a Check-In carries the full question as its title.
+- The agreed question set for a production with NYU on, with her edits, is the Claude Doc **"The Squeeze: Check-In questions for NYU grad productions"**: https://claude.ai/artifact/9DvP6FbUEL8u1iKeUHtNpG (read it with the Docs tools; three columns: Question · what the triggering answer asks for · what it becomes). Most trigger on Yes; rows whose second column starts "On a No" trigger on No (her own questions are phrased that way). Starred rows were my assumptions; check the doc's Open Questions list for what she has ticked or changed.
+- Asked by the stages that are ON in the header (overlapping stages = both sets), two at a time, soonest consequence first. Transition sets appear when the next stage is about a week away. Shoot-day questions are asked ONLY the day after that day, with the day and location names filled in.
+- I cut every question The Grove can already answer from its own data (unsigned releases, DPR times, cards copied, rehearsal dates, unfilled Roster positions…): those belong to catches, not Check-In.
+- Replace the 19 questions now in `CHECKIN` (grove-hat.js) with the doc's set. `phs.ci` keys are question indexes today: give each question a stable id.
+
+**D. The "Stuck" item (new catch + its own inputs; agreed in principle 11:48 AM, the two questions below are still open → confirm with her or mock first):**
+- Raised by The Grove when a milestone is close and what it needs is far from done (Casting lock with roles not past round 1, Location lock with a set that has no candidate On Hold, etc.), with what it gates listed.
+- Asks what's blocking as a pick (nobody suitable yet · found but said no / went quiet · found but the director hasn't chosen · costs more than the line · not free on the days), and the leads being chased (name, who's chasing, hear back by). Decide-by = the latest hear-back; a lead past its date turns amber.
+- Options in the Brief's order: loosen a PREFERRED trait (never an Essential, never an ethical / representational trait) · change the scene · move that role's or set's scenes later · lock what's ready and carry the stuck piece with its own date · its Plan B · spend (only when the block was cost).
+- OPEN: would she keep "who's chasing which lead" up to date in a real scramble? · can a school deadline (Production Book) be split, or is it all or nothing?
+
+**E. Still open from the first part 2 list:** Risks' home (Low / High / Mitigation typed on Status vs moved into Ranges & Risk; the Chance select on Status edits the budget's value) · whether Status' milestone columns (up to 8) are too many.
