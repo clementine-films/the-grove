@@ -206,6 +206,8 @@
   const api={
     day(k){day=k;menu=false;render()},tab(k){tab=k;menu=false;render()},more(){more=!more;render()},
     info(k,v){setC(day,c=>{c[k]=String(v??'')},false)},
+    // a safety line on this day's sheet: t = reworded ('' = the Schedule's wording), x = removed (0 = put back)
+    sfx(key,f,v){setC(day,c=>{const X=Object.assign({},c.sfx||{});const o=Object.assign({},X[key]||{});if(f==='x'){if(v)o.x=1;else delete o.x}else{const t=String(v||'').trim();if(t)o.t=t;else delete o.t}if(Object.keys(o).length)X[key]=o;else delete X[key];if(Object.keys(X).length)c.sfx=X;else delete c.sfx})},
     // a set's bathroom / nearest hospital: from Locations, or typed for this day only
     locF(n,k,v){const base=String((LOCS[n]||{})[k]||'').trim();v=String(v??'').trim();setC(day,c=>{c.locO=c.locO||{};const o=c.locO[n]=Object.assign({},c.locO[n]||{});
       if(!v||v===base)delete o[k];else o[k]=v;if(!Object.keys(o).length)delete c.locO[n]})},
@@ -352,7 +354,8 @@
       <div class="cs-g" style="margin-top:10px"><label class="cs-f"><span>LIGHT NOTES</span><input class="${c.lightO?'':'calc'}" ${dis()} value="${e(c.lightO||M.lightTxt)}" onchange="GroveCall.info('lightO',this.value===${a(M.lightTxt)}?'':this.value)" aria-label="Light notes"></label></div>
       ${M.iso?'':`<div style="font-size:12px;font-weight:700;margin-top:6px">Sunrise, sunset and light fill in once the first shoot day is set in the Schedule's Calendar.</div>`}`;
     h+=`<div class="cs-sec"><h3>Notes</h3></div><div class="cs-g cs-g2">${f('SAFETY NOTE · PRINTS FIRST','safety','',{ta:1})}${f('DAY NOTE','note','',{ta:1})}</div>`;
-    try{if(window.GroveSafety){const F=GroveSafety.sheet(M.d);const L=(F.off?['Safety officer: '+F.off]:[]).concat(F.lines);if(L.length)h+=`<div class="cs-sfx" style="margin-top:8px;font-size:13px;color:#111;display:flex;flex-direction:column;gap:3px">${L.map(t=>`<div><b>⚠  ${e(t)}</b></div>`).join('')}</div>`}}catch(x){}
+    try{if(window.GroveSafety){const F=GroveSafety.sheetLines(M.d,M.c);if(F.on.length||F.off.length){const ed=canEdit();
+      h+=`<div class="cs-sfx" style="margin-top:8px;font-size:13px;color:#111;display:flex;flex-direction:column;gap:5px">${F.on.map(l=>`<div style="display:flex;gap:6px;align-items:center"><b style="flex:0 0 auto">⚠</b><input ${dis()} style="flex:1;min-width:0;font:700 13px Lato,sans-serif;border:1.5px solid ${l.ed?'#bd5103':'#c9c0b0'};padding:4px 6px;background:#fff;color:#111" aria-label="Safety line" value="${e(l.txt)}" onchange="GroveCall.sfx(${a(l.key)},'t',this.value===${a(l.orig)}?'':this.value)">${ed&&l.ed?`<button class="cs-x" title="Back to the Schedule’s wording" aria-label="Back to the Schedule’s wording" onclick="GroveCall.sfx(${a(l.key)},'t','')">↺</button>`:''}${ed?`<button class="cs-x" aria-label="Remove from this day’s sheet" onclick="GroveCall.sfx(${a(l.key)},'x',1)">✕</button>`:''}</div>`).join('')}${F.off.map(l=>`<div style="display:flex;gap:6px;align-items:center"><span style="flex:1;text-decoration:line-through">⚠  ${e(l.txt)}</span>${ed?`<button class="cs-a" style="background:none;border:0;color:#bd5103;font:900 12.5px Lato,sans-serif;cursor:pointer" onclick="GroveCall.sfx(${a(l.key)},'x',0)">Put back</button>`:''}</div>`).join('')}</div>`}}}catch(x){}
     if(window.GroveRemind){GroveRemind.css();h+=GroveRemind.dayBlock(M)}
     // places
     const opts=(ty,val)=>{const L=M.ops.filter(o=>o.type===ty);return `<select class="cs-sel" ${dis()} onchange="GroveCall.place(${a(ty)},this.value)"><option value="">None</option>${L.map(o=>`<option value="${e(o.id)}" ${o.id===val?'selected':''}>${e(o.name||'Unnamed')}</option>`).join('')}</select>`};
@@ -419,7 +422,7 @@
     const order=GP()?GP().deptOrder():[];const by={};on.forEach(x=>x.depts.forEach((dp,i)=>{(by[dp]=by[dp]||[]).push(`${x.name} · ${x.titles[i]||''}`)}));
     h+=`<div class="cs-sec"><h3>Everyone working</h3><a onclick="GroveShell.tool('people','Roster')">People</a></div>`;
     h+=on.length?`<div class="cs-depts">${order.filter(dp=>by[dp]).map(dp=>`<div class="cs-card"><h4>${e(dp)}</h4>${by[dp].map(t=>`<div>${e(t)}</div>`).join('')}</div>`).join('')}</div>`:`<div class="cs-empty">No crew yet. Add crew in People.</div>`;
-    try{if(window.GroveSafety){const have=new Set(on.flatMap(y=>y.titles.map(t=>String(t).trim().toLowerCase())));const sp=GroveSafety.specs(M.d).filter(x=>!have.has(x.title.toLowerCase()));
+    try{if(window.GroveSafety){const have=new Set(on.flatMap(y=>y.titles.map(t=>String(t).trim().toLowerCase())));const sp=GroveSafety.sheetSpecs(M.d,M.c).filter(x=>!have.has(x.title.toLowerCase()));
       if(sp.length)h+=`<div class="cs-depts" style="margin-top:10px"><div class="cs-card"><h4>SAFETY</h4>${sp.map(x=>`<div>${x.name?e(x.name)+' · ':''}${e(x.title)}${x.name?'':' · <b>Not named</b>'}</div>`).join('')}</div></div>`}}catch(er){}
     return h}
 

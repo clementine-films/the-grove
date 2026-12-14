@@ -67,8 +67,43 @@ export default async (page,ok,shot,errs)=>{
   ok('sheet: SAFETY slots on the crew list',/<td colspan="\d">SAFETY<\/td>/.test(M)&&/Stunt coordinator<\/td><td>Dana Cole/.test(M)&&/Picture car coordinator<\/td><td><\/td>/.test(M));
   const day2=await ev(()=>{const M=GroveCall.model(2);const R=GroveCall.recipients(M);return GroveSheets.sheetHTML(M,R.find(r=>r.sheet==='Master')||R[0])});
   ok('Day 2 sheet: officer is the 1st AD, no hazard lines, no SAFETY slots',/Safety officer: [^<]*1st AD/.test(day2)&&!/Stunt coordinator/.test(day2)&&!/>SAFETY</.test(day2));
-  ok('Days tab shows the lines under the safety note',await ev(()=>{GroveCall.go&&0;const x=document.querySelector('.cs-sfx');return !!x&&/Safety officer/.test(x.textContent)}));
+  ok('Days tab shows the lines under the safety note',await ev(()=>{GroveCall.go&&0;const x=document.querySelector('.cs-sfx');return !!x&&[...x.querySelectorAll('input')].some(i=>/Safety officer/.test(i.value))}));
   await shot('s03-call-days');
+  // ---- per-day overrides on the Days tab (Day 1)
+  await ev(()=>{GroveCall.day(1);GroveCall.tab('Day')});await w(1500);
+  const mh=()=>ev(()=>{const M=GroveCall.model(1);const R=GroveCall.recipients(M);return GroveSheets.sheetHTML(M,R.find(r=>r.sheet==='Master')||R[0])});
+  const ln=n=>`.cs-sfx input >> nth=${n}`;
+  ok('Days tab: each safety line editable, with ✕',await ev(()=>document.querySelectorAll('.cs-sfx input').length>=3&&document.querySelectorAll('.cs-sfx button[aria-label="Remove from this day’s sheet"]').length>=3));
+  await page.fill(ln(1),'Sc 13 · Stunt fall onto pads · Dana Cole on set');await page.press(ln(1),'Tab');await w(900);
+  ok('reworded line prints on Day 1',/Stunt fall onto pads · Dana Cole on set/.test(await mh()));
+  await page.fill(ln(1),'Sc 13 · Stunt fall onto pads, 2 takes · Dana Cole on set');await page.press(ln(1),'Tab');await w(900);
+  ok('reworded again',/2 takes · Dana Cole/.test(await mh()));
+  await click('.cs-sfx button[aria-label="Back to the Schedule’s wording"]');ok('↺ back to the Schedule’s wording',/Stunts, fights &amp; falls · Stunt coordinator: Dana Cole on set/.test(await mh())&&await ev(()=>!(GroveCall.model(1).c.sfx)));
+  const sc0=await ev(()=>BOARD[1].find(r=>r.t==='STRIP').sc);
+  await click('.cs-sfx button[aria-label="Remove from this day’s sheet"] >> nth=1');
+  let M1=await mh();ok('✕ removes the stunts line from Day 1’s sheet',!/Stunts, fights &amp; falls/.test(M1));
+  ok('…and its specialist slot',!/Stunt coordinator<\/td>/.test(M1));
+  ok('removed line shows struck with Put back',await ev(()=>/Put back/.test(document.querySelector('.cs-sfx').textContent)));
+  await click('.cs-sfx button:text-is("Put back")');ok('Put back',/Stunts, fights &amp; falls/.test(await mh()));
+  await click('.cs-sfx button[aria-label="Remove from this day’s sheet"] >> nth=0');ok('remove the officer line',!/Safety officer:/.test(await mh()));
+  ok('the Schedule still has the hazard (day override only)',await ev(s=>(S[s].hz||[]).includes('stunts'),sc0));
+  ok('Day 2 sheet still has its officer',await ev(()=>{const M=GroveCall.model(2);const R=GroveCall.recipients(M);return /Safety officer:/.test(GroveSheets.sheetHTML(M,R.find(r=>r.sheet==='Master')||R[0]))}));
+  await ev(()=>GroveShell.tool('budget'));await w(1500);await ev(()=>GroveShell.tool('call','Days'));await w(2000);await ev(()=>{GroveCall.day(1);GroveCall.tab('Day')});await w(1200);
+  await click('.cs-sfx button:text-is("Put back")');ok('Put back works after leaving',/Safety officer:/.test(await mh()));
+  await click('.cs-sfx button[aria-label="Remove from this day’s sheet"] >> nth=0');await w(2500);await reload();await ev(()=>GroveShell.tool('call','Days'));await w(2500);await ev(()=>{GroveCall.day(1);GroveCall.tab('Day')});await w(1200);
+  ok('refresh: removal kept',!/Safety officer:/.test(await mh()));
+  await click('.cs-sfx button:text-is("Put back")');ok('Put back after refresh',/Safety officer:/.test(await mh()));
+  await shot('s03b-days-edit');
+  // ---- Sheet Layout checkbox
+  const lay=()=>ev(()=>GroveSheets.lay().safe);
+  await ev(()=>GroveShell.tool('call','Sheet Layout'));await w(2000);
+  const box='label:has-text("Reminders: the safety officer") input';
+  const clickBox=async()=>{if(phone){await page.locator(box).first().dispatchEvent('click');await w(700)}else await click(box)};
+  ok('Sheet Layout: safety checkbox, on by default',await page.locator(box).first().isChecked());
+  await clickBox();ok('off → no safety lines on the sheet',(await lay())===false&&!/Safety officer:|Stunts, fights/.test(await mh()));
+  ok('typed safety note / crew slots unaffected (slots stay)',/Picture car coordinator<\/td>/.test(await mh()));
+  await clickBox();ok('on again → back',(await lay())===true&&/Safety officer:/.test(await mh()));
+  await clickBox();await clickBox();ok('toggled twice more, on',/Safety officer:/.test(await mh()));
   // sheet preview image
   await ev(async()=>{const p=await GroveSheets.pagesFor(1,['_master']);const b=document.createElement('div');b.id='tstPrev';b.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto';const x=p[0];if(typeof x==='string')b.innerHTML=x;else if(x&&x.nodeType)b.appendChild(x);document.body.appendChild(b)});await w(800);
   await shot('s04-sheet');

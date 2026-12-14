@@ -51,8 +51,8 @@
     if(rc.sheet==='Cast')return A.includes('cast')||A.includes('p:'+rc.id)||(x.ck!=null&&A.includes('c:'+x.ck))||(x.role!=null&&A.includes('r:'+x.role));
     return A.includes('crew')||A.includes('p:'+rc.id)||(x.depts||[]).some(d=>A.includes('d:'+d))||(x.titles||[]).some(t=>A.includes('t:'+t))}
   // what prints on one person's sheet that day, in order (safety note first)
-  function forSheet(M,rc){const out=[];if(String(M.c.safety||'').trim())out.push({id:'safety',txt:M.c.safety.trim(),safety:true});
-    try{if(window.GroveSafety){const F=GroveSafety.sheet(M.d);if(F.off)out.push({id:'safety:off',txt:'Safety officer: '+F.off,safety:true});F.lines.forEach((t,i)=>out.push({id:'safety:hz'+i,txt:t,safety:true}))}}catch(x){}
+  function forSheet(M,rc,o){const out=[];if(String(M.c.safety||'').trim())out.push({id:'safety',txt:M.c.safety.trim(),safety:true});
+    try{if(window.GroveSafety&&!(o&&o.noSafe))GroveSafety.sheetLines(M.d,M.c).on.forEach(l=>out.push({id:'safety:'+l.key,txt:l.txt,safety:true}))}catch(x){}
     recs().forEach(r=>{if(String(r.txt||'').trim()&&onDay(r,M)&&forPerson(r,rc))out.push({id:r.id,txt:r.txt.trim(),cat:r.cat})});return out}
   // lines kept when a sheet is sent (so a changed reminder shows under Changed since sent)
   function lines(M,rc){const o={'_R':'1'};forSheet(M,rc).forEach(x=>{if(!x.safety)o['R:'+x.id]=x.txt});return o}

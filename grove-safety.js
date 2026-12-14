@@ -85,5 +85,13 @@
 
   // the call sheet: the officer first, then one line per hazard (prints with the safety note)
   function sheet(d){const o=officer(d);return {off:o?`${o.name}${o.title?' · '+o.title:''}`:'',lines:lines(d),specs:specs(d)}}
-  window.GroveSafety={HZ,flags,dayHaz,specs,lines,load,officer,sheet};
+  // one day's sheet lines with that day's call-sheet overrides (c = the Call Sheets day record, c.sfx {key:{x:1}|{t}}).
+  // key 'off' = the safety officer, '<sc>|<hazard>' = a hazard line. Removing or rewording touches only that day's sheet.
+  function sheetLines(d,c){const X=(c&&c.sfx)||{};const o=officer(d);const L=[];
+    if(o)L.push({key:'off',orig:`Safety officer: ${o.name}${o.title?' · '+o.title:''}`});
+    for(const x of dayHaz(d))L.push({key:x.sc+'|'+x.k,orig:`Sc ${x.sc} · ${x.lab}${x.lv?` (${x.lv})`:''}${x.spec?` · ${x.spec}${x.who?': '+x.who:''} on set`:''}`,spec:x.spec});
+    const on=[],off=[];for(const l of L){const v=X[l.key]||{};const t=String(v.t||'').trim();const r=Object.assign({},l,{txt:t||l.orig,ed:!!t});(v.x?off:on).push(r)}return {on,off}}
+  // specialist slots for a day's sheet: a slot drops when every hazard line needing it was removed from that day's sheet
+  function sheetSpecs(d,c){const S2=sheetLines(d,c);const keep=new Set(S2.on.map(l=>l.spec).filter(Boolean));const gone=new Set(S2.off.map(l=>l.spec).filter(Boolean));return specs(d).filter(x=>keep.has(x.title)||!gone.has(x.title))}
+  window.GroveSafety={HZ,flags,dayHaz,specs,lines,load,officer,sheet,sheetLines,sheetSpecs};
 })();
