@@ -120,7 +120,7 @@
         f('pf','Remote location: nearest police and fire departments','area',()=>{const R=locked().filter(n=>L(n).fire||L(n).police).map(n=>`${n}: ${[L(n).police?'Police · '+L(n).police:'',L(n).fire?'Fire · '+L(n).fire:''].filter(Boolean).join(' · ')}`);return R.length?R.join('\n'):undefined},'Locations')]},
       {id:'hold',h:'Holding areas and bathrooms',rows:[f('hb','Holding and bathrooms, each location','rows',()=>{const R=locked().map(n=>[n,[L(n).holding?'Holding: '+L(n).holding:'',L(n).bath?'Bathroom: '+L(n).bath:''].filter(Boolean).join(' · '),'']);return R.some(r=>r[1])?R:undefined},'Locations',{cols:['Location','Holding & bathroom','Miles · hours']})]},
       {id:'gen',h:'General cast & crew safety information',rows:[f('gc','Confirm','ticks',null,'',{opts:['I will make Campus Safety, Grad Film Reporting, Wellness Exchange, Title IX, Bias Response and Protection of Minors available to all NYU student participants']}),f('gs','Summary and link','area',null,'',{std:'gs'})]},
-      {id:'sig',h:'Signatures',rows:[f('ds','Director signature','sig',null,'',{role:'Director'}),f('dp','Director name (print)','txt',()=>nm(D),'People'),f('dd','Date','date',null,''),f('ps','Producer signature','sig',null,'',{role:'Producer'}),f('pp','Producer name (print)','txt',()=>P.map(nm).join(', '),'People'),f('pd2','Date','date',null,'')]}]}}
+      {id:'sig',h:'Signatures',rows:[f('ds','Director signature','sig',null,'',{role:'Director'}),f('dp','Director name (print)','txt',()=>nm(D),'People'),f('dd','Date','date',null,'',{fact:1}),f('ps','Producer signature','sig',null,'',{role:'Producer'}),f('pp','Producer name (print)','txt',()=>P.map(nm).join(', '),'People'),f('pd2','Date','date',null,'',{fact:1})]}]}}
 
   // NYU's Include lists (Fire and MPV/Cars first; the rest below).
   const INC={fire:[['What?',['Relevant script pages or scene numbers','The type of fire, flame or pyrotechnic effect','Practical or simulated (e.g. VFX)','Interactions between performers and the fire source']],
@@ -158,17 +158,29 @@
             const W=(S[sc]||{}).hzw||{},X=(S[sc]||{}).hzx||{};for(const x of SP().items(sc).filter(i=>i.cat===cat&&i.spec&&!X[i.k]))out.push(`${x.spec}: ${W[x.k]||'not named yet'} (Specialists, Sc ${sc})`)}
           return lines([...new Set(out)])},'People · Schedule')]},
       {id:'b4',h:'4 · How?',box:3,rows:[f('a4','Response','area',null,'',{sub:'Always yours. The Grove never writes how something is done safely.'})]}]}}
-  function spaDef(){const D=dir(),P=prods();const ini=['Script','Schedule','Budget','Cast & Crew','Location','Equipment, Props & Transportation','Other','Review','Document Retention','Accidents & Claims'];
+  function spaDef(){const D=dir(),P=prods();
     return {id:'spa',title:'Student Project Agreement',folder:'F1',secs:[
       {id:'hd',h:'Header',rows:[f('dn','Director name (print)','txt',()=>nm(D),'People'),f('pn','Producer name (print)','txt',()=>P.map(nm).join(', '),'People'),f('tt','Project title','txt',title,'Settings'),f('cs','Course / semester / year','txt',sem,'Settings'),
         f('di','Directing instructor','txt',()=>nyuS('nyuDir'),'Settings'),f('wi','Writing instructor','txt',()=>nyuS('nyuWri'),'Settings'),f('pa','Production Advisor','txt',PAn,'Settings')]},
-      {id:'ini',h:'Director initials (10 sections)',rows:ini.map((l,i)=>f('i'+i,l,'ini',null,'',{role:'Director'}))},
-      {id:'sig',h:'Signatures',rows:[f('ds','Director signature','sig',null,'',{role:'Director'}),f('dd','Date','date',null,''),f('ps','Producer signature','sig',null,'',{role:'Producer'}),f('pd','Date','date',null,'')]}]}}
+      {id:'ini',h:'Director initials',rows:[f('in','Initials on all ten “I will comply” lines','ini',null,'',{role:'Director'})]},
+      {id:'sig',h:'Signatures',rows:[f('ds','Director signature','sig',null,'',{role:'Director'}),f('dd','Date','date',null,'',{fact:1}),f('ps','Producer signature','sig',null,'',{role:'Producer'}),f('pd','Date','date',null,'',{fact:1})]}]}}
+  // "Dale H. · (845) 555-0141 · dale@x.com" -> name, phone, email
+  function ownerC(c){c=String(c||'');const em=(c.match(/[^\s·,;]+@[^\s·,;]+\.[a-z]{2,}/i)||[])[0];const p=(c.match(/\+?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}/)||[])[0];
+    const n=c.split(/[·,;|]/).map(x=>x.trim()).find(x=>x&&x!==em&&x!==p&&!/@|\d{3}.*\d{4}/.test(x));return {n:n||undefined,p:p||undefined,em:em||undefined}}
+  const locDays=n=>Object.keys(typeof BOARD!=='undefined'?BOARD:{}).filter(d=>DAYS[d]&&DAYS[d].iso&&(BOARD[d]||[]).some(r=>r.t==='STRIP'&&S[r.sc]&&S[r.sc].loc===n)).map(d=>DAYS[d].iso).sort();
+  function laDef(key){const n=key.slice(3);const l=L(n);const D=dir();const scs=Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
+    return {id:key,title:'NYU Location Agreement · '+n,folder:'F3',secs:[
+      {id:'pr',h:'Production',rows:[f('dt','Date of the agreement','date',null,'',{fact:1}),f('dn','Director’s name','txt',()=>nm(D),'People'),f('da','Director’s address','txt',()=>ct(D).address,'People'),f('dtl','Director’s phone','txt',()=>ct(D).cell,'People'),f('tt','Name of the film','txt',title,'Settings')]},
+      {id:'lc',h:'Location and term',rows:[f('ad','Location address','txt',()=>l.address,'Locations'),f('lu','Location to be used','txt',()=>{const st=[...new Set(scs.map(k=>S[k].set).filter(Boolean))];return n+(st.length?': '+st.join(', '):'')},'Locations · Script'),
+        f('on','Dates of use','txt',()=>{const d=locDays(n);return d.length?d.map(long).join(', '):undefined},'Schedule'),f('ln','Approximate length of use','txt',()=>{const d=locDays(n);return d.length?`${d.length} shoot day${d.length>1?'s':''}`:undefined},'Schedule'),
+        f('ex','Principal photography ends','date',lastD,'Schedule'),f('fee','Fee ($)','txt',null,'',{fact:1})]},
+      {id:'ow',h:'Owner',rows:[f('own','Owner’s name','txt',()=>ownerC(l.contact).n,'Locations'),f('otl','Owner’s phone','txt',()=>ownerC(l.contact).p,'Locations')]},
+      {id:'sg',h:'Signature',rows:[f('dsg','Director’s signature','sig',null,'',{role:'Director'})]}]}}
   function crDef(key){const n=key.slice(3);const l=L(n);const D=dir();const scs=Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
     return {id:key,title:'Location Condition Report · '+n,folder:'F3',secs:[
       {id:'pj',h:'Project information',rows:[f('sn','Student name','txt',()=>nm(D),'People'),f('id','NYU ID#','txt',null,'',{std:'nyuid'}),f('em','Email','txt',()=>ct(D).email,'People'),f('ph','Phone','txt',()=>ct(D).cell,'People'),f('dp','Department / school','txt',null,'',{std:'dept'}),
         f('tt','Project title','txt',title,'Settings'),f('dt','Start & end dates','txt',()=>firstD()?`${long(firstD())} – ${long(lastD())}`:undefined,'Schedule'),f('in','Instructor','txt',()=>nyuS('nyuDir'),'Settings'),f('pa','Production Advisor','txt',PAn,'Settings')]},
-      {id:'lc',h:'Location',rows:[f('ln','Location name in the script','txt',()=>[...new Set(scs.map(k=>S[k].set).filter(Boolean))].join(', ')||undefined,'Script'),f('ad','Address','txt',()=>l.address,'Locations'),f('ow','Owner contact name / email','txt',()=>l.contact,'Locations')]},
+      {id:'lc',h:'Location',rows:[f('ln','Location name in the script','txt',()=>[...new Set(scs.map(k=>S[k].set).filter(Boolean))].join(', ')||undefined,'Script'),f('ad','Address','txt',()=>l.address,'Locations'),f('ow','Owner / location contact name','txt',()=>ownerC(l.contact).n,'Locations'),f('oe','Owner / location contact email','txt',()=>ownerC(l.contact).em,'Locations')]},
       {id:'cd',h:'Condition',rows:[f('wt','Normal wear and tear present?','yn',null,'',{opts:['YES','NO']}),f('pe','Pre-existing damage: when, where, description','area',null,'',{sub:'Two or more photos of each, in the Book.'}),f('dd','Damage during production and claim steps','area',null,'')]}]}}
   function marshDef(key){const isLoc=key.startsWith('mloc:');const n=key.slice(5);const l=isLoc?L(n):{};const D=dir();const cert=(RS&&RS.certs||[]).find(c=>c.n.toLowerCase()===n.toLowerCase());
     // only the fields NYU highlights on the Marsh form (her screenshot, Dec 13 10:58 PM); the rest stay blank
@@ -188,7 +200,11 @@
   function taskDef(){return {id:'task',title:'Production Task List (NYU workbook)',folder:'F1',xlsx:1,secs:[
       {id:'hd',h:'Header',rows:[f('dn','Director name','txt',()=>nm(dir()),'People'),f('dp','Director phone','txt',()=>ct(dir()).cell,'People'),f('de','Director email','txt',()=>ct(dir()).email,'People'),f('tt','Title','txt',title,'Settings'),f('cs','Course / year','txt',sem,'Settings'),f('pa','Advisor','txt',PAn,'Settings'),
         f('ir','Initial book review due','date',()=>SP()?SP().reviewDue():'','Production Book'),f('co','Equipment checkout','date',()=>SP()?SP().checkout():'','Settings'),f('ff','First filming date','date',firstD,'Schedule'),f('rt','Equipment return','date',()=>SP()?SP().retDate():'','Settings')]}]}}
-  function def(key){if(!key)return null;if(key==='sp')return spDef();if(key==='spa')return spaDef();if(key==='task')return taskDef();if(key.startsWith('ssf:'))return ssfDef(key);if(key.startsWith('cr:'))return crDef(key);if(key.startsWith('mloc:')||key.startsWith('mven:'))return marshDef(key);if(key.startsWith('csi:'))return csiDef(key);return null}
+  // the four NYU documents The Grove fills into NYU's own files (Dec 13 rethink): only the facts it knows show in the app
+  const FILLK=k=>k==='sp'||k==='spa'||/^(cr|la):/.test(k||'');
+  const keepFact=fl=>!!(fl.pre||fl.std||fl.red||fl.t==='sig'||fl.t==='ini'||fl.fact);
+  function def(key){const F=def0(key);if(F&&FILLK(key)){F.fill=1;F.secs=F.secs.map(s=>Object.assign({},s,{rows:s.rows.filter(keepFact)})).filter(s=>s.rows.length)}return F}
+  function def0(key){if(!key)return null;if(key==='sp')return spDef();if(key.startsWith('la:'))return laDef(key);if(key==='spa')return spaDef();if(key==='task')return taskDef();if(key.startsWith('ssf:'))return ssfDef(key);if(key.startsWith('cr:'))return crDef(key);if(key.startsWith('mloc:')||key.startsWith('mven:'))return marshDef(key);if(key.startsWith('csi:'))return csiDef(key);return null}
 
   // ---------- answers
   const rk=k=>'nyf~'+k.replace(/[^a-z0-9:]+/gi,'_').slice(0,140);
@@ -231,6 +247,8 @@
 .nf-box textarea{width:100%;box-sizing:border-box;font:13px Lato,sans-serif;border:1.5px solid #c9c0b0;padding:6px;color:#111;min-height:110px}
 .nf-pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.nf-pl .card{border:1.5px solid #111;background:#fff;padding:12px 14px}.nf-pl .card h3{margin:0 0 8px;font:600 19px 'EB Garamond',serif}
 .nf-pl .r{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px;font-size:12.5px;margin-top:6px}
+.nf-fills{grid-column:1/-1;border:1.5px solid #111;background:#fff;margin:2px 0 4px}.nf-fills>summary{cursor:pointer;padding:7px 12px;font:900 12px Lato,sans-serif;color:#111}.nf-fills[open]>summary{border-bottom:1.5px solid #111}
+.nf-fh{background:#111;color:#fff;font:900 10px Lato,sans-serif;letter-spacing:.7px;text-transform:uppercase;padding:5px 12px}.nf-fills .nf-fr{padding:8px 12px}
 @media (max-width:700px){.nf-wrap{grid-template-columns:minmax(0,1fr)}.nf-list{border-right:0;border-bottom:1.5px solid #e5dccd;padding:0 0 8px}.nf-fr{grid-template-columns:minmax(0,1fr)}.nf-box{grid-template-columns:minmax(0,1fr)}.nf-tt{display:block;overflow-x:auto}}`;
   function ensure(){if(document.getElementById('nfCss'))return;const s=document.createElement('style');s.id='nfCss';s.textContent=css;document.head.appendChild(s)}
   const TAG={g:'',n:'Needs you',s:'★ Standard answer',y:'Yours',e:'✎ Edited',sig:'Sign'};
@@ -262,7 +280,7 @@
       <div>${tagH(x,fl)}${x.k==='e'&&has(x.pre)&&!x.chg&&ed?`<button class="nf-lk" onclick="GroveNYUF.back('${e(K)}','${fl.id}')">Back to ${e(fl.src||'the tool')}</button>`:''}${fl.std&&x.k!=='s'&&has(x.v)&&ed?`<button class="nf-lk" onclick="GroveNYUF.std('${e(K)}','${fl.id}')">★ Save as standard answer</button>`:''}</div>
       ${x.chg?`<div class="nf-chg">Changed in ${e(fl.src)}: “${e(show(x.pre))}”. Yours: “${e(show(x.v))}”.<button class="ssp-b" onclick="GroveNYUF.useNew('${e(K)}','${fl.id}')">Use new</button><button class="ssp-b" onclick="GroveNYUF.keep('${e(K)}','${fl.id}')">Keep mine</button></div>`:''}</div>`}
   // every form this production needs, by folder (the left list)
-  function formList(){if(!SP())return [];return SP().bookRows().filter(r=>r.on&&r.form).map(r=>({k:r.form,f:r.f,t:r.form==='sp'?'Safety Plan':r.doc.replace(/ \(.*\)$/,'')}))}
+  function formList(){if(!SP())return [];return SP().bookRows().filter(r=>r.on&&r.form&&!FILLK(r.form)).map(r=>({k:r.form,f:r.f,t:r.form==='sp'?'Safety Plan':r.doc.replace(/ \(.*\)$/,'')}))}
   function rowOf(k){const b=k&&k.startsWith('ssf:')?k.split(':').slice(0,2).join(':'):k;return SP()?SP().bookRows().find(r=>r.form===b):null}
   function html(){ensure();loadRS();const F=def(cur);if(!F){cur=null;return SP()?SP().html():''}const o=A(cur);const ed=canEd();const c=count(cur);const r=rowOf(cur);
     const FL=formList();let side='';let lf='';for(const x of FL){if(x.f!==lf){lf=x.f;side+=`<div class="fh">Folder ${x.f.slice(1)}</div>`}const n=count(x.k);side+=`<a class="${x.k===cur?'on':''}" onclick="GroveNYUF.open(${q(x.k)})">${e(x.t)}<small>${n.a}/${n.n}</small></a>`}
@@ -409,9 +427,224 @@
     const out=Z.filter(z=>z.name!=='xl/calcChain.xml');if(out.length!==Z.length){const ctf=out.find(z=>z.name==='[Content_Types].xml');if(ctf)ctf.data=te.encode(td.decode(ctf.data).replace(/<Override[^>]*calcChain[^>]*\/>/,''));const wr=out.find(z=>z.name==='xl/_rels/workbook.xml.rels');if(wr)wr.data=te.encode(td.decode(wr.data).replace(/<Relationship[^>]*calcChain[^>]*\/>/,''))}
     return {blob:zipStore(out.map(z=>({name:z.name,data:z.data})),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),n:wrote}}
 
+  // ---------- NYU's OWN documents, filled (Dec 13, 11:08–11:25 PM rethink). The Grove is the filler, not the form:
+  // Safety Plan + Condition Report = her uploaded NYU Word files, answers written where NYU leaves room; Project Agreement =
+  // NYU's PDF with fillable fields laid over its own blanks; Location Agreement = a PDF made from NYU's Word text, the
+  // production's blanks filled and the owner's part left as fillable fields. Anything The Grove doesn't know stays blank.
+  const BLK={sp:'sp_word',spa:'spa_pdf',cr:'cr_word',la:'la_word'};
+  const blkOf=k=>BLK[String(k).startsWith('cr:')?'cr':String(k).startsWith('la:')?'la':k];
+  const dec=u=>new TextDecoder().decode(u);
+  const unent=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+  const ptxt=p=>unent((p.match(/<w:t[^>]*>[^<]*<\/w:t>|<w:tab\/>/g)||[]).map(t=>t==='<w:tab/>'?'\t':t.replace(/<[^>]+>/g,'')).join(''));
+  const vOf=(k,F)=>{const o=A(k);const R=F.secs.flatMap(s=>s.rows);return id=>{const fl=R.find(x=>x.id===id);return fl?val(fl,o).v:undefined}};
+  const sv=v=>v==null?'':Array.isArray(v)?v.filter(x=>typeof x==='string').join(', '):typeof v==='object'?'':String(v);
+  const dLong=v=>v&&D0(v)?long(v):sv(v);
+  const sigImg=v=>v&&v.img&&/^data:image\/png/.test(v.img)?v.img:'';
+  const ini=v=>v&&typeof v==='object'?String(v.t||''):String(v||'');
+  // PNG size from its header (signatures are PNG data URLs)
+  function pngWH(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);return {w:dv.getUint32(16),h:dv.getUint32(20)}}
+  const b64u=d=>GroveForms.fromB64(d);
+
+  // A small Word editor over NYU's paragraphs. Every write keeps the paragraph's own properties (NYU's spacing, section breaks).
+  async function wordFill(bytes,fn){const Z=await unzipAll(bytes);const z=Z.find(f=>f.name==='word/document.xml');if(!z)throw new Error('docx');let xml=dec(z.data);
+    const P=[];xml.replace(/<w:p[ >][\s\S]*?<\/w:p>/g,(m,i)=>{P.push({i,m,t:ptxt(m)});return m});
+    const rep=new Map();const cur=j=>rep.has(j)?rep.get(j):P[j].m;const set=(j,m)=>rep.set(j,m);
+    const isEmpty=j=>P[j]&&!P[j].t.trim()&&!/<w:drawing|<w:pict/.test(P[j].m);
+    const rPr=o=>`<w:rPr>${o&&o.font?`<w:rFonts w:ascii="${o.font}" w:hAnsi="${o.font}" w:eastAsia="${o.font}" w:cs="${o.font}"/>`:''}${o&&o.u?'<w:u w:val="single"/>':''}${o&&o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr>`;
+    const run=(t,o)=>`<w:r>${rPr(o)}${String(t).split('\n').map((l,i)=>(i?'<w:br/>':'')+`<w:t xml:space="preserve">${xe(l)}</w:t>`).join('')}</w:r>`;
+    let nImg=0;const imgs=[];
+    const W={P,
+      find(re,from,to){for(let j=(from||0);j<(to==null?P.length:Math.min(to,P.length));j++)if(re.test(P[j].t))return j;return -1},
+      // the first empty paragraph after j (NYU's answer space), skipping notes
+      emptyAfter(j,lim){for(let k=j+1;k<Math.min(P.length,j+1+(lim||8));k++){if(rep.has(k))continue;if(isEmpty(k))return k}return -1},
+      // NYU's answer boxes are drawn shapes: inline in their own paragraph, or anchored under the prompt. The answer goes
+      // INTO the box: the drawn box becomes a bordered paragraph of the same height holding the answer.
+      boxNear(j){for(let k=j;k<Math.min(P.length,j+6);k++){const m=cur(k);if(k>j&&P[k].t.trim()&&!/^\*?\s*Note/i.test(P[k].t.trim()))return null;
+          const ac=(m.match(/<mc:AlternateContent>[\s\S]*?<\/mc:AlternateContent>/g)||[]).find(x=>{const e=x.match(/<wp:extent cx="(\d+)" cy="(\d+)"/);return e&&+e[1]>4000000&&+e[2]>300000});
+          if(ac){const cy=+ac.match(/<wp:extent cx="\d+" cy="(\d+)"/)[1];return {k,ac,cy,inline:/<wp:inline/.test(ac)}}}return null},
+      box(bx,text){const pt=bx.cy/12700;const lines=Math.max(2,Math.round(pt/13.5));const tw=Math.round(bx.cy/635);const B=x=>`<w:${x} w:val="single" w:sz="8" w:space="0" w:color="000000"/>`;
+        const para=`<w:tbl><w:tblPr><w:tblW w:w="10200" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right'].map(B).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="10200"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="${tw}" w:hRule="atLeast"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="10200" w:type="dxa"/></w:tcPr>${String(text).split('\n').map(l=>`<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/></w:pPr>${run(l,{sz:22})}</w:p>`).join('')}</w:tc></w:tr></w:tbl>`;
+        const m=cur(bx.k).replace(bx.ac,'');
+        if(bx.inline&&!P[bx.k].t.trim()&&!/<w:sectPr/.test(m)){set(bx.k,para);return bx.k}
+        // anchored: drop the drawing, the box goes in the first empty paragraph after it; empties it covered go away
+        set(bx.k,m);let first=-1,gone=0;for(let k=bx.k+1;k<Math.min(P.length,bx.k+14);k++){if(rep.has(k)||!isEmpty(k)||/<w:sectPr/.test(P[k].m))break;if(first<0){first=k;set(k,para);continue}if(gone<lines-1){set(k,'');gone++}else break}
+        if(first<0)set(bx.k,m.replace(/<\/w:p>$/,'</w:p>'+para));return first},
+      under(re,text,from){if(!text)return -1;const j=W.find(re,from);if(j<0)return -1;const bx=W.boxNear(j);if(bx)return W.box(bx,text);
+        let k=-1;for(let q=j+1;q<Math.min(P.length,j+9);q++){if(rep.has(q))continue;if(isEmpty(q)&&!/<w:sectPr/.test(P[q].m)){k=q;break}}
+        if(k<0){set(j,cur(j).replace(/<\/w:p>$/,run('\n'+text,{sz:22})+'</w:p>'));return j}
+        set(k,cur(k).replace(/<\/w:p>$/,run(text,{sz:22})+'</w:p>'));return k},
+      // "Label: <tab>" lines: the answer goes on NYU's underlined tab
+      tab(re,text,from){const j=W.find(re,from);if(j<0||!text)return j;const m=cur(j);const ti=m.lastIndexOf('<w:tab/>');if(ti<0){set(j,m.replace(/<\/w:p>$/,run(' '+text,{u:1})+'</w:p>'));return j}
+        const rs=Math.max(m.lastIndexOf('<w:r>',ti),m.lastIndexOf('<w:r ',ti));set(j,rs<0?m.replace(/<\/w:p>$/,run(' '+text,{u:1})+'</w:p>'):m.slice(0,rs)+run(text,{u:1})+m.slice(rs));return j},
+      // a table label's answer cell (the next paragraph, in the next cell)
+      cell(re,text){const j=W.find(re);if(j<0||!text||!P[j+1])return j;const between=xml.slice(P[j].i,P[j+1].i);if(!/<\/w:tc>/.test(between)||P[j+1].t.trim())return j;set(j+1,cur(j+1).replace(/<\/w:p>$/,run(text)+'</w:p>'));return j},
+      // "Label: ______": the underscores become the answer
+      line(re,text,from){const j=W.find(re,from);if(j<0||!text)return j;let done=false;set(j,cur(j).replace(/(<w:t[^>]*>)([^<]*?)(_{3,})([^<]*<\/w:t>)/,(m,a,b,u,c)=>{done=true;return a.replace(/<w:t>/,'<w:t xml:space="preserve">')+b+xe(text)+' '+c}));
+        if(!done)set(j,cur(j).replace(/<\/w:p>$/,run(' '+text)+'</w:p>'));return j},
+      // tick NYU's box: a picture box becomes ☒, a box bullet becomes a ☒ in front of the text
+      tick(j){if(j<0)return;let m=cur(j);const X=`<w:t xml:space="preserve">☒</w:t>`;
+        if(/<w:drawing>[\s\S]*?<\/w:drawing>/.test(m)){m=m.replace(/<w:r>(<w:rPr\/>|<w:rPr>[\s\S]*?<\/w:rPr>)?<w:drawing>[\s\S]*?<\/w:drawing><\/w:r>/,run('☒',{font:'Segoe UI Symbol',sz:22}));set(j,m);return}
+        if(/<w:numPr>/.test(m)){m=m.replace(/<w:numPr>[\s\S]*?<\/w:numPr>/,'');m=m.replace(/(<\/w:pPr>)/,'$1'+run('☒',{font:'Segoe UI Symbol',sz:24})+'<w:r><w:tab/></w:r>');set(j,m);return}
+        m=m.replace(/(<\/w:pPr>|<w:p>|<w:p [^>]*>)/,'$1'+run('☒ ',{font:'Segoe UI Symbol'}));set(j,m)},
+      // mark a choice: ticks the box of the first paragraph under `from` whose text matches
+      choose(from,re,lim){const j=W.find(re,from,from+(lim||8));W.tick(j);return j},
+      // a signature picture after the label (before NYU's underlined tab)
+      sig(re,img,from){const j=W.find(re,from);if(j<0||!img)return j;const u=b64u(img);const {w,h}=pngWH(u);nImg++;const H=Math.round(0.42*914400),Wd=Math.round(H*w/h);const id='rIdGroveSig'+nImg;imgs.push({id,name:`grove-sig-${nImg}.png`,u});
+        const dr=`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${Wd}" cy="${H}"/><wp:docPr id="${9100+nImg}" name="Signature ${nImg}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${9100+nImg}" name="Signature ${nImg}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Wd}" cy="${H}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+        const m=cur(j);const ti=m.lastIndexOf('<w:tab/>');const rs=ti<0?-1:Math.max(m.lastIndexOf('<w:r>',ti),m.lastIndexOf('<w:r ',ti));set(j,rs<0?m.replace(/<\/w:p>$/,dr+'</w:p>'):m.slice(0,rs)+dr+m.slice(rs));return j}};
+    fn(W);
+    const ks=[...rep.keys()].sort((a,b)=>b-a);for(const k of ks)xml=xml.slice(0,P[k].i)+rep.get(k)+xml.slice(P[k].i+P[k].m.length);
+    if(imgs.length){if(!/xmlns:wp=/.test(xml.slice(0,2000)))xml=xml.replace(/<w:document /,'<w:document xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ');
+      const rf=Z.find(f=>f.name==='word/_rels/document.xml.rels');let rels=dec(rf.data);for(const im of imgs){rels=rels.replace('</Relationships>',`<Relationship Id="${im.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${im.name}"/></Relationships>`);Z.push({name:'word/media/'+im.name,data:im.u})}
+      rf.data=new TextEncoder().encode(rels);const ctf=Z.find(f=>f.name==='[Content_Types].xml');let ctx=dec(ctf.data);if(!/Extension="png"/i.test(ctx))ctx=ctx.replace(/<Types[^>]*>/,m=>m+'<Default Extension="png" ContentType="image/png"/>');ctf.data=new TextEncoder().encode(ctx)}
+    z.data=new TextEncoder().encode(xml);return zipStore(Z.map(f=>({name:f.name,data:f.data})),'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
+
+  // Safety Plan: NYU's Word file (rev. Aug 2026), every answer where NYU leaves room for it
+  async function spDocx(){const bl=await blank('sp_word');if(!bl)return null;const F=def0('sp');const v=vOf('sp',F);
+    return wordFill(bl,W=>{
+      W.tab(/^Director Name \(Print\)/i,sv(v('dir')));W.tab(/^Producer Name \(Print\)/i,sv(v('pro')));W.tab(/^Project Title/i,sv(v('tit')));W.tab(/^Project\s*\/\s*Semester/i,sv(v('sem')));
+      const pt=v('pt')||[],et=v('et')||[];
+      const a=W.find(/How will your cast and crew/i);if(a>=0)[/Public Transportation/i,/Car Service/i,/Personal Vehicle/i,/Rented Production Vehicle/i].forEach((re,i)=>{if(pt[i])W.choose(a,re,6)});
+      W.under(/List your Vehicle Rental Company/i,sv(v('prc')),a>=0?a:0);
+      const b=W.find(/How will you transport the equipment/i);if(b>=0){[/Public Transportation/i,/Car Service/i,/Personal Vehicle/i,/Rented Production Vehicle/i].forEach((re,i)=>{if(et[i])W.choose(b,re,6)});W.under(/List your Vehicle Rental Company/i,sv(v('erc')),b)}
+      const T=v('trs');if(T&&typeof T==='object'){const ks=Object.keys(T).sort((x,y)=>(+x||99)-(+y||99));const tx=ks.map(d=>[`Day ${d}${DAYS[d]&&DAYS[d].iso?' · '+fmt(DAYS[d].iso):''}`].concat((T[d]||[]).map(r=>[r.veh||'Vehicle',r.drv?'driver '+r.drv:'',r.call?'driver call '+r.call:'',r.pass?'passengers: '+r.pass:'',r.eq?'equipment: '+r.eq:'',r.sec?'secured '+r.sec:''].filter(Boolean).join(' · '))).join('\n')).join('\n\n');
+        W.under(/Transportation Schedule and Plan/i,tx)}
+      const r=W.find(/^Rented Production Vehicles/i);const r1=v('r1')||[];if(r>=0){[/\$500,000 Liability/i,/Collision Liability Waiver/i,/driver.s licenses/i].forEach((re,i)=>{if(r1[i])W.choose(r,re,8)});W.under(/Name\(s\) of the driver/i,sv(v('rd')),r)}
+      const c=W.find(/Have you researched the Road Maps/i);if(c>=0&&/^(YES|NO)$/.test(v('rp')||''))W.choose(c,new RegExp('^\\s*'+v('rp')+'\\s*$'),4);
+      const pp=W.find(/^Personal Production Vehicles/i);const p1=v('p1')||[];if(pp>=0){[/\$500,000 in Liability/i,/Collision Liability coverage/i,/take photos/i,/driver.s licenses/i].forEach((re,i)=>{if(p1[i])W.choose(pp,re,8)});
+        W.under(/name\(s\) of the owner/i,sv(v('po')),pp);W.under(/Provide the name\(s\) of the driver/i,sv(v('pd')),pp)}
+      const tr=W.find(/completed NYU Traveler registration/i);const tv=v('trv');if(tr>=0&&tv)W.choose(tr,tv==='N/A'?/^\s*N\/A/i:new RegExp('^\\s*'+tv+'\\s*$'),5);
+      W.under(/Airbnb/i,sv(v('acc')));W.under(/Specify your storage plan, including dates/i,sv(v('cs')));W.under(/crew member\(s\) responsible for overnight storage/i,sv(v('csw')));
+      W.under(/For all other equipment, specify/i,sv(v('os')));W.under(/For any public location, specify where/i,sv(v('pub')));
+      const lc=v('lci')||[];W.under(/specify your plan for returning equi|Often, crew coverage/i,[sv(v('tl')),lc[1]?'Later check-in requested 24 hours ahead.':''].filter(Boolean).join('\n'));
+      W.under(/at least four \(4\) people are required/i,sv(v('ci')));W.under(/accommodations required for the driver/i,sv(v('drv')));
+      W.under(/^Write a weather plan/i,sv(v('wp')));W.tab(/Who will be monitoring the weather/i,sv(v('wm')));W.tab(/How often will this person check/i,sv(v('wo')));W.tab(/Which weather service/i,sv(v('ws')));
+      if((v('w30')||[])[0])W.under(/^For Exterior Location/i,'Confirmed.');
+      const hl=v('hl');if(Array.isArray(hl))W.under(/nearest hospital with a 24-hour emergency room/i,hl.filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}${x[2]?' · '+x[2]+' mi':''}`).join('\n'));
+      W.under(/process for calling for emergency assistance/i,sv(v('ep')));W.under(/nearest police and fire departments/i,sv(v('pf')));
+      const hb=v('hb');if(Array.isArray(hb))W.under(/holding and bathroom areas for each location/i,hb.filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}${x[2]?' · '+x[2]:''}`).join('\n'));
+      W.under(/^Protection of Minors/i,[(v('gc')||[])[0]?'Confirmed.':'',sv(v('gs'))].filter(Boolean).join('\n'));
+      const s1=W.find(/^Please sign and date/i);const from=s1>=0?s1:0;
+      W.sig(/^Director.s Name \(Signature\)/i,sigImg(v('ds')),from);const dp=W.tab(/^Director.s Name \(Print\)/i,sv(v('dp')),from);W.tab(/^Date:/i,dLong(v('dd')),dp>=0?dp:from);
+      const ps=W.find(/^Producer.s Name \(Signature\)/i,from);W.sig(/^Producer.s Name \(Signature\)/i,sigImg(v('ps')),from);const pq=W.tab(/^Producer.s Name \(Print\)/i,sv(v('pp')),from);W.tab(/^Date:/i,dLong(v('pd2')),pq>=0?pq:(ps>=0?ps:from))})}
+
+  // Location Condition Report: NYU's Word file, one per locked location
+  async function crDocx(k){const bl=await blank('cr_word');if(!bl)return null;const F=def0(k);const v=vOf(k,F);
+    return wordFill(bl,W=>{W.cell(/^Student Name/i,sv(v('sn')));W.cell(/^NYU ID/i,sv(v('id')));W.cell(/^E-?Mail/i,sv(v('em')));W.cell(/^Contact Phone/i,sv(v('ph')));W.cell(/^Department/i,sv(v('dp')));
+      W.cell(/^Project Title/i,sv(v('tt')));W.cell(/^Production Start/i,sv(v('dt')));W.cell(/^Instructor/i,sv(v('in')));W.cell(/^Prod\.? Supervisor/i,sv(v('pa')));
+      W.line(/^Location Name \(in Script\)/i,sv(v('ln')));W.line(/^Location Address/i,sv(v('ad')));W.line(/^Owner\/Location Contact Name/i,sv(v('ow')));W.line(/^Owner\/Location Contact Email/i,sv(v('oe')))})}
+
+  // Student Project Agreement: NYU's PDF. Its blanks are typed underscores; each gets a fillable field, prefilled.
+  async function spaPdf(){const bl=await blank('spa_pdf');if(!bl)return null;await GroveForms.pdfjs();const pdf=await pdfjsLib.getDocument({data:bl.slice()}).promise;const IT=[];
+    for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const tc=await pg.getTextContent();for(const it of tc.items)if(it.str&&it.str.trim())IT.push({p:p-1,s:it.str,x:it.transform[4],y:it.transform[5],w:it.width,h:Math.abs(it.transform[3])||12})}
+    const solo=IT.filter(i=>/^[_–—]{3,}$/.test(i.s.trim()));const uw=solo.length?solo[0].w/solo[0].s.trim().length:7;
+    const F=def0('spa');const v=vOf('spa',F);const Lb=await GroveForms.lib();const doc=await Lb.PDFDocument.load(bl,{ignoreEncryption:true});const FF=await GroveForms.fonts(doc,true);const font=FF?FF.font:await doc.embedFont(Lb.StandardFonts.Helvetica);
+    const form=doc.getForm();let nf=0;const black=Lb.rgb(0,0,0);
+    const field=(it,val)=>{const t=it.s.replace(/\s+$/,'');const m=t.match(/[_–—]{3,}$/);if(!m)return;const n=m[0].length;const x=it.x+it.w-n*uw;const w=n*uw;
+      const tf=form.createTextField('grove_'+(++nf));tf.addToPage(doc.getPage(it.p),{x:Math.max(it.x,x),y:it.y-2,width:Math.min(w,it.w),height:it.h+3,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:black,font});tf.setFontSize(Math.min(11,it.h));if(val)tf.setText(val);return {x:Math.max(it.x,x),w:Math.min(w,it.w)}};
+    const lab=(re,val)=>{const it=IT.find(i=>re.test(i.s)&&/[_–—]{3,}\s*$/.test(i.s));if(it)return Object.assign({it},field(it,val)||{})};
+    lab(/^Director Name \(Print\)/i,sv(v('dn')));lab(/^Producer Name \(Print\)/i,sv(v('pn')));lab(/^Project Title/i,sv(v('tt')));lab(/^Course\s*\/\s*Semester/i,sv(v('cs')));
+    lab(/^Directing Instructor/i,sv(v('di')));lab(/^Writing Instructor/i,sv(v('wi')));lab(/^Production Advisor/i,sv(v('pa')));
+    // the ten "Dir. Initial" lines: the underscore (or dash) line just above each label
+    const inl=ini(v('in'));for(const it of solo){const below=IT.find(i=>i.p===it.p&&/^Dir\.? Initial/i.test(i.s)&&Math.abs(i.x-it.x)<6&&it.y-i.y>0&&it.y-i.y<26);if(below)field(it,inl)}
+    const sigAt=(re,img,dre,date)=>{const it=IT.find(i=>re.test(i.s));if(!it)return;const r=field(it,'');if(img)sigs.push({it,r,u:b64u(img)});
+      const di=IT.find(i=>i.p===it.p&&dre.test(i.s)&&i.y<it.y&&it.y-i.y<50);if(di)field(di,dLong(date))};
+    const sigs=[];sigAt(/^Director.s Signature/i,sigImg(v('ds')),/^Date/i,v('dd'));sigAt(/^Producer.s Signature/i,sigImg(v('ps')),/^Date/i,v('pd'));
+    for(const s of sigs){const im=await doc.embedPng(s.u);const H=26,W2=H*im.width/im.height;doc.getPage(s.it.p).drawImage(im,{x:s.r?s.r.x+4:s.it.x+150,y:s.it.y-3,width:W2,height:H})}
+    try{form.updateFieldAppearances(font)}catch(x){}
+    return await doc.save()}
+
+  // NYU Location Agreement: a PDF set from NYU's own Word text (her uploaded file), NYU's banner and wording as they are.
+  // Production blanks are written in; the owner's blanks (and any production blank The Grove can't fill) are fillable fields.
+  async function laPdf(k){const bl=await blank('la_word');if(!bl)return null;const Z=await unzipAll(bl);const xml=dec(Z.find(f=>f.name==='word/document.xml').data);
+    const F=def0(k);const v=vOf(k,F);const n=k.slice(3);const D=dir();
+    const bodyX=xml.slice(xml.indexOf('<w:body'));const PP=[];bodyX.replace(/<w:p[ >][\s\S]*?<\/w:p>/g,m=>{const sz=+((m.match(/<w:sz w:val="(\d+)"/)||[])[1]||0);PP.push({t:ptxt(m).replace(/\t/g,' '),c:/<w:jc w:val="center"\/>/.test(m),num:/<w:numPr>/.test(m),sz});return m});
+    // NYU's banner (header picture) and revision line (footer), read from her file
+    let banner=null,foot='';try{const hr=Z.find(f=>/^word\/_rels\/header\d*\.xml\.rels$/.test(f.name));const t=hr&&dec(hr.data).match(/Target="(media\/[^"]+\.(png|jpe?g))"/i);if(t){const im=Z.find(f=>f.name==='word/'+t[1]);if(im)banner={u:im.data,png:/png$/i.test(t[1])}}
+      const fz=Z.find(f=>/^word\/footer\d*\.xml$/.test(f.name));if(fz)foot=ptxt(dec(fz.data)).trim()}catch(x){}
+    const ad=(s=>{s=String(s||'').trim();const m=s.match(/^(.*?),\s*([^,]+?),\s*([A-Z]{2})\.?\s*(\d{5}(?:-\d{4})?)?\s*$/);return m?{st:m[1],city:m[2],state:m[3],zip:m[4]||''}:{st:s,city:'',state:'',zip:''}})(sv(v('da')));
+    const own=sv(v('own')),otl=sv(v('otl'));
+    // which blank is which: the words just before it, and where it sits (owner block, director block, certificate holder, owner's signature)
+    let zone='';const pick=(pre,t)=>{const L0=pre.replace(/\s+$/,'');const lb=(L0.match(/([A-Za-z’'$]+[^_]{0,40})$/)||['',''])[1];
+      if(/Name of Location Owner/i.test(lb))return {o:'Owner’s name',v:own};
+      if(/Director.s Name\]/i.test(lb))return {p:sv(v('dn'))};
+      if(/\[Address\]/i.test(lb))return {p:sv(v('ad'))};
+      if(/Name of Film/i.test(lb))return {p:sv(v('tt'))};
+      if(/Describe Location to be Used/i.test(lb))return {p:sv(v('lu')),wide:1};
+      if(/Describe Time Location may be Used/i.test(lb))return {p:sv(v('on'))};
+      if(/Approximate Length/i.test(lb))return {p:sv(v('ln'))};
+      if(/\[Date\]/i.test(lb))return {p:dLong(v('ex'))};
+      if(/sum of \$\s*$/i.test(L0)||/\$\s*$/.test(L0))return {p:sv(v('fee')),o:'Fee'};
+      if(zone==='head'&&/^Date/i.test(lb.trim()))return {p:dLong(v('dt'))||long(today())};
+      if(zone==='dir'){const o2='Director '+(lb.replace(/[:\s]+$/,'')||'');if(/Director.s Name/i.test(lb))return {p:sv(v('dn')),o:o2};if(/Address/i.test(lb))return {p:ad.st,o:o2};if(/City/i.test(lb))return {p:ad.city,o:o2};if(/State/i.test(lb))return {p:ad.state,o:o2};if(/Zip/i.test(lb))return {p:ad.zip,o:o2};if(/Tel/i.test(lb))return {p:sv(v('dtl')),o:o2};return {p:'',o:'Director address, line 2'}}
+      if(zone==='own'){if(/Owner.s Name/i.test(lb))return {o:'Owner’s name',v:own};if(/Tel/i.test(lb))return {o:'Owner’s phone',v:otl};return {o:'Owner '+(lb.replace(/[:\s]+$/,'')||'address, line 2')}}
+      if(zone==='cert')return /Name/i.test(lb)?{o:'Certificate holder name',v:own}:{o:'Certificate holder '+(lb.replace(/[:\s]+$/,'')||'')};
+      if(zone==='sign'){if(/Director.s Signature/i.test(lb))return {sig:1};return {o:(lb.replace(/[:\s]+$/,'')||'Owner')}}
+      return {o:lb.replace(/[:\s\[\]]+$/,'')||'Blank'}};
+    const Lb=await GroveForms.lib();const doc=await Lb.PDFDocument.create();const FF=await GroveForms.fonts(doc);
+    const font=FF?FF.font:await doc.embedFont(Lb.StandardFonts.Helvetica),bold=FF?FF.bold:await doc.embedFont(Lb.StandardFonts.HelveticaBold),serif=FF?FF.serif:await doc.embedFont(Lb.StandardFonts.TimesRomanBold);
+    const form=doc.getForm();const blk=Lb.rgb(0,0,0);const PW=612,PH=792,M=54;let pg=null,y=0,bImg=null;let nf=0;const fields=[];
+    if(banner){try{bImg=banner.png?await doc.embedPng(banner.u):await doc.embedJpg(banner.u)}catch(x){bImg=null}}
+    const newPage=()=>{pg=doc.addPage([PW,PH]);y=PH-M;if(bImg){const h=PW*bImg.height/bImg.width;pg.drawImage(bImg,{x:0,y:PH-h,width:PW,height:h});y=PH-h-28}if(foot)pg.drawText(foot,{x:PW-M-font.widthOfTextAtSize(foot,9),y:30,size:9,font,color:blk})};
+    const need=h=>{if(!pg||y-h<M)newPage()};
+    // lay out one paragraph inside [x0,x1]: words, filled blanks (underlined words) and fillable fields
+    const flow=(t,x0,x1,o)=>{o=o||{};const sz=o.sz||10.5,lh=sz*1.45,f0=o.f||font;const parts=t.split(/(_{3,})/);let x=x0;need(lh);let line0=y;
+      const nl=()=>{y-=lh;need(lh);x=x0};const pre0=[];
+      for(let i=0;i<parts.length;i++){const s=parts[i];if(!s)continue;
+        if(/^_{3,}$/.test(s)){const before=parts.slice(0,i).join('').split(/_{3,}/).pop();const b=pick(before,t);if(b.sig){const sg=sigImg(v('dsg'));const w=Math.min(150,x1-x);if(x+w>x1)nl();pg.drawLine({start:{x,y:y-2},end:{x:x+w,y:y-2},thickness:.6,color:blk});if(sg)sigQ.push({pg,x:x+2,y:y-1,u:b64u(sg)});x+=w+4;continue}
+          if(b.p){if(x>x0&&!/\s$/.test(before))x+=f0.widthOfTextAtSize(' ',sz);const words=String(b.p).split(/(\s+)/);for(const wd of words){if(!wd)continue;const ww=f0.widthOfTextAtSize(wd,sz);if(x+ww>x1&&wd.trim()){nl()}if(!wd.trim()&&x===x0)continue;pg.drawText(wd,{x,y,size:sz,font:f0,color:blk});pg.drawLine({start:{x,y:y-2},end:{x:x+ww,y:y-2},thickness:.6,color:blk});x+=ww}x+=3;continue}
+          // a fillable field: as wide as NYU's line (or the rest of the line, or a full line when wide)
+          let w=Math.max(34,Math.min(s.length*sz*.5,x1-x0));if(b.wide)w=x1-x;if(x+w>x1){if(x1-x>=80)w=x1-x;else{nl();w=Math.min(w,x1-x0)}}
+          pg.drawLine({start:{x,y:y-2},end:{x:x+w,y:y-2},thickness:.6,color:blk});const tf=form.createTextField('grove_'+(++nf)+'_'+String(b.o||'blank').replace(/[^A-Za-z0-9]+/g,'_').slice(0,40));
+          tf.addToPage(pg,{x,y:y-3,width:w,height:sz+4,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:blk,font});tf.setFontSize(sz);if(b.v)tf.setText(String(b.v));fields.push(tf);x+=w+3;continue}
+        for(const wd of s.split(/(\s+)/)){if(!wd)continue;const ww=f0.widthOfTextAtSize(wd,sz);if(x+ww>x1&&wd.trim())nl();if(!wd.trim()&&x===x0)continue;pg.drawText(wd,{x,y,size:sz,font:f0,color:blk});x+=ww}}
+      y-=lh+(o.after||4);return line0};
+    const sigQ=[];
+    // the "Description of location" continuation line goes away when The Grove wrote the description
+    const filledLU=!!sv(v('lu'));let skipCont=false;let ltr=0;
+    newPage();
+    // where the owner / director address blocks start and end (NYU's two columns)
+    const iOwn=PP.findIndex(p=>/^Owner.s Name/i.test(p.t)),iDir=PP.findIndex(p=>/^Director.s Name/i.test(p.t)),iBody=PP.findIndex(p=>/^This agreement/i.test(p.t));
+    for(let i=0;i<PP.length;i++){const p=PP[i];let t=p.t.trim();
+      if(i===iOwn&&iDir>iOwn&&iBody>iDir){// the two columns side by side
+        const L0=PP.slice(iOwn,iDir).map(x=>x.t.trim()).filter(Boolean),R0=PP.slice(iDir,iBody).map(x=>x.t.trim()).filter(Boolean);const top=y;const mid=PW/2;
+        zone='own';for(const s of L0)flow(s,M,mid-14);const yl=y;y=top;zone='dir';for(const s of R0)flow(s,mid+6,PW-M);y=Math.min(y,yl)-6;zone='';i=iBody-1;continue}
+      if(!t){y-=5;continue}
+      if(i===0){need(30);const sz=20,w=serif.widthOfTextAtSize(t,sz);pg.drawText(t,{x:(PW-w)/2,y,size:sz,font:serif,color:blk});y-=26;continue}
+      if(p.c){const sz=11,w=bold.widthOfTextAtSize(t,sz);need(16);pg.drawText(t,{x:(PW-w)/2,y,size:sz,font:bold,color:blk});y-=24;zone='head';continue}
+      if(/^\d+\.\s+\S/.test(t)&&t.length<45||p.sz>=36){y-=4;need(40);pg.drawText(t,{x:M,y,size:12.5,font:bold,color:blk});y-=18;ltr=0;zone='';continue}
+      if(/^Certificate Holder/i.test(t))zone='cert';else if(/^Agreed and Accepted/i.test(t))zone='sign';
+      if(/^_{3,}$/.test(t)&&skipCont){skipCont=false;continue}
+      if(/Describe Location to be Used/i.test(t))skipCont=filledLU;else if(!/^_{3,}$/.test(t))skipCont=false;
+      if(/^Agreed and Accepted/i.test(t)){need(120);flow(t,M,PW-M,{f:bold,sz:11,after:8});continue}
+      if(p.num){ltr++;flow(String.fromCharCode(96+ltr)+'.',M,M+16,{});y+=10.5*1.45+4;flow(t,M+18,PW-M);continue}
+      flow(t,M,PW-M,{sz:/^\(This is where/i.test(t)?9.5:10.5})}
+    for(const s of sigQ){const im=await doc.embedPng(s.u);const H=24,W2=H*im.width/im.height;s.pg.drawImage(im,{x:s.x,y:s.y,width:W2,height:H})}
+    try{form.updateFieldAppearances(font)}catch(x){}
+    doc.setTitle('New York University Location Agreement · '+n);return await doc.save()}
+
+  const FILLER={sp:()=>spDocx(),spa:()=>spaPdf(),cr:k=>crDocx(k),la:k=>laPdf(k)};
+  const kindOf=k=>String(k).startsWith('cr:')?'cr':String(k).startsWith('la:')?'la':k;
+  const extOf=k=>/^(spa|la)$/.test(kindOf(k))?'pdf':'docx';
+  const fillName=k=>{const T=title().toUpperCase()||'TITLE';const K=kindOf(k);const locN=String(k).slice(3);
+    const idx=()=>{const i=locked().indexOf(locN);return i>=0?i+1:1};
+    if(K==='sp')return `${T}_Safety Plan_${today()}.docx`;if(K==='spa')return `${T}_Student Project Agreement_${today()}.pdf`;
+    if(K==='cr')return `${T}_Location ${idx()}_${locN.replace(/[\\/:*?"<>|]/g,'-')}_Condition Report_${today()}.docx`;return `${T}_Location ${idx()}_${locN.replace(/[\\/:*?"<>|]/g,'-')}_NYU Location Agreement_${today()}.pdf`};
+  async function fillBytes(k){const r=await FILLER[kindOf(k)](k);if(!r)return null;return r instanceof Blob?new Uint8Array(await r.arrayBuffer()):new Uint8Array(r)}
+  const BLN={sp_word:'Safety Plan',spa_pdf:'Student Project Agreement',cr_word:'Location Condition Report',la_word:'NYU Location Agreement'};
+
+  // the short "what The Grove fills" list on a Book row (collapsed until opened)
+  const fOpen=new Set();
+  function factsH(k){ensure();loadRS();const F=def(k);if(!F)return '';const o=A(k);const ed=canEd();const R=F.secs.flatMap(s=>s.rows);
+    const reds=R.filter(fl=>redOf(fl,val(fl,o),k));const chg=R.filter(fl=>val(fl,o).chg);const need=R.filter(fl=>!filled(fl,val(fl,o))&&fl.t!=='sig'&&fl.t!=='ini');
+    const sum=`What The Grove fills · ${R.length}${reds.length?` <span class="badge">${reds.length} to check</span>`:''}${chg.length?` <span class="badge">${chg.length} changed</span>`:''}`;
+    return `<details class="nf-fills" ${fOpen.has(k)?'open':''} ontoggle="GroveNYUF.ftog(${q(k)},this.open)"><summary>${sum}</summary>${F.secs.map(s=>`<div class="nf-fh">${e(s.h)}</div>${s.rows.map(fl=>rowH(k,fl,o,ed)).join('')}`).join('')}</details>`}
+  const hasBlank=k=>!!(RS&&RS.blanks&&RS.blanks[blkOf(k)]);
+  function rowAct(k){loadRS();const K=kindOf(k);return hasBlank(k)?`<button class="ssp-b o" onclick="GroveNYUF.fill(${q(k)})">Download NYU’s form, filled</button>`:`<button class="ssp-b" onclick="GroveNYUF.toSchools()">Upload NYU’s ${e(BLN[BLK[K]])} in Schools</button>`}
+
   // ---------- Rules & Requirements › Schools: NYU's Production Book forms
   function schoolsRe(){const el=document.getElementById('ghFest');if(el&&el.isConnected&&SP()&&document.querySelector('.gh-ruseg .on')&&/Schools/.test(document.querySelector('.gh-ruseg .on').textContent))SP().schools(el)}
-  const BLANKS=()=>[['marsh_loc','Marsh COI Request · location (fillable PDF)'],['marsh_ven','Marsh COI Request · vendor (fillable PDF)'],['csi','CSI COI Request (fillable PDF)'],['task','Production Task List (Excel workbook)'],
+  const BLANKS=()=>[['sp_word','Safety Plan (Word)'],['cr_word','Location Condition Report (Word)'],['spa_pdf','Student Project Agreement (PDF)'],['la_word','NYU Location Agreement (Word)'],['marsh_loc','Marsh COI Request · location (fillable PDF)'],['marsh_ven','Marsh COI Request · vendor (fillable PDF)'],['csi','CSI COI Request (fillable PDF)'],['task','Production Task List (Excel workbook)'],
     ...SP().RISK.filter(([c])=>c!=='drones'&&c!=='equip').map(([c])=>['ssf_'+c,`Special Scene Form · ${c==='air'?'Airports, Aircraft & Drones':c==='misc'?'Miscellaneous Other & Specialty Equipment':SP().catS(c)} (Word)`])];
   const STDL=[['ep','How to call for emergency help on set'],['wo','How often the weather is checked'],['ws','Which weather service'],['gs','Cast & crew safety summary and link'],['nyuid','NYU ID#'],['dept','Department / school']];
   function schoolsExtra(){loadRS();if(!RS)return '<div>Loading…</div>';const B=RS.blanks||{};
@@ -429,9 +662,13 @@
   const mutA=(k,fn)=>{if(!canEd())return;const o=A(k);fn(o);putA(k,o);rr()};
   const fld=(k,fid)=>{const F=def(k);return F&&F.secs.flatMap(s=>s.rows).find(x=>x.id===fid)};
   window.GroveNYUF={def,count,zip:(files)=>zipStore(files),_fill:fillDocx,_unzip:unzipAll,_setBlank:(k,u)=>{BL[k]=u},_blanks:()=>BLANKS(),_blankKey:k=>'ssf_'+formCat(def(k).cat),
-    done(k){const c=count(k);return c.n>0&&c.a===c.n},
+    done(k){if(FILLK(k)){const r=rowOf(k);return !!(r&&SP()&&SP().upOf(r.key))}const c=count(k);return c.n>0&&c.a===c.n},
+    isFill:FILLK,factsH,rowAct,_fillBytes:fillBytes,_fillName:fillName,
+    ftog(k,on){if(on)fOpen.add(k);else fOpen.delete(k)},
+    async fill(k){if(!FILLK(k))return;loadRS();try{const b=await fillBytes(k);if(!b){tst('Upload NYU’s blank in Rules & Requirements › Schools first.');return}dl(new Blob([b],{type:extOf(k)==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),fillName(k))}catch(x){console.error(x);tst('NYU’s form could not be filled. Check that the file in Schools is NYU’s own form.')}},
     cur:()=>cur,html,
-    open(k){if(!def(k))return;cur=k;tday=null;try{if(GroveBoard.tool()!=='clear'){GroveShell.tool('clear',SP().pageName());setTimeout(()=>{cur=k;rr()},300);return}}catch(x){}rr();window.scrollTo(0,0)},
+    open(k){if(!def(k))return;if(FILLK(k)){fOpen.add(k);cur=null;const go=()=>{try{SP().tab('book')}catch(x){}rr();setTimeout(()=>{const r=SP()&&SP().bookRows().find(x=>x.form===k);const el=r&&[...document.querySelectorAll('[data-row]')].find(x=>x.dataset.row===r.key);if(el){const g=el.parentElement.closest('details');if(g&&!g.open)g.open=true;el.scrollIntoView({block:'start'})}},60)};
+      try{if(GroveBoard.tool()!=='clear'){GroveShell.tool('clear',SP().pageName());setTimeout(go,300);return}}catch(x){}go();return}cur=k;tday=null;try{if(GroveBoard.tool()!=='clear'){GroveShell.tool('clear',SP().pageName());setTimeout(()=>{cur=k;rr()},300);return}}catch(x){}rr();window.scrollTo(0,0)},
     close(){cur=null;rr()},
     set(k,fid,v){setV(k,fid,v)},
     tick(k,fid,i,on){const fl=fld(k,fid);if(!fl)return;const x=val(fl,A(k));const v=(Array.isArray(x.v)?x.v.slice():fl.opts.map(()=>false));while(v.length<fl.opts.length)v.push(false);v[i]=!!on;setV(k,fid,v)},
@@ -458,10 +695,10 @@
     async word(){if(!cur)return;try{dl(await docxBytes(cur),fileFor(cur,'docx'))}catch(x){console.error(x);tst('The Word file could not be made.')}},
     async pdf(){if(!cur)return;try{const b=await pdfBytes(cur);if(!b){tst('Upload NYU’s blank form in Rules & Requirements › Schools first.');return}dl(new Blob([b],{type:'application/pdf'}),fileFor(cur,'pdf'))}catch(x){console.error(x);tst('The PDF could not be filled. Check that it is NYU’s fillable form.')}},
     async xlsx(){try{const o=await xlsxBytes();if(!o){tst('Upload NYU’s Task List workbook in Rules & Requirements › Schools first.');return}dl(o.blob,fileFor('task','xlsx'));if(!o.n)tst('No matching headings were found in this workbook; nothing was filled.')}catch(x){console.error(x);tst('The workbook could not be filled.')}},
-    async bytes(k){const F=def(k);if(!F)return null;if(F.pdf){const b=await pdfBytes(k);return b?{name:fileFor(k,'pdf'),data:new Uint8Array(b)}:null}
+    async bytes(k){const F=def(k);if(!F)return null;if(FILLK(k)){const b=await fillBytes(k);return b?{name:fillName(k),data:b}:null}if(F.pdf){const b=await pdfBytes(k);return b?{name:fileFor(k,'pdf'),data:new Uint8Array(b)}:null}
       if(F.kind==='ssf'){const bl=await docxBytes(k);return {name:fileFor(k,'docx'),data:new Uint8Array(await bl.arrayBuffer())}}if(F.xlsx){const o=await xlsxBytes();return o?{name:fileFor(k,'xlsx'),data:new Uint8Array(await o.blob.arrayBuffer())}:null}return null},
     toSchools(){try{GroveShell.home();setTimeout(()=>{try{GroveHome.tab('rules');GroveHome.ruSeg('Schools')}catch(x){}},500)}catch(x){}},
-    upBlank(k){const i=document.createElement('input');i.type='file';i.accept=k==='task'?'.xlsx':k.startsWith('ssf_')?'.docx':'application/pdf';i.onchange=async()=>{const fl=i.files&&i.files[0];if(!fl)return;if(fl.size>15000000){tst('This file is over 15 MB.');return}
+    upBlank(k){const i=document.createElement('input');i.type='file';i.accept=k==='task'?'.xlsx':k.startsWith('ssf_')||/_word$/.test(k)?'.docx':'application/pdf';i.onchange=async()=>{const fl=i.files&&i.files[0];if(!fl)return;if(fl.size>15000000){tst('This file is over 15 MB.');return}
         const c=acct();if(!c)return;loadRS();const u='data:;base64,'+GroveForms.toB64(new Uint8Array(await fl.arrayBuffer()));const n=Math.ceil(u.length/PIECE);
         try{const old=(await c.doc('nyub_'+k).get().catch(()=>null));const was=old&&old.exists?(old.data().n||0):0;
           for(let j=0;j<n;j++)await c.doc('nyub_'+k+'_'+j).set({kind:'nyubp',u:u.slice(j*PIECE,(j+1)*PIECE)});

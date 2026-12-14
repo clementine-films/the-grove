@@ -164,8 +164,8 @@ export default async (page,ok,shot,errs)=>{
   ok('timeline lists the filing',await ev(()=>{try{const L=GroveTL.items(GroveShell.handle());return L.some(x=>/Special hazards notice/.test(x.name||''))}catch(x){return 'n/a'}}));
   // ---------- 5 · NYU forms
   await ev(()=>GroveSpecial.tab('book'));await w(400);await ev(()=>document.querySelectorAll('details.cl-g').forEach(d=>d.open=true));
-  await click('.pb-row:has-text("Safety Plan") >> text=Fill');ok('Safety Plan opens from its row',await ev(()=>GroveNYUF.cur()==='sp'&&/Safety Plan/.test(document.querySelector('.nf-top h1').textContent)));
-  const sec=f=>`.nf-fr[data-f="${f}"]`;
+  await click('.pb-row:has-text("Safety Plan") details.nf-fills > summary');ok('Safety Plan facts open from its row',await ev(()=>!!document.querySelector('[data-row*="Safety Plan"] details.nf-fills[open] .nf-fr[data-f="dir"]')));
+  const sec=f=>`[data-row*="Safety Plan"] .nf-fr[data-f="${f}"]`;
   ok('a fact: Director name from People',await ev(()=>document.querySelector('.nf-fr[data-f="dir"] input').value.length>0&&/People/.test(document.querySelector('.nf-fr[data-f="dir"] .nf-tag').textContent)));
   await page.fill(`${sec('dir')} input`,'Max R. Reyes');await page.press(`${sec('dir')} input`,'Tab');await w(500);
   ok('her edit wins (Edited)',await ev(()=>/Edited/.test(document.querySelector('.nf-fr[data-f="dir"] .nf-tag').textContent)));
@@ -179,12 +179,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>{const p=GrovePeople.all().find(x=>(x.roles||[]).some(r=>r.title==='Director'));GroveShell.handle().put(p.id,Object.assign({},GroveShell.handle().get(p.id),{d:Object.assign({},GroveShell.handle().get(p.id).d,{name:'Max Reyes'})}));render()});await w(800);
   ok('changed again → notice again',await ev(()=>!!document.querySelector('.nf-chg')));
   await click('.nf-chg >> text=Use new');ok('Use new takes the fact',await ev(()=>document.querySelector('.nf-fr[data-f="dir"] input').value==='Max Reyes'&&!document.querySelector('.nf-chg')));
-  // ticks twice
-  await click(`${sec('r1')} input[type=checkbox]`);ok('tick on',await ev(()=>document.querySelector('.nf-fr[data-f="r1"] input').checked));
-  await click(`${sec('r1')} input[type=checkbox]`);ok('tick off',await ev(()=>!document.querySelector('.nf-fr[data-f="r1"] input').checked));
-  // yes/no twice
-  await click(`${sec('rp')} button >> text=YES`);ok('YES',await ev(()=>document.querySelector('.nf-fr[data-f="rp"] button.on')?.textContent==='YES'));
-  await click(`${sec('rp')} button >> text=YES`);ok('YES again clears',await ev(()=>!document.querySelector('.nf-fr[data-f="rp"] button.on')));
+  ok('Word-only questions are not in the list (storage, rented-vehicle ticks)',await ev(()=>!document.querySelector('[data-row*="Safety Plan"] .nf-fr[data-f="r1"]')&&!document.querySelector('[data-row*="Safety Plan"] .nf-fr[data-f="cs"]')));
   // check-in crew: people + red line under 4
   const opt=await ev(()=>[...document.querySelectorAll('.nf-fr[data-f="ci"] select option')].map(o=>o.value).filter(Boolean));
   await page.selectOption(`${sec('ci')} select`,opt[0]);await w(500);ok('check-in crew: 1 added, red line (< 4)',await ev(()=>/at least four/.test(document.querySelector('.nf-fr[data-f="ci"] .nf-red')?.textContent||'')));
@@ -210,11 +205,11 @@ export default async (page,ok,shot,errs)=>{
   await click(`${sec('ds')} >> text=Sign with stored signature`);await w(500);ok('no stored signature: nothing placed',await ev(()=>!document.querySelector('.nf-fr[data-f="ds"] img')));
   await shot('c09-safety-plan');
   // leave and return, refresh
-  await ev(()=>GroveShell.tool('people','Roster'));await w(1400);await ev(()=>GroveNYUF.open('sp'));await w(1500);
-  ok('reopens after leaving',await ev(()=>GroveNYUF.cur()==='sp'&&!!document.querySelector('.nf-fr[data-f="dir"]')));
-  await click(`${sec('r1')} input[type=checkbox]`);ok('tick works after return',await ev(()=>document.querySelector('.nf-fr[data-f="r1"] input').checked));
-  await reload();await ev(()=>GroveNYUF.open('sp'));await w(2200);
-  ok('refresh: her answers saved',await ev(()=>document.querySelector('.nf-fr[data-f="r1"] input').checked&&document.querySelector('.nf-fr[data-f="ws"] input').value==='NWS Binghamton forecast'));
+  await ev(()=>GroveShell.tool('people','Roster'));await w(1400);await ev(()=>GroveNYUF.open('sp'));await w(2200);
+  ok('reopens after leaving',await ev(()=>!!document.querySelector('[data-row*="Safety Plan"] details.nf-fills[open] .nf-fr[data-f="dir"]')));
+  await page.fill(`${sec('dir')} input`,'Max R. Reyes');await page.press(`${sec('dir')} input`,'Tab');await w(500);ok('edit works after return',await ev(()=>/Edited/.test(document.querySelector('[data-row*="Safety Plan"] .nf-fr[data-f="dir"] .nf-tag').textContent)));
+  await reload();await ev(()=>GroveNYUF.open('sp'));await w(2500);
+  ok('refresh: her answers saved',await ev(()=>document.querySelector('[data-row*="Safety Plan"] .nf-fr[data-f="dir"] input').value==='Max R. Reyes'&&document.querySelector('[data-row*="Safety Plan"] .nf-fr[data-f="ws"] input').value==='NWS Binghamton forecast'));
   // Special Scene Form
   await ev(()=>GroveNYUF.open('ssf:fire'));await w(1000);
   ok('Fire form: box 1 from Script + Special scenes',await ev(()=>/Sc 3/.test(document.querySelector('.nf-box textarea')?.value||'')));
@@ -229,11 +224,12 @@ export default async (page,ok,shot,errs)=>{
   ok('Word file made (no blank uploaded: same shape)',await ev(async()=>{const b=await GroveNYUF.bytes('ssf:fire');return !!b&&b.data.length>300&&/docx$/.test(b.name)}));
   await shot('c10-ssf');
   // Project Agreement: initials
-  await ev(()=>GroveNYUF.open('spa'));await w(800);
-  await click('.nf-fr[data-f="i0"] >> text=Initial with the Director’s initials');ok('initials from the Director',await ev(()=>document.querySelector('.nf-fr[data-f="i0"] input').value==='MR'));
-  await page.fill('.nf-fr[data-f="i0"] input','');await page.press('.nf-fr[data-f="i0"] input','Tab');await w(400);ok('initials cleared',await ev(()=>document.querySelector('.nf-fr[data-f="i0"] input').value===''));
-  // left list switches forms
-  await click('.nf-list a >> nth=1');ok('form list switches',await ev(()=>GroveNYUF.cur()!=='spa'));
+  await ev(()=>GroveNYUF.open('spa'));await w(1500);const IN='[data-row*="Project Agreement"] .nf-fr[data-f="in"]';
+  await click(`${IN} >> text=Initial with the Director’s initials`);ok('initials from the Director',await ev(s=>document.querySelector(s+' input').value==='MR',IN));
+  await page.fill(`${IN} input`,'');await page.press(`${IN} input`,'Tab');await w(500);ok('initials cleared',await ev(s=>document.querySelector(s+' input').value==='',IN));
+  // left list switches forms (Special Scene Form page)
+  await ev(()=>GroveNYUF.open('ssf:fire'));await w(1000);
+  await click('.nf-list a:not(.on) >> nth=0');ok('form list switches',await ev(()=>GroveNYUF.cur()!=='ssf:fire'));
   await click('.nf-back');ok('back to the Book',await ev(()=>!GroveNYUF.cur()&&/Production Book/.test(document.querySelector('.cl-top h1').textContent)));
   // Settings NYU fields + Locations fields + People NYU fields exist
   ok('Settings: NYU fields on an NYU production',await ev(()=>{GroveTeam.settings();return true}));await w(800);

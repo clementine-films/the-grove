@@ -266,7 +266,7 @@
       // only real permits count (not an insurance certificate kept on the Permits page); "Public location" is her switch, on by itself when a permit is linked
       const permits=permitsOf(n);const pub=pubOf(n);const coiOn=!!PB().coi[n];
       R('F3','Condition Report · '+n,{grp:g,loc:n,form:'cr:'+n});
-      R('F3','Signed NYU Location Agreement · '+n,{grp:g,loc:n,trg:'Always',on:!pub,src:L.rel==='Signed'?'Clearances · location agreement':''});
+      R('F3','Signed NYU Location Agreement · '+n,{grp:g,loc:n,trg:'Always',on:!pub,form:'la:'+n,src:L.rel==='Signed'?'Clearances · location agreement':''});
       R('F3','Permit, or NYC Limited Size & Scope · '+n,{grp:g,loc:n,trg:'Public location',on:pub,pubSw:true,ck:pub,src:permits.some(p=>p.st==='Approved')?'Permits':''});
       R('F3','Marsh Location Request · '+n,{grp:g,loc:n,trg:'COI needed',on:coiOn,form:'mloc:'+n,coi:'l',ck:coiOn})});
     // Folder 4
@@ -378,6 +378,7 @@
     const sentAt=!(st.s==='fix')&&st.s>=2?(st.s>=4&&r.rm?'rm':'pa'):'';
     const nf=window.GroveNYUF&&r.form?GroveNYUF.count(r.form):null;
     let act='';if(r.online)act=`<label style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:700">Submitted on <input type="date" aria-label="Submitted on" ${ed?'':'disabled'} value="${e(B.irm||'')}" onchange="GroveSpecial.irm(this.value)"></label>`;
+    else if(r.form&&window.GroveNYUF&&GroveNYUF.isFill&&GroveNYUF.isFill(r.form))act=GroveNYUF.rowAct(r.form)+(r.src?`<span class="src">${e(r.src)}</span>`:'');
     else if(r.form&&window.GroveNYUF)act=`<button class="ssp-b" onclick="GroveNYUF.open(${q(r.form)})">Fill</button>`;
     else if(r.src)act=`<span class="src">${e(r.src)}</span>`;
     if(up)act+=`<span style="display:flex;gap:6px;align-items:center;font-size:12px"><a onclick="GroveSpecial.view(${q(r.key)})"><b>${e(up.n||'File')}</b></a>${ed?`<button class="cl-a" aria-label="Remove file" onclick="GroveSpecial.unup(${q(r.key)},this)">✕</button>`:''}</span>`;
@@ -386,7 +387,7 @@
       <div>${nf?`<div style="font:700 11.5px Lato,sans-serif">${nf.a} of ${nf.n} answered</div><div class="pb-bar"><i style="width:${nf.n?Math.round(100*nf.a/nf.n):0}%"></i></div>`:''}</div>
       <div>${stepsHTML(r,st,ed)}${sentAt?`<div style="margin-top:4px;font:700 11px Lato,sans-serif">${sentAt==='rm'?'RM':'PA'} <input type="date" aria-label="Sent date" ${ed?'':'disabled'} value="${e(st.d[sentAt]||'')}" onchange="GroveSpecial.sentD(${q(r.key)},'${sentAt}',this.value)"></div>`:''}</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${act}</div>
-      ${st.s==='fix'?`<div class="nt"><textarea aria-label="Note from the review" rows="2" ${ed?'':'disabled'} data-keep="pbn:${e(r.key)}" placeholder="What the review asked for" onchange="GroveSpecial.note(${q(r.key)},this.value)">${e(st.note)}</textarea></div>`:''}</div>`}
+      ${r.form&&window.GroveNYUF&&GroveNYUF.isFill&&GroveNYUF.isFill(r.form)?GroveNYUF.factsH(r.form):''}${st.s==='fix'?`<div class="nt"><textarea aria-label="Note from the review" rows="2" ${ed?'':'disabled'} data-keep="pbn:${e(r.key)}" placeholder="What the review asked for" onchange="GroveSpecial.note(${q(r.key)},this.value)">${e(st.note)}</textarea></div>`:''}</div>`}
   function bookHTML(){const B=PB();const R=bookRows();const show=B.show;let h='';
     if(btab==='review')return h+subTabs()+reviewHTML(R,B);
     h+=subTabs();
