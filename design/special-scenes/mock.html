@@ -301,7 +301,7 @@ const pCode=p=>p.c!=null?CH[p.c].code:p.code;
 const propLab=p=>NYU()?(p.c==null?`${CATN[p.code]} — <i>type to choose</i>`:`${lvChip(CH[p.c].lv===23?3:CH[p.c].lv,1)} ${CH[p.c].catS} — ${esc(CH[p.c].short)}`):`<b>${esc(SAFEN[p.k])}</b>`;
 function sevLevel(){if(!NYU())return 0;let m=1;SC.forEach(s=>tagsOf(s.n).forEach(t=>{if(t.lv>m)m=t.lv}));return m}
 const levelIf=l=>Math.max(sevLevel(),l||0);
-let selSc=12;
+let selSc=12;const NOSPEC=new Set();
 /* dates */
 const D=(y,m,d)=>new Date(y,m-1,d);
 const CO=D(2027,3,11),DAY1=D(2027,3,12),DAYD={1:D(2027,3,12),2:D(2027,3,13),3:D(2027,3,14)};
@@ -384,7 +384,7 @@ function tagChip(t,sc){return NYU()?`<span class="tg">${t.ask?`<button data-tl="
  :`<span class="tg"><b>${esc(t.cat)}</b>${t.note?` — ${esc(t.note)}`:''}<button data-rm="${t.i}" aria-label="Remove">✕</button></span>`}
 function drawPanel(){
  const s=SC.find(x=>x.n===selSc),tags=tagsOf(selSc),pr=props().filter(p=>p.sc===selSc);
- const specs=[...new Set(tags.map(t=>t.spec).filter(Boolean))];
+ const specs=[...new Set(tags.map(t=>t.spec).filter(Boolean))].filter(x=>!NOSPEC.has(selSc+':'+x));
  const inPanel=PK&&PK.where==='b'&&PK.sc===selSc;
  $('#bPanel').innerHTML=`<div class="sec"><h3>Sc ${s.n} · ${s.slug}</h3><div class="in">
  <div class="mini" style="margin-bottom:6px;font-weight:900">${NYU()?'SPECIAL SCENES':'SAFETY'}</div>
@@ -393,15 +393,16 @@ function drawPanel(){
  ${!tags.length&&!pr.length?`<div class="mini" style="margin-bottom:6px">None flagged${NYU()?' · Level 1':''}</div>`:''}</div>
  ${inPanel?pickerHTML():`<button class="b" id="pkOpen">${NYU()?(tags.length?'Add another':'Flag a special scene'):(tags.length?'Add another':'Safety flag')}</button>`}
  </div></div>
- <div class="sec"><h3>Specialists</h3><div class="in">${specs.length?specs.map(x=>`<div class="row"><b>${x}</b><select><option>Not booked</option><option>Dana R.</option></select></div>`).join(''):'<div class="mini">None needed</div>'}</div></div>
+ <div class="sec"><h3>Specialists</h3><div class="in">${specs.length?specs.map(x=>`<div class="row"><b>${x}</b><select><option>Not booked</option><option>Dana R.</option></select><button class="b" data-nospec="${esc(x)}" aria-label="Remove" style="padding:2px 6px;margin-left:auto">✕</button></div>`).join(''):'<div class="mini">None needed</div>'}</div></div>
  <div class="sec"><h3>Call sheet · Day ${s.d} safety note</h3><div class="in" style="font-size:12px">${callNote(s.d)}</div></div>`;
 }
-function callNote(d){const ls=[];SC.filter(s=>s.d===d).forEach(s=>tagsOf(s.n).forEach(t=>ls.push(`<div>Sc ${s.n} · ${esc(t.cat)}${NYU()?' — '+esc(t.lab):t.note?' — '+esc(t.note):''}${t.spec?' · '+t.spec+' on set':''}</div>`)));return ls.length?ls.join('')+`<div style="margin-top:4px"><b>Safety officer:</b> Rae P. · 1st AD</div>`:'<div class="mini">Nothing flagged on this day.</div>'}
+function callNote(d){const ls=[];SC.filter(s=>s.d===d).forEach(s=>tagsOf(s.n).forEach(t=>ls.push(`<div>Sc ${s.n} · ${esc(t.cat)}${NYU()?' — '+esc(t.lab):t.note?' — '+esc(t.note):''}${t.spec&&!NOSPEC.has(s.n+':'+t.spec)?' · '+t.spec+' on set':''}</div>`)));return ls.length?ls.join('')+`<div style="margin-top:4px"><b>Safety officer:</b> Rae P. · 1st AD</div>`:'<div class="mini">Nothing flagged on this day.</div>'}
 $('#bStrips').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');if(t){selSc=+t.dataset.sc;if(PK&&PK.where==='b')PK=null;drawBoard()}});
 $('#bPanel').addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('#pkOpen')){pkOpen(selSc,'b');drawPanel();return}
- const rm=t.closest('[data-rm]');if(rm){(NYU()?TAG:STAG)[selSc].splice(+rm.dataset.rm,1);drawAll();return}
+ const rm=t.closest('[data-rm]');if(rm){const gone=tagsOf(selSc)[+rm.dataset.rm];(NYU()?TAG:STAG)[selSc].splice(+rm.dataset.rm,1);if(gone&&!tagsOf(selSc).some(x=>x.spec===gone.spec))NOSPEC.delete(selSc+':'+gone.spec);drawAll();return}
+ const ns=t.closest('[data-nospec]');if(ns){NOSPEC.add(selSc+':'+ns.dataset.nospec);drawAll();return}
  const tl=t.closest('[data-tl]');if(tl){const x=TAG[selSc][+tl.dataset.tl];x.lv=x.lv===3?2:3;drawAll();return}
  const ok=t.closest('[data-pok]');if(ok){confirmP(ok.dataset.pok);return}
  const no=t.closest('[data-pno]');if(no){dismissP(no.dataset.pno);return}
