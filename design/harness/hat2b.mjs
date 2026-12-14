@@ -3,7 +3,7 @@
 export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,x)=>page.evaluate(f,x);
   // a part 1 record (Dec 14, 12:25 AM model)
-  await ev(()=>GroveShell.tool('hat'));await w(2500);
+  await ev(()=>GroveShell.tool('hat','Producer’s Brief'));await w(2500);
   await ev(()=>{const h=GroveBoard.handle();h.put('phb',{t:'phb',ar:'hat',w:['hat'],d:{core:[
       {id:'c1',n:'June’s performance',dept:'Cast',cr:5,ad:1,own:'joint',links:{sc:['7'],role:['1'],loc:[]},req:[{id:'r1',n:'Lead in every scene',lv:'E'}],bk:{acc:1,why:'No other June',at:1}},
       {id:'c2',n:'The cider press',dept:'Art',cr:2,ad:4,own:'mine',links:{sc:['8']},req:[],fb:'Any old press'},
@@ -11,7 +11,7 @@ export default async (page,ok,shot,errs)=>{
     kinds:[{id:'k1',n:'Three shoot days',note:'Hard maximum',kind:'Fixed'},{id:'k2',n:'Merging scenes',kind:'Ask first',who:'Max'}],
     acm:{'2506':'Fixed','3314':'Ask first'},sw:{'7':{w:5,land:['June says she won’t let him sell'],ch:[{id:'x',k:'pickup',det:'inserts',at:1}]}},scored:{at:1,dir:'Max'},locks:{sched:'2027-03-08'},
     roles:{'2':[{id:'t1',n:'Sixties',lv:'E',bk:{v:'Frank Doyle'}}]},dayreq:{'3':[{id:'d1',n:'Light before 9:30 AM',lv:'E'}]},log:[]}})});
-  await w(1500);await ev(()=>GroveShell.tool('hat'));await w(2500);
+  await w(1500);await ev(()=>GroveShell.tool('hat','Producer’s Brief'));await w(2500);
   const o=await ev(()=>GroveHat.rec());const by=n=>o.el.find(x=>x.n===n);
   ok('migrated in memory: version 2, elements made',o.v===2&&o.el.length===7);
   ok('core elements keep their tier from the old meters',by('June’s performance').tier==='Protect'&&by('The cider press').tier==='Gives first'&&by('Vintage primes').tier==='Flex');

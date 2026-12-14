@@ -2,7 +2,7 @@
 export default async function(page,ok,shot,errs){const w=t=>page.waitForTimeout(t);const ev=(f,a)=>page.evaluate(f,a);
   await ev(()=>GroveShell.newProduction());await w(1200);await ev(()=>{GroveShell.np('title','Blank Test')});await ev(()=>GroveShell.npCreate());
   await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&GroveShell.handle().doc.title==='Blank Test'&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await w(3000);
-  for(const r of [1,2]){await page.locator('.gstg .hat:visible').first().click();await w(1500);ok('opens from header '+r,await ev(()=>!!document.querySelector('.hb-top')))}
+  for(const r of [1,2]){await page.locator('.gstg .hat:visible').first().click();await w(1500);await ev(()=>go('Producer’s Brief'));await w(500);ok('opens from header, then the Brief '+r,await ev(()=>!!document.querySelector('.hb-top')))}
   for(const t of ['Scenes','Elements','Scenes','Elements'])for(const r of [1,2]){await page.locator(`.hb-tabs button:has-text("${t}")`).click();await w(500);ok(t+' empty state '+r,await ev(t=>t==='Scenes'?/Scenes come from the Schedule/.test(document.body.textContent):/Nothing here yet/.test(document.body.textContent),t))}
   await shot('b-empty');
   for(const r of [1,2]){await page.locator('.hb-add').click();await w(800)}ok('+ Element twice on blank',await ev(()=>GroveHat.rec().el.length===2));

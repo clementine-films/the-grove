@@ -28,8 +28,8 @@
     rights:[['Rights',['Owner & Sources','Chain','Registrations']],['Share',['Print']]],
     deliv:[['Delivery',['Deliveries','Assets','Paperwork','Press Kit','Archive']],['Share',['Print']]],
     fest:[['Festival Plan',['Plan','Festivals','Submissions','Screenings']],['Share',['Print']]],
-    hat:[['Producer Hat',['Producer’s Brief']]]};
-  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline',credits:'Credit List',rights:'Chain',deliv:'Deliveries',fest:'Plan',hat:'Producer’s Brief'};
+    hat:[['Producer Hat',['The Squeeze','Producer’s Brief','Decision Log']]]};
+  const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline',credits:'Credit List',rights:'Chain',deliv:'Deliveries',fest:'Plan',hat:'The Squeeze'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 
   function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];

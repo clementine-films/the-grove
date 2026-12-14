@@ -15,13 +15,14 @@ export default async (page,ok,shot,errs)=>{
   const has=s=>page.locator(s).count().then(n=>n>0);
   const txt=async s=>(await page.locator(s).count())?(await page.locator(s).first().textContent())||'':'';
   const reload=async()=>{await page.reload();await page.waitForFunction(()=>window.GroveBoard&&GroveBoard.tool&&GroveShell.handle(),null,{timeout:40000});await w(4500)};
-  const leave=async()=>{await ev(()=>GroveShell.tool('sched'));await w(1200);await ev(()=>GroveShell.tool('hat'));await w(1500)};
+  const leave=async()=>{await ev(()=>GroveShell.tool('sched'));await w(1200);await ev(()=>GroveShell.tool('hat','Producer’s Brief'));await w(1500)};
   const sideScroll=()=>ev(()=>document.documentElement.scrollWidth>window.innerWidth+2);
   const pan='.hb-pan';
   // open the tool (header button on desktop, twice)
-  if(!phone){await click('.gstg .hat');ok('header button opens Producer Hat',await ev(()=>GroveBoard.tool()==='hat'&&!!document.querySelector('.hb-top')));
-    await click('.gstg .hat');ok('header button again: still there',await has('.hb-tabs'))}
-  else{await ev(()=>GroveShell.tool('hat'));await w(2500);ok('opens on phone',await has('.hb-top'))}
+  // since part 2 (Dec 14) the header button opens The Squeeze; the Brief is the second page of the side nav
+  if(!phone){await click('.gstg .hat');ok('header button opens Producer Hat',await ev(()=>GroveBoard.tool()==='hat'&&!!document.querySelector('.sqz')));await click('.side .nav[data-p="Producer’s Brief"]');ok('side nav opens the Producer’s Brief',await has('.hb-top'));
+    await click('.side .nav[data-p="Producer’s Brief"]');ok('side nav again: still there',await has('.hb-tabs'))}
+  else{await ev(()=>GroveShell.tool('hat','Producer’s Brief'));await w(2500);ok('opens on phone',await has('.hb-top'))}
   ok('Scenes is the first tab and opens first',await ev(()=>/Scenes/.test(document.querySelector('.hb-tabs button').textContent)&&/Scenes/.test(document.querySelector('.hb-tabs button.on').textContent)));
   ok('14 scene rows',await ev(()=>document.querySelectorAll('.hb-srow').length===14));
   ok('no sideways scroll on Scenes',!(await sideScroll()));
@@ -252,7 +253,7 @@ export default async (page,ok,shot,errs)=>{
   await click(pan+' button[aria-label="Remove june-ref.png"]');ok('remove asks Sure?',/Sure\?/.test(await txt(pan)));await click(pan+' button[aria-label="Remove june-ref.png"]');await w(800);ok('file removed',!/june-ref\.png/.test(await txt(pan)));
   const [fc2]=await Promise.all([page.waitForEvent('filechooser'),click(pan+' button:text-is("+ Attach a file")')]);await fc2.setFiles({name:'june-ref-2.png',mimeType:'image/png',buffer:png});await w(2500);
   ok('attach again',/june-ref-2\.png/.test(await txt(pan)));await click(pan+' button[aria-label="Remove june-ref-2.png"]');await click(pan+' button[aria-label="Remove june-ref-2.png"]');await w(800);ok('removed again',!/june-ref-2/.test(await txt(pan)));
-  for(const r of [1,2]){await click(pan+' .hb-hd button:text-is("Casting ›")');await w(1200);ok('Casting › opens Casting '+r,await ev(()=>GroveBoard.tool()==='people'));await ev(()=>GroveShell.tool('hat'));await w(1500);ok('back in the Brief with June open '+r,await ev(()=>document.querySelector('.hb-pan .hb-en')&&document.querySelector('.hb-pan .hb-en').value==='June'))}
+  for(const r of [1,2]){await click(pan+' .hb-hd button:text-is("Casting ›")');await w(1200);ok('Casting › opens Casting '+r,await ev(()=>GroveBoard.tool()==='people'));await ev(()=>GroveShell.tool('hat','Producer’s Brief'));await w(1500);ok('back in the Brief with June open '+r,await ev(()=>document.querySelector('.hb-pan .hb-en')&&document.querySelector('.hb-pan .hb-en').value==='June'))}
   await openEl('The ledger');await ptab('Reference');ok('ledger serves one short scene: the page shows open',await has(pan+' .hb-rfs .hb-scp'));
   ok('the ledger is marked in the script',await ev(()=>!!document.querySelector('.hb-pan .hb-scp mark')));
   await shot('b07-reference');
@@ -310,7 +311,7 @@ export default async (page,ok,shot,errs)=>{
     ok('a Protect element’s held line is never offered as a move',await ev(()=>{const H=GroveHat.holds();return GroveBBCap.moves().every(m=>{const h=H[m.id]||H[m.line];return !h||!(h.tier==='Protect'||h.tier==='Fixed')||h.shared})}));
     ok('a Flex element’s line is tagged after the account’s others',await ev(()=>{const H=GroveHat.holds();return GroveBBCap.moves().filter(m=>(H[m.id]||{}).tier==='Flex').every(m=>m.late)}));
     await shot('b10-cap-solver');
-    await ev(()=>GroveShell.tool('hat'));await w(1500)}
+    await ev(()=>GroveShell.tool('hat','Producer’s Brief'));await w(1500)}
 
   // ---------- print
   await ev(()=>{window.__pr=0;window.print=()=>{window.__pr++}});
@@ -319,7 +320,7 @@ export default async (page,ok,shot,errs)=>{
   await click('.hb-top button:text-is("Print")');await w(2500);ok('Print again',await ev(()=>window.__pr===2));await ev(()=>window.dispatchEvent(new Event('afterprint')));await w(500);
 
   // ---------- view only, no money (a director with View): no Money tab, no edits
-  await ev(()=>{const h=GroveBoard.handle();window.__lv=h.level;window.__sl=h.sensLevel;h.level=()=>'v';h.sensLevel=()=>'n';GroveShell.tool('hat')});await w(1500);await ev(()=>render());await w(600);
+  await ev(()=>{const h=GroveBoard.handle();window.__lv=h.level;window.__sl=h.sensLevel;h.level=()=>'v';h.sensLevel=()=>'n';GroveShell.tool('hat','Producer’s Brief')});await w(1500);await ev(()=>render());await w(600);
   ok('view only: no Money tab',await ev(()=>!/Money/.test((document.querySelector('.hb-pan .hb-ptabs')||{}).textContent||'Money')));
   ok('view only: inputs disabled, no + Element',await ev(()=>!document.querySelector('.hb-add')&&document.querySelector('.hb-pan .hb-en').disabled));
   await ev(()=>{const h=GroveBoard.handle();h.level=window.__lv;h.sensLevel=window.__sl;render()});await w(600);
