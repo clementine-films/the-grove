@@ -9,3 +9,6 @@ from `data/sample-orchard-hours.js` — the same file the live site uses. Steps:
 `sb2.mjs` / `sb3.mjs` / `sb4.mjs` / `sbph.mjs` (W=390 HH=844) / `sbblank.mjs` (BLANK=1) = the Storyboard's tests: `STEPS=./sb2.mjs node jb.mjs out`. Run `python3 sbassets.py` first (test images + a scratch track).
 
 `hat2.mjs` = the Producer's Brief (Dec 14 rebuild): every control twice, leave / re-enter, refresh, Cap Solver marks and held lines (`STEPS=./hat2.mjs node jb.mjs out`; phone `W=390 HH=844`). `hat2b.mjs` = a part 1 record moving to the new model. `hatblank.mjs` (BLANK=1) = a blank production. Copy `jbfix.js` next to `jb.mjs` first.
+
+
+`brk.mjs` = the Schedule's Break Into Days (Dec 14): `STEPS=./brk.mjs node jb.mjs out` (sample), `BLANK=1` for a blank production, `W=390 HH=844` for a phone.

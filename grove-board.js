@@ -58,6 +58,8 @@
       case 'shot':shots[d.k]=d.s;break;case 'ver':vers.push(d);break;default:one[r.t]=d}}
     if(one.board){st.BOARD=one.board.BOARD||{};st.BONE=one.board.BONE||[]}
     if(days)for(const k in st.DAYS)if(!st.BOARD[k])st.BOARD[k]=freshDay();
+    // a day the Board holds always has its day record (a first day that was never saved on its own comes back as a plain day)
+    for(const k in st.BOARD)if(!st.DAYS[k])st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};
     if(one.sched){st.P=one.sched.P||st.P;st.RULES=one.sched.RULES||[];st.SC=one.sched.SC||st.SC;st.ECATS=one.sched.ECATS||st.ECATS}
     st.SEQ=Object.assign(seqDefault(),one.seq||{},{shots,gear:one.gear||{items:{}}});
     const sd=one.link&&one.link.sd||null;st.sd=sd;
@@ -67,7 +69,9 @@
 
   // compare with what was last sent; send only the records that changed
   function push(){if(!H||!PROD)return;const R=toRecs(snapState(),PROD);let n=0;
-    for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j)continue;if(H.put(id,o)){last.set(id,j);n++;H.started(o.ar)}}
+    // a blank production's first day exists only as the starting state; once any day is saved, every day is
+    const isDay=id=>id.slice(0,4)==='day~';const daysMoved=[...R].some(([id,o])=>isDay(id)&&last.get(id)!==JSON.stringify(o.d))||[...last.keys()].some(id=>isDay(id)&&!R.has(id));
+    for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j&&!(daysMoved&&isDay(id)&&!H.get(id)))continue;if(H.put(id,o)){last.set(id,j);n++;H.started(o.ar)}}
     for(const id of [...last.keys()])if(!R.has(id)){if(H.remove(id))n++;last.delete(id)}
     if(n){setSave(navigator.onLine?'Saving…':'Saved on this device');if(window.GroveTeam)GroveTeam.changed(H)}}
   function remember(){if(!H||!PROD)return;const k='g.where';let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
