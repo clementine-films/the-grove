@@ -3187,9 +3187,17 @@ Read for it: `design/producer-hat/part2/SPEC.md` section 1 ("NOT in part 2") and
 4. Decision Brief (screen 11): the problem · if nothing is decided · the options · trade-offs · her recommendation (an option or "Something else" with her reason) · the director's response. Printed. The director's link shows the full money detail (her answer 3).
 5. The Squeeze report (screen 10): Letter portrait, black + theme color, reserves strip, Today / Next 48 Hours with fuses, the three kinds. Default = summary only, detail pages one click away (her answer 4). Print button on The Squeeze, Reports group in the side nav.
 
-**Open (asked 2:30 PM):**
-a. **The director's own link.** A link someone opens WITHOUT signing in needs a new shared record and new Firestore rules, and rules can only be published from her Firebase console (not from a cloud session). Choices: the director opens it as a signed-in member of the production (works today), or a public link (she publishes the rules once; I write them and the steps).
-b. **Where the full page opens from.** Part 2 put decisions in the side panel. Proposal: an "Open full page ›" button in the panel header; cards keep opening the panel.
-c. **On-the-day page (screen 5): day bars** showing plan vs actual and what each option does to the days. Only the 12-hour and shoot-day catches carry day lengths per option today. Proposal: draw the bars on those two, nothing on the others.
-d. **Phone versions** of these pages are not on the canvas. Proposal: one column, the option grid becomes one option at a time with a letter switch; mock it for her before building, per her rule.
-e. Not in part 3 (no fact or part 4): options-close marks (no lead times exist), the Essentials check per option (requirements are free text), editable numbers inside an option (part 4, with Scenarios).
+**Five questions for Arsh before part 3 is built (asked 2:30 PM, re-explained 2:35 PM because the first wording was unclear; NONE answered yet):**
+
+1. **How does the director open a decision you send them?** Part 3 has a "Send to <director>" button. The mock shows the director opening a link and picking an option.
+   - Choice A: the director signs in to The Grove as a member of the production and sees it there. Works with what exists today.
+   - Choice B: a link that opens with no sign-in. This needs new database rules, and only Arsh can publish those, from her Firebase console. Claude writes the rules and the click-by-click steps.
+2. **How do you get from a decision to its full page?** Today a card on The Squeeze opens the decision in the side panel. Part 3 adds a bigger full-page view of the same decision. Proposal: a button "Open full page ›" at the top of the side panel. Cards keep opening the panel.
+3. **Day bars.** The mock's full page for a day that ran long draws a bar per shoot day (planned length against the 12-hour line) and shows what each option does to those days. The Grove only knows that for two kinds of decision: a day over 12 hours, and too many shoot days. Proposal: draw the bars on those two and leave them off every other decision.
+4. **Phone.** The mock only has desktop versions of these pages. Proposal: Claude mocks the phone versions first and she approves them before they are built.
+5. **Three things in the mock that part 3 will NOT have, for her to know (no answer needed unless she objects):**
+   - The marks showing when each option stops being possible. The Grove has no lead times to work them out from.
+   - The line under each option saying whether it meets every Essential. Requirements are typed as free text, so The Grove can't test them.
+   - Changing a number inside an option (for example a 20 min re-rig). That belongs to part 4, Scenarios.
+
+**To start the build in a fresh chat she can say:** "Build Producer Hat part 3. Read the last section of HANDOFF.md. My answers: 1 = …, 2 = …, 3 = …, 4 = …"
