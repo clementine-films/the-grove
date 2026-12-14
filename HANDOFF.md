@@ -2878,7 +2878,7 @@ Her note (11:08 PM): the Safety Plan The Grove builds is less flexible than NYU'
 - (11:24 PM) Her OK on (1): short collapsed "what The Grove fills" list per form in the app (facts correctable, Use new / Keep mine, red-line warnings) + "Download NYU's form, filled" on the Book row. ONLY open item: Location Agreement output for the owner (PDF with fillable owner fields — my rec — or Word with owner's lines blank). Then BUILD (fresh chat, she re-attaches the Safety Plan, Condition Report, Location Agreement Word files and the Project Agreement PDF).
 - (11:25 PM) Location Agreement output: a PDF with the production's blanks filled and fillable fields left for the owner's part. NOTHING open now: BUILD the whole "NYU forms rethink" section in a fresh chat (she re-attaches the four files).
 
-## Dec 13 (11:17–11:40 PM) — her answers on the 15 forms: BUILT and LIVE (board-v1796845600). ssfn.mjs 16/0 desktop and 390 px; ssf15.mjs 94/0; sp.mjs 145/0.
+## Dec 13 (11:17–11:40 PM) — her answers on the 15 forms: BUILT and LIVE (board-v1796845700; helper line removed). ssfn.mjs 16/0 desktop and 390 px; ssf15.mjs 94/0; sp.mjs 145/0.
 1. Nudity form (no boxes): The Grove fills only the header and "laws on hiring minors in the state of ___" (from Settings › shooting places; editable). Every confirmation and both signatures are the Director's and Producer's. With her blank: header + the state written into NYU's underscore line; without: a short Word doc (header + state). No Include lists / boxes.
 2. Specialty Equipment uses the Miscellaneous Other form (Include lists + blank). Schools shows "Miscellaneous Other & Specialty Equipment".
 3. Weapons Step 1 (name), Step 2 (request type) and box 5 Transportation: left to her, never filled.
