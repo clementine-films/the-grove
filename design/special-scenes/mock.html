@@ -194,7 +194,7 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 <li>Should proposals also show a small count on this side tab (the badge rule: only things waiting on your decision)? I'd say yes.</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances &amp; Releases</span></div>
 <div class="body"><div class="side" id="sideA"></div><div class="main">
-<div class="ph"><h1>Production Book</h1></div>
+<div class="ph"><h1 class="pbH">Production Book</h1></div>
 <div id="lvBar"></div>
 <div class="tabs"><span data-go="s3" class="on" id="ovTab">Special scenes</span><span data-go="s4" class="" data-nyu>Book</span><span data-go="s5" class="">Reviews &amp; filings</span></div>
 <div>
@@ -212,7 +212,7 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 <li>Rows that don't apply are hidden, with "Show rows not needed" to see them. OK?</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances &amp; Releases</span></div>
 <div class="body"><div class="side" id="sideB"></div><div class="main">
-<div class="ph"><h1>Production Book</h1><span class="sp"><label class="tick"><input type="checkbox" id="pbAll"> Show rows not needed</label><button class="b bk" id="pbZip">Download book</button></span></div>
+<div class="ph"><h1 class="pbH">Production Book</h1><span class="sp"><label class="tick"><input type="checkbox" id="pbAll"> Show rows not needed</label><button class="b bk" id="pbZip">Download book</button></span></div>
 <div id="pbOut" class="warn hide"></div><div class="tabs"><span data-go="s3" class="">Special scenes</span><span data-go="s4" class="on" data-nyu>Book</span><span data-go="s5" class="">Reviews &amp; filings</span></div>
 <div id="pbHead"></div>
 <div class="tabs" data-tabs="pb"><span data-t="bk" class="on">Book</span><span data-t="rv">Review</span></div>
@@ -223,10 +223,10 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 <!-- ===================== 5 REVIEWS & FILINGS ===================== -->
 <section class="scr" id="s5" data-n="5 Reviews & filings">
 <div class="q"><b>5 · Reviews &amp; filings</b> (every production). NYU's items come first and are locked; yours sit below. An item stays quiet until its trigger exists, then gets a date on the Production Timeline and a deadline in Producer Hat. Add one, change its trigger, save the set as your own sheet. Flip the sample to <b>Outside production</b> (top right) to see a non-NYU production.<ol><li>"Before" anchors: first shoot day, equipment checkout, or the tagged scene's shoot day. Any other anchor you'd count from (e.g. location load-in)?</li>
-<li>A fired item can also add a row to collect (e.g. the carrier's confirmation email). On NYU productions that row goes into the Production Book; on outside productions into Paperwork. OK?</li><li><b>New question:</b> on an outside production, does the side tab stay <b>Production Book</b> and hold your template's outside (industry) paperwork list in the Book tab, the way your Paperwork tab switches lists? Or keep the Book NYU-only, as agreed earlier, and call the tab something else there?</li></ol></div>
+<li>A fired item can also add a row to collect (e.g. the carrier's confirmation email). On NYU productions that row goes into the Production Book; on outside productions into Paperwork. OK?</li><li><b>Updated (your answer):</b> on outside productions the side tab is <b>Safety / Hazards</b>, with Safety and Reviews &amp; filings (no Book).</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances &amp; Releases</span></div>
 <div class="body"><div class="side" id="sideC"></div><div class="main">
-<div class="ph"><h1>Production Book</h1><span class="sp"><select id="rfSheet"><option value="">Switch on a saved sheet…</option><option value="ins">Hudson Mutual · production policy</option><option value="rh">Gotham Grip &amp; Electric</option></select><button class="b" id="rfSave">Save as my sheet</button></span></div>
+<div class="ph"><h1 class="pbH">Production Book</h1><span class="sp"><select id="rfSheet"><option value="">Switch on a saved sheet…</option><option value="ins">Hudson Mutual · production policy</option><option value="rh">Gotham Grip &amp; Electric</option></select><button class="b" id="rfSave">Save as my sheet</button></span></div>
 <div class="tabs"><span data-go="s3" class="">Special scenes</span><span data-go="s4" class="" data-nyu>Book</span><span data-go="s5" class="on">Reviews &amp; filings</span></div><div id="rfMsg" class="mini" style="margin-bottom:8px"></div>
 <div style="border:1.5px solid #111"><div class="ffr hd"><span></span><span>What</span><span>Who receives it</span><span>Due</span><span>Trigger</span><span>Date</span><span></span></div><div id="rfRows"></div></div>
 <div class="sec" style="margin-top:14px"><h3>Add an item</h3><div class="in">
@@ -307,7 +307,8 @@ const fmt=x=>x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'nu
 const RMDUE=()=>bback(CO,10);const REVIEW=D(2027,2,18);
 
 /* ---------- side nav for Clearances ---------- */
-function side(id){$(id).innerHTML=`<h4>Clearances</h4>`+['Releases','Permits','Insurance','Production Book','Music','Placements','Forms'].map(x=>`<a class="${x==='Production Book'?'on':''}" ${x==='Production Book'?'data-go="s3"':''}>${x}${x==='Production Book'&&props().length?` <span class="chip rd" style="margin-left:4px">${props().length}</span>`:''}</a>`).join('')}
+const PBN=()=>NYU()?'Production Book':'Safety / Hazards';
+function side(id){$$('.pbH').forEach(h=>h.textContent=PBN());$(id).innerHTML=`<h4>Clearances</h4>`+['Releases','Permits','Insurance','PB','Music','Placements','Forms'].map(x=>`<a class="${x==='PB'?'on':''}" ${x==='PB'?'data-go="s3"':''}>${x==='PB'?PBN():x}${x==='PB'&&props().length?` <span class="chip rd" style="margin-left:4px">${props().length}</span>`:''}</a>`).join('')}
 
 /* ---------- 1 RULE SET ---------- */
 let rsLv='a';SW.rsLv=v=>{rsLv=v;drawRS()};
@@ -481,7 +482,7 @@ const rowDue=r=>r.trg==='L3'?fmt(RMDUE()):fmt(REVIEW);
 const ST=['Needed','Complete','Ready for RM','Fix'];
 const pbShut=new Set(['F1','F4','F5']);
 function drawPB(){
- if(!NYU()){$('#pbHead').innerHTML='';$('#pbFolders').innerHTML='';$('#pbReview').innerHTML='';$('#pbOut').classList.remove('hide');$('#pbOut').textContent='No NYU book on an outside production (see the question above).';return}
+ if(!NYU()){$('#pbHead').innerHTML='';$('#pbFolders').innerHTML='';$('#pbReview').innerHTML='';$('#pbOut').classList.remove('hide');$('#pbOut').textContent='Outside productions have no Production Book: Safety / Hazards holds the safety flags and Reviews & filings.';return}
  $('#pbOut').classList.add('hide');
  const all=$('#pbAll').checked,on=PB.filter(rowOn),c=k=>on.filter(r=>pbSt[r.i]===k).length;
  $('#pbHead').innerHTML=lvBar()+`<div class="row" style="margin-bottom:12px;font-size:14px"><b>Needed ${c(0)+c(3)}</b><span>·</span><b>Complete ${c(1)}</b><span>·</span><b class="ok-g">Ready for RM ${c(2)}</b>${c(3)?`<span class="chip rd">${c(3)} to fix</span>`:''}</div>`;
