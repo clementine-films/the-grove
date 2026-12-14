@@ -660,6 +660,31 @@ details.col>summary .c{font:900 12px Lato}
 .scd select,.scd input[type=text]{font:700 12.5px Lato;border:1.5px solid #111;padding:4px 6px;background:#fff}
 .scd label.nw{display:flex;gap:6px;align-items:center;font-weight:700;font-size:12px}
 .scbk{margin-top:18px}
+.ownb{border:2px solid #111;margin-bottom:16px;background:#fff}
+.ownh{display:flex;align-items:center;gap:10px;background:#111;color:#fff;padding:9px 14px}.ownh h3{font-size:22px}.ownh .b{margin-left:auto}
+.ownbd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.ownl{padding:14px;border-right:1.5px solid #111}.ownr{padding:14px;background:#faf6f1}
+.ownl .row3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ownl h4,.ownr h4{margin:10px 0 6px;font:900 12px Lato}
+.ostp{display:grid;grid-template-columns:24px minmax(0,1fr) 26px;gap:8px;align-items:center;border:1.5px solid #111;padding:7px 9px;margin-bottom:6px;background:#fff}
+.ostp .num{width:22px;height:22px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:900;font-size:11px}
+.ostp .pr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ostp .pr b{font-size:12.5px}
+.ostp select,.ostp input{font:700 12.5px Lato;border:1.5px solid #111;padding:3px 6px;background:#fff;color:#111}.ostp input[type=number]{width:5em}
+.ostp .x{border:1.5px solid #111;background:#fff;font-weight:900;width:24px;height:24px;line-height:18px;padding:0}
+.blks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.blk h5{margin:0 0 4px;font:900 11px Lato}
+.blk button{display:block;width:100%;text-align:left;border:1.5px dashed #111;background:#fff;font-weight:700;font-size:12px;padding:4px 8px;margin-bottom:4px}
+.blk button:hover{border-style:solid}
+.ownr .tiles{padding:0}
+.ownr .tbar{border:1.5px solid #111;background:#fff;margin-bottom:10px}
+.mlc{list-style:none;margin:0 0 10px;padding:0}.mlc li{display:flex;gap:8px;align-items:center;font:500 15px "EB Garamond",serif;padding:3px 0}
+.mlc button{border:1.5px solid #111;background:#fff;font:900 11px Lato;padding:1px 7px;white-space:nowrap}.mlc button.y{background:#111;color:#fff}
+.ownf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-top:1.5px solid #111}
+.ownf .nt{margin:0;font-weight:900}
+.yrs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-2px 0 12px;font-weight:900;font-size:12px}
+.yrs button{border:1.5px solid #111;background:#fff;font-weight:900;font-size:12px;padding:2px 9px}
+.yrs .mine{border:1.5px solid #111;padding:2px 9px;box-shadow:inset 4px 0 0 var(--or)}
+@media (max-width:900px){.ownbd{grid-template-columns:1fr}.ownl{border-right:0;border-bottom:1.5px solid #111}.ownl .row3{grid-template-columns:1fr}}
 .cml{margin:6px 0;padding:6px 8px;border-left:3px solid var(--or);font-size:12px}.cml div{margin:2px 0}
 .pno.sgd{border-style:dotted!important;border-width:2px!important}
 .pno em.scA{border:1.5px solid currentColor;font-style:normal;font-weight:900;font-size:10.5px;padding:0 6px;align-self:flex-start}
@@ -679,6 +704,8 @@ details.col>summary .c{font:900 12px Lato}
 <li>New: <b>Must land</b> sits beside each scene's weight, 1 to 3 lines saying what the scene has to do. Click a scene: the Core elements linked to it are listed, and a Core card shows its scenes' must-land lines when you open it.</li>
 <li>New: <b>Changes agreed ahead</b>, marked with Lena at the scoring session. Solid black is agreed. Dotted is one The Grove suggests from facts it has (one actor and no lines → fewer setups; weight 1–2 → could be cut). It never suggests MOS. Accept or reject each. A weight 4–5 scene with nothing agreed is amber, and it's listed on the Backups tab too. Accept sc 5's one-moving-shot suggestion and watch option B on screen 5 turn solid.</li>
 <li>New: <b>kinds of change</b>, grouped by category in "Add a change": Story and words · People · Coverage · Place · Time and light · Action, props and hazards · Sound and music. The Grove suggests one from facts it already has: e.g. sc 3's lighting turnaround → cheat the reverse, sc 6 alone at its location → use a set we already have, sc 2's street background → thin the crowd. VO can be added by hand but is never suggested; MOS isn't offered.</li>
+<li>New: <b>Your own change</b>. Click it (or pick it at the bottom of any scene's "Add a change"). It opens with an example, "Move it to the stairwell", built from three blocks: move to a room, interior, background to 0. The right side tries it on a scene and draws the effects with the same tiles as the what-if. Try it on sc 8: the stairwell fails the greenhouse's Essentials. Try it on sc 2: no problems, a company move and six background saved. Must-land lines are Lena's call, so she marks each one. Save puts it in its category, marked as yours, for this and later productions.</li>
+<li>Your own change can carry a "suggest it when" rule, so The Grove offers it like a built-in kind, and a time estimate it uses until the shot list has real numbers.</li>
 <li>New: anything that needs new words carries <span class="rw">Rewrite needed · Lena</span>. The Grove can suggest cutting existing lines or action, but never writes new ones.</li>
 <li>The fixed-and-gives tab is the same data as the Cap Solver's money view.</li>
 <li>Audit fix: cards say "N open items" and link to them, not "open catches".</li>
@@ -693,7 +720,7 @@ details.col>summary .c{font:900 12px Lato}
 <div data-p="core" class="bp"><div class="dchips" id="dchips"></div><div class="tc" id="tc"></div></div>
 <div data-p="rq" class="bp" style="display:none"><div class="rqt" id="rqt"></div></div>
 <div data-p="kinds" class="bp" style="display:none"><div class="kinds" id="kinds"></div></div>
-<div data-p="w" class="bp" style="display:none"><div class="scwh" id="scwh"></div><div class="scw3" id="scw"></div>
+<div data-p="w" class="bp" style="display:none"><div class="scwh" id="scwh"></div><div class="yrs" id="yrs"></div><div id="ownb"></div><div class="scw3" id="scw"></div>
 <h2 style="margin:18px 0 8px;font-size:22px">Role traits · The Gardener</h2>
 <div><span class="req E">Older woman · Essential</span><span class="req E">Spanish-speaking · Essential</span><span class="req P">Age 60–70 · Preferred</span><span class="req P">Knows plants by touch · Preferred</span><span class="req O">Height · Open</span></div></div>
 </div></div></div></section>
@@ -1262,6 +1289,83 @@ const scGap=()=>SC.filter(x=>x.w>=4&&!x.ag.length);
 const RWT='<span class="rw">Rewrite needed · Lena</span>';
 const chipA=a=>`<span class="scx ag"><b>${a.k}</b>${a.d?' · '+a.d:''}${a.rw?' '+RWT:''}</span>`;
 let scOpen={};
+// your own change · building blocks → effects
+const ROOMS={'Bergen St stairwell':{site:'Bergen St',sz:3,light:'Practical light only'},'Bergen St living room':{site:'Bergen St',sz:5,east:1,win:[450,560]},'Bergen St kitchen':{site:'Bergen St',sz:4,kitchen:1,light:'North window'},'Bergen St backyard':{site:'Bergen St',sz:8,ext:1},'Halsey St apartment':{site:'Halsey St',sz:5,east:1,kitchen:1,win:[460,550]},'Greenhouse':{site:'Greenhouse',sz:6,glass:1},'Clinton St apartment':{site:'Clinton St',sz:4}};
+const SF={1:{room:'Greenhouse',ie:'INT',tod:'Morning',day:2,cast:['Ines'],bg:0,su:3},2:{room:'Fulton St bus stop',site:'Fulton St',ie:'EXT',tod:'Morning',day:1,cast:['Ines'],bg:6,su:3,tags:['Public street']},3:{room:'Greenhouse',ie:'INT',tod:'Midday',day:2,cast:['Ines','The Gardener'],bg:0,su:5},4:{room:'Halsey St apartment',ie:'INT',tod:'Morning',day:3,cast:['Ines'],bg:0,su:4},5:{room:'Bergen St backyard',ie:'EXT',tod:'Midday',day:1,cast:['Ines'],bg:0,su:4},6:{room:'Clinton St apartment',ie:'INT',tod:'Midday',day:2,cast:['Ines'],bg:0,su:2},7:{room:'Bergen St stairwell',ie:'INT',tod:'Night',day:2,cast:['Ines'],bg:0,su:2},8:{room:'Greenhouse',ie:'EXT',tod:'Golden hour',day:2,cast:['Ines','The Gardener'],bg:0,su:4},9:{room:'Bergen St backyard',ie:'EXT',tod:'Golden hour',day:3,cast:['Ines'],bg:0,su:2}};
+SF[7].room='Bergen St bathroom';ROOMS['Bergen St bathroom']={site:'Bergen St',sz:2};
+const siteOf=r=>(ROOMS[r]||{}).site||SF[2].site;
+const daySites=d=>Object.entries(SF).filter(([n,f])=>f.day===d).map(([n,f])=>[+n,f.room in ROOMS?siteOf(f.room):f.site]);
+const BLK=[['Place and time',[['room','Move to another room or location',[['room','sel',Object.keys(ROOMS)]]],['ie','Interior or exterior',[['v','sel',['INT','EXT']]]],['tod','Change the time of day',[['v','sel',['Morning','Midday','Golden hour','Night']]]],['day','Move to another shoot day',[['v','sel',['Day 1','Day 2','Day 3']]]]]],
+['People',[['castout','Take a cast member out',[['v','sel',['The Gardener','Ines']]]],['bg','Change the background count',[['v','num',0]]],['double','Swap an actor for a double',[['v','sel',['Ines','The Gardener']]]]]],
+['Things',[['thing','Add or remove a prop, wardrobe, vehicle, animal or gear',[['a','sel',['Remove','Add']],['v','txt','']]]]],
+['Shooting',[['su','Change the number of setups',[['v','num',1]]],['len','Change the scene length',[['v','num',4,'eighths']]]]],
+['Tags',[['tag','Add or remove a tag',[['a','sel',['Remove','Add']],['v','sel',['Public street','Driving','Water','Stunt','Candles','Source music']]]]]],
+['Words',[['words','Needs new words',[]],['cut','Cut existing lines',[['v','txt','']]]]]];
+const BLKF=Object.fromEntries(BLK.flatMap(([c,bs])=>bs.map(b=>[b[0],b])));
+const TRG=['Never · only when I pick it','A weather risk on an exterior','A location used for one scene','Background cost over its share','A turnaround past 12 hours','Actors never free the same day','A special-scene tag','Power over a circuit'];
+const MYK=[];let OD=null,ownTry=8,ownMsg='';
+const newDraft=()=>({name:'Move it to the stairwell',cat:'Place',agree:'Lena',steps:[{t:'room',room:'Bergen St stairwell'},{t:'ie',v:'INT'},{t:'bg',v:0}],trg:TRG[1],mins:20,ml:{}});
+const reqsFor=n=>EL.filter(e=>(e.scs||[]).includes(n)&&(e.dep==='Locations')).flatMap(e=>e.rq.filter(r=>r[0]!=='O').map(r=>[r[0],r[1]]));
+const reqOk=(t,r)=>({'East-facing window':!!r.east,'Light before 9:30 AM':!!(r.win&&r.win[0]<570),'A kitchen':!!r.kitchen,'Glass roof':!!r.glass,'Room for camera + 4':(r.sz||0)>=5,'Third floor or lower':1,'Within 30 min of Crew Meet':1})[t];
+const ownEffects=(D,n)=>{const f=SF[n],T=[];let room=f.room,ie=f.ie,day=f.day,bg=f.bg,su=f.su,cast=[...f.cast],tags=[...(f.tags||[])];const ed=i=>[i+1];
+D.steps.forEach((st,i)=>{
+ if(st.t==='room'){const R=ROOMS[st.room],from=room;room=st.room;
+  T.push({l:'sch',w:'Location',e:ed(i),d:DRAW.move(from,st.room),cap:R.site===siteOf(from)?'Same site':'New site · '+R.site});
+  const oldS=f.room in ROOMS?siteOf(f.room):f.site,others=daySites(day).filter(([m])=>m!==n).map(x=>x[1]);
+  if(!others.includes(oldS)&&others.includes(R.site))T.push({l:'ppl',w:'Company moves · Day '+day,e:ed(i),d:DRAW.move('2 moves','1 move'),cap:'One move saved · about 25 min'});
+  else if(!others.includes(R.site))T.push({l:'ppl',w:'Company moves · Day '+day,e:ed(i),amb:1,d:DRAW.move('Day '+day+' sites',R.site+' added'),cap:'Adds a company move · about 25 min'});
+  if(f.tod==='Morning'||f.tod==='Midday')T.push(R.win?{l:'sch',w:'Light',e:ed(i),d:DRAW.win(R.win,[465,545],1),cap:'Window light 7:30–9:20 AM'}:{l:'sch',w:'Light',e:ed(i),amb:1,d:DRAW.chips([[R.light||'Lit by us','todo']]),cap:(R.light||'Lit by us')+' · Lighting Plan entry'});
+  T.push({l:'sent',w:'Paperwork',e:ed(i),d:DRAW.chips(R.site===siteOf(f.room in ROOMS?f.room:'')?[['Location agreement · '+R.site,'done']]:['Bergen St','Halsey St','Greenhouse'].includes(R.site)?[['Location agreement · '+R.site,'done'],['Insurance · '+R.site,'done']]:[['Location agreement · '+R.site,'todo']]),cap:['Bergen St','Greenhouse','Halsey St'].includes(R.site)?'Already signed':'One agreement to sign'})}
+ else if(st.t==='ie'){if(st.v!==ie){T.push({l:'sch',w:'Weather',e:ed(i),d:DRAW.chips(st.v==='INT'?[['Rain risk on Day '+day,'void']]:[['Rain risk on Day '+day,'todo']]),cap:st.v==='INT'?'Rain no longer matters':'Now open to rain'})}ie=st.v}
+ else if(st.t==='bg'){const v=Math.max(0,+st.v||0);if(v!==bg){T.push({l:'ppl',w:'Background',e:ed(i),d:DRAW.move(bg+' background',v+' background'),cap:(bg-v>0?bg-v+' fewer releases and meals':v-bg+' more releases and meals')});T.push({l:'bud',w:'Uncommitted money',e:ed(i),d:DRAW.money(410,v>bg?(v-bg)*12:0,'Gives first',1),cap:v<bg?'$'+(bg-v)*12+' back · meals':'+$'+(v-bg)*12+' · meals'})}bg=v}
+ else if(st.t==='su'){const v=Math.max(1,+st.v||1);T.push({l:'sch',w:'Setups',e:ed(i),d:DRAW.move(su+' setups',v+(v>1?' setups':' setup')),cap:(su-v>=0?'Saves about '+(su-v)*20:'Adds about '+(v-su)*20)+' min'});su=v}
+ else if(st.t==='castout'){if(cast.includes(st.v)){cast=cast.filter(c=>c!==st.v);T.push({l:'ppl',w:'Cast',e:ed(i),d:DRAW.chips([[st.v,'void']]),cap:st.v+' out of sc '+n})}else T.push({l:'ppl',w:'Cast',e:ed(i),amb:1,d:DRAW.chips([[st.v+' isn’t in sc '+n,'todo']]),cap:'Nothing to take out'})}
+ else if(st.t==='tag'){T.push({l:'due',w:'Tags',e:ed(i),d:DRAW.chips([[st.v,st.a==='Remove'?'void':'todo']]),cap:(st.a==='Remove'?'Removed · ':'Added · ')+st.v+(['Candles','Water','Stunt','Driving'].includes(st.v)?' · NYU level rechecked':'')})}
+ else if(st.t==='words')T.push({l:'story',w:'Script',e:ed(i),d:DRAW.chips([['Rewrite needed · Lena','todo']]),cap:'Lena writes the new words'});
+ else if(st.t==='cut')T.push({l:'story',w:'Script',e:ed(i),d:DRAW.chips([['Cut · '+(st.v||'lines to name'),'todo']]),cap:'Suggested revision · Script Desk'});
+ else if(st.t==='day'){const d2=+String(st.v).slice(-1);T.push({l:'sch',w:'Shoot day',e:ed(i),d:DRAW.move('Day '+day,'Day '+d2),cap:'Board and call sheets move'});day=d2}
+ else{const B=BLKF[st.t];T.push({l:'sch',w:B[1],e:ed(i),d:DRAW.move('Before','After'),cap:[st.a,st.v].filter(Boolean).join(' · ')||'Changed'})}});
+const R=ROOMS[room]||{},rq=reqsFor(n).map(([k,t])=>[k,t,room in ROOMS?reqOk(t,R):1]);
+rq.filter(r=>!r[2]&&r[0]==='E').forEach(r=>T.unshift({l:'story',w:'Essential missed',e:[],bad:1,d:DRAW.chips([[r[1],'block']]),cap:'This change can’t be offered for sc '+n}));
+if(D.mins&&!D.steps.some(s=>s.t==='su'))T.push({l:'sch',w:'Time',e:[],d:DRAW.chips([['Your estimate','todo']]),cap:'Saves about '+D.mins+' min until the shot list has numbers'});
+return {T,rq}};
+const ownOpen=(i,n)=>{OD=i===null||i===undefined?newDraft():JSON.parse(JSON.stringify(MYK[i]));OD.idx=i===null||i===undefined?-1:i;if(n)ownTry=n;ownMsg='';drawOwn();const el=$('#ownb');el&&el.scrollIntoView({block:'start'})};
+const tileH=(t,i)=>`<div class="tile${t.bad?' bad':''}${t.amb?' amb':''} wi"><div class="th"><span class="ln ${LN[t.l][1]}">${LN[t.l][0]}</span>${t.e.map(x=>`<span class="cz2">${x}</span>`).join('')}</div><b class="tw">${t.w}</b>${t.d}<div class="tc2">${t.cap}</div></div>`;
+const drawOwn=()=>{if(!$('#yrs'))return;
+$('#yrs').innerHTML=`<button id="ownnew">+ Your own change</button>${MYK.map((o,i)=>`<span class="mine">${o.name} · ${o.cat}</span><button data-oe="${i}">Edit</button>`).join('')}`;
+$('#ownnew').addEventListener('click',()=>ownOpen(null));$$('#yrs [data-oe]').forEach(b=>b.addEventListener('click',()=>ownOpen(+b.dataset.oe)));
+if(!OD){$('#ownb').innerHTML='';return}
+const D=OD,sc=scOf(ownTry),{T,rq}=ownEffects(D,ownTry),bad=T.filter(t=>t.bad).length;T.sort((a,b)=>(b.bad?1:0)-(a.bad?1:0));
+$('#ownb').innerHTML=`<div class="ownb"><div class="ownh"><h3>${D.idx>=0?'Edit your change':'Your own change'}</h3><button class="b" id="ownx">Close</button></div><div class="ownbd">
+<div class="ownl"><div class="row3"><label class="fl2"><b>Name</b><input id="own-n" value="${D.name.replace(/"/g,'&quot;')}"></label><label class="fl2"><b>Category</b><select id="own-c">${CK.map(([c])=>`<option${c===D.cat?' selected':''}>${c}</option>`).join('')}</select></label><label class="fl2"><b>Who agrees</b><select id="own-a">${['Lena','Ari (DP)','Just me'].map(a=>`<option${a===D.agree?' selected':''}>${a}</option>`).join('')}</select></label></div>
+<h4>What it does</h4><div id="own-st">${D.steps.map((st,i)=>{const B=BLKF[st.t];return `<div class="ostp"><span class="num">${i+1}</span><span class="pr"><b>${B[1]}</b>${B[2].map(([k,ty,o,u])=>ty==='sel'?`<select data-i="${i}" data-k="${k}">${o.map(x=>`<option${String(st[k])===x?' selected':''}>${x}</option>`).join('')}</select>`:ty==='num'?`<input type="number" min="0" data-i="${i}" data-k="${k}" value="${st[k]??o}">${u?' '+u:''}`:`<input type="text" data-i="${i}" data-k="${k}" value="${(st[k]||'').replace(/"/g,'&quot;')}">`).join('')}</span><button class="x" data-i="${i}" aria-label="Remove step">×</button></div>`}).join('')||'<p class="nt">Add a block below.</p>'}</div>
+<h4>Add a block</h4><div class="blks">${BLK.map(([c,bs])=>`<div class="blk"><h5>${c}</h5>${bs.map(b=>`<button data-b="${b[0]}">${b[1]}</button>`).join('')}</div>`).join('')}</div>
+<div class="row3" style="margin-top:12px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label class="fl2"><b>Suggest it when</b><select id="own-t">${TRG.map(t=>`<option${t===D.trg?' selected':''}>${t}</option>`).join('')}</select></label><label class="fl2"><b>Saves about (min)</b><input type="number" min="0" id="own-m" value="${D.mins}"></label></div></div>
+<div class="ownr"><label class="fl2"><b>Try it on</b><select id="own-try">${SC.map(x=>`<option value="${x.n}"${x.n===ownTry?' selected':''}>Sc ${x.n} · ${x.t}</option>`).join('')}</select></label>
+<div class="tbar"><span class="tcount${bad?' bad':''}">${bad?bad+' problem'+(bad>1?'s':''):'No problems'}</span><span>${D.steps.length} block${D.steps.length===1?'':'s'}</span>${rq.length?`<span class="treq">${rq.map(([k,t,m])=>`<span class="req ${k}">${m?'✓':'✕'} ${t}</span>`).join('')}</span>`:''}</div>
+<h4>Must land · ${D.agree==='Just me'?'your call':D.agree.split(' ')[0]+'’s call'}</h4><ul class="mlc">${sc.ml.map((m,j)=>{const v=(D.ml[ownTry]||{})[j];return `<li><button data-j="${j}" class="${v===1?'y':''}">${v===1?'✓ Keeps it':v===0?'✕ Loses it':'Keeps it?'}</button>${m}</li>`}).join('')}</ul>
+<div class="tiles">${T.map(tileH).join('')}</div></div></div>
+<div class="ownf"><button class="b bk" id="own-save"${!D.name.trim()||!D.steps.length?' disabled':''}>${D.idx>=0?'Save changes':'Save to '+D.cat}</button><button class="b" id="own-use"${!D.name.trim()||!D.steps.length||bad?' disabled':''}>Save and agree it for sc ${ownTry}</button><p class="nt">${ownMsg}</p></div></div>`;
+const upd=()=>drawOwn();
+$('#ownx').addEventListener('click',()=>{OD=null;drawOwn()});
+$('#own-n').addEventListener('input',e=>{D.name=e.target.value;const ok=D.name.trim()&&D.steps.length;$('#own-save').disabled=!ok;$('#own-use').disabled=!ok||bad});
+$('#own-c').addEventListener('change',e=>{D.cat=e.target.value;$('#own-save').textContent=D.idx>=0?'Save changes':'Save to '+D.cat});
+$('#own-a').addEventListener('change',e=>{D.agree=e.target.value;upd()});
+$('#own-t').addEventListener('change',e=>{D.trg=e.target.value});
+$('#own-m').addEventListener('input',e=>{D.mins=Math.max(0,+e.target.value||0);const tb=$('#ownb .tiles');const {T:T2}=ownEffects(D,ownTry);T2.sort((a,b)=>(b.bad?1:0)-(a.bad?1:0));tb.innerHTML=T2.map(tileH).join('')});
+$('#own-try').addEventListener('change',e=>{ownTry=+e.target.value;upd()});
+$$('#own-st select').forEach(x=>x.addEventListener('change',()=>{D.steps[+x.dataset.i][x.dataset.k]=x.value;upd()}));
+$$('#own-st input').forEach(x=>x.addEventListener('change',()=>{D.steps[+x.dataset.i][x.dataset.k]=x.type==='number'?Math.max(0,+x.value||0):x.value;upd()}));
+$$('#own-st .x').forEach(x=>x.addEventListener('click',()=>{D.steps.splice(+x.dataset.i,1);upd()}));
+$$('#ownb .blk button').forEach(b=>b.addEventListener('click',()=>{const B=BLKF[b.dataset.b],st={t:B[0]};B[2].forEach(([k,ty,o])=>st[k]=ty==='sel'?o[0]:o);D.steps.push(st);upd()}));
+$$('#ownb .mlc button').forEach(b=>b.addEventListener('click',()=>{const m=D.ml[ownTry]=D.ml[ownTry]||{},j=+b.dataset.j;m[j]=m[j]===1?0:m[j]===0?undefined:1;upd()}));
+const save=()=>{const name=D.name.trim(),o={name,cat:D.cat,agree:D.agree,steps:D.steps,trg:D.trg,mins:D.mins,ml:D.ml};
+CK.forEach(c=>{c[1]=c[1].filter(k=>!(D.idx>=0&&k===MYK[D.idx].name))});
+if(D.idx>=0)MYK[D.idx]=o;else{const ex=MYK.findIndex(x=>x.name===name);if(ex>=0)MYK[ex]=o;else MYK.push(o)}
+const cat=CK.find(c=>c[0]===D.cat);if(!cat[1].includes(name))cat[1].push(name);return name};
+$('#own-save').addEventListener('click',()=>{const nm=save();OD=null;drawSCW();ownMsg='';$('#yrs').insertAdjacentHTML('beforeend',`<span class="nt" id="ownok">✓ “${nm}” is in ${MYK.find(x=>x.name===nm).cat}</span>`)});
+$('#own-use').addEventListener('click',()=>{const nm=save(),n=ownTry;scAdd(n,{k:nm,d:'',rw:D.steps.some(s=>s.t==='words')?1:0,src:'Added Wed, Mar 10 · with '+(D.agree==='Just me'?'you':D.agree.split(' ')[0])});logIt('Sc '+n+' · change agreed ahead',nm,'Your own change.',D.agree==='Lena'?'joint':'mine',D.agree==='Lena'?'Arsh · Lena':'Arsh');OD=null;scOpen[n]=1;drawSCW();drawBKsc()})};
+
 const drawSCW=()=>{const nsg=SC.reduce((t,x)=>t+x.sg.length,0),gp=scGap();
 $('#scwh').innerHTML=`<span class="lk2 dn">✓ Scored with Lena · Fri, Feb 26</span>${nsg?`<span class="scs">${nsg} suggested · accept or reject</span>`:''}${gp.length?`<span class="noo">${gp.length} weight 4–5 scene${gp.length>1?'s':''} with nothing agreed ahead</span>`:''}<span class="lk2">Schedule lock · Thu, Mar 11 · checks again</span>`;
 $('#scw').innerHTML=`<div class="sch3"><div>Scene</div><div></div><div>Weight</div><div>Must land</div><div>Changes agreed ahead</div></div>`+SC.map((x,i)=>{const core=EL.filter(e=>(e.scs||[]).includes(x.n));const gap=x.w>=4&&!x.ag.length;
@@ -1269,12 +1373,13 @@ return `<div class="scr3${gap?' gap':''}${scOpen[x.n]?' op':''}" data-n="${x.n}"
 <div class="chg">${x.ag.map(chipA).join('')}${x.sg.map((g,j)=>`<span class="scx sg"><b>${g.k}</b>${g.d?' · '+g.d:''}${g.rw?' '+RWT:''} <small>${g.why}</small><button class="ok" data-n="${x.n}" data-j="${j}">Accept</button><button class="no" data-n="${x.n}" data-j="${j}">Reject</button></span>`).join('')}${gap&&!x.sg.length?'<span class="noo">Nothing agreed ahead</span>':gap?'<span class="noo">Nothing agreed ahead yet</span>':''}</div>
 <div class="scd"><div><h5>Why it matters</h5><div class="why3">${x.y}</div><h5 style="margin-top:10px">Linked to the Core</h5><ul>${core.length?core.map(e=>`<li>${e.n}</li>`).join(''):'<li>No Core element</li>'}</ul></div>
 <div><h5>Agreed ahead</h5><ul>${x.ag.length?x.ag.map(a=>`<li><b>${a.k}</b>${a.d?' · '+a.d:''}${a.rw?' · Rewrite needed · Lena':''}<br>${a.src}</li>`).join(''):'<li>Nothing yet</li>'}</ul></div>
-<div class="addc"><h5>Add a change agreed with Lena</h5><select data-n="${x.n}">${CK.map(([c,ks])=>`<optgroup label="${c}">${ks.map(k=>`<option>${k}</option>`).join('')}</optgroup>`).join('')}</select><input type="text" data-n="${x.n}" placeholder="What exactly"><label class="nw"><input type="checkbox" data-n="${x.n}"> Needs new words</label><button class="b bk scadd" data-n="${x.n}">Add</button></div></div></div>`}).join('');
+<div class="addc"><h5>Add a change agreed with Lena</h5><select data-n="${x.n}">${CK.map(([c,ks])=>`<optgroup label="${c}">${ks.map(k=>`<option value="${k}">${k}${MYK.some(o=>o.name===k)?' · yours':''}</option>`).join('')}</optgroup>`).join('')}<option value="__own">+ Your own change…</option></select><input type="text" data-n="${x.n}" placeholder="What exactly"><label class="nw"><input type="checkbox" data-n="${x.n}"> Needs new words</label><button class="b bk scadd" data-n="${x.n}">Add</button></div></div></div>`}).join('');
 $$('#scw .scr3').forEach(r=>r.addEventListener('click',e=>{if(e.target.closest('.scd,button'))return;const n=+r.dataset.n;scOpen[n]=!scOpen[n];drawSCW()}));
 $$('#scw .ok').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const x=scOf(+b.dataset.n),g=x.sg[+b.dataset.j];x.sg.splice(+b.dataset.j,1);x.ag.push(Object.assign({},g,{src:'Accepted Wed, Mar 10 · with Lena'}));logIt('Sc '+x.n+' · change agreed ahead',g.k+(g.d?' · '+g.d:''),'Suggested by The Grove, accepted.','joint','Arsh · Lena');drawSCW();drawBKsc();drawD1();drawPhone()}));
 $$('#scw .no').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const x=scOf(+b.dataset.n),g=x.sg[+b.dataset.j];x.sg.splice(+b.dataset.j,1);S.screj++;logIt('Sc '+x.n+' · suggestion rejected',g.k+(g.d?' · '+g.d:''),'','joint','Arsh · Lena');drawSCW();drawBKsc()}));
+$$('#scw select').forEach(sl=>sl.addEventListener('change',e=>{if(sl.value==='__own'){sl.value=CK[0][1][0];ownOpen(null,+sl.dataset.n)}}));
 $$('#scw .scadd').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const n=+b.dataset.n,k=$(`#scw select[data-n="${n}"]`).value,d=$(`#scw input[type=text][data-n="${n}"]`).value.trim(),rw=$(`#scw input[type=checkbox][data-n="${n}"]`).checked;if(!d)return;scAdd(n,{k,d,rw:rw?1:0,src:'Added Wed, Mar 10 · with Lena'});logIt('Sc '+n+' · change agreed ahead',k+' · '+d,'','joint','Arsh · Lena');drawSCW();drawBKsc()}));
-drawBKsc()};
+drawBKsc();drawOwn()};
 const drawBKsc=()=>{if(!$('#scbk'))return;const gp=scGap();$('#scbk').innerHTML=`<h3>Scenes · weight 4 or 5</h3><div class="bksum${gp.length?' a':''}"><b>${gp.length?gp.length+' scene'+(gp.length>1?'s have':' has')+' no change agreed ahead':'Every weight 4–5 scene has a change agreed ahead'}</b><span>Mark them with Lena on Scene weights</span></div>
 <div class="bkt">${SC.filter(x=>x.w>=4).map(x=>`<div class="bkr${x.ag.length?'':' gap'}"><div><b>Sc ${x.n} · ${x.t}</b><br>${pips(x.w)}</div><div>${x.ag.length?x.ag.map(chipA).join(' '):`<span class="noo">Nothing agreed ahead</span> <button class="b scgo">Open Scene weights</button>`}</div></div>`).join('')}</div>`;
 $$('#scbk .scgo').forEach(b=>b.addEventListener('click',()=>$('#btabs a[data-t="w"]').click()))};
