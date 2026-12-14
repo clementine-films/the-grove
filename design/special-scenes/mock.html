@@ -147,7 +147,7 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 
 <!-- ===================== 1 RULE SET ===================== -->
 <section class="scr" id="s1" data-n="1 NYU chart">
-<div class="q"><b>1 · NYU's chart as a school rule set</b> (Home › Rules &amp; Requirements, new <b>Schools</b> tab). Built from your template's Special Scene Chart tab (rev. 7/8/2026). Search, filter by level, open a category. It's locked: only the verify tick and the update date change.
+<div class="q"><b>1 · NYU's chart as a school rule set</b> (Home › Rules &amp; Requirements, new <b>Schools</b> tab). The same chart Script Desk already carries (rev. 7/8/2026), with NYU's full wording under each type. Search, filter by level, open a category. It's locked: only the verify tick and the update date change.
 <ol><li><b>Updated (your answer):</b> the two lines NYU leaves open (remote wilderness, other elevated-risk element) show <b>Level 2 · Level 3</b> here; you choose the level on each tag (screen 2: pick Misc or Hazardous Location, or click the level on a tag to switch it).</li>
 <li>The Level 3 deadline (10 business days before equipment checkout) and the initial book review (about 3 weeks before checkout) sit at the top as the chart's two deadlines. Anything else NYU dates that you want here?</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Home<span>›</span>Rules &amp; Requirements</span></div>
@@ -167,10 +167,11 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 
 <!-- ===================== 2 TAG A SCENE ===================== -->
 <section class="scr" id="s2" data-n="2 Tag a scene">
-<div class="q"><b>2 · Where a scene gets tagged.</b> Click a strip, then <b>+ Special scene</b>: pick the kind, then the exact line from the chart. Add a Level 3 tag to Sc 12 to see the warning before the level goes up. Switch to <b>Script Desk</b> to tag from the script.
-<ol><li><b>Where:</b> I recommend <b>both, one list</b>. The tag lives on the scene in The Grove (Schedule scene panel and the Special scenes page). In a linked Script Desk, you can also tag a line, and it arrives like any other Script Desk element (removals and changes follow). OK?</li>
-<li>On the Board, a strip shows only a small level mark (L2 / L3) and the kind, nothing else. OK, or no mark on strips at all?</li>
-<li>"Minors on set" and "Night exterior" aren't on NYU's chart. They stay as safety tags with a specialist but no level. OK?</li></ol></div>
+<div class="q"><b>2 · Tagging a scene.</b> The Grove now uses <b>Script Desk's own lists and flow</b>: on NYU productions the NYU chart (Level → Category → Type, NYU wording under each type, plan / notes); on outside productions Script Desk's general safety checklist (what it is + details and plan, no levels). A tag made in either tool is the same tag. Click a strip, then <b>Flag a special scene</b>; try Level 3 → Fire on Sc 12 to see the warning. Flip the sample to <b>Outside production</b> for the checklist. The <b>Script Desk</b> tab shows a line tagged from the script.
+<ol><li>The Grove adds only what Script Desk doesn't have: the specialist for each type (my matches from your Paperwork tab's CV rows, check them), the call-sheet safety note, and the production's level with its Risk Management date. OK?</li>
+<li>Script Desk's word spotting (dashed "candles", "rooftop" in the script) stays in Script Desk. The Grove's proposals (screen 3) come only from facts Script Desk can't see: Lighting Plan, Locations, Needs, Casting. OK?</li>
+<li>"NYU Tisch features" in Script Desk is set per script. When a script is linked, the production's NYU setting decides, and Script Desk follows it. If they disagree, The Grove asks you once. OK?</li>
+<li>On the Board, a strip shows only a small level mark (L2 / L3) and the category. OK, or no mark on strips at all?</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Schedule</span></div>
 <div class="tabs" style="padding:0 18px;margin:0;border-bottom:1.5px solid #111" data-tabs="tw"><span data-t="b" class="on">Board</span><span data-t="sd">Script Desk (linked)</span></div>
 <div data-p="tw:b"><div class="body sx"><div class="main">
@@ -179,9 +180,9 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 </div>
 <div class="sxp" id="bPanel"></div></div></div>
 <div data-p="tw:sd" class="hide"><div class="main" style="padding:22px 30px">
-<div class="row" style="margin-bottom:12px"><b>Orchard Hours</b><span class="chip">Blue Rev</span><span class="mini">Select a line, then right-click or press the tag button.</span></div>
+<div class="row" style="margin-bottom:12px"><b>Orchard Hours</b><span class="chip">Blue Rev</span><span class="mini">Click the line about the candles to select it.</span></div>
 <div class="sd" id="sdPage"></div>
-<div class="sec" style="margin-top:14px;max-width:560px"><h3>Sc 12 · Special scenes</h3><div class="in" id="sdTags"></div></div>
+<div class="sec" style="margin-top:14px;max-width:560px"><h3 id="sdHead">Sc 12 · Special scenes</h3><div class="in" id="sdTags"></div></div>
 </div></div>
 </div></section>
 
@@ -194,7 +195,7 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 <div class="body"><div class="side" id="sideA"></div><div class="main">
 <div class="ph"><h1>Production Book</h1></div>
 <div id="lvBar"></div>
-<div class="tabs"><span data-go="s3" class="on">Special scenes</span><span data-go="s4" class="" data-nyu>Book</span><span data-go="s5" class="">Reviews &amp; filings</span></div>
+<div class="tabs"><span data-go="s3" class="on" id="ovTab">Special scenes</span><span data-go="s4" class="" data-nyu>Book</span><span data-go="s5" class="">Reviews &amp; filings</span></div>
 <div>
 <div class="sec" id="prSec"><h3>Proposed<span class="sp" id="prCount"></span></h3><div class="in" id="prList"></div></div>
 <div class="sec"><h3>Tagged scenes</h3><div class="in" style="padding:0"><table class="t"><thead><tr><th style="width:60px">Sc</th><th>Scene</th><th>Tags</th><th style="width:170px">Specialist</th><th style="width:70px">Day</th></tr></thead><tbody id="ovT"></tbody></table></div></div>
@@ -254,126 +255,117 @@ document.addEventListener('click',e=>{
  const sw=e.target.closest('[data-sw] [data-v]');if(sw){[...sw.parentNode.children].forEach(x=>x.classList.toggle('on',x===sw));const k=sw.parentNode.dataset.sw;SW[k]&&SW[k](sw.dataset.v)}
 });
 const SW={};
-$('#drwX').onclick=()=>$('#drw').classList.remove('on');
+$('#drwX').onclick=()=>{$('#drw').classList.remove('on');if(PK&&PK.sc&&PK.where==='sd')PK=null};
 
-/* ---------- the chart (from her Special Scene Chart tab, rev. 7/8/2026) ---------- */
-const CH=[
-['Aircraft','aircraft, airports, drones / UAS',3,'RM','Aircraft','','Licensed drone operator'],
-['Animals','household pets (immunized)',2,'PA','Animals','','Animal handler'],
-['Animals','livestock, wild, exotic, or needs a wrangler',3,'RM','Animals','','Animal wrangler'],
-['Stunts','faked slap / punch / kick / light fall, no contact',2,'PA','Stunts',"Storyboard how it's shot without contact",''],
-['Stunts','needs stunt coordinator (most trips / falls)',3,'RM','Stunts','','Stunt coordinator'],
-['Stunts','restraints or anything restricting breathing',3,'RM','Stunts','Handcuffs, rope, taped mouth, etc.','Stunt coordinator'],
-['Construction','stand-alone flats',2,'PA','Construction','',''],
-['Construction','small props / set-dressing builds',2,'PA','Construction','',''],
-['Construction','set or platform construction',3,'RM','Construction','','Builder / designer'],
-['Construction','power tools or sharp-blade tools',3,'RM','Construction','','Builder / designer'],
-['Fire','1–5 candles, a lighter, or a stove used normally',2,'PA','Fire','',''],
-['Fire','6+ candles, open flames, fire pits, fireplaces, sparklers',3,'RM','Fire','','Fire safety officer'],
-['Fire','any outdoor fire',3,'RM','Fire','','Fire safety officer'],
-['Fire','pyrotechnics or fireworks',3,'RM','Fire','Requires a specialist','Pyrotechnician'],
-['Hazardous Location','abandoned or collapsed structures',3,'RM','Hazardous Locations','','Safety lead'],
-['Hazardous Location','factories, construction or work sites',3,'RM','Hazardous Locations','','Safety lead'],
-['Hazardous Location','remote wilderness (caves, cliffs, trails)',3,'PA or RM','Hazardous Locations','NYU: complexity and risk decide PA vs RM','Field guide'],
-['Hazardous Location','extreme weather or climate',3,'RM','Hazardous Locations','','Safety lead'],
-['Hazardous Tool','household tool used normally (knife under 6", scissors)',2,'PA','Hazardous Tools','If used in a menacing way, use Weapons',''],
-['Hazardous Tool','elevated-risk tool or equipment as a prop',3,'RM','Hazardous Tools','','Tool handler'],
-['International','State Dept. Advisory Level 1–2',2,'PA','International','',''],
-['International','Advisory Level 3–4 or listed country',3,'RM','International','',''],
-['International','special-coverage country',3,'RM','International','Start 6–8 weeks ahead',''],
-['Misc','other elevated-risk activity',2,'PA','Misc','',''],
-['Misc','other elevated-risk element',3,'PA or RM','Misc','NYU lists as Level 2 or 3',''],
-['Vehicles','stationary / prop vehicle',2,'PA','MPV/Cars','',''],
-['Vehicles','bicycle, normal riding with helmet',2,'PA','MPV/Cars','Camera on tripod or handheld',''],
-['Vehicles','stunt bike / skating / camera on a moving bike or car',3,'RM','MPV/Cars','','Precision driver'],
-['Vehicles','moving vehicle (anything with an engine)',3,'RM','MPV/Cars','','Precision driver'],
-['Vehicles','road closure (anyone in an active roadway)',3,'RM','MPV/Cars','','Traffic flagger'],
-['Intimacy','nudity',3,'RM','Nudity/SS','NYU Intimacy Advisor consult required','Intimacy coordinator'],
-['Intimacy','simulated sex',3,'RM','Nudity/SS','NYU Intimacy Advisor consult required','Intimacy coordinator'],
-['Intimacy','non-consensual acts',3,'RM','Nudity/SS','','Intimacy coordinator'],
-['Railroad','more than 50 ft from tracks',2,'PA','Railroads / Trains','',''],
-['Railroad','within 50 ft of tracks',3,'RM','Railroads / Trains','Insurance 4–6 weeks ahead','Railroad flagger'],
-['Heights','below 30 ft (1st–2nd floor)',2,'PA','Roofs/Heights','Fire escapes are prohibited',''],
-['Heights','above 30 ft, 3rd floor+, rooftops',3,'RM','Roofs/Heights','Fire escapes are prohibited','Safety officer'],
-['Substances','herbal cigarettes or vaping',2,'PA','Misc','',''],
-['Substances','simulated alcohol (non-alcoholic)',2,'PA','Misc','',''],
-['Substances','simulated drugs',2,'PA','Misc','',''],
-['SFX Makeup','simple SFX makeup',2,'PA','Misc','',''],
-['SFX Makeup','fake blood / bodily fluids / prop glass / taxidermy',2,'PA','Misc','',''],
-['SFX Makeup','full-face prosthetics, contacts, anything affecting breathing or eyes',3,'RM','Stunts','Use the Stunts Special Scene Form','SFX makeup artist'],
-['Equipment','generator 7000W or less',2,'PA','Specialty Equipment','',''],
-['Equipment','hazer / fog (water-based)',2,'PA','Specialty Equipment','',''],
-['Equipment','ladder under 10 ft or small jib',2,'PA','Specialty Equipment','Ladders over 6 ft must be platform',''],
-['Equipment','large equipment (crane, lift, car mount, gen over 7000W, light over 10K)',3,'RM','Specialty Equipment','','Equipment operator'],
-['Equipment','ladder over 10 ft',3,'RM','Specialty Equipment','',''],
-['Water','bathroom, available/battery light, normal water use',2,'PA','Water','',''],
-['Water','bathroom with lighting or significant water use',3,'RM','Water','',''],
-['Water','rain or rain machine',3,'RM','Water','',''],
-['Water','within 10–20 ft of water, up to knee-high',2,'PA','Water','','Water safety'],
-['Water','beyond knee-high, drop-offs or currents',3,'RM','Water','','Lifeguard'],
-['Water','underwater photography',3,'RM','Water','','Lifeguard'],
-['Water','actor swimming or submerged',3,'RM','Water','','Lifeguard'],
-['Water','boats / watercraft',3,'RM','Water','','Licensed boat operator'],
-['Weapons','prop or simulated weapons',3,'RM','Weapons/Uniforms','Also needs Dept. Safety Coordinator approval','Armorer'],
-['Weapons','tool used as a weapon (menacing)',3,'RM','Weapons/Uniforms','','Armorer'],
-['Weapons','simulated police activity in public view',3,'RM','Weapons/Uniforms','',''],
-['Weapons','military / police / EMS uniforms in public view',3,'RM','Weapons/Uniforms','',''],
-['Other safety','minors on set',0,'','','Not on NYU\'s chart','Studio teacher'],
-['Other safety','night exterior',0,'','','Not on NYU\'s chart','']
-].map((r,i)=>({id:i,cat:r[0],lab:r[1],lv:r[2],rev:r[3],fold:r[4],note:r[5],spec:r[6],tbd:r[3]==='PA or RM'}));
-const CATS=[...new Set(CH.map(c=>c.cat))];
-const REV={PA:'Production Advisor',RM:'Risk Management','PA or RM':'Set per tag'};
-const lvChip=(lv,short)=>!NYU()||!lv?'':`<span class="lv l${lv}">${short?'L':'Level '}${lv}</span>`;
-const byLab=(cat,lab)=>CH.find(c=>c.cat===cat&&c.lab.startsWith(lab)).id;
+/* ---------- shared lists: copied from Script Desk (RISK = NYU chart rev. 7/8/2026, SAFE = general safety checklist) ---------- */
+const CH=[{"code": "air", "sub": "a", "lv": 3, "short": "Airports, aircraft or drones", "full": "Airports & Aircraft, including drones / UAS photography.", "catS": "Aircraft", "catF": "Airports & Aircraft (including drones / UAS)", "cnote": "", "fold": "Aircraft", "spec": "Licensed pilot / drone operator"}, {"code": "animals", "sub": "a", "lv": 2, "short": "Household pets (vaccinated)", "full": "Typical household animals with immunizations (dogs, cats, birds, fish, etc.).", "catS": "Animals", "catF": "Animals, Livestock & Pets", "cnote": "", "fold": "Animals", "spec": "Animal handler"}, {"code": "animals", "sub": "b", "lv": 3, "short": "Livestock, wild or exotic animals", "full": "Livestock, \"wild\" animals, animals that require wranglers and exotic household pets (insects, spiders, snakes, reptiles, chickens, pigs, large animals, etc.).", "catS": "Animals", "catF": "Animals, Livestock & Pets", "cnote": "", "fold": "Animals", "spec": "Animal wrangler"}, {"code": "stunts", "sub": "a", "lv": 2, "short": "Faked hit or light fall, no contact", "full": "Faked slap, punch, kick, or light fall that will be storyboarded and explained how the shot will be done without contact or injury.", "catS": "Stunts", "catF": "Choreographed Stunts, Fights, Falls, Contact Sports & Physical Restraints", "cnote": "", "fold": "Stunts", "spec": ""}, {"code": "stunts", "sub": "b", "lv": 3, "short": "Needs a stunt coordinator", "full": "More complex stunts/fights requiring a stunt coordinator, including most trips/falls.", "catS": "Stunts", "catF": "Choreographed Stunts, Fights, Falls, Contact Sports & Physical Restraints", "cnote": "", "fold": "Stunts", "spec": "Stunt coordinator"}, {"code": "stunts", "sub": "c", "lv": 3, "short": "Restraints or breathing restricted", "full": "Any stunt/wardrobe/prop that could restrict breathing/airways, or physical restraints on any part of the body (handcuffs, rope tied-up, taped mouth, etc.).", "catS": "Stunts", "catF": "Choreographed Stunts, Fights, Falls, Contact Sports & Physical Restraints", "cnote": "", "fold": "Stunts", "spec": "Stunt coordinator"}, {"code": "build", "sub": "a", "lv": 2, "short": "Freestanding flats", "full": "Stand-alone flats; freestanding or simple flats only.", "catS": "Construction", "catF": "Construction, Platforms, Sets/Walls/Flats, Custom or Advanced Rigging", "cnote": "", "fold": "Construction", "spec": ""}, {"code": "build", "sub": "b", "lv": 2, "short": "Small prop / dressing builds", "full": "Small props and similarly small projects for set dressing or production design.", "catS": "Construction", "catF": "Construction, Platforms, Sets/Walls/Flats, Custom or Advanced Rigging", "cnote": "", "fold": "Construction", "spec": ""}, {"code": "build", "sub": "c", "lv": 3, "short": "Set construction or platforms", "full": "Set construction/platforms, including a professional volunteer designer/construction coordinator, third-party contractor or platform construction.", "catS": "Construction", "catF": "Construction, Platforms, Sets/Walls/Flats, Custom or Advanced Rigging", "cnote": "", "fold": "Construction", "spec": "Construction coordinator"}, {"code": "build", "sub": "d", "lv": 3, "short": "Power tools or blades for builds", "full": "Use of power tools or tools with sharp blades for construction/building for production design.", "catS": "Construction", "catF": "Construction, Platforms, Sets/Walls/Flats, Custom or Advanced Rigging", "cnote": "", "fold": "Construction", "spec": "Construction coordinator"}, {"code": "drones", "sub": "a", "lv": 3, "short": "Drones / UAS photography", "full": "Drones/UAS Photography (see also Airports & Aircraft).", "catS": "Drones", "catF": "Drones/UAS Photography", "cnote": "See also Airports & Aircraft.", "fold": "Aircraft", "spec": "Licensed drone operator"}, {"code": "fire", "sub": "a", "lv": 2, "short": "1–5 candles, lighter, stove", "full": "A few candles (1 to 5), a cigarette lighter, a stove/oven being used as intended.", "catS": "Fire", "catF": "Fire, Open Flames, Pyrotechnics", "cnote": "", "fold": "Fire", "spec": ""}, {"code": "fire", "sub": "b", "lv": 3, "short": "6+ candles, open flame, fireplace, sparklers", "full": "Multiple candles (more than 5), open flames/fire pits/fireplaces, \"sparklers\".", "catS": "Fire", "catF": "Fire, Open Flames, Pyrotechnics", "cnote": "", "fold": "Fire", "spec": "Fire safety officer"}, {"code": "fire", "sub": "c", "lv": 3, "short": "Any outdoor fire", "full": "Outdoor fires of any kind.", "catS": "Fire", "catF": "Fire, Open Flames, Pyrotechnics", "cnote": "", "fold": "Fire", "spec": "Fire safety officer"}, {"code": "fire", "sub": "d", "lv": 3, "short": "Pyrotechnics or fireworks", "full": "Pyrotechnics or fireworks (requires a specialist).", "catS": "Fire", "catF": "Fire, Open Flames, Pyrotechnics", "cnote": "", "fold": "Fire", "spec": "Pyrotechnician"}, {"code": "haz", "sub": "a", "lv": 3, "short": "Abandoned or collapsed structures", "full": "Abandoned / collapsed structures or towns, etc.", "catS": "Hazardous locations", "catF": "Hazardous Locations", "cnote": "", "fold": "Hazardous Locations", "spec": "Safety lead"}, {"code": "haz", "sub": "b", "lv": 3, "short": "Factory, construction or work site", "full": "Factories, construction and/or work sites, etc.", "catS": "Hazardous locations", "catF": "Hazardous Locations", "cnote": "", "fold": "Hazardous Locations", "spec": "Safety lead"}, {"code": "haz", "sub": "c", "lv": 23, "short": "Remote wilderness (caves, cliffs, trails)", "full": "Remote wilderness & nature (caves, cliffs, hiking/climbing trails, etc.). Large parks/forestry locations not close to a ranger or other families are Level 3. RM or PA; complexity & risks TBD.", "catS": "Hazardous locations", "catF": "Hazardous Locations", "cnote": "", "fold": "Hazardous Locations", "spec": "Field guide"}, {"code": "haz", "sub": "d", "lv": 3, "short": "Extreme weather or climate", "full": "Extreme weather/climate locations.", "catS": "Hazardous locations", "catF": "Hazardous Locations", "cnote": "", "fold": "Hazardous Locations", "spec": "Safety lead"}, {"code": "tools", "sub": "a", "lv": 2, "short": "Household tool used normally", "full": "Traditional use of common household tools (e.g. kitchen knife under 6\", scissors) used for cooking or normal use, not as a weapon.", "catS": "Hazardous tools", "catF": "Hazardous Tools: Used as intended as a prop", "cnote": "For any tool used in a menacing way, use Weapons → Tool as a weapon.", "fold": "Hazardous Tools", "spec": ""}, {"code": "tools", "sub": "b", "lv": 3, "short": "Sharp, hot, powered or heavy tool", "full": "Any tool or equipment used as a prop that has an elevated risk during filming due to sharpness, heat, moving parts, power source or weight.", "catS": "Hazardous tools", "catF": "Hazardous Tools: Used as intended as a prop", "cnote": "For any tool used in a menacing way, use Weapons → Tool as a weapon.", "fold": "Hazardous Tools", "spec": "Tool handler"}, {"code": "intl", "sub": "a", "lv": 2, "short": "Advisory Level 1–2 country", "full": "State Department Advisory Level 1 or 2 country (and no special scenes requiring RM review).", "catS": "International", "catF": "International Production", "cnote": "Consult the PA & RM early; some countries need extra review time.", "fold": "International", "spec": ""}, {"code": "intl", "sub": "b", "lv": 3, "short": "Advisory Level 3–4 or listed country", "full": "State Department Advisory Level 3 or 4 country, or any countries/areas on NYU’s list.", "catS": "International", "catF": "International Production", "cnote": "Consult the PA & RM early; some countries need extra review time.", "fold": "International", "spec": ""}, {"code": "intl", "sub": "c", "lv": 3, "short": "Special-coverage country (6–8 wks)", "full": "Special coverage country: needs 4 weeks’ lead time with the insurer; begin the process 6–8 weeks ahead. Grad students: consult Tom Mangan.", "catS": "International", "catF": "International Production", "cnote": "Consult the PA & RM early; some countries need extra review time.", "fold": "International", "spec": ""}, {"code": "misc", "sub": "a", "lv": 2, "short": "Elevated-risk activity, no category", "full": "Any proposed activity that may involve an elevated risk but does not clearly fit another Special Scene category.", "catS": "Other", "catF": "Miscellaneous Other", "cnote": "", "fold": "Misc", "spec": ""}, {"code": "misc", "sub": "b", "lv": 23, "short": "Elevated-risk element, TBD", "full": "Any proposed production element that may involve an elevated risk but does not clearly fit another category. Level 2 or 3; RM or PA, complexity & risks TBD.", "catS": "Other", "catF": "Miscellaneous Other", "cnote": "", "fold": "Misc", "spec": ""}, {"code": "vehicles", "sub": "a", "lv": 2, "short": "Parked / prop vehicle", "full": "Stationary/prop vehicle (non-moving).", "catS": "Vehicles", "catF": "Moving & Stationary Picture Vehicles; includes Bicycles/Scooters/Rollerskates/etc. and Road Closures", "cnote": "Includes bicycles, scooters, rollerskates, etc.", "fold": "MPV/Cars", "spec": ""}, {"code": "vehicles", "sub": "b", "lv": 2, "short": "Normal bike riding, helmet", "full": "Bicycles (normal riding, with helmet); camera on tripod or handheld.", "catS": "Vehicles", "catF": "Moving & Stationary Picture Vehicles; includes Bicycles/Scooters/Rollerskates/etc. and Road Closures", "cnote": "Includes bicycles, scooters, rollerskates, etc.", "fold": "MPV/Cars", "spec": ""}, {"code": "vehicles", "sub": "c", "lv": 3, "short": "Stunt biking/skating or camera on a vehicle", "full": "Bicycles or rollerskating (stunt riding and/or without helmet); moving camera on a bike or vehicle.", "catS": "Vehicles", "catF": "Moving & Stationary Picture Vehicles; includes Bicycles/Scooters/Rollerskates/etc. and Road Closures", "cnote": "Includes bicycles, scooters, rollerskates, etc.", "fold": "MPV/Cars", "spec": "Precision driver"}, {"code": "vehicles", "sub": "d", "lv": 3, "short": "Moving vehicle (any engine)", "full": "Moving vehicle (anything with an engine).", "catS": "Vehicles", "catF": "Moving & Stationary Picture Vehicles; includes Bicycles/Scooters/Rollerskates/etc. and Road Closures", "cnote": "Includes bicycles, scooters, rollerskates, etc.", "fold": "MPV/Cars", "spec": "Precision driver"}, {"code": "vehicles", "sub": "e", "lv": 3, "short": "Road closure / crew in the roadway", "full": "Road closures (with or without vehicles). Required whenever cast/crew/equipment are positioned within the limits of an active roadway.", "catS": "Vehicles", "catF": "Moving & Stationary Picture Vehicles; includes Bicycles/Scooters/Rollerskates/etc. and Road Closures", "cnote": "Includes bicycles, scooters, rollerskates, etc.", "fold": "MPV/Cars", "spec": "Traffic flagger"}, {"code": "intimacy", "sub": "a", "lv": 3, "short": "Nudity or modesty garments", "full": "Nudity: actual or prosthetic nudity as defined by NYU, including with less than full opaque covering, or any implied nudity that requires modesty garments.", "catS": "Intimacy", "catF": "Nudity, Simulated Sex & Non-Consensual Acts", "cnote": "Consultation with the NYU Intimacy Advisor is required.", "fold": "Nudity/SS", "spec": "Intimacy coordinator"}, {"code": "intimacy", "sub": "b", "lv": 3, "short": "Simulated sex", "full": "Simulated sex of any kind as defined by NYU. Actual sex acts are prohibited.", "catS": "Intimacy", "catF": "Nudity, Simulated Sex & Non-Consensual Acts", "cnote": "Consultation with the NYU Intimacy Advisor is required.", "fold": "Nudity/SS", "spec": "Intimacy coordinator"}, {"code": "intimacy", "sub": "c", "lv": 3, "short": "Non-consensual acts", "full": "Non-consensual acts: any simulated bodily or verbal harassment or abuse. If unsure, schedule a call with NYU’s Intimacy Advisor.", "catS": "Intimacy", "catF": "Nudity, Simulated Sex & Non-Consensual Acts", "cnote": "Consultation with the NYU Intimacy Advisor is required.", "fold": "Nudity/SS", "spec": "Intimacy coordinator"}, {"code": "rail", "sub": "a", "lv": 2, "short": "50+ ft from tracks", "full": "Railroad exposure over 50 feet away from tracks.", "catS": "Railroad", "catF": "Railroad Exposure (trains, train tracks, platforms, stations, etc)", "cnote": "", "fold": "Railroads / Trains", "spec": ""}, {"code": "rail", "sub": "b", "lv": 3, "short": "Within 50 ft of tracks", "full": "Within 50 ft of tracks: apply for insurance 4–6 weeks ahead; extra insurance costs may apply.", "catS": "Railroad", "catF": "Railroad Exposure (trains, train tracks, platforms, stations, etc)", "cnote": "", "fold": "Railroads / Trains", "spec": "Railroad flagger"}, {"code": "heights", "sub": "a", "lv": 2, "short": "Under 30 ft / floors 1–2", "full": "Balconies, bridges, open windows and other high-up exposures below 30 ft (~10 m), or 1st & 2nd floors only, including stairwells, foyers and lobbies.", "catS": "Heights", "catF": "Rooftop, Balcony, Bridge, & High Altitude Locations (\"Heights\")", "cnote": "Fire escapes are prohibited.", "fold": "Roofs/Heights", "spec": ""}, {"code": "heights", "sub": "b", "lv": 3, "short": "Over 30 ft / floor 3+ / rooftop", "full": "Rooftops, high platforms, balconies, bridges, open windows and other heights above 30 ft (~10 m), or 3rd floor and higher, including stairwells, foyers and lobbies.", "catS": "Heights", "catF": "Rooftop, Balcony, Bridge, & High Altitude Locations (\"Heights\")", "cnote": "Fire escapes are prohibited.", "fold": "Roofs/Heights", "spec": "Safety officer"}, {"code": "subst", "sub": "a", "lv": 2, "short": "Herbal cigarettes or vaping", "full": "Cigarettes (herbal), vaping (herbal).", "catS": "Substances", "catF": "Simulated Alcohol, Drugs, Smoking, Vaping, other Substances", "cnote": "", "fold": "Misc", "spec": ""}, {"code": "subst", "sub": "b", "lv": 2, "short": "Non-alcoholic “alcohol”", "full": "Simulated alcohol (non-alcoholic only).", "catS": "Substances", "catF": "Simulated Alcohol, Drugs, Smoking, Vaping, other Substances", "cnote": "", "fold": "Misc", "spec": ""}, {"code": "subst", "sub": "c", "lv": 2, "short": "Simulated drugs", "full": "Drugs/illicit substances (simulated only).", "catS": "Substances", "catF": "Simulated Alcohol, Drugs, Smoking, Vaping, other Substances", "cnote": "", "fold": "Misc", "spec": ""}, {"code": "sfxmu", "sub": "a", "lv": 2, "short": "Simple SFX makeup", "full": "Simple SFX make-up.", "catS": "SFX makeup", "catF": "Special Effects HMU (Hair/Make-Up), Prosthetics, Fake Blood and other liquids, Contacts", "cnote": "", "fold": "Misc", "spec": ""}, {"code": "sfxmu", "sub": "b", "lv": 2, "short": "Fake blood or fluids, prop glass", "full": "Bodily fluids (blood, urine, vomit, etc.), taxidermy/fur/skin, or prop glass, etc.", "catS": "SFX makeup", "catF": "Special Effects HMU (Hair/Make-Up), Prosthetics, Fake Blood and other liquids, Contacts", "cnote": "", "fold": "Misc", "spec": ""}, {"code": "sfxmu", "sub": "c", "lv": 3, "short": "Full-face prosthetic, contacts, airways/eyes", "full": "Full-face prosthetics, or any wardrobe/prop/make-up that may affect breathing and/or eyes (such as contacts). Use the Stunts Special Scene Form.", "catS": "SFX makeup", "catF": "Special Effects HMU (Hair/Make-Up), Prosthetics, Fake Blood and other liquids, Contacts", "cnote": "", "fold": "Misc (Stunts form)", "spec": "SFX makeup artist"}, {"code": "equip", "sub": "a", "lv": 2, "short": "Generator 7000 W or less", "full": "Generators (7000 W or less).", "catS": "Specialty equipment", "catF": "Specialty Equipment: Generators, Hazer/Fog, Large Ladders, Scissor Lift, Jibs, etc.", "cnote": "", "fold": "Specialty Equipment", "spec": ""}, {"code": "equip", "sub": "b", "lv": 2, "short": "Water-based hazer / fog", "full": "Hazer/fog/smoke machine (water-based fluid only).", "catS": "Specialty equipment", "catF": "Specialty Equipment: Generators, Hazer/Fog, Large Ladders, Scissor Lift, Jibs, etc.", "cnote": "", "fold": "Specialty Equipment", "spec": ""}, {"code": "equip", "sub": "c", "lv": 2, "short": "Ladder under 10 ft, small jib", "full": "Ladders under 10 ft (ladders over 6 ft must be platform), small jibs (Porta-Jib).", "catS": "Specialty equipment", "catF": "Specialty Equipment: Generators, Hazer/Fog, Large Ladders, Scissor Lift, Jibs, etc.", "cnote": "", "fold": "Specialty Equipment", "spec": ""}, {"code": "equip", "sub": "d", "lv": 3, "short": "Crane, lift, car mount, big gen or 10K+", "full": "Large film equipment (jib arm, crane, lifts, car mounts, generators over 7000 W, single light units over 10K).", "catS": "Specialty equipment", "catF": "Specialty Equipment: Generators, Hazer/Fog, Large Ladders, Scissor Lift, Jibs, etc.", "cnote": "", "fold": "Specialty Equipment", "spec": "Certified operator"}, {"code": "equip", "sub": "e", "lv": 3, "short": "Ladder over 10 ft", "full": "Ladders over 10 ft: must be platform; may require hiring certified, trained crew.", "catS": "Specialty equipment", "catF": "Specialty Equipment: Generators, Hazer/Fog, Large Ladders, Scissor Lift, Jibs, etc.", "cnote": "", "fold": "Specialty Equipment", "spec": "Certified operator"}, {"code": "water", "sub": "a", "lv": 2, "short": "Bathroom, battery light, normal water use", "full": "Filming in a bathroom with available light only and/or battery-powered lights, and the water source used normally (sink, tub, shower).", "catS": "Water", "catF": "Water Proximity & Watercraft (Including: Pools, Showers, Bathrooms, and large volumes of liquid)", "cnote": "Includes pools, showers, bathrooms and large volumes of liquid.", "fold": "Water", "spec": ""}, {"code": "water", "sub": "b", "lv": 3, "short": "Bathroom with film lights or heavy water use", "full": "Filming in a bathroom with lighting and/or unusual/significant use of the water source (sink, tub, shower).", "catS": "Water", "catF": "Water Proximity & Watercraft (Including: Pools, Showers, Bathrooms, and large volumes of liquid)", "cnote": "Includes pools, showers, bathrooms and large volumes of liquid.", "fold": "Water", "spec": ""}, {"code": "water", "sub": "c", "lv": 3, "short": "Rain or rain machine", "full": "Filming in the rain or simulating precipitation with a rain machine/system.", "catS": "Water", "catF": "Water Proximity & Watercraft (Including: Pools, Showers, Bathrooms, and large volumes of liquid)", "cnote": "Includes pools, showers, bathrooms and large volumes of liquid.", "fold": "Water", "spec": ""}, {"code": "water", "sub": "d", "lv": 2, "short": "Within 10–20 ft of water / knee-deep", "full": "Minimal water vicinity: within 10–20 ft of the water’s edge (beaches, pools, piers, decks near water, up to knee-high in water with a shallow entrance).", "catS": "Water", "catF": "Water Proximity & Watercraft (Including: Pools, Showers, Bathrooms, and large volumes of liquid)", "cnote": "Includes pools, showers, bathrooms and large volumes of liquid.", "fold": "Water", "spec": "Water safety"}, {"code": "water", "sub": "e", "lv": 3, "short": "Deeper than knee, drop-offs or currents", "full": "Significant water vicinity: in water beyond knee-high and/or with a steep drop-off or tumultuous current/waves.", "catS": "Water", "catF": "Water Proximity & Watercraft (Including: Pools, Showers, Bathrooms, and large volumes of liquid)", "cnote": "Includes pools, showers, bathrooms and large volumes of liquid.", "fold": "Water", "spec": "Lifeguard"}, {"code": "water", "sub": "f", "lv": 3, "short": "Underwater filming", "full": "Underwater photography in a pool or other body of water.", "catS": "Water", "catF": "Water Proximity & Watercraft (Including: Pools, Showers, Bathrooms, and large volumes of liquid)", "cnote": "Includes pools, showers, bathrooms and large volumes of liquid.", "fold": "Water", "spec": "Lifeguard"}, {"code": "water", "sub": "g", "lv": 3, "short": "Actor swimming or submerged", "full": "Actor swimming and/or body submerged in water.", "catS": "Water", "catF": "Water Proximity & Watercraft (Including: Pools, Showers, Bathrooms, and large volumes of liquid)", "cnote": "Includes pools, showers, bathrooms and large volumes of liquid.", "fold": "Water", "spec": "Lifeguard"}, {"code": "water", "sub": "h", "lv": 3, "short": "Boats (under 55 ft)", "full": "Boats/watercraft (under 55 ft).", "catS": "Water", "catF": "Water Proximity & Watercraft (Including: Pools, Showers, Bathrooms, and large volumes of liquid)", "cnote": "Includes pools, showers, bathrooms and large volumes of liquid.", "fold": "Water", "spec": "Licensed boat operator"}, {"code": "weapons", "sub": "a", "lv": 3, "short": "Prop or simulated weapon", "full": "Prop or simulated weapons of all kinds (in all locations).", "catS": "Weapons", "catF": "Weapons (Simulated), Firearms (Simulated/Non-Firing), Tools as Weapons; Military/Police Uniforms", "cnote": "All prop weapon requests must also be approved by the Dept. Safety Coordinator.", "fold": "Weapons/Uniforms", "spec": "Armorer"}, {"code": "weapons", "sub": "b", "lv": 3, "short": "Tool used as a weapon", "full": "Any tool used as a weapon in a menacing, aggressive or threatening way.", "catS": "Weapons", "catF": "Weapons (Simulated), Firearms (Simulated/Non-Firing), Tools as Weapons; Military/Police Uniforms", "cnote": "All prop weapon requests must also be approved by the Dept. Safety Coordinator.", "fold": "Weapons/Uniforms", "spec": "Armorer"}, {"code": "weapons", "sub": "c", "lv": 3, "short": "Simulated police activity in public", "full": "Simulated police activity of any kind (in uniform or not) in view of the public.", "catS": "Weapons", "catF": "Weapons (Simulated), Firearms (Simulated/Non-Firing), Tools as Weapons; Military/Police Uniforms", "cnote": "All prop weapon requests must also be approved by the Dept. Safety Coordinator.", "fold": "Weapons/Uniforms", "spec": ""}, {"code": "weapons", "sub": "d", "lv": 3, "short": "Military/police/EMS uniforms in public", "full": "Military, police or emergency-service uniforms in view of the public.", "catS": "Weapons", "catF": "Weapons (Simulated), Firearms (Simulated/Non-Firing), Tools as Weapons; Military/Police Uniforms", "cnote": "All prop weapon requests must also be approved by the Dept. Safety Coordinator.", "fold": "Weapons/Uniforms", "spec": ""}].map((c,i)=>({...c,id:i}));
+const SAFE=[["stunts", "Stunts, fights & falls"], ["weapons", "Weapons & prop firearms"], ["vehicles", "Moving vehicles & picture cars"], ["heights", "Heights, rooftops & ladders"], ["water", "Water"], ["fire", "Fire, smoke, haze & effects"], ["animals", "Animals"], ["minors", "Minors on set"], ["intimacy", "Intimacy & nudity"], ["public", "Public space, crowds & uniforms"], ["night", "Night exteriors & weather"], ["rigging", "Rigging, electrical & heavy gear"], ["air", "Drones & aircraft"], ["other", "Other"]];
+const SAFESPEC={"stunts": "Stunt coordinator", "weapons": "Armorer", "vehicles": "Precision driver", "heights": "Safety officer", "water": "Lifeguard", "fire": "Fire safety officer", "animals": "Animal wrangler", "minors": "Studio teacher", "intimacy": "Intimacy coordinator", "public": "Police / security", "night": "", "rigging": "Key grip", "air": "Licensed drone operator", "other": ""};
+
+const CODES=[...new Set(CH.map(c=>c.code))];
+const CATN=Object.fromEntries(CH.map(c=>[c.code,c.catS]));const CATF=Object.fromEntries(CH.map(c=>[c.code,c.catF]));
+const CNOTE=Object.fromEntries(CH.map(c=>[c.code,c.cnote]));
+const SAFEN=Object.fromEntries(SAFE);
+const sub=(code,k)=>CH.find(c=>c.code===code&&c.sub===k).id;
+const lvTxt=l=>l===23?'Level 2 or 3':'Level '+l;
+const revTxt=l=>l===3?'Risk Management':l===23?'Set per tag':'Production Advisor';
 
 /* ---------- production state ---------- */
 let KIND='nyu';const NYU=()=>KIND==='nyu';
+const lvChip=(lv,short)=>!NYU()||!lv?'':`<span class="lv l${lv===23?3:lv}">${short?'L':'Level '}${lv===23?'2–3':lv}</span>`;
 const DAYS={1:'Fri, Mar 12',2:'Sat, Mar 13',3:'Sun, Mar 14'};
 const SC=[
  {n:3,slug:'INT. KITCHEN — NIGHT',d:1,pg:'1 2/8'},{n:5,slug:'INT. UPSTAIRS BATHROOM — NIGHT',d:1,pg:'4/8'},{n:12,slug:'INT. KITCHEN — DAY',d:1,pg:'1 5/8'},
  {n:7,slug:'EXT. ORCHARD ROAD — NIGHT',d:2,pg:'2/8'},{n:10,slug:'EXT. ORCHARD — DAY',d:2,pg:'2 1/8'},{n:9,slug:'EXT. HALE BUILDING ROOFTOP — DUSK',d:3,pg:'1 3/8'},{n:14,slug:'INT. BARN — NIGHT',d:3,pg:'6/8'}];
-const TAG={3:[byLab('Fire','1–5')],5:[],12:[byLab('Hazardous Tool','household')],7:[byLab('Other safety','night')],10:[],9:[],14:[]};
-const PROP0=[
- {id:'p1',sc:5,t:byLab('Water','bathroom with lighting'),why:'Lighting Plan · Light C (650W Fresnel) is plugged in · Sc 5 is in a bathroom',alt:byLab('Water','bathroom, available')},
- {id:'p2',sc:9,t:byLab('Heights','above 30 ft'),why:'Locations · Hale Building rooftop is on the 6th floor',alt:byLab('Heights','below 30')},
- {id:'p3',sc:7,t:byLab('Vehicles','moving vehicle'),why:'Production & Set Needs · "1979 pickup, driven" on Sc 7',alt:byLab('Vehicles','stationary')},
- {id:'p4',sc:10,t:byLab('Animals','household'),why:'Casting · Biscuit (dog) is cast for Sc 10',alt:byLab('Animals','livestock')}];
-let PROP=PROP0.map(p=>({...p})),DIS=[];
-let selSc=12,pickCat=null,pickV=null,pickL=null;const TLV={};
-const lvT=(sc,i)=>CH[i].tbd?(TLV[sc+':'+i]||3):CH[i].lv;
-
-const sevLevel=()=>{if(!NYU())return 0;let m=1;Object.entries(TAG).forEach(([sc,a])=>a.forEach(i=>{const l=lvT(sc,i);if(l>m)m=l}));return m};
-const levelIf=(add,l)=>{let m=sevLevel();const v=l||CH[add].lv;if(v>m)m=v;return m};
-/* business days back */
+/* NYU tags (Script Desk "risk"): {c: chart id, lv, note} · outside tags (Script Desk "safe"): {k, note} */
+const TAG={3:[{c:sub('fire','a'),lv:2,note:'3 candles on the table'}],5:[],12:[{c:sub('tools','a'),lv:2,note:'Paring knife'}],7:[],10:[],9:[],14:[]};
+const STAG={3:[{k:'fire',note:'3 candles on the table'}],5:[],12:[],7:[{k:'night',note:'Orchard road, no streetlights'}],10:[],9:[],14:[]};
+const P_NYU=[
+ {id:'p1',sc:5,c:sub('water','b'),alt:sub('water','a'),why:'Lighting Plan · Light C (650W Fresnel) is plugged in · Sc 5 is in a bathroom'},
+ {id:'p2',sc:9,c:sub('heights','b'),alt:sub('heights','a'),why:'Locations · Hale Building rooftop is on the 6th floor'},
+ {id:'p3',sc:7,c:sub('vehicles','d'),alt:sub('vehicles','a'),why:'Production & Set Needs · "1979 pickup, driven" on Sc 7'},
+ {id:'p4',sc:10,c:sub('animals','a'),alt:sub('animals','b'),why:'Casting · Biscuit (dog) is cast for Sc 10'}];
+const P_OUT=[
+ {id:'q2',sc:9,k:'heights',why:'Locations · Hale Building rooftop is on the 6th floor'},
+ {id:'q3',sc:7,k:'vehicles',why:'Production & Set Needs · "1979 pickup, driven" on Sc 7'},
+ {id:'q4',sc:10,k:'animals',why:'Casting · Biscuit (dog) is cast for Sc 10'}];
+let PROP={nyu:P_NYU.map(p=>({...p})),out:P_OUT.map(p=>({...p}))},DIS={nyu:[],out:[]};
+const props=()=>PROP[KIND],dis=()=>DIS[KIND];
+/* one normalized view of a scene's tags, whichever list is in use */
+function tagsOf(n){return NYU()?(TAG[n]||[]).map((t,i)=>{const c=CH[t.c];return {i,code:c.code,cat:c.catS,lab:c.short,full:c.full,lv:t.lv,ask:c.lv===23,spec:c.spec,note:t.note}})
+ :(STAG[n]||[]).map((t,i)=>({i,code:t.k,cat:SAFEN[t.k],lab:t.note,lv:0,spec:SAFESPEC[t.k],note:t.note}))}
+const propLab=p=>NYU()?`${lvChip(CH[p.c].lv===23?3:CH[p.c].lv,1)} ${CH[p.c].catS} — ${esc(CH[p.c].short)}`:`<b>${esc(SAFEN[p.k])}</b>`;
+function sevLevel(){if(!NYU())return 0;let m=1;SC.forEach(s=>tagsOf(s.n).forEach(t=>{if(t.lv>m)m=t.lv}));return m}
+const levelIf=l=>Math.max(sevLevel(),l||0);
+let selSc=12;
+/* dates */
 const D=(y,m,d)=>new Date(y,m-1,d);
 const CO=D(2027,3,11),DAY1=D(2027,3,12),DAYD={1:D(2027,3,12),2:D(2027,3,13),3:D(2027,3,14)};
 function bback(dt,n){const x=new Date(dt);let k=0;while(k<n){x.setDate(x.getDate()-1);const w=x.getDay();if(w&&w<6)k++}return x}
 const fmt=x=>x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-const RMDUE=()=>bback(CO,10);
-const REVIEW=D(2027,2,18);
+const RMDUE=()=>bback(CO,10);const REVIEW=D(2027,2,18);
 
 /* ---------- side nav for Clearances ---------- */
-function side(id,on){$(id).innerHTML=`<h4>Clearances</h4>`+['Releases','Permits','Insurance','Production Book','Music','Placements','Forms'].map(x=>`<a class="${x===on?'on':''}" ${x==='Production Book'?'data-go="s3"':''}>${x}${x==='Production Book'&&PROP.length?` <span class="chip rd" style="margin-left:4px">${PROP.length}</span>`:''}</a>`).join('')}
+function side(id){$(id).innerHTML=`<h4>Clearances</h4>`+['Releases','Permits','Insurance','Production Book','Music','Placements','Forms'].map(x=>`<a class="${x==='Production Book'?'on':''}" ${x==='Production Book'?'data-go="s3"':''}>${x}${x==='Production Book'&&props().length?` <span class="chip rd" style="margin-left:4px">${props().length}</span>`:''}</a>`).join('')}
 
 /* ---------- 1 RULE SET ---------- */
 let rsLv='a';SW.rsLv=v=>{rsLv=v;drawRS()};
+const rsOpen=new Set(['fire']);
 function drawRS(){
  const q=$('#rsQ').value.trim().toLowerCase();
- $('#rsList').innerHTML=CATS.filter(c=>c!=='Other safety').map(cat=>{
-  const rows=CH.filter(c=>c.cat===cat&&(rsLv==='a'||String(c.lv)===rsLv)&&(!q||(cat+' '+c.lab+' '+c.note).toLowerCase().includes(q)));
+ $('#rsList').innerHTML=CODES.map(code=>{
+  const rows=CH.filter(c=>c.code===code&&(rsLv==='a'||String(c.lv)===rsLv||(c.lv===23))&&(!q||(c.catS+' '+c.catF+' '+c.short+' '+c.full).toLowerCase().includes(q)));
   if(!rows.length)return'';
-  const open=q||rsOpen.has(cat);
-  return `<div class="sec ${open?'':'shut'}" data-rscat="${cat}"><h3>${cat}<span class="sp">${[2,3].map(l=>{const k=rows.filter(r=>r.lv===l).length;return k?`<span class="lv l${l}">${k} × L${l}</span>`:''}).join('')}</span></h3>
-  <div class="in" style="padding:0"><table class="t"><thead><tr><th>Activity</th><th style="width:76px">Level</th><th style="width:160px">Reviewed by</th><th style="width:160px">Book folder</th><th>Note</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.lab[0].toUpperCase()+r.lab.slice(1))}</b></td><td>${r.tbd?'<span class="lv l2">Level 2</span> <span class="lv l3">Level 3</span>':`<span class="lv l${r.lv}">Level ${r.lv}</span>`}</td><td>${REV[r.rev]}</td><td>F2 › ${esc(r.fold)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')||'<div class="mini">No match.</div>';
+  const open=q||rsOpen.has(code);
+  return `<div class="sec ${open?'':'shut'}" data-rscat="${code}"><h3>${esc(CATN[code])}<span class="sp">${[2,3,23].map(l=>{const k=rows.filter(r=>r.lv===l).length;return k?`<span class="lv l${l===23?2:l}">${k} × ${l===23?'L2–3':'L'+l}</span>`:''}).join('')}</span></h3>
+  <div class="in" style="padding:0"><div class="mini" style="padding:8px 12px;border-bottom:1px solid #e2d8ca">${esc(CATF[code])}${CNOTE[code]?' · '+esc(CNOTE[code]):''}</div><table class="t"><thead><tr><th>Type</th><th style="width:150px">Level</th><th style="width:150px">Reviewed by</th><th style="width:190px">Book folder</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td><b>${esc(r.short)}</b><details><summary class="mini">NYU wording</summary><div style="font-size:12px;margin-top:3px">${esc(r.full)}</div></details></td><td>${r.lv===23?'<span class="lv l2">Level 2</span> <span class="lv l3">Level 3</span>':`<span class="lv l${r.lv}">Level ${r.lv}</span>`}</td><td>${revTxt(r.lv)}</td><td>F2 › ${esc(r.fold)}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')||'<div class="mini">No match.</div>';
 }
-const rsOpen=new Set(['Fire']);
 $('#rsList').addEventListener('click',e=>{const h=e.target.closest('[data-rscat]>h3');if(h){const c=h.parentNode.dataset.rscat;rsOpen.has(c)?rsOpen.delete(c):rsOpen.add(c)}});
 $('#rsQ').addEventListener('input',drawRS);
 $('#rsVer').addEventListener('change',e=>{$('#rsSec .lock').textContent=e.target.checked?'🔒 Locked':'🔒 Locked · not verified'});
 
+/* ---------- the tag picker: Script Desk's flow (NYU: Level → Category → Type, NYU wording, plan; outside: checklist + details and plan) ---------- */
+let PK=null; /* {sc, where:'b'|'sd', lv, code, sub, k, note, q} */
+function pkOpen(sc,where,q){PK={sc,where,lv:3,code:'',sub:'',k:'stunts',note:'',q:q||''};pkFix()}
+function pkCats(){return CODES.filter(c=>CH.some(x=>x.code===c&&(x.lv===PK.lv||x.lv===23)))}
+function pkSubs(){return CH.filter(x=>x.code===PK.code&&(x.lv===PK.lv||x.lv===23))}
+function pkFix(){if(!NYU())return;if(!pkCats().includes(PK.code))PK.code=pkCats()[0];if(!pkSubs().some(x=>x.sub===PK.sub))PK.sub=pkSubs()[0].sub}
+function pickerHTML(){
+ if(!PK)return'';
+ const head=PK.q?`<div class="warn" style="border-color:#111;background:#fff;font-weight:400">“${esc(PK.q)}”</div>`:'';
+ if(!NYU())return `<div class="pk">${head}<div class="mini" style="font-weight:900;margin:4px 0">WHAT IT IS</div><div class="cat">${SAFE.map(([k,n])=>`<button data-pks="${k}" class="${PK.k===k?'on':''}">${esc(n)}</button>`).join('')}</div>
+  <label class="f" style="margin-top:6px"><span>Details and plan</span><textarea id="pkN" rows="2" placeholder="e.g. Rubber revolver, armorer on set">${esc(PK.note)}</textarea></label>
+  ${SAFESPEC[PK.k]?`<div class="mini" style="margin-top:6px">Specialist: <b>${SAFESPEC[PK.k]}</b></div>`:''}
+  <div class="row" style="margin-top:8px"><button class="b or" id="pkAdd">Add</button><button class="b" id="pkX">Cancel</button></div></div>`;
+ const it=CH.find(x=>x.code===PK.code&&x.sub===PK.sub),L=it.lv===23?PK.lv:it.lv,flip=levelIf(L)>sevLevel();
+ return `<div class="pk">${head}<div class="mini" style="font-weight:900;margin:4px 0">LEVEL</div><span class="sw" id="pkL"><span data-pkl="2" class="${PK.lv===2?'on':''}">Level 2 · PA, simple</span><span data-pkl="3" class="${PK.lv===3?'on':''}">Level 3 · RM, complex</span></span>
+ <label class="f" style="margin-top:8px"><span>Category</span><select id="pkC">${pkCats().map(c=>`<option value="${c}" ${c===PK.code?'selected':''}>${esc(CATN[c])}</option>`).join('')}</select></label>
+ ${CNOTE[PK.code]?`<div class="mini" style="margin-top:3px">${esc(CNOTE[PK.code])}</div>`:''}
+ <div class="mini" style="font-weight:900;margin:8px 0 2px">TYPE</div>${pkSubs().map(x=>`<div class="vr ${x.sub===PK.sub?'on':''}" data-pkt="${x.sub}"><span><b>${esc(x.short)}</b>${x.lv===23?' <i>(Level 2 or 3)</i>':''}${x.spec?`<br><span class="mini">${x.spec}</span>`:''}<details><summary class="mini">NYU wording</summary><span style="font-weight:400">${esc(x.full)}</span></details></span></div>`).join('')}
+ <label class="f" style="margin-top:8px"><span>Plan / notes</span><textarea id="pkN" rows="2" placeholder="Safety plan, who’s responsible, form submitted…">${esc(PK.note)}</textarea></label>
+ ${flip?`<div class="warn" id="flipW">This makes Orchard Hours <b>Level ${levelIf(L)}</b>${levelIf(L)===3?`: due to Risk Management <b>${fmt(RMDUE())}</b> (10 business days before checkout, ${fmt(CO)})`:': reviewed by your Production Advisor'}.</div>`:''}
+ <div class="row" style="margin-top:8px"><button class="b or" id="pkAdd">Add</button><button class="b" id="pkX">Cancel</button></div></div>`;
+}
+function pkSave(){
+ if(NYU()){const it=CH.find(x=>x.code===PK.code&&x.sub===PK.sub);TAG[PK.sc].push({c:it.id,lv:it.lv===23?PK.lv:it.lv,note:PK.note});PROP.nyu=PROP.nyu.filter(p=>!(p.sc===PK.sc&&CH[p.c].code===PK.code))}
+ else{STAG[PK.sc].push({k:PK.k,note:PK.note});PROP.out=PROP.out.filter(p=>!(p.sc===PK.sc&&p.k===PK.k))}
+ const w=PK.where;PK=null;if(w==='sd')$('#drw').classList.remove('on');drawAll();
+}
+document.addEventListener('click',e=>{
+ if(!PK||!e.target.closest('.pk'))return;const t=e.target;
+ const l=t.closest('[data-pkl]');if(l){PK.lv=+l.dataset.pkl;pkFix();pkRedraw();return}
+ const ty=t.closest('[data-pkt]');if(ty&&!t.closest('summary,details')){PK.sub=ty.dataset.pkt;pkRedraw();return}
+ const sf=t.closest('[data-pks]');if(sf){PK.k=sf.dataset.pks;pkRedraw();return}
+ if(t.closest('#pkAdd')){pkSave();return}
+ if(t.closest('#pkX')){const w=PK.where;PK=null;if(w==='sd')$('#drw').classList.remove('on');drawAll();return}
+});
+document.addEventListener('change',e=>{if(PK&&e.target.id==='pkC'){PK.code=e.target.value;PK.sub='';pkFix();pkRedraw()}});
+document.addEventListener('input',e=>{if(PK&&e.target.id==='pkN')PK.note=e.target.value});
+function pkRedraw(){if(!PK)return;if(PK.where==='sd')$('#drwB').innerHTML=pickerHTML();else drawPanel()}
+
 /* ---------- 2 BOARD + PANEL ---------- */
-function stripMarks(n){return (TAG[n]||[]).map(i=>{const c=CH[i],l=lvT(n,i);return `<span class="trg">${NYU()&&l?'L'+l+' · ':''}${c.cat}</span>`}).join(' ')+(PROP.some(p=>p.sc===n)?' <span class="trg" style="border-style:dashed;border-color:var(--ind);color:var(--ind)">Proposed</span>':'')}
+function stripMarks(n){return tagsOf(n).map(t=>`<span class="trg">${NYU()?'L'+t.lv+' · ':''}${esc(t.cat)}</span>`).join(' ')+(props().some(p=>p.sc===n)?' <span class="trg" style="border-style:dashed;border-color:var(--ind);color:var(--ind)">Proposed</span>':'')}
 function drawBoard(){
  const L=sevLevel();
  $('#bLvl').innerHTML=NYU()?`${lvChip(L)} <b class="mini">${L===3?'Risk Management · due '+fmt(RMDUE()):L===2?'Production Advisor':'No special scenes'}</b>`:'';
@@ -381,65 +373,57 @@ function drawBoard(){
   SC.filter(s=>s.d===d).forEach(s=>{h+=`<div class="stp ${s.n===selSc?'sel':''}" data-sc="${s.n}"><span>Sc ${s.n}</span><span>${s.slug} <span class="mini">· ${s.pg}</span></span><span class="mk">${stripMarks(s.n)}</span></div>`})});
  $('#bStrips').innerHTML=h;drawPanel();
 }
+function tagChip(t,sc){return NYU()?`<span class="tg">${t.ask?`<button data-tl="${t.i}" title="Switch level" style="padding:0">${lvChip(t.lv,1)}</button>`:lvChip(t.lv,1)} ${esc(t.cat)} — ${esc(t.lab)}${t.note?`<span class="mini" style="font-weight:400">· ${esc(t.note)}</span>`:''}<button data-rm="${t.i}" aria-label="Remove">✕</button></span>`
+ :`<span class="tg"><b>${esc(t.cat)}</b>${t.note?` — ${esc(t.note)}`:''}<button data-rm="${t.i}" aria-label="Remove">✕</button></span>`}
 function drawPanel(){
- const s=SC.find(x=>x.n===selSc),tags=TAG[selSc],pr=PROP.filter(p=>p.sc===selSc);
- let pick='';
- if(pickCat!==null){
-  const vs=CH.filter(c=>c.cat===pickCat&&!tags.includes(c.id));
-  pick=`<div style="border:1.5px solid #111;padding:8px;margin-top:6px"><div class="row"><b>${pickCat}</b><button class="b" style="margin-left:auto" id="pkBack">Kinds</button></div>
-  <div style="margin-top:6px">${vs.flatMap(c=>(c.tbd&&NYU()?[2,3]:[0]).map(l=>`<div class="vr ${pickV===c.id&&(pickL||0)===l?'on':''}" data-pv="${c.id}" data-pl="${l}"><span>${esc(c.lab)}${c.spec?`<br><span class="mini" style="font-weight:900">${c.spec}</span>`:''}</span>${lvChip(l||c.lv)}</div>`)).join('')}</div>
-  ${pickV!==null&&NYU()&&levelIf(pickV,pickL)>sevLevel()?`<div class="warn" id="flipW">This makes Orchard Hours <b>Level ${levelIf(pickV,pickL)}</b>${levelIf(pickV,pickL)===3?`: due to Risk Management <b>${fmt(RMDUE())}</b> (10 business days before checkout, ${fmt(CO)})`:': reviewed by your Production Advisor'}.</div>`:''}
-  <div class="row" style="margin-top:8px"><button class="b or" id="pkAdd" ${pickV===null?'disabled':''}>Add tag</button><button class="b" id="pkX">Cancel</button></div></div>`;
-  if(pickCat==='')pick=`<div class="cat">${CATS.map(c=>`<button data-pc="${c}">${c}</button>`).join('')}</div><button class="b" id="pkX">Cancel</button>`;
- }
- const specs=[...new Set(tags.map(i=>CH[i].spec).filter(Boolean))];
+ const s=SC.find(x=>x.n===selSc),tags=tagsOf(selSc),pr=props().filter(p=>p.sc===selSc);
+ const specs=[...new Set(tags.map(t=>t.spec).filter(Boolean))];
+ const inPanel=PK&&PK.where==='b'&&PK.sc===selSc;
  $('#bPanel').innerHTML=`<div class="sec"><h3>Sc ${s.n} · ${s.slug}</h3><div class="in">
- <div class="mini" style="margin-bottom:6px;font-weight:900">SPECIAL SCENES</div>
- <div id="tagL">${tags.map(i=>`<span class="tg">${CH[i].tbd&&NYU()?`<button data-tl="${i}" title="Switch level" style="padding:0">${lvChip(lvT(selSc,i),1)}</button>`:lvChip(lvT(selSc,i),1)} ${CH[i].cat}: ${esc(CH[i].lab)}<button data-rm="${i}" aria-label="Remove">✕</button></span>`).join('')}
- ${pr.map(p=>`<span class="tg pr" title="${esc(p.why)}">${lvChip(CH[p.t].lv,1)} ${CH[p.t].cat}: ${esc(CH[p.t].lab)}<button class="ok" data-pok="${p.id}" aria-label="Confirm">✓</button><button class="no" data-pno="${p.id}" aria-label="Not this">✕</button></span>`).join('')}
- ${!tags.length&&!pr.length?'<div class="mini" style="margin-bottom:6px">None</div>':''}</div>
- ${pickCat===null?'<button class="b" id="pkOpen">+ Special scene</button>':pick}
+ <div class="mini" style="margin-bottom:6px;font-weight:900">${NYU()?'SPECIAL SCENES':'SAFETY'}</div>
+ <div id="tagL">${tags.map(t=>tagChip(t,selSc)).join('')}
+ ${pr.map(p=>`<span class="tg pr" title="${esc(p.why)}">${propLab(p)}<button class="ok" data-pok="${p.id}" aria-label="Confirm">✓</button><button class="no" data-pno="${p.id}" aria-label="Not this">✕</button></span>`).join('')}
+ ${!tags.length&&!pr.length?`<div class="mini" style="margin-bottom:6px">None flagged${NYU()?' · Level 1':''}</div>`:''}</div>
+ ${inPanel?pickerHTML():`<button class="b" id="pkOpen">${NYU()?(tags.length?'Add another':'Flag a special scene'):(tags.length?'Add another':'Safety flag')}</button>`}
  </div></div>
  <div class="sec"><h3>Specialists</h3><div class="in">${specs.length?specs.map(x=>`<div class="row"><b>${x}</b><select><option>Not booked</option><option>Dana R.</option></select></div>`).join(''):'<div class="mini">None needed</div>'}</div></div>
  <div class="sec"><h3>Call sheet · Day ${s.d} safety note</h3><div class="in" style="font-size:12px">${callNote(s.d)}</div></div>`;
 }
-function callNote(d){const ls=[];SC.filter(s=>s.d===d).forEach(s=>TAG[s.n].forEach(i=>{const c=CH[i];ls.push(`<div>Sc ${s.n} · ${c.cat}: ${esc(c.lab)}${c.spec?' · '+c.spec+' on set':''}</div>`)}));return ls.length?ls.join('')+`<div style="margin-top:4px"><b>Safety officer:</b> Rae P. · 1st AD</div>`:'<div class="mini">No special scenes on this day.</div>'}
-$('#bStrips').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');if(t){selSc=+t.dataset.sc;pickCat=null;pickV=null;drawBoard()}});
+function callNote(d){const ls=[];SC.filter(s=>s.d===d).forEach(s=>tagsOf(s.n).forEach(t=>ls.push(`<div>Sc ${s.n} · ${esc(t.cat)}${NYU()?' — '+esc(t.lab):t.note?' — '+esc(t.note):''}${t.spec?' · '+t.spec+' on set':''}</div>`)));return ls.length?ls.join('')+`<div style="margin-top:4px"><b>Safety officer:</b> Rae P. · 1st AD</div>`:'<div class="mini">Nothing flagged on this day.</div>'}
+$('#bStrips').addEventListener('click',e=>{const t=e.target.closest('[data-sc]');if(t){selSc=+t.dataset.sc;if(PK&&PK.where==='b')PK=null;drawBoard()}});
 $('#bPanel').addEventListener('click',e=>{
  const t=e.target;
- if(t.closest('#pkOpen')){pickCat='';pickV=null;drawPanel();return}
- if(t.closest('#pkX')){pickCat=null;pickV=null;drawPanel();return}
- if(t.closest('#pkBack')){pickCat='';pickV=null;drawPanel();return}
- const pc=t.closest('[data-pc]');if(pc){pickCat=pc.dataset.pc;pickV=null;drawPanel();return}
- const pv=t.closest('[data-pv]');if(pv){pickV=+pv.dataset.pv;pickL=+pv.dataset.pl||null;drawPanel();return}
- const tl=t.closest('[data-tl]');if(tl){const k=selSc+':'+tl.dataset.tl;TLV[k]=lvT(selSc,+tl.dataset.tl)===3?2:3;drawAll();return}
- if(t.closest('#pkAdd')&&pickV!==null){TAG[selSc].push(pickV);if(pickL)TLV[selSc+':'+pickV]=pickL;PROP=PROP.filter(p=>!(p.sc===selSc&&CH[p.t].cat===CH[pickV].cat));pickCat=null;pickV=null;pickL=null;drawAll();return}
- const rm=t.closest('[data-rm]');if(rm){TAG[selSc]=TAG[selSc].filter(i=>i!==+rm.dataset.rm);drawAll();return}
+ if(t.closest('#pkOpen')){pkOpen(selSc,'b');drawPanel();return}
+ const rm=t.closest('[data-rm]');if(rm){(NYU()?TAG:STAG)[selSc].splice(+rm.dataset.rm,1);drawAll();return}
+ const tl=t.closest('[data-tl]');if(tl){const x=TAG[selSc][+tl.dataset.tl];x.lv=x.lv===3?2:3;drawAll();return}
  const ok=t.closest('[data-pok]');if(ok){confirmP(ok.dataset.pok);return}
  const no=t.closest('[data-pno]');if(no){dismissP(no.dataset.pno);return}
 });
-function confirmP(id,alt){const p=PROP.find(x=>x.id===id);if(!p)return;TAG[p.sc].push(alt?p.alt:p.t);PROP=PROP.filter(x=>x!==p);drawAll()}
-function dismissP(id){const p=PROP.find(x=>x.id===id);if(!p)return;PROP=PROP.filter(x=>x!==p);DIS.push(p);drawAll()}
+function confirmP(id,alt){const p=props().find(x=>x.id===id);if(!p)return;
+ if(NYU()){const c=CH[alt?p.alt:p.c];TAG[p.sc].push({c:c.id,lv:c.lv===23?3:c.lv,note:''})}else STAG[p.sc].push({k:p.k,note:''});
+ PROP[KIND]=props().filter(x=>x!==p);drawAll()}
+function dismissP(id){const p=props().find(x=>x.id===id);if(!p)return;PROP[KIND]=props().filter(x=>x!==p);dis().push(p);drawAll()}
 
-/* Script Desk */
-let sdMenu=null,sdTag=[];
+/* Script Desk (linked): select a line → Special scene… / Safety flag… (Script Desk's own selection dock) */
+let sdSel=false;
 function drawSD(){
  $('#sdPage').innerHTML=`<div class="slug">12  INT. KITCHEN — DAY</div><p>Morning light. MARA (40s) slices apples at the counter with a paring knife.</p>
- <p><span class="hl" data-sdl="1">She sets a row of candles along the sill and lights them, one after another — eight in all.</span></p>
+ <p><span class="${sdSel?'hl':''}" data-sdl="1" style="cursor:pointer">She sets a row of candles along the sill and lights them, one after another — eight in all.</span></p>
+ ${sdSel?`<div class="sdm" style="position:static;width:auto;display:flex;flex-wrap:wrap;margin:4px 0 8px"><div class="h" style="border:0">Tag</div><div>Props</div><div>Set dressing</div><div data-sdss="1" style="border:1.5px solid #111">${NYU()?'Special scene…':'Safety flag…'}</div><div>Location need</div></div>`:''}
  <div class="ch">MARA</div><div class="dl">He'll want them lit when he comes in.</div>
- <p>She steps back. The flames lean in the draft.</p>${sdMenu?sdMenu:''}`;
- $('#sdTags').innerHTML=(TAG[12]||[]).map(i=>`<span class="tg">${lvChip(lvT(12,i),1)} ${CH[i].cat}: ${esc(CH[i].lab)}</span>`).join('')||'<div class="mini">None</div>';
+ <p>She steps back. The flames lean in the draft.</p>`;
+ $('#sdTags').innerHTML=tagsOf(12).map(t=>tagChip(t,12)).join('')||'<div class="mini">None</div>';
+ $('#sdHead').textContent=NYU()?'Sc 12 · Special scenes':'Sc 12 · Safety';
 }
 $('#sdPage').addEventListener('click',e=>{
- if(e.target.closest('[data-sdl]')){const r=e.target.getBoundingClientRect(),p=$('#sdPage').getBoundingClientRect();
-  sdMenu=`<div class="sdm" style="left:${Math.min(r.left-p.left+20,p.width-280)}px;top:${r.bottom-p.top+4}px"><div class="h">Tag as</div><div>Props</div><div>Set dressing</div><div data-sdss="1">Special scene ▸</div></div>`;drawSD();return}
- if(e.target.closest('[data-sdss]')){const m=$('.sdm');m.innerHTML=`<div class="h">Special scene · Fire</div>`+CH.filter(c=>c.cat==='Fire').map(c=>`<div data-sdv="${c.id}"><span>${esc(c.lab)}</span>${lvChip(c.lv,1)}</div>`).join('');sdMenu=m.outerHTML;return}
- const v=e.target.closest('[data-sdv]');if(v){const id=+v.dataset.sdv;if(!TAG[12].includes(id))TAG[12].push(id);sdMenu=null;drawAll();return}
+ if(e.target.closest('[data-sdl]')){sdSel=!sdSel;drawSD();return}
+ if(e.target.closest('[data-sdss]')){pkOpen(12,'sd','She sets a row of candles along the sill and lights them, one after another — eight in all.');if(NYU()){PK.code='fire';PK.sub='b';}else PK.k='fire';sdSel=false;$('#drwT').textContent=(NYU()?'Special scene':'Safety flag')+' · Scene 12';$('#drwB').innerHTML=pickerHTML();$('#drw').classList.add('on');drawSD();return}
 });
+$('#sdTags').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){(NYU()?TAG:STAG)[12].splice(+rm.dataset.rm,1);drawAll()}});
 
 /* ---------- 3 OVERVIEW ---------- */
 function lvBar(){
- if(!NYU())return `<div class="lvbar"><div class="big l1" style="font-size:20px">Outside production</div><div class="dt"><span>Specialists needed</span><b>${[...new Set(Object.values(TAG).flat().map(i=>CH[i].spec).filter(Boolean))].length}</b></div></div>`;
+ if(!NYU())return `<div class="lvbar"><div class="big l1" style="font-size:20px">Outside production</div><div class="dt"><span>Specialists needed</span><b>${[...new Set(SC.flatMap(s=>tagsOf(s.n).map(t=>t.spec)).filter(Boolean))].length}</b></div></div>`;
  const L=sevLevel();
  return `<div class="lvbar"><div class="big l${L}">Level ${L}</div>
  <div class="dt"><span>Reviewed by</span><b>${L===3?'Risk Management':L===2?'Production Advisor':'No review'}</b></div>
@@ -450,48 +434,51 @@ function lvBar(){
 function drawOV(){
  $('#lvBar').innerHTML=lvBar();
  $$('[data-nyu]').forEach(x=>x.classList.toggle('hide',!NYU()));
- $('#prCount').innerHTML=PROP.length?`<span class="chip rd">${PROP.length}</span>`:'';
- $('#prList').innerHTML=PROP.length?PROP.map(p=>{const c=CH[p.t],a=CH[p.alt];return `<div class="prop" data-prop="${p.id}"><b style="font-size:15px">Sc ${p.sc}</b>
-  <div><div style="font-weight:900;margin-bottom:3px">${lvChip(c.lv)} ${c.cat}: ${esc(c.lab)}</div><div class="why">${esc(p.why)}</div>
-  ${NYU()&&levelIf(p.t)>sevLevel()?`<div class="mini" style="margin-top:3px;color:var(--red)">Confirming makes the production Level ${levelIf(p.t)}${levelIf(p.t)===3?' · due to Risk Management '+fmt(RMDUE()):''}</div>`:''}</div>
-  <div class="row" style="justify-content:flex-end"><button class="b or" data-ok="${p.id}">Confirm</button><button class="b" data-alt="${p.id}" title="${esc(a.lab)}">Pick another: ${esc(a.lab.split(',')[0])}${NYU()?' · L'+a.lv:''}</button><button class="b" data-no="${p.id}">Not this</button></div></div>`}).join(''):'<div class="mini">Nothing waiting.</div>';
- $('#ovT').innerHTML=SC.filter(s=>TAG[s.n].length).map(s=>`<tr><td><b>${s.n}</b></td><td>${s.slug}</td><td>${TAG[s.n].map(i=>`<div>${lvChip(lvT(s.n,i),1)} ${CH[i].cat}: ${esc(CH[i].lab)}</div>`).join('')}</td><td>${[...new Set(TAG[s.n].map(i=>CH[i].spec).filter(Boolean))].join(', ')||'—'}</td><td>Day ${s.d}</td></tr>`).join('');
- $('#disCount').textContent=DIS.length||'';
- $('#disList').innerHTML=DIS.length?DIS.map(p=>`<div class="row" style="margin-bottom:6px"><b>Sc ${p.sc}</b><span>${CH[p.t].cat}: ${esc(CH[p.t].lab)}</span><button class="b" data-rs="${p.id}" style="margin-left:auto">Restore</button></div>`).join(''):'<div class="mini">None</div>';
+ $('#ovTab').textContent=NYU()?'Special scenes':'Safety';
+ const P=props();
+ $('#prCount').innerHTML=P.length?`<span class="chip rd">${P.length}</span>`:'';
+ $('#prList').innerHTML=P.length?P.map(p=>{const L=NYU()?(CH[p.c].lv===23?3:CH[p.c].lv):0;return `<div class="prop" data-prop="${p.id}"><b style="font-size:15px">Sc ${p.sc}</b>
+  <div><div style="font-weight:900;margin-bottom:3px">${propLab(p)}</div><div class="why">${esc(p.why)}</div>
+  ${NYU()&&levelIf(L)>sevLevel()?`<div class="mini" style="margin-top:3px;color:var(--red)">Confirming makes the production Level ${levelIf(L)}${levelIf(L)===3?' · due to Risk Management '+fmt(RMDUE()):''}</div>`:''}</div>
+  <div class="row" style="justify-content:flex-end"><button class="b or" data-ok="${p.id}">Confirm</button>${NYU()?`<button class="b" data-alt="${p.id}">Pick another: ${esc(CH[p.alt].short)} · L${CH[p.alt].lv}</button>`:''}<button class="b" data-no="${p.id}">Not this</button></div></div>`}).join(''):'<div class="mini">Nothing waiting.</div>';
+ $('#ovT').innerHTML=SC.filter(s=>tagsOf(s.n).length).map(s=>`<tr><td><b>${s.n}</b></td><td>${s.slug}</td><td>${tagsOf(s.n).map(t=>`<div>${lvChip(t.lv,1)} ${esc(t.cat)}${NYU()?' — '+esc(t.lab):t.note?' — '+esc(t.note):''}</div>`).join('')}</td><td>${[...new Set(tagsOf(s.n).map(t=>t.spec).filter(Boolean))].join(', ')||'—'}</td><td>Day ${s.d}</td></tr>`).join('');
+ $('#disCount').textContent=dis().length||'';
+ $('#disList').innerHTML=dis().length?dis().map(p=>`<div class="row" style="margin-bottom:6px"><b>Sc ${p.sc}</b><span>${propLab(p)}</span><button class="b" data-rs="${p.id}" style="margin-left:auto">Restore</button></div>`).join(''):'<div class="mini">None</div>';
 }
 $('#prList').addEventListener('click',e=>{const o=e.target.closest('[data-ok]');if(o)confirmP(o.dataset.ok);const a=e.target.closest('[data-alt]');if(a)confirmP(a.dataset.alt,1);const n=e.target.closest('[data-no]');if(n)dismissP(n.dataset.no)});
-$('#disList').addEventListener('click',e=>{const r=e.target.closest('[data-rs]');if(r){const p=DIS.find(x=>x.id===r.dataset.rs);DIS=DIS.filter(x=>x!==p);PROP.push(p);drawAll()}});
+$('#disList').addEventListener('click',e=>{const r=e.target.closest('[data-rs]');if(r){const p=dis().find(x=>x.id===r.dataset.rs);DIS[KIND]=dis().filter(x=>x!==p);props().push(p);drawAll()}});
 
-/* ---------- 4 PRODUCTION BOOK ---------- */
+/* ---------- 4 PRODUCTION BOOK (her Paperwork tab) ---------- */
 const FOLD=[['F1','Production Info'],['F2','Safety Plan'],['F3','Locations'],['F4','Rentals'],['F5','Personnel']];
-/* rows: [folder, sub, trigger key, doc, source-from-Grove] ; trigger keys: ALWAYS, ANY, L3, cat names, LOC, PRIV, PUB, COI, RENT, MINOR, SAG */
+const SUBN={fire:'Fire',tools:'Hazardous Tools',water:'Water',heights:'Roofs/Heights',vehicles:'MPV/Cars',animals:'Animals',weapons:'Weapons/Uniforms',stunts:'Stunts'};
 const PB=[
 ['F1','','ALWAYS','Final script with scene numbers','Script Desk · Blue Rev'],['F1','','ALWAYS','Signed Student Project Agreement',''],['F1','','ALWAYS','Production schedule','Schedule · Shooting Schedule PDF'],
 ['F1','','ALWAYS','Final production budget','Budget & Books · Top sheet PDF'],['F1','','ALWAYS','CSI policy (with $25k EQ endorsement)','Insurance · CSI policy'],['F1','','ALWAYS','I&RM Project Information Form (submitted)',''],
 ['F1','','ALWAYS','Script breakdown in the Production Task List',''],
 ['F2','','ALWAYS','Safety Plan: completed, signed, uploaded',''],['F2','','ANY',"Answer YES on 'Any Special Scenes?' and tag each type",''],['F2','','L3','Submit to Insurance & Risk Management',''],
-...['Fire','Hazardous Tool','Water','Heights','Vehicles','Animals','Weapons','Stunts'].flatMap(c=>{const base=[[c,'Completed Special Scene Form (all questions answered)',''],[c,'Photos of the exact locations','Locations · scout photos'],[c,'Email screenshots from everyone participating','']];
- const ex={Fire:[['Photo of the fire extinguisher on set (with type)',''],['Overhead diagram of each set-up with fire','Shot Plot · plan diagram']],'Hazardous Tool':[['Photos of the tool','Production & Set Needs · item photo'],['Tool handler named + supervision plan','']],
- Water:[['Overhead diagram with heights / depths','Shot Plot · plan diagram'],['Photos/links of PPE, rain covers, housings','']],Heights:[['Overhead diagrams with positions and heights','Shot Plot · plan diagram'],['Written permission from owner','Clearances · location agreement']],
- Vehicles:[['Proof of insurance ($500k+ auto/umbrella)','Insurance · certificate'],["Driver's licenses for all drivers",''],['Storyboard / shot description of each vehicle shot','Storyboard · Sc 7']],Animals:[['Vet / vaccination records',''],['Animal handler CV','']],
- Weapons:[["Read NYU's Simulated Weapons Policy",''],['Approval from the Dept. Safety Coordinator','']],Stunts:[['Stunt coordinator CV','']]}[c]||[];
- return [...base,...ex.map(e=>[c,...e])].map(r=>['F2',c,c,r[1],r[2]])}),
+...Object.keys(SUBN).flatMap(c=>{const base=[['Completed Special Scene Form (all questions answered)',''],['Photos of the exact locations','Locations · scout photos'],['Email screenshots from everyone participating','']];
+ const ex={fire:[['Photo of the fire extinguisher on set (with type)',''],['Overhead diagram of each set-up with fire','Shot Plot · plan diagram']],tools:[['Photos of the tool','Production & Set Needs · item photo'],['Tool handler named + supervision plan','']],
+ water:[['Overhead diagram with heights / depths','Shot Plot · plan diagram'],['Photos/links of PPE, rain covers, housings','']],heights:[['Overhead diagrams with positions and heights','Shot Plot · plan diagram'],['Written permission from owner','Clearances · location agreement']],
+ vehicles:[['Proof of insurance ($500k+ auto/umbrella)','Insurance · certificate'],["Driver's licenses for all drivers",''],['Storyboard / shot description of each vehicle shot','Storyboard · Sc 7']],animals:[['Vet / vaccination records',''],['Animal handler CV','']],
+ weapons:[["Read NYU's Simulated Weapons Policy",''],['Approval from the Dept. Safety Coordinator','']],stunts:[['Stunt coordinator CV','']]}[c]||[];
+ return [...base,...ex].map(r=>['F2',c,c,r[0],r[1]])}),
 ['F3','','LOC','Location folders named "Location # _ Set name, scenes"','Locations · 4 locked'],['F3','','LOC','Scouting photos for each location (3–5 recent)','Locations · scout photos'],
 ['F3','','PRIV','Signed NYU Location Agreement','Clearances · location agreements (3 of 4)'],['F3','','PUB','Permit, or confirm NYC Limited Size & Scope','Permits'],['F3','','COI','Marsh Location Request form for each COI',''],
-['F4','','ALWAYS','NYU equipment checkout form(s)','Production & Set Needs · NYU picksheet'],['F4','','RENT','Vendor name, address, contact for each rental','People & Vendors'],['F4','','RENT','Marsh and CSI COI requests for each rental','Insurance · certificate requests'],['F4','','RENT','Rental quote (director\'s name, rental dates)',''],
+['F4','','ALWAYS','NYU equipment checkout form(s)','Production & Set Needs · NYU picksheet'],['F4','','RENT','Vendor name, address, contact for each rental','People & Vendors'],['F4','','RENT','Marsh and CSI COI requests for each rental','Insurance · certificate requests'],['F4','','RENT',"Rental quote (director's name, rental dates)",''],
 ['F5','','ALWAYS','Cast & Crew Contact List','People · contact list PDF'],['F5','','ALWAYS','NYU Media Release for every on-camera performer','Clearances · releases (5 of 6)'],
-['F5','','SAG','SAG-AFTRA paperwork for SAG performers',''],['F5','','MINOR','Minor performer documents: guardian consent / work permit',''],['F5','','PAID','Payroll company info (with Workers\' Comp)','']
+['F5','','SAG','SAG-AFTRA paperwork for SAG performers',''],['F5','','MINOR','Minor performer documents: guardian consent / work permit',''],['F5','','PAID',"Payroll company info (with Workers' Comp)",'']
 ].map((r,i)=>({i,f:r[0],sub:r[1],trg:r[2],doc:r[3],src:r[4]}));
 const ON={LOC:1,PRIV:1,PUB:1,COI:1,RENT:1,SAG:1,MINOR:0,PAID:0};
 const TRL={ALWAYS:'Always',ANY:'Any special scene',L3:'Level 3',LOC:'Locked locations',PRIV:'Private location',PUB:'Public location',COI:'COI needed',RENT:'Third-party rentals',SAG:'SAG-AFTRA cast',MINOR:'Minor in cast',PAID:'Paid cast or crew'};
 const pbSt={};PB.forEach(r=>{pbSt[r.i]=r.src&&r.f!=='F2'?2:r.src?1:0});pbSt[1]=1;pbSt[7]=0;
 const pbNote={};
-function tagCats(){return new Set(Object.values(TAG).flat().map(i=>CH[i].cat))}
-function rowOn(r){const cats=tagCats();if(r.trg==='ALWAYS')return 1;if(r.trg==='ANY')return Object.values(TAG).flat().some(i=>CH[i].lv);if(r.trg==='L3')return sevLevel()===3;if(r.trg in ON)return ON[r.trg];return cats.has(r.trg)}
-function rowDue(r){return r.trg==='L3'?fmt(RMDUE()):fmt(REVIEW)}
+const tagCodes=()=>new Set(SC.flatMap(s=>tagsOf(s.n).map(t=>t.code)));
+function rowOn(r){if(r.trg==='ALWAYS')return 1;if(r.trg==='ANY')return SC.some(s=>tagsOf(s.n).length);if(r.trg==='L3')return sevLevel()===3;if(r.trg in ON)return ON[r.trg];return tagCodes().has(r.trg)}
+const rowDue=r=>r.trg==='L3'?fmt(RMDUE()):fmt(REVIEW);
 const ST=['Needed','Complete','Ready for RM','Fix'];
+const pbShut=new Set(['F1','F4','F5']);
 function drawPB(){
- if(!NYU()){$('#pbHead').innerHTML='';$('#pbFolders').innerHTML='';$('#pbReview').innerHTML='';$('#pbOut').classList.remove('hide');$('#pbOut').textContent='Outside productions have no Production Book. Paperwork and Reviews & filings cover them.';return}
+ if(!NYU()){$('#pbHead').innerHTML='';$('#pbFolders').innerHTML='';$('#pbReview').innerHTML='';$('#pbOut').classList.remove('hide');$('#pbOut').textContent='No NYU book on an outside production (see the question above).';return}
  $('#pbOut').classList.add('hide');
  const all=$('#pbAll').checked,on=PB.filter(rowOn),c=k=>on.filter(r=>pbSt[r.i]===k).length;
  $('#pbHead').innerHTML=lvBar()+`<div class="row" style="margin-bottom:12px;font-size:14px"><b>Needed ${c(0)+c(3)}</b><span>·</span><b>Complete ${c(1)}</b><span>·</span><b class="ok-g">Ready for RM ${c(2)}</b>${c(3)?`<span class="chip rd">${c(3)} to fix</span>`:''}</div>`;
@@ -499,13 +486,12 @@ function drawPB(){
   const rows=PB.filter(r=>r.f===f&&(all||rowOn(r))),live=rows.filter(rowOn),k1=live.filter(r=>pbSt[r.i]===1).length,k2=live.filter(r=>pbSt[r.i]===2).length,t=live.length||1;
   const subs=[...new Set(rows.map(r=>r.sub))];
   return `<div class="fold ${pbShut.has(f)?'shut':''}" data-fold="${f}"><h3><span class="fn">${f}</span><span>${n}</span><span class="prog"><i class="r" style="width:${k2/t*100}%"></i><i class="c" style="width:${k1/t*100}%"></i></span><span class="ct">${k2} of ${live.length} ready</span></h3><div class="in">
-  ${subs.map(s=>(s?`<div class="sub">${s}${NYU()?' '+[...new Set(Object.entries(TAG).flatMap(([sc,a])=>a.filter(i=>CH[i].cat===s).map(i=>lvT(sc,i))))].map(l=>`<span class="lv l${l}">L${l}</span>`).join(''):''} <span class="mini" style="font-style:normal;color:#111">· Sc ${SC.filter(x=>TAG[x.n].some(i=>CH[i].cat===s)).map(x=>x.n).join(', ')}</span></div>`:'')+rows.filter(r=>r.sub===s).map(pbRow).join('')).join('')}
+  ${subs.map(s=>(s?`<div class="sub">${SUBN[s]} ${[...new Set(SC.flatMap(x=>tagsOf(x.n).filter(t=>t.code===s).map(t=>t.lv)))].map(l=>`<span class="lv l${l}">L${l}</span>`).join('')} <span class="mini" style="font-style:normal;color:#111">${SC.filter(x=>tagsOf(x.n).some(t=>t.code===s)).map(x=>'Sc '+x.n).join(', ')}</span></div>`:'')+rows.filter(r=>r.sub===s).map(pbRow).join('')).join('')}
   </div></div>`}).join('');
  drawReview();
 }
-const pbShut=new Set(['F1','F4','F5']);
 function pbRow(r){const on=rowOn(r),st=pbSt[r.i];return `<div class="br" style="${on?'':'opacity:.55'}"><span class="nm">${esc(r.doc)}${pbNote[r.i]?`<div class="mini" style="color:var(--red)">Review: ${esc(pbNote[r.i])}</div>`:''}</span>
- <span>${r.sub&&on?'':`<span class="trg">${on?'':'Not needed · '}${TRL[r.trg]||r.trg}</span>`}</span>
+ <span>${r.sub&&on?'':`<span class="trg">${on?'':'Not needed · '}${TRL[r.trg]||SUBN[r.trg]}</span>`}</span>
  <span class="st3" data-pbr="${r.i}">${ST.slice(0,3).map((s,k)=>`<span data-k="${k}" class="${st===k?'on':''} ${k===2?'rm':''}">${s}</span>`).join('')}${st===3?'<span class="on fx">Fix</span>':''}</span>
  <span class="mini">${rowDue(r)}</span>
  <span>${r.src?`<span class="src"><i>●</i>${esc(r.src)}</span>`:`<button class="b" data-up="${r.i}">Upload</button>`}</span></div>`}
@@ -515,39 +501,38 @@ $('#pbFolders').addEventListener('click',e=>{
  const u=e.target.closest('[data-up]');if(u){const r=PB[u.dataset.up];r.src='Uploaded · '+r.doc.split(' ').slice(0,3).join(' ')+'.pdf';pbSt[r.i]=1;drawPB()}
 });
 $('#pbAll').addEventListener('change',drawPB);
-$('#pbZip').addEventListener('click',()=>{$('#drwT').textContent='Download book';$('#drwB').innerHTML=`<div class="mini" style="margin-bottom:8px">ORCHARD HOURS_Production Book_2027-02-08.zip</div>`+FOLD.map(([f,n],k)=>`<div style="font-weight:900;margin-top:8px">Folder ${k+1} – ${n}</div>`+PB.filter(r=>r.f===f&&rowOn(r)&&r.src).map(r=>`<div class="mini" style="padding-left:14px">${r.sub?r.sub+' / ':''}${esc(r.doc)}</div>`).join('')).join('')+`<div class="row" style="margin-top:14px"><label class="tick"><input type="checkbox" checked> Only rows marked Complete or Ready</label></div><button class="b or" style="margin-top:10px">Download</button>`;$('#drw').classList.add('on')});
-/* review */
-let rvPick=null;
+$('#pbZip').addEventListener('click',()=>{PK=null;$('#drwT').textContent='Download book';$('#drwB').innerHTML=`<div class="mini" style="margin-bottom:8px">ORCHARD HOURS_Production Book_2027-02-08.zip</div>`+FOLD.map(([f,n],k)=>`<div style="font-weight:900;margin-top:8px">Folder ${k+1} – ${n}</div>`+PB.filter(r=>r.f===f&&rowOn(r)&&r.src).map(r=>`<div class="mini" style="padding-left:14px">${r.sub?SUBN[r.sub]+' / ':''}${esc(r.doc)}</div>`).join('')).join('')+`<div class="row" style="margin-top:14px"><label class="tick"><input type="checkbox" checked> Only rows marked Complete or Ready</label></div><button class="b or" style="margin-top:10px">Download</button>`;$('#drw').classList.add('on')});
 function drawReview(){
  const on=PB.filter(rowOn),miss=on.filter(r=>pbSt[r.i]===0||pbSt[r.i]===3);
  $('#pbReview').innerHTML=`<div class="grid2"><div><div class="sec"><h3>Initial review · ${fmt(REVIEW)}<span class="sp"><span class="chip">with your Production Advisor</span></span></h3><div class="in">
  ${FOLD.map(([f,n])=>{const l=on.filter(r=>r.f===f),k1=l.filter(r=>pbSt[r.i]===1).length,k2=l.filter(r=>pbSt[r.i]===2).length,t=l.length||1;return `<div class="rv"><b>${f} · ${n}</b><span class="prog"><i class="r" style="width:${k2/t*100}%"></i><i class="c" style="width:${k1/t*100}%"></i></span><span class="mini num">${k1+k2} / ${l.length}</span></div>`}).join('')}
  <div class="row mini" style="margin-top:8px"><span class="prog" style="width:22px"><i class="c" style="width:100%"></i></span> Complete <span class="prog" style="width:22px"><i class="r" style="width:100%"></i></span> Ready for RM</div></div></div>
  <div class="sec"><h3>Submission to Risk Management${sevLevel()===3?` · ${fmt(RMDUE())}`:''}</h3><div class="in">${sevLevel()===3?`<div class="row"><b>${on.filter(r=>pbSt[r.i]===2).length} of ${on.length}</b> rows ready</div>`:'<div class="mini">Only for Level 3.</div>'}</div></div></div>
- <div><div class="sec"><h3>Still needed<span class="sp">${miss.length}</span></h3><div class="in" style="padding:0">${miss.map(r=>`<div class="br" style="grid-template-columns:52px minmax(0,1fr) auto"><span class="fn trg">${r.f}</span><span class="nm">${esc(r.doc)}${r.sub?` <span class="mini">· ${r.sub}</span>`:''}</span><span>${pbSt[r.i]===3?'<span class="chip rd">Fix</span>':''}</span></div>`).join('')||'<div class="mini" style="padding:10px">Nothing.</div>'}</div></div>
+ <div><div class="sec"><h3>Still needed<span class="sp">${miss.length}</span></h3><div class="in" style="padding:0">${miss.map(r=>`<div class="br" style="grid-template-columns:52px minmax(0,1fr) auto"><span class="fn trg">${r.f}</span><span class="nm">${esc(r.doc)}${r.sub?` <span class="mini">· ${SUBN[r.sub]}</span>`:''}</span><span>${pbSt[r.i]===3?'<span class="chip rd">Fix</span>':''}</span></div>`).join('')||'<div class="mini" style="padding:10px">Nothing.</div>'}</div></div>
  <div class="sec"><h3>Notes from the review</h3><div class="in"><div class="row"><select id="rvRow"><option value="">Pick a row…</option>${on.map(r=>`<option value="${r.i}">${r.f} · ${esc(r.doc.slice(0,48))}</option>`).join('')}</select></div>
  <div class="row"><input type="text" id="rvTxt" placeholder="What the Production Advisor asked for" style="flex:1"><button class="b or" id="rvAdd">Send back to Fix</button></div>
  ${Object.keys(pbNote).map(i=>`<div class="row mini"><span class="chip rd">Fix</span><b>${esc(PB[i].doc)}</b> — ${esc(pbNote[i])}</div>`).join('')}</div></div></div></div>`;
 }
 $('#pbReview').addEventListener('click',e=>{if(e.target.closest('#rvAdd')){const i=$('#rvRow').value,t=$('#rvTxt').value.trim();if(i!==''&&t){pbNote[i]=t;pbSt[i]=3;drawPB()}}});
 
-/* ---------- 5 REVIEWS & FILINGS ---------- */
+/* ---------- 5 REVIEWS & FILINGS (triggers keyed by the shared category codes, so they work with either list) ---------- */
 const anchorL={d1:'first shoot day',co:'equipment checkout',sc:"tagged scene's shoot day"};
 let RF=[
  {id:'n1',lk:1,w:'Special scenes submission',r:'NYU Insurance & Risk Management',n:10,a:'co',t:'L3'},
  {id:'n2',lk:1,w:'Initial Production Book review',r:'Production Advisor',n:15,a:'co',t:'ALWAYS'},
- {id:'h1',w:'Film permit application',r:'NYC Mayor\'s Office (MOME)',n:10,a:'d1',t:'PUB'},
- {id:'h2',w:'Stunt approval',r:'Location owner',n:5,a:'sc',t:'Stunts'}];
-const SHEETS={ins:[{w:'Special hazards notice',r:'Hudson Mutual (carrier)',n:5,a:'sc',t:'Fire'},{w:'Vehicle schedule',r:'Hudson Mutual (carrier)',n:7,a:'sc',t:'Vehicles'}],rh:[{w:'Lift operator certificate',r:'Gotham Grip & Electric',n:3,a:'co',t:'Equipment'}]};
-function trigList(){return [['ALWAYS','Always'],['L3','Level 3'],['PUB','Public location'],...CATS.map(c=>[c,c+' tag'])]}
-$('#rfT').innerHTML=trigList().map(([k,l])=>`<option value="${k}" ${k==='Fire'?'selected':''}>${l}</option>`).join('');
-function rfFired(x){if(x.t==='ALWAYS')return [null];if(x.t==='L3')return sevLevel()===3?[null]:[];if(x.t==='PUB')return [null];return SC.filter(s=>TAG[s.n].some(i=>CH[i].cat===x.t)).map(s=>s)}
+ {id:'h1',w:'Film permit application',r:"NYC Mayor's Office (MOME)",n:10,a:'d1',t:'PUB'},
+ {id:'h2',w:'Stunt approval',r:'Location owner',n:5,a:'sc',t:'stunts'}];
+const SHEETS={ins:[{w:'Special hazards notice',r:'Hudson Mutual (carrier)',n:5,a:'sc',t:'fire'},{w:'Vehicle schedule',r:'Hudson Mutual (carrier)',n:7,a:'sc',t:'vehicles'}],rh:[{w:'Lift operator certificate',r:'Gotham Grip & Electric',n:3,a:'co',t:'equip'}]};
+function trigList(){return [['ALWAYS','Always'],...(NYU()?[['L3','Level 3']]:[]),['PUB','Public location'],...(NYU()?CODES.map(c=>[c,CATN[c]+' tag']):SAFE.map(([k,n])=>[k,n+' flag']))]}
+const trigLab=k=>(trigList().find(x=>x[0]===k)||[k,NYU()?(CATN[k]||k)+' tag':(SAFEN[k]||k)+' flag'])[1];
+function rfFired(x){if(x.t==='ALWAYS'||x.t==='PUB')return [null];if(x.t==='L3')return sevLevel()===3?[null]:[];return SC.filter(s=>tagsOf(s.n).some(t=>t.code===x.t))}
 function rfDate(x){const f=rfFired(x);if(!f.length)return '';if(x.a==='sc'&&f[0])return f.map(s=>`Sc ${s.n} · ${fmt(bback(DAYD[s.d],x.n))}`).join('<br>');return fmt(bback(x.a==='co'?CO:DAY1,x.n))}
 function drawRF(){
+ $('#rfT').innerHTML=trigList().map(([k,l])=>`<option value="${k}" ${k==='fire'?'selected':''}>${l}</option>`).join('');
  const rows=RF.filter(x=>NYU()||!x.lk);
- $('#rfRows').innerHTML=rows.map(x=>{const fired=rfFired(x).length;return `<div class="ffr ${x.lk?'lk':''}"><span>${x.lk?'🔒':''}</span><b>${esc(x.w)}</b><span>${esc(x.r)}</span>
+ $('#rfRows').innerHTML=rows.map(x=>{const fired=rfFired(x).length;const tl=trigList();const opts=(tl.some(o=>o[0]===x.t)?tl:[[x.t,trigLab(x.t)],...tl]).map(([k,l])=>`<option value="${k}" ${k===x.t?'selected':''}>${l}</option>`).join('');return `<div class="ffr ${x.lk?'lk':''}"><span>${x.lk?'🔒':''}</span><b>${esc(x.w)}</b><span>${esc(x.r)}</span>
  <span>${x.lk?x.n+' business days before '+anchorL[x.a]:`<input type="number" value="${x.n}" data-rfn="${x.id}" style="width:46px"> before ${anchorL[x.a]}`}</span>
- <span>${x.lk?`<span class="trg">${x.t==='L3'?'Level 3':'Always'}</span>`:`<select data-rft="${x.id}">${trigList().map(([k,l])=>`<option value="${k}" ${k===x.t?'selected':''}>${l}</option>`).join('')}</select>`}</span>
+ <span>${x.lk?`<span class="trg">${x.t==='L3'?'Level 3':'Always'}</span>`:`<select data-rft="${x.id}">${opts}</select>`}</span>
  <span>${fired?`<b>${rfDate(x)}</b>`:`<span class="trg" style="border-style:dashed">Not triggered</span>`}</span>
  <span>${x.lk?'':`<button class="b" data-rfx="${x.id}" aria-label="Remove" style="padding:2px 6px">✕</button>`}</span></div>`}).join('');
 }
@@ -559,8 +544,9 @@ $('#rfSave').onclick=()=>{$('#rfMsg').textContent=`Saved ${RF.filter(x=>!x.lk).l
 $('#rfSheet').onchange=e=>{const k=e.target.value;if(!k)return;SHEETS[k].forEach(s=>{if(!RF.some(x=>x.w===s.w&&x.r===s.r))RF.push({id:'s'+(++rfN),...s})});$('#rfMsg').textContent=`Switched on: ${e.target.selectedOptions[0].text}.`;e.target.value='';drawRF()};
 
 /* ---------- kind switch ---------- */
-SW.kind=v=>{KIND=v;drawAll()};
-function drawAll(){side('#sideA','Production Book');side('#sideB','Production Book');side('#sideC','Production Book');drawRS();drawBoard();drawSD();drawOV();drawPB();drawRF()}
+SW.kind=v=>{KIND=v;PK=null;$('#drw').classList.remove('on');drawAll()};
+function drawAll(){['#sideA','#sideB','#sideC'].forEach(side);drawRS();drawBoard();drawSD();drawOV();drawPB();drawRF()}
 go((location.hash||'#s1').slice(1));
+
 </script>
 </body></html>

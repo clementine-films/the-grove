@@ -12,10 +12,10 @@ const shot=async n=>{await p.screenshot({path:`${OUT}/${n}.png`,fullPage:true})}
 await nav('s1');
 for(const r of [1,2]){
  await p.fill('#rsQ','candle');chk((await txt('#rsList')).includes('6+ candles'),'rs search '+r);
- await p.fill('#rsQ','');await p.click('[data-sw="rsLv"] [data-v="3"]');chk(!(await txt('#rsList')).includes('household pets'),'rs l3 '+r);
+ await p.fill('#rsQ','');await p.click('[data-sw="rsLv"] [data-v="3"]');chk(!(await txt('#rsList')).includes('Household pets'),'rs l3 '+r);
  await p.click('[data-sw="rsLv"] [data-v="a"]');
- await p.click('[data-rscat="Water"]>h3');chk(await p.isVisible('[data-rscat="Water"] table'),'rs open '+r);
- await p.click('[data-rscat="Water"]>h3');chk(!(await p.isVisible('[data-rscat="Water"] table')),'rs close '+r);
+ await p.click('[data-rscat="water"]>h3');chk(await p.isVisible('[data-rscat="water"] table'),'rs open '+r);
+ await p.click('[data-rscat="water"]>h3');chk(!(await p.isVisible('[data-rscat="water"] table')),'rs close '+r);
  await p.uncheck('#rsVer');chk((await txt('#rsSec .lock')).includes('not verified'),'rs unver '+r);await p.check('#rsVer');
  await nav('s2');await nav('s1');
 }
@@ -23,35 +23,57 @@ await shot('1-chart');
 // 2
 await nav('s2');
 for(const r of [1,2]){
- await p.click('[data-sc="12"]');await p.click('#pkOpen');await p.click('[data-pc="Fire"]');
- await p.click('[data-pv]:has-text("6+ candles")');chk(await p.isVisible('#flipW'),'flip warn '+r);
+ await p.click('[data-sc="12"]');await p.click('#pkOpen');
+ await p.click('[data-pkl="3"]');await p.selectOption('#pkC','fire');await p.click('[data-pkt="b"]');
+ chk(await p.isVisible('#flipW'),'flip warn '+r);
+ await p.fill('#pkN','Eight candles on the sill');
  await p.click('#pkAdd');chk((await txt('#bLvl')).includes('Level 3'),'level 3 '+r);
  chk((await txt('#bPanel')).includes('Fire safety officer'),'specialist '+r);
+ chk((await txt('#bPanel')).includes('Eight candles'),'note kept '+r);
  chk((await txt('[data-sc="12"]')).includes('L3'),'strip mark '+r);
- const rm=await p.$$('#tagL [data-rm]');await rm[rm.length-1].click();
+ let rm=await p.$$('#tagL [data-rm]');await rm[rm.length-1].click();
  chk(!(await txt('#bLvl')).includes('Level 3'),'level back '+r);
- await p.click('#pkOpen');await p.click('[data-pc="Misc"]');await p.click('[data-pv][data-pl="3"]');chk(await p.isVisible('#flipW'),'tbd l3 warn '+r);await p.click('[data-pv][data-pl="2"]');chk(!(await p.isVisible('#flipW')),'tbd l2 no warn '+r);await p.click('#pkAdd');chk((await txt('#tagL')).includes('L2'),'tbd added '+r);await p.click('#tagL [data-tl]');chk((await txt('#bLvl')).includes('Level 3'),'tbd switch '+r);await p.click('#tagL [data-tl]');chk((await txt('#bLvl')).includes('Level 2'),'tbd back '+r);const rr=await p.$$('#tagL [data-rm]');await rr[rr.length-1].click();await p.click('#pkOpen');await p.click('[data-pc="Water"]');await p.click('#pkBack');chk(await p.isVisible('[data-pc="Fire"]'),'back '+r);await p.click('#pkX');
+ // Level 2 or 3 line (misc b)
+ await p.click('#pkOpen');await p.click('[data-pkl="2"]');await p.selectOption('#pkC','misc');await p.click('[data-pkt="b"]');
+ chk(!(await p.isVisible('#flipW')),'tbd l2 no warn '+r);await p.click('#pkAdd');
+ chk((await txt('#tagL')).includes('L2'),'tbd added l2 '+r);
+ await p.click('#tagL [data-tl]');chk((await txt('#bLvl')).includes('Level 3'),'tbd switch '+r);
+ await p.click('#tagL [data-tl]');chk((await txt('#bLvl')).includes('Level 2'),'tbd back '+r);
+ rm=await p.$$('#tagL [data-rm]');await rm[rm.length-1].click();
+ await p.click('#pkOpen');await p.click('#pkX');chk(await p.isVisible('#pkOpen'),'cancel '+r);
  await nav('s1');await nav('s2');
 }
 await shot('2-board');
 await p.click('[data-tabs="tw"] [data-t="sd"]');
 for(const r of [1,2]){
- await p.click('[data-sdl]');await p.click('[data-sdss]');await p.click('[data-sdv]:has-text("6+ candles")');
- chk((await txt('#sdTags')).includes('6+ candles'),'sd tag '+r);
+ await p.click('[data-sdl]');await p.click('[data-sdss]');chk(await p.isVisible('#drw'),'sd drawer '+r);
+ chk((await txt('#drwB')).includes('eight in all'),'sd quote '+r);
+ await p.click('#drwB #pkAdd');chk((await txt('#sdTags')).includes('6+ candles'),'sd tag '+r);
  await p.click('[data-tabs="tw"] [data-t="b"]');await p.click('[data-sc="12"]');chk((await txt('#tagL')).includes('6+ candles'),'sd->board '+r);
  const rm=await p.$$('#tagL [data-rm]');await rm[rm.length-1].click();
  await p.click('[data-tabs="tw"] [data-t="sd"]');
 }
-await shot('2-scriptdesk');await p.click('[data-tabs="tw"] [data-t="b"]');
+await p.click('[data-sdl]');await p.click('[data-sdss]');await shot('2-scriptdesk');await p.click('#drwB #pkX');
+await p.click('[data-tabs="tw"] [data-t="b"]');
+// outside checklist
+await p.click('[data-sw="kind"] [data-v="out"]');
+for(const r of [1,2]){
+ await p.click('[data-sc="9"]');await p.click('#pkOpen');await p.click('[data-pks="heights"]');await p.fill('#pkN','Rooftop, rail at 3 ft');await p.click('#pkAdd');
+ chk((await txt('#tagL')).includes('Heights, rooftops & ladders'),'out flag '+r);chk(!(await txt('#bLvl')).includes('Level'),'out no level '+r);
+ chk((await txt('#bPanel')).includes('Safety officer'),'out spec '+r);
+ const rm=await p.$$('#tagL [data-rm]');await rm[rm.length-1].click();
+}
+await shot('2-outside');
+await p.click('[data-sw="kind"] [data-v="nyu"]');
 // 3
 await nav('s3');
 chk((await txt('#prList')).includes('Sc 5'),'proposals');
-await p.click('[data-ok="p1"]');chk((await txt('#ovT')).includes('bathroom with lighting'),'confirm');chk((await txt('#lvBar')).includes('Level 3'),'lvl3 after confirm');
-await p.click('[data-alt="p2"]');chk((await txt('#ovT')).includes('below 30'),'pick another');
-await p.click('[data-no="p3"]');chk((await txt('#disList')).includes('moving vehicle'),'dismiss');
-await p.click('#disSec>h3');await p.click('[data-rs="p3"]');chk((await txt('#prList')).includes('moving vehicle'),'restore');
+await p.click('[data-ok="p1"]');chk((await txt('#ovT')).includes('Bathroom with film lights'),'confirm');chk((await txt('#lvBar')).includes('Level 3'),'lvl3 after confirm');
+await p.click('[data-alt="p2"]');chk((await txt('#ovT')).includes('Under 30 ft'),'pick another');
+await p.click('[data-no="p3"]');chk((await txt('#disList')).includes('Moving vehicle'),'dismiss');
+await p.click('#disSec>h3');await p.click('[data-rs="p3"]');chk((await txt('#prList')).includes('Moving vehicle'),'restore');
 await nav('s2');await p.click('[data-sc="7"]');chk(await p.isVisible('#tagL .tg.pr'),'panel proposed');
-await p.click('#tagL [data-pno]');await nav('s3');chk((await txt('#disList')).includes('moving vehicle'),'panel dismiss shows');
+await p.click('#tagL [data-pno]');await nav('s3');chk((await txt('#disList')).includes('Moving vehicle'),'panel dismiss shows');
 await p.click('[data-rs="p3"]');
 await shot('3-proposed');
 // 4
@@ -76,8 +98,8 @@ for(const r of [1,2]){
  await p.click('#rfAdd');chk((await p.$$('#rfRows .ffr')).length===n0+1,'add '+r);
  const x=await p.$$('#rfRows [data-rfx]');await x[x.length-1].click();chk((await p.$$('#rfRows .ffr')).length===n0,'remove '+r);
  await p.selectOption('#rfSheet','ins');chk((await txt('#rfRows')).includes('Hudson Mutual'),'sheet on '+r);
- await p.selectOption('[data-rft="h2"]','Fire');chk((await txt('#rfRows')).includes('Sc 3'),'trigger fire '+r);
- await p.selectOption('[data-rft="h2"]','Stunts');
+ await p.selectOption('[data-rft="h2"]','fire');chk((await txt('#rfRows')).includes('Sc 3'),'trigger fire '+r);
+ await p.selectOption('[data-rft="h2"]','stunts');
  await p.click('#rfSave');chk((await txt('#rfMsg')).includes('Saved'),'save '+r);
  await nav('s4');await nav('s5');
 }
