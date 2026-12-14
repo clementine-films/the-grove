@@ -3000,3 +3000,4 @@ What the mock shows (the spec for part 2 unless she changes it):
 - **+ Add a decision**: pick the Brief elements it touches → owner suggested from them (changeable).
 - No helper sentences on screen (her clutter rule).
 **NEXT:** her ONE round → build part 2 in `grove-hat.js` → test every control twice in the cloud harness (desktop, 1024, 390) → push → screenshots. Part 3 (Decision pages) after.
+- (Dec 14, 7:31 AM, her OK on screen 2's thread) **Part 3 rule:** once a decision is made, its page rebuilds around the option PICKED. Seen on mock screen 2: after an override to C, the money panel still said "Lena picked Maya R. · Confirm the money" though C costs nothing, and the option grid still highlighted A. In the build: the money panel shows only the picked option's money (hidden when it costs $0), the grid highlights the pick, and the director's pick stays visible as their position.
