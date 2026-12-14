@@ -3,7 +3,7 @@
 // Run: STEPS=./hat2.mjs node jb.mjs out   (phone: W=390 HH=844 STEPS=./hat2.mjs node jb.mjs outph)
 export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,x)=>page.evaluate(f,x);
-  const phone=page.viewportSize().width<700;
+  const phone=page.viewportSize().width<=700;
   const loc=(sel,n)=>page.locator(sel).nth(n||0);
   // on a phone the open panel takes the screen: go back to the list first when the target is under it
   const back=async(s,n)=>{if(!phone||s.startsWith('.hb-pan'))return;const l=loc(s,n);if(await l.count()&&!(await l.isVisible())&&await page.locator('.hb-pan').count()){await page.locator('.hb-pan .hb-back').click();await w(450)}};
@@ -52,7 +52,8 @@ export default async (page,ok,shot,errs)=>{
   await click('.hb-sh');ok('summary collapses',await ev(()=>!document.querySelector('.hb-sumr')));
   await click('.hb-sh');ok('and opens',await ev(()=>document.querySelectorAll('.hb-sumr').length===5));
   await click('.hb-scc:has-text("Sc 10")');ok('scene chip opens sc 10 in the panel',await ev(()=>/Sc 10/.test(document.querySelector('.hb-pan h2').textContent)));
-  if(!phone)ok('the list stays beside the panel',await ev(()=>getComputedStyle(document.querySelector('.hb-lst')).display!=='none'));
+  if(!phone){ok('the list stays beside the panel',await ev(()=>getComputedStyle(document.querySelector('.hb-lst')).display!=='none'&&document.querySelector('.hb-lst').getBoundingClientRect().width>300));
+    if(page.viewportSize().width<=1240)ok('laptop width: the left nav steps aside while a panel is open',await ev(()=>document.querySelector('.wrap').classList.contains('hb-po')&&document.querySelector('.wrap .side').getBoundingClientRect().width<5))}
   else ok('phone: the panel takes the screen',await ev(()=>getComputedStyle(document.querySelector('.hb-lst')).display==='none'&&getComputedStyle(document.querySelector('.hb-back')).display!=='none'));
   if(!phone){await click('.hb-scc:has-text("Sc 10")');ok('the same chip again closes it',!(await has(pan)))}else{await click(pan+' .hb-back');ok('‹ All scenes goes back to the list',!(await has(pan))&&await page.locator('.hb-srow').first().isVisible())}
   // open sc 7 from its row (twice = closes), panel fields
