@@ -30,7 +30,7 @@ for(const r of [1,2]){
  chk((await txt('[data-sc="12"]')).includes('L3'),'strip mark '+r);
  const rm=await p.$$('#tagL [data-rm]');await rm[rm.length-1].click();
  chk(!(await txt('#bLvl')).includes('Level 3'),'level back '+r);
- await p.click('#pkOpen');await p.click('[data-pc="Water"]');await p.click('#pkBack');chk(await p.isVisible('[data-pc="Fire"]'),'back '+r);await p.click('#pkX');
+ await p.click('#pkOpen');await p.click('[data-pc="Misc"]');await p.click('[data-pv][data-pl="3"]');chk(await p.isVisible('#flipW'),'tbd l3 warn '+r);await p.click('[data-pv][data-pl="2"]');chk(!(await p.isVisible('#flipW')),'tbd l2 no warn '+r);await p.click('#pkAdd');chk((await txt('#tagL')).includes('L2'),'tbd added '+r);await p.click('#tagL [data-tl]');chk((await txt('#bLvl')).includes('Level 3'),'tbd switch '+r);await p.click('#tagL [data-tl]');chk((await txt('#bLvl')).includes('Level 2'),'tbd back '+r);const rr=await p.$$('#tagL [data-rm]');await rr[rr.length-1].click();await p.click('#pkOpen');await p.click('[data-pc="Water"]');await p.click('#pkBack');chk(await p.isVisible('[data-pc="Fire"]'),'back '+r);await p.click('#pkX');
  await nav('s1');await nav('s2');
 }
 await shot('2-board');

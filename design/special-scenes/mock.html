@@ -148,7 +148,7 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 <!-- ===================== 1 RULE SET ===================== -->
 <section class="scr" id="s1" data-n="1 NYU chart">
 <div class="q"><b>1 · NYU's chart as a school rule set</b> (Home › Rules &amp; Requirements, new <b>Schools</b> tab). Built from your template's Special Scene Chart tab (rev. 7/8/2026). Search, filter by level, open a category. It's locked: only the verify tick and the update date change.
-<ol><li>Your chart has three rows NYU leaves open ("PA or RM (TBD)": remote wilderness, other elevated-risk element). They count as <b>Level 3 until your Production Advisor says otherwise</b>, and you can set that per production. OK, or count them as Level 2?</li>
+<ol><li><b>Updated (your answer):</b> the two lines NYU leaves open (remote wilderness, other elevated-risk element) show <b>Level 2 · Level 3</b> here; you choose the level on each tag (screen 2: pick Misc or Hazardous Location, or click the level on a tag to switch it).</li>
 <li>The Level 3 deadline (10 business days before equipment checkout) and the initial book review (about 3 weeks before checkout) sit at the top as the chart's two deadlines. Anything else NYU dates that you want here?</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Home<span>›</span>Rules &amp; Requirements</span></div>
 <div class="main">
@@ -187,14 +187,14 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 
 <!-- ===================== 3 PROPOSED + OVERVIEW ===================== -->
 <section class="scr" id="s3" data-n="3 Proposed tags">
-<div class="q"><b>3 · Proposed tags</b> (Clearances &amp; Releases › <b>Special scenes</b>, new side tab). The Grove proposes a tag when a fact you already entered matches the chart; it shows here and as a dashed chip on that scene's panel. <b>Confirm</b>, <b>Pick another</b> (same kind, different line), or <b>Not this</b>. It never lowers a level on its own.
+<div class="q"><b>3 · Proposed tags</b> (Clearances &amp; Releases › <b>Production Book</b>, new side tab, renamed from Special scenes; its tabs are Special scenes · Book · Reviews &amp; filings). The Grove proposes a tag when a fact you already entered matches the chart; it shows here and as a dashed chip on that scene's panel. <b>Confirm</b>, <b>Pick another</b> (same kind, different line), or <b>Not this</b>. It never lowers a level on its own.
 <ol><li>A dismissed proposal stays dismissed until the fact behind it changes (e.g. the light gets a new wattage). OK?</li>
 <li>Should proposals also show a small count on this side tab (the badge rule: only things waiting on your decision)? I'd say yes.</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances &amp; Releases</span></div>
 <div class="body"><div class="side" id="sideA"></div><div class="main">
-<div class="ph"><h1>Special scenes</h1></div>
+<div class="ph"><h1>Production Book</h1></div>
 <div id="lvBar"></div>
-<div class="tabs"><span data-go="s3" class="on">Scenes</span><span data-go="s4" class="" data-nyu>Production Book</span><span data-go="s5" class="">Reviews &amp; filings</span></div>
+<div class="tabs"><span data-go="s3" class="on">Special scenes</span><span data-go="s4" class="" data-nyu>Book</span><span data-go="s5" class="">Reviews &amp; filings</span></div>
 <div>
 <div class="sec" id="prSec"><h3>Proposed<span class="sp" id="prCount"></span></h3><div class="in" id="prList"></div></div>
 <div class="sec"><h3>Tagged scenes</h3><div class="in" style="padding:0"><table class="t"><thead><tr><th style="width:60px">Sc</th><th>Scene</th><th>Tags</th><th style="width:170px">Specialist</th><th style="width:70px">Day</th></tr></thead><tbody id="ovT"></tbody></table></div></div>
@@ -210,8 +210,8 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 <li>Rows that don't apply are hidden, with "Show rows not needed" to see them. OK?</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances &amp; Releases</span></div>
 <div class="body"><div class="side" id="sideB"></div><div class="main">
-<div class="ph"><h1>Special scenes</h1><span class="sp"><label class="tick"><input type="checkbox" id="pbAll"> Show rows not needed</label><button class="b bk" id="pbZip">Download book</button></span></div>
-<div id="pbOut" class="warn hide"></div><div class="tabs"><span data-go="s3" class="">Scenes</span><span data-go="s4" class="on" data-nyu>Production Book</span><span data-go="s5" class="">Reviews &amp; filings</span></div>
+<div class="ph"><h1>Production Book</h1><span class="sp"><label class="tick"><input type="checkbox" id="pbAll"> Show rows not needed</label><button class="b bk" id="pbZip">Download book</button></span></div>
+<div id="pbOut" class="warn hide"></div><div class="tabs"><span data-go="s3" class="">Special scenes</span><span data-go="s4" class="on" data-nyu>Book</span><span data-go="s5" class="">Reviews &amp; filings</span></div>
 <div id="pbHead"></div>
 <div class="tabs" data-tabs="pb"><span data-t="bk" class="on">Book</span><span data-t="rv">Review</span></div>
 <div data-p="pb:bk" id="pbFolders"></div>
@@ -220,13 +220,12 @@ table.t td{border-bottom:1px solid #e2d8ca;padding:6px 8px;vertical-align:middle
 
 <!-- ===================== 5 REVIEWS & FILINGS ===================== -->
 <section class="scr" id="s5" data-n="5 Reviews & filings">
-<div class="q"><b>5 · Reviews &amp; filings</b> (every production). NYU's items come first and are locked; yours sit below. An item stays quiet until its trigger exists, then gets a date on the Production Timeline and a deadline in Producer Hat. Add one, change its trigger, save the set as your own sheet. Flip the sample to <b>Outside production</b> (top right) to see a non-NYU production.
-<ol><li>"Before" anchors: first shoot day, equipment checkout, or the tagged scene's shoot day. Any other anchor you'd count from (e.g. location load-in)?</li>
-<li>A fired item can also add a row to collect (e.g. the carrier's confirmation email). On NYU productions that row goes into the Production Book; on outside productions into Paperwork. OK?</li></ol></div>
+<div class="q"><b>5 · Reviews &amp; filings</b> (every production). NYU's items come first and are locked; yours sit below. An item stays quiet until its trigger exists, then gets a date on the Production Timeline and a deadline in Producer Hat. Add one, change its trigger, save the set as your own sheet. Flip the sample to <b>Outside production</b> (top right) to see a non-NYU production.<ol><li>"Before" anchors: first shoot day, equipment checkout, or the tagged scene's shoot day. Any other anchor you'd count from (e.g. location load-in)?</li>
+<li>A fired item can also add a row to collect (e.g. the carrier's confirmation email). On NYU productions that row goes into the Production Book; on outside productions into Paperwork. OK?</li><li><b>New question:</b> on an outside production, does the side tab stay <b>Production Book</b> and hold your template's outside (industry) paperwork list in the Book tab, the way your Paperwork tab switches lists? Or keep the Book NYU-only, as agreed earlier, and call the tab something else there?</li></ol></div>
 <div class="app"><div class="top"><span class="mk"><img src="grove-mark.png" alt="">The Grove</span><span class="crumb">Orchard Hours<span>›</span>Clearances &amp; Releases</span></div>
 <div class="body"><div class="side" id="sideC"></div><div class="main">
-<div class="ph"><h1>Special scenes</h1><span class="sp"><select id="rfSheet"><option value="">Switch on a saved sheet…</option><option value="ins">Hudson Mutual · production policy</option><option value="rh">Gotham Grip &amp; Electric</option></select><button class="b" id="rfSave">Save as my sheet</button></span></div>
-<div class="tabs"><span data-go="s3" class="">Scenes</span><span data-go="s4" class="" data-nyu>Production Book</span><span data-go="s5" class="on">Reviews &amp; filings</span></div><div id="rfMsg" class="mini" style="margin-bottom:8px"></div>
+<div class="ph"><h1>Production Book</h1><span class="sp"><select id="rfSheet"><option value="">Switch on a saved sheet…</option><option value="ins">Hudson Mutual · production policy</option><option value="rh">Gotham Grip &amp; Electric</option></select><button class="b" id="rfSave">Save as my sheet</button></span></div>
+<div class="tabs"><span data-go="s3" class="">Special scenes</span><span data-go="s4" class="" data-nyu>Book</span><span data-go="s5" class="on">Reviews &amp; filings</span></div><div id="rfMsg" class="mini" style="margin-bottom:8px"></div>
 <div style="border:1.5px solid #111"><div class="ffr hd"><span></span><span>What</span><span>Who receives it</span><span>Due</span><span>Trigger</span><span>Date</span><span></span></div><div id="rfRows"></div></div>
 <div class="sec" style="margin-top:14px"><h3>Add an item</h3><div class="in">
 <div class="grid2"><label class="f"><span>What</span><input type="text" id="rfW" value="Special hazards notice"></label><label class="f"><span>Who receives it</span><input type="text" id="rfR" value="Insurance carrier"></label></div>
@@ -321,9 +320,9 @@ const CH=[
 ['Weapons','military / police / EMS uniforms in public view',3,'RM','Weapons/Uniforms','',''],
 ['Other safety','minors on set',0,'','','Not on NYU\'s chart','Studio teacher'],
 ['Other safety','night exterior',0,'','','Not on NYU\'s chart','']
-].map((r,i)=>({id:i,cat:r[0],lab:r[1],lv:r[2],rev:r[3],fold:r[4],note:r[5],spec:r[6]}));
+].map((r,i)=>({id:i,cat:r[0],lab:r[1],lv:r[2],rev:r[3],fold:r[4],note:r[5],spec:r[6],tbd:r[3]==='PA or RM'}));
 const CATS=[...new Set(CH.map(c=>c.cat))];
-const REV={PA:'Production Advisor',RM:'Risk Management','PA or RM':'PA or RM (TBD)'};
+const REV={PA:'Production Advisor',RM:'Risk Management','PA or RM':'Set per tag'};
 const lvChip=(lv,short)=>!NYU()||!lv?'':`<span class="lv l${lv}">${short?'L':'Level '}${lv}</span>`;
 const byLab=(cat,lab)=>CH.find(c=>c.cat===cat&&c.lab.startsWith(lab)).id;
 
@@ -340,10 +339,11 @@ const PROP0=[
  {id:'p3',sc:7,t:byLab('Vehicles','moving vehicle'),why:'Production & Set Needs · "1979 pickup, driven" on Sc 7',alt:byLab('Vehicles','stationary')},
  {id:'p4',sc:10,t:byLab('Animals','household'),why:'Casting · Biscuit (dog) is cast for Sc 10',alt:byLab('Animals','livestock')}];
 let PROP=PROP0.map(p=>({...p})),DIS=[];
-let selSc=12,pickCat=null,pickV=null;
+let selSc=12,pickCat=null,pickV=null,pickL=null;const TLV={};
+const lvT=(sc,i)=>CH[i].tbd?(TLV[sc+':'+i]||3):CH[i].lv;
 
-const sevLevel=()=>{if(!NYU())return 0;let m=1;Object.values(TAG).flat().forEach(i=>{if(CH[i].lv>m)m=CH[i].lv});return m};
-const levelIf=(add)=>{let m=sevLevel();if(CH[add].lv>m)m=CH[add].lv;return m};
+const sevLevel=()=>{if(!NYU())return 0;let m=1;Object.entries(TAG).forEach(([sc,a])=>a.forEach(i=>{const l=lvT(sc,i);if(l>m)m=l}));return m};
+const levelIf=(add,l)=>{let m=sevLevel();const v=l||CH[add].lv;if(v>m)m=v;return m};
 /* business days back */
 const D=(y,m,d)=>new Date(y,m-1,d);
 const CO=D(2027,3,11),DAY1=D(2027,3,12),DAYD={1:D(2027,3,12),2:D(2027,3,13),3:D(2027,3,14)};
@@ -353,7 +353,7 @@ const RMDUE=()=>bback(CO,10);
 const REVIEW=D(2027,2,18);
 
 /* ---------- side nav for Clearances ---------- */
-function side(id,on){$(id).innerHTML=`<h4>Clearances</h4>`+['Releases','Permits','Insurance','Special scenes','Music','Placements','Forms'].map(x=>`<a class="${x===on?'on':''}" ${x==='Special scenes'?'data-go="s3"':''}>${x}${x==='Special scenes'&&PROP.length?` <span class="chip rd" style="margin-left:4px">${PROP.length}</span>`:''}</a>`).join('')}
+function side(id,on){$(id).innerHTML=`<h4>Clearances</h4>`+['Releases','Permits','Insurance','Production Book','Music','Placements','Forms'].map(x=>`<a class="${x===on?'on':''}" ${x==='Production Book'?'data-go="s3"':''}>${x}${x==='Production Book'&&PROP.length?` <span class="chip rd" style="margin-left:4px">${PROP.length}</span>`:''}</a>`).join('')}
 
 /* ---------- 1 RULE SET ---------- */
 let rsLv='a';SW.rsLv=v=>{rsLv=v;drawRS()};
@@ -365,7 +365,7 @@ function drawRS(){
   const open=q||rsOpen.has(cat);
   return `<div class="sec ${open?'':'shut'}" data-rscat="${cat}"><h3>${cat}<span class="sp">${[2,3].map(l=>{const k=rows.filter(r=>r.lv===l).length;return k?`<span class="lv l${l}">${k} × L${l}</span>`:''}).join('')}</span></h3>
   <div class="in" style="padding:0"><table class="t"><thead><tr><th>Activity</th><th style="width:76px">Level</th><th style="width:160px">Reviewed by</th><th style="width:160px">Book folder</th><th>Note</th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td><b>${esc(r.lab[0].toUpperCase()+r.lab.slice(1))}</b></td><td><span class="lv l${r.lv}">Level ${r.lv}</span></td><td>${REV[r.rev]}</td><td>F2 › ${esc(r.fold)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')||'<div class="mini">No match.</div>';
+  ${rows.map(r=>`<tr><td><b>${esc(r.lab[0].toUpperCase()+r.lab.slice(1))}</b></td><td>${r.tbd?'<span class="lv l2">Level 2</span> <span class="lv l3">Level 3</span>':`<span class="lv l${r.lv}">Level ${r.lv}</span>`}</td><td>${REV[r.rev]}</td><td>F2 › ${esc(r.fold)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')||'<div class="mini">No match.</div>';
 }
 const rsOpen=new Set(['Fire']);
 $('#rsList').addEventListener('click',e=>{const h=e.target.closest('[data-rscat]>h3');if(h){const c=h.parentNode.dataset.rscat;rsOpen.has(c)?rsOpen.delete(c):rsOpen.add(c)}});
@@ -373,7 +373,7 @@ $('#rsQ').addEventListener('input',drawRS);
 $('#rsVer').addEventListener('change',e=>{$('#rsSec .lock').textContent=e.target.checked?'🔒 Locked':'🔒 Locked · not verified'});
 
 /* ---------- 2 BOARD + PANEL ---------- */
-function stripMarks(n){return (TAG[n]||[]).map(i=>{const c=CH[i];return `<span class="trg">${NYU()&&c.lv?'L'+c.lv+' · ':''}${c.cat}</span>`}).join(' ')+(PROP.some(p=>p.sc===n)?' <span class="trg" style="border-style:dashed;border-color:var(--ind);color:var(--ind)">Proposed</span>':'')}
+function stripMarks(n){return (TAG[n]||[]).map(i=>{const c=CH[i],l=lvT(n,i);return `<span class="trg">${NYU()&&l?'L'+l+' · ':''}${c.cat}</span>`}).join(' ')+(PROP.some(p=>p.sc===n)?' <span class="trg" style="border-style:dashed;border-color:var(--ind);color:var(--ind)">Proposed</span>':'')}
 function drawBoard(){
  const L=sevLevel();
  $('#bLvl').innerHTML=NYU()?`${lvChip(L)} <b class="mini">${L===3?'Risk Management · due '+fmt(RMDUE()):L===2?'Production Advisor':'No special scenes'}</b>`:'';
@@ -387,15 +387,15 @@ function drawPanel(){
  if(pickCat!==null){
   const vs=CH.filter(c=>c.cat===pickCat&&!tags.includes(c.id));
   pick=`<div style="border:1.5px solid #111;padding:8px;margin-top:6px"><div class="row"><b>${pickCat}</b><button class="b" style="margin-left:auto" id="pkBack">Kinds</button></div>
-  <div style="margin-top:6px">${vs.map(c=>`<div class="vr ${pickV===c.id?'on':''}" data-pv="${c.id}"><span>${esc(c.lab)}${c.spec?`<br><span class="mini" style="font-weight:900">${c.spec}</span>`:''}</span>${lvChip(c.lv)}</div>`).join('')}</div>
-  ${pickV!==null&&NYU()&&levelIf(pickV)>sevLevel()?`<div class="warn" id="flipW">This makes Orchard Hours <b>Level ${levelIf(pickV)}</b>${levelIf(pickV)===3?`: due to Risk Management <b>${fmt(RMDUE())}</b> (10 business days before checkout, ${fmt(CO)})`:': reviewed by your Production Advisor'}.</div>`:''}
+  <div style="margin-top:6px">${vs.flatMap(c=>(c.tbd&&NYU()?[2,3]:[0]).map(l=>`<div class="vr ${pickV===c.id&&(pickL||0)===l?'on':''}" data-pv="${c.id}" data-pl="${l}"><span>${esc(c.lab)}${c.spec?`<br><span class="mini" style="font-weight:900">${c.spec}</span>`:''}</span>${lvChip(l||c.lv)}</div>`)).join('')}</div>
+  ${pickV!==null&&NYU()&&levelIf(pickV,pickL)>sevLevel()?`<div class="warn" id="flipW">This makes Orchard Hours <b>Level ${levelIf(pickV,pickL)}</b>${levelIf(pickV,pickL)===3?`: due to Risk Management <b>${fmt(RMDUE())}</b> (10 business days before checkout, ${fmt(CO)})`:': reviewed by your Production Advisor'}.</div>`:''}
   <div class="row" style="margin-top:8px"><button class="b or" id="pkAdd" ${pickV===null?'disabled':''}>Add tag</button><button class="b" id="pkX">Cancel</button></div></div>`;
   if(pickCat==='')pick=`<div class="cat">${CATS.map(c=>`<button data-pc="${c}">${c}</button>`).join('')}</div><button class="b" id="pkX">Cancel</button>`;
  }
  const specs=[...new Set(tags.map(i=>CH[i].spec).filter(Boolean))];
  $('#bPanel').innerHTML=`<div class="sec"><h3>Sc ${s.n} · ${s.slug}</h3><div class="in">
  <div class="mini" style="margin-bottom:6px;font-weight:900">SPECIAL SCENES</div>
- <div id="tagL">${tags.map(i=>`<span class="tg">${lvChip(CH[i].lv,1)} ${CH[i].cat}: ${esc(CH[i].lab)}<button data-rm="${i}" aria-label="Remove">✕</button></span>`).join('')}
+ <div id="tagL">${tags.map(i=>`<span class="tg">${CH[i].tbd&&NYU()?`<button data-tl="${i}" title="Switch level" style="padding:0">${lvChip(lvT(selSc,i),1)}</button>`:lvChip(lvT(selSc,i),1)} ${CH[i].cat}: ${esc(CH[i].lab)}<button data-rm="${i}" aria-label="Remove">✕</button></span>`).join('')}
  ${pr.map(p=>`<span class="tg pr" title="${esc(p.why)}">${lvChip(CH[p.t].lv,1)} ${CH[p.t].cat}: ${esc(CH[p.t].lab)}<button class="ok" data-pok="${p.id}" aria-label="Confirm">✓</button><button class="no" data-pno="${p.id}" aria-label="Not this">✕</button></span>`).join('')}
  ${!tags.length&&!pr.length?'<div class="mini" style="margin-bottom:6px">None</div>':''}</div>
  ${pickCat===null?'<button class="b" id="pkOpen">+ Special scene</button>':pick}
@@ -411,8 +411,9 @@ $('#bPanel').addEventListener('click',e=>{
  if(t.closest('#pkX')){pickCat=null;pickV=null;drawPanel();return}
  if(t.closest('#pkBack')){pickCat='';pickV=null;drawPanel();return}
  const pc=t.closest('[data-pc]');if(pc){pickCat=pc.dataset.pc;pickV=null;drawPanel();return}
- const pv=t.closest('[data-pv]');if(pv){pickV=+pv.dataset.pv;drawPanel();return}
- if(t.closest('#pkAdd')&&pickV!==null){TAG[selSc].push(pickV);PROP=PROP.filter(p=>!(p.sc===selSc&&CH[p.t].cat===CH[pickV].cat));pickCat=null;pickV=null;drawAll();return}
+ const pv=t.closest('[data-pv]');if(pv){pickV=+pv.dataset.pv;pickL=+pv.dataset.pl||null;drawPanel();return}
+ const tl=t.closest('[data-tl]');if(tl){const k=selSc+':'+tl.dataset.tl;TLV[k]=lvT(selSc,+tl.dataset.tl)===3?2:3;drawAll();return}
+ if(t.closest('#pkAdd')&&pickV!==null){TAG[selSc].push(pickV);if(pickL)TLV[selSc+':'+pickV]=pickL;PROP=PROP.filter(p=>!(p.sc===selSc&&CH[p.t].cat===CH[pickV].cat));pickCat=null;pickV=null;pickL=null;drawAll();return}
  const rm=t.closest('[data-rm]');if(rm){TAG[selSc]=TAG[selSc].filter(i=>i!==+rm.dataset.rm);drawAll();return}
  const ok=t.closest('[data-pok]');if(ok){confirmP(ok.dataset.pok);return}
  const no=t.closest('[data-pno]');if(no){dismissP(no.dataset.pno);return}
@@ -427,7 +428,7 @@ function drawSD(){
  <p><span class="hl" data-sdl="1">She sets a row of candles along the sill and lights them, one after another — eight in all.</span></p>
  <div class="ch">MARA</div><div class="dl">He'll want them lit when he comes in.</div>
  <p>She steps back. The flames lean in the draft.</p>${sdMenu?sdMenu:''}`;
- $('#sdTags').innerHTML=(TAG[12]||[]).map(i=>`<span class="tg">${lvChip(CH[i].lv,1)} ${CH[i].cat}: ${esc(CH[i].lab)}</span>`).join('')||'<div class="mini">None</div>';
+ $('#sdTags').innerHTML=(TAG[12]||[]).map(i=>`<span class="tg">${lvChip(lvT(12,i),1)} ${CH[i].cat}: ${esc(CH[i].lab)}</span>`).join('')||'<div class="mini">None</div>';
 }
 $('#sdPage').addEventListener('click',e=>{
  if(e.target.closest('[data-sdl]')){const r=e.target.getBoundingClientRect(),p=$('#sdPage').getBoundingClientRect();
@@ -454,7 +455,7 @@ function drawOV(){
   <div><div style="font-weight:900;margin-bottom:3px">${lvChip(c.lv)} ${c.cat}: ${esc(c.lab)}</div><div class="why">${esc(p.why)}</div>
   ${NYU()&&levelIf(p.t)>sevLevel()?`<div class="mini" style="margin-top:3px;color:var(--red)">Confirming makes the production Level ${levelIf(p.t)}${levelIf(p.t)===3?' · due to Risk Management '+fmt(RMDUE()):''}</div>`:''}</div>
   <div class="row" style="justify-content:flex-end"><button class="b or" data-ok="${p.id}">Confirm</button><button class="b" data-alt="${p.id}" title="${esc(a.lab)}">Pick another: ${esc(a.lab.split(',')[0])}${NYU()?' · L'+a.lv:''}</button><button class="b" data-no="${p.id}">Not this</button></div></div>`}).join(''):'<div class="mini">Nothing waiting.</div>';
- $('#ovT').innerHTML=SC.filter(s=>TAG[s.n].length).map(s=>`<tr><td><b>${s.n}</b></td><td>${s.slug}</td><td>${TAG[s.n].map(i=>`<div>${lvChip(CH[i].lv,1)} ${CH[i].cat}: ${esc(CH[i].lab)}</div>`).join('')}</td><td>${[...new Set(TAG[s.n].map(i=>CH[i].spec).filter(Boolean))].join(', ')||'—'}</td><td>Day ${s.d}</td></tr>`).join('');
+ $('#ovT').innerHTML=SC.filter(s=>TAG[s.n].length).map(s=>`<tr><td><b>${s.n}</b></td><td>${s.slug}</td><td>${TAG[s.n].map(i=>`<div>${lvChip(lvT(s.n,i),1)} ${CH[i].cat}: ${esc(CH[i].lab)}</div>`).join('')}</td><td>${[...new Set(TAG[s.n].map(i=>CH[i].spec).filter(Boolean))].join(', ')||'—'}</td><td>Day ${s.d}</td></tr>`).join('');
  $('#disCount').textContent=DIS.length||'';
  $('#disList').innerHTML=DIS.length?DIS.map(p=>`<div class="row" style="margin-bottom:6px"><b>Sc ${p.sc}</b><span>${CH[p.t].cat}: ${esc(CH[p.t].lab)}</span><button class="b" data-rs="${p.id}" style="margin-left:auto">Restore</button></div>`).join(''):'<div class="mini">None</div>';
 }
@@ -498,7 +499,7 @@ function drawPB(){
   const rows=PB.filter(r=>r.f===f&&(all||rowOn(r))),live=rows.filter(rowOn),k1=live.filter(r=>pbSt[r.i]===1).length,k2=live.filter(r=>pbSt[r.i]===2).length,t=live.length||1;
   const subs=[...new Set(rows.map(r=>r.sub))];
   return `<div class="fold ${pbShut.has(f)?'shut':''}" data-fold="${f}"><h3><span class="fn">${f}</span><span>${n}</span><span class="prog"><i class="r" style="width:${k2/t*100}%"></i><i class="c" style="width:${k1/t*100}%"></i></span><span class="ct">${k2} of ${live.length} ready</span></h3><div class="in">
-  ${subs.map(s=>(s?`<div class="sub">${s}${NYU()?' '+[...new Set(Object.values(TAG).flat().filter(i=>CH[i].cat===s).map(i=>CH[i].lv))].map(l=>`<span class="lv l${l}">L${l}</span>`).join(''):''} <span class="mini" style="font-style:normal;color:#111">· Sc ${SC.filter(x=>TAG[x.n].some(i=>CH[i].cat===s)).map(x=>x.n).join(', ')}</span></div>`:'')+rows.filter(r=>r.sub===s).map(pbRow).join('')).join('')}
+  ${subs.map(s=>(s?`<div class="sub">${s}${NYU()?' '+[...new Set(Object.entries(TAG).flatMap(([sc,a])=>a.filter(i=>CH[i].cat===s).map(i=>lvT(sc,i))))].map(l=>`<span class="lv l${l}">L${l}</span>`).join(''):''} <span class="mini" style="font-style:normal;color:#111">· Sc ${SC.filter(x=>TAG[x.n].some(i=>CH[i].cat===s)).map(x=>x.n).join(', ')}</span></div>`:'')+rows.filter(r=>r.sub===s).map(pbRow).join('')).join('')}
   </div></div>`}).join('');
  drawReview();
 }
@@ -559,7 +560,7 @@ $('#rfSheet').onchange=e=>{const k=e.target.value;if(!k)return;SHEETS[k].forEach
 
 /* ---------- kind switch ---------- */
 SW.kind=v=>{KIND=v;drawAll()};
-function drawAll(){side('#sideA','Special scenes');side('#sideB','Special scenes');side('#sideC','Special scenes');drawRS();drawBoard();drawSD();drawOV();drawPB();drawRF()}
+function drawAll(){side('#sideA','Production Book');side('#sideB','Production Book');side('#sideC','Production Book');drawRS();drawBoard();drawSD();drawOV();drawPB();drawRF()}
 go((location.hash||'#s1').slice(1));
 </script>
 </body></html>
