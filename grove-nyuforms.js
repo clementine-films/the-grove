@@ -339,7 +339,10 @@
   PDFMAP.marsh_ven=PDFMAP.marsh_loc;
   async function pdfBytes(k){const F=def(k);const bl=await blank(F.pdf);if(!bl)return null;const Lb=await GroveForms.lib();const doc=await Lb.PDFDocument.load(bl,{ignoreEncryption:true});const form=doc.getForm();const o=A(k);
     const V=Object.fromEntries(F.secs.flatMap(s=>s.rows).map(fl=>{const x=val(fl,o).v;return [fl.id,fl.t==='date'?(x?D0(x).toLocaleDateString('en-US'):''):show(x)]}));
-    for(const fd of form.getFields()){const n=fd.getName();const m=PDFMAP[F.pdf].find(([re])=>re.test(n));if(!m||!V[m[1]])continue;try{if(fd.setText)fd.setText(V[m[1]])}catch(x){}}
+    for(const fd of form.getFields()){const n=fd.getName();const m=PDFMAP[F.pdf].find(([re])=>re.test(n));if(!m||!V[m[1]])continue;
+      // NYU's own wording in a field stays exactly as it is: only its [Film Title, Filming Dates, Director Name] placeholder is filled
+      try{if(!fd.setText)continue;const cur=fd.getText?String(fd.getText()||''):'';const ph=/\[[^\]]*(title|date|director|name)[^\]]*\]/i;
+        if(cur&&ph.test(cur))fd.setText(cur.replace(ph,V[m[1]]));else if(cur&&m[1]==='de')continue;else fd.setText(V[m[1]])}catch(x){}}
     return await doc.save()}
 
   // ---------- Task List: a filled copy of NYU's workbook (header cells found by their labels)
