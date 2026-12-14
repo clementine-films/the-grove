@@ -3201,3 +3201,20 @@ Read for it: `design/producer-hat/part2/SPEC.md` section 1 ("NOT in part 2") and
    - Changing a number inside an option (for example a 20 min re-rig). That belongs to part 4, Scenarios.
 
 **To start the build in a fresh chat she can say:** "Build Producer Hat part 3. Read the last section of HANDOFF.md. My answers: 1 = …, 2 = …, 3 = …, 4 = …"
+
+## Dec 14 (2:45 PM) — AUDIT PART 2B AGAINST THE BRIEF BEFORE PART 3. Arsh's concern: 2B was built without the Brief's design context. NOTHING changed yet. START HERE (fresh chat), before part 3.
+
+Part 2B (1:15 – 2:25 PM) was built from the 11:30 AM section and the code only. Claude had NOT read the Dec 13 Producer Hat sections. Arsh flagged it when Claude said the Essentials check per option "can't be done because requirements are free text". That was wrong: the design exists, from Dec 13.
+
+**What the Dec 13 sections say that 2B (and part 2's "Left out" list) ignored:** requirements are read against each option. Requirement chips (indigo ✓ / ✕); "reads all requirements: D meets every Essential, misses Preferred 'A kitchen'"; a missed Essential = red, "can't be offered for sc N"; must-land lines marked Keeps it / Loses it by whoever agrees (a creative call, never calculated); a kind of change carries building blocks with values (light window, paperwork, weather, money, setup minutes, cast, tags, script) plus requirement chips. The building blocks are in `grove-hat.js` already (part 1, `BLK`, "Your own change").
+
+**Read in full for the audit:** Working rules · every Producer Hat section from "Dec 13 (3:59 AM–2:20 PM) PLAN AGREED" through "Dec 13 (7:16 PM) MOCK AGREED" · every Dec 14 section from 12:25 AM on · `design/producer-hat/part2/SPEC.md`.
+
+**Gaps already known:**
+1. One of a kind offers money first ("Get a second one", recommended). The rule is scene changes before money.
+2. Trade-offs and Hard stops made from the Check-In have options with no effects by department, so their Checks tab is empty.
+3. The options Claude wrote for Check-In items (where her doc names none) were not checked against the Brief's order.
+4. The backup and card items link to no Brief element.
+5. No option shows the requirements check, in part 2 or 2B.
+
+**Do:** list every place parts 2 and 2B don't follow the Brief's elements (Serves, departments touched, requirements, Plan B, Check with), the requirement check, or the Brief's order of options. Send Arsh the list BEFORE changing anything. Fix after her yes, test in the cloud harness, push. Then part 3 (its five questions are in the section above; question 5's "Essentials check can't be tested" bullet is withdrawn).
