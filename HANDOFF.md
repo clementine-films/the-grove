@@ -3301,7 +3301,7 @@ Part 2B (1:15 – 2:25 PM) was built from the 11:30 AM section and the code only
 - **Who:** the element's Check with still applies (their view in before she settles it; she may enter it). Ethical flag unchanged: never suggested by The Grove; an override there needs her note that she spoke with the director.
 - Points 1, 2, 3, 5 above stand.
 
-## Dec 14 (3:52 – 6:10 PM) — THE OPTION ENGINE: BUILT, TESTED, LIVE (board-v1796847200). Fixes from the audit list went in through it. NEXT = Arsh's look at the screenshots, then part 3.
+## Dec 14 (3:52 – 6:10 PM) — THE OPTION ENGINE: BUILT, TESTED, LIVE (board-v1796847300). Fixes from the audit list went in through it. NEXT = Arsh's look at the screenshots, then part 3.
 
 Her words to start it: "Build the option engine." Read first: everything under READ THESE FIRST above, plus the chat where she answered step 0, **"Role-based ranking engine design"** https://claude.ai/chat/e0b50b07-1544-424d-b034-c666076852ed (fit by degree, forced rank, override with a reason). Plan = the "AUDIT DONE" section's steps 2–5 with her 3:45 – 3:51 PM answers.
 
