@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Grove · Producer Hat mock</title>
-<meta name="claude:search" content="A clickable mock-up of Producer Hat, a decision-making dashboard for a film production planning site. It shows The Squeeze with decisions on a time horizon, open decisions with option columns and traced consequences, a shared view for producer and director, what-if stacking, a readiness grid by shoot day, the Producer's Brief sorted into Protect, Flex and Gives first columns, a split view beside a stripboard and a printable report. Burnt orange and black with a color language of lanes and marks.">
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A clickable mock-up of Producer Hat, a decision-making dashboard for a film production planning site. The Squeeze lists decisions on a time horizon with who decides, what each protects and a recommendation; decisions open in a right-hand side panel with Decide, Checks, Money and Reference tabs. It also shows a readiness grid by shoot day, a decision log, a shared view, what-if stacking and printable reports, in burnt orange and black.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700;900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--or:#bd5103;--ink:#111;--tint:#f6ece3;--cream:#f3e7d2;--ln:#d9cfc2;
 --story:#bd5103;--sch:#14666b;--bud:#2c5e34;--ppl:#6d2d62;--sent:#111;--due:#6b4a2b;
@@ -83,8 +83,312 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 .urg{display:flex;height:34px;margin:8px 0}.urg span{flex:1}
 </style>
 
+<style>
+/* ===== Squeeze v2 (Dec 14): new Brief model, decisions in a side panel ===== */
+.zq{max-width:1440px;margin:0 auto 12px;background:#fff;border:1.5px solid #111;border-left:6px solid var(--or);padding:10px 14px}
+.zq b{font-weight:900}.zq ol{margin:6px 0 0;padding-left:20px}.zq li{margin:4px 0}.zq .rc{font-weight:900}
+.zq .smpl2{font-size:11.5px;font-weight:700;margin-top:6px}
+.zapp{max-width:1440px;margin:0 auto;background:#fff;border:1px solid #111;box-shadow:0 8px 30px rgba(0,0,0,.18);container-type:inline-size}
+.zbody{display:grid;grid-template-columns:188px minmax(0,1fr);min-height:780px}
+.zmain{padding:22px 26px 40px}
+.zsplit{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.zsplit.po{grid-template-columns:minmax(0,1fr) minmax(400px,470px)}
+.zpan{display:none;position:sticky;top:58px;max-height:calc(100vh - 74px);overflow:auto;border:1.5px solid #111;background:#fff}
+.zsplit.po .zpan{display:block}
+.zph{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1.5px solid #111;background:#fff;position:sticky;top:0;z-index:3}
+.zph h2{font-size:22px;line-height:1.1;flex:1}
+.zph .x{border:1.5px solid #111;background:#fff;font-weight:900;width:28px;height:28px;flex:none}
+.zbk{display:none;border:0;background:none;font-weight:900;padding:0;margin-bottom:4px;text-decoration:underline;text-underline-offset:2px}
+.zback{border:0;background:none;font-weight:900;padding:8px 12px 0;text-decoration:underline;text-underline-offset:2px;display:block}
+.zptabs{display:flex;border-bottom:1.5px solid #111;padding:0 8px;overflow-x:auto;background:#fff;position:sticky;top:0}
+.zptabs button{border:0;background:none;padding:8px 10px;font-weight:900;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.zptabs button.on{border-bottom-color:var(--or);color:var(--or)}
+.zpn{font-size:10.5px;border:1.5px solid currentColor;border-radius:9px;padding:0 6px;line-height:15px}
+.zpn.a{background:var(--ambt);color:var(--ambk);border-color:var(--amb)}
+.zpb{padding:12px 14px 16px}
+.zfd{margin-bottom:16px}
+.zfd>h4{margin:0 0 7px;font:900 11px Lato,sans-serif;letter-spacing:.07em;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+/* marks (same as the built Brief) */
+.zp{display:inline-flex;gap:2px;vertical-align:middle}.zp i{width:8px;height:8px;border:1.5px solid #111;background:#fff;display:inline-block}.zp i.f{background:#111}
+.zk{display:inline-flex;align-items:center;gap:5px;font-weight:900;font-size:11.5px;white-space:nowrap}
+.zk i{width:12px;height:12px;display:inline-block;flex:none}
+.zk-Fixed i{background:#111}.zk-Protect i{background:var(--or)}.zk-Flex i{border:3px solid var(--or)}.zk-Gives i{border:2px dotted var(--or)}
+.zk-und i{border:1.5px solid #111;background:repeating-linear-gradient(45deg,#111 0 1.5px,transparent 1.5px 5px)}
+.zel{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;padding:1px 7px;font-weight:900;font-size:11.5px;background:#fff;margin:2px 4px 2px 0;cursor:pointer;white-space:nowrap}
+.zel:hover{background:var(--tint)}
+.zel .im{font-weight:700;font-size:10.5px}
+.zsc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;padding:1px 7px;font-weight:900;font-size:11.5px;margin:2px 4px 2px 0;white-space:nowrap}
+.zow{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:12px}
+.zow svg{width:14px;height:14px;flex:none}
+.zcw{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;line-height:17px;border:1.5px solid #111;background:#fff;white-space:nowrap}
+.zst{font-weight:900;font-size:11.5px;background:var(--ambt);color:var(--ambk);border:1.5px solid var(--amb);padding:1px 8px;white-space:nowrap}
+.zst.r{background:var(--red);color:#fff;border-color:var(--red)}
+.zdep{display:inline-block;font-weight:900;font-size:10px;letter-spacing:.05em;padding:0 6px;border:1.5px solid #111;line-height:16px;white-space:nowrap;background:#fff}
+.zess{display:inline-block;font-weight:900;font-size:10.5px;background:var(--ind);color:#fff;padding:0 6px;line-height:17px;white-space:nowrap}
+.zessx{display:inline-block;font-weight:900;font-size:10.5px;background:#fff;color:var(--ind);border:1.5px solid var(--ind);padding:0 6px;line-height:15px;white-space:nowrap}
+.zgap{display:inline-block;font-weight:900;font-size:10.5px;background:var(--ambt);color:var(--ambk);border:1.5px solid var(--amb);padding:0 6px;line-height:15px;white-space:nowrap}
+.zlnk{border:0;background:none;padding:0;font-weight:900;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:12px}
+/* reserves */
+.zrsv{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px;margin-bottom:16px}
+.zrv{border:1.5px solid #111;padding:9px 12px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.zrv.a{border-left:6px solid var(--amb)}.zrv.r{border-left:6px solid var(--red)}
+.zrv[data-go]{cursor:pointer}.zrv[data-go]:hover{background:var(--tint)}
+.zrvh{display:flex;justify-content:space-between;align-items:center;gap:8px}.zrvh b{font:600 18px "EB Garamond",serif}
+.zrvb{display:flex;height:14px;border:1.5px solid #111}.zrvb i{display:block;height:100%}
+.zrvb i.held{background:repeating-linear-gradient(90deg,var(--bud) 0 2px,#fff 2px 5px)}
+.zrvx{display:flex;justify-content:space-between;font-size:11px;font-weight:900;gap:8px;flex-wrap:wrap}
+.zsl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end}
+.zsl div{display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:900;text-align:center}
+.zsl .bar{height:36px;border:1.5px solid #111;position:relative;background:#fff}
+.zsl .bar i{position:absolute;left:0;right:0;bottom:0;background:#111}
+.zsl .bar.a i{background:var(--amb)}.zsl .bar.r{border-color:var(--red);background:var(--red)}
+.zsl .bar.r::after{content:"over";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:10px}
+.zsl .v.r{color:var(--red)}.zsl .v.a{color:var(--ambk)}
+.zbc{display:flex;gap:4px;flex-wrap:wrap}.zbc i{width:18px;height:18px;display:block}
+.zbc i.c{background:#111}.zbc i.ac{border:2px solid #111;background:repeating-linear-gradient(45deg,#111 0 1.5px,transparent 1.5px 5px)}.zbc i.g{border:2px solid var(--amb);background:var(--ambt)}
+/* horizon */
+.zhz{border:1.5px solid #111;margin-bottom:18px}
+.zhz-h{display:grid;grid-template-columns:270px minmax(0,1fr);background:#111;color:#fff;font-weight:900;font-size:11.5px}
+.zhz-d{display:grid;grid-template-columns:repeat(7,1fr)}
+.zhz-d span{padding:6px 6px;border-left:1px solid #444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zhz-d span.sd{background:var(--or)}
+.zhz-r{display:grid;grid-template-columns:270px minmax(0,1fr);border-top:1px solid var(--ln);cursor:pointer;min-height:40px;width:100%;border-left:0;border-right:0;border-bottom:0;background:#fff;text-align:left;padding:0}
+.zhz-r:hover,.zhz-r.sel{background:var(--tint)}
+.zhz-n{padding:8px 12px;font-weight:900;display:flex;gap:8px;align-items:center}
+.zhz-n svg{width:13px;height:13px;flex:none}
+.zhz-g{position:relative}
+.zhz-g .cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.zhz-g .cols i{border-left:1px solid var(--ln)}.zhz-g .cols i.sd{background:rgba(189,81,3,.07)}
+.zhz-now{position:absolute;top:0;bottom:0;width:2px;background:#111}
+.zfuse{position:absolute;top:12px;height:14px;background:#111}
+.zfuse.gate{background:var(--red)}
+.zfuse::after{content:"";position:absolute;right:-7px;top:-4px;width:12px;height:22px;background:inherit;clip-path:polygon(0 0,100% 50%,0 100%)}
+.ztail{position:absolute;top:18px;height:0;border-top:2px dotted #111}
+.ztail b{position:absolute;right:-4px;top:-9px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #111}
+.zhz-lab{position:absolute;top:11px;font-weight:900;font-size:11px;white-space:nowrap;background:#fff;padding:0 3px}
+.zxt{position:absolute;top:3px;transform:translateX(-50%);z-index:2}
+.zxo{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#fff;color:#111;border:1.5px solid #111;font-size:10px;font-weight:900}
+.zxo.gone{background:#e4e4e4;border-color:#e4e4e4;color:#2a2a2a;text-decoration:line-through}
+/* decide list */
+.zdg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.zsplit.po .zdg{grid-template-columns:minmax(0,1fr)}
+.zlist{container-type:inline-size;min-width:0}
+@container (max-width:860px){.zrsv{grid-template-columns:1fr 1fr}.zrsv .zrv:nth-child(2){grid-column:1/-1;order:3}.zhz-h,.zhz-r{grid-template-columns:200px minmax(0,1fr)}.zhz-d span{font-size:10.5px;padding:6px 3px}.zhz-lab{font-size:10.5px}}
+.zsplit.po .zrail{display:none}
+.zgrp{font:600 20px "EB Garamond",serif;margin:2px 0 8px;display:flex;align-items:baseline;gap:10px}.zgrp .c{font:900 12px Lato,sans-serif}
+.zdc{border:1.5px solid #111;margin-bottom:12px;display:grid;grid-template-columns:8px minmax(0,1fr);cursor:pointer;background:#fff;width:100%;text-align:left;padding:0}
+.zdc>.u{background:#111}.zdc.gate>.u{background:var(--red)}
+.zdc .in{padding:12px 14px}
+.zdc.today{border-width:3px}
+.zdc.sel{box-shadow:0 0 0 3px var(--or)}
+.zdc.done{opacity:1}.zdc.done .in{background:#fff}
+.zdc .t{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.zdc .t h3{font-size:21px;line-height:1.15}
+.zdc .t .zst{margin-left:auto}
+.zmeta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.zcd{font-weight:900}.zcd.now{background:#111;color:#fff;padding:2px 8px}
+.zfb{display:flex;align-items:center;gap:8px;font-weight:900;font-size:11px;margin-top:6px}.zfb span{flex:1;height:8px;border:1.5px solid #111;position:relative}.zfb span i{position:absolute;left:0;top:0;bottom:0;background:#111}
+.zprot{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin-top:8px;padding-top:6px;border-top:1px solid var(--ln)}
+.zprot>b{font-size:11px;margin-right:8px}
+.zlns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.zexl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.zexc{font-weight:900;font-size:11px;display:inline-flex;gap:5px;align-items:center}.zexc.gone{text-decoration:line-through}
+.zrec{margin-top:8px;padding-top:8px;border-top:1px solid var(--ln);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.zkids{margin:8px 0 0;padding:0;list-style:none;border-top:1px solid var(--ln)}
+.zkids li{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--ln)}
+.zsnzb{margin-left:auto;padding:2px 9px}
+.zdone{display:flex;gap:10px;align-items:center;font-weight:900}
+details.zcol>summary{list-style:none;cursor:pointer;font:600 20px "EB Garamond",serif;display:flex;gap:10px;align-items:baseline;margin:16px 0 8px}
+details.zcol>summary::-webkit-details-marker{display:none}
+details.zcol>summary::before{content:"›";font:900 16px Lato,sans-serif;transition:transform .15s}
+details.zcol[open]>summary::before{transform:rotate(90deg)}
+details.zcol>summary .c{font:900 12px Lato,sans-serif}
+.zsnzi{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--ln)}.zsnzi .b{margin-left:auto}
+/* rail */
+.zrail .box{border:1.5px solid #111;margin-bottom:14px}
+.zrail .box h4{margin:0;background:#111;color:#fff;font-weight:900;font-size:12.5px;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}
+.zrail .box h4 .b{color:#111;padding:2px 8px}
+.zrail .box .bd{padding:10px 12px}
+.zqk{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--ln)}
+.zqk:last-child{border:0}.zqk input{width:16px;height:16px;accent-color:#111;margin-top:2px}
+.zqk.done>span>b{text-decoration:line-through}
+.zqk.noown{background:linear-gradient(90deg,var(--ambt),transparent 60%)}
+.zqo{display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.zqo select{font:900 11.5px Lato,sans-serif;border:1.5px solid #111;padding:2px 4px;background:#fff;color:#111}
+.zrm{padding:8px 0;border-bottom:1px solid var(--ln)}.zrm:last-child{border:0}
+.zrm .to{display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:900;font-size:12px;flex-wrap:wrap}
+.zci{padding:8px 0;border-bottom:1px solid var(--ln)}.zci:last-child{border:0}.zci .yn{display:flex;gap:6px;margin-top:6px}
+.znoo{display:inline-block;font-weight:900;font-size:10.5px;background:var(--ambt);color:var(--ambk);border:1.5px solid var(--amb);padding:0 6px}
+/* panel · decide */
+.zwho{border:1.5px solid #111;padding:9px 11px;margin-bottom:14px}
+.zwho .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zwho .src{font-size:12px;margin-top:4px}
+.zwho .agr{margin-top:6px;font-weight:900;font-size:12px;border-left:4px solid #111;padding-left:8px}
+.zpos{margin-top:8px;border-top:1px solid var(--ln);padding-top:8px}
+.zpos label{display:flex;gap:6px;align-items:center;font-weight:700;font-size:12px;margin-top:6px}
+.zpos select,.zpos input[type=text],.zfin,.zadd input,.zadd select{font:13px Lato,sans-serif;border:1.5px solid #111;padding:5px 8px;background:#fff;color:#111;width:100%}
+.zpos .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-top:6px}
+.zopt{border:1.5px solid #111;margin-bottom:10px;padding:10px 12px;cursor:pointer;background:#fff;width:100%;text-align:left;display:block;position:relative}
+.zopt.on{box-shadow:inset 0 0 0 2px #111;border-width:2px}
+.zopt.on::before{content:"";position:absolute;left:-2px;top:-2px;bottom:-2px;width:6px;background:#111}
+.zopt.sgd{border:2px dotted #111}
+.zopt.fbk{background:#f1f1f1;border-style:dashed}
+.zopt.gone{cursor:not-allowed;background:#f1f1f1}.zopt.gone h3{text-decoration:line-through}
+.zopt h3{font-size:19px;line-height:1.15;margin:2px 0 4px}
+.zopt .kt{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.zopt ul{margin:6px 0 0;padding:0;list-style:none}
+.zopt li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;padding:3px 0;border-top:1px solid var(--ln);font-size:12.5px}
+.zopt li .ln{font-size:10.5px}
+.zopt .bad{color:var(--red);font-weight:900}
+.zscg{display:inline-flex;font-weight:900;font-size:10.5px;line-height:17px;padding:0 7px;background:#111;color:#fff;border:1.5px solid #111;white-space:nowrap}
+.zscs{display:inline-flex;font-weight:900;font-size:10.5px;line-height:15px;padding:0 7px;background:#fff;color:#111;border:2px dotted #111;white-space:nowrap}
+.zstr{display:inline-flex;font-weight:900;font-size:10.5px;line-height:15px;padding:0 7px;border:1.5px solid #111;white-space:nowrap}
+.zfbl{display:inline-flex;font-weight:900;font-size:10.5px;line-height:15px;padding:0 7px;border:1.5px dashed #111;background:#fff;white-space:nowrap}
+.zmon{border:2px solid var(--amb);margin:4px 0 14px}
+.zmon-h{background:var(--ambt);color:var(--ambk);border-bottom:2px solid var(--amb);padding:7px 11px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:900}
+.zmon-h h3{font-size:19px}
+.zmon-b{padding:8px 11px}
+.zcv{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}
+.zcv input{width:16px;height:16px;accent-color:var(--bud)}
+.zcv .amt{font-weight:900;font-variant-numeric:tabular-nums}
+.zcv small{display:block;font-size:11.5px}
+.zcv.lock{background:repeating-linear-gradient(45deg,#f4efe8 0 4px,#fff 4px 8px)}
+.zcvh{font:900 11px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:8px 0 2px}
+.zmet{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:900}
+.zmet .bar{flex:1;height:14px;border:1.5px solid #111;position:relative}.zmet .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bud)}
+.zcall{border-top:1.5px solid #111;padding-top:12px;margin-top:4px}
+.zcall .rsn{margin:8px 0}
+.zcall .go{width:100%;padding:9px}
+.zdsb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#111;color:#fff;padding:9px 12px;margin-bottom:12px;font-weight:900}
+.zdsb .b{margin-left:auto;background:#fff;color:#111}
+.zsnz{border:1.5px solid #111;padding:10px 12px;margin-top:10px;background:#fff}
+.zwk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.zwk label{display:flex;gap:7px;align-items:flex-start;border:1.5px solid #111;padding:6px 8px;cursor:pointer;font-size:12px}
+.zwk label.off{background:#ececec;border-color:#ececec;cursor:not-allowed;text-decoration:line-through}
+.zwk input{accent-color:#111;margin-top:2px}
+.znt{font-size:12px;margin:6px 0 0}
+/* panel · checks */
+.zchk{border:1.5px solid #111;margin-bottom:8px;border-left-width:6px}
+.zchk.r{border-left-color:var(--red)}.zchk.a{border-left-color:var(--amb)}.zchk.k{border-left-color:#111}
+.zchk .h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 10px;font-weight:900}
+.zchk .h .who{margin-left:auto;font-size:11.5px}
+.zchk .d{padding:0 10px 8px;font-size:12.5px}
+.zchk .d .ba{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zchk .d .ba s{text-decoration-thickness:2px}
+.zchk .d .zar{font-weight:900}
+.znoch{border:1.5px dashed #111;padding:7px 10px;font-size:12px}
+.zsum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.zsum span{font-weight:900;font-size:11.5px;border:1.5px solid #111;padding:1px 8px}
+.zsum .r{background:var(--red);border-color:var(--red);color:#fff}.zsum .a{background:var(--ambt);border-color:var(--amb);color:var(--ambk)}
+/* panel · money */
+.zml{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:12.5px}
+.zml .k{font-weight:900;font-size:10.5px;padding:0 6px;border:1.5px solid #111;white-space:nowrap;justify-self:start}
+.zml .k.d{background:#111;color:#fff}
+.zml .amt{font-weight:900;font-variant-numeric:tabular-nums;text-align:right}
+.zml .acct{font-weight:900}
+.zml .ty{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* panel · reference */
+.zrel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.zrel .nm{font-weight:900;font-size:13.5px}
+.zrel .sub{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+.zscr{font:13px/1.45 "Courier Prime",Courier,monospace;border:1.5px solid #111;padding:10px 14px;white-space:pre-wrap;background:#fff}
+.zscr .slg{font-weight:700}
+.zscr mark{background:var(--ambt);color:#111}
+.zscr .gap2{letter-spacing:.3em}
+.zfile{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);font-weight:700}
+.zfile i{width:22px;height:26px;border:1.5px solid #111;display:inline-block;flex:none;position:relative}
+.zfile i::after{content:"";position:absolute;top:-1.5px;right:-1.5px;border-top:7px solid #fff;border-left:7px solid #111}
+/* add a decision */
+.zadd{border:3px solid #111;padding:14px;margin-bottom:16px;background:#fff}
+.zadd .hh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.zadd .hh h3{font-size:22px}
+.zadd .f{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}.zadd .f>b{font-size:11.5px}
+.zadd .fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zadd .els{display:flex;flex-wrap:wrap;gap:6px}
+.zadd .els label{display:inline-flex;gap:6px;align-items:center;border:1.5px solid #111;padding:2px 8px;font-weight:900;font-size:11.5px;cursor:pointer}
+.zadd .els label.on{background:#111;color:#fff}
+.zadd .els input{display:none}
+.zadd .ops{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.zadd .ownp{border:1.5px solid #111;padding:7px 10px;font-weight:900;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.zadd .lnp{display:flex;flex-wrap:wrap;gap:10px}.zadd .lnp label{display:flex;gap:5px;align-items:center;cursor:pointer}.zadd .lnp input{accent-color:#111;width:auto}
+/* status */
+.zstage{font:italic 500 18px "EB Garamond",serif;color:var(--or);margin:4px 0 8px;display:flex;gap:10px;align-items:baseline}
+.zstage b{font:900 11px Lato,sans-serif;color:#111;border:1.5px solid #111;padding:0 6px;font-style:normal}
+.zrg{display:grid;grid-template-columns:150px repeat(7,minmax(0,1fr));border:1.5px solid #111}
+.zrg>div{border-top:1px solid var(--ln);border-left:1px solid var(--ln);min-height:46px}
+.zrg .hh{background:#111;color:#fff;font-weight:900;font-size:12px;padding:8px 8px;border-top:0;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zrg .hh.sd{background:var(--or)}
+.zrg .rh{border-left:0;padding:10px 12px;font-weight:900;display:flex;align-items:center}
+.zcell{padding:7px 8px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:11.5px;border:0;text-align:left;width:100%;background:#fff}
+.zcell .s{font-weight:900;font-size:11.5px}
+.zcell.ready .s::before{content:"✓ "}
+.zcell.open{box-shadow:inset 0 0 0 1.5px #111}
+.zcell.risk{background:var(--ambt);box-shadow:inset 5px 0 0 var(--amb)}.zcell.risk .s{color:var(--ambk)}
+.zcell.block{background:var(--red);color:#fff}
+.zcell.na{background:repeating-linear-gradient(45deg,#f4efe8 0 4px,#fff 4px 8px);cursor:default}
+.zcell.sel{outline:3px solid var(--or);outline-offset:-3px}
+.zcell .dk{font-weight:900;font-size:10.5px;text-decoration:underline;text-underline-offset:2px}
+.zrisk{width:100%;border-collapse:collapse;margin-top:6px}
+.zrisk th{background:#111;color:#fff;text-align:left;padding:6px 8px;font-size:11.5px}
+.zrisk td{padding:7px 8px;border-bottom:1px solid var(--ln)}
+.zrisk tr.hot td{background:var(--ambt)}.zrisk tr.hot td:first-child{box-shadow:inset 5px 0 0 var(--amb)}
+.zchs{font:900 11px Lato,sans-serif;border:1.5px solid #111;padding:1px 2px;background:#fff;color:#111}
+.zchs.l{background:#111;color:#fff}
+.zit{padding:9px 12px;border-top:1px solid var(--ln);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.zit:first-child{border-top:0}
+.zit.onew{position:relative}.zit.onew::after{content:"";position:absolute;top:0;right:0;border-top:10px solid #111;border-left:10px solid transparent}
+.zbox{border:1.5px solid #111}
+.zpl{border:1.5px solid #111;margin:8px 0}.zplh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;cursor:pointer;width:100%;border:0;background:#fff;text-align:left}
+.zple{display:none;margin:0;padding:4px 12px 10px 34px;border-top:1px solid var(--ln)}.zpl.op .zple{display:block}
+/* log */
+.zsrch{font:13px Lato,sans-serif;border:1.5px solid #111;padding:6px 8px;background:#fff;color:#111;width:240px}
+.zlsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.5px solid #111;margin-bottom:14px}
+.zlsc{padding:10px 14px;border-left:1px solid var(--ln);display:flex;gap:8px;align-items:baseline}.zlsc:first-child{border-left:0}.zlsc b{font:600 30px "EB Garamond",serif;line-height:1}.zlsc span{font-weight:900}
+.zchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.zchip{border:1.5px solid #111;background:#fff;padding:4px 10px;font-weight:900;font-size:12px;display:inline-flex;gap:6px;align-items:center}.zchip.on{background:#111;color:#fff}
+.zchip svg{width:12px;height:12px}.zchip.on svg circle,.zchip.on svg path{stroke:#fff}.zchip.on svg [fill="#111"]{fill:#fff}
+.zldy{position:relative;padding-left:26px;margin-bottom:6px}
+.zldy::before{content:"";position:absolute;left:8px;top:34px;bottom:4px;width:2px;background:#111}
+.zldy h3{font-size:20px;margin:10px 0 6px;margin-left:-26px}.zldy h3 span{font:900 11px Lato,sans-serif;background:#111;color:#fff;padding:1px 7px;vertical-align:3px}
+.zle{position:relative;border:1.5px solid #111;margin-bottom:8px;background:#fff}
+.zle.ov{box-shadow:inset 5px 0 0 #111}
+.zle.sel{box-shadow:0 0 0 3px var(--or)}
+.zldot{position:absolute;left:-26px;top:10px;width:18px;height:18px;background:#fff;display:grid;place-items:center}.zldot svg{width:15px;height:15px}
+.zleh{display:grid;grid-template-columns:70px minmax(0,1fr) 150px 92px;gap:12px;align-items:center;padding:9px 12px;cursor:pointer;width:100%;border:0;background:none;text-align:left}
+.zleh:hover{background:var(--tint)}
+.zlmn b{font:600 18px "EB Garamond",serif;margin-right:8px}.zlch{font-size:12.5px;font-weight:700}
+.zlwho{font-weight:900;font-size:12px}.zlbd{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.ztk{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;line-height:17px;border:1.5px solid #111;white-space:nowrap}
+.ztk.knot{background:#111;color:#fff}.ztk.gate{background:var(--red);border-color:var(--red);color:#fff}
+.zovr{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;border:1.5px solid #111;background:#fff;box-shadow:inset 3px 0 0 #111}
+.zlpos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.zlpos span{border:1.5px solid #111;padding:4px 9px;font-size:12.5px;font-weight:700}
+.zlpos span em{font-style:normal;font-weight:900;display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+/* widths: panel stays beside the list down to laptop widths, full screen only on a phone */
+@container (max-width:1240px){.zbody.po{grid-template-columns:0 minmax(0,1fr)}.zbody.po>.side{overflow:hidden;border:0;padding:0}}
+@media (max-width:1100px){.zdg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.zrg{grid-template-columns:110px repeat(7,minmax(74px,1fr));overflow-x:auto}.zstw{overflow-x:auto}.zleh{grid-template-columns:60px minmax(0,1fr)}.zleh .zlwho,.zleh .zlbd{grid-column:2}.zlbd{justify-content:flex-start}}
+@media (max-width:700px){
+.zbody,.zbody.po{grid-template-columns:minmax(0,1fr)}.zbody>.side{display:none}
+.zmain{padding:14px 12px 30px}
+.zsplit.po{grid-template-columns:minmax(0,1fr)}
+.zsplit.po>.zlist{display:none}
+.zsplit.po .zpan{position:static;max-height:none;border:0}
+.zbk{display:block}
+.zph{position:static}
+.zapp .stg{overflow-x:auto;padding:0 6px}.zapp .stg span{white-space:nowrap;padding:0 9px;flex:none}.zapp .top .crumb{display:none}.zapp .top .mk{white-space:nowrap}.zapp .phb{white-space:nowrap;flex:none}.zhz{display:none}.zrisk{min-width:620px}
+.zapp .top .r button:not(.phb){display:none}.zapp .top{gap:8px;padding:0 10px}.zapp .top .mk{font-size:18px}
+.zrsv{grid-template-columns:1fr!important}.zrsv .zrv:nth-child(2){grid-column:auto!important;order:0!important}
+.zhz-h,.zhz-r{grid-template-columns:120px minmax(0,1fr)}.zhz-d span{font-size:9.5px;padding:6px 2px}.zhz-lab{display:none}
+.zhz-n{font-size:11.5px;padding:6px 8px}
+.zlsum{grid-template-columns:repeat(3,minmax(0,1fr))}.zlsc{padding:8px}.zlsc b{font-size:22px}
+.zsrch{width:100%}
+.zadd .fr,.zadd .ops{grid-template-columns:1fr}
+.zrg{grid-template-columns:96px repeat(7,minmax(70px,1fr))}
+}
+.zapp .b:disabled{opacity:1;background:#fff;color:#111;border:1.5px dashed #111;cursor:not-allowed}
+.mnav{max-width:100vw;overflow-x:auto}
+.zapp input::placeholder{color:#111;font-style:italic;opacity:1}
+</style>
+
 <nav class="mnav" id="mnav"><b>Producer Hat · mock</b>
-<a href="#lang">0 Color language</a><a href="#decide">1 The Squeeze · Decide</a><a href="#gardener">2 A decision</a><a href="#shared">3 Shared view</a><a href="#loc">4 What-if stack</a><a href="#day1">5 On the day</a><a href="#gate">6 A hard stop</a><a href="#status">7 Status</a><a href="#brief">8 Producer's Brief</a><a href="#split">9 Split view</a><a href="#print">10 Squeeze report</a><a href="#dbrief">11 Decision Brief</a><a href="#log">12 Decision log</a><a href="#phone">13 Phone</a>
+<a href="#lang">0 Color language</a><a href="#decide">1 The Squeeze · Decide · updated</a><a href="#gardener">2 A decision</a><a href="#shared">3 Shared view</a><a href="#loc">4 What-if stack</a><a href="#day1">5 On the day</a><a href="#gate">6 A hard stop</a><a href="#status">7 Status · updated</a><a href="#brief">8 Producer's Brief</a><a href="#split">9 Split view</a><a href="#print">10 Squeeze report</a><a href="#dbrief">11 Decision Brief</a><a href="#log">12 Decision log · updated</a><a href="#phone">13 Phone</a>
 <span class="smp">Sample production: Orchard Hours · names and amounts are samples</span></nav>
 
 <!-- 0 LANGUAGE -->
@@ -177,35 +481,40 @@ details.col>summary .c{font:900 12px Lato}
 .ci .yn{display:flex;gap:6px;margin-top:6px}
 </style>
 
-<!-- 1 DECIDE -->
+<!-- 1 DECIDE (v2, Dec 14: the new Brief model) -->
 <section class="scr" id="s-decide">
-<div class="q"><b>The Squeeze · Decide.</b> What you see when you open Producer Hat. Today in the sample: Wed, Mar 10, two days before Day 1.
-<ol><li>The horizon strip: each fuse runs from now to the decide-by date, and the dotted tail runs on to what it protects. Click a row to find its card; click a card to open it. Is this the right first thing to see?</li>
-<li>"Shot list late" shows root-cause grouping: one decision with the four things it holds up. Right?</li>
-<li>Right rail: quick fixes (tick to fix, or Do all), room found with where the Brief would spend it, and two check-in questions. Is that the right order?</li>
-<li>"Later" and "Snoozed" start collapsed. What's new since your last visit shows as a count in the side nav only.</li>
-<li>New: <b>Reserves</b> across the top: contingency left (at its floor, with $120 held for the rain risk), schedule slack per shoot day before the 12-hour day (Day 2 is amber at 24 min), and backup coverage (one square per Protect or Essential item: black has a second choice, hatched is accepted without, amber is a gap). Click Backup coverage for the gaps.</li>
-<li>New: <b>Option closes</b> on each fuse: lettered circles on the horizon and under each card. A struck circle has already closed (the kitchen's "keep looking" died at noon because insurance needs 24 hr).</li>
-<li>New: <b>Snooze</b> on every card asks for a date and a reason (both required) and can't sleep past the decide-by; snoozed items show under Snoozed with Wake now. <b>+ Add a decision</b> takes the call, decide-by, who decides, where it hits and its options.</li>
-<li>New: a quick fix with <b>no owner</b> is amber and can't be ticked until you assign someone; Do all skips it. "change" reassigns.</li></ol></div>
-<div class="app">
-<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button>Script Desk</button><button>Shot Plot</button><button class="phb">Producer Hat <span class="ct" data-live>4</span></button></span></div>
+<div class="zq"><b>The Squeeze · Decide, updated to the new Brief.</b> Wed, Mar 10, 2:30 PM in the sample, two days before Day 1. These three screens now use the sample production as built (Max Reyes directing, Priya Kaur DP, June / Walt / Marisol, five shoot days, $18,500 cap) and the Brief's own elements. Screens 2–6 still show the Dec 13 sample; part 3 redoes them inside this panel.
+<ol>
+<li><b>Who decides comes from Check with.</b> <span class="zow"><span data-zo="you"></span>You decide</span> (no Check with) · <span class="zow"><span data-zo="joint"></span>Check with Priya Kaur</span> · <span class="zow"><span data-zo="their"></span>Max Reyes decides</span> (Their call). When a decision touches several elements, the strongest one wins. <span class="rc">My recommendation:</span> also let a change agreed ahead with Max count as already checked, so you can settle it yourself (open "Day 2 is 13 hr 10 min": Max decides, but option A was agreed ahead, so you can decide A). Reason: that's the point of agreeing changes ahead.</li>
+<li><b>Ranking</b> inside each band: Hard stops first, then anything touching a Fixed or Protect element, then the shorter fuse, then how much story it touches (scene weights and element importance). Each card shows what it protects instead of a rank number. <span class="rc">Recommendation:</span> no rank numbers on screen; the "Protects" row explains the order.</li>
+<li><b>Reserves:</b> backup coverage is now Protect elements and elements with an Essential, one square each: black has a Plan B, hatched is "none, accepted", amber is a gap. Click it for the gaps (the Brief's Gaps filter). Schedule slack shows all five days; Day 2 is over.</li>
+<li><b>A decision opens in the same right-hand side panel as the Brief</b>, with tabs Decide · Checks · Money · Reference. Everything you put in is on Decide (your pick, the other person's view, money to cover, a reason); the other tabs are worked out and only need a look. <span class="rc">Recommendation:</span> keep the cover-the-money choices on Decide, not on Money, because of your rule that you never move between tabs to put something in.</li>
+<li><b>Money</b> uses Direct cost / Related cost, and covering goes Gives first → structure → Flex, never Protect, never below the contingency floor. Open "Vintage primes put the estimate $640 over the cap".</li>
+<li><b>Links to an element's Reference tab</b> open inside the decision panel with "‹ Back to the decision". <span class="rc">Recommendation:</span> stay in the panel rather than jumping to the Brief, so the decision stays one click away; "Open in the Brief ›" is there when you want the full element.</li>
+<li>On a phone the horizon steps aside (each card keeps its countdown, fuse and closes) and the panel takes the screen with “‹ The Squeeze”.</li>
+<li>+ Add a decision now asks which elements it touches and suggests who to check with from them (you can change it), instead of a Mine / Joint / Theirs choice.</li></ol>
+<p class="smpl2">Names, scene weights, amounts and dates are mock samples.</p></div>
+<div class="zapp">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button>Script Desk</button><button>Shot Plot</button><button class="phb">Producer Hat <span class="ct" data-zlive>4</span></button></span></div>
 <div class="stg"><span>Development ✓</span><span class="on">● Pre-Production</span><span class="on">● Physical Production</span><span>Post-Production</span><span>Distribution</span></div>
-<div class="body"><div class="side" data-side="squeeze"></div>
-<div class="main">
-<div class="ph"><h1>The Squeeze</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><button class="b" id="addd">+ Add a decision</button><a class="b" href="#print">Print</a></span></div>
-<div class="rsv" data-rsv="full"></div>
+<div class="zbody" data-zs="d"><div class="side" data-zside="squeeze"></div>
+<div class="zmain">
+<div class="zsplit" data-zs="d">
+<div class="zlist">
+<div class="ph"><h1>The Squeeze</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><button class="b" id="zaddd">+ Add a decision</button><a class="b" href="#print">Print</a></span></div>
+<div class="zrsv" id="zrsv"></div>
 <div class="tabs"><a class="on">Decide</a><a href="#status">Status</a></div>
-<div class="hz" id="hz"></div>
-<div class="dgrid"><div id="dlist"></div>
-<div class="rail">
-<div class="box"><h4>Quick fixes <button class="b" id="doall" style="padding:2px 8px">Do all 3</button></h4><div class="bd"><div id="quick"></div><div id="qnote" class="nt"></div></div></div>
-<div class="box"><h4>Room found</h4><div class="bd">
-<div class="rm"><b>Day 3 runs 1 hr 10 min under its day.</b><div class="to">Brief would spend it on → owed shot 4C <span class="pip"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></div></div>
-<div class="rm"><b>Crafty: Allow $180, Needs total $122.</b><div class="to">$58 free → <span class="kd k-protect"><i></i>Gardener travel</span></div></div></div></div>
-<div class="box"><h4>Check-in <span style="font-weight:700">2 of 28</span></h4><div class="bd" id="checkin"></div></div>
+<div class="zhz" id="zhz"></div>
+<div class="zdg"><div id="zdlist"></div>
+<div class="zrail">
+<div class="box"><h4>Quick fixes <button class="b" id="zdoall">Do all</button></h4><div class="bd"><div id="zquick"></div><p id="zqnote" class="znt"></p></div></div>
+<div class="box"><h4>Room found</h4><div class="bd" id="zroom"></div></div>
+<div class="box"><h4>Check-in <span style="font-weight:700">2 of 28</span></h4><div class="bd" id="zcheck"></div></div>
 </div></div>
-</div></div></div></section>
+</div>
+<aside class="zpan" data-zp="d" aria-label="Decision"></aside>
+</div></div></div></div></section>
+
 
 <style>
 /* decision page */
@@ -544,29 +853,34 @@ details.col>summary .c{font:900 12px Lato}
 .ch.l{background:#111;color:#fff}.ch.u{background:#e4e4e4;color:#2a2a2a;border-color:#e4e4e4}
 </style>
 
-<!-- 7 STATUS -->
-<section class="scr" id="s-status">
-<div class="q"><b>The Squeeze · Status.</b> The detail behind the decisions, as a readiness grid by shoot day. Click any cell. A cell tied to a decision shows its name and opens it.
-<ol><li>Five states: ready (quiet ✓), open (outlined), needs attention (amber), blocked (red), doesn't apply (hatched). Notched corners in Needs review mark things already sent or signed.</li>
-<li>Risks: Likely puts the Base amount in the budget now, Possible puts the High amount on the contingency log, Unlikely holds no money and is only watched. The Held column shows it.</li>
-<li>Coming due, Needs review and loose ends by tool are collapsed groups. Order OK?</li>
-<li>New: <b>Ready plans</b>. A saved what-if stack is parked here (save one from screen 4 with "Save as ready plan"). The rain risk's mitigation points to its plan. Change Rain to <b>Likely</b>: the row turns amber, the Held column moves the money, and "Use the plan" is one click.</li></ol></div>
-<div class="app">
-<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct" data-live>4</span></button></span></div>
-<div class="body"><div class="side" data-side="squeeze"></div>
-<div class="main">
-<div class="ph"><h1>The Squeeze</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><button class="b">Print</button></span></div>
+<!-- 7 STATUS (v2) --><section class="scr" id="s-status">
+<div class="zq"><b>The Squeeze · Status, updated to the new Brief.</b> The detail behind the decisions, grouped by stage, active stages first.
+<ol>
+<li>The readiness grid now runs Prep · Day 1–5 · Wrap. Click a cell: it opens in the same side panel, with what's open there, the elements it touches (each with a Reference link) and its decision, which opens in that panel too. <span class="rc">Recommendation:</span> one side panel for cells, decisions and elements everywhere in Producer Hat, so nothing ever expands in place.</li>
+<li>New group <b>Plan B gaps</b>: the Brief's Gaps filter (Protect or Essential with no Plan B), checked again at each lock. <span class="rc">Recommendation:</span> show it here rather than as its own tab, since the Brief stays the one home for Plan B (you add it on the element).</li>
+<li>Risks keep Unlikely / Possible / Likely and the Held column; Possible puts the High amount on the contingency log, which feeds the Reserves strip. Change Rain to Likely to see the ready plan offered.</li></ol></div>
+<div class="zapp">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct" data-zlive>4</span></button></span></div>
+<div class="zbody" data-zs="s"><div class="side" data-zside="squeeze"></div>
+<div class="zmain">
+<div class="zsplit" data-zs="s">
+<div class="zlist">
+<div class="ph"><h1>The Squeeze</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><a class="b" href="#print">Print</a></span></div>
 <div class="tabs"><a href="#decide">Decide</a><a class="on">Status</a></div>
-<div class="stw"><div><div class="rg" id="rg"></div>
-<details class="col" open><summary>Risks <span class="c">4</span></summary>
-<table class="risk-t"><thead><tr><th>Risk</th><th>Chance</th><th>Low</th><th>Base</th><th>High</th><th>Held</th><th>Mitigation</th></tr></thead><tbody id="risks"></tbody></table></details>
-<details class="col" id="plans"><summary>Ready plans <span class="c" id="plcount">1</span></summary><div id="planl"></div></details>
-<details class="col"><summary>Coming due <span class="c">6</span></summary><div class="pane" style="border:0"><div class="it">Thu, Mar 11 · Insurance certificate for Day 3 location</div><div class="it">Thu, Mar 11 · Wardrobe fitting, Gardener</div><div class="it">Fri, Mar 12 · Gear checkout, 9:00 AM</div></div></details>
-<details class="col"><summary>Needs review <span class="c">2</span></summary><div class="pane" style="border:0"><div class="it onew">Day 1 call sheet sent Tue · crew call moved 30 min since</div><div class="it onew">Deal memo signed · Ines's Day 3 hours changed</div></div></details>
-<details class="col"><summary>Loose ends by tool <span class="c">9</span></summary><div class="pane" style="border:0"><div class="it"><b>Sequencer</b> · 3 shots on Day 2 have no Light ID</div><div class="it"><b>Needs</b> · 4 items with no buyer</div><div class="it"><b>Travel</b> · Day 3 plan not started</div></div></details>
+<div class="zstage">Physical Production <b>Active</b></div>
+<div class="zstw"><div class="zrg" id="zrg"></div></div>
+<details class="zcol" open><summary>Risks <span class="c" id="zrkc"></span></summary>
+<div style="overflow-x:auto"><table class="zrisk"><thead><tr><th>Risk</th><th>Chance</th><th>Low</th><th>Base</th><th>High</th><th>Held</th><th>Mitigation</th></tr></thead><tbody id="zrisks"></tbody></table></div></details>
+<details class="zcol" id="zplans"><summary>Ready plans <span class="c" id="zplc"></span></summary><div id="zplanl"></div></details>
+<details class="zcol"><summary>Needs review <span class="c">2</span></summary><div class="zbox"><div class="zit onew"><b>Day 1 call sheet sent Tue</b> Tess Albright's call moved 30 min since</div><div class="zit onew"><b>Luz Cardenas · deal memo signed</b> her Day 5 hours changed since</div></div></details>
+<details class="zcol"><summary>Loose ends by tool <span class="c">3</span></summary><div class="zbox"><div class="zit"><b>Sequencer</b> Days 3–5 have no shooting order</div><div class="zit"><b>Production &amp; Set Needs</b> 4 items with no buyer</div><div class="zit"><b>Travel</b> Days 4 and 5 not started</div></div></details>
+<div class="zstage" style="margin-top:22px">Pre-Production <b>Active</b></div>
+<details class="zcol" open id="zgapd"><summary>Plan B gaps <span class="c" id="zgapc"></span></summary><div id="zgaps"></div></details>
+<details class="zcol"><summary>Coming due <span class="c">3</span></summary><div class="zbox"><div class="zit"><b>Thu, Mar 11</b> NYU drop-in gear form</div><div class="zit"><b>Thu, Mar 11</b> Equipment checkout, 2:00 PM</div><div class="zit"><b>Fri, Mar 12</b> Gear pickup at Bowery Grip &amp; Electric, 9:00 AM</div></div></details>
 </div>
-<div class="pane" id="cellpane"><h4>Click a cell</h4></div></div>
-</div></div></div></section>
+<aside class="zpan" data-zp="s" aria-label="Details"></aside>
+</div></div></div></div></section>
+
 
 <style>
 .dchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.dchip{border:1.5px solid #111;background:#fff;padding:4px 10px;font-weight:900;font-size:12px}.dchip.on{background:#111;color:#fff}
@@ -1020,20 +1334,26 @@ ul.tm{margin:0;padding:6px 0 0 16px}ul.tm li{margin:2px 0}
 <div class="dbw"><div class="dbt" id="dbtool"></div><div class="pg dbp" id="dbpage"></div></div>
 </section>
 
-<!-- 12 LOG -->
-<section class="scr" id="s-log">
-<div class="q"><b>Decision log.</b> What, when, why and who for every call, including snoozes, overrides and reopenings.
-<ol><li>Filter by owner, overrides or snoozed, or search. Click an entry for the reason, both positions and what it relied on.</li>
-<li>A decision that's still standing can be reopened from here; reopening is logged too. Decide something on screens 2–6 or 9 and it appears at the top.</li></ol></div>
-<div class="app">
-<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct" data-live>4</span></button></span></div>
-<div class="body"><div class="side" data-side="log"></div>
-<div class="main">
-<div class="ph"><h1>Decision log</h1><span class="sub"><span id="lcount"></span> entries</span><span class="sp"><input id="lsearch" class="srch" type="search" placeholder="Search the log"></span></div>
-<div class="lsum" id="lsum"></div>
-<div class="dchips" id="lchips"></div>
-<div id="loglist"></div>
-</div></div></div></section>
+<!-- 12 DECISION LOG (v2) --><section class="scr" id="s-log">
+<div class="zq"><b>Decision log, updated to the new Brief.</b> What, when, why and who for every call, including snoozes, overrides and reopenings.
+<ol>
+<li>Owner filters now read You · Joint · Theirs, matching You decide · Check with · Their call. Each entry says which element made it joint ("Check with Max · from Walt").</li>
+<li>Open an entry: why, both positions, and what it relied on: the elements (tier, importance, Reference link) and scene weights at the time. <span class="rc">Recommendation:</span> store the weight and importance as they were when decided, so a later rescore shows which decisions it would flip.</li>
+<li>"Open the decision" opens it in the side panel, read only, with Reopen (logged). Decide something on screen 1 and it lands here at the top.</li></ol></div>
+<div class="zapp">
+<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button class="phb">Producer Hat <span class="ct" data-zlive>4</span></button></span></div>
+<div class="zbody" data-zs="l"><div class="side" data-zside="log"></div>
+<div class="zmain">
+<div class="zsplit" data-zs="l">
+<div class="zlist">
+<div class="ph"><h1>Decision log</h1><span class="sub"><span id="zlcount"></span> entries</span><span class="sp"><input id="zlsearch" class="zsrch" type="search" placeholder="Search the log" aria-label="Search the log"></span></div>
+<div class="zlsum" id="zlsum"></div>
+<div class="zchips" id="zlchips"></div>
+<div id="zloglist"></div>
+</div>
+<aside class="zpan" data-zp="l" aria-label="Decision"></aside>
+</div></div></div></div></section>
+
 
 <!-- 13 PHONE -->
 <section class="scr" id="s-phone">
@@ -1094,7 +1414,7 @@ ${d.ex?`<div class="exl">${d.ex.map(e=>`<span class="exc${e.gone?' gone':''}"><b
 ${d.kids?`<ul class="kids">${d.kids.map(k=>`<li><span class="tk">Quick fix</span>${k}</li>`).join('')}</ul>`:''}
 ${d.rec?`<div class="rec"><span class="rl">Recommended</span><span>${d.rec}</span></div>`:''}${S.sz===d.id?snzForm(d):''}</div></div>`;
 const hzRow=d=>{const x=(Math.min(d.dx,6)/6)*100,ev=((Math.min(d.ev,5)+0.5)/6)*100;return `<div class="hz-r" data-id="${d.id}"><div class="hz-n">${OWN[d.own]}${d.t}</div><div class="hz-g"><div class="cols">${DAYS.map(([,s])=>`<i class="${s?'sd':''}"></i>`).join('')}</div><span class="hz-now" style="left:${now}%"></span><span class="fuse" style="left:${now}%;width:${x-now}%"></span><span class="tail" style="left:${x+1.2}%;width:${ev-x-1.2}%"><b></b></span><span class="hz-lab" style="left:${ev+1.5}%">${d.evl}</span>${(d.ex||[]).map(e=>`<span class="xt${e.gone?' gone':''}" style="left:${e.x/6*100}%" title="${e.o} ${e.gone?'closed':'closes'} ${e.t} · ${e.w}"><b>${e.o}</b></span>`).join('')}</div></div>`};
-const drawDecide=()=>{const O=OPEN(),near=O.filter(d=>d.h<168),later=O.filter(d=>d.h>=168),snz=D.filter(d=>S.snoozed[d.id]);
+const drawDecide=()=>{if(!$('#hz'))return;const O=OPEN(),near=O.filter(d=>d.h<168),later=O.filter(d=>d.h>=168),snz=D.filter(d=>S.snoozed[d.id]);
 $('#hz').innerHTML=`<div class="hz-h"><span style="padding:6px 12px">Decide by → what it protects · <span class="xk"><b>A</b></span> an option closes</span><div class="hz-days">${DAYS.map(([d,s])=>`<span class="${s?'sd':''}">${d}</span>`).join('')}</div></div>`+(near.length?near.map(hzRow).join(''):'<div class="hz-r"><div class="hz-n">Nothing open this week</div><div></div></div>');
 $('#dlist').innerHTML=(S.adding?addForm():'')+['Today','Next 48 hours','This week'].map(b=>{const L=near.filter(d=>band(d.h)===b);return L.length?`<div class="grp">${b} <span class="c">${L.length}</span></div>`+L.map(card).join(''):''}).join('')+
 `<details class="col" id="dlater"><summary>Later <span class="c">${later.length}</span></summary>${later.map(card).join('')||'<p>Nothing later.</p>'}</details>
@@ -1132,20 +1452,20 @@ lanes=[...$$('#addf .lnp input:checked')].map(i=>i.value);
 const by=(di===0?'Today':ADDAY[di][0])+' · '+$('#a-h').selectedOptions[0].text;
 D.push({id:'u'+(++S.uid),t:$('#a-t').value.trim(),k:ops.length>1?'knot':'thread',own:ov.startsWith('joint')?'joint':ov,ow:$('#a-o').selectedOptions[0].text,by,h,lead:Math.max(h,24),dx:NOW+h/24,ev:Math.min(5,NOW+h/24+0.6),evl:'added by you',lanes:lanes.length?lanes:['due'],w:0,rec:'',ex:[]});
 S.adding=false;drawDecide()})};
-$('#addd').addEventListener('click',()=>{S.adding=!S.adding;drawDecide();S.adding&&$('#a-t').focus()});
+$('#addd')&&$('#addd').addEventListener('click',()=>{S.adding=!S.adding;drawDecide();S.adding&&$('#a-t').focus()});
 drawDecide();
 // quick fixes · owners
 const PEOPLE=['Arsh','Sam','Priya','Theo','Ines'];
 const Q=[{t:'Return the lens kit Mon, Mar 15, 10:00 AM',f:'Sam has a car',o:'Sam'},{t:'Buy Day 1 crafty',f:'From the $180 Allow',o:'Priya'},{t:'Car 2 on Day 1 is one seat over',f:'Move Theo to Car 1',o:'Arsh'},{t:'Day 3 parking signs from the precinct',f:'Pick up Fri by 4:00 PM',o:null}];
-const drawQ=()=>{$('#quick').innerHTML=Q.map((q,i)=>`<div class="qk${q.d?' done':''}${q.o?'':' noown'}"><input type="checkbox" data-i="${i}"${q.d?' checked':''}${q.o?'':' disabled'} aria-label="Done"><span><b>${q.t}</b> ${q.f}<span class="qo">${q.o?`<span class="dep">→ ${q.o}</span> <a class="reas" data-i="${i}">change</a>`:`<span class="noo">No owner</span> <select data-i="${i}" aria-label="Assign an owner"><option value="">Assign…</option>${PEOPLE.map(p=>`<option>${p}</option>`).join('')}</select>`}</span></span></div>`).join('');
+const drawQ=()=>{if(!$('#quick'))return;$('#quick').innerHTML=Q.map((q,i)=>`<div class="qk${q.d?' done':''}${q.o?'':' noown'}"><input type="checkbox" data-i="${i}"${q.d?' checked':''}${q.o?'':' disabled'} aria-label="Done"><span><b>${q.t}</b> ${q.f}<span class="qo">${q.o?`<span class="dep">→ ${q.o}</span> <a class="reas" data-i="${i}">change</a>`:`<span class="noo">No owner</span> <select data-i="${i}" aria-label="Assign an owner"><option value="">Assign…</option>${PEOPLE.map(p=>`<option>${p}</option>`).join('')}</select>`}</span></span></div>`).join('');
 $$('#quick input').forEach(c=>c.addEventListener('change',()=>{Q[+c.dataset.i].d=c.checked;drawQ()}));
 $$('#quick select').forEach(s=>s.addEventListener('change',()=>{if(s.value){Q[+s.dataset.i].o=s.value;drawQ()}}));
 $$('#quick .reas').forEach(a=>a.addEventListener('click',()=>{Q[+a.dataset.i].o=null;Q[+a.dataset.i].d=false;drawQ()}));
 const left=Q.filter(q=>!q.d&&q.o).length,un=Q.filter(q=>!q.o).length;$('#doall').textContent=left?'Do all '+left:'Done';$('#doall').disabled=!left;
 $('#qnote').innerHTML=un?`<b>${un} needs an owner</b> before it can be ticked.`:''};
-$('#doall').addEventListener('click',()=>{Q.forEach(q=>{if(q.o)q.d=true});drawQ()});drawQ();
+$('#doall')&&$('#doall').addEventListener('click',()=>{Q.forEach(q=>{if(q.o)q.d=true});drawQ()});drawQ();
 const CI=[['Has anyone been promised a credit, a meal or a ride you haven\'t logged?'],['Did Lena mention new props since the last breakdown?']];
-const drawCI=()=>{$('#checkin').innerHTML=CI.map((c,i)=>c.a?`<div class="ci"><b>${c[0]}</b><div style="margin-top:4px;font-weight:900">${c.a==='y'?'Yes → added as a quick fix':'No · asked again next week'}</div></div>`:`<div class="ci"><b>${c[0]}</b><div class="yn"><button class="b" data-i="${i}" data-a="n">No</button><button class="b" data-i="${i}" data-a="y">Yes…</button></div></div>`).join('');
+const drawCI=()=>{if(!$('#checkin'))return;$('#checkin').innerHTML=CI.map((c,i)=>c.a?`<div class="ci"><b>${c[0]}</b><div style="margin-top:4px;font-weight:900">${c.a==='y'?'Yes → added as a quick fix':'No · asked again next week'}</div></div>`:`<div class="ci"><b>${c[0]}</b><div class="yn"><button class="b" data-i="${i}" data-a="n">No</button><button class="b" data-i="${i}" data-a="y">Yes…</button></div></div>`).join('');
 $$('#checkin button').forEach(b=>b.addEventListener('click',()=>{CI[+b.dataset.i].a=b.dataset.a;drawCI()}))};drawCI();
 
 // option expiry on each decision's fuse
@@ -1417,13 +1737,13 @@ const RG=[['Cast',['ready','ready','risk:Gardener uncast:gardener','risk:Gardene
 ['Travel',['na','ready','open:Plan drafted','open:Not started','na']],
 ['Schedule & shots',['na','ready','risk:3 no Light ID','ready','na']],
 ['Budget',['risk:$320 to confirm:gardener','na','na','na','open:Actuals']]];
-let h=`<div class="hh">Area</div>`+COLS.map((c,i)=>`<div class="hh${i>0&&i<4?' sd':''}">${c}</div>`).join('');
+if($('#rg')){let h=`<div class="hh">Area</div>`+COLS.map((c,i)=>`<div class="hh${i>0&&i<4?' sd':''}">${c}</div>`).join('');
 RG.forEach(([n,cs],r)=>{h+=`<div class="rh">${n}</div>`+cs.map((c,i)=>{const [s,t,l]=c.split(':');return `<div class="cell ${s}" data-r="${r}" data-c="${i}"><span class="s">${s==='na'?'':s==='ready'?'Ready':t||'Open'}</span>${l?`<span class="lk">${D.find(d=>d.id===l).t} ›</span>`:''}</div>`}).join('')});
 $('#rg').innerHTML=h;
 $$('#rg .cell:not(.na)').forEach(c=>c.addEventListener('click',()=>{$$('#rg .cell').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
 const [s,t,l]=RG[+c.dataset.r][1][+c.dataset.c].split(':');const d=l&&D.find(x=>x.id===l);
 $('#cellpane').innerHTML=`<h4>${RG[+c.dataset.r][0]} · ${COLS[+c.dataset.c]}</h4><div class="it"><div class="t2">${s==='ready'?'Everything in place':t||'Open items'}</div>${s==='ready'?'Deal memos, releases and sizes in for everyone called.':'Open in its tool to finish it.'}</div>${d?`<div class="it"><div class="t2">${d.t}</div><a class="go" href="${d.href||'#decide'}">Open the decision ›</a></div>`:''}`}));
-$('#rg .cell[data-r="0"][data-c="2"]').click();
+$('#rg .cell[data-r="0"][data-c="2"]').click();}
 
 // brief · what we protect
 const EL=[{n:'Ines\'s performance',scs:[1,2,3,4,5,6,7,8,9],dep:'Cast',rq:[["E", "Lead in every scene"]],c:5,a:1,links:'Role: Ines · sc 1–9',fb:'None. No other Ines.',pr:1,sc:5},
@@ -1512,12 +1832,12 @@ $('#d1go').addEventListener('click',()=>{decideD1(os);drawD1();drawPhone()})};
 const RK=[{n:'Rain on Day 3 exterior',ch:'Possible',lo:0,b:40,hi:120,m:'Rain cover from Needs',plan:'Rain on Day 3'},{n:'Gardener travel',ch:'Likely',lo:240,b:320,hi:400,m:'Shared rides'},{n:'Kitchen location',ch:'Likely',lo:0,b:95,hi:180,m:'Halsey St'},{n:'Lens kit late fee',ch:'Unlikely',lo:0,b:0,hi:35,m:'Sam returns Mon'}];
 S.plans=[{n:'Rain on Day 3',risk:'Rain on Day 3 exterior',from:'Saved Mon, Mar 8',edits:['Swap sc 5 (backyard) to after sc 4','Rain cover and two pop-up tents from Needs','Day 3 call sheet: rain call 8:00 AM'],used:0}];
 const HELD={Likely:'Base in the budget as an Allow',Possible:'High on the contingency log',Unlikely:'Watched · no money held'};
-const drawRisks=()=>{$('#risks').innerHTML=RK.map((r,i)=>{const p=r.plan&&S.plans.find(x=>x.n===r.plan),hot=p&&r.ch==='Likely'&&!p.used;
+const drawRisks=()=>{if(!$('#risks'))return;$('#risks').innerHTML=RK.map((r,i)=>{const p=r.plan&&S.plans.find(x=>x.n===r.plan),hot=p&&r.ch==='Likely'&&!p.used;
 return `<tr class="${hot?'hot':''}"><td><b>${r.n}</b></td><td><select class="chs ch${r.ch==='Likely'?' l':r.ch==='Unlikely'?' u':''}" data-i="${i}" aria-label="Chance">${['Unlikely','Possible','Likely'].map(c=>`<option${c===r.ch?' selected':''}>${c}</option>`).join('')}</select></td><td>$${r.lo}</td><td>$${r.b}</td><td>$${r.hi}</td><td><b>${HELD[r.ch]}</b></td><td>${p?`<a class="rp" data-p="${p.n}">Ready plan · ${p.n} ›</a>${hot?`<br><button class="b bk usep" data-p="${p.n}">Use the plan</button>`:p.used?'<br><b>✓ Plan applied</b>':''}`:r.m}</td></tr>`}).join('');
 $$('#risks .chs').forEach(x=>x.addEventListener('change',()=>{RK[+x.dataset.i].ch=x.value;drawRisks();drawRsv()}));
 $$('#risks .rp').forEach(a=>a.addEventListener('click',()=>{$('#plans').open=true;S.po=a.dataset.p;drawPlans();$('#plans').scrollIntoView({block:'center'})}));
 $$('#risks .usep').forEach(b=>b.addEventListener('click',()=>{const p=S.plans.find(x=>x.n===b.dataset.p);p.used=1;logIt('Rain on Day 3 turned Likely','Ready plan applied · '+p.edits.length+' edits','Plan saved Mon, Mar 8.','mine');drawRisks();drawPlans()}))};
-const drawPlans=()=>{$('#plcount').textContent=S.plans.length;$('#planl').innerHTML=S.plans.map(p=>`<div class="pl${S.po===p.n?' op':''}" data-p="${p.n}"><div class="plh"><b>${p.n}</b><span>${p.edits.length} edits · ${p.from}${p.risk?' · for the risk “'+p.risk+'”':''}</span>${p.used?'<span class="rl">Applied</span>':''}</div><ol class="ple">${p.edits.map(e=>`<li>${e}</li>`).join('')}</ol></div>`).join('');
+const drawPlans=()=>{if(!$('#planl'))return;$('#plcount').textContent=S.plans.length;$('#planl').innerHTML=S.plans.map(p=>`<div class="pl${S.po===p.n?' op':''}" data-p="${p.n}"><div class="plh"><b>${p.n}</b><span>${p.edits.length} edits · ${p.from}${p.risk?' · for the risk “'+p.risk+'”':''}</span>${p.used?'<span class="rl">Applied</span>':''}</div><ol class="ple">${p.edits.map(e=>`<li>${e}</li>`).join('')}</ol></div>`).join('');
 $$('#planl .plh').forEach(h=>h.addEventListener('click',()=>{const n=h.parentNode.dataset.p;S.po=S.po===n?null:n;drawPlans()}))};
 // save the kitchen stack as a ready plan
 $('#saveplan').addEventListener('click',()=>{const on=lon[lo];if(!on.some(Boolean)){$('#spf').innerHTML='<p class="nt">Tick at least one edit to save a plan.</p>';return}$('#spf').innerHTML=`<label class="fl2"><b>Plan name</b><input id="spn" type="text" value="Kitchen falls through · ${lo==='a'?'Halsey St':lo==='b'?'Bergen St re-dress':'keep looking'}"></label><div class="snb"><button class="b bk" id="spgo">Park it</button><button class="b" id="spx">Cancel</button></div>`;
@@ -1545,7 +1865,7 @@ el.innerHTML=`<div class="rv${free?'':' a'}"><div class="rvh"><span class="ln L-
 $$('.rsv [data-go="bk"]').forEach(x=>x.addEventListener('click',()=>{location.hash='#brief';setTimeout(()=>$('#btabs a[data-t="bk"]').click(),0)}))};
 // decision log
 let lf='All',lq='';
-const drawLog=()=>{const F={All:()=>1,Mine:l=>l.own==='mine',Joint:l=>l.own==='joint',Theirs:l=>l.own==='theirs',Overrides:l=>l.ov,Snoozed:l=>l.snz};
+const drawLog=()=>{if(!$('#lsum'))return;const F={All:()=>1,Mine:l=>l.own==='mine',Joint:l=>l.own==='joint',Theirs:l=>l.own==='theirs',Overrides:l=>l.ov,Snoozed:l=>l.snz};
 const L=S.log.filter(F[lf]).filter(l=>!lq||(l.t+l.ch+l.why+l.who).toLowerCase().includes(lq));
 const cnt=f=>S.log.filter(f).length;
 $('#lsum').innerHTML=[[cnt(l=>!l.snz&&!/Reopened/.test(l.ch)),'decided'],[cnt(l=>l.own==='joint'&&!l.snz),'joint'],[cnt(l=>l.ov),'override'+(cnt(l=>l.ov)===1?'':'s')],[cnt(l=>l.snz),'snoozed'],[cnt(l=>/Reopened/.test(l.ch)),'reopened']].map(([n,t])=>`<div class="lsc"><b>${n}</b><span>${t}</span></div>`).join('');
@@ -1557,7 +1877,7 @@ $('#loglist').innerHTML=L.length?days.map(dy=>`<div class="ldy"><h3>${dy}${dy.st
 $$('#lchips button').forEach(b=>b.addEventListener('click',()=>{lf=b.dataset.f;drawLog()}));
 $$('#loglist .leh').forEach(h=>h.addEventListener('click',()=>{const l=S.log.find(x=>x.id===h.parentNode.dataset.id);l.op=!l.op;drawLog()}));
 $$('#loglist .reo2').forEach(b=>b.addEventListener('click',()=>reopen(b.dataset.id)))};
-$('#lsearch').addEventListener('input',e=>{lq=e.target.value.toLowerCase().trim();drawLog()});
+$('#lsearch')&&$('#lsearch').addEventListener('input',e=>{lq=e.target.value.toLowerCase().trim();drawLog()});
 // the squeeze report (printed)
 let pfull=false;
 const MC={ready:'#fff',open:'#fff',risk:'#fcecc0',block:'#c0000f',na:'#f4efe8'};
@@ -1654,4 +1974,388 @@ $$('.scr').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));$$('#mnav a').forE
 addEventListener('hashchange',go);go();
 }
 </script>
+<script>
+/* Squeeze v2 · screens 1 (Decide), 7 (Status), 12 (Decision log) on the new Brief model (Dec 14). Self-contained. */
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OWN={you:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#111"/></svg>',joint:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="#111" stroke-width="1.6"/><path d="M7 1a6 6 0 0 1 0 12z" fill="#111"/></svg>',their:'<svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="#111" stroke-width="1.6"/></svg>'};
+const IMP=['','Optional','Minor','Supporting','Major','Critical'],WT=['','Optional','Minor','Supporting','Major','Essential'];
+const IMPL=['','nice to have','a small loss','a weaker version still works','a real compromise','losing it breaks the film or the plan'];
+const WTL=['','Could go without the audience noticing','Adds texture and could be trimmed hard','It matters, but could be reshaped or shortened','The film is clearly weaker without it','The film doesn’t work without it'];
+const LN={story:['Story','L-story'],sch:['Schedule','L-sch'],bud:['Budget','L-bud'],ppl:['People','L-ppl'],sent:['Sent & signed','L-sent'],due:['Deadlines','L-due']};
+const PPL=['Arsh','Nell Park','Max Reyes','Leo Marsh','Priya Kaur','Jo Kim','Sam Cole','Wren Ali','Gus Patel','Mo Diallo'];
+const first=n=>n.split(' ')[0];
+const pips=w=>w?`<span class="zp" title="${WT[w]} · ${WTL[w]}">${[1,2,3,4,5].map(i=>`<i${i<=w?' class="f"':''}></i>`).join('')}</span>`:'';
+const tierK=t=>t==='Gives first'?'Gives':t||'und';
+const tmark=t=>`<span class="zk zk-${tierK(t)}"><i></i>${t||'To place'}</span>`;
+const tico=t=>`<span class="zk zk-${tierK(t)}" title="${t||'To place'}"><i></i></span>`;
+
+/* ---------- the Brief (elements and scenes, as the Brief holds them) ---------- */
+const E={
+days:{n:'5 shoot days',home:'PRODUCTION',tier:'Fixed',imp:0,st:'Production settings · Fri, Mar 12 – Tue, Mar 16'},
+cap:{n:'$18,500 cap',home:'PRODUCTION',tier:'Fixed',imp:0,st:'Budget & Books · Prelim v2'},
+june:{n:'June',home:'CAST',tier:'Protect',imp:5,cw:'Max Reyes',pb:['2nd','Maya Lindgren · ranked second in Casting'],ess:3,sc:[1,2,3,5,6,7,9,10,11,12,13,14],st:'Booked · Tess Albright · Casting',files:['Tess Albright · headshot.jpg','Deal memo · signed Feb 22.pdf'],ref:13,hl:['June']},
+walt:{n:'Walt',home:'CAST',tier:'Protect',imp:5,cw:'Max Reyes',pb:['',''],ess:1,sc:[1,3,4,7,8,10,12,14],st:'Booked · Harold Brenner · Casting',files:['Deal memo · signed Feb 22.pdf'],ref:7,hl:['WALT','Walt']},
+marisol:{n:'Marisol',home:'CAST',tier:'Flex',imp:3,cw:'Max Reyes',pb:['2nd','Ana Ruiz · hold ended Wed 12:00 PM'],ess:0,sc:[5,8,11],st:'Booked · Luz Cardenas · free until 1:00 PM on Day 5',files:['Deal memo · signed Feb 24.pdf'],ref:11,hl:['MARISOL','Marisol']},
+ending:{n:'The ending, as written',home:'STORY',tier:'Protect',imp:5,cw:'Max Reyes',their:1,pb:['none','It is the film'],ess:1,sc:[13,14],st:'Script locked Feb 19',files:[],ref:13,hl:['June']},
+orchard:{n:'Hollow Creek Orchard',home:'LOCATIONS',tier:'Protect',imp:5,pb:['none','The owner is locked and no other orchard is within an hour'],ess:3,sc:[1,2,7,8,9,13],st:'Locked · Locations · Dale H.',files:['Location agreement · signed.pdf','Scout photos (24)'],ref:7,hl:['BARN','barn']},
+dp:{n:'DP · Priya Kaur',home:'CAMERA',tier:'Protect',imp:5,pb:['',''],ess:0,st:'On the crew',files:[]},
+primes:{n:'Vintage primes',home:'CAMERA',tier:'Flex',imp:3,cw:'Priya Kaur',pb:['less','House primes with a diffusion filter'],ess:0,sc:[7,13,14],st:'On hold · Bowery Grip & Electric until Thu 12:00 PM',files:['Quote · vintage primes, 5 days.pdf'],ref:13,hl:['first light','sun']},
+van:{n:'Cargo van',home:'TRANSPORTATION',tier:'Flex',imp:4,pb:['less','Gus’s SUV and a second run'],ess:1,st:'Booked · Zip Van Rental',files:[]},
+ledger:{n:'The orchard ledger (hero)',home:'PROPS',tier:'Protect',imp:5,pb:['less','A new ledger aged by Props'],ess:1,sc:[14],st:'Ordered · Needs',files:[],ref:14,hl:['ledger']},
+farmhouse:{n:'Hollow Creek farmhouse',home:'LOCATIONS',tier:'Protect',imp:5,pb:['2nd','Pine Hill house · On Hold in Scouting'],ess:1,sc:[3,4,6,10,14],st:'Locked · Locations',files:[]},
+prem:{n:'Premiere status',home:'DISTRIBUTION',tier:'Protect',imp:3,pb:['less','Regional premiere only'],ess:1,st:'Festival Plan · 4 festivals ask for a premiere',files:[]},
+cardigan:{n:'June’s cardigan',home:'WARDROBE',tier:'Flex',imp:4,pb:['less','Any worn cardigan in the same green'],ess:0,sc:[1,3,10,14],st:'Bought · two copies · Needs',files:[]},
+haze:{n:'Haze machine · Day 4',home:'ELECTRIC',tier:'Gives first',imp:2,pb:['',''],ess:0,st:'Requested · Equipment',files:[]},
+bg:{n:'Six farm stand customers',home:'CAST',tier:'Gives first',imp:0,pb:['less','Four customers'],ess:0,sc:[11],st:'4 confirmed, 2 reached out · Casting',files:[]},
+pickup:{n:'Walt’s pickup (picture car)',home:'TRANSPORTATION',tier:'Gives first',imp:0,pb:['less','Parked, engine running'],ess:0,sc:[12],st:'Owner’s truck · Dale H.',files:[]}};
+const SC={1:{set:'Orchard · Rows',day:1,w:4,ml:'June sees how far the orchard has fallen'},2:{set:'Orchard · Rows',day:1,w:2,ml:'June can’t do this yet'},3:{set:'Farmhouse · Kitchen',day:3,w:4,ml:'The buyer is real and close'},4:{set:'Farmhouse · Kitchen',day:3,w:1,ml:'Walt is still working the harvest'},5:{set:'Farm Stand',day:5,w:3,ml:'The stand makes real money'},6:{set:'Farmhouse · June’s room',day:4,w:3,ml:'June reads what she’d be giving up'},7:{set:'Orchard · Barn',day:2,w:5,ml:'June says she won’t let him sell'},8:{set:'Orchard · Barn',day:2,w:2,ml:'The press is worth something'},9:{set:'Orchard · Rows',day:1,w:3,ml:'June has learned the work'},10:{set:'Farmhouse · Kitchen',day:3,w:5,ml:'June tells him she isn’t signing'},11:{set:'Farm Stand',day:5,w:3,ml:'They sell out'},12:{set:'Truck · Moving',day:5,w:3,ml:'Father and daughter laugh together'},13:{set:'Orchard · Hilltop',day:2,w:4,ml:'June is keeping it'},14:{set:'Farmhouse · Porch',day:4,w:5,ml:'Walt hands June the orchard ledger'}};
+const SCRIPT={
+7:`EXT. ORCHARD – BARN – DUSK\n\nThe sky going orange behind the barn. Walt drags a crate toward the door. June follows him.\n\nJUNE\nYou didn't tell me it was this bad.\n\nWALT\nYou didn't ask.\n\nJUNE\nI'm asking now.\n\nWALT\nNow it's late.\n\nHe sets the crate down hard. Apples roll across the gravel.`,
+11:`EXT. FARM STAND – DAY\n\nA line of CUSTOMERS out to the road. Marisol and June work side by side, bagging, making change.\n\nA REGULAR (70s) in a feed cap holds up an empty jug.\n\nREGULAR\nCider?\n\nMARISOL\nSaturday.`,
+13:`EXT. ORCHARD – HILLTOP – DAWN\n\nJune alone on the hilltop, a mug in both hands. Below her, the rows run down to the creek in the first light.\n\nThe sun clears the trees.\n\nShe watches it the whole way up.`,
+14:`INT. FARMHOUSE – PORCH – NIGHT\n\nThe porch light hums. June sits on the steps. The screen door creaks and Walt comes out holding a worn ledger.\n\nWALT\nYour mother kept this. Every tree, every year.`};
+
+/* who decides, worked out from Check with on the elements a decision touches (strongest wins) */
+const ownerOf=els=>{let best={k:'you'};els.forEach(id=>{const e=E[id];if(!e||!e.cw)return;const k=e.their?'their':'joint';if(k==='their'||best.k==='you')best={k,p:e.cw,from:id}});return best};
+const ownLine=o=>o.k==='you'?`${OWN.you}You decide`:o.k==='joint'?`${OWN.joint}Check with ${esc(o.p)}`:`${OWN.their}${esc(o.p)} decides`;
+
+/* ---------- decisions ---------- */
+const NOW=0.604; // Wed 2:30 PM, in days from Wed 0:00
+const ZD=[
+{id:'z1',t:'Day 2 is 13 hr 10 min: dawn on the hilltop and dusk at the barn',k:'gate',rule:'12-hour day · NYU rule set',els:['ending','june','orchard','days'],by:'Thu, Mar 11 · 6:00 PM',h:27.5,lead:72,dx:1.75,ev:3.25,evl:'Sat · Day 2',lanes:['sch','story','ppl','sent'],prot:{el:['days','ending','orchard'],sc:[7,13]},
+ nothing:'Day 2’s call sheet goes out at 13 hr 10 min and breaks the 12-hour day. A rule: it can’t go out that way.',
+ ex:[{o:'B',x:1.5,t:'Thu 12:00 PM',w:'Luz needs 48 hr notice to add Day 4'},{o:'A',x:1.75,t:'Thu 6:00 PM',w:'the Day 1 call sheet re-sends'}],rec:'A',creative:1,
+ opts:[{L:'A',t:'Move sc 13 to Day 1 at dusk',kind:'agreed',kd:'Shift time of day · any low sun, dawn or dusk · agreed Feb 26',rows:[['sch','Day 2','13 hr 10 min → 10 hr 25 min ✓'],['sch','Day 1','10 hr 50 min → 11 hr 40 min ✓ · uses its room'],['story','Sc 13','Dawn → dusk · must land ✓ “June is keeping it”'],['sent','Sent','Day 1 call sheet re-sent to Tess, Priya and Jo'],['bud','Money','$0']],ess:'Meets every Essential',
+   ck:[['a','Sent & signed','PRODUCTION','Leo Marsh · 1st AD','Day 1 call sheet sent Tue','re-send by Thu 6:00 PM'],['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Day 2 · 13 hr 10 min','10 hr 25 min'],['k','Camera','CAMERA','Priya Kaur · DP','Sc 13 at sunrise, 6:58 AM','at sunset, 6:59 PM'],['k','Travel','TRANSPORTATION','Gus Patel · Driver','Day 1 wrap 5:50 PM','6:40 PM · van back 8:10 PM']],none:['Cast','Locations','Paperwork & NYU','Budget','Needs']},
+  {L:'B',t:'Move sc 8 to Day 4',kind:'struct',rows:[['sch','Day 2','→ 11 hr 20 min ✓'],['sch','Day 4','+ company move to the barn, 50 min · 10 hr 05 min ✓'],['ppl','People','Walt and Marisol called Day 4 · Luz +1 day'],['bud','Money','+$96 · two lunches and Luz’s rideshare']],ess:'Meets every Essential',
+   ck:[['a','Cast','CAST','Max Reyes · Director','Luz Cardenas · 3 days','4 days · 48 hr notice in her deal memo'],['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Day 2 · 13 hr 10 min','11 hr 20 min'],['k','Locations','LOCATIONS','Arsh','Barn on Day 2','Days 2 and 4 · owner agreed to any day'],['k','Budget','PRODUCTION','Arsh','—','+$96']],none:['Camera','Travel','Paperwork & NYU','Needs']},
+  {L:'C',t:'Small-unit pickup of sc 13 after Day 5: Max, Priya and Tess at dawn',kind:'fbk',rows:[['sch','Day 2','→ 10 hr 25 min ✓'],['sch','Pickup','Wed, Mar 17 · 5:30 AM · doesn’t count against the 5 shoot days'],['ppl','People','Tess, Max and Priya one more early call'],['bud','Money','+$140 · van and gas']],ess:'Meets every Essential',
+   ck:[['a','Cast','CAST','Max Reyes · Director','Tess Albright · 5 days','+ a pickup morning'],['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Day 2 · 13 hr 10 min','10 hr 25 min'],['k','Budget','PRODUCTION','Arsh','—','+$140']],none:['Locations','Travel','Paperwork & NYU','Needs']}],
+ money:[['d','Location Department · Site Rentals','Orchard · site fee',400,'orchard','Protect']]},
+{id:'z2',t:'Vintage primes put the estimate $640 over the cap',k:'knot',els:['primes','cap'],by:'Thu, Mar 11 · 12:00 PM',h:21.5,lead:96,dx:1.5,ev:3.3,evl:'Sat · Day 2, first prime day',lanes:['bud','story','ppl'],prot:{el:['cap','primes'],sc:[7,13,14]},st:'Money to confirm',
+ nothing:'Bowery releases the primes at noon Thursday, and the estimate stays $640 over the cap. The cap is Fixed, so nothing else can be booked until it’s covered.',
+ ex:[{o:'A',x:1.5,t:'Thu 12:00 PM',w:'Bowery holds the primes until noon'},{o:'B',x:2.375,t:'Fri 9:00 AM',w:'gear pickup'}],rec:'A',
+ note:'Raising the cap isn’t offered: it’s Fixed.',
+ opts:[{L:'A',t:'Keep the primes for Days 2 and 4 only',kind:'struct',cover:40,rows:[['bud','Money','$1,000 → $400 · $40 still to cover'],['story','Scenes','Sc 7, 13 (Day 2) and 14 (Day 4) keep the flare'],['ppl','People','Priya shoots Days 1, 3, 5 on house primes'],['sch','Schedule','No change']],ess:'Meets every Essential',
+   ck:[['a','Camera','CAMERA','Priya Kaur · DP','Primes Days 1–5','Days 2 and 4 only · her view needed'],['k','Budget','PRODUCTION','Arsh','$640 over the cap','covered once you pick'],['k','Gear & Needs','CAMERA','Priya Kaur · DP','Primes · 5 days','2 days · Bowery quote updated']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU']},
+  {L:'B',t:'House primes with a diffusion filter (its Plan B)',kind:'pb',cover:0,rows:[['bud','Money','−$1,000 · $360 under the cap'],['story','Scenes','Sc 7, 13, 14 lose the soft flare'],['ppl','People','Priya’s call on the look']],ess:'Misses Preferred “Soft flare at dusk”',
+   ck:[['a','Camera','CAMERA','Priya Kaur · DP','Vintage primes','house primes + diffusion · her view needed'],['k','Budget','PRODUCTION','Arsh','$640 over the cap','$360 under']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU','Gear & Needs']},
+  {L:'C',t:'Keep all five days and cover $640',kind:'money',cover:640,rows:[['bud','Money','Cover $640 below'],['story','Scenes','Every scene keeps the flare'],['ppl','People','Whoever’s line gives']],ess:'Meets every Essential',
+   ck:[['a','Budget','PRODUCTION','Arsh','$640 over the cap','covered from the lines you tick'],['k','Camera','CAMERA','Priya Kaur · DP','Primes Days 1–5','no change']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU']}],
+ money:[['d','Camera Department · Rentals','Lens add-on · vintage primes',1000,'primes','Flex'],['r','Transportation Department · Personnel Vehicles','Pickup run to Bowery',40,'primes','Flex','Paid from Transportation to serve Vintage primes']],acct:[['Camera Department · Rentals','Flex'],['Transportation Department · Personnel Vehicles','Gives first']]},
+{id:'z3',t:'Luz Cardenas (Marisol) is gone after 1:00 PM on Day 5',k:'knot',els:['marisol','june'],by:'Fri, Mar 12 · 12:00 PM',h:45.5,lead:72,dx:2.5,ev:6.5,evl:'Tue · Day 5',lanes:['ppl','sch','story','sent'],prot:{el:['marisol'],sc:[5,11]},
+ nothing:'Day 5 runs in Board order: sc 11 lands at 2:30 PM, after Luz has gone. Sc 5 and 11 can’t be shot.',
+ ex:[{o:'B',x:0.5,t:'Wed 12:00 PM',w:'Ana Ruiz’s hold ended',gone:1},{o:'A',x:2.5,t:'Fri 12:00 PM',w:'Day 5’s order locks for the call sheet'}],rec:'A',creative:1,
+ opts:[{L:'A',t:'Shoot the farm stand first on Day 5',kind:'struct',rows:[['sch','Day 5','Sc 5, 11 by 12:30 PM, then sc 12 · wrap 6:15 PM ✓'],['ppl','People','Luz wraps 12:30 PM ✓ · Walt’s call 9:30 → 11:30 AM'],['story','Sc 11','Morning light · must land ✓ “They sell out”'],['bud','Money','$0']],ess:'Meets every Essential',
+   ck:[['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Sc 12 first, 7:00 AM','sc 5, 11 first'],['k','Cast','CAST','Max Reyes · Director','Walt’s call 9:30 AM','11:30 AM'],['k','Locations','LOCATIONS','Arsh','Village permit 8:00 AM – 4:00 PM','fits']],none:['Camera','Travel','Budget','Paperwork & NYU','Needs']},
+  {L:'B',t:'Recast Marisol with Ana Ruiz (her Plan B)',kind:'pb',gone:'Closed Wed 12:00 PM · Ana Ruiz’s hold ended',rows:[['ppl','People','Ana Ruiz is no longer holding the days']],ess:'',ck:[],none:[]},
+  {L:'C',t:'Thin the crowd and trim sc 11 to fit before 1:00 PM',kind:'asked',kd:'Thin the crowd · 6 → 4 customers · cut lines 9–12',rows:[['story','Sc 11','Must land ✓ “They sell out” · lines 9–12 go'],['sch','Day 5','Sc 11 −35 min · Luz wraps 12:50 PM'],['bud','Money','−$60 · two fewer meals']],ess:'Meets every Essential',
+   ck:[['a','Story','STORY','Max Reyes · Director','Sc 11 as written','lines 9–12 cut · Max’s call'],['k','Cast','CAST','Arsh','6 customers','4 customers'],['k','Budget','PRODUCTION','Arsh','—','−$60']],none:['Camera','Locations','Travel','Paperwork & NYU']}],
+ money:[['d','Cast · Supporting Cast','Marisol · Luz Cardenas · deferred',0,'marisol','Flex'],['r','Transportation Department · Personnel Vehicles','Rideshares · Luz Cardenas',72,'marisol','Flex','Paid from Transportation to serve Marisol']],acct:[['Cast · Supporting Cast','Protect']]},
+{id:'z4',t:'The shot list for Days 3–5 is four days late',k:'knot',els:[],ask:['Max Reyes','Priya Kaur'],by:'Today · 6:00 PM',h:3.5,lead:120,dx:0.75,ev:4.5,evl:'Sun · Day 3',lanes:['sch','due','ppl'],prot:{el:['days'],sc:[3,10]},
+ kids:['Lighting Plan for Day 3 can’t start','Send to Equipment is waiting','Sequencer Days 3–5 have no order','NYU drop-in gear form due Thu'],
+ nothing:'Four things stay stuck behind it, and the NYU drop-in gear form misses Thursday.',
+ ex:[{o:'A',x:0.75,t:'Today 6:00 PM',w:'tonight’s message to Max and Priya'}],rec:'A',
+ opts:[{L:'A',t:'Ask for Day 3 tonight, Days 4–5 by Fri 9:00 AM',kind:'plain',rows:[['sch','Sequencer','Day 3 ordered Thu · Days 4–5 Fri'],['due','NYU','Drop-in gear form made Thu with Day 3 + the Lighting Plan'],['ppl','People','Max and Priya, two deadlines']],ess:'',
+   ck:[['a','Schedule & shots','CAMERA','Priya Kaur · DP','Days 3–5 no shots','Day 3 by Thu'],['a','Paperwork & NYU','PRODUCTION','Arsh','Drop-in gear form Thu','Day 3 only, the rest as an add-on']],none:['Cast','Locations','Budget','Travel']},
+  {L:'B',t:'Sequence Days 3–5 from the Board’s scene order now, adjust later',kind:'plain',rows:[['sch','Sequencer','Placeholder order by Thu'],['due','NYU','Gear form on time, from the scene breakdown'],['ppl','People','Re-check with Priya when the list lands']],ess:'',
+   ck:[['a','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','No order','placeholder order']],none:['Cast','Locations','Budget','Travel']}],
+ money:[]},
+{id:'z5',t:'A Seed&Spark backer update would post a clip',k:'knot',els:['prem'],by:'Mon, Apr 5',h:620,lead:400,dx:8,ev:8,evl:'',lanes:['due','story'],prot:{el:['prem']},
+ nothing:'The update goes out with the rough clip on the 5th.',ex:[],rec:'A',note:'Posting the clip isn’t offered: it breaks an Essential of Premiere status (nothing online before the festival run).',
+ opts:[{L:'A',t:'Send stills only',kind:'plain',rows:[['due','Festivals','Premiere status kept'],['ppl','Backers','Three stills and a note']],ess:'Meets every Essential',ck:[],none:['Every area']},
+  {L:'B',t:'A private, password-protected clip',kind:'plain',rows:[['due','Festivals','Premiere status kept if it stays private'],['ppl','Backers','Link with a password']],ess:'Meets every Essential',ck:[],none:['Every area']}],money:[]},
+{id:'z0',t:'Sc 4: cut it to free Day 3',k:'knot',els:['walt'],by:'Sat, Mar 13 · 6:00 PM',h:75.5,lead:96,dx:3.75,ev:4.5,evl:'Sun · Day 3',lanes:['story','sch'],prot:{el:['walt'],sc:[4,3]},creative:1,
+ nothing:'Day 3 stays at 11 hr 50 min.',ex:[],rec:'A',
+ opts:[{L:'A',t:'Cut sc 4, its beat folds into sc 3',kind:'asked',kd:'Cut the scene · the suggestion on sc 4',rows:[['story','Sc 4','Weight 1 · must land “Walt is still working the harvest” moves to sc 3'],['sch','Day 3','−50 min']],ess:'Meets every Essential',ck:[],none:[]},
+  {L:'B',t:'Keep sc 4 as one wide',kind:'asked',kd:'Fewer setups',rows:[['sch','Day 3','−25 min']],ess:'Meets every Essential',ck:[],none:[]}],money:[]}];
+const ZQ=[{t:'Return the pop-up tent to Bowery Grip & Electric',f:'Sat, Mar 13 by 10:00 AM',o:'Sam Cole'},{t:'Day 1 lunch order for 24',f:'Warwick Valley Kitchen, by Thu noon',o:'Mo Diallo'},{t:'Car 2 on Day 1 is one seat over',f:'Move Leo Marsh to the van',o:'Arsh'},{t:'Pick up the village filming permit for Day 5',f:'Village office, Fri by 4:00 PM',o:''}];
+const ZCI=[['Has anyone been promised a credit, a meal or a ride you haven’t logged?'],['Has Max or Priya changed their mind on something the shot list doesn’t show yet?']];
+const COVER=[['Gives first',[['Haze machine · Day 4','Electric Department · Equipment Rentals','haze',45],['Four farm stand customers, not six','Cast · Extras','bg',60],['Walt’s pickup parked, engine running','Transportation Department · Picture Cars','pickup',120]]],
+ ['Structure',[['Pick up the primes with the camera package, one trip','Transportation Department · Personnel Vehicles','',40],['Share Day 2’s van run with Gus’s SUV','Transportation Department · Self-Drive Rentals','',75]]],
+ ['Flex',[['June’s cardigan: one copy, not two','Wardrobe Department · Purchases','cardigan',45],['Cargo van: half day on Day 5','Transportation Department · Self-Drive Rentals','van',75]]],
+ ['Contingency',[['From contingency, above its floor','Contingency','',0]]]];
+const NEVER=[['Hollow Creek Orchard · site fee','Location Department · Site Rentals','orchard',400],['The orchard ledger · prop purchase','Property Department · Purchases','ledger',60]];
+const WAKE=[['In 2 hours','4:30 PM today',2],['Tomorrow morning','Thu, Mar 11 · 9:00 AM',18.5],['After Day 1','Sat, Mar 13 · 8:00 AM',65.5],['Next week','Mon, Mar 15 · 9:00 AM',114.5]];
+const RK0=[{n:'Rain day · exteriors',ch:'Possible',lo:0,b:120,hi:250,m:'',plan:'Rain on Day 2'},{n:'Lighting package · extra day',ch:'Unlikely',lo:0,b:0,hi:330,m:'Return Day 5 night'},{n:'Production sound · re-record',ch:'Likely',lo:150,b:300,hi:450,m:'Omar’s kit, two lav backups'},{n:'Farm stand parking',ch:'Possible',lo:0,b:20,hi:60,m:'Ask the owner for the side lot'}];
+
+/* ---------- state ---------- */
+const ZS={dec:{z0:{L:'A',at:'Wed, Mar 10 · 11:20 AM'}},snz:{},sz:null,adding:false,sel:{},pos:{z1:{v:'',n:'',ent:true},z2:{v:'',n:'',ent:true},z3:{v:'',n:'',ent:true},z0:{v:'A',n:'Walt’s sorting lives in sc 3’s opening anyway.',ent:true}},cov:{},rsn:{},sent:{},
+ p:{d:null,s:null,l:null},ptab:{d:'decide',s:'decide',l:'decide'},cv:{},full:{},rk:RK0.map(r=>Object.assign({},r)),plans:[{n:'Rain on Day 2',from:'Saved Mon, Mar 8',edits:['Swap Day 2 and Day 4 (barn ↔ farmhouse)','Move the Day 2 Crew Meet to 6:30 AM','Hold the pop-up tent one more day'],risk:'Rain day · exteriors',used:0}],po:null,
+ log:[
+ {id:'g1',dt:'Wed, Mar 10 · 11:20 AM',t:'Sc 4: cut it to free Day 3',ch:'A · Cut sc 4, its beat folds into sc 3',own:'joint',who:'Arsh · Max Reyes',src:'Check with Max · from Walt',why:'Max’s pick, followed. Frees 50 min on Day 3.',pos:[['Max Reyes','A · “Walt’s sorting lives in sc 3’s opening anyway.”'],['Arsh','A']],rel:{el:[['walt','Protect',5]],sc:[[4,1],[3,4]]},did:'z0'},
+ {id:'g2',dt:'Tue, Mar 9 · 6:05 PM',t:'Haze machine on Day 4',ch:'Kept for now · decide with the primes',own:'you',who:'Arsh',src:'You decide · Haze machine has no Check with',why:'It’s the first thing to give if the primes need covering.',rel:{el:[['haze','Gives first',2]],sc:[[6,3]]}},
+ {id:'g3',dt:'Mon, Mar 8 · 4:40 PM',t:'June’s cardigan: two copies',ch:'Two copies · $45',own:'joint',ov:1,who:'Arsh · Max Reyes',src:'Check with Max · from June',why:'Override: Wren can only source one copy in the right green before Day 1; the second is a near match for the porch scene.',pos:[['Max Reyes','“Two identical copies, the apple-press stain needs a clean spare.”'],['Arsh','One exact copy + one near match, with the reason above']],rel:{el:[['cardigan','Flex',4],['june','Protect',5]],sc:[[14,5]]}},
+ {id:'g4',dt:'Sun, Mar 7 · 9:15 AM',t:'Hollow Creek Orchard has no Plan B',ch:'Accepted without one',own:'you',who:'Arsh',src:'You decide · no Check with',why:'The owner is locked and no other orchard is within an hour.',rel:{el:[['orchard','Protect',5]],sc:[]}},
+ {id:'g5',dt:'Wed, Mar 3 · 2:00 PM',t:'Composer start date',ch:'Snoozed to Mon, Mar 15',own:'you',who:'Arsh',src:'You decide',why:'Decide once the first assembly date is set.',snz:1,rel:{el:[],sc:[]}},
+ {id:'g6',dt:'Fri, Feb 26 · 3:00 PM',t:'Scene weights scored, sc 1–14',ch:'Scored together',own:'joint',who:'Arsh · Max Reyes',src:'Check with Max · scenes are scored together',why:'Script locked and broken down.',rel:{el:[],sc:[]},relN:'Relied on by 4 decisions since'}],
+ lf:'All',lq:'',ci:[],qn:0,uid:0};
+ZD.forEach(d=>{ZS.sel[d.id]=ZS.dec[d.id]?ZS.dec[d.id].L:d.rec});
+const D=id=>ZD.find(d=>d.id===id);
+const own=d=>d.els&&d.els.length?ownerOf(d.els):{k:'you'};
+const optOf=(d,L)=>d.opts.find(o=>o.L===L);
+const OPEN=()=>ZD.filter(d=>!ZS.dec[d.id]&&!ZS.snz[d.id]);
+const band=h=>h<12?'Today':h<48?'Next 48 hours':h<168?'This week':'Later';
+const cdn=d=>d.h<12?`<span class="zcd now">${d.by}</span>`:d.h<48?`<span class="zcd">by ${d.by.replace(' · ',', ')}</span>`:`<span class="zcd">${Math.round(d.h/24)} days</span>`;
+const kname=k=>k==='knot'?'Trade-off':k==='gate'?'Hard stop':'Quick fix';
+const tk=k=>`<span class="ztk ${k}">${kname(k)}</span>`;
+const rankKey=d=>{const p=d.prot||{};const fp=(p.el||[]).some(id=>['Fixed','Protect'].includes(E[id]?.tier));const st=(p.sc||[]).reduce((a,n)=>a+SC[n].w,0)+(p.el||[]).reduce((a,id)=>a+(E[id]?.imp||0),0);return [d.k==='gate'?0:1,fp?0:1,d.h,-st]};
+const cmp=(a,b)=>{const x=rankKey(a),y=rankKey(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
+const elChip=id=>{const e=E[id];if(!e)return '';return `<button class="zel" data-ref="${id}" title="Open its Reference">${tico(e.tier)}${esc(e.n)}${e.imp?`<span class="im">${IMP[e.imp]}</span>`:''}</button>`};
+const scChip=n=>`<span class="zsc">Sc ${n} ${pips(SC[n].w)}</span>`;
+const covT=d=>{const c=ZS.cov[d.id]||{};return COVER.flatMap(([g,L],gi)=>L.map((x,i)=>c[gi+'-'+i]?(x[3]||contFree()):0)).reduce((a,b)=>a+b,0)};
+/* reserves */
+const contTot=925,contFloor=400;
+const contHeld=()=>ZS.rk.filter(r=>r.ch==='Possible').reduce((a,r)=>a+r.hi,0);
+const contFree=()=>Math.max(0,contTot-contFloor-contHeld());
+const SLK=()=>{const a=ZS.dec.z1;const d2=a?(a.L==='A'?95:a.L==='B'?40:95):-70,d1=a&&a.L==='A'?20:70;const d5=ZS.dec.z3?45:20;return [['Day 1',d1],['Day 2',d2],['Day 3',ZS.dec.z0?60:10],['Day 4',150],['Day 5',d5]]};
+const hm=m=>{const s=m<0?'−':'';m=Math.abs(m);return s+(m>=60?Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':''):m+' min')};
+const BKS=()=>Object.entries(E).filter(([k,e])=>e.tier==='Protect'||e.ess>0).map(([k,e])=>[k,e.pb&&e.pb[0]==='none'?'ac':e.pb&&e.pb[0]?'c':'g']);
+
+$$('[data-zo]').forEach(e=>e.innerHTML=OWN[e.dataset.zo]);
+/* ---------- side nav ---------- */
+const SIDE=[['Producer Hat'],['The Squeeze','squeeze','#decide'],["Producer's Brief",'brief','https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF'],['Decision log','log','#log'],['Reports'],['The Squeeze report','print','#print'],['Decision Brief','dbrief','#dbrief']];
+$$('.side[data-zside]').forEach(s=>{s.innerHTML=SIDE.map(([t,k,h])=>k?`<a href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''} class="${s.dataset.zside===k?'on':''}">${t}${k==='squeeze'?`<span class="n" data-znew>2 new</span>`:''}</a>`:`<h4>${t}</h4>`).join('')});
+const updCount=()=>{const n=OPEN().filter(d=>d.h<168).length;$$('.ct[data-zlive]').forEach(c=>c.textContent=n)};
+
+/* ---------- reserves ---------- */
+const drawRsv=()=>{const held=contHeld(),free=contFree(),S=SLK(),bks=BKS(),gap=bks.filter(b=>b[1]==='g').length,cov=bks.filter(b=>b[1]==='c').length,acc=bks.filter(b=>b[1]==='ac').length;
+$('#zrsv').innerHTML=`<div class="zrv${free?'':' a'}"><div class="zrvh"><span class="ln L-bud">Contingency</span><b>${free?'$'+free+' free':'At its floor'}</b></div><div class="zrvb"><i style="width:${free/contTot*100}%;background:var(--bud)"></i><i class="held" style="width:${held/contTot*100}%"></i><i style="width:${contFloor/contTot*100}%;background:#111"></i></div><div class="zrvx"><span>$${contTot} total</span><span>$${held} held for Possible risks · $${contFloor} floor</span></div></div>
+<div class="zrv${S.some(s=>s[1]<0)?' r':S.some(s=>s[1]<30)?' a':''}"><div class="zrvh"><span class="ln L-sch">Schedule slack</span><b>${S.some(s=>s[1]<0)?S.filter(s=>s[1]<0).map(s=>s[0]).join(', ')+' over 12 hr':'Every day fits'}</b></div><div class="zsl">${S.map(([d,m])=>`<div><div class="bar${m<0?' r':m<30?' a':''}"><i style="height:${m<0?0:Math.min(100,m/150*100)}%"></i></div><span class="v${m<0?' r':m<30?' a':''}">${m<0?'over '+hm(-m):hm(m)}</span><span>${d}</span></div>`).join('')}</div><div class="zrvx"><span>Time left before the 12-hour day</span></div></div>
+<div class="zrv${gap?' a':''}" data-go="gaps" role="button" tabindex="0"><div class="zrvh"><span class="ln L-story">Backup coverage</span><b>${gap?gap+' gap'+(gap>1?'s':''):'Covered'}</b></div><div class="zbc">${bks.map(([k,s])=>`<i class="${s}" title="${esc(E[k].n)} · ${s==='c'?'Plan B':s==='ac'?'none, accepted':'no Plan B'}"></i>`).join('')}</div><div class="zrvx"><span>${cov} with a Plan B · ${acc} accepted without</span><span class="zlnk">See the gaps ›</span></div></div>`;
+$('#zrsv [data-go]').onclick=()=>{location.hash='#status';setTimeout(()=>{$('#zgapd').open=true;$('#zgapd').scrollIntoView({block:'center'})},30)};
+$('#zrsv [data-go]').onkeydown=e=>{if(e.key==='Enter')e.target.click()}};
+
+/* ---------- horizon + cards ---------- */
+const DAYS=[['Wed 10',0],['Thu 11',0],['Fri 12 · D1',1],['Sat 13 · D2',1],['Sun 14 · D3',1],['Mon 15 · D4',1],['Tue 16 · D5',1]];
+const X=x=>Math.min(x,7)/7*100;
+const hzRow=d=>{const x=X(d.dx),ev=X(d.ev),n=X(NOW),o=own(d);return `<button class="zhz-r${isOpen('d',d.id)?' sel':''}" data-zopen="${d.id}"><span class="zhz-n">${OWN[o.k]}${esc(d.t)}</span><span class="zhz-g"><span class="cols">${DAYS.map(([,s])=>`<i class="${s?'sd':''}"></i>`).join('')}</span><span class="zhz-now" style="left:${n}%"></span><span class="zfuse${d.k==='gate'?' gate':''}" style="left:${n}%;width:${Math.max(0,x-n)}%"></span>${ev>x?`<span class="ztail" style="left:${x+1}%;width:${ev-x-1}%"><b></b></span><span class="zhz-lab" style="${ev>78?`right:${100-ev+1.6}%`:`left:${ev+1}%`}">${d.evl}</span>`:''}${(d.ex||[]).map(e=>`<span class="zxt" style="left:${X(e.x)}%" title="${e.o} ${e.gone?'closed':'closes'} ${e.t} · ${e.w}"><span class="zxo${e.gone?' gone':''}">${e.o}</span></span>`).join('')}</span></button>`};
+const isOpen=(s,id)=>{const p=ZS.p[s];return !!(p&&p.length&&p[0].k==='dec'&&p[0].id===id)};
+const ownChip=d=>{const o=own(d);return `<span class="zow">${ownLine(o)}</span>${o.from?`<span class="zcw" title="From the Brief: ${esc(E[o.from].n)}">from ${esc(E[o.from].n)}</span>`:d.ask?`<span class="zcw">ask ${d.ask.map(first).join(' and ')}</span>`:''}`};
+const status=d=>{const o=own(d),p=ZS.pos[d.id];if(o.k!=='you'&&p&&!p.v){const sel=ZS.sel[d.id];if(!(o.k==='their'&&d.id==='z1'&&sel==='A'))return `<span class="zst">Waiting on ${first(o.p)}</span>`}return d.st?`<span class="zst">${d.st}</span>`:''};
+const snzForm=(d,ctx)=>`<div class="zsnz" data-zsnz="${d.id}" data-ctx="${ctx}"><b>Snooze until</b><div class="zwk">${WAKE.map(([a,b,h],i)=>`<label class="${h>=d.h?'off':''}"><input type="radio" name="zwk-${ctx}-${d.id}" value="${i}"${h>=d.h?' disabled':''}><span><b>${a}</b> ${b}</span></label>`).join('')}</div><input class="zfin zszw" type="text" placeholder="Why you’re waiting (required)" aria-label="Why you’re waiting"><div style="display:flex;gap:8px;margin-top:8px"><button class="b bk zsgo" disabled>Snooze</button><button class="b zscx">Cancel</button></div></div>`;
+const card=d=>{const o=own(d),r=optOf(d,d.rec);return `<div class="zdc ${d.k}${d.h<12?' today':''}${isOpen('d',d.id)?' sel':''}" data-zopen="${d.id}" role="button" tabindex="0"><div class="u"></div><div class="in"><div class="t">${tk(d.k)}<h3>${esc(d.t)}</h3>${status(d)}</div>
+<div class="zmeta">${ownChip(d)}<span>Decide ${cdn(d)}</span><button class="b zsnzb" data-zsz="${d.id}">Snooze</button></div>
+${d.lead?`<div class="zfb"><span><i style="width:${Math.min(100,d.h/d.lead*100)}%"></i></span>${d.h<48?Math.round(d.h)+' hr left':Math.round(d.h/24)+' days left'}</div>`:''}
+<div class="zprot"><b>Protects</b>${(d.prot.el||[]).map(elChip).join('')}${(d.prot.sc||[]).map(scChip).join('')}${d.rule?`<span class="ztk gate" style="margin-left:4px">${d.rule}</span>`:''}</div>
+<div class="zlns">${d.lanes.map(l=>`<span class="ln ${LN[l][1]}">${LN[l][0]}</span>`).join('')}</div>
+${d.ex&&d.ex.length?`<div class="zexl">${d.ex.map(e=>`<span class="zexc${e.gone?' gone':''}"><span class="zxo${e.gone?' gone':''}">${e.o}</span>${e.gone?'closed':'closes'} ${e.t}</span>`).join('')}</div>`:''}
+${d.kids?`<ul class="zkids">${d.kids.map(k=>`<li><span class="ztk">Quick fix</span>${k}</li>`).join('')}</ul>`:''}
+<div class="zrec"><span class="rl">Recommended</span><span>${d.rec} · ${esc(r.t)}</span></div>${ZS.sz===d.id?snzForm(d,'c'):''}</div></div>`};
+const drawDecide=()=>{const O=OPEN().sort(cmp),near=O.filter(d=>d.h<168),later=O.filter(d=>d.h>=168),snz=ZD.filter(d=>ZS.snz[d.id]),done=ZD.filter(d=>ZS.dec[d.id]&&d.id!=='z0');
+$('#zhz').innerHTML=`<div class="zhz-h"><span style="padding:6px 12px">Decide by → what it protects · <span class="zxo">A</span> an option closes</span><span class="zhz-d">${DAYS.map(([d,s])=>`<span class="${s?'sd':''}">${d}</span>`).join('')}</span></div>`+(near.length?near.slice().sort((a,b)=>a.h-b.h).map(hzRow).join(''):'<div class="zhz-r"><span class="zhz-n">Nothing open this week</span><span></span></div>');
+$('#zdlist').innerHTML=(ZS.adding?addForm():'')+['Today','Next 48 hours','This week'].map(b=>{const L=near.filter(d=>band(d.h)===b);return L.length?`<div class="zgrp">${b} <span class="c">${L.length}</span></div>`+L.map(card).join(''):''}).join('')+
+`<details class="zcol"><summary>Later <span class="c">${later.length}</span></summary>${later.map(card).join('')||'<p>Nothing later.</p>'}</details>
+<details class="zcol"${snz.length?' open':''}><summary>Snoozed <span class="c">${1+snz.length}</span></summary>${snz.map(d=>`<div class="zsnzi">${tk(d.k)}<b>${esc(d.t)}</b><span>until ${ZS.snz[d.id].w} · “${esc(ZS.snz[d.id].r)}”</span><button class="b zwake" data-id="${d.id}">Wake now</button></div>`).join('')}<div class="zsnzi"><span class="ztk">Quick fix</span><b>Composer start date</b><span>until Mon, Mar 15 · “decide once the first assembly date is set”</span></div></details>
+<details class="zcol"${done.length?' open':''}><summary>Decided today <span class="c">${done.length}</span></summary>${done.map(d=>`<div class="zsnzi"><span class="zdone">✓ ${esc(d.t)}</span><span>${ZS.dec[d.id].L} · ${esc(optOf(d,ZS.dec[d.id].L).t)}</span><button class="b" data-zopen="${d.id}">Open</button></div>`).join('')||'<p>None yet. <a href="#log" style="text-decoration:underline;font-weight:900">Decision log ›</a></p>'}</details>`;
+bindOpeners($('#s-decide'),'d');
+$$('#s-decide .zsnzb').forEach(b=>b.onclick=ev=>{ev.stopPropagation();ZS.sz=ZS.sz===b.dataset.zsz?null:b.dataset.zsz;drawDecide()});
+bindSnz($('#zdlist'));
+$$('#s-decide .zwake').forEach(b=>b.onclick=()=>{delete ZS.snz[b.dataset.id];all()});
+if(ZS.adding)bindAdd();updCount()};
+const bindOpeners=(root,s)=>{root.querySelectorAll('[data-zopen]').forEach(e=>{const go=ev=>{if(ev.target.closest('.zsnz,.zsnzb,[data-ref]'))return;openPanel(s,{k:'dec',id:e.dataset.zopen},true)};e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'&&ev.target===e)go(ev)}});
+root.querySelectorAll('.zlist [data-ref]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openPanel(s,{k:'el',id:b.dataset.ref},true)})};
+const bindSnz=root=>root.querySelectorAll('.zsnz').forEach(f=>{const go=f.querySelector('.zsgo'),chk=()=>{go.disabled=!(f.querySelector('input[type=radio]:checked')&&f.querySelector('.zszw').value.trim())};
+ f.oninput=chk;f.onchange=chk;f.onclick=ev=>ev.stopPropagation();
+ f.querySelector('.zscx').onclick=()=>{ZS.sz=null;ZS.psz=null;all()};
+ go.onclick=()=>{const d=D(f.dataset.zsnz),w=WAKE[+f.querySelector('input[type=radio]:checked').value],r=f.querySelector('.zszw').value.trim();ZS.snz[d.id]={w:w[1],r};ZS.sz=null;ZS.psz=null;logIt(d,'Snoozed until '+w[1],r,{snz:1});['d','s','l'].forEach(s=>{const p=ZS.p[s];if(p&&p.length&&p[0].id===d.id)ZS.p[s]=null});all()}});
+
+/* quick fixes · room · check-in */
+const drawQ=()=>{$('#zquick').innerHTML=ZQ.map((q,i)=>`<div class="zqk${q.d?' done':''}${q.o?'':' noown'}"><input type="checkbox" data-i="${i}"${q.d?' checked':''}${q.o?'':' disabled'} aria-label="Done: ${esc(q.t)}"><span><b>${esc(q.t)}</b> ${esc(q.f)}<span class="zqo">${q.o?`<span class="zdep">→ ${esc(q.o)}</span> <button class="zlnk" data-ch="${i}">change</button>`:`<span class="znoo">No owner</span> <select data-i="${i}" aria-label="Assign an owner"><option value="">Assign…</option>${PPL.map(p=>`<option>${p}</option>`).join('')}</select>`}</span></span></div>`).join('');
+$$('#zquick input').forEach(c=>c.onchange=()=>{ZQ[+c.dataset.i].d=c.checked;drawQ()});
+$$('#zquick select').forEach(s=>s.onchange=()=>{if(s.value){ZQ[+s.dataset.i].o=s.value;drawQ()}});
+$$('#zquick [data-ch]').forEach(a=>a.onclick=()=>{const q=ZQ[+a.dataset.ch];q.o='';q.d=false;drawQ()});
+const left=ZQ.filter(q=>!q.d&&q.o).length,un=ZQ.filter(q=>!q.o).length;$('#zdoall').textContent=left?'Do all '+left:'Done';$('#zdoall').disabled=!left;
+$('#zqnote').innerHTML=un?`<b>${un} need${un>1?'':'s'} an owner</b> before ${un>1?'they':'it'} can be ticked.`:''};
+$('#zdoall').onclick=()=>{ZQ.forEach(q=>{if(q.o)q.d=true});drawQ()};
+const drawRoom=()=>{const a=ZS.dec.z1&&ZS.dec.z1.L==='A';$('#zroom').innerHTML=`<div class="zrm"><b>${a?'Day 1 still has 20 min before 12 hours.':'Day 1 runs 1 hr 10 min under 12 hours.'}</b><div class="to">${a?'Used by sc 13 at dusk ✓':`The Brief would spend it on → <button class="zel" data-zopen="z1">Sc 13 ${pips(4)} Major</button>`}</div></div>
+<div class="zrm"><b>Wardrobe purchases $38 under its Allow.</b><div class="to">→ <button class="zel" data-ref="cardigan">${tico('Flex')}June’s cardigan <span class="im">Major</span></button> a second exact copy</div></div>`;
+$$('#zroom [data-zopen]').forEach(b=>b.onclick=()=>openPanel('d',{k:'dec',id:'z1'},true));$$('#zroom [data-ref]').forEach(b=>b.onclick=()=>openPanel('d',{k:'el',id:b.dataset.ref},true))};
+const drawCI=()=>{$('#zcheck').innerHTML=ZCI.map((c,i)=>ZS.ci[i]?`<div class="zci"><b>${c[0]}</b><div style="margin-top:4px;font-weight:900">${ZS.ci[i]==='y'?'Yes → added as a quick fix, no owner yet':'No · asked again next week'}</div></div>`:`<div class="zci"><b>${c[0]}</b><div class="yn"><button class="b" data-i="${i}" data-a="n">No</button><button class="b" data-i="${i}" data-a="y">Yes</button></div></div>`).join('');
+$$('#zcheck button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;ZS.ci[i]=b.dataset.a;if(b.dataset.a==='y')ZQ.push({t:i?'Shot list changes Max or Priya mentioned':'A promise to log',f:'From the check-in · add the detail',o:''});drawCI();drawQ()})};
+
+/* + Add a decision: elements it touches → who to check with */
+const ADDAY=[['Today',0],['Thu, Mar 11',1],['Fri, Mar 12',2],['Sat, Mar 13',3],['Sun, Mar 14',4],['Mon, Mar 15',5]];
+const ADDEL=['june','walt','marisol','ending','orchard','primes','van','cardigan','haze','prem'];
+let AD={els:[],ow:'auto'};
+const addOwner=()=>{if(AD.ow==='auto')return ownerOf(AD.els);if(AD.ow==='you')return {k:'you'};const [k,p]=AD.ow.split('|');return {k,p}};
+const addForm=()=>{const o=addOwner();return `<div class="zadd" id="zaddf"><div class="hh"><h3>Add a decision</h3><button class="b" id="zaddx">Cancel</button></div>
+<label class="f"><b>The call</b><input id="za-t" type="text" placeholder="e.g. Do we rent a second car for Day 2?"></label>
+<div class="fr"><label class="f"><b>Decide by</b><select id="za-d">${ADDAY.map(([t,i])=>`<option value="${i}">${t}</option>`).join('')}</select></label><label class="f"><b>Time</b><select id="za-h">${['9:00 AM','12:00 PM','3:00 PM','6:00 PM','9:00 PM'].map((t,i)=>`<option value="${[9,12,15,18,21][i]}"${i===3?' selected':''}>${t}</option>`).join('')}</select></label></div>
+<div class="f"><b>What it touches in the Brief</b><div class="els">${ADDEL.map(id=>`<label class="${AD.els.includes(id)?'on':''}"><input type="checkbox" value="${id}"${AD.els.includes(id)?' checked':''}>${esc(E[id].n)}</label>`).join('')}</div></div>
+<div class="ownp"><span class="zow">${ownLine(o)}</span>${AD.ow==='auto'&&o.from?`<span class="zcw">from ${esc(E[o.from].n)}</span>`:''}<select id="za-o" aria-label="Who decides" style="margin-left:auto;width:auto"><option value="auto"${AD.ow==='auto'?' selected':''}>From the Brief</option><option value="you"${AD.ow==='you'?' selected':''}>You decide</option>${PPL.filter(p=>p!=='Arsh').map(p=>`<option value="joint|${p}"${AD.ow==='joint|'+p?' selected':''}>Check with ${p}</option>`).join('')}${['Max Reyes','Priya Kaur'].map(p=>`<option value="their|${p}"${AD.ow==='their|'+p?' selected':''}>${p} decides</option>`).join('')}</select></div>
+<div class="f"><b>Where it hits</b><div class="lnp">${Object.entries(LN).map(([k,[n,c]])=>`<label><input type="checkbox" value="${k}"><span class="ln ${c}">${n}</span></label>`).join('')}</div></div>
+<div class="f"><b>Options</b><div class="ops" id="za-ops"><input type="text" placeholder="A ·" aria-label="Option A"><input type="text" placeholder="B ·" aria-label="Option B"></div><button class="b" id="za-more" style="margin-top:6px;align-self:flex-start">+ Option</button></div>
+<button class="b bk" id="za-go" disabled>Add to The Squeeze</button></div>`};
+const bindAdd=()=>{const f=$('#zaddf'),chk=()=>{$('#za-go').disabled=!($('#za-t').value.trim()&&[...$$('#za-ops input')].some(i=>i.value.trim()))};
+f.addEventListener('input',chk);
+$$('#zaddf .els input').forEach(i=>i.onchange=()=>{const keep=keepAdd();AD.els=[...$$('#zaddf .els input:checked')].map(x=>x.value);drawDecide();restoreAdd(keep)});
+$('#za-o').onchange=e=>{const keep=keepAdd();AD.ow=e.target.value;drawDecide();restoreAdd(keep)};
+$('#zaddx').onclick=()=>{ZS.adding=false;AD={els:[],ow:'auto'};drawDecide()};
+$('#za-more').onclick=()=>{const n=$$('#za-ops input').length;if(n<4)$('#za-ops').insertAdjacentHTML('beforeend',`<input type="text" placeholder="${'ABCD'[n]} ·" aria-label="Option ${'ABCD'[n]}">`);if(n+1>=4)$('#za-more').disabled=true};
+$('#za-go').onclick=()=>{const di=+$('#za-d').value,hr=+$('#za-h').value,h=Math.max(1,Math.round(di*24+hr-14.5)),ops=[...$$('#za-ops input')].map(i=>i.value.trim()).filter(Boolean),lanes=[...$$('#zaddf .lnp input:checked')].map(i=>i.value),o=addOwner();
+ const id='zu'+(++ZS.uid),by=(di===0?'Today':ADDAY[di][0])+' · '+$('#za-h').selectedOptions[0].text;
+ if(AD.ow!=='auto'&&o.k!=='you'){E['p'+id]={n:o.p+' (picked by you)',home:'',tier:'',cw:o.p,their:o.k==='their'?1:0,imp:0,st:''}}
+ const els=AD.ow==='auto'?AD.els.slice():AD.ow==='you'?[]:['p'+id];
+ ZD.push({id,t:$('#za-t').value.trim(),k:ops.length>1?'knot':'thread',els,by,h,lead:Math.max(h,24),dx:NOW+h/24,ev:Math.min(7,NOW+h/24+0.5),evl:'added by you',lanes:lanes.length?lanes:['due'],prot:{el:AD.els.slice(),sc:[]},nothing:'You added this one.',ex:[],rec:'A',user:1,
+  opts:ops.map((t,i)=>({L:'ABCD'[i],t,kind:'plain',rows:[],ess:'',ck:[],none:[]})),money:[]});
+ ZS.sel[id]='A';if(o.k!=='you')ZS.pos[id]={v:'',n:'',ent:true};ZS.adding=false;AD={els:[],ow:'auto'};drawDecide();updCount()}};
+const keepAdd=()=>({t:$('#za-t').value,d:$('#za-d').value,h:$('#za-h').value,l:[...$$('#zaddf .lnp input:checked')].map(i=>i.value),o:[...$$('#za-ops input')].map(i=>i.value)});
+const restoreAdd=k=>{$('#za-t').value=k.t;$('#za-d').value=k.d;$('#za-h').value=k.h;k.l.forEach(v=>{const i=$(`#zaddf .lnp input[value="${v}"]`);if(i)i.checked=true});k.o.forEach((v,i)=>{let el=$$('#za-ops input')[i];if(!el){$('#za-more').click();el=$$('#za-ops input')[i]}if(el)el.value=v});$('#za-go').disabled=!(k.t.trim()&&k.o.some(v=>v.trim()))};
+$('#zaddd').onclick=()=>{ZS.adding=!ZS.adding;drawDecide();if(ZS.adding)$('#za-t').focus()};
+
+/* ---------- the side panel (decisions, elements, status cells) ---------- */
+const PANE={d:'#s-decide',s:'#s-status',l:'#s-log'};
+const openPanel=(s,item,fresh)=>{const cur=ZS.p[s];if(fresh&&cur&&cur.length===1&&cur[0].k===item.k&&cur[0].id===item.id){ZS.p[s]=null}else if(fresh){ZS.p[s]=[item];ZS.ptab[s]='decide'}else{ZS.p[s]=[...(cur||[]),item]}ZS.psz=null;drawPanel(s);refreshSel(s);
+ const pan=$(`${PANE[s]} .zpan`);if(ZS.p[s]){pan.scrollTop=0;if(innerWidth<=700)scrollTo(0,0)}};
+const closePanel=s=>{ZS.p[s]=null;drawPanel(s);refreshSel(s)};
+const refreshSel=s=>{if(s==='d'){$$('#s-decide [data-zopen]').forEach(e=>e.classList.toggle('sel',isOpen('d',e.dataset.zopen)&&!e.matches('button.b,.zel')))}if(s==='s')$$('#zrg .zcell').forEach(c=>{const p=ZS.p.s;c.classList.toggle('sel',!!(p&&p[0].k==='cell'&&p[0].id===c.dataset.cell))});if(s==='l')$$('#zloglist .zle').forEach(e=>{const p=ZS.p.l;e.classList.toggle('sel',!!(p&&p[0].k==='dec'&&p[0].id===e.dataset.did))})};
+const backLbl={d:'‹ The Squeeze',s:'‹ Status',l:'‹ Decision log'};
+const drawPanel=s=>{const root=$(PANE[s]),split=root.querySelector('.zsplit'),body=root.querySelector('.zbody'),pan=root.querySelector('.zpan'),st=ZS.p[s];
+split.classList.toggle('po',!!st);body.classList.toggle('po',!!st);if(!st){pan.innerHTML='';return}
+const it=st[st.length-1],back=st.length>1?`<button class="zback" data-zback="1">‹ Back to ${st[st.length-2].k==='dec'?'the decision':st[st.length-2].k==='cell'?esc(cellTitle(st[st.length-2].id)):'the element'}</button>`:'';
+pan.innerHTML=back+(it.k==='dec'?decPanel(s,D(it.id)):it.k==='el'?elPanel(it.id):cellPanel(it.id));
+pan.querySelector('[data-zback]')?.addEventListener('click',()=>{ZS.p[s].pop();drawPanel(s)});
+pan.querySelector('.zph .x').onclick=()=>closePanel(s);
+pan.querySelector('.zbk').onclick=()=>closePanel(s);
+pan.querySelectorAll('[data-ref]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openPanel(s,{k:'el',id:b.dataset.ref})});
+pan.querySelectorAll('[data-zdec]').forEach(b=>b.onclick=()=>openPanel(s,{k:'dec',id:b.dataset.zdec}));
+if(it.k==='dec')bindDec(s,pan,D(it.id));
+if(it.k==='el')pan.querySelectorAll('[data-full]').forEach(b=>b.onclick=()=>{ZS.full[b.dataset.full]=!ZS.full[b.dataset.full];drawPanel(s)})};
+const head=(s,title,pre)=>`<div class="zph"><div style="flex:1"><button class="zbk">${backLbl[s]}</button>${pre||''}<h2>${title}</h2></div><button class="x" aria-label="Close">✕</button></div>`;
+
+const ownBlock=d=>{const o=own(d),p=ZS.pos[d.id],sel=ZS.sel[d.id],dn=ZS.dec[d.id],els=d.els.filter(id=>E[id]&&E[id].cw);
+ const src=o.k==='you'?(d.ask?`No element sets a Check with. Its departments say ask ${d.ask.join(' and ')}.`:d.els.length?'None of the elements it touches has a Check with.':'You added it with no Check with.'):`From the Brief: ${els.map(id=>`<b>${esc(E[id].n)}</b> (${E[id].their?'Their call':'Check with '+first(E[id].cw)})`).join(' · ')}`;
+ let h=`<div class="zwho"><div class="l1"><span class="zow">${ownLine(o)}</span></div><div class="src">${src}</div>`;
+ if(d.id==='z1')h+=`<div class="agr">A is a change Max agreed ahead (Feb 26), so you can settle A yourself. B or C needs his call.</div>`;
+ if(o.k!=='you'){const nm=first(o.p);
+  h+=`<div class="zpos"><b>${esc(o.p)}’s ${o.k==='their'?'call':'view'}</b>${d.creative&&o.p==='Max Reyes'&&o.k==='joint'?' <span class="zcw">Creative call · his pick is the default</span>':''}<div class="row"><select data-zpos="v" aria-label="${nm}’s pick"${dn?' disabled':''}><option value="">Not in yet</option>${d.opts.filter(x=>!x.gone).map(x=>`<option value="${x.L}"${p.v===x.L?' selected':''}>${x.L} · ${esc(x.t)}</option>`).join('')}</select><input type="text" data-zpos="n" placeholder="${nm}’s reason, in their words" value="${esc(p.n)}" aria-label="${nm}’s reason"${dn?' disabled':''}></div>
+  <label><input type="checkbox" data-zpos="ent"${p.ent?' checked':''}${dn?' disabled':''}> Entered by Arsh after talking${p.v?' · Wed, Mar 10, 2:30 PM':''}</label>
+  ${dn?'':`<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="b" data-zsend>${ZS.sent[d.id]?'Sent to '+nm+' · Wed 2:31 PM · Resend':'Send to '+nm}</button>${ZS.sent[d.id]?`<span class="znt" style="margin:0">Waiting on ${nm}</span>`:''}</div>`}</div>`}
+ return h+'</div>'};
+const optCard=(d,x)=>{const sel=ZS.sel[d.id]===x.L,dn=ZS.dec[d.id];const kt=x.kind==='agreed'?`<span class="zscg">Change the scene · agreed ahead</span>`:x.kind==='asked'?`<span class="zscs">Change the scene · not yet asked</span>`:x.kind==='struct'?`<span class="zstr">Structure</span>`:x.kind==='pb'?`<span class="zstr">Plan B</span>`:x.kind==='fbk'?`<span class="zfbl">Fallback · only if necessary</span>`:x.kind==='money'?`<span class="zstr" style="border-color:var(--bud);color:var(--bud)">Money</span>`:'';
+ return `<button class="zopt${sel?' on':''}${x.kind==='asked'?' sgd':''}${x.kind==='fbk'?' fbk':''}${x.gone?' gone':''}" data-zopt="${x.L}"${x.gone||dn?' disabled':''} aria-pressed="${sel}"><span class="kt">${kt}${d.rec===x.L?'<span class="rl">Recommended</span>':''}${ZS.pos[d.id]&&ZS.pos[d.id].v===x.L?`<span class="zcw">${first(own(d).p||'')}’s pick</span>`:''}</span><h3>${x.L} · ${esc(x.t)}</h3>${x.kd?`<div class="znt" style="margin:0 0 4px"><b>${esc(x.kd)}</b></div>`:''}${x.gone?`<div class="znt"><b>${x.gone}</b></div>`:`<ul>${x.rows.map(([l,a,t])=>`<li><span><span class="ln ${LN[l][1]}">${a}</span></span><span>${esc(t)}</span></li>`).join('')}</ul>${x.ess?`<div style="margin-top:6px">${/Misses/.test(x.ess)?`<span class="zessx">${esc(x.ess)}</span>`:`<span class="zess">✓ ${esc(x.ess)}</span>`}</div>`:''}`}</button>`};
+const needOf=d=>{const x=optOf(d,ZS.sel[d.id]);return x&&x.cover||0};
+const coverBlock=d=>{const need=needOf(d);if(!need)return '';const c=ZS.cov[d.id]||(ZS.cov[d.id]={'0-0':true}),got=covT(d),dn=ZS.dec[d.id];
+ return `<div class="zmon"><div class="zmon-h"><h3>Cover $${need}</h3><span>in Brief order · never Protect · never below the floor</span></div><div class="zmon-b">${COVER.map(([g,L],gi)=>`<div class="zcvh">${g==='Gives first'||g==='Flex'?tmark(g):g}</div>`+L.map((x,i)=>{const amt=x[3]||contFree();return `<label class="zcv"><input type="checkbox" data-zcv="${gi}-${i}"${c[gi+'-'+i]?' checked':''}${dn?' disabled':''}><span><b>${esc(x[0])}</b><small>${esc(x[1])}${x[2]&&E[x[2]]?` · <button class="zlnk" data-ref="${x[2]}" title="${esc(E[x[2]].n)}">Reference ›</button>`:''}</small></span><span class="amt">−$${amt}</span></label>`}).join('')).join('')}
+ <div class="zcvh">${tmark('Protect')} never offered</div>${NEVER.map(x=>`<div class="zcv lock"><span></span><span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span><span class="amt">held</span></div>`).join('')}
+ <div class="zmet"><span>$${Math.min(got,need)} of $${need}</span><span class="bar"><i style="width:${Math.min(100,got/need*100)}%"></i></span><span>${got>=need?'✓ Covered':'$'+(need-got)+' to go'}</span></div></div></div>`};
+const callBlock=d=>{const o=own(d),sel=ZS.sel[d.id],x=optOf(d,sel),p=ZS.pos[d.id],dn=ZS.dec[d.id];if(dn)return '';
+ let wait='',needR=false,lbl=`Decide ${sel} · ${x.t}`;
+ const agreed=d.id==='z1'&&sel==='A';
+ if(o.k==='their'&&!agreed){if(!p.v)wait=`Waiting on ${first(o.p)}’s call`;else if(p.v!==sel)wait=`It’s ${first(o.p)}’s call: pick ${p.v}`;else lbl=`Record ${first(o.p)}’s call · ${sel}`}
+ if(o.k==='joint'&&!p.v)wait=`Waiting on ${first(o.p)}’s view`;
+ if(o.k==='joint'&&p.v&&p.v!==sel&&d.creative&&o.p==='Max Reyes')needR=true;
+ if(needOf(d)>covT(d))wait=wait||`Cover $${needOf(d)-covT(d)} more first`;
+ const r=ZS.rsn[d.id]||'';if(needR&&!r.trim())wait=wait||'Give a reason to override';
+ return `<div class="zcall">${needR?`<label class="rsn"><b>Why you’re overriding ${first(o.p)}’s pick</b> (logged with both positions)<input class="zfin" type="text" data-zrsn value="${esc(r)}" placeholder="One line" aria-label="Override reason"></label>`:''}
+ <button class="b bk go" data-zgo${wait?' disabled':''}>${wait||esc(lbl)}</button>
+ <div style="display:flex;gap:8px;margin-top:8px"><button class="b" data-zpsz>Snooze</button></div>${ZS.psz===d.id?snzForm(d,'p'):''}</div>`};
+const fuseBlock=d=>`<div class="zfd"><h4>Decide ${d.h<12?'today':'by'}</h4><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">${cdn(d)}<span>${d.h<48?Math.round(d.h)+' hr left':Math.round(d.h/24)+' days left'}</span></div>${d.lead?`<div class="zfb"><span><i style="width:${Math.min(100,d.h/d.lead*100)}%"></i></span></div>`:''}${d.ex.length?`<div class="zexl">${d.ex.slice().sort((a,b)=>a.x-b.x).map(e=>`<span class="zexc${e.gone?' gone':''}"><span class="zxo${e.gone?' gone':''}">${e.o}</span>${e.gone?'Closed':'Closes'} ${e.t} · ${esc(e.w)}</span>`).join('')}</div>`:''}</div>`;
+const decPanel=(s,d)=>{const t=ZS.ptab[s],dn=ZS.dec[d.id],x=optOf(d,ZS.cv[d.id]||ZS.sel[d.id]),ckA=x.ck.filter(c=>c[0]!=='k').length;
+ const tabs=[['decide','Decide'],['checks','Checks',ckA?`<span class="zpn a">${ckA}</span>`:''],['money','Money'],['ref','Reference',`<span class="zpn">${(d.els.length||0)+(d.prot.sc||[]).length}</span>`]];
+ let b='';
+ if(t==='decide'){b=(dn?`<div class="zdsb"><span>✓ Decided · ${dn.L} · ${esc(optOf(d,dn.L).t)}</span><button class="b" data-zreo>Reopen</button></div>`:'')+fuseBlock(d)+(d.nothing&&!dn?`<div class="zfd"><h4>If nothing is decided</h4><div style="border-left:5px solid ${d.k==='gate'?'var(--red)':'var(--amb)'};padding:4px 10px">${esc(d.nothing)}</div></div>`:'')+ownBlock(d)+(d.kids?`<div class="zfd"><h4>It holds up</h4><ul class="zkids" style="border:0">${d.kids.map(k=>`<li><span class="ztk">Quick fix</span>${k}</li>`).join('')}</ul></div>`:'')+`<div class="zfd"><h4>Options</h4>${d.opts.map(o=>optCard(d,o)).join('')}${d.note?`<p class="znt"><b>${esc(d.note)}</b></p>`:''}</div>`+coverBlock(d)+callBlock(d)}
+ if(t==='checks'){const L=['A','B','C','D'].filter(l=>optOf(d,l)&&!optOf(d,l).gone),r=x.ck.filter(c=>c[0]==='r').length,a=x.ck.filter(c=>c[0]==='a').length,k=x.ck.filter(c=>c[0]==='k').length;
+  b=`<div class="zfd"><h4>What option ${x.L} changes, by department</h4><div style="display:flex;gap:6px;margin-bottom:10px">${L.map(l=>`<button class="b${l===x.L?' bk':''}" data-zcv="${l}">${l}</button>`).join('')}</div><div class="zsum">${r?`<span class="r">${r} blocked</span>`:''}<span class="a">${a} need${a===1?'s':''} attention</span><span>${k} change${k===1?'':'s'}, fine</span></div>${x.ck.slice().sort((p,q)=>'rak'.indexOf(p[0])-'rak'.indexOf(q[0])).map(([st,area,dep,who,bf,af])=>`<div class="zchk ${st}"><div class="h">${esc(area)} <span class="zdep">${dep}</span><span class="who">asks ${esc(who)}</span></div><div class="d"><span class="ba">${bf&&bf!=='—'?`<s>${esc(bf)}</s><span class="zar">→</span>`:''}<b>${esc(af)}</b></span></div></div>`).join('')}${x.none.length?`<div class="znoch"><b>Checked · no change:</b> ${x.none.join(' · ')}</div>`:''}</div>`}
+ if(t==='money'){b=d.money.length?`<div class="zfd"><h4>Budget lines it touches</h4>${d.money.map(([k,acct,n,amt,el,tier,how])=>`<div class="zml"><span class="ty"><span class="k${k==='d'?' d':''}">${k==='d'?'Direct cost':'Related cost'}</span><span class="acct">${esc(acct)}</span></span><span>${esc(n)}${how?`<br><small>${esc(how)}</small>`:''}</span><span class="amt">$${amt.toLocaleString()}</span><span class="ty">${el?`<button class="zel" data-ref="${el}">${esc(E[el].n)}</button>`:''}${tier?tmark(tier):''}</span></div>`).join('')}</div>${d.acct?`<div class="zfd"><h4>Account tiers · Cap Solver</h4>${d.acct.map(([a,t])=>`<div class="zml"><span class="acct">${esc(a)}</span><span>${tmark(t)}</span></div>`).join('')}</div>`:''}`:`<p>No money moves.</p>`}
+ if(t==='ref'){b=`<div class="zfd"><h4>Elements it touches</h4>${d.els.length?d.els.filter(id=>E[id]&&E[id].home).map(id=>{const e=E[id];return `<div class="zrel"><span class="nm">${esc(e.n)}</span><button class="b" data-ref="${id}">Reference ›</button><span class="sub">${tmark(e.tier)}${e.imp?`<span>${IMP[e.imp]}</span>`:''}<span class="zdep">${e.home}</span>${e.cw?`<span class="zcw">${e.their?first(e.cw)+' decides':'Check with '+first(e.cw)}</span>`:''}${e.ess?`<span class="zess">${e.ess} Essential${e.ess>1?'s':''}</span>`:''}${e.pb&&!e.pb[0]&&(e.tier==='Protect'||e.ess)?'<span class="zgap">No Plan B</span>':''}</span></div>`}).join(''):'<p>None.</p>'}</div>
+ ${(d.prot.sc||[]).length?`<div class="zfd"><h4>Scenes</h4>${d.prot.sc.map(n=>`<div class="zrel"><span class="nm">Sc ${n} · ${esc(SC[n].set)}</span><span>${pips(SC[n].w)} ${WT[SC[n].w]}</span><span class="sub">Must land: “${esc(SC[n].ml)}”</span></div>`).join('')}</div>`:''}
+ <div class="zfd"><h4>In Status</h4>${(STATUSOF[d.id]||[]).map(c=>`<div class="zrel"><span class="nm">${esc(cellTitle(c))}</span><button class="zlnk" data-zcell="${c}">Open ›</button></div>`).join('')||'<p>Not on the grid.</p>'}</div>`}
+ return head(s,esc(d.t),`<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">${tk(d.k)}${d.rule?`<span class="zcw">${d.rule}</span>`:''}</div>`)+`<div class="zptabs">${tabs.map(([k,n,c])=>`<button class="${t===k?'on':''}" data-zpt="${k}">${n}${c||''}</button>`).join('')}</div><div class="zpb">${b}</div>`};
+const bindDec=(s,pan,d)=>{pan.querySelectorAll('[data-zpt]').forEach(b=>b.onclick=()=>{ZS.ptab[s]=b.dataset.zpt;drawPanel(s)});
+ pan.querySelectorAll('[data-zopt]').forEach(b=>b.onclick=()=>{ZS.sel[d.id]=b.dataset.zopt;ZS.cv[d.id]=null;drawPanel(s);redrawLists()});
+ pan.querySelectorAll('[data-zcv]').forEach(b=>{if(b.tagName==='BUTTON')b.onclick=()=>{ZS.cv[d.id]=b.dataset.zcv;drawPanel(s)};else b.onchange=()=>{const c=ZS.cov[d.id]||(ZS.cov[d.id]={});c[b.dataset.zcv]=b.checked;drawPanel(s)}});
+ const p=ZS.pos[d.id];
+ pan.querySelectorAll('[data-zpos]').forEach(i=>{const k=i.dataset.zpos;if(k==='n')i.oninput=()=>{p.n=i.value};else i.onchange=()=>{p[k]=k==='ent'?i.checked:i.value;if(k==='v'&&i.value&&!ZS.dec[d.id]&&(d.creative||own(d).k==='their'))ZS.sel[d.id]=i.value;drawPanel(s);redrawLists()}});
+ pan.querySelector('[data-zsend]')?.addEventListener('click',()=>{ZS.sent[d.id]=1;drawPanel(s)});
+ const rs=pan.querySelector('[data-zrsn]');if(rs)rs.oninput=()=>{ZS.rsn[d.id]=rs.value;const g=pan.querySelector('[data-zgo]');const ok=rs.value.trim()&&covT(d)>=needOf(d);g.disabled=!ok;g.textContent=ok?`Decide ${ZS.sel[d.id]} · ${optOf(d,ZS.sel[d.id]).t}`:'Give a reason to override'};
+ pan.querySelector('[data-zgo]')?.addEventListener('click',()=>decide(d,s));
+ pan.querySelector('[data-zreo]')?.addEventListener('click',()=>reopen(d,s));
+ pan.querySelector('[data-zpsz]')?.addEventListener('click',()=>{ZS.psz=ZS.psz===d.id?null:d.id;drawPanel(s)});
+ bindSnz(pan);
+ pan.querySelectorAll('[data-zcell]').forEach(b=>b.onclick=()=>{if(s==='s')openPanel('s',{k:'cell',id:b.dataset.zcell});else{location.hash='#status';setTimeout(()=>openPanel('s',{k:'cell',id:b.dataset.zcell},true),30)}})};
+const logIt=(d,ch,why,extra)=>{const o=own(d);ZS.log.unshift(Object.assign({id:'n'+(++ZS.uid),dt:'Wed, Mar 10 · '+['2:34','2:41','2:47','3:02','3:18','3:40'][ZS.uid%6]+' PM',t:d.t,ch,own:o.k,who:o.k==='you'?'Arsh':'Arsh · '+o.p,src:o.k==='you'?'You decide':(o.k==='joint'?'Check with ':'Their call · ')+first(o.p)+(o.from?' · from '+E[o.from].n:''),why:why||'',rel:{el:(d.els||[]).filter(id=>E[id]&&E[id].home).map(id=>[id,E[id].tier,E[id].imp]),sc:(d.prot.sc||[]).map(n=>[n,SC[n].w])},did:d.id},extra||{}))};
+const decide=(d,s)=>{const L=ZS.sel[d.id],x=optOf(d,L),o=own(d),p=ZS.pos[d.id];const ov=o.k==='joint'&&p.v&&p.v!==L&&d.creative&&o.p==='Max Reyes';
+ const why=ov?'Override: '+ZS.rsn[d.id]:o.k!=='you'&&p.v===L?first(o.p)+'’s pick, followed.':d.id==='z1'&&L==='A'?'Agreed ahead with Max, Feb 26.':'Recommended: '+(d.rec===L?'yes':'no');
+ ZS.dec[d.id]={L,at:'Wed, Mar 10'};logIt(d,L+' · '+x.t,why,{ov:ov?1:0,pos:o.k!=='you'?[[o.p,(p.v||'—')+(p.n?' · “'+p.n+'”':'')+(p.ent?' (entered by Arsh)':'')],['Arsh',L]]:null});all()};
+const reopen=(d,s)=>{if(!ZS.dec[d.id])return;delete ZS.dec[d.id];logIt(d,'Reopened','');all()};
+
+/* element Reference (read only) */
+const elPanel=id=>{const e=E[id],sc=e.ref,full=ZS.full[id];let scr='';
+ if(sc&&SCRIPT[sc]){const lines=SCRIPT[sc].split('\n'),hit=i=>e.hl.some(w=>lines[i].includes(w));let out=[];
+  if(full)out=lines.map((l,i)=>[l,i]);else{const keep=new Set();lines.forEach((l,i)=>{if(hit(i))for(let j=i-2;j<=i+2;j++)if(j>=0&&j<lines.length)keep.add(j)});keep.add(0);let last=-1;[...keep].sort((a,b)=>a-b).forEach(i=>{if(last>=0&&i>last+1)out.push(['· · ·',-1]);out.push([lines[i],i]);last=i})}
+  scr=`<div class="zfd"><h4>Script · sc ${sc} ${pips(SC[sc].w)}</h4><div class="zscr">${out.map(([l,i])=>i<0?'<span class="gap2">· · ·</span>':i===0?`<span class="slg">${esc(l)}</span>`:e.hl.reduce((h,w)=>h.split(esc(w)).join(`<mark>${esc(w)}</mark>`),esc(l))).join('\n')}</div><button class="zlnk" data-full="${id}" style="margin-top:6px">${full?'Only where it’s mentioned':'Full scene'}</button></div>`}
+ return head('d',esc(e.n),`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">${tmark(e.tier)}${e.imp?`<span><b>${IMP[e.imp]}</b></span>`:''}<span class="zdep">${e.home}</span>${e.cw?`<span class="zcw">${e.their?first(e.cw)+' decides':'Check with '+first(e.cw)}</span>`:''}</div>`).replace('‹ The Squeeze',backLbl[curScr()])+`<div class="zptabs"><button class="on">Reference</button></div><div class="zpb">
+ <div class="zfd"><h4>Status</h4><b>${esc(e.st||'—')}</b></div>
+ <div class="zfd"><h4>Plan B</h4>${e.pb&&e.pb[0]?(e.pb[0]==='none'?`None, accepted · ${esc(e.pb[1])}`:esc(e.pb[1])):(e.tier==='Protect'||e.ess)?'<span class="zgap">No Plan B</span>':'—'}</div>
+ ${scr}
+ <div class="zfd"><h4>Files</h4>${(e.files||[]).length?e.files.map(f=>`<div class="zfile"><i></i>${esc(f)}</div>`).join(''):'<p class="znt" style="margin:0">None attached.</p>'}</div>
+ <a class="b" href="https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF" target="_blank" rel="noopener">Open in the Brief ›</a></div>`};
+const curScr=()=>{const h=(location.hash||'#decide').slice(1);return h==='status'?'s':h==='log'?'l':'d'};
+
+/* ---------- Status ---------- */
+const COLS=['Prep','Day 1 · Fri','Day 2 · Sat','Day 3 · Sun','Day 4 · Mon','Day 5 · Tue','Wrap'];
+const RG=()=>{const a=ZS.dec.z1,m=ZS.dec.z3,pr=ZS.dec.z2,sl=ZS.dec.z4;return [
+['Story',[sl?'ready':'risk:Shot list late:z4','ready',a?'ready':'risk:Sc 13 may move:z1','ready','ready',m?'ready':'risk:Sc 11 at risk:z3','na']],
+['Cast',['ready','ready','ready','ready','open:Walt has no Plan B:walt',m?'ready':'risk:Luz gone at 1 PM:z3','open:Releases to file']],
+['Crew',['ready','ready','ready','ready','open:2nd AC unconfirmed','ready','na']],
+['Locations',['ready','ready','ready','ready','ready','open:Village permit pickup','open:Condition walkthroughs']],
+['Paperwork & NYU',[sl?'ready':'risk:Gear form Thu:z4','ready','ready','ready','ready','ready','open:Returns form']],
+['Gear & Needs',[pr?'ready':'risk:Primes over the cap:z2','open:Lunch order','ready','ready','ready','ready','risk:Tent back Sat']],
+['Travel',['na','risk:Car 2 one seat over','ready','open:Plan drafted','open:Not started','open:Not started','na']],
+['Schedule & shots',[sl?'ready':'risk:Days 3–5 no order:z4','ready',a?'ready':'block:13 hr 10 min:z1','open:No Light IDs','ready','ready','na']],
+['Budget',[pr?'ready':'block:$640 over the cap:z2','na','na','na','na','na','open:Actuals']]]};
+const TOOL={'Story':'the Producer’s Brief','Cast':'Casting','Crew':'People','Locations':'Locations','Paperwork & NYU':'Clearances & Releases','Gear & Needs':'Production & Set Needs','Travel':'Call Sheets · Travel','Schedule & shots':'the Schedule and Sequencer','Budget':'Budget & Books'};
+const STATUSOF={z1:['7-2','0-2'],z2:['8-0','5-0'],z3:['1-5','0-5'],z4:['0-0','4-0','7-0'],z5:[],z0:[]};
+const CELLEL={'1-4':['walt'],'1-5':['marisol'],'5-0':['primes'],'0-2':['ending','june'],'7-2':['orchard'],'8-0':['cap'],'0-5':['marisol','june'],'5-6':[],'6-1':['van']};
+const cellTitle=c=>{const [r,i]=c.split('-').map(Number);return RG()[r][0]+' · '+COLS[i]};
+const drawRG=()=>{const G=RG();let h=`<div class="hh">Area</div>`+COLS.map((c,i)=>`<div class="hh${i>0&&i<6?' sd':''}">${c}</div>`).join('');
+G.forEach(([n,cs],r)=>{h+=`<div class="rh">${n}</div>`+cs.map((c,i)=>{const [s,t,l]=c.split(':');const sel=ZS.p.s&&ZS.p.s[0].k==='cell'&&ZS.p.s[0].id===r+'-'+i;return s==='na'?`<div class="zcell na"></div>`:`<div><button class="zcell ${s}${sel?' sel':''}" data-cell="${r}-${i}"><span class="s">${s==='ready'?'Ready':esc(t||'Open')}</span>${l&&D(l)?`<span class="dk">Decision ›</span>`:''}</button></div>`}).join('')});
+$('#zrg').innerHTML=h;$$('#zrg .zcell[data-cell]').forEach(c=>c.onclick=()=>openPanel('s',{k:'cell',id:c.dataset.cell},true))};
+const cellPanel=c=>{const [r,i]=c.split('-').map(Number),G=RG(),[s,t,l]=G[r][1][i].split(':'),d=l&&D(l),els=(CELLEL[c]||[]).concat(l&&E[l]?[l]:[]).filter((v,j,a)=>a.indexOf(v)===j);
+ const st={ready:'Ready',open:'Open',risk:'Needs attention',block:'Blocked'}[s];
+ return head('s',esc(cellTitle(c)),`<div style="margin-bottom:4px"><span class="${s==='block'?'zst r':s==='risk'?'zst':'zcw'}">${st}</span></div>`)+`<div class="zpb">
+ <div class="zfd"><h4>What’s here</h4>${s==='ready'?'<b>Everything in place</b>':`<b>${esc(t||'Open items')}</b>`}<div class="znt">In ${TOOL[G[r][0]]}</div></div>
+ ${d?`<div class="zfd"><h4>Decision</h4><div class="zrel"><span class="nm">${tk(d.k)} ${esc(d.t)}</span><button class="b" data-zdec="${d.id}">Open ›</button><span class="sub"><span class="zow">${ownLine(own(d))}</span>${ZS.dec[d.id]?'<b>✓ Decided</b>':`<span>Decide ${cdn(d)}</span>`}</span></div></div>`:''}
+ <div class="zfd"><h4>Elements here</h4>${els.length?els.map(id=>{const e=E[id];return `<div class="zrel"><span class="nm">${esc(e.n)}</span><button class="b" data-ref="${id}">Reference ›</button><span class="sub">${tmark(e.tier)}${e.imp?`<span>${IMP[e.imp]}</span>`:''}${e.pb&&!e.pb[0]&&(e.tier==='Protect'||e.ess)?'<span class="zgap">No Plan B</span>':''}</span></div>`}).join(''):'<p class="znt" style="margin:0">None.</p>'}</div></div>`};
+const HELD={Likely:'Base in the budget as an Allow',Possible:'High on the contingency log',Unlikely:'Watched · no money held'};
+const drawRisks=()=>{$('#zrkc').textContent=ZS.rk.length;$('#zrisks').innerHTML=ZS.rk.map((r,i)=>{const p=r.plan&&ZS.plans.find(x=>x.n===r.plan),hot=p&&r.ch==='Likely'&&!p.used;
+return `<tr class="${hot?'hot':''}"><td><b>${esc(r.n)}</b></td><td><select class="zchs${r.ch==='Likely'?' l':''}" data-i="${i}" aria-label="Chance">${['Unlikely','Possible','Likely'].map(c=>`<option${c===r.ch?' selected':''}>${c}</option>`).join('')}</select></td><td>$${r.lo}</td><td>$${r.b}</td><td>$${r.hi}</td><td><b>${HELD[r.ch]}</b></td><td>${p?`<button class="zlnk" data-plan="${esc(p.n)}">Ready plan · ${esc(p.n)} ›</button>${hot?`<br><button class="b bk" data-use="${esc(p.n)}" style="margin-top:4px">Use the plan</button>`:p.used?'<br><b>✓ Plan applied</b>':''}`:esc(r.m)}</td></tr>`}).join('');
+$$('#zrisks select').forEach(x=>x.onchange=()=>{ZS.rk[+x.dataset.i].ch=x.value;drawRisks();drawRsv()});
+$$('#zrisks [data-plan]').forEach(a=>a.onclick=()=>{$('#zplans').open=true;ZS.po=a.dataset.plan;drawPlans();$('#zplans').scrollIntoView({block:'center'})});
+$$('#zrisks [data-use]').forEach(b=>b.onclick=()=>{const p=ZS.plans.find(x=>x.n===b.dataset.use);p.used=1;ZS.log.unshift({id:'n'+(++ZS.uid),dt:'Wed, Mar 10 · 2:50 PM',t:'Rain day turned Likely',ch:'Ready plan applied · '+p.edits.length+' edits',own:'you',who:'Arsh',src:'You decide',why:'Plan saved Mon, Mar 8.',rel:{el:[],sc:[[7,5],[13,4]]}});drawRisks();drawPlans();drawLog()})};
+const drawPlans=()=>{$('#zplc').textContent=ZS.plans.length;$('#zplanl').innerHTML=ZS.plans.map(p=>`<div class="zpl${ZS.po===p.n?' op':''}"><button class="zplh" data-p="${esc(p.n)}"><b>${esc(p.n)}</b><span>${p.edits.length} edits · ${p.from} · for the risk “${esc(p.risk)}”</span>${p.used?'<span class="rl" style="margin-left:auto">Applied</span>':''}</button><ol class="zple">${p.edits.map(e=>`<li>${esc(e)}</li>`).join('')}</ol></div>`).join('');
+$$('#zplanl .zplh').forEach(h=>h.onclick=()=>{ZS.po=ZS.po===h.dataset.p?null:h.dataset.p;drawPlans()})};
+const drawGaps=()=>{const g=Object.entries(E).filter(([k,e])=>(e.tier==='Protect'||e.ess)&&e.pb&&!e.pb[0]);$('#zgapc').textContent=g.length;
+$('#zgaps').innerHTML=`<div class="zbox"><div class="zit" style="justify-content:space-between"><span><b>Checked again at each lock</b> · Script ✓ Feb 19 · Locations ✓ Mar 1 · Schedule ✓ Mar 8</span><a class="zlnk" href="https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF" target="_blank" rel="noopener">Brief · Gaps filter ›</a></div>${g.map(([k,e])=>`<div class="zit">${tmark(e.tier)}<b>${esc(e.n)}</b><span>${IMP[e.imp]||''}</span>${e.ess?`<span class="zess">${e.ess} Essential${e.ess>1?'s':''}</span>`:''}<span class="zgap">No Plan B</span><button class="b" data-ref="${k}" style="margin-left:auto">Reference ›</button></div>`).join('')}</div>`;
+$$('#zgaps [data-ref]').forEach(b=>b.onclick=()=>openPanel('s',{k:'el',id:b.dataset.ref},true))};
+
+/* ---------- Decision log ---------- */
+const FIL={All:()=>1,You:l=>l.own==='you',Joint:l=>l.own==='joint',Theirs:l=>l.own==='their',Overrides:l=>l.ov,Snoozed:l=>l.snz};
+const drawLog=()=>{const L=ZS.log.filter(FIL[ZS.lf]).filter(l=>!ZS.lq||(l.t+l.ch+l.why+l.who+l.src).toLowerCase().includes(ZS.lq)),cnt=f=>ZS.log.filter(f).length;
+$('#zlsum').innerHTML=[[cnt(l=>!l.snz&&!/Reopened/.test(l.ch)),'decided'],[cnt(l=>l.own!=='you'&&!l.snz),'joint or theirs'],[cnt(l=>l.ov),'override'+(cnt(l=>l.ov)===1?'':'s')],[cnt(l=>l.snz),'snoozed'],[cnt(l=>/Reopened/.test(l.ch)),'reopened']].map(([n,t])=>`<div class="zlsc"><b>${n}</b><span>${t}</span></div>`).join('');
+$('#zlchips').innerHTML=Object.keys(FIL).map(k=>`<button class="zchip${k===ZS.lf?' on':''}" data-f="${k}">${k==='You'?OWN.you:k==='Joint'?OWN.joint:k==='Theirs'?OWN.their:''}${k}</button>`).join('');
+$('#zlcount').textContent=ZS.log.length;
+const days=[...new Set(L.map(l=>l.dt.split(' · ')[0]))],lp=ZS.p.l;
+$('#zloglist').innerHTML=L.length?days.map(dy=>`<div class="zldy"><h3>${dy}${dy==='Wed, Mar 10'?' <span>today</span>':''}</h3>${L.filter(l=>l.dt.startsWith(dy)).map(l=>{const latest=l.did&&ZS.log.find(x=>x.did===l.did)===l;return `<div class="zle${l.op?' op':''}${l.ov?' ov':''}${lp&&lp[0].id===l.did&&latest?' sel':''}" data-id="${l.id}" data-did="${latest?l.did||'':''}"><span class="zldot">${OWN[l.own]}</span><button class="zleh" aria-expanded="${!!l.op}"><span class="ldt" style="font-weight:900;font-size:11.5px">${l.dt.split(' · ')[1]}</span><span class="zlmn"><b>${esc(l.t)}</b><span class="zlch">→ ${esc(l.ch)}</span></span><span class="zlwho">${esc(l.who)}</span><span class="zlbd">${l.ov?'<span class="zovr">Override</span>':''}${l.snz?'<span class="ztk">Snoozed</span>':''}${/Reopened/.test(l.ch)?'<span class="ztk">Reopened</span>':''}</span></button>
+${l.op?`<div style="border-top:1px solid var(--ln);padding:9px 12px 12px 94px;font-size:12.5px"><div><b>Who decided</b> ${esc(l.src)}</div><div style="margin-top:4px"><b>Why</b> ${esc(l.why||'—')}</div>${l.pos?`<div class="zlpos">${l.pos.map(([w,t])=>`<span><em>${esc(w)}</em>${esc(t)}</span>`).join('')}</div>`:''}${(l.rel.el.length||l.rel.sc.length)?`<div style="margin-top:6px"><b>Relied on, as it was then</b><div style="margin-top:3px">${l.rel.el.map(([id,t,im])=>`<button class="zel" data-ref="${id}">${tico(t)}${esc(E[id].n)}${im?`<span class="im">${IMP[im]}</span>`:''}</button>`).join('')}${l.rel.sc.map(([n,w])=>`<span class="zsc">Sc ${n} ${pips(w)}</span>`).join('')}</div></div>`:''}${l.relN?`<div style="margin-top:4px"><b>${esc(l.relN)}</b></div>`:''}${latest&&D(l.did)?`<button class="b" data-zdec="${l.did}" style="margin-top:8px">Open the decision ›</button>`:''}</div>`:''}</div>`}).join('')}</div>`).join(''):'<p class="znt">Nothing matches.</p>';
+$$('#zlchips button').forEach(b=>b.onclick=()=>{ZS.lf=b.dataset.f;drawLog()});
+$$('#zloglist .zleh').forEach(h=>h.onclick=()=>{const l=ZS.log.find(x=>x.id===h.parentNode.dataset.id);l.op=!l.op;drawLog()});
+$$('#zloglist [data-zdec]').forEach(b=>b.onclick=()=>openPanel('l',{k:'dec',id:b.dataset.zdec},true));
+$$('#zloglist [data-ref]').forEach(b=>b.onclick=()=>openPanel('l',{k:'el',id:b.dataset.ref},true))};
+$('#zlsearch').oninput=e=>{ZS.lq=e.target.value.toLowerCase().trim();drawLog()};
+
+/* ---------- draw all ---------- */
+const redrawLists=()=>{drawRsv();drawDecide();drawRoom();drawRG();drawLog();updCount()};
+const all=()=>{redrawLists();drawQ();drawCI();drawRisks();drawPlans();drawGaps();['d','s','l'].forEach(s=>{const st=ZS.p[s];if(st)st.forEach(it=>{if(it.k==='dec'&&!D(it.id))ZS.p[s]=null});drawPanel(s)})};
+window.ZSQ={ZS,ZD,E,all};
+addEventListener('keydown',e=>{if(e.key==='Escape'){const s=curScr();if(ZS.p[s])closePanel(s)}});
+addEventListener('hashchange',()=>setTimeout(all,0));
+all();
+})();
+</script>
+
 </body></html>
