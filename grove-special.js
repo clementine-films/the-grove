@@ -455,8 +455,10 @@
     const z=GroveNYUF&&GroveNYUF.zip?GroveNYUF.zip(files):null;if(!z)return;const a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=`${safe((H().doc.title||'Production').toUpperCase())}_Production Book_${today()}.zip`;document.body.appendChild(a);a.click();a.remove()}
 
   // ---------- Rules & Requirements › Schools (account level)
-  let chLv='a',chQ='',chOpen=new Set(),chVf=null;
-  function schools(el){ensure();if(!el)return;if(chVf===null){chVf={};const c=acct();if(c)c.doc('vf_school').get().then(d=>{chVf=(d.exists&&d.data().v)||{};schools(el)}).catch(()=>{})}
+  let chLv='a',chQ='',chOpen=new Set(),chVf=null,chVfOk=false,vfSt=null,vfP=null;
+  // the Verified tick, for other tools (The Squeeze): {at} when ticked, false when not, null while it isn't known yet
+  function nyuVerified(){if(chVfOk&&chVf)return chVf.nyu||false;if(vfSt)return vfSt.nyu||false;if(!vfP){const c=acct();if(!c)return null;vfP=c.doc('vf_school').get().then(d=>{vfSt=(d.exists&&d.data().v)||{};if(window.GroveHat&&GroveHat.vfIn)GroveHat.vfIn()}).catch(()=>{vfP=null})}return null}
+  function schools(el){ensure();if(!el)return;if(chVf===null){chVf={};const c=acct();if(c)c.doc('vf_school').get().then(d=>{chVf=(d.exists&&d.data().v)||{};chVfOk=true;schools(el)}).catch(()=>{})}
     const v=chVf.nyu;const due=v&&v.at&&(Date.now()-D0(v.at).getTime())>365*864e5;const ql=chQ.trim().toLowerCase();
     let h=`<div class="gh-head" style="margin:18px 0"><h1>Schools</h1><input type="search" placeholder="Search" aria-label="Search school rules" value="${e(chQ)}" oninput="GroveSpecial.chQ(this.value)" style="width:240px"></div>`;
     const cats=RISK.map(([c,n,note,subs])=>{const T=subs.filter(([k,l,sh,full])=>(chLv==='a'||(chLv==='2'?l===2||l===23:l===3||l===23))&&(!ql||(n+' '+sh+' '+full+' '+catS(c)).toLowerCase().includes(ql)));if(!T.length)return '';
@@ -483,7 +485,7 @@
   // only real permits count (not an insurance certificate kept on the Permits page); "Public location" is her switch, on by itself when a permit is linked
   const permitsOf=n=>{try{return GroveClear.permitsFor(n).filter(p=>!/insurance|certificate|coi/i.test((p.kind||'')+' '+(p.n||'')))}catch(x){return []}};
   const pubOf=n=>{const pb0=((PB()||{}).pub||{})[n];return pb0!=null?!!pb0:permitsOf(n).length>0};
-  window.GroveSpecial={pubOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,
+  window.GroveSpecial={nyuVerified,pubOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,
     paDue,rmDue,reviewDue,day1,checkout,retDate,pageName,isNYU,bback,fmt,upOf,
     level(k,sc){const x=items(sc).find(i=>i.k===k);return x&&x.lv?'L'+x.lv:null},
     // scene panel
@@ -539,7 +541,7 @@
     // schools
     chQ(v){chQ=v;const el=document.getElementById('ghFest');schools(el);const i=el&&el.querySelector('input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     chLv(k){chLv=k;schools(document.getElementById('ghFest'))},chT(c,on){if(on)chOpen.add(c);else chOpen.delete(c)},
-    chVf(on){chVf=Object.assign({},chVf||{});if(on)chVf.nyu={at:today()};else delete chVf.nyu;const c=acct();if(c)c.doc('vf_school').set({kind:'vf',v:chVf}).catch(()=>tst('Couldn’t save to your account. Check your connection.'));schools(document.getElementById('ghFest'))},
+    chVf(on){chVf=Object.assign({},chVf||{});if(on)chVf.nyu={at:today()};else delete chVf.nyu;chVfOk=true;vfSt=chVf;if(window.GroveHat&&GroveHat.vfIn)GroveHat.vfIn();const c=acct();if(c)c.doc('vf_school').set({kind:'vf',v:chVf}).catch(()=>tst('Couldn’t save to your account. Check your connection.'));schools(document.getElementById('ghFest'))},
     _reset(){PK=null;tab='ss';btab='book';mkOpen=false}};
 
   // ---------- nav badge (suggestions waiting) — after every redraw of the Clearances tool
