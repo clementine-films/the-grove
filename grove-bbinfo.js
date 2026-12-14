@@ -67,6 +67,6 @@
     'Above the line':'Costs tied to the creative principals and set before shooting: story, producers, director, cast.','Below the line':'Everything else it takes to make the film: crew, equipment, locations, post, insurance.',Contingency:'A percentage held back for what the budget did not foresee. Ten percent is standard.',
     Budget:'What the locked budget allows for this account.',Actual:'What has been paid so far.',Committed:'Agreed to but not yet paid: purchase orders, deals, bookings.','To complete':'What you still expect to spend beyond actual and committed.','Estimated final':'Actual + committed + to complete.',Variance:'Budget minus estimated final. Negative is over.',
     Globals:'A number used in many lines, such as shoot days. Change it once and every line that uses it follows.',Deferred:'Pay that is owed only if the film earns money. Not in the total.',Unpriced:'Lines with no rate yet.',Cap:'The most this film can spend.',
-    Protect:'The solver will not touch these.',Flex:'The solver may negotiate, borrow or trim here.',Skim:'The solver may cut here first.'};
+    Protect:'The solver will not touch these.',Flex:'The solver may negotiate, borrow or trim here.','Gives first':'The solver may cut here first.'};
   window.GroveBBInfo={get(k,key,name){if(k==='cat')return cat[key];if(k==='acct'){if(acct[key])return acct[key];for(const [re,t] of pat)if(re.test(name||''))return t;return ''}if(k==='unit')return unit[key];return col[key]||''},unit,col};
 })();

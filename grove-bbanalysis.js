@@ -5,7 +5,7 @@
    Defaults agreed Dec 7 (all editable; typed values bold, clearing a typed value returns the default):
      Ranges · High = each line one step up on its own driver (SD+1, RBD+1, qty+1); FIRM/QUOTE lines with no driver and
        Allow lines stay at Likely; UNPRICED lines stay blank. Crew/cast lines: "Extra day" (default) or "Overtime"
-       (blank until overtime rules are wired). Low = Likely for schedule/quantity lines; Allow lines and Skim accounts
+       (blank until overtime rules are wired). Low = Likely for schedule/quantity lines; Allow lines and Gives first accounts
        Low = spent + committed (Expenses actual + open vendor payments).
      Risks · Rain day for exterior days (from the Schedule), priced as one more shoot day.
    Rule switches live on the page as small header toggles, saved per production in bb.an. */
@@ -57,8 +57,8 @@
         if(r.u==='Allow'||bs==='FIRM'||bs==='QUOTE'&&!/[A-Z]/i.test(String(r.a||'')))continue;
         if(typeof r.a==='number'&&r.a>=1&&r.u!=='Flat')r.a=r.a+1;else if(/^\d+$/.test(String(r.a||''))&&r.u!=='Flat')r.a=String(+r.a+1)}
       const hiD=crewBlank?null:((B().calc(LH).acc[a]||{}).t||0);
-      // Low: allow lines (and Skim accounts) at what's spent + committed, the rest at Likely
-      const allowT=rows.filter(r=>r.u==='Allow').reduce((s,r)=>s+((X.rows[r.id]||{}).t||0),0);const skim=tierOf(a)==='Skim';
+      // Low: allow lines (and Gives first accounts) at what's spent + committed, the rest at Likely
+      const allowT=rows.filter(r=>r.u==='Allow').reduce((s,r)=>s+((X.rows[r.id]||{}).t||0),0);const skim=tierOf(a)==='Gives first';
       let lo=li;if(skim)lo=Math.min(li,com[a]||0);else if(allowT)lo=r2(li-allowT+Math.min(allowT,com[a]||0));
       const ty=(b.rng||{})[a]||{};
       out[a]={a,name:ac.name,cat:ac.cat,li:r2(li),loD:r2(lo),hiD:hiD==null?null:r2(hiD),lo:ty.lo!=null?+ty.lo:r2(lo),hi:ty.hi!=null?+ty.hi:(hiD==null?null:r2(hiD)),loT:ty.lo!=null,hiT:ty.hi!=null,
@@ -169,7 +169,7 @@
         <td class="n" style="font-weight:900;color:${ch<0?'#1f6b2a':'#b00012'}">${ch==null?'':(ch<0?'−':'+')+money(Math.abs(ch))}</td><td class="n" style="font-weight:900">${t.X?money(t.X.total):''}</td><td>${t.X?vs(t.X.total):''}</td>
         <td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s" onclick="GroveBBAn.scApply('${s.id}')">Apply</button><button class="bb-more" style="visibility:visible" aria-label="Delete scenario" onclick="GroveBBAn.scDel('${s.id}')">×</button>`:''}</td></tr>`+
         (o&&t.pick?t.pick.map(l=>{const one=window.GroveBBCap.applied([l]);const sv=r2(B().calc(one.L,one.b).total-X.total);const tr=l.kind==='g'?'Schedule':l.tier||'';
-          return `<tr><td></td><td style="padding-left:34px" colspan="2">${e(l.label)}${l.kind==='drop'?'':` · ${l.money?money(l.from):l.from} → ${l.money?money(l.to):l.to}`}</td><td style="font-weight:900">${e(l.a||l.g||'')}</td><td>${tr?`<span class="bb-tier ${tr}">${tr.toUpperCase()}</span>`:''}</td><td class="n" style="font-weight:700">${sv<0?'−':'+'}${money(Math.abs(sv))}</td><td colspan="2"></td></tr>`}).join(''):'')}).join('');
+          return `<tr><td></td><td style="padding-left:34px" colspan="2">${e(l.label)}${l.kind==='drop'?'':` · ${l.money?money(l.from):l.from} → ${l.money?money(l.to):l.to}`}</td><td style="font-weight:900">${e(l.a||l.g||'')}</td><td>${tr?`<span class="bb-tier ${String(tr).replace(/\s+/g,'')}">${tr.toUpperCase()}</span>`:''}</td><td class="n" style="font-weight:700">${sv<0?'−':'+'}${money(Math.abs(sv))}</td><td colspan="2"></td></tr>`}).join(''):'')}).join('');
     h+=X_().sec('anscs','Saved',S.length,`<table class="bb-t"><thead><tr>${['','Scenario','Saved','From','Change','New total','Cap',''].map((c,i)=>`<th style="background:${th};${i===4||i===5?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="8" style="padding:16px 10px;font-weight:700">No scenarios yet. Save one from the Cap Solver.</td></tr>`}</tbody></table>`);
     // compare: the working version and up to three scenarios, by group
     const pick=(cmpSel||S.slice(0,3).map(s=>s.id)).map(id=>T.find(t=>t.s.id===id)).filter(t=>t&&t.X).slice(0,3);

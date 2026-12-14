@@ -54,7 +54,7 @@
 .gstg button:hover{background:#f6ece3}
 .gstg .dot{width:8px;height:8px;border-radius:50%;background:#bd5103}.gstg .ck{color:#1f6b2a;font-weight:900}
 #gShell .gstg .hat,.gstg .hat{margin-left:auto;align-self:center;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;background:#bd5103;color:#fff;font:600 italic 16px "EB Garamond",serif;border:0}
-#gShell .gstg .hat span,.gstg .hat span{font:700 10px Lato,sans-serif;font-style:normal;border:1px solid #fff;padding:0 5px}
+#gShell .gstg .hat{cursor:pointer}.gstg .hat.cur{box-shadow:inset 0 -3px 0 #111}.gstg .hat span,.gstg .hat span{font:700 10px Lato,sans-serif;font-style:normal;border:1px solid #fff;padding:0 5px}
 #gShell main{max-width:1240px;margin:0 auto;padding:26px 24px 60px}
 #gShell h1{font:600 34px/1.1 "EB Garamond",serif;margin:0}
 .gsec{background:#fff;border:1px solid #ddd6c9;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
@@ -247,7 +247,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   function hover(k){const el=subEl();if(!el)return;const c=el.dataset.cur||'';const show=k||c;if(el.dataset.show===show)return;el.dataset.show=show;el.hidden=!show;el.innerHTML=subRow(show)}
   function stageRow(cur){return STAGES().filter(([k])=>H.isOwner()||toolsIn(k).length).map(([k,n])=>{const s=st(k);
       return `<button class="${s==='on'?'on':s==='done'?'done':''} ${cur===k?'cur':''}" onmouseenter="GroveShell.hover('${k}')" onfocus="GroveShell.hover('${k}')" onclick="GroveShell.stage('${k}')">${s==='on'?'<span class="dot"></span>':''}${e(n)}${s==='done'?' <span class="ck">✓</span>':''}</button>`}).join('')+
-    `<button class="hat" disabled title="Coming">Producer Hat <span>Coming</span></button>`}
+    (H.canSee('hat')?`<button class="hat ${view==='tool'&&GroveBoard.tool()==='hat'?'cur':''}" onclick="GroveShell.tool('hat')">Producer Hat</button>`:'')}
 
   // ---------- what each tile says
   function sub(t){if(!t.live)return 'Coming';

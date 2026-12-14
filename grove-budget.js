@@ -226,7 +226,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-h1{font:600 30px/1.1 "EB Garamond",serif;margin:0;display:flex;gap:10px;align-items:baseline}.bb-h1 span{font:900 14px Lato,sans-serif}
 .bb-cmp td{font-size:12.5px}.bb-cmp .up{color:#b00012;font-weight:900}.bb-cmp .dn{color:#1f6b2a;font-weight:900}
 .bb-tier{font-size:10px;font-weight:900;padding:0 5px;border:1.5px solid #111;cursor:pointer;background:#fff}
-.bb-tier.Protect{background:#111;color:#fff}.bb-tier.Skim{border-style:dashed}
+.bb-tier.Protect{background:#111;color:#fff}.bb-tier.Skim,.bb-tier.Givesfirst{border-style:dashed}.bb-mk{display:inline-block;border:1px solid #111;font:900 10px Lato,sans-serif;padding:0 5px;margin-left:4px;vertical-align:1px}.bb-mk.ask{background:#fcecc0;border-color:#e3a400}
 .bb-fo{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
 .bb-fo details{background:#fff;border:1px solid #ddd6c9;margin-bottom:12px}.bb-fo summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:baseline;padding:14px 18px}.bb-fo summary::-webkit-details-marker{display:none}
 .bb-fo summary .n{font:900 13px Lato,sans-serif;width:20px}.bb-fo summary b{font:600 21px "EB Garamond",serif}.bb-fo summary .v{margin-left:auto;font-weight:700}
@@ -498,8 +498,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
           ${agreement()||s.sagOn?`<select class="bb-fld" onchange="GroveBB.fo('ag',this.value)" ${ed?'':'disabled'}><option value="">Agreement…</option>${AGS.map(([k,n])=>`<option value="${k}" ${agreement()===k?'selected':''}>${n}${SAG&&SAG.rules[k]&&SAG.rules[k].budget_max?' · up to '+money(SAG.rules[k].budget_max).replace('.00',''):''}</option>`).join('')}</select>`:''}
           ${['DGA','WGA','IATSE','Teamsters'].map(u=>`<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${(s.unions||[]).includes(u)?'checked':''} onchange="GroveBB.fo('union','${u}',this.checked)" ${ed?'':'disabled'}><b>${u}</b></label>`).join('')}</div></div></div></details>
       <details ${s.adv?'open':''} ontoggle="GroveBB.fo('adv',this.open,1)"><summary><span class="n"></span><b>Advanced · optional</b><span class="v">Departments ${nP} paid · ${nU} unpaid</span></summary><div class="in"><div class="bb-deps">
-        ${deps.map(c=>{const d=D[c.code]||{};const roles=Object.values(c.acc).filter(isLabor).slice(0,6);const tier=b.tier[c.code]||defTier(c.code);
-          return `<div class="bb-dep"><div class="t"><b>${c.code}</b><b>${e(c.name)}</b><button class="bb-tier ${tier}" onclick="GroveBB.tier('${c.code}')" ${ed?'':'disabled'}>${tier.toUpperCase()}</button></div>
+        ${deps.map(c=>{const d=D[c.code]||{};const roles=Object.values(c.acc).filter(isLabor).slice(0,6);const tier=(t=>t==='Skim'?'Gives first':t)(b.tier[c.code]||defTier(c.code));
+          return `<div class="bb-dep"><div class="t"><b>${c.code}</b><b>${e(c.name)}</b><button class="bb-tier ${tier.replace(/\s+/g,'')}" onclick="GroveBB.tier('${c.code}')" ${ed?'':'disabled'}>${tier.toUpperCase()}</button></div>
             ${roles.length?`<table><tr><th></th><th>Paid</th><th>Unpaid</th></tr>${roles.map(r=>{const v=(d.r||{})[r.code]||{};return `<tr><td>${e(r.name)}</td><td><input class="bb-fld" data-k="dp.${r.code}.p" value="${v.p||''}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','${r.code}','p',this.value)"></td><td><input class="bb-fld" data-k="dp.${r.code}.u" value="${v.u||''}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','${r.code}','u',this.value)"></td></tr>`}).join('')}</table>`:''}
             ${c.code==='1600'?'':`<label class="bb-f" style="display:flex;gap:8px;align-items:center">Allow<input class="bb-fld" style="width:110px" data-k="dp.${c.code}.allow" placeholder="Unpriced" value="${e(d.allow??'')}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','','allow',this.value)"></label>`}</div>`}).join('')}</div></div></details></div>
       <aside class="bb-aside"><span class="bb-lbl">First estimate</span><span class="big">${money(firstEst(X))}</span>${num(s.cap)!=null?`<div class="ln"><span>Cap</span><b>${money(num(s.cap))}</b></div>`:''}<div class="ln"><span>Contingency</span><b>${pctS(b.cont)}</b></div>
@@ -651,11 +651,11 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(k==='school'||(k==='type'&&v==='student')){if(H().isOwner())H().update({settings:Object.assign({},S0(),{school:k==='school'?v:'NYU'})})}
       if(k==='type'&&v!=='student'&&S0().school&&H().isOwner())H().update({settings:Object.assign({},S0(),{school:null})});
       mutBB(b=>{b.setup[k==='school'?'school':k]=v},1)},
-    tier(c){mutBB(b=>{const o=['Protect','Flex','Skim'];const t=b.tier[c]||defTier(c);b.tier[c]=o[(o.indexOf(t)+1)%3]},1)},
+    tier(c){mutBB(b=>{const o=['Protect','Flex','Gives first'];const t=(x=>x==='Skim'?'Gives first':x)(b.tier[c]||defTier(c));b.tier[c]=o[(o.indexOf(t)+1)%3]},1)},
     dep(c,role,f,v){const b=BB();const D=b.setup.dep=b.setup.dep||{};const d=D[c]=D[c]||{r:{}};if(f==='allow'){const n=num(v);if(String(v).trim()==='')delete d.allow;else if(n!=null)d.allow=n}else{d.r[role]=Object.assign({},d.r[role]||{},{[f]:Math.max(0,parseInt(v)||0)})}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
-    addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
+    addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
     get tab_(){return tab},go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   let selI=-1;
   function navRows(){return [...document.querySelectorAll('.bb-nav tbody tr')].filter(r=>r.querySelector('a[onclick]'))}

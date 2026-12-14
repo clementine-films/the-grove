@@ -40,13 +40,13 @@
     {id:'deliv',name:'Delivery Checklist',stages:['dist'],live:true},
     // a light early plan in Pre-Production, the full plan in Post-Production and Distribution (agreed Dec 12, 7:47 PM)
     {id:'fest',name:'Festival Plan',stages:['pre','post','dist'],live:true},
-    {id:'hat',name:'Producer Hat',stages:[]}];
+    {id:'hat',name:'Producer Hat',stages:[],live:true}];
   const SENS=[['pay','Pay & deal terms'],['contact','Personal contact info'],['money','Budget & money']];
   const ROLES=['Producer','Co-producer','Director','1st AD','DP','Script Supervisor','2nd AD','UPM','Production Designer','Gaffer','Key Grip','Sound Mixer','Editor','Post Supervisor','Sound Designer','Colorist','Composer','Storyboard Artist','Other'];
   // starting access by role (agreed Dec 4). 'o' = Owner. Anything not listed is None.
   function roleDefaults(r){const a={},all=v=>TOOLS.forEach(t=>a[t.id]=v);
     if(r==='Producer'||r==='Co-producer')return {owner:true,a:{},s:{}};
-    if(r==='Director'){all('e');a.budget='v';a.tl='v';return {a,s:{}}}
+    if(r==='Director'){all('e');a.budget='v';a.tl='v';delete a.hat;return {a,s:{}}}
     if(r==='1st AD'){['sched','seq','call','dpr','onset','needs','live'].forEach(k=>a[k]='e');['loc','people','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     if(r==='Editor'){a.postsch='e';['seq','sched','tl','credits'].forEach(k=>a[k]='v');return {a,s:{}}}
     if(r==='Post Supervisor'){a.postsch='e';['tl','credits'].forEach(k=>a[k]='v');return {a,s:{}}}
