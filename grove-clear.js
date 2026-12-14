@@ -679,7 +679,7 @@
     pdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));psel=null;render()}},
     // other tools read these: Locations (a place's permits), the Timeline, the Wrap Book
     permits(){return permits().map(p=>Object.assign({},p,{st:pst(p),stN:PST[pst(p)-1],file:!!(H()&&H().get('clx~'+p.id.slice(4)))}))},
-    permitsFor(loc){return permits().filter(p=>(p.locs||[]).includes(loc)).map(p=>({id:p.id,n:p.n,by:p.by||'',st:PST[pst(p)-1]}))},
+    permitsFor(loc){return permits().filter(p=>(p.locs||[]).includes(loc)).map(p=>({id:p.id,n:p.n,by:p.by||'',kind:p.kind||'',st:PST[pst(p)-1]}))},
     relLog(){return relRows().filter(r=>!r.bg||r.id).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:r.nn?'Not needed':RST[rst(r)-1],on:r.on||r.so||'',file:!!(r.id&&H().get('clx~'+r.id.slice(4))),days:r.days||[],count:r.count||1}))},
     files(){const h=H();const out=[];if(!h)return out;const R=relRows();
       for(const r of R){if(!r.id)continue;const x=h.get('clx~'+r.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:r.g==='Crew Deal Memos'?'dm':r.g==='Locations'?'la':r.g==='Rights Papers'?'rp':r.g==='Producer Role'?'pr':'rel',n:r.n,file:x.d.n||'',u:x.d.u})}

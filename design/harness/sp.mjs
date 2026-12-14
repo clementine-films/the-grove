@@ -111,6 +111,14 @@ export default async (page,ok,shot,errs)=>{
   const lc=`.pb-row[data-row="F3|Marsh Location Request · ${coi}"] input[type=checkbox]`;
   await click(lc);ok('COI ticked on',await ev(n=>GroveSpecial.bookRows().find(r=>r.coi==='l'&&r.loc===n).on,coi));
   await click(lc);ok('COI ticked off again',await ev(n=>!GroveSpecial.bookRows().find(r=>r.coi==='l'&&r.loc===n).on,coi));
+  await ev(()=>GroveSpecial.show(false));await w(400);await ev(()=>document.querySelectorAll('details.cl-g').forEach(d=>d.open=true));
+  ok('Marsh row visible with its switch while unticked',await ev(n=>!!document.querySelector(`.pb-row[data-row="F3|Marsh Location Request · ${n}"] input[type=checkbox]`),coi));
+  ok('an insurance certificate is not a permit (Orchard: no permit row)',await ev(()=>!GroveSpecial.bookRows().find(r=>r.pubSw&&r.loc==='Orchard').on&&GroveSpecial.bookRows().find(r=>/Location Agreement · Orchard/.test(r.doc)).on));
+  ok('a real permit turns Public on (Farm Stand)',await ev(()=>GroveSpecial.bookRows().find(r=>r.pubSw&&r.loc==='Farm Stand').on&&!GroveSpecial.bookRows().find(r=>/Location Agreement · Farm Stand/.test(r.doc)).on));
+  const ps='.pb-row[data-row="F3|Permit, or NYC Limited Size & Scope · Orchard"] input[type=checkbox]';
+  await click(ps);ok('Public on: permit row, no agreement row',await ev(()=>GroveSpecial.bookRows().find(r=>r.pubSw&&r.loc==='Orchard').on&&!GroveSpecial.bookRows().find(r=>/Location Agreement · Orchard/.test(r.doc)).on));
+  await click(ps);ok('Public off again',await ev(()=>!GroveSpecial.bookRows().find(r=>r.pubSw&&r.loc==='Orchard').on&&GroveSpecial.bookRows().find(r=>/Location Agreement · Orchard/.test(r.doc)).on));
+  await ev(()=>GroveSpecial.show(true));await w(400);await ev(()=>document.querySelectorAll('details.cl-g').forEach(d=>d.open=true));
   // rental vendors: vehicle-only vendor starts with no COI; prop vendor: paperwork off drops its rows
   const V=await ev(()=>GroveSpecial.bookRows().filter(r=>r.coi==='v').map(r=>[r.loc,r.on]));console.log('vendors',JSON.stringify(V));
   ok('a van rental needs no COI by default',V.some(([n,on])=>/van/i.test(n)&&!on));
