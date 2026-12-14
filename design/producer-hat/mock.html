@@ -121,10 +121,12 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 .zsc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;padding:1px 7px;font-weight:900;font-size:11.5px;margin:2px 4px 2px 0;white-space:nowrap}
 .zow{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:12px}
 .zow svg{width:14px;height:14px;flex:none}
-:root{--clem:#f28c28;--leaf:#4a7a2c}
-.zav{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;font:900 8.5px/1 Lato,sans-serif;letter-spacing:.03em;border:2px solid var(--clem);background:#fff;color:#111}
-.zav-you{background:var(--leaf);color:#fff;border-color:var(--clem)}
-.zav-their{box-shadow:0 0 0 1.5px #fff,0 0 0 3.5px var(--clem);margin:0 2px}
+:root{--clem:#f28c28;--leaf:#4a7a2c;--clemk:#b86e00;--clemt:#fff3e6}
+.zav{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;font:900 8.5px/1 Lato,sans-serif;letter-spacing:.03em;border:1.5px solid #fff;outline:2px dotted var(--clem);outline-offset:0;margin:0 2px;background:var(--leaf);background-clip:padding-box;color:#fff}
+.zav-you{background:var(--clem);color:#111;border:2.5px solid var(--leaf);outline:none;margin:0}
+.zav-their{border:2.5px solid var(--clem);outline:none;margin:0}
+.zav-you{position:relative;overflow:visible}
+.zav-you::after{content:"";position:absolute;top:-5px;right:-2px;width:9px;height:5px;background:var(--leaf);border-radius:0 100% 0 100%;transform:rotate(-25deg);pointer-events:none}
 body.zbvB .zav-you{background:var(--clem);color:#111;border-color:var(--leaf)}
 .zbt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0}.zbt .b.on{background:#111;color:#fff}.zbt .zav{width:22px;height:22px}
 .zldot .zav{width:18px;height:18px;font-size:8px}
@@ -402,6 +404,7 @@ details.zcol>summary .c{font:900 12px Lato,sans-serif}
 }
 .zapp .b:disabled{opacity:1;background:#fff;color:#111;border:1.5px dashed #111;cursor:not-allowed}
 .mnav{max-width:100vw;overflow-x:auto}
+.sqi{width:1.3em;height:1.3em;vertical-align:-.26em;margin-right:.22em;flex:none}
 .zapp input::placeholder{color:#111;font-style:italic;opacity:1}
 </style>
 
@@ -511,7 +514,7 @@ details.col>summary .c{font:900 12px Lato}
 <li><b>Links to an element's Reference tab</b> open inside the decision panel with "‹ Back to the decision". <span class="rc">Recommendation:</span> stay in the panel rather than jumping to the Brief, so the decision stays one click away; "Open in the Brief ›" is there when you want the full element.</li>
 <li>On a phone the horizon steps aside (each card keeps its countdown, fuse and closes) and the panel takes the screen with “‹ The Squeeze”.</li>
 <li>+ Add a decision now asks which elements it touches and suggests who to check with from them (you can change it), instead of a Mine / Joint / Theirs choice.</li></ol>
-<p class="zbt"><b>Badge colors to compare:</b><button class="b on" data-zbv="A">A · Leaf fill, clementine ring</button><button class="b" data-zbv="B">B · Clementine fill, leaf ring</button><span class="zav zav-you" title="Arsh Dhillon">AD</span><span class="zav zav-joint">MR</span><span class="zav zav-their">MR</span></p>
+<p class="zbt"><b>Badges:</b> on your account, your own badge is the clementine with a leaf, so you can spot it at a glance; everyone else's is leaf green with a clementine ring (dotted for Check with, solid for their call).<span class="zav zav-you" title="Arsh Dhillon">AD</span><span class="zav zav-joint">MR</span><span class="zav zav-their">MR</span></p>
 <p class="smpl2">Names, scene weights, amounts and dates are mock samples.</p></div>
 <div class="zapp">
 <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button>Script Desk</button><button>Shot Plot</button><button class="phb">Producer Hat <span class="ct" data-zlive>4</span></button></span></div>
@@ -520,7 +523,8 @@ details.col>summary .c{font:900 12px Lato}
 <div class="zmain">
 <div class="zsplit" data-zs="d">
 <div class="zlist">
-<div class="ph"><h1>The Squeeze</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><button class="b" id="zaddd">+ Add a decision</button><a class="b" href="#print">Print</a></span></div>
+<div class="ph"><h1><svg class="sqi" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="5" y="40" width="38" height="5" rx="1.5" fill="#111"/><rect x="9.5" y="11" width="5" height="30" fill="#111"/><path d="M12 12.5 L43 19.5" stroke="#111" stroke-width="4.2" stroke-linecap="round"/><circle cx="12" cy="12.5" r="3.4" fill="#111"/><circle cx="12" cy="12.5" r="1.2" fill="#f6efe3"/><rect x="26.5" y="15.5" width="3" height="3" fill="#111"/><path d="M23 18 h10 l-2.2 6.2 h-5.6 z" fill="#111"/><path d="M20.5 26 a7.5 6.6 0 0 0 15 0 z" fill="#bd5103"/><path d="M28 26 v6.2 M28 26 l-4.6 4.4 M28 26 l4.6 4.4" stroke="#f6efe3" stroke-width=".9"/><path d="M19 30.5 h18 l-2 5.5 h-14 z" fill="#111"/><rect x="25.5" y="36" width="5" height="4" fill="#111"/><path d="M39.5 31 c-1.6 2.4-2.2 3.4-2.2 4.4 a2.2 2.2 0 0 0 4.4 0 c0-1-.6-2-2.2-4.4z" fill="#bd5103"/><g fill="#f6efe3" opacity=".55"><circle cx="11" cy="22" r=".5"/><circle cx="13" cy="31" r=".4"/><circle cx="20" cy="42.5" r=".5"/><circle cx="34" cy="43" r=".4"/><circle cx="31" cy="20.5" r=".35"/><circle cx="24" cy="33" r=".4"/></g></svg>
+<em>The Squeeze</em></h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><button class="b" id="zaddd">+ Add a decision</button><a class="b" href="#print">Print</a></span></div>
 <div class="zrsv" id="zrsv"></div>
 <div class="tabs"><a class="on">Decide</a><a href="#status">Status</a></div>
 <div class="zhz" id="zhz"></div>
@@ -900,7 +904,8 @@ details.col>summary .c{font:900 12px Lato}
 <div class="zmain">
 <div class="zsplit" data-zs="s">
 <div class="zlist">
-<div class="ph"><h1>The Squeeze</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><a class="b" href="#print">Print</a></span></div>
+<div class="ph"><h1><svg class="sqi" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="5" y="40" width="38" height="5" rx="1.5" fill="#111"/><rect x="9.5" y="11" width="5" height="30" fill="#111"/><path d="M12 12.5 L43 19.5" stroke="#111" stroke-width="4.2" stroke-linecap="round"/><circle cx="12" cy="12.5" r="3.4" fill="#111"/><circle cx="12" cy="12.5" r="1.2" fill="#f6efe3"/><rect x="26.5" y="15.5" width="3" height="3" fill="#111"/><path d="M23 18 h10 l-2.2 6.2 h-5.6 z" fill="#111"/><path d="M20.5 26 a7.5 6.6 0 0 0 15 0 z" fill="#bd5103"/><path d="M28 26 v6.2 M28 26 l-4.6 4.4 M28 26 l4.6 4.4" stroke="#f6efe3" stroke-width=".9"/><path d="M19 30.5 h18 l-2 5.5 h-14 z" fill="#111"/><rect x="25.5" y="36" width="5" height="4" fill="#111"/><path d="M39.5 31 c-1.6 2.4-2.2 3.4-2.2 4.4 a2.2 2.2 0 0 0 4.4 0 c0-1-.6-2-2.2-4.4z" fill="#bd5103"/><g fill="#f6efe3" opacity=".55"><circle cx="11" cy="22" r=".5"/><circle cx="13" cy="31" r=".4"/><circle cx="20" cy="42.5" r=".5"/><circle cx="34" cy="43" r=".4"/><circle cx="31" cy="20.5" r=".35"/><circle cx="24" cy="33" r=".4"/></g></svg>
+<em>The Squeeze</em></h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span><span class="sp"><a class="b" href="#print">Print</a></span></div>
 <div class="tabs"><a href="#decide">Decide</a><a class="on">Status</a></div>
 <div class="zstage">Physical Production <b>Active</b></div>
 <div class="zstw"><div class="zrg" id="zrg"></div></div>
@@ -1924,7 +1929,8 @@ const MC={ready:'#fff',open:'#fff',risk:'#fcecc0',block:'#c0000f',na:'#f4efe8'};
 const PRQ={loc:'A Halsey St · <span class="req E">\u2713 East-facing window</span><span class="req E">\u2713 Room for camera + 4</span><span class="req P">\u2715 Third floor or lower</span>',gardener:'A Maya R. · <span class="req E">\u2713 Every Essential trait</span><span class="req P">\u2713 Age 60\u201370</span>'};
 const drawPrint=()=>{const O=OPEN().filter(d=>d.h<168),Lg=S.log.filter(l=>!l.snz).slice(0,3);
 const row=d=>`<tr><td><span class="tk ${d.k}">${kname(d.k)}</span></td><td><span class="own">${OWN[d.own]}</span></td><td><b>${d.t}</b>${d.st?` <span class="stp">${d.st}</span>`:''}${d.ex?`<div class="pex">${d.ex.map(e=>`<span class="${e.gone?'gone':''}">${e.o} ${e.gone?'closed':'closes'} ${e.t}</span>`).join(' · ')}</div>`:''}${PRQ[d.id]?`<div class="prq">${PRQ[d.id]}</div>`:''}</td><td>${cdn(d)}<div class="fbar"><span><i style="width:${Math.min(100,d.h/d.lead*100)}%"></i></span></div></td><td>${d.rec?`<span class="rl">Recommended</span> ${d.rec}`:''}</td></tr>`;
-$('#prpage').innerHTML=`<div class="rh"><h1>Orchard Hours · <em>The Squeeze</em></h1><b>Wed, Mar 10, 2027 · Day 1 in 2 days</b></div>
+$('#prpage').innerHTML=`<div class="rh"><h1>Orchard Hours · <svg class="sqi" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="5" y="40" width="38" height="5" rx="1.5" fill="#111"/><rect x="9.5" y="11" width="5" height="30" fill="#111"/><path d="M12 12.5 L43 19.5" stroke="#111" stroke-width="4.2" stroke-linecap="round"/><circle cx="12" cy="12.5" r="3.4" fill="#111"/><circle cx="12" cy="12.5" r="1.2" fill="#f6efe3"/><rect x="26.5" y="15.5" width="3" height="3" fill="#111"/><path d="M23 18 h10 l-2.2 6.2 h-5.6 z" fill="#111"/><path d="M20.5 26 a7.5 6.6 0 0 0 15 0 z" fill="#bd5103"/><path d="M28 26 v6.2 M28 26 l-4.6 4.4 M28 26 l4.6 4.4" stroke="#f6efe3" stroke-width=".9"/><path d="M19 30.5 h18 l-2 5.5 h-14 z" fill="#111"/><rect x="25.5" y="36" width="5" height="4" fill="#111"/><path d="M39.5 31 c-1.6 2.4-2.2 3.4-2.2 4.4 a2.2 2.2 0 0 0 4.4 0 c0-1-.6-2-2.2-4.4z" fill="#bd5103"/><g fill="#f6efe3" opacity=".55"><circle cx="11" cy="22" r=".5"/><circle cx="13" cy="31" r=".4"/><circle cx="20" cy="42.5" r=".5"/><circle cx="34" cy="43" r=".4"/><circle cx="31" cy="20.5" r=".35"/><circle cx="24" cy="33" r=".4"/></g></svg>
+<em>The Squeeze</em></h1><b>Wed, Mar 10, 2027 · Day 1 in 2 days</b></div>
 <div class="pcount"><span>${O.length} open decision${O.length===1?'':'s'}</span><span>${O.filter(d=>d.k==='gate').length} hard stop</span><span>${Q.filter(q=>!q.d).length} quick fixes${Q.some(q=>!q.o)?' · <b class="ak">'+Q.filter(q=>!q.o).length+' no owner</b>':''}</span><span>${bkN().gap} backup gaps</span></div>
 <h2>Reserves</h2><div class="rsv pr" data-rsv="print"></div>
 <h2>Open Decisions</h2><table class="pdt">${['Today','Next 48 hours','This week'].map(b=>{const L=O.filter(d=>band(d.h)===b);return L.length?`<tr class="pb"><td colspan="5">${b} · ${L.length}</td></tr>`+L.map(row).join(''):''}).join('')||'<tr><td>None open.</td></tr>'}</table>
