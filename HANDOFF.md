@@ -3293,3 +3293,10 @@ Part 2B (1:15 – 2:25 PM) was built from the 11:30 AM section and the code only
   5. **What "can't be offered" becomes (Claude's call):** The Grove never SUGGESTS or RECOMMENDS an option that misses an Essential while one that fits exists, and ranks it below those; she can always build it or pick it. Hard holds stay only for a Fixed limit or a rule (her Scenarios Apply rule).
 - **Still open (recommendation stands unless she objects):** rooms — a candidate lists extra areas beyond its script sets; criteria answered per area only where a place has more than one in play.
 - NEXT (fresh chat): build the engine per the plan above with these rules.
+
+### Dec 14 (3:51 PM) — her correction to point 4 above: OVERRIDE WITH A REASON, the description does NOT change.
+- **Her words:** "we shouldn't have to change the description if someone or something misses an essential. we should be able to override it with reasoning."
+- **AGREED (replaces point 4):** picking a person, place or change that misses an Essential = an **override with a one-line reason**, required, logged in the Decision Log with what was missed. The requirement on the element stays exactly as written (it still applies to the next candidate, the Plan B, a recast). Same pattern as overriding the director's creative pick and "accepted without a Plan B". Shown afterwards on the element and the candidate / place as "Chosen with an override · <requirement> · <reason>".
+- **Changing the description stays its own, separate option** (loosen, reword or drop a requirement for good), offered beside the override, never forced by it.
+- **Who:** the element's Check with still applies (their view in before she settles it; she may enter it). Ethical flag unchanged: never suggested by The Grove; an override there needs her note that she spoke with the director.
+- Points 1, 2, 3, 5 above stand.
