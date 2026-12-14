@@ -121,11 +121,14 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 .zsc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;padding:1px 7px;font-weight:900;font-size:11.5px;margin:2px 4px 2px 0;white-space:nowrap}
 .zow{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:12px}
 .zow svg{width:14px;height:14px;flex:none}
-.zav{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;font:900 8.5px/1 Lato,sans-serif;letter-spacing:.03em;border:1.5px solid #111;background:#fff;color:#111}
-.zav-you{background:#111;color:#fff}
-.zav-their{box-shadow:0 0 0 1.5px #fff,0 0 0 3px #111;margin:0 2px}
+:root{--clem:#f28c28;--leaf:#4a7a2c}
+.zav{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;font:900 8.5px/1 Lato,sans-serif;letter-spacing:.03em;border:2px solid var(--clem);background:#fff;color:#111}
+.zav-you{background:var(--leaf);color:#fff;border-color:var(--clem)}
+.zav-their{box-shadow:0 0 0 1.5px #fff,0 0 0 3.5px var(--clem);margin:0 2px}
+body.zbvB .zav-you{background:var(--clem);color:#111;border-color:var(--leaf)}
+.zbt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0}.zbt .b.on{background:#111;color:#fff}.zbt .zav{width:22px;height:22px}
 .zldot .zav{width:18px;height:18px;font-size:8px}
-.zlwho{display:flex;gap:4px;align-items:center}.zchip .zav{width:18px;height:18px;font-size:8px}.zchip.on .zav-you{background:#fff;color:#111}
+.zlwho{display:flex;gap:4px;align-items:center}.zchip .zav{width:18px;height:18px;font-size:8px}
 .zcw{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;line-height:17px;border:1.5px solid #111;background:#fff;white-space:nowrap}
 .zst{font-weight:900;font-size:11.5px;background:var(--ambt);color:var(--ambk);border:1.5px solid var(--amb);padding:1px 8px;white-space:nowrap}
 .zst.r{background:var(--red);color:#fff;border-color:var(--red)}
@@ -508,6 +511,7 @@ details.col>summary .c{font:900 12px Lato}
 <li><b>Links to an element's Reference tab</b> open inside the decision panel with "‹ Back to the decision". <span class="rc">Recommendation:</span> stay in the panel rather than jumping to the Brief, so the decision stays one click away; "Open in the Brief ›" is there when you want the full element.</li>
 <li>On a phone the horizon steps aside (each card keeps its countdown, fuse and closes) and the panel takes the screen with “‹ The Squeeze”.</li>
 <li>+ Add a decision now asks which elements it touches and suggests who to check with from them (you can change it), instead of a Mine / Joint / Theirs choice.</li></ol>
+<p class="zbt"><b>Badge colors to compare:</b><button class="b on" data-zbv="A">A · Leaf fill, clementine ring</button><button class="b" data-zbv="B">B · Clementine fill, leaf ring</button><span class="zav zav-you" title="Arsh Dhillon">AD</span><span class="zav zav-joint">MR</span><span class="zav zav-their">MR</span></p>
 <p class="smpl2">Names, scene weights, amounts and dates are mock samples.</p></div>
 <div class="zapp">
 <div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Producer Hat</span><span class="r"><button>Script Desk</button><button>Shot Plot</button><button class="phb">Producer Hat <span class="ct" data-zlive>4</span></button></span></div>
@@ -2392,6 +2396,7 @@ $('#zlsearch').oninput=e=>{ZS.lq=e.target.value.toLowerCase().trim();drawLog()};
 const redrawLists=()=>{drawRsv();drawDecide();drawRoom();drawRG();drawLog();updCount()};
 const all=()=>{redrawLists();drawQ();drawCI();drawRisks();drawPlans();drawGaps();['d','s','l'].forEach(s=>{const st=ZS.p[s];if(st)st.forEach(it=>{if(it.k==='dec'&&!D(it.id))ZS.p[s]=null});drawPanel(s)})};
 window.ZSQ={ZS,ZD,E,all};
+$$('[data-zbv]').forEach(b=>b.onclick=()=>{document.body.classList.toggle('zbvB',b.dataset.zbv==='B');$$('[data-zbv]').forEach(x=>x.classList.toggle('on',x===b))});
 addEventListener('keydown',e=>{if(e.key==='Escape'){const s=curScr();if(ZS.p[s])closePanel(s)}});
 addEventListener('hashchange',()=>setTimeout(all,0));
 all();
