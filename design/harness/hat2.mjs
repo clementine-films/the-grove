@@ -90,7 +90,7 @@ export default async (page,ok,shot,errs)=>{
   await click(pan+' .hb-sgr:has-text("Fewer setups") button:text-is("Reject")');ok('Reject → gone and logged',await P(o=>o.sw['4'].sug['setups:4']==='rej'&&o.log.some(l=>/rejected Fewer setups/.test(l.t))));
   // her own change: open from the kind list, build, save and agree
   await sel(pan+' #hbChK','__own');await click(pan+' button:text-is("Add")');ok('your own change builder opens',await has('.hb-own'));
-  await fill('.hb-own input[aria-label="Change name"]','Play it on the porch');await sel('.hb-own select[aria-label="Add a building block"]','room');await fill('.hb-own input[aria-label="Move to a room or location value"]','Porch');
+  await fill('.hb-own input[aria-label="Change name"]','Play it on the porch');await sel('.hb-own select[aria-label="Add a building block"]','room');await sel('.hb-own select[aria-label="Move to a room or location value"]','loc:Farmhouse@FARMHOUSE – PORCH');
   await click('.hb-own button:has-text("Save and agree it for sc 4")');ok('own change saved and agreed',await P(o=>o.sw['4'].ch.some(c=>/^own_/.test(c.k))));
   ok('it shows in the kind list as yours',await ev(()=>[...document.querySelectorAll('#hbChK option')].some(x=>/Play it on the porch · yours/.test(x.textContent))));
   await sel(pan+' #hbChK','__own');await click(pan+' button:text-is("Add")');await click('.hb-own button[aria-label="Close your change"]');ok('builder closes',!(await has('.hb-own')));

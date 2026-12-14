@@ -178,6 +178,7 @@
         ${fm('Paid','paid',num(m.paid)==null?'':money(num(m.paid)))}<label><span>Paid by</span><select ${em?'':'disabled'} onchange="GroveNeeds.setM('${id}','card',this.value)"><option value=""></option>${cards.map(c=>`<option value="${c.id}" ${c.id===m.card?'selected':''}>${e(c.name||c.kind||'Card')}</option>`).join('')}</select></label>
         ${n.src==='bar'?fm('Refund expected','x',rf==null?'':money(rf),{ro:1})+`<label><span>Refund in</span><select ${em?'':'disabled'} onchange="GroveNeeds.setM('${id}','refIn',this.value)"><option value="">No</option><option value="1" ${m.refIn?'selected':''}>Yes</option></select></label>`:''}
         ${fm('Cost','x',ct==null?'':money(ct),{ro:1})}<div style="align-self:end;display:flex;gap:12px;flex-wrap:wrap">${m.ex?`<a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveShell.tool('budget');GroveBB.tab('Expenses')">Expense</a>`:m.vp?`<a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveShell.tool('budget');GroveBB.tab('Expenses')">Vendor payment</a>`:n.src==='rent'&&em&&num(m.est)!=null&&!n.cut&&st(n)>=3?`<button class="nd-btn s" onclick="GroveNeeds.vendPay('${id}')">Add to Vendor Payments</button>`:em&&num(m.paid??m.est)!=null&&!n.cut&&n.src!=='borrow'&&n.src!=='owned'?`<button class="nd-btn s" onclick="GroveNeeds.expense('${id}')">Add to Expenses</button>`:''}</div></div></details>`:''}
+      ${(()=>{try{const fh=window.GroveHat?GroveHat.fitHTML('need',n,'','GroveNeeds.fit',ed):'';return fh?`<details open><summary>Requirements</summary><div class="ef-line" style="margin:0 0 6px">${e(GroveHat.fitText('need',n,''))}</div>${fh}</details>`:''}catch(x){return ''}})()}
       <details ${n.note?'open':''}><summary>Notes</summary><textarea rows="3" aria-label="Notes" ${dis} onchange="GroveNeeds.set('${id}','note',this.value)">${e(n.note||'')}</textarea></details>
       ${ed?`<div class="ft"><button class="nd-btn" onclick="GroveNeeds.set('${id}','cut',${n.cut?'false':'true'})">${n.cut?'Uncut':'Cut'}</button><button class="nd-btn" onclick="GroveNeeds.dup('${id}')">Duplicate</button><button class="nd-btn" style="margin-left:auto" onclick="GroveNeeds.del('${id}',this)">Delete</button></div>`:''}</div>`}
 
@@ -428,6 +429,8 @@
     const c=cfg();if(isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got)L.push({n:'School gear',q:1,src:'School',from:'NYU Production Center',ret:c.school.back||'',who:who(c.school.who),done:!!c.school.ret,at:c.school.ret||''});
     return L}
   window.GroveNeeds={
+    // fit against the Brief's requirements for this thing: answered once here, read by every option
+    fit(id,key,v){const n=get(id);if(!n||!canEdit()||!sees(n))return;n.fit=Object.assign({},n.fit||{});if(v)n.fit[key]=v;else delete n.fit[key];put(n);render()},
     wrapFacts,returnsLog,
     filt(v){filt=v;render()},search(v){q=v;render();const i=document.querySelector('.nd-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     tog(k,on){open.set(k,!!on)},

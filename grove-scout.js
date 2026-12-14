@@ -29,6 +29,7 @@
     ['paper','Paperwork',['Owner signs','Agreement','Permit','Insurance certificate','House rules']]];
   const DEPTS=['Camera','Grip','Electric','Sound','Art','Production'];
   let view='Sets to Find',cmp=null,rep=null,selT=null,q='',flt='All';const open=new Map();const busy={};
+  let repArea='';
 
   const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const pad=n=>String(n).padStart(2,'0');
@@ -135,6 +136,8 @@
     R.push(['',C.map(c=>`${photoBox(c,ed)}<div style="margin-top:10px"><button class="sc-lk" style="font:600 22px 'EB Garamond',serif;color:#111" onclick="GroveScout.rep('${c.id}')">${e(c.name||'Unnamed')}</button></div><div style="margin-top:8px">${stage(c,ed)}</div>`)]);
     R.push(['Address',C.map(c=>inp(c,'address','Address'))]);
     R.push(['Sets it covers',C.map(c=>{const miss=X.filter(x=>!(c.sets||[]).includes(x.set));return X.filter(x=>(c.sets||[]).includes(x.set)).map(x=>e(titleCase(x.set.split(/\s+[–-]\s+/).slice(1).join(' – ')||x.set))).join(' · ')+miss.map(x=>`<span class="cl-tg">NO ${e((x.set.split(/\s+[–-]\s+/).slice(1).join(' – ')||x.set).toUpperCase())}</span>`).join('')})]);
+    R.push(['Choice',C.map(c=>`<select class="sc-in" aria-label="Choice for ${e(c.name||'this place')}" style="width:56px" ${dis} onchange="GroveScout.rank('${c.id}',${J(cmp)},this.value)">${['',1,2,3].map(n=>`<option value="${n}" ${String((c.rank||{})[cmp]||'')===String(n)?'selected':''}>${n||'–'}</option>`).join('')}</select>`)]);
+    {const FH=C.map(c=>{try{return window.GroveHat?GroveHat.fitHTML('place',c,'','GroveScout.fit',ed):''}catch(x){return ''}});if(FH.some(Boolean))R.push(['Requirements',C.map((c,i)=>FH[i]?`<div class="ef-line" style="margin:0 0 6px">${e(GroveHat.fitText('place',c,''))}</div>${FH[i]}`:'')])}
     if(days.length)R.push(['Free '+daysLabel(days),C.map(c=>days.map(d=>{const v=(c.free||{})[d]||'';return `<button type="button" class="sc-st ${v==='y'?'g':v==='n'?'r':'w'}" style="border:0;cursor:pointer;margin:0 4px 4px 0" ${dis} title="Click to change" onclick="GroveScout.free('${c.id}',${d})">Day ${d}${v==='y'?' · free':v==='n'?' · no':''}</button>`}).join(''))]);
     R.push(['From the Crew Meet',C.map(c=>inp(c,'meet','e.g. 1 hr 20 min'))]);
     R.push(['To the other location',C.map(c=>inp(c,'other','e.g. 25 min'))]);
@@ -150,11 +153,15 @@
       +`<div class="cl-top"><input class="sc-in" aria-label="Name" ${dis} value="${e(c.name||'')}" placeholder="Name of the place" style="font:600 32px 'EB Garamond',serif;width:min(440px,100%);padding:0 4px" onchange="GroveScout.cset('${c.id}','name',this.value)"><span style="width:330px">${stage(c,ed)}</span>
         <div class="sp"><button class="cl-btn" onclick="GroveScout.gallery('${c.id}')">Photos · ${P.length}</button><button class="cl-btn" onclick="GroveScout.print(['report'])">Print</button>${ed&&c.stage!=='Locked'?`<button class="cl-btn o" onclick="GroveScout.lock('${c.id}')">Lock</button>`:''}</div></div>`
       +`<div class="sc-chips">${X.map(x=>`<span class="cl-chip">${e(setChip(x).toUpperCase())}</span>`).join('')}${ed?`<button class="cl-a" onclick="GroveScout.editSets('${c.id}')">${X.length?'Change sets':'Choose its sets'}</button>`:''}</div>`;
+    h+=`<div class="sc-chips" data-areas="1"><b style="font-weight:900;margin-right:4px">Other areas</b>${(c.areas||[]).map(a=>`<span class="cl-chip">${e(String(a).toUpperCase())}${ed?` <button class="sc-x" style="margin-left:4px" aria-label="Remove ${e(a)}" onclick="GroveScout.areaDel('${c.id}',${J(a)})">×</button>`:''}</span>`).join('')}${ed?`<input class="cl-add" style="width:190px" aria-label="Add an area" placeholder="Add an area…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.areaAdd('${c.id}',this.value)">`:''}</div>`;
     const f=(l,inner,w,grow)=>`<label style="${grow?'flex:1;min-width:200px':'width:'+w+'px'}"><span>${l}</span>${inner}</label>`;const inp=(k,ty)=>`<input ${ty?`type="${ty}"`:''} ${dis} value="${e(c[k]||'')}" onchange="GroveScout.cset('${c.id}','${k}',this.value)">`;
     h+=`<div class="sc-meta">${f('Scouted on',inp('on','date'),150)}${f('At',inp('at'),100)}${f('Who came',inp('who'),0,true)}${f('Address',inp('address'),0,true)}${f('Owner',inp('owner'),200)}</div>`;
     const T=tally(c);
     h+=`<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div class="cl-sum"><span><b>${T.n}</b>lines</span><span><b>${T.n-T.p-T.nc}</b>OK</span><span class="${T.p?'bad':''}"><b>${T.p}</b>problem${T.p===1?'':'s'}</span><span><b>${T.nc}</b>not checked</span></div><span style="margin-left:auto">${seg(['All','Problems','Not checked'],flt,'flt')}</span></div>`;
     const show=l=>flt==='All'||(flt==='Problems'?l.s==='p':!l.s);
+    if(flt==='All'&&window.GroveHat){try{const AR2=[...new Set([...(c.lockSets&&c.lockSets.length?c.lockSets:c.sets||[]),...(c.areas||[])].map(x=>String(x).trim()).filter(Boolean))];const multi=AR2.length>1;if(multi&&!AR2.includes(repArea))repArea=AR2[0];const ar=multi?repArea:'';
+        const fh=GroveHat.fitHTML('place',c,ar,'GroveScout.fit',ed);if(fh){const L2=GroveHat.fitRows('place',c,ar);const nc=L2.filter(x=>!x.v).length;
+          h+=grp('g:req','Requirements',String(L2.length),`<div style="padding:10px 14px">${multi?`<div class="cl-seg" role="group" style="margin-bottom:8px">${AR2.map(a=>`<button type="button" class="${a===repArea?'on':''}" onclick="GroveScout.repArea(${J(a)})">${e(titleCase(a.replace(/^.*?\s+[–-]\s+/,'')))}</button>`).join('')}</div>`:''}<div class="ef-line" style="margin:0 0 8px">${e(GroveHat.fitText('place',c,ar))}</div>${fh}</div>`,true,nc?`<span class="cnt">${nc} not checked</span>`:'')}}catch(x){}}
     for(const [k,gl] of GROUPS){const L=lines(c,k);const t=tally(c,k);const vis=L.filter(show);if(flt!=='All'&&!vis.length)continue;
       const right=(t.p?`<span class="cl-tg">${t.p} PROBLEM${t.p===1?'':'S'}</span>`:'')+(t.nc?`<span class="cnt">${t.nc} not checked</span>`:'');
       let body=tbl([250,140,0,90,32],['','Status','Note','Photos',''],vis.map(l=>{const np=(l.ph||[]).filter(id=>GroveImg.has(id)).length;
@@ -326,6 +333,12 @@
     newCandGo,editSets(id){const c=get(id);if(!c||!canEdit())return;modal(`<h2>${e(c.name)}</h2><div class="gp-f"><label>Sets it could play</label></div>${setsPick(c)}<div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveScout.setsGo('${id}')">Save</button></div>`)},
     setsGo(id){const picked=[...document.querySelectorAll('#mdl .scNS:checked')].map(x=>x.value);cupd(id,c=>{c.sets=picked;if(c.lockSets)c.lockSets=c.lockSets.filter(s=>picked.includes(s))});closeModal();render()},
     cset(id,k,v){cupd(id,c=>{c[k]=v});render()},
+    // fit against the Brief's requirements: answered once here, read by every option (Meets m · Close c · Misses x · '' not checked)
+    fit(id,key,v){cupd(id,c=>{c.fit=Object.assign({},c.fit||{});if(v)c.fit[key]=v;else delete c.fit[key]});render()},
+    rank(id,key,v){const n=parseInt(v,10)||0;if(n)for(const o of scands())if(o.id!==id&&+(o.rank||{})[key]===n)cupd(o.id,c=>{c.rank=Object.assign({},c.rank||{});delete c.rank[key]});cupd(id,c=>{c.rank=Object.assign({},c.rank||{});if(n)c.rank[key]=n;else delete c.rank[key]});render()},
+    areaAdd(id,v){const t=String(v).trim();if(!t)return;cupd(id,c=>{c.areas=[...new Set((c.areas||[]).concat([t]))]});render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add an area"]');if(i)i.focus()},30)},
+    areaDel(id,v){cupd(id,c=>{c.areas=(c.areas||[]).filter(a=>a!==v)});render()},
+    repArea(v){repArea=v;render()},
     free(id,d){cupd(id,c=>{c.free=Object.assign({},c.free||{});const v=c.free[d]||'';if(v==='y')c.free[d]='n';else if(v==='n')delete c.free[d];else c.free[d]='y'});render()},
     stage(id,st){const c=get(id);if(!c||!canEdit()||c.stage===st)return;if(st==='Locked'){lockHTML(id);return}const was=c.stage;
       cupd(id,x=>{x.stage=st;if(was==='Locked'){for(const p of x.pwr||[])delete p.sent}});

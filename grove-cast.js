@@ -202,7 +202,7 @@
       const row=c=>{const s=stOf(c,r.rk);const also=(c.roles||[]).filter(x=>x!==r.rk).map(x=>roleOf(x)).filter(Boolean);
         const res=(k,cur)=>cur&&!s.out?ymn(c,r.rk,k,!ed):resChip(s[k]);
         return `<tr class="r ${selC===c.id?'on':''}" onclick="GroveCast.pick('${c.id}')"><td><select class="cs-in" aria-label="Choice" style="padding:3px 4px;width:44px" ${ed?'':'disabled'} onclick="event.stopPropagation()" onchange="GroveCast.rst('${c.id}','${qk(r.rk)}','choice',this.value)">${['',1,2,3].map(n=>`<option value="${n}" ${String(s.choice||'')===String(n)?'selected':''}>${n||'–'}</option>`).join('')}</select></td>
-          <td><b>${e(c.name||'Unnamed')}</b>${c.minor?'<span class="cl-chip">MINOR</span>':''}${also.map(a=>`<br><span class="cl-chip cs-cc" style="margin-left:0">ALSO ${e(a.name)}</span>`).join('')}</td><td>${e(c.union||'')}</td><td>${e(c.home||'')}${c.hire==='Travels'?' <span class="cl-chip cs-cc" style="margin-left:0">TRAVELS</span>':''}</td><td>${linkBits(c)}</td><td>${freeCell(c,r)}</td>
+          <td><b>${e(c.name||'Unnamed')}</b>${c.minor?'<span class="cl-chip">MINOR</span>':''}${fitLine(c,r.rk)}${also.map(a=>`<br><span class="cl-chip cs-cc" style="margin-left:0">ALSO ${e(a.name)}</span>`).join('')}</td><td>${e(c.union||'')}</td><td>${e(c.home||'')}${c.hire==='Travels'?' <span class="cl-chip cs-cc" style="margin-left:0">TRAVELS</span>':''}</td><td>${linkBits(c)}</td><td>${freeCell(c,r)}</td>
           <td><b>${s.out||ROUNDS[s.round]}</b>${roundWhen(c,r.rk)&&!s.out?'<br>'+e(roundWhen(c,r.rk)):''}${s.nt?`<br><span class="cl-chip" style="margin-left:0;background:#1f6b2a;color:#fff" title="Told on ${e(s.nt)}">NOTIFIED</span>`:s.out&&ed?`<br><button class="cl-a" style="padding:0" onclick="event.stopPropagation();GroveCast.notify('${c.id}','${qk(r.rk)}',1)">Mark notified</button>`:''}</td><td>${res('aud',s.round===1)}</td><td>${res('cb',s.round===2)}</td>
           <td onclick="event.stopPropagation()"><input class="cs-in" style="width:54px;text-align:right;padding:3px 5px" aria-label="Callbacks for ${e(c.name||'this person')}" value="${cbCount(c,r.rk)||''}" placeholder="0" ${ed?'':'disabled'} onchange="GroveCast.rst('${c.id}','${qk(r.rk)}','cbn',this.value===''?'':Math.max(0,parseInt(this.value,10)||0))"></td></tr>`};
       const A=L.filter(c=>active(c,r.rk)).filter(m).sort(cmp),P=L.filter(c=>!active(c,r.rk)).filter(m).sort(cmp);
@@ -236,6 +236,7 @@
       <div style="font-weight:700;margin-top:-10px">${e(roleLabel(r))}${s.out?` · ${s.out}`:''}</div>
       <div class="steps">${ROUNDS.map((w,i)=>`<button type="button" class="${!s.out&&i===s.round?'on':!s.out&&i<s.round?'past':''}" ${dis} onclick="GroveCast.round('${id}','${K}',${i})">${w}</button>`).join('')}</div>
       <div class="chips"><span class="cs-lbl" style="margin:0">Choice</span><span class="cs-ymn" role="group">${[1,2,3,''].map(n=>`<button type="button" class="${String(s.choice||'')===String(n)?'on k':''}" ${dis} onclick="GroveCast.rst('${id}','${K}','choice','${n}')">${n||'–'}</button>`).join('')}</span></div>
+      ${(()=>{try{const fh=window.GroveHat?GroveHat.fitHTML('person',c,rk,'GroveCast.fit',ed):'';return fh?sec('fit','Requirements',`<div class="full"><div class="ef-line" style="margin:0 0 6px">${e(GroveHat.fitText('person',c,rk))}</div>${fh}</div>`,true):''}catch(x){return ''}})()}
       <div class="g2">${cc?pin('Cell','cell')+pin('Email','email'):''}${sel('Union','union',UNION)}${cc?pin('Agent / manager','agent'):''}${inp('Home base','home','e.g. Corona, Queens')}${sel('Hire','hire',[['','Local'],['Travels','Travels']])}
         <label class="full"><span>Also reading for</span><select ${dis} onchange="GroveCast.also('${id}','${K}',this.value)"><option value="">–</option>${others.map(o=>`<option value="${e(o.rk)}" ${also===o.rk?'selected':''}>${e(roleLabel(o))}</option>`).join('')}</select></label></div>
       ${sec('links','Links',url('Headshot','head')+url('Résumé','res')+url('Reel','reel')+url('Self-tape','tape'),true)}
@@ -382,6 +383,8 @@
 
   // ---------- actions
   function cupd(id,fn){const c=get(id);if(!c||!canEdit())return null;fn(c);put('cand',c);return c}
+  // how a candidate sits against the role's requirements in the Producer's Brief (the reason beside the director's Choice)
+  function fitLine(c,rk){try{if(!window.GroveHat)return '';const t=GroveHat.fitText('person',c,rk);if(!t)return '';GroveHat.fitCss();return `<div class="ef-line">${e(t)}</div>`}catch(x){return ''}}
   function setSt(id,rk,patch){return cupd(id,c=>{c.st=c.st||{};c.st[rk]=Object.assign(stOf(c,rk),patch)})}
   // the Roster follows the round: Offer → Offer out, Confirmed → the person on the Roster
   // what Casting knows goes onto the Roster person: typed fields and accepted audition answers (contact, union, agent,
@@ -424,7 +427,7 @@
     const pp=document.getElementById('pp');const ph=selC&&view!=='Roles'&&view!=='Breakdown'?candPanel(selC):'';
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
 
-  window.GroveCast={tog(k,on){open.set(k,!!on)},
+  window.GroveCast={fit(id,key,v){cupd(id,c=>{c.fit=Object.assign({},c.fit||{});if(v)c.fit[key]=v;else delete c.fit[key]});render()},tog(k,on){open.set(k,!!on)},
     view(v){view=v;selC=null;render()},search(v){q=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     flt(v){flt=v;render()},role(k){selRole=uq(k);selC=null;render()},openRole(k){selRole=uq(k);view='Candidates';selC=null;if(GroveBoard.tool()!=='people'||page!=='Casting')GroveShell.tool('people','Casting');else render()},
     pick(id,k){selC=id;if(k)selRole=uq(k);render()},ses(id){selS=id;selC=null;render()},
