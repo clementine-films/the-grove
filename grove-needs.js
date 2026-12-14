@@ -419,8 +419,8 @@
     const out=N.filter(n=>returns(n)&&st(n)>=3&&st(n)<5).map(n=>({id:n.id,n:n.n,q:+n.q||1,src:n.src,from:n.from||'',ret:n.ret||'',who:who(n.retWho||n.own),late:!!(n.ret&&n.ret<t)}));
     const sc=isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got&&!c.school.ret&&!myLead()?{back:c.school.back||'',who:who(c.school.who),late:!!(c.school.back&&c.school.back<t)}:null;
     const val=n=>{if(!mon)return null;const m=mny(n.id);return num(m.paid)??num(m.est)};
-    const bought=N.filter(n=>n.src==='buy'&&st(n)>=3&&!USED_UP.includes(n.dept)).map(n=>{const m=mon?mny(n.id):{};return {id:n.id,n:n.n,q:+n.q||1,dept:n.dept,st:st(n),from:n.from||'',cost:val(n),acct:m.acct||acctFor(n),card:m.card||''}});
-    const kept=N.filter(n=>n.src==='bar'&&(+n.keep||0)>0).map(n=>({id:n.id,n:n.n,q:+n.q||1,keep:Math.min(+n.q||1,+n.keep||0),dept:n.dept,from:n.from||''}));
+    const bought=N.filter(n=>n.src==='buy'&&!n.gift&&st(n)>=3&&!USED_UP.includes(n.dept)).map(n=>{const m=mon?mny(n.id):{};return {id:n.id,n:n.n,q:+n.q||1,dept:n.dept,st:st(n),from:n.from||'',cost:val(n),acct:m.acct||acctFor(n),card:m.card||''}});
+    const kept=N.filter(n=>n.src==='bar'&&(+n.keep||0)>0).map(n=>({id:n.id,n:n.n,q:+n.q||1,keep:Math.min(+n.q||1,+n.keep||0),dept:n.dept,from:n.from||''})).concat(N.filter(n=>n.gift&&st(n)>=3).map(n=>({id:n.id,n:n.n,q:+n.q||1,keep:+n.q||1,dept:n.dept,from:n.from||'',gift:1})));
     return {out,school:sc,bought,kept}}
   // the Wrap Book's returns log: everything that went back (or still has to)
   function returnsLog(){const N=needs().filter(n=>!n.cut&&returns(n)&&st(n)>=3&&sees(n));const S={rent:'Rented',bar:'Buy and return',borrow:'Borrowed'};

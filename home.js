@@ -226,7 +226,7 @@
   const CREW_UNION=['','Non-Union','IATSE','Teamsters','DGA'];
   const UNITS=['Hour','Day','Week','Flat','Per item','Per person'];
   const SIZES=[['height','Height'],['weight','Weight'],['shirt','Shirt'],['jacket','Jacket'],['waist','Pants waist'],['inseam','Pants inseam'],['dress','Dress'],['shoe','Shoe'],['hat','Hat']];
-  const VENDOR_TYPES=['Rentals','Grip & Electric','Camera','Catering','Crafty','Props','Wardrobe','Set Dressing','Expendables','Transportation','Locations','Post','Insurance','Payroll','Other'];
+  const VENDOR_TYPES=['Rentals','Grip & Electric','Camera','Catering','Crafty','Props','Wardrobe','Set Dressing','Expendables','Transportation','Locations','Post','Insurance','Payroll','Brand','Agency','Other'];
 
   let tab=(()=>{try{const t=sessionStorage.getItem('g.htab');return ['prod','slate','pv','rates','rules','pace'].includes(t)?t:'prod'}catch(x){return 'prod'}})(),data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
   const $=id=>document.getElementById(id);

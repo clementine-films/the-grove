@@ -151,8 +151,11 @@
       crew(){const on=M.crew.filter(y=>!y.off);if(!on.length)return '';const ph=!!(L.phones||{})[t];const mine=crewS?new Set(x.depts):new Set();
         const ents=[];on.forEach(y=>y.depts.forEach((dp,i)=>ents.push({y,title:y.titles[i]||'',dept:dp,key:y.id+'|'+i})));const CC=crewCols(L,ents);
         const side=list=>{const ls=[];list.filter(g=>CC.by[g]).forEach(g=>{ls.push({hd:cgName(L,g)});CC.by[g].forEach(r=>ls.push({r,dp:r.dept}))});return ls};
-        const col=ls=>`<table class="cx-t cx-crew">${TH(['Title','Name'].concat(ph?['Phone']:[]).concat(['Call']))}<tbody>${ls.map(l=>l.hd?`<tr class="cx-dh"><td colspan="${ph?4:3}">${e(l.hd)}</td></tr>`:`<tr class="${!master&&(mine.has(l.dp)||l.r.y.id===pid)?'cx-hi':''}"><td>${e(l.r.title)}</td><td>${e(l.r.y.name)}</td>${ph?`<td>${e(phoneOf(l.r.y.id))}</td>`:''}<td><b>${clk(l.r.y.call)}</b></td></tr>`).join('')}</tbody></table>`;
+        const col=ls=>`<table class="cx-t cx-crew">${TH(['Title','Name'].concat(ph?['Phone']:[]).concat(['Call']))}<tbody>${ls.map(l=>l.hd?`<tr class="cx-dh"><td colspan="${ph?4:3}">${e(l.hd)}</td></tr>`:l.sp?`<tr><td>${e(l.sp.title)}</td><td>${e(l.sp.name||'')}</td>${ph?'<td></td>':''}<td></td></tr>`:`<tr class="${!master&&(mine.has(l.dp)||l.r.y.id===pid)?'cx-hi':''}"><td>${e(l.r.title)}</td><td>${e(l.r.y.name)}</td>${ph?`<td>${e(phoneOf(l.r.y.id))}</td>`:''}<td><b>${clk(l.r.y.call)}</b></td></tr>`).join('')}</tbody></table>`;
         const A=side(CC.left),B=side(CC.right);
+        // specialists the day's scene hazards need (Schedule), as slots on the crew list; filled when a name is typed
+        try{if(window.GroveSafety){const have=new Set(on.flatMap(y=>y.titles.map(t=>String(t).trim().toLowerCase())));const sp=GroveSafety.specs(M.d).filter(x=>!have.has(x.title.toLowerCase()));
+          if(sp.length){const T=B.length<=A.length?B:A;T.push({hd:'SAFETY'});sp.forEach(x=>T.push({sp:x}))}}}catch(er){}
         return S_('crew',`<div class="cx-cols">${A.length?col(A):'<div></div>'}${B.length?col(B):'<div></div>'}</div>`,`Total Crew ${on.length}`)},
       el(){let L2=elements(M);if(cast){const mine=new Set((x.scs||[]).map(s=>String(s).split(' ')[0]));L2=L2.filter(r=>/wardrobe|costume|makeup|hair/i.test(r.cat)&&r.scs.some(s=>mine.has(String(s).split(' ')[0])))}
         if(!L2.length)return '';const md=crewS?x.depts:[];
@@ -231,6 +234,7 @@
   function elements(M){const out={};const skip=/^(cast|background|day players?|extras|production notes|permit \/ insurance)$/i;
     for(const r of M.scenes){const s=S[r.sc]||{};
       for(const [cat,v] of Object.entries(s.d||{})){if(skip.test(cat))continue;String(v||'').split(/\s*[,;·\n]\s*/).map(t=>t.trim()).filter(Boolean).forEach(nm=>{const id=cat+'|'+nm.toLowerCase();const o=out[id]||(out[id]={cat,name:nm,scs:[],qty:'',notes:'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)})}for(const id of s.els||[]){const x=(typeof EL==='object'&&EL||{})[id];if(!x||skip.test(x.cat||''))continue;const o=out[id]||(out[id]={cat:x.cat||'',name:x.name||'',scs:[],qty:x.qty||'',notes:x.notes||'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)}}
+    try{if(window.GrovePlace)GrovePlace.elements(M).forEach(o=>{out['pl|'+o.k]=o})}catch(x){}
     return Object.values(out)}
 
   // Movement plan (Master back): one lane per vehicle, stops left to right with times; then everyone getting there their own way
