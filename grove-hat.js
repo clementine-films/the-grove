@@ -86,7 +86,7 @@
     o.sw=o.sw||{};o.locks=o.locks||{};o.sugNo=o.sugNo||{};o.log=o.log||[];return o}
   function rec(h){h=h||H();const r=h&&h.get('phb');const d=r&&r.d?clone(r.d):null;if(!d)return BLANK();return norm(d.v===2?Object.assign(BLANK(),d):migrate(d))}
   function put(o){const h=H();if(!h||!canEdit())return false;return h.put('phb',{t:'phb',ar:'hat',w:['hat'],d:o})}
-  function mut(fn,quiet){if(!canEdit()){toast('You can view the Producer’s Brief, not change it');return}const o=rec();if(fn(o)===false)return;put(o);if(!quiet)soon()}
+  function mut(fn,quiet){if(!canEdit()){toast('You can view the Producer’s Brief, not change it');return}const o=rec();if(fn(o)===false)return;try{needSync(o)}catch(x){}put(o);needsOut();if(!quiet)soon()}
   const logIt=(o,t,why)=>{o.log=(o.log||[]);o.log.unshift({at:Date.now(),t,why:why||''});o.log=o.log.slice(0,400)};
   const elOf=(o,id)=>o.el.find(x=>x.id===id);
 
@@ -268,11 +268,68 @@
     if(x.pid){const c=crew().find(z=>z.id===x.pid);if(c)return ['On the crew',`People · ${c.t}`]}
     return null}
   // suggested requirements (dotted until accepted), from facts only
-  function reqSug(x){const out=[];const no=new Set(x.reqNo||[]);const have=new Set((x.req||[]).map(r=>r.sg).filter(Boolean));const add=(k,n,why)=>{if(!no.has(k)&&!have.has(k))out.push({k,n,why})};
+  function reqSug(x,o){const out=[];const no=new Set(x.reqNo||[]);const have=new Set((x.req||[]).map(r=>r.sg).filter(Boolean));const add=(k,n,why)=>{if(!no.has(k)&&!have.has(k))out.push({k,n,why})};
     if(x.ck){const R=(castcfg().roles||{})['c:'+x.ck]||{};if(T(R.age))add('cast:age','Age '+T(R.age),'From the Casting breakdown');
       String(R.req||'').split(/(?<=[.;])\s+/).map(T).filter(Boolean).forEach((s,i)=>add('cast:req:'+i,s.replace(/\.$/,''),'From the Casting breakdown'))}
     if(x.lk||x.srv.sc.length&&x.home==='LOCATIONS')(x.srv.sc||[]).forEach(sc=>{const s=SCN()[sc]||{};const dn=String(s.dn||'').toUpperCase();if(/DUSK|DAWN|MAGIC|SUNSET|SUNRISE/.test(dn)){const d=scDay(sc);add('light:'+sc,`Sc ${sc} ${dn.toLowerCase()} light${d?', '+dayName(d):''}`,'From the Board · real light')}});
+    if(x.home==='LOCATIONS')sdOffers(o||rec(),x).forEach(f=>out.push(f));
     return out}
+
+  // =====================================================================================================================
+  // SCRIPT DESK'S LOCATION NEEDS (Dec 14, agreed 5:41 – 5:43 PM). One list, two tools.
+  // Script Desk sends each set's needs in its copy (`sdsrc`.d.o.needs = [{set, L:[{id,x,q,sc,ed,gEd}]}], needsGone = ids removed there).
+  // Here a need is a requirement on the set's location element: offered dotted, Essential on Accept, the level hers to change.
+  //   req {id:'sd_<need id>', n, lv, sg:'sd:<need id>', set:<SET>, ed?: reworded / added here at (waiting for Script Desk), gn?: made here, not in Script Desk yet}
+  // A set with needs and no location element in the Brief gets one made (To place, home LOCATIONS, serving that set's scenes; src 'set:<SET>').
+  // A requirement typed here on a set's element goes to Script Desk the same way (needsOut → g_<script id> {n:[{set,id,x,ed}], nx:[ids removed here]};
+  // Script Desk takes it in with the same ids, see linkPull there). Removing in either tool removes in both. Fit answers hang on the
+  // requirement's id, so a reworded requirement keeps them.
+  // =====================================================================================================================
+  const setK=v=>String(v||'').toUpperCase().trim();
+  const sdCopy=()=>{const r=safe(()=>H().get('sdsrc'),null);const d=r&&r.d;return d&&d.id&&d.id!=='fd'&&d.o&&Array.isArray(d.o.needs)?d:null};
+  function sdSets(){const d=sdCopy();if(!d)return null;const by={};
+    scKeys().forEach(sc=>{const s=SCN()[sc]||{};if(s.src!=='sd'||s.cut)return;const k=setK(s.set);if(!k)return;(by[k]=by[k]||{k,set:s.set,scs:[],L:[]}).scs.push(String(sc))});
+    const all=new Map();(d.o.needs||[]).forEach(n=>{const k=setK(n&&n.set);const L=((n&&n.L)||[]).filter(z=>z&&z.id&&T(z.x)).map(z=>({id:String(z.id),x:T(z.x),ed:+z.ed||0,gEd:+z.gEd||0,sc:z.sc,q:z.q||''}));L.forEach(z=>all.set(z.id,[k,z]));if(by[k])by[k].L=L});
+    return {id:d.id,sets:Object.values(by),all,gone:new Set(d.o.needsGone||[])}}
+  // the one element a set's needs live on: the one made for the set, else the one already carrying them, else the location element serving most of its scenes
+  function setOwner(o,st){const cov=x=>{const A=new Set([...(x.srv.sc||[]),...(x.lk?locScs(x.lk):[])].map(String));return st.scs.filter(sc=>A.has(sc)).length};
+    return o.el.find(x=>x.src==='set:'+st.k)||o.el.find(x=>x.home==='LOCATIONS'&&(x.req||[]).some(r=>r.set===st.k&&/^sd:/.test(r.sg||'')))||o.el.filter(x=>x.home==='LOCATIONS'&&cov(x)>0).sort((p,q)=>cov(q)-cov(p))[0]||null}
+  const sdGoneIds=o=>new Set((o.sdX||[]).map(z=>z.id));
+  // needs not yet accepted or removed, for the element they belong on
+  function sdOffers(o,x){const D=sdSets();if(!D)return [];const no=sdGoneIds(o);const have=new Set(o.el.flatMap(y=>(y.req||[]).map(r=>r.sg)).filter(Boolean));const out=[];
+    D.sets.forEach(st=>{if(!st.L.length||(setOwner(o,st)||{}).id!==x.id)return;st.L.forEach(n=>{if(!no.has(n.id)&&!have.has('sd:'+n.id))out.push({k:'sd:'+n.id,n:n.x,why:'From Script Desk · Location Needs',set:st.k,rid:'sd_'+n.id})})});return out}
+  // bring the Brief in line with Script Desk's list. Returns true when it changed something.
+  function needSync(o){const D=sdSets();if(!D)return false;let ch=false;o.sdX=o.sdX||[];
+    // removed here: forgotten once Script Desk no longer holds it
+    {const k=o.sdX.filter(z=>D.all.has(z.id)||Date.now()-(z.at||0)<6e5);if(k.length!==o.sdX.length){o.sdX=k;ch=true}}
+    const X=sdGoneIds(o);
+    o.el.forEach(x=>{const keep=[];(x.req||[]).forEach(r=>{const m=/^sd:(.+)$/.exec(r.sg||'');if(!m){keep.push(r);return}const hit=D.all.get(m[1]);
+        if(!hit){if(r.gn&&!D.gone.has(m[1])){keep.push(r);return}ch=true;logIt(o,`${x.n} · “${r.n}” removed`,'Removed in Script Desk');return}
+        const n=hit[1];if(r.gn){delete r.gn;ch=true}
+        if(r.ed){if(n.gEd>=r.ed||n.ed>r.ed){delete r.ed;if(r.n!==n.x)r.n=n.x;ch=true}}
+        else if(r.n!==n.x){logIt(o,`${x.n} · “${r.n}” reworded to “${n.x}”`,'Reworded in Script Desk');r.n=n.x;ch=true}
+        if(r.set!==hit[0]){r.set=hit[0];ch=true}keep.push(r)});
+      if(keep.length!==(x.req||[]).length)x.req=keep});
+    // every set with needs has its element
+    D.sets.forEach(st=>{const ids=st.L.map(n=>n.id).filter(id=>!X.has(id));if(!ids.length)return;const key='set:'+st.k;let x=setOwner(o,st);
+      if(!x){const known=new Set((o.sdN||{})[st.k]||[]);if(o.sugNo[key]&&ids.every(id=>known.has(id)))return;delete o.sugNo[key];
+        x=newEl(o,{n:tc(T(st.set)),home:'LOCATIONS',src:key,srv:{sc:st.scs.slice(),day:[],el:[]}});logIt(o,`${x.n} · added for its Location Needs`,'From Script Desk');ch=true}});
+    // the element made for a set follows the script's scenes for that set
+    D.sets.forEach(st=>{const x=o.el.find(y=>y.src==='set:'+st.k);if(!x)return;const no=new Set(x.srvNo||[]);const nx=[...new Set([...x.srv.sc.filter(sc=>SCN()[sc]),...st.scs.filter(sc=>!no.has('sc:'+sc))])];if(nx.join('|')!==x.srv.sc.join('|')){x.srv.sc=nx;ch=true}});
+    // a requirement typed here on a set's element is a Location Need too
+    o.el.forEach(x=>{if(x.home!=='LOCATIONS')return;const st=D.sets.find(z=>setOwner(o,z)===x);if(!st)return;(x.req||[]).forEach(r=>{if(r.sg||!T(r.n))return;r.sg='sd:g'+r.id;r.set=st.k;r.gn=1;r.ed=Date.now();ch=true})});
+    return ch}
+  // tell Script Desk what was added, reworded or removed here (the person's own Script Desk storage, like special scene tags)
+  let gnT=0,gnLast=null;
+  function needsOut(){clearTimeout(gnT);gnT=setTimeout(()=>{try{const d=sdCopy();if(!d||!window.CFAccount||!canEdit())return;const col=CFAccount.collection('scriptdesk');if(!col)return;const o=rec();const N=[];
+      o.el.forEach(x=>(x.req||[]).forEach(r=>{const m=/^sd:(.+)$/.exec(r.sg||'');if(m&&r.ed&&r.set){const st=(sdSets()||{sets:[]}).sets.find(z=>z.k===r.set);N.push({set:st?st.set:r.set,id:m[1],x:r.n,ed:r.ed})}}));
+      const NX=(o.sdX||[]).map(z=>z.id);const sig=d.id+JSON.stringify([N,NX]);if(sig===gnLast)return;const ref=col.doc('g_'+d.id);
+      const write=()=>ref.set({kind:'g'},{merge:true}).then(()=>ref.update({n:N,nx:NX})).then(()=>{gnLast=sig});
+      if(gnLast===null&&!N.length&&!NX.length)ref.get().then(g=>{const q=(g.exists&&g.data())||{};if((q.n||[]).length||(q.nx||[]).length)return write();gnLast=sig}).catch(()=>{});else write().catch(()=>{})}catch(x){}},1500)}
+  // called whenever Script Desk's copy or the Brief changes, and when Scouting reads requirements
+  let niT=0;function needsSoon(){clearTimeout(niT);niT=setTimeout(needsIn,400)}
+  function needsIn(){try{if(typeof PROD==='undefined'||!PROD||!H()||!sdCopy())return;if(canEdit()){const o=rec();if(needSync(o)){put(o);if(ON())soon();else safe(()=>{if(GroveBoard.tool()==='loc'&&window.GroveScout&&GroveScout.redraw)GroveScout.redraw()})}}needsOut()}catch(x){}}
+  {let hk=null;setInterval(()=>{const h=H();if(!h||hk===h)return;hk=h;gnLast=null;h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('phb'))needsSoon()});needsSoon()},1500)}
   // Plan B candidates from facts
   function pbSug(o,x){if((x.pb||{}).k)return null;if(x.ck){const c=castSecond(x.ck);if(c)return `${c.name} · ranked second in Casting`}
     if(x.lk){const lk=String(x.lk).toLowerCase();const sets=new Set(locScs(x.lk).map(sc=>T((SCN()[sc]||{}).set)));const fits=z=>z.stage!=='Dropped'&&z.stage!=='Locked'&&(z.sets||[]).some(s=>sets.has(T(s)));const r2=scouts().find(z=>fits(z)&&Object.values(z.rank||{}).some(v=>+v===2));if(r2)return `${r2.name} · choice 2 in Scouting`;const c=scouts().find(z=>z.stage==='On Hold'&&(z.sets||[]).some(s=>sets.has(T(s))));if(c)return `${c.name} · On Hold in Scouting`}
@@ -305,7 +362,7 @@
   function ui(){if(U&&U.k===UK())return U;let s={};try{s=JSON.parse(localStorage.getItem(UK())||'{}')}catch(x){}
     U=Object.assign({k:UK(),tab:'sc',open:null,scOpen:null,ptab:'decide',sf:'',sum:1,dept:'',ess:0,gaps:0,und:0,q:'',tray:0,tick:{},grp:{'':1,Fixed:1,Protect:1,Flex:0,'Gives first':0},rsc:null,full:null,rv:'sc',addLn:0,ownEd:null},s);U.k=UK();U.ownEd=null;U.addLn=0;return U}
   function keep(){try{const s=Object.assign({},U);delete s.ownEd;delete s.k;delete s.tick;localStorage.setItem(UK(),JSON.stringify(s))}catch(x){}}
-  let rqTyped={};
+  let rqTyped={},rqEd=null,RND=0;   // rqEd {el,rid,v}: the requirement being reworded and what is typed so far (kept through a redraw)
 
   // ---------- small pieces
   const pips=(w,cls,sug,title)=>`<span class="hb-pip ${w==null?'none':''} ${cls||''}" title="${e(title||'')}">${[1,2,3,4,5].map(i=>`<i class="${w!=null&&i<=w?(sug?'s':'f'):''}"></i>`).join('')}</span>`;
@@ -402,9 +459,10 @@
   function decideHTML(o,x,ed,im,sg){const id=x.id;const dis=ed?'':'disabled';
     const imP=`<span class="hb-pip big">${[1,2,3,4,5].map(i=>`<button type="button" class="${im!=null&&i<=im?(x.imp==null?'s':'f'):''}" ${ed?`onclick="GroveHat.imp(${a(id)},${i})"`:'disabled'} title="${i} · ${IM[i][0]}. ${IM[i][1]}" aria-label="Importance ${i}"></button>`).join('')}</span>`;
     const tq=TIERS.map(([t,q])=>`<button type="button" class="${x.tier===t?'on':''}" ${ed?`onclick="GroveHat.tier(${a(id)},${a(t)})"`:'disabled'}>${kd(t)}<span><b>${e(q)}</b>${e(t)}</span></button>`).join('');
-    const RS=reqSug(x);
-    const reqs=(x.req||[]).map(r=>`<span class="hb-req ${r.lv}"><button type="button" ${ed?`onclick="GroveHat.rqLv(${a(id)},${a(r.id)})"`:'disabled'} title="${ed?'Click to change':''}">${e(r.n)} · ${LV[r.lv]}</button>${ed?`<button type="button" class="hb-x" aria-label="Remove ${e(r.n)}" onclick="GroveHat.rqDel(${a(id)},${a(r.id)},this)">✕</button>`:''}</span>`).join('')
-      +RS.map(r=>`<span class="hb-req sg" title="${e(r.why)}">${e(r.n)} · Essential${ed?` <button type="button" onclick="GroveHat.rqAcc(${a(id)},${a(r.k)})">Accept</button> <button type="button" onclick="GroveHat.rqRej(${a(id)},${a(r.k)})">Reject</button>`:''}</span>`).join('')+(x.ovr||[]).map(v=>`<div class="ef-ovr">Chosen with an override · ${e(v.rq)} · ${e(v.why)}${v.on?' · '+e(v.on):''}</div>`).join('');
+    const RS=reqSug(x,o);const rqE=ed&&rqEd&&rqEd.el===id?rqEd.rid:null;
+    const reqs=(x.req||[]).map(r=>rqE===r.id?`<span class="hb-req ${r.lv} ed"><input type="text" id="hbRqEd" aria-label="Reword ${e(r.n)}" value="${e(rqEd.v!=null?rqEd.v:r.n)}" size="${Math.max(8,(rqEd.v!=null?rqEd.v:r.n).length+1)}" oninput="this.size=Math.max(8,this.value.length+1);GroveHat.rqDraft(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();GroveHat.rqName(${a(id)},${a(r.id)},this.value)}else if(event.key==='Escape'){event.preventDefault();GroveHat.rqEdit(null)}" onblur="if(this.isConnected)GroveHat.rqName(${a(id)},${a(r.id)},this.value)"></span>`
+      :`<span class="hb-req ${r.lv}"><button type="button" ${ed?`onclick="GroveHat.rqLv(${a(id)},${a(r.id)})"`:'disabled'} title="${ed?'Click to change':''}">${e(r.n)} · ${LV[r.lv]}</button>${ed?`<button type="button" class="hb-pen" aria-label="Reword ${e(r.n)}" title="Reword" onclick="GroveHat.rqEdit(${a(id)},${a(r.id)})"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 1.8l2 2L4 10l-2.6.6L2 8z"/></svg></button><button type="button" class="hb-x" aria-label="Remove ${e(r.n)}" onclick="GroveHat.rqDel(${a(id)},${a(r.id)},this)">✕</button>`:''}</span>`).join('')
+      +RS.map(r=>`<span class="hb-req sg" title="${e(r.why)}">${e(r.n)} · Essential${ed?` <button type="button" onclick="GroveHat.rqAcc(${a(id)},${a(r.k)})">Accept</button> <button type="button" onclick="GroveHat.rqRej(${a(id)},${a(r.k)},this)">Reject</button>`:''}</span>`).join('')+(x.ovr||[]).map(v=>`<div class="ef-ovr">Chosen with an override · ${e(v.rq)} · ${e(v.why)}${v.on?' · '+e(v.on):''}</div>`).join('');
     const pbk=[['2nd','Second choice'],['less','A lesser version'],['none','None · accepted']];const ps=pbSug(o,x);
     const people=crew();const cwIn=x.cw&&!people.some(p=>p.n===x.cw);
     return `<div class="hb-fd"><h4>Importance</h4><div class="hb-irow">${imP}<span class="hb-mean"${x.imp==null&&sg?` title="Suggested from ${e(sg.from)}"`:''}>${im?`${im} · ${IM[im][0]}`:'Not set'}</span></div></div>
@@ -769,10 +827,11 @@
 
   // ---------- fit in the homes: Casting (a candidate), Scouting (a place) and Needs read and write through these
   function fitSubj(kind,rc,extra){if(kind==='person')return {k:'person',c:rc,ck:String(extra||'').replace(/^c:/,'')};if(kind==='need')return {k:'need',n:rc};return {k:'place',c:rc,loc:rc.loc&&LOCS_()[rc.loc]?rc.loc:'',area:extra||''}}
-  function fitRows(kind,rc,extra){return fitList(rec(),fitSubj(kind,rc,extra))}
+  function fitRows(kind,rc,extra,offered){const o=rec();const S=fitSubj(kind,rc,extra);const L=fitList(o,S);if(kind==='place')needsSoon();if(!offered||kind!=='place')return L;
+    const multi=S.c&&S.area&&candAreas(S.c).length>1;subjEls(o,S).forEach(x=>sdOffers(o,x).forEach(f=>{const r={id:f.rid,n:f.n,lv:'E'};const v=fitRead(o,x,r,S);L.push({key:fitKey(x,r,multi?S.area:''),el:x.id,eln:x.n,eth:!!x.eth,rid:r.id,n:r.n,lv:'E',v:v.v||'',src:v.src||'',why:v.why||'',on:S.c?candName(S.c):S.loc||'',off:1})}));return L}
   // rows for a home: requirement · level · Meets / Close / Misses (click the lit one again to clear it)
-  function fitHTML(kind,rc,extra,fn,ed){const L=fitRows(kind,rc,extra);if(!L.length)return '';const o=rec();const ov=ovrOn(o,kind==='place'?candName(rc):rc.name||rc.n||'');
-    return `<div class="ef-rows">${L.map(f=>`<div class="ef-row${f.src==='sug'?' sg':''}"><span class="ef-n"><span class="hb-req ${f.lv}">${LV[f.lv]}</span><b>${e(f.n)}</b>${f.why&&f.src!=='you'&&words(factOf(f.why))!==words(f.n)?`<small title="${e(f.why)}">${e(factOf(f.why))}</small>`:''}</span><span class="ef-seg" role="group" aria-label="${e(f.n)}">${[['m','Meets'],['c','Close'],['x','Misses']].map(([v,n])=>`<button type="button" class="${f.v===v?'on v'+v+(f.src==='sug'?' sg':''):''}" ${ed?'':'disabled'} aria-pressed="${f.v===v&&f.src==='you'}" onclick="event.stopPropagation();${fn}('${e(rc.id)}','${e(f.key)}','${f.v===v&&f.src==='you'?'':v}')">${n}</button>`).join('')}</span></div>`).join('')}${ov.map(v=>`<div class="ef-ovr">Chosen with an override · ${e(v.rq)} · ${e(v.why)}</div>`).join('')}</div>`}
+  function fitHTML(kind,rc,extra,fn,ed){const L=fitRows(kind,rc,extra,true);if(!L.length)return '';const o=rec();const ov=ovrOn(o,kind==='place'?candName(rc):rc.name||rc.n||'');
+    return `<div class="ef-rows">${L.map(f=>`<div class="ef-row${f.src==='sug'?' sg':''}"><span class="ef-n"><span class="hb-req ${f.off?'sg':f.lv}"${f.off?' title="From Script Desk · not accepted in the Brief yet"':''}>${LV[f.lv]}</span><b>${e(f.n)}</b>${f.why&&f.src!=='you'&&words(factOf(f.why))!==words(f.n)?`<small title="${e(f.why)}">${e(factOf(f.why))}</small>`:''}</span><span class="ef-seg" role="group" aria-label="${e(f.n)}">${[['m','Meets'],['c','Close'],['x','Misses']].map(([v,n])=>`<button type="button" class="${f.v===v?'on v'+v+(f.src==='sug'?' sg':''):''}" ${ed?'':'disabled'} aria-pressed="${f.v===v&&f.src==='you'}" onclick="event.stopPropagation();${fn}('${e(rc.id)}','${e(f.key)}','${f.v===v&&f.src==='you'?'':v}')">${n}</button>`).join('')}</span></div>`).join('')}${ov.map(v=>`<div class="ef-ovr">Chosen with an override · ${e(v.rq)} · ${e(v.why)}</div>`).join('')}</div>`}
   const factOf=w=>{const t=String(w||'');const m=/^From [^·]+ · (.+)$/.exec(t);const x=m?m[1]:t;return x.charAt(0).toUpperCase()+x.slice(1)};
   const ovrOn=(o,name)=>{name=T(name).toLowerCase();if(!name)return [];return o.el.flatMap(x=>(x.ovr||[]).filter(v=>T(v.on).toLowerCase()===name))};
 
@@ -1691,7 +1750,7 @@
   .hb-rw{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;border:1.5px solid #111;background:#fff}
   .hb-req{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:11px;padding:2px 7px;margin:2px 4px 2px 0;border:1.5px solid ${IND}}
   .hb-req.E{background:${IND};color:#fff}.hb-req.P{background:#dfe1f5;color:${IND};border-color:#dfe1f5}.hb-req.O{background:#fff;color:${IND};border-style:dashed}.hb-req.sg{background:#fff;color:${IND};border-style:dotted}
-  .hb-req button{border:0;background:none;color:inherit;padding:0;font:900 11px Lato,sans-serif;cursor:pointer}.hb-req button:disabled{cursor:default}
+  .hb-req button{border:0;background:none;color:inherit;padding:0;font:900 11px Lato,sans-serif;cursor:pointer}.hb-req .hb-pen{display:inline-flex;align-items:center;opacity:.85}.hb-req.ed{background:#fff!important;border-style:solid;max-width:100%}.hb-req.ed input{border:0;outline:0;background:transparent;color:${IND};-webkit-text-fill-color:${IND};font:900 11px Lato,sans-serif;padding:0;min-width:80px;max-width:100%}.hb-req button:disabled{cursor:default}
   .hb-essn{display:inline-block;font-weight:900;font-size:10.5px;background:${IND};color:#fff;padding:0 6px;line-height:17px;white-space:nowrap}
   .hb-nopb,.hb-amb{display:inline-block;font-weight:900;font-size:10.5px;background:${AMBT};color:${AMBK};border:1.5px solid ${AMB};padding:0 6px;line-height:15px;white-space:nowrap}
   .hb-pbok{font-weight:900;font-size:10.5px;white-space:nowrap}
@@ -1826,7 +1885,7 @@
   .ef-rows{display:flex;flex-direction:column;gap:5px;max-width:100%;min-width:0}.ef-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #111;padding:5px 8px;background:#fff}
   .ef-row.sg{border-style:dotted;border-width:2px}.ef-n{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;font:13px/1.35 Lato,sans-serif;color:#111}.ef-n b{font-weight:900}.ef-n small{font-size:11px;font-weight:700;color:#111;flex-basis:100%;overflow-wrap:anywhere;white-space:normal}.ef-row{min-width:0}.ef-n b{overflow-wrap:anywhere}
   .ef-n .hb-req{display:inline-flex;font-weight:900;font-size:10.5px;padding:0 6px;margin:0;border:1.5px solid #2f3590;line-height:16px}.ef-n .hb-req.E{background:#2f3590;color:#fff}.ef-n .hb-req.P{background:#dfe1f5;color:#2f3590;border-color:#dfe1f5}
-  .ef-seg{display:inline-flex;border:1.5px solid #111;flex:none}.ef-seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:900 11.5px Lato,sans-serif;padding:3px 9px;cursor:pointer}.ef-seg button:first-child{border-left:0}
+  .ef-seg{display:inline-flex;border:1.5px solid #111;flex:none}@media(max-width:700px){.ef-seg{flex:1 1 100%;max-width:100%}.ef-seg button{flex:1 1 0;min-width:0;padding:3px 1px!important;font-size:10px!important;text-align:center}}.ef-seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:900 11.5px Lato,sans-serif;padding:3px 9px;cursor:pointer}.ef-seg button:first-child{border-left:0}
   .ef-seg button.on.vm{background:#111;color:#fff}.ef-seg button.on.vc{background:#fcecc0;color:#5c4200}.ef-seg button.on.vx{background:#2f3590;color:#fff}.ef-seg button.on.sg{background:#fff;color:#111;box-shadow:inset 0 0 0 2px #111;text-decoration:underline dotted}.ef-seg button:disabled{cursor:default}
   .ef-ovr{font:900 11.5px Lato,sans-serif;color:#5c4200;background:#fcecc0;border:1.5px solid #e3a400;padding:2px 8px;margin-top:4px;display:block;white-space:normal;overflow-wrap:anywhere}
   .ef-line{font:700 11.5px Lato,sans-serif;color:#2f3590;margin-top:2px;white-space:normal;overflow-wrap:anywhere}
@@ -1855,7 +1914,7 @@
   const FITCSS=`  .ef-rows{display:flex;flex-direction:column;gap:5px;max-width:100%;min-width:0}.ef-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #111;padding:5px 8px;background:#fff}
   .ef-row.sg{border-style:dotted;border-width:2px}.ef-n{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;font:13px/1.35 Lato,sans-serif;color:#111}.ef-n b{font-weight:900}.ef-n small{font-size:11px;font-weight:700;color:#111;flex-basis:100%;overflow-wrap:anywhere;white-space:normal}.ef-row{min-width:0}.ef-n b{overflow-wrap:anywhere}
   .ef-n .hb-req{display:inline-flex;font-weight:900;font-size:10.5px;padding:0 6px;margin:0;border:1.5px solid #2f3590;line-height:16px}.ef-n .hb-req.E{background:#2f3590;color:#fff}.ef-n .hb-req.P{background:#dfe1f5;color:#2f3590;border-color:#dfe1f5}
-  .ef-seg{display:inline-flex;border:1.5px solid #111;flex:none}.ef-seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:900 11.5px Lato,sans-serif;padding:3px 9px;cursor:pointer}.ef-seg button:first-child{border-left:0}
+  .ef-seg{display:inline-flex;border:1.5px solid #111;flex:none}@media(max-width:700px){.ef-seg{flex:1 1 100%;max-width:100%}.ef-seg button{flex:1 1 0;min-width:0;padding:3px 1px!important;font-size:10px!important;text-align:center}}.ef-seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:900 11.5px Lato,sans-serif;padding:3px 9px;cursor:pointer}.ef-seg button:first-child{border-left:0}
   .ef-seg button.on.vm{background:#111;color:#fff}.ef-seg button.on.vc{background:#fcecc0;color:#5c4200}.ef-seg button.on.vx{background:#2f3590;color:#fff}.ef-seg button.on.sg{background:#fff;color:#111;box-shadow:inset 0 0 0 2px #111;text-decoration:underline dotted}.ef-seg button:disabled{cursor:default}
   .ef-ovr{font:900 11.5px Lato,sans-serif;color:#5c4200;background:#fcecc0;border:1.5px solid #e3a400;padding:2px 8px;margin-top:4px;display:block;white-space:normal;overflow-wrap:anywhere}
   .ef-line{font:700 11.5px Lato,sans-serif;color:#2f3590;margin-top:2px;white-space:normal;overflow-wrap:anywhere}
@@ -1865,7 +1924,7 @@
   function addCss(){if(document.getElementById('hbCss'))return;const s=document.createElement('style');s.id='hbCss';s.textContent=css;document.head.appendChild(s)}
   addCss();
 
-  {const _r=render;render=function(){
+  {const _r0=render;const _r=function(){RND++;try{return _r0.apply(this,arguments)}finally{RND--}};render=function(){RND++;try{return rnd()}finally{RND--}};const rnd=function(){
     const ae=document.activeElement;const M0=document.getElementById('main');let kp=null;
     if(ON()&&M0&&ae&&M0.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!['checkbox','date'].includes(ae.type)){kp={l:ae.getAttribute('aria-label'),v:ae.value,s:ae.selectionStart,e:ae.selectionEnd}}
     _r();{const w=document.querySelector('.wrap');if(w){w.classList.toggle('hb-on',ON());if(!ON())w.classList.remove('hb-po')}}if(!ON()){sqBadgeSoon();return}addCss();if(!PAGES[page])page='The Squeeze';sqListen();
@@ -1883,7 +1942,7 @@
     // the option engine, for the homes (Casting, Scouting, Needs) and for tests
     engine(sc,blk,opt){const R=runRecipe(rec(),sc,blk,opt||{});return R?{tiles:R.T.map(t=>({w:t.w,cap:t.cap,bad:!!t.bad,amb:!!t.amb,area:t.area,dept:t.dept,e:t.e})),fit:R.fit,ess:R.ess,hold:R.hold,ml:R.ml,ck:R.ck,none:R.none,mins:R.mins,money:R.money,lv:R.lv}:null},
     kindBlk(k,sc,det){return kindBlk(k,sc,det)},places(){return places().map(p=>({v:p.v,n:p.n,g:p.g,areas:p.c?candAreas(p.c):[]}))},
-    fitRows(kind,rc,extra){return fitRows(kind,rc,extra)},fitText(kind,rc,extra){return fitText(fitRows(kind,rc,extra))},fitScore(kind,rc,extra){return fitSum(fitRows(kind,rc,extra)).score},
+    fitRows(kind,rc,extra){return fitRows(kind,rc,extra,true)},fitText(kind,rc,extra){return fitText(fitRows(kind,rc,extra))},fitScore(kind,rc,extra){return fitSum(fitRows(kind,rc,extra)).score},
     fitHTML(kind,rc,extra,fn,ed){fitCss();return fitHTML(kind,rc,extra,fn,ed)},fitCss,
     tab(k){const u=ui();u.tab=k==='el'?'el':'sc';if(!ON())GroveShell.tool('hat','Producer’s Brief');else{page='Producer’s Brief';render()}},
     // scenes
@@ -1959,14 +2018,19 @@
     imp(id,i){elMut(id,(x,o)=>{if(x.imp===i)return false;x.imp=i})},
     tier(id,t){elMut(id,(x,o)=>{if((x.tier||'')===t)return false;const was=x.tier||'Undecided';x.tier=t;logIt(o,`${x.n} · ${was} → ${t||'Undecided'}`,'')});ui().grp[t]=1},
     rqTyp(id,v){rqTyped[id]=v},
-    rqAdd(id,v){const n=T(v);if(!n)return;rqTyped[id]='';elMut(id,x=>{x.req.push({id:nid(),n,lv:'E'})});setTimeout(()=>{const i=main.querySelector('input[aria-label="Add a requirement"]');if(i)i.focus()},30)},
+    rqAdd(id,v){const n=T(v);if(!n)return;rqTyped[id]='';{const x0=elOf(rec(),id);const off=x0&&reqSug(x0).find(r=>/^sd:/.test(r.k)&&words(r.n)===words(n));if(off){GroveHat.rqAcc(id,off.k);return}}elMut(id,x=>{if(x.req.some(r=>words(r.n)===words(n)))return false;x.req.push({id:nid(),n,lv:'E'})});setTimeout(()=>{const i=main.querySelector('input[aria-label="Add a requirement"]');if(i)i.focus()},30)},
     rqLv(id,rid){elMut(id,x=>{const r=x.req.find(z=>z.id===rid);if(!r)return false;r.lv={E:'P',P:'O',O:'E'}[r.lv]||'E'})},
-    rqDel(id,rid,b){if(!conf(b))return;elMut(id,x=>{x.req=x.req.filter(z=>z.id!==rid)})},
-    rqAcc(id,k){const o0=rec();const x0=elOf(o0,id);const s=x0&&reqSug(x0).find(r=>r.k===k);if(!s)return;elMut(id,x=>{x.req.push({id:nid(),n:s.n,lv:'E',sg:k})})},
-    rqRej(id,k){elMut(id,x=>{x.reqNo=[...new Set((x.reqNo||[]).concat([k]))]})},
+    rqDel(id,rid,b){if(!conf(b))return;elMut(id,(x,o)=>{const r=x.req.find(z=>z.id===rid);const m=r&&/^sd:(.+)$/.exec(r.sg||'');if(m)o.sdX=(o.sdX||[]).filter(z=>z.id!==m[1]).concat([{id:m[1],at:Date.now()}]);x.req=x.req.filter(z=>z.id!==rid)})},
+    rqAcc(id,k){const o0=rec();const x0=elOf(o0,id);const s=x0&&reqSug(x0,o0).find(r=>r.k===k);if(!s)return;elMut(id,x=>{if(x.req.some(r=>r.sg===k))return false;x.req.push(Object.assign({id:s.rid||nid(),n:s.n,lv:'E',sg:k},s.set?{set:s.set}:{}))})},
+    rqRej(id,k,b){const m=/^sd:(.+)$/.exec(k);if(m){if(!conf(b))return;elMut(id,(x,o)=>{o.sdX=(o.sdX||[]).filter(z=>z.id!==m[1]).concat([{id:m[1],at:Date.now()}])});return}elMut(id,x=>{x.reqNo=[...new Set((x.reqNo||[]).concat([k]))]})},
+    rqEdit(id,rid){rqEd=id?{el:id,rid}:null;render();if(id)setTimeout(()=>{const i=document.getElementById('hbRqEd');if(i){i.focus();i.select()}},30)},
+    rqDraft(v){if(rqEd)rqEd.v=v},
+    rqName(id,rid,v){if(RND||!rqEd||rqEd.el!==id||rqEd.rid!==rid)return;rqEd=null;const n=T(v);const x0=elOf(rec(),id);const r0=x0&&x0.req.find(z=>z.id===rid);if(!r0||!n||n===r0.n||x0.req.some(z=>z.id!==rid&&words(z.n)===words(n))){render();return}
+      elMut(id,x=>{const r=x.req.find(z=>z.id===rid);if(!r)return false;r.n=n;if(/^sd:/.test(r.sg||''))r.ed=Date.now()})},
+    needsIn(){needsSoon()},
     pb(id,k,v){elMut(id,(x,o)=>{if(k==='k'){if(x.pb.k===v)return false;x.pb={k:v,v:'',why:''}}else if(k==='v')x.pb.v=T(v);else if(k==='why'){x.pb.why=T(v);if(x.pb.why)logIt(o,`${x.n} · accepted with no Plan B`,x.pb.why)}})},
     pbUse(id,v){elMut(id,x=>{x.pb={k:'2nd',v,why:''}})},
-    del(id,b){if(!conf(b))return;mut(o=>{const x=elOf(o,id);if(!x)return false;o.el=o.el.filter(y=>y.id!==id);o.el.forEach(y=>{y.srv.el=(y.srv.el||[]).filter(z=>z!==id)});if(x.src)o.sugNo[x.src]=1;logIt(o,`${x.n} · deleted`,'')});ui().open=null},
+    del(id,b){if(!conf(b))return;mut(o=>{const x=elOf(o,id);if(!x)return false;{const m=/^set:(.+)$/.exec(x.src||'');const D=m&&sdSets();const st=D&&D.sets.find(z=>z.k===m[1]);if(st){o.sdN=Object.assign({},o.sdN);o.sdN[st.k]=st.L.map(n=>n.id)}}o.el=o.el.filter(y=>y.id!==id);o.el.forEach(y=>{y.srv.el=(y.srv.el||[]).filter(z=>z!==id)});if(x.src)o.sugNo[x.src]=1;logIt(o,`${x.n} · deleted`,'')});ui().open=null},
     // serves
     srvAdd(id,v){if(!v)return;const [k,...r]=v.split(':');const val=r.join(':');elMut(id,x=>{const L=x.srv[k]=x.srv[k]||[];if(L.includes(val))return false;L.push(val)})},
     srvDel(id,key,b){if(!conf(b))return;const [k,...r]=key.split(':');const val=r.join(':');elMut(id,x=>{x.srv[k]=(x.srv[k]||[]).filter(z=>z!==val);x.srvNo=[...new Set((x.srvNo||[]).concat([key]))]})},
@@ -2007,6 +2071,6 @@
     openSqueeze(){const m=SQM;SQM=null;if(m){const s=sq();s.tab='d';s.p.d=[{k:'dec',id:m}];s.ptab.d='decide'}if(ON()){page='The Squeeze';render()}else GroveShell.tool('hat','The Squeeze')},
     vfIn(){SQC=null;if(ON())soon();else sqBadgeSoon()},ciList:()=>ciList(sqRun(true)),ciPin(key){delete SQT.ci[key];SQT.ci=Object.assign({[key]:'ask'},SQT.ci);render()},
     count:()=>safe(()=>sqCount(),0),squeeze:()=>{const C=sqRun(true);return {decisions:C.D,quick:C.Q,rec:C.s,cont:contOf(C)}},
-        _suggest:sc=>suggest(sc,rec()),_tray:()=>tray(rec()),_links:id=>{const x=elOf(rec(),id);return x?links(x):[]},_touches:id=>{const o=rec();const x=elOf(o,id);return x?touches(o,x):[]},_ui:()=>ui()};
+        _reqSug:id=>{const o=rec();const x=elOf(o,id);return x?reqSug(x,o):[]},_suggest:sc=>suggest(sc,rec()),_tray:()=>tray(rec()),_links:id=>{const x=elOf(rec(),id);return x?links(x):[]},_touches:id=>{const o=rec();const x=elOf(o,id);return x?touches(o,x):[]},_ui:()=>ui()};
   {const S0=window.GroveShell;if(S0&&S0.toolChrome&&!S0._sqHook){const tc0=S0.toolChrome;S0.toolChrome=function(){const r=tc0.apply(this,arguments);if(ON()){try{sqBadge()}catch(x){}}else sqBadgeSoon(1);return r};S0._sqHook=1}}
 })();
