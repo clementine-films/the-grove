@@ -526,9 +526,9 @@ details.col>summary .c{font:900 12px Lato}
 <div class="zhz" id="zhz"></div>
 <div class="zdg"><div id="zdlist"></div>
 <div class="zrail">
-<div class="box"><h4>Quick fixes <button class="b" id="zdoall">Do all</button></h4><div class="bd"><div id="zquick"></div><p id="zqnote" class="znt"></p></div></div>
-<div class="box"><h4>Room found</h4><div class="bd" id="zroom"></div></div>
-<div class="box"><h4>Check-in <span style="font-weight:700">2 of 28</span></h4><div class="bd" id="zcheck"></div></div>
+<div class="box"><h4>Quick Fixes <button class="b" id="zdoall">Do all</button></h4><div class="bd"><div id="zquick"></div><p id="zqnote" class="znt"></p></div></div>
+<div class="box"><h4>Room Found</h4><div class="bd" id="zroom"></div></div>
+<div class="box"><h4>Check-In <span style="font-weight:700">2 of 28</span></h4><div class="bd" id="zcheck"></div></div>
 </div></div>
 </div>
 <aside class="zpan" data-zp="d" aria-label="Decision"></aside>
@@ -906,12 +906,12 @@ details.col>summary .c{font:900 12px Lato}
 <div class="zstw"><div class="zrg" id="zrg"></div></div>
 <details class="zcol" open><summary>Risks <span class="c" id="zrkc"></span></summary>
 <div style="overflow-x:auto"><table class="zrisk"><thead><tr><th>Risk</th><th>Chance</th><th>Low</th><th>Base</th><th>High</th><th>Held</th><th>Mitigation</th></tr></thead><tbody id="zrisks"></tbody></table></div></details>
-<details class="zcol" id="zplans"><summary>Ready plans <span class="c" id="zplc"></span></summary><div id="zplanl"></div></details>
-<details class="zcol"><summary>Needs review <span class="c">2</span></summary><div class="zbox"><div class="zit onew"><b>Day 1 call sheet sent Tue</b> Tess Albright's call moved 30 min since</div><div class="zit onew"><b>Luz Cardenas · deal memo signed</b> her Day 5 hours changed since</div></div></details>
-<details class="zcol"><summary>Loose ends by tool <span class="c">3</span></summary><div class="zbox"><div class="zit"><b>Sequencer</b> Days 3–5 have no shooting order</div><div class="zit"><b>Production &amp; Set Needs</b> 4 items with no buyer</div><div class="zit"><b>Travel</b> Days 4 and 5 not started</div></div></details>
+<details class="zcol" id="zplans"><summary>Ready Plans <span class="c" id="zplc"></span></summary><div id="zplanl"></div></details>
+<details class="zcol"><summary>Needs Review <span class="c">2</span></summary><div class="zbox"><div class="zit onew"><b>Day 1 call sheet sent Tue</b> Tess Albright's call moved 30 min since</div><div class="zit onew"><b>Luz Cardenas · deal memo signed</b> her Day 5 hours changed since</div></div></details>
+<details class="zcol"><summary>Loose Ends by Tool <span class="c">3</span></summary><div class="zbox"><div class="zit"><b>Sequencer</b> Days 3–5 have no shooting order</div><div class="zit"><b>Production &amp; Set Needs</b> 4 items with no buyer</div><div class="zit"><b>Travel</b> Days 4 and 5 not started</div></div></details>
 <div class="zstage" style="margin-top:22px">Pre-Production <b>Active</b></div>
-<details class="zcol" open id="zgapd"><summary>Plan B gaps <span class="c" id="zgapc"></span></summary><div id="zgaps"></div></details>
-<details class="zcol"><summary>Coming due <span class="c">3</span></summary><div class="zbox"><div class="zit"><b>Thu, Mar 11</b> NYU drop-in gear form</div><div class="zit"><b>Thu, Mar 11</b> Equipment checkout, 2:00 PM</div><div class="zit"><b>Fri, Mar 12</b> Gear pickup at Bowery Grip &amp; Electric, 9:00 AM</div></div></details>
+<details class="zcol" open id="zgapd"><summary>Plan B Gaps <span class="c" id="zgapc"></span></summary><div id="zgaps"></div></details>
+<details class="zcol"><summary>Coming Due <span class="c">3</span></summary><div class="zbox"><div class="zit"><b>Thu, Mar 11</b> NYU drop-in gear form</div><div class="zit"><b>Thu, Mar 11</b> Equipment checkout, 2:00 PM</div><div class="zit"><b>Fri, Mar 12</b> Gear pickup at Bowery Grip &amp; Electric, 9:00 AM</div></div></details>
 </div>
 <aside class="zpan" data-zp="s" aria-label="Details"></aside>
 </div></div></div></div></section>
@@ -1381,7 +1381,7 @@ ul.tm{margin:0;padding:6px 0 0 16px}ul.tm li{margin:2px 0}
 <div class="zmain">
 <div class="zsplit" data-zs="l">
 <div class="zlist">
-<div class="ph"><h1>Decision log</h1><span class="sub"><span id="zlcount"></span> entries</span><span class="sp"><input id="zlsearch" class="zsrch" type="search" placeholder="Search the log" aria-label="Search the log"></span></div>
+<div class="ph"><h1>Decision Log</h1><span class="sub"><span id="zlcount"></span> entries</span><span class="sp"><input id="zlsearch" class="zsrch" type="search" placeholder="Search the log" aria-label="Search the log"></span></div>
 <div class="zlsum" id="zlsum"></div>
 <div class="zchips" id="zlchips"></div>
 <div id="zloglist"></div>
@@ -2160,15 +2160,15 @@ const BKS=()=>Object.entries(E).filter(([k,e])=>e.tier==='Protect'||e.ess>0).map
 
 $$('[data-zo]').forEach(e=>e.innerHTML=AV(e.dataset.zo,e.dataset.p));
 /* ---------- side nav ---------- */
-const SIDE=[['Producer Hat'],['The Squeeze','squeeze','#decide'],["Producer's Brief",'brief','https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF'],['Decision log','log','#log'],['Reports'],['The Squeeze report','print','#print'],['Decision Brief','dbrief','#dbrief']];
+const SIDE=[['Producer Hat'],['The Squeeze','squeeze','#decide'],["Producer's Brief",'brief','https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF'],['Decision Log','log','#log'],['Reports'],['The Squeeze Report','print','#print'],['Decision Brief','dbrief','#dbrief']];
 $$('.side[data-zside]').forEach(s=>{s.innerHTML=SIDE.map(([t,k,h])=>k?`<a href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''} class="${s.dataset.zside===k?'on':''}">${t}${k==='squeeze'?`<span class="n" data-znew>2 new</span>`:''}</a>`:`<h4>${t}</h4>`).join('')});
 const updCount=()=>{const n=OPEN().filter(d=>d.h<168).length;$$('.ct[data-zlive]').forEach(c=>c.textContent=n)};
 
 /* ---------- reserves ---------- */
 const drawRsv=()=>{const held=contHeld(),free=contFree(),S=SLK(),bks=BKS(),gap=bks.filter(b=>b[1]==='g').length,cov=bks.filter(b=>b[1]==='c').length,acc=bks.filter(b=>b[1]==='ac').length,wt=bks.reduce((a,b)=>a+bkW(b[0]),0)||1,pct=Math.round(bks.filter(b=>b[1]==='c').reduce((a,b)=>a+bkW(b[0]),0)/wt*100),gl=bks.filter(b=>b[1]==='g').sort((a,b)=>bkW(b[0])-bkW(a[0]));
 $('#zrsv').innerHTML=`<div class="zrv${free?'':' a'}"><div class="zrvh"><span class="ln L-bud">Contingency</span><b>${free?'$'+free+' free to spend':'Nothing free to spend'}</b></div><div class="zrvb"><i style="width:${free/contTot*100}%;background:var(--bud)"></i><i class="held" style="width:${held/contTot*100}%"></i><i style="width:${contFloor/contTot*100}%;background:#111"></i></div><div class="zrvk"><span><i style="background:var(--bud)"></i>$${free} free</span><span><i class="held"></i>$${held} set aside for possible risks</span><span><i style="background:#111"></i>$${contFloor} floor, never spent</span></div><div class="zrvx"><span>Out of $${contTot} in total</span></div></div>
-<div class="zrv${S.some(s=>s[1]<0)?' r':S.some(s=>s[1]<30)?' a':''}"><div class="zrvh"><span class="ln L-sch">Schedule slack</span><b>${S.some(s=>s[1]<0)?S.filter(s=>s[1]<0).map(s=>s[0]).join(', ')+' over 12 hr':'Every day fits'}</b></div><div class="zsl">${S.map(([d,m])=>{const L=720-m,c=m<0?' r':m<30?' a':'',P=x=>Math.max(0,Math.min(100,(x-480)/360*100));return `<span>${d}</span><span class="tr${c}" title="${d} runs ${hm(L)}"><i style="width:${m<0?P(720):P(L)}%"></i>${m<0?`<em style="left:${P(720)}%;width:${P(L)-P(720)}%"></em>`:''}<b></b></span><span class="v${c}">${m<0?'over '+hm(-m):hm(m)+' left'}</span>`}).join('')}<span class="ax"><span style="left:0;transform:none">8 hr</span><span style="left:33.33%">10 hr</span><span style="left:66.67%">12 hr limit</span><span style="left:100%;transform:translateX(-100%)">14 hr</span></span></div><div class="zrvx"><span>Each day’s length against the 12-hour limit</span></div></div>
-<div class="zrv${gap?' a':''}" data-go="gaps" role="button" tabindex="0"><div class="zrvh"><span class="ln L-story">Backup coverage</span><b>${gap?gap+' gap'+(gap>1?'s':''):'Covered'}</b></div><div class="zcbar" role="img" aria-label="${pct}% of what you protect has a Plan B">${['c','ac','g'].map(s=>{const w=bks.filter(b=>b[1]===s).reduce((a,b)=>a+bkW(b[0]),0);return w?`<i class="${s}" style="width:${w/wt*100}%"></i>`:''}).join('')}</div><div class="zrvx"><span>${pct}% of what you protect, by importance, has a Plan B</span></div>${gl.length?`<div class="zgl">${gl.slice(0,3).map(([k])=>`<div class="zgr">${elChip(k)}<span>no Plan B</span></div>`).join('')}${gl.length>3?`<span class="zrvx">+${gl.length-3} more</span>`:''}</div>`:''}<div class="zrvx"><span>${cov} with a Plan B · ${acc} accepted without</span><span class="zlnk">See the gaps ›</span></div></div>`;
+<div class="zrv${S.some(s=>s[1]<0)?' r':S.some(s=>s[1]<30)?' a':''}"><div class="zrvh"><span class="ln L-sch">Schedule Slack</span><b>${S.some(s=>s[1]<0)?S.filter(s=>s[1]<0).map(s=>s[0]).join(', ')+' over 12 hr':'Every day fits'}</b></div><div class="zsl">${S.map(([d,m])=>{const L=720-m,c=m<0?' r':m<30?' a':'',P=x=>Math.max(0,Math.min(100,(x-480)/360*100));return `<span>${d}</span><span class="tr${c}" title="${d} runs ${hm(L)}"><i style="width:${m<0?P(720):P(L)}%"></i>${m<0?`<em style="left:${P(720)}%;width:${P(L)-P(720)}%"></em>`:''}<b></b></span><span class="v${c}">${m<0?'over '+hm(-m):hm(m)+' left'}</span>`}).join('')}<span class="ax"><span style="left:0;transform:none">8 hr</span><span style="left:33.33%">10 hr</span><span style="left:66.67%">12 hr limit</span><span style="left:100%;transform:translateX(-100%)">14 hr</span></span></div><div class="zrvx"><span>Each day’s length against the 12-hour limit</span></div></div>
+<div class="zrv${gap?' a':''}" data-go="gaps" role="button" tabindex="0"><div class="zrvh"><span class="ln L-story">Backup Coverage</span><b>${gap?gap+' gap'+(gap>1?'s':''):'Covered'}</b></div><div class="zcbar" role="img" aria-label="${pct}% of what you protect has a Plan B">${['c','ac','g'].map(s=>{const w=bks.filter(b=>b[1]===s).reduce((a,b)=>a+bkW(b[0]),0);return w?`<i class="${s}" style="width:${w/wt*100}%"></i>`:''}).join('')}</div><div class="zrvx"><span>${pct}% of what you protect, by importance, has a Plan B</span></div>${gl.length?`<div class="zgl">${gl.slice(0,3).map(([k])=>`<div class="zgr">${elChip(k)}<span>no Plan B</span></div>`).join('')}${gl.length>3?`<span class="zrvx">+${gl.length-3} more</span>`:''}</div>`:''}<div class="zrvx"><span>${cov} with a Plan B · ${acc} accepted without</span><span class="zlnk">See the gaps ›</span></div></div>`;
 $$('#zrsv [data-ref]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openPanel('d',{k:'el',id:b.dataset.ref},true)});$('#zrsv [data-go]').onclick=()=>{location.hash='#status';setTimeout(()=>{$('#zgapd').open=true;$('#zgapd').scrollIntoView({block:'center'})},30)};
 $('#zrsv [data-go]').onkeydown=e=>{if(e.key==='Enter')e.target.click()}};
 
@@ -2190,10 +2190,10 @@ ${d.kids?`<ul class="zkids">${d.kids.map(k=>`<li><span class="ztk">Quick fix</sp
 <div class="zrec"><span class="rl">Recommended</span><span>${d.rec} · ${esc(r.t)}</span></div>${ZS.sz===d.id?snzForm(d,'c'):''}</div></div>`};
 const drawDecide=()=>{const O=OPEN().sort(cmp),near=O.filter(d=>d.h<168),later=O.filter(d=>d.h>=168),snz=ZD.filter(d=>ZS.snz[d.id]),done=ZD.filter(d=>ZS.dec[d.id]&&d.id!=='z0');
 $('#zhz').innerHTML=`<div class="zhz-h"><span style="padding:6px 12px">Decide by → what it protects · <span class="zxo">A</span> an option closes</span><span class="zhz-d">${DAYS.map(([d,s])=>`<span class="${s?'sd':''}">${d}</span>`).join('')}</span></div>`+(near.length?near.slice().sort((a,b)=>a.h-b.h).map(hzRow).join(''):'<div class="zhz-r"><span class="zhz-n">Nothing open this week</span><span></span></div>');
-$('#zdlist').innerHTML=(ZS.adding?addForm():'')+['Today','Next 48 hours','This week'].map(b=>{const L=near.filter(d=>band(d.h)===b);return L.length?`<div class="zgrp">${b} <span class="c">${L.length}</span></div>`+L.map(card).join(''):''}).join('')+
+$('#zdlist').innerHTML=(ZS.adding?addForm():'')+['Today','Next 48 hours','This week'].map(b=>{const L=near.filter(d=>band(d.h)===b);return L.length?`<div class="zgrp">${b.replace(/\b\w/g,c=>c.toUpperCase())} <span class="c">${L.length}</span></div>`+L.map(card).join(''):''}).join('')+
 `<details class="zcol"><summary>Later <span class="c">${later.length}</span></summary>${later.map(card).join('')||'<p>Nothing later.</p>'}</details>
 <details class="zcol"${snz.length?' open':''}><summary>Snoozed <span class="c">${1+snz.length}</span></summary>${snz.map(d=>`<div class="zsnzi">${tk(d.k)}<b>${esc(d.t)}</b><span>until ${ZS.snz[d.id].w} · “${esc(ZS.snz[d.id].r)}”</span><button class="b zwake" data-id="${d.id}">Wake now</button></div>`).join('')}<div class="zsnzi"><span class="ztk">Quick fix</span><b>Composer start date</b><span>until Mon, Mar 15 · “decide once the first assembly date is set”</span></div></details>
-<details class="zcol"${done.length?' open':''}><summary>Decided today <span class="c">${done.length}</span></summary>${done.map(d=>`<div class="zsnzi"><span class="zdone">✓ ${esc(d.t)}</span><span>${ZS.dec[d.id].L} · ${esc(optOf(d,ZS.dec[d.id].L).t)}</span><button class="b" data-zopen="${d.id}">Open</button></div>`).join('')||'<p>None yet. <a href="#log" style="text-decoration:underline;font-weight:900">Decision log ›</a></p>'}</details>`;
+<details class="zcol"${done.length?' open':''}><summary>Decided Today <span class="c">${done.length}</span></summary>${done.map(d=>`<div class="zsnzi"><span class="zdone">✓ ${esc(d.t)}</span><span>${ZS.dec[d.id].L} · ${esc(optOf(d,ZS.dec[d.id].L).t)}</span><button class="b" data-zopen="${d.id}">Open</button></div>`).join('')||'<p>None yet. <a href="#log" style="text-decoration:underline;font-weight:900">Decision log ›</a></p>'}</details>`;
 bindOpeners($('#s-decide'),'d');
 $$('#s-decide .zsnzb').forEach(b=>b.onclick=ev=>{ev.stopPropagation();ZS.sz=ZS.sz===b.dataset.zsz?null:b.dataset.zsz;drawDecide()});
 bindSnz($('#zdlist'));
@@ -2225,7 +2225,7 @@ const ADDAY=[['Today',0],['Thu, Mar 11',1],['Fri, Mar 12',2],['Sat, Mar 13',3],[
 const ADDEL=['june','walt','marisol','ending','orchard','primes','van','cardigan','haze','prem'];
 let AD={els:[],ow:'auto'};
 const addOwner=()=>{if(AD.ow==='auto')return ownerOf(AD.els);if(AD.ow==='you')return {k:'you'};const [k,p]=AD.ow.split('|');return {k,p}};
-const addForm=()=>{const o=addOwner();return `<div class="zadd" id="zaddf"><div class="hh"><h3>Add a decision</h3><button class="b" id="zaddx">Cancel</button></div>
+const addForm=()=>{const o=addOwner();return `<div class="zadd" id="zaddf"><div class="hh"><h3>Add a Decision</h3><button class="b" id="zaddx">Cancel</button></div>
 <label class="f"><b>The call</b><input id="za-t" type="text" placeholder="e.g. Do we rent a second car for Day 2?"></label>
 <div class="fr"><label class="f"><b>Decide by</b><select id="za-d">${ADDAY.map(([t,i])=>`<option value="${i}">${t}</option>`).join('')}</select></label><label class="f"><b>Time</b><select id="za-h">${['9:00 AM','12:00 PM','3:00 PM','6:00 PM','9:00 PM'].map((t,i)=>`<option value="${[9,12,15,18,21][i]}"${i===3?' selected':''}>${t}</option>`).join('')}</select></label></div>
 <div class="f"><b>What it touches in the Brief</b><div class="els">${ADDEL.map(id=>`<label class="${AD.els.includes(id)?'on':''}"><input type="checkbox" value="${id}"${AD.els.includes(id)?' checked':''}>${esc(E[id].n)}</label>`).join('')}</div></div>
