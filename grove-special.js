@@ -17,7 +17,7 @@
      step. Sent stamps today (editable). NO NYU date ever blocks anything: late = amber.
    - NYU dates: share with the Production Advisor 15 business days before the FIRST SHOOT DAY; Risk Management 10
      business days before equipment checkout (Level 3); initial book review about 3 weeks before checkout.
-   Records: `ssb` (area clear) {rows:{key:{s,d:{},note}}, coi:{loc:0|1}, rf:[item], sent:{id:iso}, gen, irm, show}
+   Records: `ssb` (area clear) {rows:{key:{s,d:{},note}}, coi:{loc:0|1} (unticked until she ticks), vcoi:{vendor:0|1} (default: not for vehicle-only vendors), vpap:{vendor:0|1}, rf:[item], sent:{id:iso}, gen, irm, show}
             `pbx~<key>` an uploaded file {u,n,at}. Dismissed suggestions live on the scene: S[sc].ssd {key:fact}. */
 (function(){
   'use strict';
@@ -235,7 +235,10 @@
     weapons:[['Read NYU’s Simulated Weapons Policy',''],['Approval from the Dept. Safety Coordinator','']],stunts:[['Stunt coordinator CV','']]};
   const locked=()=>Object.keys(typeof LOCS!=='undefined'?LOCS:{}).filter(n=>(LOCS[n]||{}).stage==='Locked');
   const locScs=n=>Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
-  const vendors=()=>{const h=H();const m=new Map();for(const r of h?h.all('nd'):[]){const d=r.d||{};if(d.src!=='rent'||!d.from)continue;const v=String(d.from).trim();const o=m.get(v)||{n:v,eq:false,prop:false};if(/camera|grip|electric|lighting|sound|g&e|lens/i.test((d.dept||'')+' '+(d.n||'')))o.eq=true;else o.prop=true;m.set(v,o)}return [...m.values()]};
+  // a rental vendor's kind, from what is rented there (NYU Rentals read-me: equipment → Marsh + CSI, props → Marsh, vehicles → none)
+  const vendors=()=>{const h=H();const m=new Map();for(const r of h?h.all('nd'):[]){const d=r.d||{};if(d.src!=='rent'||!d.from)continue;const v=String(d.from).trim();const o=m.get(v)||{n:v,eq:false,prop:false,veh:false};const t=(d.dept||'')+' '+(d.n||'');
+      if(/\b(van|truck|vehicle|car|suv|minivan|cargo)\b/i.test(t))o.veh=true;else if(/camera|grip|electric|lighting|sound|g&e|lens/i.test(t))o.eq=true;else o.prop=true;m.set(v,o)}
+    return [...m.values()].map(o=>Object.assign(o,{onlyVeh:o.veh&&!o.eq&&!o.prop}))};
   const pplAll=()=>{try{return GrovePeople.all()}catch(x){return []}};
   // every row the book can hold; on = its trigger is met. form = an NYU form The Grove fills (grove-nyuforms.js)
   function bookRows(){const nyu=isNYU();if(!nyu)return [];const pl=prodLevel();const out=[];const h=H();
@@ -260,17 +263,18 @@
       for(const [d,src] of EXTRA[c]||[])R('F2',`${d} · ${g}`,Object.assign({src:src&&/Storyboard/.test(src)?(h&&h.all('sbf').length?src:''):''},base))}
     // Folder 3 — one group per locked location
     locked().forEach((n,i)=>{const L=LOCS[n]||{};const scs=locScs(n);const g=`Location ${i+1}_${n}${scs.length?', Scenes '+scs.join(', '):''}`;const pub=/\b(street|sidewalk|park|public)\b/i.test(n+' '+(L.address||''));
-      const permits=(()=>{try{return GroveClear.permitsFor(n)}catch(x){return []}})();const coi=PB().coi[n];const coiOn=coi==null?!pub:!!coi;
+      const permits=(()=>{try{return GroveClear.permitsFor(n)}catch(x){return []}})();const coiOn=!!PB().coi[n];
       R('F3','Condition Report · '+n,{grp:g,loc:n,form:'cr:'+n});
       R('F3','Signed NYU Location Agreement · '+n,{grp:g,loc:n,trg:'Private location',on:!pub,src:L.rel==='Signed'?'Clearances · location agreement':''});
       R('F3','Permit, or NYC Limited Size & Scope · '+n,{grp:g,loc:n,trg:'Public location',on:pub||permits.length>0,src:permits.some(p=>p.st==='Approved')?'Permits':''});
-      R('F3','Marsh Location Request · '+n,{grp:g,loc:n,trg:'COI needed',on:coiOn,form:'mloc:'+n,coi:true})});
+      R('F3','Marsh Location Request · '+n,{grp:g,loc:n,trg:'COI needed',on:coiOn,form:'mloc:'+n,coi:'l',ck:coiOn})});
     // Folder 4
     const nyuPick=h?h.all('nd').some(r=>r.d&&/nyu/i.test((r.d.from||'')+' '+(r.d.src||''))):false;
     R('F4','NYU equipment checkout form(s)',{src:nyuPick?'Production & Set Needs · NYU picksheet':''});
-    vendors().forEach((v,i)=>{const g=`Vendor ${i+1}_${v.n}`;R('F4','Marsh COI Request · '+v.n,{grp:g,form:'mven:'+v.n,trg:'Third-party rental'});
-      R('F4','CSI COI Request · '+v.n,{grp:g,form:'csi:'+v.n,trg:'Equipment rental',on:v.eq});
-      R('F4','Rental quote (director’s name, dates, replacement values) · '+v.n,{grp:g,trg:'Third-party rental'})});
+    const VB=PB();vendors().forEach((v,i)=>{const g=`Vendor ${i+1}_${v.n}`;const pap=VB.vpap&&VB.vpap[v.n]!=null?!!VB.vpap[v.n]:true;const coi=VB.vcoi&&VB.vcoi[v.n]!=null?!!VB.vcoi[v.n]:!v.onlyVeh;
+      R('F4','Marsh COI Request · '+v.n,{grp:g,form:'mven:'+v.n,trg:'COI needed',on:pap&&coi,coi:'v',loc:v.n,ck:coi});
+      R('F4','CSI COI Request · '+v.n,{grp:g,form:'csi:'+v.n,trg:'Equipment rental',on:pap&&coi&&v.eq});
+      R('F4','Rental quote (director’s name, dates, replacement values) · '+v.n,{grp:g,trg:'Paperwork needed',on:pap,pap:true,loc:v.n,ck:pap})});
     // Folder 5
     const P=pplAll();
     R('F5','Cast & Crew Contact List (Task List › F5)',{src:P.length?'People':''});
@@ -368,6 +372,7 @@
   function stepsHTML(r,st,ed){const S0=stepsOf(r);const fix=st.s==='fix';
     return `<div class="pb-st" role="group" aria-label="Status, ${e(r.doc)}">${S0.map((w,i)=>{const on=!fix&&st.s===i;const done=!fix&&st.s>i;const dt=/^Sent to (PA|RM)$/.test(w)?st.d[w==='Sent to PA'?'pa':'rm']:'';
       return `<button type="button" class="${on?(i===S0.length-1?'ok':'on'):done?'done':''}" ${ed?'':'disabled'} onclick="GroveSpecial.st(${q(r.key)},${i})">${w}${dt&&(on||done)?' '+e(fmt(dt).replace(/^\w+, /,'')):''}</button>`}).join('')}<button type="button" class="fx ${fix?'on':''}" ${ed?'':'disabled'} onclick="GroveSpecial.st(${q(r.key)},'fix')">Fix</button></div>`}
+  const togH=r=>r.coi?` <label style="font-size:11.5px;font-weight:700"><input type="checkbox" ${r.ck?'checked':''} onchange="GroveSpecial.coi(${q(r.loc)},this.checked,'${r.coi}')"> COI needed</label>`:r.pap?` <label style="font-size:11.5px;font-weight:700"><input type="checkbox" ${r.ck?'checked':''} onchange="GroveSpecial.pap(${q(r.loc)},this.checked)"> Paperwork needed</label>`:'';
   function rowHTML(r,B){const ed=canBook();const st=rowSt(r,B);const up=upOf(r.key);const S0=stepsOf(r);
     const sentAt=!(st.s==='fix')&&st.s>=2?(st.s>=4&&r.rm?'rm':'pa'):'';
     const nf=window.GroveNYUF&&r.form?GroveNYUF.count(r.form):null;
@@ -376,7 +381,7 @@
     else if(r.src)act=`<span class="src">${e(r.src)}</span>`;
     if(up)act+=`<span style="display:flex;gap:6px;align-items:center;font-size:12px"><a onclick="GroveSpecial.view(${q(r.key)})"><b>${e(up.n||'File')}</b></a>${ed?`<button class="cl-a" aria-label="Remove file" onclick="GroveSpecial.unup(${q(r.key)},this)">✕</button>`:''}</span>`;
     else if(!r.online&&!r.src&&ed)act+=`<button class="ssp-b" onclick="GroveSpecial.up(${q(r.key)})">Upload</button>`;
-    return `<div class="pb-row" data-row="${e(r.key)}"><div><div class="doc">${e(r.doc.replace(/ · [^·]+$/,m=>r.grp&&r.f!=='F1'?'':m))}</div>${r.trg!=='Always'?`<span class="pb-trg">${e(r.trg)}</span>`:''}${r.coi&&ed?` <label style="font-size:11.5px;font-weight:700"><input type="checkbox" ${r.on?'checked':''} onchange="GroveSpecial.coi(${q(r.loc)},this.checked)"> COI needed</label>`:''}</div>
+    return `<div class="pb-row" data-row="${e(r.key)}"><div><div class="doc">${e(r.doc.replace(/ · [^·]+$/,m=>r.grp&&r.f!=='F1'?'':m))}</div>${r.trg!=='Always'&&!r.coi&&!r.pap?`<span class="pb-trg">${e(r.trg)}</span>`:''}${ed?togH(r):''}</div>
       <div>${nf?`<div style="font:700 11.5px Lato,sans-serif">${nf.a} of ${nf.n} answered</div><div class="pb-bar"><i style="width:${nf.n?Math.round(100*nf.a/nf.n):0}%"></i></div>`:''}</div>
       <div>${stepsHTML(r,st,ed)}${sentAt?`<div style="margin-top:4px;font:700 11px Lato,sans-serif">${sentAt==='rm'?'RM':'PA'} <input type="date" aria-label="Sent date" ${ed?'':'disabled'} value="${e(st.d[sentAt]||'')}" onchange="GroveSpecial.sentD(${q(r.key)},'${sentAt}',this.value)"></div>`:''}</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${act}</div>
@@ -388,7 +393,7 @@
       ${C.length?C.map(r=>`<label><input type="checkbox" ${mkSel.has(r.key)?'checked':''} onchange="GroveSpecial.mkT(${q(r.key)},this.checked)"> ${e(r.doc)}</label>`).join(''):'<div>No rows are Complete yet.</div>'}</div>`}
     for(const [f,name] of FOLD){const L=R.filter(r=>r.f===f&&(show||r.on));const on=R.filter(r=>r.f===f&&r.on);const sent=on.filter(r=>{const s=rowSt(r,B).s;return s!=='fix'&&s>=2}).length;
       let body='';let lastG=null;for(const r of L){if(r.grp&&r.grp!==lastG){lastG=r.grp;body+=`<div class="pb-grp">${e(r.grp)}${r.glv?' '+lvChip(r.glv,1):''}${r.gsc?`<small style="font:700 11px Lato,sans-serif;color:#111">Sc ${e(r.gsc.join(', '))}</small>`:''}</div>`}
-        body+=r.on?rowHTML(r,B):`<div class="pb-row" data-row="${e(r.key)}"><div><div class="doc">${e(r.doc)}</div><span class="pb-trg">${e(r.trg)}</span>${r.coi&&canBook()?` <label style="font-size:11.5px;font-weight:700"><input type="checkbox" onchange="GroveSpecial.coi(${q(r.loc)},this.checked)"> COI needed</label>`:''}</div><div></div><div><i>Not needed</i></div><div></div></div>`}
+        body+=r.on?rowHTML(r,B):`<div class="pb-row" data-row="${e(r.key)}"><div><div class="doc">${e(r.doc)}</div>${r.coi||r.pap?'':`<span class="pb-trg">${e(r.trg)}</span>`}${canBook()?togH(r):''}</div><div></div><div><i>Not needed</i></div><div></div></div>`}
       h+=K().grp('pb:'+f,`${f} · ${name}`,`${sent} of ${on.length} sent`,body||'<div style="padding:4px 16px 16px">Nothing needed here yet.</div>','',f!=='F1'&&f!=='F5')}
     return h}
   const subTabs=()=>`<div class="pb-tabs" role="tablist" style="margin-top:-4px">${[['book','Book'],['review','Review']].map(([k,l])=>`<button role="tab" class="${btab===k?'on':''}" onclick="GroveSpecial.btab('${k}')">${l}</button>`).join('')}</div>`;
@@ -503,7 +508,8 @@
     sentD(key,k,v){mut(o=>{const x=Object.assign({d:{}},o.rows[key]||{});x.d=Object.assign({},x.d,{[k]:v||today()});o.rows[key]=x})},
     note(key,v){mut(o=>{const x=Object.assign({d:{}},o.rows[key]||{});x.note=String(v||'');o.rows[key]=x})},
     gen(v){mut(o=>{o.gen=String(v||'')})},irm(v){mut(o=>{o.irm=v||''})},
-    coi(n,on){mut(o=>{o.coi=Object.assign({},o.coi,{[n]:on?1:0})})},
+    coi(n,on,k){mut(o=>{if(k==='v')o.vcoi=Object.assign({},o.vcoi,{[n]:on?1:0});else o.coi=Object.assign({},o.coi,{[n]:on?1:0})})},
+    pap(n,on){mut(o=>{o.vpap=Object.assign({},o.vpap,{[n]:on?1:0})})},
     keyDate(k,v){try{GroveTeam.keyDate(k,v);setTimeout(rr,300)}catch(x){}},
     mk(){mkOpen=!mkOpen;mkSel=new Set();rr()},mkD(v){mkDate=v},mkT(k,on){if(on)mkSel.add(k);else mkSel.delete(k);rr()},
     mkGo(){const d=mkDate||today();const ks=[...mkSel];mkOpen=false;mkSel=new Set();mut(o=>{for(const k of ks){const x=Object.assign({d:{}},o.rows[k]||{});x.s=2;x.d=Object.assign({},x.d,{pa:d});o.rows[k]=x}})},

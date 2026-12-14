@@ -2829,3 +2829,10 @@ Tests (`design/harness/`): NEW `sp.mjs` 133/0 desktop and 133/0 at 390 px (every
 - New fields: Settings (NYU productions) Course / semester / year, Directing instructor, Writing instructor, Production Advisor, PA email; Locations: Miles to the hospital, Fire station, Police station; People (NYU productions): NYU affiliation, NYU safety training.
 - Schools tab, NYU · Production Book forms: upload / replace / remove her blanks (account docs `nyub_<key>`, ≤700 KB, kept in her account only: Marsh location, Marsh vendor, CSI, Task List, a Special Scene Form per category), Standard answers (emergency process, weather frequency / service, safety summary, NYU ID#, department), Certificate holders (NYU's common list, addresses for her to add).
 **NEXT:** Arsh looks at the screenshots and flags fixes; ideally she uploads her NYU blanks once to check the Word / PDF / workbook fills → then STEP 3 Producer Hat (it reads GroveSpecial.prodLevel(), rmDue(), paDue(), bookRows()/rowSt() Approved; "not approved on the shoot day" is the only serious NYU item).
+
+## Dec 13 (10:09 PM) — COI and paperwork switches: BUILT and LIVE (board-v1796845000). sp.mjs 140/0 (390 px 140/0).
+- A location's Marsh COI row starts UNTICKED (her answer); "COI needed" ticks it on (`ssb.coi`).
+- Rental vendors (Production & Set Needs, src rent) get the same "COI needed" switch on their Marsh row (`ssb.vcoi`); default follows NYU's Rentals read-me: equipment → Marsh + CSI, props → Marsh, vehicle-only vendors (van / truck / car words) → none. CSI follows the switch too.
+- "Paperwork needed" on the vendor's rental quote row (`ssb.vpap`, default on): off = all of that vendor's Folder 4 rows drop out (borrowed / Director-Owned).
+- Rows switched off sit under "Show rows not needed" with the switch still there.
+- Special Scene Forms: the NYU "Include" checklist + underwriter addendum exist only for Fire and MPV/Cars (the two forms read in full). The other 15 forms still fill (header + boxes 1–5) but show no Include list until their text is read. Asked Arsh (10:09 PM) how she wants to get them in — see her answer.

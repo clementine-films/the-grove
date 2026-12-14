@@ -104,12 +104,24 @@ export default async (page,ok,shot,errs)=>{
   const n0=await ev(()=>document.querySelectorAll('.pb-row').length);
   await click('.cl-top input.cl-ck');ok('Show rows not needed adds rows',await ev(n=>document.querySelectorAll('.pb-row').length>n,n0));
   await click('.cl-top input.cl-ck');ok('and hides them again',await ev(n=>document.querySelectorAll('.pb-row').length===n,n0));
-  // COI toggle per location (twice)
-  const coi=await ev(()=>GroveSpecial.bookRows().find(r=>r.coi).loc);
-  await ev(()=>document.querySelectorAll('details.cl-g').forEach(d=>d.open=true));
-  await click(`.pb-row[data-row="F3|Marsh Location Request · ${coi}"] input[type=checkbox]`);ok('COI off',await ev(n=>!GroveSpecial.bookRows().find(r=>r.coi&&r.loc===n).on,coi));
+  // COI per location: starts unticked; tick on, then off (twice)
+  const coi=await ev(()=>GroveSpecial.bookRows().find(r=>r.coi==='l').loc);
+  ok('location COI starts unticked',await ev(n=>!GroveSpecial.bookRows().find(r=>r.coi==='l'&&r.loc===n).on,coi));
   await ev(()=>GroveSpecial.show(true));await w(400);await ev(()=>document.querySelectorAll('details.cl-g').forEach(d=>d.open=true));
-  await click(`.pb-row[data-row="F3|Marsh Location Request · ${coi}"] input[type=checkbox]`);ok('COI on again',await ev(n=>GroveSpecial.bookRows().find(r=>r.coi&&r.loc===n).on,coi));await ev(()=>GroveSpecial.show(false));await w(300);
+  const lc=`.pb-row[data-row="F3|Marsh Location Request · ${coi}"] input[type=checkbox]`;
+  await click(lc);ok('COI ticked on',await ev(n=>GroveSpecial.bookRows().find(r=>r.coi==='l'&&r.loc===n).on,coi));
+  await click(lc);ok('COI ticked off again',await ev(n=>!GroveSpecial.bookRows().find(r=>r.coi==='l'&&r.loc===n).on,coi));
+  // rental vendors: vehicle-only vendor starts with no COI; prop vendor: paperwork off drops its rows
+  const V=await ev(()=>GroveSpecial.bookRows().filter(r=>r.coi==='v').map(r=>[r.loc,r.on]));console.log('vendors',JSON.stringify(V));
+  ok('a van rental needs no COI by default',V.some(([n,on])=>/van/i.test(n)&&!on));
+  ok('equipment / prop vendors need one',V.some(([n,on])=>!/van/i.test(n)&&on));
+  const van=V.find(([n])=>/van/i.test(n))[0];const vc=`.pb-row[data-row="F4|Marsh COI Request · ${van}"] input[type=checkbox]`;
+  await click(vc);ok('van COI ticked on',await ev(n=>GroveSpecial.bookRows().find(r=>r.coi==='v'&&r.loc===n).on,van));
+  await click(vc);ok('van COI off again',await ev(n=>!GroveSpecial.bookRows().find(r=>r.coi==='v'&&r.loc===n).on,van));
+  const pv=V.find(([n,on])=>on)[0];const pc=`.pb-row[data-row="F4|Rental quote (director’s name, dates, replacement values) · ${pv}"] input[type=checkbox]`;
+  await click(pc);ok('paperwork off drops the vendor’s rows',await ev(n=>GroveSpecial.bookRows().filter(r=>r.f==='F4'&&r.doc.endsWith(' · '+n)).every(r=>!r.on),pv));
+  await click(pc);ok('paperwork on brings them back',await ev(n=>GroveSpecial.bookRows().some(r=>r.f==='F4'&&r.doc.endsWith(' · '+n)&&r.on),pv));
+  await ev(()=>GroveSpecial.show(false));await w(300);
   // I&RM submitted date
   await ev(()=>document.querySelectorAll('details.cl-g').forEach(d=>d.open=true));
   await page.fill('input[aria-label="Submitted on"]','2027-02-01');await page.press('input[aria-label="Submitted on"]','Tab');await w(500);
