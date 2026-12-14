@@ -225,6 +225,10 @@
       <details open><summary>Signed copy</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'Signed copy')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${e(id.slice(4))}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${e(id)}')">Remove</button>`:''}</div>`
         :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${e(id)}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${e(id)}')">${busy[id]?'Adding…':'Drop the signed copy here, or choose a file'}</div>`:''}
         ${F('Or a link to it','link',r.link||'',{full:1})}${F('Signed on','so',r.so||'',{type:'date'})}${F('Kept as','kept',r.kept||'')}</div></details>
+      ${r.loc?(()=>{const T=r.terms||{};const own=T.own!==false;const ck=(k,l,on)=>`<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${on?'checked':''} ${dis} onchange="GroveClear.lterm('${e(id)}','${k}',this.checked)"> ${l}</label>`;
+        return `<details open><summary>Agreement terms</summary><div class="g2">${ck('rs','Reshoot rights',T.rs)}${T.rs?`<label><span>Reshoot window (days after wrap)</span><input type="number" min="0" value="${e(T.rw??'')}" ${dis} onchange="GroveClear.lterm('${e(id)}','rw',this.value)"></label>`:'<div></div>'}
+          ${ck('pw','Power included in fee',T.pw)}<div></div>${ck('own','Owner is the signer',own)}<div></div>
+          ${own?'':`<label><span>Signer</span><input value="${e(T.sn||'')}" ${dis} onchange="GroveClear.lterm('${e(id)}','sn',this.value)"></label><label><span>Relation to owner</span><input value="${e(T.sr||'')}" placeholder="e.g. property manager" ${dis} onchange="GroveClear.lterm('${e(id)}','sr',this.value)"></label>`}</div></details>`})():''}
       <details ${r.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.rset('${e(id)}','note',this.value)">${e(r.note||'')}</textarea></details>
       ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.rset('${e(id)}','nn',${r.nn?'false':'true'})">${r.nn?'Needed again':'Not needed'}</button>${r.bg?`<button class="cl-btn" style="margin-left:auto" onclick="GroveClear.rdel('${e(id)}',this)">Delete</button>`:''}</div>`:''}</div>`}
   function prolePanel(r){const id=r.id,ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,h=H();const file=h&&h.get('clx~'+id.slice(4));
@@ -615,6 +619,7 @@
     wrapFacts(){return relRows().filter(r=>!r.nn&&rst(r)<3).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:rst(r),count:r.count||1,days:r.days||[]}))},
     sagFor(pid){return all('cls').filter(x=>x.who===pid).map(x=>({id:x.id,n:x.n||'',st:Math.max(1,+x.st||1)}))},sagOn(){return sagOn()},
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p!=='SAG-AFTRA'||sagOn()},
+    lterm(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.kind='loc';const T=Object.assign({},cur.terms||{});if(k==='rw'){const n=parseInt(v,10);if(isNaN(n))delete T.rw;else T.rw=Math.max(0,n)}else if(k==='sn'||k==='sr')T[k]=String(v||'').trim();else T[k]=!!v;cur.terms=T;put('clr',cur);render()},
     rf(v){rf=v;render()},rsearch(v){rq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     rpick(id){rsel=id;render()},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,
     viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg')},

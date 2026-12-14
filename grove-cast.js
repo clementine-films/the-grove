@@ -98,6 +98,8 @@
   // sessions a person is in: [{s session, k slot key, sl slot, t minutes}]
   const sessions=()=>all('cses').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.start||0)-(b.start||0));
   const slotT=k=>/^t\d+$/.test(k)?+k.slice(1):null;
+  // callbacks per role: the count typed, or the callback sessions this person sits in for the role
+  function cbCount(c,rk){const s=stOf(c,rk);if(s.cbn!==''&&s.cbn!=null)return +s.cbn||0;return seats(c.id).filter(x=>x.s.kind==='Callbacks'&&((x.sl.c===c.id&&x.sl.rk===rk)||(x.sl.w===c.id&&(x.sl.wrk||x.sl.rk)===rk))).length}
   function seats(cid){const out=[];for(const s of sessions())for(const k in s.sl||{}){const x=s.sl[k];if(x.c===cid||x.w===cid)out.push({s,k,sl:x,t:slotT(k)})}return out}
   const whoName=v=>{if(!v)return '';if(String(v).startsWith('pp~')){try{return GrovePeople.nameOf(GrovePeople.get(v)||{})}catch(x){return ''}}const c=get(v);return c?c.name:''};
   const roundWhen=(c,rk)=>{const s=stOf(c,rk);const kind=s.round===1?['Auditions','Self-tapes']:s.round===2?['Callbacks']:[];const x=seats(c.id).filter(y=>kind.includes(y.s.kind)).pop();
@@ -196,17 +198,18 @@
           +(ed?`<tr><td colspan="${W.length}" style="padding:5px 10px"><input class="cl-add" aria-label="Add a person" placeholder="Add a person…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveCast.addBg('${qk(r.rk)}',this.value)"></td></tr>`:''),780),true)}
     else{const L=forRole(r.rk);const ql=q.trim().toLowerCase();const m=c=>(!ql||c.name.toLowerCase().includes(ql))&&(flt==='All'||curRes(c,r.rk)==={Yes:'y',Maybe:'m',No:'n'}[flt]);
       const rank=c=>{const s=stOf(c,r.rk);return [(+s.choice||9),-s.round,c.name]};const cmp=(a,b)=>{const A=rank(a),B=rank(b);return A[0]-B[0]||A[1]-B[1]||A[2].localeCompare(B[2])};
-      const W=[58,0,100,104,100,74,120,134,134],HD=['Choice','Name','Union','Home base','Links',r.days.length?daysLabel(r.days):'Days','Round','Audition','Callback'];
+      const W=[58,0,100,104,100,74,120,134,134,84],HD=['Choice','Name','Union','Home base','Links',r.days.length?daysLabel(r.days):'Days','Round','Audition','Callback','Callbacks'];
       const row=c=>{const s=stOf(c,r.rk);const also=(c.roles||[]).filter(x=>x!==r.rk).map(x=>roleOf(x)).filter(Boolean);
         const res=(k,cur)=>cur&&!s.out?ymn(c,r.rk,k,!ed):resChip(s[k]);
         return `<tr class="r ${selC===c.id?'on':''}" onclick="GroveCast.pick('${c.id}')"><td><select class="cs-in" aria-label="Choice" style="padding:3px 4px;width:44px" ${ed?'':'disabled'} onclick="event.stopPropagation()" onchange="GroveCast.rst('${c.id}','${qk(r.rk)}','choice',this.value)">${['',1,2,3].map(n=>`<option value="${n}" ${String(s.choice||'')===String(n)?'selected':''}>${n||'–'}</option>`).join('')}</select></td>
           <td><b>${e(c.name||'Unnamed')}</b>${c.minor?'<span class="cl-chip">MINOR</span>':''}${also.map(a=>`<br><span class="cl-chip cs-cc" style="margin-left:0">ALSO ${e(a.name)}</span>`).join('')}</td><td>${e(c.union||'')}</td><td>${e(c.home||'')}${c.hire==='Travels'?' <span class="cl-chip cs-cc" style="margin-left:0">TRAVELS</span>':''}</td><td>${linkBits(c)}</td><td>${freeCell(c,r)}</td>
-          <td><b>${s.out||ROUNDS[s.round]}</b>${roundWhen(c,r.rk)&&!s.out?'<br>'+e(roundWhen(c,r.rk)):''}</td><td>${res('aud',s.round===1)}</td><td>${res('cb',s.round===2)}</td></tr>`};
+          <td><b>${s.out||ROUNDS[s.round]}</b>${roundWhen(c,r.rk)&&!s.out?'<br>'+e(roundWhen(c,r.rk)):''}${s.nt?`<br><span class="cl-chip" style="margin-left:0;background:#1f6b2a;color:#fff" title="Told on ${e(s.nt)}">NOTIFIED</span>`:s.out&&ed?`<br><button class="cl-a" style="padding:0" onclick="event.stopPropagation();GroveCast.notify('${c.id}','${qk(r.rk)}',1)">Mark notified</button>`:''}</td><td>${res('aud',s.round===1)}</td><td>${res('cb',s.round===2)}</td>
+          <td onclick="event.stopPropagation()"><input class="cs-in" style="width:54px;text-align:right;padding:3px 5px" aria-label="Callbacks for ${e(c.name||'this person')}" value="${cbCount(c,r.rk)||''}" placeholder="0" ${ed?'':'disabled'} onchange="GroveCast.rst('${c.id}','${qk(r.rk)}','cbn',this.value===''?'':Math.max(0,parseInt(this.value,10)||0))"></td></tr>`};
       const A=L.filter(c=>active(c,r.rk)).filter(m).sort(cmp),P=L.filter(c=>!active(c,r.rk)).filter(m).sort(cmp);
       const sides=(cfg().roles[r.rk]||{}).sides;
-      right=`<div class="cs-h"><h2>${e(r.kind==='cast'?r.id+' · ':'')}${e(nice(r.name))}</h2>${chips}${sides?`<span class="cl-chip cs-cc">SIDES · SC ${e(sides)}</span>`:''}<div class="sp">${seg(['All','Yes','Maybe','No'],flt,'flt')}${ed?`<button class="cl-btn o" onclick="GroveCast.addC('${qk(r.rk)}','')">+ Person</button>`:''}</div></div>`
-        +grp('meet','Meeting',String(A.length),tbl(W,HD,A.map(row).join('')+(ed?`<tr><td colspan="9" style="padding:5px 10px"><input class="cl-add" aria-label="Add a person" placeholder="Add a person…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveCast.addC('${qk(r.rk)}',this.value)"></td></tr>`:''),984,'cs-tight'),true)
-        +(P.length?grp('gone','Passed &amp; released',String(P.length),tbl(W,HD,P.map(row).join(''),984,'cs-tight'),false):'')}
+      right=`<div class="cs-h"><h2>${e(r.kind==='cast'?r.id+' · ':'')}${e(nice(r.name))}</h2>${chips}${sides?`<span class="cl-chip cs-cc">SIDES · SC ${e(sides)}</span>`:''}<div class="sp">${seg(['All','Yes','Maybe','No'],flt,'flt')}${ed&&L.some(c=>stOf(c,r.rk).round===4&&!stOf(c,r.rk).out)&&L.some(c=>!(stOf(c,r.rk).round===4&&!stOf(c,r.rk).out)&&!stOf(c,r.rk).nt)?`<button class="cl-btn" title="Marks everyone else for this role as told. The Grove sends nothing." onclick="GroveCast.notifyRest('${qk(r.rk)}',this)">Notify the rest</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveCast.addC('${qk(r.rk)}','')">+ Person</button>`:''}</div></div>`
+        +grp('meet','Meeting',String(A.length),tbl(W,HD,A.map(row).join('')+(ed?`<tr><td colspan="10" style="padding:5px 10px"><input class="cl-add" aria-label="Add a person" placeholder="Add a person…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveCast.addC('${qk(r.rk)}',this.value)"></td></tr>`:''),1068,'cs-tight'),true)
+        +(P.length?grp('gone','Passed &amp; released',String(P.length),tbl(W,HD,P.map(row).join(''),1068,'cs-tight'),false):'')}
     return top(search())+`<div class="cs-two">${roleCards(R)}<div class="cs-right">${right}</div></div>`}
 
   // ---------- 54a the candidate panel
@@ -241,7 +244,7 @@
       ${cc?`<details ${open.get('p:notes')===false?'':'open'} ontoggle="GroveCast.tog('p:notes',this.open)"><summary><span class="car">▸</span> Private notes</summary><textarea rows="4" ${ce?'':'disabled'} aria-label="Private notes" onchange="GroveCast.pset('${id}','notes',this.value)">${e(pv.notes||'')}</textarea></details>`:''}
       ${sec('offer','Offer',offer,s.round===3)}
       ${sec('info','Info form',info,!!(c.form||{}).wait)}
-      ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveCast.out('${id}','${K}','Passed')">${s.out==='Passed'?'Passed ✓':'Passed'}</button><button class="cl-btn" onclick="GroveCast.out('${id}','${K}','Released')">${s.out==='Released'?'Released ✓':'Released'}</button><button class="cl-btn" style="margin-left:auto" onclick="GroveCast.cdel('${id}',this)">Delete</button></div>`:''}</div>`}
+      ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveCast.out('${id}','${K}','Passed')">${s.out==='Passed'?'Passed ✓':'Passed'}</button><button class="cl-btn" onclick="GroveCast.out('${id}','${K}','Released')">${s.out==='Released'?'Released ✓':'Released'}</button>${s.out?`<button class="cl-btn" onclick="GroveCast.notify('${id}','${K}',${s.nt?0:1})">${s.nt?'Notified ✓':'Notified'}</button>`:''}<button class="cl-btn" style="margin-left:auto" onclick="GroveCast.cdel('${id}',this)">Delete</button></div>`:''}</div>`}
 
   // ---------- 55 Sessions
   function slotKeys(s){const ks=new Set(Object.keys(s.sl||{}));if(s.kind!=='Self-tapes'&&s.start!=null&&s.end!=null&&+s.slot>0)for(let t=s.start;t+ +s.slot<=s.end+0.01;t+=+s.slot)ks.add('t'+t);
@@ -457,6 +460,9 @@
     cday(id,d,v){cupd(id,c=>{c.days=Object.assign({},c.days||{});if(v)c.days[d]=v;else delete c.days[d]});render()},
     info(id,k,v){cupd(id,c=>{c.info=Object.assign({},c.info||{},{[k]:v})});render()},
     offer(id,k,v){cupd(id,c=>{c.offer=Object.assign({},c.offer||{},{[k]:v})});render()},
+    notify(id,k,on){const rk=uq(k);setSt(id,rk,{nt:on?today():''});render()},
+    notifyRest(k,btn){if(!canEdit())return;if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Mark everyone else as told? Click again';return}const rk=uq(k);
+      for(const o of forRole(rk)){const s=stOf(o,rk);if(s.round===4&&!s.out)continue;if(s.nt)continue;setSt(o.id,rk,Object.assign({nt:today()},s.out?{}:{out:'Released'}))}render()},
     rst(id,k,f,v){setSt(id,uq(k),{[f]:f==='choice'?(v?+v:''):v});render()},
     res(id,k,f,v){const rk=uq(k);const c=get(id);if(!c)return;setSt(id,rk,{[f]:stOf(c,rk)[f]===v?'':v});render()},
     round(id,k,n){const rk=uq(k);const c=setSt(id,rk,{round:n,out:'',on:today()});if(c)toRoster(c,rk,n,'');render()},

@@ -437,13 +437,13 @@
     const key=x=>rtMode==='role'?(x.what||'Other'):(x.who||'No person or vendor');
     const groups={};L.forEach(x=>(groups[key(x)]=groups[key(x)]||[]).push(x));
     const names=Object.keys(groups).sort((a,b)=>a==='No person or vendor'?1:b==='No person or vendor'?-1:a.localeCompare(b));
-    const head=`<tr><th>${rtMode==='role'?'Person or vendor':'For'}</th><th class="n">Amount</th><th>Unit</th><th>Agreement or terms</th><th>Production</th><th>As of</th><th>Source</th><th></th></tr>`;
+    const head=`<tr><th>${rtMode==='role'?'Person or vendor':'For'}</th><th class="n">Amount</th><th>Unit</th><th>Agreement or terms</th><th>Production</th><th>As of</th><th>Source</th><th>Quoted by</th><th>In writing</th><th></th></tr>`;
     const body=names.map(n=>{const g=groups[n];const by={};g.forEach(x=>{const u=x.unit||'';(by[u]=by[u]||[]).push(x.amount)});
       const sum=Object.entries(by).map(([u,v])=>{const lo=Math.min(...v),hi=Math.max(...v);return (lo===hi?money(lo):money(lo)+'–'+money(hi))+(u?' / '+u.toLowerCase():'')}).join(' · ');
-      return `<tr class="gh-grp"><td colspan="8">${esc(n)}<span style="font-weight:700;margin-left:12px">${sum}</span></td></tr>`+g.map((x,i)=>{
+      return `<tr class="gh-grp"><td colspan="10">${esc(n)}<span style="font-weight:700;margin-left:12px">${sum}</span></td></tr>`+g.map((x,i)=>{
         const click=x.id?`class="click" onclick="GroveHome.rate('${x.id}')"`:x.from?`class="click" onclick="GroveHome.tab('pv');GroveHome.pick('${x.from}')"`:'';
         return `<tr ${click}><td>${esc(rtMode==='role'?(x.who||''):x.what)}${x.from?'<div style="font-size:11.5px">From People &amp; Vendors</div>':''}${x.notes?`<div style="font-size:11.5px">${esc(x.notes)}</div>`:''}</td>
-        <td class="n">${i===0?'<b>'+money(x.amount)+'</b>':money(x.amount)}</td><td>${esc(x.unit||'')}</td><td>${esc(x.terms||'')}</td><td>${esc(x.prod||'')}</td><td style="white-space:nowrap">${fmtDate(x.asof)}</td><td>${esc(x.source||'')}</td>
+        <td class="n">${i===0?'<b>'+money(x.amount)+'</b>':money(x.amount)}</td><td>${esc(x.unit||'')}</td><td>${esc(x.terms||'')}</td><td>${esc(x.prod||'')}</td><td style="white-space:nowrap">${fmtDate(x.asof)}</td><td>${esc(x.source||'')}</td><td>${esc(x.qb||'')}</td><td>${x.id?(x.cw?'<b>✓</b>':'<span class="gh-old" style="background:#b86e00">Not yet</span>'):''}</td>
         <td>${ago(x.asof)?'<span class="gh-old">Over a year old · check</span>':''}</td></tr>`}).join('')}).join('');
     return `<div style="overflow-x:auto"><table>${head}${body}</table></div>`}
   function renderRates(){const b=$('ghBody');if(!b)return;const q=rtQ.trim().toLowerCase();
@@ -464,12 +464,14 @@
      <label>Agreement or terms<input id="rT" value="${esc(x.terms||'')}" placeholder="e.g. 10-hr day, kit fee included"></label>
      <label>Production<input id="rPr" list="rPL" value="${esc(x.prod||'')}"><datalist id="rPL">${prods.map(p=>`<option>${esc(p)}</option>`).join('')}</datalist></label>
      <label>Source<input id="rS" value="${esc(x.source||'')}" placeholder="Deal memo, quote, receipt…"></label>
+     <label>Quoted by<input id="rQ" value="${esc(x.qb||'')}" placeholder="Who gave you this number"></label>
+     <label style="flex-direction:row;align-items:center;gap:8px;align-self:end;padding-bottom:6px"><input id="rC" type="checkbox" ${x.cw?'checked':''} style="width:auto"> Confirmed in writing</label>
      <label>As of<input id="rD" type="date" value="${esc(x.asof||today())}"></label>
      <label class="w">Notes<textarea id="rN" rows="2">${esc(x.notes||'')}</textarea></label></div><div class="aerr" id="rErr" style="color:#b00012;font-weight:700;margin-top:8px"></div>
     <div class="mf">${id?`<button class="btn" style="margin-right:auto;color:#b00012;border-color:#b00012" onclick="GroveHome.rateDel('${id}',this)">Delete</button>`:''}<button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveHome.rateSave('${id||''}')">${id?'Save':'Add'}</button></div>`)}
   function rateSave(id){const g=k=>document.getElementById(k).value;const w=g('rW').trim(),a=g('rA');
     if(!w||a===''){document.getElementById('rErr').textContent='Add what the rate is for and the amount.';return}
-    const o={what:w,pvId:g('rP'),amount:+a,unit:g('rU'),terms:g('rT').trim(),prod:g('rPr').trim(),source:g('rS').trim(),asof:g('rD')||today(),notes:g('rN').trim()};
+    const o={what:w,pvId:g('rP'),amount:+a,unit:g('rU'),terms:g('rT').trim(),prod:g('rPr').trim(),source:g('rS').trim(),qb:g('rQ').trim(),cw:!!document.getElementById('rC').checked,asof:g('rD')||today(),notes:g('rN').trim()};
     // a changed amount keeps the old one as its own dated row
     if(id&&rt[id]&&(rt[id].amount!==o.amount||rt[id].asof!==o.asof)&&rt[id].amount!=null){const nid=uid();rt[nid]=Object.assign({},o,{created:Date.now()});save('rt',nid)}
     else{const k=id||uid();rt[k]=Object.assign(rt[k]||{created:Date.now()},o);save('rt',k)}
