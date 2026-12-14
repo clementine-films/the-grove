@@ -3346,3 +3346,16 @@ Her words to start it: "Build the option engine." Read first: everything under R
 **Tests (cloud harness only, final build):** new `design/harness/hat4.mjs` + `fx4.mjs`: 1440 px 112 / 0 · 1024 px 112 / 0 · 390 px 112 / 0 · blank (`BLANK=1`) 7 / 0. Still passing: `hat3.mjs` 224 / 0 (1440) · `hat2.mjs` 215 / 0 (its room block step now picks a place) · `money.mjs` 41 / 0 · `hat3.mjs` at 390 px 216 / 0 · `hat2b.mjs` 15 / 0 · `hatblank.mjs` 22 / 0. No page errors, no sideways scroll.
 
 **NEXT:** her fixes on the screenshots → then part 3 (its five questions are in the "Dec 14 (2:30 PM)" section; question 5's three bullets are answered by this build except option close times and editing numbers inside an option).
+
+## Dec 14 (5:37 – 5:45 PM) — SCRIPT DESK'S LOCATION NEEDS → THE BRIEF AND SCOUTING: AGREED IN PART, NOT BUILT. START HERE (fresh chat) for this piece.
+
+**Her question:** Script Desk lets her add location requirements to a set; do they feed Scouting? **Checked in both repos: no.** Script Desk holds them as `S.locNeeds[setKey(s)] = [{id, x (the words), q (the script words selected), sc}]` (Scene tab → "Location needs", also on breakdown sheets; `needsOf`, `addNeed`, `needSuggestions` in script-desk `index.html`). `linkData()` (the copy sent to `l_<id>` / the production's `sdsrc`) does not include them, and nothing in The Grove reads them.
+
+**Agreed (her words, 5:41 PM):**
+- They come into the Brief as requirements on that set's location element, **Essential on accept, "as long as I get to change them"** (the level stays hers to change, like any requirement).
+- **"Script Desk can't be the only home for the wording. The Grove has to be able to add or remove or edit."** Claude's first proposal (wording edited only in Script Desk) is REJECTED.
+
+**Claude's proposal for the two-way part (sent 5:45 PM, her answer pending):** one requirement, editable in both tools, kept in step both ways, the way special scene tags already are (The Grove writes to `g_<id>`, Script Desk takes it in with the same ids; see `linkPull` in Script Desk and the Dec 13 special scenes section). Add / reword / remove in either tool shows in the other. A requirement added in The Grove on a location element for a script set appears in Script Desk's Location needs for that set.
+**Still open:** (1) does removing one in The Grove also take it off Script Desk's breakdown sheet (proposal: yes, one list) · (2) a set whose location has no Brief element yet: proposal = Scouting shows the needs anyway with a prompt to add the location to the Brief.
+
+**Build notes:** Script Desk: add `needs` per scene's set to `linkData()` (ids kept), take Grove edits in through `g_<id>` (bump `scriptdesk-v`). The Grove: `grove-sdsync.js` merge keeps them per set; `reqSug()` in `grove-hat.js` offers them dotted (`sg:'sd:<need id>'`) on the element whose scenes use that set; once accepted, edits in the Brief write back. Scouting already reads any location element's requirements (fit rows), so nothing more is needed there once they are requirements. Test in the cloud harness only; Script Desk and The Grove both.
