@@ -8,6 +8,7 @@
 --story:#bd5103;--sch:#14666b;--bud:#2c5e34;--ppl:#6d2d62;--sent:#111;--due:#6b4a2b;
 --amb:#e3a400;--ambt:#fcecc0;--ambk:#5c4200;--ind:#2f3590;--indt:#dfe1f5;
 --ox:#7a1020;--red:#c0000f}
+:root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;font:13px/1.45 Lato,sans-serif;color:#111;background:#e6e0d6}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -120,6 +121,11 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 .zsc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #111;padding:1px 7px;font-weight:900;font-size:11.5px;margin:2px 4px 2px 0;white-space:nowrap}
 .zow{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:12px}
 .zow svg{width:14px;height:14px;flex:none}
+.zav{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;font:900 8.5px/1 Lato,sans-serif;letter-spacing:.03em;border:1.5px solid #111;background:#fff;color:#111}
+.zav-you{background:#111;color:#fff}
+.zav-their{box-shadow:0 0 0 1.5px #fff,0 0 0 3px #111;margin:0 2px}
+.zldot .zav{width:18px;height:18px;font-size:8px}
+.zlwho{display:flex;gap:4px;align-items:center}.zchip .zav{width:18px;height:18px;font-size:8px}.zchip.on .zav-you{background:#fff;color:#111}
 .zcw{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;line-height:17px;border:1.5px solid #111;background:#fff;white-space:nowrap}
 .zst{font-weight:900;font-size:11.5px;background:var(--ambt);color:var(--ambk);border:1.5px solid var(--amb);padding:1px 8px;white-space:nowrap}
 .zst.r{background:var(--red);color:#fff;border-color:var(--red)}
@@ -136,14 +142,23 @@ h1,h2,h3{font-family:"EB Garamond",serif;font-weight:600;margin:0}
 .zrvh{display:flex;justify-content:space-between;align-items:center;gap:8px}.zrvh b{font:600 18px "EB Garamond",serif}
 .zrvb{display:flex;height:14px;border:1.5px solid #111}.zrvb i{display:block;height:100%}
 .zrvb i.held{background:repeating-linear-gradient(90deg,var(--bud) 0 2px,#fff 2px 5px)}
+.zrvk{display:flex;flex-direction:column;gap:2px;font-size:11.5px;font-weight:700}.zrvk span{display:flex;align-items:center;gap:6px}.zrvk i{width:12px;height:12px;border:1.5px solid #111;flex:none;display:inline-block}.zrvk i.held{background:repeating-linear-gradient(90deg,var(--bud) 0 2px,#fff 2px 5px)}
 .zrvx{display:flex;justify-content:space-between;font-size:11px;font-weight:900;gap:8px;flex-wrap:wrap}
-.zsl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end}
+.zsl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:10.5px;font-weight:900}
+.zsl .tr{position:relative;height:12px;border:1.5px solid #111;background:#fff}
+.zsl .tr i{position:absolute;left:0;top:0;bottom:0;background:#111}.zsl .tr.a i{background:var(--amb)}
+.zsl .tr em{position:absolute;top:0;bottom:0;background:var(--red)}
+.zsl .tr b{position:absolute;top:-4px;bottom:-4px;left:66.67%;width:2px;background:#111}
+.zsl .v{text-align:right;white-space:nowrap}
+.zsl .ax{grid-column:2;position:relative;height:13px;font-size:10px}.zsl .ax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .zsl div{display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:900;text-align:center}
 .zsl .bar{height:36px;border:1.5px solid #111;position:relative;background:#fff}
 .zsl .bar i{position:absolute;left:0;right:0;bottom:0;background:#111}
 .zsl .bar.a i{background:var(--amb)}.zsl .bar.r{border-color:var(--red);background:var(--red)}
 .zsl .bar.r::after{content:"over";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:10px}
 .zsl .v.r{color:var(--red)}.zsl .v.a{color:var(--ambk)}
+.zcbar{display:flex;height:14px;border:1.5px solid #111}.zcbar i{display:block;height:100%}.zcbar i.c{background:#111}.zcbar i.ac{background:repeating-linear-gradient(45deg,#111 0 1.5px,#fff 1.5px 5px)}.zcbar i.g{background:var(--ambt);box-shadow:inset 0 0 0 2px var(--amb)}
+.zgl{display:flex;flex-direction:column;gap:4px}.zgr{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:900;font-size:11px;color:var(--ambk)}.zgr .zel{white-space:normal;text-align:left;margin:0}
 .zbc{display:flex;gap:4px;flex-wrap:wrap}.zbc i{width:18px;height:18px;display:block}
 .zbc i.c{background:#111}.zbc i.ac{border:2px solid #111;background:repeating-linear-gradient(45deg,#111 0 1.5px,transparent 1.5px 5px)}.zbc i.g{border:2px solid var(--amb);background:var(--ambt)}
 /* horizon */
@@ -339,7 +354,7 @@ details.zcol>summary .c{font:900 12px Lato,sans-serif}
 .zple{display:none;margin:0;padding:4px 12px 10px 34px;border-top:1px solid var(--ln)}.zpl.op .zple{display:block}
 /* log */
 .zsrch{font:13px Lato,sans-serif;border:1.5px solid #111;padding:6px 8px;background:#fff;color:#111;width:240px}
-.zlsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1.5px solid #111;margin-bottom:14px}
+.zlsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid #111;margin-bottom:14px}
 .zlsc{padding:10px 14px;border-left:1px solid var(--ln);display:flex;gap:8px;align-items:baseline}.zlsc:first-child{border-left:0}.zlsc b{font:600 30px "EB Garamond",serif;line-height:1}.zlsc span{font-weight:900}
 .zchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .zchip{border:1.5px solid #111;background:#fff;padding:4px 10px;font-weight:900;font-size:12px;display:inline-flex;gap:6px;align-items:center}.zchip.on{background:#111;color:#fff}
@@ -377,7 +392,7 @@ details.zcol>summary .c{font:900 12px Lato,sans-serif}
 .zrsv{grid-template-columns:1fr!important}.zrsv .zrv:nth-child(2){grid-column:auto!important;order:0!important}
 .zhz-h,.zhz-r{grid-template-columns:120px minmax(0,1fr)}.zhz-d span{font-size:9.5px;padding:6px 2px}.zhz-lab{display:none}
 .zhz-n{font-size:11.5px;padding:6px 8px}
-.zlsum{grid-template-columns:repeat(3,minmax(0,1fr))}.zlsc{padding:8px}.zlsc b{font-size:22px}
+.zlsum{grid-template-columns:repeat(2,minmax(0,1fr))}.zlsum .zlsc:nth-child(3){border-left:0}.zlsum .zlsc:nth-child(n+3){border-top:1px solid var(--ln)}.zlsc{padding:8px}.zlsc b{font-size:22px}
 .zsrch{width:100%}
 .zadd .fr,.zadd .ops{grid-template-columns:1fr}
 .zrg{grid-template-columns:96px repeat(7,minmax(70px,1fr))}
@@ -485,9 +500,9 @@ details.col>summary .c{font:900 12px Lato}
 <section class="scr" id="s-decide">
 <div class="zq"><b>The Squeeze · Decide, updated to the new Brief.</b> Wed, Mar 10, 2:30 PM in the sample, two days before Day 1. These three screens now use the sample production as built (Max Reyes directing, Priya Kaur DP, June / Walt / Marisol, five shoot days, $18,500 cap) and the Brief's own elements. Screens 2–6 still show the Dec 13 sample; part 3 redoes them inside this panel.
 <ol>
-<li><b>Who decides comes from Check with.</b> <span class="zow"><span data-zo="you"></span>You decide</span> (no Check with) · <span class="zow"><span data-zo="joint"></span>Check with Priya Kaur</span> · <span class="zow"><span data-zo="their"></span>Max Reyes decides</span> (Their call). When a decision touches several elements, the strongest one wins. <span class="rc">My recommendation:</span> also let a change agreed ahead with Max count as already checked, so you can settle it yourself (open "Day 2 is 13 hr 10 min": Max decides, but option A was agreed ahead, so you can decide A). Reason: that's the point of agreeing changes ahead.</li>
+<li><b>Who decides comes from Check with.</b> <span class="zow"><span data-zo="you"></span>You decide</span> (no Check with) · <span class="zow"><span data-zo="joint" data-p="Priya Kaur"></span>Check with Priya Kaur</span> · <span class="zow"><span data-zo="their" data-p="Max Reyes"></span>Max Reyes decides</span> (Their call). When a decision touches several elements, the strongest one wins. <span class="rc">My recommendation:</span> also let a change agreed ahead with Max count as already checked, so you can settle it yourself (open "Day 2 is 13 hr 10 min": Max decides, but option A was agreed ahead, so you can decide A). Reason: that's the point of agreeing changes ahead.</li>
 <li><b>Ranking</b> inside each band: Hard stops first, then anything touching a Fixed or Protect element, then the shorter fuse, then how much story it touches (scene weights and element importance). Each card shows what it protects instead of a rank number. <span class="rc">Recommendation:</span> no rank numbers on screen; the "Protects" row explains the order.</li>
-<li><b>Reserves:</b> backup coverage is now Protect elements and elements with an Essential, one square each: black has a Plan B, hatched is "none, accepted", amber is a gap. Click it for the gaps (the Brief's Gaps filter). Schedule slack shows all five days; Day 2 is over.</li>
+<li><b>Reserves:</b> backup coverage is now Protect elements and elements with an Essential, shown as a bar weighted by each element's importance (black has a Plan B, hatched is "none, accepted", amber is a gap), with the gaps named underneath, most important first. Click a gap to open its Reference; click the card for all the gaps. Schedule slack shows all five days; Day 2 is over.</li>
 <li><b>A decision opens in the same right-hand side panel as the Brief</b>, with tabs Decide · Checks · Money · Reference. Everything you put in is on Decide (your pick, the other person's view, money to cover, a reason); the other tabs are worked out and only need a look. <span class="rc">Recommendation:</span> keep the cover-the-money choices on Decide, not on Money, because of your rule that you never move between tabs to put something in.</li>
 <li><b>Money</b> uses Direct cost / Related cost, and covering goes Gives first → structure → Flex, never Protect, never below the contingency floor. Open "Vintage primes put the estimate $640 over the cap".</li>
 <li><b>Links to an element's Reference tab</b> open inside the decision panel with "‹ Back to the decision". <span class="rc">Recommendation:</span> stay in the panel rather than jumping to the Brief, so the decision stays one click away; "Open in the Brief ›" is there when you want the full element.</li>
@@ -537,6 +552,15 @@ details.col>summary .c{font:900 12px Lato}
 .cv .amt{font-weight:900;font-variant-numeric:tabular-nums}
 .cv.lock{opacity:1}.cv.lock .amt{color:#111}
 .cv small{display:block;font-size:11.5px}
+.mbar i{display:grid;place-items:center;color:#fff;font:900 11px Lato,sans-serif;overflow:hidden;flex:none}
+.mbar i.gap{background:var(--ambt);color:var(--ambk)}
+.mbx{display:flex;justify-content:space-between;font-size:11px;font-weight:900}
+.mkey{margin-top:10px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.mkey div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center}
+.mkey .mks{width:18px;height:18px;background:var(--bud);color:#fff;font-weight:900;font-size:10.5px;display:grid;place-items:center}
+.mkey .mks.gap{background:var(--ambt);border:1.5px solid var(--amb)}
+.mkey .tot{border-top:1.5px solid #111;padding-top:5px;font-weight:900}
+.mkey b{font-variant-numeric:tabular-nums}
 .meter{border:1.5px solid #111;padding:12px}
 .meter .big{font:600 30px "EB Garamond",serif;font-variant-numeric:tabular-nums}
 .mbar{height:20px;border:1.5px solid #111;margin:8px 0;position:relative;display:flex}
@@ -550,7 +574,13 @@ details.col>summary .c{font:900 12px Lato}
 .opts .oh .rc{display:inline-block;margin-top:5px;font-weight:900;font-size:10.5px;background:#111;color:#fff;padding:0 6px}
 .opts .c0{border-top:0;border-left:0;background:#111;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:flex-end}
 .opts .sel{background:var(--tint)}
-.opts .oh.sel{box-shadow:inset 0 4px 0 #111}
+.opts .oh.sel{background:#111;color:#fff;box-shadow:none}
+.opts .oh.sel .pk,.opts .oh.sel .rc{background:#fff;color:#111}
+.opts .oh:not(.sel):hover{background:var(--tint)}
+.opts .oh .pv{display:block;margin-top:5px;font-weight:900;font-size:10.5px;text-decoration:underline;text-underline-offset:2px}
+.opts>div.sel:not(.oh){box-shadow:inset 2px 0 0 #111,inset -2px 0 0 #111}
+.gprev{border:1.5px solid #111;border-top:0;padding:9px 14px;background:var(--tint);display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.gprev a{font-weight:900;text-decoration:underline;text-underline-offset:2px;margin-left:auto}
 .opts .wt{font-style:italic;font-family:"EB Garamond",serif;font-size:15px}
 .opts .bad{color:var(--red);font-weight:900}
 .opts .x{font-weight:900}
@@ -572,10 +602,9 @@ details.col>summary .c{font:900 12px Lato}
 <div class="main">
 <a class="back" href="#decide">‹ The Squeeze</a>
 <div class="dh"><div><h1>Who plays the Gardener</h1>
-<div class="tags"><span class="tk knot">Trade-off</span><span class="own" data-own="joint">Joint · Lena (director)</span><span class="ln L-story">Story</span><span class="ln L-bud">Budget</span><span class="ln L-ppl">People</span><span class="ln L-sent">Sent &amp; signed</span><span class="ln L-due">Deadlines</span><span>Highest scene <span class="pip" data-w="4"></span> · average 3.5</span></div><div class="snd" data-d="gardener"></div></div>
+<div class="tags"><span class="tk knot">Trade-off</span><span class="own" data-own="joint">Joint · Lena (director)</span><span class="ln L-story">Story</span><span class="ln L-bud">Budget</span><span class="ln L-ppl">People</span><span class="ln L-sent">Sent &amp; signed</span><span class="ln L-due">Deadlines</span><span>Highest scene <span class="pip" data-w="4"></span> · average 3.5</span></div><div class="snd" data-d="gardener"></div><div class="nothing" style="margin:12px 0 0"><b>If nothing is decided:</b> Scenes 3 and 8 shoot without the Gardener on Sat and Sun. Wardrobe fitting can't happen.</div></div>
 <div class="fz"><b>Decide by</b><span class="big">Thu, Mar 11 · 6:00 PM</span><div class="bar"><i style="width:72%"></i></div><b style="margin-top:4px">27 hr left · first work day Sat, Mar 13</b><div class="xtr" data-ex="gardener"></div></div></div>
 <div class="dstate" data-ds="gardener"></div>
-<div class="nothing"><b>If nothing is decided:</b> Scenes 3 and 8 shoot without the Gardener on Sat and Sun. Wardrobe fitting can't happen.</div>
 
 <div class="mon"><div class="mon-h"><h3>Lena picked: Go with Maya R. · Confirm the money</h3><span class="who">Entered by Arsh after talking with Lena · Wed, Mar 10, 2:10 PM</span></div>
 <div class="mon-b"><div id="cover"></div>
@@ -584,6 +613,7 @@ details.col>summary .c{font:900 12px Lato}
 <button class="b bk" id="cvgo" style="width:100%;margin-top:10px;padding:9px" disabled>Confirm Maya R. and the money</button></div></div></div>
 
 <div class="opts" id="gopts"></div>
+<div class="gprev" id="gprev" aria-live="polite"></div>
 <div class="rec2"><span class="r1 rl">Recommended</span><div><b>Go with Maya R.</b> She fits every Essential trait and the money comes from Gives first and two shared rides, with no Protect line touched. <b>This would change if</b> a Thursday self-tape fits every Essential trait and lives near the Crew Meet.</div></div>
 </div></div></div></section>
 
@@ -605,7 +635,8 @@ details.col>summary .c{font:900 12px Lato}
 .ent label{display:flex;gap:6px;align-items:center;font-weight:900}.ent input{accent-color:#111;width:15px;height:15px}
 .why{border:1.5px solid #111;border-top:0;padding:14px 16px;display:none;background:var(--tint)}
 .why.on{display:block}
-.why textarea{width:100%;font:16px Lato;border:1.5px solid #111;padding:8px;margin-top:6px;min-height:54px}
+.why textarea{width:100%;font:16px Lato;border:1.5px solid #111;padding:8px;margin-top:6px;min-height:54px;background:#fff;color:#111}
+.why textarea::placeholder{color:#111;font-style:italic;opacity:1}
 .lg{border:1.5px solid #111;border-top:0;padding:10px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 </style>
 
@@ -1168,7 +1199,7 @@ details.col>summary .c{font:900 12px Lato}
 .xls div{display:flex;gap:6px;align-items:center}.xls .gone span:last-child{text-decoration:line-through}
 /* decision state, send */
 .dsb{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#111;color:#fff;padding:9px 14px;margin-bottom:12px;font-weight:900}
-.dsb a{text-decoration:underline}.dsb .b{margin-left:auto;background:#fff}
+.dsb a{text-decoration:underline}.dsb .b{margin-left:auto;background:#fff;color:#111}
 .snd{margin:12px 0 0}.ph+.snd{margin:-4px 0 14px}
 .sndr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}.sndr span{font-weight:700}
 .sndp{border:1.5px solid #111;padding:10px 12px;margin-top:8px;max-width:620px}.sndp p{margin:0 0 8px}
@@ -1497,9 +1528,9 @@ const drawCV=()=>{$('#cover').innerHTML='<b style="display:block;margin-bottom:4
 $$('#cover input').forEach(x=>x.addEventListener('change',()=>{CV[+x.dataset.i].on=x.checked;drawCV()}));
 const got=CV.filter(c=>c.on&&!c.lock).reduce((s,c)=>s+c.a,0),need=320;
 $('#cvbig').textContent='$'+Math.min(got,need)+' of $'+need;
-$('#cvbar').innerHTML=CV.filter(c=>c.on&&!c.lock).map(c=>`<i style="width:${c.a/need*100}%;background:${c.k==='gives'?'repeating-linear-gradient(90deg,var(--bud) 0 3px,#cfe0d1 3px 5px)':'var(--bud)'};border-right:2px solid #fff"></i>`).join('');
-$('#cvleft').textContent=got>=need?(got>need?'Covered · $'+(got-need)+' to spare':'Covered'):'$'+(need-got)+' still to find';
-$('#cvleft').style.color=got>=need?'var(--bud)':'var(--ambk)';
+const ons=CV.filter(c=>c.on&&!c.lock),sc=Math.max(got,need),gap=Math.max(0,need-got);
+$('#cvbar').innerHTML=ons.map((c,i)=>`<i style="width:${c.a/sc*100}%;background:var(--bud);border-right:2px solid #fff">${i+1}</i>`).join('')+(gap?`<i class="gap" style="width:${gap/sc*100}%">?</i>`:'');
+$('#cvleft').innerHTML=`<div class="mbx"><span>$0</span><span>$${need} needed</span></div><div class="mkey">${ons.map((c,i)=>`<div><span class="mks">${i+1}</span><span>${c.t}</span><b>$${c.a}</b></div>`).join('')}${gap?`<div><span class="mks gap"></span><span style="color:var(--ambk);font-weight:900">Still to find · tick another line</span><b style="color:var(--ambk)">$${gap}</b></div>`:''}<div class="tot"><span></span><span>${got>=need?(got>need?'Covered · $'+(got-need)+' to spare':'Fully covered'):'Covered so far'}</span><b>$${got} of $${need}</b></div></div>`;
 const dn=S.decided.gardener;$('#cvgo').disabled=got<need||!!dn;$('#cvgo').textContent=dn?'Decided · in the Decision log':'Confirm Maya R. and the money';$$('#cover input').forEach(x=>{if(dn)x.disabled=true});drawDS('gardener')};
 $('#cvgo').addEventListener('click',()=>{if(S.decided.gardener)return;S.decided.gardener='A';logIt('Who plays the Gardener','A · Go with Maya R. · $320 covered','Lena\u2019s pick, followed. Money from Gives first and shared rides.','joint','Arsh · Lena',{pos:['Lena: \u201cHer hands are the greenhouse scenes. This is her.\u201d','Arsh: same'],rel:'Relied on sc 3 weight 4',did:'gardener'});drawCV()});
 const GO=[['Go with Maya R.','Lena\'s pick'],['Keep looking','until Thu 6:00 PM'],['Widen the description','2 Preferred traits']];
@@ -1511,9 +1542,14 @@ const GR=[['Story','L-story',['Every Essential trait · sc 3 '+pips(4)+' sc 8 '+
 ['Deadlines','L-due',['Fitting Fri 5:00 PM','<span class="bad">Fitting moves to Sat 7:00 AM</span>','Fitting Fri 5:00 PM']],
 ['What has to be true','',['$320 comes from Gives first and structure, no Protect line','A tape fits every Essential trait and lives near the Crew Meet','Lena accepts a Gardener under 60']]];
 let gsel=0;
-const drawGO=()=>{let h='<div class="c0">Option</div>'+GO.map((o,i)=>`<div class="oh${i===gsel?' sel':''}" data-i="${i}"><h3>${'ABC'[i]} · ${o[0]}</h3>${i===0?'<span class="pk">Lena\'s pick</span> <span class="rc">Recommended</span>':`<b style="font-size:11.5px">${o[1]}</b>`}</div>`).join('');
+const drawGO=()=>{let h='<div class="c0">Option</div>'+GO.map((o,i)=>`<div class="oh${i===gsel?' sel':''}" data-i="${i}"><h3>${'ABC'[i]} · ${o[0]}</h3>${i===0?'<span class="pk">Lena\'s pick</span> <span class="rc">Recommended</span>':`<b style="font-size:11.5px">${o[1]}</b>`}${i===gsel?'<span class="pv" style="text-decoration:none">Previewing</span>':'<span class="pv">Preview</span>'}</div>`).join('');
 GR.forEach(([n,c,v])=>{h+=`<div class="lh">${c?`<span class="ln ${c}">${n}</span>`:n}</div>`+v.map((x,i)=>`<div class="${i===gsel?'sel':''}">${x}</div>`).join('')});
-$('#gopts').innerHTML=h;$$('#gopts .oh').forEach(o=>o.addEventListener('click',()=>{gsel=+o.dataset.i;drawGO()}))};drawGO();
+$('#gopts').innerHTML=h;$$('#gopts .oh').forEach(o=>o.addEventListener('click',()=>{gsel=+o.dataset.i;drawGO()}));
+const GP=['<b>A · Go with Maya R.</b> Lena\u2019s pick and the recommendation. +$320, covered with the money panel above; no Protect line touched.',
+'<b>B · Keep looking.</b> $0, but Maya\u2019s hold expires Thu 6:00 PM, the fitting moves to Sat 7:00 AM and sc 3 and 8 are at risk after the cutoff. Choosing it overrides Lena\u2019s pick, so it needs a reason.',
+'<b>C · Widen the description.</b> $0 and two local actors fit every Essential trait, but Lena has to accept a Gardener under 60. Choosing it overrides Lena\u2019s pick, so it needs a reason.'];
+$('#gprev').innerHTML=`<span>${GP[gsel]}</span>${gsel?`<a href="#shared" id="gpgo">Decide ${'ABC'[gsel]} on the Shared view ›</a>`:''}`;
+$('#gpgo')?.addEventListener('click',()=>{rp=gsel;drawSV()})};drawGO();
 
 // shared view
 const SV=[['A','Go with Maya R.','<span class="q2">"Her hands are the greenhouse scenes. This is her."</span>','+$320 · covered from Gives first and shared rides'],
@@ -1884,17 +1920,17 @@ const MC={ready:'#fff',open:'#fff',risk:'#fcecc0',block:'#c0000f',na:'#f4efe8'};
 const PRQ={loc:'A Halsey St · <span class="req E">\u2713 East-facing window</span><span class="req E">\u2713 Room for camera + 4</span><span class="req P">\u2715 Third floor or lower</span>',gardener:'A Maya R. · <span class="req E">\u2713 Every Essential trait</span><span class="req P">\u2713 Age 60\u201370</span>'};
 const drawPrint=()=>{const O=OPEN().filter(d=>d.h<168),Lg=S.log.filter(l=>!l.snz).slice(0,3);
 const row=d=>`<tr><td><span class="tk ${d.k}">${kname(d.k)}</span></td><td><span class="own">${OWN[d.own]}</span></td><td><b>${d.t}</b>${d.st?` <span class="stp">${d.st}</span>`:''}${d.ex?`<div class="pex">${d.ex.map(e=>`<span class="${e.gone?'gone':''}">${e.o} ${e.gone?'closed':'closes'} ${e.t}</span>`).join(' · ')}</div>`:''}${PRQ[d.id]?`<div class="prq">${PRQ[d.id]}</div>`:''}</td><td>${cdn(d)}<div class="fbar"><span><i style="width:${Math.min(100,d.h/d.lead*100)}%"></i></span></div></td><td>${d.rec?`<span class="rl">Recommended</span> ${d.rec}`:''}</td></tr>`;
-$('#prpage').innerHTML=`<div class="rh"><h1>Orchard Hours · The Squeeze</h1><b>Wed, Mar 10, 2027 · Day 1 in 2 days</b></div>
+$('#prpage').innerHTML=`<div class="rh"><h1>Orchard Hours · <em>The Squeeze</em></h1><b>Wed, Mar 10, 2027 · Day 1 in 2 days</b></div>
 <div class="pcount"><span>${O.length} open decision${O.length===1?'':'s'}</span><span>${O.filter(d=>d.k==='gate').length} hard stop</span><span>${Q.filter(q=>!q.d).length} quick fixes${Q.some(q=>!q.o)?' · <b class="ak">'+Q.filter(q=>!q.o).length+' no owner</b>':''}</span><span>${bkN().gap} backup gaps</span></div>
 <h2>Reserves</h2><div class="rsv pr" data-rsv="print"></div>
-<h2>Open decisions</h2><table class="pdt">${['Today','Next 48 hours','This week'].map(b=>{const L=O.filter(d=>band(d.h)===b);return L.length?`<tr class="pb"><td colspan="5">${b} · ${L.length}</td></tr>`+L.map(row).join(''):''}).join('')||'<tr><td>None open.</td></tr>'}</table>
-<h2>Readiness by day</h2><div class="mini">${'<span></span>'+COLS.map(c=>`<span style="background:#111;color:#fff">${c}</span>`).join('')+RG.map(([n,cs])=>`<span>${n}</span>`+cs.map(c=>{const s=c.split(':')[0];return `<span style="background:${MC[s]};${s==='block'?'color:#fff;':''}${s==='risk'?'color:#5c4200;box-shadow:inset 4px 0 0 #e3a400;':''}${s==='open'?'outline:1.5px solid #111;outline-offset:-2px;':''}">${s==='ready'?'✓':s==='na'?'':s==='block'?'Blocked':s==='risk'?'Attention':'Open'}</span>`}).join('')).join('')}</div>
-<div class="p2"><div><h2>Quick fixes</h2><table>${Q.map(q=>`<tr><td>${q.d?'✓ ':''}<b>${q.t}</b></td><td>${q.o?'→ '+q.o:'<span class="noo">No owner</span>'}</td></tr>`).join('')}</table></div>
-<div><h2>Room found</h2><table><tr><td>Day 3 runs 1 hr 10 min under its day</td><td>→ owed shot 4C</td></tr><tr><td>Crafty $58 under its Allow</td><td>→ Gardener travel</td></tr></table></div></div>
-<h2>Decided since the last report</h2><table>${Lg.map(l=>`<tr><td style="white-space:nowrap">${l.dt.split(' · ')[0]}</td><td><b>${l.t}</b> · ${l.ch}${l.ov?' <span class="ovr2">Override</span>':''}</td><td>${l.who}</td></tr>`).join('')}</table>
+<h2>Open Decisions</h2><table class="pdt">${['Today','Next 48 hours','This week'].map(b=>{const L=O.filter(d=>band(d.h)===b);return L.length?`<tr class="pb"><td colspan="5">${b} · ${L.length}</td></tr>`+L.map(row).join(''):''}).join('')||'<tr><td>None open.</td></tr>'}</table>
+<h2>Readiness by Day</h2><div class="mini">${'<span></span>'+COLS.map(c=>`<span style="background:#111;color:#fff">${c}</span>`).join('')+RG.map(([n,cs])=>`<span>${n}</span>`+cs.map(c=>{const s=c.split(':')[0];return `<span style="background:${MC[s]};${s==='block'?'color:#fff;':''}${s==='risk'?'color:#5c4200;box-shadow:inset 4px 0 0 #e3a400;':''}${s==='open'?'outline:1.5px solid #111;outline-offset:-2px;':''}">${s==='ready'?'✓':s==='na'?'':s==='block'?'Blocked':s==='risk'?'Attention':'Open'}</span>`}).join('')).join('')}</div>
+<div class="p2"><div><h2>Quick Fixes</h2><table>${Q.map(q=>`<tr><td>${q.d?'✓ ':''}<b>${q.t}</b></td><td>${q.o?'→ '+q.o:'<span class="noo">No owner</span>'}</td></tr>`).join('')}</table></div>
+<div><h2>Room Found</h2><table><tr><td>Day 3 runs 1 hr 10 min under its day</td><td>→ owed shot 4C</td></tr><tr><td>Crafty $58 under its Allow</td><td>→ Gardener travel</td></tr></table></div></div>
+<h2>Decided Since the Last Report</h2><table>${Lg.map(l=>`<tr><td style="white-space:nowrap">${l.dt.split(' · ')[0]}</td><td><b>${l.t}</b> · ${l.ch}${l.ov?' <span class="ovr2">Override</span>':''}</td><td>${l.who}</td></tr>`).join('')}</table>
 <div class="ft"><span class="tag">Clementine Films • The Grove</span><span>ORCHARD HOURS_The Squeeze_2027-03-10</span></div>`;
 $('#prpage2').style.display=pfull?'':'none';
-$('#prpage2').innerHTML=`<div class="rh"><h1>Detail · open decisions</h1><b>Page 2</b></div>${O.filter(d=>DBD[d.id]).map(d=>{const B=DBD[d.id];return `<h2>${d.t}</h2><table class="tot"><tr><th></th>${B.opts.map((o,i)=>`<th>${'ABCD'[i]} · ${o[0]}</th>`).join('')}</tr>${B.tr.map(([n,c,v])=>`<tr><td>${c?`<span class="ln ${c}">${n}</span>`:'<b>'+n+'</b>'}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`}).join('')}<h2>Risks</h2><table><tr><th>Risk</th><th>Chance</th><th>Base</th><th>High</th><th>Held</th></tr>${RK.map(r=>`<tr><td>${r.n}</td><td>${r.ch}</td><td>$${r.b}</td><td>$${r.hi}</td><td>${HELD[r.ch]}</td></tr>`).join('')}</table><div class="ft"><span class="tag">Clementine Films • The Grove</span><span>ORCHARD HOURS_The Squeeze_Full_2027-03-10</span></div>`;
+$('#prpage2').innerHTML=`<div class="rh"><h1>Detail · Open Decisions</h1><b>Page 2</b></div>${O.filter(d=>DBD[d.id]).map(d=>{const B=DBD[d.id];return `<h2>${d.t}</h2><table class="tot"><tr><th></th>${B.opts.map((o,i)=>`<th>${'ABCD'[i]} · ${o[0]}</th>`).join('')}</tr>${B.tr.map(([n,c,v])=>`<tr><td>${c?`<span class="ln ${c}">${n}</span>`:'<b>'+n+'</b>'}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`}).join('')}<h2>Risks</h2><table><tr><th>Risk</th><th>Chance</th><th>Base</th><th>High</th><th>Held</th></tr>${RK.map(r=>`<tr><td>${r.n}</td><td>${r.ch}</td><td>$${r.b}</td><td>$${r.hi}</td><td>${HELD[r.ch]}</td></tr>`).join('')}</table><div class="ft"><span class="tag">Clementine Films • The Grove</span><span>ORCHARD HOURS_The Squeeze_Full_2027-03-10</span></div>`;
 $$('#prmode a').forEach(a=>a.classList.toggle('on',(a.dataset.m==='full')===pfull));
 drawRsv()};
 $$('#prmode a').forEach(a=>a.addEventListener('click',()=>{pfull=a.dataset.m==='full';drawPrint()}));
@@ -1920,12 +1956,12 @@ $('#dbtool').innerHTML=`<label class="fl2"><b>Decision</b><select id="dbsel">${O
 <div class="snb"><button class="b bk" id="dbp">Print</button><button class="b" id="dbl">Copy link for Lena</button></div><p class="nt" id="dbmsg"></p>`;
 const rcTxt=B.rc==='x'?(B.own||'Something else (write it above)'):'ABCD'[B.rc]+' · '+B.opts[B.rc][0];
 $('#dbpage').innerHTML=`<div class="rh"><div><h1>${B.t}</h1><div class="dbm">Decision Brief · Orchard Hours · for Lena M., director · from Arsh · Wed, Mar 10, 2027</div></div><div class="dbfz"><b>Decide by</b><span>${d.by}</span>${d.ex?`<div class="pex">${d.ex.map(e=>`<span class="${e.gone?'gone':''}">${e.o} ${e.gone?'closed':'closes'} ${e.t}</span>`).join(' · ')}</div>`:''}</div></div>
-<h2><span class="hn">1</span>The problem</h2><p>${B.p}</p>
-<h2><span class="hn">2</span>If nothing is decided</h2><div class="tiles pt2">${B.nt().map((t,i)=>dtile(t,i)).join('')}</div>
-<h2><span class="hn">3</span>The options</h2><div class="dbo">${B.opts.map((o,i)=>`<div><b>${'ABCD'[i]} · ${o[0]}</b><br>${o[1]}</div>`).join('')}</div>
-<h2><span class="hn">4</span>Trade-offs</h2><table class="tot"><tr><th></th>${B.opts.map((o,i)=>`<th>${'ABCD'[i]}</th>`).join('')}</tr>${B.tr.map(([n,c,v])=>`<tr><td>${c?`<span class="ln ${c}">${n}</span>`:'<b>'+n+'</b>'}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>
-<h2><span class="hn">5</span>My recommendation</h2><div class="dbrec"><b>${rcTxt}</b><p>${B.why}</p><span>Arsh</span></div>
-<h2><span class="hn">6</span>Lena’s response</h2>${dbv==='print'?`<div class="dbresp"><div class="cbx">${B.opts.map((o,i)=>`<span><i></i>${'ABCD'[i]}</span>`).join('')}<span><i></i>Something else</span></div><div class="lnr"><b>What it costs creatively</b><i></i><i></i></div><div class="lnr"><b>Notes</b><i></i><i></i></div><div class="sgl"><span>Lena M.</span><span>Date</span></div></div>`:
+<h2><span class="hn">1</span>The Problem</h2><p>${B.p}</p>
+<h2><span class="hn">2</span>If Nothing Is Decided</h2><div class="tiles pt2">${B.nt().map((t,i)=>dtile(t,i)).join('')}</div>
+<h2><span class="hn">3</span>The Options</h2><div class="dbo">${B.opts.map((o,i)=>`<div><b>${'ABCD'[i]} · ${o[0]}</b><br>${o[1]}</div>`).join('')}</div>
+<h2><span class="hn">4</span>Trade-Offs</h2><table class="tot"><tr><th></th>${B.opts.map((o,i)=>`<th>${'ABCD'[i]}</th>`).join('')}</tr>${B.tr.map(([n,c,v])=>`<tr><td>${c?`<span class="ln ${c}">${n}</span>`:'<b>'+n+'</b>'}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>
+<h2><span class="hn">5</span>My Recommendation</h2><div class="dbrec"><b>${rcTxt}</b><p>${B.why}</p><span>Arsh</span></div>
+<h2><span class="hn">6</span>Lena’s Response</h2>${dbv==='print'?`<div class="dbresp"><div class="cbx">${B.opts.map((o,i)=>`<span><i></i>${'ABCD'[i]}</span>`).join('')}<span><i></i>Something else</span></div><div class="lnr"><b>What it costs creatively</b><i></i><i></i></div><div class="lnr"><b>Notes</b><i></i><i></i></div><div class="sgl"><span>Lena M.</span><span>Date</span></div></div>`:
 R?`<div class="dbresp done"><b>✓ Sent to Arsh · it’s on the shared view</b><p>${R.pick} · ${R.cost||'No creative cost noted'}</p></div>`:`<div class="dbresp live"><div class="dbr">${B.opts.map((o,i)=>`<label><input type="radio" name="lp" value="${'ABCD'[i]} · ${o[0]}"> ${'ABCD'[i]} · ${o[0]}</label>`).join('')}<label><input type="radio" name="lp" value="Something else"> Something else</label></div><label class="fl2"><b>What it costs creatively</b><textarea id="lcost"></textarea></label><label class="fl2"><b>Notes</b><textarea id="lnote"></textarea></label><button class="b bk" id="lgo" disabled>Send my response</button></div>`}
 <div class="ft"><span class="tag">Clementine Films • The Grove</span><span>ORCHARD HOURS_Decision Brief_${B.t.split(' ').slice(0,3).join(' ')}_2027-03-10</span></div>`;
 $('#dbsel').addEventListener('change',e=>{dbid=e.target.value;drawDB()});
@@ -1984,8 +2020,11 @@ const IMP=['','Optional','Minor','Supporting','Major','Critical'],WT=['','Option
 const IMPL=['','nice to have','a small loss','a weaker version still works','a real compromise','losing it breaks the film or the plan'];
 const WTL=['','Could go without the audience noticing','Adds texture and could be trimmed hard','It matters, but could be reshaped or shortened','The film is clearly weaker without it','The film doesn’t work without it'];
 const LN={story:['Story','L-story'],sch:['Schedule','L-sch'],bud:['Budget','L-bud'],ppl:['People','L-ppl'],sent:['Sent & signed','L-sent'],due:['Deadlines','L-due']};
-const PPL=['Arsh','Nell Park','Max Reyes','Leo Marsh','Priya Kaur','Jo Kim','Sam Cole','Wren Ali','Gus Patel','Mo Diallo'];
+const PPL=['AD','Nell Park','Max Reyes','Leo Marsh','Priya Kaur','Jo Kim','Sam Cole','Wren Ali','Gus Patel','Mo Diallo'];
 const first=n=>n.split(' ')[0];
+const ini=n=>String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const FULL={AD:'Arsh Dhillon'};
+const AV=(k,p)=>{const me=k==='you'||p==='AD';return `<span class="zav zav-${me&&k!=='their'?'you':k}" title="${esc(me?'Arsh Dhillon':(FULL[p]||p||''))}" aria-hidden="true">${me?'AD':esc(ini(p))}</span>`};
 const pips=w=>w?`<span class="zp" title="${WT[w]} · ${WTL[w]}">${[1,2,3,4,5].map(i=>`<i${i<=w?' class="f"':''}></i>`).join('')}</span>`:'';
 const tierK=t=>t==='Gives first'?'Gives':t||'und';
 const tmark=t=>`<span class="zk zk-${tierK(t)}"><i></i>${t||'To place'}</span>`;
@@ -2019,7 +2058,7 @@ const SCRIPT={
 
 /* who decides, worked out from Check with on the elements a decision touches (strongest wins) */
 const ownerOf=els=>{let best={k:'you'};els.forEach(id=>{const e=E[id];if(!e||!e.cw)return;const k=e.their?'their':'joint';if(k==='their'||best.k==='you')best={k,p:e.cw,from:id}});return best};
-const ownLine=o=>o.k==='you'?`${OWN.you}You decide`:o.k==='joint'?`${OWN.joint}Check with ${esc(o.p)}`:`${OWN.their}${esc(o.p)} decides`;
+const ownLine=o=>o.k==='you'?`${AV('you')}You decide`:o.k==='joint'?`${AV('joint',o.p)}Check with ${esc(o.p)}`:`${AV('their',o.p)}${esc(o.p)} decides`;
 
 /* ---------- decisions ---------- */
 const NOW=0.604; // Wed 2:30 PM, in days from Wed 0:00
@@ -2030,36 +2069,36 @@ const ZD=[
  opts:[{L:'A',t:'Move sc 13 to Day 1 at dusk',kind:'agreed',kd:'Shift time of day · any low sun, dawn or dusk · agreed Feb 26',rows:[['sch','Day 2','13 hr 10 min → 10 hr 25 min ✓'],['sch','Day 1','10 hr 50 min → 11 hr 40 min ✓ · uses its room'],['story','Sc 13','Dawn → dusk · must land ✓ “June is keeping it”'],['sent','Sent','Day 1 call sheet re-sent to Tess, Priya and Jo'],['bud','Money','$0']],ess:'Meets every Essential',
    ck:[['a','Sent & signed','PRODUCTION','Leo Marsh · 1st AD','Day 1 call sheet sent Tue','re-send by Thu 6:00 PM'],['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Day 2 · 13 hr 10 min','10 hr 25 min'],['k','Camera','CAMERA','Priya Kaur · DP','Sc 13 at sunrise, 6:58 AM','at sunset, 6:59 PM'],['k','Travel','TRANSPORTATION','Gus Patel · Driver','Day 1 wrap 5:50 PM','6:40 PM · van back 8:10 PM']],none:['Cast','Locations','Paperwork & NYU','Budget','Needs']},
   {L:'B',t:'Move sc 8 to Day 4',kind:'struct',rows:[['sch','Day 2','→ 11 hr 20 min ✓'],['sch','Day 4','+ company move to the barn, 50 min · 10 hr 05 min ✓'],['ppl','People','Walt and Marisol called Day 4 · Luz +1 day'],['bud','Money','+$96 · two lunches and Luz’s rideshare']],ess:'Meets every Essential',
-   ck:[['a','Cast','CAST','Max Reyes · Director','Luz Cardenas · 3 days','4 days · 48 hr notice in her deal memo'],['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Day 2 · 13 hr 10 min','11 hr 20 min'],['k','Locations','LOCATIONS','Arsh','Barn on Day 2','Days 2 and 4 · owner agreed to any day'],['k','Budget','PRODUCTION','Arsh','—','+$96']],none:['Camera','Travel','Paperwork & NYU','Needs']},
+   ck:[['a','Cast','CAST','Max Reyes · Director','Luz Cardenas · 3 days','4 days · 48 hr notice in her deal memo'],['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Day 2 · 13 hr 10 min','11 hr 20 min'],['k','Locations','LOCATIONS','AD','Barn on Day 2','Days 2 and 4 · owner agreed to any day'],['k','Budget','PRODUCTION','AD','—','+$96']],none:['Camera','Travel','Paperwork & NYU','Needs']},
   {L:'C',t:'Small-unit pickup of sc 13 after Day 5: Max, Priya and Tess at dawn',kind:'fbk',rows:[['sch','Day 2','→ 10 hr 25 min ✓'],['sch','Pickup','Wed, Mar 17 · 5:30 AM · doesn’t count against the 5 shoot days'],['ppl','People','Tess, Max and Priya one more early call'],['bud','Money','+$140 · van and gas']],ess:'Meets every Essential',
-   ck:[['a','Cast','CAST','Max Reyes · Director','Tess Albright · 5 days','+ a pickup morning'],['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Day 2 · 13 hr 10 min','10 hr 25 min'],['k','Budget','PRODUCTION','Arsh','—','+$140']],none:['Locations','Travel','Paperwork & NYU','Needs']}],
+   ck:[['a','Cast','CAST','Max Reyes · Director','Tess Albright · 5 days','+ a pickup morning'],['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Day 2 · 13 hr 10 min','10 hr 25 min'],['k','Budget','PRODUCTION','AD','—','+$140']],none:['Locations','Travel','Paperwork & NYU','Needs']}],
  money:[['d','Location Department · Site Rentals','Orchard · site fee',400,'orchard','Protect']]},
 {id:'z2',t:'Vintage primes put the estimate $640 over the cap',k:'knot',els:['primes','cap'],by:'Thu, Mar 11 · 12:00 PM',h:21.5,lead:96,dx:1.5,ev:3.3,evl:'Sat · Day 2, first prime day',lanes:['bud','story','ppl'],prot:{el:['cap','primes'],sc:[7,13,14]},st:'Money to confirm',
  nothing:'Bowery releases the primes at noon Thursday, and the estimate stays $640 over the cap. The cap is Fixed, so nothing else can be booked until it’s covered.',
  ex:[{o:'A',x:1.5,t:'Thu 12:00 PM',w:'Bowery holds the primes until noon'},{o:'B',x:2.375,t:'Fri 9:00 AM',w:'gear pickup'}],rec:'A',
  note:'Raising the cap isn’t offered: it’s Fixed.',
  opts:[{L:'A',t:'Keep the primes for Days 2 and 4 only',kind:'struct',cover:40,rows:[['bud','Money','$1,000 → $400 · $40 still to cover'],['story','Scenes','Sc 7, 13 (Day 2) and 14 (Day 4) keep the flare'],['ppl','People','Priya shoots Days 1, 3, 5 on house primes'],['sch','Schedule','No change']],ess:'Meets every Essential',
-   ck:[['a','Camera','CAMERA','Priya Kaur · DP','Primes Days 1–5','Days 2 and 4 only · her view needed'],['k','Budget','PRODUCTION','Arsh','$640 over the cap','covered once you pick'],['k','Gear & Needs','CAMERA','Priya Kaur · DP','Primes · 5 days','2 days · Bowery quote updated']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU']},
+   ck:[['a','Camera','CAMERA','Priya Kaur · DP','Primes Days 1–5','Days 2 and 4 only · her view needed'],['k','Budget','PRODUCTION','AD','$640 over the cap','covered once you pick'],['k','Gear & Needs','CAMERA','Priya Kaur · DP','Primes · 5 days','2 days · Bowery quote updated']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU']},
   {L:'B',t:'House primes with a diffusion filter (its Plan B)',kind:'pb',cover:0,rows:[['bud','Money','−$1,000 · $360 under the cap'],['story','Scenes','Sc 7, 13, 14 lose the soft flare'],['ppl','People','Priya’s call on the look']],ess:'Misses Preferred “Soft flare at dusk”',
-   ck:[['a','Camera','CAMERA','Priya Kaur · DP','Vintage primes','house primes + diffusion · her view needed'],['k','Budget','PRODUCTION','Arsh','$640 over the cap','$360 under']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU','Gear & Needs']},
+   ck:[['a','Camera','CAMERA','Priya Kaur · DP','Vintage primes','house primes + diffusion · her view needed'],['k','Budget','PRODUCTION','AD','$640 over the cap','$360 under']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU','Gear & Needs']},
   {L:'C',t:'Keep all five days and cover $640',kind:'money',cover:640,rows:[['bud','Money','Cover $640 below'],['story','Scenes','Every scene keeps the flare'],['ppl','People','Whoever’s line gives']],ess:'Meets every Essential',
-   ck:[['a','Budget','PRODUCTION','Arsh','$640 over the cap','covered from the lines you tick'],['k','Camera','CAMERA','Priya Kaur · DP','Primes Days 1–5','no change']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU']}],
+   ck:[['a','Budget','PRODUCTION','AD','$640 over the cap','covered from the lines you tick'],['k','Camera','CAMERA','Priya Kaur · DP','Primes Days 1–5','no change']],none:['Cast','Locations','Schedule & shots','Travel','Paperwork & NYU']}],
  money:[['d','Camera Department · Rentals','Lens add-on · vintage primes',1000,'primes','Flex'],['r','Transportation Department · Personnel Vehicles','Pickup run to Bowery',40,'primes','Flex','Paid from Transportation to serve Vintage primes']],acct:[['Camera Department · Rentals','Flex'],['Transportation Department · Personnel Vehicles','Gives first']]},
 {id:'z3',t:'Luz Cardenas (Marisol) is gone after 1:00 PM on Day 5',k:'knot',els:['marisol','june'],by:'Fri, Mar 12 · 12:00 PM',h:45.5,lead:72,dx:2.5,ev:6.5,evl:'Tue · Day 5',lanes:['ppl','sch','story','sent'],prot:{el:['marisol'],sc:[5,11]},
  nothing:'Day 5 runs in Board order: sc 11 lands at 2:30 PM, after Luz has gone. Sc 5 and 11 can’t be shot.',
  ex:[{o:'B',x:0.5,t:'Wed 12:00 PM',w:'Ana Ruiz’s hold ended',gone:1},{o:'A',x:2.5,t:'Fri 12:00 PM',w:'Day 5’s order locks for the call sheet'}],rec:'A',creative:1,
  opts:[{L:'A',t:'Shoot the farm stand first on Day 5',kind:'struct',rows:[['sch','Day 5','Sc 5, 11 by 12:30 PM, then sc 12 · wrap 6:15 PM ✓'],['ppl','People','Luz wraps 12:30 PM ✓ · Walt’s call 9:30 → 11:30 AM'],['story','Sc 11','Morning light · must land ✓ “They sell out”'],['bud','Money','$0']],ess:'Meets every Essential',
-   ck:[['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Sc 12 first, 7:00 AM','sc 5, 11 first'],['k','Cast','CAST','Max Reyes · Director','Walt’s call 9:30 AM','11:30 AM'],['k','Locations','LOCATIONS','Arsh','Village permit 8:00 AM – 4:00 PM','fits']],none:['Camera','Travel','Budget','Paperwork & NYU','Needs']},
+   ck:[['k','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','Sc 12 first, 7:00 AM','sc 5, 11 first'],['k','Cast','CAST','Max Reyes · Director','Walt’s call 9:30 AM','11:30 AM'],['k','Locations','LOCATIONS','AD','Village permit 8:00 AM – 4:00 PM','fits']],none:['Camera','Travel','Budget','Paperwork & NYU','Needs']},
   {L:'B',t:'Recast Marisol with Ana Ruiz (her Plan B)',kind:'pb',gone:'Closed Wed 12:00 PM · Ana Ruiz’s hold ended',rows:[['ppl','People','Ana Ruiz is no longer holding the days']],ess:'',ck:[],none:[]},
   {L:'C',t:'Thin the crowd and trim sc 11 to fit before 1:00 PM',kind:'asked',kd:'Thin the crowd · 6 → 4 customers · cut lines 9–12',rows:[['story','Sc 11','Must land ✓ “They sell out” · lines 9–12 go'],['sch','Day 5','Sc 11 −35 min · Luz wraps 12:50 PM'],['bud','Money','−$60 · two fewer meals']],ess:'Meets every Essential',
-   ck:[['a','Story','STORY','Max Reyes · Director','Sc 11 as written','lines 9–12 cut · Max’s call'],['k','Cast','CAST','Arsh','6 customers','4 customers'],['k','Budget','PRODUCTION','Arsh','—','−$60']],none:['Camera','Locations','Travel','Paperwork & NYU']}],
+   ck:[['a','Story','STORY','Max Reyes · Director','Sc 11 as written','lines 9–12 cut · Max’s call'],['k','Cast','CAST','AD','6 customers','4 customers'],['k','Budget','PRODUCTION','AD','—','−$60']],none:['Camera','Locations','Travel','Paperwork & NYU']}],
  money:[['d','Cast · Supporting Cast','Marisol · Luz Cardenas · deferred',0,'marisol','Flex'],['r','Transportation Department · Personnel Vehicles','Rideshares · Luz Cardenas',72,'marisol','Flex','Paid from Transportation to serve Marisol']],acct:[['Cast · Supporting Cast','Protect']]},
 {id:'z4',t:'The shot list for Days 3–5 is four days late',k:'knot',els:[],ask:['Max Reyes','Priya Kaur'],by:'Today · 6:00 PM',h:3.5,lead:120,dx:0.75,ev:4.5,evl:'Sun · Day 3',lanes:['sch','due','ppl'],prot:{el:['days'],sc:[3,10]},
  kids:['Lighting Plan for Day 3 can’t start','Send to Equipment is waiting','Sequencer Days 3–5 have no order','NYU drop-in gear form due Thu'],
  nothing:'Four things stay stuck behind it, and the NYU drop-in gear form misses Thursday.',
  ex:[{o:'A',x:0.75,t:'Today 6:00 PM',w:'tonight’s message to Max and Priya'}],rec:'A',
  opts:[{L:'A',t:'Ask for Day 3 tonight, Days 4–5 by Fri 9:00 AM',kind:'plain',rows:[['sch','Sequencer','Day 3 ordered Thu · Days 4–5 Fri'],['due','NYU','Drop-in gear form made Thu with Day 3 + the Lighting Plan'],['ppl','People','Max and Priya, two deadlines']],ess:'',
-   ck:[['a','Schedule & shots','CAMERA','Priya Kaur · DP','Days 3–5 no shots','Day 3 by Thu'],['a','Paperwork & NYU','PRODUCTION','Arsh','Drop-in gear form Thu','Day 3 only, the rest as an add-on']],none:['Cast','Locations','Budget','Travel']},
+   ck:[['a','Schedule & shots','CAMERA','Priya Kaur · DP','Days 3–5 no shots','Day 3 by Thu'],['a','Paperwork & NYU','PRODUCTION','AD','Drop-in gear form Thu','Day 3 only, the rest as an add-on']],none:['Cast','Locations','Budget','Travel']},
   {L:'B',t:'Sequence Days 3–5 from the Board’s scene order now, adjust later',kind:'plain',rows:[['sch','Sequencer','Placeholder order by Thu'],['due','NYU','Gear form on time, from the scene breakdown'],['ppl','People','Re-check with Priya when the list lands']],ess:'',
    ck:[['a','Schedule & shots','PRODUCTION','Leo Marsh · 1st AD','No order','placeholder order']],none:['Cast','Locations','Budget','Travel']}],
  money:[]},
@@ -2071,7 +2110,7 @@ const ZD=[
  nothing:'Day 3 stays at 11 hr 50 min.',ex:[],rec:'A',
  opts:[{L:'A',t:'Cut sc 4, its beat folds into sc 3',kind:'asked',kd:'Cut the scene · the suggestion on sc 4',rows:[['story','Sc 4','Weight 1 · must land “Walt is still working the harvest” moves to sc 3'],['sch','Day 3','−50 min']],ess:'Meets every Essential',ck:[],none:[]},
   {L:'B',t:'Keep sc 4 as one wide',kind:'asked',kd:'Fewer setups',rows:[['sch','Day 3','−25 min']],ess:'Meets every Essential',ck:[],none:[]}],money:[]}];
-const ZQ=[{t:'Return the pop-up tent to Bowery Grip & Electric',f:'Sat, Mar 13 by 10:00 AM',o:'Sam Cole'},{t:'Day 1 lunch order for 24',f:'Warwick Valley Kitchen, by Thu noon',o:'Mo Diallo'},{t:'Car 2 on Day 1 is one seat over',f:'Move Leo Marsh to the van',o:'Arsh'},{t:'Pick up the village filming permit for Day 5',f:'Village office, Fri by 4:00 PM',o:''}];
+const ZQ=[{t:'Return the pop-up tent to Bowery Grip & Electric',f:'Sat, Mar 13 by 10:00 AM',o:'Sam Cole'},{t:'Day 1 lunch order for 24',f:'Warwick Valley Kitchen, by Thu noon',o:'Mo Diallo'},{t:'Car 2 on Day 1 is one seat over',f:'Move Leo Marsh to the van',o:'AD'},{t:'Pick up the village filming permit for Day 5',f:'Village office, Fri by 4:00 PM',o:''}];
 const ZCI=[['Has anyone been promised a credit, a meal or a ride you haven’t logged?'],['Has Max or Priya changed their mind on something the shot list doesn’t show yet?']];
 const COVER=[['Gives first',[['Haze machine · Day 4','Electric Department · Equipment Rentals','haze',45],['Four farm stand customers, not six','Cast · Extras','bg',60],['Walt’s pickup parked, engine running','Transportation Department · Picture Cars','pickup',120]]],
  ['Structure',[['Pick up the primes with the camera package, one trip','Transportation Department · Personnel Vehicles','',40],['Share Day 2’s van run with Gus’s SUV','Transportation Department · Self-Drive Rentals','',75]]],
@@ -2085,12 +2124,12 @@ const RK0=[{n:'Rain day · exteriors',ch:'Possible',lo:0,b:120,hi:250,m:'',plan:
 const ZS={dec:{z0:{L:'A',at:'Wed, Mar 10 · 11:20 AM'}},snz:{},sz:null,adding:false,sel:{},pos:{z1:{v:'',n:'',ent:true},z2:{v:'',n:'',ent:true},z3:{v:'',n:'',ent:true},z0:{v:'A',n:'Walt’s sorting lives in sc 3’s opening anyway.',ent:true}},cov:{},rsn:{},sent:{},
  p:{d:null,s:null,l:null},ptab:{d:'decide',s:'decide',l:'decide'},cv:{},full:{},rk:RK0.map(r=>Object.assign({},r)),plans:[{n:'Rain on Day 2',from:'Saved Mon, Mar 8',edits:['Swap Day 2 and Day 4 (barn ↔ farmhouse)','Move the Day 2 Crew Meet to 6:30 AM','Hold the pop-up tent one more day'],risk:'Rain day · exteriors',used:0}],po:null,
  log:[
- {id:'g1',dt:'Wed, Mar 10 · 11:20 AM',t:'Sc 4: cut it to free Day 3',ch:'A · Cut sc 4, its beat folds into sc 3',own:'joint',who:'Arsh · Max Reyes',src:'Check with Max · from Walt',why:'Max’s pick, followed. Frees 50 min on Day 3.',pos:[['Max Reyes','A · “Walt’s sorting lives in sc 3’s opening anyway.”'],['Arsh','A']],rel:{el:[['walt','Protect',5]],sc:[[4,1],[3,4]]},did:'z0'},
- {id:'g2',dt:'Tue, Mar 9 · 6:05 PM',t:'Haze machine on Day 4',ch:'Kept for now · decide with the primes',own:'you',who:'Arsh',src:'You decide · Haze machine has no Check with',why:'It’s the first thing to give if the primes need covering.',rel:{el:[['haze','Gives first',2]],sc:[[6,3]]}},
- {id:'g3',dt:'Mon, Mar 8 · 4:40 PM',t:'June’s cardigan: two copies',ch:'Two copies · $45',own:'joint',ov:1,who:'Arsh · Max Reyes',src:'Check with Max · from June',why:'Override: Wren can only source one copy in the right green before Day 1; the second is a near match for the porch scene.',pos:[['Max Reyes','“Two identical copies, the apple-press stain needs a clean spare.”'],['Arsh','One exact copy + one near match, with the reason above']],rel:{el:[['cardigan','Flex',4],['june','Protect',5]],sc:[[14,5]]}},
- {id:'g4',dt:'Sun, Mar 7 · 9:15 AM',t:'Hollow Creek Orchard has no Plan B',ch:'Accepted without one',own:'you',who:'Arsh',src:'You decide · no Check with',why:'The owner is locked and no other orchard is within an hour.',rel:{el:[['orchard','Protect',5]],sc:[]}},
- {id:'g5',dt:'Wed, Mar 3 · 2:00 PM',t:'Composer start date',ch:'Snoozed to Mon, Mar 15',own:'you',who:'Arsh',src:'You decide',why:'Decide once the first assembly date is set.',snz:1,rel:{el:[],sc:[]}},
- {id:'g6',dt:'Fri, Feb 26 · 3:00 PM',t:'Scene weights scored, sc 1–14',ch:'Scored together',own:'joint',who:'Arsh · Max Reyes',src:'Check with Max · scenes are scored together',why:'Script locked and broken down.',rel:{el:[],sc:[]},relN:'Relied on by 4 decisions since'}],
+ {id:'g1',dt:'Wed, Mar 10 · 11:20 AM',t:'Sc 4: cut it to free Day 3',ch:'A · Cut sc 4, its beat folds into sc 3',own:'joint',who:'AD · Max Reyes',src:'Check with Max · from Walt',why:'Max’s pick, followed. Frees 50 min on Day 3.',pos:[['Max Reyes','A · “Walt’s sorting lives in sc 3’s opening anyway.”'],['AD','A']],rel:{el:[['walt','Protect',5]],sc:[[4,1],[3,4]]},did:'z0'},
+ {id:'g2',dt:'Tue, Mar 9 · 6:05 PM',t:'Haze machine on Day 4',ch:'Kept for now · decide with the primes',own:'you',who:'AD',src:'You decide · Haze machine has no Check with',why:'It’s the first thing to give if the primes need covering.',rel:{el:[['haze','Gives first',2]],sc:[[6,3]]}},
+ {id:'g3',dt:'Mon, Mar 8 · 4:40 PM',t:'June’s cardigan: two copies',ch:'Two copies · $45',own:'joint',ov:1,who:'AD · Max Reyes',src:'Check with Max · from June',why:'Override: Wren can only source one copy in the right green before Day 1; the second is a near match for the porch scene.',pos:[['Max Reyes','“Two identical copies, the apple-press stain needs a clean spare.”'],['AD','One exact copy + one near match, with the reason above']],rel:{el:[['cardigan','Flex',4],['june','Protect',5]],sc:[[14,5]]}},
+ {id:'g4',dt:'Sun, Mar 7 · 9:15 AM',t:'Hollow Creek Orchard has no Plan B',ch:'Accepted without one',own:'you',who:'AD',src:'You decide · no Check with',why:'The owner is locked and no other orchard is within an hour.',rel:{el:[['orchard','Protect',5]],sc:[]}},
+ {id:'g5',dt:'Wed, Mar 3 · 2:00 PM',t:'Composer start date',ch:'Snoozed to Mon, Mar 15',own:'you',who:'AD',src:'You decide',why:'Decide once the first assembly date is set.',snz:1,rel:{el:[],sc:[]}},
+ {id:'g6',dt:'Fri, Feb 26 · 3:00 PM',t:'Scene weights scored, sc 1–14',ch:'Scored together',own:'joint',who:'AD · Max Reyes',src:'Check with Max · scenes are scored together',why:'Script locked and broken down.',rel:{el:[],sc:[]},relN:'Relied on by 4 decisions since'}],
  lf:'All',lq:'',ci:[],qn:0,uid:0};
 ZD.forEach(d=>{ZS.sel[d.id]=ZS.dec[d.id]?ZS.dec[d.id].L:d.rec});
 const D=id=>ZD.find(d=>d.id===id);
@@ -2112,26 +2151,27 @@ const contHeld=()=>ZS.rk.filter(r=>r.ch==='Possible').reduce((a,r)=>a+r.hi,0);
 const contFree=()=>Math.max(0,contTot-contFloor-contHeld());
 const SLK=()=>{const a=ZS.dec.z1;const d2=a?(a.L==='A'?95:a.L==='B'?40:95):-70,d1=a&&a.L==='A'?20:70;const d5=ZS.dec.z3?45:20;return [['Day 1',d1],['Day 2',d2],['Day 3',ZS.dec.z0?60:10],['Day 4',150],['Day 5',d5]]};
 const hm=m=>{const s=m<0?'−':'';m=Math.abs(m);return s+(m>=60?Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':''):m+' min')};
+const bkW=k=>Math.max(1,E[k]?.imp||0);
 const BKS=()=>Object.entries(E).filter(([k,e])=>e.tier==='Protect'||e.ess>0).map(([k,e])=>[k,e.pb&&e.pb[0]==='none'?'ac':e.pb&&e.pb[0]?'c':'g']);
 
-$$('[data-zo]').forEach(e=>e.innerHTML=OWN[e.dataset.zo]);
+$$('[data-zo]').forEach(e=>e.innerHTML=AV(e.dataset.zo,e.dataset.p));
 /* ---------- side nav ---------- */
 const SIDE=[['Producer Hat'],['The Squeeze','squeeze','#decide'],["Producer's Brief",'brief','https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF'],['Decision log','log','#log'],['Reports'],['The Squeeze report','print','#print'],['Decision Brief','dbrief','#dbrief']];
 $$('.side[data-zside]').forEach(s=>{s.innerHTML=SIDE.map(([t,k,h])=>k?`<a href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''} class="${s.dataset.zside===k?'on':''}">${t}${k==='squeeze'?`<span class="n" data-znew>2 new</span>`:''}</a>`:`<h4>${t}</h4>`).join('')});
 const updCount=()=>{const n=OPEN().filter(d=>d.h<168).length;$$('.ct[data-zlive]').forEach(c=>c.textContent=n)};
 
 /* ---------- reserves ---------- */
-const drawRsv=()=>{const held=contHeld(),free=contFree(),S=SLK(),bks=BKS(),gap=bks.filter(b=>b[1]==='g').length,cov=bks.filter(b=>b[1]==='c').length,acc=bks.filter(b=>b[1]==='ac').length;
-$('#zrsv').innerHTML=`<div class="zrv${free?'':' a'}"><div class="zrvh"><span class="ln L-bud">Contingency</span><b>${free?'$'+free+' free':'At its floor'}</b></div><div class="zrvb"><i style="width:${free/contTot*100}%;background:var(--bud)"></i><i class="held" style="width:${held/contTot*100}%"></i><i style="width:${contFloor/contTot*100}%;background:#111"></i></div><div class="zrvx"><span>$${contTot} total</span><span>$${held} held for Possible risks · $${contFloor} floor</span></div></div>
-<div class="zrv${S.some(s=>s[1]<0)?' r':S.some(s=>s[1]<30)?' a':''}"><div class="zrvh"><span class="ln L-sch">Schedule slack</span><b>${S.some(s=>s[1]<0)?S.filter(s=>s[1]<0).map(s=>s[0]).join(', ')+' over 12 hr':'Every day fits'}</b></div><div class="zsl">${S.map(([d,m])=>`<div><div class="bar${m<0?' r':m<30?' a':''}"><i style="height:${m<0?0:Math.min(100,m/150*100)}%"></i></div><span class="v${m<0?' r':m<30?' a':''}">${m<0?'over '+hm(-m):hm(m)}</span><span>${d}</span></div>`).join('')}</div><div class="zrvx"><span>Time left before the 12-hour day</span></div></div>
-<div class="zrv${gap?' a':''}" data-go="gaps" role="button" tabindex="0"><div class="zrvh"><span class="ln L-story">Backup coverage</span><b>${gap?gap+' gap'+(gap>1?'s':''):'Covered'}</b></div><div class="zbc">${bks.map(([k,s])=>`<i class="${s}" title="${esc(E[k].n)} · ${s==='c'?'Plan B':s==='ac'?'none, accepted':'no Plan B'}"></i>`).join('')}</div><div class="zrvx"><span>${cov} with a Plan B · ${acc} accepted without</span><span class="zlnk">See the gaps ›</span></div></div>`;
-$('#zrsv [data-go]').onclick=()=>{location.hash='#status';setTimeout(()=>{$('#zgapd').open=true;$('#zgapd').scrollIntoView({block:'center'})},30)};
+const drawRsv=()=>{const held=contHeld(),free=contFree(),S=SLK(),bks=BKS(),gap=bks.filter(b=>b[1]==='g').length,cov=bks.filter(b=>b[1]==='c').length,acc=bks.filter(b=>b[1]==='ac').length,wt=bks.reduce((a,b)=>a+bkW(b[0]),0)||1,pct=Math.round(bks.filter(b=>b[1]==='c').reduce((a,b)=>a+bkW(b[0]),0)/wt*100),gl=bks.filter(b=>b[1]==='g').sort((a,b)=>bkW(b[0])-bkW(a[0]));
+$('#zrsv').innerHTML=`<div class="zrv${free?'':' a'}"><div class="zrvh"><span class="ln L-bud">Contingency</span><b>${free?'$'+free+' free to spend':'Nothing free to spend'}</b></div><div class="zrvb"><i style="width:${free/contTot*100}%;background:var(--bud)"></i><i class="held" style="width:${held/contTot*100}%"></i><i style="width:${contFloor/contTot*100}%;background:#111"></i></div><div class="zrvk"><span><i style="background:var(--bud)"></i>$${free} free</span><span><i class="held"></i>$${held} set aside for possible risks</span><span><i style="background:#111"></i>$${contFloor} floor, never spent</span></div><div class="zrvx"><span>Out of $${contTot} in total</span></div></div>
+<div class="zrv${S.some(s=>s[1]<0)?' r':S.some(s=>s[1]<30)?' a':''}"><div class="zrvh"><span class="ln L-sch">Schedule slack</span><b>${S.some(s=>s[1]<0)?S.filter(s=>s[1]<0).map(s=>s[0]).join(', ')+' over 12 hr':'Every day fits'}</b></div><div class="zsl">${S.map(([d,m])=>{const L=720-m,c=m<0?' r':m<30?' a':'',P=x=>Math.max(0,Math.min(100,(x-480)/360*100));return `<span>${d}</span><span class="tr${c}" title="${d} runs ${hm(L)}"><i style="width:${m<0?P(720):P(L)}%"></i>${m<0?`<em style="left:${P(720)}%;width:${P(L)-P(720)}%"></em>`:''}<b></b></span><span class="v${c}">${m<0?'over '+hm(-m):hm(m)+' left'}</span>`}).join('')}<span class="ax"><span style="left:0;transform:none">8 hr</span><span style="left:33.33%">10 hr</span><span style="left:66.67%">12 hr limit</span><span style="left:100%;transform:translateX(-100%)">14 hr</span></span></div><div class="zrvx"><span>Each day’s length against the 12-hour limit</span></div></div>
+<div class="zrv${gap?' a':''}" data-go="gaps" role="button" tabindex="0"><div class="zrvh"><span class="ln L-story">Backup coverage</span><b>${gap?gap+' gap'+(gap>1?'s':''):'Covered'}</b></div><div class="zcbar" role="img" aria-label="${pct}% of what you protect has a Plan B">${['c','ac','g'].map(s=>{const w=bks.filter(b=>b[1]===s).reduce((a,b)=>a+bkW(b[0]),0);return w?`<i class="${s}" style="width:${w/wt*100}%"></i>`:''}).join('')}</div><div class="zrvx"><span>${pct}% of what you protect, by importance, has a Plan B</span></div>${gl.length?`<div class="zgl">${gl.slice(0,3).map(([k])=>`<div class="zgr">${elChip(k)}<span>no Plan B</span></div>`).join('')}${gl.length>3?`<span class="zrvx">+${gl.length-3} more</span>`:''}</div>`:''}<div class="zrvx"><span>${cov} with a Plan B · ${acc} accepted without</span><span class="zlnk">See the gaps ›</span></div></div>`;
+$$('#zrsv [data-ref]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();openPanel('d',{k:'el',id:b.dataset.ref},true)});$('#zrsv [data-go]').onclick=()=>{location.hash='#status';setTimeout(()=>{$('#zgapd').open=true;$('#zgapd').scrollIntoView({block:'center'})},30)};
 $('#zrsv [data-go]').onkeydown=e=>{if(e.key==='Enter')e.target.click()}};
 
 /* ---------- horizon + cards ---------- */
 const DAYS=[['Wed 10',0],['Thu 11',0],['Fri 12 · D1',1],['Sat 13 · D2',1],['Sun 14 · D3',1],['Mon 15 · D4',1],['Tue 16 · D5',1]];
 const X=x=>Math.min(x,7)/7*100;
-const hzRow=d=>{const x=X(d.dx),ev=X(d.ev),n=X(NOW),o=own(d);return `<button class="zhz-r${isOpen('d',d.id)?' sel':''}" data-zopen="${d.id}"><span class="zhz-n">${OWN[o.k]}${esc(d.t)}</span><span class="zhz-g"><span class="cols">${DAYS.map(([,s])=>`<i class="${s?'sd':''}"></i>`).join('')}</span><span class="zhz-now" style="left:${n}%"></span><span class="zfuse${d.k==='gate'?' gate':''}" style="left:${n}%;width:${Math.max(0,x-n)}%"></span>${ev>x?`<span class="ztail" style="left:${x+1}%;width:${ev-x-1}%"><b></b></span><span class="zhz-lab" style="${ev>78?`right:${100-ev+1.6}%`:`left:${ev+1}%`}">${d.evl}</span>`:''}${(d.ex||[]).map(e=>`<span class="zxt" style="left:${X(e.x)}%" title="${e.o} ${e.gone?'closed':'closes'} ${e.t} · ${e.w}"><span class="zxo${e.gone?' gone':''}">${e.o}</span></span>`).join('')}</span></button>`};
+const hzRow=d=>{const x=X(d.dx),ev=X(d.ev),n=X(NOW),o=own(d);return `<button class="zhz-r${isOpen('d',d.id)?' sel':''}" data-zopen="${d.id}"><span class="zhz-n">${AV(o.k,o.p)}${esc(d.t)}</span><span class="zhz-g"><span class="cols">${DAYS.map(([,s])=>`<i class="${s?'sd':''}"></i>`).join('')}</span><span class="zhz-now" style="left:${n}%"></span><span class="zfuse${d.k==='gate'?' gate':''}" style="left:${n}%;width:${Math.max(0,x-n)}%"></span>${ev>x?`<span class="ztail" style="left:${x+1}%;width:${ev-x-1}%"><b></b></span><span class="zhz-lab" style="${ev>78?`right:${100-ev+1.6}%`:`left:${ev+1}%`}">${d.evl}</span>`:''}${(d.ex||[]).map(e=>`<span class="zxt" style="left:${X(e.x)}%" title="${e.o} ${e.gone?'closed':'closes'} ${e.t} · ${e.w}"><span class="zxo${e.gone?' gone':''}">${e.o}</span></span>`).join('')}</span></button>`};
 const isOpen=(s,id)=>{const p=ZS.p[s];return !!(p&&p.length&&p[0].k==='dec'&&p[0].id===id)};
 const ownChip=d=>{const o=own(d);return `<span class="zow">${ownLine(o)}</span>${o.from?`<span class="zcw" title="From the Brief: ${esc(E[o.from].n)}">from ${esc(E[o.from].n)}</span>`:d.ask?`<span class="zcw">ask ${d.ask.map(first).join(' and ')}</span>`:''}`};
 const status=d=>{const o=own(d),p=ZS.pos[d.id];if(o.k!=='you'&&p&&!p.v){const sel=ZS.sel[d.id];if(!(o.k==='their'&&d.id==='z1'&&sel==='A'))return `<span class="zst">Waiting on ${first(o.p)}</span>`}return d.st?`<span class="zst">${d.st}</span>`:''};
@@ -2185,7 +2225,7 @@ const addForm=()=>{const o=addOwner();return `<div class="zadd" id="zaddf"><div 
 <label class="f"><b>The call</b><input id="za-t" type="text" placeholder="e.g. Do we rent a second car for Day 2?"></label>
 <div class="fr"><label class="f"><b>Decide by</b><select id="za-d">${ADDAY.map(([t,i])=>`<option value="${i}">${t}</option>`).join('')}</select></label><label class="f"><b>Time</b><select id="za-h">${['9:00 AM','12:00 PM','3:00 PM','6:00 PM','9:00 PM'].map((t,i)=>`<option value="${[9,12,15,18,21][i]}"${i===3?' selected':''}>${t}</option>`).join('')}</select></label></div>
 <div class="f"><b>What it touches in the Brief</b><div class="els">${ADDEL.map(id=>`<label class="${AD.els.includes(id)?'on':''}"><input type="checkbox" value="${id}"${AD.els.includes(id)?' checked':''}>${esc(E[id].n)}</label>`).join('')}</div></div>
-<div class="ownp"><span class="zow">${ownLine(o)}</span>${AD.ow==='auto'&&o.from?`<span class="zcw">from ${esc(E[o.from].n)}</span>`:''}<select id="za-o" aria-label="Who decides" style="margin-left:auto;width:auto"><option value="auto"${AD.ow==='auto'?' selected':''}>From the Brief</option><option value="you"${AD.ow==='you'?' selected':''}>You decide</option>${PPL.filter(p=>p!=='Arsh').map(p=>`<option value="joint|${p}"${AD.ow==='joint|'+p?' selected':''}>Check with ${p}</option>`).join('')}${['Max Reyes','Priya Kaur'].map(p=>`<option value="their|${p}"${AD.ow==='their|'+p?' selected':''}>${p} decides</option>`).join('')}</select></div>
+<div class="ownp"><span class="zow">${ownLine(o)}</span>${AD.ow==='auto'&&o.from?`<span class="zcw">from ${esc(E[o.from].n)}</span>`:''}<select id="za-o" aria-label="Who decides" style="margin-left:auto;width:auto"><option value="auto"${AD.ow==='auto'?' selected':''}>From the Brief</option><option value="you"${AD.ow==='you'?' selected':''}>You decide</option>${PPL.filter(p=>p!=='AD').map(p=>`<option value="joint|${p}"${AD.ow==='joint|'+p?' selected':''}>Check with ${p}</option>`).join('')}${['Max Reyes','Priya Kaur'].map(p=>`<option value="their|${p}"${AD.ow==='their|'+p?' selected':''}>${p} decides</option>`).join('')}</select></div>
 <div class="f"><b>Where it hits</b><div class="lnp">${Object.entries(LN).map(([k,[n,c]])=>`<label><input type="checkbox" value="${k}"><span class="ln ${c}">${n}</span></label>`).join('')}</div></div>
 <div class="f"><b>Options</b><div class="ops" id="za-ops"><input type="text" placeholder="A ·" aria-label="Option A"><input type="text" placeholder="B ·" aria-label="Option B"></div><button class="b" id="za-more" style="margin-top:6px;align-self:flex-start">+ Option</button></div>
 <button class="b bk" id="za-go" disabled>Add to The Squeeze</button></div>`};
@@ -2232,7 +2272,7 @@ const ownBlock=d=>{const o=own(d),p=ZS.pos[d.id],sel=ZS.sel[d.id],dn=ZS.dec[d.id
  if(d.id==='z1')h+=`<div class="agr">A is a change Max agreed ahead (Feb 26), so you can settle A yourself. B or C needs his call.</div>`;
  if(o.k!=='you'){const nm=first(o.p);
   h+=`<div class="zpos"><b>${esc(o.p)}’s ${o.k==='their'?'call':'view'}</b>${d.creative&&o.p==='Max Reyes'&&o.k==='joint'?' <span class="zcw">Creative call · his pick is the default</span>':''}<div class="row"><select data-zpos="v" aria-label="${nm}’s pick"${dn?' disabled':''}><option value="">Not in yet</option>${d.opts.filter(x=>!x.gone).map(x=>`<option value="${x.L}"${p.v===x.L?' selected':''}>${x.L} · ${esc(x.t)}</option>`).join('')}</select><input type="text" data-zpos="n" placeholder="${nm}’s reason, in their words" value="${esc(p.n)}" aria-label="${nm}’s reason"${dn?' disabled':''}></div>
-  <label><input type="checkbox" data-zpos="ent"${p.ent?' checked':''}${dn?' disabled':''}> Entered by Arsh after talking${p.v?' · Wed, Mar 10, 2:30 PM':''}</label>
+  <label><input type="checkbox" data-zpos="ent"${p.ent?' checked':''}${dn?' disabled':''}> Entered by AD after talking${p.v?' · Wed, Mar 10, 2:30 PM':''}</label>
   ${dn?'':`<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="b" data-zsend>${ZS.sent[d.id]?'Sent to '+nm+' · Wed 2:31 PM · Resend':'Send to '+nm}</button>${ZS.sent[d.id]?`<span class="znt" style="margin:0">Waiting on ${nm}</span>`:''}</div>`}</div>`}
  return h+'</div>'};
 const optCard=(d,x)=>{const sel=ZS.sel[d.id]===x.L,dn=ZS.dec[d.id];const kt=x.kind==='agreed'?`<span class="zscg">Change the scene · agreed ahead</span>`:x.kind==='asked'?`<span class="zscs">Change the scene · not yet asked</span>`:x.kind==='struct'?`<span class="zstr">Structure</span>`:x.kind==='pb'?`<span class="zstr">Plan B</span>`:x.kind==='fbk'?`<span class="zfbl">Fallback · only if necessary</span>`:x.kind==='money'?`<span class="zstr" style="border-color:var(--bud);color:var(--bud)">Money</span>`:'';
@@ -2277,10 +2317,10 @@ const bindDec=(s,pan,d)=>{pan.querySelectorAll('[data-zpt]').forEach(b=>b.onclic
  pan.querySelector('[data-zpsz]')?.addEventListener('click',()=>{ZS.psz=ZS.psz===d.id?null:d.id;drawPanel(s)});
  bindSnz(pan);
  pan.querySelectorAll('[data-zcell]').forEach(b=>b.onclick=()=>{if(s==='s')openPanel('s',{k:'cell',id:b.dataset.zcell});else{location.hash='#status';setTimeout(()=>openPanel('s',{k:'cell',id:b.dataset.zcell},true),30)}})};
-const logIt=(d,ch,why,extra)=>{const o=own(d);ZS.log.unshift(Object.assign({id:'n'+(++ZS.uid),dt:'Wed, Mar 10 · '+['2:34','2:41','2:47','3:02','3:18','3:40'][ZS.uid%6]+' PM',t:d.t,ch,own:o.k,who:o.k==='you'?'Arsh':'Arsh · '+o.p,src:o.k==='you'?'You decide':(o.k==='joint'?'Check with ':'Their call · ')+first(o.p)+(o.from?' · from '+E[o.from].n:''),why:why||'',rel:{el:(d.els||[]).filter(id=>E[id]&&E[id].home).map(id=>[id,E[id].tier,E[id].imp]),sc:(d.prot.sc||[]).map(n=>[n,SC[n].w])},did:d.id},extra||{}))};
+const logIt=(d,ch,why,extra)=>{const o=own(d);ZS.log.unshift(Object.assign({id:'n'+(++ZS.uid),dt:'Wed, Mar 10 · '+['2:34','2:41','2:47','3:02','3:18','3:40'][ZS.uid%6]+' PM',t:d.t,ch,own:o.k,who:o.k==='you'?'AD':'AD · '+o.p,src:o.k==='you'?'You decide':(o.k==='joint'?'Check with ':'Their call · ')+first(o.p)+(o.from?' · from '+E[o.from].n:''),why:why||'',rel:{el:(d.els||[]).filter(id=>E[id]&&E[id].home).map(id=>[id,E[id].tier,E[id].imp]),sc:(d.prot.sc||[]).map(n=>[n,SC[n].w])},did:d.id},extra||{}))};
 const decide=(d,s)=>{const L=ZS.sel[d.id],x=optOf(d,L),o=own(d),p=ZS.pos[d.id];const ov=o.k==='joint'&&p.v&&p.v!==L&&d.creative&&o.p==='Max Reyes';
  const why=ov?'Override: '+ZS.rsn[d.id]:o.k!=='you'&&p.v===L?first(o.p)+'’s pick, followed.':d.id==='z1'&&L==='A'?'Agreed ahead with Max, Feb 26.':'Recommended: '+(d.rec===L?'yes':'no');
- ZS.dec[d.id]={L,at:'Wed, Mar 10'};logIt(d,L+' · '+x.t,why,{ov:ov?1:0,pos:o.k!=='you'?[[o.p,(p.v||'—')+(p.n?' · “'+p.n+'”':'')+(p.ent?' (entered by Arsh)':'')],['Arsh',L]]:null});all()};
+ ZS.dec[d.id]={L,at:'Wed, Mar 10'};logIt(d,L+' · '+x.t,why,{ov:ov?1:0,pos:o.k!=='you'?[[o.p,(p.v||'—')+(p.n?' · “'+p.n+'”':'')+(p.ent?' (entered by AD)':'')],['AD',L]]:null});all()};
 const reopen=(d,s)=>{if(!ZS.dec[d.id])return;delete ZS.dec[d.id];logIt(d,'Reopened','');all()};
 
 /* element Reference (read only) */
@@ -2326,7 +2366,7 @@ const drawRisks=()=>{$('#zrkc').textContent=ZS.rk.length;$('#zrisks').innerHTML=
 return `<tr class="${hot?'hot':''}"><td><b>${esc(r.n)}</b></td><td><select class="zchs${r.ch==='Likely'?' l':''}" data-i="${i}" aria-label="Chance">${['Unlikely','Possible','Likely'].map(c=>`<option${c===r.ch?' selected':''}>${c}</option>`).join('')}</select></td><td>$${r.lo}</td><td>$${r.b}</td><td>$${r.hi}</td><td><b>${HELD[r.ch]}</b></td><td>${p?`<button class="zlnk" data-plan="${esc(p.n)}">Ready plan · ${esc(p.n)} ›</button>${hot?`<br><button class="b bk" data-use="${esc(p.n)}" style="margin-top:4px">Use the plan</button>`:p.used?'<br><b>✓ Plan applied</b>':''}`:esc(r.m)}</td></tr>`}).join('');
 $$('#zrisks select').forEach(x=>x.onchange=()=>{ZS.rk[+x.dataset.i].ch=x.value;drawRisks();drawRsv()});
 $$('#zrisks [data-plan]').forEach(a=>a.onclick=()=>{$('#zplans').open=true;ZS.po=a.dataset.plan;drawPlans();$('#zplans').scrollIntoView({block:'center'})});
-$$('#zrisks [data-use]').forEach(b=>b.onclick=()=>{const p=ZS.plans.find(x=>x.n===b.dataset.use);p.used=1;ZS.log.unshift({id:'n'+(++ZS.uid),dt:'Wed, Mar 10 · 2:50 PM',t:'Rain day turned Likely',ch:'Ready plan applied · '+p.edits.length+' edits',own:'you',who:'Arsh',src:'You decide',why:'Plan saved Mon, Mar 8.',rel:{el:[],sc:[[7,5],[13,4]]}});drawRisks();drawPlans();drawLog()})};
+$$('#zrisks [data-use]').forEach(b=>b.onclick=()=>{const p=ZS.plans.find(x=>x.n===b.dataset.use);p.used=1;ZS.log.unshift({id:'n'+(++ZS.uid),dt:'Wed, Mar 10 · 2:50 PM',t:'Rain day turned Likely',ch:'Ready plan applied · '+p.edits.length+' edits',own:'you',who:'AD',src:'You decide',why:'Plan saved Mon, Mar 8.',rel:{el:[],sc:[[7,5],[13,4]]}});drawRisks();drawPlans();drawLog()})};
 const drawPlans=()=>{$('#zplc').textContent=ZS.plans.length;$('#zplanl').innerHTML=ZS.plans.map(p=>`<div class="zpl${ZS.po===p.n?' op':''}"><button class="zplh" data-p="${esc(p.n)}"><b>${esc(p.n)}</b><span>${p.edits.length} edits · ${p.from} · for the risk “${esc(p.risk)}”</span>${p.used?'<span class="rl" style="margin-left:auto">Applied</span>':''}</button><ol class="zple">${p.edits.map(e=>`<li>${esc(e)}</li>`).join('')}</ol></div>`).join('');
 $$('#zplanl .zplh').forEach(h=>h.onclick=()=>{ZS.po=ZS.po===h.dataset.p?null:h.dataset.p;drawPlans()})};
 const drawGaps=()=>{const g=Object.entries(E).filter(([k,e])=>(e.tier==='Protect'||e.ess)&&e.pb&&!e.pb[0]);$('#zgapc').textContent=g.length;
@@ -2336,11 +2376,11 @@ $$('#zgaps [data-ref]').forEach(b=>b.onclick=()=>openPanel('s',{k:'el',id:b.data
 /* ---------- Decision log ---------- */
 const FIL={All:()=>1,You:l=>l.own==='you',Joint:l=>l.own==='joint',Theirs:l=>l.own==='their',Overrides:l=>l.ov,Snoozed:l=>l.snz};
 const drawLog=()=>{const L=ZS.log.filter(FIL[ZS.lf]).filter(l=>!ZS.lq||(l.t+l.ch+l.why+l.who+l.src).toLowerCase().includes(ZS.lq)),cnt=f=>ZS.log.filter(f).length;
-$('#zlsum').innerHTML=[[cnt(l=>!l.snz&&!/Reopened/.test(l.ch)),'decided'],[cnt(l=>l.own!=='you'&&!l.snz),'joint or theirs'],[cnt(l=>l.ov),'override'+(cnt(l=>l.ov)===1?'':'s')],[cnt(l=>l.snz),'snoozed'],[cnt(l=>/Reopened/.test(l.ch)),'reopened']].map(([n,t])=>`<div class="zlsc"><b>${n}</b><span>${t}</span></div>`).join('');
-$('#zlchips').innerHTML=Object.keys(FIL).map(k=>`<button class="zchip${k===ZS.lf?' on':''}" data-f="${k}">${k==='You'?OWN.you:k==='Joint'?OWN.joint:k==='Theirs'?OWN.their:''}${k}</button>`).join('');
+$('#zlsum').innerHTML=[[cnt(l=>!l.snz&&!/Reopened/.test(l.ch)),'decided'],[cnt(l=>l.ov),'override'+(cnt(l=>l.ov)===1?'':'s')],[cnt(l=>l.snz),'snoozed'],[cnt(l=>/Reopened/.test(l.ch)),'reopened']].map(([n,t])=>`<div class="zlsc"><b>${n}</b><span>${t}</span></div>`).join('');
+$('#zlchips').innerHTML=Object.keys(FIL).map(k=>`<button class="zchip${k===ZS.lf?' on':''}" data-f="${k}">${k==='You'?AV('you'):k==='Joint'?AV('joint',''):k==='Theirs'?AV('their',''):''}${k}</button>`).join('');
 $('#zlcount').textContent=ZS.log.length;
 const days=[...new Set(L.map(l=>l.dt.split(' · ')[0]))],lp=ZS.p.l;
-$('#zloglist').innerHTML=L.length?days.map(dy=>`<div class="zldy"><h3>${dy}${dy==='Wed, Mar 10'?' <span>today</span>':''}</h3>${L.filter(l=>l.dt.startsWith(dy)).map(l=>{const latest=l.did&&ZS.log.find(x=>x.did===l.did)===l;return `<div class="zle${l.op?' op':''}${l.ov?' ov':''}${lp&&lp[0].id===l.did&&latest?' sel':''}" data-id="${l.id}" data-did="${latest?l.did||'':''}"><span class="zldot">${OWN[l.own]}</span><button class="zleh" aria-expanded="${!!l.op}"><span class="ldt" style="font-weight:900;font-size:11.5px">${l.dt.split(' · ')[1]}</span><span class="zlmn"><b>${esc(l.t)}</b><span class="zlch">→ ${esc(l.ch)}</span></span><span class="zlwho">${esc(l.who)}</span><span class="zlbd">${l.ov?'<span class="zovr">Override</span>':''}${l.snz?'<span class="ztk">Snoozed</span>':''}${/Reopened/.test(l.ch)?'<span class="ztk">Reopened</span>':''}</span></button>
+$('#zloglist').innerHTML=L.length?days.map(dy=>`<div class="zldy"><h3>${dy}${dy==='Wed, Mar 10'?' <span>today</span>':''}</h3>${L.filter(l=>l.dt.startsWith(dy)).map(l=>{const latest=l.did&&ZS.log.find(x=>x.did===l.did)===l;return `<div class="zle${l.op?' op':''}${l.ov?' ov':''}${lp&&lp[0].id===l.did&&latest?' sel':''}" data-id="${l.id}" data-did="${latest?l.did||'':''}"><span class="zldot">${AV(l.own,l.who.split(' · ')[1]||l.who)}</span><button class="zleh" aria-expanded="${!!l.op}"><span class="ldt" style="font-weight:900;font-size:11.5px">${l.dt.split(' · ')[1]}</span><span class="zlmn"><b>${esc(l.t)}</b><span class="zlch">→ ${esc(l.ch)}</span></span><span class="zlwho" title="${esc(l.who.replace('AD','Arsh Dhillon'))}">${l.who.split(' · ').map(p=>AV(p==='AD'?'you':l.own==='their'?'their':'joint',p)).join('')}</span><span class="zlbd">${l.ov?'<span class="zovr">Override</span>':''}${l.snz?'<span class="ztk">Snoozed</span>':''}${/Reopened/.test(l.ch)?'<span class="ztk">Reopened</span>':''}</span></button>
 ${l.op?`<div style="border-top:1px solid var(--ln);padding:9px 12px 12px 94px;font-size:12.5px"><div><b>Who decided</b> ${esc(l.src)}</div><div style="margin-top:4px"><b>Why</b> ${esc(l.why||'—')}</div>${l.pos?`<div class="zlpos">${l.pos.map(([w,t])=>`<span><em>${esc(w)}</em>${esc(t)}</span>`).join('')}</div>`:''}${(l.rel.el.length||l.rel.sc.length)?`<div style="margin-top:6px"><b>Relied on, as it was then</b><div style="margin-top:3px">${l.rel.el.map(([id,t,im])=>`<button class="zel" data-ref="${id}">${tico(t)}${esc(E[id].n)}${im?`<span class="im">${IMP[im]}</span>`:''}</button>`).join('')}${l.rel.sc.map(([n,w])=>`<span class="zsc">Sc ${n} ${pips(w)}</span>`).join('')}</div></div>`:''}${l.relN?`<div style="margin-top:4px"><b>${esc(l.relN)}</b></div>`:''}${latest&&D(l.did)?`<button class="b" data-zdec="${l.did}" style="margin-top:8px">Open the decision ›</button>`:''}</div>`:''}</div>`}).join('')}</div>`).join(''):'<p class="znt">Nothing matches.</p>';
 $$('#zlchips button').forEach(b=>b.onclick=()=>{ZS.lf=b.dataset.f;drawLog()});
 $$('#zloglist .zleh').forEach(h=>h.onclick=()=>{const l=ZS.log.find(x=>x.id===h.parentNode.dataset.id);l.op=!l.op;drawLog()});
