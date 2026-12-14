@@ -1,7 +1,8 @@
 /* The Grove · Safety (Schedule). Agreed Dec 13 (step 2 mock, screen 7, "Agree with all").
    - Scene hazard flags: S[sc].hz = [Script Desk SAFE ids]. The SAME tags as special scenes: on an NYU production each
      flag shows its level once the special-scenes rule set exists (GroveSpecial.level(key, sc)). Levels are never invented.
-   - Each flag that needs one names its specialist: S[sc].hzw = {key: name}. The specialist goes on that day's call-sheet
+   - Each flag that needs one names its specialist: S[sc].hzw = {key: name}. ✕ removes the specialist from that scene
+     (S[sc].hzx = {key:1}); it comes back only when the flag is turned off and on again (her answer, Dec 13 8:19 PM). The specialist goes on that day's call-sheet
      safety lines AND as a slot on the day's crew list (empty until a name is typed).
    - Safety officer per day: DAYS[d].sOff = person id (default: the 1st AD in People). Printed with the safety note.
    - Day load: Light / Average / Heavy on the day's ESTIMATED shooting hours vs the production's average day.
@@ -46,7 +47,8 @@
     return p?{id:p.id,name:p.name,title:p.titles[0]||'',dflt:!D.sOff||D.sOff!==p.id}:null}
 
   // ---------- the day: hazards, specialists, load
-  function dayHaz(d){const out=[];for(const sc of strips(d))for(const k of flags(sc)){const h=HM[k];out.push({sc,k,lab:h[1],spec:h[2],who:String(((S[sc]||{}).hzw||{})[k]||'').trim(),lv:level(k,sc)})}return out}
+  const off=(sc,k)=>!!(((S[sc]||{}).hzx||{})[k]);
+  function dayHaz(d){const out=[];for(const sc of strips(d))for(const k of flags(sc)){const h=HM[k];out.push({sc,k,lab:h[1],spec:off(sc,k)?'':h[2],who:String(((S[sc]||{}).hzw||{})[k]||'').trim(),lv:level(k,sc)})}return out}
   // one slot per specialist role the day needs (a name typed on any of its scenes fills it)
   function specs(d){const by=new Map();for(const x of dayHaz(d)){if(!x.spec)continue;const o=by.get(x.spec)||{title:x.spec,names:[],scs:[]};if(x.who&&!o.names.includes(x.who))o.names.push(x.who);if(!o.scs.includes(x.sc))o.scs.push(x.sc);by.set(x.spec,o)}
     return [...by.values()].map(o=>({title:o.title,name:o.names.join(', '),scs:o.scs}))}
@@ -71,11 +73,12 @@
   function sceneSection(sc){ensure();const on=new Set(flags(sc));const W=(S[sc]||{}).hzw||{};
     const names=crew().map(p=>p.name);
     let h=`<div class="sec" id="sfSec"><h3>Hazards</h3><div class="sf-hz">${HZ.map(([k,l])=>{const lv=on.has(k)?level(k,sc):null;return `<button type="button" class="sf-t ${on.has(k)?'on':''}" aria-pressed="${on.has(k)}" onclick="safHz(${q(sc)},'${k}')">${esc(l)}${lv?`<span class="lv">${esc(lv)}</span>`:''}</button>`}).join('')}</div>`;
-    const sp=HZ.filter(x=>on.has(x[0])&&x[2]);
-    if(sp.length)h+=`<datalist id="sfPpl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+sp.map(([k,l,t])=>`<div class="sf-sp"><b>${esc(t)}</b><input list="sfPpl" aria-label="${esc(t)} for Sc ${esc(sc)}" placeholder="Name" value="${esc(W[k]||'')}" onchange="safWho(${q(sc)},'${k}',this.value)"></div>`).join('');
+    const sp=HZ.filter(x=>on.has(x[0])&&x[2]&&!off(sc,x[0]));
+    if(sp.length)h+=`<datalist id="sfPpl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+sp.map(([k,l,t])=>`<div class="sf-sp"><b>${esc(t)}</b><input list="sfPpl" aria-label="${esc(t)} for Sc ${esc(sc)}" placeholder="Name" value="${esc(W[k]||'')}" onchange="safWho(${q(sc)},'${k}',this.value)"><button type="button" class="cv-x" style="background:none;border:0;color:#111;font-size:14px;cursor:pointer;padding:0 4px" aria-label="Remove ${esc(t)} from Sc ${esc(sc)}" onclick="safNoSpec(${q(sc)},'${k}')">✕</button></div>`).join('');
     return h+'</div>'}
   window.safHz=function(sc,k){const s=S[sc];if(!s||!HM[k])return;const L=flags(sc);const i=L.indexOf(k);if(i>=0)L.splice(i,1);else L.push(k);
-    L.sort((a,b)=>HZ.findIndex(h=>h[0]===a)-HZ.findIndex(h=>h[0]===b));if(L.length)s.hz=L;else delete s.hz;if(s.hzw&&!L.includes(k)){delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw}render()};
+    L.sort((a,b)=>HZ.findIndex(h=>h[0]===a)-HZ.findIndex(h=>h[0]===b));if(L.length)s.hz=L;else delete s.hz;if(!L.includes(k)){if(s.hzw){delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw}if(s.hzx){delete s.hzx[k];if(!Object.keys(s.hzx).length)delete s.hzx}}render()};
+  window.safNoSpec=function(sc,k){const s=S[sc];if(!s)return;s.hzx=Object.assign({},s.hzx||{},{[k]:1});if(s.hzw){delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw}render()};
   window.safWho=function(sc,k,v){const s=S[sc];if(!s)return;v=String(v||'').trim();s.hzw=Object.assign({},s.hzw||{});if(v)s.hzw[k]=v;else delete s.hzw[k];if(!Object.keys(s.hzw).length)delete s.hzw;render()};
   {const _rp=renderPanel;renderPanel=function(E){_rp(E);try{if(selB||selDay||!selSc||!S[selSc])return;const pp=document.getElementById('pp');if(!pp||pp.querySelector('#sfSec'))return;
       const grid=[...pp.querySelectorAll(':scope > .sec')].find(x=>x.querySelector('.g3'));const html=sceneSection(selSc);if(grid)grid.insertAdjacentHTML('afterend',html);else pp.insertAdjacentHTML('beforeend',html)}catch(x){}}}

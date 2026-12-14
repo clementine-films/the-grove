@@ -53,6 +53,12 @@ export default async (page,ok,shot,errs)=>{
   ok('refresh: flags + name + officer saved',await ev(([s,o])=>(S[s].hz||[]).join()==='stunts,vehicles,night'&&(S[s].hzw||{}).stunts==='Dana R. Cole'&&DAYS[1].sOff===o,[sc,other]));
   await ev(s=>pick(s),sc);await w(600);await click(t('Stunts, fights & falls'));ok('click after refresh (Stunts off)',await ev(s=>(S[s].hz||[]).join()==='vehicles,night'&&!(S[s].hzw||{}).stunts,sc));
   await click(t('Stunts, fights & falls'));await page.fill('#sfSec .sf-sp input >> nth=0','Dana Cole');await page.press('#sfSec .sf-sp input >> nth=0','Tab');await w(600);
+  // ✕ removes a specialist from the scene (twice: remove, re-tag brings it back, remove again)
+  await ev(s=>pick(s),sc);await w(500);
+  await click('#sfSec button[aria-label^="Remove Picture car coordinator"]');ok('✕ removes the picture car coordinator',await ev(s=>(S[s].hzx||{}).vehicles===1&&!GroveSafety.specs(1).some(x=>x.title==='Picture car coordinator'),sc));
+  await click(t('Moving vehicles & picture cars'));await click(t('Moving vehicles & picture cars'));ok('re-tag brings it back',await ev(s=>!S[s].hzx&&GroveSafety.specs(1).some(x=>x.title==='Picture car coordinator'),sc));
+  await click('#sfSec button[aria-label^="Remove Picture car coordinator"]');await w(300);ok('removed again (stays off the crew slots)',await ev(()=>!GroveSafety.specs(1).some(x=>x.title==='Picture car coordinator')));
+  await click(t('Moving vehicles & picture cars'));await click(t('Moving vehicles & picture cars'));
   // ---- call sheet
   await ev(()=>GroveShell.tool('call','Days'));await w(2500);
   const M=await ev(()=>{const M=GroveCall.model(1);const R=GroveCall.recipients(M);const rc=R.find(r=>r.sheet==='Master')||R[0];return GroveSheets.sheetHTML(M,rc)});
