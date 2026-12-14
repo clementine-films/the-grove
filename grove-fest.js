@@ -469,6 +469,8 @@
 
   // ---------- API
   window.GroveFest={
+    // this film's live targets for other prints (the pitch packet): [{name, when}]
+    targets(){try{if(!needLib())return [];const o=rec(),p=plan(o);return worked(o,p).filter(w=>!['out','no','closed'].includes(w.state)).map(w=>({name:w.name,when:w.dl&&w.dl.d?'Deadline '+mdS(w.dl.d)+(w.dl.ref?' · last year’s':''):''}))}catch(x){return []}},
     go(p){if(ON()){go(p)}else GroveShell.tool('fest',p)},fold(k,v){fold[k]=!!v},
     view(v){view=v;wasFull=v!=='Early plan';wi=null;render()},
     pset(k,v){mut(o=>{const p=plan(o);p[k]=k==='count'?T(v).replace(/[^0-9]/g,''):T(v)})},
