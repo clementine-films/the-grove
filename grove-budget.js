@@ -158,7 +158,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-btn.s{padding:3px 8px;font-size:11.5px}.bb-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.bb-btn.k{background:#111;color:#fff}
 .bb-btn:disabled{opacity:.5;cursor:default}
 .bb-lbl{font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
-.bb-fld{border:1.5px solid #c9c0b0;background:#fff;padding:5px 8px;font:13px Lato,sans-serif;color:#111;box-sizing:border-box;border-radius:0}
+.bb-fld{border:1.5px solid #111;background:#fff;padding:5px 8px;font:13px Lato,sans-serif;color:#111;box-sizing:border-box;border-radius:0}
 .bb-fld:focus{outline:0;border-color:#bd5103}
 .bb-crumb{display:flex;gap:6px;align-items:center;font-weight:900}.bb-crumb a{color:#bd5103;cursor:pointer}
 .bb-card{background:#fff;border:1px solid #ddd6c9}
@@ -205,8 +205,14 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-t tr:hover>td:first-child .bb-plus,.bb-t thead tr:hover .bb-plus{display:block}
 .bb-grip{cursor:grab;user-select:none;font-size:12px}
 .bb-more{border:0;background:none;font:900 15px Lato,sans-serif;cursor:pointer;color:#111;padding:0 4px}
-.bb-t tr:hover .bb-more{visibility:visible}
-.bb-pop{position:absolute;z-index:30;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px 14px;min-width:260px;font-size:13px;white-space:normal}
+.bb-t tr:hover .bb-more,.bb-more:focus{visibility:visible}
+.bb-more:focus-visible{outline:2px solid #bd5103;outline-offset:1px}
+.bb-pop{position:absolute;z-index:30;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:12px 14px;min-width:260px;font-size:13px;white-space:normal;text-align:left}
+.bb-pop .bb-sec{border-top:1.5px solid #111;margin:0 -14px}.bb-pop .bb-sec>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:#fff;padding:8px 14px;font:900 11px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#111;cursor:pointer}
+.bb-pop .bb-sec>button::after{content:"›";font-size:14px;transition:transform .15s}.bb-pop .bb-sec.op>button::after{transform:rotate(90deg)}
+.bb-pop .bb-sec>button .n{font-size:10.5px;border:1.5px solid #111;border-radius:9px;padding:0 6px;letter-spacing:0;margin-left:auto;margin-right:6px}
+.bb-pop .bb-sec>div{padding:0 14px 10px}
+.bb-pop select.bb-fld{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 8px center;padding-right:24px}
 .bb-pop h4{margin:0 0 8px;font-size:13px;font-weight:900}
 .bb-pop label{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.bb-pop label .d{margin-left:auto;font-size:12px}
 .bb-pop .done{display:flex;gap:8px;padding:3px 0}.bb-pop .done b{color:#1f6b2a}
@@ -519,6 +525,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       H().sensPut('bbl~'+b.cv,'money',L)})}
 
   // ---------- pop-ups (assumptions, view, row menu, show hidden)
+  let rowSec='money',newVend=null,rowId=null;
   function popAt(at,html,ev){menu={at,html:`<div class="bb-pop" style="${at==='bar'?'right:0;top:34px':at.startsWith('row:')?'right:0;top:24px':'left:0;top:30px'}" onclick="event.stopPropagation()">${html}</div>`};rerender()}
   function acctOptsAll(C,L){return Object.values(C).map(c=>{const A=Object.values(c.acc).filter(a=>inUse(a.code,L,a));return A.length?`<optgroup label="${c.code} ${e(c.name)}">${A.map(a=>`<option value="${a.code}">${a.code} ${e(a.name)}</option>`).join('')}</optgroup>`:''}).join('')}
   function copyRows(src,to,after){const map={};const out=src.map(r=>{const n=clone(r);n.id=nid();map[r.id]=n.id;return n});out.forEach(n=>{if(n.pr)n.pr=map[n.pr]||''});mutL(L=>{const rows=L.A[to]=L.A[to]||[];let i=after?rows.findIndex(r=>r.id===after):-1;if(i<0){rows.push(...out)}else{const r=rows[i];const pr=r.k==='person'?r.id:r.pr;if(pr){while(i+1<rows.length&&rows[i+1].pr===pr)i++}else if(r.k==='group'){while(i+1<rows.length&&rows[i+1].k==='line'&&!rows[i+1].pr)i++}rows.splice(i+1,0,...out)}},1);if(!after||to!==curA){const ac=acctOf(to);toast(`Copied to ${to} ${ac?ac.name:''}`)}return out[0]&&out[0].id}
@@ -544,16 +551,25 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     else if(k==='showcat')popAt('showcat',`<div class="lst">${Object.values(C).filter(c=>!catInUse(c.code,C,L)).map(c=>`<button class="it" onclick="GroveBB.show('cat','${c.code}')"><b>${c.code}</b> ${e(c.name)}</button>`).join('')}</div>`);
     else if(k==='showacct')popAt('showacct',`<div class="lst">${Object.values(C[cur].acc).filter(a=>!inUse(a.code,L,a)).map(a=>`<button class="it" onclick="GroveBB.show('acct','${a.code}')"><b>${a.code}</b> ${e(a.name)}</button>`).join('')}</div>`);
     else if(k.startsWith('row:')){const id=k.slice(4);const r=(L.A[curA]||[]).find(x=>x.id===id);if(!r)return;const tg=r.tg||[];
-      popAt(k,`<h4>${e(r.d||'Item')}</h4><div class="bb-lbl">Tags</div>${['DEFERRED','SAG-AFTRA','OUTSIDE CREW','IN-KIND'].concat((b.tags||[])).map(t=>`<label><input type="checkbox" ${tg.includes(t)?'checked':''} onchange="GroveBB.tag('${id}',${e(JSON.stringify(t))},this.checked)"><span>${e(t.charAt(0)+t.slice(1).toLowerCase())}</span><button style="margin-left:auto;cursor:pointer;border:0;background:none;padding:0;line-height:0" aria-label="Color" onclick="event.preventDefault();event.stopPropagation();GroveBB.tagc(${e(JSON.stringify(t))})">${tagSvg(tagColor(t))}</button></label>`).join('')}
-        <input class="bb-fld" style="width:100%" placeholder="New tag" onkeydown="if(event.key==='Enter'){GroveBB.tag('${id}',this.value.toUpperCase(),true,1)}">
-        ${(()=>{const base=['DEFERRED','SAG-AFTRA','OUTSIDE CREW','IN-KIND'].concat(b.tags||[]);const LT=locTags().filter(t=>!base.includes(t));return LT.length?`<div class="bb-lbl" style="margin-top:8px">Locations</div>`+LT.map(t=>`<label><input type="checkbox" ${tg.includes(t)?'checked':''} onchange="GroveBB.tag('${id}',${e(JSON.stringify(t))},this.checked)"><span>${e(locName(t))}</span><button style="margin-left:auto;cursor:pointer;border:0;background:none;padding:0;line-height:0" aria-label="Color" onclick="event.preventDefault();event.stopPropagation();GroveBB.tagc(${e(JSON.stringify(t))})">${tagSvg(tagColor(t))}</button></label>`).join(''):''})()}
-        ${r.k!=='group'?`<div class="bb-lbl" style="margin-top:8px">Fringes</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','f',this.value,1)"><option value="">${r.k==='line'&&r.pr?'Same as person':'None'}</option>${pkgs().map(p=>`<option value="${p.id}" ${r.f===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</select>`:''}
-        ${r.k==='line'?`<div class="bb-lbl" style="margin-top:8px">Vendor</div><input class="bb-fld" style="width:100%" list="bbVendL" value="${e(r.vn||'')}" placeholder="None" onchange="GroveBB.cell('${id}','vn',this.value.trim(),1)"><datalist id="bbVendL">${vendorNames().map(v=>`<option value="${e(v)}">`).join('')}</datalist>
+      const sec=(key,label,n,body)=>`<div class="bb-sec${rowSec===key?' op':''}"><button type="button" onclick="GroveBB.rsec('${id}','${key}')">${label}${n?`<span class="n">${n}</span>`:''}</button>${rowSec===key?`<div>${body}</div>`:''}</div>`;
+      const tcase=s=>String(s||'').charAt(0)+String(s||'').slice(1).toLowerCase();
+      const base=['DEFERRED','SAG-AFTRA','OUTSIDE CREW','IN-KIND'].concat((b.tags||[]));const LT=locTags().filter(t=>!base.includes(t));
+      const tagRow=(t,nm)=>`<label><input type="checkbox" ${tg.includes(t)?'checked':''} onchange="GroveBB.tag('${id}',${e(JSON.stringify(t))},this.checked)"><span>${e(nm)}</span><button style="margin-left:auto;cursor:pointer;border:0;background:none;padding:0;line-height:0" aria-label="Color" onclick="event.preventDefault();event.stopPropagation();GroveBB.tagc(${e(JSON.stringify(t))})">${tagSvg(tagColor(t))}</button></label>`;
+      const vend=vendorNames();
+      const vendF=newVend===id?`<input class="bb-fld" style="width:100%" aria-label="New vendor" placeholder="Vendor name" onkeydown="if(event.key==='Enter')this.blur();if(event.key==='Escape'){GroveBB.vnew('')}" onchange="GroveBB.vset('${id}',this.value.trim())" autofocus>`
+        :`<select class="bb-fld" style="width:100%" aria-label="Vendor" onchange="GroveBB.vset('${id}',this.value)"><option value="">None</option>${vend.map(v=>`<option value="${e(v)}" ${r.vn===v?'selected':''}>${e(v)}</option>`).join('')}<option value="+">New vendor…</option></select>`;
+      const money=`${r.k!=='group'?`<div class="bb-lbl" style="margin-top:2px">Fringes</div><select class="bb-fld" style="width:100%" aria-label="Fringes" onchange="GroveBB.cell('${id}','f',this.value,1)"><option value="">${r.k==='line'&&r.pr?'Same as person':'None'}</option>${pkgs().map(p=>`<option value="${p.id}" ${r.f===p.id?'selected':''}>${e(p.name)}</option>`).join('')}</select>`:''}
+        ${r.k==='line'?`<div class="bb-lbl" style="margin-top:8px">Vendor</div>${vendF}
           <div class="bb-lbl" style="margin-top:8px">Pays</div><select class="bb-fld" style="width:100%" aria-label="Pays" onchange="GroveBB.cell('${id}','py',this.value,1);GroveBB.parts('${id}','open')"><option value="">${(()=>{const t=r.vn&&vendTerms(r.vn);return t&&t.pays?'Vendor terms · '+((PAYS.find(p=>p[0]===t.pays)||[,''])[1]):r.vn?'At booking · terms not known':'Account timing'})()}</option>${PAYS.map(([k,l])=>`<option value="${k}" ${r.py===k?'selected':''}>${l}</option>`).join('')}<option value="parts" ${r.py==='parts'?'selected':''}>In parts</option></select>${r.py==='parts'?partsHTML(r,id):''}
-          <div class="bb-lbl" style="margin-top:8px">Basis</div><select class="bb-fld" style="width:100%" onchange="GroveBB.cell('${id}','bs',this.value,1)"><option value="">${basis(Object.assign({},r,{bs:''}),calc().rows[r.id])}</option>${BASES.map(k=>`<option ${r.bs===k?'selected':''}>${k}</option>`).join('')}</select>`:''}
-        ${r.k==='line'&&r.u!=='%'?`<div class="bb-lbl" style="margin-top:8px">Items</div><div style="display:flex;gap:6px"><button class="bb-btn s" onclick="GroveBB.sheet('${id}')">${r.sub&&r.sub.length?'Open':'Break down'}</button><select class="bb-fld" style="flex:1;min-width:0" onchange="GroveBB.fold('${id}',this.value)"><option value="">Fold into…</option>${(L.A[curA]||[]).filter(x=>x.k==='line'&&x.id!==id&&x.sub&&x.sub.length&&(x.pr||'')===(r.pr||'')).map(x=>`<option value="${x.id}">${e(x.d||'Line')}</option>`).join('')}<option value="+">New line…</option></select></div>`:''}
-        <div class="bb-lbl" style="margin-top:8px">Copy to</div><select class="bb-fld" style="width:100%" onchange="GroveBB.copyRow('${id}',this.value)"><option value="">Account…</option>${acctOptsAll(C,L)}</select>
-        <div class="ft"><button class="bb-btn s" onclick="GroveBB.del('${id}')">Delete</button></div>`)}
+          <div class="bb-lbl" style="margin-top:8px">Basis</div><select class="bb-fld" style="width:100%" aria-label="Basis" onchange="GroveBB.cell('${id}','bs',this.value,1)"><option value="">${tcase(basis(Object.assign({},r,{bs:''}),calc().rows[r.id]))}</option>${BASES.map(k=>`<option value="${k}" ${r.bs===k?'selected':''}>${tcase(k)}</option>`).join('')}</select>`:''}`;
+      const tags=`${base.map(t=>tagRow(t,tcase(t))).join('')}<input class="bb-fld" style="width:100%;margin-top:4px" aria-label="New tag" placeholder="New tag" onkeydown="if(event.key==='Enter'){GroveBB.tag('${id}',this.value.toUpperCase(),true,1)}">${LT.length?`<div class="bb-lbl" style="margin-top:8px">Locations</div>`+LT.map(t=>tagRow(t,locName(t))).join(''):''}`;
+      const more=`${r.k==='line'&&r.u!=='%'?`<div class="bb-lbl" style="margin-top:2px">Items</div><div style="display:flex;gap:6px"><button class="bb-btn s" onclick="GroveBB.sheet('${id}')">${r.sub&&r.sub.length?'Open':'Break down'}</button><select class="bb-fld" style="flex:1;min-width:0" aria-label="Fold into" onchange="GroveBB.fold('${id}',this.value)"><option value="">Fold into…</option>${(L.A[curA]||[]).filter(x=>x.k==='line'&&x.id!==id&&x.sub&&x.sub.length&&(x.pr||'')===(r.pr||'')).map(x=>`<option value="${x.id}">${e(x.d||'Line')}</option>`).join('')}<option value="+">New line…</option></select></div>`:''}
+        <div class="bb-lbl" style="margin-top:8px">Copy to</div><select class="bb-fld" style="width:100%" aria-label="Copy to" onchange="GroveBB.copyRow('${id}',this.value)"><option value="">Account…</option>${acctOptsAll(C,L)}</select>
+        <div class="ft"><button class="bb-btn s" onclick="GroveBB.del('${id}')">Delete</button></div>`;
+      const nTag=tg.length;
+      const kb=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('bb-more');
+      if(kb)setTimeout(()=>{const f=document.querySelector('.bb-pop .bb-sec.op select,.bb-pop .bb-sec.op input,.bb-pop .bb-sec>button');if(f)f.focus()},30);
+      popAt(k,`<h4>${e(r.d||'Item')}</h4>${sec('money',r.k==='line'?'Money':'Fringes','',money)}${sec('tags','Tags',nTag?String(nTag):'',tags)}${sec('more','More','',more)}`)}
     menu.k=k}
 
   function vendorNames(){const S=new Set(Object.keys(BB().vend||{}).concat(Object.keys(acctVend())));const L=LN();for(const a in L.A)for(const r of L.A[a])if(r.vn)S.add(r.vn);try{for(const v of (window.GroveBBX?GroveBBX.X().vp:[]))if(v.ven)S.add(v.ven)}catch(z){}return [...S].filter(Boolean).sort()}
@@ -604,6 +620,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(f==='u'&&v==='Allow'&&(r.a===''||r.a==null))r.a=1;
       if(f==='py'&&r.vn&&v){r.py='';H().sensPut('bbl~'+V(),'money',L);saveVend(r.vn,{pays:v});menu=null;render2();return}
       if(!canEdit()||locked())return;H().sensPut('bbl~'+V(),'money',L);clearTimeout(cT);if(commit)render2();else cT=setTimeout(render2,300)},
+    rsec(id,key){rowSec=rowSec===key?'':key;rowId=id;newVend=null;menu=null;pop('row:'+id)},
+    vnew(id){newVend=id||null;const k=menu&&menu.k;menu=null;if(k)pop(k)},
+    vset(id,v){if(v==='+'){newVend=id;menu=null;pop('row:'+id);return}newVend=null;api.cell(id,'vn',v,1);menu=null;pop('row:'+id)},
     tag(id,t,on,clear){t=String(t||'').trim().toUpperCase();if(!t)return;mutL(L=>{const r=(L.A[curA]||[]).find(x=>x.id===id);if(!r)return false;const s=new Set(r.tg||[]);on?s.add(t):s.delete(t);r.tg=[...s]},1);
       if(clear){mutBB(b=>{b.tags=b.tags||[];if(!b.tags.includes(t)&&!TAGC[t])b.tags.push(t)},1)}menu=null;render2()},
     del(id){mutL(L=>{const rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return false;L.A[curA]=rows.filter(x=>x.id!==id&&!(r.k==='person'&&x.pr===id))},1);menu=null;render2()},
@@ -661,7 +680,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   function navRows(){return [...document.querySelectorAll('.bb-nav tbody tr')].filter(r=>r.querySelector('a[onclick]'))}
   function markSel(){const R=navRows();R.forEach((r,i)=>r.classList.toggle('bb-sel',i===selI));if(R[selI])R[selI].scrollIntoView({block:'nearest'})}
   document.addEventListener('keydown',ev=>{if(!window.GroveBoard||GroveBoard.tool()!=='budget'||tab!=='Budget'||ev.metaKey||ev.ctrlKey||ev.altKey)return;const t=ev.target,typing=t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName);
-    if(ev.key==='Escape'){if(menu||addAt){menu=null;addAt=null;render2();return}if(typing){t.blur();return}if(lvl==='sub'){api.lvl('acct',curA);return}if(lvl==='acct'){const a=curA;api.lvl('cat',cur);setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(a));markSel()},30)}else if(lvl==='cat'){const c=cur;api.lvl('top');setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(c));markSel()},30)}return}
+    if(ev.key==='Escape'){if(menu||addAt){const mk=menu&&menu.k;menu=null;addAt=null;render2();if(mk&&mk.startsWith('row:'))setTimeout(()=>{const b=document.querySelector(`button[onclick="GroveBB.pop('${mk}',event)"]`);if(b)b.focus()},40);return}if(typing){t.blur();return}if(lvl==='sub'){api.lvl('acct',curA);return}if(lvl==='acct'){const a=curA;api.lvl('cat',cur);setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(a));markSel()},30)}else if(lvl==='cat'){const c=cur;api.lvl('top');setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(c));markSel()},30)}return}
+    if(ev.key==='Enter'&&t&&t.tagName==='BUTTON')return;
     if(lvl==='acct'||lvl==='sub'){if(!typing&&(ev.key==='ArrowDown'||ev.key==='ArrowUp'||ev.key==='Enter')){ev.preventDefault();const back=lastRow&&lastRow.a===curA&&document.querySelector('.bb-t [data-k="'+lastRow.id+'.d"]');const el=back||document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}else if(canEdit()&&!locked()){lvl==='sub'?api.srow():api.add('line','')}return}if(!typing||!t.dataset.k||(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Enter'))return;if(t.tagName==='SELECT'&&ev.key!=='Enter')return;const f=t.dataset.k.split('.')[1];const all=[...document.querySelectorAll('.bb-t [data-k$=".'+f+'"]')];const i=all.indexOf(t);const n=all[i+(ev.key==='ArrowUp'?-1:1)];if(n){ev.preventDefault();wantF(n);n.focus();if(n.select)n.select()}return}
     if(typing)return;const R=navRows();if(!R.length)return;
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();selI=Math.max(0,Math.min(R.length-1,selI+(ev.key==='ArrowDown'?1:-1)));markSel()}
