@@ -1125,20 +1125,19 @@ details.col>summary .c{font:900 12px Lato}
 
 <!-- 9 SPLIT -->
 <section class="scr" id="s-split">
-<div class="zq"><b>Split View, to the Dec 14 spec.</b> Its own button, and it never opens itself. Wed, Mar 10, 2:30 PM in the sample, same production as screens 1 / 7 / 12.
-<div class="vmode"><b>Two modes:</b><button class="b" data-vmode="dock">Beside a tool</button><button class="b" data-vmode="work">In Producer Hat</button></div>
+<div class="zq"><b>Producer Hat beside a tool, and Scenarios.</b> One side-by-side control: Producer Hat is the last entry in each tool’s existing <b>Split ▾</b> menu, always orange with italic text. It never opens itself. Wed, Mar 10, 2:30 PM in the sample, same production as screens 1 / 7 / 12.
+<div class="vmode"><b>Two places:</b><button class="b" data-vmode="dock">Beside a tool</button><button class="b" data-vmode="work">Scenarios page</button></div>
 <ol>
-<li><b>Beside a tool.</b> Click <b>Split view</b> in the black header. On the Schedule, click a strip, then <b>Move here</b> on a day: try sc 13 to Day 1. On Budget & Books, each line has its change as a button. Every move is a hatched, numbered draft; untick it or ✕ it.</li>
-<li><b>Tiles by area</b>, blocked first. Every number in a dashed field is yours to change (minutes, dollars, notice hours); a changed number is marked with your badge and ↺ puts the suggestion back. Try sc 8 to Day 4, then change the company move.</li>
-<li><b>Stacking catches a new problem:</b> with sc 13 on Day 1, add “Vintage primes on Days 2 and 4 only” (Budget & Books tab). Story turns amber: sc 13 would shoot without the primes. The fix is a button on the tile.</li>
-<li><b>In Producer Hat:</b> + Add a move · Start From a Tool’s Scenario (Board version, Cap Solver scenario) · Work Backward From a Goal · Saved Plans (they re-check themselves). <b>+</b> adds scenario B, <b>Compare</b> puts them side by side.</li>
-<li><b>Lenses:</b> Effects · Who’s Affected (nothing is sent from here) · What’s Fragile (works with no move) · <b>Against</b> a lock instead of today.</li>
-<li><b>Ask inside a scenario:</b> moves that need a Check-with person show their badge; “Ask” sends only those; their view is entered on the move.</li>
-<li><b>Ends in</b> Apply (writes to the tools, logs it, lists what to re-send, Undo until something is re-sent) · Save as plan · Make it a decision (scenarios become the options) · Discard.</li>
+<li><b>Beside a tool.</b> Split ▾ (right of the page title) → <em>Producer Hat · Test Moves</em>. On the Schedule, click a strip, then <b>Move here</b> on a day: try sc 13 to Day 1. On Budget & Books, each line has its change as a button. Every move is a hatched, numbered draft; untick it or ✕ it. The other Split ▾ entries are the pairs the Schedule already has (not wired in this mock).</li>
+<li><b>Closing the side with drafts in it</b> asks: Apply · Save as plan · Discard · Keep testing.</li>
+<li><b>Tiles by area</b>, blocked first. Every number in a dashed field is yours to change; a changed number is marked with your badge and ↺ puts the suggestion back. Try sc 8 to Day 4, then change the company move.</li>
+<li><b>Stacking catches a new problem:</b> with sc 13 on Day 1, add “Vintage primes on Days 2 and 4 only” (Budget & Books tab). Story turns amber; the fix is a button on the tile.</li>
+<li><b>Scenarios</b> (Producer Hat side nav): + Add a move · Start From a Tool’s Scenario · Work Backward From a Goal · Saved Plans. <b>+</b> adds scenario B, <b>Compare</b> puts them side by side.</li>
+<li><b>Lenses:</b> Effects · Who’s Affected · What’s Fragile · <b>Against</b> a lock instead of today. <b>Ask</b> sends only the moves that need a Check-with person.</li>
+<li><b>Ends in</b> Apply (writes to the tools, logs it, lists what to re-send, Undo until something is re-sent) · Save as plan · Make it a decision · Discard.</li>
 </ol>
-<p class="zbt"><b>Three calls I made, tell me if any is wrong:</b></p>
+<p class="zbt"><b>Two calls I made, tell me if either is wrong:</b></p>
 <ol>
-<li>Split View is a Producer Hat side-nav page, and the <b>Split view</b> button sits in the header of every tool and The Squeeze.</li>
 <li>Apply is held while a scenario breaks something new (a day over 12 hr, more over the cap). A scenario that improves a break without clearing it can be applied (amber “still”).</li>
 <li>A move not yet checked with its Check-with person can still be applied, marked “Not checked”.</li>
 </ol>
@@ -2454,6 +2453,13 @@ all();
 /* ===== Split view v3 (Dec 14): Producer Hat's own button · dock mode + workspace mode. Prefix v ===== */
 .zapp .top .r button.vsvb{display:inline-flex!important;gap:7px;align-items:center;white-space:nowrap}
 .vsvb svg{width:16px;height:14px;flex:none}.vsvb.on{background:#f6efe3!important;color:#111!important}
+.vsm{position:relative}
+.vsmm{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1.5px solid #111;box-shadow:5px 5px 0 #111;min-width:230px;display:flex;flex-direction:column}
+.vsmm button{border:0;border-bottom:1px solid var(--ln);background:#fff;padding:8px 12px;font-weight:900;text-align:left;white-space:nowrap}
+.vsmm button:hover{background:var(--tint)}
+.vsmm .vphe,.vsmm .vphe:hover{background:var(--or);color:#fff;font:italic 600 17px "EB Garamond",serif;border-bottom:0;border-top:1.5px solid #111}
+.vdh h3 em,.vpk em{font:italic 600 1em "EB Garamond",serif}.vpk em{font-size:16px}
+.vcl{border:2.5px solid #111;padding:10px 12px;margin-bottom:12px}.vcl .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .vmode{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.vmode .b.on{background:#111;color:#fff}
 .vtl{display:flex;border-bottom:1.5px solid #111;padding:0 14px;gap:2px;overflow-x:auto}
 .vtl button{border:0;background:none;padding:9px 14px;font-weight:900;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
@@ -2608,7 +2614,7 @@ all();
 }
 </style>
 <script>
-/* Split view v3 · screen 9 (Dec 14). Self-contained (window.ZSV), CSS prefix v. Producer Hat's own button, never opens itself.
+/* Split view v3 · screen 9 (Dec 14). Self-contained (window.ZSV), CSS prefix v. Producer Hat is a side in each tool's existing Split ▾ menu (orange, italic), never opens itself; its page is Scenarios.
    Dock mode (beside a tool) + workspace mode (inside Producer Hat). Every move is a draft until Apply; every effect number is editable. */
 (function(){
 const root=document.getElementById('vapp');if(!root)return;
@@ -2866,7 +2872,7 @@ const builderHTML=R=>`<input class="vname" data-name data-fk="name" value="${esc
 
 /* ---------- the tool beside the dock ---------- */
 const boardHTML=()=>{const scn=S(),on=V.open?scn.moves.filter(m=>m.on&&m.t==='mv'):[],A=calc([...doneMoves(),...(V.open?scn.moves.filter(m=>m.on):[])],Object.assign({},doneAdj(),scn.adj)),B=calc(doneMoves(),doneAdj());
- return `<div class="ph"><h1>Board</h1><span class="sub">Stripboard · v4</span></div><div class="vdays">${[1,2,3,4,5].map(d=>{const here=ORDER.filter(n=>A.scd[n]===d),gone=ORDER.filter(n=>B.scd[n]===d&&A.scd[n]!==d),over=A.day[d-1]>720;
+ return `<div class="ph"><h1>Board</h1><span class="sub">Stripboard · v4</span>${splitBtn()}</div><div class="vdays">${[1,2,3,4,5].map(d=>{const here=ORDER.filter(n=>A.scd[n]===d),gone=ORDER.filter(n=>B.scd[n]===d&&A.scd[n]!==d),over=A.day[d-1]>720;
   return `<div class="vday"><h4><span>Day ${d} · ${DAYN[d-1]}</span>${V.open&&V.sel&&A.scd[V.sel]!==d?`<button class="b" data-moveto="${d}">Move here</button>`:''}</h4>
   ${here.map(n=>{const m=on.find(m=>m.sc===n);return `<button class="vstrip ${SC[n][1]}${m?' dr':''}${V.sel===n?' sel':''}" data-strip="${n}"${V.open?'':' tabindex="-1"'} aria-pressed="${V.sel===n}"><span class="no">${n}</span><span><b>${esc(SC[n][0])}</b><small>${SC[n][2]}</small></span><span>${SC[n][6]}</span>${m?`<span class="vnum">${scn.moves.indexOf(m)+1}</span>`:''}</button>`}).join('')}
   ${gone.map(n=>`<div class="vstrip gh"><span class="no">${n}</span><span>${esc(SC[n][0])}</span><span></span></div>`).join('')}
@@ -2874,24 +2880,28 @@ const boardHTML=()=>{const scn=S(),on=V.open?scn.moves.filter(m=>m.on&&m.t==='mv
 const BUD=[['pr2','Camera Department · Rentals','Lens add-on, vintage primes','Flex',1000,'Days 2 and 4 only'],['haze','Electric Department · Equipment Rentals','Haze machine, Day 4','Gives first',45,'Drop'],['bg4','Cast · Extras','Meals, six farm stand customers','Gives first',180,'Four, not six'],['pick','Transportation Department · Personnel Vehicles','Pickup run to Bowery','Flex',40,'One trip with the camera package'],['','Location Department · Site Rentals','Orchard site fee','Protect',400,'']];
 const budHTML=()=>{const scn=S(),ms=V.open?scn.moves.filter(m=>m.on):[],A=calc([...doneMoves(),...ms],Object.assign({},doneAdj(),scn.adj)),over=A.est-CAP;
  const now=k=>k==='pr2'?A.prime.length*A.rate:k==='bg4'?180+A.money.filter(x=>x.m.t==='bg4').reduce((a,x)=>a+x.a,0):k==='haze'||k==='pick'?(A.money.some(x=>x.m.t===k)?BUD.find(b=>b[0]===k)[4]+A.money.find(x=>x.m.t===k).a:BUD.find(b=>b[0]===k)[4]):null;
- return `<div class="ph"><h1>Budget</h1><span class="sub">Prelim v2</span></div><div class="vcapl${over>0?' over':''}"><span>Estimate ${usd(A.est)}</span><span>Cap ${usd(CAP)}</span><span>${over>0?usd(over)+' over':over===0?'At the cap':usd(-over)+' under'}</span></div>
+ return `<div class="ph"><h1>Budget</h1><span class="sub">Prelim v2</span>${splitBtn()}</div><div class="vcapl${over>0?' over':''}"><span>Estimate ${usd(A.est)}</span><span>Cap ${usd(CAP)}</span><span>${over>0?usd(over)+' over':over===0?'At the cap':usd(-over)+' under'}</span></div>
  <div class="vbw"><table class="vbt"><thead><tr><th>Account · Line</th><th class="r">Amount</th><th></th></tr></thead><tbody>${BUD.map(([k,dep,line,tier,amt,btn])=>{const m=k&&scn.moves.find(m=>m.t===k),dr=V.open&&m&&m.on,n=k?now(k):amt;
   return `<tr class="${dr?'dr':''}"><td>${tmark(tier)} <span class="dep">${dep}</span> · ${line}</td><td class="r">${dr&&n!==amt?`<s>${usd(amt)}</s> <b>${usd(n)}</b>`:usd(amt)}</td><td class="r">${dr?`<span class="vnum">${scn.moves.indexOf(m)+1}</span>`:k&&V.open&&!m?`<button class="b" data-add="${k}">${btn}</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
 
 /* ---------- screens ---------- */
+const PAIRS={sch:['Schedule | Shooting Order','Schedule | Shot List','Schedule | Call Sheets'],bud:[]};
+const splitBtn=()=>`<span class="sp vsm"><button class="b${V.open?' bk':''}" data-act="menu" aria-expanded="${!!V.menu}">Split ▾</button>${V.menu?`<div class="vsmm">${PAIRS[V.tool].map(p=>`<button data-act="pair">${p}</button>`).join('')}<button class="vphe" data-act="sv" aria-pressed="${V.open}">${V.open?'✓ ':''}Producer Hat · Test Moves</button></div>`:''}</span>`;
 const SVI='<svg viewBox="0 0 16 14" aria-hidden="true"><rect x=".75" y=".75" width="14.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="12" fill="currentColor"/></svg>';
-const topHTML=(crumb,on)=>`<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>${crumb}</span><span class="r">${on==null?'':`<button class="vsvb${on?' on':''}" data-act="sv" aria-pressed="${on}">${SVI}Split view</button>`}<button class="phb" data-act="work"><span class="lbl">Producer Hat</span> <span class="ct">4</span></button></span></div>
+const topHTML=(crumb,on)=>`<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>${crumb}</span><span class="r"><button class="phb" data-act="work"><span class="lbl">Producer Hat</span> <span class="ct">4</span></button></span></div>
 <div class="stg"><span>Development ✓</span><span class="on">● Pre-Production</span><span class="on">● Physical Production</span><span>Post-Production</span><span>Distribution</span></div>`;
-const NAV=[['Producer Hat'],['The Squeeze','#decide'],['Split View',''],["Producer's Brief",'https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF'],['Decision Log','#log'],['Reports'],['The Squeeze Report','#print'],['Decision Brief','#dbrief']];
+const NAV=[['Producer Hat'],['The Squeeze','#decide'],['Scenarios',''],["Producer's Brief",'https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF'],['Decision Log','#log'],['Reports'],['The Squeeze Report','#print'],['Decision Brief','#dbrief']];
+const drafts=()=>V.scn.reduce((a,s)=>a+s.moves.length,0);
+const closeHTML=()=>{const n=drafts(),R=build(S());return `<div class="vcl"><b>${n} draft${n===1?'':'s'} still open</b><div class="row"><button class="b or" data-act="clapply"${applyHold(R)?' disabled':''}>Apply</button><button class="b" data-act="clplan">Save as plan</button><button class="b" data-act="cldiscard">Discard</button><button class="b" data-act="clkeep">Keep testing</button></div></div>`};
 const dockScreen=()=>`${topHTML(V.tool==='sch'?'Schedule':'Budget & Books',V.open)}
 <div class="vtl" role="tablist"><button class="${V.tool==='sch'?'on':''}" data-tool="sch">Schedule</button><button class="${V.tool==='bud'?'on':''}" data-tool="bud">Budget & Books</button></div>
-<div class="vspl${V.open?' op':''}${V.peek?' pk':''}"><div class="vtool">${V.open?`<button class="b bk vpk" data-act="peek">Split View <span class="vnum">${S().moves.filter(m=>m.on).length}</span> ›</button>`:''}${V.tool==='sch'?boardHTML():budHTML()}</div>
-${V.open?`<div class="vdock"><button class="vbk" data-act="peek">‹ ${V.tool==='sch'?'Schedule':'Budget & Books'}</button><div class="vdh"><h3>Split View</h3><button class="zlnk" data-act="work">Open in Producer Hat ›</button><button class="x" data-act="sv" aria-label="Close split view">✕</button></div><div class="vdb">${viewHTML(true)}</div></div>`:''}</div>`;
+<div class="vspl${V.open?' op':''}${V.peek?' pk':''}"><div class="vtool">${V.open?`<button class="b bk vpk" data-act="peek"><em>Producer Hat</em> <span class="vnum">${S().moves.filter(m=>m.on).length}</span> ›</button>`:''}${V.tool==='sch'?boardHTML():budHTML()}</div>
+${V.open?`<div class="vdock"><button class="vbk" data-act="peek">‹ ${V.tool==='sch'?'Schedule':'Budget & Books'}</button><div class="vdh"><h3><em>Producer Hat</em></h3><button class="zlnk" data-act="work">Open in Scenarios ›</button><button class="x" data-act="sv" aria-label="Close this side">✕</button></div><div class="vdb">${V.closing?closeHTML():''}${viewHTML(true)}</div></div>`:''}</div>`;
 const workScreen=()=>{const R=build(S()),t=V.tile&&!V.cmp&&V.lens==='fx'&&R.tiles.find(t=>t.a===V.tile),po=!!t;
- return `${topHTML('Producer Hat',null)}<div class="zbody${po?' po':''}"><div class="side">${NAV.map(([n,h])=>h==null?`<h4>${n}</h4>`:`<a ${h?`href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}`:''} class="${n==='Split View'?'on':''}">${n}</a>`).join('')}</div>
- <div class="zmain"><div class="zsplit${po?' po':''}"><div class="zlist"><div class="ph"><h1>Split View</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span></div>
+ return `${topHTML('Producer Hat',null)}<div class="zbody${po?' po':''}"><div class="side">${NAV.map(([n,h])=>h==null?`<h4>${n}</h4>`:`<a ${h?`href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}`:''} class="${n==='Scenarios'?'on':''}">${n}</a>`).join('')}</div>
+ <div class="zmain"><div class="zsplit${po?' po':''}"><div class="zlist"><div class="ph"><h1>Scenarios</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span></div>
  ${headHTML()}<div class="vwk"><div>${builderHTML(R)}</div><div>${viewHTML(false)}</div></div></div>
- <div class="zpan">${po?`<div class="zph"><div style="flex:1"><button class="zbk" data-act="closetile">‹ Split View</button>${LN[t.a]?`<span class="ln L-${LN[t.a]}">${t.a}</span>`:''}<h2>${esc(LN[t.a]?t.cap:t.a+' · '+t.cap)}</h2></div><button class="x" data-act="closetile" aria-label="Close">✕</button></div><div class="zpb"><h5>What Changes</h5><div class="vrows" style="padding:0 0 8px">${t.rows.map(r=>`<div class="vr ${r.st}">${r.html.replace(/data-fk="/g,'data-fk="p-')}</div>`).join('')}</div>${detHTML(t)}</div>`:''}</div></div></div></div>`};
+ <div class="zpan">${po?`<div class="zph"><div style="flex:1"><button class="zbk" data-act="closetile">‹ Scenarios</button>${LN[t.a]?`<span class="ln L-${LN[t.a]}">${t.a}</span>`:''}<h2>${esc(LN[t.a]?t.cap:t.a+' · '+t.cap)}</h2></div><button class="x" data-act="closetile" aria-label="Close">✕</button></div><div class="zpb"><h5>What Changes</h5><div class="vrows" style="padding:0 0 8px">${t.rows.map(r=>`<div class="vr ${r.st}">${r.html.replace(/data-fk="/g,'data-fk="p-')}</div>`).join('')}</div>${detHTML(t)}</div>`:''}</div></div></div></div>`};
 const draw=()=>{const ae=document.activeElement,fk=ae&&root.contains(ae)&&ae.dataset.fk,ss=fk&&ae.selectionStart,raw=fk&&ae.tagName==='INPUT'&&ae.type!=='checkbox'?ae.value:null;
  root.innerHTML=V.mode==='dock'?dockScreen():workScreen();
  $$('[data-vmode]').forEach(b=>{b.classList.toggle('on',b.dataset.vmode===V.mode);b.setAttribute('aria-pressed',b.dataset.vmode===V.mode)});
@@ -2902,9 +2912,15 @@ const addMove=(scn,m)=>{scn.moves.push(m)};
 const clearScn=()=>{if(V.scn.length>1){V.scn.splice(V.cur,1);V.cur=Math.max(0,V.cur-1)}else V.scn=[newScn('Scenario A')];V.cmp=V.cmp&&V.scn.length>1;V.tile=null;V.form=null};
 const resetAll=()=>{V.scn=[newScn('Scenario A')];V.cur=0;V.cmp=false;V.tile=null;V.form=null;V.sel=null};
 const act={
- sv(){V.open=!V.open;V.peek=false;V.sel=null;V.tile=null},
+ menu(){V.menu=!V.menu},
+ pair(){V.menu=false},
+ sv(){V.menu=false;V.sel=null;V.tile=null;if(V.open&&drafts()){V.closing=true;V.peek=false;return}V.open=!V.open;V.peek=false;V.closing=false},
+ clkeep(){V.closing=false},
+ clapply(){act.apply();V.closing=false},
+ clplan(){const s=S();V.plans.unshift({name:s.name,moves:s.moves.filter(m=>m.on),adj:Object.assign({},s.adj),at:'Wed, Mar 10'});resetAll();V.open=false;V.closing=false},
+ cldiscard(){resetAll();V.open=false;V.closing=false},
  peek(){V.peek=!V.peek;V.sel=null},
- work(){V.mode='work';V.tile=null},
+ work(){V.mode='work';V.tile=null;V.closing=false;V.menu=false},
  addscn(){if(V.scn.length<3){V.scn.push(newScn('Scenario '+'ABC'[V.scn.length]));V.cur=V.scn.length-1;V.cmp=false;V.tile=null;V.form=null}},
  cmp(){V.cmp=!V.cmp;V.tile=null;V.form=null},
  fix(){if(!S().moves.some(m=>m.t==='pr1'))addMove(S(),mk({t:'pr1'}))},
@@ -2955,8 +2971,8 @@ root.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.adj!=null){if(t.value.trim()===''||isNaN(parseFloat(t.value)))delete S().adj[d.adj]}
  else if(d.goal){}
  else return;draw()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&(location.hash||'')==='#split'&&V.tile){V.tile=null;draw()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-vmode]');if(!b)return;V.mode=b.dataset.vmode;if(V.mode==='dock')V.open=true;V.tile=null;V.sel=null;draw()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(location.hash||'')==='#split'&&(V.tile||V.menu)){V.tile=null;V.menu=false;draw()}});
+document.addEventListener('click',e=>{if(V.menu&&!e.target.closest('.vsm')){V.menu=false;draw()}const b=e.target.closest('[data-vmode]');if(!b)return;V.mode=b.dataset.vmode;if(V.mode==='dock')V.open=true;V.tile=null;V.sel=null;draw()});
 window.ZSV={V,draw,build,calc,solve};
 draw();
 })();

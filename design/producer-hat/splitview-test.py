@@ -22,12 +22,22 @@ async def run(b,w,h):
     async def dock():
         if phone and await V('peek'):await c('.vpk')
     # --- dock: open / close twice
+    async def openPH():
+        await c('[data-act=menu]');await c('.vphe')
     await ok(await cnt('.vdock')==0,'starts closed')
-    await c('[data-act=sv]');await ok(await cnt('.vdock')==1,'sv opens')
-    await c('.vdh [data-act=sv]');await ok(await cnt('.vdock')==0,'x closes')
-    await c('.vsvb');await ok(await cnt('.vdock')==1,'sv opens again')
-    await c('.vsvb') if not phone else await c('.vdh [data-act=sv]');await ok(await cnt('.vdock')==0,'sv closes again')
-    await c('.vsvb');await nscroll('dock open')
+    await c('[data-act=menu]');await ok(await cnt('.vsmm')==1 and await cnt('.vsmm button')==4,'menu opens with pairs + producer hat')
+    await c('[data-act=menu]');await ok(await cnt('.vsmm')==0,'menu closes')
+    await c('[data-act=menu]');await c('[data-act=pair]');await ok(await cnt('.vsmm')==0 and await cnt('.vdock')==0,'pair entry closes menu')
+    await c('[data-act=menu]');await pg.keyboard.press('Escape');await ok(await cnt('.vsmm')==0,'esc closes menu')
+    await c('[data-act=menu]');await pg.locator('#vapp .stg').click();await ok(await cnt('.vsmm')==0,'outside click closes menu')
+    await openPH();await ok(await cnt('.vdock')==1,'entry opens producer hat')
+    await c('.vdh [data-act=sv]');await ok(await cnt('.vdock')==0,'x closes (no drafts)')
+    await openPH();await ok(await cnt('.vdock')==1,'opens again')
+    if not phone:
+        await openPH();await ok(await cnt('.vdock')==0,'entry closes again');await openPH()
+    await nscroll('dock open')
+    st=await ev("(()=>{const b=document.createElement('div');document.querySelector('#vapp [data-act=menu]').click();const e=document.querySelector('#vapp .vphe'),s=getComputedStyle(e);const r=[s.backgroundColor,s.fontStyle];document.querySelector('#vapp [data-act=menu]').click();return r})()")
+    await ok(st==['rgb(189, 81, 3)','italic'],'entry is orange + italic '+str(st))
     # strips: select, deselect, select, move, move elsewhere, move home
     await tool()
     await c('[data-strip="13"]');await ok(await V('sel')==13,'select strip')
@@ -121,6 +131,16 @@ async def run(b,w,h):
     await c('[data-act=undo]');await ok(await V('done') is None and await ev('ZSV.V.scn[0].moves.length')==4,'undo restores drafts')
     await c('[data-act=apply]');await c('[data-sent="0"]');await ok(await pg.locator('#vapp [data-act=undo]').is_disabled() and 'Can’t be undone' in await pg.locator('#vapp .vapl').inner_text(),'undo closed after re-send')
     await c('[data-act=hidedone]');await ok(await cnt('.vapl')==0,'banner closes')
+    # closing with drafts asks
+    await tool();await c('[data-tool=sch]');await tool();await c('[data-strip="9"]');await c('[data-moveto="3"]');await dock()
+    await c('.vdh [data-act=sv]');await ok(await cnt('.vcl')==1 and await cnt('.vdock')==1,'close asks')
+    await c('[data-act=clkeep]');await ok(await cnt('.vcl')==0 and await cnt('.vdock')==1,'keep testing')
+    await c('.vdh [data-act=sv]');await c('[data-act=cldiscard]');await ok(await cnt('.vdock')==0 and await ev('ZSV.V.scn[0].moves.length')==0,'discard + close')
+    await openPH();await tool();await c('[data-strip="9"]');await c('[data-moveto="3"]');await dock();np=await ev('ZSV.V.plans.length')
+    await c('.vdh [data-act=sv]');await c('[data-act=clplan]');await ok(await cnt('.vdock')==0 and await ev('ZSV.V.plans.length')==np+1,'save as plan + close')
+    await ev('ZSV.V.plans.shift();ZSV.draw()')
+    await openPH();await tool();await c('[data-strip="4"]');await c('[data-moveto="4"]');await dock()
+    await c('.vdh [data-act=sv]');await c('[data-act=clapply]');await ok(await cnt('.vapl')==1 and await cnt('.vcl')==0,'apply from the close prompt');await c('[data-act=undo]');await c('[data-act=discard]')
     # work mode
     await c('.vdh [data-act=work]');await ok(await V('mode')=='work' and await cnt('.zbody')==1,'open in producer hat');await nscroll('work')
     await ev('ZSV.V.box={};ZSV.draw()')
@@ -163,7 +183,7 @@ async def run(b,w,h):
         await pg.locator(f'[data-vmode={m}]').click();await ok(await V('mode')==m,'mode '+m)
     await c('.phb');await ok(await V('mode')=='work','producer hat button')
     await pg.reload();await pg.wait_for_timeout(300);await ok(await cnt('.vdays')==1,'refresh ok')
-    await c('.vsvb');await c('.vsvb') if not phone else None
+    await openPH();await ok(await cnt('.vdock')==1,'opens after refresh')
     # other screens intact
     for hsh in ['decide','status','log','print']:
         await ev(f"location.hash='#{hsh}'");await pg.wait_for_timeout(150);await ok(await pg.locator(f'#s-{hsh}').is_visible(),'screen '+hsh)
