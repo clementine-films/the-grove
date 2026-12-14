@@ -1125,17 +1125,26 @@ details.col>summary .c{font:900 12px Lato}
 
 <!-- 9 SPLIT -->
 <section class="scr" id="s-split">
-<div class="q"><b>Split view.</b> Producer Hat docks beside the Board, Sequencer or Budget whenever a move there is a trade-off. Story weight shows only in the dock, never on the strips.
-<ol><li>v2: click sc 9 (golden hour, Day 3) to move it to Day 1. The dock checks every area of the production, the same rows as the Status grid: blocked first (open), then needs attention, then areas that change but are fine, then one line of everything it checked that doesn't change. Click a row for its detail.</li>
-<li>The better move is a tab in the dock with the same breakdown, so you compare like for like.</li>
-<li>Undo or Keep from the dock. Keep logs it as a decision. Right?</li>
-<li>The dock opens on its own only when a move creates a consequence, and the header button marks itself. No pop-ups.</li>
-<li>Audit fix: the dock now uses the same tile drawings as the what-if (light window, hours against the 12-hour line, money carved from its tier, paperwork chips, before → after), grouped Blocked · Needs attention · Changes, fine. Click a tile for its detail.</li></ol></div>
-<div class="app">
-<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>Schedule</span><span class="r"><button class="phb" id="sphb">Producer Hat <span class="ct" id="spct">4</span></button></span></div>
-<div class="spl"><div class="board"><div class="ph"><h1>Board</h1><span class="sub">Stripboard · v4</span></div><div class="bdays" id="bdays"></div></div>
-<div class="dock" id="dock"></div></div>
-</div></section>
+<div class="zq"><b>Split View, to the Dec 14 spec.</b> Its own button, and it never opens itself. Wed, Mar 10, 2:30 PM in the sample, same production as screens 1 / 7 / 12.
+<div class="vmode"><b>Two modes:</b><button class="b" data-vmode="dock">Beside a tool</button><button class="b" data-vmode="work">In Producer Hat</button></div>
+<ol>
+<li><b>Beside a tool.</b> Click <b>Split view</b> in the black header. On the Schedule, click a strip, then <b>Move here</b> on a day: try sc 13 to Day 1. On Budget & Books, each line has its change as a button. Every move is a hatched, numbered draft; untick it or ✕ it.</li>
+<li><b>Tiles by area</b>, blocked first. Every number in a dashed field is yours to change (minutes, dollars, notice hours); a changed number is marked with your badge and ↺ puts the suggestion back. Try sc 8 to Day 4, then change the company move.</li>
+<li><b>Stacking catches a new problem:</b> with sc 13 on Day 1, add “Vintage primes on Days 2 and 4 only” (Budget & Books tab). Story turns amber: sc 13 would shoot without the primes. The fix is a button on the tile.</li>
+<li><b>In Producer Hat:</b> + Add a move · Start From a Tool’s Scenario (Board version, Cap Solver scenario) · Work Backward From a Goal · Saved Plans (they re-check themselves). <b>+</b> adds scenario B, <b>Compare</b> puts them side by side.</li>
+<li><b>Lenses:</b> Effects · Who’s Affected (nothing is sent from here) · What’s Fragile (works with no move) · <b>Against</b> a lock instead of today.</li>
+<li><b>Ask inside a scenario:</b> moves that need a Check-with person show their badge; “Ask” sends only those; their view is entered on the move.</li>
+<li><b>Ends in</b> Apply (writes to the tools, logs it, lists what to re-send, Undo until something is re-sent) · Save as plan · Make it a decision (scenarios become the options) · Discard.</li>
+</ol>
+<p class="zbt"><b>Three calls I made, tell me if any is wrong:</b></p>
+<ol>
+<li>Split View is a Producer Hat side-nav page, and the <b>Split view</b> button sits in the header of every tool and The Squeeze.</li>
+<li>Apply is held while a scenario breaks something new (a day over 12 hr, more over the cap). A scenario that improves a break without clearing it can be applied (amber “still”).</li>
+<li>A move not yet checked with its Check-with person can still be applied, marked “Not checked”.</li>
+</ol>
+<p class="smpl2">Names, scene weights, amounts and dates are mock samples.</p></div>
+<div class="zapp" id="vapp"></div>
+</section>
 
 <style>
 .pg{width:816px;max-width:100%;margin:0 auto;background:#fff;padding:44px 52px;box-shadow:0 8px 30px rgba(0,0,0,.2);aspect-ratio:8.5/11}
@@ -1859,7 +1868,7 @@ return `<div style="font:600 21px 'EB Garamond',serif">Sc 9 to Day 1</div>
 ${grp('r','Blocked')}${grp('a','Needs attention')}${grp('k','Changes, fine')}
 <div class="unch"><b>Checked · no change</b>${un.join(' · ')}</div>`};
 let moved=false;
-const drawSplit=()=>{const b=BD.map(d=>d.slice());if(moved){b[0].push(b[2][2]);b[2]=b[2].slice(0,2)}
+const drawSplit=()=>{if(!$('#bdays'))return;const b=BD.map(d=>d.slice());if(moved){b[0].push(b[2][2]);b[2]=b[2].slice(0,2)}
 $('#bdays').innerHTML=b.map((d,i)=>{const ov=moved&&i===0;return `<div class="bday"><h4><span>Day ${i+1}</span><span>${['Fri, Mar 12','Sat, Mar 13','Sun, Mar 14'][i]}</span></h4>${d.map(s=>`<div class="strip ${s[3]}${s[0]==='9'?(moved?' mv':''):''}" data-s="${s[0]}"><span class="no">${s[0]}</span><span><b>${s[1]}</b> ${s[2]}</span><span>${s[0]==='9'?'1 2/8':'2/8'}</span></div>`).join('')}<div class="dl${ov?' over':''}"><span>${ov?'12.8 hr':moved&&i===2?'9.3 hr':LEN[i][0]+' hr'}</span><span>${ov?'over 12 hr':moved&&i===2?'7:00 AM–4:15 PM':LEN[i][1]}</span></div></div>`}).join('');
 $$('#bdays .strip').forEach(s=>s.addEventListener('click',()=>{if(s.dataset.s==='9'){moved=!moved;drawSplit()}}));
 $('#sphb').classList.toggle('mark',moved);$('#spct').textContent=moved?5:4;
@@ -2439,6 +2448,517 @@ $$('[data-zbv]').forEach(b=>b.onclick=()=>{document.body.classList.toggle('zbvB'
 addEventListener('keydown',e=>{if(e.key==='Escape'){const s=curScr();if(ZS.p[s])closePanel(s)}});
 addEventListener('hashchange',()=>setTimeout(all,0));
 all();
+})();
+</script>
+<style>
+/* ===== Split view v3 (Dec 14): Producer Hat's own button · dock mode + workspace mode. Prefix v ===== */
+.zapp .top .r button.vsvb{display:inline-flex!important;gap:7px;align-items:center;white-space:nowrap}
+.vsvb svg{width:16px;height:14px;flex:none}.vsvb.on{background:#f6efe3!important;color:#111!important}
+.vmode{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.vmode .b.on{background:#111;color:#fff}
+.vtl{display:flex;border-bottom:1.5px solid #111;padding:0 14px;gap:2px;overflow-x:auto}
+.vtl button{border:0;background:none;padding:9px 14px;font-weight:900;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.vtl button.on{border-bottom-color:var(--or);color:var(--or)}
+.vspl{display:grid;grid-template-columns:minmax(0,1fr);min-height:760px}
+.vspl.op{grid-template-columns:minmax(0,1fr) minmax(430px,540px)}
+.vtool{padding:18px 20px 30px;min-width:0}
+.vdock{border-left:3px solid var(--or);background:#fff;min-width:0;display:flex;flex-direction:column}
+.vdh{background:#111;color:#fff;padding:9px 12px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:4}
+.vdh h3{font-size:22px;flex:1;color:#fff}.vdh .x{border:1.5px solid #fff;background:none;color:#fff;font-weight:900;width:28px;height:28px;flex:none}
+.vdh .zlnk{color:#fff}
+.vdb{padding:12px 14px 16px;flex:1}
+.vpk{display:none;margin-bottom:10px;gap:8px;align-items:center}
+.vbk{display:none;border:0;background:none;font-weight:900;padding:8px 12px 0;text-decoration:underline;text-underline-offset:2px}
+/* board */
+.vdays{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+.vday{border:1.5px solid #111;background:#fff}
+.vday h4{margin:0;background:#111;color:#fff;padding:6px 9px;font:900 12px Lato,sans-serif;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.vday h4 .b{padding:1px 7px;font-size:11px;border-color:#fff}
+.vstrip{display:grid;grid-template-columns:34px minmax(0,1fr) 40px;align-items:center;border:0;border-top:1px solid #111;min-height:38px;font-size:11.5px;width:100%;text-align:left;padding:0;background:#fff;position:relative}
+.vstrip>span{padding:3px 6px}.vstrip .no{font-weight:900;font-size:14px}.vstrip small{display:block;font-size:10.5px;font-weight:700}
+.vstrip.ext{background:#fff7cf}.vstrip.nt{background:#cfe0f5}.vstrip.dd{background:#fbd9c2}
+.vstrip.sel{outline:3px solid #111;outline-offset:-3px}
+.vstrip.dr{background-image:repeating-linear-gradient(45deg,rgba(17,17,17,.16) 0 3px,transparent 3px 9px)}
+.vstrip.gh{background:#fff;color:#111;border-top:1px dashed #111;text-decoration:line-through;cursor:default;min-height:26px}
+.vnum{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;background:var(--or);color:#fff;font:900 10.5px Lato,sans-serif;border-radius:9px;flex:none}
+.vstrip .vnum{position:absolute;top:3px;right:3px}
+.vdl{display:flex;justify-content:space-between;gap:6px;padding:5px 8px;border-top:1.5px solid #111;font-weight:900;font-size:11.5px}
+.vdl.over{background:var(--red);color:#fff}
+.vbw{overflow-x:auto}
+.vbt{width:100%;border-collapse:collapse}
+.vbt td:last-child{white-space:normal}.vbt td:last-child .b{white-space:normal;text-align:left}
+.vbt th{background:var(--or);color:#fff;text-align:left;padding:6px 8px;font-size:11.5px}
+.vbt td{padding:7px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.vbt td.r,.vbt th.r{text-align:right;white-space:nowrap}
+.vbt tr.dr td{background-image:repeating-linear-gradient(45deg,rgba(17,17,17,.1) 0 3px,transparent 3px 9px)}
+.vbt .dep{font-weight:900}.vbt s{font-weight:700}
+.vcapl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1.5px solid #111;padding:8px 12px;margin-bottom:12px;font-weight:900}
+.vcapl.over{border-left:6px solid var(--red)}
+/* scenarios, stack */
+.vsct{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.vsct .b{display:inline-flex;gap:6px;align-items:center}.vsct .b.on{background:#111;color:#fff}
+.vsct .sp{margin-left:auto;display:flex;gap:4px}
+.vname{font:600 21px "EB Garamond",serif;border:0;border-bottom:1.5px dashed #111;background:none;color:#111;width:100%;padding:0 0 2px;margin-bottom:8px}
+.vstk{border:1.5px solid #111;margin-bottom:10px}
+.vmv{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 9px;border-top:1px solid var(--ln);background-image:repeating-linear-gradient(45deg,rgba(17,17,17,.07) 0 3px,transparent 3px 9px)}
+.vmv:first-child{border-top:0}.vmv.off{background:#fff}.vmv.off .vmt{text-decoration:line-through}
+.vmv input[type=checkbox]{accent-color:#111;width:15px;height:15px}
+.vmt{font-weight:900}.vmt small{display:block;font-weight:700;font-size:11px}
+.vmx{border:1.5px solid #111;background:#fff;font-weight:900;width:22px;height:22px;line-height:1;padding:0}
+.vown{grid-column:3/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;font-weight:900}
+.vown select{font:900 11.5px Lato,sans-serif;border:1.5px solid #111;background:#fff;color:#111;padding:1px 3px}
+.vempty{padding:14px;font:italic 500 18px "EB Garamond",serif}
+.vasks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.vasks .b{display:inline-flex;gap:6px;align-items:center}
+.vbx{border:1.5px solid #111;margin-bottom:10px}
+.vbxh{display:flex;gap:8px;align-items:center;width:100%;border:0;background:#fff;padding:8px 10px;font-weight:900;text-align:left}
+.vbxh .car{margin-left:auto}.vbx.op .vbxh{border-bottom:1px solid var(--ln)}
+.vbxb{display:none;padding:9px 10px}.vbx.op .vbxb{display:block}
+.vpick{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);background:#fff;padding:7px 2px;font-weight:900}
+.vpick:last-child{border-bottom:0}.vpick:hover{background:var(--tint)}.vpick small{display:block;font-weight:700;font-size:11px}
+.vpick:disabled{text-decoration:line-through;cursor:not-allowed}
+.vgh{font:900 10.5px Lato,sans-serif;letter-spacing:.07em;text-transform:uppercase;margin:8px 0 2px}
+.vgf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:900;margin:8px 0}
+.vgf select,.vgf input{font:900 12.5px Lato,sans-serif;border:1.5px solid #111;background:#fff;color:#111;padding:3px 5px}.vgf input{width:64px}
+.vgs{border:1.5px solid #111;padding:8px 10px;margin-top:8px}
+.vgs ol{margin:4px 0 6px;padding-left:18px}.vgs li{margin:2px 0;font-weight:700}
+.vgr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:900;font-size:12px}.vgr .b{margin-left:auto}
+.vtag{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;line-height:16px;border:1.5px solid #111;white-space:nowrap;background:#fff}
+.vtag.k{background:#111;color:#fff}.vtag.d{border-style:dotted;border-width:2px;line-height:15px}.vtag.a{background:var(--ambt);color:var(--ambk);border-color:var(--amb)}
+/* lenses */
+.vlens{display:flex;border-bottom:1.5px solid #111;margin:4px 0 10px;gap:2px;flex-wrap:wrap;align-items:flex-end}
+.vlens button{border:1.5px solid transparent;border-bottom:0;background:none;padding:7px 11px;font-weight:900;margin-bottom:-1.5px;white-space:nowrap}
+.vlens button.on{border-color:#111;background:#fff;color:var(--or)}
+.vlens label{margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:900;font-size:11.5px;padding:4px 0}
+.vlens select{font:900 11.5px Lato,sans-serif;border:1.5px solid #111;background:#fff;color:#111;padding:2px 4px;max-width:210px}
+.vsum{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.vsum span{font-weight:900;font-size:11.5px;border:1.5px solid #111;padding:1px 8px}
+.vsum .r{background:var(--red);border-color:var(--red);color:#fff}.vsum .a{background:var(--ambt);border-color:var(--amb);color:var(--ambk)}
+.vgrp{font:600 19px "EB Garamond",serif;margin:12px 0 6px;display:flex;gap:8px;align-items:baseline}.vgrp .c{font:900 12px Lato,sans-serif}
+.vtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
+.vt{border:1.5px solid #111;background:#fff;min-width:0}
+.vt.r{border:2.5px solid var(--red)}.vt.a{border:2.5px solid var(--amb)}.vt.sel{box-shadow:5px 5px 0 #111}
+.vth{display:flex;gap:8px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--ln);background:#fff;padding:7px 9px;text-align:left}
+.vth:hover{background:var(--tint)}.vth .ta{font-weight:900;font-size:11.5px}.vth .car{margin-left:auto;font-weight:900}
+.vth .nums{display:flex;gap:3px}
+.vcap{padding:7px 9px 0;font:600 17px/1.2 "EB Garamond",serif}.vt.r .vcap{color:var(--red)}.vt.a .vcap{color:var(--ambk)}
+.vdr{padding:8px 9px 2px}
+.vrows{padding:4px 9px 8px}
+.vr{padding:5px 0;border-top:1px solid var(--ln);font-size:12px;font-weight:700;line-height:1.7}
+.vr .vfix{margin:2px 0 2px 4px}.vr .zp{margin:0 3px}
+.vr:first-child{border-top:0}.vr b{font-weight:900}.vr.r{color:var(--red)}.vr .ok{font-weight:900}
+.vin{font:900 12px Lato,sans-serif;border:0;border-bottom:1.5px dashed #111;background:var(--tint);color:#111;width:46px;text-align:right;padding:1px 3px}
+.vin.mine{background:var(--clemt);border-bottom:2px solid var(--clem)}
+.vrs{border:0;background:none;font-weight:900;padding:0 2px;font-size:13px;line-height:1}
+.vin+.zav,.vrs+.zav{width:16px;height:16px;font-size:7px}
+.vinw{white-space:nowrap}
+.vt.a .vbar i.r{background:var(--amb)}
+.vspl.op .vdock{position:sticky;top:78px;max-height:calc(100vh - 78px);overflow:auto;align-self:start}
+.vfix{border:1.5px solid #111;background:#111;color:#fff;font-weight:900;font-size:11.5px;padding:2px 8px}
+.vdb2{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:3px 8px;align-items:center;font-size:11px;font-weight:900}
+.vbar{position:relative;height:13px;border:1.5px solid #111;background:#fff}
+.vbar i{position:absolute;left:0;top:0;bottom:0;background:var(--sch)}.vbar i.gh{background:none;border-right:2px dashed #111}
+.vbar i.r{background:var(--red)}.vbar i.a{background:var(--amb)}.vbar i.m{background:var(--bud)}
+.vbar u{position:absolute;top:-4px;bottom:-4px;width:2.5px;background:#111;text-decoration:none}
+.vdb2 .t{text-align:right;white-space:nowrap}
+.vmn{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:900;margin-top:3px;flex-wrap:wrap}
+.vun{border:1.5px dashed #111;padding:7px 10px;margin-top:12px;font-size:12px;font-weight:700}.vun b{font-weight:900;margin-right:6px}
+.vdet{border-top:1.5px solid #111;padding:9px}
+.vdet h5,.zpb h5{margin:10px 0 5px;font:900 10.5px Lato,sans-serif;letter-spacing:.07em;text-transform:uppercase}.vdet h5:first-child,.zpb h5:first-child{margin-top:0}
+.vwl{display:flex;gap:8px;align-items:center;padding:4px 0;font-weight:900;font-size:12px}.vwl span{font-weight:700}
+/* who, fragile, compare */
+.vwho{border:1.5px solid #111;margin-bottom:8px}
+.vwhh{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--ln);font-weight:900}.vwhh span{font-weight:700}
+.vwho ul{margin:0;padding:6px 10px 8px 26px}.vwho li{margin:2px 0;font-weight:700}
+.vfr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
+.vfc{border:1.5px solid #111;padding:9px 10px}.vfc h4{font:600 18px "EB Garamond",serif;margin:0 0 8px}
+.vfl{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--ln);font-weight:700;font-size:12px;align-items:center}.vfl:first-of-type{border-top:0}
+.vfl b{font-weight:900;white-space:nowrap}.vfl.a b{background:var(--ambt);color:var(--ambk);border:1.5px solid var(--amb);padding:0 6px}.vfl.r b{background:var(--red);color:#fff;padding:0 6px}
+.vcw{overflow-x:auto;border:1.5px solid #111}
+.vcmp{width:100%;border-collapse:collapse;min-width:420px}
+.vcmp th{background:#111;color:#fff;text-align:left;padding:7px 9px;font-size:12px;vertical-align:top}.vcmp th small{display:block;font-weight:700}
+.vcmp td{padding:7px 9px;border-top:1px solid var(--ln);vertical-align:top;font-size:12px;font-weight:700;border-left:1px solid var(--ln)}
+.vcmp td:first-child{font-weight:900;border-left:0;white-space:nowrap}
+.vcmp td.r{box-shadow:inset 5px 0 0 var(--red);color:var(--red);font-weight:900}.vcmp td.a{box-shadow:inset 5px 0 0 var(--amb);background:var(--ambt)}.vcmp td.k{box-shadow:inset 5px 0 0 #111}
+/* actions, applied */
+.vact{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1.5px solid #111;align-items:center}
+.vact .sp{margin-left:auto}
+.vform{border:1.5px solid #111;padding:10px 12px;margin-top:10px}
+.vform input[type=text]{font:13px Lato,sans-serif;border:1.5px solid #111;padding:6px 8px;background:#fff;color:#111;width:100%;margin:4px 0 8px}
+.vform .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vopt{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-weight:700}.vopt b{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid #111;border-radius:50%;font-size:11px;flex:none}
+.vapl{border:2.5px solid #111;margin-bottom:12px}
+.vaph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#111;color:#fff;padding:8px 12px;font-weight:900}
+.vaph .b{background:#fff;color:#111}.vaph .sp{margin-left:auto;display:flex;gap:6px}
+.vaph .x{border:1.5px solid #fff;background:none;color:#fff;font-weight:900;width:26px;height:26px}
+.vapb{padding:8px 12px}
+.vapr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px solid var(--ln);font-weight:700}.vapr:first-child{border-top:0}.vapr .b{margin-left:auto}
+.vpl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-top:1px solid var(--ln)}.vpl:first-child{border-top:0}
+.vpl .nm{border:0;background:none;padding:0;font-weight:900;text-decoration:underline;text-underline-offset:2px;text-align:left}
+.vpl small{flex-basis:100%;font-weight:700;font-size:11px}
+.vwk{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+.vcard{border:1.5px solid #111;border-left:8px solid var(--or);padding:10px 12px;margin-bottom:12px}
+.vcard h3{font-size:20px;margin-bottom:4px}
+@container (max-width:860px){.vwk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.vspl.op{grid-template-columns:minmax(0,1fr) minmax(380px,460px)}.vtool{padding:14px 12px 24px}}
+@media (max-width:700px){
+.vspl.op{grid-template-columns:minmax(0,1fr)}.vspl.op>.vtool{display:none}.vdock{border-left:0}.vspl.op .vdock{position:static;max-height:none}.vspl.op.pk>.vtool{display:block}.vspl.op.pk>.vdock{display:none}.vspl.op.pk .vpk{display:inline-flex}.vbk{display:block}
+.vwk{grid-template-columns:minmax(0,1fr)}.vdh{position:static}
+.vlens label{margin-left:0;flex-basis:100%}.vtiles,.vfr{grid-template-columns:minmax(0,1fr)}
+.zapp .top .phb .lbl{display:none}
+.vact .sp{margin-left:0}
+}
+</style>
+<script>
+/* Split view v3 · screen 9 (Dec 14). Self-contained (window.ZSV), CSS prefix v. Producer Hat's own button, never opens itself.
+   Dock mode (beside a tool) + workspace mode (inside Producer Hat). Every move is a draft until Apply; every effect number is editable. */
+(function(){
+const root=document.getElementById('vapp');if(!root)return;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const E=(window.ZSQ&&window.ZSQ.E)||{};
+const ini=n=>String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const AV=(k,p)=>{const me=k==='you'||p==='AD';return `<span class="zav zav-${me&&k!=='their'?'you':k}" title="${esc(me?'Arsh Dhillon':(p||''))}" aria-hidden="true">${me?'AD':esc(ini(p))}</span>`};
+const WT=['','Optional','Minor','Supporting','Major','Essential'];
+const pips=w=>`<span class="zp" title="${WT[w]}">${[1,2,3,4,5].map(i=>`<i${i<=w?' class="f"':''}></i>`).join('')}</span>`;
+const tierK=t=>t==='Gives first'?'Gives':t||'und';
+const tmark=t=>`<span class="zk zk-${tierK(t)}" title="${t}"><i></i></span>`;
+const hm=m=>{const s=m<0?'−':'';m=Math.abs(Math.round(m));const h=Math.floor(m/60),r=m%60;return s+(h?h+' hr':'')+(h&&r?' ':'')+(r||!h?(h?String(r).padStart(2,'0'):r)+' min':'')};
+const usd=n=>(n<0?'−':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const sgn=n=>(n>0?'+':n<0?'−':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const ck=m=>{m=Math.round(m);let h=Math.floor(m/60)%24;const r=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(r).padStart(2,'0')} ${ap}`};
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dstr=d=>`${WD[d.getDay()]}, ${MO[d.getMonth()]} ${d.getDate()} · ${ck(d.getHours()*60+d.getMinutes())}`;
+const NOWD=new Date(2027,2,10,14,30);
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+
+/* ---------- the sample, as built (same production as screens 1 / 7 / 12) ---------- */
+const DAYN=['Fri, Mar 12','Sat, Mar 13','Sun, Mar 14','Mon, Mar 15','Tue, Mar 16'];
+const HOME=['Orchard','Orchard','Farmhouse','Farmhouse','Farm Stand'];
+const SC={1:['Orchard · Rows','ext','EXT · Day',1,4,230,'1 7/8','June sees how far the orchard has fallen'],2:['Orchard · Rows','ext','EXT · Day',1,2,140,'1 1/8','June can’t do this yet'],9:['Orchard · Rows','ext','EXT · Day',1,3,190,'1 5/8','June has learned the work'],
+13:['Orchard · Hilltop','dd','EXT · Dawn',2,4,50,'3/8','June is keeping it'],8:['Orchard · Barn','int','INT · Day',2,2,110,'7/8','The press is worth something'],7:['Orchard · Barn','dd','EXT · Dusk',2,5,425,'3 4/8','June says she won’t let him sell'],
+3:['Farmhouse · Kitchen','int','INT · Day',3,4,270,'2 2/8','The buyer is real and close'],4:['Farmhouse · Kitchen','int','INT · Day',3,1,50,'3/8','Walt is still working the harvest'],10:['Farmhouse · Kitchen','nt','INT · Night',3,5,300,'2 4/8','June tells him she isn’t signing'],
+6:['Farmhouse · June’s room','nt','INT · Night',4,3,125,'1','June reads what she’d be giving up'],14:['Farmhouse · Porch','nt','INT · Night',4,5,230,'1 7/8','Walt hands June the orchard ledger'],
+5:['Farm Stand','ext','EXT · Day',5,3,190,'1 5/8','The stand makes real money'],11:['Farm Stand','ext','EXT · Day',5,3,230,'1 7/8','They sell out'],12:['Truck · Moving','ext','EXT · Day',5,3,190,'1 5/8','Father and daughter laugh together']};
+const ORDER=[1,2,9,13,8,7,3,4,10,6,14,5,11,12];
+const CAST={june:['June','Tess Albright',[1,2,3,5,6,7,9,10,11,12,13,14]],walt:['Walt','Harold Brenner',[1,3,4,7,8,10,12,14]],marisol:['Marisol','Luz Cardenas',[5,8,11]]};
+const loc=n=>SC[n][0].split(' · ')[0];
+const CAP=18500,EST=19140,OVH=90,GAP=115,PRIMESC=[7,13,14];
+const LN={Story:'story','Schedule & Shots':'sch',Budget:'bud',Cast:'ppl',Crew:'ppl','Sent & Signed':'sent',Deadlines:'due'};
+const AREAS=['Story','Cast','Crew','Locations','Paperwork & NYU','Gear & Needs','Travel','Schedule & Shots','Budget','Sent & Signed','Deadlines'];
+const TOOL={Story:'Producer’s Brief',Cast:'Casting',Crew:'People',Locations:'Locations','Paperwork & NYU':'Clearances & Releases','Gear & Needs':'Production & Set Needs',Travel:'Call Sheets · Travel','Schedule & Shots':'Schedule and Sequencer',Budget:'Budget & Books','Sent & Signed':'Call Sheets',Deadlines:'Production Timeline'};
+const BASEL={now:['Today'],sch:['Schedule lock · Mon, Mar 8',[650,790,710,445,700],18140,{Budget:'Since the lock: +$1,000 · Camera Department · Rentals · lens add-on, vintage primes'}],
+loc:['Location lock · Mon, Mar 1',[650,715,690,445,700],17890,{Budget:'Since the lock: +$1,250 · lens add-on and the cargo van’s fifth day','Schedule & Shots':'Since the lock: sc 13 set at dawn (Day 2 +1 hr 15 min) · sc 3 gained a setup (Day 3 +20 min)'}],
+scr:['Script lock · Fri, Feb 19',[635,715,690,430,680],17600,{Budget:'Since the lock: +$1,540 across Camera, Transportation and Location Department accounts','Schedule & Shots':'Since the lock: Days 1, 2, 3, 4 and 5 all grew · 2 hr 05 min in total'}]};
+/* move kinds a scenario can hold besides Board moves */
+const LIB={
+pr2:{t:'Vintage primes on Days 2 and 4 only',tool:'Budget & Books',kind:'Structure',els:['primes'],cw:'Priya Kaur'},
+pr1:{t:'Add Day 1 to the primes',tool:'Budget & Books',kind:'Money',els:['primes']},
+pick:{t:'Pick up the primes with the camera package, one trip',tool:'Budget & Books',kind:'Structure',els:[]},
+bg4:{t:'Four farm stand customers, not six',tool:'Budget & Books',kind:'Gives first',els:['bg']},
+haze:{t:'Drop the haze machine on Day 4',tool:'Budget & Books',kind:'Gives first',els:['haze']},
+fs5:{t:'Shoot the farm stand first on Day 5',tool:'Sequencer',kind:'Structure',els:['marisol'],cw:'Max Reyes'},
+recast:{t:'Recast Marisol with Ana Ruiz',tool:'Casting',kind:'Plan B',els:['marisol'],cw:'Max Reyes'}};
+const DEF={min:m=>SC[m.sc][5],cm:()=>50,gap:()=>GAP,meal:m=>m.t==='bg4'?30:24,ride:()=>72,notice:()=>48,amt:m=>m.t==='haze'?45:40,save:()=>25};
+const title=m=>m.t==='mv'?`Sc ${m.sc} to Day ${m.to}${m.sc===13&&m.to!==2?', at dusk':''}`:LIB[m.t].t;
+const mtool=m=>m.t==='mv'?'Schedule':LIB[m.t].tool;
+const mkind=m=>m.t==='mv'?(m.sc===13?'Change the scene':'Structure'):LIB[m.t].kind;
+const mels=m=>m.t==='mv'?Object.keys(CAST).filter(k=>CAST[k][2].includes(m.sc)).concat(m.sc===13?['ending']:[]):LIB[m.t].els;
+/* who decides, from Check with on the elements a move touches (strongest wins); a change agreed ahead counts as checked */
+const owner=m=>{if(m.t==='mv'&&m.sc===13)return {k:'ok',p:'Max Reyes',note:'Agreed ahead · Feb 26'};
+ if(m.t==='mv'){const c=mels(m).filter(k=>k==='marisol'&&E[k]&&E[k].cw);return c.length?{k:'joint',p:E[c[0]].cw}:{k:'you'}}
+ const cw=LIB[m.t].cw;return cw?{k:'joint',p:cw}:{k:'you'}};
+
+/* ---------- state ---------- */
+let uid=0;const mk=(o)=>Object.assign({u:'m'+(++uid),on:true},o);
+const newScn=n=>({name:n,moves:[],adj:{}});
+const V={mode:'dock',open:false,tool:'sch',sel:null,scn:[newScn('Scenario A')],cur:0,cmp:false,lens:'fx',base:'now',tile:null,
+box:{},goal:{k:'day',d:2,h:12,amt:640},form:null,ftxt:'',done:null,made:null,view:{},asked:{},
+plans:[{name:'Day 5 if Luz Leaves at 1:00 PM',moves:[mk({t:'fs5'})],adj:{},at:'Sat, Mar 6'},{name:'Marisol Recast',moves:[mk({t:'recast'})],adj:{},at:'Wed, Feb 24'}]};
+const S=()=>V.scn[V.cur];
+
+/* ---------- the model: where every scene sits, how long each day runs, what it costs ---------- */
+const calc=(moves,adj)=>{const P=(m,k)=>{const v=adj[m.u+'.'+k];return v==null?DEF[k](m):v};
+ const scd={},min={};ORDER.forEach(n=>{scd[n]=SC[n][3];min[n]=SC[n][5]});
+ const base={};Object.keys(CAST).forEach(k=>base[k]=new Set(CAST[k][2].map(n=>SC[n][3])));
+ let gap=GAP,est=EST,prime=[1,2,3,4,5],d5=0,recast=false;const cms=[],calls=[],money=[];
+ moves.forEach(m=>{if(m.t==='mv'){const from=scd[m.sc];scd[m.sc]=m.to;min[m.sc]=P(m,'min');if(m.sc===13)gap=m.to===2?GAP:GAP-P(m,'gap');
+   if(loc(m.sc)!==HOME[m.to-1]&&loc(m.sc)!=='Truck')cms.push({m,day:m.to,min:P(m,'cm')});
+   Object.keys(CAST).forEach(k=>{if(CAST[k][2].includes(m.sc)&&!base[k].has(m.to)&&!calls.some(c=>c.k===k&&c.day===m.to)){calls.push({m,k,day:m.to});
+     const a=P(m,'meal')+(k==='marisol'?P(m,'ride'):0);est+=a;money.push({m,k,a})}})}
+  else if(m.t==='pr2')prime=prime.filter(d=>d===2||d===4);
+  else if(m.t==='pick'||m.t==='haze'){est-=P(m,'amt');money.push({m,a:-P(m,'amt')})}
+  else if(m.t==='bg4'){est-=2*P(m,'meal');money.push({m,a:-2*P(m,'meal')})}
+  else if(m.t==='fs5')d5=P(m,'save');else if(m.t==='recast')recast=true});
+ moves.forEach(m=>{if(m.t==='pr1'&&!prime.includes(1))prime=[1,...prime]});
+ const rate=adj['g.rate']==null?200:adj['g.rate'];est+=(prime.length-5)*rate;
+ const day=[1,2,3,4,5].map(d=>{const sc=ORDER.filter(n=>scd[n]===d);if(!sc.length)return 0;
+  return OVH+sc.reduce((a,n)=>a+min[n],0)+(d===2?Math.max(0,gap):0)+cms.filter(c=>c.day===d).reduce((a,c)=>a+c.min,0)-(d===5?d5:0)});
+ return {scd,day,est,prime,rate,cms,calls,money,recast,P}};
+const span=(c,d)=>c.scd[7]===2&&d===1?[1120-c.day[d],1120]:[420,420+c.day[d]];
+const doneMoves=()=>V.done?V.done.moves:[],doneAdj=()=>V.done?V.done.adj:{};
+
+/* ---------- effects: one tile per area of the production ---------- */
+const build=scn=>{const mv=scn.moves.filter(m=>m.on),adj=Object.assign({},doneAdj(),scn.adj);
+ const B=calc(doneMoves(),doneAdj()),A=calc([...doneMoves(),...mv],adj),L=BASEL[V.base];
+ const bday=L[1]||B.day,best=L[2]==null?B.est:L[2];
+ const num=m=>scn.moves.indexOf(m)+1,P=A.P;
+ const T={},who={},resend=[],write=new Set();
+ const row=(area,st,html,cap,m,x)=>{const t=T[area]=T[area]||{a:area,rows:[],mv:new Set(),ask:new Set(),els:new Set(),sc:new Set()};t.rows.push({st,html,cap});if(m){t.mv.add(num(m));mels(m).forEach(e=>t.els.add(e));if(m.t==='mv')t.sc.add(m.sc)}if(x&&x.ask)t.ask.add(x.ask);if(x&&x.sc)x.sc.forEach(n=>t.sc.add(n))};
+ const W=(p,r,txt)=>{(who[p]=who[p]||{r,l:[]}).l.push(txt)};
+ const inp=(key,val,unit,pre)=>{const mine=scn.adj[key]!=null;return `<span class="vinw">${pre||''}<input class="vin${mine?' mine':''}" data-adj="${key}" data-fk="${key}" inputmode="numeric" value="${val}" aria-label="${esc(unit)}">${unit==='$'?'':' '+unit}${mine?`<button class="vrs" data-rst="${key}" title="Back to the suggested number">↺</button>${AV('you')}`:''}</span>`};
+ const scl=n=>`<b>Sc ${n}</b> ${pips(SC[n][4])}`;
+ mv.forEach(m=>write.add(mtool(m)));
+ /* schedule */
+ const chg=[0,1,2,3,4].filter(d=>A.day[d]!==bday[d]);
+ chg.forEach(d=>{const a=A.day[d],b=bday[d],over=a>720,st=over?(a<b?'a':'r'):(720-a<30&&a>b?'a':'k');
+  row('Schedule & Shots',st,`<b>Day ${d+1}</b> ${hm(b)} → <b>${hm(a)}</b>${over?'':' <span class="ok">✓</span>'}`,over?(a<b?`Day ${d+1} is still ${hm(a-720)} over 12 hr`:`Day ${d+1} is ${hm(a)} · over the 12-hour day`):st==='a'?`Day ${d+1} has ${hm(720-a)} left`:`Day ${d+1} · ${hm(a)}`)});
+ mv.forEach(m=>{if(m.t==='mv'){row('Schedule & Shots','k',`${scl(m.sc)} on Day ${m.to} ${inp(m.u+'.min',P(m,'min'),'min')}`,'',m);
+   if(m.sc===13&&m.to!==2)row('Schedule & Shots','k',`Day 2 without the dawn call saves ${inp(m.u+'.gap',P(m,'gap'),'min')}`,'',m);
+   const c=A.cms.find(c=>c.m===m);if(c)row('Schedule & Shots','k',`Company move to ${esc(SC[m.sc][0])} ${inp(m.u+'.cm',c.min,'min')}`,'',m)}
+  if(m.t==='fs5')row('Schedule & Shots','k',`<b>Day 5</b> sc 5, 11 first, then sc 12 · saves ${inp(m.u+'.save',P(m,'save'),'min')}`,'Day 5 reordered',m)});
+ /* story */
+ mv.forEach(m=>{if(m.t==='mv')row('Story','k',`${scl(m.sc)} ${m.sc===13&&m.to!==2?'Dawn → dusk':`Day ${SC[m.sc][3]} → Day ${m.to}`} · must land ✓ “${esc(SC[m.sc][7])}”`,`Sc ${m.sc} keeps what must land`,m);
+  if(m.t==='bg4')row('Story','k',`${scl(11)} six customers → four · must land ✓ “They sell out”`,'Sc 11 keeps what must land',m,{sc:[11]});
+  if(m.t==='fs5')row('Story','k',`${scl(5)} ${scl(11)} in morning light · must land ✓`,'Sc 5 and 11 keep what must land',m,{sc:[5,11]})});
+  if(mv.some(m=>m.t==='pr2'||m.t==='pr1'||m.t==='mv')&&A.prime.length<5){const lost=PRIMESC.filter(n=>!A.prime.includes(A.scd[n])),kept=PRIMESC.filter(n=>A.prime.includes(A.scd[n]));
+  const pm=mv.find(m=>m.t==='pr2');
+  lost.forEach(n=>{const src=mv.find(m=>m.t==='mv'&&m.sc===n)||pm;row('Story','a',`${scl(n)} shoots Day ${A.scd[n]} on house primes · misses Preferred “Soft flare at dusk”${A.scd[n]===1?` <button class="vfix" data-act="fix">Add Day 1 to the primes · +${usd(A.rate)}</button>`:''}`,`Sc ${n} loses the vintage primes`,src,{sc:[n]})});
+  if(pm&&kept.length)row('Story','k',`Sc ${kept.join(', ')} keep${kept.length>1?'':'s'} the flare`,`Sc ${kept.join(', ')} keep the flare`,pm,{sc:kept})}
+ /* cast */
+ A.calls.filter(c=>mv.includes(c.m)).forEach(c=>{const [role,actor]=CAST[c.k];if(c.k==='marisol'){const h=P(c.m,'notice'),dl=new Date(2027,2,11+c.day,7,0);dl.setHours(dl.getHours()-h);const late=dl<NOWD;
+   row('Cast',late?'r':'a',`<b>${actor}</b> (${role}) also called Day ${c.day} · ${inp(c.m.u+'.notice',h,'hr')} notice in her deal memo · ${late?'that time has passed':'tell her by <b>'+dstr(dl)+'</b>'}`,late?`${actor}’s notice for Day ${c.day} has passed`:`${actor} needs notice for Day ${c.day}`,c.m,{ask:'Max Reyes'});
+   row('Deadlines',late?'r':'a',`${actor}’s notice for Day ${c.day} · ${late?'passed':'by <b>'+dstr(dl)+'</b>'}`,`${actor}’s notice`,c.m);
+   W(actor,role,`Also called Day ${c.day} · ${DAYN[c.day-1]}`)}
+  else{row('Cast','a',`<b>${actor}</b> (${role}) also called Day ${c.day} · availability to check`,`${actor} also called Day ${c.day}`,c.m);W(actor,role,`Also called Day ${c.day} · ${DAYN[c.day-1]}`)}});
+ chg.forEach(d=>{if(L[1])return;const names=Object.keys(CAST).filter(k=>CAST[k][2].some(n=>A.scd[n]===d+1)).map(k=>CAST[k][1]);const [bs,be]=span(B,d),[as,ae]=span(A,d);
+  const tx=[bs!==as?`call ${ck(bs)} → ${ck(as)}`:'',be!==ae?`wrap ${ck(be)} → ${ck(ae)}`:''].filter(Boolean).join(' · '),cp=bs!==as?`Day ${d+1} call ${ck(as)}`:`Day ${d+1} wrap ${ck(ae)}`;
+  if(names.length)row('Cast','k',`<b>Day ${d+1}</b> ${tx} · ${list(names)}`,cp);
+  row('Crew','k',`<b>Day ${d+1}</b> crew ${tx}`,cp);
+  names.forEach(n=>W(n,Object.values(CAST).find(c=>c[1]===n)[0],`Day ${d+1} ${tx}`));
+  W('Leo Marsh','1st AD',`Day ${d+1} schedule · ${hm(B.day[d])} → ${hm(A.day[d])}`);
+  if(ae>be){const dr=adj['g.drive']==null?90:adj['g.drive'];row('Travel','k',`<b>Day ${d+1}</b> van back ${ck(be+dr)} → ${ck(ae+dr)} · drive back ${inp('g.drive',dr,'min')}`,`Day ${d+1} van back ${ck(ae+dr)}`);W('Gus Patel','Driver',`Day ${d+1} van back ${ck(be+dr)} → ${ck(ae+dr)}`)}});
+ mv.forEach(m=>{const o=owner(m),v=V.view[m.u];
+  if(o.k==='joint'&&v==='no'&&m.t!=='pr2')row(m.t==='recast'||m.t==='mv'?'Cast':'Story','r',`<b>${esc(o.p)}</b> is not OK with “${esc(title(m))}”`,`${o.p} is not OK with it`,m,{ask:o.p});
+  if(m.t==='fs5'){row('Cast','k',`<b>Luz Cardenas</b> (Marisol) wraps 12:30 PM ✓ · free until 1:00 PM`,'Luz Cardenas wraps 12:30 PM',m);row('Cast','k',`<b>Harold Brenner</b> (Walt) call 9:30 AM → 11:30 AM`,'',m);row('Locations','k','Village permit 8:00 AM – 4:00 PM · fits','Village permit fits',m);W('Luz Cardenas','Marisol','Day 5 · wraps 12:30 PM');W('Harold Brenner','Walt','Day 5 call 9:30 AM → 11:30 AM')}
+  if(m.t==='bg4'){row('Cast','k','Farm stand customers 6 → 4 · the two not yet confirmed','Four customers, not six',m)}
+  if(m.t==='recast'){row('Cast','r','<b>Ana Ruiz</b> is no longer holding the days · her hold ended Wed, Mar 10 · 12:00 PM','Ana Ruiz’s hold has ended',m)}
+  if(m.t==='pr2'){row('Crew',v==='ok'?'k':v==='no'?'r':'a',`<b>Priya Kaur</b> shoots Days 1, 3, 5 on house primes · ${v==='ok'?'fine with it':v==='no'?'not OK with it':'view needed'}`,v==='ok'?'Priya Kaur is fine with it':v==='no'?'Priya Kaur is not OK with it':'Priya Kaur’s view needed',m,{ask:'Priya Kaur'});
+   row('Deadlines','k','Bowery’s hold on the primes ends <b>Thu, Mar 11 · 12:00 PM</b> · the quote changes before then','Bowery’s hold ends Thu 12:00 PM',m);W('Priya Kaur','DP','Days 1, 3, 5 on house primes');W('Bowery Grip & Electric','Vendor','Quote for the primes changes · nothing is sent from here')}
+  if(m.t==='pr2'||m.t==='pr1')row('Gear & Needs','k',`Vintage primes Days 1–5 → <b>Days ${A.prime.join(', ')}</b> · Bowery quote to update`,`Primes on Days ${A.prime.join(', ')}`,m);
+  if(m.t==='haze'){row('Gear & Needs','k','Haze machine · Day 4 · dropped','Haze machine dropped',m);W('Wren Ali','Gaffer','No haze machine on Day 4')}
+  if(m.t==='pick'){row('Gear & Needs','k','Primes ride with the camera package · one trip to Bowery','One trip to Bowery',m);row('Travel','k','Pickup run to Bowery · dropped','One fewer run',m);W('Sam Cole','PA','No separate Bowery run')}
+  if(m.t==='mv'){const lc=loc(m.sc);if(m.sc===13)row('Locations','k',`Hilltop · Day 2 dawn → Day ${m.to} dusk · Dale H. agreed to any day`,`Hilltop on Day ${m.to}`,m);
+   else if(lc!==HOME[m.to-1]){if(lc==='Orchard')row('Locations','k',`${esc(SC[m.sc][0])} also on Day ${m.to} · Dale H. agreed to any day`,`${esc(SC[m.sc][0])} on Day ${m.to}`,m);
+    else if(lc==='Farmhouse')row('Locations','a',`Hollow Creek farmhouse also needed Day ${m.to} · owner to ask`,`Farmhouse also needed Day ${m.to}`,m);
+    else row('Locations','r',`Village filming permit covers <b>Tue, Mar 16</b> only · Day ${m.to} isn’t on it`,`Village permit doesn’t cover Day ${m.to}`,m)}
+   if(m.sc===13){W('Max Reyes','Director','Sc 13 at dusk · agreed ahead Feb 26');W('Priya Kaur','DP','Sc 13 at dusk on Day '+m.to)}
+   if(A.calls.some(c=>c.m===m&&c.k==='marisol'))row('Travel','k',`Luz Cardenas’s rideshare added on Day ${m.to}`,`Rideshare on Day ${m.to}`,m)}});
+ /* budget */
+ if(A.est!==best||A.money.some(x=>mv.includes(x.m))||mv.some(m=>m.t==='pr2'||m.t==='pr1')){const over=A.est-CAP,ob=best-CAP;
+  const st=over>0?(over<ob?'a':'r'):'k';
+  row('Budget',st,`Estimate ${usd(best)} → <b>${usd(A.est)}</b> · ${over>0?usd(over)+' over the cap':over===0?'at the cap ✓':usd(-over)+' under the cap ✓'}`,over>0?(over<ob?`Still ${usd(over)} over the cap`:`${usd(over)} over the cap`):over===0?'At the cap':`${usd(-over)} under the cap`);
+  A.calls.filter(c=>mv.includes(c.m)).forEach(c=>{row('Budget','k',`<b>Cast · Supporting Cast</b> · meals, ${CAST[c.k][1]}, Day ${c.day} ${inp(c.m.u+'.meal',P(c.m,'meal'),'$','+$')}`,'',c.m);
+   if(c.k==='marisol')row('Budget','k',`<b>Transportation Department · Personnel Vehicles</b> · rideshare, Luz Cardenas ${inp(c.m.u+'.ride',P(c.m,'ride'),'$','+$')}`,'',c.m)});
+  const pm=mv.find(m=>m.t==='pr2'||m.t==='pr1');if(pm)row('Budget','k',`<b>Camera Department · Rentals</b> · lens add-on, vintage primes ${usd(5*A.rate)} → ${usd(A.prime.length*A.rate)} · ${inp('g.rate',A.rate,'$','$')} a day`,'',pm);
+  mv.forEach(m=>{if(m.t==='pick')row('Budget','k',`<b>Transportation Department · Personnel Vehicles</b> · pickup run to Bowery ${inp(m.u+'.amt',P(m,'amt'),'$','−$')}`,'',m);
+   if(m.t==='haze')row('Budget','k',`<b>Electric Department · Equipment Rentals</b> · haze machine ${inp(m.u+'.amt',P(m,'amt'),'$','−$')}`,'',m);
+   if(m.t==='bg4')row('Budget','k',`<b>Cast · Extras</b> · meals, two customers ${inp(m.u+'.meal',P(m,'meal'),'$','−$')} each`,'',m)})}
+ /* sent & signed */
+ if(!L[1]&&A.day[0]!==B.day[0]){const src=mv.find(m=>m.t==='mv'&&(m.to===1||SC[m.sc][3]===1));
+  row('Sent & Signed','a','<b>Day 1 call sheet</b> · sent Tue to 14 · re-send to Tess Albright, Priya Kaur and Jo Kim','Day 1 call sheet to re-send',src);
+  row('Deadlines','k','Day 1 call sheet re-send · by <b>Thu, Mar 11 · 6:00 PM</b>','Re-send by Thu 6:00 PM',src);resend.push(['Day 1 call sheet','Tess Albright, Priya Kaur and Jo Kim']);
+  ['Tess Albright','Priya Kaur','Jo Kim'].forEach(p=>W(p,p==='Tess Albright'?'June':p==='Priya Kaur'?'DP':'Sound','New Day 1 call sheet'))}
+ Object.keys(L[3]||{}).forEach(a=>{if(T[a])T[a].rows.push({st:'k',html:esc(L[3][a]),cap:''})});
+ const rank={r:0,a:1,k:2};
+ const tiles=AREAS.filter(a=>T[a]).map(a=>{const t=T[a];t.st=t.rows.reduce((s,r)=>rank[r.st]<rank[s]?r.st:s,'k');const h=t.rows.find(r=>r.st===t.st&&r.cap)||t.rows.find(r=>r.cap);t.cap=h?h.cap:'';return t});
+ const asks={};scn.moves.filter(m=>m.on).forEach(m=>{const o=owner(m);if(o.k==='joint')(asks[o.p]=asks[o.p]||[]).push(m)});
+ return {A,B,bday,best,tiles,unch:mv.length?AREAS.filter(a=>!T[a]):[],who,resend,write:[...write],asks,n:mv.length,
+  red:tiles.filter(t=>t.st==='r').length,amb:tiles.filter(t=>t.st==='a').length}};
+
+/* ---------- drawings ---------- */
+const dDays=(b,a)=>`<div class="vdb2">${[0,1,2,3,4].map(d=>{const ch=a[d]!==b[d],cls=a[d]>720?'r':ch&&720-a[d]<30?'a':'';
+ return `<span>Day ${d+1}</span><span class="vbar"><i class="${cls}" style="width:${Math.min(100,a[d]/840*100)}%"></i>${ch?`<i class="gh" style="width:${Math.min(100,b[d]/840*100)}%"></i>`:''}<u style="left:${720/840*100}%" title="12 hr"></u></span><span class="t">${hm(a[d])}</span>`}).join('')}</div>`;
+const dMoney=(b,a)=>{const mx=Math.max(a,b,CAP)*1.03,lo=17000,p=v=>Math.max(0,Math.min(100,(v-lo)/(mx-lo)*100));
+ return `<div class="vbar"><i class="${a>CAP?'r':'m'}" style="width:${p(a)}%"></i>${a!==b?`<i class="gh" style="width:${p(b)}%"></i>`:''}<u style="left:${p(CAP)}%" title="Cap"></u></div><div class="vmn"><span>${usd(a)}</span><span>Cap ${usd(CAP)}</span></div>`};
+
+/* ---------- pieces ---------- */
+const kindTag=m=>{const k=mkind(m);return `<span class="vtag${k==='Change the scene'?' k':k==='Gives first'?' d':''}">${k}</span>`};
+const ownHTML=m=>{const o=owner(m);if(o.k==='you')return '';
+ if(o.k==='ok')return `<div class="vown">${AV('their',o.p)}${esc(o.note)}</div>`;
+ const v=V.view[m.u]||'',as=V.asked[m.u];
+ return `<div class="vown">${AV('joint',o.p)}${as?`Sent to ${esc(o.p)} · ${as}`:`Check with ${esc(o.p)}`}<select data-view="${m.u}" data-fk="vw${m.u}" title="Entered by Arsh Dhillon after talking" aria-label="${esc(o.p)}’s view"><option value=""${v?'':' selected'}>View not in</option><option value="ok"${v==='ok'?' selected':''}>Fine with it</option><option value="no"${v==='no'?' selected':''}>Not OK</option></select></div>`};
+const stackHTML=(scn,R)=>{const ms=scn.moves;
+ return `<div class="vstk">${ms.length?ms.map((m,i)=>`<div class="vmv${m.on?'':' off'}"><span class="vnum">${i+1}</span><input type="checkbox" data-tog="${m.u}" data-fk="tg${m.u}"${m.on?' checked':''} aria-label="Include move ${i+1}"><span class="vmt">${esc(title(m))}<small>${esc(mtool(m))}${m.src?' · from '+esc(m.src):''} ${kindTag(m)}</small></span><button class="vmx" data-del="${m.u}" aria-label="Remove move ${i+1}">✕</button>${ownHTML(m)}</div>`).join(''):`<div class="vempty">No moves yet</div>`}</div>
+ ${Object.keys(R.asks).some(p=>R.asks[p].some(m=>!V.asked[m.u]&&!V.view[m.u]))?`<div class="vasks">${Object.keys(R.asks).filter(p=>R.asks[p].some(m=>!V.asked[m.u]&&!V.view[m.u])).map(p=>`<button class="b" data-ask="${esc(p)}">${AV('joint',p)}Ask ${esc(p)} · ${R.asks[p].filter(m=>!V.asked[m.u]&&!V.view[m.u]).length}</button>`).join('')}</div>`:''}`};
+const tabsHTML=()=>`<div class="vsct">${V.scn.map((s,i)=>`<button class="b${i===V.cur&&!V.cmp?' on':''}" data-scn="${i}">${esc(s.name)} <span class="vnum">${s.moves.filter(m=>m.on).length}</span></button>`).join('')}${V.scn.length<3?`<button class="b" data-act="addscn" aria-label="Add a scenario">+</button>`:''}<span class="sp">${V.scn.length>1?`<button class="b${V.cmp?' on':''}" data-act="cmp">Compare</button>`:''}</span></div>`;
+const tileHTML=(t,inl)=>{const ln=LN[t.a],open=V.tile===t.a;
+ return `<div class="vt ${t.st}${open?' sel':''}"><button class="vth" data-tile="${esc(t.a)}" aria-expanded="${open}">${ln?`<span class="ln L-${ln}">${t.a}</span>`:`<b class="ta">${t.a}</b>`}<span class="nums">${[...t.mv].map(n=>`<span class="vnum">${n}</span>`).join('')}</span><span class="car">${open?(inl?'▾':'‹'):'›'}</span></button>
+ <div class="vcap">${esc(t.cap)}</div>${t.a==='Schedule & Shots'?`<div class="vdr">${dDays(t.bd,t.ad)}</div>`:t.a==='Budget'?`<div class="vdr">${dMoney(t.be,t.ae)}</div>`:''}
+ ${t.st!=='k'||(open&&inl)?`<div class="vrows">${t.rows.map(r=>`<div class="vr ${r.st}">${r.html}</div>`).join('')}</div>`:'<div style="height:8px"></div>'}${open&&inl?`<div class="vdet">${detHTML(t)}</div>`:''}</div>`};
+const ROLE={'Max Reyes':'Director','Priya Kaur':'DP','Leo Marsh':'1st AD'};
+const detHTML=t=>{const scn=S();
+ return `<h5>From</h5>${[...t.mv].map(n=>`<div class="vwl"><span class="vnum">${n}</span>${esc(title(scn.moves[n-1]))}</div>`).join('')||'<div class="vwl"><span>The plan since the lock</span></div>'}
+ ${t.ask.size?`<h5>Who It Asks</h5>${[...t.ask].map(p=>`<div class="vwl">${AV('joint',p)}${esc(p)} <span>${ROLE[p]||''}</span></div>`).join('')}`:''}
+ ${t.els.size||t.sc.size?`<h5>Touches</h5><div>${[...t.els].filter(k=>E[k]).map(k=>`<span class="zel" style="cursor:default">${tmark(E[k].tier)}${esc(E[k].n)}</span>`).join('')}${[...t.sc].map(n=>`<span class="zsc">Sc ${n} ${pips(SC[n][4])}</span>`).join('')}</div>`:''}
+ <h5>On Apply</h5><div class="vwl">Written to ${esc(TOOL[t.a])}</div>`};
+const effectsHTML=(R,inl)=>{if(!R.n)return inl?'':`<div class="vempty">No moves yet</div>`;
+ R.tiles.forEach(t=>{t.bd=R.bday;t.ad=R.A.day;t.be=R.best;t.ae=R.A.est});
+ const g=(k,nm)=>{const l=R.tiles.filter(t=>t.st===k);return l.length?`<div class="vgrp">${nm}<span class="c">${l.length}</span></div><div class="vtiles">${l.map(t=>tileHTML(t,inl)).join('')}</div>`:''};
+ return `<div class="vsum">${R.red?`<span class="r">${R.red} blocked</span>`:''}${R.amb?`<span class="a">${R.amb} need${R.amb>1?'':'s'} attention</span>`:''}<span>${R.tiles.length-R.red-R.amb} fine</span><span>${R.unch.length} unchanged</span></div>
+ ${g('r','Blocked')}${g('a','Needs Attention')}${g('k','Changes, Fine')}${R.unch.length?`<div class="vun"><b>Checked · No Change</b>${R.unch.join(' · ')}</div>`:''}`};
+const whoHTML=R=>{const k=Object.keys(R.who);if(!k.length)return `<div class="vempty">No one’s day changes</div>`;
+ return k.map(p=>`<div class="vwho"><div class="vwhh"><span class="zav zav-joint" style="outline:none" aria-hidden="true">${esc(ini(p))}</span>${esc(p)} <span>${esc(R.who[p].r)}</span></div><ul>${[...new Set(R.who[p].l)].map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('')};
+const fragHTML=R=>{const A=R.A,days=[0,1,2,3,4].map(d=>[d,720-A.day[d]]).sort((a,b)=>a[1]-b[1]);
+ const cam=1650-(5-A.prime.length)*A.rate,ext=A.money.some(x=>x.m.t==='bg4')?120:180,tr=112-A.money.filter(x=>x.m.t==='pick').reduce((a,x)=>a-x.a,0)+A.money.filter(x=>x.k==='marisol').length*72;
+ const lines=[['Camera Department · Rentals',cam,1650],['Cast · Extras',ext,180],['Transportation Department · Personnel Vehicles',tr,120],['Location Department · Site Rentals',400,450]].map(l=>[...l,l[2]-l[1]]).sort((a,b)=>a[3]-b[3]);
+ const nob=Object.keys(E).filter(k=>(E[k].tier==='Protect'||E[k].ess>0)&&E[k].pb&&!E[k].pb[0]);
+ return `<div class="vfr"><div class="vfc"><h4>Days Near 12 Hours</h4>${days.map(([d,s])=>`<div class="vfl ${s<0?'r':s<=30?'a':''}"><span>Day ${d+1} · ${hm(A.day[d])}</span><b>${s<0?hm(-s)+' over':hm(s)+' left'}</b></div>`).join('')}</div>
+ <div class="vfc"><h4>Lines at Their Allow</h4>${lines.map(l=>`<div class="vfl ${l[3]<0?'r':l[3]<=10?'a':''}"><span>${esc(l[0])}</span><b>${l[3]<0?usd(-l[3])+' over':l[3]===0?'At its Allow':usd(l[3])+' left'}</b></div>`).join('')}</div>
+ <div class="vfc"><h4>No Plan B</h4>${nob.map(k=>`<div class="vfl a"><span>${tmark(E[k].tier)} ${esc(E[k].n)}</span><b>None</b></div>`).join('')}</div>
+ <div class="vfc"><h4>Deadlines Inside 48 Hours</h4><div class="vfl a"><span>Bowery’s hold on the vintage primes</span><b>Thu 12:00 PM</b></div><div class="vfl a"><span>NYU drop-in gear form</span><b>Thu</b></div><div class="vfl"><span>Village filming permit pickup · Day 5</span><b>Fri 4:00 PM</b></div></div></div>`};
+const cmpHTML=()=>{const Rs=V.scn.map(build),areas=AREAS.filter(a=>Rs.some(R=>R.tiles.some(t=>t.a===a)));
+ return `<div class="vcw"><table class="vcmp"><thead><tr><th>Area</th>${V.scn.map((s,i)=>`<th>${esc(s.name)}<small>${Rs[i].n} move${Rs[i].n===1?'':'s'}${Rs[i].red?' · '+Rs[i].red+' blocked':''}${Rs[i].amb?' · '+Rs[i].amb+' to look at':''}</small></th>`).join('')}</tr></thead><tbody>
+ ${areas.map(a=>`<tr><td>${a}</td>${Rs.map(R=>{const t=R.tiles.find(t=>t.a===a);return t?`<td class="${t.st}">${esc(t.cap)}</td>`:'<td>No change</td>'}).join('')}</tr>`).join('')||`<tr><td colspan="${V.scn.length+1}">No moves yet</td></tr>`}
+ <tr><td>Day 2</td>${Rs.map(R=>`<td class="${R.A.day[1]>720?'r':'k'}">${hm(R.A.day[1])}</td>`).join('')}</tr><tr><td>Estimate</td>${Rs.map(R=>`<td class="${R.A.est>CAP?'r':'k'}">${usd(R.A.est)}</td>`).join('')}</tr></tbody></table></div>`};
+const lensHTML=()=>`<div class="vlens">${[['fx','Effects'],['who','Who’s Affected'],['frag','What’s Fragile']].map(([k,n])=>`<button class="${V.lens===k&&!V.cmp?'on':''}" data-lens="${k}">${n}</button>`).join('')}<label>Against<select data-base data-fk="base">${Object.keys(BASEL).map(k=>`<option value="${k}"${V.base===k?' selected':''}>${BASEL[k][0]}</option>`).join('')}</select></label></div>`;
+const applyHold=R=>R.red>0||!R.n;
+const actHTML=R=>{const f=V.form;
+ return `<div class="vact"><button class="b or" data-act="apply"${applyHold(R)?' disabled':''}>Apply</button><button class="b${f==='plan'?' bk':''}" data-act="fplan"${R.n?'':' disabled'}>Save as plan</button><button class="b${f==='dec'?' bk':''}" data-act="fdec"${R.n?'':' disabled'}>Make it a decision</button>${Object.keys(R.asks).filter(p=>R.asks[p].some(m=>!V.view[m.u])).map(p=>`<span class="vtag a">Not checked · ${esc(p)}</span>`).join('')}<span class="sp"><button class="b" data-act="discard"${S().moves.length||V.scn.length>1?'':' disabled'}>Discard</button></span></div>
+ ${f==='plan'?`<div class="vform"><b>Plan name</b><input type="text" data-ftxt data-fk="ftxt" value="${esc(V.ftxt)}"><div class="row"><button class="b bk" data-act="saveplan">Save</button><button class="b" data-act="fclose">Cancel</button></div></div>`:''}
+ ${f==='dec'?`<div class="vform"><b>The call</b><input type="text" data-ftxt data-fk="ftxt" value="${esc(V.ftxt)}">${V.scn.filter(s=>s.moves.some(m=>m.on)).map((s,i)=>`<div class="vopt"><b>${'ABC'[i]}</b><span>${esc(s.moves.filter(m=>m.on).map(title).join(' + '))}</span></div>`).join('')}<div class="row" style="margin-top:8px"><button class="b bk" data-act="savedec">Add to The Squeeze</button><button class="b" data-act="fclose">Cancel</button></div></div>`:''}`};
+const doneHTML=()=>{const d=V.done;if(!d||d.hide)return '';const sent=Object.keys(d.sent).length;
+ return `<div class="vapl"><div class="vaph"><span>Applied · ${esc(d.name)} · Wed, Mar 10 · 2:34 PM</span><span class="sp"><button class="b" data-act="undo"${sent?' disabled':''}>Undo</button><button class="x" data-act="hidedone" aria-label="Close">✕</button></span></div><div class="vapb">
+ <div class="vapr"><b>Written to</b>${d.write.map(w=>`<span class="vtag">${esc(w)}</span>`).join('')}<a class="zlnk" href="#log">Decision Log ›</a></div>
+ ${d.resend.map((r,i)=>`<div class="vapr"><b>${d.sent[i]?'Re-sent':'To re-send'}</b>${esc(r[0])} · ${esc(r[1])}<button class="b" data-sent="${i}"${d.sent[i]?' disabled':''}>${d.sent[i]?'Sent ✓':'Re-send'}</button></div>`).join('')}
+ ${sent?`<div class="vapr"><b>Can’t be undone</b>${d.resend.filter((r,i)=>d.sent[i]).map(r=>esc(r[0])+' re-sent to '+esc(r[1])).join(' · ')}</div>`:''}</div></div>`};
+const madeHTML=()=>V.made?`<div class="vcard"><div style="display:flex;gap:8px;align-items:center"><span class="vtag k">On The Squeeze</span>${AV(V.made.own.k==='you'?'you':'joint',V.made.own.p)}<b>${V.made.own.k==='you'?'You decide':'Check with '+esc(V.made.own.p)}</b><button class="vmx" data-act="hidemade" style="margin-left:auto" aria-label="Close">✕</button></div><h3>${esc(V.made.t)}</h3>${V.made.opts.map((o,i)=>`<div class="vopt"><b>${'ABC'[i]}</b><span>${esc(o)}</span></div>`).join('')}<a class="zlnk" href="#decide">Open The Squeeze ›</a></div>`:'';
+const headHTML=()=>`${doneHTML()}${madeHTML()}${tabsHTML()}`;
+const viewHTML=inl=>{const R=build(S());
+ return `${inl?headHTML():''}${V.cmp?cmpHTML():`${inl?`<input class="vname" data-name data-fk="name" value="${esc(S().name)}" aria-label="Scenario name">${stackHTML(S(),R)}`:''}${lensHTML()}${V.lens==='fx'?effectsHTML(R,inl):V.lens==='who'?whoHTML(R):fragHTML(R)}`}${V.cmp?'':actHTML(R)}`};
+
+/* ---------- work backward from a goal ---------- */
+const POOL=()=>[mk({t:'mv',sc:13,to:1}),mk({t:'mv',sc:8,to:4}),mk({t:'pr2'}),mk({t:'pick'}),mk({t:'haze'}),mk({t:'bg4'})];
+const KO={'Change the scene':0,Structure:1,'Gives first':2,Flex:3,Money:4,'Plan B':5};
+const solve=()=>{const g=V.goal,pool=POOL(),B=calc(doneMoves(),doneAdj()),out=[];
+ const ok=c=>g.k==='day'?c.day[g.d-1]<=g.h*60:B.est-c.est>=g.amt;
+ const fine=c=>c.day.every((v,i)=>v<=720||v<=B.day[i])&&(c.est<=CAP||c.est<=B.est)&&!c.recast;
+ const subs=[];for(let i=0;i<pool.length;i++){subs.push([pool[i]]);for(let j=i+1;j<pool.length;j++){subs.push([pool[i],pool[j]]);for(let k=j+1;k<pool.length;k++)subs.push([pool[i],pool[j],pool[k]])}}
+ subs.forEach(s=>{const c=calc([...doneMoves(),...s],doneAdj());if(!ok(c)||!fine(c))return;
+  if(s.length>1&&s.some(x=>{const r=s.filter(y=>y!==x);const c2=calc([...doneMoves(),...r],doneAdj());return ok(c2)&&fine(c2)}))return;
+  out.push({s,c,score:Math.max(...s.map(m=>KO[mkind(m)]))*100+s.length*10+Math.max(0,c.est-B.est)/100})});
+ return out.sort((a,b)=>a.score-b.score).slice(0,3).map(o=>Object.assign(o,{B}))};
+const goalHTML=()=>{const g=V.goal,res=(g.k==='day'?g.h>0:g.amt>0)?solve():[];
+ return `<div class="vgf"><select data-goal="k" data-fk="gk"><option value="day"${g.k==='day'?' selected':''}>Get a day under</option><option value="amt"${g.k==='amt'?' selected':''}>Free money</option></select>
+ ${g.k==='day'?`<select data-goal="d" data-fk="gd" aria-label="Day">${[1,2,3,4,5].map(d=>`<option value="${d}"${g.d===d?' selected':''}>Day ${d}</option>`).join('')}</select>under<input data-goal="h" data-fk="gh" inputmode="decimal" value="${g.h}" aria-label="Hours">hr`:`$<input data-goal="amt" data-fk="ga" inputmode="numeric" value="${g.amt}" aria-label="Amount">`}</div>
+ ${res.length?res.map((o,i)=>`<div class="vgs"><div class="vgr"><span class="vnum">${i+1}</span>${g.k==='day'?`Day ${g.d} · ${hm(o.c.day[g.d-1])}`:`Frees ${usd(o.B.est-o.c.est)}`}${g.k==='day'&&o.c.est!==o.B.est?`<span class="vtag">${sgn(o.c.est-o.B.est)}</span>`:''}<button class="b" data-use="${i}">Use</button></div><ol>${o.s.map(m=>`<li>${esc(title(m))} ${kindTag(m)}${owner(m).k==='joint'?' '+AV('joint',owner(m).p):''}</li>`).join('')}</ol></div>`).join(''):`<div class="vempty">Nothing in the Brief’s order reaches it</div>`}`};
+const ADDS=[['Schedule',[['mv:13:1','Sc 13 to Day 1, at dusk'],['mv:8:4','Sc 8 to Day 4'],['mv:4:4','Sc 4 to Day 4'],['fs5','Shoot the farm stand first on Day 5']]],['Budget & Books',[['pr2',LIB.pr2.t],['pick',LIB.pick.t],['bg4',LIB.bg4.t],['haze',LIB.haze.t]]]];
+const has=(scn,key)=>{const [t,sc]=key.split(':');return scn.moves.some(m=>t==='mv'?m.t==='mv'&&m.sc===+sc:m.t===t)};
+const fromKey=(key,src)=>{const [t,sc,to]=key.split(':');return mk(t==='mv'?{t,sc:+sc,to:+to,src}:{t,src})};
+const box=(k,ttl,body,n)=>`<div class="vbx${V.box[k]?' op':''}"><button class="vbxh" data-box="${k}" aria-expanded="${!!V.box[k]}">${ttl}${n!=null?`<span class="vnum" style="background:#111">${n}</span>`:''}<span class="car">${V.box[k]?'▾':'›'}</span></button><div class="vbxb">${V.box[k]?body():''}</div></div>`;
+const planSt=p=>{const R=calc([...doneMoves(),...p.moves],Object.assign({},doneAdj(),p.adj)),B=calc(doneMoves(),doneAdj());
+ if(R.recast)return ['a','Needs a look · Ana Ruiz’s hold ended Wed 12:00 PM'];const d=R.day.findIndex((v,i)=>v>720&&v>B.day[i]);
+ return d>=0?['a',`Needs a look · Day ${d+1} would be ${hm(R.day[d])}`]:['k','Re-checked today · still works']};
+const plansHTML=()=>V.plans.length?V.plans.map((p,i)=>{const s=planSt(p);return `<div class="vpl"><button class="nm" data-plan="${i}">${esc(p.name)}</button><span class="vtag${s[0]==='a'?' a':''}">${s[0]==='a'?'Needs a look':'Still works'}</span><button class="vmx" data-delplan="${i}" style="margin-left:auto" aria-label="Delete the plan">✕</button><small>${esc(s[1])} · saved ${esc(p.at)}</small></div>`}).join(''):`<div class="vempty">No saved plans</div>`;
+const builderHTML=R=>`<input class="vname" data-name data-fk="name" value="${esc(S().name)}" aria-label="Scenario name">${stackHTML(S(),R)}
+ ${box('add','+ Add a move',()=>ADDS.map(([g,l])=>`<div class="vgh">${g}</div>${l.map(([k,t])=>`<button class="vpick" data-add="${k}"${has(S(),k)?' disabled':''}>${esc(t)}</button>`).join('')}`).join(''))}
+ ${box('imp','Start From a Tool’s Scenario',()=>`<button class="vpick" data-imp="board">Board version · v5 · Barn on Day 4<small>Schedule · 1 move</small></button><button class="vpick" data-imp="cap">Cap Solver scenario · Primes Two Days<small>Budget & Books · 2 moves</small></button>`)}
+ ${box('goal','Work Backward From a Goal',goalHTML)}
+ ${box('plans','Saved Plans',plansHTML,V.plans.length)}`;
+
+/* ---------- the tool beside the dock ---------- */
+const boardHTML=()=>{const scn=S(),on=V.open?scn.moves.filter(m=>m.on&&m.t==='mv'):[],A=calc([...doneMoves(),...(V.open?scn.moves.filter(m=>m.on):[])],Object.assign({},doneAdj(),scn.adj)),B=calc(doneMoves(),doneAdj());
+ return `<div class="ph"><h1>Board</h1><span class="sub">Stripboard · v4</span></div><div class="vdays">${[1,2,3,4,5].map(d=>{const here=ORDER.filter(n=>A.scd[n]===d),gone=ORDER.filter(n=>B.scd[n]===d&&A.scd[n]!==d),over=A.day[d-1]>720;
+  return `<div class="vday"><h4><span>Day ${d} · ${DAYN[d-1]}</span>${V.open&&V.sel&&A.scd[V.sel]!==d?`<button class="b" data-moveto="${d}">Move here</button>`:''}</h4>
+  ${here.map(n=>{const m=on.find(m=>m.sc===n);return `<button class="vstrip ${SC[n][1]}${m?' dr':''}${V.sel===n?' sel':''}" data-strip="${n}"${V.open?'':' tabindex="-1"'} aria-pressed="${V.sel===n}"><span class="no">${n}</span><span><b>${esc(SC[n][0])}</b><small>${SC[n][2]}</small></span><span>${SC[n][6]}</span>${m?`<span class="vnum">${scn.moves.indexOf(m)+1}</span>`:''}</button>`}).join('')}
+  ${gone.map(n=>`<div class="vstrip gh"><span class="no">${n}</span><span>${esc(SC[n][0])}</span><span></span></div>`).join('')}
+  <div class="vdl${over?' over':''}"><span>${hm(A.day[d-1])}</span><span>${A.day[d-1]?span(A,d-1).map(ck).join(' – '):''}</span></div></div>`}).join('')}</div>`};
+const BUD=[['pr2','Camera Department · Rentals','Lens add-on, vintage primes','Flex',1000,'Days 2 and 4 only'],['haze','Electric Department · Equipment Rentals','Haze machine, Day 4','Gives first',45,'Drop'],['bg4','Cast · Extras','Meals, six farm stand customers','Gives first',180,'Four, not six'],['pick','Transportation Department · Personnel Vehicles','Pickup run to Bowery','Flex',40,'One trip with the camera package'],['','Location Department · Site Rentals','Orchard site fee','Protect',400,'']];
+const budHTML=()=>{const scn=S(),ms=V.open?scn.moves.filter(m=>m.on):[],A=calc([...doneMoves(),...ms],Object.assign({},doneAdj(),scn.adj)),over=A.est-CAP;
+ const now=k=>k==='pr2'?A.prime.length*A.rate:k==='bg4'?180+A.money.filter(x=>x.m.t==='bg4').reduce((a,x)=>a+x.a,0):k==='haze'||k==='pick'?(A.money.some(x=>x.m.t===k)?BUD.find(b=>b[0]===k)[4]+A.money.find(x=>x.m.t===k).a:BUD.find(b=>b[0]===k)[4]):null;
+ return `<div class="ph"><h1>Budget</h1><span class="sub">Prelim v2</span></div><div class="vcapl${over>0?' over':''}"><span>Estimate ${usd(A.est)}</span><span>Cap ${usd(CAP)}</span><span>${over>0?usd(over)+' over':over===0?'At the cap':usd(-over)+' under'}</span></div>
+ <div class="vbw"><table class="vbt"><thead><tr><th>Account · Line</th><th class="r">Amount</th><th></th></tr></thead><tbody>${BUD.map(([k,dep,line,tier,amt,btn])=>{const m=k&&scn.moves.find(m=>m.t===k),dr=V.open&&m&&m.on,n=k?now(k):amt;
+  return `<tr class="${dr?'dr':''}"><td>${tmark(tier)} <span class="dep">${dep}</span> · ${line}</td><td class="r">${dr&&n!==amt?`<s>${usd(amt)}</s> <b>${usd(n)}</b>`:usd(amt)}</td><td class="r">${dr?`<span class="vnum">${scn.moves.indexOf(m)+1}</span>`:k&&V.open&&!m?`<button class="b" data-add="${k}">${btn}</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`};
+
+/* ---------- screens ---------- */
+const SVI='<svg viewBox="0 0 16 14" aria-hidden="true"><rect x=".75" y=".75" width="14.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="12" fill="currentColor"/></svg>';
+const topHTML=(crumb,on)=>`<div class="top"><span class="mk"><i></i>The Grove</span><span class="crumb">Sample · Orchard Hours<span>/</span>${crumb}</span><span class="r">${on==null?'':`<button class="vsvb${on?' on':''}" data-act="sv" aria-pressed="${on}">${SVI}Split view</button>`}<button class="phb" data-act="work"><span class="lbl">Producer Hat</span> <span class="ct">4</span></button></span></div>
+<div class="stg"><span>Development ✓</span><span class="on">● Pre-Production</span><span class="on">● Physical Production</span><span>Post-Production</span><span>Distribution</span></div>`;
+const NAV=[['Producer Hat'],['The Squeeze','#decide'],['Split View',''],["Producer's Brief",'https://claude.ai/artifact/Gp7MXpF5QSKKL1Z2kRR9oF'],['Decision Log','#log'],['Reports'],['The Squeeze Report','#print'],['Decision Brief','#dbrief']];
+const dockScreen=()=>`${topHTML(V.tool==='sch'?'Schedule':'Budget & Books',V.open)}
+<div class="vtl" role="tablist"><button class="${V.tool==='sch'?'on':''}" data-tool="sch">Schedule</button><button class="${V.tool==='bud'?'on':''}" data-tool="bud">Budget & Books</button></div>
+<div class="vspl${V.open?' op':''}${V.peek?' pk':''}"><div class="vtool">${V.open?`<button class="b bk vpk" data-act="peek">Split View <span class="vnum">${S().moves.filter(m=>m.on).length}</span> ›</button>`:''}${V.tool==='sch'?boardHTML():budHTML()}</div>
+${V.open?`<div class="vdock"><button class="vbk" data-act="peek">‹ ${V.tool==='sch'?'Schedule':'Budget & Books'}</button><div class="vdh"><h3>Split View</h3><button class="zlnk" data-act="work">Open in Producer Hat ›</button><button class="x" data-act="sv" aria-label="Close split view">✕</button></div><div class="vdb">${viewHTML(true)}</div></div>`:''}</div>`;
+const workScreen=()=>{const R=build(S()),t=V.tile&&!V.cmp&&V.lens==='fx'&&R.tiles.find(t=>t.a===V.tile),po=!!t;
+ return `${topHTML('Producer Hat',null)}<div class="zbody${po?' po':''}"><div class="side">${NAV.map(([n,h])=>h==null?`<h4>${n}</h4>`:`<a ${h?`href="${h}"${h.startsWith('http')?' target="_blank" rel="noopener"':''}`:''} class="${n==='Split View'?'on':''}">${n}</a>`).join('')}</div>
+ <div class="zmain"><div class="zsplit${po?' po':''}"><div class="zlist"><div class="ph"><h1>Split View</h1><span class="sub">Wed, Mar 10 · Day 1 in 2 days</span></div>
+ ${headHTML()}<div class="vwk"><div>${builderHTML(R)}</div><div>${viewHTML(false)}</div></div></div>
+ <div class="zpan">${po?`<div class="zph"><div style="flex:1"><button class="zbk" data-act="closetile">‹ Split View</button>${LN[t.a]?`<span class="ln L-${LN[t.a]}">${t.a}</span>`:''}<h2>${esc(LN[t.a]?t.cap:t.a+' · '+t.cap)}</h2></div><button class="x" data-act="closetile" aria-label="Close">✕</button></div><div class="zpb"><h5>What Changes</h5><div class="vrows" style="padding:0 0 8px">${t.rows.map(r=>`<div class="vr ${r.st}">${r.html.replace(/data-fk="/g,'data-fk="p-')}</div>`).join('')}</div>${detHTML(t)}</div>`:''}</div></div></div></div>`};
+const draw=()=>{const ae=document.activeElement,fk=ae&&root.contains(ae)&&ae.dataset.fk,ss=fk&&ae.selectionStart,raw=fk&&ae.tagName==='INPUT'&&ae.type!=='checkbox'?ae.value:null;
+ root.innerHTML=V.mode==='dock'?dockScreen():workScreen();
+ $$('[data-vmode]').forEach(b=>{b.classList.toggle('on',b.dataset.vmode===V.mode);b.setAttribute('aria-pressed',b.dataset.vmode===V.mode)});
+ if(fk){const el=root.querySelector(`[data-fk="${fk}"]`);if(el){if(raw!=null&&parseFloat(raw)===parseFloat(el.value))el.value=raw;el.focus({preventScroll:true});try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}};
+
+/* ---------- actions ---------- */
+const addMove=(scn,m)=>{scn.moves.push(m)};
+const clearScn=()=>{if(V.scn.length>1){V.scn.splice(V.cur,1);V.cur=Math.max(0,V.cur-1)}else V.scn=[newScn('Scenario A')];V.cmp=V.cmp&&V.scn.length>1;V.tile=null;V.form=null};
+const resetAll=()=>{V.scn=[newScn('Scenario A')];V.cur=0;V.cmp=false;V.tile=null;V.form=null;V.sel=null};
+const act={
+ sv(){V.open=!V.open;V.peek=false;V.sel=null;V.tile=null},
+ peek(){V.peek=!V.peek;V.sel=null},
+ work(){V.mode='work';V.tile=null},
+ addscn(){if(V.scn.length<3){V.scn.push(newScn('Scenario '+'ABC'[V.scn.length]));V.cur=V.scn.length-1;V.cmp=false;V.tile=null;V.form=null}},
+ cmp(){V.cmp=!V.cmp;V.tile=null;V.form=null},
+ fix(){if(!S().moves.some(m=>m.t==='pr1'))addMove(S(),mk({t:'pr1'}))},
+ closetile(){V.tile=null},
+ fplan(){V.form=V.form==='plan'?null:'plan';V.ftxt=S().name},
+ fdec(){V.form=V.form==='dec'?null:'dec';V.ftxt=S().name},
+ fclose(){V.form=null},
+ saveplan(){const s=S();V.plans.unshift({name:V.ftxt.trim()||s.name,moves:s.moves.filter(m=>m.on),adj:Object.assign({},s.adj),at:'Wed, Mar 10'});V.box.plans=true;clearScn()},
+ savedec(){const sc=V.scn.filter(s=>s.moves.some(m=>m.on)),all=sc.flatMap(s=>s.moves.filter(m=>m.on));let own={k:'you'};all.forEach(m=>{const o=owner(m);if(o.k==='joint'&&!V.view[m.u])own=o});
+  V.made={t:V.ftxt.trim()||S().name,opts:sc.map(s=>s.moves.filter(m=>m.on).map(title).join(' + ')),own};resetAll()},
+ hidemade(){V.made=null},
+ discard(){clearScn()},
+ apply(){const s=S(),R=build(s);if(applyHold(R))return;const prev=V.done;
+  V.done={name:s.name,moves:[...doneMoves(),...s.moves.filter(m=>m.on)],adj:Object.assign({},doneAdj(),s.adj),mine:s.moves.filter(m=>m.on),prev,write:R.write,resend:R.resend,sent:{}};clearScn()},
+ undo(){const d=V.done;if(!d||Object.keys(d.sent).length)return;const back=newScn(d.name);back.moves=d.mine;back.adj=Object.assign({},d.adj);V.done=d.prev||null;if(V.scn.length===1&&!S().moves.length)V.scn=[back];else if(V.scn.length<3){V.scn.push(back);V.cur=V.scn.length-1}else V.scn[V.cur]=back},
+ hidedone(){if(V.done)V.done.hide=true}};
+root.addEventListener('click',e=>{const t=e.target.closest('button,[data-act]');if(!t||!root.contains(t)||t.disabled)return;const d=t.dataset;
+ if(d.act&&act[d.act])act[d.act]();
+ else if(d.tool){V.tool=d.tool;V.sel=null;if(V.open&&matchMedia('(max-width:700px)').matches)V.peek=true}
+ else if(d.strip){if(!V.open)return;V.sel=V.sel===+d.strip?null:+d.strip}
+ else if(d.moveto){const s=S(),ex=s.moves.find(m=>m.t==='mv'&&m.sc===V.sel),to=+d.moveto,B=calc(doneMoves(),doneAdj());
+  if(ex){if(B.scd[V.sel]===to)s.moves.splice(s.moves.indexOf(ex),1);else{ex.to=to;ex.on=true}}else addMove(s,mk({t:'mv',sc:V.sel,to}));V.sel=null}
+ else if(d.add){if(!has(S(),d.add))addMove(S(),fromKey(d.add))}
+ else if(d.imp){const s=S();(d.imp==='board'?[['mv:8:4','Board v5']]:[['pr2','Cap Solver'],['pick','Cap Solver']]).forEach(([k,src])=>{if(!has(s,k))addMove(s,fromKey(k,src))});if(/^Scenario [ABC]$/.test(s.name))s.name=d.imp==='board'?'Barn on Day 4':'Primes Two Days'}
+ else if(d.del){const s=S();s.moves=s.moves.filter(m=>m.u!==d.del);Object.keys(s.adj).forEach(k=>{if(k.startsWith(d.del+'.'))delete s.adj[k]})}
+ else if(d.rst){delete S().adj[d.rst]}
+ else if(d.scn){V.cur=+d.scn;V.cmp=false;V.tile=null;V.form=null}
+ else if(d.lens){V.lens=d.lens;V.cmp=false;V.tile=null}
+ else if(d.tile){V.tile=V.tile===d.tile?null:d.tile}
+ else if(d.box){V.box[d.box]=!V.box[d.box]}
+ else if(d.ask){S().moves.forEach(m=>{const o=owner(m);if(m.on&&o.k==='joint'&&o.p===d.ask&&!V.view[m.u])V.asked[m.u]='Wed 2:31 PM'})}
+ else if(d.use!=null){const o=solve()[+d.use];if(!o)return;let s=S();if(s.moves.length&&V.scn.length<3){s=newScn('Scenario '+'ABC'[V.scn.length]);V.scn.push(s);V.cur=V.scn.length-1}else{s.moves=[];s.adj={}}o.s.forEach(m=>addMove(s,mk({t:m.t,sc:m.sc,to:m.to,src:'the goal'})));V.tile=null}
+ else if(d.plan!=null){const p=V.plans[+d.plan];let s=S();if(s.moves.length&&V.scn.length<3){s=newScn(p.name);V.scn.push(s);V.cur=V.scn.length-1}else{s.name=p.name;s.moves=[];s.adj={}}p.moves.forEach(m=>addMove(s,mk({t:m.t,sc:m.sc,to:m.to,src:'a saved plan'})));V.tile=null;V.cmp=false}
+ else if(d.delplan!=null){V.plans.splice(+d.delplan,1)}
+ else if(d.sent!=null){V.done.sent[d.sent]=true}
+ else return;
+ draw()});
+root.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.adj!=null){const v=parseFloat(t.value);if(t.value.trim()===''||isNaN(v)||v<0)return;S().adj[d.adj]=v;draw()}
+ else if(d.name!=null){S().name=t.value;$$('[data-scn]',root).forEach((b,i)=>{if(i===V.cur)b.firstChild.textContent=t.value+' '})}
+ else if(d.ftxt!=null){V.ftxt=t.value}
+ else if(d.goal&&t.tagName==='INPUT'){const v=parseFloat(t.value);if(isNaN(v)||v<=0)return;V.goal[d.goal]=v;draw()}});
+root.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.tog){const m=S().moves.find(m=>m.u===d.tog);if(m)m.on=t.checked}
+ else if(d.view){V.view[d.view]=t.value;if(!t.value)delete V.view[d.view]}
+ else if(d.base!=null){V.base=t.value}
+ else if(d.goal&&t.tagName==='SELECT'){V.goal[d.goal]=d.goal==='k'?t.value:+t.value}
+ else if(d.adj!=null){if(t.value.trim()===''||isNaN(parseFloat(t.value)))delete S().adj[d.adj]}
+ else if(d.goal){}
+ else return;draw()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(location.hash||'')==='#split'&&V.tile){V.tile=null;draw()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vmode]');if(!b)return;V.mode=b.dataset.vmode;if(V.mode==='dock')V.open=true;V.tile=null;V.sel=null;draw()});
+window.ZSV={V,draw,build,calc,solve};
+draw();
 })();
 </script>
 
