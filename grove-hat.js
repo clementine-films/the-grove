@@ -348,7 +348,10 @@
   // ---------- Elements tab
   function visible(o){const u=ui();const q=T(u.q).toLowerCase();return o.el.filter(x=>(!q||x.n.toLowerCase().includes(q))&&(!u.ess||essN(x)>0)&&(!u.gaps||gap(x))&&(!u.und||!x.tier))}
   function lockStrip(o,ed){const L=[['script','Script lock'],['loc','Location lock'],['sched','Schedule lock']];
-    return `<div class="hb-lks">${L.map(([k,n])=>{const v=(o.locks||{})[k]||'';const past=v&&v<=today();return `<div><b>${n}</b>${v?(past?`<span class="hb-done">✓ ${e(dS(v))}</span>`:`<span class="hb-fut">${e(dS(v))} · checks again</span>`):''}${ed?`<input type="date" aria-label="${n} date" value="${e(v)}" onchange="GroveHat.lock('${k}',this.value)">`:''}</div>`}).join('')}</div>`}
+    // fill by state: locked = black · within 7 days = amber · later or no date = white
+    const days=v=>{const d=D0(v),t=D0(today());return d&&t?Math.round((d-t)/864e5):null};
+    return `<div class="hb-lks">${L.map(([k,n])=>{const v=(o.locks||{})[k]||'';const past=v&&v<=today();const dd=v?days(v):null;const soon=v&&!past&&dd!=null&&dd<=7;
+      return `<div class="${past?'lk-done':soon?'lk-soon':''}"><b>${n}</b>${v?(past?`<span class="hb-done">✓ ${e(dS(v))}</span>`:soon?`<span class="hb-done">${e(dS(v))} · ${dd===1?'tomorrow':`in ${dd} days`}</span>`:`<span class="hb-fut">${e(dS(v))} · checks again</span>`):''}${ed?`<input type="date" aria-label="${n} date" value="${e(v)}" onchange="GroveHat.lock('${k}',this.value)">`:''}</div>`}).join('')}</div>`}
   function elementsHTML(o,ed){const u=ui();const V=visible(o);const used=[...new Set(o.el.flatMap(x=>[x.home,...touches(o,x).map(t=>t[0])]))].sort((p,q)=>dOrd(p)-dOrd(q));
     const TR=ed?tray(o):[];const tk=Object.keys(u.tick||{}).filter(k=>u.tick[k]&&TR.some(t=>t.key===k));
     let h=lockStrip(o,ed)+`<div class="hb-flt"><select aria-label="Department" onchange="GroveHat.flt('dept',this.value)"><option value="">All departments</option>${used.map(d=>`<option ${u.dept===d?'selected':''}>${e(d)}</option>`).join('')}</select>
@@ -368,7 +371,7 @@
         if(also.length)inner+=`<div class="hb-also">Also touches ${e(u.dept)}</div>`+sortR(also).map(x=>rowHTML(o,x)).join('');
         if(!R.length&&!also.length)inner=`<div class="hb-none">Nothing here${u.dept||u.q||u.ess||u.gaps||u.und?' with these filters':''}.</div>`}
       const n=rows.length+also.length;
-      h+=`<div class="hb-grp ${open?'op':''}" data-g="${e(t)}"><button type="button" class="hb-gh" onclick="GroveHat.grp(${a(t)})">${kd(t)}<span class="hb-gn">${label}</span><span class="hb-gm">${e(mean)}</span><span class="hb-ct">${n}${n!==all?' of '+all:''}</span></button>${inner}</div>`}
+      h+=`<div class="hb-grp g-${tcls(t)} ${open?'op':''}" data-g="${e(t)}"><button type="button" class="hb-gh" onclick="GroveHat.grp(${a(t)})">${kd(t)}<span class="hb-gn">${label}</span><span class="hb-gm">${e(mean)}</span><span class="hb-ct">${n}${n!==all?' of '+all:''}</span></button>${inner}</div>`}
     return h}
   function rowHTML(o,x,inSub){const u=ui();const im=impOf(o,x);const sg=x.imp==null&&im!=null;const pb=gap(x)?'<span class="hb-nopb">No Plan B</span>':x.pb.k==='none'?'<span class="hb-pbok">No Plan B · accepted</span>':x.pb.k?'<span class="hb-pbok">Plan B ✓</span>':'<span></span>';
     return `<button type="button" class="hb-erow ${u.open===x.id?'op':''}" data-el="${e(x.id)}" onclick="GroveHat.open(${a(x.id)})"><span class="hb-nm">${e(x.n)}</span><span class="hb-mk2">${pips(im,'',sg,im?`${im} · ${IM[im][0]}. ${IM[im][1]}`:'')}<span>${inSub?'':dtag(x.home)}</span><span>${essN(x)?`<span class="hb-essn">${essN(x)} Essential</span>`:''}</span>${pb}</span></button>`}
@@ -534,6 +537,12 @@
   .hb-tact{display:flex;gap:8px;margin-top:10px}
   .hb-grp{border:1.5px solid #111;margin-bottom:12px;background:#fff}.hb-gh{width:100%;border:0;background:#fff;padding:9px 12px;display:flex;gap:10px;align-items:center;text-align:left;color:#111;cursor:pointer}
   .hb-gn{font:600 21px 'EB Garamond',Garamond,serif}.hb-gm{font-weight:700;font-size:12px}.hb-ct{margin-left:auto;font-weight:900;border:1.5px solid #111;border-radius:10px;padding:0 8px;font-size:11.5px}.hb-grp.op .hb-gh{border-bottom:1.5px solid #111}
+  .lk-done{background:#111;color:#fff}.lk-done input{color-scheme:dark;background:#111!important;color:#fff!important;border-color:#fff!important}.lk-soon{background:${AMBT};color:${AMBK};box-shadow:inset 0 0 0 2px ${AMB}}
+  .hb-grp.g-fx{border-color:#111}.g-fx .hb-gh{background:#111;color:#fff}.g-pr{border-color:${OR}!important}.g-pr .hb-gh{background:${OR};color:#fff}.hb-grp.g-pr.op .hb-gh{border-bottom-color:${OR}}
+  .g-fx .hb-gh .hb-k,.g-pr .hb-gh .hb-k{background:#fff}.g-fx .hb-ct,.g-pr .hb-ct{border-color:#fff}
+  .hb-grp.g-fl{border:3px solid ${OR}}.hb-grp.g-fl.op .hb-gh{border-bottom:1.5px solid ${OR}}.hb-grp.g-gf{border:2px dotted ${OR}}.hb-grp.g-gf.op .hb-gh{border-bottom:2px dotted ${OR}}
+  .hb-grp.g-ud{border-left:8px solid transparent;background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(45deg,#111 0 2px,#fff 2px 6px) border-box}
+  .g-fx .hb-erow{border-left:6px solid #111;padding-left:8px}.g-pr .hb-erow{border-left:6px solid ${OR};padding-left:8px}.g-fl .hb-erow{border-left:6px double ${OR};padding-left:8px}.g-gf .hb-erow{border-left:4px dotted ${OR};padding-left:10px}
   .hb-subl{display:flex;gap:8px;align-items:center;font-weight:700;font-size:11.5px;padding:7px 12px;border-top:1.5px solid #111}.hb-grp .hb-subl:nth-child(2){border-top:0}
   .hb-depb{display:inline-block;background:#111;color:#fff;font-weight:900;font-size:10.5px;padding:0 6px;line-height:18px;letter-spacing:.06em}
   .hb-erow{display:grid;grid-template-columns:minmax(0,1fr) 78px 150px 92px 128px 14px;gap:10px;align-items:center;padding:7px 12px;border:0;border-top:1px solid ${LN};cursor:pointer;background:#fff;width:100%;text-align:left;color:#111;font:13px Lato,sans-serif}
