@@ -225,8 +225,9 @@
     H.comments={
       listenDoc(id,cb){const q=PROD(pid).collection('com').where('doc','==',id);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
       listen(ar,cb){const q=PROD(pid).collection('com').where('ar','==',ar);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
-      add(ar,on,text,parent,men,doc){if(!doc&&!H.canTalk(ar))return null;const ref=PROD(pid).collection('com').doc();
-        ref.set({ar,doc:doc||'',on:on||'',text:String(text).slice(0,4000),by:uid,who:nameOf(uid),role:(H.member()||{}).r||'',at:ts(),res:false,parent:parent||'',men:(men||[]).slice(0,50)}).catch(e=>console.warn('comment',e));return ref.id},
+      add(ar,on,text,parent,men,doc,extra){if(!doc&&!H.canTalk(ar))return null;const ref=PROD(pid).collection('com').doc();
+        // extra.resp: a Decision Brief answer (Producer Hat), kept as data beside its text
+        ref.set(Object.assign({ar,doc:doc||'',on:on||'',text:String(text).slice(0,4000),by:uid,who:nameOf(uid),role:(H.member()||{}).r||'',at:ts(),res:false,parent:parent||'',men:(men||[]).slice(0,50)},extra&&extra.resp?{resp:extra.resp}:{})).catch(e=>console.warn('comment',e));return ref.id},
       edit(id,text,men){return PROD(pid).collection('com').doc(id).update({text:String(text).slice(0,4000),men:(men||[]).slice(0,50),edited:ts()})},
       resolve(id,v){return PROD(pid).collection('com').doc(id).update({res:!!v,resBy:uid,resAt:ts()})},
       // a comment whose replies belong to others stays as "deleted" so the thread still reads

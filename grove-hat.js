@@ -1,5 +1,6 @@
 /* The Grove · Producer Hat. Part 2, The Squeeze (Decide · Status · Decision Log + the catch engine, Dec 14), is further down:
    search "PART 2 · THE SQUEEZE" (spec: design/producer-hat/part2/SPEC.md).
+   Part 3, the decision pages (full page, Shared View, Send, Decision Brief, The Squeeze Report, Dec 14): search "PART 3 · DECISION PAGES".
    Part 1: the Producer's Brief (rebuilt Dec 14 to the agreed mock, design/producer-brief/mock.html).
    Two tabs, Scenes first. A row opens a side panel on the right (under 900 px the panel takes the screen).
      Scenes     one row per scene: weight 1–5 (Essential · Major · Supporting · Minor · Optional, meaning on hover), why it
@@ -1510,7 +1511,7 @@
     if(t==='ref'){const cells=d.cell?[cellId(C,d.cell[0],d.cell[1])]:[];b=`<div class="zfd"><h4>Elements it touches</h4>${d.els.length?d.els.map(id=>{const x2=elOf(C.o,id);const im=impOf(C.o,x2);return `<div class="zrel"><span class="nm">${e(x2.n)}</span><button type="button" class="zb" data-a="ref" data-id="${e(id)}">Reference ›</button><span class="zsb">${tmark(x2.tier)}${im?`<span>${impN(im)}</span>`:''}<span class="zdep">${e(x2.home)}</span>${x2.cw?`<span class="zcw">${x2.their?e(first(x2.cw))+' decides':'Check with '+e(first(x2.cw))}</span>`:''}${essN(x2)?`<span class="zess">${plural(essN(x2),'Essential')}</span>`:''}${gap(x2)?'<span class="zgap">No Plan B</span>':''}</span></div>`}).join(''):'<p>None.</p>'}</div>
       ${(d.prot.sc||[]).length?`<div class="zfd"><h4>Scenes</h4>${d.prot.sc.map(n=>{const ml=((C.o.sw[n]||{}).land||[]).filter(Boolean);return `<div class="zrel"><span class="nm">Sc ${e(n)} · ${e(scSet2(n))}</span><span>${zpips(scW(C.o,n))} ${WTN[scW(C.o,n)]||''}</span>${ml.length?`<span class="zsb">Must land: ${ml.map(l=>'“'+e(l)+'”').join(' · ')}</span>`:''}</div>`}).join('')}</div>`:''}
       ${cells.filter(Boolean).length?`<div class="zfd"><h4>In Status</h4>${cells.filter(Boolean).map(c=>`<div class="zrel"><span class="nm">${e(cellTitle(C,c))}</span><button type="button" class="zlnk" data-a="cell" data-id="${e(c)}">Open ›</button></div>`).join('')}</div>`:''}`}
-    return head(s,e(d.t),`<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">${tk(d.k)}${d.rule?`<span class="zcw">${e(d.rule)}</span>`:''}</div>`)+`<div class="zptabs">${tabs.map(([k,n,c])=>`<button type="button" class="${t===k?'on':''}" data-a="pt" data-k="${k}">${n}${c||''}</button>`).join('')}</div><div class="zpb">${b}</div>`}
+    return head(s,e(d.t),`<button type="button" class="zb zf-fpb" data-a="fp" data-id="${e(d.id)}">Open Full Page ›</button><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">${tk(d.k)}${d.rule?`<span class="zcw">${e(d.rule)}</span>`:''}</div>`)+`<div class="zptabs">${tabs.map(([k,n,c])=>`<button type="button" class="${t===k?'on':''}" data-a="pt" data-k="${k}">${n}${c||''}</button>`).join('')}</div><div class="zpb">${b}</div>`}
   // an element's Reference, read only, inside the panel
   function elRefPanel(C,s,x){const u=sq();const st=status(x);const scs=(x.srv.sc||[]).filter(sc=>SCN()[sc]).sort((a2,b2)=>scW(C.o,b2)-scW(C.o,a2));const sc=scs[0];const w=keyWord(x);const who=x.ck?T(((typeof CAST!=='undefined'&&CAST[x.ck])||{}).ch).toUpperCase():'';let scr='';const im=impOf(C.o,x);
     if(sc){const B=blocks(scriptOf(sc));const hit=b=>who?(b.k==='c'&&b.who===who)||new RegExp('\\b'+roleName(x.ck)+'\\b','i').test(b.t):w.length>3&&new RegExp('\\b'+w+'s?\\b','i').test(b.t);const ww=x.ck?roleName(x.ck):w;const hl=t=>{let z=e(t);if(ww&&ww.length>3)z=z.replace(new RegExp('\\b('+ww.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(x.ck?'':'s?')+')\\b','gi'),'<mark>$1</mark>');return z};
@@ -1603,10 +1604,11 @@
 
   // ---------- the page
   function dayLine(C){const F=C.F;const now=dLong(C.now);if(!F.first)return now;const n=Math.round((D0(F.first)-D0(F.td))/864e5);if(n>0)return `${now} · Day 1 in ${plural(n,'day')}`;const d=F.dk.find(k=>F.dIso(k)===F.td);if(d)return `${now} · ${dayName(d)}`;if(F.last&&F.td>F.last)return `${now} · Wrapped`;return now}
-  function squeezeHTML(){const C=sqRun(true);const u=sq();const scr=u.tab==='s'?'s':'d';const ed=canEdit();const st=u.p[scr]&&u.p[scr].length;const pan=st?panelHTML(C,scr):'';const po=!!(u.p[scr]&&u.p[scr].length);
+  function squeezeHTML(){{const fp=fpOf();if(fp){const C=sqRun(true);if(fp.v==='resp')return `<div class="sqz zf">${rcvPage(C,fp.id)}</div>`;const d=sqD(fp.id);if(d){const u=sq();const po=!!(u.p.d&&u.p.d.length);return `<div class="sqz zf"><div class="zsplit ${po?'po':''}" data-zs="d"><div class="zlist">${fp.v==='shared'&&d.own.k!=='you'?svPage(C,d):fpPage(C,d)}</div>${po?`<aside class="zpan" aria-label="Details">${panelHTML(C,'d')}</aside>`:''}</div></div>`}sq().fp=null}}
+    const C=sqRun(true);const u=sq();const scr=u.tab==='s'?'s':'d';const ed=canEdit();const st=u.p[scr]&&u.p[scr].length;const pan=st?panelHTML(C,scr):'';const po=!!(u.p[scr]&&u.p[scr].length);
     return `<div class="sqz"><div class="zsplit ${po?'po':''}" data-zs="${scr}"><div class="zlist">
-      <div class="zhd"><h1>${fan('sqi')}<em>The Squeeze</em></h1><span class="zsub">${e(dayLine(C))}</span><span class="zsp">${scr==='d'&&ed?`<button type="button" class="zb" data-a="add">+ Add a decision</button>`:''}</span></div>
-      ${scr==='d'?rsvHTML(C):''}
+      <div class="zhd"><h1>${fan('sqi')}<em>The Squeeze</em></h1><span class="zsub">${e(dayLine(C))}</span><span class="zsp">${scr==='d'&&ed?`<button type="button" class="zb" data-a="add">+ Add a decision</button>`:''}<button type="button" class="zb" data-a="prsq">Print</button></span></div>
+      ${inboxBox()}${scr==='d'?rsvHTML(C):''}
       <div class="ztabs"><button type="button" class="${scr==='d'?'on':''}" data-a="tab" data-k="d">Decide</button><button type="button" class="${scr==='s'?'on':''}" data-a="tab" data-k="s">Status</button></div>
       ${scr==="d"?sqDecideHTML(C,ed):statusHTML(C,ed)}
       </div>${po?`<aside class="zpan" aria-label="Details">${pan}</aside>`:''}</div></div>`}
@@ -1673,7 +1675,33 @@
     file(el){GroveHat.fileOpen(el.dataset.id)},
     gm(el){const u=sq();if(u.p.s&&u.p.s[0]&&u.p.s[0].k==='cell')u.p.s=null;smut(z=>{z.gm=el.dataset.k==='ms'?'ms':'days'})},
     lf(el){sq().lf=el.dataset.k;render()},
-    lrow(el){const u=sq();u.lop[el.dataset.id]=u.lop[el.dataset.id]?0:1;render()}};
+    lrow(el){const u=sq();u.lop[el.dataset.id]=u.lop[el.dataset.id]?0:1;render()},
+    // part 3
+    fp(el){const u=sq();const s=scrKey();u.fp={id:el.dataset.id,v:'page',from:s==='l'?'l':'d'};u.p[s]=null;u.p.d=null;u.psz=null;page='The Squeeze';render();setTimeout(()=>{main.scrollTop=0},0)},
+    fpback(){const u=sq();const f=u.fp&&u.fp.from;u.fp=null;u.again=0;u.sndo=null;if(f==='l')page='Decision Log';render();setTimeout(()=>{main.scrollTop=0},0)},
+    fpv(el){const u=sq();if(!u.fp)return;u.fp.v=el.dataset.v==='shared'?'shared':'page';u.sndo=null;render();setTimeout(()=>{main.scrollTop=0},0)},
+    golog(){const u=sq();u.fp=null;page='Decision Log';render()},
+    godb(el){const u=sq();u.dbid=el.dataset.id;u.fp=null;page='Decision Brief';render();setTimeout(()=>{main.scrollTop=0},0)},
+    dbopen(el){const u=sq();u.fp={id:el.dataset.id,v:'page',from:'d'};u.p.d=null;page='The Squeeze';render();setTimeout(()=>{main.scrollTop=0},0)},
+    svl(el){const id=el.dataset.id,v=el.dataset.l;const d=sqD(id);if(!d||d.dec)return;const u=sq();if(d.creative||d.own.k==='their')u.sel[id]=v;const cur=srec().pos[id]||{};if(cur.v===v&&cur.ent!==false){render();return}smut(z=>{z.pos[id]=Object.assign({v:'',n:'',ent:true},z.pos[id],{v,at:Date.now(),ent:true})})},
+    sndo(el){const u=sq();const k=el.dataset.id+':'+el.dataset.c;u.sndo=u.sndo===k?null:k;render();if(u.sndo)setTimeout(()=>{const i=main.querySelector('.zf-sndp input');if(i)i.focus()},0)},
+    sndx(){sq().sndo=null;render()},
+    sndgo(el){const C=sqRun(true);const d=sqD(el.dataset.id);const h=H();if(!d||!h||d.dec||!canEdit())return;const m=memberFor(d.own.p);if(!canAnswer(m))return;
+      const note=T(dft('sndn',d.id,`Need your call on this ${d.by!=null?'by '+byS(d):'soon'}.`));const B=briefData(C,d);
+      h.put('phsend~'+d.id,{t:'phsend',ar:'hat',w:['hat'],d:{did:d.id,to:m.n||d.own.p,uid:m.uid,note,by:meN(),at:Date.now(),B}});delete SQT.tx['sndn:'+d.id];sq().sndo=null;
+      smut(z=>{logPush(z,C,d,`Sent to ${m.n||d.own.p}`,note,{})})},
+    team(){if(window.GroveTeam)GroveTeam.members()},
+    prsq(){printSq()},
+    repm(el){sq().repFull=el.dataset.k==='1'?1:0;render()},
+    dbv(el){sq().dbv=el.dataset.k==='link'?'link':'print';render()},
+    dbprint(el){if(window.GrovePrint)GrovePrint.print(dbSrc(el.dataset.id))},
+    rcv(el){const u=sq();u.fp={id:el.dataset.id,v:'resp',from:'d'};u.again=0;page='The Squeeze';render();setTimeout(()=>{main.scrollTop=0},0)},
+    rspagain(){sq().again=1;render()},
+    rspgo(el){const id=el.dataset.id;const S=inbox().find(z=>z.did===id);const h=H();if(!S||!h||!h.comments)return;const pk=dft('rspk',id,'');if(!pk)return;const o=S.B.opts.find(x=>x.L===pk);
+      const r={did:id,k:o?o.k:'',L:pk,t:o?o.t:'',own:T(dft('rspo',id,'')),cost:T(dft('rspc',id,'')),note:T(dft('rspn',id,'')),at:Date.now(),by:meN()};
+      const cid=h.comments.add('hat','dec:'+id,`${pk==='x'?'Something else'+(r.own?': '+r.own:''):pk+' · '+r.t}${r.cost?' · '+r.cost:''}`,'',[],'',{resp:r});
+      if(!cid){toast('Your answer couldn’t be sent: it needs Producer Hat set to Comment');return}
+      RL.L=RL.L.concat([{id:cid,resp:r}]);['rspk','rspo','rspc','rspn'].forEach(k=>delete SQT.tx[k+':'+id]);sq().again=0;render()}};
   const SQC_={ // change events
     qf(el){const id=el.dataset.id;SQT.qj[id]=1;smut(z=>{z.qf[id]=Object.assign({},z.qf[id],{d:el.checked?Date.now():0})})},
     qfsel(el){if(!el.value)return;const id=el.dataset.id;const v=el.value;smut(z=>{z.qf[id]=Object.assign({},z.qf[id],{o:v})})},
@@ -1694,14 +1722,23 @@
     adl(el){adState().l=[...main.querySelectorAll('#zaddf .lnp input:checked')].map(x=>x.value)},
     rkch(el){const id=el.dataset.id,v=el.value;if(!safe(()=>GroveBB.canEdit()&&GroveBB.BB().kv===2,false))return;GroveBB.mutBB(b=>{b.risks=(b.risks||[]).slice();let r=b.risks.find(z=>z.id===id);if(!r&&id==='auto-rain'){r={id:'k'+GroveBB.nid(),name:'Rain day · exteriors',acct:'SD',ch:'MED',auto:'rain'};b.risks.unshift(r)}if(!r)return false;r.ch=v},1);soon()},
     rk(el){const id=el.dataset.id,f=el.dataset.f;let v=el.value;if(f!=='m'){const n=safe(()=>GroveBB.num(v),null);v=T(v)===''?'':(n==null?null:n);if(v===null)return render()}smut(z=>{z.rk[id]=Object.assign({},z.rk[id],{[f]:v})})},
-    gmd(el){const n=parseInt(el.value,10);if(!(n>=0))return render();smut(z=>{z.gmDays=n;z.gm=''})}};
+    gmd(el){const n=parseInt(el.value,10);if(!(n>=0))return render();smut(z=>{z.gmDays=n;z.gm=''})},
+    dbsel(el){sq().dbid=el.value;render()},
+    dbrc(el){const id=el.dataset.id,v=el.value;smut(z=>{z.br=Object.assign({},z.br);z.br[id]=Object.assign({},z.br[id],{rc:v==='x'?'x':v})})},
+    dbown(el){const id=el.dataset.id,v=el.value;delete SQT.tx['dbown:'+id];smut(z=>{z.br=Object.assign({},z.br);z.br[id]=Object.assign({},z.br[id],{own:v})},1)},
+    dbwhy(el){const id=el.dataset.id,v=el.value;delete SQT.tx['dbwhy:'+id];smut(z=>{z.br=Object.assign({},z.br);z.br[id]=Object.assign({},z.br[id],{why:v})},1)},
+    rspk(el){SQT.tx['rspk:'+el.dataset.id]=el.value;render()}};
   const SQI={ // typed: kept as it's typed, drawn only where something depends on it
     adt(el){adState().t=el.value;const b=main.querySelector('[data-a="adgo"]');if(b)b.disabled=!(T(el.value)&&adState().o.some(v=>T(v)))},
     ado(el){const A=adState();A.o[+el.dataset.i]=el.value;const b=main.querySelector('[data-a="adgo"]');if(b)b.disabled=!(T(A.t)&&A.o.some(v=>T(v)))},
     snzr(el){const id=el.dataset.id;(SQT.snz[id]=SQT.snz[id]||{}).r=el.value;const st=SQT.snz[id];const f=el.closest('.zsnz');const b=f&&f.querySelector('[data-a="snzgo"]');if(b)b.disabled=!(st.w!=null&&T(st.r))},
     cix(el){const key=el.dataset.key;(SQT.cir[key]=SQT.cir[key]||{}).x=el.value;const st=SQT.cir[key];const r=el.closest('.zcir');const b=r&&r.querySelector('[data-a="ciadd"]');if(b)b.disabled=!(T(st.x)||['sc','who','loc','day'].some(k=>st[k]))},
     posn(el){SQT.tx['posn:'+el.dataset.id]=el.value},
-    rsn(el){SQT.tx['rsn:'+el.dataset.id]=el.value;const C=sqRun();const d=sqD(el.dataset.id);const b=main.querySelector('.zpan [data-a="go"]');if(!d||!b)return;const x=optOf(d,selOf(d));const ok=T(el.value)&&covT(C,d)>=needCov(d)&&(!x.askWho||askDone(C,d,x));b.disabled=!ok;b.textContent=ok?`Decide ${selOf(d)} · ${x.t}`:!T(el.value)?(ovNeed(x).length?'Give your reason to override':'Give a reason to override'):x.askWho&&!askDone(C,d,x)?`Ask ${first(x.askWho)} first`:b.textContent},
+    rsn(el){SQT.tx['rsn:'+el.dataset.id]=el.value;const C=sqRun();const d=sqD(el.dataset.id);const b=main.querySelector(`[data-a="go"][data-id="${CSS.escape(el.dataset.id)}"]`);if(!d||!b)return;const x=optOf(d,selOf(d));const ok=T(el.value)&&covT(C,d)>=needCov(d)&&(!x.askWho||askDone(C,d,x));b.disabled=!ok;b.textContent=ok?`Decide ${selOf(d)} · ${x.t}`:!T(el.value)?(ovNeed(x).length?'Give your reason to override':'Give a reason to override'):x.askWho&&!askDone(C,d,x)?`Ask ${first(x.askWho)} first`:b.textContent},
+    sndn(el){SQT.tx['sndn:'+el.dataset.id]=el.value},
+    dbown(el){SQT.tx['dbown:'+el.dataset.id]=el.value;const b=main.querySelector('#zfDbPage .zp-rec b');if(b)b.textContent=T(el.value)||'Something else'},
+    dbwhy(el){SQT.tx['dbwhy:'+el.dataset.id]=el.value;const pg=main.querySelector('#zfDbPage .zp-rec');if(!pg)return;let p=pg.querySelector('p');if(!p){p=document.createElement('p');pg.insertBefore(p,pg.querySelector('span'))}p.textContent=el.value},
+    rspo(el){SQT.tx['rspo:'+el.dataset.id]=el.value},rspc(el){SQT.tx['rspc:'+el.dataset.id]=el.value},rspn(el){SQT.tx['rspn:'+el.dataset.id]=el.value},
     lq(el){sq().lq=el.value;clearTimeout(SQI._t);SQI._t=setTimeout(()=>{if(ON()&&page==='Decision Log')render()},180)}};
   function sqListen(){if(sqListen.on||typeof main==='undefined'||!main)return;sqListen.on=1;
     main.addEventListener('click',ev=>{if(!ON()||!main.querySelector('.sqz'))return;const el=ev.target.closest('[data-a]');if(!el||!main.contains(el))return;const a=el.dataset.a;if(!SQA[a])return;
@@ -1721,7 +1758,369 @@
   function sqNav(){if(SQPREV==null){const u=ui();SQPREV=+u.sqLast||0}const C=sqRun();const n=SQPREV?sqOpen(C).filter(d=>d.seen>SQPREV).length:0;return {n}}
   function sqNavPaint(){const side=document.querySelector('.wrap .side');if(!side||!ON())return;side.querySelectorAll('button.nav').forEach(b=>{if(b.dataset.p!=='The Squeeze'||b.querySelector('.sqn'))return;const nv=sqNav();b.classList.add('sqnav');b.innerHTML=`<i class="sqn">${fan('sqs')}The Squeeze</i>${nv.n?`<span class="cnt">${nv.n} new</span>`:''}`})}
 
-  const PAGES={'The Squeeze':squeezeHTML,'Producer’s Brief':briefHTML,"Producer's Brief":briefHTML,'Decision Log':logHTML};
+
+  // =====================================================================================================================
+  // PART 3 · DECISION PAGES (Dec 14). Mock screens 2, 3, 5, 6, 10, 11 (design/producer-hat/mock.html), agreed Dec 13 7:16 PM;
+  // her answers Dec 14 7:04 PM: the person a decision is sent to signs in to The Grove (no sign-in-free link) · "Open Full
+  // Page ›" at the top of the side panel · day bars only on a day over 12 hours and too many shoot days · phone built directly.
+  //   Full page    option grid (one column per option, one row per lane, "What has to be true" last; a header previews it) ·
+  //                Hard stops as cards (the NYU level strip, or day bars) · "If nothing is decided" above the options · Cover
+  //                money panel with its meter · Recommended in black · Decide, then Reopen. Once decided the page rebuilds
+  //                around the option PICKED (its money only, hidden at $0; the pick highlighted; their pick stays as theirs).
+  //   Shared view  their side outlined with their name, hers solid black, option letters in the middle, "Entered by …" with
+  //                the date, a reason when she overrides a creative call; a response sent from the Brief lands here.
+  //   Send         record phsend~<decision id> {did,to,uid,note,by,at,B (the Decision Brief, plain data, no HTML)} in area hat.
+  //                The person opens it signed in, with Producer Hat set to Comment (an existing level) and answers; the
+  //                answer is a comment in area hat carrying resp {did,k,L,t,own,cost,note,at,by}. It becomes their
+  //                position on her side (phs.pos, ent false; phs.rsp {did: at} so it's applied once).
+  //   Brief        Reports › Decision Brief: the problem · if nothing is decided · the options · trade-offs (with the money)
+  //                · her recommendation (an option or "Something else", with her reason: phs.br {did:{rc,own,why}}) · their
+  //                response. Printed Letter portrait.
+  //   Report       Reports › The Squeeze Report (and Print on The Squeeze): one page summary by default, "Summary + Detail
+  //                Pages" adds the open decisions' trade-offs and the risks. phs.repAt = when it was last printed.
+  // =====================================================================================================================
+  const LORD=['story','sch','bud','ppl','sent','due'];
+  const isPh=()=>window.innerWidth<=700;
+  const fpOf=()=>{const u=sq();return u.fp&&u.fp.id?u.fp:null};
+  const kindTag=x=>x.kind==='agreed'?`<span class="zscg">Change the scene · agreed ahead</span>`:x.kind==='asked'?`<span class="zscs">Change the scene · not yet asked</span>`:x.kind==='struct'?`<span class="zstr">Structure</span>`:x.kind==='pb'?`<span class="zstr">Plan B</span>`:x.kind==='fbk'?`<span class="zfbl">Fallback · only if necessary</span>`:x.kind==='gf'?tmark('Gives first'):x.kind==='flex'?tmark('Flex'):x.kind==='desc'?`<span class="zstr" style="border-color:var(--ind);color:var(--ind)">Change the requirement</span>`:x.kind==='money'?`<span class="zstr" style="border-color:var(--bud);color:var(--bud)">Money</span>`:'';
+  const kindWord=x=>({agreed:'Change the scene · agreed ahead',asked:'Change the scene · not yet asked',struct:'Structure',pb:'Plan B',fbk:'Fallback · only if necessary',gf:'Gives first',flex:'Flex',desc:'Change the requirement',money:'Money'})[x.kind]||'';
+  const optAmt=x=>x.cover>0?x.cover:x.R&&x.R.money?Math.round(x.R.money):0;
+  const moneyTxt=(d,x)=>{const a=optAmt(x);if(a>0)return `+${sqMoney(a)}${d.cover&&x.cover>0?' · to cover':''}`;if(a<0)return `Saves ${sqMoney(-a)}`;if(x.amtAsk)return 'What it costs is still to enter';return x.R?'$0':''};
+  // what an option does, lane by lane: the engine's tiles where it has them, the option's own rows otherwise
+  function laneOf(d,x){const out={};LORD.forEach(l=>out[l]=[]);const tl=new Set();
+    (x.T||[]).filter(t=>!t.req).forEach(t=>{const l=LANE[t.l]?t.l:'sch';tl.add(l);out[l].push({w:t.w,c:t.cap||'',bad:!!t.bad,amb:!!t.amb,d:t.d||''})});
+    (x.rows||[]).forEach(([l,a2,t,bf])=>{if(!LANE[l])l='sch';if(tl.has(l))return;out[l].push({w:a2,c:(bf?bf+' → ':'')+t})});
+    const m=moneyTxt(d,x);if(m)out.bud.unshift({w:'Cost',c:m});return out}
+  // what has to be true for an option to work, from facts The Grove holds
+  function mustBe(C,d,x){if(x.gone)return [x.gone];const L=[];const p=posOf(C,d);
+    if(x.askWho&&!askDone(C,d,x))L.push(`${x.askWho} agrees`);
+    (x.mlL||[]).forEach(m=>{if(m.v!==0)L.push(`It still lands “${m.t}”`)});
+    (x.fit||[]).filter(f=>!f.v&&f.lv==='E').slice(0,2).forEach(f=>L.push(`“${f.n}” checks out${f.on?' for '+f.on:''}`));
+    ovNeed(x).forEach(f=>L.push(`You choose it without “${f.n}”, with a reason`));
+    if(x.cover>0||x.amtAsk)L.push(`${x.cover>0?sqMoney(x.cover):'Its cost'} comes from Gives first, Structure or Flex, with no Protect line touched`);
+    if(x.kind==='pb'&&x.fx&&x.fx.c)L.push(`${T(x.fx.c.name)||'The Plan B'} is free and says yes`);
+    if(x.kind==='fbk')L.push(`${dpN()} confirms the scene can be picked up later`);
+    if(x.kind==='desc')L.push('The change holds for the next choice and any recast');
+    if(x.kind==='agreed')L.push(`It plays as agreed ahead with ${first(whoBy(x.by||'d'))||'the director'}`);
+    if(x.open)L.push(`Something turns up before ${byS(d)||'the decide-by'}`);
+    if(d.own.k!=='you'&&d.creative&&p.v&&p.v!==x.L)L.push(`You override ${first(d.own.p)}’s pick, with a reason`);
+    if(!L.length)L.push('Nothing else');return L}
+  const itemH=it=>`<div class="zf-it${it.bad?' bad':it.amb?' amb':''}"><b>${e(it.w)}</b>${it.d||''}${it.c?`<span>${e(it.c)}</span>`:''}</div>`;
+  const essH=x=>x.ess?(x.essK==='x'?`<span class="zessx x">✕ ${e(x.ess)}</span>`:x.essK==='u'?`<span class="zessu">${e(x.ess)}</span>`:x.essK==='p'||/Misses/.test(x.ess)?`<span class="zessx">${e(x.ess)}</span>`:`<span class="zess">✓ ${e(x.ess)}</span>`):'';
+  const mlH=x=>(x.mlL||[]).map(m=>`<span class="zmlc${m.v===1?' y':m.v===0?' n':''}">${m.v===1?'Must land ✓':m.v===0?'Must land ✕':'Must land ?'} “${e(m.t)}”</span>`).join('');
+
+  // ---------- the people a decision is sent to
+  function members(){const h=H();if(!h||!h.doc)return [];const M=h.doc.members||{};const own=h.doc.owners||[];return Object.entries(M).map(([uid,m])=>({uid,n:T(m.n),r:m.r||'',a:m.a||{},b:!!m.b,own:own.includes(uid),me:m===h.member()}))}
+  function memberFor(name){const n=T(name).toLowerCase();if(!n)return null;const L=members();const ex=L.find(m=>m.n.toLowerCase()===n);if(ex)return ex;const f=first(name).toLowerCase();const F=L.filter(m=>first(m.n).toLowerCase()===f);return F.length===1?F[0]:null}
+  const canAnswer=m=>!!m&&(m.own||(m.b&&['c','e','o'].includes(m.a.hat)));
+  const myUid=()=>(members().find(m=>m.me)||{}).uid||'';
+  const sentOf=id=>{const r=safe(()=>H().get('phsend~'+id),null);return r&&!r.x&&r.d?r.d:null};
+  function inbox(){const h=H();if(!h)return [];const me=meN().toLowerCase(),uid=myUid();return (safe(()=>h.all('phsend'),[])||[]).filter(r=>r.d&&r.d.B&&((uid&&r.d.uid===uid)||T(r.d.to).toLowerCase()===me)).map(r=>r.d).sort((a2,b2)=>(b2.at||0)-(a2.at||0))}
+  // answers come back as comments in area hat carrying resp
+  let RL={k:null,u:null,L:[]};
+  function respListen(){const h=H();if(!h||!h.comments)return;const k=safe(()=>h.id,'')||'';if(RL.k===k)return;if(RL.u)try{RL.u()}catch(x){}RL={k,u:null,L:[]};if(!safe(()=>h.canSee('hat'),false))return;
+    RL.u=h.comments.listen('hat',L=>{RL.L=(L||[]).filter(c=>c&&c.resp&&c.resp.did&&!c.del);if(ON())soon()})}
+  const respOf=did=>RL.L.filter(c=>c.resp.did===did).sort((a2,b2)=>(b2.resp.at||0)-(a2.resp.at||0))[0]||null;
+  // an answer becomes their position on her side, once
+  let RAP=0;function respApply(){if(!canEdit()||RAP)return;const s=srec();const last={};RL.L.forEach(c=>{const r=c.resp;if(!last[r.did]||(last[r.did].at||0)<(r.at||0))last[r.did]=r});
+    const todo=Object.values(last).filter(r=>(r.at||0)>((s.rsp||{})[r.did]||0));if(!todo.length)return;RAP=1;const C=sqRun(true);
+    smut(z=>{z.rsp=Object.assign({},z.rsp);todo.forEach(r=>{z.rsp[r.did]=r.at||Date.now();const d=C.D.find(y=>y.id===r.did);const m=d&&d.opts.find(x=>x.key===r.k);
+      const n=T([r.cost,r.L==='x'&&r.own?'Something else: '+r.own:'',r.note].filter(Boolean).join(' · '));z.pos[r.did]=Object.assign({v:'',n:'',ent:true},z.pos[r.did],{v:m&&!m.gone?m.L:'',n,ent:false,at:r.at||Date.now(),via:1});
+      if(d)logPush(z,C,d,`${r.by||first(d.own.p)} answered through the Decision Brief`,r.L==='x'?'Something else':(m?m.L+' · '+m.t:r.t||''),{})})},1);setTimeout(()=>{RAP=0},800)}
+
+  // ---------- Send to <name>
+  function sendHTML(C,d,ctx){const w=d.own;if(w.k==='you')return '';const S=sentOf(d.id);const m=memberFor(w.p);const nm=first(w.p);const u=sq();const R=respOf(d.id);const own=safe(()=>H().isOwner(),false);
+    if(!m)return `<div class="zf-snd"><span class="zcw">${e(w.p)} isn’t a member of this production</span>${own?`<button type="button" class="zb" data-a="team">Members &amp; Access ›</button>`:''}</div>`;
+    if(!canAnswer(m))return `<div class="zf-snd"><span class="zcw">${e(nm)} needs Producer Hat set to Comment to open it</span>${own?`<button type="button" class="zb" data-a="team">Members &amp; Access ›</button>`:''}</div>`;
+    const op=u.sndo===d.id+':'+ctx&&canEdit()&&!d.dec;
+    return `<div class="zf-snd">${canEdit()&&!d.dec?`<button type="button" class="zb${S?'':' bk'}" data-a="sndo" data-id="${e(d.id)}" data-c="${ctx}">${S?`Sent to ${e(nm)} · ${e(dLong(S.at))} · Resend`:`Send to ${e(nm)}`}</button>`:S?`<span class="zcw">Sent to ${e(nm)} · ${e(dLong(S.at))}</span>`:''}${S?`<span class="zf-sst">${R&&(R.resp.at||0)>=(S.at||0)?`${e(nm)} answered · ${e(dLong(R.resp.at))} · ${e(clk(R.resp.at))}`:`Waiting on ${e(nm)}`}</span>`:''}</div>
+      ${op?`<div class="zf-sndp"><label><b>Note to ${e(nm)}</b><input class="zfin" type="text" data-a="sndn" data-id="${e(d.id)}" value="${e(dft('sndn',d.id,(S&&S.note)||`Need your call on this ${d.by!=null?'by '+byS(d):'soon'}.`))}" aria-label="Note to ${e(nm)}"></label><div class="zf-btns"><button type="button" class="zb bk" data-a="sndgo" data-id="${e(d.id)}">Send</button><button type="button" class="zb" data-a="sndx">Cancel</button></div></div>`:''}`}
+
+  // ---------- the Decision Brief's content (plain data: it is also what is sent)
+  function brOf(C,d){const b=(C.s.br||{})[d.id]||{};const why0=d.recWhy?`${d.recWhy}.${d.recFlip?' This would change if '+d.recFlip+'.':''}`:'';
+    return {rc:b.rc!=null&&(b.rc==='x'||d.opts.some(x=>x.L===b.rc))?b.rc:(d.rec||''),own:dft('dbown',d.id,b.own||''),why:dft('dbwhy',d.id,b.why!=null?b.why:why0)}}
+  function ntOf(C,d){const o=C.o;const out=[];const scs=(d.prot.sc||[]).slice().sort((a2,b2)=>scW(o,b2)-scW(o,a2)).slice(0,3);
+    if(scs.length)out.push({a:'Story',l:'story',k:'pips',items:scs.map(n=>[`Sc ${n} · ${scSet2(n)}`,scW(o,n)]),cap:d.dec?'':plural(scs.length,'scene')+' it protects'});
+    const g=d.goal||{};if(g.k==='min'&&g.day){const L=C.F.dLen(g.day);if(L!=null)out.push({a:'Schedule',l:'sch',k:'dur',v:L,lim:maxDay(),lab:`${dayName(g.day)} · ${hmS(L)}`,cap:L>maxDay()?`Over the ${hmS(maxDay())} day by ${hmS(L-maxDay())}`:''})}
+    if(g.k==='level'){const lv=nyuLevel();out.push({a:'Paperwork & NYU',l:'due',k:'chips',items:[[`Level ${g.N} · held in the Brief`,'done'],[`Level ${lv} · now`,'block']],cap:''})}
+    if(g.k==='money'&&g.need)out.push({a:'Budget',l:'bud',k:'chips',items:[[`${sqMoney(g.need)} over the cap`,'block']],cap:''});
+    const els=(d.prot.el||[]).map(id=>elOf(o,id)).filter(Boolean);if(els.length)out.push({a:'Producer’s Brief',l:'story',k:'chips',items:els.map(x=>[`${x.n}${x.tier?' · '+x.tier:''}`,x.tier==='Fixed'||x.tier==='Protect'?'done':'todo']),cap:''});
+    return out.slice(0,4)}
+  function briefData(C,d){const o=C.o;const br=brOf(C,d);const O=d.opts.filter(x=>!x.gone);const w=d.own;const to=w.k!=='you'?w.p:(dirFull()||'');
+    const ln={};O.forEach(x=>ln[x.L]=laneOf(d,x));const tr=[];
+    LORD.forEach(l=>{if(!O.some(x=>ln[x.L][l].length))return;tr.push([l==='bud'?'Cost':LANE[l][0],l,O.map(x=>ln[x.L][l].map(it=>it.w==='Cost'?it.c:it.w&&it.c?`${it.w}: ${it.c}`:it.w||it.c))])});
+    if(O.some(x=>x.ess||(x.mlL||[]).length))tr.push(['Requirements','',O.map(x=>[x.ess?(x.essK==='x'?'✕ ':x.essK==='u'||x.essK==='p'||/Misses/.test(x.ess)?'':'✓ ')+x.ess:''].concat((x.mlL||[]).map(m=>`Must land ${m.v===1?'✓':m.v===0?'✕':'?'} “${m.t}”`)).filter(Boolean))]);
+    if(O.some(x=>x.askWho))tr.push(['Ask first','',O.map(x=>x.askWho?[x.askWho]:[])]);
+    tr.push(['What has to be true','',O.map(x=>mustBe(C,d,x))]);
+    const M=moneyOf(C,d);const mon=M?M.L.map(l=>({d:l.d?'Direct cost':'Related cost',acct:l.acct,n:l.n,amt:l.amt==null?'':money(l.amt)+(l.def?' deferred':'')})):[];
+    const els=(d.els||[]).map(id=>elOf(o,id)).filter(Boolean);
+    const p=`${d.t}.${d.rule?` ${d.rule} is a rule: it isn’t traded, only cleared.`:''}${els.length?` It touches ${els.slice(0,3).map(x=>x.n+(x.tier?' ('+x.tier+')':'')).join(', ')}${els.length>3?' and more':''}.`:''}${d.ciq?` From the Check-In: ${d.ciq}`:''}`;
+    return {did:d.id,t:d.t,film:title(),to,from:meN(),at:Date.now(),by:d.by!=null?byS(d):'',k:d.k,rule:d.rule||'',p,nothing:d.nothing||'',nt:ntOf(C,d),
+      opts:O.map(x=>({L:x.L,k:x.key,t:x.t,kd:kindWord(x),line:[moneyTxt(d,x)].concat(ln[x.L].sch.slice(0,1).map(it=>it.c||it.w),ln[x.L].story.slice(0,1).map(it=>it.c||it.w)).filter(Boolean).join(' · ')})),
+      tr,money:mon,rec:{rc:br.rc,own:br.own,why:br.why}}}
+  // drawn with print-safe classes (zp-): the same blocks print, show on screen, and show to the person it is sent to
+  const zpLn=l=>`<span class="zp-ln" style="--c:${{story:'#bd5103',sch:'#14666b',bud:'#2c5e34',ppl:'#6d2d62',sent:'#111',due:'#6b4a2b'}[l]||'#111'}">`;
+  const zpPips=w=>`<span class="zp-pp">${[1,2,3,4,5].map(i=>`<i${i<=w?' class="f"':''}></i>`).join('')}</span>`;
+  function ntH(t){let dr='';if(t.k==='pips')dr=t.items.map(([n,w])=>`<div class="zp-pr"><b>${e(n)}</b>${zpPips(w)}</div>`).join('');
+    else if(t.k==='chips')dr=`<div class="zp-chs">${t.items.map(([n,st])=>`<span class="zp-ch ${st}">${e(n)}</span>`).join('')}</div>`;
+    else if(t.k==='dur'){const sc=Math.max(t.v,t.lim)*1.15||1;dr=`<div class="zp-du"><span class="lb">${e(t.lab)}</span><div class="bar"><i style="width:${Math.min(t.v,t.lim)/sc*100}%"></i>${t.v>t.lim?`<i class="ov" style="left:${t.lim/sc*100}%;width:${(t.v-t.lim)/sc*100}%"></i>`:''}<b style="left:${t.lim/sc*100}%"></b></div></div>`}
+    return `<div class="zp-tile">${zpLn(t.l)}${e(t.a)}</span>${dr}${t.cap?`<span class="cap">${e(t.cap)}</span>`:''}</div>`}
+  function dbBlocks(B,mode,R){const L=B.opts;const nm=first(B.to)||'the director';const rec=B.rec||{};const rcT=rec.rc==='x'?(T(rec.own)||'Something else'):(L.find(x=>x.L===rec.rc)?rec.rc+' · '+L.find(x=>x.L===rec.rc).t:'');
+    const out=[`<div class="zp-rh zp-dbh"><div><h1>${e(B.t)}</h1><div class="zp-dbm">Decision Brief · ${e(B.film)}${B.to?` · for ${e(B.to)}`:''} · from ${e(B.from)} · ${e(atS(B.at))}</div></div>${B.by?`<div class="zp-dbfz"><b>Decide by</b><span>${e(B.by)}</span></div>`:''}</div>`];
+    const h2=(n,t)=>`<h2 class="zp-h2"><span class="zp-hn">${n}</span>${t}</h2>`;
+    out.push(h2(1,'The Problem'),`<p class="zp-p">${e(B.p)}</p>`);
+    if(B.nothing||B.nt.length){out.push(h2(2,'If Nothing Is Decided'));if(B.nothing)out.push(`<p class="zp-p">${e(B.nothing)}</p>`);if(B.nt.length)out.push(`<div class="zp-tiles">${B.nt.map(ntH).join('')}</div>`)}
+    out.push(h2(3,'The Options'),`<div class="zp-opts" style="grid-template-columns:repeat(${Math.min(3,Math.max(1,L.length))},minmax(0,1fr))">${L.map(x=>`<div><b>${x.L} · ${e(x.t)}</b>${x.kd?`<span class="zp-kd">${e(x.kd)}</span>`:''}${x.line?`<span>${e(x.line)}</span>`:''}</div>`).join('')||'<div>No options yet.</div>'}</div>`);
+    if(L.length)out.push(h2(4,'Trade-Offs'),`<table class="zp-t zp-tot"><thead><tr><th></th>${L.map(x=>`<th>${x.L}</th>`).join('')}</tr></thead><tbody>${B.tr.map(([n,l,cells])=>`<tr><td>${l?zpLn(l)+e(n)+'</span>':`<b>${e(n)}</b>`}</td>${cells.map(c=>`<td>${(c||[]).map(e).join('<br>')||'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+    if((B.money||[]).length)out.push(`<table class="zp-t zp-mon"><thead><tr><th>Budget Lines It Touches</th><th>Account</th><th>Kind</th><th>Amount</th></tr></thead><tbody>${B.money.map(m=>`<tr><td>${e(m.n)}</td><td>${e(m.acct)}</td><td>${e(m.d)}</td><td>${e(m.amt)}</td></tr>`).join('')}</tbody></table>`);
+    out.push(h2(5,'My Recommendation'),`<div class="zp-rec"><b>${e(rcT||'Not chosen yet')}</b>${rec.why?`<p>${e(rec.why)}</p>`:''}<span>${e(B.from)}</span></div>`);
+    out.push(h2(6,`${e(nm)}’s Response`));
+    if(mode==='print')out.push(`<div class="zp-resp"><div class="zp-cbx">${L.map(x=>`<span><i></i>${x.L}</span>`).join('')}<span><i></i>Something else</span></div><div class="zp-lnr"><b>What it costs creatively</b><i></i><i></i></div><div class="zp-lnr"><b>Notes</b><i></i><i></i></div><div class="zp-sgl"><span>${e(B.to||'')}</span><span>Date</span></div></div>`);
+    else if(R)out.push(`<div class="zp-resp done"><b>✓ ${e(R.by||nm)} answered · ${e(atS(R.at))} · ${e(clk(R.at))}</b><p>${R.L==='x'?'Something else'+(R.own?': '+e(R.own):''):e(R.L+' · '+(R.t||''))}${R.cost?' · “'+e(R.cost)+'”':''}${R.note?'<br>'+e(R.note):''}</p>${mode==='resp'?`<button type="button" class="zb" data-a="rspagain" data-id="${e(B.did)}">Change my answer</button>`:''}</div>`);
+    else{const live=mode==='resp';const dis=live?'':' disabled';const K='rsp:'+B.did;const pk=dft('rspk',B.did,'');
+      out.push(`<div class="zp-resp live"><div class="zp-rr">${L.map(x=>`<label><input type="radio" name="${e(K)}" value="${x.L}" data-a="rspk" data-id="${e(B.did)}"${pk===x.L?' checked':''}${dis}> ${x.L} · ${e(x.t)}</label>`).join('')}<label><input type="radio" name="${e(K)}" value="x" data-a="rspk" data-id="${e(B.did)}"${pk==='x'?' checked':''}${dis}> Something else</label></div>
+        ${pk==='x'?`<label class="zp-fl"><b>What you’d do</b><input type="text" data-a="rspo" data-id="${e(B.did)}" value="${e(dft('rspo',B.did,''))}" aria-label="What you’d do"${dis}></label>`:''}
+        <label class="zp-fl"><b>What it costs creatively</b><textarea data-a="rspc" data-id="${e(B.did)}" aria-label="What it costs creatively"${dis}>${e(dft('rspc',B.did,''))}</textarea></label><label class="zp-fl"><b>Notes</b><textarea data-a="rspn" data-id="${e(B.did)}" aria-label="Notes"${dis}>${e(dft('rspn',B.did,''))}</textarea></label>
+        ${live?`<button type="button" class="zb bk" data-a="rspgo" data-id="${e(B.did)}"${pk?'':' disabled'}>Send My Response</button>`:''}</div>`)}
+    return out}
+
+  // ---------- full page pieces
+  function fuseH(d){return `<div class="zf-fz${band(d)==='Today'?' now':''}"><b>Decide by</b><span class="big">${d.by==null?'No date':e(byS(d))}</span>${d.by!=null&&d.h>=0?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,d.h/d.lead*100))}%"></i></div><b>${e(leftS(d))}${d.evl?' · '+e(d.evl):''}</b>`:d.h<0?'<b class="zf-late">Passed</b>':''}</div>`}
+  // a day over 12 hours, or too many shoot days: the days as bars against the day limit, and what the option picked does to them
+  function dayBars(C,d,x){const g=d.goal||{};const isLen=g.k==='min'&&/^len:/.test(d.id);const isDays=d.id==='days';if(!isLen&&!isDays)return '';const F=C.F;const MX=maxDay();
+    const R=x&&x.R;const E1=R&&(R.E1||(R.many&&R.many.length&&R.many[R.many.length-1].E1));const lim=isDays?limEl(C.o,'lim:days',/^\d+\s+shoot days?$/i):null;const N=lim?parseInt(lim.n,10):0;
+    const days=F.dk.filter(k=>F.upcoming(k)&&(dayScs(k).length||F.dLen(k)!=null));if(!days.length)return '';
+    const rows=days.map(k=>{const b=F.dLen(k)||0;const a2=E1?dLenOf(E1,k):b;return {k,b,a:a2==null?0:a2,past:isDays&&N&&F.dk.indexOf(k)>=N}});const top=Math.max(MX+120,...rows.map(r=>Math.max(r.b,r.a)+30));const P=m=>Math.max(0,Math.min(100,m/top*100));
+    const ticks=[];for(let h=0;h*60<=top;h+=2)ticks.push(h);
+    return `<div class="zf-days" role="img" aria-label="Shoot day lengths against the ${hmS(MX)} day"><div class="zf-dax"><span>Day</span><span class="tk">${ticks.map(h=>`<i style="left:${P(h*60)}%">${h} hr</i>`).join('')}</span><span>Length</span></div>${rows.map(r=>{const lo=Math.min(r.b,r.a),ch=Math.abs(r.a-r.b)>=1;
+      return `<div class="zf-dr${r.past?' past':''}"><span class="n">${e(dayName(r.k))}${F.dIso(r.k)?' · '+e(dWk(isoTs(F.dIso(r.k),0))):''}${r.past?'<small>Past the Fixed count</small>':''}</span><span class="tr"><span class="seg" style="width:${P(Math.min(lo,MX))}%"></span>${lo>MX?`<span class="ov" style="left:${P(MX)}%;width:${P(lo)-P(MX)}%"></span>`:''}${ch&&r.a>r.b?`<span class="add${r.a>MX?' bad':''}" style="left:${P(r.b)}%;width:${P(r.a)-P(r.b)}%"></span>`:''}${ch&&r.a<r.b?`<span class="cut" style="left:${P(r.a)}%;width:${P(r.b)-P(r.a)}%"></span>`:''}<b class="lim" style="left:${P(MX)}%"></b></span><span class="v${r.a>MX?' r':''}">${ch?`<s>${e(hmS(r.b))}</s> → ${e(hmS(r.a))}${r.b>MX&&r.a<=MX?' ✓':''}`:e(hmS(r.b))}</span></div>`}).join('')}</div>`}
+  // the NYU level strip: the chart's level and its date, never "approved"
+  function lvStrip(C,d,x){const g=d.goal||{};if(g.k!=='level')return '';const lv=nyuLevel();const N=g.N;const R=x&&x.R;let after=null;
+    if(R){const rs=R.many||[R];const ch={};rs.forEach(r=>{if(r&&r.lv&&r.sc!=null)ch[String(r.sc)]=r.lv.sa});after=Math.max(0,...scKeys().map(sc=>ch[sc]!=null?ch[sc]:safe(()=>GroveSpecial.scLevel(sc),0)))}
+    const due={2:safe(()=>GroveSpecial.paDue(),''),3:safe(()=>GroveSpecial.rmDue(),'')};const LB={1:'No special scenes',2:'Production Advisor',3:'Risk Management'};
+    return `<div class="zf-lvl">${[1,2,3].map(n=>`<div class="${n===lv?'cur':''}${n>N&&n===lv?' over':''}${after!=null&&n===after&&after!==lv?' to':''}"><h3>Level ${n}${n===lv?' · now':''}</h3><span>${LB[n]}</span>${n===N?'<span class="zcw">Held in the Brief</span>':''}${due[n]&&n>1?`<span class="${due[n]<C.F.td?'zf-cl':'zf-du'}">${due[n]<C.F.td?'Window closed ':'Due '}${e(dS(due[n]))}</span>`:''}${after!=null&&n===after&&after!==lv?`<span class="zrl">Option ${e(x.L)}</span>`:''}</div>`).join('')}</div>`}
+  function fpMoney(C,d,ed){const need=needCov(d);if(!need)return '';const L=selOf(d),x=optOf(d,L),p=posOf(C,d),w=d.own,dn=d.dec;const c=C.s.cov[d.id]||{},got=covT(C,d);
+    const head=dn?`${e(L)} · ${e(x.t)} · ${got>=need?'Covered':'Money to cover'}`:w.k!=='you'&&p.v===L?`${e(first(w.p))} picked: ${e(x.t)} · Confirm the Money`:`${e(L)} · ${e(x.t)} · Confirm the Money`;
+    const items=covItems(C,d).filter(([g,Li])=>Li.length);const ons=items.flatMap(([g,Li])=>Li).filter(it=>c[it.key]);const sc=Math.max(got,need)||1;
+    return `<div class="zf-mon"><div class="zf-mh"><h3>${head}</h3>${w.k!=='you'&&p.v===L&&p.at?`<span>${p.ent?'Entered by '+e(meN())+' after talking with '+e(first(w.p)):e(first(w.p))+'’s own answer'} · ${e(dLong(p.at))}</span>`:''}</div>
+      <div class="zf-mb"><div><b class="zf-mt">Ways to cover ${sqMoney(need)} · in Brief order</b>${items.map(([g,Li])=>`<div class="zcvh">${g==='Gives first'||g==='Flex'?tmark(g):e(g)}</div>`+Li.map(it=>`<label class="zcv"><input type="checkbox" data-a="cov" data-id="${e(d.id)}" data-k="${e(it.key)}"${c[it.key]?' checked':''}${dn||!ed?' disabled':''} aria-label="Cover from ${e(it.t)}"><span><b>${e(it.t)}</b><small>${e(it.a)}${it.ask?' · ask first':''}</small></span><span class="amt">−${sqMoney(it.amt)}</span></label>`).join('')).join('')||'<p>Nothing in Gives first, Structure, Flex or contingency can cover it.</p>'}
+        ${(d.never||[]).length?`<div class="zcvh">${tmark('Protect')} never offered</div>${d.never.map(it=>`<div class="zcv lock"><span></span><span><b>${e(it.t)}</b><small>${e(it.a)}</small></span><span class="amt">held</span></div>`).join('')}`:''}</div>
+        <div class="zf-meter"><b>Covered</b><span class="big">${sqMoney(Math.min(got,need))} of ${sqMoney(need)}</span><div class="bar">${ons.map((it,i)=>`<i style="width:${it.amt/sc*100}%">${i+1}</i>`).join('')}${got<need?`<i class="gap" style="width:${(need-got)/sc*100}%">?</i>`:''}</div>
+          <div class="zf-key">${ons.map((it,i)=>`<div><span class="mk">${i+1}</span><span>${e(it.t)}</span><b>${sqMoney(it.amt)}</b></div>`).join('')}${got<need?`<div class="zf-kg"><span class="mk gap"></span><span>Still to find</span><b>${sqMoney(need-got)}</b></div>`:''}<div class="zf-kt"><span></span><span>${got>=need?(got>need?'Covered · '+sqMoney(got-need)+' to spare':'Fully covered'):'Covered so far'}</span><b>${sqMoney(got)}</b></div></div></div></div></div>`}
+  function optHead(C,d,x,ed){const sel=selOf(d)===x.L,dn=d.dec,p=posOf(C,d);const pick=d.own.k!=='you'&&p.v===x.L;
+    return `<button type="button" class="oh${sel?' sel':''}${x.gone?' gone':''}${x.kind==='asked'?' sgd':''}${x.kind==='fbk'?' fbk':''}" data-a="opt" data-id="${e(d.id)}" data-l="${x.L}"${x.gone||dn||!ed?' disabled':''} aria-pressed="${sel}"><span class="kt">${kindTag(x)}</span><h3>${x.L} · ${e(x.t)}</h3><span class="lb">${d.rec===x.L?'<span class="zrl">Recommended</span>':''}${pick?`<span class="zrl">${e(first(d.own.p))}’s pick</span>`:''}${x.askWho?`<span class="zcw">Ask first · ${e(first(x.askWho))}${askDone(C,d,x)?' ✓':''}</span>`:''}</span>${x.gone?`<span class="zf-gn">${e(x.gone)}</span>`:`<span class="pv">${dn?(sel?'Picked':''):sel?'Previewing':'Preview'}</span>`}</button>`}
+  function optGrid(C,d,ed){const O=d.opts;if(!O.length)return '<p class="zempty">No options yet.</p>';const ln={};O.forEach(x=>ln[x.L]=laneOf(d,x));const S=selOf(d);
+    const lanes=LORD.filter(l=>(d.lanes||[]).includes(l)||O.some(x=>ln[x.L][l].length));let h=`<div class="c0">Option</div>`+O.map(x=>optHead(C,d,x,ed)).join('');
+    lanes.forEach(l=>{h+=`<div class="lh"><span class="zln ${LANE[l][1]}">${l==='bud'?'Budget':LANE[l][0]}</span></div>`+O.map(x=>`<div class="${x.L===S?'sel':''}${x.gone?' gone':''}">${ln[x.L][l].map(itemH).join('')||'<span class="zf-nc">No change</span>'}</div>`).join('')});
+    if(O.some(x=>x.ess||(x.mlL||[]).length))h+=`<div class="lh">Requirements</div>`+O.map(x=>`<div class="${x.L===S?'sel':''}${x.gone?' gone':''}"><div class="zf-req">${essH(x)}${mlH(x)}</div></div>`).join('');
+    h+=`<div class="lh">What has to be true</div>`+O.map(x=>`<div class="zf-wt${x.L===S?' sel':''}${x.gone?' gone':''}">${mustBe(C,d,x).map(t=>`<span>${e(t)}</span>`).join('')}</div>`).join('');
+    return `<div class="zf-gw"><div class="zf-og" style="grid-template-columns:128px repeat(${O.length},minmax(${O.length>3?190:210}px,1fr))">${h}</div></div>`}
+  function optCards(C,d,ed){const O=d.opts;if(!O.length)return '<p class="zempty">No options yet.</p>';const S=selOf(d);const g=d.goal||{};const MX=maxDay();
+    return `<div class="zf-cards">${O.map(x=>{const sel=x.L===S;const ln=laneOf(d,x);const p=posOf(C,d);let badge='';
+      if(g.k==='min'&&g.day&&x.R){const E1=x.R.E1||(x.R.many&&x.R.many.length&&x.R.many[x.R.many.length-1].E1);const af=dLenOf(E1,g.day);if(af!=null)badge=`<span class="zf-bdg${af>MX?' r':''}">${e(dayName(g.day))} → ${e(hmS(af))}${af<=MX?' ✓':''}</span>`}
+      if(g.k==='level'&&x.R){const rs=x.R.many||[x.R];const ch={};rs.forEach(r=>{if(r&&r.lv&&r.sc!=null)ch[String(r.sc)]=r.lv.sa});const af=Math.max(0,...scKeys().map(sc=>ch[sc]!=null?ch[sc]:safe(()=>GroveSpecial.scLevel(sc),0)));badge=`<span class="zf-bdg${af>g.N?' r':''}">${af<=g.N?'Stays':'Still'} Level ${af}</span>`}
+      return `<button type="button" class="zf-oc${sel?' on':''}${x.kind==='fbk'?' fbk':''}${x.kind==='asked'?' sgd':''}${d.rec===x.L?' rec':''}${x.gone?' gone':''}" data-a="opt" data-id="${e(d.id)}" data-l="${x.L}"${x.gone||d.dec||!ed?' disabled':''} aria-pressed="${sel}"><span class="kt">${kindTag(x)}${d.own.k!=='you'&&p.v===x.L?`<span class="zrl">${e(first(d.own.p))}’s pick</span>`:''}</span><h3>${x.L} · ${e(x.t)}</h3>${badge}${x.askWho?`<span class="zcw">Ask first · ${e(first(x.askWho))}${askDone(C,d,x)?' ✓':''}</span>`:''}${x.gone?`<span class="zf-gn">${e(x.gone)}</span>`:''}
+        ${LORD.filter(l=>ln[l].length).map(l=>`<p><span class="zln ${LANE[l][1]}">${l==='bud'?'Budget':LANE[l][0]}</span> ${ln[l].slice(0,2).map(it=>e(it.c?(it.w&&!/^(Cost|Change)$/.test(it.w)?it.w+': ':'')+it.c:it.w)).join(' · ')}</p>`).join('')}
+        ${x.ess||(x.mlL||[]).length?`<div class="zf-req">${essH(x)}${mlH(x)}</div>`:''}<div class="zf-wt"><b>What has to be true</b>${mustBe(C,d,x).map(t=>`<span>${e(t)}</span>`).join('')}</div>${d.rec===x.L?'<span class="zrl zf-rcl">Recommended</span>':''}</button>`}).join('')}</div>`}
+  function prevLine(C,d){const L=selOf(d),x=optOf(d,L);if(!x||d.dec)return '';const ln=laneOf(d,x);const p=posOf(C,d);const ov=d.own.k!=='you'&&d.creative&&p.v&&p.v!==L;
+    const bits=[moneyTxt(d,x)].concat(...LORD.filter(l=>l!=='bud').map(l=>ln[l].slice(0,1).map(it=>it.c||it.w))).filter(Boolean).slice(0,4);
+    return `<div class="zf-prev"><span><b>${e(L)} · ${e(x.t)}.</b> ${e(bits.join(' · '))}${bits.length?'.':''}${ov?` Choosing it overrides ${e(first(d.own.p))}’s pick, so it needs a reason.`:''}</span>${d.own.k!=='you'?`<button type="button" class="zlnk" data-a="fpv" data-v="shared">${ov?`Decide ${e(L)} on the Shared View ›`:'Shared View ›'}</button>`:''}</div>`}
+  function recBox(d){if(d.dec||!d.rec)return '';const x=optOf(d,d.rec);if(!x)return '';return `<div class="zf-rec"><span class="zrl">Recommended</span><div><b>${e(x.L)} · ${e(x.t)}</b>${d.recWhy?` ${e(d.recWhy)}.`:''}${d.recFlip?` <b>This would change if</b> ${e(d.recFlip)}.`:''}</div></div>`}
+  function decBar(C,d,ed){if(d.dec||!ed||!d.opts.length)return '';const L=selOf(d),x=optOf(d,L);
+    return `<div class="zf-bar"><div class="zf-bs"><b>Selected · ${e(L)} · ${e(x?x.t:'')}</b>${x&&x.kind==='fbk'?'<span class="zfbl">Fallback · only if necessary</span>':''}</div>${callBlock(C,d,ed)}</div>`}
+  function dsBanner(C,d,ed){const dn=d.dec;if(!dn)return '';const x=optOf(d,dn.L);return `<div class="zf-ds"><span>✓ Decided · ${e(dn.L)} · ${e((x||{}).t||dn.t||'')}${dn.at?' · '+e(dLong(dn.at)):''}</span><button type="button" class="zlnk" data-a="golog">Decision Log ›</button>${ed?`<button type="button" class="zb" data-a="reo" data-id="${e(d.id)}">Reopen</button>`:''}</div>`}
+  function fpHead(C,d,ed,v){const w=d.own;const fix=(d.id==='days'||/^len:/.test(d.id))?limEl(C.o,'lim:days',/^\d+\s+shoot days?$/i):null;
+    return `<div class="zf-dh"><div><h1>${e(d.t)}${v==='shared'?' · Shared View':''}</h1><div class="zf-tags">${tk(d.k)}<span class="zow">${ownLine(w)}</span>${d.rule?`<span class="zcw">${e(d.rule)}</span>`:''}${(d.lanes||[]).map(l=>`<span class="zln ${LANE[l][1]}">${LANE[l][0]}</span>`).join('')}${fix&&fix.tier==='Fixed'?`<span class="zf-fixd">${e(fix.n)} · Fixed</span>`:''}</div>
+      ${d.prot.el.length||(d.prot.sc||[]).length?`<div class="zprot"><b>Protects</b>${d.prot.el.map(id=>elChip(C,id)).join('')}${scTop(C,d)}</div>`:''}
+      <div class="zf-acts">${v!=='shared'&&w.k!=='you'?`<button type="button" class="zb" data-a="fpv" data-v="shared">Shared View ›</button>`:''}<button type="button" class="zb" data-a="godb" data-id="${e(d.id)}">Decision Brief ›</button></div>${sendHTML(C,d,v==='shared'?'s':'p')}
+      ${d.nothing&&!d.dec?`<div class="zf-nothing${d.k==='gate'?' r':''}"><b>If nothing is decided:</b> ${e(d.nothing)}</div>`:''}</div>${fuseH(d)}</div>`}
+  function fpPage(C,d){const ed=canEdit();const u=sq();const fp=u.fp;const x=optOf(d,selOf(d));const back=fp.from==='l'?'‹ Decision Log':'‹ The Squeeze';
+    const gate=d.k==='gate';const body=gate||isPh()?optCards(C,d,ed):optGrid(C,d,ed);
+    return `<button type="button" class="zf-back" data-a="fpback">${back}</button>${fpHead(C,d,ed,'page')}${dsBanner(C,d,ed)}${lvStrip(C,d,x)}${dayBars(C,d,x)}${fpMoney(C,d,ed)}${body}${prevLine(C,d)}${recBox(d)}${decBar(C,d,ed)}`}
+  // the shared view: their side outlined with their name, hers solid black, the option letters between
+  function svPage(C,d){const ed=canEdit();const w=d.own;const p=posOf(C,d);const dn=d.dec;const S=selOf(d);const dis=dn||!ed?' disabled':'';const O=d.opts.filter(x=>!x.gone);const R=respOf(d.id);const nm=first(w.p);const role=(memberFor(w.p)||{}).r||(T(w.p)===T(dirFull())?'Director':'');
+    const rows=O.map(x=>{const ln=laneOf(d,x);const sum=[moneyTxt(d,x)].concat(...['sch','ppl'].map(l=>ln[l].slice(0,1).map(it=>it.c||it.w))).filter(Boolean).join(' · ');const their=p.v===x.L;
+      return `<div class="row"><div class="ls${their?' pick':''}"><button type="button" class="zf-svb" data-a="svl" data-id="${e(d.id)}" data-l="${x.L}"${dis} aria-pressed="${their}"><b>${e(x.t)}</b></button>${their?`${p.n?`<span class="q2">“${e(p.n)}”</span>`:''}<span class="zrl">${e(nm)}’s pick</span>`:''}</div><div class="op">${x.L}</div><button type="button" class="rs${x.L===S?' rpick':''}" data-a="opt" data-id="${e(d.id)}" data-l="${x.L}"${dis} aria-pressed="${x.L===S}"><b>${e(x.t)}</b>${sum?`<span>${e(sum)}</span>`:''}${x.L===S?`<b class="yc">${dn?'Decided':'Your call'}</b>`:''}</button></div>`}).join('');
+    const cs=callState(C,d);const st=dn?`Decided · ${dn.L} · both positions logged`:!p.v?`Waiting on ${nm}’s ${w.k==='their'?'call':'view'}`:p.v===S?`Same as ${nm} · no reason needed`:d.creative&&w.k==='joint'?`Overriding ${nm}’s creative call · reason required`:w.k==='their'?`It’s ${nm}’s call: pick ${p.v}`:`Different from ${nm}’s view`;
+    return `<button type="button" class="zf-back" data-a="fpv" data-v="page">‹ ${e(d.t)}</button>${fpHead(C,d,ed,'shared')}${dsBanner(C,d,ed)}
+      ${R?`<div class="zf-resp"><span>${e(R.resp.by||nm)} answered through the Decision Brief · ${R.resp.L==='x'?'Something else'+(R.resp.own?': '+e(R.resp.own):''):e(R.resp.L+' · '+(R.resp.t||''))}${R.resp.cost?' · “'+e(R.resp.cost)+'”':''}</span><span>${e(dLong(R.resp.at))} · ${e(clk(R.resp.at))}</span></div>`:''}
+      <div class="zf-sv"><div class="hd l"><h3>${e(w.p)}${role?`<span class="nm">${e(role)}</span>`:''}</h3><label class="ent"><input type="checkbox" data-a="pose" data-id="${e(d.id)}"${p.ent?' checked':''}${dis}> Entered by ${e(meN())} after talking</label>${p.v&&p.at?`<span class="dt">${e(dLong(p.at))} · ${e(clk(p.at))}</span>`:''}${p.v?`<input class="zfin" type="text" data-a="posn" data-id="${e(d.id)}" value="${e(dft('posn',d.id,p.n))}" placeholder="In ${e(nm)}’s words" aria-label="${e(nm)}’s reason"${dis}>`:''}</div><div class="mid"></div><div class="hd r"><h3>Producer · ${e(meN())}</h3><span>Money, schedule, people</span></div>${rows}</div>
+      <div class="zf-svb2"><b>${d.creative&&w.k==='joint'?'Creative call · the director’s pick leads':w.k==='their'?`${e(nm)}’s call`:`Check with ${e(nm)}`}</b><span class="${cs.wait&&!dn?'zf-stw':''}">${e(st)}</span></div>${decBar(C,d,ed)}`}
+  // what the person it was sent to sees (signed in, Producer Hat at Comment)
+  function rcvPage(C,id){const S=inbox().find(z=>z.did===id);if(!S)return `<button type="button" class="zf-back" data-a="fpback">‹ The Squeeze</button><p class="zempty">This decision isn’t shared with you anymore.</p>`;const R=respOf(id);const mine=R&&(R.resp.at||0)>=(S.at||0)&&!sq().again?R.resp:null;
+    return `<button type="button" class="zf-back" data-a="fpback">‹ The Squeeze</button>${S.note?`<div class="zf-note"><b>${e(S.by)}:</b> ${e(S.note)}</div>`:''}<div class="zp-sheet">${dbBlocks(S.B,'resp',mine).join('')}</div>`}
+  function inboxBox(){const L=inbox();if(!L.length)return '';return `<div class="zf-inbox"><h4>Sent to You <span>${L.length}</span></h4>${L.map(S=>{const R=respOf(S.did);const done=R&&(R.resp.at||0)>=(S.at||0);return `<div class="zf-inr"><b>${e(S.B.t)}</b><span>from ${e(S.by)}${S.B.by?' · decide by '+e(S.B.by):''}</span><span class="${done?'zf-ok':'zst'}">${done?'✓ Answered':'Waiting on you'}</span><button type="button" class="zb" data-a="rcv" data-id="${e(S.did)}">Open ›</button></div>`}).join('')}</div>`}
+
+  // ---------- Reports · Decision Brief
+  function dbHTML(){const C=sqRun(true);const u=sq();const ed=canEdit();const L=C.D.slice().sort((a2,b2)=>(a2.dec?1:0)-(b2.dec?1:0)||cmpD(C)(a2,b2));
+    const head=`<div class="zhd"><h1>Decision Brief</h1></div>`;if(!L.length)return `<div class="sqz">${head}${inboxBox()}<p class="zempty">Nothing to brief yet.</p></div>`;
+    const d=L.find(x=>x.id===u.dbid)||L.find(x=>!x.dec)||L[0];u.dbid=d.id;const B=briefData(C,d);const br=B.rec;const v=u.dbv==='link'&&d.own.k!=='you'?'link':'print';const nm=first(d.own.k!=='you'?d.own.p:dirFull())||'the director';const R=respOf(d.id);
+    const tool=`<div class="zf-dbt"><label><b>Decision</b><select data-a="dbsel" aria-label="Decision">${L.map(x=>`<option value="${e(x.id)}"${x.id===d.id?' selected':''}>${x.dec?'✓ ':''}${e(x.t)}</option>`).join('')}</select></label>
+      <div class="zf-dbr"><b>Your Recommendation</b>${B.opts.map(x=>`<label><input type="radio" name="zdbrc" value="${x.L}" data-a="dbrc" data-id="${e(d.id)}"${br.rc===x.L?' checked':''}${ed?'':' disabled'}> ${x.L} · ${e(x.t)}</label>`).join('')}<label><input type="radio" name="zdbrc" value="x" data-a="dbrc" data-id="${e(d.id)}"${br.rc==='x'?' checked':''}${ed?'':' disabled'}> Something else</label>${br.rc==='x'?`<input class="zfin" type="text" data-a="dbown" data-id="${e(d.id)}" value="${e(br.own)}" placeholder="Your own solution" aria-label="Your own solution"${ed?'':' disabled'}>`:''}</div>
+      <label><b>Your Reason</b><textarea class="zfin" data-a="dbwhy" data-id="${e(d.id)}" aria-label="Your reason"${ed?'':' disabled'}>${e(br.why)}</textarea></label>
+      ${d.own.k!=='you'?`<div class="zchips">${[['print','Printed Page'],['link',`What ${nm} Sees`]].map(([k,n])=>`<button type="button" class="zchip${v===k?' on':''}" data-a="dbv" data-k="${k}">${e(n)}</button>`).join('')}</div>`:''}
+      <div class="zf-btns"><button type="button" class="zb bk" data-a="dbprint" data-id="${e(d.id)}">Print</button><button type="button" class="zb" data-a="dbopen" data-id="${e(d.id)}">Open the Decision ›</button></div>${sendHTML(C,d,'b')}</div>`;
+    return `<div class="sqz">${head}${inboxBox()}<div class="zf-dbw">${tool}<div class="zp-sheet" id="zfDbPage">${dbBlocks(B,v,v==='link'&&R?R.resp:null).join('')}</div></div></div>`}
+  const dbSrc=id=>()=>{const C=sqRun(true);const d=C.D.find(x=>x.id===id);if(!d)return {h:'',sel:[]};const B=briefData(C,d);
+    return {h:`<section class="prpage portrait zp">${dbBlocks(B,'print').join('')}</section>`,sel:[['db','Decision Brief']],opt:{bw:false,prep:''},file:typeof groveFile==='function'?groveFile('Decision Brief '+d.t.replace(/[^A-Za-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).slice(0,4).join(' ')):'Decision Brief'}};
+
+  // ---------- Reports · The Squeeze Report (one page summary; detail pages one click away)
+  function repBlocks(C,full){const o=C.o,F=C.F;const O=sqOpen(C).sort(cmpD(C));const near=O.filter(d=>band(d)!=='Later');const Q=C.Q;const ct=contOf(C),S=slackOf(C),bks=bksOf(C);const out=[];
+    const gaps=bks.filter(b=>b[1]==='g').length;const unown=Q.filter(q=>!q.own&&!q.done).length;
+    out.push(`<div class="zp-rh"><h1>${fan('zp-fan')}<em>The Squeeze</em></h1><b>${e(dayLine(C))}</b></div>`,`<div class="zp-film">${e(title())}</div>`);
+    out.push(`<div class="zp-cnt"><span>${plural(O.length,'open decision')}</span><span>${plural(O.filter(d=>d.k==='gate').length,'hard stop')}</span><span>${plural(Q.filter(q=>!q.done).length,'quick fix','quick fixes')}${unown?` · <b class="ak">${unown} no owner</b>`:''}</span><span>${plural(gaps,'backup gap')}</span></div>`);
+    const rv=[];if(ct&&ct.tot>0)rv.push(`<div class="zp-rv${ct.free?'':' a'}"><div class="zp-rvh">${zpLn('bud')}Contingency</span><b>${ct.free?sqMoney(ct.free)+' free':'Nothing free'}</b></div><div class="zp-rvb"><i style="width:${ct.free/ct.tot*100}%;background:#2c5e34"></i><i class="held" style="width:${ct.held/ct.tot*100}%"></i><i style="width:${ct.floor/ct.tot*100}%;background:#111"></i></div><div class="zp-rvx">${sqMoney(ct.tot)} total · ${ct.held?sqMoney(ct.held)+' set aside · ':''}${sqMoney(ct.floor)} floor</div></div>`);
+    if(S.length){const P=m=>Math.max(0,Math.min(100,(m-480)/360*100));rv.push(`<div class="zp-rv${S.some(s=>s[1]<0)?' r':S.some(s=>s[1]<30)?' a':''}"><div class="zp-rvh">${zpLn('sch')}Schedule Slack</span><b>${S.some(s=>s[1]<0)?'Over 12 hr':'Every day fits'}</b></div>${S.map(([dk,m])=>`<div class="zp-rsl"><span>${e(dayName(dk))}</span><span class="zp-rtr"><i style="width:${P(720-m)}%;background:${m<0?'#c0000f':m<30?'#e3a400':'#111'}"></i><b style="left:${P(720)}%"></b></span><span class="${m<0?'zp-red':''}">${m<0?'over '+hmS(-m):hmS(m)+' left'}</span></div>`).join('')}</div>`)}
+    if(bks.length){const bw=x=>Math.max(1,impOf(o,x)||0);const wt=bks.reduce((a2,b)=>a2+bw(b[0]),0)||1;const pct=Math.round(bks.filter(b=>b[1]==='c').reduce((a2,b)=>a2+bw(b[0]),0)/wt*100);rv.push(`<div class="zp-rv${gaps?' a':''}"><div class="zp-rvh">${zpLn('story')}Backup Coverage</span><b>${gaps?plural(gaps,'gap'):'Covered'}</b></div><div class="zp-rvb">${['c','ac','g'].map(s=>{const w2=bks.filter(b=>b[1]===s).reduce((a2,b)=>a2+bw(b[0]),0);return w2?`<i class="${s}" style="width:${w2/wt*100}%"></i>`:''}).join('')}</div><div class="zp-rvx">${pct}% of what you protect has a Plan B</div></div>`)}
+    if(rv.length)out.push(`<h2 class="zp-h2b">Reserves</h2>`,`<div class="zp-rsv">${rv.join('')}</div>`);
+    const row=d=>{const r=optOf(d,d.rec);const fit=r&&r.fit?r.fit.filter(f=>f.lv==='E').slice(0,3):[];const w=d.own;
+      return `<tr><td><span class="zp-tk ${d.k}">${kname(d.k)}</span></td><td><span class="zp-av ${w.k==='you'?'you':w.k}">${e(ini(w.k==='you'?meN():w.p))}</span></td><td><b>${e(d.t)}</b>${fit.length?`<div class="zp-rq">${fit.map(f=>`<span class="zp-req${f.v==='x'?' x':''}">${f.v==='m'?'✓':f.v==='x'?'✕':f.v==='c'?'≈':'?'} ${e(f.n)}</span>`).join('')}</div>`:''}</td><td>${e(d.by==null?'No date':d.h<0?'Passed':band(d)==='Today'?(d.noTime?'Today':'Today · '+clk(d.by)):d.h<48?'by '+(d.noTime?dWk(d.by):clk(d.by)+' '+dWk(d.by)):Math.round(d.h/24)+' days')}${d.by!=null&&d.h>=0?`<div class="zp-fb"><i style="width:${Math.max(0,Math.min(100,d.h/d.lead*100))}%"></i></div>`:''}</td><td>${r&&d.rec?`<span class="zp-rl">Recommended</span> ${e(d.rec)} · ${e(r.t)}`:''}</td></tr>`};
+    out.push(`<h2 class="zp-h2b">Open Decisions</h2>`,`<table class="zp-t zp-dt"><tbody>${['Today','Next 48 Hours','This Week'].map(b=>{const L=near.filter(d=>band(d)===b);return L.length?`<tr class="pb"><td colspan="5">${b} · ${L.length}</td></tr>`+L.map(row).join(''):''}).join('')||'<tr><td colspan="5">None open this week.</td></tr>'}${O.length>near.length?`<tr class="pb"><td colspan="5">Later · ${O.length-near.length}</td></tr>`:''}</tbody></table>`);
+    const g=gridOf(C);if(g.cols.length&&(scKeys().length||o.el.length)){const MC={ready:'#fff',open:'#fff',risk:'#fcecc0',block:'#c0000f',na:'#f4efe8'};
+      out.push(`<h2 class="zp-h2b">${g.gm==='ms'?'Readiness by Milestone':'Readiness by Day'}</h2>`,`<div class="zp-mini" style="grid-template-columns:110px repeat(${g.cols.length},minmax(0,1fr))"><span></span>${g.cols.map(c=>`<span class="hh">${e(c.n)}</span>`).join('')}${AREAS.map((n,r)=>`<span class="rh">${e(n)}</span>`+g.G[r].map(c=>`<span class="${c.s}" style="background:${MC[c.s]}">${c.s==='ready'?'✓':c.s==='na'?'':c.s==='block'?'Blocked':c.s==='risk'?'Attention':'Open'}</span>`).join('')).join('')}</div>`)}
+    const RM=roomOf(C);out.push(`<div class="zp-2"><div><h2 class="zp-h2b">Quick Fixes</h2><table class="zp-t">${Q.filter(q=>!q.done).slice(0,5).map(q=>`<tr><td><b>${e(q.t)}</b></td><td style="white-space:nowrap">${q.own?'→ '+e(q.own):'<b class="ak">No owner</b>'}</td></tr>`).join('')||'<tr><td>None open.</td></tr>'}${Q.filter(q=>!q.done).length>5?`<tr><td colspan="2"><b>+${Q.filter(q=>!q.done).length-5} more</b></td></tr>`:''}</table></div><div><h2 class="zp-h2b">Room Found</h2><table class="zp-t">${RM.map(r=>`<tr><td>${e(r.t)}</td><td>${r.to?'→ '+e(String(r.to).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()):''}</td></tr>`).join('')||'<tr><td>None.</td></tr>'}</table></div></div>`);
+    const since=+C.s.repAt||0;const Lg=logAll(C).filter(l=>!l.snz&&!l.brief&&(since?l.at>since:true)).slice(0,4);
+    out.push(`<h2 class="zp-h2b">${since?'Decided Since the Last Report':'Decided Lately'}</h2>`,`<table class="zp-t">${Lg.map(l=>`<tr><td style="white-space:nowrap">${e(dLong(l.at))}</td><td><b>${e(l.t)}</b>${l.ch?' · '+e(l.ch):''}${l.ov?' <span class="zp-ovr">Override</span>':''}</td><td>${e((l.who||[]).join(' · '))}</td></tr>`).join('')||'<tr><td>Nothing yet.</td></tr>'}</table>`);
+    if(full){out.push('<div class="prbreak"></div>',`<div class="zp-rh"><h1>Detail · Open Decisions</h1><b>${e(title())}</b></div>`);
+      O.slice(0,10).forEach(d=>{const B=briefData(C,d);if(!B.opts.length)return;out.push(`<h3 class="zp-h3">${e(d.t)}</h3>`,`<table class="zp-t zp-tot"><thead><tr><th></th>${B.opts.map(x=>`<th>${x.L} · ${e(x.t)}</th>`).join('')}</tr></thead><tbody>${B.tr.map(([n,l,cells])=>`<tr><td>${l?zpLn(l)+e(n)+'</span>':`<b>${e(n)}</b>`}</td>${cells.map(c=>`<td>${(c||[]).map(e).join('<br>')||'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`)});
+      const R=canMoney()&&BBready()?(safe(()=>GroveBBAn.risks(),[])||[]):[];if(R.length)out.push(`<h3 class="zp-h3">Risks</h3>`,`<table class="zp-t"><thead><tr><th>Risk</th><th>Chance</th><th>Base</th><th>High</th><th>Held</th></tr></thead><tbody>${R.map(r=>{const k=C.s.rk[r.id]||{};return `<tr><td>${e(r.name||'A risk')}</td><td>${CHN[r.ch||'MED']}</td><td>${r.calc!=null?money(r.calc):''}</td><td>${k.hi!=null&&k.hi!==''?money(+k.hi||0):''}</td><td>${HELD[r.ch||'MED']}</td></tr>`}).join('')}</tbody></table>`)}
+    return out}
+  const repSrc=full=>()=>{const C=sqRun(true);return {h:`<section class="prpage portrait zp">${repBlocks(C,full).join('')}</section>`,sel:[['sq','The Squeeze']],opt:{bw:false,prep:''},file:typeof groveFile==='function'?groveFile(full?'The Squeeze Full':'The Squeeze'):'The Squeeze'}};
+  function repHTML(){const u=sq();const full=!!u.repFull;const z=Math.max(.3,Math.min(.9,(Math.min(window.innerWidth,1100)-(isPh()?24:300))/816));
+    return `<div class="sqz"><div class="zhd"><h1>${fan('sqi')}<em>The Squeeze</em>&nbsp;Report</h1><span class="zsp"><button type="button" class="zb bk" data-a="prsq">Print</button></span></div>${inboxBox()}
+      <div class="zchips" id="zfRepM">${[['0','Summary Only'],['1','Summary + Detail Pages']].map(([k,n])=>`<button type="button" class="zchip${(full?'1':'0')===k?' on':''}" data-a="repm" data-k="${k}">${n}</button>`).join('')}<span id="prCount" class="zf-pc"></span></div>
+      <div class="prpages zf-pages" id="zfRepPrev" style="--z:${z.toFixed(2)}"></div></div>`}
+  function p3After(){respListen();respApply();if(page==='The Squeeze Report'){const el=document.getElementById('zfRepPrev');if(el&&window.GrovePrint)GrovePrint.preview(el,repSrc(!!sq().repFull))}}
+  function printSq(){const u=sq();const full=!!u.repFull;if(!window.GrovePrint)return;GrovePrint.print(repSrc(full));if(canEdit())smut(z=>{z.repAt=Date.now()},1)}
+
+  const P3CSS=`
+  .sqz .zf-fpb{margin:0 0 8px;display:inline-block}
+  .zf-back{border:0;background:none;font:900 13px Lato,sans-serif;padding:0;margin:0 0 10px;color:#111;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .zf-dh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;margin-bottom:14px}.zf-dh h1{font-size:32px;line-height:1.08}
+  .zf-tags{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.zf-dh .zprot{margin-top:8px}
+  .zf-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sqz .zf-acts .zb,.sqz .zf-snd .zb,.sqz .zf-btns .zb,.sqz .zf-inr .zb,.sqz .zf-ds .zb,.sqz .zf-dbt .zb{margin-left:0;padding:5px 11px}
+  .zf-snd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px}.zf-sst{font-weight:900}
+  .zf-sndp{border:1.5px solid #111;padding:10px 12px;margin-top:8px;max-width:620px;background:#fff}.zf-sndp label{display:grid;gap:4px}.zf-sndp input{width:100%;border:1.5px solid #111;padding:6px;font:14px Lato,sans-serif}
+  .zf-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .zf-nothing{border-left:5px solid var(--amb);background:var(--ambt);padding:6px 12px;margin-top:12px}.zf-nothing b{color:var(--ambk)}.zf-nothing.r{border-color:var(--red);background:#f6d5d8}.zf-nothing.r b{color:var(--red)}
+  .zf-fz{border:1.5px solid #111;padding:8px 12px;min-width:240px;background:#fff}.zf-fz b{display:block;font-size:11.5px}.zf-fz .big{font:600 22px 'EB Garamond',serif;display:block}.zf-fz .bar{height:8px;background:#eee3dc;margin:6px 0 4px;position:relative}.zf-fz .bar i{position:absolute;left:0;top:0;bottom:0;background:#111}.zf-fz.now{border-width:3.5px}.zf-late{color:var(--red)}
+  .zf-ds{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#111;color:#fff;padding:8px 12px;margin-bottom:14px;font-weight:900}.sqz .zf-ds .zlnk{color:#fff}.sqz .zf-ds .zb{margin-left:auto}
+  .zf-fixd{display:inline-flex;font-weight:900;font-size:11px;background:#111;color:#fff;padding:1px 8px}
+  .zf-gw{overflow-x:auto}.zf-og{display:grid;border:1.5px solid #111;background:#fff}
+  .zf-og>*{padding:9px 11px;border-top:1px solid var(--ln);border-left:1px solid var(--ln);background:#fff}
+  .zf-og .c0{border-top:0;border-left:0;background:#111;color:#fff;font-weight:900;font-size:11px;display:flex;align-items:flex-end}
+  .zf-og .oh{border:0;border-left:1px solid var(--ln);text-align:left;display:flex;flex-direction:column;gap:5px;align-items:flex-start;font:inherit;color:#111}
+  .zf-og .oh h3{font-size:19px;line-height:1.15}.zf-og .oh .kt,.zf-og .oh .lb{display:flex;gap:5px;flex-wrap:wrap}
+  .zf-og .oh .pv{font-weight:900;font-size:10.5px;text-decoration:underline;text-underline-offset:2px}
+  .zf-og .oh.sel{background:#111;color:#fff}.zf-og .oh.sel h3{color:#fff}.zf-og .oh.sel .pv{text-decoration:none}
+  .zf-og .oh.sel .zrl,.zf-og .oh.sel .zstr,.zf-og .oh.sel .zscs,.zf-og .oh.sel .zfbl,.zf-og .oh.sel .zcw,.zf-og .oh.sel .zscg{background:#fff;color:#111;border-color:#fff}
+  .zf-og .oh:not(.sel):not(:disabled):hover{background:var(--tint)}.zf-og .oh:disabled{cursor:default}.zf-og .oh.gone h3{text-decoration:line-through}
+  .zf-og .lh{border-left:0;font-weight:900}.zf-og>div.sel{box-shadow:inset 2px 0 0 #111,inset -2px 0 0 #111;background:var(--tint)}
+  .zf-og>div.gone{background:repeating-linear-gradient(45deg,#f4efe8 0 6px,#fff 6px 12px)}
+  .zf-it{margin:0 0 8px}.zf-it:last-child{margin-bottom:0}.zf-it>b{display:block;font-size:12px}.zf-it>span{display:block;font-size:12px;margin-top:2px}.zf-it .et-mv,.zf-it .et-ch,.zf-it .et-g,.zf-it .et-w,.zf-it .et-pp{margin-top:4px}
+  .zf-it.bad{border-left:4px solid var(--red);padding-left:6px}.zf-it.amb{border-left:4px solid var(--amb);padding-left:6px}
+  .zf-nc{font-size:12px;font-style:italic}
+  .zf-wt{display:flex;flex-direction:column;gap:4px}.zf-wt>b{font-size:11.5px}.zf-wt span{font-size:12px;padding-left:12px;position:relative}.zf-wt span::before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;background:#111}
+  .zf-req{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .zf-prev{border:1.5px solid #111;border-top:0;padding:9px 14px;background:var(--tint);display:flex;gap:12px;flex-wrap:wrap;align-items:baseline}.sqz .zf-prev .zlnk{margin-left:auto;color:#111}
+  .zf-rec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;border:1.5px solid #111;border-top:0;padding:12px 14px;background:#fff}.zf-rec .zrl{align-self:start;margin-top:2px}
+  .zf-cards~.zf-prev,.zf-cards~.zf-rec{border-top:1.5px solid #111;margin-top:12px}.zf-cards~.zf-rec{margin-top:0;border-top:0}.zf-cards~.zf-prev~.zf-rec{border-top:0}.zf-cards+.zf-rec{border-top:1.5px solid #111;margin-top:12px}
+  .zf-bar{border:1.5px solid #111;padding:12px 14px;margin-top:14px;background:#fff}.zf-bs{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.zf-bar .zcall{margin-top:8px}
+  .zf-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .zf-oc{border:1.5px solid #111;background:#fff;padding:12px;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:#111;align-items:flex-start}
+  .zf-oc.on{box-shadow:inset 0 5px 0 #111;background:var(--tint)}.zf-oc.rec{border-width:2.5px}.zf-oc.fbk{background:#ececec;border-style:dashed}.zf-oc.sgd{border-style:dotted;border-width:2px}.zf-oc.gone h3{text-decoration:line-through}.zf-oc:disabled{cursor:default}
+  .zf-oc h3{font-size:19px;line-height:1.15}.zf-oc p{margin:0;font-size:12.5px}.zf-oc .kt{display:flex;gap:5px;flex-wrap:wrap}.zf-oc .zf-rcl{margin-top:auto}.zf-oc .zf-wt{margin-top:4px}
+  .zf-bdg{display:inline-block;font-weight:900;font-size:11px;border:1.5px solid #111;padding:0 6px}.zf-bdg.r{border-color:var(--red);color:var(--red)}
+  .zf-gn{font-weight:900;font-size:11.5px;color:var(--red)}
+  .zf-lvl{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #111;margin-bottom:14px;background:#fff}
+  .zf-lvl>div{padding:12px 14px;border-left:1px solid #111;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.zf-lvl>div:first-child{border-left:0}.zf-lvl h3{font-size:22px}
+  .zf-lvl .cur{background:#111;color:#fff}.zf-lvl .cur h3{color:#fff}.zf-lvl .cur.over{background:repeating-linear-gradient(45deg,#f6d5d8 0 6px,#fff 6px 12px);color:#111}.zf-lvl .cur.over h3{color:var(--red)}
+  .zf-lvl .to{box-shadow:inset 0 0 0 3px #111}
+  .zf-cl{display:inline-block;background:var(--red);color:#fff;font-weight:900;font-size:11px;padding:1px 7px}.zf-du{font-weight:900;font-size:11.5px}
+  .zf-days{border:1.5px solid #111;margin-bottom:14px;background:#fff}
+  .zf-dax,.zf-dr{display:grid;grid-template-columns:150px minmax(0,1fr) 170px}
+  .zf-dax{background:#111;color:#fff;font-size:11px;font-weight:900}.zf-dax>span{padding:5px 8px}.zf-dax .tk{position:relative;height:24px;margin:0 8px;padding:0}.zf-dax .tk i{position:absolute;top:5px;transform:translateX(-50%);font-style:normal;white-space:nowrap}.zf-dax .tk i:first-child{transform:none}
+  .zf-dr{align-items:center;border-top:1px solid var(--ln);min-height:44px}.zf-dr .n{padding:6px 12px;font-weight:900}.zf-dr .n small{display:block;color:var(--ambk)}.zf-dr.past{background:var(--ambt)}
+  .zf-dr .tr{position:relative;height:24px;margin:0 8px}
+  .zf-dr .seg,.zf-dr .ov,.zf-dr .add,.zf-dr .cut{position:absolute;top:3px;height:18px}.zf-dr .seg{left:0;background:var(--sch)}.zf-dr .ov{background:var(--amb)}
+  .zf-dr .add{background:repeating-linear-gradient(45deg,var(--sch) 0 3px,#fff 3px 7px);outline:1.5px solid var(--sch);outline-offset:-1.5px}.zf-dr .add.bad{background:repeating-linear-gradient(45deg,var(--red) 0 3px,#fff 3px 7px);outline-color:var(--red)}
+  .zf-dr .cut{border:1.5px dashed #111;background:#fff}.zf-dr .lim{position:absolute;top:-4px;bottom:-4px;width:2px;background:#111}
+  .zf-dr .v{padding:6px 12px;font-weight:900;font-variant-numeric:tabular-nums}.zf-dr .v.r{color:var(--red)}
+  .zf-mon{border:2px solid var(--amb);margin-bottom:16px;background:#fff}
+  .zf-mh{background:var(--ambt);color:var(--ambk);border-bottom:2px solid var(--amb);padding:9px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.sqz .zf-mh h3{font-size:21px;color:var(--ambk)}.zf-mh span{margin-left:auto;font-weight:700;font-size:12px}
+  .zf-mb{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:14px}.zf-mt{display:block;margin-bottom:4px}
+  .zf-meter{border:1.5px solid #111;padding:12px;align-self:start}.zf-meter>b{display:block}.zf-meter .big{font:600 26px 'EB Garamond',serif;display:block}
+  .zf-meter .bar{height:20px;border:1.5px solid #111;margin:8px 0;display:flex}.zf-meter .bar i{display:grid;place-items:center;background:var(--bud);color:#fff;font:900 11px Lato,sans-serif;font-style:normal;border-right:2px solid #fff;overflow:hidden;flex:none}.zf-meter .bar i.gap{background:var(--ambt);color:var(--ambk);border-right:0}
+  .zf-meter .zf-key{display:flex;flex-direction:column;gap:5px;font-size:12px;border:0;padding:0;background:none}.zf-meter .zf-key>div{border:0;padding:0;background:none;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center}.zf-meter .mk{width:18px;height:18px;background:var(--bud);color:#fff;font-weight:900;font-size:10.5px;display:grid;place-items:center}.zf-meter .mk.gap{background:var(--ambt);border:1.5px solid var(--amb)}.sqz .zf-meter .zf-kg{color:var(--ambk);font-weight:900}.sqz .zf-meter .zf-kt{border-top:1.5px solid #111;padding-top:5px;font-weight:900}
+  .zf-sv{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);border:1.5px solid #111;background:#fff}
+  .zf-sv .hd{padding:12px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.zf-sv .hd h3{font-size:22px}
+  .zf-sv .hd.l{box-shadow:inset 0 0 0 3px #111}.zf-sv .hd.r{background:#111;color:#fff}.sqz .zf-sv .hd.r h3{color:#fff}
+  .zf-sv .hd .nm{display:inline-block;font:900 10.5px Lato,sans-serif;border:1.5px solid #111;padding:0 6px;margin-left:8px;vertical-align:middle}
+  .zf-sv .ent{display:flex;gap:6px;align-items:center;font-weight:900;font-size:12px}.zf-sv .ent input{accent-color:#111;width:15px;height:15px}.zf-sv .dt{font-size:12px;font-weight:700}
+  .zf-sv .hd .zfin{width:100%;border:1.5px solid #111;padding:6px;font:14px Lato,sans-serif}
+  .zf-sv .mid{border-left:1px solid #111;border-right:1px solid #111}.zf-sv .row{display:contents}.zf-sv .row>*{padding:11px 16px;border-top:1px solid var(--ln)}
+  .zf-sv .ls{display:flex;flex-direction:column;gap:5px;align-items:flex-start}.zf-sv .ls.pick{box-shadow:inset 0 0 0 3px #111}
+  .zf-svb{border:0;background:none;padding:0;text-align:left;font:inherit;color:#111}.zf-svb:not(:disabled):hover b{text-decoration:underline}
+  .zf-sv .q2{font-style:italic;font-family:'EB Garamond',serif;font-size:16px}
+  .zf-sv .op{text-align:center;padding:11px 4px;font:600 22px 'EB Garamond',serif;border-left:1px solid #111;border-right:1px solid #111}
+  .zf-sv .rs{border:0;border-top:1px solid var(--ln);background:#fff;text-align:left;font:inherit;color:#111;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .zf-sv .rs.rpick{box-shadow:inset 0 0 0 3px #111;background:var(--tint)}.zf-sv .rs:not(:disabled):hover{background:var(--tint)}.zf-sv .rs:disabled{cursor:default}.zf-sv .yc{font-size:11px}
+  .zf-svb2{border:1.5px solid #111;border-top:0;padding:10px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:#fff}.zf-stw{color:var(--ambk);font-weight:900}
+  .zf-resp{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;background:#111;color:#fff;padding:8px 12px;margin-bottom:12px;font-weight:900}
+  .zf-note{border-left:5px solid var(--or);padding:6px 12px;margin-bottom:12px;background:#fff}
+  .zf-inbox{border:2px solid var(--or);margin:0 0 14px;background:#fff}.zf-inbox h4{margin:0;padding:7px 12px;background:var(--or);color:#fff;font:900 13px Lato,sans-serif;display:flex;gap:8px;align-items:center}.zf-inbox h4 span{border:1px solid #fff;padding:0 6px}
+  .zf-inr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:8px 12px;border-top:1px solid var(--ln)}.zf-ok{font-weight:900}
+  .zf-dbw{display:grid;grid-template-columns:300px minmax(0,816px);gap:22px;align-items:start}
+  .zf-dbt{border:1.5px solid #111;padding:14px;background:#fff;display:flex;flex-direction:column;gap:12px;position:sticky;top:8px}
+  .zf-dbt label{display:flex;flex-direction:column;gap:4px}.zf-dbt select,.zf-dbt textarea,.zf-dbt input[type=text]{width:100%;font:14px Lato,sans-serif;border:1.5px solid #111;padding:6px;color:#111;background:#fff}.zf-dbt textarea{min-height:96px}
+  .zf-dbr{display:flex;flex-direction:column;gap:5px}.sqz .zf-dbr label{flex-direction:row;align-items:flex-start;gap:6px}.zf-dbt .zchips{margin:0}
+  .zf-pages{margin-top:6px}.zf-pc{font-weight:900;margin-left:auto;align-self:center}
+  @media (max-width:1100px){.zf-dbw{grid-template-columns:minmax(0,1fr)}.zf-dbt{position:static}}
+  @media (max-width:700px){.zf-dh{grid-template-columns:minmax(0,1fr)}.zf-dh h1{font-size:25px}.zf-mb{grid-template-columns:minmax(0,1fr)}.zf-sv{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}.zf-sv .row>*{padding:9px 8px}.zf-sv .op{padding:9px 2px;font-size:18px}.zf-sv .hd{padding:10px 8px}.zf-sv .hd h3{font-size:17px}.zf-sv .hd .nm{margin-left:0}.zf-dax,.zf-dr{grid-template-columns:84px minmax(0,1fr) 96px}.zf-dr .n,.zf-dr .v{padding:6px;font-size:11.5px}.zf-lvl{grid-template-columns:minmax(0,1fr)}.zf-lvl>div{border-left:0;border-top:1px solid #111}.zf-lvl>div:first-child{border-top:0}.zf-inr{grid-template-columns:minmax(0,1fr) auto}.zf-cards{grid-template-columns:minmax(0,1fr)}.zf-fz{min-width:0}.zf-svb2{padding:10px 8px}}
+  .zp-sheet{background:#fff;border:1.5px solid #111;padding:36px 44px;max-width:816px;font:12.5px/1.45 Lato,sans-serif;color:#111;box-sizing:border-box}
+  .zp-rh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:3px solid #bd5103;padding-bottom:8px;margin-bottom:6px;font:12px Lato,sans-serif;color:#111}
+  .zp-rh h1{font:600 34px/1 'EB Garamond',Garamond,serif;margin:0;display:flex;align-items:flex-end;gap:8px;color:#111}.zp-rh h1 em{font-style:italic}.zp-fan{width:1.5em;height:1.5em}
+  .zp-dbh{align-items:flex-start}.zp-dbh h1{font-size:28px}.zp-dbm{font:900 11px Lato,sans-serif;margin-top:4px}
+  .zp-dbfz{border:1.5px solid #111;padding:6px 10px;min-width:170px}.zp-dbfz b{display:block;font:900 10.5px Lato,sans-serif}.zp-dbfz span{font:600 17px 'EB Garamond',serif}
+  .zp-film{font:600 24px/1.15 'EB Garamond',Garamond,serif;margin:6px 0 2px;color:#111}
+  .zp-cnt{display:flex;gap:16px;flex-wrap:wrap;font:900 11.5px Lato,sans-serif;margin:4px 0;color:#111}.zp-cnt .ak,.zp-t .ak{color:#5c4200}
+  h2.zp-h2,h2.zp-h2b{font:600 18px 'EB Garamond',Garamond,serif;margin:14px 0 6px;color:#111;display:flex;gap:9px;align-items:center}
+  .zp-hn{display:inline-grid;place-items:center;width:22px;height:22px;background:#bd5103;color:#fff;font:900 12px Lato,sans-serif}
+  h3.zp-h3{font:600 16px 'EB Garamond',Garamond,serif;margin:12px 0 4px;color:#111}
+  .zp-p{margin:0 0 6px;font:12.5px/1.45 Lato,sans-serif;color:#111}
+  .zp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  .zp-tile{border:1.5px solid #111;padding:7px 9px;font:900 11px Lato,sans-serif;display:flex;flex-direction:column;gap:5px;color:#111}.zp-tile .cap{font-weight:700}
+  .zp-ln{display:inline-flex;align-items:center;gap:5px;font:900 10.5px Lato,sans-serif;white-space:nowrap;color:#111}.zp-ln::before{content:"";width:4px;height:13px;background:var(--c)}
+  .zp-pr{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700}
+  .zp-pp{display:inline-flex;gap:2px}.zp-pp i{width:7px;height:7px;border:1.2px solid #bd5103}.zp-pp i.f{background:#bd5103}
+  .zp-chs{display:flex;gap:4px;flex-wrap:wrap}.zp-ch{border:1.5px solid #111;padding:0 5px;font-weight:900}.zp-ch.done{background:#111;color:#fff}.zp-ch.block{background:#c0000f;border-color:#c0000f;color:#fff}
+  .zp-du .lb{display:block;margin-bottom:3px}.zp-du .bar{height:10px;border:1.5px solid #111;position:relative}.zp-du .bar i{position:absolute;top:0;bottom:0;left:0;background:#14666b}.zp-du .bar i.ov{background:#c0000f}.zp-du .bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#111}
+  .zp-opts{display:grid;gap:8px;font:12px Lato,sans-serif;color:#111}.zp-opts>div{border:1.5px solid #111;padding:7px 9px;display:flex;flex-direction:column;gap:3px}.zp-kd{font-weight:900;font-size:10.5px}
+  table.zp-t{width:100%;border-collapse:collapse;font:11.5px/1.35 Lato,sans-serif;color:#111;table-layout:auto}table.zp-t th{background:#bd5103;color:#fff;text-align:left;padding:5px 6px;font-weight:900;white-space:normal}table.zp-t td{padding:5px 6px;border-bottom:1px solid #d9cfc2;vertical-align:top;white-space:normal;overflow-wrap:anywhere;max-width:none;overflow:visible;text-overflow:clip}
+  table.zp-tot td:first-child{white-space:nowrap;width:1%;overflow-wrap:normal}.zp-mon{margin-top:8px}
+  .zp-rec{border:2.5px solid #111;padding:10px 12px;font:12.5px Lato,sans-serif;color:#111}.zp-rec b{font:600 18px 'EB Garamond',serif}.zp-rec p{margin:4px 0}.zp-rec>span{display:block;text-align:right;font-weight:900;font-size:11px}
+  .zp-resp{border:1.5px solid #111;padding:10px 12px;font:12.5px Lato,sans-serif;display:flex;flex-direction:column;gap:8px;color:#111}.zp-resp p{margin:0}.zp-resp.done{background:#111;color:#fff}.zp-resp .zb{align-self:flex-start;margin:0;border:1.5px solid #111;background:#fff;color:#111;font:900 12px Lato,sans-serif;padding:5px 11px;cursor:pointer}.zp-resp .zb.bk{background:#111;color:#fff}.zp-resp .zb:disabled{opacity:1;background:#ececec;color:#111;cursor:default}
+  .zp-cbx{display:flex;gap:16px;flex-wrap:wrap;font-weight:900}.zp-cbx i{display:inline-block;width:13px;height:13px;border:1.5px solid #111;margin-right:5px;vertical-align:-2px}
+  .zp-lnr b{font-size:11px}.zp-lnr i{display:block;height:20px;border-bottom:1px solid #111}
+  .zp-sgl{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-top:10px;font-size:11px;font-weight:900}.zp-sgl span{border-top:1px solid #111;padding-top:3px}
+  .zp-rr{display:flex;flex-direction:column;gap:6px}.zp-rr label{display:flex;gap:6px;align-items:flex-start;font-weight:700}
+  .zp-fl{display:flex;flex-direction:column;gap:4px}.zp-fl input,.zp-fl textarea{font:14px Lato,sans-serif;border:1.5px solid #111;padding:6px;width:100%;box-sizing:border-box;color:#111;background:#fff}.zp-fl textarea{min-height:54px}
+  .zp-rsv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .zp-rv{border:1.5px solid #111;padding:6px 8px;font:11px Lato,sans-serif;display:flex;flex-direction:column;gap:4px;color:#111}.zp-rv.a{border-color:#e3a400;box-shadow:inset 4px 0 0 #e3a400}.zp-rv.r{border-color:#c0000f;box-shadow:inset 4px 0 0 #c0000f}
+  .zp-rvh{display:flex;justify-content:space-between;gap:6px;font-weight:900}.zp-rvb{height:10px;border:1.5px solid #111;display:flex}.zp-rvb i{display:block;height:100%}.zp-rvb i.held{background:repeating-linear-gradient(45deg,#2c5e34 0 2px,#fff 2px 5px)}.zp-rvb i.c{background:#111}.zp-rvb i.ac{background:repeating-linear-gradient(45deg,#111 0 1.5px,#fff 1.5px 4px)}.zp-rvb i.g{background:#fcecc0}.zp-rvx{font:700 11px/1.3 Lato,sans-serif}
+  .zp-rsl{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:5px;align-items:center;font-weight:700;white-space:nowrap}.zp-rtr{height:7px;border:1px solid #111;position:relative}.zp-rtr i{position:absolute;left:0;top:0;bottom:0}.zp-rtr b{position:absolute;top:-3px;bottom:-3px;width:1.5px;background:#111}.zp-red{color:#c0000f}
+  .zp-dt .pb td{background:#111;color:#fff;font-weight:900;padding:3px 6px}
+  .zp-tk{display:inline-block;font:900 10px Lato,sans-serif;padding:0 5px;border:1.5px solid #111;white-space:nowrap}.zp-tk.knot{background:#111;color:#fff}.zp-tk.gate{background:#c0000f;border-color:#c0000f;color:#fff}
+  .zp-av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:900 9px Lato,sans-serif;color:#111;background:#f28c28}.zp-av.joint{background:#4a7a2c;color:#fff;outline:1.5px dotted #f28c28;outline-offset:1.5px}.zp-av.their{background:#4a7a2c;color:#fff;box-shadow:0 0 0 2px #f28c28}
+  .zp-rq{margin-top:2px;display:flex;gap:3px;flex-wrap:wrap}.zp-req{font:900 9.5px Lato,sans-serif;padding:0 5px;background:#2f3590;color:#fff}.zp-req.x{background:#fff;color:#c0000f;box-shadow:inset 0 0 0 1.2px #c0000f}
+  .zp-fb{height:5px;border:1px solid #111;margin-top:3px;position:relative}.zp-fb i{position:absolute;left:0;top:0;bottom:0;background:#111}
+  .zp-rl{display:inline-block;font:900 9.5px Lato,sans-serif;background:#111;color:#fff;padding:0 5px}.zp-ovr{font:900 9.5px Lato,sans-serif;border:1.5px solid #111;padding:0 4px}
+  .zp-mini{display:grid;font:900 10px/1.15 Lato,sans-serif;border:1px solid #111;color:#111}.zp-mini span{padding:2px 4px;border:1px solid #fff;text-align:center}.zp-mini .hh{background:#111;color:#fff}.zp-mini .rh{text-align:left}.zp-mini .block{color:#fff}.zp-mini .risk{color:#5c4200;box-shadow:inset 3px 0 0 #e3a400}.zp-mini .open{outline:1.5px solid #111;outline-offset:-2px}
+  .zp-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:700px){.zp-sheet{padding:16px 12px}.zp-rsv,.zp-2{grid-template-columns:minmax(0,1fr)}.zp-opts{grid-template-columns:minmax(0,1fr)!important}.zp-rh{flex-direction:column;align-items:flex-start}.zp-sheet .zp-tot,.zp-sheet .zp-mon{display:block;overflow-x:auto}.zp-fl input,.zp-fl textarea,.zf-dbt select,.zf-dbt textarea,.zf-dbt input[type=text],.zf-sndp input,.zf-sv .hd .zfin{font-size:16px}}
+`;
+
+  const PAGES={'The Squeeze':squeezeHTML,'Producer’s Brief':briefHTML,"Producer's Brief":briefHTML,'Decision Log':logHTML,'The Squeeze Report':repHTML,'Decision Brief':dbHTML};
 
   // ---------- print: the Brief (portrait)
   function prSrc(){const o=rec();const ph=t=>`<div class="prhd hb-prh"><h1>${e(title())}</h1><b>Producer’s Brief</b><span>${e(t)}</span></div>`;let out='';
@@ -1921,7 +2320,7 @@
   .ef-c{display:inline-flex;align-items:center;gap:4px;font:900 10.5px Lato,sans-serif;padding:0 6px 0 0;line-height:17px;border:1.5px solid #2f3590;color:#2f3590;background:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .ef-c i{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;background:#2f3590;color:#fff;flex:none}.ef-c.E.vm{background:#2f3590;color:#fff}.ef-c.E.vm i{background:#fff;color:#2f3590}.ef-c.P{border-color:#dfe1f5;background:#dfe1f5}
   .ef-c.vx{border-style:solid;background:#fff;color:#2f3590}.ef-c.vx i{background:#fff;color:#2f3590;border-right:1.5px solid #2f3590}.ef-c.E.vx{box-shadow:inset 0 -3px 0 #e3a400}.ef-c.vc i{background:#fcecc0;color:#5c4200}.ef-c.vu{border-style:dashed;background:#fff}.ef-c.vu i{background:#fcecc0;color:#5c4200}.ef-c.sg{border-style:dotted}`;
-  function addCss(){if(document.getElementById('hbCss'))return;const s=document.createElement('style');s.id='hbCss';s.textContent=css;document.head.appendChild(s)}
+  function addCss(){if(document.getElementById('hbCss'))return;const s=document.createElement('style');s.id='hbCss';s.textContent=css+P3CSS;document.head.appendChild(s)}
   addCss();
 
   {const _r0=render;const _r=function(){RND++;try{return _r0.apply(this,arguments)}finally{RND--}};render=function(){RND++;try{return rnd()}finally{RND--}};const rnd=function(){
@@ -1929,7 +2328,7 @@
     if(ON()&&M0&&ae&&M0.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!['checkbox','date'].includes(ae.type)){kp={l:ae.getAttribute('aria-label'),v:ae.value,s:ae.selectionStart,e:ae.selectionEnd}}
     _r();{const w=document.querySelector('.wrap');if(w){w.classList.toggle('hb-on',ON());if(!ON())w.classList.remove('hb-po')}}if(!ON()){sqBadgeSoon();return}addCss();if(!PAGES[page])page='The Squeeze';sqListen();
     const h0=H();if(h0&&h0.sensCan&&h0.sensCan('money','v')&&h0._sensOn&&!h0._sensOn.money&&!render._sl){render._sl=1;h0.sensLoad('money').then(()=>{render._sl=0;soon()})}
-    HOLD=null;const sy=main.scrollTop;main.innerHTML=`<div class="hb">${PAGES[page]()}</div>`;panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';main.scrollTop=sy;{const w=document.querySelector('.wrap');if(w)w.classList.toggle('hb-po',!!main.querySelector('.hb-split.po,.zsplit.po'))}sureMark();sqNavPaint();if(page==='The Squeeze'){sqNav();ui().sqLast=Date.now()}keep();sqBadge();
+    if(page!=='The Squeeze'&&U&&U.sq&&U.sq.fp)U.sq.fp=null;HOLD=null;const sy=main.scrollTop;main.innerHTML=`<div class="hb">${PAGES[page]()}</div>`;panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';main.scrollTop=sy;{const w=document.querySelector('.wrap');if(w)w.classList.toggle('hb-po',!!main.querySelector('.hb-split.po,.zsplit.po'))}sureMark();sqNavPaint();if(page==='The Squeeze'){sqNav();ui().sqLast=Date.now()}keep();sqBadge();try{p3After()}catch(x){if(window.console)console.warn('Producer Hat part 3',x)}
     if(kp&&kp.l){const x=[...main.querySelectorAll('input,textarea')].find(y=>y.getAttribute('aria-label')===kp.l);if(x&&!x.disabled&&x.value===kp.v){x.focus();try{x.setSelectionRange(kp.s,kp.e)}catch(z){}}}}}
 
   function elMut(id,fn,quiet){mut(o=>{const x=elOf(o,id);if(!x)return false;return fn(x,o)},quiet)}
@@ -2068,9 +2467,9 @@
     acctMark:code=>safe(()=>{const r=H().get('phb');const d=r&&r.d;const m=d&&(d.v===2?(d.old||{}).acm:d.acm)||{};return m[code]==='Fixed'||m[code]==='Ask first'?m[code]:''},''),
     kinds:()=>KINDS.concat(own()),scW:sc=>scW(rec(),sc),
     // part 2 · The Squeeze
-    openSqueeze(){const m=SQM;SQM=null;if(m){const s=sq();s.tab='d';s.p.d=[{k:'dec',id:m}];s.ptab.d='decide'}if(ON()){page='The Squeeze';render()}else GroveShell.tool('hat','The Squeeze')},
+    openSqueeze(){const m=SQM;SQM=null;safe(()=>{sq().fp=null});if(m){const s=sq();s.tab='d';s.p.d=[{k:'dec',id:m}];s.ptab.d='decide'}if(ON()){page='The Squeeze';render()}else GroveShell.tool('hat','The Squeeze')},
     vfIn(){SQC=null;if(ON())soon();else sqBadgeSoon()},ciList:()=>ciList(sqRun(true)),ciPin(key){delete SQT.ci[key];SQT.ci=Object.assign({[key]:'ask'},SQT.ci);render()},
-    count:()=>safe(()=>sqCount(),0),squeeze:()=>{const C=sqRun(true);return {decisions:C.D,quick:C.Q,rec:C.s,cont:contOf(C)}},
+    count:()=>safe(()=>sqCount(),0),p3:{brief:id=>{const C=sqRun(true);const d=C.D.find(x=>x.id===id);return d?briefData(C,d):null},inbox:()=>inbox(),sent:id=>sentOf(id),resp:()=>RL.L.slice(),member:n=>memberFor(n),rep:full=>repSrc(!!full)().h,db:id=>dbSrc(id)().h},squeeze:()=>{const C=sqRun(true);return {decisions:C.D,quick:C.Q,rec:C.s,cont:contOf(C)}},
         _reqSug:id=>{const o=rec();const x=elOf(o,id);return x?reqSug(x,o):[]},_suggest:sc=>suggest(sc,rec()),_tray:()=>tray(rec()),_links:id=>{const x=elOf(rec(),id);return x?links(x):[]},_touches:id=>{const o=rec();const x=elOf(o,id);return x?touches(o,x):[]},_ui:()=>ui()};
   {const S0=window.GroveShell;if(S0&&S0.toolChrome&&!S0._sqHook){const tc0=S0.toolChrome;S0.toolChrome=function(){const r=tc0.apply(this,arguments);if(ON()){try{sqBadge()}catch(x){}}else sqBadgeSoon(1);return r};S0._sqHook=1}}
 })();

@@ -61,7 +61,7 @@ export default async (page,ok,shot,errs)=>{
   if(!phone){await click('.gstg .hat');ok('header button opens Producer Hat on The Squeeze',await ev(()=>GroveBoard.tool()==='hat'&&page==='The Squeeze'&&!!document.querySelector('.sqz .zhd h1 em')));
     await click('.gstg .hat');ok('header button again: still The Squeeze',await has('.sqz .ztabs'))}
   else{await ev(()=>GroveShell.tool('hat'));await w(2500);ok('opens on The Squeeze (phone)',await ev(()=>page==='The Squeeze'&&!!document.querySelector('.sqz')))}
-  ok('side nav: The Squeeze first, then Producer’s Brief, Decision Log',await ev(()=>[...document.querySelectorAll('.side .nav')].map(b=>b.dataset.p).join('|')==='The Squeeze|Producer’s Brief|Decision Log'));
+  ok('side nav: The Squeeze first, then Producer’s Brief, Decision Log, then Reports (part 3)',await ev(()=>[...document.querySelectorAll('.side .nav')].map(b=>b.dataset.p).join('|')==='The Squeeze|Producer’s Brief|Decision Log|The Squeeze Report|Decision Brief'));
   ok('fan icon beside the title and in the side nav, title in italic',await ev(()=>!!document.querySelector('.zhd h1 svg.sqi')&&getComputedStyle(document.querySelector('.zhd h1 em')).fontStyle==='italic'&&!!document.querySelector('.side .nav[data-p="The Squeeze"] svg')));
   await fixture(page);
   let s=await SQ();
