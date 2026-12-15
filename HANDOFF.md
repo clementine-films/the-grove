@@ -3550,3 +3550,9 @@ Build the mock's uncommitted-money bar (`DRAW.money(uncommitted, cost, tier)`) i
 4. Production Timeline "Initial Production Book review": KEEP it, a soft item she sets herself (not a hard deadline; she can remove it). Checkout date stays in Settings.
 5. Old tests: retire sp / spblank / ssfn; rewrite nyufill / ssf15 against the new Book.
 - F1 (12:29 PM): AGREED. Travel plan vehicle gets "Secured at" (place, typed once per vehicle, reused daily); time = wrap + load-out + drive back (Travel leg); fills the Safety Plan's "Secured (time · place)" cell dotted until she confirms, either part typeable; the NYU 12-hour driver-call-to-secured flag shows on the row (flag, never block).
+### Outstanding G · Check-In doc markup (Part 2B) — HER ANSWERS (12:33 PM)
+1. My two gear questions (p22 outside rental, p23 school gear hand-off): APPROVED. Her note: on a 1st-year Spring Narrative the NYU equipment pick sheet is NOT required / case by case. Today `noPicksheet()` (grove-pbook.js) silently skips it for MOS / Spring Narrative → make it a switch on the Book (off by default for Spring Narrative and MOS, she can turn it on per production).
+2. UPDATE the Claude Doc "The Squeeze: Check-In questions for NYU grad productions" to match what's live (new gear rows, removed checkout rows).
+3. ADD my Claude-written Trade-off options to the doc so she can mark them up.
+4. Transition sets 7 days either side: KEEP. 5. Re-ask after a week: KEEP. 7. Stuck "close" = 7 days and only typed Highs raise the floor: KEEP BOTH.
+6. "What bit you?" at wrap: she didn't know what it means — explained (12:35 PM), waiting on keep / drop.
