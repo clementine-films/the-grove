@@ -3514,3 +3514,10 @@ Code: `grove-hat.js`, search `PART 5 · AFTER WRAP` (one block + `P5CSS`). Small
 - Overriding their creative pick → "<her full name> overrides <name>’s pick, with a reason".
 - Nothing needed → "Nothing. It settles it".
 - No "You" anywhere (the director reads the page too); full names (Arsh Dhillon rule).
+### Group 3 · Scenarios calls (part 4) — HER ANSWERS (11:16 AM)
+7. Real Board / budget on the left, picker = Schedule + Budget & Books: KEEP.
+8. Re-send opens that day in Call Sheets: KEEP.
+9. Dashed numbers: CHANGE. Meals (the day's catering Need estimate + headcount) and drive back (Travel leg minutes) become dashed fields that read and write their one home. Rideshare cost and notice hours: The Grove proposes a number from facts it holds, she confirms / edits it (a field, never dropped).
+10. "Use the Plan" opens on Finish, Apply one click away: KEEP.
+11. Scene change with empty values: CHANGE. Offer it in + Add a move; its blanks open inline in the stack to fill there. Agreed on the scene only on Apply (as now).
+12. Row wording (grove-scn.js `row(...)`): "Day N · X under the 12-hour day" (was "has X left") · "A rule warns" (was "A rule to watch") · "… · not marked in Casting yet" (was "availability to check") · "Day N · N people would miss their call" · plural bug "3 people's sheets change". Rest unchanged.
