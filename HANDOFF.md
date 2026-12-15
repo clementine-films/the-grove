@@ -3395,3 +3395,15 @@ Built as agreed in the section above (5:41 – 5:43 PM). One list, two tools.
 
 **NEXT for Producer Hat (unchanged order):** (1) her look at the option engine's screenshots + the engine's "my calls she hasn't seen" list (section "Dec 14 (3:52 – 6:10 PM)"); (2) **part 3**, decision pages: needs her answers to questions 1–4 in "Dec 14 (2:30 PM)" (how the director opens a sent decision · "Open full page ›" · day bars on two kinds only · phone mocks first); (3) part 4, Scenarios (screen 9 approved), which also brings editing numbers inside an option; (4) part 5, phone + after-wrap, mock first. Still waiting beside these: the "19 items agreed but not built" list (re-check each against the mock), option close times (no lead times yet), her markup of the Check-In doc.
 
+## Dec 14 (7:04 PM) — PART 3: HER ANSWERS ARE IN. NOTHING OF PART 3 IS BUILT. START HERE (fresh chat): BUILD PART 3.
+
+Spec = section "Dec 14 (2:30 PM)" (the five agreed pieces, what to read, the mock screens `s-gardener`, `s-shared`, `s-day1`, `s-gate`, `s-print`, `s-dbrief`) + the option engine section "Dec 14 (3:52 – 6:10 PM)" (every option on these pages comes from the engine: tiles, fit line, must-land, Ask first). Read the mock itself and the chats it points to, not only the summaries (Working rules).
+
+**Her answers (7:04 PM):**
+1. **The director signs in** to The Grove as a member of the production and sees the decision there. No sign-in-free link, no new database rules. (The director's starting access to `hat` is None; "Send to <director>" has to work with the access the creator grants. Check how the mock's Send reads against that and tell her what the director needs turned on, do not invent a new access level.)
+2. **"Open Full Page ›"** at the top of the side panel; cards keep opening the panel. Agreed.
+3. **Day bars** only on the two decisions The Grove can draw them for (a day over 12 hours, too many shoot days). Agreed.
+4. **Phone: build the phone versions directly, no mocks first** ("Just make the phone versions I don't need the mocks"). Send phone-sized screenshots after it is live.
+
+**Question 5 as it stands now:** the Essentials line under each option IS built (the engine); option close times still out (no lead times); changing a number inside an option = part 4, Scenarios.
+
