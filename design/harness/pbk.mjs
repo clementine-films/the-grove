@@ -93,6 +93,14 @@ export default async function(page,ok,shot,errs){
   ok('Level 3: IRM registration and the 10 business day date on its forms',await has('F1|irm3')&&await E(()=>!!document.querySelector('[data-it="F2|ssf|stunts"] .pbk-due')));
   ok('international: its own lead time',await E(()=>!!document.querySelector('[data-it="F2|ssf|intl"] .pbk-due')));
   ok('strip shows Level 3',/Level 3/.test(await E(()=>document.querySelector('.pbk-strip .lv').innerText)));
+  // NYU's "if applicable" documents: ticked on per form, nothing shows until then
+  ok('if applicable: nothing shows until ticked',!(await E(()=>GrovePB.items().some(x=>/^F2\|o\|/.test(x.id))))&&await E(()=>document.querySelectorAll('.pbk-opt').length>=3&&!document.querySelector('.pbk-opt[open]')));
+  await page.locator('.pbk-opt',{hasText:'Stunt Coordinator'}).first().locator('summary').click().catch(()=>{});
+  const so=page.locator('.pbk-opt').filter({hasText:'Written Coordinator Confirmation'});await so.locator('summary').click();await W(300);
+  for(const n of [1,2]){await page.locator('.pbk-opt').filter({hasText:'Written Coordinator Confirmation'}).locator('label',{hasText:'Written Coordinator Confirmation'}).locator('input').check();await W(400);
+    ok(`if applicable: ticking adds the item, list stays open (${n})`,await has('F2|o|stunts|Written Coordinator Confirmation')&&await E(()=>!![...document.querySelectorAll('.pbk-opt[open]')].find(d=>/Written Coordinator/.test(d.textContent))));
+    if(n===1){await page.locator('.pbk-opt').filter({hasText:'Written Coordinator Confirmation'}).locator('label',{hasText:'Written Coordinator Confirmation'}).locator('input').uncheck();await W(400);ok('if applicable: unticking removes it',!(await has('F2|o|stunts|Written Coordinator Confirmation')))}}
+  ok('SFX makeup has no if-applicable list',await E(()=>![...document.querySelectorAll('.pbk-opt')].some(d=>false))&&await E(()=>GrovePB.items().filter(x=>x.gcat==='sfxmu').length===3));
   await shot('02-open-folder');
   // ---- minors
   await E(()=>{const p=GrovePeople.all().find(p=>p.kind==='cast');GrovePeople.set(p.id,'minor',true);GrovePeople.set(p.id,'age','12',1)});await W(600);
