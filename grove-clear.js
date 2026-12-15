@@ -166,12 +166,14 @@
     if(typeof LOCS!=='undefined')for(const n of Object.keys(LOCS)){const o=LOCS[n]||{};if(o.stage==='Dropped')continue;const id='clr~loc~'+encodeURIComponent(n).replace(/\./g,'%2E');out.push(Object.assign({g:'Locations',id,loc:n,n,as:o.stage||'',days:locDays(n),dk:'loc'},R(id),{st:o.rel==='Signed'?3:o.rel==='Sent'?2:1}))}
     return out}
   const rst=r=>r.nn?0:Math.max(1,Math.min(3,+r.st||1));
+  // NYU's own releases and Crew Deal Memos live in the Production Book (one home); a person given another form stays here
+  const inBook=r=>isNYU()&&!!window.GrovePB&&(r.g==='Locations'?GrovePB.permOf(r.loc)===GrovePB.PERM[0]&&(LOCS[r.loc]||{}).stage==='Locked':['Cast','Day Players','Background','Crew Deal Memos'].includes(r.g)&&!(r.form&&get(r.form)&&!get(r.form).nyu));
   const rForm=r=>{const f=r.form&&get(r.form);return f||formOf(r.dk)};
   function locRows(){if(typeof LOCS==='undefined')return [];return Object.keys(LOCS).map(n=>{const o=LOCS[n]||{};return {n,addr:o.address||'',days:locDays(n),st:o.rel==='Signed'?3:o.rel==='Sent'?2:1,stage:o.stage||''}}).filter(x=>x.stage!=='Dropped')}
   const sc=(n,W)=>`<span class="cl-sc s${n}">${(W||RST)[n-1]}</span>`;
   const fileBtn=r=>{const h=H();if(r.id&&h&&h.get('clx~'+r.id.slice(4)))return `<button class="cl-a" onclick="event.stopPropagation();GroveClear.viewFile('clx~${e(r.id.slice(4))}')">${/\.pdf$/i.test((h.get('clx~'+r.id.slice(4)).d||{}).n||'')?'PDF':'File'}${window.GROVE_AR||''}</button>`;if(r.link)return `<a class="cl-a" href="${e(r.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Link${window.GROVE_AR||''}</a>`;return ''};
   function relShow(r){if(rq&&!JSON.stringify([r.n,r.as]).toLowerCase().includes(rq.toLowerCase()))return false;if(rf==='Not signed')return rst(r)>0&&rst(r)<3;return true}
-  function releasesHTML(){const R=relRows(),Lc=locRows(),ed=canEdit();const act=R.filter(r=>!r.nn);const cnt=x=>act.filter(r=>rst(r)===x).reduce((s,r)=>s+(r.count||1),0);
+  function releasesHTML(){const R=relRows().filter(r=>!inBook(r)),Lc=locRows(),ed=canEdit();const act=R.filter(r=>!r.nn);const cnt=x=>act.filter(r=>rst(r)===x).reduce((s,r)=>s+(r.count||1),0);
     const tot=act.reduce((s,r)=>s+(r.count||1),0);
     let h=`<div class="cl-top"><h1>Releases</h1>${seg(['All','Not signed'],rf,'rf')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search releases" value="${e(rq)}" oninput="GroveClear.rsearch(this.value)">${forms().length?`<button class="cl-btn" onclick="GroveClear.blanksAll()">Print blanks</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.addBg()">+ Release</button>`:''}</div></div>`;
     if(!tot)return h+`<div class="cl-empty">Cast, day players and crew appear here once they are named in People.</div>`;
@@ -603,7 +605,7 @@
   const coiOpen=()=>all('cli').filter(x=>(+x.st||1)<4);
   function insHTML(){const I=insCfg(),ed=canEdit(),dis=ed?'':'disabled';const R=all('cli');const sch=!!I.school;
     let h=`<div class="cl-top"><h1>Insurance</h1><div class="sp">${isNYU()||I.school?`<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${sch?'checked':''} ${dis} onchange="GroveClear.ins('school','',this.checked)"> School production${isNYU()?' · NYU':''}</label>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:''}</div></div>`;
-    const card=([k,l])=>{const P=Object.assign({on:false},(I.pol||{})[k]||{});const sc=sch&&P.sc!==false;const F=(lab,f,o)=>`<label style="display:flex;flex-direction:column;gap:3px"><span class="lbx">${lab}</span><input class="cl-fld" style="width:100%;min-width:0" aria-label="${lab}" ${o&&o.type?`type="${o.type}"`:''} value="${e(P[f]||'')}" ${dis} onchange="GroveClear.ins('${k}','${f}',this.value)"></label>`;
+    const card=([k,l])=>{const P=Object.assign({on:false},(I.pol||{})[k]||{});const sc=sch&&(k==='eq'?P.sc===true:P.sc!==false);const F=(lab,f,o)=>`<label style="display:flex;flex-direction:column;gap:3px"><span class="lbx">${lab}</span><input class="cl-fld" style="width:100%;min-width:0" aria-label="${lab}" ${o&&o.type?`type="${o.type}"`:''} value="${e(P[f]||'')}" ${dis} onchange="GroveClear.ins('${k}','${f}',this.value)"></label>`;
       return `<div class="cl-g" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:260px;flex:1"><div style="display:flex;align-items:center;gap:10px"><b style="font:600 19px 'EB Garamond',serif">${l}</b><label style="margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${P.on?'checked':''} ${dis} onchange="GroveClear.ins('${k}','on',this.checked)"> Carried</label></div>
         ${P.on?`${sch?`<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${sc?'checked':''} ${dis} onchange="GroveClear.ins('${k}','sc',this.checked)"> School covers it</label>`:''}
           ${sc?`<div>Vendors who need a certificate get the school’s.</div>`:`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">${F('Carrier','carrier')}${F('Policy number','no')}${F('From','from',{type:'date'})}${F('To','to',{type:'date'})}${F('Limit','lim')}</div>`}`:''}</div>`};
@@ -633,12 +635,12 @@
     // a "click again" button that was already clicked once stays that way
     for(const [oc,tx] of sure){const b=[...main.querySelectorAll('button[onclick]')].find(x=>x.getAttribute('onclick')===oc);if(b){b.dataset.sure=1;b.textContent=tx}}
     const pp=document.getElementById('pp');let ph='';
-    if(page==='Releases'&&rsel)ph=relPanel(rsel);else if(page==='Clearances'&&csel)ph=clearPanel(csel);else if(page==='Permits'&&psel){ph=permitPanel(psel);if(!ph)psel=null}else if(page==='Music'&&window.GroveMusic)ph=GroveMusic.panel();else if(page==='Placements'&&window.GrovePlace)ph=GrovePlace.panel();
+    if((page==='Releases'||page==='Production Book')&&rsel)ph=relPanel(rsel);else if(page==='Clearances'&&csel)ph=clearPanel(csel);else if(page==='Permits'&&psel){ph=permitPanel(psel);if(!ph)psel=null}else if(page==='Music'&&window.GroveMusic)ph=GroveMusic.panel();else if(page==='Placements'&&window.GrovePlace)ph=GrovePlace.panel();
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}
     if(page==='Forms'&&fsel)paintForm();if(page==='Forms'&&mine===null)loadMine()}}
 
   window.GroveClear={
-    _k:{H,e,nid,today,md,long,money,num,isoOf,get,put,all,canEdit,seeMoney,editMoney,mny,cfg,putCfg,ppl,cScenes,cDays,cst,grp,tbl,seg,isNYU,sdFlags,title,fileName,busy,open,whoLong,addCss},
+    _k:{relRows,inBook,rst,rsel:()=>rsel,daysTxt,sc,fileBtn,H,e,nid,today,md,long,money,num,isoOf,get,put,all,canEdit,seeMoney,editMoney,mny,cfg,putCfg,ppl,cScenes,cDays,cst,grp,tbl,seg,isNYU,sdFlags,title,fileName,busy,open,whoLong,addCss},
     wrapFacts(){return relRows().filter(r=>!r.nn&&rst(r)<3).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:rst(r),count:r.count||1,days:r.days||[]}))},
     sagFor(pid){return all('cls').filter(x=>x.who===pid).map(x=>({id:x.id,n:x.n||'',st:Math.max(1,+x.st||1)}))},sagOn(){return sagOn()},
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p==='Production Book'?isNYU():p==='Safety / Hazards'?!isNYU():p==='Placements'?all('clc').some(c=>c.pl):p!=='SAG-AFTRA'||sagOn()},

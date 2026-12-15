@@ -108,7 +108,7 @@
   function checkout(){const kd=sets().keyDates||{};if(kd.co)return kd.co;try{const h=H();const t=h&&h.get('tl');const m=t&&t.d&&(t.d.ms||[]).find(x=>/equipment check-?out/i.test(x.name||''));if(m&&m.rule&&m.rule.date)return m.rule.date}catch(x){}return ''}
   const retDate=()=>((sets().keyDates||{}).ret)||'';
   const paDue=()=>day1()?bback(day1(),15):'';
-  const rmDue=()=>checkout()?bback(checkout(),10):'';
+  const rmDue=()=>day1()?bback(day1(),10):'';
   const reviewDue=()=>checkout()?addD(checkout(),-21):'';
 
   // ---------- suggestions (facts → a proposed tag)
@@ -196,7 +196,7 @@
       ${sb?`<div class="ssp-full"><b>NYU:</b> ${e(sb.full)}</div>`:''}
       ${sb&&sb.lvl===23?`<div class="ssp-seg" role="group" aria-label="Level">${[2,3].map(l=>`<button type="button" class="${nl===l?'on':''}" onclick="GroveSpecial.pk('lvl',${l})">Level ${l}</button>`).join('')}</div>`:''}
       <label><span>Plan / notes</span><input aria-label="Plan or notes" value="${e(p.note||'')}" oninput="GroveSpecial.pk('note',this.value,1)" placeholder="e.g. Battery candles; fire extinguisher on set"></label>
-      ${warn?`<div class="ssp-warn">Saving this makes the production Level 3 · due to Risk Management ${rmDue()?fmt(rmDue()):'10 business days before equipment checkout'}</div>`:''}
+      ${warn?`<div class="ssp-warn">Saving this makes the production Level 3 · due to Risk Management ${rmDue()?fmt(rmDue()):'10 business days before the first shoot day'}</div>`:''}
       <div class="ssp-act">${p.id?`<button type="button" class="ssp-b" onclick="GroveSpecial.pkDel(this)">Remove</button>`:''}<button type="button" class="ssp-b" onclick="GroveSpecial.pkClose()">Cancel</button><button type="button" class="ssp-b o" ${sb?'':'disabled'} onclick="GroveSpecial.pkSave()">${p.id?'Save':'Add'}</button></div></div>`}
 
   // ---------- scene panel: Special scenes (NYU) / Hazards (outside), suggestions, specialists
@@ -226,7 +226,7 @@
   function putPB(o){const h=H();if(!h||!canBook())return;h.put('ssb',{t:'ssb',ar:'clear',w:['clear'],d:o})}
   const mut=fn=>{const o=PB();fn(o);putPB(o);rr()};
   const pageName=()=>isNYU()?'Production Book':'Safety / Hazards';
-  let tab='ss',btab='book',mkOpen=false,mkDate='',mkSel=new Set();
+  let tab=null;
   const FOLD=[['F1','Production Info'],['F2','Safety Plan'],['F3','Locations'],['F4','Rentals'],['F5','Personnel']];
   const SUBN={fire:'Fire',tools:'Hazardous Tools',water:'Water',heights:'Roofs/Heights',vehicles:'MPV/Cars',animals:'Animals',weapons:'Weapons/Uniforms',stunts:'Stunts'};
   const EXTRA={fire:[['Photo of the fire extinguisher on set (with type)',''],['Overhead diagram of each set-up with fire','Shot Plot · plan diagram']],tools:[['Photos of the tool','Production & Set Needs · item photo'],['Tool handler named + supervision plan','']],
@@ -240,50 +240,8 @@
       if(/\b(van|truck|vehicle|car|suv|minivan|cargo)\b/i.test(t))o.veh=true;else if(/camera|grip|electric|lighting|sound|g&e|lens/i.test(t))o.eq=true;else o.prop=true;m.set(v,o)}
     return [...m.values()].map(o=>Object.assign(o,{onlyVeh:o.veh&&!o.eq&&!o.prop}))};
   const pplAll=()=>{try{return GrovePeople.all()}catch(x){return []}};
-  // every row the book can hold; on = its trigger is met. form = an NYU form The Grove fills (grove-nyuforms.js)
-  function bookRows(){const nyu=isNYU();if(!nyu)return [];const pl=prodLevel();const out=[];const h=H();
-    const R=(f,doc,o)=>out.push(Object.assign({f,doc,key:f+'|'+doc,trg:'Always',on:true},o||{}));
-    const cfgC=(()=>{try{return (h.get('clear')||{}).d||{}}catch(x){return {}}})();const ins=(cfgC.ins||{}).pol||{};
-    // Folder 1
-    R('F1','Final script with scene numbers',{src:Object.keys(S).length?(linked()?'Script Desk · linked script':'Schedule · scenes'):''});
-    R('F1','Student Project Agreement (signed PDF)',{form:'spa'});
-    R('F1','Production schedule',{src:day1()?'Schedule · Shooting Schedule':''});
-    R('F1','Production budget',{src:h&&h.get('bb')?'Budget & Books · Top sheet':''});
-    R('F1','CSI policy (with $25k equipment endorsement)',{src:(ins.eq||{}).on?'Insurance · equipment policy':''});
-    R('F1','I&RM Project Information Form',{online:true});
-    R('F1','Production Task List (NYU workbook)',{form:'task'});
-    // Folder 2
-    R('F2','Safety Plan (completed, signed)',{form:'sp',rm:pl===3});
-    const kinds=new Map();for(const sc of Object.keys(S))for(const x of items(sc)){const o=kinds.get(x.cat)||{lv:0,scs:[]};o.lv=Math.max(o.lv,x.lv);if(!o.scs.includes(sc))o.scs.push(sc);kinds.set(x.cat,o)}
-    for(const [c,o] of kinds){const g=`${SUBN[c]||catS(c)}`;const rm=o.lv===3;const base={grp:g,glv:o.lv,gsc:o.scs,trg:'Always',rm};
-      R('F2','Special Scene Form · '+g,Object.assign({form:'ssf:'+c},base));
-      R('F2',`Photos of the exact locations · ${g}`,Object.assign({src:locked().some(n=>o.scs.some(sc=>S[sc].loc===n))?'Locations':''},base));
-      R('F2',`Email screenshots from everyone participating · ${g}`,base);
-      if(window.GroveNYUF)for(const t of GroveNYUF.adds('ssf:'+c))R('F2',`Addendum presentation for the underwriter: ${t} · ${g}`,base);
-      for(const [d,src] of EXTRA[c]||[])R('F2',`${d} · ${g}`,Object.assign({src:src&&/Storyboard/.test(src)?(h&&h.all('sbf').length?src:''):''},base))}
-    // Folder 3 — one group per locked location
-    locked().forEach((n,i)=>{const L=LOCS[n]||{};const scs=locScs(n);const g=`Location ${i+1}_${n}${scs.length?', Scenes '+scs.join(', '):''}`;
-      // only real permits count (not an insurance certificate kept on the Permits page); "Public location" is her switch, on by itself when a permit is linked
-      const permits=permitsOf(n);const pub=pubOf(n);const coiOn=!!PB().coi[n];
-      R('F3','Condition Report · '+n,{grp:g,loc:n,form:'cr:'+n});
-      R('F3','Signed NYU Location Agreement · '+n,{grp:g,loc:n,trg:'Always',on:!pub,form:'la:'+n,src:L.rel==='Signed'?'Clearances · location agreement':''});
-      R('F3','Permit, or NYC Limited Size & Scope · '+n,{grp:g,loc:n,trg:'Public location',on:pub,pubSw:true,ck:pub,src:permits.some(p=>p.st==='Approved')?'Permits':''});
-      R('F3','Marsh Location Request · '+n,{grp:g,loc:n,trg:'COI needed',on:coiOn,form:'mloc:'+n,coi:'l',ck:coiOn})});
-    // Folder 4
-    const nyuPick=h?h.all('nd').some(r=>r.d&&/nyu/i.test((r.d.from||'')+' '+(r.d.src||''))):false;
-    R('F4','NYU equipment checkout form(s)',{src:nyuPick?'Production & Set Needs · NYU picksheet':''});
-    const VB=PB();vendors().forEach((v,i)=>{const g=`Vendor ${i+1}_${v.n}`;const pap=VB.vpap&&VB.vpap[v.n]!=null?!!VB.vpap[v.n]:true;const coi=VB.vcoi&&VB.vcoi[v.n]!=null?!!VB.vcoi[v.n]:!v.onlyVeh;
-      R('F4','Marsh COI Request · '+v.n,{grp:g,form:'mven:'+v.n,trg:'COI needed',on:pap&&coi,coi:'v',loc:v.n,ck:coi});
-      R('F4','CSI COI Request · '+v.n,{grp:g,form:'csi:'+v.n,trg:'Equipment rental',on:pap&&coi&&v.eq});
-      R('F4','Rental quote (director’s name, dates, replacement values) · '+v.n,{grp:g,trg:'Paperwork needed',on:pap,pap:true,loc:v.n,ck:pap})});
-    // Folder 5
-    const P=pplAll();
-    R('F5','Cast & Crew Contact List (Task List › F5)',{src:P.length?'People':''});
-    R('F5','NYU Media Release for every on-camera performer',{src:(()=>{try{const r=GroveClear.wrapFacts().filter(x=>/cast|performer|background|day/i.test(x.g||''));return r.length&&r.every(x=>x.st>=3)?'Clearances · releases':''}catch(x){return ''}})()});
-    const sag=P.some(p=>p.kind==='cast'&&/SAG-AFTRA Member/.test(p.union||''));
-    R('F5','SAG-AFTRA Student Film Agreement + confirmation email',{trg:'SAG-AFTRA cast',on:sag||!!sets().agreement&&sag});
-    R('F5','Minor performer documents: guardian consent / work permit',{trg:'Minor in cast',on:P.some(p=>p.minor)});
-    return out}
+  // the Book itself lives in grove-pbook.js (GrovePB); other tools still ask here
+  function bookRows(){return isNYU()&&window.GrovePB?GrovePB.rows():[]}
   const STEPS_PA=['Needed','Complete','Sent to PA','Approved'],STEPS_RM=['Needed','Complete','Sent to PA','Ready for RM','Sent to RM','Approved'];
   const stepsOf=r=>r.rm?STEPS_RM:STEPS_PA;
   // a row's state: s = index into its steps, or 'fix'. A row The Grove already holds starts Complete.
@@ -340,27 +298,17 @@
   function ensure(){if(document.getElementById('sspCss'))return;const s=document.createElement('style');s.id='sspCss';s.textContent=ensure.css;document.head.appendChild(s)}
   const K=()=>GroveClear._k;
 
-  function header(){const nyu=isNYU();if(!nyu)return '';const pl=prodLevel();const B=PB();const R=bookRows().filter(r=>r.on);
-    const sent=R.filter(r=>{const s=rowSt(r,B).s;return s!=='fix'&&s>=2}).length,appr=R.filter(r=>{const s=rowSt(r,B).s;return s!=='fix'&&s===stepsOf(r).length-1}).length;
-    const late=d=>d&&d<today()?'pb-late':'';const ed=canBook()&&H().isOwner&&H().isOwner();
-    return `<div class="pb-hd"><div class="lvb ${pl===3?'l3':''}">Level ${pl}</div>
-      <div><span class="k">Share with your PA</span><span class="v ${late(paDue())}">${paDue()?fmt(paDue()):'Set Day 1'}</span><small>15 business days before Day 1</small></div>
-      ${pl===3?`<div><span class="k">Due to Risk Management</span><span class="v ${late(rmDue())}">${rmDue()?fmt(rmDue()):'Set checkout'}</span><small>10 business days before checkout</small></div>`:`<div><span class="k">Reviewed by</span><span class="v">${pl===2?'Production Advisor':'No special scenes'}</span></div>`}
-      <div><span class="k">Equipment checkout</span>${ed?`<input type="date" aria-label="Equipment checkout" value="${e(checkout())}" onchange="GroveSpecial.keyDate('co',this.value)">`:`<span class="v">${checkout()?fmt(checkout()):'—'}</span>`}${checkout()?`<small>Initial book review ~${fmt(reviewDue())}</small>`:''}</div>
-      <div><span class="k">Sent</span><span class="v">${sent} of ${R.length}</span></div><div><span class="k">Approved</span><span class="v">${appr}</span></div></div>`}
-
-  function html(){ensure();const nyu=isNYU();if(!['ss','book','rf'].includes(tab))tab='ss';if(!nyu&&tab==='book')tab='ss';
-    let h=`<div class="cl-top"><h1>${pageName()}</h1><div class="sp">${tab==='book'?`${canBook()?`<button class="cl-btn" onclick="GroveSpecial.mk()">Mark sent…</button>`:''}<label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${PB().show?'checked':''} ${canBook()?'':'disabled'} onchange="GroveSpecial.show(this.checked)"> Show rows not needed</label><button class="cl-btn o" onclick="GroveSpecial.zip()">Download book</button>`:''}${tab==='rf'?rfTop():''}</div></div>`;
-    h+=`<div class="pb-tabs" role="tablist">${[['ss',nyu?'Special scenes':'Safety'],...(nyu?[['book','Book']]:[]),['rf','Reviews & filings']].map(([k,l])=>`<button role="tab" class="${tab===k?'on':''}" onclick="GroveSpecial.tab('${k}')">${l}</button>`).join('')}</div>`;
-    h+=header();
-    if(tab==='ss')h+=ssHTML();else if(tab==='book')h+=bookHTML();else h+=rfHTML();
+  function html(){ensure();const nyu=isNYU();if(!['ss','book','rf'].includes(tab)||(!nyu&&tab==='book')||(tab==='book'&&!window.GrovePB))tab=nyu&&window.GrovePB?'book':'ss';
+    let h=`<div class="cl-top${nyu?' pbk':''}"><h1>${pageName()}${nyu?' <span class="pbk-tag">NYU</span>':''}</h1><div class="sp">${tab==='book'?GrovePB.top():''}${tab==='rf'?rfTop():''}</div></div>`;
+    h+=`<div class="pb-tabs" role="tablist">${(nyu?[['book','Book'],['ss','Special Scenes'],['rf','Reviews & Filings']]:[['ss','Safety'],['rf','Reviews & filings']]).map(([k,l])=>`<button role="tab" class="${tab===k?'on':''}" onclick="GroveSpecial.tab('${k}')">${l}</button>`).join('')}</div>`;
+    if(tab==='ss')h+=ssHTML();else if(tab==='book')h+=GrovePB.html();else h+=rfHTML();
     return h}
 
   // ---- Special scenes / Safety tab: suggestions, tagged scenes, dismissed
   function ssHTML(){const nyu=isNYU();const ed=canTag();const P=waiting();const pl=prodLevel();let h='';
     const card=(p,d)=>{const C=nyu&&RISKM[p.cat];const sb=C&&p.sub&&C.subs[p.sub];const nl=sb?(sb.lvl===23?3:sb.lvl):0;
       const alt=C?typeOpts(p.cat).filter(([k])=>k!==p.sub):[];
-      return `<div class="pb-card"><span class="sc">Sc ${e(p.sc)}</span><div><div>${propLab(p)}</div><div class="f">${e(p.src)} · ${e(p.fact)}</div>${!d&&nl===3&&pl<3?`<div class="w">Confirming makes the production Level 3 · due to Risk Management ${rmDue()?fmt(rmDue()):'10 business days before checkout'}</div>`:''}</div>
+      return `<div class="pb-card"><span class="sc">Sc ${e(p.sc)}</span><div><div>${propLab(p)}</div><div class="f">${e(p.src)} · ${e(p.fact)}</div>${!d&&nl===3&&pl<3?`<div class="w">Confirming makes the production Level 3 · due to Risk Management ${rmDue()?fmt(rmDue()):'10 business days before the first shoot day'}</div>`:''}</div>
         <div class="a">${d?(ed?`<button class="ssp-b" onclick="GroveSpecial.restore(${q(p.sc)},'${p.key}')">Restore</button>`:''):ed?`<button class="ssp-b o" onclick="GroveSpecial.confirm(${q(p.sc)},'${p.key}')">${!nyu||sb?'Confirm':'Choose type'}</button>${sb&&alt.length?`<select aria-label="Pick another type" onchange="if(this.value)GroveSpecial.other(${q(p.sc)},'${p.key}',this.value)"><option value="">Pick another…</option>${alt.map(([k,v])=>`<option value="${k}">${e(v.short)} · ${v.lvl===23?'L2–3':'L'+v.lvl}</option>`).join('')}</select>`:''}<button class="ssp-b" onclick="GroveSpecial.dismiss(${q(p.sc)},'${p.key}')">Not this</button>`:''}</div></div>`};
     h+=K().grp('ss:prop','Suggested',P.length?`<span class="badge">${P.length}</span>`:'0',P.length?`<div style="padding:4px 0 8px">${P.map(p=>card(p)).join('')}</div>`:`<div style="padding:4px 16px 16px">Nothing waiting. Suggestions come from the Lighting Plan, Locations, Production &amp; Set Needs, Casting${linked()?'':' and the script'}.</div>`,'',true);
     const T=Object.keys(S).filter(k=>items(k).length).sort((a,b)=>parseFloat(a)-parseFloat(b)||String(a).localeCompare(b));
@@ -388,27 +336,9 @@
       <div>${stepsHTML(r,st,ed)}${sentAt?`<div style="margin-top:4px;font:700 11px Lato,sans-serif">${sentAt==='rm'?'RM':'PA'} <input type="date" aria-label="Sent date" ${ed?'':'disabled'} value="${e(st.d[sentAt]||'')}" onchange="GroveSpecial.sentD(${q(r.key)},'${sentAt}',this.value)"></div>`:''}</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${act}</div>
       ${r.form&&window.GroveNYUF&&GroveNYUF.isFill&&GroveNYUF.isFill(r.form)?GroveNYUF.factsH(r.form):''}${st.s==='fix'?`<div class="nt"><textarea aria-label="Note from the review" rows="2" ${ed?'':'disabled'} data-keep="pbn:${e(r.key)}" placeholder="What the review asked for" onchange="GroveSpecial.note(${q(r.key)},this.value)">${e(st.note)}</textarea></div>`:''}</div>`}
-  function bookHTML(){const B=PB();const R=bookRows();const show=B.show;let h='';
-    if(btab==='review')return h+subTabs()+reviewHTML(R,B);
-    h+=subTabs();
-    if(mkOpen){const C=R.filter(r=>r.on&&rowSt(r,B).s===1);h+=`<div class="pb-mk"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><b>Mark sent to your PA</b><input type="date" aria-label="Date sent" value="${e(mkDate||today())}" onchange="GroveSpecial.mkD(this.value)"><button class="ssp-b o" ${mkSel.size?'':'disabled'} onclick="GroveSpecial.mkGo()">Mark ${mkSel.size} sent</button><button class="ssp-b" onclick="GroveSpecial.mk()">Close</button></div>
-      ${C.length?C.map(r=>`<label><input type="checkbox" ${mkSel.has(r.key)?'checked':''} onchange="GroveSpecial.mkT(${q(r.key)},this.checked)"> ${e(r.doc)}</label>`).join(''):'<div>No rows are Complete yet.</div>'}</div>`}
-    for(const [f,name] of FOLD){const L=R.filter(r=>r.f===f&&(show||r.on||r.coi||r.pap||r.pubSw));const on=R.filter(r=>r.f===f&&r.on);const sent=on.filter(r=>{const s=rowSt(r,B).s;return s!=='fix'&&s>=2}).length;
-      let body='';let lastG=null;for(const r of L){if(r.grp&&r.grp!==lastG){lastG=r.grp;body+=`<div class="pb-grp">${e(r.grp)}${r.glv?' '+lvChip(r.glv,1):''}${r.gsc?`<small style="font:700 11px Lato,sans-serif;color:#111">Sc ${e(r.gsc.join(', '))}</small>`:''}</div>`}
-        body+=r.on?rowHTML(r,B):`<div class="pb-row" data-row="${e(r.key)}"><div><div class="doc">${e(r.doc)}</div>${r.coi||r.pap||r.pubSw?'':`<span class="pb-trg">${e(r.trg)}</span>`}${canBook()?togH(r):''}</div><div></div><div><i>Not needed</i></div><div></div></div>`}
-      h+=K().grp('pb:'+f,`${f} · ${name}`,`${sent} of ${on.length} sent`,body||'<div style="padding:4px 16px 16px">Nothing needed here yet.</div>','',f!=='F1'&&f!=='F5')}
-    return h}
-  const subTabs=()=>`<div class="pb-tabs" role="tablist" style="margin-top:-4px">${[['book','Book'],['review','Review']].map(([k,l])=>`<button role="tab" class="${btab===k?'on':''}" onclick="GroveSpecial.btab('${k}')">${l}</button>`).join('')}</div>`;
-  function reviewHTML(R,B){R=R.filter(r=>r.on);let h=`<div class="pb-sum"><span>Needed ${R.filter(r=>rowSt(r,B).s===0).length}</span><span>Complete ${R.filter(r=>rowSt(r,B).s===1).length}</span><span>Fix ${R.filter(r=>rowSt(r,B).s==='fix').length}</span></div>`;
-    h+=K().tbl([0,200,120],['Folder','Readiness',''],FOLD.map(([f,n])=>{const L=R.filter(r=>r.f===f);const ok=L.filter(r=>{const s=rowSt(r,B).s;return s!=='fix'&&s>=1}).length;return `<tr><td><b>${f} · ${n}</b></td><td><div class="pb-bar" style="width:180px"><i style="width:${L.length?Math.round(100*ok/L.length):0}%"></i></div></td><td>${ok} of ${L.length} ready</td></tr>`}).join(''));
-    const need=R.filter(r=>{const s=rowSt(r,B).s;return s===0||s==='fix'});
-    h+=K().grp('pb:need','Still needed',String(need.length),need.length?need.map(r=>rowHTML(r,B)).join(''):'<div style="padding:4px 16px 16px">Everything is in.</div>','',true);
-    h+=K().grp('pb:gen','Notes from the review','',`<div style="padding:4px 16px 16px"><textarea style="width:100%;box-sizing:border-box;font:13px Lato,sans-serif;border:1.5px solid #c9c0b0;padding:6px;color:#111" rows="4" aria-label="Notes from the review" ${canBook()?'':'disabled'} data-keep="pbgen" onchange="GroveSpecial.gen(this.value)">${e(B.gen||'')}</textarea><div style="font-size:12px;margin-top:6px">A row your Production Advisor sends back: click its Fix and write what they asked for.</div></div>`,'',true);
-    return h}
-
   // ---- Reviews & filings (every production)
   const ANCH={d1:'first shoot day',co:'equipment checkout',sc:'tagged scene’s shoot day'};
-  const NYU_RF=()=>isNYU()?[{id:'n1',lk:1,w:'Share the Production Book',r:'Production Advisor',n:15,a:'d1',t:'ALWAYS'},{id:'n2',lk:1,w:'Special scenes submission',r:'NYU Insurance & Risk Management',n:10,a:'co',t:'L3'}]:[];
+  const NYU_RF=()=>[];
   function trigList(){const nyu=isNYU();return [['ALWAYS','Always'],...(nyu?[['L3','Level 3']]:[]),['PUB','Public location'],...(nyu?CODES.map(c=>[c,catS(c)+' tag']):SAFE.map(([k,n])=>[k,n+' flag']))]}
   const trigLab=k=>(trigList().find(x=>x[0]===k)||[k,k])[1];
   const pubLoc=()=>locked().some(n=>{try{return GroveClear.permitsFor(n).length>0}catch(x){return false}});
@@ -434,25 +364,12 @@
     // rows to collect (outside productions: here; NYU: in the Book's Folder 2)
     if(!isNYU()){const C=(B.rf||[]).filter(x=>x.row&&rfDates(x).length);if(C.length)h+=K().grp('rf:col','To collect',String(C.length),C.map(x=>rowHTML({key:'rf|'+x.id,doc:`${x.w}${x.r?' · '+x.r:''}`,trg:'Always',on:true,f:'X'},B)).join(''),'',true)}
     return h}
-  // her filings that add a row: NYU → Folder 2 of the Book
-  {const _br=bookRows;bookRows=function(){const out=_br();if(!isNYU())return out;for(const x of PB().rf||[])if(x.row&&rfDates(x).length)out.push({f:'F2',doc:`${x.w}${x.r?' · '+x.r:''}`,key:'rf|'+x.id,trg:'Reviews & filings',on:true,grp:'Reviews & filings',rm:false});return out}}
-
   // ---- Production Timeline
   function tlItems(h){if(!h.canSee('clear'))return [];const out=[];const go=`GroveShell.tool('clear',${q(pageName())})`;
     for(const x of allRF())for(const d of rfDates(x))if(d.d)out.push({name:`${x.w}${d.sc?' · Sc '+d.sc:''} · ${x.r}`,d:d.d,stage:'pre',imp:'desk',src:pageName(),go});
     if(isNYU()&&reviewDue())out.push({name:'Initial Production Book review (about 3 weeks before checkout)',d:reviewDue(),stage:'pre',imp:'meet',src:'Production Book',go});
     return out}
   const tlReg=n=>{if(!window.GroveTL){if((n||0)<50)setTimeout(()=>tlReg((n||0)+1),100);return}GroveTL.provide(tlItems)};setTimeout(tlReg,0);
-
-  // ---- ZIP of the book (NYU folder names), uploaded files + forms The Grove fills
-  async function zipBook(){const R=bookRows().filter(r=>r.on);const files=[];const FN=Object.fromEntries(FOLD.map(([f,n],i)=>[f,`Folder ${i+1} – ${n}`]));
-    const b64=u=>{const s=atob(u.split(',')[1]||'');const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};
-    const safe=s=>String(s).replace(/[\\/:*?"<>|]+/g,' ').trim();
-    for(const r of R){const up=upOf(r.key);const dir=FN[r.f]+(r.grp?'/'+safe(r.grp):'');
-      if(up)files.push({name:`${dir}/${safe(up.n||r.doc)}`,data:b64(up.u)});
-      if(r.form&&window.GroveNYUF&&GroveNYUF.bytes){try{const o=await GroveNYUF.bytes(r.form);if(o)files.push({name:`${dir}/${safe(o.name)}`,data:o.data})}catch(x){}}}
-    if(!files.length){tst('Nothing to put in the book yet: upload files or fill the forms first.');return}
-    const z=GroveNYUF&&GroveNYUF.zip?GroveNYUF.zip(files):null;if(!z)return;const a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=`${safe((H().doc.title||'Production').toUpperCase())}_Production Book_${today()}.zip`;document.body.appendChild(a);a.click();a.remove()}
 
   // ---------- Rules & Requirements › Schools (account level)
   let chLv='a',chQ='',chOpen=new Set(),chVf=null,chVfOk=false,vfSt=null,vfP=null;
@@ -471,9 +388,12 @@
         <label style="display:flex;gap:6px;align-items:center;font-weight:700" onclick="event.stopPropagation()"><input type="checkbox" ${v?'checked':''} onchange="GroveSpecial.chVf(this.checked)"> Verified${v?' '+e(fmt(v.at)):''}</label><span style="font-weight:700">🔒 Locked</span>${due?'<span class="pb-trg" style="border-color:#8a5a00;color:#8a5a00">Due for an update</span>':''}</summary>
       <div style="padding:0 16px 16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span style="font-weight:700">Applies to</span><span>Productions marked NYU in Settings</span><div class="ssp-seg" style="margin-left:auto">${[['a','All'],['2','Level 2'],['3','Level 3']].map(([k,l])=>`<button type="button" class="${chLv===k?'on':''}" onclick="GroveSpecial.chLv('${k}')">${l}</button>`).join('')}</div></div>
       <table class="pb-tbl" style="margin-bottom:10px"><thead><tr><th>Deadline</th><th>Counted from</th><th>Applies when</th></tr></thead><tbody>
-        <tr><td><b>Share the Production Book with your Production Advisor</b></td><td>15 business days before the first shoot day</td><td>Always</td></tr>
-        <tr><td><b>Submit to Insurance &amp; Risk Management</b></td><td>10 business days before equipment checkout</td><td><span class="ssl l3">Level 3</span></td></tr>
-        <tr><td><b>Initial Production Book review</b></td><td>About 3 weeks before equipment checkout</td><td>Always</td></tr></tbody></table>
+<tr><td><b>Materials Shared With the Advisor</b></td><td>15 business days before the first shoot day</td><td>Always</td></tr>
+        <tr><td><b>IRM Review of Special Scenes</b></td><td>10 business days before the first shoot day</td><td><span class="ssl l3">Level 3</span></td></tr>
+        <tr><td><b>Contract Review of a Third-Party Agreement</b></td><td>10 business days, before signing</td><td>Third-party agreement</td></tr>
+        <tr><td><b>COIs</b></td><td>5 business days before the first shoot day</td><td>COI needed</td></tr>
+        <tr><td><b>Picksheet to the Production Office</b></td><td>3 business days before the first shoot day</td><td>NYU gear</td></tr>
+        <tr><td><b>International Production</b></td><td>4 to 6 weeks before the first shoot day</td><td>International</td></tr></tbody></table>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin-bottom:10px"><span class="ssl" style="border-style:dashed">Level 1</span> no special scenes <span class="ssl">Level 2</span> all simple, Production Advisor <span class="ssl l3">Level 3</span> any complex, Risk Management</div>
       ${cats||'<div>No types match.</div>'}</div></details>`;
     if(GroveSpecial.schoolsExtra)try{h+=GroveSpecial.schoolsExtra()}catch(x){console.error(x)}
@@ -485,7 +405,7 @@
   // only real permits count (not an insurance certificate kept on the Permits page); "Public location" is her switch, on by itself when a permit is linked
   const permitsOf=n=>{try{return GroveClear.permitsFor(n).filter(p=>!/insurance|certificate|coi/i.test((p.kind||'')+' '+(p.n||'')))}catch(x){return []}};
   const pubOf=n=>{const pb0=((PB()||{}).pub||{})[n];return pb0!=null?!!pb0:permitsOf(n).length>0};
-  window.GroveSpecial={nyuVerified,pubOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,
+  window.GroveSpecial={nyuVerified,pubOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,rfDates,
     paDue,rmDue,reviewDue,day1,checkout,retDate,pageName,isNYU,bback,fmt,upOf,
     level(k,sc){const x=items(sc).find(i=>i.k===k);return x&&x.lv?'L'+x.lv:null},
     // scene panel
@@ -509,7 +429,7 @@
     restore(sc,key){const s=S[sc];if(!s||!s.ssd||!canTag())return;delete s.ssd[key];if(!Object.keys(s.ssd).length)delete s.ssd;sv();rr()},
     goScene(sc){try{GroveShell.tool('sched','Schedule');setTimeout(()=>{try{schTab='Board';pick(sc)}catch(x){}},400)}catch(x){}},
     // page
-    tab(k){tab=k;rr()},btab(k){btab=k;rr()},show(v){mut(o=>{o.show=!!v})},
+    tab(k){tab=k;rr()},
     st(key,i){if(!canBook())return;mut(o=>{const x=Object.assign({d:{}},o.rows[key]||{});const r=bookRows().find(y=>y.key===key);const S0=r?stepsOf(r):STEPS_PA;
       if(i==='fix'){x.s=x.s==='fix'?1:'fix'}else{x.s=i;const w=S0[i];if(w==='Sent to PA'&&!x.d.pa)x.d.pa=today();if(w==='Sent to RM'&&!x.d.rm)x.d.rm=today();if(w==='Approved'&&!x.d.ok)x.d.ok=today()}o.rows[key]=x})},
     sentD(key,k,v){mut(o=>{const x=Object.assign({d:{}},o.rows[key]||{});x.d=Object.assign({},x.d,{[k]:v||today()});o.rows[key]=x})},
@@ -519,15 +439,12 @@
     pubL(n,on){mut(o=>{o.pub=Object.assign({},o.pub,{[n]:on?1:0})})},
     pap(n,on){mut(o=>{o.vpap=Object.assign({},o.vpap,{[n]:on?1:0})})},
     keyDate(k,v){try{GroveTeam.keyDate(k,v);setTimeout(rr,300)}catch(x){}},
-    mk(){mkOpen=!mkOpen;mkSel=new Set();rr()},mkD(v){mkDate=v},mkT(k,on){if(on)mkSel.add(k);else mkSel.delete(k);rr()},
-    mkGo(){const d=mkDate||today();const ks=[...mkSel];mkOpen=false;mkSel=new Set();mut(o=>{for(const k of ks){const x=Object.assign({d:{}},o.rows[k]||{});x.s=2;x.d=Object.assign({},x.d,{pa:d});o.rows[k]=x}})},
     up(key){if(!canBook())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);
       try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){if(f.size>600000){tst('This PDF is over 600 KB. Keep it in your Drive and upload it to NYU from there.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await f.arrayBuffer()))}
         else{const o=await GroveImg.shrink(f,'photo');if(!o){tst('This image can’t be kept here.');return}u=o.u}}catch(x){tst('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
       H().put(upKey(key),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});const B=PB();const r=bookRows().find(y=>y.key===key);if(r&&rowSt(r,B).s===0)GroveSpecial.st(key,1);else rr()};i.click()},
     unup(key,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canBook())return;H().remove(upKey(key));rr()},
     view(key){const u=upOf(key);if(!u)return;const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m)},
-    zip:zipBook,
     // reviews & filings
     ra(k,v){rfAdd[k]=k==='n'?Math.max(0,parseInt(v,10)||0):v;if(k!=='w'&&k!=='r'&&k!=='n')rr();else{const b=document.querySelector('.pb-add .ssp-b.o');if(b)b.disabled=!rfAdd.w.trim()}},
     rfNew(){if(!rfAdd.w.trim())return;const x=Object.assign({id:'h'+nid()},rfAdd,{w:rfAdd.w.trim(),r:String(rfAdd.r||'').trim()});rfAdd={w:'',r:'',n:5,a:'d1',t:'ALWAYS',row:true};mut(o=>{o.rf=(o.rf||[]).concat([x])})},
@@ -542,7 +459,7 @@
     chQ(v){chQ=v;const el=document.getElementById('ghFest');schools(el);const i=el&&el.querySelector('input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     chLv(k){chLv=k;schools(document.getElementById('ghFest'))},chT(c,on){if(on)chOpen.add(c);else chOpen.delete(c)},
     chVf(on){chVf=Object.assign({},chVf||{});if(on)chVf.nyu={at:today()};else delete chVf.nyu;chVfOk=true;vfSt=chVf;if(window.GroveHat&&GroveHat.vfIn)GroveHat.vfIn();const c=acct();if(c)c.doc('vf_school').set({kind:'vf',v:chVf}).catch(()=>tst('Couldn’t save to your account. Check your connection.'));schools(document.getElementById('ghFest'))},
-    _reset(){PK=null;tab='ss';btab='book';mkOpen=false}};
+    _reset(){PK=null;tab=null}};
 
   // ---------- nav badge (suggestions waiting) — after every redraw of the Clearances tool
   {const _r=render;render=function(){_r.apply(this,arguments);try{if(typeof PROD==='undefined'||!PROD||GroveBoard.tool()!=='clear')return;const b=document.querySelector(`.nav[data-p="${pageName()}"]`);if(!b||b.querySelector('.badge'))return;const n=waiting().length;if(n)b.insertAdjacentHTML('beforeend',`<span class="badge">${n}</span>`)}catch(x){}}}

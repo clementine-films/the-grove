@@ -375,4 +375,6 @@
     seed(h,o){const P=(id,t,d)=>h.put(id,{t,ar:'loc',w:['loc'],d});for(const c of o.cands||[]){const d=Object.assign({},c);const id=d.id;delete d.id;P(id,'scand',d)}
       for(const t of o.techs||[]){const d=Object.assign({},t);const id=d.id;delete d.id;P(id,'tscout',d)}if(o.cfg)P('scoutcfg','scoutcfg',o.cfg);
       if(o.pq)h.put('pwrq',{t:'pwrq',ar:'base',w:['loc','seq'],d:{q:o.pq}})}};
+  // the Production Book's Location Photos fill from here
+  GroveScout.photosOf=n=>{try{return scands().filter(c=>c.stage!=='Dropped'&&(c.loc||c.name)===n).flatMap(photos)}catch(x){return []}};
 })();
