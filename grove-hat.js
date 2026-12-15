@@ -1611,7 +1611,7 @@
   function squeezeHTML(){{const fp=fpOf();if(fp){const C=sqRun(true);if(fp.v==='resp')return `<div class="sqz zf">${rcvPage(C,fp.id)}</div>`;const d=sqD(fp.id);if(d){const u=sq();const po=!!(u.p.d&&u.p.d.length);return `<div class="sqz zf"><div class="zsplit ${po?'po':''}" data-zs="d"><div class="zlist">${fp.v==='shared'&&d.own.k!=='you'?svPage(C,d):fpPage(C,d)}</div>${po?`<aside class="zpan" aria-label="Details">${panelHTML(C,'d')}</aside>`:''}</div></div>`}sq().fp=null}}
     const C=sqRun(true);const u=sq();const scr=u.tab==='s'?'s':'d';const ed=canEdit();const st=u.p[scr]&&u.p[scr].length;const pan=st?panelHTML(C,scr):'';const po=!!(u.p[scr]&&u.p[scr].length);
     return `<div class="sqz"><div class="zsplit ${po?'po':''}" data-zs="${scr}"><div class="zlist">
-      <div class="zhd"><h1>${fan('sqi')}<em>The Squeeze</em></h1><span class="zsub">${e(dayLine(C))}</span><span class="zsp">${scr==='d'&&ed?`<button type="button" class="zb" data-a="add">+ Add a decision</button>`:''}<button type="button" class="zb" data-a="prsq">Print</button></span></div>
+      <div class="zhd"><h1>${fan('sqi')}<em>The Squeeze</em></h1><span class="zsub">${e(dayLine(C))}</span><span class="zsp">${awBtn()}${scr==='d'&&ed?`<button type="button" class="zb" data-a="add">+ Add a decision</button>`:''}<button type="button" class="zb" data-a="prsq">Print</button></span></div>
       ${inboxBox()}${scr==='d'?rsvHTML(C):''}
       <div class="ztabs"><button type="button" class="${scr==='d'?'on':''}" data-a="tab" data-k="d">Decide</button><button type="button" class="${scr==='s'?'on':''}" data-a="tab" data-k="s">Status</button></div>
       ${scr==="d"?sqDecideHTML(C,ed):statusHTML(C,ed)}
@@ -1664,6 +1664,9 @@
     goexp(){GroveShell.tool('budget');safe(()=>GroveBB.go('Expenses'))},
     rkuse(el){if(window.GroveScn)GroveScn.usePlan(el.dataset.id,el.dataset.n)},
     rpopen(el){if(window.GroveScn)GroveScn.usePlan(el.dataset.id,'')},
+    awgo(){sq().fp=null;page=AWP;render();setTimeout(()=>{main.scrollTop=0},0)},
+    awx(){sq().fp=null;page='The Squeeze';render();setTimeout(()=>{main.scrollTop=0},0)},
+    awcall(el){GroveShell.tool('call','Days');setTimeout(()=>{safe(()=>GroveCall.setDay(el.dataset.d))},0)},
     toscn(el){const d=sqD(el.dataset.id);const x=d&&optOf(d,el.dataset.l);if(x&&x.rx&&window.GroveScn)GroveScn.fromOption(d.t,x)},
     gotool(el){if(el.dataset.t==='exp')return SQA.goexp();if(el.dataset.it&&window.GrovePB)return GrovePB.goItem(el.dataset.it);GroveShell.tool(el.dataset.t,el.dataset.p)},
     pclose(){const u=sq();u.p[scrKey()]=null;u.psz=null;render()},
@@ -1684,8 +1687,8 @@
     lf(el){sq().lf=el.dataset.k;render()},
     lrow(el){const u=sq();u.lop[el.dataset.id]=u.lop[el.dataset.id]?0:1;render()},
     // part 3
-    fp(el){const u=sq();const s=scrKey();u.fp={id:el.dataset.id,v:'page',from:s==='l'?'l':'d'};u.p[s]=null;u.p.d=null;u.psz=null;page='The Squeeze';render();setTimeout(()=>{main.scrollTop=0},0)},
-    fpback(){const u=sq();const f=u.fp&&u.fp.from;u.fp=null;u.again=0;u.sndo=null;if(f==='l')page='Decision Log';render();setTimeout(()=>{main.scrollTop=0},0)},
+    fp(el){const u=sq();const s=scrKey();u.fp={id:el.dataset.id,v:'page',from:page===AWP?'n':s==='l'?'l':'d'};u.p[s]=null;u.p.d=null;u.psz=null;page='The Squeeze';render();setTimeout(()=>{main.scrollTop=0},0)},
+    fpback(){const u=sq();const f=u.fp&&u.fp.from;u.fp=null;u.again=0;u.sndo=null;if(f==='l')page='Decision Log';if(f==='n')page=AWP;render();setTimeout(()=>{main.scrollTop=0},0)},
     fpv(el){const u=sq();if(!u.fp)return;u.fp.v=el.dataset.v==='shared'?'shared':'page';u.sndo=null;render();setTimeout(()=>{main.scrollTop=0},0)},
     golog(){const u=sq();u.fp=null;page='Decision Log';render()},
     godb(el){const u=sq();u.dbid=el.dataset.id;u.fp=null;page='Decision Brief';render();setTimeout(()=>{main.scrollTop=0},0)},
@@ -1942,7 +1945,7 @@
       ${d.prot.el.length||(d.prot.sc||[]).length?`<div class="zprot"><b>Protects</b>${d.prot.el.map(id=>elChip(C,id)).join('')}${scTop(C,d)}</div>`:''}
       <div class="zf-acts">${v!=='shared'&&w.k!=='you'?`<button type="button" class="zb" data-a="fpv" data-v="shared">Shared View ›</button>`:''}<button type="button" class="zb" data-a="godb" data-id="${e(d.id)}">Decision Brief ›</button></div>${sendHTML(C,d,v==='shared'?'s':'p')}
       ${d.nothing&&!d.dec?`<div class="zf-nothing${d.k==='gate'?' r':''}"><b>If nothing is decided:</b> ${e(d.nothing)}</div>`:''}</div>${fuseH(d)}</div>`}
-  function fpPage(C,d){const ed=canEdit();const u=sq();const fp=u.fp;const x=optOf(d,selOf(d));const back=fp.from==='l'?'‹ Decision Log':'‹ The Squeeze';
+  function fpPage(C,d){const ed=canEdit();const u=sq();const fp=u.fp;const x=optOf(d,selOf(d));const back=fp.from==='l'?'‹ Decision Log':fp.from==='n'?'‹ '+AWP:'‹ The Squeeze';
     const gate=d.k==='gate';const body=gate||isPh()?optCards(C,d,ed):optGrid(C,d,ed);
     return `<button type="button" class="zf-back" data-a="fpback">${back}</button>${fpHead(C,d,ed,'page')}${dsBanner(C,d,ed)}${lvStrip(C,d,x)}${dayBars(C,d,x)}${fpMoney(C,d,ed)}${body}${prevLine(C,d)}${recBox(d)}${decBar(C,d,ed)}`}
   // the shared view: their side outlined with their name, hers solid black, the option letters between
@@ -2129,7 +2132,104 @@
   @media (max-width:700px){.zp-sheet{padding:16px 12px}.zp-rsv,.zp-2{grid-template-columns:minmax(0,1fr)}.zp-opts{grid-template-columns:minmax(0,1fr)!important}.zp-rh{flex-direction:column;align-items:flex-start}.zp-sheet .zp-tot,.zp-sheet .zp-mon{display:block;overflow-x:auto}.zp-fl input,.zp-fl textarea,.zf-dbt select,.zf-dbt textarea,.zf-dbt input[type=text],.zf-sndp input,.zf-sv .hd .zfin{font-size:16px}}
 `;
 
-  const PAGES={'Scenarios':()=>window.GroveScn?GroveScn.pageHTML():'','The Squeeze':squeezeHTML,'Producer’s Brief':briefHTML,"Producer's Brief":briefHTML,'Decision Log':logHTML,'The Squeeze Report':repHTML,'Decision Brief':dbHTML};
+  // =====================================================================================================================
+  // PART 5 · AFTER WRAP (Dec 15). Mock screen 13, the third phone ("After wrap · tonight", design/producer-hat/mock.html);
+  // the black ground was her answer 5 (Dec 13, 7:16 PM). Once the day's DPR is in, Producer Hat on a phone opens straight to
+  // Tonight's Calls: the open decisions due before the next call, each with its options to tap and Decide (the same callState,
+  // the same "go" action, so the log entry and everything Decide writes is the desktop's), then Checked for Tomorrow (crew and
+  // cast rest from the DPR's real times against the next day's call sheet, P.turnCrew / P.turnCast).
+  // The window: the last shoot day whose call has passed has its DPR in (GroveDPR.filed), until the next shoot day's call or
+  // 12:00 PM the day after the wrap day, whichever comes first. Nothing stored: worked out every time the page draws.
+  // =====================================================================================================================
+  const AWP='Tonight’s Calls';let AWNO=false;
+  // on a phone, landing on The Squeeze (not a decision or full page) inside the window goes to Tonight's Calls
+  const awJump=()=>{if(ON()&&page==='The Squeeze'&&isPh()&&!(U&&U.sq&&U.sq.fp)&&awOn()){page=AWP;render()}};
+  function awState(){const F=sqFacts();const now=Date.now();const st=F.dk.filter(d=>{const c=F.dCall(d);return c!=null&&c<=now});if(!st.length)return null;
+    const w=st[st.length-1];if(!safe(()=>GroveDPR.filed(w),false))return null;const nx=F.dk[F.dk.indexOf(w)+1]||'';const nc=nx?F.dCall(nx):null;
+    const noon=isoTs(F.dIso(w),36*60);const end=nc!=null&&nc>now?Math.min(nc,noon):noon;if(now>=end)return null;
+    const tm=safe(()=>GroveDPR.facts(w).tm.T,null)||{};const wv=tm.wrap&&tm.wrap.v!=null?tm.wrap.v:null;
+    return {F,w,nx,nc,end,hz:nc!=null&&nc>now?nc:end,since:F.dCall(w),wrap:wv}}
+  const awOn=()=>!!safe(()=>awState(),null);
+  function awList(C,A){const by=d=>d.by!=null&&d.by<=A.hz;return {open:C.D.filter(d=>!d.dec&&!d.snz&&by(d)).sort(cmpD(C)),done:C.D.filter(d=>d.dec&&by(d)&&(d.dec.at||0)>=(A.since||0))}}
+  // the countdown on black: "Tonight · 10:30 PM", "By Call · 7:00 AM", or the date
+  const awWhen=(d,A)=>{if(d.h<0)return `Passed · ${byS(d)}`;const t=clk(d.by);if(sameDay(d.by,Date.now()))return `${new Date(d.by).getHours()>=17?'Tonight':'Today'} · ${t}`;if(A.nc!=null&&Math.abs(d.by-A.nc)<6e4)return `By Call · ${t}`;return d.by<=A.hz?`${dWk(d.by)} · ${t}`:byS(d)};
+  const awLeft=d=>{if(d.by==null)return '';const m=Math.round((d.by-Date.now())/6e4);return m<0?'Passed':m<90?plural(m,'min')+' left':hmS(m)+' left'};
+  // one line under an option: what it costs, then the first thing it does
+  function awSub(d,x){const L=laneOf(d,x);const r=LORD.flatMap(l=>L[l]).filter(z=>z.w!=='Cost').slice(0,1).map(z=>z.c?`${z.w} · ${z.c}`:z.w);const m=moneyTxt(d,x);return [m,...r].filter(Boolean).join(' · ')}
+  function awOpt(C,d,x,sel,ed){const rec=d.rec===x.L;const gone=!!x.gone;const tg=x.kind==='agreed'?`<em class="sa">Change the scene · agreed ahead</em>`:x.kind==='asked'?`<em class="ss">Change the scene · not yet asked</em>`:x.kind==='fbk'?`<em>Fallback · only if necessary</em>`:kindWord(x)?`<em class="sk">${e(kindWord(x))}</em>`:'';
+    return `<button type="button" class="zaw-o${sel?' on':''}${x.kind==='fbk'?' fb':''}${x.kind==='asked'?' sgd':''}" data-a="opt" data-id="${e(d.id)}" data-l="${e(x.L)}"${gone||!ed?' disabled':''}><b>${e(x.L)} · ${e(x.t)}</b>${awSub(d,x)?`<span>${e(awSub(d,x))}</span>`:''}${gone?`<span>${e(x.gone)}</span>`:''}${tg}${rec?'<em class="r">Recommended</em>':''}</button>`}
+  function awCard(C,d,A,ed){const w=d.own;const x=optOf(d,selOf(d));const cs=callState(C,d);
+    const ask=x&&x.askWho?`<label class="zaw-ck"><input type="checkbox" data-a="askok" data-id="${e(d.id)}" data-k="${e(x.key)}"${askDone(C,d,x)?' checked':''} aria-label="${e(first(x.askWho))} agrees"> ${e(x.askWho)} agrees · entered by ${e(meN())} after talking</label>`:'';
+    const amt=x&&x.amtAsk&&canMoney()?`<label class="zaw-in"><b>What It Costs</b><input class="zfin" type="text" inputmode="decimal" data-a="amt" data-id="${e(d.id)}" data-k="${e(x.key)}" value="${e(((C.s.amt||{})[d.id]||{})[x.key]||'')}" aria-label="What it costs"></label>`:'';
+    const rsn=cs.needR?`<label class="zaw-in"><b>${cs.ovE?`Why you’re choosing it without ${cs.miss.map(f=>'“'+e(f.n)+'”').join(', ')}`:`Why you’re overriding ${e(first(w.p))}’s pick`}</b><input class="zfin" type="text" data-a="rsn" data-id="${e(d.id)}" value="${e(cs.r)}" aria-label="Override reason"></label>`:'';
+    return `<div class="zaw-c" data-zaw="${e(d.id)}"><div class="zaw-t"><span class="ztk ${d.k}">${kname(d.k)}</span><span class="zaw-cd${d.h<0?' late':''}">${e(awWhen(d,A))}</span></div>
+      <b class="zaw-h">${e(d.t)}</b>${d.by!=null&&d.h>=0?`<div class="zaw-fb"><span><i style="width:${Math.max(0,Math.min(100,d.h/d.lead*100))}%"></i></span>${e(awLeft(d))}</div>`:''}
+      ${d.nothing?`<p>${e(d.nothing)}</p>`:''}${w.k!=='you'?`<p class="zaw-ow">${ownLine(w)}</p>`:''}
+      ${d.opts.map(o=>awOpt(C,d,o,o.L===(x||{}).L,ed)).join('')}
+      ${ed&&d.opts.length?`${ask}${amt}${rsn}<button type="button" class="zaw-go${cs.wait?' wt':''}" data-a="go" data-id="${e(d.id)}"${cs.wait?' disabled':''}>${e(cs.wait||cs.lbl)}</button>`:''}
+      <button type="button" class="zaw-l" data-a="fp" data-id="${e(d.id)}">Open Full Page ›</button></div>`}
+  function awDone(C,d,ed){const dn=d.dec;const x=optOf(d,dn.L);return `<div class="zaw-c dn"><div class="zaw-t"><span class="ztk ${d.k}">${kname(d.k)}</span></div><b class="zaw-h">${e(d.t)}</b>
+    <div class="zaw-ok">✓ Decided · ${e(dn.L)} · ${e((x||{}).t||dn.t||'')}${dn.at?' · '+e(clk(dn.at)):''}</div>
+    ${ed?`<div class="zaw-btns">${x&&x.rx&&x.rx.sc&&(x.rx.blk||[]).length&&window.GroveScn?`<button type="button" class="zaw-b" data-a="toscn" data-id="${e(d.id)}" data-l="${e(dn.L)}">Apply in Scenarios ›</button>`:''}<button type="button" class="zaw-b" data-a="reo" data-id="${e(d.id)}">Reopen</button></div>`:''}</div>`}
+  // rest before the next call: the DPR's real last-person-out and cast release against the next day's call sheet
+  function awChecks(A){if(!A.nx)return null;const M=safe(()=>GroveCall.model(A.nx),null);if(!M)return null;const tm=safe(()=>GroveDPR.facts(A.w).tm.T,null)||{};
+    const gap=Math.round((D0(A.F.dIso(A.nx))-D0(A.F.dIso(A.w)))/864e5)||1;const L=[];const tc=+((typeof P!=='undefined'&&P.turnCrew)||10),tcs=+((typeof P!=='undefined'&&P.turnCast)||12);
+    const out=tm.out&&tm.out.v!=null?tm.out.v:tm.wrap&&tm.wrap.v!=null?tm.wrap.v:null;
+    if(out!=null&&M.crewCall!=null){const r=gap*1440+M.crewCall-out;L.push({ok:r>=tc*60,t:r>=tc*60?`${dayName(A.nx)} crew call ${mClk(M.crewCall)} holds · ${hmS(r)} rest after last person out, needs ${tc} hr`:`${dayName(A.nx)} crew call ${mClk(M.crewCall)} leaves ${hmS(Math.max(0,r))} rest after last person out · needs ${tc} hr`})}
+    const ct=safe(()=>GroveDPR.castTimes(A.w),[])||[];
+    (M.cast||[]).forEach(x=>{const y=ct.find(z=>String(z.no)===String(x.ck));if(!y||x.call==null)return;const rel=y.T&&y.T.leave&&y.T.leave.v!=null?y.T.leave.v:y.T&&y.T.wrap?y.T.wrap.v:null;if(rel==null)return;
+      const r=gap*1440+x.call-rel;const nm=T(x.name)||T(y.name)||T(y.ch)||'Cast';L.push({ok:r>=tcs*60,t:`${nm} · ${hmS(Math.max(0,r))} rest before the ${mClk(x.call)} call · needs ${tcs} hr`})});
+    return L}
+  function awHTML(){const A=awState();const ed=canEdit();const back=`<button type="button" class="zaw-x" data-a="awx">The Squeeze ›</button>`;
+    if(!A)return `<div class="sqz zaw"><div class="zaw-hd"><b>${AWP}</b>${back}</div><div class="zaw-bd"><p class="zaw-e">Tonight’s Calls open once a shoot day’s DPR is in, until the next call.</p></div></div>`;
+    const C=sqRun(true);const {open,done}=awList(C,A);const K=awChecks(A);
+    return `<div class="sqz zaw"><div class="zaw-hd"><b>${AWP}</b><span class="zaw-n">${open.length}</span>${back}</div><div class="zaw-bd">
+      <div class="zaw-d">${e(dayName(A.w))}${A.wrap!=null?` wrapped ${e(mClk(A.wrap))}`:''} · DPR in ✓</div>
+      ${open.map(d=>awCard(C,d,A,ed)).join('')}${!open.length?`<p class="zaw-e">Nothing to decide before ${A.nc!=null?e(dayName(A.nx))+'’s call':'tomorrow'}.</p>`:''}${done.map(d=>awDone(C,d,ed)).join('')}
+      ${K&&K.length?`<div class="zaw-c zaw-k"><b class="zaw-kh">Checked for Tomorrow</b>${K.map(k=>`<p class="${k.ok?'':'bad'}"><span>${k.ok?'✓':'✕'}</span>${e(k.t)}</p>`).join('')}${K.some(k=>!k.ok)?`<button type="button" class="zaw-l" data-a="awcall" data-d="${e(A.nx)}">Open ${e(dayName(A.nx))} in Call Sheets ›</button>`:''}</div>`:''}
+      </div></div>`}
+  const awBtn=()=>{const A=safe(()=>awState(),null);if(!A)return '';const n=safe(()=>awList(sqRun(),A).open.length,0);return `<button type="button" class="zb zaw-btn" data-a="awgo">${AWP}${n?` · ${n}`:''} ›</button>`};
+  const P5CSS=`
+  #main:has(> .hb > .zaw){background:#111;padding:0}
+  .zaw{background:#111;color:#fff;padding:0 0 48px}
+  .zaw .zaw-hd{position:sticky;top:0;z-index:3;background:#000;display:flex;gap:10px;align-items:center;padding:16px 16px 12px;max-width:520px;margin:0 auto}
+  .zaw .zaw-hd>b{font:600 22px "EB Garamond",serif;line-height:1.1;color:#fff}
+  .zaw .zaw-n{background:#bd5103;color:#fff;font:900 12px Lato,sans-serif;min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;padding:0 6px}
+  .zaw .zaw-x{margin-left:auto;background:transparent;color:#fff;border:1.5px solid #fff;font:900 12px Lato,sans-serif;padding:6px 10px;cursor:pointer}
+  .zaw .zaw-bd{max-width:520px;margin:0 auto;padding:4px 14px}
+  .zaw .zaw-d{font:900 13px Lato,sans-serif;margin:4px 0 12px;color:#fff}
+  .zaw .zaw-e{font-size:14px;color:#fff;margin:14px 0}
+  .zaw .zaw-c{border:1.5px solid #3a3a3a;padding:14px;margin-bottom:14px;background:#111}
+  .zaw .zaw-c.dn{border-color:#2f2f2f}
+  .zaw .zaw-c p{margin:6px 0;font-size:13.5px;color:#fff;line-height:1.4}
+  .zaw .zaw-t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .zaw .ztk{background:transparent;color:#fff;border-color:#fff}.zaw .ztk.knot{background:#fff;color:#111;border-color:#fff}.zaw .ztk.gate{background:#c8102e;color:#fff;border-color:#c8102e}
+  .zaw .zaw-cd{font:900 11.5px Lato,sans-serif;background:#fff;color:#111;padding:2px 8px}.zaw .zaw-cd.late{background:#c8102e;color:#fff}
+  .zaw .zaw-h{display:block;font:600 21px/1.2 "EB Garamond",serif;margin:8px 0 4px;color:#fff}
+  .zaw .zaw-fb{display:flex;align-items:center;gap:8px;font:900 11.5px Lato,sans-serif;margin:6px 0 4px}.zaw .zaw-fb span{flex:1;height:8px;border:1.5px solid #fff;position:relative}.zaw .zaw-fb i{position:absolute;left:0;top:0;bottom:0;background:#fff}
+  .zaw .zaw-ow{font-weight:900}.zaw .zaw-ow svg{width:12px;height:12px;vertical-align:-1px;margin-right:4px}.zaw .zaw-ow svg *{stroke:#fff}.zaw .zaw-ow svg [fill="#111"]{fill:#fff}
+  .zaw .zaw-o{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;background:#111;color:#fff;border:1.5px solid #fff;padding:12px;margin-top:8px;font:13px Lato,sans-serif;cursor:pointer}
+  .zaw .zaw-o b{font:600 17px/1.2 "EB Garamond",serif}
+  .zaw .zaw-o em{font-style:normal;font-weight:900;font-size:11px;align-self:flex-start}
+  .zaw .zaw-o em.r{background:#fff;color:#111;padding:0 6px}.zaw .zaw-o em.sa,.zaw .zaw-o em.sk{border:1.5px solid currentColor;padding:0 6px}.zaw .zaw-o em.ss{border:2px dotted currentColor;padding:0 6px}
+  .zaw .zaw-o.on{background:#fff;color:#111;box-shadow:inset 6px 0 0 #bd5103}.zaw .zaw-o.on em.r{background:#111;color:#fff}
+  .zaw .zaw-o.sgd{border-style:dotted;border-width:2px}
+  .zaw .zaw-o.fb{border-style:dashed;background:#2a2a2a}.zaw .zaw-o.fb.on{background:#ececec;color:#111}
+  .zaw .zaw-o:disabled{cursor:default}.zaw .zaw-o:disabled:not(.on){text-decoration:line-through}
+  .zaw .zaw-ck{display:flex;gap:8px;align-items:flex-start;font:900 13px Lato,sans-serif;margin:12px 0 0;color:#fff}.zaw .zaw-ck input{width:20px;height:20px;accent-color:#bd5103;flex:none}
+  .zaw .zaw-in{display:flex;flex-direction:column;gap:4px;font:900 13px Lato,sans-serif;margin:10px 0 0;color:#fff}
+  .zaw .zaw-in input{font:700 16px Lato,sans-serif;padding:8px;border:1.5px solid #fff;background:transparent;color:#fff;width:100%;box-sizing:border-box}
+  .zaw .zaw-go{width:100%;margin-top:12px;padding:14px;background:#bd5103;color:#fff;border:0;font:900 15px Lato,sans-serif;cursor:pointer}
+  .zaw .zaw-go.wt{background:transparent;color:#fff;border:2px dashed #fff;cursor:default}
+  .zaw .zaw-l{background:none;border:0;color:#fff;font:900 12.5px Lato,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px 0 0;cursor:pointer;display:block}
+  .zaw .zaw-ok{font:900 13.5px Lato,sans-serif;margin:8px 0 2px;color:#fff}
+  .zaw .zaw-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.zaw .zaw-b{background:transparent;color:#fff;border:1.5px solid #fff;font:900 12.5px Lato,sans-serif;padding:8px 12px;cursor:pointer}
+  .zaw .zaw-kh{display:block;font:600 19px "EB Garamond",serif;margin-bottom:4px;color:#fff}
+  .zaw .zaw-k p{display:flex;gap:8px}.zaw .zaw-k p span{font-weight:900;flex:none;width:16px}.zaw .zaw-k p.bad span{color:#fff;background:#c8102e;text-align:center}
+  .zaw-btn{background:#111!important;color:#fff!important;border-color:#111!important}
+`;
+
+  const PAGES={[AWP]:awHTML,'Scenarios':()=>window.GroveScn?GroveScn.pageHTML():'','The Squeeze':squeezeHTML,'Producer’s Brief':briefHTML,"Producer's Brief":briefHTML,'Decision Log':logHTML,'The Squeeze Report':repHTML,'Decision Brief':dbHTML};
 
   // ---------- print: the Brief (portrait)
   function prSrc(){const o=rec();const ph=t=>`<div class="prhd hb-prh"><h1>${e(title())}</h1><b>Producer’s Brief</b><span>${e(t)}</span></div>`;let out='';
@@ -2329,7 +2429,7 @@
   .ef-c{display:inline-flex;align-items:center;gap:4px;font:900 10.5px Lato,sans-serif;padding:0 6px 0 0;line-height:17px;border:1.5px solid #2f3590;color:#2f3590;background:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .ef-c i{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;background:#2f3590;color:#fff;flex:none}.ef-c.E.vm{background:#2f3590;color:#fff}.ef-c.E.vm i{background:#fff;color:#2f3590}.ef-c.P{border-color:#dfe1f5;background:#dfe1f5}
   .ef-c.vx{border-style:solid;background:#fff;color:#2f3590}.ef-c.vx i{background:#fff;color:#2f3590;border-right:1.5px solid #2f3590}.ef-c.E.vx{box-shadow:inset 0 -3px 0 #e3a400}.ef-c.vc i{background:#fcecc0;color:#5c4200}.ef-c.vu{border-style:dashed;background:#fff}.ef-c.vu i{background:#fcecc0;color:#5c4200}.ef-c.sg{border-style:dotted}`;
-  function addCss(){if(document.getElementById('hbCss'))return;const s=document.createElement('style');s.id='hbCss';s.textContent=css+P3CSS;document.head.appendChild(s)}
+  function addCss(){if(document.getElementById('hbCss'))return;const s=document.createElement('style');s.id='hbCss';s.textContent=css+P3CSS+P5CSS;document.head.appendChild(s)}
   addCss();
 
   {const _r0=render;const _r=function(){RND++;try{return _r0.apply(this,arguments)}finally{RND--}};render=function(){RND++;try{return rnd()}finally{RND--}};const rnd=function(){
@@ -2346,6 +2446,8 @@
 
   // ---------- API
   function fitCss(){if(document.getElementById('hbFitCss'))return;const st=document.createElement('style');st.id='hbFitCss';st.textContent=FITCSS;document.head.appendChild(st)}
+  // part 5: entering Producer Hat on its first page (stage pages, ⌘K, a refresh, the header button) opens Tonight's Calls on a phone after wrap
+  if(window.GroveBoard&&GroveBoard.show&&!GroveBoard.show._aw){const _sh=GroveBoard.show;GroveBoard.show=function(h,tool,pg){const go=tool==='hat'&&!AWNO&&(!pg||pg==='The Squeeze'||pg===AWP);const r=_sh.apply(this,arguments);if(go)safe(()=>awJump());return r};GroveBoard.show._aw=1}
   window.GroveHat={
     // part 4 · Scenarios (grove-scn.js) reads the Brief, the engine and the catches through this
     _x:{H,rec,mut,srec,smut,sput,ui,canEdit,runRecipe,kindBlk,chBlk,kindOf,kinds:()=>KINDS.concat(own()),CATCHES,sqFacts,sqRun,ownerOf,elOf,scW,impOf,holds,allLines,lineAmt,acctFull,lineLabel,coverPool,suggest,elsFor,limEl,
@@ -2482,7 +2584,8 @@
     acctMark:code=>safe(()=>{const r=H().get('phb');const d=r&&r.d;const m=d&&(d.v===2?(d.old||{}).acm:d.acm)||{};return m[code]==='Fixed'||m[code]==='Ask first'?m[code]:''},''),
     kinds:()=>KINDS.concat(own()),scW:sc=>scW(rec(),sc),
     // part 2 · The Squeeze
-    openSqueeze(){const m=SQM;SQM=null;safe(()=>{sq().fp=null});if(m){const s=sq();s.tab='d';s.p.d=[{k:'dec',id:m}];s.ptab.d='decide'}if(ON()){page='The Squeeze';render()}else GroveShell.tool('hat','The Squeeze')},
+    aw:()=>{const A=safe(()=>awState(),null);return A?{w:A.w,nx:A.nx,nc:A.nc,end:A.end,hz:A.hz,wrap:A.wrap}:null},
+    openSqueeze(){const m=SQM;SQM=null;safe(()=>{sq().fp=null});if(m){const s=sq();s.tab='d';s.p.d=[{k:'dec',id:m}];s.ptab.d='decide'}if(ON()){page='The Squeeze';render();if(!m)awJump()}else{AWNO=!!m;GroveShell.tool('hat','The Squeeze');AWNO=false}},
     vfIn(){SQC=null;if(ON())soon();else sqBadgeSoon()},ciList:()=>ciList(sqRun(true)),ciPin(key){delete SQT.ci[key];SQT.ci=Object.assign({[key]:'ask'},SQT.ci);render()},
     count:()=>safe(()=>sqCount(),0),p3:{brief:id=>{const C=sqRun(true);const d=C.D.find(x=>x.id===id);return d?briefData(C,d):null},inbox:()=>inbox(),sent:id=>sentOf(id),resp:()=>RL.L.slice(),member:n=>memberFor(n),rep:full=>repSrc(!!full)().h,db:id=>dbSrc(id)().h},squeeze:()=>{const C=sqRun(true);return {decisions:C.D,quick:C.Q,rec:C.s,cont:contOf(C)}},
         _reqSug:id=>{const o=rec();const x=elOf(o,id);return x?reqSug(x,o):[]},_suggest:sc=>suggest(sc,rec()),_tray:()=>tray(rec()),_links:id=>{const x=elOf(rec(),id);return x?links(x):[]},_touches:id=>{const o=rec();const x=elOf(o,id);return x?touches(o,x):[]},_ui:()=>ui()};
