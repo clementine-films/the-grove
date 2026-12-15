@@ -46,8 +46,8 @@
   function groups(p){const by=new Map();for(const q of pairsOf(p)){const t=TOOL[q];if(!by.has(t))by.set(t,[]);by.get(t).push(q)}
     const out=[],other=[];for(const [t,L] of by){if(L.length===1&&PAGES[L[0]]===toolName(t))other.push(L[0]);else out.push([toolName(t),L])}
     if(other.length)out.push([out.length?'Other tools':toolName(TOOL[other[0]]),other]);return out}
-  function btn(p){const G=groups(p);if(!G.length)return '';const open=menu===p;
-    return `<span class="spl-w"><button type="button" class="btn spl-b${open?' on':''}" aria-haspopup="true" aria-expanded="${open}" onclick="event.stopPropagation();splMenu('${p}')">Split ▾</button>${open?`<span class="spl-m" role="menu">${G.map(([g,L])=>`<span class="spl-g" role="presentation">${esc(g)}</span>${L.map(q=>`<button type="button" role="menuitem" title="${esc(pairName(p,q))}" onclick="splOpen('${p}','${q}')">${PAGES[q]}</button>`).join('')}`).join('')}</span>`:''}</span>`}
+  function btn(p){const G=groups(p);const ph=window.GroveScn?GroveScn.entry():'';if(!G.length&&!ph)return '';const open=menu===p;
+    return `<span class="spl-w"><button type="button" class="btn spl-b${open?' on':''}" aria-haspopup="true" aria-expanded="${open}" onclick="event.stopPropagation();splMenu('${p}')">Split ▾</button>${open?`<span class="spl-m" role="menu">${G.map(([g,L])=>`<span class="spl-g" role="presentation">${esc(g)}</span>${L.map(q=>`<button type="button" role="menuitem" title="${esc(pairName(p,q))}" onclick="splOpen('${p}','${q}')">${PAGES[q]}</button>`).join('')}`).join('')}${ph}</span>`:''}</span>`}
   // inside a split: this side's page switch (pages that pair with the other side), swap, close
   function paneBar(side){const me=SP[side],other=SP[side==='a'?'b':'a'];const L=[me,...pairsOf(other).filter(q=>q!==me)];
     return `<span class="spl-pb">${L.length>1?`<span class="spl-tabs" role="tablist">${L.map(q=>`<button type="button" role="tab" aria-selected="${q===me}" class="${q===me?'on':''}" onclick="splSet('${side}','${q}')">${PAGES[q]}</button>`).join('')}</span>`:''}
@@ -244,5 +244,5 @@ body.spl-drag,body.spl-drag *{cursor:col-resize!important;user-select:none!impor
 .spl.ph .spl-p{padding:10px}.spl.ph .spl-tabs,.spl.ph .spl-pb button[title="Swap sides"]{display:none}
 @media print{.spl-w,.spl-pb,.spl-d,.spl-t{display:none!important}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  window.GroveSplit={state:()=>SP,open:openSplit,close:()=>{SP=null;save();render()},head,active,withSB:()=>active()&&(SP.a==='Storyboard'||SP.b==='Storyboard')};
+  window.GroveSplit={menuOff(){if(menu){menu=false}},state:()=>SP,open:openSplit,close:()=>{SP=null;save();render()},head,active,withSB:()=>active()&&(SP.a==='Storyboard'||SP.b==='Storyboard')};
 })();

@@ -323,7 +323,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     fix('bbc',c=>{c.tc=km(c.tc,K);for(const d of c.draws||[])if(d.to)d.to=K(String(d.to));delete c.snaps});
     fix('bbcf',c=>{c.t=km(c.t,K)});fix('bbf',f=>{for(const s of f.src||[])if(s.acct)s.acct=K(String(s.acct))});
     b.kv=2;h.sensPut('bb','money',b)}
-  function render2(){if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
+  function render2(){if(window.GroveScn&&GroveScn.embeds()==='budget'&&window.GroveBoard&&GroveBoard.tool()==='hat'){if(typeof render==='function')render();return}if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
     const a=document.activeElement,k0=a&&a.dataset&&a.dataset.k,want=wantK&&Date.now()-wantAt<700?wantK:null,k=want||k0,same=!!k0&&k===k0,pos=same?a.selectionStart:null,pe=same?a.selectionEnd:null,typed=same&&a.tagName==='INPUT'?a.value:null;
     const inPop=popWant||(a&&a.closest&&a.closest('.bb-pop')?(a.getAttribute('aria-label')||a.getAttribute('data-sec')||''):(!a||a===document.body?popLast:null));
     drawing=true;try{m.innerHTML=pageHTML()}finally{drawing=false}
@@ -681,7 +681,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     dep(c,role,f,v){const b=BB();const D=b.setup.dep=b.setup.dep||{};const d=D[c]=D[c]||{r:{}};if(f==='allow'){const n=num(v);if(String(v).trim()==='')delete d.allow;else if(n!=null)d.allow=n}else{d.r[role]=Object.assign({},d.r[role]||{},{[f]:Math.max(0,parseInt(v)||0)})}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
-    addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
+    pane:()=>{addCss();try{migrate()}catch(z){}return pageHTML()},addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
     get tab_(){return tab},go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   let selI=-1;
   function navRows(){return [...document.querySelectorAll('.bb-nav tbody tr')].filter(r=>r.querySelector('a[onclick]'))}

@@ -28,7 +28,7 @@
     rights:[['Rights',['Owner & Sources','Chain','Registrations']],['Share',['Print']]],
     deliv:[['Delivery',['Deliveries','Assets','Paperwork','Press Kit','Archive']],['Share',['Print']]],
     fest:[['Festival Plan',['Plan','Festivals','Submissions','Screenings']],['Share',['Print']]],
-    hat:[['Producer Hat',['The Squeeze','Producer’s Brief','Decision Log']],['Reports',['The Squeeze Report','Decision Brief']]]};
+    hat:[['Producer Hat',['The Squeeze','Scenarios','Producer’s Brief','Decision Log']],['Reports',['The Squeeze Report','Decision Brief']]]};
   const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline',credits:'Credit List',rights:'Chain',deliv:'Deliveries',fest:'Plan',hat:'The Squeeze'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
 

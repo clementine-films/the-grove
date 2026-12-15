@@ -11,7 +11,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>GroveShell.tool('sched','Schedule'));await w(2000);
   for(const t of ['Board','Calendar','DOOD','Day Schedule','Board']){await ev(t=>{schTab=t;render()},t);await w(500);
     const has=await ev(()=>!!document.querySelector('#main .ph1 .spl-b'));ok(`Split on ${t}: ${has}`,has===(t!=='Day Schedule'))}
-  await click('#main .ph1 .spl-b');ok('Schedule menu: Shooting Order, Shot List, Call Sheets',JSON.stringify(await menuTxt())==='["Shooting Order","Shot List","Call Sheets"]');
+  await click('#main .ph1 .spl-b');ok('Schedule menu: Shooting Order, Shot List, Call Sheets',JSON.stringify(await menuTxt())==='["Shooting Order","Shot List","Call Sheets","Producer Hat · Scenarios"]');
   ok('grouped: Shot List Sequencer + Other tools',JSON.stringify(await heads())==='["Shot List Sequencer","Other tools"]');
   await shot('40-sch-menu');
   await click('#main .ph1 .spl-b');ok('menu closes on second click',await ev(()=>!document.querySelector('.spl-m')));
@@ -84,7 +84,7 @@ export default async (page,ok,shot,errs)=>{
   const cb=await ev(()=>!!document.querySelector('#main .spl-b'));ok('Call Sheets has Split',cb);
   if(cb){await click('#main .spl-b');ok('Call Sheets menu has Schedule',(await menuTxt()).includes('Schedule'));await click('#main .spl-b')}
   await ev(()=>GroveShell.tool('seq','Shot List'));await w(1200);await click('#main .ph1 .spl-b');
-  ok('Shot List menu grouped',JSON.stringify(await heads())==='["Shot List Sequencer","Other tools"]'&&JSON.stringify(await menuTxt())==='["Lighting Plan","Shooting Order","Script","Schedule","Storyboard"]');
+  ok('Shot List menu grouped',JSON.stringify(await heads())==='["Shot List Sequencer","Other tools"]'&&JSON.stringify(await menuTxt())==='["Lighting Plan","Shooting Order","Script","Schedule","Storyboard","Producer Hat · Scenarios"]');
   await click('.spl-m button:text-is("Schedule")');await w(900);ok('Shot List | Schedule from the Shot List',await ev(()=>!!document.querySelector('.spl-p[data-pg="Schedule"]')));
   await click('.spl-p[data-side="a"] button[title="Close this side"]');ok('closed the Shot List side → Schedule',await ev(()=>page==='Schedule'&&!document.querySelector('.spl')));
 };
