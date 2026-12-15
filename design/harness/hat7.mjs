@@ -80,6 +80,12 @@ export default async (page,ok,shot,errs)=>{
   for(const k of [1,2]){await click('.zaw-x');ok(`The Squeeze › (${k})`,await pg()==='The Squeeze'&&await has('.zaw-btn'));
     ok(`its button counts tonight’s open calls (${k})`,(await page.locator('.zaw-btn').textContent()).includes('· '+(ids.length-1)));
     await click('.zaw-btn');ok(`Tonight’s Calls › comes back (${k})`,await pg()===AW)}
+  // ---------- closing it closes it for the rest of the window on this device (Dec 15, her condition on 13); the black button reopens it
+  for(const k of [1,2]){await click('.zaw-cl');ok(`✕ closes Tonight’s Calls (${k})`,await pg()==='The Squeeze');
+    await enter(()=>GroveHat.openSqueeze());ok(`closed: opening Producer Hat stays on The Squeeze (${k})`,await pg()==='The Squeeze');
+    await enter(()=>GroveShell.tool('hat'));ok(`closed: the tool with no page stays on The Squeeze (${k})`,await pg()==='The Squeeze');
+    await click('.zaw-btn');ok(`the black button reopens it (${k})`,await pg()===AW);
+    await enter(()=>GroveHat.openSqueeze());ok(`reopened: opening Producer Hat goes back to it${phone?'':' (desktop: The Squeeze)'} (${k})`,await pg()===(phone?AW:'The Squeeze'));if(!phone)await click('.zaw-btn')}
   // ---------- Checked for Tomorrow
   ok('Checked for Tomorrow is there',await has('.zaw-k'));
   const kt=await page.locator('.zaw-k').textContent();ok('crew call holds line',/Day 5 crew call \d{1,2}:\d\d (AM|PM) holds · .* rest after last person out, needs 10 hr/.test(kt));

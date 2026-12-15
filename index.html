@@ -501,7 +501,8 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .sqadd{float:right;border:1.5px solid #fff;background:none;color:#fff;font-weight:700;padding:0 8px}
 .sqr{cursor:pointer}.sqr:hover td{background:#fbf6ef}.sqr.sel td{box-shadow:inset 0 2px 0 var(--or),inset 0 -2px 0 var(--or);background:#fff8f1}
 .sqchip{display:inline-block;border:1.5px solid #111;padding:0 5px;margin:0 3px 3px 0;font-size:11px;font-weight:700;white-space:nowrap}.sqchip b{cursor:pointer}
-.sqlt{display:inline-block;min-width:22px;text-align:center;font-weight:900;border:1.5px solid #111;padding:0 4px}.sqlt.nat{background:#ffe38a}
+.sqlt{display:inline-block;min-width:22px;text-align:center;font-weight:900;border:1.5px solid #111;padding:0 4px}
+.sqpk{font:900 11px Lato,sans-serif;white-space:nowrap;background:#fff;color:#111;border:1.5px dotted #111;padding:1px 6px;cursor:pointer}.sqpk.ok{border-style:solid}.sqpk.ok.y{background:#111;color:#fff}.sqpk.big{font-size:12px;padding:4px 8px}.sqlt.nat{background:#ffe38a}
 .ms{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid #bdb5a6;padding:4px 6px;background:#fff;min-height:30px}.ms select{border:0;font:inherit;background:none}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .sqkey{background:none;border:0;padding:0;font-size:17px;line-height:1;color:#111;cursor:pointer}.sqkey.on{color:#bd5103}
@@ -2049,12 +2050,21 @@ const parseHM=s=>{s=String(s).trim();if(!s)return null;const m=s.match(/^(\d+):(
 // ---------- pages
 function seqLetters(){return Object.keys(SEQ.key).sort()}
 function ltTag(L){const k=SEQ.key[L]||{};return L?`<span class="sqlt${k.nat?' nat':''}">${esc(L)}</span>`:''}
+// Pickup-safe (Dec 15, Arsh Dhillon's answer 4): proposed dotted from the shot's facts (one actor or none, no background, a natural-light
+// Light ID, no special scene tags); the DP confirms it on the shot. Producer Hat's Fallback offers these shots as a small-unit pickup.
+function pkProp(x){const s=S[x.sc]||{};const cast=(x.cast&&x.cast.length?x.cast:s.cast||[]);if(cast.length>1)return false;
+ const bg=Math.max(+s.bg||0,parseInt(String((s.d||{})['Background']||'').match(/\d+/)||0,10)||0);if(bg>0)return false;
+ if(window.GroveSpecial&&(GroveSpecial.tagsOf(String(x.sc))||[]).length)return false;
+ const k=x.light?SEQ.key[x.light]:null;return k?!!k.nat:(lightOf(s)==='Natural light')}
+function pkCell(x,big){const c=x.pk===1||x.pk===0;const y=c?x.pk===1:pkProp(x);
+ return `<button type="button" class="sqpk${c?' ok':''}${y?' y':''}${big?' big':''}" onclick="event.stopPropagation();seqPk('${x.id}')" title="${c?'Confirmed':'Proposed from the shot’s facts · click to confirm'}">${y?'Pickup-safe':'Not pickup-safe'}${c?' ✓':'?'}</button>`}
+function seqPk(id){const sh=SEQ.shots[id];if(!sh)return;const c=sh.pk===1||sh.pk===0;if(!c)sh.pk=pkProp(sh)?1:0;else if(sh.pk===(pkProp(sh)?1:0))sh.pk=sh.pk?0:1;else delete sh.pk;render()}
 function shotListHTML(){const all=seqShots();const by={};all.forEach(s=>(by[s.sc]=by[s.sc]||[]).push(s));
  const scs=[...new Set([...Object.keys(S),...Object.keys(by)])].sort(scCmp);
  const sbOn=!!(window.GroveSB&&GroveSB.anyBd());
  const C=[['shot','Shot',x=>`<b>${esc(x.sc)}${esc(x.sh)}</b>`,1],['bd','Boards',x=>window.GroveSB?GroveSB.cell(x):''],['type','Type',x=>esc((x.type||[]).join(', '))],['lens','Lens',x=>esc(x.lens||'')],['rig','Rig',x=>esc(x.rig||'')],['mv','Movement',x=>esc((x.mv||[]).join(', '))],['gne','G&amp;E',x=>gneCell(x)],
   ['act','Action on screen',x=>x.act?esc(x.act):'<i>Write the action…</i>',1,'style="width:30%"'],['cast','Cast',x=>(x.cast||[]).map(c=>`<span class="sqchip">${c}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')],
-  ['blk','Blocking<div class="u">(min)</div>',x=>x.blk??'',0,'',1],['reh','Rehearsal<div class="u">(min)</div>',x=>x.reh??'',0,'',1],['tk','Takes',x=>x.tk??'',0,'',1],['reset','Reset',x=>esc(x.reset||'Normal')],['sched','Scheduled',x=>seqSched(x.id).map(d=>'Day '+d).join(', ')||'Not scheduled']].filter(c=>c[3]||(colOn('sl',c[0])&&(c[0]!=='bd'||sbOn)));
+  ['blk','Blocking<div class="u">(min)</div>',x=>x.blk??'',0,'',1],['reh','Rehearsal<div class="u">(min)</div>',x=>x.reh??'',0,'',1],['tk','Takes',x=>x.tk??'',0,'',1],['reset','Reset',x=>esc(x.reset||'Normal')],['pk','Pickup-safe',x=>pkCell(x)],['sched','Scheduled',x=>seqSched(x.id).map(d=>'Day '+d).join(', ')||'Not scheduled']].filter(c=>c[3]||(colOn('sl',c[0])&&(c[0]!=='bd'||sbOn)));
  let h=`<div class="ph1"><h1>Shot List</h1></div><div class="sqbar"><button class="btn or" onclick="seqAdd()">+ Shot</button>${colBtn('sl')}</div>
  <table class="sqt"><thead><tr>${C.map(c=>`<th${c[5]?' class="r"':''} ${c[4]||''}>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
  for(const sc of scs){const s=S[sc]||{};const list=by[sc]||[];
@@ -2085,7 +2095,7 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  <div class="f"><label>Rig</label><select onchange="seqOne('${id}','rig',this.value)"><option value="">Same as the shot before</option>${opt(Object.keys(SEQ.rigs),x.rig)}<option value="__new">New rig…</option></select></div></div>
  <div class="f"><label>Movement</label><div class="ms">${chips('mv')}<select onchange="seqMulti('${id}','mv',this.value)"><option value="">+ Add</option>${Object.keys(SEQ.mv).filter(t=>!(x.mv||[]).includes(t)).map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__new">New movement…</option></select></div></div>
  <div class="g2"><div class="f"><label>Reset</label><select onchange="seqSet('${id}','reset',this.value)">${opt(Object.keys(SEQ.reset),x.reset||'Normal')}</select></div></div>
- <div class="g4"><div class="f"><label>Blocking</label><input type="number" min="0" value="${x.blk??''}" onchange="seqSet('${id}','blk',this.value)"></div><div class="f"><label>Rehearsal</label><input type="number" min="0" value="${x.reh??''}" onchange="seqSet('${id}','reh',this.value)"></div><div class="f"><label>Takes</label><input type="number" min="1" value="${x.tk??''}" placeholder="${SEQ.t.fmt==='Digital'?SEQ.t.tkDig:SEQ.t.tkFilm}" onchange="seqSet('${id}','tk',this.value)"></div><div class="f"><label>Override</label><input type="number" min="0" value="${x.ov??''}" onchange="seqSet('${id}','ov',this.value)"></div></div>
+ <div class="g4"><div class="f"><label>Blocking</label><input type="number" min="0" value="${x.blk??''}" onchange="seqSet('${id}','blk',this.value)"></div><div class="f"><label>Rehearsal</label><input type="number" min="0" value="${x.reh??''}" onchange="seqSet('${id}','reh',this.value)"></div><div class="f"><label>Takes</label><input type="number" min="1" value="${x.tk??''}" placeholder="${SEQ.t.fmt==='Digital'?SEQ.t.tkDig:SEQ.t.tkFilm}" onchange="seqSet('${id}','tk',this.value)"></div><div class="f"><label>Override</label><input type="number" min="0" value="${x.ov??''}" onchange="seqSet('${id}','ov',this.value)"></div></div><div class="f"><label>Pickup-safe</label>${pkCell(x,1)}</div>
  <div class="why">Blank boxes follow the Timing page. Override (in minutes) replaces the shot's own time (blocking, rehearsal, takes); lighting and rig changes still come from its place in the day.</div></div>
  ${window.GroveSB?GroveSB.shotSec(x):''}
  ${upShotSec(x)}

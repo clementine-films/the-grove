@@ -282,7 +282,9 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>{const h=GroveBoard.handle();const r=h.get('nd~t2');h.put('nd~t2',Object.assign({},r,{d:Object.assign({},r.d,{q:2})}));render()});await w(700);ok('a quantity of 2 is not one of a kind',!(await SQ()).Q.some(q=>q.id==='one:nd~t2'));
   await ev(()=>{const h=GroveBoard.handle();const r=h.get('phb');const d=JSON.parse(JSON.stringify(r.d));d.el.find(x=>x.id==='e_ledg').pb={k:'less',v:'A second ledger aged by the art department'};h.put('phb',Object.assign({},r,{d}));render()});await w(700);ok('a Plan B in the Brief clears it',!(await SQ()).D.some(d=>d.id==='one:nd~t1'));
   // A2 + A3 · cards, drives, backup
-  s=await SQ();ok('cards: free to reuse against what a shoot day uses',s.Q.some(q=>/^cards:/.test(q.id)&&/cards? free/.test(q.t)));
+  // pinned clock (her answer H, Dec 15): today at 10:00 AM only while The Squeeze is worked out, so the check passes at any hour; the sample is unchanged
+  await w(600);const pinQ=await ev(()=>{const real=Date.now;const t=new Date();t.setHours(10,0,0,0);const off=t.getTime()-real.call(Date);Date.now=()=>real.call(Date)+off;try{return GroveHat.squeeze().quick.map(q=>({id:q.id,t:q.t}))}catch(x){return null}finally{Date.now=real}});
+  ok('cards: free to reuse against what a shoot day uses (clock pinned at 10:00 AM)',!!pinQ&&pinQ.some(q=>/^cards:/.test(q.id)&&/cards? free/.test(q.t)));
   ok('backup: an unbacked shot day is a Hard stop',s.D.filter(d=>/^bk:/.test(d.id)).every(d=>d.k==='gate')&&s.D.some(d=>d.id==='bk:2'));
   await ev(()=>{GrovePost.set('copies','3')});await w(700);s=await SQ();ok('drives: copies wanted against drives named',s.Q.some(q=>q.id==='drives'&&/needs 3 copies/.test(q.t)));
   await ev(()=>{GrovePost.set('copies','')});await w(600);ok('no copies typed: no drives item',!(await SQ()).Q.some(q=>q.id==='drives'));

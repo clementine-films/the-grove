@@ -161,12 +161,12 @@
     // schedule: every day whose length changes, against the day limit
     const chg=A.dk.filter(d=>A.day[d]!==bday(d));
     chg.forEach(d=>{const a=A.day[d],b=bday(d),over=a>MX,worse=over&&a>(B.day[d]||0);const s=over?(worse?'r':'a'):(MX-a<30&&a>b?'a':'k');
-      row('Schedule & Shots',s,`<b>${dn(d)}</b> ${hm(b)} → <b>${hm(a)}</b>${over?'':' <span class="ok">✓</span>'}`,over?(worse?`${dn(d)} is ${hm(a)} · over the ${MX%60?hm(MX):MX/60+'-hour'} day`:`${dn(d)} · ${hm(a-MX)} left to cut`):s==='a'?`${dn(d)} has ${hm(MX-a)} left`:`${dn(d)} · ${hm(a)}`)});
+      row('Schedule & Shots',s,`<b>${dn(d)}</b> ${hm(b)} → <b>${hm(a)}</b>${over?'':' <span class="ok">✓</span>'}`,over?(worse?`${dn(d)} is ${hm(a)} · over the ${MX%60?hm(MX):MX/60+'-hour'} day`:`${dn(d)} · ${hm(a-MX)} left to cut`):s==='a'?`${dn(d)} · ${hm(MX-a)} under the ${MX%60?hm(MX):MX/60+'-hour'} day`:`${dn(d)} · ${hm(a)}`)});
     mv.forEach(m=>{if(m.t==='rx'&&A.scd[m.sc]&&A.dur[m.sc]!=null)row('Schedule & Shots','k',`${scl(m.sc)} ${e(m.n)} ${inp(m.u+'.min',Math.round(A.dur[m.sc]||0),'min')}`,'',m);if(m.t!=='mv')return;if(m.to==='bone'){row('Schedule & Shots','a',`${scl(m.sc)} off the Board · no shoot day`,`Sc ${m.sc} has no shoot day`,m);return}
       row('Schedule & Shots','k',`${scl(m.sc)} on ${dn(m.to)} ${inp(m.u+'.min',Math.round(A.dur[m.sc]||0),'min')}`,'',m)});
     {const fk=r=>r.k+'|'+r.day;const was=new Map(B.res.map(r=>[fk(r),r.st]));
       A.res.forEach(r=>{if(r.k==='len'||r.k==='once')return;const b4=was.get(fk(r));const f=r.st==='FAIL',w=r.st==='WARN';const tx=String(r.text||'').trim();
-        if((f||w)&&b4!=='FAIL'&&b4!=='WARN'&&b4!=='ACC')row('Schedule & Shots',f?'r':'a',`<b>${f?'A rule breaks':'A rule to watch'}</b> · ${e(tx)}`,tx);
+        if((f||w)&&b4!=='FAIL'&&b4!=='WARN'&&b4!=='ACC')row('Schedule & Shots',f?'r':'a',`<b>${f?'A rule breaks':'A rule warns'}</b> · ${e(tx)}`,tx);
         else if(r.st==='PASS'&&(b4==='FAIL'||b4==='WARN'))row('Schedule & Shots','k',`<b>A rule clears</b> · ${e(tx)} <span class="ok">✓</span>`,'A rule clears')})}
     // per move, the option engine: story, requirements, place, paperwork, gear, tags
     const SKIP=/^(Day length|Shoot day|Cast calls|Company moves|A rule)/;
@@ -179,7 +179,7 @@
     // cast: who is called on which day, and the day's times
     A.dk.forEach(d=>{const a0=B.ct[d]||[],a1=A.ct[d]||[];
       a1.filter(c=>!a0.includes(c)).forEach(c=>{const cn=x.castNow(c);const fr=cn&&(cn.days||{})[d];const src=mv.find(m=>(m.t==='mv'||m.t==='rx')&&((x.SCN()[m.sc]||{}).cast||[]).map(String).includes(c)&&String(A.scd[m.sc])===String(d));
-        row('Cast',fr==='free'?'k':'a',`${person(c)} also called ${dn(d)} · ${fr==='no'?'marked not free in Casting':fr==='free'?'free that day ✓':'availability to check'}`,fr==='no'?`${actor(c)||x.roleName(c)} is marked not free ${dn(d)}`:`${actor(c)||x.roleName(c)} also called ${dn(d)}`,src);W(actor(c)||x.roleName(c),actor(c)?x.roleName(c):'Role',`Also called ${dn(d)}`)});
+        row('Cast',fr==='free'?'k':'a',`${person(c)} also called ${dn(d)} · ${fr==='no'?'marked not free in Casting':fr==='free'?'free that day ✓':'not marked in Casting yet'}`,fr==='no'?`${actor(c)||x.roleName(c)} is marked not free ${dn(d)}`:`${actor(c)||x.roleName(c)} also called ${dn(d)}`,src);W(actor(c)||x.roleName(c),actor(c)?x.roleName(c):'Role',`Also called ${dn(d)}`)});
       a0.filter(c=>!a1.includes(c)).forEach(c=>{row('Cast','k',`${person(c)} not called ${dn(d)}`,`${actor(c)||x.roleName(c)} not called ${dn(d)}`);W(actor(c)||x.roleName(c),actor(c)?x.roleName(c):'Role',`Not called ${dn(d)}`)})});
     if(!base)A.dk.filter(d=>A.day[d]!==B.day[d]&&A.call[d]!=null&&B.call[d]!=null&&A.day[d]>0&&B.day[d]>0).forEach(d=>{const tx=[Math.round(B.call[d])!==Math.round(A.call[d])?`call ${ck(B.call[d])} → ${ck(A.call[d])}`:'',Math.round(B.wrap[d])!==Math.round(A.wrap[d])?`wrap ${ck(B.wrap[d])} → ${ck(A.wrap[d])}`:''].filter(Boolean).join(' · ');if(!tx)return;
       const names=(A.ct[d]||[]).filter(c=>(B.ct[d]||[]).includes(c));const cp=`${dn(d)} wrap ${ck(A.wrap[d])}`;
@@ -193,7 +193,7 @@
       x.needs().forEach(n=>{if(n.cut)return;const scs=String(n.sc||'').split(/[,\s]+/).filter(Boolean);if(!scs.includes(String(m.sc)))return;const t=String(n.days||'').toLowerCase().trim();if(!t||t==='all')return;const on=t.split(/[,\s]+/).some(p=>{const r=/^(\d+)\s*[–-]\s*(\d+)$/.exec(p);return r?(+m.to>=+r[1]&&+m.to<=+r[2]):p===String(m.to)});
         if(!on)row('Gear & Needs','a',`<b>${e(n.n)}</b> is set for Day ${e(n.days)} · sc ${e(m.sc)} moves to ${dn(m.to)}`,`${n.n} isn’t booked for ${dn(m.to)}`,m)})});
     A.dk.forEach(d=>{const b=B.mv[d]||0,a=A.mv[d]||0;if(a!==b)row('Travel',a>b?'a':'k',`<b>${dn(d)}</b> company moves ${b} → <b>${a}</b> · ${inp('g.move',A.mvMin,'min')} each`,a>b?`${dn(d)} adds ${x.plural(a-b,'company move')}`:`${dn(d)} saves ${x.plural(b-a,'company move')}`);
-      const l0=B.M&&B.M.late[d],l1=A.M&&A.M.late[d];if(l1!=null&&l1!==(l0||0))row('Travel',l1>(l0||0)?'a':'k',l1?`<b>${dn(d)}</b> · ${l1} would miss their call on the travel plan`:`<b>${dn(d)}</b> · everyone still makes their call`,l1?`${dn(d)} · ${l1} would miss their call`:`${dn(d)} travel still works`)});
+      const l0=B.M&&B.M.late[d],l1=A.M&&A.M.late[d];if(l1!=null&&l1!==(l0||0))row('Travel',l1>(l0||0)?'a':'k',l1?`<b>${dn(d)}</b> · ${x.plural(l1,'person','people')} would miss their call`:`<b>${dn(d)}</b> · everyone still makes their call`,l1?`${dn(d)} · ${x.plural(l1,'person','people')} would miss their call`:`${dn(d)} travel still works`)});
     // budget
     if(A.est!=null&&(Math.abs(A.est-(best==null?A.est:best))>0.5||mv.some(m=>m.t==='ln'||m.t==='lv'))){const fixed=(x.limEl(o,'lim:cap',/\bcap$/i)||{}).tier==='Fixed';const b=best==null?B.est:best;
       if(A.cap!=null){const over=A.est-A.cap,ob=(B.est||0)-A.cap;const s=over>0.5?(over>ob+0.5?(fixed?'r':'a'):'a'):'k';
@@ -205,7 +205,7 @@
       Object.keys(A.acc).filter(a=>Math.abs((A.acc[a]||0)-(B.acc[a]||0))>0.5).sort((p,q)=>Math.abs(A.acc[q]-(B.acc[q]||0))-Math.abs(A.acc[p]-(B.acc[p]||0))).slice(0,5).forEach(a=>row('Budget','k',`<b>${e(x.acctFull(a))}</b> ${usd(B.acc[a]||0)} → <b>${usd(A.acc[a])}</b>`,''))}
     // sent call sheets
     if(A.M&&!base)A.dk.forEach(d=>{const s1=A.M.sent[d],s0=B.M&&B.M.sent[d];if(!s1||!s1.sent||!s1.changed||(s0&&s0.changed>=s1.changed))return;
-      row('Sent & Signed','a',`<b>${dn(d)} call sheet</b> · sent to ${s1.sent} · ${x.plural(s1.changed,'person')}’s sheet changes`,`${dn(d)} call sheet to re-send`);resend.push([`${dn(d)} call sheet`,d]);
+      row('Sent & Signed','a',`<b>${dn(d)} call sheet</b> · sent to ${s1.sent} · ${s1.changed===1?'1 person’s sheet changes':s1.changed+' people’s sheets change'}`,`${dn(d)} call sheet to re-send`);resend.push([`${dn(d)} call sheet`,d]);
       const c=A.call[d];const iso=(DAYS[d]||{}).iso;if(iso)row('Deadlines','k',`${dn(d)} call sheet re-send · before <b>${e(x.dS(iso))}${c!=null?' · '+ck(c):''}</b>`,`Re-send before ${dn(d)}`)});
     // what The Squeeze would catch
     {const ids0=new Map(B.D.map(d=>[d.id,d])),ids1=new Map(A.D.map(d=>[d.id,d]));const areaOf=d=>d.cell&&AREAS().includes(d.cell[0])?d.cell[0]:d.lanes.includes('due')?'Deadlines':d.lanes.includes('bud')?'Budget':d.lanes.includes('sch')?'Schedule & Shots':'Story';const skip=id=>/^len:/.test(id)||id==='cap';

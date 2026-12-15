@@ -34,7 +34,7 @@ export default async (page,ok,shot,errs)=>{
   ok('move sc 4 to Pine Hill’s stairwell: Location, Company moves, Paperwork, Travel, Weather, Background tiles',['Location','Paperwork','Travel','Weather','Background'].every(n=>e2.tiles.some(t=>t.w===n))&&e2.tiles.some(t=>/^Company moves · Day/.test(t.w)));
   const f=n=>e2.fit.find(x=>x.n===n)||{};
   ok('fit is a degree per criterion: travel minutes read from Scouting = Misses, the scout report line = Meets, Glass roof = Not checked',f('Within 30 min of the Crew Meet').v==='x'&&f('Within 30 min of the Crew Meet').src==='auto'&&f('Room for camera').v==='m'&&f('Glass roof').v==='');
-  ok('a missed Essential never blocks: nothing is held, the line says what it misses',e2.hold.length===0&&e2.ess.k==='x'&&/Misses Essential “Within 30 min of the Crew Meet”/.test(e2.ess.t));
+  ok('a missed Essential never blocks: nothing held for it (only the Fixed cap may hold the added meals), the line says what it misses',e2.hold.every(h=>h.k==='lim'&&/cap, Fixed/.test(h.t))&&e2.ess.k==='x'&&/Misses Essential “Within 30 min of the Crew Meet”/.test(e2.ess.t));
   const e3=await ev(()=>{const d=Object.keys(BOARD).find(k=>k!=='5');return GroveHat.engine(BOARD[d].find(r=>r.t==='STRIP').sc,[{k:'day',v:'5'}],{})});
   ok('moving a scene onto the day that is already over 12 hours is HELD (a rule), with a red tile',e3.hold.length>0&&e3.tiles.some(t=>t.bad&&/^Day length · Day 5$/.test(t.w)));
   const e4=await ev(()=>GroveHat.engine('11',[{k:'cutsc',v:''},{k:'words',v:''},{k:'other',v:'They talk in the truck instead'}],{}));
@@ -68,7 +68,7 @@ export default async (page,ok,shot,errs)=>{
   ok('changing the place redraws: same place, no override needed',await ev(()=>/Same place/.test(document.querySelector('.hb-try').textContent)&&!document.querySelector('#hbOvWhy')));
   await click('#hbChAdd');ok('Update saves the new values on the same change',await R().then(o=>o.sw['4'].ch.length===1&&o.sw['4'].ch[0].blk[0].v==='loc:Farmhouse@FARMHOUSE – PORCH'&&!o.sw['4'].ch[0].ov));
   // a kind with a number: Fewer setups on sc 12
-  await ev(()=>GroveHat.sc('12'));await w(700);await pick('#hbChK','crowd');ok('Thin the crowd: the count is hers to type',await has('.hb-own.use input[aria-label="Background count value"]'));
+  await w(1200);await ev(()=>GroveHat.sc('12'));await w(1200);await pick('#hbChK','crowd');ok('Thin the crowd: the count is hers to type',await has('.hb-own.use input[aria-label="Background count value"]'));
   await type('.hb-own.use input[aria-label="Background count value"]','2');ok('typing recalculates at once: a Background tile',await ev(()=>[...document.querySelectorAll('.hb-try .et-tw')].some(x=>x.textContent==='Background')));
   await click(pan+' button:text-is("Cancel")');ok('Cancel closes the recipe, nothing added',!(await has('.hb-own.use'))&&(await R()).sw['12'].ch.length===1);
   // her own change: blocks, a new place made in Scouting, things from the scene, Try it on another scene
@@ -84,7 +84,7 @@ export default async (page,ok,shot,errs)=>{
   await pick('.hb-own select[aria-label="Try it on"]','4');ok('Try it on sc 4: Essential missed → reason asked, Save and agree off until it’s typed',await has('#hbOvWhy')&&await ev(()=>document.getElementById('hbOwnUse').disabled));
   await pick('.hb-own select[aria-label="Try it on"]','11');ok('Try it on sc 11: no requirement touched there, Save and agree is on',await ev(()=>!document.getElementById('hbOvWhy')&&!document.getElementById('hbOwnUse').disabled&&/sc 11/.test(document.getElementById('hbOwnUse').textContent)));
   ok('sc 11’s tiles: Background 6 → 4',await ev(()=>/6 background/.test(document.querySelector('.hb-try').textContent)&&/4 background/.test(document.querySelector('.hb-try').textContent)));
-  await pick('.hb-own select[aria-label="Try it on"]','4');await page.fill('#hbOvWhy','A test of the override');await w(250);ok('typing the reason turns Save and agree on',await ev(()=>!document.getElementById('hbOwnUse').disabled));
+  await pick('.hb-own select[aria-label="Try it on"]','4');await page.fill('#hbOvWhy','A test of the override');await w(250);ok('typing the reason: Save and agree still waits only because the added meals go over the Fixed cap (E4)',await ev(()=>document.getElementById('hbOwnUse').disabled&&/cap, Fixed/.test(document.querySelector('.hb-own').textContent)));
   await pick('.hb-own select[aria-label="Try it on"]','12');await click('.hb-own button:text-is("Save")');ok('Save keeps it as hers, for later productions',await ev(()=>(GroveData.getPersonal('_hat').own||[]).some(x=>x.n==='Move it to the stairwell'&&x.blk.length===3&&x.blk[0].v==='cand:scand~s2@Stairwell')));
   ok('it is in the kind list as yours',await ev(()=>[...document.querySelectorAll('#hbChK option')].some(x=>/Move it to the stairwell · yours/.test(x.textContent))));
   // leave the tab and the tool, refresh
