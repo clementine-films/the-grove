@@ -3502,3 +3502,15 @@ Code: `grove-hat.js`, search `PART 5 · AFTER WRAP` (one block + `P5CSS`). Small
 3. Fit rows show the fact, source on hover: KEEP. (My note, not her ask: phones have no hover; check a tap shows the source the same way.)
 4. Pickups: CHANGE. Build the per-shot **Pickup-safe** tag in the Sequencer: The Grove proposes it dotted from the shot's facts (cast, background, Light ID natural, tags), the DP confirms it on the shot row; the Fallback then offers shot pickups as well as whole scenes (still dashed, Ask first · the DP, never recommended).
 5. Typed Check-In option kind: CHANGE. Keep the guess (`guessKind`) but show it as a dotted kind tag on her typed options; clicking it changes the kind (same dotted-until-confirmed pattern). Order and recommendation follow her pick.
+### Group 2 · "What has to be true" wording (`mustBe` in grove-hat.js) — HER ANSWER (11:12 AM): TAKE ALL MY REWORDINGS
+- "<Name> agrees" · It still lands "<line>" · "<Plan B> is free and says yes": unchanged.
+- Unchecked Essential → "“<req>” is checked at <place> and meets it".
+- Misses an Essential → "Override “<req>” with a reason".
+- Money → "<$> is covered from Gives first or Flex, not Protect" (Structure is not a money pool; drop it).
+- Pickup → "<DP full name> (DP) confirms it can be picked up later".
+- Change the requirement (desc) → "<her full name> and <Check-with full name> agree “<req>” becomes Preferred".
+- Agreed ahead → "It plays as agreed with <name> on <date agreed>".
+- Open option → "A fit is found by <decide-by>".
+- Overriding their creative pick → "<her full name> overrides <name>’s pick, with a reason".
+- Nothing needed → "Nothing. It settles it".
+- No "You" anywhere (the director reads the page too); full names (Arsh Dhillon rule).
