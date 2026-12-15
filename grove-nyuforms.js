@@ -501,6 +501,7 @@
     const rPr=o=>`<w:rPr>${o&&o.font?`<w:rFonts w:ascii="${o.font}" w:hAnsi="${o.font}" w:eastAsia="${o.font}" w:cs="${o.font}"/>`:''}${o&&o.u?'<w:u w:val="single"/>':''}${o&&o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr>`;
     const run=(t,o)=>`<w:r>${rPr(o)}${String(t).split('\n').map((l,i)=>(i?'<w:br/>':'')+`<w:t xml:space="preserve">${xe(l)}</w:t>`).join('')}</w:r>`;
     let nImg=0;const imgs=[];
+    const picX=(id,Wd,Hh,n)=>`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${Wd}" cy="${Hh}"/><wp:docPr id="${9100+n}" name="Picture ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${9100+n}" name="Picture ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Wd}" cy="${Hh}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
     const W={P,
       find(re,from,to){for(let j=(from||0);j<(to==null?P.length:Math.min(to,P.length));j++)if(re.test(P[j].t))return j;return -1},
       // the first empty paragraph after j (NYU's answer space), skipping notes
@@ -530,7 +531,9 @@
       line(re,text,from){const j=W.find(re,from);if(j<0||!text)return j;let done=false;set(j,cur(j).replace(/(<w:t[^>]*>)([^<]*?)(_{3,})([^<]*<\/w:t>)/,(m,a,b,u,c)=>{done=true;return a.replace(/<w:t>/,'<w:t xml:space="preserve">')+b+xe(text)+' '+c}));
         if(!done)set(j,cur(j).replace(/<\/w:p>$/,run(' '+text)+'</w:p>'));return j},
       // "___ YES ___ NO ___ NOT SURE": the chosen word's line gets an X
-      mark(j,word){if(j<0||!word)return;let m=cur(j);const t=ptxt(m);const re=new RegExp('(_{2,})(\\s*)('+word.replace(/ /g,'\\s+')+')(?![A-Za-z])','i');if(re.test(m)){set(j,m.replace(re,(a,u,sp,w)=>'_X_'+sp+w));return}if(new RegExp(word,'i').test(t))set(j,m.replace(/<\/w:p>$/,run('   → '+word,{sz:22})+'</w:p>'))},
+      mark(j,word){if(j<0||!word)return;let m=cur(j);const t=ptxt(m);const re=new RegExp('(_{2,})(\\s*)('+word.replace(/ /g,'\\s+')+')(?![A-Za-z])','i');if(re.test(m)){set(j,m.replace(re,(a,u,sp,w)=>'_X_'+sp+w));return}if(new RegExp(word,'i').test(t))set(j,m.replace(/<\/w:p>$/,run('   ☒ '+word,{font:'Segoe UI Symbol',sz:22})+'</w:p>'))},
+      // pictures in the first empty paragraph after a prompt
+      pics(re,L,from){if(!L||!L.length)return;const j=W.find(re,from);if(j<0)return;let k=W.emptyAfter(j,5);if(k<0)k=j;let x='';for(const p of L){nImg++;const Wd=Math.round(2.6*914400),Hh=Math.round(Wd*p.h/p.w);const id='rIdGroveSig'+nImg;imgs.push({id,name:`grove-sig-${nImg}.${p.ext==='png'?'png':'jpeg'}`,u:p.u});x+=picX(id,Wd,Hh,nImg)+'<w:r><w:t xml:space="preserve">  </w:t></w:r>'}set(k,cur(k).replace(/<\/w:p>$/,x+'</w:p>'))},
       // tick NYU's box: a picture box becomes ☒, a box bullet becomes a ☒ in front of the text
       tick(j){if(j<0)return;let m=cur(j);const X=`<w:t xml:space="preserve">☒</w:t>`;
         if(/<w:drawing>[\s\S]*?<\/w:drawing>/.test(m)){m=m.replace(/<w:r>(<w:rPr\/>|<w:rPr>[\s\S]*?<\/w:rPr>)?<w:drawing>[\s\S]*?<\/w:drawing><\/w:r>/,run('☒',{font:'Segoe UI Symbol',sz:22}));set(j,m);return}
@@ -546,7 +549,7 @@
     const ks=[...rep.keys()].sort((a,b)=>b-a);for(const k of ks)xml=xml.slice(0,P[k].i)+rep.get(k)+xml.slice(P[k].i+P[k].m.length);
     if(imgs.length){if(!/xmlns:wp=/.test(xml.slice(0,2000)))xml=xml.replace(/<w:document /,'<w:document xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ');
       const rf=Z.find(f=>f.name==='word/_rels/document.xml.rels');let rels=dec(rf.data);for(const im of imgs){rels=rels.replace('</Relationships>',`<Relationship Id="${im.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${im.name}"/></Relationships>`);Z.push({name:'word/media/'+im.name,data:im.u})}
-      rf.data=new TextEncoder().encode(rels);const ctf=Z.find(f=>f.name==='[Content_Types].xml');let ctx=dec(ctf.data);if(!/Extension="png"/i.test(ctx))ctx=ctx.replace(/<Types[^>]*>/,m=>m+'<Default Extension="png" ContentType="image/png"/>');ctf.data=new TextEncoder().encode(ctx)}
+      rf.data=new TextEncoder().encode(rels);const ctf=Z.find(f=>f.name==='[Content_Types].xml');let ctx=dec(ctf.data);if(!/Extension="png"/i.test(ctx))ctx=ctx.replace(/<Types[^>]*>/,m=>m+'<Default Extension="png" ContentType="image/png"/>');if(!/Extension="jpeg"/i.test(ctx))ctx=ctx.replace(/<Types[^>]*>/,m=>m+'<Default Extension="jpeg" ContentType="image/jpeg"/>');ctf.data=new TextEncoder().encode(ctx)}
     z.data=new TextEncoder().encode(xml);return zipStore(Z.map(f=>({name:f.name,data:f.data})),'application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
 
   // Safety Plan: NYU's Word file (rev. Aug 2026), every answer where NYU leaves room for it
@@ -580,15 +583,16 @@
       const ps=W.find(/^Producer.s Name \(Signature\)/i,from);W.sig(/^Producer.s Name \(Signature\)/i,sigImg(v('ps')),from);const pq=W.tab(/^Producer.s Name \(Print\)/i,sv(v('pp')),from);W.tab(/^Date:/i,dLong(v('pd2')),pq>=0?pq:(ps>=0?ps:from))})}
 
   // Location Condition Report: NYU's Word file, one per locked location
-  async function crDocx(k){const bl=await blank('cr_word');if(!bl)return null;const F=def0(k);const v=vOf(k,F);
+  // the damage photos, with their sizes, ready to place in Word
+  async function crPhotos(k,v){const out={};const h0=H();for(const f of ['pp','dq']){out[f]=[];for(const id of (Array.isArray(v(f))?v(f):[])){const r=h0&&h0.get(id);const u=r&&r.d&&r.d.u;if(!u)continue;try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});out[f].push({u:b64u(u),w:im.naturalWidth,h:im.naturalHeight,ext:/^data:image\/png/.test(u)?'png':'jpeg'})}catch(x){}}}return out}
+  async function crDocx(k){const bl=await blank('cr_word');if(!bl)return null;const F=def0(k);const v=vOf(k,F);const PH=await crPhotos(k,v);
     return wordFill(bl,W=>{W.cell(/^Student Name/i,sv(v('sn')));W.cell(/^NYU ID/i,sv(v('id')));W.cell(/^E-?Mail/i,sv(v('em')));W.cell(/^Contact Phone/i,sv(v('ph')));W.cell(/^Department/i,sv(v('dp')));
       W.cell(/^Project Title/i,sv(v('tt')));W.cell(/^Production Start/i,sv(v('dt')));W.cell(/^Instructor/i,sv(v('in')));W.cell(/^Prod\.? Supervisor/i,sv(v('pa')));
       W.line(/^Location Name \(in Script\)/i,sv(v('ln')));W.line(/^Location Address/i,sv(v('ad')));W.line(/^Owner\/Location Contact Name/i,sv(v('ow')));W.line(/^Owner\/Location Contact Email/i,sv(v('oe')));
-      const wt=v('wt');if(wt){const j=W.find(/wear and tear/i);if(j>=0)W.mark(j,wt)}
-      const tk=a=>Array.isArray(a)?a:[];const pw=tk(v('pw')),dw=tk(v('dw'));const pj=W.find(/pre-?existing/i),dj=W.find(/during (the )?production|caused by/i,pj>=0?pj+1:0);
-      const sec=(from,when,labs,loc,desc,ph)=>{if(from<0)return;const t=[when.map((on,i)=>on?labs[i]:'').filter(Boolean).join(', '),loc?'Location: '+loc:'',desc,ph?`${ph} photo${ph>1?'s':''} attached`:''].filter(Boolean).join('\n');if(t)W.under(/./,t,from)};
-      const dc=v('dc');if(dc&&dj>=0){const j=W.find(/YES.*NO/i,dj,dj+6);if(j>=0)W.mark(j,dc)}
-      sec(pj,pw,['Identified during the location scout','Identified on arrival'],sv(v('pl')),sv(v('pe')),tk(v('pp')).length);sec(dj,dw,['Identified during production','Identified at wrap'],sv(v('dl')),sv(v('dd')),tk(v('dq')).length)})}
+      const wt=v('wt');if(wt)W.mark(W.find(/excessive wear and tear/i),wt);
+      const tk=a=>Array.isArray(a)?a:[];const pj=W.find(/^Pre-Existing Damage Report/i),dj=W.find(/^Damage During Production Report/i);
+      if(pj>=0){const pw=tk(v('pw'));if(pw[0])W.choose(pj,/^During initial scout/i,8);if(pw[1])W.choose(pj,/^Upon arrival/i,8);W.under(/^Location of Damage/i,sv(v('pl')),pj);W.under(/^Description of Damage/i,sv(v('pe')),pj);W.pics(/insert\/paste here/i,PH.pp||[],pj)}
+      if(dj>=0){const dc=v('dc');if(dc)W.mark(W.find(/caused by the production\?/i,dj),dc);const dw=tk(v('dw'));if(dw[0])W.choose(dj,/^\*?During production/i,10);if(dw[1])W.choose(dj,/^Upon wrap/i,10);W.under(/^Location of Damage/i,sv(v('dl')),dj);W.under(/^Description of Damage/i,sv(v('dd')),dj);W.pics(/insert\/paste here/i,PH.dq||[],dj)}})}
 
   // Student Project Agreement: NYU's PDF. Its blanks are typed underscores; each gets a fillable field, prefilled.
   async function spaPdf(){const bl=await blank('spa_pdf');if(!bl)return null;await GroveForms.pdfjs();const pdf=await pdfjsLib.getDocument({data:bl.slice()}).promise;const IT=[];

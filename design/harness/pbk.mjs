@@ -41,7 +41,7 @@ export default async function(page,ok,shot,errs){
   await clickSt('F2|sp','Submitted');ok('all Submitted is not done without Advisor Notified',!(await E(()=>GrovePB.folders()[1].done)));
   await page.locator('.pbk-f[data-f="F2"] label.adv input').check();await W(400);
   let f2=await E(()=>{const d=document.querySelector('.pbk-f[data-f="F2"]');return {done:d.classList.contains('done'),open:d.open,ck:!!d.querySelector('.pbk-ck'),bg:getComputedStyle(d.querySelector('summary')).backgroundColor,seg:document.querySelectorAll('.pbk-strip .sg')[1].className,nx:document.querySelector('.pbk-strip .nx').innerText}});
-  ok('done folder: green row, check mark, collapsed',f2.done&&!f2.open&&f2.ck&&f2.bg==='rgb(46, 93, 57)',f2);ok('its strip segment turns green and the count moves',/done/.test(f2.seg)&&/1 of 5 Folders Done/.test(f2.nx));
+  ok('done folder: green row, check mark, collapsed',f2.done&&!f2.open&&f2.ck&&f2.bg==='rgb(211, 236, 210)',f2);ok('its strip segment turns green and the count moves',/done/.test(f2.seg)&&/1 of 5 Folders Done/.test(f2.nx));
   await shot('03-done-folder');
   await page.locator('.pbk-f[data-f="F2"] label.adv input').uncheck();await W(400);ok('unticking reopens it',await E(()=>{const d=document.querySelector('.pbk-f[data-f="F2"]');return !d.classList.contains('done')&&d.open}));
   await page.locator('.pbk-f[data-f="F2"] label.adv input').check();await W(400);ok('ticking again closes it again',await E(()=>{const d=document.querySelector('.pbk-f[data-f="F2"]');return d.classList.contains('done')&&!d.open}));
@@ -163,5 +163,6 @@ export default async function(page,ok,shot,errs){
   await E(()=>{document.scrollingElement.scrollTop=700});await W(100);const y1=await E(()=>document.scrollingElement.scrollTop);await clickSt('F4|qt|Bowery Grip & Electric','Filled');const y2=await E(()=>document.scrollingElement.scrollTop);ok('a click keeps the page where it was',y1<5||Math.abs(y2-y1)<60,[y1,y2]);
   ok('no sideways scroll',await E(()=>document.scrollingElement.scrollWidth<=innerWidth+2),await E(()=>[document.scrollingElement.scrollWidth,innerWidth]));
   ok('no gray text on the page',await E(()=>![...document.querySelectorAll('.pbk-f *,.pbk-strip *')].some(el=>{if(!el.childNodes.length||![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return false;const m=getComputedStyle(el).color.match(/\d+/g).map(Number);return Math.abs(m[0]-m[1])<12&&Math.abs(m[1]-m[2])<12&&m[0]>70&&m[0]<215})));
+  ok('no purple inside the page (only the side tab)',await E(()=>![...document.querySelectorAll('#main *')].some(el=>{const c=getComputedStyle(el);return [c.color,c.backgroundColor,c.borderTopColor].some(v=>/rgb\((91, 58, 140|75, 42, 122)\)/.test(v))})));
   ok('no page errors',errs.length===0,errs.slice(0,3));
 }
