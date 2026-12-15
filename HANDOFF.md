@@ -3549,3 +3549,4 @@ Build the mock's uncommitted-money bar (`DRAW.money(uncommitted, cost, tier)`) i
 3. Clearances side nav at 390 px: FIX now (scrolling tab row like Producer Hat's phone nav).
 4. Production Timeline "Initial Production Book review": KEEP it, a soft item she sets herself (not a hard deadline; she can remove it). Checkout date stays in Settings.
 5. Old tests: retire sp / spblank / ssfn; rewrite nyufill / ssf15 against the new Book.
+- F1 (12:29 PM): AGREED. Travel plan vehicle gets "Secured at" (place, typed once per vehicle, reused daily); time = wrap + load-out + drive back (Travel leg); fills the Safety Plan's "Secured (time · place)" cell dotted until she confirms, either part typeable; the NYU 12-hour driver-call-to-secured flag shows on the row (flag, never block).
