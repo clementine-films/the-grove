@@ -3521,3 +3521,7 @@ Code: `grove-hat.js`, search `PART 5 · AFTER WRAP` (one block + `P5CSS`). Small
 10. "Use the Plan" opens on Finish, Apply one click away: KEEP.
 11. Scene change with empty values: CHANGE. Offer it in + Add a move; its blanks open inline in the stack to fill there. Agreed on the scene only on Apply (as now).
 12. Row wording (grove-scn.js `row(...)`): "Day N · X under the 12-hour day" (was "has X left") · "A rule warns" (was "A rule to watch") · "… · not marked in Casting yet" (was "availability to check") · "Day N · N people would miss their call" · plural bug "3 people's sheets change". Rest unchanged.
+### Group 4 · Tonight's Calls calls (part 5) — HER ANSWERS (11:20 AM)
+13. Window (next call or 12:00 PM day after wrap): KEEP, ON HER CONDITION that she can close the view whenever she needs to. Today "The Squeeze ›" leaves it, but the phone redirect (`awJump` via the `GroveBoard.show` wrapper) sends her back on the next open / refresh. BUILD: closing it (The Squeeze ›, or an ✕ in its header) closes it for the rest of that window on that device (localStorage per production + wrap day); the black "Tonight's Calls · N ›" button on The Squeeze reopens it. A new wrap window starts open again.
+14. Snoozed: CHANGE. Left out only while the snooze runs past the next call; a snooze ending before the call shows the card.
+15–18. Decide records / Apply in Scenarios writes · "rest" · decided below + no Snooze · desktop button: KEEP.
