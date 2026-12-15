@@ -180,7 +180,7 @@
     if(!bl)return simpleDocx(para(F.title,true)+F.secs.map(s=>para(s.h,true)+s.rows.map(fl=>{const x=v(fl.id);return para(`${fl.l}: ${fl.t==='ticks'?(fl.opts||[]).filter((o,i)=>(x||[])[i]).join(', '):sv(x)}`)}).join('')).join(''));
     const b=await wordFill(bl,W=>{W.line(/Director.s Name & Email/i,T('dn'));W.line(/Project Title\s*\/\s*Production Advisor/i,T('pa'));
       W.under(/^Step 1\./i,T('w1'));const s2=W.find(/^Step 2\./i);const w2=v('w2')||[];if(s2>=0){[/^Simulated Firearm/i,/^Other Simulated Weapon/i,/^Police Uniform/i,/^Military Uniform/i].forEach((re,i)=>{if(w2[i])W.choose(s2,re,10)});if(w2[4]||T('w2o')){const j=W.find(/^Other:/i,s2,s2+10);W.line(/^Other:/i,T('w2o')||'X',s2);W.tick(j)}}
-      W.line(/^Scene Description:/i,T('a1'));W.line(/^Link to Script/i,T('a1l'));W.line(/^#2A/i,T('a2a'));W.line(/^#2B/i,T('a2b'));W.line(/^#2C/i,T('a2c'));W.line(/^#3:/i,T('a3'));W.line(/^#4:/i,T('a4'));W.line(/^ON-SET ARMORER/i,T('arm'));W.line(/^CAST MEMBER/i,T('cst'));
+      W.line(/^Scene Description:/i,T('a1'));W.line(/^Link to Script/i,T('a1l'));W.line(/^#2A/i,T('a2a'));W.line(/^#2B/i,T('a2b'));W.line(/^#2C/i,T('a2c'));W.line(/^#3:/i,T('a3'));W.line(/^#4:/i,T('a4'));W.line(/^ON-SET ARMORER/,T('arm'));W.line(/^CAST MEMBER\(s\)/,T('cst'));
       W.line(/^#5A/i,T('r5a'));W.line(/^#5B/i,T('r5b'));W.line(/^#5C/i,T('r5c'));W.line(/^#6 LINK/i,T('a5'))});
     return b}
   function ssfDef(key){const [,cat,one]=key.split(':');if(cat==='intimacy')return intimacyDef(key);if(cat==='weapons')return weaponsDef(key);const D=dir();const scs=ssScenes(cat,one);const lab=SP().catS(cat);
@@ -517,8 +517,8 @@
         // anchored: drop the drawing, the box goes in the first empty paragraph after it; empties it covered go away
         set(bx.k,m);let first=-1,gone=0;for(let k=bx.k+1;k<Math.min(P.length,bx.k+14);k++){if(rep.has(k)||!isEmpty(k)||/<w:sectPr/.test(P[k].m))break;if(first<0){first=k;set(k,para);continue}if(gone<lines-1){set(k,'');gone++}else break}
         if(first<0)set(bx.k,m.replace(/<\/w:p>$/,'</w:p>'+para));return first},
-      under(re,text,from){if(!text)return -1;const j=W.find(re,from);if(j<0)return -1;const bx=W.boxNear(j);if(bx)return W.box(bx,text);
-        let k=-1;for(let q=j+1;q<Math.min(P.length,j+9);q++){if(rep.has(q))continue;if(isEmpty(q)&&!/<w:sectPr/.test(P[q].m)){k=q;break}}
+      under(re,text,from,lim){if(!text)return -1;const j=W.find(re,from);if(j<0)return -1;const bx=W.boxNear(j);if(bx)return W.box(bx,text);
+        let k=-1;for(let q=j+1;q<Math.min(P.length,j+(lim||9));q++){if(rep.has(q))continue;if(isEmpty(q)&&!/<w:sectPr/.test(P[q].m)){k=q;break}}
         if(k<0){set(j,cur(j).replace(/<\/w:p>$/,run('\n'+text,{sz:22})+'</w:p>'));return j}
         set(k,cur(k).replace(/<\/w:p>$/,run(text,{sz:22})+'</w:p>'));return k},
       // "Label: <tab>" lines: the answer goes on NYU's underlined tab
@@ -541,7 +541,7 @@
       // a signature picture after the label (before NYU's underlined tab)
       sig(re,img,from){const j=W.find(re,from);if(j<0||!img)return j;const u=b64u(img);const {w,h}=pngWH(u);nImg++;const H=Math.round(0.42*914400),Wd=Math.round(H*w/h);const id='rIdGroveSig'+nImg;imgs.push({id,name:`grove-sig-${nImg}.png`,u});
         const dr=`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${Wd}" cy="${H}"/><wp:docPr id="${9100+nImg}" name="Signature ${nImg}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${9100+nImg}" name="Signature ${nImg}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Wd}" cy="${H}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
-        const m=cur(j);const ti=m.lastIndexOf('<w:tab/>');const rs=ti<0?-1:Math.max(m.lastIndexOf('<w:r>',ti),m.lastIndexOf('<w:r ',ti));set(j,rs<0?m.replace(/<\/w:p>$/,dr+'</w:p>'):m.slice(0,rs)+dr+m.slice(rs));return j}};
+        let m=cur(j);const ti=m.lastIndexOf('<w:tab/>');if(ti<0)m=m.replace(/_{5,}/,'');const rs=ti<0?-1:Math.max(m.lastIndexOf('<w:r>',ti),m.lastIndexOf('<w:r ',ti));set(j,rs<0?m.replace(/<\/w:p>$/,dr+'</w:p>'):m.slice(0,rs)+dr+m.slice(rs));return j}};
     fn(W);
     const ks=[...rep.keys()].sort((a,b)=>b-a);for(const k of ks)xml=xml.slice(0,P[k].i)+rep.get(k)+xml.slice(P[k].i+P[k].m.length);
     if(imgs.length){if(!/xmlns:wp=/.test(xml.slice(0,2000)))xml=xml.replace(/<w:document /,'<w:document xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ');
@@ -574,7 +574,7 @@
       const hl=v('hl');if(Array.isArray(hl))W.under(/nearest hospital with a 24-hour emergency room/i,hl.filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}${x[2]?' · '+x[2]+' mi':''}`).join('\n'));
       W.under(/process for calling for emergency assistance/i,sv(v('ep')));{const pf=v('pf');W.under(/nearest police and fire departments/i,Array.isArray(pf)?pf.filter(x=>x[1]||x[3]).map(x=>`${x[0]}: ${[x[1]?`Police · ${x[1]}${x[2]?' · '+x[2]+' mi':''}`:'',x[3]?`Fire · ${x[3]}${x[4]?' · '+x[4]+' mi':''}`:''].filter(Boolean).join('; ')}`).join('\n'):sv(pf))}
       const hb=v('hb');if(Array.isArray(hb))W.under(/holding and bathroom areas for each location/i,hb.filter(x=>x[1]).map(x=>`${x[0]}: ${x[1]}${x[2]?' · '+x[2]:''}`).join('\n'));
-      if((v('gc')||[])[0])W.tick(W.find(/^Please confirm that you will make/i));W.under(/^Protection of Minors/i,sv(v('gs')));
+      if((v('gc')||[])[0])W.tick(W.find(/^Please confirm that you will make/i));W.under(/^Protection of Minors/i,sv(v('gs')),0,2);
       const s1=W.find(/^Please sign and date/i);const from=s1>=0?s1:0;
       W.sig(/^Director.s Name \(Signature\)/i,sigImg(v('ds')),from);const dp=W.tab(/^Director.s Name \(Print\)/i,sv(v('dp')),from);W.tab(/^Date:/i,dLong(v('dd')),dp>=0?dp:from);
       const ps=W.find(/^Producer.s Name \(Signature\)/i,from);W.sig(/^Producer.s Name \(Signature\)/i,sigImg(v('ps')),from);const pq=W.tab(/^Producer.s Name \(Print\)/i,sv(v('pp')),from);W.tab(/^Date:/i,dLong(v('pd2')),pq>=0?pq:(ps>=0?ps:from))})}

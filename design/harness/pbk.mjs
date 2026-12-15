@@ -89,7 +89,7 @@ export default async function(page,ok,shot,errs){
   await E(()=>{const add=(sc,cat,sub,lvl)=>{S[sc].risk=(S[sc].risk||[]).concat([{id:'t'+cat,lvl,cat,sub,note:'',q:'',src:'g'}])};add('1','stunts','b',3);add('2','intimacy','a',3);add('3','weapons','a',3);add('4','sfxmu','a',2);add('5','intl','a',2);saveSoon();render()});await W(600);
   t=await txt();ok('stunt: form, coordinator CV',await has('F2|ssf|stunts')&&await has('F5|cv'));
   ok('nudity: form to sign, Intimacy Advisor, rider, Closed Set Memo',await has('F2|ssf|intimacy')&&await has('F5|ia')&&await has('F5|nr')&&await has('F5|csm')&&await E(()=>document.querySelectorAll('[data-it="F2|ssf|intimacy"] .pbk-st button').length===4));
-  ok('SFX makeup: the actor’s email',/Actor’s Email Confirming Comfort With the SFX Makeup/.test(t));ok('weapons: photos, quote and affidavit',/Quote and Affidavit From the Rental House/.test(t));
+  ok('SFX makeup: NYU’s product information and cast and crew confirmations',await has('F2|x|sfxmu|Product Information')&&await has('F2|x|sfxmu|Cast and Crew Confirmations'));ok('stunts: NYU’s three required documents',await has('F2|x|stunts|Location Photos')&&await has('F2|x|stunts|Written Clearance From the Location Owner'));ok('weapons: photos, quote and affidavit',/Quote and Affidavit From the Rental House/.test(t));
   ok('Level 3: IRM registration and the 10 business day date on its forms',await has('F1|irm3')&&await E(()=>!!document.querySelector('[data-it="F2|ssf|stunts"] .pbk-due')));
   ok('international: its own lead time',await E(()=>!!document.querySelector('[data-it="F2|ssf|intl"] .pbk-due')));
   ok('strip shows Level 3',/Level 3/.test(await E(()=>document.querySelector('.pbk-strip .lv').innerText)));
