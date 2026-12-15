@@ -3574,3 +3574,4 @@ Read from the code (`grove-hat.js` THE OPTION ENGINE + `engDecision`), each a re
 - **E5 · "✕ Loses it" counts:** today the recommendation ignores must-land marks. An option with a line marked Loses it is never recommended while one that keeps everything exists, and ranks below it. Unmarked lines change nothing.
 - **E6 · price the days the Schedule drives:** a change that adds / removes an actor's work day or a shoot day is priced from that person's own Budget & Books block (rate × days, with fringes); no block → no number.
 - **E7 · trimming to 6 keeps one of each kind:** extra scene changes go first; the Brief's Plan B, the best money option and the Fallback are never trimmed off.
+- **Dec 15 (1:11 PM) — HER ANSWER: E1–E7 ALL APPROVED.** Build them with the walkthrough list (groups 1–4, A–H) in one build.
