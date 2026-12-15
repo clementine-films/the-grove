@@ -3406,4 +3406,5 @@ Spec = section "Dec 14 (2:30 PM)" (the five agreed pieces, what to read, the moc
 4. **Phone: build the phone versions directly, no mocks first** ("Just make the phone versions I don't need the mocks"). Send phone-sized screenshots after it is live.
 
 **Question 5 as it stands now:** the Essentials line under each option IS built (the engine); option close times still out (no lead times); changing a number inside an option = part 4, Scenarios.
+- **(7:10 PM) Her call on the option engine:** "I'm going to give my engine feedback after producer hat is done." Do NOT wait for her look at the engine screenshots and do not ask for it again; build parts 3, 4 and 5 on the engine as it stands. Her engine feedback (and the engine's "my calls she hasn't seen" list) comes after part 5, before the whole-site audit.
 
