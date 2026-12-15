@@ -3494,3 +3494,11 @@ Code: `grove-hat.js`, search `PART 5 · AFTER WRAP` (one block + `P5CSS`). Small
 
 **Tests (cloud harness only):** new `design/harness/hat7.mjs`: 390 px 77 / 0 · 1024 px 82 / 0 · 1440 px 82 / 0 · blank production 8 / 0 at 390 and 1440 px (every control twice, every way in, leave the tool and come back, refresh, the window closing when the DPR is taken back, a late last-person-out breaking crew rest). Still passing: `hat6` 177 / 0 (1440) and 178 / 0 (390), `hat5` 79 / 0 (1440 and 390), `hat3` 216 / 0 at 390. `hat3` at 1440 = 223 / 1 at about 10 AM: the one ("cards: free to reuse against what a shoot day uses") fails the same on the unchanged code (checked with git stash): the sample's Day 4 card use follows the time of day.
 **NEXT:** her option engine feedback (Dec 14 7:10 PM: "after producer hat is done") + the "my calls she hasn't seen" lists from the engine, part 4 and part 5, then the whole-site audit.
+
+## Dec 15 (10:45 AM–) — WALKTHROUGH OF MY CALLS + OUTSTANDING ITEMS, one group at a time (her list, pasted). NOTHING BUILT until the whole list is agreed; build in a fresh chat after.
+### Group 1 · option engine calls — HER ANSWERS (11:07 AM)
+1. Scouting Choice per set group (place), one place per rank: KEEP.
+2. SAG-AFTRA Eligible not judged against a union requirement: KEEP.
+3. Fit rows show the fact, source on hover: KEEP. (My note, not her ask: phones have no hover; check a tap shows the source the same way.)
+4. Pickups: CHANGE. Build the per-shot **Pickup-safe** tag in the Sequencer: The Grove proposes it dotted from the shot's facts (cast, background, Light ID natural, tags), the DP confirms it on the shot row; the Fallback then offers shot pickups as well as whole scenes (still dashed, Ask first · the DP, never recommended).
+5. Typed Check-In option kind: CHANGE. Keep the guess (`guessKind`) but show it as a dotted kind tag on her typed options; clicking it changes the kind (same dotted-until-confirmed pattern). Order and recommendation follow her pick.
