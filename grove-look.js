@@ -9,6 +9,7 @@
   const css=`
   button:disabled,input[type=button]:disabled,.btn:disabled,[aria-disabled="true"]{opacity:1!important;color:#111!important;border-style:dashed!important;cursor:default!important;filter:none!important}
   button:disabled:not([class*="x"]){border-width:1.5px;border-color:#111}
+  .gtop button:disabled,.gk-undo button:disabled{color:#f6efe3!important;border-color:#f6efe3!important}
   input:disabled,select:disabled,textarea:disabled{opacity:1!important;color:#111!important;-webkit-text-fill-color:#111}
   ::placeholder{color:#111!important;opacity:1!important;font-style:italic}
   :focus-visible{outline:2px solid #bd5103!important;outline-offset:1px}
