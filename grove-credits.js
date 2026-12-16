@@ -194,12 +194,12 @@
   function thanks(o){const L=o.L.filter(l=>l.s==='th');return o.thOrd?L:L.slice().sort((x,y)=>T(x.x).localeCompare(T(y.x)))}
   const lineTxt=x=>x.k==='p'?`${x.r}\t${x.n.join(', ')}`:x.k==='m'?x.L.map(m=>[m.t,...m.l].join('\n')).join('\n\n'):x.k==='thx'?['Special Thanks',...x.L].join('\n'):x.k==='h'?x.x.toUpperCase():x.x;
   function snap(o,P){P=P||pmap();const out=[];for(const s of ['open','end','crawl','th'])o.L.filter(l=>l.s===s).forEach(l=>{let t='';
-      if(l.k==='p')t=`${T(l.r)} · ${(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).join(', ')}`;else if(l.k==='title')t='TITLE '+(T(l.x)||title());else if(l.k==='m')t='MUSIC';else if(l.k==='thx')t='THANKS';else t=lx(l);
+      if(l.k==='p')t=`${T(l.r)} · ${(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).join(', ')}`;else if(l.k==='title')t='TITLE '+(T(l.x)||title());else if(l.k==='m')t='MUSIC '+musicLines().map(m=>[m.t,...(m.l||[])].join(' / ')).join(' | ');else if(l.k==='thx')t='THANKS '+thanks(o).map(x=>T(x.x)).join(' | ');else t=lx(l);
       out.push({id:l.id,s,t})});return out}
   const SECN={open:'Opening titles',end:'End cards',crawl:'Crawl',th:'Thanks'};
   function vstate(o,P){const V=o.v;const last=V[V.length-1];const signed=last&&last.P&&last.D;const cur=snap(o,P);
-    const sameAs=v=>v&&JSON.stringify(v.snap)===JSON.stringify(cur);let dif=null;
-    if(signed&&!sameAs(last)){const was=new Map(last.snap.map(x=>[x.id,x]));dif={rows:[],tag:new Map()};for(const x of cur){const w=was.get(x.id);if(!w){dif.rows.push(['Added',x]);dif.tag.set(x.id,'Added')}else{if(w.t!==x.t||w.s!==x.s){dif.rows.push(['Changed',x,w]);dif.tag.set(x.id,'Changed')}was.delete(x.id)}}for(const w of was.values())dif.rows.push(['Removed',w])}
+    const old=v=>(v.snap||[]).some(x=>x.t==='MUSIC'||x.t==='THANKS');const norm=(L,v)=>old(v)?L.map(x=>/^MUSIC /.test(x.t)?Object.assign({},x,{t:'MUSIC'}):/^THANKS /.test(x.t)?Object.assign({},x,{t:'THANKS'}):x):L;const sameAs=v=>v&&JSON.stringify(v.snap)===JSON.stringify(norm(cur,v));let dif=null;
+    if(signed&&!sameAs(last)){const was=new Map(last.snap.map(x=>[x.id,x]));dif={rows:[],tag:new Map()};for(const x of norm(cur,last)){const w=was.get(x.id);if(!w){dif.rows.push(['Added',x]);dif.tag.set(x.id,'Added')}else{if(w.t!==x.t||w.s!==x.s){dif.rows.push(['Changed',x,w]);dif.tag.set(x.id,'Changed')}was.delete(x.id)}}for(const w of was.values())dif.rows.push(['Removed',w])}
     return {last,signed:!!signed,locked:!!signed&&sameAs(last),dif,cur}}
 
   // ---------- page
@@ -309,7 +309,7 @@
   const phd=(t,ver)=>`<div class="prhd crp-hd"><span>${e(title())} · ${e(t)}${ver?' · '+e(ver):''} · ${e(longD(Date.now()))}</span></div>`;
   const cards=A=>A.map((x,i)=>`<div class="crp-cw"><span class="crp-k">${i+1}</span>${cardH(x)}</div>`).join('');
   function pdfSrc(kind,o,M,vn){return ()=>{const V=vstate(o);const ver=vn?'v'+vn:V.last?(V.locked?'v'+V.last.n:'v'+(V.signed?V.last.n+1:V.last.n)):'Draft';let h='',lbl='Credits';
-    if(kind==='final'||kind==='appr'||kind==='fest'){const vv=vn?o.v.find(v=>v.n===vn):null;const MM=vv?modelFromSnap(vv,M):M;lbl=kind==='appr'?'Credits Approval':kind==='fest'?'Credits Festival':'Credits';
+    if(kind==='final'||kind==='appr'||kind==='fest'){const vv=vn?o.v.find(v=>v.n===vn):null;const kept=kind!=='fest'&&(vv?vv.M:(V.locked&&V.last&&V.last.M));const MM=kept?kept:vv?modelFromSnap(vv,M):M;lbl=kind==='appr'?'Credits Approval':kind==='fest'?'Credits Festival':'Credits';
       h=`<section class="prpage portrait crp">${phd(kind==='appr'?'Credits for approval':kind==='fest'?'Festival credits':'Credits',ver)}${MM.open.length?`<h2 class="crp-s">Opening titles</h2>${cards(MM.open)}`:''}${MM.end.length?`<h2 class="crp-s">End cards</h2>${cards(MM.end)}`:''}${MM.crawl.length?`<h2 class="crp-s">Crawl</h2><div class="crp-crw">${crawlH(MM.crawl)}</div>`:''}
         ${kind==='appr'?`<div class="crp-sgw">${['P','D'].map(k=>{const s=(vv||V.last||{})[k];return `<div class="crp-sg"><div class="crp-sl">${s&&s.img?`<img alt="" src="${e(s.img)}">`:s?e(s.n):''}</div><div class="crp-sn">${k==='P'?'Producer':'Director'}${s?' · '+e(s.n)+' · '+e(longD(s.at)):''}</div></div>`}).join('')}</div>`:''}</section>`}
     else if(kind==='short'){const s=shortList(o,M);lbl='Credits Short List';h=`<section class="prpage portrait crp">${phd('Credits for '+(s.F.n||'festival'),'')}<h2 class="crp-s">Principal cast</h2>${s.cast.map(n=>`<div class="crp-th">${e(n)}</div>`).join('')}<h2 class="crp-s">Producers</h2>${s.prod.map(n=>`<div class="crp-th">${e(n)}</div>`).join('')}<h2 class="crp-s">Additional credits</h2><div class="crp-crw">${s.add.map(x=>`<table class="crp-cr"><tr><td>${e(x.r)}</td><td>${x.n.map(e).join('<br>')}</td></tr></table>`).join('')}</div></section>`}
@@ -428,7 +428,7 @@
   .cr-why td{border-top:1px dashed #b00012!important;padding:7px 16px 9px 44px!important;background:#fff}.cr-why div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:2px 0}.cr-why b{color:#b00012;font-size:10.5px;text-transform:capitalize}.cr-why .cr-btn{padding:3px 10px}
   .cr-empty td{padding:12px 6px;font-weight:700}
   .cr-bar{background:#fff;border:1.5px solid #111;border-left:6px solid #bd5103;padding:12px 16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.cr-bh{display:flex;gap:14px;align-items:baseline}.cr-bh b{font:600 18px "EB Garamond",serif}
-  .cr-dt{border-collapse:collapse;width:100%}.cr-dt td{padding:4px 6px;border-top:1px solid #ece4d6}.cr-k{width:100px;font-weight:900;font-size:11px;text-transform:capitalize}.cr-k.a{color:#12501a}.cr-k.c{color:#bd5103}.cr-k.r{color:#b00012}.cr-was{font-size:12px}
+  .cr-dt{border-collapse:collapse;width:100%}.cr-dt td{padding:4px 6px;border-top:1px solid #ece4d6}.cr-bar{max-width:100%;box-sizing:border-box}.cr-dt td{overflow-wrap:anywhere;white-space:normal}.cr-k{width:100px;font-weight:900;font-size:11px;text-transform:capitalize}.cr-k.a{color:#12501a}.cr-k.c{color:#bd5103}.cr-k.r{color:#b00012}.cr-was{font-size:12px}
   .cr-tag{display:inline-block;font:900 10px Lato,sans-serif;text-transform:capitalize;padding:2px 8px;color:#fff}.cr-tag.ok{background:#12501a}.cr-tag.no{background:#b00012}
   .cr-pt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cr-pt .cr-btn{padding:3px 10px}.cr-none{padding:12px 16px;font-weight:700}
   .cr-ck{display:inline-flex;gap:6px;align-items:center;font-weight:700;cursor:pointer}.cr-ck input{accent-color:#bd5103;width:16px;height:16px;margin:0}
@@ -548,7 +548,7 @@
         if(!v){v={n:(V.last?V.last.n:0)+1,at:Date.now(),snap:sn};o.v.push(v)}
         if(JSON.stringify(v.snap)!==JSON.stringify(sn)){v.snap=sn;delete v.P;delete v.D}
         const dir=[...P.values()].find(p=>titles(p).some(t=>/^director$/i.test(t)));const S2={n:inPerson?(dir?credName(dir):'Director'):meName(),at:Date.now()};
-        if(img)S2.img=img;if(inPerson)S2.ip=1;v[k]=S2;if(v.P&&v.D){writeBack(o)}})};
+        if(img)S2.img=img;if(inPerson)S2.ip=1;v[k]=S2;if(v.P&&v.D){v.M=model(o,P);writeBack(o)}})};
       if(inPerson){try{GroveSign.inPerson('Director','',img=>go2(img))}catch(x){go2(null)}return}
       let img=null;try{const c=window.GroveSign&&GroveSign.mine&&GroveSign.mine();if(c&&c.img)img=c.img}catch(x){}go2(img)},
     // Print
@@ -563,7 +563,8 @@
     due(h){try{const o=rec();if(!o.L.length)return 0;const F=flags(o);const n=new Set([...F.values()].flat().map(z=>z.key)).size;return n+promises(o).filter(x=>!o.pdis[x.key]&&!x.met).length}catch(x){return 0}},
     length(){try{return rec().len}catch(x){return null}},
     facts(){const o=rec();const V=vstate(o);return {lines:o.L.length,len:o.len,locked:V.locked,signed:V.signed,version:V.last?V.last.n:0,unmet:promises(o).filter(x=>!o.pdis[x.key]&&!x.met).map(x=>x.who)}},
-    plainText(){return plain('final',rec(),model())},
+    // Delivery's credits file is the signed list as signed; until a list is signed, today's
+    plainText(){const o=rec();const V=vstate(o);return plain('final',o,V.signed&&V.last.M?V.last.M:model())},
     _model:f=>model(undefined,undefined,!!f),_ver:()=>ver,
     festText(){return plain('fest',rec(),model(undefined,undefined,true))},_flags:()=>flags(rec()),_prom:()=>promises(rec()),_build:build,_close:close,_rec:rec,_docx:k=>docx(k||'final',rec(),model())};
 })();

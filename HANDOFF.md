@@ -2,7 +2,32 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**FIRST: read "## Dec 16 (02:15–)" just below (her 02:09 list is built; one open question).** **READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
+**FIRST: read "## Dec 16 (03:48–)" just below (1.1 built; next is 1.5 / 1.6).** **READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
+
+## Dec 16 (03:48–) — Site-wide build, PART 6 LIVE (board-v1797414000): 1.1 signed and locked records stay as signed (P1).
+Spec source: Master Findings doc P1 + her note ("after it updates once i lock it, it would create a new revision or version"). The prompt .md itself
+can't be opened from a new chat; work from the doc's P-rows (1.1=P1, 1.4=P7, 1.5=P10, 1.6=P11, 1.7=P14, 1.8=P15, 1.9=P16, 1.10=P17, 1.11=P18, 1.12=P34, 1.13=P39, 1.15=P41).
+- **Budget (grove-budget.js):** Lock keeps the version's globals, fringes, packages, chart, setup (pay year, spec groups, agreement), contingency and tiers in
+  `vers[i].frz` (+ `lat` lock time). Every read for a locked version goes through `BBr()` / `frozenFor()`; `calc()` picks the version from `LN(v)._v` (non-enumerable).
+  Globals | Fringes on a locked version shows the kept values, read-only. When today's facts would change it, a bar under the version bar: "Locked Dec 16 at $X.
+  Today's schedule, globals and rates make it $Y." + **New Version From Today** (asks a name, default "Prelim v1 Rev 2"; the same lines, unlocked).
+  Versions locked before this (the sample's v1) are kept at the first Budget save after it. Unlock drops the kept copy.
+- **DPR (grove-dpr.js):** ticking Approved keeps every section and the header as they print (`o.frz`); signatures and the Approved box stay live. A bar: "Approved
+  Dec 16. Kept as approved." / "Today's schedule and records would change this report." + **Start Rev N** (or unticking Approved): the approved copy and its
+  signatures go to `o.revs[]`, the live report opens for edits and signing again; "Print an Earlier Revision" prints any kept copy (file name adds "Rev N").
+  Day rail shows "Approved". DPRs approved before this are kept as they stand at their next edit; unticking one has no copy to keep.
+- **Credits (grove-credits.js):** the full signed list is kept on the version at the second signature (`v.M`); the signed PDF and Delivery's credits file
+  (`plainText`) use it. Music and Thanks are now in the sign-off snapshot, so a Music change after signing shows "Changed since v1 was signed" (PD24 fixed);
+  lists signed before this compare Music / Thanks on the old placeholder only.
+- **Wrap Book (grove-wbook.js):** the book can't keep uploads, so after the final, once a tool changes, it prints as **Draft v(n+1), unsigned**, with
+  "Changed since v1 was signed: …" on the cover and `_v2 Draft` in the file name. Fingerprints (`fpv:2` on new finals) read content only: key/record order,
+  blank values a tool fills in on its own, `tv`/`lnh`/`lyMig1`, `reset:'Normal'` and the Schedule's print settings don't count (they were making a fresh final
+  read "changed" within seconds). Finals made before this compare the old way.
+- **Tests (design/harness):** lock.mjs 22/22, dprlock.mjs 17/17, creditlock.mjs 8/8, wblock.mjs 9/9 at 1440x900, 1280x800 and 390x844 (lock + dprlock), every
+  control twice, leave and come back, refresh. Regression: wbtest 75/75, dpr.mjs 60/60, bbk 105/105, bud2 188/188, openundo 23/23 (one flaky run: hat:phs),
+  credits 151/152 (the drag check is flaky on the old code too).
+- **Seen, not fixed:** the DPR page on a phone has no phone layout (side menu + page squeezed; part of 4.6). Permit status set to its own value doesn't change the Wrap Book.
+**Still to build (unchanged otherwise):** 1.2, 1.4 rest, 1.5, 1.6, 1.7, 1.8 homes, 1.9 date module, 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x; then discuss removing people from the budget.
 
 ## Dec 15 (21:20–) — Site-wide build (fix-1-site-wide-and-keys), PART 1 LIVE. The rest continues in a fresh session.
 Prompt: "Build the site-wide fixes and the one site-wide keyboard" (P1–P41, recs 1–24, K1–K84, C1–C12). Read the Master Findings doc

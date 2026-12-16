@@ -48,11 +48,21 @@
   function BB(){const b=Object.assign({setup:{},chart:{cats:{},accts:{}},g:{},fr:{},items:{},vers:[{id:'v1',name:'Prelim v1',at:Date.now()}],cv:'v1',tier:{},cont:10,tags:[]},clone(bbRaw()||{}));
     b.chart=Object.assign({cats:{},accts:{}},b.chart||{});const raw=bbRaw();b.kv=raw?raw.kv:2;return b}
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['budget'])&&h.sensCan('money','e')};
-  function saveBB(b){const h=H();if(!h||!canEdit())return false;h.sensPut('bb','money',b);return true}
+  function saveBB(b){const h=H();if(!h||!canEdit())return false;if(b._frz)return false;
+    // a version locked before locks were kept: it keeps what it shows at the first save after this
+    for(const x of b.vers||[])if(x.locked&&!x.frz){const prev=FZ;FZ=null;try{x.frz=freezeNow()}finally{FZ=prev}}
+    h.sensPut('bb','money',b);return true}
   function mutBB(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}const b=BB();if(fn(b)===false)return;saveBB(b);keep?render2():rerender()}
   const V=()=>BB().cv;
-  function LN(v){const h=H();const r=h&&h.sens('bbl~'+(v||V()));return Object.assign({A:{}},r?clone(r):{})}
+  function LN(v){const h=H();const id=v||V();const r=h&&h.sens('bbl~'+id);const L=Object.assign({A:{}},r?clone(r):{});Object.defineProperty(L,'_v',{value:id,enumerable:false});return L}
   function locked(v){const x=BB().vers.find(z=>z.id===(v||V()));return !!(x&&x.locked)}
+  // a locked version keeps what it was locked with (globals, fringes, chart, contingency): it never rebuilds from today's
+  // schedule or rates. What changed since then is offered as a new version (see lockBar).
+  const FROZEN=['g','fr','pk','cf','cg','gn','chart','setup','cont','cc','tier'];let FZ=null;
+  function frozenFor(v){const b=BB();const x=b.vers.find(z=>z.id===(v||b.cv));if(!x||!x.locked||!x.frz)return null;const f=clone(x.frz);for(const k of FROZEN)if(k in f)b[k]=f[k];b._frz=true;return b}
+  const BBr=()=>FZ||frozenFor()||BB();
+  function freezeNow(){const b=BB();const prev=FZ;FZ=b;try{const g=G(b);const spec={};for(const [k] of SPEC)spec[k]=specOn(k);
+      const f={};for(const k of FROZEN)if(b[k]!==undefined)f[k]=clone(b[k]);f.g=g;f.setup=Object.assign({},clone(b.setup||{}),{py:payYear(),spec,ag:agreement()||undefined});return f}finally{FZ=prev}}
   function mutL(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}if(locked()){toast('This version is locked. Pick another or unlock it.');return}
     const L=LN();if(fn(L)===false)return;H().sensPut('bbl~'+V(),'money',L);keep?render2():rerender()}
 
@@ -61,12 +71,12 @@
   const school=()=>{const s=S0();if('school' in s)return s.school||'';return BB().setup.type==='student'?'NYU':''};
   const places=()=>((H()&&H().doc&&H().doc.places)||[]).filter(p=>p&&(p.city||p.state||p.country));
   const inNY=()=>{const P=places();return !P.length||P.some(p=>/new york|^ny$/i.test(p.state||'')||/new york|nyc|brooklyn|queens|bronx|manhattan|staten/i.test(p.city||''))};
-  const agreement=()=>S0().agreement||BB().setup.ag||null;
-  function payYear(){const b=BB();if(b.setup.py)return +b.setup.py;const f=S0().first||'';const y=+(String(f).match(/\d{4}/)||[])[0];return y||new Date().getFullYear()}
+  const agreement=()=>{const b=BBr();if(b._frz)return b.setup.ag||null;return S0().agreement||b.setup.ag||null};
+  function payYear(){const b=BBr();if(b.setup.py)return +b.setup.py;const f=S0().first||'';const y=+(String(f).match(/\d{4}/)||[])[0];return y||new Date().getFullYear()}
   function payDate(){const f=S0().first;return f&&/\d{4}-\d\d-\d\d/.test(f)?f:payYear()+'-01-01'}
 
   // ---------- chart (built-in + this production's changes)
-  function chart(){const b=BB(),C={};if(!ITEMS)return C;const SET=new Set((ITEMS.sets||{})[b.setup.type]||[]);const nyu=school()==='NYU';const minors=(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}})();
+  function chart(){const b=BBr(),C={};if(!ITEMS)return C;const SET=new Set((ITEMS.sets||{})[b.setup.type]||[]);const nyu=school()==='NYU';const minors=(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}})();
     for(const [c,cat] of Object.entries(ITEMS.categories)){const oc=b.chart.cats[c]||{};if(oc.del)continue;C[c]={code:c,name:oc.name||cat.name,hide:!!oc.hide,show:!!oc.show,acc:{}};
       for(const [a,ac] of Object.entries(cat.accounts)){const oa=b.chart.accts[a]||{};if(oa.del)continue;
         if(ac.hide==='NYU'&&nyu&&!oa.show)continue;if(ac.show==='minors'&&!minors&&!oa.show)continue;
@@ -79,16 +89,16 @@
   const isLabor=ac=>!!(ac&&(ac.labor||ac.person));
 
   // ---------- globals: values and expressions
-  function gDefs(){const b=BB();const gn=b.gn||{};const nm=r=>gn[r[0]]?[r[0],gn[r[0]]].concat(r.slice(2)):r;const L=GL.map(([g,rows])=>({g,rows:rows.map(nm),spec:null}));const late=[];
+  function gDefs(){const b=BBr();const gn=b.gn||{};const nm=r=>gn[r[0]]?[r[0],gn[r[0]]].concat(r.slice(2)):r;const L=GL.map(([g,rows])=>({g,rows:rows.map(nm),spec:null}));const late=[];
     for(const [k,n,rows] of SPEC)if(specOn(k))late.push({g:n,rows:rows.map(nm),spec:k});
     for(const [c,o] of Object.entries(b.cg||{})){const cat=o.cat||'Custom';let grp=L.concat(late).find(x=>x.g===cat);if(!grp){grp={g:cat,rows:[],spec:null,custom:true};L.push(grp)}grp.rows.push([c,o.name||c,o.f||null,null,null,o.unit||'',true])}
     return L.concat(late)}
-  function specOn(k){const s=BB().setup.spec||{};if(k in s)return !!s[k];if(k==='SAG')return !!agreement();if(k==='NY')return inNY();if(k==='NYU')return school()==='NYU';if(k==='TRAVEL')return !!S0().travel;return false}
-  function rate(id,year){const r=RATES&&RATES.rates.find(x=>x.id===id);if(!r)return null;const ov=(BB().fr[id]||{})[year];
+  function specOn(k){const s=BBr().setup.spec||{};if(k in s)return !!s[k];if(k==='SAG')return !!agreement();if(k==='NY')return inNY();if(k==='NYU')return school()==='NYU';if(k==='TRAVEL')return !!S0().travel;return false}
+  function rate(id,year){const r=RATES&&RATES.rates.find(x=>x.id===id);if(!r)return null;const ov=(BBr().fr[id]||{})[year];
     if(r.byYear){const o=Object.assign({},r.byYear[year]||{},ov||{});return {pct:o.pct!=null?o.pct:(r.byYear[year]?r.pct:null),cutoff:r.noCutoff?null:o.cutoff,v:o.v,review:o.review&&!ov}}
     if(r.periods){const d=payDate();const p=r.periods.find(x=>d>=x.from&&d<=x.to)||r.periods[r.periods.length-1];return {v:ov&&ov.v!=null?ov.v:p.v,review:p.review&&!ov}}
     return {pct:ov&&ov.pct!=null?ov.pct:r.pct,cutoff:ov&&ov.cutoff!=null?ov.cutoff:(r.cutoff??null)}}
-  function G(b0){const b=b0||BB(),y=payYear(),g={};for(const {rows} of gDefs())for(const [c,,f,,d] of rows){if(b.g[c]!=null&&b.g[c]!=='')g[c]=c==='OTB'?b.g[c]:+b.g[c];else if(d!=null)g[c]=d}
+  function G(b0){const b=b0||BBr(),y=payYear(),g={};if(b._frz)Object.assign(g,b.g);for(const {rows} of gDefs())for(const [c,,f,,d] of rows){if(b.g[c]!=null&&b.g[c]!=='')g[c]=c==='OTB'?b.g[c]:+b.g[c];else if(d!=null)g[c]=d}
     const n=k=>+g[k]||0;g.TSD=n('SD')+n('PICK');g.SW=n('DPW')?Math.round(n('SD')/n('DPW')*100)/100:0;g.RW=Math.ceil(g.SW||0);g.CREW=n('PAID')+n('UNPD');g.FED=g.CREW+n('PRIN')+n('DAYP')+n('BG')+n('STAND');g.HOTN=n('TRAV')*n('PDD');
     if(b.g.MINW==null){const m=rate('nyc-minwage',y);if(m&&m.v!=null)g.MINW=m.v}
     if(b.g.STAX==null){const t=rate('nyc-salestax',y);if(t)g.STAX=t.pct}
@@ -113,17 +123,18 @@
   const usesG=(r,c)=>[r.a,r.x,r.r].some(v=>new RegExp('\\b'+c+'\\b','i').test(String(v||'')));
 
   // ---------- fringes
-  function pkgs(){const P=clone((RATES&&RATES.packages)||[]);const b=BB();for(const p of P){const o=(b.pk||{})[p.id];if(o)Object.assign(p,o)}
+  function pkgs(){const P=clone((RATES&&RATES.packages)||[]);const b=BBr();for(const p of P){const o=(b.pk||{})[p.id];if(o)Object.assign(p,o)}
     for(const [id,o] of Object.entries((b.pk||{})))if(o.added&&!P.find(p=>p.id===id))P.push(Object.assign({id},o));return P}
   const pkgName=id=>(pkgs().find(p=>p.id===id)||{}).name||'';
   function frList(pk){const p=pkgs().find(x=>x.id===pk);if(!p)return [];const y=payYear(),L=[];
     for(const id of p.fringes){const r=RATES.rates.find(x=>x.id===id);const v=rate(id,y);const nm=r&&(r.id==='fica-ss'?'FICA':r.id==='ny-sui'?'NY SUI':r.id==='futa'?'FUTA':r.name);if(r&&v&&v.pct!=null)L.push({id,name:nm,pct:v.pct,cutoff:v.cutoff});else if(r&&id==='ny-sui'&&!inNY());else if(r)L.push({id,name:nm,pct:0,cutoff:null,review:true})}
-    for(const id of p.fringes){const c=(BB().cf||{})[id];if(c)L.push({id,name:c.name,pct:c.flat?0:+c.pct||0,flat:c.flat?+c.amt||0:0,cutoff:num(c.cutoff)})}
+    for(const id of p.fringes){const c=(BBr().cf||{})[id];if(c)L.push({id,name:c.name,pct:c.flat?0:+c.pct||0,flat:c.flat?+c.amt||0:0,cutoff:num(c.cutoff)})}
     if(p.ph){const g=G();const a=agreement();const A=SAG&&a&&SAG.agreements[a];const ph=p.id==='bg-u'?(A&&A.ph&&A.ph.background_pct):g.PH;if(ph)L.push({id:'ph',name:'P&H',pct:+ph,cutoff:null})}
     return L}
 
   // ---------- the calculation
-  function calc(Lx,b0){const L=Lx||LN(),C=chart(),g=G(b0);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};
+  function calc(Lx,b0){const L=Lx||LN();const prev=FZ;FZ=b0||(L._v?frozenFor(L._v):null)||(L._v?BB():null);try{return calc_(L,b0||FZ)}finally{FZ=prev}}
+  function calc_(L,b0){const C=chart(),g=G(b0);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};
     for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};
         // person headers carry the fringe package and tags for their lines
         rows.forEach(r=>{if(r.k==='person')per[r.id]=r});
@@ -156,7 +167,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-tabs button{display:flex;gap:7px;align-items:center;padding:11px 15px;background:none;border:0;border-bottom:3px solid transparent;font:700 13px Lato,sans-serif;color:#111;cursor:pointer}
 .bb-tabs button.on{font-weight:900;border-bottom-color:#bd5103}
 .bb-badge{background:#b00012;color:#fff;font-size:10.5px;font-weight:900;padding:1px 6px}
-.bb-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bb-bar .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative}
+.bb-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bb-lockbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid #ddd6c9;background:#fff;box-shadow:inset 3px 0 0 #bd5103;font:400 13px Lato,sans-serif;color:#111}.bb-lockbar .bb-btn{margin-left:auto}.bb-bar .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative}
 .bb-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}
 .bb-btn.s{padding:3px 8px;font-size:11.5px}.bb-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.bb-btn.k{background:#111;color:#fff}
 .bb-btn:disabled{opacity:.5;cursor:default}
@@ -369,7 +380,11 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       <nav class="bb-crumb">${crumbs.map(([t,fn],i)=>(i?'<span>›</span>':'')+(fn&&i<crumbs.length-1?`<a onclick="${fn}">${e(t)}</a>`:`<span>${e(t)}</span>`)).join('')}</nav>
       <div class="r">${window.GroveBBSetup?`<button class="bb-btn s" onclick="GroveBB.tab('Incoming')" style="display:inline-flex;gap:6px">Incoming${GroveBBSetup.incoming()?` <span class="bb-badge">${GroveBBSetup.incoming()}</span>`:''}</button>`:''}
         <button class="bb-btn s" onclick="GroveBB.pop('as',event)">Assumptions</button><button class="bb-btn s" onclick="GroveBB.pop('view',event)">View ▾</button>
-        <button class="bb-btn s ${panel?'k':''}" onclick="GroveBB.panel()">Globals | Fringes</button>${menu&&menu.at==='bar'?menu.html:''}</div></div>`}
+        <button class="bb-btn s ${panel?'k':''}" onclick="GroveBB.panel()">Globals | Fringes</button>${menu&&menu.at==='bar'?menu.html:''}</div></div>${lockBar()}`}
+  // a locked version shows what it was locked with; when today's schedule, globals or rates would change it, say by how much
+  function lockBar(){const b=BB();const x=b.vers.find(z=>z.id===b.cv);if(!x||!x.locked||!x.frz)return '';let a,t;try{a=calc().total;t=calc(LN(),BB()).total}catch(err){return ''}
+    if(Math.abs(a-t)<0.5)return '';const when=x.lat?new Date(x.lat).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+    return `<div class="bb-lockbar" data-k="lockbar"><span><b>Locked${when?' '+e(when):''} at ${money(a)}.</b> Today's schedule, globals and rates make it ${money(t)}.</span>${canEdit()?`<button class="bb-btn s k" data-k="lockrev" onclick="GroveBB.revise()">New Version From Today</button>`:''}</div>`}
 
   function budgetHTML(){const X=calc();const C=chart();if(lvl!=='top'&&!C[cur])lvl='top';if(lvl==='acct'&&!acctOf(curA))lvl=C[cur]?'cat':'top';
     if(lvl==='sub'&&!((LN().A[curA]||[]).find(z=>z.id===curS)||{}).sub)lvl='acct';const body=lvl==='top'?topHTML(X,C):lvl==='cat'?catHTML(X,C):lvl==='sub'?subHTML(X):acctHTML(X);
@@ -469,7 +484,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       <div class="ft"><button class="bb-btn s" onclick="GroveBB.addGroup()">Group</button><span style="flex:1"></span><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button><button class="bb-btn s o" onclick="GroveBB.addGo()" ${st.pick.length||st.q?'':'disabled'}>Add ${st.pick.length+(st.q?1:0)||''}</button></div></div>`}
 
   // ---------- side panel: Globals | Fringes
-  function sideHTML(){const b=BB(),g=G(),q=pq.trim().toLowerCase(),ed=canEdit();
+  function sideHTML(){const b=BBr(),g=G(),q=pq.trim().toLowerCase(),ed=canEdit()&&!locked();
     let h=`<aside class="bb-side"><div class="hd"><button class="bb-btn s ${ptab==='Globals'?'on':''}" data-k="pt.Globals" role="tab" aria-selected="${ptab==='Globals'}" onclick="GroveBB.ptab('Globals')">Globals</button><button class="bb-btn s ${ptab==='Fringes'?'on':''}" data-k="pt.Fringes" role="tab" aria-selected="${ptab==='Fringes'}" onclick="GroveBB.ptab('Fringes')">Fringes</button><button class="bb-btn s x" data-k="pt.x" aria-label="Close panel" onclick="GroveBB.panel()">✕</button></div>
       <div style="padding:8px 10px"><input type="search" class="bb-fld" style="width:100%" placeholder="Search" data-k="bbps" value="${e(pq)}" oninput="GroveBB.pq(this.value)"></div>`;
     if(ptab==='Globals'){const open=new Set(b.gopen||['Schedule']);let first=true;
@@ -656,15 +671,18 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     tagc(t){mutBB(b=>{b.tagc=Object.assign({},b.tagc||{});const i=TAGPAL.indexOf(tagColor(t));b.tagc[t]=TAGPAL[(i+1)%TAGPAL.length]},1);const k=menu&&menu.k;menu=null;if(k)api.pop(k)},
     panel(){panel=!panel;render2()},ptab(t){ptab=t;render2()},pq(v){pq=v;render2()},hl(c){hl=hl===c?null:c;render2()},
     gopen(g,o){try{const sm=document.querySelector(`.bb-side summary[data-k="gs.${CSS.escape(g)}"] .car`);if(sm)sm.textContent=o?'▾':'▸'}catch(x){}const b=BB();const s=new Set(b.gopen||['Schedule']);if(o)s.add(g);else s.delete(g);if(canEdit()){b.gopen=[...s];saveBB(b)}},
-    gset(c,v){clearTimeout(gT);const b=BB();if(String(v).trim()==='')delete b.g[c];else if(c==='OTB')b.g[c]=/^w/i.test(v)?'Weekly':'Daily';else{const n=num(v);if(n==null)return;b.g[c]=n}if(!canEdit())return;saveBB(b);gT=setTimeout(render2,250)},
-    fset(id,k,v){const b=BB();const y=payYear();b.fr[id]=b.fr[id]||{};b.fr[id][y]=Object.assign({},b.fr[id][y]||{});const n=num(v);if(n==null)delete b.fr[id][y][k];else b.fr[id][y][k]=n;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,250)},
+    gset(c,v){clearTimeout(gT);if(locked()){toast('This version is locked. Pick another or unlock it.');render2();return}const b=BB();if(String(v).trim()==='')delete b.g[c];else if(c==='OTB')b.g[c]=/^w/i.test(v)?'Weekly':'Daily';else{const n=num(v);if(n==null)return;b.g[c]=n}if(!canEdit())return;saveBB(b);gT=setTimeout(render2,250)},
+    fset(id,k,v){if(locked()){toast('This version is locked. Pick another or unlock it.');render2();return}const b=BB();const y=payYear();b.fr[id]=b.fr[id]||{};b.fr[id][y]=Object.assign({},b.fr[id][y]||{});const n=num(v);if(n==null)delete b.fr[id][y][k];else b.fr[id][y][k]=n;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,250)},
     py(v){mutBB(b=>{const n=+v;if(!n||n<2000||n>2100)return false;b.setup.py=n},1)},
     view(k,on){view[k]=on;try{localStorage.setItem('g.bbview',JSON.stringify(view))}catch(x){}menu=null;api.pop('view')},
     pop,
     ver(v,nm){if(v==='+'&&!nm){render2();ask('Name this version','Prelim v'+(BB().vers.length+1),n=>api.ver('+',n));return}if(v==='+'){
         mutBB(b=>{const id='v'+nid();const L=LN(b.cv);b.vers.push({id,name:nm.slice(0,60),at:Date.now()});H().sensPut('bbl~'+id,'money',L);b.cv=id},1);return}
       mutBB(b=>{b.cv=v},1)},
-    lock(){mutBB(b=>{const x=b.vers.find(z=>z.id===b.cv);if(x)x.locked=!x.locked},1)},
+    lock(){const f=locked()?null:freezeNow();mutBB(b=>{const x=b.vers.find(z=>z.id===b.cv);if(!x)return false;x.locked=!x.locked;if(x.locked){x.frz=f;x.lat=Date.now()}else{delete x.frz;delete x.lat}},1)},
+    // a locked version whose schedule, globals or rates have moved on: the same lines with today's facts, as a new version
+    revise(){const b=BB();const x=b.vers.find(z=>z.id===b.cv);if(!x)return;const base=String(x.name).replace(/ Rev \d+$/,'');const n=b.vers.filter(v=>v.name===base||v.name.indexOf(base+' Rev ')===0).length+1;
+      render2();ask('Name the new version',base+' Rev '+n,nm=>api.ver('+',nm))},
     cmp(){cmp=cmp?null:((BB().vers.find(v=>v.id!==BB().cv)||{}).id||'none');render2()},cmpWith(v){cmp=v;render2()},
     retag(a,b){a=String(a).toUpperCase();b=String(b).toUpperCase();const h=H();if(!h||a===b||!canEdit())return;const raw=bbRaw();if(!raw)return;for(const v of raw.vers||[]){const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;let ch=false;const LL=clone(L);for(const k in LL.A)for(const r of LL.A[k])if(r.tg&&r.tg.includes(a)){r.tg=[...new Set(r.tg.map(t=>t===a?b:t))];ch=true}if(ch)h.sensPut('bbl~'+v.id,'money',LL)}
       const bb=clone(raw);let ch=false;if(bb.tagc&&bb.tagc[a]){bb.tagc[b]=bb.tagc[a];delete bb.tagc[a];ch=true}if((bb.tags||[]).includes(a)){bb.tags=bb.tags.map(t=>t===a?b:t);ch=true}if(ch)h.sensPut('bb','money',bb)},

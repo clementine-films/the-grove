@@ -31,7 +31,9 @@
   const blank=()=>({t:{},sc:{},add:[],re:[],cast:{},crew:{},notes:'',ot:null,media:{},sh:{},cl:{},eqn:null,tal:{},lr:{},meals:{},final:'',weather:null});
   function rec(d){const h=H();const r=h&&h.get('dpr~'+d);return Object.assign(blank(),r&&r.d?clone(r.d):{})}
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('dpr~'+d,{t:'dpr',ar:'dpr',w:['dpr'],d:o})}
-  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);keepOld(d,o);if(fn(o)===false)return;put(d,o);if(!keep)later()}
+  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);keepOld(d,o);if(fn(o)===false)return;
+    // approved before approvals were kept: it is kept as it stands after this change
+    if(o.appr&&!o.frz&&!o._rev)try{o.frz=freezeOf(Object.assign({},X(d),{o}))}catch(x){}delete o._rev;put(d,o);if(!keep)later()}
   function cfg(){const h=H();const r=h&&h.get('dprcfg');return Object.assign({hide:{},sz:{}},r&&r.d?clone(r.d):{})}
   function mutCfg(fn){const h=H();if(!h||!canEdit())return;const c=cfg();fn(c);h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:c});render()}
   function pay(d){const h=H();return Object.assign({rows:[]},clone((h&&h.sens('dprpay~'+d))||{}))}
@@ -149,7 +151,16 @@
       <div class="dq-pr"><b>DIRECTOR</b>&nbsp; ${e(dir.join(', '))}<br><b>PRODUCERS</b>&nbsp; ${e(prods.join(', '))}<br><b>1ST AD</b>&nbsp; ${e(ad.join(', '))}</div></div>
       <div class="dq-bx"><div><b>DAY</b> Day ${d} of ${ks.length}</div><div><b>SHOOT DATE</b> ${e((DAYS[d]||{}).date||'')}</div><div><b>START</b> ${e(dates[0]||'')} · <b>END</b> ${e(dates.at(-1)||'')}</div>
         <div class="dq-wx"><b>WEATHER</b> ${inp(ed,'wx',w,"GroveDPR.set('weather',this.value)",{w:o.weather==null,label:'Weather'})}</div></div></div>`}
-  function sections(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
+  // an approved DPR keeps what it said when it was approved: its sections and header are kept as they printed then.
+  // Signatures and the Approved box stay live. When today's data would say something else, she starts a revision.
+  function frzOf(o){return o&&o.appr&&o.frz?o.frz:null}
+  function sections(sd,Y,ed){const z=frzOf(Y.o);const live=sections_(sd,Y,ed);if(!z||!z[sd])return live;const c=cfg();const ap=live.find(s=>s.k==='appr');
+    return z[sd].filter(s=>!c.hide[s.k]).map(s=>s.k==='appr'?(ap||null):s).filter(Boolean)}
+  function freezeOf(Y){const Y0=Object.assign({},Y,{o:Object.assign({},Y.o,{appr:null,frz:null})});const cut=x=>x.map(s=>s.k==='appr'?{k:'appr',t:s.t,body:'',x:''}:s);
+    return {front:cut(sections_('front',Y0,false)),back:cut(sections_('back',Y0,false)),head:headHTML(Y0,false),at:Date.now()}}
+  // what today's data would print, against what was approved (signatures and the Approved box left out)
+  function drift(d){const Y=X(d);const z=frzOf(Y.o);if(!z)return false;const f=freezeOf(Y);const pick=q=>JSON.stringify({a:(q.front||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),b:(q.back||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),h:q.head});return pick(f)!==pick(z)}
+  function sections_(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
     if(sd==='front'){
       if(on('times'))S_('times','Recorded Times',kv(6,TIMES.map(([k,l])=>[l,tf(ed,'t:'+k,T[k],`GroveDPR.t('${k}',this.value)`,l)]).concat([['Total day',e(dur(tm.total))||'—'],['Overtime',tm.ot?e(dur(tm.ot)):'—']])));
       if(on('prog')){const A=pr.A;const ls=st=>A.rows.filter(r=>r.st===st).map(r=>r.sc+(r.why?' ('+r.why+')':'')).join(', ')||'—';const part=A.rows.filter(r=>r.st==='Part').map(r=>`${r.sc} (${pages(r.pg)}${r.why?', '+r.why:''})`).join(', ');
@@ -195,7 +206,7 @@
   function rowsHTML(sd,Y,ed){const c=cfg();const secs=sections(sd,Y,ed);const by={};secs.forEach(s=>by[s.k]=s);const rz=ed&&canEdit();
     return pack(secs.map(s=>s.k),c).map(r=>`<div class="dq-row${r.length>1?' sqkeep':''}">${r.map(k=>{const s=by[k];const w=Wd(c,k),q=Hq(c,k);
       return `<div class="dq-cell${q?' sz':''}" data-s="${k}" style="width:${wcss(w)};${q?`min-height:${q*QIN}in`:''}"><h3 class="dqh"><i>${e(s.t)}</i>${s.x?`<span>${s.x}</span>`:''}${rz?`<button class="dq-col" onclick="GroveDPR.hide('${k}')">Collapse</button>`:''}</h3><div class="dq-b">${s.body}</div>${rz?'<i class="rz rz-r" aria-hidden="true"></i><i class="rz rz-b" aria-hidden="true"></i>':''}</div>`}).join('')}</div>`).join('')}
-  const sheetRaw=(sd,Y,ed)=>`<div class="dpp" style="--th:${theme()}">${sd==='front'?headHTML(Y,ed):''}${rowsHTML(sd,Y,ed)}</div>`;
+  const sheetRaw=(sd,Y,ed)=>`<div class="dpp" style="--th:${theme()}">${sd==='front'?(frzOf(Y.o)&&frzOf(Y.o).head!=null?frzOf(Y.o).head:headHTML(Y,ed)):''}${rowsHTML(sd,Y,ed)}</div>`;
   // cells, rows and columns removed from the layout (grove-cut.js). A day that has something typed in one keeps it:
   // that is read off the sheet as it is typed into, so the printed copy agrees with the screen.
   const hasCut=c=>Object.keys(c.cut||{}).some(k=>Object.keys(c.cut[k]||{}).length);
@@ -258,16 +269,20 @@
   // ---------- the page
   let zoom=1;
   let pidOn=null;
+  function revBar(d,Y,ed){const o=Y.o;const z=frzOf(o);const R=o.revs||[];if(!z&&!R.length)return '';const ch=z&&drift(d);
+    const when=z?new Date(o.appr).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
+    return `<div class="dp-revbar" data-k="dprev">${z?`<span><b>Approved ${e(when)}${R.length?' · Rev '+(R.length+1):''}.</b> ${ch?'Today\'s schedule and records would change this report.':'Kept as approved.'}</span>${ed&&canEdit()?`<button class="dp-b${ch?' o':''}" data-k="dprevise" onclick="GroveDPR.revise()">Start Rev ${R.length+2}</button>`:''}`:`<span><b>Rev ${R.length+1}</b></span>`}
+      ${R.length?`<select class="dp-b" data-k="dprevs" aria-label="Print an earlier revision" onchange="if(this.value)GroveDPR.printRev(this.value);this.value=''"><option value="">Print an Earlier Revision</option>${R.map(r=>`<option value="${r.n}">Rev ${r.n}${r.appr?' · Approved '+e(new Date(r.appr).toLocaleDateString('en-US',{month:'short',day:'numeric'})):''}</option>`).join('')}</select>`:''}</div>`}
   function pageHTML(){const hh=H();if(hh&&hh.id!==pidOn){pidOn=hh.id;day=null;side='front';stepOpen=null;fitN=0}
     const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet.</div>`;
     if(!ks.includes(day)){const mm=mem();if(ks.includes(+mm.day)){day=+mm.day;side=mm.side==='back'?'back':'front'}else{const done=ks.filter(k=>{const h=H();return h&&h.get('dpr~'+k)});day=done.length?done.at(-1):ks[0]}}
     keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();const SECN={};FRONT.concat(BACK).forEach(([k,l])=>SECN[k]=l);const cuts=window.GroveCut?GroveCut.list(c.cut):[];
-    const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
+    const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has&&has.d&&has.d.appr?'Approved':has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
     if(ed&&(stepOpen===day||Y.o.wd||(past(day)&&!confirmed(Y.o))))return `<div class="dp-wrap">${rail}<div class="dp-main">${stepHTML(Y)}</div></div>`;
     const sized=Object.keys(c.sz||{}).length>0;const bw=!!wmCfgB().bw;
     zoom=Math.max(.85,Math.min(1.45,((main.clientWidth||1200)-170-20-56)/PGW));
     return `<div class="dp-wrap">${rail}<div class="dp-main"><div class="dp-top"><div><h1>DPR · Day ${day} of ${ks.length}</h1><div class="dp-sub">${e([dt.date,Y.m?Y.m.locs.map(x=>x.n).join(', '):''].filter(Boolean).join(' · '))}</div></div>
-        <div class="dp-sp"><span id="dpFit" class="dp-fit"></span><button class="dp-b" onclick="GroveOnset.open(${day})">Day ${day} packet</button>${GrovePrint.bwToggle()}<button class="dp-b o" onclick="GroveDPR.print()">Print DPR</button></div></div>
+        <div class="dp-sp"><span id="dpFit" class="dp-fit"></span><button class="dp-b" onclick="GroveOnset.open(${day})">Day ${day} packet</button>${GrovePrint.bwToggle()}<button class="dp-b o" onclick="GroveDPR.print()">Print DPR</button></div></div>${revBar(day,Y,ed)}
       <div class="dp-tabs"><button class="${side==='front'?'on':''}" onclick="GroveDPR.side('front')">Front</button><button class="${side==='back'?'on':''}" onclick="GroveDPR.side('back')">Back</button>${hid.length||cuts.length?`<span class="dp-hid">Collapsed: ${hid.map(([k,l])=>`<button ${dis()} onclick="GroveDPR.show('${k}')">${e(l)} ↺</button>`).join('')}${cuts.map(([s2,k,l])=>`<button ${dis()} data-cut="${e(s2+'|'+k)}" onclick="GroveDPR.uncut(${a(s2)},${a(k)})">${e((SECN[s2]||s2)+' · '+l)} ↺</button>`).join('')}</span>`:''}
         ${ed?`<span class="dp-lay">${sized?`<button onclick="GroveDPR.resetSz()">Reset sizes</button>`:''}<button onclick="GroveDPR.saveDef(this)">Use this layout for my new productions</button></span>`:''}</div>
       <div class="dq-stage"><div class="dq-page${bw?' bw':''}" id="dqPage" style="zoom:${zoom.toFixed(3)}">${sheetHTML(side,Y,true)}<div class="dq-ft"><span>${e(PROD.title||'')}  ·  Daily Production Report  ·  Day ${day} of ${ks.length}</span><span>${side==='front'?'Front':'Back'}</span></div><div class="dq-cut" hidden><span>Page ends</span></div></div></div></div></div>`}
@@ -350,6 +365,7 @@
 .dp-main{flex:1;min-width:0;max-width:1240px}
 .dp-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:10px}.dp-top h1{font:600 30px "EB Garamond",serif;margin:0}.dp-sub{font:700 12.5px Lato,sans-serif;margin-top:3px}
 .dp-sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dp-revbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;background:#fff;border:1px solid #ddd6c9;box-shadow:inset 3px 0 0 #bd5103;font:400 13px Lato,sans-serif;color:#111}.dp-revbar span{margin-right:auto}
 .dp-b{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111}.dp-b.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.dp-b.k{background:#111;color:#fff}.dp-b:disabled{opacity:.5}
 .dp-fit{font:900 11.5px Lato,sans-serif}.dp-fit.bad{color:#bd5103}
 .dp-tabs{display:flex;align-items:center;margin:4px 0 12px;flex-wrap:wrap;gap:0;row-gap:8px}.dp-tabs>button{border:1.5px solid #111;margin-right:-1.5px;background:#fff;color:#111;font:700 13px Lato,sans-serif;padding:6px 18px;cursor:pointer}.dp-tabs>button.on{background:#111;color:#fff}
@@ -426,7 +442,10 @@
     saveDef(btn){if(!window.GroveData||!GroveData.putPersonal)return;const c=cfg();
       Promise.resolve(GroveData.putPersonal('_defaults','dprlay',Object.assign({hide:c.hide||{},sz:c.sz||{}},c.cut?{cut:c.cut}:{}))).then(()=>{if(btn&&btn.isConnected){btn.textContent='Saved for your new productions';btn.disabled=true}})},
     seedNew(h){try{const D=GroveData.getPersonal&&GroveData.getPersonal('_defaults');if(D&&D.dprlay&&h&&!h.get('dprcfg'))h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:clone(D.dprlay)})}catch(x){}},
-    set(k,v){mut(day,o=>{o[k]=v},k==='notes'||k==='final')},
+    set(k,v){if(k==='appr'){const d=day;if(v){const f=freezeOf(X(d));mut(d,o=>{o.appr=v;o.frz=f;o._rev=1})}else api.revise(d);return}mut(day,o=>{o[k]=v},k==='notes'||k==='final')},
+    // an approved DPR opened up again: the approved copy (with its signatures) is kept as a revision, and the live one is signed again
+    revise(d){d=d||day;mut(d,o=>{if(!o.appr)return false;o._rev=1;if(o.frz)o.revs=(o.revs||[]).concat([{n:(o.revs||[]).length+1,frz:o.frz,sig:o.sig||null,appr:o.appr}]);if(o.frz)delete o.sig;delete o.frz;o.appr=null});render()},
+    printRev(n){api.print(+n)},
     // a saved signature, placed by its owner's click (never by itself); the date is the day of the click
     sign(r){const G=GS();if(!G)return;const cur=(rec(day).sig||{})[r]||null;const c=G.open2(r,cur&&cur.img?cur:null);if(!c)return;mut(day,o=>{o.sig=Object.assign({},o.sig||{});o.sig[r]=G.mark(c)})},
     signIP(r){const G=GS();if(!G||!G.inPerson)return;const d=day;const nm=G.dirName(H());G.inPerson(r,nm,img=>{mut(d,o=>{o.sig=Object.assign({},o.sig||{});if(o.sig[r])return false;o.sig[r]={img,at:Date.now(),by:uid(),for:nm||r,ip:true}})})},
@@ -460,9 +479,11 @@
     meal(k,v){mut(day,o=>{o.meals=Object.assign({},o.meals||{});if(String(v).trim()==='')delete o.meals[k];else o.meals[k]=v})},
     pay(i,k,v){mutPay(day,p=>{const r=p.rows[i];if(!r)return false;r[k]=k==='amt'?String(v).replace(/[^0-9.]/g,''):v},k!=='amt')},
     payAdd(){mutPay(day,p=>{p.rows.push({id:nid(),to:'',what:'',amt:'',rc:'',d:day})})},payDel(i){mutPay(day,p=>{p.rows.splice(i,1)})},
-    async print(){const d=day;const pages=await build(d);let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
+    async print(rn){const d=day;let pages;if(rn){const o=rec(d);const r=(o.revs||[]).find(x=>x.n===rn);if(!r||!r.frz)return;const Y=X(d);const Y2=Object.assign({},Y,{o:Object.assign({},Y.o,{appr:r.appr,frz:r.frz,sig:r.sig})});
+        const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${d} of ${ks.length}  ·  Rev ${r.n}`);const w=wmCfgB();
+        pages=await GrovePrint.build(`<section class="prpage portrait" data-foot="${foot}">${sheetHTML('front',Y2,false)}</section><section class="prpage portrait" data-foot="${foot}">${sheetHTML('back',Y2,false)}</section>`,{bw:!!w.bw,prep:''})}else pages=await build(d);let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
       b.innerHTML='';pages.forEach(p=>b.appendChild(p));const m=document.getElementById('prMeasure');if(m)m.innerHTML='';document.body.style.page='port';const t=document.title;
-      document.title=typeof groveFile==='function'?groveFile('DPR',[d]):'DPR';document.body.classList.add('printing');
+      document.title=typeof groveFile==='function'?groveFile('DPR',rn?[d,'Rev '+rn]:[d]):'DPR';document.body.classList.add('printing');
       const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)},
     castTimes(d){const Y=X(d);return castRows(Y).map(r=>({key:r.key,no:r.no,name:r.name,ch:r.ch,T:r.T}))},filed(d){const h=H();const r=h&&h.get('dpr~'+d);return !!(r&&r.d&&(r.d.appr||confirmed(r.d)))},
     // tests

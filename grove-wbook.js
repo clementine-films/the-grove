@@ -30,8 +30,18 @@
   const isoOf=d=>((typeof DAYS!=='undefined'&&DAYS[d])||{}).iso||'';
   const safe=(f,d)=>{try{return f()}catch(x){console.warn('wrap book',x);return d}};
   const hash=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
-  const recJ=(...T)=>{const h=H();return T.map(t=>JSON.stringify(h.all(t).map(r=>r.d))).join('|')};
-  const sensJ=(...K)=>{const h=H();return K.map(k=>{try{return JSON.stringify(h.sens(k)||null)}catch(x){return ''}}).join('|')};
+  // fingerprints read content only: key order and record order (which a save coming back can change) don't count.
+  // Finals made before this (no fpv) are compared the old way.
+  let FPV=2;
+  // empty values a tool fills in on its own (a blank note, an empty list, a false box, a 0) read the same as nothing,
+  // and bookkeeping a tool keeps for itself (version marks, line anchors) doesn't count
+  const SKIP=new Set(['tv','lnh','lyMig1']);const DEF={reset:'Normal'};const empty=v=>v==null||v===''||v===false||v===0||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&v&&!Object.keys(v).some(k=>!empty(v[k])));
+  const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>!SKIP.has(k)&&!empty(v[k])&&!(DEF[k]!==undefined&&v[k]===DEF[k])).map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+  const J=v=>FPV===2?stab(v):JSON.stringify(v);
+  // the Schedule's print settings (report picks, stripboard layouts) are kept in its record; printing isn't a change to the schedule
+  const PRK=['pr','layouts','layout','lyMig1'];const fpClean=(t,d)=>{if(t!=='sched'||!d||!d.P)return d;const P=Object.assign({},d.P);for(const k of PRK)delete P[k];return Object.assign({},d,{P})};
+  const recJ=(...T)=>{const h=H();return T.map(t=>{const L=h.all(t);return J(FPV===2?L.slice().sort((x,y)=>String(x.id).localeCompare(String(y.id))).map(r=>fpClean(t,r.d)):L.map(r=>r.d))}).join('|')};
+  const sensJ=(...K)=>{const h=H();return K.map(k=>{try{return J(h.sens(k)||null)}catch(x){return ''}}).join('|')};
 
   // ---------- record
   function rec(h){h=h||H();const r=h&&h.get('wbook');return Object.assign({ord:[],off:{},rc:[],d:{sig:{}},v:[],open:false},r&&r.d?clone(r.d):{})}
@@ -136,8 +146,8 @@
   const final=R=>R.v.length&&!R.open?R.v[R.v.length-1]:null;
   const nextN=R=>R.v.length+(R.open||!R.v.length?1:0)||1;
   function sigsOf(R){const F=final(R);return F?F.sig||{}:R.d.sig||{}}
-  function fps(keys){const o={};for(const k of keys)o[k]=hash(safe(()=>byK[k].fp(),''));return o}
-  function changed(R){const F=final(R);if(!F)return [];const now=fps(F.secs||[]);return (F.secs||[]).filter(k=>byK[k]&&F.fp&&F.fp[k]!==now[k])}
+  function fps(keys,v){const was=FPV;FPV=v||2;try{const o={};for(const k of keys)o[k]=hash(safe(()=>byK[k].fp(),''));return o}finally{FPV=was}}
+  function changed(R){const F=final(R);if(!F)return [];const now=fps(F.secs||[],F.fpv||1);return (F.secs||[]).filter(k=>byK[k]&&F.fp&&F.fp[k]!==now[k])}
 
   // ---------- the page
   const open=new Map([['days',true],['set',true]]);let pick=null;
@@ -217,10 +227,11 @@
     return o+`<div class="wb"><div>${s}</div><div style="display:flex;flex-direction:column;gap:14px">${r}</div></div>`}
 
   // ---------- building the book
-  function cover(R,rc,toc){const F=final(R);const S=sigsOf(R);const n=F?F.n:nextN(R);
+  // after the final, a book whose tools changed is no longer the signed one: it prints as the next draft, unsigned, naming what changed
+  function cover(R,rc,toc){const F0=final(R);const ch=F0?changed(R):[];const F=ch.length?null:F0;const S=ch.length?{}:sigsOf(R);const n=F?F.n:F0?F0.n+1:nextN(R);
     const who=s=>s.for||((((H().doc||{}).members||{})[s.by]||{}).n)||'';const sg=r=>{const s=S[r];return `<div>${s?`<img src="${e(s.img)}" alt="">`:''}<b>${r}</b><span>${s?e((who(s)?who(s)+' · ':'')+dLong(s.at)):''}</span></div>`};
     return `<section class="prpage portrait"><div class="wb-cv" style="--th:${th()}"><div class="wb-crl"></div><h1 class="wb-ct">${e(title())}</h1><div class="wb-ck">Wrap Book</div>
-      <div class="wb-cst">${F?`Final · v${n} · ${e(dLong(F.at))}`:`Draft · v${n} · ${e(dLong())}`}</div>${rc?`<div class="wb-cfor">Prepared for ${e(rc.n)}</div>`:''}<div class="wb-csg">${sg('Director')}${sg('Producer')}</div></div></section>`+
+      <div class="wb-cst">${F?`Final · v${n} · ${e(dLong(F.at))}`:`Draft · v${n} · ${e(dLong())}`}</div>${ch.length?`<div class="wb-cfor">Changed since v${F0.n} was signed: ${ch.map(k=>e(byK[k].n)).join(' · ')}</div>`:''}${rc?`<div class="wb-cfor">Prepared for ${e(rc.n)}</div>`:''}<div class="wb-csg">${sg('Director')}${sg('Producer')}</div></div></section>`+
       `<section class="prpage portrait"><div class="wb-tc" style="--th:${th()}"><h2 class="wb-th2">Contents</h2>${G.map(([g,gn])=>{const T=toc.filter(t=>byK[t.k].g===g);return T.length?`<div class="wb-tgh">${e(gn)}</div>`+T.map(t=>`<div class="wb-ttr"><b>${e(byK[t.k].n)}</b><i></i><span>${t.p==null?'':t.p}</span></div>`).join(''):''}).join('')}</div></section>`}
   let busyB=false;
   async function book(rcId,prog){const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;const keys=chosen(R,rc);const out=[];const toc=[];
@@ -231,7 +242,7 @@
     // one numbering for the whole book, in each page's own footer
     pages.forEach((p,i)=>{const n=p.querySelector('.pgf .pn');if(n)n.textContent=i?`${i+1} of ${pages.length}`:''});
     return {pages,file:fname(R,rc)}}
-  function fname(R,rc){const F=final(R);const v='v'+(F?F.n:nextN(R))+(F?'':'_Draft');let f=typeof groveFile==='function'?groveFile('Wrap Book',null,v):'Wrap Book';
+  function fname(R,rc){const F0=final(R);const F=F0&&!changed(R).length?F0:null;const v='v'+(F?F.n:F0?F0.n+1:nextN(R))+(F?'':'_Draft');let f=typeof groveFile==='function'?groveFile('Wrap Book',null,v):'Wrap Book';
     if(rc)f+='_'+rc.n.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').toUpperCase();return f}
   async function pdf(rcId){if(busyB)return;busyB=true;GrovePrint.busy(true);try{const {pages,file}=await book(rcId);if(!pages.length){toast('Nothing ticked');return}
       let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}b.innerHTML='';pages.forEach(p=>b.appendChild(p));
@@ -289,6 +300,6 @@
   function place(role,s){mut(o=>{const F=final(o);
     if(F){if(role!=='Director'||(F.sig||{}).Director)return false;F.sig=Object.assign({},F.sig||{},{Director:s});return}
     if(o.d.sig[role])return false;o.d.sig[role]=s;
-    if(role==='Producer'){const keys=chosen(o,null);o.v.push({n:nextN(o),at:Date.now(),sig:o.d.sig,fp:fps(keys),secs:keys,link:''});o.open=false;o.d={sig:{}}}})}
-  window.GroveWBook=api;
+    if(role==='Producer'){const keys=chosen(o,null);o.v.push({n:nextN(o),at:Date.now(),sig:o.d.sig,fp:fps(keys,2),fpv:2,secs:keys,link:''});o.open=false;o.d={sig:{}}}})}
+  api._fp=k=>{const was=FPV;FPV=2;try{return byK[k].fp()}finally{FPV=was}};window.GroveWBook=api;
 })();
