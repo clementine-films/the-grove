@@ -42,7 +42,7 @@
     ['TRAVEL','Distant Location',[['TRAV','Travelers'],['PDD','Per diem days'],['HOTN','Hotel nights','TRAV × PDD']]]];
 
   // ---------- state
-  let tab='Budget',lvl='top',cur=null,curA=null,panel=false,ptab='Globals',pq='',hl=null,view={},cmp=null,addAt=null,addFor=null,menu=null,fs=null,curS=null;
+  let SHOWF=false;let tab='Budget',lvl='top',cur=null,curA=null,panel=false,ptab='Globals',pq='',hl=null,view={},cmp=null,addAt=null,addFor=null,menu=null,fs=null,curS=null;
   try{view=JSON.parse(localStorage.getItem('g.bbview')||'{}')}catch(x){}
   const bbRaw=()=>{const h=H();return h&&h.sens('bb')};
   function BB(){const b=Object.assign({setup:{},chart:{cats:{},accts:{}},g:{},fr:{},items:{},vers:[{id:'v1',name:'Prelim v1',at:Date.now()}],cv:'v1',tier:{},cont:10,tags:[]},clone(bbRaw()||{}));
@@ -123,18 +123,21 @@
     return L}
 
   // ---------- the calculation
-  function calc(Lx,b0){const L=Lx||LN(),C=chart(),g=G(b0);const out={acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};
+  function calc(Lx,b0){const L=Lx||LN(),C=chart(),g=G(b0);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};
     for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};
         // person headers carry the fringe package and tags for their lines
         rows.forEach(r=>{if(r.k==='person')per[r.id]=r});
         const base={};rows.forEach(r=>{if(r.k==='line'&&r.u!=='%'&&r.pr){const s=sub(r,g);base[r.pr]=(base[r.pr]||0)+(s||0)}});
-        let grp=null;
-        for(const r of rows){if(r.k!=='line'){if(r.k==='group')grp=r.id;continue}
+        let gst=[];
+        for(const r of rows){if(r.k!=='line'){if(r.k==='group'){const pr=r.pr||'';const par=gst.filter(g=>g.plain&&!g.pr||g.pr===pr).map(g=>g.id);out.gpar[r.id]=par;
+              if(+r.n>0)gst.push({id:r.id,left:+r.n,pr});else gst=gst.filter(g=>g.left!==Infinity).concat([{id:r.id,left:Infinity,pr,plain:true}])}continue}
+          const rp=r.pr||'';const gs=gst.filter(g=>(g.plain&&!g.pr)||g.pr===rp).map(g=>g.id);const grp=gs[gs.length-1]||null;
+          for(const g of gst)if(g.left!==Infinity&&g.pr===rp)g.left--;gst=gst.filter(g=>g.left>0);
           const p=r.pr&&per[r.pr];const tags=[...(r.tg||[]),...((p&&p.tg)||[])];const def=tags.includes('DEFERRED');
           let s=r.u==='%'?((ev(r.a,g)||0)/100)*(base[r.pr]||0):sub(r,g);const unp=s==null;if(unp){au++;s=0}const su=(r.sub||[]).filter(z=>String(z.d||'').trim()&&sub1(z,g)==null).length;au+=su;
           const pk=r.f||(p&&p.f)||null;let fr=0;const br=[];
           if(!def&&pk&&s){const who=r.pr||r.id;for(const f of frList(pk)){const k=who+'|'+f.id;const done=cum[k]||0;const room=f.cutoff==null?s:Math.max(0,Math.min(s,f.cutoff-done));cum[k]=done+s;const amt=f.flat?(done?0:f.flat):Math.round(room*f.pct)/100;if(f.flat)cum[k]=1;if(f.review)br.push([f.name,null]);else if(amt){fr+=amt;br.push([f.name,amt])}}}
-          out.rows[r.id]={s,fr,t:def?0:s+fr,unp,def,br,tags,pk,grp,su};
+          out.rows[r.id]={s,fr,t:def?0:s+fr,unp,def,br,tags,pk,grp,gs,su};
           if(def){ad+=s}else{at+=s+fr;af+=fr}}
         out.acc[a]={t:at,fr:af,def:ad,unp:au,n:rows.length};ct+=at;cf+=af;out.deferred+=ad;out.unpriced+=au;out.defCat[c]=(out.defCat[c]||0)+ad;out.unpCat[c]=(out.unpCat[c]||0)+au}
       out.cat[c]={t:ct,fr:cf};out.fr+=cf}
@@ -187,7 +190,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-usel{appearance:auto;-webkit-appearance:menulist;padding:2px 0;cursor:pointer}
 .bb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bd5103;margin-left:7px;vertical-align:middle}
 .bb-ico{display:inline-flex;gap:4px;align-items:center;position:relative}
-.bb-keys{margin-left:auto;align-self:center;position:relative;border:1.5px solid #111;padding:3px 9px;font:900 11.5px Lato,sans-serif;color:#111;cursor:help;white-space:nowrap;outline:0;background:#fff}
+.bb-keys{margin-left:auto;align-self:center;position:relative;border:1.5px solid #111;padding:3px 9px;font:900 11.5px Lato,sans-serif;color:#111;cursor:pointer;background:#fff;white-space:nowrap;outline:0;background:#fff}
 .bb-keys:hover,.bb-keys:focus{background:#111;color:#fff}
 .bb-keyp{display:none;position:absolute;right:-1.5px;top:calc(100% + 6px);z-index:80;width:330px;background:#fff;color:#111;border:1.5px solid #111;box-shadow:0 10px 26px rgba(0,0,0,.22);padding:10px 14px 12px;cursor:default;white-space:normal;text-align:left}
 .bb-keys:hover .bb-keyp,.bb-keys:focus .bb-keyp{display:block}
@@ -323,7 +326,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     fix('bbc',c=>{c.tc=km(c.tc,K);for(const d of c.draws||[])if(d.to)d.to=K(String(d.to));delete c.snaps});
     fix('bbcf',c=>{c.t=km(c.t,K)});fix('bbf',f=>{for(const s of f.src||[])if(s.acct)s.acct=K(String(s.acct))});
     b.kv=2;h.sensPut('bb','money',b)}
-  function render2(){if(window.GroveScn&&GroveScn.embeds()==='budget'&&window.GroveBoard&&GroveBoard.tool()==='hat'){if(typeof render==='function')render();return}if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
+  function render2(){if(window.GroveScn&&GroveScn.embeds()==='budget'&&window.GroveBoard&&GroveBoard.tool()==='hat'){if(typeof render==='function')render();return}if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
     const a=document.activeElement,k0=a&&a.dataset&&a.dataset.k,want=wantK&&Date.now()-wantAt<700?wantK:null,k=want||k0,same=!!k0&&k===k0,pos=same?a.selectionStart:null,pe=same?a.selectionEnd:null,typed=same&&a.tagName==='INPUT'?a.value:null;
     const inPop=popWant||(a&&a.closest&&a.closest('.bb-pop')?(a.getAttribute('aria-label')||a.getAttribute('data-sec')||''):(!a||a===document.body?popLast:null));
     drawing=true;try{m.innerHTML=pageHTML()}finally{drawing=false}
@@ -348,7 +351,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   const KEYS=[['Moving',[['↑ ↓','Select a row'],['return','Open it'],['esc','Back up a level'],['tab · ⇧ tab','Next or previous field'],['⌘ ↓','Open a line’s items'],['⌘ ↑','Back to the account']]],
     ['Lines',[['⌘ return','New line'],['⌘ D','Fill down from the line above'],['⇧ ⌘ D','Duplicate'],['⌘ delete','Remove'],['⌥ ↑ · ⌥ ↓','Move a line'],['⌘ I','Line details'],['⌘ C · ⌘ V','Copy and paste a line, or an account’s lines']]],
     ['Amounts',[['Type a name','Pick a global in Amount, X or Rate']]]];
-  function keysHTML(){return `<span class="bb-keys" tabindex="0" role="button" aria-label="Keyboard shortcuts">⌘ Keys<span class="bb-keyp" role="tooltip">${KEYS.map(([g,L])=>`<b class="g">${g}</b>${L.map(([k,d])=>`<span class="r"><kbd>${k}</kbd><span>${d}</span></span>`).join('')}`).join('')}</span></span>`}
+  function keysHTML(){return `<button type="button" class="bb-keys" aria-label="Keyboard shortcuts" onclick="window.GroveKeys&&GroveKeys.help()">⌘ Keys</button>`}
 
   function statsHTML(X){const b=BB();const cap=num(b.setup.cap);const over=cap!=null?X.total-cap:null;
     return `<div class="bb-card bb-stats"><div><span class="bb-lbl">Estimate</span><b>${money(X.total)}</b></div>${cap!=null?`<div><span class="bb-lbl">Cap</span><b>${money(cap)}</b></div><div><span class="bb-lbl">${over>0?'Over cap':'Under cap'}</span><b class="${over>0?'bad':''}">${money(Math.abs(over))}</b></div>`:''}
@@ -407,15 +410,17 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   function acctHTML(X){const L=LN(),th=theme(),ti=tint(th),a=curA,ac=acctOf(a),rows=L.A[a]||[],g=G(),ed=canEdit()&&!locked();const V2=view;
     const cols=['','Status','Description','Amount','Unit','X','Rate','Subtotal'].concat(V2.efp?['Fringe %']:[]).concat(V2.note?['Note']:[]).concat(['Total','']);
     // Amount, X and Rate can be typed as a formula (SD, RW*2…); the field shows the number it works out to, the formula only while editing
-    const inp=(r,f,v,cls,ph)=>{const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const shown=fx?fxShow(f,ev(v,g)):v;
+    const inp=(r,f,v,cls,ph)=>{const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const shown=fx?(SHOWF?v:fxShow(f,ev(v,g))):v;
+      // a note can hold several lines (⌥Return starts a new one)
+      if(f==='note')return `<textarea class="bb-ci bb-note" rows="${Math.max(1,String(v||'').split('\n').length)}" data-k="${r.id}.note" ${ed?'':'disabled'} oninput="this.rows=Math.max(1,this.value.split('\\n').length);GroveBB.cell('${r.id}','note',this.value)" onchange="GroveBB.cell('${r.id}','note',this.value,1)">${e(v??'')}</textarea>`;
       return `<input class="bb-ci ${cls||''}" data-k="${r.id}.${f}" value="${e(shown??'')}" ${fx?`data-f="${e(v)}" data-v="${e(shown??'')}" onfocus="this.value=this.dataset.f" onblur="if(this.dataset.v!=null&&this.value===this.dataset.f)this.value=this.dataset.v"`:''} ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} oninput="GroveBB.cell('${r.id}','${f}',this.value)" onchange="GroveBB.cell('${r.id}','${f}',this.value,1)">`};
     let h=`<h1 class="bb-h1">${e(ac.name)} <span>${a}</span>${info('acct',a,ac.name)}</h1><div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${cols.map((c,i)=>`<th style="background:${th};${['Amount','X','Rate','Subtotal','Total','Fringe %'].includes(c)?'text-align:right':''}">${i===0?plus('line',''):''}${c}${c?info('col',c):''}</th>`).join('')}</tr></thead><tbody>`;
     const nc=cols.length;const shut=new Set(BB().shut||[]);let inShut=null;
     for(const r of rows){const R=X.rows[r.id]||{};
-      if(r.k==='person'||r.k==='group'){inShut=shut.has(r.id)?r.id:null;const sum=rows.filter(z=>(r.k==='person'?z.pr===r.id:X.rows[z.id]&&X.rows[z.id].grp===r.id)).reduce((s,z)=>s+((X.rows[z.id]||{}).t||0),0);
+      if(r.k==='person'||r.k==='group'){if(r.k==='group'&&((r.pr&&shut.has(r.pr))||(X.gpar[r.id]||[]).some(x=>shut.has(x))))continue;inShut=shut.has(r.id)?r.id:null;const sum=rows.filter(z=>(r.k==='person'?z.pr===r.id:X.rows[z.id]&&(X.rows[z.id].gs||[]).includes(r.id))).reduce((s,z)=>s+((X.rows[z.id]||{}).t||0),0);
         h+=`<tr class="${r.k==='person'?'bb-ph':'bb-gr'}"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td colspan="${nc-3}"><span style="display:inline-flex;gap:8px;align-items:center;width:100%"><input class="bb-ci" style="font-weight:900;max-width:360px" data-k="${r.id}.d" value="${e(r.d||'')}" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','d',this.value,1)">${view.notags?'':(r.tg||[]).map(tagDot).join('')}</span></td>
           <td class="n">${money(sum)}</td><td style="text-align:right;white-space:nowrap"><button class="bb-more" aria-label="More" onclick="GroveBB.pop('row:${r.id}',event)">⋯</button><button class="bb-more" style="visibility:visible" aria-label="${shut.has(r.id)?'Expand':'Collapse'}" onclick="GroveBB.shut('${r.id}')">${shut.has(r.id)?'▸':'▾'}</button>${menu&&menu.at==='row:'+r.id?menu.html:''}</td></tr>`;continue}
-      if((r.pr&&shut.has(r.pr))||(R.grp&&shut.has(R.grp)))continue;
+      if((r.pr&&shut.has(r.pr))||(R.gs||[]).some(x=>shut.has(x)))continue;
       const fi=R.br&&R.br.length?`<span class="bb-ico">${FR_ICON}<span class="tip">${R.br.map(([n,v])=>v==null?`${e(n)} <b>NEEDS REVIEW</b>`:`${e(n)} ${money(v)}`).join('<br>')}</span></span>`:'';
       const fxs=['a','x','r'].map(f=>r[f]).filter(isFx);const ti2=(view.notags?'':(r.tg||[]).map(tagDot).join(''))+(fxs.length?`<span class="bb-ico">${FX_ICON}<span class="tip">${gTip(fxs,g)}</span></span>`:'')+(r.note?`<span class="bb-ico">${NOTE_ICON}<span class="tip">${e(r.note)}</span></span>`:'');const isHL=hl&&usesG(r,hl);
       h+=`<tr class="${isHL?'bb-hl':''}" ondblclick="if(!event.target.closest('.bb-pop'))GroveBB.pop('row:${r.id}',event)"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td style="white-space:nowrap"><span style="display:inline-flex;gap:5px;align-items:center">${fi}${ti2}</span></td>
@@ -470,8 +475,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(ptab==='Globals'){const open=new Set(b.gopen||['Schedule']);let first=true;
       for(const {g:grp,rows,spec} of gDefs()){if(spec&&first){h+=`<div class="sl bb-lbl">Production Specifics</div>`;first=false}
         const R=rows.filter(([c,n])=>!q||(c+' '+n).toLowerCase().includes(q));if(!R.length)continue;const summ=gSum(grp,g);
-        h+=`<details ${q||open.has(grp)?'open':''} ontoggle="GroveBB.gopen('${e(grp)}',this.open)"><summary><span class="car">${q||open.has(grp)?'▾':'▸'}</span><b>${e(grp)}</b><span class="c">${e(summ)}</span></summary><table><colgroup><col style="width:52px"><col><col style="width:88px"><col style="width:64px"></colgroup>`+
-          R.map(([c,n,f,s])=>{const isD=derived.has(c)||!!((b.cg||{})[c]||{}).f;const v=g[c];return `<tr class="${hl===c?'on':''}"><td class="cd" style="width:52px" onclick="GroveBB.hl('${c}')" title="Show the lines that use ${c}">${c}</td><td>${e(n)}</td><td class="bb-f">${f?e(f):s?`<span class="bb-src">${e(s.toUpperCase())}</span>`:''}</td><td style="text-align:right">${isD?`<b>${v==null?'':+v}</b>`:`<input class="bb-fld" data-k="g.${c}" value="${b.g[c]!=null?e(b.g[c]):v!=null?e(v):''}" ${ed?'':'disabled'} oninput="GroveBB.gset('${c}',this.value)">`}</td></tr>`}).join('')+`</table></details>`}}
+        h+=`<details ${q||open.has(grp)?'open':''} ontoggle="(window.GroveQ||(f=>f()))(()=>GroveBB.gopen('${e(grp)}',this.open))"><summary><span class="car">${q||open.has(grp)?'▾':'▸'}</span><b>${e(grp)}</b><span class="c">${e(summ)}</span></summary><table><colgroup><col style="width:52px"><col><col style="width:88px"><col style="width:64px"></colgroup>`+
+          R.map(([c,n,f,s])=>{const isD=derived.has(c)||!!((b.cg||{})[c]||{}).f;const v=g[c];return `<tr class="${hl===c?'on':''}"><td class="cd" style="width:52px" tabindex="0" data-g="${c}" onclick="GroveBB.hl('${c}')" title="Show the lines that use ${c}">${c}</td><td>${e(n)}</td><td class="bb-f">${f?e(f):s?`<span class="bb-src">${e(s.toUpperCase())}</span>`:''}</td><td style="text-align:right">${isD?`<b>${v==null?'':+v}</b>`:`<input class="bb-fld" data-k="g.${c}" value="${b.g[c]!=null?e(b.g[c]):v!=null?e(v):''}" ${ed?'':'disabled'} oninput="GroveBB.gset('${c}',this.value)">`}</td></tr>`}).join('')+`</table></details>`}}
     else{const y=payYear();h+=`<div class="sl"><span class="bb-lbl">Pay year</span> <input class="bb-fld" style="width:70px" data-k="py" value="${y}" ${ed?'':'disabled'} onchange="GroveBB.py(this.value)"></div>`;
       for(const r of (RATES?RATES.rates:[]).filter(r=>r.kind==='fringe'&&(!q||r.name.toLowerCase().includes(q)))){const v=rate(r.id,y)||{};
         h+=`<details open><summary><span class="car">▾</span><b>${e(r.name)}</b><span class="c">${v.review?'<span class="bb-badge">REVIEW</span>':''}</span></summary><table><tr><td>Rate %</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.pct" value="${v.pct??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','pct',this.value)"></td></tr>${r.noCutoff?'':`<tr><td>Cutoff ${y}</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.cutoff" value="${v.cutoff??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','cutoff',this.value)"></td></tr>`}</table></details>`}
@@ -509,7 +514,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
           <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${agreement()||s.sagOn?'checked':''} onchange="GroveBB.fo('sag',this.checked)" ${ed?'':'disabled'}><b>SAG-AFTRA</b></label>
           ${agreement()||s.sagOn?`<select class="bb-fld" onchange="GroveBB.fo('ag',this.value)" ${ed?'':'disabled'}><option value="">Agreement…</option>${AGS.map(([k,n])=>`<option value="${k}" ${agreement()===k?'selected':''}>${n}${SAG&&SAG.rules[k]&&SAG.rules[k].budget_max?' · up to '+money(SAG.rules[k].budget_max).replace('.00',''):''}</option>`).join('')}</select>`:''}
           ${['DGA','WGA','IATSE','Teamsters'].map(u=>`<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${(s.unions||[]).includes(u)?'checked':''} onchange="GroveBB.fo('union','${u}',this.checked)" ${ed?'':'disabled'}><b>${u}</b></label>`).join('')}</div></div></div></details>
-      <details ${s.adv?'open':''} ontoggle="GroveBB.fo('adv',this.open,1)"><summary><span class="n"></span><b>Advanced · optional</b><span class="v">Departments ${nP} paid · ${nU} unpaid</span></summary><div class="in"><div class="bb-deps">
+      <details ${s.adv?'open':''} ontoggle="(window.GroveQ||(f=>f()))(()=>GroveBB.fo('adv',this.open,1))"><summary><span class="n"></span><b>Advanced · optional</b><span class="v">Departments ${nP} paid · ${nU} unpaid</span></summary><div class="in"><div class="bb-deps">
         ${deps.map(c=>{const d=D[c.code]||{};const roles=Object.values(c.acc).filter(isLabor).slice(0,6);const tier=(t=>t==='Skim'?'Gives first':t)(b.tier[c.code]||defTier(c.code));
           return `<div class="bb-dep"><div class="t"><b>${c.code}</b><b>${e(c.name)}</b><button class="bb-tier ${tier.replace(/\s+/g,'')}" onclick="GroveBB.tier('${c.code}')" ${ed?'':'disabled'}>${tier.toUpperCase()}</button></div>
             ${roles.length?`<table><tr><th></th><th>Paid</th><th>Unpaid</th></tr>${roles.map(r=>{const v=(d.r||{})[r.code]||{};return `<tr><td>${e(r.name)}</td><td><input class="bb-fld" data-k="dp.${r.code}.p" value="${v.p||''}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','${r.code}','p',this.value)"></td><td><input class="bb-fld" data-k="dp.${r.code}.u" value="${v.u||''}" ${ed?'':'disabled'} oninput="GroveBB.dep('${c.code}','${r.code}','u',this.value)"></td></tr>`}).join('')}</table>`:''}
@@ -617,7 +622,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     retag(a,b){a=String(a).toUpperCase();b=String(b).toUpperCase();const h=H();if(!h||a===b||!canEdit())return;const raw=bbRaw();if(!raw)return;for(const v of raw.vers||[]){const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;let ch=false;const LL=clone(L);for(const k in LL.A)for(const r of LL.A[k])if(r.tg&&r.tg.includes(a)){r.tg=[...new Set(r.tg.map(t=>t===a?b:t))];ch=true}if(ch)h.sensPut('bbl~'+v.id,'money',LL)}
       const bb=clone(raw);let ch=false;if(bb.tagc&&bb.tagc[a]){bb.tagc[b]=bb.tagc[a];delete bb.tagc[a];ch=true}if((bb.tags||[]).includes(a)){bb.tags=bb.tags.map(t=>t===a?b:t);ch=true}if(ch)h.sensPut('bb','money',bb)},
     copyRow(id,to){if(!to)return;const rows=LN().A[curA]||[];const i=rows.findIndex(r=>r.id===id);if(i<0)return;const r=rows[i];let src=[r];
-      if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group'){for(let j=i+1;j<rows.length&&rows[j].k==='line'&&!rows[j].pr;j++)src.push(rows[j])}menu=null;copyRows(src,to)},
+      if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group')src=src.concat(grpRows(rows,i));menu=null;copyRows(src,to)},
     copyAcct(to){if(!to)return;menu=null;copyRows(LN().A[curA]||[],to)},info,ask,
     unshow(c){mutBB(b=>{const a=b.chart.accts[c]||{};if(a.added)delete b.chart.accts[c];else b.chart.accts[c]=Object.assign({},a,{show:false})},1);lvl='cat';render2()},
     show(k,c){mutBB(b=>{if(k==='cat'){b.chart.cats[c]=Object.assign({},b.chart.cats[c],{show:true,hide:false})}else b.chart.accts[c]=Object.assign({},b.chart.accts[c],{show:true,hide:false})},1);menu=null},
@@ -681,8 +686,10 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     dep(c,role,f,v){const b=BB();const D=b.setup.dep=b.setup.dep||{};const d=D[c]=D[c]||{r:{}};if(f==='allow'){const n=num(v);if(String(v).trim()==='')delete d.allow;else if(n!=null)d.allow=n}else{d.r[role]=Object.assign({},d.r[role]||{},{[f]:Math.max(0,parseInt(v)||0)})}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
-    pane:()=>{addCss();try{migrate()}catch(z){}return pageHTML()},addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
-    get tab_(){return tab},go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
+    pane:()=>{addCss();try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){}return pageHTML()},addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
+    get tab_(){return tab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
+    showF(){SHOWF=!SHOWF;render2()},navTo(code){const R=navRows();selI=R.findIndex(r=>r.innerText.trim().replace(/^\+\s*/,'').startsWith(String(code)));markSel()},
+    go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   let selI=-1;
   function navRows(){return [...document.querySelectorAll('.bb-nav tbody tr')].filter(r=>r.querySelector('a[onclick]'))}
   function markSel(){const R=navRows();R.forEach((r,i)=>r.classList.toggle('bb-sel',i===selI));if(R[selI])R[selI].scrollIntoView({block:'nearest'})}
@@ -690,7 +697,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(ev.key==='Escape'){if(menu||addAt){const mk=menu&&menu.k;menu=null;addAt=null;render2();if(mk&&mk.startsWith('row:'))setTimeout(()=>{const b=document.querySelector(`button[onclick="GroveBB.pop('${mk}',event)"]`);if(b)b.focus()},40);return}if(typing){t.blur();return}if(lvl==='sub'){api.lvl('acct',curA);return}if(lvl==='acct'){const a=curA;api.lvl('cat',cur);setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(a));markSel()},30)}else if(lvl==='cat'){const c=cur;api.lvl('top');setTimeout(()=>{selI=navRows().findIndex(r=>r.innerText.trim().startsWith(c));markSel()},30)}return}
     if(ev.key==='Enter'&&t&&t.tagName==='BUTTON')return;
     if(t&&t.closest&&t.closest('.bb-pop'))return;
-    if(lvl==='acct'||lvl==='sub'){if(!typing&&(ev.key==='ArrowDown'||ev.key==='ArrowUp'||ev.key==='Enter')){ev.preventDefault();const back=lastRow&&lastRow.a===curA&&document.querySelector('.bb-t [data-k="'+lastRow.id+'.d"]');const el=back||document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}else if(canEdit()&&!locked()){lvl==='sub'?api.srow():api.add('line','')}return}if(!typing||!t.dataset.k||(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Enter'))return;if(t.tagName==='SELECT'&&ev.key!=='Enter')return;const f=t.dataset.k.split('.')[1];const all=[...document.querySelectorAll('.bb-t [data-k$=".'+f+'"]')];const i=all.indexOf(t);const n=all[i+(ev.key==='ArrowUp'?-1:1)];if(n){ev.preventDefault();wantF(n);n.focus();if(n.select)n.select()}return}
+    if(lvl==='acct'||lvl==='sub'){if(!typing&&(ev.key==='ArrowDown'||ev.key==='ArrowUp'||ev.key==='Enter')){ev.preventDefault();const back=lastRow&&lastRow.a===curA&&document.querySelector('.bb-t [data-k="'+lastRow.id+'.d"]');const el=back||document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}else if(canEdit()&&!locked()){lvl==='sub'?api.srow():api.add('line','')}return}if(!typing||!t.dataset.k||(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp'&&ev.key!=='Enter'))return;if(ev.altKey||ev.shiftKey&&ev.key!=='Enter')return;if(t.tagName==='TEXTAREA'&&ev.key!=='Enter')return;if(t.tagName==='SELECT'&&ev.key!=='Enter')return;const f=t.dataset.k.split('.')[1];const all=[...document.querySelectorAll('.bb-t [data-k$=".'+f+'"]')];const i=all.indexOf(t);const n=all[i+(ev.key==='ArrowUp'||ev.key==='Enter'&&ev.shiftKey?-1:1)];if(n){ev.preventDefault();wantF(n);n.focus();if(n.select)n.select()}return}
     if(typing)return;const R=navRows();if(!R.length)return;
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();selI=Math.max(0,Math.min(R.length-1,selI+(ev.key==='ArrowDown'?1:-1)));markSel()}
     else if(ev.key==='Enter'&&R[selI]){ev.preventDefault();const a=R[selI].querySelector('a[onclick]');selI=0;a.click();setTimeout(()=>{markSel();if(lvl==='acct'){const el=document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}}},40)}});
@@ -714,7 +721,10 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   document.addEventListener('keydown',ev=>{if(ev.key!=='Tab'||ev.metaKey||ev.ctrlKey||ev.altKey||!window.GroveBoard||GroveBoard.tool()!=='budget')return;const t=ev.target;const m=document.getElementById('main');if(!t||!t.dataset||!t.dataset.k||!m||!m.contains(t))return;
     const all=[...m.querySelectorAll('[data-k]')].filter(el=>!el.disabled&&el.offsetParent!==null);const i=all.indexOf(t);const n=all[i+(ev.shiftKey?-1:1)];if(!n)return;ev.preventDefault();wantF(n);n.focus();if(n.select&&n.tagName==='INPUT')try{n.select()}catch(x){}},true);
   // ---------- ⌘C / ⌘V: a line (with its person or group), or a whole account's lines
-  let clip=null;const rowSrc=(rows,id)=>{const i=rows.findIndex(r=>r.id===id);if(i<0)return [];const r=rows[i];let src=[r];if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group'){for(let j=i+1;j<rows.length&&rows[j].k==='line'&&!rows[j].pr;j++)src.push(rows[j])}return src};
+  let clip=null;const rowSrc=(rows,id)=>{const i=rows.findIndex(r=>r.id===id);if(i<0)return [];const r=rows[i];let src=[r];if(r.k==='person')src=src.concat(rows.filter(x=>x.pr===id));else if(r.k==='group')src=src.concat(grpRows(rows,i));return src};
+  // the rows a group holds: a ⌘G group (n) its next n lines of the same person (and any groups among them); a plain group the lines up to the next group
+  function grpRows(rows,i){const r=rows[i],out=[];if(+r.n>0){let left=+r.n;for(let j=i+1;j<rows.length&&left>0;j++){const z=rows[j];if((z.pr||'')!==(r.pr||'')||z.k==='person')break;out.push(z);if(z.k==='line')left--}return out}
+    for(let j=i+1;j<rows.length&&rows[j].k==='line'&&!rows[j].pr;j++)out.push(rows[j]);return out}
   const selAcct=()=>{const R=navRows();const r=R[selI];const m=r&&/^\+?\s*(\d{4})/.exec(r.innerText.trim());return m&&acctOf(m[1])?m[1]:null};
   document.addEventListener('keydown',ev=>{if(!window.GroveBoard||GroveBoard.tool()!=='budget'||tab!=='Budget'||!(ev.metaKey||ev.ctrlKey)||ev.shiftKey||ev.altKey)return;const k=ev.key.toLowerCase();if(k!=='c'&&k!=='v')return;
     const t=ev.target,typing=t&&/INPUT|SELECT|TEXTAREA/.test(t.tagName);if(document.querySelector('.bb-ask'))return;

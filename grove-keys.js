@@ -34,7 +34,7 @@
     const pages=toolPages(t);for(const p of pages){if(Object.values(out).some(v=>v&&v[v.length-1]===p))continue;
       const L=[...p.toUpperCase()].filter(c=>/[A-Z]/.test(c));const k=L.find(c=>!used.has(c));if(!k)continue;used.add(k);out[k]=[p]}
     return out}
-  function toolPages(t){try{return [...document.querySelectorAll('.wrap .side .nav a, .wrap .side button[data-pg], .wrap nav a')].map(a=>a.textContent.trim()).filter(Boolean)}catch(x){return []}}
+  function toolPages(t){try{return [...document.querySelectorAll('.wrap .side .nav a, .wrap .side button[data-pg], .wrap nav:not(.bb-crumb) a')].map(a=>a.textContent.trim()).filter(Boolean)}catch(x){return []}}
   // go to a tab: the page in the side menu, then (when given) the tab inside it, by its words on screen
   function goTab(spec){if(!spec)return;let i=0;if(spec[0]!=='tab'){try{if(typeof page!=='undefined'&&page!==spec[0]&&typeof go==='function')go(spec[0])}catch(x){}i=1}
     const want=spec[i];if(!want)return;setTimeout(()=>{const b=[...document.querySelectorAll('.wrap button, .wrap a, .wrap [role=tab]')].find(x=>vis(x)&&x.textContent.trim().replace(/\s+\d+$/,'')===want);if(b)b.click()},0)}
@@ -120,8 +120,8 @@
   const css=`.gk-ov{position:fixed;inset:0;z-index:600;background:rgba(17,17,17,.45);display:flex;justify-content:center;align-items:flex-start;padding-top:70px}
   .gk-box{width:880px;max-width:94%;max-height:calc(100vh - 110px);overflow:auto;background:#fff;border:1.5px solid #111;box-shadow:0 18px 50px rgba(0,0,0,.3);padding:18px 22px;font:13px Lato,sans-serif;color:#111}
   .gk-hd{display:flex;align-items:center;justify-content:space-between}.gk-hd h2{font:600 24px "EB Garamond",serif;margin:0}.gk-hd .x{border:0;background:none;font:900 16px Lato,sans-serif;cursor:pointer;color:#111}
-  .gk-cols{columns:2 360px;column-gap:28px}.gk-cols h3{font:900 13px Lato,sans-serif;margin:14px 0 4px;break-after:avoid}.gk-cols table{border-collapse:collapse;width:100%;break-inside:avoid}
-  .gk-cols td{padding:3px 8px 3px 0;vertical-align:top;border-top:1px solid #ece6da}.gk-cols td:first-child{white-space:nowrap;width:1%}
+  .gk-cols{columns:2 360px;column-gap:28px}.gk-cols h3{font:900 13px Lato,sans-serif;margin:14px 0 4px;break-after:avoid}.gk-cols table{border-collapse:collapse;width:100%;break-inside:avoid;table-layout:fixed}.gk-cols td{white-space:normal!important}.gk-cols td:last-child{overflow-wrap:anywhere}
+  .gk-cols td{padding:3px 8px 3px 0;vertical-align:top;border-top:1px solid #ece6da}.gk-cols td:first-child{white-space:normal;width:38%;font-weight:900}
   :focus-visible{outline:2px solid #bd5103!important;outline-offset:1px}
   .gk-undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:650;display:flex;align-items:center;gap:14px;background:#111;color:#fff;padding:9px 12px 9px 16px;font:700 13px Lato,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
   .gk-ask{width:420px}.gk-ask h2{font:600 22px "EB Garamond",serif;margin:0 0 10px}.gk-ask p{margin:0 0 10px}.gk-in{width:100%;box-sizing:border-box;font:13px Lato,sans-serif;padding:7px 9px;border:1.5px solid #111;color:#111}

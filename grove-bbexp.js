@@ -37,7 +37,7 @@
   const seg=(opts,cur,fn)=>`<span class="bb-seg">${opts.map(o=>{const [k,l]=Array.isArray(o)?o:[o,o];return `<button class="${k===cur?'on':''}" onclick="${fn}('${k}')">${e(l)}</button>`}).join('')}</span>`;
   // a collapsible section; open state kept per production
   function sec(id,title,count,body,right,dflt){const b=B().BB();const o=(b.secs||{})[id];const open=o==null?dflt!==false:o;
-    return `<details class="bb-sec" ${open?'open':''} ontoggle="GroveBBX.secOpen('${id}',this.open,${dflt!==false})"><summary><span class="car">${open?'▾':'▸'}</span><b class="t">${title}</b><span class="cn">${count||''}</span>${right?`<span class="r" onclick="event.stopPropagation()">${right}</span>`:''}</summary>${body}</details>`}
+    return `<details class="bb-sec" ${open?'open':''} ontoggle="(window.GroveQ||(f=>f()))(()=>GroveBBX.secOpen('${id}',this.open,${dflt!==false}))"><summary><span class="car">${open?'▾':'▸'}</span><b class="t">${title}</b><span class="cn">${count||''}</span>${right?`<span class="r" onclick="event.stopPropagation()">${right}</span>`:''}</summary>${body}</details>`}
   const stat=(l,v,cls)=>`<div><span class="bb-lbl">${l}</span><b class="${cls||''}">${v}</b></div>`;
 
   // ---------- data

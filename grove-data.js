@@ -198,9 +198,9 @@
     const UN={},RE={};let stepT=0,stepOpen=null,undoing=false,undoOff=0;
     const snapOf=r=>r&&!r.x?{ar:r.ar,w:r.w,t:r.t,d:r._j!=null?parse(r._j):JSON.parse(JSON.stringify(r.d===undefined?null:r.d))}:null;
     // only changes the person made are steps: a redraw after an Undo, or a background save long after any input, isn't one
-    let lastIn=0,lastUndo=0,lastAct=0,joining=0;['pointerdown','keydown','input','change','paste','drop'].forEach(t=>document.addEventListener(t,()=>{lastIn=Date.now()},true));
+    let lastIn=0,lastUndo=0,lastAct=0,joining=0;['pointerdown','keydown','input','change','paste','drop'].forEach(t=>window.addEventListener(t,()=>{lastIn=Date.now()},true));
     // a new step starts with a new action (a key, a click, a paste, a drop), not with the blur or change that ends typing
-    ['pointerdown','keydown','paste','drop'].forEach(t=>document.addEventListener(t,ev=>{if(t==='keydown'&&/^(Shift|Meta|Control|Alt)$/.test(ev.key))return;lastAct=Date.now()},true));
+    ['pointerdown','keydown','paste','drop'].forEach(t=>window.addEventListener(t,ev=>{if(t==='keydown'&&/^(Shift|Meta|Control|Alt)$/.test(ev.key))return;lastAct=Date.now()},true));
     H.joinStep=fn=>{joining++;try{return fn()}finally{joining--}};
     function undoNote(id,cur,r){if(undoing||undoOff>0)return;if(lastUndo&&lastIn<=lastUndo&&Date.now()-lastUndo<1500)return;const sc=H.undoScope();if(!sc)return;
       // one step = everything saved between two of the person's own inputs (a keystroke, click or drop)
@@ -208,13 +208,26 @@
       if(!stepOpen||stepOpen.sc!==sc){stepOpen={sc,at:Date.now(),inp:lastAct,last:Date.now(),ch:new Map()};(UN[sc]=UN[sc]||[]).push(stepOpen);if(UN[sc].length>200)UN[sc].shift();RE[sc]=[]}
       const ch=stepOpen.ch;if(!ch.has(id))ch.set(id,{b:snapOf(cur),a:null});ch.get(id).a=snapOf(r);if(r.x)stepOpen.del=(stepOpen.del||0)+1;stepOpen.last=Date.now();if(!joining)stepOpen.inp=lastAct;
       emitUR()}
+    // a sensitive part (the Budget's money, pay, contacts) is a step too: kept as '$s:'+id with its kind
+    function undoNoteS(id,k,bd,ad){if(undoing||undoOff>0)return;if(lastUndo&&lastIn<=lastUndo&&Date.now()-lastUndo<1500)return;const sc=H.undoScope();if(!sc)return;
+      if(stepOpen&&!joining&&stepOpen.inp!==lastAct&&Date.now()-stepOpen.last>350)stepOpen=null;
+      if(!stepOpen||stepOpen.sc!==sc){stepOpen={sc,at:Date.now(),inp:lastAct,last:Date.now(),ch:new Map()};(UN[sc]=UN[sc]||[]).push(stepOpen);if(UN[sc].length>200)UN[sc].shift();RE[sc]=[]}
+      const key='$s:'+id;const ch=stepOpen.ch;if(!ch.has(key))ch.set(key,{b:bd==null?null:{k,d:bd},a:null});ch.get(key).a={k,d:JSON.parse(JSON.stringify(ad))};
+      // fewer lines than before in a list of lines = something was removed (the Undo bar shows)
+      try{const n=o=>o&&o.A?Object.values(o.A).reduce((s,x)=>s+(x||[]).length,0):0;if(bd&&n(ad)<n(bd))stepOpen.del=(stepOpen.del||0)+1}catch(x){}
+      stepOpen.last=Date.now();if(!joining)stepOpen.inp=lastAct;emitUR()}
     const emitUR=()=>setTimeout(()=>emit(['$undo'],'undo'),0);
     // run fn without making an Undo step (data arriving from another tool, opening a page, an Undo itself)
     H.quiet=fn=>{undoOff++;try{return fn()}finally{undoOff--}};
+    // a section opened or closed (its open state is kept) is never an Undo step
+    window.GroveQ=fn=>{const h=H;return h&&h.quiet?h.quiet(fn):fn()};
     H.canUndo=sc=>!!((UN[sc||H.undoScope()]||[]).length);H.canRedo=sc=>!!((RE[sc||H.undoScope()]||[]).length);
     H.undoStep=()=>{stepOpen=null};H.lastStep=sc=>{const L=UN[sc||H.undoScope()]||[];const x=L[L.length-1];return x?{at:x.at,del:x.del||0,n:x.ch.size}:null};H._un=()=>({UN,RE});
     function applyStep(step,dir){undoing=true;lastUndo=Date.now();const ids=[];try{
-      for(const [id,c] of step.ch){const want=dir<0?c.b:c.a,had=dir<0?c.a:c.b;const cur=H.records.get(id);const now=snapOf(cur);
+      for(const [id,c] of step.ch){const want=dir<0?c.b:c.a,had=dir<0?c.a:c.b;
+        if(id.startsWith('$s:')){const sid=id.slice(3);const cur=H._sens.get(sid);const now=cur?(cur._j?parse(cur._j):cur.d):null;let d=want?want.d:{};
+          if(want&&now&&had&&JSON.stringify(now)!==JSON.stringify(had.d))d=merge3(had.d,want.d,now);sensWrite(sid,(want||had).k,JSON.parse(JSON.stringify(d)));ids.push('$sens:'+sid);continue}
+        const cur=H.records.get(id);const now=snapOf(cur);
         let tgt=want;
         // someone else changed it since: take back only my change
         if(want&&now&&had&&JSON.stringify(now.d)!==JSON.stringify(had.d))tgt=Object.assign({},want,{d:merge3(had.d,want.d,now.d)});
@@ -290,11 +303,15 @@
     H._sens=new Map();H._sensOn={};
     H.sensLoad=k=>{if(H._sensOn[k])return H._sensOn[k];if(!H.sensCan(k,'v'))return Promise.resolve();
       H._sensOn[k]=new Promise(res=>{let first=true;const un=PROD(pid).collection('sens').where('k','==',k).onSnapshot(s=>{const ch=[];
-          s.docChanges().forEach(c=>{if(c.type==='removed')H._sens.delete(c.doc.id);else{const o=c.doc.data();const cur=H._sens.get(c.doc.id);if(cur&&cur._fly)return;H._sens.set(c.doc.id,{k:o.k,d:o.d||{},up:tms(o.up)})}ch.push(c.doc.id)});
+          s.docChanges().forEach(c=>{if(c.type==='removed')H._sens.delete(c.doc.id);else{const o=c.doc.data();const cur=H._sens.get(c.doc.id);if(cur&&cur._fly)return;H._sens.set(c.doc.id,{k:o.k,d:o.d||{},up:tms(o.up),_j:JSON.stringify(o.d||{})})}ch.push(c.doc.id)});
           if(first){first=false;res()}else if(ch.length)emit(ch.map(i=>'$sens:'+i),'server')},()=>{if(first){first=false;res()}});H._ls.push(un)});return H._sensOn[k]};
     H.sens=id=>{const r=H._sens.get(id);return r?r.d:null};
-    H.sensPut=(id,k,d)=>{if(!H.sensCan(k,'e'))return false;const r={k,d,up:Date.now(),_fly:true};H._sens.set(id,r);
-      PROD(pid).collection('sens').doc(id).set({k,d,up:ts(),by:uid}).then(()=>{delete r._fly}).catch(()=>{delete r._fly});return true};
+    function sensWrite(id,k,d){const r={k,d,up:Date.now(),_fly:true,_j:JSON.stringify(d)};H._sens.set(id,r);
+      PROD(pid).collection('sens').doc(id).set({k,d,up:ts(),by:uid}).then(()=>{delete r._fly}).catch(()=>{delete r._fly})}
+    H.sensPut=(id,k,d)=>{if(!H.sensCan(k,'e'))return false;const prev=H._sens.get(id);const j=JSON.stringify(d);
+      // an Undo step for it (nothing when the save changes nothing)
+      if(!prev||prev._j!==j)try{undoNoteS(id,k,prev?(prev._j?parse(prev._j):JSON.parse(JSON.stringify(prev.d))):null,d)}catch(x){}
+      sensWrite(id,k,d);return true};
     H.comments={
       listenDoc(id,cb){const q=PROD(pid).collection('com').where('doc','==',id);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
       listen(ar,cb){const q=PROD(pid).collection('com').where('ar','==',ar);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},

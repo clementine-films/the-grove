@@ -58,6 +58,32 @@ K65–K69 Budget extras (/ jump, [ ], ← → in the account list, ⇧⌘Return 
 on map, stripboard and call sheet (scrolling stays; this is added on top: answer her K70 question when showing it); K72, K85–K105;
 plus everything in part 1's "Still to build" except 1.14 and D1.
 
+## Dec 16 (00:00–) — Site-wide build, PART 4 LIVE (board-v1797400000). Still continuing in fresh sessions.
+**Built and live (part 4), the Budget's keys (grove-bbkeys.js, new, after grove-grid.js; runs on window capture before the Budget's own keys):**
+- K54 / opens Go To Account (type a code or a name; accounts with lines first), Return opens it with the first line ready to type.
+- K55 [ ] previous / next account WITH LINES, same column (in number cells always; in Description only when its text is all selected).
+- K56 → ← in the Topsheet / category list (→ opens the selected row, ← backs up). K84 ⇧⌘↑ the Topsheet with the category you came from selected (GroveBB.navTo).
+- K57 ⇧Return saves and moves up (the Budget's own Enter handler now reads Shift). K58 ⇧⌘Return: a person (cast/crew accounts open the + pop) or a group line below.
+- K60 / K67 selection: ⇧↑ ⇧↓, ⇧Space (when the cell's text is all selected or empty), ⇧⌘Space every line; orange rows + "N lines selected" tag in the bar;
+  Esc / a plain arrow / a click clears it. ⇧⌘D, ⌘Delete (Undo bar "N lines removed"), ⌥↑ ⌥↓ act on all of it.
+- K73 ⌘G: a group line above the selected (or focused) lines, name ready to type, inside whatever they sit under (a person's lines keep pr).
+  NEW DATA: a ⌘G group has n = its line count and ends after its lines (calc keeps a stack: out.rows[id].gs = every group a line is in, out.gpar = a group's parents;
+  plain groups still run to the next group as before). K74 ⇧⌘G ungroups (Undo bar). K75 ⌥← folds / ⌥→ opens a group or person (uses the Budget's shut list).
+- K76 T / K77 F on a selection (or the ⋯ in focus): Tags list (type to find, Return ticks, a new name makes a tag, Esc closes); Fringes list (one pick).
+- K78 the globals list under Amount/X/Rate: ↑ ↓, Return or Tab puts it in and stays in the cell, Esc closes it and keeps the typing.
+- K79 ⌥⌘G Globals panel with its search; Esc goes back to the same cell. K80 ⌃` formulas / results (GroveBB.showF). K81 / K82 Return on a global's code in the
+  panel (codes are now in the Tab order) lists every line using it by account with department; Return opens the line with the cell; [ ] steps through them.
+- K83 ⌃Return puts the typed value in every selected line. K68 ⌥Return: the Note column is now a growing textarea; ⌥Return adds a line.
+- K61 ? lists all of it under "Budget & Books"; the ⌘ Keys hover card is gone, ⌘ Keys opens the same ? list. ? list layout fixed (columns wrap); stray "G then T Topsheet /
+  G then L <crumb>" tabs no longer come from the Budget's breadcrumb.
+**Undo fix found while testing:** the Budget, Expenses, Cash, Needs money, pay and contacts (sensitive saves, H.sensPut) were NOT in Undo at all. Now each sensPut is a step
+('$s:'+id, merged field by field like records; Undo bar on a save with fewer lines). The input tracker listens on window (it missed keys a tool stopped).
+Saving a section's open state (ontoggle in Budget, Setup, Expenses, Needs) goes through GroveQ (quiet), and the Budget's migrate runs quiet: opening any tool still writes no Undo step.
+- Tests: design/harness/bbk.mjs 105/105 (each key twice, leave and come back), openundo.mjs 23/23 (every tool + every Budget tab opens with nothing to undo), grid.mjs 50/50, toolkeys.mjs as before.
+**Not built yet (carry over):** K58 on the Lighting Plan (new Light ID) and Shot List (new scene); K62 Expenses ⌘Return carry date + account, T for today; K63 Needs ⌘Return / ⌥⌘Return;
+K46 duplicate / K47 move in tables without Duplicate or Move buttons; K49 picker keys check; K51 ⌘↓/⌘↑ outside the Budget; K70 (+ answer her question); K72 Lining I / O;
+K85–K105 rec keys; plus everything in part 1's "Still to build" except 1.14 and D1.
+
 ## Working rules (always)
 - **PERMISSION TO PUSH (her standing permission, Dec 9 and again Dec 11, 9:20 AM: "I give you permission to push as well. Add that to the next handoff so it's always there"):** push to `the-grove` (and merge to main / go live) without asking, once the work is tested in the cloud harness.
 - **Build and push without waiting (Dec 4, 06:47):** anything already mocked on the canvas or agreed in this handoff gets built and pushed live without waiting for Arsh. Send screenshots after it's live; she flags fixes. Only stop to mock up and ask first for screens that aren't on the canvas AND have open design questions.
