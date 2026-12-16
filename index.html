@@ -840,7 +840,8 @@ let SC=seedSC(),SC_DEFAULT=(()=>{try{const v=localStorage.getItem('bb.colorsDefa
 const CONT=['CONTINUOUS','LATER','MOMENTS LATER','SAME'];
 function colOf(ie){if(SC.cols.includes(ie))return ie;const t=ie.split('/').map(x=>x.trim());for(let i=t.length-1;i>=0;i--)if(SC.cols.includes(t[i]))return t[i];return 'Other'}
 function rowOf(dn,sc){if(SC.cont&&CONT.includes(dn)&&sc!=null){const ks=Object.keys(S).sort((a,b)=>parseFloat(a)-parseFloat(b)),i=ks.indexOf(String(sc));for(let j=i-1;j>=0;j--){const d=S[ks[j]].dn;if(!CONT.includes(d))return rowOf(d)}}
- if(SC.rows.includes(dn))return dn;const t=dn.split('/').map(x=>x.trim());for(let i=t.length-1;i>=0;i--)if(SC.rows.includes(t[i]))return t[i];return 'Other'}
+ if(SC.rows.includes(dn))return dn;const t=dn.split('/').map(x=>x.trim());for(let i=t.length-1;i>=0;i--)if(SC.rows.includes(t[i]))return t[i];
+ if(window.GroveSlug){const p=GroveSlug.parseHead('INT. X - '+dn);if(p.tod&&SC.rows.includes(p.tod))return p.tod}return 'Other'}
 function scCell(s){const sc=Object.keys(S).find(k=>S[k]===s);return SC.cell[colOf(s.ie)+'|'+rowOf(s.dn,sc)]||{bg:'#ffffff',fg:'#111111'}}
 function stripColor(s){return scCell(s).bg}
 function stripFg(s){return scCell(s).fg}
@@ -1032,7 +1033,7 @@ function scHTML(){const cols=SC.cols.concat('Other'),rows=SC.rows.concat('Other'
  h+=`<tr><td class="add" style="min-width:140px"><input placeholder="+ Add row" onkeydown="if(event.key==='Enter')scAdd('row',this.value)"></td></tr></tbody></table>
  <label style="display:flex;gap:8px;align-items:center;margin:12px 0 18px;font-size:12.5px"><input type="checkbox" ${SC.cont?'checked':''} onchange="SC.cont=this.checked;render()"> CONTINUOUS, LATER and MOMENTS LATER take the time of day of the scene before</label>
  <h3 style="font-size:11px;letter-spacing:.9px;text-transform:uppercase;margin:0">Banners and bands</h3><div class="banl">${Object.entries(SC.ban).map(([k,v])=>`<div class="${scSel.includes('ban:'+k)?'on':''}" style="background:${v.bg};color:${v.fg}" onclick="scPick(event,'ban:${k}')">${k}<span style="display:block;font-weight:400;font-family:ui-monospace,Menlo,monospace;font-size:10px">${v.bg}</span></div>`).join('')}</div>
- <div style="display:flex;gap:8px;margin-top:20px"><button class="btn" onclick="SC_DEFAULT=JSON.parse(JSON.stringify(SC));try{localStorage.setItem('bb.colorsDefault',JSON.stringify(SC_DEFAULT))}catch(e){};toast('Saved as your default for new productions')">Save as my default</button><button class="btn" onclick="SC=JSON.parse(JSON.stringify(SC_DEFAULT));scSel=[];render();toast('Reset to your default')">Reset to my default</button></div></div>`;
+ <div style="display:flex;gap:8px;margin-top:20px"><button class="btn" onclick="SC_DEFAULT=JSON.parse(JSON.stringify(SC));try{localStorage.setItem('bb.colorsDefault',JSON.stringify(SC_DEFAULT))}catch(e){};try{GroveData.putPersonal('_defaults','sc',SC_DEFAULT)}catch(e){};toast('Saved as your default for new productions')">Save as my default</button><button class="btn" onclick="SC=JSON.parse(JSON.stringify(SC_DEFAULT));scSel=[];render();toast('Reset to your default')">Reset to my default</button></div></div>`;
  const sel=scKeys(),one=sel[0];
  h+=`<div class="scside"><h3>${scSel.length?scSel.length+' selected':'Nothing selected'}</h3>`;
  if(one){const nm=scSel.length===1?scSel[0].replace('ban:','').replace('|',' · '):'Several';h+=`<div class="scprev" style="background:${one.bg};color:${one.fg}"><b>${scSel.length===1&&!scSel[0].startsWith('ban:')?'12 · '+nm:nm}</b><br>Sample strip text</div>
@@ -1702,7 +1703,7 @@ function lyHTML(){const L=lys();if(lyEd==null||!L[lyEd])lyEd=P.layout;const l=L[
  <div class="lyed"><div class="lytop"><input value="${esc(l.name)}" onchange="lys()[lyEd].name=this.value||'Untitled';render()"><button class="btn ${lyEd===P.layout?'':'or'}" ${lyEd===P.layout?'disabled':''} onclick="P.layout=lyEd;render()">${lyEd===P.layout?'In use on the Board':'Use on the Board'}</button><button class="btn" onclick="P.layouts.splice(lyEd+1,0,{name:lys()[lyEd].name+' copy',cols:JSON.parse(JSON.stringify(lys()[lyEd].cols))});lyEd++;render()">Duplicate</button>${L.length>1?`<button class="btn danger" onclick="lyDel()">Delete</button>`:''}</div>
  <label class="chk" style="margin:0 0 10px;display:flex;gap:8px;align-items:center"><input type="checkbox" ${l.castNames?'checked':''} onchange="lys()[lyEd].castNames=this.checked;render()"> Show cast as names instead of ID numbers</label><table class="sdt lyt"><thead><tr><th>Show</th><th>Column</th><th>Order</th><th>Width</th></tr></thead><tbody>${l.cols.map((c,i)=>{const lock=LOCKC.includes(c.k);return `<tr class="${c.on||lock?'':'off'}"><td>${lock?'<span class="lylock" aria-label="Always shown">✓</span>':`<input type="checkbox" ${c.on?'checked':''} onchange="lys()[lyEd].cols[${i}].on=this.checked;render()">`}</td><td><b>${esc(colName(c.k))}</b>${lock?' <span class="lyk">always shown</span>':''}</td>
   <td><button class="btn sm" ${i===0?'disabled':''} onclick="lyMv(${i},-1)">↑</button> <button class="btn sm" ${i===l.cols.length-1?'disabled':''} onclick="lyMv(${i},1)">↓</button></td><td><input class="lyw" value="${c.w||''}" placeholder="auto" onchange="lys()[lyEd].cols[${i}].w=+this.value||null;render()"> px</td></tr>`}).join('')}</tbody></table>
- <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="lys()[lyEd].cols=lyFull().cols;render()">Reset columns</button><button class="btn" onclick="try{localStorage.setItem('bb.layoutsDefault',JSON.stringify(P.layouts))}catch(e){};toast('Saved as your default for new productions')">Save layouts as my default</button></div></div></div>
+ <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="lys()[lyEd].cols=lyFull().cols;render()">Reset columns</button><button class="btn" onclick="try{localStorage.setItem('bb.layoutsDefault',JSON.stringify(P.layouts))}catch(e){};try{GroveData.putPersonal('_defaults','lay',P.layouts)}catch(e){};toast('Saved as your default for new productions')">Save layouts as my default</button></div></div></div>
  <h3 class="lyph">Preview</h3><div class="lyscope">${lyPrev()}</div>`;return h}
 function lyPrev(){const d=Object.keys(BOARD)[0];if(!d)return '<div class="why">Add a scene to a day to see a preview.</div>';const E=window._E,l=E.L[d];const rows=l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END').slice(0,5);
  return `<div class="dayblock"><table class="bd">${colgroup()}<thead>${colHead()}</thead><tbody>${rows.map((r,i)=>r.t==='STRIP'?stripRow(r,d,{},i):`<tr class="ban ${r.t}"><td class="hd"></td><td colspan="8" class="bl"><span class="btag">${r.t}</span><span class="blab">${esc(r.label||'')}</span></td><td colspan="3"></td><td class="r dur"><b>${hms(r.dur)}</b></td><td class="r">${clock(r.start)}</td><td class="r">${clock(r.end)}</td></tr>`).join('')}</tbody></table></div>`}
@@ -1811,7 +1812,7 @@ document.addEventListener('scroll',()=>{const t=document.getElementById('cidtip'
 const REPORTS=[['strip','Stripboard'],['sum','Schedule Summary'],['ds','Day Schedule'],['dood','Day Out of Days'],['cal','Calendar'],['bd','Breakdown sheets'],['cast','Cast list'],['els','Elements list']];
 function prCfg(){P.pr=P.pr||{};const c=Object.assign({sel:['strip'],from:null,to:null,bw:false,layout:null,doodCats:['Cast'],sumGrid:false,ver:'',pkgs:[]},P.pr);P.pr=c;return c}
 function wmCfgB(){let c={};try{c=JSON.parse(localStorage.getItem('bb.wm')||'{}')}catch(e){}return Object.assign({seal:'stamp',cover:false,prep:false,name:'',bw:false},c)}
-function wmSave(c){try{localStorage.setItem('bb.wm',JSON.stringify(c))}catch(e){}}
+function wmSave(c){try{localStorage.setItem('bb.wm',JSON.stringify(c))}catch(e){}try{GroveData.putPersonal('_defaults','wm',c)}catch(e){}}
 const prDays=()=>{const c=prCfg(),ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);const f=c.from??ks[0],t=c.to??ks.at(-1);return ks.filter(k=>k>=f&&k<=t)};
 // file names follow Arsh's convention: TITLE_Document_D1_Version_YYYY-MM-DD(_INITIALS) — spaces kept, no hyphens for spaces
 const fnSafe=t=>String(t||'Untitled').toUpperCase().replace(/[^A-Z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()||'UNTITLED';
@@ -2392,8 +2393,10 @@ async function boot(){GroveLogin.hold();chrome();document.querySelector('.wrap')
 
 boot();
 </script>
+<script src="grove-slug.js"></script>
 <script src="grove-script.js"></script>
 <script src="grove-sdsync.js"></script>
+<script src="grove-schedloc.js"></script>
 <script src="grove-board.js"></script>
 <script src="grove-icons.js"></script>
 <script src="shell.js"></script>

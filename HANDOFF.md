@@ -2,7 +2,60 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**FIRST: read "## Dec 16 (03:48–)" just below (1.1 built; next is 1.5 / 1.6).** **READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
+**FIRST: read "## Dec 16 (07:04–) — Script Desk ↔ Grove headings and sync" just below. It comes BEFORE the rest of fix-1 (her call, 07:04).** Then "## Dec 16 (03:48–)" (1.1 built; next is 1.5 / 1.6).
+
+## Dec 16 (07:04–) — Script Desk ↔ Grove headings and sync. AGREED with Arsh (07:04–07:13), being built.
+What she found putting a real script through Script Desk then The Grove (a test, nothing to restore — "do the actual build"):
+- The Grove's import ignored the D/N fixes she made in Script Desk and mangled the slugline labels; she redid them in The Grove.
+  Then a change in Script Desk wiped her Grove work (merge() did `Object.assign(s,base)` on every field of every scene).
+- Script Desk reads FLASHBACK / INTERCUT etc. as the time of day (replacing D/N) — wrong. The Grove can't read any of it. Script Days don't reach
+  The Grove. Special scenes and minor flags are slow to arrive. Writers never format consistently: she can't be limited by that.
+**Agreed:**
+1. Scene headings are ONE shared record, correctable in either tool (her "Yes" to "either tool, same record"): INT/EXT, set, time of day,
+   modifiers (Flashback, Intercut, Montage, Dream, Series of Shots, …) and Script Day. A modifier is a tag ON TOP of the time of day, never a
+   replacement. No time of day (CONTINUOUS / LATER / SAME / none) = takes the scene before's, marked for her to confirm. Her corrections win over
+   any re-read or new draft. Script text and tags still change only in Script Desk. Scripts from Final Draft (no Script Desk) are corrected in The Grove.
+2. The sync updates only scenes that changed, and only fields Script Desk owns, three-way per field: a Grove edit is never reset. A changed
+   scene she already worked on gets a quiet marker of what changed. Special scenes and minor flags arrive with the same update, every time.
+3. Script Desk element / cast panel lists every scene it's tagged in; each one jumps to that scene.
+4. Script Desk strips use The Grove's palette exactly (her updated defaults). Default palette moves into the account (was per browser).
+5. Splitting out a scene (her montage: three times of day folded into one scene, then back to it): select where it starts and ends →
+   its own scene with its own heading/time of day. One scene per time of day, lettered 12A, 12B, 12C with a shared Montage tag; the return
+   to the original is 12D, linked back to 12 (same set/cast, so the Board can suggest shooting them together). Original keeps 12.
+6. Locations: the production's locations live in the Locations tool (one home; set → shooting location is tied there). The SCHEDULE tool's
+   Locations component reads both the sets and the shooting locations, and suggests grouping specific ones that work well together,
+   including by time of day.
+Her rules said again this session: no clutter text at all (07:29); don't make things dysfunctional or hard to use.
+She was upset (07:17) that "Save as my default" (strip colors) only ever saved to one browser and was never told so. Fixed below; if another
+"my default" turns out browser-only, say so plainly and move it to the account.
+
+**BUILT AND LIVE (Dec 16, 07:15–) — board-v1797427021 + scriptdesk-v30:**
+- **One heading reader** `grove-slug.js` (The Grove) = `slug.js` (Script Desk), identical: `GroveSlug.parseHead(x)` → {ie, set, tod, rel, mods}. Reads from
+  the end: time of day (palette rows only), relative words (CONTINUOUS/LATER/SAME…), tags (FLASHBACK, INTERCUT, INTERCUT · PHONE, MONTAGE, DREAM, SERIES OF
+  SHOTS, years, "10 YEARS EARLIER", POV…); an unknown piece stays in the set. Used by Script Desk, The Grove's Final Draft import and The Grove's rowOf fallback.
+- **Script Desk:** every scene has a Heading editor on the Scene tab (Set, I/E, Time of Day, tags with ×, "+ Flashback, Montage…" box: Return or a picked
+  suggestion adds; half-typed text never does). Stored in `S.sc[key].hd` {ie,set,tod,mods,inhOk,ed}; "Use what's written" clears it. No time of day =
+  the scene before's (`todR`, `from`), orange outline / dot until she picks one. `s.tod` now holds the resolved time of day everywhere (reports, strips).
+  **Make its own scene** (selection dock › More): S.splits[i]={m:1,c:1,slug} + a return split {ret:1} after the selection; numbering keeps the parent (12),
+  pieces 12A, 12B…; the carved scene's heading is composed from its hd. Element / cast dialog lists scenes as buttons that jump there (spyLock keeps the
+  picked scene until she scrolls). Strip colors = `g_<id>.sc` (the linked production's) › `users/<uid>/grove/pl__defaults .sc` › The Grove's built-in.
+  Copy sent to The Grove now carries key, tod (resolved), rel, mods, inh/ask, sday, hdEd, of/part, minors; pushed on every save (was 20 s).
+  linkPull takes The Grove's heading fixes from `g_<id>.h` {sceneKey:{ie,set,tod,mods,sday,ed}} — newer `ed` wins.
+- **The Grove sync (grove-sdsync.js):** scenes matched by number, and by Script Desk key when renumbered (two-step rename moves strip, shots, script).
+  `takeF` is three-way per field against `s.sdv` (what Script Desk said last time): a field changed here keeps her value unless Script Desk changed that
+  field since; heading fields use `x.hdEd` vs `s.gEd` (newer wins). A changed scene already on a day / shot / edited gets `s.sdChg` (orange dot on the
+  strip, "Changed in Script Desk · Set" + OK in the panel; OK clears it). `s.mods` (tags on strips and in the panel), `s.story` = Script Day, CAST.minor.
+  `GroveSD.out()` (after every save, only for the person whose script it is) writes heading fixes + this production's Strip Colors to `g_<id>`.
+- **Defaults in the account:** Strip Colors / Layouts / watermark "my default" save to `GroveData.putPersonal('_defaults', 'sc'|'lay'|'wm')`; the account copy
+  wins and is mirrored to the browser; a browser-only copy moves into the account the first time she opens The Grove in that browser.
+- **Schedule › Elements › Locations (grove-schedloc.js):** read only. Shoot Together (same location + same light: Day / Sunrise & Dawn / Sunset & Dusk / Night;
+  sets of one place without a location) with Select on Board (MSEL); Shooting Locations (locked places from the Locations tool + scene shooting locations,
+  each with its sets, time-of-day mix, pages, days); Sets Without a Location.
+- **Tests:** design/harness/hd-e2e.mjs — both tools on one account through the real link, 43/43 at 1440x900, 1280x800 and 390x844 (mouse first, then keys;
+  twice; leave and come back; refresh both). Regression: needs-e2e 21/21, openundo 23/23, grid 50/50, mk 62/62, brk 86/88 sample + blank 56/58 — the same
+  failures as before this build (undo/redo of a break, "? lists banner and day keys"); not touched here.
+- **Not done / next:** her other notes in this list are all built. Then continue fix-1 ("## Dec 16 (03:48–)": 1.5 / 1.6 …).
+ **READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
 
 ## Dec 16 (03:48–) — Site-wide build, PART 6 LIVE (board-v1797414000): 1.1 signed and locked records stay as signed (P1).
 Spec source: Master Findings doc P1 + her note ("after it updates once i lock it, it would create a new revision or version"). The prompt .md itself

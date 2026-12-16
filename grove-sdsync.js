@@ -37,19 +37,58 @@
   const hasShots=k=>Object.values((SEQ&&SEQ.shots)||{}).some(x=>String(x.sc)===String(k));
   const list=a=>a.length>6?a.slice(0,6).join(', ')+' and '+(a.length-6)+' more':a.join(', ');
 
+
+  // Three-way, field by field (Dec 16): sdv = what Script Desk said last time. A field she changed here keeps her value
+  // unless Script Desk has changed that field since. Heading fields are one record with Script Desk: the newer edit wins
+  // (x.hdEd = Script Desk's last heading edit, s.gEd = the last one made here).
+  const HDF=['ie','dn','set','mods','story'],LBL={ie:'I/E',dn:'Time of day',set:'Set',mods:'Heading tags',story:'Script day',syn:'Synopsis',e8:'Pages',pg:'Script page'};
+  const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
+  function takeF(s,sd,x,n){const was=s.sdv||null;const chg=[];
+    for(const f of ['pg','ie','dn','set','syn','e8','mods','story']){const nv=sd[f];
+      if(!was){if(!same(s[f],nv)){s[f]=JSON.parse(JSON.stringify(nv));}continue}
+      const mine=!same(s[f],was[f]);const theirs=!same(was[f],nv);
+      if(!theirs)continue;                                   // Script Desk didn't change it: keep what's here
+      if(mine&&HDF.includes(f)&&(x.hdEd||0)<(s.gEd||0))continue; // her newer heading edit here wins
+      if(mine&&same(s[f],nv))continue;
+      s[f]=JSON.parse(JSON.stringify(nv));chg.push(LBL[f]||f)}
+    for(const f of ['rel','ask','of','part']){if(sd[f])s[f]=sd[f];else delete s[f]}
+    s.sdv=JSON.parse(JSON.stringify(sd));return chg}
+  function renameScene(a,b){a=String(a);b=String(b);if(!S[a]||S[b])return;S[b]=S[a];delete S[a];
+    for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP'&&String(r.sc)===a)r.sc=typeof r.sc==='number'&&String(+b)===b?+b:b;
+    for(let i=0;i<BONE.length;i++)if(String(BONE[i])===a)BONE[i]=b;
+    for(const id in (SEQ&&SEQ.shots)||{})if(String(SEQ.shots[id].sc)===a)SEQ.shots[id].sc=b;
+    if(SCRIPTS[a]){SCRIPTS[b]=SCRIPTS[a];delete SCRIPTS[a]}if(String(selSc)===a)selSc=b}
+
   function merge(o,lbl){lbl=lbl||'Script Desk';const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
     const names={};for(const k in CAST)names[castKey(CAST[k].ch)]=+k;
     const nextId=()=>Object.keys(CAST).length?Math.max(...Object.keys(CAST).map(Number))+1:1;
     const seen=new Set(),off=new Set(),fresh=new Set();
-    for(const x of o.scenes||[]){const n=String(x.num||'').trim().toUpperCase();if(!n)continue;seen.add(n);
+    // Script Desk's key for each scene this production already holds (so a renumbered scene stays the same scene)
+    {const byKey={};for(const k in S)if(S[k].sdk)byKey[S[k].sdk]=k;const mv=[];
+      for(const x of o.scenes||[]){const n=String(x.num||'').trim().toUpperCase();const k=x.key&&byKey[x.key];if(n&&k&&k!==n)mv.push([k,n])}
+      // the same scene renumbered in Script Desk: it moves (with its strip, shots and edits) to its new number. Done in two
+      // steps so a whole run of scenes shifting by one never lands on itself. A number still held by a scene not moving is left alone.
+      const leaving=new Set(mv.map(m=>m[0]));const ok=mv.filter(([a,b])=>!S[b]||leaving.has(b));
+      ok.forEach(([a],i)=>renameScene(a,'__mv'+i));ok.forEach(([,b],i)=>renameScene('__mv'+i,b))}
+    for(const x of o.scenes||[]){let n=String(x.num||'').trim().toUpperCase();if(!n)continue;
+      seen.add(n);
       const ie=((x.ie||'INT').replace(/\./g,'').replace(/\s/g,'')||'INT').replace('EXT/INT','INT/EXT');
       const cast=[...new Set((x.cast||[]).map(nm=>{const k=castKey(nm);if(!k)return null;if(!names[k]){const id=nextId();CAST[id]={ch:k,actor:''};names[k]=id}CAST[names[k]].sd=true;return names[k]}).filter(Boolean))].sort((a,b)=>a-b);
+      for(const nm of x.minors||[]){const k=castKey(nm);if(names[k])CAST[names[k]].minor=true}
       const pgS=String(x.pg||'').trim(),pgE=String(x.pgEnd||'').trim();
-      const base={pg:pgS?(pgE&&pgE!==pgS?pgS+'-'+pgE:pgS):(S[n]?S[n].pg:''),src:'sd',ie,dn:String(x.tod||'DAY').toUpperCase(),set:String(x.loc||'').toUpperCase(),syn:x.syn||'',e8:parsePages(String(x.pages||''))||1,cast};
+      // what Script Desk says now. Old copies sent the raw words after the set ("NIGHT (FLASHBACK)"): read them the same way
+      let tod=String(x.tod||'').toUpperCase(),mods=Array.isArray(x.mods)?x.mods.slice():null,rel=x.rel||'';
+      if(!mods&&window.GroveSlug){const p=GroveSlug.parseHead('INT. X - '+tod);tod=p.tod;mods=p.mods;rel=p.rel}
+      const sd={pg:pgS?(pgE&&pgE!==pgS?pgS+'-'+pgE:pgS):(S[n]?S[n].pg:''),ie,dn:tod||(S[n]&&S[n].dn)||'DAY',set:String(x.loc||'').toUpperCase(),syn:x.syn||'',e8:parsePages(String(x.pages||''))||1,
+        mods:mods||[],story:String(x.sday||''),rel,ask:!!x.ask,of:x.of||'',part:x.part||''};
       let s=S[n],prev=[];
-      if(s){prev=s.sdEls||(s.src==='sd'?(s.els||[]).slice():[]);const was=JSON.stringify([s.pg,s.ie,s.dn,s.set,s.syn,s.e8,s.cast]);
-        Object.assign(s,base);delete s.cut;if(was!==JSON.stringify([s.pg,s.ie,s.dn,s.set,s.syn,s.e8,s.cast]))upd.push(n)}
-      else{s=S[n]=mk(Object.assign(base,{loc:'',d:{}}));BONE.push(n);added.push(n)}
+      if(s){prev=s.sdEls||(s.src==='sd'?(s.els||[]).slice():[]);const chg=takeF(s,sd,x,n);delete s.cut;
+        if(chg.length||JSON.stringify(s.cast)!==JSON.stringify(cast)){upd.push(n);
+          // a scene she has already worked on (on a day, shot, or edited here) gets a quiet marker of what changed
+          if(chg.length&&(onDay(n)||hasShots(n)||s.gEd))s.sdChg=[...new Set((s.sdChg||[]).concat(chg))]}
+        s.cast=cast}
+      else{s=S[n]=mk(Object.assign({},sd,{src:'sd',cast,loc:'',d:{}}));s.sdv=JSON.parse(JSON.stringify(sd));BONE.push(n);added.push(n)}
+      s.src='sd';if(x.key)s.sdk=x.key;s.sdHd=x.hdEd||0;
       // special scenes / safety flags: Script Desk's list as sent (theirs from now on); tags made in The Grove that
       // Script Desk hasn't taken in yet stay (src 'g', see grove-special.js)
       if(Array.isArray(x.risk)||Array.isArray(x.safe)){const gone=new Set(s.ssx||[]);const sdIds=new Set();
@@ -128,5 +167,50 @@
   {const _ep=elPanel;elPanel=function(){const h=_ep();const e=EL[elSel];if(!h||!e||e.cat!=='Day Players'||!fdOn())return h;
     const key=GroveBoard.fdKey(e.name);if(((PROD.fdc||{})[key])!=='dp')return h;
     return h+`<div class="sec"><button class="btn sm" onclick="GroveBoard.castAs('${key.replace(/'/g,"\\'")}',null)">Move back to Cast</button></div>`}}
-  window.GroveSD={hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast};
+
+  // ---- heading fixes made here go back to Script Desk (one record, Dec 16), with this production's strip colors.
+  // Only the person whose Script Desk script it is can write there; a teammate's fix still stays in the production.
+  let lastOut='';
+  function out(){try{if(typeof PROD==='undefined'||!PROD||!PROD.sd||PROD.sd.kind==='fd'||!PROD.sd.id)return;const U=CFAccount.user&&CFAccount.user();if(!U||PROD.sd.by!==U.uid)return;
+    const col=CFAccount.collection('scriptdesk');if(!col)return;const h={};
+    for(const k in S){const s=S[k];if(s.src!=='sd'||!s.sdk||!s.gEd||s.gEd<=(s.sdHd||0))continue;
+      h[s.sdk]={ie:s.ie||'',set:s.set||'',tod:s.dn==='CONTINUOUS'?'':(s.dn||''),mods:s.mods||[],sday:s.story||'',ed:s.gEd}}
+    const body={kind:'g',h,sc:{cols:SC.cols,rows:SC.rows,cell:SC.cell}};const j=JSON.stringify(body);if(j===lastOut)return;lastOut=j;
+    col.doc('g_'+PROD.sd.id).set(body,{merge:true}).catch(()=>{lastOut=''})}catch(e){}}
+  // a heading field changed here: remember when, so the newer edit wins on both sides
+  const HK=['ie','dn','set','mods','story'];
+  {const _ss=setS;setS=function(sc,k,v){const s=S[sc];if(s&&HK.includes(k)){s.gEd=Date.now();if(k==='dn')delete s.ask}return _ss.apply(this,arguments)}}
+  {const _st=setSet;setSet=function(sc){const s=S[sc];if(s)s.gEd=Date.now();return _st.apply(this,arguments)}}
+
+  // ---- on screen: heading tags on strips and in the scene panel; the quiet "changed in Script Desk" marker; the time of day to check
+  const ML=m=>window.GroveSlug?GroveSlug.modLabel(m):m;const esc2=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  {const _sr=stripRow;stripRow=function(r,d,f,i){let h=_sr(r,d,f,i);const s=S[r.sc];if(!s)return h;
+    const tags=(s.mods||[]).map(m=>'<span class="hdtag">'+esc2(ML(m))+'</span>').join('');const dot=s.sdChg&&s.sdChg.length?'<span class="sdchg" title="Changed in Script Desk: '+esc2(s.sdChg.join(', '))+'"></span>':'';
+    return tags||dot?h.replace('<div class="set">','<div class="set">'+dot+tags):h}}
+  function modsSet(sc,list){setS(sc,'mods',list)}
+  {const _rp=renderPanel;renderPanel=function(E){_rp(E);const s=selSc&&S[selSc];if(!s||selB||selDay)return;const pp=document.getElementById('pp');const hd=pp&&pp.querySelector('.phd');if(!hd||pp.querySelector('.hdsec'))return;
+    const K=String(selSc).replace(/'/g,"\\'");const mods=s.mods||[];const left=(window.GroveSlug?GroveSlug.MODS:[]).filter(m=>!mods.includes(m));
+    const box=document.createElement('div');box.className='sec hdsec';
+    box.innerHTML=(s.sdChg&&s.sdChg.length?`<div class="sdchgbox"><span><b>Changed in Script Desk</b> · ${esc2(s.sdChg.join(', '))}</span><button class="btn sm" onclick="GroveSD.seen('${K}')">OK</button></div>`:'')
+      +`<div class="f"><label>Heading tags</label><div class="hdchips">${mods.map((m,i)=>`<span class="chip">${esc2(ML(m))}<button aria-label="Remove ${esc2(ML(m))}" onclick="GroveSD.modRm('${K}',${i})">✕</button></span>`).join('')}<input class="hdadd" list="hdModL" placeholder="+ Flashback, Montage…" aria-label="Add a heading tag" oninput="if(!event.inputType||event.inputType==='insertReplacementText')GroveSD.modPick('${K}',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();GroveSD.modAdd('${K}',this.value)}"><datalist id="hdModL">${left.map(m=>`<option value="${esc2(ML(m))}">`).join('')}</datalist></div></div>`;
+    const g3=pp.querySelector('.sec .g3');if(g3){box.className='hdsec';box.style.marginTop='10px';g3.closest('.sec').appendChild(box)}else hd.after(box);
+    if(s.ask){const dn=[...pp.querySelectorAll('select')].find(x=>/'dn'/.test(x.getAttribute('onchange')||''));if(dn)dn.classList.add('hdask')}}}
+  function modAdd(sc,v){const m=String(v||'').replace(/\s+/g,' ').trim().toUpperCase();const s=S[sc];if(!m||!s)return;const L=(s.mods||[]).slice();if(!L.includes(m))L.push(m);modsSet(sc,L)}
+  // a tag is added on Return, or when a suggestion is picked from the list (never from half-typed text left behind)
+  function modPick(sc,el){const v=String(el.value||'').trim().toUpperCase();if(v&&(window.GroveSlug?GroveSlug.MODS:[]).includes(v))modAdd(sc,v)}
+  function modRm(sc,i){const s=S[sc];if(!s)return;modsSet(sc,(s.mods||[]).filter((x,j)=>j!==i))}
+  function seen(sc){const s=S[sc];if(!s)return;delete s.sdChg;render();saveSoon()}
+  {const st=document.createElement('style');st.textContent=`.hdtag{display:inline-block;border:1px solid #111;color:#111;background:rgba(255,255,255,.65);font-size:9.5px;font-weight:700;padding:0 4px;border-radius:3px;margin-right:5px;vertical-align:1px}
+    .sdchg{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bd5103;margin-right:5px;vertical-align:1px}.sdchgbox{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff4ec;border-left:4px solid #bd5103;padding:6px 8px;margin-bottom:8px}
+    .hdchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hdchips .chip button{border:0;background:none;cursor:pointer;padding:0 0 0 4px;color:#111}.hdadd{width:170px}.hdask{outline:2px solid #bd5103;outline-offset:-1px}`;document.head.appendChild(st)}
+
+  // ---- "my default" strip colors, layouts and watermark live in the account (Dec 16; they were kept only in one browser).
+  // The account copy wins and is mirrored into this browser; a browser-only copy from before moves into the account once.
+  {let done=false;const go=async()=>{if(done||!window.GroveData||!GroveData.personal||!(CFAccount.user&&CFAccount.user()))return;done=true;
+      try{await GroveData.personal();const D=GroveData.getPersonal('_defaults');
+        for(const [k,ls] of [['sc','bb.colorsDefault'],['lay','bb.layoutsDefault'],['wm','bb.wm']]){let loc=null;try{loc=JSON.parse(localStorage.getItem(ls)||'null')}catch(e){}
+          if(D[k]!=null){try{localStorage.setItem(ls,JSON.stringify(D[k]))}catch(e){}if(k==='sc'&&D.sc&&D.sc.cell)SC_DEFAULT=JSON.parse(JSON.stringify(D.sc))}
+          else if(loc!=null)GroveData.putPersonal('_defaults',k,loc)}}catch(e){done=false}};
+    setInterval(go,3000);setTimeout(go,800)}
+  window.GroveSD={modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
 })();

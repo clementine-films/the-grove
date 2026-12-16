@@ -1,0 +1,63 @@
+/* The Grove · one reader for scene headings (Dec 16, agreed with Arsh 07:04–07:13). Script Desk carries an identical copy
+   (search "SLUG READER" there) — change both together.
+   A heading is read from its end backwards, so writers' own formats all land the same way:
+     INT. KITCHEN - NIGHT (FLASHBACK) · EXT. PARK - FLASHBACK - DAY · INT. HOUSE (1985) - DAY · INT. CAR - CONTINUOUS
+     INT. SARAH'S APARTMENT - KITCHEN - LATER THAT NIGHT · EXT. STREET - DAY/MONTAGE · INTERCUT - PHONE CONVERSATION
+   Returns {ie, set, tod, rel, mods}:
+     tod  the time of day only (a palette row: MORNING, DAY, AFTERNOON, LATE AFTERNOON, SUNSET, EVENING, NIGHT, SUNRISE,
+          DAWN, DUSK, MAGIC HOUR), '' when the heading has none
+     rel  CONTINUOUS / LATER / SAME / MOMENTS LATER … (the scene takes the time of day of the scene before)
+     mods tags on top of the time of day: FLASHBACK, INTERCUT, MONTAGE, DREAM, SERIES OF SHOTS, a year, PRESENT DAY …
+   Nothing a writer typed is thrown away: a trailing part the reader doesn't know stays in the set. */
+(function(root){
+  'use strict';
+  const TOD=[[/^(EARLY |LATE )?MORNING$|^SUNUP$/,'MORNING'],[/^(DAY|DAYTIME|NOON|MIDDAY|MID-DAY|DAYLIGHT)$/,'DAY'],[/^(EARLY )?AFTERNOON$/,'AFTERNOON'],
+    [/^LATE AFTERNOON$/,'LATE AFTERNOON'],[/^(SUNSET|SUNDOWN)$/,'SUNSET'],[/^(EARLY |LATE )?EVENING$/,'EVENING'],
+    [/^(NIGHT|NIGHTTIME|LATE NIGHT|MIDNIGHT|EARLY NIGHT|DEAD OF NIGHT)$/,'NIGHT'],[/^SUNRISE$/,'SUNRISE'],[/^(DAWN|PRE-?DAWN|DAYBREAK|FIRST LIGHT)$/,'DAWN'],
+    [/^(DUSK|TWILIGHT|BLUE HOUR|NIGHTFALL)$/,'DUSK'],[/^(MAGIC HOUR|GOLDEN HOUR)$/,'MAGIC HOUR']];
+  const REL=/^(CONT(INUOUS|INUED|\.|'D)?|SAME( TIME)?|LATER|MOMENTS? LATER|A MOMENT LATER|SECONDS LATER|MINUTES LATER|HOURS LATER|SHORTLY AFTER|IMMEDIATELY AFTER|SIMULTANEOUS)$/;
+  const MOD=[[/^(FLASH ?BACK|FLASHBACK SEQUENCE|IN FLASHBACK)$/,'FLASHBACK'],[/^(FLASH ?FORWARD)$/,'FLASH FORWARD'],[/^(END (OF )?FLASH ?BACK|BACK TO (THE )?PRESENT)$/,'END FLASHBACK'],
+    [/^(DREAM|DREAM SEQUENCE|DREAMING)$/,'DREAM'],[/^NIGHTMARE$/,'NIGHTMARE'],[/^FANTASY( SEQUENCE)?$/,'FANTASY'],[/^(MEMORY|MEMORIES|VISION|HALLUCINATION|IMAGINATION|IMAGINED)$/,x=>x],
+    [/^(MONTAGE|MONTAGE SEQUENCE|QUICK CUTS|MONTAGE BEGINS)$/,'MONTAGE'],[/^(END (OF )?MONTAGE)$/,'END MONTAGE'],[/^SERIES OF SHOTS$/,'SERIES OF SHOTS'],
+    [/^(INTERCUT|INTERCUT WITH .*|INTERCUTTING|INTERCUT( PHONE)?( CALL| CONVERSATION)?|PHONE( CALL| CONVERSATION)?|PHONE INTERCUT)$/,x=>/PHONE/.test(x)?'INTERCUT · PHONE':'INTERCUT'],
+    [/^(SPLIT ?SCREEN)$/,'SPLIT SCREEN'],[/^(PRESENT|PRESENT DAY|NOW|TODAY)$/,'PRESENT DAY'],[/^(THE )?PAST$/,'PAST'],[/^(THE )?FUTURE$/,'FUTURE'],
+    [/^((\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|TWENTY|SEVERAL|MANY|A FEW) (YEARS?|MONTHS?|WEEKS?|DAYS?|DECADES?) (EARLIER|LATER|AGO|BEFORE|AFTER))$/,x=>x],
+    [/^((19|20)\d\d|(19|20)\d0S|'\d0S)$/,x=>x],[/^(SLOW MOTION|SLO-?MO)$/,'SLOW MOTION'],[/^(ARCHIVAL|ARCHIVE FOOTAGE|FOOTAGE|HOME VIDEO|VIDEO|SECURITY (CAM|CAMERA|FOOTAGE)|ON (TV|SCREEN)|TV)$/,x=>x],
+    [/^(POV|.+'S POV)$/,x=>x],[/^(INSERT|ESTABLISHING|ESTABLISHING SHOT)$/,x=>x],[/^(SILENT|MOS|UNDERWATER|IN THE RAIN|RAIN|SNOW|STORM|MOVING|DRIVING|TRAVELING|TRAVELLING)$/,x=>x]];
+  const clean=x=>String(x||'').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim().toUpperCase().replace(/\.$/,'').trim();
+  function todOf(t){t=clean(t).replace(/^(THAT |LATER THAT |EARLIER THAT |THE NEXT |NEXT |SAME |ONE |EARLY |LATE )(?=MORNING|DAY|AFTERNOON|EVENING|NIGHT)/,m=>/EARLY |LATE /.test(m)?m:'');
+    for(const [re,v] of TOD)if(re.test(t))return v;return ''}
+  function modOf(t){t=clean(t);for(const [re,v] of MOD)if(re.test(t))return typeof v==='function'?v(t):v;return ''}
+  // one trailing piece → what it holds, or null when it's part of the set
+  function classify(seg){const out={tod:'',rel:'',mods:[]};
+    const parts=clean(seg).split(/\s*\/\s*|\s*\(\s*|\s*\)\s*|\s*,\s*|\s*\+\s*|\s+&\s+/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return null;
+    for(const p of parts){const t=todOf(p);if(t){if(!out.tod)out.tod=t;continue}if(REL.test(p)){if(!out.rel)out.rel=p.replace(/^CONT(\.|'D|INUED)?$/,'CONTINUOUS');continue}
+      const m=modOf(p);if(m){if(!out.mods.includes(m))out.mods.push(m);continue}
+      // "LATER THAT NIGHT", "NIGHT - LATER"
+      const lt=p.match(/^(LATER|MOMENTS LATER|EARLIER|THE NEXT|NEXT)\b.*?\b(MORNING|DAY|AFTERNOON|EVENING|NIGHT)$/);if(lt){out.tod=out.tod||todOf(lt[2]);continue}
+      return null}
+    return out}
+  function parseHead(x){x=String(x||'').replace(/\s+/g,' ').trim();
+    const m=x.match(/^(INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\s*\/\s*E\.?|INT\.?|EXT\.?|EST\.?)(?=[\s.\/:-]|$)\s*[-.:]?\s*(.*)$/i);
+    let ie='',rest=x;
+    if(m){ie=m[1].replace(/\s+/g,'').replace(/\.$/,'').toUpperCase();if(/^I\/E/.test(ie))ie='INT/EXT';ie=ie.replace(/\./g,'');if(ie==='EXT/INT')ie='INT/EXT';rest=m[2].trim()}
+    // split into pieces on dashes and trailing (…) groups, keeping each piece's own text
+    const segs=[];let r=rest;
+    for(let g=0;g<12&&r;g++){const pm=r.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(pm&&pm[1].trim()){segs.unshift({t:pm[2],par:1});r=pm[1].trim();continue}
+      const k=Math.max(r.lastIndexOf(' - '),r.lastIndexOf(' – '),r.lastIndexOf(' — '),r.lastIndexOf(' -- '));
+      if(k>0){segs.unshift({t:r.slice(k).replace(/^\s*(--|[-–—])\s*/,'')});r=r.slice(0,k).trim();continue}break}
+    let set=r;const res={ie,set:'',tod:'',rel:'',mods:[]};const keep=[];
+    // walk from the end: known pieces are taken, the first unknown one and everything before it is the set
+    let i=segs.length-1;for(;i>=0;i--){const c=classify(segs[i].t);if(!c)break;if(c.tod&&!res.tod)res.tod=c.tod;if(c.rel&&!res.rel)res.rel=c.rel;for(const md of c.mods)if(!res.mods.includes(md))res.mods.unshift(md)}
+    for(let j=0;j<=i;j++)keep.push(segs[j].par?'('+segs[j].t+')':segs[j].t);
+    // no INT/EXT and the first piece is itself a known one ("FLASHBACK", "MONTAGE - VARIOUS", "INTERCUT - PHONE")
+    if(!ie){const c=classify(set);if(c){if(c.tod&&!res.tod)res.tod=c.tod;if(c.rel&&!res.rel)res.rel=c.rel;res.mods=c.mods.concat(res.mods.filter(z=>!c.mods.includes(z)));set=''}}
+    set=[set].concat(keep).filter(Boolean).join(' - ').replace(/ - \(/g,' (').trim();
+    if(res.mods.includes('INTERCUT · PHONE'))res.mods=res.mods.filter(z=>z!=='INTERCUT');
+    res.set=set.replace(/\s+-\s*$/,'').trim();return res}
+  // display: "Flashback", "Intercut · Phone", "Series of Shots"
+  const SMALL=new Set(['a','an','the','of','by','to','and','or','in','on']);
+  const modLabel=m=>String(m).toLowerCase().split(' ').map((w,i)=>i&&SMALL.has(w)?w:w.replace(/^[a-z]/,c=>c.toUpperCase()).replace(/'S\b/,"'s")).join(' ');
+  root.GroveSlug={parseHead,modLabel,todOf,TODS:['MORNING','DAY','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','EVENING','DUSK','MAGIC HOUR','NIGHT'],
+    MODS:['FLASHBACK','FLASH FORWARD','DREAM','NIGHTMARE','FANTASY','MEMORY','MONTAGE','SERIES OF SHOTS','INTERCUT','INTERCUT · PHONE','SPLIT SCREEN','PRESENT DAY','SLOW MOTION','POV','INSERT']};
+})(typeof window!=='undefined'?window:globalThis);

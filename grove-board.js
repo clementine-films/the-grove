@@ -151,7 +151,7 @@
     follow();sdTakeOn(h)}
 
   // ---- the Board program's save and open, now on shared records
-  saveNow=function(){if(!PROD||!H)return;push();remember()};
+  saveNow=function(){if(!PROD||!H)return;push();remember();try{GroveSD.out()}catch(e){}};
   saveSoon=function(){if(!PROD||!H)return;clearTimeout(saveT);saveT=setTimeout(saveNow,500)};
   pushAcct=async function(){};
   openById=function(id){if(window.GroveShell)GroveShell.open(id)};
