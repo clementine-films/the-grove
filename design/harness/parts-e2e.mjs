@@ -323,8 +323,8 @@ ok('Script Desk: the certificate added in The Grove is here as Applied (Requeste
 ok('Script Desk: the apartment\'s location agreement is Approved (signed in The Grove)',await until(()=>A.evaluate(async()=>{await linkPull(S.id);return (S.permits[locKeyOf(SC.find(x=>x.num==='3'))]||[]).some(p=>p.type==='agreement'&&p.status==='Approved')}),30000));
 ok('Script Desk: the suggestion turned down there is turned down here',await A.evaluate(()=>Object.values(S.permitNo||{}).flat().length>=1));
 // Script Desk's own Permits, sorted the way The Grove does: Permits, Approvals, Insurance, Location agreement; the left-out types gone
-await A.evaluate(()=>{const k=locKeyOf(SC.find(x=>x.num==='8'));S.permits[k].push({id:'pmW',type:'weapons',status:'Not started',ed:Date.now()},{id:'pmB',type:'building',status:'Not started',ed:Date.now()},{id:'pmC',type:'coi',status:'Not started',ed:Date.now()});cur=SC.findIndex(x=>x.num==='8');renderAll(true)});
-await A.waitForTimeout(600);
+await A.evaluate(()=>{const k=locKeyOf(SC.find(x=>x.num==='8'));S.permits[k].push({id:'pmW',type:'weapons',status:'Not started',ed:Date.now()},{id:'pmB',type:'building',status:'Not started',ed:Date.now()},{id:'pmC',type:'coi',status:'Not started',ed:Date.now()});renderAll(true)});
+await openSc('8');await A.waitForTimeout(600);
 ok('Script Desk scene panel: permits first, then approvals, then insurance; weapons not shown (still stored)',await A.evaluate(()=>{const n=[...document.querySelectorAll('#panel .pmRow b')].map(b=>b.textContent);const ip=n.indexOf('Police or traffic control'),ib=n.indexOf('Building management or board approval'),ic=n.indexOf('Certificate of insurance (COI)');return ip>-1&&ip<ib&&ib<ic&&!n.some(x=>/Weapons/.test(x))&&Object.values(S.permits).flat().some(p=>p.id==='pmW')}));
 ok('Script Desk scene panel: no helper sentence under Permits',await A.evaluate(()=>!/For every scene shot at this location/.test(document.querySelector('#panel').textContent)));
 await A.evaluate(()=>openPermits());await A.waitForTimeout(700);
