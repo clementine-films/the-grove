@@ -2,7 +2,26 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**FIRST: "## Dec 16 (08:50–)" below is built and live (splits, tags, audit). Next: continue fix-1 at "## Dec 16 (03:48–)" (1.1 built; next is 1.5 / 1.6).**
+**FIRST: "## Dec 16 (11:00) — NEXT SESSION, START HERE: Script Desk's permit types each go to their own home. AGREED, NOT LIVE.
+Her question (10:55): "Why do non permits show up in permits? Like COIs?" The 08:50 build brought every Script Desk "Permits" type into Clearances ›
+Permits. That breaks the homes already agreed (Dec 15 1.8: COIs = Clearances › Insurance; Dec 6: location agreements live on each locked location).
+**Agreed (her "Your suggestion is correct", 11:00):**
+- Permits, kind Permit: city, state, parks, street, parking, police, fire, drone, transit, ports, other.
+- Permits, kind Approval: building, business, neighbors, school, campus.
+- Insurance › Certificate requests: coi, ai (holder = that location); their suggestions sit last on Insurance, folded, Add / No.
+- Location agreement (agreement): no row anywhere new — the location's own agreement (Releases › Locations, LOCS[n].rel) is the home; its status
+  (Sent → Applied, Signed → Approved, matched through the scenes shot there) goes back to Script Desk.
+- Left out entirely: equip (checkout), weapons, specialty (stunts / animals / minors), hazard — the Production Book's special scenes and Equipment cover them.
+- Changes made in Insurance or from Locations go back to Script Desk the same way permit changes do (g_<id>.pm / pmAdd).
+**Started on branch `permit-homes-wip` (NOT on main, NOT tested):** grove-clear.js `PMHOME` / `home()`, `permits()` + `sdNeeds(h0)` filtered by home,
+`certs()` (virtual cli~sd<id> rows, ISD/SDI status maps), `coiSet` / `get` on Script Desk items, Insurance "Suggested" group, `sdOut` for certificates and
+location agreements; design/harness/parts-e2e.mjs has the new checks (Permits holds no COI / agreement / weapons / stunts / hazards / equipment; business →
+Approvals; Insurance suggestions folded and certificates only; Add → request with the list kept open; Requested clicked twice; a signed location
+agreement reaches Script Desk as Approved). Review it against this list, finish, then test the way she works at 1440, 1280 and phone, and push.
+Also check Script Desk's own Permits section and permits PDF: they still show COIs and agreements under "Permits" — ask her whether Script Desk keeps
+them there (it's the script-side requirements list) or sorts them the same way, before changing Script Desk.
+
+## Dec 16 (08:50–)" below is built and live (splits, tags, audit). Next: continue fix-1 at "## Dec 16 (03:48–)" (1.1 built; next is 1.5 / 1.6).**
 
 ## Dec 16 (08:50–) — splits, what the tags do, two-way audit: BUILT AND LIVE (board-v1797431000 + scriptdesk-v31 + shotplot-v16).
 **1. One split convention (both tools + Shot Plot).** Splits never create letters. Script Desk `computeScenes`: every piece of a scene (Split into parts
