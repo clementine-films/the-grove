@@ -2,7 +2,37 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**FIRST: read "## Dec 16 (07:04–) — Script Desk ↔ Grove headings and sync" just below. It comes BEFORE the rest of fix-1 (her call, 07:04).** Then "## Dec 16 (03:48–)" (1.1 built; next is 1.5 / 1.6).
+**FIRST: read "## Dec 16 (08:28–08:42) — NEXT SESSION, START HERE" just below, then "## Dec 16 (07:04–)" under it. It comes BEFORE the rest of fix-1 (her call, 07:04).** Then "## Dec 16 (03:48–)" (1.1 built; next is 1.5 / 1.6).
+
+## Dec 16 (08:28–08:42) — NEXT SESSION, START HERE: splits, intercut / montage / split screen, and a two-way data audit. AGREED, NOT BUILT.
+Build all of this (Script Desk + The Grove), test it the way she works (rule in Working rules; design/harness/hd-e2e.mjs is the base), push, screenshots.
+**1. One split convention in both tools: splits we make NEVER create letters (Arsh, 08:37: don't violate the shot convention 14A, 14B).**
+- Every split of a scene, for any reason, is a part of that scene: 14 pt 1, 14 pt 2, 14 pt 3, in story order. A part may have its own heading,
+  time of day, set and strip, or keep the scene's heading (a long scene in chunks, 08:36).
+- Shot letters belong to the SCENE, not the part: 14A, 14B, 14C run across all its parts in story order. The slate never changes because of a split.
+- Letters only come from the script: a scene a writer added in a revision (14A between 14 and 15) keeps its printed number; its shots are 14AA, 14AB.
+- Change what's live: Script Desk "Make its own scene" (built today: 2A / 2B) and "Split into parts here" (4A / 4B) both become pt 1, pt 2, pt 3. The
+  Grove's Board pt strips (shots spread across days) continue from Script Desk's parts (pt 3 …). Existing split data moves to the new numbering.
+**2. What the tags DO (today they are only labels). Script Desk suggests; she confirms or says no (same as tagging).**
+- **Intercut (incl. phone):** a part per set — own strip, shooting location, and the cast physically in that set. Script Desk finds the other set from
+  "INTERCUT WITH…" or the headings around it, and asks if it can't. A phone call with one side only V.O. stays one strip (V.O. actor still listed).
+  Eighths (her answer, 08:33–08:34): for TIMING each side carries the whole scene's eighths (the full conversation is played at each location);
+  for PAGE TOTALS (day totals, script total) the scene counts once. Split automatically, no typing needed.
+- **Montage / Series of Shots:** ALWAYS offer to break it into one part per beat (the "--" lines), with the ability to say no; she can merge beats
+  that share a place. Each part: its own strip, time of day, eighths; tied together by the Montage tag.
+- **Split Screen:** one part per side, shot separately; flagged as a VFX / composite shot for Post.
+- **Flashback, Dream, Fantasy, a year / time jump, Present Day:** no split. Script Desk suggests a separate Script Day (e.g. "Flashback 1") so
+  wardrobe / hair / makeup track that look apart.
+- **Slow Motion, Underwater, Moving / Driving, Rain, Snow:** no split. They feed the scene estimate and needs (high-speed camera, vehicle rig, rain
+  towers…) and are offered as Special Scene flags, reaching Production & Set Needs and the Sequencer.
+**3. Two-way data audit (her ask, 08:42): check that the two sites pick up everything from each other — e.g. Script Desk's Location Needs and
+  its PERMIT requirements.** Found while writing this: Script Desk keeps permits per scene (permitsOf / permitNo, a Permits section on the Scene
+  tab, a permits PDF) but `linkData()` does NOT send them — The Grove never sees them. List every kind of data each tool holds that the other
+  should read (both directions), check each one end to end through the real link on one test account (like needs-e2e.mjs / hd-e2e.mjs), fix
+  every gap, and report the list to her with what was fixed. Known crossings to re-check: headings / mods / Script Day / minors (today's build),
+  Location Needs (both ways), special scenes and safety flags (both ways, grove-special.js), clearances (cl), Day Players, cast / elements and
+  re-categorizing, scene cuts, shots for the Sequencer, permits (missing), strip palette (g_<id>.sc).
+Her rules for this work: no clutter text at all; nothing dysfunctional or hard to use; each thing has one home.
 
 ## Dec 16 (07:04–) — Script Desk ↔ Grove headings and sync. AGREED with Arsh (07:04–07:13), being built.
 What she found putting a real script through Script Desk then The Grove (a test, nothing to restore — "do the actual build"):
