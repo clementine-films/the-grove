@@ -168,12 +168,12 @@
       {id:'hd',h:'Header',rows:[f('dn','Director’s name & email','txt',()=>D?[nm(D),ct(D).email].filter(Boolean).join(' · '):undefined,'People'),f('pa','Project title / Production Advisor','txt',()=>[title(),PAn()].filter(Boolean).join(' · ')||undefined,'Settings')]},
       {id:'s1',h:'Step 1 · Simulated Weapons Policy Reviewed',rows:[f('w1','Your name','txt',()=>nm(D),'People')]},
       {id:'s2',h:'Step 2 · Your Request',rows:[f('w2','Nature of the request','ticks',null,'',{opts:['Simulated Firearm','Other Simulated Weapon','Police Uniform','Military Uniform','Other']}),f('w2o','Other','txt',null,'')]},
-      {id:'b1',h:'1 · What?',rows:[f('a1','Scene description','area',()=>scs.length?scs.map(sc=>{const s=S[sc];return lines([`Sc ${sc} · ${s.ie||''}. ${s.set||''} — ${s.dn||''}`,s.syn||''])}).join('\n\n'):undefined,'Script'),f('a1l','Link to the script','txt',null,'')]},
-      {id:'b2',h:'2 · When & Where?',rows:[f('a2a','#2A · Prop weapon checkout & return date','txt',dts,'Production & Set Needs'),
+      {id:'b1',ib:0,h:'1 · What?',rows:[f('a1','Scene description','area',()=>scs.length?scs.map(sc=>{const s=S[sc];return lines([`Sc ${sc} · ${s.ie||''}. ${s.set||''} — ${s.dn||''}`,s.syn||''])}).join('\n\n'):undefined,'Script'),f('a1l','Link to the script','txt',null,'')]},
+      {id:'b2',ib:1,h:'2 · When & Where?',rows:[f('a2a','#2A · Prop weapon checkout & return date','txt',dts,'Production & Set Needs'),
         f('a2b','#2B · Scheduled filming date(s)','txt',()=>{const d=[...new Set(scs.map(dayOf).filter(Boolean))].map(k=>isoD(k)).filter(Boolean).sort();return d.length?d.map(long).join(', '):undefined},'Schedule'),
         f('a2c','#2C · Address(es)','area',()=>{const a=[...new Set(scs.map(sc=>S[sc].loc).filter(Boolean))].map(n=>`${n}: ${L(n).address||'address to come'} · ${/^Public/.test(permOf(n))?'public':'private'}`);return a.length?a.join('\n'):undefined},'Locations')]},
-      {id:'b3',h:'3 · Who?',rows:[f('a3','Response','area',null,'')]},
-      {id:'b4',h:'4 · How?',rows:[f('a4','Response','area',null,''),f('arm','On-set armorer','txt',arm,'Schedule'),f('cst','Cast member(s)','txt',cast,'People')]},
+      {id:'b3',ib:2,h:'3 · Who?',rows:[f('a3','Response','area',null,'')]},
+      {id:'b4',ib:3,h:'4 · How?',rows:[f('a4','Response','area',null,''),f('arm','On-set armorer','txt',arm,'Schedule'),f('cst','Cast member(s)','txt',cast,'People')]},
       {id:'b5',h:'5 · Transportation, Storage & Rentals',rows:[f('r5a','#5A · Name of rental house','txt',()=>[...new Set(N.filter(n=>n.src==='rent'&&n.from).map(n=>String(n.from).trim()))].join(', ')||undefined,'Production & Set Needs'),f('r5b','#5B · Transport plan','area',null,''),f('r5c','#5C · Storage location / address','area',null,'')]},
       {id:'b6',h:'6 · Supporting Documents',rows:[f('a5','Link to the Google Drive folder','txt',null,'')]}]}}
   async function weapDocx(k){const F=def(k);const v=vOf(k,F);const bl=await blank('ssf_weapons');const T=id=>sv(v(id));
@@ -342,7 +342,8 @@
         const body=`<div class="nf-box"><div>${inputH(cur,fl,x,ed)}${fl.sub?`<div style="font:700 12px Lato,sans-serif;margin-top:5px">${e(fl.sub)}</div>`:''}<div style="margin-top:6px">${tagH(x,fl)}${x.k==='e'&&has(x.pre)&&ed&&!x.chg?`<button class="nf-lk" onclick="GroveNYUF.back('${e(cur)}','${fl.id}')">Undo My Edit</button>`:''}</div>${x.chg?`<div class="nf-chg" style="margin-top:6px">Changed in ${e(fl.src)}.<button class="ssp-b" onclick="GroveNYUF.useNew('${e(cur)}','${fl.id}')">Use new</button><button class="ssp-b" onclick="GroveNYUF.keep('${e(cur)}','${fl.id}')">Keep mine</button></div>`:''}</div>
           ${inc?`<div class="nf-inc"><b>NYU: Include</b>${inc[1].map(t=>{const au=AUTO.has(t)&&s.box<3&&has(x.v);return `<label class="${au?'auto':''}"><input type="checkbox" ${au||io[t]?'checked':''} ${au||!ed?'disabled':''} onchange="GroveNYUF.inc(${q(t)},this.checked)"> ${e(t)}${au?' · The Grove':''}</label>`}).join('')}</div>`:'<div></div>'}</div>`;
         h+=SP()._grp('nf:'+s.id,tc(s.h),cnt,body+s.rows.slice(1).map(fl2=>rowH(cur,fl2,o,ed)).join(''),true);continue}
-      h+=SP()._grp('nf:'+s.id,tc(s.h),cnt,s.rows.map(fl=>rowH(cur,fl,o,ed)).join(''),s.id!=='sig'||true)}
+      {const inc=s.ib!=null?(INC[F.cat]||[])[s.ib]:null;const io=o.inc||{};const ih=inc?`<div class="nf-inc" style="margin:4px 16px 12px"><b>NYU: Include</b>${inc[1].map(t=>`<label><input type="checkbox" ${io[t]?'checked':''} ${ed?'':'disabled'} onchange="GroveNYUF.inc(${q(t)},this.checked)"> ${e(t)}</label>`).join('')}</div>`:'';
+      h+=SP()._grp('nf:'+s.id,tc(s.h),cnt,s.rows.map(fl=>rowH(cur,fl,o,ed)).join('')+ih,s.id!=='sig'||true)}}
     if(F.kind==='ssf'){const ad=ADDENDUM[F.cat]||[];
       if(ad.length)h+=SP()._grp('nf:add','Addendum for the Underwriter',String((o.add||[]).length),`<div style="padding:8px 16px 14px"><div style="display:flex;flex-wrap:wrap;gap:6px 18px">${ad.map(t=>`<label style="display:flex;gap:6px;font-weight:700;font-size:12.5px"><input type="checkbox" ${(o.add||[]).includes(t)?'checked':''} ${ed?'':'disabled'} onchange="GroveNYUF.addm(${q(t)},this.checked)"> ${e(t)}</label>`).join('')}</div></div>`,true)}
     return h+'</div></div>'}

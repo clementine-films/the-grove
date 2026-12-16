@@ -9,8 +9,15 @@ export default async (page,ok,shot,errs)=>{
   const F={sp_word:['/home/claude/nyu/sp.docx','REQUIRED_Grad_FilmSafety_Plan_revAug2026.docx'],cr_word:['/home/claude/nyu/cr.docx','_Location_1_Condition_Report.docx'],spa_pdf:['/home/claude/nyu/spa.pdf','_REQUIRED_Grad_Film_Student_Project_Agreement_revAug2026.pdf'],la_word:['/home/claude/nyu/la.docx','NYU_Location_Agreement_2.docx']};
   // before uploads: rows point to Schools
   await book();
-  ok('no blank: row offers the Schools upload',await ev(()=>/Upload NYU’s Safety Plan in Schools/.test(document.body.textContent)));
-  // ---------- 1 · Schools: the four new slots
+  ok('no blank: the Book’s rows offer Upload',await ev(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Upload')));
+  // ---------- 1 · Schools: the four new slots. Her NYU files are never committed; when this session doesn't have them, only the file-free checks run.
+  if(!Object.values(F).every(([p])=>fs.existsSync(p))){console.log('NYU files not in this session: file-free checks only');
+    for(const v of ['Orchard Hours (thesis cut)','Orchard Hours (final cut)']){await ev(v=>GroveNYUF.set('spa','tt',v),v);await w(700)}
+    ok('a typed Agreement fact sticks (second edit)',await ev(()=>(GroveBoard.handle().get('nyf~spa')||{d:{a:{}}}).d.a.tt==='Orchard Hours (final cut)'));
+    await ev(()=>GroveShell.tool('sched','Schedule'));await w(1500);await book();await reload();await book();
+    ok('it survives leaving, returning and a refresh',await ev(()=>(GroveBoard.handle().get('nyf~spa')||{d:{a:{}}}).d.a.tt==='Orchard Hours (final cut)'));
+    for(const n of [1,2]){await ev(()=>GroveNYUF.open('spa'));await w(800);ok('the Agreement opens its Fill screen ('+n+')',await ev(()=>GroveNYUF.cur()==='spa'));await ev(()=>GroveNYUF.close());await w(500)}
+    return}
   const toSchools=async()=>{await ev(()=>GroveShell.home());await w(1500);await ev(()=>{GroveHome.tab('rules');GroveHome.ruSeg('Schools')});await w(2500)};
   for(const [k,[p,n]] of Object.entries(F)){const fc=page.waitForEvent('filechooser');await ev(k=>GroveNYUF.upBlank(k),k);const ch=await fc;await ch.setFiles({name:n,mimeType:/pdf$/.test(p)?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:fs.readFileSync(p)});await w(3500)}
   {const fc=page.waitForEvent('filechooser');await ev(()=>GroveNYUF.upBlank('cr_word'));const ch=await fc;await ch.setFiles({name:F.cr_word[1],mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:fs.readFileSync(F.cr_word[0])});await w(3500)}

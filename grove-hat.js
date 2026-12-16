@@ -2025,7 +2025,6 @@
     pback(){const u=sq();const s=scrKey();if(u.p[s]){u.p[s].pop();if(!u.p[s].length)u.p[s]=null}render()},
     pt(el){sq().ptab[scrKey()]=el.dataset.k;render()},
     opt(el){const u=sq();u.sel[el.dataset.id]=el.dataset.l;pinK(el.dataset.id,'sel',el.dataset.l);u.cv[el.dataset.id]=null;render()},
-    kdc(el){const v=el.value;if(!v)return;const id=el.dataset.id,k=el.dataset.k;smut(z=>{z.kd=Object.assign({},z.kd);z.kd[id]=Object.assign({},z.kd[id],{[k]:v})});SQC=null},
     mlk(el){const id=el.dataset.id,k=el.dataset.k,j=+el.dataset.j;smut(z=>{z.ml=Object.assign({},z.ml);const M=z.ml[id]=Object.assign({},z.ml[id]);const m=M[k]=Object.assign({},M[k]);if(m[j]===1)m[j]=0;else if(m[j]===0)delete m[j];else m[j]=1})},
     cvb(el){sq().cv[el.dataset.id]=el.dataset.l;pinK(el.dataset.id,'cv',el.dataset.l);render()},
     go(el){const C=sqRun(true);const d=sqD(el.dataset.id);if(!d||d.dec)return;const cs=callState(C,d);if(cs.wait)return;const L=selOf(d),x=optOf(d,L),w=d.own,p=posOf(C,d);const ov=cs.ov;
@@ -2066,6 +2065,7 @@
       if(!cid){toast('Your answer couldn’t be sent: it needs Producer Hat set to Comment');return}
       RL.L=RL.L.concat([{id:cid,resp:r}]);['rspk','rspo','rspc','rspn'].forEach(k=>delete SQT.tx[k+':'+id]);sq().again=0;render()}};
   const SQC_={ // change events
+    kdc(el){const v=el.value;if(!v)return;const id=el.dataset.id,k=el.dataset.k;smut(z=>{z.kd=Object.assign({},z.kd);z.kd[id]=Object.assign({},z.kd[id],{[k]:v})});SQC=null},
     clset(el){const id=el.dataset.id,k=el.dataset.k;const v=el.value;const m=/^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d)$/.exec(v);smut(z=>{z.cl=Object.assign({},z.cl);z.cl[id]=Object.assign({},z.cl[id]);if(m)z.cl[id][k]={ts:isoTs(m[1],+m[2]*60+(+m[3]))};else delete z.cl[id][k]})},
     qf(el){const id=el.dataset.id;SQT.qj[id]=1;smut(z=>{z.qf[id]=Object.assign({},z.qf[id],{d:el.checked?Date.now():0})})},
     qfsel(el){if(!el.value)return;const id=el.dataset.id;const v=el.value;smut(z=>{z.qf[id]=Object.assign({},z.qf[id],{o:v})})},

@@ -3599,3 +3599,31 @@ Read from the code (`grove-hat.js` THE OPTION ENGINE + `engDecision`), each a re
 - Outstanding A (1)–(18), B close times + vendor "Lead time (days)", C recipes (permit + another location + Limited Size & Scope + withdraw; agreement-term per-rule recipes with real titles; travel; returns; school deadline; milestone; backup / cards; shift several scenes; Drop / Shave shots; Stuck change the scene), D uncommitted-money bar, E Open-Meteo weather into Call Sheets, F (Secured at, Clearances phone nav, Timeline review item soft, retire sp / spblank / ssfn, rewrite nyufill / ssf15), G (pick-sheet switch, update the Check-In Claude Doc + add Claude's options, wrap question).
 - A test for the dotted kind tag with a real typed Check-In option.
 **To start part 2:** "Read HANDOFF.md in clementine-films/the-grove: Working rules, the Dec 15 walkthrough section, and this part 1 section. Build part 2."
+
+## Dec 15 (evening) — BUILD, PART 2: BUILT and LIVE (board-v1796848400)
+Everything under "PART 2 — STILL TO BUILD" above is built. Nothing was dropped. Tested only in the cloud harness, with every control clicked twice, a leave and return, and a refresh.
+
+**Built (where):**
+- Group 3 (9) Scenarios (`grove-scn.js`): Meals rows (catering Need headcount and estimate) and Drive Back rows (Travel leg minutes) are dashed fields that write their one home on Apply and undo cleanly. Rideshare cost and notice hours are dotted proposals with ✓ to confirm, and they are never dropped. (11): a scene change with an empty value is offered in + Add a move with "· fill in"; its blanks open inline in the stack, and the scene changes only on Apply.
+- A1 "Did this land?" on the DPR (`grove-dpr.js`) plus Evidence on Screen and On Screen in the Brief. A2 weight overrides that something relies on wait for the director, and are logged "Agreed with … entered by … after talking". A3 Revised · rescore when a scene's text changes (Keep). A4 scoring catch. A5 "N open items ›" on Brief elements. A6–7 triggers (apart, school days). A9 quick fixes promoted to Trade-offs when under 24 hr are left or a tick hasn't cleared the catch after 15 min; Book items running late are grouped into one. A10 shoot-day items first. A11 grouping (one of a kind, permits on the same unlocked place, a Stuck place takes its permits). A12 Cutoff row on wait options. A13 "Ask me above". A14 new-since-last-visit count on The Squeeze nav. A15 Room Found. A16 risk Likely → Allow line, Possible → held contingency draw (`rkSync`). A17 a tag that lifts the NYU level warns first. A18 hidden plan blocks.
+- B Options Close (proposed close times with source, ✓ / set / ↺) and vendor "Lead time (days)" in Home › vendors. C recipes: permit (Withdraw, Choose another location, File for both, Re-stage to Limited Size & Scope), agreement-term per-rule recipes with real titles, travel, returns, school deadline, milestone, backup / cards, shift several scenes, Drop / Shave shots, company move, Stuck "Build a Change ›". D Uncommitted Money bar (tiles, Money tab, Tonight's Calls, Scenarios). E `grove-weather.js` puts the Open-Meteo forecast into Call Sheets (Feels Like, NWS rain wording, summary label, AccuWeather link, credit, no re-send flag from the forecast alone after Send); the Weather tile reads the sheet's weather and the scout's Rain plan. F Secured at (Travel → NYU Safety Plan), Clearances phone tab row, the initial Book review is her own soft Timeline milestone, sp / spblank / ssfn retired, nyufill / ssf15 rewritten. G pick-sheet switch on the Book, the Check-In Claude Doc updated, the wrap question added.
+- `data/permit-rules.js`: MOME "When a Permit is Required" (nyc.gov, read Dec 15 2026), shown in Rules & Requirements › Permits with a Verify tick. Re-stage to LSS stays a proposal until she ticks Verify.
+
+**Fixes found while testing:** the dotted kind tag pick on typed Check-In options didn't save (its handler sat in the click table) and now saves. The Weapons Special Scene Form had lost its four NYU Include lists in the Dec 14 rebuild; they're back (sections 1–4).
+
+**Claude Doc "The Squeeze: Check-In questions for NYU grad productions":** updated to match live. It now has the two new gear rows (outside rental, school gear hand-off), the checkout rows removed, the Book and allotment wording, the s18 / w1 results, and the wrap question. A new section, "Trade-off and Hard Stop Options", lists my 29 option sets for her to mark up.
+
+**Tests (cloud harness):** d15b 45/0 (390 px 47/0), hat3 224/0, hat4 112/0, hat5 79/0, hat6 177/0, hat7 92/0 (390 px 87/0), hat2 210/0, hatblank 22/0, eng5 13/0, d15 10/0, money 41/0, sch 49/0, cover 37/0, clr 5/0, dpr 153/0, live 176/0, pbk 138/0 (it stops at its hand-built sp_standin.docx, which isn't in this session), pbkblank 17/0, ssf15 94/0 (390 px 94/0), nyufill 5/0 (file-free checks only, because her NYU files aren't in this session; the full run needs them in /home/claude/nyu).
+
+**My calls she hasn't seen (to confirm):**
+- Notice hours are proposed from the median lead time of past call-sheet sends; with no sends yet, 24 hr (my assumption).
+- Rideshare is proposed only for people who already ride one in the Travel plan.
+- Gust threshold in the weather wording: 25 mph (my assumption).
+- A generator over 7,000 W uses the Lighting plan's draw.
+- Promotion thresholds: under 24 hr left, or 15 min after a tick that didn't clear the catch.
+- Book items running late are grouped into one Trade-off.
+- The LSS condition set and the name "Limited Size & Scope" come from the MOME page.
+- Lessons from the wrap question go only into new scout reports.
+- The weather summary is a single-line field and can cut off on long forecasts.
+
+**Next:** her option engine feedback (fresh chat), then the whole-site audit.

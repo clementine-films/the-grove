@@ -7,7 +7,7 @@
 import {fixture} from './fx4.mjs';
 export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,x)=>page.evaluate(f,x);const has=s=>page.locator(s).count().then(n=>n>0);const phone=page.viewportSize().width<=700;
-  const click=async(sel,n)=>{const l=page.locator(sel).nth(n||0);await l.scrollIntoViewIfNeeded({timeout:5000});await l.click({timeout:5000});await w(600)};
+  const click=async(sel,n)=>{for(let i=0;i<4;i++){try{const l=page.locator(sel).nth(n||0);await l.scrollIntoViewIfNeeded({timeout:5000});await l.click({timeout:5000});await w(600);return}catch(x){if(!/not attached|detached|not stable/.test(String(x))||i===3)throw x;await w(500)}}};
   const reload=async()=>{await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle(),null,{timeout:40000});await w(4500);await page.addScriptTag({path:'jbfix.js'})};
   // a forecast from Open-Meteo, faked: rain likely after 2 PM on every day, gusts to 30 mph
   await page.route(/open-meteo\.com\/v1\/forecast/,r=>{const days=[...Array(16)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')});
@@ -119,6 +119,6 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>{GroveShell.tool('hat','The Squeeze')});await w(1500);await ev(()=>{const b=document.querySelector('div.zdc[data-id="cxk"]');if(b)b.click()});await w(1500);
   if(await has('.zkg[data-id="cxk"]')){await ev(()=>{const s=[...document.querySelectorAll('.zkg[data-id="cxk"]')].find(z=>/rent-a-crane/.test(z.dataset.k))||document.querySelector('.zkg[data-id="cxk"]');s.value='struct';s.dispatchEvent(new Event('change',{bubbles:true}))});await w(1200);const k2=await ev(()=>GroveHat._x.sqRun(true).D.find(z=>z.id==='cxk').opts.find(x=>x.t==='Rent a crane'));ok('kind tag: picking confirms it',k2&&k2.kind==='struct'&&!k2.kg)}else ok('kind tag: the dotted select shows',false);
   // refresh keeps it
-  await reload();const k3=await ev(()=>{const d=GroveHat._x.sqRun(true).D.find(z=>z.id==='cxk');return d&&d.opts.find(x=>x.t==='Rent a crane')});ok('refresh: kind kept',k3&&k3.kind==='struct');
+  await w(3500);await reload();const k3=await ev(()=>{const d=GroveHat._x.sqRun(true).D.find(z=>z.id==='cxk');return d&&d.opts.find(x=>x.t==='Rent a crane')});ok('refresh: kind kept',k3&&k3.kind==='struct');
   ok('no page errors',!errs.length);
 };
