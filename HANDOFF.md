@@ -146,6 +146,21 @@ K85–K105 rec keys; plus everything in part 1's "Still to build" except 1.14 an
 - Once an incoming change is accepted, denied or otherwise decided, don't keep marking it (no outlines, tags or highlights left behind).
 - Mac key conventions (no Home/End). No gray text. American spelling ("colors").
 - **No cream on main headers (her rule, Dec 8, 5:56 PM):** never fill a main header (page / document title bars, table header rows, section bars, on screen or in print) with cream or peach (`#f8e7da`, `#f3e7d2`, `#faf3e6`). Headers take the theme color (default `#bd5103`, white text) or black. Second time she has flagged it (see Dec 6, 04:28 "Theme color").
+- **TEST THE WAY ARSH WORKS — EVERY SESSION, EVERY BUILD (her rule, Dec 16, 02:11: "Every session has to test the way I work").** A build is not done, and
+  nothing goes live, until it passes this. A test that only drives the code from convenient states does not count. Her Dec 15 audit found many bugs and
+  builds that weren't what was agreed. For every screen touched:
+  1. **Check it against the agreement first:** reread the mock and the chats where it was agreed (not only this file's summary) and list each agreed item;
+     the test checks every item is there and behaves as agreed. Anything missing = not done.
+  2. **Start from where she starts:** a real-size Mac laptop window (1440 x 900 and 1280 x 800) plus a phone; open the tool from its menu, click into things
+     with the mouse, then use the keyboard from there. Never put the cursor somewhere by script that she couldn't reach the same way.
+  3. **Every kind of data:** the sample AND a brand-new blank production (no People, no schedule); labor and non-labor accounts (e.g. 2506 Purchases),
+     empty and full lists, long names, a line in every state.
+  4. **Every part of every panel and pop:** open every section, group and tab (Money, Tags, More; Schedule, Cast, Crew; Globals | Fringes); reach each one by
+     keyboard AND mouse; scroll each with it full.
+  5. **Every key in every place it's listed:** Tab, ⇧Tab, ↑ ↓ ← →, Space, Return, Esc, [ ], ⌘ keys, from each kind of control (text box, checkbox, select,
+     button, section header). The cursor must survive every redraw.
+  6. **Twice, leave and come back, refresh** (her Dec 8 rule below), then screenshots at her sizes, looked at before sending.
+  7. **Report honestly:** say what was tested and how; never say "tested" for a path that wasn't walked. If something can't be reproduced, say so and ask.
 - **Test every control twice (her rule, Dec 8, 9:54 PM):** for EVERY button, tab and control built or touched: click it, click it AGAIN, leave the tab / tool and come back, then use it again. Also refresh the page on it. Controls that only work on the first click are her most repeated complaint. A save coming back from the server can redraw a page mid-drag: drags listen on the document, not the element.
 - **Titles in Title Case (her rule, Dec 14, 6:55 AM):** always capitalize the first letter of each word in a title (e.g. printed report headings: "Orchard Hours · The Squeeze", "Detail · Open Decisions"). Applies on screen too ("yes, discerningly", 7:12 AM): page titles, section and group headings, panel/box titles, side-nav and report names ("Decision Log", "Next 48 Hours", "Plan B Gaps", "Check-In"). NOT: sentences or decision calls ("Day 2 is 13 hr 10 min…"), option text, buttons ("+ Add a decision"), field labels, tags, or the all-caps field headings. Small words (a, an, the, of, by, to, and, or, in, on) stay lowercase unless first.
 - **Never leave an agreed item out of a build (her rule, Dec 14, 3:08 PM: "Don't leave things out of my build"):** a missing field or a missing preset is never a reason to drop or defer something. Before saying something can't be built, read how it was agreed: the MOCK (the mock is the spec) and the chat where it was worked out, not only this file's summary lines. Not preset = build it from the same building blocks ("Your own change"); a fact with no field = The Grove proposes it from facts it holds and a person confirms; an effect that fits no drawing = a plain before → after tile. This overrules `design/producer-hat/part2/SPEC.md` section 6 ("leave that catch out").
