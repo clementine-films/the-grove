@@ -2,6 +2,10 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
+**NEXT SESSION, START HERE (Arsh, Dec 16 17:10): continue the fix-1 edits at "## Dec 16 (03:48–)" — 1.1 is built; next 1.5 (P10) and 1.6 (P11),
+then the rest of that section's "Still to build" in order. Spec: the Master Findings doc's P-rows. The 15:30 work below is DONE and LIVE; nothing from it is
+waiting. Held, not agreed: the Schedule side menu folding away on a phone (she said "not yet").
+
 **FIRST (Dec 16, 15:30): Dec 16 work is DONE and LIVE (Grove board-v1797452000, Script Desk scriptdesk-v32).
 - Permit homes (part 1): see the 12:30 notes in git history; Script Desk's Permits now sorted the same way (Arsh: "Sort them the way the grove now does.
   Don't add extra noise"): PM_GROUPS = Permits / Approvals / Insurance / Location agreement; pmShown(k) hides equip / weapons / specialty / hazard (still
