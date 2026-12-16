@@ -258,7 +258,21 @@ await G.locator('.clp .hd button[aria-label="Close"]').click();await G.waitForTi
 const nAdd=await G.locator('.cl-sr').first().textContent();await G.locator('.cl-sr button',{hasText:'Add'}).first().click();await G.waitForTimeout(500);
 await G.locator('.cl-sr button',{hasText:'No'}).first().click();await G.waitForTimeout(500);
 ok('Grove: a suggestion added becomes a permit; one turned down leaves the list',await G.evaluate(()=>GroveClear.permits().some(p=>p.sdNeed)));
-// clearance from Script Desk: add it here, mark Cleared
+
+ok('Grove Permits: only permits and approvals (no COI, additional insured, location agreement, weapons, stunts/animals/minors, hazards, equipment)',await G.evaluate(()=>{const t=document.querySelector('.cl').textContent;return !/Certificate of insurance|Additional insured|Location agreement|Weapons or prop|Stunts, animals|Hazardous effects|Equipment checkout/.test(t)}));
+ok('Grove Permits: a business permission sits under Approvals',await G.evaluate(()=>GroveClear.permits().every(p=>!/permission|approval|sign-offs|booking/i.test(p.n)||p.kind==='Approval')));
+await G.evaluate(()=>GroveShell.tool('clear','Insurance'));await G.waitForTimeout(1200);
+ok('Grove Insurance: COIs from Script Desk are suggested here, folded, last',await G.evaluate(()=>{const g=[...document.querySelectorAll('details.cl-g')];const L=g[g.length-1];return L&&/Suggested/.test(L.querySelector('summary').textContent)&&!L.open}));
+await G.locator('summary',{hasText:'Suggested'}).click();await G.waitForTimeout(400);
+ok('Grove Insurance: the suggestions are certificates only',await G.evaluate(()=>[...document.querySelectorAll('.cl-sr b')].every(b=>/Certificate of insurance|Additional insured/.test(b.textContent))&&document.querySelectorAll('.cl-sr').length>0));
+await G.locator('.cl-sr button',{hasText:'Add'}).first().click();await G.waitForTimeout(500);
+ok('Grove Insurance: Add makes a certificate request (holder = the location), list stays open',await G.evaluate(()=>GroveBoard.handle().all('cli').some(r=>r.d&&r.d.sdNeed))&&await G.locator('.cl-sr').count()>0);
+const req=G.locator('tr',{has:G.locator('input[aria-label="Vendor"]')}).first();
+await req.locator('.steps button',{hasText:'Requested'}).click();await G.waitForTimeout(400);await G.locator('tr',{has:G.locator('input[aria-label="Vendor"]')}).first().locator('.steps button',{hasText:'Requested'}).click();await G.waitForTimeout(400);
+ok('Grove Insurance: Requested, clicked twice, stays Requested',await G.evaluate(()=>GroveBoard.handle().all('cli').some(r=>r.d&&r.d.sdNeed&&+r.d.st===2)));
+// a location's agreement signed in The Grove answers Script Desk's Location agreement
+await G.evaluate(()=>{LOCS['Apartment Unit']=Object.assign(LOCS['Apartment Unit']||{},{stage:'Locked'});S['3'].loc='Apartment Unit';GrovePeople.locSet('Apartment Unit','rel','Signed',1)});await G.waitForTimeout(800);
+await G.evaluate(()=>GroveShell.tool('clear','Permits'));await G.waitForTimeout(800);// clearance from Script Desk: add it here, mark Cleared
 await G.evaluate(()=>GroveShell.tool('clear','Clearances'));await G.waitForTimeout(1200);
 ok('Grove Clearances: the Coca-Cola can from Script Desk is suggested',await G.evaluate(()=>/Coca-Cola can/.test(document.body.textContent)));
 await G.evaluate(()=>{const h=GroveBoard.handle();h.put('clc~cc1',{t:'clc',ar:'clear',w:['clear'],d:{n:'Coca-Cola can',kind:'Brands & Logos',sdk:'coca cola can',st:1,at:Date.now()}})});await G.waitForTimeout(500);
@@ -270,6 +284,8 @@ await G.evaluate(()=>{GroveShell.tool('sched');});await G.waitForTimeout(1500);a
 await A.evaluate(()=>linkPull(S.id));
 ok('Script Desk: police permit now Approved (from The Grove)',await until(()=>A.evaluate(async()=>{await linkPull(S.id);return Object.values(S.permits).flat().some(p=>p.id==='pmA'&&p.status==='Approved')}),40000));
 ok('Script Desk: the suggestion added in The Grove is a permit here too',await A.evaluate(()=>Object.values(S.permits).flat().length>=2));
+ok('Script Desk: the certificate added in The Grove is here as Applied (Requested there)',await A.evaluate(()=>Object.values(S.permits).flat().some(p=>(p.type==='coi'||p.type==='ai')&&p.status==='Applied')));
+ok('Script Desk: the apartment\'s location agreement is Approved (signed in The Grove)',await until(()=>A.evaluate(async()=>{await linkPull(S.id);return (S.permits[locKeyOf(SC.find(x=>x.num==='3'))]||[]).some(p=>p.type==='agreement'&&p.status==='Approved')}),30000));
 ok('Script Desk: the suggestion turned down there is turned down here',await A.evaluate(()=>Object.values(S.permitNo||{}).flat().length>=1));
 ok('Script Desk: the can is Cleared (from The Grove)',await A.evaluate(()=>Object.values(S.clear).flat().some(c=>c.x==='Coca-Cola can'&&c.status==='Cleared')));
 ok('Script Desk: Mike is a minor (his actor is under 18 in The Grove)',await A.evaluate(()=>!!S.minors.mike));

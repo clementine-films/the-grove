@@ -127,7 +127,7 @@
   const cfg=()=>{const h=H();const r=h&&h.get('clear');return Object.assign({ign:{},cp:{},post:{}},r&&r.d?JSON.parse(JSON.stringify(r.d)):{})};
   const putCfg=c=>{const h=H();if(h&&canEdit())h.put('clear',{t:'clear',ar:'clear',w:['clear'],d:c})};
   const all=t=>{const h=H();if(!h)return [];const out=[];for(const [id,r] of h.records)if(r&&!r.x&&r.t===t&&r.d)out.push(Object.assign({},r.d,{id}));return out.sort((a,b)=>(a.at||0)-(b.at||0))};
-  const get=id=>{const h=H();const r=h&&h.get(id);if(r&&r.d&&!r.x)return Object.assign({},r.d,{id});if(String(id).startsWith('clp~sd')&&typeof permits==='function')return permits().find(p=>p.id===id)||null;return null};
+  const get=id=>{const h=H();if(/^cl[pi]~sd/.test(String(id))){const v=(String(id)[2]==='p'?(typeof permits==='function'?permits():[]):(typeof certs==='function'?certs():[])).find(p=>p.id===id);if(v)return Object.assign({},v)}const r=h&&h.get(id);if(r&&r.d&&!r.x)return Object.assign({},r.d,{id});if(String(id).startsWith('clp~sd')&&typeof permits==='function')return permits().find(p=>p.id===id)||null;if(String(id).startsWith('cli~sd')&&typeof certs==='function')return certs().find(p=>p.id===id)||null;return null};
   function put(t,o){const h=H();if(!h||!canEdit())return;const d=Object.assign({},o);delete d.id;h.put(o.id,{t,ar:'clear',w:['clear'],d})}
   const runs=a=>{const out=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i+1?`${a[i]}–${a[j]}`:j>i?`${a[i]}, ${a[j]}`:`${a[i]}`);i=j}return out.join(', ')};
   const daysTxt=d=>d.length?`Day${d.length>1?'s':''} ${runs(d)}`:'';
@@ -568,15 +568,21 @@
   const sdo=()=>{try{const h=H();const r=h&&h.get('sdsrc');return (r&&r.d&&r.d.id!=='fd'&&r.d.o)||null}catch(x){return null}};
   const SDST={'Not started':1,'Applied':2,'Approved':3,'Denied':4,'Not needed':0};const STSD=['','Not started','Applied','Approved','Denied'];
   const noK=()=>{const r=get('clpno');return (r&&r.k)||[]};
+  /* Each Script Desk type has one home here (Dec 16, Arsh 11:00): permits and approvals → Permits; COI and additional insured →
+     Insurance › Certificate requests; location agreement → that location's agreement (Releases › Locations); equipment checkout,
+     weapons, stunts / animals / minors and hazardous effects → none (the Production Book's special scenes and Equipment cover them). */
+  const PMHOME={city:'p',state:'p',parks:'p',street:'p',parking:'p',police:'p',fire:'p',drone:'p',transit:'p',ports:'p',other:'p',
+    building:'a',business:'a',neighbors:'a',school:'a',campus:'a',coi:'i',ai:'i',agreement:'l'};
+  const home=t=>PMHOME[t]||'';
   function permits(){const R=all('clp');const out=R.filter(r=>!r.sdOf);const o=sdo();if(!o||!Array.isArray(o.permits))return out;
-    for(const g of o.permits)for(const p of g.L||[]){const need=out.find(r=>r.sdNeed===g.key+'|'+p.type);
+    for(const g of o.permits)for(const p of g.L||[]){if(!['p','a'].includes(home(p.type)))continue;const need=out.find(r=>r.sdNeed===g.key+'|'+p.type);
       if(need){need.sdId=p.id;if((p.ed||0)>(need.ged||0)){need.st=SDST[p.status]||need.st;['by','from','to','contact','note'].forEach(k=>{if(p[k])need[k]=p[k]})}continue}
       const rec=R.find(r=>r.sdOf===p.id);if(SDST[p.status]===0&&!(rec&&(rec.ged||0)>(p.ed||0)))continue;
-      const base={id:'clp~sd'+p.id,sd:p.id,n:p.name,by:p.by||'',kind:'Permit',locs:[g.loc],st:SDST[p.status]||1,from:p.from||'',to:p.to||'',contact:p.contact||'',note:p.note||'',at:0};
+      const base={id:'clp~sd'+p.id,sd:p.id,n:p.name,by:p.by||'',kind:home(p.type)==='a'?'Approval':'Permit',locs:[g.loc],st:SDST[p.status]||1,from:p.from||'',to:p.to||'',contact:p.contact||'',note:p.note||'',at:0};
       out.push(rec&&(rec.ged||0)>(p.ed||0)?Object.assign(base,rec,{id:base.id,sd:p.id}):base)}
     return out}
-  function sdNeeds(){const o=sdo();if(!o||!Array.isArray(o.permits))return [];const no=new Set(noK());const have=all('clp').filter(r=>r.sdNeed).map(r=>r.sdNeed);
-    const out=[];for(const g of o.permits)for(const n of g.need||[]){const k=g.key+'|'+n.type;if(no.has(k)||have.includes(k))continue;out.push({k,loc:g.loc,key:g.key,type:n.type,n:n.name})}return out}
+  function sdNeeds(h0){h0=h0||'pa';const o=sdo();if(!o||!Array.isArray(o.permits))return [];const no=new Set(noK());const have=all('clp').concat(all('cli')).filter(r=>r.sdNeed).map(r=>r.sdNeed);
+    const out=[];for(const g of o.permits)for(const n of g.need||[]){const k=g.key+'|'+n.type;if(!h0.includes(home(n.type))||no.has(k)||have.includes(k))continue;out.push({k,loc:g.loc,key:g.key,type:n.type,n:n.name})}return out}
   const pIn=p=>[(p.locs||[]).join(' · '),p.days?'Days '+p.days:''].filter(Boolean).join(' · ');
   const pValid=p=>p.from||p.to?[md(p.from),md(p.to)].filter(Boolean).join(' – '):'';
   let psel=null,pq='';
@@ -619,8 +625,17 @@
   const POLS=[['gl','General liability'],['eq','Equipment'],['auto','Hired / non-owned auto'],['wc','Workers’ comp']];
   const IST=['Needed','Requested','Received','Sent to vendor'];
   const insCfg=()=>{const c=cfg();return Object.assign({school:isNYU(),pol:{}},c.ins||{})};
-  const coiOpen=()=>all('cli').filter(x=>(+x.st||1)<4);
-  function insHTML(){const I=insCfg(),ed=canEdit(),dis=ed?'':'disabled';const R=all('cli');const sch=!!I.school;
+  // Script Desk's COI / additional insured items as certificate requests (holder = its location); a change here keeps cli~sd<id>
+  const ISD={'Not started':1,'Applied':2,'Approved':4,'Denied':1},SDI=['','Not started','Applied','Applied','Approved'];
+  function certs(){const R=all('cli');const out=R.filter(r=>!r.sdOf);const o=sdo();if(!o||!Array.isArray(o.permits))return out;
+    for(const g of o.permits)for(const p of g.L||[]){if(home(p.type)!=='i')continue;const need=out.find(r=>r.sdNeed===g.key+'|'+p.type);
+      if(need){need.sdId=p.id;if((p.ed||0)>(need.ged||0))need.st=ISD[p.status]||need.st;continue}
+      const rec=R.find(r=>r.sdOf===p.id);if(p.status==='Not needed'&&!(rec&&(rec.ged||0)>(p.ed||0)))continue;
+      const base={id:'cli~sd'+p.id,sd:p.id,ven:p.by||g.loc,what:p.name,ai:'',due:p.to||'',st:ISD[p.status]||1,at:0};
+      out.push(rec&&(rec.ged||0)>(p.ed||0)?Object.assign(base,rec,{id:base.id,sd:p.id}):base)}
+    return out}
+  const coiOpen=()=>certs().filter(x=>(+x.st||1)<4);
+  function insHTML(){const I=insCfg(),ed=canEdit(),dis=ed?'':'disabled';const R=certs();const sch=!!I.school;
     let h=`<div class="cl-top"><h1>Insurance</h1><div class="sp">${isNYU()||I.school?`<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${sch?'checked':''} ${dis} onchange="GroveClear.ins('school','',this.checked)"> School production${isNYU()?' · NYU':''}</label>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:''}</div></div>`;
     const card=([k,l])=>{const P=Object.assign({on:false},(I.pol||{})[k]||{});const sc=sch&&(k==='eq'?P.sc===true:P.sc!==false);const F=(lab,f,o)=>`<label style="display:flex;flex-direction:column;gap:3px"><span class="lbx">${lab}</span><input class="cl-fld" style="width:100%;min-width:0" aria-label="${lab}" ${o&&o.type?`type="${o.type}"`:''} value="${e(P[f]||'')}" ${dis} onchange="GroveClear.ins('${k}','${f}',this.value)"></label>`;
       return `<div class="cl-g" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:260px;flex:1"><div style="display:flex;align-items:center;gap:10px"><b style="font:600 19px 'EB Garamond',serif">${l}</b><label style="margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${P.on?'checked':''} ${dis} onchange="GroveClear.ins('${k}','on',this.checked)"> Carried</label></div>
@@ -633,6 +648,7 @@
     const late=x=>(+x.st||1)<4&&x.due&&x.due<today();
     h+=grp('i:coi','Certificate requests',`${coiOpen().length} open`,R.length?`<datalist id="clVen">${vens.map(v=>`<option value="${e(v)}">`).join('')}</datalist>`+tbl([170,170,190,130,0,40],['Vendor','For','Additional insured','Due','Status',''],R.map(x=>`<tr><td>${inp(x,'ven','Vendor',{list:'clVen'})}</td><td>${inp(x,'what','e.g. Camera package')}</td><td>${inp(x,'ai','Name on the certificate')}</td><td class="${late(x)?'cl-late':''}">${inp(x,'due','Due',{type:'date'})}</td><td>${seg(x)}</td><td class="act">${ed?`<button class="cl-a" aria-label="Remove" onclick="GroveClear.coiDel('${x.id}',this)">✕</button>`:''}</td></tr>`).join(''))
       :`<div style="padding:4px 16px 16px">${ed?`A rental house or vendor that asks for a certificate of insurance goes here. <button class="cl-a" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:'No certificate requests.'}</div>`,'',true);
+    const NS=sdNeeds('i');if(NS.length)h+=grp('i:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false);
     return h}
   const PAGES={'Production Book':()=>window.GroveSpecial?GroveSpecial.html():'','Safety / Hazards':()=>window.GroveSpecial?GroveSpecial.html():'','Releases':releasesHTML,'Clearances':clearHTML,'Placements':()=>window.GrovePlace?GrovePlace.html():'','Music':()=>window.GroveMusic?GroveMusic.html():'','Permits':permitsHTML,'Insurance':insHTML,'Forms':formsHTML};
   let sgAsk=false;
@@ -663,7 +679,7 @@
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p==='Production Book'?isNYU():p==='Safety / Hazards'?!isNYU():p==='Placements'?all('clc').some(c=>c.pl):p!=='SAG-AFTRA'},
     ins(k,f,v){if(!canEdit())return;const c=cfg();const I=Object.assign({school:isNYU(),pol:{}},c.ins||{});if(k==='school')I.school=!!v;else{I.pol=Object.assign({},I.pol);I.pol[k]=Object.assign({},I.pol[k]||{});I.pol[k][f]=f==='on'||f==='sc'?!!v:String(v||'').trim()}c.ins=I;putCfg(c);render()},
     coiAdd(ven){if(!canEdit())return;const id='cli~'+nid();put('cli',{id,ven:ven||'',what:'',ai:'',due:'',st:1,at:Date.now()});open.set('i:coi',true);render();setTimeout(()=>{const L=[...document.querySelectorAll('input[aria-label=Vendor]')].filter(i=>!i.value);if(L[0])L[0].focus()},40)},
-    coiSet(id,k,v){const x=get(id);if(!x||!canEdit())return;x[k]=k==='st'?+v:String(v||'').trim();put('cli',x);render()},
+    coiSet(id,k,v){const x=get(id);if(!x||!canEdit())return;x[k]=k==='st'?+v:String(v||'').trim();if(x.sd){x.sdOf=x.sd;delete x.sd}x.ged=Date.now();put('cli',Object.assign({},x,{id}));render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
     coiDel(id,btn){if(!canEdit())return;if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}H().remove(id);render()},
     // a rental from this vendor whose certificate isn't sent yet (Production & Set Needs shows a small amber COI)
     coiPending(ven){const v=String(ven||'').trim().toLowerCase();if(!v)return false;return coiOpen().some(x=>String(x.ven||'').trim().toLowerCase()===v)},
@@ -694,10 +710,15 @@
     ppick(id){psel=id;render()},
     padd(){if(!canEdit())return;const id='clp~'+nid();put('clp',{id,n:'New permit',kind:'Permit',st:1,locs:[],at:Date.now()});open.set('p:Permit',true);psel=id;render();setTimeout(()=>{const i=document.querySelector('.clp .nm');if(i){i.focus();i.select()}},40)},
     pset(id,k,v){const p=get(id);if(!p||!canEdit())return;if(k==='st')p.st=+v;else if(k==='n')p.n=String(v).trim()||p.n;else p[k]=v;if(p.sd){p.sdOf=p.sd;delete p.sd}p.ged=Date.now();put('clp',p);render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
-    pneed(k,yes){if(!canEdit())return;const n=sdNeeds().find(x=>x.k===k);if(!n)return;if(yes){const id='clp~'+nid();put('clp',{id,n:n.n,kind:'Permit',st:1,locs:[n.loc],sdNeed:k,ged:Date.now(),at:Date.now()})}else put('clpno',{id:'clpno',k:noK().concat(k)});render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
+    pneed(k,yes){if(!canEdit())return;const n=sdNeeds('pai').find(x=>x.k===k);if(!n)return;if(yes){if(home(n.type)==='i'){put('cli',{id:'cli~'+nid(),ven:n.loc,what:n.n,ai:'',due:'',st:1,sdNeed:k,ged:Date.now(),at:Date.now()})}else put('clp',{id:'clp~'+nid(),n:n.n,kind:home(n.type)==='a'?'Approval':'Permit',st:1,locs:[n.loc],sdNeed:k,ged:Date.now(),at:Date.now()})}else put('clpno',{id:'clpno',k:noK().concat(k)});render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
     // what goes back to Script Desk: status changes, permits added from its suggestions, suggestions turned down
     sdOut(){const pm={},add=[],no=[];const P=permits();for(const r of all('clp')){if(r.sdOf&&r.ged){const v=P.find(x=>x.sd===r.sdOf||x.id==='clp~sd'+r.sdOf)||r;pm[r.sdOf]={status:STSD[pst(v)],by:v.by||'',from:v.from||'',to:v.to||'',contact:v.contact||'',note:v.note||'',ed:r.ged}}
       if(r.sdNeed){const [key,type]=r.sdNeed.split('|');const v=P.find(x=>x.id===r.id)||r;if(v.sdId)pm[v.sdId]={status:STSD[pst(r)],by:r.by||'',from:r.from||'',to:r.to||'',contact:r.contact||'',note:r.note||'',ed:r.ged||0};else add.push({key,type,name:r.n,status:STSD[pst(r)],by:r.by||'',ed:r.ged||0})}}
+      for(const r of all('cli')){const v=certs().find(x=>x.id===r.id)||r;if(r.sdOf&&r.ged)pm[r.sdOf]={status:SDI[+r.st||1],ed:r.ged};else if(r.sdNeed){if(v.sdId)pm[v.sdId]={status:SDI[+r.st||1],ed:r.ged||0};else{const [key,type]=r.sdNeed.split('|');add.push({key,type,name:r.what||'',status:SDI[+r.st||1],by:'',ed:r.ged||0})}}}
+      // a location's agreement (Releases › Locations) answers Script Desk's "Location agreement" for the scenes shot there
+      try{const o=sdo();if(o&&Array.isArray(o.permits)&&typeof LOCS!=='undefined')for(const g of o.permits){const locs=[...new Set((g.scenes||[]).map(n=>(S[n]||{}).loc).filter(Boolean))];if(!locs.length)continue;
+        const rel=locs.map(n=>(LOCS[n]||{}).rel||'');const st=rel.every(x=>x==='Signed')?'Approved':rel.some(x=>x==='Sent'||x==='Signed')?'Applied':'';if(!st)continue;
+        const p=(g.L||[]).find(x=>x.type==='agreement');if(p){if(p.status!==st)pm[p.id]={status:st,ed:Math.max(p.ed||0,p.gEd||0)+1}}else add.push({key:g.key,type:'agreement',name:'',status:st,by:'',ed:1})}}catch(x){}
       noK().forEach(k=>no.push(k));
       // clearances worked on here that came from Script Desk's list: their status goes back
       const cl={};for(const c of all('clc')){if(!c.sdk||!c.ged)continue;const st=cst(c);cl[c.sdk]={status:c.nn?'Not needed':st===3?'Cleared':st===2?'Requested':'Open',ed:c.ged}}
