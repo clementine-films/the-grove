@@ -86,14 +86,19 @@
     try{if(window.GrovePost)out.push(...GrovePost.budgetFacts())}catch(x){}
     const b=B().BB(),inc=b.inc||{};
     return out.filter(o=>!o.info&&o.now!=null&&+o.now!==+(g[o.code]??NaN)&&!(inc[o.key]&&inc[o.key].deny===o.now)).map(o=>Object.assign(o,{was:g[o.code]}))}
-  function incoming(){try{if(!B().BB().setup.done)return 0;return facts().length+(window.GroveNeeds?GroveNeeds.incN():0)+(window.GroveClear?GroveClear.incN():0)+(window.GrovePlace?GrovePlace.incN():0)+(window.GroveRights?GroveRights.incN():0)+(window.GroveFest?GroveFest._inc().length:0)+(window.GroveBBCash&&GroveBBCash.rwInc?GroveBBCash.rwInc():0)}catch(x){return 0}}
+  function incoming(){try{if(!B().BB().setup.done)return 0;return facts().length+B().peopleWaiting().length+(window.GroveNeeds?GroveNeeds.incN():0)+(window.GroveClear?GroveClear.incN():0)+(window.GrovePlace?GrovePlace.incN():0)+(window.GroveRights?GroveRights.incN():0)+(window.GroveFest?GroveFest._inc().length:0)+(window.GroveBBCash&&GroveBBCash.rwInc?GroveBBCash.rwInc():0)}catch(x){return 0}}
   function delta(list){const b=B().BB();const b2=JSON.parse(JSON.stringify(b));for(const o of list)b2.g[o.code]=o.now;const A=B().calc(null,b),Z=B().calc(null,b2);return {A,Z,d:Z.total-A.total}}
   function lines(o){const {A,Z}=delta([o]);const L=B().LN(),out=[];for(const a in L.A)for(const r of L.A[a]){const x=A.rows[r.id],y=Z.rows[r.id];if(x&&y&&Math.abs(y.t-x.t)>.004)out.push([a,r,y.t-x.t])}return out}
   function incHTML(){const F=facts(),b=B().BB(),th=B().theme(),X=B().calc();const by={};F.forEach(o=>(by[o.from]=by[o.from]||[]).push(o));const all=delta(F);
     const sg=d=>d?`<span style="font-weight:900;color:${d>0?'#b00012':'#1f6b2a'}">${d>0?'+':'−'}${money(Math.abs(d))}</span>`:'<span class="bb-f">$0.00</span>';const ver=(b.vers.find(v=>v.id===b.cv)||{}).name||'';
-    let h=`<div class="bb-bar"><a style="color:#bd5103;font-weight:900;cursor:pointer" onclick="GroveBB.tab('Budget')">‹ Budget</a><h1 class="bb-h1">Incoming</h1><span class="bb-f">${e(ver)}</span><div class="r">${F.length&&ed()?`<button class="bb-btn s o" onclick="GroveBBSetup.acceptAll()">Accept all</button>`:''}</div></div>`;
+    let h=`<div class="bb-bar"><a style="color:#bd5103;font-weight:900;cursor:pointer" onclick="GroveBB.tab('Budget')">‹ Budget</a><h1 class="bb-h1">Incoming</h1><span class="bb-f">${e(ver)}</span><div class="r">${(F.length||B().peopleWaiting().some(w=>pAcct[w.key]??w.acct))&&ed()?`<button class="bb-btn s o" onclick="GroveBBSetup.acceptAll()">Accept all</button>`:''}</div></div>`;
     const ndH=(window.GroveNeeds?GroveNeeds.incHTML(ed()):'')+(window.GroveClear?GroveClear.incHTML(ed()):'')+(window.GrovePlace?GrovePlace.incHTML(ed()):'')+(window.GroveRights?GroveRights.incHTML(ed()):'')+(window.GroveFest?GroveFest.incHTML(ed()):'')+(window.GroveBBCash&&GroveBBCash.rwIncHTML?GroveBBCash.rwIncHTML(ed()):'');
-    if(!F.length&&!ndH)h+=`<div class="bb-empty">Nothing waiting. The budget matches the Schedule, Locations and People.</div>`;
+    const PW=B().peopleWaiting();
+    if(PW.length){const A=B().laborAccts();const opts=cur=>`<option value="">Account…</option>`+A.map(a=>`<option value="${a.code}" ${a.code===cur?'selected':''}>${e(B().acctText(a.code))}</option>`).join('');
+      h+=`<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['People','Role','Goes on',''].map(c=>`<th style="background:${th}">${c}</th>`).join('')}</tr></thead><tbody>`+
+        PW.map(w=>{const to=pAcct[w.key]??w.acct;return `<tr><td style="font-weight:900">${e(w.p.name||'—')}</td><td>${e(w.p.role||'')}</td><td><select class="bb-fld" style="width:100%;max-width:340px" aria-label="Account for ${e(w.p.name||w.p.role)}" ${ed()?'':'disabled'} onchange="GroveBBSetup.pAcct(${e(JSON.stringify(w.key))},this.value)">${opts(to)}</select></td>
+          <td style="text-align:right;white-space:nowrap">${ed()?`<button class="bb-btn s o" ${to?'':'disabled'} onclick="GroveBBSetup.pAcc(${e(JSON.stringify(w.key))})">Accept</button> <button class="bb-btn s" onclick="GroveBBSetup.pDeny(${e(JSON.stringify(w.key))})">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('people')">Review</button></td></tr>`}).join('')+`</tbody></table></div>`}
+    if(!F.length&&!ndH&&!PW.length)h+=`<div class="bb-empty">Nothing waiting. The budget matches the Schedule, Locations and People.</div>`;
     else if(F.length){h+=`<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['','From','Change','Was → Now','Grand total',''].map((c,i)=>`<th style="background:${th};${i===4?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>`;
       for(const [from,L] of Object.entries(by))for(const o of L){const d=delta([o]).d;const op=openInc[o.key];
         h+=`<tr><td style="width:20px"><a style="cursor:pointer;font-weight:900" onclick="GroveBBSetup.openInc('${o.key}')">${op?'▾':'▸'}</a></td><td style="font-weight:900">${e(from)}</td><td>${e(o.what)}</td><td>${o.was??'—'} → <b>${o.now}</b></td><td class="n">${sg(d)}</td>
@@ -107,8 +112,15 @@
   function decide(keys,st){const F=facts().filter(o=>keys.includes(o.key));if(!F.length)return;
     B().mutBB(b=>{b.hist=b.hist||[];b.inc=b.inc||{};for(const o of F){if(st==='a'){b.g[o.code]=o.now;delete b.inc[o.key]}else b.inc[o.key]={deny:o.now};b.hist.push({at:Date.now(),from:o.from,what:o.what,was:o.was??null,now:o.now,st})}if(b.hist.length>300)b.hist=b.hist.slice(-300)},1)}
 
+  // People waiting: Accept puts the person in the account (taking over a counted placeholder), Deny keeps them out
+  const pAcct={};
+  function pDecide(keys,st){const W=B().peopleWaiting().filter(w=>keys.includes(w.key));if(!W.length)return;const done=[];
+    if(st==='a')B().mutL(L=>{for(const w of W){const to=pAcct[w.key]??w.acct;if(to&&B().placePerson(L,w.p,to))done.push([w,to])}if(!done.length)return false},1);
+    B().mutBB(b=>{b.hist=b.hist||[];b.inc=b.inc||{};const list=st==='a'?done:W.map(w=>[w,pAcct[w.key]??w.acct]);
+      for(const [w,to] of list){if(st==='d')b.inc[w.key]={deny:1};else delete b.inc[w.key];delete pAcct[w.key];b.hist.push({at:Date.now(),from:'People',what:[w.p.name,w.p.role].filter(Boolean).join(' · '),was:null,now:to?B().acctText(to):'—',st})}
+      if(b.hist.length>300)b.hist=b.hist.slice(-300)},1)}
   const r2=()=>B().render2();
-  window.GroveBBSetup={html,incHTML,incoming,
+  window.GroveBBSetup={html,incHTML,incoming,pAcct(k,v){pAcct[k]=v;r2()},pAcc(k){pDecide([k],'a')},pDeny(k){pDecide([k],'d')},
     sec(s){sec=s;r2()},q(v){q=v;r2()},
     open(g,o){const b=B().BB();const s=new Set(b.sopen||['Schedule']);o?s.add(g):s.delete(g);if(ed()){b.sopen=[...s];B().saveBB(b)}},
     all(){B().mutBB(b=>{const s=b.sopen||['Schedule'];b.sopen=s.length?[]:B().gDefs().map(x=>x.g)},1)},
@@ -143,5 +155,5 @@
     unitAdd(v){B().mutBB(b=>{b.units=[...new Set((b.units||[]).concat([v.trim()]))]},1)},unitDel(v){B().mutBB(b=>{b.units=(b.units||[]).filter(x=>x!==v)},1)},
     tagAdd(v){B().mutBB(b=>{b.tags=[...new Set((b.tags||[]).concat([v.trim().toUpperCase()]))]},1)},tagDel(v){B().mutBB(b=>{b.tags=(b.tags||[]).filter(x=>x!==v)},1)},
     openInc(k){openInc[k]=!openInc[k];r2()},hist(o){histOpen=o},
-    acc(k){decide([k],'a')},deny(k){decide([k],'d')},acceptAll(){decide(facts().map(o=>o.key),'a')}};
+    acc(k){decide([k],'a')},deny(k){decide([k],'d')},acceptAll(){const F=facts().map(o=>o.key);if(F.length)decide(F,'a');const P=B().peopleWaiting().filter(w=>pAcct[w.key]??w.acct).map(w=>w.key);if(P.length)pDecide(P,'a')}};
 })();

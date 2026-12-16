@@ -75,8 +75,12 @@ plus everything in part 1's "Still to build" except 1.14 and D1.
   school's own lines) into every NON-labor account the preset turns on that is still empty; People counts, Allows and schedule globals go first and win.
   Unpriced except where the template names a rate (3620 Mileage @ MILE, so a new Short shows Estimate $0.80). Setup › Accounts › Start from a preset fills
   newly turned-on empty accounts only (toast says how many); choosing again adds nothing. Skip and Custom stay blank. Card renamed "Indie Feature".
-  OPEN QUESTION for her: people accounts (DP, 1st AD…) get nothing when there are no People — should the preset also lay in one unpriced placeholder per
-  typical position? Not built; ask.
+  Her answer (03:17): no placeholders needed, as long as People entered later fill in. BUILT (board-v1797412000): People not yet in the budget wait in
+  Incoming (People · Role · Goes On account picker with department · Accept / Deny / Review; Accept all includes them). Accept takes over a counted
+  placeholder ("Director of Photography 1", keeping its lines/rates) or adds a block with one unpriced Shoot line on SD (her picks: Incoming, replace, Shoot
+  only). Start now links each counted placeholder to its person (pid + prl on the person row), so nobody waits twice. One matching rule (acctForPerson);
+  crew never match cast accounts (Gaffer was landing on Stunt Gaffer); Gaffer → Chief Lighting Technician. Denied people stay out (b.inc['pp.id|role']).
+  Not done: someone REMOVED from People stays in the budget (not asked). Test pre3.mjs 15/15 blank (BLANK=1) + 3/3 sample.
 - **Tests (design/harness):** bud2.mjs 188/188 at 1440x900 AND 1280x800 (mouse first, then keys; 2506 emptied by ⋯ › More › Delete; labor 1203; panel on 3512;
   every section, every tag, Tab order checked against the real control list; twice + leave/return + refresh). pre.mjs 31/31 (BLANK=1, three new productions set up
   by clicking the cards). pre2.mjs 3/3 (sample: People win). phone.mjs 6/6 (W=390 HH=844, taps). Regression: see the run notes in the commit.

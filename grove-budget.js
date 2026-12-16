@@ -441,7 +441,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     try{for(const k in CAST)if(!out.find(p=>p.kind==='cast'&&String(p.ck)===String(k)))out.push({id:'cast:'+k,name:CAST[k].actor||'',role:CAST[k].ch||'',kind:'cast',ck:k,union:''})}catch(x){}
     return out.filter(p=>p.name||p.role)}
   // who belongs to an account: the role that matches its name; failing that, the account's department
-  const RN=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\b1st\b/g,'first').replace(/\b2nd\b/g,'second').replace(/\b3rd\b/g,'third').replace(/\bad\b/g,'assistant director').replace(/\bac\b/g,'assistant camera').replace(/\b(dp|dop)\b/g,'director of photography').replace(/\bupm\b/g,'unit production manager').replace(/\bpa\b/g,'production assistant').replace(/\bassistant cameraman\b/g,'assistant camera').replace(/\b(key|the|and|of)\b/g,' ').replace(/s\b/g,'').replace(/\s+/g,' ').trim();
+  const RN=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\b1st\b/g,'first').replace(/\b2nd\b/g,'second').replace(/\b3rd\b/g,'third').replace(/\bad\b/g,'assistant director').replace(/\bac\b/g,'assistant camera').replace(/\b(dp|dop)\b/g,'director of photography').replace(/\bupm\b/g,'unit production manager').replace(/\bpa\b/g,'production assistant').replace(/\bgaffer\b/g,'chief lighting technician').replace(/\bassistant cameraman\b/g,'assistant camera').replace(/\b(key|the|and|of)\b/g,' ').replace(/s\b/g,'').replace(/\s+/g,' ').trim();
   const CATDEPT={2100:'PRODUCTION',2200:'ART DEPARTMENT',2400:'SET DRESSING',2500:'PROPS',2600:'CAMERA',2700:'ELECTRIC',2800:'GRIP',2900:'SOUND',3100:'VFX',3300:'WARDROBE',3400:'HAIR & MAKEUP',3500:'LOCATIONS',3600:'TRANSPORTATION'};
   function forAcct(ac,P){if(!ac)return P;const cat=+ac.cat,an=RN(ac.name);
     if(cat===1600){if(/day player/.test(an))return P.filter(p=>p.kind==='dp');if(/stunt/.test(an))return P.filter(p=>/stunt/i.test(p.role));const c=P.filter(p=>p.kind==='cast');return c.length?c:P}
@@ -496,14 +496,34 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   // ---------- first open (34): optional; skip opens a blank budget on her chart
   // departments prefilled from the production's People (agreed Dec 6): each person counts once, on the account their role names;
   // cast on Principal Cast, day players on Day Players, anyone else on their department's first labor account. Counts stay editable.
-  function depFromPeople(){const P=people();const C=chart();const A=[];for(const c in C)for(const a in C[c].acc){const ac=C[c].acc[a];if(isLabor(ac))A.push(ac)}if(!A.length||!P.length)return {};
+  const laborAccts=()=>{const C=chart();const A=[];for(const c in C)for(const a in C[c].acc){const ac=C[c].acc[a];if(isLabor(ac))A.push(ac)}return A};
+  // the account a person's role belongs on (one rule for setup counts, Start and Incoming)
+  function acctForPerson(p,A){A=A||laborAccts();const r=RN(p.role);let ac=r?A.find(a=>RN(a.name)===r):null;
+    if(!ac&&p.kind==='cast')ac=A.find(a=>+a.cat===1600&&/principal/.test(RN(a.name)))||A.find(a=>+a.cat===1600&&!/day player|stunt|background|extra/.test(RN(a.name)));
+    if(!ac&&p.kind==='dp')ac=A.find(a=>+a.cat===1600&&/day player/.test(RN(a.name)));
+    if(!ac&&p.kind==='crew'&&r)ac=A.find(a=>{if(+a.cat===1600)return false;const an=RN(a.name);return an&&(an.includes(r)||r.includes(an))});
+    if(!ac&&p.kind==='crew'){const cat=Object.keys(CATDEPT).find(k=>CATDEPT[k]===String(p.dept||'').toUpperCase());if(cat)ac=A.find(a=>+a.cat===+cat)}
+    return ac||null}
+  const pKey=p=>p.id+'|'+RN(p.role);
+  function depFromPeople(){const P=people();const A=laborAccts();if(!A.length||!P.length)return {};
     const out={};const seen=new Set();
-    for(const p of P){const key=p.id+'|'+RN(p.role);if(seen.has(key))continue;seen.add(key);const r=RN(p.role);let ac=r?A.find(a=>RN(a.name)===r):null;
-      if(!ac&&p.kind==='cast')ac=A.find(a=>+a.cat===1600&&/principal/.test(RN(a.name)))||A.find(a=>+a.cat===1600&&!/day player|stunt|background|extra/.test(RN(a.name)));
-      if(!ac&&p.kind==='dp')ac=A.find(a=>+a.cat===1600&&/day player/.test(RN(a.name)));
-      if(!ac&&p.kind==='crew'&&r)ac=A.find(a=>{const an=RN(a.name);return an&&(an.includes(r)||r.includes(an))});
-      if(!ac&&p.kind==='crew'){const cat=Object.keys(CATDEPT).find(k=>CATDEPT[k]===String(p.dept||'').toUpperCase());if(cat)ac=A.find(a=>+a.cat===+cat)}
+    for(const p of P){const key=pKey(p);if(seen.has(key))continue;seen.add(key);const ac=acctForPerson(p,A);
       if(!ac)continue;const c=String(ac.cat);const d=out[c]=out[c]||{r:{}};const x=d.r[ac.code]=d.r[ac.code]||{p:0,u:0};x.p++}
+    return out}
+  // People in the budget: a person block carries pid (and prl, the role it's for)
+  function inBudget(p,L){L=L||LN();const n=people().filter(x=>x.id===p.id).length;const rl=RN(p.role);
+    for(const a in L.A)for(const r of L.A[a])if(r.k==='person'&&r.pid&&r.pid===p.id&&(r.prl?r.prl===rl:(n<=1||RN(r.d).includes(rl))))return true;return false}
+  // a counted placeholder ("Director of Photography 1") in that account, not yet anyone's
+  const isHolder=(r,ac)=>r.k==='person'&&!r.pid&&new RegExp('^'+String(ac.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' \\d+$').test(r.d||'');
+  // put a person in an account: they take over a placeholder (keeping its lines and rates), or get a block with a Shoot line
+  function placePerson(L,p,code,linkOnly){const ac=acctOf(code);if(!ac)return false;const rows=L.A[code]=L.A[code]||[];const nm=[p.role,p.name].filter(Boolean).join(' · ');
+    const h=rows.find(r=>isHolder(r,ac));if(h){h.pid=p.id;h.prl=RN(p.role);h.d=nm;return true}if(linkOnly)return false;
+    const nyu=school()==='NYU';const castA=ac.labor==='cast';const sagM=castA&&agreement()&&/SAG-AFTRA Member/i.test(p.union||'');const pid=nid();
+    rows.push({id:pid,k:'person',pid:p.id,prl:RN(p.role),d:nm,f:sagM?'sag':ac.package||(ac.labor==='bg'?'bg-nu':'crew-nu'),tg:sagM&&agreement()==='STUDENT'?['DEFERRED','SAG-AFTRA']:sagM?['SAG-AFTRA']:nyu&&!castA?['OUTSIDE CREW']:[]});
+    rows.push({id:nid(),k:'line',pr:pid,ph:'Shoot',d:'Shoot',a:phaseDays('Shoot',p),u:'Days',x:1,r:''});return true}
+  // everyone in People not yet in the budget, with the account they'd go on
+  function peopleWaiting(){const b=BB();if(!b.setup.done)return [];const L=LN(),A=laborAccts(),inc=b.inc||{};const seen=new Set(),out=[];
+    for(const p of people()){const k='pp.'+pKey(p);if(seen.has(k))continue;seen.add(k);if(inc[k]&&inc[k].deny)continue;if(inBudget(p,L))continue;const ac=acctForPerson(p,A);out.push({key:k,p,acct:ac?ac.code:''})}
     return out}
   const depOf=s=>s.dep&&Object.keys(s.dep).length?s.dep:depFromPeople();
   function firstHTML(){const b=BB(),s=b.setup,g=G(),ed=canEdit();const X=calc();const ty=s.type||(school()?'student':'');
@@ -555,6 +575,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
             rows.push({id:nid(),k:'line',pr:pid,ph:'Shoot',d:'Shoot',a:'SD',u:'Days',x:1,r:paid?'':0})};
           for(let i=1;i<=(+v.p||0);i++)one(true,i);for(let i=1;i<=(+v.u||0);i++)one(false,(+v.p||0)+i)}
         const al=num(d.allow);if(al!=null){const tgt=Object.values((C[c]||{}).acc||{}).find(a=>!isLabor(a));if(tgt){(L.A[tgt.code]=L.A[tgt.code]||[]).unshift({id:nid(),k:'line',d:(C[c]||{}).name||'Allowance',a:1,u:'Allow',x:1,r:al})}}}
+      // the placeholders counted from People are those people: link each (counts typed by hand beyond them stay placeholders)
+      {const A=laborAccts();const seen=new Set();for(const p of people()){const k=pKey(p);if(seen.has(k))continue;seen.add(k);const ac=acctForPerson(p,A);if(ac)placePerson(L,p,ac.code,true)}}
       const ty=s.type||(school()?'student':'');if(PRESETS.includes(ty)){s.type=ty;presetFill(L,ty)}
       H().sensPut('bbl~'+b.cv,'money',L)})}
 
@@ -711,7 +733,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
     pane:()=>{addCss();try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){}return pageHTML()},addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
-    get tab_(){return tab},presetFill,PRESETS,get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
+    get tab_(){return tab},presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
     showF(){SHOWF=!SHOWF;render2()},navTo(code){const R=navRows();selI=R.findIndex(r=>r.innerText.trim().replace(/^\+\s*/,'').startsWith(String(code)));markSel()},
     go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   let selI=-1;
