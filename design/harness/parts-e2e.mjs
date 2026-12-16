@@ -254,6 +254,7 @@ await G.locator('tr.r',{hasText:'Police or traffic control'}).click();await G.wa
 await G.locator('.clp .steps button',{hasText:'Approved'}).click();await G.waitForTimeout(500);
 await G.locator('.clp .steps button',{hasText:'Approved'}).click();await G.waitForTimeout(500);
 ok('Grove: Approved (clicked twice) stays Approved',await G.locator('tr.r',{hasText:'Police or traffic control'}).filter({hasText:'Approved'}).count()===1);
+await G.locator('.clp .hd button[aria-label="Close"]').click();await G.waitForTimeout(400);
 const nAdd=await G.locator('.cl-sr').first().textContent();await G.locator('.cl-sr button',{hasText:'Add'}).first().click();await G.waitForTimeout(500);
 await G.locator('.cl-sr button',{hasText:'No'}).first().click();await G.waitForTimeout(500);
 ok('Grove: a suggestion added becomes a permit; one turned down leaves the list',await G.evaluate(()=>GroveClear.permits().some(p=>p.sdNeed)));
