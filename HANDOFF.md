@@ -32,6 +32,11 @@ Build all of this (Script Desk + The Grove), test it the way she works (rule in 
   every gap, and report the list to her with what was fixed. Known crossings to re-check: headings / mods / Script Day / minors (today's build),
   Location Needs (both ways), special scenes and safety flags (both ways, grove-special.js), clearances (cl), Day Players, cast / elements and
   re-categorizing, scene cuts, shots for the Sequencer, permits (missing), strip palette (g_<id>.sc).
+**4. Shot Plot too (her ask, 08:43):** Shot Plot (repo `clementine-films/shot-plot`) imports scenes and shots from Script Desk's ready-made copy
+  (`l_<id>`, Shot list › Import from Script Desk) and links to The Grove (Light IDs, Sequencer). Today's build changed that copy: `tod` is now the
+  resolved time of day only (Flashback etc. moved to `mods`; CONTINUOUS etc. to `rel`), each scene carries `key`, `part`, `of`. The split convention
+  in 1 changes scene numbers (pt parts). Check how Shot Plot reads all of this — headings, time of day, tags, parts and shot letters — and that it
+  picks up the same data both ways; fix what it misreads, and include it in the audit list.
 Her rules for this work: no clutter text at all; nothing dysfunctional or hard to use; each thing has one home.
 
 ## Dec 16 (07:04–) — Script Desk ↔ Grove headings and sync. AGREED with Arsh (07:04–07:13), being built.
