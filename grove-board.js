@@ -30,7 +30,7 @@
     fest:[['Festival Plan',['Plan','Festivals','Submissions','Screenings']],['Share',['Print']]],
     hat:[['Producer Hat',['The Squeeze','Scenarios','Producer’s Brief','Decision Log']],['Reports',['The Squeeze Report','Decision Brief']]]};
   const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline',credits:'Credit List',rights:'Chain',deliv:'Deliveries',fest:'Plan',hat:'The Squeeze'};
-  let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;
+  let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;const owed=new Set();
 
   function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];
     for(const k in st.S||{})add('scene~'+enc(k),'scene','base',B,{k,s:st.S[k]});
@@ -71,8 +71,10 @@
   function push(){if(!H||!PROD)return;const R=toRecs(snapState(),PROD);let n=0;
     // a blank production's first day exists only as the starting state; once any day is saved, every day is
     const isDay=id=>id.slice(0,4)==='day~';const daysMoved=[...R].some(([id,o])=>isDay(id)&&last.get(id)!==JSON.stringify(o.d))||[...last.keys()].some(id=>isDay(id)&&!R.has(id));
-    for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j&&!(daysMoved&&isDay(id)&&!H.get(id)))continue;if(H.put(id,o)){last.set(id,j);n++;H.started(o.ar)}}
+    for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j&&!(daysMoved&&isDay(id)&&!H.get(id)))continue;const w=H.put(id,o);if(w){last.set(id,j);if(w!=='same'){n++;H.started(o.ar)}}}
     for(const id of [...last.keys()])if(!R.has(id)){if(H.remove(id))n++;last.delete(id)}
+    // what opening worked out goes with the first real change
+    if(n&&owed.size){for(const id of owed){const o=R.get(id);if(o){H.put(id,o);last.set(id,JSON.stringify(o.d))}}owed.clear()}
     if(n){setSave(navigator.onLine?'Saving…':'Saved on this device');if(window.GroveTeam)GroveTeam.changed(H)}}
   function remember(){if(!H||!PROD)return;const k='g.where';let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
     o[H.id]={tool:TOOL,page};try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
@@ -82,7 +84,7 @@
     push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.sdApplied=prod.sdApplied;PROD.fdc=prod.fdc;PROD.versions=prod.versions;PROD.title=prod.title;
     undoBusy=true;try{setData(st)}finally{undoBusy=false}
     last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
-    if(sdTake()){undoBusy=false;push()}
+    if(sdTake()){undoBusy=false;H.quiet(push)}
     try{curSnap=dataSnap()}catch(e){}
     render()}
 
@@ -162,11 +164,14 @@
   function show(h,tool,pg){const same=H===h&&PROD;H=h;TOOL=tool;
     if(!offRemote||!same){if(offRemote)offRemote();offRemote=H.on((ids,src)=>{
       if(src==='local'){setSave(H.pending()?'Saving…':'Saved');return}
+      if(src==='undo'&&ids.some(i=>i[0]!=='$')){applyRemote();setSave('Saving…');return}
       if(ids.some(i=>i[0]!=='$')){clearTimeout(remoteT);remoteT=setTimeout(applyRemote,300)}})}
-    if(!same){const rec=fromRecs();openProd(rec);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
+    if(!same){owed.clear();const rec=fromRecs();openProd(rec);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
       // department text just turned into Elements records on open: those records are new, so they must be saved
-      {const ad=window._elAdopt||[];window._elAdopt=null;if(ad.length){for(const sc of ad)last.delete('scene~'+enc(sc));for(const k in EL)if(!H.get('el~'+enc(k)))last.delete('el~'+enc(k));setTimeout(()=>{try{curSnap=dataSnap()}catch(e){}saveNow()},0)}}
-      if(sdTake())setTimeout(()=>{try{curSnap=dataSnap()}catch(e){}saveNow()},0)}
+      // Opening writes nothing (P9): what opening works out (department text turned into Elements, a newer Script Desk copy)
+      // is kept in memory and saved with the first real change, never on its own.
+      {const ad=window._elAdopt||[];window._elAdopt=null;if(ad.length){for(const sc of ad)owed.add('scene~'+enc(sc));for(const k in EL)if(!H.get('el~'+enc(k)))owed.add('el~'+enc(k))}}
+      if(sdTake()){for(const [id,o] of toRecs(snapState(),PROD))if(last.get(id)!==JSON.stringify(o.d))owed.add(id);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]))}}
     else document.querySelector('.wrap').hidden=false;
     page=pg||FIRST[tool];if(!TOOLNAV[tool].some(g=>g[1].includes(page)))page=FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length)page='Scene Data';
     render();remember();setSave(H.pending()?'Saving…':'Saved')}
@@ -194,6 +199,6 @@
   // a split view across two tools (Storyboard | Shot List, Shooting Order | Call Sheets): the side being worked on
   // becomes the open tool (its side menu and header) without reopening anything
   function retool(t){if(!H||!PROD||!t||TOOL===t||!TOOLNAV[t])return;TOOL=t;remember()}
-  window.GroveBoard={show,leave,seed,where,dayHTML,peek,retool,tool:()=>TOOL,handle:()=>H,
+  window.GroveBoard={refresh(){if(H&&PROD)applyRemote()},show,leave,seed,where,dayHTML,peek,retool,tool:()=>TOOL,handle:()=>H,
     sdLink,fdLink,sdUnlink,sdWatch,sdTakeOn,castAs,fdKey:ck};
 })();

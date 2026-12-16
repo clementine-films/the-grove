@@ -57,6 +57,23 @@
     if(r==='DP'){a.seq='e';a.sb='c';['sched','call','loc','needs','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     if(r==='Script Supervisor'){a.onset='e';['sched','seq','call','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     return {a,s:{}}}
+  // three-way merge: what I changed from the base goes on top of what's there now; what I didn't touch keeps theirs.
+  // Objects merge key by key; lists of items that carry an id merge item by item; anything else: mine wins.
+  const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+  const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  const kid=v=>isObj(v)?(v.id!=null?'i'+v.id:v.k!=null?'k'+v.k:null):null;
+  function merge3(base,mine,theirs){if(same(mine,base))return theirs;if(same(theirs,base)||same(theirs,mine))return mine;
+    if(isObj(mine)&&isObj(theirs)){const b=isObj(base)?base:{};const out={};const keys=new Set([...Object.keys(theirs),...Object.keys(mine),...Object.keys(b)]);
+      for(const k of keys){const inM=k in mine,inT=k in theirs,inB=k in b;
+        if(inM&&inT)out[k]=merge3(b[k],mine[k],theirs[k]);
+        else if(inM){if(!inB||!same(b[k],mine[k]))out[k]=mine[k]}   // they removed it: gone unless I changed it
+        else if(inT){if(!inB||!same(b[k],theirs[k]))out[k]=theirs[k]}}
+      return out}
+    if(Array.isArray(mine)&&Array.isArray(theirs)&&mine.every(kid)&&theirs.every(kid)){const B=new Map((Array.isArray(base)?base:[]).filter(kid).map(x=>[kid(x),x]));
+      const T=new Map(theirs.map(x=>[kid(x),x])),M=new Map(mine.map(x=>[kid(x),x]));const out=[];
+      for(const x of mine){const k=kid(x);if(T.has(k))out.push(merge3(B.get(k),x,T.get(k)));else if(!B.has(k)||!same(B.get(k),x))out.push(x)}
+      theirs.forEach((x,i)=>{const k=kid(x);if(M.has(k)||B.has(k))return;out.splice(Math.min(out.length,i),0,x)});return out}
+    return mine}
   const tool=id=>TOOLS.find(t=>t.id===id);
   const stageName=k=>(STAGES.find(s=>s[0]===k)||[k,k])[1];
 
@@ -116,11 +133,16 @@
 
     function take(d){const o=d.data();let dd=o.d;if(typeof o.dj==='string')try{dd=JSON.parse(o.dj)}catch(e){dd=null}
       const r={id:d.id,ar:o.ar,w:o.w||[],t:o.t,d:dd,n:o.n||0,up:tms(o.up)||Date.now(),by:o.by||'',x:!!o.x};
-      const cur=H.records.get(d.id);if(H._q.has(d.id)||(cur&&cur._fly))return null; // a newer edit of ours is still on its way
-      if(r.n&&!r.d)r._parts=true;H.records.set(d.id,r);return d.id}
+      r._b=typeof o.dj==='string'?o.dj:JSON.stringify(dd===undefined?null:dd);r._j=r._b;
+      const cur=H.records.get(d.id);
+      // a newer edit of ours is still on its way: a teammate's change is merged into it, field by field, never dropped
+      if(H._q.has(d.id)){if(r.by!==uid&&!r.n){const q=H._q.get(d.id);if(!q.x&&!r.x){q.d=merge3(parse(q._b),q.d,r.d);q._j=JSON.stringify(q.d);q._b=r._b;q.ar=r.ar||q.ar}else if(r.x&&!q.x){/* they removed it; ours stands */}}return null}
+      if(cur&&cur._fly){if(r.by!==uid&&!r.n)cur._theirs=r;return null}
+      if(r.n&&!r.d)r._parts=true;owedQ&&owedQ.delete(d.id);H.records.set(d.id,r);return d.id}
+    const parse=j=>{if(j==null)return null;try{return JSON.parse(j)}catch(e){return null}};
     async function fillParts(ids){for(const id of ids){const r=H.records.get(id);if(!r||!r._parts)continue;let j='';
       try{const q=await PROD(pid).collection('rec').doc(id).collection('parts').get();q.docs.sort((a,b)=>+a.id-+b.id).forEach(p=>j+=p.data().j)}catch(e){continue}
-      try{r.d=JSON.parse(j);delete r._parts}catch(e){}}}
+      try{r.d=JSON.parse(j);r._b=j;r._j=j;delete r._parts}catch(e){}}}
 
     H.ready=(async()=>{await A().init();
       const snap=await PROD(pid).get();if(!snap.exists)throw {code:'not-found'};H.doc=snap.data();
@@ -151,11 +173,58 @@
     H.all=t=>[...H.records.values()].filter(r=>!r.x&&(!t||r.t===t));
 
     // ---- writing: changes are gathered and sent together a moment later
+    // a save that changes nothing writes nothing (opening a tool, redrawing a page): returns 'same'
     H.put=(id,o)=>{const cur=H.records.get(id);const ar=(cur&&cur.ar)||o.ar,w=(cur&&cur.w&&cur.w.length?cur.w:o.w)||[ar];
       if(!H.canEdit(w)&&!H.isOwner())return false;
-      const r={id,ar,w,t:o.t||(cur&&cur.t),d:o.d,up:Date.now(),by:uid,x:false,_local:Date.now()};H.records.set(id,r);H._q.set(id,r);flushSoon();return true};
+      const j=JSON.stringify(o.d===undefined?null:o.d);
+      if(cur&&!cur.x&&!cur._parts&&(!o.t||o.t===cur.t)&&cur._j===j)return 'same';
+      const r={id,ar,w,t:o.t||(cur&&cur.t),d:o.d,_j:j,up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur?(cur._b!==undefined?cur._b:null):null};
+      // opening a page writes nothing: what a tool works out on its own while opening is kept here and saved
+      // with the person's first real change
+      if(holding){r._held=true;H.records.set(id,r);owedQ.set(id,r);return true}
+      undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
+    let holding=false;const owedQ=new Map();
+    function payOwed(){if(!owedQ.size)return;for(const [id,r] of owedQ){if(H.records.get(id)===r&&!H._q.has(id)){delete r._held;H._q.set(id,r)}}owedQ.clear()}
+    let holdT=0;H.hold=()=>{holding=true;clearTimeout(holdT);holdT=setTimeout(()=>{holding=false},2500)};H.release=()=>{holding=false};H.holding=()=>holding;
+    ['pointerdown','keydown','input','change','paste','drop'].forEach(t=>document.addEventListener(t,()=>{holding=false},true));
     H.remove=id=>{const cur=H.records.get(id);if(!cur||cur.x)return false;if(!H.canEdit(cur.w))return false;
-      const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now()});H.records.set(id,r);H._q.set(id,r);flushSoon();return true};
+      const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now()});undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
+
+    // ---- one Undo for the whole site. Every change I make is kept as before → after for the records it touched,
+    // under the tool I was in, so ⌘Z / ⇧⌘Z undo or redo my last change in that tool and never a teammate's.
+    // Changes made in the same moment are one step. A teammate's later change to the same record is kept: only my
+    // own change is taken back (merged field by field).
+    H.undoScope=()=>'site';
+    const UN={},RE={};let stepT=0,stepOpen=null,undoing=false,undoOff=0;
+    const snapOf=r=>r&&!r.x?{ar:r.ar,w:r.w,t:r.t,d:r._j!=null?parse(r._j):JSON.parse(JSON.stringify(r.d===undefined?null:r.d))}:null;
+    // only changes the person made are steps: a redraw after an Undo, or a background save long after any input, isn't one
+    let lastIn=0,lastUndo=0,lastAct=0,joining=0;['pointerdown','keydown','input','change','paste','drop'].forEach(t=>document.addEventListener(t,()=>{lastIn=Date.now()},true));
+    // a new step starts with a new action (a key, a click, a paste, a drop), not with the blur or change that ends typing
+    ['pointerdown','keydown','paste','drop'].forEach(t=>document.addEventListener(t,ev=>{if(t==='keydown'&&/^(Shift|Meta|Control|Alt)$/.test(ev.key))return;lastAct=Date.now()},true));
+    H.joinStep=fn=>{joining++;try{return fn()}finally{joining--}};
+    function undoNote(id,cur,r){if(undoing||undoOff>0)return;if(lastUndo&&lastIn<=lastUndo&&Date.now()-lastUndo<1500)return;const sc=H.undoScope();if(!sc)return;
+      // one step = everything saved between two of the person's own inputs (a keystroke, click or drop)
+      if(stepOpen&&!joining&&stepOpen.inp!==lastAct&&Date.now()-stepOpen.last>350)stepOpen=null;
+      if(!stepOpen||stepOpen.sc!==sc){stepOpen={sc,at:Date.now(),inp:lastAct,last:Date.now(),ch:new Map()};(UN[sc]=UN[sc]||[]).push(stepOpen);if(UN[sc].length>200)UN[sc].shift();RE[sc]=[]}
+      const ch=stepOpen.ch;if(!ch.has(id))ch.set(id,{b:snapOf(cur),a:null});ch.get(id).a=snapOf(r);if(r.x)stepOpen.del=(stepOpen.del||0)+1;stepOpen.last=Date.now();if(!joining)stepOpen.inp=lastAct;
+      emitUR()}
+    const emitUR=()=>setTimeout(()=>emit(['$undo'],'undo'),0);
+    // run fn without making an Undo step (data arriving from another tool, opening a page, an Undo itself)
+    H.quiet=fn=>{undoOff++;try{return fn()}finally{undoOff--}};
+    H.canUndo=sc=>!!((UN[sc||H.undoScope()]||[]).length);H.canRedo=sc=>!!((RE[sc||H.undoScope()]||[]).length);
+    H.undoStep=()=>{stepOpen=null};H.lastStep=sc=>{const L=UN[sc||H.undoScope()]||[];const x=L[L.length-1];return x?{at:x.at,del:x.del||0,n:x.ch.size}:null};H._un=()=>({UN,RE});
+    function applyStep(step,dir){undoing=true;lastUndo=Date.now();const ids=[];try{
+      for(const [id,c] of step.ch){const want=dir<0?c.b:c.a,had=dir<0?c.a:c.b;const cur=H.records.get(id);const now=snapOf(cur);
+        let tgt=want;
+        // someone else changed it since: take back only my change
+        if(want&&now&&had&&JSON.stringify(now.d)!==JSON.stringify(had.d))tgt=Object.assign({},want,{d:merge3(had.d,want.d,now.d)});
+        if(tgt){const r={id,ar:tgt.ar,w:tgt.w,t:tgt.t,d:tgt.d,_j:JSON.stringify(tgt.d),up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur?cur._b:null};H.records.set(id,r);H._q.set(id,r)}
+        else if(cur&&!cur.x){const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now()});H.records.set(id,r);H._q.set(id,r)}
+        ids.push(id)}}finally{undoing=false}
+      flushSoon();emit(ids,'undo');emitUR();return ids}
+    H.undo=sc=>{sc=sc||H.undoScope();stepOpen=null;const L=UN[sc]||[];const s=L.pop();if(!s)return null;(RE[sc]=RE[sc]||[]).push(s);return applyStep(s,-1)};
+    H.redo=sc=>{sc=sc||H.undoScope();stepOpen=null;const L=RE[sc]||[];const s=L.pop();if(!s)return null;(UN[sc]=UN[sc]||[]).push(s);return applyStep(s,1)};
+    H.clearUndo=sc=>{if(sc){UN[sc]=[];RE[sc]=[]}else{for(const k in UN)delete UN[k];for(const k in RE)delete RE[k]}stepOpen=null;emitUR()};
     H.note=(ar,text)=>{if(!text)return;const k=ar;const L=H._logs.get(k)||[];if(!L.includes(text))L.push(text);H._logs.set(k,L)};
     function flushSoon(){clearTimeout(H._t);H._t=setTimeout(H.flush,900)}
     // an edit still waiting its 0.9 s goes out when the page is refreshed, closed or put in the background (it used to be dropped)
@@ -186,6 +255,10 @@
       await commit();
       for(const [ref,j] of big)for(let k=0;k*700000<j.length;k++){b.set(ref.collection('parts').doc(String(k)),{j:j.slice(k*700000,(k+1)*700000)});if(++n>=450)await commit()}
       await commit();items.forEach(r=>delete r._fly);
+      for(const r of items){const t=r._theirs;if(!t)continue;delete r._theirs;if(H.records.get(r.id)!==r||H._q.has(r.id))continue;
+        if(t.x||r.x){continue}const m=merge3(parse(r._b),r.d,t.d);const same=JSON.stringify(m)===JSON.stringify(t.d);
+        if(same){t._b=JSON.stringify(t.d);t._j=t._b;H.records.set(r.id,t);emit([r.id],'server')}else{undoOff++;try{H.records.set(r.id,Object.assign({},r,{_b:t._b}));H.put(r.id,{ar:r.ar,w:r.w,t:r.t,d:m})}finally{undoOff--}emit([r.id],'server')}}
+      items.forEach(r=>{if(!r.x)r._b=JSON.stringify(r.d)});
       if(!ok)items.forEach(r=>{if(!H._q.has(r.id)&&H.records.get(r.id)===r)H._q.set(r.id,r)});if(!ok)setTimeout(flushSoon,5000);emit(items.map(r=>r.id),'local');return ok};
 
     // ---- the production itself (owners)
@@ -249,6 +322,6 @@
   async function archive(pid,v){await A().init();const s=await PROD(pid).get();if(!s.exists)return;const o=s.data();
     if(o.creator===me()){await PROD(pid).update({arch:!!v,updated:ts()});return 'all'}setPersonal(pid,{hidden:!!v});return 'me'}
 
-  window.GroveData={STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,setPersonal,putPersonal,getPersonal,newId,
+  window.GroveData={merge3,STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,setPersonal,putPersonal,getPersonal,newId,
     reset(){PL=null;PLall=false;PLp=null}};
 })();

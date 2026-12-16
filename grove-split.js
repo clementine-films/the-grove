@@ -215,7 +215,7 @@
   const css=`
 .spl-w{position:relative;margin-left:auto;order:9;align-self:center}.ph1{position:relative}
 .spl-m{position:absolute;right:0;top:calc(100% + 4px);z-index:40;background:#fff;border:1.5px solid #111;box-shadow:0 10px 24px rgba(0,0,0,.25);min-width:240px;display:flex;flex-direction:column}
-.spl-g{display:block;padding:8px 12px 4px;background:#111;color:#fff;font:900 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.spl-g{display:block;padding:8px 12px 4px;background:#111;color:#fff;font:900 10.5px Lato,sans-serif;text-transform:capitalize}
 .spl-m button{background:#fff;border:0;border-bottom:1px solid #111;text-align:left;padding:9px 12px;font:900 12.5px Lato,sans-serif;color:#111;cursor:pointer}.spl-m button:last-child{border-bottom:0}.spl-m button:hover{background:#f6ece3}
 .spl-b.on{background:#111;color:#fff}
 .spl{display:grid;grid-template-columns:minmax(0,calc(var(--w) * 100%)) 10px minmax(0,1fr);margin:-14px -10px 0}

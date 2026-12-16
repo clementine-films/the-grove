@@ -183,7 +183,7 @@ body.gcmopen #gcmP{display:flex}
     let shown,elseL=[],elseTitle='';const byNew=(a,b)=>b.at-a.at;
     if(mode==='res')shown=T.filter(c=>c.res).sort(byNew);
     else if(mode==='item'){shown=T.filter(c=>live(c)&&(c.on||'')===sel).sort(byNew);
-      if(ar==='seq'&&day!=null){elseTitle='ELSEWHERE ON DAY '+day;elseL=T.filter(c=>live(c)&&c.on!==sel&&onDay(c))}
+      if(ar==='seq'&&day!=null){elseTitle='Elsewhere On Day '+day;elseL=T.filter(c=>live(c)&&c.on!==sel&&onDay(c))}
       else{elseTitle='ELSEWHERE IN '+toolName().toUpperCase();elseL=T.filter(c=>live(c)&&(c.on||'')!==sel)}}
     else if(mode==='day')shown=T.filter(c=>live(c)&&onDay(c)).sort(byNew);
     else shown=T.filter(live).sort(byNew);

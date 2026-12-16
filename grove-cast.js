@@ -39,8 +39,7 @@
   const mdy=s=>{const d=dt(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''};
   const addDays=(s,n)=>{const d=dt(s);if(!d)return '';d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
   // clock times: typed any way ("1", "1pm", "1:20 PM", "13:20"), kept as minutes, shown as 1:20 PM
-  function parseT(v){const m=/^\s*(\d{1,2})(?:[:.](\d\d))?\s*([ap])?\.?m?\.?\s*$/i.exec(String(v||''));if(!m)return null;let h=+m[1],mi=+(m[2]||0);const ap=(m[3]||'').toLowerCase();
-    if(h>23||mi>59)return null;if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;if(!ap&&h>=1&&h<=7)h+=12;return h*60+mi}
+  function parseT(v){const r=GroveTime.read(v);return r==null?null:r}
   const fmtT=n=>{if(n==null||isNaN(n))return '';const h=Math.floor(n/60)%24,m=n%60;return `${h%12||12}:${pad(m)} ${h<12?'AM':'PM'}`};
   const qk=rk=>e(encodeURIComponent(rk).replace(/'/g,'%27'));
   const uq=s=>{try{return decodeURIComponent(s)}catch(x){return s}};
@@ -108,7 +107,7 @@
   // ---------- css
   const css=`
   .cs-dates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:4px 16px 16px}
-  .cs-dates label>span,.cs-lbl{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .cs-dates label>span,.cs-lbl{display:block;font-size:10.5px;font-weight:900;text-transform:capitalize;margin-bottom:4px}
   .cs-dates input{width:100%}.cs-dates .cs-cal{display:flex;gap:6px;align-items:center;margin-top:7px;font-weight:700;font-size:12.5px;cursor:pointer}.cs-dates .cs-cal input{width:16px;flex:none}.cs-cnt{font-size:12px;margin-top:4px}
   .cs-pr .fr{display:flex;gap:16px}.cs-pr .ff{flex:1;margin-top:11px;font-size:11px}.cs-pr .ff b{display:block}.cs-pr .ff .l1{display:block;height:24px;border-bottom:1px solid #1a1a1a}.cs-pr .ff .l2{display:block;height:44px;border:1px solid #1a1a1a;margin-top:5px}
   .cs-pr .ops{display:flex;gap:20px;margin-top:6px;flex-wrap:wrap}.cs-pr .bx{display:inline-block;width:10px;height:10px;border:1px solid #1a1a1a;margin-right:5px;vertical-align:-1px}
@@ -123,20 +122,20 @@
   .cs-ymn{display:inline-flex;flex-wrap:nowrap;white-space:nowrap}.cs-ymn button{white-space:nowrap;font:700 11px Lato,sans-serif;padding:2px 8px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;margin-left:-1.5px}.cs-ymn button:first-child{margin-left:0}
   .cs-ymn button.on{font-weight:900}.cs-ymn button.on.y{background:#d3ecd2;color:#12501a}.cs-ymn button.on.m{background:#fbe7a1;color:#5a4200}.cs-ymn button.on.n{background:#f8d9dc;color:#8a0010}.cs-ymn button.on.k{background:#111;color:#fff}
   .cs-ymn button:disabled{cursor:default}
-  .cs-res{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.05em;padding:2px 8px;text-transform:uppercase}.cs-res.y{background:#d3ecd2;color:#12501a}.cs-res.m{background:#fbe7a1;color:#5a4200}.cs-res.n{background:#f8d9dc;color:#8a0010}
+  .cs-res{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 8px;text-transform:capitalize}.cs-res.y{background:#d3ecd2;color:#12501a}.cs-res.m{background:#fbe7a1;color:#5a4200}.cs-res.n{background:#f8d9dc;color:#8a0010}
   .cs-in{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid #c9c0b0;background:#fff;padding:3px 6px;color:#111}
   .cs-fin{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid transparent;background:transparent;padding:5px 7px;color:#111}.cs-fin:hover,.cs-fin:focus{border-color:#c9c0b0;background:#fff;outline:0}.cs-fin.b{font-weight:700}
   .cs-x{background:none;border:0;font:900 15px Lato,sans-serif;cursor:pointer;color:#111;padding:0 4px}
   .cs-lk{color:#bd5103;font-weight:700;white-space:nowrap;text-decoration:none;cursor:pointer;background:none;border:0;padding:0;font-size:inherit;font-family:inherit}
-  .cs-setup{background:#fff;border:1px solid #ddd6c9;padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.cs-setup label>span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .cs-setup{background:#fff;border:1px solid #ddd6c9;padding:14px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.cs-setup label>span{display:block;font-size:10.5px;font-weight:900;text-transform:capitalize;margin-bottom:4px}
   .cs-setup input,.cs-setup select{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;background:#fff;padding:6px 8px;color:#111;box-sizing:border-box;width:100%}
   .cs-tray{background:#fff;border:1px solid #ddd6c9;padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cs-tray button{font:900 12px Lato,sans-serif;padding:4px 9px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer}
   .cs-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cs-g2 .full{grid-column:1/-1}
-  .cs-bd label>span{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .cs-bd label>span{display:block;font-size:10.5px;font-weight:900;text-transform:capitalize;margin-bottom:4px}
   .cs-bd input,.cs-bd select,.cs-bd textarea{width:100%;box-sizing:border-box;font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:7px 9px;color:#111}.cs-bd textarea{resize:vertical;min-height:58px;line-height:1.45}
   .cs-role{border-top:1px solid #ddd6c9;padding:10px 0}.cs-role>summary{cursor:pointer;list-style:none;font-weight:900;font-size:14px}.cs-role>summary::-webkit-details-marker{display:none}.cs-role>div{margin-top:12px}
   .cs-txt{border:1px solid #ddd6c9;background:#fbf9f5;padding:16px 18px;font-size:13.5px;line-height:1.5;white-space:pre-wrap}
-  .cs-url{grid-column:1/-1;display:flex;gap:8px;align-items:center}.cs-url>span{width:76px;flex:none;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin:0}
+  .cs-url{grid-column:1/-1;display:flex;gap:8px;align-items:center}.cs-url>span{width:76px;flex:none;font-size:10.5px;font-weight:900;text-transform:capitalize;margin:0}
   .cs-row{grid-column:1/-1;display:flex;gap:10px;align-items:center}.cs-ses{grid-column:1/-1;display:flex;gap:10px;align-items:center;border-bottom:1px solid #ece4d6;padding-bottom:8px}
   .cs-sw{width:30px;height:30px;border:1.5px solid #111;cursor:pointer;padding:0}.cs-sw.on{border-width:3px;outline:2px solid #fff;outline-offset:-5px}
   .cs-pk{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #ece4d6;font-weight:700}

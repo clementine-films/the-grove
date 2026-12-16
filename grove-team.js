@@ -30,7 +30,7 @@
 .gt a,.gt .gt-lk{color:#bd5103;font-weight:900;cursor:pointer;background:none;border:0;padding:0;font:900 13px Lato,sans-serif;text-decoration:none}
 .gt .gt-lk.gt-u{color:#111;text-decoration:underline;font-weight:700}
 .gt .gt-go{background:#bd5103;color:#fff;border:1.5px solid #bd5103;padding:8px 16px;font:900 13px Lato,sans-serif;cursor:pointer}
-.gt .gt-go:disabled{opacity:.55;cursor:default}
+.gt .gt-go:disabled{opacity:1;cursor:default}
 .gt .gt-wb{background:#fff;color:#111;border:1.5px solid #111;padding:8px 14px;font:700 13px Lato,sans-serif;cursor:pointer}
 .gt .gt-rd{background:#fff;color:#b00012;border:1.5px solid #b00012;padding:8px 14px;font:700 13px Lato,sans-serif;cursor:pointer}
 .gt .gt-tag{display:inline-block;font:900 11px Lato,sans-serif;padding:1px 7px;border:1.5px solid #111;vertical-align:2px}
@@ -94,7 +94,7 @@ body.gro .main input,body.gro .main select,body.gro .main textarea,body.gro .pan
 body.gro .main .scbtn,body.gro .main .ins,body.gro .main .sqadd,body.gro .main .sqbar,body.gro .main .sqx,body.gro #undoB,body.gro #redoB,body.gro #msbar,body.gro .main .lnk,body.gro .main .boardbar .btn+.btn{display:none!important}
 body.gro .main .hd,body.gro .main .hdl,body.gro .main .adjb{pointer-events:none}
 body.gro .main .gcm-m{pointer-events:auto}
-body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer-events:none;opacity:.45}`;
+body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer-events:none;opacity:1}`;
 
   let H=null,view=null,who=null,docs=[],invites=[],requests=[],unDocs=null,unInv=null,unReq=null,saveT=0,watchFor=null;
   const me=()=>{const u=CFAccount.user();return u?u.uid:''};

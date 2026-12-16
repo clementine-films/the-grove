@@ -76,13 +76,13 @@
 @media (max-width:1100px){.rv-g{grid-template-columns:1fr}}
 .rv-side{background:#fff;border:1.5px solid #111}
 .rv-side .dsel{padding:10px 12px;border-bottom:1.5px solid #111;display:flex;flex-direction:column;gap:6px}
-.rv-side .dsel label{font:900 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.rv-side .dsel label{font:900 10.5px Lato,sans-serif;text-transform:capitalize}
 .rv-side select,.rv-cmp select{font:700 13px Lato,sans-serif;padding:6px 8px;border:1.5px solid #111;background:#fff;color:#111}
 .rv-v{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:10px 12px;border-bottom:1px solid #e4ddd0;border-left:4px solid transparent;cursor:pointer;align-items:start;background:#fff;width:100%;text-align:left;font:13px Lato,sans-serif;color:#111;border-top:0;border-right:0}
 .rv-v:hover{background:#fbf6ef}.rv-v.on{background:#f6ece3;border-left-color:#bd5103}
 .rv-v .sw{width:14px;height:34px;border:1.5px solid #111;box-sizing:border-box;display:block}
 .rv-v b{display:block;font-size:13.5px;font-weight:900}.rv-v span{display:block;font-size:12px}
-.rv-tag{display:inline-block!important;font:900 9.5px Lato,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;margin-top:4px;margin-right:4px}
+.rv-tag{display:inline-block!important;font:900 9.5px Lato,sans-serif!important;text-transform:capitalize;padding:2px 6px;margin-top:4px;margin-right:4px}
 .rv-tag.cur{background:#111;color:#fff}.rv-tag.as{border:1.5px solid #bd5103;color:#bd5103;padding:1px 5px}.rv-tag.add{background:#1d6b2a;color:#fff}.rv-tag.ns{background:#b00012;color:#fff}.rv-tag.om{border:1.5px solid #111;padding:1px 5px}
 .rv-side .new{padding:10px 12px}
 .rv-band{height:10px;border:1.5px solid #111;border-bottom:0}
@@ -91,7 +91,7 @@
 .rv-head .m{font-size:12.5px;font-weight:700}
 .rv-head .sp{margin-left:auto;display:flex;gap:8px;position:relative}
 .rv-t{width:100%;border-collapse:collapse;background:#fff;table-layout:fixed}
-.rv-t th{background:#3c4650;color:#fff;font:900 10.5px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:7px 6px;vertical-align:bottom;position:static}
+.rv-t th{background:#3c4650;color:#fff;font:900 10.5px Lato,sans-serif;text-transform:capitalize;text-align:left;padding:7px 6px;vertical-align:bottom;position:static}
 .rv-t td{padding:7px 6px;border-bottom:1px solid #e4ddd0;font-size:12px;vertical-align:top;overflow-wrap:anywhere;white-space:normal;color:#111}
 .rv-t td.r,.rv-t th.r{text-align:right}
 .rv-t tr.sc td{background:#141414;color:#fff;font-weight:700;padding:7px 8px}
@@ -113,7 +113,7 @@
 .rv-menu button:hover{background:#f6ece3}.rv-menu button.bad{color:#b00012}
 .rv-add{padding:9px 8px;display:flex;gap:8px;align-items:center}
 .rv-t .rv-add select{font:700 12px Lato,sans-serif;padding:4px 6px;border:1.5px solid #111;background:#fff;width:auto}.rv-t .rv-add .btn{white-space:nowrap}
-.sqbar .rv-on{font:900 11px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px}`;
+.sqbar .rv-on{font:900 11px Lato,sans-serif;text-transform:capitalize;display:inline-flex;align-items:center;gap:6px}`;
   {const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)}
 
   const tabsHTML=()=>`<div class="rv-tabs" role="tablist"><span role="tab" class="${tab==='sl'?'on':''}" onclick="GroveRev.tab('sl')">Shot List</span><span role="tab" class="${tab==='rv'?'on':''}" onclick="GroveRev.tab('rv')">Revisions</span></div>`;

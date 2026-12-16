@@ -157,7 +157,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}
 .bb-btn.s{padding:3px 8px;font-size:11.5px}.bb-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.bb-btn.k{background:#111;color:#fff}
 .bb-btn:disabled{opacity:.5;cursor:default}
-.bb-lbl{font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.bb-lbl{font-size:11px;font-weight:900;text-transform:capitalize}
 .bb-fld{border:1.5px solid #111;background:#fff;padding:5px 8px;font:13px Lato,sans-serif;color:#111;box-sizing:border-box;border-radius:0}
 .bb-fld:focus{outline:0;border-color:#bd5103}
 .bb-crumb{display:flex;gap:6px;align-items:center;font-weight:900}.bb-crumb a{color:#bd5103;cursor:pointer}
@@ -167,7 +167,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-stats b{font:600 24px "EB Garamond",serif;font-variant-numeric:tabular-nums}.bb-stats b.bad{color:#b00012}.bb-stats .go{margin-left:auto;border:0}
 .bb-t{border-collapse:collapse;width:100%;font-size:12.5px}
 .bb-t td{padding:6px 10px;border-bottom:1px solid #ece4d6;white-space:nowrap;position:relative}
-.bb-t th{color:#fff;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;text-align:left;padding:7px 10px}
+.bb-t th{color:#fff;font-size:11px;font-weight:900;text-transform:capitalize;text-align:left;padding:7px 10px}
 .bb-t .n{text-align:right;font-variant-numeric:tabular-nums}.bb-t a{color:#111;cursor:pointer}
 .bb-t tr.bb-gh td{color:#fff;font:600 15px "EB Garamond",serif;letter-spacing:.08em;padding:7px 10px}
 .bb-t tr.bb-tot td{font-weight:900}.bb-t tr.bb-grand td{color:#fff;font-weight:900;font-size:13.5px}
@@ -191,7 +191,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-keys:hover,.bb-keys:focus{background:#111;color:#fff}
 .bb-keyp{display:none;position:absolute;right:-1.5px;top:calc(100% + 6px);z-index:80;width:330px;background:#fff;color:#111;border:1.5px solid #111;box-shadow:0 10px 26px rgba(0,0,0,.22);padding:10px 14px 12px;cursor:default;white-space:normal;text-align:left}
 .bb-keys:hover .bb-keyp,.bb-keys:focus .bb-keyp{display:block}
-.bb-keyp .g{display:block;font:900 10.5px Lato,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#bd5103;margin:8px 0 4px}.bb-keyp .g:first-child{margin-top:0}
+.bb-keyp .g{display:block;font:900 10.5px Lato,sans-serif;text-transform:capitalize;color:#bd5103;margin:8px 0 4px}.bb-keyp .g:first-child{margin-top:0}
 .bb-keyp .r{display:flex;gap:12px;align-items:baseline;padding:3px 0;font:400 12.5px Lato,sans-serif}.bb-keyp kbd{flex:none;width:112px;font:900 12px Lato,sans-serif;color:#111}
 .bb-ico .tip{display:none;position:absolute;left:0;top:20px;z-index:20;background:#111;color:#fff;padding:6px 9px;font-size:12px;white-space:nowrap;line-height:1.6}
 .bb-ico:hover .tip,.bb-ico:focus .tip{display:block}
@@ -211,7 +211,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-pop.bb-drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);overflow:auto;z-index:300;border-width:0 0 0 1.5px;box-shadow:-10px 0 28px rgba(0,0,0,.22);padding:0 14px 14px}
 .bb-drawer .bb-dh{position:sticky;top:0;background:#fff;display:flex;align-items:center;gap:8px;padding:14px 0 10px;margin:0;z-index:1}.bb-drawer .bb-dh h4{margin:0;flex:1;font-size:15px}
 .bb-pop .bb-sec:focus-within>button,.bb-pop .bb-sec>button:focus-visible{outline:none}.bb-pop .bb-sec>button:focus-visible{box-shadow:inset 0 0 0 2px #bd5103}
-.bb-pop .bb-sec{border-top:1.5px solid #111;margin:0 -14px}.bb-pop .bb-sec>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:#fff;padding:8px 14px;font:900 11px Lato,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#111;cursor:pointer}
+.bb-pop .bb-sec{border-top:1.5px solid #111;margin:0 -14px}.bb-pop .bb-sec>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;background:#fff;padding:8px 14px;font:900 11px Lato,sans-serif;text-transform:capitalize;color:#111;cursor:pointer}
 .bb-pop .bb-sec>button::after{content:"›";font-size:14px;transition:transform .15s}.bb-pop .bb-sec.op>button::after{transform:rotate(90deg)}
 .bb-pop .bb-sec>button .n{font-size:10.5px;border:1.5px solid #111;border-radius:9px;padding:0 6px;letter-spacing:0;margin-left:auto;margin-right:6px}
 .bb-pop .bb-sec>div{padding:0 14px 10px}

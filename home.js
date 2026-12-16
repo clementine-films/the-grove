@@ -134,12 +134,12 @@
 #gHome .gh-kind.on{background:#111;color:#fff}
 #gHome .gh-h3{margin:20px 0 6px;font:600 italic 20px/1.2 "EB Garamond",serif;color:#bd5103}
 #gHome .gh-f{padding:10px 0;border-top:1px solid #ddd6c9;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#gHome .gh-f>.l{flex:0 0 210px;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.2px}
+#gHome .gh-f>.l{flex:0 0 210px;font-size:12px;font-weight:900;text-transform:capitalize}
 #gHome .gh-f>.v{flex:1 1 260px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
 #gHome .gh-f>.v>input[type=text],#gHome .gh-f>.v>input:not([type]),#gHome .gh-f>.v>textarea{flex:1 1 220px;min-width:0}
 #gHome .gh-mv{padding:10px 0;border-top:1px solid #ddd6c9}
 #gHome .gh-mv .hd{display:flex;align-items:baseline;gap:10px}
-#gHome .gh-mv .hd span{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.2px}
+#gHome .gh-mv .hd span{font-size:12px;font-weight:900;text-transform:capitalize}
 #gHome .gh-mv .hd a{margin-left:auto;font-size:12px;font-weight:900}
 #gHome .gh-mvr{display:flex;gap:10px;align-items:center;padding:6px 0;flex-wrap:wrap}
 #gHome .gh-mvr+.gh-mvr{border-top:1px dashed #ddd6c9}
@@ -153,7 +153,7 @@
 #gHome details.gh-sizes{padding:10px 0;border-top:1px solid #ddd6c9}
 #gHome details.gh-sizes summary{cursor:pointer;display:flex;gap:10px;flex-wrap:wrap;list-style:none}
 #gHome details.gh-sizes summary::-webkit-details-marker{display:none}
-#gHome details.gh-sizes summary .l{flex:0 0 210px;font-size:12px;font-weight:900;text-transform:uppercase}
+#gHome details.gh-sizes summary .l{flex:0 0 210px;font-size:12px;font-weight:900;text-transform:capitalize}
 #gHome .gh-sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
 #gHome .gh-sz label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
 #gHome .gh-pick{display:flex;gap:6px;flex-wrap:wrap}
@@ -184,7 +184,7 @@
 #gHome .gh-rule h3{margin:0;font:600 24px/1.1 "EB Garamond",serif}
 #gHome .gh-rule .cap{font-weight:900;margin-top:4px}
 #gHome .gh-rule dl{margin:12px 0 0;display:grid;grid-template-columns:150px 1fr;gap:0}
-#gHome .gh-rule dt{font-size:11.5px;font-weight:900;text-transform:uppercase;padding:7px 10px 7px 0;border-top:1px solid #ddd6c9}
+#gHome .gh-rule dt{font-size:11.5px;font-weight:900;text-transform:capitalize;padding:7px 10px 7px 0;border-top:1px solid #ddd6c9}
 #gHome .gh-rule dd{margin:0;padding:7px 0;border-top:1px solid #ddd6c9;font-size:12.5px}
 #gHome .gh-rule .src{margin-top:12px;font-size:11.5px}
 #gHome .gh-rbar{background:#fff;border:1px solid #ddd6c9;padding:14px 20px;margin-bottom:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -203,7 +203,7 @@
 #gHome details.gh-ag2>summary .nm{font:600 19px/1.2 "EB Garamond",serif;flex:0 0 210px}
 #gHome details.gh-ag2>summary .sm{font-size:12.5px;font-weight:700}
 #gHome details.gh-ag2 dl{margin:0 0 6px;display:grid;grid-template-columns:190px 1fr}
-#gHome details.gh-ag2 dt{font-size:11.5px;font-weight:900;text-transform:uppercase;padding:7px 10px 7px 4px;border-top:1px dashed #ddd6c9}
+#gHome details.gh-ag2 dt{font-size:11.5px;font-weight:900;text-transform:capitalize;padding:7px 10px 7px 4px;border-top:1px dashed #ddd6c9}
 #gHome details.gh-ag2 dd{margin:0;padding:7px 0;border-top:1px dashed #ddd6c9;font-size:12.5px}
 #gHome details.gh-ag2 .src{font-size:11.5px;padding:0 4px 14px}
 #gHome .gh-vf{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;margin-left:auto;cursor:pointer;white-space:nowrap}

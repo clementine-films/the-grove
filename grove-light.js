@@ -190,7 +190,7 @@
   .lppnl{font-size:12.5px;margin:3px 0}.lppnl .pc.over{color:#c0392b}.lpwrap{display:block}
   .lptab{overflow-x:auto;border:1px solid var(--line)}
   .lp{border-collapse:collapse;width:100%;background:#fff;font-size:12px;min-width:980px}
-  .lp th{background:#3c4650;color:#fff;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;text-align:left;padding:6px;white-space:nowrap;vertical-align:bottom}
+  .lp th{background:#3c4650;color:#fff;font-size:10.5px;text-transform:capitalize;text-align:left;padding:6px;white-space:nowrap;vertical-align:bottom}
   .lp td{padding:6px;border-bottom:1px solid #e4ddd0;vertical-align:top}
   .lp tbody{border-top:2px solid #111}
   .lp td.lpg{background:#fff;border-right:1px solid #e4ddd0}
@@ -211,7 +211,7 @@
   .lpsc{font-weight:900;margin:0 0 3px;font-family:Lato,sans-serif;font-style:normal;color:#111}.lp .lpsh{display:inline-block;min-width:30px;text-align:center;font-size:11px;font-weight:900;padding:1px 4px;margin:0 3px 3px 0;border:1.5px solid #111;background:#111;color:#fff}
   .lp .lpsh.off{background:#fff;color:#111}
   .lp .lpg .lpsc:not(:first-child){margin-top:6px}
-  .tn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;background:none;border:0;color:#bd5103;opacity:.22;cursor:pointer}.tn:hover{opacity:.45}.tn.on{opacity:1}
+  .tn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;background:none;border:0;color:#bd5103;opacity:1;cursor:pointer}.tn:hover{opacity:1}.tn.on{opacity:1}
   .lp .foot td{background:#faf6ef;border-bottom:0}
   .lpfoot{display:flex;gap:8px;align-items:center}.lpnote{flex:1;min-width:0;max-width:760px;font:400 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;padding:3px 5px}
   .lpdel{margin-left:auto;background:none;border:0;font:700 11px Lato,sans-serif;color:#111;text-decoration:underline;cursor:pointer}
@@ -223,7 +223,7 @@
   .lppwh{display:flex;align-items:center;gap:10px;padding:12px 16px 8px}.lppwh .t{font-family:'EB Garamond',serif;font-size:22px}
   .lppwh label{margin-left:auto;display:inline-flex;gap:5px;align-items:center;font-size:11.5px;font-weight:700}.lppwh button{background:none;border:0;font:900 18px Lato,sans-serif;color:#111;cursor:pointer}
   .lppws{padding:12px 16px;border-top:1px solid #ddd6c9}
-.lppwg{padding:8px 16px 6px;border-top:1.5px solid #111;font:900 10.5px Lato,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#111}.lppwg.s{border-top:1px solid #ddd6c9;font-weight:700;letter-spacing:.03em;padding-left:24px}
+.lppwg{padding:8px 16px 6px;border-top:1.5px solid #111;font:900 10.5px Lato,sans-serif;text-transform:capitalize;color:#111}.lppwg.s{border-top:1px solid #ddd6c9;font-weight:700;letter-spacing:.03em;padding-left:24px}
 .lppwp{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.lppwp select{font:700 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;background:#fff;max-width:100%}
   .lppws .nm{display:flex;gap:6px;align-items:center}.lppws .nm input{font:900 13px Lato,sans-serif;color:#111;border:1px solid transparent;padding:1px 3px;flex:1;min-width:0}.lppws .nm input:hover,.lppws .nm input:focus{border-color:#bdb5a6}
   .lppws .nm select{font:700 12px Lato,sans-serif;color:#111;border:1px solid #bdb5a6}

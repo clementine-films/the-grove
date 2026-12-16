@@ -153,7 +153,7 @@
   .wb-r input{width:16px;height:16px;accent-color:#bd5103;margin:0;cursor:pointer}
   .wb-tg{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.05em;padding:2px 6px;margin-left:4px;white-space:nowrap;background:#f8d9dc;color:#8a0010}.wb-tg.g{background:#d6ecd9;color:#1f5a28}
   .wb-sig{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 16px 14px}
-  .wb-sig>div{border:1.5px solid #111;padding:8px 10px;min-height:104px;display:flex;flex-direction:column;gap:4px}.wb-sig>div>b{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+  .wb-sig>div{border:1.5px solid #111;padding:8px 10px;min-height:104px;display:flex;flex-direction:column;gap:4px}.wb-sig>div>b{font-size:10.5px;text-transform:capitalize}
   .wb-sig img{max-width:100%;max-height:46px;object-fit:contain;align-self:flex-start}.wb-sig small{font-weight:700;font-size:11.5px}.wb-sig .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
   .wb-rc{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:9px 16px;border-top:1px solid #ece4d6;font-size:13px;cursor:pointer}
   .wb-rc b{display:block}.wb-rc small{font-weight:700;font-size:11.5px}.wb-rc label{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:12px;cursor:pointer}.wb-rc input{accent-color:#bd5103;margin:0}
@@ -168,7 +168,7 @@
   .wb-pv{position:fixed;inset:0;z-index:4000;background:rgba(17,17,17,.72);display:flex;flex-direction:column}.wb-pv .bar{background:#111;color:#fff;display:flex;gap:10px;align-items:center;padding:10px 16px;font-weight:900}
   .wb-pv .bar .r{margin-left:auto;display:flex;gap:8px}.wb-pv .pg{overflow:auto;flex:1;padding:24px 0;--z:.62}
   /* printed */
-  .wb-ph{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.wb-ph h1{font:600 22px "EB Garamond",serif;margin:0}.wb-ph b{font:900 11px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}.wb-ph span{font:700 11px Lato,sans-serif;margin-left:auto}
+  .wb-ph{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.wb-ph h1{font:600 22px "EB Garamond",serif;margin:0}.wb-ph b{font:900 11px Lato,sans-serif;text-transform:capitalize}.wb-ph span{font:700 11px Lato,sans-serif;margin-left:auto}
   .wb-pt{width:100%;border-collapse:collapse;margin-bottom:12px}.wb-pt th{background:var(--th);color:#fff;font:900 10.5px Lato,sans-serif;text-align:left;padding:5px 7px;border:1px solid var(--th)}.wb-pt td{border:1px solid #d9d2c4;padding:5px 7px;font-size:11px;vertical-align:top}
   .pgx.bw .wb-pt th{background:#111;border-color:#111}
   .wb-h3{font:600 15px "EB Garamond",serif;margin:6px 0 4px}
@@ -176,12 +176,12 @@
   .wb-doc .wb-di{display:flex;justify-content:center}.wb-doc .wb-di img{max-width:100%;max-height:8.75in;object-fit:contain;border:1px solid #d9d2c4}
   .pgx.landscape .wb-doc .wb-di img,.wb-doc.wl .wb-di img{max-height:6.3in}
   .wb-cv{display:flex;flex-direction:column;height:9.45in;color:#111}.wb-cv .wb-crl{height:7px;background:var(--th);width:1.25in;margin:1.5in 0 .32in}
-  .wb-cv .wb-ct{font:600 54px/1.04 "EB Garamond",serif;margin:0}.wb-cv .wb-ck{font:900 13px Lato,sans-serif;letter-spacing:.26em;text-transform:uppercase;margin-top:16px;color:var(--th)}
+  .wb-cv .wb-ct{font:600 54px/1.04 "EB Garamond",serif;margin:0}.wb-cv .wb-ck{font:900 13px Lato,sans-serif;text-transform:capitalize;margin-top:16px;color:var(--th)}
   .wb-cv .wb-cst{font:500 21px "EB Garamond",serif;margin-top:.5in}.wb-cv .wb-cfor{font:700 12px Lato,sans-serif;margin-top:8px}
   .wb-cv .wb-csg{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:.5in;margin-bottom:.2in}.wb-cv .wb-csg>div{display:flex;flex-direction:column;justify-content:flex-end;min-height:1.05in}
-  .wb-cv .wb-csg img{max-height:.62in;max-width:2.6in;object-fit:contain;object-position:left bottom;margin-bottom:4px;align-self:flex-start}.wb-cv .wb-csg b{border-top:1.5px solid #111;padding-top:6px;font:900 10px Lato,sans-serif;letter-spacing:.12em;text-transform:uppercase}.wb-cv .wb-csg span{font:700 11px Lato,sans-serif;margin-top:2px;min-height:14px}
+  .wb-cv .wb-csg img{max-height:.62in;max-width:2.6in;object-fit:contain;object-position:left bottom;margin-bottom:4px;align-self:flex-start}.wb-cv .wb-csg b{border-top:1.5px solid #111;padding-top:6px;font:900 10px Lato,sans-serif;text-transform:capitalize}.wb-cv .wb-csg span{font:700 11px Lato,sans-serif;margin-top:2px;min-height:14px}
   .pgx.bw .wb-cv .wb-crl{background:#111}.pgx.bw .wb-cv .wb-ck{color:#111}
-  .wb-tc{color:#111}.wb-tc .wb-th2{font:600 36px "EB Garamond",serif;margin:.2in 0 .2in;padding-bottom:8px;border-bottom:2.5px solid var(--th)}.wb-tc .wb-tgh{font:900 10px Lato,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--th);margin:11px 0 2px}
+  .wb-tc{color:#111}.wb-tc .wb-th2{font:600 36px "EB Garamond",serif;margin:.2in 0 .2in;padding-bottom:8px;border-bottom:2.5px solid var(--th)}.wb-tc .wb-tgh{font:900 10px Lato,sans-serif;text-transform:capitalize;color:var(--th);margin:11px 0 2px}
   .pgx.bw .wb-tc .wb-tgh{color:#111}.pgx.bw .wb-tc .wb-th2{border-color:#111}
   .wb-tc .wb-ttr{display:flex;align-items:baseline;gap:8px;font:400 12.5px Lato,sans-serif;padding:2px 0}.wb-tc .wb-ttr b{font-weight:700}.wb-tc .wb-ttr i{flex:1;border-bottom:1px dotted #111;transform:translateY(-4px)}.wb-tc .wb-ttr span{font-weight:900;font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
   @media(max-width:900px){.wb{grid-template-columns:minmax(0,1fr)}}

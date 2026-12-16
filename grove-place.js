@@ -47,7 +47,7 @@
   .pl-cp input[type=date]{font:inherit;font-size:12.5px;border:1.5px solid #c9c0b0;padding:3px 4px;background:#fff;color:#111}.pl-cp .dn{text-decoration:line-through}
   .pl-pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-top:6px}
   .pl-pay input{font:inherit;font-size:12.5px;border:1.5px solid #c9c0b0;padding:4px 5px;min-width:0;width:100%;background:#fff;color:#111}
-  .pl-ro{font-size:13px;color:#111;padding:2px 0}.pl-ro b{display:block;font:900 10.5px Lato,sans-serif;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px}
+  .pl-ro{font-size:13px;color:#111;padding:2px 0}.pl-ro b{display:block;font:900 10.5px Lato,sans-serif;text-transform:capitalize;margin-bottom:2px}
   .pl-open td input{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;padding:4px 6px;width:100%;background:#fff;color:#111}
   .pl-dir{font:900 11px Lato,sans-serif;letter-spacing:.5px;padding:4px 9px;background:#111;color:#fff}
   .pl-pick{border:1px solid #d9d2c4;background:#fff;max-height:240px;overflow:auto;margin-top:6px}.pl-pick button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee5d6;background:#fff;padding:7px 9px;font:inherit;font-size:13px;color:#111;cursor:pointer}.pl-pick button:hover{background:#fbf3e7}

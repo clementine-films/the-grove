@@ -91,7 +91,7 @@
   const travelVeh=()=>{const V=[];for(const t of trvs())for(const v of t.d.veh||[])V.push(v);return V};
   const pname=id=>{try{const p=GrovePeople.get(id);return p?nm(p):''}catch(x){return ''}};
   function hoursOf(r){const a=parseT(r.call),b=parseT(String(r.sec||'').split(/[·,]/)[0]);if(a==null||b==null)return null;let m=b-a;if(m<0)m+=1440;return m}
-  function parseT(s){s=String(s||'').trim().toLowerCase();const m=s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?/);if(!m)return null;let h=+m[1],mi=+(m[2]||0);if(m[3]){h=h%12;if(m[3][0]==='p')h+=12}return h*60+mi}
+  function parseT(s){const r=GroveTime.read(s);return r==null||r===undefined?null:r}
   const hrs=m=>`${Math.floor(m/60)} hr${m%60?' '+m%60+' min':''}`;
 
   // miles between a location and its hospital / police / fire station, worked out once from the two addresses
@@ -281,15 +281,15 @@
 .nf-ppl select{width:auto!important}
 .nf-sg{display:inline-flex;}.nf-sg button{border:1.5px solid #111;background:#fff;color:#111;font:900 11.5px Lato,sans-serif;padding:4px 10px;cursor:pointer}.nf-sg button+button{border-left:0}.nf-sg button.on{background:#111;color:#fff}
 .nf-sig{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.nf-sig .ln{min-width:200px;border-bottom:1.5px solid #111;height:36px;display:flex;align-items:flex-end}.nf-sig img{max-height:34px}
-.nf-tt{width:100%;border-collapse:collapse;font-size:12.5px}.nf-tt th{background:#111;color:#fff;font:900 10px Lato,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding:6px;text-align:left}.nf-tt td{border-top:1px solid #e5dccd;padding:4px;vertical-align:top}
+.nf-tt{width:100%;border-collapse:collapse;font-size:12.5px}.nf-tt th{background:#111;color:#fff;font:900 10px Lato,sans-serif;text-transform:capitalize;padding:6px;text-align:left}.nf-tt td{border-top:1px solid #e5dccd;padding:4px;vertical-align:top}
 .nf-tt td input{width:100%;box-sizing:border-box;font:12.5px Lato,sans-serif;border:1.5px solid #c9c0b0;padding:3px 4px;color:#111}.nf-tt tr.red td{background:#fbe9e7}
-.nf-box{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(200px,1fr);gap:14px;padding:10px 16px 14px}.nf-inc{border:1.5px solid #111;padding:8px 10px;font-size:12.5px}.nf-inc b{font:900 10.5px Lato,sans-serif;letter-spacing:.7px;text-transform:uppercase}
+.nf-box{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(200px,1fr);gap:14px;padding:10px 16px 14px}.nf-inc{border:1.5px solid #111;padding:8px 10px;font-size:12.5px}.nf-inc b{font:900 10.5px Lato,sans-serif;text-transform:capitalize}
 .nf-inc label{display:flex;gap:6px;align-items:flex-start;margin-top:5px;font-weight:700}.nf-inc label.auto{color:#2e5d39}
 .nf-box textarea{width:100%;box-sizing:border-box;font:13px Lato,sans-serif;border:1.5px solid #c9c0b0;padding:6px;color:#111;min-height:110px}
 .nf-pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.nf-pl .card{border:1.5px solid #111;background:#fff;padding:12px 14px}.nf-pl .card h3{margin:0 0 8px;font:600 19px 'EB Garamond',serif}
 .nf-pl .r{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px;font-size:12.5px;margin-top:6px}
 .nf-fills{grid-column:1/-1;border:1.5px solid #111;background:#fff;margin:2px 0 4px}.nf-fills>summary{cursor:pointer;padding:7px 12px;font:900 12px Lato,sans-serif;color:#111}.nf-fills[open]>summary{border-bottom:1.5px solid #111}
-.nf-fh{background:#111;color:#fff;font:900 10px Lato,sans-serif;letter-spacing:.7px;text-transform:uppercase;padding:5px 12px}.nf-fills .nf-fr{padding:8px 12px}
+.nf-fh{background:#111;color:#fff;font:900 10px Lato,sans-serif;text-transform:capitalize;padding:5px 12px}.nf-fills .nf-fr{padding:8px 12px}
 @media (max-width:700px){.nf-wrap{grid-template-columns:minmax(0,1fr)}.nf-list{border-right:0;border-bottom:1.5px solid #e5dccd;padding:0 0 8px}.nf-fr{grid-template-columns:minmax(0,1fr)}.nf-box{grid-template-columns:minmax(0,1fr)}.nf-tt{display:block;overflow-x:auto}}`;
   function ensure(){if(document.getElementById('nfCss'))return;const s=document.createElement('style');s.id='nfCss';s.textContent=css;document.head.appendChild(s)}
   const TAG={g:'',n:'Needs you',s:'★ Standard answer',d:'Standard',y:'Yours',e:'✎ Edited',sig:'Sign'};

@@ -1,0 +1,32 @@
+/* The Grove · one way to read and show a clock time, for every tool.
+   read(text, call): minutes from the shoot day's midnight. A time typed without AM or PM is read as the one that falls
+   inside that shoot day, counting from its crew call (from an hour before the call, so a 5:30 crew meet stays AM): on a 6:00 AM call "4:30" is
+   4:30 PM; after a 6:00 PM call "1:15" is 1:15 AM the next morning (1515), so a night shoot's wrap after midnight stays
+   on the same shoot day. Accepts "2:15", "2 PM", "2pm", "2p", "4:30a", "1430", "14:30". Returns null for empty text and
+   undefined for text that isn't a time.
+   clock(minutes): "1:15 AM" (12-hour, always with AM or PM). */
+(function(){
+  'use strict';
+  let anchor=420;// the crew call of the day being worked on (minutes); 7:00 AM when none is known
+  function read(v,call){const s=String(v==null?'':v).trim().toLowerCase().replace(/\./g,'');if(!s)return null;
+    const m=s.match(/^(\d{1,2})(?:[:h]?(\d{2}))?\s*(am|pm|a|p|noon|midnight)?$/);if(!m)return undefined;
+    let h=+m[1],mi=+(m[2]||0);if(mi>59||h>24)return undefined;const ap=m[3]||'';
+    const c=call!=null&&isFinite(call)?+call:anchor;const dayStart=c-60;
+    if(ap==='noon')return 720;if(ap==='midnight')return 1440;
+    let t;
+    if(ap){if(h>12)return undefined;h=h%12;if(ap[0]==='p')h+=12;t=h*60+mi}
+    else if(h>12||h===0||/^0\d/.test(m[1])&&m[2]){t=(h%24)*60+mi}// typed as 24-hour (14:30, 06:15)
+    else{// no AM or PM: the first of AM / PM that falls inside the shoot day
+      const am=(h%12)*60+mi,pm=am+720;const fit=x=>{let y=x;while(y<dayStart)y+=1440;return y};return Math.min(fit(am),fit(pm))}
+    // with AM or PM given: a time before the day's start belongs to the next morning (a night shoot's wrap)
+    while(t<dayStart)t+=1440;if(t>=dayStart+1440)t-=1440;return t}
+  function clock(n){if(n==null||!isFinite(n))return '';n=Math.round(n);const d=((n%1440)+1440)%1440;let h=Math.floor(d/60);const mi=d%60;const ap=h<12?'AM':'PM';h=h%12||12;return `${h}:${String(mi).padStart(2,'0')} ${ap}`}
+  // a length of time with its unit: "1 hr 15 min", "45 min"
+  function dur(n){if(n==null||!isFinite(n))return '';n=Math.round(n);const neg=n<0;n=Math.abs(n);const h=Math.floor(n/60),m=n%60;return (neg?'−':'')+(h?`${h} hr${m?` ${m} min`:''}`:`${m} min`)}
+  // "1h", "1 hr 15", "45 min", "1:15", "90" (minutes) → minutes
+  function readDur(v){const s=String(v==null?'':v).trim().toLowerCase();if(!s)return null;let m;
+    if((m=s.match(/^(\d+):(\d{2})$/)))return +m[1]*60+ +m[2];
+    if((m=s.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ou)?r?s?)?\s*(?:(\d+)\s*(?:m(?:in(?:ute)?s?)?)?)?$/))&&(m[1]||m[2])&&/h|m/.test(s))return Math.round((+m[1]||0)*60+(+m[2]||0));
+    if((m=s.match(/^(\d+(?:\.\d+)?)$/)))return Math.round(+m[1]);return undefined}
+  window.GroveTime={read,clock,dur,readDur,setCall(c){if(c!=null&&isFinite(c))anchor=+c},call:()=>anchor};
+})();

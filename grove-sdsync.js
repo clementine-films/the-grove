@@ -121,7 +121,7 @@
     if(fdOn()&&CAST[k].sd)return h+`<div class="sec"><b>From the imported script</b><div class="cutb"><button class="btn sm" onclick="GroveBoard.castAs('${k}','dp')">Make Day Player</button><button class="btn sm" onclick="if(this.dataset.ok){GroveBoard.castAs('${k}','x')}else{this.dataset.ok=1;this.textContent='Confirm: not a character'}">Not a character</button></div></div>`;
     if(castScenes(k).some(sc=>S[sc].src==='sd'))return h;
     return h+`<div class="sec"><button class="btn sm danger" onclick="if(this.dataset.ok){GroveSD.delCast('${k}')}else{this.dataset.ok=1;this.textContent='Confirm: remove from every scene'}">Delete cast member</button></div>`}}
-  {const st=document.createElement('style');st.textContent=`.cutmk{display:inline-block;background:#111;color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:1px 5px;border-radius:3px;margin-right:6px;vertical-align:1px}
+  {const st=document.createElement('style');st.textContent=`.cutmk{display:inline-block;background:#111;color:#fff;font-size:9.5px;font-weight:700;text-transform:capitalize;padding:1px 5px;border-radius:3px;margin-right:6px;vertical-align:1px}
     .cutsec{background:#fff4ec;border-left:4px solid #bd5103}.cutb{display:flex;gap:8px;margin-top:8px}`;document.head.appendChild(st)}
 
   // a Day Player made from imported cast can go back to Cast

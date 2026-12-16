@@ -15,7 +15,7 @@
 .cvmk{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;cursor:pointer;flex:0 0 auto}
 .cvmk svg{display:block}.cvmk:hover svg{stroke-width:2.2}
 .cv-ln{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.cv-ln .lb{font:900 11px Lato,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#111;flex:0 0 auto}
+.cv-ln .lb{font:900 11px Lato,sans-serif;text-transform:capitalize;color:#111;flex:0 0 auto}
 .cv-ln .v{flex:1;min-width:0;font-size:13px;color:#111}
 .cv-sc{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #eee5d6;font-size:13px;color:#111}
 .cv-sc:last-child{border-bottom:0}.cv-sc>span{flex:1;min-width:0}

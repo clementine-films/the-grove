@@ -287,7 +287,7 @@ She reads.`};
 
   // ---------- people (crew of 21 + 3 cast = 24 fed a day)
   const crew=[
-    ['Arsh','PRODUCTION','Producer','Fort Greene, BK'],['Nell Park','PRODUCTION','Producer','Bed-Stuy, BK'],['Max Reyes','PRODUCTION','Director','Williamsburg, BK'],
+    ['Arsh Dhillon','PRODUCTION','Producer','Fort Greene, BK'],['Nell Park','PRODUCTION','Producer','Bed-Stuy, BK'],['Max Reyes','PRODUCTION','Director','Williamsburg, BK'],
     ['Leo Marsh','PRODUCTION','1st AD','Bushwick, BK'],['Ivy Chen','PRODUCTION','2nd AD','Astoria, Queens'],['Ruth Okafor','PRODUCTION','Script Supervisor','Harlem'],
     ['Priya Kaur','CAMERA','DP','Ridgewood, Queens'],['Dev Shah','CAMERA','1st AC','Bushwick, BK'],['Kai Moreno','CAMERA','2nd AC','Sunset Park, BK'],
     ['Jo Kim','ELECTRIC','Gaffer','Ridgewood, Queens'],['Theo Vance','ELECTRIC','Electrician','Greenpoint, BK'],['Sal Romero','GRIP','Key Grip','Bushwick, BK'],['Nia Brooks','GRIP','Grip','Crown Heights, BK'],
@@ -341,7 +341,7 @@ She reads.`};
   function linesV1(){const L=lines();L.A[2210]=[line('Art Department purchases','1','Allow',1,1200)];L.A[3416]=[line('Catered lunch','FED','Each','SD',12,{vn:'Warwick Valley Kitchen'})];L.A[2611].splice(1,1);return L}
 
   function money(t0){const d=k=>dayIso(t0,k);  // k: 0 = today; shoot day 1 = −3
-    const cards=[{id:'c1',name:'Producer card · Arsh',kind:'PRODUCTION',owner:'Production',holder:'Arsh'},
+    const cards=[{id:'c1',name:'Producer card · Arsh Dhillon',kind:'PRODUCTION',owner:'Production',holder:'Arsh Dhillon'},
       {id:'c2',name:'Director card · Max',kind:'PERSONAL',owner:'Max Reyes',holder:'Max Reyes'},
       {id:'c3',name:'Petty cash · Leo',kind:'PETTY',owner:'Production',holder:'Leo Marsh',float:300,fdt:d(-4),num:'1'},
       {id:'c4',name:'Petty cash · Sam',kind:'PETTY',owner:'Production',holder:'Sam Cole',float:null,num:'2'}];
@@ -616,22 +616,22 @@ She reads.`};
       const FH=['FARMHOUSE – KITCHEN','FARMHOUSE – JUNE\'S ROOM','FARMHOUSE – PORCH'],OR=['ORCHARD – ROWS','ORCHARD – HILLTOP','ORCHARD – BARN','BARN'];
       const C=(id,name,stage,sets,o)=>Object.assign({id:'scand~'+id,name,stage,sets,address:'',owner:'',free:{},rep:GroveScout.newRep(),pwr:[],ph:[]},o||{});
       GroveScout.seed(h,{cands:[
-        C('s1','Hollow Creek farmhouse','Locked',FH,{loc:'Farmhouse',lockSets:FH,address:'Hollow Creek Rd, Warwick, NY',owner:'Dale H. · (845) 555-0141',free:{3:'y',4:'y'},meet:'1 hr 35 min',other:'On the same property',on:D(-48),at:'6:30 PM',who:'Arsh · Max Reyes · Priya Kaur',
+        C('s1','Hollow Creek farmhouse','Locked',FH,{loc:'Farmhouse',lockSets:FH,address:'Hollow Creek Rd, Warwick, NY',owner:'Dale H. · (845) 555-0141',free:{3:'y',4:'y'},meet:'1 hr 35 min',other:'On the same property',on:D(-48),at:'6:30 PM',who:'Arsh Dhillon · Max Reyes · Priya Kaur',
           rep:report({look:['Kitchen is the script’s kitchen','Clear the counters, swap the curtains','Microwave, smart thermostat','June’s Room = back bedroom'],frame:['Kitchen 14 × 16 ft','From the hallway door','8 ft, beams','Two windows over the sink',''],
             sound:['Quiet road, a car every few minutes','Both shut off at the unit · tested',['Dog next door barks at dusk'],'Soft: rugs and curtains','Scouted 6:30 PM'],around:['Dale will tell them','None','','Two bars · wifi in the house'],
             light:['Kitchen windows face west',['Sink windows face the road: headlights at night'],'Porch is covered',null],power:['Basement stairs, labeled','',['Porch circuit shares with the well pump'],'Generator can sit behind the barn'],
             space:['Front parlor','Upstairs bedroom','Dining room','Mudroom','Barn, tables for 24'],park:['Field lot by the barn','Side door, three steps','',null],safe:['Two: downstairs and upstairs','St. Anthony Community Hospital, Warwick','Front, side, porch','Mudroom shelf','Steep basement stairs'],
             paper:['Dale H.','NYU Location Agreement','Town of Warwick',null,'Shoes off upstairs · quiet after 10:00 PM']}),
           pwr:[{id:'w1',name:'Kitchen counter circuit',kind:'house',a:20,v:120,set:'FARMHOUSE – KITCHEN',sent:true},{id:'w2',name:'Upstairs circuit',kind:'house',a:15,v:120,set:'',sent:true},{id:'w3',name:'Porch circuit',kind:'house',a:15,v:120,set:'FARMHOUSE – PORCH',sent:true},{id:'w4',name:'Generator behind the barn',kind:'ext',a:'',v:'',set:'',sent:true}]}),
-        C('s2','Pine Hill house','On Hold',FH,{address:'41 Pine Hill Rd, Chester, NY',owner:'Ruth P. · (845) 555-0166',free:{3:'y',4:'y'},meet:'1 hr 20 min',other:'25 min',on:D(-47),at:'2:00 PM',who:'Arsh · Max Reyes',
+        C('s2','Pine Hill house','On Hold',FH,{address:'41 Pine Hill Rd, Chester, NY',owner:'Ruth P. · (845) 555-0166',free:{3:'y',4:'y'},meet:'1 hr 20 min',other:'25 min',on:D(-47),at:'2:00 PM',who:'Arsh Dhillon · Max Reyes',
           rep:report({frame:['Kitchen 11 × 12 ft',['No room to back up for the wide'],'','',''],around:[null,null,null,null],light:[null,null,null,null],space:['','',['No room big enough for the meal'],'',''],paper:[null,null,null,null,null]})}),
-        C('s3','Applewood guesthouse','Dropped',FH.slice(0,2),{address:'8 Mill St, Florida, NY',owner:'Front desk · (845) 555-0120',free:{3:'y',4:'n'},meet:'1 hr 30 min',other:'15 min',on:D(-47),at:'4:15 PM',who:'Arsh',
+        C('s3','Applewood guesthouse','Dropped',FH.slice(0,2),{address:'8 Mill St, Florida, NY',owner:'Front desk · (845) 555-0120',free:{3:'y',4:'n'},meet:'1 hr 30 min',other:'15 min',on:D(-47),at:'4:15 PM',who:'Arsh Dhillon',
           rep:report({look:['',['Renovated: reads as a rental, not a home'],'',''],sound:['',['Ice machine in the hall'],['Guests next door'],'',''],around:[null,null,null,null],light:[null,null,null,null],power:[null,null,null,null],space:[null,null,null,null,null],paper:[null,null,null,null,null]})}),
-        C('s4','Hollow Creek Orchard','Locked',OR,{loc:'Orchard',lockSets:OR,address:'Hollow Creek Orchard, Warwick, NY',owner:'Dale H. · (845) 555-0141',free:{1:'y',2:'y'},meet:'1 hr 35 min',other:'12 min to the farm stand',on:D(-48),at:'7:00 AM',who:'Arsh · Max Reyes · Priya Kaur',
+        C('s4','Hollow Creek Orchard','Locked',OR,{loc:'Orchard',lockSets:OR,address:'Hollow Creek Orchard, Warwick, NY',owner:'Dale H. · (845) 555-0141',free:{1:'y',2:'y'},meet:'1 hr 35 min',other:'12 min to the farm stand',on:D(-48),at:'7:00 AM',who:'Arsh Dhillon · Max Reyes · Priya Kaur',
           rep:report({sound:[['Route 94 is audible from the lower rows'],'','','',''],power:['Barn, by the door','',['Barn has one 20 A circuit'],'Generator can sit behind the barn']}),pwr:[{id:'w1',name:'Barn circuit',kind:'house',a:20,v:120,set:'BARN',sent:true}]}),
-        C('s5','Stony Ridge Orchard','Dropped',OR.slice(0,2),{address:'210 Ridge Rd, Pine Island, NY',owner:'Farm office · (845) 555-0155',free:{1:'n',2:'y'},meet:'1 hr 50 min',on:D(-49),at:'10:00 AM',who:'Arsh',
+        C('s5','Stony Ridge Orchard','Dropped',OR.slice(0,2),{address:'210 Ridge Rd, Pine Island, NY',owner:'Farm office · (845) 555-0155',free:{1:'n',2:'y'},meet:'1 hr 50 min',on:D(-49),at:'10:00 AM',who:'Arsh Dhillon',
           rep:report({look:[['Trees are trellised: not the orchard in the script'],'','',''],around:[null,null,null,null],light:[null,null,null,null],power:[null,null,null,null],space:[null,null,null,null,null],park:[null,null,null,null],safe:[null,null,null,null,null],paper:[null,null,null,null,null]})}),
-        C('s6','Route 94 farm stand','Locked',['FARM STAND'],{loc:'Farm Stand',lockSets:['FARM STAND'],address:'Route 94 farm stand, Warwick, NY',owner:'Stand owner · (845) 555-0172',free:{2:'y',5:'y'},meet:'1 hr 40 min',other:'12 min to the orchard',on:D(-48),at:'11:30 AM',who:'Arsh · Max Reyes · Priya Kaur',
+        C('s6','Route 94 farm stand','Locked',['FARM STAND'],{loc:'Farm Stand',lockSets:['FARM STAND'],address:'Route 94 farm stand, Warwick, NY',owner:'Stand owner · (845) 555-0172',free:{2:'y',5:'y'},meet:'1 hr 40 min',other:'12 min to the orchard',on:D(-48),at:'11:30 AM',who:'Arsh Dhillon · Max Reyes · Priya Kaur',
           rep:report({sound:[['Trucks on Route 94: hold for sound'],'','','',''],look:['','','',['Stand’s own sign is in every wide']],power:['None on site',null,null,'Battery station only']})})],
         techs:[
           {id:'tscout~s1',loc:'Orchard',date:D(-27),start:'7:00 AM',who:[P(3),P(1),P(4),P(7),P(10),P(12),P(16)],also:'',notes:[
@@ -648,7 +648,7 @@ She reads.`};
             {id:'n1',dept:'Electric',n:'Porch circuit shares with the well pump: porch units go on the generator',set:'FARMHOUSE – PORCH',fix:true,own:P(10),by:'Day 4',done:false,ph:[]},{id:'n2',dept:'Grip',n:'Black out the sink windows for Sc 3: duvetyne and a frame outside',set:'FARMHOUSE – KITCHEN',fix:true,own:P(12),by:'Day 3',done:true,ph:[]},
             {id:'n3',dept:'Sound',n:'Refrigerator off during takes: a note on the door to turn it back on',set:'FARMHOUSE – KITCHEN',fix:false,ph:[]},{id:'n4',dept:'Camera',n:'June’s room fits a 35 mm from the doorway only',set:'FARMHOUSE – JUNE\'S ROOM',fix:false,ph:[]}]}],
         cfg:{fx:[{id:'f1',n:'Ask Dale to keep the dog in at dusk on Day 4',loc:'Farmhouse',own:P(1),by:'Day 4',done:false}]},
-        pq:[{id:'qs1',cand:'scand~s1',name:'Kitchen counter circuit',kind:'house',a:20,v:120,loc:'Farmhouse',set:'FARMHOUSE – KITCHEN',by:'Arsh',at:now-2*864e5},{id:'qs2',cand:'scand~s1',name:'Generator behind the barn',kind:'ext',a:0,v:120,loc:'Farmhouse',set:'',by:'Arsh',at:now-2*864e5}]})}
+        pq:[{id:'qs1',cand:'scand~s1',name:'Kitchen counter circuit',kind:'house',a:20,v:120,loc:'Farmhouse',set:'FARMHOUSE – KITCHEN',by:'Arsh Dhillon',at:now-2*864e5},{id:'qs2',cand:'scand~s1',name:'Generator behind the barn',kind:'ext',a:0,v:120,loc:'Farmhouse',set:'',by:'Arsh Dhillon',at:now-2*864e5}]})}
     if(window.GroveSB)try{await GroveSB.seed(h,boards(t0))}catch(x){console.warn('storyboard sample',x)}
     // the Production Timeline's "Boards approved" milestone ticks itself from the Storyboard
     h.put('tl',{t:'tl',ar:'tl',w:['tl'],d:{ms:[{id:'msBoards',name:'Boards approved',stage:'pre',rule:{k:'from',a:'T',off:-10},imp:'desk',own:['Director'],auto:'boards'}],prog:null,cd:{role:'Director'}}});
