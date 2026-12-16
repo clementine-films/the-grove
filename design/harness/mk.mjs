@@ -98,8 +98,10 @@ export default async function(page,ok,shot,errs){
   // ---------- K70 stripboard + call sheet + map
   await ev(()=>{GroveShell.tool('sched');page='Schedule';render()});await W(1500);await blur();
   const sbv=await ev(()=>{const v=GroveMoreKeys.view();return v&&v.key});console.log('sched view',sbv,await ev(()=>[...new Set([...document.querySelectorAll('#main table')].map(t=>t.className))].join('|')));
-  for(let i=0;i<2;i++){await key('Meta+Equal',300);const z=await ev(()=>GroveMoreKeys.zoomOf('sb'));ok(`K70 ⌘+ zooms the stripboard (${z})`,z>1);await key('Meta+Minus',300);await key('Meta+Minus',300);ok(`K70 ⌘− zooms out (${await ev(()=>GroveMoreKeys.zoomOf('sb'))})`,(await ev(()=>GroveMoreKeys.zoomOf('sb')))<1);
-    await key('Meta+Shift+F',300);ok(`K70 ⇧⌘F fits (${await ev(()=>GroveMoreKeys.zoomOf('sb'))})`,(await ev(()=>GroveMoreKeys.zoomOf('sb')))<=1)}
+  const rd=()=>ev(()=>(document.querySelector('.bzoom b')||{}).textContent);
+  for(let i=0;i<2;i++){await key('Meta+Minus',400);ok(`K70 ⌘− zooms the stripboard out with its own control (${await rd()})`,(await rd())==='85%');await key('Meta+Minus',400);ok(`again (${await rd()})`,(await rd())==='70%');
+    await key('Meta+Equal',400);ok(`K70 ⌘+ zooms back in (${await rd()})`,(await rd())==='85%');await key('Meta+Shift+F',500);
+    ok(`K70 ⇧⌘F fits the stripboard on screen (${await rd()})`,await ev(()=>{const v=GroveMoreKeys.view();return v.el.getBoundingClientRect().width<=innerWidth}));await key('Meta+Equal',400);await key('Meta+Equal',400);ok(`⌘+ stops at 100% (${await rd()})`,(await rd())==='100%')}
   const sc0=await ev(()=>{const v=GroveMoreKeys.view();let p=v.el.parentElement;while(p&&!(p.scrollWidth>p.clientWidth+2||p.scrollHeight>p.clientHeight+2))p=p.parentElement;p=p||document.scrollingElement;return [p.scrollLeft,p.scrollTop,String(p.className||p.tagName).slice(0,20)]});
   await ev(()=>{GroveMoreKeys&&0});await page.mouse.move(700,500);await page.keyboard.down('Space');await page.mouse.down();await page.mouse.move(500,350,{steps:6});await page.mouse.up();await page.keyboard.up('Space');await W(300);
   const sc1=await ev(()=>{const v=GroveMoreKeys.view();let p=v.el.parentElement;while(p&&!(p.scrollWidth>p.clientWidth+2||p.scrollHeight>p.clientHeight+2))p=p.parentElement;p=p||document.scrollingElement;return [p.scrollLeft,p.scrollTop]});

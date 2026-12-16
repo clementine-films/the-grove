@@ -115,8 +115,13 @@
   const scroller=el=>{for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflow+s.overflowX+s.overflowY)&&(p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2))return p}return document.scrollingElement};
   const apply=()=>{const v=view();if(!v||v.map)return;const z=Z.get(v.key);if(z==null)return;if(v.el.style.zoom!==String(z))v.el.style.zoom=String(z)};
   new MutationObserver(()=>{if(Z.size)requestAnimationFrame(apply)}).observe(document.documentElement,{childList:true,subtree:true});
-  function zoom(v,d){const z0=Z.get(v.key)||1;const z=d===0?1:Math.max(.4,Math.min(2.5,Math.round((z0*(d>0?1.15:1/1.15))*100)/100));Z.set(v.key,z);v.el.style.zoom=String(z)}
-  function fit(v){if(v.map){GroveTMap.fit();return}const sc=scroller(v.el);const z0=Z.get(v.key)||1;const w=v.el.scrollWidth*z0,h=v.el.scrollHeight*z0;
+  // the stripboard has its own zoom (− 100% + in its bar, GroveBreak): the keys press it so the readout stays true
+  const sbZ=()=>{const b=document.querySelector('.bzoom b');return b?parseInt(b.textContent,10)||100:100};
+  function zoom(v,d){if(v.key==='sb'&&window.GroveBreak&&GroveBreak.zoom){GroveBreak.zoom(d>0?1:-1);return}const z0=Z.get(v.key)||1;const z=d===0?1:Math.max(.4,Math.min(2.5,Math.round((z0*(d>0?1.15:1/1.15))*100)/100));Z.set(v.key,z);v.el.style.zoom=String(z)}
+  function fit(v){if(v.map){GroveTMap.fit();return}
+    if(v.key==='sb'&&window.GroveBreak&&GroveBreak.zoom){const sc=scroller(v.el);const W=(sc===document.scrollingElement?innerWidth:sc.clientWidth)-4;
+      for(let i=0;i<12;i++){const z0=sbZ();GroveBreak.zoom(1);if(sbZ()===z0)break}
+      for(let i=0;i<12;i++){const el=view().el;if(el.getBoundingClientRect().width<=W)break;const z0=sbZ();GroveBreak.zoom(-1);if(sbZ()===z0)break}return}const sc=scroller(v.el);const z0=Z.get(v.key)||1;const w=v.el.scrollWidth*z0,h=v.el.scrollHeight*z0;
     const W=(sc===document.scrollingElement?innerWidth:sc.clientWidth)-8,Hh=(sc===document.scrollingElement?innerHeight:sc.clientHeight)-8;
     const z=Math.max(.4,Math.min(1,Math.min(W/w,v.key==='cs'?Hh/h:9)*z0));Z.set(v.key,Math.round(z*100)/100);v.el.style.zoom=String(Z.get(v.key));sc.scrollLeft=0}
   window.addEventListener('keydown',ev=>{const a=document.activeElement;if(a&&G.isTyping(a))return;if(!(ev.metaKey||ev.ctrlKey)||ev.altKey)return;
@@ -134,5 +139,5 @@
   window.addEventListener('mouseup',()=>{if(!drag)return;drag=null;document.body.classList.remove('gk-drag')},true);
   window.addEventListener('click',ev=>{if(space){ev.preventDefault();ev.stopPropagation()}},true);
   for(const t of ['sched','call'])K.add(t,[['Space + drag · ⌘+ ⌘− · ⇧⌘F','Move around · zoom in or out · fit it on screen (map, stripboard, call sheet)',null]]);
-  window.GroveMoreKeys={view,zoomOf:k=>Z.get(k)||1};
+  window.GroveMoreKeys={view,zoomOf:k=>k==='sb'?sbZ()/100:(Z.get(k)||1)};
 })();
