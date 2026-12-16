@@ -24,7 +24,7 @@ can't be opened from a new chat; work from the doc's P-rows (1.1=P1, 1.4=P7, 1.5
   blank values a tool fills in on its own, `tv`/`lnh`/`lyMig1`, `reset:'Normal'` and the Schedule's print settings don't count (they were making a fresh final
   read "changed" within seconds). Finals made before this compare the old way.
 - **Tests (design/harness):** lock.mjs 22/22, dprlock.mjs 17/17, creditlock.mjs 8/8, wblock.mjs 9/9 at 1440x900, 1280x800 and 390x844 (lock + dprlock), every
-  control twice, leave and come back, refresh. Regression: wbtest 75/75, dpr.mjs 60/60, bbk 105/105, bud2 188/188, openundo 23/23 (one flaky run: hat:phs),
+  control twice, leave and come back, refresh. Regression: wbtest 75/75, dpr.mjs 60/60, bbk 105/105, bud2 188/188, openundo 23/23 (one flaky run: hat:phs), hat6 177/177,
   credits 151/152 (the drag check is flaky on the old code too).
 - **Seen, not fixed:** the DPR page on a phone has no phone layout (side menu + page squeezed; part of 4.6). Permit status set to its own value doesn't change the Wrap Book.
 **Still to build (unchanged otherwise):** 1.2, 1.4 rest, 1.5, 1.6, 1.7, 1.8 homes, 1.9 date module, 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x; then discuss removing people from the budget.
