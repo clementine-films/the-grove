@@ -104,7 +104,9 @@
   .cl-ln .x{border:0;background:none;color:#111;font-size:13px;cursor:pointer;padding:0 2px;margin-left:auto}.cl-ln .x:hover{color:#bd5103}
   .cl-dz.dz>.cl-g{outline:2px dashed #bd5103;outline-offset:-2px}
   .cl-cn{display:inline-grid;grid-template-columns:22px 22px;gap:3px;vertical-align:middle}.cl-cn button{width:22px;height:22px;border:1.5px solid #111;background:#fff;cursor:pointer;padding:0}.cl-cn button.on{background:#bd5103;border-color:#bd5103}`;
-  function addCss(){if(document.getElementById('clCss'))return;const s=document.createElement('style');s.id='clCss';s.textContent=css;document.head.appendChild(s)}
+  // F3 (Dec 15): on a phone the side nav is a scrolling tab row across the top (like Producer Hat's), not half the screen
+  const PHCSS='@media (max-width:700px){.wrap.cl-on{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}.wrap.cl-on .side{grid-column:1/-1;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;gap:2px;padding:6px 8px;border-right:0;border-bottom:1.5px solid #111;max-width:100vw}.wrap.cl-on .side .grp{display:none}.wrap.cl-on .side .nav{flex:0 0 auto;width:auto;white-space:nowrap;padding:8px 12px}.wrap.cl-on .side .nav.on{box-shadow:inset 0 -3px 0 #bd5103}}';
+  function addCss(){if(document.getElementById('clCss'))return;const s=document.createElement('style');s.id='clCss';s.textContent=css+PHCSS;document.head.appendChild(s)}
 
   // ---------- helpers
   const e=t=>esc(t);
@@ -624,7 +626,7 @@
     // Read before _r(): the redraws wrapped inside it empty the page first.
     const M0=document.getElementById('main');const ed0=M0&&M0.querySelector('#clEd');let edK=null;if(ed0&&(ed0.contains(document.activeElement)||document.activeElement===ed0||(()=>{const f=get(ed0.dataset.form);return !!(f&&f.doc&&f.doc.rich)&&JSON.stringify(edParse(ed0))===JSON.stringify(f.doc.rich)})())){const sl=window.getSelection();edK={n:ed0,id:ed0.dataset.form,r:sl&&sl.rangeCount&&ed0.contains(sl.anchorNode)?(x=>({sc:x.startContainer,so:x.startOffset,ec:x.endContainer,eo:x.endOffset}))(sl.getRangeAt(0)):null,a:document.activeElement}}
     const keep=M0?[...M0.querySelectorAll('[data-keep]')].map(el=>({k:el.dataset.keep,v:el.value,a:el.selectionStart,b:el.selectionEnd,f:document.activeElement===el,s:el.scrollTop,t:el.dataset.t})):[];const insOpen=!!(M0&&M0.querySelector('#clIns .cl-insm:not([hidden])'));const sure=M0?[...M0.querySelectorAll('button[data-sure]')].map(b=>[b.getAttribute('onclick'),b.textContent]):[];
-    _r();{const wr=document.querySelector('.wrap');if(wr)wr.classList.remove('mu-on')}if(typeof PROD==='undefined'||!PROD||GroveBoard.tool()!=='clear')return;const fn=PAGES[page];if(!fn)return;addCss();const h0=H();
+    _r();{const wr=document.querySelector('.wrap');if(wr){wr.classList.remove('mu-on');wr.classList.toggle('cl-on',typeof PROD!=='undefined'&&!!PROD&&GroveBoard.tool()==='clear')}}if(typeof PROD==='undefined'||!PROD||GroveBoard.tool()!=='clear')return;const fn=PAGES[page];if(!fn)return;addCss();const h0=H();
     if(h0&&h0.sensCan('money','v')&&!h0._sensOn.money){h0.sensLoad('money').then(()=>render())}
     if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact){h0.sensLoad('contact').then(()=>render())}
     if(GS()&&!GS().loaded()&&myId()&&!sgAsk){sgAsk=true;GS().load().then(()=>{sgAsk=false;if(GS().loaded())render()})}

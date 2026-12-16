@@ -31,7 +31,7 @@ export default async (page,ok,shot,errs)=>{
   ok('by department, with the person asked (Camera · the DP)',e1.ck.some(c=>c[2]==='CAMERA'&&c[3]==='Priya Kaur'));
   ok('areas checked with no change are listed',e1.none.includes('Budget')&&!e1.none.includes('Schedule & Shots'));
   const e2=await ev(()=>GroveHat.engine('4',[{k:'room',v:'cand:scand~s2@Stairwell'},{k:'ie',v:'EXT'},{k:'bg',v:3}],{}));
-  ok('move sc 4 to Pine Hill’s stairwell: Location, Company moves, Paperwork, Travel, Weather, Background tiles',['Location','Paperwork','Travel','Weather','Background'].every(n=>e2.tiles.some(t=>t.w===n))&&e2.tiles.some(t=>/^Company moves · Day/.test(t.w)));
+  ok('move sc 4 to Pine Hill’s stairwell: Location, Company moves, Paperwork, Travel, Weather, Background tiles',['Location','Paperwork','Travel','Weather','Background'].every(n=>e2.tiles.some(t=>t.w===n||(n==='Weather'&&/^Weather · Day/.test(t.w))))&&e2.tiles.some(t=>/^Company moves · Day/.test(t.w)));
   const f=n=>e2.fit.find(x=>x.n===n)||{};
   ok('fit is a degree per criterion: travel minutes read from Scouting = Misses, the scout report line = Meets, Glass roof = Not checked',f('Within 30 min of the Crew Meet').v==='x'&&f('Within 30 min of the Crew Meet').src==='auto'&&f('Room for camera').v==='m'&&f('Glass roof').v==='');
   ok('a missed Essential never blocks: nothing held for it (only the Fixed cap may hold the added meals), the line says what it misses',e2.hold.every(h=>h.k==='lim'&&/cap, Fixed/.test(h.t))&&e2.ess.k==='x'&&/Misses Essential “Within 30 min of the Crew Meet”/.test(e2.ess.t));

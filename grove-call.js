@@ -128,7 +128,7 @@
     const iso=(DAYS[d]||{}).iso;let sun=null;if(iso)try{sun=sunOf(iso)}catch(er){}
     const sunTxt=sun&&sun.rise!=null?`${clk(sun.rise)} · ${clk(sun.set)}`:'';const lightTxt=sun&&sun.golden!=null?`Golden hour ${clk(sun.golden)} · Twilight ends ${clk(sun.dusk)}`:'';
     return {d,c,p,rows,scenes,onset,crewCall,meetOp,meetName:meetOp?(meetOp.name||meetOp.address||'Crew Meet'):'',meal,first,wrapStart,loadOut,release,castRep,cast,dps,bg,crew,locs,places,ops,
-      sunTxt,lightTxt,iso,sq:seqd(d),date:(DAYS[d]||{}).date||''}}
+      sunTxt,lightTxt,iso,sq:seqd(d),date:(DAYS[d]||{}).date||'',wx:window.GroveWeather?GroveWeather.eff(d,c,crewCall,release):{weather:c.weather||'',hi:c.hi||'',lo:c.lo||'',feel:c.feel||'',f:{st:'none'}}}}
 
   // ---------- who gets which sheet
   const isMaster=x=>x.titles.some(t=>/producer/i.test(t)||/^director$/i.test(t.trim())||/^1st\s*ad$/i.test(t.trim())||/^first assistant director$/i.test(t.trim()));
@@ -140,7 +140,7 @@
     return out}
   // what each person's sheet says: the day's shared lines, Today's Schedule, and their own lines (the Master: everyone's)
   function dayLines(M){const c=M.c;const o={'Crew call':clk(M.crewCall),'Crew meet':M.meetName||'None','On-set crew call':clk(M.onset),'Shooting call':M.first?clk(M.first.start):'—',
-      'Meal':M.meal?clk(M.meal.start):'—','Est. wrap':clk(M.release),'Call label':c.label||'','Weather':[c.weather,c.hi||c.lo||c.feel?`${c.hi||'—'}° / ${c.lo||'—'}° · RealFeel ${c.feel||'—'}°`:''].filter(Boolean).join(' · '),
+      'Meal':M.meal?clk(M.meal.start):'—','Est. wrap':clk(M.release),'Call label':c.label||'','Weather':(w=>[w.weather,w.hi||w.lo||w.feel?`${w.hi||'—'}° / ${w.lo||'—'}° · Feels Like ${w.feel||'—'}°`:''].filter(Boolean).join(' · '))(M.wx||c),
       'Safety note':c.safety||'','Day note':c.note||'','Walkies':c.walkies||'','Nearest trains':c.trains||'','Set':M.locs.map(x=>x.n).join(' · ')};
     for(const L of M.locs){const v=locV(M,L.n);o['Bathroom · '+L.n]=v.bath;o['Nearest hospital · '+L.n]=v.hosp}
     for(const ty of OPT)o[ty]=M.places[ty].op?(M.places[ty].op.name||''):'';
@@ -159,7 +159,7 @@
   // ---------- what changed since each person's sheet was sent
   function diffs(M){const c=M.c;const R=recipients(M);const byId=Object.fromEntries(R.map(r=>[r.id,r]));const items={};const gone=[];
     for(const pid in c.sent){const s=c.sent[pid];const rc=byId[pid];if(!rc){gone.push(pid);continue}const now=sheetLines(M,rc);const was=s.snap||{};
-      for(const k of new Set([...Object.keys(was),...Object.keys(now)])){if(k==='_R')continue;if(k in now&&!(k in was)&&!/^Sc /.test(k)&&!(/^R:/.test(k)&&'_R' in was))continue;if(/^R:/.test(k)&&!('_R' in was))continue;const A=was[k]??'',B=now[k]??'';if(A===B)continue;
+      for(const k of new Set([...Object.keys(was),...Object.keys(now)])){if(k==='_R')continue;if(k in now&&!(k in was)&&!/^Sc /.test(k)&&!(/^R:/.test(k)&&'_R' in was))continue;if(/^R:/.test(k)&&!('_R' in was))continue;const A=was[k]??'',B=now[k]??'';if(A===B)continue;if(k==='Weather'&&!['weather','hi','lo','feel'].some(z=>String(c[z]||'').trim()))continue;
         const it=items[k]||(items[k]={k,was:A,now:B,ppl:[]});it.ppl.push(pid)}}
     return {items:Object.values(items),gone,R}}
   // grouped into the cards shown under CHANGED SINCE SENT
@@ -206,6 +206,8 @@
   const api={
     day(k){day=k;menu=false;render()},tab(k){tab=k;menu=false;render()},more(){more=!more;render()},
     info(k,v){setC(day,c=>{c[k]=String(v??'')},false)},
+    // a weather box: typing makes it hers; leaving the forecast's own value, or clearing it, returns it to the forecast
+    wxInfo(k,v,fc){v=String(v??'').trim();setC(day,c=>{c[k]=v&&v!==String(fc??'')?v:''},false)},
     // a safety line on this day's sheet: t = reworded ('' = the Schedule's wording), x = removed (0 = put back)
     sfx(key,f,v){setC(day,c=>{const X=Object.assign({},c.sfx||{});const o=Object.assign({},X[key]||{});if(f==='x'){if(v)o.x=1;else delete o.x}else{const t=String(v||'').trim();if(t)o.t=t;else delete o.t}if(Object.keys(o).length)X[key]=o;else delete X[key];if(Object.keys(X).length)c.sfx=X;else delete c.sfx})},
     // a set's bathroom / nearest hospital: from Locations, or typed for this day only
@@ -238,7 +240,7 @@
     // Sent, per person: ticking keeps what that person's sheet said
     // every tick is also logged in c.hist (who got which version, and what it said) for the Sent Versions page;
     // un-ticking right away takes the tick back out of the log
-    sent(id){const M=model(day);const rc=recipients(M).find(r=>r.id===id);setC(day,c=>{c.hist=Array.isArray(c.hist)?c.hist:[];
+    sent(id){try{if(window.GroveWeather)GroveWeather.refresh(day)}catch(x){}const M=model(day);const rc=recipients(M).find(r=>r.id===id);setC(day,c=>{c.hist=Array.isArray(c.hist)?c.hist:[];
       if(c.sent[id]){const s0=c.sent[id];c.hist=c.hist.filter(x=>!(x.id===id&&x.at===s0.at));delete c.sent[id];return}
       if(c.pend){c.rev=c.pend;c.revAt=Date.now();c.pend=0}const at=Date.now();const snap=rc?sheetLines(M,rc):{};
       c.sent[id]={at,rev:c.rev||0,by:uid(),snap};c.hist.push({id,at,rev:c.rev||0,by:uid(),name:rc?rc.name||'':'',sheet:rc?rc.sheet:'',snap});
@@ -348,11 +350,14 @@
   // Day tab
   function dayTab(M){const c=M.c;const f=(lab,k,ph,o={})=>`<label class="cs-f"><span>${lab}</span>${o.ta?`<textarea ${dis()} rows="${o.rows||2}" onchange="GroveCall.info('${k}',this.value)">${e(c[k])}</textarea>`:`<input ${dis()} value="${e(c[k])}" onchange="GroveCall.info('${k}',this.value)" aria-label="${e(lab)}">`}</label>`;
     const meal=M.meal;let h=`<div class="cs-sec"><h3>Day info</h3></div><div class="cs-g cs-g4">${f('CALL LABEL','label')}<label class="cs-f"><span>MEAL TIME</span>${meal?`<input class="${meal.typed?'':'calc'}" ${dis()} value="${e(clk(meal.start))}" onchange="GroveCall.rowTime(${a(meal.key)},this.value)" aria-label="Meal time">`:`<input disabled value="No meal row" aria-label="Meal time">`}</label>${f('WALKIES / SET COMMS','walkies','',{ta:1})}${f('NEAREST TRAINS','trains','',{ta:1})}</div>`;
-    h+=`<div class="cs-sec"><h3>Weather &amp; light</h3></div><div class="cs-g" style="grid-template-columns:2fr 1fr 1fr">${f('WEATHER','weather')}
-      <div class="cs-f"><span>HIGH · LOW · REALFEEL (°F)</span><div class="cs-trio">${['hi','lo','feel'].map((k,i)=>`<input ${dis()} value="${e(c[k])}" aria-label="${['High','Low','RealFeel'][i]}" onchange="GroveCall.info('${k}',this.value)">`).join('')}</div></div>
+    const W=M.wx||{};const wf=k=>W[k+'F']?'calc':'';const wv=k=>W[k]??'';const won=k=>`onchange="GroveCall.wxInfo('${k}',this.value,${a(W[k+'F']?W[k]:'')})"`;
+    const wst=(W.f||{}).st;
+    h+=`<div class="cs-sec"><h3>Weather &amp; light</h3></div><div class="cs-g" style="grid-template-columns:2fr 1fr 1fr"><label class="cs-f"><span>WEATHER</span><input class="${wf('weather')}" ${dis()} value="${e(wv('weather'))}" ${won('weather')} aria-label="Weather"></label>
+      <div class="cs-f"><span>HIGH · LOW · FEELS LIKE (°F)</span><div class="cs-trio">${['hi','lo','feel'].map((k,i)=>`<input class="${wf(k)}" ${dis()} value="${e(wv(k))}" aria-label="${['High','Low','Feels Like'][i]}" ${won(k)}>`).join('')}</div></div>
       <label class="cs-f"><span>SUNRISE · SUNSET</span><input class="${c.sunO?'':'calc'}" ${dis()} value="${e(c.sunO||M.sunTxt)}" onchange="GroveCall.info('sunO',this.value===${a(M.sunTxt)}?'':this.value)" aria-label="Sunrise and sunset"></label></div>
       <div class="cs-g" style="margin-top:10px"><label class="cs-f"><span>LIGHT NOTES</span><input class="${c.lightO?'':'calc'}" ${dis()} value="${e(c.lightO||M.lightTxt)}" onchange="GroveCall.info('lightO',this.value===${a(M.lightTxt)}?'':this.value)" aria-label="Light notes"></label></div>
-      ${M.iso?'':`<div style="font-size:12px;font-weight:700;margin-top:6px">Sunrise, sunset and light fill in once the first shoot day is set in the Schedule's Calendar.</div>`}`;
+      ${M.iso?'':`<div style="font-size:12px;font-weight:700;margin-top:6px">Sunrise, sunset and light fill in once the first shoot day is set in the Schedule's Calendar.</div>`}
+      <div class="cs-wxc" style="font-size:12px;font-weight:700;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">${wst==='ok'?'<span>Weather · <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#111">Open-Meteo</a></span>':wst==='wait'?'<span>Weather · Open-Meteo · looking it up</span>':''}${M.iso&&wst!=='ok'&&wst!=='wait'&&wst!=='past'?`<span>${wst==='far'?'More than 16 days out: the forecast fills in later.':wst==='fail'?'The forecast didn’t load.':'No place to forecast yet.'}</span>`:''}${M.iso&&wst!=='past'?`<a class="cs-acc" href="${e(window.GroveWeather?GroveWeather.acc(M.d):'https://www.accuweather.com/')}" target="_blank" rel="noopener" style="color:#111">AccuWeather for Day ${e(M.d)} ›</a>`:''}</div>`;
     h+=`<div class="cs-sec"><h3>Notes</h3></div><div class="cs-g cs-g2">${f('SAFETY NOTE · PRINTS FIRST','safety','',{ta:1})}${f('DAY NOTE','note','',{ta:1})}</div>`;
     try{if(window.GroveSafety){const F=GroveSafety.sheetLines(M.d,M.c);if(F.on.length||F.off.length){const ed=canEdit();
       h+=`<div class="cs-sfx" style="margin-top:8px;font-size:13px;color:#111;display:flex;flex-direction:column;gap:5px">${F.on.map(l=>`<div style="display:flex;gap:6px;align-items:center"><b style="flex:0 0 auto">⚠</b><input ${dis()} style="flex:1;min-width:0;font:700 13px Lato,sans-serif;border:1.5px solid ${l.ed?'#bd5103':'#c9c0b0'};padding:4px 6px;background:#fff;color:#111" aria-label="Safety line" value="${e(l.txt)}" onchange="GroveCall.sfx(${a(l.key)},'t',this.value===${a(l.orig)}?'':this.value)">${ed&&l.ed?`<button class="cs-x" title="Back to the Schedule’s wording" aria-label="Back to the Schedule’s wording" onclick="GroveCall.sfx(${a(l.key)},'t','')">↺</button>`:''}${ed?`<button class="cs-x" aria-label="Remove from this day’s sheet" onclick="GroveCall.sfx(${a(l.key)},'x',1)">✕</button>`:''}</div>`).join('')}${F.off.map(l=>`<div style="display:flex;gap:6px;align-items:center"><span style="flex:1;text-decoration:line-through">⚠  ${e(l.txt)}</span>${ed?`<button class="cs-a" style="background:none;border:0;color:#bd5103;font:900 12.5px Lato,sans-serif;cursor:pointer" onclick="GroveCall.sfx(${a(l.key)},'x',0)">Put back</button>`:''}</div>`).join('')}</div>`}}}catch(x){}
@@ -466,7 +471,7 @@
     return h}
 
   let curE=null;
-  function pageHTML(side){const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(day))day=ks[0];
+  function pageHTML(side){const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(day))day=ks[0];if(window.GroveWeather&&(pageHTML._d!==day||Date.now()-(pageHTML._t||0)>6e4)){pageHTML._d=day;pageHTML._t=Date.now();try{GroveWeather.refresh(day)}catch(x){}}
     curE=evalE();const M=model(day,{E:curE});if(!M)return `<div class="cs-empty">Day ${day} has nothing scheduled yet.</div>`;
     syncSrc(day,M);
     const counts={sch:plural(M.scenes.length,'scene'),cast:`${M.cast.length}${M.dps.length?` + ${plural(M.dps.length,'day player')}`:''}${M.bg.length?' + BG':''}`,crew:`${M.crew.filter(x=>!x.off).length}${M.crew.some(x=>x.exc)?` · ${plural(M.crew.filter(x=>x.exc).length,'exception')}`:''}`};

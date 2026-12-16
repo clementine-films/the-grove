@@ -86,8 +86,30 @@
     if(m.t==='rx'){const c=((o.sw[m.sc]||{}).ch||[]).find(z=>z.k===m.k);if(c)return {k:'ok',p:x.dirFull()||'the director',note:'Agreed ahead'+(c.at?' · '+x.dLong(c.at):'')}}
     return x.ownerOf(o,{els:mels(m).filter(id=>x.elOf(o,id))})}
   const blkOf=m=>m.t==='rx'?(m.blk||[]):m.t==='mv'&&m.to!=='bone'?[{k:'day',v:String(m.to)}]:[];
-  const missing=m=>{const x=X();if(m.t==='mv'||m.t==='rx')return !x.SCN()[m.sc]?`Sc ${m.sc} is no longer in the script`:m.t==='mv'&&m.to!=='bone'&&!x.dayKeys().includes(String(m.to))?'That shoot day is gone':'';if(m.t==='ln')return lineOf(m.key)?'':'That budget line is gone';if(m.t==='pb'){const y=elN(m.el);return y&&(y.pb||{}).v?'':'That Plan B is gone'}return ''};
+  // Dec 15 (call 11): a scene change can be added with empty values; they open inline in the stack, and it counts once they're filled
+  const NEEDV=new Set(['room','ie','tod','day','castout','bg','double','add','rem','setups','e8','light','tagadd','tagrem']);
+  const blanksB=blk=>(blk||[]).map((b,i)=>[b,i]).filter(([b])=>NEEDV.has(b.k)&&(b.v===''||b.v==null)).map(([,i])=>i);
+  const blanks=m=>m.t==='rx'?blanksB(m.blk):[];
+  const missing=m=>{const x=X();if(m.t==='rx'&&x.SCN()[m.sc]&&blanks(m).length)return 'Fill in '+(blanks(m).length===1?'its blank':'its '+blanks(m).length+' blanks')+' to try it';if(m.t==='mv'||m.t==='rx')return !x.SCN()[m.sc]?`Sc ${m.sc} is no longer in the script`:m.t==='mv'&&m.to!=='bone'&&!x.dayKeys().includes(String(m.to))?'That shoot day is gone':'';if(m.t==='ln')return lineOf(m.key)?'':'That budget line is gone';if(m.t==='pb'){const y=elN(m.el);return y&&(y.pb||{}).v?'':'That Plan B is gone'}return ''};
 
+  // ---------- Dec 15 (call 9): facts behind the dashed numbers a new call brings (meals, a rideshare, notice, the drive back)
+  const isoL=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const onDayN=(n,d)=>{const t=String(n.days||'').toLowerCase().trim();if(!t)return false;if(t==='all')return true;return t.split(/[,\s]+/).some(p=>{const m=/^(\d+)\s*[–-]\s*(\d+)$/.exec(p);return m?(+d>=+m[1]&&+d<=+m[2]):p===String(d)})};
+  const mealNd=d=>X().needs().find(n=>!n.cut&&n.dept==='Craft Service & Catering'&&onDayN(n,d)&&+n.q>0)||null;
+  const ndEst=id=>safe(()=>{const v=GroveBB.num((H().sens(id)||{}).est);return v==null?null:+v},null);
+  // a rideshare is only brought up where the person already rides one in a Travel plan (a Rideshare vehicle, or rideshare / car service as their way)
+  function ridesOf(c){const pp=safe(()=>GrovePeople.castPP(c),null);if(!pp||!pp.id)return false;
+    return X().dayKeys().some(d=>{const r=safe(()=>H().get('trv~'+d),null);const p=r&&r.d;if(!p)return false;const me=(p.ppl||{})[pp.id]||{};const v=(p.veh||[]).find(z=>z.id===me.veh);return (v&&v.kind==='Rideshare')||/rideshare|car service/i.test(String(me.mode||(me.home||{}).mode||''))})}
+  // what a rideshare costs: a budget line for rideshares (its rate), else the rideshares paid in Expenses (their average). Nothing held → null.
+  function rideCost(){const x=X();const RE=/\b(rideshares?|car service|uber|lyft|taxi|cab)\b/i;
+    if(x.BBready()){const l=x.allLines().find(z=>RE.test(x.lineLabel(z)));if(l){const r=+((l.r||{}).r);const v=r>0?r:x.lineAmt(l).t;if(v>0)return {v:Math.round(v),why:`From Budget & Books · ${x.acctFull(l.a)} · ${x.lineLabel(l)}`}}}
+    const E=safe(()=>GroveBBX.entries(GroveBBX.X()).filter(r=>RE.test((r.desc||'')+' '+(r.ven||''))&&+r.amt>0),[])||[];if(E.length){const v=Math.round(E.reduce((s,r)=>s+(+r.amt),0)/E.length);return {v,why:`From Expenses · the ${E.length===1?'rideshare':E.length+' rideshares'} paid so far${E.length>1?', on average':''}`}}return null}
+  // notice: how long before call this production's call sheets have gone out (the median of every sent day), else my assumption
+  function noticeProp(){const x=X();const F=x.sqFacts();const L=[];x.dayKeys().forEach(d=>{const r=safe(()=>H().get('cs~'+d),null);const hs=((r&&r.d&&r.d.hist)||[]).map(z=>+z.at).filter(Boolean);const ts=F.dCall(d);if(hs.length&&ts!=null){const h=(ts-Math.min(...hs))/36e5;if(h>0)L.push(h)}});
+    if(L.length){L.sort((p,q)=>p-q);const v=Math.round(L[Math.floor(L.length/2)]);return {v,why:`From Call Sheets · this production’s call sheets have gone out about ${v} hr before call`}}return {v:24,why:'My assumption: no call sheet has gone out yet to count from · type the term from their deal memo'}}
+  // each vehicle's first leg home from set, from the Travel plan (its own leg minutes)
+  function homeLegs(d){if(!window.GroveTravel||!safe(()=>H().get('trv~'+d),null))return [];const R=safe(()=>GroveTravel.compute(GroveTravel.facts(+d)),null);const p=safe(()=>GroveTravel.facts(+d).plan,null);if(!R||!p)return [];
+    return (p.veh||[]).filter(v=>v.kind!=='Rideshare').map(v=>{const V=R.V[v.id];if(!V||!V.hStops||V.hStops.length<2||V.hDep==null)return null;const m=V.hTimes[1]-V.hTimes[0];const a2=V.hStops[0].at,b2=V.hStops[1].at;return {id:v.id,n:v.name||'Vehicle',a:a2,b:b2,dep:V.hDep,m:isNaN(m)||(m===0&&String(a2||'').trim().toLowerCase()!==String(b2||'').trim().toLowerCase())?null:m,home:V.hTimes[V.hTimes.length-1]}}).filter(Boolean)}
   // ---------- trying a stack on a copy of the production
   function place(sc,to,ref){sc=String(sc);const rows=[];for(const d in BOARD){const keep=[];for(const r of BOARD[d]){if(r&&r.t==='STRIP'&&String(r.sc)===sc)rows.push(r);else keep.push(r)}BOARD[d]=keep}
     const inBone=BONE.some(z=>String(z)===sc);BONE=BONE.filter(z=>String(z)!==sc);if(!rows.length&&!inBone&&!S[sc])return;const items=rows.length?rows:[{t:'STRIP',sc:isNaN(+sc)||String(+sc)!==sc?sc:+sc}];
@@ -153,7 +175,8 @@
     const num=m=>scn.moves.indexOf(m)+1;const T={},who={},resend=[],write=new Set();
     const row=(area,s,html,cap,m,xo)=>{const t=T[area]=T[area]||{a:area,rows:[],mv:new Set(),ask:new Set(),els:new Set(),sc:new Set()};t.rows.push({st:s,html,cap:cap||''});if(m){t.mv.add(num(m));mels(m).forEach(id=>t.els.add(id));if(m.sc!=null)t.sc.add(String(m.sc))}if(xo&&xo.ask)t.ask.add(xo.ask);if(xo&&xo.sc)xo.sc.forEach(n=>t.sc.add(String(n)))};
     const W=(p,r,txt)=>{if(!p)return;(who[p]=who[p]||{r:r||'',l:[]}).l.push(txt)};
-    const inp=(key,val,unit,pre)=>{const mine=adj[key]!=null;return `<span class="vinw">${pre||''}<input class="vin${mine?' mine':''}" data-adj="${e(key)}" data-fk="${e(key)}" inputmode="decimal" value="${e(val)}" aria-label="${e(unit==='$'?'Amount':unit)}">${unit==='$'?'':' '+unit}${mine?`<button type="button" class="vrs" data-rst="${e(key)}" title="Back to the suggested number" aria-label="Back to the suggested number">↺</button>`:''}</span>`};
+    // pr = a number The Grove proposes (dotted until she confirms it with ✓ or types her own; its source on hover / tap)
+    const inp=(key,val,unit,pre,pr)=>{const mine=adj[key]!=null;const sg=pr&&!mine;return `<span class="vinw${sg?' sg':''}"${sg&&pr.why?` data-why="${e(pr.why)}" title="${e(pr.why)}"`:''}>${pre||''}<input class="vin${mine?' mine':''}${sg?' sg':''}" data-adj="${e(key)}" data-fk="${e(key)}" inputmode="decimal" value="${e(val??'')}" placeholder="${sg&&(val==null||val==='')?'?':''}" aria-label="${e(unit==='$'?'Amount':unit)}">${unit==='$'?'':' '+unit}${sg&&val!=null&&val!==''?`<button type="button" class="vcf" data-cfm="${e(key)}" data-v="${e(val)}" title="Confirm this number" aria-label="Confirm this number">✓</button>`:''}${mine?`<button type="button" class="vrs" data-rst="${e(key)}" title="Back to the suggested number" aria-label="Back to the suggested number">↺</button>`:''}</span>`};
     const scl=n=>`<b>Sc ${e(n)}</b> ${x.zpips(x.scW(o,n))||''}`;
     const actor=c=>{const C=(typeof CAST!=='undefined'&&CAST[c])||{};const cn=x.castNow(c);return String(C.actor||(cn&&cn.name)||'').trim()};
     const person=c=>actor(c)?`<b>${e(actor(c))}</b> (${e(x.roleName(c))})`:`<b>${e(x.roleName(c))}</b>`;
@@ -181,10 +204,27 @@
       a1.filter(c=>!a0.includes(c)).forEach(c=>{const cn=x.castNow(c);const fr=cn&&(cn.days||{})[d];const src=mv.find(m=>(m.t==='mv'||m.t==='rx')&&((x.SCN()[m.sc]||{}).cast||[]).map(String).includes(c)&&String(A.scd[m.sc])===String(d));
         row('Cast',fr==='free'?'k':'a',`${person(c)} also called ${dn(d)} · ${fr==='no'?'marked not free in Casting':fr==='free'?'free that day ✓':'not marked in Casting yet'}`,fr==='no'?`${actor(c)||x.roleName(c)} is marked not free ${dn(d)}`:`${actor(c)||x.roleName(c)} also called ${dn(d)}`,src);W(actor(c)||x.roleName(c),actor(c)?x.roleName(c):'Role',`Also called ${dn(d)}`)});
       a0.filter(c=>!a1.includes(c)).forEach(c=>{row('Cast','k',`${person(c)} not called ${dn(d)}`,`${actor(c)||x.roleName(c)} not called ${dn(d)}`);W(actor(c)||x.roleName(c),actor(c)?x.roleName(c):'Role',`Not called ${dn(d)}`)})});
+    // Dec 15 (call 9): what a person called on a new day brings with them, as dashed fields that read and write their one home
+    const extra=[],homes=[];// money these add through Needs (it reaches the budget through Incoming, as every Need does) · what Apply writes to their homes
+    A.dk.forEach(d=>{const a0=B.ct[d]||[],a1=A.ct[d]||[];const add=a1.filter(c=>!a0.includes(c)),rem=a0.filter(c=>!a1.includes(c));if(!add.length&&!rem.length)return;
+      const src=mv.find(m=>(m.t==='mv'||m.t==='rx')&&String(A.scd[m.sc])===String(d))||mv.find(m=>(m.t==='mv'||m.t==='rx')&&String(B.scd[m.sc])===String(d));
+      // meals: the day's catering Need, its headcount and its estimate
+      const n=mealNd(d);if(n&&x.canMoney()){const q0=+n.q,e0=ndEst(n.id);const qK='nd:'+n.id+':q',eK='nd:'+n.id+':est';const q1=adj[qK]!=null?+adj[qK]:Math.max(0,q0+add.length-rem.length);const e1=adj[eK]!=null?+adj[eK]:e0!=null&&q0>0?Math.round(e0/q0*q1*100)/100:null;
+        if(q1!==q0||(e1!=null&&e0!=null&&Math.abs(e1-e0)>0.5)){if(e1!=null&&e0!=null)extra.push(e1-e0);homes.push({k:'nd',id:n.id,q:q1,est:e1});row('Budget','k',`<b>${e(n.n)}</b>${new RegExp('\\b'+dn(d)+'\\b').test(n.n)?'':' · '+dn(d)} · ${q0} → ${inp(qK,q1,'people')} · ${e0!=null?usd(e0)+' → ':''}${inp(eK,e1,'$','$')}`,`${n.n} · ${x.plural(q1,'person','people')}${e1!=null&&e0!=null?' · '+sgn(e1-e0):''}`,src)}}
+      add.forEach(c=>{const nm=actor(c)||x.roleName(c);
+        // a rideshare, where they already ride one on another day; its cost proposed from what The Grove holds
+        if(ridesOf(c)&&x.canMoney()){const rk='rd:'+c+':'+d;const pr=rideCost();const v=adj[rk]!=null?+adj[rk]:pr?pr.v:null;if(v!=null)extra.push(v);homes.push({k:'rd',c,d,n:nm,v:adj[rk]!=null?+adj[rk]:null});row('Budget',v==null?'a':'k',`<b>Rideshare</b> · ${e(nm)}, ${dn(d)} ${inp(rk,v,'$','+$',{why:pr?pr.why:'Nothing in The Grove prices a rideshare yet · type it'})}`,v==null?`${nm}’s rideshare ${dn(d)} · what it costs to type`:`${nm}’s rideshare ${dn(d)} · +${usd(v)}`,src)}
+        // notice: proposed from how long before call this production's call sheets have gone out
+        const ts=x.sqFacts().dCall(d);if(ts!=null){const nk='nt:'+c+':'+d;const pr=noticeProp();const h=adj[nk]!=null?+adj[nk]:pr.v;const by=ts-h*36e5;const late=by<Date.now();
+          row('Deadlines',late?'a':'k',`<b>${e(nm)}</b> · ${dn(d)} · ${inp(nk,h,'hr','',{why:pr.why})} notice · ${late?'that time has passed':`tell them by <b>${e(x.dS(isoL(by)))} · ${e(x.clk(by))}</b>`}`,late?`${nm}’s notice for ${dn(d)} has passed`:`Tell ${nm} by ${x.dS(isoL(by))} · ${x.clk(by)}`,src)}})});
+    // the drive back: each vehicle's first leg home from set (the Travel plan's own leg minutes), against the day's new wrap
+    A.dk.forEach(d=>{if(A.wrap[d]==null||B.wrap[d]==null||Math.round(A.wrap[d])===Math.round(B.wrap[d]))return;const V=homeLegs(d);const dw=A.wrap[d]-B.wrap[d];
+      V.forEach(v=>{const k='lg:'+d+':'+v.id;const m=adj[k]!=null?+adj[k]:v.m;if(adj[k]!=null)homes.push({k:'lg',a:v.a,b:v.b,t:v.dep+dw,m:+adj[k]});row('Travel','k',`<b>${dn(d)}</b> ${e(v.n)} back ${v.home!=null?ck(v.home)+' → ':''}<b>${v.home!=null&&m!=null?ck(v.dep+dw+m+(v.home-v.dep-(v.m||0))):'?'}</b> · drive back ${inp(k,m,'min')}`,`${dn(d)} ${v.n} back${v.home!=null&&m!=null?' '+ck(v.dep+dw+m+(v.home-v.dep-(v.m||0))):''}`)})});
     if(!base)A.dk.filter(d=>A.day[d]!==B.day[d]&&A.call[d]!=null&&B.call[d]!=null&&A.day[d]>0&&B.day[d]>0).forEach(d=>{const tx=[Math.round(B.call[d])!==Math.round(A.call[d])?`call ${ck(B.call[d])} → ${ck(A.call[d])}`:'',Math.round(B.wrap[d])!==Math.round(A.wrap[d])?`wrap ${ck(B.wrap[d])} → ${ck(A.wrap[d])}`:''].filter(Boolean).join(' · ');if(!tx)return;
       const names=(A.ct[d]||[]).filter(c=>(B.ct[d]||[]).includes(c));const cp=`${dn(d)} wrap ${ck(A.wrap[d])}`;
       if(names.length)row('Cast','k',`<b>${dn(d)}</b> ${tx} · ${e(list(names.map(c=>actor(c)||x.roleName(c))))}`,cp);row('Crew','k',`<b>${dn(d)}</b> crew ${tx}`,cp);
       names.forEach(c=>W(actor(c)||x.roleName(c),actor(c)?x.roleName(c):'Role',`${dn(d)} ${tx}`));W(x.ad1(),'1st AD',`${dn(d)} schedule · ${hm(B.day[d])} → ${hm(A.day[d])}`)});
+    {const sx=extra.reduce((s,v)=>s+v,0);if(Math.abs(sx)>0.5)row('Budget','k',`<b>Needs</b> ${sgn(sx)} · meals and rideshares, through the budget’s Incoming`,`Needs ${sgn(sx)}`)}
     // the people asked
     mv.forEach(m=>{const w=owner(m),vw=(scn.view||{})[m.u];if((w.k==='joint'||w.k==='their')&&vw==='no')row(m.t==='ln'||m.t==='lv'?'Budget':m.t==='pb'?'Story':'Crew','a',`<b>${e(w.p)}</b> is not OK with “${e(title(m))}”`,`${w.p} is not OK with it`,m,{ask:w.p});
       if(w.k==='joint'||w.k==='their'||w.k==='ok')W(w.p,'',w.k==='ok'?`${title(m)} · ${w.note}`:title(m))});
@@ -219,7 +259,7 @@
     const tiles=AREAS().filter(a=>T[a]).map(a=>{const t=T[a];t.st=t.rows.reduce((s,r)=>rank[r.st]<rank[s]?r.st:s,'k');const h=t.rows.find(r=>r.st===t.st&&r.cap)||t.rows.find(r=>r.cap);t.cap=h?h.cap:'';
       t.bad=a==='Schedule & Shots'?A.dk.reduce((s,d)=>s+Math.max(0,A.day[d]-MX)*10+(A.day[d]!==bday(d)&&A.day[d]<=MX&&MX-A.day[d]<30?1:0),0)+t.rows.filter(r=>r.st==='r'&&/rule/.test(r.html)).length*1000:a==='Budget'&&A.cap!=null?Math.max(0,A.est-A.cap)+t.rows.filter(r=>r.st==='r').length*1e6:t.rows.reduce((s,r)=>s+(r.st==='r'?10:r.st==='a'?1:0),0);return t});
     const asks={};mv.forEach(m=>{const w=owner(m);if(w.k==='joint'||w.k==='their')(asks[w.p]=asks[w.p]||[]).push(m)});
-    return {A,B,MX,bday,best:best==null?B.est:best,tiles,unch:mv.length?AREAS().filter(a=>!T[a]&&(a!=='Budget'||A.est!=null)):[],who,resend,write:[...write],asks,n:mv.length,red:tiles.filter(t=>t.st==='r').length,amb:tiles.filter(t=>t.st==='a').length}}
+    return {A,B,MX,bday,best:best==null?B.est:best,homes,extra:extra.reduce((s,v)=>s+v,0),tiles,unch:mv.length?AREAS().filter(a=>!T[a]&&(a!=='Budget'||A.est!=null)):[],who,resend,write:[...write],asks,n:mv.length,red:tiles.filter(t=>t.st==='r').length,amb:tiles.filter(t=>t.st==='a').length}}
   const applyHold=R=>R.red>0||!R.n;
 
   // ---------- candidates: single moves in the Brief's order (change the scene → structure → Gives first → Flex → money)
@@ -269,14 +309,19 @@
   function ownHTML(scn,m){const w=owner(m);if(w.k==='you')return '';if(w.k==='ok')return `<div class="vown">${AV('their',w.p)}${e(w.note)}</div>`;const vw=(scn.view||{})[m.u]||'',as=(scn.asked||{})[m.u];
     return `<div class="vown">${AV('joint',w.p)}${as?`Sent to ${e(w.p)} · ${e(X().dLong(as))} ${e(X().clk(as))}`:`Check with ${e(w.p)}`}<select data-view="${e(m.u)}" data-fk="vw${e(m.u)}" title="Entered by ${e(X().meN())} after talking" aria-label="${e(w.p)}’s view"><option value=""${vw?'':' selected'}>View not in</option><option value="ok"${vw==='ok'?' selected':''}>Fine with it</option><option value="no"${vw==='no'?' selected':''}>Not OK</option></select></div>`}
   const toAsk=(scn,R,p)=>(R.asks[p]||[]).filter(m=>!(scn.asked||{})[m.u]&&!(scn.view||{})[m.u]);
+  // the blocks a change was added with empty: the Brief's own inputs, inline in the stack (they stay here to change once filled)
+  function fillHTML(m){const x=X();const B_=x.BLK||{};return `<div class="vfill">${(m.bl||[]).map(i=>{const b=(m.blk||[])[i];if(!b)return '';const h=String(x.blkInput(i,b,String(m.sc))||'').replace(/\son[a-z]+="[^"]*"/g,'').replace(/^<(select|input)/,`<$1 data-blk="${e(m.u)}:${i}" data-fk="bk${e(m.u)}${i}"`);
+    return `<label class="vfl2${b.v===''||b.v==null?' bl':''}"><span>${e((B_[b.k]||{}).n||b.k)}</span>${h}</label>`}).join('')}</div>`}
   function stackHTML(scn,R){const ms=scn.moves;const ps=Object.keys(R.asks).filter(p=>toAsk(scn,R,p).length);
-    return `<div class="vstk">${ms.length?ms.map((m,i)=>{const gone=missing(m);return `<div class="vmv${m.on===false||gone?' off':''}"><span class="vnum">${i+1}</span><input type="checkbox" data-tog="${e(m.u)}" data-fk="tg${e(m.u)}"${m.on!==false&&!gone?' checked':''}${gone?' disabled':''} aria-label="Include move ${i+1}"><span class="vmt">${e(title(m))}<small>${e(gone||mtool(m))}${m.src?' · from '+e(m.src):''} ${kindTag(m)}</small></span><button type="button" class="vmx" data-del="${e(m.u)}" aria-label="Remove move ${i+1}">✕</button>${gone?'':ownHTML(scn,m)}</div>`}).join(''):`<div class="vempty">No moves yet</div>`}</div>
+    return `<div class="vstk">${ms.length?ms.map((m,i)=>{const gone=missing(m);return `<div class="vmv${m.on===false||gone?' off':''}"><span class="vnum">${i+1}</span><input type="checkbox" data-tog="${e(m.u)}" data-fk="tg${e(m.u)}"${m.on!==false&&!gone?' checked':''}${gone?' disabled':''} aria-label="Include move ${i+1}"><span class="vmt">${e(title(m))}<small>${e(gone||mtool(m))}${m.src?' · from '+e(m.src):''} ${kindTag(m)}</small></span><button type="button" class="vmx" data-del="${e(m.u)}" aria-label="Remove move ${i+1}">✕</button>${m.t==='rx'&&(m.bl||[]).length?fillHTML(m):''}${gone?'':ownHTML(scn,m)}</div>`}).join(''):`<div class="vempty">No moves yet</div>`}</div>
     ${ps.length?`<div class="vasks">${ps.map(p=>`<button type="button" class="b" data-ask="${e(p)}">${AV('joint',p)}Ask ${e(p)} · ${toAsk(scn,R,p).length}</button>`).join('')}</div>`:''}`}
   const tabsHTML=()=>{const v=st();return `<div class="vsct">${v.scn.map((s,i)=>`<button type="button" class="b${i===v.cur&&!v.cmp?' on':''}" data-scn="${i}"><span>${e(s.name)}</span> <span class="vnum">${s.moves.filter(m=>m.on!==false).length}</span></button>`).join('')}${v.scn.length<3?`<button type="button" class="b" data-act="addscn" aria-label="Add a scenario">+</button>`:''}<span class="sp">${v.scn.length>1?`<button type="button" class="b${v.cmp?' on':''}" data-act="cmp">Compare</button>`:''}</span></div>`};
   const dDays=R=>`<div class="vdb2">${R.A.dk.map(d=>{const a=R.A.day[d],b=R.bday(d),chg=a!==b,sc=Math.max(R.MX*1.17,a,b)||1;const cls=a>R.MX?(a>(R.B.day[d]||0)?'r':'a'):chg&&R.MX-a<30?'a':'';
     return `<span>${dn(d)}</span><span class="vbar"><i class="${cls}" style="width:${Math.min(100,a/sc*100)}%"></i>${chg?`<i class="gh" style="width:${Math.min(100,b/sc*100)}%"></i>`:''}<u style="left:${R.MX/sc*100}%" title="${e(hm(R.MX))}"></u></span><span class="t">${hm(a)}</span>`}).join('')}</div>`;
   const dMoney=R=>{const a=R.A.est,b=R.best==null?a:R.best,cap=R.A.cap;const mx=Math.max(a,b,cap||0)*1.03,lo=Math.min(a,b,cap||a)*0.9,p=v=>Math.max(0,Math.min(100,(v-lo)/((mx-lo)||1)*100));
-    return `<div class="vbar"><i class="${cap!=null&&a>cap+0.5?'r':'m'}" style="width:${p(a)}%"></i>${Math.abs(a-b)>0.5?`<i class="gh" style="width:${p(b)}%"></i>`:''}${cap!=null?`<u style="left:${p(cap)}%" title="Cap"></u>`:''}</div><div class="vmn"><span>${usd(a)}</span>${cap!=null?`<span>Cap ${usd(cap)}</span>`:''}</div>`};
+    // D (Dec 15): beside the estimate, the money not committed yet and what this scenario takes from it (estimate change + what it adds in Needs)
+    const x=X();const U=x.uncom();const c=Math.round((a-b)+(R.extra||0));
+    return `<div class="vbar"><i class="${cap!=null&&a>cap+0.5?'r':'m'}" style="width:${p(a)}%"></i>${Math.abs(a-b)>0.5?`<i class="gh" style="width:${p(b)}%"></i>`:''}${cap!=null?`<u style="left:${p(cap)}%" title="Cap"></u>`:''}</div><div class="vmn"><span>${usd(a)}</span>${cap!=null?`<span>Cap ${usd(cap)}</span>`:''}</div>${U?`<div class="vdm"><b>Uncommitted Money</b>${x.DRmoney(U.left,c,x.tierFor(x.rec(),c))}</div>`:''}`};
   function detHTML(scn,t){const x=X(),o=x.rec();const AT=x.AREATOOL[t.a];const tn=t.a==='Sent & Signed'?'Call Sheets':t.a==='Deadlines'?'Production Timeline':AT?AT[2].replace(/^the /,''):t.a;
     return `<h5>From</h5>${[...t.mv].map(n=>`<div class="vwl"><span class="vnum">${n}</span>${e(title(scn.moves[n-1]))}</div>`).join('')||`<div class="vwl"><span>The whole stack together</span></div>`}
     ${t.ask.size?`<h5>Who It Asks</h5>${[...t.ask].map(p=>`<div class="vwl">${AV('joint',p)}${e(p)}</div>`).join('')}`:''}
@@ -325,7 +370,7 @@
   const box=(k,ttl,body,n)=>{const v=st();return `<div class="vbx${v.box[k]?' op':''}"><button type="button" class="vbxh" data-box="${k}" aria-expanded="${!!v.box[k]}">${ttl}${n!=null?`<span class="vnum bk">${n}</span>`:''}<span class="car">${v.box[k]?'▾':'›'}</span></button><div class="vbxb">${v.box[k]?body():''}</div></div>`};
   function addHTML(){const x=X(),o=x.rec(),v=st(),a=v.add,scn=cur();const scs=x.scKeys();const sc=a.sc&&x.SCN()[a.sc]?a.sc:'';const dk=x.dayKeys();
     const scOpt=sel=>scs.map(k=>`<option value="${e(k)}"${String(sel)===String(k)?' selected':''}>Sc ${e(k)} · ${e(x.scSet2(k))}</option>`).join('');
-    const sc2=a.sc2&&x.SCN()[a.sc2]?a.sc2:'';const kinds=sc2?[...((o.sw[sc2]||{}).ch||[]).map(c=>({v:'ch:'+c.id,n:((x.kindOf(c.k)||{}).n||'A change')+(c.det?' · '+c.det:''),g:'Agreed Ahead'})),...x.kinds().map(K=>({K,blk:safe(()=>x.kindBlk(K.k,sc2,''),[])})).filter(z=>z.blk.length&&z.blk.every(b=>b.v!==''&&b.v!=null||['cutsc','words','other'].includes(b.k))).map(z=>({v:'k:'+z.K.k,n:z.K.n,g:z.K.cat||'Changes'}))]:[];
+    const sc2=a.sc2&&x.SCN()[a.sc2]?a.sc2:'';const kinds=sc2?[...((o.sw[sc2]||{}).ch||[]).map(c=>({v:'ch:'+c.id,n:((x.kindOf(c.k)||{}).n||'A change')+(c.det?' · '+c.det:''),g:'Agreed Ahead'})),...x.kinds().map(K=>({K,blk:safe(()=>x.kindBlk(K.k,sc2,''),[])})).filter(z=>z.blk.length).map(z=>({v:'k:'+z.K.k,n:z.K.n+(blanksB(z.blk).length?' · fill in':''),g:z.K.cat||'Changes'}))]:[];
     const groups=[...new Set(kinds.map(z=>z.g))];const lines=x.BBready()?x.allLines().filter(l=>!l.hasSub&&lineNow(l)>0&&!scn.moves.some(m=>m.t==='ln'&&m.key===l.key)):[];const pbs=o.el.filter(y=>(y.pb||{}).k==='2nd'&&(y.pb||{}).v&&!scn.moves.some(m=>m.t==='pb'&&m.el===y.id));
     return `<div class="vgh">Schedule</div>
       <div class="vadd"><select data-addk="sc" data-fk="asc" aria-label="Scene to move"><option value="">Move a scene…</option>${scOpt(sc)}</select><select data-addk="day" data-fk="aday" aria-label="To day"${sc?'':' disabled'}><option value="">to…</option>${dk.filter(d=>String(d)!==String(x.scDay(sc)||'')).map(d=>`<option value="${e(d)}"${String(a.day)===String(d)?' selected':''}>${dn(d)}</option>`).join('')}</select><button type="button" class="b" data-act="addmv"${sc&&a.day?'':' disabled'}>Add</button></div>
@@ -379,6 +424,12 @@
     if(needS)addBanners(scn.adj||{},pairs0,stamp);
     // the budget's part
     if(needB){const P2=budPatch(mv,scn.adj||{});if(P2){GroveBB.mutL(L=>{L.A=P2.L.A},1);const g1=JSON.stringify(P2.b.g||{});if(g1!==JSON.stringify(GroveBB.BB().g||{}))GroveBB.mutBB(b=>{b.g=P2.b.g},1)}}
+    // Dec 15 (call 9): the dashed numbers that have a home are written there (the day's catering Need, a rideshare as a Need, a leg home)
+    U.homes=[];(R.homes||[]).forEach(z=>{try{
+      if(z.k==='nd'){const r=h.get(z.id);if(!r||!r.d||!h.canEdit(['needs']))return;const m0=h.sens(z.id)||{};U.homes.push({k:'nd',id:z.id,q:r.d.q,est:m0.est});h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(z.est!=null&&x.canMoney())h.sensPut(z.id,'money',Object.assign({},m0,{est:z.est}))}
+      else if(z.k==='rd'){if(!h.canEdit(['needs']))return;const id='nd~'+x.nid();h.put(id,{t:'nd',ar:'needs',w:['needs'],d:{n:`Rideshare · ${z.n} · ${dn(z.d)}`,q:1,dept:'Vehicles',src:'buy',st:1,days:String(z.d)}});if(z.v!=null&&x.canMoney())h.sensPut(id,'money',{est:z.v});U.homes.push({k:'rd',id})}
+      else if(z.k==='lg'&&window.GroveTravel&&h.canEdit(['call'])){if(!U.homes.some(y=>y.k==='lg')){const r0=h.get('legs');U.homes.push({k:'lg',d:r0&&r0.d?clone(r0.d):null})}GroveTravel.leg([z.a,z.b,'Car',z.t],z.m)}}catch(err){}});
+    if(U.homes.some(z=>z.k==='nd'||z.k==='rd'))R.write.push('Needs');if(U.homes.some(z=>z.k==='lg'))R.write.push('Travel');
     // the Brief's part: a scene change is agreed on its scene; the rest is logged
     const rx=mv.filter(m=>m.t==='rx');if(rx.length)x.mut(z=>{rx.forEach(m=>{const SW=z.sw[m.sc]=z.sw[m.sc]||{};SW.ch=SW.ch||[];if(!SW.ch.some(c=>c.k===m.k))SW.ch.push({id:x.nid(),k:m.k,det:'',blk:clone(m.blk||[]),ml:Object.assign({},m.ml||{}),src:'scenario',at:Date.now()});x.logIt(z,`Sc ${m.sc} · applied ${m.n} from Scenarios`,scn.name)})},true);
     const nc=Object.keys(R.asks).filter(p=>R.asks[p].some(m=>!(scn.view||{})[m.u]));const els=[...new Set(mv.flatMap(mels))];
@@ -389,6 +440,7 @@
     if(U.stamp)for(const d2 in BOARD)BOARD[d2]=BOARD[d2].filter(r=>!(r&&r.t==='MOVE'&&r.sv===U.stamp));
     (U.mv||[]).slice().reverse().forEach(z=>place(z.sc,z.d,z.ref));(U.sf||[]).forEach(z=>{if(S[z.sc])Object.assign(S[z.sc],z.v)});
     if(U.ln&&safe(()=>GroveBB.canEdit(),false)){GroveBB.mutL(L=>{L.A=U.ln},1);if(U.g&&JSON.stringify(U.g)!==JSON.stringify(GroveBB.BB().g||{}))GroveBB.mutBB(b=>{b.g=U.g},1)}
+    (U.homes||[]).forEach(z=>{try{const h=H();if(z.k==='nd'){const r=h.get(z.id);if(r&&r.d)h.put(z.id,{t:'nd',ar:'needs',w:['needs'],d:Object.assign({},r.d,{q:z.q})});if(X().canMoney())h.sensPut(z.id,'money',Object.assign({},h.sens(z.id)||{},{est:z.est}))}else if(z.k==='rd')h.remove(z.id);else if(z.k==='lg')h.put('legs',{t:'legs',ar:'call',w:['call'],d:z.d||{m:{}}})}catch(err){}});
     X().sqLog(`Undone · ${d.name}`,'Put back as it was','',[],[]);const back=Object.assign(newScn(d.name),d.back||{});if(v.scn.length===1&&!cur().moves.length)v.scn=[back];else if(v.scn.length<3){v.scn.push(back);v.cur=v.scn.length-1}else v.scn[v.cur]=back;
     v.done=null;flush();save();if(typeof render==='function')render();if(typeof saveNow==='function')saveNow()}
   function clearScn(){const v=st();if(v.scn.length>1){v.scn.splice(v.cur,1);v.cur=Math.max(0,v.cur-1)}else v.scn=[newScn('Scenario A')];v.cmp=v.cmp&&v.scn.length>1;v.tile=null;v.form=null;v.fixes=null}
@@ -442,7 +494,7 @@
     addmv(){const v=st(),a=v.add;if(!a.sc||!a.day)return;addMove(cur(),{t:'mv',sc:String(a.sc),to:String(a.day),ref:''});v.add={};rerender()},
     addrx(){const v=st(),a=v.add,x=X(),o=x.rec();if(!a.sc2||!a.kind)return;const sc=String(a.sc2);let M=null;const mc=/^ch:(.+)$/.exec(a.kind);
       if(mc){const c=((o.sw[sc]||{}).ch||[]).find(z=>z.id===mc[1]);if(c)M={t:'rx',sc,k:c.k,n:(x.kindOf(c.k)||{}).n||'A change',blk:clone(x.chBlk(c,sc)),ml:Object.assign({},c.ml||{})}}
-      else{const k=a.kind.slice(2);M={t:'rx',sc,k,n:(x.kindOf(k)||{}).n||'A change',blk:clone(x.kindBlk(k,sc,''))}}if(M)addMove(cur(),M);v.add={};rerender()},
+      else{const k=a.kind.slice(2);M={t:'rx',sc,k,n:(x.kindOf(k)||{}).n||'A change',blk:clone(x.kindBlk(k,sc,''))};const bl=blanksB(M.blk);if(bl.length)M.bl=bl}if(M)addMove(cur(),M);v.add={};rerender()},
     addln(){const v=st();if(!v.add.ln)return;addMove(cur(),{t:'ln',key:v.add.ln,to:0});v.add={};rerender()},
     addlnc(){const v=st();if(!v.add.ln)return;const m=addMove(cur(),{t:'ln',key:v.add.ln,to:lineNow(lineOf(v.add.ln))});v.add={};v.tab='fx';v.lens='fx';v.tile=null;rerender();setTimeout(()=>{const i=dock&&dock.querySelector(`[data-adj="${CSS.escape(m.u+'.to')}"]`);if(i){i.focus();i.select()}},60)},
     addpb(){const v=st();if(!v.add.el)return;addMove(cur(),{t:'pb',el:v.add.el});v.add={};rerender()}};
@@ -453,6 +505,7 @@
     else if(d.fix){const i=d.fix.indexOf(':');const a=d.fix.slice(0,i),k=d.fix.slice(i+1);const w=(WAYS&&WAYS.by[a]||[]).find(z=>ckey(z.c)===k);if(w)addMove(scn,Object.assign({},w.c,{src:'Ways to Fix'}));v.fixes=null;rerender();return}
     else if(d.del){scn.moves=scn.moves.filter(m=>m.u!==d.del);Object.keys(scn.adj).forEach(k=>{if(k.startsWith(d.del+'.'))delete scn.adj[k]});delete scn.view[d.del];delete scn.asked[d.del];rerender();return}
     else if(d.rst){delete scn.adj[d.rst]}
+    else if(d.cfm){const n=parseFloat(d.v);if(!isNaN(n))scn.adj[d.cfm]=n}
     else if(d.ml){const [u,i]=d.ml.split(':');const m=scn.moves.find(z=>z.u===u);if(m){m.ml=m.ml||{};if(m.ml[i]===1)m.ml[i]=0;else if(m.ml[i]===0)delete m.ml[i];else m.ml[i]=1}}
     else if(d.scn!=null){v.cur=+d.scn;v.cmp=false;v.tile=null;v.form=null;rerender();return}
     else if(d.lens){v.lens=d.lens;v.cmp=false;v.tile=null}
@@ -473,6 +526,9 @@
     else if(d.ftxt!=null){v.ftxt=t.value}
     else if(d.goal&&t.tagName==='INPUT'){const n=parseFloat(t.value);if(isNaN(n)||n<=0)return;v.goal[d.goal]=n;clearTimeout(onInput.g);onInput.g=setTimeout(redraw,350)}}
   function onChange(ev){const t=ev.target,d=t.dataset,scn=cur(),v=st();
+    if(d.blk){const [u,i]=d.blk.split(':');const m=scn.moves.find(z=>z.u===u);const b=m&&(m.blk||[])[+i];if(!b)return;
+      if(t.value==='__new'){b.nw=1;b.v='';rerender();setTimeout(()=>{const f=dock&&dock.querySelector(`[data-blk="${CSS.escape(d.blk)}"]`);if(f)f.focus()},40);return}
+      b.v=t.tagName==='INPUT'&&/^(bg|setups|e8)$/.test(b.k)?t.value.trim():t.value;delete b.nw;flush();rerender();return}
     if(d.tog){const m=scn.moves.find(z=>z.u===d.tog);if(m)m.on=t.checked;rerender();return}
     else if(d.view){if(t.value)scn.view[d.view]=t.value;else delete scn.view[d.view]}
     else if(d.base!=null){v.base=t.value}
@@ -616,7 +672,7 @@ body.gsn-on .wrap{margin-right:var(--gsn-w)}
 .gsn .vcap{padding:7px 9px 0;font:600 17px/1.2 "EB Garamond",serif}.gsn .vt.r .vcap{color:var(--red)}.gsn .vt.a .vcap{color:var(--ambk)}
 .gsn .vdr{padding:8px 9px 2px}.gsn .vrows{padding:4px 9px 8px}.gsn .vgap{height:8px}
 .gsn .vr{padding:5px 0;border-top:1px solid var(--ln);font-size:12px;font-weight:700;line-height:1.7}.gsn .vr:first-child{border-top:0}.gsn .vr b{font-weight:900}.gsn .vr.r{color:var(--red)}.gsn .vr .ok{font-weight:900}
-.gsn .vin{font:900 12px Lato,sans-serif;border:0;border-bottom:1.5px dashed #111;background:var(--tint);color:#111;width:52px;text-align:right;padding:1px 3px}.gsn .vin.mine{background:var(--clemt);border-bottom:2px solid var(--clem)}
+.gsn .vin{font:900 12px Lato,sans-serif;border:0;border-bottom:1.5px dashed #111;background:var(--tint);color:#111;width:52px;text-align:right;padding:1px 3px}.gsn .vin.mine{background:var(--clemt);border-bottom:2px solid var(--clem)}.gsn .vfill{display:flex;flex-direction:column;gap:6px;grid-column:1/-1;margin:2px 0 2px 30px;min-width:0}.gsn .vfl2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:900 11.5px Lato,sans-serif}.gsn .vfl2 select,.gsn .vfl2 input{font:12px Lato,sans-serif;border:1.5px solid #111;padding:3px 6px;max-width:100%;background:#fff;color:#111}.gsn .vfl2.bl select,.gsn .vfl2.bl input{border:2px dashed #e3a400}.gsn .vin.sg{border-bottom:2px dotted #111;background:#fff}.gsn .vinw.sg{border-radius:0}.gsn .vcf{font:900 11px Lato,sans-serif;border:1.5px solid #111;background:#fff;color:#111;margin-left:4px;padding:0 5px;cursor:pointer}.gsn .vdm{margin-top:8px}.gsn .vdm>b{display:block;font:900 11px Lato,sans-serif;margin-bottom:2px}.gsn .et-dm{display:flex;height:16px;border:1.5px solid #111;background:#fff;margin-top:2px}.gsn .et-dm i{display:block;background:#2c5e34}.gsn .et-dm i.cut{background:repeating-linear-gradient(45deg,#2c5e34 0 2px,#fff 2px 6px)}.gsn .et-dm i.bk{background:#fff;box-shadow:inset 0 0 0 2px #2c5e34}.gsn .et-dm.ovr{border-color:#c0000f}.gsn .et-dm.ovr i.cut{background:repeating-linear-gradient(45deg,#c0000f 0 2px,#fff 2px 6px)}.gsn .et-dmx{display:flex;justify-content:space-between;gap:8px;font:900 11px Lato,sans-serif;margin-top:3px}
 .gsn .vrs{border:0;background:none;font-weight:900;padding:0 2px;font-size:13px;line-height:1}.gsn .vinw{white-space:nowrap}
 .gsn .vml{border:1.5px solid #111;background:#fff;font-weight:900;font-size:10.5px;padding:0 6px;line-height:16px}.gsn .vml.y{background:#111;color:#fff}.gsn .vml.n{background:var(--ambt);border-color:var(--amb);color:var(--ambk)}
 .gsn .vfix{border:1.5px solid #111;background:#111;color:#fff!important;font-weight:900;font-size:11.5px;padding:2px 8px;display:inline-flex;gap:6px;align-items:center}

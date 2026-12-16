@@ -56,7 +56,11 @@
       if(VEH.test(t))o.veh=true;else if(d.gear||EQ.test(t))o.eq=true;else o.prop=true;m.set(v,o)}return [...m.values()].filter(o=>o.eq||o.prop)}
   function lenders(){const m=new Map();for(const d of nds()){if(d.src!=='borrow')continue;const who=String(d.from||(()=>{try{const p=d.own&&GrovePeople.get(d.own);return p?GrovePeople.nameOf(p):''}catch(x){return ''}})()||'').trim();if(!who)continue;m.set(who,(m.get(who)||0)+1)}return [...m.keys()]}
   const schoolGear=()=>{try{const c=(H().get('needs')||{}).d||{};return !!(c.school&&(c.school.items||[]).length)}catch(x){return false}};
-  const noPicksheet=()=>/\bMOS\b|spring narrative/i.test(String(sets().nyuCourse||''));
+  // G1 (Dec 15): the NYU equipment pick sheet is case by case on a 1st-year Spring Narrative and MOS: a switch on the Book,
+  // off by default for those, on for every other course (ssb.pick: true / false once she sets it)
+  const pickDef=()=>!/\bMOS\b|spring narrative/i.test(String(sets().nyuCourse||''));
+  const pickOn=()=>{const v=PB().pick;return v===true||v===false?v:pickDef()};
+  const noPicksheet=()=>!pickOn();
   const paid=()=>ppl().some(p=>[p.rate,p.dayRate,p.pay].concat((p.roles||[]).map(r=>r.rate)).some(v=>parseFloat(String(v??'').replace(/[^0-9.]/g,''))>0));
   let bbC={t:0,v:false};const bbHas=()=>{if(Date.now()-bbC.t<8000)return bbC.v;let v=false;try{const T=budgetData();v=!!(T&&T.some(t=>t.rows.some(r=>r.some(c=>/\$\s*[1-9]/.test(String(c))))))}catch(x){}bbC={t:Date.now(),v};return v};
   const scoutPh=n=>{try{return GroveScout.photosOf(n)}catch(x){return []}};
@@ -206,6 +210,7 @@
       <div class="nx"><span class="v">${done} of 5 Folders Done</span>${nx?`<span class="k">Next Deadline</span><span class="v ${nx.due<today()?'amb':''}">${e(fmt(nx.due))}</span><span style="font:700 11.5px Lato,sans-serif">${e(nx.n)}</span>`:''}</div></div>`}
   function html(){ensure();const B=PB();const ed=canEd();const L=items();const FS=folders(L,B);const op=K().open;
     let h=stripH(L,B,FS);
+    if(schoolGear())h+=`<label class="pbk-sw" style="display:flex;gap:8px;align-items:center;font:700 13px Lato,sans-serif;margin:8px 0 10px"><input type="checkbox" ${pickOn()?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.pick(this.checked)"> NYU equipment pick sheet${pickDef()?'':' · case by case on this course'}</label>`;
     for(const F of FS){const key='pbk:'+F.f;const isOpen=op.has(key)?op.get(key):!F.done;let body='';let lg=null;
       let prev=null;for(const it of F.items){if(it.grp!==lg){if(prev&&prev.gcat)body+=optH(prev.gcat,B,ed);lg=it.grp;if(it.grp)body+=grpH(it,ed)}body+=itemH(it,B,ed);prev=it}if(prev&&prev.gcat)body+=optH(prev.gcat,B,ed);
       const late=!F.done&&F.due&&F.due<today();
@@ -287,7 +292,7 @@
   const itOf=id=>items().find(x=>x.id===id);
   // a folder that just became done closes; one that reopened opens
   const syncF=(f,fn)=>{const was=folders().find(F=>F.f===f);const w=was&&was.done;fn();const now=folders().find(F=>F.f===f);if(now&&now.done!==w)GroveClear.tog('pbk:'+f,!now.done);rr()};
-  window.GrovePB={html,top,items,stOf,stH:id=>{const it=itOf(id);return it?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
+  window.GrovePB={pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
     rows(){return items().filter(x=>x.k!=='none').map(x=>({f:x.f,doc:x.n+(x.grp?' · '+x.grp:''),key:x.id,form:x.form,on:true,grp:x.grp,it:x}))},
     st(id,v){if(!canEd())return;const it=itOf(id);if(!it)return;syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);const x={s:+v};if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o)})},
     stD(id,v){if(!canEd())return;mut(o=>{const x=Object.assign({s:3},(o.it||{})[id]||{});x.s=3;x.d=v||today();o.it=Object.assign({},o.it,{[id]:x})})},

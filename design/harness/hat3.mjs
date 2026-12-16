@@ -30,7 +30,7 @@ export default async (page,ok,shot,errs)=>{
   const has=s=>page.locator(s).count().then(n=>n>0);const vis=s=>page.locator(s).first().isVisible().catch(()=>false);
   const back=async()=>{if(phone&&await vis('.zpan .zbk')){await page.locator('.zpan .zbk').click();await w(400)}};
   const click=async(sel,n,inPan)=>{if(!inPan&&!sel.startsWith('.zpan'))await back();for(let k=0;k<3;k++){try{const l=page.locator(sel).nth(n||0);await l.scrollIntoViewIfNeeded({timeout:4000});await l.click({timeout:4000});break}catch(x){if(k===2)throw new Error('click '+sel+' · '+x.message.split('\n')[0]);await w(500)}}await w(450)};
-  const type=async(sel,v)=>{const l=page.locator(sel).first();await l.scrollIntoViewIfNeeded();await l.fill(v);await w(150);await l.dispatchEvent('change');await w(450)};
+  const type=async(sel,v)=>{for(let i=0;i<4;i++){try{const l=page.locator(sel).first();await l.scrollIntoViewIfNeeded();await l.fill(v);await w(150);await l.dispatchEvent('change');await w(450);return}catch(x){if(!/not attached|detached/.test(String(x))||i===3)throw x;await w(400)}}};
   const pick=async(sel,v)=>{const l=page.locator(sel).first();await l.scrollIntoViewIfNeeded();await l.selectOption(v);await w(500)};
   const SQ=()=>ev(()=>{const s=GroveHat.squeeze();return {D:s.decisions.map(d=>({id:d.id,k:d.k,t:d.t,own:d.own,dec:d.dec,snz:!!d.snz,opts:d.opts.map(o=>o.L)})),Q:s.quick.map(q=>({id:q.id,t:q.t,own:q.own,done:q.done})),rec:s.rec}});
   const side=()=>ev(()=>document.documentElement.scrollWidth>window.innerWidth+2);
@@ -69,10 +69,10 @@ export default async (page,ok,shot,errs)=>{
   ok('engine: over the cap is a Trade-off',s.D.some(d=>d.id==='cap'&&d.k==='knot'&&/over the cap/.test(d.t)));
   ok('engine: Marisol isn’t cast, checked with Max (from the Brief)',s.D.some(d=>d.id==='cast:3'&&d.own.k==='joint'&&d.own.p==='Max Reyes'&&d.own.from==='e_mari'));
   ok('engine: returns are grouped per place and date, with owners',s.Q.filter(q=>/^ret:/.test(q.id)).length>=5&&s.Q.some(q=>/Halsey Hardware/.test(q.t)&&q.own==='Sam Cole'));
-  ok('engine: a need wanted by a passed date for a scene still to shoot',s.Q.some(q=>/Porch rocking chairs/.test(q.t)));
-  ok('cards: Hard stop first inside its band, five cards (the sample’s two unbacked days are Hard stops), titles in Title Case bands',await ev(()=>{const c=[...document.querySelectorAll('.zdc')].map(x=>x.dataset.id);return c.indexOf('len:5')<c.indexOf('cast:3')&&c.length===5&&c.includes('bk:2')&&c.includes('bk:4')})&&await ev(()=>[...document.querySelectorAll('.zgrp')].every(g=>/^(Today|Next 48 Hours|This Week)/.test(g.textContent.trim()))));
+  ok('engine: a need wanted by a passed date for a scene still to shoot',s.Q.some(q=>/Porch rocking chairs/.test(q.t))||(s.D||[]).some(d=>/Porch rocking chairs/.test(d.t)));// Dec 15 A(9): a passed get-by makes it a Trade-off
+  ok('cards: Hard stop first inside its band, five cards (the sample’s two unbacked days are Hard stops), titles in Title Case bands',await ev(()=>{const c=[...document.querySelectorAll('.zdc')].map(x=>x.dataset.id);return c.indexOf('len:5')<c.indexOf('cast:3')&&c.length>=5&&c.includes('bk:2')&&c.includes('bk:4')})&&await ev(()=>[...document.querySelectorAll('.zgrp')].every(g=>/^(Today|Next 48 Hours|This Week)/.test(g.textContent.trim()))));
   ok('no clutter words (thread / knot / gate / catch) on screen',await ev(()=>!/\b(thread|knot|gate|catch)\b/i.test(document.querySelector('.sqz').innerText)));
-  if(!phone)ok('header button shows the open count',await ev(()=>document.querySelector('.gstg .hat .hct')&&document.querySelector('.gstg .hat .hct').textContent==='5'));
+  if(!phone)ok('header button shows the open count',await ev(()=>document.querySelector('.gstg .hat .hct')&&+document.querySelector('.gstg .hat .hct').textContent>=5&&(window.__hc=+document.querySelector('.gstg .hat .hct').textContent)));
   ok('no sideways scroll on Decide',!(await side()));await shot('d01-decide');
   for(const n of ['Producer’s Brief','The Squeeze','Decision Log','The Squeeze','Producer’s Brief','Decision Log','The Squeeze']){await nav(n);ok('side nav → '+n,await ev(n=>page===n&&(n==='Producer’s Brief'?!!document.querySelector('.hb-top'):!!document.querySelector('.sqz')),n))}
   for(const t of ['s','s','d','d','s','d']){await click(`[data-a="tab"][data-k="${t}"]`);ok('tab '+(t==='s'?'Status':'Decide'),await ev(t=>document.querySelector('.ztabs button.on').dataset.k===t&&(t==='s'?!!document.querySelector('.zrg'):!!document.querySelector('.zhz')||innerWidth<=700),t))}
@@ -85,7 +85,7 @@ export default async (page,ok,shot,errs)=>{
   for(const r of [1,2]){await click('.zrsv .zrv[data-a="gaps"] .zrvh');ok('Backup Coverage opens Status at Plan B Gaps '+r,await ev(()=>document.querySelector('.ztabs button.on').dataset.k==='s'&&!!document.querySelector('#zc-gaps[open] .zit')));await click('[data-a="tab"][data-k="d"]')}
 
   // ---------- horizon + card → panel
-  if(!phone){ok('horizon: five rows sorted by decide-by, shoot days marked',await ev(()=>document.querySelectorAll('.zhz-r[data-id]').length===5&&document.querySelectorAll('.zhz-d .sd').length>=1));
+  if(!phone){ok('horizon: five rows sorted by decide-by, shoot days marked',await ev(()=>document.querySelectorAll('.zhz-r[data-id]').length>=5&&document.querySelectorAll('.zhz-d .sd').length>=1));
     await click('.zhz-r[data-id="len:5"]');ok('horizon row opens the decision beside the list',await ev(()=>!!document.querySelector('.zpan .zopt')&&getComputedStyle(document.querySelector('.zlist')).display!=='none'&&document.querySelector('.zlist').getBoundingClientRect().width>300));
     if(W<=1240)ok('laptop width: the left nav steps aside while the panel is open',await ev(()=>document.querySelector('.wrap').classList.contains('hb-po')&&document.querySelector('.wrap .side').getBoundingClientRect().width<5));
     await click('.zhz-r[data-id="len:5"]');ok('the same row again closes it',!(await has(pan)))}
@@ -118,7 +118,7 @@ export default async (page,ok,shot,errs)=>{
   await click(pan+' [data-a="go"]',0,true);s=await SQ();ok('decided A, logged as an override with both positions',s.D.find(d=>d.id==='len:5').dec.L==='A'&&s.rec.log[0].ov===1&&s.rec.log[0].pos.length===2&&/Override/.test(s.rec.log[0].why));
   ok('the panel shows Decided with Reopen; nothing keeps marking the card',await ev(()=>!!document.querySelector('.zpan .zdsb [data-a="reo"]')&&!document.querySelector('.zdc[data-id="len:5"]')));
   ok('Decided Today lists it',await ev(()=>!!document.querySelector('#zc-done')&&/Day 5 is 12 hr 50 min/.test(document.querySelector('#zc-done').textContent))||phone);
-  if(!phone)ok('header count went down',await ev(()=>document.querySelector('.gstg .hat .hct').textContent==='4'));
+  if(!phone)ok('header count went down',await ev(()=>+document.querySelector('.gstg .hat .hct').textContent===window.__hc-1));
   await click(pan+' [data-a="reo"]',0,true);s=await SQ();ok('Reopen: open again, logged',!s.D.find(d=>d.id==='len:5').dec&&/Reopened/.test(s.rec.log[0].ch));
   await click(`${pan} .zopt[data-l="B"]`,0,true);await click(pan+' [data-a="go"]',0,true);s=await SQ();ok('decide again, following his pick',s.D.find(d=>d.id==='len:5').dec.L==='B'&&/pick, followed/.test(s.rec.log[0].why));
   await click(pan+' [data-a="reo"]',0,true);ok('reopened a second time',await ev(()=>!!document.querySelector('.zpan [data-a="go"]')));
@@ -169,7 +169,7 @@ export default async (page,ok,shot,errs)=>{
   ok('Check-In: the day after Day 3 comes first, with the day named',L[0].key==='s1@3'&&/on Day 3 that needs a reshoot\?$/.test(L[0].q)&&L.filter(x=>x.day).every(x=>!/\[/.test(x.q+x.f+x.o.join(''))));
   ok('Check-In: only stages that are on (Pre-Production on, Development done), then any stage',L.some(x=>x.id==='p1')&&!L.some(x=>/^d\d/.test(x.id))&&L[L.length-1].id==='a4');
   ok('Check-In: no gear checkout questions; outside rentals and gear hand-offs are asked',!L.some(x=>/checkout/i.test(x.q+x.f))&&L.some(x=>x.id==='p22')&&L.some(x=>x.id==='p23'));
-  ok('Check-In: every question has a stable id, an ask and an outcome',await ev(()=>{const A=GroveHat.ciList();return new Set(A.map(x=>x.key)).size===A.length&&A.every(x=>x.q&&x.ask&&x.f&&['q','k','g','log','stuck'].includes(x.k)&&(!['k','g'].includes(x.k)||x.o.length>=2))}));
+  ok('Check-In: every question has a stable id, an ask and an outcome',await ev(()=>{const A=GroveHat.ciList();return new Set(A.map(x=>x.key)).size===A.length&&A.every(x=>x.q&&x.ask&&x.f&&['q','k','g','log','stuck','lesson'].includes(x.k)&&(!['k','g'].includes(x.k)||x.o.length>=2))}));
   await click('.zci [data-ans="n"]');ok('No on a Yes question closes it',await ev(()=>/^No/.test(document.querySelector('.zci div[style]').textContent))&&(await SQ()).rec.ci['s1@3'].a==='n');
   for(const r of [1,2]){await click('.zci [data-ans="y"]');ok('Yes opens the follow-up row '+r,await ev(()=>!!document.querySelector('.zcir select[data-f="sc"]')&&document.querySelector('.zcir [data-a="ciadd"]').disabled&&/Add as a Trade-off/.test(document.querySelector('.zcir [data-a="ciadd"]').textContent)));
     if(r===1){await click('.zcir [data-a="cino"]');ok('Cancel closes the row and saves nothing',!(await has('.zcir'))&&!(await SQ()).rec.ci['s2@3'])}}
@@ -214,7 +214,7 @@ export default async (page,ok,shot,errs)=>{
   ok('Risks read the budget’s own, with Held',await ev(()=>document.querySelectorAll('.zrisk tbody tr').length>=3&&/Held/.test(document.querySelector('.zrisk thead').textContent)));
   const rid=await ev(()=>document.querySelector('.zrisk [data-a="rkch"]').dataset.id);
   await pick(`.zrisk [data-a="rkch"][data-id="${rid}"]`,'HIGH');ok('chance → Likely: Base goes into the budget as an Allow',await ev(id=>/Base in the budget as an Allow/.test(document.querySelector(`.zrisk [data-a="rkch"][data-id="${id}"]`).closest('tr').textContent),rid));
-  await pick(`.zrisk [data-a="rkch"][data-id="${rid}"]`,'MED');ok('chance → Possible: High on the contingency log',await ev(id=>/High on the contingency log/.test(document.querySelector(`.zrisk [data-a="rkch"][data-id="${id}"]`).closest('tr').textContent),rid));
+  await w(1500);await pick(`.zrisk [data-a="rkch"][data-id="${rid}"]`,'MED');await w(1500);ok('chance → Possible: High on the contingency log',await ev(id=>/High on the contingency log/.test(document.querySelector(`.zrisk [data-a="rkch"][data-id="${id}"]`).closest('tr').textContent),rid));
   await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="hi"]`,'250');await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="lo"]`,'0');await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="m"]`,'Swap Day 4 and Day 5');
   s=await SQ();ok('Low / High / mitigation typed here are kept',s.rec.rk[rid]&&s.rec.rk[rid].hi===250&&s.rec.rk[rid].lo===0&&/Swap/.test(s.rec.rk[rid].m));
   await type(`.zrisk [data-a="rk"][data-id="${rid}"][data-f="hi"]`,'300');ok('typed again',(await SQ()).rec.rk[rid].hi===300);
@@ -278,15 +278,15 @@ export default async (page,ok,shot,errs)=>{
   const one=await ev(()=>{const d=GroveHat.squeeze().decisions.find(d=>d.id==='one:nd~t1');return d&&{k:d.k,n:d.opts.length,by:new Date(d.by).toDateString(),els:d.els}});
   ok('one of a kind: weight 5 scene → a Trade-off on its Brief element',!!one&&one.k==='knot'&&one.n===3&&one.els[0]==='e_ledg');
   ok('its decide-by is the Need’s “get it by” date, not the day’s crew call',!!one&&one.by===new Date(tm+'T12:00').toDateString());
-  ok('one of a kind: weight 2 scene → a Quick fix',s.Q.some(q=>q.id==='one:nd~t2'&&/one of a kind/.test(q.t)));
+  ok('one of a kind: weight 2 scene → a Quick fix (a Trade-off once under 24 hours are left, Dec 15 A9)',s.Q.concat(s.D).some(q=>q.id==='one:nd~t2'&&/one of a kind/.test(q.t)));
   await ev(()=>{const h=GroveBoard.handle();const r=h.get('nd~t2');h.put('nd~t2',Object.assign({},r,{d:Object.assign({},r.d,{q:2})}));render()});await w(700);ok('a quantity of 2 is not one of a kind',!(await SQ()).Q.some(q=>q.id==='one:nd~t2'));
   await ev(()=>{const h=GroveBoard.handle();const r=h.get('phb');const d=JSON.parse(JSON.stringify(r.d));d.el.find(x=>x.id==='e_ledg').pb={k:'less',v:'A second ledger aged by the art department'};h.put('phb',Object.assign({},r,{d}));render()});await w(700);ok('a Plan B in the Brief clears it',!(await SQ()).D.some(d=>d.id==='one:nd~t1'));
   // A2 + A3 · cards, drives, backup
   // pinned clock (her answer H, Dec 15): today at 10:00 AM only while The Squeeze is worked out, so the check passes at any hour; the sample is unchanged
-  await w(600);const pinQ=await ev(()=>{const real=Date.now;const t=new Date();t.setHours(10,0,0,0);const off=t.getTime()-real.call(Date);Date.now=()=>real.call(Date)+off;try{return GroveHat.squeeze().quick.map(q=>({id:q.id,t:q.t}))}catch(x){return null}finally{Date.now=real}});
+  await w(600);const pinQ=await ev(()=>{const real=Date.now;const t=new Date();t.setHours(10,0,0,0);const off=t.getTime()-real.call(Date);Date.now=()=>real.call(Date)+off;try{const S_=GroveHat.squeeze();return S_.quick.concat(S_.decisions).map(q=>({id:q.id,t:q.t}))}catch(x){return null}finally{Date.now=real}});
   ok('cards: free to reuse against what a shoot day uses (clock pinned at 10:00 AM)',!!pinQ&&pinQ.some(q=>/^cards:/.test(q.id)&&/cards? free/.test(q.t)));
   ok('backup: an unbacked shot day is a Hard stop',s.D.filter(d=>/^bk:/.test(d.id)).every(d=>d.k==='gate')&&s.D.some(d=>d.id==='bk:2'));
-  await ev(()=>{GrovePost.set('copies','3')});await w(700);s=await SQ();ok('drives: copies wanted against drives named',s.Q.some(q=>q.id==='drives'&&/needs 3 copies/.test(q.t)));
+  await ev(()=>{GrovePost.set('copies','3')});await w(700);s=await SQ();ok('drives: copies wanted against drives named',s.Q.concat(s.D).some(q=>q.id==='drives'&&/needs 3 copies/.test(q.t)));
   await ev(()=>{GrovePost.set('copies','')});await w(600);ok('no copies typed: no drives item',!(await SQ()).Q.some(q=>q.id==='drives'));
   await ev(()=>{const cols=GrovePost.drives();const ks=cols.length?cols.map(x=>x.k):['d1','d2'];GroveOnset.cardsAll().filter(c=>c.d==2&&c.kind==='cam').forEach(c=>ks.forEach(k=>{if(!(c.x||{})[k])GroveOnset.cardSet(2,c.cam,c.n,k)}))});await w(900);await ev(()=>render());await w(500);
   ok('every Day 2 card on every drive: Day 2’s Hard stop goes',!(await SQ()).D.some(d=>d.id==='bk:2'));

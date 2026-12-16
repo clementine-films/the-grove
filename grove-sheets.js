@@ -110,7 +110,7 @@
     if(cast&&(x.status==='WF'||x.status==='SWF'))mid+=`<div class="cx-ln"><b>You wrap from the show today. Thank you!</b></div>`;
     else if(nx)mid+=`<div class="cx-ln">Next: Day ${nx.d} · ${clk(nx.t)}</div>`;
     mid+='</div>';
-    const wx=[c.weather?`<b>${e(c.weather)}</b>`:'<b>Weather TBD</b>',(c.hi||c.lo||c.feel)?`High ${tbd(c.hi)}°  ·  Low ${tbd(c.lo)}°  ·  RealFeel ${tbd(c.feel)}°`:'',
+    const W=M.wx||c;const wx=[W.weather?`<b>${e(W.weather)}</b>`:'<b>Weather TBD</b>',(W.hi||W.lo||W.feel)?`High ${tbd(W.hi)}°  ·  Low ${tbd(W.lo)}°  ·  Feels Like ${tbd(W.feel)}°`:'',
       (c.sunO||M.sunTxt)?`Sunrise · Sunset ${e(c.sunO||M.sunTxt)}`:'',(c.lightO||M.lightTxt)?e(c.lightO||M.lightTxt):'',c.walkies?`Walkies: ${e(c.walkies)}`:''].filter(Boolean).join('<br>');
     const right=`<div class="cx-hr"><div class="cx-date">${tbd(M.date)}</div><div class="cx-dn" style="color:${th}">Day ${M.d} of ${nT}</div>${wx}</div>`;
     let h=`${sentRev}<div class="cx-head">${left}${mid}${right}</div>`;

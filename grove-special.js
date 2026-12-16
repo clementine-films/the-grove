@@ -367,7 +367,10 @@
   // ---- Production Timeline
   function tlItems(h){if(!h.canSee('clear'))return [];const out=[];const go=`GroveShell.tool('clear',${q(pageName())})`;
     for(const x of allRF())for(const d of rfDates(x))if(d.d)out.push({name:`${x.w}${d.sc?' · Sc '+d.sc:''} · ${x.r}`,d:d.d,stage:'pre',imp:'desk',src:pageName(),go});
-    if(isNYU()&&reviewDue())out.push({name:'Initial Production Book review (about 3 weeks before checkout)',d:reviewDue(),stage:'pre',imp:'meet',src:'Production Book',go});
+    // F4 (Dec 15): the initial Book review is a soft item she owns: added once to the Timeline as her own Target milestone (never Firm,
+    // never a hard deadline), which she can move or remove; removing it keeps it removed. The checkout date stays in Settings.
+    if(isNYU()&&reviewDue())setTimeout(()=>{try{const r=h.get('tl');const o=Object.assign({ms:[]},r&&r.d?JSON.parse(JSON.stringify(r.d)):{});if(o.pbrev||!(h.isOwner()||h.level('tl')==='o'))return;
+      o.ms=(o.ms||[]).concat([{id:'pbrev',name:'Initial Production Book review',stage:'pre',rule:{k:'fix',date:reviewDue()},firm:false,imp:'meet',own:['Producer'],note:'About 3 weeks before equipment checkout · yours to move or remove'}]);o.pbrev=1;h.put('tl',{t:'tl',ar:'tl',w:['tl'],d:o})}catch(x){}},0);
     return out}
   const tlReg=n=>{if(!window.GroveTL){if((n||0)<50)setTimeout(()=>tlReg((n||0)+1),100);return}GroveTL.provide(tlItems)};setTimeout(tlReg,0);
 

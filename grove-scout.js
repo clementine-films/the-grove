@@ -48,7 +48,9 @@
   const techs=()=>all('tscout').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.loc||'').localeCompare(b.loc||''));
   const crew=()=>{try{return GrovePeople.all().filter(p=>p.kind==='crew'&&p.name).map(p=>({id:p.id,name:p.name,title:((p.roles||[])[0]||{}).title||''}))}catch(x){return []}};
   const pname=id=>{if(!id)return '';const p=crew().find(x=>x.id===id);return p?p.name:String(id).startsWith('pp~')?'':id};
-  const newRep=()=>{const r={};for(const [k,,L] of GROUPS)r[k]=L.map((l,i)=>({id:k+i,l,s:'',n:'',ph:[]}));return r};
+  // G6: what caught an earlier production by surprise (her wrap Check-In answers, kept in her account) joins the last group of every new report
+  const lessons=()=>{try{return (GroveData.getPersonal('_hat').lessons||[]).filter(x=>x&&x.t)}catch(x){return []}};
+  const newRep=()=>{const r={};for(const [k,,L] of GROUPS)r[k]=L.map((l,i)=>({id:k+i,l,s:'',n:'',ph:[]}));const g=GROUPS[GROUPS.length-1][0];const seen=new Set();lessons().slice(-8).forEach((x,i)=>{const l='From your last shoot: '+x.t;if(seen.has(l))return;seen.add(l);r[g].push({id:g+'ls'+i,l,s:'',n:'',ph:[]})});return r};
   const lines=(c,k)=>((c.rep||{})[k]||[]);
   const tally=(c,k)=>{const L=k?lines(c,k):GROUPS.flatMap(g=>lines(c,g[0]));return {n:L.length,p:L.filter(l=>l.s==='p').length,nc:L.filter(l=>!l.s).length}};
   const photos=c=>[...(c.ph||[]),...GROUPS.flatMap(g=>lines(c,g[0]).flatMap(l=>l.ph||[]))].filter(id=>window.GroveImg&&GroveImg.has(id));

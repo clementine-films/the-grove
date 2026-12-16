@@ -381,7 +381,7 @@
       <input class="nm" ${P(id,V?'company':'name')} value="${esc(V?o.company:o.name)}" placeholder="${V?'Company':'Name'}" oninput="GroveHome.set(this,1)" aria-label="${V?'Company':'Name'}">
       <span class="gh-kinds">${V?'<span class="gh-kind on">Vendor</span>':`<button class="gh-kind ${o.cast?'on':''}" onclick="GroveHome.kind('${id}','cast')">Cast</button><button class="gh-kind ${o.crew?'on':''}" onclick="GroveHome.kind('${id}','crew')">Crew</button>`}</span></div>`;
     if(V){h+=`<div class="gh-h3">Vendor</div>`+fld('Type',`<input list="ghVT" ${P(id,'vtype')} value="${esc(o.vtype||'')}" oninput="GroveHome.set(this,1)"><datalist id="ghVT">${VENDOR_TYPES.map(v=>`<option>${v}</option>`).join('')}</datalist>`)
-      +fld('Contact',txt(id,o,'contact'))+fld('Hours of operation',txt(id,o,'hours'))
+      +fld('Contact',txt(id,o,'contact'))+fld('Hours of operation',txt(id,o,'hours'))+fld('Lead time (days)',`<input inputmode="numeric" ${P(id,'lead')} value="${esc(o.lead??'')}" oninput="GroveHome.set(this)" aria-label="Lead time (days)" style="max-width:120px">`)
       +mv(id,o,'address','Address')+mv(id,o,'phone','Phone','tel')+mv(id,o,'email','Email','email')
       +fld('After-hours contact',txt(id,o,'after'))+fld('Pick-up / drop-off schedule',txt(id,o,'pickup'))
       +fld('Paperwork',`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" ${P(id,'w9')} ${o.w9?'checked':''} onchange="GroveHome.set(this)">W-9</label><label style="display:flex;gap:6px;align-items:center;margin-left:14px"><input type="checkbox" ${P(id,'coi')} ${o.coi?'checked':''} onchange="GroveHome.set(this)">Insurance certificate</label>`)
@@ -511,7 +511,10 @@
       <span class="sm">Rates effective ${fmtDate(data.effective[0])} through ${fmtDate(end.toISOString())} · ${AG_ORDER.length} agreements</span>${due?'<span class="gh-due">Due for an update</span>':''}<span class="ar"></span></summary>
       <div class="in"><div class="gh-note" style="margin:0 0 10px">${esc(data.rules.ALL.filming)} on every agreement. <a onclick="GroveHome.tab('rates')">See the rates</a></div>${ags||'<div class="gh-note">No agreements match.</div>'}</div></details>`:'';
     const pay=payList(q);
-    if(ruSeg==='Permits')return `<div class="gh-empty" style="text-align:left">${q?'No permit rules match.':'None recorded yet.'}</div>`;
+    if(ruSeg==='Permits'){const PR=window.GROVE_PERMITS||{};const L=Object.keys(PR).map(k=>{const r=PR[k];const text=[r.name,r.agency,...r.cond.map(c=>c.t+' '+c.full)].join(' ').toLowerCase();if(q&&!text.includes(q))return '';const key='permit.'+k;
+        return `<details class="gh-ag2"${q||ruOpen[key]?' open':''} ontoggle="${q?'':`GroveHome.ruToggle('${key}',this)`}"><summary><span class="nm">${hl(r.name,q)}</span><span class="sm">${hl(r.agency,q)} · read ${fmtDate(r.read)}</span>${vfBox(key)}<span class="ar"></span></summary>
+        <dl>${r.cond.map(c=>`<dt>${hl(c.t,q)}</dt><dd>${hl(c.full,q)}</dd>`).join('')}<dt>Letter</dt><dd>${hl(r.letter,q)}</dd><dt>Source</dt><dd><a href="${esc(r.src)}" target="_blank" rel="noopener">${esc(r.src)}</a></dd></dl></details>`}).join('');
+      return L||`<div class="gh-empty" style="text-align:left">${q?'No permit rules match.':'None recorded yet.'}</div>`}
     return `${unions||'<div class="gh-empty" style="text-align:left">No unions match.</div>'}
       ${pay?`<h2 class="gh-sec" style="margin:30px 0 10px">Payroll &amp; Taxes</h2>${pay}`:''}`}
   let ruSeg=(()=>{try{const v=sessionStorage.getItem('g.ruSeg');return ['Unions','Permits','Festivals','Awards','Schools'].includes(v)?v:'Unions'}catch(x){return 'Unions'}})();
