@@ -309,9 +309,8 @@
     return h}
   const mny=id=>{const h=H();return (seeMoney()&&h.sens(id))||{}};
   const acctName=c=>{try{const a=GroveBB.acctOf(c);return a?a.name:''}catch(x){return ''}};
-  function acctSel(id,cur,em){let C={};try{C=GroveBB.chart()||{}}catch(x){}const cats=Object.keys(C).sort();if(!cats.length)return `<input value="${e(cur||'')}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','acct',this.value)">`;
-    const og=cats.map(c=>{const A=Object.values(C[c].acc||{}).sort((x,y)=>String(x.code).localeCompare(String(y.code)));if(!A.length)return '';return `<optgroup label="${e(c)} ${e(C[c].name||'')}">${A.map(a=>`<option value="${e(a.code)}" ${String(a.code)===String(cur)?'selected':''}>${e(a.code)} ${e(a.name||'')}</option>`).join('')}</optgroup>`}).join('');
-    return `<select ${em?'':'disabled'} onchange="GroveClear.cm('${id}','acct',this.value)"><option value=""></option>${og}</select>`}
+  // the site's one account picker (grove-budget.js): grouped by department, searchable as you type
+  function acctSel(id,cur,em){return GroveBB.acctPick(cur,`(v=>GroveClear.cm('${id}','acct',v))`,em)}
   function clearPanel(id){const c=get(id);if(!c)return '';const ed=canEdit(),dis=ed?'':'disabled',s=cst(c),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(c[k]??'')}" ${dis} onchange="GroveClear.cset('${id}','${k}',this.value)"></label>`;
     const Sel=(l,k,opts)=>`<label><span>${l}</span><select ${dis} onchange="GroveClear.cset('${id}','${k}',this.value)">${opts.map(x=>`<option ${c[k]===x?'selected':''}>${e(x)}</option>`).join('')}</select></label>`;

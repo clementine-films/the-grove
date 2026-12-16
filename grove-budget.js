@@ -694,6 +694,20 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(typing)return;const R=navRows();if(!R.length)return;
     if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();selI=Math.max(0,Math.min(R.length-1,selI+(ev.key==='ArrowDown'?1:-1)));markSel()}
     else if(ev.key==='Enter'&&R[selI]){ev.preventDefault();const a=R[selI].querySelector('a[onclick]');selI=0;a.click();setTimeout(()=>{markSel();if(lvl==='acct'){const el=document.querySelector('.bb-t [data-k$=".d"]');if(el){el.focus();if(el.select)el.select()}}},40)}});
+  // ---------- one account label and one account picker for every tool (P24 / rec 6): an account always shows its
+  // department, never a bare code and name; the picker is grouped by department and searchable as you type
+  const acctInfo=code=>{const C=chart();for(const c in C){const a=C[c].acc[code];if(a)return {code:String(code),name:a.name||'',dept:C[c].name||'',cat:c}}return code?{code:String(code),name:'',dept:'',cat:''}:null};
+  api.acctInfo=acctInfo;
+  api.acctTag=code=>{const i=acctInfo(code);if(!i)return '';return `<span class="gacct"><span class="gacct-d">${e(i.dept||'No Department')}</span> ${e(i.code)}${i.name?' '+e(i.name):''}</span>`};
+  api.acctText=code=>{const i=acctInfo(code);if(!i)return '';return `${i.dept?i.dept+' · ':''}${i.code}${i.name?' '+i.name:''}`};
+  // a typed or picked value back to its account code ("Camera · 2300 Camera Rentals" → 2300)
+  api.acctCode=v=>{const s=String(v||'').trim();if(!s)return '';const m=s.match(/(?:^|·\s*)(\d{3,5})\b/);if(m)return m[1];const C=chart();const q=s.toLowerCase();
+    for(const c in C)for(const a in C[c].acc){const x=C[c].acc[a];if(String(x.name||'').toLowerCase()===q)return a}return s};
+  api.acctPick=(cur,fn,on,label)=>{const C=chart();const id='gAcL';if(!document.getElementById(id)){const d=document.createElement('datalist');d.id=id;document.body.appendChild(d)}
+    const dl=document.getElementById(id);const opts=[];for(const c in C)for(const a in C[c].acc){const x=C[c].acc[a];opts.push(`<option value="${e((C[c].name||'')+' · '+a+' '+(x.name||''))}"></option>`)}const html=opts.join('');if(dl._h!==html){dl.innerHTML=html;dl._h=html}
+    if(!Object.keys(C).length)return `<input class="gacct-in" value="${e(cur||'')}" ${on?'':'disabled'} aria-label="${e(label||'Account')}" onchange="${fn}(this.value)">`;
+    return `<input class="gacct-in" list="${id}" value="${e(cur?api.acctText(cur):'')}" placeholder="Account" ${on?'':'disabled'} aria-label="${e(label||'Account')}" onfocus="this.select()" onchange="${fn}(GroveBB.acctCode(this.value))">`};
+  (function(){if(document.getElementById('gAcCss'))return;const st=document.createElement('style');st.id='gAcCss';st.textContent='.gacct{white-space:nowrap}.gacct-d{display:inline-block;font:900 10.5px Lato,sans-serif;border:1px solid #111;padding:0 4px;margin-right:3px;vertical-align:1px}.gacct-in{min-width:220px;font:inherit}';document.head.appendChild(st)})();
   window.GroveBB=api;
   document.addEventListener('keydown',ev=>{if(ev.key!=='Tab')return;const d=document.querySelector('.bb-pop.bb-drawer');if(!d)return;const f=[...d.querySelectorAll('button,select,input,[tabindex]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const i=f.indexOf(document.activeElement);ev.preventDefault();ev.stopPropagation();const n=i<0?f[0]:f[(i+(ev.shiftKey?-1:1)+f.length)%f.length];n.focus()},true);
   // Tab moves between fields by hand: a changed field redraws the page, and the browser's own Tab would then lose its place and land on the first tab

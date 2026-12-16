@@ -120,9 +120,8 @@
   const acctName=c=>{try{const a=GroveBB.acctOf(c);return a?a.name:''}catch(x){return ''}};
 
   // every account in the budget's chart, by category
-  function acctSel(id,cur,em){let C={};try{C=GroveBB.chart()||{}}catch(x){}const cats=Object.keys(C).sort();if(!cats.length)return `<input value="${e(cur)}" ${em?'':'disabled'} onchange="GroveNeeds.setM('${id}','acct',this.value)">`;
-    let found=false;const og=cats.map(c=>{const A=Object.values(C[c].acc||{}).sort((x,y)=>String(x.code).localeCompare(String(y.code)));if(!A.length)return '';return `<optgroup label="${e(c)} ${e(C[c].name||'')}">${A.map(a=>{const on=String(a.code)===String(cur);if(on)found=true;return `<option value="${e(a.code)}" ${on?'selected':''}>${e(a.code)} ${e(a.name||'')}</option>`}).join('')}</optgroup>`}).join('');
-    return `<select ${em?'':'disabled'} onchange="GroveNeeds.setM('${id}','acct',this.value)">${found?'':`<option value="${e(cur)}" selected>${e(cur)}</option>`}${og}</select>`}
+  // the site's one account picker (grove-budget.js): grouped by department, searchable as you type
+  function acctSel(id,cur,em){return GroveBB.acctPick(cur,`(v=>GroveNeeds.setM('${id}','acct',v))`,em)}
   // problems: worked out, never statuses
   function tags(n){const T=[];if(n.cut)return T;const s=st(n),t=today();const f=firstIso(n);
     if(s<4&&((f&&f<=t)||(n.by&&n.by<t&&s<3)))T.push(['LATE']);
