@@ -3627,3 +3627,7 @@ Everything under "PART 2 — STILL TO BUILD" above is built. Nothing was dropped
 - The weather summary is a single-line field and can cut off on long forecasts.
 
 **Next:** her option engine feedback (fresh chat), then the whole-site audit.
+
+## Dec 15 (9:28 PM) — her bug report on the weather. NOT FIXED: wait until she says to start.
+1. The forecast reads the set location (the scene's set name) instead of the real shooting location. She checked AccuWeather: the Dec 16 forecast for Warwick, NY (where the sample film shoots) was wrong. Her direction: if the weather can't be accurate, remove the weather addition. She will decide when she tells us to start.
+2. Sheet Layout shows "Weather TBD" even when the Weather row on the Days page has text. A separate bug, also for later.
