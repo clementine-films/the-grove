@@ -87,7 +87,7 @@
       r.cast=whole||!r.ids.length?(s.cast||[]).slice():[...new Set(r.ids.flatMap(id=>((SEQ.shots[id]||{}).cast||[]).map(Number)))].sort((x,y)=>x-y);
       if(!r.cast.length&&!whole)r.cast=(s.cast||[]).slice();
       r.e8=partE8(r.sc,r.pt,d);r.shots=r.ids.length||(()=>{try{const x=est(r.sc);return x.has?x.n:null}catch(er){return null}})();r.letters=r.ids.length?letters(r.ids):'';
-      r.lab=r.sc+(r.pt?' pt '+r.pt:'');r.dps=splitList((s.d||{})['Day Players'])}
+      r.lab=typeof ptLab==='function'?ptLab(r.sc,r.pt):r.sc+(r.pt?' pt '+r.pt:'');r.dps=splitList((s.d||{})['Day Players'])}
     const prep=rows.find(r=>r.kind==='PREP');const onset=prep?prep.start:(rows[0]?rows[0].start:420);
     const meetOp=GP().meetOf(p.meet);
     const crewCall=p.crewCall!=null?p.crewCall:(meetOp?onset-60:onset);

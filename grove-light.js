@@ -149,7 +149,7 @@
     lpPickDone(){pick=null;closeModal();render()}});
   function drawPick(keep){if(!pick||!SEQ.key[pick])return;const q=pickQ.trim().toLowerCase();const by={};
     for(const x of seqShots()){const s=S[x.sc]||{};const slug=`${s.ie?s.ie+' ':''}${s.set||''}${s.dn?' – '+s.dn:''}`;
-      if(q&&!(`${x.sc}${x.sh} ${(x.type||[]).join(' ')} ${x.act||''} sc ${x.sc} ${slug}`.toLowerCase().includes(q)))continue;(by[x.sc]=by[x.sc]||[]).push(x)}
+      if(q&&!(`${shotNm(x)} ${(x.type||[]).join(' ')} ${x.act||''} sc ${x.sc} ${slug}`.toLowerCase().includes(q)))continue;(by[x.sc]=by[x.sc]||[]).push(x)}
     let h='';for(const sc of Object.keys(by).sort(scCmp)){const L=by[sc],s=S[sc]||{};const all=Object.values(SEQ.shots).filter(x=>String(x.sc)===String(sc));
       const one=all.length&&all.every(x=>x.light&&x.light===all[0].light&&keyOK(x.light))?all[0].light:'';const allMine=all.length&&all.every(x=>x.light===pick);
       h+=`<label class="lpph"><input type="checkbox" ${allMine?'checked':''} onchange="lpPickScene('${esc(sc)}',this.checked)"> Sc ${esc(sc)} · ${esc((s.ie?s.ie+' ':'')+(s.set||''))}${s.dn?' – '+esc(s.dn):''}${one?lidTag(one,1):''}</label>`;

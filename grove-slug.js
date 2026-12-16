@@ -23,7 +23,8 @@
     [/^(SPLIT ?SCREEN)$/,'SPLIT SCREEN'],[/^(PRESENT|PRESENT DAY|NOW|TODAY)$/,'PRESENT DAY'],[/^(THE )?PAST$/,'PAST'],[/^(THE )?FUTURE$/,'FUTURE'],
     [/^((\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|TWENTY|SEVERAL|MANY|A FEW) (YEARS?|MONTHS?|WEEKS?|DAYS?|DECADES?) (EARLIER|LATER|AGO|BEFORE|AFTER))$/,x=>x],
     [/^((19|20)\d\d|(19|20)\d0S|'\d0S)$/,x=>x],[/^(SLOW MOTION|SLO-?MO)$/,'SLOW MOTION'],[/^(ARCHIVAL|ARCHIVE FOOTAGE|FOOTAGE|HOME VIDEO|VIDEO|SECURITY (CAM|CAMERA|FOOTAGE)|ON (TV|SCREEN)|TV)$/,x=>x],
-    [/^(POV|.+'S POV)$/,x=>x],[/^(INSERT|ESTABLISHING|ESTABLISHING SHOT)$/,x=>x],[/^(SILENT|MOS|UNDERWATER|IN THE RAIN|RAIN|SNOW|STORM|MOVING|DRIVING|TRAVELING|TRAVELLING)$/,x=>x]];
+    [/^(POV|.+'S POV)$/,x=>x],[/^(INSERT|ESTABLISHING|ESTABLISHING SHOT)$/,x=>x],[/^(IN THE RAIN|RAIN|RAINING|POURING RAIN|DOWNPOUR)$/,'RAIN'],[/^(SNOW|SNOWING|IN THE SNOW)$/,'SNOW'],[/^(MOVING|IN MOTION|TRAVELING|TRAVELLING)$/,'MOVING'],
+    [/^(SILENT|MOS|UNDERWATER|STORM|DRIVING)$/,x=>x]];
   const clean=x=>String(x||'').replace(/[‘’]/g,"'").replace(/\s+/g,' ').trim().toUpperCase().replace(/\.$/,'').trim();
   function todOf(t){t=clean(t).replace(/^(THAT |LATER THAT |EARLIER THAT |THE NEXT |NEXT |SAME |ONE |EARLY |LATE )(?=MORNING|DAY|AFTERNOON|EVENING|NIGHT)/,m=>/EARLY |LATE /.test(m)?m:'');
     for(const [re,v] of TOD)if(re.test(t))return v;return ''}
@@ -59,5 +60,5 @@
   const SMALL=new Set(['a','an','the','of','by','to','and','or','in','on']);
   const modLabel=m=>String(m).toLowerCase().split(' ').map((w,i)=>i&&SMALL.has(w)?w:w.replace(/^[a-z]/,c=>c.toUpperCase()).replace(/'S\b/,"'s")).join(' ');
   root.GroveSlug={parseHead,modLabel,todOf,TODS:['MORNING','DAY','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','EVENING','DUSK','MAGIC HOUR','NIGHT'],
-    MODS:['FLASHBACK','FLASH FORWARD','DREAM','NIGHTMARE','FANTASY','MEMORY','MONTAGE','SERIES OF SHOTS','INTERCUT','INTERCUT · PHONE','SPLIT SCREEN','PRESENT DAY','SLOW MOTION','POV','INSERT']};
+    MODS:['FLASHBACK','FLASH FORWARD','DREAM','NIGHTMARE','FANTASY','MEMORY','MONTAGE','SERIES OF SHOTS','INTERCUT','INTERCUT · PHONE','SPLIT SCREEN','PRESENT DAY','SLOW MOTION','UNDERWATER','MOVING','DRIVING','RAIN','SNOW','POV','INSERT']};
 })(typeof window!=='undefined'?window:globalThis);

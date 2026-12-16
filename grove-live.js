@@ -65,7 +65,7 @@
 
   // ---------- one shot's facts
   function shotOf(o,k,P){if(o.sh[k])return o.sh[k];const r=P&&P[k];if(r&&r.scene){const s=S[r.sc]||{};return {sc:r.sc,sh:'',act:s.syn||'',cast:(s.cast||[]).slice(),type:[],scene:true,lab:r.lab}}return SEQ.shots[k]||(window.GroveRev&&GroveRev.find(k))||null}
-  function nameOf(o,k,P){const st=o.st[k]||{};if(st.nm)return st.nm;const sh=shotOf(o,k,P);if(!sh)return k;if(sh.scene)return 'Sc '+sh.lab;return String(sh.sc)+String(sh.sh)}
+  function nameOf(o,k,P){const st=o.st[k]||{};if(st.nm)return st.nm;const sh=shotOf(o,k,P);if(!sh)return k;if(sh.scene)return 'Sc '+sh.lab;return shotNm(sh)}
   function priOf(o,k,P){const st=o.st[k]||{};if(st.pri)return st.pri;const sh=shotOf(o,k,P);if(!sh||sh.scene)return null;if(o.sh[k]&&o.sh[k].pri)return o.sh[k].pri;return prio().pri[k]||'W'}
   const minTOf=k=>{const v=prio().minT[k];return v!=null&&v!==''?+v:null};
   function ln(sh){const rt=Math.max(0,...((sh&&sh.type)||[]).map(t=>+SEQ.types[t]||0));return (rt>0?rt:SEQ.t.blank)/60}
@@ -193,9 +193,9 @@
     if(!ok){o.tk=o.tk||{};(o.tk[k]=o.tk[k]||[]).push({id:nid(),t,len,n:takeCount(d,o,k)+1,mine:true})}
     delete st.roll;delete st.rollM}
   function nextLetter(sc){const used=new Set();const add=n=>{n=String(n||'');if(n)used.add(n)};
-    for(const s of Object.values(SEQ.shots))if(String(s.sc)===String(sc))add(s.sh);
-    for(const x of Object.values(prio().prx))if(String(x.sc)===String(sc))add(x.sh);
-    const h=H();if(h)for(const r of h.all('live'))for(const x of Object.values((r.d&&r.d.sh)||{}))if(String(x.sc)===String(sc))add(x.sh);
+    const B=typeof scBase==='function'?scBase:String;const b=B(sc);for(const s of Object.values(SEQ.shots))if(B(s.sc)===b)add(s.sh);
+    for(const x of Object.values(prio().prx))if(B(x.sc)===b)add(x.sh);
+    const h=H();if(h)for(const r of h.all('live'))for(const x of Object.values((r.d&&r.d.sh)||{}))if(B(x.sc)===b)add(x.sh);
     let max=64;for(const n of used){const c=n.toUpperCase().charCodeAt(n.length-1);if(c>=65&&c<=90&&c>max)max=c}
     if(max<90)return String.fromCharCode(max+1);let i=0;while(used.has('A'+String.fromCharCode(65+i)))i++;return 'A'+String.fromCharCode(65+Math.min(i,25))}
   function mergeInto(o,from,act,P,fb,est){const shs=from.map(k=>shotOf(o,k,P)).filter(Boolean);if(!shs.length)return null;const sc=String(shs[0].sc);
@@ -375,7 +375,7 @@
     return Object.values(X).filter(x=>scs.has(String(x.sc))&&!used.has(x.id)).map(x=>({x,est:estNew(x)})).filter(y=>y.est<=sp)}
   function aheadHTML(d,M,ed){const L=extrasFit(M);if(!L.length)return '';const after=sc=>{const r=[...M.rows].reverse().find(r=>!r.ban&&r.sh&&String(r.sh.sc)===String(sc)&&r.state!=='gone');return r};
     return `<div class="lv-card"><h3><span>${dur(-M.behind)} ahead · If time</span><span class="lv-hs">${plural(L.length,'shot')} fit${L.length===1?'s':''}</span></h3><div class="lv-cb">${L.map(({x,est})=>{const af=after(x.sc);
-      return `<div class="lv-rt"><div class="lv-rh"><span class="lv-n">${e(x.sc+x.sh)} · ${e(x.act||'')}</span><span class="lv-s">${dur(est)}</span></div><div class="lv-rb"><div class="lv-d">The director's extra · not on the Shot List</div>${ed?`<div class="lv-f"><button class="lv-b bk" onclick="GroveLive.addExtra(${d},${a(x.id)})">Add${af?' after '+e(af.name):''}</button></div>`:''}</div></div>`}).join('')}</div></div>`}
+      return `<div class="lv-rt"><div class="lv-rh"><span class="lv-n">${e(shotNm(x))} · ${e(x.act||'')}</span><span class="lv-s">${dur(est)}</span></div><div class="lv-rb"><div class="lv-d">The director's extra · not on the Shot List</div>${ed?`<div class="lv-f"><button class="lv-b bk" onclick="GroveLive.addExtra(${d},${a(x.id)})">Add${af?' after '+e(af.name):''}</button></div>`:''}</div></div>`}).join('')}</div></div>`}
   function owedOpen(){const out=[];const h=H();if(!h)return out;const O=SEQ.owed||{};
     const later=(k,d)=>{for(const r of h.all('live')){const dd=+String(r.id).split('~').pop();if(dd===d||!r.d)continue;const o=r.d;if((o.rows||[]).includes(k)&&!((o.st||{})[k]||{}).ns)return true}
       try{if(typeof seqSched==='function'&&seqSched(k).some(x=>x!==d&&(DAYS[x]||{}).iso>(DAYS[d]||{}).iso))return true}catch(x){}return false};
@@ -385,7 +385,7 @@
     return out.sort((x,y)=>scCmp(x.sh.sc,y.sh.sc)||x.name.localeCompare(y.name,undefined,{numeric:true}))}
   function addPopHTML(d,M){const ow=owedOpen().filter(x=>x.d!==d);const scs=[...new Set(M.rows.filter(r=>!r.ban&&r.sh&&!r.scene).map(r=>String(r.sh.sc)))];
     return `<div class="lv-pop">${ow.length?`<div class="lv-ph">Owed · still needed</div>${ow.map(x=>`<div class="lv-pr">${SW(x.sh.sc)}<b>${e(x.name)}</b><span class="lv-pa">${e(x.sh.act||'')}<br><span class="lv-sm">Not shot ${e(dayLabel(x.d).split(' · ')[0])}</span></span>${P_(x.pri)}<button class="lv-b bk" onclick="GroveLive.addOwed(${d},${a(x.k)},${x.d})">Add</button></div>`).join('')}`:''}
-      <div class="lv-ph">New shot</div>${scs.map(sc=>`<div class="lv-pr"><span class="lv-pa"><b>Sc ${e(sc)} · next letter ${e(sc+nextLetter(sc))}</b></span><button class="lv-b" onclick="GroveLive.addOpen(null,${a(sc)})">Add</button></div>`).join('')}
+      <div class="lv-ph">New shot</div>${scs.map(sc=>`<div class="lv-pr"><span class="lv-pa"><b>Sc ${e(sc)} · next letter ${e(scBase(sc)+nextLetter(sc))}</b></span><button class="lv-b" onclick="GroveLive.addOpen(null,${a(sc)})">Add</button></div>`).join('')}
       <div class="lv-pr"><span class="lv-pa"><select class="lv-sel" onchange="if(this.value)GroveLive.addOpen(null,this.value)"><option value="">Another scene…</option>${Object.keys(S).sort(scCmp).filter(x=>!scs.includes(String(x))).map(x=>`<option value="${e(x)}">Sc ${e(x)}${S[x].set?' · '+e(S[x].set):''}</option>`).join('')}</select></span></div></div>`}
   function dlgHTML(d,M){if(!dlg)return '';
     if(dlg.t==='ns'){const r=M.rows.find(x=>x.k===dlg.k);if(!r)return '';const v=dlg.v||(r.pri==='I'?'cut':'need');
@@ -393,7 +393,7 @@
         <div class="lv-opt ${v==='need'?'on':''}" onclick="GroveLive.dlgSet('v','need')"><span class="lv-rad"></span><div><b>Still needed</b><span>Goes on the Owed list · DPR: Not shot</span></div></div>
         <div class="lv-opt ${v==='cut'?'on':''}" onclick="GroveLive.dlgSet('v','cut')"><span class="lv-rad"></span><div><b>Cut from the film</b><span>DPR: Omitted</span></div></div>
         <div class="lv-df"><button class="lv-b" onclick="GroveLive.dlgClose()">Cancel</button><button class="lv-b or" onclick="GroveLive.ns(${d},${a(r.k)},'${v}')">Not shot</button></div></div></div>`}
-    if(dlg.t==='add'){const sc=dlg.sc;return `<div class="lv-modal" onclick="if(event.target===this)GroveLive.dlgClose()"><div class="lv-dlg"><h3>New shot · ${e(sc+nextLetter(sc))}</h3>
+    if(dlg.t==='add'){const sc=dlg.sc;return `<div class="lv-modal" onclick="if(event.target===this)GroveLive.dlgClose()"><div class="lv-dlg"><h3>New shot · ${e(scBase(sc)+nextLetter(sc))}</h3>
         <label class="lv-fl">Action on screen<input id="lvAct" value="${e(dlg.act||'')}" oninput="GroveLive.dlgSet('act',this.value,1)" onkeydown="if(event.key==='Enter')GroveLive.addShot(${d})"></label>
         <label class="lv-fl">Priority<span class="lv-seg">${['E','W','I'].map(p=>`<span class="${(dlg.pri||'W')===p?'on':''}" onclick="GroveLive.dlgSet('pri','${p}')">${PRI[p]}</span>`).join('')}</span></label>
         <div class="lv-df"><button class="lv-b" onclick="GroveLive.dlgClose()">Cancel</button><button class="lv-b or" onclick="GroveLive.addShot(${d})">Add ${dlg.after?'after '+e(nameOf(M.o,dlg.after,M.P)):'shot'}</button></div></div></div>`}

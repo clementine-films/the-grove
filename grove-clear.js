@@ -34,7 +34,7 @@
 
   const css=`
   .cl{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px;font-size:13.5px;color:#111}
-  .cl-locs{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.cl-lk{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.cl-lk input{accent-color:#bd5103;width:15px;height:15px;margin:0}
+  .cl-sug{display:flex;flex-direction:column;gap:6px;padding:6px 0}.cl-sr{display:flex;gap:8px;align-items:center;border:1.5px dashed #bd5103;border-radius:6px;padding:6px 8px}.cl-sr span{flex:1}.cl-locs{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.cl-lk{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.cl-lk input{accent-color:#bd5103;width:15px;height:15px;margin:0}
   .cl-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.cl-top h1{font:600 32px "EB Garamond",serif;margin:0}.cl-top .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .cl-top input[type=search]{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;padding:6px 8px;width:180px}
   .cl-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}.cl-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.cl-btn.s{padding:3px 8px;font-size:11.5px}.cl-btn:disabled{opacity:1;cursor:default}
@@ -127,7 +127,7 @@
   const cfg=()=>{const h=H();const r=h&&h.get('clear');return Object.assign({ign:{},cp:{},post:{}},r&&r.d?JSON.parse(JSON.stringify(r.d)):{})};
   const putCfg=c=>{const h=H();if(h&&canEdit())h.put('clear',{t:'clear',ar:'clear',w:['clear'],d:c})};
   const all=t=>{const h=H();if(!h)return [];const out=[];for(const [id,r] of h.records)if(r&&!r.x&&r.t===t&&r.d)out.push(Object.assign({},r.d,{id}));return out.sort((a,b)=>(a.at||0)-(b.at||0))};
-  const get=id=>{const h=H();const r=h&&h.get(id);return r&&r.d?Object.assign({},r.d,{id}):null};
+  const get=id=>{const h=H();const r=h&&h.get(id);if(r&&r.d&&!r.x)return Object.assign({},r.d,{id});if(String(id).startsWith('clp~sd')&&typeof permits==='function')return permits().find(p=>p.id===id)||null;return null};
   function put(t,o){const h=H();if(!h||!canEdit())return;const d=Object.assign({},o);delete d.id;h.put(o.id,{t,ar:'clear',w:['clear'],d})}
   const runs=a=>{const out=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i+1?`${a[i]}–${a[j]}`:j>i?`${a[i]}, ${a[j]}`:`${a[i]}`);i=j}return out.join(', ')};
   const daysTxt=d=>d.length?`Day${d.length>1?'s':''} ${runs(d)}`:'';
@@ -336,7 +336,7 @@
       ${mon?`<details ${num(m.fee)!=null?'open':''}><summary>Money</summary><div class="g2"><label><span>Fee</span><input class="n" value="${num(m.fee)==null?'':money(num(m.fee))}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','fee',this.value)"></label><label><span>Account</span>${acctSel(id,m.acct||'',em)}</label>${m.bud?`<div class="full"><button class="cl-a" onclick="GroveShell.tool('budget')">Budget line</button></div>`:''}</div></details>`:''}
       <details ${c.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.cset('${id}','note',this.value)">${e(c.note||'')}</textarea></details>
       ${c.kind==='Brands & Logos'&&window.GrovePlace?`<div class="ft">${c.pl?`<button class="cl-btn" onclick="GrovePlace.open('${id}')">Open in Placements</button>`:ed?`<button class="cl-btn o" onclick="GrovePlace.make('${id}')">Make it a placement</button>`:''}</div>`:''}${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.cset('${id}','nn',${c.nn?'false':'true'})">${c.nn?'Needed again':'Not needed'}</button><button class="cl-btn" onclick="GroveClear.cdup('${id}')">Duplicate</button><button class="cl-btn" style="margin-left:auto" onclick="GroveClear.cdel('${id}',this)">Delete</button></div>`:''}</div>`}
-  function cset(id,k,v){const c=get(id);if(!c||!canEdit())return;if(k.startsWith('m2.')){const q=k.slice(3);c.m2=Object.assign({holder:c.side2||''},c.m2||{});c.m2[q]=q==='st'?+v:v;c.nn=false;put('clc',c);render();return}if(k==='st'){c.st=+v;c.nn=false;if(+v>=2&&!c.plan)c.plan='';}else if(k==='nn')c.nn=!!v;else c[k]=v;put('clc',c);render()}
+  function cset(id,k,v){const c=get(id);if(!c||!canEdit())return;c.ged=Date.now();if(k.startsWith('m2.')){const q=k.slice(3);c.m2=Object.assign({holder:c.side2||''},c.m2||{});c.m2[q]=q==='st'?+v:v;c.nn=false;put('clc',c);render();return}if(k==='st'){c.st=+v;c.nn=false;if(+v>=2&&!c.plan)c.plan='';}else if(k==='nn')c.nn=!!v;else c[k]=v;put('clc',c);render()}
   function cm(id,k,v){if(!editMoney())return;const h=H();const m=Object.assign({},mny(id));if(k==='fee'){const n=num(v);if(n==null)delete m.fee;else m.fee=n}else m[k]=v;h.sensPut(id,'money',m);render()}
   function cadd(kind,name,extra){if(!canEdit())return null;const id='clc~'+nid();put('clc',Object.assign({id,n:String(name||'').trim()||'New item',kind,plan:'',st:1,at:Date.now()},extra||{}));open.set('c:'+kind,true);if(!name)csel=id;render();
     if(name)setTimeout(()=>{const i=document.querySelector(`.cl-add[aria-label="Add an item to ${CSS.escape(kind)}"]`);if(i)i.focus()},30);return id}
@@ -561,13 +561,28 @@
   const ISSUERS=['MOME','NYC Parks','School','Federal agency','State agency','Police','Property owner','Other'];
   const PKINDS=['Permit','Fee waiver','Approval','Insurance certificate','Other'];
   const pst=p=>Math.max(1,Math.min(4,+p.st||1));
-  const permits=()=>all('clp');
+  /* Script Desk's permits (Dec 16 audit: they never arrived). Its copy (sdsrc) sends, per location, the permits added there
+     (status, issuer, dates) and the ones its scenes still suggest. Each shows here as a permit; the first change made here keeps
+     a record clp~sd<id> (sdOf) and goes back to Script Desk (GroveSD.out → pm); the newer change wins either way. A suggestion
+     added here (sdNeed = location|type) is sent to Script Desk too; "No" here is "No" there (pmNo). */
+  const sdo=()=>{try{const h=H();const r=h&&h.get('sdsrc');return (r&&r.d&&r.d.id!=='fd'&&r.d.o)||null}catch(x){return null}};
+  const SDST={'Not started':1,'Applied':2,'Approved':3,'Denied':4,'Not needed':0};const STSD=['','Not started','Applied','Approved','Denied'];
+  const noK=()=>{const r=get('clpno');return (r&&r.k)||[]};
+  function permits(){const R=all('clp');const out=R.filter(r=>!r.sdOf);const o=sdo();if(!o||!Array.isArray(o.permits))return out;
+    for(const g of o.permits)for(const p of g.L||[]){const need=out.find(r=>r.sdNeed===g.key+'|'+p.type);
+      if(need){need.sdId=p.id;if((p.ed||0)>(need.ged||0)){need.st=SDST[p.status]||need.st;['by','from','to','contact','note'].forEach(k=>{if(p[k])need[k]=p[k]})}continue}
+      const rec=R.find(r=>r.sdOf===p.id);if(SDST[p.status]===0&&!(rec&&(rec.ged||0)>(p.ed||0)))continue;
+      const base={id:'clp~sd'+p.id,sd:p.id,n:p.name,by:p.by||'',kind:'Permit',locs:[g.loc],st:SDST[p.status]||1,from:p.from||'',to:p.to||'',contact:p.contact||'',note:p.note||'',at:0};
+      out.push(rec&&(rec.ged||0)>(p.ed||0)?Object.assign(base,rec,{id:base.id,sd:p.id}):base)}
+    return out}
+  function sdNeeds(){const o=sdo();if(!o||!Array.isArray(o.permits))return [];const no=new Set(noK());const have=all('clp').filter(r=>r.sdNeed).map(r=>r.sdNeed);
+    const out=[];for(const g of o.permits)for(const n of g.need||[]){const k=g.key+'|'+n.type;if(no.has(k)||have.includes(k))continue;out.push({k,loc:g.loc,key:g.key,type:n.type,n:n.name})}return out}
   const pIn=p=>[(p.locs||[]).join(' · '),p.days?'Days '+p.days:''].filter(Boolean).join(' · ');
   const pValid=p=>p.from||p.to?[md(p.from),md(p.to)].filter(Boolean).join(' – '):'';
   let psel=null,pq='';
   function permitsHTML(){const P=permits(),ed=canEdit();
     let h=`<div class="cl-top"><h1>Permits</h1><div class="sp"><input type="search" placeholder="Search" aria-label="Search permits" value="${e(pq)}" oninput="GroveClear.psearch(this.value)">${ed?`<button class="cl-btn o" onclick="GroveClear.padd()">+ Permit</button>`:''}</div></div>`;
-    if(!P.length)return h+`<div class="cl-empty">${ed?'<button class="cl-btn o" onclick="GroveClear.padd()">Add the first permit</button>':'No permits yet.'}</div>`;
+    if(!P.length){const NS=sdNeeds();return h+`<div class="cl-empty">${ed?'<button class="cl-btn o" onclick="GroveClear.padd()">Add the first permit</button>':'No permits yet.'}</div>`+(NS.length?grp('p:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false):'')}
     const cnt=x=>P.filter(p=>pst(p)===x).length;
     h+=`<div class="cl-sum"><span><b>${P.length}</b>permit${P.length===1?'':'s'}</span><span><b>${cnt(3)}</b>approved</span><span><b>${cnt(2)}</b>applied</span><span><b>${cnt(1)}</b>to apply</span>${cnt(4)?`<span><b>${cnt(4)}</b>denied</span>`:''}</div>`;
     const show=p=>!pq||JSON.stringify([p.n,p.by,p.kind,p.locs,p.num]).toLowerCase().includes(pq.toLowerCase());
@@ -575,6 +590,7 @@
     const sc4=n=>`<span class="cl-sc s${n===4?1:n===3?3:n===2?2:1}">${PST[n-1]}</span>`;
     const row=p=>`<tr class="r ${psel===p.id?'on':''}" onclick="GroveClear.ppick('${p.id}')"><td><b>${e(p.n||'Untitled')}</b></td><td>${e(p.by||'')}</td><td>${e(pIn(p))}</td><td>${sc4(pst(p))}</td><td>${e(pValid(p))}</td><td>${fileBtn(p)}</td></tr>`;
     for(const k of PKINDS){const R=P.filter(p=>(p.kind||'Permit')===k).filter(show);if(!R.length)continue;h+=grp('p:'+k,k==='Permit'?'Permits':k==='Fee waiver'?'Fee waivers':k==='Approval'?'Approvals':k==='Insurance certificate'?'Insurance certificates':'Other',String(R.length),tbl(W,HD,R.map(row).join('')),'',true)}
+    const NS=sdNeeds();if(NS.length)h+=grp('p:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false);
     return h}
   function permitPanel(id){const p=get(id);if(!p)return '';const ed=canEdit(),dis=ed?'':'disabled',s=pst(p),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(p[k]??'')}" ${dis} onchange="GroveClear.pset('${id}','${k}',this.value)"></label>`;
@@ -589,7 +605,7 @@
         :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${id}')">${busy[id]?'Adding…':'Drop the permit here, or choose a file'}</div>`:''}${F('Or a link to it','link',{full:1})}</div></details>
       ${mon?`<details ${num(m.fee)!=null?'open':''}><summary>Money</summary><div class="g2"><label><span>Fee</span><input class="n" value="${num(m.fee)==null?'':money(num(m.fee))}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','fee',this.value)"></label><label><span>Account</span>${acctSel(id,m.acct||'3505',em)}</label>${m.bud?`<div class="full"><button class="cl-a" onclick="GroveShell.tool('budget')">Budget line</button></div>`:''}</div></details>`:''}
       <details ${p.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.pset('${id}','note',this.value)">${e(p.note||'')}</textarea></details>
-      ${ed?`<div><button class="cl-btn s" onclick="GroveClear.pdel('${id}',this)">Delete</button></div>`:''}</div>`}
+      ${ed&&!p.sd&&!p.sdOf?`<div><button class="cl-btn s" onclick="GroveClear.pdel('${id}',this)">Delete</button></div>`:''}</div>`}
   // permit fees wait in the budget's Incoming like license fees (3505 Permits unless she picks another account)
   const psig=(p,m)=>[m.acct||'3505',p.n,pst(p)===4?0:(num(m.fee)??'')].join('|');
   function pincFacts(){if(!seeMoney())return [];const out=[];for(const p of permits()){const m=mny(p.id);if(num(m.fee)==null&&!m.bud)continue;const s=psig(p,m);if(s===m.bud||s===m.den)continue;out.push({p,m,s})}return out}
@@ -677,7 +693,15 @@
     psearch(v){pq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     ppick(id){psel=id;render()},
     padd(){if(!canEdit())return;const id='clp~'+nid();put('clp',{id,n:'New permit',kind:'Permit',st:1,locs:[],at:Date.now()});open.set('p:Permit',true);psel=id;render();setTimeout(()=>{const i=document.querySelector('.clp .nm');if(i){i.focus();i.select()}},40)},
-    pset(id,k,v){const p=get(id);if(!p||!canEdit())return;if(k==='st')p.st=+v;else if(k==='n')p.n=String(v).trim()||p.n;else p[k]=v;put('clp',p);render()},
+    pset(id,k,v){const p=get(id);if(!p||!canEdit())return;if(k==='st')p.st=+v;else if(k==='n')p.n=String(v).trim()||p.n;else p[k]=v;if(p.sd){p.sdOf=p.sd;delete p.sd}p.ged=Date.now();put('clp',p);render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
+    pneed(k,yes){if(!canEdit())return;const n=sdNeeds().find(x=>x.k===k);if(!n)return;if(yes){const id='clp~'+nid();put('clp',{id,n:n.n,kind:'Permit',st:1,locs:[n.loc],sdNeed:k,ged:Date.now(),at:Date.now()});psel=id}else put('clpno',{id:'clpno',k:noK().concat(k)});render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
+    // what goes back to Script Desk: status changes, permits added from its suggestions, suggestions turned down
+    sdOut(){const pm={},add=[],no=[];const P=permits();for(const r of all('clp')){if(r.sdOf&&r.ged){const v=P.find(x=>x.sd===r.sdOf||x.id==='clp~sd'+r.sdOf)||r;pm[r.sdOf]={status:STSD[pst(v)],by:v.by||'',from:v.from||'',to:v.to||'',contact:v.contact||'',note:v.note||'',ed:r.ged}}
+      if(r.sdNeed){const [key,type]=r.sdNeed.split('|');const v=P.find(x=>x.id===r.id)||r;if(v.sdId)pm[v.sdId]={status:STSD[pst(r)],by:r.by||'',from:r.from||'',to:r.to||'',contact:r.contact||'',note:r.note||'',ed:r.ged||0};else add.push({key,type,name:r.n,status:STSD[pst(r)],by:r.by||'',ed:r.ged||0})}}
+      noK().forEach(k=>no.push(k));
+      // clearances worked on here that came from Script Desk's list: their status goes back
+      const cl={};for(const c of all('clc')){if(!c.sdk||!c.ged)continue;const st=cst(c);cl[c.sdk]={status:c.nn?'Not needed':st===3?'Cleared':st===2?'Requested':'Open',ed:c.ged}}
+      return {pm,pmAdd:add,pmNo:no,cl}},
     ploc(id,n,on){const p=get(id);if(!p||!canEdit())return;const L=new Set(p.locs||[]);if(on)L.add(n);else L.delete(n);p.locs=[...L];put('clp',p);render()},
     pdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));psel=null;render()}},
     // other tools read these: Locations (a place's permits), the Timeline, the Wrap Book

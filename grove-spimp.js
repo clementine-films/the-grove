@@ -44,7 +44,7 @@
   // ---- scenes and shots
   const gScene=num=>{const w=U(num);return Object.keys(S).find(k=>U(k)===w)||null};
   function shotKeys(sc,su){const g=gScene(sc.num);const list=(su.sx||[]).length?su.sx:(su.shots||[]).map(n=>({num:n}));
-    return list.map(s=>{let n=U(s.num);const w=U(sc.num);let sh=n.startsWith(w)&&n.length>w.length?n.slice(w.length):n;return {k:(g||w)+'|'+sh,sc:g,sh,s}})}
+    return list.map(s=>{let n=U(s.num);const w=U(sc.num);const wb=g&&typeof scBase==='function'?U(scBase(g)):w.replace(/ PT \d+$/,'');let sh=n.startsWith(w)&&n.length>w.length?n.slice(w.length):n.startsWith(wb)&&n.length>wb.length?n.slice(wb.length):n;return {k:(g||w)+'|'+sh,sc:g,sh,s}})}
   const findShot=(sc,sh)=>sc?Object.values(SEQ.shots).find(x=>String(x.sc)===String(sc)&&U(x.sh)===sh)||null:null;
   const days=x=>typeof seqSched==='function'?seqSched(x.id):[];
   const dayTxt=ds=>ds.length?(ds.length>1?'Days ':'Day ')+ds.join(', '):'';
@@ -114,7 +114,7 @@
     if(did&&h){notes.forEach(t=>h.note('seq',t))}return did}
 
   // ---- waiting cards
-  const nm=x=>esc(String(x.sc)+String(x.sh));
+  const nm=x=>esc(shotNm(x));
   function pending(){const out=[];if(typeof SEQ==='undefined'||!SEQ||!SEQ.key)return out;
     for(const L of Object.keys(SEQ.key)){const s=SEQ.key[L].sp;if(!s||!(SEQ.spl||{})[s.key])continue;const d=diff(L);if(d&&d.wait.length)out.push(Object.assign(d,{ign:!!s.ign}))}return out}
   function card(d){const s=SEQ.key[d.L].sp;const ed=canEdit();const ix=idx(s.key);const by=ix&&ix.by?ix.by:'';

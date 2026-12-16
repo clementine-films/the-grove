@@ -75,7 +75,7 @@
     const blk=(L,mine)=>{const k=SEQ.key[L];const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
       const rows=(k.rows||[]).map(r=>`<tr><td>${esc((r.role||[]).join(', '))}</td><td>${(r.fix||[]).map(f=>`${esc(f.n)} ×${+f.q||1}`).join('<br>')}</td><td>${esc((r.grip||[]).join(', '))}</td><td>${esc((r.gel||[]).join(', '))}</td><td>${esc(r.dim||'')}</td><td>${esc(r.mount||'')}</td><td>${r.pwr&&P[r.pwr]?esc(P[r.pwr].name):''}</td></tr>`).join('');
       return `<div class="dsblk sqlpb"><div class="sqlph"><div class="id"><div class="idr"><span class="sqlid big${k.nat?' nat':''}">${esc(L)}</span>${k.turn?`<span class="arr">${ARROW(22)}</span>`:''}</div>${k.turn?'<div class="sqtn">Turnaround</div>':''}${k.nat?'<div class="sqtn nt">Natural light</div>':''}</div>
-        <div class="sc">${Object.keys(by).sort(scCmp).map(sc=>`<div><b>Sc ${esc(sc)}</b> · ${by[sc].map(x=>esc(x.sc+x.sh)).join(', ')}</div>`).join('')||'<div>No shots yet</div>'}${k.note?`<div class="nt2"><b>Notes:</b> ${esc(k.note)}</div>`:''}</div></div>
+        <div class="sc">${Object.keys(by).sort(scCmp).map(sc=>`<div><b>Sc ${esc(sc)}</b> · ${by[sc].map(x=>esc(shotNm(x))).join(', ')}</div>`).join('')||'<div>No shots yet</div>'}${k.note?`<div class="nt2"><b>Notes:</b> ${esc(k.note)}</div>`:''}</div></div>
         ${rows?`<table class="sqpt lpt"><thead><tr><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead><tbody>${rows}</tbody></table>`:''}</div>`};
     const ds=c.lpOrd==='shoot'?pDays():[];
     let h;
@@ -98,7 +98,7 @@
   function plotSecs(bw){const ls=Object.keys(SEQ.key).filter(L=>SEQ.key[L].img&&GroveImg.has(SEQ.key[L].img));const first={};seqShots().forEach((x,i)=>{if(x.light&&!(x.light in first))first[x.light]=i});
     ls.sort((a,b)=>(first[a]??1e9)-(first[b]??1e9)||a.localeCompare(b,undefined,{numeric:true}));
     return ls.map(L=>{const k=SEQ.key[L],r=GroveImg.rec(k.img);const land=r.d.w>=r.d.h;const mine=seqShots().filter(x=>x.light===L);
-      const sub=`Lighting plot${k.nat?' · natural light':''}${k.turn?' · turnaround':''}${mine.length?' · '+mine.map(x=>esc(x.sc+x.sh)).join(', '):''}`;
+      const sub=`Lighting plot${k.nat?' · natural light':''}${k.turn?' · turnaround':''}${mine.length?' · '+mine.map(x=>esc(shotNm(x))).join(', '):''}`;
       return `<section class="prpage ${land?'landscape':'portrait'} ${bw?'bw':''} sqpr">${head(`${esc(PROD.title)} · Light Set Up ${esc(L)}`,sub,k.note?`Notes: ${esc(k.note)}`:'')}<div class="sqplot ${land?'l':'p'}"><img src="${GroveImg.src(k.img)}" alt="Lighting plot, Light Set Up ${esc(L)}"></div></section>`}).join('')}
   // ---- Scene Totals: landscape (many columns), same numbers as the Scene Totals page
   function totRep(){const {rows,T}=sceneTotData();const K=['Sc.','Slugline'].concat(totCols.map(c=>c[1])).concat(['Sequenced','Schedule est.','Difference','Shot on','Not sched.']);

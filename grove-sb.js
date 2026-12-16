@@ -78,7 +78,7 @@
   function unlockIfFree(k){if(panelsRaw(k).some(p=>shotsOf(p.id).length))return;for(const p of panelsRaw(k))if(p.num){const q=clone(p);delete q.num;putP(q)}}
   const SH=()=>(typeof SEQ!=='undefined'&&SEQ&&SEQ.shots)||{};
   const shotsOf=pid=>Object.values(SH()).filter(x=>(x.bd||[]).includes(pid));
-  const shotName=x=>`${x.sc}${x.sh}`;
+  const shotName=x=>`${shotNm(x)}`;
   const slug=k=>{const s=(SC()||{})[k]||{};return [s.set,s.ie,s.dn].filter(Boolean).join(' · ')};
 
   // a scene renumbered in the script takes its boards with it (matched by heading and synopsis); a scene that's gone

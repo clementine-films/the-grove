@@ -58,7 +58,7 @@
   function rowsOf(d,ver){const K=ver.kind==='as'?null:kinds(d,ver);
     if(ver.kind==='as')return ver.rows.map(x=>{const [lk,n]=String(x.lk||'').split('|');return {k:x.k,name:x.name,sc:x.sc,ty:x.ty,lens:x.lens,rg:x.rg,mv:x.mv,light:x.light,lk:kindL(lk,!!n),act:x.act,cast:x.cast,tk:x.tk==null?'':String(x.tk),ns:x.ns,add:x.add}});
     const L=ver.kind==='master'?masterRows(d):ver.v.rows;
-    return L.map(x=>({k:x.k,name:String(x.sc)+String(x.sh),sc:x.sc,ty:(x.type||[]).join(', '),lens:x.lens,rg:x.rig,mv:(x.mv||[]).join(', '),light:x.light,lk:K[x.k]?kindL(K[x.k].k,K[x.k].nat):'',act:x.act,cast:x.cast,tk:x.tk===''||x.tk==null?'':String(x.tk),cut:!!x.cut,add:!!x.add}))}
+    return L.map(x=>({k:x.k,name:shotNm(x),sc:x.sc,ty:(x.type||[]).join(', '),lens:x.lens,rg:x.rig,mv:(x.mv||[]).join(', '),light:x.light,lk:K[x.k]?kindL(K[x.k].k,K[x.k].nat):'',act:x.act,cast:x.cast,tk:x.tk===''||x.tk==null?'':String(x.tk),cut:!!x.cut,add:!!x.add}))}
   const FIELDS=[['ty','Type'],['lens','Lens'],['rg','Rig'],['mv','Movement'],['light','Light'],['lk','Lighting'],['act','Action'],['tk','Takes']];
   // what changed in a version against the one before it (As shot: against the version the day was shot from)
   function baseOf(d,L,i){const v=L[i];if(v.kind==='master')return null;if(v.kind==='as'){const r=R(d);const c=L.find(x=>x.cur);return c||L[0]}return L[i-1]}

@@ -125,7 +125,7 @@
     const sch=has('Schedule');const strip=sch&&typeof selSc!=='undefined'&&selSc!=null&&!sel?String(selSc):null;
     if(strip)Object.values(SEQ.shots).forEach(x=>{if(String(x.sc)===strip)shotIds.add(x.id)});if(L)Object.values(SEQ.shots).forEach(x=>{if(x.light===L)shotIds.add(x.id)});
     const lights=new Set();if(L)lights.add(L);if(sel&&sel.light)lights.add(sel.light);
-    const labels=new Set([...shotIds].map(id=>{const x=SEQ.shots[id];return x?String(x.sc)+String(x.sh):''}));
+    const labels=new Set([...shotIds].map(id=>{const x=SEQ.shots[id];return x?shotNm(x):''}));
     root.querySelectorAll('tr[data-cm^="shot:"]').forEach(tr=>{if(shotIds.has(tr.dataset.cm.slice(5)))tr.classList.add('spl-hl')});
     root.querySelectorAll('table.so tr').forEach(tr=>{const b=tr.querySelector('b[onclick*="seqSel="]');const m=b&&/seqSel='([^']+)'/.exec(b.getAttribute('onclick'));if(m&&shotIds.has(m[1]))tr.classList.add('spl-hl')});
     root.querySelectorAll('[data-cm^="light:"]').forEach(el=>{if(lights.has(el.dataset.cm.slice(6))){const tb=el.closest('tbody');if(tb)tb.classList.add('spl-hlb')}});
@@ -196,7 +196,7 @@
   document.addEventListener('dragover',ev=>{const t=target(ev);unmark();if(!t)return;ev.preventDefault();t.el.classList.add('spl-drop');lastEl=t.el});
   document.addEventListener('dragend',()=>{unmark();dragShot=null});
   document.addEventListener('drop',ev=>{const t=target(ev);unmark();if(!t){dragShot=null;return}ev.preventDefault();ev.stopPropagation();const x=SEQ.shots[dragShot.id];dragShot=null;if(!x)return;
-    if(t.L){if(x.light===t.L)return;x.light=t.L;if(SEQ.noL)delete SEQ.noL[x.sc];seqSel=x.id;render();if(typeof toast==='function')toast(`${x.sc}${x.sh} is on Light ID ${t.L}`);return}
+    if(t.L){if(x.light===t.L)return;x.light=t.L;if(SEQ.noL)delete SEQ.noL[x.sc];seqSel=x.id;render();if(typeof toast==='function')toast(`${shotNm(x)} is on Light ID ${t.L}`);return}
     if(t.pg==='Day Shooting Order'){const d=seqDay;const sd=seqDayOf(d);
       // a shot already on another day moves here (the Sequencer leads once days are sequenced)
       for(const k in SEQ.days){const r=SEQ.days[k]&&SEQ.days[k].rows;if(!r)continue;const j=r.findIndex(o=>o.t==='SHOT'&&o.id===x.id);if(j>=0){if(+k===+d)return;r.splice(j,1)}}

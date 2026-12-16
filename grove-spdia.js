@@ -72,9 +72,9 @@
       <div class="spk-pl">${ls.map(l=>`<button type="button" class="btn" onclick="closeModal();spkBuild('${esc(L)}','${esc(l.id)}')">${esc(l.title||'Untitled plan')}</button>`).join('')}</div></div>`);b.classList.add('spkbox');return}
     key=key||ls[0].id;const mine=Object.values(SEQ.shots).filter(x=>x.light===L).sort((a,b)=>scCmp(a.sc,b.sc)||String(a.sh).localeCompare(String(b.sh),undefined,{numeric:true}));
     const sc=mine.length?String(mine[0].sc):'';const s=sc&&S[sc];
-    const o={pid:h.id,L,sc,head:s?`${s.ie||'INT'}. ${s.set||''}${s.dn?' - '+s.dn:''}`:'',shots:mine.filter(x=>String(x.sc)===sc).map(x=>x.sc+x.sh),act:{},note:k.note||'',
+    const o={pid:h.id,L,sc,head:s?`${s.ie||'INT'}. ${s.set||''}${s.dn?' - '+s.dn:''}`:'',shots:mine.filter(x=>String(x.sc)===sc).map(x=>shotNm(x)),act:{},note:k.note||'',
       rows:(k.rows||[]).map(r=>({role:(r.role||[]).join(' / '),fix:(r.fix||[]).map(f=>`${f.n} ×${+f.q||1}`),grip:(r.grip||[]).join(', '),gel:(r.gel||[]).join(', '),dim:r.dim||'',mount:r.mount||''}))};
-    mine.forEach(x=>{if(x.act)o.act[x.sc+x.sh]=x.act});
+    mine.forEach(x=>{if(x.act)o.act[shotNm(x)]=x.act});
     (SEQ.spb=SEQ.spb||{})[L]={key,at:Date.now()};render();
     window.open(`${SPURL}?grove=${encodeURIComponent(h.id)}&plot=${encodeURIComponent(key)}&build=${b64(o)}`,'_blank','noopener')}
   // a setup built for a Light ID comes back by itself, once, while that Light ID still has no picture

@@ -15,6 +15,10 @@
   const DEPTS=['Props','Set Dressing','Wardrobe','Hair & Makeup','Expendables','Set Operations','Craft Service & Catering','Vehicles'];
   const GDEPTS=['Camera','Lighting','Grip & Electric','Sound'];
   const SDMAP={'Props':'Props','Set dressing':'Set Dressing','Wardrobe':'Wardrobe','Makeup & hair':'Hair & Makeup','Vehicles':'Vehicles'};
+  // Script Desk's Special equipment and Special effects tags (high-speed camera, car mount, rain towers…, Dec 16) are needs too:
+  // camera and rig items go to Gear, effects to Set Operations
+  const SDX={'Special equipment':n=>/camera|housing|lens|high-speed|monitor/i.test(n)?['Camera',1]:/light|hmi|led/i.test(n)?['Lighting',1]:['Grip & Electric',1],'Special effects':()=>['Set Operations',0]};
+  const sdDept=x=>SDMAP[x.cat]?[SDMAP[x.cat],0]:SDX[x.cat]?SDX[x.cat](x.name):null;
   const SRC=[['buy','Buy'],['rent','Rent'],['bar','Buy and return'],['borrow','Borrow'],['owned','Owned']];
   const SW=Object.fromEntries(SRC);
   const LAD={buy:['Needed','Sourced','Ordered','In hand','Kept'],rent:['Needed','Sourced','Booked','Picked up','Returned'],bar:['Needed','Sourced','Ordered','In hand','Returned'],borrow:['Needed','Asked','Confirmed','In hand','Given back'],owned:['Needed','Sourced','Ordered','In hand','Kept']};
@@ -140,7 +144,7 @@
 
   // ---------- Needs
   function sugg(){if(typeof EL==='undefined')return [];const c=cfg();const N=needs();const linked=new Set(N.map(n=>n.el).filter(Boolean));const have=new Set(N.map(n=>n.dept+'|'+gkey(n.n)));
-    return Object.values(EL).filter(x=>SDMAP[x.cat]&&!linked.has(x.id)&&!c.ign[x.id]&&!have.has(SDMAP[x.cat]+'|'+gkey(x.name))&&elScenes(x.id).length)}
+    return Object.values(EL).filter(x=>sdDept(x)&&!linked.has(x.id)&&!c.ign[x.id]&&!have.has(sdDept(x)[0]+'|'+gkey(x.name))&&elScenes(x.id).length)}
   function show(n){if(!sees(n))return false;if(q&&!String(n.n||'').toLowerCase().includes(q.toLowerCase()))return false;
     if(filt==='Still to get')return !n.cut&&st(n)<4;if(filt==='Problems')return tags(n).length>0;return true}
   function needsHTML(){const N=needs().filter(n=>!n.gear&&sees(n)),ed=canEdit(),mon=seeMoney();
@@ -148,7 +152,7 @@
     const L=myLead();const depts=DEPTS.filter(d=>!L||L.includes(d));
     let h=`<div class="nd-top"><h1>Needs</h1>${seg(['All','Still to get','Problems'],filt,'filt')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search needs" value="${e(q)}" oninput="GroveNeeds.search(this.value)">${ed?`<button class="nd-btn o" onclick="GroveNeeds.add('${e(depts[0])}')">+ Need</button>`:''}</div></div>`;
     h+=`<div class="nd-sum"><span><b>${N.length}</b>need${N.length===1?'':'s'}</span><span><b>${N.filter(n=>!n.cut&&st(n)<4).length}</b>still to get</span><span class="bad"><b>${N.filter(n=>tags(n).length).length}</b>problem${N.filter(n=>tags(n).length).length===1?'':'s'}</span>${mon?`<span><b>${money(est)}</b>estimate</span>`:''}</div><div style="display:flex;flex-direction:column;gap:8px">`;
-    const sg=ed?sugg().filter(x=>!L||L.includes(SDMAP[x.cat])):[];
+    const sg=ed?sugg().filter(x=>!L||L.includes(sdDept(x)[0])):[];
     if(sg.length)h+=grp('sd',(H().doc.settings||{}).sd?'From Script Desk':'From the breakdown',`${sg.length} to review`,tbl([null,170,260,150],['Item','Tagged as','Needed',''],sg.map(x=>{const sc=elScenes(x.id).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc.map(s=>dayOf(BOARD,s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
       return `<tr><td><b>${e(x.name)}</b>${x.qty>1?` <span class="nd-q">× ${x.qty}</span>`:''}</td><td>${e(x.cat)}</td><td>${ds.length?`Day${ds.length>1?'s':''} ${runs(ds)} · `:''}Sc ${e(sc.join(', '))}</td><td style="text-align:right;white-space:nowrap"><button class="nd-btn s o" onclick="GroveNeeds.sdAdd('${x.id}')">Add</button> <button class="nd-btn s" onclick="GroveNeeds.sdIgn('${x.id}')">Ignore</button></td></tr>`}).join('')),`<button class="nd-btn s" onclick="event.preventDefault();GroveNeeds.sdAll()">Add all</button>`,false);
     const slim=!!(sel&&get(sel));const W=slim?[null,120,180]:mon?[null,150,130,200,150,90]:[null,160,140,200,170],HD=slim?['Item','Needed','Status']:['Item','Needed','Source','Status','Owner'].concat(mon?['$Estimate']:[]);
@@ -444,8 +448,8 @@
     rm(id){const h=H();if(!h||!canEdit())return false;h.remove(id);if(sel===id)sel=null;render();return true},
     del(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);sel=null;render()}},
     lead(d,v){const c=cfg();c.lead[d]=v?[v]:[];putCfg(c);render()},
-    sdAdd(el){const x=EL[el];if(!x)return;add(SDMAP[x.cat],x.name,{q:x.qty||1,el})},
-    sdAll(){for(const x of sugg())add(SDMAP[x.cat],x.name,{q:x.qty||1,el:x.id})},
+    sdAdd(el){const x=EL[el];if(!x)return;const [d,g]=sdDept(x)||[];if(!d)return;add(d,x.name,g?{q:x.qty||1,el,gear:true,src:'rent'}:{q:x.qty||1,el})},
+    sdAll(){for(const x of sugg())GroveNeeds.sdAdd(x.id)},
     sdIgn(el){const c=cfg();c.ign[el]=1;putCfg(c);render()},
     day(d){day=d;render()},dayBy(v){dayBy=v;render()},vendPay(id){vendPay(id);render()},ready(id,d,on){const n=get(id);if(!n||!canEdit())return;n.ready=Object.assign({},n.ready||{});if(on)n.ready[d]=true;else delete n.ready[d];put(n);render()},
     printDay(){GrovePrint.print(printSrc)},

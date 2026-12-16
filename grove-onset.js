@@ -69,7 +69,7 @@
     if(!seqd(d))return [];let C;try{C=seqCalc(d)}catch(x){return []}
     return C.rows.filter(o=>o.sh&&!o.missing).map(o=>({id:o.r.id,sh:o.sh,start:o.start}))}
   const typeTxt=sh=>(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean).join(' / ');
-  const shotLine=sh=>[`Sc ${sh.sc} / ${sh.sc}${sh.sh}`,typeTxt(sh),sh.lens,sh.act].filter(x=>String(x||'').trim()).join(' · ');
+  const shotLine=sh=>[`Sc ${sh.sc} / ${shotNm(sh)}`,typeTxt(sh),sh.lens,sh.act].filter(x=>String(x||'').trim()).join(' · ');
   function crewOn(d){const m=M(d);return m?m.crew.filter(x=>!x.off):[]}
   function people(){return GP()&&GP().crewRoles?GP().crewRoles():[]}
   function guessWho(d,f){const L=crewOn(d).length?crewOn(d):people().map(x=>({id:x.p.id,name:GP().nameOf(x.p),titles:[x.r.title||'']}));

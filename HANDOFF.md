@@ -2,9 +2,44 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**FIRST: read "## Dec 16 (08:28–08:42) — NEXT SESSION, START HERE" just below, then "## Dec 16 (07:04–)" under it. It comes BEFORE the rest of fix-1 (her call, 07:04).** Then "## Dec 16 (03:48–)" (1.1 built; next is 1.5 / 1.6).
+**FIRST: "## Dec 16 (08:50–)" below is built and live (splits, tags, audit). Next: continue fix-1 at "## Dec 16 (03:48–)" (1.1 built; next is 1.5 / 1.6).**
 
-## Dec 16 (08:28–08:42) — NEXT SESSION, START HERE: splits, intercut / montage / split screen, and a two-way data audit. AGREED, NOT BUILT.
+## Dec 16 (08:50–) — splits, what the tags do, two-way audit: BUILT AND LIVE (board-v1797431000 + scriptdesk-v31 + shotplot-v16).
+**1. One split convention (both tools + Shot Plot).** Splits never create letters. Script Desk `computeScenes`: every piece of a scene (Split into parts
+here, Make its own scene, its return, montage beats, intercut / split screen sides) is `base pt N` in story order; `s.base`, `s.pt`, `s.pts`, `s.grp`,
+`s.sideNums` (a scene with sides holds several numbers: list shows "4 pt 1–2", the page margin shows the scene number at its heading and "pt 2" where a part
+starts). A typed scene number sets the base. Shot letters: `shotLabelAt` = base + letter (a script-lettered 14A → 14AA); `relabelShots` runs over all parts
+of a scene in story order; old automatic names (4A-1, 2A-1) move to the new form, typed / filmed names stay. Copy: num "14 pt 2", base, pt, pts, part
+(first / part / own / back / beat / ic / ss), of = base, once (intercut + split screen sides).
+The Grove: keys "14 pt 2" (`sdNum` in grove-sdsync.js; the cut check uses it). Migration = the existing key rename (2A → 2 pt 2) + `reletter()` (a letter
+used twice in one scene moves the later shot to the next free letter, noted in the update). index.html helpers: `scBase`, `scSibs`, `shotNm` (every place
+that printed sc+sh now prints the scene's number + letter: 20 spots across 14 files), `seqNextShot` / Live `nextLetter` / shot rename uniqueness by scene,
+`ptLab(sc,pt)` (a Script Desk part spread on the Board: first run keeps its number, later runs continue after the scene's last part: 7 pt 5), strip scene
+cell shows it (no wrap). Shot Plot: scenes found by Script Desk key first (renumbered = renamed, plan kept), `sc.base`, `nextShotNum` + CSV letters by base.
+**2. What the tags do (Script Desk suggests, she confirms; "Suggested" rows under the Heading box, dashed orange).**
+- Intercut (incl. phone) / Split Screen → `st.ic={k,on,sides:[{ie,set,cast}]}`. Other set from "INTERCUT WITH: INT. …", "KITCHEN / INT. CAR" in the heading, or
+  the scene before; asks (Other set box) when none. Cast per side: who was in the scene before, else who is only heard; she taps chips. Sides panel: I/E,
+  set, cast chips, + Set, ×, One Strip (re-offers). Phone with one side only heard (all cues V.O. / O.S. / ON PHONE) and no INTERCUT line: no offer.
+  `linkSides()` sends one entry per side (key~2 …), whole-scene eighths, once:1, flags on every side (ids id~2), shots and clearances on side 1.
+  The Grove: `pgE8` / `onceSkip` count an intercut's pages once (earliest scheduled side) in day totals, End of Day, Day Schedule, Summary, boneyard, DPR
+  progress; `nSc` counts a scene once across its parts; timing stays whole per side. Split Screen also tags Visual effects "Split screen composite".
+- Montage / Series of Shots → "a part per beat (n)" → Break Up dialog (each beat: set, time of day read from the beat, "Same part as the beat before");
+  Keep Whole = no. Beats become carved parts (S.splits {m,c,mon}) + a return after END MONTAGE.
+- Flashback / Dream / Fantasy / Nightmare / Memory → Script Day "Flashback N" (same N as the scene right before); a year / time jump → that; Present Day → the
+  last ordinary Script Day. ✦ chip beside Script day (Use / ✕).
+- Slow Motion, Underwater, Moving / Driving, Rain, Snow (heading reader normalizes RAIN / SNOW / MOVING) → element rows (High-speed camera, Underwater camera
+  housing, Picture car + Car mount, Rain towers, Snow machine) + NYU special scene (vehicles d, water c, water f) or the safety list (vehicles, water,
+  night/weather). Add moves focus to the next Add. Elements feed the estimate (P.elem Vehicles / Special effects) and Needs (grove-needs `SDX`: Special
+  equipment → Gear (Camera / Lighting / Grip & Electric), Special effects → Set Operations).
+**3. Audit (both directions, one test account, real links) — see the list sent to Arsh 16 Dec. Fixed here:** permits (Script Desk never sent them: now
+`permits` in the copy; The Grove › Clearances › Permits shows them, a change there keeps `clp~sd<id>` and goes back as `pm`; suggestions sit last, folded,
+Add → `pmAdd`, No → `pmNo` (strings "key|type": Firestore can't hold lists of lists, which had silently failed every write back)); clearances status back
+(`cl`); minors both ways (`mn` from People › Minor; a Script Desk minor that comes off now comes off in The Grove); heading fixes on an intercut side
+land on that side; special flags tagged on a side land on the scene. Shots for the Sequencer still come only through Shot Plot (by design, Dec 4).
+**Tests (design/harness):** parts-e2e.mjs (new, 3 tools on one account; `python3 -m http.server 8002` in the shot-plot clone too) 1440x900 / 1280x800 / 390x844;
+hd-e2e.mjs updated to the new numbering 43/43.
+
+## Dec 16 (08:28–08:42) — splits, intercut / montage / split screen, and a two-way data audit. AGREED → BUILT (see above).
 Build all of this (Script Desk + The Grove), test it the way she works (rule in Working rules; design/harness/hd-e2e.mjs is the base), push, screenshots.
 **1. One split convention in both tools: splits we make NEVER create letters (Arsh, 08:37: don't violate the shot convention 14A, 14B).**
 - Every split of a scene, for any reason, is a part of that scene: 14 pt 1, 14 pt 2, 14 pt 3, in story order. A part may have its own heading,

@@ -66,7 +66,7 @@
     const R=runs();const live=new Set();
     for(const d in BOARD)for(const r of BOARD[d]){if(r.t!=='STRIP'||!r.pt)continue;const sc=String(r.sc);const u=(R[sc]||[]).find(u=>u.pt===r.pt);if(!u||u.d===String(d))continue;
       const key=ukey(sc,r.pt);live.add(key);if(write&&!SEQ.inc[key])SEQ.inc[key]=who();
-      out.push({sc:key,lab:`Sc ${sc} pt ${r.pt}`,scene:sc,part:{sc,pt:r.pt,ids:u.ids.slice()},from:u.d,to:String(d),n:u.ids.length,wait:!!SEQ.wait[key],w:SEQ.inc[key]||{}})}
+      out.push({sc:key,lab:`Sc ${ptLab(sc,r.pt)}`,scene:sc,part:{sc,pt:r.pt,ids:u.ids.slice()},from:u.d,to:String(d),n:u.ids.length,wait:!!SEQ.wait[key],w:SEQ.inc[key]||{}})}
     if(write)for(const k in SEQ.inc)if(k.includes('#')&&!live.has(k)){delete SEQ.inc[k];delete SEQ.wait[k]}
     return out}
 
@@ -114,7 +114,7 @@
         if(cur&&cur.sc===sc)cur.ids.push(sh.id);else{cur={sc,d:String(d),ids:[sh.id]};(out[sc]=out[sc]||[]).push(cur)}}}
     for(const sc in out)out[sc].forEach((u,i)=>u.pt=out[sc].length>1?i+1:0);return out}
   const ukey=(sc,pt)=>pt?sc+'#'+pt:String(sc);const rkey=r=>ukey(String(r.sc),r.pt||0);
-  const ulabel=k=>{const [sc,pt]=k.split('#');return `Sc ${sc}${pt?' pt '+pt:''}`};
+  const ulabel=k=>{const [sc,pt]=k.split('#');return `Sc ${ptLab(sc,pt?+pt:0)}`};
   // put a day's strips in the Sequencer's scene order (banners keep their places)
   function seqOrder(d){const R=runs(),o=[];for(const sc in R)for(const u of R[sc])if(u.d===String(d))o.push(u);
     const pos=u=>(SEQ.days[d].rows||[]).findIndex(r=>r.id===u.ids[0]);return o.sort((a,b)=>pos(a)-pos(b)).map(u=>ukey(u.sc,u.pt))}
@@ -164,7 +164,7 @@
     for(const id of mine){const k=all.indexOf(id),L=runs[runs.length-1];if(L&&all.indexOf(L[L.length-1])===k-1)L.push(id);else runs.push([id])}
     const nm=id=>SEQ.shots[id].sc+SEQ.shots[id].sh;return runs.map(R=>R.length>2?`${nm(R[0])}–${nm(R.at(-1))}`:R.map(nm).join(', ')).join(', ')}
   function placeTxt(I){if(I.to==='bone')return 'unscheduled';const rows=BOARD[I.to]||[];const k=rows.findIndex(r=>r.t==='STRIP'&&rkey(r)===I.sc);
-    for(let i=k-1;i>=0;i--)if(rows[i].t==='STRIP')return `Day ${I.to}, after Sc ${rows[i].sc}${rows[i].pt?' pt '+rows[i].pt:''}`;return `Day ${I.to}, first`}
+    for(let i=k-1;i>=0;i--)if(rows[i].t==='STRIP')return `Day ${I.to}, after Sc ${ptLab(rows[i].sc,rows[i].pt)}`;return `Day ${I.to}, first`}
   function seqLines(I){const ids=shotIds(I);const n=ids.length?shotNames(ids):'Its shots';
     if(I.to==='bone')return [`${e(n)} come off Day ${e(I.from)} and wait unscheduled`];
     const p=placeTxt(I);const aft=p.replace(/^Day \d+, /,'');

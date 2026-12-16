@@ -100,18 +100,18 @@ await A.screenshot({path:`${out}/sd-dock.png`});
 await A.locator('[data-d="own"]').first().click();await w(700);
 let has=await A.evaluate(()=>SC.map(s=>s.num).join(','));
 console.log('  scenes now',has);
-ok('SD: montage made its own scene 2A, the return is 2B, scene 2 keeps its number',/\b2,2A,2B,3\b/.test(has));
-ok('SD: 2A heading carries Montage and the park set',await A.evaluate(()=>{const s=SC.find(x=>x.num==='2A');return s&&s.mods.includes('MONTAGE')&&s.set==='PARK'}));
-await A.locator('.sRow',{hasText:'2A'}).first().click().catch(()=>{});await A.evaluate(()=>{setCur(SC.findIndex(x=>x.num==='2A'),false);V.tab='scene';renderSide()});await w(300);
+ok('SD: montage made its own part 2 pt 2, the return is 2 pt 3, the start is 2 pt 1 (no letters)',/\b2 pt 1,2 pt 2,2 pt 3,3\b/.test(has));
+ok('SD: 2A heading carries Montage and the park set',await A.evaluate(()=>{const s=SC.find(x=>x.num==='2 pt 2');return s&&s.mods.includes('MONTAGE')&&s.set==='PARK'}));
+await A.locator('.sRow',{hasText:'2 pt 2'}).first().click().catch(()=>{});await A.evaluate(()=>{setCur(SC.findIndex(x=>x.num==='2 pt 2'),false);V.tab='scene';renderSide()});await w(300);
 await A.selectOption('select[data-hd="tod"]','SUNRISE');await w(400);
-ok('SD: 2A set to Sunrise; 2B still Day',await A.evaluate(()=>SC.find(x=>x.num==='2A').todR==='SUNRISE'&&SC.find(x=>x.num==='2B').todR==='DAY'));
+ok('SD: 2A set to Sunrise; 2B still Day',await A.evaluate(()=>SC.find(x=>x.num==='2 pt 2').todR==='SUNRISE'&&SC.find(x=>x.num==='2 pt 3').todR==='DAY'));
 await A.screenshot({path:`${out}/sd-own-scene.png`});
 // element dialog: scene buttons jump
 await A.evaluate(()=>elementDialog('cast','sarah'));await w(400);
 ok('SD: cast dialog lists every scene as a button',await A.locator('.scGo button').count()===2);
 await A.screenshot({path:`${out}/sd-element-jumps.png`});
-await A.locator('.scGo button',{hasText:'2B'}).first().click();await w(500);console.log('  cur',await A.evaluate(()=>[cur,SC[cur]&&SC[cur].num,!!document.querySelector('#modal.open')].join(' ')));
-ok('SD: clicking 2B closes the dialog and opens scene 2B',await A.evaluate(()=>SC[cur].num==='2B'&&!document.querySelector('#modal.open')));
+await A.locator('.scGo button',{hasText:'2 pt 3'}).first().click();await w(500);console.log('  cur',await A.evaluate(()=>[cur,SC[cur]&&SC[cur].num,!!document.querySelector('#modal.open')].join(' ')));
+ok('SD: clicking 2B closes the dialog and opens scene 2B',await A.evaluate(()=>SC[cur].num==='2 pt 3'&&!document.querySelector('#modal.open')));
 // script day + minor
 await A.evaluate(()=>{const s=SC.find(x=>x.num==='1');scState(s).sday='D1';scState(s).sdayEd=Date.now();S.minors=S.minors||{};S.minors['sarah']=true;scheduleSave()});await w(1500);
 await A.evaluate(()=>linkPush(S.id));
@@ -127,7 +127,7 @@ const gs=()=>G.evaluate(()=>Object.fromEntries(Object.keys(S).map(k=>[k,{ie:S[k]
 let X=await gs();console.log('  Grove',JSON.stringify(X));
 ok('Grove: 1 is NIGHT with Flashback tag (not "NIGHT (FLASHBACK)")',X['1']&&X['1'].dn==='NIGHT'&&X['1'].mods.includes('FLASHBACK'));
 ok('Grove: 4 is NIGHT (her Script Desk fix came through)',X['4']&&X['4'].dn==='NIGHT');
-ok('Grove: 2A is SUNRISE with Montage; 2B is DAY',X['2A']&&X['2A'].dn==='SUNRISE'&&X['2A'].mods.includes('MONTAGE')&&X['2B']&&X['2B'].dn==='DAY');
+ok('Grove: 2A is SUNRISE with Montage; 2B is DAY',X['2 pt 2']&&X['2 pt 2'].dn==='SUNRISE'&&X['2 pt 2'].mods.includes('MONTAGE')&&X['2 pt 3']&&X['2 pt 3'].dn==='DAY');
 ok('Grove: Script Day D1 arrived on scene 1',X['1'].story==='D1');
 ok('Grove: minor flag arrived on the cast member',await G.evaluate(()=>Object.values(CAST).some(c=>c.ch==='SARAH'&&c.minor)));
 ok('Grove: strip colors are real palette rows (no white strips)',await G.evaluate(()=>Object.values(S).every(s=>stripColor(s)!=='#ffffff')));
@@ -170,13 +170,13 @@ await G.locator('.sl-g button').first().click();await G.waitForTimeout(500);
 ok('Select on Board picks those scenes on the Board',await G.evaluate(()=>page==='Schedule'&&MSEL.length>=2));
 // ---- refresh both, everything stays; Locations again after leaving and coming back
 await G.reload();await G.waitForFunction(()=>window.GroveShell&&GroveShell.handle()&&typeof S!=='undefined'&&Object.keys(S).length>=8,null,{timeout:60000});await G.waitForTimeout(2500);
-ok('Grove after refresh: 5 still DUSK + Intercut, 2A still Sunrise',await G.evaluate(()=>S['5'].dn==='DUSK'&&(S['5'].mods||[]).includes('INTERCUT')&&S['2A'].dn==='SUNRISE'));
+ok('Grove after refresh: 5 still DUSK + Intercut, 2A still Sunrise',await G.evaluate(()=>S['5'].dn==='DUSK'&&(S['5'].mods||[]).includes('INTERCUT')&&S['2 pt 2'].dn==='SUNRISE'));
 await G.evaluate(()=>{page='Elements';elTab='Locations';render()});await G.waitForTimeout(400);await G.evaluate(()=>{page='Schedule';schTab='Board';render()});await G.waitForTimeout(300);await G.evaluate(()=>{page='Elements';elTab='Locations';render()});await G.waitForTimeout(400);
 ok('Locations again after leaving and coming back',await G.locator('summary',{hasText:'Shoot Together'}).count()===1);
 await G.locator('.sl-g button').first().click();await G.waitForTimeout(400);await G.evaluate(()=>{page='Elements';elTab='Locations';render()});await G.waitForTimeout(400);await G.locator('.sl-g button').first().click();await G.waitForTimeout(400);
 ok('Select on Board works a second time',await G.evaluate(()=>page==='Schedule'&&MSEL.length>=2));
 await A.reload();await A.waitForFunction(()=>typeof SC!=='undefined'&&SC.length>=8,null,{timeout:40000}).catch(()=>{});await w(2500);
-ok('Script Desk after refresh: 4 Night, 2A Sunrise with its own heading',await A.evaluate(()=>{const a=SC.find(x=>x.num==='4'),b=SC.find(x=>x.num==='2A');return a&&b&&a.todR==='NIGHT'&&b.todR==='SUNRISE'&&/SUNRISE/.test(b.slug)}));
+ok('Script Desk after refresh: 4 Night, 2A Sunrise with its own heading',await A.evaluate(()=>{const a=SC.find(x=>x.num==='4'),b=SC.find(x=>x.num==='2 pt 2');return a&&b&&a.todR==='NIGHT'&&b.todR==='SUNRISE'&&/SUNRISE/.test(b.slug)}));
 // ---- palette default goes to the account
 await G.evaluate(()=>{SC.cell['EXT|DAY'].bg='#abcdef';SC_DEFAULT=JSON.parse(JSON.stringify(SC));GroveData.putPersonal('_defaults','sc',SC_DEFAULT)});await G.waitForTimeout(1500);
 await A.evaluate(()=>palLoad());await w(800);

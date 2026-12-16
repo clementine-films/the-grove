@@ -81,7 +81,7 @@
     const re=ok?(o.re||[]).map(x=>String(x)):[];
     return {ok,rows,add,re,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)},
       omit:rows.filter(r=>r.st==='Omitted').map(r=>r.sc)}}
-  function progress(d){const all=Object.keys(S);const tot={n:all.length,pg:all.reduce((s,k)=>s+((S[k]||{}).e8||0),0)};let prev={n:0,pg:0},om=0;
+  function progress(d){const all=Object.keys(S);const tot={n:new Set(all.map(k=>typeof scBase==='function'?scBase(k):k)).size,pg:all.reduce((s,k)=>s+(typeof onceSkip==='function'&&onceSkip(k)?0:((S[k]||{}).e8||0)),0)};let prev={n:0,pg:0},om=0;
     for(const k of days()){if(k>=d)break;const A=answers(k);prev.n+=A.today.n;prev.pg+=A.today.pg;om+=A.omit.length}
     const A=answers(d);const to={n:prev.n+A.today.n,pg:prev.pg+A.today.pg};om+=A.omit.length;
     return {tot,prev,today:A.today,to,rem:{n:Math.max(0,tot.n-to.n-om),pg:Math.max(0,tot.pg-to.pg)},A}}
@@ -237,7 +237,7 @@
     return {cards:pick('cards',sCards),gb:pick('gb',sGb),bk:pick('bk',sBk),rolls:pick('rolls',sRolls),ft:pick('ft',sFt),drv:M_.drv||'',sug:{cards:sCards,gb:sGb,bk:sBk,rolls:sRolls,ft:sFt},typed:M_}}
   function cardLog(Y){const o=Y.o;const f=Y.f||{cards:[],rolls:[]};let takes=[],files='';try{const r=GO().rec(Y.d);takes=r.takes;files=f.fileRange}catch(x){}
     const L=[];const seen=new Set();for(const c of (f.cards||[])){if(seen.has(c.n))continue;seen.add(c.n);
-      const tk=takes.filter(t=>Object.values(t.cm||{}).some(v=>String((v||{}).card||'').trim()===c.n));const by={};tk.forEach(t=>{(by[t.sc]=by[t.sc]||[]).push(t.sc+t.sh)});
+      const tk=takes.filter(t=>Object.values(t.cm||{}).some(v=>String((v||{}).card||'').trim()===c.n));const by={};tk.forEach(t=>{(by[t.sc]=by[t.sc]||[]).push(shotNm(t))});
       const desc=Object.entries(by).map(([sc,L2])=>`Sc ${sc} (${[...new Set(L2)].join(', ')})`).join(', ');const x=o.cl[c.n]||{};
       L.push({n:c.n,desc:x.desc!=null?x.desc:desc,descT:x.desc!=null,audio:x.audio!=null?x.audio:(files?`Files ${files}`:''),audioT:x.audio!=null,note:x.note||''})}
     for(const n of Object.keys(o.cl))if(!seen.has(n)){const x=o.cl[n];L.push({n,desc:x.desc||'',descT:true,audio:x.audio||'',audioT:true,note:x.note||''})}
@@ -257,7 +257,7 @@
       // A(1) (Dec 15): for a scene shot today, "did this land?" (its must-land lines and its elements' Evidence on Screen)
       const LQ=(r.st==='Shot'||r.st==='Part')&&window.GroveHat&&GroveHat.landQs?GroveHat.landQs(r.sc):[];const LD=Y.o.ld||{};
       const lq=LQ.map(q=>{const v=(LD[q.k]||{}).v||'';return `<tr class="dw-ld"><td><span class="dw-lw">${e(q.w)}</span> “${e(q.t)}”</td><td><div class="dp-seg" role="group" aria-label="Did this land: ${e(q.t)}">${[['y','Landed'],['p','Partly'],['n','Didn’t land']].map(([k,n])=>`<button class="${v===k?'on':''}" aria-pressed="${v===k}" onclick="GroveDPR.land(${a(q.k)},'${v===k?'':k}')">${n}</button>`).join('')}</div></td><td colspan="2"><span class="dw-lq">Did this land?</span></td></tr>`}).join('');
-      h+=r.sh.map(x=>`<tr class="dw-sh"><td><b>${e(String(x.s.sc)+String(x.s.sh))}</b> ${e([typeTxt(x.s),x.s.lens,x.s.act].filter(v=>String(v||'').trim()).join(' · '))}</td><td>${seg(x.v,['Shot','Not shot'],(s,l)=>l?`GroveDPR.wsTake('sh',${a(x.s.id)})`:`GroveDPR.wsSh(${a(x.s.id)},'${s}')`,x.lg)}</td><td></td><td></td></tr>`).join('');
+      h+=r.sh.map(x=>`<tr class="dw-sh"><td><b>${e(shotNm(x.s))}</b> ${e([typeTxt(x.s),x.s.lens,x.s.act].filter(v=>String(v||'').trim()).join(' · '))}</td><td>${seg(x.v,['Shot','Not shot'],(s,l)=>l?`GroveDPR.wsTake('sh',${a(x.s.id)})`:`GroveDPR.wsSh(${a(x.s.id)},'${s}')`,x.lg)}</td><td></td><td></td></tr>`).join('');
       return h+lq}).join('')||`<tr><td colspan="4" class="dp-none">No scenes were scheduled on this day.</td></tr>`;
     return `<div class="dp-top"><div><h1>Day ${d} · What was shot</h1><div class="dp-sub">${e(dt.date||'')}</div></div>
         <div class="dp-sp">${Mo.hasLog?`<button class="dp-b${Mo.D.log?' k':''}" onclick="GroveDPR.wsLog()">${Mo.D.log?'Hide the continuity log':'Bring in the continuity log'}</button>`:''}${Mo.D.log&&Mo.diff?`<button class="dp-b" onclick="GroveDPR.wsTakeAll()">Take all ${Mo.diff}</button>`:''}${must?'':`<button class="dp-b" onclick="GroveDPR.wsCancel()">Cancel</button>`}<button class="dp-b o" onclick="GroveDPR.wsConfirm()">Confirm</button></div></div>
