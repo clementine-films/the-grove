@@ -2,7 +2,7 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
+**FIRST: read "## NEXT SESSION — START HERE (Arsh, Dec 16, 02:09)" just below.** **READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
 
 ## Dec 15 (21:20–) — Site-wide build (fix-1-site-wide-and-keys), PART 1 LIVE. The rest continues in a fresh session.
 Prompt: "Build the site-wide fixes and the one site-wide keyboard" (P1–P41, recs 1–24, K1–K84, C1–C12). Read the Master Findings doc
@@ -57,6 +57,29 @@ Needs, Expenses, Credits, Gear, DPR lines); K49 picker keys check; K51 ⌘↓/�
 K65–K69 Budget extras (/ jump, [ ], ← → in the account list, ⇧⌘Return heading rows, ⇧Space selection, ?); K70 Space-drag pan / ⌘+ ⌘− ⌘0
 on map, stripboard and call sheet (scrolling stays; this is added on top: answer her K70 question when showing it); K72, K85–K105;
 plus everything in part 1's "Still to build" except 1.14 and D1.
+
+## NEXT SESSION — START HERE (Arsh, Dec 16, 02:09): Budget keyboard still broken + presets. Build, then test EXACTLY as she uses it.
+Her screenshots: design/feedback-dec16/ (add-pop-purchases.png, globals-panel.png, line-panel-tags.png). The Dec 16 01:21 fixes below passed bud.mjs but
+FAIL for her: the test drove the keys from states she never reaches (a labor account's Who? list, a line with distinct names). Test the way she works:
+click into things with the mouse, then use keys; non-labor accounts (e.g. 2506 Purchases); every section of the panels; on her real-size screen.
+**1. + pop on an item account (2506 Purchases: All · Allowance · New item · Group · Cancel · Add):** Space does nothing. The cursor opens in "New item",
+   so Space types a space. Needed: ↑ ↓ move between All, each item and New item; Space ticks the focused box (All too); Return adds what's ticked
+   (or the typed new item); the cursor survives every redraw. Same on labor accounts (the phase list).
+**2. Line details panel (e.g. "Allowance": Money · Tags (Deferred, Sag-aftra, Outside crew, In-kind, New tag, Locations: Farm Stand, Farmhouse, Orchard) · More):**
+   Tab doesn't work well, [ and ] don't work, ↑ ↓ don't work. Needed: ↑ ↓ move field to field / checkbox to checkbox inside the open section and on to the
+   next section's header; Return or → opens a section header, ← closes it; Space ticks a tag; Tab moves through every control in order (headers, fields,
+   tags, New tag) without skipping or looping early; [ ] step to the line above / below from ANY control in the panel (checkboxes and text boxes
+   included — today a focused checkbox or field blocks it); the cursor stays on the same control after every redraw.
+**3. Globals panel (Globals | Fringes tabs, Search, groups Schedule / Cast / Crew …, fill fields like PREP, DEVW):** she gets stuck in the fill fields and can't
+   reach Cast, Crew or the Fringes tab; ↑ ↓ don't work. Needed: ↑ ↓ move between rows (fields and read-only rows) and onto group headers; Return / → opens a
+   group, ← closes it; Tab reaches the group headers and the Globals | Fringes tabs; ← → on the tabs switch Globals / Fringes; Esc goes back to the cell she came from.
+**4. Budget presets (her rule):** for a Short, a Student Short or an Indie Feature, Start budgeting fills in the typical line items from the budget presets
+   (her template's built-in items, ITEMS data) whenever there's no information yet the Budget can pull from (no People, schedule or counts), AND whenever
+   someone chooses that preset. Lines come in unpriced / Allow as the presets define, on her chart; People counts and schedule facts still win where they exist.
+   Note: setup offers Short, Student Short, Feature, Custom, From another budget — "Indie Feature" is her name for the Feature preset (rename the card if it
+   isn't already called that; confirm with her only if unsure).
+**Then:** her two open questions are answered (presets = item 4; the scroll question is superseded by item 2 — check scrolling again with Tags + More open).
+Carry-overs from earlier parts still stand (see part 5's "Still to build").
 
 ## Dec 16 (01:21–) — Budget fixes after Arsh's look (LIVE board-v1797406000). She asked why these weren't checked: TEST THE WHOLE FLOW, not only new keys.
 - Setup: Advanced departments now PREFILL FROM PEOPLE (agreed Dec 6, never built): each person once, on the account their role names; cast → Principal Cast,
