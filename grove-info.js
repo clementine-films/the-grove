@@ -128,7 +128,7 @@
       const n=r?Object.values(r.vals).filter(v=>Array.isArray(v)?v.length:String(v).trim()).length:0;
       if(!r||!n){render();toast('No typed answers were found in this PDF. A handwritten form is typed into the person’s record.');return}
       if(r.ok&&r.kind&&r.kind!==kind){render();toast(`This PDF is not the ${kind==='aud'?'audition form':kind+' information form'}.`);return}
-      if(r.pid&&r.pid!==pid){const o=whoOf(r.pid,kind);if(o&&o.n&&!confirm(`This form was made for ${o.n}. Use it for this person anyway?`)){render();return}}
+      if(r.pid&&r.pid!==pid){const o=whoOf(r.pid,kind);if(o&&o.n&&!(await GroveAsk.yes('Use This Form?',`This form was made for ${o.n}. Use it for this person anyway?`,'Use it'))){render();return}}
       if(isC(pid)){GC().fkeep(pid,{at:Date.now(),vals:r.vals,n:String(f.name||'').slice(0,120)},changes(pid,r.vals).length);render();review(pid,r.vals);return}
       const h=H();const c=cfg();if(canContact())h.sensPut('ifa~'+pid,'contact',{at:Date.now(),kind,vals:r.vals,n:String(f.name||'').slice(0,120)});
       c.st[pid]=Object.assign({},c.st[pid]||{},{st:3,got:today(),wait:changes(pid,r.vals,c).length});if(!c.st[pid].on)c.st[pid].on=today();putCfg(c);render();review(pid,r.vals)};i.click()}

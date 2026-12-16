@@ -92,7 +92,7 @@
     return `<div class="eqhh"><h3 class="eqh">${dept}</h3>${nSel>=2?`<button class="btn sm or" onclick="eqKit('${dept}')">Group as kit (${nSel})</button>`:nSel&&ids.some(id=>sel.has(id)&&I[id].kit)?`<button class="btn sm" onclick="eqUnkit('${dept}')">Take out of kit</button>`:''}</div><table class="sqt eqt"><colgroup><col style="width:30px"><col style="width:300px"><col style="width:64px">${ds.map(()=>'<col style="width:64px">').join('')}<col style="width:90px"><col style="width:210px"><col><col style="width:44px"></colgroup><thead><tr><th></th><th>Item</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th>Covered</th><th>Notes</th><th></th></tr></thead>
       <tbody>${rows||`<tr><td colspan="${cols}">Nothing yet.</td></tr>`}<tr><td></td><td colspan="${cols-1}"><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></td></tr></tbody></table>`}
   Object.assign(window,{eqSel(id,on){on?sel.add(id):sel.delete(id);render()},
-    eqKit(dept){const I=G().items;const ids=[...sel].filter(id=>I[id]&&I[id].dept===dept);if(ids.length<2)return;const n=prompt('Kit name (e.g. Lens kit)');if(!n||!n.trim())return;
+    async eqKit(dept){const I=G().items;const ids=[...sel].filter(id=>I[id]&&I[id].dept===dept);if(ids.length<2)return;const n=await GroveAsk.text('Kit Name','','e.g. Lens kit');if(!n||!n.trim())return;
       const k='k'+Date.now().toString(36);G().kits[k]={name:n.trim(),dept};ids.forEach(id=>{I[id].kit=k;sel.delete(id)});render()},
     eqUnkit(dept){const I=G().items;[...sel].forEach(id=>{if(I[id]&&I[id].dept===dept){delete I[id].kit;sel.delete(id)}});render()},
     eqUngroup(k){for(const it of Object.values(G().items))if(it.kit===k)delete it.kit;delete G().kits[k];render()},
@@ -107,7 +107,7 @@
   Object.assign(window,{eqSendModal:sendModal,eqSend:send,
     eqHid(v){showHidden=v;render()},eqRejShow(){showRej=!showRej;render()},eqRestore(k){delete G().rej[k];render()},
     eqSet(id,k,v){const it=G().items[id];if(!it)return;if(k==='q'){const n=Math.max(0,Math.round(+v||0));it.q=n;if(it.src==='plan')it.ed=true}else if(k==='name'){if(!String(v).trim())return render();it.name=String(v).trim()}else it[k]=v;render()},
-    eqAdd(dept){const n=prompt(`New ${dept} item`);if(!n||!n.trim())return;G().items[gid()]={dept,name:n.trim(),q:1,days:{},src:'hand',conf:false,ed:false,hide:false,notes:''};render()},
+    async eqAdd(dept){const n=await GroveAsk.text(`New ${dept} Item`);if(!n||!n.trim())return;G().items[gid()]={dept,name:n.trim(),q:1,days:{},src:'hand',conf:false,ed:false,hide:false,notes:''};render()},
     eqDel(id){const it=G().items[id];if(!it)return;if(it.src==='plan')it.hide=true;else delete G().items[id];render()},
     eqKeep(id){const it=G().items[id];it.review=false;it.src='hand';delete it.key;render()},
     eqRm(id){delete G().items[id];render()}});

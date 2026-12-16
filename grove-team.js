@@ -236,9 +236,9 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     if(first){putCal({start:v||''});const st=Object.assign({},H.doc.settings||{},{first:v||''});H.update({settings:st})}setTimeout(drawSettings,30)}
   function keyDate(k,v){const st=Object.assign({},H.doc.settings||{});st.keyDates=Object.assign({},st.keyDates||{},{[k]:v});H.update({settings:st})}
   function dl(i,k,v,redraw){const c=calOf();const L=(c.deadlines||[]).slice();const x=Object.assign({},L[i]);
-    if(k==='kind'){if(v==='f')x.fixed=x.fixed||new Date().toISOString().slice(0,10);else delete x.fixed}else if(k==='days')x.days=+v||0;else if(k==='biz')x.biz=v==='b';else if(k==='day')x.day=+v;else x[k]=v;
+    if(k==='kind'){if(v==='f')x.fixed=x.fixed||GroveTime.isoDay();else delete x.fixed}else if(k==='days')x.days=+v||0;else if(k==='biz')x.biz=v==='b';else if(k==='day')x.day=+v;else x[k]=v;
     L[i]=x;if(redraw){putCal({deadlines:L});setTimeout(drawSettings,30)}else soon(()=>putCal({deadlines:L}))}
-  function dlAdd(){const c=calOf();putCal({deadlines:(c.deadlines||[]).concat([{name:'',fixed:new Date().toISOString().slice(0,10),days:5,biz:true,day:1}])});setTimeout(drawSettings,30)}
+  function dlAdd(){const c=calOf();putCal({deadlines:(c.deadlines||[]).concat([{name:'',fixed:GroveTime.isoDay(),days:5,biz:true,day:1}])});setTimeout(drawSettings,30)}
   function dlDel(i){const c=calOf();const L=(c.deadlines||[]).slice();L.splice(i,1);putCal({deadlines:L});setTimeout(drawSettings,30)}
   function unlink(){GroveBoard.sdUnlink(H);setTimeout(drawSettings,30)}
   async function importFd(){const r=await GroveScript.pick(H);if(r)setTimeout(drawSettings,60)}

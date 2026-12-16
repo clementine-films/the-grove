@@ -122,7 +122,7 @@
     lpRowAdd(L){SEQ.key[L].rows.push({role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''});render()},
     lpRowDel(L,i){SEQ.key[L].rows.splice(i,1);render()},
     lpSet(L,i,k,v){SEQ.key[L].rows[i][k]=v;render()},
-    lpChipAdd(L,i,k,v){if(!v)return;if(v==='__new'){const n=prompt(k==='role'?'New role':k==='grip'?'New grip / modifier':'New gel / diffusion');if(!n||!n.trim())return render();v=n.trim();if(!lib()[k].includes(v))lib()[k].push(v)}
+    async lpChipAdd(L,i,k,v){if(!v)return;if(v==='__new'){const n=await GroveAsk.text(k==='role'?'New Role':k==='grip'?'New Grip / Modifier':'New Gel / Diffusion');if(!n||!n.trim())return render();v=n.trim();if(!lib()[k].includes(v))lib()[k].push(v)}
       const r=SEQ.key[L].rows[i];r[k]=r[k]||[];if(!r[k].includes(v))r[k].push(v);render()},
     lpChipDel(L,i,k,j){SEQ.key[L].rows[i][k].splice(j,1);render()},
     lpFixAdd(L,i,v){if(!v)return;if(v==='__new'){lpFixNew(L,i);return}const r=SEQ.key[L].rows[i];r.fix=r.fix||[];const f=r.fix.find(x=>x.n===v);if(f)f.q=(+f.q||1)+1;else r.fix.push({n:v,q:1});render()},
@@ -164,7 +164,7 @@
   // ---- G&E chips per shot (same chip library as the plan's grip / modifiers); shown or hidden from the Columns menu
   window.gneCell=(x,big)=>{const have=x.gne||[];const opts=(lib().grip||[]).filter(g=>!have.includes(g));
     return `<span class="gne" onclick="event.stopPropagation()">${have.map((g,j)=>`<span class="chip">${esc(g)}<b class="cx" onclick="gneDel('${x.id}',${j})">✕</b></span>`).join('')}<select class="lpadd" aria-label="Add G&E" onchange="gneAdd('${x.id}',this.value)"><option value="">+</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}<option value="__new">New…</option></select></span>`};
-  window.gneAdd=(id,v)=>{if(!v)return;if(v==='__new'){const n=prompt('New G&E');if(!n||!n.trim())return render();v=n.trim();if(!lib().grip.includes(v))lib().grip.push(v)}const x=SEQ.shots[id];x.gne=x.gne||[];if(!x.gne.includes(v))x.gne.push(v);render()};
+  window.gneAdd=async(id,v)=>{if(!v)return;if(v==='__new'){const n=await GroveAsk.text('New G&E');if(!n||!n.trim())return render();v=n.trim();if(!lib().grip.includes(v))lib().grip.push(v)}const x=SEQ.shots[id];x.gne=x.gne||[];if(!x.gne.includes(v))x.gne.push(v);render()};
   window.gneDel=(id,j)=>{SEQ.shots[id].gne.splice(j,1);render()};
   // ---- Columns menu on the Shot List (sl) and Day Shooting Order (so); hidden columns kept in SEQ.lay[t]
   const COLS={sl:[['bd','Boards'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['gne','G&amp;E'],['cast','Cast'],['blk','Blocking'],['reh','Rehearsal'],['tk','Takes'],['reset','Reset'],['sched','Scheduled']],

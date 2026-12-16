@@ -133,7 +133,7 @@
     if(ag==='STUDENT'&&nyu)return [['exg','Exhibit G · production time reports','ptime'],['con','Performer contracts','sag'],['rec','Receipt of contracts','sag'],['fcl','Final cast list','pcast'],['bud','Final budget','budget']];
     if(ag==='SPA')return [['con','Performer contracts and background paperwork, with deal memos and side letters','sag'],['exg','Exhibit G · production time reports','ptime'],['fcl','Final Cast List Information Sheet','pcast']];
     return []}
-  const WHERE={sag:['SAG-AFTRA forms',`GroveShell.tool('clear','SAG-AFTRA')`],pcast:['Print cast list','GroveWrap.printCast()'],ptime:['Print time record','GroveWrap.printTime()'],budget:['Budget & Books',`GroveShell.tool('budget');GroveBB.tab('Print & Reports')`]};
+  const WHERE={pcast:['Print cast list','GroveWrap.printCast()'],ptime:['Print time record','GroveWrap.printTime()'],budget:['Budget & Books',`GroveShell.tool('budget');GroveBB.tab('Print & Reports')`]};
   // performers: cast and day players (background too on Micro-Budget, where everyone signs)
   function performers(){const L=[];const P=window.GrovePeople;if(!P||typeof CAST==='undefined')return L;
     Object.keys(CAST).sort((x,y)=>(+x||0)-(+y||0)).forEach(k=>{let p=null;try{p=P.castPP(k)}catch(x){}const nm=p?P.nameOf(p):'';if(!nm)return;L.push({pid:p.id,key:'c'+k,name:nm,role:(CAST[k]||{}).ch||'',union:p.union||'',kind:'Cast'})});
@@ -156,9 +156,9 @@
     const add=ed?`<tr><td></td><td colspan="3"><input class="wr-add" aria-label="Add an item" placeholder="Add an item…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveWrap.unAdd(this.value)"></td></tr>`:'';
     let g=grp('pk','Closing packet',items.length?`${nd} of ${items.length} done`:'',tbl([44,null,110,170],['','','Done',''],items.map(row).join('')+add),'',2);
     if(P.length){const sag=pid=>window.GroveClear&&H().canSee('clear')?safe(()=>GroveClear.sagFor(pid),[]):[];
-      const rows=P.map(p=>{const w=Wk[p.key]||[];const f=sag(p.pid);const sg=f.filter(x=>x.st===3).length;const typed=w.filter(x=>Object.values(x.T).some(v=>v&&v.typed)).length;
-        return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}${p.kind==='Day Player'?tag('DAY PLAYER','k'):''}</td><td>${e(p.union||'')}</td><td>${w.length?`Day${w.length>1?'s':''} ${runs(w.map(x=>x.d))}`:''}</td><td>${w.length?`${typed} of ${w.length} typed`:''}</td><td>${f.length?`${sg} of ${f.length} signed`:''}</td></tr>`}).join('');
-      g+=grp('perf','Performers',P.length,tbl([null,190,170,120,120,120],['Name','Role','Union','Days worked','Times on DPRs','SAG-AFTRA forms'],rows),'',2)}
+      const rows=P.map(p=>{const w=Wk[p.key]||[];const typed=w.filter(x=>Object.values(x.T).some(v=>v&&v.typed)).length;
+        return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}${p.kind==='Day Player'?tag('DAY PLAYER','k'):''}</td><td>${e(p.union||'')}</td><td>${w.length?`Day${w.length>1?'s':''} ${runs(w.map(x=>x.d))}`:''}</td><td>${w.length?`${typed} of ${w.length} typed`:''}</td></tr>`}).join('');
+      g+=grp('perf','Performers',P.length,tbl([null,190,170,120,120],['Name','Role','Union','Days worked','Times on DPRs'],rows),'',2)}
     return o+`<div class="wr-gs">${g}</div>`}
 
   // ---------- prints (letter pages through GrovePrint; no SSNs or ID numbers anywhere)

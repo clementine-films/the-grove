@@ -186,7 +186,7 @@
     if(typeof PROD==='undefined'||!PROD||page!=='Schedule'||schTab!=='Board'||typing()||ev.metaKey||ev.ctrlKey)return;
     if(document.getElementById('sunov')||document.querySelector('.wrap').hidden)return;
     const k=ev.key;const done=()=>{ev.preventDefault();ev.stopPropagation()};
-    if(k==='?'){done();keys();return}
+    // ? is the site-wide key list (grove-keys.js), which lists these Board keys too
     if((k==='l'||k==='L')&&!ev.altKey){done();open();return}
     const O=order();const many=MSEL.length?MSEL.map(String):null;
     // every row the Board shows, top to bottom: day header, then its banners and strips
@@ -237,5 +237,6 @@
   @media(max-width:760px){.sunkv{grid-template-columns:repeat(3,1fr)}}
   @media print{.sunov,.schx{display:none!important}}`;document.head.appendChild(css);
 
+  const regKeys=()=>{if(window.GroveKeys)GroveKeys.add('sched',KEYS.filter(([k])=>!/^(\?|Esc|⌘ Z|L$)/.test(k)).map(([k,t])=>[k,t+' (Board)',null]));};if(window.GroveKeys)regKeys();else document.addEventListener('DOMContentLoaded',regKeys);
   window.GroveSun={tog:(n,o)=>{sgOpen[n]=o},need,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
 })();

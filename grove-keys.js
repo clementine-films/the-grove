@@ -123,6 +123,8 @@
   .gk-cols td{padding:3px 8px 3px 0;vertical-align:top;border-top:1px solid #ece6da}.gk-cols td:first-child{white-space:nowrap;width:1%}
   :focus-visible{outline:2px solid #bd5103!important;outline-offset:1px}
   .gk-undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:650;display:flex;align-items:center;gap:14px;background:#111;color:#fff;padding:9px 12px 9px 16px;font:700 13px Lato,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .gk-ask{width:420px}.gk-ask h2{font:600 22px "EB Garamond",serif;margin:0 0 10px}.gk-ask p{margin:0 0 10px}.gk-in{width:100%;box-sizing:border-box;font:13px Lato,sans-serif;padding:7px 9px;border:1.5px solid #111;color:#111}
+  .gk-bt{display:flex;gap:8px;margin-top:12px}.gk-bt button{font:900 12.5px Lato,sans-serif;padding:6px 14px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer}.gk-bt .gk-ok{background:#bd5103;border-color:#bd5103;color:#fff}
   .gk-undo button{background:none;border:1.5px solid #fff;color:#fff;font:900 12.5px Lato,sans-serif;padding:3px 10px;cursor:pointer}.gk-undo button.x{border:0;padding:3px 4px}`;
   function ensureCss(){if($('gkCss'))return;const s=document.createElement('style');s.id='gkCss';s.textContent=css;document.head.appendChild(s)}
 
@@ -186,6 +188,18 @@
     clearTimeout(b._t);b._t=setTimeout(()=>{if(b.parentNode)b.remove()},8000)}
   function watch(){const h=H();if(h&&!h.__gk){h.__gk=1;h.undoScope=()=>scope();h.on(ids=>{if(ids.includes('$undo')){buttons();ensureCss();delBar()}})}buttons()}
   setInterval(watch,700);
+
+  // ---------- the site's own entry box in place of the browser's prompt() and confirm() (P33): Return saves, Esc cancels
+  function askBox(title,opt){opt=opt||{};ensureCss();return new Promise(res=>{const prev=document.activeElement;const o=document.createElement('div');o.className='gk-ov';o.id='gkAsk';
+    const fin=v=>{if(!o.isConnected)return;o.remove();try{if(prev&&document.contains(prev))prev.focus()}catch(x){}res(v)};
+    o.innerHTML=`<div class="gk-box gk-ask" role="dialog" aria-label="${e(title)}"><h2>${e(title)}</h2>${opt.text?`<p>${e(opt.text)}</p>`:''}${opt.yes?'':`<input class="gk-in" aria-label="${e(title)}" value="${e(opt.v||'')}" placeholder="${e(opt.ph||'')}">`}
+      <div class="gk-bt"><button type="button" class="gk-ok">${e(opt.ok||(opt.yes?'Yes':'Add'))}</button><button type="button" data-cancel>Cancel</button></div></div>`;
+    document.body.appendChild(o);const i=o.querySelector('.gk-in');
+    o.querySelector('.gk-ok').onclick=()=>fin(opt.yes?true:(i.value.trim()||null));o.querySelector('[data-cancel]').onclick=()=>fin(opt.yes?false:null);
+    o.onmousedown=ev=>{if(ev.target===o)fin(opt.yes?false:null)};
+    o.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();fin(opt.yes?false:null)}else if(ev.key==='Enter'&&(i?document.activeElement===i:true)){ev.preventDefault();o.querySelector('.gk-ok').click()}});
+    setTimeout(()=>{(i||o.querySelector('.gk-ok')).focus();if(i)i.select()},0)})}
+  window.GroveAsk={text:(title,v,ph)=>askBox(title,{v,ph}),yes:(title,text,ok)=>askBox(title,{yes:1,text,ok})};
   window.undo=()=>undoGo(-1);window.redo=()=>undoGo(1);
   window.GroveKeys={add,print,esc,help,undo:()=>undoGo(-1),redo:()=>undoGo(1),buttons,math,closeTop};
 })();

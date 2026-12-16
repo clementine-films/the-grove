@@ -28,5 +28,7 @@
     if((m=s.match(/^(\d+):(\d{2})$/)))return +m[1]*60+ +m[2];
     if((m=s.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:ou)?r?s?)?\s*(?:(\d+)\s*(?:m(?:in(?:ute)?s?)?)?)?$/))&&(m[1]||m[2])&&/h|m/.test(s))return Math.round((+m[1]||0)*60+(+m[2]||0));
     if((m=s.match(/^(\d+(?:\.\d+)?)$/)))return Math.round(+m[1]);return undefined}
-  window.GroveTime={read,clock,dur,readDur,setCall(c){if(c!=null&&isFinite(c))anchor=+c},call:()=>anchor};
+  // a date as YYYY-MM-DD on this device's calendar (never world time: after 7 PM in New York that is already tomorrow)
+  const isoDay=d=>{d=d?new Date(d):new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  window.GroveTime={isoDay,read,clock,dur,readDur,setCall(c){if(c!=null&&isFinite(c))anchor=+c},call:()=>anchor};
 })();

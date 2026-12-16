@@ -1899,7 +1899,7 @@ function prHTML(){const c=prCfg(),w=wmCfgB();const ks=Object.keys(DAYS).map(Numb
  const label=sel.length>1?'Package':(sel[0]||['','Report'])[1];
  return `<div class="ph1"><h1>Print &amp; Reports</h1></div><div class="prwrap"><div class="prctl">
  <div class="sec"><h3>Reports</h3><div class="why" style="margin-bottom:6px">Tick one, or several to print them together as one file.</div>${REPORTS.map(([k,n])=>{const on=c.sel.includes(k),i=c.sel.indexOf(k);return `<div class="prr ${on?'on':''}"><label><input type="checkbox" ${on?'checked':''} onchange="prTog('${k}',this.checked)"> ${n}</label>${on&&c.sel.length>1?`<span><button class="lnk" ${i===0?'disabled':''} onclick="prMv('${k}',-1)">↑</button><button class="lnk" ${i===c.sel.length-1?'disabled':''} onclick="prMv('${k}',1)">↓</button></span>`:''}</div>`}).join('')}
- ${c.pkgs.length?`<div class="prpk">${c.pkgs.map((p,i)=>`<button class="btn sm" onclick="prCfg().sel=[...prCfg().pkgs[${i}].sel];render()">${esc(p.name)}</button>`).join('')}</div>`:''}<button class="lnk" onclick="const n=prompt('Name this package','Weekly packet');if(n){prCfg().pkgs.push({name:n,sel:[...prCfg().sel]});render()}">Save this selection as a package</button></div>
+ ${c.pkgs.length?`<div class="prpk">${c.pkgs.map((p,i)=>`<button class="btn sm" onclick="prCfg().sel=[...prCfg().pkgs[${i}].sel];render()">${esc(p.name)}</button>`).join('')}</div>`:''}<button class="lnk" onclick="GroveAsk.text('Name This Package','Weekly packet').then(n=>{if(n){prCfg().pkgs.push({name:n,sel:[...prCfg().sel]});render()}})">Save this selection as a package</button></div>
  <div class="sec"><h3>Options</h3><div class="f"><label>Days</label><span style="display:flex;gap:6px;align-items:center"><select onchange="prCfg().from=+this.value;render()">${ks.map(k=>`<option value="${k}" ${k===(c.from??ks[0])?'selected':''}>Day ${k}</option>`).join('')}</select> to <select onchange="prCfg().to=+this.value;render()">${ks.map(k=>`<option value="${k}" ${k===(c.to??ks.at(-1))?'selected':''}>Day ${k}</option>`).join('')}</select></span></div>
   ${c.sel.includes('strip')?`<div class="f"><label>Stripboard layout</label><select onchange="prCfg().layout=+this.value;render()">${lys().map((l,i)=>`<option value="${i}" ${i===(c.layout??P.layout)?'selected':''}>${esc(l.name)}</option>`).join('')}</select></div>`:''}
   ${c.sel.includes('dood')?`<div class="f"><label>DOOD for</label>${['Cast','Locations'].concat(ECATS.filter(x=>Object.values(EL).some(e=>e.cat===x.name)).map(x=>x.name)).map(n=>`<label class="chk"><input type="checkbox" ${c.doodCats.includes(n)?'checked':''} onchange="const a=prCfg().doodCats;this.checked?a.push('${n}'):a.splice(a.indexOf('${n}'),1);render()"> ${esc(n)}</label>`).join('')}</div>`:''}
@@ -2081,9 +2081,9 @@ function seqSet(id,k,v){const sh=SEQ.shots[id];if(!sh)return;
  const taken=(sc,nm)=>Object.values(SEQ.shots).some(x=>x.id!==id&&String(x.sc)===String(sc)&&String(x.sh)===String(nm));
  if(k==='sh'){if(!v){render();return}if(taken(sh.sc,v)){toast(`Sc ${sh.sc} already has a shot ${sh.sc}${v}`);render();return}}
  if(k==='sc'&&String(v)!==String(sh.sc))sh.ln=[];if(k==='sc'&&taken(v,sh.sh)){sh.sc=String(v);sh.sh=seqNextShot(v);render();return}if(['blk','reh','tk','ov'].includes(k))v=v===''?null:+v;sh[k]=v;render()}
-function seqMulti(id,k,v){if(!v)return;const sh=SEQ.shots[id];if(v==='__new'){const lab=k==='type'?'type':'movement';const n=prompt('New '+lab);if(!n||!n.trim())return render();v=n.trim();const map=k==='type'?SEQ.types:SEQ.mv;if(map[v]==null)map[v]=k==='type'?SEQ.t.blank:0}
+async function seqMulti(id,k,v){if(!v)return;const sh=SEQ.shots[id];if(v==='__new'){const lab=k==='type'?'Type':'Movement';const n=await GroveAsk.text('New '+lab);if(!n||!n.trim())return render();v=n.trim();const map=k==='type'?SEQ.types:SEQ.mv;if(map[v]==null)map[v]=k==='type'?SEQ.t.blank:0}
  sh[k]=sh[k]||[];if(!sh[k].includes(v))sh[k].push(v);render()}
-function seqOne(id,k,v){if(v==='__new'){const n=prompt(k==='lens'?'New lens':'New rig');if(!n||!n.trim())return render();v=n.trim();if(k==='lens'){if(!SEQ.lens.includes(v))SEQ.lens.push(v)}else if(SEQ.rigs[v]==null)SEQ.rigs[v]=5}seqSet(id,k,v)}
+async function seqOne(id,k,v){if(v==='__new'){const n=await GroveAsk.text(k==='lens'?'New Lens':'New Rig');if(!n||!n.trim())return render();v=n.trim();if(k==='lens'){if(!SEQ.lens.includes(v))SEQ.lens.push(v)}else if(SEQ.rigs[v]==null)SEQ.rigs[v]=5}seqSet(id,k,v)}
 function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{};const id=x.id;
  const opt=(arr,cur)=>arr.map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('');
  const chips=(k)=>(x[k]||[]).map((v,i)=>`<span class="sqchip">${esc(v)} <b onclick="event.stopPropagation();SEQ.shots['${id}'].${k}.splice(${i},1);render()">✕</b></span>`).join('');
@@ -2470,5 +2470,6 @@ boot();
 <script src="data/sample-orchard-hours.js"></script>
 <script src="grove-keep.js"></script>
 <script src="grove-keys.js"></script>
+<script src="grove-toolkeys.js"></script>
 <script src="grove-look.js"></script>
 </body></html>

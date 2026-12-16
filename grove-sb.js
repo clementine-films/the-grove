@@ -592,7 +592,7 @@ tr.sbdrop{display:none}body.sb-dragging tr.sbdrop.on{display:table-row}tr.sbdrop
         h.put('sbp~'+p.id,{t:'sbp',ar:'sb',w:['sb'],d:p})}
       if(o.sb)h.put('sb',{t:'sb',ar:'sb',w:['sb'],d:o.sb})},
     go(p){if(sbEdit)closeEd();go(p)},size(s){setPref('size',s);render()},col(k){setCol(k,!isCol(k))},colAll(v){sceneKeys().forEach(k=>{if(!collapsed)collapsed=new Set(pref(colKey(),[]));v?collapsed.add(String(k)):collapsed.delete(String(k))});setPref(colKey(),[...collapsed]);render()},
-    status:setStatus,due(k,v){if(v==='+'){mutB(B=>{ent(B,k).due=new Date(Date.now()+7*864e5).toISOString().slice(0,10)});setTimeout(()=>{const i=document.querySelector(`.sb-sc[data-sc="${CSS.escape(String(k))}"] .sb-due input`);if(i){i.focus();try{i.showPicker()}catch(x){}}},80);return}mutB(B=>{const x=ent(B,k);if(v)x.due=v;else delete x.due})},
+    status:setStatus,due(k,v){if(v==='+'){mutB(B=>{ent(B,k).due=GroveTime.isoDay(Date.now()+7*864e5)});setTimeout(()=>{const i=document.querySelector(`.sb-sc[data-sc="${CSS.escape(String(k))}"] .sb-due input`);if(i){i.focus();try{i.showPicker()}catch(x){}}},80);return}mutB(B=>{const x=ent(B,k);if(v)x.due=v;else delete x.due})},
     nob(k,v){menuSc=null;mutB(B=>{const x=ent(B,k);if(v)x.nob=true;else delete x.nob})},menu(k){menuSc=menuSc===String(k)?null:String(k);render()},
     add:addBlank,upload(k){pickFiles(fs=>upload(k,fs))},selScene(k){menuSc=null;panels(k).forEach(p=>sel.add(p.id));render()},
     pick(id,v,ev){if(v)sel.add(id);else sel.delete(id);render()},clear(){sel.clear();render()},

@@ -734,7 +734,7 @@
     newInc(){if(!canEdit())return;let id=nid();mut(day,o=>{o.inc.push({id,t:isToday(day)?nowMin():null})},true);incSel=id;GroveShell.tool('onset','Incident Reports')},
     incSel(id){incSel=id;render()},
     inc(id,k,v){mut(day,o=>{const x=o.inc.find(y=>y.id===id);if(!x)return false;if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 2:15 PM');return false}x.t=t}else x[k]=v},k!=='t')},
-    incDel(id){if(!confirm('Remove this incident report?'))return;mut(day,o=>{o.inc=o.inc.filter(y=>y.id!==id)})},
+    incDel(id){mut(day,o=>{o.inc=o.inc.filter(y=>y.id!==id)})},
     // contacts
     er(k,v){mutCfg(c=>{c.er=Object.assign({},c.er||{},{[k]:v})})},
     // skins
@@ -750,7 +750,7 @@
     cfg(k,v){mutCfg(c=>{if(k==='tk')c.tk=Math.max(1,Math.min(20,parseInt(v,10)||5));else if(k==='xp'){c.xp=Math.max(0,Math.min(10,parseInt(v,10)||0));c.xv=1}else if(k.startsWith('snd.'))c.snd=Object.assign({},c.snd,{[k.slice(4)]:v});else if(k.startsWith('who.'))c.who=Object.assign({},c.who,{[k.slice(4)]:v})})},
     camSet(i,k,v){mutCfg(c=>{if(!c.cams[i])return false;c.cams[i][k]=v})},
     camAdd(){mutCfg(c=>{const used=c.cams.map(x=>x.id);const id='ABCDEFGH'.split('').find(x=>!used.includes(x));if(!id)return false;c.cams.push({id,fmt:c.cams[0].fmt,lvl:c.cams[0].lvl})})},
-    camDel(i){const c=cfg();const id=c.cams[i]&&c.cams[i].id;if(!id)return;if(!confirm(`Remove ${id} cam? Takes keep what was typed for it, but it no longer gets a report.`))return;mutCfg(x=>{x.cams.splice(i,1)})},
+    camDel(i){const c=cfg();const id=c.cams[i]&&c.cams[i].id;if(!id)return;mutCfg(x=>{x.cams.splice(i,1)})},
     // printing
     async print(f,how){const d=day;await out(wrapStyle(formHTML(f,d,how||'blank',1)+(f==='cont'&&how==='filled'?formHTML('log',d,'filled',1):'')),fname(FN(f)+(how==='filled'?'':'_Blank'),d));if(how!=='filled')markPrinted(d,[f])},
     async printPacket(){const d=day;const L=locsOf(d);let h='';const fs=[];

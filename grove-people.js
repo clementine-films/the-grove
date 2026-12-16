@@ -127,7 +127,7 @@
     c=c||contact(p.id);const ref=col.doc('pv_'+p.pv);clearTimeout(pvSync['t'+p.id]);
     pvSync['t'+p.id]=setTimeout(async()=>{try{const s=await ref.get();if(!s.exists)return;const o=s.data();const patch={};
       const one=(k,v)=>{if(v==null||v==='')return;const a=(o[k]||[]).slice();const i=a.findIndex(x=>x.cur);const j=i>=0?i:0;
-        if(a[j]){if(a[j].v===v)return;a[j]=Object.assign({},a[j],{v})}else a.push({v,added:new Date().toISOString().slice(0,10),cur:true});patch[k]=a};
+        if(a[j]){if(a[j].v===v)return;a[j]=Object.assign({},a[j],{v})}else a.push({v,added:GroveTime.isoDay(),cur:true});patch[k]=a};
       if(p.name)patch.name=nameOf(p);one('cell',c.cell);one('email',c.email);one('emCell',c.emCell);if(c.emName!=null)patch.emName=c.emName;if(c.emRel!=null)patch.emRel=c.emRel;
       if(p.union!=null){if(p.kind==='crew')patch.crewUnion=p.union;else patch.castUnion=p.union}
       if(p.notes!=null)patch.notes=p.notes;if(p.sizes)patch.sizes=Object.assign({},o.sizes||{},p.sizes);
