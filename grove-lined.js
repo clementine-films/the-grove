@@ -166,8 +166,14 @@
     if(k==='Delete'||k==='Backspace'){const ln=x.ln||[];if(!ln.length)return true;
       if(pk){const keep=ln.filter(r=>r.b<pk.a||r.a>pk.b);if(keep.length===ln.length)return true;x.ln=keep;pick=null;render()}
       else{ln.pop();render()}refocus();return true}
+    // K72: I marks the shot's first line, O its last (like In and Out in Premiere); O after I links the lines between them
+    if(!ev.shiftKey&&/^[io]$/i.test(k)){const cur=pk?(pk.end??pk.b):(kAt&&kAt.id===x.id?Math.max(0,Math.min(L.length-1,kAt.i)):0);
+      if(k.toLowerCase()==='i'){inAt={id:x.id,i:cur};kAt={id:x.id,i:cur};pick={id:x.id,sc:x.sc,a:cur,ac:0,b:cur,bc:len(cur),end:cur};render();refocus();return true}
+      const s0=inAt&&inAt.id===x.id?inAt.i:(pk?pk.a:cur);const a0=Math.min(s0,cur),b0=Math.max(s0,cur);inAt=null;kAt={id:x.id,i:b0};
+      pick={id:x.id,sc:x.sc,a:a0,ac:0,b:b0,bc:len(b0),end:cur};render();window.lnLink();refocus();return true}
     return false}
-  if(window.GroveKeys)GroveKeys.add('seq',[['↑ ↓ in Script','Pick the line above or below (⇧ adds lines)',lnKey],['Return in Script','Link the picked lines to the shot',null],['Delete in Script','Unlink the picked lines',null]]);
+  let inAt=null;
+  if(window.GroveKeys)GroveKeys.add('seq',[['I · O in Script','Mark the shot’s first line, then its last (O links them)',null],['↑ ↓ in Script','Pick the line above or below (⇧ adds lines)',lnKey],['Return in Script','Link the picked lines to the shot',null],['Delete in Script','Unlink the picked lines',null]]);
   else document.addEventListener('DOMContentLoaded',()=>{if(window.GroveKeys)GroveKeys.add('seq',[['↑ ↓ in Script','Pick the line above or below (⇧ adds lines)',lnKey],['Return in Script','Link the picked lines to the shot',null],['Delete in Script','Unlink the picked lines',null]])});
   window.GroveLined={lines,weights,covers,sync,hash,merge};
 

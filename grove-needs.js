@@ -435,6 +435,13 @@
     tog(k,on){open.set(k,!!on)},
     pick(id){sel=id;render()},set,setM,add,expense,
     dup(id){const n=get(id);if(!n||!canEdit())return;const c=Object.assign({},n,{id:'nd~'+nid(),at:Date.now(),st:1,ready:{}});delete c.retAt;delete c.gk;put(c);sel=c.id;render()},
+    // K46 / K47: move a need up or down among its department's needs (order is when it was added); send it to the Budget
+    mv(id,dir){const n=get(id);if(!n||!canEdit())return false;const R=needs().filter(z=>z.dept===n.dept&&!!z.gear===!!n.gear);const i=R.findIndex(z=>z.id===id);if(!R[i+dir])return false;
+      // keep the same "added" times, handed out again in the new order (equal times get a millisecond apart so the order holds)
+      const T=R.map(z=>z.at||0);for(let k=1;k<T.length;k++)if(T[k]<=T[k-1])T[k]=T[k-1]+1;const L=R.slice();[L[i],L[i+dir]]=[L[i+dir],L[i]];
+      L.forEach((z,k)=>{if((z.at||0)!==T[k])put(Object.assign({},z,{at:T[k]}))});render();return true},
+    send(id){if(!seeMoney()){toast('Only people who see money can send a need to the Budget');return false}const f=incFacts().find(z=>z.n.id===id);if(!f){toast('Already in the Budget as it is');return false}incAcc(id);render();toast('Sent to the Budget');return true},
+    rm(id){const h=H();if(!h||!canEdit())return false;h.remove(id);if(sel===id)sel=null;render();return true},
     del(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);sel=null;render()}},
     lead(d,v){const c=cfg();c.lead[d]=v?[v]:[];putCfg(c);render()},
     sdAdd(el){const x=EL[el];if(!x)return;add(SDMAP[x.cat],x.name,{q:x.qty||1,el})},

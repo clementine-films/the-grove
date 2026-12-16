@@ -451,6 +451,8 @@
     crew(id,k,v){if(k==='note')return mut(day,o=>{o.crew[id]=Object.assign({},o.crew[id]||{},{note:v})},true);const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.crew[id]=Object.assign({},o.crew[id]||{});if(t==null)delete x[k];else x[k]=t})},
     ot(i,k,v){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];const r=o.ot[i];if(!r)return false;if(k==='amt'){const m=durParse(v);if(m==null){toast('Type a length like 55 min or 1 hr 10 min');later();return false}r.amt=m}else r[k]=v})},
     otAdd(){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];o.ot.push({who:'',amt:0,why:''})})},otDel(i){mut(day,o=>{if(o.ot){o.ot.splice(i,1);if(!o.ot.length)o.ot=null}})},
+    otDup(i){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];const r=o.ot[i];if(!r)return false;o.ot.splice(i+1,0,Object.assign({},r))})},
+    otMv(i,dir){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];const j=i+dir;if(!o.ot[i]||j<0||j>=o.ot.length)return false;const [r]=o.ot.splice(i,1);o.ot.splice(j,0,r)})},
     media(k,v){mut(day,o=>{o.media=Object.assign({},o.media||{});if(String(v).trim()==='')delete o.media[k];else o.media[k]=v})},
     cl(n,k,v){mut(day,o=>{o.cl[n]=Object.assign({},o.cl[n]||{},{[k]:v})})},clAdd(n){n=String(n||'').trim();if(!n)return;mut(day,o=>{o.cl[n]=Object.assign({desc:'',audio:'',note:''},o.cl[n]||{})})},
     tal(k,f,v){mut(day,o=>{o.tal[k]=Object.assign({},o.tal[k]||{},{[f]:v})},f!=='miss')},

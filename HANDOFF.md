@@ -58,6 +58,25 @@ K65–K69 Budget extras (/ jump, [ ], ← → in the account list, ⇧⌘Return 
 on map, stripboard and call sheet (scrolling stays; this is added on top: answer her K70 question when showing it); K72, K85–K105;
 plus everything in part 1's "Still to build" except 1.14 and D1.
 
+## Dec 16 (00:25–) — Site-wide build, PART 5 LIVE (board-v1797403000): the last keyboard items. Still continuing in fresh sessions.
+**Built and live (part 5), grove-morekeys.js (new, after grove-bbkeys.js) + small APIs in the tools:**
+- K58 ⇧⌘Return: Lighting Plan a new Light ID (lpNew, opens its scene/shot picker); Shot List asks for a scene number (GroveAsk) and adds the scene with its first shot.
+- K62 Expenses: ⌘Return adds the next expense with the date and account of the one being edited (GroveBBX.addNext); ⇧⌘D duplicates it (GroveBBX.dup);
+  ⌥↑ ⌥↓ say the ledger is by date. T in ANY date field puts today (beside ⌃;).
+- K63 Needs and Gear: rows take Tab (tabindex), ↑ ↓ move between needs, Return opens one; ⌘Return goes to the department's add box / adds the typed need and keeps the box;
+  ⌥⌘Return sends the focused need to the Budget (GroveNeeds.send = Incoming's Accept). ⇧⌘D duplicates, ⌥↑ ⌥↓ moves (GroveNeeds.mv reshuffles the same "added" times),
+  ⌘Delete removes with the Undo bar (GroveNeeds.rm).
+- K46 / K47 where tables had no buttons: Credits lines (GroveCredits.dup / mv, inside their section), DPR Overtime rows (GroveDPR.otDup / otMv), Needs, Expenses (duplicate).
+- K51 ⌘↓ / ⌘↑ outside the Budget: from an expense, its Budget account and back to the same expense; on any row with Review / Open or a row that opens a panel, down and back up to the same row.
+- K70 (map, stripboard, call sheet): Space held + drag moves around, ⌘+ ⌘− zoom (map: Leaflet zoom; others: CSS zoom kept across redraws), ⇧⌘F fits.
+  ⌘0 NOT used (her no-number-keys rule); ⇧⌘F replaces it. Scrolling is untouched. Her K70 question ("I can’t scroll anymore…?") answered in chat: scrolling stays, these are extra.
+- K72 Lining: I marks the shot's first line, O its last and links the lines between (grove-lined.js lnKey).
+- K49 checked: the Expenses account picker is a native select grouped by department (type to find, ↑ ↓, Return) — works as asked.
+- Tests: design/harness/mk.mjs 64/64 (each key twice, leave and come back); openundo 23/23, grid 50/50, bbk 105/105, toolkeys 25/26 (the known "item added" wording check).
+**Seen, not fixed:** the "Split ▾" button sits on top of the DPR page title ("DPR · Day 1 of 5") at 1440 px.
+**Not built (K85–K105):** those keys belong to recs 25–115, which weren't in this prompt (recs 1–24) and have no answer yet in the doc.
+**Still to build (from part 1):** 1.1, 1.2, 1.4 rest, 1.5, 1.6, 1.7, 1.8 homes, 1.9 date module, 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x.
+
 ## Dec 16 (00:00–) — Site-wide build, PART 4 LIVE (board-v1797400000). Still continuing in fresh sessions.
 **Built and live (part 4), the Budget's keys (grove-bbkeys.js, new, after grove-grid.js; runs on window capture before the Budget's own keys):**
 - K54 / opens Go To Account (type a code or a name; accounts with lines first), Return opens it with the first line ready to type.

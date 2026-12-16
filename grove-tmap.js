@@ -433,6 +433,8 @@
   // on a phone the map gets the whole width (the side list folds away while the map is open)
   {const _r=render;render=function(){_r();const w=document.querySelector('.wrap');if(w)w.classList.toggle('tm-on',typeof PROD!=='undefined'&&!!PROD&&window.GroveBoard&&GroveBoard.tool()==='call'&&page==='Travel')}}
   window.GroveTMap={keyPin,
+    // K70: ⌘+ ⌘− zoom the map, Space held lets a drag move it even over a pin
+    zoomBy(d){if(!map)return false;d>0?map.zoomIn(.5):map.zoomOut(.5);return true},on:()=>!!map&&!!host&&document.contains(host)&&host.getClientRects().length>0,host:()=>host,
     tab:()=>tab,setTab,pageHTML(d){addCss();return pageHTML(d)},mount,model,printHTML,prefetch,sizeFor,docHTML,SIZES,
     base(b){mut(R=>{R.base=b});const R=rec(day);setBase(R);toolbar()},
     tool(t){tool=tool===t?null:t;lineA=null;closePop();toolbar();draw()},

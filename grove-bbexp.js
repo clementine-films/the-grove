@@ -276,7 +276,14 @@
     sec,seg,stat,tag,TC,md,wmd,iso,D,today,sm,par,addCss,
     secOpen(id,o,dflt){const b=B().BB();const w=(b.secs||{})[id];if((w==null?dflt:w)===o)return;b.secs=Object.assign({},b.secs||{},{[id]:o});if(B().canEdit())B().saveBB(b);const el=event&&event.target;if(el){const c=el.querySelector(':scope>summary .car');if(c)c.textContent=o?'▾':'▸'}},
     sub(t){sub=t;mOpen=null;B().render2()},filt(t){filt=t;B().render2()},forF(v){forF=v;B().render2()},
-    add(){sub='Ledger';filt='All';forF='';if(!moneyOK()){toast('You can view purchases, not add them');return}const x=X();try{const b=B().BB();if(b.secs&&b.secs.ledger===false){b.secs.ledger=true}}catch(z){}const c=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];const nw=addPurchase({dt:today(),ven:'',desc:'',acct:'',card:c?c.id:'',amt:'',rc:false},x);editId=nw||'?';H().sensPut('bbx','money',x);B().render2();
+    // K62: ⌘Return adds the next expense with the date and account of the one being edited
+    cur(){return editId&&editId!=='?'?editId:null},
+    addNext(){const r=editId&&editId!=='?'&&entries(X()).find(z=>z.id===editId);this.add(r?{dt:r.dt,acct:r.acct}:null)},
+    // K46: ⇧⌘D duplicates the expense being edited (a new line with the same facts; the receipt stays on the first)
+    dup(id){if(!moneyOK())return;const x=X();const r=entries(x).find(z=>z.id===(id||editId));if(!r)return;
+      const nw=addPurchase({dt:r.dt,ven:r.ven||'',desc:r.desc||'',acct:r.acct||'',card:r.card||'',amt:r.amt??'',rc:false},x);editId=nw;H().sensPut('bbx','money',x);B().render2();
+      setTimeout(()=>{const i=document.querySelector('tr.bb-xe [data-k$=".ven"]');if(i)i.focus()},60)},
+    add(c){sub='Ledger';filt='All';forF='';if(!moneyOK()){toast('You can view purchases, not add them');return}const x=X();try{const b=B().BB();if(b.secs&&b.secs.ledger===false){b.secs.ledger=true}}catch(z){}const cd=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];const nw=addPurchase({dt:(c&&c.dt)||today(),ven:'',desc:'',acct:(c&&c.acct)||'',card:cd?cd.id:'',amt:'',rc:false},x);editId=nw||'?';H().sensPut('bbx','money',x);B().render2();
       setTimeout(()=>{const d=document.querySelector('details.bb-sec:has([data-k$=".ven"])');if(d&&!d.open)d.open=true;if(editId==='?'){const E=entries(X()).filter(r=>!r.ven&&!r.desc);if(E.length){editId=E[E.length-1].id;B().render2()}}const L=[...document.querySelectorAll('[data-k^="x."][data-k$=".ven"]')].filter(i=>!i.value);const i=L[0];if(i){i.scrollIntoView({block:'center'});i.focus()}},60)},
     edit(id,ev){editId=id;B().render2();const f=ev&&ev.target.closest('td');const i=f?[...f.parentNode.children].indexOf(f):1;setTimeout(()=>{const tr=document.querySelector('tr.bb-xe');const c=tr&&tr.children[i];const el=c&&c.querySelector('input,select');if(el)el.focus()},30)},
     set:setField,

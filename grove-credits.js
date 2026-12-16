@@ -506,6 +506,11 @@
     fvTip(){fvTip=!fvTip;render()},
     fv(id,on){mut(o=>{const l=o.L.find(x=>x.id===id);if(!l)return false;const f=Object.assign({},o.fv);const d=l.s==='open'||l.s==='end'||isCp(l);if(!!on===d)delete f[id];else f[id]=on?1:0;o.fv=f})},
     len(v){const s=msP(v);if(s===undefined){toast('Type a length like 1:40 (min:sec)');render();return}mut(o=>{o.len=s})},
+    // K46 / K47: duplicate a line, move it up or down inside its own section (the keys; there are no buttons for these)
+    dup(id){let nw=null;mut(o=>{const i=o.L.findIndex(l=>l.id===id);if(i<0)return false;const l=o.L[i];if(['title','m','thx'].includes(l.k))return false;
+      const c=JSON.parse(JSON.stringify(l));c.id='l'+nid();nw=c.id;o.L.splice(i+1,0,c)});return nw},
+    mv(id,dir){let ok=false;mut(o=>{const i=o.L.findIndex(l=>l.id===id);if(i<0)return false;const s=o.L[i].s;let j=i+dir;while(j>=0&&j<o.L.length&&o.L[j].s!==s)j+=dir;
+      if(j<0||j>=o.L.length||o.L[j].s!==s)return false;const [l]=o.L.splice(i,1);o.L.splice(j,0,l);ok=true});return ok},
     addLine(s,v,k){v=T(v);k=k||(s==='th'?'t':'p');if(k==='p'&&!v)return;if(k==='t'&&s==='th'&&!v)return;const id='l'+nid();
       mut(o=>{const ln={id,s,k};if(k==='p'){ln.r=v;ln.who=[]}else if(k==='title'){ln.x=''}else ln.x=v;
         if(s==='th'){o.L.push(ln);return}let at=-1;o.L.forEach((l,i)=>{if(l.s===s)at=i});if(s==='crawl'){const i=o.L.findIndex(l=>l.s==='crawl'&&l.k==='t'&&/©|fictitious|filmed on location/i.test(l.x||''));if(i>=0)at=i-1}o.L.splice(at+1,0,ln)});

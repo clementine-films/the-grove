@@ -1,0 +1,138 @@
+/* The Grove · the last of the site-wide keys (Decisions & Keyboard K46, K47, K51, K58, K62, K63, K70, K72 is in grove-lined.js).
+   Loaded after grove-bbkeys.js. Mac keys only, no number keys. Each key calls the same thing a click would, so Undo,
+   saving and redraws stay exactly as they are with the mouse.
+     ⇧⌘Return      a new Light ID (Lighting Plan) · a new scene (Shot List)
+     ⌘Return       Expenses: the next expense, carrying the date and account · Needs: add the need, or go to its add box
+     ⌥⌘Return      Needs: send the focused need to the Budget
+     T             in a date field: today
+     ⇧⌘D · ⌥↑ ⌥↓   duplicate / move a line in Needs, Gear, Credits, DPR Overtime (Expenses: duplicate)
+     ⌘Delete       remove a need (Undo bar)
+     ⌘↓ · ⌘↑       go down to a line's account or panel, and back up to the same line
+     Space + drag · ⌘+ ⌘− · ⇧⌘F   move around, zoom and fit on the map, the stripboard and the call sheet (scrolling stays) */
+(function(){
+  'use strict';
+  if(!window.GroveKeys||!GroveKeys._g)return;
+  const K=GroveKeys,G=K._g,vis=G.vis;
+  const q=(s,r)=>[...(r||document).querySelectorAll(s)].filter(vis);
+  const toast2=t=>{try{toast(t)}catch(x){}};
+  const pg=()=>{try{return typeof page!=='undefined'?page:''}catch(x){return ''}};
+  const tool=()=>{try{return GroveBoard.tool()}catch(x){return ''}};
+  const cmdOnly=ev=>(ev.metaKey||ev.ctrlKey)&&!ev.altKey&&!ev.shiftKey;
+  const later=(fn,ms)=>setTimeout(fn,ms||0);
+  const commitActive=()=>{const a=document.activeElement;if(a&&G.isTyping(a)){G.commit(a)}};
+
+  // ---------- K58 · ⇧⌘Return: a new heading row (Lighting Plan: a Light ID · Shot List: a scene)
+  K.add('seq',[['⇧⌘Return','A new Light ID (Lighting Plan) · a new scene (Shot List)',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.shiftKey||ev.altKey||ev.key!=='Enter')return false;
+    if(pg()==='Lighting Plan'&&typeof lpNew==='function'){commitActive();later(()=>lpNew(),20);return true}
+    if(pg()==='Shot List'&&typeof seqAdd==='function'&&window.GroveAsk){commitActive();
+      GroveAsk.text('New Scene','','Scene number, like 12 or 12A').then(v=>{v=String(v||'').trim().replace(/^sc\.?\s*/i,'');if(!v)return;seqAdd(v);toast2(`Scene ${v} added with its first shot`)});return true}
+    return false}]],true);
+
+  // ---------- K62 · Expenses: ⌘Return adds the next expense with the date and account carried over; ⇧⌘D duplicates
+  const onExp=()=>tool()==='budget'&&window.GroveBB&&GroveBB.tab_==='Expenses'&&window.GroveBBX;
+  K.add('budget',[
+    ['⌘Return','Expenses: the next expense, with the date and account carried over',(ev)=>{if(!cmdOnly(ev)||ev.key!=='Enter'||!onExp())return false;
+      const editing=!!document.querySelector('tr.bb-xe');const a=document.activeElement;if(editing&&a&&G.isTyping(a))a.blur();later(()=>editing?GroveBBX.addNext():GroveBBX.add(),40);return true}],
+    ['⇧⌘D','Expenses: duplicate the expense being edited',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.shiftKey||ev.altKey||ev.key.toLowerCase()!=='d'||!onExp()||!GroveBBX.cur())return false;
+      const a=document.activeElement;if(a&&G.isTyping(a))a.blur();later(()=>GroveBBX.dup(),40);return true}],
+    ['⌥↑ ⌥↓','Expenses are listed by date: change the date to move one',(ev)=>{if(!ev.altKey||ev.metaKey||ev.ctrlKey||!/^Arrow(Up|Down)$/.test(ev.key)||!onExp()||!document.querySelector('tr.bb-xe'))return false;
+      toast2('Expenses are listed by date. Change the date to move one.');return true}]],true);
+
+  // ---------- T in a date field: today (beside ⌃;)
+  const iso=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  document.addEventListener('keydown',ev=>{const a=ev.target;if(!a||a.tagName!=='INPUT'||a.type!=='date'||a.disabled||a.readOnly)return;
+    if(ev.key.toLowerCase()!=='t'||ev.metaKey||ev.ctrlKey||ev.altKey)return;ev.preventDefault();ev.stopPropagation();a.value=iso();G.commit(a)},true);
+
+  // ---------- K63 + K46 / K47 · Needs and Gear: rows take the keyboard
+  const ndRows=()=>q('tr.r[onclick^="GroveNeeds.pick"]');
+  const ndId=tr=>{const m=tr&&/GroveNeeds\.pick\('([^']+)'\)/.exec(tr.getAttribute('onclick')||'');return m?m[1]:null};
+  const ndRow=id=>ndRows().find(tr=>ndId(tr)===id);
+  const focusNd=id=>{for(const ms of [90,350,800])later(()=>{const a=document.activeElement;if(a&&a!==document.body&&!(a.matches&&a.matches('tr.r'))&&ms>90)return;const r=ndRow(id);if(r&&document.activeElement!==r){r.focus({preventScroll:true});r.scrollIntoView({block:'nearest'})}},ms)};
+  const tabify=()=>{for(const tr of document.querySelectorAll('tr.r[onclick^="GroveNeeds.pick"]:not([tabindex])')){tr.tabIndex=0;tr.setAttribute('role','button')}};
+  new MutationObserver(tabify).observe(document.documentElement,{childList:true,subtree:true});
+  const focusedNd=()=>{const a=document.activeElement;const tr=a&&a.closest&&a.closest('tr.r[onclick^="GroveNeeds.pick"]');if(tr)return ndId(tr);
+    const on=q('tr.r.on[onclick^="GroveNeeds.pick"]')[0];const inPanel=a&&a.closest&&a.closest('#pp');return on&&(inPanel||a===document.body)?ndId(on):null};
+  const addBoxFor=tr=>{const t=tr&&tr.closest('table');return t&&t.querySelector('input.nd-add')};
+  K.add('needs',[
+    ['↑ ↓ · Return on a need','Move between needs · open it',(ev,t)=>{if(t||ev.metaKey||ev.ctrlKey||ev.altKey||ev.shiftKey)return false;const a=document.activeElement;
+      const tr=a&&a.matches&&a.matches('tr.r[onclick^="GroveNeeds.pick"]')?a:null;if(!tr)return false;
+      if(ev.key==='Enter'){const id=ndId(tr);tr.click();focusNd(id);return true}
+      if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){const R=ndRows();const i=R.indexOf(tr);const n=R[i+(ev.key==='ArrowDown'?1:-1)];if(n){n.focus();n.scrollIntoView({block:'nearest'})}return true}return false}],
+    ['⌘Return','Add the need (and keep the box open), or go to the add box',(ev)=>{if(!cmdOnly(ev)||ev.key!=='Enter')return false;const a=document.activeElement;
+      if(a&&a.matches&&a.matches('input.nd-add')){const v=a.value.trim();const m=/^Add a need to (.+)$/.exec(a.getAttribute('aria-label')||'');if(!v||!m){a.focus();return true}a.value='';GroveNeeds.add(m[1],v);return true}
+      const tr=a&&a.closest&&a.closest('tr.r[onclick^="GroveNeeds.pick"]');const box=(tr&&addBoxFor(tr))||q('input.nd-add')[0];if(!box)return false;box.focus();box.scrollIntoView({block:'nearest'});return true}],
+    ['⌥⌘Return','Send the need to the Budget',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.altKey||ev.shiftKey||ev.key!=='Enter')return false;const id=focusedNd();if(!id)return false;GroveNeeds.send(id);focusNd(id);return true}],
+    ['⇧⌘D','Duplicate the need',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||!ev.shiftKey||ev.altKey||ev.key.toLowerCase()!=='d')return false;const id=focusedNd();if(!id)return false;
+      const before=new Set(ndRows().map(ndId));GroveNeeds.dup(id);later(()=>{const n=ndRows().find(tr=>!before.has(ndId(tr)));if(n)n.focus()},120);return true}],
+    ['⌥↑ ⌥↓','Move the need up or down',(ev)=>{if(!ev.altKey||ev.metaKey||ev.ctrlKey||!/^Arrow(Up|Down)$/.test(ev.key))return false;const a=document.activeElement;if(a&&G.isTyping(a))return false;
+      const id=focusedNd();if(!id)return false;GroveNeeds.mv(id,ev.key==='ArrowUp'?-1:1);focusNd(id);return true}],
+    ['⌘Delete','Remove the need (Undo bar)',(ev)=>{if(!cmdOnly(ev)||!(ev.key==='Backspace'||ev.key==='Delete'))return false;const a=document.activeElement;if(a&&G.isTyping(a))return false;
+      const id=focusedNd();if(!id)return false;const R=ndRows();const i=R.findIndex(tr=>ndId(tr)===id);const nx=R[i+1]||R[i-1];const nid=nx&&ndId(nx);
+      if(GroveNeeds.rm(id)){later(()=>G.undoBar('Need removed'),120);if(nid)focusNd(nid)}return true}]],true);
+
+  // ---------- K46 / K47 · Credits lines and DPR Overtime rows (no buttons for these; the keys only)
+  const fieldIx=(row,a)=>G.fields(row).indexOf(a);
+  K.add('credits',[
+    ['⇧⌘D · ⌥↑ ⌥↓','Duplicate a credit line · move it inside its section',(ev)=>{const a=document.activeElement;const tr=a&&a.closest&&a.closest('tr.cr-r[data-id]');if(!tr||!window.GroveCredits)return false;
+      const id=tr.dataset.id;const fi=fieldIx(tr,a);
+      if((ev.metaKey||ev.ctrlKey)&&ev.shiftKey&&!ev.altKey&&ev.key.toLowerCase()==='d'){if(G.isTyping(a))G.commit(a);later(()=>{const nw=GroveCredits.dup(id);later(()=>{const r=nw&&document.querySelector(`tr.cr-r[data-id="${nw}"]`);const f=r&&G.fields(r)[Math.max(0,fi)];if(f)f.focus()},160)},30);return true}
+      if(ev.altKey&&!ev.metaKey&&!ev.ctrlKey&&/^Arrow(Up|Down)$/.test(ev.key)){if(G.isTyping(a))G.commit(a);later(()=>{GroveCredits.mv(id,ev.key==='ArrowUp'?-1:1);later(()=>{const r=document.querySelector(`tr.cr-r[data-id="${id}"]`);const f=r&&G.fields(r)[Math.max(0,fi)];if(f)f.focus();else if(r)r.scrollIntoView({block:'nearest'})},160)},30);return true}
+      return false}]],true);
+  K.add('dpr',[
+    ['⇧⌘D · ⌥↑ ⌥↓','Duplicate an Overtime row · move it',(ev)=>{const a=document.activeElement;const m=a&&a.dataset&&/^ot(\d+):(\w)$/.exec(a.dataset.k||'');if(!m||!window.GroveDPR)return false;const i=+m[1],f=m[2];
+      if((ev.metaKey||ev.ctrlKey)&&ev.shiftKey&&!ev.altKey&&ev.key.toLowerCase()==='d'){G.commit(a);later(()=>{GroveDPR.otDup(i);later(()=>{const n=document.querySelector(`[data-k="ot${i+1}:${f}"]`);if(n)n.focus()},200)},30);return true}
+      if(ev.altKey&&!ev.metaKey&&!ev.ctrlKey&&/^Arrow(Up|Down)$/.test(ev.key)){const j=i+(ev.key==='ArrowUp'?-1:1);if(j<0||!document.querySelector(`[data-k="ot${j}:${f}"]`))return true;
+        G.commit(a);later(()=>{GroveDPR.otMv(i,j-i);later(()=>{const n=document.querySelector(`[data-k="ot${j}:${f}"]`);if(n)n.focus()},200)},30);return true}
+      return false}]],true);
+
+  // ---------- K51 · ⌘↓ goes down to a line's account or panel; ⌘↑ comes back up to the same line
+  let back=null;
+  const rowLabel=tr=>(tr.textContent||'').replace(/\s+/g,' ').trim().slice(0,60);
+  function down(ev){if(!cmdOnly(ev)||ev.key!=='ArrowDown')return false;const a=document.activeElement;
+    // Expenses: the line's Budget account
+    if(onExp()&&GroveBBX.cur()&&document.querySelector('tr.bb-xe')){const ac=[...document.querySelectorAll('tr.bb-xe select')].find(x=>/^Account/.test((x.options[0]||{}).textContent||''));const code=(ac&&ac.value||'').trim().split(/\s/)[0];
+      if(!code){toast2('Pick an account first');return true}back={kind:'exp',id:GroveBBX.cur()};if(G.isTyping(a))a.blur();later(()=>GroveBB.go('Budget','acct',code),40);return true}
+    const tr=a&&a.closest&&a.closest('tr');if(!tr||tr.closest('.bb-one'))return false;
+    const b=[...tr.querySelectorAll('button')].find(x=>vis(x)&&/^(review|open)\b/i.test(x.textContent.trim()));
+    if(!b&&!tr.matches('tr[onclick]'))return false;back={kind:'row',tool:tool(),page:pg(),bb:window.GroveBB?GroveBB.tab_:null,label:rowLabel(tr)};if(G.isTyping(a))G.commit(a);(b||tr).click();return true}
+  function up(ev){if(!cmdOnly(ev)||ev.key!=='ArrowUp'||!back)return false;if(window.GroveBB&&tool()==='budget'&&GroveBB.tab_==='Budget'&&GroveBB.lvl_==='sub')return false;
+    const B=back;back=null;
+    if(B.kind==='exp'){GroveBB.go('Expenses');later(()=>GroveBBX.edit(B.id),80);return true}
+    const go=()=>{const tr=[...document.querySelectorAll('tr')].filter(vis).find(r=>rowLabel(r)===B.label);if(!tr)return;if(!tr.hasAttribute('tabindex'))tr.tabIndex=-1;
+      const f=G.fields(tr)[0];(f||tr).focus({preventScroll:true});tr.scrollIntoView({block:'nearest'})};
+    try{if(tool()!==B.tool)GroveShell.tool(B.tool)}catch(x){}
+    later(()=>{try{if(B.bb&&window.GroveBB&&GroveBB.tab_!==B.bb)GroveBB.go(B.bb);else if(B.page&&pg()!==B.page){page=B.page;render()}}catch(x){}
+      const pp=document.querySelector('#panel.open .pclose');if(pp)pp.click();later(go,120)},60);return true}
+  for(const t of ['budget','needs','people','clear','call','dpr','onset','credits','post','sched','seq','hat'])K.add(t,[['⌘↓ · ⌘↑','Go down to a line’s account or panel · back up to the same line',ev=>down(ev)||up(ev)]]);
+
+  // ---------- K70 · Space held + drag moves around; ⌘+ ⌘− zoom; ⇧⌘F fits. Map, stripboard, call sheet. Scrolling stays as it was.
+  const Z=new Map();
+  function view(){const t=tool();
+    if(t==='call'&&window.GroveTMap&&GroveTMap.on&&GroveTMap.on())return {key:'map',map:true,el:GroveTMap.host()};
+    if(t==='sched'&&pg()==='Schedule'){const el=q('#main table.bd')[0]||q('#main .bd')[0];if(el)return {key:'sb',el}}
+    if(t==='call'){const el=q('.cs-sheets .cs-sheet,.cs-sheets')[0];if(el)return {key:'cs',el}}
+    return null}
+  const scroller=el=>{for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p);if(/(auto|scroll)/.test(s.overflow+s.overflowX+s.overflowY)&&(p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2))return p}return document.scrollingElement};
+  const apply=()=>{const v=view();if(!v||v.map)return;const z=Z.get(v.key);if(z==null)return;if(v.el.style.zoom!==String(z))v.el.style.zoom=String(z)};
+  new MutationObserver(()=>{if(Z.size)requestAnimationFrame(apply)}).observe(document.documentElement,{childList:true,subtree:true});
+  function zoom(v,d){const z0=Z.get(v.key)||1;const z=d===0?1:Math.max(.4,Math.min(2.5,Math.round((z0*(d>0?1.15:1/1.15))*100)/100));Z.set(v.key,z);v.el.style.zoom=String(z)}
+  function fit(v){if(v.map){GroveTMap.fit();return}const sc=scroller(v.el);const z0=Z.get(v.key)||1;const w=v.el.scrollWidth*z0,h=v.el.scrollHeight*z0;
+    const W=(sc===document.scrollingElement?innerWidth:sc.clientWidth)-8,Hh=(sc===document.scrollingElement?innerHeight:sc.clientHeight)-8;
+    const z=Math.max(.4,Math.min(1,Math.min(W/w,v.key==='cs'?Hh/h:9)*z0));Z.set(v.key,Math.round(z*100)/100);v.el.style.zoom=String(Z.get(v.key));sc.scrollLeft=0}
+  window.addEventListener('keydown',ev=>{const a=document.activeElement;if(a&&G.isTyping(a))return;if(!(ev.metaKey||ev.ctrlKey)||ev.altKey)return;
+    const k=ev.key;const inc=k==='='||k==='+',dec=k==='-'||k==='_',ft=ev.shiftKey&&k.toLowerCase()==='f';if(!inc&&!dec&&!ft)return;const v=view();if(!v)return;
+    ev.preventDefault();ev.stopPropagation();if(ft)return fit(v);if(v.map)return GroveTMap.zoomBy(inc?1:-1);zoom(v,inc?1:-1)},true);
+  let space=false,drag=null;
+  const css=document.createElement('style');css.textContent='body.gk-pan,body.gk-pan *{cursor:grab!important}body.gk-pan.gk-drag,body.gk-pan.gk-drag *{cursor:grabbing!important;user-select:none!important}';document.head.appendChild(css);
+  window.addEventListener('keydown',ev=>{if(ev.key!==' '||ev.metaKey||ev.ctrlKey||ev.altKey)return;const a=document.activeElement;if(a&&(G.isTyping(a)||a.tagName==='BUTTON'||a.getAttribute('role')==='button'))return;
+    const v=view();if(!v)return;ev.preventDefault();if(!space){space=true;document.body.classList.add('gk-pan')}},true);
+  window.addEventListener('keyup',ev=>{if(ev.key!==' '||!space)return;space=false;drag=null;document.body.classList.remove('gk-pan','gk-drag')},true);
+  window.addEventListener('blur',()=>{space=false;drag=null;document.body.classList.remove('gk-pan','gk-drag')});
+  window.addEventListener('mousedown',ev=>{if(!space||ev.button!==0)return;const v=view();if(!v||v.map)return;const sc=scroller(v.el);
+    drag={sc,x:ev.clientX,y:ev.clientY,l:sc.scrollLeft,t:sc.scrollTop};document.body.classList.add('gk-drag');ev.preventDefault();ev.stopPropagation()},true);
+  window.addEventListener('mousemove',ev=>{if(!drag)return;drag.sc.scrollLeft=drag.l-(ev.clientX-drag.x);drag.sc.scrollTop=drag.t-(ev.clientY-drag.y);ev.preventDefault()},true);
+  window.addEventListener('mouseup',()=>{if(!drag)return;drag=null;document.body.classList.remove('gk-drag')},true);
+  window.addEventListener('click',ev=>{if(space){ev.preventDefault();ev.stopPropagation()}},true);
+  for(const t of ['sched','call'])K.add(t,[['Space + drag · ⌘+ ⌘− · ⇧⌘F','Move around · zoom in or out · fit it on screen (map, stripboard, call sheet)',null]]);
+  window.GroveMoreKeys={view,zoomOf:k=>Z.get(k)||1};
+})();
