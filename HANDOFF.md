@@ -58,6 +58,19 @@ K65–K69 Budget extras (/ jump, [ ], ← → in the account list, ⇧⌘Return 
 on map, stripboard and call sheet (scrolling stays; this is added on top: answer her K70 question when showing it); K72, K85–K105;
 plus everything in part 1's "Still to build" except 1.14 and D1.
 
+## Dec 16 (01:21–) — Budget fixes after Arsh's look (LIVE board-v1797406000). She asked why these weren't checked: TEST THE WHOLE FLOW, not only new keys.
+- Setup: Advanced departments now PREFILL FROM PEOPLE (agreed Dec 6, never built): each person once, on the account their role names; cast → Principal Cast,
+  day players → Day Players, else their department's first labor account (depFromPeople in grove-budget.js; shown without saving until she edits or starts).
+  OPEN: with no People and no counts typed, Start still gives an empty budget on her chart (that's the agreed "Skip" result). Asked her whether a Short / Student Short
+  should lay in the typical lines from her template when there's nothing to draw from.
+- The + pop by keyboard: ⌘Return on an empty account opens it with the cursor in Who?; ↓ ↑ through the list, Return picks; the checklist keeps the cursor through
+  its redraws; Space ticks (All too, and All now shows ticked when everything is), Return adds what's ticked.
+- Line panel: ⌘I puts the cursor inside it; Tab stays in the panel only when you're in it (it used to pull Tab out of the table whenever the panel was open);
+  Esc goes back to the same cell; [ ] step the panel to the line above / below (bbkeys no longer jumps accounts from inside the panel); the panel follows the line you move to.
+- ? on a Budget cell you aren't typing in (text all selected) opens the key list; ? while typing still types.
+- Panel scrolling: works when its content is taller than the window (tested). Couldn't make the sample's panel overflow; asked her which line it was.
+- Tests: design/harness/bud.mjs 41/41 (incl. refresh); mk 68/68, bbk 105/105, grid 50/50, openundo 23/23.
+
 ## Dec 16 (00:25–) — Site-wide build, PART 5 LIVE (board-v1797403500): the last keyboard items. Still continuing in fresh sessions.
 **Built and live (part 5), grove-morekeys.js (new, after grove-bbkeys.js) + small APIs in the tools:**
 - K58 ⇧⌘Return: Lighting Plan a new Light ID (lpNew, opens its scene/shot picker); Shot List asks for a scene number (GroveAsk) and adds the scene with its first shot.

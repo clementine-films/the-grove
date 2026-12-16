@@ -139,5 +139,60 @@
   window.addEventListener('mouseup',()=>{if(!drag)return;drag=null;document.body.classList.remove('gk-drag')},true);
   window.addEventListener('click',ev=>{if(space){ev.preventDefault();ev.stopPropagation()}},true);
   for(const t of ['sched','call'])K.add(t,[['Space + drag · ⌘+ ⌘− · ⇧⌘F','Move around · zoom in or out · fit it on screen (map, stripboard, call sheet)',null]]);
+
+  // ---------- Budget: the + pop by keyboard (Who? list, then the phase or item checklist), ⌘Return on an empty account,
+  //            the line panel (⌘I goes into it, Esc back to the cell, it follows the line you move to, [ ] step lines), ? on a cell
+  const onBud=()=>tool()==='budget'&&window.GroveBB&&GroveBB.tab_==='Budget';
+  const addPop=()=>[...document.querySelectorAll('.bb-one .bb-pop,.bb-pop')].find(p=>vis(p)&&!p.classList.contains('bb-drawer')&&p.querySelector('[onclick^="GroveBB.addCancel"]'));
+  const boxes=p=>[...p.querySelectorAll('input[type=checkbox]')].filter(vis);
+  const addBtn=p=>[...p.querySelectorAll('button')].find(b=>/^GroveBB\.addGo/.test(b.getAttribute('onclick')||''));
+  let popIx=0,popSig='';
+  // keep the cursor in the checklist through its redraws (ticking redraws the pop)
+  new MutationObserver(()=>{const p=addPop();if(!p){popSig='';return}const B=boxes(p);const sig=p.querySelector('h4')?p.querySelector('h4').textContent:'';
+    const a=document.activeElement;if(a&&p.contains(a))return;
+    if(B.length){if(sig!==popSig){popSig=sig;popIx=0}const b=B[Math.min(popIx,B.length-1)];if(b&&(a===document.body||!a||!document.contains(a)))b.focus({preventScroll:true})}}).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('focusin',ev=>{const p=addPop();if(!p||!p.contains(ev.target))return;const i=boxes(p).indexOf(ev.target);if(i>=0)popIx=i},true);
+  K.add('budget',[
+    ['↑ ↓ · Space · Return in the + list','Move through the people or items, tick with Space, Return adds what’s ticked',(ev)=>{const p=addPop();if(!p)return false;const a=document.activeElement;const k=ev.key;
+      if(ev.metaKey||ev.ctrlKey||ev.altKey)return false;
+      const L=[...p.querySelectorAll('.lst button.it')].filter(vis);const qi=p.querySelector('input[data-k="bbpq"]');
+      if(qi&&L.length){ // Who?
+        if(k==='ArrowDown'||k==='ArrowUp'){const i=L.indexOf(a);const n=k==='ArrowDown'?(i<0?L[0]:L[Math.min(L.length-1,i+1)]):(i<=0?qi:L[i-1]);n.focus();return true}
+        if(k==='Enter'&&a===qi){L[0].click();return true}return false}
+      const B=boxes(p);if(!B.length)return false;
+      if(k==='ArrowDown'||k==='ArrowUp'){const i=B.indexOf(a);const n=B[Math.max(0,Math.min(B.length-1,(i<0?-1:i)+(k==='ArrowDown'?1:-1)))]||B[0];n.focus();return true}
+      if(k==='Enter'&&!ev.shiftKey&&(B.includes(a)||a===document.body||!p.contains(a))){const b=addBtn(p);if(b&&!b.disabled){b.click();return true}return false}
+      if(k===' '&&B.includes(a)){a.click();return true}
+      return false}],
+    ['⌘Return on an empty account','Open the + to add the first line',(ev)=>{if(!cmdOnly(ev)||ev.key!=='Enter'||!onBud()||GroveBB.lvl_!=='acct')return false;const a=document.activeElement;
+      if(a&&a.closest&&a.closest('.bb-t [data-k]'))return false;const b=[...document.querySelectorAll('#main button')].find(x=>vis(x)&&x.textContent.trim()==='+');if(!b)return false;b.click();setTimeout(()=>{const i=document.querySelector('.bb-pop input[data-k="bbpq"],.bb-pop input[data-k="bbnew"]');const p=addPop();if(i)i.focus();else if(p){const B=boxes(p);if(B[0])B[0].focus()}},80);return true}]],true);
+
+  // the line panel
+  let cellK=null;
+  const drawer=()=>q('.bb-drawer')[0];
+  const firstIn=d=>[...d.querySelectorAll('button,select,input,textarea,[tabindex="0"],summary')].filter(x=>vis(x)&&!x.disabled&&!/close/i.test(x.getAttribute('aria-label')||x.textContent.trim()))[0];
+  const lineSet=()=>{try{return new Set((GroveBB.LN().A[GroveBB.curA_]||[]).filter(r=>r.k==='line').map(r=>r.id))}catch(x){return new Set()}};
+  const cellOfKey=k=>document.querySelector(`.bb-t [data-k="${k}"]`);
+  window.addEventListener('keydown',ev=>{if(!onBud()||GroveBB.lvl_!=='acct')return;const a=document.activeElement;
+    if((ev.metaKey||ev.ctrlKey)&&!ev.shiftKey&&!ev.altKey&&ev.key.toLowerCase()==='i'){const c=a&&a.closest&&a.closest('.bb-t [data-k]');if(c)cellK=c.dataset.k;
+      setTimeout(()=>{const d=drawer();if(d){const f=firstIn(d);if(f)f.focus({preventScroll:true})}},120);return}
+    const d=drawer();if(!d)return;
+    if(ev.key==='Escape'&&cellK){const k=cellK;setTimeout(()=>{if(drawer())return;const c=cellOfKey(k);if(c){c.focus();try{c.select&&c.select()}catch(x){}}},90);return}
+    // [ ] in the panel: the line above or below, panel following
+    if((ev.key==='['||ev.key===']')&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey&&a&&d.contains(a)&&!(a.tagName==='INPUT'&&a.type!=='checkbox')&&a.tagName!=='TEXTAREA'){
+      ev.preventDefault();ev.stopImmediatePropagation();const lines=lineSet();const R=[...document.querySelectorAll('.bb-t [data-k$=".d"]')].filter(x=>vis(x)&&lines.has(x.dataset.k.split('.')[0]));const ids=R.map(x=>x.dataset.k.split('.')[0]);
+      const cur=cellK?cellK.split('.')[0]:null;let i=ids.indexOf(cur);i=Math.max(0,Math.min(ids.length-1,i+(ev.key===']'?1:-1)));const nx=R[i];if(!nx||ids[i]===cur)return;
+      openFor(nx,true)}},true);
+  function openFor(cell,keepIn){const rid=cell.dataset.k.split('.')[0];cellK=cell.dataset.k;GroveBB.pop('row:'+rid);cell.scrollIntoView({block:'nearest'});
+    if(keepIn)setTimeout(()=>{const d=drawer();const a=document.activeElement;if(d&&!(a&&d.contains(a))){const f=firstIn(d);if(f)f.focus({preventScroll:true})}},160);return rid}
+  // the panel follows the line you move to (↑ ↓, Return, a click)
+  document.addEventListener('focusin',ev=>{if(!onBud())return;const c=ev.target.closest&&ev.target.closest('.bb-t [data-k]');if(!c)return;const d=drawer();if(!d)return;
+    const rid=c.dataset.k.split('.')[0];const cur=cellK?cellK.split('.')[0]:null;cellK=c.dataset.k;if(rid===cur)return;
+    if(!lineSet().has(rid))return;setTimeout(()=>{if(drawer())GroveBB.pop('row:'+rid)},0)},true);
+
+  // ? on a Budget cell that isn't being typed in (its text all selected, as when you arrive with the arrows): the key list
+  window.addEventListener('keydown',ev=>{if(ev.key!=='?'||ev.metaKey||ev.ctrlKey||ev.altKey)return;const a=document.activeElement;
+    if(!a||a.tagName!=='INPUT'||!a.closest||!a.closest('.bb-t,.bb-one'))return;const v=a.value||'';let all=false;try{all=v.length>0&&a.selectionStart===0&&a.selectionEnd===v.length}catch(x){}
+    if(!all)return;ev.preventDefault();ev.stopImmediatePropagation();K.help()},true);
   window.GroveMoreKeys={view,zoomOf:k=>k==='sb'?sbZ()/100:(Z.get(k)||1)};
 })();

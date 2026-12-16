@@ -457,7 +457,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:420px"><h4>Who?</h4><input type="search" autocomplete="off" data-1p-ignore data-lpignore="true" class="bb-fld" style="width:100%" data-k="bbpq" placeholder="Name or role" value="${e(st.q||'')}" oninput="GroveBB.addQ(this.value)"><div class="lst">${L.map(p=>`<button class="it" onclick="GroveBB.addWho('${p.id}')"><b>${e(p.role)}</b>${p.name?' · '+e(p.name):''}</button>`).join('')}${st.q&&!L.length?`<button class="it" onclick="GroveBB.addWho('',GroveBB._q)"><b>${e(st.q)}</b></button>`:''}</div><div class="ft"><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button></div></div>`}
     if(labor){const p=st.person;const ph=phOf(ac);const have=new Set(rows.filter(r=>r.pr&&r.pr===st.block).map(r=>r.ph));
       return `<div class="bb-pop" style="position:relative;margin:6px 0 6px 30px;max-width:440px"><h4>${e(p.role||'')}${p.name?' · '+e(p.name):''}</h4>
-        <label><input type="checkbox" onchange="GroveBB.addAll(this.checked)"><span>All</span></label>
+        <label><input type="checkbox" ${ph.filter(x=>!have.has(x)).length&&ph.filter(x=>!have.has(x)).every(x=>st.pick.includes(x))?'checked':''} onchange="GroveBB.addAll(this.checked)"><span>All</span></label>
         ${ph.map(x=>have.has(x)?`<div class="done"><b>✓</b><span>${e(x)}</span></div>`:`<label><input type="checkbox" ${st.pick.includes(x)?'checked':''} onchange="GroveBB.addPick('${e(x)}',this.checked)"><span>${e(x)}</span><span class="d">${x==='Agent Fee'?'10%':(()=>{const it=!(ac.phases||[]).length&&(ac.items||[]).find(z=>z.name===x);if(it)return e(it.unit||'');let d=phaseDays(x,p);if(typeof d==='string'&&d)d=ev(d,G());const w=x==='Post'?' wk':' day';return d===''||d==null?'':d+w+(+d===1?'':'s')})()}</span></label>`).join('')}
         <div class="bb-row" style="margin-top:6px"><span class="bb-lbl">Pay</span><button class="bb-btn s ${st.unpaid?'':'k'}" onclick="GroveBB.addPaid(false)">Paid</button><button class="bb-btn s ${st.unpaid?'k':''}" onclick="GroveBB.addPaid(true)">Unpaid</button></div>
         <div class="ft"><button class="bb-btn s" onclick="GroveBB.addCancel()">Cancel</button><button class="bb-btn s o" onclick="GroveBB.addGo()">Add ${st.pick.length||''}</button></div></div>`}
@@ -494,9 +494,21 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       <tr class="bb-tot"><td></td><td>Grand Total</td><td class="n">${money(A.total)}</td><td class="n">${money(B.total)}</td><td class="n">${d(A.total,B.total)}</td></tr></tbody></table></div>`}
 
   // ---------- first open (34): optional; skip opens a blank budget on her chart
+  // departments prefilled from the production's People (agreed Dec 6): each person counts once, on the account their role names;
+  // cast on Principal Cast, day players on Day Players, anyone else on their department's first labor account. Counts stay editable.
+  function depFromPeople(){const P=people();const C=chart();const A=[];for(const c in C)for(const a in C[c].acc){const ac=C[c].acc[a];if(isLabor(ac))A.push(ac)}if(!A.length||!P.length)return {};
+    const out={};const seen=new Set();
+    for(const p of P){const key=p.id+'|'+RN(p.role);if(seen.has(key))continue;seen.add(key);const r=RN(p.role);let ac=r?A.find(a=>RN(a.name)===r):null;
+      if(!ac&&p.kind==='cast')ac=A.find(a=>+a.cat===1600&&/principal/.test(RN(a.name)))||A.find(a=>+a.cat===1600&&!/day player|stunt|background|extra/.test(RN(a.name)));
+      if(!ac&&p.kind==='dp')ac=A.find(a=>+a.cat===1600&&/day player/.test(RN(a.name)));
+      if(!ac&&p.kind==='crew'&&r)ac=A.find(a=>{const an=RN(a.name);return an&&(an.includes(r)||r.includes(an))});
+      if(!ac&&p.kind==='crew'){const cat=Object.keys(CATDEPT).find(k=>CATDEPT[k]===String(p.dept||'').toUpperCase());if(cat)ac=A.find(a=>+a.cat===+cat)}
+      if(!ac)continue;const c=String(ac.cat);const d=out[c]=out[c]||{r:{}};const x=d.r[ac.code]=d.r[ac.code]||{p:0,u:0};x.p++}
+    return out}
+  const depOf=s=>s.dep&&Object.keys(s.dep).length?s.dep:depFromPeople();
   function firstHTML(){const b=BB(),s=b.setup,g=G(),ed=canEdit();const X=calc();const ty=s.type||(school()?'student':'');
     const hasSched=typeof DAYS!=='undefined'&&Object.keys(S||{}).length&&Object.keys(DAYS||{}).length;const sc=hasSched?schedFacts():null;
-    const C=chart();const deps=Object.values(C).filter(c=>Object.values(c.acc).some(isLabor)||['3500'].includes(c.code));const D=s.dep||{};
+    const C=chart();const deps=Object.values(C).filter(c=>Object.values(c.acc).some(isLabor)||['3500'].includes(c.code));const D=depOf(s);
     const typeB=(k,t,sub)=>`<button class="${ty===k?'on':''}" onclick="GroveBB.fo('type','${k}')" ${ed?'':'disabled'}><b>${t}</b>${sub}</button>`;
     const nP=Object.values(D).reduce((a,d)=>a+Object.values(d.r||{}).reduce((x,r)=>x+(+r.p||0),0),0),nU=Object.values(D).reduce((a,d)=>a+Object.values(d.r||{}).reduce((x,r)=>x+(+r.u||0),0),0);
     return `<div class="bb-bar"><h1 class="bb-h1">Set up the budget</h1><div class="r"><button class="bb-btn" onclick="GroveBB.fo('skip')" ${ed?'':'disabled'}>Skip · blank budget</button></div></div><div class="bb-fo"><div>
@@ -522,12 +534,12 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       <aside class="bb-aside"><span class="bb-lbl">First estimate</span><span class="big">${money(firstEst(X))}</span>${num(s.cap)!=null?`<div class="ln"><span>Cap</span><b>${money(num(s.cap))}</b></div>`:''}<div class="ln"><span>Contingency</span><b>${pctS(b.cont)}</b></div>
         <button class="bb-btn o" onclick="GroveBB.fo('start')" ${ed?'':'disabled'}>Start budgeting</button></aside></div>`}
   function defTier(c){return ['1600','2600','2900','3500'].includes(c)?'Protect':'Flex'}
-  function firstEst(X){const b=BB(),D=b.setup.dep||{};let t=0;for(const c in D)t+=num(D[c].allow)||0;return Math.round(t*(1+(+b.cont||0)/100)*100)/100}
+  function firstEst(X){const b=BB(),D=depOf(b.setup);let t=0;for(const c in D)t+=num(D[c].allow)||0;return Math.round(t*(1+(+b.cont||0)/100)*100)/100}
   function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVE:0,PRIN:0};try{const E=window._E||evaluate(BOARD);const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
       for(const d of days){const st=E.L[d].rows.filter(r=>r.t==='STRIP').map(r=>S[r.sc]).filter(Boolean);if(st.some(s=>/NIGHT/i.test(s.dn||'')))o.NIGHT++;if(st.some(s=>/EXT/i.test(s.ie||'')))o.EXT++;
         const locs=new Set(st.map(s=>s.loc).filter(Boolean));o.MOVE+=Math.max(0,locs.size-1);st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}o.PRIN=cast.size}catch(x){}return o}
   function start(){mutBB(b=>{const s=b.setup;s.done=true;if(s.sched==='in'){const f=schedFacts();for(const k in f)b.g[k]=f[k]}
-      const L=LN(b.cv);const C=chart();const D=s.dep||{};const nyu=(S0().school||(s.type==='student'?'NYU':''))==='NYU';
+      const L=LN(b.cv);const C=chart();const D=depOf(s);const nyu=(S0().school||(s.type==='student'?'NYU':''))==='NYU';
       for(const c in D){const d=D[c];for(const [code,v] of Object.entries(d.r||{})){const ac=acctOf(code);if(!ac)continue;const rows=L.A[code]=L.A[code]||[];
           const one=(paid,i)=>{const pid=nid();const castA=ac.labor==='cast';rows.push({id:pid,k:'person',d:`${ac.name} ${i}`,f:paid?(castA&&agreement()?'sag':'crew-nu'):(nyu?'school':'loanout'),tg:paid&&nyu&&!castA?['OUTSIDE CREW']:castA&&agreement()==='STUDENT'?['DEFERRED','SAG-AFTRA']:[]});
             rows.push({id:nid(),k:'line',pr:pid,ph:'Shoot',d:'Shoot',a:'SD',u:'Days',x:1,r:paid?'':0})};
@@ -683,7 +695,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(k==='type'&&v!=='student'&&S0().school&&H().isOwner())H().update({settings:Object.assign({},S0(),{school:null})});
       mutBB(b=>{b.setup[k==='school'?'school':k]=v},1)},
     tier(c){mutBB(b=>{const o=['Protect','Flex','Gives first'];const t=(x=>x==='Skim'?'Gives first':x)(b.tier[c]||defTier(c));b.tier[c]=o[(o.indexOf(t)+1)%3]},1)},
-    dep(c,role,f,v){const b=BB();const D=b.setup.dep=b.setup.dep||{};const d=D[c]=D[c]||{r:{}};if(f==='allow'){const n=num(v);if(String(v).trim()==='')delete d.allow;else if(n!=null)d.allow=n}else{d.r[role]=Object.assign({},d.r[role]||{},{[f]:Math.max(0,parseInt(v)||0)})}
+    dep(c,role,f,v){const b=BB();const D=b.setup.dep=b.setup.dep&&Object.keys(b.setup.dep).length?b.setup.dep:JSON.parse(JSON.stringify(depFromPeople()));const d=D[c]=D[c]||{r:{}};if(f==='allow'){const n=num(v);if(String(v).trim()==='')delete d.allow;else if(n!=null)d.allow=n}else{d.r[role]=Object.assign({},d.r[role]||{},{[f]:Math.max(0,parseInt(v)||0)})}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
     pane:()=>{addCss();try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){}return pageHTML()},addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
@@ -716,7 +728,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     return `<input class="gacct-in" list="${id}" value="${e(cur?api.acctText(cur):'')}" placeholder="Account" ${on?'':'disabled'} aria-label="${e(label||'Account')}" onfocus="this.select()" onchange="${fn}(GroveBB.acctCode(this.value))">`};
   (function(){if(document.getElementById('gAcCss'))return;const st=document.createElement('style');st.id='gAcCss';st.textContent='.gacct{white-space:nowrap}.gacct-d{display:inline-block;font:900 10.5px Lato,sans-serif;border:1px solid #111;padding:0 4px;margin-right:3px;vertical-align:1px}.gacct-in{min-width:220px;font:inherit}';document.head.appendChild(st)})();
   window.GroveBB=api;
-  document.addEventListener('keydown',ev=>{if(ev.key!=='Tab')return;const d=document.querySelector('.bb-pop.bb-drawer');if(!d)return;const f=[...d.querySelectorAll('button,select,input,[tabindex]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const i=f.indexOf(document.activeElement);ev.preventDefault();ev.stopPropagation();const n=i<0?f[0]:f[(i+(ev.shiftKey?-1:1)+f.length)%f.length];n.focus()},true);
+  document.addEventListener('keydown',ev=>{if(ev.key!=='Tab')return;const d=document.querySelector('.bb-pop.bb-drawer');if(!d||!d.contains(document.activeElement))return;const f=[...d.querySelectorAll('button,select,input,[tabindex]')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const i=f.indexOf(document.activeElement);ev.preventDefault();ev.stopPropagation();const n=i<0?f[0]:f[(i+(ev.shiftKey?-1:1)+f.length)%f.length];n.focus()},true);
   // Tab moves between fields by hand: a changed field redraws the page, and the browser's own Tab would then lose its place and land on the first tab
   document.addEventListener('keydown',ev=>{if(ev.key!=='Tab'||ev.metaKey||ev.ctrlKey||ev.altKey||!window.GroveBoard||GroveBoard.tool()!=='budget')return;const t=ev.target;const m=document.getElementById('main');if(!t||!t.dataset||!t.dataset.k||!m||!m.contains(t))return;
     const all=[...m.querySelectorAll('[data-k]')].filter(el=>!el.disabled&&el.offsetParent!==null);const i=all.indexOf(t);const n=all[i+(ev.shiftKey?-1:1)];if(!n)return;ev.preventDefault();wantF(n);n.focus();if(n.select&&n.tagName==='INPUT')try{n.select()}catch(x){}},true);

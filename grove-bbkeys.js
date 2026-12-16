@@ -153,7 +153,7 @@
     if((lvl==='top'||lvl==='cat')&&!typing&&!cmd&&!ev.altKey&&!ev.shiftKey&&(k==='ArrowRight'||k==='ArrowLeft')){stop();
       if(k==='ArrowRight'){const r=document.querySelector('.bb-nav tbody tr.bb-sel a[onclick]');if(r){r.click();setTimeout(()=>{if(B.lvl_==='cat')B.navTo('');if(B.lvl_==='acct'){const R2=rows();if(R2[0])focusCell(R2[0].id,'d')}},60)}}
       else if(lvl==='cat'){const c=B.cur_;B.lvl('top');setTimeout(()=>B.navTo(c),40)}return}
-    if(lvl==='acct'&&!typing&&!cmd&&(k==='['||k===']')){stop();stepAcct(k===']'?1:-1,'d');return}
+    if(lvl==='acct'&&!typing&&!cmd&&(k==='['||k===']')&&!(t&&t.closest&&t.closest('.bb-drawer'))){stop();stepAcct(k===']'?1:-1,'d');return}
     if(lvl!=='acct')return;
     // inside the account's lines
     if(t&&t.closest&&t.closest('.bb-t')&&(k==='['||k===']')&&!cmd&&ck&&(/^(a|x|r|u)$/.test(ck[1])||allSel(t))){stop();stepAcct(k===']'?1:-1,ck[1]);return}
