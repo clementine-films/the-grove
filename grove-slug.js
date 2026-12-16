@@ -58,7 +58,7 @@
     res.set=set.replace(/\s+-\s*$/,'').trim();return res}
   // display: "Flashback", "Intercut · Phone", "Series of Shots"
   const SMALL=new Set(['a','an','the','of','by','to','and','or','in','on']);
-  const modLabel=m=>String(m).toLowerCase().split(' ').map((w,i)=>i&&SMALL.has(w)?w:w.replace(/^[a-z]/,c=>c.toUpperCase()).replace(/'S\b/,"'s")).join(' ');
+  const modLabel=m=>String(m).toLowerCase().split(' ').map((w,i)=>w==='pov'?'POV':i&&SMALL.has(w)?w:w.replace(/^[a-z]/,c=>c.toUpperCase()).replace(/'S\b/,"'s")).join(' ');
   root.GroveSlug={parseHead,modLabel,todOf,TODS:['MORNING','DAY','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','EVENING','DUSK','MAGIC HOUR','NIGHT'],
     MODS:['FLASHBACK','FLASH FORWARD','DREAM','NIGHTMARE','FANTASY','MEMORY','MONTAGE','SERIES OF SHOTS','INTERCUT','INTERCUT · PHONE','SPLIT SCREEN','PRESENT DAY','SLOW MOTION','UNDERWATER','MOVING','DRIVING','RAIN','SNOW','POV','INSERT']};
 })(typeof window!=='undefined'?window:globalThis);

@@ -322,6 +322,18 @@ ok('Script Desk: the suggestion added in The Grove is a permit here too',await A
 ok('Script Desk: the certificate added in The Grove is here as Applied (Requested there)',await A.evaluate(()=>Object.values(S.permits).flat().some(p=>(p.type==='coi'||p.type==='ai')&&p.status==='Applied')));
 ok('Script Desk: the apartment\'s location agreement is Approved (signed in The Grove)',await until(()=>A.evaluate(async()=>{await linkPull(S.id);return (S.permits[locKeyOf(SC.find(x=>x.num==='3'))]||[]).some(p=>p.type==='agreement'&&p.status==='Approved')}),30000));
 ok('Script Desk: the suggestion turned down there is turned down here',await A.evaluate(()=>Object.values(S.permitNo||{}).flat().length>=1));
+// Script Desk's own Permits, sorted the way The Grove does: Permits, Approvals, Insurance, Location agreement; the left-out types gone
+await A.evaluate(()=>{const k=locKeyOf(SC.find(x=>x.num==='8'));S.permits[k].push({id:'pmW',type:'weapons',status:'Not started',ed:Date.now()},{id:'pmB',type:'building',status:'Not started',ed:Date.now()},{id:'pmC',type:'coi',status:'Not started',ed:Date.now()});cur=SC.findIndex(x=>x.num==='8');renderAll(true)});
+await A.waitForTimeout(600);
+ok('Script Desk scene panel: permits first, then approvals, then insurance; weapons not shown (still stored)',await A.evaluate(()=>{const n=[...document.querySelectorAll('#panel .pmRow b')].map(b=>b.textContent);const ip=n.indexOf('Police or traffic control'),ib=n.indexOf('Building management or board approval'),ic=n.indexOf('Certificate of insurance (COI)');return ip>-1&&ip<ib&&ib<ic&&!n.some(x=>/Weapons/.test(x))&&Object.values(S.permits).flat().some(p=>p.id==='pmW')}));
+ok('Script Desk scene panel: no helper sentence under Permits',await A.evaluate(()=>!/For every scene shot at this location/.test(document.querySelector('#panel').textContent)));
+await A.evaluate(()=>openPermits());await A.waitForTimeout(700);
+ok('Script Desk Permits list: no weapons, stunts / animals / minors, hazards or equipment checkout, as rows or suggestions',await A.evaluate(()=>!/Weapons or prop|Stunts, animals|Hazardous effects|Equipment checkout/.test(document.querySelector('#modalBox').textContent)));
+await A.locator('[data-pmnew]').first().click();await A.waitForTimeout(400);
+ok('Script Desk Add: types grouped Permits / Approvals / Insurance / Location agreement, left-out types gone',await A.evaluate(()=>{const g=[...document.querySelectorAll('#pmType optgroup')].map(o=>o.label).join('|');const t=[...document.querySelectorAll('#pmType option')].map(o=>o.value);return g==='Permits|Approvals|Insurance|Location agreement'&&!t.some(v=>['weapons','specialty','hazard','equip'].includes(v))}));
+await A.keyboard.press('Escape');await A.waitForTimeout(300);
+ok('Script Desk permits PDF still builds',await A.evaluate(async()=>{try{await needPDF();return permitsPDF().size>1000}catch(e){return false}}));
+await A.evaluate(()=>{try{closeModal()}catch(e){}});
 ok('Script Desk: the can is Cleared (from The Grove)',await A.evaluate(()=>Object.values(S.clear).flat().some(c=>c.x==='Coca-Cola can'&&c.status==='Cleared')));
 ok('Script Desk: Mike is a minor (his actor is under 18 in The Grove)',await A.evaluate(()=>!!S.minors.mike));
 ok('Script Desk: the special scene tagged on 4 pt 2 lands on scene 4',await until(()=>A.evaluate(async id=>{await linkPull(S.id);const st=S.sc[SC.find(x=>x.num==='4 pt 1').key];return !!id&&(st.risk||[]).some(r=>r.id===id)},rgId),30000));

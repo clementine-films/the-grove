@@ -200,10 +200,10 @@
   // ---- on screen: heading tags on strips and in the scene panel; the quiet "changed in Script Desk" marker; the time of day to check
   const ML=m=>window.GroveSlug?GroveSlug.modLabel(m):m;const esc2=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   {const _sr=stripRow;stripRow=function(r,d,f,i){let h=_sr(r,d,f,i);const s=S[r.sc];if(!s)return h;
-    const tags=(s.mods||[]).map(m=>'<span class="hdtag">'+esc2(ML(m))+'</span>').join('');const dot=s.sdChg&&s.sdChg.length?'<span class="sdchg" title="Changed in Script Desk: '+esc2(s.sdChg.join(', '))+'"></span>':'';
-    return tags||dot?h.replace('<div class="set">','<div class="set">'+dot+tags):h}}
-  {const _br=boneRow;boneRow=function(sc,f){const h=_br(sc,f);const s=S[sc];if(!s)return h;const tags=(s.mods||[]).map(m=>'<span class="hdtag">'+esc2(ML(m))+'</span>').join('');const dot=s.sdChg&&s.sdChg.length?'<span class="sdchg"></span>':'';
-    return tags||dot?h.replace('<td class="bnset" ','<td class="bnset" data-x ').replace(/(<td class="bnset" data-x [^>]*>)/,'$1'+dot+tags):h}}
+    const sym=window.GroveHdSym?GroveHdSym.row(s.mods):'';const dot=s.sdChg&&s.sdChg.length?'<span class="sdchg" title="Changed in Script Desk: '+esc2(s.sdChg.join(', '))+'"></span>':'';
+    if(dot)h=h.replace('<div class="set">','<div class="set">'+dot);return sym?h.replace(/(<div class="set">[\s\S]*?)(<\/div>)/,(x,a,b)=>a+sym+b):h}}
+  {const _br=boneRow;boneRow=function(sc,f){const h=_br(sc,f);const s=S[sc];if(!s)return h;const sym=window.GroveHdSym?GroveHdSym.row(s.mods):'';const dot=s.sdChg&&s.sdChg.length?'<span class="sdchg"></span>':'';
+    let o=h;if(dot)o=o.replace(/(<td class="bnset" [^>]*>)/,(x,a)=>a+dot);if(sym)o=o.replace(/(<td class="bnset" [^>]*>[\s\S]*?<\/b>)/,(x,a)=>a+sym);return o}}
   function modsSet(sc,list){setS(sc,'mods',list)}
   {const _rp=renderPanel;renderPanel=function(E){_rp(E);const s=selSc&&S[selSc];if(!s||selB||selDay)return;const pp=document.getElementById('pp');const hd=pp&&pp.querySelector('.phd');if(!hd||pp.querySelector('.hdsec'))return;
     const K=String(selSc).replace(/'/g,"\\'");const mods=s.mods||[];const left=(window.GroveSlug?GroveSlug.MODS:[]).filter(m=>!mods.includes(m));

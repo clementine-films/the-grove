@@ -2,17 +2,13 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**FIRST (Dec 16, 12:30): part 1 below (permit homes) is BUILT AND LIVE in The Grove (board-v1797440000). Waiting on Arsh for two things:
-(a) Script Desk's own Permits section / permits PDF: keep COIs and agreements there, or sort them the same way? Script Desk NOT changed yet.
-(b) Heading tag symbols: mock sent (grove-hdsym.js on main, NOT loaded by index.html yet; harness symmock.mjs puts it on the sample's real strips).
-After her one round of feedback: load it, swap `.hdtag` in grove-sdsync.js stripRow / boneRow for `GroveHdSym.row(s.mods)`, check Day Schedule and
-prints, fix modLabel "Pov" → "POV", test the way she works, push.
-Built in part 1 (grove-clear.js): PMHOME / home(); permits() and sdNeeds('pa') skip types with no home ('' no longer matches — the WIP bug that kept
-stunts in Permits); certs() = Script Desk COI / AI as certificate requests (For = COI / Additional insured, holder = location); Insurance › Suggested
-last, folded; coiSet sends changes back; no Remove on Script Desk's certificates; location agreement status from LOCS rel (parts "14 pt 2" matched,
-ed = now); PKINDS lost "Insurance certificate"; mig() moves 08:50-build records home (COI → cli, building/business… → kind Approval, agreement /
-weapons / specialty / hazard / equip rows leave Permits; hand-made "Insurance certificate" permits → certificate requests).
-Tests: parts-e2e.mjs 99/99 at 1440x900; 390x844 99/99; 1280x800 every permit / insurance / migration check passed (its Shot Plot tail was cut by the browser closing).
+**FIRST (Dec 16, 15:30): Dec 16 work is DONE and LIVE (Grove board-v1797452000, Script Desk scriptdesk-v32).
+- Permit homes (part 1): see the 12:30 notes in git history; Script Desk's Permits now sorted the same way (Arsh: "Sort them the way the grove now does.
+  Don't add extra noise"): PM_GROUPS = Permits / Approvals / Insurance / Location agreement; pmShown(k) hides equip / weapons / specialty / hazard (still
+  stored) and orders by group; suggestions skip them; the "For every scene shot at this location" sentence removed.
+- Heading tag symbols (Arsh, Dec 16 14:03): ONLY Fantasy, Flashback (head silhouette with ◀◀ inside), Montage, Intercut (⫘-style; Intercut · Phone uses it),
+  Split Screen, Series of Shots. Every other tag: nothing on strips; words only in the Scene panel. Symbols always AFTER the slugline. grove-hdsym.js;
+  stripRow / boneRow in grove-sdsync.js. Hover / press and hold names one. Tests: design/harness/symbols-e2e.mjs.
 
 **FIRST: "## Dec 16 (11:00) — NEXT SESSION, START HERE: Script Desk's permit types each go to their own home. AGREED, NOT LIVE.
 Her question (10:55): "Why do non permits show up in permits? Like COIs?" The 08:50 build brought every Script Desk "Permits" type into Clearances ›
