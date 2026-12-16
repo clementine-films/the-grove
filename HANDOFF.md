@@ -18,6 +18,13 @@ Permits. That breaks the homes already agreed (Dec 15 1.8: COIs = Clearances ›
 location agreements; design/harness/parts-e2e.mjs has the new checks (Permits holds no COI / agreement / weapons / stunts / hazards / equipment; business →
 Approvals; Insurance suggestions folded and certificates only; Add → request with the list kept open; Requested clicked twice; a signed location
 agreement reaches Script Desk as Approved). Review it against this list, finish, then test the way she works at 1440, 1280 and phone, and push.
+**Then, same session (her ask, 11:04): heading tags on strips and rows become small symbols.** Today The Grove puts word tags (Flashback,
+Intercut · Phone, Montage, Split Screen, Slow Motion…) on every strip and boneyard row (grove-sdsync.js stripRow / boneRow, `.hdtag`), which adds words.
+Replace them with small visual symbols, one per tag kind; the full words live only in the Scene panel (its Heading tags section stays the home, and
+editing stays there). Design a fresh symbol set that fits her style (no clutter text, no illustrations, legible at strip size, readable on every
+strip color, and on prints if they show there), hover / long-press names it. Not on the canvas and it's a design question, so MOCK the symbol set on
+real strips first and send it to her for one round of feedback before building. Check every place the tags show (Board, boneyard, Day Schedule,
+prints) so none keeps words.
 Also check Script Desk's own Permits section and permits PDF: they still show COIs and agreements under "Permits" — ask her whether Script Desk keeps
 them there (it's the script-side requirements list) or sorts them the same way, before changing Script Desk.
 
