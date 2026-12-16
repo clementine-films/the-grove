@@ -32,7 +32,9 @@
     const seen=new Set();
     for(const r of roots)for(const el of [r,...r.querySelectorAll('*')]){if(seen.has(el))continue;seen.add(el);
       if(el.scrollTop||el.scrollLeft){st.boxes.push({s:sig(el),n:ordinal(el),g:el.tagName,t:el.scrollTop,l:el.scrollLeft})}}
-    const a=document.activeElement;if(a&&a!==document.body){const f={s:sig(a),n:ordinal(a),g:a.tagName};
+    // the Budget's own pops and panels put the cursor back themselves, by name (a position can point at another control
+    // when the panel is drawn for a different line)
+    const a=document.activeElement;if(a&&a!==document.body&&!(a.closest&&a.closest('.bb-drawer,.bb-side'))){const f={s:sig(a),n:ordinal(a),g:a.tagName};
       if(typing(a)){f.v=a.isContentEditable?null:a.value;f.dirty=!!a.__dirty;try{f.ss=a.selectionStart;f.se=a.selectionEnd}catch(e){}}
       const r=a.getBoundingClientRect();f.top=r.top;st.focus=f}
     return st}

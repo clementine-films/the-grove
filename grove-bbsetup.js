@@ -131,7 +131,9 @@
     cc(i,k,v){const b=B().BB();const c=(b.cc||[])[i];if(!c)return;c[k]=k==='pct'?num(v):v;if(ed()){B().saveBB(b);clearTimeout(window._bbT);window._bbT=setTimeout(r2,k==='pct'?300:0)}},
     ccAdd(n){B().mutBB(b=>{b.cc=(b.cc||[]).concat([{name:n||'Charge',pct:null}])},1)},ccDel(i){B().mutBB(b=>{b.cc.splice(i,1)},1)},
     tGrp(n){tGrp=n;r2()},tOpen(c){tOpen.has(c)?tOpen.delete(c):tOpen.add(c);r2()},tAcct(a){tAcct=tAcct===a?null:a;itemAcct=a;r2()},
-    startFrom(v){B().mutBB(b=>{b.setup.type=v;for(const a in b.chart.accts){const o=b.chart.accts[a];if(!o.added&&'show' in o){delete o.show}}},1)},
+    startFrom(v){B().mutBB(b=>{b.setup.type=v;for(const a in b.chart.accts){const o=b.chart.accts[a];if(!o.added&&'show' in o){delete o.show}}},1);
+      // choosing a preset lays in its typical lines wherever an account it turns on is still empty (Arsh, Dec 16)
+      if(B().PRESETS.includes(v)&&B().canEdit()&&!B().locked()){let n=0;B().mutL(L=>{n=B().presetFill(L,v);if(!n)return false},1);if(n)try{toast(`Typical lines added to ${n} empty account${n===1?'':'s'}`)}catch(x){}}},
     acOn(a,on){B().mutBB(b=>{b.chart.accts[a]=Object.assign({},b.chart.accts[a],{show:on,hide:false})},1)},
     acName(a,v){v=String(v||'').trim();if(!v){r2();return}B().mutBB(b=>{b.chart.accts[a]=Object.assign({},b.chart.accts[a],{name:v.slice(0,60)})},1)},
     acAdd(c,v){const C=B().chart();const used=Object.keys(C[c].acc).map(Number);let code=Math.max(...used.concat(+c))+1;if(code%100>=97)code=+c+60;while(used.includes(code))code++;B().mutBB(b=>{b.chart.accts[code]={name:v.trim().slice(0,60),cat:c,added:true,show:true}},1)},

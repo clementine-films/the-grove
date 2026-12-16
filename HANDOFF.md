@@ -2,7 +2,7 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**FIRST: read "## NEXT SESSION — START HERE (Arsh, Dec 16, 02:09)" just below.** **READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
+**FIRST: read "## Dec 16 (02:15–)" just below (her 02:09 list is built; one open question).** **READ ONLY WHAT YOU NEED (saves usage):** read "Working rules" + "What's live" below, then jump to the section for the current step (search the headings with `grep -n "^#" HANDOFF.md`). For Call Sheets / DPR work: read from "## Dec 5 (01:30–02:35) — Step 6 Call Sheets & DPRs" to the end. Don't read the whole file.
 
 ## Dec 15 (21:20–) — Site-wide build (fix-1-site-wide-and-keys), PART 1 LIVE. The rest continues in a fresh session.
 Prompt: "Build the site-wide fixes and the one site-wide keyboard" (P1–P41, recs 1–24, K1–K84, C1–C12). Read the Master Findings doc
@@ -58,7 +58,30 @@ K65–K69 Budget extras (/ jump, [ ], ← → in the account list, ⇧⌘Return 
 on map, stripboard and call sheet (scrolling stays; this is added on top: answer her K70 question when showing it); K72, K85–K105;
 plus everything in part 1's "Still to build" except 1.14 and D1.
 
-## NEXT SESSION — START HERE (Arsh, Dec 16, 02:09): Budget keyboard still broken + presets. Build, then test EXACTLY as she uses it.
+## Dec 16 (02:15–) — Her 02:09 list (items 1–4) BUILT AND LIVE (board-v1797409000). Tested the way she works (rule below).
+- **grove-bbnav.js (new, loaded BEFORE grove-keys.js so it hears keys first):** owns the keys inside the + list, the line panel and Globals | Fringes.
+  + list: opens with the cursor on All (not New item); ↑ ↓ All › items › New item; Space ticks (All shows ticked when everything is); Return adds what's ticked
+  + typed item (nothing ticked: ticks the focused item); a letter on the list jumps to New item; Tab goes round the pop; Esc cancels back to the table; cursor lands
+  on the new line. Same on labor phase lists. Line panel: ↑ ↓ every control and on to the next header (not the tag color buttons, now tabindex -1); → / Return
+  opens a header, ← closes it (← on a tag/select closes its section); Space/Return tick a tag; Space/Return on a select opens it; [ ] from ANY control incl.
+  text boxes and selects, keeping the same control (GroveBB.popWant_); Tab every control in order then wraps; Esc back to that line's cell. Globals: ↑ ↓ one stop
+  per row (field, else code) plus group headers and search; → / Return open, ← close (← on a code closes its group); tabs: ← → switch Globals/Fringes; Tab
+  every control and wraps; Esc back to the cell she came from. ⋯ and the Globals | Fringes button put the cursor inside. Orange ring always shows in these panels.
+- **Root causes fixed:** ticking a tag closed the line panel (tag() now reopens it); grove-keep restored focus by position and put the cursor on the wrong
+  control in the next line's panel (it now skips .bb-pop/.bb-side; the Budget restores those by name); tag boxes and color buttons had no names; Globals
+  headers/tabs/codes had no data-k; rows inside closed groups looked visible (checkVisibility); item-account All never showed ticked; grouped items (Caterer,
+  Production Vehicles…) showed as blank rows in the + list (name is in "group"); a new production opened Budget & Books on the last production's tab.
+- **Presets (item 4):** Start budgeting with Short / Student Short / Indie Feature lays in her template's built-in items (ITEMS sets × account items, plus the
+  school's own lines) into every NON-labor account the preset turns on that is still empty; People counts, Allows and schedule globals go first and win.
+  Unpriced except where the template names a rate (3620 Mileage @ MILE, so a new Short shows Estimate $0.80). Setup › Accounts › Start from a preset fills
+  newly turned-on empty accounts only (toast says how many); choosing again adds nothing. Skip and Custom stay blank. Card renamed "Indie Feature".
+  OPEN QUESTION for her: people accounts (DP, 1st AD…) get nothing when there are no People — should the preset also lay in one unpriced placeholder per
+  typical position? Not built; ask.
+- **Tests (design/harness):** bud2.mjs 188/188 at 1440x900 AND 1280x800 (mouse first, then keys; 2506 emptied by ⋯ › More › Delete; labor 1203; panel on 3512;
+  every section, every tag, Tab order checked against the real control list; twice + leave/return + refresh). pre.mjs 31/31 (BLANK=1, three new productions set up
+  by clicking the cards). pre2.mjs 3/3 (sample: People win). phone.mjs 6/6 (W=390 HH=844, taps). Regression: see the run notes in the commit.
+
+## (DONE Dec 16 02:15, see above) was: NEXT SESSION — START HERE (Arsh, Dec 16, 02:09): Budget keyboard still broken + presets. Build, then test EXACTLY as she uses it.
 Her screenshots: design/feedback-dec16/ (add-pop-purchases.png, globals-panel.png, line-panel-tags.png). The Dec 16 01:21 fixes below passed bud.mjs but
 FAIL for her: the test drove the keys from states she never reaches (a labor account's Who? list, a line with distinct names). Test the way she works:
 click into things with the mouse, then use keys; non-labor accounts (e.g. 2506 Purchases); every section of the panels; on her real-size screen.
