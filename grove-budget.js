@@ -346,7 +346,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     return `<nav class="bb-tabs">${T.map(t=>`<button class="${tab===t||(t==='Budget'&&tab==='Incoming')?'on':''}" onclick="GroveBB.tab('${t}')">${t}</button>`).join('')}${keysHTML()}</nav>`}
   // keyboard shortcuts, shown on hover (or focus) from the tab row
   const KEYS=[['Moving',[['↑ ↓','Select a row'],['return','Open it'],['esc','Back up a level'],['tab · ⇧ tab','Next or previous field'],['⌘ ↓','Open a line’s items'],['⌘ ↑','Back to the account']]],
-    ['Lines',[['⌘ return','New line'],['⌘ D','Duplicate'],['⌘ delete','Remove'],['⌥ ↑ · ⌥ ↓','Move a line'],['⌘ I','Line details'],['⌘ C · ⌘ V','Copy and paste a line, or an account’s lines']]],
+    ['Lines',[['⌘ return','New line'],['⌘ D','Fill down from the line above'],['⇧ ⌘ D','Duplicate'],['⌘ delete','Remove'],['⌥ ↑ · ⌥ ↓','Move a line'],['⌘ I','Line details'],['⌘ C · ⌘ V','Copy and paste a line, or an account’s lines']]],
     ['Amounts',[['Type a name','Pick a global in Amount, X or Rate']]]];
   function keysHTML(){return `<span class="bb-keys" tabindex="0" role="button" aria-label="Keyboard shortcuts">⌘ Keys<span class="bb-keyp" role="tooltip">${KEYS.map(([g,L])=>`<b class="g">${g}</b>${L.map(([k,d])=>`<span class="r"><kbd>${k}</kbd><span>${d}</span></span>`).join('')}`).join('')}</span></span>`}
 
@@ -732,7 +732,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(!key)return;const [id,f]=key.split('.');
     if(!canEdit()||locked())return;const rows=LN().A[curA]||[];const i=rows.findIndex(r=>r.id===id);if(i<0)return;const r=rows[i];
     if(cmd&&k==='Enter'){ev.preventDefault();ev.stopPropagation();t.blur();const nw=nid();const pr=r.k==='person'?r.id:r.pr||'';mutL(L=>{const R=L.A[curA];let j=R.findIndex(x=>x.id===id);if(R[j].k==='group'){}R.splice(j+1,0,Object.assign({id:nw,k:'line',d:'',a:'',u:'',x:1,r:''},pr?{pr}:{}))},1);focusCell(nw,'d');return}
-    if(cmd&&k.toLowerCase()==='d'){ev.preventDefault();t.blur();const nw=copyRows(rowSrc(rows,id),curA,id);if(nw)focusCell(nw,f);return}
+    if((ev.metaKey||ev.ctrlKey)&&ev.shiftKey&&!ev.altKey&&k.toLowerCase()==='d'){ev.preventDefault();t.blur();const nw=copyRows(rowSrc(rows,id),curA,id);if(nw)focusCell(nw,f);return}
     if(cmd&&(k==='Backspace'||k==='Delete')){ev.preventDefault();const nx=rows[i+1]||rows[i-1];t.blur();api.del(id);if(nx)focusCell(nx.id,f);return}
     if(opt&&(k==='ArrowUp'||k==='ArrowDown')&&r.k==='line'){ev.preventDefault();ev.stopPropagation();const j=i+(k==='ArrowUp'?-1:1);const n=rows[j];if(!n||n.k!=='line'||(n.pr||'')!==(r.pr||''))return;t.blur();mutL(L=>{const R=L.A[curA];const x=R[i];R[i]=R[j];R[j]=x},1);focusCell(id,f)}},true);
   // ---------- globals picker: start typing a name or code in Amount, X or Rate

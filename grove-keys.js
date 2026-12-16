@@ -12,7 +12,7 @@
   const isTyping=el=>!!el&&(el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable||(el.tagName==='INPUT'&&!['checkbox','radio','button','submit','range','color','file','reset'].includes(el.type)));
   const vis=el=>!!el&&!el.closest('[hidden]')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
   const REG={},PRINT={};
-  function add(tool,list){REG[tool]=(REG[tool]||[]).concat(list)}
+  function add(tool,list,first){REG[tool]=first?list.concat(REG[tool]||[]):(REG[tool]||[]).concat(list)}
   function print(tool,fn){PRINT[tool]=fn}
 
   // ---------- the site-wide keys, as ? lists them
@@ -20,7 +20,8 @@
     ['?','This list'],['/','Search this page'],['G then H','The Hub'],['G then P','Producer Hat'],['G then B','Back to the tool you were just in'],['⇧C','Open or close comments']];
   const ROWS=[['↑ ↓','Move between rows'],['Return on a row','Open its panel'],['Return in a field','Save and move down to the next row'],['⇧Return','Save and move up one row'],['Tab · ⇧Tab','Save and move across; wraps to the next row'],
     ['⌥Return','A new line inside a notes cell'],['Delete','Remove the focused row (Undo brings it back)'],['Space','Tick or untick the focused box'],['[ · ]','Previous or next item while its panel stays open'],
-    ['← →','Previous or next day'],['⌘\'','Copy the value from the cell above'],['⌘D','Fill down from the cell above'],['= at the start','Math in a number cell (=350*3)'],['⌃;','Today’s date in a date cell']];
+    ['← →','Previous or next day'],['⌘\'','Copy the value from the cell above'],['⌘D','Fill down from the cell above'],['= at the start','Math in a number cell (=350*3)'],['⌃;','Today’s date in a date cell'],
+    ['← → ↑ ↓ in a table','Move between cells (← → at the start or end of the text)'],['⌘Return in a table','Add a line'],['⌘Delete in a table','Remove the line (Undo brings it back)'],['⇧⌘D','Duplicate the line'],['⌥↑ ⌥↓','Move the line up or down'],['⌘V','Paste cells or lines from a spreadsheet'],['⌘I','Open the line’s panel']];
   // G then a letter: the tabs of each tool (first letter where it's free; H, P and B are kept for the Hub, Producer Hat and Back)
   const TABS={sched:{S:['Schedule','Board'],C:['Schedule','Calendar'],D:['Schedule','Day Schedule'],O:['Schedule','DOOD'],M:['Schedule','Schedule Summary'],U:['Schedule','Suggestions'],N:['Scene Data'],Y:null},
     seq:{S:['Shot List'],O:['Day Shooting Order'],L:['Lighting Plan'],Q:['Equipment'],T:['Timing'],K:['Checks'],R:['Revisions']},
@@ -149,7 +150,7 @@
       if(ev.ctrlKey&&k===';'&&(a.type==='date'||/date/i.test(a.getAttribute('aria-label')||a.placeholder||''))){ev.preventDefault();a.value=a.type==='date'?todayISO():new Date().toLocaleDateString('en-US');commit(a);return}
       const td=cellOf(a);
       // ⌘' and ⌘D copy the cell above
-      if(cmd&&(k==="'"||k.toLowerCase()==='d')&&!ev.shiftKey&&td){const row=td.parentElement;const up=row.previousElementSibling;const f=up&&inCol(up,colIndex(a));if(f&&f.tagName===a.tagName){ev.preventDefault();a.value=f.value;a.dispatchEvent(new Event('input',{bubbles:true}));commit(a)}return}
+      if(cmd&&(k==="'"||k.toLowerCase()==='d')&&!ev.shiftKey&&td&&!ev.defaultPrevented){const row=td.parentElement;const up=row.previousElementSibling;const f=up&&inCol(up,colIndex(a));if(f&&f.tagName===a.tagName){ev.preventDefault();a.value=f.value;a.dispatchEvent(new Event('input',{bubbles:true}));commit(a)}return}
       if(k==='Enter'&&!cmd&&!ownsEnter(a)&&td){
         if(a.tagName==='TEXTAREA'&&ev.altKey){return}
         if(a.tagName==='TEXTAREA'&&!td)return;
@@ -160,6 +161,8 @@
       if(k==='Tab'&&td){const row=td.parentElement;if(startRow!==row){startRow=row;startCol=colIndex(a)}
         // at the end of a row Tab wraps to the first column of the next row
         const F=fields(row);const i=F.indexOf(a);if(!ev.shiftKey&&i===F.length-1){let r=row.nextElementSibling;while(r&&!fields(r).length)r=r.nextElementSibling;if(r){ev.preventDefault();commit(a);const f=fields(r)[0];startRow=r;startCol=colIndex(f);setTimeout(()=>{(document.contains(f)?f:refind(f)||f).focus()},0)}}
+        // ⇧Tab at the start of a row wraps to the last field of the row above (K43)
+        else if(ev.shiftKey&&i===0){let r=row.previousElementSibling;while(r&&!fields(r).length)r=r.previousElementSibling;if(r){ev.preventDefault();commit(a);const L=fields(r);const f=L[L.length-1];startRow=r;startCol=colIndex(f);setTimeout(()=>{const g=document.contains(f)?f:refind(f)||f;g.focus();if(g.select)try{g.select()}catch(x){}},0)}}
         return}
       return}
     // not typing: letters, G sequences, rows
@@ -182,9 +185,11 @@
   // the header's Undo and Redo follow the tool you're in
   // a delete happens at once, with an Undo bar (and ⌘Z): no confirm boxes
   let barAt=0;
-  function delBar(){const h=H();if(!h||!h.lastStep)return;const s=h.lastStep(scope());if(!s||!s.del||s.at===barAt)return;barAt=s.at;
+  function delBar(){const h=H();if(!h||!h.lastStep)return;const s=h.lastStep(scope());if(!s||!s.del||s.at===barAt)return;barAt=s.at;undoBar(s.del===1?'Deleted':s.del+' deleted')}
+  // the same bar for a line removed from inside a record (a table line: K46)
+  function undoBar(txt){ensureCss();try{const h=H();const s=h&&h.lastStep&&h.lastStep(scope());if(s)barAt=s.at}catch(x){}
     let b=$('gkUndo');if(!b){b=document.createElement('div');b.id='gkUndo';b.className='gk-undo';b.setAttribute('role','status');document.body.appendChild(b)}
-    b.innerHTML=`<span>${s.del===1?'Deleted':s.del+' deleted'}</span><button type="button" onclick="GroveKeys.undo();this.parentNode.remove()">Undo</button><button type="button" class="x" aria-label="Close" onclick="this.parentNode.remove()">✕</button>`;
+    b.innerHTML=`<span>${e(txt)}</span><button type="button" onclick="GroveKeys.undo();this.parentNode.remove()">Undo</button><button type="button" class="x" aria-label="Close" onclick="this.parentNode.remove()">✕</button>`;
     clearTimeout(b._t);b._t=setTimeout(()=>{if(b.parentNode)b.remove()},8000)}
   function watch(){const h=H();if(h&&!h.__gk){h.__gk=1;h.undoScope=()=>scope();h.on(ids=>{if(ids.includes('$undo')){buttons();ensureCss();delBar()}})}buttons()}
   setInterval(watch,700);
@@ -201,5 +206,7 @@
     setTimeout(()=>{(i||o.querySelector('.gk-ok')).focus();if(i)i.select()},0)})}
   window.GroveAsk={text:(title,v,ph)=>askBox(title,{v,ph}),yes:(title,text,ok)=>askBox(title,{yes:1,text,ok})};
   window.undo=()=>undoGo(-1);window.redo=()=>undoGo(1);
-  window.GroveKeys={add,print,esc,help,undo:()=>undoGo(-1),redo:()=>undoGo(1),buttons,math,closeTop};
+  window.GroveKeys={add,print,esc,help,undo:()=>undoGo(-1),redo:()=>undoGo(1),buttons,math,closeTop,
+    // shared with grove-grid.js (the data-entry tables)
+    _g:{undoBar,fields,inCol,colIndex,commit,refind,vert,cellOf,isTyping,vis,ownsEnter,toast:toast2,setStart:(r,c)=>{startRow=r;startCol=c}}};
 })();

@@ -47,12 +47,12 @@
       if(o.edit){const left=parts(sec,C);
         left.forEach(p=>{if(mine[p.key]!=null)return;if(p.kind==='col'&&left.filter(q=>q.kind==='col'&&q.table===p.table).length<2)return;
           if(p.kind==='cell'&&left.filter(q=>q.kind==='cell'&&q.grid===p.grid).length<2)return;
-          const b=document.createElement('button');b.className='gx';b.type='button';b.tabIndex=-1;b.setAttribute('aria-label','Remove '+p.label);b.dataset.gx=o.tool;b.dataset.s=id;b.dataset.key=p.key;b.dataset.label=p.label;p.host.classList.add('gx-h');p.host.appendChild(b)})}});
+          const b=document.createElement('button');b.className='gx';b.type='button';b.tabIndex=0;b.setAttribute('aria-label','Remove '+p.label);b.dataset.gx=o.tool;b.dataset.s=id;b.dataset.key=p.key;b.dataset.label=p.label;p.host.classList.add('gx-h');p.host.appendChild(b)})}});
     return {html:T.innerHTML,typed}}
   // the same, on pages that are already built (the call sheet's layout preview)
   function tools(root,o){const C=CFG[o.tool];const cut=o.cut||{};root.querySelectorAll(C.sec).forEach(sec=>{const id=C.id(sec);const mine=cut[id]||{};const P=parts(sec,C);
       P.forEach(p=>{if(mine[p.key]!=null||p.host.querySelector('.gx'))return;if(p.kind==='col'&&p.only)return;
-        const b=document.createElement('button');b.className='gx';b.type='button';b.tabIndex=-1;b.setAttribute('aria-label','Remove '+p.label);b.dataset.gx=o.tool;b.dataset.s=id;b.dataset.key=p.key;b.dataset.label=p.label;p.host.classList.add('gx-h');p.host.appendChild(b)})})}
+        const b=document.createElement('button');b.className='gx';b.type='button';b.tabIndex=0;b.setAttribute('aria-label','Remove '+p.label);b.dataset.gx=o.tool;b.dataset.s=id;b.dataset.key=p.key;b.dataset.label=p.label;p.host.classList.add('gx-h');p.host.appendChild(b)})})}
   // the list to bring things back from: [[sec, key, label]]
   const list=cut=>{const out=[];Object.keys(cut||{}).forEach(s=>Object.keys(cut[s]||{}).forEach(k=>out.push([s,k,String(cut[s][k]||k.replace(/^.:/,'').split('|').pop())])));return out};
   const css=`.gx-h{position:relative}table tr th.gx-h,table tr td.gx-h{position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important}

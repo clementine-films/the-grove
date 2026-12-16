@@ -292,7 +292,11 @@
     const proj=ll=>{const p=map.latLngToContainerPoint([ll.la,ll.lo]);return {x:p.x,y:p.y}};
     const veil=`<path d="M0 0H${W}V${Hh}H0Z M${b.x} ${b.y}V${b.y+b.h}H${b.x+b.w}V${b.y}Z" fill="rgba(255,255,255,.55)" fill-rule="evenodd" pointer-events="none"/><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4" pointer-events="none"/>`;
     svgEl.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svgEl.setAttribute('width',W);svgEl.setAttribute('height',Hh);
+    // a pin, place or note that has the keyboard keeps it through the redraw (K39)
+    const ae=document.activeElement;const fk=ae&&svgEl.contains(ae)?pinKey(ae):null;
     svgEl.innerHTML=veil+overlay(M,proj,b,{ed:ed(),sel,a:lineA});
+    svgEl.querySelectorAll('g[data-pin],g[data-pl],g[data-note]').forEach(g=>{g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',(g.dataset.note?'Note':g.dataset.pl?'Place':'Pin')+' · Return selects, arrows nudge')});
+    if(fk){const g=[...svgEl.querySelectorAll('g[data-pin],g[data-pl],g[data-note]')].find(x=>pinKey(x)===fk);if(g)g.focus({preventScroll:true})}
     const at=host.querySelector('.tm-attr');if(at)at.innerHTML=TILES[M.R.base==='sat'?'sat':'street'].attr+' · Search © OpenStreetMap';
     host.classList.toggle('tool',!!tool)}
   function setBase(R){const base=R.base==='sat'?'sat':'street';if(tl&&tl._base===base)return;if(tl)map.removeLayer(tl);const T=TILES[base];
@@ -304,6 +308,14 @@
     else if(!R.view&&!mount.placed&&M.pins.some(p=>p.ll)){showView(fitAll(M))}
     mount.placed=M.pins.some(p=>p.ll)||(dayChanged?false:mount.placed);draw();side();toolbar()}
 
+  // keys on the map (K39, K71): Tab to a pin, Return selects it, arrows nudge it (⇧ ten times as far)
+  const pinKey=g=>g.dataset.pin?g.dataset.pin:g.dataset.pl?'pl:'+g.dataset.pl:g.dataset.note?'nt:'+g.dataset.note:null;
+  function pinLL(k){const M=model(day);if(k.startsWith('nt:')){const n=M.notes.find(x=>x.id===k.slice(3));return n&&n.ll}const it=M.pins.find(p=>p.key===k)||M.places.find(p=>p.key===k);return it&&it.ll}
+  function keyPin(ev){const a=document.activeElement;if(!svgEl||!a||!svgEl.contains(a))return false;const g=a.closest('g[data-pin],g[data-pl],g[data-note]');if(!g)return false;
+    if(ev.key==='Enter'&&!ev.metaKey&&!ev.ctrlKey){ev.stopPropagation();tap(g,ev);return true}
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(!d||ev.metaKey||ev.ctrlKey||ev.altKey)return false;
+    ev.stopPropagation();if(!ed()||!map)return true;const k=pinKey(g);const ll=pinLL(k);if(!ll)return true;const st=ev.shiftKey?20:2;
+    const q=map.latLngToContainerPoint([ll.la,ll.lo]);const n=map.containerPointToLatLng([q.x+d[0]*st,q.y+d[1]*st]);moveTo(k,{la:n.lat,lo:n.lng});return true}
   // taps
   function tap(g,ev){const M=model(day);
     if(tool==='line'&&(g.dataset.pin||g.dataset.pl)){const k=g.dataset.pin||'pl:'+g.dataset.pl;if(!lineA){lineA=k;draw();toolbar();return}
@@ -420,7 +432,7 @@
 
   // on a phone the map gets the whole width (the side list folds away while the map is open)
   {const _r=render;render=function(){_r();const w=document.querySelector('.wrap');if(w)w.classList.toggle('tm-on',typeof PROD!=='undefined'&&!!PROD&&window.GroveBoard&&GroveBoard.tool()==='call'&&page==='Travel')}}
-  window.GroveTMap={
+  window.GroveTMap={keyPin,
     tab:()=>tab,setTab,pageHTML(d){addCss();return pageHTML(d)},mount,model,printHTML,prefetch,sizeFor,docHTML,SIZES,
     base(b){mut(R=>{R.base=b});const R=rec(day);setBase(R);toolbar()},
     tool(t){tool=tool===t?null:t;lineA=null;closePop();toolbar();draw()},

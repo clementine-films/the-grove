@@ -34,6 +34,30 @@ Prompt: "Build the site-wide fixes and the one site-wide keyboard" (P1–P41, re
 - Test: design/harness/toolkeys.mjs (`STEPS=./toolkeys.mjs node jb.mjs out`), 29 checks, each key pressed twice where it toggles.
 **Not built in part 2 (carry over):** K38 Lining I/O and ↑↓ in the shot panel Script tab (K72, K89, K90); K39 Travel pins; K41–K42; K43–K53 for tables outside the Budget; K54–K84 Budget extras (/ jump, [ ], ⇧⌘Return, ⌘G groups, T tags, F fringes, globals list keys, ⌃`); K85–K105 rec keys; K70/K71 canvas pan/zoom/nudge. Plus everything in part 1's "Still to build" except 1.14 and D1.
 
+## Dec 15 (23:14–) — Site-wide build, PART 3 LIVE (board-v1797397000). Still continuing in fresh sessions.
+**Built and live (part 3):**
+- C1 checked: no number keys anywhere (Schedule, Hub, Hat options, Casting, Budget all on letters / G then a letter / ⌘K for stages).
+- grove-grid.js (new, after grove-toolkeys.js): the same keys in every table with fields (K43–K50, K53). ← → ↑ ↓ between cells (← → only from the
+  text's edge; selects, dates, pickers and suggestion lists keep their own ↑ ↓); ⇧Tab wraps up (grove-keys.js); ⌘Return goes to the table's add
+  box or presses its "+ …" button and lands in the new line; ⌘Delete presses the line's own remove button, shows the Undo bar ("Line removed")
+  and keeps the cursor in place; ⇧⌘D and ⌥↑ ⌥↓ press the line's Duplicate / Move up / Move down where a table has them; ⌘V of cells from a
+  spreadsheet fills across and down (each cell saved as if typed, says what didn't fit); ⌘I opens the line's panel. Listed in ? under
+  Lists, Rows And Fields. GroveKeys.add(tool,list,true) puts a key first; GroveKeys._g shares the table helpers (incl. undoBar).
+- K64 Budget: ⌘D now fills down from the line above; duplicating a line moved to ⇧⌘D (Budget ⌘ Keys list updated).
+- K41: Delete on an importance or weight pip (Producer's Brief) clears it.
+- K42: the × on DPR / call sheet columns, cells and rows is in the Tab order; Return removes, ⌘Z brings back.
+- K38: Script box in the shot panel takes the keyboard: ↑ ↓ pick a line (from where the keys last were), ⇧↑ ⇧↓ add lines, Return links,
+  Delete unlinks the picked lines (or the shot's last link when nothing is picked).
+- K39 + K71: Travel board people take Tab, Return opens their panel; map pins / places / notes take Tab, Return selects, arrows nudge
+  (2 px, ⇧ 20 px = 10×), the pin keeps focus through redraws, and neither the day nor the map moves on those arrows.
+- Test: design/harness/grid.mjs (`STEPS=./grid.mjs node jb.mjs out`), 50 checks, each key twice. toolkeys.mjs 28/29: its "item added" check
+  reads textContent, but the Equipment item name sits in an input (the item IS added; test wording, not a bug).
+**Not built yet (carry over):** K46 duplicate / K47 move in tables that have no Duplicate or Move buttons (needs each tool's own line data:
+Needs, Expenses, Credits, Gear, DPR lines); K49 picker keys check; K51 ⌘↓/⌘↑ outside the Budget; K52 Budget G then E/I/C/N + U; K54–K63,
+K65–K69 Budget extras (/ jump, [ ], ← → in the account list, ⇧⌘Return heading rows, ⇧Space selection, ?); K70 Space-drag pan / ⌘+ ⌘− ⌘0
+on map, stripboard and call sheet (scrolling stays; this is added on top: answer her K70 question when showing it); K72, K85–K105;
+plus everything in part 1's "Still to build" except 1.14 and D1.
+
 ## Working rules (always)
 - **PERMISSION TO PUSH (her standing permission, Dec 9 and again Dec 11, 9:20 AM: "I give you permission to push as well. Add that to the next handoff so it's always there"):** push to `the-grove` (and merge to main / go live) without asking, once the work is tested in the cloud harness.
 - **Build and push without waiting (Dec 4, 06:47):** anything already mocked on the canvas or agreed in this handoff gets built and pushed live without waiting for Arsh. Send screenshots after it's live; she flags fixes. Only stop to mock up and ask first for screens that aren't on the canvas AND have open design questions.

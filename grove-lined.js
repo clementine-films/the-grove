@@ -114,7 +114,7 @@
     return `<div class="sec lnsec"><div class="lnhd"><h3>Script</h3>
       <button type="button" class="btn sm ${pk?'or':'idle'}" onclick="lnLink()">Link selected lines</button></div>
       ${pk?`<div class="lnpk">${(pk.ac||pk.bc<(L[pk.b]||{t:''}).t.length)?`“${esc(firstTxt(Object.assign({t:L.slice(pk.a,pk.b+1).map(l=>l.t)},pk)))}${pk.b>pk.a?' … '+esc(lastTxt(Object.assign({t:L.slice(pk.a,pk.b+1).map(l=>l.t)},pk))):''}” · `:''}${rangeTxt(pk)} selected<button type="button" onclick="lnClear()">Clear</button></div>`:''}
-      <div class="lnbox" id="lnbox" onmousedown="lnDown(event)" onmouseup="lnUp(event)">${linedHTML(x.sc,{cur:x.id,inter:true})}</div>
+      <div class="lnbox" id="lnbox" tabindex="0" role="listbox" aria-label="Script lines · ↑ ↓ pick a line, ⇧ to add lines, Return links, Delete unlinks" onmousedown="lnDown(event)" onmouseup="lnUp(event)">${linedHTML(x.sc,{cur:x.id,inter:true})}</div>
       ${mine.length?`<div class="lnlist">${mine.map((r,i)=>`<div class="lnli"><b>${rangeTxt(r)}</b><span>${esc(firstTxt(r))}${r.t.length>1?' … '+esc(lastTxt(r)):''}</span><button type="button" onclick="lnUnlink('${x.id}',${i})">Unlink</button></div>`).join('')}</div>`:''}</div>`}
   window.lnPanelHTML=panelHTML;
 
@@ -148,6 +148,27 @@
     x.ln=merge((x.ln||[]).concat([{a:pick.a,ac:pick.ac,b:pick.b,bc:pick.bc}]),L);
     SEQ.lnh=SEQ.lnh||{};SEQ.lnh[x.sc]=hash((SCRIPTS[x.sc]||{}).text);pick=null;render()};
   window.lnUnlink=(id,i)=>{const x=SEQ.shots[id];if(!x||!x.ln)return;x.ln.splice(i,1);render()};
+  // keys in the Script box (K38): ↑ ↓ pick the line above or below, ⇧↑ ⇧↓ add lines, Return links them, Delete unlinks
+  // the links on the picked lines (or the shot's last link when nothing is picked). Undo takes back a link or an unlink.
+  let kAt=null;
+  function lnKey(ev,typing){if(typing||ev.metaKey||ev.ctrlKey||ev.altKey)return false;const box=document.getElementById('lnbox');const a=document.activeElement;
+    if(!box||!a||!(a===box||box.contains(a)))return false;const x=SEQ&&SEQ.shots[seqSel];if(!x)return false;const L=lines(x.sc);if(!L.length)return false;const len=i=>(L[i]||{t:''}).t.length;
+    const pk=pick&&pick.id===x.id&&String(pick.sc)===String(x.sc)?pick:null;const k=ev.key;
+    const refocus=()=>setTimeout(()=>{const b=document.getElementById('lnbox');if(b){b.focus({preventScroll:true});const r=b.querySelector(`[data-ln="${pick?(pick.end??pick.b):0}"]`);if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'})}},0);
+    if(k==='ArrowDown'||k==='ArrowUp'){const dir=k==='ArrowDown'?1:-1;
+      // nothing picked: start next to where the keys last were in this shot (after a link, the line below it)
+      if(!pk){const c=kAt&&kAt.id===x.id?kAt.i+dir:(dir>0?0:L.length-1);const i=Math.max(0,Math.min(L.length-1,c));kAt={id:x.id,i};pick={id:x.id,sc:x.sc,a:i,ac:0,b:i,bc:len(i),end:i};render();refocus();return true}
+      const end=pk.end??(dir>0?pk.b:pk.a);const n=Math.max(0,Math.min(L.length-1,end+dir));
+      if(ev.shiftKey){const anc=pk.anc??(end===pk.b?pk.a:pk.b);const a0=Math.min(anc,n),b0=Math.max(anc,n);pick={id:x.id,sc:x.sc,a:a0,ac:0,b:b0,bc:len(b0),end:n,anc}}
+      else pick={id:x.id,sc:x.sc,a:n,ac:0,b:n,bc:len(n),end:n};
+      kAt={id:x.id,i:n};render();refocus();return true}
+    if(k==='Enter'&&!ev.shiftKey){if(!pk)return true;kAt={id:x.id,i:pk.b};window.lnLink();refocus();return true}
+    if(k==='Delete'||k==='Backspace'){const ln=x.ln||[];if(!ln.length)return true;
+      if(pk){const keep=ln.filter(r=>r.b<pk.a||r.a>pk.b);if(keep.length===ln.length)return true;x.ln=keep;pick=null;render()}
+      else{ln.pop();render()}refocus();return true}
+    return false}
+  if(window.GroveKeys)GroveKeys.add('seq',[['↑ ↓ in Script','Pick the line above or below (⇧ adds lines)',lnKey],['Return in Script','Link the picked lines to the shot',null],['Delete in Script','Unlink the picked lines',null]]);
+  else document.addEventListener('DOMContentLoaded',()=>{if(window.GroveKeys)GroveKeys.add('seq',[['↑ ↓ in Script','Pick the line above or below (⇧ adds lines)',lnKey],['Return in Script','Link the picked lines to the shot',null],['Delete in Script','Unlink the picked lines',null]])});
   window.GroveLined={lines,weights,covers,sync,hash,merge};
 
   const css=`
