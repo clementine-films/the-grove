@@ -18,7 +18,11 @@
     if(C.grid)sec.querySelectorAll(C.grid).forEach(g=>{const seen={};const sig=g.classList.contains('dq-sig');[...g.children].forEach((cell,i)=>{const b=cell.querySelector(':scope>'+C.lab);const l=txt(b);if(!l)return;
       if(sig&&!/signature/i.test(l))return;                                    // a signature's Date goes with its signature
       seen[l]=(seen[l]||0)+1;const key='c:'+l+(seen[l]>1?'#'+seen[l]:'');out.push({key,label:l,kind:'cell',host:b,els:sig&&g.children[i+1]?[cell,g.children[i+1]]:[cell],grid:g,sig})})});
-    sec.querySelectorAll(C.table).forEach(t=>{const ths=[...t.querySelectorAll(':scope>thead>tr>th')];const named=ths.map(txt);const tk=named.find(Boolean)||'';const nNamed=named.filter(Boolean).length;
+    // two tables in one section with the same first heading are told apart by their order (the first keeps the plain key, so
+    // what was removed before stays removed); a list split over two columns (crew, elements) is one table
+    const seenT={};
+    sec.querySelectorAll(C.table).forEach(t=>{const ths=[...t.querySelectorAll(':scope>thead>tr>th')];const named=ths.map(txt);const tk0=named.find(Boolean)||'';const nNamed=named.filter(Boolean).length;
+      const split=t.classList.contains('cx-crew')||t.classList.contains('cx-el');const ord=split?0:(seenT[tk0]=(seenT[tk0]||0)+1)-1;const tk=ord?tk0+'#'+(ord+1):tk0;
       ths.forEach((th,i)=>{const l=named[i];if(!l)return;out.push({key:'h:'+tk+'|'+l,label:l,kind:'col',host:th,table:t,idx:i,only:nNamed<2})});
       if(C.rowlab)t.querySelectorAll(':scope>tbody>tr').forEach(tr=>{const td=tr.querySelector(':scope>'+C.rowlab+':first-child');const l=txt(td);if(!l)return;out.push({key:'r:'+tk+'|'+l,label:l,kind:'row',host:td,els:[tr],table:t})})});
     return out}

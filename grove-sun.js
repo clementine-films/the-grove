@@ -212,6 +212,8 @@
       if(sb){done();const B=BOARD[sb.d],b=B[sb.i];if(fixed(b))return;const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b),n=ks[ks.indexOf(+sb.d)+dir];if(n==null)return;
         B.splice(sb.i,1);const T=BOARD[n];let w=T.findIndex(r=>r.t==='WRAP');if(w<0)w=T.findIndex(r=>r.t==='END');if(w<0)w=T.length;T.splice(w,0,b);selB={d:n,i:w};render();see({k:'ban',d:n,i:w})}
       return}
+    // Return on a focused button presses it (Delete this day, Pick scenes…); only Return elsewhere jumps into the panel's first field
+    if(k==='Enter'&&document.activeElement&&/^(BUTTON|A|SUMMARY)$/.test(document.activeElement.tagName))return;
     if(k==='Enter'&&!many&&(cur||sb||sd!=null)){const f=document.querySelector('#pp .pbody input:not([type=checkbox]), #pp .pbody textarea')||document.querySelector('#pp input:not([type=checkbox]):not([type=date]), #pp textarea');if(f){done();f.focus();if(f.select)f.select()}return}
     if(k==='Backspace'||k==='Delete'){
       if(cur&&!many&&dayOf(BOARD,cur)){done();moveToBone(cur);toast('Unscheduled. ⌘Z undoes it.');return}

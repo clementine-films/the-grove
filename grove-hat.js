@@ -177,7 +177,7 @@
     if(x.lk){const k=String(x.lk).toLowerCase();LS.filter(l=>l.d.toLowerCase().startsWith(k)).forEach(l=>add(l,'loc'))}
     if(!x.ck&&!x.pid&&!x.lk){const w=words(x.n);if(w.length>=4){const hit=LS.filter(l=>!seen.has(l.key)&&!no.has(l.key)&&l.d&&(words(l.d)===w||words(l.d).includes(w)||(words(l.d).length>=5&&w.includes(words(l.d))&&!/^(shoot|prep|wrap|gas|allowance)$/i.test(l.d))));
       const exact=hit.filter(l=>words(l.d)===w);
-      if(exact.length===1)add(exact[0],'name');else if(hit.length===1)add(hit[0],'name');else if(hit.length>1){const pk=(x.lnPick||{})[w];const ch=pk&&hit.find(l=>l.key===pk);if(ch)add(ch,'pick');else{const k='?'+w;if(!no.has(k))out.push({key:k,how:'uns',cand:hit})}}}}
+      if(exact.length===1)add(exact[0],'name');else if(hit.length===1)add(hit[0],'name');else if(hit.length>1){const P0=x.lnPick||{};const pk=P0[w]||Object.values(P0).find(v=>hit.some(l=>l.key===v));const ch=pk&&hit.find(l=>l.key===pk);if(ch)add(ch,'pick');else{const k='?'+w;if(!no.has(k))out.push({key:k,how:'uns',cand:hit})}}}}
     return out}
   // who holds each line: the most specific element whose home department matches the line's account department
   let HOLD=null,HOLDat=0;

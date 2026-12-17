@@ -50,7 +50,7 @@
   const dayTxt=ds=>ds.length?(ds.length>1?'Days ':'Day ')+ds.join(', '):'';
   function newShot(L,key,suId,o){const sp=o.s||{};const id='p'+hash(key+'~'+suId+'~'+(sp.id||o.k));
     if(SEQ.shots[id])return SEQ.shots[id];
-    const x=SEQ.shots[id]={id,sc:String(o.sc),sh:o.sh||seqNextShot(o.sc),type:SIZE[sp.sz]?[SIZE[sp.sz]]:[],lens:'',rig:'',mv:MOVE[sp.mv]?[MOVE[sp.mv]]:[],light:L,act:sp.d||'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''};return x}
+    const x=SEQ.shots[id]={id,spx:sp.id||undefined,sc:String(o.sc),sh:o.sh||seqNextShot(o.sc),type:SIZE[sp.sz]?[SIZE[sp.sz]]:[],lens:'',rig:'',mv:MOVE[sp.mv]?[MOVE[sp.mv]]:[],light:L,act:sp.d||'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''};return x}
 
   function libAdd(rows,su){const lb=SEQ.lib||(SEQ.lib=lpLibDefault());lb.fix=lb.fix||{};
     for(const l of su.lt||[])if(l.n&&!(l.n in lb.fix))lb.fix[l.n]=+l.w||0;
@@ -76,9 +76,16 @@
     if(hasLt(su)&&tHash(su)!==sp.rf){const hand=sp.gf==null?handRows(k):gHash(k)!==sp.gf;
       if(hand||seqd.length)wait.push({t:'rows',su,hand,seqd});else live.push({t:'rows',su})}
     const now=shotKeys(sc,su),seen=new Set(sp.shs||[]),tk=new Set(now.map(o=>o.k));
-    for(const kk of seen){if(tk.has(kk))continue;const [s1,s2]=kk.split('|');const x=findShot(s1,s2);
+    /* a shot relettered in Shot Plot (P10): the same shot, matched by Shot Plot's own id (spx), or the one shot that left this
+       setup when exactly one arrived, takes the new letter and keeps everything typed here (lens, takes, boards, its day) */
+    const gone0=[...seen].filter(kk=>!tk.has(kk)),new0=now.filter(o=>!seen.has(o.k)&&o.sc);const ren=new Set(),renK=new Set();
+    for(const o of new0){const sid=o.s&&o.s.id;let x=sid?Object.values(SEQ.shots).find(z=>z.spx===sid&&String(z.sc)===String(o.sc)):null;let old=x?String(x.sc)+'|'+U(x.sh):null;
+      if(!x&&gone0.length===1&&new0.length===1){const [s1,s2]=gone0[0].split('|');const y=findShot(s1,s2);if(y&&y.light===L&&String(y.sc)===String(o.sc)){x=y;old=gone0[0]}}
+      if(!x||U(x.sh)===o.sh)continue;const taken=Object.values(SEQ.shots).some(z=>z!==x&&String(z.sc)===String(o.sc)&&U(z.sh)===o.sh);
+      live.push({t:'ren',k:o.k,old,x,sh:taken?null:o.sh,sid});ren.add(old);renK.add(o.k)}
+    for(const kk of seen){if(tk.has(kk)||ren.has(kk))continue;const [s1,s2]=kk.split('|');const x=findShot(s1,s2);
       if(!x||x.light!==L)live.push({t:'seen',k:kk,drop:true});else if(days(x).length)wait.push({t:'off',k:kk,x});else live.push({t:'off',k:kk,x})}
-    for(const o of now){if(seen.has(o.k))continue;if(!o.sc){live.push({t:'seen',k:o.k});continue}const x=findShot(o.sc,o.sh);
+    for(const o of now){if(seen.has(o.k)||renK.has(o.k))continue;if(!o.sc){live.push({t:'seen',k:o.k});continue}const x=findShot(o.sc,o.sh);
       if(!x)live.push({t:'new',k:o.k,o});else if(x.light===L)live.push({t:'seen',k:o.k});else if(days(x).length)wait.push({t:'on',k:o.k,x,from:x.light});else live.push({t:'on',k:o.k,x})}
     return {L,sc,su,live,wait}}
   function apply(L,ops,su){const k=SEQ.key[L];const sp=k.sp;const shs=new Set(sp.shs||[]);
@@ -87,11 +94,12 @@
       else if(op.t==='seen'){op.drop?shs.delete(op.k):shs.add(op.k)}
       else if(op.t==='off'){if(op.x.light===L)op.x.light='';shs.delete(op.k)}
       else if(op.t==='on'){op.x.light=L;shs.add(op.k)}
+      else if(op.t==='ren'){if(op.sh)op.x.sh=op.sh;if(op.sid)op.x.spx=op.sid;op.x.light=L;shs.delete(op.old);shs.add(op.k)}
       else if(op.t==='new'){newShot(L,sp.key,sp.su,op.o).light=L;shs.add(op.k)}}
     sp.shs=[...shs]}
   // Deny: Shot Plot's state counts as seen; nothing here changes
   function seeOnly(L,ops){const k=SEQ.key[L];const sp=k.sp;const shs=new Set(sp.shs||[]);
-    for(const op of ops){if(op.t==='rows')sp.rf=tHash(op.su);else if(op.t==='off')shs.delete(op.k);else if(op.t==='on')shs.add(op.k)}sp.shs=[...shs]}
+    for(const op of ops){if(op.t==='rows')sp.rf=tHash(op.su);else if(op.t==='off')shs.delete(op.k);else if(op.t==='on')shs.add(op.k);else if(op.t==='ren'){shs.delete(op.old);shs.add(op.k)}}sp.shs=[...shs]}
 
   // ---- live, run after every draw (only for people who can edit the Sequencer)
   let busy=false;
@@ -190,7 +198,7 @@
         k.sp={key,su:r.su.id,name:r.su.name,sc:String(r.sc.num),rf:null,gf:null,shs:[]};
         if(isNew||!r.keep||!handRows(k))setRows(k,r.su);else k.sp.rf=tHash(r.su);
         // her click is the decision: every shot goes on, sequenced or not
-        const all=shotKeys(r.sc,r.su);const shs=[];for(const o of all){if(!o.sc)continue;const x=findShot(o.sc,o.sh);if(x)x.light=L;else newShot(L,key,r.su.id,o);shs.push(o.k)}k.sp.shs=shs;
+        const all=shotKeys(r.sc,r.su);const shs=[];for(const o of all){if(!o.sc)continue;const x=findShot(o.sc,o.sh);if(x){x.light=L;if(o.s&&o.s.id)x.spx=o.s.id}else newShot(L,key,r.su.id,o);shs.push(o.k)}k.sp.shs=shs;
         if(IM.pic&&!(k.img&&window.GroveImg&&GroveImg.has(k.img))&&SPD())SPD().attach('lid',L,key,r.su.id,true);
         made++;if(h)h.note('seq',`Light ID ${L} imported from Shot Plot (Sc ${r.sc.num} · ${r.su.name})`)}}
     IM=null;closeModal();render();if(typeof saveNow==='function')saveNow();if(h)h.flush();if(made)toast(`${made} setup${made===1?'':'s'} imported. Changes in Shot Plot now come in by themselves.`)}

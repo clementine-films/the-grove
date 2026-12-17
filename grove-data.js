@@ -202,11 +202,13 @@
     // a new step starts with a new action (a key, a click, a paste, a drop), not with the blur or change that ends typing
     ['pointerdown','keydown','paste','drop'].forEach(t=>window.addEventListener(t,ev=>{if(t==='keydown'&&/^(Shift|Meta|Control|Alt)$/.test(ev.key))return;lastAct=Date.now()},true));
     H.joinStep=fn=>{joining++;try{return fn()}finally{joining--}};
+    // a record moved to a new id (a rename) isn't a delete: no "deleted" Undo bar for it
+    let moving=0;H.moving=fn=>{moving++;try{return fn()}finally{moving--}};
     function undoNote(id,cur,r){if(undoing||undoOff>0)return;if(lastUndo&&lastIn<=lastUndo&&Date.now()-lastUndo<1500)return;const sc=H.undoScope();if(!sc)return;
       // one step = everything saved between two of the person's own inputs (a keystroke, click or drop)
       if(stepOpen&&!joining&&stepOpen.inp!==lastAct&&Date.now()-stepOpen.last>350)stepOpen=null;
       if(!stepOpen||stepOpen.sc!==sc){stepOpen={sc,at:Date.now(),inp:lastAct,last:Date.now(),ch:new Map()};(UN[sc]=UN[sc]||[]).push(stepOpen);if(UN[sc].length>200)UN[sc].shift();RE[sc]=[]}
-      const ch=stepOpen.ch;if(!ch.has(id))ch.set(id,{b:snapOf(cur),a:null});ch.get(id).a=snapOf(r);if(r.x)stepOpen.del=(stepOpen.del||0)+1;stepOpen.last=Date.now();if(!joining)stepOpen.inp=lastAct;
+      const ch=stepOpen.ch;if(!ch.has(id))ch.set(id,{b:snapOf(cur),a:null});ch.get(id).a=snapOf(r);if(r.x&&!moving)stepOpen.del=(stepOpen.del||0)+1;stepOpen.last=Date.now();if(!joining)stepOpen.inp=lastAct;
       emitUR()}
     // a sensitive part (the Budget's money, pay, contacts) is a step too: kept as '$s:'+id with its kind
     function undoNoteS(id,k,bd,ad){if(undoing||undoOff>0)return;if(lastUndo&&lastIn<=lastUndo&&Date.now()-lastUndo<1500)return;const sc=H.undoScope();if(!sc)return;

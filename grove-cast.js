@@ -456,7 +456,8 @@
       setTimeout(()=>{const i=name?document.querySelector('.cl-add[aria-label="Add a person"]'):document.querySelector('#pp .nm');if(i)i.focus()},30)},
     addBg(k,name){if(!canEdit())return;const rk=uq(k);const id='cand~'+nid();put('cand',{id,bg:true,name:String(name||'').trim(),roles:[rk],bst:'Reached out',free:''});render();
       setTimeout(()=>{const L=document.querySelectorAll(name?'.cl-add[aria-label="Add a person"]':'.cl-t input[aria-label="Name"]');const i=L[L.length-1];if(i)i.focus()},30)},
-    cset(id,k,v){const c=cupd(id,x=>{x[k]=v});if(c&&c.bg&&c.bst==='Confirmed')bgRelease(c,true);if(c&&!c.bg&&k==='name')for(const rk of c.roles||[])if(stOf(c,rk).round===4&&!stOf(c,rk).out)toRoster(c,rk,4,'');render()},
+    cset(id,k,v){const c=cupd(id,x=>{x[k]=v});if(c&&c.bg&&c.bst==='Confirmed')bgRelease(c,true);// a confirmed actor's new name goes to the Roster; it isn't a new confirmation (no second log line, nothing reset)
+      if(c&&!c.bg&&k==='name')for(const rk of c.roles||[])if(stOf(c,rk).round===4&&!stOf(c,rk).out){const r=roleOf(rk);const p=r&&rosterOf(r);if(p&&GrovePeople.nameOf(p)!==(c.name||''))GrovePeople.set(p.id,'name',c.name||'')}render()},
     pset(id,k,v){putPriv(id,k,v);render()},
     link(id,k,v){cupd(id,c=>{c.links=Object.assign({},c.links||{},{[k]:String(v||'').trim()})});render()},
     cday(id,d,v){cupd(id,c=>{c.days=Object.assign({},c.days||{});if(v)c.days[d]=v;else delete c.days[d]});render()},

@@ -352,6 +352,11 @@
     return out}
   const skey=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
   let pending=null;
+  /* a picksheet item whose name changed on the new sheet (P10): within a department, when the items that left and the items
+     that arrived pair up one for one, each is the same item renamed, so it keeps its id (and the hand match made to it) */
+  function renPairs(old,neu){const key=x=>x.dept+'|'+gkey(x.name);const A=new Set(old.map(key)),B=new Set(neu.map(key));const out=new Map();const depts=new Set(old.map(x=>x.dept));
+    for(const d of depts){const go=old.filter(x=>x.dept===d&&!B.has(key(x))),come=neu.filter(x=>x.dept===d&&!A.has(key(x)));if(go.length&&go.length===come.length)come.forEach((x,i)=>out.set(x,go[i]))}
+    return out}
   function importSheet(){const i=document.createElement('input');i.type='file';i.accept='.pdf,application/pdf';i.onchange=async()=>{const f=i.files&&i.files[0];if(f)review(await f.arrayBuffer(),f)};i.click()}
   async function review(buf,f){{
       let s;try{s=await parseSheet(buf)}catch(x){toast(x.message||'That PDF could not be read');return}
@@ -359,15 +364,17 @@
       const c=cfg();const sch=c.school;const si=sch?(sch.sheets||[]).findIndex(x=>{const p=skey(x[0]),q2=skey(s.title);return p&&q2&&(p===q2||p.includes(q2)||q2.includes(p))}):-1;const old=si>=0?(sch.items||[]).filter(x=>x.sh===si):[];
       const neu=[];for(const d in s.depts)for(const it of s.depts[d])neu.push(Object.assign({dept:d},it));
       const km=L=>{const m=new Map();for(const x of L)m.set(x.dept+'|'+gkey(x.name),x);return m};const A=km(old),B=km(neu);
-      const add=[...B.keys()].filter(k=>!A.has(k)).map(k=>B.get(k)),rem=[...A.keys()].filter(k=>!B.has(k)).map(k=>A.get(k)),chg=[...B.keys()].filter(k=>A.has(k)&&(+A.get(k).q!==+B.get(k).q||(A.get(k).wt??null)!==(B.get(k).wt??null))).map(k=>[A.get(k),B.get(k)]);
+      const RP=renPairs(old,neu);const renL=[...RP].map(([x,o])=>[o,x]);const rn=new Set([...RP.keys()]),ro=new Set([...RP.values()]);
+      const add=[...B.keys()].filter(k=>!A.has(k)).map(k=>B.get(k)).filter(x=>!rn.has(x)),rem=[...A.keys()].filter(k=>!B.has(k)).map(k=>A.get(k)).filter(x=>!ro.has(x)),chg=[...B.keys()].filter(k=>A.has(k)&&(+A.get(k).q!==+B.get(k).q||(A.get(k).wt??null)!==(B.get(k).wt??null))).map(k=>[A.get(k),B.get(k)]);
       pending={s,si,neu};const li=(t,L,fn)=>L.length?`<h3 style="margin:12px 0 4px">${t}</h3>${L.map(x=>`<div>${fn(x)}</div>`).join('')}`:'';
       modal(`<h2>${e(s.title||f.name)}</h2><div style="font-size:13px;max-height:60vh;overflow:auto">${s.date?`<div>Dated ${e(s.date)}</div>`:''}
-        ${si>=0?(add.length||rem.length||chg.length?li('Added',add,x=>`<b>${e(x.name)}</b> × ${x.q}`)+li('Removed',rem,x=>`<b>${e(x.name)}</b> × ${x.q}`)+li('Changed',chg,([a,b])=>`<b>${e(b.name)}</b> ${a.q} → ${b.q}${(a.wt??null)!==(b.wt??null)?` · ${a.wt??'—'} → ${b.wt??'—'} lbs`:''}`):'<div style="margin-top:10px">Same as the sheet already loaded.</div>')+li('Kit contents you edited stay',old.filter(x=>x.ke&&B.has(x.dept+'|'+gkey(x.name))),x=>`<b>${e(x.name)}</b>`)
+        ${si>=0?(add.length||rem.length||chg.length||renL.length?li('Added',add,x=>`<b>${e(x.name)}</b> × ${x.q}`)+li('Removed',rem,x=>`<b>${e(x.name)}</b> × ${x.q}`)+li('Renamed',renL,([a,b])=>`<b>${e(a.name)}</b> → <b>${e(b.name)}</b>${+a.q!==+b.q?` · ${a.q} → ${b.q}`:''}`)+li('Changed',chg,([a,b])=>`<b>${e(b.name)}</b> ${a.q} → ${b.q}${(a.wt??null)!==(b.wt??null)?` · ${a.wt??'—'} → ${b.wt??'—'} lbs`:''}`):'<div style="margin-top:10px">Same as the sheet already loaded.</div>')+li('Kit contents you edited stay',old.filter(x=>x.ke&&B.has(x.dept+'|'+gkey(x.name))),x=>`<b>${e(x.name)}</b>`)
           :Object.entries(s.depts).map(([d,L])=>`<h3 style="margin:12px 0 4px">${e(d)}${s.tot[d]!=null?` · ${s.tot[d]} lbs`:''}</h3>${L.map(x=>`<div><b>${e(x.name)}</b> × ${x.q}${x.wt!=null?` · ${x.wt} lbs`:''}${x.kit?`<div style="padding-left:14px">${x.kit.map(e).join('<br>')}</div>`:''}</div>`).join('')}`).join('')}</div>
         <div style="display:flex;gap:8px;margin-top:14px"><button class="btn or" onclick="GroveNeeds.importGo()">${si>=0?'Replace this sheet':'Add to School Gear'}</button><button class="btn" onclick="closeModal()">Cancel</button></div>`)}}
   function importGo(){if(!pending||!canEdit())return;const {s,si,neu}=pending;pending=null;closeModal();const c=cfg();const sch=c.school=c.school||{sheets:[],tot:{},items:[],out:'',back:'',who:'',got:'',ret:''};sch.sheets=sch.sheets||[];sch.tot=sch.tot||{};
     let k=si;const was=new Map();if(k<0){k=sch.sheets.length;sch.sheets.push([s.title,s.date])}else{sch.sheets[k]=[s.title,s.date];for(const x of (sch.items||[]).filter(x=>x.sh===k))was.set(x.dept+'|'+gkey(x.name),x);sch.items=(sch.items||[]).filter(x=>x.sh!==k)}
-    sch.items=(sch.items||[]).concat(neu.map(x=>{const o=was.get(x.dept+'|'+gkey(x.name));return Object.assign({id:o?o.id:nid(),sh:k},x,o&&o.ke?{kit:o.kit,ke:true}:{})}));Object.assign(sch.tot,s.tot);putCfg(c);open.set('g:school',true);toast('School gear updated');render()}
+    const RP=renPairs([...was.values()],neu);
+    sch.items=(sch.items||[]).concat(neu.map(x=>{const o=was.get(x.dept+'|'+gkey(x.name))||RP.get(x);return Object.assign({id:o?o.id:nid(),sh:k},x,o&&o.ke?{kit:o.kit,ke:true}:{})}));Object.assign(sch.tot,s.tot);putCfg(c);open.set('g:school',true);toast('School gear updated');render()}
   // ---------- changes
   function set(id,f,v){const n=get(id);if(!n||!canEdit()||!sees(n))return;const was=st(n);
     if(f==='q'||f==='keep'){v=Math.max(0,Math.round(+v||0));if(f==='q'&&!v)v=1}
@@ -388,6 +395,13 @@
     const h=H();const x=Object.assign({cards:[],ex:[],vp:[],dpr:{},ok:{}},JSON.parse(JSON.stringify(h.sens('bbx')||{})));const card=m.card||((x.cards.find(c=>c.kind==='PRODUCTION')||x.cards[0]||{}).id)||'';
     m.ex=GroveBBX.addPurchase({dt:today(),ven:n.from||'',desc:n.n+((+n.q||1)>1?' × '+n.q:''),acct:m.acct||acctFor(n),card,amt,rc:false,for:String(n.dept||'').toUpperCase(),retBy:n.src==='bar'?(n.ret||''):''},x);
     if(m.paid==null)m.paid=amt;h.sensPut('bbx','money',x);putM(id,m);if(!quiet){toast('Added to Expenses');render()}}
+  /* a deleted need takes its pieces with it (P11): its line in the Budget (every unlocked version), its purchase and vendor
+     payment in Expenses, its money record, and any setting that names it. All of it is one Undo step with the delete. */
+  function purge(id){const h=H();if(!h)return;const n=get(id);const m=Object.assign({},(h.sens&&h.sens(id))||{});h.remove(id);
+    const c=cfg();let ch=0;const strip=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(o[k]===id||k===id){delete o[k];ch++}else if(Array.isArray(o[k])){const L=o[k].filter(x=>x!==id);if(L.length!==o[k].length){o[k]=L;ch++}}else if(o[k]&&typeof o[k]==='object')strip(o[k])}};strip(c);if(ch)putCfg(c);
+    if(window.GroveLinks){GroveLinks.budgetDrop(r=>r.nd===id);if(m.ex||m.vp)GroveLinks.ledgerDrop([m.ex],[m.vp])}
+    if(Object.keys(m).length&&editMoney())h.sensPut(id,'money',{});
+    return n}
   function vendPay(id){const n=get(id);if(!n||!editMoney())return;const m=Object.assign({},mny(id));if(m.vp||m.ex)return;const amt=num(m.est);if(amt==null)return;
     const h=H();const x=Object.assign({cards:[],ex:[],vp:[],dpr:{},ok:{}},JSON.parse(JSON.stringify(h.sens('bbx')||{})));const vid=nid();
     x.vp.push({id:vid,ven:n.from||n.n,acct:m.acct||acctFor(n),due:n.pu||firstIso(n)||today(),kind:'DUE',amt,terms:n.n+((+n.q||1)>1?' × '+n.q:'')});m.vp=vid;h.sensPut('bbx','money',x);putM(id,m)}
@@ -445,8 +459,9 @@
       const T=R.map(z=>z.at||0);for(let k=1;k<T.length;k++)if(T[k]<=T[k-1])T[k]=T[k-1]+1;const L=R.slice();[L[i],L[i+dir]]=[L[i+dir],L[i]];
       L.forEach((z,k)=>{if((z.at||0)!==T[k])put(Object.assign({},z,{at:T[k]}))});render();return true},
     send(id){if(!seeMoney()){toast('Only people who see money can send a need to the Budget');return false}const f=incFacts().find(z=>z.n.id===id);if(!f){toast('Already in the Budget as it is');return false}incAcc(id);render();toast('Sent to the Budget');return true},
-    rm(id){const h=H();if(!h||!canEdit())return false;h.remove(id);if(sel===id)sel=null;render();return true},
-    del(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);sel=null;render()}},
+    rm(id){const h=H();if(!h||!canEdit())return false;purge(id);if(sel===id)sel=null;render();return true},
+    del(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){purge(id);sel=null;render()}},
+    purge,
     lead(d,v){const c=cfg();c.lead[d]=v?[v]:[];putCfg(c);render()},
     sdAdd(el){const x=EL[el];if(!x)return;const [d,g]=sdDept(x)||[];if(!d)return;add(d,x.name,g?{q:x.qty||1,el,gear:true,src:'rent'}:{q:x.qty||1,el})},
     sdAll(){for(const x of sugg())GroveNeeds.sdAdd(x.id)},
@@ -470,7 +485,7 @@
     kitSet(id,i,v){if(!canEdit())return;const c=cfg();const x=c.school&&(c.school.items||[]).find(z=>z.id===id);if(!x)return;x.kit=x.kit||[];v=String(v).trim();if(v){x.kit[i]=v}else{if(i>=x.kit.length)return;x.kit.splice(i,1);const L=c.glink||{};for(const g in L){const [iid,ix]=String(L[g]).split('#');if(iid===id&&ix!=null){if(+ix===i)delete L[g];else if(+ix>i)L[g]=iid+'#'+(+ix-1)}}}x.ke=true;kitOpen.add(id);putCfg(c);render()},
     drop(id,f,v){const c=cfg();const x=(c.drop||[]).find(z=>z.id===id);if(!x)return;if(f==='x')c.drop=c.drop.filter(z=>z.id!==id);else if(f==='ren'){if(x.ren)return;x.ren=true;x.back=biz2(x.back||today())}else{x[f]=v;if(f==='out'){x.back=biz2(v);x.ren=false}}putCfg(c);render()},
     dropAdd(){const c=cfg();c.drop=(c.drop||[]).concat([{id:nid(),for:'',item:'',out:today(),back:biz2(today()),done:false}]);open.set('g:drop',true);putCfg(c);render()},
-    incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,
+    incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,renPairs,
     coverText,extraGear,importSheet,importGo,_parse:parseSheet,_review:review,
     // for the hub, the Sequencer and call sheets
     all:needs,daysOf,scenesOf,due(){try{const t=addD(today(),7);return tasks().filter(x=>!x.back&&x.when&&x.when<=t).length}catch(x){return 0}},

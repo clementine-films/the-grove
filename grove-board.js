@@ -72,7 +72,8 @@
     // a blank production's first day exists only as the starting state; once any day is saved, every day is
     const isDay=id=>id.slice(0,4)==='day~';const daysMoved=[...R].some(([id,o])=>isDay(id)&&last.get(id)!==JSON.stringify(o.d))||[...last.keys()].some(id=>isDay(id)&&!R.has(id));
     for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j&&!(daysMoved&&isDay(id)&&!H.get(id)))continue;const w=H.put(id,o);if(w){last.set(id,j);if(w!=='same'){n++;H.started(o.ar)}}}
-    for(const id of [...last.keys()])if(!R.has(id)){if(H.remove(id))n++;last.delete(id)}
+    // a record that only moved to a new id (a renamed location, cast member or element) isn't a delete
+    for(const id of [...last.keys()])if(!R.has(id)){const mvd=window.GroveLinks&&GroveLinks.moved(id);if(mvd&&H.moving?H.moving(()=>H.remove(id)):H.remove(id))n++;last.delete(id)}
     // what opening worked out goes with the first real change
     if(n&&owed.size){for(const id of owed){const o=R.get(id);if(o){H.put(id,o);last.set(id,JSON.stringify(o.d))}}owed.clear()}
     if(n){setSave(navigator.onLine?'Saving…':'Saved on this device');if(window.GroveTeam)GroveTeam.changed(H)}}

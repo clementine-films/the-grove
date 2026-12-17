@@ -345,6 +345,16 @@
     const h=`<section class="prpage portrait cl-pr"><div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:12px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(title())}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">Clearances</div></div><div style="text-align:right;font:12px Lato,sans-serif">${e(long(today()))}</div></div>${b}</section>`;
     return {h,sel:[['cl','Clearances']],opt:{bw:!!wmCfgB().bw,prep:''},file:fileName('Clearances')}}
 
+  /* a deleted clearance takes its pieces with it (P11): its signed paper, master license and placement agreement, its music
+     cues, its money and its allowance line in the Budget (unlocked versions), and what its placement made: the loan or gift
+     in Set Needs, its Delivery proof stills and its Financing Plan entry. One Undo step with the delete. */
+  function purge(id){const h=H();if(!h)return;const k=id.slice(4);h.remove(id);for(const p of ['clx~','clm~','clg~'])if(h.get(p+k))h.remove(p+k);
+    for(const q of all('clq'))if(q.p===id)h.remove(q.id);
+    for(const r of h.all('nd'))if(r.d&&r.d.pl===id){try{if(window.GroveNeeds&&GroveNeeds.purge)GroveNeeds.purge(r.id);else h.remove(r.id)}catch(x){h.remove(r.id)}}
+    {const r=h.get('dlv');if(r&&r.d&&Array.isArray(r.d.dl)&&r.d.dl.some(x=>x.pl===id)){const o=JSON.parse(JSON.stringify(r.d));o.dl=o.dl.filter(x=>x.pl!==id);h.put('dlv',{t:r.t,ar:r.ar,w:r.w,d:o})}}
+    if(window.GroveLinks)GroveLinks.budgetDrop(r=>r.cl===id);
+    (async()=>{try{if(!h.sensCan('money','e'))return;await h.sensLoad('money');const f=h.sens('bbf');if(f&&Array.isArray(f.src)&&f.src.some(s=>String(s.pl||'').startsWith(id))){const o=JSON.parse(JSON.stringify(f));o.src=o.src.filter(s=>!String(s.pl||'').startsWith(id));h.sensPut('bbf','money',o)}
+      if(h.sens(id)!=null&&Object.keys(h.sens(id)||{}).length)h.sensPut(id,'money',{})}catch(x){}})()}
   // license fees wait in the budget's Incoming, like needs
   const csig=(c,m)=>[m.acct||'',c.n,c.nn||cst(c)===4?0:(num(m.fee)??''),c.nn?1:0].join('|');
   function incFacts(){if(!seeMoney())return [];const out=[];for(const c of all('clc')){const m=mny(c.id);if(num(m.fee)==null&&!m.bud)continue;const s=csig(c,m);if(s===m.bud||s===m.den)continue;out.push({c,m,s})}return out}
@@ -713,7 +723,8 @@
     cf(v){cf=v;render()},csearch(v){cq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     cpick(id){csel=id;render()},cset,cm,cadd,
     cdup(id){const c=get(id);if(!c||!canEdit())return;const n=Object.assign({},c,{id:'clc~'+nid(),at:Date.now(),st:1});put('clc',n);csel=n.id;render()},
-    cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));csel=null;render()}},
+    cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){purge(id);csel=null;render()}},
+    purge,
     sdAdd(el,kind,sd){if(sd){const f=sdFlags().get(sd);if(!f)return;const o={sdk:sd,sc:f.scs.join(', '),plan:f.plan,st:f.st};if(el&&EL[el])o.el=el;if(f.note)o.note=f.note;cadd(f.kind,f.n,o);return}const x=EL[el];if(!x)return;cadd(kind,x.name,{el})},
     sdIgn(el,sd){const c=cfg();if(sd)c.ign['sd:'+sd]=1;if(el)c.ign[el]=1;putCfg(c);render()},
     printLog(){GrovePrint.print(logSrc)},
@@ -738,7 +749,7 @@
       const cl={};for(const c of all('clc')){if(!c.sdk||!c.ged)continue;const st=cst(c);cl[c.sdk]={status:c.nn?'Not needed':st===3?'Cleared':st===2?'Requested':'Open',ed:c.ged}}
       return {pm,pmAdd:add,pmNo:no,cl}},
     ploc(id,n,on){const p=get(id);if(!p||!canEdit())return;const L=new Set(p.locs||[]);if(on)L.add(n);else L.delete(n);p.locs=[...L];put('clp',p);render()},
-    pdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));psel=null;render()}},
+    pdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){purge(id);psel=null;render()}},
     // other tools read these: Locations (a place's permits), the Timeline, the Wrap Book
     permits(){return permits().map(p=>Object.assign({},p,{st:pst(p),stN:PST[pst(p)-1],file:!!(H()&&H().get('clx~'+p.id.slice(4)))}))},
     permitsFor(loc){return permits().filter(p=>(p.locs||[]).includes(loc)).map(p=>({id:p.id,n:p.n,by:p.by||'',kind:p.kind||'',st:PST[pst(p)-1]}))},

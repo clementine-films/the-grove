@@ -1255,7 +1255,16 @@ const defaultCats=()=>BASECATS();
 let ECATS=defaultCats(),EL={},LOCS={},elCat='Props',elTab='All categories',elSel=null,elMerges=null,castSel=null,locSel=null,catEdit=null;
 const elId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function applyCats(){if(!ECATS.some(c=>c.name==='Day Players')){const b=ECATS.findIndex(c=>c.name==='Background');ECATS.splice(b<0?0:b,0,{name:'Day Players',color:'#fa5252',auto:false,off:false,daily:true,hold:false,drop:false,minDrop:0,fields:[]})}DEPTS.splice(0,DEPTS.length,...ECATS.map(c=>c.name));for(const c of ECATS)CATCOL[c.name]=c.color}
+/* renaming an element or a character keeps every link (P10): a Day Player's or Background tag's person, casting, release and
+   records follow the new words; on a Script Desk scene the new name also goes back to Script Desk (gnm / gch wait until it has
+   taken it in, so the next update doesn't bring the old name back) */
+function elRename(id,v){const e=EL[id];v=String(v||'').trim();if(!e||!v||v===e.name)return;const was=e.name;e.name=v;
+ if(e.sd||Object.keys(S).some(k=>S[k].src==='sd'&&(S[k].sdEls||[]).includes(id))){if(!e.gnm)e.gnm={from:was,at:Date.now()};else e.gnm.at=Date.now();if(e.gnm.from.toLowerCase()===v.toLowerCase())delete e.gnm}
+ elMerges=null;Object.keys(S).forEach(syncD);try{if(window.GroveLinks)GroveLinks.elRenamed(e,was)}catch(x){console.error(x)}render()}
+function castRename(k,v){const c=CAST[k];v=String(v||'').trim().toUpperCase();if(!c||!v||v===c.ch)return;const was=c.ch;c.ch=v;
+ if(c.sd){if(!c.gch)c.gch={from:was,at:Date.now()};else c.gch.at=Date.now();if(c.gch.from===v)delete c.gch}render()}
 function elFind(cat,name,create){name=String(name).trim();if(!name)return null;let e=Object.values(EL).find(x=>x.cat===cat&&x.name.toLowerCase()===name.toLowerCase());
+ if(!e)e=Object.values(EL).find(x=>x.cat===cat&&x.gnm&&String(x.gnm.from).toLowerCase()===name.toLowerCase());
  if(!e&&create){const c=ECATS.find(x=>x.name===cat)||{};const id=elId();e=EL[id]={id,cat,name:name[0].toUpperCase()+name.slice(1),num:c.auto?Math.max(0,...Object.values(EL).filter(x=>x.cat===cat).map(x=>x.num||0))+1:null,lock:false,f:{},links:[],cont:{},rej:{},qty:1}}
  return e}
 function elAttach(sc,e){if(!e||!S[sc])return;const s=S[sc];s.els=s.els||[];if(!s.els.includes(e.id))s.els.push(e.id);for(const l of e.links||[]){const le=elFind(l.cat,l.name,true);if(le&&!s.els.includes(le.id))s.els.push(le.id)}}
@@ -1312,7 +1321,7 @@ const imgSec=`<div class="sec"><h3>Images</h3><div class="why">Only images you u
 function elPanel(){const e=EL[elSel];const c=ECATS.find(x=>x.name===e.cat)||{fields:[],color:'#111'};const st=statsOf(elScenes(e.id));const P_=`EL['${e.id}']`;
  const story=[...new Set(st.scs.map(sc=>S[sc].story||'—'))];e.cont=e.cont||{};e.rej=e.rej||{};
  return `<div class="phd" style="background:#fff;border-top:6px solid ${c.color}"><div class="k"><h2>${esc(e.name)}</h2><button class="x" onclick="elSel=null;render()">✕</button></div><div>${esc(e.cat)}${e.num!=null?' · ID '+e.num:''}${e.lock?' · locked':''}</div></div>
- <div class="sec"><h3>Details</h3><div class="g2"><div class="f"><label>Name</label><input value="${esc(e.name)}" onchange="${P_}.name=this.value;elMerges=null;Object.keys(S).forEach(syncD);render()"></div><div class="f"><label>Category</label><select onchange="${P_}.cat=this.value;elCat=this.value;Object.keys(S).forEach(syncD);render()">${ECATS.map(x=>`<option ${x.name===e.cat?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+ <div class="sec"><h3>Details</h3><div class="g2"><div class="f"><label>Name</label><input value="${esc(e.name)}" onchange="elRename('${e.id}',this.value)"></div><div class="f"><label>Category</label><select onchange="${P_}.cat=this.value;elCat=this.value;Object.keys(S).forEach(syncD);render()">${ECATS.map(x=>`<option ${x.name===e.cat?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
  <div class="f"><label>ID</label><span style="display:flex;gap:6px"><input value="${e.num??''}" style="width:70px" ${e.lock?'disabled':''} onchange="${P_}.num=this.value===''?null:+this.value;render()"><button class="btn sm" onclick="${P_}.lock=!${P_}.lock;render()">${e.lock?'Unlock ID':'Lock ID'}</button></span></div><div class="f"><label>Quantity</label><input value="${e.qty||1}" style="width:70px" onchange="${P_}.qty=+this.value||1;Object.keys(S).forEach(syncD);render()"></div>
  ${c.fields.map(f=>`<div class="f"><label>${esc(f)}</label><input value="${esc((e.f||{})[f]||'')}" onchange="(${P_}.f=${P_}.f||{})['${f}']=this.value;saveSoon()"></div>`).join('')}</div>
  <div class="f" style="margin-top:8px"><label>Notes</label><textarea rows="2" onchange="${P_}.notes=this.value;saveSoon()">${esc(e.notes||'')}</textarea></div></div>
@@ -1327,7 +1336,7 @@ function addLink(id){const nm=lkN.value.trim();if(!nm)return;const e=EL[id];e.li
 function delEl(id){for(const sc in S){const s=S[sc];if((s.els||[]).includes(id)){s.els=s.els.filter(x=>x!==id);syncD(sc)}}delete EL[id];elSel=null;elMerges=null;render()}
 function castPanel(){const k=castSel,c=CAST[k];if(!c)return '';const st=statsOf(castScenes(k));const P_=`CAST['${k}']`;
  return `<div class="phd" style="background:#fff;border-top:6px solid #d92d20"><div class="k"><h2>${k} · ${esc(c.ch)}</h2><button class="x" onclick="castSel=null;render()">✕</button></div><div>Cast${c.lock?' · ID locked':''}</div></div>
- <div class="sec"><h3>Details</h3><div class="g2"><div class="f"><label>Character</label><input value="${esc(c.ch)}" onchange="${P_}.ch=this.value.toUpperCase();render()"></div><div class="f"><label>Actor</label><input value="${esc(c.actor||'')}" onchange="${P_}.actor=this.value;render()"></div>
+ <div class="sec"><h3>Details</h3><div class="g2"><div class="f"><label>Character</label><input value="${esc(c.ch)}" onchange="castRename('${k}',this.value)"></div><div class="f"><label>Actor</label><input value="${esc(c.actor||'')}" onchange="${P_}.actor=this.value;render()"></div>
  <div class="f"><label>Agent</label><input value="${esc(c.agent||'')}" onchange="${P_}.agent=this.value;saveSoon()"></div><div class="f"><label>ID</label><button class="btn sm" onclick="${P_}.lock=!${P_}.lock;render()">${c.lock?'Unlock ID '+k:'Lock ID '+k}</button></div></div></div>
  <div class="sec"><h3>Private · owners and editors only</h3><div class="g2"><div class="f"><label>Phone</label><input type="tel" value="${esc(c.phone||'')}" onchange="${P_}.phone=this.value;render()"></div><div class="f"><label>Email</label><input type="email" value="${esc(c.email||'')}" onchange="${P_}.email=this.value;render()"></div></div></div>
  <div class="sec"><h3>Scenes and dates</h3>${scDates(st.scs)}</div>${imgSec}`}
@@ -1336,7 +1345,9 @@ function locPanel(){const n=locSel,L=LOCS[n]=LOCS[n]||{};const st=statsOf(locSce
  <div class="sec"><h3>Details</h3><div class="f"><label>Name (renames it on every scene)</label><input value="${esc(n)}" onchange="renameLoc(locSel,this.value)"></div>${f('address','Address',1)}<div class="g2">${f('contact','Contact')}${f('hours','Hours')}</div>${f('parking','Parking and load-in',1)}${f('notes','Notes',1)}</div>
  <div class="sec"><h3>Sets shot here</h3><div>${[...new Set(st.scs.map(sc=>S[sc].set))].map(esc).join('<br>')}</div></div>
  <div class="sec"><h3>Scenes and dates</h3>${scDates(st.scs)}</div>${imgSec}`}
-function renameLoc(a,b){b=b.trim();if(!b||a===b)return;for(const sc in S)if(S[sc].loc===a)S[sc].loc=b;LOCS[b]=Object.assign({},LOCS[b]||{},LOCS[a]||{});delete LOCS[a];locSel=b;try{if(window.GroveBB&&GroveBB.retag)GroveBB.retag(a,b)}catch(x){}render()}
+function renameLoc(a,b){b=b.trim();if(!b||a===b)return;for(const sc in S)if(S[sc].loc===a)S[sc].loc=b;LOCS[b]=Object.assign({},LOCS[b]||{},LOCS[a]||{});delete LOCS[a];locSel=b;try{if(window.GroveBB&&GroveBB.retag)GroveBB.retag(a,b)}catch(x){}
+ // every tool's links to the place follow it (agreements, permits, the Book, call sheets, maps, scouting, reminders, the Brief…)
+ try{if(window.GroveLinks)GroveLinks.loc(a,b)}catch(x){console.error(x)}render()}
 {const _rp=renderPanel;renderPanel=function(E){if(page==='Elements'){const h=elSel&&EL[elSel]?elPanel():castSel&&CAST[castSel]?castPanel():locSel?locPanel():'';if(h){panel.classList.add('open');document.getElementById('pp').innerHTML=h;return}panel.classList.remove('open');return}_rp(E)}}
 // ---- category settings
 function openCat(i){const c=i>=0?ECATS[i]:{name:'',color:'#5f3dc4',auto:true,off:false,daily:true,hold:false,drop:false,minDrop:0,fields:[]};const n=i>=0?Object.values(EL).filter(e=>e.cat===c.name).length:0;catEdit=i;
@@ -1347,12 +1358,12 @@ function openCat(i){const c=i>=0?ECATS[i]:{name:'',color:'#5f3dc4',auto:true,off
  <div class="mf" style="justify-content:space-between">${i>=0?`<span><button class="btn sm" onclick="dupCat(${i})">Duplicate</button> <button class="btn sm danger" onclick="delCat(${i},${n})">Delete…</button></span>`:'<span></span>'}<span><button class="btn" onclick="closeModal()">Cancel</button> <button class="btn or" onclick="saveCat()">Save</button></span></div>`)}
 function saveCat(){const i=catEdit;const nn=cN.value.trim();if(!nn){toast('Give the category a name');return}if(ECATS.some((x,j)=>x.name.toLowerCase()===nn.toLowerCase()&&j!==i)){toast('There’s already a category called '+nn);return}
  const c=i>=0?ECATS[i]:{};const old=c.name;Object.assign(c,{name:nn,color:cC.value,auto:cA.checked,off:cO.checked,daily:cD.checked,hold:cH.checked,drop:cP.checked,minDrop:+cM.value||0,fields:cF.value.split(',').map(x=>x.trim()).filter(Boolean)});
- if(i<0)ECATS.push(c);else if(old!==nn){Object.values(EL).forEach(e=>{if(e.cat===old)e.cat=nn});for(const sc in S){const s=S[sc];if(s.dnote&&s.dnote[old]){s.dnote[nn]=s.dnote[old];delete s.dnote[old]}}}
+ if(i<0)ECATS.push(c);else if(old!==nn){c.sdn=[...new Set((c.sdn||[]).concat([old]))].filter(x=>x!==nn);Object.values(EL).forEach(e=>{if(e.cat===old)e.cat=nn});for(const sc in S){const s=S[sc];if(s.dnote&&s.dnote[old]){s.dnote[nn]=s.dnote[old];delete s.dnote[old]}}}
  applyCats();elCat=nn;Object.keys(S).forEach(syncD);closeModal();render()}
 function dupCat(i){const d=clone(ECATS[i]);d.name=ECATS[i].name+' (copy)';ECATS.splice(i+1,0,d);applyCats();elCat=d.name;closeModal();render()}
 function delCat(i,n){const name=ECATS[i].name;modal(`<h2>Delete ${esc(name)}?</h2><p>${n?`It has ${n} element${n===1?'':'s'}. What should happen to them?`:'It has no elements.'}</p>${n?`<div class="f"><label>Move them to</label><select id="dT">${ECATS.filter((x,j)=>j!==i).map(x=>`<option>${esc(x.name)}</option>`).join('')}</select></div>`:''}
  <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button>${n?`<button class="btn danger" onclick="doDelCat(${i},null)">Delete them too</button>`:''}<button class="btn or" onclick="doDelCat(${i},${n?'dT.value':"''"})">${n?'Move and delete category':'Delete'}</button></div>`)}
-function doDelCat(i,to){const name=ECATS[i].name;for(const e of Object.values(EL))if(e.cat===name){if(to)e.cat=to;else delEl(e.id)}ECATS.splice(i,1);applyCats();elCat=ECATS[0].name;Object.keys(S).forEach(syncD);closeModal();render()}
+function doDelCat(i,to){const name=ECATS[i].name;if(to){const T=ECATS.find(x=>x.name===to);if(T)T.sdn=[...new Set((T.sdn||[]).concat([name],ECATS[i].sdn||[]))].filter(x=>x!==to)}for(const e of Object.values(EL))if(e.cat===name){if(to)e.cat=to;else delEl(e.id)}ECATS.splice(i,1);applyCats();elCat=ECATS[0].name;Object.keys(S).forEach(syncD);closeModal();render()}
 // ---- breakdown sheets: departments as element chips with quick add
 {const _st=sheetTab;sheetTab=function(sc,E){let h=_st(sc,E);if(curTab(sc)!=='Breakdown')return h;const s=S[sc];s.els=s.els||[];
  const mine=s.els.map(i=>EL[i]).filter(Boolean);const by={};mine.forEach(e=>(by[e.cat]=by[e.cat]||[]).push(e));
@@ -2393,9 +2404,12 @@ function delDay(d){d=+d;for(const r of BOARD[d]||[])if(r.t==='STRIP')BONE.push(r
  for(const r of RULES){if(r.type==='Cast released by'){if(map[r.day]===null)r.on=false;else if(map[r.day])r.day=map[r.day]}
   if(r.type==='Day wraps by'){if(map[r.subj]===null)r.on=false;else if(map[r.subj])r.subj=String(map[r.subj])}
   if((r.type==='Location on day'||r.type==='Scene on day')&&typeof r.val==='number'){if(map[r.val]===null)r.on=false;else if(map[r.val])r.val=map[r.val]}}
+ // every tool's per-day records and marks move with the days (Sequencer, revisions, call sheets, DPRs, On-Set, Day Tracker…)
+ try{if(window.GroveLinks){GroveLinks.seqDays(map);GroveLinks.days(map)}}catch(x){console.error(x)}
  BOARD=nb;DAYS=nd;if(!Object.keys(DAYS).length){DAYS={1:{date:'',call:420,sunset:1020,crew:null}};BOARD={1:freshDay()}}selDay=null;render();toast('Day deleted. Its scenes are in the boneyard.')}
 {const _sh=schedHTML;schedHTML=function(E){return _sh(E)+(schTab!=='Board'?'':`<div class="adddayrow"><button class="btn" onclick="addDay()">+ Add day</button></div>`)}}
-{const _dp=dayPanel;dayPanel=function(E,d){return _dp(E,d)+`<div class="sec"><button class="btn danger" onclick="if(this.dataset.ok){delDay(${d})}else{this.dataset.ok=1;this.textContent='Confirm: delete Day ${d}'}">Delete this day</button><div class="why" style="margin-top:6px">Its scenes go to the boneyard; later days move up.</div></div>`}}
+// the confirm step is kept across redraws (a save arriving between the two clicks used to reset it)
+let delDayAsk=null;{const _dp=dayPanel;dayPanel=function(E,d){const ask=delDayAsk===d;return _dp(E,d)+`<div class="sec"><button class="btn danger" onclick="if(delDayAsk===${d}){delDayAsk=null;delDay(${d})}else{delDayAsk=${d};this.textContent='Confirm: delete Day ${d}'}" onblur="setTimeout(()=>{if(delDayAsk===${d}&&!document.activeElement.closest('.btn.danger')){delDayAsk=null;const b=this;if(b.isConnected)b.textContent='Delete this day'}},150)">${ask?'Confirm: delete Day '+d:'Delete this day'}</button><div class="why" style="margin-top:6px">Its scenes go to the boneyard; later days move up.</div></div>`}}
 {const _ss=sdSheet;sdSheet=function(ids){if(!ids.length)return `<div class="hempty">No scenes yet. Add them in the Table view, or bring them in from Script Desk.</div>`;return _ss(ids)}}
 // ---- start
 async function boot(){GroveLogin.hold();chrome();document.querySelector('.wrap').hidden=true;home.hidden=true;let started=false;
@@ -2487,6 +2501,7 @@ boot();
 <script src="grove-break.js"></script>
 <script src="grove-split.js"></script>
 <script src="grove-scn.js"></script>
+<script src="grove-links.js"></script>
 <script src="data/sample-orchard-hours.js"></script>
 <script src="grove-keep.js"></script>
 <script src="grove-keys.js"></script>

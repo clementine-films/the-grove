@@ -26,7 +26,11 @@
   function feeds(id,pid,on){const col=CFAccount.collection('scriptdesk');if(!col||!id)return;
     return col.doc('g_'+id).set({kind:'g',p:{[pid]:on?true:firebase.firestore.FieldValue.delete()}},{merge:true}).catch(()=>{})}
 
-  const cat=c=>DEPTS.includes(c)?c:'Production notes';
+  /* a Script Desk category The Grove calls by another name (renamed or merged here, Dec 16, P10): ECATS[i].sdn lists the names
+     it answers to. A category The Grove doesn't have yet is made, so nothing lands in Production notes by mistake. */
+  const cat=c=>{c=String(c||'').trim();if(!c)return 'Production notes';if(DEPTS.includes(c))return c;const a=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>(x.sdn||[]).includes(c));if(a)return a.name;
+    if(typeof ECATS!=='undefined'&&!ECATS.some(x=>x.name===c)){ECATS.push({name:c,color:'#5f3dc4',auto:true,off:false,daily:true,hold:false,drop:false,minDrop:0,fields:[]});try{applyCats()}catch(x){}}
+    return DEPTS.includes(c)||(typeof ECATS!=='undefined'&&ECATS.some(x=>x.name===c))?c:'Production notes'};
   const castKey=nm=>String(nm).toUpperCase().replace(/\s*\(.*?\)\s*/g,'').trim();
   // find, or create with an id worked out from its category and name
   function sdEl(c,name){name=String(name).trim();if(!name)return null;let e=elFind(c,name,false);if(e)return e;
@@ -64,13 +68,34 @@
     for(const f of ['rel','ask','of','part','base','pt','pts','once']){if(sd[f])s[f]=sd[f];else delete s[f]}
     s.sdv=JSON.parse(JSON.stringify(sd));return chg}
   function renameScene(a,b){a=String(a);b=String(b);if(!S[a]||S[b])return;S[b]=S[a];delete S[a];
+    // the two-step move goes through '__mv' names: the paperwork follows only the real numbers
+    if(window.GroveLinks){if(!b.startsWith('__mv'))try{GroveLinks.sceneRen(a.startsWith('__mv')?(renameScene._from[a]||a):a,b)}catch(x){console.error(x)}else renameScene._from[b]=a}
     for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP'&&String(r.sc)===a)r.sc=typeof r.sc==='number'&&String(+b)===b?+b:b;
     for(let i=0;i<BONE.length;i++)if(String(BONE[i])===a)BONE[i]=b;
     for(const id in (SEQ&&SEQ.shots)||{})if(String(SEQ.shots[id].sc)===a)SEQ.shots[id].sc=b;
     if(SCRIPTS[a]){SCRIPTS[b]=SCRIPTS[a];delete SCRIPTS[a]}if(String(selSc)===a)selSc=b}
 
+  renameScene._from={};
+  /* renames made in Script Desk (Dec 16, P10): o.ren = [{c, tc, from, to, at}] (c 'cast' or a category's name). The cast member
+     keeps its number, actor and contacts; the element keeps its id, details and every link; a Day Player's or Background tag's
+     people, casting and release follow. Applied once each (link.ren keeps what was taken in). */
+  function applyRen(L,notes){if(!Array.isArray(L)||!L.length)return;const done=[];
+    for(const r of L){if(!r||!r.from||!r.to)continue;
+      if(r.c==='cast'){if(r.tc&&r.tc!=='cast')continue;const a=castKey(r.from),b=castKey(r.to);if(!a||!b||a===b)continue;
+        const ka=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===a);const kb=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===b);
+        if(ka!=null&&kb==null){CAST[ka].ch=b;delete CAST[ka].gch;done.push(a+' → '+b)}continue}
+      if(r.tc&&r.tc!==r.c)continue;const c=cat(r.c);const e=elFind(c,r.from,false);if(!e||e.name.toLowerCase()===String(r.to).toLowerCase())continue;
+      if(Object.values(EL).some(x=>x!==e&&x.cat===c&&x.name.toLowerCase()===String(r.to).toLowerCase()))continue;
+      const was=e.name;e.name=String(r.to).trim();e.name=e.name[0].toUpperCase()+e.name.slice(1);delete e.gnm;done.push(was+' → '+e.name);
+      try{if(window.GroveLinks)GroveLinks.elRenamed(e,was)}catch(x){console.error(x)}}
+    if(done.length&&notes)notes.push('Script Desk: renamed '+list(done))}
+
   function merge(o,lbl){lbl=lbl||'Script Desk';const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
-    const names={};for(const k in CAST)names[castKey(CAST[k].ch)]=+k;
+    applyRen(o.ren,out.notes);
+    // a name changed here and not yet taken in by Script Desk: its old name still finds the same cast member
+    const names={};for(const k in CAST)if(CAST[k].gch)names[castKey(CAST[k].gch.from)]=+k;for(const k in CAST)names[castKey(CAST[k].ch)]=+k;
+    {const sdCast=new Set();for(const x of o.scenes||[])for(const nm of x.cast||[])sdCast.add(castKey(nm));for(const k in CAST)if(CAST[k].gch&&sdCast.has(castKey(CAST[k].ch)))delete CAST[k].gch;
+     const sdEls=new Set();for(const x of o.scenes||[])for(const [c,items] of (x.bd||[]))for(const it of items||[])sdEls.add(cat(c)+'|'+String(it).trim().toLowerCase());for(const id in EL){const e=EL[id];if(e.gnm&&sdEls.has(e.cat+'|'+e.name.toLowerCase()))delete e.gnm}}
     const nextId=()=>Object.keys(CAST).length?Math.max(...Object.keys(CAST).map(Number))+1:1;
     const seen=new Set(),off=new Set(),fresh=new Set();const sdMin=new Set();
     // Script Desk's key for each scene this production already holds (so a renumbered scene stays the same scene)
@@ -139,7 +164,7 @@
     for(const k of Object.keys(CAST)){const c=CAST[k];if(!c.sd||used.has(String(k)))continue;
       const dp=Object.values(EL).find(e=>e.cat==='Day Players'&&castKey(e.name)===castKey(c.ch));
       if(dp){const t=[c.actor&&'Actor: '+c.actor,c.agent&&'Agent: '+c.agent].filter(Boolean).join(' · ');if(t&&!String(dp.notes||'').includes(t))dp.notes=(dp.notes?dp.notes+'\n':'')+t;
-        if(c.av&&c.av.length&&!(dp.av&&dp.av.length))dp.av=c.av;moved.push(c.ch+' to Day Players')}
+        if(c.av&&c.av.length&&!(dp.av&&dp.av.length))dp.av=c.av;moved.push(c.ch+' to Day Players');try{if(window.GroveLinks)GroveLinks.castToDp(k,dp.name)}catch(x){console.error(x)}}
       else castGone.push(c.ch);
       delete CAST[k];if(String(castSel)===String(k))castSel=null}
     // elements left in no scene
@@ -153,7 +178,8 @@
   }
 
   // take a scene out of the production entirely (schedule, boneyard, script, its shots)
-  function removeScene(k){k=String(k);for(const d in BOARD){const L=BOARD[d]||[];for(let i=L.length-1;i>=0;i--)if(L[i].t==='STRIP'&&String(L[i].sc)===k)L.splice(i,1)}
+  function removeScene(k){k=String(k);const ids=Object.keys((SEQ&&SEQ.shots)||{}).filter(id=>String(SEQ.shots[id].sc)===k);try{if(window.GroveLinks)GroveLinks.sceneGone(k,ids)}catch(x){console.error(x)}
+    for(const d in BOARD){const L=BOARD[d]||[];for(let i=L.length-1;i>=0;i--)if(L[i].t==='STRIP'&&String(L[i].sc)===k)L.splice(i,1)}
     for(let i=BONE.length-1;i>=0;i--)if(String(BONE[i])===k)BONE.splice(i,1);
     for(const id in (SEQ&&SEQ.shots)||{})if(String(SEQ.shots[id].sc)===k)delete SEQ.shots[id];
     delete S[k];delete SCRIPTS[k];if(String(selSc)===k)selSc=null;MSEL.splice(0,MSEL.length,...MSEL.filter(x=>String(x)!==k))}
@@ -188,7 +214,11 @@
     const col=CFAccount.collection('scriptdesk');if(!col)return;const h={};
     for(const k in S){const s=S[k];if(s.src!=='sd'||!s.sdk||!s.gEd||s.gEd<=(s.sdHd||0))continue;
       h[s.sdk]={ie:s.ie||'',set:s.set||'',tod:s.dn==='CONTINUOUS'?'':(s.dn||''),mods:s.mods||[],sday:s.story||'',ed:s.gEd}}
-    const body={kind:'g',h,sc:{cols:SC.cols,rows:SC.rows,cell:SC.cell}};if(window.GroveClear&&GroveClear.sdOut){try{Object.assign(body,GroveClear.sdOut())}catch(x){}}
+    const body={kind:'g',h,sc:{cols:SC.cols,rows:SC.rows,cell:SC.cell}};
+    // names changed here on Script Desk cast and elements (P10): Script Desk renames them the same way
+    {const ren=[];for(const k in CAST){const c=CAST[k];if(c.gch&&c.gch.from)ren.push({c:'cast',from:c.gch.from,to:c.ch,at:c.gch.at||0})}
+      for(const id in EL){const e=EL[id];if(!e.gnm||!e.gnm.from)continue;const C=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name===e.cat)||{};const sdc=(C.sdn&&C.sdn[0])||e.cat;ren.push({c:sdc,from:e.gnm.from,to:e.name,at:e.gnm.at||0})}
+      body.ren=ren}if(window.GroveClear&&GroveClear.sdOut){try{Object.assign(body,GroveClear.sdOut())}catch(x){}}
     // characters whose actor is under 18 (People › Minor) go to Script Desk as minors
     try{const h=GroveBoard&&GroveBoard.handle&&GroveBoard.handle();const mn=[];if(h)for(const r of h.all('pp')){const p=r.d||{};if(p.kind==='cast'&&p.minor&&p.ck&&CAST[p.ck])mn.push(CAST[p.ck].ch)}body.mn=mn}catch(x){}const j=JSON.stringify(body);if(j===lastOut)return;lastOut=j;
     col.doc('g_'+PROD.sd.id).set(body,{merge:true}).catch(()=>{lastOut=''})}catch(e){}}

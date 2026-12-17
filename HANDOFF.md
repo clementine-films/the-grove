@@ -2,9 +2,57 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**NEXT SESSION, START HERE (Arsh, Dec 16 17:10): continue the fix-1 edits at "## Dec 16 (03:48–)" — 1.1 is built; next 1.5 (P10) and 1.6 (P11),
-then the rest of that section's "Still to build" in order. Spec: the Master Findings doc's P-rows. The 15:30 work below is DONE and LIVE; nothing from it is
-waiting. Held, not agreed: the Schedule side menu folding away on a phone (she said "not yet").
+**NEXT SESSION, START HERE (Dec 16, evening): 1.5 (P10) and 1.6 (P11) are BUILT AND LIVE (board-v1797460000 + scriptdesk-v33), see
+"## Dec 16 (18:00–) — 1.5 / 1.6" below. Continue the fix-1 "Still to build" list at "## Dec 16 (03:48–)" in order: next is **1.2**
+(splitting big records), then 1.4 rest, 1.7 (P14), 1.8 homes (P15), 1.9 date module (P16), 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x; then discuss
+removing people from the budget. Spec: the Master Findings doc's P-rows (Claude Docs slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9; each P-row's
+"Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
+the Schedule side menu folding away on a phone (she said "not yet").
+
+## Dec 16 (18:00–) — 1.5 / 1.6: renames keep their links, cuts and deletes leave nothing behind. BUILT AND LIVE.
+Spec: P10 (17 sources: Clearances 4, 29 · Schedule 21, 23 · Budget 66 · Hub 37, 54, 61 · People 33, 34, 46, 47 · Script 4, 18, 19, 65 · Travel & Post 106)
+and P11 (Schedule 5, 19 · Budget 49, 54 · Clearances 5 · Script 31, 32, 96), all "Fix". Script 18's way = rec 53 (Fix): a rename made in The Grove
+goes back to Script Desk so the next update doesn't undo it.
+- **grove-links.js (new, after grove-scn.js):** `GroveLinks.rename(kind,a,b)` walks every non-Schedule record: a value equal to the name, a list item,
+  a map key, a short key ending in it (`loc:Orchard`, `F3|ph|Orchard`, `d:Regular`, `F3|… · Orchard`), and record ids ending in it (written the way
+  each id kind writes it: `clr~loc~Farm%20House`, `clx~…`, `pbx~F3_ph_Farm_House`, `nyf~la:…`); sensitive records keyed by the same id move too.
+  `loc(a,b)` (from index.html `renameLoc`, which People › Locations › Name calls) adds travel `legs` keys, `SEQ.pwr`, COMPANY MOVE banner words, and
+  drops a stray plain-name `loc~` record. Covers: agreement + signed copy + terms, permit Covers, the Book (COI, Public, items, photos, form ids),
+  call sheet `locO`, map pins, travel, On-Set location condition, scouting / tech scouts / Fix List / power queue, reminders "Days at", the Brief
+  element (`lk`, `loc:` keys), Schedule's From Locations card (`locq`).
+  `elRenamed(e,was)`: a Day Players / Background element renamed (Elements panel `elRename`, or Script Desk) moves the person `pp~d<role>`, their
+  contacts, release `clr~pp~d…` + signed copy, Casting candidates / sessions / role settings (`d:` / `b:` keys); only people records are walked.
+  `castToDp(ck,role)`: a cast member re-tagged as a Day Player (merge's tidy) hands over person, contacts, release, Casting (`c:k` → `d:role`).
+  `days(map)` + `seqDays(map)` (from `delDay`): per-day records cs / trv / dpr / os / live / tmap / bbh / phsend (+ sens dprpay / bbh) move up; the
+  deleted day's go; inside records: needs `ready` and typed days ("2–3, 4"), reminders "Certain days", Clearances `post` / `cp`, background release
+  days, permit days; Sequencer days, revisions (`SEQ.rev`), `lastO`, `base`, rules, accepted results, owed; cover set `d0`. A deleted day's shots are
+  unscheduled (no "Scheduled · Day 7" left). `sceneGone(sc,ids)` (from sdsync `removeScene`): the scene's lines leave every shooting order; needs
+  typed for it come off it (cut when nothing is left); a clearance for that scene alone is purged; Day Tracker plan rows for shots not started.
+  `sceneRen(a,b)` (from `renameScene`): DPR / On-Set / Day Tracker / needs / clearances follow a renumbered scene.
+  Moves are not deletes: `H.moving(fn)` (grove-data.js) keeps them out of the "N deleted" Undo bar; the Board's own moved record via `GroveLinks.willMove`.
+- **Deletes:** `GroveNeeds.purge(id)` (Delete / ⌘Delete): its Budget line (every unlocked version, `budgetDrop`), purchase + vendor payment in
+  Expenses (`ledgerDrop`), money record, settings that name it. `GroveClear.purge(id)` (clearance and permit Delete, and a scene's own clearance):
+  paper, master license, placement agreement, music cues, money, allowance line, the placement's need, Delivery proof stills, Financing entry.
+- **Script Desk ↔ The Grove renames:** Script Desk logs renames (`S.renLog`, kept in its state) and sends `ren` (its aliases + log) in the copy;
+  The Grove's merge `applyRen` renames in place (same cast number, actor, contacts; same element id and details; roles follow). A rename made in The
+  Grove on a Script Desk character / element waits as `CAST[k].gch` / `EL[id].gnm` (the old name still finds it), goes to Script Desk in `g_<id>.ren`
+  (`GroveSD.out`), Script Desk's `linkPull` applies it once (`S.gRen`), and the marker clears when Script Desk sends the new name.
+- **Categories:** renaming or merging a category keeps the Script Desk names it answers to (`ECATS[i].sdn`); a Script Desk category The Grove
+  doesn't have is made instead of landing in Production notes.
+- **Others:** Casting: renaming a confirmed actor only updates the Roster name (no second "cast as", nobody released). Brief: a hand-picked budget line
+  is still found after the element is renamed. School Gear: a picksheet item renamed on a new sheet keeps its id and hand match (review lists it
+  under "Renamed"). Shot Plot: a relettered shot stays the same Grove shot (matched by Shot Plot's shot id `spx`, or the one shot that left when one
+  arrived). Call sheet / DPR column cuts: two tables in one section with the same first heading are told apart (the second is `#2`).
+  Delete this day: the confirm survives a redraw; Return on a focused button in the Schedule panel presses it (it used to jump to the Date field).
+- **Tests (design/harness):** links.mjs 43/43 at 1440x900, 1280x800, 390x844 (fixtures, then her way: Locations › click › Name › type › Tab; ⌘Z / ⇧⌘Z;
+  leave and come back twice; refresh; rename again by keys; Delete this day by mouse; Remove scene; Elements rename; deletes by mouse).
+  links2.mjs 11/11 (Shot Plot reletter twice, picksheet pairing, confirmed actor, two same-heading tables, Delete this day by Tab + Return,
+  no "deleted" bar after a rename). linksblank.mjs 5/5 (BLANK=1). sdren-e2e.mjs 11/11 (both tools, one account, real link, refresh).
+  Regression: openundo 23/23, grid 50/50, needs 53/53, clr 5/5, mk 62/62, spi 61/61, hd-e2e 43/43, parts-e2e 104/104, dpr 60/60, brk 86/88 (same
+  two as before: undo of a break, "? lists banner and day keys").
+- **Not walked by a test:** the Brief's budget pick after a rename (the code path, not the screen); the picksheet PDF itself (the pairing was tested
+  on item lists); Travel & Post 106's "renaming a heading" (no column heading can be renamed today; the same-heading half is fixed and tested).
+- **Seen, not fixed:** Shooting Locations at 1280 leaves a wide empty middle and cuts the Sets column (4.5 tables).
 
 **FIRST (Dec 16, 15:30): Dec 16 work is DONE and LIVE (Grove board-v1797452000, Script Desk scriptdesk-v32).
 - Permit homes (part 1): see the 12:30 notes in git history; Script Desk's Permits now sorted the same way (Arsh: "Sort them the way the grove now does.
@@ -188,7 +236,7 @@ can't be opened from a new chat; work from the doc's P-rows (1.1=P1, 1.4=P7, 1.5
   control twice, leave and come back, refresh. Regression: wbtest 75/75, dpr.mjs 60/60, bbk 105/105, bud2 188/188, openundo 23/23 (one flaky run: hat:phs), hat6 177/177,
   credits 151/152 (the drag check is flaky on the old code too).
 - **Seen, not fixed:** the DPR page on a phone has no phone layout (side menu + page squeezed; part of 4.6). Permit status set to its own value doesn't change the Wrap Book.
-**Still to build (unchanged otherwise):** 1.2, 1.4 rest, 1.5, 1.6, 1.7, 1.8 homes, 1.9 date module, 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x; then discuss removing people from the budget.
+**Still to build (unchanged otherwise):** 1.2, 1.4 rest, ~~1.5, 1.6~~ (built Dec 16 evening, see above), 1.7, 1.8 homes, 1.9 date module, 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x; then discuss removing people from the budget.
 
 ## Dec 15 (21:20–) — Site-wide build (fix-1-site-wide-and-keys), PART 1 LIVE. The rest continues in a fresh session.
 Prompt: "Build the site-wide fixes and the one site-wide keyboard" (P1–P41, recs 1–24, K1–K84, C1–C12). Read the Master Findings doc
@@ -383,7 +431,7 @@ K85–K105 rec keys; plus everything in part 1's "Still to build" except 1.14 an
 - Never price anything on scheduling tools. Never invent numbers or quotes: cite a source or say "my assumption".
 - Don't propose removing estimate factors. Images are never attached automatically.
 - Follow her own templates' conventions exactly (Drive folder "SPRING NARRATIVES 2027" holds the current Shotlist Sequencer and Call Sheet templates).
-- Deploy: bump cache in `sw.js` (`board-vNNN`), commit, `git -c push.negotiate=true push`. Script Desk cache is `scriptdesk-v27`.
+- Deploy: bump cache in `sw.js` (`board-vNNN`), commit, `git -c push.negotiate=true push`. Script Desk cache is `scriptdesk-v33`.
 
 ## What's live
 - **Board (scheduling):** stripboard, Day Schedule, DOOD, Calendar, Schedule Summary, Layouts, Strip Colors, cast key, availability, multi-select moves.
