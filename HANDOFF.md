@@ -16,7 +16,7 @@ the Schedule side menu folding away on a phone (she said "not yet").
 - **Cast IDs on As Shot (grove-rev.js)** printed the raw key; now `castNo`.
 - **Tests:** design/harness/fix18.mjs 10/10 at 1440x900 and 390x844. Regression: links 43, needs 53, openundo 23.
 - **Not built, she hasn't agreed yet:** typing straight into the Shot List table; a better way to get shots into the Day Shooting Order (she asked for an idea:
-  flexible, back and forth, planning); Day Players and Background on the Day Shooting Order without clutter, kept apart from Cast (Supporting sits with Cast).
+  flexible, back and forth, planning), mock at design/shot-order/index.html (test: design/harness/mock-shot-order.mjs); Day Players and Background on the Day Shooting Order without clutter, kept apart from Cast (Supporting sits with Cast).
 
 ## Dec 18 (01:07–) — her four quick asks: scheduled scenes button, Cast ID order, Supporting cast, type-to-pick shot fields. BUILT AND LIVE (board-v1797583600).
 The fix-1 order above is unchanged: next is still 1.2.
