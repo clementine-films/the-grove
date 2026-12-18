@@ -9,6 +9,11 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (11:45–) — real lists on the Lighting Plan. BUILT AND LIVE (board-v1797615000). NEXT is still fix-1 at 1.2.
+- She said the dropdowns there "aren't real dropdowns, they're like a website memory fill". Dimmer / CCT and Mounting & Location were browser `<datalist>`s holding only words already used. They are now grove-combo.js
+  fields (`F.dim`, `F.mount`, id `lp:<Light ID>:<row>`) with an arrow, the whole list on one click, standard choices built in, and Create. A level and a color temperature sit together (30%, 5600K); 65 typed = 65%, 2900 = 2900K.
+- Test: light18.mjs. **The same browser popup is still on about 20 other fields** (search the code for `<datalist`): budget, casting, credits, delivery, festivals, music, people, post, travel. Not changed; offered to her.
+
 ## Dec 18 (09:32–) — Cast typed by number after a reorder. BUILT AND LIVE (board-v1797607000). NEXT is still fix-1 at 1.2.
 - She typed "1 2 3" in a Cast cell and 3 wasn't added. Cause: the cell matched a character's permanent key as well as the Cast ID shown, so after a reorder a number could land on the wrong person.
   Only the Cast ID or the name counts now. Someone who isn't in the scene is named in a message and the rest are kept. Test: design/harness/cast18.mjs.

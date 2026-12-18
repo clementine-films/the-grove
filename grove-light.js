@@ -7,11 +7,6 @@
    yet" row closed for that scene (its shots then work the no-lighting way). */
 (function(){
   'use strict';
-  // Dimmer / CCT and Mounting & Location: the text wraps in the cell (never cut off); clicking it opens the field with its suggestions
-  window.lpTxt=(L,i,k,list,v,cls)=>v?`<span class="lptx${cls}" tabindex="0" onclick="lpEd(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();lpEd(this)}">${esc(v)}</span><input class="lpt${cls}" list="${list}" value="${esc(v)}" hidden onchange="lpSet('${L}',${i},'${k}',this.value)" onblur="render()" onkeydown="if(event.key==='Enter')this.blur()">`
-    :`<input class="lpt${cls}" list="${list}" value="" onchange="lpSet('${L}',${i},'${k}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">`;
-  window.lpEd=el=>{const n=el.nextElementSibling;el.hidden=true;n.hidden=false;n.focus();n.select()};
-
   let pwOpen=false,pick=null,pickQ='';window.lpSel=null;
   const lib=()=>SEQ.lib||(SEQ.lib=lpLibDefault());
   const keyOK=L=>!!SEQ.key[L];
@@ -58,7 +53,7 @@
     const lidCell=`<div data-cm="light:${esc(L)}"><div class="lpidw"><button type="button" class="lid${k.nat?' nat':''}${lpSel===L?' sel':''}" title="Open Light ID ${esc(L)} · double-click for natural light" onclick="lpOpen('${L}')" ondblclick="lpNat('${L}')">${esc(L)}${k.img&&GroveImg.has(k.img)?'<i class="lidim" aria-hidden="true"></i>':''}</button>
       <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(26)}</button></div></div></div>`;
     const tr=(r,i)=>`<td>${chipsCell(L,i,'role')}</td><td>${fixCell(L,i)}</td><td>${chipsCell(L,i,'grip')}</td><td>${chipsCell(L,i,'gel')}</td>
-      <td>${lpTxt(L,i,'dim','lpDim',r.dim,'')}</td><td>${lpTxt(L,i,'mount','lpMount',r.mount,' wide')}</td>
+      <td>${GroveCombo.html(`lp:${L}:${i}`,'dim','Dimmer / CCT')}</td><td>${GroveCombo.html(`lp:${L}:${i}`,'mount','Mounting & Location')}</td>
       <td class="lpend">${pwrCell(L,i)}<b class="cx row" title="Remove row" onclick="lpRowDel('${L}',${i})">✕</b></td>`;
     let h=`<tbody><tr><td class="lpg" rowspan="${span}">${lidCell}</td><td class="lpg" rowspan="${span}" style="min-width:150px">${scCell}</td>`;
     if(rows.length)h+=tr(rows[0],0)+'</tr>'+rows.slice(1).map((r,i)=>`<tr>${tr(r,i+1)}</tr>`).join('')+`<tr><td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
@@ -97,8 +92,7 @@
     ${window.GroveScout&&GroveScout.pwrHTML?GroveScout.pwrHTML():''}
     <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn" onclick="lpSendEq()">Send to Equipment</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
     <div class="lpwrap"><div class="lptab"><table class="lp"><thead><tr><th>ID#</th><th>Scene / Shot</th><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead>
-    ${body||'<tbody><tr><td colspan="9">No Light IDs yet. Add one, then pick its scenes or shots.</td></tr></tbody>'}</table>
-    <datalist id="lpDim">${used('dim').map(v=>`<option value="${esc(v)}">`).join('')}</datalist><datalist id="lpMount">${used('mount').map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
+    ${body||'<tbody><tr><td colspan="9">No Light IDs yet. Add one, then pick its scenes or shots.</td></tr></tbody>'}</table></div>
     ${pwOpen?powerPanel():''}</div>`};
 
   // ---- the Light ID panel (click a letter): its image, natural light, turnaround, shots and notes
@@ -220,8 +214,6 @@
   .gne{display:inline-flex;flex-wrap:wrap;align-items:center}
   .lpsrc{font:400 11.5px Lato,sans-serif;color:#111;border:1px solid #bdb5a6;background:#fff;padding:1px 4px;max-width:150px}
   .lp .cx.row{opacity:0}.lp tr:hover .cx.row{opacity:1}
-  .lptx{display:block;width:90px;font:400 12px/1.35 Lato,sans-serif;color:#111;border:1px solid transparent;padding:2px 3px;white-space:normal;overflow-wrap:anywhere;cursor:text}.lptx.wide{width:150px}.lptx:hover,.lptx:focus{border-color:#bdb5a6;background:#fff;outline:0}
-  .lpt{width:90px;font:400 12px Lato,sans-serif;color:#111;border:1px solid transparent;padding:2px 3px;background:transparent}.lpt.wide{width:150px}.lpt:hover,.lpt:focus{border-color:#bdb5a6;background:#fff}
   .lpend{white-space:nowrap}
   .lpsc{font-weight:900;margin:0 0 3px;font-family:Lato,sans-serif;font-style:normal;color:#111}.lp .lpsh{display:inline-block;min-width:30px;text-align:center;font-size:11px;font-weight:900;padding:1px 4px;margin:0 3px 3px 0;border:1.5px solid #111;background:#111;color:#fff}
   .lp .lpsh.off{background:#fff;color:#111}
