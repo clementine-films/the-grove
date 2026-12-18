@@ -59,7 +59,7 @@
   function source(d,E){const L=E.L[d];if(!L)return null;const rows=[];const n={};const kk=k=>{n[k]=(n[k]||0)+1;return k+':'+(n[k]-1)};
     const banner=(lab,move)=>/CREW CALL|SET ?UP/i.test(lab)&&!n.PREP?'PREP':/MEAL|LUNCH/i.test(lab)?'MEAL':move||/MOVE/i.test(lab)?'MOVE':/WRAP/i.test(lab)?'WRAP':/RESET/i.test(lab)?'RESET':/TRAVEL/i.test(lab)?'TRAVEL':/PREP/i.test(lab)?'PREP':'NOTE';
     if(seqd(d)){const C=seqCalc(d);const R=runs();let cur=null;
-      for(const o of C.rows){if(o.r.t==='BAN'){cur=null;const k=banner(o.r.label||'',o.r.move);rows.push({key:kk(k),kind:k,label:k==='PREP'&&!rows.length?'Crew call & set up':k==='MEAL'?'Meal':k==='WRAP'?'Wrap':(o.r.label||k),s:o.start,dur:o.tot||0});continue}
+      for(const o of C.rows){if(o.r.scn){cur=null;if(!o.stale){const x={kind:'SCENE',sc:String(o.r.scn),pt:0,ids:[],s:o.start,dur:o.tot||0,board:1};x.key='sc:'+rk(x);rows.push(x)}continue}if(o.r.t==='BAN'){cur=null;const k=banner(o.r.label||'',o.r.move);rows.push({key:kk(k),kind:k,label:k==='PREP'&&!rows.length?'Crew call & set up':k==='MEAL'?'Meal':k==='WRAP'?'Wrap':(o.r.label||k),s:o.start,dur:o.tot||0});continue}
         if(!o.sh)continue;const sc=String(o.sh.sc);
         if(cur&&cur.sc===sc){cur.ids.push(o.r.id);cur.dur=o.start+(o.tot||0)-cur.s;continue}
         const u=(R[sc]||[]).find(x=>x.ids.includes(o.r.id));const pt=u?u.pt:0;
@@ -84,7 +84,7 @@
     for(let i=0;i<rows.length;i++){const r=rows[i];const ty=c.t[r.key];if(r.s==null)r.s=t;r.typed=!!(ty&&ty.t!=null);r.start=r.typed?ty.t:t;r.over=prevEnd!=null&&r.start<prevEnd-0.01?prevEnd-r.start:0;r.end=r.start+r.dur;t=r.end;prevEnd=r.end}
     const scenes=rows.filter(r=>r.kind==='SCENE');
     for(const r of scenes){const s=S[r.sc]||{};const whole=!r.pt;
-      r.cast=whole||!r.ids.length?(s.cast||[]).slice():[...new Set(r.ids.flatMap(id=>((SEQ.shots[id]||{}).cast||[]).map(Number)))].sort((x,y)=>x-y);
+      r.cast=whole||!r.ids.length?(s.cast||[]).slice():[...new Set(r.ids.flatMap(id=>((SEQ.shots[id]||{}).cast||[]).map(Number)))].sort(castCmp);
       if(!r.cast.length&&!whole)r.cast=(s.cast||[]).slice();
       r.e8=partE8(r.sc,r.pt,d);r.shots=r.ids.length||(()=>{try{const x=est(r.sc);return x.has?x.n:null}catch(er){return null}})();r.letters=r.ids.length?letters(r.ids):'';
       r.lab=typeof ptLab==='function'?ptLab(r.sc,r.pt):r.sc+(r.pt?' pt '+r.pt:'');r.dps=splitList((s.d||{})['Day Players'])}
@@ -98,7 +98,7 @@
     let code={};try{for(const it of doodRows(E,'Cast').items||[]){const x=(it.code[d]||'').split('/')[0].replace(/^P/,'').replace(/D$/,'');if(x)code[it.ck]=x}}catch(er){}
     // cast
     const cb={};for(const r of scenes)for(const k of r.cast){const x=cb[k]||(cb[k]={first:r.start,last:r.end,scs:[]});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end);x.scs.push(r.lab)}
-    const cast=Object.keys(cb).sort((x,y)=>x-y).map(k=>{const pp=GP()?GP().castPP(k):{id:'pp~c'+k};const pl=p.ppl[pp.id]||{};const cc=c.cast[k]||{};const x=cb[k];
+    const cast=Object.keys(cb).sort(castCmp).map(k=>{const pp=GP()?GP().castPP(k):{id:'pp~c'+k};const pl=p.ppl[pp.id]||{};const cc=c.cast[k]||{};const x=cb[k];
       const wcall=r15(x.first-P.prep);const call=pl.call!=null?pl.call:wcall;const st=code[k]||'W';
       const rem=[];if(st==='WF'||st==='SWF')rem.push('Wraps from the show today');if(pl.way==='pickup')rem.push('Picked up'+((pl.pick||(GP()&&GP().startLabel(pp)))?', '+(pl.pick||GP().startLabel(pp)):''));
       return {ck:k,id:pp.id,pp,name:(GP()?GP().nameOf(pp):'')||(CAST[k]||{}).actor||'',ch:(CAST[k]||{}).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
@@ -134,7 +134,7 @@
   const isMaster=x=>x.titles.some(t=>/producer/i.test(t)||/^director$/i.test(t.trim())||/^1st\s*ad$/i.test(t.trim())||/^first assistant director$/i.test(t.trim()));
   function recipients(M){const out=[];const crew=M.crew.filter(x=>!x.off);
     crew.filter(isMaster).forEach(x=>out.push({id:x.id,name:x.name,sub:x.title,sheet:'Master',x}));
-    M.cast.forEach(x=>out.push({id:x.id,name:x.name||castName(x.ch),sub:`${x.ck} · ${x.ch}`,sheet:'Cast',x}));
+    M.cast.forEach(x=>out.push({id:x.id,name:x.name||castName(x.ch),sub:`${castNo(x.ck)} · ${x.ch}`,sheet:'Cast',x}));
     M.dps.forEach(x=>out.push({id:x.id,name:x.name||castName(x.role),sub:x.role,sheet:'Cast',x}));
     crew.filter(x=>!isMaster(x)).forEach(x=>out.push({id:x.id,name:x.name,sub:x.title,sheet:'Crew',x}));
     return out}
@@ -382,7 +382,7 @@
     h+=`<table class="cs-t"><colgroup>${cols.map(w=>`<col style="width:${w}">`).join('')}</colgroup><thead><tr><th>Sc.</th><th>I/E</th><th>Set</th><th>D/N</th><th>Synopsis</th><th>Pgs</th><th>Shots</th><th>Cast</th><th>Est. Time</th><th>Location</th></tr></thead><tbody>`;
     M.rows.forEach((r,i)=>{const nx=M.rows[i+1];const ends=nx&&nx.over>0?`<small>ends ${clk(r.end)}</small>`:'';
       const tin=ti(r.start,r.typed,`GroveCall.rowTime(${JSON.stringify(r.key)},this.value)`,{hot:r.over>0,label:'Est. time'})+(r.over>0?`<small class="cs-hot">overlaps ${e(M.rows[i-1].kind==='SCENE'?'Sc '+M.rows[i-1].lab:M.rows[i-1].label)}</small>`:'')+ends;
-      if(r.kind==='SCENE'){const s=S[r.sc]||{};h+=`<tr><td><b>${e(r.lab)}</b>${r.letters&&r.pt?`<small>${e(r.letters)}</small>`:''}</td><td>${e(s.ie||'')}</td><td><b>${e(s.set||'')}</b></td><td>${e(s.dn||'')}</td><td><span class="syn" title="${e(s.syn||'')}">${e(s.syn||'')}</span></td><td>${e(pages(r.e8||0))}</td><td>${r.shots??'—'}</td><td>${e(r.cast.join(', '))}</td><td>${tin}</td><td>${e(s.loc||'')}</td></tr>`;return}
+      if(r.kind==='SCENE'){const s=S[r.sc]||{};h+=`<tr><td><b>${e(r.lab)}</b>${r.letters&&r.pt?`<small>${e(r.letters)}</small>`:''}</td><td>${e(s.ie||'')}</td><td><b>${e(s.set||'')}</b></td><td>${e(s.dn||'')}</td><td><span class="syn" title="${e(s.syn||'')}">${e(s.syn||'')}</span></td><td>${e(pages(r.e8||0))}</td><td>${r.shots??'—'}</td><td>${e(castNos(r.cast).join(', '))}</td><td>${tin}</td><td>${e(s.loc||'')}</td></tr>`;return}
       let lab=e(r.label);if(r.kind==='WRAP')lab=`Est. Crew load-out (${r.dur} min) · ${clk(r.end)} release`;else if(r.kind==='MEAL')lab=`Meal (${r.dur} min)`;else if(r.dur&&r.kind!=='NOTE')lab+=` (${r.dur} min)`;
       if(r.extra&&ed){const x=(M.c.extra||[]).find(y=>y.id===r.extra)||{};lab=`<input class="cs-tx" style="width:55%" value="${e(x.label||'')}" aria-label="Row label" onchange="GroveCall.rowF('${r.extra}','label',this.value)"> <input class="cs-tx" style="width:52px" type="number" min="0" value="${x.min||0}" aria-label="Minutes" onchange="GroveCall.rowF('${r.extra}','min',this.value)"> min <button class="cs-x" title="Remove row" onclick="GroveCall.rowDel('${r.extra}')">✕</button>`}
       h+=`<tr class="ban"><td colspan="8"><span class="tg">${TAG[r.kind]||'NOTE'}</span>${lab}</td><td>${tin}</td><td></td></tr>`});
@@ -396,7 +396,7 @@
     h+=`<div class="cs-sec"><h3>Cast</h3></div>`;
     if(!M.cast.length)h+=`<div class="cs-empty">No cast in this day's scenes.</div>`;
     else h+=`<table class="cs-t"><colgroup><col style="width:4%"><col style="width:21%"><col style="width:7%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:14%"><col></colgroup><thead><tr><th>ID</th><th>Actor · Character</th><th>Status</th><th>Call</th><th>Hair / Makeup</th><th>On Set</th><th>Report To</th><th>Remarks</th></tr></thead><tbody>${M.cast.map(x=>{const ctip=tipOf(M.p,'p:'+x.id+':call');
-      return `<tr><td>${e(x.ck)}</td><td><b>${e(x.name||'Unnamed')}</b> as ${e(x.ch)}${x.minor?` <span class="cs-hot">MINOR</span>${mi.some(q=>q.ck===x.ck)?`<div class="cs-mi">${mi.filter(q=>q.ck===x.ck).map(q=>q.what).join('<br>')}</div>`:''}`:''}</td><td><span class="cs-st ${/F/.test(x.status)?'f':''}">${e(x.status)}</span></td>
+      return `<tr><td>${e(castNo(x.ck))}</td><td><b>${e(x.name||'Unnamed')}</b> as ${e(x.ch)}${x.minor?` <span class="cs-hot">MINOR</span>${mi.some(q=>q.ck===x.ck)?`<div class="cs-mi">${mi.filter(q=>q.ck===x.ck).map(q=>q.what).join('<br>')}</div>`:''}`:''}</td><td><span class="cs-st ${/F/.test(x.status)?'f':''}">${e(x.status)}</span></td>
         <td class="${ctip?'cs-tip':''}" ${ctip?`data-tip="${e(ctip)}"`:''}>${ti(x.call,x.callT,`GroveCall.person(${JSON.stringify(x.id)},'call',this.value)`,{label:'Call'})}</td><td>${ti(x.hmu,x.hmuT,`GroveCall.castF(${JSON.stringify(x.ck)},'hmu',this.value)`,{label:'Hair and makeup'})}</td>
         <td>${ti(x.onset,x.onsetT,`GroveCall.castF(${JSON.stringify(x.ck)},'onset',this.value)`,{label:'On set'})}</td><td>${M.meetOp?repSel(x.rep,x.repT,`GroveCall.person(${JSON.stringify(x.id)},'rep',this.value)`):'Set'}</td>
         <td><input class="cs-tx ${x.remT?'':'w'}" ${dis()} value="${e(x.rem)}" aria-label="Remarks" onchange="GroveCall.castF(${a(x.ck)},'rem',this.value)"></td></tr>`}).join('')}</tbody></table>`;

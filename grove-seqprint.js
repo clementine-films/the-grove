@@ -28,7 +28,7 @@
   const slug=s=>`${s.ie?esc(s.ie)+' ':''}${esc(s.set||'')}`;
   // Dept. = the shot's key department item (starred in the shot panel), optional
   const dnTxt=x=>{const n=(x.dn||[]).find(n=>n[2]&&String(n[1]||'').trim());return n?`<b>${esc(n[0])}:</b> ${esc(n[1])}`:''};
-  const castTxt=x=>(x.cast||[]).map(c=>`${c}${CAST[c]?'-'+esc(CAST[c].ch):''}`).join(', ');
+  const castTxt=x=>(x.cast||[]).slice().sort(castCmp).map(c=>`${castNo(c)}${CAST[c]?'-'+esc(CAST[c].ch):''}`).join(', ');
 
   // ---- shooting days. One table for both pages, in the order of her template's "Day N Print" tab; portrait puts
   // Cast, Dept. and Notes under the description so the rest keep their own columns. Rows are middle-aligned.
@@ -45,7 +45,7 @@
       :{'Day':4,'#':3,'Slugline':11,'D/N':9.5,'Sc / Shot':6,'Type':7.5,'Lens':5.5,'Rig':7.5,'Light':6.5,'Mvmt.':8,'Est. Start':8,'Dur.':5.5,'Est. Dur.':6};
     const used=K.reduce((a,k)=>a+(W[k]||0),0);const di=K.indexOf('Action on Screen');
     let b='';for(const o of rows){
-      if(o.r.t==='BAN'){const tail=(story?0:1)+1+(land?1:0);b+=`<tr class="sqban${PREP.test(o.r.label)?' prep':''}"><td colspan="${K.length-tail}">${esc(o.r.label)}</td>${story?'':`<td class="r"><b>${clock(o.start)}</b></td>`}<td class="r"><b>${hm(o.tot)}</b></td>${land?'<td></td>':''}</tr>`;continue}
+      if(o.stale)continue;if(o.r.t==='BAN'){const tail=(story?0:1)+1+(land?1:0);b+=`<tr class="sqban${PREP.test(o.r.label)?' prep':''}"><td colspan="${K.length-tail}"${o.r.scn&&S[o.r.scn]?` style="background:${stripColor(S[o.r.scn])};color:#000"`:''}>${o.r.scn&&S[o.r.scn]?esc(['Sc '+o.r.scn,S[o.r.scn].ie,S[o.r.scn].set,S[o.r.scn].dn].filter(Boolean).join(' · ')):esc(o.r.label)}</td>${story?'':`<td class="r"><b>${clock(o.start)}</b></td>`}<td class="r"><b>${hm(o.tot)}</b></td>${land?'<td></td>':''}</tr>`;continue}
       const x=o.sh,s=S[x.sc]||{};const col=S[x.sc]?`background:${stripColor(s)};color:#000`:'';
       const dn=c.dn?dnTxt(x):'',nt=String(x.notes||'').trim();
       const lt=`${o.L?`<span class="sqlid${SEQ.key[o.L]&&SEQ.key[o.L].nat?' nat':''}">${esc(o.L)}</span>`:''}${o.kind==='turn'?`<span class="sqtn" title="Turnaround">${ARROW(15)}</span>`:''}`;

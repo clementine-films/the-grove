@@ -104,7 +104,7 @@
   const dayName=k=>`Day ${dayNum(k)||k}`;
   function scDay(sc){const B=BRD();for(const d in B)if((B[d]||[]).some(r=>r&&r.t==='STRIP'&&String(r.sc)===String(sc)))return d;return null}
   const dayScs=d=>((BRD()[d]||[]).filter(r=>r&&r.t==='STRIP').map(r=>String(r.sc))).filter(sc=>SCN()[sc]);
-  const castKeys=()=>Object.keys(typeof CAST!=='undefined'&&CAST?CAST:{}).sort((x,y)=>parseFloat(x)-parseFloat(y));
+  const castKeys=()=>typeof CAST!=='undefined'&&CAST?castKs():[];
   const roleName=k=>{const c=(typeof CAST!=='undefined'&&CAST&&CAST[k])||{};const n=T(c.ch||'');return n?n.charAt(0)+n.slice(1).toLowerCase().replace(/(\s)([a-z])/g,(m,s,x)=>s+x.toUpperCase()):'Role '+k};
   const castScs=k=>scKeys().filter(s=>((SCN()[s]||{}).cast||[]).map(String).includes(String(k)));
   const LOCS_=()=>typeof LOCS!=='undefined'&&LOCS?LOCS:{};

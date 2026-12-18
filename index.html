@@ -512,6 +512,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .sqdh h2{font-family:"EB Garamond",serif;font-size:21px;margin:0}.sqdh .k{font-size:10px;text-transform:capitalize;margin-right:5px}
 .sqdh input{width:84px;font:inherit;font-weight:900;border:1px solid #777;background:#222!important;color:#fff!important;-webkit-text-fill-color:#fff;padding:1px 4px}
 .tin{width:38px;font:inherit;color:#111;border:1px solid transparent;text-align:right;background:transparent;padding:0 2px}.tin:hover{border-color:#b9b0a0;background:#fff}.tin:focus{outline:0;border-color:var(--or);background:#fff}.tin.tt{width:50px;font-weight:900}
+.sqscn td{border-bottom:1px solid #e4ddd0;vertical-align:middle}.sqscl{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700}.sqscl b{font-weight:900}.sqscl .btn{margin-left:4px;flex:none}
 .sqban td{background:#eeece1;font-weight:700}.sqban.prep td{background:#d6d6d6}
 .hdl{cursor:grab;font-weight:900;user-select:none;width:14px}
 .sqx{cursor:pointer;margin-left:6px;font-weight:900}
@@ -536,11 +537,6 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .sqbanl{font:700 inherit;font-weight:700;width:100%;resize:none;overflow:hidden;display:block;line-height:1.35;padding:2px 3px}
 .doodpart{font:900 11px Lato,sans-serif;margin:6px 0 4px;color:#111}
 .sqt.so th.r,.stt th{white-space:normal;line-height:1.2}.sqt.so th.r{min-width:40px;max-width:64px}.sqt.so td.r,.sqt.so td:last-child{white-space:nowrap}.sqt.so th.r .u{white-space:nowrap}.stt td.stslug{min-width:170px}.stt th{min-width:40px}.stt{min-width:0;width:100%}
-.lnsb{display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;font-size:13px;color:#111;background:#fff;border:1px solid #111;padding:6px 8px;cursor:pointer;text-align:left}.lnsb i{font-style:normal;font-size:11px}
-.lensm{position:fixed;z-index:96;background:#fff;border:1.5px solid #111;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:320px;overflow:auto;font:13px Lato,sans-serif;color:#111}
-.lensm .lr{display:flex;align-items:center}.lensm .li{flex:1;display:block;width:100%;text-align:left;background:#fff;border:0;padding:6px 10px;font:inherit;color:#111;cursor:pointer}.lensm .li:hover{background:#f6efe3}.lensm .li.on{font-weight:900}
-.lensm .lx{border:0;background:none;color:#111;font:900 12px Lato,sans-serif;padding:6px 10px;cursor:pointer;white-space:nowrap}.lensm .lx:hover{color:#b00012}.lensm .lx.ask{color:#fff;background:#b00012}
-.lensm .ln{width:calc(100% - 12px);margin:6px;font:inherit;border:1px solid #111;padding:5px 7px;color:#111}
 .tmhd{display:flex;align-items:center;gap:12px}.tmi{width:26px;height:26px;border-radius:50%;border:1.5px solid #111;background:#fff;color:#111;font:italic 700 15px Georgia,serif;cursor:pointer;padding:0}.tmi.on{background:#111;color:#fff}
 .tminfo{border:1.5px solid #111;background:#fff;padding:10px 14px;margin:0 0 14px;max-width:760px;font:400 13px/1.45 Lato,sans-serif;color:#111}.tminfo p{margin:4px 0}.tminfo b{font-weight:900;margin-right:4px}
 #sqWhy{position:fixed;z-index:9999;display:none;max-width:340px;background:#111;color:#fff;font:600 12.5px/1.45 Lato,sans-serif;padding:8px 10px;white-space:pre-line;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}#sqWhy.on{display:block}
@@ -786,16 +782,35 @@ function castTimes(L){const ct={};
 // ===== checks =====
 // a scene can list a cast ID before that cast member has a record (typed in, or from an older import): give it one,
 // with the name left blank to fill in, so every view and report can show it
+// ---- Cast IDs. The key in CAST is the character's permanent link: every tool's records (contacts, releases, casting, budget,
+// call sheets) point at it, so it never changes. The numbers people see are kept together in one record, castno {key: number}
+// (so one move is one Undo step); a character not in it shows its key.
+function castNoMap(){try{const r=GroveBoard.handle().get('castno');return (r&&r.d&&r.d.n)||{}}catch(e){return {}}}
+function castNoSave(m){const o={};for(const k in m)if(CAST[k]&&String(m[k])!==String(+k))o[k]=m[k];const h=GroveBoard.handle();if(h)h.put('castno',{t:'castno',ar:'base',w:['sched','seq','people'],d:{n:o}})}
+function castNo(k){const n=castNoMap()[k];return n!=null&&CAST[k]?n:(isNaN(+k)?k:+k)}
+function castCmp(a,b){return (+castNo(a)||0)-(+castNo(b)||0)||String(a).localeCompare(String(b))}
+function castKs(){return Object.keys(CAST).sort(castCmp)}
+function castNos(list){return (list||[]).slice().sort(castCmp).map(castNo)}
+function castByNo(n){return castKs().find(k=>String(castNo(k))===String(n))}
+function castNext(){return Math.max(0,...Object.keys(castNoMap()).map(Number),...Object.keys(CAST).map(Number),...Object.keys(CAST).map(k=>+castNo(k)||0))+1}
+// Principal or Supporting: set on the person in People; the Budget's cast accounts and the casting breakdown follow it.
+// (A role marked Supporting in the casting breakdown before Dec 18 still counts until it's set in People.)
+function castSup(k){const c=CAST[k];if(!c)return false;if(c.sup!=null)return !!c.sup;try{const r=GroveBoard.handle().get('castcfg');return (((r&&r.d&&r.d.roles)||{})['c:'+k]||{}).size==='Supporting'}catch(e){return false}}
+// give a character another number. One nobody has is simply taken. One in use: whoever has it steps along toward the number
+// that was just left (or the first free one), and so on down the line. Locked IDs stay where they are.
+function castMove(k,n){n=Math.round(+n);if(!CAST[k]||!(n>0)||n===castNo(k))return true;if(CAST[k].lock)return false;const step=n<castNo(k)?1:-1;
+ const M=Object.assign({},castNoMap()),at={};for(const x in CAST)if(x!==String(k))at[castNo(x)]=x;if(at[n]!=null&&CAST[at[n]].lock)return false;let mv=String(k),to=n;
+ while(mv!=null){const nx=at[to];M[mv]=to;at[to]=mv;mv=nx;if(mv!=null){do to+=step;while(at[to]!=null&&CAST[at[to]].lock)}}castNoSave(M);return true}
 function castFix(){for(const k in S)for(const c of (S[k].cast||[]))if(c!=null&&!CAST[c])CAST[c]={ch:'',actor:''}}
 function evaluate(B){castFix();const L=layout(B),ct=castTimes(L),res=[];
  for(const d in L){const l=L[d],len=(l.wrap-l.call)/60;
   res.push({src:'Agreement',k:'len',text:`Day ${d} is no longer than ${P.maxDay} hours`,st:len<=P.maxDay?'PASS':'FAIL',day:+d,row:'END',reason:`Day length ${dur(l.wrap-l.call)}`,brief:dur(l.wrap-l.call)});
   if(l.meal){const a=l.meal.start-l.call;res.push({src:'Agreement',k:'meal',text:`Day ${d}: meal starts within ${P.meal} hours of crew call`,st:a/60<=P.meal?'PASS':'FAIL',day:+d,row:'MEAL',reason:`Meal starts ${clock(l.meal.start)}, ${dur(a)} after call (limit ${P.meal} hr)`,brief:`Meal ${dur(a)} after call`});}
   else res.push({src:'Agreement',k:'hasmeal',text:`Day ${d} has a meal`,st:(l.wrap-l.call)/60>P.meal?'FAIL':'PASS',day:+d,row:'END',reason:'No MEAL banner on this day',brief:'No meal'});}
- for(const c in CAST)for(const off of CAST[c].off||[]){const w=ct[off]&&ct[off][c];res.push({src:'Cast tab',k:'avail',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${off}`,st:w?'FAIL':'PASS',day:+off,reason:w?`${CAST[c].ch} is scheduled on Day ${off}`:'',brief:`${who1(c)} · unavailable`})}
+ for(const c in CAST)for(const off of CAST[c].off||[]){const w=ct[off]&&ct[off][c];res.push({src:'Cast tab',k:'avail',text:`${CAST[c].ch} (cast #${castNo(c)}) is unavailable on Day ${off}`,st:w?'FAIL':'PASS',day:+off,reason:w?`${CAST[c].ch} is scheduled on Day ${off}`:'',brief:`${who1(c)} · unavailable`})}
  {const dk=Object.keys(L).map(Number).sort((a,b)=>a-b);for(let i=0;i+1<dk.length;i++){const a=dk[i],b=dk[i+1],ra=L[b].call+1440-L[a].wrap;
   res.push({src:'Agreement',k:'crest',brief:`${dur(ra)} of rest`,text:`Crew turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCrew} hours`,st:ra/60>=P.turnCrew?'PASS':'FAIL',day:b,reason:`Day ${a} wraps ${clock(L[a].wrap)} and Day ${b} calls ${clock(L[b].call)}: ${dur(ra)} of rest.`});
-  for(const c in (ct[a]||{}))if(ct[b]&&ct[b][c]&&CAST[c]){const rc=ct[b][c].call+1440-ct[a][c].out;if(rc/60<P.turnCast)res.push({src:'Agreement',k:'castrest',brief:`${who1(c)} · ${dur(rc)}`,text:`${CAST[c].ch} (cast #${c}) turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCast} hours`,st:'FAIL',day:b,reason:`Released ${clock(ct[a][c].out)} on Day ${a} and called ${clock(ct[b][c].call)} on Day ${b}: ${dur(rc)} of rest.`})}}}
+  for(const c in (ct[a]||{}))if(ct[b]&&ct[b][c]&&CAST[c]){const rc=ct[b][c].call+1440-ct[a][c].out;if(rc/60<P.turnCast)res.push({src:'Agreement',k:'castrest',brief:`${who1(c)} · ${dur(rc)}`,text:`${CAST[c].ch} (cast #${castNo(c)}) turnaround (rest), Day ${a} to Day ${b}: at least ${P.turnCast} hours`,st:'FAIL',day:b,reason:`Released ${clock(ct[a][c].out)} on Day ${a} and called ${clock(ct[b][c].call)} on Day ${b}: ${dur(rc)} of rest.`})}}}
  res.push({src:'Template',k:'once',text:'Every scene scheduled exactly once',st:BONE.length?'FAIL':'PASS',reason:BONE.length?`Unscheduled: Sc ${BONE.join(', ')}`:'',brief:BONE.length?`${listAnd(BONE.map(x=>'Sc '+x))} ${BONE.length>1?"aren't":"isn't"} on a day`:''});
  RULES=RULES.filter(r=>!ruleGone(r));
  for(const r of RULES){let st='PASS',reason='',brief='',sc=null,day=null;try{{
@@ -818,7 +833,7 @@ function evaluate(B){castFix();const L=layout(B),ct=castTimes(L),res=[];
 // built-in (REQUIRED) checks accepted for now: {key:[days]} (day 0 = a whole-row check)
 function accApply(res,A){A=A||{};for(const r of res)if(r.k&&r.st==='FAIL'&&A[r.k]&&A[r.k].includes(r.day==null?0:+r.day))r.st='ACC'}
 const dur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h?`${h} hr${n?` ${n} min`:''}`:`${n} min`};
-const who1=c=>`${CAST[c]&&CAST[c].ch?castName(CAST[c].ch):'Cast'} (#${c})`;
+const who1=c=>`${CAST[c]&&CAST[c].ch?castName(CAST[c].ch):'Cast'} (#${castNo(c)})`;
 const castName=n=>String(n).toLowerCase().replace(/(^|[\s'-])([a-z])/g,(a,b,c)=>b+c.toUpperCase());
 const listAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
 // a rule whose cast member, scene, location or day is no longer in the production goes away (Arsh, Dec 4)
@@ -830,7 +845,7 @@ function ruleGone(r){const t=r.type,blank=v=>v==null||v==='';
  if(t==='Day wraps by'){if(!DAYS[r.subj])return `Day ${r.subj||'?'} is no longer in the schedule`}
  if(t==='Scene during'||t==='Scene between'){if(blank(r.subj)||!S[r.subj])return `Sc ${r.subj||'?'} is no longer in this production`}
  return ''}
-function ruleText(r){const who=k=>CAST[k]?`${CAST[k].ch} (cast #${k})`:`cast #${k}`;const pre=r.must===false?'Try to ':'';const low=t=>pre?t[0].toLowerCase()+t.slice(1):t;
+function ruleText(r){const who=k=>CAST[k]?`${CAST[k].ch} (cast #${castNo(k)})`:`cast #${k}`;const pre=r.must===false?'Try to ':'';const low=t=>pre?t[0].toLowerCase()+t.slice(1):t;
  let t;if(r.type==='Cast released by')t=`Release ${who(r.subj)} by ${clock(r.val)} on Day ${r.day}`;
  else if(r.type==='Before (same day)')t=`Shoot Sc ${r.subj} before Sc ${r.val} when they're on the same day`;
  else if(r.type==='Scene on day')t=`Shoot Sc ${r.subj} on Day ${r.val}`;
@@ -941,7 +956,7 @@ function banPanel(E,d,i){const r=E.L[d].rows[i],b=BOARD[d][i],bad=E.res.filter(x
  <div class="sec"><button class="btn" onclick="BOARD[${d}].splice(${i},1);selB=null;render()">Delete banner</button></div>`}
 // ===== scene data =====
 let sdView='table',sdSet='Scene',sdSel=null,sdTab='Breakdown',sdQ='';
-function castStr(s){return s.cast.length?s.cast.map(k=>`${k} - ${CAST[k].ch}`).join(', '):'—'}
+function castStr(s){return s.cast.length?s.cast.slice().sort(castCmp).map(k=>`${castNo(k)} - ${CAST[k].ch}`).join(', '):'—'}
 function sdHTML(){const ids=Object.keys(S).filter(sc=>!sdQ||(sc+' '+S[sc].set+' '+S[sc].loc+' '+castStr(S[sc])).toLowerCase().includes(sdQ.toLowerCase())).sort((a,b)=>parseFloat(a)-parseFloat(b));
  let h=`<div class="ph1"><h1>Scene Data</h1></div><div class="sdtop"><span class="seg"><button class="${sdView==='table'?'on':''}" onclick="sdView='table';render()">Table</button><button class="${sdView==='sheet'?'on':''}" onclick="sdView='sheet';if(!sdSel)sdSel='${ids[0]}';render()">Breakdown sheets</button></span>
  ${sdView==='table'?`<span class="seg">${['Scene','Shoot time','Departments','Notes'].map(t=>`<button class="${sdSet===t?'on':''}" onclick="sdSet='${t}';render()">${t}</button>`).join('')}</span>`:''}
@@ -966,16 +981,16 @@ function sdTable(ids){const cs=sdSet;let cols,cell;
  if(cs==='Scene')t+=`<tr class="newr"><td colspan="${cols.length}" class="newrow"><div style="display:grid;grid-template-columns:64px 1.3fr 1.6fr 1fr 74px 150px 56px auto;gap:8px;align-items:center">
   <input class="nin" id="nsN" placeholder="Sc #" onkeydown="nsKey(event)" onpaste="nsPaste(event)"><input class="nin" id="nsSlug" placeholder="INT. KITCHEN - MORNING" onkeydown="nsKey(event)"><input class="nin" id="nsSyn" placeholder="Synopsis" onkeydown="nsKey(event)"><input class="nin" id="nsLoc" placeholder="Shooting location" onkeydown="nsKey(event)"><input class="nin" id="nsPg" placeholder="Pages" onkeydown="nsKey(event)"><input class="nin" id="nsCast" placeholder="Cast IDs: 1, 2" oninput="nsCastHint()" onkeydown="nsKey(event)"><input class="nin" id="nsBg" placeholder="BG" onkeydown="nsKey(event)"><button class="btn or" onclick="addScene()">Add scene ⏎</button></div><div id="nsHint" style="font-size:11.5px;margin-top:5px">New scene: Tab between fields, Enter to add. It lands in the boneyard, ready to schedule. To bring in many at once, paste rows from a spreadsheet into Sc #.</div></td></tr>`;
  return t+'</tbody></table></div>'}
-function nsCastHint(){const v=nsCast.value.split(/[,\s]+/).filter(Boolean);nsHint.innerHTML=v.length?'Cast: '+v.map(k=>CAST[k]?`${k} - ${CAST[k].ch}`:`<b style="color:#b00012">${k} - new cast ID</b>`).join(', '):'New scene: Tab between fields, Enter to add.'}
+function nsCastHint(){const v=nsCast.value.split(/[,\s]+/).filter(Boolean);nsHint.innerHTML=v.length?'Cast: '+v.map(k=>castByNo(k)!=null?`${k} - ${CAST[castByNo(k)].ch}`:`<b style="color:#b00012">${k} - new cast ID</b>`).join(', '):'New scene: Tab between fields, Enter to add.'}
 let PASTE=[];
 function parseRow(c){const n=(c[0]||'').trim().toUpperCase(),m=(c[1]||'').trim().toUpperCase().match(/^(INT\.?\/EXT\.?|INT\.?|EXT\.?)\s*(.*?)\s*[-–]\s*([A-Z ]+)$/),e8=parsePages(c[4]||'1/8');
- const ids=(c[5]||'').split(/[,\s]+/).filter(Boolean);return {n,ie:m?m[1].replace(/\./g,''):'INT',dn:m?m[3].trim():'DAY',set:m?m[2]:(c[1]||'').trim().toUpperCase(),syn:(c[2]||'').trim(),loc:(c[3]||'').trim(),e8:e8==null?1:e8,cast:ids.map(Number).filter(k=>CAST[k]),newIds:ids.filter(k=>!CAST[k]),bg:+c[6]||0,dup:!!S[n]||!n,bad:!m}}
+ const ids=(c[5]||'').split(/[,\s]+/).filter(Boolean);return {n,ie:m?m[1].replace(/\./g,''):'INT',dn:m?m[3].trim():'DAY',set:m?m[2]:(c[1]||'').trim().toUpperCase(),syn:(c[2]||'').trim(),loc:(c[3]||'').trim(),e8:e8==null?1:e8,cast:ids.map(castByNo).filter(k=>k!=null).map(Number),newIds:ids.filter(k=>castByNo(k)==null),bg:+c[6]||0,dup:!!S[n]||!n,bad:!m}}
 function nsPaste(ev){const t=(ev.clipboardData||window.clipboardData).getData('text');if(!t.includes('\n')&&!t.includes('\t'))return;ev.preventDefault();
  PASTE=t.trim().split(/\r?\n/).map(l=>parseRow(l.split('\t')));showPaste()}
 function showPaste(){let o=document.getElementById('pasteov');if(!o){o=document.createElement('div');o.id='pasteov';document.body.appendChild(o)}
  const ok=PASTE.filter(r=>!r.dup).length;
  o.innerHTML=`<div class="pbox"><h2 style="margin:0 0 4px;font-family:'EB Garamond',serif">Paste ${PASTE.length} scene${PASTE.length>1?'s':''}</h2><div style="font-size:12.5px;margin-bottom:10px">Columns read as: Scene · Slugline · Synopsis · Shooting location · Pages · Cast IDs · BG. Check them before adding.</div>
- <table class="sdt"><thead><tr><th>Scene</th><th>I/E</th><th>D/N</th><th>Set</th><th>Synopsis</th><th>Location</th><th class="r">Pages</th><th>Cast</th><th class="r">BG</th><th></th></tr></thead><tbody>${PASTE.map(r=>`<tr><td><b>${r.n}</b></td><td>${r.ie}</td><td>${r.dn}</td><td><b>${r.set}</b></td><td>${r.syn}</td><td>${r.loc}</td><td class="r">${pages(r.e8)}</td><td>${r.cast.map(k=>k+' - '+CAST[k].ch).concat(r.newIds.map(k=>`<b style="color:#b00012">${k} - new</b>`)).join(', ')}</td><td class="r">${r.bg}</td><td>${r.dup?'<b style="color:#b00012">Already exists, skipped</b>':r.bad?'<span style="color:#bd5103">Slugline not recognised, check I/E and D/N</span>':'✓'}</td></tr>`).join('')}</tbody></table>
+ <table class="sdt"><thead><tr><th>Scene</th><th>I/E</th><th>D/N</th><th>Set</th><th>Synopsis</th><th>Location</th><th class="r">Pages</th><th>Cast</th><th class="r">BG</th><th></th></tr></thead><tbody>${PASTE.map(r=>`<tr><td><b>${r.n}</b></td><td>${r.ie}</td><td>${r.dn}</td><td><b>${r.set}</b></td><td>${r.syn}</td><td>${r.loc}</td><td class="r">${pages(r.e8)}</td><td>${r.cast.map(k=>castNo(k)+' - '+CAST[k].ch).concat(r.newIds.map(k=>`<b style="color:#b00012">${k} - new</b>`)).join(', ')}</td><td class="r">${r.bg}</td><td>${r.dup?'<b style="color:#b00012">Already exists, skipped</b>':r.bad?'<span style="color:#bd5103">Slugline not recognised, check I/E and D/N</span>':'✓'}</td></tr>`).join('')}</tbody></table>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="pasteov.remove()">Cancel</button><button class="btn or" onclick="addPaste()">Add ${ok} to the boneyard</button></div></div>`}
 function addPaste(){let n=0;for(const r of PASTE){if(r.dup)continue;S[r.n]=mk({src:'manual',ie:r.ie,dn:r.dn,set:r.set,syn:r.syn,loc:r.loc,e8:r.e8,cast:r.cast,bg:r.bg});BONE.push(r.n);n++}pasteov.remove();toast(n+' scene'+(n===1?'':'s')+' added to the boneyard');render()}
 function nsKey(e){if(e.key==='Enter'){e.preventDefault();addScene()}}
@@ -999,7 +1014,7 @@ function sheetTab(sc,E){const s=S[sc],e=est(sc),d=dayOf(BOARD,sc),g=sugg(sc),tab
  if(tab==='Breakdown'){const used=DEPTS.filter(k=>s.d[k]!=null&&s.d[k]!==''||(window._showD||{})[sc+k]);
   h+=`<div class="shsec"><h3>Set and synopsis</h3><div class="setrow"><div class="f"><label>Set</label><input value="${esc(setParts(s.set)[0])}" style="font-weight:900" placeholder="e.g. APARTMENT" onchange="setSet('${sc}',this.value,null)"></div><div class="f"><label>Area within the set (optional)</label><input value="${esc(setParts(s.set)[1])}" style="font-weight:900" placeholder="e.g. HALLWAY" onchange="setSet('${sc}',null,this.value)"></div></div>
   <div class="f" style="margin-top:8px"><label>Synopsis</label><textarea rows="3" onchange="setS('${sc}','syn',this.value)">${s.syn}</textarea></div></div>
-  <div class="shsec"><h3>Cast, day players and background</h3><div class="dgrid"><div class="dbox wide" style="border-top-color:${CATCOL.Cast}"><label>Cast</label><div class="castsel">${Object.keys(CAST).map(k=>`<span class="${s.cast.includes(+k)?'on':''}" onclick="togCast('${sc}','${k}')">${k} - ${CAST[k].ch}</span>`).join('')}</div></div><div class="dbox" style="border-top-color:${CATCOL.Background}"><label>Background · count</label><input type="number" min="0" value="${s.bg}" style="width:70px;border:1px solid #ddd;padding:2px 5px" onchange="setS('${sc}','bg',+this.value)"><textarea placeholder="Who" onchange="S['${sc}'].d['Background']=this.value;render()">${s.d.Background||''}</textarea></div><div class="dbox" style="border-top-color:${CATCOL['Day Players']}"><label>Day players · roles</label><textarea placeholder="e.g. Barista, Cop #2" onchange="S['${sc}'].d['Day Players']=this.value;render()">${s.d['Day Players']||''}</textarea></div></div></div>
+  <div class="shsec"><h3>Cast, day players and background</h3><div class="dgrid"><div class="dbox wide" style="border-top-color:${CATCOL.Cast}"><label>Cast</label><div class="castsel">${castKs().map(k=>`<span class="${s.cast.includes(+k)?'on':''}" onclick="togCast('${sc}','${k}')">${castNo(k)} - ${CAST[k].ch}</span>`).join('')}</div></div><div class="dbox" style="border-top-color:${CATCOL.Background}"><label>Background · count</label><input type="number" min="0" value="${s.bg}" style="width:70px;border:1px solid #ddd;padding:2px 5px" onchange="setS('${sc}','bg',+this.value)"><textarea placeholder="Who" onchange="S['${sc}'].d['Background']=this.value;render()">${s.d.Background||''}</textarea></div><div class="dbox" style="border-top-color:${CATCOL['Day Players']}"><label>Day players · roles</label><textarea placeholder="e.g. Barista, Cop #2" onchange="S['${sc}'].d['Day Players']=this.value;render()">${s.d['Day Players']||''}</textarea></div></div></div>
   <div class="shsec"><h3>Departments</h3><div class="dgrid">${used.filter(k=>k!=='Background'&&k!=='Day Players').map(k=>`<div class="dbox" style="border-top-color:${CATCOL[k]}"><label>${k}</label><textarea onchange="S['${sc}'].d['${k}']=this.value;render()">${s.d[k]||''}</textarea></div>`).join('')}</div>
   <select class="adddept" onchange="if(this.value){(window._showD=window._showD||{})['${sc}'+this.value]=1;render()}"><option value="">+ Add department</option>${DEPTS.filter(k=>k!=='Background'&&k!=='Day Players'&&!used.includes(k)).map(k=>`<option>${k}</option>`).join('')}</select></div>`}
  if(tab==='Shoot time'){const x=v=>Math.round(v*100)/100;const cp=`crew pace ${x(e.crew)}${e.sp!==1?` (${P.crewName||'production'} ${x(e.base)} × ${esc(s.pace)} ${x(e.sp)})`:''}`;
@@ -1137,7 +1152,7 @@ function rgGrid(defs,res,days,accName,goFn,cnt){const tally=c=>{if(cnt&&cnt[c.st
 function dayCols(list){return list.map(d=>`<th scope="col">Day ${d}${DAYS[d]&&DAYS[d].date?`<small>${esc(DAYS[d].date)}</small>`:''}</th>`).join('')}
 function rgCount(res){const seen=new Map();for(const r of res){if(!r.k)continue;const id=r.k+'|'+(r.k[0]==='u'||r.k==='once'?'':r.day);const v=seen.get(id);if(!v||RANK[r.st]>RANK[v])seen.set(id,r.st)}
  const c={FAIL:0,WARN:0,ACC:0,PASS:0};for(const v of seen.values())if(c[v]!=null)c[v]++;return c}
-function gridText(r){const who=k=>CAST[k]?`${castName(CAST[k].ch)} (#${k})`:`Cast #${k}`;
+function gridText(r){const who=k=>CAST[k]?`${castName(CAST[k].ch)} (#${castNo(k)})`:`Cast #${k}`;
  if(r.type==='Cast released by')return `${who(r.subj)} released by ${clock(r.val)} on Day ${r.day}`;
  if(r.type==='Before (same day)')return `Sc ${r.subj} before Sc ${r.val} (same day)`;
  if(r.type==='Scene on day')return `Sc ${r.subj} on Day ${r.val}`;
@@ -1161,7 +1176,7 @@ function qaccSet(k,on){const res=window._E.res.filter(r=>r.k===k&&(r.st==='FAIL'
 // a failing cell opens its strip, or its day on the stripboard
 function ruleGo(sc,d){if(sc!=null&&S[sc]){jump(sc);return}if(d!=null&&DAYS[d]){page='Schedule';pickDay(d);requestAnimationFrame(()=>{const el=document.querySelector(`tr.dh[data-day="${d}"]`);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})})}else go('Schedule')}
 function render2(){const t=document.getElementById('bt');if(!t)return;const v=t.value,sc=Object.keys(S),days=Object.keys(DAYS),opt=(a,f=x=>x)=>a.map(x=>`<option value="${x}">${f(x)}</option>`).join('');let h='';
- if(v==='Cast released by')h=`<select id="b1">${opt(Object.keys(CAST),c=>c+' · '+CAST[c].ch)}</select> by <input id="b2" value="12:00 PM" style="width:76px"> on <select id="b3">${opt(days,d=>'Day '+d)}</select>`;
+ if(v==='Cast released by')h=`<select id="b1">${opt(castKs(),c=>castNo(c)+' · '+CAST[c].ch)}</select> by <input id="b2" value="12:00 PM" style="width:76px"> on <select id="b3">${opt(days,d=>'Day '+d)}</select>`;
  if(v==='Before (same day)')h=`<select id="b1">${opt(sc,s=>'Sc '+s)}</select> before <select id="b2">${opt(sc,s=>'Sc '+s)}</select>`;
  if(v==='Scene on day')h=`<select id="b1">${opt(sc,s=>'Sc '+s)}</select> on <select id="b2">${opt(days,d=>'Day '+d)}</select>`;
  if(v==='Location on day')h=`<select id="b1">${opt([...new Set(Object.values(S).map(s=>s.loc))])}</select> on <select id="b2">${opt(days,d=>'Day '+d)}</select>`;
@@ -1198,7 +1213,7 @@ function applyAdj(sc){const m=document.querySelector('.am.on').dataset.m,v=docum
  const str=m==='x'?'x'+v:m+v;if(!parseAdj(str).ok){adjHint();return}S[sc].adj=str;closeAdj();render()}
 function castPop(ev,sc){closeAdj();const p=document.createElement('div');p.id='adjpop';const r=ev.currentTarget.getBoundingClientRect();
  p.style.cssText=`position:fixed;z-index:60;left:${r.left}px;top:${r.bottom+4}px;width:220px;background:#fff;border:1.5px solid #111;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px 12px;font:12.5px Lato`;
- p.innerHTML=`<div style="font-weight:900;margin-bottom:6px">Cast in Sc ${sc}</div>`+Object.keys(CAST).map(k=>`<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="checkbox" ${S[sc].cast.includes(+k)?'checked':''} onchange="togCast('${sc}','${k}')"> ${k} - ${CAST[k].ch}</label>`).join('');
+ p.innerHTML=`<div style="font-weight:900;margin-bottom:6px">Cast in Sc ${sc}</div>`+castKs().map(k=>`<label style="display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer"><input type="checkbox" ${S[sc].cast.includes(+k)?'checked':''} onchange="togCast('${sc}','${k}')"> ${castNo(k)} - ${CAST[k].ch}</label>`).join('');
  document.body.appendChild(p)}
 function closeAdj(){const p=document.getElementById('adjpop');p&&p.remove()}
 document.addEventListener('mousedown',e=>{const p=document.getElementById('adjpop');if(p&&!p.contains(e.target)&&!e.target.classList.contains('adjb'))closeAdj()});
@@ -1301,16 +1316,16 @@ function elHTML(){const tabs=['Cast','Locations','All categories'];
  <div class="hint" style="margin-top:8px">Drag categories to reorder them. That order is used on breakdown sheets, strips and reports.</div></div></div>`;
  setTimeout(catDrag,0);return h}
 function catDrag(){const box=document.getElementById('elcats');if(!box)return;let from=null;box.querySelectorAll('[data-ci]').forEach(el=>{el.ondragstart=()=>{from=+el.dataset.ci};el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();const to=+el.dataset.ci;if(from==null||from===to)return;const [c]=ECATS.splice(from,1);ECATS.splice(to,0,c);applyCats();render()}})}
-function castTable(){const ks=Object.keys(CAST).sort((a,b)=>a-b);
+function castTable(){const ks=castKs();
  return `<div class="elhead"><b style="border-left:5px solid #d92d20;padding-left:8px">Cast</b><span>Phone and email are private: only owners and editors see them.</span><button class="btn sm" onclick="lockAllCast()">Lock all IDs</button><button class="btn sm" onclick="renumberCast()">Renumber unlocked by first appearance</button></div>
  <table class="sdt"><colgroup><col style="width:70px"><col style="width:170px"><col style="width:170px"><col style="width:140px"><col style="width:220px"><col style="width:180px"><col style="width:150px"></colgroup><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Phone</th><th>Email</th><th>Scenes</th><th>Shoot days</th></tr></thead><tbody>
- ${ks.map(k=>{const c=CAST[k],st=statsOf(castScenes(k));return `<tr class="elr ${castSel==k?'sel':''}" onclick="castSel='${k}';render()"><td><b>${k}</b>${c.lock?' 🔒':''}</td><td><b>${esc(c.ch)}</b></td><td>${esc(c.actor||'')}</td><td>${esc(c.phone||'')}</td><td>${esc(c.email||'')}</td><td>${st.scs.join(', ')||'—'}</td><td>${dayList(st)}</td></tr>`}).join('')||'<tr><td colspan="7">No cast yet. They come in from Script Desk, or add them in Scene Data.</td></tr>'}</tbody></table>
+ ${ks.map(k=>{const c=CAST[k],st=statsOf(castScenes(k));return `<tr class="elr ${castSel==k?'sel':''}" onclick="castSel='${k}';render()"><td><b>${castNo(k)}</b>${c.lock?' 🔒':''}</td><td><b>${esc(c.ch)}</b></td><td>${esc(c.actor||'')}</td><td>${esc(c.phone||'')}</td><td>${esc(c.email||'')}</td><td>${st.scs.join(', ')||'—'}</td><td>${dayList(st)}</td></tr>`}).join('')||'<tr><td colspan="7">No cast yet. They come in from Script Desk, or add them in Scene Data.</td></tr>'}</tbody></table>
  <div class="hnew" style="margin-top:12px"><input id="ncName" placeholder="New character name" onkeydown="if(event.key==='Enter')addCast()"><button class="btn" onclick="addCast()">Add to cast</button></div>`}
-function addCast(){const v=ncName.value.trim().toUpperCase();if(!v)return;const k=Object.keys(CAST).length?Math.max(...Object.keys(CAST).map(Number))+1:1;CAST[k]={ch:v,actor:''};castSel=String(k);render()}
+function addCast(){const v=ncName.value.trim().toUpperCase();if(!v)return;const k=castNext();CAST[k]={ch:v,actor:''};castSel=String(k);render()}
 function lockAllCast(){for(const k in CAST)CAST[k].lock=true;toast('All cast IDs locked');render()}
 function renumberCast(){const order=[];Object.keys(S).sort((a,b)=>parseFloat(a)-parseFloat(b)).forEach(sc=>S[sc].cast.forEach(k=>{if(!order.includes(+k))order.push(+k)}));Object.keys(CAST).map(Number).forEach(k=>{if(!order.includes(k))order.push(k)});
- const locked=new Set(Object.keys(CAST).filter(k=>CAST[k].lock).map(Number));const map={};let n=1;for(const k of order){if(locked.has(k)){map[k]=k;continue}while(locked.has(n))n++;map[k]=n++}
- const nc={};for(const k in CAST)nc[map[k]]=CAST[k];CAST=nc;for(const sc in S)S[sc].cast=S[sc].cast.map(k=>map[k]).sort((a,b)=>a-b);for(const r of RULES)if(r.type==='Cast released by'&&map[r.subj])r.subj=String(map[r.subj]);castSel=null;toast('Unlocked IDs renumbered; locked IDs kept');render()}
+ const locked=new Set(Object.keys(CAST).filter(k=>CAST[k].lock).map(k=>+castNo(k)));const M=Object.assign({},castNoMap());let n=1;for(const k of order){if(!CAST[k]||CAST[k].lock)continue;while(locked.has(n))n++;M[k]=n++}castNoSave(M);
+ toast('Unlocked IDs renumbered; locked IDs kept');render()}
 function locTable(){const names=[...new Set(Object.values(S).map(s=>s.loc).filter(Boolean))].sort();
  return `<div class="elhead"><b style="border-left:5px solid #3c4650;padding-left:8px">Locations</b><span>The real places scenes are shot, from each scene's shooting location. A location can hold several sets.</span></div>
  <table class="sdt"><colgroup><col style="width:200px"><col style="width:260px"><col style="width:260px"><col style="width:150px"><col style="width:70px"><col style="width:150px"></colgroup><thead><tr><th>Location</th><th>Address</th><th>Sets shot here</th><th>Scenes</th><th class="r">Pages</th><th>Shoot days</th></tr></thead><tbody>
@@ -1335,9 +1350,9 @@ function elPanel(){const e=EL[elSel];const c=ECATS.find(x=>x.name===e.cat)||{fie
 function addLink(id){const nm=lkN.value.trim();if(!nm)return;const e=EL[id];e.links.push({name:nm,cat:lkC.value});if(lkR.checked)for(const sc of elScenes(id)){elAttach(sc,elFind(lkC.value,nm,true));syncD(sc)}render()}
 function delEl(id){for(const sc in S){const s=S[sc];if((s.els||[]).includes(id)){s.els=s.els.filter(x=>x!==id);syncD(sc)}}delete EL[id];elSel=null;elMerges=null;render()}
 function castPanel(){const k=castSel,c=CAST[k];if(!c)return '';const st=statsOf(castScenes(k));const P_=`CAST['${k}']`;
- return `<div class="phd" style="background:#fff;border-top:6px solid #d92d20"><div class="k"><h2>${k} · ${esc(c.ch)}</h2><button class="x" onclick="castSel=null;render()">✕</button></div><div>Cast${c.lock?' · ID locked':''}</div></div>
+ return `<div class="phd" style="background:#fff;border-top:6px solid #d92d20"><div class="k"><h2>${castNo(k)} · ${esc(c.ch)}</h2><button class="x" onclick="castSel=null;render()">✕</button></div><div>Cast${c.lock?' · ID locked':''}</div></div>
  <div class="sec"><h3>Details</h3><div class="g2"><div class="f"><label>Character</label><input value="${esc(c.ch)}" onchange="castRename('${k}',this.value)"></div><div class="f"><label>Actor</label><input value="${esc(c.actor||'')}" onchange="${P_}.actor=this.value;render()"></div>
- <div class="f"><label>Agent</label><input value="${esc(c.agent||'')}" onchange="${P_}.agent=this.value;saveSoon()"></div><div class="f"><label>ID</label><button class="btn sm" onclick="${P_}.lock=!${P_}.lock;render()">${c.lock?'Unlock ID '+k:'Lock ID '+k}</button></div></div></div>
+ <div class="f"><label>Agent</label><input value="${esc(c.agent||'')}" onchange="${P_}.agent=this.value;saveSoon()"></div><div class="f"><label>ID</label><button class="btn sm" onclick="${P_}.lock=!${P_}.lock;render()">${c.lock?'Unlock ID '+castNo(k):'Lock ID '+castNo(k)}</button></div></div></div>
  <div class="sec"><h3>Private · owners and editors only</h3><div class="g2"><div class="f"><label>Phone</label><input type="tel" value="${esc(c.phone||'')}" onchange="${P_}.phone=this.value;render()"></div><div class="f"><label>Email</label><input type="email" value="${esc(c.email||'')}" onchange="${P_}.email=this.value;render()"></div></div></div>
  <div class="sec"><h3>Scenes and dates</h3>${scDates(st.scs)}</div>${imgSec}`}
 function locPanel(){const n=locSel,L=LOCS[n]=LOCS[n]||{};const st=statsOf(locScenes(n));const f=(k,l,ta)=>`<div class="f"><label>${l}</label>${ta?`<textarea rows="2" onchange="LOCS[locSel]['${k}']=this.value;render()">${esc(L[k]||'')}</textarea>`:`<input value="${esc(L[k]||'')}" onchange="LOCS[locSel]['${k}']=this.value;render()">`}</div>`;
@@ -1395,7 +1410,7 @@ function versions(){return PROD.versions=PROD.versions||[]}
 function saveVersion(name,auto){const v={id:'v'+Date.now().toString(36),name:name||('Version '+(versions().filter(x=>!x.auto).length+1)),at:Date.now(),auto:!!auto,st:JSON.parse(dataSnap())};versions().unshift(v);if(!auto){toast('Saved as “'+v.name+'”');cmpA=v.id;cmpB='current'}saveNow();return v}
 function metrics(st){const keep=dataSnap();undoBusy=true;setData(clone(st));let m;try{const L=layout(BOARD),ct=castTimes(L),E=evaluate(BOARD);
   const days={};for(const d in L){const l=L[d];days[d]={call:l.call,wrap:l.wrap,len:l.wrap-l.call,date:DAYS[d].date||'',scenes:l.rows.filter(r=>r.t==='STRIP').map(r=>String(r.sc)),moves:l.rows.filter(r=>r.t==='MOVE').length,cast:ct[d]||{},
-   rows:l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END').map(r=>{const x=r.sc!=null?S[r.sc]:null;const b=r.t!=='STRIP'?(BOARD[d]||[]).find(q=>q===r.src)||null:null;return {t:r.t,sc:r.sc!=null?String(r.sc):null,start:r.start,end:r.end,color:r.t==='STRIP'?stripColor(x):'#d8d2c6',fg:r.t==='STRIP'?stripFg(x):'#111',ie:x?x.ie:'',dn:x?x.dn:'',set:x?x.set:'',pg:x?pages(x.e8):'',cast:x?x.cast.join(', '):'',label:r.t==='STRIP'?'':(r.label||r.t)}}),locs:[...new Set(l.rows.filter(r=>r.t==='STRIP'&&S[r.sc].loc).map(r=>S[r.sc].loc))]}}
+   rows:l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END').map(r=>{const x=r.sc!=null?S[r.sc]:null;const b=r.t!=='STRIP'?(BOARD[d]||[]).find(q=>q===r.src)||null:null;return {t:r.t,sc:r.sc!=null?String(r.sc):null,start:r.start,end:r.end,color:r.t==='STRIP'?stripColor(x):'#d8d2c6',fg:r.t==='STRIP'?stripFg(x):'#111',ie:x?x.ie:'',dn:x?x.dn:'',set:x?x.set:'',pg:x?pages(x.e8):'',cast:x?castNos(x.cast).join(', '):'',label:r.t==='STRIP'?'':(r.label||r.t)}}),locs:[...new Set(l.rows.filter(r=>r.t==='STRIP'&&S[r.sc].loc).map(r=>S[r.sc].loc))]}}
   const castDays={};for(const d in ct)for(const c in ct[d])castDays[c]=(castDays[c]||0)+1;
   m={days,ndays:Object.keys(days).length,total:Object.values(days).reduce((a,x)=>a+x.len,0),moves:Object.values(days).reduce((a,x)=>a+x.moves,0),bone:BONE.map(String),fails:E.res.filter(r=>r.st==='FAIL').length,
    res:E.res.filter(r=>r.st==='FAIL').map(r=>({text:r.text,reason:r.reason||'',src:r.src||'',sc:r.sc!=null?String(r.sc):null})),castDays,cast:clone(CAST),set:Object.fromEntries(Object.keys(S).map(k=>[k,S[k].set])),maxDay:P.maxDay}}
@@ -1418,14 +1433,14 @@ function cmpHTML(A,B,nA,nB){nA=nA||esc(vName(cmpA));nB=nB||esc(vName(cmpB));
  const ka=new Map(A.res.map(r=>[r.text,r])),kb=new Map(B.res.map(r=>[r.text,r]));const newP=[...kb.keys()].filter(k=>!ka.has(k)).map(k=>kb.get(k)),fixed=[...ka.keys()].filter(k=>!kb.has(k)).map(k=>ka.get(k));
  const dl=(a,b)=>{const v=b-a;return v===0?'same':`${hm(Math.abs(v))} ${v>0?'longer':'shorter'}`};const ago=(a,b,w)=>{const v=b-a;return v===0?'':`${hm(Math.abs(v))} ${v>0?w[1]:w[0]}`};
  // people
- const people=[];for(const c of [...new Set(Object.keys(A.cast).concat(Object.keys(B.cast)))].sort((x,y)=>x-y)){const nm=(B.cast[c]||A.cast[c]).ch;const it=[];
+ const people=[];for(const c of [...new Set(Object.keys(A.cast).concat(Object.keys(B.cast)))].sort(castCmp)){const nm=(B.cast[c]||A.cast[c]).ch;const it=[];
   const ks=[...new Set(Object.keys(A.days).concat(Object.keys(B.days)))].sort((x,y)=>x-y);
   for(const k of ks){const p=(A.days[k]||{cast:{}}).cast[c],q=(B.days[k]||{cast:{}}).cast[c];
    if(!p&&q)it.push({tag:'Added day',cls:'add',line:`Now works <b>Day ${k}</b> · call <b>${clock(q.call)}</b>, released <b>${clock(q.out)}</b>`});
    else if(p&&!q)it.push({tag:'Day dropped',cls:'rm',line:`No longer works <b>Day ${k}</b> <span class="was">(was ${clock(p.call)} – ${clock(p.out)})</span>`});
    else if(p&&q){if(p.call!==q.call)it.push({tag:q.call<p.call?'Earlier call':'Later call',cls:'chg',line:`Day ${k} call <s>${clock(p.call)}</s> → <b>${clock(q.call)}</b> · ${ago(p.call,q.call,['earlier','later'])}`});
     if(p.out!==q.out)it.push({tag:q.out<p.out?'Earlier release':'Later release',cls:'chg',line:`Day ${k} release <s>${clock(p.out)}</s> → <b>${clock(q.out)}</b> · ${ago(p.out,q.out,['earlier','later'])}`})}}
-  if(it.length){const a=A.castDays[c]||0,b=B.castDays[c]||0;people.push({who:`${esc(nm)} (cast #${c})`,days:a===b?`${b} work day${b===1?'':'s'}, same as before`:`Work days <s>${a}</s> → <b>${b}</b>`,it})}}
+  if(it.length){const a=A.castDays[c]||0,b=B.castDays[c]||0;people.push({who:`${esc(nm)} (cast #${castNo(c)})`,days:a===b?`${b} work day${b===1?'':'s'}, same as before`:`Work days <s>${a}</s> → <b>${b}</b>`,it})}}
  // locations
  const locD=M=>{const o={};for(const k in M.days)for(const l of M.days[k].locs)(o[l]=o[l]||[]).push(+k);return o};const la=locD(A),lb=locD(B);
  const locs=[...new Set(Object.keys(la).concat(Object.keys(lb)))].filter(l=>(la[l]||[]).join()!==(lb[l]||[]).join()).map(l=>{const a=la[l]||[],b=lb[l]||[];const dd=x=>x.length?x.map(d=>'Day '+d).join(', '):'none';
@@ -1591,7 +1606,7 @@ function calDayPanel(iso){const c=cal();const k=dayOnIso(iso);const st=c.holiday
  const setSt=v=>`cal().holidays=cal().holidays.filter(x=>x!=='${iso}');cal().off=cal().off.filter(x=>x!=='${iso}');cal().travel=cal().travel.filter(x=>x!=='${iso}');${v==='h'?`cal().holidays.push('${iso}')`:v==='o'?`cal().off.push('${iso}')`:v==='t'?`cal().travel.push('${iso}')`:''};render()`;
  return `<div class="sec calsel"><h3>${esc(fmtLong(iso))}</h3><div>${k?`<b>Shoot Day ${k}</b>`:'No shooting'} · sunrise ${sn.rise!=null?clock(sn.rise):'—'} · sunset ${sn.set!=null?clock(sn.set):'—'}</div>${castCal().ses.filter(x=>x.iso===iso).map(x=>`<div style="margin-top:6px"><b>${esc(x.kind)}</b>${x.time?' · '+esc(x.time):''}${x.place?' · '+esc(x.place):''}</div>`).join('')}
  <div class="seg" style="margin:8px 0">${[['w','Working'],['o','Off day'],['h','Holiday'],['t','Company travel']].map(([v,l])=>`<button class="${st===v?'on':''}" onclick="${setSt(v)}">${l}</button>`).join('')}</div>
- <div class="f"><label>Add an event</label><span style="display:flex;gap:6px;flex-wrap:wrap"><select id="evT">${['Fitting','Rehearsal','Travel','Camera test','Table read','Other'].map(x=>`<option>${x}</option>`).join('')}</select><select id="evW" multiple size="3">${Object.keys(CAST).map(k=>`<option value="${k}">${k} · ${esc(CAST[k].ch)}</option>`).join('')}</select><button class="btn sm or" onclick="cal().events.push({id:'ev'+Date.now(),type:evT.value,iso:'${iso}',who:[...evW.selectedOptions].map(o=>o.value)});render()">Add</button></span></div></div>`}
+ <div class="f"><label>Add an event</label><span style="display:flex;gap:6px;flex-wrap:wrap"><select id="evT">${['Fitting','Rehearsal','Travel','Camera test','Table read','Other'].map(x=>`<option>${x}</option>`).join('')}</select><select id="evW" multiple size="3">${castKs().map(k=>`<option value="${k}">${castNo(k)} · ${esc(CAST[k].ch)}</option>`).join('')}</select><button class="btn sm or" onclick="cal().events.push({id:'ev'+Date.now(),type:evT.value,iso:'${iso}',who:[...evW.selectedOptions].map(o=>o.value)});render()">Add</button></span></div></div>`}
 // ---- Day Schedule
 function dsHTML(E){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);if(!ks.includes(dsDay))dsDay=ks[0];const L=E.L[dsDay],D=DAYS[dsDay];const ct=castTimes(E.L)[dsDay]||{};
  const strips=L.rows.filter(r=>r.t==='STRIP');const pg=strips.reduce((a,r)=>a+pgE8(r),0),st=strips.reduce((a,r)=>a+r.dur,0);const last=strips.length?strips.at(-1).end:null;const sn=D.iso?sunOf(D.iso):null;
@@ -1599,16 +1614,16 @@ function dsHTML(E){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);if(!k
  const deptCols=ECATS.map(c=>c.name).filter(n=>n!=='Day Players'&&n!=='Background'&&strips.some(r=>String(S[r.sc].d[n]||'').trim()||String((S[r.sc].dnote||{})[n]||'').trim()));
  let h=`<div class="dstop"><label>Day</label><select onchange="dsDay=+this.value;render()">${ks.map(k=>`<option value="${k}" ${k===dsDay?'selected':''}>Day ${k}${DAYS[k].date?' · '+esc(DAYS[k].date):''}</option>`).join('')}</select><button class="btn" onclick="prQuick('ds',{from:dsDay,to:dsDay})">Print</button><button class="btn" onclick="toast('Sends shoot days, cast days, element quantities, locations and moves to Budget & Books')">Send to Budget &amp; Books</button></div>
  <div class="dsgrid"><div class="dsbox"><h3>Day ${dsDay} of ${ks.length}${D.date?' · '+esc(D.date):''}</h3>${[['Crew call',clock(L.call)],['Meal',L.meal?`${clock(L.meal.start)} – ${clock(L.meal.end)}`:'None'],['Last shot (est.)',last!=null?clock(last):'—'],['Wrap (est.)',clock(L.wrap)],['Day length',hm(L.wrap-L.call)],['Pages · est. shoot time',`${pages(pg)} pgs · ${hm(st)}`],['Sunrise · golden · sunset · dusk',sn?[sn.rise,sn.golden,sn.set,sn.dusk].map(x=>x!=null?clock(x):'—').join(' · '):`sunset ${clock(D.sunset)}`],['Base location',locs.join(' · ')||'—'],['Turnaround to next day (crew)',turn!=null?hm(turn):'Last day']].map(([a,b])=>`<div class="kvr"><span>${a}</span><b>${b}</b></div>`).join('')}</div>
- <div class="dsbox"><h3>Cast calls</h3><table class="sdt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Call</th><th>On set until</th><th class="r">Hours</th></tr></thead><tbody>${Object.keys(ct).sort((a,b)=>a-b).map(c=>`<tr><td><b>${c}</b></td><td>${esc(CAST[c].ch)}</td><td>${esc(CAST[c].actor||'')}</td><td><b>${clock(ct[c].call)}</b></td><td>${clock(ct[c].out)}</td><td class="r">${hm(ct[c].out-ct[c].call)}</td></tr>`).join('')||'<tr><td colspan="6">No cast working.</td></tr>'}</tbody></table><div class="why" style="margin-top:6px">Call = first scene − prep (${P.prep} min), rounded down to 5 min.</div></div></div>
+ <div class="dsbox"><h3>Cast calls</h3><table class="sdt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Call</th><th>On set until</th><th class="r">Hours</th></tr></thead><tbody>${Object.keys(ct).sort(castCmp).map(c=>`<tr><td><b>${castNo(c)}</b></td><td>${esc(CAST[c].ch)}</td><td>${esc(CAST[c].actor||'')}</td><td><b>${clock(ct[c].call)}</b></td><td>${clock(ct[c].out)}</td><td class="r">${hm(ct[c].out-ct[c].call)}</td></tr>`).join('')||'<tr><td colspan="6">No cast working.</td></tr>'}</tbody></table><div class="why" style="margin-top:6px">Call = first scene − prep (${P.prep} min), rounded down to 5 min.</div></div></div>
  ${dpbgHTML(strips,'dsth')}<div class="sdscroll"><table class="sdt dst"><thead><tr><th>Time</th><th>Type</th><th>Scene</th><th>I/E · D/N</th><th>Set & synopsis</th><th class="r">Pages</th><th class="r">Setups</th><th>Cast</th><th>Location</th>${deptCols.map(n=>`<th style="border-top:4px solid ${CATCOL[n]}">${esc(n)}</th>`).join('')}</tr></thead><tbody>
- ${L.rows.filter(r=>r.t!=='DAY'&&r.t!=='END').map(r=>r.t==='STRIP'?(()=>{const s=S[r.sc];return `<tr style="background:${stripColor(s)};color:${stripFg(s)}"><td>${clock(r.start)}–${clock(r.end)}</td><td></td><td><b>${r.sc}</b></td><td>${s.ie} · ${s.dn}</td><td><b>${esc(s.set)}</b><div>${esc(s.syn)}</div></td><td class="r">${pages(s.e8)}</td><td class="r">${est(r.sc).has?est(r.sc).n:"—"}</td><td>${s.cast.join(', ')}</td><td>${esc(s.loc)}</td>${deptCols.map(n=>`<td>${esc(s.d[n]||'')}${s.dnote&&s.dnote[n]?`<div class="dnt">${esc(s.dnote[n])}</div>`:''}</td>`).join('')}</tr>`})():`<tr class="dsban"><td>${clock(r.start)}–${clock(r.end)}</td><td><span class="mbtag">${r.t}</span></td><td colspan="${7+deptCols.length}">${esc(r.label||'')}</td></tr>`).join('')}</tbody></table></div>`;
+ ${L.rows.filter(r=>r.t!=='DAY'&&r.t!=='END').map(r=>r.t==='STRIP'?(()=>{const s=S[r.sc];return `<tr style="background:${stripColor(s)};color:${stripFg(s)}"><td>${clock(r.start)}–${clock(r.end)}</td><td></td><td><b>${r.sc}</b></td><td>${s.ie} · ${s.dn}</td><td><b>${esc(s.set)}</b><div>${esc(s.syn)}</div></td><td class="r">${pages(s.e8)}</td><td class="r">${est(r.sc).has?est(r.sc).n:"—"}</td><td>${castNos(s.cast).join(', ')}</td><td>${esc(s.loc)}</td>${deptCols.map(n=>`<td>${esc(s.d[n]||'')}${s.dnote&&s.dnote[n]?`<div class="dnt">${esc(s.dnote[n])}</div>`:''}</td>`).join('')}</tr>`})():`<tr class="dsban"><td>${clock(r.start)}–${clock(r.end)}</td><td><span class="mbtag">${r.t}</span></td><td colspan="${7+deptCols.length}">${esc(r.label||'')}</td></tr>`).join('')}</tbody></table></div>`;
  return h}
 function dpbgRows(strips){const roles={};const bg=[];for(const r of strips){const s=S[r.sc];String(s.d['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>{(roles[x]=roles[x]||[]).push(r.sc)});const n=+s.bg||0,w=String(s.d.Background||'').trim();if(n||w)bg.push([r.sc,n,w])}
  return Object.entries(roles).map(([k,v])=>`<tr><td>Day player</td><td><b>${esc(k)}</b></td><td>${v.join(', ')}</td></tr>`).join('')+bg.map(([sc,n,w])=>`<tr><td>Background</td><td><b>${n||'—'}</b>${w?' · '+esc(w):''}</td><td>${sc}</td></tr>`).join('')}
 function dpbgHTML(strips,cls){const rows=dpbgRows(strips);return rows?`<h3 class="${cls}">Day players &amp; background</h3><table class="sdt dscast"><thead><tr><th>Type</th><th>Role · count</th><th>Scenes</th></tr></thead><tbody>${rows}</tbody></table>`:''}
 // ---- DOOD
 function doodRows(E,cat){const L=E.L,ks=Object.keys(L).map(Number).sort((a,b)=>a-b);const ct=castTimes(L);let items;
- if(cat==='Cast')items=Object.keys(CAST).sort((a,b)=>a-b).map(k=>({id:'c'+k,num:k,name:CAST[k].ch,sub:CAST[k].actor||'',days:ks.filter(d=>ct[d]&&ct[d][k]),hold:CAST[k].hold!==false,drop:!!CAST[k].drop,min:CAST[k].minDrop||10,ck:k}));
+ if(cat==='Cast')items=castKs().map(k=>({id:'c'+k,num:castNo(k),name:CAST[k].ch,sub:CAST[k].actor||'',days:ks.filter(d=>ct[d]&&ct[d][k]),hold:CAST[k].hold!==false,drop:!!CAST[k].drop,min:CAST[k].minDrop||10,ck:k}));
  else if(cat==='Locations')items=[...new Set(Object.values(S).map(s=>s.loc).filter(Boolean))].map(n=>({id:'l'+n,num:'',name:n,sub:'',days:ks.filter(d=>L[d].rows.some(r=>r.t==='STRIP'&&S[r.sc].loc===n)),hold:true,drop:false}));
  else{const c=ECATS.find(x=>x.name===cat)||{};items=Object.values(EL).filter(e=>e.cat===cat).map(e=>({id:e.id,num:e.num??'',name:e.name,sub:'',days:ks.filter(d=>L[d].rows.some(r=>r.t==='STRIP'&&(S[r.sc].els||[]).includes(e.id))),hold:e.hold??!!c.hold,drop:e.drop??!!c.drop,min:e.minDrop||c.minDrop||0}))}
  const evs=cal().events;const pre=[...new Set(evs.filter(e=>!dayOnIso(e.iso)).map(e=>e.iso))].sort();
@@ -1645,13 +1660,13 @@ function doodSugs(E,items){const out=[];const base=JSON.parse(dataSnap());const 
   <div class="sugb"><button class="btn sm" onclick="sugTry(${i},true)">Preview as a scenario</button><button class="btn sm or" onclick="sugTry(${i},false)">Apply</button></div></div>`).join('')||(items.some(x=>x.held>0)?'<div class="hempty">No moves reduce hold days without breaking a Must rule.</div>':'<div class="hempty">No one is on hold, so there is nothing to suggest.</div>'))}
 function sugTry(i,asScn){const x=window._sugs[i];if(!x)return;if(asScn&&!SCN)newScenario();moveTo(x.sc,x.to,'last');if(asScn){schTab='Board';scnOpen=true;render()}else toast('Moved. ⌘Z undoes it.')}
 // ---- Schedule Summary
-function sumHTML(E){const L=E.L,ks=Object.keys(L).map(Number).sort((a,b)=>a-b);const cids=Object.keys(CAST).sort((a,b)=>a-b);
+function sumHTML(E){const L=E.L,ks=Object.keys(L).map(Number).sort((a,b)=>a-b);const cids=castKs();
  let h=`<div class="dstop"><label class="chk"><input type="checkbox" ${sumGrid?'checked':''} onchange="sumGrid=this.checked;render()"> Cast as a grid of IDs</label><button class="btn" onclick="prQuick('sum',{sumGrid,from:null,to:null})">Print</button><button class="btn" onclick="toast('Sends the schedule to Budget & Books')">Send to Budget &amp; Books</button></div>
- <div class="sdscroll"><table class="sdt sumt"><thead><tr><th>Type</th><th>Day</th><th>Start</th><th>Scene</th><th>I/E</th><th>D/N</th><th>Set & synopsis</th><th>Location</th><th class="r">Pages</th><th class="r">Setups</th>${sumGrid?cids.map(c=>`<th class="c">${c}</th>`).join(''):'<th>Cast IDs</th>'}<th class="r">Dur.</th><th>Notes</th></tr></thead><tbody>`;
+ <div class="sdscroll"><table class="sdt sumt"><thead><tr><th>Type</th><th>Day</th><th>Start</th><th>Scene</th><th>I/E</th><th>D/N</th><th>Set & synopsis</th><th>Location</th><th class="r">Pages</th><th class="r">Setups</th>${sumGrid?cids.map(c=>`<th class="c">${castNo(c)}</th>`).join(''):'<th>Cast IDs</th>'}<th class="r">Dur.</th><th>Notes</th></tr></thead><tbody>`;
  const n=10+(sumGrid?cids.length:1)+2;
  for(const d of ks){const l=L[d];h+=`<tr class="sday"><td colspan="${n}">DAY ${d}${DAYS[d].date?' · '+esc(DAYS[d].date):''} · CREW CALL ${clock(l.call)}</td></tr>`;
   for(const r of l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END')){if(r.t!=='STRIP'){h+=`<tr class="dsban"><td><span class="mbtag">${r.t}</span></td><td>${d}</td><td>${clock(r.start)}</td><td colspan="${n-5}">${esc(r.label||'')}</td><td class="r">${hm(r.end-r.start)}</td><td></td></tr>`;continue}
-   const s=S[r.sc];h+=`<tr style="background:${stripColor(s)};color:${stripFg(s)}"><td>STRIP</td><td>${d}</td><td>${clock(r.start)}</td><td><b>${r.sc}</b></td><td>${s.ie}</td><td>${s.dn}</td><td><b>${esc(s.set)}</b> · ${esc(s.syn)}</td><td>${esc(s.loc)}</td><td class="r">${pages(s.e8)}</td><td class="r">${est(r.sc).has?est(r.sc).n:"—"}</td>${sumGrid?cids.map(c=>`<td class="c">${s.cast.includes(+c)?c:''}</td>`).join(''):`<td>${s.cast.join(', ')}</td>`}<td class="r">${hm(r.end-r.start)}</td><td>${esc(s.snote||'')}</td></tr>`}
+   const s=S[r.sc];h+=`<tr style="background:${stripColor(s)};color:${stripFg(s)}"><td>STRIP</td><td>${d}</td><td>${clock(r.start)}</td><td><b>${r.sc}</b></td><td>${s.ie}</td><td>${s.dn}</td><td><b>${esc(s.set)}</b> · ${esc(s.syn)}</td><td>${esc(s.loc)}</td><td class="r">${pages(s.e8)}</td><td class="r">${est(r.sc).has?est(r.sc).n:"—"}</td>${sumGrid?cids.map(c=>`<td class="c">${s.cast.includes(+c)?castNo(c):''}</td>`).join(''):`<td>${castNos(s.cast).join(', ')}</td>`}<td class="r">${hm(r.end-r.start)}</td><td>${esc(s.snote||'')}</td></tr>`}
   const st=l.rows.filter(r=>r.t==='STRIP');h+=`<tr class="send"><td colspan="${n}">END OF DAY ${d} · ${pages(st.reduce((a,r)=>a+pgE8(r),0))} pgs · call ${clock(l.call)} → wrap ${clock(l.wrap)} · ${hm(l.wrap-l.call)} day</td></tr>`}
  return h+'</tbody></table></div>'}
 
@@ -1677,7 +1692,7 @@ function avAdd(P_,id){const g=x=>document.getElementById(id+x).value;const from=
 // checks
 {const _ev=evaluate;evaluate=function(B){applyCal();const E=_ev(B);const L=E.L,ct=E.ct;
  for(const d in L){const iso=DAYS[d]&&DAYS[d].iso;if(!iso)continue;const strips=L[d].rows.filter(r=>r.t==='STRIP');const dl=`Day ${d} (${fmtShort(iso)})`;
-  for(const c in (ct[d]||{})){const lim=avOn((CAST[c]||{}).av,iso);if(!lim)continue;const t=ct[d][c],nm=`${CAST[c].ch} (cast #${c})`;
+  for(const c in (ct[d]||{})){const lim=avOn((CAST[c]||{}).av,iso);if(!lim)continue;const t=ct[d][c],nm=`${CAST[c].ch} (cast #${castNo(c)})`;
    const bad=strips.filter(r=>rowCast(r).includes(+c)).map(r=>r.sc);
    if(lim.out)E.res.push({src:'Availability',text:`${nm} is unavailable on ${dl}`,st:'FAIL',day:+d,sc:bad[0],reason:`${CAST[c].ch} is unavailable ${fmtShort(iso)}${lim.why?' ('+lim.why+')':''} but works Sc ${bad.join(', ')}.`});
    else{if(lim.after!=null&&t.out>lim.after)E.res.push({src:'Availability',text:`${nm} must be released by ${clock(lim.after)} on ${dl}`,st:'FAIL',day:+d,sc:bad.at(-1),reason:`${CAST[c].ch} is unavailable after ${clock(lim.after)}${lim.why?' ('+lim.why+')':''} but is on set until ${clock(t.out)}.`});
@@ -1824,10 +1839,10 @@ function closeInfo(){const m=document.getElementById('infop');if(m)m.remove();do
 
 // ===== cast key in the side panel, names on strips =====
 let castKeyOpen=false;
-function castCell(list){const names=(curLy&&curLy()||{}).castNames;return list.map(c=>{const k=CAST[c];if(!k)return c;const t=`${c} · ${k.ch}`;return `<span class="cid" data-tip="${esc(t)}">${names?esc(k.ch):c}</span>`}).join(', ')}
-function castKeyHTML(){const L=window._E?window._E.L:{};const ct=castTimes(L);const ks=Object.keys(CAST).sort((a,b)=>a-b);
+function castCell(list){const names=(curLy&&curLy()||{}).castNames;return list.slice().sort(castCmp).map(c=>{const k=CAST[c];if(!k)return c;const n=castNo(c),t=`${n} · ${k.ch}`;return `<span class="cid" data-tip="${esc(t)}">${names?esc(k.ch):n}</span>`}).join(', ')}
+function castKeyHTML(){const L=window._E?window._E.L:{};const ct=castTimes(L);const ks=castKs();
  return `<div class="phd" style="background:#fff;border-top:6px solid #d92d20"><div class="k"><h2>Cast</h2><button class="x" onclick="castKeyOpen=false;render()">✕</button></div><div>${ks.length} cast member${ks.length===1?'':'s'}</div></div>
- <div class="sec"><table class="sdt ckt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Days</th></tr></thead><tbody>${ks.map(k=>{const days=Object.keys(ct).filter(d=>ct[d][k]).map(Number).sort((a,b)=>a-b);return `<tr onclick="castKeyOpen=false;page='Elements';elTab='Cast';castSel='${k}';render()" style="cursor:pointer"><td><b>${k}</b></td><td><b>${esc(CAST[k].ch)}</b></td><td>${esc(CAST[k].actor||'')}</td><td>${days.length?days.join(', '):'—'}</td></tr>`}).join('')}</tbody></table><div class="why" style="margin-top:8px">Click a row to open their Cast record.</div></div>`}
+ <div class="sec"><table class="sdt ckt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Days</th></tr></thead><tbody>${ks.map(k=>{const days=Object.keys(ct).filter(d=>ct[d][k]).map(Number).sort((a,b)=>a-b);return `<tr onclick="castKeyOpen=false;page='Elements';elTab='Cast';castSel='${k}';render()" style="cursor:pointer"><td><b>${castNo(k)}</b></td><td><b>${esc(CAST[k].ch)}</b></td><td>${esc(CAST[k].actor||'')}</td><td>${days.length?days.join(', '):'—'}</td></tr>`}).join('')}</tbody></table><div class="why" style="margin-top:8px">Click a row to open their Cast record.</div></div>`}
 {const _rp=renderPanel;renderPanel=function(E){if(page==='Schedule'&&castKeyOpen&&!selSc&&!selDay&&!selB){panel.classList.add('open');document.getElementById('pp').innerHTML=castKeyHTML();return}if(selSc||selDay||selB)castKeyOpen=false;_rp(E)}}
 
 document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('.cid[data-tip]');let t=document.getElementById('cidtip');if(!c){if(t)t.remove();return}
@@ -1861,7 +1876,7 @@ function prDsBlocks(E,d){const L=E.L[d],D=DAYS[d],ks=Object.keys(E.L).map(Number
  let h=`<div class="dsh"><div><h2>Day ${d} of ${ks.length}${D.date?' — '+esc(D.date):''}</h2><span>${esc(PROD.title)} · Day Schedule</span></div><div>${esc(c.ver||('v'+(versions().length+1)))} · ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div></div>
  <div class="dstl"><table>${kv('Crew call',clock(L.call))+kv('First shot',strips.length?clock(strips[0].start):'—')+kv('Meal',L.meal?`${clock(L.meal.start)} – ${clock(L.meal.end)}`:'—')+kv('Company moves',L.rows.filter(r=>r.t==='MOVE').length)+kv('Last shot (est.)',strips.length?clock(strips.at(-1).end):'—')}</table>
  <table>${kv('Wrap (est.)',clock(L.wrap))+kv(`Day length (limit ${P.maxDay} hrs)`,hm(L.wrap-L.call))+kv('Pages · est. shoot time',`${pages(pg)} pgs · ${hm(st)}`)+kv('Sunrise · sunset',sn?`${sn.rise!=null?clock(sn.rise):'—'} · ${sn.set!=null?clock(sn.set):'—'}`:'—')+kv('Turnaround to next call',turn!=null?hm(turn):'Last day')}</table></div>
- <h3 class="dsth">Cast calls</h3><table class="sdt dscast"><thead><tr><th>ID · Character</th><th>Actor</th><th>Call → On set until</th><th>Hours</th><th>Status</th></tr></thead><tbody>${Object.keys(ct).sort((a,b)=>a-b).map(k=>`<tr><td><b>${k}</b> · ${esc(CAST[k].ch)}</td><td>${esc(CAST[k].actor||'')}</td><td>${clock(ct[k].call)} → ${clock(ct[k].out)}</td><td>${hm(ct[k].out-ct[k].call)}</td><td>${code(k)}</td></tr>`).join('')||'<tr><td colspan="5">No cast working.</td></tr>'}</tbody></table>`+dpbgHTML(strips,'dsth');
+ <h3 class="dsth">Cast calls</h3><table class="sdt dscast"><thead><tr><th>ID · Character</th><th>Actor</th><th>Call → On set until</th><th>Hours</th><th>Status</th></tr></thead><tbody>${Object.keys(ct).sort(castCmp).map(k=>`<tr><td><b>${castNo(k)}</b> · ${esc(CAST[k].ch)}</td><td>${esc(CAST[k].actor||'')}</td><td>${clock(ct[k].call)} → ${clock(ct[k].out)}</td><td>${hm(ct[k].out-ct[k].call)}</td><td>${code(k)}</td></tr>`).join('')||'<tr><td colspan="5">No cast working.</td></tr>'}</tbody></table>`+dpbgHTML(strips,'dsth');
  for(const r of L.rows){if(r.t==='DAY'||r.t==='END')continue;
   if(r.t!=='STRIP'){h+=`<div class="dsban"><b>${clock(r.start)}</b> <span class="mbtag">${r.t}</span> ${esc(r.label||'')} <i>(${hm(r.end-r.start)})</i></div>`;continue}
   const sc=r.sc,s=S[sc],e=est(sc);const boxes=[];
@@ -1905,9 +1920,9 @@ function prReport(k,E){const days=prDays();const sv={dsDay,doodCat,sumGrid,schTa
  if(k==='cal'){h=prHead('Calendar');const t=document.createElement('div');t.innerHTML=calHTML(E);t.querySelectorAll('.calset,.calside').forEach(e=>e.remove());h+=prClean(t.innerHTML)}
  if(k==='bd'){const scs=[];for(const d of days)for(const r of BOARD[d])if(r.t==='STRIP')scs.push([r.sc,d]);scs.forEach(([sc,d],i)=>{const s=S[sc];const used=DEPTS.filter(x=>s.d[x]&&String(s.d[x]).trim());
    h+=(i?'<div class="prbreak"></div>':'')+prHead('Breakdown sheet','Sc '+sc)+`<div class="prbd" style="border-top:10px solid ${stripColor(s)}"><div class="prbdh"><b>Sc ${sc}</b><span>${s.ie} · ${esc(s.set)} · ${s.dn}</span><span>${pages(s.e8)} pgs · Day ${d}${s.pg?' · script p. '+esc(s.pg):''}${s.story?' · '+esc(s.story):''}</span></div><p>${esc(s.syn)}</p>
-   <div class="prbdg"><div class="prbx" style="border-top-color:${CATCOL.Cast}"><b>Cast</b>${s.cast.map(c=>`${c} · ${esc((CAST[c]||{}).ch||'')}`).join('<br>')||'—'}</div><div class="prbx" style="border-top-color:${CATCOL.Background||'#2f9e44'}"><b>Background · ${s.bg||0}</b>${esc(s.d.Background||'')}</div>${used.filter(x=>x!=='Background').map(x=>`<div class="prbx" style="border-top-color:${CATCOL[x]}"><b>${esc(x)}</b>${esc(s.d[x])}${s.dnote&&s.dnote[x]?`<div><i>${esc(s.dnote[x])}</i></div>`:''}</div>`).join('')}</div>${s.snote?`<p><b>Notes:</b> ${esc(s.snote)}</p>`:''}</div>`})}
- if(k==='cast'){const ct=castTimes(E.L),ks=Object.keys(CAST).sort((a,b)=>a-b);const rows=ks.map(k=>{const ds=Object.keys(ct).filter(d=>ct[d][k]).map(Number).sort((a,b)=>a-b);const it=doodRows(E,'Cast').items.find(x=>x.ck===k)||{};return [k,ds,it]});
-   h=prHead('Cast list')+prSumBox([['Cast',ks.length],['Work days',rows.reduce((a,r)=>a+(r[2].work||0),0)],['Hold days',rows.reduce((a,r)=>a+(r[2].held||0),0)]])+`<table class="sdt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Shoot days</th><th class="r">Work</th><th class="r">Hold</th></tr></thead><tbody>${rows.map(([k,ds,it])=>`<tr><td><b>${k}</b></td><td><b>${esc(CAST[k].ch)}</b></td><td>${esc(CAST[k].actor||'')}</td><td>${ds.join(', ')||'—'}</td><td class="r">${it.work||0}</td><td class="r">${it.held||0}</td></tr>`).join('')}</tbody></table>`}
+   <div class="prbdg"><div class="prbx" style="border-top-color:${CATCOL.Cast}"><b>Cast</b>${s.cast.slice().sort(castCmp).map(c=>`${castNo(c)} · ${esc((CAST[c]||{}).ch||'')}`).join('<br>')||'—'}</div><div class="prbx" style="border-top-color:${CATCOL.Background||'#2f9e44'}"><b>Background · ${s.bg||0}</b>${esc(s.d.Background||'')}</div>${used.filter(x=>x!=='Background').map(x=>`<div class="prbx" style="border-top-color:${CATCOL[x]}"><b>${esc(x)}</b>${esc(s.d[x])}${s.dnote&&s.dnote[x]?`<div><i>${esc(s.dnote[x])}</i></div>`:''}</div>`).join('')}</div>${s.snote?`<p><b>Notes:</b> ${esc(s.snote)}</p>`:''}</div>`})}
+ if(k==='cast'){const ct=castTimes(E.L),ks=castKs();const rows=ks.map(k=>{const ds=Object.keys(ct).filter(d=>ct[d][k]).map(Number).sort((a,b)=>a-b);const it=doodRows(E,'Cast').items.find(x=>x.ck===k)||{};return [k,ds,it]});
+   h=prHead('Cast list')+prSumBox([['Cast',ks.length],['Work days',rows.reduce((a,r)=>a+(r[2].work||0),0)],['Hold days',rows.reduce((a,r)=>a+(r[2].held||0),0)]])+`<table class="sdt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Shoot days</th><th class="r">Work</th><th class="r">Hold</th></tr></thead><tbody>${rows.map(([k,ds,it])=>`<tr><td><b>${castNo(k)}</b></td><td><b>${esc(CAST[k].ch)}</b></td><td>${esc(CAST[k].actor||'')}</td><td>${ds.join(', ')||'—'}</td><td class="r">${it.work||0}</td><td class="r">${it.held||0}</td></tr>`).join('')}</tbody></table>`}
  if(k==='els'){const cats=ECATS.filter(c=>Object.values(EL).some(e=>e.cat===c.name));const days2=Object.keys(E.L).map(Number);
    const per=cats.map(c=>{const els=Object.values(EL).filter(e=>e.cat===c.name);const dd=new Set();els.forEach(e=>days2.forEach(d=>{if(E.L[d].rows.some(r=>r.t==='STRIP'&&(S[r.sc].els||[]).includes(e.id)))dd.add(d)}));return [c,els,dd.size]});
    h=prHead('Elements list')+prSumBox(per.map(([c,els,n])=>[c.name,`${els.length} · ${n} day${n===1?'':'s'}`]));
@@ -2021,7 +2036,7 @@ const gneKey=sh=>(sh.gne||[]).map(String).sort().join('|');
 function seqCalc(d){const sd=seqDayOf(d),T=SEQ.t;let t=seqCall(d),pL=null,pR=null,pG=null,pSc=null;const scL={},scs=[];let n=0,turns=0,rigs=0,relights=0;
  const lastUse={};let lastTurn=-1;
  const out=sd.rows.map((r,i)=>{const start=t;
-  if(r.t==='BAN'){const m=+r.min||0;t+=m;if(r.move||/MOVE/i.test(r.label)){pL=null;pR=null;pG=null}return {i,r,start,tot:m}}
+  if(r.t==='BAN'){if(r.scn&&seqScStale(d,r))return {i,r,start,tot:0,stale:true};const m=+r.min||0;t+=m;if(r.move||/MOVE/i.test(r.label)){pL=null;pR=null;pG=null}return {i,r,start,tot:m}}
   const sh=SEQ.shots[r.id];if(!sh)return {i,r,start,tot:0,missing:true};n++;
   const L=sh.light&&SEQ.key[sh.light]?sh.light:'',R=sh.rig||pR,ins=isIns(sh),first=!scs.includes(sh.sc);
   const k=L?SEQ.key[L]:{},nat=!L||!!k.nat;let kind;
@@ -2092,7 +2107,7 @@ function shotListHTML(){const all=seqShots();const by={};all.forEach(s=>(by[s.sc
  const scs=[...new Set([...Object.keys(S),...Object.keys(by)])].sort(scCmp);
  const sbOn=!!(window.GroveSB&&GroveSB.anyBd());
  const C=[['shot','Shot',x=>`<b>${esc(x.sc)}${esc(x.sh)}</b>`,1],['bd','Boards',x=>window.GroveSB?GroveSB.cell(x):''],['type','Type',x=>esc((x.type||[]).join(', '))],['lens','Lens',x=>esc(x.lens||'')],['rig','Rig',x=>esc(x.rig||'')],['mv','Movement',x=>esc((x.mv||[]).join(', '))],['gne','G&amp;E',x=>gneCell(x)],
-  ['act','Action on screen',x=>x.act?esc(x.act):'<i>Write the action…</i>',1,'style="width:30%"'],['cast','Cast',x=>(x.cast||[]).map(c=>`<span class="sqchip">${c}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')],
+  ['act','Action on screen',x=>x.act?esc(x.act):'<i>Write the action…</i>',1,'style="width:30%"'],['cast','Cast',x=>(x.cast||[]).slice().sort(castCmp).map(c=>`<span class="sqchip">${castNo(c)}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')],
   ['blk','Blocking<div class="u">(min)</div>',x=>x.blk??'',0,'',1],['reh','Rehearsal<div class="u">(min)</div>',x=>x.reh??'',0,'',1],['tk','Takes',x=>x.tk??'',0,'',1],['reset','Reset',x=>esc(x.reset||'Normal')],['pk','Pickup-safe',x=>pkCell(x)],['sched','Scheduled',x=>seqSched(x.id).map(d=>'Day '+d).join(', ')||'Not scheduled']].filter(c=>c[3]||(colOn('sl',c[0])&&(c[0]!=='bd'||sbOn)));
  let h=`<div class="ph1"><h1>Shot List</h1></div><div class="sqbar"><button class="btn or" onclick="seqAdd()">+ Shot</button>${colBtn('sl')}</div>
  <table class="sqt"><thead><tr>${C.map(c=>`<th${c[5]?' class="r"':''} ${c[4]||''}>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
@@ -2102,52 +2117,33 @@ function shotListHTML(){const all=seqShots();const by={};all.forEach(s=>(by[s.sc
  return h+`</tbody></table>`}
 function seqNextShot(sc){const b=scBase(sc);const used=Object.values(SEQ.shots).filter(x=>scBase(x.sc)===b).map(x=>x.sh);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'X'}
 function seqAdd(sc){if(sc==null){const ks=Object.keys(S).sort(scCmp);modal(`<h2>New shot</h2><div class="f"><label>Scene</label><select id="nsS">${ks.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="closeModal();seqAdd(nsS.value)">Add</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);return}
- const id=seqId();SEQ.shots[id]={id,sc:String(sc),sh:seqNextShot(sc),type:[],lens:'',rig:'',mv:[],light:'',act:'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''};seqSel=id;render()}
+ const id=seqId();SEQ.shots[id]=seqNew(id,sc);seqSel=id;render()}
+function seqNew(id,sc){return {id,sc:String(sc),sh:seqNextShot(sc),type:[],lens:'',rig:'',mv:[],light:'',act:'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''}}
 function seqSet(id,k,v){const sh=SEQ.shots[id];if(!sh)return;
  // shot names are free text but unique within a scene (Arsh, Dec 4)
  const taken=(sc,nm)=>Object.values(SEQ.shots).some(x=>x.id!==id&&scBase(x.sc)===scBase(sc)&&String(x.sh)===String(nm));
  if(k==='sh'){if(!v){render();return}if(taken(sh.sc,v)){toast(`Sc ${scBase(sh.sc)} already has a shot ${scBase(sh.sc)}${v}`);render();return}}
  if(k==='sc'&&String(v)!==String(sh.sc))sh.ln=[];if(k==='sc'&&taken(v,sh.sh)){sh.sc=String(v);sh.sh=seqNextShot(v);render();return}if(['blk','reh','tk','ov'].includes(k))v=v===''?null:+v;sh[k]=v;render()}
-async function seqMulti(id,k,v){if(!v)return;const sh=SEQ.shots[id];if(v==='__new'){const lab=k==='type'?'Type':'Movement';const n=await GroveAsk.text('New '+lab);if(!n||!n.trim())return render();v=n.trim();const map=k==='type'?SEQ.types:SEQ.mv;if(map[v]==null)map[v]=k==='type'?SEQ.t.blank:0}
- sh[k]=sh[k]||[];if(!sh[k].includes(v))sh[k].push(v);render()}
-async function seqOne(id,k,v){if(v==='__new'){const n=await GroveAsk.text(k==='lens'?'New Lens':'New Rig');if(!n||!n.trim())return render();v=n.trim();if(k==='lens'){if(!SEQ.lens.includes(v))SEQ.lens.push(v)}else if(SEQ.rigs[v]==null)SEQ.rigs[v]=5}seqSet(id,k,v)}
 function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{};const id=x.id;
  const opt=(arr,cur)=>arr.map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('');
- const chips=(k)=>(x[k]||[]).map((v,i)=>`<span class="sqchip">${esc(v)} <b onclick="event.stopPropagation();SEQ.shots['${id}'].${k}.splice(${i},1);render()">✕</b></span>`).join('');
  const txt=(SCRIPTS[x.sc]||{}).text||'';
  return `<div class="phd"><h2>Shot ${esc(x.sc)}${esc(x.sh)}</h2><div>Sc ${esc(x.sc)}${s.set?' · '+esc(s.set):''}${s.ie?' · '+esc(s.ie):''}${s.dn?' · '+esc(s.dn):''}</div></div>
  <div class="sec"><div class="g2"><div class="f"><label>Scene</label><select onchange="seqSet('${id}','sc',this.value)">${opt(Object.keys(S).sort(scCmp),x.sc)}</select></div><div class="f"><label>Shot</label><input value="${esc(x.sh)}" onchange="seqSet('${id}','sh',this.value.trim().toUpperCase())"></div></div></div>
  ${txt?lnPanelHTML(x):''}
  <div class="sec"><h3>Shot</h3><div class="f"><label>Action on screen</label><textarea rows="2" onchange="seqSet('${id}','act',this.value)">${esc(x.act||'')}</textarea></div>
- <div class="f"><label>Type</label><div class="ms">${chips('type')}<select onchange="seqMulti('${id}','type',this.value)"><option value="">+ Add</option>${Object.keys(SEQ.types).filter(t=>!(x.type||[]).includes(t)).map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__new">New type…</option></select></div></div>
- <div class="g2"><div class="f"><label>Lens</label><button type="button" class="lnsb" aria-haspopup="true" onclick="lensMenu(event,'${id}')"><span>${x.lens?esc(x.lens):'—'}</span><i>▾</i></button></div>
- <div class="f"><label>Rig</label><select onchange="seqOne('${id}','rig',this.value)"><option value="">Same as the shot before</option>${opt(Object.keys(SEQ.rigs),x.rig)}<option value="__new">New rig…</option></select></div></div>
- <div class="f"><label>Movement</label><div class="ms">${chips('mv')}<select onchange="seqMulti('${id}','mv',this.value)"><option value="">+ Add</option>${Object.keys(SEQ.mv).filter(t=>!(x.mv||[]).includes(t)).map(t=>`<option>${esc(t)}</option>`).join('')}<option value="__new">New movement…</option></select></div></div>
+ <div class="f"><label>Type</label>${GroveCombo.html(id,'type','Type')}</div>
+ <div class="g2"><div class="f"><label>Lens</label>${GroveCombo.html(id,'lens','Lens')}</div><div class="f"><label>Rig</label>${GroveCombo.html(id,'rig','Rig')}</div></div>
+ <div class="f"><label>Movement</label>${GroveCombo.html(id,'mv','Movement')}</div>
  <div class="g2"><div class="f"><label>Reset</label><select onchange="seqSet('${id}','reset',this.value)">${opt(Object.keys(SEQ.reset),x.reset||'Normal')}</select></div></div>
  <div class="g4"><div class="f"><label>Blocking</label><input type="number" min="0" value="${x.blk??''}" onchange="seqSet('${id}','blk',this.value)"></div><div class="f"><label>Rehearsal</label><input type="number" min="0" value="${x.reh??''}" onchange="seqSet('${id}','reh',this.value)"></div><div class="f"><label>Takes</label><input type="number" min="1" value="${x.tk??''}" placeholder="${SEQ.t.fmt==='Digital'?SEQ.t.tkDig:SEQ.t.tkFilm}" onchange="seqSet('${id}','tk',this.value)"></div><div class="f"><label>Override</label><input type="number" min="0" value="${x.ov??''}" onchange="seqSet('${id}','ov',this.value)"></div></div><div class="f"><label>Pickup-safe</label>${pkCell(x,1)}</div>
  <div class="why">Blank boxes follow the Timing page. Override (in minutes) replaces the shot's own time (blocking, rehearsal, takes); lighting and rig changes still come from its place in the day.</div></div>
  ${window.GroveSB?GroveSB.shotSec(x):''}
  ${upShotSec(x)}
  <div class="sec"><h3>G&amp;E</h3><div class="ms">${gneCell(x,1)}</div><div class="why">${x.light&&SEQ.key[x.light]?`On Light ID ${esc(x.light)} in the Lighting Plan.`:'No Light ID: timing uses the natural-light minutes, and a change in G&amp;E from the shot before counts as a turnaround.'}</div></div>
- <div class="sec"><h3>Cast in this shot</h3>${(s.cast||[]).map(c=>`<label class="chk"><input type="checkbox" ${(x.cast||[]).includes(c)?'checked':''} onchange="seqCast('${id}',${c},this.checked)"> ${c} · ${esc((CAST[c]||{}).ch||'')}</label>`).join('')||'<div class="why">No cast on this scene.</div>'}</div>
+ <div class="sec"><h3>Cast in this shot</h3>${(s.cast||[]).slice().sort(castCmp).map(c=>`<label class="chk"><input type="checkbox" ${(x.cast||[]).includes(c)?'checked':''} onchange="seqCast('${id}',${c},this.checked)"> ${castNo(c)} · ${esc((CAST[c]||{}).ch||'')}</label>`).join('')||'<div class="why">No cast on this scene.</div>'}</div>
  <div class="sec"><h3>Department notes</h3>${(x.dn||[]).map((n,i)=>`<div class="sqdept"><button type="button" class="sqkey${n[2]?' on':''}" aria-pressed="${n[2]?'true':'false'}" aria-label="Key item: prints in Dept." title="Key item: prints in Dept." onclick="seqDnKey('${id}',${i})">${n[2]?'★':'☆'}</button><select onchange="SEQ.shots['${id}'].dn[${i}][0]=this.value;render()">${opt(DEPTS.filter(k=>k!=='Production notes'),n[0])}</select><input value="${esc(n[1])}" onchange="SEQ.shots['${id}'].dn[${i}][1]=this.value;render()"><b onclick="SEQ.shots['${id}'].dn.splice(${i},1);render()">✕</b></div>`).join('')}<button class="btn sm" onclick="(SEQ.shots['${id}'].dn=SEQ.shots['${id}'].dn||[]).push(['Props','']);render()">+ Note</button></div>
  <div class="sec"><h3>Director notes</h3><textarea rows="2" style="width:100%" onchange="seqSet('${id}','notes',this.value)">${esc(x.notes||'')}</textarea></div>
  <div class="sec"><button class="btn danger" onclick="if(this.dataset.ok){seqDel('${id}')}else{this.dataset.ok=1;this.textContent='Confirm: delete shot ${esc(x.sc)}${esc(x.sh)}'}">Delete this shot</button></div>`}
-// Lens menu in the shot panel: pick a lens, add one, or remove one from the list (✕). A lens in use asks once and
-// comes off those shots too.
-function lensMenu(ev,id){ev.stopPropagation();closeLens();const b=ev.currentTarget.getBoundingClientRect();const x=SEQ.shots[id];if(!x)return;
- const used=L=>Object.values(SEQ.shots).filter(s=>s.lens===L).length;
- const m=document.createElement('div');m.id='lensM';m.className='lensm';m.style.left=b.left+'px';m.style.top=(b.bottom+2)+'px';m.style.width=Math.max(220,b.width)+'px';
- const draw=()=>{m.innerHTML=`<button type="button" class="li${!x.lens?' on':''}" data-v="">—</button>`+SEQ.lens.map((L,i)=>`<div class="lr"><button type="button" class="li${x.lens===L?' on':''}" data-v="${esc(L)}">${esc(L)}</button><button type="button" class="lx" data-i="${i}" aria-label="Remove ${esc(L)} from the list">✕</button></div>`).join('')+`<input class="ln" placeholder="New lens…" aria-label="New lens">`};
- draw();document.body.appendChild(m);{const h=m.offsetHeight;if(b.bottom+2+h>innerHeight-8)m.style.top=Math.max(8,b.top-2-h)+'px'}
- m.addEventListener('click',e=>{e.stopPropagation();const li=e.target.closest('.li'),lx=e.target.closest('.lx');
-  if(li){closeLens();seqSet(id,'lens',li.dataset.v);return}
-  if(lx){const L=SEQ.lens[+lx.dataset.i];const n=used(L);
-   if(n&&!lx.dataset.ok){lx.dataset.ok=1;lx.classList.add('ask');lx.textContent=`Remove · on ${n} shot${n===1?'':'s'}`;return}
-   SEQ.lens.splice(+lx.dataset.i,1);Object.values(SEQ.shots).forEach(s=>{if(s.lens===L)s.lens=''});closeLens();render()}});
- const inp=m.querySelector('.ln');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value.trim();if(!v)return;if(!SEQ.lens.includes(v))SEQ.lens.push(v);closeLens();seqSet(id,'lens',v)}else if(e.key==='Escape')closeLens()});
- setTimeout(()=>{document.addEventListener('click',closeLens);addEventListener('scroll',closeLens,true)},0)}
-function closeLens(e){if(e&&e.type==='scroll'&&e.target.closest&&e.target.closest('#lensM'))return;const m=document.getElementById('lensM');if(m)m.remove();document.removeEventListener('click',closeLens);removeEventListener('scroll',closeLens,true)}
 function seqDnKey(id,i){const x=SEQ.shots[id];if(!x||!x.dn)return;const on=!x.dn[i][2];x.dn.forEach(n=>{n.length=2});if(on)x.dn[i][2]=true;render()}
 function seqCast(id,c,on){const x=SEQ.shots[id];x.cast=(x.cast||[]).filter(v=>v!==c);if(on)x.cast.push(c);x.cast.sort((a,b)=>a-b);render()}
 function seqDel(id){delete SEQ.shots[id];for(const d in SEQ.days)SEQ.days[d].rows=SEQ.days[d].rows.filter(r=>r.id!==id);seqSel=null;render()}
@@ -2177,26 +2173,48 @@ const cam=card('Camera &amp; takes',row('Capture format',sel('fmt',T.fmt,['Digit
 let tmInfo=false;
 function seqT(path,v,str){const p=path.split('.');let o=SEQ.t;while(p.length>1)o=o[p.shift()];o[p[0]]=str?v:+v;render()}
 // Day shooting order
-function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);if(!ks.includes(seqDay))seqDay=ks[0];const d=seqDay;const C=seqCalc(d);const D=DAYS[d]||{};
+function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);if(!ks.includes(seqDay))seqDay=ks[0];const d=seqDay;seqScTidy(d);const bring=seqScWait(d).length;const C=seqCalc(d);const D=DAYS[d]||{};
  const free=seqShots().filter(x=>!seqSched(x.id).length);const onDay=new Set((window._E&&window._E.L[d]?window._E.L[d].rows:[]).filter(r=>r.t==='STRIP').map(r=>String(r.sc)));
  const fr=[...free.filter(x=>onDay.has(String(x.sc))),...free.filter(x=>!onDay.has(String(x.sc)))];
  const tin=(i,k,val,calc)=>`<input class="tin" value="${val}" onchange="seqOv(${d},${i},'${k}',this.value)">`;
  let h=`<div class="ph1"><h1>Day Shooting Order</h1></div><div class="sqbar"><select class="btn" onchange="seqDay=+this.value;render()">${ks.map(k=>`<option value="${k}" ${k===d?'selected':''}>Day ${k}${DAYS[k].date?' · '+esc(DAYS[k].date):''}</option>`).join('')}</select>
- <select class="btn or" onchange="if(this.value)seqPut(${d},this.value)"><option value="">+ Shot</option>${fr.map(x=>`<option value="${x.id}">${esc(x.sc)}${esc(x.sh)}${x.act?' · '+esc(x.act.slice(0,40)):''}</option>`).join('')}</select><button class="btn" onclick="seqBan(${d})">+ Banner</button>${colBtn('so')}</div>
+ <select class="btn or" onchange="if(this.value)seqPut(${d},this.value)"><option value="">+ Shot</option>${fr.map(x=>`<option value="${x.id}">${esc(x.sc)}${esc(x.sh)}${x.act?' · '+esc(x.act.slice(0,40)):''}</option>`).join('')}</select><button class="btn" onclick="seqBring(${d})" ${bring?'':'disabled'}>+ Scheduled scenes</button><button class="btn" onclick="seqBan(${d})">+ Banner</button>${colBtn('so')}</div>
  <div class="sqdh" data-cm="day:${d}"><h2>Day ${d} of ${ks.length}${D.date?' · '+esc(D.date):''}</h2><span><span class="k">Crew call</span><input value="${clock(C.call)}" onchange="seqSetCall(${d},this.value)"></span><span><span class="k">Shots</span><b>${C.n}</b></span><span><span class="k">Day ends</span><b>${clock(C.end)}</b></span><span><span class="k">Turnarounds</span><b>${C.turns}</b></span><span><span class="k">Rig changes</span><b>${C.rigs}</b></span></div>`;
  const K=[['sc','Sc.'],['shot','Shot',1],['slug','Slugline','style="min-width:130px"'],['dn','D/N'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['gne','G&amp;E'],['act','Action on screen','style="width:16%"'],['cast','Cast']].filter(c=>c[2]===1||colOn('so',c[0]));
  const TK=[['b','Blocking'],['l','Lighting'],['r','Rig chg.'],['h','Rehearsal'],['k','Takes']].filter(c=>colOn('so','t'+c[0]));const st=colOn('so','start');
  h+=`<div class="soscroll"><table class="sqt so"><thead><tr><th></th><th>#</th>${K.map(c=>`<th ${typeof c[2]==='string'?c[2]:''}>${c[1]}</th>`).join('')}${st?'<th class="r">Est. start</th>':''}<th class="r">Duration<div class="u">(hh:mm)</div></th>${TK.map(c=>`<th class="r">${c[1]}<div class="u">(min)</div></th>`).join('')}<th></th></tr></thead><tbody>`;
  for(const o of C.rows){const i=o.i;const drag=`draggable="true" ondragstart="seqDrag=${i}" ondragover="event.preventDefault()" ondrop="seqDrop(${d},${i})"`;
+  if(o.r.scn){if(o.stale)continue;const s=S[o.r.scn];const sty=`background:${stripColor(s)};color:#000`;h+=`<tr class="sqscn" ${drag}><td class="hdl">⋮⋮</td><td></td><td colspan="${K.length}" style="${sty}"><div class="sqscl"><b>Sc ${esc(o.r.scn)}</b><span>${esc([s.ie,s.set,s.dn].filter(Boolean).join(' · '))}</span><button type="button" class="btn sm" onclick="seqScShot(${d},${i})">+ Shot</button></div></td>${st?`<td class="r">${clock(o.start)}</td>`:''}<td class="r"><input class="tin tt" aria-label="Time for Sc ${esc(o.r.scn)}" value="${hm(o.tot)}" onchange="seqBanSet(${d},${i},'min',parseHM(this.value))"></td>${TK.length?`<td colspan="${TK.length}"></td>`:''}<td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
   if(o.r.t==='BAN'){h+=`<tr class="sqban${/CREW CALL|WRAP/i.test(o.r.label)?' prep':''}" ${drag}><td class="hdl">⋮⋮</td><td></td><td colspan="${K.length}"><textarea class="ci autoh sqbanl" rows="1" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onchange="seqBanSet(${d},${i},'label',this.value)">${esc(o.r.label)}</textarea></td>${st?`<td class="r">${clock(o.start)}</td>`:''}<td class="r"><input class="tin tt" value="${hm(o.tot)}" onchange="seqBanSet(${d},${i},'min',parseHM(this.value))"></td>${TK.length?`<td colspan="${TK.length}"></td>`:''}<td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
   if(o.missing){h+=`<tr ${drag}><td class="hdl">⋮⋮</td><td colspan="${K.length+TK.length+(st?2:1)+1}">Shot removed from the Shot List</td><td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
   const x=o.sh,s=S[x.sc]||{};const sc=S[x.sc]?`background:${stripColor(S[x.sc])};color:#000`:'';
   const cell={sc:`<td class="sostr" style="${sc}"><b>${esc(x.sc)}</b></td>`,shot:`<td class="sostr" style="${sc}"><b onclick="seqSel='${x.id}';render()" style="cursor:pointer">${esc(x.sh)}</b></td>`,slug:`<td class="sostr soslug" style="${sc}">${esc((s.ie?s.ie+' ':'')+(s.set||''))}</td>`,dn:`<td class="sostr" style="${sc}">${esc(s.dn||'')}</td>`,
-   type:`<td class="sokey">${esc((x.type||[]).join(', '))}</td>`,lens:`<td class="sokey">${esc(x.lens||'')}</td>`,rig:`<td class="sokey">${esc(o.R||'')}</td>`,mv:`<td class="sokey">${esc((x.mv||[]).join(', '))}</td>`,light:`<td class="sokey">${ltTag(o.L)}</td>`,gne:`<td>${gneCell(x)}</td>`,act:`<td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td>`,cast:`<td>${(x.cast||[]).join(', ')}</td>`};
+   type:`<td class="sokey">${esc((x.type||[]).join(', '))}</td>`,lens:`<td class="sokey">${esc(x.lens||'')}</td>`,rig:`<td class="sokey">${esc(o.R||'')}</td>`,mv:`<td class="sokey">${esc((x.mv||[]).join(', '))}</td>`,light:`<td class="sokey">${ltTag(o.L)}</td>`,gne:`<td>${gneCell(x)}</td>`,act:`<td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td>`,cast:`<td>${castNos(x.cast).join(', ')}</td>`};
   h+=`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" ${drag}><td class="hdl">⋮⋮</td><td>${o.num}</td>${K.map(c=>cell[c[0]]).join('')}${st?`<td class="r">${clock(o.start)}</td>`:''}<td class="r"><b class="sqtot" onclick="seqTot(${d},${i},${o.tot})">${hm(o.tot)}</b></td>
   ${TK.map(c=>`<td class="r" data-why="${esc(seqWhy(o,c[0]))}">${tin(i,c[0],o.v[c[0]])}</td>`).join('')}<td>${o.kind==='turn'?`<span class="sqflag" title="Turnaround">${TURNSVG(16)}</span>`:''}<b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`}
  return h+`</tbody></table></div>`}
-function seqPut(d,id){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'SHOT',id,ov:{},tot:null});render()}
+// ---- scenes brought in from the Schedule: each scheduled scene's unscheduled shots land where the Schedule has the scene;
+// a scene with no shots yet holds its place (and the Schedule's time) as a scene row until it has one.
+function seqScStale(d,r){const sc=String(r.scn);return !S[sc]||S[sc].cut||!(BOARD[d]||[]).some(x=>x.t==='STRIP'&&String(x.sc)===sc)||(SEQ.days[d]?SEQ.days[d].rows:[]).some(x=>x.t==='SHOT'&&SEQ.shots[x.id]&&String(SEQ.shots[x.id].sc)===sc)}
+function seqScTidy(d){if(SCN)return;const sd=seqDayOf(d);if(sd.rows.some(r=>r.scn&&seqScStale(d,r)))sd.rows=sd.rows.filter(r=>!(r.scn&&seqScStale(d,r)))}
+function seqScWait(d){const sd=seqDayOf(d),out=[];const seen=new Set();for(const r of BOARD[d]||[]){if(r.t!=='STRIP'||r.pt)continue;const sc=String(r.sc);if(!S[sc]||seen.has(sc))continue;seen.add(sc);
+  const all=seqShots().filter(x=>String(x.sc)===sc);const free=all.filter(x=>!seqSched(x.id).length&&!(SEQ.owed&&SEQ.owed[x.id]));
+  if(free.length)out.push({sc,ids:free.map(x=>x.id)});else if(!all.length&&!sd.rows.some(x=>x.scn===sc))out.push({sc,ids:[]})}return out}
+function seqBring(d){const W=Object.fromEntries(seqScWait(d).map(w=>[w.sc,w]));if(!Object.keys(W).length)return;const sd=seqDayOf(d),R=sd.rows;const E=window._E;const L=(E&&E.L[d]?E.L[d].rows:BOARD[d])||[];
+ const fresh=!R.some(r=>r.t==='SHOT'||r.scn);const scOf=r=>r.scn?String(r.scn):r.t==='SHOT'&&SEQ.shots[r.id]?String(SEQ.shots[r.id].sc):null;
+ const isK={MEAL:r=>r.t==='BAN'&&!r.scn&&/MEAL|LUNCH/i.test(r.label),MOVE:r=>r.t==='BAN'&&!r.scn&&(r.move||/MOVE/i.test(r.label)),PREP:r=>r.t==='BAN'&&!r.scn&&/CREW CALL/i.test(r.label)};
+ const used=new Set();let at=0;
+ for(const b of L){
+  if(isK[b.t]){const i=R.findIndex((r,j)=>j>=at&&!used.has(r)&&isK[b.t](r));if(i>=0){used.add(R[i]);at=i+1}
+   else if(fresh&&b.t==='MOVE'){const r={t:'BAN',label:b.label||'COMPANY MOVE',min:Math.round(b.end-b.start)||0,move:true};used.add(r);R.splice(at++,0,r)}continue}
+  if(b.t!=='STRIP')continue;const sc=String(b.sc);let last=-1;R.forEach((r,j)=>{if(scOf(r)===sc)last=j});if(last>=0)at=last+1;const w=W[sc];if(!w)continue;delete W[sc];
+  // never after the wrap
+  const wr=R.findIndex(r=>r.t==='BAN'&&!r.scn&&/^\s*WRAP/i.test(r.label));if(wr>=0&&at>wr)at=wr;
+  const add=w.ids.length?w.ids.map(id=>({t:'SHOT',id,ov:{},tot:null})):[{t:'BAN',scn:sc,label:'Sc '+sc,min:Math.round(b.end-b.start)||0}];R.splice(at,0,...add);at+=add.length}
+ seqScTidy(d);render()}
+// the first shot of a scene row takes its place
+function seqScShot(d,i){const r=seqDayOf(d).rows[i];if(!r||!r.scn)return;const sc=String(r.scn),id=seqId();SEQ.shots[id]=seqNew(id,sc);seqDayOf(d).rows[i]={t:'SHOT',id,ov:{},tot:null};seqSel=id;render()}
+function seqPut(d,id){const sd=seqDayOf(d);{const x=SEQ.shots[id],h=x?sd.rows.findIndex(r=>r.scn===String(x.sc)):-1;if(h>=0){sd.rows[h]={t:'SHOT',id,ov:{},tot:null};render();return}}let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'SHOT',id,ov:{},tot:null});render()}
 function seqBan(d){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'BAN',label:'BANNER',min:15});render()}
 function seqBanSet(d,i,k,v){const r=seqDayOf(d).rows[i];if(k==='min'){if(v==null||isNaN(v))return render();r.min=v}else{r.label=v;r.move=/MOVE/i.test(v)}render()}
 function seqRm(d,i){seqDayOf(d).rows.splice(i,1);render()}
@@ -2227,7 +2245,7 @@ function sceneTotHTML(){const {rows,T}=sceneTotData();
   else E.res.push({src:'Sequencer',k:'q-hasmeal',text:`Sequenced Day ${d} has a meal`,st:len/60>P.meal?'FAIL':'PASS',day:+d,reason:'No MEAL banner in the shooting order',brief:'No meal'});
   const onDay=new Set((E.L[d]?E.L[d].rows:[]).filter(r=>r.t==='STRIP').map(r=>String(r.sc)));
   const off=[...new Set(C.rows.filter(o=>o.sh&&!onDay.has(String(o.sh.sc))).map(o=>o.sh.sc))];if(off.length)E.res.push({src:'Sequencer',k:'q-scenes',text:`Sequenced Day ${d} only has scenes the schedule puts on Day ${d}`,st:'FAIL',day:+d,reason:`Sc ${off.join(', ')} ${off.length>1?'are':'is'} on a different day in the schedule`,brief:`${listAnd(off.map(x=>'Sc '+x))} ${off.length>1?'are':'is'} on another day`});
-  for(const c in CAST)for(const off2 of CAST[c].off||[])if(+off2===+d&&C.rows.some(o=>o.sh&&(o.sh.cast||[]).includes(+c)))E.res.push({src:'Sequencer',k:'q-avail',text:`${CAST[c].ch} (cast #${c}) is unavailable on Day ${d}`,st:'FAIL',day:+d,reason:`A shot on sequenced Day ${d} uses ${CAST[c].ch}`,brief:`${who1(c)} · unavailable`});}
+  for(const c in CAST)for(const off2 of CAST[c].off||[])if(+off2===+d&&C.rows.some(o=>o.sh&&(o.sh.cast||[]).includes(+c)))E.res.push({src:'Sequencer',k:'q-avail',text:`${CAST[c].ch} (cast #${castNo(c)}) is unavailable on Day ${d}`,st:'FAIL',day:+d,reason:`A shot on sequenced Day ${d} uses ${CAST[c].ch}`,brief:`${who1(c)} · unavailable`});}
   SEQ.rules=(SEQ.rules||[]).filter(r=>!qGone(r));for(const r of SEQ.rules)E.res.push(...[].concat(qCheck(r)));
   // the Schedule's time-of-day rules follow into the Sequencer by themselves (Arsh, Dec 8); each can be switched off, accepted or removed here without touching the Schedule
   {const K=SEQ.sch=SEQ.sch||{};const live=new Set(RULES.filter(r=>r.type==='Scene during'||r.type==='Scene between').map(r=>String(r.id)));for(const k in K)if(!live.has(k))delete K[k];
@@ -2243,7 +2261,7 @@ function qWhere(id){for(const d in SEQ.days){if(!DAYS[d])continue;const C=seqCal
 function qGone(r){const t=r.type,has=id=>!!SEQ.shots[id];
  if(t==='Cast released by')return !CAST[r.a]||!DAYS[r.day];if(t==='Shot before shot (same day)')return !has(r.a)||!has(r.b);
  if(t==='Shot on day')return !has(r.a)||!DAYS[r.day];if(t==='Scene on day')return !S[r.a]||!DAYS[r.day];if(t==='Scene during'||t==='Scene between')return !S[r.a];if(t==='Shot finishes by')return !has(r.a);if(t==='Day wraps by')return !DAYS[r.day];if(t==='Lighting'||t==='Camera')return false;return true}
-function qText(r){const who=k=>CAST[k]?`${castName(CAST[k].ch)} (#${k})`:`Cast #${k}`;
+function qText(r){const who=k=>CAST[k]?`${castName(CAST[k].ch)} (#${castNo(k)})`:`Cast #${k}`;
  if(r.type==='Cast released by')return `${who(r.a)} released by ${clock(r.val)} on Day ${r.day}`;
  if(r.type==='Shot before shot (same day)')return `Shot ${shName(r.a)} before shot ${shName(r.b)} (same day)`;
  if(r.type==='Shot on day')return `Shot ${shName(r.a)} on Day ${r.day}`;if(r.type==='Scene on day')return `All of Sc ${r.a}'s shots on Day ${r.day}`;
@@ -2289,7 +2307,7 @@ function qBuilder(){const ts=QTYPES.filter(x=>x[1]()).map(x=>x[0]);if(!ts.length
 function qSub(){const t=document.getElementById('qbt'),box=document.getElementById('qbsub');if(!t||!box)return;const v=t.value;
  const opt=(a,f)=>a.map(x=>`<option value="${esc(x)}">${esc(f(x))}</option>`).join('');const shots=seqShots().map(x=>x.id),days=Object.keys(DAYS).sort((a,b)=>a-b);
  const shS=id=>`<select id="${id}">${opt(shots,x=>shName(x)+(SEQ.shots[x].act?' · '+SEQ.shots[x].act.slice(0,30):''))}</select>`,dayS=id=>`<select id="${id}">${opt(days,d=>'Day '+d)}</select>`;
- let h='';if(v==='Cast released by')h=`<select id="qb1">${opt(Object.keys(CAST),c=>c+' · '+castName(CAST[c].ch||''))}</select> by <input id="qb2" value="12:00 PM" style="width:76px"> on ${dayS('qb3')}`;
+ let h='';if(v==='Cast released by')h=`<select id="qb1">${opt(castKs(),c=>castNo(c)+' · '+castName(CAST[c].ch||''))}</select> by <input id="qb2" value="12:00 PM" style="width:76px"> on ${dayS('qb3')}`;
  if(v==='Shot before shot (same day)')h=`${shS('qb1')} before ${shS('qb2')}`;if(v==='Shot on day')h=`${shS('qb1')} on ${dayS('qb3')}`;
  if(v==='Scene on day')h=`<select id="qb1">${opt(Object.keys(S).sort(scCmp),x=>'Sc '+x)}</select> on ${dayS('qb3')}`;
  if(v==='Shot finishes by')h=`${shS('qb1')} by <input id="qb2" value="5:00 PM" style="width:76px">`;
@@ -2500,6 +2518,7 @@ boot();
 <script src="grove-wbook.js"></script>
 <script src="grove-break.js"></script>
 <script src="grove-split.js"></script>
+<script src="grove-combo.js"></script>
 <script src="grove-scn.js"></script>
 <script src="grove-links.js"></script>
 <script src="data/sample-orchard-hours.js"></script>

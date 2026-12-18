@@ -30,10 +30,10 @@
   const GL=[
     ['Schedule',[['SD','Shoot days',null,'Schedule',null,'Days'],['PREP','Prep days',null,null,null,'Days'],['WRAP','Wrap days',null,null,null,'Days'],['PICK','Pickup days',null,null,null,'Days'],['TSD','Total shoot days','SD + PICK',null,null,'Days'],['DPW','Days per shoot week',null,null,5,'Days'],
       ['SW','Shoot weeks','SD ÷ DPW',null,null,'Weeks'],['POST','Post weeks',null,null,null,'Weeks'],['NIGHT','Night days',null,'Schedule',null,'Days'],['EXT','Exterior days',null,'Schedule',null,'Days'],['MOVE','Company moves',null,'Schedule',null,'Moves'],['DEVW','Development weeks',null,null,null,'Weeks']]],
-    ['Cast',[['PRIN','Principal cast',null,'Schedule',null,'People'],['PDAY','Principal cast days',null,'Schedule',null,'Days'],['DAYP','Day players',null,'Schedule',null,'People'],['DPDAY','Day player days',null,'Schedule',null,'Days'],['BG','Background / day',null,'Schedule',null,'People'],['STAND','Stand-ins / day',null,'Schedule',null,'People']]],
+    ['Cast',[['PRIN','Principal cast',null,'Schedule',null,'People'],['PDAY','Principal cast days',null,'Schedule',null,'Days'],['SUPP','Supporting cast',null,'Schedule',null,'People'],['SUDAY','Supporting cast days',null,'Schedule',null,'Days'],['DAYP','Day players',null,'Schedule',null,'People'],['DPDAY','Day player days',null,'Schedule',null,'Days'],['BG','Background / day',null,'Schedule',null,'People'],['STAND','Stand-ins / day',null,'Schedule',null,'People']]],
     ['Crew',[['PAID','Crew · paid',null,'People',null,'People'],['UNPD','Crew · unpaid',null,'People',null,'People'],['CREW','Crew headcount','PAID + UNPD',null,null,'People'],['OTB','Overtime basis',null,null,'Daily',''],['STDH','Standard day',null,null,12,'Hours'],['OTH','Overtime / day',null,null,null,'Hours'],['PAW','PA wage','MINW',null,null,'Hour']]],
     ['Locations',[['LOCS','Locations',null,'Locations',null,'Locations'],['SETS','Sets',null,'Locations',null,'Sets'],['PARK','Parking days',null,null,null,'Days'],['PERM','Permitted days',null,null,null,'Days']]],
-    ['Meals & Transport',[['FED','People fed / day','CREW + PRIN + DAYP + BG + STAND',null,null,'People'],['VEH','Vehicles',null,'Call Sheets',null,'Vehicles'],['VAND','Van days',null,null,null,'Days']]],
+    ['Meals & Transport',[['FED','People fed / day','CREW + PRIN + SUPP + DAYP + BG + STAND',null,null,'People'],['VEH','Vehicles',null,'Call Sheets',null,'Vehicles'],['VAND','Van days',null,null,null,'Days']]],
     ['Rentals',[['RW','Rental weeks','ROUNDUP(SW)',null,null,'Weeks'],['RBD','Billing days / week',null,null,3,'Days'],['RWE','Billing days / weekend',null,null,1,'Days']]]];
   const SPEC=[
     ['SAG','SAG-AFTRA',[['HOLD','Hold days'],['FITD','Fitting days'],['REHD','Rehearsal days']]],
@@ -99,7 +99,7 @@
     if(r.periods){const d=payDate();const p=r.periods.find(x=>d>=x.from&&d<=x.to)||r.periods[r.periods.length-1];return {v:ov&&ov.v!=null?ov.v:p.v,review:p.review&&!ov}}
     return {pct:ov&&ov.pct!=null?ov.pct:r.pct,cutoff:ov&&ov.cutoff!=null?ov.cutoff:(r.cutoff??null)}}
   function G(b0){const b=b0||BBr(),y=payYear(),g={};if(b._frz)Object.assign(g,b.g);for(const {rows} of gDefs())for(const [c,,f,,d] of rows){if(b.g[c]!=null&&b.g[c]!=='')g[c]=c==='OTB'?b.g[c]:+b.g[c];else if(d!=null)g[c]=d}
-    const n=k=>+g[k]||0;g.TSD=n('SD')+n('PICK');g.SW=n('DPW')?Math.round(n('SD')/n('DPW')*100)/100:0;g.RW=Math.ceil(g.SW||0);g.CREW=n('PAID')+n('UNPD');g.FED=g.CREW+n('PRIN')+n('DAYP')+n('BG')+n('STAND');g.HOTN=n('TRAV')*n('PDD');
+    const n=k=>+g[k]||0;g.TSD=n('SD')+n('PICK');g.SW=n('DPW')?Math.round(n('SD')/n('DPW')*100)/100:0;g.RW=Math.ceil(g.SW||0);g.CREW=n('PAID')+n('UNPD');g.FED=g.CREW+n('PRIN')+n('SUPP')+n('DAYP')+n('BG')+n('STAND');g.HOTN=n('TRAV')*n('PDD');
     if(b.g.MINW==null){const m=rate('nyc-minwage',y);if(m&&m.v!=null)g.MINW=m.v}
     if(b.g.STAX==null){const t=rate('nyc-salestax',y);if(t)g.STAX=t.pct}
     if(b.g.MILE==null){const m=rate('irs-mileage',y);if(m&&m.v!=null)g.MILE=m.v}
@@ -452,14 +452,14 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 
   // ---------- the "+" pop-up at detail level: built-in items (or a person's phases), new item, group
   function people(){const h=H(),out=[];try{for(const r of h.all('pp')){const d=r.d||{};if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',dept:x.dept||'',kind:'crew',union:d.union||''}))}
-        else if(d.kind==='cast'){const c=(typeof CAST!=='undefined'&&CAST[d.ck])||{};out.push({id:r.id,name:d.name||c.actor||'',role:c.ch||d.role||'',kind:'cast',ck:d.ck,union:d.union||''})}else if(d.role)out.push({id:r.id,name:d.name||'',role:d.role,kind:'dp',union:d.union||''})}}catch(x){}
-    try{for(const k in CAST)if(!out.find(p=>p.kind==='cast'&&String(p.ck)===String(k)))out.push({id:'cast:'+k,name:CAST[k].actor||'',role:CAST[k].ch||'',kind:'cast',ck:k,union:''})}catch(x){}
+        else if(d.kind==='cast'){const c=(typeof CAST!=='undefined'&&CAST[d.ck])||{};out.push({id:r.id,name:d.name||c.actor||'',role:c.ch||d.role||'',kind:'cast',ck:d.ck,sup:castSup(d.ck),union:d.union||''})}else if(d.role)out.push({id:r.id,name:d.name||'',role:d.role,kind:'dp',union:d.union||''})}}catch(x){}
+    try{for(const k in CAST)if(!out.find(p=>p.kind==='cast'&&String(p.ck)===String(k)))out.push({id:'cast:'+k,name:CAST[k].actor||'',role:CAST[k].ch||'',kind:'cast',ck:k,sup:castSup(k),union:''})}catch(x){}
     return out.filter(p=>p.name||p.role)}
   // who belongs to an account: the role that matches its name; failing that, the account's department
   const RN=t=>String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\b1st\b/g,'first').replace(/\b2nd\b/g,'second').replace(/\b3rd\b/g,'third').replace(/\bad\b/g,'assistant director').replace(/\bac\b/g,'assistant camera').replace(/\b(dp|dop)\b/g,'director of photography').replace(/\bupm\b/g,'unit production manager').replace(/\bpa\b/g,'production assistant').replace(/\bgaffer\b/g,'chief lighting technician').replace(/\bassistant cameraman\b/g,'assistant camera').replace(/\b(key|the|and|of)\b/g,' ').replace(/s\b/g,'').replace(/\s+/g,' ').trim();
   const CATDEPT={2100:'PRODUCTION',2200:'ART DEPARTMENT',2400:'SET DRESSING',2500:'PROPS',2600:'CAMERA',2700:'ELECTRIC',2800:'GRIP',2900:'SOUND',3100:'VFX',3300:'WARDROBE',3400:'HAIR & MAKEUP',3500:'LOCATIONS',3600:'TRANSPORTATION'};
   function forAcct(ac,P){if(!ac)return P;const cat=+ac.cat,an=RN(ac.name);
-    if(cat===1600){if(/day player/.test(an))return P.filter(p=>p.kind==='dp');if(/stunt/.test(an))return P.filter(p=>/stunt/i.test(p.role));const c=P.filter(p=>p.kind==='cast');return c.length?c:P}
+    if(cat===1600){if(/day player/.test(an))return P.filter(p=>p.kind==='dp');if(/stunt/.test(an))return P.filter(p=>/stunt/i.test(p.role));const c=P.filter(p=>p.kind==='cast');const t=/supporting/.test(an)?c.filter(p=>p.sup):/principal/.test(an)?c.filter(p=>!p.sup):[];return t.length?t:c.length?c:P}
     const crew=P.filter(p=>p.kind==='crew');let L=crew.filter(p=>RN(p.role)===an);if(L.length)return L;
     const C=chart();const names=new Set();try{for(const k in C)for(const a in C[k].acc)if(String(a)!==String(ac.code))names.add(RN(C[k].acc[a].name))}catch(x){}
     L=crew.filter(p=>{const r=RN(p.role);return r&&!names.has(r)&&(new RegExp('\\b'+an.replace(/[.*+?^${}()|[\]\\]/g,'')+'\\b').test(r)||new RegExp('\\b'+r.replace(/[.*+?^${}()|[\]\\]/g,'')+'\\b').test(an))});if(L.length)return L;
@@ -497,7 +497,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         h+=`<details open><summary data-k="fs.${r.id}"><span class="car">▾</span><b>${e(r.name)}</b><span class="c">${v.review?'<span class="bb-badge">REVIEW</span>':''}</span></summary><table><tr><td>Rate %</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.pct" value="${v.pct??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','pct',this.value)"></td></tr>${r.noCutoff?'':`<tr><td>Cutoff ${y}</td><td style="text-align:right"><input class="bb-fld" data-k="fr.${r.id}.cutoff" value="${v.cutoff??''}" ${ed?'':'disabled'} oninput="GroveBB.fset('${r.id}','cutoff',this.value)"></td></tr>`}</table></details>`}
       h+=`<div class="sl bb-lbl">Packages</div><table>${pkgs().map(p=>{const L=frList(p.id);return `<tr><td><b>${e(p.name)}</b></td><td class="bb-f" style="text-align:right">${L.length?L.map(f=>e(f.name)).join(' · ')+' · '+pctS(L.reduce((s,f)=>s+f.pct,0)):'0%'}</td></tr>`}).join('')}</table>`}
     return h+`</aside>`}
-  function gSum(grp,g){const f=(c,w)=>g[c]!=null?`${+g[c]} ${w}`:'';const pick={Schedule:[f('SD','shoot days'),f('POST','post wks')],Cast:[f('PRIN','principal'),f('BG','BG/day')],Crew:[f('PAID','paid'),f('UNPD','unpaid')],Locations:[f('LOCS','locations'),f('PARK','parking days')],'Meals & Transport':[f('FED','fed / day')],Rentals:[f('RW','wk'),f('RBD','days / wk')],
+  function gSum(grp,g){const f=(c,w)=>g[c]!=null?`${+g[c]} ${w}`:'';const pick={Schedule:[f('SD','shoot days'),f('POST','post wks')],Cast:[f('PRIN','principal'),+g.SUPP?f('SUPP','supporting'):'',f('BG','BG/day')],Crew:[f('PAID','paid'),f('UNPD','unpaid')],Locations:[f('LOCS','locations'),f('PARK','parking days')],'Meals & Transport':[f('FED','fed / day')],Rentals:[f('RW','wk'),f('RBD','days / wk')],
       'SAG-AFTRA':[(AGS.find(a=>a[0]===agreement())||[,''])[1]],'New York · NYC':[g.MINW!=null?'Min wage '+money(g.MINW):''],NYU:[]}[grp]||[];return pick.filter(Boolean).join(' · ')}
 
   // ---------- compare two versions
@@ -514,6 +514,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   const laborAccts=()=>{const C=chart();const A=[];for(const c in C)for(const a in C[c].acc){const ac=C[c].acc[a];if(isLabor(ac))A.push(ac)}return A};
   // the account a person's role belongs on (one rule for setup counts, Start and Incoming)
   function acctForPerson(p,A){A=A||laborAccts();const r=RN(p.role);let ac=r?A.find(a=>RN(a.name)===r):null;
+    if(!ac&&p.kind==='cast'&&p.sup)ac=A.find(a=>+a.cat===1600&&/supporting/.test(RN(a.name)))||null;
     if(!ac&&p.kind==='cast')ac=A.find(a=>+a.cat===1600&&/principal/.test(RN(a.name)))||A.find(a=>+a.cat===1600&&!/day player|stunt|background|extra/.test(RN(a.name)));
     if(!ac&&p.kind==='dp')ac=A.find(a=>+a.cat===1600&&/day player/.test(RN(a.name)));
     if(!ac&&p.kind==='crew'&&r)ac=A.find(a=>{if(+a.cat===1600)return false;const an=RN(a.name);return an&&(an.includes(r)||r.includes(an))});
@@ -551,7 +552,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         ${typeB('short','Short','Standard chart')}${typeB('student','Student Short',school()?e(school())+' · from settings':'School production')}${typeB('feature','Indie Feature','Full chart')}${typeB('custom','Custom','Blank, full chart')}${typeB('copy','From another budget','Copies structure')}</div>
         ${ty==='student'?`<div class="bb-row"><label>School<select class="bb-fld" onchange="GroveBB.fo('school',this.value)" ${ed?'':'disabled'}><option value="NYU" ${school()==='NYU'?'selected':''}>NYU</option></select></label></div>`:''}</div></details>
       <details open><summary><span class="n">2</span><b>Schedule</b><span class="v">${hasSched?'Schedule':''}</span></summary><div class="in">${hasSched?`<div class="bb-row"><button class="bb-btn ${s.sched==='in'?'k':''}" onclick="GroveBB.fo('sched','in')" ${ed?'':'disabled'}>Bring in Schedule</button><button class="bb-btn ${s.sched==='type'?'k':''}" onclick="GroveBB.fo('sched','type')" ${ed?'':'disabled'}>Type instead</button></div>
-        <div class="bb-row">${[['Shoot days',sc.SD],['Night',sc.NIGHT],['Exterior',sc.EXT],['Company moves',sc.MOVE],['Cast',sc.PRIN]].map(([l,v])=>`<span><span class="bb-lbl">${l}</span> <b>${v}</b></span>`).join('')}</div>`:`<div class="bb-f">No Schedule yet. Type the shoot days below.</div>`}</div></details>
+        <div class="bb-row">${[['Shoot days',sc.SD],['Night',sc.NIGHT],['Exterior',sc.EXT],['Company moves',sc.MOVE],['Cast',sc.PRIN+(sc.SUPP||0)]].map(([l,v])=>`<span><span class="bb-lbl">${l}</span> <b>${v}</b></span>`).join('')}</div>`:`<div class="bb-f">No Schedule yet. Type the shoot days below.</div>`}</div></details>
       <details open><summary><span class="n">3</span><b>Details</b></summary><div class="in"><div class="bb-row">
         <label>Shoot days<input class="bb-fld" style="width:80px" data-k="fo.sd" value="${g.SD??''}" ${ed?'':'disabled'} oninput="GroveBB.gset('SD',this.value)"></label>
         <label>Cap<input class="bb-fld" style="width:130px" data-k="fo.cap" placeholder="Optional" value="${e(s.cap??'')}" ${ed?'':'disabled'} oninput="GroveBB.fo('cap',this.value)"></label>
@@ -582,7 +583,17 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   function firstEst(X){const b=BB(),D=depOf(b.setup);let t=0;for(const c in D)t+=num(D[c].allow)||0;return Math.round(t*(1+(+b.cont||0)/100)*100)/100}
   function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVE:0,PRIN:0};try{const E=window._E||evaluate(BOARD);const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
       for(const d of days){const st=E.L[d].rows.filter(r=>r.t==='STRIP').map(r=>S[r.sc]).filter(Boolean);if(st.some(s=>/NIGHT/i.test(s.dn||'')))o.NIGHT++;if(st.some(s=>/EXT/i.test(s.ie||'')))o.EXT++;
-        const locs=new Set(st.map(s=>s.loc).filter(Boolean));o.MOVE+=Math.max(0,locs.size-1);st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}o.PRIN=cast.size}catch(x){}return o}
+        const locs=new Set(st.map(s=>s.loc).filter(Boolean));o.MOVE+=Math.max(0,locs.size-1);st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}const su=[...cast].filter(k=>castSup(k)).length;o.PRIN=cast.size-su;if(su||+G().SUPP)o.SUPP=su}catch(x){}return o}
+  // someone made Supporting (or Principal) in People: their block, with its lines and rates, moves to that account in every
+  // version that isn't locked. A block put on any other account by hand stays there.
+  async function castType(ck,sup){const h=H();if(!h||!canEdit()||!h.sensCan('money','e'))return;try{await h.sensLoad('money')}catch(x){}
+    if(!BB().setup.done)return;const A=laborAccts().filter(a=>+a.cat===1600);const pr=A.find(a=>/principal/.test(RN(a.name))),su=A.find(a=>/supporting/.test(RN(a.name)));if(!pr||!su)return;const from=String(sup?pr.code:su.code),to=String(sup?su.code:pr.code);
+    const ids=new Set(['cast:'+ck,GrovePeople.castPP(ck).id]);
+    // a block typed by hand for them ("Walt · Harold Brenner") counts as theirs too
+    const ch=String((CAST[ck]||{}).ch||'').toLowerCase(),who=String(GrovePeople.nameOf(GrovePeople.castPP(ck))||'').toLowerCase();const nm2=new Set(ch?[ch+(who?' · '+who:'')]:[]);
+    for(const v of BB().vers){if(v.locked)continue;const L0=h.sens('bbl~'+v.id);if(!L0||!L0.A||!L0.A[from])continue;const L=JSON.parse(JSON.stringify(L0));const P=new Set(L.A[from].filter(r=>r.k==='person'&&(ids.has(r.pid)||(!r.pid&&nm2.has(String(r.d||'').trim().toLowerCase())))).map(r=>r.id));if(!P.size)continue;
+      const mine=r=>P.has(r.id)||P.has(r.pr);L.A[to]=(L.A[to]||[]).concat(L.A[from].filter(mine));L.A[from]=L.A[from].filter(r=>!mine(r));h.sensPut('bbl~'+v.id,'money',L)}
+    if(window.GroveBoard&&GroveBoard.tool()==='budget')render()}
   function start(){mutBB(b=>{const s=b.setup;s.done=true;if(s.sched==='in'){const f=schedFacts();for(const k in f)b.g[k]=f[k]}
       const L=LN(b.cv);const C=chart();const D=depOf(s);const nyu=(S0().school||(s.type==='student'?'NYU':''))==='NYU';
       for(const c in D){const d=D[c];for(const [code,v] of Object.entries(d.r||{})){const ac=acctOf(code);if(!ac)continue;const rows=L.A[code]=L.A[code]||[];
@@ -751,7 +762,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
     pane:()=>{addCss();try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){}return pageHTML()},addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
-    get tab_(){return tab},presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
+    get tab_(){return tab},castType,presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
     showF(){SHOWF=!SHOWF;render2()},navTo(code){const R=navRows();selI=R.findIndex(r=>r.innerText.trim().replace(/^\+\s*/,'').startsWith(String(code)));markSel()},
     go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   let selI=-1;

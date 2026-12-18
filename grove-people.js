@@ -122,6 +122,13 @@
   function setC(id,k,v,rr){if(!canContactEdit())return;const h=H();const c=Object.assign({},contact(id));c[k]=v;h.sensPut(id,'contact',c);const p=get(id);if(p)pvSync(p,c);if(rr)render()}
   function castMeta(ck,k,v){if(PROD&&PROD.sd)return;if(k==='ch'){if(!CAST[ck])return;CAST[ck].ch=v.toUpperCase()}saveSoon();render()}
 
+  // Cast IDs: drag a row onto another, or type the number. Only the numbers move; everything filed for the character stays theirs
+  function castIdSet(ck,v){if(!canEdit())return;const n=parseInt(String(v).trim(),10);if(!(n>0)){render();return}if(!castMove(ck,n)){const at=castByNo(n);toast(`ID ${n} is locked${at!=null?' to '+castName((CAST[at]||{}).ch||''):''}`)}saveSoon();render()}
+  let dragCk=null;
+  function dropC(ev,ck){ev.preventDefault();document.querySelectorAll('.gpt tr.drop').forEach(x=>x.classList.remove('drop'));const k=dragCk;dragCk=null;if(k!=null&&k!==ck)castIdSet(k,castNo(ck))}
+  // Principal or Supporting: the person's budget lines go with them to that account
+  function castType(ck,v){if(!canEdit()||!CAST[ck])return;const sup=v==='Supporting';if(castSup(ck)===sup)return;CAST[ck].sup=sup?1:0;saveSoon();try{if(window.GroveBB&&GroveBB.castType)GroveBB.castType(ck,sup)}catch(x){console.error(x)}render()}
+
   // People & Vendors: someone added from your own directory stays linked. Editing them here updates your record there.
   async function pvSync(p,c){const u=CFAccount.user();if(!p||!p.pv||!u||p.pvBy!==u.uid)return;const col=CFAccount.collection('grove');if(!col)return;
     c=c||contact(p.id);const ref=col.doc('pv_'+p.pv);clearTimeout(pvSync['t'+p.id]);
@@ -137,7 +144,7 @@
 
   // ---------- People: Roster
   function rosterHTML(){const E=evalE();const ed=canEdit(),cc=canContact();
-    const cast=Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)||String(a).localeCompare(b)).map(k=>castPP(k));
+    const cast=castKs().map(k=>castPP(k));
     const dps=dpRoles().map(r=>dpPP(r));const crew=crewRoles();const ql=q.trim().toLowerCase();
     const m=p=>!ql||JSON.stringify([nameOf(p),p.role||'',(CAST[p.ck]||{}).ch||'',(p.roles||[]).map(r=>r.title+' '+r.dept)]).toLowerCase().includes(ql);
     const bgs=window.GroveCast?GroveCast.bgConfirmed():[];if(tab==='bg'&&!bgs.length)tab='cast';
@@ -146,9 +153,9 @@
       ${ed&&tab!=='bg'?`<button class="gp-btn" onclick="GrovePeople.fromDir()">+ From People &amp; Vendors</button>${tab==='crew'?`<button class="gp-btn" onclick="GrovePeople.paste()">Paste a list</button>`:''}${tab==='crew'?`<button class="gp-btn o" onclick="GrovePeople.newCrew()">+ New person</button>`:''}`:''}</div></div>`;
     if(tab==='cast'){
       if(!cast.length)h+=`<div class="gp-empty">No cast yet. Cast members come from the script: tag them in Script Desk or the Schedule’s Scene Data.</div>`;
-      else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${cast.filter(m).map(p=>{const c=CAST[p.ck]||{};const ct=contact(p.id);
-        return `<tr class="r ${sel===p.id?'on':''}" onclick="GrovePeople.pick('${p.id}')"><td><b>${esc(p.ck)}</b></td><td><b>${esc(c.ch||'')}</b></td><td>${esc(nameOf(p))||'<i>Not cast yet</i>'}</td><td>${esc(p.union||'')}</td><td>${p.minor?`<span class="gp-minor">Minor${p.age?' · '+esc(p.age):''}</span>`:'—'}</td>${cc?`<td>${esc(p.minor&&ct.gCell?'Guardian: '+ct.gCell:ct.cell||'')}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(castDays(E,p.ck))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(p.book)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>
-        <div class="gp-note">Working days come from the Schedule. ${PROD&&PROD.sd?'Cast IDs and characters stay in step with the script.':''}</div>`}
+      else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr>${ed?'<th style="width:18px"></th>':''}<th>ID</th><th>Character</th><th>Actor</th><th>Cast type</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${cast.filter(m).map(p=>{const c=CAST[p.ck]||{};const ct=contact(p.id);
+        return `<tr class="r ${sel===p.id?'on':''}" data-id="${p.id}" onclick="GrovePeople.pick('${p.id}')" ${ed?`${c.lock?'':`draggable="true" ondragstart="GrovePeople.dragC('${esc(p.ck)}')" `}ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GrovePeople.dropC(event,'${esc(p.ck)}')"`:''}>${ed?`<td>${c.lock?'':'<span class="grip">⋮⋮</span>'}</td>`:''}<td><b>${esc(castNo(p.ck))}</b></td><td><b>${esc(c.ch||'')}</b></td><td>${esc(nameOf(p))||'<i>Not cast yet</i>'}</td><td>${castSup(p.ck)?'Supporting':'Principal'}</td><td>${esc(p.union||'')}</td><td>${p.minor?`<span class="gp-minor">Minor${p.age?' · '+esc(p.age):''}</span>`:'—'}</td>${cc?`<td>${esc(p.minor&&ct.gCell?'Guardian: '+ct.gCell:ct.cell||'')}</td>`:''}<td>${esc(startLabel(p))}</td><td>${daysLabel(castDays(E,p.ck))}</td><td>${p.book?`<span class="gp-tag ${p.book==='Confirmed'?'':'o'}">${esc(p.book)}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>
+        <div class="gp-note">Working days come from the Schedule. ${PROD&&PROD.sd?'Characters stay in step with the script.':''}</div>`}
     else if(tab==='dp'){
       if(!dps.length)h+=`<div class="gp-empty">No day players yet. Tag them as Day Players in Script Desk or the Schedule’s Scene Data.</div>`;
       else h+=`<div style="overflow-x:auto"><table class="gpt"><thead><tr><th>Role</th><th>Name</th><th>Union</th><th>Minor</th>${cc?'<th>Cell</th>':''}<th>Starts from</th><th>Working</th><th>Booking</th></tr></thead><tbody>${dps.filter(m).map(p=>{const ct=contact(p.id);
@@ -176,7 +183,7 @@
     if(p.pv&&p.pvBy===(CFAccount.user()||{}).uid)h+=`<div class="gp-sec" style="font-size:12px;font-weight:700">From your People &amp; Vendors · changes here update it there too</div>`;
     if(p.photo&&ed)h+=`<div class="gp-sec" style="padding-top:6px;padding-bottom:6px"><a onclick="GrovePeople.set('${id}','photo','',1)">Remove picture</a></div>`;
     h+=`<div class="gp-sec"><h3>${p.kind==='cast'?'Cast':p.kind==='dp'?'Day player':'Crew'}</h3><div class="gp-g">`;
-    if(p.kind==='cast')h+=f('Cast ID',`<div class="lk"><span>${esc(p.ck)}</span></div>`)+f('Character',locked?`<div class="lk"><span>${esc(c.ch||'')}</span></div><div class="gp-sm">Edit in Script Desk</div>`:`<input ${dis} value="${esc(c.ch||'')}" onchange="GrovePeople.castMeta('${esc(p.ck)}','ch',this.value)">`)+`<div style="grid-column:span 2">${f('Actor',inp('name',p.name||c.actor,'Name'))}</div>`;
+    if(p.kind==='cast')h+=f('Cast ID',`<input ${ed&&!c.lock?'':'disabled'} inputmode="numeric" value="${esc(castNo(p.ck))}" aria-label="Cast ID" onchange="GrovePeople.castNoSet('${esc(p.ck)}',this.value)">`)+f('Character',locked?`<div class="lk"><span>${esc(c.ch||'')}</span></div><div class="gp-sm">Edit in Script Desk</div>`:`<input ${dis} value="${esc(c.ch||'')}" onchange="GrovePeople.castMeta('${esc(p.ck)}','ch',this.value)">`)+f('Actor',inp('name',p.name||c.actor,'Name'))+f('Cast type',`<select ${dis} aria-label="Cast type" onchange="GrovePeople.castType('${esc(p.ck)}',this.value)">${['Principal','Supporting'].map(v=>`<option ${castSup(p.ck)===(v==='Supporting')?'selected':''}>${v}</option>`).join('')}</select>`);
     else if(p.kind==='dp')h+=f('Role',`<div class="lk"><span>${esc(p.role)}</span></div>`)+f('Name',inp('name',p.name,'Name'));
     else h+=`<div style="grid-column:span 2">${f('Name',inp('name',p.name,'Name'))}</div>`;
     h+=f('Preferred name',inp('pref',p.pref,''))+f('Pronouns',inp('pronouns',p.pronouns,''));
@@ -237,7 +244,7 @@
   async function fromDir(){if(!canEdit())return;const b=modal(`<h2>Add from People &amp; Vendors</h2><p>Loading…</p>`);DIR=await loadDir();
     const used=new Set(recs().map(p=>p.pv).filter(Boolean));const want=tab==='crew'?o=>o.type!=='vendor':o=>o.type!=='vendor';
     const L=Object.entries(DIR).filter(([id,o])=>want(o)&&!used.has(id)).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
-    const castOpts=Object.keys(CAST).filter(k=>!get(castId(k))||!get(castId(k)).pv).map(k=>`<option value="${esc(k)}">${esc(k)} · ${esc(CAST[k].ch||'')}</option>`).join('');
+    const castOpts=castKs().filter(k=>!get(castId(k))||!get(castId(k)).pv).map(k=>`<option value="${esc(k)}">${esc(castNo(k))} · ${esc(CAST[k].ch||'')}</option>`).join('');
     const dpOpts=dpRoles().filter(r=>!get(dpId(r))||!get(dpId(r)).pv).map(r=>`<option>${esc(r)}</option>`).join('');
     b.innerHTML=`<h2>Add from People &amp; Vendors</h2><p>${tab==='cast'?'Tick who to add and pick the character they play.':tab==='dp'?'Tick who to add and pick their role.':'Tick everyone to add to the crew.'}</p>
       <div class="gp-pick">${L.map(([id,o])=>`<label><input type="checkbox" data-pv="${id}"><span><b>${esc(o.name||'Unnamed')}</b> ${o.crewRoles?'· '+esc(o.crewRoles):''}${o.cast&&!o.crew?' · Cast':''}</span>${tab==='cast'?`<select data-as="${id}" onclick="event.stopPropagation()">${castOpts}</select>`:tab==='dp'?`<select data-as="${id}" onclick="event.stopPropagation()">${dpOpts}</select>`:''}</label>`).join('')||'<div style="padding:14px">Everyone in your People &amp; Vendors is already on this production, or it’s empty.</div>'}</div>
@@ -260,7 +267,7 @@
 
   // ---------- People: Contact List (printable)
   function contactRows(){const out=[];const cc=canContact();
-    Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(k=>{const p=castPP(k);if(!nameOf(p))return;const c=contact(p.id);out.push({g:'CAST',a:`${k} · ${(CAST[k]||{}).ch||''}`,n:nameOf(p),cell:p.minor&&c.gCell?`${c.gCell} (guardian)`:c.cell||'',email:c.email||''})});
+    castKs().forEach(k=>{const p=castPP(k);if(!nameOf(p))return;const c=contact(p.id);out.push({g:'CAST',a:`${castNo(k)} · ${(CAST[k]||{}).ch||''}`,n:nameOf(p),cell:p.minor&&c.gCell?`${c.gCell} (guardian)`:c.cell||'',email:c.email||''})});
     dpRoles().forEach(r=>{const p=dpPP(r);if(!p.name)return;const c=contact(p.id);out.push({g:'DAY PLAYERS',a:r,n:p.name,cell:c.cell||'',email:c.email||''})});
     const cr=crewRoles();const by={};cr.forEach(x=>{(by[x.r.dept||'OTHER']=by[x.r.dept||'OTHER']||[]).push(x)});
     deptOrder().forEach(d=>(by[d]||[]).sort((a,b)=>((a.r.o??500+rank(a.r.title))-(b.r.o??500+rank(b.r.title)))).forEach(x=>{const c=contact(x.p.id);out.push({g:d,a:x.r.title||'',n:nameOf(x.p),cell:c.cell||'',email:c.email||''})}));
@@ -364,7 +371,7 @@
     if(page==='Roster'&&sel)ph=personPanel(sel);else if(page==='Shooting Locations'&&locSel2)ph=locPanelHTML(locSel2);else if(page==='Set Operations'&&opSel)ph=opPanelHTML(opSel);
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
 
-  window.GrovePeople={tab(k){tab=k;sel=null;render()},search(v){q=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+  window.GrovePeople={castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;render()},search(v){q=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     pick(id){sel=id;render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,addDir,paste,pasteGo,
     drag(id,i){dragId=[id,i];dragDept=null},dragD(d){dragDept=d;dragId=null},dropOn,
     printCL(){GrovePrint.print(clSrc)},clSrc:()=>clSrc(),

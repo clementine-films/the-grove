@@ -62,7 +62,7 @@
   const isShort=()=>{let t='';try{t=GrovePost.rec().type||''}catch(x){}if(!t)t=settings().type||settings().format||'';return !/feature/i.test(t)};
   const castKeys=()=>{const c=typeof CAST!=='undefined'?CAST:{};const first={};const Sx=typeof S!=='undefined'?S:{};
     Object.keys(Sx).sort((x,y)=>(parseFloat(x)||0)-(parseFloat(y)||0)||String(x).localeCompare(String(y))).forEach((k,i)=>{(Sx[k].cast||[]).forEach(ck=>{if(first[ck]==null)first[ck]=i})});
-    return Object.keys(c).sort((x,y)=>(first[x]??1e9)-(first[y]??1e9)||(+x||0)-(+y||0))};
+    return Object.keys(c).sort((x,y)=>(first[x]??1e9)-(first[y]??1e9)||castCmp(x,y))};
 
   // card roles: who is credited on a card (not in the crawl), and the card's wording
   const CARD=[[/^director$/i,'Directed by'],[/^(writer|screenwriter|written by)$/i,'Written by'],[/^producer$/i,'Produced by'],[/^executive producer$/i,'Executive Producers'],

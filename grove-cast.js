@@ -65,7 +65,7 @@
   const pgs=n=>{try{return pages(n)}catch(x){return String(n/8)}};
   function roles(){const out=[];const c=cfg();
     const mk=(rk,kind,id,name,scs,extra)=>{scs=[...new Set(scs.map(String))].sort(scSort);const e8=scs.reduce((s,k)=>s+(+(S[k]||{}).e8||0),0);out.push(Object.assign({rk,kind,id,name,scs,e8,days:scDays(scs)},extra||{}))};
-    Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)||String(a).localeCompare(b)).forEach(ck=>mk('c:'+ck,'cast',ck,(CAST[ck]||{}).ch||('Cast #'+ck),Object.keys(S).filter(k=>(S[k].cast||[]).some(x=>String(x)===String(ck)))));
+    castKs().forEach(ck=>mk('c:'+ck,'cast',ck,(CAST[ck]||{}).ch||('Cast #'+ck),Object.keys(S).filter(k=>(S[k].cast||[]).some(x=>String(x)===String(ck)))));
     let dps=[];try{dps=GrovePeople.dpRoles()}catch(x){}
     dps.forEach(r=>mk('d:'+r,'dp','',r,Object.keys(S).filter(k=>tags((S[k].d||{})['Day Players']).includes(r))));
     const bg={};for(const k of Object.keys(S)){const s=S[k];const L=tags((s.d||{})['Background']);let hit=false;
@@ -289,13 +289,15 @@
   function projDef(){const h=H();const doc=(h&&h.doc)||{};let dir='',prod='';try{const cr=GrovePeople.all().filter(p=>p.kind==='crew');const by=re=>cr.filter(p=>(p.roles||[]).some(r=>re.test(r.title||''))).map(p=>p.name).filter(Boolean).join(', ');dir=by(/^director$/i);prod=by(/^producer$/i)}catch(x){}
     const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(d=>DAYS[d].iso).filter(Boolean);const pl=((doc.places||[])[0])||{};
     return {title:title(),format:'',producer:prod,director:dir,genre:'',union:'',logline:'',shoot:ks.length?(ks.length>1?`${md(ks[0])} – ${mdy(ks[ks.length-1])}`:mdy(ks[0])):'',place:[pl.city,pl.state].filter(Boolean).join(', '),pay:'',how:'',by:''}}
+  // a cast role's size is set on the person (People › Roster › Cast type); day players keep theirs here
+  const sizeOf=(r,o)=>{if(r.kind!=='cast')return o.size||SIZE[r.kind];const ck=r.rk.slice(2);if(castSup(ck))return 'Supporting';return o.size&&o.size!=='Supporting'?o.size:'Lead'};
   const SIZE={cast:'Lead',dp:'Day Player',bg:'Background'};
   function bdText(html){const c=cfg(),P=Object.assign(projDef(),c.proj);const B=t=>html?`<b>${e(t)}</b>`:t;const X=t=>html?e(t):t;const paras=[];
     paras.push([B(String(P.title||'').toUpperCase()),X([P.format,P.genre].filter(Boolean).join(' · ')),X(P.union||'')].filter(Boolean).join('\n'));
     const who=[P.producer?'Producer: '+P.producer:'',P.director?'Director: '+P.director:''].filter(Boolean).map(X).join('\n');if(who)paras.push(who);
     if(P.logline)paras.push(X(P.logline));
     const sh=[P.shoot||P.place?`Shoots ${[P.shoot,P.place?'in '+P.place:''].filter(Boolean).join(' ')}.`:'',P.pay?P.pay.replace(/\.?$/,'.'):''].filter(Boolean).map(X).join('\n');if(sh)paras.push(sh);
-    for(const r of roles()){const o=c.roles[r.rk]||{};if(o.skip)continue;const n=r.days.length;const size=o.size||SIZE[r.kind];
+    for(const r of roles()){const o=c.roles[r.rk]||{};if(o.skip)continue;const n=r.days.length;const size=sizeOf(r,o);
       if(r.kind==='bg'){paras.push(B(r.name)+X(` · Background${r.need?` · ${r.need} ${r.need===1?'person':'people'}`:''}${n?` · ${n} day${n===1?'':'s'}`:''}`)+(o.desc?'\n'+X(o.desc):''));continue}
       const ga=[o.gender,o.age].filter(Boolean).join(', ');
       paras.push(B(r.name)+X(` · ${size}${ga?' · '+ga:''}${n?` · ${n} day${n===1?'':'s'}`:''}`)+([o.desc,o.req].filter(Boolean).length?'\n'+X([o.desc,o.req].filter(Boolean).join(' ').trim()):''))}
@@ -308,7 +310,7 @@
     const R=roles();
     const rl=R.map(r=>{const o=c.roles[r.rk]||{};const K=qk(r.rk);const key='b:'+r.rk;const op=open.has(key)?open.get(key):false;const f=(l,k,full)=>`<label class="${full?'full':''}"><span>${l}</span><input ${dis} value="${e(o[k]||'')}" onchange="GroveCast.roleSet('${K}','${k}',this.value)"></label>`;
       return `<details class="cs-role" ${op?'open':''} ontoggle="GroveCast.tog('${e(key)}',this.open)"><summary><span class="car">▸</span> ${e(roleLabel(r))}</summary><div class="cs-g2 cs-bd">
-        ${r.kind==='bg'?'':`<label><span>Size of role</span><select ${dis} onchange="GroveCast.roleSet('${K}','size',this.value)">${['Lead','Supporting','Day Player','Featured'].map(v=>`<option ${(o.size||SIZE[r.kind])===v?'selected':''}>${v}</option>`).join('')}</select></label>`}
+        ${r.kind!=='dp'?'':`<label><span>Size of role</span><select ${dis} onchange="GroveCast.roleSet('${K}','size',this.value)">${['Lead','Supporting','Day Player','Featured'].map(v=>`<option ${(o.size||SIZE[r.kind])===v?'selected':''}>${v}</option>`).join('')}</select></label>`}
         <label><span>Days on set</span><input disabled value="${r.days.length||''}"></label>${r.kind==='bg'?'':f('Gender','gender')+f('Age range','age')}
         <label class="full"><span>Description</span><textarea ${dis} onchange="GroveCast.roleSet('${K}','desc',this.value)">${e(o.desc||'')}</textarea></label>${r.kind==='bg'?'':f('Special requirements','req',true)}
         ${r.kind==='bg'?'':`<div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="cs-lbl" style="margin:0">Sides</span><input ${dis} aria-label="Sides scenes" placeholder="Scenes, e.g. 5" value="${e(o.sides||'')}" style="width:140px" onchange="GroveCast.roleSet('${K}','sides',this.value)">${typeof PROD!=='undefined'&&PROD&&PROD.sd&&PROD.sd.kind!=='fd'?`<a class="cs-lk" href="https://clementine-films.github.io/script-desk/" target="_blank" rel="noopener">Open in Script Desk${AR}</a>`:''}</div>`}

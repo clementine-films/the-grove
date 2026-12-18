@@ -9,6 +9,30 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (01:07–) — her four quick asks: scheduled scenes button, Cast ID order, Supporting cast, type-to-pick shot fields. BUILT AND LIVE (board-v1797580000).
+The fix-1 order above is unchanged: next is still 1.2.
+- **Day Shooting Order › + Scheduled scenes** (index.html `seqBring`, `seqScWait`, `seqScStale`): brings the day's scenes in from the Schedule, in its order,
+  around the meal and moves, before the wrap. Each scene's unscheduled shots come in; shots already on a day never move; owed shots and split scenes are skipped.
+  A scene with NO shots comes in as a scene row: `{t:'BAN',scn:'4',label:'Sc 4',min}` in its strip color with the Schedule's estimate, and + Shot on it makes the
+  first shot in its place. It leaves by itself when the scene has a shot on that day or the Schedule moves the scene away. Call sheets read it as a scene;
+  Day Tracker shows it as a banner; dragging it reorders the Schedule (`seqOrder`). Button is off when there's nothing to bring. (Scene rows = my call.)
+- **Cast IDs:** CAST's key is now only the permanent link; the number shown is `castNo(k)`, kept for everyone in ONE record `castno {n:{key:number}}`
+  (base; Schedule, Sequencer or People can write). NEVER print a CAST key: use `castNo`, `castNos(list)`, `castKs()` (sorted keys), `castCmp`, `castByNo(n)`,
+  `castNext()` for a new key. People › Roster: drag a row, or type the Cast ID in the panel. A taken number: whoever has it steps along toward the one just left.
+  Locked IDs (Elements › Cast) don't move. "Renumber unlocked by first appearance" used to re-key CAST and leave contacts, releases, casting and shots on
+  the wrong person; it now only changes numbers.
+- **Principal / Supporting:** `CAST[k].sup`, read with `castSup(k)`; set in People › Roster panel › Cast type (its one home). The casting breakdown reads it (its
+  own Size of role menu stays for Day Players only; a size saved there before still counts). Budget: new people go on 1602 Supporting Cast; changing
+  it moves their block, lines and rates between 1601 and 1602 in every unlocked version (`GroveBB.castType`); globals SUPP and SUDAY (PRIN / PDAY now count principals only), People fed adds SUPP.
+- **Type, Lens, Rig, Movement on a shot:** grove-combo.js (`GroveCombo.html(id,k,label)`). Type to narrow, ↑ ↓, Return / Tab / clicking away takes the highlighted one,
+  Create for anything new (joins the list on Timing), Backspace or ✕ takes one off, ✕ in the Lens list removes a lens.
+- **Bug found and fixed:** two quick edits to the same Schedule record (under about a second apart) weren't separate Undo steps, so ↶ could do nothing. The Board
+  now hands the records a copy (grove-board.js `push`).
+- **Tests:** design/harness/q18.mjs 69/69 at 1440x900 and 1280x800, 67/67 at 390x844, 28/28 blank. Regression: links 43, links2 11, openundo 23, grid 50, bud 41,
+  needs 53, clr 5, dpr 60, live 176; brk 87/88 (the "? lists banner and day keys" one, as before). firebase-tools 15 needs Java 25: use `npm i firebase-tools@14`.
+- **Not walked by a test:** locked IDs; the Budget move on a locked version; dragging a scene row; the Day Tracker and printouts with scene rows in them.
+- **Not changed:** the As Shot table in Shot List › Revisions still has its Rig dropdown. The Sequencer on a phone still has no phone layout (4.6).
+
 ## Dec 16 (18:00–) — 1.5 / 1.6: renames keep their links, cuts and deletes leave nothing behind. BUILT AND LIVE.
 Spec: P10 (17 sources: Clearances 4, 29 · Schedule 21, 23 · Budget 66 · Hub 37, 54, 61 · People 33, 34, 46, 47 · Script 4, 18, 19, 65 · Travel & Post 106)
 and P11 (Schedule 5, 19 · Budget 49, 54 · Clearances 5 · Script 31, 32, 96), all "Fix". Script 18's way = rec 53 (Fix): a rename made in The Grove

@@ -117,7 +117,8 @@
   const ulabel=k=>{const [sc,pt]=k.split('#');return `Sc ${ptLab(sc,pt?+pt:0)}`};
   // put a day's strips in the Sequencer's scene order (banners keep their places)
   function seqOrder(d){const R=runs(),o=[];for(const sc in R)for(const u of R[sc])if(u.d===String(d))o.push(u);
-    const pos=u=>(SEQ.days[d].rows||[]).findIndex(r=>r.id===u.ids[0]);return o.sort((a,b)=>pos(a)-pos(b)).map(u=>ukey(u.sc,u.pt))}
+    const pos=u=>(SEQ.days[d].rows||[]).findIndex(r=>r.id===u.ids[0]);const L=o.map(u=>[pos(u),ukey(u.sc,u.pt)]);(SEQ.days[d].rows||[]).forEach((r,i)=>{if(r.scn&&!seqScStale(d,r))L.push([i,String(r.scn)])});
+    return L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
   // make the Schedule's strips match the Sequencer's runs for scenes that are (or were) split
   function splitSync(){const R=runs();const was=new Set();for(const d in BOARD)for(const r of BOARD[d])if(r.t==='STRIP'&&r.pt)was.add(String(r.sc));
     const sigNow=JSON.stringify(Object.keys(R).filter(sc=>R[sc].length>1||was.has(sc)).sort().map(sc=>[sc,R[sc].map(u=>[u.d,u.ids])]));
