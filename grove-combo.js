@@ -10,6 +10,9 @@
     mv:{multi:1,n:'movement',list:()=>Object.keys(SEQ.mv),add:v=>{SEQ.mv[v]=0}},
     lens:{n:'lens',list:()=>SEQ.lens.slice(),add:v=>{SEQ.lens.push(v)},rm:1},
     rig:{n:'rig',list:()=>Object.keys(SEQ.rigs),add:v=>{SEQ.rigs[v]=5},ph:'Same as before'}};
+  // G&E per shot: the production's grip list, and anything a shot already has
+  const grip=()=>(SEQ.lib||(SEQ.lib=lpLibDefault())).grip;
+  F.gne={multi:1,n:'G&E',list:()=>both(grip(),[...new Set(Object.values(SEQ.shots).flatMap(x=>x.gne||[]))]),add:v=>{grip().push(v)}};
   // Lighting Plan: what is already on the plan first, then the standard ones
   const onPlan=k=>[...new Set(Object.values(SEQ.key||{}).flatMap(x=>(x.rows||[]).map(r=>r[k]).filter(Boolean)))];const both=(a,b)=>a.concat(b.filter(v=>!a.includes(v)));
   const DIM=['100%','90%','80%','70%','60%','50%','40%','30%','20%','10%','2700K','3000K','3200K','4000K','4300K','5000K','5600K','6500K'];
@@ -42,7 +45,7 @@
   const twin=i=>document.querySelector(`.gcbi[data-cb="${i.dataset.cb}"][data-id="${CSS.escape(i.dataset.id)}"]`);
   function live(){if(op&&!document.contains(op.i)){const n=twin(op.i);if(n&&document.activeElement===n){op.i=n;n.setAttribute('aria-expanded',String(!!box))}else close()}return op}
   // what a box writes to: a shot, or ('lp:A:0') a row of a Light ID on the Lighting Plan
-  const sh=id=>{if(typeof SEQ==='undefined'||!SEQ)return null;if(!String(id).startsWith('lp:'))return SEQ.shots[id];const p=id.split(':');return ((SEQ.key[p[1]]||{}).rows||[])[+p[2]]||null};const cur=(x,k)=>F[k].multi?(x[k]||[]):(x[k]||'');
+  const sh=id=>{if(typeof SEQ==='undefined'||!SEQ)return null;if(id==='pick')return window.GroveShots?GroveShots.many:null;if(!String(id).startsWith('lp:'))return SEQ.shots[id];const p=id.split(':');return ((SEQ.key[p[1]]||{}).rows||[])[+p[2]]||null};const cur=(x,k)=>F[k].multi?(x[k]||[]):(x[k]||'');
   const low=t=>String(t).trim().toLowerCase();
 
   function html(id,k,label){const x=sh(id);if(!x)return '';const f=F[k];const at=`class="gcbi" data-cb="${k}" data-id="${e(id)}" data-k="cb:${e(id)}:${k}" aria-label="${e(label)}" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="words" spellcheck="false" data-1p-ignore data-lpignore="true"`;
@@ -81,7 +84,7 @@
   function draw2(){if(live())draw()}
   function take(i,o,stay){const k=i.dataset.cb,id=i.dataset.id,f=F[k],x=sh(id),ty=typed.has(i);closeOf(i);typed.delete(i);i.__dirty=false;if(!x||!o)return;let v=o.v;if(o.nw&&f.norm)v=f.norm(v);else if(f.put&&!ty)v=f.put(cur(x,k),v);
     if(o.nw&&v&&!f.list().includes(v))f.add(v);
-    put(f,()=>{if(f.multi){i.value='';x[k]=x[k]||[];if(!x[k].includes(v))x[k].push(v)}else{i.value=v;x[k]=v}});if(op)draw2();
+    if(id==='pick'){i.value='';GroveShots.manyPut(v)}else put(f,()=>{if(f.multi){i.value='';x[k]=x[k]||[];if(!x[k].includes(v))x[k].push(v)}else{i.value=v;x[k]=v}});if(op)draw2();
     if(stay!==false){const n=twin(i);if(n){n.focus({preventScroll:true});if(!f.multi)n.select()}}}
   // leaving the box: what was typed counts (the highlighted choice); an emptied Lens or Rig is cleared
   function settle(i,stay){if(!typed.has(i)){closeOf(i);return false}const k=i.dataset.cb,f=F[k],x=sh(i.dataset.id);const q=i.value.trim();
@@ -93,7 +96,7 @@
   document.addEventListener('pointerdown',()=>{down=true},true);
   for(const n of ['pointerup','pointercancel'])document.addEventListener(n,()=>{setTimeout(()=>{down=false},30)},true);
   document.addEventListener('click',ev=>{const t=ev.target;if(isCb(t)){if(!op||op.i!==t)open(t);if(!F[t.dataset.cb].multi&&!typed.has(t)){t.select();setTimeout(()=>{if(document.activeElement===t&&!typed.has(t))t.select()},0)}return}
-    const b=t.closest&&t.closest('[data-cbx]');if(b){const i=b.closest('.gcbx').querySelector('.gcbi');const x=sh(i.dataset.id);if(x){x[i.dataset.cb].splice(+b.dataset.cbx,1);render()}return}
+    const b=t.closest&&t.closest('[data-cbx]');if(b){const i=b.closest('.gcbx').querySelector('.gcbi');const x=sh(i.dataset.id);if(x&&i.dataset.id==='pick'){GroveShots.manyPut(null,x.gne[+b.dataset.cbx]);return}if(x){x[i.dataset.cb].splice(+b.dataset.cbx,1);render()}return}
     const m=t.closest&&t.closest('.gcbx.mul');if(m&&!t.closest('button')){const i=m.querySelector('.gcbi');i.focus();open(i)}});
   document.addEventListener('input',ev=>{if(!isCb(ev.target))return;typed.add(ev.target);{const g=ev.target.previousElementSibling;if(g&&g.classList.contains('gh'))g.textContent=ev.target.value+'\u200b'}if(op&&op.i===ev.target)op.hi=0;open(ev.target)});
   document.addEventListener('focusout',ev=>{const i=ev.target;if(!isCb(i))return;const go=()=>{if(op&&op.i===i&&op.hold){op.hold=false;return}if(document.activeElement===i)return;if(!document.contains(i)){const n=twin(i);if(n&&document.activeElement===n){live();return}if(op&&op.i===i)close();if(!n||!typed.has(i))return;n.value=i.value;settle(n,false);return}settle(i,false)};
@@ -105,7 +108,7 @@
     if(k==='ArrowDown'||k==='ArrowUp'){eat();if(!op||op.i!==i){open(i);return}if(op.L.length){op.hi=(op.hi+(k==='ArrowDown'?1:op.L.length-1))%op.L.length;draw()}return}
     if(k==='Enter'){eat();if(op&&op.i===i&&op.L.length&&(typed.has(i)?i.value.trim():true))take(i,op.L[op.hi]);else if(typed.has(i))settle(i);else open(i);return}
     if(k==='Escape'){if((op&&op.i===i)||typed.has(i)){eat();const x=sh(i.dataset.id);typed.delete(i);i.__dirty=false;i.value=f.multi||!x?'':cur(x,i.dataset.cb);{const g=i.previousElementSibling;if(g&&g.classList.contains('gh'))g.textContent=i.value+'\u200b'}close()}return}
-    if(k==='Backspace'&&f.multi&&!i.value){const x=sh(i.dataset.id);if(x&&(x[i.dataset.cb]||[]).length){eat();x[i.dataset.cb].pop();close();render()}return}
+    if(k==='Backspace'&&f.multi&&!i.value){const x=sh(i.dataset.id);if(x&&i.dataset.id==='pick'&&x.gne.length){eat();close();GroveShots.manyPut(null,x.gne[x.gne.length-1]);return}if(x&&i.dataset.id!=='pick'&&(x[i.dataset.cb]||[]).length){eat();x[i.dataset.cb].pop();close();render()}return}
     if(k==='Tab')return;ev.stopImmediatePropagation()},true);
   window.GroveCombo={html,close,F};
 })();

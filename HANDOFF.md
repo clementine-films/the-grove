@@ -9,6 +9,16 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (12:06–) — G&E typed, pasted and added to several shots on the Shot List. BUILT AND LIVE (board-v1797618000). NEXT is still fix-1 at 1.2.
+- **She was clear: the Shot List's G&E is not the Lighting Plan.** Don't send her to Light IDs for it. Nothing here changes Light IDs or the Lighting Plan.
+- **Typed:** G&E is a cell like the others (commas, list, Create; `GroveCombo.F.gne`, the production's grip list plus anything a shot has). "Same as 2A" takes what 2A has. x = × and " = ″ when matching. The shot panel has the same field.
+- **Pasted (`fill` in grove-shotlist.js):** a first row of column names (two or more known ones, `HEAD`) sends each column where its name says, in any order; without names the order is the table's, G&E between Movement and Action.
+  A row that names its shot (2A, or Scene + Shot) goes to that shot or makes it in its scene; scenes that aren't in the production and columns with no home are named in a message. Pasted names match whole, never partly. Cells with line breaks
+  are read properly. One Undo step. Her real Underwater sheet (131 shots, 27 scenes) goes in whole; its G&E is written as sentences, so it splits badly at commas.
+- **Several shots:** ⇧click / ⌘click a shot's letter, ⇧↑ ⇧↓ from it, or a scene's heading (tap on a phone, then tap letters). The bar's G&E field shows what they all share: adding adds to all, ✕ takes it off all. Return goes to the bar, Escape ends it.
+- **Asked about, not agreed:** pasting rows to make Light IDs (same Light IDs, same columns, only faster to fill in). She has to say yes first.
+- Tests: gne18.mjs 67 at 1440x900, 1280x800 and 1440 blank, 54 phone and phone blank; type18 61 / 61 phone / 58 blank, cast18 17, light18 21, fix18 10, drag18 97 / 76 phone, misc18, q18.
+
 ## Dec 18 (11:45–) — real lists on the Lighting Plan. BUILT AND LIVE (board-v1797615000). NEXT is still fix-1 at 1.2.
 - She said the dropdowns there "aren't real dropdowns, they're like a website memory fill". Dimmer / CCT and Mounting & Location were browser `<datalist>`s holding only words already used. They are now grove-combo.js
   fields (`F.dim`, `F.mount`, id `lp:<Light ID>:<row>`) with an arrow, the whole list on one click, standard choices built in, and Create. A level and a color temperature sit together (30%, 5600K); 65 typed = 65%, 2900 = 2900K.

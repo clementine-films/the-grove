@@ -88,7 +88,7 @@ export default async function(page,ok,shot,errs){
 
   async function fields(id){
     const F=k=>page.locator(`#pp .gcbi[data-cb="${k}"]`);const val=k=>ev(([id,k])=>SEQ.shots[id][k],[id,k]);const list=()=>ev(()=>[...document.querySelectorAll('.gcbl .o span')].map(x=>x.textContent));
-    ok('no dropdowns left on the four fields',await ev(()=>document.querySelectorAll('#pp .gcbi').length===4));
+    ok('no dropdowns left on the five fields',await ev(()=>document.querySelectorAll('#pp .gcbi').length===5));
     await ev(id=>{Object.assign(SEQ.shots[id],{type:[],mv:[],lens:'',rig:''});render()},id);await wait(300);
     await F('type').click();await wait(200);ok('clicking Type shows the whole list',(await list()).length>=25);await shot('cb-open');
     await page.keyboard.type('mcu');await wait(200);console.log(await list());ok('typing narrows it',(await list())[0]==='MCU');await shot('cb-type');await page.keyboard.press('Enter');await wait(400);ok('Return picks it',JSON.stringify(await val('type'))==='["MCU"]');

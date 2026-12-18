@@ -25,7 +25,7 @@
   let SEL=[],anchor=null,onDay=null;
   const order=()=>rowsOf(seqDay).map(key).filter(k=>!isBan(k));
   function prune(){if(!table()||onDay!==seqDay){SEL=[];anchor=null;onDay=seqDay}if(SEL.length){const O=order();SEL=O.filter(k=>SEL.includes(k))}}
-  function pick(k,ev){if(isBan(k))return;const O=order();
+  function pick(k,ev){if(isBan(k))return;if(window.GroveShots&&GroveShots.unpick)GroveShots.unpick();const O=order();
     if(ev.shiftKey&&anchor&&O.includes(anchor)){let a=O.indexOf(anchor),b=O.indexOf(k);if(a>b)[a,b]=[b,a];SEL=O.filter((x,i)=>SEL.includes(x)||i>=a&&i<=b)}
     else if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.pointerType==='touch'){SEL=SEL.includes(k)?SEL.filter(x=>x!==k):O.filter(x=>x===k||SEL.includes(x));anchor=k}
     else{SEL=SEL.length===1&&SEL[0]===k?[]:[k];anchor=k}
