@@ -7,7 +7,7 @@
    yet" row closed for that scene (its shots then work the no-lighting way). */
 (function(){
   'use strict';
-  let pwOpen=false,pick=null,pickQ='';window.lpSel=null;
+  let pwOpen=false,pick=null,pickQ='',pickWas=new Set();window.lpSel=null;
   const lib=()=>SEQ.lib||(SEQ.lib=lpLibDefault());
   const keyOK=L=>!!SEQ.key[L];
   const shotsOf=L=>seqShots().filter(x=>x.light===L);
@@ -110,8 +110,26 @@
     if(lpSel){panel.classList.add('open');pp.innerHTML=`<div class="pclose" onclick="lpSel=null;render()">✕</div>`+idPanel(lpSel);if(window.GroveImg)GroveImg.fill(pp)}};
   // a Light ID brought onto the screen, the cursor in its first field
   function show(L){const c=document.querySelector(`table.lp [data-cm="light:${CSS.escape(String(L))}"]`),tb=c&&c.closest('tbody');if(!tb)return;tb.scrollIntoView({block:'nearest'});const f=tb.querySelector('.gcbi');if(f&&!matchMedia('(pointer:coarse)').matches)f.focus({preventScroll:true})}
+  // ---- G&E that becomes the Light ID's. A Light ID with no gear yet is filled from what all its shots share: each light on its own
+  // row, with the grip and gels written after it. Then whatever the Light ID holds comes off those shots, so nothing is entered
+  // or counted twice; what is left on a shot is its variation.
+  const ng=t=>String(t??'').trim().toLowerCase().replace(/×/g,'x').replace(/[″”“]/g,'"');
+  const GRIP=/\b(frame|cloth|box|softbox|flag|floppy|net|silk|bounce|ultrabounce|bead ?board|flexfill|muslin|solid|cutter|stands?|clamp|sandbag|reflector|foam ?core|duvetyne?|card|dimmer|hazer)\b/i;
+  const GEL=/\b(ct[obs]|nd|diffusion|opal|gel|hampshire|(plus|minus) ?green|21[67]|25[01])\b/i;
+  const LAMP=/\b(aputure|amaran|astera|titan|nova|arri|skypanel|kino|litemat|quasar|nanlite|nanlux|godox|dedo|joker|leko|source ?four|fresnel|par|hmi|leds?|tungsten|lamps?|bulbs?|practicals?|lights?|tubes?|china ball|candles?|rosco dash|dash ?light|panel)\b|\b\d+\s?w\b/i;
+  const inL=(L,t)=>(L||[]).find(x=>ng(x)===ng(t));
+  function kindGE(t){if(inL(Object.keys(lib().fix||{}),t))return 'fix';if(GRIP.test(t))return 'grip';if(inL(lib().gel,t)||GEL.test(t))return 'gel';return LAMP.test(t)?'fix':'grip'}
+  window.lpKindGE=kindGE;
+  const gearOf=k=>(k.rows||[]).flatMap(r=>(r.fix||[]).map(f=>f.n).concat(r.grip||[],r.gel||[]));
+  function takeGE(L,ids){const k=SEQ.key[L];if(!k)return;const on=ids.map(id=>SEQ.shots[id]).filter(x=>x&&x.light===L);
+    if(!gearOf(k).length){const X=Object.values(SEQ.shots).filter(x=>x.light===L),a=on[0]||X[0];const sh=a?(a.gne||[]).filter(g=>X.every(x=>inL(x.gne,g))):[];
+      if(sh.length){const F=GroveCombo.F,B=[];let pre=[];const name=(kd,t)=>inL(F[kd].list(),t)||(F[kd].add(t),t);
+        for(const t of sh){const kd=kindGE(t);if(kd==='fix'){B.push({fix:name('fix',t),o:pre});pre=[]}else(B.length?B[B.length-1].o:pre).push([kd,name(kd,t)])}if(!B.length)B.push({o:pre});
+        k.rows=k.rows||[];B.forEach((b,i)=>{const r=k.rows[i]=Object.assign(row0(),k.rows[i]);if(b.fix)F.fix.push(r,b.fix,1);for(const [kd,t] of b.o)(r[kd]=r[kd]||[]).push(t)})}}
+    const have=gearOf(k);for(const x of on)if((x.gne||[]).length)x.gne=x.gne.filter(g=>!inL(have,g))}
+  window.lpTakeGE=takeGE;
   // shots put on a Light ID ('' = none, '__new' = the next letter); used by the Shot List's bar
-  window.lpAssign=(ids,L)=>{ids=ids.filter(id=>SEQ.shots[id]);if(!ids.length)return null;GroveShots.saved(()=>{if(L==='__new'){L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[row0()]}}for(const id of ids){const x=SEQ.shots[id];x.light=L;if(L&&SEQ.noL)delete SEQ.noL[x.sc]}render()});return L};
+  window.lpAssign=(ids,L)=>{ids=ids.filter(id=>SEQ.shots[id]);if(!ids.length)return null;GroveShots.saved(()=>{if(L==='__new'){L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[row0()]}}for(const id of ids){const x=SEQ.shots[id];x.light=L;if(L&&SEQ.noL)delete SEQ.noL[x.sc]}if(L)takeGE(L,ids);render()});return L};
   const row0=()=>({role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''});
   window.lpChoices=()=>order().map(L=>{const k=SEQ.key[L];const t=k.note||[...new Set((k.rows||[]).flatMap(r=>(r.fix||[]).map(f=>f.n).concat(r.grip||[])))].join(', ')||(k.nat?'Natural Light':'');return {L,t:t.length>44?t.slice(0,43)+'…':t}});
 
@@ -144,7 +162,7 @@
           if(has('pwr')){const t=low(V.pwr);r.pwr='';if(/^batter(y|ies)$/.test(t))r.fix.forEach(f=>{f.bat=1});else if(t){const id=Object.keys(SEQ.pwr||{}).find(p=>low(SEQ.pwr[p].name)===t||low(pwrLabel(SEQ.pwr[p]))===t);if(id)r.pwr=id;else pw.push(V.pwr)}}
           return r});
         const nt=[g.nm,g.note].filter(Boolean).join('. ');if(nt&&(has('note')&&g.note||!k.note))k.note=nt;if(has('nat'))k.nat=yes(g.nat);if(has('turn'))k.turn=yes(g.turn);
-        if(g.shots){const ids=shotsIn(g.shots,miss);if(ids.length){for(const x of Object.values(SEQ.shots))if(x.light===g.L)x.light='';for(const id of ids){SEQ.shots[id].light=g.L;if(SEQ.noL)delete SEQ.noL[SEQ.shots[id].sc]}}}}
+        if(g.shots){const ids=shotsIn(g.shots,miss);if(ids.length){for(const x of Object.values(SEQ.shots))if(x.light===g.L)x.light='';for(const id of ids){SEQ.shots[id].light=g.L;if(SEQ.noL)delete SEQ.noL[SEQ.shots[id].sc]}takeGE(g.L,ids)}}}
       render()});
     const un=a=>[...new Set(a)].join(', '),T=[];if(miss.length)T.push(`Shots not here: ${un(miss)}`);if(pw.length)T.push(`No power source named ${un(pw)}`);if(cut.length)T.push(`Columns not used: ${un(cut)}`);if(T.length)toast(T.join(' · '));
     const c=document.querySelector(`table.lp [data-cm="light:${J[0].L}"]`);if(c)c.closest('tbody').scrollIntoView({block:'nearest'})}
@@ -189,11 +207,11 @@
       SEQ.pwr=SEQ.pwr||{};SEQ.pwr[id]={name:n,a:+document.getElementById('lpA').value,v:+document.getElementById('lpV').value||120,kind:document.getElementById('lpK').value,loc:document.getElementById('lpL').value,set:''};closeModal();if(L&&i!=null)SEQ.key[L].rows[i].pwr=id;render()},
     lpPwrDel(id){delete SEQ.pwr[id];render()},
     // ---- scenes / shots picker: the shot list in story order; a shot sits on one Light ID at a time
-    lpPick(L){pick=L;pickQ='';drawPick()},
+    lpPick(L){pick=L;pickQ='';pickWas=new Set(shotsOf(L).map(x=>x.id));drawPick()},
     lpPickQ(v){pickQ=v;drawPick(true)},
     lpPickShot(id,on){const x=SEQ.shots[id];if(!x)return;if(on)x.light=pick;else if(x.light===pick)x.light='';drawPick(true);render()},
     lpPickScene(sc,on){for(const x of Object.values(SEQ.shots))if(String(x.sc)===String(sc)){if(on)x.light=pick;else if(x.light===pick)x.light=''}drawPick(true);render()},
-    lpPickDone(){const L=pick;pick=null;closeModal();render();show(L)}});
+    lpPickDone(){const L=pick;pick=null;closeModal();const nw=L?shotsOf(L).map(x=>x.id).filter(id=>!pickWas.has(id)):[];if(nw.some(id=>(SEQ.shots[id].gne||[]).length))GroveShots.saved(()=>{takeGE(L,nw);render()});else render();show(L)}});
   function drawPick(keep){if(!pick||!SEQ.key[pick])return;const q=pickQ.trim().toLowerCase();const by={};
     for(const x of seqShots()){const s=S[x.sc]||{};const slug=`${s.ie?s.ie+' ':''}${s.set||''}${s.dn?' – '+s.dn:''}`;
       if(q&&!(`${shotNm(x)} ${(x.type||[]).join(' ')} ${x.act||''} sc ${x.sc} ${slug}`.toLowerCase().includes(q)))continue;(by[x.sc]=by[x.sc]||[]).push(x)}

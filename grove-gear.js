@@ -20,15 +20,17 @@
     const perID=L=>{const k=SEQ.key[L];const m={};const bump=(key,dept,name,n)=>{const o=m[key]||(m[key]={dept,name,n:0});o.n+=n};
       for(const r of k.rows||[]){for(const f of r.fix||[])bump('fix:'+f.n,'Electric',f.n,+f.q||1);for(const g of r.grip||[])bump('grip:'+g,'Grip',g,1);for(const g of r.gel||[])bump('gel:'+g,'Electric',g,1)}return m};
     const ids={};for(const L in SEQ.key)ids[L]=perID(L);
+    // a light typed in a shot's G&E is the same line as that light on the plan, and comes on top of what the shot's Light ID uses
+    const fx=g=>{const q=String(g).trim().toLowerCase();return Object.keys((SEQ.lib||{}).fix||{}).find(n=>n.toLowerCase()===q)};const more=(x,n)=>1+(((ids[x.light]||{})['fix:'+n]||{}).n||0);
     const ds=days();
     for(const d of ds){const C=seqCalc(d);const Ls=new Set(),lens=new Set(),rigs=new Set(),gne={};
-      for(const o of C.rows){if(!o.sh)continue;if(o.L)Ls.add(o.L);if(o.sh.lens)lens.add(o.sh.lens);if(o.R)rigs.add(o.R);for(const g of o.sh.gne||[])gne[g]=1}
+      for(const o of C.rows){if(!o.sh)continue;if(o.L)Ls.add(o.L);if(o.sh.lens)lens.add(o.sh.lens);if(o.R)rigs.add(o.R);for(const g of o.sh.gne||[]){const n=fx(g);if(n)add('fix:'+n,'Electric',n,d,more(o.sh,n));else gne[g]=1}}
       for(const L of Ls)for(const key in ids[L]){const x=ids[L][key];add(key,x.dept,x.name,d,x.n)}
       for(const g in gne)add('grip:'+g,'Grip',g,d,1);
       for(const l of lens)add('lens:'+l,'Camera',l,d,1);for(const r of rigs)add('rig:'+r,'Camera',r,d,1)}
     // in the plan but not on a sequenced day yet: still needed, counted at the most one Light ID uses
     for(const L in ids)for(const key in ids[L]){const x=ids[L][key];if(!out[key])add(key,x.dept,x.name,null,x.n)}
-    for(const x of Object.values(SEQ.shots))for(const g of x.gne||[])if(!out['grip:'+g])add('grip:'+g,'Grip',g,null,1);
+    for(const x of Object.values(SEQ.shots))for(const g of x.gne||[])if(fx(g))add('fix:'+fx(g),'Electric',fx(g),null,more(x,fx(g)));else if(!out['grip:'+g])add('grip:'+g,'Grip',g,null,1);
     for(const k in out){const o=out[k];const v=Object.values(o.days);o.q=v.length?Math.max(...v):o.all}
     return out}
   // the differences "Send to Equipment" would make

@@ -9,6 +9,15 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (14:11–) — a shot's G&E becomes the Light ID's. BUILT AND LIVE (board-v1797626000). NEXT is still fix-1 at 1.2.
+She asked whether she had to enter G&E again after putting picked shots on a Light ID. She did, and Equipment counted it twice. Agreed with Arsh Dhillon (`takeGE` in grove-light.js):
+- A Light ID with no gear is filled from the G&E **all** its shots share: each light on its own row, the grip and gels written after a light on that light's row. Those items come off the shots. What is left in a shot's G&E is its variation.
+- One that has gear never changes: only the items it already has come off the shots. Same from the Shot List's bar, + Light ID, Scenes or shots (at Done), a drag, and a paste. One Undo step. Taking a shot off a Light ID does not put G&E back (Undo does).
+- Light, grip or gel: the fixture list, then words (`kindGE`); anything not recognized is grip.
+- Equipment: a light typed in G&E is the same line as that light on the plan, and counts on top of what the shot's Light ID uses.
+- **Variations, as explained to her:** something added for one shot = that shot's G&E, same Light ID (timed as a reframe, not a re-light). Uses less, or the setup moves = Duplicate. Asked, not agreed: splitting picked shots into one Light ID per different G&E.
+- Tests: ge2lid18.mjs 29 at both laptop sizes, phone, and both blank; lid18 72, gne18 67, fix18 10, drag18 97, flow18 48.
+
 ## Dec 18 (12:48–) — Light IDs quicker to fill in. BUILT AND LIVE (board-v1797622000). NEXT is still fix-1 at 1.2.
 All four agreed with Arsh Dhillon in chat. **How a Light ID works is unchanged** (one per shot, rows of lights, power, relight timing). Still no Light ID column on the Shot List.
 - **From the Shot List:** the bar for picked shots has a Light ID menu: one that is here, New Light ID, or No Light ID (`lpAssign`, `lpChoices` in grove-light.js). One Undo step.

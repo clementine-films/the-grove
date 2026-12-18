@@ -58,7 +58,7 @@
   function toDay(K,d,ban){const from=seqDay;if(+d===+from&&!K.every(isShot))return;K=K.filter(k=>isShot(k)||isSc(k)&&GroveSeqSync.canMoveScene(k.slice(3)));if(!ban&&!K.length)return;
     changed(()=>{if(ban)banTo(ban,from,d);const ids=K.filter(isShot);if(ids.length)seqPlace(ids,d);for(const k of K)if(isSc(k))GroveSeqSync.moveScene(k.slice(3),d);SEL=[];anchor=null});
     say(`${ban?ban.label:K.length===1?nm(K[0]):count(K)} moved to Day ${d}.${undoTip()}`)}
-  function toLight(ids,L){ids=ids.filter(id=>SEQ.shots[id]&&SEQ.shots[id].light!==L);if(!ids.length)return;changed(()=>{for(const id of ids){const x=SEQ.shots[id];x.light=L;if(SEQ.noL)delete SEQ.noL[x.sc]}if(ids.length===1)seqSel=ids[0]});
+  function toLight(ids,L){ids=ids.filter(id=>SEQ.shots[id]&&SEQ.shots[id].light!==L);if(!ids.length)return;changed(()=>{for(const id of ids){const x=SEQ.shots[id];x.light=L;if(SEQ.noL)delete SEQ.noL[x.sc]}lpTakeGE(L,ids);if(ids.length===1)seqSel=ids[0]});
     say(ids.length===1?`${nm(ids[0])} is on Light ID ${L}`:`${ids.length} shots are on Light ID ${L}`)}
 
   // ---------- one drag, mouse or touch
