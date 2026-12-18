@@ -59,6 +59,7 @@
   K.add('seq',[
     ['N','A new shot in the focused scene (Shot List)',(ev,t)=>{if(t||!letter(ev,'n')||pg()!=='Shot List')return false;const sc=seqScene();try{seqAdd(sc==null?undefined:sc)}catch(x){return false}return true}],
     ['⇧↑ · ⇧↓','Pick several shots, from a shot’s letter (Shot List)',null],['Return','G&E for the picked shots, from a shot’s letter (Shot List)',null],
+    ['Tab · ⇧Tab','From field to field on the Lighting Plan',null],['⌘V','Light IDs copied from a spreadsheet, with their column names (Lighting Plan)',null],
     ['⇧A','Every shot of the focused scene to this day (Day Shooting Order)',(ev,t)=>{if(t||!plain(ev)||!ev.shiftKey||ev.key.toLowerCase()!=='a'||pg()!=='Day Shooting Order')return false;
       try{const d=seqDay;const sd=seqDayOf(d);let sc=null;const a=document.activeElement;const tr=a&&a.closest&&a.closest('tr');
         if(tr){const rm=tr.querySelector('[onclick^="seqRm("]');const m=rm&&rm.getAttribute('onclick').match(/seqRm\((\d+),(\d+)\)/);if(m){const r=sd.rows[+m[2]];if(r&&r.t==='SHOT'&&SEQ.shots[r.id])sc=String(SEQ.shots[r.id].sc)}}

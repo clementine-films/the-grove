@@ -9,6 +9,17 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (12:48–) — Light IDs quicker to fill in. BUILT AND LIVE (board-v1797622000). NEXT is still fix-1 at 1.2.
+All four agreed with Arsh Dhillon in chat. **How a Light ID works is unchanged** (one per shot, rows of lights, power, relight timing). Still no Light ID column on the Shot List.
+- **From the Shot List:** the bar for picked shots has a Light ID menu: one that is here, New Light ID, or No Light ID (`lpAssign`, `lpChoices` in grove-light.js). One Undo step.
+- **Typed into:** Role, Fixture, Grip and Gels are grove-combo.js cells (`F.role/fix/grip/gel`, `tc`): comma, Return or Tab takes the choice; "Titan tube x2" or "2 Titan tubes" sets how many, and typing it again changes the count.
+  Tab goes field to field. The small + menus are gone; a fixture's name still opens its watts and battery. A fixture made by typing has no watts until they're added there. ⌘Z in an empty cell is the tool's Undo.
+- **Duplicate** (beside Delete): same lights, notes and natural light, new letter, its own shots. Not copied: shots, image, turnaround, Shot Plot link. The copy is separate.
+- **Pasted** (`pasteIDs`): copied with the column names, one row per light, a blank Light ID goes with the row above. Shots takes "2A, 2D, 2G-2I, Sc 4". A Light ID already here has its lights replaced; a column that wasn't pasted keeps what it had; blank Shots leaves its shots.
+  A name that isn't a letter gets the next letter and goes in Notes. Shots, power sources and columns that don't match are named in a message. Paste anywhere on the page. One Undo step.
+- The Light ID letter stays in view when the table is scrolled sideways.
+- Tests: lid18.mjs 72 at 1440x900, 1280x800, 390x844 and both blank. Also light18 21, fix18 10, gne18 54 phone, type18 61, drag18 97, flow18 48, q18 67, misc18 16. The same as before: toolkeys 28/1, spi stops at 32.
+
 ## Dec 18 (12:06–) — G&E typed, pasted and added to several shots on the Shot List. BUILT AND LIVE (board-v1797618000). NEXT is still fix-1 at 1.2.
 - **She was clear: the Shot List's G&E is not the Lighting Plan.** Don't send her to Light IDs for it. Nothing here changes Light IDs or the Lighting Plan.
 - **Typed:** G&E is a cell like the others (commas, list, Create; `GroveCombo.F.gne`, the production's grip list plus anything a shot has). "Same as 2A" takes what 2A has. x = × and " = ″ when matching. The shot panel has the same field.
@@ -16,7 +27,6 @@ the Schedule side menu folding away on a phone (she said "not yet").
   A row that names its shot (2A, or Scene + Shot) goes to that shot or makes it in its scene; scenes that aren't in the production and columns with no home are named in a message. Pasted names match whole, never partly. Cells with line breaks
   are read properly. One Undo step. Her real Underwater sheet (131 shots, 27 scenes) goes in whole; its G&E is written as sentences, so it splits badly at commas.
 - **Several shots:** ⇧click / ⌘click a shot's letter, ⇧↑ ⇧↓ from it, or a scene's heading (tap on a phone, then tap letters). The bar's G&E field shows what they all share: adding adds to all, ✕ takes it off all. Return goes to the bar, Escape ends it.
-- **Asked about, not agreed:** pasting rows to make Light IDs (same Light IDs, same columns, only faster to fill in). She has to say yes first.
 - Tests: gne18.mjs 67 at 1440x900, 1280x800 and 1440 blank, 54 phone and phone blank; type18 61 / 61 phone / 58 blank, cast18 17, light18 21, fix18 10, drag18 97 / 76 phone, misc18, q18.
 
 ## Dec 18 (11:45–) — real lists on the Lighting Plan. BUILT AND LIVE (board-v1797615000). NEXT is still fix-1 at 1.2.

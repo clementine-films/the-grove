@@ -3,7 +3,7 @@ export default async function(page,ok,shot,errs){const wait=ms=>page.waitForTime
  if(BL){await ev(async()=>{await GroveHome.newProd?.()});await wait(1200);await page.locator('input:visible').first().fill('Blank Fix');await page.locator('button:has-text("Create")').first().click();await wait(4000)}
  const tool=async(t,p)=>{await ev(([t,p])=>GroveShell.tool(t,p),[t,p]);await wait(900)};await tool('seq','Lighting Plan');
  if(await ev(()=>!Object.keys(SEQ.key).length)){await page.locator('button:has-text("+ Light ID")').click();await wait(500);await ev(()=>lpPickDone());await wait(300)}
- const add=async(n,w,key)=>{await page.locator('table.lp td:nth-of-type(n) select.lpadd:has(option:text("New fixture…"))').first().selectOption('__new');await wait(300);await page.keyboard.type(n);if(w){await page.keyboard.press('Tab');await page.keyboard.type(w)}if(key)await page.keyboard.press('Enter');else await page.locator('#mdl button:has-text("Add")').click();await wait(500)};
+ const add=async(n,w,key)=>{await ev(()=>{const L=Object.keys(SEQ.key)[0];lpFixNew(L,0)});await wait(300);await page.keyboard.type(n);if(w){await page.keyboard.press('Tab');await page.keyboard.type(w)}if(key)await page.keyboard.press('Enter');else await page.locator('#mdl button:has-text("Add")').click();await wait(500)};
  const fx=()=>ev(()=>Object.values(SEQ.key).flatMap(k=>k.rows.flatMap(r=>(r.fix||[]).map(f=>f.n+'x'+f.q+':'+(SEQ.lib.fix[f.n]??'-')))));
  await add('Kino Flo');ok('a fixture goes in with no watts',(await fx()).includes('Kino Flox1:0'));await add('Aputure 60x','75',1);ok('and with watts, by Return',(await fx()).includes('Aputure 60xx1:75'));await shot('fx1');
  const chip=n=>page.locator(`button.lpfe[aria-label="Edit ${n}"]`).first();
