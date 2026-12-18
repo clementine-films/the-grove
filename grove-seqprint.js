@@ -28,7 +28,7 @@
   const slug=s=>`${s.ie?esc(s.ie)+' ':''}${esc(s.set||'')}`;
   // Dept. = the shot's key department item (starred in the shot panel), optional
   const dnTxt=x=>{const n=(x.dn||[]).find(n=>n[2]&&String(n[1]||'').trim());return n?`<b>${esc(n[0])}:</b> ${esc(n[1])}`:''};
-  const castTxt=x=>(x.cast||[]).slice().sort(castCmp).map(c=>`${castNo(c)}${CAST[c]?'-'+esc(CAST[c].ch):''}`).join(', ');
+  const castTxt=x=>(x.cast||[]).slice().sort(castCmp).map(c=>`${castNo(c)}${CAST[c]?'-'+esc(CAST[c].ch):''}`).join(', ')+(dpTxt(x)?((x.cast||[]).length?', ':'')+esc(dpTxt(x)):'');
 
   // ---- shooting days. One table for both pages, in the order of her template's "Day N Print" tab; portrait puts
   // Cast, Dept. and Notes under the description so the rest keep their own columns. Rows are middle-aligned.
@@ -73,7 +73,7 @@
   // printed day's shooting order; one group per day when several days print, with that day's shots only)
   function lpRep(){const c=cfg();const all=seqShots();const F=(SEQ.lib&&SEQ.lib.fix)||{},P=SEQ.pwr||{};
     const blk=(L,mine)=>{const k=SEQ.key[L];const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
-      const rows=(k.rows||[]).map(r=>`<tr><td>${esc((r.role||[]).join(', '))}</td><td>${(r.fix||[]).map(f=>`${esc(f.n)} ×${+f.q||1}`).join('<br>')}</td><td>${esc((r.grip||[]).join(', '))}</td><td>${esc((r.gel||[]).join(', '))}</td><td>${esc(r.dim||'')}</td><td>${esc(r.mount||'')}</td><td>${r.pwr&&P[r.pwr]?esc(P[r.pwr].name):''}</td></tr>`).join('');
+      const rows=(k.rows||[]).map(r=>`<tr><td>${esc((r.role||[]).join(', '))}</td><td>${(r.fix||[]).map(f=>`${esc(f.n)} ×${+f.q||1}${f.bat?' (battery)':''}`).join('<br>')}</td><td>${esc((r.grip||[]).join(', '))}</td><td>${esc((r.gel||[]).join(', '))}</td><td>${esc(r.dim||'')}</td><td>${esc(r.mount||'')}</td><td>${r.pwr&&P[r.pwr]?esc(P[r.pwr].name):''}</td></tr>`).join('');
       return `<div class="dsblk sqlpb"><div class="sqlph"><div class="id"><div class="idr"><span class="sqlid big${k.nat?' nat':''}">${esc(L)}</span>${k.turn?`<span class="arr">${ARROW(22)}</span>`:''}</div>${k.turn?'<div class="sqtn">Turnaround</div>':''}${k.nat?'<div class="sqtn nt">Natural light</div>':''}</div>
         <div class="sc">${Object.keys(by).sort(scCmp).map(sc=>`<div><b>Sc ${esc(sc)}</b> · ${by[sc].map(x=>esc(shotNm(x))).join(', ')}</div>`).join('')||'<div>No shots yet</div>'}${k.note?`<div class="nt2"><b>Notes:</b> ${esc(k.note)}</div>`:''}</div></div>
         ${rows?`<table class="sqpt lpt"><thead><tr><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead><tbody>${rows}</tbody></table>`:''}</div>`};

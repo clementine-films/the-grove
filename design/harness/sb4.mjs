@@ -68,8 +68,8 @@ export default async (page,ok,shot,errs)=>{
   await click('.spl-m button:text-is("Call Sheets")');await w(1500);
   ok('call sheet side',await ev(()=>!!document.querySelector('.spl-p[data-pg="Days"] .cs-top h1')));
   const dayOf=()=>ev(()=>({s:seqDay,c:+(document.querySelector('.spl-p[data-pg="Days"] .cs-top h1').textContent.match(/Day (\d+)/)||[])[1]}));
-  await page.locator('.spl-p[data-pg="Day Shooting Order"] select.btn').first().selectOption('4');await w(1200);let d=await dayOf();ok(`call sheet follows the day (${d.s}/${d.c})`,d.s===4&&d.c===4);
-  await page.locator('.spl-p[data-pg="Day Shooting Order"] select.btn').first().selectOption('2');await w(1200);d=await dayOf();ok(`and again (${d.s}/${d.c})`,d.s===2&&d.c===2);
+  await page.locator('.spl-p[data-pg="Day Shooting Order"] .sqday[data-day="'+'4'+'"]').click();await w(1200);let d=await dayOf();ok(`call sheet follows the day (${d.s}/${d.c})`,d.s===4&&d.c===4);
+  await page.locator('.spl-p[data-pg="Day Shooting Order"] .sqday[data-day="'+'2'+'"]').click();await w(1200);d=await dayOf();ok(`and again (${d.s}/${d.c})`,d.s===2&&d.c===2);
   await page.locator('.spl-p[data-pg="Days"] .cs-top').click();await w(600);ok('working side is Call Sheets',await ev(()=>GroveBoard.tool()==='call'&&page==='Days'));
   await shot('32-split-call');
   await reload();ok('refresh keeps it',await ev(()=>!!document.querySelector('.spl-p[data-pg="Days"]')&&!!document.querySelector('.spl-p[data-pg="Day Shooting Order"]')));

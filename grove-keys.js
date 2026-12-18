@@ -160,7 +160,7 @@
         if(a.tagName==='INPUT'){ev.preventDefault();const sg=commit(a);setTimeout(()=>{let f=document.contains(a)?a:null;if(!f&&sg){for(const x of document.getElementsByTagName('INPUT'))if(GroveKeep.sig(x)===sg){f=x;break}}if(f){f.focus();try{f.select()}catch(x){}}},30)}return}
       if(k==='Tab'&&td){const row=td.parentElement;if(startRow!==row){startRow=row;startCol=colIndex(a)}
         // at the end of a row Tab wraps to the first column of the next row
-        const F=fields(row);const i=F.indexOf(a);if(!ev.shiftKey&&i===F.length-1){let r=row.nextElementSibling;while(r&&!fields(r).length)r=r.nextElementSibling;if(r){ev.preventDefault();commit(a);const f=fields(r)[0];startRow=r;startCol=colIndex(f);setTimeout(()=>{(document.contains(f)?f:refind(f)||f).focus()},0)}}
+        const F=fields(row);const i=F.indexOf(a);if(!ev.shiftKey&&i===F.length-1){let r=row.nextElementSibling;while(r&&!fields(r).length)r=r.nextElementSibling;if(r){ev.preventDefault();const f=fields(r)[0];startRow=r;startCol=colIndex(f);commit(a);setTimeout(()=>{(document.contains(f)?f:refind(f)||f).focus()},0)}}
         // ⇧Tab at the start of a row wraps to the last field of the row above (K43)
         else if(ev.shiftKey&&i===0){let r=row.previousElementSibling;while(r&&!fields(r).length)r=r.previousElementSibling;if(r){ev.preventDefault();commit(a);const L=fields(r);const f=L[L.length-1];startRow=r;startCol=colIndex(f);setTimeout(()=>{const g=document.contains(f)?f:refind(f)||f;g.focus();if(g.select)try{g.select()}catch(x){}},0)}}
         return}

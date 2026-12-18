@@ -10,11 +10,11 @@ export default async function(page,ok,shot,errs){
     const b=page.locator('button:has-text("Create")').first();if(await b.count())await b.click();await wait(4000);await shot('b1');
     await ev(()=>{const x=document.querySelector('#mdl');if(x&&x.offsetParent)closeModal()});
     await tool('seq','Shot List');ok('blank: Shot List opens',await ev(()=>!!document.querySelector('h1')));await shot('b-sl');
-    await tool('seq','Day Shooting Order');ok('blank: Scheduled scenes has nothing to bring',await ev(()=>{const b=[...document.querySelectorAll('.sqbar button')].find(b=>/Scheduled scenes/.test(b.textContent));return b&&b.disabled}));await shot('b-so');
+    await tool('seq','Day Shooting Order');ok('blank: no scenes, no scene rows',await page.locator('tr.sqscn').count()===0);
     await tool('people','Roster');ok('blank: Roster opens',await ev(()=>/No cast yet/.test(document.body.textContent)));
     // two characters, one scene with no shots
     await ev(()=>{CAST[1]={ch:'ADA',actor:''};CAST[2]={ch:'BO',actor:''};S['1']=mk({src:'manual',ie:'INT',dn:'DAY',set:'KITCHEN',syn:'x',loc:'',e8:8,cast:[1,2],bg:0});BOARD[1].splice(BOARD[1].findIndex(r=>r.t==='WRAP'||r.t==='END'),0,{t:'STRIP',sc:'1'});render();saveSoon()});await wait(800);
-    await tool('seq','Day Shooting Order');await page.locator('button:has-text("+ Scheduled scenes")').click();await wait(600);ok('blank: the scene comes in with no shots',await page.locator('tr.sqscn').count()===1);await shot('b-so2');
+    await tool('seq','Day Shooting Order');ok('blank: the scene comes in with no shots',await page.locator('tr.sqscn').count()===1);await shot('b-so2');
     await page.locator('tr.sqscn button:has-text("+ Shot")').click();await wait(700);ok('blank: + Shot turns it into 1A',await ev(()=>SEQ.days[1].rows.filter(r=>r.t==='SHOT').length===1&&!SEQ.days[1].rows.some(r=>r.scn)));
     await fields(Object.keys(await ev(()=>SEQ.shots))[0]);
     return}
@@ -23,35 +23,33 @@ export default async function(page,ok,shot,errs){
   await tool('seq','Day Shooting Order');
   const strips=d=>ev(d=>BOARD[d].filter(r=>r.t==='STRIP').map(r=>String(r.sc)),d);
   const order=d=>ev(d=>{const o=[];for(const r of SEQ.days[d].rows){const sc=r.scn||(r.t==='SHOT'&&SEQ.shots[r.id]?String(SEQ.shots[r.id].sc):null);if(sc&&o[o.length-1]!==sc)o.push(sc)}return o},d);
-  const btn=page.locator('.sqbar button:has-text("+ Scheduled scenes")');
-  ok('button is there and on',await btn.isEnabled());
-  await btn.click();await wait(900);
+  const pick=d=>page.locator(`.sqday[data-day="${d}"]`).click();
   ok('Day 1: scenes in the Schedule’s order',JSON.stringify(await order(1))===JSON.stringify(await strips(1)));
   ok('Day 1: wrap still last, crew call first',await ev(()=>/WRAP/.test(SEQ.days[1].rows.at(-1).label)&&/CREW CALL/.test(SEQ.days[1].rows[0].label)));
   ok('Day 1: meal where the Schedule has it',await ev(()=>{const f=(rows,m,s)=>{let n=0;for(const r of rows){if(m(r))return n;if(s(r))n++}return -1};const b=f(BOARD[1],r=>r.t==='MEAL',r=>r.t==='STRIP');const seen=new Set();const q=f(SEQ.days[1].rows,r=>r.label==='MEAL',r=>{const sc=r.scn||(SEQ.shots[r.id]||{}).sc;if(!sc||seen.has(sc))return false;seen.add(sc);return true});return b===q}));
-  ok('second time: nothing left to bring',!(await btn.isEnabled()));await shot('so1');
+  await shot('so1');
   // a day with shots and scenes mixed, then every other day
   const days=await ev(()=>Object.keys(DAYS).map(Number));
-  for(const d of days.slice(1)){await page.locator('.sqbar select').first().selectOption(String(d));await wait(600);const b4=await order(d),n4=await ev(d=>SEQ.days[d].rows.filter(r=>r.t==='SHOT').map(r=>r.id),d);if(await btn.isEnabled()){await btn.click();await wait(700)}
+  for(const d of days.slice(1)){await pick(d);await wait(600);const b4=await order(d),n4=await ev(d=>SEQ.days[d].rows.filter(r=>r.t==='SHOT').map(r=>r.id),d);
     const have=new Set(await order(d));const elsewhere=await ev(d=>BOARD[d].filter(r=>r.t==='STRIP'&&!r.pt).map(r=>String(r.sc)).filter(sc=>{const x=Object.values(SEQ.shots).filter(s=>String(s.sc)===sc);return x.length&&x.every(s=>{const q=seqSched(s.id);return q.length&&!q.includes(d)})}),d);
     ok(`Day ${d}: every scheduled scene is in`,(await strips(d)).every(s=>have.has(s)||elsewhere.includes(s)));
     ok(`Day ${d}: the shots already there keep their order`,await ev(([d,n])=>{const now=SEQ.days[d].rows.filter(r=>r.t==='SHOT').map(r=>r.id).filter(x=>n.includes(x));return JSON.stringify(now)===JSON.stringify(n)},[d,n4]));await shot('so'+d)}
   ok('the Schedule didn’t move',await ev(()=>!(SEQ.sent||[]).some(x=>Date.now()-x.at<30000)));
   // + Shot on a scene row
-  await page.locator('.sqbar select').first().selectOption('1');await wait(600);const n0=await page.locator('tr.sqscn').count();
+  await pick(1);await wait(600);const n0=await page.locator('tr.sqscn').count();
   const sc0=await ev(()=>SEQ.days[1].rows.find(r=>r.scn).scn);await page.locator('tr.sqscn button:has-text("+ Shot")').first().click();await wait(800);
   ok('+ Shot: first shot takes the scene row’s place',await page.locator('tr.sqscn').count()===n0-1&&JSON.stringify(await order(1))===JSON.stringify(await strips(1)));
   ok('+ Shot opens the new shot',await ev(sc=>seqSel&&String(SEQ.shots[seqSel].sc)===sc,sc0));await shot('so1shot');
   const nid=await ev(()=>seqSel);await ev(()=>{seqSel=null;render()});
   // ✕ a scene row, bring it back
-  await page.locator('tr.sqscn .sqx').first().click();await wait(500);ok('✕ takes a scene row off and the button comes back',await btn.isEnabled());await btn.click();await wait(600);
-  ok('bringing it in again puts it back in place',JSON.stringify(await order(1))===JSON.stringify(await strips(1)));
+  await page.locator('tr.sqscn .sqx').first().click();await wait(500);ok('✕ takes a scene row off, and it stays off',(await order(1)).length===(await strips(1)).length-1);await page.locator('#undoB').click();await wait(1200);
+  ok('Undo puts it back in place',JSON.stringify(await order(1))===JSON.stringify(await strips(1)));
   // a scene row moved up reorders the Schedule, like shots do
   await tool('call','Days');ok('call sheet still opens with scenes and shots mixed',await ev(()=>!/undefined|NaN/.test(document.querySelector('#main').innerText)));await shot('call');
   await tool('sched','Schedule');await wait(500);await tool('seq','Day Shooting Order');
   // the Schedule moves a scene away: its row goes with it
   const mv=await ev(()=>{const r=SEQ.days[1].rows.find(r=>r.scn);if(!r)return null;const k=BOARD[1].findIndex(x=>x.t==='STRIP'&&String(x.sc)===r.scn);const x=BOARD[1].splice(k,1)[0];BOARD[2].splice(BOARD[2].findIndex(y=>y.t==='WRAP'),0,x);render();return r.scn});await wait(600);
-  if(mv){ok('a scene moved on the Schedule leaves this day',!(await order(1)).includes(mv));await ev(()=>{seqDay=2;render()});await wait(500);ok('and waits for Day 2’s button',await btn.isEnabled());await ev(()=>{undo()});await wait(600)}
+  if(mv){ok('a scene moved on the Schedule leaves this day',!(await order(1)).includes(mv));await ev(()=>{seqDay=2;render()});await wait(500);ok('and is in Day 2’s order',(await order(2)).includes(mv));await ev(()=>{undo()});await wait(600)}
   await ev(()=>{seqDay=1;render()});
 
   // ---------- 2. Cast IDs

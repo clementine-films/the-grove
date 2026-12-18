@@ -200,7 +200,7 @@
     if(t.pg==='Day Shooting Order'){const d=seqDay;const sd=seqDayOf(d);
       // a shot already on another day moves here (the Sequencer leads once days are sequenced)
       for(const k in SEQ.days){const r=SEQ.days[k]&&SEQ.days[k].rows;if(!r)continue;const j=r.findIndex(o=>o.t==='SHOT'&&o.id===x.id);if(j>=0){if(+k===+d)return;r.splice(j,1)}}
-      const C=seqCalc(d);const ri=t.i>=0&&C.rows[t.i]?C.rows[t.i].i:null;
+      delete x.off;const C=seqCalc(d);const ri=t.i>=0&&C.rows[t.i]?C.rows[t.i].i:null;
       if(ri==null){seqPut(d,x.id);return}sd.rows.splice(ri,0,{t:'SHOT',id:x.id,ov:{},tot:null});seqSel=x.id;render()}},true);
 
   // dragging a strip near the top or bottom of the Schedule side scrolls that side (the Board scrolls the page otherwise)

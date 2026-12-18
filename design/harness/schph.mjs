@@ -11,9 +11,9 @@ export default async (page,ok,shot,errs)=>{
   for(const [b,pg] of [['Shooting Order','Day Shooting Order'],['Shooting Order','Day Shooting Order'],['Schedule','Schedule'],['Schedule','Schedule']]){await click(`.spl-t button:text-is("${b}")`);ok(`toggle ${b}`,await ev(pg=>!document.querySelector(`.spl-p[data-pg="${pg}"]`).classList.contains('off')&&page===pg,pg))}
   await click('.spl-p[data-pg="Schedule"] tr.dh[data-day="3"] .t');ok('day 3 picked',await ev(()=>seqDay===3));
   await ev(()=>{selDay=null;render()});await w(500);
-  await click('.spl-t button:text-is("Shooting Order")');ok('order on day 3',await ev(()=>/Day 3/.test(document.querySelector('.spl-p[data-pg="Day Shooting Order"] select.btn').selectedOptions[0].textContent)));
+  await click('.spl-t button:text-is("Shooting Order")');ok('order on day 3',await ev(()=>/Day 3/.test(document.querySelector('.spl-p[data-pg="Day Shooting Order"] .sqday.on').textContent)));
   await shot('51-ph-order');
-  await page.locator('.spl-p[data-pg="Day Shooting Order"] select.btn').first().selectOption('2');await w(800);
+  await page.locator('.spl-p[data-pg="Day Shooting Order"] .sqday[data-day="'+'2'+'"]').click();await w(800);
   await click('.spl-t button:text-is("Schedule")');ok('Board marks day 2',await ev(()=>!!document.querySelector('.spl-p[data-pg="Schedule"] tr.dh[data-day="2"].spl-day')));
   await shot('52-ph-board');
   await page.reload();await page.waitForFunction(()=>window.GroveBoard&&GroveBoard.tool()&&document.querySelector('#main .spl'),null,{timeout:40000});await w(2500);

@@ -178,7 +178,7 @@
   /* an element renamed (here, or in Script Desk): the roles made from its words follow */
   const ROLEREC=new Set(['pp','cand','cses','castcfg','clr','ifq','cast']);
   function elRenamed(e,was){if(!e||!was)return;const q=e.qty>1?' ('+e.qty+')':'';const R=(k,a,b)=>rename(k,a,b,{only:r=>ROLEREC.has(r.t)});
-    if(e.cat==='Day Players'){R('dp',was,e.name);if(q)R('dp',was+q,e.name+q)}
+    if(e.cat==='Day Players'){try{dpRen(was,e.name)}catch(x){}R('dp',was,e.name);if(q)R('dp',was+q,e.name+q)}
     if(e.cat==='Background'){const U=x=>String(x).toUpperCase();R('bg',U(was),U(e.name));if(q)R('bg',U(was+q),U(e.name+q));R('bg',was,e.name)}}
 
   /* a cast member re-tagged as a Day Player (Script Desk or a new draft): their person record, contacts, release and its

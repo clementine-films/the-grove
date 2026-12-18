@@ -22,7 +22,7 @@ export default async (page,ok,shot,errs)=>{
   ok('Schedule side switch = Board, Calendar, DOOD',await ev(s=>JSON.stringify([...document.querySelectorAll(s+' .schtabs > button')].map(b=>b.textContent))==='["Board","Calendar","DOOD"]',S));
   for(const t of ['Calendar','Calendar','DOOD','DOOD','Board','Board']){await click(`${S} .schtabs > button:text-is("${t}")`);ok(`view ${t}`,await ev(t=>schTab===t&&!!document.querySelector('.spl'),t))}
   await ev(()=>{schTab='Board';render()});await w(400);
-  const sel=d=>page.locator('.spl-p[data-pg="Day Shooting Order"] select.btn').first().selectOption(String(d));
+  const sel=d=>page.locator('.spl-p[data-pg="Day Shooting Order"] .sqday[data-day="'+String(d)+'"]').click();
   await sel(3);await w(900);ok('Board marks the Shooting Order day (3)',await ev(s=>!!document.querySelector(s+' tr.dh[data-day="3"].spl-day'),S));
   await sel(2);await w(900);ok('and again (2)',await ev(s=>!!document.querySelector(s+' tr.dh[data-day="2"].spl-day')&&!document.querySelector(s+' tr.dh[data-day="3"].spl-day'),S));
   await click(`${S} tr.dh[data-day="4"] .t`);ok('day header on the Board moves the Shooting Order (4)',await ev(()=>seqDay===4));

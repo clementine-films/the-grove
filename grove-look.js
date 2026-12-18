@@ -16,6 +16,8 @@
   tr[onclick]:focus-visible,.gk-row:focus-visible{outline:2px solid #bd5103!important;outline-offset:-2px}
   @media(min-width:700px){
     .wrap .panel{position:relative!important;box-shadow:none!important;top:auto;right:auto;bottom:auto;height:auto;max-height:100%;align-self:stretch}
+    /* the panel sits beside the page here, so the page keeps its own margin only */
+    .wrap:has(.panel.open) .main{padding-right:28px}
     .wrap .panel.open{width:390px!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
     .wrap .panel .pp{width:390px!important;max-width:390px;box-sizing:border-box}
     .wrap .panel .pp table{max-width:100%}

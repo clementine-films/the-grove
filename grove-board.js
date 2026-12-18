@@ -88,7 +88,9 @@
     last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
     if(sdTake()){undoBusy=false;H.quiet(push)}
     try{curSnap=dataSnap()}catch(e){}
-    render()}
+    window._flowed=0;render();
+    // the shooting orders following someone else's change to the Schedule: saved, but not a step of this person's Undo
+    if(window._flowed){window._flowed=0;H.quiet(push)}}
 
   // ---- the linked Script Desk script: take in its newest copy (the `sdsrc` record) when it differs from what this
   // production last took in. Works on the open tool's data; the caller saves.
@@ -168,7 +170,7 @@
       if(src==='local'){setSave(H.pending()?'Saving…':'Saved');return}
       if(src==='undo'&&ids.some(i=>i[0]!=='$')){applyRemote();setSave('Saving…');return}
       if(ids.some(i=>i[0]!=='$')){clearTimeout(remoteT);remoteT=setTimeout(applyRemote,300)}})}
-    if(!same){owed.clear();const rec=fromRecs();openProd(rec);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
+    if(!same){owed.clear();window._flowed=0;const rec=fromRecs();openProd(rec);if(window._flowed){window._flowed=0;owed.add('seq')}last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
       // department text just turned into Elements records on open: those records are new, so they must be saved
       // Opening writes nothing (P9): what opening works out (department text turned into Elements, a newer Script Desk copy)
       // is kept in memory and saved with the first real change, never on its own.

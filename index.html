@@ -877,7 +877,7 @@ function stripColor(s){return scCell(s).bg}
 function stripFg(s){return scCell(s).fg}
 function applyBanVars(){const r=document.documentElement.style;for(const [k,v] of Object.entries(SC.ban)){const id=k.replace(/\s/g,'');r.setProperty('--b-'+id,v.bg);r.setProperty('--f-'+id,v.fg)}}
 const lab=s=>({PASS:'PASS',FAIL:'FAIL',WARN:'AVOID',OFF:'OFF',ACC:'ACCEPTED',NS:'—'}[s]);
-function render(){if(!PROD)return;recordUndo();if(SCN)scnSync();applyBanVars();closeErr();const E=window._E=evaluate(BOARD),fails=rgCount(E.res.filter(r=>r.src!=='Sequencer')).FAIL,qfails=rgCount(E.res.filter(r=>r.src==='Sequencer')).FAIL;
+function render(){if(!PROD)return;recordUndo();if(SCN)scnSync();applyBanVars();closeErr();let E=window._E=evaluate(BOARD);if(window.seqFlow&&seqFlow(E)){window._flowed=1;E=window._E=evaluate(BOARD)}const fails=rgCount(E.res.filter(r=>r.src!=='Sequencer')).FAIL,qfails=rgCount(E.res.filter(r=>r.src==='Sequencer')).FAIL;
  side.innerHTML=NAV.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(i=>`<button class="nav ${page===i?'on':''}" data-p="${esc(i)}" onclick="go(this.dataset.p)">${i}${i==='Rules & Validation'&&fails?`<span class="badge">${fails}</span>`:i==='Checks'&&qfails?`<span class="badge">${qfails}</span>`:i==='Scene Data'?`<span class="cnt">${Object.keys(S).length}</span>`:''}</button>`).join('')).join('');
  main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Layouts'?lyHTML():page==='Print & Reports'?prHTML():page==='Elements'?elHTML():page==='Versions & History'?verHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
  renderPanel(E);if(page==='Rules & Validation')render2();chrome();scnChrome();requestAnimationFrame(drawLeads);saveSoon();}
@@ -2036,7 +2036,7 @@ const gneKey=sh=>(sh.gne||[]).map(String).sort().join('|');
 function seqCalc(d){const sd=seqDayOf(d),T=SEQ.t;let t=seqCall(d),pL=null,pR=null,pG=null,pSc=null;const scL={},scs=[];let n=0,turns=0,rigs=0,relights=0;
  const lastUse={};let lastTurn=-1;
  const out=sd.rows.map((r,i)=>{const start=t;
-  if(r.t==='BAN'){if(r.scn&&seqScStale(d,r))return {i,r,start,tot:0,stale:true};const m=+r.min||0;t+=m;if(r.move||/MOVE/i.test(r.label)){pL=null;pR=null;pG=null}return {i,r,start,tot:m}}
+  if(r.t==='BAN'){if(r.scn&&seqScStale(d,r))return {i,r,start,tot:0,stale:true};const m=r.until!=null?Math.max(0,r.until-t):+r.min||0;t+=m;if(r.move||/MOVE/i.test(r.label)){pL=null;pR=null;pG=null}return {i,r,start,tot:m}}
   const sh=SEQ.shots[r.id];if(!sh)return {i,r,start,tot:0,missing:true};n++;
   const L=sh.light&&SEQ.key[sh.light]?sh.light:'',R=sh.rig||pR,ins=isIns(sh),first=!scs.includes(sh.sc);
   const k=L?SEQ.key[L]:{},nat=!L||!!k.nat;let kind;
@@ -2105,10 +2105,10 @@ function pkCell(x,big){const c=x.pk===1||x.pk===0;const y=c?x.pk===1:pkProp(x);
 function seqPk(id){const sh=SEQ.shots[id];if(!sh)return;const c=sh.pk===1||sh.pk===0;if(!c)sh.pk=pkProp(sh)?1:0;else if(sh.pk===(pkProp(sh)?1:0))sh.pk=sh.pk?0:1;else delete sh.pk;render()}
 function shotListHTML(){const all=seqShots();const by={};all.forEach(s=>(by[s.sc]=by[s.sc]||[]).push(s));
  const scs=[...new Set([...Object.keys(S),...Object.keys(by)])].sort(scCmp);
- const sbOn=!!(window.GroveSB&&GroveSB.anyBd());
+ const sbOn=!!(window.GroveSB&&GroveSB.anyBd());const dpOn=all.some(x=>dpTxt(x));
  const C=[['shot','Shot',x=>`<b>${esc(x.sc)}${esc(x.sh)}</b>`,1],['bd','Boards',x=>window.GroveSB?GroveSB.cell(x):''],['type','Type',x=>esc((x.type||[]).join(', '))],['lens','Lens',x=>esc(x.lens||'')],['rig','Rig',x=>esc(x.rig||'')],['mv','Movement',x=>esc((x.mv||[]).join(', '))],['gne','G&amp;E',x=>gneCell(x)],
-  ['act','Action on screen',x=>x.act?esc(x.act):'<i>Write the action…</i>',1,'style="width:30%"'],['cast','Cast',x=>(x.cast||[]).slice().sort(castCmp).map(c=>`<span class="sqchip">${castNo(c)}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')],
-  ['blk','Blocking<div class="u">(min)</div>',x=>x.blk??'',0,'',1],['reh','Rehearsal<div class="u">(min)</div>',x=>x.reh??'',0,'',1],['tk','Takes',x=>x.tk??'',0,'',1],['reset','Reset',x=>esc(x.reset||'Normal')],['pk','Pickup-safe',x=>pkCell(x)],['sched','Scheduled',x=>seqSched(x.id).map(d=>'Day '+d).join(', ')||'Not scheduled']].filter(c=>c[3]||(colOn('sl',c[0])&&(c[0]!=='bd'||sbOn)));
+  ['act','Action on screen',x=>x.act?esc(x.act):'<i>Write the action…</i>',1,'style="width:30%"'],['cast','Cast',x=>(x.cast||[]).slice().sort(castCmp).map(c=>`<span class="sqchip">${castNo(c)}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')],['dp','Day Players &amp; BG',x=>esc(dpTxt(x))],
+  ['blk','Blocking<div class="u">(min)</div>',x=>x.blk??'',0,'',1],['reh','Rehearsal<div class="u">(min)</div>',x=>x.reh??'',0,'',1],['tk','Takes',x=>x.tk??'',0,'',1],['reset','Reset',x=>esc(x.reset||'Normal')],['pk','Pickup-safe',x=>pkCell(x)],['sched','Scheduled',x=>seqDaySel(x)]].filter(c=>c[3]||(colOn('sl',c[0])&&(c[0]!=='bd'||sbOn)&&(c[0]!=='dp'||dpOn)));
  let h=`<div class="ph1"><h1>Shot List</h1></div><div class="sqbar"><button class="btn or" onclick="seqAdd()">+ Shot</button>${colBtn('sl')}</div>
  <table class="sqt"><thead><tr>${C.map(c=>`<th${c[5]?' class="r"':''} ${c[4]||''}>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
  for(const sc of scs){const s=S[sc]||{};const list=by[sc]||[];
@@ -2123,12 +2123,12 @@ function seqSet(id,k,v){const sh=SEQ.shots[id];if(!sh)return;
  // shot names are free text but unique within a scene (Arsh, Dec 4)
  const taken=(sc,nm)=>Object.values(SEQ.shots).some(x=>x.id!==id&&scBase(x.sc)===scBase(sc)&&String(x.sh)===String(nm));
  if(k==='sh'){if(!v){render();return}if(taken(sh.sc,v)){toast(`Sc ${scBase(sh.sc)} already has a shot ${scBase(sh.sc)}${v}`);render();return}}
- if(k==='sc'&&String(v)!==String(sh.sc))sh.ln=[];if(k==='sc'&&taken(v,sh.sh)){sh.sc=String(v);sh.sh=seqNextShot(v);render();return}if(['blk','reh','tk','ov'].includes(k))v=v===''?null:+v;sh[k]=v;render()}
+ if(k==='sc'&&String(v)!==String(sh.sc)){sh.ln=[];sh.dp=[];delete sh.off;for(const d in SEQ.days)SEQ.days[d].rows=SEQ.days[d].rows.filter(r=>r.id!==id)}if(k==='sc'&&taken(v,sh.sh)){sh.sc=String(v);sh.sh=seqNextShot(v);render();return}if(['blk','reh','tk','ov'].includes(k))v=v===''?null:+v;sh[k]=v;render()}
 function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{};const id=x.id;
  const opt=(arr,cur)=>arr.map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('');
  const txt=(SCRIPTS[x.sc]||{}).text||'';
  return `<div class="phd"><h2>Shot ${esc(x.sc)}${esc(x.sh)}</h2><div>Sc ${esc(x.sc)}${s.set?' · '+esc(s.set):''}${s.ie?' · '+esc(s.ie):''}${s.dn?' · '+esc(s.dn):''}</div></div>
- <div class="sec"><div class="g2"><div class="f"><label>Scene</label><select onchange="seqSet('${id}','sc',this.value)">${opt(Object.keys(S).sort(scCmp),x.sc)}</select></div><div class="f"><label>Shot</label><input value="${esc(x.sh)}" onchange="seqSet('${id}','sh',this.value.trim().toUpperCase())"></div></div></div>
+ <div class="sec"><div class="g2"><div class="f"><label>Scene</label><select onchange="seqSet('${id}','sc',this.value)">${opt(Object.keys(S).sort(scCmp),x.sc)}</select></div><div class="f"><label>Shot</label><input value="${esc(x.sh)}" onchange="seqSet('${id}','sh',this.value.trim().toUpperCase())"></div></div><div class="f"><label>Day</label>${seqDaySel(x,'box')}</div></div>
  ${txt?lnPanelHTML(x):''}
  <div class="sec"><h3>Shot</h3><div class="f"><label>Action on screen</label><textarea rows="2" onchange="seqSet('${id}','act',this.value)">${esc(x.act||'')}</textarea></div>
  <div class="f"><label>Type</label>${GroveCombo.html(id,'type','Type')}</div>
@@ -2141,6 +2141,7 @@ function seqPanel(){const x=SEQ.shots[seqSel];if(!x)return '';const s=S[x.sc]||{
  ${upShotSec(x)}
  <div class="sec"><h3>G&amp;E</h3><div class="ms">${gneCell(x,1)}</div><div class="why">${x.light&&SEQ.key[x.light]?`On Light ID ${esc(x.light)} in the Lighting Plan.`:'No Light ID: timing uses the natural-light minutes, and a change in G&amp;E from the shot before counts as a turnaround.'}</div></div>
  <div class="sec"><h3>Cast in this shot</h3>${(s.cast||[]).slice().sort(castCmp).map(c=>`<label class="chk"><input type="checkbox" ${(x.cast||[]).includes(c)?'checked':''} onchange="seqCast('${id}',${c},this.checked)"> ${castNo(c)} · ${esc((CAST[c]||{}).ch||'')}</label>`).join('')||'<div class="why">No cast on this scene.</div>'}</div>
+ ${dpSec(x)}
  <div class="sec"><h3>Department notes</h3>${(x.dn||[]).map((n,i)=>`<div class="sqdept"><button type="button" class="sqkey${n[2]?' on':''}" aria-pressed="${n[2]?'true':'false'}" aria-label="Key item: prints in Dept." title="Key item: prints in Dept." onclick="seqDnKey('${id}',${i})">${n[2]?'★':'☆'}</button><select onchange="SEQ.shots['${id}'].dn[${i}][0]=this.value;render()">${opt(DEPTS.filter(k=>k!=='Production notes'),n[0])}</select><input value="${esc(n[1])}" onchange="SEQ.shots['${id}'].dn[${i}][1]=this.value;render()"><b onclick="SEQ.shots['${id}'].dn.splice(${i},1);render()">✕</b></div>`).join('')}<button class="btn sm" onclick="(SEQ.shots['${id}'].dn=SEQ.shots['${id}'].dn||[]).push(['Props','']);render()">+ Note</button></div>
  <div class="sec"><h3>Director notes</h3><textarea rows="2" style="width:100%" onchange="seqSet('${id}','notes',this.value)">${esc(x.notes||'')}</textarea></div>
  <div class="sec"><button class="btn danger" onclick="if(this.dataset.ok){seqDel('${id}')}else{this.dataset.ok=1;this.textContent='Confirm: delete shot ${esc(x.sc)}${esc(x.sh)}'}">Delete this shot</button></div>`}
@@ -2173,14 +2174,12 @@ const cam=card('Camera &amp; takes',row('Capture format',sel('fmt',T.fmt,['Digit
 let tmInfo=false;
 function seqT(path,v,str){const p=path.split('.');let o=SEQ.t;while(p.length>1)o=o[p.shift()];o[p[0]]=str?v:+v;render()}
 // Day shooting order
-function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);if(!ks.includes(seqDay))seqDay=ks[0];const d=seqDay;seqScTidy(d);const bring=seqScWait(d).length;const C=seqCalc(d);const D=DAYS[d]||{};
- const free=seqShots().filter(x=>!seqSched(x.id).length);const onDay=new Set((window._E&&window._E.L[d]?window._E.L[d].rows:[]).filter(r=>r.t==='STRIP').map(r=>String(r.sc)));
- const fr=[...free.filter(x=>onDay.has(String(x.sc))),...free.filter(x=>!onDay.has(String(x.sc)))];
+function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);if(!ks.includes(seqDay))seqDay=ks[0];const d=seqDay;seqScTidy(d);const C=seqCalc(d);const D=DAYS[d]||{};
+ const fr=seqShots().filter(x=>!seqSched(x.id).length);const dpOn=seqDayOf(d).rows.some(r=>r.t==='SHOT'&&SEQ.shots[r.id]&&dpTxt(SEQ.shots[r.id]));
  const tin=(i,k,val,calc)=>`<input class="tin" value="${val}" onchange="seqOv(${d},${i},'${k}',this.value)">`;
- let h=`<div class="ph1"><h1>Day Shooting Order</h1></div><div class="sqbar"><select class="btn" onchange="seqDay=+this.value;render()">${ks.map(k=>`<option value="${k}" ${k===d?'selected':''}>Day ${k}${DAYS[k].date?' · '+esc(DAYS[k].date):''}</option>`).join('')}</select>
- <select class="btn or" onchange="if(this.value)seqPut(${d},this.value)"><option value="">+ Shot</option>${fr.map(x=>`<option value="${x.id}">${esc(x.sc)}${esc(x.sh)}${x.act?' · '+esc(x.act.slice(0,40)):''}</option>`).join('')}</select><button class="btn" onclick="seqBring(${d})" ${bring?'':'disabled'}>+ Scheduled scenes</button><button class="btn" onclick="seqBan(${d})">+ Banner</button>${colBtn('so')}</div>
+ let h=`<div class="ph1"><h1>Day Shooting Order</h1></div>${seqDayTabs(d)}<div class="sqbar">${fr.length?`<select class="btn" aria-label="Shots without a day" onchange="if(this.value)seqMove(this.value,${d})"><option value="">Shots Without A Day · ${fr.length}</option>${fr.map(x=>`<option value="${x.id}">${esc(x.sc)}${esc(x.sh)}${x.act?' · '+esc(x.act.slice(0,40)):''}</option>`).join('')}</select>`:''}<button class="btn" onclick="seqBan(${d})">+ Banner</button>${colBtn('so')}</div>
  <div class="sqdh" data-cm="day:${d}"><h2>Day ${d} of ${ks.length}${D.date?' · '+esc(D.date):''}</h2><span><span class="k">Crew call</span><input value="${clock(C.call)}" onchange="seqSetCall(${d},this.value)"></span><span><span class="k">Shots</span><b>${C.n}</b></span><span><span class="k">Day ends</span><b>${clock(C.end)}</b></span><span><span class="k">Turnarounds</span><b>${C.turns}</b></span><span><span class="k">Rig changes</span><b>${C.rigs}</b></span></div>`;
- const K=[['sc','Sc.'],['shot','Shot',1],['slug','Slugline','style="min-width:130px"'],['dn','D/N'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['gne','G&amp;E'],['act','Action on screen','style="width:16%"'],['cast','Cast']].filter(c=>c[2]===1||colOn('so',c[0]));
+ const K=[['sc','Sc.'],['shot','Shot',1],['slug','Slugline','style="min-width:130px"'],['dn','D/N'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['gne','G&amp;E'],['act','Action on screen','style="width:16%"'],['cast','Cast'],['dp','Day Players &amp; BG']].filter(c=>c[2]===1||(colOn('so',c[0])&&(c[0]!=='dp'||dpOn)));
  const TK=[['b','Blocking'],['l','Lighting'],['r','Rig chg.'],['h','Rehearsal'],['k','Takes']].filter(c=>colOn('so','t'+c[0]));const st=colOn('so','start');
  h+=`<div class="soscroll"><table class="sqt so"><thead><tr><th></th><th>#</th>${K.map(c=>`<th ${typeof c[2]==='string'?c[2]:''}>${c[1]}</th>`).join('')}${st?'<th class="r">Est. start</th>':''}<th class="r">Duration<div class="u">(hh:mm)</div></th>${TK.map(c=>`<th class="r">${c[1]}<div class="u">(min)</div></th>`).join('')}<th></th></tr></thead><tbody>`;
  for(const o of C.rows){const i=o.i;const drag=`draggable="true" ondragstart="seqDrag=${i}" ondragover="event.preventDefault()" ondrop="seqDrop(${d},${i})"`;
@@ -2189,7 +2188,7 @@ function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
   if(o.missing){h+=`<tr ${drag}><td class="hdl">⋮⋮</td><td colspan="${K.length+TK.length+(st?2:1)+1}">Shot removed from the Shot List</td><td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
   const x=o.sh,s=S[x.sc]||{};const sc=S[x.sc]?`background:${stripColor(S[x.sc])};color:#000`:'';
   const cell={sc:`<td class="sostr" style="${sc}"><b>${esc(x.sc)}</b></td>`,shot:`<td class="sostr" style="${sc}"><b onclick="seqSel='${x.id}';render()" style="cursor:pointer">${esc(x.sh)}</b></td>`,slug:`<td class="sostr soslug" style="${sc}">${esc((s.ie?s.ie+' ':'')+(s.set||''))}</td>`,dn:`<td class="sostr" style="${sc}">${esc(s.dn||'')}</td>`,
-   type:`<td class="sokey">${esc((x.type||[]).join(', '))}</td>`,lens:`<td class="sokey">${esc(x.lens||'')}</td>`,rig:`<td class="sokey">${esc(o.R||'')}</td>`,mv:`<td class="sokey">${esc((x.mv||[]).join(', '))}</td>`,light:`<td class="sokey">${ltTag(o.L)}</td>`,gne:`<td>${gneCell(x)}</td>`,act:`<td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td>`,cast:`<td>${castNos(x.cast).join(', ')}</td>`};
+   type:`<td class="sokey">${esc((x.type||[]).join(', '))}</td>`,lens:`<td class="sokey">${esc(x.lens||'')}</td>`,rig:`<td class="sokey">${esc(o.R||'')}</td>`,mv:`<td class="sokey">${esc((x.mv||[]).join(', '))}</td>`,light:`<td class="sokey">${ltTag(o.L)}</td>`,gne:`<td>${gneCell(x)}</td>`,act:`<td>${x.act?esc(x.act):'<i>Write the action…</i>'}</td>`,cast:`<td>${castNos(x.cast).join(', ')}</td>`,dp:`<td>${esc(dpTxt(x))}</td>`};
   h+=`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" ${drag}><td class="hdl">⋮⋮</td><td>${o.num}</td>${K.map(c=>cell[c[0]]).join('')}${st?`<td class="r">${clock(o.start)}</td>`:''}<td class="r"><b class="sqtot" onclick="seqTot(${d},${i},${o.tot})">${hm(o.tot)}</b></td>
   ${TK.map(c=>`<td class="r" data-why="${esc(seqWhy(o,c[0]))}">${tin(i,c[0],o.v[c[0]])}</td>`).join('')}<td>${o.kind==='turn'?`<span class="sqflag" title="Turnaround">${TURNSVG(16)}</span>`:''}<b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`}
  return h+`</tbody></table></div>`}
@@ -2197,28 +2196,12 @@ function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
 // a scene with no shots yet holds its place (and the Schedule's time) as a scene row until it has one.
 function seqScStale(d,r){const sc=String(r.scn);return !S[sc]||S[sc].cut||!(BOARD[d]||[]).some(x=>x.t==='STRIP'&&String(x.sc)===sc)||(SEQ.days[d]?SEQ.days[d].rows:[]).some(x=>x.t==='SHOT'&&SEQ.shots[x.id]&&String(SEQ.shots[x.id].sc)===sc)}
 function seqScTidy(d){if(SCN)return;const sd=seqDayOf(d);if(sd.rows.some(r=>r.scn&&seqScStale(d,r)))sd.rows=sd.rows.filter(r=>!(r.scn&&seqScStale(d,r)))}
-function seqScWait(d){const sd=seqDayOf(d),out=[];const seen=new Set();for(const r of BOARD[d]||[]){if(r.t!=='STRIP'||r.pt)continue;const sc=String(r.sc);if(!S[sc]||seen.has(sc))continue;seen.add(sc);
-  const all=seqShots().filter(x=>String(x.sc)===sc);const free=all.filter(x=>!seqSched(x.id).length&&!(SEQ.owed&&SEQ.owed[x.id]));
-  if(free.length)out.push({sc,ids:free.map(x=>x.id)});else if(!all.length&&!sd.rows.some(x=>x.scn===sc))out.push({sc,ids:[]})}return out}
-function seqBring(d){const W=Object.fromEntries(seqScWait(d).map(w=>[w.sc,w]));if(!Object.keys(W).length)return;const sd=seqDayOf(d),R=sd.rows;const E=window._E;const L=(E&&E.L[d]?E.L[d].rows:BOARD[d])||[];
- const fresh=!R.some(r=>r.t==='SHOT'||r.scn);const scOf=r=>r.scn?String(r.scn):r.t==='SHOT'&&SEQ.shots[r.id]?String(SEQ.shots[r.id].sc):null;
- const isK={MEAL:r=>r.t==='BAN'&&!r.scn&&/MEAL|LUNCH/i.test(r.label),MOVE:r=>r.t==='BAN'&&!r.scn&&(r.move||/MOVE/i.test(r.label)),PREP:r=>r.t==='BAN'&&!r.scn&&/CREW CALL/i.test(r.label)};
- const used=new Set();let at=0;
- for(const b of L){
-  if(isK[b.t]){const i=R.findIndex((r,j)=>j>=at&&!used.has(r)&&isK[b.t](r));if(i>=0){used.add(R[i]);at=i+1}
-   else if(fresh&&b.t==='MOVE'){const r={t:'BAN',label:b.label||'COMPANY MOVE',min:Math.round(b.end-b.start)||0,move:true};used.add(r);R.splice(at++,0,r)}continue}
-  if(b.t!=='STRIP')continue;const sc=String(b.sc);let last=-1;R.forEach((r,j)=>{if(scOf(r)===sc)last=j});if(last>=0)at=last+1;const w=W[sc];if(!w)continue;delete W[sc];
-  // never after the wrap
-  const wr=R.findIndex(r=>r.t==='BAN'&&!r.scn&&/^\s*WRAP/i.test(r.label));if(wr>=0&&at>wr)at=wr;
-  const add=w.ids.length?w.ids.map(id=>({t:'SHOT',id,ov:{},tot:null})):[{t:'BAN',scn:sc,label:'Sc '+sc,min:Math.round(b.end-b.start)||0}];R.splice(at,0,...add);at+=add.length}
- seqScTidy(d);render()}
 // the first shot of a scene row takes its place
 function seqScShot(d,i){const r=seqDayOf(d).rows[i];if(!r||!r.scn)return;const sc=String(r.scn),id=seqId();SEQ.shots[id]=seqNew(id,sc);seqDayOf(d).rows[i]={t:'SHOT',id,ov:{},tot:null};seqSel=id;render()}
-function seqPut(d,id){const sd=seqDayOf(d);{const x=SEQ.shots[id],h=x?sd.rows.findIndex(r=>r.scn===String(x.sc)):-1;if(h>=0){sd.rows[h]={t:'SHOT',id,ov:{},tot:null};render();return}}let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'SHOT',id,ov:{},tot:null});render()}
+function seqPut(d,id){const sd=seqDayOf(d);if(SEQ.shots[id])delete SEQ.shots[id].off;{const x=SEQ.shots[id],h=x?sd.rows.findIndex(r=>r.scn===String(x.sc)):-1;if(h>=0){sd.rows[h]={t:'SHOT',id,ov:{},tot:null};render();return}}let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'SHOT',id,ov:{},tot:null});render()}
 function seqBan(d){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'BAN',label:'BANNER',min:15});render()}
-function seqBanSet(d,i,k,v){const r=seqDayOf(d).rows[i];if(k==='min'){if(v==null||isNaN(v))return render();r.min=v}else{r.label=v;r.move=/MOVE/i.test(v)}render()}
-function seqRm(d,i){seqDayOf(d).rows.splice(i,1);render()}
-function seqDrop(d,i){const sd=seqDayOf(d);if(seqDrag==null||seqDrag===i)return;const [r]=sd.rows.splice(seqDrag,1);sd.rows.splice(i,0,r);seqDrag=null;render()}
+function seqBanSet(d,i,k,v){const r=seqDayOf(d).rows[i];if(k==='min'){if(v==null||isNaN(v))return render();r.min=v;delete r.until}else{r.label=v;r.move=/MOVE/i.test(v)}render()}
+function seqDrop(d,i){const sd=seqDayOf(d);if(seqDrag==null||seqDrag===i)return;const [r]=sd.rows.splice(seqDrag,1);delete r.au;sd.rows.splice(i,0,r);seqDrag=null;render()}
 function seqOv(d,i,k,v){const r=seqDayOf(d).rows[i];r.ov=r.ov||{};const n=String(v).trim();if(n==='')delete r.ov[k];else if(!isNaN(+n))r.ov[k]=+n;render()}
 function seqSetCall(d,v){const sd=seqDayOf(d);const m=String(v).trim()?parseClk(v):null;sd.call=m;render()}
 function seqTot(d,i,cur){const r=seqDayOf(d).rows[i];modal(`<h2>Override the total?</h2><p>The total adds up blocking, lighting, rig change, rehearsal and takes. An override replaces it until you clear it.</p><div class="f"><label>Total (hh:mm)</label><input id="sqTo" value="${hm(cur)}"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="seqTotSet(${d},${i},parseHM(sqTo.value))">Override</button>${r.tot!=null?`<button class="btn" onclick="seqTotSet(${d},${i},null)">Go back to the calculated total</button>`:''}<button class="btn" onclick="closeModal()">Cancel</button></div>`)}
@@ -2452,6 +2435,7 @@ boot();
 <script src="grove-team.js"></script>
 <script src="grove-print.js"></script>
 <script src="grove-change.js"></script>
+<script src="grove-flow.js"></script>
 <script src="grove-seqsync.js"></script>
 <script src="grove-cover.js"></script>
 <script src="grove-special.js"></script>

@@ -9,14 +9,33 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (05:39–) — the Schedule fills the Day Shooting Order; battery fixtures. BUILT AND LIVE (board-v1797600000).
+Her words: "If i've done the schedule, why can't it assign shots to specific days and then the day shooting order fills in the shots according to the day
+they've been scheduled as i've make them, and then i'm allowed to move shots around on a day or to a different day. And banners would come over as well."
+- **grove-flow.js (new, before grove-seqsync.js):** `seqFlow(E)` runs in every draw of the Schedule / Sequencer (index.html `render`), before the page is drawn.
+  New shots go to their scene's day in letter order; scenes with no shots are scene rows; every Schedule banner comes over and follows later label / length /
+  place / delete changes; HOLD lasts until its clock time (`row.until`, read in `seqCalc`); reordering scenes on a Schedule day reorders their shot blocks.
+  The file header lists the fields (`row.au`, `shot.off`, `day.nob`, `day.nos`, `day.so`, `row.bt/bl/bm/bp`). Days the Day Tracker has started are never touched.
+- **Moved on the Schedule:** a scene whose shots are only where the Schedule put them (`au`) takes them along with no card. Once she has dragged one, the
+  existing Accept / Deny card decides. (My call.) When the Sequencer itself changes the Schedule, `seqFlowSeen()` marks it as already known.
+- **Opening writes nothing:** what opening fills in goes with the first real change (`owed`), and following someone else's change isn't an Undo step (grove-board.js).
+- **Moving by hand:** day buttons replace the day menu; drag a shot onto one. Also a Day menu on each shot (Shot List › Scheduled, and the shot panel), which is the
+  way on a phone. ✕ takes a shot off its day and it stays off; "Shots Without A Day · N" appears only when there are some. "+ Shot" and "+ Scheduled scenes" are gone.
+- **Day Players & BG:** `shot.dp` = role names + 'BG'; ticked in the shot panel, one plain column on both tables that shows only when a shot has any; prints with Cast.
+- **Battery:** the fixture popup has Battery-Powered, kept per fixture on that Light ID row (`fix[].bat`), remembered for the next time it's added (`lib.bat`). It doesn't draw on
+  any circuit (Power panel, Producer Hat), has a battery mark, and is listed under Battery-Powered in Power; the printout says (battery).
+- **Also fixed:** an open side panel sat beside the page AND the page kept a 448px gap for it, squeezing every table (grove-look.js); a Tab error in grove-keys.js.
+- **Tests:** design/harness/flow18.mjs 48/48 at 1440 and 1280, 44/44 phone, 35/35 blank; q18 67, q18b 17, fix18 10, links 43, links2 11, openundo 23, sch 49, needs 53,
+  grid 50, rev 136, live 176, dpr 60. sb4 stops at a storyboard drag and schph fails "menu on phone", both also on the version before this.
+
 ## Dec 18 (05:16–) — second round of asks. Fixtures BUILT AND LIVE (board-v1797590000); the rest is mocked, waiting on Arsh Dhillon.
 - **Fixtures (grove-light.js):** watts are optional. Click a fixture's name on the Lighting Plan to change its name or watts (`lpFixEdit`, `lpFixSave`, `fixForm`).
   It's one fixture everywhere: `fixRename` carries a new name to every Light ID, the list, and its Equipment line (`fix:` key, rejected ones too). With no watts typed,
   a number in the name ("600 W") is used; otherwise Power says "(no watts)". Adding a name already in the list with watts left blank keeps its watts.
 - **Cast IDs on As Shot (grove-rev.js)** printed the raw key; now `castNo`.
 - **Tests:** design/harness/fix18.mjs 10/10 at 1440x900 and 390x844. Regression: links 43, needs 53, openundo 23.
-- **Not built, she hasn't agreed yet:** typing straight into the Shot List table; a better way to get shots into the Day Shooting Order (she asked for an idea:
-  flexible, back and forth, planning), mock at design/shot-order/index.html (test: design/harness/mock-shot-order.mjs); Day Players and Background on the Day Shooting Order without clutter, kept apart from Cast (Supporting sits with Cast).
+- **Not built, she hasn't agreed yet:** typing straight into the Shot List table (mock: design/shot-order/index.html, first tab). She turned down that
+  mock's second tab (a text bar for typing shots, and the big "Not In The Order" list): don't bring either back.
 
 ## Dec 18 (01:07–) — her four quick asks: scheduled scenes button, Cast ID order, Supporting cast, type-to-pick shot fields. BUILT AND LIVE (board-v1797583600).
 The fix-1 order above is unchanged: next is still 1.2.

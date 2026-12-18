@@ -1,7 +1,7 @@
 // Dec 18, second half: locked Cast IDs, dragging a scene row, Day Tracker / printouts with scene rows, a locked budget version. STEPS=./q18b.mjs
 export default async function(page,ok,shot,errs){const wait=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);
  const tool=async(t,p)=>{await ev(([t,p])=>GroveShell.tool(t,p),[t,p]);await wait(1000)};const ids=()=>ev(()=>castKs().map(k=>castNo(k)+' '+CAST[k].ch).join());
- await tool('seq','Day Shooting Order');await page.locator('button:has-text("+ Scheduled scenes")').click();await wait(800);
+ await tool('seq','Day Shooting Order');
  const rows=page.locator('tr.sqscn');const o0=await ev(()=>SEQ.days[1].rows.filter(r=>r.scn).map(r=>r.scn));
  await rows.nth(3).locator('.hdl').dragTo(rows.nth(0).locator('.hdl'));await wait(1200);const o1=await ev(()=>SEQ.days[1].rows.filter(r=>r.scn).map(r=>r.scn));console.log(o0,o1);
  ok('a scene row drags to the top',o1[0]===o0[3]);ok('and the Schedule follows',await ev(sc=>String(BOARD[1].find(r=>r.t==='STRIP').sc)===sc,o1[0]));await shot('drag');

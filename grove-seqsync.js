@@ -200,7 +200,7 @@
       const I=incoming(false);for(const x of I){const r=main.querySelector(`tr.strip[data-sc="${CSS.escape(x.sc)}"] td.scn`);if(r&&!r.querySelector('.gsq-not'))r.insertAdjacentHTML('beforeend','<span class="gsq-not">Not in the Sequencer yet</span>')}
       const L=(SEQ.sent||[]).slice(0,6);if(L.length){const bar=main.querySelector('.boardbar');if(bar&&!main.querySelector('.gsq-upd'))bar.insertAdjacentHTML('afterend',`<details class="gsq-upd"><summary>Updated from the Sequencer · ${L.length}</summary>${L.map(x=>`<div class="u"><span>${e(x.text)} · ${e(when(x.at))}</span>${canSched()?`<button type="button" data-q="undo" data-id="${e(x.id)}">Undo</button>`:''}</div>`).join('')}</details>`)}
       return}
-    const write=canSeq();const I=incoming(write);if(write&&send())saveSoon();
+    const write=canSeq();const I=incoming(write);if(write&&send()){seqFlowSeen();saveSoon()}
     if(page!=='Shot List'&&page!=='Day Shooting Order')return;
     const now=I.filter(x=>!x.wait),wait=I.filter(x=>x.wait);
     const cards=now.map(x=>{let rows=[];try{rows=impact(x)}catch(er){console.error(er);rows=[['SEQUENCER',seqLines(x)]]}
