@@ -1,0 +1,17 @@
+.bb-stats{border:0!important;background:none!important;align-items:flex-end!important;padding:6px 0 18px!important}
+.bb-stats>div{border:0!important;padding:0 36px 0 0!important}
+.bb-stats>div b{font-size:24px!important;font-weight:600!important;font-variant-numeric:lining-nums tabular-nums}
+.bb-stats>div:first-child b{font-size:58px!important;line-height:.95!important;letter-spacing:-.01em}
+.bb-stats>div:first-child{padding-right:56px!important}
+.bb-lbl{font-weight:700!important}
+.bb-bar{border:0!important;background:none!important;border-bottom:1px solid #ddd6c9!important;padding:10px 0!important;margin-bottom:16px}
+.bb-one{border:0!important;background:none!important;box-shadow:none!important}
+.bb-wrap .bb-card{border:0!important;background:none!important}
+.bb-t tbody td{font-weight:400!important;background:none!important;height:34px;font-size:13.5px!important;border-bottom:1px solid #e6e0d5!important;font-variant-numeric:lining-nums tabular-nums}
+.bb-t tbody td a,.bb-t tbody td[style]{font-weight:400!important}
+.bb-t tbody td.n{font-size:14px!important}
+.bb-t .bb-i{opacity:0}.bb-t tr.demo .bb-i{opacity:1}.bb-t tr.demo td{background:#f6ece3!important}
+.bb-t thead th{background:none!important;color:#111!important;border-bottom:0!important;box-shadow:none!important;font-size:11.5px!important}
+.bb-t tr.bb-gh td{background:none!important;color:#111!important;font:600 25px/1 "EB Garamond",serif!important;letter-spacing:0!important;padding-top:22px!important;padding-bottom:8px!important;border-bottom:2px solid #111!important}
+.bb-t tr.bb-tot td{background:none!important;font-weight:700!important;border-top:1px solid #111!important;border-bottom:0!important}
+.bb-wrap .l>.bb-card{background:#fff!important;padding:8px 26px 30px!important;box-shadow:0 1px 2px rgba(0,0,0,.16)!important}

@@ -1,0 +1,12 @@
+.cs-tiles{display:flex!important;gap:0!important;border-top:2px solid #111;border-bottom:1px solid #111;padding:14px 0 12px;align-items:flex-end}
+.cs-tile{border:0!important;background:none!important;padding:0 30px 0 0!important;flex:0 0 auto}
+.cs-tile b,.cs-tile input{font:600 27px/1.05 "EB Garamond",serif!important;border:0!important;background:none!important;padding:0!important;font-variant-numeric:lining-nums;width:118px!important}
+.cs-tile:first-child b,.cs-tile:first-child input{font-size:58px!important;line-height:.95!important;width:238px!important}
+.cs-tile span,.cs-f>span{letter-spacing:0!important;font-size:12px!important;font-weight:700!important}
+.cs-tile small{font-weight:400!important;font-size:12.5px!important}
+.cs-sec h3{font-size:23px!important}
+.cs-f input,.cs-f textarea{border:0!important;border-bottom:1px solid #111!important;background:none!important;resize:none!important}
+.cs-f textarea{height:34px!important}
+.cs-f input.calc{background:none!important;border-bottom:1px dashed #111!important}
+.cs-mid h1{font-size:34px!important}
+.cs-tile small{display:block;min-height:18px}

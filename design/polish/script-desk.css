@@ -1,0 +1,7 @@
+:root{--bg:#d8d0c2!important;--panel:#fbf9f5!important;--panel2:#f1ece3!important;--line:#d9d2c4!important;--accentSoft:#f6ece3!important;--mono:Lato,sans-serif!important}
+#app button,#app input,#app select,#app textarea,#app .btn{border-radius:0!important}
+#top{background:#161616!important;border:0!important;color:#fff}
+#top .btn,#top button{background:transparent!important;color:#fff!important;border-color:#fff!important}
+#top #bShare{background:#bd5103!important;border-color:#bd5103!important}
+#top *{color:#fff!important}
+#top #brand .cfF{color:#f3e7d2!important}
