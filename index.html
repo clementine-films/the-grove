@@ -2000,7 +2000,7 @@ function lpLibDefault(){return {role:['Key','Fill','Back','Kicker','Rim','Hair',
  grip:['Barn doors','Flag','4x4 Floppy','Bounce 4x4 white','Muslin bounce','Negative fill','Silk','Softbox','Grid','Lantern','Diffusion frame'],
  gel:['1/4 CTO','1/2 CTO','Full CTO','1/4 CTB','1/2 CTB','Full CTB','216 Diffusion','250 Diffusion','Opal','ND .3','ND .6','ND .9']}}
 const TURNSVG=(w)=>`<svg width="${w}" height="${w}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 28V14a10 10 0 0 1 20 0v14"></path><path d="M21 23l5 5 5-5"></path><text x="16" y="21" text-anchor="middle" font-family="Lato, sans-serif" font-size="7.5" font-weight="900" fill="currentColor" stroke="none">180°</text></svg>`;
-let SEQ=seqDefault(),seqSel=null,seqDay=null,seqDrag=null;
+let SEQ=seqDefault(),seqSel=null,seqDay=null;
 function seqFix(o){const d=seqDefault();o=o||d;
  // agreed timing defaults (Dec 4): turnaround 25, natural turnaround 7, natural insert 3; values still at the old defaults move to the new ones
  if(o.t&&o.t.light&&!o.tv){const l=o.t.light;if(l.turn===15)l.turn=25;if(l.natTurn===5)l.natTurn=7;if(l.natInsert===2)l.natInsert=3}
@@ -2103,21 +2103,11 @@ function pkProp(x){const s=S[x.sc]||{};const cast=(x.cast&&x.cast.length?x.cast:
 function pkCell(x,big){const c=x.pk===1||x.pk===0;const y=c?x.pk===1:pkProp(x);
  return `<button type="button" class="sqpk${c?' ok':''}${y?' y':''}${big?' big':''}" onclick="event.stopPropagation();seqPk('${x.id}')" title="${c?'Confirmed':'Proposed from the shot’s facts · click to confirm'}">${y?'Pickup-safe':'Not pickup-safe'}${c?' ✓':'?'}</button>`}
 function seqPk(id){const sh=SEQ.shots[id];if(!sh)return;const c=sh.pk===1||sh.pk===0;if(!c)sh.pk=pkProp(sh)?1:0;else if(sh.pk===(pkProp(sh)?1:0))sh.pk=sh.pk?0:1;else delete sh.pk;render()}
-function shotListHTML(){const all=seqShots();const by={};all.forEach(s=>(by[s.sc]=by[s.sc]||[]).push(s));
- const scs=[...new Set([...Object.keys(S),...Object.keys(by)])].sort(scCmp);
- const sbOn=!!(window.GroveSB&&GroveSB.anyBd());const dpOn=all.some(x=>dpTxt(x));
- const C=[['shot','Shot',x=>`<b>${esc(x.sc)}${esc(x.sh)}</b>`,1],['bd','Boards',x=>window.GroveSB?GroveSB.cell(x):''],['type','Type',x=>esc((x.type||[]).join(', '))],['lens','Lens',x=>esc(x.lens||'')],['rig','Rig',x=>esc(x.rig||'')],['mv','Movement',x=>esc((x.mv||[]).join(', '))],['gne','G&amp;E',x=>gneCell(x)],
-  ['act','Action on screen',x=>x.act?esc(x.act):'<i>Write the action…</i>',1,'style="width:30%"'],['cast','Cast',x=>(x.cast||[]).slice().sort(castCmp).map(c=>`<span class="sqchip">${castNo(c)}${CAST[c]?' '+esc(CAST[c].ch):''}</span>`).join('')],['dp','Day Players &amp; BG',x=>esc(dpTxt(x))],
-  ['blk','Blocking<div class="u">(min)</div>',x=>x.blk??'',0,'',1],['reh','Rehearsal<div class="u">(min)</div>',x=>x.reh??'',0,'',1],['tk','Takes',x=>x.tk??'',0,'',1],['reset','Reset',x=>esc(x.reset||'Normal')],['pk','Pickup-safe',x=>pkCell(x)],['sched','Scheduled',x=>seqDaySel(x)]].filter(c=>c[3]||(colOn('sl',c[0])&&(c[0]!=='bd'||sbOn)&&(c[0]!=='dp'||dpOn)));
- let h=`<div class="ph1"><h1>Shot List</h1></div><div class="sqbar"><button class="btn or" onclick="seqAdd()">+ Shot</button>${colBtn('sl')}</div>
- <table class="sqt"><thead><tr>${C.map(c=>`<th${c[5]?' class="r"':''} ${c[4]||''}>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
- for(const sc of scs){const s=S[sc]||{};const list=by[sc]||[];
-  h+=`<tr class="sqsc"><td colspan="${C.length}">Sc ${esc(sc)}${s.set?' · '+esc(s.set):''}${s.ie?' · '+esc(s.ie):''}${s.dn?' · '+esc(s.dn):''}${s.e8!=null?' · '+pages(s.e8)+' pg':''}<button class="sqadd" onclick="seqAdd('${esc(sc)}')">+ Shot</button></td></tr>`;
-  h+=list.map(x=>`<tr data-cm="shot:${x.id}" class="sqr${seqSel===x.id?' sel':''}" onclick="seqSel='${x.id}';render()">${C.map(c=>`<td${c[5]?' class="r"':''}>${c[2](x)}</td>`).join('')}</tr>`).join('')+(window.GroveSB?GroveSB.dropRow(sc,C.length):'')}
- return h+`</tbody></table>`}
+// the Shot List page: every field is typed in its own cell (grove-shotlist.js)
+function shotListHTML(){return GroveShots.html()}
 function seqNextShot(sc){const b=scBase(sc);const used=Object.values(SEQ.shots).filter(x=>scBase(x.sc)===b).map(x=>x.sh);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'X'}
 function seqAdd(sc){if(sc==null){const ks=Object.keys(S).sort(scCmp);modal(`<h2>New shot</h2><div class="f"><label>Scene</label><select id="nsS">${ks.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="closeModal();seqAdd(nsS.value)">Add</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);return}
- const id=seqId();SEQ.shots[id]=seqNew(id,sc);seqSel=id;render()}
+ const id=seqId();SEQ.shots[id]=seqNew(id,sc);seqSel=null;render();GroveShots.at(id,'type')}
 function seqNew(id,sc){return {id,sc:String(sc),sh:seqNextShot(sc),type:[],lens:'',rig:'',mv:[],light:'',act:'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''}}
 function seqSet(id,k,v){const sh=SEQ.shots[id];if(!sh)return;
  // shot names are free text but unique within a scene (Arsh, Dec 4)
@@ -2182,7 +2172,7 @@ function dayOrderHTML(){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
  const K=[['sc','Sc.'],['shot','Shot',1],['slug','Slugline','style="min-width:130px"'],['dn','D/N'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['gne','G&amp;E'],['act','Action on screen','style="width:16%"'],['cast','Cast'],['dp','Day Players &amp; BG']].filter(c=>c[2]===1||(colOn('so',c[0])&&(c[0]!=='dp'||dpOn)));
  const TK=[['b','Blocking'],['l','Lighting'],['r','Rig chg.'],['h','Rehearsal'],['k','Takes']].filter(c=>colOn('so','t'+c[0]));const st=colOn('so','start');
  h+=`<div class="soscroll"><table class="sqt so"><thead><tr><th></th><th>#</th>${K.map(c=>`<th ${typeof c[2]==='string'?c[2]:''}>${c[1]}</th>`).join('')}${st?'<th class="r">Est. start</th>':''}<th class="r">Duration<div class="u">(hh:mm)</div></th>${TK.map(c=>`<th class="r">${c[1]}<div class="u">(min)</div></th>`).join('')}<th></th></tr></thead><tbody>`;
- for(const o of C.rows){const i=o.i;const drag=`draggable="true" ondragstart="seqDrag=${i}" ondragover="event.preventDefault()" ondrop="seqDrop(${d},${i})"`;
+ for(const o of C.rows){const i=o.i;const drag=`data-oi="${i}"`;
   if(o.r.scn){if(o.stale)continue;const s=S[o.r.scn];const sty=`background:${stripColor(s)};color:#000`;h+=`<tr class="sqscn" ${drag}><td class="hdl">⋮⋮</td><td></td><td colspan="${K.length}" style="${sty}"><div class="sqscl"><b>Sc ${esc(o.r.scn)}</b><span>${esc([s.ie,s.set,s.dn].filter(Boolean).join(' · '))}</span><button type="button" class="btn sm" onclick="seqScShot(${d},${i})">+ Shot</button></div></td>${st?`<td class="r">${clock(o.start)}</td>`:''}<td class="r"><input class="tin tt" aria-label="Time for Sc ${esc(o.r.scn)}" value="${hm(o.tot)}" onchange="seqBanSet(${d},${i},'min',parseHM(this.value))"></td>${TK.length?`<td colspan="${TK.length}"></td>`:''}<td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
   if(o.r.t==='BAN'){h+=`<tr class="sqban${/CREW CALL|WRAP/i.test(o.r.label)?' prep':''}" ${drag}><td class="hdl">⋮⋮</td><td></td><td colspan="${K.length}"><textarea class="ci autoh sqbanl" rows="1" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onchange="seqBanSet(${d},${i},'label',this.value)">${esc(o.r.label)}</textarea></td>${st?`<td class="r">${clock(o.start)}</td>`:''}<td class="r"><input class="tin tt" value="${hm(o.tot)}" onchange="seqBanSet(${d},${i},'min',parseHM(this.value))"></td>${TK.length?`<td colspan="${TK.length}"></td>`:''}<td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
   if(o.missing){h+=`<tr ${drag}><td class="hdl">⋮⋮</td><td colspan="${K.length+TK.length+(st?2:1)+1}">Shot removed from the Shot List</td><td><b class="sqx" onclick="seqRm(${d},${i})">✕</b></td></tr>`;continue}
@@ -2201,7 +2191,6 @@ function seqScShot(d,i){const r=seqDayOf(d).rows[i];if(!r||!r.scn)return;const s
 function seqPut(d,id){const sd=seqDayOf(d);if(SEQ.shots[id])delete SEQ.shots[id].off;{const x=SEQ.shots[id],h=x?sd.rows.findIndex(r=>r.scn===String(x.sc)):-1;if(h>=0){sd.rows[h]={t:'SHOT',id,ov:{},tot:null};render();return}}let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'SHOT',id,ov:{},tot:null});render()}
 function seqBan(d){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'BAN',label:'BANNER',min:15});render()}
 function seqBanSet(d,i,k,v){const r=seqDayOf(d).rows[i];if(k==='min'){if(v==null||isNaN(v))return render();r.min=v;delete r.until}else{r.label=v;r.move=/MOVE/i.test(v)}render()}
-function seqDrop(d,i){const sd=seqDayOf(d);if(seqDrag==null||seqDrag===i)return;const [r]=sd.rows.splice(seqDrag,1);delete r.au;sd.rows.splice(i,0,r);seqDrag=null;render()}
 function seqOv(d,i,k,v){const r=seqDayOf(d).rows[i];r.ov=r.ov||{};const n=String(v).trim();if(n==='')delete r.ov[k];else if(!isNaN(+n))r.ov[k]=+n;render()}
 function seqSetCall(d,v){const sd=seqDayOf(d);const m=String(v).trim()?parseClk(v):null;sd.call=m;render()}
 function seqTot(d,i,cur){const r=seqDayOf(d).rows[i];modal(`<h2>Override the total?</h2><p>The total adds up blocking, lighting, rig change, rehearsal and takes. An override replaces it until you clear it.</p><div class="f"><label>Total (hh:mm)</label><input id="sqTo" value="${hm(cur)}"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="seqTotSet(${d},${i},parseHM(sqTo.value))">Override</button>${r.tot!=null?`<button class="btn" onclick="seqTotSet(${d},${i},null)">Go back to the calculated total</button>`:''}<button class="btn" onclick="closeModal()">Cancel</button></div>`)}
@@ -2503,6 +2492,8 @@ boot();
 <script src="grove-break.js"></script>
 <script src="grove-split.js"></script>
 <script src="grove-combo.js"></script>
+<script src="grove-shotlist.js"></script>
+<script src="grove-seqdrag.js"></script>
 <script src="grove-scn.js"></script>
 <script src="grove-links.js"></script>
 <script src="data/sample-orchard-hours.js"></script>

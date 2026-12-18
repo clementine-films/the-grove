@@ -84,18 +84,24 @@
   window.seqFlowSeen=function(){for(const d in SEQ.days){const L=BOARD[d],sd=SEQ.days[d];if(!L||!sd.so)continue;sd.so=order(L);const {m}=link(L.map(b=>b),sd.rows);for(const [b,r] of m)if(r.bt)r.bp=prev(L,b)}};
 
   // ---- by hand
-  const strip=id=>{for(const d in SEQ.days){const R=SEQ.days[d].rows,j=R.findIndex(r=>r.t==='SHOT'&&r.id===id);if(j>=0)return {d:+d,r:R.splice(j,1)[0]}}return null};
-  // a shot to a day (beside its scene's shots there, else before the wrap), or off its day
-  window.seqMove=function(id,d){const x=SEQ.shots[id];if(!x)return;const w=strip(id);if(!d){x.off=1;render();return}delete x.off;d=+d;const R=seqDayOf(d).rows,r=w?w.r:{t:'SHOT',id,ov:{},tot:null};delete r.au;
-    const h=R.findIndex(q=>q.scn===String(x.sc));if(h>=0)R[h]=r;else{const all=seqShots().map(q=>q.id),me=all.indexOf(id);let at=-1,first=-1;R.forEach((q,i)=>{if(scOf(q)===String(x.sc)&&q.t==='SHOT'){if(first<0)first=i;if(all.indexOf(q.id)<me)at=i+1}});
-      if(at<0)at=first;if(at<0){at=R.findIndex(q=>q.t==='BAN'&&!q.scn&&kind(q)==='WRAP');if(at<0)at=R.length}R.splice(at,0,r)}
-    render()};
-  window.seqDropDay=function(from,d){const i=seqDrag;seqDrag=null;if(i==null||+from===+d)return;const r=seqDayOf(from).rows[i];if(!r||r.t!=='SHOT')return;seqMove(r.id,d)};
+  // where shots moved to a day land: in place of their scene's row, beside its other shots there, else before the wrap
+  function landing(R,id){const sc=String(SEQ.shots[id].sc);const h=R.findIndex(q=>q.scn===sc);if(h>=0)return h;
+    const all=seqShots().map(q=>q.id),me=all.indexOf(id);let at=-1,first=-1;R.forEach((q,i)=>{if(q.t==='SHOT'&&scOf(q)===sc){if(first<0)first=i;if(all.indexOf(q.id)<me)at=i+1}});
+    if(at<0)at=first;if(at<0){at=R.findIndex(q=>q.t==='BAN'&&!q.scn&&kind(q)==='WRAP');if(at<0)at=R.length}return at}
+  // shots to a day as one block in the order given (at = the row they go before), or off their day when there is no d. Draws nothing.
+  window.seqPlace=function(ids,d,at){ids=ids.filter(id=>SEQ.shots[id]);const was={};let before=d&&at!==undefined?at:null;
+    for(const k in SEQ.days){const sd=SEQ.days[k];if(!(sd.rows||[]).some(r=>r.t==='SHOT'&&ids.includes(r.id)))continue;sd.rows=sd.rows.filter(r=>{if(r.t==='SHOT'&&ids.includes(r.id)){was[r.id]=was[r.id]||r;return false}return true})}
+    if(!d){for(const id of ids)SEQ.shots[id].off=1;return}if(!ids.length)return;const sd=seqDayOf(+d),R=sd.rows;
+    let i=at===undefined?landing(R,ids[0]):before?R.indexOf(before):R.length;if(i<0)i=R.length;
+    R.splice(i,0,...ids.map(id=>{const r=was[id]||{t:'SHOT',id,ov:{},tot:null};delete r.au;delete SEQ.shots[id].off;return r}));
+    const scs=new Set(ids.map(id=>String(SEQ.shots[id].sc)));sd.rows=R.filter(r=>!(r.scn&&scs.has(String(r.scn))))};
+  window.seqMove=function(id,d){if(!SEQ.shots[id])return;seqPlace([id],d);render()};
+  window.seqKind=kind;
   window.seqRm=function(d,i){const sd=seqDayOf(d),r=sd.rows[i];if(!r)return;sd.rows.splice(i,1);
     if(r.t==='SHOT'){if(SEQ.shots[r.id])SEQ.shots[r.id].off=1}else if(r.scn)(sd.nos=sd.nos||[]).push(String(r.scn));else if(r.bt)(sd.nob=sd.nob||[]).push({t:r.bt});render()};
   window.seqDaySel=function(x,cls){const ds=seqSched(x.id);if(ds.length>1)return ds.map(d=>'Day '+d).join(', ');
     return `<select class="sqday-s ${cls||''}" aria-label="Day for shot ${esc(x.sc)}${esc(x.sh)}" onclick="event.stopPropagation()" onchange="seqMove('${x.id}',this.value)"><option value="">No day</option>${Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(d=>`<option value="${d}" ${ds[0]===d?'selected':''}>Day ${d}</option>`).join('')}</select>`};
-  window.seqDayTabs=d=>`<div class="sqdays" role="group" aria-label="Day">${Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(k=>`<button type="button" class="sqday${k===d?' on':''}" aria-pressed="${k===d}" data-day="${k}" onclick="seqDay=${k};render()" ondragover="if(seqDrag!=null&&${k!==d}){event.preventDefault();this.classList.add('over')}" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();event.stopPropagation();seqDropDay(${d},${k})">Day ${k}</button>`).join('')}</div>`;
+  window.seqDayTabs=d=>`<div class="sqdays" role="group" aria-label="Day">${Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(k=>`<button type="button" class="sqday${k===d?' on':''}" aria-pressed="${k===d}" data-day="${k}" onclick="seqDay=${k};render()">Day ${k}</button>`).join('')}</div>`;
 
   // ---- Day Players and Background on a shot: x.dp = role names, with 'BG' for background
   const dpRoles=sc=>String(((S[sc]||{}).d||{})['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
@@ -105,10 +111,12 @@
   window.dpTog=(id,p,on)=>{const x=SEQ.shots[id];x.dp=(x.dp||[]).filter(q=>q!==p);if(on)x.dp.push(p);render()};
   window.dpSec=x=>{const R=dpRoles(x.sc),b=hasBG(x.sc);if(!R.length&&!b)return '';const n=bgN(x.sc);const c=(p,l)=>`<label class="chk"><input type="checkbox" ${(x.dp||[]).includes(p)?'checked':''} onchange="dpTog('${x.id}',${esc(JSON.stringify(p))},this.checked)"> ${esc(l)}</label>`;
     return `<div class="sec"><h3>Day Players &amp; Background</h3>${R.map(p=>c(p,p)).join('')}${b?c('BG','Background'+(n?' · '+n:'')):''}</div>`};
+  // what a scene offers: its Day Player roles, then Background
+  window.dpOpts=sc=>dpRoles(sc).map(p=>({v:p,l:p})).concat(hasBG(sc)?[{v:'BG',l:'BG'+(bgN(sc)?' '+bgN(sc):'')}]:[]);
   window.dpRen=(a,b)=>{for(const x of Object.values(SEQ.shots||{}))if(x.dp&&x.dp.includes(a))x.dp=x.dp.map(p=>p===a?b:p)};
 
   const st=document.createElement('style');st.textContent=`
-.sqdays{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 2px;padding:8px 0;position:sticky;top:0;z-index:6;background:#f4f1ea}.sqday{font:700 12.5px Lato,sans-serif;border:1.5px solid #111;background:#fff;color:#111;padding:5px 12px;cursor:pointer}.sqday.on{background:#111;color:#fff}.sqday.over{background:#f6e3d4;border-color:#bd5103;color:#111}
+.sqdays{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 2px;padding:8px 0;position:sticky;top:-18px;z-index:6;background:#f4f1ea}.sqday{font:700 12.5px Lato,sans-serif;border:1.5px solid #111;background:#fff;color:#111;padding:5px 12px;cursor:pointer}.sqday.on{background:#111;color:#fff}.sqday.over{background:#f6e3d4;border-color:#bd5103;color:#111}
 .sqday-s{font:inherit;color:#111;background:#fff;border:1px solid transparent;padding:1px 0;max-width:100%}.sqday-s:hover,.sqday-s:focus{border-color:#111}.sqday-s.box{border:1px solid #111;padding:5px 6px;width:100%}
 @media(max-width:700px){.sqdays{position:static}.sqday{padding:8px 13px}}`;document.head.appendChild(st);
 })();

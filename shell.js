@@ -553,7 +553,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     // the person's Script Desk scripts
     try{const col=CFAccount.collection('scriptdesk');const [a,b]=await Promise.all([col.where('kind','==','m').get(),col.where('kind','==','lm').get()]);const ls={};b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());
       np.scripts=a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]).sort((x,y)=>(y.updated||0)-(x.updated||0)).map(m=>({id:m.id,title:m.title||'Untitled',draft:(ls[m.id]||{}).draft||''}))}
-    catch(x){np.scripts=[]}if(np&&!$('gShell').hidden)drawNP()}
+    catch(x){if(np)np.scripts=[]}if(np&&!$('gShell').hidden)drawNP()}
   const US=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming','Puerto Rico'];
   function drawNP(){const el=$('gShell');const u=(CFAccount.user()||{});const ini=((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase();
     const pl=np.places.map((p,i)=>{const us=p.country.trim().toLowerCase()==='united states';

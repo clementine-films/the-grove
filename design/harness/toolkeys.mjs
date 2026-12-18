@@ -17,8 +17,8 @@ export default async function(page,ok,shot,errs){
   // Sequencer
   await ev(()=>GroveShell.tool('seq','Shot List'));await W(2500);
   const n0=await ev(()=>{const id=Object.keys(SEQ.shots)[0];seqSel=id;render();return {n:Object.keys(SEQ.shots).length,sc:SEQ.shots[id].sc}});await blur();
-  await key('n');const n1=await ev(()=>({n:Object.keys(SEQ.shots).length,sc:SEQ.shots[seqSel].sc}));ok('N adds a shot in the scene',n1.n===n0.n+1&&n1.sc==n0.sc);
-  await blur();await key('n');ok('N again adds another',await ev(()=>Object.keys(SEQ.shots).length)===n0.n+2);
+  await key('n');const n1=await ev(()=>({n:Object.keys(SEQ.shots).length,sc:SEQ.shots[document.activeElement.dataset.row].sc}));ok('N adds a shot in the scene',n1.n===n0.n+1&&n1.sc==n0.sc);
+  await blur();await page.keyboard.press('Escape');await page.keyboard.press('Escape');await W(200);await key('n');ok('N again adds another',await ev(()=>Object.keys(SEQ.shots).length)===n0.n+2);
   await ev(()=>go('Day Shooting Order'));await W(1500);
   const d0=await ev(()=>seqDay);await blur();await key('ArrowRight');const d1=await ev(()=>seqDay);ok('→ next day',d1!=d0);await key('ArrowLeft');ok('← back',await ev(()=>seqDay)==d0);
   const r0=await ev(()=>{for(const d of Object.keys(SEQ.days)){if(SEQ.days[d].rows.some(r=>r.t==='SHOT')){seqDay=+d;render();break}}const sd=seqDayOf(seqDay);const sh=sd.rows.find(r=>r.t==='SHOT');seqSel=sh.id;return sd.rows.length});await blur();

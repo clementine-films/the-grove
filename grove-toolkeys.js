@@ -54,7 +54,8 @@
   // ---------- K36 / K37 Sequencer: N adds a shot in the focused scene; ⇧A adds every shot of the focused scene to this day
   const seqScene=()=>{try{const a=document.activeElement;const tr=a&&a.closest&&a.closest('tr');
       if(tr&&tr.classList.contains('sqsc')){const m=tr.textContent.match(/^Sc\s+(\S+)/);if(m)return m[1]}
-      if(typeof seqSel!=='undefined'&&seqSel&&SEQ.shots[seqSel])return String(SEQ.shots[seqSel].sc)}catch(x){}return null};
+      if(typeof seqSel!=='undefined'&&seqSel&&SEQ.shots[seqSel])return String(SEQ.shots[seqSel].sc);
+      if(pg()==='Shot List'&&window.GroveShots)return GroveShots.scene()}catch(x){}return null};
   K.add('seq',[
     ['N','A new shot in the focused scene (Shot List)',(ev,t)=>{if(t||!letter(ev,'n')||pg()!=='Shot List')return false;const sc=seqScene();try{seqAdd(sc==null?undefined:sc)}catch(x){return false}return true}],
     ['⇧A','Every shot of the focused scene to this day (Day Shooting Order)',(ev,t)=>{if(t||!plain(ev)||!ev.shiftKey||ev.key.toLowerCase()!=='a'||pg()!=='Day Shooting Order')return false;

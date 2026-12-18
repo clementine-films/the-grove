@@ -17,7 +17,7 @@ export default async (page,ok,shot,errs)=>{
   await shot('30-split-sb');
   // a panel picks its shot on the other side; the shot picks its panels
   await click('.spl-p[data-pg="Storyboard"] .sb-card[data-pid="sbs6_1"] .sb-open');ok('panel 6-1 marks 6A',await ev(()=>!!document.querySelector('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp6A"].spl-hl')));
-  await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp6C"] td',1);ok('6C marks 6-2 and 6-4',await ev(()=>document.querySelectorAll('.spl-p[data-pg="Storyboard"] .sb-card.hl').length===2));
+  await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp6C"] td[data-col="sh"] .slg');ok('6C marks 6-2 and 6-4',await ev(()=>document.querySelectorAll('.spl-p[data-pg="Storyboard"] .sb-card.hl').length===2));
   ok('working side is the Sequencer',await ev(()=>GroveBoard.tool()==='seq'&&page==='Shot List'));
   await click('.spl-p[data-pg="Storyboard"] .sb-wrap',0,{position:{x:5,y:5}}).catch(()=>{});await page.mouse.click(10,10);
   await page.locator('.spl-p[data-pg="Storyboard"]').click({position:{x:30,y:600}}).catch(()=>{});await w(500);
@@ -48,7 +48,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>GroveShell.tool('seq','Shot List'));await w(1500);
   await click('.ph1 .spl-b');ok('Shot List pairs',await ev(()=>{const t=document.querySelector('.spl-m').textContent;return ['Storyboard','Script','Lighting Plan','Shooting Order','Schedule'].every(x=>[...document.querySelectorAll('.spl-m button')].some(b=>b.textContent===x))}));
   await click('.spl-m button:text-is("Script")');await w(800);ok('script side',await ev(()=>!!document.querySelector('.spl-p[data-pg="Script"] .lnd')));
-  await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp14A"] td',1);await w(600);
+  await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp14A"] td[data-col="sh"] .slg');await w(600);
   ok('script follows the shot (Sc 14)',await ev(()=>document.querySelector('.spl-p[data-pg="Script"] .spl-sbar select').value==='14'));
   const L0=await ev(()=>(SEQ.shots.smp14A.ln||[]).length);
   await click('.spl-p[data-pg="Script"] .lnt[data-ln="3"]');await w(400);await click('.spl-p[data-pg="Script"] button:text-is("Link selected lines")');await w(600);

@@ -91,7 +91,7 @@
     daySync();
     main.innerHTML=`<div class="spl${phone()?' ph':''}" style="--w:${w}">${phone()?`<div class="spl-t" role="tablist"><button type="button" role="tab" aria-selected="${m==='a'}" class="${m==='a'?'on':''}" onclick="splPhone('a')">${PAGES[SP.a]}</button><button type="button" role="tab" aria-selected="${m==='b'}" class="${m==='b'?'on':''}" onclick="splPhone('b')">${PAGES[SP.b]}</button></div>`:''}
       <section class="spl-p${phone()&&m!=='a'?' off':''}" data-side="a" data-pg="${SP.a}">${paneHTML('a')}</section><div class="spl-d" role="separator" aria-orientation="vertical" aria-label="Drag to resize" tabindex="0"></div><section class="spl-p${phone()&&m!=='b'?' off':''}" data-side="b" data-pg="${SP.b}">${paneHTML('b')}</section></div>`;
-    main.querySelectorAll('.spl-p[data-pg="Shot List"] tr[data-cm^="shot:"]').forEach(tr=>tr.setAttribute('draggable','true'));fit();marks()}
+    fit();marks()}
   // ---- one day across both sides: whichever side's day changed last leads (Schedule: a picked day header or a
   // Calendar shoot date; Shooting Order: its day; Call Sheets: its day). On the Schedule the day is marked, not opened.
   let last=null,spDay=null,toDay=false;
@@ -183,25 +183,11 @@
   document.addEventListener('keydown',ev=>{if(!SP||!ev.target.classList||!ev.target.classList.contains('spl-d'))return;if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;ev.preventDefault();
     SP.w=Math.min(.8,Math.max(.2,(+SP.w||.5)+(ev.key==='ArrowLeft'?-.05:.05)));save();const el=main.querySelector('.spl');if(el)el.style.setProperty('--w',SP.w)});
 
-  // ---- drags between the sides (shots → a Light ID, shots → a day)
-  let dragShot=null;
+  // drags between the sides (shots onto a Light ID, shots onto a day) are in grove-seqdrag.js
   const shotOfRow=tr=>{if(!tr)return null;if(tr.dataset&&tr.dataset.cm&&tr.dataset.cm.startsWith('shot:'))return tr.dataset.cm.slice(5);const b=tr.querySelector&&tr.querySelector('b[onclick*="seqSel="]');const m=b&&/seqSel='([^']+)'/.exec(b.getAttribute('onclick'));return m?m[1]:null};
-  document.addEventListener('dragstart',ev=>{if(!active())return;const tr=ev.target.closest&&ev.target.closest('.spl-p tr');const id=shotOfRow(tr);if(!id)return;dragShot={id,from:tr.closest('.spl-p').dataset.pg};
-    if(dragShot.from==='Shot List')seqDrag=null;try{ev.dataTransfer.setData('text/x-grove-shot',id);ev.dataTransfer.effectAllowed='move'}catch(e){}});
-  function target(ev){const pane=ev.target.closest&&ev.target.closest('.spl-p');if(!pane||!dragShot)return null;const pg=pane.dataset.pg;
-    if(pg==='Lighting Plan'){const tb=ev.target.closest('tbody');const lid=tb&&tb.querySelector('[data-cm^="light:"]');return lid?{pg,L:lid.dataset.cm.slice(6),el:tb}:null}
-    if(pg==='Day Shooting Order'&&dragShot.from!=='Day Shooting Order'){const tb=pane.querySelector('table.so tbody');if(!tb)return null;const rows=[...tb.children];const tr=ev.target.closest('table.so tbody>tr');return {pg,i:tr?rows.indexOf(tr):-1,el:tr||tb}}
-    return null}
-  let lastEl=null;const unmark=()=>{if(lastEl)lastEl.classList.remove('spl-drop');lastEl=null};
-  document.addEventListener('dragover',ev=>{const t=target(ev);unmark();if(!t)return;ev.preventDefault();t.el.classList.add('spl-drop');lastEl=t.el});
-  document.addEventListener('dragend',()=>{unmark();dragShot=null});
-  document.addEventListener('drop',ev=>{const t=target(ev);unmark();if(!t){dragShot=null;return}ev.preventDefault();ev.stopPropagation();const x=SEQ.shots[dragShot.id];dragShot=null;if(!x)return;
-    if(t.L){if(x.light===t.L)return;x.light=t.L;if(SEQ.noL)delete SEQ.noL[x.sc];seqSel=x.id;render();if(typeof toast==='function')toast(`${shotNm(x)} is on Light ID ${t.L}`);return}
-    if(t.pg==='Day Shooting Order'){const d=seqDay;const sd=seqDayOf(d);
-      // a shot already on another day moves here (the Sequencer leads once days are sequenced)
-      for(const k in SEQ.days){const r=SEQ.days[k]&&SEQ.days[k].rows;if(!r)continue;const j=r.findIndex(o=>o.t==='SHOT'&&o.id===x.id);if(j>=0){if(+k===+d)return;r.splice(j,1)}}
-      delete x.off;const C=seqCalc(d);const ri=t.i>=0&&C.rows[t.i]?C.rows[t.i].i:null;
-      if(ri==null){seqPut(d,x.id);return}sd.rows.splice(ri,0,{t:'SHOT',id:x.id,ov:{},tot:null});seqSel=x.id;render()}},true);
+  // the other side alone, redrawn after a cell was typed on the Shot List (the side being typed in stays as it is)
+  function others(pg){if(!active())return;const el=main.querySelector('.spl');if(!el)return;for(const side of ['a','b']){if(SP[side]===pg)continue;const p=el.querySelector(`.spl-p[data-side="${side}"]`);if(!p)continue;const y=p.scrollTop,x=p.scrollLeft,bx=[...p.querySelectorAll('.soscroll,.lptab')].map(q=>q.scrollLeft);
+      p.innerHTML=paneHTML(side);p.scrollTop=y;p.scrollLeft=x;[...p.querySelectorAll('.soscroll,.lptab')].forEach((q,i)=>{if(bx[i])q.scrollLeft=bx[i]});if(window.GroveImg)GroveImg.fill(p);if(window.GroveSB)GroveSB.fill(p);p.querySelectorAll('textarea.autoh').forEach(autoH)}marks()}
 
   // dragging a strip near the top or bottom of the Schedule side scrolls that side (the Board scrolls the page otherwise)
   let asT=null,asV=0,asP=null;
@@ -244,5 +230,5 @@ body.spl-drag,body.spl-drag *{cursor:col-resize!important;user-select:none!impor
 .spl.ph .spl-p{padding:10px}.spl.ph .spl-tabs,.spl.ph .spl-pb button[title="Swap sides"]{display:none}
 @media print{.spl-w,.spl-pb,.spl-d,.spl-t{display:none!important}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  window.GroveSplit={menuOff(){if(menu){menu=false}},state:()=>SP,open:openSplit,close:()=>{SP=null;save();render()},head,active,withSB:()=>active()&&(SP.a==='Storyboard'||SP.b==='Storyboard')};
+  window.GroveSplit={menuOff(){if(menu){menu=false}},state:()=>SP,open:openSplit,close:()=>{SP=null;save();render()},head,active,others,withSB:()=>active()&&(SP.a==='Storyboard'||SP.b==='Storyboard')};
 })();

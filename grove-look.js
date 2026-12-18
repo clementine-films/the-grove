@@ -21,6 +21,8 @@
     .wrap .panel.open{width:390px!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
     .wrap .panel .pp{width:390px!important;max-width:390px;box-sizing:border-box}
     .wrap .panel .pp table{max-width:100%}
+    /* a closed panel is nothing at all: its edge showed as a line down the page with Comments open */
+    .wrap .panel:not(.open){border:0}
   }
   @media(hover:none){.mu-x,.tn,.lp-x,.cr-plus,.dp-h,.dp-rs,[class*="-x"]{opacity:1!important;visibility:visible!important}}
   `;

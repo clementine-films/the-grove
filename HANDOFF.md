@@ -9,14 +9,27 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
-## Dec 18 (06:46) — AGREED, NOT BUILT: do these next, before fix-1 goes on at 1.2
-1. **Type straight into the Shot List table.** Agreed ("yes i told i wanted to type straight into the shot list table"). Behavior: design/shot-order/index.html, FIRST tab only
-   (test: design/harness/mock-shot-order.mjs). Every cell typed in place, Tab across, Return down, suggestions from the same lists as grove-combo.js with Create for new ones,
-   a blank row at the end of each scene that makes the next shot. Save each cell in place, never redraw the table while typing: the mock lost letters until it did that.
-2. **Select several shots and move them together** on the Day Shooting Order. Nothing exists there yet. The Schedule has it for scenes: `MSEL`, `msBar`, `moveMany` (index.html ~1756).
-3. **Dragging on the Day Shooting Order:** she can't see where a shot will land and it is "clunky and takes a long time". It uses the browser's own drag
-   (`draggable`, `seqDrag`, `seqDrop`, `seqDropDay`, day buttons in grove-flow.js `seqDayTabs`, grove-split.js ~190) with no landing line. The Schedule's has the orange line, a label that follows the mouse
-   and edge scrolling (`startDrag` / `moveDrag` / `endDrag`, `.dropline`, index.html ~1237). A redraw takes about 10-16 ms on the sample, so the redraw doesn't look like the slow part there.
+## Dec 18 (06:48–) — typing in the Shot List; picking and dragging on the Day Shooting Order. BUILT AND LIVE (board-v1797606000). NEXT: fix-1 at 1.2.
+Arsh Dhillon's three asks from 06:46, all built.
+- **grove-shotlist.js (new): the Shot List table.** index.html `shotListHTML` now only calls `GroveShots.html()`. Every field is typed in its own cell: shot, type, lens, rig, movement, action,
+  cast (Cast IDs), day players & BG, day, blocking, rehearsal, takes and reset. Tab / ⇧Tab across, Return / ⇧Return down and up, ↑ ↓ ← → between cells, Esc puts a cell back, ⌘Z takes back the last cell,
+  ⌘Return goes to the scene's blank row, ⌘I or a click on the shot's letter opens the panel, cells paste from a spreadsheet. Lists come from `GroveCombo.F` (Create on type, lens, rig, movement only).
+  - **Never redraw it while the cursor is in it.** `render()` becomes `soft()` then: the data side runs (seqFlow, GroveSeqSync.sync), the other cells are updated one by one (`patch`), and in a split the other side
+    is redrawn (`GroveSplit.others`). The whole page is drawn 0.3 s after the cursor leaves. A cell is dirty when value !== defaultValue. One cell = one Undo step (`GroveShots.saved`).
+  - Rows off the screen are plain text until they are scrolled to or the cursor heads there (`wake`). In a test, call `GroveShots.wake()` before using a cell's id (`slc-<shot id>-<column>`).
+  - Cells are `<span>`, not `<div>`: a print rule (`:has(.prseal)>div`) makes the browser re-check every div at each change, which made long lists slow to type in.
+  - The Day column moved next to Day Players; Columns also lists Pickup-Safe. Day Players & BG shows when any scene has some. + Shot and N put the cursor in the new shot, without opening the panel.
+- **grove-seqdrag.js (new): picking and dragging on the order.** Click, ⇧click, ⌘click (tap on a phone); a bar with a day menu; Escape clears. Scene rows can be picked with shots; banners drag on their own.
+  Pointer drags for mouse and touch: orange line, label, day button lit, edge scrolling, Escape cancels, nothing redrawn until the drop. Nothing lands above crew call or below the wrap.
+  In a split, the ⋮⋮ by a shot's letter on the Shot List drags onto the order, a day button or a Light ID. The browser's own drag is gone (`seqDrag`, `seqDrop`, `seqDropDay`).
+- **My calls (she hasn't seen them):** a scene row dropped on another day moves the scene on the Schedule (`GroveSeqSync.moveScene`). A Schedule banner moved to another day leaves its day for good, and is the
+  Schedule's again if it is dragged back (`row.was`). The bar moves as soon as a day is chosen, with no Move button. Several shots dropped on a day go in together, beside their scene, else before the wrap.
+- **Still true:** a day the Day Tracker has started takes no new shots by itself (the sample's Day 4 is today, so new Sc 6 and 14 shots stay without a day there).
+- **Also fixed:** comment marks were cut off on the order; rows showed above the day buttons when scrolled; a line down the page with Comments open; an error when Create was clicked before the new-production page had loaded.
+- **Tests** (real typing, real mouse, real touch on the phone): type18.mjs 61 at 1440x900, 1280x800 and 390x844, 58 blank; drag18.mjs 97 at both laptop sizes, 76 phone, 97 / 76 blank; misc18.mjs 16 (board drop, comments,
+  Columns, Revisions, view only). Regression: flow18 48 / 44 phone / 35 blank, q18 67, q18b 17, fix18 10, links 43, links2 11, openundo 23, sch 49, grid 50, needs 53, rev 136. live: sample 162, its blank part not finished.
+  The same as the version before: spi stops at 32, sb4 at a storyboard drag, toolkeys 28/1, and dpr crashes partway. sb2 / sb3 were not completed. `PORT=` on jb.mjs runs another copy of the site for comparing.
+- 428 shots on a slow test machine: about 40 ms a letter, 0.1 ms a drag move, 5 ms to drop. The Sequencer still has no phone layout (4.6), so on a phone the list is read sideways.
 
 ## Dec 18 (05:39–) — the Schedule fills the Day Shooting Order; battery fixtures. BUILT AND LIVE (board-v1797600000).
 Her words: "If i've done the schedule, why can't it assign shots to specific days and then the day shooting order fills in the shots according to the day

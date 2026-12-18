@@ -6,7 +6,7 @@ const ctx=await browser.newContext({viewport:{width:W,height:Hh},deviceScaleFact
 await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
 await ctx.route(/tile\.openstreetmap|arcgisonline|nominatim|open-meteo|google\.com/,r=>r.fulfill({status:200,contentType:'text/plain',body:''}));
 const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(String(e.stack||e)));page.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load resource/.test(m.text()))errs.push(m.text())});
-await page.goto('http://127.0.0.1:8000/');await page.waitForFunction(()=>window.CFAccount);
+await page.goto('http://127.0.0.1:'+(process.env.PORT||8000)+'/');await page.waitForFunction(()=>window.CFAccount);
 await page.evaluate(async e=>{await CFAccount.create(e,'testtest1','Arsh')},`arsh${Date.now()}@example.com`);await page.reload();
 await page.waitForFunction(()=>window.GroveHome&&window.GroveShell,null,{timeout:30000});await page.waitForTimeout(2500);
 if(!process.env.BLANK){await page.evaluate(()=>GroveHome.sample());await page.waitForFunction(()=>GroveShell.handle()&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await page.waitForTimeout(4000);await page.addScriptTag({path:'jbfix.js'})}

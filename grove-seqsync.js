@@ -217,5 +217,11 @@
     if(q==='acc')accept(sc);else if(q==='den')deny(sc);else if(q==='ign')ignore(sc);else if(q==='rev')review(sc);else if(q==='undo')undo(b.dataset.id)});
 
   {const _r=render;render=function(){_r();try{after()}catch(x){console.error(x)}}}
-  window.GroveSeqSync={incoming,accept,deny,ignore,review,undo,impact};
+  // a scene with no shots yet, dragged to another day in the Shooting Order: the scene moves on the Schedule
+  const canMoveScene=sc=>canSeq()&&canSched()&&!!S[sc]&&!isSplit(sc)&&bday(sc)!=='bone';
+  function moveScene(sc,d){sc=String(sc);d=String(d);if(!canMoveScene(sc)||bday(sc)===d)return false;st();const snap={B:clone(BOARD),O:clone(BONE),base:SEQ.base[sc]};const from=bday(sc);putStrip(sc,d);
+    const sd=SEQ.days[d];if(sd&&sd.nos)sd.nos=sd.nos.filter(x=>String(x)!==sc);log(`Sc ${sc} moved from ${dayName(from)} to Day ${d}`,snap,{sc});return true}
+  // the Schedule brought in step without drawing the page (typing in the Shot List)
+  function sync(){if(!canSeq()||SCN)return;incoming(true);if(send())seqFlowSeen()}
+  window.GroveSeqSync={incoming,accept,deny,ignore,review,undo,impact,moveScene,canMoveScene,sync};
 })();

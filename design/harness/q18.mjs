@@ -82,7 +82,7 @@ export default async function(page,ok,shot,errs){
   await tool('people','Casting');await wait(600);await ev(()=>{const b=[...document.querySelectorAll('button,a')].find(b=>/^Breakdown$/.test(b.textContent.trim()));if(b)b.click()});await wait(900);ok('the casting breakdown says Supporting',await ev(()=>/· Supporting/.test((document.querySelector('.cs-txt')||{}).textContent||'')));await shot('bd');
 
   // ---------- 4. fields
-  await tool('seq','Shot List');const first=await ev(()=>seqShots()[0].id);await page.locator(`tr.sqr[data-cm="shot:${first}"]`).click();await wait(700);await fields(first);
+  await tool('seq','Shot List');const first=await ev(()=>seqShots()[0].id);await page.locator(`tr.sqr[data-cm="shot:${first}"] td[data-col="sh"]`).click();await wait(700);await fields(first);
   await tool('seq','Timing');ok('what was created is on Timing',await ev(()=>SEQ.types['Walk & Talk']!=null&&SEQ.rigs['Bean Bag']!=null&&SEQ.mv['Snorkel']!=null));await shot('tim');
   const snap=await ev(id=>JSON.stringify(SEQ.shots[id]),first);await refresh();ok('refresh keeps the shot',await ev(([id,s])=>JSON.stringify(SEQ.shots[id])===s,[first,snap])||(console.log(snap,await ev(id=>JSON.stringify(SEQ.shots[id]),first)),false));
 

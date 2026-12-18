@@ -60,9 +60,9 @@ export default async (page,ok,shot,errs)=>{
   // ---- Schedule | Shot List
   await click(`${S} tr.strip[data-sc="6"] td.scn`);ok('strip 6 marks 6A',await ev(()=>!!document.querySelector('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp6A"].spl-hl')));
   await click(`${S} tr.strip[data-sc="6"] td.scn`);ok('and on second click',await ev(()=>!!document.querySelector('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp6A"].spl-hl')));
-  await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp14A"] td',1);
+  await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp14A"] td[data-col="sh"] .slg');
   ok('shot 14A marks strip 14, not 6',await ev(s=>!!document.querySelector(s+' tr.strip[data-sc="14"].spl-hls')&&!document.querySelector('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp6A"].spl-hl'),S));
-  await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp14A"] td',1);ok('second click keeps it',await ev(s=>!!document.querySelector(s+' tr.strip[data-sc="14"].spl-hls'),S));
+  await click('.spl-p[data-pg="Shot List"] tr[data-cm="shot:smp14A"] td[data-col="sh"] .slg');ok('second click keeps it',await ev(s=>!!document.querySelector(s+' tr.strip[data-sc="14"].spl-hls'),S));
   await click(`${S} .schtabs > button:text-is("Calendar")`);ok('shot marks its days on the Calendar',await ev(s=>document.querySelectorAll(s+' .cald.spl-hlc').length>0,S));
   await shot('42-sch-shotlist');
   await click(`${S} .schtabs > button:text-is("Board")`);

@@ -88,5 +88,5 @@
     if(k==='Escape'){if((op&&op.i===i)||typed.has(i)){eat();const x=sh(i.dataset.id);typed.delete(i);i.__dirty=false;i.value=f.multi||!x?'':cur(x,i.dataset.cb);close()}return}
     if(k==='Backspace'&&f.multi&&!i.value){const x=sh(i.dataset.id);if(x&&(x[i.dataset.cb]||[]).length){eat();x[i.dataset.cb].pop();close();render()}return}
     if(k==='Tab')return;ev.stopImmediatePropagation()},true);
-  window.GroveCombo={html,close};
+  window.GroveCombo={html,close,F};
 })();
