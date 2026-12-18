@@ -21,7 +21,8 @@
     const ls=Object.keys(SEQ.key);const idx=x=>x?seqShots().indexOf(x):1e9;
     return ls.sort((a,b)=>idx(first[a])-idx(first[b])||a.localeCompare(b,undefined,{numeric:true}))}
   function nextLetter(){const used=Object.keys(SEQ.key);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'Z'+Date.now()}
-  const W=(n)=>+((lib().fix||{})[n])||0;
+  // watts are optional: what was typed, or the number in the name ("LED COB 600 W"); 0 = not known, and the Power panel says so
+  const W=(n)=>+((lib().fix||{})[n])||+((String(n).match(/(\d[\d,.]*)\s*W\b/i)||[])[1]||'').replace(/,/g,'')||0;
   const fmtW=w=>w.toLocaleString('en-US')+' W';
   const lidTag=(L,sm)=>`<span class="lid${SEQ.key[L]&&SEQ.key[L].nat?' nat':''}${sm?' sm':''}">${esc(L)}</span>`;
   window.lidTag=lidTag;
@@ -29,7 +30,7 @@
   // ---- power: each Light ID is lit on its own, so % is per Light ID against 80% of the circuit
   function power(){const out=[];for(const id in SEQ.pwr||{}){const p=SEQ.pwr[id];const lim=(+p.a||0)*0.8*(+p.v||120);const lines=[];
       for(const L of order()){const k=SEQ.key[L];if(k.nat)continue;const fx=[];let w=0;
-        for(const r of k.rows||[])if(r.pwr===id)for(const f of r.fix||[]){const q=+f.q||1;w+=W(f.n)*q;fx.push(`${f.n} ×${q}`)}
+        for(const r of k.rows||[])if(r.pwr===id)for(const f of r.fix||[]){const q=+f.q||1;w+=W(f.n)*q;fx.push(`${f.n} ×${q}${W(f.n)?'':' (no watts)'}`)}
         if(fx.length)lines.push({L,w,pct:lim?Math.round(w/lim*100):0,fx})}
       out.push({id,p,lim,lines})}return out}
   const overCount=()=>power().reduce((a,s)=>a+s.lines.filter(l=>l.pct>100).length,0);
@@ -39,8 +40,8 @@
     return have.map((v,j)=>`<span class="chip">${esc(v)}<b class="cx" onclick="lpChipDel('${L}',${i},'${k}',${j})">✕</b></span>`).join('')+
       `<select class="lpadd" onchange="lpChipAdd('${L}',${i},'${k}',this.value)"><option value="">+</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}<option value="__new">New…</option></select>`}
   function fixCell(L,i){const r=SEQ.key[L].rows[i];const F=lib().fix||{};
-    return (r.fix||[]).map((f,j)=>`<span class="chip">${esc(f.n)} <i>×</i><input class="lpq" type="number" min="1" value="${+f.q||1}" aria-label="Quantity" onchange="lpFixQ('${L}',${i},${j},this.value)"><b class="cx" onclick="lpFixDel('${L}',${i},${j})">✕</b></span>`).join('')+
-      `<select class="lpadd" onchange="lpFixAdd('${L}',${i},this.value)"><option value="">+</option>${Object.keys(F).map(n=>`<option value="${esc(n)}">${esc(n)} · ${fmtW(+F[n]||0)}</option>`).join('')}<option value="__new">New fixture…</option></select>`}
+    return (r.fix||[]).map((f,j)=>`<span class="chip"><button type="button" class="lpfe" aria-label="Edit ${esc(f.n)}" onclick="lpFixEdit('${L}',${i},${j})">${esc(f.n)}</button> <i>×</i><input class="lpq" type="number" min="1" value="${+f.q||1}" aria-label="Quantity" onchange="lpFixQ('${L}',${i},${j},this.value)"><b class="cx" onclick="lpFixDel('${L}',${i},${j})">✕</b></span>`).join('')+
+      `<select class="lpadd" onchange="lpFixAdd('${L}',${i},this.value)"><option value="">+</option>${Object.keys(F).map(n=>`<option value="${esc(n)}">${esc(n)}${W(n)?' · '+fmtW(W(n)):''}</option>`).join('')}<option value="__new">New fixture…</option></select>`}
   // where a Light ID shoots: the locations and sets of its shots
   function lidPlace(L){const locs=new Set(),sets=new Set();for(const x of shotsOf(L)){const s=S[x.sc];if(!s)continue;if(s.loc)locs.add(s.loc);if(s.set)sets.add(s.set)}return {locs,sets}}
   const pwrFits=(p,pl)=>!p.loc||!pl.locs.size||(pl.locs.has(p.loc)&&(!p.set||!pl.sets.size||pl.sets.has(p.set)));
@@ -79,7 +80,7 @@
       <select aria-label="Amps" onchange="SEQ.pwr['${s.id}'].a=+this.value;render()">${[15,20,30,60,100].concat([+s.p.a]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(a=>`<option value="${a}" ${+s.p.a===a?'selected':''}>${a} A</option>`).join('')}</select></div>
       <div class="sub"><input class="v" type="number" min="1" value="${+s.p.v||120}" aria-label="Volts" onchange="SEQ.pwr['${s.id}'].v=+this.value||120;render()"> V · limit ${Math.round((+s.p.a||0)*0.8*10)/10} A (80%)${s.lines.length?'':` · <button type="button" class="add" onclick="lpPwrDel('${s.id}')">Remove</button>`}</div>
       ${s.lines.map(l=>`<div class="lpln" title="${fmtW(l.w)} · ${(l.w/(+s.p.v||120)).toFixed(1)} A">${lidTag(l.L,1)}<span class="mt"><span style="width:${Math.min(100,l.pct)}%;background-size:${l.pct?Math.max(100,10000/Math.min(100,l.pct)):100}% 100%"></span></span><b class="pc${l.pct>100?' over':''}">${l.pct}%</b>
-        <span></span><span class="fx">${esc(l.fx.join(', '))} · ${fmtW(l.w)}</span></div>`).join('')||'<div class="sub">Nothing connected yet.</div>'}
+        <span></span><span class="fx">${esc(l.fx.join(', '))}${l.w?' · '+fmtW(l.w):''}</span></div>`).join('')||'<div class="sub">Nothing connected yet.</div>'}
       <div class="lppwp"><select aria-label="Kind" onchange="SEQ.pwr['${s.id}'].kind=this.value;render()"><option value="house" ${s.p.kind!=='ext'?'selected':''}>House circuit</option><option value="ext" ${s.p.kind==='ext'?'selected':''}>External</option></select>
         <select aria-label="Location" onchange="SEQ.pwr['${s.id}'].loc=this.value;SEQ.pwr['${s.id}'].set='';render()"><option value="">Any location</option>${locs.map(n=>`<option value="${esc(n)}" ${s.p.loc===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
         ${s.p.loc?`<select aria-label="Set" onchange="SEQ.pwr['${s.id}'].set=this.value;render()"><option value="">All sets</option>${setsAt(s.p.loc).concat(s.p.set&&!setsAt(s.p.loc).includes(s.p.set)?[s.p.set]:[]).map(n=>`<option value="${esc(n)}" ${s.p.set===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}</div></div>`).join('')}
@@ -111,6 +112,12 @@
   const _rr=render;render=function(){_rr();if(typeof PROD==='undefined'||!PROD||page!=='Lighting Plan')return;
     if(lpSel&&!SEQ.key[lpSel])lpSel=null;const pp=document.getElementById('pp');
     if(lpSel){panel.classList.add('open');pp.innerHTML=`<div class="pclose" onclick="lpSel=null;render()">✕</div>`+idPanel(lpSel);if(window.GroveImg)GroveImg.fill(pp)}};
+  function fixForm(t,ok,go,n,w){const g=go.replace(/"/g,'&quot;');modal(`<h2>${t}</h2><form onsubmit="event.preventDefault();${g}"><div class="f"><label>Name</label><input id="lfN" value="${esc(n)}" autocomplete="off"></div><div class="f"><label>Watts (optional)</label><input id="lfW" type="number" min="0" step="any" value="${esc(w)}"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn or">${ok}</button><button type="button" class="btn" onclick="closeModal();render()">Cancel</button></div></form>`);setTimeout(()=>{const e=document.getElementById('lfN');if(e){e.focus();e.select()}},0)}
+  // renamed on every Light ID, in the list, and on the Equipment line that came from it (a line renamed by hand there keeps its name)
+  function fixRename(a,b){if(a===b)return;for(const k of Object.values(SEQ.key))for(const r of k.rows||[]){const o=(r.fix||[]).find(x=>x.n===a);if(!o)continue;const t=r.fix.find(x=>x.n===b);if(t){t.q=(+t.q||1)+(+o.q||1);r.fix.splice(r.fix.indexOf(o),1)}else o.n=b}
+    delete lib().fix[a];const G=SEQ.gear||{},I=G.items||{},ka='fix:'+a,kb='fix:'+b;const clash=Object.values(I).some(x=>x.key===kb);for(const x of Object.values(I))if(x.key===ka&&!clash){x.key=kb;if(x.name===a)x.name=b}
+    if(G.rej&&G.rej[ka]){G.rej[kb]=G.rej[ka];delete G.rej[ka]}}
   // ---- actions
   Object.assign(window,{
     lpOpen(L){lpSel=L;render()},
@@ -128,10 +135,11 @@
     lpFixAdd(L,i,v){if(!v)return;if(v==='__new'){lpFixNew(L,i);return}const r=SEQ.key[L].rows[i];r.fix=r.fix||[];const f=r.fix.find(x=>x.n===v);if(f)f.q=(+f.q||1)+1;else r.fix.push({n:v,q:1});render()},
     lpFixQ(L,i,j,v){const n=Math.max(1,Math.round(+v||1));SEQ.key[L].rows[i].fix[j].q=n;render()},
     lpFixDel(L,i,j){SEQ.key[L].rows[i].fix.splice(j,1);render()},
-    lpFixNew(L,i){modal(`<h2>New fixture</h2><div class="f"><label>Name</label><input id="lfN" placeholder="e.g. LED COB 600 W"></div><div class="f"><label>Watts (what it draws)</label><input id="lfW" type="number" min="0"></div>
-      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="lpFixSave('${L}',${i})">Add</button><button class="btn" onclick="closeModal();render()">Cancel</button></div>`);setTimeout(()=>{const e=document.getElementById('lfN');if(e)e.focus()},0)},
-    lpFixSave(L,i){const n=(document.getElementById('lfN').value||'').trim(),w=+document.getElementById('lfW').value;if(!n){toast('Name the fixture');return}if(!(w>0)){toast('Enter the watts it draws');return}
-      lib().fix[n]=w;closeModal();const r=SEQ.key[L].rows[i];r.fix=r.fix||[];if(!r.fix.some(x=>x.n===n))r.fix.push({n,q:1});render()},
+    lpFixNew(L,i){fixForm('New Fixture','Add',`lpFixSave('${L}',${i})`,'','')},
+    // a fixture already on the plan: its name and watts, changed everywhere it's used
+    lpFixEdit(L,i,j){const f=((SEQ.key[L].rows[i]||{}).fix||[])[j];if(!f)return;fixForm('Edit Fixture','Save',`lpFixSave('${L}',${i},${j})`,f.n,(lib().fix||{})[f.n]||'')},
+    lpFixSave(L,i,j){const n=(document.getElementById('lfN').value||'').trim(),w=Math.max(0,+document.getElementById('lfW').value||0);if(!n){toast('Name the fixture');return}
+      const r=SEQ.key[L].rows[i];r.fix=r.fix||[];closeModal();if(j!=null&&r.fix[j])fixRename(r.fix[j].n,n);const F=lib().fix;if(j!=null||w||F[n]==null)F[n]=w;if(j==null&&!r.fix.some(x=>x.n===n))r.fix.push({n,q:1});render()},
     lpPwr(L,i,v){if(v==='__new'){lpPwrNew(L,i);return}SEQ.key[L].rows[i].pwr=v;render()},
     lpPwrNew(L,i){modal(`<h2>New power source</h2><div class="f"><label>Name</label><input id="lpN" placeholder="e.g. Kitchen circuit 1"></div>
       <div class="g2"><div class="f"><label>Rating</label><select id="lpA"><option value="15">15 A</option><option value="20" selected>20 A</option><option value="30">30 A</option><option value="60">60 A</option><option value="100">100 A</option></select></div><div class="f"><label>Volts</label><input id="lpV" type="number" value="120"></div>
@@ -197,6 +205,7 @@
   .lid{display:inline-block;min-width:26px;text-align:center;font:900 14px Lato,sans-serif;color:#111;border:1.5px solid #111;padding:1px 5px;background:#fff;cursor:pointer;user-select:none}
   .lid.nat{background:#ffe38a}.lid.sm{font-size:11px;min-width:18px;padding:0 3px;cursor:default;margin-left:auto}
   .lp .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #111;background:#fff;padding:0 5px;margin:0 3px 3px 0;font-size:11.5px;line-height:18px;white-space:nowrap}
+  .lp .lpfe{border:0;background:none;padding:0;margin:0;font:inherit;color:#111;cursor:pointer;text-align:left}.lp .lpfe:hover{text-decoration:underline}
   .lp .chip i{font-style:normal;font-weight:900}
   .lp .cx{cursor:pointer;font-size:10px;display:none}.lp .chip:hover .cx{display:inline}.lp .cx.row{display:inline;margin-left:6px;font-size:11px}
   .lpq{width:26px;border:0;border-bottom:1px solid #bdb5a6;font:900 11.5px Lato,sans-serif;color:#111;padding:0}

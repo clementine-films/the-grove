@@ -126,7 +126,7 @@
     const pre=ver.kind==='pre'?ver.v:null;const src={};if(pre)pre.rows.forEach(x=>src[x.k]=x);
     const cell=(x,c)=>{const f=c[0];const ch=D[x.k]&&!D[x.k].add?D[x.k]:null;
       if(f==='name')return `<td class="nm"><b>${e(x.name)}</b></td>`;
-      if(f==='cast')return `<td>${(x.cast||[]).map(n=>`<span class="rv-chip">${e(n)}${CAST[n]?' '+e(CAST[n].ch):''}</span>`).join('')}</td>`;
+      if(f==='cast')return `<td>${(x.cast||[]).slice().sort(castCmp).map(n=>`<span class="rv-chip">${e(castNo(n))}${CAST[n]?' '+e(CAST[n].ch):''}</span>`).join('')}</td>`;
       if(edit&&!x.cut){const s=src[x.k];const cg=k=>ch&&ch[k]!==undefined?' chg':'';const on=(k,v)=>`onchange="GroveRev.set(${d},${a(pre.id)},${a(x.k)},'${k}',this.value)"`;
         if(f==='ty')return `<td><input class="${cg('ty')}" value="${e(x.ty)}" aria-label="Type ${e(x.name)}" ${on('type')}></td>`;
         if(f==='lens')return `<td><input class="${cg('lens')}" value="${e(x.lens)}" aria-label="Lens ${e(x.name)}" ${on('lens')}></td>`;

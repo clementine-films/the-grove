@@ -9,6 +9,15 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (05:16–) — second round of asks. Fixtures BUILT AND LIVE (board-v1797590000); the rest is mocked, waiting on Arsh Dhillon.
+- **Fixtures (grove-light.js):** watts are optional. Click a fixture's name on the Lighting Plan to change its name or watts (`lpFixEdit`, `lpFixSave`, `fixForm`).
+  It's one fixture everywhere: `fixRename` carries a new name to every Light ID, the list, and its Equipment line (`fix:` key, rejected ones too). With no watts typed,
+  a number in the name ("600 W") is used; otherwise Power says "(no watts)". Adding a name already in the list with watts left blank keeps its watts.
+- **Cast IDs on As Shot (grove-rev.js)** printed the raw key; now `castNo`.
+- **Tests:** design/harness/fix18.mjs 10/10 at 1440x900 and 390x844. Regression: links 43, needs 53, openundo 23.
+- **Not built, she hasn't agreed yet:** typing straight into the Shot List table; a better way to get shots into the Day Shooting Order (she asked for an idea:
+  flexible, back and forth, planning); Day Players and Background on the Day Shooting Order without clutter, kept apart from Cast (Supporting sits with Cast).
+
 ## Dec 18 (01:07–) — her four quick asks: scheduled scenes button, Cast ID order, Supporting cast, type-to-pick shot fields. BUILT AND LIVE (board-v1797583600).
 The fix-1 order above is unchanged: next is still 1.2.
 - **Day Shooting Order › + Scheduled scenes** (index.html `seqBring`, `seqScWait`, `seqScStale`): brings the day's scenes in from the Schedule, in its order,
