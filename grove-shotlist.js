@@ -21,11 +21,11 @@
     case 'dp':return dpTxt(x);case 'sched':return seqSched(x.id).join(', ');case 'reset':return x.reset||'Normal';default:return x[c]==null?'':String(x[c])}}
   // ---------- what a cell offers: v = the value, l = what the list says, t = what the cell says
   function offers(sc,c){const F=GroveCombo.F;if(F[c])return F[c].list().map(v=>({v,l:v,t:v}));
-    if(c==='cast')return castOf(sc).map(k=>({v:k,l:`${castNo(k)}${(CAST[k]||{}).ch?' · '+CAST[k].ch:''}`,t:String(castNo(k))}));
+    if(c==='cast')return castOf(sc).map(k=>({v:k,id:1/* the permanent link, never what she types: after a reorder it can equal someone else's Cast ID */,l:`${castNo(k)}${(CAST[k]||{}).ch?' · '+CAST[k].ch:''}`,t:String(castNo(k))}));
     if(c==='dp')return dpOpts(sc).map(o=>({v:o.v,l:o.l,t:o.l}));
     if(c==='sched')return Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(d=>({v:d,l:`Day ${d}${DAYS[d].date?' · '+DAYS[d].date:''}`,t:String(d)}));
     if(c==='reset')return Object.keys(SEQ.reset).map(v=>({v,l:v,t:v}));return []}
-  const rank=(o,q)=>{const t=low(o.l);if(t===q||low(o.t)===q||low(o.v)===q)return 0;if(t.startsWith(q))return 1;return new RegExp('(^|[\\s/(+&·-])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t)?2:t.includes(q)?3:9};
+  const rank=(o,q)=>{const t=low(o.l);if(t===q||low(o.t)===q||!o.id&&low(o.v)===q)return 0;if(t.startsWith(q))return 1;return new RegExp('(^|[\\s/(+&·-])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t)?2:t.includes(q)?3:9};
   const find=(L,q)=>L.map((o,n)=>({o,n,r:rank(o,q)})).filter(x=>x.r<9).sort((a,b)=>a.r-b.r||a.n-b.n).map(x=>x.o);
 
   // ---------- drawing
@@ -110,8 +110,10 @@
     const one=t=>{const q=low(t);const own=x&&MAKE.includes(c)&&[].concat(x[c]||[]).find(y=>low(y)===q);if(own)return own;
       if(chosen&&chosen.c===c&&chosen.s.some(y=>low(y)===q)){const y=chosen.s.find(y=>low(y)===q);if(!L.some(o=>o.v===y))made.push(y);return y}
       const m=c==='sched'?L.filter(o=>o.t===q.replace(/^day\s*/,'')||low(o.l)===q):find(L,q);if(m.length)return m[0].v;if(F){made.push(t);return t}return undefined};
-    const parts=MANY.includes(c)?v.split(c==='cast'&&/^[\d\s,&]+$/.test(v)?/[\s,&]+/:',').map(t=>t.trim()).filter(Boolean):v?[v]:[];const out=[];
-    for(let i=0;i<parts.length;i++){const val=pick&&i===parts.length-1?(pick.nw&&made.push(pick.v),pick.v):one(parts[i]);if(val===undefined)return {bad:bad(parts[i])};if(!out.some(o=>String(o)===String(val)))out.push(val)}
+    const parts=MANY.includes(c)?v.split(c==='cast'&&/^[\d\s,&]+$/.test(v)?/[\s,&]+/:',').map(t=>t.trim()).filter(Boolean):v?[v]:[];const out=[],miss=[];
+    for(let i=0;i<parts.length;i++){const val=pick&&i===parts.length-1?(pick.nw&&made.push(pick.v),pick.v):one(parts[i]);if(val===undefined){miss.push(parts[i]);continue}if(!out.some(o=>String(o)===String(val)))out.push(val)}
+    // one that isn't in the scene doesn't cost the others
+    if(miss.length){if(!out.length)return {bad:bad(miss[0])};say(miss.map(bad).join(' · '))}
     return {set:y=>{made.forEach(m=>{if(F&&!F.list().includes(m))F.add(m)});
       if(c==='type'||c==='mv'||c==='dp')y[c]=out;else if(c==='cast')y.cast=out.sort((a,b)=>a-b);else if(c==='reset')y.reset=out[0]||'Normal';else if(c==='sched')seqPlace([y.id],out[0]);else y[c]=out[0]||''}}}
   let chosen=null;

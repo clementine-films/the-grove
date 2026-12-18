@@ -9,6 +9,11 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (09:32–) — Cast typed by number after a reorder. BUILT AND LIVE (board-v1797607000). NEXT is still fix-1 at 1.2.
+- She typed "1 2 3" in a Cast cell and 3 wasn't added. Cause: the cell matched a character's permanent key as well as the Cast ID shown, so after a reorder a number could land on the wrong person.
+  Only the Cast ID or the name counts now. Someone who isn't in the scene is named in a message and the rest are kept. Test: design/harness/cast18.mjs.
+- Shots whose cast was typed in the table between the 06:48 build and this one may name the wrong person if Cast IDs had been reordered.
+
 ## Dec 18 (06:48–) — typing in the Shot List; picking and dragging on the Day Shooting Order. BUILT AND LIVE (board-v1797606000). NEXT: fix-1 at 1.2.
 Arsh Dhillon's three asks from 06:46, all built.
 - **grove-shotlist.js (new): the Shot List table.** index.html `shotListHTML` now only calls `GroveShots.html()`. Every field is typed in its own cell: shot, type, lens, rig, movement, action,
