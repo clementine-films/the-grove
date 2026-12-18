@@ -130,6 +130,15 @@
   window.lpTakeGE=takeGE;
   // shots put on a Light ID ('' = none, '__new' = the next letter); used by the Shot List's bar
   window.lpAssign=(ids,L)=>{ids=ids.filter(id=>SEQ.shots[id]);if(!ids.length)return null;GroveShots.saved(()=>{if(L==='__new'){L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[row0()]}}for(const id of ids){const x=SEQ.shots[id];x.light=L;if(L&&SEQ.noL)delete SEQ.noL[x.sc]}if(L)takeGE(L,ids);render()});return L};
+  // ---- New Light ID For Each Setup: picked shots sorted by what they need. The same G&E (in any order) on the same set, I/E and time
+  // of day is one setup, whichever scene it's in; CONTINUOUS, LATER and the like take the time of day of the scene before.
+  // Shots with no G&E, and shots already on a Light ID, are left as they are. All of it is one Undo step.
+  function todOfSc(sc){const ks=Object.keys(S).sort(scCmp);for(let i=ks.indexOf(String(sc));i>=0;i--){const d=String(S[ks[i]].dn||'').trim().toUpperCase();if(d&&!CONT.includes(d))return d}return ''}
+  function setupOf(x){const sc=S[x.sc]?String(x.sc):scBase(x.sc),s=S[sc]||{};const set=ng(s.set).replace(/[\s.,–—-]+/g,' ').trim();
+    return JSON.stringify([[...new Set((x.gne||[]).map(ng).filter(Boolean))].sort(),set||['Sc '+sc],ng(s.ie).replace(/[\s.]/g,''),todOfSc(sc)])}
+  window.lpEachSetup=ids=>{const G=new Map();let none=0,had=0;for(const x of ids.map(id=>SEQ.shots[id]).filter(Boolean)){if(x.light&&keyOK(x.light)){had++;continue}if(!(x.gne||[]).some(g=>ng(g))){none++;continue}const k=setupOf(x);G.has(k)?G.get(k).push(x.id):G.set(k,[x.id])}
+    const made=[];if(G.size)GroveShots.saved(()=>{for(const g of G.values()){const L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[row0()]};for(const id of g){const x=SEQ.shots[id];x.light=L;if(SEQ.noL)delete SEQ.noL[x.sc]}takeGE(L,g);made.push(L)}render()});
+    return {made,none,had}};
   const row0=()=>({role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''});
   window.lpChoices=()=>order().map(L=>{const k=SEQ.key[L];const t=k.note||[...new Set((k.rows||[]).flatMap(r=>(r.fix||[]).map(f=>f.n).concat(r.grip||[])))].join(', ')||(k.nat?'Natural Light':'');return {L,t:t.length>44?t.slice(0,43)+'…':t}});
 

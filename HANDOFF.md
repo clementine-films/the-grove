@@ -9,6 +9,15 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (14:51–) — New Light ID For Each Setup. BUILT AND LIVE (board-v1797630000). NEXT is still fix-1 at 1.2.
+Agreed with Arsh Dhillon (replaces the "within a scene" idea in the 14:39 section). In the picked-shots bar's Light ID menu, with two or more shots picked (`lpEachSetup` in grove-light.js, `each` in grove-shotlist.js):
+- Picked shots share a new Light ID when the G&E (any order), the set and day or night all match, **even across scenes**. Shots with no G&E and shots already on a Light ID are skipped. One Undo step. The G&E moves onto the Light ID as with New Light ID (`takeGE`).
+- My readings, told to her: the D/N must be the same time of day (MORNING isn't DAY); CONTINUOUS / LATER / SAME take the scene before's; INT and EXT of one set name are two places; a scene with no set name matches only itself.
+- A shot with the setup plus one extra item gets its own Light ID, because its G&E doesn't match.
+- Fixed with it: a message was hidden behind the picked-shots bar; it now shows above it (`--slh`).
+- **Found, NOT fixed, older than this build:** the whole page is redrawn about 2 seconds after an edit (the save landing). If that happens between pressing and releasing the mouse, the click is lost (seen once in a test, then forced: press a scene's heading, `render()`, release → nothing picked). It can hit any button. Fix idea: hold that redraw while the pointer is down.
+- Tests: each18.mjs 35 at 1440 (sample and blank) and 1280, 33 at 390 px (sample and blank); lid18 72, ge2lid18 29, pick18 12, gne18 67, flow18 48, fix18 10, type18 61, drag18 97. Harness: firebase-tools 15 needs Java 25; `npm i firebase-tools@14` runs on the workspace's Java.
+
 ## Dec 18 (14:45–) — POLISH STAGE PLAN (The Grove + Script Desk). Agreed with Arsh Dhillon in chat where marked. NOTHING BUILT. It belongs to build-order item 10 (whole-site audit + polish pass); NEXT is still fix-1 at 1.2.
 **Agreed (in the Master Findings doc, Interface Direction tab):**
 - **Motion:** no longer "None". Only where it shows something a person would otherwise miss. Nothing moves except the thing they acted on, or what changed because of it. Buttons, fields and the page never shift on a click or while typing. About a fifth of a second, never on keyboard shortcuts, off with Reduce Motion.
@@ -30,7 +39,7 @@ the Schedule side menu folding away on a phone (she said "not yet").
 
 ## Dec 18 (14:39–) — picking shots that aren't next to each other. BUILT AND LIVE (board-v1797628000). NEXT is still fix-1 at 1.2.
 - She couldn't pick separate rows on the Shot List: a shot clicked first (its panel open) wasn't counted when another was ⌘clicked. It is now, as in Finder, and ⌘click works anywhere in a row. ⇧click still takes a run. Test: pick18.mjs 12.
-- **Recommended to her, waiting for a yes:** "New Light ID For Each Setup" in the picked-shots menu: one Light ID per different G&E within a scene.
+- "New Light ID For Each Setup": she said yes, with a different rule. Built: see 14:51.
 
 ## Dec 18 (14:11–) — a shot's G&E becomes the Light ID's. BUILT AND LIVE (board-v1797626000). NEXT is still fix-1 at 1.2.
 She asked whether she had to enter G&E again after putting picked shots on a Light ID. She did, and Equipment counted it twice. Agreed with Arsh Dhillon (`takeGE` in grove-light.js):
