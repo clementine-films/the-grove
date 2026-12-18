@@ -9,6 +9,15 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (06:46) — AGREED, NOT BUILT: do these next, before fix-1 goes on at 1.2
+1. **Type straight into the Shot List table.** Agreed ("yes i told i wanted to type straight into the shot list table"). Behavior: design/shot-order/index.html, FIRST tab only
+   (test: design/harness/mock-shot-order.mjs). Every cell typed in place, Tab across, Return down, suggestions from the same lists as grove-combo.js with Create for new ones,
+   a blank row at the end of each scene that makes the next shot. Save each cell in place, never redraw the table while typing: the mock lost letters until it did that.
+2. **Select several shots and move them together** on the Day Shooting Order. Nothing exists there yet. The Schedule has it for scenes: `MSEL`, `msBar`, `moveMany` (index.html ~1756).
+3. **Dragging on the Day Shooting Order:** she can't see where a shot will land and it is "clunky and takes a long time". It uses the browser's own drag
+   (`draggable`, `seqDrag`, `seqDrop`, `seqDropDay`, day buttons in grove-flow.js `seqDayTabs`, grove-split.js ~190) with no landing line. The Schedule's has the orange line, a label that follows the mouse
+   and edge scrolling (`startDrag` / `moveDrag` / `endDrag`, `.dropline`, index.html ~1237). A redraw takes about 10-16 ms on the sample, so the redraw doesn't look like the slow part there.
+
 ## Dec 18 (05:39–) — the Schedule fills the Day Shooting Order; battery fixtures. BUILT AND LIVE (board-v1797600000).
 Her words: "If i've done the schedule, why can't it assign shots to specific days and then the day shooting order fills in the shots according to the day
 they've been scheduled as i've make them, and then i'm allowed to move shots around on a day or to a different day. And banners would come over as well."
@@ -34,8 +43,7 @@ they've been scheduled as i've make them, and then i'm allowed to move shots aro
   a number in the name ("600 W") is used; otherwise Power says "(no watts)". Adding a name already in the list with watts left blank keeps its watts.
 - **Cast IDs on As Shot (grove-rev.js)** printed the raw key; now `castNo`.
 - **Tests:** design/harness/fix18.mjs 10/10 at 1440x900 and 390x844. Regression: links 43, needs 53, openundo 23.
-- **Not built, she hasn't agreed yet:** typing straight into the Shot List table (mock: design/shot-order/index.html, first tab). She turned down that
-  mock's second tab (a text bar for typing shots, and the big "Not In The Order" list): don't bring either back.
+- She turned down the mock's second tab (a text bar for typing shots, and the big "Not In The Order" list): don't bring either back.
 
 ## Dec 18 (01:07–) — her four quick asks: scheduled scenes button, Cast ID order, Supporting cast, type-to-pick shot fields. BUILT AND LIVE (board-v1797583600).
 The fix-1 order above is unchanged: next is still 1.2.
