@@ -587,7 +587,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   // someone made Supporting (or Principal) in People: their block, with its lines and rates, moves to that account in every
   // version that isn't locked. A block put on any other account by hand stays there.
   async function castType(ck,sup){const h=H();if(!h||!canEdit()||!h.sensCan('money','e'))return;try{await h.sensLoad('money')}catch(x){}
-    if(!BB().setup.done)return;const A=laborAccts().filter(a=>+a.cat===1600);const pr=A.find(a=>/principal/.test(RN(a.name))),su=A.find(a=>/supporting/.test(RN(a.name)));if(!pr||!su)return;const from=String(sup?pr.code:su.code),to=String(sup?su.code:pr.code);
+    // the Budget may not have been opened yet: its chart is read, and a budget still on the old account numbers is brought up to date first
+    try{await load();h.quiet?h.quiet(migrate):migrate()}catch(x){console.error(x)}
+    if(castSup(ck)!==sup||!BB().setup.done)return;const A=laborAccts().filter(a=>+a.cat===1600);const pr=A.find(a=>/principal/.test(RN(a.name))),su=A.find(a=>/supporting/.test(RN(a.name)));if(!pr||!su)return;const from=String(sup?pr.code:su.code),to=String(sup?su.code:pr.code);
     const ids=new Set(['cast:'+ck,GrovePeople.castPP(ck).id]);
     // a block typed by hand for them ("Walt · Harold Brenner") counts as theirs too
     const ch=String((CAST[ck]||{}).ch||'').toLowerCase(),who=String(GrovePeople.nameOf(GrovePeople.castPP(ck))||'').toLowerCase();const nm2=new Set(ch?[ch+(who?' · '+who:'')]:[]);

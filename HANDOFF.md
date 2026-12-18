@@ -9,7 +9,7 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
-## Dec 18 (01:07–) — her four quick asks: scheduled scenes button, Cast ID order, Supporting cast, type-to-pick shot fields. BUILT AND LIVE (board-v1797580000).
+## Dec 18 (01:07–) — her four quick asks: scheduled scenes button, Cast ID order, Supporting cast, type-to-pick shot fields. BUILT AND LIVE (board-v1797583600).
 The fix-1 order above is unchanged: next is still 1.2.
 - **Day Shooting Order › + Scheduled scenes** (index.html `seqBring`, `seqScWait`, `seqScStale`): brings the day's scenes in from the Schedule, in its order,
   around the meal and moves, before the wrap. Each scene's unscheduled shots come in; shots already on a day never move; owed shots and split scenes are skipped.
@@ -30,7 +30,8 @@ The fix-1 order above is unchanged: next is still 1.2.
   now hands the records a copy (grove-board.js `push`).
 - **Tests:** design/harness/q18.mjs 69/69 at 1440x900 and 1280x800, 67/67 at 390x844, 28/28 blank. Regression: links 43, links2 11, openundo 23, grid 50, bud 41,
   needs 53, clr 5, dpr 60, live 176; brk 87/88 (the "? lists banner and day keys" one, as before). firebase-tools 15 needs Java 25: use `npm i firebase-tools@14`.
-- **Not walked by a test:** locked IDs; the Budget move on a locked version; dragging a scene row; the Day Tracker and printouts with scene rows in them.
+- q18b.mjs 17/17: locked IDs, renumber by first appearance, dragging a scene row (the Schedule follows, Undo), its time, call sheet / Day Tracker / DPR / printout with
+  scene rows, a locked budget version, and the Cast type move when the Budget was never opened (it updates old account numbers first).
 - **Not changed:** the As Shot table in Shot List › Revisions still has its Rig dropdown. The Sequencer on a phone still has no phone layout (4.6).
 
 ## Dec 16 (18:00–) — 1.5 / 1.6: renames keep their links, cuts and deletes leave nothing behind. BUILT AND LIVE.
