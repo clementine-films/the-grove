@@ -241,9 +241,12 @@
   let SEL=[],anchor=null;
   const shown=()=>[...$m().querySelectorAll('table.sl tr[data-shot]')].map(t=>t.dataset.shot);
   const letter=t=>{const g=t.closest&&t.closest('table.sl tr[data-shot] td[data-col=sh]');return g&&g.parentNode.dataset.shot};
+  // ⌘click works anywhere in the row
+  const rowAt=t=>{const r=t.closest&&!t.closest('button,select,a,.slgr,td[data-col=bd]')&&t.closest('table.sl tr[data-shot]');return r&&r.dataset.shot};
   function pick(id,how){const O=shown();if(window.GroveSeqDrag&&GroveSeqDrag.picked().length)GroveSeqDrag.clear();
     if(how==='run'){if(!anchor||!O.includes(anchor)){const a=document.activeElement,r=isF(a)&&SEQ.shots[a.dataset.row]?a.dataset.row:seqSel;anchor=r&&O.includes(r)?r:id}let a=O.indexOf(anchor),b=O.indexOf(id);if(a>b)[a,b]=[b,a];SEL=O.slice(a,b+1)}
-    else{SEL=O.filter(x=>x===id?!SEL.includes(id):SEL.includes(x));anchor=id}paint()}
+    // a shot clicked first (its panel is open) counts as the first one picked, as in Finder
+    else{if(how==='one'&&!SEL.length&&anchor&&anchor!==id&&seqSel===anchor&&!touch())SEL=[anchor];SEL=O.filter(x=>x===id?!SEL.includes(id):SEL.includes(x));anchor=id}paint()}
   function pickScene(sc){const O=shown(),M=O.filter(id=>String(SEQ.shots[id].sc)===sc);if(!M.length)return;if(window.GroveSeqDrag&&GroveSeqDrag.picked().length)GroveSeqDrag.clear();const all=M.every(id=>SEL.includes(id));SEL=O.filter(id=>M.includes(id)?!all:SEL.includes(id));anchor=M[0];paint()}
   const unpick=()=>{if(!SEL.length)return;SEL=[];anchor=null;paint()};
   const shared=()=>{const L=SEL.map(id=>SEQ.shots[id]).filter(Boolean);return L.length?(L[0].gne||[]).filter(g=>L.every(x=>(x.gne||[]).includes(g))):[]};
@@ -257,9 +260,9 @@
     b.children[0].textContent=`${SEL.length} shot${SEL.length===1?'':'s'} selected`;b.children[1].textContent=SEL.map(id=>shotNm(SEQ.shots[id])).join(', ');
     {const X=SEL.map(id=>SEQ.shots[id].light||'').map(l=>SEQ.key[l]?l:''),one=X.every(l=>l===X[0])?X[0]:null,lt=b.querySelector('.lt');const lh=`<option value="-">Light ID…</option>${lpChoices().map(c=>`<option value="${esc(c.L)}">Light ID ${esc(c.L)}${c.t?' · '+esc(c.t):''}</option>`).join('')}<option value="__new">New Light ID</option>${X.some(Boolean)?'<option value="none">No Light ID</option>':''}`;if(lt.__h!==lh){lt.innerHTML=lh;lt.__h=lh}lt.value=one||'-'}
     const h=GroveCombo.html('pick','gne','G&E for the picked shots'),fd=b.children[3],a=fd.querySelector('.gcbi');if(fd.__h!==h&&!(a&&a===document.activeElement&&a.value)){const had=a&&a===document.activeElement;fd.innerHTML=h;fd.__h=h;if(had)fd.querySelector('.gcbi').focus({preventScroll:true})}}
-  document.addEventListener('mousedown',ev=>{const id=letter(ev.target);if(id&&can()&&!ev.target.closest('.slgr')&&(ev.shiftKey||ev.metaKey||ev.ctrlKey))ev.preventDefault()},true);
+  document.addEventListener('mousedown',ev=>{const id=letter(ev.target)||(ev.metaKey||ev.ctrlKey)&&rowAt(ev.target);if(id&&can()&&!ev.target.closest('.slgr')&&(ev.shiftKey||ev.metaKey||ev.ctrlKey))ev.preventDefault()},true);
   window.addEventListener('click',ev=>{if(ev.button||!ev.target.closest||!can())return;const t=ev.target,h=t.closest('.slhd');if(h){pickScene(h.closest('tr').dataset.scn);return}
-    const id=letter(t);if(!id)return;const mod=ev.shiftKey?'run':ev.metaKey||ev.ctrlKey?'one':'';if(mod||SEL.length&&touch()){ev.preventDefault();ev.stopImmediatePropagation();const a=active();if(a&&touch())a.blur();pick(id,mod||'one');return}if(SEL.length)unpick();anchor=id},true);
+    const id=letter(t)||(ev.metaKey||ev.ctrlKey)&&rowAt(t);if(!id)return;const mod=ev.shiftKey?'run':ev.metaKey||ev.ctrlKey?'one':'';if(mod||SEL.length&&touch()){ev.preventDefault();ev.stopImmediatePropagation();const a=active();if(a&&touch())a.blur();pick(id,mod||'one');return}if(SEL.length)unpick();anchor=id},true);
   window.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!SEL.length)return;const a=document.activeElement;if(isF(a)&&(op||dirty(a))||document.querySelector('#gkHelp,#gkAsk,.modal,#mdl'))return;const c=a&&a.closest&&a.closest('#slbar');if(c&&(a.value||a.getAttribute('aria-expanded')==='true'))return;ev.preventDefault();ev.stopImmediatePropagation();const id=SEL[0];unpick();if(c)at(id,'sh')},true);
 
   // closing or hiding the page with something half typed keeps it

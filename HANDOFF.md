@@ -9,6 +9,10 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (14:39–) — picking shots that aren't next to each other. BUILT AND LIVE (board-v1797628000). NEXT is still fix-1 at 1.2.
+- She couldn't pick separate rows on the Shot List: a shot clicked first (its panel open) wasn't counted when another was ⌘clicked. It is now, as in Finder, and ⌘click works anywhere in a row. ⇧click still takes a run. Test: pick18.mjs 12.
+- **Recommended to her, waiting for a yes:** "New Light ID For Each Setup" in the picked-shots menu: one Light ID per different G&E within a scene.
+
 ## Dec 18 (14:11–) — a shot's G&E becomes the Light ID's. BUILT AND LIVE (board-v1797626000). NEXT is still fix-1 at 1.2.
 She asked whether she had to enter G&E again after putting picked shots on a Light ID. She did, and Equipment counted it twice. Agreed with Arsh Dhillon (`takeGE` in grove-light.js):
 - A Light ID with no gear is filled from the G&E **all** its shots share: each light on its own row, the grip and gels written after a light on that light's row. Those items come off the shots. What is left in a shot's G&E is its variation.
