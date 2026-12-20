@@ -82,10 +82,10 @@
 
   // ---------- what's going where
   function cargo(F){const items=[];const g=(SEQ.gear&&SEQ.gear.items)||{},kits=(SEQ.gear&&SEQ.gear.kits)||{};const seenKit=new Set();
-    for(const id in g){const it=g[id];if(it.hide)continue;const ds=it.days||{};const any=Object.keys(ds).length;if(any&&!ds[F.d])continue;
-      if(it.kit&&kits[it.kit]){if(seenKit.has(it.kit))continue;seenKit.add(it.kit);const inK=Object.values(g).filter(x=>x.kit===it.kit&&!x.hide);
+    for(const id in g){const it=g[id];if(it.hide)continue;const n=eqOn(it,F.d);if(!n)continue;
+      if(it.kit&&kits[it.kit]){if(seenKit.has(it.kit))continue;seenKit.add(it.kit);const inK=Object.values(g).filter(x=>x.kit===it.kit&&!x.hide&&eqOn(x,F.d));
         items.push({k:'kit:'+it.kit,name:kits[it.kit].name||'Kit',sub:inK.map(x=>x.name).join(', '),grp:kits[it.kit].dept||it.dept,eq:1});continue}
-      items.push({k:'eq:'+id,name:it.name,sub:(it.q||ds[F.d]||1)>1?'× '+(it.q||ds[F.d]):'',grp:it.dept,eq:1})}
+      items.push({k:'eq:'+id,name:it.name,sub:n>1?'× '+n:'',grp:it.dept,eq:1})}
     const skip=['Cast','Day Players','Background','Production notes','Intimacy','Minors','Safety / NYU level','Permit / insurance','Light / weather','Visual effects'];const els=new Set();(F.L?F.L.rows:[]).filter(r=>r.t==='STRIP').forEach(r=>(S[r.sc].els||[]).forEach(e=>els.add(e)));
     for(const e of els){const x=EL[e];if(!x||skip.includes(x.cat))continue;items.push({k:'el:'+e,name:x.name,sub:(x.qty||1)>1?'× '+x.qty:'',grp:x.cat})}
     return items}

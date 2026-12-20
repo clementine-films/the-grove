@@ -134,7 +134,7 @@
     if(it.dept==='Camera'){if(/lens|\d\s*mm\b|filter|\bnd\b|polar|diopter|matte box/i.test(n))return 'LENSES & FILTERS';if(/sticks|legs|hi-?hat|slider|dolly|gimbal|steadicam|jib|crane|tripod|rig\b|mount|easy ?rig|apple box|shoulder/i.test(n))return 'SUPPORT';return 'CAMERA'}
     if(it.dept==='Grip'||it.dept==='Electric')return 'GRIP & ELECTRIC';if(it.dept==='Sound')return 'SOUND';if(it.dept==='SFX')return 'SFX';if(it.dept==='Video Village')return 'VIDEO VILLAGE';return 'PRODUCTION'}
   function eqItems(d,o){o=o||rec(d);const out=[];const G=(SEQ.gear&&SEQ.gear.items)||{};
-    for(const [id,it] of Object.entries(G)){if(it.hide)continue;const dd=it.days||{};const onDay=Object.keys(dd).length?(+dd[d]||0):(+it.q||1);if(!onDay)continue;out.push({k:'g:'+id,name:it.name,q:onDay,g:eqGroup(it)})}
+    for(const [id,it] of Object.entries(G)){if(it.hide)continue;const onDay=eqOn(it,d);if(!onDay)continue;out.push({k:'g:'+id,name:it.name,q:onDay,g:eqGroup(it)})}
     for(const x of o.eq.x||[])out.push({k:'x:'+x.id,name:x.name,q:x.q||1,g:x.g||'PRODUCTION',x:true});
     return out.sort((p,q)=>EQG.indexOf(p.g)-EQG.indexOf(q.g)||String(p.name).localeCompare(String(q.name)))}
 

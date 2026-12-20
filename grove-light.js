@@ -193,7 +193,7 @@
       <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn or">${ok}</button><button type="button" class="btn" onclick="closeModal();render()">Cancel</button></div></form>`);setTimeout(()=>{const e=document.getElementById('lfN');if(e){e.focus();e.select()}},0)}
   // renamed on every Light ID, in the list, and on the Equipment line that came from it (a line renamed by hand there keeps its name)
   function fixRename(a,b){if(a===b)return;for(const k of Object.values(SEQ.key))for(const r of k.rows||[]){const o=(r.fix||[]).find(x=>x.n===a);if(!o)continue;const t=r.fix.find(x=>x.n===b);if(t){t.q=(+t.q||1)+(+o.q||1);r.fix.splice(r.fix.indexOf(o),1)}else o.n=b}
-    delete lib().fix[a];if(lib().bat&&lib().bat[a]){lib().bat[b]=1;delete lib().bat[a]}const G=SEQ.gear||{},I=G.items||{},ka='fix:'+a,kb='fix:'+b;const clash=Object.values(I).some(x=>x.key===kb);for(const x of Object.values(I))if(x.key===ka&&!clash){x.key=kb;if(x.name===a)x.name=b}
+    delete lib().fix[a];if(lib().bat&&lib().bat[a]){lib().bat[b]=1;delete lib().bat[a]}const G=SEQ.gear||{},ka='fix:'+a,kb='fix:'+b;eqFixRename(a,b);
     if(G.rej&&G.rej[ka]){G.rej[kb]=G.rej[ka];delete G.rej[ka]}}
   // ---- actions
   Object.assign(window,{

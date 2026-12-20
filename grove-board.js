@@ -170,8 +170,9 @@
     follow();sdTakeOn(h)}
 
   // ---- the Board program's save and open, now on shared records
-  saveNow=function(){if(!PROD||!H)return;push();remember();try{GroveSD.out()}catch(e){}};
-  saveSoon=function(){if(!PROD||!H)return;clearTimeout(saveT);saveT=setTimeout(saveNow,500)};
+  let due=false;
+  saveNow=function(){if(!PROD||!H)return;due=false;push();remember();try{GroveSD.out()}catch(e){}};
+  saveSoon=function(){if(!PROD||!H)return;clearTimeout(saveT);due=true;saveT=setTimeout(saveNow,500)};
   pushAcct=async function(){};
   openById=function(id){if(window.GroveShell)GroveShell.open(id)};
   goHome=function(){if(window.GroveShell)GroveShell.home();else leave()};
@@ -181,6 +182,8 @@
 
   // open one of the two tools on an open production
   function show(h,tool,pg){const same=H===h&&PROD;H=h;TOOL=tool;
+    // a change still waiting its half second goes out before a new page starts holding back what it works out on opening
+    if(h.hold&&!h._due){h._due=1;const hold=h.hold;h.hold=()=>{if(due&&H===h&&PROD){clearTimeout(saveT);saveNow()}return hold()}}
     if(!offRemote||!same){if(offRemote)offRemote();offRemote=H.on((ids,src)=>{
       if(src==='local'){setSave(H.pending()?'Saving…':'Saved');return}
       if(src==='undo'&&ids.some(i=>i[0]!=='$')){applyRemote(true);setSave('Saving…');return}

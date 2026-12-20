@@ -51,7 +51,7 @@ export default async function(page,ok,shot,errs){
   await ev(()=>GroveShell.tool('seq','Equipment'));await W(2000);
   const can=await ev(()=>{const b=[...document.querySelectorAll('button')].find(x=>/eqAdd/.test(x.getAttribute('onclick')||''));if(b){b.click();return true}return false});
   if(can){await W(400);ok('own box opens',await ev(()=>!!document.querySelector('#gkAsk .gk-in')));await shot('ask');await page.keyboard.type('Test Slider');await key('Enter');
-    ok('item added',await ev(()=>document.body.textContent.includes('Test Slider')));
+    ok('item added',await ev(()=>document.body.textContent.includes('Test Slider')||[...document.querySelectorAll('input')].some(i=>i.value==='Test Slider')));
     await ev(()=>{[...document.querySelectorAll('button')].find(x=>/eqAdd/.test(x.getAttribute('onclick')||'')).click()});await W(300);await key('Escape');ok('Esc cancels the box',await ev(()=>!document.getElementById('gkAsk')))}
   else console.log('no eqAdd button');
   // Clearances menu

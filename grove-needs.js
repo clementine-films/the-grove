@@ -259,22 +259,27 @@
   // ---------- Gear
   const gkey=t=>String(t).toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\b(kit|w|with|lb|lbs)\b/g,' ').replace(/s\b/g,'').replace(/\s+/g,' ').trim();
   function seqGear(){try{const I=(SEQ.gear&&SEQ.gear.items)||{};return Object.keys(I).filter(id=>!I[id].hide&&!I[id].review).map(id=>Object.assign({id},I[id]))}catch(x){return []}}
+  // a merged Equipment line answers for every line it took in: its links are found by any of their ids
+  const gids=it=>[it.id,...(it.was||[]).filter(x=>x!==it.id)];
+  const lineOf=(gid,SG)=>gid?(SG||seqGear()).find(x=>x.id===gid||(x.was||[]).includes(gid)):undefined;
+  const onLine=it=>needs().filter(n=>n.gear&&n.gk&&!n.cut&&gids(it).includes(n.gk));
+  const gl=(c,it)=>{for(const g of gids(it))if((c.glink||{})[g])return c.glink[g];return ''};
   function schoolQty(name,items){const k=gkey(name);if(!k)return 0;let n=0;for(const it of items||[]){const a=gkey(it.name);if(a===k||a.includes(k)||k.includes(a))n+=+it.q||0;else for(const c of it.kit||[]){const m=String(c).match(/^(\d+)\s*x\s+(.*)$/i);const cn=gkey(m?m[2]:c);if(cn&&(cn===k||cn.includes(k)||k.includes(cn)))n+=(m?+m[1]:1)*(+it.q||1)}}return n}
   const cq=c=>{const m=String(c).match(/^(\d+)\s*x\s+(.*)$/i);return m?[+m[1],m[2]]:[1,String(c)]};
-  function schoolFor(it,c){c=c||cfg();const items=(isNYU()&&c.school&&c.school.items)||[];const L=(c.glink||{})[it.id];
+  function schoolFor(it,c){c=c||cfg();const items=(isNYU()&&c.school&&c.school.items)||[];const L=gl(c,it);
     if(L==='none')return {q:0,set:true};
     if(L){const [iid,ix]=String(L).split('#');const x=items.find(z=>z.id===iid);if(x){if(ix==null)return {q:+x.q||0,set:true,name:x.name};const k=(x.kit||[])[+ix];if(k!=null){const [n,nm2]=cq(k);return {q:n*(+x.q||1),set:true,name:nm2}}}}
     return {q:schoolQty(it.name,items)}}
   function gearHTML(){const ed=canEdit(),mon=seeMoney(),c=cfg(),nyu=isNYU(),sch=nyu?c.school:null,items=(sch&&sch.items)||[];
-    const G=needs().filter(n=>n.gear),SG=seqGear();const cover={};for(const n of G)if(n.gk)cover[n.gk]=n;
-    const allShort=SG.map(it=>({it,school:schoolFor(it,c).q})).filter(x=>!cover[x.it.id]&&(+x.it.q||0)-x.school>0);const virt=allShort.filter(x=>!c.gign[x.it.id]),ign=allShort.filter(x=>c.gign[x.it.id]);
+    const G=needs().filter(n=>n.gear),SG=seqGear();const cover={};for(const n of G){const x=lineOf(n.gk,SG);if(x)cover[x.id]=n}
+    const allShort=SG.map(it=>({it,school:schoolFor(it,c).q})).filter(x=>!cover[x.it.id]&&(+x.it.q||0)-x.school>0);const virt=allShort.filter(x=>!gids(x.it).some(g=>c.gign[g])),ign=allShort.filter(x=>gids(x.it).some(g=>c.gign[g]));
     const covered=SG.filter(it=>schoolFor(it,c).q>=(+it.q||0)).length;const short=virt.length+G.filter(n=>!n.cut&&st(n)<4).length;
     const wt=(()=>{if(!items.length)return null;const tot=(sch.tot)||{};let s=0;for(const d of GDEPTS){if(tot[d]!=null){s+=+tot[d];continue}for(const it of items.filter(x=>x.dept===d))if(it.wt!=null)s+=it.wt*(+it.q||1)}return Math.round(s*100)/100})();
     const cap=needs().filter(n=>n.dept==='Vehicles'&&!n.cut).reduce((s,n)=>s+(num(n.cap)||0)*(+n.q||1),0);
     let h=`<div class="nd-top"><h1>Gear</h1><div class="sp"><button class="nd-btn" onclick="GroveShell.tool('seq','Equipment')">Equipment</button>${nyu&&ed?`<button class="nd-btn" onclick="GroveNeeds.importSheet()">Import picksheet</button>`:''}${ed?`<button class="nd-btn o" onclick="GroveNeeds.addGear()">+ Gear</button>`:''}</div></div>`;
     h+=`<div class="nd-sum">${SG.length?`<span><b>${SG.length}</b>item${SG.length===1?'':'s'} the crew needs</span>`:''}${nyu&&items.length&&SG.length?`<span><b>${covered}</b>covered by school gear</span>`:''}<span><b>${G.length+virt.length}</b>to source</span><span class="${short?'bad':''}"><b>${short}</b>still short</span>${wt!=null?`<span class="${cap&&wt>cap?'bad':''}"><b>${wt.toLocaleString('en-US')} lbs</b>${cap?`of ${cap.toLocaleString('en-US')} lbs the vehicles hold`:'listed on the school sheets'}</span>`:''}</div><div style="display:flex;flex-direction:column;gap:8px">`;
     const slim=!!(sel&&get(sel));const W=slim?[null,90,200]:mon?[null,90,130,200,180,90]:[null,90,140,200,200];
-    const rows=G.map(n=>{const it=SG.find(x=>x.id===n.gk);const m=mny(n.id),es=num(m.est);const df=it&&!n.cut?gearDiff(n,it,c):null;return `<tr class="r${sel===n.id?' on':''}${n.cut?' cut':''}" onclick="GroveNeeds.pick('${n.id}')"><td><b>${e(n.n)}</b>${tagH(tags(n))}</td><td>${e(n.q??1)}${it?' of '+e(it.q):''}</td>${slim?'':`<td>${SW[n.src||'rent']}</td>`}<td>${lad(n)}</td>${slim?'':`<td>${e(n.from||'')}</td>${mon?`<td class="n">${es==null?'':money(es)}</td>`:''}`}</tr>`
+    const rows=G.map(n=>{const it=lineOf(n.gk,SG);const m=mny(n.id),es=num(m.est);const df=it&&!n.cut?gearDiff(n,it,c):null;return `<tr class="r${sel===n.id?' on':''}${n.cut?' cut':''}" onclick="GroveNeeds.pick('${n.id}')"><td><b>${e(n.n)}</b>${tagH(tags(n))}</td><td>${e(n.q??1)}${it?' of '+e(it.q):''}</td>${slim?'':`<td>${SW[n.src||'rent']}</td>`}<td>${lad(n)}</td>${slim?'':`<td>${e(n.from||'')}</td>${mon?`<td class="n">${es==null?'':money(es)}</td>`:''}`}</tr>`
         +(df?`<tr><td colspan="${W.length}" style="padding-top:0"><span class="nd-tg${df.flag?'':' a'}" style="margin-left:0">${df.d>0?df.d+' MORE':df.want?(-df.d)+' FEWER':'NO LONGER'} NEEDED</span> ${ed?`${df.flag?'':`<button class="nd-btn s o" onclick="GroveNeeds.gearUpd('${n.id}')">Update</button> `}<button class="nd-btn s" onclick="GroveNeeds.gearKeep('${n.id}')">Ignore</button>`:''}</td></tr>`:'')}).join('')
       +virt.map(x=>`<tr><td><b>${e(x.it.name)}</b></td><td>${(+x.it.q||0)-x.school} of ${e(x.it.q)}</td><td colspan="${W.length-2}" style="text-align:right;white-space:nowrap">${ed?`<button class="nd-btn s o" onclick="GroveNeeds.gearSrc('${x.it.id}')">Source</button> ${items.length?`<button class="nd-btn s" onclick="GroveNeeds.match('${x.it.id}')">Match</button> `:''}<button class="nd-btn s" onclick="GroveNeeds.gearIgn('${x.it.id}')">Ignore</button>`:''}</td></tr>`).join('');
     h+=grp('g:src','To Source',G.length+virt.length,rows?tbl(W,slim?['Item','Short','Status']:['Item','Short','Source','Status','From'].concat(mon?['$Estimate']:[]),rows):`<div style="padding:0 16px 14px">Nothing to source.</div>`,'',true);
@@ -294,16 +299,16 @@
 
   // ---------- the Sequencer's Equipment page: what covers each line, and gear that only lives in Needs
   const SEQDEPT={'Camera':'Camera','Lighting':'Electric','Grip & Electric':'Grip','Sound':'Sound'};
-  function coverText(it){const c=cfg();const items=(isNYU()&&c.school&&c.school.items)||[];const n=needs().find(x=>x.gear&&x.gk===it.id&&!x.cut);if(!items.length&&!n)return '';
-    const q=+it.q||0,sf=schoolFor(it,c),sq=Math.min(q,sf.q);const P=[];if(sq)P.push('School '+sq);else if(sf.set&&items.length)P.push('Not school gear');if(n)P.push(`${SW[n.src||'rent']} ${n.q??1} · ${LAD[n.src||'rent'][st(n)-1]}`);
-    const left=q-sq-(n?(+n.q||1):0);if(left>0)P.push(`<b style="color:#b00012">Short ${left}</b>`);const t=P.join(' · ');return items.length&&canEdit()?`<a style="cursor:pointer;color:inherit" title="Match to school gear" onclick="GroveNeeds.match('${it.id}')">${t||'Match'}</a>`:t}
-  function extraGear(dept){const ids=new Set(seqGear().map(x=>x.id));return needs().filter(n=>n.gear&&!n.cut&&SEQDEPT[n.dept]===dept&&!(n.gk&&ids.has(n.gk))).map(n=>({name:n.n,q:n.q??1,text:`${SW[n.src||'rent']} · ${LAD[n.src||'rent'][st(n)-1]}`,id:n.id}))}
+  function coverText(it){const c=cfg();const items=(isNYU()&&c.school&&c.school.items)||[];const N=onLine(it);if(!items.length&&!N.length)return '';
+    const q=+it.q||0,sf=schoolFor(it,c),sq=Math.min(q,sf.q);const P=[];if(sq)P.push('School '+sq);else if(sf.set&&items.length)P.push('Not school gear');for(const n of N)P.push(`${SW[n.src||'rent']} ${n.q??1} · ${LAD[n.src||'rent'][st(n)-1]}`);
+    const left=q-sq-N.reduce((s,n)=>s+(+n.q||1),0);if(left>0)P.push(`<b style="color:#b00012">Short ${left}</b>`);const t=P.join(' · ');return items.length&&canEdit()?`<a style="cursor:pointer;color:inherit" title="Match to school gear" onclick="GroveNeeds.match('${it.id}')">${t||'Match'}</a>`:t}
+  function extraGear(dept){const ids=new Set(seqGear().flatMap(gids));return needs().filter(n=>n.gear&&!n.cut&&SEQDEPT[n.dept]===dept&&!(n.gk&&ids.has(n.gk))).map(n=>({name:n.n,q:n.q??1,text:`${SW[n.src||'rent']} · ${LAD[n.src||'rent'][st(n)-1]}`,id:n.id}))}
 
   // what the Equipment line needs sourced now vs what this need holds. A drop on something already booked is only flagged.
-  function gearDiff(n,it,c){const want=Math.max(0,(+it.q||0)-schoolFor(it,c).q),have=+n.q||1;if(want===have||n.gig===want)return null;return {want,d:want-have,flag:want<have&&st(n)>=3}}
+  function gearDiff(n,it,c){const want=Math.max(0,(+it.q||0)-schoolFor(it,c).q-onLine(it).filter(x=>x.id!==n.id).reduce((s,x)=>s+(+x.q||1),0)),have=+n.q||1;if(want===have||n.gig===want)return null;return {want,d:want-have,flag:want<have&&st(n)>=3}}
   // pick which school item (or line inside a kit) covers an Equipment line
   let mq='';
-  function matchHTML(gid){const c=cfg();const it=seqGear().find(x=>x.id===gid);if(!it)return '';const items=(c.school&&c.school.items)||[];const cur=(c.glink||{})[gid]||'';const f=t=>!mq||String(t).toLowerCase().includes(mq.toLowerCase());
+  function matchHTML(gid){const c=cfg();const it=seqGear().find(x=>x.id===gid);if(!it)return '';const items=(c.school&&c.school.items)||[];const cur=gl(c,it);const f=t=>!mq||String(t).toLowerCase().includes(mq.toLowerCase());
     const opt=(v,label,sub)=>`<button type="button" class="nd-btn" style="display:block;width:100%;text-align:left;margin-top:-1.5px;${sub?'padding-left:28px;font-weight:400;':''}${cur===v?'background:#111;color:#fff;':''}" onclick="GroveNeeds.matchSet('${gid}','${v}')">${label}</button>`;
     let h='';for(const d of GDEPTS){let b='';for(const x of items.filter(z=>z.dept===d)){const kids=(x.kit||[]).map((k,i)=>[k,i]).filter(([k])=>f(k));if(!f(x.name)&&!kids.length)continue;b+=opt(x.id,`${e(x.name)} × ${e(x.q)}`);for(const [k,i] of kids)b+=opt(x.id+'#'+i,e(k),1)}if(b)h+=`<h3 style="margin:12px 0 6px;font-size:11px;letter-spacing:.06em">${e(d).toUpperCase()}</h3>${b}`}
     return `<h2>${e(it.name)} × ${e(it.q)}</h2><input type="search" id="ndMq" placeholder="Search" aria-label="Search school gear" value="${e(mq)}" oninput="GroveNeeds.matchQ('${gid}',this.value)" style="width:100%;box-sizing:border-box;font:inherit;border:1.5px solid #c9c0b0;padding:7px 9px;margin:8px 0">
@@ -476,11 +481,11 @@
     addGear(){const id=add('Camera','',{gear:true,src:'rent'});sel=id;render()},
     gearSrc(gid){const it=seqGear().find(x=>x.id===gid);if(!it)return;const c=cfg();const sq=schoolFor(it,c).q;const dept={Camera:'Camera',Grip:'Grip & Electric',Electric:'Lighting',Sound:'Sound'}[it.dept]||'Camera';
       const id=add(dept,it.name,{gear:true,src:'rent',gk:gid,q:Math.max(1,(+it.q||1)-sq)});sel=id;render()},
-    gearIgn(gid,back){const c=cfg();if(back)delete c.gign[gid];else c.gign[gid]=1;putCfg(c);render()},
-    gearUpd(id){const n=get(id);const it=n&&seqGear().find(x=>x.id===n.gk);if(!it||!canEdit())return;const df=gearDiff(n,it,cfg());if(!df||df.flag)return;if(df.want===0)n.cut=true;else n.q=df.want;delete n.gig;put(n);render()},
-    gearKeep(id){const n=get(id);const it=n&&seqGear().find(x=>x.id===n.gk);if(!it||!canEdit())return;const df=gearDiff(n,it,cfg());if(!df)return;n.gig=df.want;put(n);render()},
+    gearIgn(gid,back){const c=cfg();if(back)for(const g of gids(lineOf(gid)||{id:gid}))delete c.gign[g];else c.gign[gid]=1;putCfg(c);render()},
+    gearUpd(id){const n=get(id);const it=n&&lineOf(n.gk);if(!it||!canEdit())return;const df=gearDiff(n,it,cfg());if(!df||df.flag)return;if(df.want===0)n.cut=true;else n.q=df.want;delete n.gig;put(n);render()},
+    gearKeep(id){const n=get(id);const it=n&&lineOf(n.gk);if(!it||!canEdit())return;const df=gearDiff(n,it,cfg());if(!df)return;n.gig=df.want;put(n);render()},
     match,matchQ(gid,v){mq=v;const b=document.querySelector('#mdl .mbox');if(b){b.innerHTML=matchHTML(gid);const i=document.getElementById('ndMq');if(i){i.focus();i.setSelectionRange(v.length,v.length)}}},
-    matchSet(gid,v){if(!canEdit())return;const c=cfg();c.glink=c.glink||{};if(v)c.glink[gid]=v;else delete c.glink[gid];putCfg(c);closeModal();render()},
+    matchSet(gid,v){if(!canEdit())return;const c=cfg();c.glink=c.glink||{};for(const g of gids(lineOf(gid)||{id:gid}))delete c.glink[g];if(v)c.glink[gid]=v;putCfg(c);closeModal();render()},
     kitTog(id,on){on?kitOpen.add(id):kitOpen.delete(id)},
     kitSet(id,i,v){if(!canEdit())return;const c=cfg();const x=c.school&&(c.school.items||[]).find(z=>z.id===id);if(!x)return;x.kit=x.kit||[];v=String(v).trim();if(v){x.kit[i]=v}else{if(i>=x.kit.length)return;x.kit.splice(i,1);const L=c.glink||{};for(const g in L){const [iid,ix]=String(L[g]).split('#');if(iid===id&&ix!=null){if(+ix===i)delete L[g];else if(+ix>i)L[g]=iid+'#'+(+ix-1)}}}x.ke=true;kitOpen.add(id);putCfg(c);render()},
     drop(id,f,v){const c=cfg();const x=(c.drop||[]).find(z=>z.id===id);if(!x)return;if(f==='x')c.drop=c.drop.filter(z=>z.id!==id);else if(f==='ren'){if(x.ren)return;x.ren=true;x.back=biz2(x.back||today())}else{x[f]=v;if(f==='out'){x.back=biz2(v);x.ren=false}}putCfg(c);render()},
@@ -489,6 +494,6 @@
     coverText,extraGear,importSheet,importGo,_parse:parseSheet,_review:review,
     // for the hub, the Sequencer and call sheets
     all:needs,daysOf,scenesOf,due(){try{const t=addD(today(),7);return tasks().filter(x=>!x.back&&x.when&&x.when<=t).length}catch(x){return 0}},
-    covers(gid){const n=needs().find(x=>x.gear&&x.gk===gid&&!x.cut);return n?{q:+n.q||1,st:st(n),word:LAD[n.src||'rent'][st(n)-1]}:null},
+    covers(gid){const n=onLine(lineOf(gid)||{id:gid})[0];return n?{q:+n.q||1,st:st(n),word:LAD[n.src||'rent'][st(n)-1]}:null},
     seed(h,o){for(const x of o.needs||[]){const d=Object.assign({},x);const id=d.id;const m=d.m;const acc=d.acc;delete d.id;delete d.m;delete d.acc;if(m&&acc)m.bud=[m.acct||acctFor(d),d.n,d.q??1,d.cut||d.src==='borrow'||d.src==='owned'?0:(num(m.est)??''),d.cut?1:0].join('|');h.put(id,{t:'nd',ar:'needs',w:['needs'],d});if(m)h.sensPut(id,'money',m)}if(o.cfg)h.put('needs',{t:'needs',ar:'needs',w:['needs'],d:o.cfg})}};
 })();
