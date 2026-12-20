@@ -474,7 +474,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     // the production itself (members, stages, settings): only a real change redraws, and the page stays where it was
     const face=()=>JSON.stringify(Object.assign({},h.doc,{updated:0,touch:0}));let had='';const keep=fn=>window.GroveKeep?GroveKeep.around(fn):fn();
     h.on(ids=>{if(H!==h)return;if(ids.includes('$gone')){toast('This production was deleted, or you were removed from it.');home();return}
-      if(!ids.includes('$prod')&&view==='stage')spFresh();if(ids.includes('$prod')){if(!H.member()&&!H.isOwner()){toast('You were removed from this production.');home();return}{const f=face();if(f===had)return;had=f}if(view==='team'&&!$('gShell').hidden){if(window.GroveTeam)GroveTeam.redraw()}else if(view==='hub'&&!$('gShell').hidden)keep(hub);else if(view==='stage'&&!$('gShell').hidden)keep(()=>stagePage(stage));else if(GroveBoard.tool())toolChrome()}});}
+      if(!ids.includes('$prod')&&view==='stage')spFresh();if(ids.includes('$prod')){if(!H.member()&&!H.isOwner()){toast('You were removed from this production.');home();return}{const f=face();if(f===had)return;had=f}GroveKeep.free(()=>{if(H!==h)return;if(view==='team'&&!$('gShell').hidden){if(window.GroveTeam)GroveTeam.redraw()}else if(view==='hub'&&!$('gShell').hidden)keep(hub);else if(view==='stage'&&!$('gShell').hidden)keep(()=>stagePage(stage));else if(GroveBoard.tool())toolChrome()})}});}
   function prompt(w,changes){const t=w&&D().tool(w.tool);
     const box=document.createElement('div');box.className='gpr';box.id='gPrompt';
     box.innerHTML=`<div class="bx" role="dialog" aria-label="Open ${e(H.doc.title)}"><h2>${e(H.doc.title)}</h2><div class="opts">

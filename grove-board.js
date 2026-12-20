@@ -95,8 +95,8 @@
   const MINE=new Set(['scene','script','day','cast','loc','el','board','link','sched','ver','shot','seq','gear','sdsrc']);let remAll=false,remAt=0,lastKey=0;
   ['keydown','input','pointerdown','pointermove'].forEach(t=>window.addEventListener(t,ev=>{if(t!=='pointermove'||ev.buttons)lastKey=Date.now()},{capture:true,passive:true}));
   function remote(ids){if(ids.some(i=>{const r=H&&H.records.get(i);return i[0]!=='$'&&(!r||MINE.has(r.t))}))remAll=true;if(!remAt)remAt=Date.now();clearTimeout(remoteT);
-    const go=()=>{if(Date.now()-lastKey<900&&Date.now()-remAt<6000){remoteT=setTimeout(go,300);return}remAt=0;const all=remAll;remAll=false;if(all)applyRemote();else if(H&&PROD)render()};remoteT=setTimeout(go,300)}
-  function applyRemote(own){clearTimeout(remoteT);if(!H||!PROD)return;if(SCN){remoteT=setTimeout(applyRemote,2000);return}
+    const go=()=>{if(window.GroveKeep&&GroveKeep.pressed()||Date.now()-lastKey<900&&Date.now()-remAt<6000){remoteT=setTimeout(go,300);return}remAt=0;const all=remAll;remAll=false;if(all)applyRemote();else if(H&&PROD)render()};remoteT=setTimeout(go,300)}
+  function applyRemote(own){clearTimeout(remoteT);if(!H||!PROD)return;if(window.GroveKeep&&GroveKeep.pressed()){remoteT=setTimeout(()=>applyRemote(own),60);return}if(SCN){remoteT=setTimeout(applyRemote,2000);return}
     push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.sdApplied=prod.sdApplied;PROD.fdc=prod.fdc;PROD.versions=prod.versions;PROD.title=prod.title;
     undoBusy=true;try{setData(st)}finally{undoBusy=false}
     last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
@@ -161,7 +161,7 @@
   function sdWatch(h){let mine=null,un=null,busy=false;
     const pull=async(id,up)=>{if(busy)return;busy=true;try{const src=h.get('sdsrc');if(src&&src.d&&src.d.id===id&&src.d.up===up)return;
         const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const cur=h.get('sdsrc');
-        if(!cur||!cur.d||cur.d.h!==hsh||cur.d.id!==id){h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});sdTakeOn(h)}}
+        if(!cur||!cur.d||cur.d.h!==hsh||cur.d.id!==id){h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});GroveKeep.free(()=>sdTakeOn(h))}}
       catch(e){}finally{busy=false}};
     const follow=()=>{const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;const id=sd&&sd.kind!=='fd'&&sd.by===(CFAccount.user()||{}).uid?sd.id:null;
       if(id===mine)return;if(un){un();un=null}mine=id;if(!id)return;const col=CFAccount.collection('scriptdesk');if(!col)return;

@@ -216,7 +216,7 @@
     try{const pp=document.getElementById('pp');const L=window.lpSel;const k=L&&SEQ.key[L];if(page==='Lighting Plan'&&pp&&k&&k.sp&&!pp.querySelector('.spi-src')){const hd=pp.querySelector('.phd');
       if(hd)hd.insertAdjacentHTML('afterend',`<div class="sec spi-src"><h3>Shot Plot</h3><div>Sc ${esc(k.sp.sc)} · ${esc(k.sp.name)}</div><div class="spi-srcb"><button type="button" class="btn" onclick="spiReview('${esc(L)}')">Open in Shot Plot</button>${canEdit()?`<button type="button" class="btn" onclick="spiUnlink('${esc(L)}')">Unlink</button>`:''}</div></div>`)}}catch(e){}};
   // a change from Shot Plot arrives: take it in
-  let hooked=null;setInterval(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(ids.some(i=>/^sp~/.test(i))&&typeof PROD!=='undefined'&&PROD){if(sync()||/Lighting Plan|Day Shooting Order/.test(typeof page!=='undefined'?page:''))render()}})},1500);
+  let hooked=null;setInterval(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(ids.some(i=>/^sp~/.test(i))&&typeof PROD!=='undefined'&&PROD){if(sync()||/Lighting Plan|Day Shooting Order/.test(typeof page!=='undefined'?page:''))GroveKeep.free(render)}})},1500);
 
   Object.assign(window,{spiOpen:openImport,spiGo:go,spiDo:decide,spiReview:review,
     spiOn(k,i,v){const r=IM&&IM.plans[k]&&IM.plans[k].rows[i];if(!r)return;r.on=!!v;drawImport()},

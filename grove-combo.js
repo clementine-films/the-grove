@@ -12,7 +12,7 @@
     rig:{n:'rig',list:()=>Object.keys(SEQ.rigs),add:v=>{SEQ.rigs[v]=5},ph:'Same as before'}};
   // G&E per shot: the production's grip list, and anything a shot already has
   const grip=()=>(SEQ.lib||(SEQ.lib=lpLibDefault())).grip;
-  F.gne={multi:1,n:'G&E',list:()=>both(grip(),[...new Set(Object.values(SEQ.shots).flatMap(x=>x.gne||[]))]),add:v=>{grip().push(v)}};
+  F.gne={multi:1,n:'G&E',pre:x=>x.pre||(window.lpIdGear?lpIdGear(x):[]),list:()=>both(grip(),[...new Set(Object.values(SEQ.shots).flatMap(x=>x.gne||[]).concat(window.lpAllGear?lpAllGear():[]))]),add:v=>{grip().push(v)}};
   // Lighting Plan: what is already on the plan first, then the standard ones
   const onPlan=k=>[...new Set(Object.values(SEQ.key||{}).flatMap(x=>(x.rows||[]).map(r=>r[k]).filter(Boolean)))];const both=(a,b)=>a.concat(b.filter(v=>!a.includes(v)));
   const DIM=['100%','90%','80%','70%','60%','50%','40%','30%','20%','10%','2700K','3000K','3200K','4000K','4300K','5000K','5600K','6500K'];
@@ -61,11 +61,11 @@
   function html(id,k,label){const x=sh(id);if(!x)return '';const f=F[k];const at=`class="gcbi" data-cb="${k}" data-id="${e(id)}" data-k="cb:${e(id)}:${k}" aria-label="${e(label)}" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="words" spellcheck="false" data-1p-ignore data-lpignore="true"`;
     if(f.tc)return `<div class="gcbx mul tc" data-f="${k}">${f.chip?f.chip(x,id):cur(x,k).map((v,i)=>`<span class="chip">${e(v)}<button type="button" class="cx" tabindex="-1" aria-label="Remove ${e(v)}" data-cbx="${i}">✕</button></span>`).join('')}<input ${at} value=""></div>`;
     if(f.wrap)return `<div class="gcbx wr${k==='mount'?' wide':''}"><span class="gh" aria-hidden="true">${e(cur(x,k))}\u200b</span><textarea rows="1" ${at}>${e(cur(x,k))}</textarea></div>`;
-    return f.multi?`<div class="gcbx mul">${cur(x,k).map((v,i)=>`<span class="sqchip">${e(v)}<button type="button" tabindex="-1" aria-label="Remove ${e(v)}" data-cbx="${i}">✕</button></span>`).join('')}<input ${at} value="" placeholder="${cur(x,k).length?'':'Type or pick'}"></div>`
+    return f.multi?`<div class="gcbx mul">${f.pre?f.pre(x).map(v=>`<span class="sqchip">${e(v)}</span>`).join(''):''}${cur(x,k).map((v,i)=>`<span class="sqchip">${e(v)}<button type="button" tabindex="-1" aria-label="Remove ${e(v)}" data-cbx="${i}">✕</button></span>`).join('')}<input ${at} value="" placeholder="${cur(x,k).length?'':'Type or pick'}"></div>`
       :`<div class="gcbx"><input ${at} value="${e(cur(x,k))}" placeholder="${e(f.ph||'Type or pick')}"></div>`}
 
   // what the list shows for what's typed: an exact name first, then names that start with it, then names with it inside
-  function opts(i){const k=i.dataset.cb,f=F[k],x=sh(i.dataset.id);if(!x)return [];const Q=f.qty&&typed.has(i)?f.qty(i.value):null,txt=Q?Q.n:i.value.trim();const q=typed.has(i)?low(txt):'';const has=f.multi&&!(Q&&Q.q)?cur(x,k):[];
+  function opts(i){const k=i.dataset.cb,f=F[k],x=sh(i.dataset.id);if(!x)return [];const Q=f.qty&&typed.has(i)?f.qty(i.value):null,txt=Q?Q.n:i.value.trim();const q=typed.has(i)?low(txt):'';const has=(f.multi&&!(Q&&Q.q)?cur(x,k):[]).concat(f.pre?f.pre(x):[]);
     const L=f.list().filter(v=>!has.includes(v));if(!q)return L.map(v=>({v}));
     const rank=v=>{const t=low(v);return t===q?0:t.startsWith(q)?1:new RegExp('(^|[\\s/(+&-])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t)?2:t.includes(q)?3:9};
     const out=L.map((v,n)=>({v,r:rank(v),n})).filter(o=>o.r<9).sort((a,b)=>a.r-b.r||a.n-b.n);
@@ -100,7 +100,7 @@
   // leaving the box: what was typed counts (the highlighted choice); an emptied Lens or Rig is cleared
   function settle(i,stay){if(!typed.has(i)){closeOf(i);return false}const k=i.dataset.cb,f=F[k],x=sh(i.dataset.id);const q=i.value.trim();
     if(!q){typed.delete(i);i.__dirty=false;closeOf(i);if(!f.multi&&x&&x[k]){put(f,()=>{x[k]=''});if(op)draw2();return true}return false}
-    if(f.multi&&!f.push&&x&&(x[k]||[]).some(v=>low(v)===low(q))){typed.delete(i);i.__dirty=false;i.value='';closeOf(i);return false}
+    if(f.multi&&!f.push&&x&&(x[k]||[]).concat(f.pre?f.pre(x):[]).some(v=>low(v)===low(q))){typed.delete(i);i.__dirty=false;i.value='';closeOf(i);return false}
     const hi=op&&op.i===i?op.hi:0;const L=opts(i);take(i,L[Math.min(hi,L.length-1)],stay);return true}
 
   // a comma takes what is before it, like Return; a whole list can be pasted in

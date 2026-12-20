@@ -2,14 +2,14 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**NEXT SESSION, START HERE (Dec 19, late evening): 1.2 (P8), 1.4 rest (P7) and 1.7 (P14) are BUILT AND LIVE (board-v1797741900), see
+**NEXT SESSION, START HERE (Dec 19, late evening): 1.2 (P8), 1.4 rest (P7) and 1.7 (P14) are BUILT AND LIVE (board-v1797744000), see
 "## Dec 19 (22:43–)" below. Continue the fix-1 list in order: next is **1.8 homes (P15)**: start from her answers under "1.8 homes" in
 "## Dec 15 (21:20–)" and the P15 findings; then 1.9 date module (P16), 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then
 discuss removing people from the budget. **Waiting on her:** the Send To Shot Plot mock (same section). Spec: the Master Findings doc's P-rows (Claude Docs
 slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9; each P-row's "Sources" are findings on the audit pages linked from its Source Index tab). Held, not agreed: the
 Schedule side menu folding away on a phone (she said "not yet").
 
-## Dec 19 (22:43–) — 1.2, 1.4 rest, 1.7 BUILT AND LIVE (board-v1797741900). Send To Shot Plot MOCKED, waiting for Arsh Dhillon. NEXT is 1.8.
+## Dec 19 (22:43–) — 1.2, 1.4 rest, 1.7 BUILT AND LIVE (board-v1797744000). Send To Shot Plot MOCKED, waiting for Arsh Dhillon. NEXT is 1.8.
 **1.2 (P8) Two people never overwrite each other.** Done in the record layer, for EVERY record, so no tool had to change (the Dec 15 list named four records).
 - **grove-ops.js (new, before grove-data.js):** a record = its last whole copy (`dj`, or pieces) + `f`, one entry per changed field: `'days/3/rows/#iab12/tk|<device>' = '<when, base 36>:<json>'`
   ('' = removed, '?' = only if nothing is there). `GroveOps.diff / fresh / stamp / play / merge3`. Entries are played in the order they were made, so a phone that was offline
@@ -34,10 +34,22 @@ Schedule side menu folding away on a phone (she said "not yet").
 - Each Light ID becomes (or updates) a setup of that name; shots with no Light ID go in one setup per scene. Carries: scene heading, shot name, action → description, type → size, movement, lens, rig → support, cast. Stays here: day, times, takes, reset, pickup-safe, notes, G&E.
 - Matched by a permanent link both sides keep (the Grove shot id on Shot Plot's shot; `spx` here), then by scene + letter, so never twice. Drawings are never touched.
 - After the first send those shots stay in step both ways, field by field. Same field changed on both sides, or a shot removed here that has a plan there: one card in Shot Plot asks.
-**Tests (design/harness):** ops.test.mjs (20,000 random records), save2.mjs 17 (two signed-in people, offline phone, large record, refresh), team.mjs 11 (8 on a phone), costs.mjs 22 (3 blank), at 1440x900, 1280x800 and 390x844; two.mjs = the second person. Regression: links 43 at all three, links2 11, linksblank 5, sdren-e2e 11, live 176, dpr 60, openundo 23. `reg.sh W H "" test…` runs several
+**Tests (design/harness):** ops.test.mjs (20,000 random records), save2.mjs 17 (two signed-in people, offline phone, large record, refresh), team.mjs 11 (8 on a phone), costs.mjs 22 (3 blank), at 1440x900, 1280x800 and 390x844; two.mjs = the second person. Regression: links 43 at all three, links2 11, linksblank 5, sdren-e2e 11, live 176, dpr 60, openundo 23. `up.sh` starts the emulators and servers (restart them every hour or so: a full emulator gets slow enough to fail tests), `reg.sh W H "" test…` runs several
   (`PORT=8010` = a copy of the site, so a test isn't disturbed by edits). grid 49/50: "a select keeps its own ↑ ↓" fails on the version before too (the Lighting Plan has no select there since Dec 18).
   spi 32/35 and toolkeys 28/1 stop in the same places on the version before. The spi one is worth a look: after the Dec 18 Light ID changes, a live change from Shot Plot puts up a card where it used to apply by itself.
-- **Another chat (Dec 19) is changing grove-light.js and grove-shotlist.js** (picking, G&E shown from the Light ID, clicks lost to a redraw). Not touched here; its redraw fix may overlap `settle` / `remote`.
+- Merged with the other Dec 19 chat's build (G&E stays on the Shot List, picking with gaps, no clicks lost): redraws from others wait for its `GroveKeep.pressed()` too.
+
+## Dec 18 (15:37–) — G&E stays on the Shot List; picking with gaps; no lost clicks, no jumping. BUILT AND LIVE (board-v1797640000). NEXT is still fix-1 at 1.2.
+Her report: after sending shots to a Light ID, their G&E "disappears from the shot list for good", and she couldn't skip shots when picking.
+- **G&E stays in view.** The gear still has one home (the Light ID), but the Shot List, the shot panel, the picked-shots bar and the shooting order show it, read live (`lpShown`, `lpIdGear` in grove-light.js), then the shot's own extras. Shots sent before this show theirs again by themselves. Typing in the cell only changes the shot's extras; a Light ID's item can't be dropped from one shot (a message says which Light ID has it).
+- **It comes back** to the shot when it leaves its Light ID: No Light ID, unticked in the picker, the Light ID deleted or pasted over, or New Light ID from a shot on another (`giveBack`; `shot.gx` = what it gave). A shot sent before `gx` existed gets the Light ID's gear.
+- An item typed again on a shot whose Light ID has it is the same item, counted once (replaces "counts on top" from 14:11; quantity goes on the Light ID).
+- **Picking:** the first shot counts wherever in its row it was clicked; an open list closes when ⌘ or ⇧ is held (it covered the rows below and took the clicks); with shots picked, a plain click on a shot's letter adds or takes off instead of clearing all; ⇧click keeps what ⌘click picked.
+- **My own save redraws nothing** (`take` in grove-data.js). It was read as a teammate's change and rebuilt the page about 2 seconds after every edit. A teammate's change waits until the mouse is up (`GroveKeep.pressed`, `GroveKeep.free`).
+- **A click is never lost to a redraw** (grove-keep.js): leaving a field saves it and rebuilds the page between press and release; the same button now still gets its click. Before: 17 of 24 pages lost it.
+- **Print previews hold the page's place** while they refill (`prop`).
+- Tests: show18 47 (1440, 1280, blank), 32 at 390 px (sample, blank); echo18 11; press18 every page, 1440 and 1280; still18 all 98 pages, 1440 and 390 px; ge2lid18 29, pick18 12, each18 35, gne18 67, lid18 72, type18 61, drag18 97, flow18 48, money 41, openundo 23, small 15.
+- Fail the same on the version before (not looked into): jbsteps 2 (crew call typed; start over keeps Crew Meet), grid 1 (a select's ↑ ↓), cover 1 (crew line order), ins 2 (two requests; removed one).
 
 ## Dec 18 (14:51–) — New Light ID For Each Setup. BUILT AND LIVE (board-v1797630000). NEXT is still fix-1 at 1.2.
 Agreed with Arsh Dhillon (replaces the "within a scene" idea in the 14:39 section). In the picked-shots bar's Light ID menu, with two or more shots picked (`lpEachSetup` in grove-light.js, `each` in grove-shotlist.js):
@@ -45,7 +57,7 @@ Agreed with Arsh Dhillon (replaces the "within a scene" idea in the 14:39 sectio
 - My readings, told to her: the D/N must be the same time of day (MORNING isn't DAY); CONTINUOUS / LATER / SAME take the scene before's; INT and EXT of one set name are two places; a scene with no set name matches only itself.
 - A shot with the setup plus one extra item gets its own Light ID, because its G&E doesn't match.
 - Fixed with it: a message was hidden behind the picked-shots bar; it now shows above it (`--slh`).
-- **Found, NOT fixed, older than this build:** the whole page is redrawn about 2 seconds after an edit (the save landing). If that happens between pressing and releasing the mouse, the click is lost (seen once in a test, then forced: press a scene's heading, `render()`, release → nothing picked). It can hit any button. Fix idea: hold that redraw while the pointer is down.
+- Found here: clicks lost to the redraw after an edit. Fixed in 15:37.
 - Tests: each18.mjs 35 at 1440 (sample and blank) and 1280, 33 at 390 px (sample and blank); lid18 72, ge2lid18 29, pick18 12, gne18 67, flow18 48, fix18 10, type18 61, drag18 97. Harness: firebase-tools 15 needs Java 25; `npm i firebase-tools@14` runs on the workspace's Java.
 
 ## Dec 18 (14:45–) — POLISH STAGE PLAN (The Grove + Script Desk). Agreed with Arsh Dhillon in chat where marked. NOTHING BUILT. It belongs to build-order item 10 (whole-site audit + polish pass); NEXT is still fix-1 at 1.2.

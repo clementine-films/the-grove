@@ -144,10 +144,13 @@
     async function readParts(id,o,src){const q=await PROD(pid).collection('rec').doc(id).collection('parts').get(src?{source:src}:undefined);const L=[];
       q.docs.forEach(p=>{const m=/^(?:(.+)-)?(\d+)$/.exec(p.id);if(m&&(m[1]||'')===(o.pv||''))L[+m[2]]=p.data().j});if(L.length<o.n)return null;let j='';for(let k=0;k<o.n;k++){if(L[k]==null)return null;j+=L[k]}
       return parse(j)===null?null:j}
+    const tries=new Map();function late(id,o){const n=(tries.get(o)||0)+1;tries.set(o,n);if(n>40){wait.delete(id);return}setTimeout(()=>{if(wait.get(id)===o&&H._ls.length)fillParts().then(l=>{if(l.length)emit(l,'server')})},Math.min(1500*n,15000))}
     async function fillParts(){const out=[];for(const [id,o] of [...wait]){let j=null;
         if(o.pv)try{j=await readParts(id,o,'cache')}catch(e){}
-        for(let k=0;j==null&&k<5&&wait.get(id)===o;k++){if(k)await new Promise(r=>setTimeout(r,600*k));try{j=await readParts(id,o)}catch(e){if(!navigator.onLine)break}}
-        if(wait.get(id)!==o)continue;wait.delete(id);if(j==null)continue;if(o.pv)PJ.set(id,{pv:o.pv,j});const r=settle(id,o,j);if(r)out.push(r)}return out}
+        for(let k=0;j==null&&k<2&&wait.get(id)===o;k++){if(k)await new Promise(r=>setTimeout(r,500));try{j=await readParts(id,o)}catch(e){if(!navigator.onLine)break}}
+        if(wait.get(id)!==o)continue;
+        // its pieces aren't all there yet (they're still being written, or the connection is slow): asked for again in a moment
+        if(j==null){late(id,o);continue}wait.delete(id);if(o.pv)PJ.set(id,{pv:o.pv,j});const r=settle(id,o,j);if(r)out.push(r)}return out}
 
     H.ready=(async()=>{await A().init();
       const snap=await PROD(pid).get();if(!snap.exists)throw {code:'not-found'};H.doc=snap.data();
@@ -181,6 +184,8 @@
     // a save that changes nothing writes nothing (opening a tool, redrawing a page): returns 'same'
     H.put=(id,o)=>{const cur=H.records.get(id);const ar=(cur&&cur.ar)||o.ar,w=(cur&&cur.w&&cur.w.length?cur.w:o.w)||[ar];
       if(!H.canEdit(w)&&!H.isOwner())return false;
+      // a large record whose pieces haven't all arrived yet: nothing may be saved over it
+      if(cur&&cur._parts)return false;
       const j=JSON.stringify(o.d===undefined?null:o.d);
       if(cur&&!cur.x&&!cur._parts&&(!o.t||o.t===cur.t)&&(cur._j===j||cur._j&&O.eq(parse(cur._j),parse(j))))return 'same';
       const r={id,ar,w,t:o.t||(cur&&cur.t),d:o.d,_j:j,up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur&&!cur.x?(cur._b!==undefined?cur._b:null):null,_nf:cur?cur._nf:0,_full:!!(cur&&(cur.x||cur._parts||cur._full))};

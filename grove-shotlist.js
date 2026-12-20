@@ -18,7 +18,7 @@
 
   // ---------- what a cell says
   const castOf=sc=>{const s=S[sc]||{};const L=(s.cast||[]).filter(k=>CAST[k]);return (L.length?L.slice().sort(castCmp):castKs().map(k=>isNaN(k)?k:+k))};
-  function text(x,c){if(!x)return '';switch(c){case 'sh':return String(x.sc)+(x.sh??'');case 'type':case 'mv':case 'gne':return (x[c]||[]).join(', ');case 'cast':return castNos(x.cast).join(', ');
+  function text(x,c){if(!x)return '';switch(c){case 'sh':return String(x.sc)+(x.sh??'');case 'type':case 'mv':return (x[c]||[]).join(', ');case 'gne':return lpShown(x).join(', ');case 'cast':return castNos(x.cast).join(', ');
     case 'dp':return dpTxt(x);case 'sched':return seqSched(x.id).join(', ');case 'reset':return x.reset||'Normal';default:return x[c]==null?'':String(x[c])}}
   // ---------- what a cell offers: v = the value, l = what the list says, t = what the cell says
   function offers(sc,c){const F=GroveCombo.F;if(F[c])return F[c].list().map(v=>({v,l:v,t:v}));
@@ -111,15 +111,16 @@
     const one=t=>{const q=low(t);const own=x&&MAKE.includes(c)&&[].concat(x[c]||[]).find(y=>low(y)===q);if(own)return own;
       if(chosen&&chosen.c===c&&chosen.s.some(y=>low(y)===q)){const y=chosen.s.find(y=>low(y)===q);if(!L.some(o=>o.v===y))made.push(y);return y}
       const m=c==='sched'?L.filter(o=>o.t===q.replace(/^day\s*/,'')||low(o.l)===q):whole&&F&&c!=='lens'?L.filter(o=>low(o.v)===q):find(L,q);if(m.length)return m[0].v;if(F){made.push(t);return t}return undefined};
-    const parts=MANY.includes(c)?v.split(c==='cast'&&/^[\d\s,&]+$/.test(v)?/[\s,&]+/:',').map(t=>t.trim()).filter(Boolean):v?[v]:[];const out=[],miss=[];
-    for(let i=0;i<parts.length;i++){if(c==='gne'&&!(pick&&i===parts.length-1)){const g=same(parts[i]);if(g){g.forEach(v=>{if(!out.includes(v))out.push(v)});continue}if(whole)parts[i]=parts[i].replace(/\.$/,'')}
+    const parts=MANY.includes(c)?v.split(c==='cast'&&/^[\d\s,&]+$/.test(v)?/[\s,&]+/:',').map(t=>t.trim()).filter(Boolean):v?[v]:[];const out=[],miss=[];const idg=c==='gne'&&x?lpIdGear(x):[],seen=[];
+    for(let i=0;i<parts.length;i++){if(idg.length){const t=pick&&i===parts.length-1?pick.v:parts[i],g=idg.find(g=>lpSameGE(g,t));if(g){seen.push(g);continue}}if(c==='gne'&&!(pick&&i===parts.length-1)){const g=same(parts[i]);if(g){g.forEach(v=>{if(!out.includes(v)&&!idg.some(g=>lpSameGE(g,v)))out.push(v)});continue}if(whole)parts[i]=parts[i].replace(/\.$/,'')}
       const val=pick&&i===parts.length-1?(pick.nw&&made.push(pick.v),pick.v):one(parts[i]);if(val===undefined){miss.push(parts[i]);continue}if(!out.some(o=>String(o)===String(val)))out.push(val)}
     // one that isn't in the scene doesn't cost the others
     if(miss.length){if(!out.length)return {bad:bad(miss[0])};say(miss.map(bad).join(' · '))}
+    {const gone=idg.filter(g=>!seen.includes(g));if(gone.length&&!whole)say(`${gone.join(', ')}: on Light ID ${x.light}`)}
     return {set:y=>{made.forEach(m=>{if(F&&!F.list().includes(m))F.add(m)});
       if(c==='type'||c==='mv'||c==='gne'||c==='dp')y[c]=out;else if(c==='cast')y.cast=out.sort((a,b)=>a-b);else if(c==='reset')y.reset=out[0]||'Normal';else if(c==='sched')seqPlace([y.id],out[0]);else y[c]=out[0]||''}}}
   // "Same as 2A" takes what 2A has
-  const same=t=>{const m=/^same\s+(?:g&e\s+)?as\s+(?:shot\s+)?(\S+?)\.?$/i.exec(t),y=m&&Object.values(SEQ.shots).find(s=>low(String(s.sc)+(s.sh??''))===low(m[1]));return y?(y.gne||[]).slice():null};
+  const same=t=>{const m=/^same\s+(?:g&e\s+)?as\s+(?:shot\s+)?(\S+?)\.?$/i.exec(t),y=m&&Object.values(SEQ.shots).find(s=>low(String(s.sc)+(s.sh??''))===low(m[1]));return y?lpShown(y):null};
   let chosen=null;
   function saved(fn){const h=H();saveNow();if(h&&h.undoStep)h.undoStep();fn();saveNow();if(h&&h.undoStep)h.undoStep()}
   // put a value on a shot; a blank row becomes the shot. Returns false when it couldn't be used.
@@ -238,24 +239,24 @@
 
   // ---------- picking several shots: ⇧click or ⌘click a shot's letter, ⇧↑ ⇧↓ from it, or a scene's heading. What they all share in
   // G&E is in the bar at the bottom: adding there adds it to every one of them, ✕ takes it off every one
-  let SEL=[],anchor=null;
+  let SEL=[],anchor=null,base=[],first=null;
   const shown=()=>[...$m().querySelectorAll('table.sl tr[data-shot]')].map(t=>t.dataset.shot);
   const letter=t=>{const g=t.closest&&t.closest('table.sl tr[data-shot] td[data-col=sh]');return g&&g.parentNode.dataset.shot};
   // ⌘click works anywhere in the row
   const rowAt=t=>{const r=t.closest&&!t.closest('button,select,a,.slgr,td[data-col=bd]')&&t.closest('table.sl tr[data-shot]');return r&&r.dataset.shot};
   function pick(id,how){const O=shown();if(window.GroveSeqDrag&&GroveSeqDrag.picked().length)GroveSeqDrag.clear();
-    if(how==='run'){if(!anchor||!O.includes(anchor)){const a=document.activeElement,r=isF(a)&&SEQ.shots[a.dataset.row]?a.dataset.row:seqSel;anchor=r&&O.includes(r)?r:id}let a=O.indexOf(anchor),b=O.indexOf(id);if(a>b)[a,b]=[b,a];SEL=O.slice(a,b+1)}
-    // a shot clicked first (its panel is open) counts as the first one picked, as in Finder
-    else{if(how==='one'&&!SEL.length&&anchor&&anchor!==id&&seqSel===anchor&&!touch())SEL=[anchor];SEL=O.filter(x=>x===id?!SEL.includes(id):SEL.includes(x));anchor=id}paint()}
-  function pickScene(sc){const O=shown(),M=O.filter(id=>String(SEQ.shots[id].sc)===sc);if(!M.length)return;if(window.GroveSeqDrag&&GroveSeqDrag.picked().length)GroveSeqDrag.clear();const all=M.every(id=>SEL.includes(id));SEL=O.filter(id=>M.includes(id)?!all:SEL.includes(id));anchor=M[0];paint()}
-  const unpick=()=>{if(!SEL.length)return;SEL=[];anchor=null;paint()};
+    if(how==='run'){if(!anchor||!O.includes(anchor)){const a=document.activeElement,r=isF(a)&&SEQ.shots[a.dataset.row]?a.dataset.row:seqSel;anchor=r&&O.includes(r)?r:id}let a=O.indexOf(anchor),b=O.indexOf(id);if(a>b)[a,b]=[b,a];const run=O.slice(a,b+1);SEL=O.filter(x=>run.includes(x)||base.includes(x))}
+    // the shot clicked first, anywhere in its row, counts as the first one picked, as in Finder
+    else{if(how==='one'&&!SEL.length&&first&&first!==id&&O.includes(first)&&!touch())SEL=[first];SEL=O.filter(x=>x===id?!SEL.includes(id):SEL.includes(x));anchor=id;base=SEL.slice()}first=null;paint()}
+  function pickScene(sc){const O=shown(),M=O.filter(id=>String(SEQ.shots[id].sc)===sc);if(!M.length)return;if(window.GroveSeqDrag&&GroveSeqDrag.picked().length)GroveSeqDrag.clear();const all=M.every(id=>SEL.includes(id));SEL=O.filter(id=>M.includes(id)?!all:SEL.includes(id));anchor=M[0];base=SEL.slice();first=null;paint()}
+  const unpick=()=>{if(!SEL.length)return;SEL=[];anchor=null;base=[];first=null;paint()};
   const shared=()=>{const L=SEL.map(id=>SEQ.shots[id]).filter(Boolean);return L.length?(L[0].gne||[]).filter(g=>L.every(x=>(x.gne||[]).includes(g))):[]};
   // the bar's field reads and writes this (grove-combo.js, id 'pick')
-  const many={get gne(){return shared()}};
-  function manyPut(add,del){const L=SEL.map(id=>SEQ.shots[id]).filter(Boolean);if(!L.length||!can())return;saved(()=>{for(const x of L){x.gne=(x.gne||[]).filter(g=>g!==del);if(add&&!x.gne.includes(add))x.gne.push(add)}flow();after(null)});settle()}
+  const many={get gne(){return shared()},get pre(){const L=SEL.map(id=>SEQ.shots[id]).filter(Boolean),o=shared();return L.length?lpShown(L[0]).filter(g=>!o.includes(g)&&L.every(x=>lpShown(x).some(v=>lpSameGE(v,g)))):[]}};
+  function manyPut(add,del){const L=SEL.map(id=>SEQ.shots[id]).filter(Boolean);if(!L.length||!can())return;saved(()=>{for(const x of L){x.gne=(x.gne||[]).filter(g=>g!==del);if(add&&!lpShown(x).some(g=>lpSameGE(g,add)))x.gne.push(add)}flow();after(null)});settle()}
   function each(){const r=lpEachSetup(SEL.slice()),M=r.made,left=[r.none&&`${r.none} with no G&E`,r.had&&`${r.had} already on a Light ID`].filter(Boolean).join(', ');
     say([M.length>3?`${M.length} new Light IDs`:M.length?`New Light ID${M.length>1?'s':''} ${M.join(', ')}`:'No new Light IDs',left&&`Skipped ${left}`].filter(Boolean).join(' · '));paint()}
-  function paint(){const t=typeof PROD!=='undefined'&&PROD&&SEQ&&$m()&&$m().querySelector('table.sl');if(!t){SEL=[];anchor=null}else if(SEL.length){const O=shown();SEL=O.filter(id=>SEL.includes(id))}
+  function paint(){const t=typeof PROD!=='undefined'&&PROD&&SEQ&&$m()&&$m().querySelector('table.sl');if(!t){SEL=[];anchor=null;base=[];first=null}else if(SEL.length){const O=shown();SEL=O.filter(id=>SEL.includes(id))}
     if(t)for(const tr of t.querySelectorAll('tr[data-shot]'))tr.classList.toggle('pkd',SEL.includes(tr.dataset.shot));
     let b=document.getElementById('slbar');const on=SEL.length&&can();document.body.classList.toggle('slpk',!!on);if(!on){if(b){GroveCombo.close();b.remove()}return}
     if(!b){b=document.createElement('div');b.id='slbar';b.setAttribute('role','group');b.setAttribute('aria-label','Picked shots');document.body.appendChild(b);b.innerHTML='<b></b><span class="nm"></span><label class="ge">G&amp;E</label><div class="fd"></div><select class="lt" aria-label="Light ID for the picked shots"></select><button type="button" class="btn">Clear</button>';b.lastChild.onclick=unpick;b.querySelector('.lt').onchange=ev=>{const v=ev.target.value,n=SEL.length;if(v==='-')return;if(v==='__each'){each();return}const L=lpAssign(SEL.slice(),v==='none'?'':v);if(v==='__new')say(`${n} shot${n===1?'':'s'} on Light ID ${L}`)}}
@@ -264,9 +265,14 @@
     const h=GroveCombo.html('pick','gne','G&E for the picked shots'),fd=b.children[3],a=fd.querySelector('.gcbi');if(fd.__h!==h&&!(a&&a===document.activeElement&&a.value)){const had=a&&a===document.activeElement;fd.innerHTML=h;fd.__h=h;if(had)fd.querySelector('.gcbi').focus({preventScroll:true})}
     // a message shows above the bar, not behind it
     document.body.style.setProperty('--slh',b.offsetHeight+'px')}
-  document.addEventListener('mousedown',ev=>{const id=letter(ev.target)||(ev.metaKey||ev.ctrlKey)&&rowAt(ev.target);if(id&&can()&&!ev.target.closest('.slgr')&&(ev.shiftKey||ev.metaKey||ev.ctrlKey))ev.preventDefault()},true);
+  document.addEventListener('mousedown',ev=>{const id=letter(ev.target)||(ev.metaKey||ev.ctrlKey)&&rowAt(ev.target);if(id&&can()&&!ev.target.closest('.slgr')&&(ev.shiftKey||ev.metaKey||ev.ctrlKey||SEL.length))ev.preventDefault()},true);
   window.addEventListener('click',ev=>{if(ev.button||!ev.target.closest||!can())return;const t=ev.target,h=t.closest('.slhd');if(h){pickScene(h.closest('tr').dataset.scn);return}
-    const id=letter(t)||(ev.metaKey||ev.ctrlKey)&&rowAt(t);if(!id)return;const mod=ev.shiftKey?'run':ev.metaKey||ev.ctrlKey?'one':'';if(mod||SEL.length&&touch()){ev.preventDefault();ev.stopImmediatePropagation();const a=active();if(a&&touch())a.blur();pick(id,mod||'one');return}if(SEL.length)unpick();anchor=id},true);
+    const id=letter(t)||(ev.metaKey||ev.ctrlKey)&&rowAt(t);if(!id)return;const mod=ev.shiftKey?'run':ev.metaKey||ev.ctrlKey?'one':'';if(mod||SEL.length){ev.preventDefault();ev.stopImmediatePropagation();const a=active();if(a){byMouse=null;a.blur()}pick(id,mod||'one');return}anchor=first=id;base=[]},true);
+  // the row last clicked, until something is typed
+  window.addEventListener('click',ev=>{if(ev.button||ev.shiftKey||ev.metaKey||ev.ctrlKey||SEL.length)return;const r=ev.target.closest&&ev.target.closest('table.sl tr[data-shot]');first=r?r.dataset.shot:null;if(r){anchor=first;base=[]}},true);
+  document.addEventListener('input',()=>{first=null},true);
+  // ⌘ or ⇧ held to pick: the open list gets out of the way of the rows under it
+  window.addEventListener('keydown',ev=>{if(/^(Meta|Control|Shift)$/.test(ev.key)&&op&&box&&!dirty(op.i)&&op.by!=='key')close()},true);
   window.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!SEL.length)return;const a=document.activeElement;if(isF(a)&&(op||dirty(a))||document.querySelector('#gkHelp,#gkAsk,.modal,#mdl'))return;const c=a&&a.closest&&a.closest('#slbar');if(c&&(a.value||a.getAttribute('aria-expanded')==='true'))return;ev.preventDefault();ev.stopImmediatePropagation();const id=SEL[0];unpick();if(c)at(id,'sh')},true);
 
   // closing or hiding the page with something half typed keeps it
