@@ -2,14 +2,45 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**NEXT SESSION, START HERE (Dec 19, late evening): 1.2 (P8), 1.4 rest (P7) and 1.7 (P14) are BUILT AND LIVE (board-v1797744000), see
-"## Dec 19 (22:43–)" below. Continue the fix-1 list in order: next is **1.8 homes (P15)**: start from her answers under "1.8 homes" in
+**NEXT SESSION, START HERE (Dec 20, afternoon): Send To Shot Plot, the Shot Plot import fix and 1.8 part 1 are BUILT AND LIVE (board-v1797810000, shotplot-v17), see
+"## Dec 20 (10:19–)" below. Continue with **1.8 part 2**: the "STILL TO BUILD" list there, in order, plus whatever she answered of the 18 questions at the end of that section (asked Dec 20; don't build those without her answer).
+Then 1.9 date module (P16), 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then discuss removing people from the budget. **4.2: send her the list of helper text that might be needed BEFORE taking any out (not sent yet).**
+Spec: the Master Findings doc's P-rows (Claude Docs slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9); each P-row's "Sources" are findings on the audit pages linked from its Source Index tab.
+Held, not agreed: the Schedule side menu folding away on a phone. Another chat owns the Schedule mock (`design/schedule-look/`): nothing in it is approved here.
+
+## Dec 20 (10:19–) — SEND TO SHOT PLOT BUILT AND LIVE (both repos), SHOT PLOT IMPORT FIXED, THE SIX OLD FAILURES SORTED OUT, 1.8 PART 1 LIVE. NEXT is 1.8 part 2.
+**Send To Shot Plot (approved as mocked).** The Grove: `grove-spsend.js` (new). Shot Plot: the block "Send To Shot Plot" in `index.html` (functions `gs…`). The file headers say how it works.
+- One record per linked plan, `sps~<plan>` (type `spsend`, written whole): the Shot List in words, `send` {shot: when}, `del` {shot: when removed here}. Shot Plot listens to it while the plan is open and answers in its own copy (`sp~<plan>`, `sx[].g` = {b: what it last took, p: what it changed since}).
+  The Grove takes `p` only while `b` is still what the shot says here, so **every conflict is decided in one place, Shot Plot's card**. Fields: shot letter, action, type, movement, lens, rig, cast, Light ID.
+- Lens and rig go on the shot's camera; with no camera yet they wait on the shot (`gvLens`, `gvRig`), show in Shot Plot's Shot list, and go on the first camera placed. "Wide, Two Shot" arrives as 2-Shot, "MCU, OTS" as OTS (as in the mock). Pan and Tilt keep no direction, because The Grove has none.
+- A shot deleted in Shot Plot stays on the Shot List, unlinked, and only goes back when sent again. A sent setup never puts its drawing on a Light ID by itself and never makes a Light ID. **From The Grove…** (it was in the mock's Shot list picture) brings shots in from Shot Plot's side.
+- My calls, told to her or to tell her: the button is hidden until a plan is linked, like Import from Shot Plot; Send opens Shot Plot unless it's already open on that plan; sending isn't an Undo step; a shot that would leave a setup with a drawing asks on the card; "Sent" shows until Shot Plot has been opened.
+- Test: `sps-e2e.mjs` (both tools, one test account): 62 at 1440, 53 on a phone, 8 blank; 1280 ran before the last size fix (60 of 61, the one miss was the test's own timing).
+**Shot Plot import (`grove-spimp.js`).** Agreed Dec 4 / Dec 11: a change applies by itself unless it touches a shot in a shooting order or rows edited here. Since Dec 18 (05:39) the Schedule fills the orders by itself, so every shot counted as sequenced. Now only a shot a person placed (no `row.au`), or a day already being shot, holds a change up.
+  A shot Shot Plot takes off its Light ID gets its G&E back. Pan left / Tilt up / Zoom in / Crane now come in (they were dropped). spi 61.
+**The six old failures:** jbsteps 2 = a REAL BUG: a crew call typed before an hour ahead of the day's 7:00 AM default ("5:10 AM") landed on the next day, and the same reading was used by call sheets, Travel, DPRs and On-Set whatever the day's call was.
+  `grove-time.js`: with AM or PM typed, up to 4 hours before the call is that morning; every tool counts from its own day's call (`GroveTime.callOf`); a call time itself takes the nearest reading (`near`). Calls saved a day late before this are read right. grid, cover, ins = outdated tests, updated. still18 no longer counts a clock ticking over as a move.
+**1.8 homes, part 1 (`grove-details.js`, new):** Logline + Genre = Settings › Production Details (Casting, Press Kit, pitch packet, pitch sheet, Festival Plan read them; older copies show until it's filled in). Advisor + email = top of the Production Book (NYU forms and Festival Plan read it; gone from Settings; only owners can type it).
+  Final screening = Post Schedule (Festival Plan › Screenings shows it). Certificates = Insurance: every Marsh and CSI request the Book needs is listed there, the Book's status and Insurance's are one, vendors come from the Budget's list. Settings and Casting fixed on a phone. Test: `home1.mjs` 21.
+**1.8 STILL TO BUILD, covered by her Dec 15 answers:** DPR meals/OT once from the Day Tracker, payments only in the ledger, scene status in the Script Supervisor's log (Shoot 65) · drive ticks on camera/sound reports, Who Fills It in On-Set setup, purchases to the ledger (Shoot 74) · booking and confirmed actor (People 2, 3, 22, Schedule 49) · one conflict set per person (People 32) ·
+  scout report freezes at Lock, location record takes over (People 63) · holding/parking on the location record (People 64) · Scouting owns a place until locked, + New Location makes a candidate, Shooting Locations lists locked only (People 65) · lock dates on the Production Timeline (Hub 67).
+**1.8 findings her answers DON'T cover — ASKED Dec 20, WAITING (recommendation after each):** see the list at the end of this section.
+**How to read the findings:** Master Findings' Source Index links seven audit docs; read each doc's node with the Claude Docs tool (it saves to a file), then pick rows by number. "Other NYU 2 / 3" = the "Other NYU Findings" paragraph on the Call Sheets page.
+**The 18 questions, with my recommendation:**
+1. Call sheet times (Call Sheets 18): meal and on-set call typed only in the Schedule; crew call and Crew Meet only in Travel; Days shows them. 2. Nearest trains (Call Sheets 21): on the location. 3. Location release status and date (Clearances 12, People 49): Clearances. 4. Location details and availability (People 4): Locations; the Schedule's panel only shows them.
+5. Takes (Shoot 30, 88): Day Tracker; Continuity adds its notes to them. 6. Added scenes (Shoot 88): Day Tracker, the DPR shows them. 7. Talent releases on the DPR (Shoot 16, marked Ask): read from Clearances. 8. Circled takes (Shoot 74): Script Supervisor's log. 9. Vendors in Needs (Budget 119) and brand contacts (People 66): picked from Budget's vendor list / People & Vendors, not copied.
+10. Sourced gear's days (Budget 121): from the shoot days it's needed. 11. Members (People 14): invite picks from People. 12. Background (People 27): the crowd lives in Casting; Clearances reads it. 13. Casting's project facts (People 30): title, producer, director, dates and place always read live; union from the Budget's agreement. 14. Location owner (People 114): name, phone and email as separate fields.
+15. Drive minutes, Crew Meet, set address on the map (Travel 8, 10, 12, 201; People 56): Travel's Plan and the location record; the map shows them. 16. Copies of the footage (Travel 150, 172): Post Schedule. 17. Pickup hospital (Travel 152): the location's. 18. Press clip "Cleared to use" (Travel 172): Delivery.
+**Regression on the final code (cloud harness, sample unless said):** 1440, 1280 and 390: save2 17, team 11 (8 phone), costs 22, links 43, links2 11, show18 47 (32 phone), each18 35 (33), ge2lid18 29, still18, home1 21; laptop: pick18 12, echo18 11, press18, spi 61, sdren-e2e 11, parts-e2e 104; blank: linksblank 5, show18 47, each18 35, ge2lid18 29, costs 3, home1 21; jbsteps 81, grid 51, cover 37, ins 12, deliv 90, fest 123, openundo 23, clr 5, live 176.
+**Seen, not fixed:** dpr.mjs passes 60 and then stops at its blank production (the saved layout hides a cell the test types in); the same before this session. Phone headers take half the screen (4.1 / 4.6). Run the long e2e tests alone; `up.sh` now waits for sign-in to be ready.
+
+## Dec 19 (22:43–)" below. Continue the fix-1 list in order: next is **1.8 homes (P15)**: start from her answers under "1.8 homes" in
 "## Dec 15 (21:20–)" and the P15 findings; then 1.9 date module (P16), 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then
 discuss removing people from the budget. **Waiting on her:** the Send To Shot Plot mock (same section). Spec: the Master Findings doc's P-rows (Claude Docs
 slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9; each P-row's "Sources" are findings on the audit pages linked from its Source Index tab). Held, not agreed: the
 Schedule side menu folding away on a phone (she said "not yet").
 
-## Dec 19 (22:43–) — 1.2, 1.4 rest, 1.7 BUILT AND LIVE (board-v1797744000). Send To Shot Plot MOCKED, waiting for Arsh Dhillon. NEXT is 1.8.
+## Dec 19 (22:43–) — 1.2, 1.4 rest, 1.7 BUILT AND LIVE (board-v1797744000). Send To Shot Plot MOCKED (since built, see Dec 20).
 **1.2 (P8) Two people never overwrite each other.** Done in the record layer, for EVERY record, so no tool had to change (the Dec 15 list named four records).
 - **grove-ops.js (new, before grove-data.js):** a record = its last whole copy (`dj`, or pieces) + `f`, one entry per changed field: `'days/3/rows/#iab12/tk|<device>' = '<when, base 36>:<json>'`
   ('' = removed, '?' = only if nothing is there). `GroveOps.diff / fresh / stamp / play / merge3`. Entries are played in the order they were made, so a phone that was offline
@@ -29,7 +60,7 @@ Schedule side menu folding away on a phone (she said "not yet").
   cast and day player days that moved, and the **Rate** on a candidate's Offer (new, Casting) once that actor is confirmed. Accept makes or updates ONE line (`src`); Deny holds until the number changes. Globals added to Incoming: DAYP, DPDAY, BG, PAID (crew in People less unpaid), VEH.
   The Schedule's and Travel's "Send to Budget & Books" went nowhere: both are now **Budget Incoming**, which opens it. On a phone Incoming is a list of cards. Costs are first on the page.
   My calls: the default accounts; rentals count pickup and return days; picture vehicles still come through Production & Set Needs (their one home). Sens: `locf~<location>` (money), `coff~<candidate>` (pay).
-**Send To Shot Plot: nothing had been agreed before (handoff and past chats checked; Dec 4 and Dec 16 only say shots come IN from Shot Plot).** Mock: `design/send-to-shot-plot/` (build.py needs harness captures), artifact https://claude.ai/artifact/5aH65HUXih8744Wb6ZjheA. PROPOSED, NOT AGREED, NOTHING BUILT:
+**Send To Shot Plot: nothing had been agreed before (handoff and past chats checked; Dec 4 and Dec 16 only say shots come IN from Shot Plot).** Mock: `design/send-to-shot-plot/` (build.py needs harness captures), artifact https://claude.ai/artifact/5aH65HUXih8744Wb6ZjheA. APPROVED AS MOCKED and BUILT Dec 20 (see above). What it says:
 - Button on the Shot List beside Columns, and in the picked-shots bar. Window: Scenes | A Day | Picked Shots, ticks, the linked plan (a menu when there are several).
 - Each Light ID becomes (or updates) a setup of that name; shots with no Light ID go in one setup per scene. Carries: scene heading, shot name, action → description, type → size, movement, lens, rig → support, cast. Stays here: day, times, takes, reset, pickup-safe, notes, G&E.
 - Matched by a permanent link both sides keep (the Grove shot id on Shot Plot's shot; `spx` here), then by scene + letter, so never twice. Drawings are never touched.
@@ -622,7 +653,7 @@ K85–K105 rec keys; plus everything in part 1's "Still to build" except 1.14 an
 - Never price anything on scheduling tools. Never invent numbers or quotes: cite a source or say "my assumption".
 - Don't propose removing estimate factors. Images are never attached automatically.
 - Follow her own templates' conventions exactly (Drive folder "SPRING NARRATIVES 2027" holds the current Shotlist Sequencer and Call Sheet templates).
-- Deploy: bump cache in `sw.js` (`board-vNNN`), commit, `git -c push.negotiate=true push`. Script Desk cache is `scriptdesk-v33`.
+- Deploy: bump cache in `sw.js` (`board-vNNN`), commit, `git -c push.negotiate=true push`. Script Desk cache is `scriptdesk-v33`, Shot Plot `shotplot-v17`.
 
 ## What's live
 - **Board (scheduling):** stripboard, Day Schedule, DOOD, Calendar, Schedule Summary, Layouts, Strip Colors, cast key, availability, multi-select moves.
