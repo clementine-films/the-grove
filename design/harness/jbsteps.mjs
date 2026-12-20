@@ -73,7 +73,11 @@ export default async function(page,ok,shot,errs){const w=t=>page.waitForTimeout(
   await vis('.jb-ml .jb-a').filter({hasText:'Remove Crew Meet'}).click();await w(600);ok('Crew Meet removed',!(await plan()).meet&&await ev(()=>[...document.querySelectorAll('.jb-adds .tv-b')].some(b=>b.textContent.includes('Crew Meet'))));
   await vis('.jb-adds .tv-b').filter({hasText:'+ Crew Meet'}).click();await w(400);await page.selectOption('#jbMeet','op~nos');await page.click('.mf .btn.or');await w(600);ok('Crew Meet added back',(await plan()).meet==='op~nos');
   // crew call typed, load-in typed
-  await page.fill('.jb-ml input.t','5:10 AM');await page.press('.jb-ml input.t','Enter');await w(600);ok('crew call typed',(await plan()).crewCall===310);
+  // the crew call's home is Call Sheets › Days (1.8, Dec 20): Travel shows it, a click opens the field, back returns
+  ok('Travel has no crew call box',await page.locator('.jb-ml input.t').count()===0);await vis('.jb-ml .ggo').click();await w(1400);
+  ok('crew call link opens Days at the field',await page.evaluate(()=>page==='Days'&&document.activeElement&&document.activeElement.getAttribute('aria-label')==='Crew call'));
+  await page.keyboard.press('ControlOrMeta+a');await page.keyboard.type('5:10 AM');await page.keyboard.press('Enter');await w(600);await page.locator('.gtop .gback').click();await w(1400);
+  ok('crew call typed',(await plan()).crewCall===310&&await page.evaluate(()=>page==='Travel'));
   await page.fill('.jb-ml input.n','20');await page.press('.jb-ml input.n','Tab');await w(600);ok('load-in typed',(await plan()).loadIn===20);
   // drag a name onto the SUV
   const before=(await plan()).ppl;const chip=vis('.jb-desk .jb-row').filter({hasText:'Cargo van'}).locator('[data-pid]').first();const pid=await chip.getAttribute('data-pid');

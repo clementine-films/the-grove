@@ -276,6 +276,7 @@
 .cs-rev{background:#111;color:#fff;font:900 11px Lato,sans-serif;padding:3px 8px;letter-spacing:.03em}
 .cs-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .cs-tile{background:#fff;border:1.5px solid #111;padding:10px 12px;min-width:0}
+@media (max-width:700px){.cs-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}.cs-tile{padding:8px 9px}.cs-tile b{font-size:17px;white-space:normal}.cs-tile input{font-size:16px}.cs-tile span{overflow-wrap:anywhere}}
 .cs-tile>span{display:block;font:900 10.5px Lato,sans-serif;letter-spacing:.06em}
 .cs-tile b{display:block;font:900 22px Lato,sans-serif;margin:4px 0 3px;white-space:nowrap}
 .cs-tile small{display:block;font-size:11.5px;font-weight:700;line-height:1.3}
