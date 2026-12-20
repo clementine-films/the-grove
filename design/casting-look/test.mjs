@@ -42,14 +42,22 @@ await p.click('#nrb');await p.click('#nrk-Cast');await p.fill('#nrn','Mail Carri
 await load();await view('Candidates');await p.click('#w-List');await s('list');await wide('list');await p.selectOption('#ch-s32-c3','1');ok('choice from the list',(await p.inputValue('#ch-s32-c3'))==='1');await p.fill('#cbn-s32-c3','3');await p.press('#cbn-s32-c3','Tab');ok('callbacks typed',(await p.inputValue('#cbn-s32-c3'))==='3');
 await p.locator('#lr-s11-c1').scrollIntoViewIfNeeded();const y=ph?0:(await p.locator('#lr-s11-c1').boundingBox()).y;await p.click('#lr-s11-c1 .g');if(!ph)ok('list row stays',Math.abs((await p.locator('#lr-s11-c1').boundingBox()).y-y)<3);await s('list_p');await back();
 // ---- Sessions
-await load();await view('Sessions');await s('ses');await wide('ses');for(const x of ['x1','x2','x3']){await back();await p.click('#sc-'+x);ok('session '+x,await p.locator('#sc-'+x+'.on').count()===1);await wide('ses '+x);await s('ses_'+x)}
+await load();await view('Sessions');await s('ses');await wide('ses');for(const x of ['x1','x2','x3','x4']){await back();await p.click('#sc-'+x);ok('session '+x,await p.locator('#sc-'+x+'.on').count()===1);await wide('ses '+x);await s('ses_'+x)}
 await back();await p.click('#sc-x3');await p.fill('#nt-x3-820','Good spark');await p.press('#nt-x3-820','Tab');ok('pair note',(await p.inputValue('#nt-x3-820'))==='Good spark');
 await p.fill('#in-x3-800','1:16p');await p.press('#in-x3-800','Tab');ok('time read',(await p.inputValue('#in-x3-800'))==='1:16 PM');
 await back();await p.click('#sc-x2');if(await has('.tray button')){await p.locator('.tray button').first().click();ok('placed from the tray',(await tx('.sht')).includes('Dani Soto')||(await tx('.sht')).includes('Marta'))}
 await back();await p.click('#cinv');ok('invite',(await p.inputValue('#invt')).includes('We’d love'));await p.selectOption('#invw','1');ok('invite for',(await p.inputValue('#invt')).includes('Elise'));await s('invite');await wide('invite');await p.click('#invc');ok('invite copied',!(await has('#mdl.on')));
 await back();await p.click('#sprt');await p.click('#pk-bd');await p.click('#pvb');ok('preview',(await p.locator('.pg8').count())===3);await p.click('#th-1f3a5f');ok('theme',(await p.inputValue('#thc'))==='#1f3a5f');await s('print');await wide('print');await p.click('#prgo');ok('printed',!(await has('#mdl.on')));
-await back();await p.click('#nsb');await p.selectOption('#nsk','Callbacks');await p.click('#nsgo');ok('new session',(await p.locator('.sc').count())===4);if(ph)await p.click('#sedit');await p.click('#sdel');await p.click('#sdel');ok('deleted',(await p.locator('.sc').count())===3)
+await back();await p.click('#nsb');await p.selectOption('#nsk','Callbacks');await p.click('#nsgo');ok('new session',(await p.locator('.sc').count())===5);if(ph)await p.click('#sedit');await p.click('#sdel');await p.click('#sdel');ok('deleted',(await p.locator('.sc').count())===4)
 await back();await p.click('#sc-x3');await p.click('#sa-x3-780');ok('actor opens the panel',(await p.inputValue('#pnm'))==='Luz Cardenas');await s('ses_panel');await back();
+// formats and more than one audition
+await back();await p.click('#sc-x2');await p.click('#sa-x2-660');ok('two auditions on Camila',(await tx('#dk')).includes('2 Auditions'));ok('tape and room both listed',(await tx('#dk')).includes('Audition · Self-Tape')&&(await tx('#dk')).includes('Audition · In The Room'));await back();
+await view('Sessions');await p.click('#sc-x4');ok('seen elsewhere: no slots or invites',!(await has('#cinv'))&&!(await has('.sl.hd span:nth-child(4)')));
+if(ph)await p.click('#sedit');ok('what it was',(await p.inputValue('#swh'))==='Directing Exercise');await back();
+await p.fill('#exn','Rosa Diaz');await p.press('#exn','Enter');ok('someone new is seen',(await tx('.sht')).includes('Rosa Diaz'));
+if(await has('#seenf')){await p.click('#seenf');const b=p.locator('.tray [id^=ns-]').first();const nm=(await b.innerText()).split(' · ')[0];await b.click();ok('a second audition',(await tx('.sht')).includes(nm)&&(await tx('.sht')).includes('Audition 2×'))}
+await p.locator('#sr-x4-a [data-v=n]').click();ok('answer kept per session',await p.locator('#sr-x4-a .n.on').count()===1);
+if(ph)await p.click('#sedit');await p.selectOption('#sfm','Room');ok('format to the room',(await tx('.bh')).includes('In The Room'));await p.selectOption('#sk','Callbacks');ok('a callback can be any format',(await tx('.bh')).includes('Callbacks'));await back();
 // ---- Breakdown
 await view('Breakdown');await s('bd');await wide('bd');await p.click('#rbk-c2 .ln1');ok('picked',await has('#rbk-c2.sel'));await p.keyboard.press('Alt+ArrowUp');ok('⌥↑ moves Walt up',await ev(()=>document.querySelector('.rb').id)==='rbk-c2');await p.click('#rk-dRegular');ok('left out',await has('#rbk-dRegular.off'));await p.click('#cpb');
 // ---- the other ways to see it
@@ -61,7 +69,7 @@ await p.click('#sr-x3-840 .tm');ok('slot focused',await has('#sr-x3-840.sel'));a
 await p.keyboard.press('ArrowDown');ok('arrow moves focus',await has('#sr-x3-860.sel'));await p.keyboard.press('ArrowDown');ok('to the empty slot',await has('#sr-x3-880.sel'));
 if(await has('.tray button')){await p.keyboard.press('Meta+Enter');ok('⌘Return places',!(await has('#pa-x3-880')))}
 await load('day');if(!ph&&await has('.tray button')){await p.locator('.tray button').first().dragTo(p.locator('#sr-x3-880'));ok('drag places',!(await has('#pa-x3-880')))}
-await p.click('#sprt');await p.click('#pvb');ok('printout names its session',(await tx('.pv')).includes('Callbacks · Mon, Nov 30'));await p.click('#mx');
+await p.click('#sprt');await p.click('#pvb');ok('printout names its session',(await tx('.pv')).includes('Callbacks · In The Room · Mon, Nov 30'));await p.click('#mx');
 // ---- every control twice
 for(const m of ['s','mid','day','dir','blank']){for(const v of ['Roles','Candidates','Sessions','Breakdown']){await load(m);await view(v);if(v==='Candidates'&&m!=='blank'){if(!ph)await p.click('#cc-s31-c3');await crawl(m+' '+v+' wall','#mn');await load(m);await view(v);await p.click('#w-List');await crawl(m+' '+v+' list','#mn');await load(m);await view(v);await p.locator('.cc').first().click();for(const t of ['Rounds','Contact','Offer','Form']){if(await has('#pt-'+t)){await p.click('#pt-'+t);await crawl(m+' panel '+t,'#dk')}}}else{await crawl(m+' '+v,'#mn');if(await has('#dk.on')&&!ph)await crawl(m+' '+v+' dock','#dk')}}}
 await load();await view('Sessions');await p.click('#sprt');await crawl('print window','#mdl');
