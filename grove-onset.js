@@ -231,10 +231,11 @@
     return out}
 
   // ---------- Continuity
+  const tracked=d=>{try{return !!(window.GroveLive&&GroveLive.has(d))}catch(x){return false}};
   function contHTML(){const d=day;const o=rec(d);const B=blocks(d);const cams=cfg().cams;const multi=cams.length>1;
     const row=(b,t,i,virt)=>{const key=b.key;const tid=virt?'v:'+key:t.id;const fn=k=>`GroveOnset.tk(${a(key)},${a(tid)},'${k}',this.value)`;const sug=b.sh?[b.sh.lens,typeTxt(b.sh)].filter(Boolean).join(' '):'';
       const kd=`GroveOnset.key(event,${a(key)},${a(tid)})`;
-      return `<tr><td class="os-tn"><button class="os-circ ${t&&t.c?'on':''}" ${dis()} title="Circle this take" onclick="GroveOnset.tk(${a(key)},${a(tid)},'c')">${t?t.n:1}</button></td>
+      return `<tr><td class="os-tn"><button class="os-circ ${t&&t.c?'on':''}" data-tk="${e(tid)}" ${dis()} title="Circle this take" onclick="GroveOnset.tk(${a(key)},${a(tid)},'c')">${t?t.n:1}</button></td>
         <td>${inp(tid+':t',t&&t.t!=null?clk(t.t):'',fn('t'),{w:'78px',label:'Time',key:kd})}</td>
         ${multi?`<td class="os-cams">${cams.map(c=>`<button class="os-cm ${(t?t.cams:cams.map(x=>x.id)).includes(c.id)?'on':''}" ${dis()} onclick="GroveOnset.tk(${a(key)},${a(tid)},'cam','${c.id}')">${c.id}</button>`).join('')}</td>`:''}
         <td>${inp(tid+':fr',t?t.fr:'',fn('fr'),{ph:sug,label:'Lens / framing',key:kd})}</td><td>${inp(tid+':act',t?t.act:'',fn('act'),{label:'Action covered',key:kd})}</td>
@@ -243,11 +244,12 @@
     let h=top('Continuity','cont',contTab==='daily'?pbtn('log','Print the daily log','filled'):printBtns('cont'));
     h+=`<div class="os-tabs">${[['shots','Shot Log'],['daily','Daily Log']].map(([k,l])=>`<button class="${contTab===k?'on':''}" onclick="GroveOnset.contTab('${k}')">${l}</button>`).join('')}</div>`;
     if(contTab==='daily')return h+logBody();
-    h+=`<p class="os-lead">${B.some(b=>b.plan)?'Planned shots come in from the Sequencer in shooting order.':'This day isn’t sequenced yet: add each shot as it’s rolled.'} Click a take number to circle it. Return on the last take adds the next. Note screen direction and eyelines on every setup.</p>`;
+    const TR=tracked(d);
+    h+=`<p class="os-lead">${B.some(b=>b.plan)?'Planned shots come in from the Sequencer in shooting order.':'This day isn’t sequenced yet: add each shot as it’s rolled.'} Click a take number to circle it.${TR?'':' Return on the last take adds the next.'} Note screen direction and eyelines on every setup.</p>`;
     h+=`<table class="os-t os-log"><thead><tr><th style="width:54px">Take</th><th style="width:88px">Time</th>${multi?'<th style="width:'+(cams.length*30+10)+'px">Cam</th>':''}<th>Lens / Framing</th><th>Action covered</th><th style="width:120px">Screen dir / Eyeline</th><th>Continuity notes</th><th style="width:26px"></th></tr></thead>`;
-    for(const b of B){h+=`<tbody><tr class="os-bh"><td colspan="${multi?8:7}"><b>Sc ${e(b.sc)} / ${e(b.sc+b.name)}</b>${b.sh?` · ${e([typeTxt(b.sh),b.sh.lens,b.sh.act].filter(Boolean).join(' · '))}`:' · <i>unplanned</i>'}<button class="os-add" ${dis()} onclick="GroveOnset.addTake(${a(b.key)})">+ Take</button></td></tr>`;
+    for(const b of B){h+=`<tbody><tr class="os-bh"><td colspan="${multi?8:7}"><b>Sc ${e(b.sc)} / ${e(b.sc+b.name)}</b>${b.sh?` · ${e([typeTxt(b.sh),b.sh.lens,b.sh.act].filter(Boolean).join(' · '))}`:' · <i>unplanned</i>'}${TR?'':`<button class="os-add" ${dis()} onclick="GroveOnset.addTake(${a(b.key)})">+ Take</button>`}</td></tr>`;
       h+=b.takes.length?b.takes.map((t,i)=>row(b,t,i)).join(''):row(b,null,0,true);h+='</tbody>'}
-    h+=`</table><div class="os-unpl"><b>Unplanned shot</b> Sc ${inp('un:sc',unSc,"GroveOnset.un('sc',this.value)",{w:'64px',label:'Scene'})} Shot ${inp('un:sh',unSh,"GroveOnset.un('sh',this.value)",{w:'64px',label:'Shot'})}<button class="os-b" ${dis()} onclick="GroveOnset.addUn()">Add shot</button></div>`;
+    h+=`</table>${TR?'':`<div class="os-unpl"><b>Unplanned shot</b> Sc ${inp('un:sc',unSc,"GroveOnset.un('sc',this.value)",{w:'64px',label:'Scene'})} Shot ${inp('un:sh',unSh,"GroveOnset.un('sh',this.value)",{w:'64px',label:'Shot'})}<button class="os-b" ${dis()} onclick="GroveOnset.addUn()">Add shot</button></div>`}`;
     // character continuity
     const m=M(d);const ch=[];if(m)for(const r of m.scenes)for(const k of r.cast||[]){const c=CAST[k];if(c)ch.push({key:`${r.sc}|${c.ch}`,sc:String(r.sc),ch:c.ch})}
     for(const k of Object.keys(o.chars))if(!ch.some(x=>x.key===k)){const [sc,c]=k.split('|');ch.push({key:k,sc,ch:c})}
@@ -267,7 +269,7 @@
     const LB={card:film?'Roll':'Card',lens:'Lens (mm)',stop:'T-Stop',filt:'Filter',iso:'ISO / WB',shut:'FPS / Shutter',c0:'Counter start',c1:'Counter end',ft:'Footage',note:'Notes'};
     const B=blocks(d).map(b=>Object.assign({},b,{takes:b.takes.filter(t=>(t.cams||[]).includes(cm.id))})).filter(b=>b.takes.length);
     h+=B.length?`<table class="os-t os-log"><thead><tr><th style="width:52px">Sc</th><th style="width:60px">Shot</th><th style="width:54px">Take</th>${ks.map(k=>`<th>${LB[k]}</th>`).join('')}</tr></thead><tbody>${B.map(b=>b.takes.map(t=>{const v=(t.cm||{})[cm.id]||{};
-      return `<tr><td>${e(b.sc)}</td><td><b>${e(b.sc+b.name)}</b></td><td class="os-tn"><button class="os-circ ${t.c?'on':''}" ${dis()} title="Circle this take" onclick="GroveOnset.tk(${a(b.key)},${a(t.id)},'c')">${t.n}</button></td>${ks.map(k=>`<td>${inp(t.id+':'+cm.id+':'+k,v[k],`GroveOnset.cm(${a(t.id)},'${cm.id}','${k}',this.value)`,{ph:k==='lens'&&b.sh?b.sh.lens:'',label:LB[k]})}</td>`).join('')}</tr>`}).join('')).join('')}</tbody></table>`
+      return `<tr><td>${e(b.sc)}</td><td><b>${e(b.sc+b.name)}</b></td><td class="os-tn"><button class="os-circ ${t.c?'on':''}" title="${t.c?'Circled':'Take '+t.n} · Continuity" aria-label="Take ${t.n}${t.c?', circled':''}: open it in Continuity" onclick='GroveOnset.toTake(${a(t.id)})'>${t.n}</button></td>${ks.map(k=>`<td>${inp(t.id+':'+cm.id+':'+k,v[k],`GroveOnset.cm(${a(t.id)},'${cm.id}','${k}',this.value)`,{ph:k==='lens'&&b.sh?b.sh.lens:'',label:LB[k]})}</td>`).join('')}</tr>`}).join('')).join('')}</tbody></table>`
       :empty(`No takes for ${cm.id} cam yet. Takes are typed once in Continuity${cfg().cams.length>1?' (tick which cameras rolled)':''} and appear here.`);
     // Cards (digital) or Rolls & Lab (film)
     const used=usedCards(o,cm.id);
@@ -682,14 +684,15 @@
       if(!t){if(!String(tid).startsWith('v:'))return false;t=made=newTake(o,b,1,null);if(isToday(day)&&k!=='t')t.t=nowMin()}
       if(k==='c')t.c=!t.c;else if(k==='cam'){const L=t.cams||[];t.cams=L.includes(v)?L.filter(x=>x!==v):L.concat([v]).sort();if(!t.cm[v])t.cm[v]={}}
       else if(k==='t'){const x=parseT(v);if(x===undefined){toast('Type a time like 7:52 AM');return false}t.t=x}else t[k]=String(v)},k!=='c'&&k!=='cam');if(made){remap={from:tid,to:made.id};render()}},
-    addTake(key,focus){let made=null;mut(day,o=>{const b=findBlock(day,key);if(!b)return false;let prev=b.takes.length?o.takes.find(t=>t.id===b.takes.at(-1).id):null;if(!prev&&b.sid)prev=newTake(o,b,1,null);made=newTake(o,b,(prev?prev.n:0)+1,prev);if(isToday(day))made.t=nowMin()});
+    addTake(key,focus){if(tracked(day))return;let made=null;mut(day,o=>{const b=findBlock(day,key);if(!b)return false;let prev=b.takes.length?o.takes.find(t=>t.id===b.takes.at(-1).id):null;if(!prev&&b.sid)prev=newTake(o,b,1,null);made=newTake(o,b,(prev?prev.n:0)+1,prev);if(isToday(day))made.t=nowMin()});
       if(made){fk={k:made.id+':'+(focus||'t')};restoreFocus()}},
     key(ev,key,tid){if(ev.key!=='Enter'||ev.shiftKey)return;ev.preventDefault();const el=ev.target;const col=(el.dataset.k||'').split(':').pop();el.blur&&el.dispatchEvent(new Event('change'));
       const b=findBlock(day,key);if(!b)return;const L=b.takes;const i=L.findIndex(t=>t.id===tid);
-      if(String(tid).startsWith('v:')||i===L.length-1)api.addTake(key,col);else{fk={k:L[i+1].id+':'+col};restoreFocus()}},
+      if(String(tid).startsWith('v:')||i===L.length-1){if(!tracked(day))api.addTake(key,col)}else{fk={k:L[i+1].id+':'+col};restoreFocus()}},
+    toTake(id){const d=day;if(window.GroveGo)GroveGo.to('onset','Continuity',`.os-log button[data-tk="${id}"]`,{run:['GroveOnset.at',d,'cont']});else api.at(d,'cont')},
     tkDel(id){mut(day,o=>{o.takes=o.takes.filter(t=>t.id!==id)})},
     un(k,v){if(k==='sc')unSc=v;else unSh=v},
-    addUn(){const sc=String(unSc||'').trim(),sh=String(unSh||'').trim().toUpperCase();if(!sc||!sh){toast('Type the scene and the shot, e.g. 4 and C');return}
+    addUn(){if(tracked(day))return;const sc=String(unSc||'').trim(),sh=String(unSh||'').trim().toUpperCase();if(!sc||!sh){toast('Type the scene and the shot, e.g. 4 and C');return}
       if(blocks(day).some(b=>b.sc===sc&&b.name===sh)){toast(`Shot ${sc}${sh} is already in today's log`);return}
       mut(day,o=>{const t=newTake(o,{sid:'',sc,name:sh},1,null);if(isToday(day))t.t=nowMin()});unSc='';unSh=''},
     ch(key,k,v){mut(day,o=>{o.chars[key]=Object.assign({},o.chars[key]||{},{[k]:v})},true)},
@@ -762,8 +765,14 @@
     // for the DPR, the hub and tests
     // the Day Tracker's Cut: one take into this day's log (number, start, length); the script supervisor completes it here
     canLog:()=>canEdit(),
-    logTake(d,x){const h=H();if(!h||!canEdit())return null;const o=rec(d);const mine=o.takes.filter(t=>t.s===x.s);const prev=mine.length?mine.reduce((p,t)=>t.n>p.n?t:p):null;
-      const t=newTake(o,{sid:x.s,sc:String(x.sc),name:String(x.sh)},(prev?prev.n:0)+1,prev);t.t=x.t;t.len=x.len;put(d,o);return t},
+    logTake(d,x){const h=H();if(!h||!canEdit())return null;const o=rec(d);const mine=o.takes.filter(t=>t.s===x.s);
+      // one take list (1.8, home 5 + 8): a take the script supervisor began before the Cut is that take, not another one
+      const open=mine.filter(t=>t.len==null&&!t.cut).sort((p,q)=>p.n-q.n)[0];
+      if(open){open.t=x.t;open.len=x.len;open.cut=1;put(d,o);return open}
+      const prev=mine.length?mine.reduce((p,t)=>t.n>p.n?t:p):null;
+      const t=newTake(o,{sid:x.s,sc:String(x.sc),name:String(x.sh)},(prev?prev.n:0)+1,prev);t.t=x.t;t.len=x.len;t.cut=1;put(d,o);return t},
+    tracked:d=>tracked(d),state:()=>({day,contTab,camSel}),restore(s){if(!s)return;if(s.day!=null)day=+s.day;if(s.contTab)contTab=s.contTab;if(s.camSel)camSel=s.camSel},
+    at(d,f){day=+d;if(f==='log')contTab='daily';else if(f==='cont')contTab='shots';GroveShell.tool('onset',PAGE[f])},
     feed,rec,getCfg:cfg,blocks,logRows,sound,eqItems,skinGroups,pcData:pc,
     async pages(f,how,d){if(d!=null)day=+d;return out(wrapStyle(formHTML(f,day,how||'blank',1)),'test',true)}};
   function wrapStyle(h){return h.replace(/<div class="osp"[^>]*>/,m=>m+pcss)}

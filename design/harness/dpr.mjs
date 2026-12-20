@@ -106,8 +106,8 @@ await segExact(5,'Omitted');await segExact(7,'Shot');ok(await on(5)==='Part','a 
 await segExact(5,'Shot');
 ok(await has('.dp-sp button:has-text("continuity log")'),'log button: the sample\'s Day 4 is tracked live (Day Tracker + its takes)');
 await page.click('.dp-sp button:has-text("Cancel")');await W(800);
-// log two takes in On-Set Paperwork (6A, 14A), then bring it in
-await ev(()=>{GroveOnset.open(4)});await W(2500);await ev(()=>{GroveOnset.addTake('smp6A');GroveOnset.addTake('smp14A')});await W(1200);
+// two Cuts from the Day Tracker (6A, 14A), as the tracker runs Day 4, then bring it in
+await ev(()=>{GroveOnset.open(4)});await W(2500);await ev(()=>{GroveOnset.logTake(4,{s:'smp6A',sc:'6',sh:'A',t:560,len:40});GroveOnset.logTake(4,{s:'smp14A',sc:'14',sh:'A',t:640,len:35})});await W(1200);
 ok(await ev(()=>GroveOnset.rec(4).takes.length)>=2,'takes logged');
 await ev(()=>GroveDPR.open(4));await W(2500);await page.click('.dq-ws');await W(700);
 ok(await page.$$eval('.dw-sh .dp-seg button.on',b=>b.every(x=>x.textContent==='Shot')),'log never applied by itself');

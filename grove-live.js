@@ -336,7 +336,7 @@
       const abs=M.rows.filter(x=>x.st&&x.st.abs===r.k).map(x=>x.name);
       const startC=r.state==='done'||r.state==='cur'?`<span class="lv-ok">${tIn(d,r.k,'s',r.st.s,0,ed)}</span>`:(ed&&!anyCur&&first===r?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:`<span class="${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`);
       const finC=r.state==='done'?`<span class="lv-ok">${tIn(d,r.k,'f',r.st.f,0,ed)}</span>`:`<span class="${r.p&&r.f>r.pf+0.5?'lv-red':''}">${clk(r.f)}</span>`;
-      h+=`<tr class="${r.state==='cur'?'lv-cur':r.state==='done'?'lv-done':''}"><td>${SW(r.sh?r.sh.sc:'')}<span class="lv-sh">${e(r.name)}</span>${tag}${LT(r.sh)?'<br>'+LT(r.sh):''}${mg}</td><td>${ed&&!r.scene?`<span class="lv-pc" onclick="GroveLive.menu(${a(r.k)},event,'pri')">${P_(r.pri)}</span>`:P_(r.pri)}</td>
+      h+=`<tr data-lk="${e(r.k)}" class="${r.state==='cur'?'lv-cur':r.state==='done'?'lv-done':''}"><td>${SW(r.sh?r.sh.sc:'')}<span class="lv-sh">${e(r.name)}</span>${tag}${LT(r.sh)?'<br>'+LT(r.sh):''}${mg}</td><td>${ed&&!r.scene?`<span class="lv-pc" onclick="GroveLive.menu(${a(r.k)},event,'pri')">${P_(r.pri)}</span>`:P_(r.pri)}</td>
         <td>${e(r.sh?r.sh.act:'')}${abs.length?`<div class="lv-why">Covers ${abs.map(e).join(', ')}</div>`:''}${r.state==='cur'?'<div class="lv-now">Shooting now</div>':''}${r.trm!=null&&r.state!=='done'?`<div class="lv-why">Aim: ${e(dur(r.trm))}${ed?` <span class="lv-lnk" onclick="GroveLive.untrim(${d},${a(r.k)})">clear</span>`:''}</div>`:''}</td><td>${e(castNos((r.sh||{}).cast).join(', ')||'—')}</td>
         <td class="r">${startC}${r.p?`<div class="lv-pl">plan ${clk(r.ps)}</div>`:''}</td><td class="r">${finC}${r.p?`<div class="lv-pl">plan ${clk(r.pf)}</div>`:''}</td><td class="r">${takesCell(r)}</td>
         <td style="position:relative">${ed?`<span class="lv-mw"><span class="lv-more" onclick="GroveLive.menu(${a(r.k)},event)">⋯</span>${menu&&menu.k===r.k?menuHTML(d,M,r):''}</span>`:''}</td></tr>`;
@@ -424,7 +424,7 @@
     const st=M.done||M.cur?(Math.abs(M.behind)<1?'<span class="lv-ontime">On time</span>':M.behind<0?`<span class="lv-ahead">${dur(-M.behind)} ahead</span>`:`<span class="lv-behind">${dur(M.behind)} behind</span>`):'';
     let card='';
     if(c&&!c.ban){const RR=rollHTML(d,c,ed,true);
-      card=`<div class="lv-pc2"><div class="lv-pt"><span class="lv-pn">${SW(c.sh?c.sh.sc:'')}${e(c.name)}${LT(c.sh)}</span>${P_(c.pri)}</div>
+      card=`<div class="lv-pc2" data-lk="${e(c.k)}"><div class="lv-pt"><span class="lv-pn">${SW(c.sh?c.sh.sc:'')}${e(c.name)}${LT(c.sh)}</span>${P_(c.pri)}</div>
         ${c.from?`<div><span class="lv-tag m" style="margin:2px 0 0">${c.from.map(k=>e(nameOf(M.o,k,M.P))).join(' + ')}</span></div>`:''}
         <div class="lv-pact">${e(c.sh?c.sh.act:'')}</div><div class="lv-now">Started ${clk(c.st.s)} · est. done ${clk(c.f)}</div>
         ${c.scene?'':stepsHTML(d,c,ed,true)}${c.scene||!ed?'':`<div class="lv-stl"><span class="lv-lnk" onclick="GroveLive.stpOpen(${a(c.k)})">Step times</span></div>`}
@@ -442,7 +442,7 @@
       ${R.length?`<div class="lv-card lv-pm"><h3 onclick="GroveLive.rcard()"><span><span class="lv-chev">${rCard?'▾':'▸'}</span>Get back on time</span><span class="lv-hs">${plural(R.length,'route')}</span></h3>${rCard?`<div class="lv-cb">${routeList(d,M,ed,R)}</div>`:''}</div>`:''}
       ${aheadHTML(d,M,ed)?`<div class="lv-pm">${aheadHTML(d,M,ed)}</div>`:''}
       <div class="lv-uh">Up next</div>${up.map(r=>r.ban?`<div class="lv-urow ban"><span>${e(r.label)}</span><span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.banGo(${d},${a(r.k)},'s')">Start</button> `:''}${clk(r.s)}</span></div>`:
-        `<div class="lv-urow">${SW(r.sh?r.sh.sc:'')}<b>${e(r.name)}</b>${LT(r.sh)}<span class="lv-ua">${e(r.sh?r.sh.act:'')}</span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:`<span class="lv-ut ${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`}</div>`).join('')||'<div class="lv-urow">Nothing left today</div>'}
+        `<div class="lv-urow" data-lk="${e(r.k)}">${SW(r.sh?r.sh.sc:'')}<b>${e(r.name)}</b>${LT(r.sh)}<span class="lv-ua">${e(r.sh?r.sh.act:'')}</span>${!M.cur&&r===M.next&&ed?`<button class="lv-b" onclick="GroveLive.start(${d},${a(r.k)})">Start</button>`:`<span class="lv-ut ${r.p&&r.s>r.ps+0.5?'lv-red':''}">${clk(r.s)}</span>`}</div>`).join('')||'<div class="lv-urow">Nothing left today</div>'}
       ${dlgHTML(d,M)}</div>`}
 
   // ---------- Past days
@@ -709,7 +709,7 @@
   body.lv-on .wrap.collapsed{grid-template-columns:184px 1fr auto}body.lv-on .wrap.collapsed .side{overflow:auto;border-right:1px solid #e4ddd0;padding:10px 0}
   body.lv-on #gStgRow{display:none}
   body.lv-on .gtop{flex-wrap:nowrap;overflow:hidden;padding-top:6px;padding-bottom:6px;min-height:0}
-  body.lv-on .gtop .r>*:not(:last-child),body.lv-on .gtop .gnyu,body.lv-on .gtop .vo{display:none}
+  body.lv-on .gtop .r>*:not(:last-child):not(.gback),body.lv-on .gtop .gnyu,body.lv-on .gtop .vo{display:none}
   body.lv-on .gtop .mk{font-size:0;gap:0}body.lv-on .gtop .gcr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:13px}
   body.lv-on .gtop .gsl,body.lv-on .gtop span.gcr{display:none}body.lv-on .gtop a.gcr{margin-left:8px;color:#fff}
   body.lv-on #main{padding:0}
@@ -773,7 +773,10 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
   const R_=()=>render();
   const api={
     has,planned,facts,model,owedOpen,prio,
-    day(k){day=+k;menu=null;pop=false;dlg=null;render()},
+    // shots the tracker added on the day (added, owed from another day, a director's extra) that weren't marked Not shot: scene → the first one
+    addedSc(d){if(!has(d))return [];const o=rec(d);const out=[];for(const k of o.rows||[]){const x=(o.sh||{})[k];const st=(o.st||{})[k]||{};if(!x||st.ns||st.mrg||st.abs)continue;
+      const sc=String(x.sc);if(!out.some(y=>y.sc===sc))out.push({sc,k})}return out},
+    day(k){day=+k;menu=null;pop=false;dlg=null;render()},getDay:()=>day,
     openDay(k){day=+k;GroveShell.tool('live','Today')},
     go(d){day=+d;GroveShell.tool('live','Today')},
     paceScope(s){paceScope=s;render()},paceTab(t){paceTab=t;render()},

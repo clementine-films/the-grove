@@ -87,8 +87,10 @@
   function castPP(ck){const id=castId(ck);return get(id)||{id,kind:'cast',ck:String(ck),_new:true}}
   function dpRoles(){const set=new Set();for(const k in S){const v=S[k].d&&S[k].d['Day Players'];String(v||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>set.add(x))}return [...set].sort()}
   function dpPP(role){const id=dpId(role);return get(id)||{id,kind:'dp',role,_new:true}}
-  const contact=id=>{const h=H();return (h&&h.sens(id))||{}};
-  const canContact=()=>{const h=H();return !!h&&h.sensCan('contact','v')};
+  // contacts are also read off a tool (Members & access invites from People): the production's own handle then
+  const HC=()=>H()||(window.GroveShell&&GroveShell.handle&&GroveShell.handle());
+  const contact=id=>{const h=HC();return (h&&h.sens&&h.sens(id))||{}};
+  const canContact=()=>{const h=HC();return !!h&&!!h.sensCan&&h.sensCan('contact','v')};
   const canContactEdit=()=>{const h=H();return !!h&&h.sensCan('contact','e')};
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['people'])};
   const canLoc=()=>{const h=H();return !!h&&h.canEdit(['loc'])};
@@ -381,7 +383,7 @@
     if(page==='Roster'&&sel)ph=personPanel(sel);else if(page==='Shooting Locations'&&locSel2)ph=locPanelHTML(locSel2);else if(page==='Set Operations'&&opSel)ph=opPanelHTML(opSel);
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
 
-  window.GrovePeople={castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;render()},search(v){q=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+  window.GrovePeople={contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;render()},search(v){q=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     pick(id){sel=id;render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,addDir,paste,pasteGo,
     drag(id,i){dragId=[id,i];dragDept=null},dragD(d){dragDept=d;dragId=null},dropOn,
     printCL(){GrovePrint.print(clSrc)},clSrc:()=>clSrc(),

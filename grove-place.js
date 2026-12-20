@@ -40,6 +40,7 @@
   .pl-fls{display:flex;flex-direction:column;gap:5px;margin-top:10px}.pl-fls div{font-size:12.5px;font-weight:700;padding:6px 9px;background:#fbe3cf;color:#5a2600}.pl-fls div.r{background:#f8d9dc;color:#8a0010}
   .pl-terms label{display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-weight:700;font-size:13px;color:#111}.pl-terms input{accent-color:#bd5103;width:15px;height:15px;margin:1px 0 0;flex:0 0 auto}
   .pl-pr{width:100%;border-collapse:collapse;margin-top:10px;font-size:12.5px}.pl-pr th{background:#bd5103;color:#fff;text-align:left;font:900 10.5px Lato,sans-serif;letter-spacing:.5px;text-transform:uppercase;padding:5px 6px}
+  .pl-cf{display:block;padding:7px 0;font-size:13.5px;color:#111}
   .pl-pr td{border-bottom:1px solid #e6dccb;padding:4px 4px;vertical-align:top}.pl-pr select,.pl-pr input{font:inherit;font-size:12.5px;border:1.5px solid #c9c0b0;padding:3px 4px;width:100%;min-width:0;background:#fff;color:#111}
   .pl-pr .x{border:0;background:none;color:#111;font-size:14px;cursor:pointer}
   .pl-cp{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #eee5d6;font-size:13px;color:#111}.pl-cp:last-child{border-bottom:0}
@@ -138,7 +139,11 @@
         ${EM?`<button class="cl-a" style="margin-top:6px" onclick="GrovePlace.pay('${id}',-1,'add')">+ Payment</button>`:''}</div>
         ${K().isNYU()?`<div class="pl-terms pl-sch"><label class="pl-ck"><input type="checkbox" ${p.sch?'checked':''} ${dis} onchange="GrovePlace.set('${id}','sch',this.checked)"><span>Agreement checked against NYU’s rules (educational use)</span></label></div>`:''}</details>`;
       const ct=mm.ct||{};const ci=(l,k)=>`<label><span>${l}</span><input aria-label="${l}" value="${e(ct[k]||'')}" ${dm} onchange="GrovePlace.ct('${id}','${k}',this.value)"></label>`;
-      b+=`<details ${ct.n||ct.who?'open':''}><summary>Brand contact</summary><div class="g2">${ci('Brand or agency','n')}${ci('Contact','who')}${ci('Phone','ph')}${ci('Email','em')}</div>${EM?`<div style="margin-top:8px"><button class="cl-a" onclick="GrovePlace.dir('${id}')">${dirPick===id?'Close':'From People & Vendors'}</button>${dirPick===id?dirList(id):''}</div>`:''}</details>`;
+      // 1.8 home 9 (agreed Dec 20): a brand picked from People & Vendors only shows here; its home is People & Vendors (private to its
+      // owner), so the placement keeps a shared copy that follows the vendor the next time the owner opens this placement
+      if(ct.pv)follow(id,ct);
+      const cf=(l,k)=>`<label><span>${l}</span><span class="pl-cf">${ct[k]?`<button type="button" class="ggo" onclick="GrovePlace.toPV('${e(ct.pv)}')">${e(ct[k])}</button>`:''}</span></label>`;
+      b+=`<details ${ct.n||ct.who||dirPick===id?'open':''}><summary>Brand contact</summary><div class="g2">${ct.pv?cf('Brand or agency','n')+cf('Contact','who')+cf('Phone','ph')+cf('Email','em'):ci('Brand or agency','n')+ci('Contact','who')+ci('Phone','ph')+ci('Email','em')}</div>${EM?`<div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap"><button class="cl-a" onclick="GrovePlace.dir('${id}')">${dirPick===id?'Close':ct.pv?'Change':'From People & Vendors'}</button>${ct.pv?`<button class="cl-a" onclick="GrovePlace.unlink('${id}')">Type it here instead</button>`:''}${dirPick===id?dirList(id):''}</div>`:''}</details>`;
       const file=h&&h.get('clg~'+id.slice(4));
       b+=`<details ${file?'open':''}><summary>Signed agreement</summary><div class="g2">${file&&file.d?`<div class="full cl-file"><b>${e(file.d.n||'Agreement')}</b><button class="cl-a" onclick="GroveClear.viewFile('clg~${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${E?`<button class="cl-a" onclick="GroveClear.dropFile('${id}','clg~')">Remove</button>`:''}</div>`
         :E?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0],'clg~')" onclick="GroveClear.upload('${id}','clg~')">${K().busy[id+'clg~']?'Adding…':'Drop the signed agreement here, or choose a file'}</div>`:'<b>None</b>'}</div></details>`}
@@ -158,6 +163,12 @@
     return b+'</div>'}
   // People & Vendors (the signed-in person's own directory): Brand or Agency vendors
   let DIR=null;
+  // the shared copy follows the vendor: only the owner's own directory can be read, so it updates when they open the placement
+  const pvCopy=o=>({n:String(o.company||'').trim(),who:cur(o.contact),ph:cur(o.phone),em:cur(o.email)});
+  let following=false;
+  function follow(id,ct){if(DIR===null){if(!following){following=true;loadDir().then(d=>{DIR=d;following=false;render()})}return}
+    const o=DIR[ct.pv];if(!o)return;const x=pvCopy(o);if(['n','who','ph','em'].every(k=>(ct[k]||'')===x[k]))return;
+    setTimeout(()=>{try{mutM(id,m=>{m.ct=Object.assign({},m.ct||{},x,{pv:ct.pv})})}catch(z){}},0)}
   async function loadDir(){const col=window.CFAccount&&CFAccount.collection('grove');if(!col)return {};try{const s=await col.where('kind','==','pv').get();const o={};s.docs.forEach(d=>o[d.id.slice(3)]=d.data());return o}catch(x){return {}}}
   const cur=v=>Array.isArray(v)?String(((v.find(x=>x&&x.cur)||v[0])||{}).v||''):String(v||'');
   function dirList(id){if(DIR===null)return `<div class="pl-pick"><button disabled>Loading…</button></div>`;const L=Object.entries(DIR).filter(([k,o])=>o.type==='vendor'&&/^(brand|agency)$/i.test(String(o.vtype||'').trim()));
@@ -240,6 +251,8 @@
     pay(id,i,f,v){mutM(id,o=>{o.pays=(o.pays||[]).slice();if(f==='add'){o.pays.push({d:'',a:null,paid:false});return}if(!o.pays[i])return false;if(f==='del'){o.pays.splice(i,1);return}o.pays[i]=Object.assign({},o.pays[i],{[f]:f==='a'?num(v):f==='paid'?!!v:String(v||'')})})},
     ct(id,k,v){mutM(id,o=>{o.ct=Object.assign({},o.ct||{},{[k]:String(v||'').trim()})})},
     async dir(id){if(dirPick===id){dirPick=null;render();return}dirPick=id;render();if(DIR===null){DIR=await loadDir();render()}},
+    unlink(id){mutM(id,m=>{m.ct=Object.assign({},m.ct||{});delete m.ct.pv});render()},
+    async toPV(k){try{if(window.GroveHome&&!GroveHome.shown()&&window.GroveShell)await GroveShell.home();GroveHome.tab('pv');setTimeout(()=>GroveHome.pick(k),120)}catch(x){}},
     dirTake(id,k){const o=(DIR||{})[k];if(!o)return;mutM(id,m2=>{m2.ct={n:String(o.company||'').trim(),who:cur(o.contact),ph:cur(o.phone),em:cur(o.email),pv:k}});dirPick=null;render()},
     openTog(sc,on){if(!ed())return;const c=cfg();c.plo=Object.assign({},c.plo||{});if(on)c.plo[sc]=c.plo[sc]||'';else delete c.plo[sc];K().putCfg(c);K().open.set('p:open',true);render()},
     openNote(sc,v){if(!ed())return;const c=cfg();c.plo=Object.assign({},c.plo||{});c.plo[sc]=String(v||'').trim();K().putCfg(c);render()},

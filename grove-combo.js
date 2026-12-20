@@ -55,7 +55,9 @@
   const twin=i=>document.querySelector(`.gcbi[data-cb="${i.dataset.cb}"][data-id="${CSS.escape(i.dataset.id)}"]`);
   function live(){if(op&&!document.contains(op.i)){const n=twin(op.i);if(n&&document.activeElement===n){op.i=n;n.setAttribute('aria-expanded',String(!!box))}else close()}return op}
   // what a box writes to: a shot, or ('lp:A:0') a row of a Light ID on the Lighting Plan
-  const sh=id=>{if(typeof SEQ==='undefined'||!SEQ)return null;if(id==='pick')return window.GroveShots?GroveShots.many:null;if(!String(id).startsWith('lp:'))return SEQ.shots[id];const p=id.split(':');return ((SEQ.key[p[1]]||{}).rows||[])[+p[2]]||null};const cur=(x,k)=>F[k].get?F[k].get(x):F[k].multi?(x[k]||[]):(x[k]||'');
+  // a box on something that isn't a shot (Production & Set Needs' From): GroveCombo.ext(id, k, value, save) draws it
+  const EXT={};
+  const sh=id=>{if(EXT[id])return EXT[id].o;if(typeof SEQ==='undefined'||!SEQ)return null;if(id==='pick')return window.GroveShots?GroveShots.many:null;if(!String(id).startsWith('lp:'))return SEQ.shots[id];const p=id.split(':');return ((SEQ.key[p[1]]||{}).rows||[])[+p[2]]||null};const cur=(x,k)=>F[k].get?F[k].get(x):F[k].multi?(x[k]||[]):(x[k]||'');
   const low=t=>String(t).trim().toLowerCase().replace(/×/g,'x').replace(/[″”“]/g,'"');
 
   function html(id,k,label){const x=sh(id);if(!x)return '';const f=F[k];const at=`class="gcbi" data-cb="${k}" data-id="${e(id)}" data-k="cb:${e(id)}:${k}" aria-label="${e(label)}" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" autocapitalize="words" spellcheck="false" data-1p-ignore data-lpignore="true"`;
@@ -72,7 +74,7 @@
     const nv=f.norm&&f.norm(i.value.trim());if(nv&&low(nv)!==q){const n=out.findIndex(o=>o.v===nv);if(n>=0)out.unshift(out.splice(n,1)[0]);else out.unshift(f.list().includes(nv)?{v:nv}:{v:nv,nw:1});return out}
     if(!f.list().some(v=>low(v)===q))out.push({v:txt,nw:1});return Q&&Q.q?out.map(o=>({...o,q:Q.q})):out}
   // on the Lighting Plan each choice is its own Undo step
-  const put=(f,fn)=>{const go=()=>{fn();render()};f.wrap&&window.GroveShots?GroveShots.saved(go):go()};
+  const put=(f,fn)=>{const go=()=>{fn();if(f.ext)for(const id in EXT){const x=EXT[id];if(x.k&&F[x.k]===f&&x.o[x.k]!==x.was){x.was=x.o[x.k];x.save(x.o[x.k])}}render()};f.wrap&&window.GroveShots?GroveShots.saved(go):go()};
   function place(){if(!live()||!box)return;const a=(op.i.closest('.gcbx')||op.i).getBoundingClientRect();if(a.bottom<0||a.top>innerHeight){close();return}
     box.style.width=Math.max(200,a.width)+'px';box.style.left=Math.max(6,Math.min(a.left,innerWidth-Math.max(200,a.width)-6))+'px';const V=window.visualViewport,top=V?V.offsetTop:0,bot=V?Math.min(innerHeight,V.offsetTop+V.height):innerHeight;
     // under the box when it fits there (or there's more room there than above); never past the edge of the screen or a phone's keyboard
@@ -129,5 +131,8 @@
     if(k==='Escape'){if((op&&op.i===i)||typed.has(i)){eat();const x=sh(i.dataset.id);typed.delete(i);i.__dirty=false;i.value=f.multi||!x?'':cur(x,i.dataset.cb);{const g=i.previousElementSibling;if(g&&g.classList.contains('gh'))g.textContent=i.value+'\u200b'}close()}return}
     if(k==='Backspace'&&f.multi&&!i.value){const x=sh(i.dataset.id);if(x&&i.dataset.id==='pick'&&x.gne.length){eat();close();GroveShots.manyPut(null,x.gne[x.gne.length-1]);return}if(x&&i.dataset.id!=='pick'&&(x[i.dataset.cb]||[]).length){eat();close();put(f,()=>{x[i.dataset.cb].pop()});const n=twin(i);if(n&&f.tc)n.focus({preventScroll:true})}return}
     if(k==='Tab'){if(tab(i,ev.shiftKey?-1:1))eat();return}ev.stopImmediatePropagation()},true);
-  window.GroveCombo={html,close,F};
+  // vendors (1.8 home 9): the Budget's list; a new name typed here joins it
+  F.ven={n:'vendor',ext:1,list:()=>{try{return window.GroveBB?GroveBB.vendorNames():[]}catch(x){return []}},add:v=>{try{GroveBB.saveVend(v,{})}catch(x){}}};
+  function ext(id,k,v,save,label){EXT[id]={k,o:{[k]:v||''},was:v||'',save};return html(id,k,label)}
+  window.GroveCombo={html,close,F,ext};
 })();

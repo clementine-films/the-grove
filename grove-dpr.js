@@ -71,13 +71,17 @@
   const confirmed=o=>!!o.ws||!!o.appr||Object.values(o.sc||{}).some(x=>x&&x.st)||(o.add||[]).length>0||(o.re||[]).length>0;
   function shotsOf(d){const sd=SEQ&&SEQ.days&&SEQ.days[d];if(!sd)return [];return (sd.rows||[]).filter(r=>r.t==='SHOT'&&SEQ.shots[r.id]).map(r=>SEQ.shots[r.id])}
   const typeTxt=sh=>(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean).join(' / ');
+  // added scenes (1.8, home 6): the Day Tracker's when it ran that day, else what's added here; one list
+  const LVon=d=>{try{return !!(window.GroveLive&&GroveLive.has(d))}catch(x){return false}};
+  function trAdd(d,have){if(!LVon(d))return [];have=have||new Set(sched(d).map(x=>x.sc));return GroveLive.addedSc(d).filter(x=>!have.has(x.sc)).map(x=>({sc:x.sc,pg:(S[x.sc]||{}).e8||0,k:x.k,tr:1}))}
+  const joinAdd=(T,L)=>T.concat(L.filter(x=>!T.some(y=>y.sc===x.sc)));
   function answers(d,o,m,f){o=o||rec(d);const L=sched(d,m);const ok=confirmed(o);const old=ok&&!o.ws;const log={};let anyTakes=false;
     if(old){try{const fd=f||F(d)||{};for(const r of fd.rows||[])log[r.sc]=r;anyTakes=!!fd.takes}catch(x){}}
     const rows=L.map(x=>{const A=o.sc[x.sc]||{};const lg=log[x.sc];const sug=old&&anyTakes&&lg?(lg.st==='Complete'?'Shot':lg.st==='Part'?'Part':'Not shot'):null;
       const st=ok?(A.st||sug||'Shot'):null;const pgSug=lg&&lg.st==='Part'&&lg.pg!=null?lg.pg:null;
       const pg=st==='Shot'?x.e8:st==='Part'?(A.pg!=null?A.pg:(pgSug!=null?pgSug:0)):0;
       return Object.assign({},x,{st,typed:!!A.st,sug,pg,pgT:A.pg!=null,pgSug,why:A.why||''})});
-    const add=ok?(o.add||[]).map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)})):[];
+    const add=ok?joinAdd(trAdd(d,new Set(L.map(x=>x.sc))),(o.add||[]).map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)}))):[];
     const re=ok?(o.re||[]).map(x=>String(x)):[];
     return {ok,rows,add,re,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)},
       omit:rows.filter(r=>r.st==='Omitted').map(r=>r.sc)}}
@@ -110,7 +114,7 @@
       const sh=shots.map(s=>{const v=D.sh[s.id]==='N'?'Not shot':'Shot';const lg=LG.on&&LG.sh[s.id]&&LG.sh[s.id]!==v?LG.sh[s.id]:null;if(lg)diff++;return {s,v,lg}});
       const l=LG.on&&(!shots.length||(LG.sc[x.sc]&&LG.sc[x.sc].st==='Omitted'))?LG.sc[x.sc]:null;const lg=l&&l.st!==st?l:null;if(lg)diff++;
       return Object.assign({},x,{st,pg,pgT:A.pg!=null,why:A.why||'',sh,lg})});
-    const add=D.add.map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)}));
+    const add=joinAdd(trAdd(d),D.add.map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)})));
     return {D,rows,add,re:D.re.map(String),diff,hasLog:logMarks(d).on,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)}}}
   function mutD(fn){const d=day;mut(d,o=>{const D=draft(d,o);if(fn(D,o)===false)return false;o.wd=D})}
 
@@ -186,9 +190,18 @@
     const missCell=(key,v,miss,why,fn,wM,wY)=>ed?`<span class="dq-ms"><select class="dqf${wM?' dqw':''}" data-k="${e(key+':m')}" ${dis()} aria-label="Any releases missing" onchange="${fn('miss')}">${['','No','Yes'].map(s=>`<option ${miss===s?'selected':''}>${s}</option>`).join('')}</select>${inp(ed,key+':y',why,fn('why'),{w:wY,label:'Why'})}</span>`:e(miss==='Yes'?('Yes'+(why?': '+why:'')):miss==='No'?'—':(why||''));
     if(on('tal')){const L=(m.cast.map(x=>({k:'c'+x.ck,name:x.name,role:x.ch||'Cast'}))).concat(m.dps.map(x=>({k:'d'+x.role,name:x.name,role:`Day Player · ${x.role}`})));
       S_('tal','Talent Releases Log',tbl([['Log #','11%'],['Name'],["Where it's filed"],['Role'],['Any releases missing? Why?','30%']],L.map(x=>{const v=o.tal[x.k]||{};const fn=k=>`GroveDPR.tal(${a(x.k)},'${k}',this.value)`;
-        return `<tr><td>${inp(ed,'tl:'+x.k+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.name||'Not cast yet')}</td><td>${inp(ed,'tl:'+x.k+':w',v.where,fn('where'),{label:'Where it is filed'})}</td><td>${e(x.role)}</td><td>${missCell('tl:'+x.k,v,v.miss||'',v.why||'',fn)}</td></tr>`}).join('')))}
-    if(on('lr'))S_('lr','Locations & Releases Log',tbl([['Log #','11%'],['Location'],['Owner name'],['Scenes'],['Any releases missing? Why?','30%']],m.locs.map(x=>{const v=o.lr[x.n]||{};const lo=LOCS[x.n]||{};const sugM=lo.rel==='Signed'?'No':lo.rel?'Yes':'';const miss=v.miss!=null?v.miss:sugM;const why=v.why!=null?v.why:(lo.rel&&lo.rel!=='Signed'?'Release '+lo.rel.toLowerCase():'');const fn=k=>`GroveDPR.lr(${a(x.n)},'${k}',this.value)`;
-      return `<tr><td>${inp(ed,'lr:'+x.n+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.n)}</td><td>${inp(ed,'lr:'+x.n+':o',v.owner!=null?v.owner:(lo.contact||''),fn('owner'),{w:v.owner==null,label:'Owner name'})}</td><td>${e(x.scs.join(', '))}</td><td>${missCell('lr:'+x.n,v,miss,why,fn,v.miss==null,v.why==null)}</td></tr>`}).join('')));
+        // 1.8 home 7: where it's filed and whether it's missing are Clearances' (a click opens the release there); Log # stays the DPR's
+        const R=window.GroveClear&&GroveClear.talRel?GroveClear.talRel(x.k):null;const go=(t,d)=>window.GroveGo&&ed?GroveGo.fact(e(t),d):e(t);
+        const where=R?(R.kept?go(R.kept,R.keptDest):R.link?go('Linked',R.keptDest):e(v.where||'')):e(v.where||'');
+        const miss=R?(R.miss==='No'?go('No',R.dest):go('Yes · '+R.txt,R.dest)):e(v.miss==='Yes'?('Yes'+(v.why?': '+v.why:'')):v.miss==='No'?'No':'');
+        return `<tr><td>${inp(ed,'tl:'+x.k+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.name||'Not cast yet')}</td><td>${where}</td><td>${e(x.role)}</td><td>${miss}</td></tr>`}).join('')))}
+    if(on('lr'))S_('lr','Locations & Releases Log',tbl([['Log #','11%'],['Location'],['Owner name'],['Scenes'],['Any releases missing? Why?','30%']],m.locs.map(x=>{const v=o.lr[x.n]||{};const fn=k=>`GroveDPR.lr(${a(x.n)},'${k}',this.value)`;
+      // 1.8 homes 3 and 14: the owner is the location's, the release is Clearances'; both only show here
+      const go=(t,d)=>window.GroveGo&&ed?GroveGo.fact(e(t),d):e(t);let own='';try{own=(window.GroveOwner?GroveOwner.of(LOCS[x.n]||{}).n:'')||''}catch(z){}
+      const ownC=own?go(own,{t:'loc',p:'Shooting Locations',f:'#gpl-ownn',o:{run:['GrovePeople.pickLoc',x.n]},title:'Owner · Locations'}):e(v.owner||'');
+      let R=null;try{R=window.GroveClear&&GroveClear.locRel?GroveClear.locRel(x.n):null}catch(z){}
+      const signed=R&&/^Signed/.test(R.txt);const missC=R?(signed?go('No',R.dest):go('Yes · '+(R.txt||'Not sent'),R.dest)):e(v.miss||'');
+      return `<tr><td>${inp(ed,'lr:'+x.n+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.n)}</td><td>${ownC}</td><td>${e(x.scs.join(', '))}</td><td>${missC}</td></tr>`}).join('')));
     if(on('pay')){const p=pay(d);const can=pcCan('e');const di=can?'':'disabled';const tot=p.rows.reduce((s,r)=>s+(+r.amt||0),0);
       S_('pay','Payments',tbl([['To whom'],['For what'],['Amount','16%'],['Rcpt #','14%']].concat(ed?[['','4%']]:[]),p.rows.map((r,i)=>{const fn=k=>`GroveDPR.pay(${i},'${k}',this.value)`;if(!ed&&![r.to,r.what,r.amt,r.rc].some(v=>String(v??'').trim()))return '';
         return `<tr><td>${inp(ed,'py'+i+':t',r.to,fn('to'),{dis:di,label:'To whom'})}</td><td>${inp(ed,'py'+i+':w',r.what,fn('what'),{dis:di,label:'For what'})}</td><td>${ed?inp(ed,'py'+i+':a',r.amt,fn('amt'),{dis:di,ph:'$',label:'Amount'}):e(r.amt?money(r.amt):'')}</td><td>${inp(ed,'py'+i+':r',r.rc,fn('rc'),{dis:di,label:'Receipt number'})}</td>${ed?`<td class="dqd">${can?`<button aria-label="Remove" onclick="GroveDPR.payDel(${i})">×</button>`:''}</td>`:''}</tr>`}).join('')+(!ed&&!p.rows.some(r=>[r.to,r.what,r.amt,r.rc].some(v=>String(v??'').trim()))?'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>':'')+`<tr class="dqs"><td colspan="2">TOTAL PAID TODAY</td><td>${money(tot)}</td><td${ed?' colspan="2"':''}></td></tr>`)+(ed&&can?`<div class="dq-add"><button onclick="GroveDPR.payAdd()">+ Payment</button></div>`:''))}
@@ -262,7 +275,7 @@
     return `<div class="dp-top"><div><h1>Day ${d} · What was shot</h1><div class="dp-sub">${e(dt.date||'')}</div></div>
         <div class="dp-sp">${Mo.hasLog?`<button class="dp-b${Mo.D.log?' k':''}" onclick="GroveDPR.wsLog()">${Mo.D.log?'Hide the continuity log':'Bring in the continuity log'}</button>`:''}${Mo.D.log&&Mo.diff?`<button class="dp-b" onclick="GroveDPR.wsTakeAll()">Take all ${Mo.diff}</button>`:''}${must?'':`<button class="dp-b" onclick="GroveDPR.wsCancel()">Cancel</button>`}<button class="dp-b o" onclick="GroveDPR.wsConfirm()">Confirm</button></div></div>
       <table class="dp-t dw-t"><thead><tr><th>Scene / shot</th><th style="width:340px">Answer</th><th style="width:110px">Pages</th><th style="width:28%">Why / moved to</th></tr></thead><tbody>${body}</tbody></table>
-      <div class="dw-ft"><div class="dp-row"><b>Added</b>${Mo.add.map(x=>`<span class="dp-chip">Sc ${e(x.sc)} · ${pages(x.pg)}<button aria-label="Remove" onclick="GroveDPR.wsAddDel(${a(x.sc)})">×</button></span>`).join('')}${pick('add',d,Mo)}
+      <div class="dw-ft"><div class="dp-row"><b>Added</b>${Mo.add.map(x=>x.tr&&window.GroveGo?`<span class="dp-chip">${GroveGo.fact(`Sc ${e(x.sc)} · ${pages(x.pg)}`,{t:'live',p:'Today',f:`[data-lk="${x.k}"]`,o:{run:['GroveLive.day',d]},title:'Added in the Day Tracker'})}</span>`:`<span class="dp-chip">Sc ${e(x.sc)} · ${pages(x.pg)}<button aria-label="Remove" onclick="GroveDPR.wsAddDel(${a(x.sc)})">×</button></span>`).join('')}${LVon(d)?'':pick('add',d,Mo)}
         <b style="margin-left:18px">Retakes</b>${Mo.re.map(x=>`<span class="dp-chip">Sc ${e(x)}<button aria-label="Remove" onclick="GroveDPR.wsReDel(${a(x)})">×</button></span>`).join('')}${pick('re',d,Mo)}</div>
         <div class="dw-tot"><span>Today</span><b>${plural(Mo.today.n,'scene')} · ${pages(Mo.today.pg)} pages</b></div></div>`}
 

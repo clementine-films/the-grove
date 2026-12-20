@@ -254,6 +254,11 @@
     // scenes of these sets that sit somewhere else wait for the Schedule, the same as assigning a scene in Locations
     const q=LQ().slice();const who=(CFAccount.user()||{}).displayName||'';let moved=0;for(const x of sets())if(picked.includes(x.set))for(const sc of x.scs)if(S[sc]&&S[sc].loc!==name){const i=q.findIndex(y=>y.sc===sc);if(i>=0)q.splice(i,1);q.push({sc,to:name,from:S[sc].loc||'',by:who,at:Date.now()});moved++}
     const h=H();if(moved)h.put('locq',{t:'locq',ar:'base',w:['loc','sched'],d:{q}});
+    // People 56 (1.8 home 15): the scouted minutes become Travel's remembered drive times for the locked place
+    try{const T=window.GroveTravel;const mins=v=>{v=String(v||'').toLowerCase();if(!v.trim())return null;let m=0,hit=false;const h_=/(\d+(?:\.\d+)?)\s*h/.exec(v),n_=/(\d+)\s*m/.exec(v);if(h_){m+=Math.round(+h_[1]*60);hit=true}if(n_){m+=+n_[1];hit=true}if(!hit&&/^\s*\d+\s*$/.test(v))return +v;return hit?m:null};
+      if(T&&T.legSet){const ops=(window.GrovePeople&&GrovePeople.ops?GrovePeople.ops():[]).filter(o=>o.type==='Crew Meet');const mt=mins(c.meet);if(mt!=null&&ops.length===1)T.legSet(ops[0].name||ops[0].address,name,'Car',420,mt);
+        const mo=mins(c.other);if(mo!=null){const myDays=new Set(sets().filter(x=>picked.includes(x.set)).flatMap(x=>x.days));const others=Object.keys(LOCS).filter(n=>n!==name&&LOCS[n].stage==='Locked'&&sets().some(x=>x.locs.includes(n)&&x.days.some(d=>myDays.has(d))));
+          if(others.length===1){T.legSet(name,others[0],'Car',720,mo);T.legSet(others[0],name,'Car',720,mo)}}}}catch(x){}
     c.stage='Locked';c.loc=name;c.lockSets=picked;put('scand',c);for(const [oid,st] of oth){const o=get(oid);if(o){o.stage=st;put('scand',o)}}
     if(sendP)pwSend(id,true);saveSoon();h.note('loc',`${c.name} locked${name!==c.name?' as '+name:''}`);closeModal();render()}
 

@@ -19,6 +19,9 @@
 .gt .gt-box{background:#fff;border:1px solid #ddd6c9;padding:20px 22px;margin-bottom:18px;display:flex;flex-direction:column;gap:14px}
 .gt .gt-bh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.gt .gt-bh .gt-r{margin-left:auto}
 .gt .gt-bh small{font-size:12.5px;font-weight:700}
+.gt-pkw{position:relative}.gt-pk{position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;border:1.5px solid #111;margin-top:2px;max-height:280px;overflow:auto}
+.gt-pk .o{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:7px 9px;font-weight:400;font-size:13px;color:#111;cursor:pointer}.gt-pk .o b{font-weight:700}.gt-pk .o.hi{background:#fff4ea;outline:1.5px solid #bd5103;outline-offset:-1.5px}
+@media(max-width:700px){.gt-pk .o{grid-template-columns:1fr}}
 .gt label.gt-f{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px;flex:1;min-width:160px}
 .gt input,.gt select,.gt textarea{font:13px Lato,sans-serif;padding:8px;border:1.5px solid #111;background:#fff;color:#111;border-radius:0;box-sizing:border-box}
 .gt input:focus,.gt select:focus{outline:2px solid #bd5103;outline-offset:-1px}
@@ -145,7 +148,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
      <h1>Production settings</h1>
      ${sec('general','General',`<div class="gt-row"><label class="gt-f">Title<input value="${e(H.doc.title||'')}" oninput="GroveTeam.set('title',this.value)"></label><label class="gt-f">Company<input value="${e(st.company||'')}" oninput="GroveTeam.set('company',this.value)"></label><label class="gt-f" style="max-width:200px">Aspect ratio<select onchange="GroveTeam.set('ar',this.value)">${[['1.33','1.33 : 1 (4:3)'],['1.66','1.66 : 1'],['1.78','1.78 : 1 (16:9)'],['1.85','1.85 : 1'],['2','2.00 : 1'],['2.39','2.39 : 1']].map(([v,l])=>`<option value="${v}" ${String(st.ar||'1.78')===v?'selected':''}>${l}</option>`).join('')}</select></label></div>
         <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:900;cursor:pointer"><input type="checkbox" style="accent-color:#bd5103;width:16px;height:16px" ${S().isNYU()?'checked':''} onchange="GroveTeam.set('school',this.checked?'NYU':'');GroveTeam.settings()"> NYU production <span class="gnyu2">NYU</span></label>`)}
-     ${sec('details','Production Details',`<label class="gt-f">Logline<textarea rows="2" style="resize:vertical;font:400 13.5px/1.45 Lato,sans-serif" onchange="GroveDetails.set('logline',this.value)">${e(GroveDetails.get('logline'))}</textarea></label><div class="gt-row" style="margin-top:12px"><label class="gt-f" style="max-width:320px">Genre<input value="${e(GroveDetails.get('genre'))}" onchange="GroveDetails.set('genre',this.value)"></label></div>`)}
+     ${sec('details','Production Details',`<label class="gt-f">Logline<textarea rows="2" style="resize:vertical;font:400 13.5px/1.45 Lato,sans-serif" onchange="GroveDetails.set('logline',this.value)">${e(GroveDetails.get('logline'))}</textarea></label><div class="gt-row" style="margin-top:12px"><label class="gt-f" style="max-width:320px">Genre<input value="${e(GroveDetails.get('genre'))}" onchange="GroveDetails.set('genre',this.value)"></label><label class="gt-f" style="max-width:320px">Union agreement<select data-f="agreement" onchange="GroveDetails.set('agreement',this.value)"><option value="">Non-union</option>${GroveDetails.AGS.map(([k,n])=>`<option value="${k}" ${GroveDetails.get('agreement')===k?'selected':''}>SAG-AFTRA · ${e(n)}</option>`).join('')}</select></label></div>`)}
      ${sec('where','Where you’re shooting',places.map((p,i)=>{const us=String(p.country||'').trim().toLowerCase()==='united states';
         return `<div class="gt-place"><label class="gt-f">Country<input value="${e(p.country)}" onchange="GroveTeam.place(${i},'country',this.value,1)"></label>
           <label class="gt-f">${us?'State':'State or region'}${us?`<select onchange="GroveTeam.place(${i},'state',this.value)"><option value="">—</option>${S().US.map(x=>`<option ${p.state===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input value="${e(p.state)}" oninput="GroveTeam.place(${i},'state',this.value)">`}</label>
@@ -272,7 +275,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
         h+=`<tr class="gt-sg"><td colspan="${tableRoles.length+1}">${e(sn.toUpperCase())}</td></tr>`+T.map(t=>`<tr><td>${e(t.name)}</td>${tableRoles.map(r=>`<td>${lvSel(roleAccess(r).a[t.id]||'n',`GroveTeam.roleSet('${e(r)}','a','${t.id}',this.value)`,!own)}</td>`).join('')}</tr>`).join('')}
       h+=`<tr class="gt-sg gt-sens"><td colspan="${tableRoles.length+1}">SENSITIVE</td></tr>`+D().SENS.map(([k,n])=>`<tr><td>${e(n)}</td>${tableRoles.map(r=>`<td>${lvSel(roleAccess(r).s[k]||'n',`GroveTeam.roleSet('${e(r)}','s','${k}',this.value)`,!own)}</td>`).join('')}</tr>`).join('');return h};
     frame([['Members & access']],`<h1>Members &amp; access</h1>
-     <section class="gt-box"><div class="gt-row"><label class="gt-f" style="flex:3">Invite by email<input id="gtE" type="email" autocomplete="off" placeholder="name@example.com" onkeydown="if(event.key==='Enter')GroveTeam.invite('mail')"></label>
+     <section class="gt-box"><div class="gt-row"><label class="gt-f gt-pkw" style="flex:3">Invite<input id="gtE" type="text" autocomplete="off" spellcheck="false" placeholder="A name from People, or an email" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gtPk" oninput="GroveTeam.pk(this)" onfocus="GroveTeam.pk(this)" onblur="setTimeout(()=>GroveTeam.pkClose(),150)" onkeydown="GroveTeam.pkKey(event)"><div id="gtPk" class="gt-pk" role="listbox" hidden></div></label>
        <label class="gt-f" style="flex:0 0 auto;min-width:0">Role<select id="gtR">${roleNames().filter(r=>own||!OWNER_ROLES.includes(r)).map(r=>`<option ${r==='Other'?'selected':''}>${e(r)}</option>`).join('')}</select></label>
        <button class="gt-go" onclick="GroveTeam.invite('mail')">Invite</button><button class="gt-wb" onclick="GroveTeam.invite('copy')">Copy invite link</button></div>
        <div class="gt-note" id="gtIN">Everyone signs in to open what’s shared with them.${own?'':' Your invites give access only to what you own.'}</div></section>
@@ -347,6 +350,16 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   async function makeInvite(email,r,docsGrant){const t=token();const me_=CFAccount.user();const acc=docsGrant?{own:false,a:{},s:{},b:false,ed:[],ow:[]}:accessForInvite(r);
     const inv=Object.assign({by:me(),byName:me_.displayName||me_.email||'',pname:H.doc.title||'',email:String(email).trim().toLowerCase(),r:docsGrant?'Shared documents':r,status:'open',at:Date.now(),exp:Date.now()+14*864e5},acc,docsGrant||{});
     await PR().collection('invites').doc(t).set(inv);return t}
+  // 1.8 home 11: invite someone from People (their email is People's), or type any email (an advisor isn't crew)
+  let pkL=[],pkHi=0;
+  function pkRows(q){let R=[];try{R=window.GrovePeople&&GrovePeople.contacts?GrovePeople.contacts():[]}catch(x){}const M=people().map(m=>(m.e||'').toLowerCase());q=String(q||'').trim().toLowerCase();
+    return R.filter(r=>r.email&&!M.includes(r.email.toLowerCase())&&(!q||(r.n+' '+r.email+' '+r.a).toLowerCase().includes(q))).slice(0,8)}
+  function pkDraw(i){const B=$('gtPk');if(!B)return;{const h=H;try{if(h&&h.sensCan&&h.sensCan('contact','v')&&!(h._sensOn||{}).contact)h.sensLoad('contact').then(()=>{if(document.activeElement===i)pkDraw(i)})}catch(x){}}pkL=pkRows(i.value);pkHi=Math.min(pkHi,Math.max(0,pkL.length-1));if(!pkL.length||/@/.test(i.value)&&!pkL.some(r=>r.email.toLowerCase().startsWith(i.value.trim().toLowerCase()))){B.hidden=true;i.setAttribute('aria-expanded','false');return}
+    B.innerHTML=pkL.map((r,n)=>`<div class="o${n===pkHi?' hi':''}" role="option" aria-selected="${n===pkHi}" onmousedown="event.preventDefault();GroveTeam.pkTake(${n})"><b>${e(r.n)}</b><span>${e(r.a||r.g||'')}</span><span>${e(r.email)}</span></div>`).join('');B.hidden=false;i.setAttribute('aria-expanded','true')}
+  function pkClose(){const B=$('gtPk');if(B)B.hidden=true;const i=$('gtE');if(i)i.setAttribute('aria-expanded','false')}
+  function pkTake(n){const r=pkL[n];const i=$('gtE');if(!r||!i)return;i.value=r.email;const R=$('gtR');if(R){const t=String(r.a||'').toLowerCase();const o=[...R.options].find(o=>o.value.toLowerCase()===t||t.split(' · ').pop()===o.value.toLowerCase());if(o)R.value=o.value}pkClose();i.focus()}
+  function pkKey(ev){const B=$('gtPk');const open=B&&!B.hidden;if(ev.key==='ArrowDown'&&open){ev.preventDefault();pkHi=Math.min(pkL.length-1,pkHi+1);pkDraw(ev.target)}else if(ev.key==='ArrowUp'&&open){ev.preventDefault();pkHi=Math.max(0,pkHi-1);pkDraw(ev.target)}
+    else if(ev.key==='Escape'&&open){ev.preventDefault();pkClose()}else if(ev.key==='Enter'){ev.preventDefault();if(open&&pkL[pkHi])pkTake(pkHi);else invite('mail')}else if(ev.key==='Tab'&&open&&pkL[pkHi]&&ev.target.value.trim()&&!/@/.test(ev.target.value))pkTake(pkHi)}
   async function invite(how){const em=$('gtE').value.trim().toLowerCase();const r=$('gtR').value;const N=$('gtIN');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){N.innerHTML='<span class="gt-err">Type their email address first.</span>';$('gtE').focus();return}
     if(people().some(m=>(m.e||'').toLowerCase()===em)){N.innerHTML='<span class="gt-err">That person is already on this production.</span>';return}
@@ -479,5 +492,5 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
 
   {const _o=GroveShell.open,_h=GroveShell.home;GroveShell.open=function(){stopListen();view=null;return _o.apply(this,arguments)};GroveShell.home=function(){stopListen();view=null;return _h.apply(this,arguments)}}
   window.GroveTeam={spLink,spUnlink,importFd,settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,dayDate,keyDate,dl,dlAdd,dlDel,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
-    roleSet,addRole,level,remove,passCreator,personSet,personRole,backToRole,invite,copyInv,cancelInv,letIn,decline,shareDoc,docLevel,changed,sharedHTML,afterHub,doc,docPost,redraw,join};
+    roleSet,addRole,level,remove,passCreator,personSet,personRole,backToRole,invite,pk:pkDraw,pkClose,pkTake,pkKey,copyInv,cancelInv,letIn,decline,shareDoc,docLevel,changed,sharedHTML,afterHub,doc,docPost,redraw,join};
 })();

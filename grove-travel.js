@@ -829,5 +829,5 @@
       const cargo={'kit:k1':{veh:'v2',crit:true},'eq:g3':{veh:'v2'},'eq:g4':{veh:'v1'},'eq:g5':{veh:'v1'},'eq:g6':{veh:'v1'}};
       for(const d of [1,2])h.put('trv~'+d,{t:'trv',ar:'call',w:['call'],d:{meet:'op~meet',crewCall:345,loadIn:25,loadOut:30,veh:[mv.v1,mv.v2],ppl,cargo,moves:{}}});
       h.put('trvcfg',{t:'trvcfg',ar:'call',w:['call'],d:{goal:'best',rules:[{id:'r1',t:'with',on:true,a:'pp~c3',b:id(9),why:'Minor: her mother meets her at set; keep her with makeup until then'}],first:['Director','1st AD','DP','Producer','1st AC']}})},
-    facts,compute,_suggest:suggest,parseT};
+    facts,compute,legGet,legSet,_suggest:suggest,parseT};
 })();

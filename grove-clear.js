@@ -158,7 +158,11 @@
     if(typeof CAST!=='undefined')Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(k=>{let p;try{p=GrovePeople.castPP(k)}catch(x){return}const nm=GrovePeople.nameOf(p);if(!nm)return;const id='clr~'+p.id;const r=R(id);
       out.push(Object.assign({g:'Cast',id,pid:p.id,n:nm,as:(CAST[k]||{}).ch||'',days:castDays(k),minor:!!p.minor,dk:p.minor?'minor':'release'},r))});
     try{GrovePeople.dpRoles().forEach(role=>{const p=GrovePeople.dpPP(role);if(!p.name)return;const id='clr~'+p.id;out.push(Object.assign({g:'Day Players',id,pid:p.id,n:p.name,as:role,days:dpDays(role),minor:!!p.minor,dk:p.minor?'minor':'release'},R(id)))})}catch(x){}
-    const named={};for(const r of all('clr').filter(x=>x.kind==='bg')){const ds=parseDays(r.days);ds.forEach(d=>named[d]=(named[d]||0)+1);out.push(Object.assign({g:'Background',dk:r.minor?'minor':'release'},r,{days:ds,bg:true}))}
+    // 1.8 home 12: the crowd lives in Casting; this list reads it (name, role, days, minor) and keeps only the release
+    const named={};const CB=window.GroveCast&&GroveCast.bgConfirmed?GroveCast.bgConfirmed():[];const ins=new Set();
+    for(const c of CB){const id='clr~bg'+c.id.slice(5);ins.add(id);const ds=(c.days||[]).map(Number);ds.forEach(d=>named[d]=(named[d]||0)+1);
+      out.push(Object.assign({g:'Background',dk:c.minor?'minor':'release'},R(id),{id,kind:'bg',n:c.name||'',as:c.role||'Background',days:ds,minor:!!c.minor,bg:true,cid:c.id}))}
+    for(const r of all('clr').filter(x=>x.kind==='bg')){if(ins.has(r.id))continue;const ds=parseDays(r.days);ds.forEach(d=>named[d]=(named[d]||0)+1);out.push(Object.assign({g:'Background',dk:r.minor?'minor':'release'},r,{days:ds,bg:true,cid:window.GroveCast&&String(r.id).startsWith('clr~bg')?'cand~'+String(r.id).slice(6):''}))}
     const B=bgByDay();for(const d in B){const left=B[d]-(named[d]||0);if(left>0)out.push({g:'Background',id:'',n:`${left} background`,as:'',days:[+d],st:1,count:left,dk:'release'})}
     for(const p of ppl().filter(p=>p.kind==='crew'&&p.name)){const id='clr~dm~'+p.id;const r0=(p.roles||[])[0]||{};out.push(Object.assign({g:'Crew Deal Memos',id,pid:p.id,n:p.name,as:r0.title||'',days:dayKeys(),dk:'deal'},R(id)))}
     // a role ticked under Rights › Papers by role: each person in it signs a rights paper (made with "Your own form")
@@ -217,10 +221,12 @@
   function relPanel(id){const r=relRows().find(x=>x.id===id);if(!r)return '';if(r.dk==='prole')return prolePanel(r);const ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,f=rForm(r),v=valsFor(r),h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,val,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(val??'')}" ${dis} onchange="GroveClear.rset('${e(id)}','${k}',this.value)"></label>`;
     const fs=forms().filter(x=>r.loc?x.kind==='loc'||x.kind==='other':!['loc','notice'].includes(x.kind));
-    return `<div class="clp"><div class="hd">${r.bg&&ed?`<input class="nm" aria-label="Name" value="${e(r.n||'')}" onchange="GroveClear.rset('${e(id)}','n',this.value)">`:`<h2>${e(r.n)} <small>${e(r.loc?'':r.as||'')}</small></h2>`}<button class="cl-btn" aria-label="Close" onclick="GroveClear.rpick(null)">✕</button></div>
+    // a background person's name, role, days and minor are Casting's: shown here, a click opens them there
+    const cg=r.bg&&r.cid&&window.GroveGo&&GroveCast.bgDest?GroveCast.bgDest(r.cid):null;const cf=(t,f)=>cg?GroveGo.fact(e(t),f?Object.assign({},cg,{f:cg.f.replace('input[aria-label="Name"]',f)}):cg):e(t);
+    return `<div class="clp"><div class="hd">${cg?`<h2>${cf(r.n||'Unnamed')} <small>${cf(r.as||'')}</small></h2>`:r.bg&&ed?`<input class="nm" aria-label="Name" value="${e(r.n||'')}" onchange="GroveClear.rset('${e(id)}','n',this.value)">`:`<h2>${e(r.n)} <small>${e(r.loc?'':r.as||'')}</small></h2>`}<button class="cl-btn" aria-label="Close" onclick="GroveClear.rpick(null)">✕</button></div>
       <div class="steps">${RST.map((w,i)=>`<button type="button" class="${!r.nn&&s===i+1?'r'+(i+1):''}" ${dis} onclick="GroveClear.rset('${e(id)}','st',${i+1})">${w}</button>`).join('')}</div>
-      ${(r.days||[]).length||r.minor?`<div class="chips">${(r.days||[]).length?`<span class="cc">${e(daysTxt(r.days))}</span>`:''}${r.minor?'<span class="cc">MINOR</span>':''}</div>`:''}
-      <div class="g2">${r.bg?F('As','as',r.as)+F('Days','days',(r.days||[]).join(', '))+`<label><span>Minor</span><select ${dis} onchange="GroveClear.rset('${e(id)}','minor',this.value==='y')"><option value="">No</option><option value="y" ${r.minor?'selected':''}>Yes</option></select></label>`:''}
+      ${(r.days||[]).length||r.minor?`<div class="chips">${(r.days||[]).length?`<span class="cc">${cf(daysTxt(r.days),'input[aria-label="Days"]')}</span>`:''}${r.minor?`<span class="cc">${cf('MINOR','input[aria-label="Minor"]')}</span>`:''}</div>`:''}
+      <div class="g2">${r.bg&&!cg?F('As','as',r.as)+F('Days','days',(r.days||[]).join(', '))+`<label><span>Minor</span><select ${dis} onchange="GroveClear.rset('${e(id)}','minor',this.value==='y')"><option value="">No</option><option value="y" ${r.minor?'selected':''}>Yes</option></select></label>`:''}
         <label><span>Form</span><select ${dis} onchange="GroveClear.rset('${e(id)}','form',this.value)">${f?'':'<option value=""></option>'}${fs.map(x=>`<option value="${x.id}" ${f&&f.id===x.id?'selected':''}>${e(x.n)}${x.as?' · '+e(x.as):''}</option>`).join('')}</select></label>
         <label><span>Sent by</span><select ${dis} onchange="GroveClear.rset('${e(id)}','by',this.value)">${['','Email','Paper','In person'].map(x=>`<option ${r.by===x?'selected':''}>${x}</option>`).join('')}</select></label>
         ${F('Sent on','on',r.on||'',{type:'date'})}<label><span>Collects it</span><select ${dis} onchange="GroveClear.rset('${e(id)}','col',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===r.col?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label></div>
@@ -235,7 +241,7 @@
           ${ck('pw','Power included in fee',T.pw)}<div></div>${ck('own','Owner is the signer',own)}<div></div>
           ${own?'':`<label><span>Signer</span><input value="${e(T.sn||'')}" ${dis} onchange="GroveClear.lterm('${e(id)}','sn',this.value)"></label><label><span>Relation to owner</span><input value="${e(T.sr||'')}" placeholder="e.g. property manager" ${dis} onchange="GroveClear.lterm('${e(id)}','sr',this.value)"></label>`}</div></details>`})():''}
       <details ${r.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.rset('${e(id)}','note',this.value)">${e(r.note||'')}</textarea></details>
-      ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.rset('${e(id)}','nn',${r.nn?'false':'true'})">${r.nn?'Needed again':'Not needed'}</button>${r.bg?`<button class="cl-btn" style="margin-left:auto" onclick="GroveClear.rdel('${e(id)}',this)">Delete</button>`:''}</div>`:''}</div>`}
+      ${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.rset('${e(id)}','nn',${r.nn?'false':'true'})">${r.nn?'Needed again':'Not needed'}</button>${r.bg&&!cg?`<button class="cl-btn" style="margin-left:auto" onclick="GroveClear.rdel('${e(id)}',this)">Delete</button>`:''}</div>`:''}</div>`}
   function prolePanel(r){const id=r.id,ed=canEdit(),dis=ed?'':'disabled',s=rst(r)||1,h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,val,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(val??'')}" ${dis} onchange="GroveClear.rset('${id}','${k}',this.value)"></label>`;
     return `<div class="clp"><div class="hd"><h2>Producer Role <small>Director &amp; Producer</small></h2><button class="cl-btn" aria-label="Close" onclick="GroveClear.rpick(null)">✕</button></div>
@@ -727,9 +733,19 @@
       const st=r?rst(r):(o.rel==='Signed'?3:o.rel==='Sent'?2:1);const c=get(id)||{};const dt=st===3?(c.so||o.relAt):st===2?(c.on||o.relAt):'';
       const txt=[RST[st-1]||'',dt?md(dt):''].filter(Boolean).join(' · ');
       const book=r&&inBook(r);return {txt,dest:book?{t:'clear',p:'Production Book',f:'tr|'+n,title:'Location release · Production Book'}:{t:'clear',p:'Releases',f:'.clp .steps button',o:{run:['GroveClear.rpick',id]},title:'Location release · Clearances'}}},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,
+    // a cast member's or day player's release, for the DPR's Talent Releases Log (1.8, home 7): read here, a click opens it
+    talRel(k){let p=null;try{p=k[0]==='c'?GrovePeople.castPP(k.slice(1)):GrovePeople.dpPP(k.slice(1))}catch(x){}if(!p||!p.id)return null;const id='clr~'+p.id;
+      const r=relRows().find(x=>x.id===id);if(!r)return null;const st=rst(r);const at=st===3?r.so:st===2?r.on:'';
+      const dest=f=>({t:'clear',p:'Releases',f,o:{run:['GroveClear.rpick',id]},title:'Release · Clearances'});
+      return {st,txt:st===0?'Not needed':[RST[st-1],at?md(at):''].filter(Boolean).join(' · '),kept:r.kept||'',link:r.link||'',miss:st===3||st===0?'No':'Yes',
+        dest:dest('.clp .steps button'),keptDest:dest(`.clp input[onchange*="'kept'"]`)}},
     viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg')},
     dropFile(id,pre){const h=H();if(!canEdit())return;h.remove((pre||'clx~')+id.slice(4));render()},
-    addBg(name){if(!canEdit())return;const id='clr~bg'+nid();const B=bgByDay();put('clr',{id,kind:'bg',n:String(name||'').trim(),as:'Background',days:Object.keys(B).join(', '),st:1,at:Date.now()});open.set('r:Background',true);if(!name)rsel=id;render();
+    addBg(name){if(!canEdit())return;
+      // a walk-on joins Casting's list (on today's shoot day when today is one); the release is kept here
+      if(window.GroveCast&&GroveCast.walkOn){const t=today();const d=dayKeys().find(k=>(DAYS[k]||{}).iso===t);const cid=GroveCast.walkOn(name,d!=null?d:null);
+        if(cid){open.set('r:Background',true);if(!name)rsel='clr~bg'+cid.slice(5);render();if(name)setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a background person"]');if(i)i.focus()},30);return}}
+      const id='clr~bg'+nid();const B=bgByDay();put('clr',{id,kind:'bg',n:String(name||'').trim(),as:'Background',days:Object.keys(B).join(', '),st:1,at:Date.now()});open.set('r:Background',true);if(!name)rsel=id;render();
       if(name)setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a background person"]');if(i)i.focus()},30)},
     rdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){h.remove(id);h.remove('clx~'+id.slice(4));rsel=null;render()}},
     post(d,on){const c=cfg();c.post[d]=Object.assign({},c.post[d]||{},{on:!!on});putCfg(c);render()},

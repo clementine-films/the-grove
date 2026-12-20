@@ -71,7 +71,8 @@
   const school=()=>{const s=S0();if('school' in s)return s.school||'';return BB().setup.type==='student'?'NYU':''};
   const places=()=>((H()&&H().doc&&H().doc.places)||[]).filter(p=>p&&(p.city||p.state||p.country));
   const inNY=()=>{const P=places();return !P.length||P.some(p=>/new york|^ny$/i.test(p.state||'')||/new york|nyc|brooklyn|queens|bronx|manhattan|staten/i.test(p.city||''))};
-  const agreement=()=>{const b=BBr();if(b._frz)return b.setup.ag||null;return S0().agreement||b.setup.ag||null};
+  // the union agreement lives in Settings › Production Details (1.8 home 13); a budget from before keeps its own until that's set
+  const agreement=()=>{const b=BBr();if(b._frz)return b.setup.ag||null;const s=S0();if(typeof s.agreement==='string')return s.agreement||null;return s.agreement||b.setup.ag||null};
   function payYear(){const b=BBr();if(b.setup.py)return +b.setup.py;const f=S0().first||'';const y=+(String(f).match(/\d{4}/)||[])[0];return y||new Date().getFullYear()}
   function payDate(){const f=S0().first;return f&&/\d{4}-\d\d-\d\d/.test(f)?f:payYear()+'-01-01'}
 
@@ -559,8 +560,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         <label>Shoot places<span style="font-weight:400;padding:6px 0">${places().map(p=>e([p.city,p.state||p.country].filter(Boolean).join(', '))).join(' · ')||'—'} <a style="color:#bd5103;font-weight:900;cursor:pointer" onclick="GroveTeam.settings()">+ Place</a></span></label></div>
         <div class="bb-row"><label>Theme color<span class="bb-sw">${THEMES.map(c=>`<button style="background:${c}" class="${theme()===c?'on':''}" aria-label="Theme ${c}" onclick="GroveBB.fo('theme','${c}')" ${ed?'':'disabled'}></button>`).join('')}</span></label></div>
         <div><span class="bb-lbl">Guilds &amp; unions</span><div class="bb-row" style="margin-top:6px">
-          <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${agreement()||s.sagOn?'checked':''} onchange="GroveBB.fo('sag',this.checked)" ${ed?'':'disabled'}><b>SAG-AFTRA</b></label>
-          ${agreement()||s.sagOn?`<select class="bb-fld" onchange="GroveBB.fo('ag',this.value)" ${ed?'':'disabled'}><option value="">Agreement…</option>${AGS.map(([k,n])=>`<option value="${k}" ${agreement()===k?'selected':''}>${n}${SAG&&SAG.rules[k]&&SAG.rules[k].budget_max?' · up to '+money(SAG.rules[k].budget_max).replace('.00',''):''}</option>`).join('')}</select>`:''}
+          <span class="bb-agf" style="align-self:center">${window.GroveDetails?GroveDetails.fact(GroveDetails.agName(agreement())+(agreement()&&SAG&&SAG.rules[agreement()]&&SAG.rules[agreement()].budget_max?' · up to '+money(SAG.rules[agreement()].budget_max).replace('.00',''):''),'details','select[data-f="agreement"]',e):''}</span>
           ${['DGA','WGA','IATSE','Teamsters'].map(u=>`<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" ${(s.unions||[]).includes(u)?'checked':''} onchange="GroveBB.fo('union','${u}',this.checked)" ${ed?'':'disabled'}><b>${u}</b></label>`).join('')}</div></div></div></details>
       <details ${s.adv?'open':''} ontoggle="(window.GroveQ||(f=>f()))(()=>GroveBB.fo('adv',this.open,1))"><summary><span class="n"></span><b>Advanced · optional</b><span class="v">Departments ${nP} paid · ${nU} unpaid</span></summary><div class="in"><div class="bb-deps">
         ${deps.map(c=>{const d=D[c.code]||{};const roles=Object.values(c.acc).filter(isLabor).slice(0,6);const tier=(t=>t==='Skim'?'Gives first':t)(b.tier[c.code]||defTier(c.code));
@@ -667,7 +667,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   document.addEventListener('click',ev=>{if(menu&&!ev.target.closest('.bb-pop')){menu=null;render2()}});
 
   let dragId=null,gT=null,cT=null;
-  const api={PAYS,MILES,partsSum,vendTerms,saveVend,linePays,
+  const api={agreement:()=>agreement(),PAYS,MILES,partsSum,vendTerms,saveVend,linePays,
     parts(id,k,i,v){if(!canEdit())return;const L=LN(),rows=L.A[curA]||[];const r0=rows.find(x=>x.id===id);if(!r0)return;if(k==='open'){menu=null;pop('row:'+id);return}mutL(Lx=>{const r=(Lx.A[curA]||[]).find(x=>x.id===id);if(!r)return;let P=(r.pp||[]).map(x=>Object.assign({},x));
       if(k==='pre'){P=PPRE[i][1].map(([p,at])=>({p,at}))}else if(k==='add'){const left=Math.max(0,100-P.reduce((a,x)=>a+(+x.p||0),0));P.push({p:left||0,at:'delivery'})}else if(k==='del')P.splice(i,1);else if(k==='p'){const n=parseFloat(String(v).replace(/[%\s]/g,''));P[i].p=isNaN(n)?0:Math.max(0,Math.round(n*100)/100)}else if(k==='at')P[i].at=v;
       r.pp=P;r.py='parts'},1);menu=null;pop('row:'+id)},basis,BASES,vendorNames,

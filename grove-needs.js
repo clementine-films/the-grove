@@ -59,6 +59,7 @@
   .ndp .steps{display:flex;padding-left:1.5px}.ndp .steps button{flex:1;text-align:center;padding:8px 2px;border:1.5px solid #111;margin-left:-1.5px;font:700 11.5px Lato,sans-serif;background:#fff;color:#111;cursor:pointer}.ndp .steps button.on{background:#bd5103;border-color:#bd5103;color:#fff;font-weight:900;position:relative;z-index:1}.ndp .steps button.past{background:#111;color:#fff}
   .ndp .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .ndp label>span{display:block;font-size:10.5px;font-weight:900;text-transform:capitalize;margin-bottom:4px}
+  .ndp label input.nd-wo{border-style:dashed;border-color:#111}.ndp label input.nd-wo::placeholder{color:#111;opacity:1}
   .ndp label input,.ndp label select,.ndp textarea{width:100%;box-sizing:border-box;font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:7px 9px;color:#111}
   .ndp details{border-top:1px solid #ddd6c9;padding-top:12px}.ndp details>summary{cursor:pointer;list-style:none;font-weight:900;font-size:14px}.ndp details>summary::-webkit-details-marker{display:none}.ndp details>.g2,.ndp details>textarea{margin-top:12px}
   .ndp .chips{display:flex;gap:6px;flex-wrap:wrap}.ndp .chip{font-size:11px;font-weight:900;padding:2px 8px;border:1.5px solid #111;background:#faf3e6}
@@ -109,7 +110,12 @@
   function parseDays(t){const ks=dayKeys();t=String(t||'').trim().toLowerCase();if(!t)return [];if(t==='all')return ks;const out=new Set();
     for(const part of t.split(/[,;]+/)){const m=part.match(/(\d+)\s*[-–]\s*(\d+)/);if(m){for(let d=+m[1];d<=+m[2];d++)if(ks.includes(d))out.add(d)}else{const d=parseInt(part,10);if(ks.includes(d))out.add(d)}}
     return [...out].sort((a,b)=>a-b)}
-  function daysOf(n){const sc=scenesOf(n);const out=new Set(parseDays(n.days));if(typeof BOARD!=='undefined')for(const s of sc){const d=dayOf(BOARD,s);if(d)out.add(+d)}return [...out].sort((a,b)=>a-b)}
+  function daysOf(n){const sc=scenesOf(n);const out=new Set(parseDays(n.days));if(typeof BOARD!=='undefined')for(const s of sc){const d=dayOf(BOARD,s);if(d)out.add(+d)}if(!out.size)for(const d of gearDays(n))out.add(d);return [...out].sort((a,b)=>a-b)}
+  // 1.8 home 10: sourced gear with no days typed is on the shoot days its Equipment line is used (Equipment holds only on-set days)
+  function gearDays(n){if(!n||!n.gear||!n.gk||typeof DAYS==='undefined'||!window.eqOn)return [];const it=lineOf(n.gk);if(!it)return [];
+    return Object.keys(DAYS).map(Number).filter(d=>{try{return eqOn(it,d)>0}catch(x){return false}}).sort((a,b)=>a-b)}
+  // pickup and return: worked out from those days (dashed) until typed (solid)
+  const puAuto=n=>firstIso(n),retAuto=n=>{const l=lastIso(n);return l?addD(l,1):''};
   function runs(a){const out=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i+1?`${a[i]}–${a[j]}`:j>i?`${a[i]}, ${a[j]}`:`${a[i]}`);i=j}return out.join(', ')}
   function needed(n){const d=daysOf(n),sc=scenesOf(n);const a=d.length?`Day${d.length>1?'s':''} ${runs(d)}`:'';const b=sc.length?`Sc ${sc.join(', ')}`:'';return [a,b].filter(Boolean).join(' · ')}
   const firstIso=n=>{const d=daysOf(n);return d.length?isoOf(d[0]):''};
@@ -164,7 +170,9 @@
 
   // ---------- the open need
   function panelHTML(id){const n=get(id);if(!n)return '';const ed=canEdit()&&sees(n),s=st(n),W=LAD[n.src||'buy'],m=mny(id),mon=seeMoney(),em=editMoney();const dis=ed?'':'disabled';
-    const f=(l,k,v,o)=>`<label><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(v??'')}" ${o&&o.ph?`placeholder="${e(o.ph)}"`:''} ${dis} onchange="GroveNeeds.set('${id}','${k}',this.value)"></label>`;
+    const f=(l,k,v,o)=>`<label><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} ${o&&o.wo?'class="nd-wo"':''} value="${e(v??'')}" ${o&&o.ph?`placeholder="${e(o.ph)}"`:''} ${dis} aria-label="${e(l)}" onchange="GroveNeeds.set('${id}','${k}',this.value)"></label>`;
+    // a date worked out from the shoot days: shown dashed until typed; cleared, it's worked out again
+    const fa=(l,k,v,auto)=>f(l,k,v||auto,{type:'date',wo:!v&&!!auto});
     const fm=(l,k,v,o)=>`<label><span>${l}</span><input value="${e(v??'')}" ${o&&o.ro||!em?'disabled':''} style="text-align:right" onchange="GroveNeeds.setM('${id}','${k}',this.value)"></label>`;
     const ps=(l,k,v)=>`<label><span>${l}</span>${ed?pSel(id,k,v):`<input disabled value="${e(whoLong(v))}">`}</label>`;
     const ds=daysOf(n),scs=scenesOf(n);const chips=ds.map(d=>{const on=scs.filter(x=>+dayOf(BOARD,x)===d);return `<span class="chip">Day ${d}${on.length?' · Sc '+e(on.join(', ')):''}</span>`}).join('');
@@ -174,9 +182,9 @@
       ${chips?`<div class="chips">${chips}</div>`:''}
       <div class="g2"><label><span>Source</span><select ${dis} onchange="GroveNeeds.set('${id}','src',this.value)">${SRC.map(([k,l])=>`<option value="${k}" ${k===(n.src||'buy')?'selected':''}>${l}</option>`).join('')}</select></label>${f('Qty','q',n.q??1)}
         <label><span>Department</span><select ${dis} onchange="GroveNeeds.set('${id}','dept',this.value)">${depts.map(d=>`<option ${d===n.dept?'selected':''}>${e(d)}</option>`).join('')}</select></label>${ps('Owner','own',n.own)}
-        ${n.el&&typeof EL!=='undefined'&&EL[n.el]?'':f('Scenes','sc',n.sc,{ph:'3, 10'})+f('Days','days',n.days,{ph:'1–5'})}${n.dept==='Vehicles'?f('Holds (lbs)','cap',n.cap):''}</div>
-      <details open><summary>Getting it</summary><div class="g2">${f('From','from',n.from)}${n.src==='rent'||n.src==='borrow'?f('Replacement value','rv',n.rv):''}${ps('Brings it to set','brings',n.brings)}${f(n.src==='rent'?'Book by':n.src==='borrow'?'Ask by':'Order by','by',n.by,{type:'date'})}${f('Pick up','pu',n.pu,{type:'date'})}</div></details>
-      ${BACK(n.src)?`<details open><summary>Returning it</summary><div class="g2">${f('Return by','ret',n.ret,{type:'date'})}${ps('Who returns','retWho',n.retWho)}${n.src==='bar'?f('Keeping','keep',n.keep??0):''}${f('Lost or damaged','lost',n.lost)}</div></details>`:''}
+        ${n.el&&typeof EL!=='undefined'&&EL[n.el]?'':f('Scenes','sc',n.sc,{ph:'3, 10'})+f('Days','days',n.days,{ph:n.days?'':(gearDays(n).length?runs(gearDays(n)):'1–5'),wo:!n.days&&gearDays(n).length})}${n.dept==='Vehicles'?f('Holds (lbs)','cap',n.cap):''}</div>
+      <details open><summary>Getting it</summary><div class="g2">${window.GroveCombo&&!dis?`<label><span>From</span>${GroveCombo.ext('nd:'+id,'ven',n.from,v=>GroveNeeds.set(id,'from',v),'From')}</label>`:f('From','from',n.from)}${n.src==='rent'||n.src==='borrow'?f('Replacement value','rv',n.rv):''}${ps('Brings it to set','brings',n.brings)}${f(n.src==='rent'?'Book by':n.src==='borrow'?'Ask by':'Order by','by',n.by,{type:'date'})}${fa('Pick up','pu',n.pu,returns(n)||n.src==='rent'?puAuto(n):'')}</div></details>
+      ${BACK(n.src)?`<details open><summary>Returning it</summary><div class="g2">${fa('Return by','ret',n.ret,retAuto(n))}${ps('Who returns','retWho',n.retWho)}${n.src==='bar'?f('Keeping','keep',n.keep??0):''}${f('Lost or damaged','lost',n.lost)}</div></details>`:''}
       ${mon?`<details open><summary>Money</summary><div class="g2">${fm('Estimate','est',num(m.est)==null?'':money(num(m.est)))}<label><span>Account</span>${acctSel(id,m.acct||acctFor(n),em)}</label>
         ${fm('Paid','paid',num(m.paid)==null?'':money(num(m.paid)))}<label><span>Paid by</span><select ${em?'':'disabled'} onchange="GroveNeeds.setM('${id}','card',this.value)"><option value=""></option>${cards.map(c=>`<option value="${c.id}" ${c.id===m.card?'selected':''}>${e(c.name||c.kind||'Card')}</option>`).join('')}</select></label>
         ${n.src==='bar'?fm('Refund expected','x',rf==null?'':money(rf),{ro:1})+`<label><span>Refund in</span><select ${em?'':'disabled'} onchange="GroveNeeds.setM('${id}','refIn',this.value)"><option value="">No</option><option value="1" ${m.refIn?'selected':''}>Yes</option></select></label>`:''}
@@ -450,7 +458,7 @@
     const L=N.map(n=>({n:n.n,q:+n.q||1,src:S[n.src]||'',from:n.from||'',ret:n.ret||'',who:who(n.retWho||n.own),done:st(n)===5,at:n.retAt||'',keep:+n.keep||0}));
     const c=cfg();if(isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got)L.push({n:'School gear',q:1,src:'School',from:'NYU Production Center',ret:c.school.back||'',who:who(c.school.who),done:!!c.school.ret,at:c.school.ret||''});
     return L}
-  window.GroveNeeds={
+  window.GroveNeeds={gearDays:id=>gearDays(get(id)),
     // fit against the Brief's requirements for this thing: answered once here, read by every option
     fit(id,key,v){const n=get(id);if(!n||!canEdit()||!sees(n))return;n.fit=Object.assign({},n.fit||{});if(v)n.fit[key]=v;else delete n.fit[key];put(n);render()},
     wrapFacts,returnsLog,
