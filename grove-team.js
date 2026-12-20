@@ -260,8 +260,9 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     if(own)unReq=P.collection('requests').onSnapshot(s=>{requests=s.docs.map(d=>Object.assign({id:d.id},d.data()));redraw()},()=>{requests=[]});
     watchFor=H}
   function stopListen(){[unDocs,unInv,unReq].forEach(u=>{if(u)try{u()}catch(x){}});unDocs=unInv=unReq=null;docs=[];invites=[];requests=[];watchFor=null}
-  function redraw(){if(!H||$('gShell').hidden)return;if(view==='hub'){if(S().handle()===H)S().hub();return}const a=document.activeElement;if(a&&a.closest&&a.closest('.gt')&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;
-    if(view==='members')drawMembers();else if(view==='person')drawPerson();else if(view==='settings')drawSettings();else if(view==='doc')drawDoc()}
+  const keep=fn=>window.GroveKeep?GroveKeep.around(fn):fn();
+  function redraw(){if(!H||$('gShell').hidden)return;if(view==='hub'){if(S().handle()===H&&S().view()==='hub'&&!$('gPrompt'))keep(()=>S().hub());return}const a=document.activeElement;if(a&&a.closest&&a.closest('.gt')&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;
+    if(S().view()!=='team')return;keep(()=>{if(view==='members')drawMembers();else if(view==='person')drawPerson();else if(view==='settings')drawSettings();else if(view==='doc')drawDoc()})}
   const roleNames=()=>{const set=new Set(D().ROLES);Object.keys(H.doc.roles||{}).forEach(r=>set.add(r));return [...set]};
   function drawMembers(){const own=H.isOwner(),creator=H.isCreator();const P=people();const open=invites.filter(i=>i.status==='open'&&i.exp>Date.now());
     const tableRoles=[...new Set(P.filter(m=>!isOwnerU(m.u)&&m.b!==false&&m.r).map(m=>m.r).concat(Object.keys(H.doc.roles||{})))].filter(r=>!OWNER_ROLES.includes(r));

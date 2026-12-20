@@ -57,23 +57,12 @@
     if(r==='DP'){a.seq='e';a.sb='c';['sched','call','loc','needs','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     if(r==='Script Supervisor'){a.onset='e';['sched','seq','call','live','prio','tl'].forEach(k=>a[k]='v');return {a,s:{}}}
     return {a,s:{}}}
-  // three-way merge: what I changed from the base goes on top of what's there now; what I didn't touch keeps theirs.
-  // Objects merge key by key; lists of items that carry an id merge item by item; anything else: mine wins.
-  const same=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
-  const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
-  const kid=v=>isObj(v)?(v.id!=null?'i'+v.id:v.k!=null?'k'+v.k:null):null;
-  function merge3(base,mine,theirs){if(same(mine,base))return theirs;if(same(theirs,base)||same(theirs,mine))return mine;
-    if(isObj(mine)&&isObj(theirs)){const b=isObj(base)?base:{};const out={};const keys=new Set([...Object.keys(theirs),...Object.keys(mine),...Object.keys(b)]);
-      for(const k of keys){const inM=k in mine,inT=k in theirs,inB=k in b;
-        if(inM&&inT)out[k]=merge3(b[k],mine[k],theirs[k]);
-        else if(inM){if(!inB||!same(b[k],mine[k]))out[k]=mine[k]}   // they removed it: gone unless I changed it
-        else if(inT){if(!inB||!same(b[k],theirs[k]))out[k]=theirs[k]}}
-      return out}
-    if(Array.isArray(mine)&&Array.isArray(theirs)&&mine.every(kid)&&theirs.every(kid)){const B=new Map((Array.isArray(base)?base:[]).filter(kid).map(x=>[kid(x),x]));
-      const T=new Map(theirs.map(x=>[kid(x),x])),M=new Map(mine.map(x=>[kid(x),x]));const out=[];
-      for(const x of mine){const k=kid(x);if(T.has(k))out.push(merge3(B.get(k),x,T.get(k)));else if(!B.has(k)||!same(B.get(k),x))out.push(x)}
-      theirs.forEach((x,i)=>{const k=kid(x);if(M.has(k)||B.has(k))return;out.splice(Math.min(out.length,i),0,x)});return out}
-    return mine}
+  const O=window.GroveOps,merge3=O.merge3,isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  // this device's own mark on what it saves (grove-ops.js), and a clock that never runs behind what it has seen
+  const DEV=(()=>{let d='';try{d=localStorage.getItem('g.dev')||'';if(!d){d=Math.random().toString(36).slice(2,7);localStorage.setItem('g.dev',d)}}catch(e){}return (d||'x')+Math.random().toString(36).slice(2,4)})();
+  let clockT=0;const tick=()=>clockT=Math.max(Date.now(),clockT+1);const sawT=f=>{for(const k in f||{}){const t=parseInt(f[k],36);if(t>clockT&&t<Date.now()+864e5)clockT=t}};
+  // records that are one picture, one file or another tool's copy: saved whole
+  const WHOLE=new Set(['img','sdsrc','spsrc','spimg','clx','dlx','pbx','phf','sba']);const PART=700000;
   const tool=id=>TOOLS.find(t=>t.id===id);
   const stageName=k=>(STAGES.find(s=>s[0]===k)||[k,k])[1];
 
@@ -131,18 +120,34 @@
     H.on=fn=>{H._subs.push(fn);return ()=>{H._subs=H._subs.filter(f=>f!==fn)}};
     const emit=(ids,src)=>H._subs.forEach(f=>{try{f(ids,src)}catch(e){console.error(e)}});
 
-    function take(d){const o=d.data();let dd=o.d;if(typeof o.dj==='string')try{dd=JSON.parse(o.dj)}catch(e){dd=null}
-      const r={id:d.id,ar:o.ar,w:o.w||[],t:o.t,d:dd,n:o.n||0,up:tms(o.up)||Date.now(),by:o.by||'',x:!!o.x};
-      r._b=typeof o.dj==='string'?o.dj:JSON.stringify(dd===undefined?null:dd);r._j=r._b;
-      const cur=H.records.get(d.id);
-      // a newer edit of ours is still on its way: a teammate's change is merged into it, field by field, never dropped
-      if(H._q.has(d.id)){if(r.by!==uid&&!r.n){const q=H._q.get(d.id);if(!q.x&&!r.x){q.d=merge3(parse(q._b),q.d,r.d);q._j=JSON.stringify(q.d);q._b=r._b;q.ar=r.ar||q.ar}else if(r.x&&!q.x){/* they removed it; ours stands */}}return null}
-      if(cur&&cur._fly){if(r.by!==uid&&!r.n)cur._theirs=r;return null}
-      if(r.n&&!r.d)r._parts=true;owedQ&&owedQ.delete(d.id);H.records.set(d.id,r);return d.id}
     const parse=j=>{if(j==null)return null;try{return JSON.parse(j)}catch(e){return null}};
-    async function fillParts(ids){for(const id of ids){const r=H.records.get(id);if(!r||!r._parts)continue;let j='';
-      try{const q=await PROD(pid).collection('rec').doc(id).collection('parts').get();q.docs.sort((a,b)=>+a.id-+b.id).forEach(p=>j+=p.data().j)}catch(e){continue}
-      try{r.d=JSON.parse(j);r._b=j;r._j=j;delete r._parts}catch(e){}}}
+    // the saved record as the server has it: its whole copy with the entries made since played over it
+    const wait=new Map(),PJ=new Map();
+    // saves on their way: until the listener shows them back, what it brings is from before them and is left for the next one
+    // (our save counts as the base from the moment it's sent, so something taken out again straight after can't come back)
+    const SENT=new Map();const sentOn=(k,f)=>{const s=SENT.get(k)||{n:0};s.n++;const ks=f?Object.keys(f):[];s.k=ks[0]||null;s.t=ks.length?parseInt(f[ks[0]],36):0;SENT.set(k,s)};
+    const sentOff=k=>{const s=SENT.get(k);if(s&&--s.n<=0)SENT.delete(k)};const before=(k,o)=>{const s=SENT.get(k);if(!s)return false;return s.k?!(o.f&&o.f[s.k]&&parseInt(o.f[s.k],36)>=s.t):o.by!==uid};
+    function take(d){const o=d.data();if(before(d.id,o))return null;if(o.n&&!o.x){const p=PJ.get(d.id);if(!(o.pv&&p&&p.pv===o.pv)){wait.set(d.id,o);const cur=H.records.get(d.id);if(!cur)H.records.set(d.id,{id:d.id,ar:o.ar,w:o.w||[],t:o.t,d:null,up:tms(o.up)||Date.now(),by:o.by||'',x:false,_parts:true,_b:null});return null}return settle(d.id,o,p.j)}
+      wait.delete(d.id);return settle(d.id,o,typeof o.dj==='string'?o.dj:null)}
+    function settle(id,o,j){let sv=j!=null?parse(j):o.d===undefined?null:o.d;if(o.f&&!o.x){sawT(o.f);sv=O.play(sv,o.f)}
+      const b=JSON.stringify(sv===undefined?null:sv);const nf=o.f?Object.keys(o.f).length:0;
+      const r={id,ar:o.ar,w:o.w||[],t:o.t,d:sv,n:o.n||0,up:tms(o.up)||Date.now(),by:o.by||'',x:!!o.x,_b:o.x?null:b,_j:b,_nf:nf};
+      const cur=H.records.get(id),q=H._q.get(id);
+      // an edit of ours is still on its way: what arrives is merged into it, field by field, never dropped
+      if(q){if(q.x)return null;if(r.x){q._full=true;return null}
+        q._nf=nf;q.ar=r.ar||q.ar;if(q._full){return null}const m=merge3(parse(q._b),parse(JSON.stringify(q.d)),sv);q._b=b;if(O.eq(m,q.d))return null;q.d=m;q._j=JSON.stringify(m);return id}
+      owedQ.delete(id);
+      // our own save coming back, or a save that changed nothing: no redraw
+      if(cur&&!cur._parts&&!cur._held&&cur.x===r.x&&cur.t===r.t&&(r.x||cur._b!=null&&O.eq(parse(cur._j),sv))){cur._b=r._b;cur._nf=nf;cur.up=r.up;cur.by=r.by;cur.n=r.n;cur.ar=r.ar;cur.w=r.w;return null}
+      H.records.set(id,r);return id}
+    // a record too large for one document has its whole copy in pieces, named by the copy they belong to (pv)
+    async function readParts(id,o,src){const q=await PROD(pid).collection('rec').doc(id).collection('parts').get(src?{source:src}:undefined);const L=[];
+      q.docs.forEach(p=>{const m=/^(?:(.+)-)?(\d+)$/.exec(p.id);if(m&&(m[1]||'')===(o.pv||''))L[+m[2]]=p.data().j});if(L.length<o.n)return null;let j='';for(let k=0;k<o.n;k++){if(L[k]==null)return null;j+=L[k]}
+      return parse(j)===null?null:j}
+    async function fillParts(){const out=[];for(const [id,o] of [...wait]){let j=null;
+        if(o.pv)try{j=await readParts(id,o,'cache')}catch(e){}
+        for(let k=0;j==null&&k<5&&wait.get(id)===o;k++){if(k)await new Promise(r=>setTimeout(r,600*k));try{j=await readParts(id,o)}catch(e){if(!navigator.onLine)break}}
+        if(wait.get(id)!==o)continue;wait.delete(id);if(j==null)continue;if(o.pv)PJ.set(id,{pv:o.pv,j});const r=settle(id,o,j);if(r)out.push(r)}return out}
 
     H.ready=(async()=>{await A().init();
       const snap=await PROD(pid).get();if(!snap.exists)throw {code:'not-found'};H.doc=snap.data();
@@ -154,7 +159,7 @@
       const ids=[];const first=[];
       const listen=(q,fallback)=>new Promise(res=>{let done=false;
         const un=q.onSnapshot({includeMetadataChanges:false},s=>{const ch=[];s.docChanges().forEach(c=>{if(c.type!=='removed'){const id=take(c.doc);if(id)ch.push(id)}});
-            if(!done){done=true;ids.push(...ch);res()}else if(ch.length)fillParts(ch).then(()=>emit(ch,'server'))},
+            if(!done){done=true;ids.push(...ch);res()}else{if(ch.length)emit(ch,'server');if(wait.size)fillParts().then(l=>{if(l.length)emit(l,'server')})}},
           e=>{if(!done&&fallback){done=true;fallback().then(res)}else if(!done){done=true;res()}});
         H._ls.push(un)});
       const recs=PROD(pid).collection('rec');const T=since?firebase.firestore.Timestamp.fromMillis(since):null;
@@ -163,7 +168,7 @@
         const full=()=>listen(recs.where('ar','==',a));
         // needs the (ar, up) index; without it, fall back to the whole area
         first.push(T?listen(recs.where('ar','==',a).where('up','>',T),full):full())}
-      await Promise.all(first);await fillParts([...H.records.keys()]);
+      await Promise.all(first);await fillParts();
       try{H.restoreUnsent()}catch(e){}
       setPersonal(pid,{opened:Date.now()});
       return H})();
@@ -177,8 +182,8 @@
     H.put=(id,o)=>{const cur=H.records.get(id);const ar=(cur&&cur.ar)||o.ar,w=(cur&&cur.w&&cur.w.length?cur.w:o.w)||[ar];
       if(!H.canEdit(w)&&!H.isOwner())return false;
       const j=JSON.stringify(o.d===undefined?null:o.d);
-      if(cur&&!cur.x&&!cur._parts&&(!o.t||o.t===cur.t)&&cur._j===j)return 'same';
-      const r={id,ar,w,t:o.t||(cur&&cur.t),d:o.d,_j:j,up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur?(cur._b!==undefined?cur._b:null):null};
+      if(cur&&!cur.x&&!cur._parts&&(!o.t||o.t===cur.t)&&(cur._j===j||cur._j&&O.eq(parse(cur._j),parse(j))))return 'same';
+      const r={id,ar,w,t:o.t||(cur&&cur.t),d:o.d,_j:j,up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur&&!cur.x?(cur._b!==undefined?cur._b:null):null,_nf:cur?cur._nf:0,_full:!!(cur&&(cur.x||cur._parts||cur._full))};
       // opening a page writes nothing: what a tool works out on its own while opening is kept here and saved
       // with the person's first real change
       if(holding){r._held=true;H.records.set(id,r);owedQ.set(id,r);return true}
@@ -188,7 +193,7 @@
     let holdT=0;H.hold=()=>{holding=true;clearTimeout(holdT);holdT=setTimeout(()=>{holding=false},2500)};H.release=()=>{holding=false};H.holding=()=>holding;
     ['pointerdown','keydown','input','change','paste','drop'].forEach(t=>document.addEventListener(t,()=>{holding=false},true));
     H.remove=id=>{const cur=H.records.get(id);if(!cur||cur.x)return false;if(!H.canEdit(cur.w))return false;
-      const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now()});undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
+      const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now(),_b:null,_j:"null"});undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
 
     // ---- one Undo for the whole site. Every change I make is kept as before → after for the records it touched,
     // under the tool I was in, so ⌘Z / ⇧⌘Z undo or redo my last change in that tool and never a teammate's.
@@ -204,14 +209,14 @@
     H.joinStep=fn=>{joining++;try{return fn()}finally{joining--}};
     // a record moved to a new id (a rename) isn't a delete: no "deleted" Undo bar for it
     let moving=0;H.moving=fn=>{moving++;try{return fn()}finally{moving--}};
-    function undoNote(id,cur,r){if(undoing||undoOff>0)return;if(lastUndo&&lastIn<=lastUndo&&Date.now()-lastUndo<1500)return;const sc=H.undoScope();if(!sc)return;
+    function undoNote(id,cur,r){if(undoing||undoOff>0)return;if(lastUndo&&lastAct<=lastUndo)return;const sc=H.undoScope();if(!sc)return;
       // one step = everything saved between two of the person's own inputs (a keystroke, click or drop)
       if(stepOpen&&!joining&&stepOpen.inp!==lastAct&&Date.now()-stepOpen.last>350)stepOpen=null;
       if(!stepOpen||stepOpen.sc!==sc){stepOpen={sc,at:Date.now(),inp:lastAct,last:Date.now(),ch:new Map()};(UN[sc]=UN[sc]||[]).push(stepOpen);if(UN[sc].length>200)UN[sc].shift();RE[sc]=[]}
       const ch=stepOpen.ch;if(!ch.has(id))ch.set(id,{b:snapOf(cur),a:null});ch.get(id).a=snapOf(r);if(r.x&&!moving)stepOpen.del=(stepOpen.del||0)+1;stepOpen.last=Date.now();if(!joining)stepOpen.inp=lastAct;
       emitUR()}
     // a sensitive part (the Budget's money, pay, contacts) is a step too: kept as '$s:'+id with its kind
-    function undoNoteS(id,k,bd,ad){if(undoing||undoOff>0)return;if(lastUndo&&lastIn<=lastUndo&&Date.now()-lastUndo<1500)return;const sc=H.undoScope();if(!sc)return;
+    function undoNoteS(id,k,bd,ad){if(undoing||undoOff>0)return;if(lastUndo&&lastAct<=lastUndo)return;const sc=H.undoScope();if(!sc)return;
       if(stepOpen&&!joining&&stepOpen.inp!==lastAct&&Date.now()-stepOpen.last>350)stepOpen=null;
       if(!stepOpen||stepOpen.sc!==sc){stepOpen={sc,at:Date.now(),inp:lastAct,last:Date.now(),ch:new Map()};(UN[sc]=UN[sc]||[]).push(stepOpen);if(UN[sc].length>200)UN[sc].shift();RE[sc]=[]}
       const key='$s:'+id;const ch=stepOpen.ch;if(!ch.has(key))ch.set(key,{b:bd==null?null:{k,d:bd},a:null});ch.get(key).a={k,d:JSON.parse(JSON.stringify(ad))};
@@ -225,7 +230,7 @@
     window.GroveQ=fn=>{const h=H;return h&&h.quiet?h.quiet(fn):fn()};
     H.canUndo=sc=>!!((UN[sc||H.undoScope()]||[]).length);H.canRedo=sc=>!!((RE[sc||H.undoScope()]||[]).length);
     H.undoStep=()=>{stepOpen=null};H.lastStep=sc=>{const L=UN[sc||H.undoScope()]||[];const x=L[L.length-1];return x?{at:x.at,del:x.del||0,n:x.ch.size}:null};H._un=()=>({UN,RE});
-    function applyStep(step,dir){undoing=true;lastUndo=Date.now();const ids=[];try{
+    function applyStep(step,dir){undoing=true;lastUndo=Date.now()+40;const ids=[];try{
       for(const [id,c] of step.ch){const want=dir<0?c.b:c.a,had=dir<0?c.a:c.b;
         if(id.startsWith('$s:')){const sid=id.slice(3);const cur=H._sens.get(sid);const now=cur?(cur._j?parse(cur._j):cur.d):null;let d=want?want.d:{};
           if(want&&now&&had&&JSON.stringify(now)!==JSON.stringify(had.d))d=merge3(had.d,want.d,now);sensWrite(sid,(want||had).k,JSON.parse(JSON.stringify(d)));ids.push('$sens:'+sid);continue}
@@ -233,8 +238,8 @@
         let tgt=want;
         // someone else changed it since: take back only my change
         if(want&&now&&had&&JSON.stringify(now.d)!==JSON.stringify(had.d))tgt=Object.assign({},want,{d:merge3(had.d,want.d,now.d)});
-        if(tgt){const r={id,ar:tgt.ar,w:tgt.w,t:tgt.t,d:tgt.d,_j:JSON.stringify(tgt.d),up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur?cur._b:null};H.records.set(id,r);H._q.set(id,r)}
-        else if(cur&&!cur.x){const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now()});H.records.set(id,r);H._q.set(id,r)}
+        if(tgt){const r={id,ar:tgt.ar,w:tgt.w,t:tgt.t,d:tgt.d,_j:JSON.stringify(tgt.d),up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur&&!cur.x?cur._b:null,_nf:cur?cur._nf:0,_full:!!(cur&&(cur.x||cur._full))};H.records.set(id,r);H._q.set(id,r)}
+        else if(cur&&!cur.x){const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now(),_b:null,_j:"null"});H.records.set(id,r);H._q.set(id,r)}
         ids.push(id)}}finally{undoing=false}
       flushSoon();emit(ids,'undo');emitUR();return ids}
     H.undo=sc=>{sc=sc||H.undoScope();stepOpen=null;const L=UN[sc]||[];const s=L.pop();if(!s)return null;(RE[sc]=RE[sc]||[]).push(s);return applyStep(s,-1)};
@@ -246,35 +251,54 @@
     // The send can't finish while the page is going away, so the waiting edits are also noted on this device and put back when
     // the production next opens here (H.restoreUnsent), unless something newer has been saved since.
     const UK='g.unsent.'+pid;
-    const flushNow=()=>{if(!H._q.size)return;try{localStorage.setItem(UK,JSON.stringify([...H._q.values()].map(r=>({id:r.id,ar:r.ar,w:r.w,t:r.t,d:r.d,x:!!r.x,at:r._local||Date.now()}))))}catch(e){}H.flush()};
+    const sLeft=[];
+    const flushNow=()=>{flushActs();if(!H._q.size&&!SQ.size)return;try{localStorage.setItem(UK,JSON.stringify([...H._q.values()].map(r=>({id:r.id,ar:r.ar,w:r.w,t:r.t,d:r.d,b:r._full?null:r._b,x:!!r.x,at:r._local||Date.now()})).concat([...SQ].map(([id,r])=>({s:1,id,k:r.k,d:r.d,b:r._b,at:r.up})))))}catch(e){}sensFlush();H.flush()};
     const flushHid=()=>{if(document.visibilityState==='hidden')flushNow()};
     H.restoreUnsent=()=>{let L=null;try{L=JSON.parse(localStorage.getItem(UK)||'null');localStorage.removeItem(UK)}catch(e){}if(!Array.isArray(L))return 0;let n=0;
-      for(const it of L){if(!it||!it.id)continue;const cur=H.records.get(it.id);if(cur&&(cur.up||0)>=it.at)continue;if(it.x){if(H.remove(it.id))n++}else if(H.put(it.id,{ar:it.ar,w:it.w,t:it.t,d:it.d}))n++}return n};
+      for(const it of L){if(!it||!it.id)continue;if(it.s){sLeft.push(it);continue}const cur=H.records.get(it.id);if(it.x){if(cur&&!((cur.up||0)>=it.at)&&H.remove(it.id))n++;continue}
+        // what was waiting goes on top of what has been saved since
+        const d=cur&&!cur.x&&it.b?merge3(parse(it.b),it.d,parse(cur._j)):it.d;if(cur&&!it.b&&(cur.up||0)>=it.at)continue;if(H.put(it.id,{ar:it.ar,w:it.w,t:it.t,d})===true)n++}return n};
     window.addEventListener('pagehide',flushNow);document.addEventListener('visibilitychange',flushHid);
-    H.pending=()=>H._q.size>0;
-    H.flush=async()=>{clearTimeout(H._t);if(!H._q.size)return true;const items=[...H._q.values()];H._q.clear();
+    H.pending=()=>H._q.size>0||SQ.size>0;
+    const mode=r=>r.x?'x':WHOLE.has(r.t)||r._full||!isObj(r.d)?'full':r._b==null?'new':'ops';
+    H.flush=async()=>{clearTimeout(H._t);if(SQ.size)sensFlush();if(!H._q.size)return true;const items=[...H._q.values()];H._q.clear();
       const recs=PROD(pid).collection('rec');let ok=true;const touched=new Map();
       // Firestore takes at most 500 writes per batch
-      let b=db().batch(),n=0;const commit=async()=>{if(!n)return;try{await b.commit()}catch(e){ok=false;console.warn('save',e)}b=db().batch();n=0};
-      const big=[];
-      for(const r of items){r._fly=true;const ref=recs.doc(r.id);const out={ar:r.ar,w:r.w,t:r.t,up:ts(),by:uid,x:r.x};
-        const j=r.x?'':JSON.stringify(r.d);
+      let b=db().batch(),n=0;const commit=async()=>{if(!n)return;const c=b;b=db().batch();n=0;try{await c.commit()}catch(e){ok=false;console.warn('save',e)}};
+      const big=[],sent=[];const bulk=items.filter(r=>mode(r)==='new').length>12;
+      for(const r of items){const ref=recs.doc(r.id);const head={ar:r.ar,w:r.w,t:r.t,up:ts(),by:uid};let m=mode(r);const j=r.x?'':JSON.stringify(r.d);let f=null;
+        if(m==='ops'){const D=O.diff(parse(r._b),parse(j));if(D&&!Object.keys(D).length){r._j=j;continue}if(D)f=O.stamp(D,tick(),DEV);else m='full'}
+        else if(m==='new'&&!bulk&&j.length<60000)f=O.stamp(O.fresh(parse(j)),tick(),DEV);
+        if(f&&JSON.stringify(f).length>300000)f=null;
+        r._full=false;sentOn(r.id,f);sent.push([r,j,r._b]);r._b=r.x?null:j;r._j=r.x?'null':j;
+        if(f)b.set(ref,Object.assign(head,m==='new'?{x:false}:{},{f}),{merge:true});
         // a record too large for one document is kept in pieces, written once the record itself exists
         // kept as text: Firestore refuses lists inside lists, which scripts and boards use
-        if(j.length>700000){out.d=null;out.dj=null;out.n=Math.ceil(j.length/700000);big.push([ref,j])}else{out.d=null;out.dj=r.x?null:j;out.n=0}
-        b.set(ref,out);if(++n>=450)await commit();
+        else{const out=Object.assign(head,{x:r.x,d:null,dj:null,n:0});if(j.length>PART){out.n=Math.ceil(j.length/PART);out.pv=tick().toString(36)+DEV;big.push([ref,j,out.pv,r])}else out.dj=r.x?null:j;b.set(ref,out)}
+        if(++n>=450)await commit();
         const L=touched.get(r.ar)||[];L.push(r.id);touched.set(r.ar,L)}
-      // who changed what: one entry per area per save
-      for(const [ar,ids] of touched){const notes=H._logs.get(ar)||[];H._logs.delete(ar);
-        b.set(PROD(pid).collection('act').doc(),{ar,by:uid,who:nameOf(uid),at:ts(),ids:ids.slice(0,200),n:ids.length,notes:notes.slice(0,20)});if(++n>=450)await commit()}
+      // who changed what: one entry per area, at most every 45 seconds
+      for(const [ar,ids] of touched){const A=acts.get(ar)||{ids:new Set(),notes:[]};ids.forEach(i=>A.ids.add(i));(H._logs.get(ar)||[]).forEach(t=>{if(!A.notes.includes(t))A.notes.push(t)});H._logs.delete(ar);acts.set(ar,A)}
+      if(touched.size&&!actT)actT=setTimeout(flushActs,45000);
       await commit();
-      for(const [ref,j] of big)for(let k=0;k*700000<j.length;k++){b.set(ref.collection('parts').doc(String(k)),{j:j.slice(k*700000,(k+1)*700000)});if(++n>=450)await commit()}
-      await commit();items.forEach(r=>delete r._fly);
-      for(const r of items){const t=r._theirs;if(!t)continue;delete r._theirs;if(H.records.get(r.id)!==r||H._q.has(r.id))continue;
-        if(t.x||r.x){continue}const m=merge3(parse(r._b),r.d,t.d);const same=JSON.stringify(m)===JSON.stringify(t.d);
-        if(same){t._b=JSON.stringify(t.d);t._j=t._b;H.records.set(r.id,t);emit([r.id],'server')}else{undoOff++;try{H.records.set(r.id,Object.assign({},r,{_b:t._b}));H.put(r.id,{ar:r.ar,w:r.w,t:r.t,d:m})}finally{undoOff--}emit([r.id],'server')}}
-      items.forEach(r=>{if(!r.x)r._b=JSON.stringify(r.d)});
-      if(!ok)items.forEach(r=>{if(!H._q.has(r.id)&&H.records.get(r.id)===r)H._q.set(r.id,r)});if(!ok)setTimeout(flushSoon,5000);emit(items.map(r=>r.id),'local');return ok};
+      for(const [ref,j,pv,r] of big){for(let k=0;k*PART<j.length;k++){b.set(ref.collection('parts').doc(pv+'-'+k),{j:j.slice(k*PART,(k+1)*PART)});if(++n>=8)await commit()}
+        await commit();if(ok){PJ.set(r.id,{pv,j});dropParts(ref,pv)}}
+      // a save that was refused goes back in line, against what was there before it
+      for(const [r,j,b0] of sent){sentOff(r.id);if(!ok){const c=H.records.get(r.id);if(c&&c._b===j){c._b=b0;if(b0==null)c._full=true}if(c===r&&!H._q.has(r.id))H._q.set(r.id,r)}}
+      if(!ok)setTimeout(flushSoon,5000);else sent.forEach(([r])=>{if((r._nf||0)>400)fold(r.id)});
+      emit(items.map(r=>r.id),'local');return ok};
+    async function dropParts(ref,pv){try{const q=await ref.collection('parts').get();const b=db().batch();let n=0;q.docs.forEach(d=>{if(!d.id.startsWith(pv+'-')&&n<450){b.delete(d.ref);n++}});if(n)await b.commit()}catch(e){}}
+    const acts=new Map();let actT=0;
+    function flushActs(){clearTimeout(actT);actT=0;if(!acts.size)return;const b=db().batch();for(const [ar,A] of acts){const ids=[...A.ids];b.set(PROD(pid).collection('act').doc(),{ar,by:uid,who:nameOf(uid),at:ts(),ids:ids.slice(0,200),n:ids.length,notes:A.notes.slice(0,20)})}acts.clear();b.commit().catch(()=>{})}
+    // a record with many entries: the older ones are folded into its whole copy, checked against what's there at that moment.
+    // Two days are kept, so a phone that was offline still lands in the right order.
+    const folded={};
+    async function fold(id,sens){const k=(sens?'$':'')+id;if(!navigator.onLine||Date.now()-(folded[k]||0)<6e5)return;folded[k]=Date.now();const ref=PROD(pid).collection(sens?'sens':'rec').doc(id);
+      try{await db().runTransaction(async tx=>{const s=await tx.get(ref);const o=s.exists&&s.data();if(!o||!o.f||o.x||o.n)return;const ks=Object.keys(o.f);const cut=Date.now()-1728e5;let old=ks.filter(z=>parseInt(o.f[z],36)<cut);if(ks.length-old.length>1200)old=ks;if(!old.length)return;
+        const part={};old.forEach(z=>part[z]=o.f[z]);
+        // an entry is only folded when nothing kept is older than it
+        const keep=ks.filter(z=>!part[z]);const d=O.play(sens?JSON.parse(JSON.stringify(o.d||{})):parse(o.dj),part);const f={};keep.forEach(z=>f[z]=o.f[z]);
+        const out=Object.assign({},o,{f,up:ts(),by:uid});if(sens)out.d=d;else{out.dj=JSON.stringify(d);if(out.dj.length>PART)return}tx.set(ref,out)})}catch(e){}}
 
     // ---- the production itself (owners)
     H.update=async patch=>{if(!H.isOwner())return false;Object.assign(H.doc,patch);try{await PROD(pid).update(Object.assign({},patch,{updated:ts()}));return true}catch(e){return false}};
@@ -305,14 +329,27 @@
     H._sens=new Map();H._sensOn={};
     H.sensLoad=k=>{if(H._sensOn[k])return H._sensOn[k];if(!H.sensCan(k,'v'))return Promise.resolve();
       H._sensOn[k]=new Promise(res=>{let first=true;const un=PROD(pid).collection('sens').where('k','==',k).onSnapshot(s=>{const ch=[];
-          s.docChanges().forEach(c=>{if(c.type==='removed')H._sens.delete(c.doc.id);else{const o=c.doc.data();const cur=H._sens.get(c.doc.id);if(cur&&cur._fly)return;H._sens.set(c.doc.id,{k:o.k,d:o.d||{},up:tms(o.up),_j:JSON.stringify(o.d||{})})}ch.push(c.doc.id)});
-          if(first){first=false;res()}else if(ch.length)emit(ch.map(i=>'$sens:'+i),'server')},()=>{if(first){first=false;res()}});H._ls.push(un)});return H._sensOn[k]};
+          s.docChanges().forEach(c=>{const id=c.doc.id;if(c.type==='removed'){H._sens.delete(id);ch.push(id);return}const o=c.doc.data();if(before('$'+id,o))return;let sv=o.d||{};if(o.f){sawT(o.f);sv=O.play(JSON.parse(JSON.stringify(sv)),o.f)}
+            const b=JSON.stringify(sv),nf=o.f?Object.keys(o.f).length:0,cur=H._sens.get(id);
+            if(cur){const now=parse(cur._j),m=SQ.has(id)?merge3(parse(cur._b)||{},now,sv):sv;if(O.eq(m,now)){cur._b=b;cur._nf=nf;cur.up=tms(o.up)||cur.up;return}
+              const r={k:o.k,d:m,up:tms(o.up)||Date.now(),_j:JSON.stringify(m),_b:b,_nf:nf};H._sens.set(id,r);if(SQ.has(id))SQ.set(id,r)}
+            else H._sens.set(id,{k:o.k,d:sv,up:tms(o.up)||Date.now(),_j:b,_b:b,_nf:nf});ch.push(id)});
+          if(first){first=false;sensLeft(k);res()}else if(ch.length)emit(ch.map(i=>'$sens:'+i),'server')},()=>{if(first){first=false;res()}});H._ls.push(un)});return H._sensOn[k]};
     H.sens=id=>{const r=H._sens.get(id);return r?r.d:null};
-    function sensWrite(id,k,d){const r={k,d,up:Date.now(),_fly:true,_j:JSON.stringify(d)};H._sens.set(id,r);
-      PROD(pid).collection('sens').doc(id).set({k,d,up:ts(),by:uid}).then(()=>{delete r._fly}).catch(()=>{delete r._fly})}
+    // saved a moment after the last keystroke, only the fields that changed
+    const SQ=new Map();let sT=0;
+    function sensWrite(id,k,d){const cur=H._sens.get(id);const r={k,d,up:Date.now(),_j:JSON.stringify(d),_b:cur?cur._b:null,_nf:cur?cur._nf:0};H._sens.set(id,r);SQ.set(id,r);clearTimeout(sT);sT=setTimeout(sensFlush,700)}
+    function sensFlush(){clearTimeout(sT);const L=[...SQ];SQ.clear();for(const [id,r] of L){const ref=PROD(pid).collection('sens').doc(id);const b=parse(r._b),d=parse(JSON.stringify(r.d));const D=b?O.diff(b,d):null;if(D&&!Object.keys(D).length)continue;
+        const head={k:r.k,up:ts(),by:uid};const sent=JSON.stringify(d),b0=r._b;r._b=sent;r._j=sent;
+        const ops=D||(!b&&isObj(d)&&r._j.length<60000?O.fresh(d):null);
+        const f=ops&&Object.keys(ops).length?O.stamp(ops,tick(),DEV):null;sentOn('$'+id,f);const p=f?ref.set(Object.assign(head,{f}),{merge:true}):ref.set(Object.assign(head,{d}));
+        const done=okk=>{sentOff('$'+id);const c=H._sens.get(id);if(!okk&&c&&c._b===sent)c._b=b0;if(!okk&&c&&!SQ.has(id)){SQ.set(id,c);sT=setTimeout(sensFlush,5000)}if(okk&&(r._nf||0)>400)fold(id,true);emit([],'local')};
+        p.then(()=>done(true)).catch(e=>{console.warn('save',e);done(false)})}}
+    function sensLeft(k){for(let i=sLeft.length-1;i>=0;i--){const it=sLeft[i];if(it.k!==k)continue;sLeft.splice(i,1);const cur=H._sens.get(it.id);const d=cur&&it.b?merge3(parse(it.b)||{},it.d,parse(cur._j)):it.d;if(cur&&!it.b&&cur.up>=it.at)continue;if(cur&&O.eq(d,parse(cur._j)))continue;sensWrite(it.id,k,d)}}
     H.sensPut=(id,k,d)=>{if(!H.sensCan(k,'e'))return false;const prev=H._sens.get(id);const j=JSON.stringify(d);
+      if(prev&&prev._j===j)return true;
       // an Undo step for it (nothing when the save changes nothing)
-      if(!prev||prev._j!==j)try{undoNoteS(id,k,prev?(prev._j?parse(prev._j):JSON.parse(JSON.stringify(prev.d))):null,d)}catch(x){}
+      try{undoNoteS(id,k,prev?parse(prev._j):null,d)}catch(x){}
       sensWrite(id,k,d);return true};
     H.comments={
       listenDoc(id,cb){const q=PROD(pid).collection('com').where('doc','==',id);return q.onSnapshot(s=>cb(s.docs.map(cdata)),()=>cb([]))},
@@ -327,10 +364,10 @@
       remove(id){return PROD(pid).collection('com').doc(id).delete()},
       // comments that flag me, in the areas I can see, since a time (for Review changes)
       async mentions(t){const out=[];for(const a of H.areas()){const tt=tool(a);if(!tt||!tt.live)continue;
-        try{const q=await PROD(pid).collection('com').where('ar','==',a).get();q.docs.forEach(d=>{const c=cdata(d);
+        try{const q=await PROD(pid).collection('com').where('ar','==',a).where('men','array-contains',uid).get();q.docs.forEach(d=>{const c=cdata(d);
           if(c.by!==uid&&(c.men||[]).includes(uid)&&c.at>(t||0)&&!c.del)out.push(c)})}catch(e){}}return out}};
 
-    H.close=async()=>{window.removeEventListener('pagehide',flushNow);document.removeEventListener('visibilitychange',flushHid);try{await H.flush()}catch(e){}H._ls.forEach(u=>{try{u()}catch(e){}});H._ls=[];H._subs=[]};
+    H.close=async()=>{window.removeEventListener('pagehide',flushNow);document.removeEventListener('visibilitychange',flushHid);try{await H.flush()}catch(e){}flushActs();H._ls.forEach(u=>{try{u()}catch(e){}});H._ls=[];H._subs=[]};
     return H}
 
   // creator: delete for everyone. Anyone else: leave.

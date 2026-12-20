@@ -156,7 +156,7 @@ body.gcmopen #gcmP{display:flex}
   function mentionsIn(t){return people().filter(p=>t.includes('@'+p.n)).map(p=>p.u)}
   function canDel(c){return c.by===me()||H.isOwner()||((H.member()||{}).ow||[]).includes(ar)}
   function one(c,reply){const mine=c.by===me();const nm=who(c);
-    const ed=editing===c.id?`<div class="q-ed" data-id="${c.id}"><textarea rows="2" data-k="edit" aria-label="Edit comment">${e(c.text)}</textarea><div class="q-post"><button type="button" class="q-wb" data-a="cancel">Cancel</button><button type="button" class="q-go" data-a="save" data-id="${c.id}">Save</button></div></div>`:'';
+    const ed=editing===c.id?`<div class="q-ed" data-id="${c.id}"><textarea rows="2" data-k="edit" data-id="${c.id}" aria-label="Edit comment">${e(c.text)}</textarea><div class="q-post"><button type="button" class="q-wb" data-a="cancel">Cancel</button><button type="button" class="q-go" data-a="save" data-id="${c.id}">Save</button></div></div>`:'';
     return `<div class="q-c${reply?' q-r':''}"><span class="q-av" style="background:${color(c.by)}">${e((nm.trim()[0]||'?').toUpperCase())}</span><div>
       <div class="q-meta"><b>${e(nm)}</b>${roleOf(c)?' · '+e(roleOf(c)):''} · ${e(when(c.at))}${c.edited&&!c.del?' · edited':''}</div>
       ${ed||`<div class="q-tx">${body(c)}</div>`}
@@ -184,14 +184,14 @@ body.gcmopen #gcmP{display:flex}
     if(mode==='res')shown=T.filter(c=>c.res).sort(byNew);
     else if(mode==='item'){shown=T.filter(c=>live(c)&&(c.on||'')===sel).sort(byNew);
       if(ar==='seq'&&day!=null){elseTitle='Elsewhere On Day '+day;elseL=T.filter(c=>live(c)&&c.on!==sel&&onDay(c))}
-      else{elseTitle='ELSEWHERE IN '+toolName().toUpperCase();elseL=T.filter(c=>live(c)&&(c.on||'')!==sel)}}
+      else{elseTitle='Elsewhere In '+toolName();elseL=T.filter(c=>live(c)&&(c.on||'')!==sel)}}
     else if(mode==='day')shown=T.filter(c=>live(c)&&onDay(c)).sort(byNew);
     else shown=T.filter(live).sort(byNew);
     const lab=mode!=='item';
     P.innerHTML=`<div class="q-hd"><h2>Comments</h2><button type="button" class="q-x" data-a="close" aria-label="Close comments">×</button></div><div class="q-chips">${chips}</div>${newBox}
       ${shown.map(c=>thread(c,lab)).join('')||`<div class="q-none">${mode==='res'?'No resolved comments.':talk?'No comments yet.':'No comments yet. You can read comments here; your access doesn’t include writing them.'}</div>`}
       ${elseL.length?`<div class="q-else"><div class="q-k">${e(elseTitle)}</div>${elseL.sort(byNew).slice(0,12).map(c=>`<button type="button" data-a="pick" data-on="${e(c.on||'')}"><b>${e(short(c.on))}</b><span class="q-t">${e(c.del?'Comment deleted':c.text)}</span><span class="q-w">${e(who(c))}</span></button>`).join('')}</div>`:''}`;
-    P.querySelectorAll('textarea,input.rp').forEach(t=>{const k=t.dataset.k+(t.dataset.id||'');if(k in keep&&t.dataset.k!=='edit')t.value=keep[k]});
+    P.querySelectorAll('textarea,input.rp').forEach(t=>{const k=t.dataset.k+(t.dataset.id||'');if(k in keep)t.value=keep[k]});
     if(f){const t=[...P.querySelectorAll('textarea,input.rp')].find(t=>t.dataset.k+(t.dataset.id||'')===f.k);if(t){t.focus();try{t.setSelectionRange(f.s,f.s)}catch(x){}}}}
 
   // ---------- actions

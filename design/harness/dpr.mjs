@@ -2,7 +2,7 @@
 import {chromium} from 'playwright-core';
 import fs from 'fs';
 const out='shots';fs.mkdirSync(out,{recursive:true});
-const BASE='http://127.0.0.1:8000/';
+const BASE='http://127.0.0.1:'+(process.env.PORT||8000)+'/';
 const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const ctx=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,serviceWorkers:'block',timezoneId:'America/New_York'});
 // the sample's Day 4 is tracked up to the time it's made: shift the page's clock to 9:30 AM tomorrow (forward, so saves stay newer than the server's) (6A logged, six shots not yet;

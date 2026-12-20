@@ -406,7 +406,7 @@
     const gearC=gk.length?`<div class="jb-card"><h2>Gear</h2><table class="jb-gear"><tr><th></th><th>Last night</th><th>Tonight</th></tr>${gk.map(k=>{const g=G[k];const mv=g.ton&&g.last&&g.ton!==g.last;const sel=(f,v)=>ed?`<select aria-label="${esc(k)} ${f==='last'?'last night':'tonight'}" class="${f==='ton'&&mv?'mv':''}" onchange="GroveTravel.gear(${JSON.stringify(k).replace(/"/g,'&quot;')},'${f}',this.value)"><option value="">Not set</option>${who.map(o=>`<option value="${esc(o.id)}" ${v===o.id?'selected':''}>${esc(first(o.name))}’s</option>`).join('')}</select>`:`<span class="${f==='ton'&&mv?'mv':''}">${v?esc(first(nameById(v)))+'’s':'—'}</span>`;
         const crit=/^camera$/i.test(k)?F.people.filter(o=>o.titles.some(t=>/^(director|director of photography|dp|cinematographer)$/.test(t))).map(o=>first(o.name)):[];
         return `<tr><td><b>${esc(k)}</b>${crit.length?`<div class="jb-sug">Rides best with ${esc(crit.join(', '))}</div>`:''}</td><td>${sel('last',g.last)}</td><td>${sel('ton',g.ton)}</td></tr>`}).join('')}</table></div>`:'';
-    const ren=rentalDays(),rides=rideDays();const rc=ren.length||rides.n?`<div class="jb-card"><h2>Rentals &amp; rideshares</h2><div class="jb-rr">${ren.map(r=>`<div><span>${esc(r.name)}</span><b>${plural(r.n,'day')}</b></div>`).join('')}${rides.n?`<div><span>Rideshares, reimbursed</span><b>${rides.re} of ${rides.n}</b></div>`:''}</div>${ed?`<div style="padding:0 12px 10px"><button class="tv-b" onclick="GroveTravel.sendBB()">Send to Budget &amp; Books</button></div>`:''}</div>`:'';
+    const ren=rentalDays(),rides=rideDays();const rc=ren.length||rides.n?`<div class="jb-card"><h2>Rentals &amp; rideshares</h2><div class="jb-rr">${ren.map(r=>`<div><span>${esc(r.name)}${r.from?`<br><small>${r.from.toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${r.to.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small>`:''}</span><b>${plural(r.n,'day')}</b></div>`).join('')}${rides.n?`<div><span>Rideshares, reimbursed</span><b>${rides.re} of ${rides.n}</b></div>`:''}</div>${seesBB()?`<div style="padding:0 12px 10px"><button class="tv-b" onclick="openIncoming()">Budget Incoming</button></div>`:''}</div>`:'';
     const side=`<div class="jb-side"><div class="jb-card jb-ckc"><h2>Checks${ck.length?` <i>${ck.length}</i>`:''}</h2>${ck.length?ckH(ck,ed):'<div class="jb-ck">All clear.</div>'}</div>${gearC}${rc}</div>`;
     return h+`<div class="jb-wrap"><div class="jb-main">${phT}${ml}${E.length||ed?er:''}${board}${cards}${adds}</div>${side}</div>`}
   const ckH=(L,ed)=>L.map(c=>`<div class="jb-ck"><b>${esc(c.who)}</b> · ${c.m}${ed&&c.fx.length?`<div class="fx">${c.fx.map(fixB).join('')}</div>`:''}</div>`).join('');
@@ -620,7 +620,12 @@
     if(TM&&TM.tab()==='map')return `<div class="tv-top"><h1>Travel · ${esc(DAYS[day].date||'Day '+day)}</h1><span class="tv-days">${ks.map(k=>`<button class="${k===day?'on':''}" onclick="GroveTravel.day(${k})">Day ${k}</button>`).join('')}</span>${tabs}<div class="sp">${GrovePrint.bwToggle()}</div></div>`+TM.pageHTML(day);
     return boardPage(ks,tabs)}
 
-  function rentalDays(){const m={};for(const d of days()){const p=plan(d);for(const v of p.veh)if(v.kind==='Rental'){const k=v.name||'Rental';m[k]=(m[k]||0)+1}}return Object.entries(m).map(([name,n])=>({name,n}))}
+  // a rental is out from the day before it's first used (pickup) to the day after it's last used (return)
+  function rentalDays(){const m={};for(const d of days()){const p=plan(d);for(const v of p.veh)if(v.kind==='Rental'){const k=v.name||'Rental';(m[k]=m[k]||[]).push(d)}}
+    const iso=d=>(DAYS[d]||{}).iso||'';const T=s=>Date.parse(s+'T12:00:00');
+    return Object.entries(m).map(([name,L])=>{const I=L.map(iso).filter(Boolean).sort();const ok=I.length===new Set(L).size&&I.length;
+      return {name,n:ok?Math.round((T(I[I.length-1])-T(I[0]))/864e5)+3:new Set(L).size+2,from:ok?new Date(T(I[0])-864e5):null,to:ok?new Date(T(I[I.length-1])+864e5):null}})}
+  const vehMax=()=>Math.max(0,...days().map(d=>plan(d).veh.filter(v=>v.kind!=='Rideshare').length));
 
   // ---------- panels
   function personPanel(F,R,id){const o=F.people.find(x=>x.id===id);if(!o)return '';const p=F.plan;const pl=p.ppl[id]||{};const r=R.P[id];const ed=canEdit();const dis=ed?'':'disabled';const am=view==='am';
@@ -740,9 +745,6 @@
         ${it.length?`<div class="dvh">CARRYING</div><div style="font:11px Lato,sans-serif">${it.map(x=>esc(x.name)+(x.sub?' '+esc(x.sub):'')).join(' · ')}</div>`:''}</section>`}).join('');
     const w=wmCfgB();return {h:pg,sel:p.veh.map(v=>['dv',v.name]),opt:{bw:!!w.bw,prep:''},file:groveFile('Driver Sheets',[day])}}
   function printSheets(){const F=facts(day);if(!F.plan.veh.length){toast('Add a vehicle first');return}GrovePrint.print(sheetsSrc)}
-  function sendBB(){const r=rentalDays();modal(`<h2>Send to Budget &amp; Books</h2><p>Counts only. Nothing here is priced.</p><table class="tv-cmp"><tr><th>Rental vehicle</th><th>Days</th></tr>${r.map(x=>`<tr><td>${esc(x.name)}</td><td class="b">${x.n}</td></tr>`).join('')}${(()=>{const q=rideDays();return q.n?`<tr><td>Rideshares (reimbursed)</td><td class="b">${q.re} of ${q.n}</td></tr>`:''})()}</table><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveTravel.sendGo()">Send</button></div>`)}
-  function sendGo(){const h=H();if(h)h.put('bbin~travel',{t:'bbin',ar:'call',w:['call','budget'],d:{rentals:rentalDays(),rideshares:rideDays(),at:Date.now()}});closeModal();toast('Sent to Budget & Books')}
-
   // one person's travel line, for their call sheet (Call Sheets uses this)
   function line(d,id){const F=facts(d);const R=compute(F);const r=R.P[id];if(!r)return '';const V=r.veh&&R.V[r.veh];
     if(r.way==='pickup')return `Picked up at ${(F.plan.ppl[id]||{}).pick||F.people.find(o=>o.id===id).from} at ${clk(r.pickAt)} by the ${V.v.name}${V.drv?' ('+V.drv.name+')':''}`;
@@ -796,10 +798,10 @@
     ccKeep(){const on=facts(day).onset;mut(p=>{p.ccB=on})},ccMove(t){const on=facts(day).onset;mut(p=>{p.crewCall=t;p.ccB=on})},
     lbKeep(vid){const V=compute(facts(day)).V[vid];mut(p=>{const v=p.veh.find(x=>x.id===vid);if(v&&V)v.lb={dl:V.deadline}})},fixLeaveV(vid,t){const V=compute(facts(day)).V[vid];fixLeave(vid,t,V?V.deadline:null)},
     gear(k,f,v){mut(p=>{p.gear=Object.assign({},p.gear||{});const G=gearOf(facts(day))[k]||{};p.gear[k]=Object.assign({last:G.last,ton:G.ton},p.gear[k]||{},{[f]:v||null})})},
-    meetAsk,meetSet,meetDel,errand,errandSave,errandDel,addRide,addRideGo,sendBB,dropTo,docHTML,_legPop:legPop,_rows(ph){const F=facts(day);LEGS=[];FIXES=[];return rowsFor(F,compute(F),ph||phase)},
+    meetAsk,meetSet,meetDel,errand,errandSave,errandDel,addRide,addRideGo,rentals:rentalDays,rides:rideDays,vehMax,dropTo,docHTML,_legPop:legPop,_rows(ph){const F=facts(day);LEGS=[];FIXES=[];return rowsFor(F,compute(F),ph||phase)},
     goal(k){const c=cfg();c.goal=k;saveCfg(c)},
     firstAdd(){const i=document.getElementById('tvFirst');const v=i&&i.value.trim();if(!v)return;const c=cfg();c.first=firstList().concat([v]);saveCfg(c);rulesModal()},
-    firstDel(i){const c=cfg();c.first=firstList().filter((_,j)=>j!==i);saveCfg(c);rulesModal()},refresh(){render()},print:printSheets,printMove(){const src=window.GroveSheets&&GroveSheets.moveSrc?GroveSheets.moveSrc(day):null;if(!src){toast('Nothing in this day’s plan to print yet');return}GrovePrint.print(()=>src)},_sheets:()=>sheetsSrc(),sendBB,sendGo,line,
+    firstDel(i){const c=cfg();c.first=firstList().filter((_,j)=>j!==i);saveCfg(c);rulesModal()},refresh(){render()},print:printSheets,printMove(){const src=window.GroveSheets&&GroveSheets.moveSrc?GroveSheets.moveSrc(day):null;if(!src){toast('Nothing in this day’s plan to print yet');return}GrovePrint.print(()=>src)},_sheets:()=>sheetsSrc(),line,
     // for tests and the sample
     sample(h){const id=n=>'pp~s'+n;const P=[
         [id(1),{kind:'crew',name:'Arsh Dhillon',roles:[{dept:'PRODUCTION',title:'Producer',o:0}],start:{m:'hood',v:'Fort Greene, BK'},drives:'yes',book:'Confirmed'},{cell:'(917) 555-0100',email:'arsh@example.com'}],

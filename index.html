@@ -549,6 +549,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 <div class="toast" id="toast"></div>
 <script src="cf-account.js"></script>
 <script src="login.js"></script>
+<script src="grove-ops.js"></script>
 <script src="grove-data.js"></script>
 <script src="grove-time.js"></script>
 <script src="grove-sign.js"></script>
@@ -1952,7 +1953,7 @@ function prHTML(){const c=prCfg(),w=wmCfgB();const ks=Object.keys(DAYS).map(Numb
   <label class="chk"><input type="checkbox" ${w.prep?'checked':''} onchange="const w=wmCfgB();w.prep=this.checked;wmSave(w);render()"> “Prepared for … · date · CF”</label>
   <div class="f"><label>Name</label><input value="${esc(w.name)}" placeholder="Who it’s for" onchange="const w=wmCfgB();w.name=this.value;wmSave(w);render()"></div>
   <label class="chk"><input type="checkbox" ${w.bw?'checked':''} onchange="const w=wmCfgB();w.bw=this.checked;wmSave(w);render()"> Printing in black and white</label><label class="chk"><input type="checkbox" ${w.mark===false?'':'checked'} onchange="const w=wmCfgB();w.mark=this.checked;wmSave(w);render()"> Clementine Films • The Grove</label></div>
- <div class="sec prgo"><div class="why">File: <b>${esc(prFileName(label))}.pdf</b></div><button class="btn or" onclick="prPrint()">Print or save as PDF</button><button class="btn" onclick="sendBB()">Send to Budget &amp; Books</button></div></div>
+ <div class="sec prgo"><div class="why">File: <b>${esc(prFileName(label))}.pdf</b></div><button class="btn or" onclick="prPrint()">Print or save as PDF</button>${seesBB()?'<button class="btn" onclick="openIncoming()">Budget Incoming</button>':''}</div></div>
  <div class="prprev"><div class="przoom"><span id="prCount" style="margin-right:auto"></span><button class="lnk" onclick="prZoomBy(-.1)">−</button><span id="prZl">${Math.round(prZoom*100)}%</span><button class="lnk" onclick="prZoomBy(.1)">+</button></div><div class="prpages" id="prPages" style="--z:${prZoom}">${sel.length?'':'<div class="hempty">Tick a report to see it here.</div>'}</div></div></div>
  `}
 function prZoomBy(d){prZoom=Math.round(Math.min(1,Math.max(.35,prZoom+d))*100)/100;const e=document.getElementById('prPages');if(e)e.style.setProperty('--z',prZoom);const l=document.getElementById('prZl');if(l)l.textContent=Math.round(prZoom*100)+'%'}
@@ -1961,20 +1962,9 @@ function prMv(k,dx){const a=prCfg().sel,i=a.indexOf(k),j=i+dx;if(j<0||j>=a.lengt
 function prPrint(){GrovePrint.print()}
 // print one report straight from its tab, laid out the same way as Print & Reports (settings there are left as they were)
 function prQuick(k,o){const c=prCfg(),keep=JSON.stringify(c);Object.assign(c,{sel:[k]},o);try{GrovePrint.print()}finally{Object.assign(c,JSON.parse(keep))}}
-// Send to Budget & Books: counts only
-function bbPackage(){const E=window._E,L=E.L,ks=Object.keys(L).map(Number).sort((a,b)=>a-b);const cast=doodRows(E,'Cast').items.map(x=>({id:x.num,name:x.name,work:x.work||0,hold:x.held||0}));
- const dpd={};ks.forEach(d=>L[d].rows.filter(r=>r.t==='STRIP').forEach(r=>String(S[r.sc].d['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>(dpd[x]=dpd[x]||new Set()).add(d))));const dp=Object.entries(dpd).map(([k,v])=>({role:k,days:v.size}));
- const cats=ECATS.filter(c=>c.name!=='Day Players'&&Object.values(EL).some(e=>e.cat===c.name)).map(c=>{const els=Object.values(EL).filter(e=>e.cat===c.name).map(e=>{const ds=ks.filter(d=>L[d].rows.some(r=>r.t==='STRIP'&&(S[r.sc].els||[]).includes(e.id)));return {name:e.name,qty:e.qty||1,days:ds.length}}).filter(e=>e.days);return {cat:c.name,els}}).filter(c=>c.els.length);
- const locs=[...new Set(Object.values(S).map(s=>s.loc).filter(Boolean))].map(n=>({name:n,days:ks.filter(d=>L[d].rows.some(r=>r.t==='STRIP'&&S[r.sc].loc===n)).length})).filter(x=>x.days);
- const bg=ks.map(d=>Math.max(0,...L[d].rows.filter(r=>r.t==='STRIP').map(r=>+S[r.sc].bg||0)));
- return {days:ks.length,cast,dp,cats,locs,bgPeople:bg.reduce((a,b)=>a+b,0),moves:ks.reduce((a,d)=>a+L[d].rows.filter(r=>r.t==='MOVE').length,0)}}
-function sendBB(){const p=bbPackage();modal(`<h2>Send to Budget &amp; Books</h2><p>Counts only. Nothing here is priced.</p><div class="bbrev">
- <div><b>Shoot days</b> ${p.days} · <b>Company moves</b> ${p.moves} · <b>Background</b> ${p.bgPeople} people-days</div>
- <h3>Cast</h3><table class="sdt"><thead><tr><th>ID</th><th>Character</th><th class="r">Work days</th><th class="r">Hold days</th></tr></thead><tbody>${p.cast.map(c=>`<tr><td>${c.id}</td><td>${esc(c.name)}</td><td class="r">${c.work}</td><td class="r">${c.hold}</td></tr>`).join('')}</tbody></table>
- ${p.dp.length?`<h3>Day players</h3><table class="sdt"><tbody>${p.dp.map(x=>`<tr><td>${esc(x.role)}</td><td class="r">${x.days} day${x.days===1?'':'s'}</td></tr>`).join('')}</tbody></table>`:''}
- <h3>Locations</h3><table class="sdt"><tbody>${p.locs.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${l.days} day${l.days===1?'':'s'}</td></tr>`).join('')}</tbody></table>
- ${p.cats.map(c=>`<h3>${esc(c.cat)}</h3><table class="sdt"><tbody>${c.els.map(e=>`<tr><td>${esc(e.name)}</td><td class="r">qty ${e.qty}</td><td class="r">${e.days} day${e.days===1?'':'s'}</td></tr>`).join('')}</tbody></table>`).join('')}</div>
- <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="PROD.bbOut=PROD.bbOut||[];PROD.bbOut.push({at:Date.now(),pkg:bbPackage()});saveSoon();closeModal();toast('Saved for Budget & Books. It will be waiting in its Incoming area.')">Send</button><button class="btn" onclick="closeModal()">Cancel</button></div>`)}
+// the days, background and fees other tools hold reach the Budget by themselves (grove-costs.js): this opens what's waiting
+const seesBB=()=>{const h=window.GroveBoard&&GroveBoard.handle();return !!h&&h.sensCan('money','v')};
+function openIncoming(){GroveShell.tool('budget');setTimeout(()=>GroveBB.tab('Incoming'),60)}
 
 // ===== productions: saving, opening, Script Desk =====
 const BASEP=JSON.parse(JSON.stringify(P));
@@ -2408,7 +2398,13 @@ async function boot(){GroveLogin.hold();chrome();document.querySelector('.wrap')
    if(!ACCT){if(PROD)saveNow();PROD=null;started=false;if(window.GroveHome){GroveHome.hide();GroveHome.reset()}document.querySelector('.wrap').hidden=true;home.hidden=true;chrome();GroveLogin.show();return}
    GroveLogin.hide();chrome();if(!started)start();else if(!PROD)renderHome();else saveSoon()})}
  catch(e){GroveLogin.offline()}
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+ if('serviceWorker' in navigator&&location.protocol==='https:'){
+  // a new version: the page moves to it by itself, at once if nothing has been touched yet, otherwise the next time it's out of sight
+  let had=!!navigator.serviceWorker.controller,touched=false,due=false;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{touched=true},{once:true,capture:true}));
+  const move=()=>{const a=document.activeElement;if(a&&a.__dirty)return;due=false;location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(!touched||document.hidden)move();else due=true});
+  document.addEventListener('visibilitychange',()=>{if(due&&document.hidden)setTimeout(()=>{if(due&&document.hidden)move()},1500)});
+  navigator.serviceWorker.register('sw.js').then(r=>setInterval(()=>r.update().catch(()=>{}),18e5)).catch(()=>{})}}
 
 boot();
 </script>
@@ -2495,6 +2491,7 @@ boot();
 <script src="grove-shotlist.js"></script>
 <script src="grove-seqdrag.js"></script>
 <script src="grove-scn.js"></script>
+<script src="grove-costs.js"></script>
 <script src="grove-links.js"></script>
 <script src="data/sample-orchard-hours.js"></script>
 <script src="grove-keep.js"></script>

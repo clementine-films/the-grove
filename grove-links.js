@@ -76,7 +76,7 @@
         if(v&&typeof v==='object')fix(v)}};fix(d);if(n)h.put('legs',{t:r.t,ar:r.ar,w:r.w,d})}
 
   /* a location renamed (Locations › Name, or the Schedule's location panel) */
-  function loc(a,b){const h=H();if(!h)return 0;willMove('loc~'+encodeURIComponent(a).replace(/\./g,'%2E'));let n=rename('loc',a,b);
+  function loc(a,b){const h=H();if(!h)return 0;willMove('loc~'+encodeURIComponent(a).replace(/\./g,'%2E'));let n=rename('loc',a,b);try{if(window.GroveCosts)GroveCosts.renamed(a,b)}catch(x){}
     try{legs(a,b)}catch(x){}
     try{if(typeof SEQ!=='undefined'&&SEQ)walk(SEQ.pwr||{},a,b,[])}catch(x){}
     try{bannerWords(a,b)}catch(x){}

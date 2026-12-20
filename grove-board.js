@@ -60,6 +60,11 @@
     if(days)for(const k in st.DAYS)if(!st.BOARD[k])st.BOARD[k]=freshDay();
     // a day the Board holds always has its day record (a first day that was never saved on its own comes back as a plain day)
     for(const k in st.BOARD)if(!st.DAYS[k])st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};
+    // two people moving the same scene in the same moment: it stays in one place (the later day), and no scene is ever on
+    // neither a day nor the Boneyard
+    {const at={};for(const k of Object.keys(st.BOARD).map(Number).sort((a,b)=>b-a)){const R=st.BOARD[k]||[];const F=R.filter(r=>{if(!r||r.t!=='STRIP'||r.pt)return true;const s=String(r.sc);if(at[s])return false;at[s]=1;return true});if(F.length!==R.length)st.BOARD[k]=F;R.forEach(r=>{if(r&&r.t==='STRIP'&&r.pt)at[String(r.sc)]=1})}
+      const bone=new Set();st.BONE=(st.BONE||[]).filter(s=>{s=String(s);if(at[s]||bone.has(s))return false;bone.add(s);return true});
+      for(const k in st.S)if(!at[k]&&!bone.has(String(k)))st.BONE.push(k)}
     if(one.sched){st.P=one.sched.P||st.P;st.RULES=one.sched.RULES||[];st.SC=one.sched.SC||st.SC;st.ECATS=one.sched.ECATS||st.ECATS}
     st.SEQ=Object.assign(seqDefault(),one.seq||{},{shots,gear:one.gear||{items:{}}});
     const sd=one.link&&one.link.sd||null;st.sd=sd;
@@ -72,7 +77,10 @@
     // a blank production's first day exists only as the starting state; once any day is saved, every day is
     const isDay=id=>id.slice(0,4)==='day~';const daysMoved=[...R].some(([id,o])=>isDay(id)&&last.get(id)!==JSON.stringify(o.d))||[...last.keys()].some(id=>isDay(id)&&!R.has(id));
     for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j&&!(daysMoved&&isDay(id)&&!H.get(id)))continue;// a copy, not the tool's own working object: a second quick edit must reach the records as its own change (and its own Undo step)
-      const w=H.put(id,Object.assign({},o,{d:JSON.parse(j)}));if(w){last.set(id,j);if(w!=='same'){n++;H.started(o.ar)}}}
+      let d=JSON.parse(j);
+      // a teammate's change to the same record that this page hasn't drawn yet stays: mine goes on top of it
+      const was=last.get(id),cur=H.get(id);if(was!==undefined&&cur&&cur.d&&JSON.stringify(cur.d)!==was)d=GroveData.merge3(JSON.parse(was),d,cur.d);
+      const w=H.put(id,Object.assign({},o,{d}));if(w){last.set(id,j);if(w!=='same'){n++;H.started(o.ar)}}}
     // a record that only moved to a new id (a renamed location, cast member or element) isn't a delete
     for(const id of [...last.keys()])if(!R.has(id)){const mvd=window.GroveLinks&&GroveLinks.moved(id);if(mvd&&H.moving?H.moving(()=>H.remove(id)):H.remove(id))n++;last.delete(id)}
     // what opening worked out goes with the first real change
@@ -82,15 +90,22 @@
     o[H.id]={tool:TOOL,page};try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
   function where(pid){try{return JSON.parse(localStorage.getItem('g.where')||'{}')[pid]||null}catch(e){return null}}
 
-  function applyRemote(){clearTimeout(remoteT);if(!H||!PROD)return;if(SCN){remoteT=setTimeout(applyRemote,2000);return}
+  // someone else's change: drawn once the person here pauses (never in the middle of typing or a drag, six seconds at most).
+  // Only the records the Board program holds in memory rebuild it; anything else just redraws the page.
+  const MINE=new Set(['scene','script','day','cast','loc','el','board','link','sched','ver','shot','seq','gear','sdsrc']);let remAll=false,remAt=0,lastKey=0;
+  ['keydown','input','pointerdown','pointermove'].forEach(t=>window.addEventListener(t,ev=>{if(t!=='pointermove'||ev.buttons)lastKey=Date.now()},{capture:true,passive:true}));
+  function remote(ids){if(ids.some(i=>{const r=H&&H.records.get(i);return i[0]!=='$'&&(!r||MINE.has(r.t))}))remAll=true;if(!remAt)remAt=Date.now();clearTimeout(remoteT);
+    const go=()=>{if(Date.now()-lastKey<900&&Date.now()-remAt<6000){remoteT=setTimeout(go,300);return}remAt=0;const all=remAll;remAll=false;if(all)applyRemote();else if(H&&PROD)render()};remoteT=setTimeout(go,300)}
+  function applyRemote(own){clearTimeout(remoteT);if(!H||!PROD)return;if(SCN){remoteT=setTimeout(applyRemote,2000);return}
     push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.sdApplied=prod.sdApplied;PROD.fdc=prod.fdc;PROD.versions=prod.versions;PROD.title=prod.title;
     undoBusy=true;try{setData(st)}finally{undoBusy=false}
     last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
     if(sdTake()){undoBusy=false;H.quiet(push)}
     try{curSnap=dataSnap()}catch(e){}
     window._flowed=0;render();
-    // the shooting orders following someone else's change to the Schedule: saved, but not a step of this person's Undo
-    if(window._flowed){window._flowed=0;H.quiet(push)}}
+    // the shooting orders following the Schedule: after an Undo of mine they're saved (not a step); after a teammate's change that
+    // person's own page saves them, so here they wait for my next change
+    if(window._flowed){window._flowed=0;if(own===true)H.quiet(push);else{owed.add('seq');last.set('seq',JSON.stringify(toRecs(snapState(),PROD).get('seq').d))}}}
 
   // ---- the linked Script Desk script: take in its newest copy (the `sdsrc` record) when it differs from what this
   // production last took in. Works on the open tool's data; the caller saves.
@@ -168,8 +183,9 @@
   function show(h,tool,pg){const same=H===h&&PROD;H=h;TOOL=tool;
     if(!offRemote||!same){if(offRemote)offRemote();offRemote=H.on((ids,src)=>{
       if(src==='local'){setSave(H.pending()?'Saving…':'Saved');return}
-      if(src==='undo'&&ids.some(i=>i[0]!=='$')){applyRemote();setSave('Saving…');return}
-      if(ids.some(i=>i[0]!=='$')){clearTimeout(remoteT);remoteT=setTimeout(applyRemote,300)}})}
+      if(src==='undo'&&ids.some(i=>i[0]!=='$')){applyRemote(true);setSave('Saving…');return}
+      // money, pay and contacts are part of what's on the page too
+      if(ids.some(i=>i[0]!=='$')||ids.some(i=>i.startsWith('$sens:'))&&src==='server')remote(ids)})}
     if(!same){owed.clear();window._flowed=0;const rec=fromRecs();openProd(rec);if(window._flowed){window._flowed=0;owed.add('seq')}last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
       // department text just turned into Elements records on open: those records are new, so they must be saved
       // Opening writes nothing (P9): what opening works out (department text turned into Elements, a newer Script Desk copy)
