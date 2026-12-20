@@ -20,7 +20,7 @@
   const a=v=>e(JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
   const clk=m=>m==null||m===''||isNaN(m)?'':clock(m);
-  const parseT=v=>{const T=window.GroveTravel;if(T&&T.parseT)return T.parseT(v);const x=toClock(v);return x==null?(String(v).trim()?undefined:null):x};
+  const parseT=v=>GroveTime.read(v,GroveTime.callOf(day));
   const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['onset'])};
   const dis=()=>canEdit()?'':'disabled';

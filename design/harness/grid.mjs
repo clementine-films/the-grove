@@ -41,7 +41,8 @@ export default async function(page,ok,shot,errs){
   await ev(()=>GroveShell.tool('seq','Lighting Plan'));await W(2500);
   const lp=await ev(()=>{const t=document.querySelector('table.lp');if(!t)return null;const f=[...t.querySelectorAll('input:not([type=checkbox])')].find(x=>x.getClientRects().length&&!x.getAttribute('list'));if(!f)return null;f.focus();f.select&&f.select();return true});
   if(lp){await ev(()=>{const f=document.querySelector('table.lp input.lpnote');f.focus();f.select()});const a0=await ev(()=>document.activeElement.getAttribute('aria-label'));await key('ArrowDown');const a1=await ev(()=>document.activeElement.getAttribute('aria-label'));
-    console.log('lp',a0,'→',a1);ok('Lighting Plan ↓ leaves the notes cell',a1!==a0);await key('ArrowUp');ok('a select keeps its own ↑ ↓ (Mac opens it)',await ev(()=>document.activeElement.tagName==='SELECT'))}else console.log('no lighting field');
+    console.log('lp',a0,'→',a1);ok('Lighting Plan ↓ leaves the notes cell',a1!==a0);await key('ArrowUp');ok('a list field keeps its own ↑ ↓',await ev(()=>document.activeElement.classList.contains('gcbi')));await key('Escape');
+    ok('a select keeps its own ↑ ↓ (Mac opens it)',await ev(()=>{const s=document.querySelector('table.lp select.lpsrc');s.focus();return ['ArrowDown','ArrowUp'].every(k=>s.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))&&document.activeElement===s)}))}else console.log('no lighting field');
   // ---------- K41 pips: set importance, Delete clears it
   await ev(()=>GroveShell.tool('hat'));await W(2500);
   await ev(()=>{const t=[...document.querySelectorAll('#side .nav')].find(x=>/Producer.s Brief/.test(x.textContent.trim()));t&&t.click()});await W(1800);

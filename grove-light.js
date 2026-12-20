@@ -43,7 +43,7 @@
   const pwrFits=(p,pl)=>!p.loc||!pl.locs.size||(pl.locs.has(p.loc)&&(!p.set||!pl.sets.size||pl.sets.has(p.set)));
   const pwrLabel=p=>`${p.name}${p.kind==='ext'?' · external':''}${+p.a?` · ${p.a} A`:''}`;
   function pwrCell(L,i){const r=SEQ.key[L].rows[i];const P=SEQ.pwr||{};const pl=lidPlace(L);const ids=Object.keys(P).filter(id=>id===r.pwr||pwrFits(P[id],pl));
-    return `<select class="lpsrc" onchange="lpPwr('${L}',${i},this.value)"><option value="">${(r.fix||[]).length&&r.fix.every(f=>f.bat)?'Battery':'—'}</option>${ids.map(id=>`<option value="${id}" ${r.pwr===id?'selected':''}>${esc(pwrLabel(P[id]))}</option>`).join('')}<option value="__new">New power source…</option></select>`}
+    return `<select class="lpsrc" aria-label="Power Source" onchange="lpPwr('${L}',${i},this.value)"><option value="">${(r.fix||[]).length&&r.fix.every(f=>f.bat)?'Battery':'—'}</option>${ids.map(id=>`<option value="${id}" ${r.pwr===id?'selected':''}>${esc(pwrLabel(P[id]))}</option>`).join('')}<option value="__new">New power source…</option></select>`}
   const used=k=>[...new Set(Object.values(SEQ.key).flatMap(x=>(x.rows||[]).map(r=>r[k]).filter(Boolean)))];
 
   function idBody(L){const k=SEQ.key[L];const rows=k.rows||[];const span=rows.length?rows.length+1:1;const mine=shotsOf(L);const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
@@ -137,7 +137,7 @@
   window.lpAllGear=()=>uniq(Object.values(SEQ.key).flatMap(gearOf).filter(Boolean));
   // a shot that leaves its Light ID gets back what it gave (one put on before that was kept gets the Light ID's gear)
   function giveBack(x){if(!x||!x.light)return;const L=x.gx||idGear(x);x.gne=uniq([...L,...(x.gne||[])]);delete x.gx}
-  window.lpTakeGE=takeGE;
+  window.lpTakeGE=takeGE;window.lpGiveBack=giveBack;
   // shots put on a Light ID ('' = none, '__new' = the next letter); used by the Shot List's bar
   window.lpAssign=(ids,L)=>{ids=ids.filter(id=>SEQ.shots[id]);if(!ids.length)return null;const nw=L==='__new';GroveShots.saved(()=>{if(nw){L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[row0()]}}for(const id of ids){const x=SEQ.shots[id];if(!L||nw)giveBack(x);x.light=L;if(L&&SEQ.noL)delete SEQ.noL[x.sc]}if(L)takeGE(L,ids);render()});return L};
   // ---- New Light ID For Each Setup: picked shots sorted by what they need. The same G&E (in any order) on the same set, I/E and time

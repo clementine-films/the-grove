@@ -1222,7 +1222,7 @@ function setBlock(sc,v){const m=toDur(v);if(m==null){render();return}S[sc].block
 function setAdj(sc,v){const A=parseAdj(v);if(!A.ok){toast('Type +0:20, -0:15 or x1.2');render();return}S[sc].adj=String(v).trim();render()}
 function setOv(sc,k,v){const m=toDur(v);if(m==null){render();return}const e=est(sc);const base=k==='total'?e.sum:e.calc[k];if(Math.round(m)===Math.round(base))delete S[sc].ov[k];else S[sc].ov[k]=m;render()}
 function clrOv(sc,k){delete S[sc].ov[k];render()}
-function setCall(d,v){const m=toClock(v);if(m!=null)DAYS[d].call=m;render()}
+function setCall(d,v){const m=GroveTime.near(v,DAYS[d].call);if(m!=null)DAYS[d].call=((m%1440)+1440)%1440;render()}
 function setHold(d,i,v){const m=toClock(v);if(m!=null)BOARD[d][i].until=m;render()}
 function setBanner(d,i,v){const m=toDur(v);if(m!=null)BOARD[d][i].ovr=m;render()}
 function dstart(ev,d,i,sc){drag={d,i,sc:sc||null};ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text','x');setTimeout(markDays,0)}

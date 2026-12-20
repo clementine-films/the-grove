@@ -27,7 +27,7 @@
   const dur=m=>{m=Math.round(m||0);const h=Math.floor(m/60),mm=m%60;return h?`${h} hr${mm?' '+mm+' min':''}`:`${mm} min`};
   const clk=m=>m==null||isNaN(m)?'—':clock(m);
   // the site's one time reader (grove-time.js)
-  function parseT(s,call){return GroveTime.read(s,call)}
+  function parseT(s,call){return GroveTime.read(s,call!=null?call:GroveTime.callOf(day))}
   const per=t=>(PERIODS.find(p=>t>=p[0]&&t<p[1])||PERIODS[0])[2];
   const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
   const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
@@ -58,7 +58,7 @@
     const strips=L?L.rows.filter(r=>r.t==='STRIP'):[];
     const sets=[];strips.forEach(r=>{const n=S[r.sc]&&S[r.sc].loc;if(n&&!sets.includes(n))sets.push(n)});
     const setName=sets[0]||'';const ops=GP().ops();const meet=GP().meetOf(p.meet);
-    const crewCall=p.crewCall!=null?p.crewCall:(meet?onset-60:onset);
+    const crewCall=p.crewCall!=null?(p.crewCall-onset>720?p.crewCall-1440:p.crewCall):(meet?onset-60:onset);
     const people=[];const seen=new Set();
     if(CM){for(const x of CM.cast){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().castPP(x.ck),kind:'cast',call:x.wcall,out:x.release,label:x.ch})}
       for(const x of CM.dps){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().dpPP(x.role),kind:'dp',call:x.wcall,out:x.release,label:x.role})}}
@@ -675,7 +675,7 @@
     if(['way','veh','pick','mode','rep','call','from'].includes(k))o.lk=true;if(k==='call'||k==='rep')p.chg=Object.assign({},p.chg||{},{['p:'+id+':'+k]:{u:(CFAccount.user()||{}).uid||'',at:Date.now(),w:'Travel'}});
     if(k==='way'&&v==='pickup'&&!o.veh&&p.veh[0])o.veh=p.veh[0].id;if(k==='way'&&v==='pickup')o.ord=Object.values(p.ppl).filter(y=>y.way==='pickup'&&y.veh===o.veh).length})}
   function setHome(id,k,v){mut(p=>{const o=p.ppl[id]=Object.assign({},p.ppl[id]||{});o.home=Object.assign({},o.home||{},{[k]:v})})}
-  function setDay(k,v){const on0=k==='crewCall'?facts(day).onset:null;mut(p=>{if(k==='crewCall'){const t=parseT(v);if(t===undefined){toast('Type a time like 5:45 AM');return}p.crewCall=t;p.ccB=on0}else if(k==='loadIn'||k==='loadOut')p[k]=v===''?null:Math.max(0,+v);else p[k]=v;
+  function setDay(k,v){const on0=k==='crewCall'?facts(day).onset:null;mut(p=>{if(k==='crewCall'){const t=GroveTime.near(v,on0);if(t===undefined){toast('Type a time like 5:45 AM');return}p.crewCall=t;p.ccB=on0}else if(k==='loadIn'||k==='loadOut')p[k]=v===''?null:Math.max(0,+v);else p[k]=v;
     if(k==='crewCall'||k==='meet')p.chg=Object.assign({},p.chg||{},{[k]:{u:(CFAccount.user()||{}).uid||'',at:Date.now(),w:'Travel'}})})}
   function setV(vid,k,v){let dl=null;if(k==='leave'){try{dl=compute(facts(day)).V[vid].deadline}catch(e){}}mut(p=>{const x=p.veh.find(y=>y.id===vid);if(!x)return;if(k==='leave'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:10 AM');return}x.leave=t;x.lb=t==null?null:{dl}}else if(k==='skip'||k==='reimb')x[k]=!!v;else if(k==='seats')x.seats=Math.max(1,+v||1);else x[k]=v;
     if(k==='driver'&&v){p.ppl[v]=Object.assign({},p.ppl[v]||{},{lk:true});p.veh.forEach(y=>{if(y!==x&&y.driver===v)y.driver=''})}})}

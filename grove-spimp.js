@@ -47,6 +47,10 @@
     return list.map(s=>{let n=U(s.num);const w=U(sc.num);const wb=g&&typeof scBase==='function'?U(scBase(g)):w.replace(/ PT \d+$/,'');let sh=n.startsWith(w)&&n.length>w.length?n.slice(w.length):n.startsWith(wb)&&n.length>wb.length?n.slice(wb.length):n;return {k:(g||w)+'|'+sh,sc:g,sh,s}})}
   const findShot=(sc,sh)=>sc?Object.values(SEQ.shots).find(x=>String(x.sc)===String(sc)&&U(x.sh)===sh)||null:null;
   const days=x=>typeof seqSched==='function'?seqSched(x.id):[];
+  // days a PERSON put the shot in the order. Since Dec 18 the Schedule fills the orders by itself (row.au), and a shot that is only
+  // where the Schedule put it isn't a decision of anyone's, so it never holds up a live change. A day already being shot always counts.
+  const begun=d=>{const h=H(),r=h&&h.get('live~'+d);return !!(r&&r.d&&Object.keys(r.d.st||{}).length)};
+  const held=x=>Object.keys(SEQ.days||{}).filter(d=>(SEQ.days[d].rows||[]).some(r=>r.t==='SHOT'&&r.id===x.id&&(!r.au||begun(d)))).map(Number).sort((a,b)=>a-b);
   const dayTxt=ds=>ds.length?(ds.length>1?'Days ':'Day ')+ds.join(', '):'';
   function newShot(L,key,suId,o){const sp=o.s||{};const id='p'+hash(key+'~'+suId+'~'+(sp.id||o.k));
     if(SEQ.shots[id])return SEQ.shots[id];
@@ -72,7 +76,7 @@
   function diff(L){const k=SEQ.key[L];const sp=k&&k.sp;if(!sp)return null;const ix=idx(sp.key);if(!ix)return null;let f=null;
     for(const sc of ix.scenes)for(const su of sc.setups)if(su.id===sp.su)f={sc,su};
     if(!f)return {L,gone:true,wait:[{t:'gone'}],live:[]};
-    const {sc,su}=f;const live=[],wait=[];const seqd=Object.values(SEQ.shots).filter(x=>x.light===L&&days(x).length);
+    const {sc,su}=f;const live=[],wait=[];const seqd=Object.values(SEQ.shots).filter(x=>x.light===L&&held(x).length);
     if(hasLt(su)&&tHash(su)!==sp.rf){const hand=sp.gf==null?handRows(k):gHash(k)!==sp.gf;
       if(hand||seqd.length)wait.push({t:'rows',su,hand,seqd});else live.push({t:'rows',su})}
     const now=shotKeys(sc,su),seen=new Set(sp.shs||[]),tk=new Set(now.map(o=>o.k));
@@ -84,15 +88,15 @@
       if(!x||U(x.sh)===o.sh)continue;const taken=Object.values(SEQ.shots).some(z=>z!==x&&String(z.sc)===String(o.sc)&&U(z.sh)===o.sh);
       live.push({t:'ren',k:o.k,old,x,sh:taken?null:o.sh,sid});ren.add(old);renK.add(o.k)}
     for(const kk of seen){if(tk.has(kk)||ren.has(kk))continue;const [s1,s2]=kk.split('|');const x=findShot(s1,s2);
-      if(!x||x.light!==L)live.push({t:'seen',k:kk,drop:true});else if(days(x).length)wait.push({t:'off',k:kk,x});else live.push({t:'off',k:kk,x})}
+      if(!x||x.light!==L)live.push({t:'seen',k:kk,drop:true});else if(held(x).length)wait.push({t:'off',k:kk,x});else live.push({t:'off',k:kk,x})}
     for(const o of now){if(seen.has(o.k)||renK.has(o.k))continue;if(!o.sc){live.push({t:'seen',k:o.k});continue}const x=findShot(o.sc,o.sh);
-      if(!x)live.push({t:'new',k:o.k,o});else if(x.light===L)live.push({t:'seen',k:o.k});else if(days(x).length)wait.push({t:'on',k:o.k,x,from:x.light});else live.push({t:'on',k:o.k,x})}
+      if(!x)live.push({t:'new',k:o.k,o});else if(x.light===L)live.push({t:'seen',k:o.k});else if(held(x).length)wait.push({t:'on',k:o.k,x,from:x.light});else live.push({t:'on',k:o.k,x})}
     return {L,sc,su,live,wait}}
   function apply(L,ops,su){const k=SEQ.key[L];const sp=k.sp;const shs=new Set(sp.shs||[]);
     for(const op of ops){
       if(op.t==='rows')setRows(k,su);
       else if(op.t==='seen'){op.drop?shs.delete(op.k):shs.add(op.k)}
-      else if(op.t==='off'){if(op.x.light===L)op.x.light='';shs.delete(op.k)}
+      else if(op.t==='off'){if(op.x.light===L){if(window.lpGiveBack)lpGiveBack(op.x);op.x.light=''}shs.delete(op.k)}
       else if(op.t==='on'){op.x.light=L;shs.add(op.k)}
       else if(op.t==='ren'){if(op.sh)op.x.sh=op.sh;if(op.sid)op.x.spx=op.sid;op.x.light=L;shs.delete(op.old);shs.add(op.k)}
       else if(op.t==='new'){newShot(L,sp.key,sp.su,op.o).light=L;shs.add(op.k)}}
@@ -130,20 +134,20 @@
     if(d.gone)rows=[['LIGHTING PLAN',[`Removed in Shot Plot. Accept takes Light ID ${esc(d.L)} out and its shots off it; Deny keeps it here, no longer linked.`]]];
     else{const lp=[],sq=[];
       for(const o of d.wait){
-        if(o.t==='rows')lp.push(`<div><b>Fixtures</b> ${esc(fixSum(SEQ.key[d.L].rows))} <b class="hot">→</b> ${esc(fixSum(rowsOf(o.su)))}${o.su.tn!==!!SEQ.key[d.L].turn?(o.su.tn?' · turnaround':' · not a turnaround'):''}</div><div>${o.hand?'Rows edited here since they came from Shot Plot.':'Its shots are in a shooting order: '+esc([...new Set(o.seqd.map(x=>dayTxt(days(x))))].join(', '))+'.'}</div>`);
-        else if(o.t==='on')sq.push(`<div><b>${nm(o.x)}</b> moves onto Light ID ${esc(d.L)}${o.from?` from ${esc(o.from)}`:''} · ${esc(dayTxt(days(o.x)))}</div>`);
-        else if(o.t==='off')sq.push(`<div><b>${nm(o.x)}</b> comes off Light ID ${esc(d.L)} · ${esc(dayTxt(days(o.x)))}</div>`)}
+        if(o.t==='rows')lp.push(`<div><b>Fixtures</b> ${esc(fixSum(SEQ.key[d.L].rows))} <b class="hot">→</b> ${esc(fixSum(rowsOf(o.su)))}${o.su.tn!==!!SEQ.key[d.L].turn?(o.su.tn?' · turnaround':' · not a turnaround'):''}</div><div>${o.hand?'Rows edited here since they came from Shot Plot.':'Its shots are in a shooting order: '+esc([...new Set(o.seqd.map(x=>dayTxt(held(x))))].join(', '))+'.'}</div>`);
+        else if(o.t==='on')sq.push(`<div><b>${nm(o.x)}</b> moves onto Light ID ${esc(d.L)}${o.from?` from ${esc(o.from)}`:''} · ${esc(dayTxt(held(o.x)))}</div>`);
+        else if(o.t==='off')sq.push(`<div><b>${nm(o.x)}</b> comes off Light ID ${esc(d.L)} · ${esc(dayTxt(held(o.x)))}</div>`)}
       rows=[['LIGHTING PLAN',lp],['SEQUENCER',sq]]}
     const L=esc(d.L);
     return GroveChange.card({cls:'spi-gc',src:d.gone?'SHOT PLOT · SETUP REMOVED':'SHOT PLOT · SETUP CHANGED',who:[by,ix&&ix.up?GroveChange.when(ix.up):''].filter(Boolean).join(', '),title,rows,
       btns:ed?[{l:'Accept',p:1,on:`spiDo('${L}','a')`},{l:'Deny',on:`spiDo('${L}','d')`},d.ign?null:{l:'Ignore',on:`spiDo('${L}','i')`},d.gone?null:{l:'Review Shot Plot',on:`spiReview('${L}')`}]:(d.gone?[]:[{l:'Review Shot Plot',on:`spiReview('${L}')`}])})}
-  function cards(day){let P=pending();if(day!=null)P=P.filter(d=>d.gone?Object.values(SEQ.shots).some(x=>x.light===d.L&&days(x).includes(day)):d.wait.some(o=>(o.x&&days(o.x).includes(day))||(o.seqd&&o.seqd.some(x=>days(x).includes(day)))));
+  function cards(day){let P=pending();if(day!=null)P=P.filter(d=>d.gone?Object.values(SEQ.shots).some(x=>x.light===d.L&&held(x).includes(day)):d.wait.some(o=>(o.x&&held(o.x).includes(day))||(o.seqd&&o.seqd.some(x=>held(x).includes(day)))));
     if(!P.length||!window.GroveChange)return '';const now=P.filter(d=>!d.ign),wt=P.filter(d=>d.ign);
     return now.map(card).join('')+(wt.length?`<details class="spk-wait spi-wait"${WO?' open':''} ontoggle="GroveSPI.wo(this.open)"><summary>Waiting · ${wt.length}</summary>${GroveChange.list('IGNORED FOR NOW',wt.map(card))}</details>`:'')}
   let WO=false;
   function decide(L,how){if(!canEdit())return;const d=pending().find(x=>x.L===L);if(!d)return;const k=SEQ.key[L];const h=H();const nmS=k.sp.name;
     if(d.gone){const key=k.sp.key,su=k.sp.su;const st=spl()[key];if(st&&how!=='i'){st.out=(st.out||[]).filter(x=>x!==su).concat(su)}
-      if(how==='a'){for(const x of Object.values(SEQ.shots))if(x.light===L)x.light='';if(window.lpSel===L)window.lpSel=null;delete SEQ.key[L];if(h)h.note('seq',`Light ID ${L} taken out (setup removed in Shot Plot)`)}
+      if(how==='a'){for(const x of Object.values(SEQ.shots))if(x.light===L){if(window.lpGiveBack)lpGiveBack(x);x.light=''}if(window.lpSel===L)window.lpSel=null;delete SEQ.key[L];if(h)h.note('seq',`Light ID ${L} taken out (setup removed in Shot Plot)`)}
       else if(how==='d'){delete k.sp;if(h)h.note('seq',`Light ID ${L} kept, no longer linked to Shot Plot`)}
       else if(how==='i')k.sp.ign=true}
     else if(how==='a'){apply(L,d.wait,d.su);delete k.sp.ign;if(h)h.note('seq',`Shot Plot change taken on Light ID ${L} (${nmS})`)}

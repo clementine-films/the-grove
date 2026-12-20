@@ -19,7 +19,7 @@
   const a=v=>e(JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
   const clk=m=>m==null||isNaN(m)?'—':clock(m);
-  const parseT=v=>GT()?GT().parseT(v):toClock(v);
+  const parseT=v=>GroveTime.read(v,GroveTime.callOf(day));
   const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['call'])};
   const uid=()=>(window.CFAccount&&CFAccount.user()||{}).uid||'';
@@ -90,7 +90,7 @@
       r.lab=typeof ptLab==='function'?ptLab(r.sc,r.pt):r.sc+(r.pt?' pt '+r.pt:'');r.dps=splitList((s.d||{})['Day Players'])}
     const prep=rows.find(r=>r.kind==='PREP');const onset=prep?prep.start:(rows[0]?rows[0].start:420);
     const meetOp=GP().meetOf(p.meet);
-    const crewCall=p.crewCall!=null?p.crewCall:(meetOp?onset-60:onset);
+    const crewCall=p.crewCall!=null?(p.crewCall-onset>720?p.crewCall-1440:p.crewCall):(meetOp?onset-60:onset);
     const meal=rows.find(r=>r.kind==='MEAL');const first=scenes[0]||null;
     const wrapStart=wr?wr.start:(rows.length?rows[rows.length-1].end:onset);const loadOut=wr?wr.dur:0;const release=wrapStart+loadOut;
     const castRep=p.castRep==='meet'&&meetOp?'meet':'set';
@@ -215,7 +215,7 @@
       if(!v||v===base)delete o[k];else o[k]=v;if(!Object.keys(o).length)delete c.locO[n]})},
     locGo(n){GroveShell.tool('loc','Shooting Locations');setTimeout(()=>{if(window.GrovePeople)GrovePeople.pickLoc(n)},0)},
     rowTime(key,v){const M=model(day);const r=M&&M.rows.find(x=>x.key===key);time(v,t=>setC(day,c=>{if(t==null)delete c.t[key];else c.t[key]={t,src:r&&!r.extra?r.s:null}}))},
-    crewCall(v){time(v,t=>setT(day,p=>{p.crewCall=t;mark(p,'crewCall','Days')}))},
+    crewCall(v){time(v,()=>{const on=model(day).onset,t=GroveTime.near(v,on);setT(day,p=>{p.crewCall=t;mark(p,'crewCall','Days')})})},
     meet(v){setT(day,p=>{p.meet=v;mark(p,'meet','Days')})},
     castRep(v){setT(day,p=>{p.castRep=v})},
     place(ty,v){const c=cs(day);if(c.places[ty]!==undefined)setC(day,c=>{c.places[ty]=v});else{const g=cfg();g.places[ty]=v;putCfg(g);render()}},
@@ -250,7 +250,7 @@
       for(const id of g.ppl){const s=c.sent[id];if(!s)continue;const rc=R.find(r=>r.id===id);if(!rc){delete c.sent[id];continue}const now=sheetLines(M,rc);
         const ks=g.kind==='day'?[g.x.k]:g.kind==='gone'?[]:g.xs.map(x=>x.k);ks.forEach(k=>{if(k in now)s.snap[k]=now[k];else delete s.snap[k]})}})},
     undoChg(gk){const M=model(day);const g=groups(M).find(x=>x.key===gk);if(!g)return;
-      if(g.kind==='day'&&g.x.k==='Crew call'){const old=parseT(g.x.was);setT(day,p=>{p.crewCall=old;mark(p,'crewCall','Days')})}
+      if(g.kind==='day'&&g.x.k==='Crew call'){const old=GroveTime.near(g.x.was,model(day).onset);setT(day,p=>{p.crewCall=old;mark(p,'crewCall','Days')})}
       else if(g.kind==='day'&&g.x.k==='Crew meet'){const op=M.ops.find(o=>(o.name||o.address||'Crew Meet')===g.x.was);setT(day,p=>{p.meet=op?op.id:'';mark(p,'meet','Days')})}
       else if(g.kind==='person'){setT(day,p=>{for(const x of g.xs){const f=fieldOf(x.k);const o=p.ppl[g.id]=Object.assign({},p.ppl[g.id]||{});if(f==='Call')o.call=parseT(x.was);if(f==='Report to')o.rep=x.was==='Crew Meet'?'meet':'set'}})}},
     seqTake(key){setC(day,c=>{delete c.t[key]})},

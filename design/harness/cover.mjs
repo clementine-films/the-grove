@@ -86,7 +86,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>{SEQ.pr=Object.assign(SEQ.pr||{},{sel:['days','lp'],lpOrd:'story'});render()});await w(2500);
   const crew=await ev(()=>{const x=document.querySelector('#sqPages .sqinfo');return x?x.textContent:null});
   console.log('crew line:',crew);await w(1500);
-  ok('crew line: Director, Producers, DP, 1st AD, Gaffer in order',/Director: Max Reyes.*Producers: Arsh, Nell Park.*DP: Priya Kaur.*1st AD: Leo Marsh.*Gaffer: Jo Kim/.test(crew||''));
+  ok('crew line: Director, Producers, DP, 1st AD, Gaffer in order',/Director: Max Reyes.*Producers: Arsh Dhillon, Nell Park.*DP: Priya Kaur.*1st AD: Leo Marsh.*Gaffer: Jo Kim/.test(crew||''));
   await shot('c06-print');
   ok('header: Cast · Dept. · Notes on its own line',await ev(()=>{const s=document.querySelector('.sqpt.port th .sub');return !!s&&getComputedStyle(s).display==='block'&&s.textContent==='Cast · Dept. · Notes'}));
   for(const o of ['shoot','story','shoot']){await page.locator('.prctl .sec:has(h3:text-is("Lighting Plan")) select').first().selectOption(o);await w(1500);

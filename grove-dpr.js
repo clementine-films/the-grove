@@ -18,7 +18,7 @@
   const a=v=>e(JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
   const clk=m=>m==null||m===''||isNaN(m)?'':clock(m);
-  const parseT=v=>{const T=window.GroveTravel;if(T&&T.parseT)return T.parseT(v);const x=toClock(v);return x==null?(String(v).trim()?undefined:null):x};
+  const parseT=v=>GroveTime.read(v,GroveTime.callOf(day));
   const dur=m=>{if(m==null||isNaN(m))return '';m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h?`${h} hr${n?' '+n+' min':''}`:`${n} min`};
   const money=n=>(+n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
   const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
