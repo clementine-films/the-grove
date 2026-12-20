@@ -274,7 +274,7 @@
   document.addEventListener('input',()=>{first=null},true);
   // ⌘ or ⇧ held to pick: the open list gets out of the way of the rows under it
   window.addEventListener('keydown',ev=>{if(/^(Meta|Control|Shift)$/.test(ev.key)&&op&&box&&!dirty(op.i)&&op.by!=='key')close()},true);
-  window.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!SEL.length)return;const a=document.activeElement;if(isF(a)&&(op||dirty(a))||document.querySelector('#gkHelp,#gkAsk,.modal,#mdl,.stp.on'))return;const c=a&&a.closest&&a.closest('#slbar');if(c&&(a.value||a.getAttribute('aria-expanded')==='true'))return;ev.preventDefault();ev.stopImmediatePropagation();const id=SEL[0];unpick();if(c)at(id,'sh')},true);
+  window.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!SEL.length)return;const a=document.activeElement;if(isF(a)&&(op||dirty(a))||document.querySelector('#gkHelp,#gkAsk,.modal,#mdl,.gs2p.on'))return;const c=a&&a.closest&&a.closest('#slbar');if(c&&(a.value||a.getAttribute('aria-expanded')==='true'))return;ev.preventDefault();ev.stopImmediatePropagation();const id=SEL[0];unpick();if(c)at(id,'sh')},true);
 
   // closing or hiding the page with something half typed keeps it
   const bye=()=>{const a=active();if(a&&dirty(a)){try{commit(a)}catch(x){}}};addEventListener('pagehide',bye,true);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')bye()},true);

@@ -2,7 +2,7 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**NEXT SESSION, START HERE (Dec 20, afternoon): Send To Shot Plot, the Shot Plot import fix and 1.8 part 1 are BUILT AND LIVE (board-v1797810000, shotplot-v17), see
+**NEXT SESSION, START HERE (Dec 20, afternoon): Send To Shot Plot, the Shot Plot import fix and 1.8 part 1 are BUILT AND LIVE (board-v1797811000, shotplot-v17), see
 "## Dec 20 (10:19–)" below. Continue with **1.8 part 2**: the "STILL TO BUILD" list there, in order, plus whatever she answered of the 18 questions at the end of that section (asked Dec 20; don't build those without her answer).
 Then 1.9 date module (P16), 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then discuss removing people from the budget. **4.2: send her the list of helper text that might be needed BEFORE taking any out (not sent yet).**
 Spec: the Master Findings doc's P-rows (Claude Docs slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9); each P-row's "Sources" are findings on the audit pages linked from its Source Index tab.
@@ -32,6 +32,7 @@ Held, not agreed: the Schedule side menu folding away on a phone. Another chat o
 10. Sourced gear's days (Budget 121): from the shoot days it's needed. 11. Members (People 14): invite picks from People. 12. Background (People 27): the crowd lives in Casting; Clearances reads it. 13. Casting's project facts (People 30): title, producer, director, dates and place always read live; union from the Budget's agreement. 14. Location owner (People 114): name, phone and email as separate fields.
 15. Drive minutes, Crew Meet, set address on the map (Travel 8, 10, 12, 201; People 56): Travel's Plan and the location record; the map shows them. 16. Copies of the footage (Travel 150, 172): Post Schedule. 17. Pickup hospital (Travel 152): the location's. 18. Press clip "Cleared to use" (Travel 172): Delivery.
 **Regression on the final code (cloud harness, sample unless said):** 1440, 1280 and 390: save2 17, team 11 (8 phone), costs 22, links 43, links2 11, show18 47 (32 phone), each18 35 (33), ge2lid18 29, still18, home1 21; laptop: pick18 12, echo18 11, press18, spi 61, sdren-e2e 11, parts-e2e 104; blank: linksblank 5, show18 47, each18 35, ge2lid18 29, costs 3, home1 21; jbsteps 81, grid 51, cover 37, ins 12, deliv 90, fest 123, openundo 23, clr 5, live 176.
+**A slip to learn from:** for about an hour the live site had the Travel (and Day Tracker) + / − buttons hidden, because the new window's class `.stp` was already theirs. Before adding a global class, grep for it; jbsteps caught it.
 **Seen, not fixed:** dpr.mjs passes 60 and then stops at its blank production (the saved layout hides a cell the test types in); the same before this session. Phone headers take half the screen (4.1 / 4.6). Run the long e2e tests alone; `up.sh` now waits for sign-in to be ready.
 
 ## Dec 19 (22:43–)" below. Continue the fix-1 list in order: next is **1.8 homes (P15)**: start from her answers under "1.8 homes" in
