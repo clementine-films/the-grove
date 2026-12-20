@@ -207,7 +207,7 @@
     const head=sub=>`<div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:14px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(T)}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">${sub}</div></div><div style="text-align:right;font:12px Lato,sans-serif">${e(K().long(K().today()))}</div></div>`;
     const tb=(heads,rows,w)=>`<table><thead><tr>${heads.map((x,i)=>`<th${w&&w[i]?` style="width:${w[i]}px"`:''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
     let b='';
-    if(kind==='pitch'){let log='';try{const h=K().H();const r=h&&h.get('dlv');log=String((((r&&r.d&&r.d.pk)||{}).t||{}).log||'').trim()}catch(x){}
+    if(kind==='pitch'){const log=GroveDetails.get('logline');
       const prod=[];try{for(const x of GrovePeople.crewRoles())if(/producer/i.test(x.r.title||'')){const n=GrovePeople.nameOf(x.p);if(n&&!prod.includes(n))prod.push(n)}}catch(x){}
       const facts=[['Logline',log],['Tone',pp.tone],['Audience',pp.aud],['Shoot',fs?`${K().long(fs.a)}${fs.b!==fs.a?' – '+K().long(fs.b):''}`:''],['Release',pp.rel],['Contact',prod.join(', ')]].filter(x=>String(x[1]||'').trim());
       b+=`<div style="display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font:13px Lato,sans-serif;margin-bottom:16px">${facts.map(([k,v])=>`<b style="font:900 11px Lato,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding-top:2px">${k}</b><div>${e(v)}</div>`).join('')}</div>`;

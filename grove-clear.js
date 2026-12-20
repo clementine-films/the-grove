@@ -127,7 +127,7 @@
   const cfg=()=>{const h=H();const r=h&&h.get('clear');return Object.assign({ign:{},cp:{},post:{}},r&&r.d?JSON.parse(JSON.stringify(r.d)):{})};
   const putCfg=c=>{const h=H();if(h&&canEdit())h.put('clear',{t:'clear',ar:'clear',w:['clear'],d:c})};
   const all=t=>{const h=H();if(!h)return [];const out=[];for(const [id,r] of h.records)if(r&&!r.x&&r.t===t&&r.d)out.push(Object.assign({},r.d,{id}));return out.sort((a,b)=>(a.at||0)-(b.at||0))};
-  const get=id=>{const h=H();if(/^cl[pi]~sd/.test(String(id))){const v=(String(id)[2]==='p'?(typeof permits==='function'?permits():[]):(typeof certs==='function'?certs():[])).find(p=>p.id===id);if(v)return Object.assign({},v)}const r=h&&h.get(id);if(r&&r.d&&!r.x)return Object.assign({},r.d,{id});if(String(id).startsWith('clp~sd')&&typeof permits==='function')return permits().find(p=>p.id===id)||null;if(String(id).startsWith('cli~sd')&&typeof certs==='function')return certs().find(p=>p.id===id)||null;return null};
+  const get=id=>{const h=H();if(/^cl[pi]~(sd|bk)/.test(String(id))){const v=(String(id)[2]==='p'?(typeof permits==='function'?permits():[]):(typeof certs==='function'?certs():[])).find(p=>p.id===id);if(v)return Object.assign({},v)}const r=h&&h.get(id);if(r&&r.d&&!r.x)return Object.assign({},r.d,{id});if(String(id).startsWith('clp~sd')&&typeof permits==='function')return permits().find(p=>p.id===id)||null;if(String(id).startsWith('cli~sd')&&typeof certs==='function')return certs().find(p=>p.id===id)||null;return null};
   function put(t,o){const h=H();if(!h||!canEdit())return;const d=Object.assign({},o);delete d.id;h.put(o.id,{t,ar:'clear',w:['clear'],d})}
   const runs=a=>{const out=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i+1?`${a[i]}–${a[j]}`:j>i?`${a[i]}, ${a[j]}`:`${a[i]}`);i=j}return out.join(', ')};
   const daysTxt=d=>d.length?`Day${d.length>1?'s':''} ${runs(d)}`:'';
@@ -604,7 +604,7 @@
       const rec=R.find(r=>r.sdOf===p.id);if(SDST[p.status]===0&&!(rec&&(rec.ged||0)>(p.ed||0)))continue;
       const base={id:'clp~sd'+p.id,sd:p.id,n:p.name,by:p.by||'',kind:home(p.type)==='a'?'Approval':'Permit',locs:[g.loc],st:SDST[p.status]||1,from:p.from||'',to:p.to||'',contact:p.contact||'',note:p.note||'',at:0};
       out.push(rec&&(rec.ged||0)>(p.ed||0)?Object.assign(base,rec,{id:base.id,sd:p.id}):base)}
-    return out}
+    return bookCerts(out)}
   function sdNeeds(h0){h0=h0||'pa';const o=sdo();if(!o||!Array.isArray(o.permits))return [];const no=new Set(noK());const have=all('clp').concat(all('cli')).filter(r=>r.sdNeed).map(r=>r.sdNeed);
     const out=[];for(const g of o.permits)for(const n of g.need||[]){const k=g.key+'|'+n.type;if(!home(n.type)||!h0.includes(home(n.type))||no.has(k)||have.includes(k))continue;out.push({k,loc:g.loc,key:g.key,type:n.type,n:n.name})}return out}
   const pIn=p=>[(p.locs||[]).join(' · '),p.days?'Days '+p.days:''].filter(Boolean).join(' · ');
@@ -651,13 +651,23 @@
   const insCfg=()=>{const c=cfg();return Object.assign({school:isNYU(),pol:{}},c.ins||{})};
   // Script Desk's COI / additional insured items as certificate requests (holder = its location); a change here keeps cli~sd<id>
   const ISD={'Not started':1,'Applied':2,'Approved':4,'Denied':1},SDI=['','Not started','Applied','Applied','Approved'];
-  function certs(){const R=all('cli');const out=R.filter(r=>!r.sdOf);const o=sdo();if(!o||!Array.isArray(o.permits))return out;
+  // Certificates have one home, here (Dec 15, "1.8 homes"). The Production Book asks for one per location or vendor that needs it
+  // (cli~bk<form>~<name> until it is touched); its Marsh and CSI rows show and set this status.
+  const same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+  let cerC=[],cerT=0;const isCSI=r=>/\bcsi\b/i.test(r.what||'');
+  const certOf=(R,n,csi)=>R.find(r=>(same(r.ven,n)||same(r.ai,n))&&isCSI(r)===!!csi)||null;
+  function bookCerts(out){let L=[];try{L=isNYU()&&window.GrovePB&&GrovePB.coiNeeds?GrovePB.coiNeeds():[]}catch(e){}
+    for(const q of L)if(!certOf(out,q.n,q.csi)){const id='cli~bk'+(q.csi?'c':'m')+'~'+q.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);const was=H()&&H().get(id);if(was&&was.x)continue;out.push({id,ven:q.n,what:q.csi?'CSI COI':'Marsh COI',ai:q.loc?q.n:'',due:q.due||'',st:q.sent?2:1,at:0,bk:1})}
+    return out}
+  function certs(){const R=all('cli');const out=R.filter(r=>!r.sdOf);const o=sdo();if(!o||!Array.isArray(o.permits))return bookCerts(out);
     for(const g of o.permits)for(const p of g.L||[]){if(home(p.type)!=='i')continue;const need=out.find(r=>r.sdNeed===g.key+'|'+p.type);
       if(need){need.sdId=p.id;if((p.ed||0)>(need.ged||0))need.st=ISD[p.status]||need.st;continue}
       const rec=R.find(r=>r.sdOf===p.id);if(p.status==='Not needed'&&!(rec&&(rec.ged||0)>(p.ed||0)))continue;
       const base={id:'cli~sd'+p.id,sd:p.id,ven:p.by||g.loc,what:p.type==='ai'?'Additional insured':'COI',ai:p.type==='ai'?g.loc:'',due:p.to||'',st:ISD[p.status]||1,at:0};
       out.push(rec&&(rec.ged||0)>(p.ed||0)?Object.assign(base,rec,{id:base.id,sd:p.id}):base)}
     return out}
+  // the Budget's vendor list, plus whoever a rental comes from
+  function venList(){let V=[];try{V=GroveBBX.vendorList()}catch(e){}const s=new Map(V.map(v=>[v.toLowerCase(),v]));for(const n of all('nd'))if(n.src==='rent'&&n.from){const v=String(n.from).trim();if(v&&!s.has(v.toLowerCase()))s.set(v.toLowerCase(),v)}return [...s.values()].sort((a,b)=>a.localeCompare(b))}
   const coiOpen=()=>certs().filter(x=>(+x.st||1)<4);
   function insHTML(){const I=insCfg(),ed=canEdit(),dis=ed?'':'disabled';const R=certs();const sch=!!I.school;
     let h=`<div class="cl-top"><h1>Insurance</h1><div class="sp">${isNYU()||I.school?`<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${sch?'checked':''} ${dis} onchange="GroveClear.ins('school','',this.checked)"> School production${isNYU()?' · NYU':''}</label>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:''}</div></div>`;
@@ -666,11 +676,11 @@
         ${P.on?`${sch?`<label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" class="cl-ck" ${sc?'checked':''} ${dis} onchange="GroveClear.ins('${k}','sc',this.checked)"> School covers it</label>`:''}
           ${sc?`<div>Vendors who need a certificate get the school’s.</div>`:`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">${F('Carrier','carrier')}${F('Policy number','no')}${F('From','from',{type:'date'})}${F('To','to',{type:'date'})}${F('Limit','lim')}</div>`}`:''}</div>`};
     h+=grp('i:pol','Our policies',String(POLS.filter(([k])=>((I.pol||{})[k]||{}).on).length)+' carried',`<div style="display:flex;gap:12px;flex-wrap:wrap;padding:4px 16px 16px">${POLS.map(card).join('')}</div>`,'',true);
-    const vens=[...new Set(all('nd').map(n=>n.src==='rent'&&n.from?String(n.from).trim():'').filter(Boolean))];
+    const vens=venList();
     const seg=x=>`<div class="steps" style="margin:0">${IST.map((w,i)=>`<button type="button" class="${(+x.st||1)===i+1?(i===3?'r3':i===0?'r1':'r2'):''}" ${dis} onclick="GroveClear.coiSet('${x.id}','st',${i+1})">${w}</button>`).join('')}</div>`;
     const inp=(x,f,ph,o)=>`<input class="cl-fld" style="width:100%" aria-label="${ph}" ${o&&o.type?`type="${o.type}"`:''} ${o&&o.list?`list="${o.list}"`:''} value="${e(x[f]||'')}" placeholder="${ph}" ${dis} onchange="GroveClear.coiSet('${x.id}','${f}',this.value)">`;
     const late=x=>(+x.st||1)<4&&x.due&&x.due<today();
-    h+=grp('i:coi','Certificate requests',`${coiOpen().length} open`,R.length?`<datalist id="clVen">${vens.map(v=>`<option value="${e(v)}">`).join('')}</datalist>`+tbl([170,170,190,130,0,40],['Vendor','For','Additional insured','Due','Status',''],R.map(x=>`<tr><td>${inp(x,'ven','Vendor',{list:'clVen'})}</td><td>${inp(x,'what','e.g. Camera package')}</td><td>${inp(x,'ai','Name on the certificate')}</td><td class="${late(x)?'cl-late':''}">${inp(x,'due','Due',{type:'date'})}</td><td>${seg(x)}</td><td class="act">${ed&&!x.sd&&!x.sdOf?`<button class="cl-a" aria-label="Remove" onclick="GroveClear.coiDel('${x.id}',this)">✕</button>`:''}</td></tr>`).join(''))
+    h+=grp('i:coi','Certificate requests',`${coiOpen().length} open`,R.length?`<datalist id="clVen">${vens.map(v=>`<option value="${e(v)}">`).join('')}</datalist>`+tbl([170,170,190,130,0,40],['Vendor','For','Additional insured','Due','Status',''],R.map(x=>`<tr><td>${inp(x,'ven','Vendor',{list:'clVen'})}</td><td>${inp(x,'what','e.g. Camera package')}</td><td>${inp(x,'ai','Name on the certificate')}</td><td class="${late(x)?'cl-late':''}">${inp(x,'due','Due',{type:'date'})}</td><td>${seg(x)}</td><td class="act">${ed&&!x.sd&&!x.sdOf&&!x.bk?`<button class="cl-a" aria-label="Remove" onclick="GroveClear.coiDel('${x.id}',this)">✕</button>`:''}</td></tr>`).join(''))
       :`<div style="padding:4px 16px 16px">${ed?`A rental house or vendor that asks for a certificate of insurance goes here. <button class="cl-a" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:'No certificate requests.'}</div>`,'',true);
     const NS=sdNeeds('i');if(NS.length)h+=grp('i:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false);
     return h}
@@ -703,7 +713,9 @@
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p==='Production Book'?isNYU():p==='Safety / Hazards'?!isNYU():p==='Placements'?all('clc').some(c=>c.pl):p!=='SAG-AFTRA'},
     ins(k,f,v){if(!canEdit())return;const c=cfg();const I=Object.assign({school:isNYU(),pol:{}},c.ins||{});if(k==='school')I.school=!!v;else{I.pol=Object.assign({},I.pol);I.pol[k]=Object.assign({},I.pol[k]||{});I.pol[k][f]=f==='on'||f==='sc'?!!v:String(v||'').trim()}c.ins=I;putCfg(c);render()},
     coiAdd(ven){if(!canEdit())return;const id='cli~'+nid();put('cli',{id,ven:ven||'',what:'',ai:'',due:'',st:1,at:Date.now()});open.set('i:coi',true);render();setTimeout(()=>{const L=[...document.querySelectorAll('input[aria-label=Vendor]')].filter(i=>!i.value);if(L[0])L[0].focus()},40)},
-    coiSet(id,k,v){const x=get(id);if(!x||!canEdit())return;x[k]=k==='st'?+v:String(v||'').trim();if(x.sd){x.sdOf=x.sd;delete x.sd}x.ged=Date.now();put('cli',Object.assign({},x,{id}));render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
+    // for the Production Book: this location's or vendor's certificate, and its status set from there
+    coiFor(n,csi){if(!cerT||Date.now()-cerT>250){cerC=certs();cerT=Date.now()}const c=certOf(cerC,n,csi);return c?{id:c.id,bk:!!c.bk,st:+c.st||1,w:IST[(+c.st||1)-1]}:null},coiHas:n=>all('cli').some(r=>same(r.ven,n)||same(r.ai,n)),
+    coiSet(id,k,v){const x=get(id);if(!x||!canEdit())return;delete x.bk;cerT=0;x[k]=k==='st'?+v:String(v||'').trim();if(x.sd){x.sdOf=x.sd;delete x.sd}x.ged=Date.now();put('cli',Object.assign({},x,{id}));render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
     coiDel(id,btn){if(!canEdit())return;if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}H().remove(id);render()},
     // a rental from this vendor whose certificate isn't sent yet (Production & Set Needs shows a small amber COI)
     coiPending(ven){const v=String(ven||'').trim().toLowerCase();if(!v)return false;return coiOpen().some(x=>String(x.ven||'').trim().toLowerCase()===v)},

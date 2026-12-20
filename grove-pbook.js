@@ -93,7 +93,7 @@
     for(const x of B.rf||[])if(x.row)try{if(SP().rfDates(x).length)R('F2','rf|'+x.id,`${x.w}${x.r?' · '+x.r:''}`,{grp:'Reviews & Filings',old:['rf|'+x.id]})}catch(z){}
     // 3 · Locations, one group per locked location
     locked().forEach((n,i)=>{const L=LOCS[n]||{};const scs=locScs(n);const pm=permOf(n,B);const g=`Location ${i+1} · ${n}`;const base={grp:g,gsc:scs,loc:n,gperm:pm};
-      const coi=!!(B.coi||{})[n]&&pm!==PERM[3]&&pm!==PERM[4];
+      const coi=((B.coi||{})[n]!=null?!!B.coi[n]:hasCert(n))&&pm!==PERM[3]&&pm!==PERM[4];
       R('F3','ph|'+n,'Location Photos · Scout and Wrap',Object.assign({ph:scoutPh(n)},base));
       if(pm===PERM[0]){R('F3','la|'+n,'NYU Location Agreement',Object.assign({k:'fill',form:'la:'+n,sign:1,old:['F3|Signed NYU Location Agreement · '+n]},base));
         R('F3','cr|'+n,'Location Condition Report',Object.assign({k:'fill',form:'cr:'+n,old:['F3|Condition Report · '+n]},base))}
@@ -135,7 +135,13 @@
     if(upOf(it))return it.sign?1:1;if(it.ph&&it.ph.length)return 1;if(it.full)return 1;
     if(it.form&&NF())try{const d=NF().state(it.form);if(d.signed&&it.sign)return 2;if(d.filled)return 1}catch(x){}
     return 0}
-  function stOf(it,B){B=B||PB();let x=(B.it||{})[it.id];
+  // Marsh and CSI requests: Insurance holds the status (asked for, received, sent to the vendor)
+  const cerKey=it=>/^F[34]\|(mloc|mven|csi)\|(.+)$/.exec(it.id||'');
+  const cerOf=it=>{const m=cerKey(it);if(!m||!window.GroveClear||!GroveClear.coiFor)return null;try{return GroveClear.coiFor(m[2],m[1]==='csi')}catch(e){return null}};
+  const hasCert=n=>{try{return GroveClear.coiHas(n)}catch(e){return false}};
+  // what Insurance lists for the Book: one certificate for each Marsh and CSI request
+  const coiNeeds=()=>{const B=PB();return items().map(it=>{const m=cerKey(it);if(!m)return null;const x=(B.it||{})[it.id];return {n:m[2],csi:m[1]==='csi',loc:m[1]==='mloc',due:it.due||'',sent:!!x&&+x.s===3}}).filter(Boolean)};
+  function stOf(it,B){B=B||PB();let x=(B.it||{})[it.id];const ce=cerOf(it);if(ce&&!ce.bk){if(ce.st>1)return {s:3,d:(x&&x.d)||''};if(x&&+x.s===3)x={s:1}}
     if(!x)for(const k of it.old||[]){const r=(B.rows||{})[k];if(r&&r.s!=null&&r.s!=='fix'){x=+r.s>=2?{s:3,d:(r.d||{}).pa||''}:+r.s===1?{s:1}:null;break}}
     let s=x&&x.s!=null?+x.s:auto(it);const S0=stepsOf(it);if(!S0.includes(s))s=S0.filter(v=>v<=s).pop()||0;return {s,d:(x&&x.d)||''}}
   const lateOf=(it,st)=>!!(it.due&&it.due<today()&&st.s<3);
@@ -162,6 +168,7 @@
 .pbk-f>summary::-webkit-details-marker{display:none}.pbk-f>summary .car{display:inline-block;transition:transform .12s}.pbk-f[open]>summary .car{transform:rotate(90deg)}
 .pbk-f>summary b{font:600 21px 'EB Garamond',serif;color:#111}.pbk-f>summary .cnt{font:700 12.5px Lato,sans-serif}.pbk-f>summary .r{margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pbk-f.done{border-color:#12501a}.pbk-f.done>summary{background:#d3ecd2;color:#12501a}.pbk-f.done>summary b{color:#12501a}.pbk-f.done>summary label{color:#12501a}
+.pbk-adv{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:12px;margin:0 0 14px}.pbk-adv label{display:flex;flex-direction:column;gap:3px;font:700 12px Lato,sans-serif;color:#111}.pbk-adv input{font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;color:#111;padding:6px 8px;width:100%;box-sizing:border-box}@media(max-width:820px){.pbk-adv{grid-template-columns:1fr}}
 .pbk-ck{font:900 16px Lato,sans-serif}
 .pbk-f label.adv{display:flex;gap:6px;align-items:center;font:700 12.5px Lato,sans-serif;color:#111;cursor:pointer}
 .pbk-due{display:inline-block;font:900 10.5px Lato,sans-serif;border:1.5px solid #111;padding:1px 6px;color:#111;white-space:nowrap}.pbk-due.late{border-color:#8a5a00;background:#fff1d6;color:#8a5a00}
@@ -197,9 +204,9 @@
     if(it.ph&&it.ph.length)a+=`<span class="pbk-ph">${it.ph.slice(0,4).map(id=>`<img data-img="${e(id)}" alt="">`).join('')}</span>`;
     if(up)a+=`<span class="pbk-file"><a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>${ed?`<button aria-label="Remove file, ${e(it.n)}" onclick="GrovePB.unup(${q(it.id)},this)">✕</button>`:''}</span>`;
     else if(it.k!=='tick'&&it.k!=='rel'&&ed)a+=`<button class="pbk-b" onclick="GrovePB.up(${q(it.id)})">Upload</button>`;
-    return `<div class="pbk-i${late?' late':''}${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b>${dueH(it.due,late)}${it.sub?`<span class="sub">${e(it.sub)}</span>`:''}</div><div>${stH(it,st,ed)}</div><div class="a">${a}</div>${it.k==='rel'?relH(it):''}</div>`}
+    return `<div class="pbk-i${late?' late':''}${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b>${dueH(it.due,late)}${it.sub?`<span class="sub">${e(it.sub)}</span>`:''}${(c=>c&&c.st>2?`<span class="sub">${e(c.w)}</span>`:'')(cerOf(it))}</div><div>${stH(it,st,ed)}</div><div class="a">${a}</div>${it.k==='rel'?relH(it):''}</div>`}
   function grpH(it,ed){let x='';if(it.glv)x+=` <span class="ssl l${it.glv}">Level ${it.glv}</span>`;if(it.gsc&&it.gsc.length)x+=`<small>Sc ${e(it.gsc.join(', '))}</small>`;if(it.gperm)x+=`<small>${e(it.gperm)}</small>`;
-    if(it.loc&&it.gperm!==PERM[3]&&it.gperm!==PERM[4])x+=`<label><input type="checkbox" ${(PB().coi||{})[it.loc]?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.coi(${q(it.loc)},this.checked,'l')"> COI Needed</label>`;
+    if(it.loc&&it.gperm!==PERM[3]&&it.gperm!==PERM[4])x+=`<label><input type="checkbox" ${((PB().coi||{})[it.loc]!=null?PB().coi[it.loc]:hasCert(it.loc))?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.coi(${q(it.loc)},this.checked,'l')"> COI Needed</label>`;
     if(it.ven)x+=`<label><input type="checkbox" ${it.gcoi?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.coi(${q(it.ven)},this.checked,'v')"> COI Needed</label>`;
     return `<div class="pbk-g">${e(it.grp)}${x}</div>`}
   function optH(c,B,ed){const L=OPT[c]||[];if(!L.length)return '';const on=(B.opt||{})[c]||[];const key='pbk:o:'+c;const op=K().open;const isOpen=op.has(key)?op.get(key):false;
@@ -210,6 +217,7 @@
       <div class="nx"><span class="v">${done} of 5 Folders Done</span>${nx?`<span class="k">Next Deadline</span><span class="v ${nx.due<today()?'amb':''}">${e(fmt(nx.due))}</span><span style="font:700 11.5px Lato,sans-serif">${e(nx.n)}</span>`:''}</div></div>`}
   function html(){ensure();const B=PB();const ed=canEd();const L=items();const FS=folders(L,B);const op=K().open;
     let h=stripH(L,B,FS);
+    {const own=GroveDetails.can();h+=`<div class="pbk-adv">${[['advisor','Production Advisor'],['advisorEmail','Production Advisor Email']].map(([k,t])=>`<label><span>${t}</span><input ${k==='advisorEmail'?'type="email"':''} value="${e(GroveDetails.get(k))}" ${own?'':'disabled'} onchange="GroveDetails.set('${k}',this.value)"></label>`).join('')}</div>`}
     if(schoolGear())h+=`<label class="pbk-sw" style="display:flex;gap:8px;align-items:center;font:700 13px Lato,sans-serif;margin:8px 0 10px"><input type="checkbox" ${pickOn()?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.pick(this.checked)"> NYU equipment pick sheet${pickDef()?'':' · case by case on this course'}</label>`;
     for(const F of FS){const key='pbk:'+F.f;const isOpen=op.has(key)?op.get(key):!F.done;let body='';let lg=null;
       let prev=null;for(const it of F.items){if(it.grp!==lg){if(prev&&prev.gcat)body+=optH(prev.gcat,B,ed);lg=it.grp;if(it.grp)body+=grpH(it,ed)}body+=itemH(it,B,ed);prev=it}if(prev&&prev.gcat)body+=optH(prev.gcat,B,ed);
@@ -292,9 +300,9 @@
   const itOf=id=>items().find(x=>x.id===id);
   // a folder that just became done closes; one that reopened opens
   const syncF=(f,fn)=>{const was=folders().find(F=>F.f===f);const w=was&&was.done;fn();const now=folders().find(F=>F.f===f);if(now&&now.done!==w)GroveClear.tog('pbk:'+f,!now.done);rr()};
-  window.GrovePB={pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
+  window.GrovePB={coiNeeds,pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
     rows(){return items().filter(x=>x.k!=='none').map(x=>({f:x.f,doc:x.n+(x.grp?' · '+x.grp:''),key:x.id,form:x.form,on:true,grp:x.grp,it:x}))},
-    st(id,v){if(!canEd())return;const it=itOf(id);if(!it)return;syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);const x={s:+v};if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o)})},
+    st(id,v){if(!canEd())return;const it=itOf(id);if(!it)return;{const ce=cerOf(it);if(ce&&(+v===3?ce.st<2:ce.st>1))GroveClear.coiSet(ce.id,'st',+v===3?2:1)}syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);const x={s:+v};if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o)})},
     stD(id,v){if(!canEd())return;mut(o=>{const x=Object.assign({s:3},(o.it||{})[id]||{});x.s=3;x.d=v||today();o.it=Object.assign({},o.it,{[id]:x})})},
     adv(f,on){if(!canEd())return;syncF(f,()=>{const o=PB();o.adv=Object.assign({},o.adv,{[f]:on?1:0});putPB(o)})},
     link(v){mut(o=>{o.link=String(v||'').trim()})},

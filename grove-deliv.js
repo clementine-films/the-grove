@@ -171,7 +171,7 @@
     const w=o.own.find(x=>'o'+x.id===k);if(w){const f=fileRec('o'+w.id);return {ok:!!f,d:f?'In hand':'Not in hand',home:'Paperwork',go:"GroveDeliv.go('Paperwork')"}}return null}
   // press kit parts
   const PKP=[['log','Logline'],['sum','Summary'],['syS','Short synopsis'],['syL','Long synopsis'],['stmt','Director’s statement'],['notes','Production notes'],['bios','Bios'],['faq','Journalist FAQs'],['tech','Technical sheet'],['cred','Credit block'],['files','Stills & files'],['epk','EPK'],['pk','Whole press kit']];
-  function pkOk(o,k){const t=o.pk.t||{};if(['log','sum','syS','syL','stmt','notes'].includes(k))return !!T(t[k]);if(k==='faq')return faqs(o).some(f=>T(f.q)&&T(f.a));if(k==='epk'){const x=o.pk.epk||{};return !!T(x.tr)}if(k==='bios')return bios(o).some(b=>T(b.t));if(k==='tech')return Object.values(techVals(o)).filter(Boolean).length>=4;if(k==='cred')return !!safe(()=>GroveCredits.facts().lines,0);if(k==='files')return (o.pk.files||[]).some(f=>T(f.link));return !!T(t.log)&&!!T(t.syS)}
+  function pkOk(o,k){const t=o.pk.t||{};if(k==='log')return !!GroveDetails.get('logline');if(['sum','syS','syL','stmt','notes'].includes(k))return !!T(t[k]);if(k==='faq')return faqs(o).some(f=>T(f.q)&&T(f.a));if(k==='epk'){const x=o.pk.epk||{};return !!T(x.tr)}if(k==='bios')return bios(o).some(b=>T(b.t));if(k==='tech')return Object.values(techVals(o)).filter(Boolean).length>=4;if(k==='cred')return !!safe(()=>GroveCredits.facts().lines,0);if(k==='files')return (o.pk.files||[]).some(f=>T(f.link));return !!GroveDetails.get('logline')&&!!T(t.syS)}
   const asset=(o,id)=>o.as.find(x=>x.id===id)||null;
   function srcInfo(o,src){if(!src)return null;const [t,id]=[src[0],src.slice(2)];
     if(t==='a'){const x=asset(o,id);return x?{t,n:x.n||'Asset',d:[x.cut?cutName(x.cut):'',x.fmt].filter(Boolean).join(' · '),x,go:`GroveDeliv.asel(${a(id)})`}:null}
@@ -328,8 +328,8 @@
     if(!SEGS.includes(pkSeg))pkSeg='Text';
     h+=`<div class="dv-seg" role="tablist">${SEGS.map(s=>`<button type="button" role="tab" class="${s===pkSeg?'on':''}" onclick="GroveDeliv.pkSeg(${a(s)})">${s}</button>`).join('')}</div>`;
     if(pkSeg==='Text'){
-      const SY=[['log','Logline',2],['sum','Summary',3],['syS','Short synopsis',5],['syL','Long synopsis',10]];
-      h+=grp('pk:t','Synopses',`${SY.filter(x=>T(t[x[0]])).length} of 4`,SY.map(x=>tx(...x)).join(''),true);
+      const SY=[['sum','Summary',3],['syS','Short synopsis',5],['syL','Long synopsis',10]];
+      h+=grp('pk:t','Synopses',`${SY.filter(x=>T(t[x[0]])).length+(GroveDetails.get('logline')?1:0)} of 4`,`<div class="dv-tx"><div class="dv-txl"><span class="dv-txn">Logline${ib('pk:log')}</span></div>${GroveDetails.line('logline',e)}${tip==='pk:log'?`<div class="dv-txt">${tipBox('pk:log')}</div>`:''}</div>`+SY.map(x=>tx(...x)).join(''),true);
       const NT=[['stmt','Director’s statement',6],['notes','Production notes',10]];
       h+=grp('pk:n','Statement &amp; production notes',`${NT.filter(x=>T(t[x[0]])).length} of 2`,NT.map(x=>tx(...x)).join(''),true);
       const Q=faqs(o);
@@ -425,12 +425,12 @@
     const para=s=>T(s)?String(s).split(/\n\s*\n/).map(p=>`<p>${e(p.trim())}</p>`).join(''):'';
     const body=pkParts(o).map(x=>`<h2 class="dvp-s">${e(x.h)}</h2>`+(x.k==='p'?para(x.v):x.k==='pre'?`<pre class="dvp-pre">${e(x.v)}</pre>`:x.k==='kv'?`<table class="dvp-kv">${x.v.map(([k,v])=>`<tr><td>${e(k)}</td><td>${/^https?:/i.test(v)?lk(v):e(v)}</td></tr>`).join('')}</table>`:x.k==='still'?`<table class="dvp-kv">${x.v.map(f=>`<tr><td>${e(f.n)}</td><td>${e(f.cap)}${f.cap?'<br>':''}${lk(f.link)}</td></tr>`).join('')}</table>`:x.v.map(([a1,b1])=>`<p><b>${e(a1)}</b><br>${String(b1).split('\n').map(z=>/^https?:/i.test(z)?lk(z):e(z)).join('<br>')}</p>`).join(''))).join('');
     let cov='';if(D){const c=(o.pk.cov||{})[D.id]||{};const L=leadOf(o);const C=o.pk.ct||{};
-      cov=`<section class="prpage portrait dvp dvp-cov"><div class="dvp-cb">${e(D.n||'')}</div><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${T(t.log)?`<p class="dvp-log">${e(t.log)}</p>`:''}
+      cov=`<section class="prpage portrait dvp dvp-cov"><div class="dvp-cb">${e(D.n||'')}</div><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${GroveDetails.get('logline')?`<p class="dvp-log">${e(GroveDetails.get('logline'))}</p>`:''}
         <table class="dvp-kv">${[['Runtime',tv.rt],['Year',tv.yr],['Country',tv.ctry],['Language',tv.lang]].filter(x=>T(x[1])).map(([k,v])=>`<tr><td>${k}</td><td>${e(v)}</td></tr>`).join('')}</table>
         ${T(c.n)||T(c.c)?`<div class="dvp-att"><span>Attending</span><b>${e(T(c.n))}</b>${T(c.c)?`<em>${e(T(c.c))}</em>`:''}</div>`:''}
         ${T(C.n)||T(C.e)?`<div class="dvp-att"><span>Press contact</span><b>${e(T(C.n))}</b><em>${[C.e,C.p].filter(T).map(e).join(' · ')}</em></div>`:''}
         ${L&&T(L.link)?`<div class="dvp-ld"><span>Lead image</span>${e(L.n)}${T(L.cap)?' · '+e(L.cap):''}<br>${lk(L.link)}</div>`:''}</section>`}
-    return cov+`<section class="prpage portrait dvp dvp-pk"><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${T(t.log)?`<p class="dvp-log">${e(t.log)}</p>`:''}${body}</section>`}
+    return cov+`<section class="prpage portrait dvp dvp-pk"><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${GroveDetails.get('logline')?`<p class="dvp-log">${e(GroveDetails.get('logline'))}</p>`:''}${body}</section>`}
   function paperHTMLp(D){const ct=safe(()=>GroveCredits.plainText(),'')||'';let h=listHTML(D);
     if(D.items.some(it=>it.src==='p:credits')&&ct)h+=`<section class="prpage portrait dvp">${phd('Final Credits')}<pre class="dvp-pre">${e(ct)}</pre></section>`;
     if(D.items.some(it=>it.src==='p:chain')&&window.GroveRights)h+=safe(()=>GroveRights.summaryHTML()+GroveRights.indexHTML(),'');
@@ -478,7 +478,7 @@
   function pkWord(){const o=rec();const t=o.pk.t||{};const X=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     const P=(s,f)=>{f=f||{};return `<w:p><w:pPr><w:spacing w:before="${f.bf||0}" w:after="${f.af??120}"/></w:pPr>${String(s).split('\n').map((x,i)=>`${i?'<w:r><w:br/></w:r>':''}<w:r><w:rPr><w:rFonts w:ascii="${f.g?'EB Garamond':'Lato'}" w:hAnsi="${f.g?'EB Garamond':'Lato'}"/>${f.b?'<w:b/>':''}${f.i?'<w:i/>':''}<w:sz w:val="${(f.sz||11)*2}"/></w:rPr><w:t xml:space="preserve">${X(x)}</w:t></w:r>`).join('')}</w:p>`};
     const S=h=>P(h,{g:1,sz:16,bf:240,af:80});let b=P(title(),{g:1,sz:28,af:40})+P('Press Kit',{sz:10,af:240});
-    if(T(t.log))b+=P(t.log,{g:1,i:1,sz:13});
+    if(GroveDetails.get('logline'))b+=P(GroveDetails.get('logline'),{g:1,i:1,sz:13});
     for(const x of pkParts(o)){b+=S(x.h);
       if(x.k==='p')b+=String(x.v).split(/\n\s*\n/).map(z=>P(z.trim())).join('');else if(x.k==='pre')b+=P(x.v,{sz:10});
       else if(x.k==='kv')b+=x.v.map(([k,v])=>P(`${k}: ${v}`,{af:20})).join('');else if(x.k==='still')b+=x.v.map(f=>P(`${f.n}${f.cap?'\n'+f.cap:''}\n${f.link}`,{af:80})).join('');

@@ -111,6 +111,7 @@
   .cs-dates input{width:100%}.cs-dates .cs-cal{display:flex;gap:6px;align-items:center;margin-top:7px;font-weight:700;font-size:12.5px;cursor:pointer}.cs-dates .cs-cal input{width:16px;flex:none}.cs-cnt{font-size:12px;margin-top:4px}
   .cs-pr .fr{display:flex;gap:16px}.cs-pr .ff{flex:1;margin-top:11px;font-size:11px}.cs-pr .ff b{display:block}.cs-pr .ff .l1{display:block;height:24px;border-bottom:1px solid #1a1a1a}.cs-pr .ff .l2{display:block;height:44px;border:1px solid #1a1a1a;margin-top:5px}
   .cs-pr .ops{display:flex;gap:20px;margin-top:6px;flex-wrap:wrap}.cs-pr .bx{display:inline-block;width:10px;height:10px;border:1px solid #1a1a1a;margin-right:5px;vertical-align:-1px}
+  @media(max-width:700px){.cs-two{flex-direction:column;align-items:stretch!important}.cs-two>*{width:100%!important;flex:none!important;box-sizing:border-box}.cs-bd{grid-template-columns:minmax(0,1fr)!important}}
   .cs-two{display:flex;gap:18px;align-items:flex-start}.cs-left{flex:none;display:flex;flex-direction:column;gap:8px}.cs-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
   .cs-rc{display:block;width:100%;box-sizing:border-box;text-align:left;padding:11px 14px;border:1px solid #ddd6c9;background:#fff;color:#111;font:inherit;cursor:pointer}
   .cs-rc.on{border:1.5px solid #111;box-shadow:inset 4px 0 0 #bd5103}.cs-rc b{font-size:14px}.cs-rc>span{display:block;margin-top:6px}
@@ -131,6 +132,7 @@
   .cs-setup input,.cs-setup select{font:inherit;font-size:13px;border:1.5px solid #c9c0b0;background:#fff;padding:6px 8px;color:#111;box-sizing:border-box;width:100%}
   .cs-tray{background:#fff;border:1px solid #ddd6c9;padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cs-tray button{font:900 12px Lato,sans-serif;padding:4px 9px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer}
   .cs-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cs-g2 .full{grid-column:1/-1}
+  .cs-bd .lb>span:first-child{display:block;font-size:10.5px;font-weight:900;margin-bottom:4px}
   .cs-bd label>span{display:block;font-size:10.5px;font-weight:900;text-transform:capitalize;margin-bottom:4px}
   .cs-bd input,.cs-bd select,.cs-bd textarea{width:100%;box-sizing:border-box;font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:7px 9px;color:#111}.cs-bd textarea{resize:vertical;min-height:58px;line-height:1.45}
   .cs-role{border-top:1px solid #ddd6c9;padding:10px 0}.cs-role>summary{cursor:pointer;list-style:none;font-weight:900;font-size:14px}.cs-role>summary::-webkit-details-marker{display:none}.cs-role>div{margin-top:12px}
@@ -292,7 +294,7 @@
   // a cast role's size is set on the person (People › Roster › Cast type); day players keep theirs here
   const sizeOf=(r,o)=>{if(r.kind!=='cast')return o.size||SIZE[r.kind];const ck=r.rk.slice(2);if(castSup(ck))return 'Supporting';return o.size&&o.size!=='Supporting'?o.size:'Lead'};
   const SIZE={cast:'Lead',dp:'Day Player',bg:'Background'};
-  function bdText(html){const c=cfg(),P=Object.assign(projDef(),c.proj);const B=t=>html?`<b>${e(t)}</b>`:t;const X=t=>html?e(t):t;const paras=[];
+  function bdText(html){const c=cfg(),P=Object.assign(projDef(),c.proj,{logline:GroveDetails.get('logline'),genre:GroveDetails.get('genre')});const B=t=>html?`<b>${e(t)}</b>`:t;const X=t=>html?e(t):t;const paras=[];
     paras.push([B(String(P.title||'').toUpperCase()),X([P.format,P.genre].filter(Boolean).join(' · ')),X(P.union||'')].filter(Boolean).join('\n'));
     const who=[P.producer?'Producer: '+P.producer:'',P.director?'Director: '+P.director:''].filter(Boolean).map(X).join('\n');if(who)paras.push(who);
     if(P.logline)paras.push(X(P.logline));
@@ -305,8 +307,8 @@
     return paras}
   function bdHTML(){const c=cfg(),P=Object.assign(projDef(),c.proj),ed=canEdit(),dis=ed?'':'disabled';
     const inp=(l,k,full,ty)=>`<label class="${full?'full':''}"><span>${l}</span><input ${ty?`type="${ty}"`:''} ${dis} value="${e(P[k]||'')}" onchange="GroveCast.proj('${k}',this.value)"></label>`;
-    const proj=`<div class="cs-g2 cs-bd" style="padding:4px 16px 16px">${inp('Title','title')}${inp('Format','format')}${inp('Producer','producer')}${inp('Director','director')}${inp('Genre','genre')}${inp('Union status','union')}
-      <label class="full"><span>Logline</span><textarea ${dis} onchange="GroveCast.proj('logline',this.value)">${e(P.logline||'')}</textarea></label>${inp('Shoot dates','shoot')}${inp('Shoots in','place')}${inp('Pay &amp; perks','pay',true)}${inp('How to submit','how',true)}${inp('Submit by','by',false,'date')}</div>`;
+    const proj=`<div class="cs-g2 cs-bd" style="padding:4px 16px 16px">${inp('Title','title')}${inp('Format','format')}${inp('Producer','producer')}${inp('Director','director')}<div class="lb"><span>Genre</span>${GroveDetails.line('genre',e)}</div>${inp('Union status','union')}
+      <div class="lb full"><span>Logline</span>${GroveDetails.line('logline',e)}</div>${inp('Shoot dates','shoot')}${inp('Shoots in','place')}${inp('Pay &amp; perks','pay',true)}${inp('How to submit','how',true)}${inp('Submit by','by',false,'date')}</div>`;
     const R=roles();
     const rl=R.map(r=>{const o=c.roles[r.rk]||{};const K=qk(r.rk);const key='b:'+r.rk;const op=open.has(key)?open.get(key):false;const f=(l,k,full)=>`<label class="${full?'full':''}"><span>${l}</span><input ${dis} value="${e(o[k]||'')}" onchange="GroveCast.roleSet('${K}','${k}',this.value)"></label>`;
       return `<details class="cs-role" ${op?'open':''} ontoggle="GroveCast.tog('${e(key)}',this.open)"><summary><span class="car">▸</span> ${e(roleLabel(r))}</summary><div class="cs-g2 cs-bd">

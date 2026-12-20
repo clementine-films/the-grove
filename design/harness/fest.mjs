@@ -12,9 +12,9 @@ export default async (page,ok,shot,errs)=>{
   // early plan fields
   await page.locator('select[aria-label="Goal"]').selectOption('awards');await w(400);ok('goal saved',(await R()).plans[0].goal==='awards');
   const fillL=async(l,v)=>{const x=page.locator(`input[aria-label="${l}"]`).first();await x.fill(v);await x.press('Tab');await w(450)};
-  await fillL('Runtime target','Under 15 minutes');await fillL('Focus tags','Filmmaker of color · New York story');await fillL('Genre','Drama');await fillL('Home city','New York');
+  await fillL('Runtime target','Under 15 minutes');await fillL('Focus tags','Filmmaker of color · New York story');await page.evaluate(()=>GroveDetails.set('genre','Drama'));/* its home is Settings › Production Details */await page.waitForTimeout(400);await fillL('Home city','New York');
   await fillL('Premiere hold','No public screening before the first target');
-  let r=await R();ok('early fields saved',r.early.rtT==='Under 15 minutes'&&r.film.focus.length===2&&r.film.genre==='Drama'&&r.early.hold.startsWith('No public'));
+  let r=await R();ok('early fields saved',r.early.rtT==='Under 15 minutes'&&r.film.focus.length===2&&await page.evaluate(()=>GroveDetails.get('genre'))==='Drama'&&r.early.hold.startsWith('No public'));
   ok('runtime caps strip',await page.locator('.fp-cap').count()>=5);
   const fd=page.locator('details.fp-g:has(summary:has-text("Student"))');for(let k=0;k<2;k++){await fd.locator('summary').click();await w(250)}
   for(let k=0;k<2;k++){await fd.locator('summary').click();await w(300);ok('Student fold toggles #'+(k+1),(await fd.getAttribute('open'))!==null===(k===0))}

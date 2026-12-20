@@ -99,8 +99,8 @@ export default async (page,ok,shot,errs)=>{
   await seg('Bios');
   ok('bios start listed',await page.locator('details:has(>summary b:text-is("Bios")) tr.dv-r').count()>=2);
   await seg('Text');
-  await page.locator('textarea[aria-label="Logline"]').fill('A girl who sorts apples spends one last harvest deciding whether to stay.');await page.locator('textarea[aria-label="Logline"]').press('Tab');await w(400);
-  ok('logline saved',(await R()).pk.t.log.startsWith('A girl'));
+  /* the logline's home is Settings › Production Details */await ev(()=>GroveDetails.set('logline','A girl who sorts apples spends one last harvest deciding whether to stay.'));await w(500);
+  ok('logline saved',(await ev(()=>GroveDetails.get('logline'))).startsWith('A girl'));
   await page.locator('textarea[aria-label="Short synopsis"]').fill('Short one.');await page.locator('textarea[aria-label="Short synopsis"]').press('Tab');await w(400);
   s=await ST();ok('synopsis item reads Ready by itself',s[0].find(x=>x[0]==='Synopsis')[1]==='ready');
   await seg('Press');

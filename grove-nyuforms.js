@@ -60,7 +60,7 @@
   const permOf=n=>{try{return GrovePB.permOf(n)}catch(x){return ''}};
   const callM=d=>{let call=(DAYS[d]||{}).call,wrap=null;try{const M=window.GroveCall&&GroveCall.model&&GroveCall.model(+d);if(M&&M.rows&&M.rows.length){call=M.rows[0].start;const w=M.rows.find(r=>r.kind==='WRAP');if(w)wrap=w.end!=null?w.end:w.start}}catch(x){}return {call,wrap}};
   const isoD=d=>{try{return GroveClear._k.isoOf(d)||''}catch(x){return (DAYS[d]||{}).iso||''}};
-  const PAn=()=>nyuS('nyuPA'),PAe=()=>nyuS('nyuPAe');
+  const PAn=()=>GroveDetails.get('advisor'),PAe=()=>GroveDetails.get('advisorEmail');
   const nds=()=>{const h=H();return h?h.all('nd').map(r=>Object.assign({id:r.id},r.d||{})):[]};
   const trvs=()=>{const h=H();return h?h.all('trv').map(r=>({id:r.id,d:r.d||{}})):[]};
   const CANT=['CC Rentals','Edge Auto','U-Haul'];
@@ -199,7 +199,7 @@
   function spaDef(){const D=dir(),P=prods();
     return {id:'spa',title:'Student Project Agreement',folder:'F1',secs:[
       {id:'hd',h:'Header',rows:[f('dn','Director name (print)','txt',()=>nm(D),'People'),f('pn','Producer name (print)','txt',()=>P.map(nm).join(', '),'People'),f('tt','Project title','txt',title,'Settings'),f('cs','Course / semester / year','txt',sem,'Settings'),
-        f('di','Directing instructor','txt',()=>nyuS('nyuDir'),'Settings'),f('wi','Writing instructor','txt',()=>nyuS('nyuWri'),'Settings'),f('pa','Production Advisor','txt',PAn,'Settings')]},
+        f('di','Directing instructor','txt',()=>nyuS('nyuDir'),'Settings'),f('wi','Writing instructor','txt',()=>nyuS('nyuWri'),'Settings'),f('pa','Production Advisor','txt',PAn,'Production Book')]},
       {id:'ini',h:'Director initials',rows:[f('in','Initials on all ten “I will comply” lines','ini',null,'',{role:'Director'})]},
       {id:'sig',h:'Signatures',rows:[f('ds','Director signature','sig',null,'',{role:'Director'}),f('dd','Date','date',null,'',{fact:1}),f('ps','Producer signature','sig',null,'',{role:'Producer'}),f('pd','Date','date',null,'',{fact:1})]}]}}
   // "Dale H. · (845) 555-0141 · dale@x.com" -> name, phone, email
@@ -218,7 +218,7 @@
   function crDef(key){const n=key.slice(3);const l=L(n);const D=dir();const scs=Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
     return {id:key,title:'Location Condition Report · '+n,folder:'F3',secs:[
       {id:'pj',h:'Project information',rows:[f('sn','Student name','txt',()=>nm(D),'People'),f('id','NYU ID#','txt',null,'',{std:'nyuid'}),f('em','Email','txt',()=>ct(D).email,'People'),f('ph','Phone','txt',()=>ct(D).cell,'People'),f('dp','Department / school','txt',null,'',{std:'dept'}),
-        f('tt','Project title','txt',title,'Settings'),f('dt','Start & end dates','txt',()=>firstD()?`${long(firstD())} – ${long(lastD())}`:undefined,'Schedule'),f('in','Instructor','txt',()=>nyuS('nyuDir'),'Settings'),f('pa','Production Advisor','txt',PAn,'Settings')]},
+        f('tt','Project title','txt',title,'Settings'),f('dt','Start & end dates','txt',()=>firstD()?`${long(firstD())} – ${long(lastD())}`:undefined,'Schedule'),f('in','Instructor','txt',()=>nyuS('nyuDir'),'Settings'),f('pa','Production Advisor','txt',PAn,'Production Book')]},
       {id:'lc',h:'Location',rows:[f('ln','Location name in the script','txt',()=>[...new Set(scs.map(k=>S[k].set).filter(Boolean))].join(', ')||undefined,'Script'),f('ad','Address','txt',()=>l.address,'Locations'),f('ow','Owner / location contact name','txt',()=>ownerC(l.contact).n,'Locations'),f('oe','Owner / location contact email','txt',()=>ownerC(l.contact).em,'Locations')]},
       {id:'cd',h:'Wear and tear',rows:[f('wt','Excessive wear and tear?','yn',null,'',{opts:['YES','NO']})]},
       {id:'pe',h:'Pre-existing damage',rows:[f('pw','When it was identified','ticks',null,'',{opts:['During the location scout','On arrival']}),f('pl','Where in the location','txt',null,''),f('pe','Description of the damage','area',null,''),f('pp','Photos of the damage (at least 2)','photos',null,'',{min:2})]},
@@ -226,7 +226,7 @@
   function marshDef(key){const isLoc=key.startsWith('mloc:');const n=key.slice(5);const l=isLoc?L(n):{};const D=dir();const cert=(RS&&RS.certs||[]).find(c=>c.n.toLowerCase()===n.toLowerCase());
     // only the fields NYU highlights on the Marsh form (her screenshot, Dec 13 10:58 PM); the rest stay blank
     return {id:key,title:`Marsh COI Request · ${n}`,folder:isLoc?'F3':'F4',pdf:isLoc?'marsh_loc':'marsh_ven',secs:[
-      {id:'rq',h:'Requestor',rows:[f('rd','Request date','date',today,'Today'),f('pn','Production Advisor name','txt',PAn,'Settings'),f('pe','Production Advisor email','txt',PAe,'Settings')]},
+      {id:'rq',h:'Requestor',rows:[f('rd','Request date','date',today,'Today'),f('pn','Production Advisor name','txt',PAn,'Production Book'),f('pe','Production Advisor email','txt',PAe,'Production Book')]},
       {id:'ch',h:'Certificate holder',rows:[f('co','Entity name','txt',()=>isLoc?(l.contact?String(l.contact).split(/[·,]/)[0].trim():undefined):n,isLoc?'Locations':'Production & Set Needs'),
         f('ad','Address','txt',()=>{const a=isLoc?l.address:(cert&&cert.a);return a?adr(a).st:undefined},isLoc?'Locations':'NYU rule set'),f('cz','City, State, Zip','txt',()=>{const a=isLoc?l.address:(cert&&cert.a);return a?adr(a).csz||undefined:undefined},isLoc?'Locations':'NYU rule set')]},
       {id:'op',h:'Production',rows:[f('tt','Title of student production','txt',title,'Settings'),f('sd','Filming / shooting start date','date',firstD,'Schedule'),f('ed','Shoot end date','date',lastD,'Schedule'),
@@ -236,10 +236,10 @@
     const rent=nds().filter(x=>x.src==='rent'&&String(x.from||'').trim()===n);const rd=(()=>{const a=rent.map(x=>x.pu).filter(Boolean).sort()[0],b=rent.map(x=>x.ret).filter(Boolean).sort().pop();return a||b?[[a?long(a):'',b?long(b):''].filter(Boolean).join(' – ')]:[]})();const rv=rent.reduce((t,x)=>t+(parseFloat(String(x.rv||'').replace(/[^0-9.]/g,''))||0)*(+x.q||1),0);const HA=adr(ct(D).addr);
     return {id:key,title:`CSI COI Request · ${n}`,folder:'F4',pdf:'csi',secs:[
       {id:'ph',h:'Policy holder',rows:[f('nm','Name','txt',()=>nm(D),'People'),f('pn','Policy number','txt',()=>pol.no,'Insurance · CSI policy'),f('ad','Permanent home street address','txt',()=>HA.st,'People'),f('cz','City, State, Zip','txt',()=>HA.csz,'People'),f('em','Email address','txt',()=>ct(D).email,'People'),f('tp','Home telephone','txt',()=>ct(D).cell,'People')]},
-      {id:'pr',h:'Production',rows:[f('pa','Production Advisor','txt',PAn,'Settings'),f('pae','Production Advisor email','txt',PAe,'Settings'),f('pd','Production name','txt',title,'Settings'),f('sd','Shoot start / end date','txt',()=>firstD()?`${long(firstD())} – ${long(lastD())}`:undefined,'Schedule')]},
+      {id:'pr',h:'Production',rows:[f('pa','Production Advisor','txt',PAn,'Production Book'),f('pae','Production Advisor email','txt',PAe,'Production Book'),f('pd','Production name','txt',title,'Settings'),f('sd','Shoot start / end date','txt',()=>firstD()?`${long(firstD())} – ${long(lastD())}`:undefined,'Schedule')]},
       {id:'ch',h:'Certificate holder / loss payee',rows:[f('ch','Name & address of certificate holder / loss payee','area',()=>cert?`${cert.n}${cert.a?'\n'+cert.a:''}`:n,cert?'NYU rule set':'Production & Set Needs'),f('ev','Equipment value (replacement)','txt',()=>rv?'$'+rv.toLocaleString('en-US'):undefined,'Production & Set Needs'),f('rd','Rental dates','txt',()=>rd.join(', ')||undefined,'Production & Set Needs')]}]}}
   function taskDef(){return {id:'task',title:'Production Task List (NYU workbook)',folder:'F1',xlsx:1,secs:[
-      {id:'hd',h:'Header',rows:[f('dn','Director name','txt',()=>nm(dir()),'People'),f('dp','Director phone','txt',()=>ct(dir()).cell,'People'),f('de','Director email','txt',()=>ct(dir()).email,'People'),f('tt','Title','txt',title,'Settings'),f('cs','Course / year','txt',sem,'Settings'),f('pa','Advisor','txt',PAn,'Settings'),
+      {id:'hd',h:'Header',rows:[f('dn','Director name','txt',()=>nm(dir()),'People'),f('dp','Director phone','txt',()=>ct(dir()).cell,'People'),f('de','Director email','txt',()=>ct(dir()).email,'People'),f('tt','Title','txt',title,'Settings'),f('cs','Course / year','txt',sem,'Settings'),f('pa','Advisor','txt',PAn,'Production Book'),
         f('ir','Initial book review due','date',()=>SP()?SP().reviewDue():'','Production Book'),f('co','Equipment checkout','date',()=>SP()?SP().checkout():'','Settings'),f('ff','First filming date','date',firstD,'Schedule'),f('rt','Equipment return','date',()=>SP()?SP().retDate():'','Settings')]}]}}
   // the four NYU documents The Grove fills into NYU's own files (Dec 13 rethink): only the facts it knows show in the app
   const FILLK=k=>k==='sp'||k==='spa'||/^(cr|la):/.test(k||'');

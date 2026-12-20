@@ -268,6 +268,7 @@
   function suggestCat(t,kind){if(kind==='mile')return 'Transportation';t=String(t||'').toLowerCase();if(/lunch|food|coffee|snack|craft|water|meal/.test(t))return 'Catering & Craft Services';if(/gas|toll|parking|uber|lyft|taxi/.test(t))return 'Transportation';if(/prop/.test(t))return 'Props';return ''}
 
   const api={
+    vendorList(){return vendors(X())},
     // a page in a given state, without touching what's on screen (for Print & Reports)
     pageFor(o){const k=[sub,filt,forF];sub=o.sub||'Ledger';filt=o.filt||'All';forF=o.forF||'';try{return html()}finally{[sub,filt,forF]=k}},
     // shared with the other parts
