@@ -190,7 +190,7 @@
       undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
     let holding=false;const owedQ=new Map();
     function payOwed(){if(!owedQ.size)return;for(const [id,r] of owedQ){if(H.records.get(id)===r&&!H._q.has(id)){delete r._held;H._q.set(id,r)}}owedQ.clear()}
-    let holdT=0;H.hold=()=>{holding=true;clearTimeout(holdT);holdT=setTimeout(()=>{holding=false},2500)};H.release=()=>{holding=false};H.holding=()=>holding;
+    let holdT=0,heldAt=0;H.hold=()=>{holding=true;heldAt=Date.now();clearTimeout(holdT);holdT=setTimeout(()=>{holding=false},2500)};H.release=()=>{holding=false};H.holding=()=>holding;
     ['pointerdown','keydown','input','change','paste','drop'].forEach(t=>document.addEventListener(t,()=>{holding=false},true));
     H.remove=id=>{const cur=H.records.get(id);if(!cur||cur.x)return false;if(!H.canEdit(cur.w))return false;
       const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now(),_b:null,_j:"null"});undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
@@ -209,14 +209,14 @@
     H.joinStep=fn=>{joining++;try{return fn()}finally{joining--}};
     // a record moved to a new id (a rename) isn't a delete: no "deleted" Undo bar for it
     let moving=0;H.moving=fn=>{moving++;try{return fn()}finally{moving--}};
-    function undoNote(id,cur,r){if(undoing||undoOff>0)return;if(lastUndo&&lastAct<=lastUndo)return;const sc=H.undoScope();if(!sc)return;
+    function undoNote(id,cur,r){if(undoing||undoOff>0)return;if((lastUndo&&lastAct<=lastUndo)||lastAct<=heldAt)return;const sc=H.undoScope();if(!sc)return;
       // one step = everything saved between two of the person's own inputs (a keystroke, click or drop)
       if(stepOpen&&!joining&&stepOpen.inp!==lastAct&&Date.now()-stepOpen.last>350)stepOpen=null;
       if(!stepOpen||stepOpen.sc!==sc){stepOpen={sc,at:Date.now(),inp:lastAct,last:Date.now(),ch:new Map()};(UN[sc]=UN[sc]||[]).push(stepOpen);if(UN[sc].length>200)UN[sc].shift();RE[sc]=[]}
       const ch=stepOpen.ch;if(!ch.has(id))ch.set(id,{b:snapOf(cur),a:null});ch.get(id).a=snapOf(r);if(r.x&&!moving)stepOpen.del=(stepOpen.del||0)+1;stepOpen.last=Date.now();if(!joining)stepOpen.inp=lastAct;
       emitUR()}
     // a sensitive part (the Budget's money, pay, contacts) is a step too: kept as '$s:'+id with its kind
-    function undoNoteS(id,k,bd,ad){if(undoing||undoOff>0)return;if(lastUndo&&lastAct<=lastUndo)return;const sc=H.undoScope();if(!sc)return;
+    function undoNoteS(id,k,bd,ad){if(undoing||undoOff>0)return;if((lastUndo&&lastAct<=lastUndo)||lastAct<=heldAt)return;const sc=H.undoScope();if(!sc)return;
       if(stepOpen&&!joining&&stepOpen.inp!==lastAct&&Date.now()-stepOpen.last>350)stepOpen=null;
       if(!stepOpen||stepOpen.sc!==sc){stepOpen={sc,at:Date.now(),inp:lastAct,last:Date.now(),ch:new Map()};(UN[sc]=UN[sc]||[]).push(stepOpen);if(UN[sc].length>200)UN[sc].shift();RE[sc]=[]}
       const key='$s:'+id;const ch=stepOpen.ch;if(!ch.has(key))ch.set(key,{b:bd==null?null:{k,d:bd},a:null});ch.get(key).a={k,d:JSON.parse(JSON.stringify(ad))};

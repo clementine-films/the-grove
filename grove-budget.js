@@ -355,7 +355,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     if(!h.sensCan('money','v'))return `<div class="bb"><h1 class="bb-h1">Budget &amp; Books</h1><div class="bb-empty">Budget &amp; money is closed to you on this production.</div></div>`;
     if(!h._sensOn.money||!ITEMS)return `<div class="bb"><div class="bb-empty">Opening the budget…</div></div>`;
     const b=BB();if(!b.setup.done&&tab==='Budget')return `<div class="bb">${tabsHTML()}${firstHTML()}</div>`;
-    return `<div class="bb">${tabsHTML()}${tab==='Setup'&&window.GroveBBSetup?GroveBBSetup.html():tab==='Incoming'&&window.GroveBBSetup?GroveBBSetup.incHTML():window.GroveBBMore&&GroveBBMore.page(tab)!=null?GroveBBMore.page(tab):budgetHTML()}</div>`}
+    return `<div class="bb">${tabsHTML()}${tab==='Setup'&&window.GroveBBSetup?GroveBBSetup.html():tab==='Incoming'&&window.GroveBBSetup?`<div class="bb-incw">${GroveBBSetup.incHTML()}</div>`:window.GroveBBMore&&GroveBBMore.page(tab)!=null?GroveBBMore.page(tab):budgetHTML()}</div>`}
   function tabsHTML(){const T=ORDER.filter(t=>TABS.includes(t)||PARTS[t]);const inc=window.GroveBBSetup?GroveBBSetup.incoming():0;
     return `<nav class="bb-tabs">${T.map(t=>`<button class="${tab===t||(t==='Budget'&&tab==='Incoming')?'on':''}" onclick="GroveBB.tab('${t}')">${t}</button>`).join('')}${keysHTML()}</nav>`}
   // keyboard shortcuts, shown on hover (or focus) from the tab row

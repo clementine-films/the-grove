@@ -2,12 +2,42 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**NEXT SESSION, START HERE (Dec 16, evening): 1.5 (P10) and 1.6 (P11) are BUILT AND LIVE (board-v1797460000 + scriptdesk-v33), see
-"## Dec 16 (18:00–) — 1.5 / 1.6" below. Continue the fix-1 "Still to build" list at "## Dec 16 (03:48–)" in order: next is **1.2**
-(splitting big records), then 1.4 rest, 1.7 (P14), 1.8 homes (P15), 1.9 date module (P16), 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x; then discuss
-removing people from the budget. Spec: the Master Findings doc's P-rows (Claude Docs slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9; each P-row's
-"Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
-the Schedule side menu folding away on a phone (she said "not yet").
+**NEXT SESSION, START HERE (Dec 19, late evening): 1.2 (P8), 1.4 rest (P7) and 1.7 (P14) are BUILT AND LIVE (board-v1797741900), see
+"## Dec 19 (22:43–)" below. Continue the fix-1 list in order: next is **1.8 homes (P15)**: start from her answers under "1.8 homes" in
+"## Dec 15 (21:20–)" and the P15 findings; then 1.9 date module (P16), 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then
+discuss removing people from the budget. **Waiting on her:** the Send To Shot Plot mock (same section). Spec: the Master Findings doc's P-rows (Claude Docs
+slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9; each P-row's "Sources" are findings on the audit pages linked from its Source Index tab). Held, not agreed: the
+Schedule side menu folding away on a phone (she said "not yet").
+
+## Dec 19 (22:43–) — 1.2, 1.4 rest, 1.7 BUILT AND LIVE (board-v1797741900). Send To Shot Plot MOCKED, waiting for Arsh Dhillon. NEXT is 1.8.
+**1.2 (P8) Two people never overwrite each other.** Done in the record layer, for EVERY record, so no tool had to change (the Dec 15 list named four records).
+- **grove-ops.js (new, before grove-data.js):** a record = its last whole copy (`dj`, or pieces) + `f`, one entry per changed field: `'days/3/rows/#iab12/tk|<device>' = '<when, base 36>:<json>'`
+  ('' = removed, '?' = only if nothing is there). `GroveOps.diff / fresh / stamp / play / merge3`. Entries are played in the order they were made, so a phone that was offline
+  adds its own taps and a newer tap stands. Lists with ids (or a strip's scene, a banner's label, cast lists, `rows`, `BONE`) are kept item by item; any other list is one value.
+- **grove-data.js:** `take` → `settle` merges what arrives into an unsent edit; `SENT` = saves on their way (what arrives from before them is skipped); `H.put` compares by content, so a save that changes
+  nothing writes nothing and our own save coming back doesn't redraw. Over 700,000 characters a record is kept in pieces named by copy (`pv`), and an edit to it writes only the edit. `fold()` folds entries older than two days
+  into the whole copy in a transaction once there are 400. `WHOLE` types (images, files, Script Desk's / Shot Plot's copies) are still written whole. Money, pay and contacts (`sens`) work the same way and
+  are saved 0.7 s after the last keystroke (it was one write per keystroke). Activity entries: one per area at most every 45 s. Mentions read only comments that name her.
+- **grove-board.js:** `push` puts her change on top of a teammate's that this page hasn't drawn yet; shooting orders that follow a TEAMMATE'S Schedule change wait for her next change instead of every open page saving them;
+  `fromRecs` keeps a scene in one place (the later day) and never on neither a day nor the Boneyard.
+- **index.html:** a page loaded before an update moves to the new version by itself (at once if untouched, otherwise when it's out of sight), because old and new code must not edit the same record. **Tabs open since before this version need one refresh.**
+- Left as is: every open editor still merges a new Script Desk draft (same result, saved once each).
+**1.4 rest (P7) A teammate's change never moves or wipes the page.** Redraws from others wait for a pause in typing or dragging (0.9 s, six seconds at most); only Board records rebuild it, others redraw. Team documents, invites and requests never change the page
+  (`GroveShell.view()` is checked). Settings / Hub / stage pages redraw only on a real change and stay where they were. Editing a comment keeps her words. A phone or email changed by a teammate shows on the Roster and Contact List.
+  Nothing saved before the person has done anything on a page is an Undo step, and ⌘Z no longer loses ⇧⌘Z to a save that follows it.
+**1.7 (P14) Costs reach Budget › Incoming by themselves (grove-costs.js, new).** Background in people-days (3901), a location's **Site fee** (new, Locations › Owner & Release, flat or a day; 3512), rental vehicles from the day before first use to the day after last use (3609), rideshares (3502),
+  cast and day player days that moved, and the **Rate** on a candidate's Offer (new, Casting) once that actor is confirmed. Accept makes or updates ONE line (`src`); Deny holds until the number changes. Globals added to Incoming: DAYP, DPDAY, BG, PAID (crew in People less unpaid), VEH.
+  The Schedule's and Travel's "Send to Budget & Books" went nowhere: both are now **Budget Incoming**, which opens it. On a phone Incoming is a list of cards. Costs are first on the page.
+  My calls: the default accounts; rentals count pickup and return days; picture vehicles still come through Production & Set Needs (their one home). Sens: `locf~<location>` (money), `coff~<candidate>` (pay).
+**Send To Shot Plot: nothing had been agreed before (handoff and past chats checked; Dec 4 and Dec 16 only say shots come IN from Shot Plot).** Mock: `design/send-to-shot-plot/` (build.py needs harness captures), artifact https://claude.ai/artifact/5aH65HUXih8744Wb6ZjheA. PROPOSED, NOT AGREED, NOTHING BUILT:
+- Button on the Shot List beside Columns, and in the picked-shots bar. Window: Scenes | A Day | Picked Shots, ticks, the linked plan (a menu when there are several).
+- Each Light ID becomes (or updates) a setup of that name; shots with no Light ID go in one setup per scene. Carries: scene heading, shot name, action → description, type → size, movement, lens, rig → support, cast. Stays here: day, times, takes, reset, pickup-safe, notes, G&E.
+- Matched by a permanent link both sides keep (the Grove shot id on Shot Plot's shot; `spx` here), then by scene + letter, so never twice. Drawings are never touched.
+- After the first send those shots stay in step both ways, field by field. Same field changed on both sides, or a shot removed here that has a plan there: one card in Shot Plot asks.
+**Tests (design/harness):** ops.test.mjs (20,000 random records), save2.mjs 17 (two signed-in people, offline phone, large record, refresh), team.mjs 11 (8 on a phone), costs.mjs 22 (3 blank), at 1440x900, 1280x800 and 390x844; two.mjs = the second person. Regression: links 43 at all three, links2 11, linksblank 5, sdren-e2e 11, live 176, dpr 60, openundo 23. `reg.sh W H "" test…` runs several
+  (`PORT=8010` = a copy of the site, so a test isn't disturbed by edits). grid 49/50: "a select keeps its own ↑ ↓" fails on the version before too (the Lighting Plan has no select there since Dec 18).
+  spi 32/35 and toolkeys 28/1 stop in the same places on the version before. The spi one is worth a look: after the Dec 18 Light ID changes, a live change from Shot Plot puts up a card where it used to apply by itself.
+- **Another chat (Dec 19) is changing grove-light.js and grove-shotlist.js** (picking, G&E shown from the Light ID, clicks lost to a redraw). Not touched here; its redraw fix may overlap `settle` / `remote`.
 
 ## Dec 18 (14:51–) — New Light ID For Each Setup. BUILT AND LIVE (board-v1797630000). NEXT is still fix-1 at 1.2.
 Agreed with Arsh Dhillon (replaces the "within a scene" idea in the 14:39 section). In the picked-shots bar's Light ID menu, with two or more shots picked (`lpEachSetup` in grove-light.js, `each` in grove-shotlist.js):
@@ -383,7 +413,7 @@ can't be opened from a new chat; work from the doc's P-rows (1.1=P1, 1.4=P7, 1.5
   control twice, leave and come back, refresh. Regression: wbtest 75/75, dpr.mjs 60/60, bbk 105/105, bud2 188/188, openundo 23/23 (one flaky run: hat:phs), hat6 177/177,
   credits 151/152 (the drag check is flaky on the old code too).
 - **Seen, not fixed:** the DPR page on a phone has no phone layout (side menu + page squeezed; part of 4.6). Permit status set to its own value doesn't change the Wrap Book.
-**Still to build (unchanged otherwise):** 1.2, 1.4 rest, ~~1.5, 1.6~~ (built Dec 16 evening, see above), 1.7, 1.8 homes, 1.9 date module, 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x; then discuss removing people from the budget.
+**Still to build (unchanged otherwise):** ~~1.2, 1.4 rest, 1.5, 1.6, 1.7~~ (built Dec 16 and Dec 19, see above), 1.8 homes, 1.9 date module, 1.10–1.13, 1.15, 2.4–2.6, 4.1–4.15, 5.x; then discuss removing people from the budget.
 
 ## Dec 15 (21:20–) — Site-wide build (fix-1-site-wide-and-keys), PART 1 LIVE. The rest continues in a fresh session.
 Prompt: "Build the site-wide fixes and the one site-wide keyboard" (P1–P41, recs 1–24, K1–K84, C1–C12). Read the Master Findings doc
