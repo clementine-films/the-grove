@@ -721,7 +721,12 @@
     coiPending(ven){const v=String(ven||'').trim().toLowerCase();if(!v)return false;return coiOpen().some(x=>String(x.ven||'').trim().toLowerCase()===v)},
     lterm(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.kind='loc';const T=Object.assign({},cur.terms||{});if(k==='rw'){const n=parseInt(v,10);if(isNaN(n))delete T.rw;else T.rw=Math.max(0,n)}else if(k==='sn'||k==='sr')T[k]=String(v||'').trim();else T[k]=!!v;cur.terms=T;put('clr',cur);render()},
     rf(v){rf=v;render()},rsearch(v){rq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
-    rpick(id){rsel=id;render()},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,
+    rpick(id){rsel=id;render()},
+    // a location's release, for the tools that only show it (Locations): what it says and the way to its home
+    locRel(n){const id='clr~loc~'+encodeURIComponent(n).replace(/\./g,'%2E');const r=relRows().find(x=>x.id===id);const o=(typeof LOCS!=='undefined'&&LOCS[n])||{};
+      const st=r?rst(r):(o.rel==='Signed'?3:o.rel==='Sent'?2:1);const c=get(id)||{};const dt=st===3?(c.so||o.relAt):st===2?(c.on||o.relAt):'';
+      const txt=[RST[st-1]||'',dt?md(dt):''].filter(Boolean).join(' · ');
+      const book=r&&inBook(r);return {txt,dest:book?{t:'clear',p:'Production Book',f:'tr|'+n,title:'Location release · Production Book'}:{t:'clear',p:'Releases',f:'.clp .steps button',o:{run:['GroveClear.rpick',id]},title:'Location release · Clearances'}}},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,
     viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg')},
     dropFile(id,pre){const h=H();if(!canEdit())return;h.remove((pre||'clx~')+id.slice(4));render()},
     addBg(name){if(!canEdit())return;const id='clr~bg'+nid();const B=bgByDay();put('clr',{id,kind:'bg',n:String(name||'').trim(),as:'Background',days:Object.keys(B).join(', '),st:1,at:Date.now()});open.set('r:Background',true);if(!name)rsel=id;render();

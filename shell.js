@@ -226,7 +226,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
      ${H.isOwner()?`<button class="tl gset" onclick="GroveTeam.settings()">Settings</button>`:''}${H.isOwner()||((H.member()||{}).ow||[]).length?`<button class="tl gshare" onclick="GroveTeam.members()">Share</button>`:''}
      <button class="av" aria-label="Account menu" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">${e(ini)}</button>
      <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}
-  function backChip(){if(!prev||!H)return '';const t=D().tool(prev.tool);if(!t||!t.live||!H.canSee(t.id)||(view==='tool'&&GroveBoard.tool()===prev.tool))return '';
+  function backChip(){const gr=window.GroveGo&&GroveGo.ret();if(gr&&H&&view==='tool'){const t=D().tool(gr.t);if(t)return `<button class="gback" title="Back to ${e(t.name)}${gr.p&&gr.p!==t.name?' · '+e(gr.p):''}" onclick="GroveShell.back()">← ${e(gr.p&&gr.p!==t.name&&GroveBoard.tool()===gr.t?gr.p:t.name)}</button>`}
+    if(!prev||!H)return '';const t=D().tool(prev.tool);if(!t||!t.live||!H.canSee(t.id)||(view==='tool'&&GroveBoard.tool()===prev.tool))return '';
     return `<button class="gback" title="Back to ${e(t.name)}${prev.page&&prev.page!==t.name?' · '+e(prev.page):''} (⌘K, then return)" onclick="GroveShell.back()">← ${e(t.name)}</button>`}
   // the stage a screen belongs to: the stage page you're on, or the open tool's stage (the one you last picked if the tool
   // sits in several, otherwise its latest active stage)
@@ -494,7 +495,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   function tool(id,pg){if(id==='fin'){if(window.GroveBBCash)GroveBBCash.openFin();if(window.GroveBB)GroveBB.go('Cash Flow & Financing');id='budget'}const t=D().tool(id);if(!t||!t.live||!H)return;const b=$('gPrompt');if(b)b.remove();
     const was=view==='tool'?GroveBoard.tool():null;if(was&&was!==id)prev={tool:was,page:curPage()};
     view='tool';at({pid:H.id,view:'tool'});$('gShell').hidden=true;if(H.hold)H.hold();GroveBoard.show(H,id,pg)}
-  function back(){if(!prev||!H)return;const p=prev;tool(p.tool,p.page)}
+  function back(){if(window.GroveGo&&GroveGo.back())return;if(!prev||!H)return;const p=prev;tool(p.tool,p.page)}
   // after a refresh: straight back to the production and page this tab was on (no prompt)
   let restored=false,restoring=false;
   function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;restoring=true;
@@ -509,7 +510,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       if(a.view==='stage'&&a.stage&&STAGES().some(([k])=>k===a.stage)){stagePage(a.stage);return}
       hub()})();return true}
   async function closeCurrent(){prev=null;const b=$('gPrompt');if(b)b.remove();if(GroveBoard.tool()||GroveBoard.handle())await GroveBoard.leave();if(H){await H.close();H=null}}
-  async function home(){at(null);prev=null;pin=null;await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
+  async function home(){at(null);prev=null;if(window.GroveGo)GroveGo.clear();pin=null;await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
 
   // ---------- Jump to (⌘K)
   function jump(){if(!H)return;const j=$('gJump');j.hidden=false;

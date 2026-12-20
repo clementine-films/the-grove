@@ -55,6 +55,7 @@ tr.dropbad td:first-child{box-shadow:inset 6px 0 0 var(--bad)}
 .bone h3,.sec h3{margin:0 0 6px;font-size:11px;text-transform:capitalize}
 .legend{display:flex;gap:14px;margin-top:10px;font-size:11.5px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border:1px solid #888;vertical-align:-2px;margin-right:4px}
 /* panel */
+.lfact{font-size:13px;line-height:1.45;padding:3px 0}.lfact .lfadd{font-weight:700}
 .panel{width:0;overflow:hidden;border-left:1px solid var(--line);background:#fff;transition:width .15s}
 .panel.open{width:420px;overflow:auto;overscroll-behavior:contain}.pp{width:420px;padding-bottom:110px}
 .phd{padding:12px 16px 10px;border-bottom:1px solid var(--line)}
@@ -1356,9 +1357,11 @@ function castPanel(){const k=castSel,c=CAST[k];if(!c)return '';const st=statsOf(
  <div class="f"><label>Agent</label><input value="${esc(c.agent||'')}" onchange="${P_}.agent=this.value;saveSoon()"></div><div class="f"><label>ID</label><button class="btn sm" onclick="${P_}.lock=!${P_}.lock;render()">${c.lock?'Unlock ID '+castNo(k):'Lock ID '+castNo(k)}</button></div></div></div>
  <div class="sec"><h3>Private · owners and editors only</h3><div class="g2"><div class="f"><label>Phone</label><input type="tel" value="${esc(c.phone||'')}" onchange="${P_}.phone=this.value;render()"></div><div class="f"><label>Email</label><input type="email" value="${esc(c.email||'')}" onchange="${P_}.email=this.value;render()"></div></div></div>
  <div class="sec"><h3>Scenes and dates</h3>${scDates(st.scs)}</div>${imgSec}`}
-function locPanel(){const n=locSel,L=LOCS[n]=LOCS[n]||{};const st=statsOf(locScenes(n));const f=(k,l,ta)=>`<div class="f"><label>${l}</label>${ta?`<textarea rows="2" onchange="LOCS[locSel]['${k}']=this.value;render()">${esc(L[k]||'')}</textarea>`:`<input value="${esc(L[k]||'')}" onchange="LOCS[locSel]['${k}']=this.value;render()">`}</div>`;
+function locPanel(){const n=locSel,L=LOCS[n]=LOCS[n]||{};const st=statsOf(locScenes(n));const own=window.GroveOwner?GroveOwner.of(L):{n:L.contact||''};const at=(k,id)=>({t:'loc',p:'Shooting Locations',f:'#gpl-'+(id||k),o:{run:['GrovePeople.pickLoc',n]},title:'Locations'});
+ // the place's details and availability live in Locations; this panel shows them (fix-1 1.8, item 4)
+ const f=(k,l,v,id)=>`<div class="f"><label>${l}</label><div class="lfact">${v?GroveGo.fact(esc(v),at(k,id)):GroveGo.fact('Add in Locations',at(k,id),'lfadd')}</div></div>`;
  return `<div class="phd" style="background:#fff;border-top:6px solid #3c4650"><div class="k"><h2>${esc(n)}</h2><button class="x" onclick="locSel=null;render()">✕</button></div><div>Location · ${st.scs.length} scene${st.scs.length===1?'':'s'}</div></div>
- <div class="sec"><h3>Details</h3><div class="f"><label>Name (renames it on every scene)</label><input value="${esc(n)}" onchange="renameLoc(locSel,this.value)"></div>${f('address','Address',1)}<div class="g2">${f('contact','Contact')}${f('hours','Hours')}</div>${f('parking','Parking and load-in',1)}${f('notes','Notes',1)}</div>
+ <div class="sec"><h3>Details</h3>${f('name','Name',n)}${f('address','Address',L.address)}<div class="g2">${f('contact','Owner',[own.n,own.p,own.em].filter(Boolean).join(' · '),'ownn')}${f('hours','Hours',L.hours)}</div>${f('parking','Parking',L.parking)}${f('notes','Internal notes',L.notes)}</div>
  <div class="sec"><h3>Sets shot here</h3><div>${[...new Set(st.scs.map(sc=>S[sc].set))].map(esc).join('<br>')}</div></div>
  <div class="sec"><h3>Scenes and dates</h3>${scDates(st.scs)}</div>${imgSec}`}
 function renameLoc(a,b){b=b.trim();if(!b||a===b)return;for(const sc in S)if(S[sc].loc===a)S[sc].loc=b;LOCS[b]=Object.assign({},LOCS[b]||{},LOCS[a]||{});delete LOCS[a];locSel=b;try{if(window.GroveBB&&GroveBB.retag)GroveBB.retag(a,b)}catch(x){}
@@ -1688,7 +1691,9 @@ function avSec(P_,list,who){const id='av'+Math.random().toString(36).slice(2,7);
  <span class="avd"><input type="date" id="${id}a" title="From"> to <input type="date" id="${id}b" title="To (leave blank for one day)"></span><input id="${id}n" placeholder="Note, e.g. theater show nights"><button class="btn sm or" onclick="avAdd('${P_.replace(/'/g,"\\'")}','${id}')">Add</button></div></div>`}
 function avAdd(P_,id){const g=x=>document.getElementById(id+x).value;const from=g('a');if(!from){toast('Pick a date');return}let to=g('b')||from;if(to<from)[to]=[from];const o=eval(P_);o.av=o.av||[];o.av.push({kind:g('k'),from,to,time:tmin(g('t')),note:g('n').trim()});render()}
 {const _cp=castPanel;castPanel=function(){const h=_cp();const c=CAST[castSel];if(!c)return h;c.av=c.av||[];return h.replace('<div class="sec"><h3>Scenes and dates</h3>',avSec(`CAST['${castSel}']`,c.av,c.ch)+'<div class="sec"><h3>Scenes and dates</h3>')}}
-{const _lp=locPanel;locPanel=function(){const h=_lp();const L=LOCS[locSel];L.av=L.av||[];return h.replace('<div class="sec"><h3>Scenes and dates</h3>',avSec(`LOCS['${locSel.replace(/'/g,"\\'")}']`,L.av,locSel)+'<div class="sec"><h3>Scenes and dates</h3>')}}
+{const _lp=locPanel;locPanel=function(){const h=_lp();const L=LOCS[locSel]||{};const av=L.av||[];
+ const sec=`<div class="sec"><h3>Availability</h3><div class="lfact">${GroveGo.fact(av.length?av.map(a=>esc(avText(a))+(a.note?' · '+esc(a.note):'')).join('<br>'):esc(locSel)+' is available every day.',{t:'loc',p:'Shooting Locations',f:'#gpl-av .avadd select',o:{run:['GrovePeople.pickLoc',locSel]},title:'Availability · Locations'})}</div></div>`;
+ return h.replace('<div class="sec"><h3>Scenes and dates</h3>',sec+'<div class="sec"><h3>Scenes and dates</h3>')}}
 {const _ep=elPanel;elPanel=function(){const h=_ep();const e=EL[elSel];e.av=e.av||[];return h.replace('<div class="sec"><h3>Scenes and dates</h3>',avSec(`EL['${elSel}']`,e.av,e.name)+'<div class="sec"><h3>Scenes and dates</h3>')}}
 // checks
 {const _ev=evaluate;evaluate=function(B){applyCal();const E=_ev(B);const L=E.L,ct=E.ct;
@@ -2418,6 +2423,7 @@ boot();
 <script src="shell.js"></script>
 <script src="grove-comments.js"></script>
 <script src="grove-details.js"></script>
+<script src="grove-go.js"></script>
 <script src="grove-team.js"></script>
 <script src="grove-print.js"></script>
 <script src="grove-change.js"></script>

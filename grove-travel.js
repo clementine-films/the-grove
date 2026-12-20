@@ -372,9 +372,6 @@
 
   // ---------- typed values never change by themselves: when what they were based on changes, ask (shared change card)
   function changeCards(F,R){const GC=window.GroveChange;if(!GC||!canEdit())return '';const p=F.plan;const out=[];
-    if(p.crewCall!=null&&p.ccB!=null&&Math.round(p.ccB)!==Math.round(F.onset)){const nx=p.crewCall+(F.onset-p.ccB);
-      out.push(GC.card({src:'SCHEDULE',who:'On-set call changed',title:`Crew call ${clk(p.crewCall)} was typed when the on-set call was ${clk(p.ccB)}. It’s now ${clk(F.onset)}.`,
-        btns:[{l:'Keep '+clk(p.crewCall),on:'GroveTravel.ccKeep()'},{l:'Move crew call to '+clk(nx),p:1,on:`GroveTravel.ccMove(${nx})`}]}))}
     for(const v of p.veh){const V=R.V[v.id];if(!V||v.leave==null||!v.lb||v.lb.dl==null||V.deadline==null||Math.round(v.lb.dl)===Math.round(V.deadline))continue;const nx=v.leave+(V.deadline-v.lb.dl);
       out.push(GC.card({src:'CALL TIMES',who:esc(v.name||'Vehicle'),title:`${esc(v.name||'Vehicle')}’s departure ${clk(v.leave)} was typed for a ${clk(v.lb.dl)} arrival. ${V.binder?esc(first(V.binder.name))+'’s call now needs it by':'It’s now needed by'} ${clk(V.deadline)}.`,
         btns:[{l:'Keep '+clk(v.leave),on:`GroveTravel.lbKeep('${v.id}')`},{l:'Leave '+clk(nx),p:1,on:`GroveTravel.fixLeaveV('${v.id}',${nx})`}]}))}
@@ -392,7 +389,7 @@
     // phase tabs, and the phase's Crew Meet line
     const phT=`<div class="jb-phases" role="tablist">${ph0.map(([k,l,s])=>`<button type="button" role="tab" class="${k===ph?'on':''}" onclick="GroveTravel.phase('${k}')"><span class="lg">${l}</span><span class="sh">${k==='in'?'Getting in':k.startsWith('mv')?'Co. move':'Home'}</span><small>${s}</small></button>`).join('')}</div>`;
     let ml='';const dis=ed?'':'disabled';
-    if(ph==='in'&&F.meet)ml=`<div class="jb-ml"><span>${meetLab(F.meet)}</span>${ed?`<button class="jb-a" onclick="GroveTravel.meetAsk('in')">Change</button>`:''}<label>Crew call <input class="t" ${dis} data-fk="cc" value="${clk(F.crewCall)}" onchange="GroveTravel.setDay('crewCall',this.value)"></label><label>Load-in <input class="n" type="number" min="0" step="5" ${dis} data-fk="li" value="${p.loadIn??''}" onchange="GroveTravel.setDay('loadIn',this.value)"> min</label>${ed?`<button class="jb-a" onclick="GroveTravel.meetDel('in')">Remove Crew Meet</button>`:''}</div>`;
+    if(ph==='in'&&F.meet)ml=`<div class="jb-ml"><span>${meetLab(F.meet)}</span>${ed?`<button class="jb-a" onclick="GroveTravel.meetAsk('in')">Change</button>`:''}<span>Crew call <b>${window.GroveGo?GroveGo.fact(clk(F.crewCall),{t:'call',p:'Days',f:'input[aria-label="Crew call"]',o:{day:F.d},title:'Crew call · Days'}):clk(F.crewCall)}</b></span><label>Load-in <input class="n" type="number" min="0" step="5" ${dis} data-fk="li" value="${p.loadIn??''}" onchange="GroveTravel.setDay('loadIn',this.value)"> min</label>${ed?`<button class="jb-a" onclick="GroveTravel.meetDel('in')">Remove Crew Meet</button>`:''}</div>`;
     else if(ph.startsWith('mv')&&(p.mvm||{})[+ph.slice(2)]){const mm=GP().meetOf(p.mvm[+ph.slice(2)]);ml=`<div class="jb-ml"><span>${meetLab(mm)}</span>${ed?`<button class="jb-a" onclick="GroveTravel.meetAsk('${ph}')">Change</button><button class="jb-a" onclick="GroveTravel.meetDel('${ph}')">Remove Crew Meet</button>`:''}</div>`}
     else if(ph==='home')ml=`<div class="jb-ml"><span>Wrap ${clk(F.wrap)}</span><label>Crew load-out <input class="n" type="number" min="0" step="5" ${dis} data-fk="lo" value="${p.loadOut??(F.CM?F.CM.loadOut:'')}" onchange="GroveTravel.setDay('loadOut',this.value)"> min</label></div>`;
     const E=errandsOf(F,ph);
@@ -790,7 +787,7 @@
       const sc_=secOf(d,v,F,R);return {veh:[v.name||'',v.kind||''].filter(Boolean).join(' · ')||'Vehicle',sec:sc_?[sc_.t!=null?clk(sc_.t):'',sc_.place].filter(Boolean).join(' · '):'',driver:dv?dv.name||'':'',call:V.dep,pass:(V.aboard||[]).filter(o=>o.id!==v.driver).map(o=>o.name).filter(Boolean),eq:C.filter(it=>((F.plan.cargo||{})[it.k]||{}).veh===v.id).map(x=>x.name)}})}catch(x){return []}}
   window.GroveTravel={nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
       if(n.meet)for(const x of F.people)if(x.kind==='crew'&&x.rep==='meet')n.ppl[x.id]={way:'meet'};save(day,n)}}render()},
-    day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
+    day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},getDay:()=>day,setDay(k){if(k!=null){day=+k;psel=null;vsel=null;resetAsk=false}},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
     setP,setHome,setDay,setV,addV,delV,cargo:setCargo,leg,copy,copyGo,suggest:doSuggest,applySug,rules:rulesModal,ruleAdd,ruleSet,ruleDel,
     phase(k){phase=k;try{sessionStorage.setItem('g.tvPh',k)}catch(x){}render()},find(v){findQ=String(v||'').trim().toLowerCase();render()},
     openG(k){openG.has(k)?openG.delete(k):openG.add(k);render()},ckOpen(){ckOpen=!ckOpen;render()},printMenu(){printOpen=!printOpen;render()},
