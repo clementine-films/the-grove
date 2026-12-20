@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><title>The Grove · Schedule Mock</title>
+<meta name="claude:search" content="An interactive mock of The Grove's Schedule, a film production stripboard. Strips drag between shoot days, each day carries a bar of its hours, and scene, day, banner and cast panels open beside the board with every field. A Light view shows each day's sky and sun path.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111;--or:#bd5103;--slate:#3c4650;--rule:#ddd6c9;--desk:#f3f0e9;--tint:#f6ece3;--red:#b00012;--green:#1f6b2a;--amb:#fcecc0;--ambt:#5c4200}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:400 13px/1.4 Lato,sans-serif;color:var(--ink);background:var(--desk);display:flex;flex-direction:column;height:100vh;overflow:hidden;font-variant-numeric:lining-nums tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+b{font-weight:700}.g{font-family:"EB Garamond",serif;font-weight:600}
+:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+.btn{border:1.5px solid #111;background:#fff;padding:6px 12px;font-weight:700;white-space:nowrap}.btn:hover{background:var(--tint)}.btn.o{background:var(--or);border-color:var(--or);color:#fff}.btn.o:hover{background:#a34502}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* header */
+#hd{height:50px;background:#161616;color:#fff;display:flex;align-items:center;gap:12px;padding:0 18px;flex:none;white-space:nowrap}
+#hd img{width:28px;height:28px}#hd .w{font:italic 600 23px "EB Garamond",serif;color:#f3e7d2}#hd .nyu{border:1.5px solid #c9a7ff;color:#e3d2ff;font-size:11px;font-weight:700;padding:0 6px}
+#hd .r{margin-left:auto;display:flex;gap:8px;align-items:center}#hd .hb{border:1.5px solid #fff;padding:5px 11px;font-weight:700}#hd .hb.o{background:var(--or);border-color:var(--or)}#hd .j{background:#2b2b2b;width:190px;padding:7px 11px;display:flex;justify-content:space-between}
+#hd .av{width:30px;height:30px;border-radius:50%;background:var(--or);border:1.5px solid #f3e7d2;display:grid;place-items:center;font-weight:700;font-size:11px}
+#st{height:44px;background:#fff;border-bottom:1px solid var(--rule);display:flex;align-items:stretch;padding:0 20px;flex:none;position:relative;z-index:30;white-space:nowrap}
+#st>button{padding:0 16px;display:flex;align-items:center;gap:8px;border-bottom:3px solid transparent}#st>button.a{font-weight:700}#st>button.here{border-color:var(--or);background:var(--tint)}#st i{width:8px;height:8px;border-radius:50%;background:var(--or)}
+#st .ph{margin:auto 0 auto auto;background:var(--or);color:#fff;font:italic 600 17px "EB Garamond",serif;padding:5px 14px;height:32px;border:0}#st .ph:hover{background:#a34502}
+#menu{position:absolute;top:43px;left:172px;background:#fff;border:2px solid #111;box-shadow:0 10px 26px rgba(0,0,0,.22);display:none;width:520px}
+#menu.on{display:block}#menu .cols{display:grid;grid-template-columns:1fr 1fr}#menu .cols>div{padding:8px}#menu .cols>div+div{border-left:1px solid var(--rule)}
+#menu .t{display:flex;align-items:center;gap:11px;width:100%;padding:5px 8px;border-left:4px solid transparent}#menu .t:hover,#menu .t.on{background:var(--tint)}#menu .t.on{border-color:var(--or);font-weight:700}
+#menu .ic{width:34px;height:30px;flex:none;border:1px solid #111;background:#f3e7d2;overflow:hidden;display:grid;place-items:center}#menu .ic.k{background:#111}#menu .ic svg{width:28px;height:28px;display:block}
+.bdg{margin-left:auto;background:var(--red);color:#fff;border-radius:10px;min-width:19px;text-align:center;font-weight:700;font-size:11.5px;padding:1px 5px}
+#menu .ft{border-top:1px solid var(--rule);padding:10px 16px;display:flex;gap:18px;font-weight:700}#menu .ft button{font-weight:700}#menu .ft :first-child{color:var(--or);margin-right:auto}
+/* body */
+#bd{flex:1;display:flex;min-height:0}
+#sd{width:176px;background:#fff;border-right:1px solid var(--rule);padding:14px 0;flex:none;overflow:auto}
+#sd h4{font:italic 600 16px "EB Garamond",serif;color:var(--or);margin:12px 16px 3px}#sd h4:first-child{margin-top:0}#sd a{display:block;padding:6px 16px;border-left:4px solid transparent}#sd a.on{background:var(--tint);border-color:var(--or);font-weight:700}
+#mn{flex:1;overflow:auto;padding:20px 26px 40px;min-width:0;overscroll-behavior:contain}
+#dk{width:390px;flex:none;background:#fff;border-left:1.5px solid #111;overflow:auto;display:none;overscroll-behavior:contain}#dk.on{display:block}
+#dk .h{background:#161616;color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:flex-start}#dk .h h2{margin:0;font:600 23px/1.15 "EB Garamond",serif}#dk .h button{margin-left:auto;font-size:17px;padding:2px 6px;color:#fff}
+#dk h3{font:600 18px/1.2 "EB Garamond",serif;margin:0 0 8px}
+.kv{display:grid;grid-template-columns:112px 1fr;gap:6px 12px}.kv dt{font-weight:700;font-size:12px}.kv dd{margin:0}
+.tp{display:flex;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap}.tp h1{font:600 31px/1.05 "EB Garamond",serif;margin:0}.tp .sp{flex:1}
+.sw{display:inline-flex;border:1.5px solid #111;background:#fff}.sw button{padding:6px 14px;font-weight:700}.sw button.on{background:#111;color:#fff}
+.tabs{display:flex;gap:24px;border-bottom:1.5px solid #111;margin-bottom:16px;flex-wrap:wrap}.tabs span{padding:0 0 8px;border-bottom:3px solid transparent;margin-bottom:-1px}.tabs .on{font-weight:700;border-color:var(--or)}
+.fig{display:flex;gap:30px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}.fig b{margin-left:7px}
+.tag{display:inline-block;padding:1px 8px;font-weight:700;font-size:12px}.tag.r{background:var(--red);color:#fff}.tag.a{background:var(--amb);color:var(--ambt)}.tag.ok{background:#d9ecd9;color:#12501a}.tag.l{border:1px solid #111;font-weight:400}.tag.k{background:#111;color:#fff}.tag.p{background:#f6d9dc;color:#8a000e}
+.paper{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;display:none;gap:16px;z-index:60;align-items:center}.undo.on{display:flex}.undo button{font-weight:700;color:#ffb27a}
+
+#dk{width:430px}#mn{padding:18px 24px 50px}
+.bar1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}.bar1 .sp{flex:1}.btn.s{padding:4px 10px}
+.pop{position:relative}.pop>div{display:none;position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:2px solid #111;z-index:25;min-width:210px;padding:6px;box-shadow:0 10px 24px rgba(0,0,0,.2)}.pop.on>div{display:block}.pop>div button{display:block;width:100%;padding:7px 10px}.pop>div button:hover{background:var(--tint)}
+.bone{border:1.5px dashed #111;margin-bottom:14px;background:transparent}.bone .bh{padding:6px 12px;display:flex;gap:10px;align-items:baseline}.bone .bl{max-height:150px;overflow:auto;background:#fff}
+/* a day */
+.day{margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.25);background:#fff}
+.band{--b:#161616;background:var(--b);color:#fff;display:grid;grid-template-columns:30px auto minmax(220px,1fr) auto;align-items:center;gap:6px 18px;padding:12px 18px 12px 8px;cursor:pointer}.day.now .band{--b:#bd5103}.band.sel{box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #111}
+.band .tw{font-size:16px;color:#fff;width:30px;height:34px;text-align:center}.band .nm{font:600 38px/.95 "EB Garamond",serif;white-space:nowrap}.band .dt{line-height:1.3;white-space:nowrap}.band .who{display:flex;gap:16px;align-items:center}.band .sun{font-size:11.5px;line-height:1.35;white-space:nowrap}
+.band .fg{display:flex;gap:20px;text-align:left;white-space:nowrap;line-height:1.15;font-size:12px}.band .fg .g{display:block;font-size:22px;line-height:1.1}
+.hbar{position:relative;height:40px;background:rgba(255,255,255,.14)}.hbar button,.hbar span.b{position:absolute;top:0;bottom:0;background:var(--c);color:#111;border-right:1.5px solid var(--b);display:grid;place-items:center;font:600 17px "EB Garamond",serif;overflow:hidden}.hbar span.b{background:rgba(255,255,255,.5)}.hbar button:hover{box-shadow:inset 0 0 0 2px #111}.hbar button.sel{box-shadow:inset 0 0 0 3px #111}.hbar .lim{position:absolute;top:-5px;bottom:-5px;width:2px;background:#fff}.hbar button.bad::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--red)}
+.hrs2{position:relative;height:13px;font-size:10.5px;line-height:13px}.hrs2 span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.hbar .lim u{position:absolute;right:6px;top:12px;font-size:11px;text-decoration:none;color:#fff;white-space:nowrap}
+.N .band{gap:4px 12px;grid-template-columns:24px auto minmax(120px,1fr) auto;padding-right:12px}.N .band .nm{font-size:32px}.N .band .who{gap:12px}.N .band .fg{gap:12px}.N .band .fg .g{font-size:19px}.N .band .lim u{display:none}
+/* strips */
+.row{display:grid;align-items:start;position:relative;border-bottom:1px solid rgba(0,0,0,.16);background:var(--c);padding:9px 14px 9px 0;touch-action:pan-y}
+.W .row{grid-template-columns:34px 52px 40px 72px minmax(170px,1fr) 88px 46px 40px 28px 50px 62px 68px 68px 68px}.N .row{grid-template-columns:34px 52px 82px minmax(150px,1fr) 46px 48px 62px 62px 72px}
+.row>*{padding:0 5px}.row .n{text-align:right}.row.hdr{background:var(--slate);color:#fff;font-weight:700;font-size:11.5px;padding-top:5px;padding-bottom:5px;align-items:end;line-height:1.2}.row.hdr small{font-weight:400}
+.row .sc{font:600 29px/.9 "EB Garamond",serif}.row .set{font-weight:700}.row .du{font-weight:700}.row:not(.hdr):hover{box-shadow:inset 0 0 0 1.5px #111}.row.sel{box-shadow:inset 0 0 0 3px #111!important;z-index:2}
+.C .row:not(.hdr){padding-top:3px;padding-bottom:3px}.C .row .sc{font-size:20px;line-height:1}.C .row .syn{display:none}
+.row .gr{cursor:grab;user-select:none;touch-action:none;text-align:center;font-weight:900;letter-spacing:-2px;line-height:1.6}.row .ed{position:absolute;left:0;top:0;bottom:0;width:8px;padding:0;background:var(--red)}.row .ed.am{background:#e0a100}
+.row input{width:100%;border:1px solid transparent;background:none;text-align:right;padding:1px 3px}.row input:hover,.row input:focus{border-color:#111;background:#fff}
+.row.ban{background:#e4e0d7;padding-top:6px;padding-bottom:6px;align-items:center}.row.ban .lb{grid-column:2/-4;display:flex;gap:10px;align-items:center}.N .row.ban .lb{grid-column:2/-3}.ty{border:1.5px solid #111;background:#fff;font-weight:700;font-size:11.5px;padding:0 8px;min-width:54px;text-align:center}
+.ins{position:absolute;left:8px;bottom:-10px;width:19px;height:19px;background:#111;color:#fff;display:none;z-index:8;text-align:center;line-height:18px;font-weight:900;padding:0!important}.row:hover .ins{display:block}
+.eod{background:#161616;color:#fff;padding:7px 18px;display:flex;gap:18px;flex-wrap:wrap}.tot{border-top:2px solid #111;padding:10px 0;display:flex;gap:26px;font-size:15px}
+.row.lift{position:fixed;z-index:50;box-shadow:0 14px 30px rgba(0,0,0,.36);pointer-events:none}.row.gap{background:repeating-linear-gradient(135deg,#fff 0 6px,#f0e4d8 6px 12px)!important}.row.gap>*{visibility:hidden}
+/* panel */
+.ph{background:var(--c);padding:14px 18px 14px;position:sticky;top:0;z-index:6}.ph.k{color:#fff}.ph .t{display:flex;align-items:flex-start;gap:14px}.ph .big{font:600 78px/.78 "EB Garamond",serif;margin:0;display:block;letter-spacing:-.02em}.ph .sl{font-weight:700;font-size:14px;line-height:1.3}.ph .nv{margin-left:auto;display:flex;gap:2px}.ph .nv button{width:30px;height:30px;text-align:center;font-size:17px;font-weight:700}.ph .nv button:hover{background:rgba(0,0,0,.12)}
+.mvr{display:flex;gap:7px;padding:10px 18px;border-bottom:1px solid var(--rule);align-items:center}.ptabs{display:flex;border-bottom:1.5px solid #111;padding:0 18px;gap:20px;position:sticky;z-index:5;background:#fff}.ptabs button{padding:10px 0 8px;border-bottom:4px solid transparent;margin-bottom:-1.5px}.ptabs button.on{font-weight:700;border-color:var(--pc,#bd5103)}
+.sec{border-bottom:1px solid var(--rule);padding:0 18px}.sec>button[data-fd]{display:flex;width:100%;align-items:baseline;gap:9px;padding:11px 0}.sec>button[data-fd] .g{font-size:19px;line-height:1.1}.sec>button[data-fd] .vl{margin-left:auto}.sec>button[data-fd]+div{padding:0 0 14px}#dk .btn{flex:none;align-self:center;width:auto;min-height:0}
+.fl{display:grid;grid-template-columns:repeat(6,1fr);gap:9px 10px}.f{display:block;font-weight:700;font-size:11.5px;grid-column:span 2}.f.w3{grid-column:span 3}.f.w6{grid-column:span 6}.f input,.f select,.f textarea,.in{display:block;width:100%;font:400 13.5px Lato,sans-serif;border:1px solid #111;background:#fff;padding:6px 8px;border-radius:0;margin-top:3px;font-variant-numeric:lining-nums tabular-nums}.f textarea{resize:vertical}.in.da,.f input.da{border-style:dashed}::placeholder{color:#111;opacity:1;font-style:italic}select.in{width:auto;margin:0}
+.chs{display:flex;flex-wrap:wrap;gap:6px}.ch{border:1.5px solid #111;padding:3px 9px;font-weight:700;background:#fff}.ch.on{background:#111;color:#fff}.el{display:grid;grid-template-columns:7px 104px 1fr;gap:0 10px;border-bottom:1px solid var(--rule);align-items:center;min-height:34px}.el i{background:var(--d);align-self:stretch}.el .it{display:flex;flex-wrap:wrap;gap:5px;padding:5px 0}.el .it span{border:1px solid #111;padding:2px 3px 2px 8px;display:inline-flex;gap:5px}.el .it button{font-weight:700;padding:0 4px}
+.sg{border:1.5px dashed #111;padding:8px 10px;display:flex;gap:8px;align-items:center}.sg button{font-weight:900;font-size:15px;padding:2px 6px}
+.dur{font:600 46px/1 "EB Garamond",serif}.stk{display:flex;height:26px;border:1px solid #111;margin:10px 0 6px;background:#fff}.stk span{background:var(--q);transition:width .2s;overflow:hidden}.pt{display:grid;grid-template-columns:14px 1fr 26px 84px;gap:8px;align-items:center;border-bottom:1px solid var(--rule);padding:6px 0}.pt u{width:14px;height:14px;background:var(--q);border:1px solid #111}.pt .in{margin:0;text-align:right;padding:4px 7px}.ib{width:20px;height:20px;border:1.3px solid #111;border-radius:50%;text-align:center;font:italic 600 13px/17px "EB Garamond",serif}.tip{grid-column:1/-1;background:var(--tint);padding:7px 10px}
+.nt{display:grid;grid-template-columns:1fr 24px;gap:4px 8px;margin-top:10px;font-weight:700;font-size:11.5px}.nt textarea{grid-column:1/-1;margin:0}
+.lm{position:relative;height:22px;border:1px solid #111;background:#fff;margin:7px 0 5px}.lm i{position:absolute;left:0;top:0;bottom:0;background:#111;transition:width .2s}.lm b{position:absolute;top:-5px;bottom:-5px;width:2.5px;background:var(--or)}
+.dots{display:grid;grid-template-columns:30px 1fr repeat(5,26px);align-items:center;border-bottom:1px solid var(--rule);padding:8px 0;gap:0 4px}.dots .o{width:22px;height:22px;display:grid;place-items:center;font-weight:700;font-size:11.5px}.dots .o.y{background:#111;color:#fff}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;padding:8px;width:300px}.keys b{white-space:nowrap}
+/* light */
+.lt{display:grid;grid-template-columns:150px 1fr;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.25)}.lt .d{background:#161616;color:#fff;padding:9px 13px;line-height:1.35;width:100%}.lt .d.now{background:var(--or)}.lt .d .g{font-size:27px;line-height:1;display:block}.lt .sky{position:relative;height:84px}.lt .sky svg{position:absolute;inset:0;width:100%;height:100%}.lt .ln{position:relative;height:50px;background:#fff}
+.lt .bk{position:absolute;top:0;bottom:0;background:var(--c);border-right:1px solid #fff;padding:4px 8px;overflow:hidden;white-space:nowrap;font-size:12px;line-height:1.3}.lt .bk:has(.e){padding-left:13px}.lt .bk b{font-size:11.5px}.lt .bk .g{font-size:19px;line-height:1}.lt .bk.ban{background:#e4e0d7;display:grid;place-items:center;padding:0}.lt .bk.sel{box-shadow:inset 0 0 0 3px #111}.lt .bk .e{position:absolute;left:0;top:0;bottom:0;width:7px}.lt .bk.dk{border-bottom:7px solid #111}
+.hrs{position:relative;height:34px;margin-left:150px}.hrs span{position:absolute;transform:translateX(-50%);text-align:center;font-size:11.5px;line-height:1.3;white-space:nowrap}
+.sf{display:grid;grid-template-columns:230px minmax(0,1fr) 190px;gap:24px;padding:16px 22px;align-items:center;margin-bottom:14px}.N .sf{grid-template-columns:190px minmax(0,1fr) 190px;gap:18px}.T .sf{grid-template-columns:190px minmax(0,1fr)}
+.lts{width:100%;border-collapse:collapse}.lts td{padding:6px 4px;border-bottom:1px solid var(--rule)}.lts td:first-child{width:26px}.lts i{display:block;width:18px;height:18px;border:1px solid #111}.lts .n{text-align:right}
+.mvr{flex-wrap:wrap}.T .lt .bk{padding-left:4px;padding-right:0;font-size:10.5px;letter-spacing:-.2px}.T .lt .bk:has(.e){padding-left:10px}.T .lt .bk:has(.e) .e{width:6px}.T .band .who{display:grid;gap:8px 10px;grid-template-columns:auto auto;row-gap:0}.T .band .nm{grid-row:1/3;align-self:center;font-size:30px}.T .band .sun br{display:none}.T .band .sun span+span{margin-left:8px}.T .hrs2 span:nth-child(even){display:none}.T .row{grid-template-columns:34px 46px 70px minmax(150px,1fr) 40px 42px 58px 62px 72px!important}
+@media(max-width:1340px){#dk{width:390px}}
+@media(max-width:1100px){#sd{display:none}#hd .x{display:none}}
+@media(max-width:800px){#st{overflow-x:auto}#hd .j,#hd .nm{display:none}#mn{padding:12px 10px 60px}.N .band{grid-template-columns:24px minmax(0,1fr) auto;padding:10px}.T .row{grid-template-columns:30px 44px minmax(0,1fr) 62px 70px!important}.band .hbw{grid-column:1/-1;order:5}.T .band .nm{font-size:27px}.N .band .who{gap:0 8px}.band .dt{font-size:12px}.T .band .sun{font-size:10.5px}.T .band .sun span+span{margin-left:5px}.N .band .fg .x2,.N .band .fg>span{font-size:11px}.N .band .fg{flex-direction:column;gap:2px}.N .band .fg>span{display:flex;gap:6px;justify-content:space-between;align-items:baseline}.N .band .fg .g{font-size:16px}.sf svg{max-width:210px;justify-self:center}.N .row>.h6{display:none}.N .row.ban .lb{grid-column:2/-3}#dk.on{position:fixed;inset:60px 0 0 0;width:auto;z-index:40;border-top:2px solid #111}.sf,.N .sf,.T .sf{grid-template-columns:1fr}.pop>div{right:auto;left:0}.hrs,.lts .ds{}.lt{grid-template-columns:78px 1fr}.hrs{margin-left:78px}.lt .d{padding:8px}.lt .d .g{font-size:20px}}
+</style></head><body>
+<header id="hd"><img alt="" src="%%MARK%%"><span class="w">The Grove</span><span class="nm">/ &nbsp;<b>Sample · Orchard Hours</b></span><span class="nyu">NYU</span><span class="nm">/ &nbsp;<b>Schedule</b></span><span class="r"><button class="hb x" id="uB" aria-label="Undo">↶</button><span class="x">Saved</span><span class="j">Jump To… <span>⌘K</span></span><span class="hb x">Script Desk</span><span class="hb x">Shot Plot</span><span class="hb o">Share</span><span class="av">AD</span></span></header>
+<nav id="st"></nav>
+<div id="bd"><aside id="sd"></aside><main id="mn" class="W"></main><aside id="dk" aria-label="Details"></aside></div>
+<div class="undo" id="un"><span></span><button>Undo</button></div>
+<svg width="0" height="0" style="position:absolute"><filter id="spcut" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -30 8.3" result="sp"/><feComposite in="SourceGraphic" in2="sp" operator="out"/></filter></svg>
+<script>
+%%JS%%
+</script></body></html>
