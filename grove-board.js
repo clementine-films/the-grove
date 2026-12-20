@@ -82,7 +82,7 @@
     o[H.id]={tool:TOOL,page};try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
   function where(pid){try{return JSON.parse(localStorage.getItem('g.where')||'{}')[pid]||null}catch(e){return null}}
 
-  function applyRemote(){clearTimeout(remoteT);if(!H||!PROD)return;if(SCN){remoteT=setTimeout(applyRemote,2000);return}
+  function applyRemote(){clearTimeout(remoteT);if(!H||!PROD)return;if(window.GroveKeep&&GroveKeep.pressed()){remoteT=setTimeout(applyRemote,60);return}if(SCN){remoteT=setTimeout(applyRemote,2000);return}
     push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.sdApplied=prod.sdApplied;PROD.fdc=prod.fdc;PROD.versions=prod.versions;PROD.title=prod.title;
     undoBusy=true;try{setData(st)}finally{undoBusy=false}
     last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
@@ -146,7 +146,7 @@
   function sdWatch(h){let mine=null,un=null,busy=false;
     const pull=async(id,up)=>{if(busy)return;busy=true;try{const src=h.get('sdsrc');if(src&&src.d&&src.d.id===id&&src.d.up===up)return;
         const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const cur=h.get('sdsrc');
-        if(!cur||!cur.d||cur.d.h!==hsh||cur.d.id!==id){h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});sdTakeOn(h)}}
+        if(!cur||!cur.d||cur.d.h!==hsh||cur.d.id!==id){h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});GroveKeep.free(()=>sdTakeOn(h))}}
       catch(e){}finally{busy=false}};
     const follow=()=>{const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;const id=sd&&sd.kind!=='fd'&&sd.by===(CFAccount.user()||{}).uid?sd.id:null;
       if(id===mine)return;if(un){un();un=null}mine=id;if(!id)return;const col=CFAccount.collection('scriptdesk');if(!col)return;

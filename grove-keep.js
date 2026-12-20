@@ -40,8 +40,8 @@
     return st}
   function restore(st){if(!st)return;
     // another page or tab: start at its top
-    if(st.at!==where()){window.scrollTo(0,0);for(const el of document.querySelectorAll('main,.main,#main,.gk-scroll'))el.scrollTop=0;return}
-    for(const b of st.boxes){const el=find(b.s,b.n,b.g);if(el){el.scrollTop=b.t;el.scrollLeft=b.l}}
+    if(st.at!==where()){document.querySelectorAll('.gk-prop').forEach(d=>d.remove());window.scrollTo(0,0);for(const el of document.querySelectorAll('main,.main,#main,.gk-scroll'))el.scrollTop=0;return}
+    for(const b of st.boxes){const el=find(b.s,b.n,b.g);if(el){el.scrollTop=b.t;if(b.t-el.scrollTop>1)prop(el,b.t);el.scrollLeft=b.l}}
     if(Math.abs(window.scrollY-st.y)>1||Math.abs(window.scrollX-st.x)>1)window.scrollTo(st.x,st.y);
     const f=st.focus;if(!f)return;const el=find(f.s,f.n,f.g);if(!el||el===document.activeElement&&!f.dirty)return;
     if(el.disabled||el.offsetParent===null&&el.getClientRects().length===0)return;
@@ -50,6 +50,34 @@
       try{if(f.ss!=null)el.setSelectionRange(f.ss,f.se)}catch(e){}}
     // keep the clicked row where it was on screen
     const r=el.getBoundingClientRect();if(f.top!=null&&Math.abs(r.top-f.top)>2&&!st.boxes.length)window.scrollBy(0,r.top-f.top)}
+  // a page that fills in a moment after it's drawn (a print preview) is held open at its height until it has, so it can't slip up
+  function prop(el,t){if(el.__prop){if(el.__prop.isConnected)return;el.__prop=null}const d=document.createElement('div');d.setAttribute('aria-hidden','true');d.className='gk-prop';d.style.cssText='height:'+(t+el.clientHeight)+'px;width:1px;float:left;margin:0 -1px 0 0;visibility:hidden;pointer-events:none';
+    const flex=/flex|grid/.test(getComputedStyle(el).display);if(flex){d.style.position='absolute';d.style.top='0';d.style.float='none';if(getComputedStyle(el).position==='static'){el.style.position='relative';d.__pos=1}}
+    el.insertBefore(d,el.firstChild);el.__prop=d;el.scrollTop=t;const t0=Date.now(),at=where();
+    const look=()=>{if(!d.isConnected){el.__prop=null;return}const y=el.scrollTop;d.style.display='none';const ok=el.scrollHeight-el.clientHeight>=y-1;if(ok||where()!==at||Date.now()-t0>4000){d.remove();el.__prop=null;if(d.__pos)el.style.position='';if(ok)el.scrollTop=y;return}d.style.display='';el.scrollTop=y;setTimeout(look,60)};setTimeout(look,60)}
+
+  // ---- a click is never lost to a redraw. Leaving a field saves it, and that redraws the page between the press and the
+  // release: the button that was pressed is gone, so the browser sends no click. It's sent to the same button here, as long as it
+  // is still the same thing in the same row and under the mouse. A teammate's change waits until the mouse is up (free).
+  let down=null;const ROW='tr,li,[data-cm],[data-sc],[data-shot],[data-key],[data-id]';
+  const said=el=>(el.textContent||'').trim().slice(0,60)+'|'+(el.getAttribute('aria-label')||'');
+  const rowName=el=>{const r=el.closest(ROW);if(!r)return '';const c=r.cells&&r.cells[0]||r;return sig(r)+'|'+(c.textContent||'').trim().slice(0,30)};
+  // a button that names what it acts on is the same button even when its words changed; one that goes by a place in a list isn't
+  const named=s=>(s[0]==='#'||/onclick=[^|]*'[^']+'|\|data-(id|key|sc|shot|day)=/.test(s))&&!/onclick=[^|]*[,(]\s*\d+\s*[,)](?![^|]*\|data-)/.test(s.replace(/\|data-day=\d+\|onclick=[^|]*/,''));
+  const act=el=>el.closest('button,a,label,summary,input,select,textarea,[onclick],[role="button"],[role="tab"],[role="option"]')||el;
+  window.addEventListener('pointerdown',e=>{if(e.button||!e.target||!e.target.closest){down={p:1};return}const a=act(e.target);down={p:1,m:e.pointerType==='mouse',x:e.clientX,y:e.clientY,el:e.target,a,s:sig(a),n:ordinal(a),g:a.tagName,w:said(a),r:rowName(a)}},true);
+  for(const n of ['pointerup','pointercancel','blur'])window.addEventListener(n,e=>{if(n==='blur'&&e.target!==window)return;if(down)down.p=0},true);
+  window.addEventListener('pointermove',e=>{if(down&&down.p&&e.pointerType==='mouse'&&!e.buttons)down.p=0},true);
+  let got=0;window.addEventListener('click',()=>{got++},true);
+  window.addEventListener('mouseup',e=>{const d=down;if(!d||!d.m||e.button||d.el.isConnected||Math.abs(e.clientX-d.x)>5||Math.abs(e.clientY-d.y)>5)return;const g0=got;
+    setTimeout(()=>{if(got!==g0)return;const el=find(d.s,d.n,d.g);if(!el||el.disabled||!named(d.s)&&(said(el)!==d.w||rowName(el)!==d.r))return;
+      const b=el.getBoundingClientRect();if(d.x<b.left-4||d.x>b.right+4||d.y<b.top-4||d.y>b.bottom+4)return;
+      const h=document.elementFromPoint(d.x,d.y),to=h&&el.contains(h)?h:el;if(h&&to===el&&h!==el&&!h.contains(el))return;
+      if(typing(el)||el.tagName==='SELECT')el.focus({preventScroll:true});
+      to.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:d.x,clientY:d.y,button:0,shiftKey:e.shiftKey,metaKey:e.metaKey,ctrlKey:e.ctrlKey,altKey:e.altKey}))},0)},true);
+  const pressed=()=>!!(down&&down.p);
+  // run now, or as soon as the mouse is up and its click has been handled; asked for twice, it runs once
+  const wait=new Set();function free(fn){if(!pressed()&&!wait.size){fn();return}wait.add(fn);if(wait.size===1){const go=()=>{if(pressed()){setTimeout(go,40);return}const L=[...wait];wait.clear();for(const f of L)try{f()}catch(x){console.error(x)}};setTimeout(go,40)}}
   let depth=0;
   // the page can still grow after a redraw (layouts applied on the next frame): scrolls are put back again then,
   // unless the person has scrolled in between
@@ -66,5 +94,5 @@
       if(again){again=false;setTimeout(()=>w(),0)}return out};w.__kept=true;window[name]=w}
   function install(){wrapGlobal('render')}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
-  window.GroveKeep={around,capture,restore,sig,install};
+  window.GroveKeep={pressed,free,around,capture,restore,sig,install};
 })();

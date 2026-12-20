@@ -9,13 +9,25 @@ removing people from the budget. Spec: the Master Findings doc's P-rows (Claude 
 "Sources" are the audit pages listed on its Source Index tab: read those findings, they say what each fix has to cover). Held, not agreed:
 the Schedule side menu folding away on a phone (she said "not yet").
 
+## Dec 18 (15:37–) — G&E stays on the Shot List; picking with gaps; no lost clicks, no jumping. BUILT AND LIVE (board-v1797640000). NEXT is still fix-1 at 1.2.
+Her report: after sending shots to a Light ID, their G&E "disappears from the shot list for good", and she couldn't skip shots when picking.
+- **G&E stays in view.** The gear still has one home (the Light ID), but the Shot List, the shot panel, the picked-shots bar and the shooting order show it, read live (`lpShown`, `lpIdGear` in grove-light.js), then the shot's own extras. Shots sent before this show theirs again by themselves. Typing in the cell only changes the shot's extras; a Light ID's item can't be dropped from one shot (a message says which Light ID has it).
+- **It comes back** to the shot when it leaves its Light ID: No Light ID, unticked in the picker, the Light ID deleted or pasted over, or New Light ID from a shot on another (`giveBack`; `shot.gx` = what it gave). A shot sent before `gx` existed gets the Light ID's gear.
+- An item typed again on a shot whose Light ID has it is the same item, counted once (replaces "counts on top" from 14:11; quantity goes on the Light ID).
+- **Picking:** the first shot counts wherever in its row it was clicked; an open list closes when ⌘ or ⇧ is held (it covered the rows below and took the clicks); with shots picked, a plain click on a shot's letter adds or takes off instead of clearing all; ⇧click keeps what ⌘click picked.
+- **My own save redraws nothing** (`take` in grove-data.js). It was read as a teammate's change and rebuilt the page about 2 seconds after every edit. A teammate's change waits until the mouse is up (`GroveKeep.pressed`, `GroveKeep.free`).
+- **A click is never lost to a redraw** (grove-keep.js): leaving a field saves it and rebuilds the page between press and release; the same button now still gets its click. Before: 17 of 24 pages lost it.
+- **Print previews hold the page's place** while they refill (`prop`).
+- Tests: show18 47 (1440, 1280, blank), 32 at 390 px (sample, blank); echo18 11; press18 every page, 1440 and 1280; still18 all 98 pages, 1440 and 390 px; ge2lid18 29, pick18 12, each18 35, gne18 67, lid18 72, type18 61, drag18 97, flow18 48, money 41, openundo 23, small 15.
+- Fail the same on the version before (not looked into): jbsteps 2 (crew call typed; start over keeps Crew Meet), grid 1 (a select's ↑ ↓), cover 1 (crew line order), ins 2 (two requests; removed one).
+
 ## Dec 18 (14:51–) — New Light ID For Each Setup. BUILT AND LIVE (board-v1797630000). NEXT is still fix-1 at 1.2.
 Agreed with Arsh Dhillon (replaces the "within a scene" idea in the 14:39 section). In the picked-shots bar's Light ID menu, with two or more shots picked (`lpEachSetup` in grove-light.js, `each` in grove-shotlist.js):
 - Picked shots share a new Light ID when the G&E (any order), the set and day or night all match, **even across scenes**. Shots with no G&E and shots already on a Light ID are skipped. One Undo step. The G&E moves onto the Light ID as with New Light ID (`takeGE`).
 - My readings, told to her: the D/N must be the same time of day (MORNING isn't DAY); CONTINUOUS / LATER / SAME take the scene before's; INT and EXT of one set name are two places; a scene with no set name matches only itself.
 - A shot with the setup plus one extra item gets its own Light ID, because its G&E doesn't match.
 - Fixed with it: a message was hidden behind the picked-shots bar; it now shows above it (`--slh`).
-- **Found, NOT fixed, older than this build:** the whole page is redrawn about 2 seconds after an edit (the save landing). If that happens between pressing and releasing the mouse, the click is lost (seen once in a test, then forced: press a scene's heading, `render()`, release → nothing picked). It can hit any button. Fix idea: hold that redraw while the pointer is down.
+- Found here: clicks lost to the redraw after an edit. Fixed in 15:37.
 - Tests: each18.mjs 35 at 1440 (sample and blank) and 1280, 33 at 390 px (sample and blank); lid18 72, ge2lid18 29, pick18 12, gne18 67, flow18 48, fix18 10, type18 61, drag18 97. Harness: firebase-tools 15 needs Java 25; `npm i firebase-tools@14` runs on the workspace's Java.
 
 ## Dec 18 (14:45–) — POLISH STAGE PLAN (The Grove + Script Desk). Agreed with Arsh Dhillon in chat where marked. NOTHING BUILT. It belongs to build-order item 10 (whole-site audit + polish pass); NEXT is still fix-1 at 1.2.

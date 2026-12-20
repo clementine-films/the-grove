@@ -126,10 +126,20 @@
       if(sh.length){const F=GroveCombo.F,B=[];let pre=[];const name=(kd,t)=>inL(F[kd].list(),t)||(F[kd].add(t),t);
         for(const t of sh){const kd=kindGE(t);if(kd==='fix'){B.push({fix:name('fix',t),o:pre});pre=[]}else(B.length?B[B.length-1].o:pre).push([kd,name(kd,t)])}if(!B.length)B.push({o:pre});
         k.rows=k.rows||[];B.forEach((b,i)=>{const r=k.rows[i]=Object.assign(row0(),k.rows[i]);if(b.fix)F.fix.push(r,b.fix,1);for(const [kd,t] of b.o)(r[kd]=r[kd]||[]).push(t)})}}
-    const have=gearOf(k);for(const x of on)if((x.gne||[]).length)x.gne=x.gne.filter(g=>!inL(have,g))}
+    // gx = what came off this shot, so it can go back when the shot leaves its Light ID
+    const have=gearOf(k);for(const x of on){const off=(x.gne||[]).filter(g=>inL(have,g));x.gx=[...(x.gx||[]),...off.filter(g=>!inL(x.gx,g))];if(off.length)x.gne=x.gne.filter(g=>!inL(have,g))}}
+  // what a shot's Light ID uses, and what the shot uses altogether. The Shot List and the shooting order show all of it, read from
+  // the Light ID, so the gear still has one home
+  const uniq=L=>L.reduce((o,g)=>inL(o,g)?o:(o.push(g),o),[]);
+  const idGear=x=>x&&x.light&&keyOK(x.light)?uniq(gearOf(SEQ.key[x.light]).filter(Boolean)):[];
+  window.lpIdGear=idGear;window.lpSameGE=(a,b)=>ng(a)===ng(b);
+  window.lpShown=x=>uniq([...idGear(x),...((x&&x.gne)||[])]);
+  window.lpAllGear=()=>uniq(Object.values(SEQ.key).flatMap(gearOf).filter(Boolean));
+  // a shot that leaves its Light ID gets back what it gave (one put on before that was kept gets the Light ID's gear)
+  function giveBack(x){if(!x||!x.light)return;const L=x.gx||idGear(x);x.gne=uniq([...L,...(x.gne||[])]);delete x.gx}
   window.lpTakeGE=takeGE;
   // shots put on a Light ID ('' = none, '__new' = the next letter); used by the Shot List's bar
-  window.lpAssign=(ids,L)=>{ids=ids.filter(id=>SEQ.shots[id]);if(!ids.length)return null;GroveShots.saved(()=>{if(L==='__new'){L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[row0()]}}for(const id of ids){const x=SEQ.shots[id];x.light=L;if(L&&SEQ.noL)delete SEQ.noL[x.sc]}if(L)takeGE(L,ids);render()});return L};
+  window.lpAssign=(ids,L)=>{ids=ids.filter(id=>SEQ.shots[id]);if(!ids.length)return null;const nw=L==='__new';GroveShots.saved(()=>{if(nw){L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[row0()]}}for(const id of ids){const x=SEQ.shots[id];if(!L||nw)giveBack(x);x.light=L;if(L&&SEQ.noL)delete SEQ.noL[x.sc]}if(L)takeGE(L,ids);render()});return L};
   // ---- New Light ID For Each Setup: picked shots sorted by what they need. The same G&E (in any order) on the same set, I/E and time
   // of day is one setup, whichever scene it's in; CONTINUOUS, LATER and the like take the time of day of the scene before.
   // Shots with no G&E, and shots already on a Light ID, are left as they are. All of it is one Undo step.
@@ -171,7 +181,7 @@
           if(has('pwr')){const t=low(V.pwr);r.pwr='';if(/^batter(y|ies)$/.test(t))r.fix.forEach(f=>{f.bat=1});else if(t){const id=Object.keys(SEQ.pwr||{}).find(p=>low(SEQ.pwr[p].name)===t||low(pwrLabel(SEQ.pwr[p]))===t);if(id)r.pwr=id;else pw.push(V.pwr)}}
           return r});
         const nt=[g.nm,g.note].filter(Boolean).join('. ');if(nt&&(has('note')&&g.note||!k.note))k.note=nt;if(has('nat'))k.nat=yes(g.nat);if(has('turn'))k.turn=yes(g.turn);
-        if(g.shots){const ids=shotsIn(g.shots,miss);if(ids.length){for(const x of Object.values(SEQ.shots))if(x.light===g.L)x.light='';for(const id of ids){SEQ.shots[id].light=g.L;if(SEQ.noL)delete SEQ.noL[SEQ.shots[id].sc]}takeGE(g.L,ids)}}}
+        if(g.shots){const ids=shotsIn(g.shots,miss);if(ids.length){for(const x of Object.values(SEQ.shots))if(x.light===g.L&&!ids.includes(x.id)){if(x.gx)giveBack(x);x.light=''}for(const id of ids){SEQ.shots[id].light=g.L;if(SEQ.noL)delete SEQ.noL[SEQ.shots[id].sc]}takeGE(g.L,ids)}}}
       render()});
     const un=a=>[...new Set(a)].join(', '),T=[];if(miss.length)T.push(`Shots not here: ${un(miss)}`);if(pw.length)T.push(`No power source named ${un(pw)}`);if(cut.length)T.push(`Columns not used: ${un(cut)}`);if(T.length)toast(T.join(' · '));
     const c=document.querySelector(`table.lp [data-cm="light:${J[0].L}"]`);if(c)c.closest('tbody').scrollIntoView({block:'nearest'})}
@@ -192,7 +202,7 @@
     lpNew(){const L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[{role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''}]};render();lpPick(L)},
     // a separate copy with the same lights, notes and natural light; its shots, image and Shot Plot link stay with the first one
     lpDup(L){const k=SEQ.key[L];if(!k)return;const N=nextLetter();GroveShots.saved(()=>{SEQ.key[N]={nat:!!k.nat,turn:false,note:k.note||'',rows:JSON.parse(JSON.stringify(k.rows||[]))};render()});lpPick(N)},
-    lpDel(L){if(lpSel===L)lpSel=null;for(const x of Object.values(SEQ.shots))if(x.light===L)x.light='';delete SEQ.key[L];render()},
+    lpDel(L){if(lpSel===L)lpSel=null;for(const x of Object.values(SEQ.shots))if(x.light===L){giveBack(x);x.light=''}delete SEQ.key[L];render()},
     lpNat(L){const k=SEQ.key[L];k.nat=!k.nat;render()},
     lpTurn(L){const k=SEQ.key[L];k.turn=!k.turn;render()},
     lpRowAdd(L){SEQ.key[L].rows.push({role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''});render()},
@@ -220,7 +230,7 @@
     lpPickQ(v){pickQ=v;drawPick(true)},
     lpPickShot(id,on){const x=SEQ.shots[id];if(!x)return;if(on)x.light=pick;else if(x.light===pick)x.light='';drawPick(true);render()},
     lpPickScene(sc,on){for(const x of Object.values(SEQ.shots))if(String(x.sc)===String(sc)){if(on)x.light=pick;else if(x.light===pick)x.light=''}drawPick(true);render()},
-    lpPickDone(){const L=pick;pick=null;closeModal();const nw=L?shotsOf(L).map(x=>x.id).filter(id=>!pickWas.has(id)):[];if(nw.some(id=>(SEQ.shots[id].gne||[]).length))GroveShots.saved(()=>{takeGE(L,nw);render()});else render();show(L)}});
+    lpPickDone(){const L=pick;pick=null;closeModal();const nw=L?shotsOf(L).map(x=>x.id).filter(id=>!pickWas.has(id)):[],out=L?[...pickWas].map(id=>SEQ.shots[id]).filter(x=>x&&!x.light):[];if(nw.length||out.length)GroveShots.saved(()=>{for(const x of out){x.light=L;giveBack(x);x.light=''}takeGE(L,nw);render()});else render();show(L)}});
   function drawPick(keep){if(!pick||!SEQ.key[pick])return;const q=pickQ.trim().toLowerCase();const by={};
     for(const x of seqShots()){const s=S[x.sc]||{};const slug=`${s.ie?s.ie+' ':''}${s.set||''}${s.dn?' – '+s.dn:''}`;
       if(q&&!(`${shotNm(x)} ${(x.type||[]).join(' ')} ${x.act||''} sc ${x.sc} ${slug}`.toLowerCase().includes(q)))continue;(by[x.sc]=by[x.sc]||[]).push(x)}
@@ -236,8 +246,8 @@
     else{const b=modal(inner);b.classList.add('lpbox');const m2=document.getElementById('mdl');if(m2)m2.onclick=e=>{if(e.target===m2)lpPickDone()}}}
 
   // ---- G&E chips per shot (same chip library as the plan's grip / modifiers); shown or hidden from the Columns menu
-  window.gneCell=(x,big)=>{const have=x.gne||[];const opts=(lib().grip||[]).filter(g=>!have.includes(g));
-    return `<span class="gne" onclick="event.stopPropagation()">${have.map((g,j)=>`<span class="chip">${esc(g)}<b class="cx" onclick="gneDel('${x.id}',${j})">✕</b></span>`).join('')}<select class="lpadd" aria-label="Add G&E" onchange="gneAdd('${x.id}',this.value)"><option value="">+</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}<option value="__new">New…</option></select></span>`};
+  window.gneCell=(x,big)=>{const have=x.gne||[],on=lpIdGear(x);const opts=(lib().grip||[]).filter(g=>!have.includes(g));
+    return `<span class="gne" onclick="event.stopPropagation()">${on.map(g=>`<span class="chip">${esc(g)}</span>`).join('')}${have.map((g,j)=>on.some(o=>lpSameGE(o,g))?'':`<span class="chip">${esc(g)}<b class="cx" onclick="gneDel('${x.id}',${j})">✕</b></span>`).join('')}<select class="lpadd" aria-label="Add G&E" onchange="gneAdd('${x.id}',this.value)"><option value="">+</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}<option value="__new">New…</option></select></span>`};
   window.gneAdd=async(id,v)=>{if(!v)return;if(v==='__new'){const n=await GroveAsk.text('New G&E');if(!n||!n.trim())return render();v=n.trim();if(!lib().grip.includes(v))lib().grip.push(v)}const x=SEQ.shots[id];x.gne=x.gne||[];if(!x.gne.includes(v))x.gne.push(v);render()};
   window.gneDel=(id,j)=>{SEQ.shots[id].gne.splice(j,1);render()};
   // ---- Columns menu on the Shot List (sl) and Day Shooting Order (so); hidden columns kept in SEQ.lay[t]

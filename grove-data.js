@@ -138,6 +138,8 @@
       // a newer edit of ours is still on its way: a teammate's change is merged into it, field by field, never dropped
       if(H._q.has(d.id)){if(r.by!==uid&&!r.n){const q=H._q.get(d.id);if(!q.x&&!r.x){q.d=merge3(parse(q._b),q.d,r.d);q._j=JSON.stringify(q.d);q._b=r._b;q.ar=r.ar||q.ar}else if(r.x&&!q.x){/* they removed it; ours stands */}}return null}
       if(cur&&cur._fly){if(r.by!==uid&&!r.n)cur._theirs=r;return null}
+      // my own save coming back, or the same content again: nothing to redraw
+      if(cur&&!r.n&&!cur.n&&!cur._parts&&cur.x===r.x&&cur.t===r.t&&cur.ar===r.ar&&(r.x||cur._j===r._j)&&JSON.stringify(cur.w||[])===JSON.stringify(r.w)){cur.up=r.up;cur.by=r.by;cur._b=r._b;owedQ&&owedQ.delete(d.id);return null}
       if(r.n&&!r.d)r._parts=true;owedQ&&owedQ.delete(d.id);H.records.set(d.id,r);return d.id}
     const parse=j=>{if(j==null)return null;try{return JSON.parse(j)}catch(e){return null}};
     async function fillParts(ids){for(const id of ids){const r=H.records.get(id);if(!r||!r._parts)continue;let j='';
