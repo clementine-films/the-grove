@@ -26,7 +26,7 @@
 
   // ---- Shot Plot → The Grove vocabulary
   const SIZE={EWS:'EWS',WS:'Wide',FS:'Full Shot',MWS:'MW',MS:'Medium',MCU:'MCU',CU:'CU',ECU:'ECU',Insert:'Insert',OTS:'OTS','2-Shot':'Two Shot',POV:'POV'};
-  const MOVE={Static:'Static',Pan:'Pan',Tilt:'Tilt','Push in':'Push In','Pull out':'Pull Out','Dolly / track':'Tracking',Arc:'Arc','Whip pan':'Whip Pan'};
+  const MOVE={Static:'Static',Pan:'Pan',Tilt:'Tilt','Push in':'Push In','Pull out':'Pull Out','Dolly / track':'Tracking',Arc:'Arc','Whip pan':'Whip Pan','Pan left':'Pan','Pan right':'Pan','Tilt up':'Tilt','Tilt down':'Tilt','Crane / jib':'Crane Up','Zoom in':'Zoom In','Zoom out':'Zoom Out',Zoom:'Zoom In',Handheld:'Handheld Float'};
   const hasLt=su=>Array.isArray(su.lt);
   function rowsOf(su){const out=[];for(const l of su.lt||[]){
       const dim=[l.int!=null&&l.int!==100?Math.round(l.int)+'%':'',l.k?l.k+'K':''].filter(Boolean).join(' · ');
@@ -54,7 +54,7 @@
   const dayTxt=ds=>ds.length?(ds.length>1?'Days ':'Day ')+ds.join(', '):'';
   function newShot(L,key,suId,o){const sp=o.s||{};const id='p'+hash(key+'~'+suId+'~'+(sp.id||o.k));
     if(SEQ.shots[id])return SEQ.shots[id];
-    const x=SEQ.shots[id]={id,spx:sp.id||undefined,sc:String(o.sc),sh:o.sh||seqNextShot(o.sc),type:SIZE[sp.sz]?[SIZE[sp.sz]]:[],lens:'',rig:'',mv:MOVE[sp.mv]?[MOVE[sp.mv]]:[],light:L,act:sp.d||'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''};return x}
+    const x=SEQ.shots[id]={id,spx:sp.id||undefined,sc:String(o.sc),sh:o.sh||seqNextShot(o.sc),type:SIZE[sp.sz]?[SIZE[sp.sz]]:[],lens:'',rig:'',mv:String(sp.mv||'').split(' + ').map(m=>MOVE[m]).filter(Boolean),light:L,act:sp.d||'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''};return x}
 
   function libAdd(rows,su){const lb=SEQ.lib||(SEQ.lib=lpLibDefault());lb.fix=lb.fix||{};
     for(const l of su.lt||[])if(l.n&&!(l.n in lb.fix))lb.fix[l.n]=+l.w||0;
@@ -82,14 +82,14 @@
     const now=shotKeys(sc,su),seen=new Set(sp.shs||[]),tk=new Set(now.map(o=>o.k));
     /* a shot relettered in Shot Plot (P10): the same shot, matched by Shot Plot's own id (spx), or the one shot that left this
        setup when exactly one arrived, takes the new letter and keeps everything typed here (lens, takes, boards, its day) */
-    const gone0=[...seen].filter(kk=>!tk.has(kk)),new0=now.filter(o=>!seen.has(o.k)&&o.sc);const ren=new Set(),renK=new Set();
+    const sids=new Set((su.sx||[]).map(s=>s.id)),mineX=x=>!!x&&x.spk===sp.key&&sids.has(x.spx);const gone0=[...seen].filter(kk=>!tk.has(kk)),new0=now.filter(o=>!seen.has(o.k)&&o.sc);const ren=new Set(),renK=new Set();
     for(const o of new0){const sid=o.s&&o.s.id;let x=sid?Object.values(SEQ.shots).find(z=>z.spx===sid&&String(z.sc)===String(o.sc)):null;let old=x?String(x.sc)+'|'+U(x.sh):null;
       if(!x&&gone0.length===1&&new0.length===1){const [s1,s2]=gone0[0].split('|');const y=findShot(s1,s2);if(y&&y.light===L&&String(y.sc)===String(o.sc)){x=y;old=gone0[0]}}
-      if(!x||U(x.sh)===o.sh)continue;const taken=Object.values(SEQ.shots).some(z=>z!==x&&String(z.sc)===String(o.sc)&&U(z.sh)===o.sh);
+      if(!x||U(x.sh)===o.sh||mineX(x))continue;const taken=Object.values(SEQ.shots).some(z=>z!==x&&String(z.sc)===String(o.sc)&&U(z.sh)===o.sh);
       live.push({t:'ren',k:o.k,old,x,sh:taken?null:o.sh,sid});ren.add(old);renK.add(o.k)}
     for(const kk of seen){if(tk.has(kk)||ren.has(kk))continue;const [s1,s2]=kk.split('|');const x=findShot(s1,s2);
-      if(!x||x.light!==L)live.push({t:'seen',k:kk,drop:true});else if(held(x).length)wait.push({t:'off',k:kk,x});else live.push({t:'off',k:kk,x})}
-    for(const o of now){if(seen.has(o.k)||renK.has(o.k))continue;if(!o.sc){live.push({t:'seen',k:o.k});continue}const x=findShot(o.sc,o.sh);
+      if(!x||x.light!==L||mineX(x))live.push({t:'seen',k:kk,drop:true});else if(held(x).length)wait.push({t:'off',k:kk,x});else live.push({t:'off',k:kk,x})}
+    for(const o of now){if(seen.has(o.k)||renK.has(o.k))continue;if(!o.sc){live.push({t:'seen',k:o.k});continue}const x=o.s&&o.s.id&&Object.values(SEQ.shots).find(z=>z.spk===sp.key&&z.spx===o.s.id)||findShot(o.sc,o.sh);
       if(!x)live.push({t:'new',k:o.k,o});else if(x.light===L)live.push({t:'seen',k:o.k});else if(held(x).length)wait.push({t:'on',k:o.k,x,from:x.light});else live.push({t:'on',k:o.k,x})}
     return {L,sc,su,live,wait}}
   function apply(L,ops,su){const k=SEQ.key[L];const sp=k.sp;const shs=new Set(sp.shs||[]);
@@ -115,9 +115,10 @@
       for(const l of L0){const st=(SEQ.spl||{})[l.id];if(!st||!st.on||!idx(l.id))continue;
         // new setups come in as new Light IDs
         for(const {sc,su} of setups(l.id)){if((st.out||[]).includes(su.id)||linkedL(l.id,su.id)||!gScene(sc.num)||!hasLt(su))continue;
+          if(su.g&&su.g.s&&su.g.pid===h.id&&!guessL(su))continue;/* sent from the Shot List: its shots have no Light ID, or the Light ID is gone here */
           const L=guessL(su)||nextLetters(1)[0];const isNew=!SEQ.key[L];
           if(isNew)SEQ.key[L]={nat:!(su.lt||[]).length,turn:!!su.tn,note:'',rows:[]};
-          SEQ.key[L].sp={key:l.id,su:su.id,name:su.name,sc:String(sc.num),rf:null,gf:isNew?'':null,shs:[]};
+          const mine=su.g&&su.g.s&&!isNew;SEQ.key[L].sp={key:l.id,su:su.id,name:su.name,sc:String(sc.num),rf:mine?tHash(su):null,gf:isNew?'':null,shs:mine?shotKeys(sc,su).filter(o=>{const x=findShot(o.sc,o.sh);return x&&x.light===L}).map(o=>o.k):[]};
           if(isNew)setRows(SEQ.key[L],su);did=true;notes.push(`Light ID ${L} added from Shot Plot (Sc ${sc.num} · ${su.name})`)}
         for(const L of Object.keys(SEQ.key)){const s=SEQ.key[L].sp;if(!s||s.key!==l.id)continue;const d=diff(L);if(!d||!d.live.length)continue;
           apply(L,d.live,d.su);if(d.su)s.name=d.su.name;did=true;

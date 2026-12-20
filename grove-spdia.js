@@ -79,7 +79,7 @@
     window.open(`${SPURL}?grove=${encodeURIComponent(h.id)}&plot=${encodeURIComponent(key)}&build=${b64(o)}`,'_blank','noopener')}
   // a setup built for a Light ID comes back by itself, once, while that Light ID still has no picture
   function takeBuilt(){if(!canEdit())return false;let did=false;const h=H();if(!h)return false;
-    for(const l of links()){const ix=idx(l.id);if(!ix)continue;for(const sc of ix.scenes)for(const s of sc.setups){const g=s.g;if(!g||g.pid!==h.id||!g.L)continue;const k=SEQ.key[g.L];
+    for(const l of links()){const ix=idx(l.id);if(!ix)continue;for(const sc of ix.scenes)for(const s of sc.setups){const g=s.g;if(!g||g.pid!==h.id||!g.L||g.s)continue;const k=SEQ.key[g.L];
       if(!k||(k.img&&GroveImg.has(k.img))||!pic(l.id,s.id))continue;if(attach('lid',g.L,l.id,s.id,true)){did=true;if(SEQ.spb)delete SEQ.spb[g.L]}}}
     return did}
 
