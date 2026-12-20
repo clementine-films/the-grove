@@ -21,6 +21,7 @@ ok('five roles',(await tx('.fig')).includes('5'));await p.click('#rule');ok('cou
 await p.fill('#dt-bd','2026-11-04');ok('typed date is solid',await p.locator('#dt-bd.da').count()===0);await p.click('#un button');ok('undo',await p.locator('#dt-bd.da').count()===1);
 await p.click('#cal-post');ok('calendar tick',await p.isChecked('#cal-post'));await p.click('#f-dates');ok('dates fold',!(await has('.dts')));await p.click('#f-dates');
 await p.fill('#q','luz');await w(40);ok('search keeps focus',await ev(()=>document.activeElement.id)==='q');ok('search finds marisol only',(await p.locator('.rr').count())===1);await p.fill('#q','');
+ok('a date line per role',(await p.locator('.rr .dl').count())===5);await p.click('#mk-c3-x3');ok('a session mark opens it',(await p.locator('#sc-x3.on').count())===1);await view('Roles');await p.click('#tk-c1-cb');ok('a date tick goes to its date',await ev(()=>document.activeElement.id)==='dt-cb');
 await p.click('#rr-c1');ok('row opens the role',(await p.locator('#t-Candidates.on').count())===1&&(await tx('#dk')).includes('June'));await s('role_dock');await back();
 // ---- Wall
 await view('Candidates');await s('wall');await wide('wall');
@@ -52,10 +53,16 @@ await back();await p.click('#sc-x3');await p.click('#sa-x3-780');ok('actor opens
 // ---- Breakdown
 await view('Breakdown');await s('bd');await wide('bd');await p.click('#rbk-c2 .ln1');ok('picked',await has('#rbk-c2.sel'));await p.keyboard.press('Alt+ArrowUp');ok('⌥↑ moves Walt up',await ev(()=>document.querySelector('.rb').id)==='rbk-c2');await p.click('#rk-dRegular');ok('left out',await has('#rbk-dRegular.off'));await p.click('#cpb');
 // ---- the other ways to see it
-for(const m of ['mid','dir','blank']){await load(m);for(const v of ['Roles','Candidates','Sessions','Breakdown']){await view(v);await s(m+'_'+v);await wide(m+' '+v)}}
+for(const m of ['mid','day','dir','blank']){await load(m);for(const v of ['Roles','Candidates','Sessions','Breakdown']){await view(v);await s(m+'_'+v);await wide(m+' '+v)}}
 await load('dir');await view('Candidates');await p.click('#cc-s30-c3');await p.click('#pt-Contact');ok('director sees no cell',!(await has('#pcell'))&&!(await has('#rs-cell')));ok('director sees no notes',!(await has('#pnotes')));await p.click('#pt-Offer');ok('no rate for the director',!(await has('#orate')));await s('dir_panel');await back();
 await load('mid');await view('Roles');ok('callbacks in 5 days',(await tx('.dts')).includes('In 5 Days'));await view('Candidates');ok('mid wall has callbacks',await ev(()=>document.querySelectorAll('#ln-c3 .cell')[2].querySelectorAll('.cc').length)===3);
+await load('day');ok('opens on the session day',(await p.locator('#t-Sessions.on').count())===1);ok('now line',await has('#nowl'));ok('late slot',await has('#sr-x3-840.late'));await s('day');await wide('day');
+await p.click('#sr-x3-840 .tm');ok('slot focused',await has('#sr-x3-840.sel'));await p.keyboard.press('i');ok('I stamps in',!(await has('#sr-x3-840.late'))&&(await p.inputValue('#in-x3-840'))==='2:06 PM');await p.keyboard.press('o');ok('O stamps out',(await p.inputValue('#out-x3-840'))==='2:06 PM');
+await p.keyboard.press('ArrowDown');ok('arrow moves focus',await has('#sr-x3-860.sel'));await p.keyboard.press('ArrowDown');ok('to the empty slot',await has('#sr-x3-880.sel'));
+if(await has('.tray button')){await p.keyboard.press('Meta+Enter');ok('⌘Return places',!(await has('#pa-x3-880')))}
+await load('day');if(!ph&&await has('.tray button')){await p.locator('.tray button').first().dragTo(p.locator('#sr-x3-880'));ok('drag places',!(await has('#pa-x3-880')))}
+await p.click('#sprt');await p.click('#pvb');ok('printout names its session',(await tx('.pv')).includes('Callbacks · Mon, Nov 30'));await p.click('#mx');
 // ---- every control twice
-for(const m of ['s','mid','dir','blank']){for(const v of ['Roles','Candidates','Sessions','Breakdown']){await load(m);await view(v);if(v==='Candidates'&&m!=='blank'){if(!ph)await p.click('#cc-s31-c3');await crawl(m+' '+v+' wall','#mn');await load(m);await view(v);await p.click('#w-List');await crawl(m+' '+v+' list','#mn');await load(m);await view(v);await p.locator('.cc').first().click();for(const t of ['Rounds','Contact','Offer','Form']){if(await has('#pt-'+t)){await p.click('#pt-'+t);await crawl(m+' panel '+t,'#dk')}}}else{await crawl(m+' '+v,'#mn');if(await has('#dk.on')&&!ph)await crawl(m+' '+v+' dock','#dk')}}}
+for(const m of ['s','mid','day','dir','blank']){for(const v of ['Roles','Candidates','Sessions','Breakdown']){await load(m);await view(v);if(v==='Candidates'&&m!=='blank'){if(!ph)await p.click('#cc-s31-c3');await crawl(m+' '+v+' wall','#mn');await load(m);await view(v);await p.click('#w-List');await crawl(m+' '+v+' list','#mn');await load(m);await view(v);await p.locator('.cc').first().click();for(const t of ['Rounds','Contact','Offer','Form']){if(await has('#pt-'+t)){await p.click('#pt-'+t);await crawl(m+' panel '+t,'#dk')}}}else{await crawl(m+' '+v,'#mn');if(await has('#dk.on')&&!ph)await crawl(m+' '+v+' dock','#dk')}}}
 await load();await view('Sessions');await p.click('#sprt');await crawl('print window','#mdl');
 console.log(W,n-bad,'passed',bad,'failed',er);await b.close();
