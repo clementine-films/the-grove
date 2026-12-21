@@ -6,7 +6,7 @@
 (function(){
   const IN=96, M=0.4, FOOT=0.34;                       // page margin and footer band, inches
   const SZ={landscape:[11,8.5],portrait:[8.5,11]};
-  const KEEP='.sqkeep,.dayblock,.dsblk,.prsum,.prhd,.dsh,.dstl,.dsban,.dseod,.prbx,.prbdh,.calwrap,.cald,img,svg,tr,.prcover';
+  const KEEP='.sqkeep,.dayblock,.dsblk,.prsum,.prhd,.dsh,.dstl,.dsban,.dseod,.prbx,.prbdh,.calwrap,.cald,img,svg,tr,.prcover,.hk';
   const HEAD='.prhd,.dsh,.dsth,.prcat,h1,h2,h3,h4';      // never left alone at the bottom of a page
   const HEADROW='sday,dh';                             // table rows that belong with the row after them
 
@@ -70,7 +70,7 @@
     node.remove();if(tall)top=true;
     if(!isEl(node))return node;
     // keep-together blocks move whole, unless they start the page and still don't fit
-    if(matches(node,KEEP)&&!(top&&node.tagName==='DIV'&&node.matches('.dayblock,.dsblk,.calwrap')))return node;
+    if(matches(node,KEEP)&&!(top&&node.tagName==='DIV'&&node.matches('.dayblock,.dsblk,.calwrap,.hk')))return node;
     if(node.tagName==='TABLE')return fitTable(node,parent,top);
     const ch=kids(node);if(!ch.length)return node;
     const shell=node.cloneNode(false);parent.appendChild(shell);
@@ -80,7 +80,7 @@
       let rest=[r].concat(ch.slice(i+1));
       // a heading never sits alone at the bottom: take it along
       if(r===ch[i])while(kids(shell).length&&matches(kids(shell).at(-1),HEAD)){const hd=kids(shell).at(-1);hd.remove();rest.unshift(hd)}
-      if(!kids(shell).length){shell.remove();return node}
+      if(!kids(shell).length){shell.remove();rest.forEach(x=>node.appendChild(x));return node}   // nothing placed: it moves on whole, with what was tried
       const rem=node.cloneNode(false);rest.forEach(x=>rem.appendChild(x));return rem}
     return null}
 
