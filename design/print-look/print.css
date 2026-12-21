@@ -13,20 +13,30 @@ button,select,input{font:inherit;color:inherit}:focus-visible{outline:2px solid 
 #mn{flex:1;overflow:auto;padding:26px 28px 50px;overscroll-behavior:contain}#ms{position:absolute;left:-20000px;top:0;visibility:hidden}
 .wp{margin:0 auto 22px;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.24);background:#fff}.wp .pg{position:absolute;left:0;top:0;transform-origin:0 0}
 #busy{position:fixed;left:50%;top:128px;transform:translateX(-50%);width:270px;max-width:90vw;background:#fff;border:1.5px solid #111;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:13px 16px 16px;font-weight:700;font-size:14px;z-index:9}#busy[hidden]{display:none}#busy div{height:7px;background:#e8e1d5;margin-top:9px}#busy i{display:block;height:100%;width:4%;background:var(--or);transition:width .2s linear}
-/* ---- the house style: 0.5 in margins · EB Garamond 20 pt · Lato Bold 11 pt · Lato 10 pt · 1.5 pt rule ---- */
+/* ---- shared by the three directions: 0.5 in margins, Lato 10 pt, black by default, the theme color takes over when it's applied (--hb) ---- */
 .pg{background:#fff;color:#111;padding:.5in;font:10pt/1.35 Lato,sans-serif;font-variant-numeric:lining-nums tabular-nums;overflow:hidden;--hb:#111}
-.pg .ct{display:flow-root}
-.pg header{display:flex;justify-content:space-between;align-items:flex-end;gap:24pt;border-bottom:1.5pt solid #111;padding-bottom:6pt;margin-bottom:10pt}
-.pg header h1{font:600 20pt/1.05 "EB Garamond",serif;margin:0 0 3pt}.pg header b{font-size:11pt;line-height:1.25;display:block}.pg header .r{text-align:right;white-space:nowrap}
-.pg .inf{margin:0 0 9pt}.pg h2{font:700 11pt/1.2 Lato,sans-serif;margin:13pt 0 5pt}.pg .inf+h2,.pg header+h2,.pg h2:first-child{margin-top:0}
+.pg .ct{display:flow-root}.pg header h1,.pg dl,.pg dd,.pg header p{margin:0}.pg h2{margin:15pt 0 4pt}
 .pg table{width:100%;border-collapse:collapse;table-layout:fixed}.pg table+table{margin-top:12pt}
-.pg th{background:var(--hb);color:#fff;font-weight:700;text-align:left;padding:3.5pt 5pt;vertical-align:bottom;line-height:1.2}.pg td{padding:3.6pt 5pt;border-bottom:.5pt solid #8f8f8f;vertical-align:top;overflow-wrap:break-word}.pg .r{text-align:right}
-.pg tr.gr td{font-weight:700;font-size:11pt;padding:9pt 0 3pt;border-bottom:1pt solid #111}.pg tbody tr.gr:first-child td{padding-top:7pt}
-.pg .bad{color:var(--red)}.pg .bx{display:inline-block;width:9.5pt;height:9.5pt;border:1pt solid #111;vertical-align:-1pt;position:relative}.pg .bx.on::after{content:"";position:absolute;left:2.4pt;top:0;width:2.4pt;height:5.2pt;border:solid #111;border-width:0 1.4pt 1.4pt 0;transform:rotate(42deg)}
-.pg .bl td{height:24pt;border:.5pt solid #8f8f8f}.pg .sm td,.pg .sm th{padding-left:3pt;padding-right:3pt;font-size:9pt}
-.pg .sq td,.pg .sq th{font-size:8pt;padding:3.5pt 3pt;line-height:1.3}.pg .sq .st{background:#b6d7a8}.pg .sq td:nth-child(n+10){font-weight:700;white-space:nowrap}.pg .bn td{background:#e9e9e9;font-weight:700;border-bottom:.5pt solid #111}.pg .li{font-style:normal;font-weight:700;border:1pt solid #111;padding:1pt 4pt}
-.pg footer{position:absolute;left:.5in;right:.5in;bottom:.36in;display:flex;align-items:center;gap:10pt;font-size:8pt}.pg footer .nm{flex:1}.pg footer .pn{min-width:62pt;text-align:right}.pg .mk{background:var(--or);color:#fff;font-weight:700;font-size:7pt;padding:2pt 5pt}
-.th .pg{--hb:var(--or)}.bw .pg{--hb:#111;--red:#111}.bw .pg .mk{background:#111}.bw .pg .st{background:#dedede!important}
-@media(max-width:1180px){#tb{gap:9px 14px}#tb .sp{display:none}}
+.pg th{text-align:left;padding:3pt 5pt;vertical-align:bottom;line-height:1.2;font-weight:700;font-size:9pt}.pg td{padding:3.5pt 5pt;vertical-align:top;overflow-wrap:break-word}.pg .r{text-align:right}
+.pg .gr em{font-style:normal}.pg .bad{color:var(--red)}
+.pg .bx{display:inline-block;width:9.5pt;height:9.5pt;border:1pt solid #111;vertical-align:-1pt;position:relative}.pg .bx.on::after{content:"";position:absolute;left:2.4pt;top:0;width:2.4pt;height:5.2pt;border:solid #111;border-width:0 1.4pt 1.4pt 0;transform:rotate(42deg)}
+.pg .bl td{height:24pt}.pg .sm td,.pg .sm th{padding-left:2.5pt;padding-right:2.5pt;font-size:9pt}
+.pg footer{position:absolute;left:.5in;right:.5in;bottom:.34in;display:flex;align-items:center;gap:10pt;font-size:8pt}.pg footer .nm{flex:1}.pg footer .pn{min-width:62pt;text-align:right}.pg .mk{background:var(--or);color:#fff;font-weight:700;font-size:7pt;padding:2pt 5pt}
+/* Band: the Schedule's day band and the call sheet's dotted rows */
+.d-band .hb{background:var(--hb);color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:20pt;padding:20pt 16pt 13pt}
+.d-band .hb h1{font:600 34pt/.95 "EB Garamond",serif;letter-spacing:-.3pt}.d-band .hb p{margin-top:7pt;font-size:10.5pt}.d-band .hb i{font:italic 600 14pt/1 "EB Garamond",serif;margin-right:9pt}.d-band .hb dl{display:flex;gap:20pt;flex:none}.d-band .hb dt{font-size:8.5pt}.d-band .hb dd{font:600 15pt/1.1 "EB Garamond",serif;white-space:nowrap}
+.d-band .inf{margin:0;padding:7pt 16pt;border-bottom:1.5pt solid #111;font-weight:700}.d-band header+table,.d-band .inf+table{margin-top:7pt}.d-band h2,.d-band .gr td{font:600 16pt/1 "EB Garamond",serif}
+.d-band .gr td{padding:13pt 5pt 4pt;border-bottom:2pt solid var(--hb)}.d-band .gr em{float:right}.d-band h2{padding:0 5pt 4pt;border-bottom:2pt solid var(--hb);margin-bottom:0}
+.d-band tbody tr:not(.gr) td{border-bottom:1pt dotted #111}.d-band .bl td{border:1pt dotted #111}.d-band .bl{border-top:2pt solid var(--hb)}
+/* Credits: a film's end credits; names hang left of what belongs to them */
+.d-credits .hc{display:grid;grid-template-columns:1fr auto;align-items:end;gap:5pt 20pt;padding:16pt 0 26pt}.d-credits .hc h1{grid-column:1/-1;font:600 46pt/.88 "EB Garamond",serif;letter-spacing:-.9pt;color:var(--hb);margin-bottom:9pt}
+.d-credits .hc i{font:italic 600 15pt/1 "EB Garamond",serif;margin-right:9pt}.d-credits .hc .r span{margin-left:14pt}.d-credits .inf{margin:-15pt 0 20pt;font-weight:700}
+.d-credits th{border-bottom:.75pt solid #111}.d-credits th:first-child:empty{border:0}.d-credits .ld{font:italic 600 13pt/1.12 "EB Garamond",serif;text-align:right;padding-right:14pt;color:var(--hb);overflow-wrap:normal}.d-credits td{padding-top:2.6pt;padding-bottom:2.6pt}
+.d-credits .f1 td{padding-top:12pt}.d-credits .f1 .ld{padding-top:10.5pt}.d-credits tbody tr:first-child td{padding-top:6pt}.d-credits tbody tr:first-child .ld{padding-top:4.5pt}.d-credits .bl td{border-bottom:.75pt solid #111}
+/* Slate: a camera slate's boxes and the stripboard's black banners */
+.d-slate .hs{border:2.25pt solid var(--hb)}.d-slate .hs h1{background:var(--hb);color:#fff;font:600 29pt/1 "EB Garamond",serif;padding:9pt 12pt 11pt}.d-slate .hs dl{display:grid;grid-template-columns:1.35fr 1.1fr 1fr 1.1fr}.d-slate .hs dl div{padding:5pt 12pt 6pt}.d-slate .hs dl div+div{border-left:1.5pt solid var(--hb)}.d-slate .hs dt{font-size:8.5pt}.d-slate .hs dd{font:600 16pt/1.1 "EB Garamond",serif}
+.d-slate .inf{margin:0;border:2.25pt solid var(--hb);border-top:0;padding:5pt 12pt;font-weight:700}.d-slate header+table,.d-slate .inf+table{margin-top:11pt}.d-slate table{border:1.5pt solid var(--hb)}.d-slate th{border-bottom:1.5pt solid var(--hb)}
+.d-slate .gr td{background:var(--hb);color:#fff;font:600 13pt/1 "EB Garamond",serif;padding:3.5pt 5pt 5pt}.d-slate .gr em{float:right}.d-slate tbody tr:not(.gr) td{border-bottom:.75pt solid #111}.d-slate tbody td+td,.d-slate thead th+th{border-left:.75pt solid #111}.d-slate h2{background:var(--hb);color:#fff;font:600 13pt/1 "EB Garamond",serif;padding:3.5pt 6pt 5pt;margin-bottom:0}.d-slate .inf+h2,.d-slate header+h2{margin-top:11pt}
+.th .pg{--hb:var(--or)}.bw .pg{--hb:#111;--red:#111}.bw .pg .mk{background:#111}@media(max-width:1180px){#tb{gap:9px 14px}#tb .sp{display:none}}
 @media(max-width:760px){#sd{display:none}#ttl{display:none}#pick{display:block;flex:1 0 65%;min-width:0;border:1.5px solid #111;background:#fff;padding:9px;font-weight:700;font-size:16px;border-radius:0}#tb{padding:10px;gap:9px 12px}#mn{padding:14px 10px 40px}#tb .sp{display:none}.sw button{padding:8px 10px}.btn{padding:9px 16px}.ckl{min-height:36px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

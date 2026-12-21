@@ -82,19 +82,11 @@ for h,t in secs(R['sch-els'],2):
     rows.append({'g':T(h)});rows+=[[r[0],'*'+r[1].replace("'s","’s"),r[2],r[3],r[4]] for r in t[1:]]
 add(S,'elements-list','Elements List','Elements List',[tb(['ID','Element','Qty','Scenes','Shoot Days'],[8,48,8,18,18],rows,rt=[2])])
 add(S,'cast-list','Cast List','Cast List',[tb(['ID','Character','Actor','Shoot Days','Work','Hold'],[8,24,28,20,10,10],[[r[0],'*'+r[1].title()]+r[2:] for r in R['sch-cast'][2]['t'][1:]],rt=[4,5])])
-Z='Shot List Sequencer'
-rows=[]
-for r in R['seq'][2]['t'][1:]:
-    if len(r)==3:rows.append({'k':T(r[0].lower()),'x':[r[1],r[2]]});continue
-    a=r[9].split(' / ');rows.append([r[0],'~'+r[1]+' · '+r[2],'*'+r[3],r[4],r[5],r[6],'#'+r[7],r[8],'|'.join([a[0]]+[re.sub(r'(\d-)(\w+)',lambda m:m[1]+m[2].title(),a[1])]+a[2:]),r[10],r[11]])
-add(Z,'shotlist-sequence','Shotlist Sequence','Shotlist Sequence · Day 4 of 5 · Shooting Order',[tb(['#','Slugline','Shot','Type','Lens','Rig','Light','Mvmt.','Action On Screen','Start','Dur. (hh:mm)'],[3,15,6,9,7,8.5,6,8.5,23,8.5,7.5],rows,sq=1)],info='Crew Call 7:00 AM · 8 Shots · Day Ends 3:58 PM · 1 Turnaround · 1 Rig Change')
-t=R['seq-tot'][1]['t']
-add(Z,'scene-totals','Scene Totals','Scene Totals',[tb(['Scene','Slugline','Shots','Light IDs','First Lighting','Tweaks','Turnarounds','Frames','Inserts','Rig Changes','Sequenced','Estimate','Difference','Shot On'],[6,19,6,6,7.5,6.5,8.5,6.5,6,7,8.5,7,8,6],[(['*'+r[0]]+r[1:14]) if r[0]!='Total' else ['*Total','']+['*'+v for v in r[1:12]]+[''] for r in t[1:]],rt=list(range(2,13)),sm=1)],info='Times In Hours And Minutes (hh:mm)',ori='l')
 K='Casting & Scouting'
 add(K,'self-tapes','Self-Tapes List','Self-Tapes · Due Sat, Nov 21',[tb(['Actor','Role','Sides','Tape In','Notes'],[28,16,14,12,30],[['*Camila Rojas','Marisol','Sc 5','Yes',''],['*Nora Whitfield','June','Sc 3, 10','Yes',''],['*Frank Doyle','Walt','Sc 3','Yes','']])],date='Sat, Nov 21, 2026',th=1)
 add(K,'sign-in','Sign-In Sheet','Audition Sign-In · Callbacks',[tb(['Name','Role','Time In','Time Out','Union · Agent','Email','Mobile'],[20,12,10,10,16,18,14],[['']*7 for _ in range(22)],bl=1)],date='Tue, Dec 1, 2026',th=1)
 F=[('Dog next door barks at dusk','Farmhouse','Sound','',''),('Sink windows face the road: headlights at night','Farmhouse','Light & Weather','',''),('Porch circuit shares with the well pump','Farmhouse','Power','',''),('Route 94 is audible from the lower rows','Orchard','Sound','',''),('Barn has one 20 A circuit','Orchard','Power','',''),('Stand’s own sign is in every wide','Farm Stand','Look & Story','',''),('Customers park across the road: cones and a PA on Day 5','Farm Stand','Production','Ivy Chen','Tue, Dec 22')]
 add(K,'fix-list','Fix List','Fix List',[tb(['','To Do','Location','From','Owner','By'],[5,40,14,17,12,12],[['[]','*'+a,b_,c,d,e] for a,b_,c,d,e in F])],th=1)
 # keep the menu's groups together, tools in stage order
-order=[S,Z,'Producer Hat','People',K,C,N,W,Q];P.sort(key=lambda p:order.index(p['g']))
+order=[S,'Producer Hat','People',K,C,N,W,Q];P.sort(key=lambda p:order.index(p['g']))
 open('data.js','w').write('const PR='+json.dumps(P,ensure_ascii=False,separators=(',',':'))+';\n');print(len(P),[p['id'] for p in P])
