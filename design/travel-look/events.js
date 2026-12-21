@@ -7,8 +7,9 @@ const freshAll=m=>{const s=fresh(m);if(!s.blank)for(const d of [2,3,4,5])s.map[d
 const move=(arr,f)=>{const i=arr.findIndex(f);return i<0?null:arr.splice(i,1)[0]};
 function toOwn(P,ids){const g=(P.own.in||[]).find(x=>x.to==='set')||(P.own.in=P.own.in||[],P.own.in[P.own.in.push({id:'g'+Date.now().toString(36),mode:'Subway',to:'set',ppl:[]})-1]);for(const id of ids)if(!g.ppl.some(x=>x[0]===id))g.ppl.push([id,null])}
 function rmRow(id){ed('Row Removed',()=>{const P=P_();const v=move(P.veh,x=>x.id===id);if(v){const ids=[...new Set(['in','mv','home'].flatMap(ph=>(v[ph]||[]).flatMap(s=>s.who||[])))];toOwn(P,ids);if(S.dock&&S.dock.id===id)S.dock=null;S.sel=null;S.rmenu=null;return}
+ if(move(P.err||[],x=>x.id===id)){S.sel=null;S.rmenu=null;return}
  for(const ph in P.own){const g=move(P.own[ph],x=>x.id===id);if(g){if(ph==='in'){const o=P.own.in.find(x=>x.to==='set'&&x.id!==id);if(o)g.ppl.forEach(p=>{if(!o.ppl.some(y=>y[0]===p[0]))o.ppl.push([p[0],null])});else P.own.in.push(Object.assign(g,{id:g.id+'r',to:'set',after:null}))}S.sel=null;S.rmenu=null;return}}return false})}
-function pullPerson(P,id){for(const ph in P.own)for(const g of P.own[ph]){const i=g.ppl.findIndex(x=>x[0]===id);if(i>=0&&ph==='in')g.ppl.splice(i,1)}P.own.in=P.own.in.filter(g=>g.ppl.length)}
+function pullPerson(P,id){for(const ph in P.own)for(const g of P.own[ph]){const i=g.ppl.findIndex(x=>x[0]===id);if(i>=0&&ph==='in')g.ppl.splice(i,1)}P.own.in=P.own.in.filter(g=>g.ppl.length||g.keep)}
 function dropOn(pid,rowId){ed(`${fn(pid)} Moved`,()=>{const P=P_();const v=P.veh.find(x=>x.id===rowId);if(v){pullPerson(P,pid);for(const ph of ['in','mv','home'])(v[ph]||[]).forEach(s=>{if(s.who)s.who=s.who.filter(x=>x!==pid)});const st=v.in;const mi=st.findIndex(s=>s.k==='meet');
   if(mi>=0)st[mi].who=(st[mi].who||[]).concat(pid);else st.splice(st.length-1,0,{k:'pick',p:PP[pid].home,who:[pid],leg:[null,'Drive']});return}
  const g=(P.own.in||[]).find(x=>x.id===rowId);if(g){if(g.ppl.some(x=>x[0]===pid))return false;pullPerson(P,pid);P.veh.forEach(v=>['in','mv','home'].forEach(ph=>(v[ph]||[]).forEach(s=>{if(s.who)s.who=s.who.filter(x=>x!==pid)})));g.ppl.push([pid,null]);return}return false})}
@@ -28,20 +29,26 @@ const A={page:v=>{S.page=v;S.mpop=null;S.pm=false;S.tool=null;draw()},
  fixleave:v=>{const [id,t]=v.split(':');ed('Departure Changed',()=>{P_().veh.find(x=>x.id===id).leave=+t;delete P_().change})},
  fixown:v=>{const [id,p]=v.split(':');ed(`${fn(p)} Goes Own Way`,()=>{const P=P_(),x=P.veh.find(y=>y.id===id);for(const ph of ['in','mv','home'])(x[ph]||[]).forEach(s=>{if(s.who)s.who=s.who.filter(w=>w!==p)});x.in=x.in.filter((s,i)=>!(s.k==='pick'&&!(s.who||[]).length));toOwn(P,[p])})},
  addv:()=>ed('Vehicle Added',()=>{const P=P_(),id='v'+Date.now().toString(36);P.veh.push({id,name:'',kind:'Rental',seats:5,color:'#1f6f7a',driver:'',in:[{k:'start',p:'Driver’s home',who:[]},{k:'set',set:1,leg:[null,'Drive']}],home:[{k:'start',set:P.sets.length||1,who:[]},{k:'home',p:'Driver’s home',leg:[null,'Drive']}]});S.dock={k:'v',id};S.sel=id;setTimeout(()=>$('vName')&&$('vName').focus({preventScroll:true}),0)}),
- addride:()=>{S.md={k:'ride'};draw()},rideadd:()=>{const id=$('rWho').value,re=$('rRe').checked;S.md=null;ed('Rideshare Added',()=>{const P=P_();pullPerson(P,id);P.veh.push({id:'r'+Date.now().toString(36),name:'Rideshare',kind:'Rideshare',seats:1,color:'#2f5d8a',reimb:re,driver:null,skip:true,in:[{k:'start',p:fn(id)+'’s home',near:PP[id].home,who:[id]},{k:'set',set:1,leg:[null,'Drive']}]})})},
+ addride:()=>{S.md={k:'ride'};draw()},rideadd:()=>{const ids=[...document.querySelectorAll('#mdl [data-rw]:checked')].map(x=>x.dataset.rw),re=$('rRe').checked;if(!ids.length){toast('Pick Who Rides');return}S.md=null;ed('Rideshare Added',()=>{const P=P_();ids.forEach(id=>pullPerson(P,id));const [a,...rest]=ids;P.veh.push({id:'r'+Date.now().toString(36),name:'Rideshare',kind:'Rideshare',seats:4,color:'#2f5d8a',reimb:re,driver:null,skip:true,in:[{k:'start',p:fn(a)+'’s home',near:PP[a].home,who:[a]}].concat(rest.map(x=>({k:'pick',p:PP[x].home,who:[x],leg:[null,'Drive']}))).concat([{k:'set',set:1,leg:[null,'Drive']}])})})},
  meetask:v=>{S.mdPick=null;S.md={k:'meet',v};draw()},mdpick:v=>{S.mdPick=v;draw()},
  meetset:v=>{const k=S.mdPick;if(!k){toast('Pick A Place');return}S.md=null;ed('Crew Meet Set',()=>{const o=OPS.find(x=>x[0]===k);const m=o?{name:o[1],addr:o[2]}:{name:fn(k.slice(2))+'’s Home',addr:PP[k.slice(2)].home};const P=P_();if(v==='mv')P.mvMeet=m;else{const had=!!P.meet;P.meet=m;if(!had){const g=(P.own.in||[]).find(x=>x.to==='set');if(g){const crew=g.ppl.filter(x=>!PP[x[0]].cast);g.ppl=g.ppl.filter(x=>PP[x[0]].cast);P.own.in.unshift({id:'gm'+Date.now().toString(36),mode:'Subway',to:'meet',ppl:crew,after:[10,'Drive']});P.own.in=P.own.in.filter(x=>x.ppl.length)}}}})},
  meetdel:v=>ed('Crew Meet Removed · Crew Call Kept',()=>{const P=P_();if(v==='mv'){P.mvMeet=null;(P.own.mv||[]).forEach(g=>{if(g.to==='mvmeet')g.to='set2'});return}P.meet=null;for(const x of P.veh){x.in=x.in.filter(s=>s.k!=='meet');x.skip=true}(P.own.in||[]).forEach(g=>{if(g.to==='meet')g.to='set'})}),
- errand:v=>{S.md={k:'errand',v};draw()},errsave:v=>{const t=parseT($('eT').value,600);if(t===undefined){toast('Type a time like 12:10 PM');return}const e={what:$('eWhat').value.trim()||'Errand',who:$('eWho').value,where:$('eWhere').value.trim(),t,to:$('eTo').value};S.md=null;
+ errand:v=>{S.md={k:'errand',v};draw()},errsave:v=>{const t=parseT($('eT').value,600);if(t===undefined){toast('Type a time like 12:10 PM');return}const num=x=>{const n=$(x).value.trim();return n===''?null:Math.max(0,parseInt(n)||0)};const e={what:$('eWhat').value.trim()||'Errand',who:[...document.querySelectorAll('#mdl [data-ew]:checked')].map(x=>x.dataset.ew),from:$('eFrom').value.trim(),t,where:$('eWhere').value.trim(),lg1:[num('eM1'),$('eHow').value],back:$('eBack').value,lg2:[num('eM2'),$('eBack').value.startsWith('v')?'Drive':$('eBack').value],to:$('eTo').value};S.md=null;
   ed(v?'Errand Saved':'Errand Added',()=>{const P=P_();P.err=P.err||[];if(v)Object.assign(P.err.find(x=>x.id===v),e);else P.err.push(Object.assign({id:'e'+Date.now().toString(36),ph:S.ph},e))})},
  errdel:v=>{S.md=null;ed('Errand Removed',()=>{P_().err=P_().err.filter(x=>x.id!==v)})},
  rules:()=>{S.md={k:'rules'};draw()},radd:()=>ed('Rule Added',()=>{const t=$('rNew').value;S.rules.push({t,a:DAYPP[S.d][0],b:DAYPP[S.d][1],on:true})}),rdel:v=>ed('Rule Removed',()=>{S.rules.splice(+v,1)}),
  fadd:()=>{const v=$('fNew').value.trim();if(!v)return;ed('Added',()=>{S.first.push(v)})},fdel:v=>ed('Removed',()=>{S.first.splice(+v,1)}),
- copy:()=>{S.md={k:'copy'};draw()},copygo:v=>{S.md=null;ed(`Copied From Day ${v}`,()=>{const P=P_(),src=S.P[v];P.meet=src.meet?cl(src.meet):P.meet;P.veh=cl(src.veh).map(x=>{x.leave=null;['in','mv','home'].forEach(ph=>{if(!x[ph])return;if(ph==='mv'&&!P.moveAt){delete x.mv;return}x[ph].forEach(s=>{if(s.set)s.set=Math.min(s.set,P.sets.length)})});return x});const moved=new Set(P.veh.flatMap(x=>x.in.flatMap(s=>s.who||[])));P.own.in.forEach(g=>g.ppl=g.ppl.filter(p=>!moved.has(p[0])));P.own.in=P.own.in.filter(g=>g.ppl.length)})},
+ copy:()=>{S.md={k:'copy'};draw()},copygo:v=>{S.md=null;ed(`Copied From Day ${v}`,()=>{const P=P_(),src=S.P[v];P.meet=src.meet?cl(src.meet):P.meet;P.veh=cl(src.veh).map(x=>{x.leave=null;['in','mv','home'].forEach(ph=>{if(!x[ph])return;if(ph==='mv'&&!P.moveAt){delete x.mv;return}x[ph].forEach(s=>{if(s.set)s.set=Math.min(s.set,P.sets.length)})});return x});const moved=new Set(P.veh.flatMap(x=>x.in.flatMap(s=>s.who||[])));P.own.in.forEach(g=>g.ppl=g.ppl.filter(p=>!moved.has(p[0])));P.own.in=P.own.in.filter(g=>g.ppl.length||g.keep)})},
  suggest:()=>{S.md={k:'suggest'};draw()},sguse:()=>{S.md=null;ed('Suggested Plan Used',()=>{P_().veh.forEach(v=>{v.leave=null});delete P_().change})},
  ckopen:()=>{S.ckOpen=!S.ckOpen;draw()},
  chkeep:()=>ed('Kept',()=>{delete P_().change}),chfix:()=>ed('Departure Changed',()=>{const c=P_().change;P_().veh.find(x=>x.id===c.veh).leave=c.fix;delete P_().change}),
- vset:v=>{const [id,f,k]=v.split(':');ed('Changed',()=>{const x=P_().veh.find(y=>y.id===id);if(f==='kind'){if(x.kind===k)return false;x.kind=k}else if(f==='skip')x.skip=k==='1';else if(f==='reimb')x.reimb=k==='1';else x[f]=k})},
+ vset:v=>{const [id,f,k]=v.split(':');ed('Changed',()=>vSet(id,f,k))},
+ vout:v=>{const [id,t]=v.split(':');ed('Leaves The Crew Meet Changed',()=>{P_().veh.find(x=>x.id===id).out=+t})},
+ eleave:v=>{const [id,t]=v.split(':');ed('Errand Changed',()=>{P_().err.find(x=>x.id===id).t=+t})},
+ ridedel:v=>{const [id,p]=v.split(':');ed(`${fn(p)} Taken Off`,()=>{const P=P_(),x=P.veh.find(y=>y.id===id);x.in=x.in.filter(s=>!(s.k==='pick'&&(s.who||[]).includes(p)));x.in.forEach(s=>{if(s.who)s.who=s.who.filter(w=>w!==p)});toOwn(P,[p])})},
+ addown:()=>{S.md={k:'own',how:'Walk',to:S.ph==='home'?'home':P_().meet&&S.ph==='in'?'meet':'set'};draw()},
+ ownhow:v=>{S.md.how=v;draw()},ownto:v=>{S.md.to=v;draw()},
+ ownadd:()=>{const {how,to}=S.md;S.md=null;ed('Own Way Row Added',()=>{const P=P_();P.own[S.ph]=P.own[S.ph]||[];if(P.own[S.ph].some(g=>g.mode===how&&g.to===to))return false;P.own[S.ph].push({id:'o'+Date.now().toString(36),keep:1,mode:how,to,ppl:[],after:to==='meet'?[10,'Drive']:null,first:S.ph==='mv'?[null,how]:null})})},
  pset:v=>{const [id,f,k]=v.split(':');ed('Changed',()=>{const P=P_();P.ppl=P.ppl||{};const p=P.ppl[id]=P.ppl[id]||{};if(p[f]===k)return false;p[f]=k;if(f==='how'&&(k==='set'||k==='meet'))A_fixown(P,id)})},
  mz:v=>{const M=mapM();const z=Math.max(.5,Math.min(3,M.z*(v>0?1.25:.8)));M.x=500-(500-M.x)*z/M.z;M.y=310-(310-M.y)*z/M.z;M.z=z;draw()},
  fit:()=>{const M=mapM();M.z=1;M.x=0;M.y=0;draw()},base:v=>ed('',()=>{const M=mapM();if(M.base===v)return false;M.base=v}),tool:v=>{S.tool=S.tool===v?null:v;S.lineA=null;S.mpop=null;draw()},
@@ -55,6 +62,19 @@ const A={page:v=>{S.page=v;S.mpop=null;S.pm=false;S.tool=null;draw()},
  mpopx:()=>{S.mpop=null;S.tool=null;draw()},noteok:()=>{const t=$('noteIn').value.trim();const p=S.mpop;S.mpop=null;S.tool=null;if(!t){draw();return}ed('Note Added',()=>{const M=mapM();M.notes.push({id:'n'+Date.now().toString(36),t,x:(p.mx-M.x)/M.z,y:(p.my-M.y)/M.z})})},
  mx:()=>{S.md=null;draw()},
  lmode:v=>ed('',()=>{const L=legRef(S.md.v);if(L.get()[1]===v)return false;L.set(undefined,v)}),lmin:v=>ed('',()=>{const L=legRef(S.md.v);L.set(Math.max(0,(L.get()[0]||0)+(+v)))})};
+function vSet(id,f,k){const P=P_(),x=P.veh.find(y=>y.id===id);const home0=()=>({k:'start',p:x.driver?fn(x.driver)+'’s home':'Driver’s home',near:x.driver?PP[x.driver].home:'',who:x.driver?[x.driver]:[],tags:(x.in[0]||{}).tags});
+ if(f==='kind'){if(x.kind===k)return false;x.kind=k;if(k==='Rental'&&!x.rent)x.rent={house:'',addr:'',open:480,close:1080,pick:'before',ret:'after'};return}
+ if(f==='reimb'){x.reimb=k==='1';return}if(f==='xl'){x.xl=k==='1';return}
+ if(f==='skip'){const mi=x.in.findIndex(s=>s.k==='meet');if(k==='1'){if(mi<0)return false;const m=x.in.splice(mi,1)[0];if(m.who&&m.who.length)x.in.splice(mi,0,{k:'pick',p:P.meet.addr,who:m.who,leg:m.leg});x.skip=true;x.out=null}else{if(mi>=0)return false;x.in.splice(x.in.length-1,0,{k:'meet',leg:[null,'Drive']});x.skip=false}return}
+ if(f==='start'){if((x.start||'home')===k)return false;x.start=k;const mi=x.in.findIndex(s=>s.k==='meet');
+  if(k==='meet'){if(mi>0)x.in.splice(mi,1);x.in[0]={k:'meet',who:x.in[0].who,tags:x.in[0].tags};x.skip=false}else if(k==='place'){if(x.in[0].k==='meet')x.in[0]=home0();x.in[0].p=x.startP||x.sec||'Pacific St Lot';x.in[0].near=''}else{x.in[0]=Object.assign(home0(),{who:x.in[0].who,tags:x.in[0].tags})}return}
+ if(f==='pick'){x.rent.pick=k;x.in=x.in.filter(s=>s.k!=='rent');if(k==='morning')x.in.splice(1,0,{k:'rent',p:x.rent.house||'Rental House',leg:[null,'Drive']});return}
+ if(f==='ret'){x.rent.ret=k;if(!x.home)return;x.home=x.home.filter(s=>s.k!=='rent');if(k==='wrap')x.home.splice(x.home.length-1,0,{k:'rent',p:x.rent.house||'Rental House',leg:[null,'Drive']});return}
+ if(f==='hret'){if((x.hret||'straight')===k)return false;x.hret=k;if(!x.home)return;x.home=x.home.filter(s=>s.k!=='meet');if(k==='meetfirst')x.home.splice(1,0,{k:'meet',leg:[null,'Drive']});if(k==='dropfirst')x.home.splice(x.home.length-1,0,{k:'meet',leg:[null,'Drive']});return}
+ if(f==='end'){if((x.end||'home')===k)return false;x.end=k;if(!x.home)return;const L=x.home[x.home.length-1];if(k==='sec'){L.p=x.sec||'Where It’s Secured';L.near=''}else{L.p=x.driver?fn(x.driver)+'’s home':'Driver’s home';L.near=x.driver?PP[x.driver].home:''}return}
+ x[f]=k}
+function regroup(P,id,mode){const all=Object.values(P.own).flat();const g=(P.own.in||[]).find(x=>x.ppl.some(p=>p[0]===id));if(!g){toOwn(P,[id]);return regroup(P,id,mode)}if(g.mode===mode)return false;const pp=g.ppl.find(p=>p[0]===id);g.ppl=g.ppl.filter(p=>p[0]!==id);
+ let t=P.own.in.find(x=>x.mode===mode&&x.to===g.to);if(!t){t={id:'o'+Date.now().toString(36),mode,to:g.to,ppl:[],after:g.after};P.own.in.push(t)}t.ppl.push([id,null]);P.own.in=P.own.in.filter(x=>x.ppl.length)}
 function A_fixown(P,id){for(const v of P.veh)['in','mv','home'].forEach(ph=>(v[ph]||[]).forEach(s=>{if(s.who&&v.driver!==id)s.who=s.who.filter(w=>w!==id)}));toOwn(P,[id])}
 const curLeg=k=>{const b={'meet>s1':[10,'Drive'],'s1>s2':[25,'Drive'],'mvmeet>s2':[15,'Walk']}[k];if(b)return {m:b[0],mode:b[1]};const l=mapM().lines.find(x=>x.k===k);return {m:l?l.m:null,mode:l?l.mode:'Walk'}};
 document.addEventListener('click',e=>{if(e.target.matches('input,select,textarea,option,label'))return;const a=e.target.closest('[data-a]');
@@ -77,7 +97,12 @@ document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c||c==='fi
  if(c==='vdrv')return E('Driver Changed',()=>{const x=veh();x.driver=v;if(x.in[0]){x.in[0].who=v?[v]:[];x.in[0].p=v?fn(v)+'’s home':'Driver’s home';x.in[0].near=v?PP[v].home:''}pullPerson(P,v)});
  if(c==='vleave')return E('Departure Changed',()=>{const r=T(v,360);if(r===false)return false;veh().leave=r});
  const pp=()=>{P.ppl=P.ppl||{};return P.ppl[k]=P.ppl[k]||{}};
- if(c==='pfrom')return E('',()=>{pp().from=v});if(c==='ppick')return E('',()=>{pp().pick=v});if(c==='pmode')return E('',()=>{pp().mode=v});if(c==='pkeep')return E('',()=>{pp().keep=t.checked});if(c==='poff')return E('',()=>{pp().off=t.checked});
+ if(c==='vxl')return E('',()=>{veh().xl=t.checked});
+ if(c==='vstartp')return E('',()=>{const x=veh();x.startP=v.trim();if(x.start==='place')x.in[0].p=x.startP||x.sec||'Pacific St Lot'});
+ if(c==='rhouse'||c==='raddr')return E('',()=>{const x=veh();x.rent[c==='rhouse'?'house':'addr']=v.trim();['in','home'].forEach(ph=>(x[ph]||[]).forEach(s=>{if(s.k==='rent')s.p=x.rent.house}))});
+ if(c==='ropen'||c==='rclose')return E('Hours Changed',()=>{const r=T(v,600);if(r===false||r==null)return false;veh().rent[c==='ropen'?'open':'close']=r});
+ if(c==='vout')return E('Leaves The Crew Meet Changed',()=>{const r=T(v,360);if(r===false)return false;veh().out=r});
+ if(c==='pfrom')return E('',()=>{pp().from=v});if(c==='ppick')return E('',()=>{pp().pick=v});if(c==='pmode')return E(`${fn(k)} Moved To ${v}`,()=>{pp().mode=v;return regroup(P,k,v)});if(c==='pkeep')return E('',()=>{pp().keep=t.checked});if(c==='poff')return E('',()=>{pp().off=t.checked});
  if(c==='pcall')return E('Call Changed',()=>{const r=T(v,420);if(r===false)return false;pp().call=r});
  if(c==='pveh'){if(!v)return;dropOn(k,v);return}
  if(c==='msize')return E('Print Size Changed',()=>{mapM().size=v});
@@ -95,11 +120,13 @@ document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest(
 // the map: drag a pin (moves only the pin), pan, Line and Note tools
 let MD=null;const svgPt=(ev)=>{const s=$('msvg');const p=s.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(s.getScreenCTM().inverse())};
 document.addEventListener('pointerdown',e=>{const s=e.target.closest&&e.target.closest('#msvg');if(!s||e.target.closest('.chip'))return;const M=mapM();const g=e.target.closest('[data-pin]');const p=svgPt(e);
- MD={g:g&&g.dataset.pin,sx:p.x,sy:p.y,moved:false,snap:JSON.stringify(S),x0:M.x,y0:M.y};if(g){const it=pinObj(g.dataset.pin);if(it){MD.ox=it.x;MD.oy=it.y}}});
+ const lb=e.target.closest('[data-lab]');MD={g:g&&g.dataset.pin,lab:lb&&!view()?lb.dataset.lab:null,sx:p.x,sy:p.y,moved:false,snap:JSON.stringify(S),x0:M.x,y0:M.y};if(MD.lab){M.lab=M.lab||{};const o=M.lab[MD.lab]||{dx:0,dy:0};MD.lx=o.dx;MD.ly=o.dy}if(g){const it=pinObj(g.dataset.pin);if(it){MD.ox=it.x;MD.oy=it.y}}});
 document.addEventListener('pointermove',e=>{if(!MD)return;const M=mapM();const p=svgPt(e);const dx=p.x-MD.sx,dy=p.y-MD.sy;if(Math.abs(dx)+Math.abs(dy)>3)MD.moved=true;if(!MD.moved)return;
+ if(MD.lab&&!S.tool){M.lab[MD.lab]={dx:MD.lx+dx,dy:MD.ly+dy};const t=$('lab-'+MD.lab);if(t){t.setAttribute('x',((MD.lab.startsWith('s')&&!MD.lab.startsWith('pl')?18:16)+M.lab[MD.lab].dx));t.setAttribute('y',5+M.lab[MD.lab].dy)}return}
  if(MD.g&&!view()&&!S.tool){const it=pinObj(MD.g);if(!it)return;it.x=MD.ox+dx/M.z;it.y=MD.oy+dy/M.z;const el=$('pin-'+MD.g);const q=scr(M,it);if(el)el.setAttribute('transform',`translate(${q.x} ${q.y})`)}
  else if(!MD.g&&!S.tool){M.x=MD.x0+dx;M.y=MD.y0+dy;$('mpan').setAttribute('transform',`translate(${M.x} ${M.y}) scale(${M.z})`)}});
 document.addEventListener('pointerup',e=>{if(!MD)return;const d=MD;MD=null;const M=mapM();
+ if(d.moved&&d.lab){H.push(d.snap);$('uB').style.borderStyle='solid';toast('Label Moved',1);draw();return}
  if(d.moved&&d.g&&!view()&&!S.tool){H.push(d.snap);$('uB').style.borderStyle='solid';toast('Pin Moved · The Address Stays',1);draw();return}
  if(d.moved){draw();return}
  if(S.tool==='line'&&d.g){if(!S.lineA){S.lineA=d.g;draw();return}if(S.lineA===d.g)return;const a=S.lineA,b=d.g;S.lineA=null;S.tool=null;const nmOf=k=>{const it=pinObj(k);return it?(it.name||(it.set?setName(P_(),it.set):k==='meet'?P_().meet.name:k==='mvmeet'?P_().mvMeet.name:'Pickup')):k};

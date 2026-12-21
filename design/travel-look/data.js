@@ -30,7 +30,7 @@ const PLAN1={meet:{name:'Nostrand Av',addr:'Nostrand Av & Fulton St',near:'Bed-S
  veh:[
   {id:'v1',name:'Rideshare',kind:'Rideshare',seats:1,color:'#2f5d8a',reimb:true,driver:null,skip:true,
    in:[{k:'start',p:'Bea’s home',near:'Bed-Stuy, BK',who:['bea'],tags:['Hair & Makeup']},{k:'set',set:1,leg:[35,'Drive'],tags:['Hair & Makeup']}]},
-  {id:'v2',name:'Cargo Van',kind:'Rental',seats:2,color:'#bd5103',driver:'sal',rental:'Dec 16 – Dec 18',
+  {id:'v2',name:'Cargo Van',kind:'Rental',seats:2,color:'#bd5103',driver:'sal',rent:{house:'Atlantic Van Rentals',addr:'640 Atlantic Ave, Brooklyn',open:420,close:1080,pick:'before',ret:'after'},
    in:[{k:'start',p:'Sal’s home',near:'Bushwick, BK',who:['sal'],tags:['Grip']},{k:'pick',p:'Nostrand Av & Fulton St',who:['jo'],tags:['Electric'],leg:[12,'Drive']},{k:'meet',leg:[8,'Drive']},{k:'set',set:1,leg:[10,'Drive'],tags:['Electric','Grip']}],
    mv:[{k:'start',set:1,who:['jo','sal'],tags:['Electric','Grip']},{k:'set',set:2,leg:[25,'Drive'],tags:['Electric','Grip']}],
    home:[{k:'start',set:2,who:['jo','sal'],tags:['Electric','Grip']},{k:'drop',p:'Nostrand Av & Fulton St',who:['jo'],tags:['Electric'],leg:[15,'Drive']},{k:'home',p:'Sal’s home',near:'Bushwick, BK',tags:['Grip'],leg:[12,'Drive']}]},
@@ -46,7 +46,7 @@ const PLAN1={meet:{name:'Nostrand Av',addr:'Nostrand Av & Fulton St',near:'Bed-S
           {id:'g2',mode:'Subway',to:'set',ppl:[['harold',30]]}],
       mv:[{id:'g3',mode:'Subway',to:'mvmeet',tags:['Sound','Wardrobe','Hair & Makeup'],ppl:[['nell',20],['leo',20],['kai',20],['nia',20],['omar',20],['sam',20],['wren',20],['bea',20],['mo',20]],first:[20,'Subway'],after:[15,'Walk']}],
       home:[{id:'g4',mode:'Subway',to:'home',tags:['Sound','Wardrobe','Hair & Makeup'],ppl:[['harold',25,630],['nell',40],['leo',35],['kai',25],['nia',30],['omar',35],['sam',30],['wren',40],['bea',40],['mo',35]]}]},
- err:[{id:'e1',ph:'in',what:'Crafty Pickup',who:'mo',where:'Nostrand Av deli',t:300,to:'Nostrand Av'}],
+ err:[{id:'e1',ph:'in',what:'Crafty Pickup',who:['mo'],from:'Mo’s home · Bushwick, BK',t:285,where:'Nostrand Av deli',lg1:[15,'Walk'],back:'Walk',lg2:[5,'Walk'],to:'Crew Meet · Nostrand Av'}],
  gear:{'Props':['',''],'Camera':['priya','max'],'Grip':['sal','sal'],'Electric':['jo','jo'],'Sound':['omar','omar'],'Hair & Makeup':['bea','bea'],'Wardrobe':['wren','wren']},
  change:{veh:'v4',typed:415,forT:420,need:'arsh',needT:360,fix:355}};
 const ROUTE_NOTES={'Nostrand Av→Orchard':'Take Fulton to the BQE; the barn gate is the second left after the farm sign.'};
