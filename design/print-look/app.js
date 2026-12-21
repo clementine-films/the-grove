@@ -32,11 +32,11 @@ function draw(top){const p=PR.find(x=>x.id===S.id)||PR[0];$('ms').className='lt 
  const W=(p.o==='l'?11:8.5)*IN,av=$('mn').clientWidth-(innerWidth<760?20:56),z=S.z==='fit'?Math.min(1,av/W):1;
  L.forEach(s=>{const w=document.createElement('div');w.className='wp';w.style.cssText=`width:${W*z}px;height:${parseFloat(s.style.height)*IN*z}px`;s.style.transform=`scale(${z})`;w.appendChild(s);v.appendChild(w)});$('ms').innerHTML='';
  $('ttl').textContent=p.n;$('n').textContent=L.length+(L.length===1?' Page':' Pages');if(top)$('mn').scrollTop=0;
- for(const [k,a] of [['h',['rule','bar','slim']],['hd',['black','theme']],['z',['fit','full']]])a.forEach(x=>{const b=$(k+'-'+x);b.classList.toggle('on',S[k]===x);b.setAttribute('aria-pressed',S[k]===x)});$('bw').checked=S.bw;$('cr').checked=S.cr}
+ for(const [k,a] of [['hd',['black','theme']],['z',['fit','full']]])a.forEach(x=>{const b=$(k+'-'+x);b.classList.toggle('on',S[k]===x);b.setAttribute('aria-pressed',S[k]===x)});$('bw').checked=S.bw;$('cr').checked=S.cr}
 function hash(){const h=location.hash.slice(1);if(PR.some(p=>p.id===h))S.id=h;menu();draw(true)}
 $('pick').onchange=e=>{location.hash=e.target.value};
 $('bw').onchange=e=>{S.bw=e.target.checked;draw()};$('cr').onchange=e=>{S.cr=e.target.checked;draw()};
-for(const x of ['rule','bar','slim'])$('h-'+x).onclick=()=>{S.h=x;draw()};for(const x of ['black','theme'])$('hd-'+x).onclick=()=>{S.hd=x;draw()};for(const x of ['fit','full'])$('z-'+x).onclick=()=>{S.z=x;draw()};
+for(const x of ['black','theme'])$('hd-'+x).onclick=()=>{S.hd=x;draw()};for(const x of ['fit','full'])$('z-'+x).onclick=()=>{S.z=x;draw()};
 let run=0;$('go').onclick=()=>{const N=Math.max(1,$('pv').children.length),b=$('busy'),bar=$('bar'),me=++run;b.hidden=false;let k=0;bar.style.width='4%';
  const step=()=>{if(me!==run)return;k++;bar.style.width=(k/N*100)+'%';k<N?setTimeout(step,600):setTimeout(()=>{if(me===run)b.hidden=true},700)};setTimeout(step,600)};
 addEventListener('hashchange',hash);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw(),120)});
