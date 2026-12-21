@@ -373,15 +373,15 @@
     for(const k of ks){if(PR.scope==='sc'&&String(k)!==String(PR.sc))continue;if((B.sc[k]||{}).nob)continue;const L=labels(k,B);const ps=panels(k,B).filter(p=>!want||want.includes(p.id));if(ps.length)out.push({k,ps:ps.map(p=>({p,lab:L[p.id]}))})}return out}
   const lines=n=>Array.from({length:n},()=>'<i></i>').join('');
   function prSrc(){const ttl=e((PROD&&PROD.title)||'');const bw=(typeof wmCfgB==='function'?wmCfgB().bw:false);let out='';const groups=prPanels();const R=ar();
-    const head=g=>`<div class="prhd sb-prh"><h1>${ttl}</h1><b>Storyboard</b><span>Sc ${e(g.k)} · ${e(slug(g.k))}</span></div>`;
+    const head=g=>GroveHouse.head({t:'Storyboard',sub:`Sc ${g.k} · ${GroveHouse.tc(slug(g.k))}`});const hsA=t=>`data-house="1" data-hb="${GroveHouse.theme()}" data-foot="${ttl} · ${t}"`;
     const im=p=>p.img?`<img src="${src(p.img)}" alt="">`:'';
     if(PR.sel.includes('p3')&&groups.length){const iw=Math.min(4.3,2.45*R);const body=g=>head(g)+g.ps.map(({p,lab})=>`<div class="sqkeep sb-p3"><div class="sb-p3i" style="width:${iw}in;height:${(iw/R).toFixed(3)}in">${im(p)}</div><div class="sb-p3t"><b>${e(lab)}</b><div>${e(p.cap||'')}</div><div class="sb-pl">${lines(5)}</div></div></div>`).join('');
-      out+=PR.newPage?groups.map(g=>`<section class="prpage portrait ${bw?'bw':''}">${body(g)}</section>`).join(''):`<section class="prpage portrait ${bw?'bw':''}">${groups.map(body).join('')}</section>`}
+      out+=PR.newPage?groups.map(g=>`<section class="prpage portrait ${bw?'bw':''}" ${hsA('Storyboard')}>${body(g)}</section>`).join(''):`<section class="prpage portrait ${bw?'bw':''}" ${hsA('Storyboard')}>${groups.map(body).join('')}</section>`}
     if(PR.sel.includes('p6')&&groups.length){const iw=Math.min(3.7,2.2*R);const body=g=>{let h=head(g);for(let i=0;i<g.ps.length;i+=2)h+=`<div class="sqkeep sb-p6">${g.ps.slice(i,i+2).map(({p,lab})=>`<div><div class="sb-p6i" style="width:${iw}in;height:${(iw/R).toFixed(3)}in">${im(p)}</div><b>${e(lab)}</b><div class="sb-p6c">${e(p.cap||'')}</div></div>`).join('')}</div>`;return h};
-      out+=PR.newPage?groups.map(g=>`<section class="prpage portrait ${bw?'bw':''}">${body(g)}</section>`).join(''):`<section class="prpage portrait ${bw?'bw':''}">${groups.map(body).join('')}</section>`}
+      out+=PR.newPage?groups.map(g=>`<section class="prpage portrait ${bw?'bw':''}" ${hsA('Storyboard')}>${body(g)}</section>`).join(''):`<section class="prpage portrait ${bw?'bw':''}" ${hsA('Storyboard')}>${groups.map(body).join('')}</section>`}
     if(PR.sel.includes('kf')){const B=base();const L=B.kf.filter(f=>kfSrc(f));if(L.length){const seal=bw?'wm_closed_bw_r11.png':'wm_closed_r11.png';
       out+=`<section class="prpage landscape prcover sb-cov"><div class="sb-covt"><h1>${ttl}</h1><div>Key Frames</div><div>${e(new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</div></div>${PR.wm?`<img class="prseal big" src="${seal}" alt="">`:''}</section>`;
-      for(let i=0;i<L.length;i+=PR.per){const g=L.slice(i,i+PR.per);out+=`<section class="prpage landscape ${bw?'bw':''}"><div class="sb-kfpg n${g.length}">${g.map(f=>`<figure><div class="sb-kfi"><img src="${src(kfSrc(f))}" alt=""></div><figcaption>${e(kfCap(f))}</figcaption></figure>`).join('')}</div></section>`}}}
+      for(let i=0;i<L.length;i+=PR.per){const g=L.slice(i,i+PR.per);out+=`<section class="prpage landscape ${bw?'bw':''}" ${hsA('Key Frames')}><div class="sb-kfpg n${g.length}">${g.map(f=>`<figure><div class="sb-kfi"><img src="${src(kfSrc(f))}" alt=""></div><figcaption>${e(kfCap(f))}</figcaption></figure>`).join('')}</div></section>`}}}
     const sel=REP.filter(r=>PR.sel.includes(r[0])).map(r=>[r[0],r[1]]);const only=sel.length===1?sel[0][0]:'';
     const file=typeof groveFile==='function'?(only==='kf'?groveFile('Key Frames'):groveFile('Storyboard',null,PR.scope==='sc'&&PR.sc!=null?'Sc '+PR.sc:'')):'Storyboard';
     const wm=PR.wm&&PR.sel.includes('kf');return {h:out,sel:out?sel:[],opt:{bw,prep:'',light:wm?(bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''},file}}
@@ -585,6 +585,7 @@ tr.sbdrop{display:none}body.sb-dragging tr.sbdrop.on{display:table-row}tr.sbdrop
     cell:x=>thumbs(x,3),paneHTML:side=>boardsHTML({side}),clearFocus(){if(focus){focus=null;return true}return false},afterDraw(){if(pending){pending=false;render()}},
     // the outermost render (grove-split.js) asks first: nothing redraws under a drag or a pen stroke; it catches up after
     hold(){if((sbEdit&&D()&&D().busy())||dragIds||kfDrag||lenDrag){pending=true;return true}return false},
+    frameFor(id){const x=SH()[id];for(const b of (x&&x.bd)||[]){const p=P(b);if(p&&p.img&&hasImg(p.img))return src(p.img)}return ''},
     _src:()=>prSrc(),_audio:()=>[...AUD.values()].filter(Boolean).map(el=>({paused:el.paused,t:el.currentTime})),
     // the sample production's boards (data/sample-orchard-hours.js): panels drawn from their steps, pictures made here
     async seed(h,o){const R=ar(h);for(const p0 of o.panels||[]){const p=Object.assign({v:0,at:Date.now(),by:'',img:''},p0);if(p.num==null)delete p.num;

@@ -297,9 +297,8 @@
     return `<div class="gp-top"><h1>Contact List</h1><span class="gp-conf">Production staff only</span><div class="sp">${rows.length?`${GrovePrint.bwToggle()}<button class="gp-btn o" onclick="GrovePeople.printCL()">Print or save as PDF</button>`:''}</div></div>
       ${!cc?`<div class="gp-note" style="margin:0 0 10px">You can see names and roles. Phone numbers and emails are for production staff.</div>`:''}
       ${rows.length?contactTable(rows):`<div class="gp-empty">No one with a name yet. Add people in Roster.</div>`}`}
-  function clSrc(){const rows=contactRows();const t=(PROD&&PROD.title)||'';const h=`<section class="prpage portrait"><div class="prhd" style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px"><h1 style="font:600 24px 'EB Garamond',serif;margin:0">${esc(t)}</h1><b style="font:900 11px Lato,sans-serif;letter-spacing:.08em">CONTACT LIST · CONFIDENTIAL</b></div>
-      <style>.gpprt{width:100%;border-collapse:collapse;font:11px Lato,sans-serif}.gpprt th{background:#3c4650;color:#fff;text-align:left;padding:5px 6px;font-size:10px}.gpprt td{padding:5px 6px;border-top:1px solid #ddd}.gpprt tr.dh td{background:#f3e7d2;font-weight:900;font-size:9.5px;letter-spacing:.06em}</style>${contactTable(rows,true)}</section>`;
-    const w=wmCfgB();return {h,sel:[['cl','Contact List']],opt:{bw:!!w.bw,prep:''},file:groveFile('Contact List')}}
+  function clSrc(){const G=[];for(const r of contactRows()){let g=G.at(-1);if(!g||g.g!==r.g)G.push(g={g:r.g,r:[]});g.r.push(r.g==='CAST'?Object.assign({},r,{a:GroveHouse.tc(r.a)}):r)}
+    return {h:GroveHouse.L.contacts({groups:G}),sel:[['cl','Contact List']],opt:{bw:GroveHouse.bw(),prep:''},file:groveFile('Contact List')}}
 
   // ---------- Locations: Shooting Locations
   // People 65 (fix-1 1.8, Dec 15 + Dec 20): Scouting owns a place until it's locked; Shooting Locations lists locked places only

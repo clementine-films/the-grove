@@ -216,21 +216,17 @@
 
   // ---------- prints
   function printSrc(kind){const fs=firstShoot();const C=cfg();const pp=Object.assign({tone:'',aud:'',rel:''},C.plp||{});const T=K().title();
-    const head=sub=>`<div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:14px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(T)}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">${sub}</div></div><div style="text-align:right;font:12px Lato,sans-serif">${e(K().long(K().today()))}</div></div>`;
-    const tb=(heads,rows,w)=>`<table><thead><tr>${heads.map((x,i)=>`<th${w&&w[i]?` style="width:${w[i]}px"`:''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
-    let b='';
+    let h='';const HS=GroveHouse;
     if(kind==='pitch'){const log=GroveDetails.get('logline');
       const prod=[];try{for(const x of GrovePeople.crewRoles())if(/producer/i.test(x.r.title||'')){const n=GrovePeople.nameOf(x.p);if(n&&!prod.includes(n))prod.push(n)}}catch(x){}
-      const facts=[['Logline',log],['Tone',pp.tone],['Audience',pp.aud],['Shoot',fs?`${K().long(fs.a)}${fs.b!==fs.a?' – '+K().long(fs.b):''}`:''],['Release',pp.rel],['Contact',prod.join(', ')]].filter(x=>String(x[1]||'').trim());
-      b+=`<div style="display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font:13px Lato,sans-serif;margin-bottom:16px">${facts.map(([k,v])=>`<b style="font:900 11px Lato,sans-serif;letter-spacing:.6px;text-transform:uppercase;padding-top:2px">${k}</b><div>${e(v)}</div>`).join('')}</div>`;
+      const range=!fs?'':fs.b===fs.a?HS.sd(fs.a):HS.sd(fs.a)+' – '+(HS.sd(fs.a).split(' ')[0]===HS.sd(fs.b).split(' ')[0]?HS.sd(fs.b).split(' ')[1]:HS.sd(fs.b));
+      const facts=[['Shoot',range&&range+', '+String(fs.b||fs.a).slice(0,4)],['Tone',pp.tone],['Audience',pp.aud],['Release',pp.rel],['Contact',prod.join(', ')]].filter(x=>String(x[1]||'').trim());
       const open=C.plo||{};const ids=Object.keys(open).filter(sc=>S[sc]).sort((x,y)=>parseFloat(x)-parseFloat(y));
-      b+=`<div class="bh">Open To Placement</div>`+(ids.length?tb(['Scene','Set','What happens','Could go here'],ids.map(sc=>`<tr><td><b>${e(sc)}</b></td><td>${e(slug(sc))}</td><td>${e(S[sc].syn||'')}</td><td>${e(open[sc]||'')}</td></tr>`).join(''),[54,170,0,170]):'<p>No scenes marked yet.</p>')}
+      h=HS.L.pitch({log,facts,scenes:ids.map(sc=>({sc,set:HS.tc((S[sc]||{}).set||slug(sc)),syn:S[sc].syn||'',could:open[sc]&&open[sc]!==true?open[sc]:''}))})}
     else{const rows=[];for(const c of all()){const p=P(c);if(p.pass||p.st<4)continue;for(const r of p.prom||[]){if(!S[r.sc])continue;rows.push({d:dayOfSc(r.sc),sc:r.sc,c,p,r})}}
       rows.sort((x,y)=>(x.d||999)-(y.d||999)||parseFloat(x.sc)-parseFloat(y.sc));const byD=new Map();rows.forEach(x=>{const k=x.d||0;if(!byD.has(k))byD.set(k,[]);byD.get(k).push(x)});
-      if(!rows.length)b+='<p>No signed placements with promises yet.</p>';
-      for(const [d,L] of byD){b+=`<div style="break-inside:avoid;margin-bottom:12px"><div class="bh">${d?`Day ${d}${DAYS[d]&&DAYS[d].date?' · '+e(DAYS[d].date):''}`:'Not scheduled'}</div>${tb(['Sc','Brand · product','How','Min. time','Note','Avoid'],L.map(x=>`<tr><td><b>${e(x.sc)}</b></td><td><b>${e(x.c.n)}</b>${x.p.prod?' · '+e(x.p.prod):''}</td><td>${e(x.r.how||'Seen')}</td><td>${e(x.r.min||'')}</td><td>${e(x.r.note||'')}</td><td>${e(x.p.avoid||'')}</td></tr>`).join(''),[34,170,90,70,0,150])}</div>`}}
-    const h=`<section class="prpage portrait cl-pr">${head(kind==='pitch'?'Placement Pitch Sheet':'Placement Obligations · Props, Wardrobe, 1st AD')}${b}</section>`;
-    return {h,sel:[['pl',kind==='pitch'?'Pitch Sheet':'Obligations']],opt:{bw:!!wmCfgB().bw,prep:''},file:K().fileName(kind==='pitch'?'Placement Pitch Sheet':'Placement Obligations')}}
+      h=HS.doc({t:'Placement Obligations',sub:'Props, Wardrobe, 1st AD',x:rows.length?HS.list([['Sc',7],['Brand · Product',26],['How',13],['Min. Time',11],['Note'],['Avoid',19]],[...byD].map(([d,L])=>({g:d?`Day ${d}${DAYS[d]&&DAYS[d].iso?' · '+HS.wd(DAYS[d].iso):''}`:'Not Scheduled',r:L.map(x=>[`<b>${e(x.sc)}</b>`,`<b>${e(x.c.n)}</b>${x.p.prod?' · '+e(x.p.prod):''}`,e(x.r.how||'Seen'),e(x.r.min||''),e(x.r.note||''),e(x.p.avoid||'')])}))):['<p class="none">No Signed Placements With Promises Yet</p>']})}
+    return {h,sel:[['pl',kind==='pitch'?'Pitch Sheet':'Obligations']],opt:{bw:HS.bw(),prep:''},file:K().fileName(kind==='pitch'?'Placement Pitch Sheet':'Placement Obligations')}}
 
   // ---------- actions
   function newPl(){return {prod:'',deal:'Gift',st:1,terms:{dig:1,pub:1,scr:0,rc:0,fc:0},prom:[],cp:{}}}

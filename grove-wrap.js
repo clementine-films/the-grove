@@ -92,7 +92,7 @@
   // ---------- Close-Out
   function closeHTML(){const h=H(),R=rec(),F=facts(),n=counts(F,R),ed=canEdit(),mon=seeMoney(),eb=editBooks(),t=today();const M=mon?mny():{end:{},ld:{}};
     const left=R.close?diff(t,R.close):null;firstOpen=null;
-    let o=`<div class="wr-top"><h1>Close-Out</h1><div class="sp"><button class="wr-btn" onclick="GroveWrap.printClose()">Print</button></div></div>`;
+    let o=`<div class="wr-top"><h1>Close-Out</h1><div class="sp">${GrovePrint.bwToggle()}<button class="wr-btn" onclick="GroveWrap.printClose()">Print</button></div></div>`;
     o+=`<div class="wr-sum"><span><b>${n.all}</b>open</span><label class="wr-cb">Close by <input type="date" class="wr-fld" data-k="close" aria-label="Close by" value="${e(R.close)}" ${ed?'':'disabled'} onchange="GroveWrap.set('close',this.value)"></label>${left!=null?`<span class="${left<0?'bad':''}"><b>${Math.abs(left)}</b>${left<0?(Math.abs(left)===1?'day late':'days late'):(left===1?'day left':'days left')}</span>`:''}${lastDay()?`<span class="r">Last shoot day <b class="sm">${e(wmd(lastDay()))}</b></span>`:''}</div>`;
     let g='';
     // deadlines she types (her own; the close date sits above)
@@ -148,7 +148,7 @@
   function unionHTML(){const ag=agreement();if(!ag)return `<div class="wr-top"><h1>Union</h1></div><div class="wr-empty">No union agreement on this production.</div>`;
     const R=rec(),ed=canEdit(),PK=packet(),P=performers(),Wk=worked();firstOpen=null;
     const done=k=>R.un.done[k];
-    let o=`<div class="wr-top"><h1>Union</h1><span class="wr-ag">${e(AG[ag]||ag)}</span><div class="sp"><button class="wr-btn" onclick="GroveWrap.printCast()">Print cast list</button><button class="wr-btn" onclick="GroveWrap.printTime()">Print time record</button></div></div>`;
+    let o=`<div class="wr-top"><h1>Union</h1><span class="wr-ag">${e(AG[ag]||ag)}</span><div class="sp">${GrovePrint.bwToggle()}<button class="wr-btn" onclick="GroveWrap.printCast()">Print cast list</button><button class="wr-btn" onclick="GroveWrap.printTime()">Print time record</button></div></div>`;
     if(ag==='MICRO')o+=`<div class="wr-sub">Filed with SAG-AFTRA only on commercial distribution or posting to a subscription or fee-based platform.</div>`;
     const items=PK.map(([k,n,w])=>({k,n,w})).concat(R.un.extra.map(x=>({k:'x:'+x.id,n:x.n,x:true})));
     const nd=items.filter(i=>done(i.k)).length;
@@ -162,23 +162,18 @@
     return o+`<div class="wr-gs">${g}</div>`}
 
   // ---------- prints (letter pages through GrovePrint; no SSNs or ID numbers anywhere)
-  const th=()=>{try{return (window.GroveSheets&&GroveSheets.lay&&GroveSheets.lay().theme)||'#bd5103'}catch(x){return '#bd5103'}};
-  const phd=(t,sub)=>`<div class="prhd wr-prh"><h1>${e(title())}</h1><b>${e(t)}</b>${sub?`<span>${e(sub)}</span>`:''}</div>`;
-  const ptab=(heads,rows,c)=>`<table class="wr-pt" style="--th:${c}"><thead><tr>${heads.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
-  function src(kind){return ()=>{const c=th();let out='',lbl='';const w=typeof wmCfgB==='function'?wmCfgB():{};
-    if(kind==='cast'){lbl='Cast List';const P=performers(),Wk=worked();
-      out=`<section class="prpage portrait">${phd('Cast List',AG[agreement()]||'')}${ptab(['Name','Role','Union','Days worked','First day','Last day'],P.map(p=>{const W=Wk[p.key]||[];return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}</td><td>${e(p.union)}</td><td>${W.length}${W.length?' · Day'+(W.length>1?'s ':' ')+e(runs(W.map(x=>x.d))):''}</td><td>${W[0]?e(md(W[0].iso)):''}</td><td>${W.length?e(md(W[W.length-1].iso)):''}</td></tr>`}).join(''),c)}</section>`}
-    else if(kind==='time'){lbl='Time Record';const P=performers(),Wk=worked();const K=[['hmu','HMU'],['rep','Report'],['on','On set'],['mi','Meal in'],['mo','Meal out'],['wrap','Wrap'],['leave','Leave loc.']];
-      for(const d of days()){const rows=P.map(p=>{const x=(Wk[p.key]||[]).find(y=>y.d===d);if(!x)return '';return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}</td>${K.map(([k])=>{const v=x.T[k]||{};return `<td class="${v.typed?'':'pl'}">${e(clk(v.v))}</td>`}).join('')}</tr>`}).join('');
-        if(rows)out+=`<div class="sqkeep"><h3 class="wr-ph3">Day ${d}${isoOf(d)?' · '+e(wmd(isoOf(d))):''}</h3>${ptab(['Name','Role'].concat(K.map(k=>k[1])),rows,c)}</div>`}
-      out=out?`<section class="prpage portrait">${phd('Time Record','From the DPRs · italic = the plan, not typed')}${out}</section>`:''}
-    else{lbl='Close-Out';const R=rec(),F=facts(),mon=seeMoney();const L=[];const add=(g,a1,b1)=>L.push(`<tr><td>${e(g)}</td><td><b>${e(a1)}</b></td><td>${e(b1||'')}</td><td><span class="bx"></span></td></tr>`);
-      R.dl.filter(x=>!x.done).forEach(x=>add('Deadline',x.n,md(x.d)));F.sig.forEach(r=>add('Signature',r.n,r.g+(r.as?' · '+r.as:'')));
-      F.out.forEach(r=>add('Return',r.n+(r.q>1?' × '+r.q:''),[r.from,r.ret?'by '+md(r.ret):'',r.who].filter(Boolean).join(' · ')));if(F.school)add('Return','School gear',F.school.back?'by '+md(F.school.back):'');
-      if(mon)F.money.forEach(r=>add('Money',r.l,r.t+' · '+money(r.amt)));F.bought.filter(b=>!R.end[b.id]).forEach(b=>add('Bought item',b.n,'Kept, returned or sold?'));
-      F.dpr.forEach(r=>add('DPR','Day '+r.d,r.st));F.os.forEach(x=>{x.miss.forEach(m=>add('On-set paperwork','Day '+x.d,m));x.loss.filter(l=>!R.ld[l.k]).forEach(l=>add('Loss & damage',l.item,l.kind+' · Day '+x.d));x.inc.filter(i=>!R.inc[i.id]).forEach(i=>add('Incident','Incident '+i.i,'Day '+x.d))});
-      out=`<section class="prpage portrait">${phd('Close-Out',R.close?'Close by '+wmd(R.close):'')}${L.length?ptab(['','Item','',''],L.join(''),c):'<p>Nothing open.</p>'}</section>`}
-    return {h:out,sel:out?[[kind,lbl]]:[],opt:{bw:!!w.bw,prep:''},file:typeof groveFile==='function'?groveFile(lbl):lbl}}}
+  function src(kind){return ()=>{let out='',lbl='';
+    if(kind==='cast'){lbl='Cast List';const P=performers(),Wk=worked();const day=W=>W?md(W.iso):'';
+      out=GroveHouse.doc({t:lbl,info:e(AG[agreement()]||''),x:GroveHouse.list([['Name',22],['Role',20],['Union',18],['Days Worked'],['First Day',11],['Last Day',11]],P.map(p=>{const W=Wk[p.key]||[];return [`<b>${e(p.name)}</b>`,e(GroveHouse.tc(p.role)),e(p.union),`${W.length}${W.length?' · Day'+(W.length>1?'s ':' ')+e(runs(W.map(x=>x.d))):''}`,e(day(W[0])),e(day(W[W.length-1]))]}),{none:'No Performers Yet'})})}
+    else if(kind==='time'){lbl='Time Record';const P=performers(),Wk=worked();const D=days().map(d=>({d,iso:isoOf(d),r:P.map(p=>{const x=(Wk[p.key]||[]).find(y=>y.d===d);return x&&{n:p.name,ch:GroveHouse.tc(p.role),T:x.T}}).filter(Boolean)})).filter(x=>x.r.length);if(D.length)out=GroveHouse.L.time({days:D})}
+    else{lbl='Close-Out';const R=rec(),F=facts(),mon=seeMoney();const BK=/REFUNDABLE|RETURN BY/;const M=F.money.filter(()=>mon);const row=r=>{const k=String(r.l).split(' · ');return [k[0],k.slice(1).join(' · '),r.amt]};
+      out=GroveHouse.L.closeOut({close:R.close,dl:R.dl.filter(x=>!x.done).sort((x,y)=>(x.d||'9').localeCompare(y.d||'9')),
+        sig:F.sig.map(r=>[(r.count>1&&!/^\d/.test(r.n||'')?r.count+' ':'')+(r.n||r.g),r.g==='Locations'?'Location':r.g==='Crew Deal Memos'?'Deal Memo':r.as&&r.as!==r.n?(r.g===r.n?'':r.g.replace(/s$/,'')+' · ')+GroveHouse.tc(r.as):r.g.replace(/s$/,'')]),
+        ret:F.out.slice().sort((x,y)=>(x.ret||'9').localeCompare(y.ret||'9')).map(r=>[r.n+(r.q>1?' × '+r.q:''),[r.ret?md(r.ret):'No Date',r.who].filter(Boolean).join(' · ')]).concat(F.school?[['School gear',[F.school.back?md(F.school.back):'No Date',F.school.who].filter(Boolean).join(' · ')]]:[]),
+        pay:M.filter(r=>!r.exp&&!BK.test(r.t)).map(row),back:M.filter(r=>BK.test(r.t)).map(row),rc:M.filter(r=>r.exp).map(row),bought:F.bought.filter(b=>!R.end[b.id]).map(b=>b.n+(b.q>1?' × '+b.q:'')),
+        paper:F.dpr.map(r=>['DPR · Day '+r.d,GroveHouse.cap(r.st)]).concat(F.os.flatMap(x=>x.miss.map(m=>[GroveHouse.cap(m),'Day '+x.d]))),
+        loss:F.os.flatMap(x=>x.loss.filter(l=>!R.ld[l.k]).map(l=>[l.item,GroveHouse.cap(l.kind)+' · Day '+x.d]).concat(x.inc.filter(i=>!R.inc[i.id]).map(i=>['Incident '+i.i,'Day '+x.d])))})}
+    return {h:out,sel:out?[[kind,lbl]]:[],opt:{bw:GroveHouse.bw(),prep:''},file:typeof groveFile==='function'?groveFile(lbl):lbl}}}
 
   // ---------- money: refunds and sales post a credit to Expenses; a settled loss posts its cost
   function post(key,o){const X=GroveBBX;let id=o.ex;X.mutX(x=>{const cur=id&&x.ex.find(r=>r.id===id);if(o.amt==null){if(cur)x.ex=x.ex.filter(r=>r.id!==id);id=null;return}

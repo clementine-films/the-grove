@@ -357,7 +357,7 @@
 
   // ---------- printing: one panel for what to print and its look (shared with Scouting)
   const LK={th:null,all:true,items:[],on:{},file:'',pv:false};
-  const lookTheme=()=>{if(LK.th)return LK.th;try{const t=GroveSheets.lay().theme;if(/^#[0-9a-f]{6}$/i.test(t))return t.toLowerCase()}catch(x){}return '#bd5103'};
+  const lookTheme=()=>{if(LK.th)return LK.th;try{const t=GroveHouse.theme();if(/^#[0-9a-f]{6}$/i.test(t))return t.toLowerCase()}catch(x){}return '#111111'};
   const bwOn=()=>{try{return !!wmCfgB().bw}catch(x){return false}};
   const markOn=()=>{try{return wmCfgB().mark!==false}catch(x){return true}};
   function lookHTML(){const th=lookTheme();return `<div class="clp" style="padding:0;gap:14px"><div class="hd"><h2>Print</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
@@ -376,7 +376,7 @@
       GrovePrint.build(s.h,s.opt).then(ps=>{const x=document.getElementById('csPv');if(!x)return;x.innerHTML='';ps.forEach(p=>{const w=document.createElement('div');w.className='pgw';const land=p.classList.contains('landscape');w.style.width=`calc(${land?11:8.5}in * var(--z))`;w.style.height=`calc(${land?8.5:11}in * var(--z))`;w.appendChild(p);x.appendChild(w)});const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML=''})}}
   // "all of this production's sheets": call sheets, DPRs and on-set paperwork (the sheet theme), the budget, and the info forms
   function lookKeep(){if(!LK.th||!LK.all)return;const h=H();if(!h)return;
-    try{const L=GroveSheets.lay();if(L.theme!==LK.th&&h.canEdit(['call'])){L.theme=LK.th;h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:L})}}catch(x){console.warn(x)}
+    try{const L=GroveSheets.lay();if((L.theme!==LK.th||!L.themeOn)&&h.canEdit(['call'])){L.theme=LK.th;L.themeOn=true;h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:L})}}catch(x){console.warn(x)}
     try{if(window.GroveBB&&GroveBB.canEdit()){const b=GroveBB.BB();if(b&&b.setup&&b.setup.theme!==LK.th){b.setup.theme=LK.th;GroveBB.saveBB(b)}}}catch(x){console.warn(x)}
     try{const r=h.get('ifq');if(r&&r.d&&r.d.theme&&r.d.theme!==LK.th&&h.canEdit(['people']))h.put('ifq',{t:'ifq',ar:'people',w:['people'],d:Object.assign({},r.d,{theme:LK.th})})}catch(x){console.warn(x)}}
   window.GroveLook={open(items,on,file){addCss();LK.items=items;LK.on={};items.forEach(it=>LK.on[it.k]=!!(on||[]).includes(it.k));if(items.length&&!items.some(it=>LK.on[it.k]))LK.on[items[0].k]=true;LK.th=null;LK.all=true;LK.pv=false;LK.file=file||'';modal('');lookDraw()},
@@ -385,8 +385,8 @@
     bw(v){try{const w=wmCfgB();w.bw=!!v;wmSave(w)}catch(x){}lookDraw()},all(v){LK.all=!!v;lookKeep();lookDraw()},mark(v){try{const w=wmCfgB();w.mark=!!v;wmSave(w)}catch(x){}lookDraw()},
     preview(){LK.pv=!LK.pv;lookDraw()},
     print(){const s=lookSrc();if(!s.sel.length){toast('Tick something to print');return}lookKeep();closeModal();GrovePrint.print(()=>s)},
-    head(th,kind,right){return `<div class="hd"><div><div class="t">${e(title())}</div><div class="k">${e(kind)}</div></div><div class="r">${right||''}</div></div>`},
-    page(th,inner,land){return `<section class="prpage ${land?'landscape':'portrait'}"><div class="cs-pr" style="--th:${th}">${inner}</div></section>`},AR,THEMES};
+    head(th,kind,right){return GroveHouse.head({t:GroveHouse.cap(kind),right:right||''})},
+    page(th,inner,land){return `<section class="prpage ${land?'landscape':'portrait'}" data-house="1" data-hb="${th}" data-foot="${e(title()+' · '+((/<h1[^>]*>([^<]*)/.exec(inner)||[])[1]||'').replace(/&amp;/g,'&'))}"><div class="cs-pr" style="--th:${th}">${inner}</div></section>`},AR,THEMES};
 
   const crewBy=re=>{try{return GrovePeople.all().filter(p=>p.kind==='crew'&&(p.roles||[]).some(r=>re.test(r.title||''))).map(p=>p.name).filter(Boolean).join(', ')}catch(x){return ''}};
   function sesHead(s){const d=crewBy(/^director$/i),p=crewBy(/^producer$/i);return `<b>${e(mdyw(s.date))}${s.kind?' · '+s.kind:''}</b>${s.place?'<br>'+e(s.place):''}${d||p?'<br>'+e([d?'Director '+d:'',p?'Producer '+p:''].filter(Boolean).join(' · ')):''}`}

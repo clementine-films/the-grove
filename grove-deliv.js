@@ -390,7 +390,7 @@
     const row=(n,d,b)=>`<div class="dv-pi"><div><b>${n}</b><div class="dv-d">${d}</div></div><div class="dv-pb">${b}</div></div>`;
     const pick=o.dl.length>1?`<select class="dv-in dv-psel" aria-label="Which delivery" onchange="GroveDeliv.pick(this.value,1)">${o.dl.map(d=>`<option value="${e(d.id)}" ${D&&d.id===D.id?'selected':''}>${e(d.n)}</option>`).join('')}</select>`:'';
     const dd=D?`<b>${e(D.n)}</b>`:'No delivery yet';
-    return top('Print',pick)+`<div class="dv-card2 col">${row('Delivery checklist',`${dd}: every item, its requirement, where it comes from, status`,btn('PDF',D?`GroveDeliv.print('list',${a(D.id)})`:'',{dis:!D}))}
+    return top('Print',pick+GrovePrint.bwToggle())+`<div class="dv-card2 col">${row('Delivery checklist',`${dd}: every item, its requirement, where it comes from, status`,btn('PDF',D?`GroveDeliv.print('list',${a(D.id)})`:'',{dis:!D}))}
       ${row('Delivery paper',`${dd}: the checklist, credits, chain of title and paperwork index. The ZIP adds every signed and uploaded paper.`,btn('PDF',D?`GroveDeliv.print('paper',${a(D.id)})`:'',{dis:!D})+btn('ZIP',D?`GroveDeliv.zip(${a(D.id)})`:'',{dis:!D,or:1}))}
       ${row('Asset list','Every asset with its facts and where it lives',btn('PDF',"GroveDeliv.print('as')"))}
       ${row('Paperwork index','Every paper, where it comes from, status',btn('PDF',"GroveDeliv.print('pw')"))}
@@ -399,14 +399,13 @@
   // ---------- printed documents
   const phd=t=>`<div class="prhd dvp-hd"><b>${e(title())}</b><span>${e(t)} · ${e(new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</span></div>`;
   const lk=s=>{s=T(s);return /^https?:/i.test(s)?`<a href="${e(s)}">${e(s)}</a>`:e(s)};
-  function listRows(o,D){return D.items.map(it=>{const s=srcInfo(o,it.src);const st=stOf(o,it);let where='';if(s&&s.t==='a')where=T(s.x.link)?lk(s.x.link):'<span class="dvp-bad">No link</span>';else if(s&&s.t==='p')where=e(s.home||'')+(s.d?' · '+e(s.d):'');else if(s)where=e(s.n);
-    return `<tr class="sqkeep"><td><b>${e(it.n)}</b></td><td>${e(it.spec)}</td><td>${where}</td><td class="${st==='need'||st==='rej'?'dvp-bad':''}">${e(stName(st))}${st==='rej'&&it.rr?' · '+e(it.rr):''}</td></tr>`}).join('')}
-  function listHTML(D){const o=rec();const c=safe(()=>GroveRights.cleared(),null);const rd=D.items.filter(it=>['ready','sent','acc'].includes(stOf(o,it))).length;const nd=D.items.filter(it=>stOf(o,it)==='need').length;
-    return `<section class="prpage portrait dvp">${phd('Delivery · '+D.n+(dueOf(D)?' · due '+md(dueOf(D)):''))}<div class="dvp-o">${c?`Cleared for: <b>${e(c.w)}</b> · `:''}<b>${rd} of ${D.items.length} ready</b>${nd?` · <span class="dvp-bad">${nd} needed</span>`:''}${T(D.fold)?` · Recipient folder: ${lk(D.fold)}`:''}</div>
-      <table class="dvp-t"><thead><tr><th>Item</th><th>Requirement</th><th>Where</th><th>Status</th></tr></thead><tbody>${listRows(o,D)||'<tr><td colspan="4">No items</td></tr>'}</tbody></table></section>`}
+  function listHTML(D){const o=rec(),HS=GroveHouse;const c=safe(()=>GroveRights.cleared(),null);const OK=['ready','sent','acc'];
+    const R=D.items.map(it=>{const s=srcInfo(o,it.src);const st=stOf(o,it);let where='';if(s&&s.t==='a')where=T(s.x.link)?lk(s.x.link):HS.bad('No Link');else if(s&&s.t==='p')where=e(s.home||'')+(s.d?' · '+e(s.d):'');else if(s)where=e(s.n);const sn=st==='ready'?'':HS.cap(stName(st))+(st==='rej'&&it.rr?' · '+it.rr:'');
+      return {ok:OK.includes(st),r:{n:it.n,spec:it.spec||'',on:OK.includes(st),where:st==='need'?(where?where.replace(/ · Needed$/,''):HS.bad('No File Yet')):[where,sn?(st==='rej'?HS.bad(sn):e(sn)):''].filter(Boolean).join(' · ')}}});
+    return HS.L.delivery({n:D.n,due:dueOf(D),ready:R.filter(x=>x.ok).length,of:R.length,cleared:c?c.w:'',fold:T(D.fold)?lk(D.fold):'',sec:[{h:'Needed',bad:1,r:R.filter(x=>!x.ok).map(x=>x.r)},{h:'Ready',r:R.filter(x=>x.ok).map(x=>x.r)}]})}
   function pwRows(o){const out=[];SITE.forEach(k=>{const p=sitePaper(k);if(p)out.push([pname(k),p.home,p.ok?'Ready':'Not ready',p.d])});UP.forEach(k=>{const u=upPaper(o,k);if(u.st!=='nn')out.push([pname(k),'Uploaded here',u.st==='hand'?'In hand':'Needed',u.f?u.f.n:''])});o.own.forEach(w=>out.push([T(w.n)||'Paper','Uploaded here',fileRec('o'+w.id)?'In hand':'Not in hand','']));return out}
-  function pwHTML(){const o=rec();return `<section class="prpage portrait dvp">${phd('Paperwork Index')}<table class="dvp-t"><thead><tr><th>Paper</th><th>Comes From</th><th>Status</th><th>Detail</th></tr></thead><tbody>${pwRows(o).map(r=>`<tr class="sqkeep"><td><b>${e(r[0])}</b></td><td>${e(r[1])}</td><td class="${/Not|Needed/.test(r[2])?'dvp-bad':''}">${e(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></section>`}
-  function asHTML(){const o=rec();return `<section class="prpage portrait dvp">${phd('Asset List')}<table class="dvp-t"><thead><tr><th>Asset</th><th>Cut</th><th>Facts</th><th>Where It Lives</th><th>Checked</th></tr></thead><tbody>${o.as.map(x=>`<tr class="sqkeep"><td><b>${e(x.n)}</b></td><td>${e(x.cut?cutName(x.cut):'')}</td><td>${e([x.fmt,x.size,T(x.fps)?x.fps+' fps':'',x.au,x.rt!=null&&x.rt!==''?ms(x.rt):''].filter(Boolean).join(' · '))}</td><td>${T(x.link)?lk(x.link):'<span class="dvp-bad">No link</span>'}</td><td>${x.chk&&x.chk.d?e(x.chk.n+' · '+mdS(x.chk.d)):''}</td></tr>`).join('')||'<tr><td colspan="5">No assets</td></tr>'}</tbody></table></section>`}
+  function pwHTML(){const o=rec(),HS=GroveHouse;return HS.doc({t:'Paperwork Index',x:HS.list([['Paper',32],['Comes From',24],['Status',14],['Detail']],pwRows(o).map(r=>[`<b>${e(HS.cap(r[0]))}</b>`,e(HS.cap(r[1])),/Not|Needed/.test(r[2])?HS.bad(HS.cap(r[2])):e(HS.cap(r[2])),e(r[3])]),{none:'No Papers Yet'})})}
+  function asHTML(){const o=rec(),HS=GroveHouse;return HS.doc({t:'Asset List',x:HS.list([['Asset',22],['Cut',14],['Facts'],['Where It Lives',26],['Checked',15]],o.as.map(x=>[`<b>${e(x.n)}</b>`,e(x.cut?cutName(x.cut):''),e([x.fmt,x.size,T(x.fps)?x.fps+' fps':'',x.au,x.rt!=null&&x.rt!==''?ms(x.rt)+' (min:sec)':''].filter(Boolean).join(' · ')),T(x.link)?lk(x.link):HS.bad('No Link'),x.chk&&x.chk.d?e(x.chk.n+' · '+mdS(x.chk.d)):'']),{none:'No Assets Yet'})})}
   // the press kit as printed / Word: one list of parts so both read the same
   function pkParts(o){const t=o.pk.t||{};const tv=techVals(o);const X=o.pk.epk||{};
     const P=[];const add=(h,k,v)=>{if(v&&(!Array.isArray(v)||v.length))P.push({h,k,v})};
@@ -436,12 +435,12 @@
         ${L&&T(L.link)?`<div class="dvp-ld"><span>Lead image</span>${e(L.n)}${T(L.cap)?' · '+e(L.cap):''}<br>${lk(L.link)}</div>`:''}</section>`}
     return cov+`<section class="prpage portrait dvp dvp-pk"><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${GroveDetails.get('logline')?`<p class="dvp-log">${e(GroveDetails.get('logline'))}</p>`:''}${body}</section>`}
   function paperHTMLp(D){const ct=safe(()=>GroveCredits.plainText(),'')||'';let h=listHTML(D);
-    if(D.items.some(it=>it.src==='p:credits')&&ct)h+=`<section class="prpage portrait dvp">${phd('Final Credits')}<pre class="dvp-pre">${e(ct)}</pre></section>`;
+    if(D.items.some(it=>it.src==='p:credits')&&ct)h+=GroveHouse.doc({t:'Final Credits',raw:GroveHouse.blank(ct).split('\n').map((l,i)=>`<div class="dvp-pre" style="min-height:1.35em${i?'':';margin-top:12pt'}">${e(l)}</div>`).join('')});
     if(D.items.some(it=>it.src==='p:chain')&&window.GroveRights)h+=safe(()=>GroveRights.summaryHTML()+GroveRights.indexHTML(),'');
     return h+pwHTML()}
   function src(kind,id){return ()=>{const o=rec();const D=o.dl.find(x=>x.id===id);let h='',lbl='Delivery';
     if(kind==='list'&&D){h=listHTML(D);lbl='Delivery_'+D.n}else if(kind==='paper'&&D){h=paperHTMLp(D);lbl='Delivery Paper_'+D.n}else if(kind==='pw'){h=pwHTML();lbl='Paperwork Index'}else if(kind==='as'){h=asHTML();lbl='Asset List'}else if(kind==='pk'){h=pkHTMLp();lbl='Press Kit'}else if(kind==='pkc'&&D){h=pkHTMLp(D);lbl='Press Kit_'+D.n}
-    return {h,sel:h?[['dlv',lbl]]:[],opt:{bw:false,prep:''},file:fname(lbl)}}}
+    return {h,sel:h?[['dlv',lbl]]:[],opt:{bw:GroveHouse.bw(),prep:''},file:fname(lbl)}}}
 
   // ---------- ZIP: checklist PDF, credits text, chain of title folder, signed and uploaded papers
   async function listPdf(D){const L=await GroveForms.lib();const P=await L.PDFDocument.create();let F=null;try{F=GroveForms.fonts?await GroveForms.fonts(P):null}catch(x){F=null}

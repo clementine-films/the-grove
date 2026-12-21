@@ -52,9 +52,9 @@
   const opt=()=>{const w=typeof wmCfgB==='function'?wmCfgB():{};return {bw:!!w.bw,prep:'',light:''}};
   const build=html=>html?GrovePrint.build(html,opt()):Promise.resolve([]);
   const fromSrc=s=>s&&s.h?GrovePrint.build(s.h,Object.assign(opt(),s.opt||{},{prep:''})):Promise.resolve([]);
-  const th=()=>{try{return (window.GroveSheets&&GroveSheets.lay&&GroveSheets.lay().theme)||'#bd5103'}catch(x){return '#bd5103'}};
-  const head=(t,sub)=>`<div class="prhd wb-ph"><h1>${e(title())}</h1><b>${e(t)}</b>${sub?`<span>${e(sub)}</span>`:''}</div>`;
-  const ptab=(heads,rows)=>`<table class="wb-pt" style="--th:${th()}"><thead><tr>${heads.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  const th=()=>GroveHouse.theme();
+  const thC=()=>{try{return GroveSheets.lay().theme||'#bd5103'}catch(x){return '#bd5103'}};   // the cover keeps its own look
+  const lst=(t,cols,rows)=>GroveHouse.doc({t,x:GroveHouse.list(cols,rows)});
   // an uploaded paper: a picture is one page; a PDF becomes one page per page (drawn with pdf.js)
   let pdfP=null;
   function loadPdf(){if(window.pdfjsLib)return Promise.resolve();if(pdfP)return pdfP;
@@ -131,16 +131,16 @@
   // ---------- own printed tables
   function locsHTML(){if(typeof LOCS==='undefined')return '';const L=Object.keys(LOCS).filter(n=>LOCS[n].stage==='Locked');if(!L.length)return '';
     const D=n=>days().filter(d=>(typeof BOARD!=='undefined'?(BOARD[d]||[]):[]).some(r=>r.sc!=null&&S[r.sc]&&S[r.sc].loc===n));
-    return `<section class="prpage portrait">${head('Locations')}${ptab(['Location','Address','Owner / contact','Days','Release'],L.map(n=>{const o=LOCS[n];const ds=D(n);return `<tr><td><b>${e(n)}</b></td><td>${e(o.address||'')}</td><td>${e(o.contact||'')}</td><td>${ds.length?'Day'+(ds.length>1?'s ':' ')+e(ds.join(', ')):''}</td><td>${e(o.rel||'Not signed')}</td></tr>`}).join(''))}</section>`}
+    return lst('Locations',[['Location',22],['Address'],['Owner / Contact',21],['Days',14],['Release',14]],L.map(n=>{const o=LOCS[n];const ds=D(n);return [`<b>${e(n)}</b>`,e(o.address||''),e(o.contact||''),ds.length?'Day'+(ds.length>1?'s ':' ')+e(ds.join(', ')):'',e(GroveHouse.cap(o.rel||'Not signed'))]}))}
   function permitsHTML(){const P=safe(()=>GroveClear.permits(),[]);if(!P.length)return '';
-    return `<section class="prpage portrait">${head('Permits')}${ptab(['Permit','Issued by','Covers','Status','Valid','Number'],P.map(p=>`<tr><td><b>${e(p.n)}</b>${p.kind&&p.kind!=='Permit'?`<div>${e(p.kind)}</div>`:''}</td><td>${e(p.by||'')}</td><td>${e([(p.locs||[]).join(', '),p.days?'Days '+p.days:''].filter(Boolean).join(' · '))}</td><td>${e(p.stN)}</td><td>${e([md(p.from),md(p.to)].filter(Boolean).join(' – '))}</td><td>${e(p.num||'')}</td></tr>`).join(''))}</section>`}
+    return lst('Permits',[['Permit',22],['Issued By',18],['Covers'],['Status',13],['Valid',16],['Number',12]],P.map(p=>[`<b>${e(p.n)}</b>${p.kind&&p.kind!=='Permit'?`<div>${e(p.kind)}</div>`:''}`,e(p.by||''),e([(p.locs||[]).join(', '),p.days?'Days '+p.days:''].filter(Boolean).join(' · ')),e(GroveHouse.cap(p.stN)),e([md(p.from),md(p.to)].filter(Boolean).join(' – ')),e(p.num||'')]))}
   function relHTML(){const L=safe(()=>GroveClear.relLog(),[]);if(!L.length)return '';const G2=['Cast','Day Players','Background','Locations','Crew Deal Memos'];
-    return `<section class="prpage portrait">${head('Releases log')}${G2.map(g=>{const R=L.filter(r=>r.g===g);if(!R.length)return '';return `<div class="sqkeep"><h3 class="wb-h3">${e(g)}</h3>${ptab(['Name','As','Status','Signed','Copy'],R.map(r=>`<tr><td><b>${e(r.n)}</b></td><td>${e(g==='Locations'?'':r.as)}</td><td>${e(r.st)}</td><td>${e(md(r.on))}</td><td>${r.file?'In the book':''}</td></tr>`).join(''))}</div>`}).join('')}</section>`}
+    return lst('Releases Log',[['Name'],['As',26],['Status',15],['Signed',13],['Copy',13]],G2.map(g=>({g,r:L.filter(r=>r.g===g).map(r=>[`<b>${e(r.n)}</b>`,e(g==='Locations'?'':r.as),e(GroveHouse.cap(r.st)),e(md(r.on)),r.file?'In The Book':''])})))}
   function retHTML(){const L=safe(()=>GroveNeeds.returnsLog(),[]);if(!L.length)return '';
-    return `<section class="prpage portrait">${head('Returns')}${ptab(['Item','','From','Return by','Who returns','Returned'],L.map(r=>`<tr><td><b>${e(r.n)}</b>${r.q>1?' × '+r.q:''}${r.keep?` · keeping ${r.keep}`:''}</td><td>${e(r.src)}</td><td>${e(r.from)}</td><td>${e(md(r.ret))}</td><td>${e(r.who)}</td><td>${r.done?(md(r.at)||'Yes'):'<b>Still out</b>'}</td></tr>`).join(''))}</section>`}
+    return lst('Returns',[['Item'],['Kind',14],['From',21],['Return By',12],['Who Returns',17],['Returned',12]],L.map(r=>[`<b>${e(r.n)}</b>${r.q>1?' × '+r.q:''}${r.keep?` · Keeping ${r.keep}`:''}`,e(GroveHouse.cap(r.src)),e(r.from),e(md(r.ret)),e(r.who),r.done?(md(r.at)||'Yes'):GroveHouse.bad('Still Out')]))}
   function keptRows(){const W=window.GroveWrap?GroveWrap.rec():{end:{}};const F=safe(()=>GroveNeeds.wrapFacts(),{bought:[],kept:[]});
     return F.bought.filter(b=>W.end[b.id]==='kept').map(b=>({n:b.n,q:b.q,dept:b.dept,from:b.from})).concat(F.kept.map(k=>({n:k.n,q:k.keep,dept:k.dept,from:k.from})))}
-  function keptHTML(){const L=keptRows();if(!L.length)return '';return `<section class="prpage portrait">${head('Kept items')}${ptab(['Item','Qty','Department','From'],L.map(r=>`<tr><td><b>${e(r.n)}</b></td><td>${r.q}</td><td>${e(r.dept)}</td><td>${e(r.from)}</td></tr>`).join(''))}</section>`}
+  function keptHTML(){const L=keptRows();if(!L.length)return '';return lst('Kept Items',[['Item'],['Qty',10],['Department',26],['From',28]],L.map(r=>[`<b>${e(r.n)}</b>`,r.q,e(r.dept),e(r.from)]))}
 
   // ---------- versions and signatures
   const final=R=>R.v.length&&!R.open?R.v[R.v.length-1]:null;
@@ -230,9 +230,9 @@
   // after the final, a book whose tools changed is no longer the signed one: it prints as the next draft, unsigned, naming what changed
   function cover(R,rc,toc){const F0=final(R);const ch=F0?changed(R):[];const F=ch.length?null:F0;const S=ch.length?{}:sigsOf(R);const n=F?F.n:F0?F0.n+1:nextN(R);
     const who=s=>s.for||((((H().doc||{}).members||{})[s.by]||{}).n)||'';const sg=r=>{const s=S[r];return `<div>${s?`<img src="${e(s.img)}" alt="">`:''}<b>${r}</b><span>${s?e((who(s)?who(s)+' · ':'')+dLong(s.at)):''}</span></div>`};
-    return `<section class="prpage portrait"><div class="wb-cv" style="--th:${th()}"><div class="wb-crl"></div><h1 class="wb-ct">${e(title())}</h1><div class="wb-ck">Wrap Book</div>
+    return `<section class="prpage portrait"><div class="wb-cv" style="--th:${thC()}"><div class="wb-crl"></div><h1 class="wb-ct">${e(title())}</h1><div class="wb-ck">Wrap Book</div>
       <div class="wb-cst">${F?`Final · v${n} · ${e(dLong(F.at))}`:`Draft · v${n} · ${e(dLong())}`}</div>${ch.length?`<div class="wb-cfor">Changed since v${F0.n} was signed: ${ch.map(k=>e(byK[k].n)).join(' · ')}</div>`:''}${rc?`<div class="wb-cfor">Prepared for ${e(rc.n)}</div>`:''}<div class="wb-csg">${sg('Director')}${sg('Producer')}</div></div></section>`+
-      `<section class="prpage portrait"><div class="wb-tc" style="--th:${th()}"><h2 class="wb-th2">Contents</h2>${G.map(([g,gn])=>{const T=toc.filter(t=>byK[t.k].g===g);return T.length?`<div class="wb-tgh">${e(gn)}</div>`+T.map(t=>`<div class="wb-ttr"><b>${e(byK[t.k].n)}</b><i></i><span>${t.p==null?'':t.p}</span></div>`).join(''):''}).join('')}</div></section>`}
+      `<section class="prpage portrait" data-house="1" data-hb="${th()}" data-foot="${e(title())} · Wrap Book">${GroveHouse.head({t:'Contents',sub:'Wrap Book'})}<div class="wb-tc" style="--th:${th()}">${G.map(([g,gn])=>{const T=toc.filter(t=>byK[t.k].g===g);return T.length?`<div class="wb-tgh">${e(gn)}</div>`+T.map(t=>`<div class="wb-ttr"><b>${e(byK[t.k].n)}</b><i></i><span>${t.p==null?'':t.p}</span></div>`).join(''):''}).join('')}</div></section>`}
   let busyB=false;
   async function book(rcId,prog){const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;const keys=chosen(R,rc);const out=[];const toc=[];
     for(let i=0;i<keys.length;i++){const k=keys[i];if(prog)prog(i,keys.length,byK[k].n);GrovePrint.step(i,keys.length);let P=[];try{P=await byK[k].pages()||[]}catch(x){console.warn('wrap book',k,x)}if(P.length){toc.push({k,n:P.length});out.push(P)}}
@@ -241,7 +241,7 @@
     let front=await GrovePrint.build(cover(R,rc,toc.map(t=>({k:t.k}))),opt());let at=front.length+1;const T2=toc.map(t=>{const o={k:t.k,p:at};at+=t.n;return o});
     front=await GrovePrint.build(cover(R,rc,T2),opt());const pages=front.concat(...out);
     // one numbering for the whole book, in each page's own footer
-    pages.forEach((p,i)=>{const n=p.querySelector('.pgf .pn');if(n)n.textContent=i?`${i+1} of ${pages.length}`:''});
+    pages.forEach((p,i)=>{const n=p.querySelector('.pgf .pn');if(n)n.textContent=i?`${p.classList.contains('hs')?'Page ':''}${i+1} of ${pages.length}`:''});
     return {pages,file:fname(R,rc)}}
   function fname(R,rc){const F0=final(R);const F=F0&&!changed(R).length?F0:null;const v='v'+(F?F.n:F0?F0.n+1:nextN(R))+(F?'':'_Draft');let f=typeof groveFile==='function'?groveFile('Wrap Book',null,v):'Wrap Book';
     if(rc)f+='_'+rc.n.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').toUpperCase();return f}

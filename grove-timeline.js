@@ -124,13 +124,25 @@
   function chip(it,px,ed,print){const c=impC(it.imp);const cls=['tl-it',it.ro?'ro':'',it.done?'done':'',it.late?'late':'',sel===it.id&&!print?'on':'',it.d2?'win':'pt'].join(' ');
     const mk=it.d2?`<span class="bar" style="width:${Math.max(it._w,px)}px;background:${it.ro?'transparent':c};border-color:${c}"></span>`:it.firm?`<svg class="fl" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 0v14" stroke="${c}" stroke-width="1.8"/><path d="M2.4 1h9l-2.6 3.4 2.6 3.4h-9z" fill="${it.ro?'#fff':c}" stroke="${c}" stroke-width="1.2"/></svg>`:`<i class="dm" style="background:${it.ro?'#fff':c};border-color:${c}"></i>`;
     const lbl=`<span class="lb">${it.done?'<b class="ck">✓</b>':''}${it.d2&&it.firm?'<b class="fx">⚑</b>':''}${e(it.name)} <small>${sh(it.d)}${it.d2?' – '+sh(it.d2):''}</small>${it.flag?`<em>${it.moved?'Firm · was '+e(sh(it.def)):'Firm'}</em>`:it.moved&&!print?`<small class="mv">default ${e(sh(it.def))}</small>`:''}${it.ro&&!print?`<u>${e(it.src)}</u>`:''}</span>`;
-    return `<div class="${cls}" ${print?'':`data-id="${e(it.id)}" ${ed&&!it.ro?'data-drag="1"':''} tabindex="0"`} style="left:${it._x}px;top:${it._r*26+4}px">${mk}${lbl}</div>`}
+    return `<div class="${cls}" ${print?'':`data-id="${e(it.id)}" ${ed&&!it.ro?'data-drag="1"':''} tabindex="0"`} style="${print&&it._fl?`right:${Math.max(0,it._fl)}px;flex-direction:row-reverse`:`left:${it._x}px`};top:${it._r*26+4}px">${mk}${lbl}</div>`}
   function roadmap(L,ctx,o){o=o||{};const px=o.px||PX();const rg=o.rg||range(L,ctx);if(!rg)return '';const W=rg.n*px;const ed=!o.print&&canAdd();
-    const lanes=STG.map(([k,n])=>{const li=L.filter(x=>x.stage===k&&x.d&&(x.d2||x.d)>=rg.s&&x.d<=rg.t).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:(q.d2?1:0)-(p.d2?1:0));const nr=stack(li,rg.s,px);return {k,n,li,hh:nr*26+10}});
+    const lanes=o.lanes||STG.map(([k,n])=>{const li=L.filter(x=>x.stage===k&&x.d&&(x.d2||x.d)>=rg.s&&x.d<=rg.t).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:(q.d2?1:0)-(p.d2?1:0));const nr=stack(li,rg.s,px);return {k,n,li,hh:nr*26+10}});
     const H0=o.print?30:44;let y=H0;const tot=lanes.reduce((s,l)=>s+l.hh,0);
     let body='';for(const l of lanes){body+=`<div class="tl-lane" style="top:${y}px;height:${l.hh}px"></div><div class="tl-ln" style="top:${y}px;height:${l.hh}px">${l.li.map(it=>chip(it,px,ed,o.print)).join('')}</div>`;l.y=y;y+=l.hh}
     const names=lanes.map(l=>`<div class="tl-lname" style="top:${l.y}px;height:${l.hh}px"><b>${e(l.n)}</b></div>`).join('');
     return `<div class="tl-rm ${o.print?'pr':''}"><div class="tl-names" style="height:${y}px">${names}</div><div class="tl-sc" ${o.print?'':'id="tlSc"'}><div class="tl-cv" style="width:${W}px;height:${y}px" data-s="${rg.s}" data-px="${px}">${axis(rg,px,ctx,o.print)}${marks(rg,px,ctx,H0-8,tot+8)}${body}</div></div></div>`}
+
+  // printed: a chart taller than the page carries its stages onto the next one (it printed blank), and the days fit the page's width
+  const PW=846,PH=575;
+  function roadPages(L,ctx,rg,px){const rows=h=>Math.round((h-10)/26);// a name that would run off the page's right edge is written to the left of its mark, on a row of its own
+    const mk=(k,n,li)=>{if(li.length)stack(li,rg.s,px);const fl=li.filter(x=>{x._fl=0;return (x.d2||x.d)<=rg.t&&x._x+x._w+String(x.name).length*5.6+(x.d2?110:62)>rg.n*px});const re=li.filter(x=>!fl.includes(x));let nr=re.length?stack(re,rg.s,px):fl.length?0:1;for(const x of fl){x._fl=rg.n*px-x._x-x._w;x._r=nr++}return {k,n,li,hh:nr*26+10}};const max=Math.floor((PH-30-10)/26);const parts=[];
+    for(const [k,n] of STG){const li=L.filter(x=>x.stage===k&&x.d&&(x.d2||x.d)>=rg.s&&x.d<=rg.t).sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:(q.d2?1:0)-(p.d2?1:0));let l=mk(k,n,li);if(rows(l.hh)<=max){parts.push(()=>mk(k,n,li));parts.at(-1).hh=l.hh;continue}
+      let cur=[],i=0;for(const x of li){if(rows(mk(k,n,cur.concat(x)).hh)>max){const c=cur,j=i++;parts.push(()=>mk(k,n+(j?' · Continued':''),c));parts.at(-1).hh=mk(k,n,c).hh;cur=[]}cur.push(x)}
+      if(cur.length){const c=cur;parts.push(()=>mk(k,n+' · Continued',c));parts.at(-1).hh=mk(k,n,c).hh}}
+    // more than one page: a stage with nothing in these dates isn't carried
+    let use=parts;if(parts.reduce((n,p)=>n+p.hh,30)>PH){const f=parts.filter(p=>p().li.length);if(f.length)use=f}
+    const pages=[];let g=[],h=30;for(const p of use){if(g.length&&h+p.hh>PH){pages.push(g);g=[];h=30}g.push(p);h+=p.hh}pages.push(g);
+    return pages.map(g=>roadmap(L,ctx,{print:true,px,rg,lanes:g.map(f=>f())}))}
 
   // ---------- pencilled dates from the Production Slate (owners only; read from their own account)
   let pen=null,penAt=0,penBusy=false;
@@ -232,13 +244,14 @@
   // ---------- printing: landscape roadmap, the countdown for one role, the Week-by-Week plan
   const REP=[['rm','Roadmap','landscape'],['cd','Countdown','portrait'],['wk','Week-by-Week plan','landscape']];
   const title=()=>{const h=H();return (h&&h.doc&&h.doc.title)||(typeof PROD!=='undefined'&&PROD&&PROD.title)||''};
-  const phd=(t,sub)=>`<div class="prhd tl-prh"><h1>${e(title())}</h1><b>${e(t)}</b>${sub?`<span>${e(sub)}</span>`:''}</div>`;
+  const phd=(t,sub)=>GroveHouse.head({t:GroveHouse.cap(t),sub:GroveHouse.cap(sub||'')});
+  const hsA=t=>`data-house="1" data-hb="${GroveHouse.theme()}" data-foot="${e(title()+' · '+t)}"`;
   function prSrc(){const h=H();const ctx=ctxOf(h);const L=items(h,{ctx});const R=rec(h);const S=prSel||['rm'];const role=prRole||R.cd.role||'Director';let out='';
-    if(S.includes('rm')&&L.length){const all=range(L,ctx);const px=Math.max(10,Math.floor(960/all.n));const per=Math.floor(960/px);let s=all.s;let n=0;
-      while(s<=all.t&&n<12){const t=add(s,per-1)<all.t?add(s,per-1):all.t;out+=`<section class="prpage landscape" data-foot="">${phd('Production Timeline',`${fmt(s,{month:'short',day:'numeric',year:'numeric'})} – ${fmt(t,{month:'short',day:'numeric',year:'numeric'})}`)}${roadmap(L,ctx,{print:true,px,rg:{s,t,n:diff(s,t)+1}})}</section>`;s=add(t,1);n++}}
+    if(S.includes('rm')&&L.length){const all=range(L,ctx);const px=Math.max(10,Math.floor(PW/all.n));const per=Math.floor(PW/px);let s=all.s;let n=0;
+      while(s<=all.t&&n<12){const t=add(s,per-1)<all.t?add(s,per-1):all.t;const rg={s,t,n:diff(s,t)+1};for(const R1 of roadPages(L,ctx,rg,px))out+=`<section class="prpage landscape" ${hsA('Production Timeline')}>${phd('Production Timeline',`${fmt(s,{month:'short',day:'numeric',year:'numeric'})} – ${fmt(t,{month:'short',day:'numeric',year:'numeric'})}`)}${R1}</section>`;s=add(t,1);n++}}
     if(S.includes('cd')){const M=L.filter(x=>x.d&&(x.own.includes(role)||x.id==='x:shoot')).sort((p,q)=>p.d<q.d?-1:1);
-      out+=`<section class="prpage portrait">${phd('Countdown · '+role,ctx.T?'T = first shoot day · '+fmt(ctx.T,{weekday:'long',month:'long',day:'numeric'}):'')}<table class="tl-cdt"><thead><tr><th>T</th><th>Date</th><th>What</th><th>Firm</th><th>Done</th></tr></thead><tbody>${M.map(x=>`<tr class="${x.id==='x:shoot'?'shoot':''}"><td><b>${ctx.T?e(tOff(diff(ctx.T,x.d))):''}</b></td><td>${e(fmt(x.d))}${x.d2?' – '+e(sh(x.d2)):''}</td><td><b>${e(x.name)}</b>${x.m&&x.m.note?`<div>${e(x.m.note)}</div>`:''}</td><td>${x.firm?'Firm':''}</td><td>${x.done?'✓':'<span class="bx"></span>'}</td></tr>`).join('')||'<tr><td colspan="5">Nothing owned by '+e(role)+' yet.</td></tr>'}</tbody></table></section>`}
-    if(S.includes('wk')){const Mo=planModel(L,ctx);if(Mo)out+=`<section class="prpage landscape">${phd('Week-by-Week plan','T = first shoot day · '+fmt(ctx.T,{weekday:'long',month:'long',day:'numeric'}))}${planTable(Mo,true)}</section>`}
+      out+=`<section class="prpage portrait" ${hsA('Countdown')}>${phd('Countdown · '+role,ctx.T?'T = first shoot day · '+fmt(ctx.T,{weekday:'long',month:'long',day:'numeric'}):'')}<table class="tl-cdt"><thead><tr><th>T</th><th>Date</th><th>What</th><th>Firm</th><th>Done</th></tr></thead><tbody>${M.map(x=>`<tr class="${x.id==='x:shoot'?'shoot':''}"><td><b>${ctx.T?e(tOff(diff(ctx.T,x.d))):''}</b></td><td>${e(fmt(x.d))}${x.d2?' – '+e(sh(x.d2)):''}</td><td><b>${e(x.name)}</b>${x.m&&x.m.note?`<div>${e(x.m.note)}</div>`:''}</td><td>${x.firm?'Firm':''}</td><td>${x.done?'✓':'<span class="bx"></span>'}</td></tr>`).join('')||'<tr><td colspan="5">Nothing owned by '+e(role)+' yet.</td></tr>'}</tbody></table></section>`}
+    if(S.includes('wk')){const Mo=planModel(L,ctx);if(Mo)out+=`<section class="prpage landscape" ${hsA('Week-By-Week Plan')}>${phd('Week-By-Week Plan','T = first shoot day · '+fmt(ctx.T,{weekday:'long',month:'long',day:'numeric'}))}${planTable(Mo,true)}</section>`}
     const sel=REP.filter(r=>S.includes(r[0])).map(r=>[r[0],r[1]]);const w=typeof wmCfgB==='function'?wmCfgB():{};
     return {h:out,sel:out?sel:[],opt:{bw:!!w.bw,prep:''},file:typeof groveFile==='function'?groveFile(sel.length===1?(sel[0][0]==='cd'?'Countdown_'+role:sel[0][1]):'Timeline'):'Timeline'}}
   function printHTML(){const R=rec();const S=prSel||['rm'];const role=prRole||R.cd.role||'Director';const {sel,file}=prSrc();
@@ -304,7 +317,7 @@
   .tl-pt tr.shoot td{background:#fbeadb;font-weight:900}.tl-pt .pi+.pi{margin-top:4px}.tl-pt .pi.done{text-decoration:line-through}.tl-pt .pi.late{color:#b00012;font-weight:900}.tl-pt td:first-child{white-space:nowrap}
   .prr small{font-weight:400}
   .tl-prh{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.tl-prh h1{font:600 22px "EB Garamond",serif;margin:0}.tl-prh b{font:900 11px Lato,sans-serif;text-transform:capitalize}.tl-prh span{font:700 11px Lato,sans-serif;margin-left:auto}
-  .tl-rm.pr{grid-template-columns:110px minmax(0,1fr);border-width:1px}.tl-rm.pr .tl-sc{overflow:visible}.tl-rm.pr .tl-lname{font-size:10.5px;padding:6px}.tl-rm.pr .tl-it{font-size:10px}.tl-rm.pr .tl-mo{height:18px;font-size:10px}
+  .tl-rm.pr{grid-template-columns:110px minmax(0,1fr);border-width:1px}.tl-rm.pr .tl-sc{overflow:hidden}.tl-rm.pr .tl-lname{font-size:10.5px;padding:6px}.tl-rm.pr .tl-it{font-size:10px}.tl-rm.pr .tl-mo{height:18px;font-size:10px}
   .tl-pt.pr{min-width:0}.tl-pt.pr td,.tl-pt.pr th{font-size:10px;padding:4px 6px}
   .tl-cdt{width:100%;border-collapse:collapse}.tl-cdt th{background:#bd5103;color:#fff;font:900 11px Lato,sans-serif;text-align:left;padding:6px 8px}.tl-cdt td{border-bottom:1px solid #d9d2c4;padding:6px 8px;font-size:11.5px;vertical-align:top}.tl-cdt tr.shoot td{background:#fbeadb;font-weight:900}.tl-cdt .bx{display:inline-block;width:12px;height:12px;border:1.5px solid #111}
 .tl-ptabs{display:none}

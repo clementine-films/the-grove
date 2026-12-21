@@ -4,16 +4,16 @@
    Rules: nothing is shrunk to fit. A stripboard day and a Day Schedule scene block move whole to the next page; they
    split only when one alone is taller than a page. Long tables carry their headings onto the next page. */
 (function(){
-  const IN=96, M=0.4, FOOT=0.34;                       // page margin and footer band, inches
+  const IN=96, M0=0.4, FOOT=0.34;                       // page margin and footer band, inches
   const SZ={landscape:[11,8.5],portrait:[8.5,11]};
-  const KEEP='.sqkeep,.dayblock,.dsblk,.prsum,.prhd,.dsh,.dstl,.dsban,.dseod,.prbx,.prbdh,.calwrap,.cald,img,svg,tr,.prcover';
-  const HEAD='.prhd,.dsh,.dsth,.prcat,h1,h2,h3,h4';      // never left alone at the bottom of a page
+  const KEEP='.sqkeep,.dayblock,.dsblk,.prsum,.prhd,.dsh,.dstl,.dsban,.dseod,.prbx,.prbdh,.calwrap,.cald,img,svg,tr,.prcover,.hk';
+  const HEAD='.prhd,.dsh,.dsth,.prcat,.prlink,h1,h2,h3,h4';      // never left alone at the bottom of a page
   const HEADROW='sday,dh';                             // table rows that belong with the row after them
 
   const css=`
-  .pgx{background:#fff;box-sizing:border-box;position:relative;overflow:hidden;padding:${M}in ${M}in 0}
+  .pgx{background:#fff;box-sizing:border-box;position:relative;overflow:hidden;padding:${M0}in ${M0}in 0}
   .pgx .pgc{position:relative;overflow:hidden;display:flow-root}
-  .pgx .pgf{position:absolute;left:0;right:0;bottom:0;height:${FOOT+M}in;display:flex;align-items:center;justify-content:space-between;padding:0 ${M}in ${M*0.55}in;box-sizing:border-box;font:700 8px Lato,sans-serif}
+  .pgx .pgf{position:absolute;left:0;right:0;bottom:0;height:${FOOT+M0}in;display:flex;align-items:center;justify-content:space-between;padding:0 ${M0}in ${M0*0.55}in;box-sizing:border-box;font:700 8px Lato,sans-serif}
   .pgx .pgf .mk{background:#bd5103;color:#f6efe3;letter-spacing:.6px;padding:3px 7px;font-size:7.5px}
   .pgx.bw .pgf .mk{background:#111}
   .pgx.bw img,.pgx.bw canvas,.pgx.bw .gbw{filter:grayscale(1)}
@@ -55,10 +55,11 @@
 
   function host(){let h=document.getElementById('prMeasure');if(!h){h=document.createElement('div');h.id='prMeasure';document.body.appendChild(h)}return h}
 
-  function blank(ori,bw){
-    const [w,h]=SZ[ori];const p=document.createElement('section');
+  // house: a page in the house print style (grove-house.js) has half-inch margins and its own footer
+  function blank(ori,bw,house){
+    const [w,h]=SZ[ori];const M=house?.5:M0;const p=document.createElement('section');
     p.className=`prpage pgx ${ori}${bw?' bw':''}`;p.style.cssText=`width:${w}in;height:${h}in;min-height:${h}in;padding:${M}in ${M}in 0`;
-    const c=document.createElement('div');c.className='pgc';c._lim=(h-M-M-FOOT)*IN;c._h=(h-M-M-FOOT)+'in';p.appendChild(c);
+    const c=document.createElement('div');c.className='pgc';c._lim=(h-M-M-FOOT)*IN;c._h=(h-M-M-FOOT)+'in';p.appendChild(c);if(house){p.classList.add('hs');p.style.setProperty('--hb',house)}
     host().appendChild(p);return {p,c,ori}}
   const fits=c=>c.offsetHeight<=c._lim-3;   // a little slack for printer rounding
   const empty=c=>!kids(c).filter(k=>!matches(k,'.pgcont')).length;
@@ -70,7 +71,7 @@
     node.remove();if(tall)top=true;
     if(!isEl(node))return node;
     // keep-together blocks move whole, unless they start the page and still don't fit
-    if(matches(node,KEEP)&&!(top&&node.tagName==='DIV'&&node.matches('.dayblock,.dsblk,.calwrap')))return node;
+    if(matches(node,KEEP)&&!(top&&node.tagName==='DIV'&&node.matches('.dayblock,.dsblk,.calwrap,.hk')))return node;
     if(node.tagName==='TABLE')return fitTable(node,parent,top);
     const ch=kids(node);if(!ch.length)return node;
     const shell=node.cloneNode(false);parent.appendChild(shell);
@@ -80,7 +81,7 @@
       let rest=[r].concat(ch.slice(i+1));
       // a heading never sits alone at the bottom: take it along
       if(r===ch[i])while(kids(shell).length&&matches(kids(shell).at(-1),HEAD)){const hd=kids(shell).at(-1);hd.remove();rest.unshift(hd)}
-      if(!kids(shell).length){shell.remove();return node}
+      if(!kids(shell).length){shell.remove();rest.forEach(x=>node.appendChild(x));return node}   // nothing placed: it moves on whole, with what was tried
       const rem=node.cloneNode(false);rest.forEach(x=>rem.appendChild(x));return rem}
     return null}
 
@@ -104,21 +105,42 @@
     const rb=document.createElement('tbody');rows.slice(i).forEach(r=>rb.appendChild(r));rem.appendChild(rb);rem.dataset.cont='1';
     return rem}
 
+  // Two columns of groups (.hcols): groups keep their order and stay whole when they can; a group too long for its column carries on
+  // in the next one, its heading repeated.
+  function fitCols(node,c,top){
+    const secs=kids(node);const g=node.cloneNode(false);const A=document.createElement('div'),B=document.createElement('div');g.append(A,B);c.appendChild(g);
+    let best=-1,bh=1e9;for(let i=secs.length;i>=1;i--){secs.slice(0,i).forEach(x=>A.appendChild(x));secs.slice(i).forEach(x=>B.appendChild(x));if(fits(c)&&g.offsetHeight<bh-1){bh=g.offsetHeight;best=i}}
+    if(best>0){secs.slice(0,best).forEach(x=>A.appendChild(x));secs.slice(best).forEach(x=>B.appendChild(x));return null}
+    A.innerHTML='';B.innerHTML='';const back=()=>{g.remove();secs.forEach(x=>node.appendChild(x));return node};
+    if(!top&&c.offsetHeight>c._lim*.72)return back();
+    const Q=secs.map(x=>({x,hd:x.firstElementChild,it:[...x.children].slice(1),n:0}));let placed=0;
+    const shell=q=>{const s=q.x.cloneNode(false);const h=q.hd.cloneNode(true);if(q.n&&!/Continued$/.test(h.textContent))h.append(' · Continued');s.appendChild(h);return s};
+    for(const col of [A,B]){while(Q.length){const q=Q[0];const s=shell(q);col.appendChild(s);let k=0;
+        while(q.it.length){s.appendChild(q.it[0]);if(!fits(c)&&(k||placed||!top)){q.it[0].remove();break}q.it.shift();k++;q.n++;placed++;if(!fits(c))break}
+        if(!k&&(q.it.length||!fits(c))){s.remove();break}
+        // a total never starts a column by itself
+        if(q.it.length&&k>1&&matches(q.it[0],'.hz-tt')){const l=s.lastElementChild;l.remove();q.it.unshift(l);q.n--}
+        if(q.it.length)break;Q.shift()}}
+    if(!placed){g.remove();secs.forEach((x,i)=>{Q[i].it.forEach(y=>x.appendChild(y));node.appendChild(x)});return node}
+    if(!Q.length)return null;
+    const rem=node.cloneNode(false);Q.forEach(q=>{const s=shell(q);q.it.forEach(x=>s.appendChild(x));rem.appendChild(s)});return rem}
+
   // A report section → its pages. .prbreak forces a new page.
   const weight=n=>isEl(n)?Math.max(1,n.getElementsByTagName('tr').length):1;
   async function paginate(sec,bw,tick){
     const ori=sec.classList.contains('portrait')?'portrait':'landscape';const pages=[];
+    const house=sec.dataset.house?sec.dataset.hb||'#111':'';
     if(sec.classList.contains('prcover')){const b=blank(ori,bw);b.c.innerHTML=sec.innerHTML;b.p.classList.add('prcover');pages.push(b);return pages}
-    let cur=blank(ori,bw);pages.push(cur);const run=sec.dataset.run||'';
+    let cur=blank(ori,bw,house);pages.push(cur);const run=sec.dataset.run||'';
     const runHd=()=>{if(run){const d=document.createElement('div');d.className='pgcont run';d.innerHTML=run;cur.c.appendChild(d)}};
     const queue=kids(sec);const W=queue.reduce((a,n)=>a+weight(n),0)||1;
     let dayHd='';
-    const next=lead=>{const h=cur.c.querySelector('.dsh h2');if(h)dayHd=h.textContent.replace(/\s*—.*$/,'');cur=blank(ori,bw);pages.push(cur);runHd();
+    const next=lead=>{const h=cur.c.querySelector('.dsh h2');if(h)dayHd=h.textContent.replace(/\s*—.*$/,'');cur=blank(ori,bw,house);pages.push(cur);runHd();
       if(dayHd&&lead&&!matches(lead,'.dsh,.prbreak')){const d=document.createElement('div');d.className='pgcont';d.textContent=dayHd+' · continued';cur.c.appendChild(d)}};
     while(queue.length){
       const n=queue.shift();
-      if(matches(n,'.prbreak')){dayHd='';if(!empty(cur.c)){cur=blank(ori,bw);pages.push(cur)}continue}
-      const was=empty(cur.c);const r=fit(n,cur.c,was);
+      if(matches(n,'.prbreak')){dayHd='';if(!empty(cur.c)){cur=blank(ori,bw,house);pages.push(cur)}continue}
+      const was=empty(cur.c);const r=matches(n,'.hcols')?fitCols(n,cur.c,was):fit(n,cur.c,was);
       if(r===null)continue;
       if(r===n&&was){cur.c.appendChild(n);continue}   // taller than a whole page: place it rather than loop
       const carry=[];
@@ -139,6 +161,7 @@
   function idle(){clearTimeout(busyT);busyT=setTimeout(()=>{if(busyN>0)return;const el=document.getElementById('prBusy');if(el){el.hidden=true;el.querySelector('.br').style.transform='scaleX(.05)'}},350)}
   const paint=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,150)});   // never waits on a window that isn't being drawn
   const within=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+  const escF=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   let line=Promise.resolve();
   async function build(h,opt){const before=line;let done;line=new Promise(r=>done=r);const top=!busyN;busyN++;if(part)busy(part[0]/part[1]);else if(top)busy(null);
     try{await before;await paint();return await build0(h,opt,f=>{if(!jobN||busyN<=2)busy(part?(part[0]+f)/part[1]:f)})}finally{busyN--;done();idle()}}
@@ -149,7 +172,7 @@
     const secs=[...t.querySelectorAll(':scope>section.prpage')];
     let out=[],t0=performance.now();for(const s of secs){const bw=s.classList.contains('bw')||opt.bw;
       if(s.classList.contains('prcover')){const first=secs.find(x=>!x.classList.contains('prcover'));if(first&&first.classList.contains('portrait'))s.classList.add('portrait');else s.classList.add('landscape')}
-      const at=secs.indexOf(s);const ps=await paginate(s,bw,async f=>{if(performance.now()-t0<70)return;prog((at+Math.max(0,f))/secs.length);await paint();t0=performance.now()});ps.forEach(b=>{b.foot=s.dataset.foot;b.grp=s.dataset.grp});out=out.concat(ps);
+      const at=secs.indexOf(s);const ps=await paginate(s,bw,async f=>{if(performance.now()-t0<70)return;prog((at+Math.max(0,f))/secs.length);await paint();t0=performance.now()});ps.forEach(b=>{b.foot=s.dataset.foot;b.grp=s.dataset.grp;b.house=!!s.dataset.house});out=out.concat(ps);
       if(performance.now()-t0>70){prog((at+1)/secs.length);await paint();t0=performance.now()}}
     out.forEach(b=>{markCont(b);b.c.style.height=b.c._h});
     const N=out.length;
@@ -159,6 +182,7 @@
       if(opt.light){const im=document.createElement('img');im.className='prlight';im.src=opt.light;b.p.appendChild(im)}
       const f=document.createElement('div');f.className='pgf';
       const noMk=opt.noMark||(typeof wmCfgB==='function'&&wmCfgB().mark===false);f.innerHTML=`${noMk?'<span style="min-width:60px"></span>':'<span class="mk">Clementine Films • The Grove</span>'}<span class="pf">${b.foot!=null?b.foot:(opt.prep||'')}</span><span class="pn">${b.grp?`${out.slice(0,i+1).filter(x=>x.grp===b.grp).length} of ${out.filter(x=>x.grp===b.grp).length}`:`${i+1} of ${N}`}</span>`;
+      if(b.house)f.innerHTML=`${noMk?'':'<span class="mk">Clementine Films • The Grove</span>'}<span class="nm">${escF(b.foot||'')}${opt.prep&&/^Prepared/.test(opt.prep)?' · '+opt.prep:''}</span><span>${new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</span><span class="pn">Page ${i+1} of ${N}</span>`;
       b.p.appendChild(f)});
     const P=out.map(b=>b.p);if(P.some(p=>p.classList.contains('bw')))gray(P);return P}
 

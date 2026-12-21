@@ -211,7 +211,7 @@
 
   // Print
   function printHTML(){const row=(n,d,b)=>`<div class="rt-pi"><div><b>${n}</b><div class="rt-d">${d}</div></div><div class="rt-pb">${b}</div></div>`;
-    return top('Print')+`<div class="rt-card col">${row('Chain summary','One page: every link, its paper, what’s open, and what the film is cleared for',btn('PDF',"GroveRights.print('sum')"))}${row('Document index','Every paper in the chain, where it lives, and when it was signed',btn('PDF',"GroveRights.print('idx')"))}${row('Chain binder','The index plus every linked paper, ready to hand over. It also goes inside the Wrap Book ZIP.',btn('ZIP','GroveRights.binder()',{or:1}))}</div>`}
+    return top('Print',GrovePrint.bwToggle())+`<div class="rt-card col">${row('Chain summary','One page: every link, its paper, what’s open, and what the film is cleared for',btn('PDF',"GroveRights.print('sum')"))}${row('Document index','Every paper in the chain, where it lives, and when it was signed',btn('PDF',"GroveRights.print('idx')"))}${row('Chain binder','The index plus every linked paper, ready to hand over. It also goes inside the Wrap Book ZIP.',btn('ZIP','GroveRights.binder()',{or:1}))}</div>`}
 
   // ---------- documents
   function index(o){o=o||rec();const M=model(o);const out=[];const h=H();
@@ -219,14 +219,12 @@
     if(o.ts&&(o.ts.res||fileRec('ts')))out.push({link:'Title',w:'Title search',d:[o.ts.by,o.ts.date?md(o.ts.date):''].filter(Boolean).join(' · '),st:o.ts.res||'',home:'Owner & Sources',gap:false});
     for(const r of o.reg)out.push({link:'Registrations',w:r.k==='rec'?'Recorded document':'Registration',d:[r.org,r.what,r.no].filter(Boolean).join(' · '),st:r.date?md(r.date):'',home:'Registrations',gap:false});
     return {M,rows:out}}
-  const phd=t=>`<div class="prhd rtp-hd"><b>${e(title())}</b><span>${e(t)} · ${e(new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</span></div>`;
-  function summaryHTML(){const o=rec();const M=model(o);
-    return `<section class="prpage portrait rtp">${phd('Chain of Title')}<div class="rtp-o">Owner: <b>${e(M.owner.n||'—')}</b> · Cleared for: <b>${e(M.cleared)}</b>${M.open?` · <span class="rtp-bad">${M.open} open</span>`:''}</div>
-      <table class="rtp-t"><thead><tr><th>Link</th><th>Paper</th><th>Status</th></tr></thead><tbody>${M.links.map(l=>{const n={};l.rows.forEach(r=>{const t=(TAG[r.tag]||TAG.none)[0];n[t]=(n[t]||0)+1});return `<tr class="sqkeep"><td><b>${l.no} · ${e(l.name)}</b></td><td>${e(l.cnt||'')}</td><td class="${l.gaps?'rtp-bad':''}">${Object.entries(n).map(([k,v])=>`${v} ${k.toLowerCase()}`).join(' · ')}</td></tr>`}).join('')}<tr><td><b>Owner</b></td><td>${e(M.owner.n||'')}</td><td>${e(M.owner.role||'')}</td></tr></tbody></table>
-      ${M.open?`<h3 class="rtp-s">Open</h3><table class="rtp-t"><tbody>${M.links.flatMap(l=>l.rows.filter(r=>r.gap).map(r=>`<tr class="sqkeep"><td><b>${e(l.name)}</b></td><td>${e(r.w)}</td><td class="rtp-bad">${e(r.gap)}</td></tr>`)).join('')}</tbody></table>`:''}</section>`}
-  function indexHTML(){const I=index();
-    return `<section class="prpage portrait rtp">${phd('Document Index')}<table class="rtp-t"><thead><tr><th>Link</th><th>Paper</th><th>Who · What</th><th>Status</th><th>Where It Lives</th></tr></thead><tbody>${I.rows.map(r=>`<tr class="sqkeep"><td>${e(r.link)}</td><td><b>${e(r.w)}</b></td><td>${e(r.d)}</td><td class="${r.gap?'rtp-bad':''}">${e(r.st)}</td><td>${e(r.home)}</td></tr>`).join('')||'<tr><td colspan="5">No papers yet</td></tr>'}</tbody></table></section>`}
-  function src(kind){return ()=>{const h=kind==='sum'?summaryHTML():kind==='idx'?indexHTML():summaryHTML()+indexHTML();const lbl=kind==='sum'?'Chain of Title':kind==='idx'?'Chain of Title Index':'Chain of Title';return {h,sel:[['rts',lbl]],opt:{bw:false,prep:''},file:fname(lbl)}}}
+  function summaryHTML(){const o=rec();const M=model(o);const H1=GroveHouse,cut=s=>{const k=String(s||'').split(' · ');return k.length>1?[k.slice(0,-1).join(' · '),k.at(-1)]:[k[0],'']};
+    return H1.L.chain({owner:M.owner.n,role:M.owner.role,cleared:H1.cap(M.cleared),links:M.links.map((l,i)=>{const n={};l.rows.forEach(r=>{const t=(TAG[r.tag]||TAG.none)[0];n[t]=(n[t]||0)+1});
+      return {no:l.no||i+1,n:l.name,cnt:H1.cap(l.cnt||''),sum:Object.keys(n).length===1&&l.rows.length===1?H1.cap(Object.keys(n)[0]):Object.entries(n).map(([k,v])=>`${v} ${H1.cap(k)}`).join(' · '),gaps:l.rows.filter(r=>r.gap).map(r=>[[r.w,l.name==='Cast'?cut(r.d)[0]||r.d:''].filter(Boolean).join(' · '),H1.cap(String(r.gap).replace(/\w{3}, (\w{3} \d+), \d{4}/g,'$1'))])}})})}
+  function indexHTML(){const I=index(),H1=GroveHouse;const by=[];for(const r of I.rows){let g=by.at(-1);if(!g||g.g!==r.link)by.push(g={g:r.link,r:[]});g.r.push([`<b>${e(H1.cap(r.w))}</b>`,e(r.d),r.gap?H1.bad(H1.cap(r.st)):e(H1.cap(r.st)),e(r.home)])}
+    return H1.doc({t:'Document Index',info:H1.pl(I.rows.length,'Paper'),x:H1.list([['Paper',28],['Who · What'],['Status',16],['Where It Lives',18]],by,{none:'No Papers Yet'})})}
+  function src(kind){return ()=>{const h=kind==='sum'?summaryHTML():kind==='idx'?indexHTML():summaryHTML()+indexHTML();const lbl=kind==='sum'?'Chain of Title':kind==='idx'?'Chain of Title Index':'Chain of Title';return {h,sel:[['rts',lbl]],opt:{bw:GroveHouse.bw(),prep:''},file:fname(lbl)}}}
 
   // ---------- the binder: the index as a PDF plus every linked paper, as its own files
   function papers(o){o=o||rec();const out=[];const h=H();if(!h)return out;
