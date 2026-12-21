@@ -7,7 +7,7 @@ for(const [W,H] of [[1440,900],[390,844]]){const p=await b.newPage({viewport:{wi
  await p.route(/fonts\.googleapis/,r=>r.fulfill({contentType:'text/css',body:css}));
  await p.goto('file:///home/claude/the-grove/design/print-look/index.html');await p.waitForTimeout(600);
  const ids=await p.evaluate(()=>[...document.querySelectorAll('#pick option')].map(o=>o.value));
- {const d='pr';for(const id of ids){await p.evaluate(i=>{location.hash=i},id);await p.waitForTimeout(180);
+ for(const d of ['rule','bar','slim']){await p.click('#h-'+d);for(const id of ids){await p.evaluate(i=>{location.hash=i},id);await p.waitForTimeout(180);
   const r=await p.evaluate(()=>({pg:[...document.querySelectorAll('.pg')].map(s=>{const f=s.querySelector('footer').getBoundingClientRect(),c=s.querySelector('.ct').getBoundingClientRect(),S=s.getBoundingClientRect(),z=S.width/s.offsetWidth;const w=[...s.querySelectorAll('td,th')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent).slice(0,4);const l=s.querySelector('tbody:last-of-type tr:last-child');return {fit:c.bottom<=f.top+1&&c.right<=S.right&&![...s.querySelectorAll('.ct *')].some(x=>{const q=x.getBoundingClientRect();return q.width&&(q.right>S.right-46*z||q.left<S.left+44*z)}),w,orphan:!!(l&&l.classList.contains('gr')&&l===[...s.querySelectorAll('tr')].at(-1))}}),t:document.querySelector('#pick').value}));
   ok(d+' '+id+' '+W+' shows',r.t===id&&r.pg.length);r.pg.forEach((x,i)=>{ok(`${d} ${id} ${W} p${i+1} fits`,x.fit);ok(`${d} ${id} ${W} p${i+1} cells ${x.w}`,!x.w.length);ok(`${id} p${i+1} group alone at the bottom`,!x.orphan)});
   if(W>700){await p.evaluate(()=>document.querySelector('#z-fit').click());const e=await p.$('#pv');await e.screenshot({path:`${out}/${d}-${id}.png`})}}}

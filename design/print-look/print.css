@@ -22,6 +22,12 @@ button,select,input{font:inherit;color:inherit}:focus-visible{outline:2px solid 
 .pg footer{position:absolute;left:.5in;right:.5in;bottom:.34in;display:flex;align-items:center;gap:10pt;font-size:8pt}.pg footer .nm{flex:1}.pg footer .pn{min-width:62pt;text-align:right}.pg .mk{background:var(--or);color:#fff;font-weight:700;font-size:7pt;padding:2pt 5pt}
 .pg .bad{color:var(--red)}.pg .bx{display:inline-block;width:10pt;height:10pt;border:1pt solid #111;vertical-align:-1.5pt;position:relative;flex:none}.pg .bx.on{background:var(--hb);border-color:var(--hb)}.pg .bx.on::after{content:"";position:absolute;left:2.6pt;top:.4pt;width:2.4pt;height:5.2pt;border:solid #fff;border-width:0 1.4pt 1.4pt 0;transform:rotate(42deg)}
 .pg .n{font:600 24pt/1 "EB Garamond",serif}.pg span{font-weight:400}
+/* the lighter headers: Rule (type on white, one line under it), Bar (a short heavy bar over the title), Slim (one thin black line of type) */
+.h-rule .hb,.h-bar .hb{background:none;color:#111;padding:6pt 0 9pt;border-bottom:1.5pt solid var(--hb)}.h-rule .inf,.h-bar .inf{padding:6pt 0;border-bottom:0}.h-rule .hb h1,.h-bar .hb h1{color:#111}
+.h-bar .hb{border-bottom:0;padding:13pt 0 5pt;position:relative}.h-bar .hb::before{content:"";position:absolute;left:0;top:0;width:54pt;height:5pt;background:var(--hb)}.h-bar .inf{padding-top:3pt}
+.h-slim .hb{padding:6pt 10pt 7pt;align-items:center}.h-slim .hb>div{display:flex;align-items:baseline;gap:11pt}.h-slim .hb h1{font-size:17pt!important;letter-spacing:0}.h-slim .hb p{margin:0!important;font-size:9.5pt}.h-slim .hb i{font-size:12pt}.h-slim .hb dt{display:none}.h-slim .hb dl{gap:13pt}.h-slim .hb dd{font:400 9.5pt Lato,sans-serif}.h-slim .inf{padding:6pt 10pt;border-bottom:0}
+/* with a light header, the filled blocks inside the pages go light too */
+.lt .rtd .day{background:none;color:#111;border-top:3pt solid var(--hb);padding:6pt 0}.lt .tp3{background:none;color:#111;border:1.5pt solid var(--hb)}
 /* plain lists */
 .pg table.t{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:7pt}.pg h2{font:600 16pt/1 "EB Garamond",serif;margin:16pt 0 0!important;padding:0 5pt 4pt}
 .t th{text-align:left;padding:4pt 5pt;font-size:9pt;vertical-align:bottom;border-bottom:1pt solid var(--hb)}.t td{padding:3.5pt 5pt;vertical-align:top;overflow-wrap:break-word;border-bottom:1pt dotted #111}.t .r{text-align:right}.t .gr td{font:600 16pt/1 "EB Garamond",serif;padding:13pt 5pt 4pt;border-bottom:2pt solid var(--hb)}.t .gr em{float:right;font-style:normal}.t.bl td{height:24pt;border:1pt dotted #111}

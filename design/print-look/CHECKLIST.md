@@ -1,7 +1,7 @@
 # 4.15 Prints And House Style: checklist (Dec 21, 2026)
 Spec: Master Findings P30 ("Fix on all"), rec 21, her Dec 15 answers (HANDOFF "House print style"), HB13, HB75, HB76, SY14. Mock: `index.html` (25 printouts, sample data read from the live prints with prn.mjs / prn2.mjs / ext.mjs; Producer's Brief entries, the ADR, VFX, festival, screening, delivery and pitch details and the emails are made up).
 ## What is shared (her answer, Dec 21, 3:47 PM)
-Only the fonts, the text styles, the Band header and the footer. Black by default; an applied theme color takes over everywhere. No shared layout.
+Only the fonts, the text styles, one light header (Rule, Bar or Slim, waiting for her pick) and the footer. Black by default; an applied theme color takes over everywhere. No shared layout.
 ## Own layout (17, in the mock: `docs.js`)
 Set Needs · To Do · Returns · Contact List · Post Calendar · Turnover Sheet · Close-Out · Chain Of Title · Producer's Brief · Placement Pitch Sheet · Festival Plan · Screening Plan · Delivery List · ADR List · VFX Shots · Time Record · Elements List
 ## Plain list with the band and footer
@@ -13,6 +13,7 @@ DPRs · On-Set Paperwork · Squeeze Report · call sheets · Today's Calls · Bu
 Also as they are (her answers): Shotlist Sequence · Lighting Plan · Scene Totals · Breakdown Sheets · Press Kit · Feedback Form · Pickup Call Sheet · festival stickers · Wrap Book cover · Travel prints (approved Travel mock)
 ## Fixes that ride with it (no design question)
 - HB13: the bar moves page by page; "Preparing Pages". Shared `grove-print.js` and `grove-bbprint.js:243`.
+- Speed: no `filter:grayscale` on printed pages (it makes B&W 12 to 31 times slower); the progress card stays until the print window opens.
 - SY14: printing waits for pages, fonts and images (`grove-print.js`, `grove-onset.js`, `grove-dpr.js`, `grove-sheets.js`, `grove-wbook.js` each call window.print on an 80 ms timer).
 - HB75: "Passed" never breaks. HB76: Summary Only prints no empty second page.
 - Black & White reaches every print (Rights, Delivery, Festival, Post, Producer's Brief, Decision Brief, Squeeze Report and credits pass `bw:false` today).
