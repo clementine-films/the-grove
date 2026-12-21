@@ -68,7 +68,7 @@ for(const [m,nm] of STATES){await see(m);await s(m+'-roster');await wide(nm+' Ro
  await cl('#tab-crew');await w(60);await cl('#r-ppo5-0 .who');await w(80);await crawl(nm+' crew panel','#dk');
  await cl('#tab-crew');await w(60);await crawl(nm+' crew list','#mn');
  // Contact List
- await page('Contact List');await wide(nm+' Contact List');ok('Background on the Contact List (PL41)',(await tx('#mn')).includes('Milo Reyes'));ok('groups in Title Case',(await tx('#mn')).includes('Hair & Makeup'));ok('no badge',!(await tx('#mn')).includes('Production Staff Only'));await s('contact');
+ await page('Contact List');await wide(nm+' Contact List');ok('Background on the Contact List (PL41)',(await tx('#mn')).includes('Milo Reyes'));ok('groups in Title Case',(await tx('#mn')).includes('Hair & Makeup'));ok('no badge',!(await tx('#mn')).includes('Production Staff Only'));ok('no em dashes on screen',!(await ev(()=>document.body.innerText.includes('—'))));await s('contact');
  await cl('#cln-ppc1');await w(80);ok('a name opens the same panel',await ev(()=>document.getElementById('pName').value==='Tess Albright'));await cl('#pX');await w(60);
  await cl('#prB');await w(60);await cl('#prGo');await w(80);ok('print preview',(await tx('#mdl')).includes('Contact List'));ok('print groups plain Title Case',(await tx('#mdl .prp')).includes('Production'));await s('contact-print');await cl('#pvBW');await w(60);ok('black and white',await has('.prp.bw'));await cl('#mx');await w(60);
  await crawl(nm+' Contact List','#mn');
@@ -85,6 +85,26 @@ for(const [m,nm] of STATES){await see(m);await s(m+'-roster');await wide(nm+' Ro
  await page('Info Forms');await cl('#ik-cast');await w(60);await cl('#iv-SentReturned');await w(60);await cl('#up-ppdregular');await w(80);await p.keyboard.press('Meta+Enter');await w(80);ok('⌘Return uses all',!(await has('#rSave')));
  await cl('#ik-crew');await w(80);ok('crew Sent & Returned',(await tx('#mn')).includes('Max Reyes'));await crawl(nm+' Sent & Returned','#mn');
  await cl('#ik-aud');await w(80);ok('Audition: Sizes switch',await has('#audSz'));await cl('#audSz');await w(60);ok('Sizes adds Wardrobe',(await tx('#mn')).includes('Wardrobe'));await crawl(nm+' Audition','#mn');
+ if(!ph){// keys (K14, K43 to K51, C8, K25)
+  await page('Roster');await cl('#tab-crew');await w(60);await p.keyboard.press('Escape');await w(60);await ev(()=>document.activeElement.blur());
+  await p.keyboard.press('/');await w(40);ok('/ focuses Search',await ev(()=>document.activeElement.id==='q'));await ev(()=>document.activeElement.blur());
+  await p.keyboard.press('ArrowDown');await w(60);ok('↓ puts a visible cursor on a row',await has('.rw.cur'));await p.keyboard.press('ArrowDown');await w(60);const cu=await ev(()=>document.querySelector('.rw.cur').dataset.id);
+  await p.keyboard.press('Enter');await w(80);ok('Return opens the row under the cursor',await ev(c=>document.querySelector('.rw.on')&&document.querySelector('.rw.on').dataset.id===c,cu));
+  await p.keyboard.press('Escape');await w(60);ok('Esc closes, cursor stays on the row',await ev(c=>!!document.querySelector('.rw.cur[data-id="'+c+'"]'),cu));
+  await p.keyboard.press('Meta+i');await w(80);ok('⌘I opens it',await has('#dk.on'));
+  await ev(()=>document.getElementById('pf-pref')&&document.getElementById('pf-pref').focus());if(await ev(()=>document.activeElement.id==='pf-pref')){await p.keyboard.type('Ivy');await p.keyboard.press('Enter');await w(80);ok('Return in a field saves and moves on',await ev(()=>document.activeElement.id==='pf-pron'));ok('the value saved',await ev(()=>document.getElementById('pf-pref').value==='Ivy'))}
+  await p.keyboard.press('Escape');await w(60);await ev(()=>document.activeElement.blur());const nm0=await tx('#mn');
+  await p.keyboard.press('Meta+Backspace');await w(80);ok('⌘Delete removes the crew member',(await tx('#mn')).length<nm0.length);await p.keyboard.press('Meta+z');await w(80);ok('⌘Z brings them back',(await tx('#mn')).length===nm0.length);
+  await p.keyboard.press('Meta+Enter');await w(80);ok('⌘Return on Crew starts a new person',await ev(()=>document.activeElement.id==='pName'));await p.keyboard.press('Escape');await w(60);
+  await p.keyboard.press('g');await p.keyboard.press('l');await w(80);ok('G then L opens Contact List',(await tx('.tp h1'))==='Contact List');
+  await p.keyboard.press('g');await p.keyboard.press('i');await w(80);ok('G then I opens Info Forms',(await tx('.tp h1'))==='Info Forms');
+  await cl('#ik-cast');await w(60);await cl('#iv-Questions');await w(60);
+  await p.click('#qf-castContact-1');await p.keyboard.press('Enter');await w(60);ok('Return in a question moves down the column',await ev(()=>document.activeElement.id==='qf-castContact-2'));
+  await p.keyboard.press('Alt+ArrowUp');await w(80);ok('⌥↑ moves the question up',await ev(()=>document.getElementById('qf-castContact-1').value==='Pronouns'));await p.keyboard.press('Meta+z');await w(60);
+  const qn=await ev(()=>document.querySelectorAll('[id^=qf-castContact]').length);await p.click('#qf-castContact-6');await p.keyboard.press('Meta+Enter');await w(80);ok('⌘Return adds a question below',await ev(()=>document.activeElement.id==='qf-castContact-7'&&document.activeElement.value===''));
+  await p.keyboard.press('Meta+Backspace');await w(80);ok('⌘Delete removes it',await ev(n=>document.querySelectorAll('[id^=qf-castContact]').length===n&&document.getElementById('qf-castContact-6').value.startsWith('Address'),qn));
+  await page('Contact List');await cl('#prB');await w(60);await cl('#prGo');await w(80);ok('the print uses the Credit Name',(await tx('#mdl .prp')).includes('Tess M. Albright'));await cl('#mx');await w(60);
+  await ev(()=>document.activeElement.blur());await p.keyboard.press('g');await p.keyboard.press('r');await w(80);ok('G then R opens Roster',(await tx('.tp h1'))==='Roster')}
  await cl('#keysB');await w(60);ok('keys window',(await tx('#mdl')).includes('⌥↑ ⌥↓'));await cl('#mx');
 }
 console.log(`${n-bad} / ${n} passed`+(bad?` · ${bad} FAILED`:''));if(er.length)console.log('PAGE ERRORS\n'+[...new Set(er)].slice(0,10).join('\n'));await b.close();
