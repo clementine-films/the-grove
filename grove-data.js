@@ -101,6 +101,7 @@ window.GroveCache=window.GroveCache||{gen:0,
   function putPersonal(pid,key,val){const c=A().collection('grove');if(!c)return;PL=PL||{};const k='pl_'+pid;PL[k]=Object.assign({},PL[k]||{},{[key]:val});const d=c.doc(k);
     return d.set({kind:'pl'},{merge:true}).then(()=>d.update({[key]:val})).catch(()=>{})}
   function getPersonal(pid){return (PL&&PL['pl_'+pid])||{}}
+  const personalReady=()=>!!(PL&&PLall);
 
   async function create(o){await A().init();const U=A().user();if(!U)throw {code:'auth/required'};const id=newId();
     const stages={};STAGES.forEach(([k])=>stages[k]='off');stages[o.start||'pre']='on';
@@ -390,6 +391,6 @@ window.GroveCache=window.GroveCache||{gen:0,
   async function archive(pid,v){await A().init();const s=await PROD(pid).get();if(!s.exists)return;const o=s.data();
     if(o.creator===me()){await PROD(pid).update({arch:!!v,updated:ts()});return 'all'}setPersonal(pid,{hidden:!!v});return 'me'}
 
-  window.GroveData={merge3,STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,setPersonal,putPersonal,getPersonal,newId,
+  window.GroveData={merge3,STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,personalReady,setPersonal,putPersonal,getPersonal,newId,
     reset(){PL=null;PLall=false;PLp=null}};
 })();

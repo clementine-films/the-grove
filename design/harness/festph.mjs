@@ -17,7 +17,11 @@ export default async (page,ok,shot,errs)=>{
   await page.locator('.fp-ptabs button:text-is("Submissions")').click();await w(400);await page.locator('button:has-text("+ Entry")').click();await w(500);ok('submission row fits',await fits());await shot('p7-subs');
   await page.locator('.fp-ptabs button:text-is("Screenings")').click();await w(400);await page.locator('button:has-text("+ Screening")').click();await w(500);ok('screening row fits',await fits());await shot('p8-scr');
   await page.locator('.fp-ptabs button:text-is("Print")').click();await w(400);ok('print fits',await fits());await shot('p9-print');
-  await ev(()=>GroveShell.home());await w(2000);await ev(()=>{GroveHome.tab('rules');GroveHome.ruSeg('Festivals')});await w(1500);ok('library fits',await fits());await shot('p10-lib');
-  await page.locator('.fl-lib tr:has-text("Sundance Film Festival")').click();await w(600);ok('sheet fits',await fits());await shot('p11-sheet');
-  const tk=page.locator('.fl-t tr.fl-r:has(.fl-k:text-is("runtime")) input[type=checkbox]').first();for(let k=0;k<2;k++){await tk.click();await w(500)}ok('tick twice',true);
+  // P13 (Dec 21): the film's own rule sheets, in Festival Plan › Festivals › Rule Sheets
+  await page.locator('.fp-ptabs button:text-is("Festivals")').click();await w(500);await page.locator('.fp-seg button:text-is("Rule Sheets")').click();await w(700);ok('film library fits',await fits());await shot('p10-lib');
+  await page.locator('.fp-lib .fl-lib tr:has-text("Sundance Film Festival")').click();await w(700);ok('film sheet fits',await fits());await shot('p11-sheet');
+  const tk=page.locator('.fp-lib .fl-t tr.fl-r:has(.fl-k:text-is("runtime")) input[type=checkbox]').first();const t0=await tk.isChecked();for(let k=0;k<2;k++){await tk.click();await w(600)}ok('tick twice',(await tk.isChecked())===t0);
+  const pid=await ev(()=>GroveShell.handle().id);
+  await ev(()=>GroveShell.home());await w(2000);await ev(()=>{GroveHome.tab('rules');GroveHome.ruSeg('Festivals')});await w(1500);ok('account library fits',await fits());
+  await page.locator('#gHome .fl-lib tr:has-text("Sundance Film Festival")').click();await w(600);ok('account sheet fits, read-only',await fits()&&await page.locator('#gHome .fl-t input[type=checkbox]:not([disabled])').count()===0);await shot('p12-acct');
 };

@@ -32,7 +32,22 @@
   const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline',credits:'Credit List',rights:'Chain',deliv:'Deliveries',fest:'Plan',hat:'The Squeeze'};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;const owed=new Set();
 
-  function toRecs(st,prod){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];
+  // P13 (fix-1 2.5): each person's view choices live in their own account (GroveMine), not in the shared records.
+  // The shared 'sched' / 'seq' records keep whatever they already held for these keys; a view change never writes them.
+  const VIEWP=['layout','layouts','lyMig1','boneClosed','brkOpen','pr'],VIEWQ=['lay','pr','pwrPrint'];
+  const pickV=(o,K)=>{const out={};for(const k of K)if(o&&o[k]!==undefined)out[k]=o[k];return JSON.parse(JSON.stringify(out))};
+  function keepShared(o,K,rec){const r=Object.assign({},o);const was=rec||{};for(const k of K){if(was[k]!==undefined)r[k]=was[k];else delete r[k]}return r}
+  const mineJ={};
+  function overlayMine(st){const pid=H&&H.id;if(!pid||!window.GroveMine)return;
+    const a=GroveMine.get(pid,'sched'),b=GroveMine.get(pid,'seq');
+    if(a)for(const k of VIEWP)if(a[k]!==undefined)st.P[k]=a[k];
+    if(b)for(const k of VIEWQ)if(b[k]!==undefined)st.SEQ[k]=b[k];
+    mineJ[pid]={sched:JSON.stringify(pickV(st.P,VIEWP)),seq:JSON.stringify(pickV(st.SEQ,VIEWQ))}}
+  function saveMine(){const pid=H&&H.id;if(!pid||!window.GroveMine||SCN)return;if(GroveData.personalReady&&!GroveData.personalReady())return;
+    const a=pickV(P,VIEWP),b=pickV(SEQ,VIEWQ),ja=JSON.stringify(a),jb=JSON.stringify(b);const m=mineJ[pid]||(mineJ[pid]={sched:ja,seq:jb});
+    if(ja!==m.sched){m.sched=ja;GroveMine.put(pid,'sched',a)}if(jb!==m.seq){m.seq=jb;GroveMine.put(pid,'seq',b)}}
+  function toRecs(st,prod,h0){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];const hh=h0||H;
+    const recSched=hh&&hh.get('sched'),recSeq=hh&&hh.get('seq');
     for(const k in st.S||{})add('scene~'+enc(k),'scene','base',B,{k,s:st.S[k]});
     for(const k in st.SCRIPTS||{})add('script~'+enc(k),'script','base',B,{k,s:st.SCRIPTS[k]});
     for(const k in st.DAYS||{})add('day~'+enc(k),'day','base',B,{k,s:st.DAYS[k]});
@@ -40,8 +55,8 @@
     for(const k in st.LOCS||{})add('loc~'+enc(k),'loc','base',['sched','loc'],{k,s:st.LOCS[k]});
     for(const k in st.EL||{})add('el~'+enc(k),'el','base',['sched','needs'],{k,s:st.EL[k]});
     add('board','board','base',B,{BOARD:st.BOARD||{},BONE:st.BONE||[]});
-    add('sched','sched','sched',['sched'],{P:st.P,RULES:st.RULES||[],SC:st.SC,ECATS:st.ECATS});
-    const SQ=Object.assign({},st.SEQ||{});const shots=SQ.shots||{};delete SQ.shots;const gear=SQ.gear||{items:{}};delete SQ.gear;
+    add('sched','sched','sched',['sched'],{P:keepShared(st.P,VIEWP,recSched&&recSched.d&&recSched.d.P),RULES:st.RULES||[],SC:st.SC,ECATS:st.ECATS});
+    const SQ=keepShared(st.SEQ||{},VIEWQ,recSeq&&recSeq.d);const shots=SQ.shots||{};delete SQ.shots;const gear=SQ.gear||{items:{}};delete SQ.gear;
     add('gear','gear','seq',['seq','needs'],gear);
     for(const k in shots)add('shot~'+enc(k),'shot','seq',['seq'],{k,s:shots[k]});
     add('seq','seq','seq',['seq'],SQ);
@@ -67,13 +82,14 @@
       for(const k in st.S)if(!at[k]&&!bone.has(String(k)))st.BONE.push(k)}
     if(one.sched){st.P=one.sched.P||st.P;st.RULES=one.sched.RULES||[];st.SC=one.sched.SC||st.SC;st.ECATS=one.sched.ECATS||st.ECATS}
     st.SEQ=Object.assign(seqDefault(),one.seq||{},{shots,gear:one.gear||{items:{}}});
+    overlayMine(st);
     const sd=one.link&&one.link.sd||null;st.sd=sd;
     const prod={id:H.id,title:H.doc.title||'Untitled production',created:H.doc.created||Date.now(),updated:Date.now(),sd,sdApplied:(one.link&&one.link.applied)||'',fdc:(one.link&&one.link.fdc)||{},
       versions:vers.sort((a,b)=>(b.at||0)-(a.at||0))};
     return {prod,st}}
 
   // compare with what was last sent; send only the records that changed
-  function push(){if(!H||!PROD)return;const R=toRecs(snapState(),PROD);let n=0;
+  function push(){if(!H||!PROD)return;saveMine();const R=toRecs(snapState(),PROD);let n=0;
     // a blank production's first day exists only as the starting state; once any day is saved, every day is
     const isDay=id=>id.slice(0,4)==='day~';const daysMoved=[...R].some(([id,o])=>isDay(id)&&last.get(id)!==JSON.stringify(o.d))||[...last.keys()].some(id=>isDay(id)&&!R.has(id));
     for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j&&!(daysMoved&&isDay(id)&&!H.get(id)))continue;// a copy, not the tool's own working object: a second quick edit must reach the records as its own change (and its own Undo step)
@@ -203,7 +219,7 @@
     PROD=null;TOOL=null;last=new Map();try{closeAdj&&closeAdj()}catch(e){}
     document.querySelector('.wrap').hidden=true;const t=document.querySelector('.top');if(t)t.hidden=true;H=null}
   // fill a new production's records from a whole state (the sample)
-  function seed(h,st,prod){const R=toRecs(st,prod||{});for(const [id,o] of R)h.put(id,o);return h.flush()}
+  function seed(h,st,prod){const R=toRecs(st,prod||{},h);for(const [id,o] of R)h.put(id,o);return h.flush()}
 
   // one shoot day's Day Schedule as plain HTML (for a shared document). Uses the open tool's data when this production
   // is open in it, otherwise reads the production's records for a moment and puts the tool's data back.

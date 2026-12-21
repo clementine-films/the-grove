@@ -1,7 +1,13 @@
 /* The Grove · Rules & Requirements › Festivals and Awards (account level) + the festival logic Festival Plan uses.
    Agreed Dec 12 (7:41–7:47 PM) and Dec 13 (1:44–1:50 AM), mock design/festival (f6 rule sheet, f7 library, f8 update card).
    Starter sheets ship in data/festival-rules-2027.json (Arsh's yearly research, the same file for every account).
-   Each account keeps its own layer on top, in users/{uid}/grove (nobody else can read it):
+   MOVED TO THE FILM (P13, fix-1 2.5, Dec 21, Arsh Dhillon): each production keeps ONE layer for its team, in its own records
+   (area 'fest'): fsl~<festival id> = the layer below (+ fid), fso~<id> = a festival added in this film. It is edited inside
+   the production (Festival Plan › Festivals › Rule Sheets) by producers and the director only; everyone on the film reads
+   the same ticks, Yours rows, notes and history. The account page (Home › Rules & Requirements) shows The Grove's shipped
+   sheets read-only. The old account layer below is kept only to seed a film ONCE: the first time a producer or director
+   opens that festival in the film (or adds it as a target), their account copy becomes the film's copy.
+   The old account layer, in users/{uid}/grove:
      fl_<festival id>  {kind:'fl', ck:{<row key>:{at,cy,by:'tick'|'acc'}}, own:[{id,kind,section,value,src,st,who,on,at}],
                         why:{prestige,buyers,press,prizes,perks,sel,pre,fitn,alum}, hist:[{id,d,t}], tg:{<production id>:1},
                         seen:<signature of the shipped rows on her sheet>, snap:[rows as on her sheet], ign:<signature parked>}
@@ -33,7 +39,26 @@
   const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')+new URL(u).pathname.replace(/\/$/,'')}catch(x){return u||''}};
   const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
 
-  let DATA=null,loading=null,OV={},OWN={},loaded=false,PV=null;
+  let DATA=null,loading=null,AOV={},AOWN={},loaded=false,PV=null;
+  // ---------- whose layer: the open production's (shared, in its records); none on the account page
+  const enc=k=>encodeURIComponent(String(k)).replace(/\./g,'%2E');
+  let FORCE=null;
+  const FH=()=>FORCE===false?null:FORCE||(window.GroveBoard&&GroveBoard.handle&&GroveBoard.handle())||null;
+  const FC=new Map();
+  function layerOf(h){if(!h)return {ov:{},own:{}};let L=FC.get(h);if(L)return L;
+    if(!h._flOn&&h.on){h._flOn=1;h.on(ids=>{if(ids.some(i=>/^fs[lo]~/.test(i)))FC.delete(h)})}
+    L={ov:{},own:{}};for(const r of h.all('fsl')){const d=clone(r.d||{});const fid=d.fid;delete d.fid;if(fid)L.ov[fid]=d}
+    for(const r of h.all('fso')){const d=clone(r.d||{});const id=d.id;delete d.id;if(id)L.own[id]=d}FC.set(h,L);return L}
+  const LY=()=>layerOf(FH());
+  // producers (owners) and the director, with edit on the Festival Plan (the agreed gate)
+  function ed(){const h=FH();if(!h)return false;if(h.isOwner&&h.isOwner())return true;const lv=h.level?h.level('fest'):'n';const m=h.member&&h.member();return ['e','o'].includes(lv)&&!!m&&/director/i.test(m.r||'')}
+  // a festival's sheet first opened (or targeted) in a film by a producer or director: their account copy seeds it, once
+  function seed(fid){const h=FH();if(!h||!ed()||!fid)return false;const L=LY();let did=false;
+    if(!L.ov[fid]&&AOV[fid]){const o=clone(AOV[fid]);delete o.kind;o.tg={};L.ov[fid]=o;putOv(fid);did=true}
+    if(String(fid).startsWith('my-')&&!L.own[fid]&&AOWN[fid]){const o=clone(AOWN[fid]);delete o.kind;L.own[fid]=o;putOwn(fid);did=true}
+    return did}
+  function putOv(fid){const h=FH();const o=LY().ov[fid];if(!h||!o||!ed())return;h.put('fsl~'+enc(fid),{t:'fsl',ar:'fest',w:['fest'],d:Object.assign(clone(o),{fid})})}
+  function putOwn(id){const h=FH();const o=LY().own[id];if(!h||!o||!ed())return;h.put('fso~'+enc(id),{t:'fso',ar:'fest',w:['fest'],d:Object.assign(clone(o),{id})})}
   const CATS=[['elite','Elite'],['shorts','Shorts festivals'],['second tier','Second tier'],['special focus','Special focus'],['student','Student'],['regional','Regional']];
   const catName=k=>(CATS.find(c=>c[0]===k)||[k,k||'—'])[1];
   const KINDS=['deadline','fee','runtime','completion','premiere','online','prior festivals','one entry','new cut','student','screener format','exhibition format','subtitles','credit cap','qualifies for','other'];
@@ -46,14 +71,13 @@
   // ---------- loading
   async function load(){if(loaded&&DATA)return true;if(loading)return loading;
     loading=(async()=>{try{if(!DATA){const r=await fetch(DATA_URL);DATA=await r.json()}}catch(x){DATA=DATA||{festivals:[],cycle:new Date().getFullYear()}}
-      const c=col();if(c){try{const q=await c.where('kind','in',['fl','fo']).get();OV={};OWN={};q.docs.forEach(d=>{const o=d.data();if(o.kind==='fl')OV[d.id.slice(3)]=o;else OWN[d.id.slice(3)]=o})}catch(x){}}
+      const c=col();if(c){try{const q=await c.where('kind','in',['fl','fo']).get();AOV={};AOWN={};q.docs.forEach(d=>{const o=d.data();if(o.kind==='fl')AOV[d.id.slice(3)]=o;else AOWN[d.id.slice(3)]=o})}catch(x){}}
       loaded=true;loading=null;return true})();return loading}
   const ready=()=>loaded&&!!DATA;
   const timers={};
-  function saveOv(fid){clearTimeout(timers[fid]);timers[fid]=setTimeout(()=>{const c=col();const o=OV[fid];if(!c||!o)return;
-    c.doc('fl_'+fid).set(JSON.parse(JSON.stringify(Object.assign({},o,{kind:'fl'})))).catch(()=>toast2('Couldn’t save to your account. Check your connection.'))},300)}
-  function saveOwn(id){const c=col();const o=OWN[id];if(!c||!o)return;c.doc('fo_'+id).set(JSON.parse(JSON.stringify(Object.assign({},o,{kind:'fo'})))).catch(()=>toast2('Couldn’t save to your account. Check your connection.'))}
-  const ov=fid=>OV[fid]||(OV[fid]={ck:{},own:[],why:{},hist:[],tg:{}});
+  // every change goes to the film's shared record; nothing is written on the account page
+  const saveOv=fid=>putOv(fid),saveOwn=id=>putOwn(id);
+  const ov=fid=>{const L=LY();return L.ov[fid]||(L.ov[fid]={ck:{},own:[],why:{},hist:[],tg:{}})};
   const shipped=fid=>DATA&&(DATA.festivals||[]).find(f=>f.id===fid)||null;
   const rowKey=r=>hash([r.kind,r.section||'',r.value].join('|'));
   const sigOf=rows=>hash(rows.map(r=>[r.kind,r.section||'',r.value].join('|')).join('¦'));
@@ -63,7 +87,7 @@
   // ---------- one merged sheet
   function rowState(r,o){if(r.yours)return 'yours';const k=o&&o.ck&&o.ck[r.key];const dated=DATED.has(r.kind)&&rolled();
     if(k&&!(dated&&(k.cy||0)<=cycle()))return 'ok';return (r.snapshot==='reference'||dated)?'ref':'read'}
-  function sheet(fid){if(!DATA)return null;const s=shipped(fid);const mine=OWN[fid];if(!s&&!mine)return null;const o=OV[fid]||{ck:{},own:[],why:{},hist:[],tg:{}};
+  function sheet(fid){if(!DATA)return null;const s=shipped(fid);const L=LY();const mine=L.own[fid]||(FH()&&ed()&&AOWN[fid]&&!s?AOWN[fid]:null);if(!s&&!mine)return null;const o=L.ov[fid]||{ck:{},own:[],why:{},hist:[],tg:{}};
     const base=s?(o.snap||s.rows||[]):[];
     const rows=base.map(r=>Object.assign(clone(r),{key:rowKey(r)}));
     (o.own||[]).forEach(r=>rows.push(Object.assign({},r,{key:'y'+r.id,yours:true,section:r.section||'All'})));
@@ -75,8 +99,8 @@
     const meta=s?clone(Object.assign({},s,{rows:undefined})):Object.assign({id:fid,status:'active',sections:[],oscar:null,dates:{},why:{},sameCity:[]},clone(mine),{mine:true});
     if(!meta.sections||!meta.sections.length){const S=[...new Set(rows.map(r=>r.section).filter(x=>x&&x!=='All'))];meta.sections=S.map(n=>({name:n}))}
     return Object.assign(meta,{rows,gaps,unconf,ov:o,upd,ign:!!(s&&o.ign&&o.ign===sigOf(s.rows||[])),targeted:Object.keys(o.tg||{}).length>0})}
-  function all(){if(!DATA)return [];return (DATA.festivals||[]).map(f=>f.id).concat(Object.keys(OWN)).map(sheet).filter(Boolean)}
-  const nameOf=fid=>{const s=shipped(fid)||OWN[fid];return s?s.name:''};
+  function all(){if(!DATA)return [];return (DATA.festivals||[]).map(f=>f.id).concat([...new Set(Object.keys(LY().own).concat(FH()&&ed()?Object.keys(AOWN):[]))]).map(sheet).filter(Boolean)}
+  const nameOf=fid=>{const s=shipped(fid)||LY().own[fid]||AOWN[fid];return s?s.name:''};
   const short=n=>String(n||'').replace(/ (International )?(Short )?Film Festival$| Festival$| International Film Festival$/,'').replace(/^The /,'');
 
   // ---------- update card: hers vs The Grove's, by kind + section
@@ -229,7 +253,7 @@
     const yrs=S.rows.filter(r=>r.state==='ref'&&!r.yours).length;
     let h=`<div class="fl"><button type="button" class="fl-back" onclick="GroveFestLib.open(null)">‹ Festivals</button>
       <div class="fl-top"><h1>${e(S.name)}</h1><div class="fl-sp">${S.site?`<a class="fl-btn" href="${e(S.site)}" target="_blank" rel="noopener">Re-read source</a>`:''}${yrs?`<button type="button" class="fl-btn o" onclick="GroveFestLib.copyYear(${a(fid)})">Copy to ${cycle()+(rolled()?1:0)}</button>`:''}</div></div>
-      <div class="fl-meta"><b>${e(catName(S.category))}</b><span>${e(S.city||'')}${same.length?` · same city as ${e(same.slice(0,4).join(', '))}`:''}</span>${S.sections.length?`<span>Sections: ${e(S.sections.map(x=>x.name).join(' · '))}</span>`:''}<span class="fl-or">${S.mine?'Your sheet':`Starter sheet from The Grove · ${cycle()} cycle`}</span></div>
+      <div class="fl-meta"><b>${e(catName(S.category))}</b><span>${e(S.city||'')}${same.length?` · same city as ${e(same.slice(0,4).join(', '))}`:''}</span>${S.sections.length?`<span>Sections: ${e(S.sections.map(x=>x.name).join(' · '))}</span>`:''}<span class="fl-or">${S.mine?'Added in this film':UI==='film'&&Object.keys(S.ov||{}).length&&S.ov.snap?`This film’s sheet · ${cycle()} cycle`:`Starter sheet from The Grove · ${cycle()} cycle`}</span></div>
       ${S.status!=='active'&&!S.mine?`<div class="fl-warn">${S.status==='dormant'?'Dormant':'No shorts'} · ${e(sheetLine(S))}. Kept out of suggestions and + Target.</div>`:''}
       ${S.upd?updHTML(S):S.ign?`<div class="fl-warn">An update from The Grove is parked. <button type="button" class="fl-lk" onclick="GroveFestLib.unpark(${a(fid)})">Show it</button></div>`:''}
       ${headline(S)}`;
@@ -247,10 +271,10 @@
     h+=fold('w','Why go','',`<div class="fl-g3 fl-pad">${wf('prestige','Prestige')}${wf('buyers','Buyers attending')}${wf('press','Press attending')}${wf('prizes','Prizes and type')}${wf('perks','Perks')}${wf('sel','Selection numbers (from the festival)')}${wf('pre','Prescreened by')}${wf('alum','Alumni')}${wf('fitn','Fit notes')}</div>${S.payToPlay?`<div class="fl-pad"><span class="fl-s np">Pay to play</span></div>`:''}`,false);
     const C=industry().filter(p=>(p.fests||[]).some(x=>x===fid||low(x)===low(S.name))||low(p.org||'').includes(low(short(S.name))));
     h+=fold('c','Your contacts',C.length||'—',`<div class="fl-pad">${C.map(p=>`<div class="fl-ct"><b>${e(p.name)}</b><span>${e([p.ik,p.org].filter(Boolean).join(' · '))}</span>${p.champ?'<span class="fl-s ok">Champion</span>':''}${(p.waiv||[]).filter(w=>!w.f||w.f===S.name||w.f===fid).map(w=>`<span class="fl-d">Waiver ${e(w.code||'')}</span>`).join('')}</div>`).join('')||'<div class="fl-d">Add people as Industry in People &amp; Vendors and name this festival.</div>'}</div>`,false);
-    h+=fold('h','Your history',(o.hist||[]).length||'—',`<div class="fl-pad">${(o.hist||[]).map(x=>`<div class="fl-hi"><input type="date" class="fl-in" aria-label="When" value="${e(x.d)}" onchange="GroveFestLib.hist(${a(fid)},${a(x.id)},'d',this.value)"><input class="fl-in" aria-label="What happened" value="${e(x.t)}" onchange="GroveFestLib.hist(${a(fid)},${a(x.id)},'t',this.value)"><button type="button" class="fl-x" aria-label="Remove" onclick="GroveFestLib.histDel(${a(fid)},${a(x.id)},this)">×</button></div>`).join('')}<input class="fl-in" aria-label="Add to your history" placeholder="Add: submitted, selected, attended, met…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveFestLib.histAdd(${a(fid)},this.value)"></div>`,false);
+    h+=fold('h','History',(o.hist||[]).length||'—',`<div class="fl-pad">${(o.hist||[]).map(x=>`<div class="fl-hi"><input type="date" class="fl-in" aria-label="When" value="${e(x.d)}" onchange="GroveFestLib.hist(${a(fid)},${a(x.id)},'d',this.value)"><input class="fl-in" aria-label="What happened" value="${e(x.t)}" onchange="GroveFestLib.hist(${a(fid)},${a(x.id)},'t',this.value)"><button type="button" class="fl-x" aria-label="Remove" onclick="GroveFestLib.histDel(${a(fid)},${a(x.id)},this)">×</button></div>`).join('')}<input class="fl-in" aria-label="Add to your history" placeholder="Add: submitted, selected, attended, met…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveFestLib.histAdd(${a(fid)},this.value)"></div>`,false);
     return h+'</div>'}
   function updHTML(S){const U=S.upd;return `<div class="fl-upd"><div class="fl-uh"><b>${e(short(S.name))} · update from The Grove</b><span>Read on ${e(U.src)}${U.at?`, ${e(md(U.at))}`:''}</span></div>
-      <table class="fl-t"><thead><tr><th>Kind</th><th>On your sheet</th><th>The Grove now has</th><th></th></tr></thead><tbody>${U.rows.map(r=>`<tr class="fl-r"><td><span class="fl-k">${e(r.kind)}</span>${r.section&&!/^all/i.test(r.section)?`<div class="fl-d">${e(r.section)}</div>`:''}</td><td>${e(r.mine||'—')}</td><td class="${r.tag==='New'||r.tag==='Changed'?'fl-nw':''}">${e(r.now||'—')}</td><td>${r.tag==='New'||r.tag==='Changed'?`<span class="fl-s up">${r.tag}</span>`:e(r.tag)}</td></tr>`).join('')}</tbody></table>
+      <table class="fl-t"><thead><tr><th>Kind</th><th>On this film’s sheet</th><th>The Grove now has</th><th></th></tr></thead><tbody>${U.rows.map(r=>`<tr class="fl-r"><td><span class="fl-k">${e(r.kind)}</span>${r.section&&!/^all/i.test(r.section)?`<div class="fl-d">${e(r.section)}</div>`:''}</td><td>${e(r.mine||'—')}</td><td class="${r.tag==='New'||r.tag==='Changed'?'fl-nw':''}">${e(r.now||'—')}</td><td>${r.tag==='New'||r.tag==='Changed'?`<span class="fl-s up">${r.tag}</span>`:e(r.tag)}</td></tr>`).join('')}</tbody></table>
       <div class="fl-row"><button type="button" class="fl-btn o" onclick="GroveFestLib.accept(${a(S.id)})">Accept all as checked</button><button type="button" class="fl-btn" onclick="GroveFestLib.deny(${a(S.id)})">Deny</button><button type="button" class="fl-btn" onclick="GroveFestLib.ignore(${a(S.id)})">Ignore</button>${S.site?`<a class="fl-btn" href="${e(S.site)}" target="_blank" rel="noopener">Review source</a>`:''}</div></div>`}
   // ---------- Awards page: the Academy's short-film rules as a sheet she verifies
   function awardsHTML(){const A=(DATA&&DATA.academy)||{};const o=ov('_academy');const R=String(A.rules||'').split(/(?<=[.;])\s+(?=[A-Z])/).map(T).filter(Boolean);
@@ -262,11 +286,23 @@
 
   // ---------- page plumbing (Home calls render(el, seg))
   let EL=null,SEG='Festivals';
-  async function render(el,seg){EL=el||EL;SEG=seg||SEG;if(!EL)return;addCss();if(!ready()){EL.innerHTML='<div class="fl"><div class="fl-empty">Loading festivals…</div></div>';await load();if(!EL.isConnected)return}
+  // the account page: The Grove's shipped sheets, read-only (no production's layer is read or written here)
+  let UI='acct';
+  async function render(el,seg){if(UI!=='acct'){UI='acct';cur=null;flt='';addOpen=false;addR=null}EL=el||EL;SEG=seg||SEG;if(!EL)return;addCss();if(!ready()){EL.innerHTML='<div class="fl"><div class="fl-empty">Loading festivals…</div></div>';await load();if(!EL.isConnected)return}
     const keep=document.activeElement&&EL.contains(document.activeElement)&&document.activeElement.classList.contains('fl-q')?document.activeElement.selectionStart:null;
-    EL.innerHTML=SEG==='Awards'?awardsHTML():cur?sheetHTML(cur):listHTML();
+    const run=fn=>{const F0=FORCE;FORCE=false;try{return fn()}finally{FORCE=F0}};
+    EL.innerHTML=run(()=>SEG==='Awards'?awardsHTML():cur?sheetHTML(cur):listHTML());lockRO(EL);
     if(keep!=null){const i=EL.querySelector('.fl-q');if(i){i.focus();try{i.setSelectionRange(keep,keep)}catch(x){}}}}
-  const rr=()=>render();
+  // inside a production (Festival Plan › Festivals): the film's own sheets; Festival Plan draws this into its page
+  let FSEG='Festivals';
+  function filmHTML(seg){if(UI!=='film'){UI='film';cur=null;flt='';addOpen=false;addR=null}if(seg)FSEG=seg;addCss();if(!ready())return '<div class="fl"><div class="fl-empty">Loading festivals…</div></div>';
+    return FSEG==='Awards'?awardsHTML():cur?sheetHTML(cur):listHTML()}
+  // what only producers and the director may change: shown, but not editable, for everyone else (and always on the account page)
+  const EDFN=/GroveFestLib\.(addOpen|addFest|ruleOpen|ownAdd|ownDel|histDel|histAdd|copyYear|accept|deny|ignore|unpark)\b/;
+  function lockRO(root){if(!root||(UI==='film'&&ed()))return;root.querySelectorAll('.fl input:not(.fl-q):not([type=checkbox][onchange*="allSw"]),.fl select,.fl textarea').forEach(x=>{x.disabled=true});
+    root.querySelectorAll('.fl button[onclick],.fl tr[onclick]').forEach(b=>{if(EDFN.test(b.getAttribute('onclick')||''))b.remove()});
+    root.querySelectorAll('.fl input[aria-label="Add to your history"],.fl input[aria-label="Add to the history"]').forEach(x=>x.remove())}
+  const rr=()=>{if(UI==='film'){if(window.GroveFest&&GroveFest.redraw)GroveFest.redraw()}else render()};
   let sure=null;const conf=b=>{const k=b&&b.getAttribute('onclick');if(sure&&sure===k){sure=null;return true}sure=k;if(b){b.textContent='Sure?';b.classList.add('sure')}setTimeout(()=>{if(sure===k)sure=null},4000);return false};
 
   const css=`
@@ -278,7 +314,7 @@
   .fl-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.fl-card{display:flex;flex-direction:column;gap:3px;text-align:left;border:1.5px solid #111;background:#fff;padding:10px 12px;cursor:pointer;font:inherit;color:#111}
   .fl-card span{font-weight:900;font-size:12.5px}.fl-card b{font:600 22px "EB Garamond",serif}.fl-card em{font-style:normal;font-size:12px}.fl-card.on{box-shadow:5px 5px 0 #bd5103;border-color:#bd5103}
   .fl-sw{display:flex;gap:16px;align-items:center}.fl-sw label{display:inline-flex;gap:6px;align-items:center;font-weight:900;font-size:12.5px;cursor:pointer}.fl-sw input,.fl-tk input{accent-color:#bd5103;width:16px;height:16px;margin:0}
-  .fl-t{width:100%;border-collapse:collapse;background:#fff}.fl .fl-t th,#gHome .fl .fl-t th{background:#fff;color:#111;position:static;box-shadow:none;z-index:auto;font:900 10.5px Lato,sans-serif;letter-spacing:.07em;padding:8px 10px;white-space:normal}#gHome .fl .fl-t td{padding:9px 10px;font-size:13px}#gHome .fl-t{font-size:13px}.fl-t th{font:900 10.5px Lato,sans-serif;text-transform:capitalize;text-align:left;padding:8px 10px;border-bottom:1.5px solid #111}.fl-t td{padding:9px 10px;border-top:1px solid #ece4d6;vertical-align:top;overflow-wrap:anywhere;min-width:0}
+  .fl-t{width:100%;border-collapse:collapse;background:#fff}.fl .fl-t th,#gHome .fl .fl-t th{background:#fff;color:#111;position:static;box-shadow:none;z-index:auto;font:900 10.5px Lato,sans-serif;letter-spacing:.07em;padding:8px 10px;white-space:normal}#gHome .fl .fl-t td{padding:9px 10px;font-size:13px}.fp-lib .fl .fl-t th{background:#fff;color:#111;position:static;box-shadow:none;z-index:auto;font:900 10.5px Lato,sans-serif;letter-spacing:.07em;padding:8px 10px;white-space:normal;text-align:left}.fp-lib .fl .fl-t td{padding:9px 10px;font-size:13px;white-space:normal;vertical-align:top;overflow-wrap:anywhere;max-width:none}.fp-lib .fl .fl-t td.fl-tk{width:34px;text-align:center}#gHome .fl-t{font-size:13px}.fl-t th{font:900 10.5px Lato,sans-serif;text-transform:capitalize;text-align:left;padding:8px 10px;border-bottom:1.5px solid #111}.fl-t td{padding:9px 10px;border-top:1px solid #ece4d6;vertical-align:top;overflow-wrap:anywhere;min-width:0}
   .fl-r{cursor:default}.fl-lib .fl-r{cursor:pointer}.fl-lib .fl-r:hover{background:#fbf6ef}.fl-r.it td{font-style:italic}.fl-r.gp td{font-style:italic}.fl-r.yo{background:#fffaf2}
   .fl-tg{margin-left:8px;font:900 10px Lato,sans-serif;text-transform:capitalize;color:#bd5103}
   .fl-s{display:inline-block;font:900 10.5px Lato,sans-serif;text-transform:capitalize;padding:2px 7px;white-space:nowrap;border:1.5px solid transparent;margin-right:4px}
@@ -308,25 +344,26 @@
     runtime:(fid,sec)=>{const S=sheet(fid);return S?runtime(S,sec):null},premiere:(fid,sec)=>{const S=sheet(fid);return S?premiere(S,sec):null},
     online:(fid,sec)=>{const S=sheet(fid);return S?online(S,sec):null},completion:(fid,sec,f0)=>{const S=sheet(fid);return S?completion(S,sec,f0):null},
     fit,fitChip,FIT,chip,gapState,sheetState,mmss,host,industry,
-    target(fid,prod,on){if(!fid||!prod)return;const o=engage(fid);o.tg=o.tg||{};if(on)o.tg[prod]=1;else delete o.tg[prod];saveOv(fid)},
+    target(fid,prod,on){if(!fid||!prod||!ed())return;seed(fid);const o=engage(fid);o.tg=o.tg||{};if(on)o.tg[prod]=1;else delete o.tg[prod];saveOv(fid)},
+    filmHTML,ed,seed,using(h,fn){const F0=FORCE;FORCE=h||null;try{return fn()}finally{FORCE=F0}},lockRO,seg(x){if(UI==='film'){FSEG=x;cur=null;rr()}},fseg:()=>FSEG,
     render,css:()=>css,addCss,
-    q(v){q=v;rr()},flt(k){flt=flt===k?'':k;cur=null;rr()},allSw(v){allSw=!!v;rr()},open(id){cur=id;addR=null;rr();const m=EL&&EL.closest('main,#gHome');if(m&&m.scrollTo)window.scrollTo(0,0)},
+    q(v){q=v;rr()},flt(k){flt=flt===k?'':k;cur=null;rr()},allSw(v){allSw=!!v;rr()},open(id){cur=id;addR=null;if(id&&UI==='film')seed(id);rr();const m=EL&&EL.closest('main,#gHome');if(m&&m.scrollTo)window.scrollTo(0,0)},
     addOpen(){addOpen=!addOpen;rr();if(addOpen)setTimeout(()=>{const x=document.getElementById('flNewN');if(x)x.focus()},30)},
-    addFest(){const v=id=>T((document.getElementById(id)||{}).value);const n=v('flNewN');if(!n){toast2('Type the festival’s name');return}
-      const id='my-'+nid();OWN[id]={name:n,city:v('flNewC'),country:v('flNewK')||'USA',category:(document.getElementById('flNewG')||{}).value||'regional',site:v('flNewS'),sections:[],status:'active'};saveOwn(id);addOpen=false;cur=id;rr()},
-    tick(fid,key,on){const o=fid==='_academy'?ov('_academy'):engage(fid);o.ck=o.ck||{};if(on)o.ck[key]={at:today(),cy:cycle(),by:'tick'};else delete o.ck[key];saveOv(fid);rr()},
+    addFest(){if(UI!=='film'||!ed())return;const v=id=>T((document.getElementById(id)||{}).value);const n=v('flNewN');if(!n){toast2('Type the festival’s name');return}
+      const id='my-'+nid();LY().own[id]={name:n,city:v('flNewC'),country:v('flNewK')||'USA',category:(document.getElementById('flNewG')||{}).value||'regional',site:v('flNewS'),sections:[],status:'active'};saveOwn(id);addOpen=false;cur=id;rr()},
+    tick(fid,key,on){if(UI!=='film'||!ed())return;const o=fid==='_academy'?ov('_academy'):engage(fid);o.ck=o.ck||{};if(on)o.ck[key]={at:today(),cy:cycle(),by:'tick'};else delete o.ck[key];saveOv(fid);rr()},
     ruleOpen(fid){addR=addR===fid?null:fid;rr();setTimeout(()=>{const x=document.getElementById('flRV');if(x)x.focus()},30)},
-    ownAdd(fid){const g=id=>T((document.getElementById(id)||{}).value);const v=g('flRV');if(!v){toast2('Type the rule');return}const o=engage(fid);
+    ownAdd(fid){if(UI!=='film'||!ed())return;const g=id=>T((document.getElementById(id)||{}).value);const v=g('flRV');if(!v){toast2('Type the rule');return}const o=engage(fid);
       o.own=(o.own||[]).concat([{id:nid(),kind:g('flRK')||'other',section:g('flRS')||'All',value:v,src:g('flRU'),st:g('flRT')||'site',who:g('flRC'),on:g('flRD'),at:today()}]);saveOv(fid);addR=null;rr()},
-    ownSet(fid,id,k,v){const o=ov(fid);const r=(o.own||[]).find(x=>x.id===id);if(!r)return;r[k]=T(v);if(!r.value)o.own=o.own.filter(x=>x.id!==id);saveOv(fid);rr()},
-    ownDel(fid,id,b){if(!conf(b))return;const o=ov(fid);o.own=(o.own||[]).filter(x=>x.id!==id);saveOv(fid);rr()},
-    why(fid,k,v){const o=engage(fid);o.why=Object.assign({},o.why,{[k]:T(v)});saveOv(fid)},
-    histAdd(fid,t){const o=engage(fid);o.hist=(o.hist||[]).concat([{id:nid(),d:today(),t:T(t)}]);saveOv(fid);rr();setTimeout(()=>{const x=EL&&EL.querySelector('input[aria-label="Add to your history"]');if(x)x.focus()},30)},
-    hist(fid,id,k,v){const o=ov(fid);const x=(o.hist||[]).find(z=>z.id===id);if(!x)return;x[k]=k==='d'?v:T(v);saveOv(fid)},
-    histDel(fid,id,b){if(!conf(b))return;const o=ov(fid);o.hist=(o.hist||[]).filter(x=>x.id!==id);saveOv(fid);rr()},
-    copyYear(fid){const S=sheet(fid);if(!S)return;const o=engage(fid);const ny=cycle()+(rolled()?1:0);
+    ownSet(fid,id,k,v){if(UI!=='film'||!ed())return;const o=ov(fid);const r=(o.own||[]).find(x=>x.id===id);if(!r)return;r[k]=T(v);if(!r.value)o.own=o.own.filter(x=>x.id!==id);saveOv(fid);rr()},
+    ownDel(fid,id,b){if(UI!=='film'||!ed())return;if(!conf(b))return;const o=ov(fid);o.own=(o.own||[]).filter(x=>x.id!==id);saveOv(fid);rr()},
+    why(fid,k,v){if(UI!=='film'||!ed())return;const o=engage(fid);o.why=Object.assign({},o.why,{[k]:T(v)});saveOv(fid)},
+    histAdd(fid,t){if(UI!=='film'||!ed())return;const o=engage(fid);o.hist=(o.hist||[]).concat([{id:nid(),d:today(),t:T(t)}]);saveOv(fid);rr();setTimeout(()=>{const x=EL&&EL.querySelector('input[aria-label="Add to your history"]');if(x)x.focus()},30)},
+    hist(fid,id,k,v){if(UI!=='film'||!ed())return;const o=ov(fid);const x=(o.hist||[]).find(z=>z.id===id);if(!x)return;x[k]=k==='d'?v:T(v);saveOv(fid)},
+    histDel(fid,id,b){if(UI!=='film'||!ed())return;if(!conf(b))return;const o=ov(fid);o.hist=(o.hist||[]).filter(x=>x.id!==id);saveOv(fid);rr()},
+    copyYear(fid){if(UI!=='film'||!ed())return;const S=sheet(fid);if(!S)return;const o=engage(fid);const ny=cycle()+(rolled()?1:0);
       S.rows.filter(r=>r.state==='ref'&&!r.yours).forEach(r=>{if(!(o.own||[]).some(x=>x.from===r.key))o.own=(o.own||[]).concat([{id:nid(),kind:r.kind,section:r.section||'All',value:r.value.replace(/^(reference|ref\.?)\s*\d{4}[^:]*:\s*/i,''),src:r.src,st:'site',at:today(),from:r.key}])});
       saveOv(fid);rr();toast2(`Copied as your ${ny} rules. Edit each one as the festival posts it.`)},
-    accept(fid){accept(fid);rr()},deny(fid){deny(fid);rr()},ignore(fid){ignore(fid);rr()},unpark(fid){const o=ov(fid);delete o.ign;saveOv(fid);rr()},
-    _ship(d){DATA=d},_ov:()=>OV,_own:()=>OWN,_data:()=>DATA,_reset(){loaded=false;OV={};OWN={}}};
+    accept(fid){if(!ed())return;accept(fid);rr()},deny(fid){if(!ed())return;deny(fid);rr()},ignore(fid){if(!ed())return;ignore(fid);rr()},unpark(fid){if(!ed())return;const o=ov(fid);delete o.ign;saveOv(fid);rr()},
+    _ship(d){DATA=d},_ov:()=>LY().ov,_own:()=>LY().own,_aov:()=>AOV,_aown:()=>AOWN,_data:()=>DATA,_reset(){loaded=false;AOV={};AOWN={};FC.clear()}};
 })();

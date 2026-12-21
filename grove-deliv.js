@@ -596,7 +596,10 @@
   // ---------- Timeline: each delivery's due date
   if(window.GroveTL)GroveTL.provide(h=>{if(!h.canSee('deliv'))return [];const o=rec(h);return o.dl.filter(d=>dueOf(d)).map(d=>({name:`Delivery due · ${T(d.n)||'Delivery'}`,d:dueOf(d),stage:'dist',imp:'firm',src:'Delivery Checklist',go:"GroveShell.tool('deliv','Deliveries')"}))});
 
-  const selId=o=>canEdit()?o.sel:(selLocal||o.sel);
+  // T&P 212 (P13, Dec 21): the card you're looking at is your own view (GroveMine 'deliv'), never saved for everyone
+  const mySel=()=>{const h=H();return h&&window.GroveMine?((GroveMine.get(h.id,'deliv')||{}).sel||''):selLocal};
+  const setMySel=id=>{const h=H();if(h&&window.GroveMine)GroveMine.put(h.id,'deliv',{sel:id});else selLocal=id};
+  const selId=o=>{const m=mySel();return m&&o.dl.some(x=>x.id===m)?m:o.sel};
   const findD=(o,id)=>o.dl.find(x=>x.id===id);
   const findI=(o,id)=>{for(const d of o.dl){const it=d.items.find(x=>x.id===id);if(it)return it}return null};
   const mkItem=(o,k,n,spec)=>{const it={id:nid(),k:k||'',n:T(n),spec:T(spec),src:'',st:'need'};it.src=k?guess(o,k):'';return it};
@@ -610,7 +613,7 @@
     tip(k){tip=tip===k?'':k;render()},
     why(k){why.has(k)?why.delete(k):why.add(k);render()},
     clear(k,sig){mut(o=>{o.clr[k]=sig})},
-    pick(id,stay){cmp=false;dlMenu=false;const o=rec();if(o.sel===id){render();return}if(canEdit())mut(o2=>{o2.sel=id});else{selLocal=id;render()}},
+    pick(id,stay){cmp=false;dlMenu=false;setMySel(id);render()},
     cmp(){cmp=!cmp;render()},dlm(){dlMenu=!dlMenu;render()},
     // new delivery
     newOpen(){newOn=true;newSel={};newOwn=[];newTpl='';newN='';newDue='';tip='';render();setTimeout(()=>{const x=document.getElementById('dvNewN');if(x)x.focus()},40)},
@@ -622,7 +625,7 @@
     newTpl(id){newTpl=id;const t=rec().tpl.find(x=>x.id===id);newSel={};newOwn=[];if(t){t.items.forEach(x=>{if(x.k)newSel[x.k]=1;else newOwn.push(x.n)});if(!T(newN))newN=t.n}render()},
     create(){const n=T(newN)||'New delivery';const t=rec().tpl.find(x=>x.id===newTpl);const id=nid();
       mut(o=>{const items=[];for(const [,L] of G)for(const [k,nm] of L)if(newSel[k]){const ts=t&&t.items.find(x=>x.k===k);items.push(mkItem(o,k,nm,ts?ts.spec:''))}
-        newOwn.forEach(nm=>{const ts=t&&t.items.find(x=>!x.k&&x.n===nm);items.push(mkItem(o,'',nm,ts?ts.spec:''))});needPapers(o,items);o.dl.push({id,n,due:newDue||'',fold:'',items});o.sel=id});newOn=false;render()},
+        newOwn.forEach(nm=>{const ts=t&&t.items.find(x=>!x.k&&x.n===nm);items.push(mkItem(o,'',nm,ts?ts.spec:''))});needPapers(o,items);o.dl.push({id,n,due:newDue||'',fold:'',items})});setMySel(id);newOn=false;render()},
     tplSave(id){const o0=rec();const D=findD(o0,id);if(!D)return;mut(o=>{const ex=o.tpl.find(x=>x.n===D.n);const items=D.items.map(it=>({k:it.k,n:it.n,spec:it.spec}));if(ex)ex.items=items;else o.tpl.push({id:nid(),n:D.n,items})});toast(`Saved as the template “${D.n}”`)},
     tplDel(id,b){if(!conf(b))return;mut(o=>{o.tpl=o.tpl.filter(x=>x.id!==id)});newTpl='';newSel={};newOwn=[]},
     dset(id,k,v){mut(o=>{const d=findD(o,id);if(!d)return false;if(k==='bk'){const n=Math.max(0,parseInt(v,10)||0);if(n)d.bk=n;else delete d.bk}else if(k==='bb'){if(v)d.bb=1;else delete d.bb}else d[k]=k==='due'?v:T(v);if(k==='n'&&!d.n)d.n='Delivery'})},
@@ -701,7 +704,7 @@
     due(h){try{const o=rec(h);return o.dl.reduce((s,d)=>s+d.items.reduce((t,it)=>t+itemFlags(o,it).length,0),0)}catch(x){return 0}},
     has(){try{return rec().dl.length>0}catch(x){return false}},
     // Festival Plan (later): draft a delivery from a festival's rule rows; read the press kit and screening history
-    draft(n,due,rows){const id=nid();mut(o=>{const items=(rows||[]).map(r=>{const b=byName(r.n);return mkItem(o,b?b.k:'',b?b.n:r.n,r.spec||'')});needPapers(o,items);o.dl.push({id,n:T(n)||'Festival',due:due||'',fold:'',items});o.sel=id},true);return id},
+    draft(n,due,rows){const id=nid();mut(o=>{const items=(rows||[]).map(r=>{const b=byName(r.n);return mkItem(o,b?b.k:'',b?b.n:r.n,r.spec||'')});needPapers(o,items);o.dl.push({id,n:T(n)||'Festival',due:due||'',fold:'',items})},true);setMySel(id);return id},
     pressKit(){const o=rec();return {t:clone(o.pk.t||{}),tech:techVals(o),bios:clone(bios(o)),scr:clone(scrOf(o)),files:clone(o.pk.files||[]),lead:o.pk.lead||'',epk:clone(o.pk.epk||{}),faq:clone(faqs(o)),clips:clone(o.pk.clips||[]),clipsOut:clone(clipsOut(o)),firstPublic:firstPublic(o),cov:clone(o.pk.cov||{}),capture:clone(caps(o))}},
     _pkParts:()=>pkParts(rec()),_pkSeg:()=>pkSeg,
     NAMES:()=>[...NAMES.values()],

@@ -45,12 +45,23 @@
   let SHOWF=false;let tab='Budget',lvl='top',cur=null,curA=null,panel=false,ptab='Globals',pq='',hl=null,view={},cmp=null,addAt=null,addFor=null,menu=null,fs=null,curS=null;
   try{view=JSON.parse(localStorage.getItem('g.bbview')||'{}')}catch(x){}
   const bbRaw=()=>{const h=H();return h&&h.sens('bb')};
+  // P13 (fix-1 2.5, Budget 69): which rows, groups and sections are open is your own view (GroveMine 'bb'), never
+  // everyone's. What the shared record already held for these is where a person with no choice of their own starts.
+  const MV=['shut','gopen','sopen','secs','adv'];
+  const pidOf=()=>{const h=H();return h&&h.id};
+  function mv(){const raw=bbRaw()||{};const m=(window.GroveMine&&pidOf()&&GroveMine.get(pidOf(),'bb'))||{};
+    const o={shut:raw.shut,gopen:raw.gopen,sopen:raw.sopen,secs:raw.secs,adv:(raw.setup||{}).adv};for(const k of MV)if(m[k]!==undefined)o[k]=m[k];return o}
+  function mvSet(k,v){const pid=pidOf();if(!pid||!window.GroveMine)return;const m=GroveMine.get(pid,'bb')||{};m[k]=v;GroveMine.put(pid,'bb',m)}
   function BB(){const b=Object.assign({setup:{},chart:{cats:{},accts:{}},g:{},fr:{},items:{},vers:[{id:'v1',name:'Prelim v1',at:Date.now()}],cv:'v1',tier:{},cont:10,tags:[]},clone(bbRaw()||{}));
-    b.chart=Object.assign({cats:{},accts:{}},b.chart||{});const raw=bbRaw();b.kv=raw?raw.kv:2;return b}
+    b.chart=Object.assign({cats:{},accts:{}},b.chart||{});const raw=bbRaw();b.kv=raw?raw.kv:2;
+    const m=mv();b.shut=m.shut;b.gopen=m.gopen;b.sopen=m.sopen;b.secs=m.secs;b.setup=Object.assign({},b.setup,{adv:m.adv});for(const k of ['shut','gopen','sopen','secs'])if(b[k]===undefined)delete b[k];if(b.setup.adv===undefined)delete b.setup.adv;return b}
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['budget'])&&h.sensCan('money','e')};
   function saveBB(b){const h=H();if(!h||!canEdit())return false;if(b._frz)return false;
     // a version locked before locks were kept: it keeps what it shows at the first save after this
     for(const x of b.vers||[])if(x.locked&&!x.frz){const prev=FZ;FZ=null;try{x.frz=freezeNow()}finally{FZ=prev}}
+    // the view keys go back to what the shared record holds: a save never carries one person's open / closed choices
+    {const raw=bbRaw()||{};b=Object.assign({},b);for(const k of ['shut','gopen','sopen','secs']){if(raw[k]!==undefined)b[k]=raw[k];else delete b[k]}
+      b.setup=Object.assign({},b.setup||{});const ra=(raw.setup||{}).adv;if(ra!==undefined)b.setup.adv=ra;else delete b.setup.adv}
     h.sensPut('bb','money',b);return true}
   function mutBB(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}const b=BB();if(fn(b)===false)return;saveBB(b);keep?render2():rerender()}
   const V=()=>BB().cv;
@@ -683,7 +694,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     solve(){try{if(window.GroveBBAn)GroveBBAn.page('Cap Solver')}catch(x){}api.tab('Analysis')},
     tagc(t){mutBB(b=>{b.tagc=Object.assign({},b.tagc||{});const i=TAGPAL.indexOf(tagColor(t));b.tagc[t]=TAGPAL[(i+1)%TAGPAL.length]},1);const k=menu&&menu.k;menu=null;if(k)api.pop(k)},
     panel(){panel=!panel;render2()},ptab(t){ptab=t;render2()},pq(v){pq=v;render2()},hl(c){hl=hl===c?null:c;render2()},
-    gopen(g,o){try{const sm=document.querySelector(`.bb-side summary[data-k="gs.${CSS.escape(g)}"] .car`);if(sm)sm.textContent=o?'▾':'▸'}catch(x){}const b=BB();const s=new Set(b.gopen||['Schedule']);if(o)s.add(g);else s.delete(g);if(canEdit()){b.gopen=[...s];saveBB(b)}},
+    gopen(g,o){try{const sm=document.querySelector(`.bb-side summary[data-k="gs.${CSS.escape(g)}"] .car`);if(sm)sm.textContent=o?'▾':'▸'}catch(x){}const s=new Set(mv().gopen||['Schedule']);if(o)s.add(g);else s.delete(g);mvSet('gopen',[...s])},
     gset(c,v){clearTimeout(gT);if(locked()){toast('This version is locked. Pick another or unlock it.');render2();return}const b=BB();if(String(v).trim()==='')delete b.g[c];else if(c==='OTB')b.g[c]=/^w/i.test(v)?'Weekly':'Daily';else{const n=num(v);if(n==null)return;b.g[c]=n}if(!canEdit())return;saveBB(b);gT=setTimeout(render2,250)},
     fset(id,k,v){if(locked()){toast('This version is locked. Pick another or unlock it.');render2();return}const b=BB();const y=payYear();b.fr[id]=b.fr[id]||{};b.fr[id][y]=Object.assign({},b.fr[id][y]||{});const n=num(v);if(n==null)delete b.fr[id][y][k];else b.fr[id][y][k]=n;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,250)},
     py(v){mutBB(b=>{const n=+v;if(!n||n<2000||n>2100)return false;b.setup.py=n},1)},
@@ -716,7 +727,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     tag(id,t,on,clear){t=String(t||'').trim().toUpperCase();if(!t)return;mutL(L=>{const r=(L.A[curA]||[]).find(x=>x.id===id);if(!r)return false;const s=new Set(r.tg||[]);on?s.add(t):s.delete(t);r.tg=[...s]},1);
       if(clear){mutBB(b=>{b.tags=b.tags||[];if(!b.tags.includes(t)&&!TAGC[t])b.tags.push(t)},1);popWant='New tag'}const mk=menu&&menu.k;menu=null;if(mk)pop(mk);else render2()},
     del(id){mutL(L=>{const rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return false;L.A[curA]=rows.filter(x=>x.id!==id&&!(r.k==='person'&&x.pr===id))},1);menu=null;render2()},
-    shut(id){mutBB(b=>{const s=new Set(b.shut||[]);s.has(id)?s.delete(id):s.add(id);b.shut=[...s]},1)},
+    shut(id){const s=new Set(mv().shut||[]);s.has(id)?s.delete(id):s.add(id);mvSet('shut',[...s]);render2()},mv,mvSet,
     drag(id){dragId=id},drop(id){if(!dragId||dragId===id)return;const a=dragId;dragId=null;mutL(L=>{const rows=L.A[curA]||[];const i=rows.findIndex(x=>x.id===a);if(i<0)return false;const mv=rows[i];
       const blk=mv.k==='person'?rows.filter(x=>x.pr===mv.id):[];const rest=rows.filter(x=>x!==mv&&!blk.includes(x));const j=rest.findIndex(x=>x.id===id);const tgt=rest[j];
       if(mv.k==='line'){mv.pr=tgt.k==='person'?tgt.id:tgt.pr||null}rest.splice(j+1,0,mv,...blk);L.A[curA]=rest},1)},
@@ -749,7 +760,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
           const q=(st.q||'').trim();if(q){const m=all.find(x=>itName(x).toLowerCase()===q.toLowerCase());if(m&&m.group){ins.push(...itRows(m))}else ins.push({id:nid(),k:'line',d:m?itName(m):q,a:m&&m.unit==='Allow'?1:'',u:m?m.unit||'':'',x:1,r:''})}}
         rows.splice(i+1,0,...ins);addAt=null},1)},
     // first open
-    fo(k,v,x){if(k==='adv'){if(!canEdit())return;const b=BB();b.setup.adv=v;saveBB(b);return}
+    fo(k,v,x){if(k==='adv'){mvSet('adv',!!v);return}
       if(k==='skip'){mutBB(b=>{b.setup.done=true;b.setup.skipped=true},1);return}
       if(k==='start'){start();return}
       if(k==='cap'){const b=BB();b.setup.cap=num(v);if(String(v).trim()==='')delete b.setup.cap;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300);return}

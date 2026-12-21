@@ -463,6 +463,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const h=D().open(pid);try{await h.ready}catch(x){el.hidden=true;toast(x&&x.code==='not-found'?'That production no longer exists, or you were removed from it.':'That production couldn’t be opened. Check your connection.');GroveHome.render();return}
     // the sample is dated from the day it's made (its Day 4 = that day): opened on a later day, it's put away and made fresh for today
     if(staleSample(h)){await freshSample(h,pid);return}
+    // your own view choices for this production (P13) are read before any tool draws
+    try{await D().personal()}catch(x){}if(window.GroveMine)GroveMine.reset(pid);
     H=h;H.dateStart();
     wire(H);
     const w=GroveBoard.where(pid);const team=(H.doc.memberIds||[]).length>1;
@@ -506,6 +508,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       restoring=false;
       if(!h){el.hidden=true;if(atGet())toast('That production couldn’t be opened. Check your connection.');GroveHome.render();return}
       if(staleSample(h)){await freshSample(h,a.pid);return}
+      try{await D().personal()}catch(x){}if(window.GroveMine)GroveMine.reset(a.pid);
       H=h;H.dateStart();wire(H);H.markSeen();
       if(a.view==='tool'){const w=GroveBoard.where(a.pid);const t=w&&D().tool(w.tool);if(t&&t.live&&H.canSee(t.id)){tool(w.tool,w.page);return}}
       if(a.view==='stage'&&a.stage&&STAGES().some(([k])=>k===a.stage)){stagePage(a.stage);return}

@@ -444,6 +444,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .bd.nogh thead tr.ch th{top:34px}
 .lsug{display:flex;gap:4px;margin-top:6px}.lsug button{font:inherit;font-size:12px;background:transparent;border:1.5px dashed #bd5103;padding:3px 7px;cursor:pointer;text-align:left;color:#111}.lsug button+button{font-weight:700}#msbar .msdiv{width:1px;align-self:stretch;background:rgba(255,255,255,.35)}#msbar label{font-weight:700}
 .sugbx{position:relative;border:1.5px dashed #bd5103;background:#fff;padding:10px 34px 10px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.55}.sugbx .x{position:absolute;top:6px;right:8px;border:0;background:none;font-size:15px;cursor:pointer;font-weight:700}
+.sgr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.sgl{min-width:118px;font-weight:700}.sgv{font:inherit;font-weight:900;color:#111;background:#fff;border:1.5px dashed #bd5103;padding:2px 10px;min-height:28px;cursor:pointer}.sgv:hover{background:#fff3e6}.sgv.on{border-style:solid;border-color:#111;background:#111;color:#fff;cursor:default}.sgu{font-style:normal;font-weight:700;font-size:11.5px;color:#111}.sgw{flex:1 1 100%;padding-left:126px;margin-top:-2px;color:#111}@media (max-width:700px){.sgw{padding-left:0}}
 .egrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 10px;margin-bottom:12px}.ef label{display:block;font-size:11px;font-weight:700;margin-bottom:3px}.ef span{display:flex;align-items:center;gap:4px}.ef input,.ef select{width:100%;font:inherit;font-size:13px;border:1px solid #bdb5a6;padding:5px 6px;background:#fff}.ef em{font-style:normal;font-size:12px}
 .eline{display:flex;justify-content:space-between;gap:10px;align-items:baseline;background:#fff;border:1px solid #e0cbb6;padding:9px 11px;margin-bottom:6px;font-size:12.5px}.eline b{font-size:13.5px}.eline span{font-size:15px;font-weight:900;white-space:nowrap}.eline.etot{background:#1a1a1a;color:#fff;border-color:#1a1a1a}.eline.etot span{font-size:18px}
 .ibtn{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1.5px solid #111;background:#fff;color:#111;font:italic 700 10px Georgia,serif;cursor:pointer;padding:0;vertical-align:1px;margin-left:3px}.ibtn:hover{background:#111;color:#fff}
@@ -552,6 +553,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 <script src="login.js"></script>
 <script src="grove-ops.js"></script>
 <script src="grove-data.js"></script>
+<script src="grove-mine.js"></script>
 <script src="grove-time.js"></script>
 <script src="grove-dates.js"></script>
 <script src="grove-sign.js"></script>
@@ -747,6 +749,13 @@ function sugg(sc){const s=S[sc];if(s.src!=='sd'||!SCRIPTS[sc])return null;if(SUG
 const DEF={setups:1,shots:2,block:15,run:'1x Standard'};
 function V(sc,k){const s=S[sc];if(s[k]!=null&&s[k]!=='')return s[k];return k==='block'?P.blockDef:DEF[k]}
 const isSug=()=>false;
+// Script 27 (P13, Dec 21): each guess has a Use. Not in use: the guess shows dashed; one click fills the field (solid, In Use).
+// Closing the box is your own view (GroveMine 'sug'), never everyone's.
+const sugPid=()=>window.GroveBoard&&GroveBoard.handle()&&GroveBoard.handle().id;
+function sugShut(sc){const pid=sugPid();if(!pid||!window.GroveMine)return false;return !!(GroveMine.get(pid,'sug')||{})[sc]}
+function sugClose(sc){const pid=sugPid();if(pid&&window.GroveMine){const o=GroveMine.get(pid,'sug')||{};o[sc]=1;GroveMine.put(pid,'sug',o)}render()}
+function sugRow(sc,k,lbl,v,shown,why){const cur=S[sc][k];const on=cur!=null&&cur!==''&&String(cur)===String(v);
+ return `<div class="sgr"><span class="sgl">${lbl}</span><button type="button" class="sgv ${on?'on':''}" ${on?'aria-pressed="true"':''} title="${on?'In use':'Use this'}" onclick="setS('${sc}','${k}',${typeof v==='number'?v:`'${esc(v)}'`})">${esc(shown)}</button>${on?'<em class="sgu">In Use</em>':''}<span class="sgw">${why}</span></div>`}
 const SG=(sc,k)=>false?`<span class="sgm" title="Suggested from the script: ${sugg(sc).why[k]}">✦</span>`:'';
 // ===== the estimate =====
 function est(sc,B=BOARD){const s=S[sc],d=dayOf(B,sc),base=crewFor(d),sp=P.pace[s.pace]??1,crew=base*sp;
@@ -1025,7 +1034,7 @@ function sheetTab(sc,E){const s=S[sc],e=est(sc),d=dayOf(BOARD,sc),g=sugg(sc),tab
   <div class="shsec"><h3>Departments</h3><div class="dgrid">${used.filter(k=>k!=='Background'&&k!=='Day Players').map(k=>`<div class="dbox" style="border-top-color:${CATCOL[k]}"><label>${k}</label><textarea onchange="S['${sc}'].d['${k}']=this.value;render()">${s.d[k]||''}</textarea></div>`).join('')}</div>
   <select class="adddept" onchange="if(this.value){(window._showD=window._showD||{})['${sc}'+this.value]=1;render()}"><option value="">+ Add department</option>${DEPTS.filter(k=>k!=='Background'&&k!=='Day Players'&&!used.includes(k)).map(k=>`<option>${k}</option>`).join('')}</select></div>`}
  if(tab==='Shoot time'){const x=v=>Math.round(v*100)/100;const cp=`crew pace ${x(e.crew)}${e.sp!==1?` (${P.crewName||'production'} ${x(e.base)} × ${esc(s.pace)} ${x(e.sp)})`:''}`;
-  if(g&&!s.sugHide)h+=`<div class="sugbx"><button class="x" title="Close" onclick="setS('${sc}','sugHide',true)">✕</button><b>Suggested from the script</b><div>Est. setups: <b>${g.setups}</b> · ${g.why.setups}</div><div>Block & Rehearse: <b>${g.block} min</b> · ${g.why.block}</div><div>Scene pace: <b>${g.run}</b> · ${g.why.run}</div></div>`;
+  if(g&&!sugShut(sc))h+=`<div class="sugbx"><button class="x" title="Close" aria-label="Close Suggested From The Script" onclick="sugClose('${sc}')">✕</button><b>Suggested From The Script</b>${sugRow(sc,'setups','Est. Setups',g.setups,String(g.setups),g.why.setups)}${sugRow(sc,'block','Block &amp; Rehearse',g.block,g.block+' min',g.why.block)}${sugRow(sc,'run','Scene Pace',g.run,g.run,g.why.run)}</div>`;
   const num=(k,l,u)=>`<div class="ef"><label title="${INFO[k][1].replace(/<[^>]+>/g,' ').replace(/"/g,'&quot;')}">${l} ${infoBtn(k)}</label><span><input type="number" min="0" value="${V(sc,k)}" oninput="S['${sc}'].${k}=this.value===''?null:+this.value;stRe('${sc}')">${u?`<em>${u}</em>`:''}</span></div>`;
   const sel=(k,l,o,cur)=>`<div class="ef"><label title="${INFO[k][1].replace(/<[^>]+>/g,' ').replace(/"/g,'&quot;')}">${l} ${infoBtn(k)}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join('')}</select></div>`;
   h+=`<div class="egrid"><div class="ef"><label>Est. setups ${infoBtn('setups')}</label><span><input type="number" min="0" placeholder="—" value="${s.setups??''}" oninput="S['${sc}'].setups=this.value===''?null:+this.value;stRe('${sc}')"></span></div>${sel('light','Lighting',LIGHTS,lightOf(s))}${sel('run','Scene pace',RUNK(),V(sc,'run'))}<div class="ef"><label>Light</label><select onchange="setS('${sc}','rl',this.value==='Real light'?'real':'any')">${['Real light','Any time'].map(v=>`<option ${(GroveSun.real(s)?'Real light':'Any time')===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="ef" style="grid-column:span 2"><label>Blocking ${infoBtn('block')}</label><span><select style="flex:1" onchange="S['${sc}'].blockLv=this.value;S['${sc}'].block=null;render()">${BLV.map(v=>`<option ${v===(s.blockLv||'Moderate')?'selected':''}>${v}</option>`).join('')}</select><input type="number" min="0" style="width:60px;flex:none" value="${e.blk}" oninput="S['${sc}'].block=this.value===''?null:+this.value;stRe('${sc}')"><em>min</em></span></div>${sel('pace','Crew pace · this scene',PACEK(),s.pace)}</div>${lightSugHTML(sc)}`;

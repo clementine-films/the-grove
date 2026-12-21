@@ -125,7 +125,7 @@
   const r2=()=>B().render2();
   window.GroveBBSetup={html,incHTML,incoming,pAcct(k,v){pAcct[k]=v;r2()},pAcc(k){pDecide([k],'a')},pDeny(k){pDecide([k],'d')},
     sec(s){sec=s;r2()},q(v){q=v;r2()},
-    open(g,o){const b=B().BB();const s=new Set(b.sopen||['Schedule']);o?s.add(g):s.delete(g);if(ed()){b.sopen=[...s];B().saveBB(b)}},
+    open(g,o){const s=new Set(B().mv().sopen||['Schedule']);o?s.add(g):s.delete(g);B().mvSet('sopen',[...s])},
     all(){B().mutBB(b=>{const s=b.sopen||['Schedule'];b.sopen=s.length?[]:B().gDefs().map(x=>x.g)},1)},
     spec(k,on){B().mutBB(b=>{b.setup.spec=Object.assign({},b.setup.spec||{},{[k]:on})},1)},
     newG(){newG=!newG;r2()},addG(){const val=id=>(document.getElementById(id).value||'').trim();const c=val('bbgC').toUpperCase().replace(/[^A-Z0-9_]/g,''),n=val('bbgN'),u=val('bbgU'),cat=val('bbgCat'),raw=val('bbgV'),v=num(raw);

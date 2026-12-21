@@ -275,7 +275,7 @@
     X,mutX,entries,actual,open,owed,total,checks,cardOf,cardName,acctName,acctOpts,dprRows,forOpts,forName,forAcct,forDept,DEPTS,DEPT_ACCT,title,
     addPurchase,setField,shootDay,pettyState,sugFloat,mileRate,rcCell,descOf,look,migrate,pickPhoto,dayPay,
     sec,seg,stat,tag,TC,md,wmd,iso,D,today,sm,par,addCss,
-    secOpen(id,o,dflt){const b=B().BB();const w=(b.secs||{})[id];if((w==null?dflt:w)===o)return;b.secs=Object.assign({},b.secs||{},{[id]:o});if(B().canEdit())B().saveBB(b);const el=event&&event.target;if(el){const c=el.querySelector(':scope>summary .car');if(c)c.textContent=o?'▾':'▸'}},
+    secOpen(id,o,dflt){const cur=B().mv().secs||{};const w=cur[id];if((w==null?dflt:w)===o)return;B().mvSet('secs',Object.assign({},cur,{[id]:o}));const el=event&&event.target;if(el){const c=el.querySelector(':scope>summary .car');if(c)c.textContent=o?'▾':'▸'}},
     sub(t){sub=t;mOpen=null;B().render2()},filt(t){filt=t;B().render2()},forF(v){forF=v;B().render2()},
     // K62: ⌘Return adds the next expense with the date and account of the one being edited
     cur(){return editId&&editId!=='?'?editId:null},
