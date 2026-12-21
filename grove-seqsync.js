@@ -49,7 +49,7 @@
   const sig=s=>[...s].sort().join(',');
   function canSeq(){const h=H();return !!h&&h.canEdit(['seq'])}
   function canSched(){const h=H();return !!h&&h.canEdit(['sched'])}
-  function who(){const h=H();const r=h&&h.get('board');return {by:r&&r.by?h.nameOf(r.by):'',at:r&&r.up||Date.now()}}
+  function who(sc){const h=H();const r=h&&h.get('board');const m=sc!=null&&r&&r.d&&r.d.MV&&r.d.MV[String(String(sc).split('#')[0])];if(m)return {by:h.nameOf(m.by),at:m.at};return {by:r&&r.by?h.nameOf(r.by):'',at:r&&r.up||Date.now()}}
 
   // what the Schedule changed that the Sequencer hasn't taken yet
   function incoming(write){st();const P=placement();const out=[];
@@ -57,7 +57,7 @@
     if(write&&!SEQ.lastP){SEQ.lastP={};SEQ.lastO={};for(const sc in P){SEQ.lastP[sc]=sig(P[sc]);if(P[sc].size===1&&SEQ.base[sc]==null)SEQ.base[sc]=[...P[sc]][0]}for(const d in SEQ.days)SEQ.lastO[d]=seqOrder(d).join('|')}
     for(const sc in P){if(!S[sc])continue;const cur=bday(sc);if(isSplit(sc)){if(write){SEQ.base[sc]=cur;delete SEQ.inc[sc];delete SEQ.wait[sc]}continue}
       if(SEQ.base[sc]==null){if(write)SEQ.base[sc]=cur;continue}
-      if(cur!==SEQ.base[sc]){if(write&&!SEQ.inc[sc])SEQ.inc[sc]=who();out.push({sc,from:SEQ.base[sc],to:cur,n:[...P[sc]].reduce((a,d)=>a+SEQ.days[d].rows.filter(r=>r.t!=='BAN'&&SEQ.shots[r.id]&&String(SEQ.shots[r.id].sc)===sc).length,0),wait:!!SEQ.wait[sc],w:SEQ.inc[sc]||{}})}
+      if(cur!==SEQ.base[sc]){if(write&&!SEQ.inc[sc])SEQ.inc[sc]=who(sc);out.push({sc,from:SEQ.base[sc],to:cur,n:[...P[sc]].reduce((a,d)=>a+SEQ.days[d].rows.filter(r=>r.t!=='BAN'&&SEQ.shots[r.id]&&String(SEQ.shots[r.id].sc)===sc).length,0),wait:!!SEQ.wait[sc],w:SEQ.inc[sc]||{}})}
       else if(write){delete SEQ.inc[sc];delete SEQ.wait[sc];
         // where the strip sits, so Deny can put it back in the same place
         if(cur!=='bone'){const rows=BOARD[cur]||[];const k=rows.findIndex(r=>r.t==='STRIP'&&String(r.sc)===sc);let prev='';for(let i=k-1;i>=0;i--)if(rows[i].t==='STRIP'){prev=String(rows[i].sc);break}SEQ.pos=SEQ.pos||{};SEQ.pos[sc]=prev}}}
@@ -65,7 +65,7 @@
     // a part of a split scene dragged to another day on the Schedule waits here like any other day move
     const R=runs();const live=new Set();
     for(const d in BOARD)for(const r of BOARD[d]){if(r.t!=='STRIP'||!r.pt)continue;const sc=String(r.sc);const u=(R[sc]||[]).find(u=>u.pt===r.pt);if(!u||u.d===String(d))continue;
-      const key=ukey(sc,r.pt);live.add(key);if(write&&!SEQ.inc[key])SEQ.inc[key]=who();
+      const key=ukey(sc,r.pt);live.add(key);if(write&&!SEQ.inc[key])SEQ.inc[key]=who(key);
       out.push({sc:key,lab:`Sc ${ptLab(sc,r.pt)}`,scene:sc,part:{sc,pt:r.pt,ids:u.ids.slice()},from:u.d,to:String(d),n:u.ids.length,wait:!!SEQ.wait[key],w:SEQ.inc[key]||{}})}
     if(write)for(const k in SEQ.inc)if(k.includes('#')&&!live.has(k)){delete SEQ.inc[k];delete SEQ.wait[k]}
     return out}
@@ -204,7 +204,7 @@
     if(page!=='Shot List'&&page!=='Day Shooting Order')return;
     const now=I.filter(x=>!x.wait),wait=I.filter(x=>x.wait);
     const cards=now.map(x=>{let rows=[];try{rows=impact(x)}catch(er){console.error(er);rows=[['SEQUENCER',seqLines(x)]]}
-      return GroveChange.card({src:'SCHEDULE · MOVED',who:[x.w.by?GroveChange.short(x.w.by).toUpperCase():'',x.w.at?GroveChange.when(x.w.at).toUpperCase():''].filter(Boolean).join(', '),title:titleOf(x),rows,btns:btnList(x)})}).join('');
+      return GroveChange.card({src:'SCHEDULE · MOVED',who:[x.w.by?String(x.w.by).toUpperCase():'',x.w.at?GroveChange.when(x.w.at).toUpperCase():''].filter(Boolean).join(', '),title:titleOf(x),rows,btns:btnList(x)})}).join('');
     const ph=main.querySelector('.ph1');if(cards){const box=document.createElement('div');box.className='gsq-in';box.innerHTML=cards;if(ph)ph.after(box);else main.prepend(box)}
     if(page==='Day Shooting Order'){
       // full-width bars above the table (no side column squeezing the shooting order): Waiting opens, Sent stays folded

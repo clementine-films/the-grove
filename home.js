@@ -234,7 +234,7 @@
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-  const fmtDate=s=>{if(!s)return '';const d=new Date(String(s).length===10?s+'T12:00:00':s);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+  const fmtDate=s=>{if(!s)return '';const d=new Date(String(s).length===10?s+'T12:00:00':s);return isNaN(d)?'':d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
   const fmtMonth=s=>{if(!s)return '';const d=new Date(s+'-15T12:00:00');return isNaN(d)?s:d.toLocaleDateString('en-US',{month:'short',year:'numeric'})};
   const money=n=>{n=Number(n);if(!isFinite(n)||String(n)==='')return '';return '$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
   const ago=s=>{if(!s)return false;return (Date.now()-new Date(s+'T12:00:00'))/864e5>365};
@@ -547,7 +547,7 @@
     const LO=['newL','natNew','turn','natTurn','relight','reframe','natReframe','insert','natInsert'];
     grp('set','Setups',[['call','Crew call to first shot','per day'],['block','Blocking','per shot'],...LO.map(k=>['light:'+k,'Lighting · '+LK2[k],'per setup']),
       ...[...keys].filter(k=>k.startsWith('rig:')).sort().map(k=>[k,'Rig change · '+k.slice(4),'per change']),['reh','Rehearsal','per shot']]);
-    grp('roll','Rolling',[['takes','Takes','per shot, vs planned'],['reset','Reset between takes','per take']]);
+    grp('roll','Rolling',[['takes','Takes','per shot, vs planned'],['reset','Reset Between Takes','per take']]);
     grp('day','The day',[['meal','Meal','per meal'],['move','Company move','per move'],['wrap','Camera wrap vs planned','per finished day']]);return out}
   function prCell(k,z){if(!z||!z.n)return '<span class="pr-no">—</span>';const a=z.a/z.n,e=z.e/z.n;
     const pc=e>0?Math.round((a-e)/e*100):null;const P=pc==null?'':pc===0?'<span class="pr-d">on est.</span>':`<span class="pr-d ${pc>0?'pr-red':'pr-grn'}">${pc>0?'+':'−'}${Math.abs(pc)}%</span>`;

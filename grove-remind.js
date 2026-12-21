@@ -122,7 +122,7 @@
     let h=`<div class="rm-sec" ${ed?`ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GroveRemind.drop(event,'${cat}',null)"`:''}><h3>${e(CATS.find(c=>c[0]===cat)[1])}</h3><small>${L.length||''}</small>${ed?`<a onclick="GroveRemind.add('${cat}')">+ Reminder</a>`:''}</div>`;
     const pin=cat==='safety';
     if(!L.length&&!pin)return h+`<div class="rm-empty">For example: <i>${e(EX[cat])}</i></div>`;
-    h+=`<table class="rm-t"><colgroup><col style="width:22px"><col style="width:34%"><col style="width:25%"><col style="width:17%"><col><col style="width:34px"></colgroup><thead><tr><th></th><th>Reminder</th><th>Who it’s for</th><th>Days</th><th>Internal note (never prints)</th><th></th></tr></thead><tbody>`;
+    h+=`<table class="rm-t"><colgroup><col style="width:22px"><col style="width:34%"><col style="width:25%"><col style="width:17%"><col><col style="width:34px"></colgroup><thead><tr><th></th><th>Reminder</th><th>Who It’s For</th><th>Days</th><th>Internal Note (never prints)</th><th></th></tr></thead><tbody>`;
     if(pin){let s='';if(dayF!=='all'){const M=GC()&&GC().model(dayF);s=M&&String(M.c.safety||'').trim()?e(M.c.safety):`None typed for Day ${dayF}`}else{const n=days().filter(d=>{try{const M=GC().model(d);return M&&String(M.c.safety||'').trim()}catch(x){return false}});s=n.length?`Typed for Day ${n.join(', ')}`:'None typed yet'}
       h+=`<tr class="pin"><td></td><td><b>Day’s safety note</b><br>${s}</td><td>Everyone</td><td>${dayF==='all'?'Each day':'Day '+dayF}</td><td>Always prints first. Typed on each day’s Day tab in Days.</td><td></td></tr>`}
     h+=L.map(r=>`<tr ${ed?`ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="GroveRemind.drop(event,'${cat}',${a(r.id)})"`:''}>
@@ -134,16 +134,16 @@
     return h+`</tbody></table>`}
   function side(){const ks=days();let h='';
     if(ks.length){if(!ks.includes(whoD))whoD=dayF!=='all'?dayF:ks[0];const M=GC()&&GC().model(whoD);const R=M?GC().recipients(M):[];if(!R.find(x=>x.id===whoP))whoP=R[0]?R[0].id:'';const rc=R.find(x=>x.id===whoP);
-      h+=`<div class="rm-card"><h3>WHO SEES WHAT</h3><div class="row"><select class="cs-sel" onchange="GroveRemind.who('d',this.value)" aria-label="Day">${ks.map(d=>`<option value="${d}" ${d===whoD?'selected':''}>Day ${d}</option>`).join('')}</select>
+      h+=`<div class="rm-card"><h3>Who Sees What</h3><div class="row"><select class="cs-sel" onchange="GroveRemind.who('d',this.value)" aria-label="Day">${ks.map(d=>`<option value="${d}" ${d===whoD?'selected':''}>Day ${d}</option>`).join('')}</select>
         <select class="cs-sel" onchange="GroveRemind.who('p',this.value)" aria-label="Person">${['Master','Cast','Crew'].map(t=>{const L=R.filter(x=>x.sheet===t);return L.length?`<optgroup label="${t}">${L.map(x=>`<option value="${e(x.id)}" ${x.id===whoP?'selected':''}>${e(x.name||'Unnamed')}${x.sub?' · '+e(x.sub):''}</option>`).join('')}</optgroup>`:''}).join('')}</select></div>`;
       if(!rc)h+=`<p>No one is working Day ${whoD} yet. Add people in People.</p>`;
       else{const L=forSheet(M,rc);h+=`<p>${e(rc.sheet)} sheet · ${L.length?`${L.length} printed`:'No reminders on this sheet'}</p>${L.length?`<ol>${L.map(x=>`<li>${x.safety?'<b>Safety:</b> ':''}${e(x.txt)}</li>`).join('')}</ol>`:''}`}
       h+=`</div>`}
     const ed=canEdit();const all=cfg().all;
-    h+=`<div class="rm-card"><h3>MASTER SHEET SHOWS</h3><div class="cs-seg"><button class="${all?'on':''}" ${dis()} onclick="GroveRemind.master(true)">Every reminder</button><button class="${all?'':'on'}" ${dis()} onclick="GroveRemind.master(false)">Only its own</button></div>
+    h+=`<div class="rm-card"><h3>Master Sheet Shows</h3><div class="cs-seg"><button class="${all?'on':''}" ${dis()} onclick="GroveRemind.master(true)">Every reminder</button><button class="${all?'':'on'}" ${dis()} onclick="GroveRemind.master(false)">Only its own</button></div>
       <p>${all?'Producers, the director and the 1st AD see everything everyone was told.':'Producers, the director and the 1st AD see Everyone, Master only, and anything meant for them.'}</p></div>`;
     const dft=window.GroveData?(GroveData.getPersonal('_defaults')||{}):{};
-    h+=`<div class="rm-card"><h3>NEW PRODUCTIONS</h3><p>Start your new productions with these reminders. Names, characters and days aren’t carried over; departments and titles are.</p>
+    h+=`<div class="rm-card"><h3>New Productions</h3><p>Start your new productions with these reminders. Names, characters and days aren’t carried over; departments and titles are.</p>
       ${ed?`<button class="rm-btn" onclick="GroveRemind.saveDefaults()">Use these for my new productions</button>`:''}${dft.remAt?`<p>Saved ${e(new Date(dft.remAt).toLocaleDateString('en-US',{month:'short',day:'numeric'}))} · ${(dft.rem||[]).length} reminders</p>`:''}</div>`;
     return h}
   function pageHTML(){const all=recs();const ks=days();
@@ -151,7 +151,7 @@
     const n=k=>vis.filter(r=>r.cat===k).length;
     let h=`<div class="rm-top"><h1>Reminders</h1><p>Write each reminder once. It prints only on the sheets of the people it’s for. Drag ⋮⋮ to set the print order or move one to another category.</p></div>
       <div class="rm-bar"><div class="schtabs" role="tablist"><button role="tab" class="${catF==='all'?'on':''}" onclick="GroveRemind.cat('all')">All · ${vis.length}</button>${CATS.map(([k,l])=>`<button role="tab" class="${catF===k?'on':''}" onclick="GroveRemind.cat('${k}')">${e(l)}${n(k)?' · '+n(k):''}</button>`).join('')}</div>
-      <label>SHOWING<select class="cs-sel" onchange="GroveRemind.day(this.value)"><option value="all">All days</option>${ks.map(d=>`<option value="${d}" ${dayF===d?'selected':''}>Day ${d}${DAYS[d]&&DAYS[d].date?' · '+e(DAYS[d].date):''}</option>`).join('')}</select></label></div>`;
+      <label>Showing<select class="cs-sel" onchange="GroveRemind.day(this.value)"><option value="all">All days</option>${ks.map(d=>`<option value="${d}" ${dayF===d?'selected':''}>Day ${d}${DAYS[d]&&DAYS[d].date?' · '+e(DAYS[d].date):''}</option>`).join('')}</select></label></div>`;
     const cats=catF==='all'?CATS.map(c=>c[0]):[catF];
     h+=cats.map(k=>table(k,vis.filter(r=>r.cat===k))).join('');
     return `<div class="cs-wrap"><div class="cs-mid">${h}</div><div class="cs-side">${side()}</div></div>`}
@@ -159,9 +159,9 @@
   // Day tab block (Days → Day): today's reminders and a quick add for today only
   api.dayBlock=function(M){const ed=canEdit();const L=recs().filter(r=>String(r.txt||'').trim()&&onDay(r,M));
     const opts=audOptions().map(([g,O])=>`<optgroup label="${e(g)}">${O.map(([k,l])=>`<option value="${e(k)}">${e(l)}</option>`).join('')}</optgroup>`).join('');
-    return `<div class="cs-sec"><h3>Reminders today</h3><a onclick="GroveRemind.open(${M.d})">Reminders</a></div><div class="rm-day">
+    return `<div class="cs-sec"><h3>Reminders Today</h3><a onclick="GroveRemind.open(${M.d})">Reminders</a></div><div class="rm-day">
       ${L.length?L.map(r=>`<div class="it">${e(r.txt)}<small>${e((r.aud||['all']).map(audName).join(', '))}</small></div>`).join(''):`<div class="it">No reminders for Day ${M.d} yet besides the safety note.</div>`}
-      ${ed?`<div class="add"><label class="cs-f"><span>ADD ONE FOR TODAY ONLY</span><input id="rmToday" aria-label="Reminder for today only" onkeydown="if(event.key==='Enter')this.blur()" onchange="GroveRemind.today(${M.d},this.value,document.getElementById('rmTodayA').value)"></label>
+      ${ed?`<div class="add"><label class="cs-f"><span>Add One For Today Only</span><input id="rmToday" aria-label="Reminder for today only" onkeydown="if(event.key==='Enter')this.blur()" onchange="GroveRemind.today(${M.d},this.value,document.getElementById('rmTodayA').value)"></label>
         <label class="cs-f"><span>FOR</span><select id="rmTodayA" class="cs-sel">${opts}</select></label></div>`:''}</div>`};
 
   // ---------- page hook

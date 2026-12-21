@@ -1,5 +1,5 @@
 /* The Grove · Storyboard · the panel drawing (agreed Dec 11, 11:27–11:30 AM).
-   A panel is drawn on three layers: Photo underneath · Sketch · Ink. Each layer is a list of drawing steps (ops) that are
+   A panel is drawn on three layers: Photo Underneath · Sketch · Ink. Each layer is a list of drawing steps (ops) that are
    played back in order, so a drawing is small to keep, can be undone step by step, and earlier drawings can be restored.
      stroke {k:'s', t:'pen'|'pencil'|'marker'|'eraser', c, w, p:[x,y,pressure 0–100, …]}
      shape  {k:'line'|'box'|'ell', c, w, a:[x1,y1,x2,y2]}
@@ -15,7 +15,7 @@
   'use strict';
   const W=1600;
   const size=ar=>({w:W,h:Math.round(W/(+ar||1.85))});
-  const LAYERS=[['photo','Photo underneath',0.5],['sketch','Sketch',1],['ink','Ink',1]];
+  const LAYERS=[['photo','Photo Underneath',0.5],['sketch','Sketch',1],['ink','Ink',1]];
   const blankLayers=()=>LAYERS.map(([k,n,op])=>({k,vis:true,op,ops:[]}));
   const COLORS=[['#111111','Black'],['#555555','Dark gray'],['#8c8c8c','Gray'],['#bfbfbf','Light gray'],['#bd5103','Burnt orange'],['#c62828','Red'],['#1f5fa8','Blue'],['#2e7d32','Green'],['#ffffff','White']];
   const SIZES=[3,6,12,24];
@@ -117,7 +117,7 @@
   function jpeg(cv,limit){for(const q of [0.86,0.8,0.72,0.64,0.55]){const u=cv.toDataURL('image/jpeg',q);if(u.length<=(limit||420000))return u}return cv.toDataURL('image/jpeg',0.45)}
 
   // ============================================================ the editor
-  const TOOLS=[['pen','Pen'],['pencil','Pencil'],['marker','Marker'],['eraser','Eraser'],['fill','Fill bucket'],['sel','Select · move, scale, rotate'],null,['line','Line'],['box','Box'],['ell','Ellipse'],['fig','Figure'],['arrow','Movement arrow'],['photo','Photo underneath']];
+  const TOOLS=[['pen','Pen'],['pencil','Pencil'],['marker','Marker'],['eraser','Eraser'],['fill','Fill bucket'],['sel','Select · move, scale, rotate'],null,['line','Line'],['box','Box'],['ell','Ellipse'],['fig','Figure'],['arrow','Movement Arrow'],['photo','Photo Underneath']];
   const ICON={pen:'<path d="M4 20l4-1 11-11-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
     pencil:'<path d="M4 20l3.5-1L19 7.5 16.5 5 5 16.5z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7.5l2.5 2.5M4 20l1.5-3.5" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="18" r=".9" fill="currentColor"/>',
     marker:'<path d="M14 4l6 6-8 8H8l-2-2v-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 18l-2 2h5" stroke="currentColor" stroke-width="2"/>',
@@ -191,7 +191,7 @@
     ED.root.dataset.tool=t;ED.root.querySelectorAll('.sbd-rail [data-t]').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-pressed',x.dataset.t===t)});
     ED.root.querySelectorAll('.sbd-figs [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===ED.fig));ED.root.querySelectorAll('.sbd-figs [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===ED.view))}
   function foot(){if(!ED)return;const f=ED.root.querySelector('.sbd-ft');const r=(ED.w/ED.h).toFixed(2).replace(/0$/,'');const ph=ED.layers[0].ops.length;
-    f.innerHTML=`<span>Frame ${r} : 1</span>${ph?`<span>· Photo underneath</span><button type="button" class="sbd-tg" data-ph="rm">Remove photo</button>`:''}`}
+    f.innerHTML=`<span>Frame ${r} : 1</span>${ph?`<span>· Photo Underneath</span><button type="button" class="sbd-tg" data-ph="rm">Remove photo</button>`:''}`}
   function onion(){if(!ED)return;const im=ED.root.querySelector('.sbd-on');const u=ED.onion&&ED.cfg.onion;im.hidden=!u;if(u)im.src=u;ED.fr.classList.toggle('onion',!!u);draw()}
 
   // ---------- clicks on the rail and bar

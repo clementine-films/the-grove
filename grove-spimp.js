@@ -1,7 +1,7 @@
 /* The Grove · Shot Plot setups → Light IDs, fixture rows and shots (Part 5, agreed Dec 4; built Dec 11).
    Shot Plot writes each linked plan's setups into the production (sp~<key>, see grove-spdia.js); since shotplot-v15 every
    setup also carries lt (its lights), sx (its shots: id, num, d, sz, mv) and tn (turnaround).
-   - First import only when asked: Lighting Plan › "Import from Shot Plot". Each setup becomes a Light ID (a new letter,
+   - First import only when asked: Lighting Plan › "Import From Shot Plot". Each setup becomes a Light ID (a new letter,
      or one it was built for / named after, or any Light ID picked in the list), its lights become the fixture rows, its
      shots go on that Light ID (missing shots are added to the Shot List). After that the plan is LIVE.
    - Live: a later change in Shot Plot applies by itself, except when it touches a shot already in a day's shooting order,
@@ -188,7 +188,7 @@
           <td>${r.cur?`${lidTag(r.cur)} <span class="spi-lk">Linked</span>`:dis?'—':`<select class="btn" ${r.on?'':'disabled'} aria-label="Light ID" onchange="spiTo('${id},this.value)">${opts}</select>`}</td>
           <td>${esc(fixSum(rowsOf(r.su)))}${r.su.tn?' · turnaround':''}${rowsNote}</td><td>${shotLine(p.l.id,r)}</td></tr>`}).join('')}</tbody></table>`}).join('');
     const live=Object.values(IM.plans).some(p=>p.st&&p.st.on);const ch=Object.values(IM.plans).some(p=>p.rows.some(r=>r.cur&&!r.on));
-    const b=modal(`<div class="spk spi"><div class="hd"><h2>${live?'Shot Plot setups':'Import from Shot Plot'}</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div>
+    const b=modal(`<div class="spk spi"><div class="hd"><h2>${live?'Shot Plot Setups':'Import From Shot Plot'}</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div>
       <div class="spi-b">${body}</div>
       ${anyPic?`<label class="spi-pic"><input type="checkbox" ${IM.pic?'checked':''} onchange="IMpic(this.checked)"> Add each setup's plan diagram to its Light ID</label>`:''}
       <div class="spk-f"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button type="button" class="btn or" ${n||ch?'':'disabled'} onclick="spiGo()">${n?`Import ${n} setup${n===1?'':'s'}`:live?'Save':'Import'}</button></div></div>`);
@@ -211,8 +211,8 @@
   // ---- wiring
   const wrap=(name,fn)=>{const f=window[name];if(typeof f!=='function')return;const g=window[name]=function(){const h=f.apply(this,arguments);let c='';try{c=fn()}catch(e){console.warn(e)}return c?h.replace('<div class="sqbar">',c+'<div class="sqbar">'):h};
     try{if(name==='planHTML')planHTML=g;if(name==='dayOrderHTML')dayOrderHTML=g}catch(e){}};
-  // the Lighting Plan's bar: Import from Shot Plot / Shot Plot setups (owners and Sequencer editors with a linked plan)
-  const btn=()=>{if(!canEdit()||!links().length)return '';const live=links().some(l=>(SEQ.spl||{})[l.id]);return `<button class="btn" onclick="spiOpen()">${live?'Shot Plot setups':'Import from Shot Plot'}</button>`};
+  // the Lighting Plan's bar: Import From Shot Plot / Shot Plot setups (owners and Sequencer editors with a linked plan)
+  const btn=()=>{if(!canEdit()||!links().length)return '';const live=links().some(l=>(SEQ.spl||{})[l.id]);return `<button class="btn" onclick="spiOpen()">${live?'Shot Plot Setups':'Import From Shot Plot'}</button>`};
   {const f=window.planHTML;if(typeof f==='function'){const g=window.planHTML=function(){const h=f.apply(this,arguments);let c='';try{c=cards()}catch(e){console.warn(e)}
     return h.replace(/(<div class="sqbar">[\s\S]*?)(<\/div>)/,(m,a,b)=>a+btn()+b).replace('<div class="sqbar">',c+'<div class="sqbar">')};try{planHTML=g}catch(e){}}}
   wrap('dayOrderHTML',()=>cards(typeof seqDay!=='undefined'?seqDay:null));

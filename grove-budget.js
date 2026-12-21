@@ -567,7 +567,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         <div class="bb-row">${[['Shoot days',sc.SD],['Night',sc.NIGHT],['Exterior',sc.EXT],['Company moves',sc.MOVE],['Cast',sc.PRIN+(sc.SUPP||0)]].map(([l,v])=>`<span><span class="bb-lbl">${l}</span> <b>${v}</b></span>`).join('')}</div>`:`<div class="bb-f">No Schedule yet. Type the shoot days below.</div>`}</div></details>
       <details open><summary><span class="n">3</span><b>Details</b></summary><div class="in"><div class="bb-row">
         <label>Shoot days<input class="bb-fld" style="width:80px" data-k="fo.sd" value="${g.SD??''}" ${ed?'':'disabled'} oninput="GroveBB.gset('SD',this.value)"></label>
-        <label>Cap<input class="bb-fld" style="width:130px" data-k="fo.cap" placeholder="Optional" value="${e(s.cap??'')}" ${ed?'':'disabled'} oninput="GroveBB.fo('cap',this.value)"></label>
+        <label>Cap<input class="bb-fld" style="width:130px" data-k="fo.cap" data-money placeholder="Optional" value="${s.cap!=null?e(money(s.cap)):''}" ${ed?'':'disabled'} oninput="GroveBB.fo('cap',this.value)"></label>
         <label>Shoot places<span style="font-weight:400;padding:6px 0">${places().map(p=>e([p.city,p.state||p.country].filter(Boolean).join(', '))).join(' · ')||'—'} <a style="color:#bd5103;font-weight:900;cursor:pointer" onclick="GroveTeam.settings()">+ Place</a></span></label></div>
         <div class="bb-row"><label>Theme color<span class="bb-sw">${THEMES.map(c=>`<button style="background:${c}" class="${theme()===c?'on':''}" aria-label="Theme ${c}" onclick="GroveBB.fo('theme','${c}')" ${ed?'':'disabled'}></button>`).join('')}</span></label></div>
         <div><span class="bb-lbl">Guilds &amp; unions</span><div class="bb-row" style="margin-top:6px">
@@ -594,7 +594,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   function firstEst(X){const b=BB(),D=depOf(b.setup);let t=0;for(const c in D)t+=num(D[c].allow)||0;return Math.round(t*(1+(+b.cont||0)/100)*100)/100}
   function schedFacts(){const o={SD:0,NIGHT:0,EXT:0,MOVE:0,PRIN:0};try{const E=window._E||evaluate(BOARD);const days=Object.keys(E.L);o.SD=days.length;const cast=new Set();
       for(const d of days){const st=E.L[d].rows.filter(r=>r.t==='STRIP').map(r=>S[r.sc]).filter(Boolean);if(st.some(s=>/NIGHT/i.test(s.dn||'')))o.NIGHT++;if(st.some(s=>/EXT/i.test(s.ie||'')))o.EXT++;
-        const locs=new Set(st.map(s=>s.loc).filter(Boolean));o.MOVE+=Math.max(0,locs.size-1);st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}const su=[...cast].filter(k=>castSup(k)).length;o.PRIN=cast.size-su;if(su||+G().SUPP)o.SUPP=su}catch(x){}return o}
+        // 4.9 (her Dec 15 answer): company moves are only her Company Move banners, never worked out from places
+        o.MOVE+=E.L[d].rows.filter(r=>r.t==='MOVE').length;st.forEach(s=>(s.cast||[]).forEach(c=>cast.add(String(c))))}const su=[...cast].filter(k=>castSup(k)).length;o.PRIN=cast.size-su;if(su||+G().SUPP)o.SUPP=su}catch(x){}return o}
   // someone made Supporting (or Principal) in People: their block, with its lines and rates, moves to that account in every
   // version that isn't locked. A block put on any other account by hand stays there.
   async function castType(ck,sup){const h=H();if(!h||!canEdit()||!h.sensCan('money','e'))return;try{await h.sensLoad('money')}catch(x){}
@@ -623,7 +624,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   let rowSec='money',newVend=null,rowId=null,popFocusFirst=false,popWant=null,popLast=null,popK=null;
   document.addEventListener('focusin',ev=>{const t=ev.target;if(t&&t.closest&&t.closest('.bb-pop.bb-drawer'))popLast=t.getAttribute('aria-label')||t.getAttribute('data-sec')||null});
   function popAt(at,html,ev){const dr=at.startsWith('row:');menu={at,html:`<div class="bb-pop${dr?' bb-drawer':''}" ${dr?'role="dialog" aria-label="Line details"':''} style="${at==='bar'?'right:0;top:34px':dr?'':'left:0;top:30px'}" onclick="event.stopPropagation()">${html}</div>`};rerender()}
-  function acctOptsAll(C,L){return Object.values(C).map(c=>{const A=Object.values(c.acc).filter(a=>inUse(a.code,L,a));return A.length?`<optgroup label="${c.code} ${e(c.name)}">${A.map(a=>`<option value="${a.code}">${a.code} ${e(a.name)}</option>`).join('')}</optgroup>`:''}).join('')}
+  function acctOptsAll(C,L){return Object.values(C).map(c=>{const A=Object.values(c.acc).filter(a=>inUse(a.code,L,a));return A.length?`<optgroup label="${c.code} ${e(c.name)}">${A.map(a=>`<option value="${a.code}">${e(api.acctText(a.code))}</option>`).join('')}</optgroup>`:''}).join('')}
   function copyRows(src,to,after){const map={};const out=src.map(r=>{const n=clone(r);n.id=nid();map[r.id]=n.id;return n});out.forEach(n=>{if(n.pr)n.pr=map[n.pr]||''});mutL(L=>{const rows=L.A[to]=L.A[to]||[];let i=after?rows.findIndex(r=>r.id===after):-1;if(i<0){rows.push(...out)}else{const r=rows[i];const pr=r.k==='person'?r.id:r.pr;if(pr){while(i+1<rows.length&&rows[i+1].pr===pr)i++}else if(r.k==='group'){while(i+1<rows.length&&rows[i+1].k==='line'&&!rows[i+1].pr)i++}rows.splice(i+1,0,...out)}},1);if(!after||to!==curA){const ac=acctOf(to);toast(`Copied to ${to} ${ac?ac.name:''}`)}return out[0]&&out[0].id}
   const locTags=()=>{try{return typeof LOCS!=='undefined'?Object.keys(LOCS).filter(Boolean).map(n=>n.toUpperCase()):[]}catch(x){return []}};
   const locName=t=>{try{return Object.keys(LOCS).find(n=>n.toUpperCase()===t)||t}catch(x){return t}};

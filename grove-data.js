@@ -321,7 +321,12 @@ window.GroveCache=window.GroveCache||{gen:0,
     H.dateStart=()=>{if(!H.isOwner())return;const f=window.GroveDates?GroveDates.first(H):(H.doc.settings&&H.doc.settings.first);if(!f)return;const d=new Date(f+'T00:00:00');
       if(!isNaN(d)&&Date.now()>=d.getTime()){const st=H.doc.stages||{};if(!st.phys||st.phys==='off')H.setStage('phys','on')}};
     H.nameOf=nameOf;
-    function nameOf(u){const m=H.doc&&H.doc.members&&H.doc.members[u];if(!m)return '';return m.n||m.e||''}
+    // 4.8 (P25): a name is written in full. A member's account name ("Arsh") is matched to the one People record that starts
+    // with it ("Arsh Dhillon"); with no single match the account name stays as typed.
+    H.fullName=n=>{n=String(n||'').trim();if(!n||/@/.test(n))return n;try{const t=n.toLowerCase();const hit=[...new Set(H.all('pp').map(r=>String((r.d||{}).name||'').trim()).filter(x=>x.toLowerCase()===t||x.toLowerCase().startsWith(t+' ')))];
+      if(hit.length===1)return hit[0]}catch(x){}return n};
+    function nameOf(u){const m=H.doc&&H.doc.members&&H.doc.members[u];if(!m)return '';return m.n?H.fullName(m.n):(m.e||'')}
+    H.myName=()=>nameOf(uid);
 
     // ---- Review changes: what others changed since my last visit
     H.lastVisit=()=>getPersonal(pid).seen||0;

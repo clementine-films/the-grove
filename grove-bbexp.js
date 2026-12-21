@@ -86,8 +86,8 @@
   function total(x){return Math.round(entries(x).reduce((s,r)=>s+r.amt,0)*100)/100}
   function vendors(x){const s=new Set();try{for(const r of H().all('pp')){const d=r.d||{};if(d.kind==='vendor'&&(d.company||d.name))s.add(d.company||d.name)}}catch(z){}for(const r of entries(x))if(r.ven)s.add(r.ven);for(const v of x.vp)if(v.ven)s.add(v.ven);return [...s].sort()}
   function acctOpts(sel){const C=B().chart();let h=`<option value="">Account…</option>`;for(const c in C){const acc=Object.values(C[c].acc).filter(a=>!a.hide);if(!acc.length)continue;
-      h+=`<optgroup label="${c} ${e(C[c].name)}">${acc.map(a=>`<option value="${a.code}" ${String(sel)===String(a.code)?'selected':''}>${a.code} ${e(a.name)}</option>`).join('')}</optgroup>`}return h}
-  const acctName=a=>{const ac=a&&B().acctOf(a);return ac?`${a} ${ac.name}`:''};
+      h+=`<optgroup label="${c} ${e(C[c].name)}">${acc.map(a=>`<option value="${a.code}" ${String(sel)===String(a.code)?'selected':''}>${e(B().acctText(a.code))}</option>`).join('')}</optgroup>`}return h}
+  const acctName=a=>{if(!a)return '';const ac=B().acctOf(a);return ac?(B().acctText(a)||`${a} ${ac.name}`):''};
 
   // ---------- page
   let sub='Ledger',filt='All',showPaid=false;

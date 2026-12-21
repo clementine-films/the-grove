@@ -96,10 +96,10 @@
   // people
   const ppl=()=>{try{return GrovePeople.all().filter(p=>p.kind==='crew')}catch(x){return []}};
   const pOf=id=>{if(!id)return null;try{return GrovePeople.get(id)}catch(x){return null}};
-  const who=id=>{const p=pOf(id);if(!p)return '';const r=(p.roles||[])[0];return (r&&r.title)||p.name||''};
+  const who=id=>{const p=pOf(id);if(!p)return '';const r=(p.roles||[])[0];return p.name||(r&&r.title)||''};
   const whoLong=id=>{const p=pOf(id);if(!p)return '';const r=(p.roles||[])[0];return r&&r.title?`${r.title} · ${p.name||''}`:(p.name||'')};
   // the person record that is me (matched by name on the member list), and the departments I lead
-  function myLead(){const h=H();if(!h||h.isOwner())return null;const m=h.member()||{};const nm=String(m.n||m.name||'').trim().toLowerCase();if(!nm)return null;
+  function myLead(){const h=H();if(!h||h.isOwner())return null;const m=h.member()||{};const nm=String(h.fullName?h.fullName(m.n||m.name||''):(m.n||m.name||'')).trim().toLowerCase();if(!nm)return null;
     const me=ppl().find(p=>String(p.name||'').trim().toLowerCase()===nm);if(!me)return null;const L=cfg().lead;const mine=Object.keys(L).filter(d=>(L[d]||[]).includes(me.id));return mine.length?mine:null}
   const sees=n=>{const L=myLead();return !L||L.includes(n.dept)};
   // BD55 / BD56: a department lead changes only their own departments, on Needs, Gear and Add All alike
@@ -156,11 +156,11 @@
   function sugg(){if(typeof EL==='undefined')return [];const c=cfg();const N=needs();const linked=new Set(N.map(n=>n.el).filter(Boolean));const have=new Set(N.map(n=>n.dept+'|'+gkey(n.n)));
     return Object.values(EL).filter(x=>sdDept(x)&&!linked.has(x.id)&&!c.ign[x.id]&&!have.has(sdDept(x)[0]+'|'+gkey(x.name))&&elScenes(x.id).length)}
   function show(n){if(!sees(n))return false;if(q&&!String(n.n||'').toLowerCase().includes(q.toLowerCase()))return false;
-    if(filt==='Still to get')return !n.cut&&st(n)<4;if(filt==='Problems')return tags(n).length>0;return true}
+    if(filt==='Still To Get')return !n.cut&&st(n)<4;if(filt==='Problems')return tags(n).length>0;return true}
   function needsHTML(){const N=needs().filter(n=>!n.gear&&sees(n)),ed=canEdit(),mon=seeMoney();
     const est=N.reduce((s,n)=>s+(n.cut?0:(num(mny(n.id).est)||0)),0);
     const L=myLead();const depts=DEPTS.filter(d=>!L||L.includes(d));
-    let h=`<div class="nd-top"><h1>Needs</h1>${seg(['All','Still to get','Problems'],filt,'filt')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search needs" value="${e(q)}" oninput="GroveNeeds.search(this.value)">${ed?`<button class="nd-btn o" onclick="GroveNeeds.add('${e(depts[0])}')">+ Need</button>`:''}</div></div>`;
+    let h=`<div class="nd-top"><h1>Needs</h1>${seg(['All','Still To Get','Problems'],filt,'filt')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search needs" value="${e(q)}" oninput="GroveNeeds.search(this.value)">${ed?`<button class="nd-btn o" onclick="GroveNeeds.add('${e(depts[0])}')">+ Need</button>`:''}</div></div>`;
     h+=`<div class="nd-sum"><span><b>${N.length}</b>need${N.length===1?'':'s'}</span><span><b>${N.filter(n=>!n.cut&&st(n)<4).length}</b>still to get</span><span class="bad"><b>${N.filter(n=>tags(n).length).length}</b>problem${N.filter(n=>tags(n).length).length===1?'':'s'}</span>${mon?`<span><b>${money(est)}</b>estimate</span>`:''}</div><div style="display:flex;flex-direction:column;gap:8px">`;
     const sg=ed?sugg().filter(x=>!L||L.includes(sdDept(x)[0])):[];
     if(sg.length)h+=grp('sd',(H().doc.settings||{}).sd?'From Script Desk':'From the breakdown',`${sg.length} to review`,tbl([null,170,260,150],['Item','Tagged as','Needed',''],sg.map(x=>{const sc=elScenes(x.id).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc.map(s=>dayOf(BOARD,s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
@@ -187,8 +187,8 @@
       <div class="g2"><label><span>Source</span><select ${dis} onchange="GroveNeeds.set('${id}','src',this.value)">${SRC.map(([k,l])=>`<option value="${k}" ${k===(n.src||'buy')?'selected':''}>${l}</option>`).join('')}</select></label>${f('Qty','q',n.q??1)}
         <label><span>Department</span><select ${dis} onchange="GroveNeeds.set('${id}','dept',this.value)">${depts.map(d=>`<option ${d===n.dept?'selected':''}>${e(d)}</option>`).join('')}</select></label>${ps('Owner','own',n.own)}
         ${n.el&&typeof EL!=='undefined'&&EL[n.el]?'':f('Scenes','sc',n.sc,{ph:'3, 10'})+f('Days','days',n.days,{ph:n.days?'':(gearDays(n).length?runs(gearDays(n)):'1–5'),wo:!n.days&&gearDays(n).length})}${n.dept==='Vehicles'?f('Holds (lbs)','cap',n.cap):''}</div>
-      <details open><summary>Getting it</summary><div class="g2">${window.GroveCombo&&!dis?`<label><span>From</span>${GroveCombo.ext('nd:'+id,'ven',n.from,v=>GroveNeeds.set(id,'from',v),'From')}</label>`:f('From','from',n.from)}${n.src==='rent'||n.src==='borrow'?f('Replacement value','rv',n.rv):''}${ps('Brings it to set','brings',n.brings)}${f(n.src==='rent'?'Book by':n.src==='borrow'?'Ask by':'Order by','by',n.by,{type:'date'})}${fa('Pick up','pu',n.pu,returns(n)||n.src==='rent'?puAuto(n):'')}</div></details>
-      ${BACK(n.src)?`<details open><summary>Returning it</summary><div class="g2">${fa('Return by','ret',n.ret,retAuto(n))}${ps('Who returns','retWho',n.retWho)}${n.src==='bar'?f('Keeping','keep',n.keep??0):''}${f('Lost or damaged','lost',n.lost)}</div></details>`:''}
+      <details open><summary>Getting It</summary><div class="g2">${window.GroveCombo&&!dis?`<label><span>From</span>${GroveCombo.ext('nd:'+id,'ven',n.from,v=>GroveNeeds.set(id,'from',v),'From')}</label>`:f('From','from',n.from)}${n.src==='rent'||n.src==='borrow'?f('Replacement value','rv',n.rv):''}${ps('Brings it to set','brings',n.brings)}${f(n.src==='rent'?'Book by':n.src==='borrow'?'Ask by':'Order by','by',n.by,{type:'date'})}${fa('Pick up','pu',n.pu,returns(n)||n.src==='rent'?puAuto(n):'')}</div></details>
+      ${BACK(n.src)?`<details open><summary>Returning It</summary><div class="g2">${fa('Return by','ret',n.ret,retAuto(n))}${ps('Who returns','retWho',n.retWho)}${n.src==='bar'?f('Keeping','keep',n.keep??0):''}${f('Lost or damaged','lost',n.lost)}</div></details>`:''}
       ${mon?`<details open><summary>Money</summary><div class="g2">${fm('Estimate','est',num(m.est)==null?'':money(num(m.est)))}<label><span>Account</span>${acctSel(id,m.acct||acctFor(n),em)}</label>
         ${fm('Paid','paid',num(m.paid)==null?'':money(num(m.paid)))}<label><span>Paid by</span><select ${em?'':'disabled'} onchange="GroveNeeds.setM('${id}','card',this.value)"><option value=""></option>${cards.map(c=>`<option value="${c.id}" ${c.id===m.card?'selected':''}>${e(c.name||c.kind||'Card')}</option>`).join('')}</select></label>
         ${n.src==='bar'?fm('Refund expected','x',rf==null?'':money(rf),{ro:1})+`<label><span>Refund in</span><select ${em?'':'disabled'} onchange="GroveNeeds.setM('${id}','refIn',this.value)"><option value="">No</option><option value="1" ${m.refIn?'selected':''}>Yes</option></select></label>`:''}
@@ -221,7 +221,7 @@
     const last=N.filter(n=>returns(n)&&daysOf(n).slice(-1)[0]===d);
     if(last.length)h+=grp('y:last','Last day on set',last.length,tbl(W,['','Item','Return by','Who returns'],last.map(n=>`<tr><td></td><td>${nm(n)}</td><td>${e(md(n.ret))}</td><td>${e(who(n.retWho||n.own))}</td></tr>`).join('')),'',false);
     return h+'</div>'}
-  function printSrc(){const d=curDay(),N=onDay(d),I=dayInfo(d);const t=(PROD&&PROD.title)||'';const iso=isoOf(d);const long=iso?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'';
+  function printSrc(){const d=curDay(),N=onDay(d),I=dayInfo(d);const t=(PROD&&PROD.title)||'';const iso=isoOf(d);const long=iso?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'';
     const byS=dayBy==='By scene',byP=dayBy==='By person';
     let b='';for(const [dp,R] of dayGroups(d,N,I)){if(!R.length)continue;
       b+=`<div style="break-inside:avoid;margin-bottom:12px"><div class="bh">${e(dp)}</div><table><tbody>${R.map(n=>{const sc=scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);const scT=sc.length?'Sc '+e(sc.join(', ')):'',dpT=e(n.dept||''),whoT=e(who(n.brings||n.own));
@@ -435,7 +435,7 @@
   function incFacts(){if(!seeMoney())return [];const out=[];for(const n of needs()){const m=mny(n.id);const s=sig(n,m);if(s===m.bud||s===m.den)continue;if(!m.bud&&n.cut)continue;out.push({n,m,s})}return out}
   function incHTML(ed){const F=incFacts();if(!F.length)return '';
     return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Need','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({n,m})=>{const a=m.acct||acctFor(n);const now=n.cut?'Cut':n.src==='borrow'||n.src==='owned'?money(0):num(m.est)==null?'Unpriced':money(num(m.est));const was=m.bud?(x=>x[4]==='1'?'Cut':x[3]===''?'Unpriced':money(+x[3]))(m.bud.split('|')):'—';
-      return `<tr><td style="font-weight:900">Set Needs</td><td>${e(n.n)}${(+n.q||1)>1?' × '+e(n.q):''} · ${e(n.dept)}</td><td>${e(a)} ${e(acctName(a))}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveNeeds.incAcc('${n.id}')">Accept</button> <button class="bb-btn s" onclick="GroveNeeds.incDeny('${n.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('needs');GroveNeeds.pick('${n.id}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}
+      return `<tr><td style="font-weight:900">Set Needs</td><td>${e(n.n)}${(+n.q||1)>1?' × '+e(n.q):''} · ${e(n.dept)}</td><td>${e(GroveBB.acctText(a)||a)}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveNeeds.incAcc('${n.id}')">Accept</button> <button class="bb-btn s" onclick="GroveNeeds.incDeny('${n.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('needs');GroveNeeds.pick('${n.id}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}
   // accept: the need becomes (or updates) an item behind one "Set Needs" line in its account; she breaks out / folds back by hand
   function incAcc(id){const f=incFacts().find(x=>x.n.id===id);if(!f)return;const {n,m,s}=f;const a=m.acct||acctFor(n);const r=n.cut||n.src==='borrow'||n.src==='owned'?0:(num(m.est)??'');const d=n.n+((+n.q||1)>1?' × '+n.q:'');let ok=false;
     GroveBB.mutL(L=>{let hit=null;for(const k in L.A)for(const row of L.A[k]){if(row.nd===id)hit=row;for(const z of row.sub||[])if(z.nd===id)hit=z}

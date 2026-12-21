@@ -88,7 +88,7 @@
   // ---------- page
   function html(){X_().addCss();const b=B().BB(),ed=B().canEdit()&&!((b.vers.find(v=>v.id===b.cv)||{}).locked&&false),th=B().theme(),ti=B().tint(th);const G=gap();const cap=G.cap;
     let h=`<div class="bb-bar"><h1 class="bb-h1">Cap Solver</h1>${X_().seg(['Gap','Priorities','Moves','Routes'],tab,'GroveBBCap.tab')}
-      <label style="display:inline-flex;gap:6px;align-items:center;margin-left:8px"><span class="bb-lbl">Cap</span><input class="bb-fld" style="width:130px;font-weight:900" data-k="cap.cap" value="${cap!=null?money(cap):''}" placeholder="$0.00" ${ed?'':'disabled'} onchange="GroveBBCap.cap(this.value)"></label></div>`;
+      <label style="display:inline-flex;gap:6px;align-items:center;margin-left:8px"><span class="bb-lbl">Cap</span><input class="bb-fld" style="width:130px;font-weight:900" data-k="cap.cap" data-money value="${cap!=null?money(cap):''}" placeholder="$0.00" ${ed?'':'disabled'} onchange="GroveBBCap.cap(this.value)"></label></div>`;
     if(cap==null)return h+`<div class="bb-empty">Type a cap to solve for.</div>`;
     const base=G.total;const M=moves();M.forEach(m=>{m.save=r2(base-totalOf([lever(m)]))});const chosen=M.filter(m=>sel[m.id]).map(lever);const fund=sel['fund']?num(tgt['fund'])??Math.max(0,r2(totalOf(chosen)-cap)):0;
     const nt=r2(totalOf(chosen));const capN=r2(cap+fund);const left=r2(capN-nt);const cv=b.vers.find(v=>v.id===b.cv)||{};

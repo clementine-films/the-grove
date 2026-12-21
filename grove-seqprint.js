@@ -10,11 +10,11 @@
    Settings live in SEQ.pr. */
 (function(){
   'use strict';
-  const REP=[['days','Shotlist Sequence'],['lined','Lined script'],['lp','Lighting Plan'],['tot','Scene Totals']];
+  const REP=[['days','Shotlist Sequence'],['lined','Lined Script'],['lp','Lighting Plan'],['tot','Scene Totals']];
   function cfg(){SEQ.pr=Object.assign({sel:['days'],from:null,to:null,order:'shoot',dn:true,dayOri:'portrait',lpOri:'portrait',lpOrd:'story',plots:true,ver:''},SEQ.pr||{});return SEQ.pr}
   const seqDays=()=>Object.keys(SEQ.days).map(Number).filter(d=>DAYS[d]&&(SEQ.days[d].rows||[]).some(r=>r.t==='SHOT'&&SEQ.shots[r.id])).sort((a,b)=>a-b);
   function pDays(){const c=cfg(),ks=seqDays();if(!ks.length)return [];const f=c.from!=null&&ks.includes(c.from)?c.from:ks[0],t=c.to!=null&&ks.includes(c.to)?c.to:ks.at(-1);return ks.filter(k=>k>=Math.min(f,t)&&k<=Math.max(f,t))}
-  const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const today=()=>new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
   const ver=()=>cfg().ver||'';
   // key crew from the production's People roles, in this order, each only when someone holds it (team sign-ins fill
   // Director / Producer(s) only when People has no one there)
@@ -81,17 +81,17 @@
     let h;
     if(ds.length){const grp=ds.map(d=>{const seen=[],sh={};for(const r of (seqDayOf(d).rows||[])){if(r.t!=='SHOT')continue;const x=SEQ.shots[r.id];if(!x||!x.light||!SEQ.key[x.light])continue;if(!seen.includes(x.light))seen.push(x.light);(sh[x.light]=sh[x.light]||[]).push(x)}return {d,seen,sh}});
       const n=new Set(grp.flatMap(g=>g.seen)).size;
-      h=head(`${esc(PROD.title)} · Lighting Plan`,`Shooting order · ${ds.length===1?'Day '+ds[0]:'Days '+ds[0]+'–'+ds.at(-1)} · ${n} Light Set Up${n===1?'':'s'}`);
+      h=head(`${esc(PROD.title)} · Lighting Plan`,`Shooting order · ${ds.length===1?'Day '+ds[0]:'Days '+ds[0]+'–'+ds.at(-1)} · ${n} Light ID${n===1?'':'s'}`);
       if(!n)h+='<p class="sqnone">No Light IDs in these days’ shooting order yet.</p>';
       for(const g of grp){if(!g.seen.length)continue;if(ds.length>1)h+=`<h3 class="sqpw">Day ${g.d}</h3>`;for(const L of g.seen)h+=blk(L,g.sh[L])}}
     else{const ls=Object.keys(SEQ.key);const first={};for(const x of all)if(x.light&&SEQ.key[x.light]&&!(x.light in first))first[x.light]=all.indexOf(x);
       ls.sort((a,b)=>(first[a]??1e9)-(first[b]??1e9)||a.localeCompare(b,undefined,{numeric:true}));
-      h=head(`${esc(PROD.title)} · Lighting Plan`,`Story order · ${ls.length} Light Set Up${ls.length===1?'':'s'}`);
+      h=head(`${esc(PROD.title)} · Lighting Plan`,`Story order · ${ls.length} Light ID${ls.length===1?'':'s'}`);
       if(!ls.length)h+='<p class="sqnone">No Light IDs yet.</p>';
       for(const L of ls)h+=blk(L,all.filter(x=>x.light===L))}
     if(SEQ.pwrPrint&&window.lpPower){const PW=lpPower();if(PW.length){h+=`<h3 class="sqpw">Power</h3>`;
       for(const s of PW){h+=`<div class="dsblk sqpws"><div class="hd"><b>${esc(s.p.name)}</b> · ${+s.p.v||120} V · ${s.p.a} A · limit ${Math.round((+s.p.a||0)*0.8*10)/10} A (80%)</div>
-        ${s.lines.length?`<table class="sqpt pwt"><colgroup><col style="width:11%"><col style="width:38%"><col style="width:11%"><col></colgroup><thead><tr><th>Light ID</th><th>Load</th><th class="r">Of limit</th><th>Connected</th></tr></thead><tbody>${s.lines.map(l=>`<tr><td><span class="sqlid${SEQ.key[l.L]&&SEQ.key[l.L].nat?' nat':''}">${esc(l.L)}</span></td><td><span class="bar"><span style="width:${Math.min(100,l.pct)}%;background:${l.pct>100?'#c0392b':l.pct>80?'#d98a1c':'#3a8d3f'}"></span></span> ${l.w.toLocaleString('en-US')} W · ${(l.w/(+s.p.v||120)).toFixed(1)} A</td><td class="r"><b${l.pct>100?' class="over"':''}>${l.pct}%</b></td><td>${esc(l.fx.join(', '))}</td></tr>`).join('')}</tbody></table>`:'<div class="nt2">Nothing connected.</div>'}</div>`}}}
+        ${s.lines.length?`<table class="sqpt pwt"><colgroup><col style="width:11%"><col style="width:38%"><col style="width:11%"><col></colgroup><thead><tr><th>Light ID</th><th>Load</th><th class="r">Of Limit</th><th>Connected</th></tr></thead><tbody>${s.lines.map(l=>`<tr><td><span class="sqlid${SEQ.key[l.L]&&SEQ.key[l.L].nat?' nat':''}">${esc(l.L)}</span></td><td><span class="bar"><span style="width:${Math.min(100,l.pct)}%;background:${l.pct>100?'#c0392b':l.pct>80?'#d98a1c':'#3a8d3f'}"></span></span> ${l.w.toLocaleString('en-US')} W · ${(l.w/(+s.p.v||120)).toFixed(1)} A</td><td class="r"><b${l.pct>100?' class="over"':''}>${l.pct}%</b></td><td>${esc(l.fx.join(', '))}</td></tr>`).join('')}</tbody></table>`:'<div class="nt2">Nothing connected.</div>'}</div>`}}}
     return h}
 
   // ---- lighting plots: each Light ID's image on its own page, after the Lighting Plan (one packet)
@@ -99,7 +99,7 @@
     ls.sort((a,b)=>(first[a]??1e9)-(first[b]??1e9)||a.localeCompare(b,undefined,{numeric:true}));
     return ls.map(L=>{const k=SEQ.key[L],r=GroveImg.rec(k.img);const land=r.d.w>=r.d.h;const mine=seqShots().filter(x=>x.light===L);
       const sub=`Lighting plot${k.nat?' · natural light':''}${k.turn?' · turnaround':''}${mine.length?' · '+mine.map(x=>esc(shotNm(x))).join(', '):''}`;
-      return `<section class="prpage ${land?'landscape':'portrait'} ${bw?'bw':''} sqpr">${head(`${esc(PROD.title)} · Light Set Up ${esc(L)}`,sub,k.note?`Notes: ${esc(k.note)}`:'')}<div class="sqplot ${land?'l':'p'}"><img src="${GroveImg.src(k.img)}" alt="Lighting plot, Light Set Up ${esc(L)}"></div></section>`}).join('')}
+      return `<section class="prpage ${land?'landscape':'portrait'} ${bw?'bw':''} sqpr">${head(`${esc(PROD.title)} · Light ID ${esc(L)}`,sub,k.note?`Notes: ${esc(k.note)}`:'')}<div class="sqplot ${land?'l':'p'}"><img src="${GroveImg.src(k.img)}" alt="Lighting plot, Light ID ${esc(L)}"></div></section>`}).join('')}
   // ---- Scene Totals: landscape (many columns), same numbers as the Scene Totals page
   function totRep(){const {rows,T}=sceneTotData();const K=['Sc.','Slugline'].concat(totCols.map(c=>c[1])).concat(['Sequenced','Schedule est.','Difference','Shot on','Not sched.']);
     const W=[4,13].concat(totCols.map(c=>c[0]==='turn'?8:6.2)).concat([6.8,6.8,6.8,8,6.2]);const sw=W.reduce((a,b)=>a+b,0);

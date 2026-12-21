@@ -47,7 +47,7 @@
   const mark=c=>Object.assign({img:c.img,at:Date.now(),by:uid()},c.for?{for:c.for}:{});
   // may I place one over what's there? (blank, or the Director putting their own over one placed for them)
   const open2=(role,cur,h)=>{const c=can(role,h);if(!c)return null;if(!cur)return c;if(cur.for&&!c.for&&cur.by!==uid())return c;return null};
-  const date=at=>at?new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+  const date=at=>at?new Date(at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
 
   // ---------- pictures
   // a drawn or uploaded picture → ink only, cropped, on nothing, small but never below legible
@@ -121,8 +121,8 @@
       else dir+=`<div class="gs-new">${ed.rep?`<div class="gs-held" style="grid-template-columns:1fr;border:0;padding-top:0"><b>${e(nm)}</b></div>`:`<select id="gsWho" aria-label="Whose signature" onchange="GroveSign.who(this.value)"><option value="">Choose from People &amp; Vendors</option>${free.map(([id,o])=>`<option value="${e(id)}" ${ed.pv===id?'selected':''}>${e(o.name)}</option>`).join('')}</select>`}
         ${editor()}<label class="gs-ok"><input type="checkbox" id="gsOk" ${ed.ok?'checked':''} ${ed.pv?'':'disabled'} onchange="GroveSign.ok(this.checked)"> Saved with ${nm?e(nm)+'’s':'their'} OK</label>${buttons(true)}</div>`}
     else dir+=`<div class="gs-row"${held.length?'':' style="margin-top:6px"'}><button class="btn" onclick="GroveSign.edit('dir')">+ Add</button></div>`;
-    return `<div class="gs"><h2>My signature</h2>${me}
-      <details class="gs-dir" ${dirOpen||edD?'open':''} ontoggle="GroveSign.dirTog(this.open)"><summary>A director’s signature</summary>${dir}</details>
+    return `<div class="gs"><h2>My Signature</h2>${me}
+      <details class="gs-dir" ${dirOpen||edD?'open':''} ontoggle="GroveSign.dirTog(this.open)"><summary>A Director’s Signature</summary>${dir}</details>
       <div class="mf"><button class="btn or" onclick="GroveSign.done()">Done</button></div></div>`}
   function draw(){let b=document.querySelector('#mdl .mbox');if(!b||!b.querySelector('.gs')){if(typeof modal!=='function')return;b=modal('')}
     if(!document.getElementById('gsCss')){const s=document.createElement('style');s.id='gsCss';s.textContent=css;document.head.appendChild(s)}
@@ -143,7 +143,7 @@
     ipCancel(){ed=null;ipCb=null;if(typeof closeModal==='function')closeModal()},
     ipPlace(){const cv=document.getElementById('gsPad');const img=cv?crop(cv):null;if(!img)return;const cb=ipCb,nm=ed&&ed.label;ed=null;ipCb=null;if(typeof closeModal==='function')closeModal();if(cb)cb(img)},
     mine:()=>ME,held:()=>HELD,
-    async open(){document.querySelectorAll('.gtop .menu,#ghMenu').forEach(m=>m.hidden=true);if(typeof modal!=='function')return;modal(`<div class="gs"><h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">My signature</h2></div>`);
+    async open(){document.querySelectorAll('.gtop .menu,#ghMenu').forEach(m=>m.hidden=true);if(typeof modal!=='function')return;modal(`<div class="gs"><h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">My Signature</h2></div>`);
       await load();ed=ME?null:fresh('me');dirOpen=Object.keys(HELD).length>0;if(document.querySelector('#mdl .gs'))draw()},
     edit(who,pv){ed=fresh(who,pv);if(who==='dir'){dirOpen=true;if(!DIR){loadDir().then(()=>{if(ed&&ed.who==='dir'&&document.querySelector('#mdl .gs'))draw()});DIR=DIR||{}}else loadDir().then(()=>{if(ed&&ed.who==='dir'&&!inked()&&document.querySelector('#mdl .gs'))draw()})}draw()},
     cancel(){ed=null;draw()},

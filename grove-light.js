@@ -43,7 +43,7 @@
   const pwrFits=(p,pl)=>!p.loc||!pl.locs.size||(pl.locs.has(p.loc)&&(!p.set||!pl.sets.size||pl.sets.has(p.set)));
   const pwrLabel=p=>`${p.name}${p.kind==='ext'?' · external':''}${+p.a?` · ${p.a} A`:''}`;
   function pwrCell(L,i){const r=SEQ.key[L].rows[i];const P=SEQ.pwr||{};const pl=lidPlace(L);const ids=Object.keys(P).filter(id=>id===r.pwr||pwrFits(P[id],pl));
-    return `<select class="lpsrc" aria-label="Power Source" onchange="lpPwr('${L}',${i},this.value)"><option value="">${(r.fix||[]).length&&r.fix.every(f=>f.bat)?'Battery':'—'}</option>${ids.map(id=>`<option value="${id}" ${r.pwr===id?'selected':''}>${esc(pwrLabel(P[id]))}</option>`).join('')}<option value="__new">New power source…</option></select>`}
+    return `<select class="lpsrc" aria-label="Power Source" onchange="lpPwr('${L}',${i},this.value)"><option value="">${(r.fix||[]).length&&r.fix.every(f=>f.bat)?'Battery':'—'}</option>${ids.map(id=>`<option value="${id}" ${r.pwr===id?'selected':''}>${esc(pwrLabel(P[id]))}</option>`).join('')}<option value="__new">New Power Source…</option></select>`}
   const used=k=>[...new Set(Object.values(SEQ.key).flatMap(x=>(x.rows||[]).map(r=>r[k]).filter(Boolean)))];
 
   function idBody(L){const k=SEQ.key[L];const rows=k.rows||[];const span=rows.length?rows.length+1:1;const mine=shotsOf(L);const by={};mine.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));
@@ -70,7 +70,7 @@
     const setsAt=n=>[...new Set(Object.values(S).filter(s=>s.loc===n&&s.set).map(s=>s.set))].sort();
     // grouped by location, then set; sources with no location (usable everywhere) come first
     const ord=P.slice().sort((a,b)=>(a.p.loc||'').localeCompare(b.p.loc||'')||(a.p.set||'').localeCompare(b.p.set||''));let gl=null,gs=null;
-    const head=s=>{let h='';const l=s.p.loc||'',st=s.p.set||'';if(l!==gl){gl=l;gs=null;h+=`<div class="lppwg">${esc(l||'Any location')}</div>`}if(st!==gs){gs=st;if(st)h+=`<div class="lppwg s">${esc(st)}</div>`}return h};
+    const head=s=>{let h='';const l=s.p.loc||'',st=s.p.set||'';if(l!==gl){gl=l;gs=null;h+=`<div class="lppwg">${esc(l||'Any Location')}</div>`}if(st!==gs){gs=st;if(st)h+=`<div class="lppwg s">${esc(st)}</div>`}return h};
     return `<aside class="lppw" aria-label="Power"><div class="lppwh"><div class="t">Power</div><label><input type="checkbox" ${SEQ.pwrPrint?'checked':''} onchange="SEQ.pwrPrint=this.checked;render()"> In print</label><button type="button" aria-label="Close power" onclick="lpPw(false)">×</button></div>
     ${ord.map(s=>`${head(s)}<div class="lppws"><div class="nm"><input value="${esc(s.p.name)}" aria-label="Power source name" onchange="SEQ.pwr['${s.id}'].name=this.value;render()">
       <select aria-label="Amps" onchange="SEQ.pwr['${s.id}'].a=+this.value;render()">${[15,20,30,60,100].concat([+s.p.a]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(a=>`<option value="${a}" ${+s.p.a===a?'selected':''}>${a} A</option>`).join('')}</select></div>
@@ -78,8 +78,8 @@
       ${s.lines.map(l=>`<div class="lpln" title="${fmtW(l.w)} · ${(l.w/(+s.p.v||120)).toFixed(1)} A">${lidTag(l.L,1)}<span class="mt"><span style="width:${Math.min(100,l.pct)}%;background-size:${l.pct?Math.max(100,10000/Math.min(100,l.pct)):100}% 100%"></span></span><b class="pc${l.pct>100?' over':''}">${l.pct}%</b>
         <span></span><span class="fx">${esc(l.fx.join(', '))}${l.w?' · '+fmtW(l.w):''}</span></div>`).join('')||'<div class="sub">Nothing connected yet.</div>'}
       <div class="lppwp"><select aria-label="Kind" onchange="SEQ.pwr['${s.id}'].kind=this.value;render()"><option value="house" ${s.p.kind!=='ext'?'selected':''}>House circuit</option><option value="ext" ${s.p.kind==='ext'?'selected':''}>External</option></select>
-        <select aria-label="Location" onchange="SEQ.pwr['${s.id}'].loc=this.value;SEQ.pwr['${s.id}'].set='';render()"><option value="">Any location</option>${locs.map(n=>`<option value="${esc(n)}" ${s.p.loc===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
-        ${s.p.loc?`<select aria-label="Set" onchange="SEQ.pwr['${s.id}'].set=this.value;render()"><option value="">All sets</option>${setsAt(s.p.loc).concat(s.p.set&&!setsAt(s.p.loc).includes(s.p.set)?[s.p.set]:[]).map(n=>`<option value="${esc(n)}" ${s.p.set===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}</div></div>`).join('')}
+        <select aria-label="Location" onchange="SEQ.pwr['${s.id}'].loc=this.value;SEQ.pwr['${s.id}'].set='';render()"><option value="">Any Location</option>${locs.map(n=>`<option value="${esc(n)}" ${s.p.loc===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
+        ${s.p.loc?`<select aria-label="Set" onchange="SEQ.pwr['${s.id}'].set=this.value;render()"><option value="">All Sets</option>${setsAt(s.p.loc).concat(s.p.set&&!setsAt(s.p.loc).includes(s.p.set)?[s.p.set]:[]).map(n=>`<option value="${esc(n)}" ${s.p.set===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}</div></div>`).join('')}
     ${onBat().length?`<div class="lppwg">Battery-Powered</div><div class="lppws">${onBat().map(x=>`<div class="lpln bat">${lidTag(x.L,1)}<span class="fx">${esc(x.fx.join(', '))}</span></div>`).join('')}</div>`:''}
     <div class="lppws"><button type="button" class="add" onclick="lpPwrNew()">+ Power source</button></div></aside>`}
 
@@ -87,9 +87,9 @@
     for(const L of ls){body+=idBody(L);const scs=[...new Set(shotsOf(L).map(x=>String(x.sc)))];
       for(const sc of scs){if(placed.has(sc)||!W8[sc])continue;const later=ls.slice(ls.indexOf(L)+1).some(M=>shotsOf(M).some(x=>String(x.sc)===sc));if(!later){body+=waitBody(sc,W8[sc]);placed.add(sc)}}}
     const over=overCount();
-    return `<div class="ph1"><h1>Lighting Plan</h1><span class="hint">Story order · ${ls.length} Light Set Up${ls.length===1?'':'s'}</span></div>
+    return `<div class="ph1"><h1>Lighting Plan</h1><span class="hint">Story order · ${ls.length} Light ID${ls.length===1?'':'s'}</span></div>
     ${window.GroveScout&&GroveScout.pwrHTML?GroveScout.pwrHTML():''}
-    <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn" onclick="lpSendEq()">Send to Equipment</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
+    <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn" onclick="lpSendEq()">Send Lighting Plan To Equipment</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
     <div class="lpwrap"><div class="lptab"><table class="lp"><thead><tr><th>ID#</th><th>Scene / Shot</th><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead>
     ${body||'<tbody><tr><td colspan="9">No Light IDs yet. Add one, then pick its scenes or shots.</td></tr></tbody>'}</table></div>
     ${pwOpen?powerPanel():''}</div>`};
@@ -101,7 +101,7 @@
     <div class="sec"><label class="lpsw"><input type="checkbox" ${k.nat?'checked':''} onchange="lpNat('${L}')"><span class="tg" aria-hidden="true"></span> Natural light</label>
       <label class="lpsw"><input type="checkbox" ${k.turn?'checked':''} onchange="lpTurn('${L}')"><span class="tg" aria-hidden="true"></span> Turnaround (180°)</label></div>
     <div class="sec"><h3>Image</h3>${upSlot('lid',L)}</div>
-    <div class="sec"><h3>Scenes and shots</h3>${Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')||'<div class="why">No shots yet.</div>'}
+    <div class="sec"><h3>Scenes And Shots</h3>${Object.keys(by).sort(scCmp).map(sc=>`<div class="lpsc">Sc ${esc(sc)}</div>${by[sc].map(x=>`<span class="lpsh">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}`).join('')||'<div class="why">No shots yet.</div>'}
       <div style="margin-top:8px"><button type="button" class="add" onclick="lpPick('${L}')">+ Scenes or shots</button></div></div>
     <div class="sec"><h3>Notes</h3><textarea rows="3" style="width:100%" aria-label="Notes for Light ID ${esc(L)}" onchange="SEQ.key['${L}'].note=this.value;render()">${esc(k.note||'')}</textarea></div>
     ${pw.length?`<div class="sec"><h3>Power</h3>${pw.map(({s,l})=>`<div class="lppnl"><b class="pc${l.pct>100?' over':''}">${l.pct}%</b> of ${esc(s.p.name)} · ${fmtW(l.w)}</div>`).join('')}</div>`:''}</div>`}
@@ -217,10 +217,10 @@
     lpFixSave(L,i,j){const n=(document.getElementById('lfN').value||'').trim(),w=Math.max(0,+document.getElementById('lfW').value||0);if(!n){toast('Name the fixture');return}
       const bat=document.getElementById('lfB').checked;const r=SEQ.key[L].rows[i];r.fix=r.fix||[];closeModal();if(j!=null&&r.fix[j])fixRename(r.fix[j].n,n);const F=lib().fix;if(j!=null||w||F[n]==null)F[n]=w;if(j==null&&!r.fix.some(x=>x.n===n))r.fix.push({n,q:1});const f=r.fix.find(x=>x.n===n);if(bat)f.bat=1;else delete f.bat;lib().bat=lib().bat||{};if(bat)lib().bat[n]=1;else delete lib().bat[n];render()},
     lpPwr(L,i,v){if(v==='__new'){lpPwrNew(L,i);return}SEQ.key[L].rows[i].pwr=v;render()},
-    lpPwrNew(L,i){modal(`<h2>New power source</h2><div class="f"><label>Name</label><input id="lpN" placeholder="e.g. Kitchen circuit 1"></div>
+    lpPwrNew(L,i){modal(`<h2>New Power Source</h2><div class="f"><label>Name</label><input id="lpN" placeholder="e.g. Kitchen circuit 1"></div>
       <div class="g2"><div class="f"><label>Rating</label><select id="lpA"><option value="15">15 A</option><option value="20" selected>20 A</option><option value="30">30 A</option><option value="60">60 A</option><option value="100">100 A</option></select></div><div class="f"><label>Volts</label><input id="lpV" type="number" value="120"></div>
         <div class="f"><label>Kind</label><select id="lpK"><option value="house">House circuit</option><option value="ext">External (generator, battery station, tie-in)</option></select></div>
-        <div class="f"><label>Location</label><select id="lpL"><option value="">Any location</option>${(()=>{const pl=L?lidPlace(L):{locs:new Set()};const one=pl.locs.size===1?[...pl.locs][0]:'';return Object.keys(LOCS||{}).sort().map(n=>`<option value="${esc(n)}" ${n===one?'selected':''}>${esc(n)}</option>`).join('')})()}</select></div></div>
+        <div class="f"><label>Location</label><select id="lpL"><option value="">Any Location</option>${(()=>{const pl=L?lidPlace(L):{locs:new Set()};const one=pl.locs.size===1?[...pl.locs][0]:'';return Object.keys(LOCS||{}).sort().map(n=>`<option value="${esc(n)}" ${n===one?'selected':''}>${esc(n)}</option>`).join('')})()}</select></div></div>
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="lpPwrSave(${L?`'${L}'`:'null'},${i!=null?i:'null'})">Add</button><button class="btn" onclick="closeModal();render()">Cancel</button></div>`);setTimeout(()=>{const e=document.getElementById('lpN');if(e)e.focus()},0)},
     lpPwrSave(L,i){const n=(document.getElementById('lpN').value||'').trim();if(!n){toast('Name the power source');return}const id='p'+Date.now().toString(36);
       SEQ.pwr=SEQ.pwr||{};SEQ.pwr[id]={name:n,a:+document.getElementById('lpA').value,v:+document.getElementById('lpV').value||120,kind:document.getElementById('lpK').value,loc:document.getElementById('lpL').value,set:''};closeModal();if(L&&i!=null)SEQ.key[L].rows[i].pwr=id;render()},
@@ -252,7 +252,7 @@
   window.gneDel=(id,j)=>{SEQ.shots[id].gne.splice(j,1);render()};
   // ---- Columns menu on the Shot List (sl) and Day Shooting Order (so); hidden columns kept in SEQ.lay[t]
   const COLS={sl:[['bd','Boards'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['gne','G&amp;E'],['cast','Cast'],['dp','Day Players &amp; BG'],['sched','Day'],['blk','Blocking'],['reh','Rehearsal'],['tk','Takes'],['reset','Reset'],['pk','Pickup-Safe']],
-    so:[['sc','Sc.'],['slug','Slugline'],['dn','D/N'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['gne','G&amp;E'],['act','Action on screen'],['cast','Cast'],['dp','Day Players &amp; BG'],['start','Est. start'],['tb','Blocking'],['tl','Lighting'],['tr','Rig chg.'],['th','Rehearsal'],['tk','Takes']]};
+    so:[['sc','Sc.'],['slug','Slugline'],['dn','D/N'],['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['gne','G&amp;E'],['act','Action On Screen'],['cast','Cast'],['dp','Day Players &amp; BG'],['start','Est. Start'],['tb','Blocking'],['tl','Lighting'],['tr','Rig Change'],['th','Rehearsal'],['tk','Take Time']]};
   const lay=()=>{let L=SEQ.lay;if(!L||Array.isArray(L)||typeof L!=='object')L={};if(L.gne===false){L={sl:['gne'],so:['gne']}}if(!Array.isArray(L.sl))L.sl=[];if(!Array.isArray(L.so))L.so=[];delete L.gne;SEQ.lay=L;return L};
   let colOpen=null;
   window.colOn=(t,k)=>!lay()[t].includes(k);

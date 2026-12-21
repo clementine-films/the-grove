@@ -103,6 +103,6 @@
 
   // hook the day panel: the Cover set line sits after "This day"
   {const _dp=dayPanel;dayPanel=function(E,d){let h=_dp(E,d);if(pickFor!=null&&pickFor!==d)pickFor=null;const s=section(d);if(!s)return h;
-    const at=h.indexOf('<div class="sec"><h3>Issues on this day</h3>');return at>=0?h.slice(0,at)+s+h.slice(at):h+s}}
+    const at=h.indexOf('<div class="sec"><h3>Issues On This Day</h3>');return at>=0?h.slice(0,at)+s+h.slice(at):h+s}}
   window.GroveCover={coverOf,cands};
 })();

@@ -36,7 +36,7 @@
   // every version of a day, in order, each with its color and what it is compared against
   function versions(d){const r=R(d);const L=[{id:'master',name:'Shot List',c:col(0),kind:'master'}];
     for(const v of (r&&r.v)||[])L.push({id:v.id,name:col(v.col)[0]+' Rev.',c:col(v.col),kind:'pre',v,cur:r.cur===v.id});
-    const A=asShot(d);if(A){const n=Math.max(0,...((r&&r.v)||[]).map(v=>v.col))+1;L.push({id:'as',name:'As shot',c:col(n),kind:'as',rows:A})}
+    const A=asShot(d);if(A){const n=Math.max(0,...((r&&r.v)||[]).map(v=>v.col))+1;L.push({id:'as',name:'As Shot',c:col(n),kind:'as',rows:A})}
     return L}
 
   // ---------- seqCalc with a revision laid over the day's shots (the revision current for the day, or one being viewed)
@@ -145,10 +145,10 @@
       for(const x of by[sc]){const mk=!!D[x.k];h+=`<tr class="${x.add?'added':''} ${x.ns||x.cut?'gone':''}">${C.map(c=>cell(x,c)).join('')}<td class="ast">${edit?`<button class="rv-x" title="${x.add?'Remove':x.cut?'Put back':'Omit'}" aria-label="${x.add?'Remove':x.cut?'Put back':'Omit'} ${e(x.name)}" onclick="GroveRev.cut(${d},${a(pre.id)},${a(x.k)})">${x.cut?'↺':'×'}</button>`:''}${mk?'*':''}</td></tr>`}}
     const gone=Object.keys(D).filter(k=>D[k].gone);for(const k of gone){const b=B[k];if(!b)continue;h+=`<tr class="gone"><td class="nm"><b>${e(b.name)}</b></td><td colspan="${C.length-1}"><span class="rv-tag om">Not in this version</span></td><td class="ast">*</td></tr>`}
     if(edit){const scs=[...new Set(dayShots(d).map(id=>String(SEQ.shots[id].sc)).concat(rows.map(x=>String(x.sc))))].sort(scCmp_);
-      h+=`<tr><td colspan="${C.length+1}"><div class="rv-add"><select id="rvAddSc" aria-label="Scene for the new shot">${scs.map(s=>`<option>${e(s)}</option>`).join('')}</select><button class="btn" onclick="GroveRev.add(${d},${a(pre.id)},document.getElementById('rvAddSc').value)">+ Shot in this revision</button></div></td></tr>`}
+      h+=`<tr><td colspan="${C.length+1}"><div class="rv-add"><select id="rvAddSc" aria-label="Scene for the new shot">${scs.map(s=>`<option>${e(s)}</option>`).join('')}</select><button class="btn" onclick="GroveRev.add(${d},${a(pre.id)},document.getElementById('rvAddSc').value)">+ Shot In This Revision</button></div></td></tr>`}
     return h+`</tbody></table>`}
   function headHTML(d,ver){const ed=can();const v=ver.v;const who=v?[md(v.at),v.by].filter(Boolean).join(' · '):ver.kind==='as'?md((DAYS[d]||{}).iso):'';
-    const menu=ver.kind==='pre'&&ed?`<button class="btn" aria-haspopup="true" aria-label="More" onclick="GroveRev.menu(event)">⋯</button>${menuOpen?`<div class="rv-menu">${ver.cur?`<button onclick="GroveRev.cur(${d},null)">Stop using it for Day ${dayN(d)}</button>`:''}<button class="bad" onclick="GroveRev.del(${d},${a(v.id)})">Delete this revision</button></div>`:''}`:'';
+    const menu=ver.kind==='pre'&&ed?`<button class="btn" aria-haspopup="true" aria-label="More" onclick="GroveRev.menu(event)">⋯</button>${menuOpen?`<div class="rv-menu">${ver.cur?`<button onclick="GroveRev.cur(${d},null)">Stop using it for Day ${dayN(d)}</button>`:''}<button class="bad" onclick="GroveRev.del(${d},${a(v.id)})">Delete This Revision</button></div>`:''}`:'';
     return `<div class="rv-band" style="background:${ver.c[1]}"></div><div class="rv-head"><h2>Day ${dayN(d)} · ${e(ver.name)}</h2>${ver.cur?`<span class="rv-tag cur" style="margin:0">Current for Day ${dayN(d)}</span>`:''}${ver.kind==='as'?'<span class="rv-tag as" style="margin:0">As shot</span>':''}<span class="m">${e(who)}</span>
       <span class="sp">${ver.kind==='pre'&&ed&&!ver.cur?`<button class="btn" style="background:#111;color:#fff;border-color:#111" onclick="GroveRev.cur(${d},${a(v.id)})">Make current for Day ${dayN(d)}</button>`:''}<button class="btn" onclick="GroveRev.compare(${d},${a(ver.id)})">Compare</button><button class="btn" onclick="GroveRev.print(${d},${a(ver.id)})">Print</button>${menu}</span></div>`}
   function cmpHTML(d,L){const A=L.find(v=>v.id===cmp.a)||L[0],B=L.find(v=>v.id===cmp.b)||L[L.length-1];

@@ -61,7 +61,7 @@
   // ---------- the day panel: Load + Safety officer (after "This day", before the Cover set and Issues)
   function daySection(E,d){if(!DAYS[d])return '';ensure();const L=load(E,d);const o=officer(d);const C=crew();const D=DAYS[d];
     let h=`<div class="sec" id="sfDay">`;
-    if(L)h+=`<div class="sf-ln"><span class="lb">Load</span><span class="sf-ld ${L.lab==='Heavy'?'hv':L.lab==='Light'?'lt':''}">${L.lab}</span><span class="sf-n">${hm(L.mine)} est. shooting vs ${hm(L.avg)} average day</span></div>`;
+    if(L)h+=`<div class="sf-ln"><span class="lb">Load</span><span class="sf-ld ${L.lab==='Heavy'?'hv':L.lab==='Light'?'lt':''}">${L.lab}</span><span class="sf-n">${GroveTime.dur(L.mine)} est. shooting vs ${GroveTime.dur(L.avg)} average day</span></div>`;
     h+=`<div class="sf-ln"><span class="lb">Safety officer</span><select aria-label="Safety officer, Day ${d}" onchange="safOff(${d},this.value)">${C.length?(o?'':'<option value="" selected>Pick one</option>'):'<option value="">No crew in People yet</option>'}${C.map(p=>`<option value="${esc(p.id)}" ${o&&o.id===p.id?'selected':''}>${esc(p.name)}${p.titles.length?' · '+esc(p.titles.join(' / ')):''}</option>`).join('')}</select></div>`;
     const sp=specs(d);if(sp.length)h+=`<div class="sf-ln"><span class="lb">Specialists</span><span class="sf-n">${sp.map(x=>`${esc(x.title)}${x.name?': '+esc(x.name):''}`).join(' · ')}</span></div>`;
     return h+'</div>'}

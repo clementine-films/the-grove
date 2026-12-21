@@ -41,7 +41,7 @@
   const rowId=tr=>tr.dataset.shot||'new:'+tr.dataset.new;
   function wake(tr){if(!tr||tr.__w||!tr.classList.contains('slr'))return tr;tr.__w=1;tr.classList.add('aw');const row=rowId(tr),x=SEQ.shots[row],ed=can();if(io)io.unobserve(tr);
     for(const g of tr.querySelectorAll('.slg')){const c=g.dataset.c,i=document.createElement('textarea'),set=(k,v)=>i.setAttribute(k,v);i.rows=1;i.className='slf';i.id=fid(row,c);i.dataset.row=row;i.dataset.c=c;
-      set('aria-label',x?`Shot ${text(x,'sh')} ${NAME[c]}`:`New shot, scene ${tr.dataset.new}, ${NAME[c]}`);if(LIST.includes(c)){set('role','combobox');set('aria-autocomplete','list');set('aria-expanded','false')}if(NUM.includes(c))set('inputmode','numeric');
+      set('aria-label',x?`Shot ${text(x,'sh')} ${NAME[c]}`:`New Shot, scene ${tr.dataset.new}, ${NAME[c]}`);if(LIST.includes(c)){set('role','combobox');set('aria-autocomplete','list');set('aria-expanded','false')}if(NUM.includes(c))set('inputmode','numeric');
       if(!x&&c==='sh')i.placeholder=tr.dataset.new+seqNextShot(tr.dataset.new);if(!ed){i.readOnly=true;i.tabIndex=-1}set('autocomplete','off');set('autocapitalize',c==='act'?'sentences':'words');i.spellcheck=c==='act';set('data-1p-ignore','');set('data-lpignore','true');
       i.defaultValue=x?text(x,c):'';g.appendChild(i);g.classList.add('on')}return tr}
   let io=null;
@@ -50,7 +50,7 @@
   document.addEventListener('pointerover',ev=>{const tr=ev.target.closest&&ev.target.closest('.slr');if(tr)wake(tr)},true);
   const CLICK={bd:x=>window.GroveSB?GroveSB.cell(x):'',pk:x=>pkCell(x)};
   function cols(){const C=[['sh','Shot',50],['bd','Boards',62],['type','Type',76],['lens','Lens',56],['rig','Rig',64],['mv','Movement',72],['gne','G&amp;E',92],['act','Action On Screen',0],['cast','Cast',44],['dp','Day Players &amp; BG',84],
-      ['sched','Day',36],['blk','Blocking<div class="u">(min)</div>',52],['reh','Rehearsal<div class="u">(min)</div>',58],['tk','Takes',42],['reset','Reset',56],['pk','Pickup-Safe',92]];
+      ['sched','Day',36],['blk','Blocking<div class="u">(min)</div>',52],['reh','Rehearsal<div class="u">(min)</div>',58],['tk','Takes<div class="u">(no.)</div>',42],['reset','Reset',56],['pk','Pickup-Safe',92]];
     const b=sbOn(),d=dpCol();return C.filter(c=>c[0]==='sh'||c[0]==='act'||(colOn('sl',c[0])&&(c[0]!=='bd'||b)&&(c[0]!=='dp'||d)))}
   const dragOn=()=>!!(window.GroveSplit&&GroveSplit.active()&&innerWidth>700&&can()&&[GroveSplit.state().a,GroveSplit.state().b].some(p=>p==='Day Shooting Order'||p==='Lighting Plan'));
   const HT=new Map();const click=(x,c)=>{const h=CLICK[c](x);HT.set(x.id+'|'+c,h);return h};

@@ -95,7 +95,7 @@ for(const p of ['I','E']){await click(`${rowSel(t1)} .lv-pc`,500);await click(`.
 // add a shot after (twice); placed where added, next letter
 const sc=t1.match(/^\d+/)[0];
 for(let i=0;i<2;i++){await click(`${rowSel(t1)} .lv-more`,500);await click('.lv-menu div:has-text("Add a shot after")',600);const h3=await txt('.lv-dlg h3');await page.fill('#lvAct','Added test '+i);await click('.lv-dlg button.or',800);
-  const nm=h3.replace('New shot · ','');const mm=await M();const ix=mm.rows.findIndex(r=>r.name===t1);ok(mm.rows[ix+1+0]&&mm.rows.slice(ix+1).some(r=>r.name===nm),'added after '+t1+' '+i,nm);ok(await has(`${rowSel(nm)} .lv-tag:has-text("Added")`),'Added tag '+i);ok(mm.rows.find(r=>r.name===nm).pri==='W','added = Wanted '+i)}
+  const nm=h3.replace(/New [Ss]hot · /,'');const mm=await M();const ix=mm.rows.findIndex(r=>r.name===t1);ok(mm.rows[ix+1+0]&&mm.rows.slice(ix+1).some(r=>r.name===nm),'added after '+t1+' '+i,nm);ok(await has(`${rowSel(nm)} .lv-tag:has-text("Added")`),'Added tag '+i);ok(mm.rows.find(r=>r.name===nm).pri==='W','added = Wanted '+i)}
 L=await later();const added=L.filter(r=>/^Added|$/.test(r.name)&&r.k[0]==='L');
 // Not shot: Still needed, bring back, Cut from the film
 for(let i=0;i<2;i++){const nm=added[0].name;await click(`${rowSel(nm)} .lv-more`,500);await click('.lv-menu div:has-text("Not shot")',600);ok(await has('.lv-opt.on:has-text("Still needed")'),'Wanted defaults to Still needed '+i);

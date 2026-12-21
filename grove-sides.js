@@ -48,7 +48,7 @@ function dayLinedShots(d){const sc=dayScenes(d);let L=[];try{if(SEQ.days&&SEQ.da
   const P=L.filter(x=>x&&x.ln&&x.ln.length&&sc.includes(String(x.sc)));
   if(P.length)return P;try{return seqShots().filter(x=>x.ln&&x.ln.length&&sc.includes(String(x.sc)))}catch(x){return []}}
 function allLinedShots(){try{return seqShots().filter(x=>x.ln&&x.ln.length&&S[x.sc]&&!S[x.sc].cut)}catch(x){return []}}
-function sets(d){const sc=dayScenes(d);const out=[{id:'all',name:'Full set',sub:'',scenes:sc}];const ks=[];
+function sets(d){const sc=dayScenes(d);const out=[{id:'all',name:'Full Set',sub:'',scenes:sc}];const ks=[];
   for(const s of sc)for(const k of (S[s].cast||[]))if(CAST[k]&&!ks.includes(+k))ks.push(+k);
   ks.sort((x,y)=>x-y).forEach(k=>out.push({id:'c'+k,name:CAST[k].ch,sub:(typeof actorOf==='function'?actorOf(k):CAST[k].actor)||'',scenes:sc.filter(s=>(S[s].cast||[]).map(Number).includes(k))}));
   return out}
@@ -124,7 +124,7 @@ function scriptPage(pg,list,o){const {els,lh}=layout(list);const Y=r=>72+r*lh;co
       <div class="snt" style="left:482pt;top:56pt">Notes</div><div class="sgrp">${body}</div></div>`}
   return `<div class="spg">${band}<div class="sh" style="left:108pt;top:31pt">${e(o.label)}</div><div class="sh" style="right:${612-540}pt;top:31pt">${pgT}</div>${body}</div>`}
 
-// the cover: title, "Sides · Day N" / "Lined script · Day N", scenes · pages · script pages, then the scene table
+// the cover: title, "Sides · Day N" / "Lined Script · Day N", scenes · pages · script pages, then the scene table
 function coverPage(kind,d,scs,pages,o){const shots=o.shots;const e8=scs.reduce((t,s)=>t+((S[s]||{}).e8||0),0);
   const slugOf=sc=>{const L=GroveLined.lines(sc);if(L[0]&&L[0].k==='slug')return L[0].t;const s=S[sc]||{};return [s.ie?s.ie+'.':'',s.set||'',s.dn?'- '+s.dn:''].filter(Boolean).join(' ')};
   const rows=scs.map(sc=>{const s=S[sc]||{};const cast=(s.cast||[]).map(k=>CAST[k]&&CAST[k].ch).filter(Boolean).join(', ')||'-';
@@ -158,8 +158,8 @@ const missingTxt=d=>dayScenes(d).filter(sc=>!chunks(sc).length);
 function linedDay(d,o){o=o||{};const sc=dayScenes(d);if(!sc.length)return '';const M=pageMap();const shots=dayLinedShots(d);
   const label=`${title()}${draft()?' · '+draft():''} · Day ${d}`;const P=[],pgs=[];
   for(const [pg,list] of M)if(list.some(c=>sc.includes(c.sc))){pgs.push(pg);P.push(scriptPage(pg,list,{inSet:s=>sc.includes(s),shots,label,rev:rev(),notes:true,lined:true}))}
-  if(!P.length)return '';if(o.cover!==false)P.unshift(coverPage('Lined script',d,sc,pgs,{shots}));
-  return `<section class="prpage portrait" data-grp="ln${d}" data-foot="Lined script · Day ${d}">${css}${sheets(P,false)}</section>`}
+  if(!P.length)return '';if(o.cover!==false)P.unshift(coverPage('Lined Script',d,sc,pgs,{shots}));
+  return `<section class="prpage portrait" data-grp="ln${d}" data-foot="Lined Script · Day ${d}">${css}${sheets(P,false)}</section>`}
 function linedAll(){const M=pageMap();const shots=allLinedShots();const label=`${title()}${draft()?' · '+draft():''}`;const P=[];
   for(const [pg,list] of M)P.push(scriptPage(pg,list,{inSet:()=>true,shots,label,lined:true}));
   return P.length?css+sheets(P,false):''}
@@ -167,7 +167,7 @@ function linedAll(){const M=pageMap();const shots=allLinedShots();const label=`$
 // ---- the page in On-Set Paperwork
 let pv=0,pick='all';
 function page(){const k=K();const d=k.day();const o=opts();const sc=dayScenes(d);const ed=k.canEdit();const dis=ed?'':'disabled';
-  const T=k.top('Sides','',`<button class="os-b" ${sc.length?'':'disabled'} onclick="GroveLinedPrint.print()">Lined script</button><button class="os-b o" ${sc.length?'':'disabled'} onclick="GroveSides.print()">Print sides</button>`);
+  const T=k.top('Sides','',`<button class="os-b" ${sc.length?'':'disabled'} onclick="GroveLinedPrint.print()">Lined Script</button><button class="os-b o" ${sc.length?'':'disabled'} onclick="GroveSides.print()">Print sides</button>`);
   if(!sc.length)return T+k.empty('No scenes on this day yet.');
   const miss=missingTxt(d);const all=sets(d);const sdN=sdRev();
   const seg=(v,l)=>`<button class="${o.fmt===v?'on':''}" ${dis} onclick="GroveSides.set('fmt','${v}')">${l}</button>`;
@@ -181,7 +181,7 @@ function page(){const k=K();const d=k.day();const o=opts();const sc=dayScenes(d)
       <label class="sd-ck"><input type="checkbox" ${dis} ${o.cover?'checked':''} onchange="GroveSides.set('cover',this.checked)"> Cover</label>
       <label class="sd-rv">Revision color<select ${dis} onchange="GroveSides.set('rev',this.value)"><option value="">${sdN?`Script Desk · ${e(sdN)}`:'None'}</option>${REVS.map(([n])=>`<option value="${n}" ${o.rev===n?'selected':''}>${n}</option>`).join('')}</select></label>
       ${miss.length?`<div class="sd-miss">No script text for Sc ${miss.map(e).join(', ')}.</div>`:''}</div>
-    <div class="sd-pv"><div class="sd-pvh"><b id="sdCount"></b><select id="sdPick" onchange="GroveSides.fill()" aria-label="Preview">${all.filter(s=>s.scenes.length).map(s=>`<option value="${e(s.id)}" ${pick===s.id?'selected':''}>Sides · ${e(s.name)}</option>`).join('')}<option value="lined" ${pick==='lined'?'selected':''}>Lined script</option></select></div><div class="prpages" id="sdPrev" style="--z:.7"></div></div></div>`}
+    <div class="sd-pv"><div class="sd-pvh"><b id="sdCount"></b><select id="sdPick" onchange="GroveSides.fill()" aria-label="Preview">${all.filter(s=>s.scenes.length).map(s=>`<option value="${e(s.id)}" ${pick===s.id?'selected':''}>Sides · ${e(s.name)}</option>`).join('')}<option value="lined" ${pick==='lined'?'selected':''}>Lined Script</option></select></div><div class="prpages" id="sdPrev" style="--z:.7"></div></div></div>`}
 async function fill(){const el=document.getElementById('sdPrev');if(!el)return;const my=++pv;const s=document.getElementById('sdPick');if(s&&s.value)pick=s.value;
   const d=K().day();const h=pick==='lined'?linedDay(d):build(d,pick);if(!h){el.innerHTML='';return}
   const pages=await GrovePrint.build(h,{bw:!!(typeof wmCfgB==='function'&&wmCfgB().bw),prep:''});if(my!==pv||!document.body.contains(el))return;

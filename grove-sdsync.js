@@ -55,7 +55,7 @@
   // Three-way, field by field (Dec 16): sdv = what Script Desk said last time. A field she changed here keeps her value
   // unless Script Desk has changed that field since. Heading fields are one record with Script Desk: the newer edit wins
   // (x.hdEd = Script Desk's last heading edit, s.gEd = the last one made here).
-  const HDF=['ie','dn','set','mods','story'],LBL={ie:'I/E',dn:'Time of day',set:'Set',mods:'Heading tags',story:'Script day',syn:'Synopsis',e8:'Pages',pg:'Script page'};
+  const HDF=['ie','dn','set','mods','story'],LBL={ie:'I/E',dn:'Time of day',set:'Set',mods:'Heading tags',story:'Script day',syn:'Synopsis',e8:'Pages',pg:'Script Page'};
   const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
   function takeF(s,sd,x,n){const was=s.sdv||null;const chg=[];
     for(const f of ['pg','ie','dn','set','syn','e8','mods','story']){const nv=sd[f];

@@ -129,7 +129,7 @@
   // ---------- Union
   // closing paperwork per agreement: only what a primary source says (handoff, Dec 8). Anything else she adds herself.
   function packet(){const ag=agreement(),nyu=settings().school==='NYU';
-    if(ag==='MICRO')return [['ack','Every performer’s signed acknowledgment','sag'],['cast','Cast list','pcast'],['keep','Paperwork kept on file','']];
+    if(ag==='MICRO')return [['ack','Every performer’s signed acknowledgment','sag'],['cast','Cast List','pcast'],['keep','Paperwork kept on file','']];
     if(ag==='STUDENT'&&nyu)return [['exg','Exhibit G · production time reports','ptime'],['con','Performer contracts','sag'],['rec','Receipt of contracts','sag'],['fcl','Final cast list','pcast'],['bud','Final budget','budget']];
     if(ag==='SPA')return [['con','Performer contracts and background paperwork, with deal memos and side letters','sag'],['exg','Exhibit G · production time reports','ptime'],['fcl','Final Cast List Information Sheet','pcast']];
     return []}

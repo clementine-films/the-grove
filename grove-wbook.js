@@ -19,7 +19,7 @@
   const D0=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
   const md=s=>{const d=D0(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
   const dt=at=>at?new Date(at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'';
-  const dLong=at=>new Date(at||Date.now()).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const dLong=at=>new Date(at||Date.now()).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
   const money=n=>(+n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
   const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
   const uid=()=>{const u=window.CFAccount&&CFAccount.user();return u?u.uid:null};
@@ -80,7 +80,7 @@
   const ON=['cont','cam','snd','eq','loc','inc'];
   const SEC=[
     {k:'close',g:'front',n:'Close-Out',src:'Wrap',tool:'wrap',has:()=>'What was still open',fp:()=>recJ('wrap'),pages:()=>fromSrc(GroveWrap._src('close'))},
-    {k:'lined',g:'script',n:'Lined script',src:'Shot List Sequencer',tool:'seq',has:()=>typeof SCRIPTS!=='undefined'&&Object.keys(SCRIPTS).length?'Whole script, lined':'',fp:()=>recJ('script','shot','seq'),pages:()=>fromSrc(GroveSeqPrint.srcFor({sel:['lined']}))},
+    {k:'lined',g:'script',n:'Lined Script',src:'Shot List Sequencer',tool:'seq',has:()=>typeof SCRIPTS!=='undefined'&&Object.keys(SCRIPTS).length?'Whole script, lined':'',fp:()=>recJ('script','shot','seq'),pages:()=>fromSrc(GroveSeqPrint.srcFor({sel:['lined']}))},
     {k:'strip',g:'days',n:'Final stripboard',src:'Schedule',tool:'sched',has:()=>days().length?plural(days().length,'day'):'',fp:()=>recJ('day','board','scene','sched'),pages:()=>{applyCal();const E=evaluate(BOARD);return build(`<section class="prpage landscape">${prReport('strip',E)}</section>`)}},
     {k:'call',g:'days',n:'Master call sheets',src:'Call Sheets',tool:'call',has:()=>{const D=days();return D.length>1?`Days ${D[0]}–${D.at(-1)}`:D.length?`Day ${D[0]}`:''},fp:()=>recJ('cs','cslay','day','board'),pages:()=>daysPages(d=>GroveSheets.pagesFor(d,['_master']),days())},
     {k:'dpr',g:'days',n:'DPRs',src:'DPRs',tool:'dpr',has:()=>{const D=dprDays();return D.length?plural(D.length,'day'):''},fp:()=>recJ('dpr','dprcfg'),pages:()=>daysPages(d=>GroveDPR.build(d),dprDays())},
@@ -101,7 +101,7 @@
     {k:'chain',g:'paper',n:'Chain of title binder',src:'Rights & Chain of Title · index and every linked paper',tool:'rights',has:()=>window.GroveRights?safe(()=>GroveRights.cleared().line,''):'',fp:()=>recJ('rts','rtx','clx','clm','clr','clc'),pages:()=>build(GroveRights.summaryHTML()+GroveRights.indexHTML()),zip:'Chain of title',binder:true},
     {k:'deliv',g:'paper',n:'Delivery paper',src:'Delivery Checklist · each delivery’s checklist and papers',tool:'deliv',has:()=>window.GroveDeliv&&GroveDeliv.has()?safe(()=>GroveDeliv.sub(H()),''):'',fp:()=>recJ('dlv','dlx','rts','rtx','clx','crd'),pages:()=>build(GroveDeliv.wbHTML()),zip:'Delivery paper',binder:true,bfn:'GroveDeliv'},
     {k:'clog',g:'paper',n:'Clearances log',src:'Clearances & Releases',tool:'clear',has:()=>{const n=H().all('clc').length;return n?plural(n,'item'):''},fp:()=>recJ('clc'),pages:()=>fromSrc(GroveClear.logSrc())},
-    {k:'ucast',g:'union',n:'Cast list',src:'Wrap · Union',tool:'wrap',union:1,has:()=>'Name, role, days worked',fp:()=>recJ('dpr','pp','cast'),pages:()=>fromSrc(GroveWrap._src('cast'))},
+    {k:'ucast',g:'union',n:'Cast List',src:'Wrap · Union',tool:'wrap',union:1,has:()=>'Name, role, days worked',fp:()=>recJ('dpr','pp','cast'),pages:()=>fromSrc(GroveWrap._src('cast'))},
     {k:'utime',g:'union',n:'Time record',src:'Wrap · Union · from the DPRs',tool:'wrap',union:1,has:()=>dprDays().length?plural(dprDays().length,'day'):'',fp:()=>recJ('dpr'),pages:()=>fromSrc(GroveWrap._src('time'))},
     {k:'sag',g:'union',n:'SAG-AFTRA forms',src:'Clearances & Releases · uploaded copies',tool:'clear',union:1,sign:1,has:()=>{const n=files('sag').length;return n?plural(n,'signed copy','signed copies'):''},fp:()=>recJ('cls','clx'),pages:()=>filesPages(files('sag'),'SAG-AFTRA form'),zip:'SAG-AFTRA forms',files:()=>files('sag')},
     {k:'ret',g:'things',n:'Returns',src:'Production & Set Needs',tool:'needs',has:()=>{const n=safe(()=>GroveNeeds.returnsLog().length,0);return n?plural(n,'item'):''},fp:()=>recJ('nd','needs'),pages:()=>build(retHTML())},

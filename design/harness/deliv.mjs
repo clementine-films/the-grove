@@ -23,7 +23,7 @@ export default async (page,ok,shot,errs)=>{
   let r=await R();const m=r.as.find(x=>x.n==='Final master');ok('facts saved',m.fmt==='ProRes 422 HQ'&&m.rt===768&&m.link.includes('drive'));
   await page.locator('.dv-p button:has-text("Mark checked")').click();await w(400);ok('checked stamp',!!(await R()).as.find(x=>x.n==='Final master').chk);
   for(let k=0;k<2;k++){await page.locator('.dv-p .dv-clr input').first().click();await w(300)}ok('check ticks twice',(await R()).as.find(x=>x.n==='Final master').ck[0].on===false);
-  await page.locator('.dv-p input[aria-label="Add a check"]').fill('Leader and countdown removed');await page.locator('.dv-p input[aria-label="Add a check"]').press('Enter');await w(400);
+  await page.locator('.dv-p input[aria-label="Add A Check"]').fill('Leader and countdown removed');await page.locator('.dv-p input[aria-label="Add A Check"]').press('Enter');await w(400);
   ok('own check added',(await R()).as.find(x=>x.n==='Final master').ck.length===10);
   // captions with a different frame rate
   await page.locator('.dv-as tr.dv-r >> text="Captions"').click();await w(400);await f('Frame rate','24');
@@ -110,7 +110,7 @@ export default async (page,ok,shot,errs)=>{
   await page.locator('input[aria-label="Add a file"]').fill('Still 01');await page.locator('input[aria-label="Add a file"]').press('Enter');await w(400);
   await seg('Facts');
   await page.locator('details:has(>summary b:text-is("Technical sheet"))').evaluate(d=>d.open=true);await w(200);
-  ok('runtime filled from the site or blank',await page.locator('input[aria-label="Runtime"]').count()===1);
+  ok('runtime filled from the site or blank',await page.locator('input[aria-label^="Runtime"]').count()===1);
   await shot('d7-presskit');
   const dx=page.waitForEvent('download');await page.locator('.dv-top button:text-is("Word")').click();const d1=await dx;ok('Word downloads',(await d1.suggestedFilename()).endsWith('.docx'));
   // archive

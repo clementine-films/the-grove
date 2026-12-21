@@ -14,7 +14,7 @@
   const H=()=>window.GroveBoard&&GroveBoard.handle();
   const GC=()=>window.GroveCall,GO=()=>window.GroveOnset,GP=()=>window.GrovePeople,GS=()=>window.GroveSign;
   const uid=()=>{const u=window.CFAccount&&CFAccount.user();return u?u.uid:null};
-  const sigDate=at=>at?new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+  const sigDate=at=>at?new Date(at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
   const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const a=v=>e(JSON.stringify(v));
   const clone=o=>JSON.parse(JSON.stringify(o));
@@ -222,7 +222,7 @@
       const mv=(k,lab,sug)=>inp(ed,'ml:'+k,ml[k]!=null?ml[k]:(sug||''),`GroveDPR.meal('${k}',this.value)`,{w:ml[k]==null&&!!sug,label:lab});const rng=(x,y,k)=>{if(x.v==null)return '—';const t=e(clk(x.v))+' – '+e(clk(y.v));return ed&&window.GroveGo?GroveGo.fact(t,{t:'dpr',p:'Daily Reports',f:`input[data-k="t:${k}"]`,o:{run:['GroveDPR.side','front']},title:'Recorded Times'}):t};
       S_('meals','Meals / Catering',kv(2,[['First meal',rng(T.m1i,T.m1o,'m1i')],['Meals ordered',mv('ord','Meals ordered',crewN||'')],['Second meal / break',rng(T.m2i,T.m2o,'m2i')],['Plate count',mv('plates','Plate count')],['Substantials',mv('subs','Substantials')],['Caterer',mv('cat','Caterer',cat)]]))}
     if(on('final'))S_('final','Final Comments',area(ed,'final',o.final,"GroveDPR.set('final',this.value)",{label:'Final comments'}));
-    if(on('appr')){const ad=o.appr?new Date(o.appr).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+    if(on('appr')){const ad=o.appr?new Date(o.appr).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
       // signed by hand: blank signature and date lines, never names filled in. A saved signature is placed only by a
       // "Sign" click in your own box (Producer, Director; or the Director's, held by an owner), which stamps the date.
       const SG=o.sig||{},G=GS(),me=uid(),may=ed&&canEdit();
@@ -286,7 +286,7 @@
   function landHTML(Y){const d=Y.d;const R=landRows(d,answers(d,Y.o));const LD=Y.o.ld||{};const dt=DAYS[d]||{};
     const body=R.map(x=>`<tr class="dw-sc"><td colspan="2"><b>Sc ${e(x.sc)}</b> ${e(x.slug)}</td></tr>`+x.Q.map(q=>{const v=(LD[q.k]||{}).v||'';return `<tr class="dw-ld"><td><span class="dw-lw">${e(q.w)}</span> “${e(q.t)}”</td><td><div class="dp-seg" role="group" aria-label="Did this land: ${e(q.t)}">${[['y','Landed'],['p','Partly'],['n','Didn’t land']].map(([k,n])=>`<button class="${v===k?'on':''}" aria-pressed="${v===k}" onclick="GroveDPR.land(${a(q.k)},'${v===k?'':k}')">${n}</button>`).join('')}</div></td></tr>`}).join('')).join('')||`<tr><td colspan="2" class="dp-none">No scene shot today has a must-land line.</td></tr>`;
     return `<div class="dp-top"><div><h1>Day ${d} · Did This Land?</h1><div class="dp-sub">${e(dt.date||'')}</div></div><div class="dp-sp"><button class="dp-b o" data-k="landdone" onclick="GroveDPR.landClose()">Done</button></div></div>
-      <table class="dp-t dw-t"><thead><tr><th>Scene / line</th><th style="width:340px">Did it land?</th></tr></thead><tbody>${body}</tbody></table>`}
+      <table class="dp-t dw-t"><thead><tr><th>Scene / Line</th><th style="width:340px">Did It Land?</th></tr></thead><tbody>${body}</tbody></table>`}
 
   // ---------- the page
   let zoom=1;
@@ -321,7 +321,7 @@
     const n=k=>all.filter(sc=>fin(sc)===k).length;
     return `<div class="dp-top"><div><h1>Script Progress</h1></div></div>
       <div class="dp-sum">${['Shot','Part','Not shot yet','Omitted','Unscheduled'].map(k=>`<div><span>${k}</span><b>${n(k)}</b></div>`).join('')}</div>
-      <table class="dp-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:80px">Pages</th><th style="width:130px">Status</th><th>By day</th></tr></thead><tbody>${all.map(sc=>{const s=S[sc]||{};return `<tr><td><b>${e(sc)}</b></td><td>${e([s.ie,s.set].filter(Boolean).join(' '))}</td><td>${pages(s.e8||0)}</td><td><b>${e(fin(sc))}</b></td><td>${(st[sc]||[]).map(x=>x.log&&window.GroveGo?`<span class="dp-dl ${x.typed?'':'w'}">${GroveGo.fact(`Day ${x.d}: ${e(x.st)}`,logDest(x.d,sc))}</span>`:`<a class="dp-dl ${x.typed?'':'w'}" onclick="GroveDPR.open(${x.d})">Day ${x.d}: ${e(x.st)}</a>`).join(' ')}</td></tr>`}).join('')}</tbody></table>`}
+      <table class="dp-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:80px">Pages</th><th style="width:130px">Status</th><th>By Day</th></tr></thead><tbody>${all.map(sc=>{const s=S[sc]||{};return `<tr><td><b>${e(sc)}</b></td><td>${e([s.ie,s.set].filter(Boolean).join(' '))}</td><td>${pages(s.e8||0)}</td><td><b>${e(fin(sc))}</b></td><td>${(st[sc]||[]).map(x=>x.log&&window.GroveGo?`<span class="dp-dl ${x.typed?'':'w'}">${GroveGo.fact(`Day ${x.d}: ${e(x.st)}`,logDest(x.d,sc))}</span>`:`<a class="dp-dl ${x.typed?'':'w'}" onclick="GroveDPR.open(${x.d})">Day ${x.d}: ${e(x.st)}</a>`).join(' ')}</td></tr>`}).join('')}</tbody></table>`}
 
   // ---------- print: the same sheet, front and back, one page each
   function printHTML(d){const Y=X(d);const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${d} of ${ks.length}`);

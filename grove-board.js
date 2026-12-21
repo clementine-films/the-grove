@@ -54,7 +54,7 @@
     for(const k in st.CAST||{})add('cast~'+enc(k),'cast','base',['sched','seq','people'],{k,s:st.CAST[k]});
     for(const k in st.LOCS||{})add('loc~'+enc(k),'loc','base',['sched','loc'],{k,s:st.LOCS[k]});
     for(const k in st.EL||{})add('el~'+enc(k),'el','base',['sched','needs'],{k,s:st.EL[k]});
-    add('board','board','base',B,{BOARD:st.BOARD||{},BONE:st.BONE||[]});
+    add('board','board','base',B,Object.assign({BOARD:st.BOARD||{},BONE:st.BONE||[]},Object.keys(BMV).length?{MV:BMV}:{}));
     add('sched','sched','sched',['sched'],{P:keepShared(st.P,VIEWP,recSched&&recSched.d&&recSched.d.P),RULES:st.RULES||[],SC:st.SC,ECATS:st.ECATS});
     const SQ=keepShared(st.SEQ||{},VIEWQ,recSeq&&recSeq.d);const shots=SQ.shots||{};delete SQ.shots;const gear=SQ.gear||{items:{}};delete SQ.gear;
     add('gear','gear','seq',['seq','needs'],gear);
@@ -71,7 +71,7 @@
       case 'day':if(!days){st.DAYS={};days=true}st.DAYS[d.k]=d.s;break;
       case 'cast':st.CAST[d.k]=d.s;break;case 'loc':st.LOCS[d.k]=d.s;break;case 'el':st.EL[d.k]=d.s;break;
       case 'shot':shots[d.k]=d.s;break;case 'ver':vers.push(d);break;default:one[r.t]=d}}
-    if(one.board){st.BOARD=one.board.BOARD||{};st.BONE=one.board.BONE||[]}
+    if(one.board){st.BOARD=one.board.BOARD||{};st.BONE=one.board.BONE||[];BMV=Object.assign({},one.board.MV||{})}else BMV={};
     if(days)for(const k in st.DAYS)if(!st.BOARD[k])st.BOARD[k]=freshDay();
     // a day the Board holds always has its day record (a first day that was never saved on its own comes back as a plain day)
     for(const k in st.BOARD)if(!st.DAYS[k])st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};
@@ -88,8 +88,16 @@
       versions:vers.sort((a,b)=>(b.at||0)-(a.at||0))};
     return {prod,st}}
 
+  // 4.8 (Script 40): who moved each strip and when, kept on the board record (MV) so the Sequencer's change card names the
+  // person who moved it, not whoever saved the Board last. Only a day change made on this page counts as this person's move.
+  let BMV={};
+  function markMoves(){try{const was=last.get('board');if(!was)return;const P0=JSON.parse(was).BOARD||{},P1=(typeof BOARD!=='undefined'?BOARD:{})||{};
+    const at=(B,sc)=>{for(const d in B)if((B[d]||[]).some(r=>r&&r.t==='STRIP'&&String(r.sc)===String(sc)))return d;return 'bone'};
+    const scs=new Set();for(const B of [P0,P1])for(const d in B)for(const r of B[d]||[])if(r&&r.t==='STRIP')scs.add(String(r.sc));
+    const u=window.CFAccount&&CFAccount.user();if(!u)return;for(const sc of scs)if(at(P0,sc)!==at(P1,sc))BMV[sc]={by:u.uid,at:Date.now()}}catch(x){}}
+  window.GroveBoardMV=sc=>BMV[String(sc)]||null;
   // compare with what was last sent; send only the records that changed
-  function push(){if(!H||!PROD)return;saveMine();const R=toRecs(snapState(),PROD);let n=0;
+  function push(){if(!H||!PROD)return;saveMine();markMoves();const R=toRecs(snapState(),PROD);let n=0;
     // a blank production's first day exists only as the starting state; once any day is saved, every day is
     const isDay=id=>id.slice(0,4)==='day~';const daysMoved=[...R].some(([id,o])=>isDay(id)&&last.get(id)!==JSON.stringify(o.d))||[...last.keys()].some(id=>isDay(id)&&!R.has(id));
     for(const [id,o] of R){const j=JSON.stringify(o.d);if(last.get(id)===j&&!(daysMoved&&isDay(id)&&!H.get(id)))continue;// a copy, not the tool's own working object: a second quick edit must reach the records as its own change (and its own Undo step)
@@ -146,12 +154,12 @@
   function sdTakeOn(h){if(H===h&&PROD){if(sdTake()){render();saveNow()}return}
     if(!h.canEdit(['sched','seq']))return;const src=h.get('sdsrc'),lk=h.get('link');
     if(!src||!src.d||!lk||!lk.d||!lk.d.sd||src.d.id!==lk.d.sd.id||src.d.h===lk.d.applied)return;
-    const H0=H,P0=PROD,L0=last,old=snapState(),u0=undoBusy;
+    const H0=H,P0=PROD,L0=last,old=snapState(),u0=undoBusy,M0=BMV;
     try{H=h;const {prod,st}=fromRecs();PROD=prod;undoBusy=true;setData(st);
       last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
       if(sdTake())push()}
     catch(e){console.warn('script desk',e)}
-    finally{H=H0;PROD=P0;last=L0;setData(old);undoBusy=u0}}
+    finally{H=H0;PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0}}
   // link a Script Desk script (the person's own) to a production, then take it in
   async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
     const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;

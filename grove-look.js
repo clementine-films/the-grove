@@ -29,3 +29,16 @@
   function add(){if(document.getElementById('gLook'))return;const s=document.createElement('style');s.id='gLook';s.textContent=css;document.head.appendChild(s)}
   if(document.head)add();else document.addEventListener('DOMContentLoaded',add);
 })();
+
+// 4.11 (rec 17, Budget 83): one money format. A money box shows $25,000.00 as soon as the typing is done (Return, Tab or
+// leaving the box), before the tool reads it; a box that's emptied stays empty. Tools read it back with their own num().
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset||t.dataset.money===undefined)return;const v=String(t.value||'').trim();if(!v)return;
+  const n=parseFloat(v.replace(/[$,\s]/g,''));if(isFinite(n))t.value=n.toLocaleString('en-US',{style:'currency',currency:'USD'})},true);
+// 4.13 (P32: Shoot Day 68, Script 150, Travel & Post 156): controls that only showed on hover are there on a touch screen.
+// Lighting Plan ✕ on chips and fixture rows, Credits' + under a role, the DPR's collapse marks (grown to a finger's size) and resize handles.
+(function(){const st=document.createElement('style');st.textContent=`@media (hover:none),(pointer:coarse){
+  .lp .chip .cx{display:inline!important;padding:0 4px}.lp .cx.row{opacity:1!important}
+  .cr-pl{opacity:1!important}
+  .dq-col{opacity:1!important;font-size:12px!important;padding:6px 4px!important}
+  .rz{opacity:.35!important}}
+  .lp .chip .cx:focus-visible,.lp .cx.row:focus-visible{display:inline!important;opacity:1!important}`;document.head.appendChild(st)})();

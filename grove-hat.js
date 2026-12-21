@@ -1111,7 +1111,7 @@
   function srec(){const r=safe(()=>H().get('phs'),null);return Object.assign(SQB(),r&&r.d?clone(r.d):{})}
   function sput(o){const h=H();if(!h||!canEdit())return false;return h.put('phs',{t:'phs',ar:'hat',w:['hat'],d:o})}
   function smut(fn,quiet){if(!canEdit()){toast('You can view The Squeeze, not change it');return}const o=srec();if(fn(o)===false)return;sput(o);if(!quiet)soon()}
-  const meN=()=>T(safe(()=>H().member().n,''))||'You';
+  const meN=()=>T(safe(()=>H().myName(),''))||'You';
   const isMe=p=>!p||T(p).toLowerCase()===meN().toLowerCase();
   const first=n=>firstName(n)||'';
   const ini=n=>String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
