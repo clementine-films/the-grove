@@ -34,7 +34,8 @@
 
   // ---------- what could change. One row per line, with the ways it could change (options); a saving is always a full recalculation.
   function floorOf(L){let rng={};try{rng=GroveBBAn.ranges(B().BB().cv).acc}catch(z){}return (a,R)=>{const o=rng[a];if(!o)return 0;return Math.max(0,o.lo-Math.max(0,o.li-R))}}
-  function moves(){const b=B().BB(),L=B().LN(),X=B().calc(L),g=B().G();const out=[];const keep=b.capkeep||{},done=b.capdone||{};const fl=floorOf(L);const cap=num(b.setup.cap);
+  const moves=GroveCache.task(moves0);
+  function moves0(){const b=B().BB(),L=B().LN(),X=B().calc(L),g=B().G();const out=[];const keep=b.capkeep||{},done=b.capdone||{};const fl=floorOf(L);const cap=num(b.setup.cap);
     const mult=1+(X.contPct+X.cc.reduce((s,z)=>s+z.pct,0))/100;const over=cap!=null?Math.max(0,(X.total-cap)/mult):0;
     const CH=B().chart();const allowPool=[];for(const a in L.A){if(tierOf(a)==='Protect')continue;for(const r of L.A[a])if(r.k==='line'&&r.u==='Allow'&&num(r.r)>0&&!keep[r.id]&&!done[r.id])allowPool.push(num(r.r))}const allowTot=allowPool.reduce((s,x)=>s+x,0);
     const HD=heldOf();

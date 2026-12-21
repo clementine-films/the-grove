@@ -50,12 +50,16 @@ for(let i=0;i<2;i++){await page.click('#tmBar button:has-text("Fit to sets")');a
 // rename twice
 for(const v of ['Stoop','Brownstone']){await page.fill('.tm-side .tm-nm >> nth=0',v);await page.press('.tm-side .tm-nm >> nth=0','Tab');await w(700);ok('rename '+v,await ev(v=>GroveTMap.model(1).pins[0].name.startsWith(v),v))}
 // basecamp on set 4, off, on
-for(const exp of [true,false]){await page.click('.tm-side [data-row="loc:Empty lot"] .tm-role:has-text("Basecamp")');await w(700);ok('basecamp '+exp,await ev(e=>!!GroveTMap.model(1).roles.base===e,exp))}
+// Basecamp lives in Set Operations (home 15): no toggle on the map; where it is set it shows as a link to Set Operations
+ok('no Basecamp toggle on the map',await ev(()=>![...document.querySelectorAll('.tm-side button.tm-role')].some(b=>/Basecamp/.test(b.textContent))));
+{const has=await ev(()=>!!GroveTMap.model(1).roles.base);if(has){const L='.tm-side .tm-role.on:has-text("Basecamp") button.ggo';
+  for(let i=0;i<2;i++){await page.locator(L).first().click();await w(900);ok('Basecamp link opens Set Operations '+i,await ev(()=>/Set Operations/.test(document.body.innerText)&&!document.querySelector('#tmSide')));await ev(()=>document.querySelector('.gback')&&document.querySelector('.gback').click());await w(1200);ok('back to the map '+i,await ev(()=>!!document.querySelector('#tmSide')))}}
+ else ok('no Basecamp on Day 1: nothing shown',await ev(()=>!document.querySelector('.tm-side .tm-role.on')||![...document.querySelectorAll('.tm-side .tm-role.on')].some(b=>/Basecamp/.test(b.textContent))))}
 // add place, type, remove
-for(let i=0;i<2;i++){await page.click('.tm-h a:has-text("+ Place")');await w(700);const n=await ev(()=>GroveTMap.model(1).places.length);ok('add place '+i,n===5);
+const P0=await ev(()=>GroveTMap.model(1).places.length);for(let i=0;i<2;i++){await page.click('.tm-h a:has-text("+ Place")');await w(700);const n=await ev(()=>GroveTMap.model(1).places.length);ok('add place '+i,n===P0+1);
   await page.keyboard.type('Holding van');await page.keyboard.press('Tab');await w(600);ok('place named '+i,await ev(()=>GroveTMap.model(1).places.some(p=>p.name==='Holding van')));
   const row='.tm-side .tm-row:has(input[value="Holding van"])';await page.click(row+' .tm-role:has-text("Holding")');await w(500);ok('place type '+i,await ev(()=>GroveTMap.model(1).places.find(p=>p.name==='Holding van').ty.includes('hold')));
-  await page.click(row+' .tm-x');await w(200);await page.click(row+' .tm-x');await w(700);ok('place removed '+i,await ev(()=>GroveTMap.model(1).places.length===4))}
+  await page.click(row+' .tm-x');await w(200);await page.click(row+' .tm-x');await w(700);ok('place removed '+i,await ev(P0=>GroveTMap.model(1).places.length===P0,P0))}
 // typed address: pick from matches (twice), then None of these
 for(let i=0;i<2;i++){const sel='.tm-side [data-row="pl:pbr"] .tm-ad';await page.fill(sel,i?'99 Rogers Ave, Brooklyn':'99 Rogers Avenue');await page.press(sel,'Enter');await w(1200);
   ok('hits shown '+i,(await page.$$('.tm-hits button')).length===2);if(!i){await page.evaluate(()=>document.querySelector('.tm-hits').scrollIntoView({block:'center'}));await shot('hits')}await page.click('.tm-hits button >> nth='+i);await w(900);

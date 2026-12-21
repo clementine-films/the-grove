@@ -9,6 +9,13 @@
      com/{c}   comments and replies
    Reads stay lean: the device keeps a copy (Firestore's offline cache), and after opening only records changed since
    the newest one on the device are fetched. */
+/* GroveCache: a costly read worked out once per moment. Every write to the shared records bumps gen; a memo holds its answer
+   only while gen is unchanged and only until the current task ends, so a redraw asking 40 times works it out once. */
+window.GroveCache=window.GroveCache||{gen:0,
+  track(m){const S=m.set.bind(m),D=m.delete.bind(m),C=m.clear.bind(m);m.set=(k,v)=>{GroveCache.gen++;return S(k,v)};m.delete=k=>{GroveCache.gen++;return D(k)};m.clear=()=>{GroveCache.gen++;return C()};return m},
+  task(f){const C=new Map();let on=false;return function(...a){let k;try{k=JSON.stringify(a)}catch(x){return f.apply(this,a)}k+='|'+GroveCache.gen;
+    if(!on){on=true;setTimeout(()=>{C.clear();on=false},0)}if(C.has(k))return C.get(k);const v=f.apply(this,a);C.set(k,v);return v}}};
+
 (function(){
   'use strict';
   const STAGES=[['dev','Development'],['pre','Pre-Production'],['phys','Physical Production'],['post','Post-Production'],['dist','Distribution']];
@@ -106,7 +113,7 @@
 
   // ---- one open production
   function open(pid){
-    const H={id:pid,doc:null,records:new Map(),ready:null,_subs:[],_ls:[],_q:new Map(),_t:0,_logs:new Map(),comments:new Map()};
+    const H={id:pid,doc:null,records:GroveCache.track(new Map()),ready:null,_subs:[],_ls:[],_q:new Map(),_t:0,_logs:new Map(),comments:new Map()};
     const uid=me();
     H.member=()=>(H.doc&&H.doc.members&&H.doc.members[uid])||null;
     H.isOwner=()=>!!(H.doc&&H.doc.owners&&H.doc.owners.includes(uid));
@@ -331,7 +338,7 @@
     // live; only people whose access allows that kind can read or write them (the rules check each one).
     H.sensLevel=k=>{if(H.isOwner())return 'o';const m=H.member();return (m&&m.s&&m.s[k])||'n'};
     H.sensCan=(k,need)=>{const l=H.sensLevel(k);return need==='e'?['e','o'].includes(l):['v','c','e','o'].includes(l)};
-    H._sens=new Map();H._sensOn={};
+    H._sens=GroveCache.track(new Map());H._sensOn={};
     H.sensLoad=k=>{if(H._sensOn[k])return H._sensOn[k];if(!H.sensCan(k,'v'))return Promise.resolve();
       H._sensOn[k]=new Promise(res=>{let first=true;const un=PROD(pid).collection('sens').where('k','==',k).onSnapshot(s=>{const ch=[];
           s.docChanges().forEach(c=>{const id=c.doc.id;if(c.type==='removed'){H._sens.delete(id);ch.push(id);return}const o=c.doc.data();if(before('$'+id,o))return;let sv=o.d||{};if(o.f){sawT(o.f);sv=O.play(JSON.parse(JSON.stringify(sv)),o.f)}

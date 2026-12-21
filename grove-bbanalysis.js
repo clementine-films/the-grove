@@ -181,7 +181,7 @@
       h+=X_().sec('anscc','Compare','',`<table class="bb-t"><thead><tr>${['Category'].concat(cols.map(c=>c.n)).map((c,i)=>`<th style="background:${th};${i?'text-align:right':''}">${e(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`)}
     return h}
 
-  const api={html,ranges,risks,AN,setAN,tog,chip,
+  const api={html,ranges:GroveCache.task(ranges),risks,AN,setAN,tog,chip,
     page(p){page=p;B().render2();const m=document.getElementById('main');if(m)m.scrollTop=0},ver(v){av=v;B().render2()},
     tgl(k){openA[k]=!openA[k];B().render2()},tglG(k,o){openG[k]=o;B().render2()},tglS(id){openSc[id]=!openSc[id];B().render2()},
     rngMode(m){setAN('rng',m)},
