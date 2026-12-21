@@ -1196,7 +1196,7 @@ function addRule(){if(!document.getElementById('bt')||!bt.value||!window.b1||b1.
 function tog(id,k){const r=RULES.find(x=>x.id===id);r[k]=!r[k];render()}
 function delRule(id){RULES=RULES.filter(r=>r.id!==id);render()}
 // ===== actions =====
-function go(p){page=p;render()}function pick(sc){selSc=sc;selDay=null;selB=null;render()}function jump(sc){page='Schedule';selSc=sc;render()}
+function go(p){const ch=page!==p;page=p;render();if(ch){const m=document.getElementById('main');if(m)m.scrollTop=0}}function pick(sc){selSc=sc;selDay=null;selB=null;render()}function jump(sc){page='Schedule';selSc=sc;render()}
 function setS(sc,k,v){S[sc][k]=v;render()}
 function setParts(t){const m=String(t||'').split(/\s+[–—-]\s+/);return [m[0]||'',m.slice(1).join(' – ')]}
 function setSet(sc,main,sub){const [a,b]=setParts(S[sc].set);main=(main??a).trim().toUpperCase();sub=(sub??b).trim().toUpperCase();S[sc].set=main+(sub?' – '+sub:'');render()}

@@ -300,9 +300,10 @@ She reads.`};
       {id:'pp~c2',kind:'cast',ck:'2',name:'Harold Brenner',union:'SAG-AFTRA Member',start:{m:'hood',v:'Park Slope, BK'},drives:'yes',book:'Confirmed',contact:{cell:'(646) 555-0188'}},
       {id:'pp~c3',kind:'cast',ck:'3',name:'Luz Cardenas',union:'Non-Union',start:{m:'hood',v:'Corona, Queens'},drives:'no',book:'Confirmed',contact:{cell:'(347) 555-0102'}},
       {id:'pp~dregular',kind:'dp',role:'Regular',name:'Gil Ostrow',union:'Non-Union',start:{m:'hood',v:'Warwick, NY'},drives:'yes',book:'Confirmed',contact:{cell:'(845) 555-0177'}}]);
-  const LOCS={Orchard:{address:'Hollow Creek Orchard, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',parking:'Field lot by the barn',contact:'Dale H. · (845) 555-0141',rel:'Signed',stage:'Locked'},
-    Farmhouse:{address:'Hollow Creek farmhouse, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',stage:'Locked',rel:'Signed'},
-    'Farm Stand':{address:'Route 94 farm stand, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',stage:'Locked',rel:'Sent'}};
+  // what each place's Lock carried over from its scout report (People 63: the location record holds them from then on)
+  const LOCS={Orchard:{address:'Hollow Creek Orchard, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',parking:'Field lot by the barn',holding:'The barn',bath:'Farmhouse, downstairs',contact:'Dale H. · (845) 555-0141',ownN:'Dale H.',ownP:'(845) 555-0141',ownE:'',rel:'Signed',stage:'Locked'},
+    Farmhouse:{address:'Hollow Creek farmhouse, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',parking:'Field lot by the barn',holding:'Front parlor',bath:'Two: downstairs and upstairs',contact:'Dale H. · (845) 555-0141',ownN:'Dale H.',ownP:'(845) 555-0141',ownE:'',notes:'Shoes off upstairs · quiet after 10:00 PM',stage:'Locked',rel:'Signed'},
+    'Farm Stand':{address:'Route 94 farm stand, Warwick, NY',hosp:'St. Anthony Community Hospital, Warwick',parking:'Pull-off beside the stand',contact:'Stand owner · (845) 555-0172',ownN:'Stand owner',ownP:'(845) 555-0172',ownE:'',stage:'Locked',rel:'Sent'}};
 
   // ---------- Budget & Books
   let n=0;const id=p=>(p||'r')+(++n);

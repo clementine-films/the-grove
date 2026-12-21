@@ -15,7 +15,11 @@
    Records:  tl (area tl)  {ms:[milestone], prog:{school,name,win,hol,fixed}|null, cd:{role}}
      milestone {id,name,stage,rule:{k:'fix'|'from'|'win', date,date2, a:'T'|'L'|msId, off,off2}, nb,na ('YYYY-MM-DD' or
                 'ms:<id>'), skipW,skipH, firm, imp 'shoot'|'full'|'meet'|'nice'|'desk', own:[role], done, auto, hand, note, cad}
-   Owners also keep a copy of the computed dates in their own account (tls_<pid>) for the Production Slate. */
+   Owners also keep a copy of the computed dates in their own account (tls_<pid>) for the Production Slate.
+   Hub 67 (fix-1 1.9, her Dec 15 answer): the lock dates (Script / Location / Schedule lock) live here as milestones with
+   lk:'script'|'loc'|'sched'. Producer Hat's lock strip writes them (setLock). The Location lock ticks itself when every set
+   is locked in Scouting (auto 'locs'), and Scouting's Lock puts the day it happened on it (hand date, sc:1; the planned
+   date shows beside it); unlocking takes that back. */
 (function(){
   'use strict';
   const H=()=>window.GroveBoard&&GroveBoard.handle();
@@ -34,7 +38,8 @@
   const IMP=[['shoot','Shoot','#bd5103'],['full','Full day','#111111'],['meet','Meeting','#1f3863'],['nice','Nice','#2e5d39'],['desk','Desk','#5b2a4f']];
   const impC=k=>(IMP.find(x=>x[0]===k)||IMP[4])[2],impN=k=>(IMP.find(x=>x[0]===k)||IMP[4])[1];
   const STG=[['dev','Development'],['pre','Pre-Production'],['phys','Physical Production'],['post','Post-Production'],['dist','Distribution']];
-  const AUTO=[['','By hand'],['master','Master call sheet sent (Day 1)'],['locrel','Every locked location’s release signed'],['boards','Boards approved (every boarded scene)'],['permits','Every permit approved']];
+  const LK=[['script','Script lock'],['loc','Location lock'],['sched','Schedule lock']];
+  const AUTO=[['','By hand'],['locs','Every set’s location locked in Scouting'],['master','Master call sheet sent (Day 1)'],['locrel','Every locked location’s release signed'],['boards','Boards approved (every boarded scene)'],['permits','Every permit approved']];
   // a milestone named for approved boards ticks itself from the Storyboard even before "Ticks itself when" is set
   const autoOf=m=>m.auto||(/\b(story)?boards?\b.*\b(approved|locked|signed off)\b/i.test(m.name||'')?'boards':/\bpermits?\b.*\b(approved|in hand)\b/i.test(m.name||'')?'permits':'');
   const roles=()=>{const R=(window.GroveData&&GroveData.ROLES||[]).filter(r=>r!=='Other');return R};
@@ -73,6 +78,7 @@
   // done by itself: what the linked tool says
   function autoDone(h,k,ctx){try{if(k==='master'){const d1=(ctx.SD[0]||{}).k;if(d1==null)return false;const r=h.get('cs~'+d1);return !!(r&&r.d&&(r.d.hist||[]).some(x=>x.sheet==='Master'))}
       if(k==='boards')return !!(window.GroveSB&&GroveSB.approved(h));
+      if(k==='locs')return GroveBoard.handle()===h&&!!window.GroveScout&&!!GroveScout.allLocked&&GroveScout.allLocked();
       if(k==='permits'){const P=h.all('clp').map(r=>r.d||{}).filter(p=>+p.st!==4);return P.length>0&&P.every(p=>+p.st===3)}
       if(k==='locrel'){const L=h.all('loc').map(r=>(r.d&&r.d.s)||{}).filter(o=>o.stage==='Locked');return L.length>0&&L.every(o=>o.rel==='Signed')}}catch(x){}return false}
   const providers=[];
@@ -334,7 +340,19 @@
   // what's next, for the Hub, stage pages (and later The Squeeze): milestones and program dates not done
   function upcoming(h){try{if(!h.canSee('tl'))return [];return items(h).filter(x=>x.d&&!x.done&&(!x.ro||x.src==='Program calendar')&&!x.win).map(x=>[x.name,x.d])}catch(x){return []}}
 
-  window.GroveTL={items,compute,calItems,upcoming,snap,provide:fn=>providers.push(fn),_src:()=>prSrc(),ctxOf,
+  // ---------- the lock dates (Hub 67)
+  function locks(h){h=h||H();const out={};if(!h)return out;let I=[];try{I=items(h)}catch(x){}
+    for(const [k] of LK){const it=I.find(x=>!x.ro&&x.m&&x.m.lk===k);if(it)out[k]={d:it.d,done:it.done,id:it.id,def:it.def,moved:it.moved,sc:!!it.m.sc}}return out}
+  function setLock(k,v,o){o=o||{};const h=H();if(!h||!canAdd(h))return false;const L=LK.find(z=>z[0]===k);if(!L)return false;const R=rec(h);let m=R.ms.find(x=>x.lk===k);
+    if(o.actual){// Scouting: the day every set got its place
+      if(!m){m={id:'mslk_'+k,lk:k,name:L[1],stage:'pre',rule:{k:'fix',date:v},imp:'desk',own:[],auto:'locs'};R.ms.push(m)}else{if(k==='loc')m.auto='locs';m.hand=v;m.sc=1}
+      m.done=true;m.doneAt=Date.now();if(!m.hand)m.sc=1}
+    else if(o.undo){if(!m||!m.sc)return false;delete m.hand;delete m.sc;delete m.done;delete m.doneAt}
+    else if(!m){if(!v)return false;m={id:'mslk_'+k,lk:k,name:L[1],stage:k==='script'?'dev':'pre',rule:{k:'fix',date:v},imp:'desk',own:[]};if(k==='loc')m.auto='locs';R.ms.push(m)}
+    else if(v){m.rule={k:'fix',date:v};if(!m.sc)delete m.hand}
+    else{if(m.sc)return false;R.ms=R.ms.filter(x=>x!==m)}
+    return put(R)!==false}
+  window.GroveTL={items,compute,calItems,upcoming,snap,provide:fn=>providers.push(fn),_src:()=>prSrc(),ctxOf,locks,setLock,canLock:()=>canAdd(),LK,
     zoom(z){zoom=z;ss('g.tlZoom',z);scrollX=null;render()},close(){sel=null;render()},open(id){sel=id;dSel=null;page='Roadmap';scrollX=null;render()},
     goCal(){if(window.GroveShell)GroveShell.tool('sched','Schedule');setTimeout(()=>{try{schTab='Calendar';render()}catch(x){}},50)},
     addM(iso){if(!canAdd()){toast('Only owners add milestones');return}const id=nid();const ctx=ctxOf(H());

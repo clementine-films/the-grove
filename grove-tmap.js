@@ -80,8 +80,8 @@
   // Travel's remembered minutes (its legs) for two places: the map shows them, a change here is a change there
   function legOf(d,A,B,mode){const T=GT();const md=mode==='drive'?'Car':'Walk';let at=420;try{const F=T.facts(d);const m=(F.moves||[]).find(x=>String(x.a).toLowerCase()===String(A).toLowerCase()&&String(x.b).toLowerCase()===String(B).toLowerCase());at=m?m.at:(F.crewCall||F.onset||420)}catch(x){}
     let m=null;try{m=T&&T.legGet?T.legGet(A,B,md,at):null}catch(x){}return {a:A,b:B,md,at,m}}
-  // the places near the sets, from their homes: the hospital and parking on each Location, Crew Parking and Holding from
-  // Set Operations; the Crew Meet (Travel) and the Basecamp (Set Operations) on a pin or a place of their own
+  // the places near the sets, from their homes: the hospital, parking and holding on each Location (People 64: a day's own
+  // parking or holding is a place added on this map); the Crew Meet (Travel) and the Basecamp (Set Operations) on a pin or a place of their own
   function liveOf(d,pins,R){const out={places:[],roles:{}};const add=(ty,name,addr,src)=>{name=String(name||'').trim();addr=String(addr||'').trim();if(!name&&!addr)return null;
       const ex=out.places.find(p=>(name&&(p.name||'').toLowerCase()===name.toLowerCase())||(addr&&gk(p.addr)===gk(addr)));if(ex){if(ty&&!ex.ty.includes(ty))ex.ty.push(ty);return ex}
       const old=(R.places||[]).find(p=>p.auto&&((name&&(p.name||'').toLowerCase()===name.toLowerCase())||(addr&&gk(p.addr||'')===gk(addr))));
@@ -89,9 +89,9 @@
     const split=v=>{const s=String(v||'');const i=s.indexOf('·');return i<0?[s.trim(),s.trim()]:[s.slice(0,i).trim(),s.slice(i+1).trim()]};
     const locD=(loc,k)=>({t:'loc',p:'Shooting Locations',f:'#gpl-'+k,o:{run:['GrovePeople.pickLoc',loc]},title:'Locations'});
     for(const loc of [...new Set(pins.map(p=>p.loc).filter(Boolean))]){const o=(LOCS||{})[loc]||{};
-      if(o.hosp){const [n,a]=split(o.hosp);add('hosp',n,a,locD(loc,'hosp'))}if(o.parking&&!/^street/i.test(o.parking)){const [n,a]=split(o.parking);add('park',n,a,locD(loc,'parking'))}}
+      if(o.hosp){const [n,a]=split(o.hosp);add('hosp',n,a,locD(loc,'hosp'))}if(o.parking&&!/^street/i.test(o.parking)){const [n,a]=split(o.parking);add('park',n,a,locD(loc,'parking'))}
+      if(o.holding&&/·|\d/.test(o.holding)){const [n,a]=split(o.holding);add('hold',n,a,locD(loc,'holding'))}}
     try{const F=GT().facts(d);const ops=F.ops||[];const used=new Set((F.plan.veh||[]).map(v=>v.park).filter(Boolean));const opD=op=>({t:'loc',p:'Set Operations',f:'#gpl-address',o:{run:['GrovePeople.pickOp',op.id]},title:'Set Operations'});
-      for(const op of ops){if(op.type==='Crew Parking'&&(used.has(op.id)||!used.size))add('park',op.name,op.address,opD(op));if(op.type==='Holding')add('hold',op.name,op.address,opD(op))}
       const on=(rk,x,src)=>{if(!x)return;const ak=gk(x.address||'');const pin=pins.find(p=>(ak&&p.ak===ak)||p.sets.some(s=>s.loc===x.name));if(pin){out.roles[rk]=pin.key;return}const pl=add('',x.name||(rk==='meet'?'Crew Meet':'Basecamp'),x.address,src);if(pl)out.roles[rk]='pl:'+pl.id};
       on('meet',F.meet,{t:'call',p:'Travel',f:'.jb-ml',o:{tday:d},title:'Crew Meet · Travel'});const bc=ops.find(o=>o.type==='Basecamp');on('base',bc,bc?opD(bc):null)}catch(x){}
     return out}
@@ -477,7 +477,7 @@
     role(r,k){mut(R=>{R.roles[r]=R.roles[r]===k?'':k})},
     pickup(id){mut(R=>{R.pick=id})},
     put(k){tool=tool==='put:'+k?null:'put:'+k;side();toolbar();draw()},
-    addPlace(){const id='p'+Date.now().toString(36);mut(R=>{R.places.push({id,ty:['park'],name:'',addr:''})});setTimeout(()=>{const i=document.querySelector(`.tm-side [data-row="pl:${id}"] .tm-nm`);if(i)i.focus()},60)},
+    addPlace(k){const id='p'+Date.now().toString(36);mut(R=>{R.places.push({id,ty:[TYPE[k]?k:'park'],name:'',addr:''})});setTimeout(()=>{const i=document.querySelector(`.tm-side [data-row="pl:${id}"] .tm-nm`);if(i)i.focus()},60)},
     pset(id,k,v){const t=String(v||'').trim();mut(R=>{const p=R.places.find(x=>x.id===id);if(!p)return;p[k]=t;if(k==='addr')delete p.auto});if(k==='addr')find('pl:'+id,t)},
     hit(i){pickHit(i)},hitsOff(){hits=null;side()},
     ptype(id,t){mut(R=>{const p=R.places.find(x=>x.id===id);if(!p)return;p.ty=p.ty||[];p.ty=p.ty.includes(t)?p.ty.filter(x=>x!==t):p.ty.concat(t)})},

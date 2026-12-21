@@ -24,7 +24,19 @@
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['call'])};
   const uid=()=>(window.CFAccount&&CFAccount.user()||{}).uid||'';
   const DATEBOUND=['weather','hi','lo','feel','sunO','lightO','sent','rev','revAt','pend','hist'];
-  const OPT=['Crew Parking','Holding','Catering','Basecamp'];
+  const OPT=['Catering','Basecamp'];
+  // People 64 (fix-1 1.8, her Dec 15 answer): holding and parking live on the location; a day's own spot is a Parking or
+  // Holding place added on that day's Map (Travel › Map). A crew parking / holding picked in Set Operations before this
+  // only fills a gap until the location has its own.
+  const SPOT=[['Holding','hold','holding','Holding'],['Parking','park','parking','Crew Parking']];
+  function mapSpots(d,k){const h=H();const r=h&&h.get('tmap~'+d);return ((r&&r.d&&r.d.places)||[]).filter(p=>!p.auto&&(p.ty||[]).includes(k)&&(String(p.name||'').trim()||String(p.addr||'').trim()))}
+  function spotsOf(d,locs,c,ops){c=c||cs(d);ops=ops||(GP()?GP().ops():[]);const out={};
+    for(const [lab,k,f,oty] of SPOT){const MS=mapSpots(d,k);
+      if(MS.length){out[lab]=MS.map(p=>({name:String(p.name||p.addr).trim(),addr:String(p.addr||'').trim(),today:true,id:p.id,dest:{t:'call',p:'Travel',f:`[data-row="pl:${p.id}"] .tm-nm`,o:{tday:d,run:['GroveTMap.setTab','map']},title:'Map · Travel'}}));continue}
+      const ov=c.places&&c.places[oty]!==undefined?c.places[oty]:(cfg().places||{})[oty];const old=ov?ops.find(o=>o.id===ov&&o.type===oty):null;
+      out[lab]=locs.map(L=>{const v=String(((typeof LOCS!=='undefined'&&LOCS)||{})[L.n]&&LOCS[L.n][f]||'').trim();const dest={t:'loc',p:'Shooting Locations',f:'#gpl-'+f,o:{run:['GrovePeople.pickLoc',L.n]},title:'Locations'};
+        if(v)return {name:v,addr:'',loc:L.n,dest};if(old)return {name:old.name||old.address||'',addr:old.address||'',loc:L.n,old:1,dest};return {name:'',addr:'',loc:L.n,dest}})}
+    return out}
   const ROWTYPES=[['MEAL','Meal',30],['MOVE','Company Move',30],['SMOVE','Small Unit Move',20],['RESET','Reset / Setup',15],['PREP','Prep',15],['TRAVEL','Travel',20],['NOTE','Note',0]];
   const TAG={PREP:'PREP',MEAL:'MEAL',MOVE:'MOVE',SMOVE:'MOVE',RESET:'RESET',TRAVEL:'TRAVEL',NOTE:'NOTE',HOLD:'HOLD',WRAP:'WRAP'};
   let day=null,tab='day',more=false,menu=false;
@@ -127,7 +139,8 @@
     // sun and light
     const iso=(DAYS[d]||{}).iso;let sun=null;if(iso)try{sun=sunOf(iso)}catch(er){}
     const sunTxt=sun&&sun.rise!=null?`${clk(sun.rise)} · ${clk(sun.set)}`:'';const lightTxt=sun&&sun.golden!=null?`Golden hour ${clk(sun.golden)} · Twilight ends ${clk(sun.dusk)}`:'';
-    return {d,c,p,rows,scenes,onset,crewCall,meetOp,meetName:meetOp?(meetOp.name||meetOp.address||'Crew Meet'):'',meal,first,wrapStart,loadOut,release,castRep,cast,dps,bg,crew,locs,places,ops,
+    const spots=spotsOf(d,locs,c,ops);
+    return {d,c,p,rows,scenes,onset,crewCall,meetOp,meetName:meetOp?(meetOp.name||meetOp.address||'Crew Meet'):'',meal,first,wrapStart,loadOut,release,castRep,cast,dps,bg,crew,locs,places,spots,ops,
       sunTxt,lightTxt,iso,sq:seqd(d),date:(DAYS[d]||{}).date||'',wx:window.GroveWeather?GroveWeather.eff(d,c,crewCall,release):{weather:c.weather||'',hi:c.hi||'',lo:c.lo||'',feel:c.feel||'',f:{st:'none'}}}}
 
   // ---------- who gets which sheet
@@ -144,6 +157,7 @@
       'Safety note':c.safety||'','Day note':c.note||'','Walkies':c.walkies||'','Nearest trains':M.locs.map(L=>locV(M,L.n).trains).filter(Boolean).join(' · '),'Set':M.locs.map(x=>x.n).join(' · ')};
     for(const L of M.locs){const v=locV(M,L.n);o['Bathroom · '+L.n]=v.bath;o['Nearest hospital · '+L.n]=v.hosp}
     for(const ty of OPT)o[ty]=M.places[ty].op?(M.places[ty].op.name||''):'';
+    for(const [lab] of SPOT)o[lab]=(M.spots[lab]||[]).map(x=>x.name).filter(Boolean).join(' · ');
     for(const r of M.rows)if(r.kind==='SCENE')o['Sc '+r.lab]=clk(r.start);else if(r.kind!=='PREP')o[r.label]=clk(r.start);
     return o}
   // a set's bathroom, hospital and nearest trains: the location's, or a note for this day only. Trains typed on a day
@@ -223,6 +237,10 @@
     meet(v){setT(day,p=>{p.meet=v;mark(p,'meet','Days')})},
     castRep(v){setT(day,p=>{p.castRep=v})},
     place(ty,v){const c=cs(day);if(c.places[ty]!==undefined)setC(day,c=>{c.places[ty]=v});else{const g=cfg();g.places[ty]=v;putCfg(g);render()}},
+    // a day's own holding / parking: a spot on that day's Map
+    spot(k){const d=day;const ex=mapSpots(d,k)[0];const sel=ex?`[data-row="pl:${ex.id}"] .tm-nm`:'';if(window.GroveGo)GroveGo.to('call','Travel',sel,{tday:d,run:['GroveTMap.setTab','map']});else{GroveShell.tool('call','Travel');GroveTravel.setDay(d);GroveTMap.setTab('map')}
+      if(!ex&&canEdit())setTimeout(()=>{try{GroveTMap.addPlace(k)}catch(x){}},350)},
+    spots(d){const M=model(d);return M?M.spots:{}},
     today(ty){const M=model(day);setC(day,c=>{if(c.places[ty]!==undefined)delete c.places[ty];else c.places[ty]=M.places[ty].id||''})},
     person(id,k,v){if(k==='call'||k==='wrapE')time(v,t=>setT(day,p=>{const o=p.ppl[id]=Object.assign({},p.ppl[id]||{});if(t==null)delete o[k];else o[k]=t;if(k==='call'){o.lk=true;mark(p,'p:'+id+':call','Days')}}));
       else setT(day,p=>{const o=p.ppl[id]=Object.assign({},p.ppl[id]||{});if(k==='rep'){if(v)o.rep=v;else delete o.rep;o.lk=true;mark(p,'p:'+id+':rep','Days')}else if(k==='off'){if(v)o.off=true;else delete o.off}})},
@@ -386,8 +404,11 @@
           return `<td><input class="cs-tx ${T?'':'w'}" ${dis()} value="${e(val)}" aria-label="${k==='bath'?'Bathroom':k==='hosp'?'Nearest hospital':'Nearest trains'}" onchange="GroveCall.locF(${a(L.n)},'${k}',this.value)">${T?`<button class="cs-tag on" style="margin:4px 0 0" ${dis()} title="Only this day. Click to use the one in Locations" onclick="GroveCall.locF(${a(L.n)},'${k}','')">Today only</button>`:''}${!base&&!T?`<small><a style="color:#bd5103;cursor:pointer;font-weight:900" onclick="GroveCall.locGo(${a(L.n)})">Add in Locations</a></small>`:''}</td>`};
         return `<tr><td>${i?'Set (after move)':'Set'}</td><td><b>${e(L.n)}</b> <small style="display:inline">Sc ${e(L.scs.join(', '))}</small></td><td>${e((LOCS[L.n]||{}).address||'')}</td>${cell('bath')}${cell('hosp')}${cell('trains')}</tr>`}).join('')||`<tr><td>Set</td><td colspan="5">No location on this day's scenes yet</td></tr>`}
       <tr><td>Crew Meet</td><td class="${mtip?'cs-tip':''}" ${mtip?`data-tip="${e(mtip)}"`:''}><b>${meetHome(M,M.meetOp?e(M.meetOp.name||M.meetOp.address||'Crew Meet'):'None · everyone reports to set')}</b></td><td>${e(M.meetOp?M.meetOp.address||'':'')}</td><td></td><td></td><td></td></tr>
+      ${SPOT.map(([lab,k])=>{const L=M.spots[lab]||[];if(!L.length)return '';const today=L.some(x=>x.today);const G=window.GroveGo;
+        const val=L.map(x=>{const t=x.name?e(x.name):'Add in Locations';const w=L.length>1&&x.loc?` <small style="display:inline">${e(x.loc)}</small>`:'';return (G?G.fact(t,x.dest):t)+w}).join('<br>');
+        return `<tr><td>${lab}</td><td><b>${val}</b>${canEdit()?`<button class="cs-tag ${today?'on':''}" onclick="GroveCall.spot('${k}')" title="${today?'Only this day. Click to open it on the day’s Map':'Used every day. Click to add a spot for this day only on the day’s Map'}">${today?'Today only':'Every day'}</button>`:''}</td><td>${e(L.map(x=>x.addr).filter(Boolean).join(' · '))}</td><td></td><td></td><td></td></tr>`}).join('')}
       ${OPT.map(ty=>{const pl=M.places[ty];return `<tr><td>${e(ty)}</td><td>${opts(ty,pl.id)}${canEdit()&&(pl.id||pl.today)?`<button class="cs-tag ${pl.today?'on':''}" onclick="GroveCall.today(${a(ty)})" title="${pl.today?'Only this day. Click to use the production’s usual place':'Used every day. Click to change it for this day only'}">${pl.today?'Today only':'Every day'}</button>`:''}</td><td>${e(pl.op?pl.op.address||(ty==='Holding'||ty==='Catering'?'At set':''):'')}</td><td></td><td></td><td></td></tr>`}).join('')}</tbody></table>
-      ${M.ops.length?'':`<div style="font-size:12px;font-weight:700;margin-top:6px">Add your crew meet, parking, holding and catering in Locations · Set Operations.</div>`}`;
+      ${M.ops.length?'':`<div style="font-size:12px;font-weight:700;margin-top:6px">Add your crew meet, basecamp and catering in Locations · Set Operations.</div>`}`;
     return h}
 
   // Schedule tab

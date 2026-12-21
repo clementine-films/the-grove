@@ -785,6 +785,8 @@
     pdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){purge(id);psel=null;render()}},
     // other tools read these: Locations (a place's permits), the Timeline, the Wrap Book
     permits(){return permits().map(p=>Object.assign({},p,{st:pst(p),stN:PST[pst(p)-1],file:!!(H()&&H().get('clx~'+p.id.slice(4)))}))},
+    // People 63: a place's certificate requests (for its scout report once locked)
+    certsFor(loc){try{return certs().filter(x=>x.ven===loc||x.ai===loc).map(x=>({id:x.id,st:IST[(+x.st||1)-1]}))}catch(e){return []}},
     permitsFor(loc){return permits().filter(p=>(p.locs||[]).includes(loc)).map(p=>({id:p.id,n:p.n,by:p.by||'',kind:p.kind||'',st:PST[pst(p)-1]}))},
     relLog(){return relRows().filter(r=>!r.bg||r.id).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:r.nn?'Not needed':RST[rst(r)-1],on:r.on||r.so||'',file:!!(r.id&&H().get('clx~'+r.id.slice(4))),days:r.days||[],count:r.count||1}))},
     files(){const h=H();const out=[];if(!h)return out;const R=relRows();

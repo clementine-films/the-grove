@@ -161,7 +161,7 @@
 
   // ---------- "Against": today, or the plan as it stood at a lock (the newest saved version from before it)
   const LOCKS=[['sch','sched','Schedule Lock'],['loc','loc','Location Lock'],['scr','script','Script Lock']];
-  function lockOf(k){const L=LOCKS.find(z=>z[0]===k);if(!L)return null;const iso=((X().rec().locks)||{})[L[1]];if(!iso)return null;const end=new Date(iso+'T23:59:59').getTime();
+  function lockOf(k){const L=LOCKS.find(z=>z[0]===k);if(!L)return null;const iso=(X().locksOf?X().locksOf(X().rec()):(X().rec().locks||{}))[L[1]];if(!iso)return null;const end=new Date(iso+'T23:59:59').getTime();
     const ver=((typeof PROD!=='undefined'&&PROD&&PROD.versions)||[]).filter(v=>v.st&&v.at<=end).sort((p,q)=>q.at-p.at)[0]||null;
     const bv=X().BBready()?(safe(()=>GroveBB.BB().vers,[])||[]).filter(v=>v.at&&v.at<=end).sort((p,q)=>q.at-p.at)[0]||null:null;return {k,n:L[2],iso,ver,bv}}
   let LBC={};

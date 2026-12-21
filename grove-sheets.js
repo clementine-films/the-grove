@@ -131,9 +131,10 @@
     const F={
       map(){if(!TMr||TMr.size==='x')return '';return `<div class="sqkeep">${S_('map',TMr.html)}</div>`},
       loc(){if(!M.locs.length)return S_('loc',`<div class="cx-p">Location TBD</div>`);
-        const hold=M.places.Holding&&M.places.Holding.op?M.places.Holding.op.name:'';const park=M.places['Crew Parking']&&M.places['Crew Parking'].op?M.places['Crew Parking'].op:null;
+        // People 64: the location's holding and parking, or the day's own spot from its Map
+        const SP=M.spots||{};const spot=(lab,n)=>{const L=SP[lab]||[];const t=L.find(x=>x.today);const x=t?L.filter(y=>y.today):L.filter(y=>y.loc===n);return x.map(y=>[y.name,y.addr&&y.addr!==y.name?y.addr:''].filter(Boolean).join(' · ')).filter(Boolean).join(' · ')};
         return S_('loc',`<table class="cx-t">${TH(['Set Location','Holding / Bathroom','Nearest Hospital','Parking / Transit','Scene(s)'])}<tbody>${M.locs.map(Lc=>{const o=(LOCS||{})[Lc.n]||{};const v=locBits(M,Lc.n);
-          return `<tr><td><b>${e(Lc.n)}</b>${o.address?'<br>'+e(o.address):''}</td><td>Holding: ${tbd(hold||o.holding)}<br>Bathroom: ${tbd(v.bath)}</td><td>${tbd(v.hosp)}</td><td>${e([park?(park.name+(park.address?' · '+park.address:'')):o.parking,v.trains].filter(Boolean).join(' · '))||'TBD'}</td><td><b>${e(Lc.scs.join(', '))}</b></td></tr>`}).join('')}</tbody></table>`)},
+          return `<tr><td><b>${e(Lc.n)}</b>${o.address?'<br>'+e(o.address):''}</td><td>Holding: ${tbd(spot('Holding',Lc.n))}<br>Bathroom: ${tbd(v.bath)}</td><td>${tbd(v.hosp)}</td><td>${e([spot('Parking',Lc.n),v.trains].filter(Boolean).join(' · '))||'TBD'}</td><td><b>${e(Lc.scs.join(', '))}</b></td></tr>`}).join('')}</tbody></table>`)},
       rem(){let list=[];try{list=GR()?GR().forSheet(M,rc,{noSafe:L.safe===false}):[]}catch(er){}if(L.standing)list.push({txt:L.standing});if(L.cover!==false&&window.coverLine){const cv=coverLine(M.d);if(cv)list.push({txt:cv})}if(!list.length)return '';
         return S_('rem',`<div class="cx-rem">${list.map(r=>r.safety?`<div><b>⚠  ${e(r.txt)}</b></div>`:`<div>${e(r.txt)}</div>`).join('')}</div>`)},
       sched(){const W=[6,4.5,15,12,22,5,5,6,10.5,14];const lt2=L.letters?!!L.letters[t]:!cast;

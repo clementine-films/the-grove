@@ -456,12 +456,16 @@
 
   // ---------- Elements tab
   function visible(o){const u=ui();const q=T(u.q).toLowerCase();return o.el.filter(x=>(!q||x.n.toLowerCase().includes(q))&&(!u.ess||essN(x)>0)&&(!u.gaps||gap(x))&&(!u.und||!x.tier))}
-  function lockStrip(o,ed){const L=[['script','Script lock'],['loc','Location lock'],['sched','Schedule lock']];
+  // Hub 67 (fix-1 1.9, her Dec 15 answer): the lock dates live on the Production Timeline; this strip and Scouting write them.
+  // A date set here before (o.locks) shows until the Timeline has one. The Location lock is done when Scouting has every set locked.
+  function locksOf(o){const out=Object.assign({},(o&&o.locks)||{});const L=safe(()=>GroveTL.locks(),{})||{};for(const k in L)if(L[k].d)out[k]=L[k].d;return out}
+  function lockStrip(o,ed){const L=[['script','Script lock'],['loc','Location lock'],['sched','Schedule lock']];const TL=safe(()=>GroveTL.locks(),{})||{};const can=ed&&safe(()=>GroveTL.canLock(),false);const LKS=locksOf(o);
     // fill by state: locked = black · within 7 days = amber · later or no date = white
     const days=v=>{const d=D0(v),t=D0(today());return d&&t?Math.round((d-t)/864e5):null};
     const aa=o.askAbove;
-    return `<div class="hb-lks">${L.map(([k,n])=>{const v=(o.locks||{})[k]||'';const past=v&&v<=today();const dd=v?days(v):null;const soon=v&&!past&&dd!=null&&dd<=7;
-      return `<div class="${past?'lk-done':soon?'lk-soon':''}"><b>${n}</b>${v?(past?`<span class="hb-done">✓ ${e(dS(v))}</span>`:soon?`<span class="hb-done">${e(dS(v))} · ${dd===1?'tomorrow':`in ${dd} days`}</span>`:`<span class="hb-fut">${e(dS(v))} · checks again</span>`):''}${ed?`<input type="date" aria-label="${n} date" value="${e(v)}" onchange="GroveHat.lock('${k}',this.value)">`:''}</div>`}).join('')}${canMoney()?`<div class="hb-ask"><b>Ask me above</b>${aa!=null&&aa!==''?`<span class="hb-fut">Unplanned spend over ${e(sqMoney(+aa))} comes to you</span>`:''}${ed?`<span class="hb-askf">$<input inputmode="decimal" aria-label="Ask me above amount" value="${e(aa??'')}" onchange="GroveHat.askAbove(this.value)"></span>`:''}</div>`:''}</div>`}
+    return `<div class="hb-lks">${L.map(([k,n])=>{const v=LKS[k]||'';const T=TL[k];const done=k==='loc'?!!(T&&T.done):!!(v&&v<=today());const late=k==='loc'&&!done&&v&&v<today();const dd=v?days(v):null;const soon=v&&!done&&!late&&dd!=null&&dd<=7;
+      const txt=t=>T&&!can&&window.GroveGo?GroveGo.fact(t,{t:'tl',p:'Roadmap',f:'.tl-nm',o:{run:['GroveTL.open',T.id]},title:'Production Timeline'}):t;
+      return `<div class="${done?'lk-done':soon||late?'lk-soon':''}"><b>${n}</b>${v?(done?`<span class="hb-done">✓ ${k==='loc'&&T&&!T.sc&&v>today()?'All locked':txt(e(dS(v)))}</span>`:late?`<span class="hb-done">${txt(e(dS(v)))} · not all locked</span>`:soon?`<span class="hb-done">${txt(e(dS(v)))} · ${dd===1?'tomorrow':`in ${dd} days`}</span>`:`<span class="hb-fut">${txt(e(dS(v)))} · checks again</span>`):''}${can?`<input type="date" aria-label="${n} date" value="${e(v)}" onchange="GroveHat.lock('${k}',this.value)">`:''}</div>`}).join('')}${canMoney()?`<div class="hb-ask"><b>Ask me above</b>${aa!=null&&aa!==''?`<span class="hb-fut">Unplanned spend over ${e(sqMoney(+aa))} comes to you</span>`:''}${ed?`<span class="hb-askf">$<input inputmode="decimal" aria-label="Ask me above amount" value="${e(aa??'')}" onchange="GroveHat.askAbove(this.value)"></span>`:''}</div>`:''}</div>`}
   function elementsHTML(o,ed){const u=ui();const V=visible(o);const used=[...new Set(o.el.flatMap(x=>[x.home,...touches(o,x).map(t=>t[0])]))].sort((p,q)=>dOrd(p)-dOrd(q));
     const TR=ed?tray(o):[];const tk=Object.keys(u.tick||{}).filter(k=>u.tick[k]&&TR.some(t=>t.key===k));
     let h=lockStrip(o,ed)+`<div class="hb-flt"><select aria-label="Department" onchange="GroveHat.flt('dept',this.value)"><option value="">All departments</option>${used.map(d=>`<option ${u.dept===d?'selected':''}>${e(d)}</option>`).join('')}</select>
@@ -1180,7 +1184,7 @@
     const near=(iso,b,a2)=>{const d=D0(iso);if(!d)return false;const n=Math.round((d-D0(td))/864e5);return n<=b&&n>=-a2};
     const yd=isoD(new Date(D0(td).getTime()-864e5));const d3=F.dk.find(d=>F.dIso(d)===yd);const d4=d3?F.dk.filter(d=>F.dIso(d)>yd)[0]:null;
     const sets=[];if(d3)sets.push('prod');
-    if((on('dev')||on('pre'))&&near((o.locks||{}).script,7,7))sets.push('dev>pre');if((on('pre')||on('phys'))&&near(F.first,7,0))sets.push('pre>prod');
+    if((on('dev')||on('pre'))&&near(locksOf(o).script,7,7))sets.push('dev>pre');if((on('pre')||on('phys'))&&near(F.first,7,0))sets.push('pre>prod');
     if((on('phys')||on('post'))&&near(F.last,7,7))sets.push('prod>post');if((on('post')||on('dist'))&&near(safe(()=>GrovePost.lockIso(H()),''),7,7))sets.push('post>dist');
     [['dev','dev'],['pre','pre'],['post','post'],['dist','dist']].forEach(([k,s])=>{if(on(k))sets.push(s)});sets.push('any');
     const locs=d3?[...new Set(dayScs(d3).map(sc=>(SCN()[sc]||{}).loc).filter(Boolean))]:[];
@@ -1415,7 +1419,7 @@
   function rescore(o,F,out){const L=scKeys().filter(sc=>revised(o,sc));if(!L.length)return;const d0=L.map(scDay).filter(d=>d&&F.upcoming(d)).sort((p,q)=>F.dk.indexOf(p)-F.dk.indexOf(q))[0];
     out.q.push({id:'rescore',t:`The script changed ${L.map(s=>'sc '+s).join(', ')} since ${L.length>1?'they were':'it was'} weighed`,f:`Rescore only ${L.length>1?'those':'that one'} with ${dirN()} in the Producer’s Brief`,o:meN(),go:['hat','Producer’s Brief'],by:d0?F.dCall(d0):null,els:[]})},
   // A(4) · the script is locked and broken down: the scoring session with the director is due
-  function scoring(o,F,out){const lk=(o.locks||{}).script;if(!lk||lk>F.td||o.scored)return;const ks=scKeys();if(!ks.length)return;
+  function scoring(o,F,out){const lk=locksOf(o).script;if(!lk||lk>F.td||o.scored)return;const ks=scKeys();if(!ks.length)return;
     const broken=ks.filter(sc=>{const s=SCN()[sc]||{};return (s.els||[]).length||Object.values(s.d||{}).some(v=>T(v))}).length;if(broken<Math.ceil(ks.length*0.8))return;
     const un=ks.filter(sc=>!scW(o,sc)).length;out.q.push({id:'scoring',t:`Score the scenes with ${dirFull()||'the director'}`,f:`The script locked ${dS(lk)} and is broken down${un?` · ${plural(un,'scene')} not weighed yet`:''} · weights, must-land lines and changes agreed ahead`,o:meN(),go:['hat','Producer’s Brief'],by:F.first?isoTs(F.first,0):null,els:[]})},
   // a Need wanted by a date that has passed, for a scene still to shoot
@@ -1471,7 +1475,7 @@
         const L=cands().filter(c=>!c.bg&&(c.roles||[]).includes('c:'+ck)&&!((c.st||{})['c:'+ck]||{}).out);const top=Math.max(-1,...L.map(c=>+((c.st||{})['c:'+ck]||{}).round||0));if(top>=2)return;
         const x=o.el.find(y=>String(y.ck)===String(ck));const nm=roleName(ck);const kids=it.filter(k=>k&&k.m&&k.m.rule&&k.m.rule.a===cm.id&&!k.done).map(k=>`${k.name} · ${dS(k.d)}`);const d0=scs.map(scDay).filter(Boolean).sort((p,q)=>F.dk.indexOf(p)-F.dk.indexOf(q))[0];if(d0)kids.push(`${scs.filter(s=>scDay(s)===d0).map(s=>'Sc '+s).join(', ')} · ${dayName(d0)}`);
         push('stuck:cast:'+ck,`${nm}: ${L.length?'nobody is past a first audition':'nobody is being met'} and ${cm.name} is ${dS(cm.d)}`,x,nm,scs,cm,kids,['Cast','prep'],[dirFull()].filter(Boolean))});
-    const ll=(o.locks||{}).loc;if(ll&&ll<=lim)Object.keys(LOCS_()).forEach(lk=>{const l=LOCS_()[lk]||{};if(!l.stage||l.stage==='Locked')return;const scs=locScs(lk);if(!scs.length)return;const sets=new Set(scs.map(sc=>T((SCN()[sc]||{}).set)));
+    const ll=locksOf(o).loc;if(ll&&ll<=lim&&!(safe(()=>GroveTL.locks(),{}).loc||{}).done)Object.keys(LOCS_()).forEach(lk=>{const l=LOCS_()[lk]||{};if(!l.stage||l.stage==='Locked')return;const scs=locScs(lk);if(!scs.length)return;const sets=new Set(scs.map(sc=>T((SCN()[sc]||{}).set)));
         if(scouts().some(z=>(z.stage==='On Hold'||z.stage==='Locked')&&(z.sets||[]).some(st=>sets.has(T(st)))))return;const x=o.el.find(y=>y.lk===lk);
         const kids=(safe(()=>GroveClear.permits(),[])||[]).filter(p=>(p.locs||[]).includes(lk)).map(p=>`${p.n}${p.from?' · '+dS(p.from):''}`);const d0=scs.map(scDay).filter(Boolean).sort((p,q)=>F.dk.indexOf(p)-F.dk.indexOf(q))[0];if(d0)kids.push(`${scs.filter(s=>scDay(s)===d0).map(s=>'Sc '+s).join(', ')} · ${dayName(d0)}`);
         push('stuck:loc:'+lk,`${lk}: no place is On Hold and the Location lock is ${dS(ll)}`,x,lk,scs,{name:'The Location lock',d:ll},kids,['Locations','prep'],[dirFull()].filter(Boolean))})}
@@ -1881,7 +1885,7 @@
   const MSAREA=[[/script|story|board|rehears/i,['Story']],[/cast|audition|callback|rehears|offer|self-tape/i,['Cast']],[/crew|deal memo/i,['Crew']],[/location|scout|permit/i,['Locations']],[/book|nyu|form|insurance|release|permit|risk|advisor/i,['Paperwork & NYU']],[/gear|checkout|equipment|needs|prop|wardrobe/i,['Gear & Needs']],[/travel|vehicle/i,['Travel']],[/schedule|shot|board|lighting/i,['Schedule & Shots']],[/budget|financ|estimate/i,['Budget']]];
   function colsOf(C){const F=C.F;if(gmOf(C)==='days')return [{k:'prep',n:'Prep'},...F.dk.map(d=>({k:d,n:`${dayName(d)}${F.dIso(d)?' · '+dWk(isoTs(F.dIso(d),0)):''}`,sd:1})),{k:'wrap',n:'Wrap'}];
     const M=[];const add=(n,iso,done)=>{if(!iso||M.some(m=>m.n===n))return;M.push({n,iso,done:!!done||iso<F.td})};
-    [['script','Script Lock'],['loc','Location Lock'],['sched','Schedule Lock']].forEach(([k,n])=>add(n,(C.o.locks||{})[k]));
+    [['script','Script Lock'],['loc','Location Lock'],['sched','Schedule Lock']].forEach(([k,n])=>add(n,locksOf(C.o)[k]));
     (safe(()=>GroveTL.items(),[])||[]).filter(i=>i&&i.d&&i.stage==='pre'&&(isNYU()||!/nyu|school/i.test(i.name))&&!/^x:(cs|Storyboard)/.test(i.id)&&(!F.first||i.d<=F.first)).forEach(i=>add(tc(T(i.name)),i.d,i.done));
     if(F.first)add('Day 1',F.first,false);M.sort((a2,b2)=>a2.iso.localeCompare(b2.iso));const past=M.filter(m=>m.done),fut=M.filter(m=>!m.done);const L=past.slice(-Math.max(2,7-fut.length)).concat(fut).slice(0,8);
     return L.map((m,i)=>({k:'m'+i,n:m.n,iso:m.iso,done:m.done,ms:1,areas:m.n==='Day 1'?AREAS:[...new Set(MSAREA.filter(([re])=>re.test(m.n)).flatMap(z=>z[1]))]}))}
@@ -1931,7 +1935,7 @@
       const nt=F.dk.filter(d=>F.upcoming(d)&&dayScs(d).length&&!safe(()=>H().get('trv~'+d),null));if(nt.length&&nt.length<F.dk.filter(F.upcoming).length)loose.push(['Travel',`${nt.map(dayName).join(', ')}: not started`]);
       const sw=(safe(()=>GroveSpecial.waiting(),[])||[]).length;if(sw)loose.push([isNYU()?'Production Book':'Safety',plural(sw,'suggestion')+' waiting']);
       const un=scKeys().filter(sc=>!scW(C.o,sc)).length;if(un&&scKeys().length)loose.push(['Producer’s Brief',plural(un,'scene')+' not weighted'])}
-    const gaps=C.o.el.filter(gap).sort((a2,b2)=>(impOf(C.o,b2)||0)-(impOf(C.o,a2)||0));const lk=[['script','Script'],['loc','Locations'],['sched','Schedule']].filter(([k])=>(C.o.locks||{})[k]).map(([k,n])=>`${n} ${(C.o.locks[k]<=F.td?'✓ ':'')+dS(C.o.locks[k])}`);
+    const gaps=C.o.el.filter(gap).sort((a2,b2)=>(impOf(C.o,b2)||0)-(impOf(C.o,a2)||0));const LKS=locksOf(C.o);const lk=[['script','Script'],['loc','Locations'],['sched','Schedule']].filter(([k])=>LKS[k]).map(([k,n])=>`${n} ${(LKS[k]<=F.td?'✓ ':'')+dS(LKS[k])}`);
     const lim=isoD(new Date(C.now+14*864e5));const due=[];(safe(()=>GroveTL.items(),[])||[]).forEach(i=>{if(i&&i.d&&!i.done&&i.d>=F.td&&i.d<=lim&&i.id!=='x:shoot')due.push([i.d,T(i.name)])});(safe(()=>GroveNeeds.wrapFacts().out,[])||[]).forEach(n=>{if(n.ret&&n.ret>=F.td&&n.ret<=lim)due.push([n.ret,`Return ${n.n}${n.from?' to '+n.from:''}`])});due.sort((a2,b2)=>a2[0].localeCompare(b2[0]));
         const gridH=any?`<div class="zstw"><div class="zrg" style="grid-template-columns:150px repeat(${g.cols.length},minmax(${g.cols.length>7?'84px':'0'},1fr))">${grid}</div></div>`:'<p class="zempty">Nothing to show yet.</p>';
     const ready=RP.length?det('plans','Ready Plans',RP.length,safe(()=>GroveScn.readyHTML(),''),false):'';
@@ -2825,7 +2829,7 @@
   if(window.GroveBoard&&GroveBoard.show&&!GroveBoard.show._aw){const _sh=GroveBoard.show;GroveBoard.show=function(h,tool,pg){const go=tool==='hat'&&!AWNO&&(!pg||pg==='The Squeeze'||pg===AWP);const r=_sh.apply(this,arguments);if(go)safe(()=>awJump());return r};GroveBoard.show._aw=1}
   window.GroveHat={
     // part 4 · Scenarios (grove-scn.js) reads the Brief, the engine and the catches through this
-    _x:{H,rec,mut,srec,smut,sput,ui,canEdit,runRecipe,blkInput,BLK,rkSync:()=>rkSync(),uncom,tierFor,DRmoney:(l,c,t2)=>DR.money(l,c,t2),kindBlk,chBlk,kindOf,kinds:()=>KINDS.concat(own()),CATCHES,sqFacts,sqRun,ownerOf,elOf,scW,impOf,holds,allLines,lineAmt,acctFull,lineLabel,coverPool,suggest,elsFor,limEl,
+    _x:{H,rec,mut,locksOf,srec,smut,sput,ui,canEdit,runRecipe,blkInput,BLK,rkSync:()=>rkSync(),uncom,tierFor,DRmoney:(l,c,t2)=>DR.money(l,c,t2),kindBlk,chBlk,kindOf,kinds:()=>KINDS.concat(own()),CATCHES,sqFacts,sqRun,ownerOf,elOf,scW,impOf,holds,allLines,lineAmt,acctFull,lineLabel,coverPool,suggest,elsFor,limEl,
       AREAS,AREATOOL,meN,isMe,first,dirFull,dpFull,ad1:()=>ad1(),members,memberFor,canAnswer,myUid,resp:()=>RL.L.slice(),respListen:()=>respListen(),nid,hmS,mClk,sqMoney,dayKeys,dayName,dayNum,dayScs,scDay,scKeys,scSet2,roleName,castKeys,castScs,castNow,needs,isNYU,canMoney,BBready,zpips,tierK:t=>tcls(t),logIt,WTN,SCN,maxDay,dS,dLong,clk,plural,tileH,T,e,safe,
       sqLog(t,ch,why,els,scs){smut(z=>{const o=rec();const d={t,els:(els||[]).filter(id=>elOf(o,id)),own:{k:'you'},prot:{sc:(scs||[]).map(String)},id:'scn'};logPush(z,{o},d,ch,why,{scn:1})},1)},
       addOwn(t,opts,els,ow,by){let id='u'+nid();smut(z=>{z.own=(z.own||[]).concat([{id,t:T(t),by:by||null,els:(els||[]).slice(),ow:ow||'auto',lanes:['sch','bud'],opts:opts.map(T).filter(Boolean),at:Date.now(),scn:1}])},1);SQC=null;return id},
@@ -2910,7 +2914,7 @@
       mut(o=>{TR.forEach(t=>{const m=t.make||{};const x=newEl(o,Object.assign({n:t.n,home:t.home,src:t.key,cw:m.cw!==undefined?m.cw:cwFor(t.home)},clone(m)));if(m.cw===undefined)x.cw=cwFor(t.home)})});u.tick={};u.grp['']=1;render()},
     trayDis(){const u=ui();const keys=Object.keys(u.tick||{}).filter(k=>u.tick[k]);if(!keys.length)return;mut(o=>{keys.forEach(k=>o.sugNo[k]=1)});u.tick={}},
     askAbove(v){const n=parseFloat(String(v).replace(/[$,]/g,''));mut(o=>{const was=o.askAbove;if(String(v).trim()===''||isNaN(n)||n<0){if(was==null)return false;delete o.askAbove}else{if(was===n)return false;o.askAbove=n}logIt(o,`Ask me above · ${was!=null?sqMoney(was):'none'} → ${o.askAbove!=null?sqMoney(o.askAbove):'none'}`,'')})},
-    lock(k,v){mut(o=>{o.locks=Object.assign({},o.locks);if(v)o.locks[k]=v;else delete o.locks[k]})},
+    lock(k,v){if(!canEdit()||!safe(()=>GroveTL.setLock(k,v),false)){render();return}if((rec().locks||{})[k])mut(o=>{o.locks=Object.assign({},o.locks);delete o.locks[k]});else render()},
     // elements: decide
     set(id,k,v){elMut(id,(x,o)=>{if(k==='n'){const t=T(v);if(!t)return false;x.n=t}else if(k==='home')x.home=v;else if(k==='cw'){x.cw=v;if(!v)x.their=false}else if(k==='their')x.their=!!v;
       else if(k==='ev'){const t=T(v);if((x.ev||'')===t)return false;x.ev=t||undefined}

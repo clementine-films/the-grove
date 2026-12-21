@@ -285,11 +285,13 @@ export default async (page,ok,shot,errs)=>{
   // locks
   await fill('.hb-lks input[aria-label="Script lock date"]','2026-11-20');ok('past lock = ✓',/✓/.test(await txt('.hb-lks')));
   const soon=await ev(()=>{const d=new Date();d.setDate(d.getDate()+3);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`});
-  await fill('.hb-lks input[aria-label="Location lock date"]',soon);ok('a lock within 7 days fills amber',await ev(()=>/in 3 days/.test(document.querySelector('.hb-lks .lk-soon').textContent)));
+  // Hub 67: the dates live on the Production Timeline; the Location lock follows Scouting (the sample has every set locked)
+  await fill('.hb-lks input[aria-label="Schedule lock date"]',soon);ok('a lock within 7 days fills amber',await ev(()=>/in 3 days/.test(document.querySelector('.hb-lks .lk-soon').textContent)));
+  await fill('.hb-lks input[aria-label="Location lock date"]',soon);ok('Location lock: every set locked in Scouting = done',!!process.env.BLANK||await ev(()=>/Location lock/.test((document.querySelector('.hb-lks .lk-done:last-of-type')||{}).textContent||'')||[...document.querySelectorAll('.hb-lks .lk-done')].some(x=>/Location lock/.test(x.textContent))));
   ok('a passed lock fills black',await ev(()=>!!document.querySelector('.hb-lks .lk-done')&&getComputedStyle(document.querySelector('.hb-lks .lk-done')).backgroundColor==='rgb(17, 17, 17)'));
   ok('groups follow their tier mark',await ev(()=>getComputedStyle(document.querySelector('.hb-grp.g-fx .hb-gh')).backgroundColor==='rgb(17, 17, 17)'&&getComputedStyle(document.querySelector('.hb-grp.g-pr .hb-gh')).backgroundColor==='rgb(189, 81, 3)'&&getComputedStyle(document.querySelector('.hb-grp.g-fl')).borderTopWidth==='3px'&&getComputedStyle(document.querySelector('.hb-grp.g-gf')).borderTopStyle==='dotted'));
   await fill('.hb-lks input[aria-label="Schedule lock date"]','2027-03-08');ok('future lock = checks again',/checks again/.test(await txt('.hb-lks')));
-  await fill('.hb-lks input[aria-label="Schedule lock date"]','2027-03-09');ok('changed again',await P(o=>o.locks.sched==='2027-03-09'));
+  await fill('.hb-lks input[aria-label="Schedule lock date"]','2027-03-09');ok('changed again',await ev(()=>(GroveTL.locks().sched||{}).d==='2027-03-09'));
   ok('no sideways scroll on Elements',!(await sideScroll()));
   await shot('b08-elements');
   await openEl('June');await ptab('Money');await w(800);await shot('b09-june-money');await ptab('Decide');
