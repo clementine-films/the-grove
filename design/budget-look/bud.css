@@ -100,9 +100,11 @@ select.ci{appearance:auto;padding:3px 2px}
 @media(max-width:900px){.figs{flex-wrap:wrap}.crw{flex-wrap:wrap}.crw .crumb{white-space:normal;flex-wrap:wrap}}
 
 .nm2 .ci{min-width:0}
-@media(max-width:1340px) and (min-width:901px){#dk{width:340px}}
+@media(max-width:1340px) and (min-width:901px){#dk{width:310px}}
 @media(max-width:1600px) and (min-width:901px){.t2>*{padding:6px 5px}.t2.hd>*{padding:6px 5px}.ci{padding:4px 3px}.itc{padding:2px 5px}}
 
 .sh .shb{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;padding:2px 0}.sh .shb:hover .g{text-decoration:underline}
 
 select.ci{width:100%;min-width:0;max-width:100%}.t2>span{min-width:0}
+
+input.ci::placeholder{font-style:normal}
