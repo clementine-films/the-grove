@@ -443,7 +443,7 @@
     pap(n,on){mut(o=>{o.vpap=Object.assign({},o.vpap,{[n]:on?1:0})})},
     keyDate(k,v){try{GroveTeam.keyDate(k,v);setTimeout(rr,300)}catch(x){}},
     up(key){if(!canBook())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);
-      try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){if(f.size>600000){tst('This PDF is over 600 KB. Keep it in your Drive and upload it to NYU from there.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await f.arrayBuffer()))}
+      try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){if(f.size>GroveForms.MAXPDF){tst(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await f.arrayBuffer()))}
         else{const o=await GroveImg.shrink(f,'photo');if(!o){tst('This image can’t be kept here.');return}u=o.u}}catch(x){tst('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
       H().put(upKey(key),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});const B=PB();const r=bookRows().find(y=>y.key===key);if(r&&rowSt(r,B).s===0)GroveSpecial.st(key,1);else rr()};i.click()},
     unup(key,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canBook())return;H().remove(upKey(key));rr()},

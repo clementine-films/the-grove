@@ -496,7 +496,7 @@
 
   // ---------- uploads (small PDFs and images kept; anything bigger lives in the team's own Drive)
   async function take(key,file){if(!file||!canEdit())return;const h=H();const n=String(file.name||'').slice(0,120);let u='';
-    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>600000){toast('This PDF is over 600 KB. Keep it in your Drive and link it from the asset or paper.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
+    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>GroveForms.MAXPDF){toast(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
       else{const o=await GroveImg.shrink(file,'line');if(!o){toast('This image is too detailed to keep.');return}u=o.u}}
     catch(x){toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
     h.put('dlx~'+key,{t:'dlx',ar:'deliv',w:['deliv'],d:{u,n,at:Date.now()}});if(UP.includes(key)){const o=rec();o.pw[key]='hand';put(o)}soon();h.flush()}

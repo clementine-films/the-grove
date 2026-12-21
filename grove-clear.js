@@ -273,7 +273,7 @@
 
   // a signed copy (or a clearance's paper): small files are kept; anything bigger is linked
   async function take(id,file,pre){if(!file||!canEdit())return;const key=(pre||'clx~')+id.slice(4);const h=H();const bk=pre&&pre!=='clx~'?id+pre:id;busy[bk]=true;render();let u='',n=String(file.name||'').slice(0,120);
-    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>600000){busy[bk]=false;render();toast('This PDF is over 600 KB. Keep it in your Drive and paste its link instead.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
+    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>GroveForms.MAXPDF){busy[bk]=false;render();toast(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
       else{const o=await GroveImg.shrink(file,'line');if(!o){busy[bk]=false;render();toast('This image is too detailed to keep. Paste a link to it instead.');return}u=o.u}}
     catch(x){busy[bk]=false;render();toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
     busy[bk]=false;h.put(key,{t:'clx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});

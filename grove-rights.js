@@ -54,7 +54,7 @@
   function put(o){const h=H();if(!h||!canEdit())return false;return h.put('rts',{t:'rts',ar:'rights',w:['rights'],d:o})}
   let soonT=0;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(()=>{if(ON())render()},0)};
   function mut(fn,quiet){if(!canEdit()){toast('You can view Rights, not change it');return}const o=rec();if(fn(o)===false)return;put(o);if(!quiet)soon()}
-  const fileRec=k=>{const h=H();const r=h&&h.get('rtx~'+k);return r&&r.d&&r.d.u?r.d:null};
+  const fileRec=k=>{const h=H();const r=h&&h.get('rtx~'+k);return r&&r.d&&(r.d.u||r.d.link)?r.d:null};
   const mny=id=>{const h=H();return Object.assign({},(h&&h.sens&&h.sens('rtm~'+id))||{})};
 
   // ---------- people
@@ -172,8 +172,8 @@
   const sel=(al,v,opts,on)=>`<select class="rt-in" aria-label="${e(al)}" ${canEdit()?'':'disabled'} onchange="${on}">${opts.map(x=>{const [k,l]=Array.isArray(x)?x:[x,x];return `<option value="${e(k)}" ${k===v?'selected':''}>${e(l)}</option>`}).join('')}</select>`;
   const fl=(l,c)=>`<label class="rt-f"><span>${l}</span>${c}</label>`;
   function upCell(key,label){const f=fileRec(key);const ed=canEdit();
-    if(f)return `<span class="rt-file"><button type="button" class="rt-a" onclick="GroveRights.view(${a(key)})">${e(f.n||label||'Paper')}</button>${ed?`<button type="button" class="rt-x" aria-label="Remove the paper" onclick="GroveRights.unfile(${a(key)},this)">✕</button>`:''}</span>`;
-    return ed?btn('Upload signed',`GroveRights.upload(${a(key)})`,{s:1}):'<span>None</span>'}
+    if(f)return `<span class="rt-file">${f.link&&!f.u?`<a class="rt-a" href="${e(f.link)}" target="_blank" rel="noopener">${e(f.n||'Signed · kept elsewhere')}${window.GROVE_AR||''}</a>`:`<button type="button" class="rt-a" onclick="GroveRights.view(${a(key)})">${e(f.n||label||'Paper')}</button>`}${ed?`<button type="button" class="rt-x" aria-label="Remove the paper" onclick="GroveRights.unfile(${a(key)},this)">✕</button>`:''}</span>`;
+    return ed?btn('Upload signed',`GroveRights.upload(${a(key)})`,{s:1})+' '+btn('Link',`GroveRights.linkIt(${a(key)})`,{s:1}):'<span>None</span>'}
   function ownerHTML(){const o=rec(),ed=canEdit(),ow=owner(o);const w=o.own||{k:'auto'};const P=people().filter(p=>p.kind==='crew'&&nameOf(p));
     const cur=w.k==='p'?'p:'+w.pid:w.k==='n'?'n':w.k==='c'?'c':'auto';const d=director();
     const opts=[['auto',d?`${nameOf(d)} · Director`:'The Director (from People)'],...P.filter(p=>!d||p.id!==d.id).map(p=>['p:'+p.id,`${nameOf(p)}${titles(p)[0]?' · '+titles(p)[0]:''}`]),['n','Another person…'],['c','A company…']];
@@ -230,7 +230,7 @@
 
   // ---------- the binder: the index as a PDF plus every linked paper, as its own files
   function papers(o){o=o||rec();const out=[];const h=H();if(!h)return out;
-    const own=(key,grp,n)=>{const f=fileRec(key);if(f)out.push({grp,n,file:f.n||'',u:f.u})};
+    const own=(key,grp,n)=>{const f=fileRec(key);if(f&&f.u)out.push({grp,n,file:f.n||'',u:f.u})};
     o.src.forEach(s=>own('s'+s.id,'1 Sources',T(s.what)||'Source'));
     writers(o).forEach(w=>own('w'+w.id,'2 Script',T(w.n)||'Writer'));
     const F=safe(()=>GroveClear.files(),[])||[];
@@ -273,7 +273,7 @@
 
   // ---------- uploads (small files kept; anything bigger is linked elsewhere)
   async function take(key,file){if(!file||!canEdit())return;const h=H();const n=String(file.name||'').slice(0,120);let u='';
-    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>600000){toast('This PDF is over 600 KB. Keep it in your Drive instead.');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
+    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>GroveForms.MAXPDF){toast(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
       else{const o=await GroveImg.shrink(file,'line');if(!o){toast('This image is too detailed to keep.');return}u=o.u}}
     catch(x){toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
     h.put('rtx~'+key,{t:'rtx',ar:'rights',w:['rights'],d:{u,n,at:Date.now()}});soon();h.flush()}
@@ -459,7 +459,9 @@
     fee(id,v,dflt){if(!editMoney())return;const h=H();const m=mny(id);const n=num(v);if(n==null)delete m.fee;else m.fee=n;if(dflt&&!m.acct)m.acct=dflt;h.sensPut('rtm~'+id,'money',m);soon()},
     upload(key){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,image/*';i.onchange=()=>take(key,i.files&&i.files[0]);i.click()},
     take,
-    view(key){const f=fileRec(key);if(!f)return;const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m)},
+    // P34: a signed paper kept elsewhere (Drive, email) is linked instead, and clears the gap the same way
+    async linkIt(key){if(!canEdit())return;const v=await GroveAsk.text('Link to the Signed Paper','','Paste a Drive or other link');const u=String(v||'').trim();if(!u)return;if(!/^https?:\/\//i.test(u)){toast('Paste a full link that starts with https://');return}H().put('rtx~'+key,{t:'rtx',ar:'rights',w:['rights'],d:{link:u,n:'Signed · kept elsewhere',at:Date.now()}});soon()},
+    view(key){const f=fileRec(key);if(!f)return;if(!f.u&&f.link){window.open(f.link,'_blank','noopener');return}const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m)},
     unfile(key,b){if(!conf(b))return;const h=H();if(h&&canEdit()){h.remove('rtx~'+key);soon()}},
     print(k){GrovePrint.print(src(k))},
     binder,binderFiles,indexPdf,

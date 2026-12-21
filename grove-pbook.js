@@ -311,7 +311,7 @@
     goF(f){GroveClear.tog('pbk:'+f,true);rr();setTimeout(()=>{const el=document.querySelector(`.pbk-f[data-f="${f}"]`);if(el)el.scrollIntoView({block:'start'})},40)},
     async dl(k){try{const o=await made(k);if(!o){tst(k==='budget'?'Start the budget in Budget & Books first':k==='sched'?'Put scenes on shoot days in the Schedule first':'Add cast and crew in People first');return}save(o.data,o.name)}catch(x){console.error(x);tst('The PDF could not be made')}},
     up(id){if(!canEd())return;const it=itOf(id);if(!it)return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);
-      try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){if(f.size>600000){tst('This PDF is over 600 KB');return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await f.arrayBuffer()))}
+      try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){if(f.size>GroveForms.MAXPDF){tst(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await f.arrayBuffer()))}
         else{const o=await GroveImg.shrink(f,'photo');if(!o){tst('This image can’t be kept here');return}u=o.u}}catch(x){tst('Save it as a PDF, JPG or PNG and try again');return}
       H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});rr()};i.click()},
     unup(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canEd())return;const it=itOf(id);const u=it&&upOf(it);if(u)H().remove(upKey(u.k));rr()},
