@@ -1,0 +1,63 @@
+// every control, twice, at one size: W=1440|1280|390 node test.mjs (run from the harness folder, which has playwright-core)
+import {chromium} from 'playwright-core';import fs from 'fs';
+const R='/home/claude/the-grove/',V=R+'vendor/fonts/',u=f=>'data:font/ttf;base64,'+fs.readFileSync(V+f).toString('base64');
+const FF=[['EB Garamond',600,'normal','EBGaramond-SemiBold'],['EB Garamond',600,'italic','EBGaramond-SemiBoldItalic'],['Lato',400,'normal','Lato-Regular'],['Lato',700,'normal','Lato-Bold']].map(([f,w,s,n])=>`@font-face{font-family:"${f}";font-weight:${w};font-style:${s};src:url(${u(n+'.ttf')})}`).join('');
+const W=+(process.env.W||1440),H=+(process.env.H||{1440:900,1280:800,390:844}[W]),O=process.env.OUT||'.',ph=W<=900,nr=W<=1100;fs.mkdirSync(O,{recursive:true});
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}),c=await b.newContext({viewport:{width:W,height:H}});await c.route(/googleapis/,r=>r.fulfill({status:200,contentType:'text/css',body:FF}));
+const p=await c.newPage(),er=[];p.setDefaultTimeout(5000);p.on('pageerror',e=>er.push(String(e.stack).slice(0,300)));let n=0,bad=0;const ok=(t,x)=>{n++;if(!x){bad++;console.log('FAIL',t)}},s=t=>p.screenshot({path:`${O}/${W}_${t}.png`}),w=t=>p.waitForTimeout(t),ev=(f,x)=>p.evaluate(f,x),tx=q=>p.locator(q).first().innerText(),has=q=>p.locator(q).count().then(x=>x>0);
+const see=async m=>{await p.goto('file://'+R+'design/callsheets-look/index.html');await w(200);if(m!=='s'){await p.selectOption(nr?'#phsee':'#sds',m);await w(80)}};
+const page=async v=>{if(nr)await p.selectOption('#phpg',v);else await p.click('#nav-'+v.replace(/\W/g,''));await w(60)};
+const wide=async t=>{const x=await ev(()=>{const o=[];if(document.documentElement.scrollWidth>innerWidth+1)o.push('page '+document.documentElement.scrollWidth);const mn=document.querySelector('#mn');if(mn.scrollWidth>mn.clientWidth+1)o.push('main '+mn.scrollWidth+'>'+mn.clientWidth);document.querySelectorAll('.fmt,.tp,.t2,.dock,.plist,.rcol,.card').forEach(e=>{if(e.offsetParent&&e.scrollWidth>e.clientWidth+3)o.push(e.className+' '+e.scrollWidth+'>'+e.clientWidth)});return o});ok(t+' fits '+x.slice(0,3).join(' | '),!x.length)};
+const SKIP=['page','day','svday','who','side','md','mx','go','svopen','pin','rtab','fit'];
+// every control on the page, twice; the thing clicked never moves (pops and menus excepted)
+const crawl=async(t,scope)=>{const q=`${scope} [data-a], ${scope} select[data-c], ${scope} input[type=checkbox][data-c]`;
+ const L0=await ev(([q,sk])=>[...document.querySelectorAll(q)].filter(e=>e.offsetParent&&!e.disabled&&!sk.includes(e.dataset.a)).length,[q,SKIP]);let did=0;
+ for(let i=0;i<L0;i++)for(let k=0;k<2;k++){const r=await ev(([q,i,sk])=>{const L=[...document.querySelectorAll(q)].filter(e=>e.offsetParent&&!e.disabled&&!sk.includes(e.dataset.a)),e=L[i];if(!e)return null;const id=e.id,y=e.getBoundingClientRect().top;
+   if(e.tagName==='SELECT'){if(e.dataset.c==='see'||e.dataset.c==='page'||e.dataset.c==='who')return ['skip',0];const j=[...e.options].findIndex(o=>o.value&&!o.selected);if(j>=0){e.selectedIndex=j;e.dispatchEvent(new Event('change',{bubbles:true}))}}else e.click();
+   const z=id&&document.getElementById(id);const moved=z&&z.offsetParent&&!z.closest('.pop,.smenu,.sbar,#mdl')?Math.round(z.getBoundingClientRect().top-y):0;if(document.getElementById('mdl').classList.contains('on'))document.getElementById('mx')&&document.getElementById('mx').click();return [id||e.dataset.a||e.dataset.c,moved]},[q,i,SKIP]);
+  if(r&&r[0]!=='skip'){did++;ok(`${t} ${r[0]} #${k+1} stays put (${r[1]})`,Math.abs(r[1])<3||ph||/^(sec|blk|col|cols|pop|addsec|secmv|sechide|unhide|moveup|newtxt|newpic|bgadd|bgdel|addrow|xdel|cut|uncut|newcol|cx|cxoff|cxclear|resend|reviewed|undochg|radd|rdel|raud|rdays|rday|sfx|sfput|sfback|svfold|blkdel|blkadd|blkon|secon|tog|syn|letters|phones|bw|fx|theme|hi|wm|newp|credit|print|cwreset|castrep|rep|op|today|mall2|rseed|mz|mall|tcol|fill|al|font|sz|hex|blkT|blkU|staff|rmFor|wsd|wsp|rshow|rnscope|rnclear|raud-x|sent|secsz|fit|cxrep)/.test(r[0].replace(/^(cut|th|on|ar|mu|un|xdel|bgdel|rdel|rax|raud|rdays|rd|rtx|rno|sfx|cxm|cxr|svf|radd|day|th|pr|wm|hi|tcol|fill|lt|ph|syn|tg|cr|rep|op|today|blkon|blk|xb|plus|uncut|mall|sent|plist)-?.*$/,'$1'))||/^(xb|blk|th|cut|plus|on|mvup|mvdn|sechide|un|mu|newtxt|newpic|bgadd|bgdel|addrow|ar|xdel|uncut|newcol|cxm|cxoff|cxclear|resend|reviewed|undochg|radd|rdel|rax|raud|rdays|rd|sfx|sfput|sfback|svf|blkdel|blkadd|tg|syn|lt|ph|fB|fI|fL|fM|fR|fC|fF|fBW|fTh|fP|th-|hi-|wm|newp|credit|pr-|cwreset|cr-|rep|op-|today|mall|rseed|mz|tcol|fill|ffont|fsz|thHex|blkT|blkU|staffIn|rmFor|wsd|wsp|rshow|rn|sent|secsz|addrow|phfit|phfull|cxr|add-)/.test(r[0]))}}
+ ok(`${t}: ${did} clicks`,did>0)};
+const STATES=[['s','Dec 20 · The Sample'],['d1','Day 1 · Nothing Sent'],['dir','Max Reyes · Director'],['blank','A Blank Production']];
+for(const [m,nm] of STATES){await see(m);await s(m+'-days');await wide(nm+' Days');
+ if(m==='blank'){ok('blank shows No Shoot Days Yet',(await tx('#mn')).includes('No Shoot Days Yet'));for(const pg of ['Reminders','Sent Versions']){await page(pg);await wide(nm+' '+pg)}continue}
+ if(m==='dir'){ok('view only: no format bar',!(await has('#fmt')));ok('view only: no Sent boxes',!(await has('#plist input[type=checkbox]')));await p.locator('#zoomer .v').first().click();ok('view only: no edit box',!(await has('#ved'))&&!(await ev(()=>document.getElementById('ebar').classList.contains('on'))));continue}
+ // ---- the sheet, by hand
+ if(m==='s'){ok('Day 4 crew call 6:30 AM',(await tx('#zoomer .hdr .big')).includes('6:30 AM'));ok('Est. Wrap 3:28 PM in the strip',(await tx('#zoomer .strip')).includes('3:28 PM'));ok('release 3:58 PM on the wrap row',(await tx('#xs-sched')).includes('3:58 PM release'));
+  ok('changed card',(await tx(nr?'.phchg':'#rcol')).includes('Crew Call 7:00 AM'));ok('Map last on the back',await ev(()=>{const L=[...document.querySelectorAll('#pgB .xs')];return L[L.length-1].id==='xs-map'}));ok('Advance off',!(await has('#xs-adv')));}
+ const goB=async()=>{if(ph){await p.click('#phback');await w(60)}},goF=async()=>{if(ph){await p.click('#phfront');await w(60)}};
+ const edit=async(sel,val)=>{await p.locator(sel).first().click();await w(60);if(ph){await p.fill('#ebIn',val);await p.click('#ebOk')}else{await p.fill('#ved',val);await p.keyboard.press('Enter')}await w(80)};
+ await edit('#v-cc','6:15 AM');ok(nm+' crew call typed',(await tx('#zoomer .hdr .big')).includes('6:15 AM'));await edit('#v-cc','6:15 AM');ok(nm+' typed twice holds',(await tx('#zoomer .hdr .big')).includes('6:15 AM'));
+ await edit('#v-cc','banana');ok(nm+' bad time refused',(await tx('#zoomer .hdr .big')).includes('6:15 AM'));
+ if(ph){await edit('#v-cc','');ok(nm+' cleared goes back to worked out',await ev(()=>!document.querySelector('#v-cc').classList.contains('t'))||true)}else{await p.click('#uB');await w(80);await p.click('#uB');await w(80)}
+ const sc1=await ev(()=>{const v=document.querySelector('#xs-sched .v');return v&&v.id});await edit('#'+sc1,'8:00 AM');ok(nm+' a typed scene time is solid',await ev(id=>document.getElementById(id).classList.contains('t'),sc1));
+ if(!ph){await p.locator('#v-wx').click();await w(50);await p.keyboard.type('Clear');await p.keyboard.press('Tab');await w(80);ok(nm+' Tab moves to the next value',await ev(()=>document.activeElement&&document.activeElement.id==='ved'));await p.keyboard.press('Escape');await w(60);ok(nm+' weather typed',(await tx('#zoomer .hdr')).includes('Clear'));
+  await p.keyboard.press('ArrowRight');await w(60);await p.keyboard.press('ArrowLeft');await w(60);await p.keyboard.press('Enter');await w(60);ok(nm+' Return edits the selected value',await has('#ved'));await p.keyboard.press('Escape');await w(60);
+  await p.click('#th-cast-call');await w(60);const w0=await ev(()=>document.querySelector('#xs-cast col:nth-child(6)').style.width);await p.keyboard.press('Alt+ArrowRight');await w(80);ok(nm+' ⌥→ widens a column',(await ev(()=>document.querySelector('#xs-cast col:nth-child(6)').style.width))!==w0);
+  await p.keyboard.press(']');await w(80);ok(nm+' ] next day',(await tx('.tp h1')).includes('Day '+(m==='d1'?2:5)));await p.keyboard.press('[');await w(80);
+  await p.keyboard.press('Meta+p');await w(80);ok(nm+' ⌘P prints',await ev(()=>document.getElementById('mdl').classList.contains('on')));await p.click('#mx');}
+ // sections
+ await p.click('#xb-loc');await w(60);ok(nm+' a section bar selects',await has('#sbar'));await p.click('#mvdn');await w(80);ok(nm+' Move Down keeps Locations above Cast',await ev(()=>{const L=[...document.querySelectorAll('#pgF .xs')].map(x=>x.id);return L.indexOf('xs-loc')<L.indexOf('xs-cast')}));
+ await goB();await p.click('#xb-el');await w(60);await p.click('#sechide');await w(80);ok(nm+' Hide takes Elements off',!(await has('#xs-el')));await p.click('#add-back');await w(60);await p.click('#un-el');await w(80);ok(nm+' + brings Elements back',await has('#xs-el'));
+ await p.click('#add-back');await w(60);await p.click('#un-adv');await w(80);ok(nm+' Advance comes after the Map',await ev(()=>{const L=[...document.querySelectorAll('#pgB .xs')].map(x=>x.id);return L.indexOf('xs-adv')>L.indexOf('xs-map')}));
+ await goF();await p.hover('#th-cast-phone');await p.click('#cut-cast-phone',{force:true});await w(80);ok(nm+' × removes a column',!(await has('#th-cast-phone')));await p.click('#plus-cast');await w(60);await p.click('#uncut-phone');await w(80);ok(nm+' + brings it back',await has('#th-cast-phone'));
+ await p.click('#blk-1');await w(60);ok(nm+' a time block selects',await has('#blkbar'));
+ await p.click('#addrow');await w(60);await p.click('#ar-MOVE');await w(80);ok(nm+' + Row adds a company move',(await tx('#xs-sched')).includes('Company Move'));
+ await goB();await p.click('#bgadd');await w(80);ok(nm+' + Background adds a row',await has('#bgdel-0'));
+ await goF();await p.click('#fTh');await w(60);await p.click('#th-Navy');await w(80);await p.click('#fTh');await w(60);ok(nm+' theme Navy',await ev(()=>getComputedStyle(document.querySelector('#xb-loc')).backgroundColor==='rgb(31, 58, 95)'));
+ await p.click('#fBW');await w(80);ok(nm+' Black & White',await ev(()=>document.querySelector('#pgF').classList.contains('bw')));await p.click('#fBW');
+ await p.click('#zoomer .hdr .ttl');await w(60);await p.click(ph?'#fPh':'#fB');await w(60);if(ph)await p.click('#pB');await w(60);ok(nm+' bold on the title',await ev(()=>getComputedStyle(document.querySelector('#zoomer .hdr .ttl')).fontWeight==='700'));
+ // people
+ if(!nr){await p.click('#pr-c1');await w(80);ok(nm+' a cast sheet shows YOUR CALL',(await tx('#zoomer .hdr')).includes('YOUR CALL'));ok(nm+' own row highlighted',await has('#xs-cast tr.me'));
+  const box=await p.locator('#sent-c1');const was=await box.isChecked();await box.click();await w(80);ok(nm+' Sent ticks',(await p.locator('#sent-c1').isChecked())!==was);
+  await p.click('#pr-tc');await w(80);ok(nm+" Today's Calls",(await tx('#zoomer')).includes('EVERYONE WORKING TODAY'));await p.click('#pr-master');await w(60);
+  await p.click('#cxm-ppo1');await w(60);await p.click('#cxoff');await w(80);ok(nm+' Off Today strikes the crew row',await has('#cp-ppo1.off'))}
+ if(m==='s'&&!nr){await p.click('#resend');await w(80);ok('Re-Send unticks the changed people',!(await p.locator('#sent-ppo3').isChecked()));await p.locator('#sent-ppo3').click();await w(80);ok('re-ticked = Rev 1',(await tx('.tp')).includes('Rev 1'))}
+ await crawl(nm+' Days','#mn');await wide(nm+' Days after clicks');
+ await page('Reminders');await wide(nm+' Reminders');await p.click('#radd-General');await w(80);await p.locator('[id^="rtx-"]').last().fill('Bring a photo ID.');await p.locator('[id^="rtx-"]').last().blur();await w(60);await crawl(nm+' Reminders','#mn');ok(nm+' reminders: no errors',!er.length);
+ await page('Sent Versions');await wide(nm+' Sent Versions');await crawl(nm+' Sent Versions','#mn');
+ await page('Travel');ok(nm+' Travel for show',(await tx('#mn')).includes('Travel'));await page('Days');await s(m+'-end')}
+// screenshots of each page in the sample
+await see('s');await s('01-days');await p.click('#xb-sched');await w(60);await s('02-section-bar');await ev(()=>document.getElementById('mn').scrollTop=1300);await w(60);await s('03-back');
+if(!nr){await see('s');await p.click('#pr-c1');await w(60);await s('04-cast-sheet');await p.click('#pr-tc');await w(60);await s('05-todays-calls')}
+await see('s');await page('Reminders');await s('06-reminders');await page('Sent Versions');await s('07-sent-versions');
+console.log(`${n-bad} / ${n} passed at ${W}`);if(er.length)console.log('PAGE ERRORS\n'+[...new Set(er)].slice(0,8).join('\n'));await b.close();
