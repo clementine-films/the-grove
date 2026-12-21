@@ -494,12 +494,9 @@
     meal(k,v){mut(day,o=>{o.meals=Object.assign({},o.meals||{});if(String(v).trim()==='')delete o.meals[k];else o.meals[k]=v})},
     pay(i,k,v){mutPay(day,p=>{const r=p.rows[i];if(!r)return false;r[k]=k==='amt'?String(v).replace(/[^0-9.]/g,''):v},k!=='amt')},
     payAdd(){mutPay(day,p=>{p.rows.push({id:nid(),to:'',what:'',amt:'',rc:'',d:day})})},payDel(i){mutPay(day,p=>{p.rows.splice(i,1)})},
-    async print(rn){const d=day;let pages;if(rn){const o=rec(d);const r=(o.revs||[]).find(x=>x.n===rn);if(!r||!r.frz)return;const Y=X(d);const Y2=Object.assign({},Y,{o:Object.assign({},Y.o,{appr:r.appr,frz:r.frz,sig:r.sig})});
+    print(rn){return GrovePrint.job(()=>api._print(rn))},async _print(rn){const d=day;let pages;if(rn){const o=rec(d);const r=(o.revs||[]).find(x=>x.n===rn);if(!r||!r.frz)return;const Y=X(d);const Y2=Object.assign({},Y,{o:Object.assign({},Y.o,{appr:r.appr,frz:r.frz,sig:r.sig})});
         const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${d} of ${ks.length}  ·  Rev ${r.n}`);const w=wmCfgB();
-        pages=await GrovePrint.build(`<section class="prpage portrait" data-foot="${foot}">${sheetHTML('front',Y2,false)}</section><section class="prpage portrait" data-foot="${foot}">${sheetHTML('back',Y2,false)}</section>`,{bw:!!w.bw,prep:''})}else pages=await build(d);let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
-      b.innerHTML='';pages.forEach(p=>b.appendChild(p));const m=document.getElementById('prMeasure');if(m)m.innerHTML='';document.body.style.page='port';const t=document.title;
-      document.title=typeof groveFile==='function'?groveFile('DPR',rn?[d,'Rev '+rn]:[d]):'DPR';document.body.classList.add('printing');
-      const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)},
+        pages=await GrovePrint.build(`<section class="prpage portrait" data-foot="${foot}">${sheetHTML('front',Y2,false)}</section><section class="prpage portrait" data-foot="${foot}">${sheetHTML('back',Y2,false)}</section>`,{bw:!!w.bw,prep:''})}else pages=await build(d);await GrovePrint.send(pages,typeof groveFile==='function'?groveFile('DPR',rn?[d,'Rev '+rn]:[d]):'DPR','port')},
     signedOff(d){const h=H();const r=h&&h.get('dpr~'+d);return signedOff(r&&r.d)},SIGN,
     castTimes(d){const Y=X(d);return castRows(Y).map(r=>({key:r.key,no:r.no,name:r.name,ch:r.ch,T:r.T}))},filed(d){const h=H();const r=h&&h.get('dpr~'+d);return !!(r&&r.d&&dprFiled(d,r.d))||dprFiled(d,null)},
     // tests

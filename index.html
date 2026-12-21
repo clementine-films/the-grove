@@ -478,7 +478,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 .prcat{font-size:13px;padding-left:8px;margin:14px 0 6px}.prpage .bd td.r,.prpage .dst td:first-child{white-space:nowrap}.prpage td.prdept{min-width:2.6in}.prpage .bd td:has(>.set){min-width:3.1in!important}.prpage .dst td:nth-child(5){min-width:2.2in!important}
 .prhd{position:relative}.prhd .prseal{position:absolute;right:0;top:0;width:.5in;opacity:.85}.prhd:has(.prseal){min-height:.45in;align-items:flex-end}.prhd .prseal~div:last-child{margin-right:.6in!important}.prhd .prseal~div:last-child{margin-right:1.05in}.prseal.big{position:absolute;right:.6in;bottom:.6in;width:3.2in;opacity:.95}.prcover .prct{text-align:center;margin-top:1.6in}.prcover h1{font-family:"EB Garamond",serif;font-size:40px;margin:0 0 10px}.prcover div{font-size:14px;margin-top:6px}
 .prfoot{font:700 8px Lato,sans-serif;color:#bd5103;text-align:center}.prfoot.bw{color:#111}.prfootprev{position:sticky;bottom:0;text-align:center}.prfootprev .prfoot{display:inline-block;background:#fff;padding:3px 8px}
-#prbody{display:none}.prpage.bw{filter:grayscale(1)}
+#prbody{display:none}.prpage.bw:not(.pgx){filter:grayscale(1)}
 .bbrev{max-height:60vh;overflow:auto}.bbrev h3{font-size:12px;text-transform:capitalize;margin:12px 0 4px}
 
 
@@ -1591,7 +1591,7 @@ let schTab='Board',dsDay=1,doodCat='Cast',calMonth=null,calXB=0,calXA=0,calSel=n
 const WK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const cal=()=>{P.cal=P.cal||{start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],city:'New York, NY',lat:40.7128,lng:-74.006,events:[],deadlines:[]};return P.cal};
 const isoD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const dIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const addD=(s,n)=>{const d=isoD(s);d.setDate(d.getDate()+n);return dIso(d)};const fmtLong=s=>isoD(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+const addD=(s,n)=>{const d=isoD(s);d.setDate(d.getDate()+n);return dIso(d)};const FLC={};const fmtLong=s=>FLC[s]||(FLC[s]=isoD(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}));
 // sunrise / sunset (NOAA method) in local minutes
 function sunAt(iso,lat,lng,zen,tz){const d=isoD(iso);const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);const lh=lng/15;const out=[];
  for(const rising of [true,false]){const t=N+((rising?6:18)-lh)/24;const M=0.9856*t-3.289;let L=M+1.916*Math.sin(M*Math.PI/180)+0.020*Math.sin(2*M*Math.PI/180)+282.634;L=(L+360)%360;
@@ -1954,7 +1954,6 @@ function doodSplit(html){if(!DOOD_SPLIT)return html;const t=document.createEleme
 function prReport(k,E){const days=prDays();const sv={dsDay,doodCat,sumGrid,schTab};let h='';const c=prCfg();
  try{
  if(k==='strip'){const lyI=c.layout??P.layout;h=prHead('Stripboard',(lys()[lyI]||{}).name)+prSchedSum(E,days);
-  for(const d of days){const div=document.createElement('div');div.innerHTML=schedHTML(E);}
   const full=document.createElement('div');full.innerHTML=(()=>{const st=schTab;schTab='Board';const o=schedHTML(E);schTab=st;return o})();
   full.querySelectorAll('.dayblock').forEach(db=>{const dh=db.querySelector('tr.dh[data-day]');if(dh&&!days.includes(+dh.dataset.day))db.remove()});full.querySelectorAll('.bonebox,.boardbar,.legend').forEach(e=>e.remove());
   const base=lys()[lyI]||lys()[0];const schd=days.flatMap(d=>BOARD[d].filter(r=>r.t==='STRIP').map(r=>S[r.sc]));const Lp={name:base.name,castNames:base.castNames,cols:base.cols.map(c=>({...c,on:c.on&&!(c.k==='adj'&&!schd.some(x=>x.adj))&&!(c.k==='bg'&&!schd.some(x=>+x.bg))}))};const keep=P.layout;applyLayout(full,Lp);P.layout=keep;h+=`<div class="prstrip">${prClean(full.innerHTML)}</div>`}

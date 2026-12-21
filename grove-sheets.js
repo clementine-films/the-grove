@@ -380,7 +380,7 @@
     try{if(window.GroveTMap){const r=GroveTMap.printHTML(d,{});if(r)await GroveTMap.prefetch(r.urls,4000)}}catch(x){}
     const R=GC().recipients(M);let list=ids==='all'?R:R.filter(r=>ids.includes(r.id));
     if(!list.length&&ids.includes('_master'))list=[masterRc(M)];
-    const out=[];for(const rc of list){let ps=await GrovePrint.build(sheetHTML(M,rc,L,o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});
+    const out=[];for(const rc of list){if(list.length>1)GrovePrint.step(list.indexOf(rc),list.length);let ps=await GrovePrint.build(sheetHTML(M,rc,L,o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});
       if(ps.length>2){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});if(p2.length<ps.length)ps=p2}
       // the map never runs off the back: when it doesn't fit there, it gets its own sheet
       const over=P=>P.some(p=>{const c=p.querySelector('.pgc');return c&&c._lim&&c.scrollHeight>c._lim+3});
@@ -388,7 +388,7 @@
         if(ps.length>3){const p2=await GrovePrint.build(sheetHTML(M,rc,Object.assign({},L,{compact:true}),o2),{prep:footer(M,rc),noMark:true,bw:!!wmCfgB().bw});if(p2.length<ps.length)ps=p2}}
       if(L.wm==='can'||L.wm==='name')ps.forEach(p=>{const f=p.querySelector('.pgf>span');if(!f)return;f.innerHTML=L.wm==='can'?'<img class="cx-wm can" src="wm_closed_r14.png" alt="">':'<span class="cx-wm nm">Clementine Films</span>'});
       if(o.even&&ps.length%2){const b=ps[ps.length-1].cloneNode(false);b.innerHTML='';out.push(...ps,b)}else out.push(...ps)}
-    MC=null;return out}
+    if(list.length>1)GrovePrint.step();MC=null;return out}
   // a Master even when no producer / director / 1st AD is on the day yet
   function masterRc(M){const x=M.crew.find(y=>!y.off)||{id:'_master',name:'',title:'',titles:[],depts:[],call:M.crewCall,rep:M.meetOp?'meet':'set',release:M.release};return {id:'_master',name:'Master',sub:'',sheet:'Master',x}}
   // a section made taller than its table: the extra height is shared evenly by the rows (text stays the same size)
@@ -397,14 +397,11 @@
     const box=ts.map(t=>t.parentElement.classList.contains('cx-cols')?t.parentElement:t);box.forEach(x=>x.style.flex='none');ts.forEach(t=>t.style.height='auto');
     const N=rs.map(r=>r.map(x=>x.offsetHeight));const T=ts.map(t=>t.offsetHeight);ts.forEach(t=>t.style.height='');box.forEach(x=>x.style.flex='');
     ts.forEach((t,i)=>{const extra=F[i]-T[i];if(extra<2||!rs[i].length)return;const add=extra/rs[i].length;rs[i].forEach((r,j)=>r.style.height=(N[i][j]+add)+'px')})})}
-  function printPages(pages,file){let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
-    b.innerHTML='';pages.forEach(p=>b.appendChild(p));even(b);const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML='';document.body.style.page='port';
-    const t=document.title;document.title=file;document.body.classList.add('printing');
-    const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
-    window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}
+  function printPages(pages,file){return GrovePrint.send(pages,file,'port',even)}
   const fname=(d,label)=>groveFile(label,[d],'');
-  async function print(d,ids,label){const ps=await pagesFor(d,ids,{even:ids==='all'||ids.length>1});if(!ps.length)return;
-    if(ids==='all'){const cp=await callsPages(d,{even:true});ps.unshift(...cp)}printPages(ps,fname(d,label))}
+  function print(d,ids,label){return GrovePrint.job(()=>print0(d,ids,label))}
+  async function print0(d,ids,label){const ps=await pagesFor(d,ids,{even:ids==='all'||ids.length>1});if(!ps.length)return;
+    if(ids==='all'){const cp=await callsPages(d,{even:true});ps.unshift(...cp)}await printPages(ps,fname(d,label))}
   async function fill(el,d,ids,o){const my=(fill.n=(fill.n||0)+1);const ps=await pagesFor(d,ids,o);if(my!==fill.n)return;el.innerHTML='';
     if(!ps.length){el.innerHTML='<div class="cs-empty">No one is working this day yet, so there is no sheet to show.</div>';return}
     ps.forEach(p=>{const w=document.createElement('div');w.className='pgw';w.style.width='calc(8.5in * var(--z))';w.style.height='calc(11in * var(--z))';w.appendChild(p);el.appendChild(w)});

@@ -3056,7 +3056,7 @@
     fileOpen(fid){const r=safe(()=>H().get(fid),null);if(!r||!r.d||!r.d.u)return;const m=r.d.m||(r.d.u.match(/^data:([^;]+)/)||[])[1]||'';
       if(/pdf/.test(m)&&window.GroveForms&&GroveForms.show){GroveForms.show(GroveForms.fromB64(r.d.u),m);return}const w=window.open();if(w)w.document.write(`<img src="${r.d.u}" style="max-width:100%">`)},
     fileDel(fid,b){if(!conf(b))return;const h=H();if(h&&canEdit()){h.remove(fid);soon()}},
-    print(){const s=prSrc;if(!s().h){toast('Nothing to print yet');return}GrovePrint.print(s);if(ON())render()},
+    print(){return GrovePrint.job(async()=>{const x=prSrc();if(!x.h){toast('Nothing to print yet');return}if(ON())render();await GrovePrint.print(()=>x)})},
     // read by the Cap Solver and later parts
     rec:()=>rec(),
     elements:()=>rec().el,

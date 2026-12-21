@@ -594,15 +594,16 @@
   function fillPages(pages){for(const p of pages){const c=p.querySelector('.pgc');if(!c)continue;const t=[...c.querySelectorAll('table.fill')].at(-1);if(!t)continue;
       const tb=t.tBodies[0];if(!tb)continue;const n=+t.dataset.cols||1;const lim=(c._lim||c.clientHeight)-4;const hh=c.style.height;c.style.height='auto';
       const mk=()=>{const r=document.createElement('tr');r.className='bl';if(t.dataset.row)r.innerHTML=t.dataset.row.replace('{n}',tb.rows.length+1);else for(let i=0;i<n;i++)r.appendChild(document.createElement('td'));return r};
-      for(let g=0;g<80;g++){const r=mk();tb.appendChild(r);if(c.offsetHeight>lim){r.remove();break}}c.style.height=hh}}
+      // two blank rows give the height of one; the rest go in together, then settle on what fits
+      const add=()=>{const r=mk();tb.appendChild(r);return r};let g=0;add();g++;if(c.offsetHeight>lim){tb.lastElementChild.remove();c.style.height=hh;continue}
+      const h1=c.offsetHeight;add();g++;const h2=c.offsetHeight;if(h2>lim){tb.lastElementChild.remove();c.style.height=hh;continue}
+      for(let k=Math.min(80-g,Math.floor((lim-h2)/Math.max(1,h2-h1)));k>0;k--){add();g++}
+      while(g>2&&c.offsetHeight>lim){tb.lastElementChild.remove();g--}
+      while(g<80){add();g++;if(c.offsetHeight>lim){tb.lastElementChild.remove();break}}c.style.height=hh}}
   const bwOn=()=>!!wmCfgB().bw;
   async function out(h,file,preview){const w=wmCfgB();const opt={bw:!!w.bw,prep:'',light:w.seal==='pages'?(w.bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''};
-    const pages=await GrovePrint.build(h,opt);fillPages(pages);if(preview)return pages;
-    let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
-    b.innerHTML='';pages.forEach(p=>b.appendChild(p));const m=document.getElementById('prMeasure');if(m)m.innerHTML='';
-    document.body.style.page='port';const t=document.title;document.title=file;document.body.classList.add('printing');
-    const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
-    window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80);return pages.length}
+    const pages=await GrovePrint.build(h,opt);fillPages(pages);if(w.bw)GrovePrint.gray(pages);if(preview)return pages;
+    await GrovePrint.send(pages,file,'port');return pages.length}
   const fname=(label,d)=>typeof groveFile==='function'?groveFile(label,d!=null?[d]:null):label;
   function markPrinted(d,fs){const h=H();if(!h||!canEdit())return;const o=rec(d);let ch=false;for(const f of fs)if(!o.printed[f]){o.printed[f]=Date.now();ch=true}if(ch)put(d,o)}
 
@@ -780,7 +781,7 @@
     camDel(i){const c=cfg();const id=c.cams[i]&&c.cams[i].id;if(!id)return;mutCfg(x=>{x.cams.splice(i,1)})},
     // printing
     async print(f,how){const d=day;await out(wrapStyle(formHTML(f,d,how||'blank',1)+(f==='cont'&&how==='filled'?formHTML('log',d,'filled',1):'')),fname(FN(f)+(how==='filled'?'':'_Blank'),d));if(how!=='filled')markPrinted(d,[f])},
-    async printPacket(){const d=day;const L=locsOf(d);let h='';const fs=[];
+    printPacket(){return GrovePrint.job(()=>GroveOnset._packet())},async _packet(){const d=day;const L=locsOf(d);let h='';const fs=[];
       for(const [k] of packetForms(d)){if(k==='log')continue;const p=pk(k);if(!p.on)continue;fs.push(k);h+=formHTML(k,d,'blank',p.n)}
       h=wrapStyle(h);if(window.GroveSides&&pk('sides').on)h+=GroveSides.build(d);
       if(window.GroveLinedPrint&&pk('lined').on){const ln=GroveLinedPrint.day(d);for(let i=0;i<pk('lined').n;i++)h+=ln.replace(/data-grp="ln(\d+)"/,`data-grp="ln$1_${i}"`)}

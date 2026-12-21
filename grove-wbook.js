@@ -235,7 +235,8 @@
       `<section class="prpage portrait"><div class="wb-tc" style="--th:${th()}"><h2 class="wb-th2">Contents</h2>${G.map(([g,gn])=>{const T=toc.filter(t=>byK[t.k].g===g);return T.length?`<div class="wb-tgh">${e(gn)}</div>`+T.map(t=>`<div class="wb-ttr"><b>${e(byK[t.k].n)}</b><i></i><span>${t.p==null?'':t.p}</span></div>`).join(''):''}).join('')}</div></section>`}
   let busyB=false;
   async function book(rcId,prog){const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;const keys=chosen(R,rc);const out=[];const toc=[];
-    for(let i=0;i<keys.length;i++){const k=keys[i];if(prog)prog(i,keys.length,byK[k].n);let P=[];try{P=await byK[k].pages()||[]}catch(x){console.warn('wrap book',k,x)}if(P.length){toc.push({k,n:P.length});out.push(P)}}
+    for(let i=0;i<keys.length;i++){const k=keys[i];if(prog)prog(i,keys.length,byK[k].n);GrovePrint.step(i,keys.length);let P=[];try{P=await byK[k].pages()||[]}catch(x){console.warn('wrap book',k,x)}if(P.length){toc.push({k,n:P.length});out.push(P)}}
+    GrovePrint.step();
     // the front (cover + contents) first with blank numbers to learn its length, then again with them
     let front=await GrovePrint.build(cover(R,rc,toc.map(t=>({k:t.k}))),opt());let at=front.length+1;const T2=toc.map(t=>{const o={k:t.k,p:at};at+=t.n;return o});
     front=await GrovePrint.build(cover(R,rc,T2),opt());const pages=front.concat(...out);
@@ -245,9 +246,7 @@
   function fname(R,rc){const F0=final(R);const F=F0&&!changed(R).length?F0:null;const v='v'+(F?F.n:F0?F0.n+1:nextN(R))+(F?'':'_Draft');let f=typeof groveFile==='function'?groveFile('Wrap Book',null,v):'Wrap Book';
     if(rc)f+='_'+rc.n.split(/\s+/).filter(Boolean).map(x=>x[0]).join('').toUpperCase();return f}
   async function pdf(rcId){if(busyB)return;busyB=true;GrovePrint.busy(true);try{const {pages,file}=await book(rcId);if(!pages.length){toast('Nothing ticked');return}
-      let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}b.innerHTML='';pages.forEach(p=>b.appendChild(p));
-      const m=document.getElementById('prMeasure');if(m)m.innerHTML='';document.body.style.page='port';const t=document.title;document.title=file;document.body.classList.add('printing');
-      const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}
+      await GrovePrint.send(pages,file,'port')}
     finally{busyB=false;GrovePrint.busy(false)}}
   async function preview(rcId){if(busyB)return;busyB=true;GrovePrint.busy(true);let res;try{res=await book(rcId)}finally{busyB=false;GrovePrint.busy(false)}
     const w=document.createElement('div');w.className='wb-pv';w.id='wbPv';w.innerHTML=`<div class="bar">Preview · ${res.pages.length} pages<span class="r"><button class="wr-btn" onclick="document.getElementById('wbPv').remove()">Close</button></span></div><div class="pg prpages"></div>`;

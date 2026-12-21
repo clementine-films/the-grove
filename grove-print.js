@@ -16,6 +16,7 @@
   .pgx .pgf{position:absolute;left:0;right:0;bottom:0;height:${FOOT+M}in;display:flex;align-items:center;justify-content:space-between;padding:0 ${M}in ${M*0.55}in;box-sizing:border-box;font:700 8px Lato,sans-serif}
   .pgx .pgf .mk{background:#bd5103;color:#f6efe3;letter-spacing:.6px;padding:3px 7px;font-size:7.5px}
   .pgx.bw .pgf .mk{background:#111}
+  .pgx.bw img,.pgx.bw canvas,.pgx.bw .gbw{filter:grayscale(1)}
   .pgx .pgf .pf{color:#bd5103;flex:1;text-align:center}.pgx.bw .pgf .pf{color:#111}
   .pgx .pgf .pn{color:#111;min-width:60px;text-align:right}
   .pgx .prlight{position:absolute;left:50%;top:50%;width:5in;transform:translate(-50%,-50%);opacity:.12;pointer-events:none}
@@ -88,23 +89,29 @@
     const rows=[...body.rows];const shell=t.cloneNode(false);
     [...t.children].forEach(c=>{if(c.tagName!=='TBODY')shell.appendChild(c.cloneNode(true))});
     const nb=document.createElement('tbody');shell.appendChild(nb);parent.appendChild(shell);
-    let i=0;
-    for(;i<rows.length;i++){nb.appendChild(rows[i]);if(!fits(parent.closest('.pgc'))){rows[i].remove();break}}
+    const pg=parent.closest('.pgc');rows.forEach(x=>nb.appendChild(x));let i=rows.length;
+    if(!fits(pg)){const end=nb.getBoundingClientRect().bottom,z=(pg.getBoundingClientRect().height/pg.offsetHeight)||1,over=pg.offsetHeight-(pg._lim-3);
+      const cut=end-over*z;const bot=rows.map(x=>x.getBoundingClientRect().bottom);i=bot.findIndex(b=>b>cut);if(i<0)i=rows.length;
+      for(let k=rows.length-1;k>=i;k--)rows[k].remove();
+      // the rest of the table can change how wide its columns are: settle on the row that really fits
+      while(i>0&&!fits(pg)){i--;rows[i].remove()}
+      while(i<rows.length){nb.appendChild(rows[i]);if(fits(pg)){i++;continue}rows[i].remove();break}}
     // a day heading row goes with the rows after it
     while(i<rows.length&&nb.rows.length&&HEADROW.split(',').some(c=>nb.rows[nb.rows.length-1].classList.contains(c))){const r=nb.rows[nb.rows.length-1];r.remove();i--;rows[i]=r}
     if(i>=rows.length)return null;
-    if(!nb.rows.length){shell.remove();return t}
+    if(!nb.rows.length){shell.remove();rows.forEach(r=>body.appendChild(r));return t}   // nothing fits here: the table moves on whole, first row included
     const rem=t.cloneNode(false);[...t.children].forEach(c=>{if(c.tagName!=='TBODY')rem.appendChild(c.cloneNode(true))});
     const rb=document.createElement('tbody');rows.slice(i).forEach(r=>rb.appendChild(r));rem.appendChild(rb);rem.dataset.cont='1';
     return rem}
 
   // A report section → its pages. .prbreak forces a new page.
-  function paginate(sec,bw){
+  const weight=n=>isEl(n)?Math.max(1,n.getElementsByTagName('tr').length):1;
+  async function paginate(sec,bw,tick){
     const ori=sec.classList.contains('portrait')?'portrait':'landscape';const pages=[];
     if(sec.classList.contains('prcover')){const b=blank(ori,bw);b.c.innerHTML=sec.innerHTML;b.p.classList.add('prcover');pages.push(b);return pages}
     let cur=blank(ori,bw);pages.push(cur);const run=sec.dataset.run||'';
     const runHd=()=>{if(run){const d=document.createElement('div');d.className='pgcont run';d.innerHTML=run;cur.c.appendChild(d)}};
-    const queue=kids(sec);
+    const queue=kids(sec);const W=queue.reduce((a,n)=>a+weight(n),0)||1;
     let dayHd='';
     const next=lead=>{const h=cur.c.querySelector('.dsh h2');if(h)dayHd=h.textContent.replace(/\s*—.*$/,'');cur=blank(ori,bw);pages.push(cur);runHd();
       if(dayHd&&lead&&!matches(lead,'.dsh,.prbreak')){const d=document.createElement('div');d.className='pgcont';d.textContent=dayHd+' · continued';cur.c.appendChild(d)}};
@@ -118,29 +125,32 @@
       // an end-of-day bar takes the block before it along (never alone at the top of a page)
       if(r===n&&matches(n,'.dseod,.grand-t')&&kids(cur.c).filter(k=>!matches(k,'.pgcont')).length>1){const pv=kids(cur.c).at(-1);pv.remove();carry.unshift(pv)}
       if(r===n)while(kids(cur.c).length>1&&matches(kids(cur.c).at(-1),HEAD)){const hd=kids(cur.c).at(-1);hd.remove();carry.unshift(hd)}
-      next(carry[0]||r);queue.unshift(...carry,r)}
+      next(carry[0]||r);queue.unshift(...carry,r);if(tick)await tick(1-queue.reduce((a,n)=>a+weight(n),0)/W)}
     return pages.filter(b=>!empty(b.c))}
 
   // Mark continued stripboard days and tables so a reader knows the day carries on.
   function markCont(b){b.c.querySelectorAll('table[data-cont]').forEach(t=>{const dh=t.querySelector('tr.dh .dhin .t');if(dh&&!dh.querySelector('.ct')){const s=document.createElement('small');s.className='ct';s.textContent=' continued';dh.appendChild(s)}})}
 
   // Main: the sections from prPages() → finished page elements (still in the measuring host; caller moves them).
-  // "Preparing pages" with a progress bar, on screen while any print or preview is being laid out
+  // "Preparing Pages" with a progress bar, on screen while any print or preview is being laid out
   let busyN=0,busyT=0;
-  function busy(frac){let el=document.getElementById('prBusy');if(!el){el=document.createElement('div');el.id='prBusy';el.setAttribute('role','status');el.innerHTML='<span>Preparing pages…</span><div class="tr"><div class="br"></div><div class="sl"></div></div>';document.body.appendChild(el)}
-    clearTimeout(busyT);el.hidden=false;if(frac!=null)el.querySelector('.br').style.transform=`scaleX(${Math.max(.05,Math.min(1,frac))})`}
+  function busy(frac,label){let el=document.getElementById('prBusy');if(!el){el=document.createElement('div');el.id='prBusy';el.setAttribute('role','status');el.innerHTML='<span>Preparing Pages</span><div class="tr"><div class="br"></div><div class="sl"></div></div>';document.body.appendChild(el)}
+    clearTimeout(busyT);el.hidden=false;const tx=label||'Preparing Pages',sp=el.firstElementChild;if(sp.textContent!==tx)sp.textContent=tx;if(frac!=null)el.querySelector('.br').style.transform=`scaleX(${Math.max(.05,Math.min(1,frac))})`}
   function idle(){clearTimeout(busyT);busyT=setTimeout(()=>{if(busyN>0)return;const el=document.getElementById('prBusy');if(el){el.hidden=true;el.querySelector('.br').style.transform='scaleX(.05)'}},350)}
-  const paint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-  async function build(h,opt){busyN++;if(busyN===1)busy(null);try{await paint();return await build0(h,opt,f=>{if(busyN===1)busy(f)})}finally{busyN--;idle()}}
+  const paint=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,150)});   // never waits on a window that isn't being drawn
+  const within=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+  let line=Promise.resolve();
+  async function build(h,opt){const before=line;let done;line=new Promise(r=>done=r);const top=!busyN;busyN++;if(part)busy(part[0]/part[1]);else if(top)busy(null);
+    try{await before;await paint();return await build0(h,opt,f=>{if(!jobN||busyN<=2)busy(part?(part[0]+f)/part[1]:f)})}finally{busyN--;done();idle()}}
   async function build0(h,opt,prog){
-    if(document.fonts&&document.fonts.ready)try{await document.fonts.ready}catch(e){}
+    if(document.fonts&&document.fonts.status!=='loaded')await within(document.fonts.ready,2500);
     const hs=host();hs.innerHTML='';
     const t=document.createElement('div');t.innerHTML=h;
     const secs=[...t.querySelectorAll(':scope>section.prpage')];
-    let out=[];for(const s of secs){const bw=s.classList.contains('bw')||opt.bw;
+    let out=[],t0=performance.now();for(const s of secs){const bw=s.classList.contains('bw')||opt.bw;
       if(s.classList.contains('prcover')){const first=secs.find(x=>!x.classList.contains('prcover'));if(first&&first.classList.contains('portrait'))s.classList.add('portrait');else s.classList.add('landscape')}
-      const ps=paginate(s,bw);ps.forEach(b=>{b.foot=s.dataset.foot;b.grp=s.dataset.grp});out=out.concat(ps);
-      if(secs.length>1){prog((secs.indexOf(s)+1)/secs.length);await paint()}}
+      const at=secs.indexOf(s);const ps=await paginate(s,bw,async f=>{if(performance.now()-t0<70)return;prog((at+Math.max(0,f))/secs.length);await paint();t0=performance.now()});ps.forEach(b=>{b.foot=s.dataset.foot;b.grp=s.dataset.grp});out=out.concat(ps);
+      if(performance.now()-t0>70){prog((at+1)/secs.length);await paint();t0=performance.now()}}
     out.forEach(b=>{markCont(b);b.c.style.height=b.c._h});
     const N=out.length;
     // page references (e.g. the budget Topsheet's Page column): [data-pgof=k] shows the page where [data-pgcat=k] first lands
@@ -150,30 +160,52 @@
       const f=document.createElement('div');f.className='pgf';
       const noMk=opt.noMark||(typeof wmCfgB==='function'&&wmCfgB().mark===false);f.innerHTML=`${noMk?'<span style="min-width:60px"></span>':'<span class="mk">Clementine Films • The Grove</span>'}<span class="pf">${b.foot!=null?b.foot:(opt.prep||'')}</span><span class="pn">${b.grp?`${out.slice(0,i+1).filter(x=>x.grp===b.grp).length} of ${out.filter(x=>x.grp===b.grp).length}`:`${i+1} of ${N}`}</span>`;
       b.p.appendChild(f)});
-    return out.map(b=>b.p)}
+    const P=out.map(b=>b.p);if(P.some(p=>p.classList.contains('bw')))gray(P);return P}
+
+  // Black & White: every color is set to its own gray, so the page prints as text and lines. (A gray filter over the page
+  // made Chrome turn each page into a picture: up to 30 times slower, and a file 20 times bigger.) Only pictures keep the filter.
+  const GP=['color','background-color','border-top-color','border-right-color','border-bottom-color','border-left-color','outline-color','text-decoration-color','box-shadow','background-image'],GS=['fill','stroke','stop-color'];
+  const RGB=/rgba?\(\s*([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)([^)]*)\)/g;
+  const toGray=v=>v.replace(RGB,(m,r,g,b,a)=>{if(r===g&&g===b)return m;const y=Math.round(.2126*r+.7152*g+.0722*b);return a?`rgba(${y}, ${y}, ${y}${a})`:`rgb(${y}, ${y}, ${y})`});
+  function gray(pages){const todo=[];
+    for(const p of pages){if(!p.classList.contains('bw'))continue;for(const n of [p,...p.querySelectorAll('*')]){if(n.tagName==='STYLE'||n.tagName==='IMG')continue;const c=getComputedStyle(n);
+      for(const k of (n instanceof SVGElement?GP.slice(0,1).concat(GS):GP)){const v=c.getPropertyValue(k);if(!v||v==='none')continue;const w=toGray(v);if(w!==v)todo.push([n,k,w])}
+      for(const x of ['::before','::after']){const q=getComputedStyle(n,x);if(q.content&&q.content!=='none'&&q.content!=='normal'&&GP.slice(0,6).some(k=>{const v=q.getPropertyValue(k);return toGray(v)!==v})){todo.push([n]);break}}}}
+    for(const [n,k,w] of todo)if(k)n.style.setProperty(k,w,'important');else n.classList.add('gbw')}
+
+  // ---- the one way out to the printer: the pages go in, everything they need arrives, then the print window opens.
+  // The card stays on screen until it does.
+  let jobN=0,part=null;
+  // a packet made of several builds (call sheets, the Wrap Book) shows one bar for the whole of it
+  function step(i,n){part=n?[i,n]:null}
+  async function job(fn){jobN++;busyN++;busy(null);try{await paint();return await fn()}finally{jobN--;busyN--;if(!jobN)part=null;idle()}}
+  async function send(pages,file,page,prep){if(!pages||!pages.length)return;
+    return job(async()=>{busy(1);
+      let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
+      b.innerHTML='';pages.forEach(p=>b.appendChild(p));if(prep)prep(b);host().innerHTML='';
+      const im=[...b.querySelectorAll('img')];im.forEach(i=>i.loading='eager');
+      if(document.fonts&&document.fonts.status!=='loaded')await within(document.fonts.ready,2500);
+      await within(Promise.all(im.map(i=>i.complete?0:new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}))),8000);
+      busy(1,'Opening The Print Window');await paint();await paint();
+      const t=document.title;document.body.style.page=page||(pages[0].classList.contains('portrait')?'port':'land');document.title=file||t;document.body.classList.add('printing');
+      let over=false;const done=()=>{if(over)return;over=true;document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
+      window.addEventListener('afterprint',done);window.print()})}
 
   let seq=0;
   // One switch for every tool's printing (kept on this computer, same as the Schedule's print options)
   function bwToggle(){const w=typeof wmCfgB==='function'?wmCfgB():{};return `<label class="gp-bw"><input type="checkbox" ${w.bw?'checked':''} onchange="GrovePrint.setBW(this.checked)"> Printing in B&amp;W</label><label class="gp-bw"><input type="checkbox" ${w.mark===false?'':'checked'} onchange="GrovePrint.setMark(this.checked)"> Clementine Films credit</label>`}
   function setMark(v){const w=wmCfgB();w.mark=!!v;wmSave(w);render()}
   function setBW(v){const w=wmCfgB();w.bw=!!v;wmSave(w);render()}
-  window.GrovePrint={build,bwToggle,setBW,setMark,busy(on){if(on){busyN++;busy(null)}else{busyN=Math.max(0,busyN-1);idle()}},
+  window.GrovePrint={build,send,job,step,gray,bwToggle,setBW,setMark,busy(on){if(on){busyN++;busy(null)}else{busyN=Math.max(0,busyN-1);idle()}},
     // fill the preview area with the real pages
     async preview(el,get){const my=++seq;const {h,sel,opt}=(get||prOpts)();if(!sel.length){el.innerHTML='<div class="hempty">Tick a report to see it here.</div>';return}
       const pages=await build(h,opt);if(my!==seq)return;
       el.innerHTML='';pages.forEach(p=>{const w=document.createElement('div');w.className='pgw';const [a,b]=SZ[p.classList.contains('portrait')?'portrait':'landscape'];w.style.width=`calc(${a}in * var(--z))`;w.style.height=`calc(${b}in * var(--z))`;w.appendChild(p);el.appendChild(w)});
       const n=document.getElementById('prCount');if(n)n.textContent=`${pages.length} page${pages.length===1?'':'s'}`;
       host().innerHTML=''},
-    async print(get){const {h,sel,opt,file}=(get||prOpts)();if(!sel.length)return;
-      const pages=await build(h,opt);
-      let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
-      b.innerHTML='';pages.forEach(p=>b.appendChild(p));host().innerHTML='';
-      const first=pages[0]&&pages[0].classList.contains('portrait')?'port':'land';
-      document.body.style.page=first;
-      const t=document.title;document.title=file||prFileName(sel.length>1?'Package':sel[0][1]);
-      document.body.classList.add('printing');
-      const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
-      window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}};
+    // the Schedule's own prints are read at the click (its buttons choose a report only for that moment); the others once the card is up
+    async print(get){const now=get?null:prOpts();if(now&&!now.sel.length)return;return job(async()=>{const {h,sel,opt,file}=now||get();if(!sel.length)return;
+      const pages=await build(h,opt);await send(pages,file||prFileName(sel.length>1?'Package':sel[0][1]))})}};
 
   function prOpts(){const {h,sel}=prPages();const w=wmCfgB(),c=prCfg(),bw=!!(w.bw||c.bw);const d=new Date(),date=`${d.getMonth()+1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`;
     return {h,sel,opt:{bw,prep:w.prep&&w.name?`Prepared for ${esc(w.name)} · ${date} · CF`:'',light:w.seal==='pages'?(bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''}}}
