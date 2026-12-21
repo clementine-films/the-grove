@@ -1279,7 +1279,8 @@
     const D=typeof DAYS!=='undefined'&&DAYS?DAYS:{};const dk=dayKeys();const td=today();
     const F={E,now,td,dk,D,
       dIso:d=>(D[d]||{}).iso||'',
-      dLen:d=>{const L=(E.L||{})[d];return L&&L.wrap!=null&&L.call!=null?L.wrap-L.call:null},
+      // P18 (Dec 21): a day the Day Tracker is running reads the tracker's own projection (actual times so far + what is left), not the plan
+      dLen:d=>{const M=safe(()=>window.GroveLive&&GroveLive.has(d)?GroveLive.model(d):null,null);if(M&&M.crewEnd!=null&&M.call!=null)return Math.round(M.crewEnd-M.call);const L=(E.L||{})[d];return L&&L.wrap!=null&&L.call!=null?L.wrap-L.call:null},
       dCall:d=>{const L=(E.L||{})[d];const iso=(D[d]||{}).iso;return iso?isoTs(iso,L&&L.call!=null?L.call:(D[d]||{}).call||0):null},
       upcoming:d=>{const iso=(D[d]||{}).iso;return !iso||iso>=td},
       scDur:(d,sc)=>{const L=(E.L||{})[d];const r=L&&(L.rows||[]).find(x=>x.t==='STRIP'&&String(x.sc)===String(sc));return r?r.dur:null},
@@ -1367,7 +1368,7 @@
     out.d.push({id:'cap',k:'knot',goal:{k:'money',need:over},gscs:scKeys(),t:`The estimate is ${sqMoney(over)} over the cap`,els:[...(x?[x.id]:[]),...g1.map(c=>c.el)],by:byN?endOf(byN):null,noTime:1,lanes:['bud','story','ppl'],scs:[],st:'Money to confirm',
       nothing:`The estimate stays ${sqMoney(over)} over the cap${x&&x.tier==='Fixed'?'. The cap is Fixed, so nothing else can be booked until it’s covered.':'.'}`,rec:'A',note:x&&x.tier==='Fixed'?'Raising the cap isn’t offered: it’s Fixed.':'',opts,cover:G,never,cell:['Budget','prep']})},
   // 2b · Needs over what their account holds
-  function needsOver(o,F,out){if(!BBready())return;const X=safe(()=>GroveBB.calc(),null);if(!X)return;const by={};needs().forEach(n=>{if(n.cut)return;const m=nMoney(n.id);const est=safe(()=>GroveBB.num(m.est),null);if(est==null||!m.acct||m.bud)return;const a=kCode(m.acct);(by[a]=by[a]||{t:0,n:[],dept:n.dept,by:[]}).t+=est*(+n.q||1)/(+n.q||1);by[a].n.push(n.n);[n.by,n.pu].forEach(d=>{if(d&&d>=F.td)by[a].by.push(d)})});
+  function needsOver(o,F,out){if(!BBready())return;const X=safe(()=>GroveBB.calc(),null);if(!X)return;const by={};needs().forEach(n=>{if(n.cut)return;const m=nMoney(n.id);const est=safe(()=>GroveBB.num(m.est),null);const ac=m.acct||safe(()=>GroveNeeds.acctOf(n),'');if(est==null||!ac||m.bud)return;const a=kCode(ac);(by[a]=by[a]||{t:0,n:[],dept:n.dept,by:[]}).t+=est;by[a].n.push(n.n);[n.by,n.pu].forEach(d=>{if(d&&d>=F.td)by[a].by.push(d)})});
     for(const a in by){const tot=(X.acc[a]||{}).t||0;if(!tot||by[a].t<=tot)continue;const ov=Math.ceil(by[a].t-tot);out.q.push({id:'nov:'+a,t:`${acctFull(a)}: Needs are ${sqMoney(ov)} over the account`,f:by[a].n.slice(0,3).join(', '),o:leadOf(by[a].dept)||meN(),go:['needs','Needs'],by:by[a].by.length?endOf(by[a].by.sort()[0]):null})}},
   // 3 · a role isn't cast · an actor isn't free on a day they work
   function cast(o,F,out){castKeys().forEach(ck=>{const scs=castScs(ck).filter(sc=>scDay(sc));if(!scs.length)return;const ds=[...new Set(scs.map(scDay))].sort((p,q)=>F.dk.indexOf(p)-F.dk.indexOf(q)).filter(F.upcoming);if(!ds.length)return;
@@ -1781,7 +1782,7 @@
   function floorStale(C){const F=C.F,td=F.td;const out=[];const E=safe(()=>GroveBBX.entries(),[])||[];
     const past=F.dk.filter(d=>F.dIso(d)&&F.dIso(d)<td);const dl=past[past.length-1];
     if(dl){const iso=F.dIso(dl),t0=isoTs(iso,0);if(!E.some(r=>(r.dt&&r.dt>=iso)||(+r.at||0)>=t0))out.push(`${dayName(dl)} has passed with no expense entered since`)}
-    const nb=needs().filter(n=>!n.cut&&['buy','rent','bar'].includes(n.src||'buy')&&['Ordered','Picked up','In hand'].includes((NLAD[n.src]||NLAD.buy)[(+n.st||1)-1])&&!nMoney(n.id).ex).length;if(nb)out.push(`${plural(nb,'purchase')} not in Expenses yet`);
+    const nb=safe(()=>GroveNeeds.unposted().length,0);if(nb)out.push(`${plural(nb,'purchase')} not in Expenses yet`);
     const vp=(safe(()=>GroveBBX.X().vp,[])||[]).filter(v=>!v.paid&&v.due&&v.due<td).length;if(vp)out.push(`${plural(vp,'payment')} past due and not marked paid`);
     return out}
   // A(16) (Dec 15): Held stops being only a label. Likely = Base goes into Budget & Books now as an Allow line in its account;
@@ -1797,7 +1798,9 @@
     const c0=Object.assign({tc:{},draws:[],wrap:{}},clone(h.sens('bbc')||{}));const dr=(c0.draws||[]).filter(z=>z.rk);
     if(Object.keys(hi).some(id=>{const z=dr.find(y=>y.rk===id);return !z||+z.amt!==hi[id].amt})||dr.some(z=>!hi[z.rk])){c0.draws=(c0.draws||[]).filter(z=>!z.rk||hi[z.rk]);for(const id in hi){const z=c0.draws.find(y=>y.rk===id);if(z){z.amt=hi[id].amt;z.why=`Risk · ${hi[id].n} · High, held`}else c0.draws.push({id:'rk'+id,dt:today(),to:hi[id].to,why:`Risk · ${hi[id].n} · High, held`,amt:hi[id].amt,hold:true,rk:id})}h.sensPut('bbc','money',c0)}}
   let rkT=0;const rkSoon=()=>{clearTimeout(rkT);rkT=setTimeout(()=>{const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('.zrisk')){rkSoon();return}safe(()=>rkSync())},700)};// waits while she's still typing in Risks
-  const contOf=C=>{if(C._ct!==undefined)return C._ct;if(!BBready())return C._ct=null;const X=safe(()=>GroveBB.calc(),null);if(!X)return C._ct=null;const R=safe(()=>GroveBBAn.risks(),[])||[];const held=Math.round(R.filter(r=>r.ch==='MED').reduce((a,r)=>{const k=C.s.rk[r.id]||{};const hi=k.hi!=null&&k.hi!==''?+k.hi:(r.calc||0);return a+(+hi||0)},0));const tot=Math.round(X.cont||0);
+  const contOf=C=>{if(C._ct!==undefined)return C._ct;if(!BBready())return C._ct=null;const X=safe(()=>GroveBB.calc(),null);if(!X)return C._ct=null;const R=safe(()=>GroveBBAn.risks(),[])||[];const inB=new Set();safe(()=>{const L=GroveBB.LN();for(const ac in L.A)(L.A[ac]||[]).forEach(row=>{if(row&&row.rk)inB.add(row.rk)})});
+    // P18 (Dec 21): a Likely (HIGH) risk is held in the budget as an Allow line; one that isn't there yet (no account, no base) is held here, so no risk drops out of the count
+    const held=Math.round(R.filter(r=>r.ch==='MED').reduce((a,r)=>{const k=C.s.rk[r.id]||{};const hi=k.hi!=null&&k.hi!==''?+k.hi:(r.calc||0);return a+(+hi||0)},0)+R.filter(r=>r.ch==='HIGH'&&!inB.has(r.id)).reduce((a,r)=>{const k=C.s.rk[r.id]||{};const v=r.calc!=null?+r.calc:+r.amt;const hi=k.hi!=null&&k.hi!==''?+k.hi:0;return a+(+(v>0?v:hi)||0)},0));const tot=Math.round(X.cont||0);
     const floor=Math.min(tot,floorOf(X));const hd=Math.min(tot-floor,held);return C._ct={tot,floor,held:hd,free:Math.max(0,tot-floor-hd),stale:tot>0?floorStale(C):[]}};
   const slackOf=C=>C.F.dk.filter(d=>dayScs(d).length).map(d=>[d,C.F.dLen(d)]).filter(r=>r[1]!=null).map(([d,L])=>[d,720-L]);
   const bksOf=C=>C.o.el.filter(x=>x.tier==='Protect'||essN(x)>0).map(x=>[x,(x.pb||{}).k==='none'?'ac':(x.pb||{}).k?'c':'g']);
@@ -1966,7 +1969,7 @@
       if(col==='wrap'){const dl=(safe(()=>GroveWrap.rec().dl,[])||[]).filter(x=>!x.done).length;return dl?['open',plural(dl,'wrap deadline')]:['na']}
       const ls=new Set(scs.map(sc=>(SCN()[sc]||{}).loc));const P=(safe(()=>GroveClear.permits(),[])||[]).filter(p=>(p.locs||[]).some(l=>ls.has(l))&&+p.st<3);return P.length?['open',P[0].n+' not approved']:['ready']}
     if(area==='Gear & Needs'){if(col==='prep')return ['na'];if(col==='wrap'){const n=(safe(()=>GroveNeeds.wrapFacts().out,[])||[]).length;return n?['open',plural(n,'item')+' to return']:['na']}const n=needs().filter(x=>!x.cut&&(+x.st||1)<4&&ndScs(x).some(sc=>scs.includes(sc))).length;return n?['open',plural(n,'need')+' not in hand']:['ready']}
-    if(area==='Travel'){if(!isDay)return ['na'];return safe(()=>H().get('trv~'+col),null)?['ready']:['open','Not started']}
+    if(area==='Travel'){if(!isDay)return ['na'];const t=safe(()=>GroveTravel.dayState(col),null)||{st:'open',why:'Not started'};return t.st==='ready'?['ready']:['open',t.why]}
     if(area==='Schedule & Shots'){if(col==='wrap')return ['na'];if(col==='prep'){const off=scKeys().filter(sc=>!scDay(sc)).length;return scKeys().length?(off?['open',plural(off,'scene')+' with no day']:['ready']):['na']}const has=safe(()=>((SEQ.days||{})[col]||{}).rows.some(r=>r.t==='SHOT'),false);return has?['ready']:['open','No shooting order']}
     if(area==='Budget'){if(!canMoney())return ['na'];if(col==='prep')return BBready()?['ready']:['na'];if(col==='wrap')return ['open','Actuals'];return ['na']}
     return ['na']}
@@ -2910,6 +2913,7 @@
     kindBlk(k,sc,det){return kindBlk(k,sc,det)},places(){return places().map(p=>({v:p.v,n:p.n,g:p.g,areas:p.c?candAreas(p.c):[]}))},
     fitRows(kind,rc,extra){return fitRows(kind,rc,extra,true)},fitText(kind,rc,extra){return fitText(fitRows(kind,rc,extra))},fitScore(kind,rc,extra){return fitSum(fitRows(kind,rc,extra)).score},
     fitHTML(kind,rc,extra,fn,ed){fitCss();return fitHTML(kind,rc,extra,fn,ed)},fitCss,
+    _p18(){const C=sqRun(true);return {cell:(ar,col)=>baseCell(C,ar,String(col)),slack:slackOf(C),cont:(()=>{const c=contOf(C);return c?{held:c.held,stale:c.stale}:null})(),q:C.Q.map(q=>({id:q.id,t:q.t}))}},
     _place(){return {groups:placeGroups(),sd:sdSets(),rows:rec().el.filter(x=>x.home==='LOCATIONS').map(x=>({id:x.id,place:elPlace(x),rows:rqRows(x).map(g=>({n:g.n,lv:g.lv,only:g.only,ids:g.ids})),offers:sdOffers(rec(),x)}))}},
     tab(k){const u=ui();u.tab=k==='el'?'el':'sc';if(!ON())GroveShell.tool('hat','Producer’s Brief');else{page='Producer’s Brief';render()}},
     // scenes
@@ -3053,7 +3057,11 @@
     aw:()=>{const A=safe(()=>awState(),null);return A?{w:A.w,nx:A.nx,nc:A.nc,end:A.end,hz:A.hz,wrap:A.wrap}:null},
     openItems(id){const L=openFor(id);const d=L.d.slice().sort(cmpD(sqRun()))[0];if(d)SQM=d.id;GroveHat.openSqueeze()},
     openSqueeze(){const m=SQM;SQM=null;safe(()=>{sq().fp=null});if(m){const s=sq();s.tab='d';s.p.d=[{k:'dec',id:m}];s.ptab.d='decide'}if(ON()){page='The Squeeze';render();if(!m)awJump()}else{AWNO=!!m;GroveShell.tool('hat','The Squeeze');AWNO=false}},
-    vfIn(){SQC=null;if(ON())soon();else sqBadgeSoon()},ciList:()=>ciList(sqRun(true)),ciPin(key){delete SQT.ci[key];SQT.ci=Object.assign({[key]:'ask'},SQT.ci);render()},
+    vfIn(){SQC=null;if(ON())soon();else sqBadgeSoon()},
+    // P18: the Hub and the stage pages draw the header too, so they ask for the count (worked out a moment later, painted at once if known)
+    badge(){if(typeof PROD!=='undefined'&&PROD){sqBadgeSoon(1);return}clearTimeout(SQBT);SQBT=setTimeout(()=>{try{const h=window.GroveShell&&GroveShell.handle&&GroveShell.handle();if(!h||!h.canSee('hat'))return;
+      const n=GroveBoard.peek(h,()=>{SQC=null;try{return sqOpen(sqRun(true)).length}finally{SQC=null}});if(n==null)return;
+      document.querySelectorAll('.gstg .hat').forEach(b=>{const t=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;if(b.dataset.sq!==t){b.dataset.sq=t;b.innerHTML=t}b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}})}catch(x){}},400)},ciList:()=>ciList(sqRun(true)),ciPin(key){delete SQT.ci[key];SQT.ci=Object.assign({[key]:'ask'},SQT.ci);render()},
     count:()=>safe(()=>sqCount(),0),p3:{brief:id=>{const C=sqRun(true);const d=C.D.find(x=>x.id===id);return d?briefData(C,d):null},inbox:()=>inbox(),sent:id=>sentOf(id),resp:()=>RL.L.slice(),member:n=>memberFor(n),rep:full=>repSrc(!!full)().h,db:id=>dbSrc(id)().h},squeeze:()=>{const C=sqRun(true);return {decisions:C.D,quick:C.Q,rec:C.s,cont:contOf(C)}},
         _reqSug:id=>{const o=rec();const x=elOf(o,id);return x?reqSug(x,o):[]},_suggest:sc=>suggest(sc,rec()),_tray:()=>tray(rec()),_links:id=>{const x=elOf(rec(),id);return x?links(x):[]},_touches:id=>{const o=rec();const x=elOf(o,id);return x?touches(o,x):[]},_ui:()=>ui()};
   {const S0=window.GroveShell;if(S0&&S0.toolChrome&&!S0._sqHook){const tc0=S0.toolChrome;S0.toolChrome=function(){const r=tc0.apply(this,arguments);if(ON()){try{sqBadge()}catch(x){}}else sqBadgeSoon(1);return r};S0._sqHook=1}}

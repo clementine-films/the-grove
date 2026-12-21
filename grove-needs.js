@@ -501,6 +501,11 @@
     incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,renPairs,
     coverText,extraGear,importSheet,importGo,_parse:parseSheet,_review:review,
     // for the hub, the Sequencer and call sheets
+    // P18 (Dec 21): the one test for a need that reached Ordered (or later) and isn't in Expenses yet: a buy or buy-and-return with no
+    // purchase line, a rental with no vendor payment, exactly when expense() / vendPay() would have posted it. Producer Hat reads this.
+    // the account a need's money goes to: the one picked, else its department's default (the same one expense() posts to)
+    acctOf(id){const n=typeof id==='object'?id:get(id);if(!n)return '';return mny(n.id).acct||acctFor(n)},
+    unposted(){try{return needs().filter(n=>!n.cut&&st(n)>=3&&(((n.src||'buy')==='buy'||n.src==='bar')?!mny(n.id).ex:n.src==='rent'?!mny(n.id).vp:false))}catch(x){return []}},
     all:needs,daysOf,scenesOf,due(){try{const t=addD(today(),7);return tasks().filter(x=>!x.back&&x.when&&x.when<=t).length}catch(x){return 0}},
     covers(gid){const n=onLine(lineOf(gid)||{id:gid})[0];return n?{q:+n.q||1,st:st(n),word:LAD[n.src||'rent'][st(n)-1]}:null},
     seed(h,o){for(const x of o.needs||[]){const d=Object.assign({},x);const id=d.id;const m=d.m;const acc=d.acc;delete d.id;delete d.m;delete d.acc;if(m&&acc)m.bud=[m.acct||acctFor(d),d.n,d.q??1,d.cut||d.src==='borrow'||d.src==='owned'?0:(num(m.est)??''),d.cut?1:0].join('|');h.put(id,{t:'nd',ar:'needs',w:['needs'],d});if(m)h.sensPut(id,'money',m)}if(o.cfg)h.put('needs',{t:'needs',ar:'needs',w:['needs'],d:o.cfg})}};

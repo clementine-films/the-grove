@@ -353,7 +353,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
         <div class="sp-tl">${k==='dev'?extRow('sd','Script Desk',SD_URL):k==='pre'?extRow('sp','Shot Plot',SP_URL):''}${toolsIn(k).filter(t=>t.id!=='budget'&&!t.hdr).sort((a,b)=>isNew(b,k)-isNew(a,k)).map(t=>rowOf(t,k)).join('')}</div></div>`).join('')}</div>
       ${window.GroveTeam?GroveTeam.sharedHTML():''}
      </main>`;
-    el.scrollTop=0;if(window.GroveTeam)GroveTeam.afterHub();if(window.GroveTL)GroveTL.snap(H)}
+    el.scrollTop=0;if(window.GroveTeam)GroveTeam.afterHub();if(window.GroveTL)GroveTL.snap(H);try{if(window.GroveHat&&GroveHat.badge)GroveHat.badge()}catch(x){}}
   function dayOf(){const t=GroveDates.today(H);return t?`<span style="font-size:12px;font-weight:700">Day ${t.i} of ${t.n}</span>`:''}
 
   // ---------- stage page
@@ -433,9 +433,12 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 
   function stagePage(k){if(H&&H.hold)H.hold();view='stage';stage=k;pin=k;at({pid:H.id,view:'stage',stage:k});const el=$('gShell');const keep=el.dataset.sp===k?el.scrollTop:0;el.dataset.sp=k;el.hidden=false;hideTool();if(window.GroveIcons)GroveIcons.ensure();counts();
     el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production','GroveShell.hub()'],[isDuo(k)?'Post-Production & Distribution':D().stageName(k)]])}</header>${stageNav(k)}
-     <main class="sp-main">${stageBlock(k)}</main>`;el.scrollTop=keep}
+     <main class="sp-main">${stageBlock(k)}</main>`;el.scrollTop=keep;try{if(window.GroveHat&&GroveHat.badge)GroveHat.badge()}catch(x){}}
   // someone else's change arriving while a stage page is open: redraw it quietly (badges and pictures stay true)
   function spFresh(){clearTimeout(spT);spT=setTimeout(()=>{if(H&&view==='stage'&&!$('gShell').hidden&&!$('gPrompt'))stagePage(stage)},600)}
+  // P18 (Dec 21): the Hub redraws too: her own edits in another tab, a teammate's, and the day turning over (scroll kept, nothing typed there)
+  let hbT=0;function hubFresh(){clearTimeout(hbT);hbT=setTimeout(()=>{if(H&&view==='hub'&&!$('gShell').hidden&&!$('gPrompt')){const el=$('gShell'),y=el.scrollTop;hub();el.scrollTop=y}},600)}
+  {let dk=new Date().toDateString();setInterval(()=>{const n=new Date().toDateString();if(n===dk)return;dk=n;if(view==='hub')hubFresh();else if(view==='stage')spFresh()},60000)}
 
   // ---------- inside a tool: the Board program draws the page, the shell draws the header and stage row
   function toolChrome(){if(!H)return;const top=document.querySelector('.top');if(!top)return;const t=D().tool(GroveBoard.tool());if(!t)return;
@@ -472,7 +475,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     // the production itself (members, stages, settings): only a real change redraws, and the page stays where it was
     const face=()=>JSON.stringify(Object.assign({},h.doc,{updated:0,touch:0}));let had='';const keep=fn=>window.GroveKeep?GroveKeep.around(fn):fn();
     h.on(ids=>{if(H!==h)return;if(ids.includes('$gone')){toast('This production was deleted, or you were removed from it.');home();return}
-      if(!ids.includes('$prod')&&view==='stage')spFresh();if(ids.includes('$prod')){if(!H.member()&&!H.isOwner()){toast('You were removed from this production.');home();return}{const f=face();if(f===had)return;had=f}GroveKeep.free(()=>{if(H!==h)return;if(view==='team'&&!$('gShell').hidden){if(window.GroveTeam)GroveTeam.redraw()}else if(view==='hub'&&!$('gShell').hidden)keep(hub);else if(view==='stage'&&!$('gShell').hidden)keep(()=>stagePage(stage));else if(GroveBoard.tool())toolChrome()})}});}
+      if(!ids.includes('$prod')&&view==='stage')spFresh();if(!ids.includes('$prod')&&view==='hub')hubFresh();if(ids.includes('$prod')){if(!H.member()&&!H.isOwner()){toast('You were removed from this production.');home();return}{const f=face();if(f===had)return;had=f}GroveKeep.free(()=>{if(H!==h)return;if(view==='team'&&!$('gShell').hidden){if(window.GroveTeam)GroveTeam.redraw()}else if(view==='hub'&&!$('gShell').hidden)keep(hub);else if(view==='stage'&&!$('gShell').hidden)keep(()=>stagePage(stage));else if(GroveBoard.tool())toolChrome()})}});}
   function prompt(w,changes){const t=w&&D().tool(w.tool);
     const box=document.createElement('div');box.className='gpr';box.id='gPrompt';
     box.innerHTML=`<div class="bx" role="dialog" aria-label="Open ${e(H.doc.title)}"><h2>${e(H.doc.title)}</h2><div class="opts">
