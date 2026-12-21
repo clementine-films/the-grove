@@ -153,3 +153,4 @@ a{color:inherit;text-decoration:none}
 .sht button.sh{width:100%;text-align:left}
 @media(max-width:900px){.pop{left:0!important;right:auto!important;max-width:100%}}
 @media(max-width:900px){#keysB{display:none}.dstrip button.dy{white-space:nowrap}}
+.opadd{background:none;border:1px dashed #8a7a66;color:#111;font:inherit;font-size:11px;padding:1px 6px;cursor:pointer;margin-right:6px}

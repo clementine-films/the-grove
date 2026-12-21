@@ -50,7 +50,7 @@ const A={
  secsz:()=>{const k=S.sel&&S.sel.key;ed('Size reset',()=>{delete S.lay.w[k];delete S.lay.h[k]});return 'nodraw'},
  phones:v=>{ed('Phone numbers',()=>{S.lay.phones[v]=S.lay.phones[v]?0:1});return 'nodraw'},letters:v=>{ed('Shot letters',()=>{S.lay.letters[v]=S.lay.letters[v]?0:1});return 'nodraw'},
  syn:v=>{ed('Synopsis lines',()=>{S.lay.synL=+v});return 'nodraw'},tog:v=>{ed('Changed',()=>{S.lay[v]=S.lay[v]?0:1});return 'nodraw'},
- castrep:v=>{ed('Cast report to',()=>{if(Y_().castRep===v)return false;Y_().castRep=v});return 'nodraw'},rep:v=>{ed('Report to',()=>{const o=Y_().cast[v]=Y_().cast[v]||{};o.rep=(o.rep||Y_().castRep)==='meet'?'set':'meet'});return 'nodraw'},
+ opadd:v=>{S.opOpen=S.opOpen||{};S.opOpen[S.d+':'+v]=1;draw();setTimeout(()=>{const el=document.getElementById('op-'+v.replace(/\W/g,''));el&&el.focus({preventScroll:true})},0);return 'nodraw'},castrep:v=>{ed('Cast report to',()=>{if(Y_().castRep===v)return false;Y_().castRep=v});return 'nodraw'},rep:v=>{ed('Report to',()=>{const o=Y_().cast[v]=Y_().cast[v]||{};o.rep=(o.rep||Y_().castRep)==='meet'?'set':'meet'});return 'nodraw'},
  blk:v=>{S.sel=S.sel&&S.sel.k==='blk'&&S.sel.i===+v?null:{k:'blk',i:+v}},blkadd:()=>{ed('Time added',()=>{S.lay.strip.push({k:'onset',label:'On-Set Call',under:'place',on:{M:1,C:1,X:1}});S.sel={k:'blk',i:S.lay.strip.length-1}});return 'nodraw'},
  blkon:(v,x)=>{ed('Shown on sheets',()=>{const b=S.lay.strip[+v];b.on[x]=b.on[x]===0?1:0});return 'nodraw'},blkdel:v=>{ed('Time removed',()=>{S.lay.strip.splice(+v,1);S.sel=null});return 'nodraw'},
  col:(v,x)=>{S.sel=S.sel&&S.sel.k==='col'&&S.sel.sec===v&&S.sel.col===x?null:{k:'col',sec:v,col:x}},
@@ -99,7 +99,7 @@ document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;c
  if(c==='blkU'){ed('Line under',()=>{S.lay.strip[+k].under=v});return}
  if(c==='rename'){ed('Renamed',()=>{if(S.rnScope==='day'){(S.lay.dayT[S.d]=S.lay.dayT[S.d]||{})[k]=v}else if(S.lay.txt[k])S.lay.txt[k].title=v;else S.lay.title[k]=v;S.pop=null});return}
  if(c==='staff'){ed('Renamed',()=>{S.lay.cw.staff=v.toUpperCase()||'PRODUCTION STAFF'});return}
- if(c==='rmFor'){S.rmFor=v;return}if(c==='op'){ed(k,()=>{Y_().ops[k]=v});return}
+ if(c==='rmFor'){S.rmFor=v;return}if(c==='op'){ed(k,()=>{Y_().ops[k]=v;if(!v&&S.opOpen)delete S.opOpen[S.d+':'+k]});return}
  if(c==='wrapE'){const tt=parseT(v,840);if(tt===undefined){toast('Type a time like 3:00 PM');return}ed('Wraps early',()=>{const o=Y_().cx[k]=Y_().cx[k]||{};if(tt==null)delete o.wrapE;else o.wrapE=tt;if(!Object.keys(o).length)delete Y_().cx[k]});return}
  if(c==='rtxt'||c==='rnote'){const r=S.rems.find(z=>z.id===k);if(r)ed('Saved',()=>{r[c==='rtxt'?'txt':'note']=v});return}
  if(c==='raud'){if(!v)return;ed('Changed',()=>{const r=S.rems.find(z=>z.id===k);r.aud=r.aud.filter(a=>a!=='all'||v==='all');r.aud.push(v)});return}
