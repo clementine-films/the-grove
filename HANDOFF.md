@@ -16,6 +16,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 - Line Change: Changed On The Day is the one home; recorded on set in Shoot Day; the DPR's "played differently" reads it.
 - Match The Grove changes land in Script Desk's Review tab. One revision color list shared with Script Desk (rec 58). grove-slug.js stays identical to slug.js. Firestore rule changes (AS46, U21) merge into this repo's firestore.rules. Ep column only when the format upgrade starts.
 (Was: "FIRST THING NEXT SESSION (Dec 21, 7:00 AM): ask Arsh for her document on the Script Desk upgrade." Done.)
+**RULE (Dec 21, 7:20 AM): every prompt handed to her for a fresh chat starts with two steps: (1) rename the chat to a set title ("Grove · Stage A · 2.5 View Choices", "Script Desk · Prompt 1 · Keys And Settings"); (2) attach the repo it builds in with push access (others it only reads, to read). At the end of every build, hand her the next prompt with both steps in it.**
 **RULE (Dec 21): Ask her questions as multiple-choice questions she can answer one by one (the question tool, a few at a time), each with your recommendation first and marked (Recommended).**
 **ONE ORDER (the bug-fix list finishes before any polish code; mocks continue meanwhile):**
 - Stage 0. DONE Dec 21, 6:00 AM: her answers are in the ledger Summary's "Your Answers (Dec 21)". Add SH16, SH26, SH27 and the seen-live Call Sheets bugs to Stage A (3).
