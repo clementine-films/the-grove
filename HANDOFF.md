@@ -2,7 +2,7 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**NEXT SESSION, START HERE (Dec 20, night, after 19:12): SHOOT 65 SCENE STATUS IS BUILT AND LIVE (board-v1797851000). See "## Dec 20 (19:12–)" below.**
+**NEXT SESSION, START HERE (Dec 20, night, after 19:12): SHOOT 65 SCENE STATUS IS BUILT AND LIVE (board-v1797851100). See "## Dec 20 (19:12–)" below.**
 Next, in order: People 63 (scout report freezes at Lock) · People 64 (holding / parking on the location record, a one-day spot on that day's Map) · People 65 (Scouting owns a place until locked; + New Location makes a candidate; Shooting Locations lists locked only) · Hub 67 (lock dates on the Production Timeline; Lock in Producer Hat / Scouting writes them). Read each finding on its audit page first.
 Then 1.9 date module (P16), 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then DISCUSS (don't build) removing people from the budget. **4.2: send her the list of helper text that might be needed BEFORE taking any out, the Equipment page's included (not sent yet).**
 Spec: the Master Findings doc's P-rows (Claude Docs slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9). Held, not agreed: the Schedule side menu folding away on a phone. Another chat owns the Schedule, Squeeze, Casting and Budget mocks: nothing in them is approved here. Never use her live account. Use GroveGo for every home.
