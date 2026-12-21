@@ -210,6 +210,9 @@
   // what goes on a person's form
   function valsFor(r){const p=pOf(r.pid)||{};let c={};try{c=GrovePeople.contact(r.pid)||{}}catch(x){}const ds=(r.days||[]).map(isoOf).filter(Boolean).map(md).join(', ');
     const v={name:r.n||'',role:r.as||'',email:c.email||'',phone:c.cell||'',addr:c.addr||'',guardian:c.gName||r.g2||'',union:p.union||'',credit:p.credit||r.n||'',title:title(),company:((H()&&H().doc&&H().doc.settings)||{}).company||'',producer:crewBy(/^(co-?)?producer$/i),director:crewBy(/^director$/i),dates:ds,today:long(today())};
+    // P39 (Dec 21): the fill-ins the releases ask that People now holds (a minor's date of birth and guardian relationship, NYU affiliation and ID)
+    {const dob=String(c.dob||'').trim();if(dob)v['x:Date of birth']=/^\d{4}-\d\d-\d\d$/.test(dob)?long(dob):dob;if(c.gRel)v['x:Relationship']=c.gRel;if(p.nyuAff)v['x:NYU affiliation']=p.nyuAff;if(c.nyuId)v['x:NYU ID']=c.nyuId;
+      if(r.minor&&c.gCell&&!c.cell)v.phone=c.gCell;if(r.minor&&c.gEmail&&!c.email)v.email=c.gEmail}
     if(r.loc){const o=(typeof LOCS!=='undefined'&&LOCS[r.loc])||{};Object.assign(v,{name:'',role:'',loc:r.loc,locAddr:o.address||'',owner:String(o.contact||'').split(/\s*·\s*/)[0],locDates:ds,credit:''})}
     return Object.assign(v,r.f||{})}
   // what the production itself knows, for a blank copy or a preview with nobody chosen
@@ -723,6 +726,7 @@
   window.GroveClear={
     _k:{relRows,inBook,rst,rsel:()=>rsel,daysTxt,sc,fileBtn,H,e,nid,today,md,long,money,num,isoOf,get,put,all,canEdit,seeMoney,editMoney,mny,cfg,putCfg,ppl,cScenes,cDays,cst,grp,tbl,seg,isNYU,sdFlags,title,fileName,busy,open,whoLong,addCss},
     relCount(G){return relCount(G)},
+    valsOf(id){const r=relRows().find(x=>x.id===id);return r?valsFor(r):null},
     wrapFacts(){return relRows().filter(r=>!r.nn&&rst(r)<3).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:rst(r),count:r.count||1,days:r.days||[]}))},
     sagFor(pid){return all('cls').filter(x=>x.who===pid).map(x=>({id:x.id,n:x.n||'',st:Math.max(1,+x.st||1)}))},sagOn(){return sagOn()},
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p==='Production Book'?isNYU():p==='Safety / Hazards'?!isNYU():p==='Placements'?all('clc').some(c=>c.pl):p!=='SAG-AFTRA'},

@@ -68,7 +68,7 @@
 
   // ---------- people helpers
   const contact=id=>{const h=H();return (h&&h.sens&&h.sens(id))||{}};
-  const phoneOf=id=>contact(id).cell||'';
+  const phoneOf=id=>{try{return GrovePeople.phoneFor(id)}catch(x){return contact(id).cell||''}};
   const titled=(M,re)=>M.crew.filter(x=>!x.off||true).filter(x=>x.titles.some(t=>re.test(String(t).trim()))).map(x=>x.name);
   const locAddr=n=>((LOCS||{})[n]||{}).address||'';
   const tag=k=>`<span class="cx-tag">${e(k)}</span>`;

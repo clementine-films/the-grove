@@ -31,6 +31,7 @@
   const per=t=>(PERIODS.find(p=>t>=p[0]&&t<p[1])||PERIODS[0])[2];
   const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
   const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  const SN=L=>(L||[]).reduce((s,o)=>s+(o&&o.seat||1),0);
   function evalE(){try{applyCal();return evaluate(BOARD)}catch(e){return window._E||{L:{}}}}
   const days=()=>Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['call'])};
@@ -82,6 +83,8 @@
       out.push(Object.assign(o,{name:nm||'Unnamed',rep,call,setBy:Math.min(setBy,rep==='set'?call:setBy),from,
         rel:o.kind==='crew'?(pl.wrapE!=null?pl.wrapE:CM?CM.release:wrap+(p.loadOut||0)):(o.out!=null?o.out:wrap),drives:o.p.drives,minor:!!o.p.minor,
         titles:(o.p.roles||[]).map(r=>(r.title||'').toLowerCase()),depts:(o.p.roles||[]).map(r=>(r.dept||'').toUpperCase())}))}
+    // P39 (Dec 21, as mocked: "Mira (15) + Carla, guardian"): a minor's adult on set travels with them and takes a seat, unless that adult is already in the plan
+    for(const o of out){if(!o.minor)continue;const t=String(o.p.onset||'').trim();if(!t)continue;const lo=t.toLowerCase();if(out.some(x=>x!==o&&x.name&&lo.includes(x.name.toLowerCase())))continue;o.gd=t;o.seat=2}
     // company moves: only when the day changes location
     const moves=[];for(let i=1;i<sets.length;i++){const first=strips.find(r=>S[r.sc].loc===sets[i]);const mv=L.rows.filter(r=>r.t==='MOVE'&&r.end<=first.start).pop();const lastA=L.rows.filter(r=>r.t==='STRIP'&&r.end<=first.start&&S[r.sc].loc===sets[i-1]).pop();moves.push({a:sets[i-1],b:sets[i],at:mv?mv.start:lastA?lastA.end:first.start,due:first.start})}
     return {d,E,L,CM,onset,wrap,crewCall,meet,setName,lastSet:sets[sets.length-1]||setName,sets,people:out,moves,plan:p,ops}}
@@ -168,7 +171,7 @@
     for(const o of F.people){const R=res.P[o.id];if(R.hLeave!=null)continue;const hp=(p.ppl[o.id]||{}).home||{};const mode=hp.mode||R.mode;const m=retLeg(F.lastSet,o.from,mode,o.rel,o.name);R.hLeave=o.rel;R.home=m!=null?o.rel+m:null;R.hMode=mode}
     for(const v of p.veh){const V=res.V[v.id];if(V.drv){const R=res.P[V.drv.id];V.day=R.home!=null&&R.leave!=null?R.home-R.leave:null}}
     // checks: seats, rules
-    for(const v of p.veh){const V=res.V[v.id];if(V.aboard.length>(+v.seats||0)&&+v.seats)res.broken.push({k:'seats',v,msg:`${v.name||'Vehicle'} has ${V.aboard.length} people for ${v.seats} seats`});
+    for(const v of p.veh){const V=res.V[v.id];const na=SN(V.aboard);if(na>(+v.seats||0)&&+v.seats)res.broken.push({k:'seats',v,msg:`${v.name||'Vehicle'} has ${na} people for ${v.seats} seats`});
       if(V.aboard.length&&!V.drv&&v.kind!=='Rideshare')res.broken.push({k:'driver',v,msg:`${v.name||'Vehicle'} has no driver`})}
     for(const r of rules){const A=F.people.find(o=>o.id===r.a),B=F.people.find(o=>o.id===r.b);const RA=A&&res.P[A.id],RB=B&&res.P[B.id];const nm=o=>o?o.name:'';
       const bad=m=>res.broken.push({k:'rule',r,msg:m});
@@ -236,7 +239,7 @@
   const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
   const roleOf=o=>o.kind==='cast'?'Cast':(o.label||'Crew');
   const hit=o=>!!findQ&&o.name.toLowerCase().includes(findQ);
-  const nm=(o,full)=>`<span class="jb-pp${hit(o)?' hl':''}" data-pid="${esc(o.id)}">${esc(full?o.name:first(o.name))}${o.minor?' (minor)':''}</span>`;
+  const nm=(o,full)=>`<span class="jb-pp${hit(o)?' hl':''}" data-pid="${esc(o.id)}">${esc(full?o.name:first(o.name))}${o.minor?(o.p&&o.p.age?` (${esc(o.p.age)})`:' (minor)'):''}${o.gd?` + ${esc(o.gd)}`:''}</span>`;
   const names=ps=>ps.map(o=>nm(o)).join(', ');
   const nameById=id=>{if(!id)return '';const p=GP().get(id);return p?GP().nameOf(p):''};
   const IC={
@@ -280,9 +283,9 @@
         cf.push({m:`${esc(first(o.name))}’s ${atM?'crew call':'call'} is ${clk(tgt)}. ${esc(vn)} ${atM?'reaches the Crew Meet':'arrives'} ${clk(got)}.`,fx})}
       V.segs.forEach((m,i)=>{if(m!=null)return;const a=V.stops[i].at,b=V.stops[i+1].at;if(!a||!b)return;cf.push({m:`${esc(a)} → ${esc(b)} has no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[a,b,'Car',F.crewCall],ctx:null})-1}]})});
       if(!V.drv&&!ride&&V.aboard.length)cf.push({m:`${esc(vn)} has no driver.`,fx:[{l:'Choose a driver',on:()=>{vsel=v.id;psel=null;render()}}]});
-      if(+v.seats&&V.aboard.length>+v.seats)cf.push({m:`${esc(vn)} has ${V.aboard.length} people for ${v.seats} seats.`,fx:[]});
+      if(+v.seats&&SN(V.aboard)>+v.seats)cf.push({m:`${esc(vn)} has ${SN(V.aboard)} people for ${v.seats} seats.`,fx:[]});
       const head=ride?(V.picks.length?V.picks.map(o=>`${nm(o)} · ${esc(roleOf(o))}`).join('<br>'):'No rider yet'):(V.drv?`${nm(V.drv)} · ${esc(roleOf(V.drv))}`:'No driver yet');
-      rows.push({k:'v:'+v.id,v,ic:vIcon(v),name:vn,sub:head,seats:v.seats?`${V.aboard.length} of ${v.seats}`:'',full:+v.seats&&V.aboard.length>=+v.seats,ride,
+      rows.push({k:'v:'+v.id,v,ic:vIcon(v),name:vn,sub:head,seats:v.seats?`${SN(V.aboard)} of ${v.seats}`:'',full:+v.seats&&SN(V.aboard)>=+v.seats,ride,
         lv:S[0],way,meet,meetTxt:V.mi===0?'':F.meet&&!meet?'Straight to set':'',ar:S[n-1],cf,dropV:v.id,dep:V.dep??1e9})}
     rows.sort((a,b)=>a.dep-b.dep);
     // own way: grouped by how and where they go; each group closed until "Show people"
@@ -311,8 +314,8 @@
       const lk=mi+':'+v.id;const lvT=(p.mvl||{})[lk]!=null?p.mvl[lk]:m.at;const leg=legGet(A,B,'Car',m.at);const arr=leg!=null?lvT+leg:null;const cf=[];
       if(leg==null)cf.push({m:`${esc(A)} → ${esc(B)} has no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[A,B,'Car',m.at],ctx:null})-1}]});
       else if(due!=null&&arr>due+0.01){const late=Math.ceil((arr-due)/5)*5;cf.push({m:`${esc(setLab(F,B).split(' · ')[0])}’s first scene starts ${clk(due)}. ${esc(vn)} arrives ${clk(arr)}.`,fx:[{l:'Leave '+clk(lvT-late),on:()=>mut(q=>{q.mvl=Object.assign({},q.mvl||{},{[lk]:lvT-late})})}]})}
-      if(+v.seats&&ps.length>+v.seats)cf.push({m:`${esc(vn)} has ${ps.length} people for ${v.seats} seats.`,fx:[]});
-      rows.push({k:'mv:'+v.id,v,ic:vIcon(v),name:vn,sub:V&&V.drv?`${nm(V.drv)} · ${esc(roleOf(V.drv))}`:'No driver yet',seats:v.seats?`${ps.length} of ${v.seats}`:'',full:+v.seats&&ps.length>=+v.seats,
+      if(+v.seats&&SN(ps)>+v.seats)cf.push({m:`${esc(vn)} has ${SN(ps)} people for ${v.seats} seats.`,fx:[]});
+      rows.push({k:'mv:'+v.id,v,ic:vIcon(v),name:vn,sub:V&&V.drv?`${nm(V.drv)} · ${esc(roleOf(V.drv))}`:'No driver yet',seats:v.seats?`${SN(ps)} of ${v.seats}`:'',full:+v.seats&&SN(ps)>=+v.seats,
         lv:{t:clk(lvT),p:setLab(F,A),ppl:names(ps),tags:on(ps)},way:[],meet:null,meetTxt:meet?'Straight to set':'',ar:{leg:legH([A,B,'Car',m.at],leg,null),t:clk(arr),p:setLab(F,B),tags:on(ps)},cf,dropV:v.id,dep:lvT})}
     const G={};for(const o of work){if(seatOf(o)||rows.some(r=>r.v&&R.V[r.v.id]&&R.V[r.v.id].drv===o))continue;const md=((p.ppl[o.id]||{}).mv||{}).mode||'Subway';(G[md]=G[md]||[]).push(o)}
     for(const md in G){const ps=G[md];const l1=meet?legGet(A,mN,md,m.at):legGet(A,B,md,m.at);const md2=meet?(((p.ppl[ps[0].id]||{}).mv||{}).mode2||'Walk'):null;const l2=meet?legGet(mN,B,md2,m.at):null;
@@ -336,7 +339,7 @@
         return {leg,t,p:V.drv?`${esc(first(V.drv.name))}’s home${s.at?' · '+esc(s.at):''}`:esc(s.at||''),tags:off(V.drv?[V.drv]:[])}});
       const kinds=st.map(s=>s.kind);const mi=kinds.indexOf('meet');const lastI=n-1;const early=mi>0&&kinds.slice(mi+1,lastI).includes('drop');const way=S.filter((x,i)=>i>0&&i<lastI&&(early||kinds[i]!=='meet'));
       const cf=[];for(let i=1;i<n;i++){if(legGet(st[i-1].at,st[i].at,'Car',V.hDep)==null&&st[i-1].at&&st[i].at&&norm(st[i-1].at)!==norm(st[i].at))cf.push({m:`${esc(st[i-1].at)} → ${esc(st[i].at)} has no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[st[i-1].at,st[i].at,'Car',V.hDep],ctx:null})-1}]})}
-      rows.push({k:'h:'+v.id,v,ic:vIcon(v),name:vn,sub:V.drv?`${nm(V.drv)} · ${esc(roleOf(V.drv))}`:'No driver yet',seats:v.seats?`${V.home.length} of ${v.seats}`:'',full:+v.seats&&V.home.length>=+v.seats,
+      rows.push({k:'h:'+v.id,v,ic:vIcon(v),name:vn,sub:V.drv?`${nm(V.drv)} · ${esc(roleOf(V.drv))}`:'No driver yet',seats:v.seats?`${SN(V.home)} of ${v.seats}`:'',full:+v.seats&&SN(V.home)>=+v.seats,
         lv:S[0],way,meet:mi>0&&mi<lastI&&!early?S[mi]:null,meetTxt:'',ar:n>1?S[lastI]:null,cf,dropV:v.id,dep:V.hDep})}
     const G={};for(const o of F.people){const r=R.P[o.id];if(F.plan.veh.some(v=>R.V[v.id]&&(R.V[v.id].home||[]).includes(o)))continue;const md=r.hMode||r.mode||'Subway';(G[md]=G[md]||[]).push(o)}
     for(const md in G){const ps=G[md].slice().sort((a,b)=>(R.P[a.id].hLeave??1e9)-(R.P[b.id].hLeave??1e9));const [l0,l1]=minMax(ps.map(o=>R.P[o.id].hLeave));const [h0,h1]=minMax(ps.map(o=>R.P[o.id].home));
@@ -796,7 +799,7 @@
   function dayState(d){try{const p=plan(d);const started=(p.veh||[]).length>0||Object.values(p.ppl||{}).some(x=>x&&x.way);if(!started)return {st:'open',why:'Not started'};
     const R=compute(facts(d));if(R.missing.length)return {st:'open',why:plural(R.missing.length,'time')+' missing'};if(R.late.length)return {st:'open',why:(R.late.length===1?'1 person':R.late.length+' people')+' late'};if(R.broken.length)return {st:'open',why:plural(R.broken.length,'rule')+' not met'};
     const noCar=Object.values(R.P||{}).filter(x=>x&&(x.way==='pickup'||x.way==='meet')&&!x.veh).length;if(noCar)return {st:'open',why:(noCar===1?'1 person':noCar+' people')+' with no vehicle'};return {st:'ready'}}catch(x){return {st:'open',why:'Not started'}}}
-  window.GroveTravel={dayState,nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
+  window.GroveTravel={dayState,_facts:d=>facts(d),nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
       if(n.meet)for(const x of F.people)if(x.kind==='crew'&&x.rep==='meet')n.ppl[x.id]={way:'meet'};save(day,n)}}render()},
     day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},getDay:()=>day,setDay(k){if(k!=null){day=+k;psel=null;vsel=null;resetAsk=false}},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
     setP,setHome,setDay,setV,addV,delV,cargo:setCargo,leg,copy,copyGo,suggest:doSuggest,applySug,rules:rulesModal,ruleAdd,ruleSet,ruleDel,

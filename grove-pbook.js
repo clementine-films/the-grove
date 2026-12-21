@@ -118,8 +118,15 @@
     grpRel('rel','NYU Media Release',RR.filter(r=>r.dk==='release'));grpRel('relm','Minors Media Release',RR.filter(r=>r.dk==='minor'));grpRel('dm','NYU Crew Deal Memos',RR.filter(r=>r.dk==='deal'));
     if(P.some(p=>p.kind==='cast'&&/SAG-AFTRA Member/.test(p.union||'')))R('F5','sag','SAG-AFTRA Student Film Agreement and Confirmation Email',{old:['F5|SAG-AFTRA Student Film Agreement + confirmation email']});
     const minors=P.filter(p=>p.minor&&(p.kind==='cast'||p.kind==='dp'||p.kind==='bg')).concat(RR.filter(r=>r.minor&&r.bg&&r.id).map(r=>({id:r.id,name:r.n,bgr:1})));
-    for(const p of minors){let nm=p.name||'';if(!p.bgr)try{nm=GrovePeople.nameOf(p)||nm}catch(x){}const a=parseInt(p.age,10);const g='Minor · '+(nm||'Performer');
-      if(a>=16&&!String(p.onset||'').trim())R('F5','rw|'+p.id,'NYU Acknowledgment of Risk and Release and Waiver of Liability',{grp:g,sign:1});else R('F5','pc|'+p.id,'Parent Presence Confirmation',{grp:g});
+    for(const p of minors){let nm=p.name||'';if(!p.bgr)try{nm=GrovePeople.nameOf(p)||nm}catch(x){}const g='Minor · '+(nm||'Performer');
+      // P39 (Dec 21): NYU's rule: under 16 → Parent Presence Confirmation; 16–17 on set alone → Risk and Waiver; 16–17 with an adult → nothing.
+      // Age = the age typed, else worked out from the date of birth on the first shoot day; with neither, the Book asks for it.
+      let a=parseInt(p.age,10);if(!(a>=0)&&!p.bgr){try{const dob=String((GrovePeople.contact(p.id)||{}).dob||'');const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(dob);const f=(window.GroveDates&&GroveDates.first&&GroveDates.first())||new Date().toISOString().slice(0,10);
+        if(m){const [fy,fm,fd]=f.split('-').map(Number);a=fy-+m[1]-((fm<+m[2]||(fm===+m[2]&&fd<+m[3]))?1:0)}}catch(x){}}
+      const alone=!String(p.onset||'').trim();
+      if(!(a>=0))R('F5','ag|'+p.id,'Age or Date of Birth (in People)',{grp:g});
+      else if(a<16)R('F5','pc|'+p.id,'Parent Presence Confirmation',{grp:g});
+      else if(alone)R('F5','rw|'+p.id,'NYU Acknowledgment of Risk and Release and Waiver of Liability',{grp:g,sign:1});
       R('F5','wk|'+p.id,'Work Permit',{grp:g})}
     if(minors.length)R('F5','two','Two Adults With a Child at All Times',{k:'tick'});
     const K0=kinds();const st=K0.get('stunts');

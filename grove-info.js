@@ -20,7 +20,7 @@
     Q(1,'Contact','Phone','Phone',1,'cell'),Q(1,'Contact','Email','Email',1,'email'),Q(1,'Contact','Address (For Transportation Planning)','Long text',1,'addr'),
     Q(1,'Emergency contact','Name','Short text',1,'emName'),Q(1,'Emergency contact','Relationship','Short text',1,'emRel'),Q(1,'Emergency contact','Phone','Phone',1,'emCell'),
     Q(1,'Representation and union','Agent or manager (name, phone, email)','Long text',0,'agent'),Q(1,'Representation and union','Union status','Choose one',1,'union','SAG-AFTRA; SAG-AFTRA eligible; Non-union; Other'),
-    Q(1,'Minors','Will you be under 18 on any shoot date?','Yes/No',1,'minor'),Q(1,'Minors','Parent or guardian name','Short text',0,'gName'),Q(1,'Minors','Parent or guardian phone and email','Short text',0,'gCell'),
+    Q(1,'Minors','Will you be under 18 on any shoot date?','Yes/No',1,'minor'),Q(1,'Minors','Date of birth','Date',0,'dob'),Q(1,'Minors','Parent or guardian name','Short text',0,'gName'),Q(1,'Minors','Relationship to you','Short text',0,'gRel'),Q(1,'Minors','Parent or guardian phone','Phone',0,'gCell'),Q(1,'Minors','Parent or guardian email','Email',0,'gEmail'),
     Q(1,'Wardrobe','Height','Short text',0,'size.height'),Q(1,'Wardrobe','Shirt or top size','Short text',0,'size.shirt'),Q(1,'Wardrobe','Pants (waist and inseam)','Short text',0,'size.pants'),Q(1,'Wardrobe','Dress size','Short text',0,'size.dress'),Q(1,'Wardrobe','Shoe size','Short text',0,'size.shoe'),
     Q(1,'Hair and makeup','Current hair length and color','Short text',0,''),Q(1,'Hair and makeup','Tattoos or piercings (and where)','Long text',0,''),Q(1,'Hair and makeup','Skin, product, latex or adhesive sensitivities','Long text',0,''),
     Q(1,'Hair and makeup','Comfort with SFX makeup (blood, wounds, bruising, aging)','Choose one',1,'','Comfortable; Comfortable with limits; Not comfortable'),Q(1,'Hair and makeup','Comfort with prosthetics and adhesives','Choose one',1,'','Comfortable; Comfortable with limits; Not comfortable'),Q(1,'Hair and makeup','Limits or notes on SFX makeup and prosthetics','Long text',0,''),
@@ -39,11 +39,11 @@
   DEF.aud=[Q(1,'Contact','Full name','Short text',1,'name'),Q(1,'Contact','Phone','Phone',1,'cell'),Q(1,'Contact','Email','Email',1,'email'),
     Q(1,'Representation and union','Union status','Choose one',1,'union','SAG-AFTRA; SAG-AFTRA eligible; Non-union; Other'),Q(1,'Representation and union','Agent or manager (name, phone, email)','Long text',0,'agent'),
     Q(1,'Availability and skills','Conflicts during the shoot window','Long text',1,'conf'),Q(1,'Availability and skills','Special skills','Long text',0,'skills'),Q(1,'Availability and skills','Willing to do background?','Yes/No',0,'bg'),
-    Q(1,'Minors','Will you be under 18 on any shoot date?','Yes/No',1,'minor'),Q(1,'Minors','Parent or guardian name','Short text',0,'gName'),Q(1,'Minors','Parent or guardian phone and email','Short text',0,'gCell')]
+    Q(1,'Minors','Will you be under 18 on any shoot date?','Yes/No',1,'minor'),Q(1,'Minors','Date of birth','Date',0,'dob'),Q(1,'Minors','Parent or guardian name','Short text',0,'gName'),Q(1,'Minors','Relationship to you','Short text',0,'gRel'),Q(1,'Minors','Parent or guardian phone','Phone',0,'gCell'),Q(1,'Minors','Parent or guardian email','Email',0,'gEmail')]
     .concat([['Height','height'],['Shirt or top size','shirt'],['Pants (waist and inseam)','pants'],['Dress size','dress'],['Shoe size','shoe']].map(([f,k])=>Object.assign(Q(1,'Wardrobe',f,'Short text',0,'size.'+k),{sz:1})));
-  const MAPL={conf:'Conflicts',skills:'Special skills',bg:'Willing to do background',name:'Name',pref:'Preferred name',pronouns:'Pronouns',cell:'Cell',email:'Email',addr:'Home address',emName:'Emergency contact',emRel:'Emergency relation',emCell:'Emergency cell',agent:'Agent or manager',union:'Union',minor:'Minor',gName:'Guardian',gCell:'Guardian cell',
+  const MAPL={conf:'Conflicts',skills:'Special skills',bg:'Willing to do background',name:'Name',pref:'Preferred name',pronouns:'Pronouns',cell:'Cell',email:'Email',addr:'Home address',emName:'Emergency contact',emRel:'Emergency relation',emCell:'Emergency cell',agent:'Agent or manager',union:'Union',minor:'Minor',gName:'Guardian',gCell:'Guardian cell',gEmail:'Guardian email',gRel:'Guardian relationship',dob:'Date of birth',
     'size.height':'Height','size.shirt':'Shirt','size.pants':'Pants','size.dress':'Dress','size.shoe':'Shoe',notes:'Notes (dietary, allergies)',credit:'Credit',license:'Driver’s license',drive:'Comfortable driving'};
-  const CONTACT=['cell','email','addr','emName','emRel','emCell','gName','gCell'];
+  const CONTACT=['cell','email','addr','emName','emRel','emCell','gName','gCell','gEmail','gRel','dob'];
   let kind='cast',view='Questions';const open=new Map();const busy={};
 
   const e=t=>esc(t);
@@ -53,7 +53,13 @@
   const md=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
   const canEdit=()=>{const h=H();return !!h&&['e','o'].includes(h.level('people'))};
   const canContact=()=>{const h=H();return !!h&&h.sensCan('contact','e')};
-  function cfg(){const h=H();const r=h&&h.get('ifq');const c=r&&r.d?JSON.parse(JSON.stringify(r.d)):{};for(const k of ['cast','crew','aud'])if(!c[k])c[k]=DEF[k].map((q,i)=>Object.assign({id:(k==='aud'?'d':k[1])+(i+1)},q));c.st=c.st||{};return c}
+  function cfg(){const h=H();const r=h&&h.get('ifq');const c=r&&r.d?JSON.parse(JSON.stringify(r.d)):{};for(const k of ['cast','crew','aud'])if(!c[k])c[k]=DEF[k].map((q,i)=>Object.assign({id:(k==='aud'?'d':k[1])+(i+1)},q));
+    // P39 (Dec 21): a saved form from before asks "phone and email" in one box: it becomes phone, and email, relationship and date of birth join it
+    for(const k of ['cast','aud']){const L=c[k];if(!Array.isArray(L))continue;const i=L.findIndex(q=>q.map==='gCell'&&/phone and email/i.test(q.f||''));if(i<0)continue;
+      L[i]=Object.assign({},L[i],{f:'Parent or guardian phone',t:'Phone'});const has=m=>L.some(q=>q.map===m);const sec=L[i].sec;
+      if(!has('gEmail'))L.splice(i+1,0,{id:k[0]+'ge',inc:true,sec,f:'Parent or guardian email',t:'Email',req:false,map:'gEmail',opt:''});
+      if(!has('gRel')){const g=L.findIndex(q=>q.map==='gName');L.splice(g<0?i:g+1,0,{id:k[0]+'gr',inc:true,sec,f:'Relationship to you',t:'Short text',req:false,map:'gRel',opt:''})}
+      if(!has('dob')){const m=L.findIndex(q=>q.map==='minor');L.splice(m<0?i:m+1,0,{id:k[0]+'db',inc:true,sec,f:'Date of birth',t:'Date',req:false,map:'dob',opt:''})}}c.st=c.st||{};return c}
   // a Casting candidate as the subject of the audition form
   const isC=id=>String(id||'').startsWith('cand~');
   const kOf=id=>isC(id)?'aud':kind;
