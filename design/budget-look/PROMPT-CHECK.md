@@ -3,6 +3,9 @@
 The fix prompt (sections 1 to 10, BD1 to BD80, rec 16, globals gaps, recs 74 to 85) was attached by Arsh Dhillon on Dec 21. Every item is marked here.
 In the live code, nothing from this prompt is built yet, except the Budget keys (section 3, built Dec 16 part 4) and the Needs vendor picker (Dec 20, home 9).
 
+**Her answers (Dec 21, 3:37 AM): yes to all five recs below; no new mock. Every FIX and ADD here is built straight from this list at the polish stage.**
+1. K73: a new group line under the named row; lines stay with their person. 2. Free Contingency = contingency minus drawn and held, one calculation everywhere; the Producer Hat adds "Left After Risks" under it. 3. Drivers live only in What Moves The Total; each opens its own home to change it; no Cap Solver Drivers tab. 4. Keep A / D and Space / K (K93 to K95 answered). 5. Setup › Fringes is the one home for fringes; the side panel is Globals only.
+
 Marks: IN MOCK · ADD (missing from the mock) · FIX (the mock does it wrong) · BUILD (logic with nothing new to draw) · NEEDS MOCK (belongs to the Production & Set Needs mock, still to make) · OTHER SCREEN · FLAG / ASK (waiting on her).
 
 ## 1. Handoffs Between Tools
