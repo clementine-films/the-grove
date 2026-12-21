@@ -40,6 +40,7 @@
   .cl-btn{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;white-space:nowrap}.cl-btn.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.cl-btn.s{padding:3px 8px;font-size:11.5px}.cl-btn:disabled{opacity:1;cursor:default}
   .cl-a{color:#bd5103;font-weight:700;cursor:pointer;background:none;border:0;padding:0;font-size:inherit;font-family:inherit;white-space:nowrap}
   .cl-seg{display:inline-flex;flex-wrap:wrap}.cl-seg button{font:700 12.5px Lato,sans-serif;padding:6px 12px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;margin-left:-1.5px}.cl-seg button:first-child{margin-left:0}.cl-seg button.on{background:#111;color:#fff;font-weight:900}
+  .cl-sumb{border:0;background:none;padding:0;font:inherit;cursor:pointer;text-align:left;color:#111}.cl-sumb:hover b{text-decoration:underline}
   .cl-sum{display:flex;gap:26px;flex-wrap:wrap;align-items:baseline;font-size:14px}.cl-sum b{font:600 22px "EB Garamond",serif;margin-right:6px}.cl-sum .bad{color:#b00012}
   .cl-g{background:#fff;border:1px solid #ddd6c9}.cl-g>summary{cursor:pointer;list-style:none;padding:11px 16px;display:flex;gap:10px;align-items:baseline}.cl-g>summary::-webkit-details-marker{display:none}
   .cl-g>summary .car{display:inline-block;width:14px;font-weight:900;transition:transform .12s}.cl-g[open]>summary .car{transform:rotate(90deg)}.cl-g>summary b{font-size:14px}.cl-g>summary .cnt{font-size:12px;white-space:nowrap}.cl-g>summary .r{margin-left:auto;display:flex;gap:10px;align-items:center}
@@ -163,7 +164,7 @@
     for(const c of CB){const id='clr~bg'+c.id.slice(5);ins.add(id);const ds=(c.days||[]).map(Number);ds.forEach(d=>named[d]=(named[d]||0)+1);
       out.push(Object.assign({g:'Background',dk:c.minor?'minor':'release'},R(id),{id,kind:'bg',n:c.name||'',as:c.role||'Background',days:ds,minor:!!c.minor,bg:true,cid:c.id}))}
     for(const r of all('clr').filter(x=>x.kind==='bg')){if(ins.has(r.id))continue;const ds=parseDays(r.days);ds.forEach(d=>named[d]=(named[d]||0)+1);out.push(Object.assign({g:'Background',dk:r.minor?'minor':'release'},r,{days:ds,bg:true,cid:window.GroveCast&&String(r.id).startsWith('clr~bg')?'cand~'+String(r.id).slice(6):''}))}
-    const B=bgByDay();for(const d in B){const left=B[d]-(named[d]||0);if(left>0)out.push({g:'Background',id:'',n:`${left} background`,as:'',days:[+d],st:1,count:left,dk:'release'})}
+    const B=bgByDay();for(const d in B){const left=B[d]-(named[d]||0);if(left>0)out.push({g:'Background',id:'',n:`${left} more background · not named in Casting yet`,as:'',days:[+d],st:1,count:left,dk:'release'})}
     for(const p of ppl().filter(p=>p.kind==='crew'&&p.name)){const id='clr~dm~'+p.id;const r0=(p.roles||[])[0]||{};out.push(Object.assign({g:'Crew Deal Memos',id,pid:p.id,n:p.name,as:r0.title||'',days:dayKeys(),dk:'deal'},R(id)))}
     // a role ticked under Rights › Papers by role: each person in it signs a rights paper (made with "Your own form")
     try{const RL=window.GroveRights?GroveRights.roles():[];if(RL.length)for(const p of ppl().filter(p=>p.kind==='crew'&&p.name)){const t=(p.roles||[]).map(r=>r.title||'').find(x=>RL.some(y=>y.toLowerCase()===String(x).toLowerCase()));if(!t)continue;const id='clr~rp~'+p.id;out.push(Object.assign({g:'Rights Papers',id,pid:p.id,n:p.name,as:t,days:[],dk:'other'},R(id)))}}catch(x){}
@@ -174,6 +175,13 @@
   const rst=r=>r.nn?0:Math.max(1,Math.min(3,+r.st||1));
   // NYU's own releases and Crew Deal Memos live in the Production Book (one home); a person given another form stays here
   const inBook=r=>isNYU()&&!!window.GrovePB&&(r.g==='Locations'?GrovePB.permOf(r.loc)===GrovePB.PERM[0]&&(LOCS[r.loc]||{}).stage==='Locked':['Cast','Day Players','Background','Crew Deal Memos'].includes(r.g)&&!(r.form&&get(r.form)&&!get(r.form).nyu));
+  // THE release count (Dec 21, P17): every tool counts releases with this, so Releases, Rights, Delivery, Wrap and the Hub agree.
+  // People are counted (a "4 more background" row is 4). n = all that need signing, signed / sent / notSent by status, left = n − signed,
+  // posted = background not signed on days whose crowd notice is posted, book = how many of them live in the Production Book (NYU).
+  function relCount(G,R){R=(R||relRows()).filter(r=>!r.nn&&(!G||G.includes(r.g)));const w=r=>r.count||1;const sum=f=>R.filter(f).reduce((s,r)=>s+w(r),0);
+    const posted=d=>!!((cfg().post||{})[d]||{}).on;
+    const o={n:sum(()=>true),signed:sum(r=>rst(r)===3),sent:sum(r=>rst(r)===2),notSent:sum(r=>rst(r)===1),posted:sum(r=>rst(r)<3&&r.g==='Background'&&(r.days||[]).length&&(r.days||[]).every(posted)),book:sum(r=>inBook(r)),bookSigned:sum(r=>inBook(r)&&rst(r)===3)};o.left=o.n-o.signed;return o}
+  const signedOf=c=>`${c.signed} of ${c.n} signed`;
   const rForm=r=>{const f=r.form&&get(r.form);return f||formOf(r.dk)};
   function locRows(){if(typeof LOCS==='undefined')return [];return Object.keys(LOCS).map(n=>{const o=LOCS[n]||{};return {n,addr:o.address||'',days:locDays(n),st:o.rel==='Signed'?3:o.rel==='Sent'?2:1,stage:o.stage||''}}).filter(x=>x.stage!=='Dropped')}
   const sc=(n,W)=>`<span class="cl-sc s${n}">${(W||RST)[n-1]}</span>`;
@@ -183,7 +191,7 @@
     const tot=act.reduce((s,r)=>s+(r.count||1),0);
     let h=`<div class="cl-top"><h1>Releases</h1>${seg(['All','Not signed'],rf,'rf')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search releases" value="${e(rq)}" oninput="GroveClear.rsearch(this.value)">${forms().length?`<button class="cl-btn" onclick="GroveClear.blanksAll()">Print blanks</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.addBg()">+ Release</button>`:''}</div></div>`;
     if(!tot)return h+`<div class="cl-empty">Cast, day players and crew appear here once they are named in People.</div>`;
-    h+=`<div class="cl-sum"><span><b>${tot}</b>to sign</span><span><b>${cnt(3)}</b>signed</span><span><b>${cnt(2)}</b>sent</span><span><b>${cnt(1)}</b>not sent</span></div>`;
+    {const B=relCount();h+=`<div class="cl-sum"><span><b>${cnt(3)} of ${tot}</b>signed</span><span><b>${cnt(2)}</b>sent</span><span><b>${cnt(1)}</b>not sent</span>${B.book?`<button type="button" class="cl-sumb" onclick="GroveClear.open('Production Book')"><b>${B.bookSigned} of ${B.book}</b>signed in the Production Book${window.GROVE_AR||''}</button>`:''}</div>`}
     const W=[0,150,230,120,120,110],HD=['Name','As','Form','Works','Status','Signed copy'];
     const row=r=>{const f=r.dk==='prole'?{n:'Producer Role (NYU)'}:rForm(r);return `<tr class="${r.id?'r':''} ${rsel&&rsel===r.id?'on':''} ${r.nn?'nn':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}</td><td>${e(r.as||'')}</td><td>${f?e(f.n):''}</td><td>${e(daysTxt(r.days||[]))}</td><td>${r.nn?'<b>Not needed</b>':sc(rst(r))}</td><td>${fileBtn(r)||(r.id&&ed&&!r.nn&&rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`};
     let first=true;
@@ -191,7 +199,7 @@
       if(g==='Background'&&!rows.length&&!ed)continue;
       const add=g==='Background'&&ed?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add a background person" placeholder="Add a person…" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.addBg(this.value)}"></td></tr>`:'';
       if(!shown.length&&!add)continue;
-      const cntTxt=g==='Crew Deal Memos'?(left?`${left} of ${n} to sign`:`${n}`):String(n);
+      const cntTxt=n?`${n-left} of ${n} signed`:'0';
       const right=g==='Rights Papers'?`<button class="cl-a" onclick="GroveShell.tool('rights','Owner &amp; Sources')">Rights</button>`:g==='Crew Deal Memos'?`<button class="cl-a" onclick="GroveShell.tool('people','Roster')">People</button>`:g==='Locations'?`<button class="cl-a" onclick="GroveShell.tool('loc','Shooting Locations')">Locations</button>`:'';
       h+=grp('r:'+g,g,cntTxt,tbl(W,HD,shown.map(row).join('')+add),right,g==='Crew Deal Memos'?false:first||left>0);first=false}
     const nf=formOf('notice');if(nf&&dayKeys().length&&rf==='All'){const c=cfg();
@@ -714,6 +722,7 @@
 
   window.GroveClear={
     _k:{relRows,inBook,rst,rsel:()=>rsel,daysTxt,sc,fileBtn,H,e,nid,today,md,long,money,num,isoOf,get,put,all,canEdit,seeMoney,editMoney,mny,cfg,putCfg,ppl,cScenes,cDays,cst,grp,tbl,seg,isNYU,sdFlags,title,fileName,busy,open,whoLong,addCss},
+    relCount(G){return relCount(G)},
     wrapFacts(){return relRows().filter(r=>!r.nn&&rst(r)<3).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:rst(r),count:r.count||1,days:r.days||[]}))},
     sagFor(pid){return all('cls').filter(x=>x.who===pid).map(x=>({id:x.id,n:x.n||'',st:Math.max(1,+x.st||1)}))},sagOn(){return sagOn()},
     addCss,tog(k,on){open.set(k,!!on)},pageOn(p){return p==='Production Book'?isNYU():p==='Safety / Hazards'?!isNYU():p==='Placements'?all('clc').some(c=>c.pl):p!=='SAG-AFTRA'},

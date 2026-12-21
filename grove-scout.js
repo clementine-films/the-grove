@@ -438,6 +438,8 @@
     fixAdd(v){const c=cfg();c.fx.push({id:'f'+nid(),n:String(v).trim(),loc:'',own:'',by:'',done:false});putCfg(c);render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a fix"]');if(i)i.focus()},30)},
     fixDel(k){const c=cfg();c.fx=c.fx.filter(y=>y.id!==String(k).split('|')[1]);putCfg(c);render()},
     print(on){GroveLook.open(printItems(),on,'Scouting')},
+    // the one Fix List count (P17): the Hub's Locations tile reads this
+    fixDue(){try{return fixes().filter(f=>!f.done).length}catch(x){return 0}},
     // for the hub and the sample
     tile(){try{const X=sets();if(!X.length)return '';const C=scands();const n=X.filter(x=>setInfo(x,C).n===4).length;return `${n} of ${X.length} sets locked`}catch(x){return ''}},
     newRep,GROUPS,

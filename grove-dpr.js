@@ -74,6 +74,9 @@
   // written into the Log where the Log has nothing set (carry, once per day: dpr~D.lgc); until then they show through here.
   const todayIso=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
   const past=d=>{const i=(DAYS[d]||{}).iso;return !!i&&i<todayIso()};
+  // P17 (Dec 21): a DPR is signed off when Approved is ticked AND the Director and the Producer have signed (the 1st AD signs on paper).
+  // The rail, the stage badge and the Hub all read this one test.
+  const SIGN=['Director','Producer'];const signedOff=o=>!!(o&&o.appr&&SIGN.every(r=>o.sig&&o.sig[r]&&o.sig[r].img));
   const confirmed=o=>!!o.ws||!!o.appr||Object.values(o.sc||{}).some(x=>x&&x.st)||(o.add||[]).length>0||(o.re||[]).length>0;
   function shotsOf(d){const sd=SEQ&&SEQ.days&&SEQ.days[d];if(!sd)return [];return (sd.rows||[]).filter(r=>r.t==='SHOT'&&SEQ.shots[r.id]).map(r=>SEQ.shots[r.id])}
   const typeTxt=sh=>(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean).join(' / ');
@@ -293,7 +296,7 @@
     const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet.</div>`;
     if(!ks.includes(day)){const mm=mem();if(ks.includes(+mm.day)){day=+mm.day;side=mm.side==='back'?'back':'front'}else{const done=ks.filter(k=>{const h=H();return h&&h.get('dpr~'+k)});day=done.length?done.at(-1):ks[0]}}
     try{carry()}catch(x){}keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();const SECN={};FRONT.concat(BACK).forEach(([k,l])=>SECN[k]=l);const cuts=window.GroveCut?GroveCut.list(c.cut):[];
-    const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has&&has.d&&has.d.appr?'Approved':has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
+    const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has&&has.d&&signedOff(has.d)?'Approved':has&&has.d&&has.d.appr?'Approved · Unsigned':has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
     if(ed&&stepOpen===day)return `<div class="dp-wrap">${rail}<div class="dp-main">${landHTML(Y)}</div></div>`;
     const sized=Object.keys(c.sz||{}).length>0;const bw=!!wmCfgB().bw;
     zoom=Math.max(.85,Math.min(1.45,((main.clientWidth||1200)-170-20-56)/PGW));
@@ -494,6 +497,7 @@
       b.innerHTML='';pages.forEach(p=>b.appendChild(p));const m=document.getElementById('prMeasure');if(m)m.innerHTML='';document.body.style.page='port';const t=document.title;
       document.title=typeof groveFile==='function'?groveFile('DPR',rn?[d,'Rev '+rn]:[d]):'DPR';document.body.classList.add('printing');
       const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)},
+    signedOff(d){const h=H();const r=h&&h.get('dpr~'+d);return signedOff(r&&r.d)},SIGN,
     castTimes(d){const Y=X(d);return castRows(Y).map(r=>({key:r.key,no:r.no,name:r.name,ch:r.ch,T:r.T}))},filed(d){const h=H();const r=h&&h.get('dpr~'+d);return !!(r&&r.d&&dprFiled(d,r.d))||dprFiled(d,null)},
     // tests
     X,answers,progress,times,build,printHTML,confirmed,cfg,carry,

@@ -159,6 +159,9 @@
   const words=s=>String(s||'').toLowerCase().replace(/[“”"'’.,:;!()]/g,' ').split(/\s+/).filter(w=>w&&!['the','and','of','a','an','by','to','for','in','with','from','special','thanks'].includes(w));
   function close(x,y){const A=words(x),B=words(y);if(!A.length||!B.length)return false;const a=A.join(' '),b=B.join(' ');if(a===b)return true;if(Math.min(A.length,B.length)>=2&&(a.includes(b)||b.includes(a)))return true;const s=new Set(A);const n=B.filter(w=>s.has(w)).length;return n/Math.max(A.length,B.length)>=0.5}
   function allText(o,P){const out=[];o.L.forEach(l=>{if(l.k==='p')out.push([l.r,...(l.who||[]).map(w=>whoName(w,P))].join(' '));else if(l.k==='t'||l.k==='h')out.push(l.x||'')});return out}
+  // the one count of what waits on Credits (Dec 21, P17): the stage badge is these two numbers added, the Credit List shows both
+  const flagN=(o,P)=>new Set([...flags(o,P).values()].flat().map(z=>z.key)).size;
+  const unmetN=(o,P)=>promises(o,P).filter(x=>!o.pdis[x.key]&&!x.met).length;
   function promises(o,P){P=P||pmap();const h=H();const out=[];const txt=allText(o,P);const any=w=>{const N=words(w);return !!N.length&&txt.some(t=>{const W=new Set(words(t));return N.every(x=>W.has(x))})};const hasM=o.L.some(l=>l.k==='m');
     if(h)for(const [id,r] of h.records){if(!r||r.x||!/^clr~dm~/.test(id)||!r.d)continue;const w=T((r.d.f||{}).credit);if(!w)continue;const pid=id.slice(7);const p=P.get(pid);if(!p)continue;
       const mine=o.L.filter(l=>l.k==='p'&&(l.who||[]).some(x=>x.pid===pid));out.push({key:'dm:'+pid,from:'Deal memo',who:`${(p.roles||[])[0]?longRole(p.roles[0].title)+' · ':''}${credName(p)}`,w:`“${w}”`,met:mine.some(l=>close(l.r,w)),add:{k:'dm',pid,w}})}
@@ -212,7 +215,7 @@
     const nF=new Set([...F.values()].flat().map(z=>z.key)).size;const nC=M.crawl.reduce((s,x)=>s+(x.k==='p'?Math.max(1,x.n.length):x.k==='m'?x.L.length:x.k==='thx'?x.L.length:1),0);
     const sum=`<div class="cr-sum"><span><b>${M.open.length}</b>opening cards</span><span><b>${M.end.length}</b>end cards</span><span><b>${nC}</b>crawl lines</span>
       ${fest?`<span class="cr-fvh">festival version<button type="button" class="cr-i${fvTip?' on':''}" aria-label="What the festival version is" onclick="GroveCredits.fvTip()">i</button></span>`:`<span><label class="cr-len"><input aria-label="Credits length (min:sec)" ${ed?'':'disabled'} value="${e(msS(o.len))}" placeholder="00:00" onchange="GroveCredits.len(this.value)"><span>credits length (min:sec)</span></label></span>`}
-      ${nF?`<button type="button" class="cr-bad" onclick="GroveCredits.whyAll()"><b>${nF}</b>need${nF===1?'s':''} something</button>`:''}</div>`;
+      ${nF?`<button type="button" class="cr-bad" onclick="GroveCredits.whyAll()"><b>${nF}</b>need${nF===1?'s':''} something</button>`:''}${(()=>{const nP=unmetN(o,P);return nP?`<button type="button" class="cr-bad" onclick="go('Promised')"><b>${nP}</b>promised, not in yet</button>`:''})()}</div>`;
     const tog=`<div class="cr-ver" role="tablist">${[['full','Full'],['fest','Festival']].map(([k,l])=>`<button type="button" role="tab" class="${ver===k?'on':''}" onclick="GroveCredits.ver('${k}')">${l}</button>`).join('')}</div>`;
     const right=tog+btn('Preview','GroveCredits.preview()')+`<span class="cr-exw">${btn('Export ▾','GroveCredits.exp()',{or:1})}${expOpen?`<div class="cr-menu">${[['docx','Word (.docx)'],['pdf','PDF'],['txt','Text (.txt)'],['copy','Copy text']].map(([k,l])=>`<button type="button" onclick="GroveCredits.out('${fest?'fest':'final'}','${k}')">${l}</button>`).join('')}</div>`:''}</span>`;
     const bar=V.dif?difBar(o,V,true):'';
@@ -560,7 +563,7 @@
     preview,pvJump,pvPlay,pvClose,
     // other tools
     sub(h){try{const o=rec();if(!o.L.length)return 'Credit list';const M=model(o);const n=M.open.length+M.end.length+M.crawl.filter(x=>x.k==='p').length;const V=vstate(o);return V.locked?`v${V.last.n} signed`:`${n} credits`}catch(x){return 'Credit list'}},
-    due(h){try{const o=rec();if(!o.L.length)return 0;const F=flags(o);const n=new Set([...F.values()].flat().map(z=>z.key)).size;return n+promises(o).filter(x=>!o.pdis[x.key]&&!x.met).length}catch(x){return 0}},
+    due(h){try{const o=rec();if(!o.L.length)return 0;const P=pmap();return flagN(o,P)+unmetN(o,P)}catch(x){return 0}},
     length(){try{return rec().len}catch(x){return null}},
     facts(){const o=rec();const V=vstate(o);return {lines:o.L.length,len:o.len,locked:V.locked,signed:V.signed,version:V.last?V.last.n:0,unmet:promises(o).filter(x=>!o.pdis[x.key]&&!x.met).map(x=>x.who)}},
     // Delivery's credits file is the signed list as signed; until a list is signed, today's

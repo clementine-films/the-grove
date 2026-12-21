@@ -160,9 +160,11 @@
       if(k==='prole'){const r=R.find(x=>x.g==='Producer Role');if(!r)return null;return {ok:(+r.st||1)>=3,d:(+r.st||1)>=3?'Signed':(+r.st||1)===2?'Sent':'Not sent',go,home:'Clearances & Releases'}}
       const L=k==='la'?R.filter(r=>r.g==='Locations'):R.filter(r=>['Cast','Day Players','Background'].includes(r.g));
       const I=k==='rel'?(safe(()=>GroveClear.items(),[])||[]).filter(c=>!c.nn&&c.kind!=='Music'):[];
-      const n=L.length+I.length,done=L.filter(r=>(+r.st||1)>=3).length+I.filter(c=>c.st1>=3).length;
-      if(!n)return {ok:false,d:k==='la'?'No location agreements':'Nothing yet',go,home:k==='la'?'Locations':'Clearances & Releases'};
-      return {ok:done===n,d:`${done} of ${n} ${k==='la'?'signed':'signed or cleared'}`,go,home:k==='la'?'Locations':'Clearances & Releases'}}
+      // the one release count (P17): people, not rows; releases and clearances said apart
+      const K=safe(()=>GroveClear.relCount(k==='la'?['Locations']:['Cast','Day Players','Background']),null)||{n:0,signed:0};const ni=I.length,ci=I.filter(c=>c.st1>=3).length;
+      if(!K.n&&!ni)return {ok:false,d:k==='la'?'No location agreements':'Nothing yet',go,home:k==='la'?'Locations':'Clearances & Releases'};
+      const parts=[];if(K.n)parts.push(`${K.signed} of ${K.n} ${k==='la'?'signed':'releases signed'}`);if(ni)parts.push(`${ci} of ${ni} clearances cleared`);
+      return {ok:K.signed===K.n&&ci===ni,d:parts.join(' · '),go,home:k==='la'?'Locations':'Clearances & Releases'}}
     if(k==='crew'){const n=people().filter(p=>nameOf(p)).length;return {ok:n>0,d:n?`${n} people`:'No one in People',go:"GroveShell.tool('people','Roster')",home:'People'}}
     return null}
   const regOn=()=>{const h=H();const r=h&&h.get('rts');return !!(r&&r.d&&(r.d.reg||[]).some(x=>x.k==='reg'&&T(x.no)))};

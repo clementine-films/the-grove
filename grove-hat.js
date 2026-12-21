@@ -2184,8 +2184,9 @@
 
   // ---------- the header button (open count, marks itself when a change makes a new item) and the side nav
   let SQK=null,SQM=null,SQPREV=null;
-  function sqCount(){const C=sqRun();return sqOpen(C).filter(d=>band(d)!=='Later').length}
-  function sqBadge(){if(typeof PROD==='undefined'||!PROD||!H())return;if(!safe(()=>H().canSee('hat'),false))return;let n=0,ids=[];try{const C=sqRun();const O=sqOpen(C).filter(d=>band(d)!=='Later');n=O.length;ids=O.map(d=>d.id)}catch(x){return}
+  // P17 (Dec 21): the header counts every open decision, Later ones too, the same as Decide and The Squeeze Report
+  function sqCount(){const C=sqRun();return sqOpen(C).length}
+  function sqBadge(){if(typeof PROD==='undefined'||!PROD||!H())return;if(!safe(()=>H().canSee('hat'),false))return;let n=0,ids=[];try{const C=sqRun();const O=sqOpen(C);n=O.length;ids=O.map(d=>d.id)}catch(x){return}
     const inHat=ON();if(SQK&&!inHat){const nw=ids.find(id=>!SQK.has(id));if(nw)SQM=nw}if(inHat||(SQM&&!ids.includes(SQM)))SQM=null;SQK=new Set(ids);
     document.querySelectorAll('.gstg .hat').forEach(b=>{const h=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;if(b.dataset.sq!==h){b.dataset.sq=h;b.innerHTML=h}b.classList.toggle('mark',!!SQM);b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}})}
   // outside Producer Hat the count is worked out a moment after the last change, never in the middle of one

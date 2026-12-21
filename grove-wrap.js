@@ -63,8 +63,8 @@
     F.money=[];if(seeMoney()&&h.canSee('budget')&&window.GroveBBCost){
       const b=safe(()=>GroveBB.BB(),null);if(b&&b.setup&&b.setup.done){F.money=safe(()=>GroveBBCost.wrapOpen(),[]).map(i=>({k:i.k,l:i.l,t:i.t,amt:i.amt}));
         const x=safe(()=>GroveBBX.X(),null);if(x)F.money=F.money.concat(safe(()=>GroveBBX.checks(x),[]).filter(c=>c.kind==='rc').map(c=>({k:'rc:'+c.r.id,l:[c.r.ven,c.r.desc].filter(Boolean).join(' · ')||'Expense',t:'RECEIPT MISSING',amt:c.r.amt,exp:true})))}}
-    F.dpr=[];if(h.canSee('dpr')&&window.GroveDPR)for(const d of days()){const iso=isoOf(d);const r=h.get('dpr~'+d);const ap=!!(r&&r.d&&r.d.appr);
-      if(ap)continue;if(r&&r.d)F.dpr.push({d,iso,st:'Not approved'});else if(iso&&iso<t)F.dpr.push({d,iso,st:'No DPR'})}
+    F.dpr=[];if(h.canSee('dpr')&&window.GroveDPR)for(const d of days()){const iso=isoOf(d);const r=h.get('dpr~'+d);const ap=!!(r&&r.d&&r.d.appr);const so=!!(GroveDPR.signedOff&&GroveDPR.signedOff(d));
+      if(so)continue;if(ap)F.dpr.push({d,iso,st:'Not signed'});else if(r&&r.d)F.dpr.push({d,iso,st:'Not approved'});else if(iso&&iso<t)F.dpr.push({d,iso,st:'No DPR'})}
     F.os=h.canSee('onset')&&window.GroveOnset?safe(()=>GroveOnset.wrapFacts(),[]):[];
     return F}
   function counts(F,R){R=R||rec();const n={};

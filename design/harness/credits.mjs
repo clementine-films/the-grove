@@ -33,8 +33,8 @@ export default async (page,ok,shot,errs)=>{
   const edge=()=>page.locator('tr.cr-r:has(input[value="June"]) td.cr-e.bad');
   await edge().click();await w(400);ok('edge shows why',await page.locator('.cr-why').count()===1&&/Name to confirm/.test(await page.locator('.cr-why').first().textContent()));
   await edge().click();await w(400);ok('edge again hides',await page.locator('.cr-why').count()===0);
-  await page.locator('.cr-bad').click();await w(400);ok('count opens every reason',await page.locator('.cr-why').count()>=3);
-  await page.locator('.cr-bad').click();await w(400);ok('count again closes',await page.locator('.cr-why').count()===0);
+  await page.locator('.cr-bad:has-text("need")').click();await w(400);ok('count opens every reason',await page.locator('.cr-why').count()>=3);
+  await page.locator('.cr-bad:has-text("need")').click();await w(400);ok('count again closes',await page.locator('.cr-why').count()===0);
   await edge().click();await w(400);await page.locator('.cr-why button:text-is("Clear")').first().click();await w(800);
   ok('Clear removes June flag (and the same person on Starring)',await ev(()=>+document.querySelector('.cr-bad b').textContent)===2&&await edge().count()===0);
   await page.locator('tr.cr-r:has(input[value="Walt"]) td.cr-e.bad').click();await w(400);await page.locator('.cr-why button:text-is("Keep this name")').first().click();await w(800);

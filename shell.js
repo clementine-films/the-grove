@@ -286,7 +286,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   function shootDays(){return GroveDates.shootDays(H)}
   const keyOf=r=>String((r.d&&r.d.k)!=null?r.d.k:String(r.id).split('~').pop());
   const csSent=()=>{const m={};for(const r of H.all('cs'))if(r.d&&Object.keys(r.d.sent||{}).length)m[keyOf(r)]=1;return m};
-  const dprOf=()=>{const m={};for(const r of H.all('dpr'))if(r.d)m[keyOf(r)]=r.d.appr?2:1;return m};
+  // P17: 2 = signed off (Approved and the Director's and Producer's signatures), the DPR's own test
+  const dprOf=()=>{const m={};const S=window.GroveDPR&&GroveDPR.SIGN||['Director','Producer'];for(const r of H.all('dpr'))if(r.d)m[keyOf(r)]=r.d.appr&&S.every(k=>r.d.sig&&r.d.sig[k]&&r.d.sig[k].img)?2:1;return m};
   // the badge: how many things in a tool are waiting on a decision (never how much is unfinished)
   let NEED={},WRAP={};
   // every count in one go, with the production's schedule read out of sight
@@ -303,7 +304,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(id==='live')return T(()=>H.isOwner()?H.all('live').filter(r=>r.d&&r.d.req&&r.d.req.st==='wait').length:0);
     if(id==='dpr')return T(()=>{const R=dprOf();return shootDays().filter(d=>d.iso&&d.iso<today&&R[String(d.k)]!==2).length});
     if(id==='people')return T(()=>Object.values((recD('ifq')||{}).st||{}).filter(x=>x&&x.wait).length);
-    if(id==='loc')return T(()=>H.all('tscout').reduce((n,r)=>n+((r.d&&r.d.notes)||[]).filter(x=>x.fix&&!x.done).length,0)+(((recD('scoutcfg')||{}).fx)||[]).filter(x=>!x.done).length);
+    if(id==='loc')return T(()=>window.GroveScout&&GroveScout.fixDue?GroveScout.fixDue():0);
     if(id==='fin')return T(()=>((H.sens('bbf')||{}).src||[]).reduce((n,s)=>n+(s.rc||[]).filter(r=>r.exp&&r.dt&&r.dt<today).length,0));
     if(id==='wrap')return T(()=>GroveWrap.due(H));
     if(id==='postsch')return T(()=>GrovePost.due(H));
