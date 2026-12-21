@@ -94,11 +94,8 @@
   function parseT(s){const r=GroveTime.read(s);return r==null||r===undefined?null:r}
   const hrs=m=>`${Math.floor(m/60)} hr${m%60?' '+m%60+' min':''}`;
 
-  // miles between a location and its hospital / police / fire station, worked out once from the two addresses
-  const MI={};const hav=(a,b)=>{const R=3958.8,r=x=>x*Math.PI/180;const dLa=r(b.la-a.la),dLo=r(b.lo-a.lo);const h=Math.sin(dLa/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-  async function geo(t){t=String(t||'').replace(/^[^·]*·\s*/,m=>/\d/.test(m)?m:'').trim();if(!t)return null;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(t),{headers:{'Accept-Language':'en'}});const j=await r.json();return j&&j[0]?{la:+j[0].lat,lo:+j[0].lon}:null}catch(x){return null}}
-  function milesOf(n,k){const l=L(n);const a=l.address,b=l[k];if(!a||!b)return '';const key=n+'|'+k+'|'+a+'|'+b;if(key in MI)return MI[key];MI[key]='';
-    (async()=>{const A=await geo(a),Bp=await geo(b);if(!A||!Bp)return;const mi=hav(A,Bp)*1.25;MI[key]=mi<10?mi.toFixed(1):String(Math.round(mi));rr()})();return ''}
+  // miles to a location's hospital / police / fire station: People's location record (typed, or worked out once and kept), P41
+  function milesOf(n,k){try{const m=GrovePeople.milesOf(n,k);return m.v?(m.about?'about '+m.v:m.v):''}catch(x){return ''}}
   // ---------- the forms
   function spDef(){const D=dir(),P=prods();const exts=Object.keys(S).filter(k=>/EXT/.test(S[k].ie||'')&&!S[k].cut);
     const ways=()=>{const T=trvs();if(!T.length)return undefined;const kinds=new Set(T.flatMap(t=>(t.d.veh||[]).map(v=>v.kind)));const modes=new Set(T.flatMap(t=>Object.values(t.d.ppl||{}).map(p=>p.mode||p.how||'')));
@@ -127,9 +124,9 @@
       {id:'wx',h:'Weather plans',rows:[f('wp','Weather plan for each location','area',null,'',{sub:locked().map(n=>{const x=exts.filter(k=>S[k].loc===n);return x.length?`${n}: exterior Sc ${x.join(', ')}`:''}).filter(Boolean).join(' · ')}),
         f('wm','Who monitors the weather on set','people',()=>{const a=ad1();return a?[nm(a)]:undefined},'People · 1st AD'),f('wo','How often they check','txt',null,'',{std:'wo'}),f('ws','Which weather service','txt',null,'',{std:'ws'}),
         f('w30','Exterior locations','ticks',null,'',{opts:['In the event of a storm, production will not resume until 30 minutes after the last sign of thunder and lightning']})]},
-      {id:'hosp',h:'Hospital and emergency access',rows:[f('hl','Nearest 24-hour ER, each location','rows',()=>{const R=locked().map(n=>[n,L(n).hosp||'',L(n).miles||milesOf(n,'hosp')]);return R.length?R:undefined},'Locations',{cols:['Location','Hospital','Miles']}),
+      {id:'hosp',h:'Hospital and emergency access',rows:[f('hl','Nearest 24-hour ER, each location','rows',()=>{const R=locked().map(n=>[n,L(n).hosp||'',milesOf(n,'hosp')]);return R.length?R:undefined},'Locations',{cols:['Location','Hospital','Miles']}),
         f('ep','How to call for emergency help on set','area',null,'',{std:'ep',dflt:'Dial 911'}),
-        f('pf','Remote location: nearest police and fire departments','rows',()=>{const R=locked().filter(n=>L(n).fire||L(n).police).map(n=>[n,L(n).police||'',L(n).policeMi||milesOf(n,'police'),L(n).fire||'',L(n).fireMi||milesOf(n,'fire')]);return R.length?R:undefined},'Locations',{cols:['Location','Police','Miles','Fire','Miles']})]},
+        f('pf','Remote location: nearest police and fire departments','rows',()=>{const R=locked().filter(n=>L(n).fire||L(n).police).map(n=>[n,L(n).police||'',milesOf(n,'police'),L(n).fire||'',milesOf(n,'fire')]);return R.length?R:undefined},'Locations',{cols:['Location','Police','Miles','Fire','Miles']})]},
       {id:'hold',h:'Holding areas and bathrooms',rows:[f('hb','Holding and bathrooms, each location','rows',()=>{const R=locked().map(n=>[n,[L(n).holding?'Holding: '+L(n).holding:'',L(n).bath?'Bathroom: '+L(n).bath:''].filter(Boolean).join(' · '),'']);return R.length?R:undefined},'Locations',{cols:['Location','Holding & bathroom','Miles · hours']})]},
       {id:'gen',h:'General cast & crew safety information',rows:[f('gc','Confirm','ticks',null,'',{opts:['I will make Campus Safety, Grad Film Reporting, Wellness Exchange, Title IX, Bias Response and Protection of Minors available to all NYU student participants']}),f('gs','Summary and link','area',null,'',{std:'gs'})]},
       {id:'sig',h:'Signatures',rows:[f('ds','Director signature','sig',null,'',{role:'Director'}),f('dp','Director name (print)','txt',()=>nm(D),'People'),f('dd','Date','date',null,'',{fact:1}),f('ps','Producer signature','sig',null,'',{role:'Producer'}),f('pp','Producer name (print)','txt',()=>P.map(nm).join(', '),'People'),f('pd2','Date','date',null,'',{fact:1})]}]}}

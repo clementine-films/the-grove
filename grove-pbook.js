@@ -261,7 +261,7 @@
     for(const d of D){const iso=isoOf(d);const scs=(BOARD[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>String(r.sc));if(!scs.length)continue;
       let call=(DAYS[d]||{}).call,wrap=null,meal=null;try{const M=window.GroveCall&&GroveCall.model&&GroveCall.model(+d);if(M&&M.rows){const w=M.rows.find(r=>r.kind==='WRAP'),m=M.rows.find(r=>r.kind==='MEAL');if(M.rows[0])call=M.rows[0].start;if(w)wrap=w.end!=null?w.end:w.start;if(m)meal=m.start}}catch(x){}
       if(prev&&iso){let n=0;const a=D0(prev),b=D0(iso);if(a&&b)n=Math.round((b-a)/864e5)-1;if(n>0)rowsD.push([`${n} Day${n>1?'s':''} Off`])}
-      const locs=[...new Set(scs.map(k=>S[k].loc).filter(Boolean))];let trav='';try{const mi=locs.map(n=>parseFloat((LOCS[n]||{}).miNYC)).filter(v=>v>0);if(mi.length)trav=Math.max(...mi)+' mi from NYC'}catch(x){}
+      const locs=[...new Set(scs.map(k=>S[k].loc).filter(Boolean))];let trav='';try{const M=locs.map(n=>GrovePeople.milesOf(n,'nyc')).filter(m=>parseFloat(m.v)>0);if(M.length){const top=M.sort((p,q)=>parseFloat(q.v)-parseFloat(p.v))[0];trav=(top.about?'about ':'')+top.v+' mi from NYC'}}catch(x){}
       rowsD.push({band:1,0:`Day ${d}${iso?' · '+long(iso):''} · ${locs.join(', ')||'Location to come'} · Call ${clk(call)}${meal!=null?' · Lunch '+clk(meal):''}${wrap!=null?' · Est. Wrap '+clk(wrap):''}${trav?' · '+trav:''}`,length:1});
       for(const k of scs){const s=S[k];rowsD.push([k,`${s.ie?s.ie+'. ':''}${s.set||''}${s.dn?' — '+s.dn:''}`,s.syn||'',pgs(s.e8),s.loc||''])}if(iso)prev=iso}
     T.push({cols:['Sc','Scene','Description','Pages','Location'],w:[.5,2.2,3.6,.6,1.5],b0:1,rows:rowsD});return T}
