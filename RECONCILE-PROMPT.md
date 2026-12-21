@@ -44,9 +44,16 @@ RULES FOR THE LEDGER
 - Mark which fix-1 items will be rebuilt anyway by a polish build, so nothing gets built twice.
 - One home per piece of data: flag every item where two sources would put the same data in two places.
 
+POLISH VS FIX (be selective)
+I wasn't sure about polish items when I was marking them, and some I marked Polish should have been Fix. Go through every item marked Polish (Your Call = Polish, or "saved for the polish pass", in Master Findings, "The Grove Audit: Unmarked Interface, NYU And Speed Items" and the fix prompts) and sort each one:
+- Should Be Fix (do it now, in fix-1's order): anything that breaks or slows real work. That means a bug, a broken handoff, data entered twice or in two homes, something lost or overwritten, a wrong number or count, the page jumping or losing focus, a key that doesn't work on a Mac, a rule break (gray or faded text, helper text, cream headers, bare account codes, 24-hour times), or anything that would confuse a teammate on a real shoot day.
+- Polish Now: a look change already drawn in an approved mock that's cheap to build alongside a fix touching the same screen.
+- Polish Later: cosmetic changes with no effect on getting work done. Leave these for the polish pass.
+Be selective. When an item is borderline, say why in one line and recommend one way. Give these their own column in each area's tab (Marked / Recommend), and a list in the Summary tab: "Move To Fix", grouped by area, each with its one-line reason, so I can approve them in one pass. Approved moves go into "One Order" with the fix-1 items, not after the polish mocks.
+
 THEN
-4. A first tab, "Summary": counts per state per area, then every Clash and Ask Arsh row in one list, grouped by area, each with its rec.
+4. A first tab, "Summary": counts per state per area, then every Clash and Ask Arsh row in one list, grouped by area, each with its rec, then the Move To Fix list.
 5. A last tab, "One Order": a single build order for everything left (fix-1's remaining items, then the polish builds area by area), each step naming the ledger rows it closes. Keep my standing order: the bug-fix list finishes before any polish code, and mocks can continue meanwhile.
 6. Write that order into HANDOFF.md as the new "NEXT SESSION, START HERE", plus one rule: "Before any build or mock, open the Reconciliation Ledger tab for that area; update its rows when you finish." Commit and push only HANDOFF.md.
 
-Send me the Summary tab's Clash and Ask Arsh list in chat as well, short, with your recs, so I can answer in one pass. Tell me when the chat gets long.
+Send me the Summary tab's Clash, Ask Arsh and Move To Fix lists in chat as well, short, with your recs, so I can answer in one pass. Tell me when the chat gets long.
