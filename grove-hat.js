@@ -88,9 +88,9 @@
     o.sw=o.sw||{};o.locks=o.locks||{};o.sugNo=o.sugNo||{};o.log=o.log||[];return o}
   function rec(h){h=h||H();const r=h&&h.get('phb');const d=r&&r.d?clone(r.d):null;if(!d)return BLANK();return norm(d.v===2?Object.assign(BLANK(),d):migrate(d))}
   function put(o){const h=H();if(!h||!canEdit())return false;return h.put('phb',{t:'phb',ar:'hat',w:['hat'],d:o})}
-  function mut(fn,quiet){if(!canEdit()){toast('You can view the Producer’s Brief, not change it');return}const o=rec();if(fn(o)===false)return;try{needSync(o)}catch(x){}put(o);needsOut();if(!quiet)soon()}
+  function mut(fn,quiet){if(!canEdit()){toast('You can view the Producer’s Brief, not change it');return}const o=rec();if(fn(o)===false)return;try{needSync(o)}catch(x){}try{placeSync(o)}catch(x){}put(o);needsOut();if(!quiet)soon()}
   const logIt=(o,t,why)=>{o.log=(o.log||[]);o.log.unshift({at:Date.now(),t,why:why||''});o.log=o.log.slice(0,400)};
-  const elOf=(o,id)=>o.el.find(x=>x.id===id);
+  const elOf=(o,id)=>o.el.find(x=>x.id===id)||(o.elTo&&o.elTo[id]?o.el.find(x=>x.id===o.elTo[id]):undefined);
 
   // ---------- facts from the production
   const SCN=()=>typeof S!=='undefined'&&S?S:{};
@@ -246,7 +246,7 @@
     (s.el||[]).forEach(id=>{const y=elOf(o,id);if(!y)return;const w=impOf(o,y,seen);if(w!=null&&(best==null||w>best)){best=w;from=y.n}});
     return best==null?null:{w:best,from}}
   function impOf(o,x,seen){if(x.imp!=null)return +x.imp;const s=sugImp(o,x,seen);return s?s.w:null}
-  const essN=x=>(x.req||[]).filter(r=>r.lv==='E').length;
+  const essN=x=>rqRows(x).filter(r=>r.lv==='E').length;
   const gap=x=>(x.tier==='Protect'||essN(x)>0)&&!(x.pb||{}).k;
   const srvKeys=x=>[...(x.srv.sc||[]).map(s=>'sc:'+s),...(x.srv.day||[]).map(d=>'day:'+d),...(x.srv.el||[]).map(i=>'el:'+i)];
   const keyWord=x=>{const w=words(x.n).split(/[\s·]+/).filter(z=>z.length>3&&!/^(the|with|from|scene|shoot|days?)$/.test(z));return w.length?w[w.length-1].replace(/[’']s$/,'').replace(/[^a-z]/g,''):''};
@@ -308,7 +308,7 @@
     return {id:d.id,sets:Object.values(by),all,gone:new Set(d.o.needsGone||[])}}
   // the one element a set's needs live on: the one made for the set, else the one already carrying them, else the location element serving most of its scenes
   function setOwner(o,st){const cov=x=>{const A=new Set([...(x.srv.sc||[]),...(x.lk?locScs(x.lk):[])].map(String));return st.scs.filter(sc=>A.has(sc)).length};
-    return o.el.find(x=>x.src==='set:'+st.k)||o.el.find(x=>x.home==='LOCATIONS'&&(x.req||[]).some(r=>r.set===st.k&&/^sd:/.test(r.sg||'')))||o.el.filter(x=>x.home==='LOCATIONS'&&cov(x)>0).sort((p,q)=>cov(q)-cov(p))[0]||null}
+    return o.el.find(x=>x.src==='set:'+st.k)||o.el.find(x=>x.home==='LOCATIONS'&&(x.pl||[]).includes(st.k))||o.el.find(x=>x.home==='LOCATIONS'&&(x.req||[]).some(r=>r.set===st.k&&/^sd:/.test(r.sg||'')))||o.el.filter(x=>x.home==='LOCATIONS'&&cov(x)>0).sort((p,q)=>cov(q)-cov(p))[0]||null}
   const sdGoneIds=o=>new Set((o.sdX||[]).map(z=>z.id));
   // needs not yet accepted or removed, for the element they belong on
   function sdOffers(o,x){const D=sdSets();if(!D)return [];const no=sdGoneIds(o);const have=new Set(o.el.flatMap(y=>(y.req||[]).map(r=>r.sg)).filter(Boolean));const out=[];
@@ -330,9 +330,12 @@
       if(!x){const known=new Set((o.sdN||{})[st.k]||[]);if(o.sugNo[key]&&ids.every(id=>known.has(id)))return;delete o.sugNo[key];
         x=newEl(o,{n:tc(T(st.set)),home:'LOCATIONS',src:key,srv:{sc:st.scs.slice(),day:[],el:[]}});logIt(o,`${x.n} · added for its Location Needs`,'From Script Desk');ch=true}});
     // the element made for a set follows the script's scenes for that set
-    D.sets.forEach(st=>{const x=o.el.find(y=>y.src==='set:'+st.k);if(!x)return;const no=new Set(x.srvNo||[]);const nx=[...new Set([...x.srv.sc.filter(sc=>SCN()[sc]),...st.scs.filter(sc=>!no.has('sc:'+sc))])];if(nx.join('|')!==x.srv.sc.join('|')){x.srv.sc=nx;ch=true}});
+    D.sets.forEach(st=>{const x=o.el.find(y=>y.src==='set:'+st.k||(y.home==='LOCATIONS'&&(y.pl||[]).includes(st.k)));if(!x)return;const no=new Set(x.srvNo||[]);const nx=[...new Set([...x.srv.sc.filter(sc=>SCN()[sc]),...st.scs.filter(sc=>!no.has('sc:'+sc))])];if(nx.join('|')!==x.srv.sc.join('|')){x.srv.sc=nx;ch=true}});
     // a requirement typed here on a set's element is a Location Need too
-    o.el.forEach(x=>{if(x.home!=='LOCATIONS')return;const st=D.sets.find(z=>setOwner(o,z)===x);if(!st)return;(x.req||[]).forEach(r=>{if(r.sg||!T(r.n))return;r.sg='sd:g'+r.id;r.set=st.k;r.gn=1;r.ed=Date.now();ch=true})});
+    o.el.forEach(x=>{if(x.home!=='LOCATIONS')return;const SS=D.sets.filter(z=>setOwner(o,z)===x);if(!SS.length)return;const add=[];
+      (x.req||[]).forEach(r=>{if(r.sg||!T(r.n))return;const multi=SS.length>1;const tgt=SS.filter(z=>!r.only||!r.only.length||r.only.map(setK).includes(z.k));const T_=tgt.length?tgt:[SS[0]];
+        T_.forEach((st,i)=>{const m=i?{id:nid(),n:r.n,lv:r.lv}:r;m.sg='sd:g'+m.id;m.set=st.k;m.gn=1;m.ed=Date.now();if(multi)m.only=[st.k];if(i)add.push(m)});ch=true});
+      if(add.length)x.req=x.req.concat(add)});
     return ch}
   // tell Script Desk what was added, reworded or removed here (the person's own Script Desk storage, like special scene tags)
   let gnT=0,gnLast=null;
@@ -341,10 +344,63 @@
       const NX=(o.sdX||[]).map(z=>z.id);const sig=d.id+JSON.stringify([N,NX]);if(sig===gnLast)return;const ref=col.doc('g_'+d.id);
       const write=()=>ref.set({kind:'g'},{merge:true}).then(()=>ref.update({n:N,nx:NX})).then(()=>{gnLast=sig});
       if(gnLast===null&&!N.length&&!NX.length)ref.get().then(g=>{const q=(g.exists&&g.data())||{};if((q.n||[]).length||(q.nx||[]).length)return write();gnLast=sig}).catch(()=>{});else write().catch(()=>{})}catch(x){}},1500)}
+  // =====================================================================================================================
+  // PLACE REQUIREMENTS (Dec 21, agreed 12:51 AM + her answers 1:05 AM). Requirements are written ONCE on the place, shared by every set it
+  // covers: one level and one Meets / Close / Misses per place. A set-only requirement (r.only = [SET, …]) is asked only for those sets.
+  // Sets share a place when a live Scouting candidate (not On Hold / Dropped) covers them together, or the Schedule puts their scenes at
+  // the same location. Location elements of one place merge into one (placeSync); duplicates merge (same words, strongest level, marks kept).
+  // A Script Desk need for one set lands set-only; when every set of the place has the same words it is one shared requirement (rqRows
+  // groups members with the same words: each keeps its own Script Desk link). A shared requirement typed here goes to every set in Script Desk.
+  // =====================================================================================================================
+  const LVR={E:3,P:2,O:1};const VR={x:3,c:2,m:1};
+  function placeGroups(){const P={};const f=k=>{while(P[k]!==k){P[k]=P[P[k]];k=P[k]}return k};const add=k=>{if(!(k in P))P[k]=k};const join=(a,b)=>{add(a);add(b);const x=f(a),y=f(b);if(x!==y)P[y]=x};
+    scouts().filter(c=>c.stage!=='Dropped'&&c.stage!=='On Hold').forEach(c=>{const A=candAreas(c).map(setK).filter(Boolean);A.forEach(add);for(let i=1;i<A.length;i++)join(A[0],A[i])});
+    const byLoc={};scKeys().forEach(sc=>{const s=SCN()[sc]||{};const k=setK(s.set);if(!k)return;add(k);if(s.loc){if(byLoc[s.loc])join(byLoc[s.loc],k);else byLoc[s.loc]=k}});
+    const G={};Object.keys(P).forEach(k=>{const r=f(k);(G[r]=G[r]||[]).push(k)});const out={};Object.values(G).forEach(L=>{L.sort();L.forEach(k=>out[k]=L)});return out}
+  // the sets an element is for (its scenes', its location's, the set it was made for and the sets merged into it)
+  function elSets(x){const S=new Set();[...((x.srv||{}).sc||[]),...(x.lk?locScs(x.lk):[])].forEach(sc=>{const k=setK((SCN()[sc]||{}).set);if(k)S.add(k)});
+    const m=/^set:(.+)$/.exec(x.src||'');if(m)S.add(m[1]);(x.pl||[]).forEach(k=>S.add(setK(k)));return [...S]}
+  // the sets of the place an element belongs to
+  function elPlace(x,PG){PG=PG||placeGroups();const S=new Set();elSets(x).forEach(k=>(PG[k]||[k]).forEach(z=>S.add(z)));return [...S].sort()}
+  // a requirement row: members with the same words (each may carry its own Script Desk link), one level, one scope
+  function rqRows(x,PG){const by=new Map();const place=x.home==='LOCATIONS'?elPlace(x,PG):[];
+    (x.req||[]).forEach(r=>{const w=words(r.n);if(!w)return;let g=by.get(w);if(!g){g={lead:r,ids:[],M:[],lv:r.lv,sh:false,only:new Set()};by.set(w,g)}g.ids.push(r.id);g.M.push(r);
+      if((LVR[r.lv]||0)>(LVR[g.lv]||0))g.lv=r.lv;if(r.only&&r.only.length&&place.length>1)r.only.forEach(k=>g.only.add(setK(k)));else g.sh=true});
+    return [...by.values()].map(g=>{const only=g.sh||!place.length||place.every(k=>g.only.has(k))?null:[...g.only].sort();return {id:g.lead.id,n:g.lead.n,lv:g.lv,sg:g.lead.sg,lead:g.lead,ids:g.ids,M:g.M,only,place}})}
+  const setShort=k=>tc(String(k||'').replace(/^.*?\s+[–-]\s+/,''));
+  // merge the location elements of one place into one, and same-word duplicates into one requirement. Returns true when it changed something.
+  function placeSync(o){let ch=false;const PG=placeGroups();const L=o.el.filter(x=>x.home==='LOCATIONS');const done=new Set();const rekey={};
+    L.forEach(x=>{if(done.has(x.id))return;const pl=elPlace(x,PG);if(pl.length<2)return;const pS=new Set(pl);
+      const mine=L.filter(y=>!done.has(y.id)&&elSets(y).length&&elSets(y).every(k=>pS.has(k)));mine.forEach(y=>done.add(y.id));if(mine.length<2)return;
+      const canon=mine.find(y=>y.lk)||mine.slice().sort((p,q)=>elSets(q).length-elSets(p).length||(p.at||0)-(q.at||0))[0];
+      const others=mine.filter(y=>y!==canon);const before=elSets(canon);
+      (canon.req||[]).forEach(r=>{if(!r.only&&before.length<pl.length&&before.length)r.only=before.slice()});
+      others.forEach(y=>{const ys=elSets(y);(y.req||[]).forEach(r=>{const r2=Object.assign({},r);if(!r2.only||!r2.only.length)r2.only=ys.slice();if(canon.req.some(z=>z.id===r2.id))r2.id=r2.id+'_'+nid();rekey[y.id+'.'+r.id]=canon.id+'.'+r2.id;canon.req.push(r2)});
+        canon.srv.sc=[...new Set([...(canon.srv.sc||[]),...((y.srv||{}).sc||[])].map(String))];canon.srv.day=[...new Set([...(canon.srv.day||[]),...((y.srv||{}).day||[])])];canon.srv.el=[...new Set([...(canon.srv.el||[]),...((y.srv||{}).el||[])])].filter(z=>z!==canon.id&&z!==y.id);
+        canon.pl=[...new Set([...(canon.pl||[]),...ys])];['imp','tier','cw'].forEach(k=>{if((canon[k]==null||canon[k]==='')&&y[k]!=null&&y[k]!=='')canon[k]=y[k]});if(!(canon.pb||{}).k&&(y.pb||{}).k)canon.pb=y.pb;
+        if((y.ovr||[]).length)canon.ovr=(canon.ovr||[]).concat(y.ovr);o.elTo=Object.assign({},o.elTo,{[y.id]:canon.id});if(y.src)o.sugNo=Object.assign({},o.sugNo,{[y.src]:1})});
+      canon.pl=[...new Set([...(canon.pl||[]),...before])];
+      const ids=new Set(others.map(y=>y.id));o.el=o.el.filter(y=>!ids.has(y.id));o.el.forEach(y=>{y.srv.el=(y.srv.el||[]).map(z=>ids.has(z)?canon.id:z).filter((z,i,A)=>z!==y.id&&A.indexOf(z)===i)});
+      if(!canon.lk&&/^set:/.test(canon.src||'')){const pre=pl.map(k=>(/^(.*?)\s+[–-]\s+/.exec(k)||[])[1]).filter(Boolean);if(pre.length===pl.length&&pre.every(p=>p===pre[0]))canon.n=tc(pre[0]);else canon.n=pl.map(setShort).join(' · ')}
+      logIt(o,`${canon.n} · one place for ${pl.map(setShort).join(', ')}`,'Its requirements are written once for the place');ch=true});
+    // same words twice on one element, neither linked to Script Desk: one requirement (strongest level, the sets of both)
+    o.el.forEach(x=>{if(x.home!=='LOCATIONS'||!(x.req||[]).length)return;const pl=elPlace(x,PG);const seen=new Map();const keep=[];
+      x.req.forEach(r=>{const w=words(r.n);const p=seen.get(w);if(!p||/^sd:/.test(r.sg||'')||/^sd:/.test(p.sg||'')){if(w&&!seen.has(w))seen.set(w,r);keep.push(r);return}
+        if((LVR[r.lv]||0)>(LVR[p.lv]||0))p.lv=r.lv;if(!p.only||!r.only)delete p.only;else p.only=[...new Set([...p.only,...r.only])];if(p.only&&pl.every(k=>p.only.includes(k)))delete p.only;rekey[x.id+'.'+r.id]=x.id+'.'+p.id;ch=true});
+      if(keep.length!==x.req.length)x.req=keep;
+      x.req.forEach(r=>{if(r.only&&(pl.length<2||pl.every(k=>r.only.map(setK).includes(k)))){delete r.only;ch=true}})});
+    if(Object.keys(rekey).length)rekeyFits(rekey);
+    return ch}
+  // fit answers hang on element.requirement[@set]: carry them to where the requirement now lives (a mark already made is kept; two marks → the worse)
+  function rekeyFits(M){safe(()=>{const h=H();scouts().forEach(c=>{const F=c.fit||{};let ch=false;const N=Object.assign({},F);
+      Object.keys(F).forEach(k=>{const at=k.indexOf('@');const base=at<0?k:k.slice(0,at),ar=at<0?'':k.slice(at);let to=M[base];if(!to)return;for(let i=0;i<9&&M[to];i++)to=M[to];const nk=to+ar;const v=F[k];delete N[k];if(!N[nk]||(VR[v]||0)>(VR[N[nk]]||0))N[nk]=v;ch=true});
+      if(ch){const r=h.get(c.id);if(r)h.put(c.id,Object.assign({},r,{d:Object.assign({},r.d,{fit:N})}))}})},null)}
   // called whenever Script Desk's copy or the Brief changes, and when Scouting reads requirements
   let niT=0;function needsSoon(){clearTimeout(niT);niT=setTimeout(needsIn,400)}
   function needsIn(){try{if(typeof PROD==='undefined'||!PROD||!H()||!sdCopy())return;if(canEdit()){const o=rec();if(needSync(o)){put(o);if(ON())soon();else safe(()=>{if(GroveBoard.tool()==='loc'&&window.GroveScout&&GroveScout.redraw)GroveScout.redraw()})}}needsOut()}catch(x){}}
-  {let hk=null;setInterval(()=>{const h=H();if(!h||hk===h)return;hk=h;gnLast=null;h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('phb'))needsSoon()});needsSoon()},1500)}
+  {let hk=null;setInterval(()=>{const h=H();if(!h||hk===h)return;hk=h;gnLast=null;h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('phb'))needsSoon();if(ids.some(i=>/^scand~/.test(i)||i==='phb'||i==='board'||i==='sched'))placeSoon()});needsSoon();placeSoon()},1500)}
+  // sets that come to share a place (Scouting, the Schedule) get one place element in the Brief
+  let plT=0;function placeSoon(){clearTimeout(plT);plT=setTimeout(()=>{try{if(typeof PROD==='undefined'||!PROD||!H()||!canEdit())return;const o=rec();if(!o.el.some(x=>x.home==='LOCATIONS'))return;if(placeSync(o)){put(o);if(ON())soon();else safe(()=>{if(GroveBoard.tool()==='loc'&&window.GroveScout&&GroveScout.redraw)GroveScout.redraw()})}}catch(x){}},600)}
   // Plan B candidates from facts
   function pbSug(o,x){if((x.pb||{}).k)return null;if(x.ck){const c=castSecond(x.ck);if(c)return `${c.name} · ranked second in Casting`}
     if(x.lk){const lk=String(x.lk).toLowerCase();const sets=new Set(locScs(x.lk).map(sc=>T((SCN()[sc]||{}).set)));const fits=z=>z.stage!=='Dropped'&&z.stage!=='Locked'&&(z.sets||[]).some(s=>sets.has(T(s)));const r2=scouts().find(z=>fits(z)&&Object.values(z.rank||{}).some(v=>+v===2));if(r2)return `${r2.name} · choice 2 in Scouting`;const c=scouts().find(z=>z.stage==='On Hold'&&(z.sets||[]).some(s=>sets.has(T(s))));if(c)return `${c.name} · On Hold in Scouting`}
@@ -377,7 +433,7 @@
   function ui(){if(U&&U.k===UK())return U;let s={};try{s=JSON.parse(localStorage.getItem(UK())||'{}')}catch(x){}
     U=Object.assign({k:UK(),tab:'sc',open:null,scOpen:null,ptab:'decide',sf:'',sum:1,dept:'',ess:0,gaps:0,und:0,q:'',tray:0,tick:{},grp:{'':1,Fixed:1,Protect:1,Flex:0,'Gives first':0},rsc:null,full:null,rv:'sc',addLn:0,ownEd:null},s);U.k=UK();U.ownEd=null;U.addLn=0;return U}
   function keep(){try{const s=Object.assign({},U);delete s.ownEd;delete s.k;delete s.tick;localStorage.setItem(UK(),JSON.stringify(s))}catch(x){}}
-  let rqTyped={},rqEd=null,RND=0;   // rqEd {el,rid,v}: the requirement being reworded and what is typed so far (kept through a redraw)
+  let rqTyped={},rqEd=null,rqSc=null,RND=0;   // rqEd {el,rid,v}: the requirement being reworded and what is typed so far (kept through a redraw)
 
   // ---------- small pieces
   const pips=(w,cls,sug,title)=>`<span class="hb-pip ${w==null?'none':''} ${cls||''}" title="${e(title||'')}">${[1,2,3,4,5].map(i=>`<i class="${w!=null&&i<=w?(sug?'s':'f'):''}"></i>`).join('')}</span>`;
@@ -508,14 +564,16 @@
     const imP=`<span class="hb-pip big">${[1,2,3,4,5].map(i=>`<button type="button" class="${im!=null&&i<=im?(x.imp==null?'s':'f'):''}" ${ed?`onclick="GroveHat.imp(${a(id)},${i})"`:'disabled'} title="${i} · ${IM[i][0]}. ${IM[i][1]}" aria-label="Importance ${i}"></button>`).join('')}</span>`;
     const tq=TIERS.map(([t,q])=>`<button type="button" class="${x.tier===t?'on':''}" ${ed?`onclick="GroveHat.tier(${a(id)},${a(t)})"`:'disabled'}>${kd(t)}<span><b>${e(q)}</b>${e(t)}</span></button>`).join('');
     const RS=reqSug(x,o);const rqE=ed&&rqEd&&rqEd.el===id?rqEd.rid:null;
-    const reqs=(x.req||[]).map(r=>rqE===r.id?`<span class="hb-req ${r.lv} ed"><input type="text" id="hbRqEd" aria-label="Reword ${e(r.n)}" value="${e(rqEd.v!=null?rqEd.v:r.n)}" size="${Math.max(8,(rqEd.v!=null?rqEd.v:r.n).length+1)}" oninput="this.size=Math.max(8,this.value.length+1);GroveHat.rqDraft(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();GroveHat.rqName(${a(id)},${a(r.id)},this.value)}else if(event.key==='Escape'){event.preventDefault();GroveHat.rqEdit(null)}" onblur="if(this.isConnected)GroveHat.rqName(${a(id)},${a(r.id)},this.value)"></span>`
-      :`<span class="hb-req ${r.lv}"><button type="button" ${ed?`onclick="GroveHat.rqLv(${a(id)},${a(r.id)})"`:'disabled'} title="${ed?'Click to change':''}">${e(r.n)} · ${LV[r.lv]}</button>${ed?`<button type="button" class="hb-pen" aria-label="Reword ${e(r.n)}" title="Reword" onclick="GroveHat.rqEdit(${a(id)},${a(r.id)})"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 1.8l2 2L4 10l-2.6.6L2 8z"/></svg></button><button type="button" class="hb-x" aria-label="Remove ${e(r.n)}" onclick="GroveHat.rqDel(${a(id)},${a(r.id)},this)">✕</button>`:''}</span>`).join('')
+    const RW=rqRows(x);const many=x.home==='LOCATIONS'&&RW.some(g=>g.place.length>1);const scpN=g=>g.only?g.only.map(setShort).join(' · '):'All sets';
+    const reqs=RW.map(r=>rqE===r.id?`<span class="hb-req ${r.lv} ed"><input type="text" id="hbRqEd" aria-label="Reword ${e(r.n)}" value="${e(rqEd.v!=null?rqEd.v:r.n)}" size="${Math.max(8,(rqEd.v!=null?rqEd.v:r.n).length+1)}" oninput="this.size=Math.max(8,this.value.length+1);GroveHat.rqDraft(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();GroveHat.rqName(${a(id)},${a(r.id)},this.value)}else if(event.key==='Escape'){event.preventDefault();GroveHat.rqEdit(null)}" onblur="if(this.isConnected)GroveHat.rqName(${a(id)},${a(r.id)},this.value)"></span>`
+      :`<span class="hb-req ${r.lv}"><button type="button" ${ed?`onclick="GroveHat.rqLv(${a(id)},${a(r.id)})"`:'disabled'} title="${ed?'Click to change':''}">${e(r.n)} · ${LV[r.lv]}</button>${!ed&&many&&r.only?`<span class="hb-scp on">${e(scpN(r))}</span>`:''}${ed?`<button type="button" class="hb-pen" aria-label="Reword ${e(r.n)}" title="Reword" onclick="GroveHat.rqEdit(${a(id)},${a(r.id)})"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 1.8l2 2L4 10l-2.6.6L2 8z"/></svg></button>${many?`<button type="button" class="hb-scp${r.only?' on':''}" aria-expanded="${!!(rqSc&&rqSc.el===id&&(r.ids.includes(rqSc.rid)||rqSc.w===words(r.n)))}" title="Which sets it is for" onclick="GroveHat.rqScp(${a(id)},${a(r.id)})">${e(scpN(r))}</button>`:''}<button type="button" class="hb-x" aria-label="Remove ${e(r.n)}" onclick="GroveHat.rqDel(${a(id)},${a(r.id)},this)">✕</button>`:''}</span>`).join('')
       +RS.map(r=>`<span class="hb-req sg" title="${e(r.why)}">${e(r.n)} · Essential${ed?` <button type="button" onclick="GroveHat.rqAcc(${a(id)},${a(r.k)})">Accept</button> <button type="button" onclick="GroveHat.rqRej(${a(id)},${a(r.k)},this)">Reject</button>`:''}</span>`).join('')+(x.ovr||[]).map(v=>`<div class="ef-ovr">Chosen with an override · ${e(v.rq)} · ${e(v.why)}${v.on?' · '+e(v.on):''}</div>`).join('');
     const pbk=[['2nd','Second choice'],['less','A lesser version'],['none','None · accepted']];const ps=pbSug(o,x);
     const people=crew();const cwIn=x.cw&&!people.some(p=>p.n===x.cw);
     return `<div class="hb-fd"><h4>Importance</h4><div class="hb-irow">${imP}<span class="hb-mean"${x.imp==null&&sg?` title="Suggested from ${e(sg.from)}"`:''}>${im?`${im} · ${IM[im][0]}`:'Not set'}</span></div></div>
       <div class="hb-fd"><h4>How much can it move?</h4><div class="hb-tq">${tq}</div>${x.tier&&ed?`<div class="hb-inl"><button type="button" class="hb-lk" onclick="GroveHat.tier(${a(id)},'')">Not decided yet</button></div>`:''}</div>
-      <div class="hb-fd"><h4>${x.ck?'Role description · its requirements':'Requirements'}</h4><div class="hb-reqs">${reqs||'<span class="hb-b">None yet</span>'}</div>${ed?`<div class="hb-inl"><input type="text" aria-label="Add a requirement" placeholder="Add a requirement" value="${e(rqTyped[id]||'')}" oninput="GroveHat.rqTyp(${a(id)},this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();GroveHat.rqAdd(${a(id)},this.value)}"></div>`:''}</div>
+      <div class="hb-fd"><h4>${x.ck?'Role description · its requirements':'Requirements'}</h4><div class="hb-reqs">${reqs||'<span class="hb-b">None yet</span>'}</div>${(()=>{if(!ed||!rqSc||rqSc.el!==id)return '';const g=RW.find(z=>z.ids.includes(rqSc.rid))||RW.find(z=>rqSc.w&&words(z.n)===rqSc.w);if(!g||g.place.length<2)return '';const cur=g.only||g.place;
+        return `<div class="hb-scrow" role="group" aria-label="Sets for ${e(g.n)}"><span>“${e(g.n)}” is for</span><button type="button" class="${g.only?'':'on'}" aria-pressed="${!g.only}" onclick="GroveHat.rqSet(${a(id)},${a(g.id)},'*')">All sets</button>${g.place.map(k=>`<button type="button" class="${g.only&&cur.includes(k)?'on':''}" aria-pressed="${!!(g.only&&cur.includes(k))}" onclick="GroveHat.rqSet(${a(id)},${a(g.id)},${a(k)})">${e(setShort(k))}</button>`).join('')}<button type="button" class="hb-lk" onclick="GroveHat.rqScp(null,null)">Done</button></div>`})()}${ed?`<div class="hb-inl"><input type="text" aria-label="Add a requirement" placeholder="Add a requirement" value="${e(rqTyped[id]||'')}" oninput="GroveHat.rqTyp(${a(id)},this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();GroveHat.rqAdd(${a(id)},this.value)}"></div>`:''}</div>
       <div class="hb-fd"><h4>Plan B</h4><div class="hb-pbk">${pbk.map(([k,t])=>`<button type="button" class="${x.pb.k===k?'on':''}" ${ed?`onclick="GroveHat.pb(${a(id)},'k',${a(k)})"`:'disabled'}>${t}</button>`).join('')}</div>
         ${x.pb.k==='2nd'||x.pb.k==='less'?`<div class="hb-inl"><input type="text" aria-label="Plan B" value="${e(x.pb.v||'')}" placeholder="${x.pb.k==='2nd'?'Who or what':'What the lesser version is'}" ${dis} onchange="GroveHat.pb(${a(id)},'v',this.value)"></div>`:''}
         ${x.pb.k==='none'?`<div class="hb-inl"><input type="text" aria-label="Reason for no Plan B" value="${e(x.pb.why||'')}" placeholder="Why going without is OK" ${dis} onchange="GroveHat.pb(${a(id)},'why',this.value)"></div>${!T(x.pb.why)?'<div class="hb-amb">A reason is needed</div>':''}`:''}
@@ -635,7 +693,7 @@
   const FITN={m:'Meets',c:'Close',x:'Misses','':'Not checked'};
   const FITM={m:'✓',c:'≈',x:'✕','':'?'};
   const fitKey=(x,r,area)=>x.id+'.'+r.id+(area?'@'+area:'');
-  const reqsOf=x=>(x.req||[]).filter(r=>r.lv!=='O'&&T(r.n));
+  const reqsOf=x=>rqRows(x).filter(r=>r.lv!=='O'&&T(r.n));
   const minsOf=t=>{t=String(t||'').toLowerCase();let m=0,hit=0;const h=/(\d+(?:\.\d+)?)\s*(?:hrs?|hours?|h)\b/.exec(t);if(h){m+=parseFloat(h[1])*60;hit=1}const mi=/(\d+)\s*(?:mins?|minutes?|m)\b/.exec(t);if(mi){m+=+mi[1];hit=1}if(!hit&&/^\s*\d+\s*$/.test(t)){m=+t;hit=1}return hit?Math.round(m):null};
   const clkOf=t=>{const m=/(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\b/i.exec(String(t||''));if(!m)return null;let h=+m[1]%12;if(/p/i.test(m[3]))h+=12;return h*60+(+(m[2]||0))};
   const sigW=t=>words(t).replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!/^(the|and|for|with|from|that|this|has|have|are|its|not)$/.test(w));
@@ -680,9 +738,17 @@
   const placeScs=S=>{const sets=new Set(S.area?[T(S.area)]:S.c?candAreas(S.c):[]);return scKeys().filter(sc=>{const s=SCN()[sc]||{};return (S.loc&&s.loc===S.loc)||sets.has(T(s.set))})};
   function subjEls(o,S,ctx){if(S.k==='person')return o.el.filter(x=>String(x.ck)===String(S.ck));if(S.k==='need')return o.el.filter(x=>(x.nd||[]).includes(S.n.id));
     const scs=new Set(((ctx&&ctx.scs)||placeScs({c:S.c,loc:S.loc,area:''})).map(String));return o.el.filter(x=>x.home==='LOCATIONS'&&(((x.srv.sc||[]).some(s=>scs.has(String(s))))||(x.lk&&locScs(x.lk).some(s=>scs.has(String(s))))||(!ctx&&x.lk&&S.loc&&x.lk===S.loc)))}
-  function fitRead(o,x,r,S,ctx){const rc=S.k==='need'?S.n:S.c;const F_=(rc&&rc.fit)||{};const multi=S.k==='place'&&S.c&&S.area&&candAreas(S.c).length>1;
-    const hv=multi?F_[fitKey(x,r,S.area)]:F_[fitKey(x,r,'')];if(hv)return {v:hv,src:'you',why:''};return autoFit(o,x,r,S,ctx)||{v:'',src:'',why:''}}
-  function fitList(o,S,ctx){const out=[];subjEls(o,S,ctx).forEach(x=>reqsOf(x).forEach(r=>{const f=fitRead(o,x,r,S,ctx);out.push({key:fitKey(x,r,S.k==='place'&&S.c&&S.area&&candAreas(S.c).length>1?S.area:''),el:x.id,eln:x.n,eth:!!x.eth,rid:r.id,n:r.n,lv:r.lv,v:f.v||'',src:f.src||'',why:f.why||'',on:S.k==='place'?(S.c?candName(S.c):S.loc||''):S.k==='person'?((S.c||{}).name||''):((S.n||{}).n||'')})}));return out}
+  // where a requirement is asked on a place: once ('') when it is for every set the candidate covers, else once per set it is for
+  function fitAreas(x,r,S){if(S.k!=='place')return [''];const A=S.c?candAreas(S.c):[];const only=r.only?new Set(r.only.map(setK)):null;
+    let L;if(A.length<2){if(only&&A.length&&!A.some(a=>only.has(setK(a))))return [];L=['']}else{const rel=only?A.filter(a=>only.has(setK(a))):A;L=!rel.length?[]:rel.length===A.length?['']:rel}
+    if(S.part==='place')return L.filter(a=>!a);if(S.part==='set')return L.filter(a=>a&&setK(a)===setK(S.area));if(S.area&&A.length>1)return L.filter(a=>!a||setK(a)===setK(S.area));return L}
+  function fitRead(o,x,r,S,ctx,area){const rc=S.k==='need'?S.n:S.c;const F_=(rc&&rc.fit)||{};if(area===undefined)area=S.k==='place'&&S.c&&S.area&&candAreas(S.c).length>1?S.area:'';
+    let hv=F_[fitKey(x,r,area)];
+    // a mark made before the place shared its requirements: any member's, on any of its sets (two different → the worse)
+    if(!hv&&S.k==='place'){const A=area?[area]:['',...(S.c?candAreas(S.c):[])];(r.ids||[r.id]).forEach(id=>A.forEach(a=>{const v=F_[x.id+'.'+id+(a?'@'+a:'')];if(v&&(VR[v]||0)>(VR[hv]||0))hv=v}))}
+    if(hv)return {v:hv,src:'you',why:''};return autoFit(o,x,r,S.k==='place'?Object.assign({},S,{area}):S,ctx)||{v:'',src:'',why:''}}
+  function fitList(o,S,ctx){const out=[];subjEls(o,S,ctx).forEach(x=>reqsOf(x).forEach(r=>fitAreas(x,r,S).forEach(ar=>{const f=fitRead(o,x,r,S,ctx,ar);
+      out.push({key:fitKey(x,r,ar),el:x.id,eln:x.n,eth:!!x.eth,rid:r.id,n:r.n,lv:r.lv,v:f.v||'',src:f.src||'',why:f.why||'',area:ar,on:S.k==='place'?(S.c?candName(S.c):S.loc||''):S.k==='person'?((S.c||{}).name||''):((S.n||{}).n||'')})})));return out}
   function fitSum(L){const E=L.filter(f=>f.lv==='E'),Pf=L.filter(f=>f.lv==='P');const pt=f=>f.v==='m'?1:f.v==='c'?.5:0;const tot=E.length*2+Pf.length;
     return {n:L.length,m:L.filter(f=>f.v==='m').length,c:L.filter(f=>f.v==='c'),x:L.filter(f=>f.v==='x'),u:L.filter(f=>!f.v),essX:E.filter(f=>f.v==='x'),essU:E.filter(f=>!f.v),essC:E.filter(f=>f.v==='c'),prefX:Pf.filter(f=>f.v==='x'),hasE:E.length>0,
       score:tot?(E.reduce((s,f)=>s+2*pt(f),0)+Pf.reduce((s,f)=>s+pt(f),0))/tot:null}}
@@ -1003,9 +1069,9 @@
       ${L.length?`<div class="hb-sub">Yours</div><div class="hb-inl">${L.map(y=>`<button type="button" class="btn s ${y.k===x.k?'bk':''}" onclick="GroveHat.ownEdit(${a(y.k)})">${e(y.n)}</button>`).join('')}</div>`:''}</div>`}
 
   // ---------- fit in the homes: Casting (a candidate), Scouting (a place) and Needs read and write through these
-  function fitSubj(kind,rc,extra){if(kind==='person')return {k:'person',c:rc,ck:String(extra||'').replace(/^c:/,'')};if(kind==='need')return {k:'need',n:rc};return {k:'place',c:rc,loc:rc.loc&&LOCS_()[rc.loc]?rc.loc:'',area:extra||''}}
+  function fitSubj(kind,rc,extra){if(kind==='person')return {k:'person',c:rc,ck:String(extra||'').replace(/^c:/,'')};if(kind==='need')return {k:'need',n:rc};const m=/^(place|set):(.*)$/.exec(extra||'');return {k:'place',c:rc,loc:rc.loc&&LOCS_()[rc.loc]?rc.loc:'',area:m?m[2]:extra||'',part:m?m[1]:''}}
   function fitRows(kind,rc,extra,offered){const o=rec();const S=fitSubj(kind,rc,extra);const L=fitList(o,S);if(kind==='place')needsSoon();if(!offered||kind!=='place')return L;
-    const multi=S.c&&S.area&&candAreas(S.c).length>1;subjEls(o,S).forEach(x=>sdOffers(o,x).forEach(f=>{const r={id:f.rid,n:f.n,lv:'E'};const v=fitRead(o,x,r,S);L.push({key:fitKey(x,r,multi?S.area:''),el:x.id,eln:x.n,eth:!!x.eth,rid:r.id,n:r.n,lv:'E',v:v.v||'',src:v.src||'',why:v.why||'',on:S.c?candName(S.c):S.loc||'',off:1})}));return L}
+    subjEls(o,S).forEach(x=>{const pl=elPlace(x).length>1;sdOffers(o,x).forEach(f=>{const r={id:f.rid,n:f.n,lv:'E',only:pl&&f.set?[f.set]:null};fitAreas(x,r,S).forEach(ar=>{const v=fitRead(o,x,r,S,null,ar);L.push({key:fitKey(x,r,ar),el:x.id,eln:x.n,eth:!!x.eth,rid:r.id,n:r.n,lv:'E',v:v.v||'',src:v.src||'',why:v.why||'',area:ar,on:S.c?candName(S.c):S.loc||'',off:1})})})});return L}
   // rows for a home: requirement · level · Meets / Close / Misses (click the lit one again to clear it)
   function fitHTML(kind,rc,extra,fn,ed){const L=fitRows(kind,rc,extra,true);if(!L.length)return '';const o=rec();const ov=ovrOn(o,kind==='place'?candName(rc):rc.name||rc.n||'');
     return `<div class="ef-rows">${L.map(f=>`<div class="ef-row${f.src==='sug'?' sg':''}"><span class="ef-n"><span class="hb-req ${f.off?'sg':f.lv}"${f.off?' title="From Script Desk · not accepted in the Brief yet"':''}>${LV[f.lv]}</span><b>${e(f.n)}</b>${f.why&&f.src!=='you'&&words(factOf(f.why))!==words(f.n)?`<small title="${e(f.why)}" data-why="${e(f.why)}" tabindex="0">${e(factOf(f.why))}</small>`:''}</span><span class="ef-seg" role="group" aria-label="${e(f.n)}">${[['m','Meets'],['c','Close'],['x','Misses']].map(([v,n])=>`<button type="button" class="${f.v===v?'on v'+v+(f.src==='sug'?' sg':''):''}" ${ed?'':'disabled'} aria-pressed="${f.v===v&&f.src==='you'}" onclick="event.stopPropagation();${fn}('${e(rc.id)}','${e(f.key)}','${f.v===v&&f.src==='you'?'':v}')">${n}</button>`).join('')}</span></div>`).join('')}${ov.map(v=>`<div class="ef-ovr">Chosen with an override · ${e(v.rq)} · ${e(v.why)}</div>`).join('')}</div>`}
@@ -1494,7 +1560,7 @@
     const L=(safe(()=>GroveOnset.cardsAll(),[])||[]).filter(c=>day==null||String(c.d)===String(day)).filter(c=>{const tk=c.kind==='cam'?(c.x||{}):(sd[c.d+':'+c.n]||{});return ks.filter(k=>tk[k]).length<need});L.need=need;return L}
   const STB=[['none','Nobody suitable found yet'],['no','Found, but they said no or went quiet'],['dir','Found, but the director hasn’t chosen'],['cost','Found, but it costs more than the line'],['days','Found, but not free on the days needed']];
   // the Stuck item's options, in the Brief's order. A Preferred trait may loosen; an Essential or an ethical element never does.
-  function stuckOpts(o,x,name,scs,blk,canLater){const out=[];const pr=x&&!x.eth?(x.req||[]).find(r=>r.lv==='P'&&T(r.n)):null;
+  function stuckOpts(o,x,name,scs,blk,canLater){const out=[];const pr=x&&!x.eth?rqRows(x).find(r=>r.lv==='P'&&T(r.n)):null;
     if(pr)out.push({t:`Widen the search: loosen “${pr.n}”`,kind:'struct',rows:[['story','Brief','A Preferred trait. Essentials stay as they are.']]});
     // C (Dec 15): the scene changes the Brief already has for the scenes it serves (agreed ahead first, then The Grove's suggestions)
     {let n=0;scs.slice(0,4).forEach(sc=>{((o.sw[sc]||{}).ch||[]).forEach(c=>{if(n>=2)return;const K=kindOf(c.k);out.push({t:`${K.n} on sc ${sc}`,kind:'agreed',kd:`${K.n}${c.det?' · '+c.det:''} · agreed ${atS(c.at||Date.now())}`,at:c.at||null,rx:{sc,blk:chBlk(c,sc),ml:c.ml,min:K.min},kk:c.k,by:kindBy(K),rows:[]});n++})});
@@ -1517,7 +1583,7 @@
   const guessKind=t=>{t=String(t).toLowerCase();if(/\bplan b\b|\bbackup\b|second choice|understudy/.test(t))return 'pb';if(/\b(pay|spend|rent|buy|hire another|book now|add money|cost|fee|deposit)\b/.test(t))return 'money';
     if(/\b(change|rewrite|trim|simplify|cut|reshape|re-?stage|shorten)\b.*\b(scene|scenes|lines|shots|script)\b|^cut or simplify/.test(t))return 'asked';return 'struct'};
   const addsDay=t=>/\b(reshoot|re-shoot|another (shoot )?day|add(ing)? a (shoot )?day|an extra (shoot )?day)\b/i.test(String(t));
-  function widenOpt(o,x){if(!x||x.eth)return null;const pr=(x.req||[]).filter(r=>r.lv==='P'&&T(r.n));if(!pr.length)return null;return {t:`Widen the search: loosen ${pr.slice(0,3).map(r=>'“'+r.n+'”').join(', ')}`,open:1,kind:'struct',rows:[['story','Brief',`${pr.length>1?'Preferred traits':'A Preferred trait'} of ${x.n}. Essentials stay as written.`]],widen:x.id}}
+  function widenOpt(o,x){if(!x||x.eth)return null;const pr=rqRows(x).filter(r=>r.lv==='P'&&T(r.n));if(!pr.length)return null;return {t:`Widen the search: loosen ${pr.slice(0,3).map(r=>'“'+r.n+'”').join(', ')}`,open:1,kind:'struct',rows:[['story','Brief',`${pr.length>1?'Preferred traits':'A Preferred trait'} of ${x.n}. Essentials stay as written.`]],widen:x.id}}
   // a whole scene a small unit could pick up later: proposed from facts, the DP confirms
   const pickupSafe=sc=>{const s=SCN()[sc]||{};if((s.cast||[]).length>1||bgOf(s)>0)return false;if(tagsOf(sc).length)return false;return lightN(s)==='Natural light'||(/EXT/.test(s.ie||'')&&!/NIGHT/i.test(s.dn||''))};
   function checksOf(C,d,x){if(x.ck&&x.ck.length)return x.ck;const o=C.o;const AOD=dp=>dp==='CAST'?'Cast':dp==='STORY'||dp==='MUSIC'?'Story':dp==='LOCATIONS'?'Locations':dp==='TRANSPORTATION'?'Travel':dp==='PRODUCTION'||dp==='DISTRIBUTION'||dp==='POST'?'Schedule & Shots':'Gear & Needs';
@@ -1875,7 +1941,7 @@
     return head(s,e(x.n),`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">${tmark(x.tier)}${im?`<span><b>${impN(im)}</b></span>`:''}<span class="zdep">${e(x.home)}</span>${x.cw?`<span class="zcw">${x.their?e(first(x.cw))+' decides':'Check with '+e(first(x.cw))}</span>`:''}</div>`)+`<div class="zptabs"><button type="button" class="on">Reference</button></div><div class="zpb">
       ${st?`<div class="zfd"><h4>Status</h4><b>${e(st[0])}</b> · ${e(st[1])}</div>`:''}
       <div class="zfd"><h4>Plan B</h4>${(x.pb||{}).k?(x.pb.k==='none'?`None, accepted${x.pb.why?' · '+e(x.pb.why):''}`:e(x.pb.v||'')):gap(x)?'<span class="zgap">No Plan B</span>':'—'}</div>
-      ${(x.req||[]).length?`<div class="zfd"><h4>Requirements</h4>${x.req.map(r=>`<span class="hb-req ${r.lv}">${e(r.n)} · ${LV[r.lv]}</span>`).join('')}</div>`:''}
+      ${(x.req||[]).length?`<div class="zfd"><h4>Requirements</h4>${rqRows(x).map(r=>`<span class="hb-req ${r.lv}">${e(r.n)} · ${LV[r.lv]}${r.only?' · '+e(r.only.map(setShort).join(', ')):''}</span>`).join('')}</div>`:''}
       ${scr}
       ${F2.length?`<div class="zfd"><h4>Files</h4>${F2.map(f=>`<div class="zfile"><i></i><button type="button" class="zlnk" data-a="file" data-id="${e(f.id)}">${e(f.n)}</button></div>`).join('')}</div>`:''}
       <button type="button" class="zb" data-a="brief" data-id="${e(x.id)}">Open in the Brief ›</button></div>`}
@@ -1977,7 +2043,7 @@
   // changed for good · a Preferred trait loosened · an override recorded on the element (the requirement stays as written)
   function decideBrief(C,d,x,cs){const now=Date.now();const w=[];
     if(cs.ovE)cs.miss.forEach(f=>w.push(o=>{const y=elOf(o,f.el);if(!y)return;y.ovr=(y.ovr||[]).concat([{rq:f.n,rid:f.rid,why:T(cs.r),opt:x.t,on:f.on||'',did:d.id,at:now}]).slice(-20);logIt(o,`${y.n} · chosen with an override · ${f.n}`,T(cs.r))}));
-    if(x.kind==='desc'&&x.el)w.push(o=>{const y=elOf(o,x.el);const r=y&&(y.req||[]).find(z=>z.id===x.rid);if(r&&r.lv==='E'){r.lv='P';logIt(o,`${y.n} · “${r.n}” Essential → Preferred`,'Decided in The Squeeze')}});
+    if(x.kind==='desc'&&x.el)w.push(o=>{const y=elOf(o,x.el);const g=y&&rqRows(y).find(z=>z.ids.includes(x.rid));const r=g&&g.lead;if(r&&g.lv==='E'){g.M.forEach(z=>z.lv='P');logIt(o,`${y.n} · “${r.n}” Essential → Preferred`,'Decided in The Squeeze')}});
     if(x.widen)w.push(o=>{const y=elOf(o,x.widen);if(!y)return;(y.req||[]).forEach(r=>{if(r.lv==='P'){r.lv='O';logIt(o,`${y.n} · “${r.n}” Preferred → Open`,'The search widened in The Squeeze')}})});
     if((x.kind==='asked'||x.kind==='fbk')&&x.rx&&!Array.isArray(x.rx)&&x.kk)w.push(o=>{const sc=x.rx.sc;const SW=o.sw[sc]=o.sw[sc]||{};const ml={};(x.mlL||[]).forEach((m,i)=>{if(m.v!=null)ml[i]=m.v});(SW.ch=SW.ch||[]).push({id:nid(),k:x.kk,det:x.det||'',blk:clone(x.rx.blk||[]),ml,src:'decision',at:now});logIt(o,`Sc ${sc} · agreed ${kindOf(x.kk).n}`,'Agreed inside a decision')});
     if(w.length)mut(o=>{w.forEach(f=>f(o))},1)}
@@ -2632,6 +2698,8 @@
   .hb-rw{display:inline-block;font-weight:900;font-size:10.5px;padding:0 6px;border:1.5px solid #111;background:#fff}
   .hb-req{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:11px;padding:2px 7px;margin:2px 4px 2px 0;border:1.5px solid ${IND}}
   .hb-req.E{background:${IND};color:#fff}.hb-req.P{background:#dfe1f5;color:${IND};border-color:#dfe1f5}.hb-req.O{background:#fff;color:${IND};border-style:dashed}.hb-req.sg{background:#fff;color:${IND};border-style:dotted}
+  .hb-req .hb-scp{font-weight:700;border-left:1.5px solid currentColor;padding-left:6px;text-decoration:underline;text-underline-offset:2px}.hb-req span.hb-scp{text-decoration:none}
+  .hb-scrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px;font-size:12px;font-weight:700}.hb-scrow button{border:1.5px solid #111;background:#fff;color:#111;font:900 11.5px Lato,sans-serif;padding:3px 9px;cursor:pointer}.hb-scrow button.on{background:#111;color:#fff}.hb-scrow .hb-lk{border:0;text-decoration:underline}
   .hb-req button{border:0;background:none;color:inherit;padding:0;font:900 11px Lato,sans-serif;cursor:pointer}.hb-req .hb-pen{display:inline-flex;align-items:center;opacity:1}.hb-req.ed{background:#fff!important;border-style:solid;max-width:100%}.hb-req.ed input{border:0;outline:0;background:transparent;color:${IND};-webkit-text-fill-color:${IND};font:900 11px Lato,sans-serif;padding:0;min-width:80px;max-width:100%}.hb-req button:disabled{cursor:default}
   .hb-essn{display:inline-block;font-weight:900;font-size:10.5px;background:${IND};color:#fff;padding:0 6px;line-height:17px;white-space:nowrap}
   .hb-nopb,.hb-amb{display:inline-block;font-weight:900;font-size:10.5px;background:${AMBT};color:${AMBK};border:1.5px solid ${AMB};padding:0 6px;line-height:15px;white-space:nowrap}
@@ -2841,6 +2909,7 @@
     kindBlk(k,sc,det){return kindBlk(k,sc,det)},places(){return places().map(p=>({v:p.v,n:p.n,g:p.g,areas:p.c?candAreas(p.c):[]}))},
     fitRows(kind,rc,extra){return fitRows(kind,rc,extra,true)},fitText(kind,rc,extra){return fitText(fitRows(kind,rc,extra))},fitScore(kind,rc,extra){return fitSum(fitRows(kind,rc,extra)).score},
     fitHTML(kind,rc,extra,fn,ed){fitCss();return fitHTML(kind,rc,extra,fn,ed)},fitCss,
+    _place(){return {groups:placeGroups(),sd:sdSets(),rows:rec().el.filter(x=>x.home==='LOCATIONS').map(x=>({id:x.id,place:elPlace(x),rows:rqRows(x).map(g=>({n:g.n,lv:g.lv,only:g.only,ids:g.ids})),offers:sdOffers(rec(),x)}))}},
     tab(k){const u=ui();u.tab=k==='el'?'el':'sc';if(!ON())GroveShell.tool('hat','Producer’s Brief');else{page='Producer’s Brief';render()}},
     // scenes
     sf(v){const u=ui();u.sf=u.sf===v?'':v;render()},
@@ -2923,14 +2992,22 @@
     tier(id,t){elMut(id,(x,o)=>{if((x.tier||'')===t)return false;const was=x.tier||'Undecided';x.tier=t;logIt(o,`${x.n} · ${was} → ${t||'Undecided'}`,'')});ui().grp[t]=1},
     rqTyp(id,v){rqTyped[id]=v},
     rqAdd(id,v){const n=T(v);if(!n)return;rqTyped[id]='';{const x0=elOf(rec(),id);const off=x0&&reqSug(x0).find(r=>/^sd:/.test(r.k)&&words(r.n)===words(n));if(off){GroveHat.rqAcc(id,off.k);return}}elMut(id,x=>{if(x.req.some(r=>words(r.n)===words(n)))return false;x.req.push({id:nid(),n,lv:'E'})});setTimeout(()=>{const i=main.querySelector('input[aria-label="Add a requirement"]');if(i)i.focus()},30)},
-    rqLv(id,rid){elMut(id,x=>{const r=x.req.find(z=>z.id===rid);if(!r)return false;r.lv={E:'P',P:'O',O:'E'}[r.lv]||'E'})},
-    rqDel(id,rid,b){if(!conf(b))return;elMut(id,(x,o)=>{const r=x.req.find(z=>z.id===rid);const m=r&&/^sd:(.+)$/.exec(r.sg||'');if(m)o.sdX=(o.sdX||[]).filter(z=>z.id!==m[1]).concat([{id:m[1],at:Date.now()}]);x.req=x.req.filter(z=>z.id!==rid)})},
-    rqAcc(id,k){const o0=rec();const x0=elOf(o0,id);const s=x0&&reqSug(x0,o0).find(r=>r.k===k);if(!s)return;elMut(id,x=>{if(x.req.some(r=>r.sg===k))return false;x.req.push(Object.assign({id:s.rid||nid(),n:s.n,lv:'E',sg:k},s.set?{set:s.set}:{}))})},
+    rqLv(id,rid){elMut(id,x=>{const g=rqRows(x).find(z=>z.ids.includes(rid));if(!g)return false;const v={E:'P',P:'O',O:'E'}[g.lv]||'E';g.M.forEach(r=>r.lv=v)})},
+    rqDel(id,rid,b){if(!conf(b))return;elMut(id,(x,o)=>{const g=rqRows(x).find(z=>z.ids.includes(rid));const ids=g?g.ids:[rid];x.req.filter(z=>ids.includes(z.id)).forEach(r=>{const m=/^sd:(.+)$/.exec(r.sg||'');if(m)o.sdX=(o.sdX||[]).filter(z=>z.id!==m[1]).concat([{id:m[1],at:Date.now()}])});x.req=x.req.filter(z=>!ids.includes(z.id))})},
+    rqAcc(id,k){const o0=rec();const x0=elOf(o0,id);const s=x0&&reqSug(x0,o0).find(r=>r.k===k);if(!s)return;elMut(id,x=>{if(x.req.some(r=>r.sg===k))return false;x.req.push(Object.assign({id:s.rid||nid(),n:s.n,lv:'E',sg:k},s.set?{set:s.set}:{},s.set&&elPlace(x).length>1?{only:[s.set]}:{}))})},
     rqRej(id,k,b){const m=/^sd:(.+)$/.exec(k);if(m){if(!conf(b))return;elMut(id,(x,o)=>{o.sdX=(o.sdX||[]).filter(z=>z.id!==m[1]).concat([{id:m[1],at:Date.now()}])});return}elMut(id,x=>{x.reqNo=[...new Set((x.reqNo||[]).concat([k]))]})},
     rqEdit(id,rid){rqEd=id?{el:id,rid}:null;render();if(id)setTimeout(()=>{const i=document.getElementById('hbRqEd');if(i){i.focus();i.select()}},30)},
     rqDraft(v){if(rqEd)rqEd.v=v},
-    rqName(id,rid,v){if(RND||!rqEd||rqEd.el!==id||rqEd.rid!==rid)return;rqEd=null;const n=T(v);const x0=elOf(rec(),id);const r0=x0&&x0.req.find(z=>z.id===rid);if(!r0||!n||n===r0.n||x0.req.some(z=>z.id!==rid&&words(z.n)===words(n))){render();return}
-      elMut(id,x=>{const r=x.req.find(z=>z.id===rid);if(!r)return false;r.n=n;if(/^sd:/.test(r.sg||''))r.ed=Date.now()})},
+    rqName(id,rid,v){if(RND||!rqEd||rqEd.el!==id||rqEd.rid!==rid)return;rqEd=null;const n=T(v);const x0=elOf(rec(),id);const r0=x0&&x0.req.find(z=>z.id===rid);const g0=x0&&rqRows(x0).find(z=>z.ids.includes(rid));const mem=g0?g0.ids:[rid];if(!r0||!n||n===r0.n||x0.req.some(z=>!mem.includes(z.id)&&words(z.n)===words(n))){render();return}
+      elMut(id,x=>{const R_=x.req.filter(z=>mem.includes(z.id));if(!R_.length)return false;R_.forEach(r=>{r.n=n;if(/^sd:/.test(r.sg||''))r.ed=Date.now()})})},
+    // which sets a requirement is for, on a place that covers several (none picked = every set: shared)
+    rqScp(id,rid){const x0=id&&elOf(rec(),id);const r0=x0&&x0.req.find(z=>z.id===rid);rqSc=!id||(rqSc&&rqSc.el===id&&rqSc.rid===rid)?null:{el:id,rid,w:r0?words(r0.n):''};render()},
+    rqSet(id,rid,k){elMut(id,(x,o)=>{const g=rqRows(x).find(z=>z.ids.includes(rid));if(!g)return false;const pl=g.place;let cur=g.only?g.only.slice():pl.slice();
+      if(k==='*'){if(!g.only)return false;cur=pl.slice()}else if(!g.only)cur=[k];else if(cur.includes(k)){if(cur.length===1)return false;cur=cur.filter(z=>z!==k)}else cur=cur.concat([k]);const sh=pl.every(z=>cur.includes(z));
+      if(!g.M.some(r=>/^sd:/.test(r.sg||''))){g.M.forEach((r,i)=>{if(i){x.req=x.req.filter(z=>z!==r);return}if(sh)delete r.only;else r.only=cur.slice()});return}
+      // linked to Script Desk: one member per set, so each set's need stays its own there; a set taken out loses it in Script Desk too
+      const have=new Set();g.M.forEach(r=>{const k2=setK(r.set||((r.only||[])[0])||'');if(!cur.includes(k2)){x.req=x.req.filter(z=>z!==r);const m=/^sd:(.+)$/.exec(r.sg||'');if(m)o.sdX=(o.sdX||[]).filter(z=>z.id!==m[1]).concat([{id:m[1],at:Date.now()}]);return}r.only=[k2];have.add(k2)});
+      cur.forEach(k2=>{if(!have.has(k2))x.req.push({id:nid(),n:g.n,lv:g.lv,only:[k2]})})})},
     needsIn(){needsSoon()},
     pb(id,k,v){elMut(id,(x,o)=>{if(k==='k'){if(x.pb.k===v)return false;x.pb={k:v,v:'',why:''}}else if(k==='v')x.pb.v=T(v);else if(k==='why'){x.pb.why=T(v);if(x.pb.why)logIt(o,`${x.n} · accepted with no Plan B`,x.pb.why)}})},
     pbUse(id,v){elMut(id,x=>{x.pb={k:'2nd',v,why:''}})},

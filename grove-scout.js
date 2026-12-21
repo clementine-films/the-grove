@@ -117,6 +117,7 @@
   .sc-x{background:none;border:0;font:900 15px Lato,sans-serif;cursor:pointer;color:#111;padding:0 4px}
   .sc-lk{color:#bd5103;font-weight:700;cursor:pointer;background:none;border:0;padding:0;font:inherit;font-weight:700;text-align:left}
   .sc-chips{display:flex;gap:6px;flex-wrap:wrap}.sc-chips .cl-chip{margin-left:0}
+  .sc-rqh{font:900 11.5px Lato,sans-serif;margin:10px 0 6px;color:#111}.sc-rqh:first-child{margin-top:0}
   .sc-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sc-gal figure{margin:0;border:1px solid #ddd6c9;position:relative}.sc-gal img{width:100%;height:130px;object-fit:cover;display:block;cursor:zoom-in}.sc-gal figcaption{font-size:11.5px;font-weight:700;padding:4px 6px}
   .sc-gal button{position:absolute;right:4px;top:4px;background:#111;color:#fff;border:0;font:900 12px Lato,sans-serif;width:20px;height:20px;cursor:pointer;padding:0}
   .sc-ck{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #ece4d6}.sc-ck b{width:136px;flex:none}.sc-ck input{align-self:center}
@@ -209,9 +210,13 @@
     const T=tally(c);
     h+=`<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div class="cl-sum"><span><b>${T.n}</b>lines</span><span><b>${T.n-T.p-T.nc}</b>OK</span><span class="${T.p?'bad':''}"><b>${T.p}</b>problem${T.p===1?'':'s'}</span><span><b>${T.nc}</b>not checked</span></div><span style="margin-left:auto">${seg(['All','Problems','Not checked'],flt,'flt')}</span></div>`;
     const show=l=>flt==='All'||(flt==='Problems'?l.s==='p':!l.s);
-    if(flt==='All'&&window.GroveHat){try{const AR2=[...new Set([...(c.lockSets&&c.lockSets.length?c.lockSets:c.sets||[]),...(c.areas||[])].map(x=>String(x).trim()).filter(Boolean))];const multi=AR2.length>1;if(multi&&!AR2.includes(repArea))repArea=AR2[0];const ar=multi?repArea:'';
-        const fh=GroveHat.fitHTML('place',c,ar,'GroveScout.fit',ed);if(fh){const L2=GroveHat.fitRows('place',c,ar);const nc=L2.filter(x=>!x.v).length;
-          h+=grp('g:req','Requirements',String(L2.length),`<div style="padding:10px 14px">${multi?`<div class="cl-seg" role="group" style="margin-bottom:8px">${AR2.map(a=>`<button type="button" class="${a===repArea?'on':''}" onclick="GroveScout.repArea(${J(a)})">${e(titleCase(a.replace(/^.*?\s+[–-]\s+/,'')))}</button>`).join('')}</div>`:''}<div class="ef-line" style="margin:0 0 8px">${e(GroveHat.fitText('place',c,ar))}</div>${fh}</div>`,true,nc?`<span class="cnt">${nc} not checked</span>`:'')}}catch(x){}}
+    // requirements: asked once for the place; a requirement only some of its sets have is asked for each of those sets (Dec 21)
+    if(flt==='All'&&window.GroveHat){try{const AR2=[...new Set([...(c.lockSets&&c.lockSets.length?c.lockSets:c.sets||[]),...(c.areas||[])].map(x=>String(x).trim()).filter(Boolean))];const multi=AR2.length>1;
+        const Lall=GroveHat.fitRows('place',c,'');if(Lall.length){const nc=Lall.filter(x=>!x.v).length;let body='';
+          if(!multi)body=GroveHat.fitHTML('place',c,'','GroveScout.fit',ed);
+          else{const pl=GroveHat.fitHTML('place',c,'place:','GroveScout.fit',ed);const own=AR2.filter(a=>GroveHat.fitRows('place',c,'set:'+a).length);if(own.length&&!own.includes(repArea))repArea=own[0];
+            body=(pl?`<div class="sc-rqh">For the Whole Place</div>${pl}`:'')+(own.length?`<div class="sc-rqh">Set by Set</div><div class="cl-seg" role="group" style="margin-bottom:8px">${own.map(a=>`<button type="button" class="${a===repArea?'on':''}" onclick="GroveScout.repArea(${J(a)})">${e(titleCase(a.replace(/^.*?\s+[–-]\s+/,'')))}</button>`).join('')}</div>${GroveHat.fitHTML('place',c,'set:'+repArea,'GroveScout.fit',ed)}`:'')}
+          h+=grp('g:req','Requirements',String(Lall.length),`<div style="padding:10px 14px"><div class="ef-line" style="margin:0 0 8px">${e(GroveHat.fitText('place',c,''))}</div>${body}</div>`,true,nc?`<span class="cnt">${nc} not checked</span>`:'')}}catch(x){}}
     for(const [k,gl] of GROUPS){const L=lines(c,k);const t=tally(c,k);const vis=L.filter(show);if(flt!=='All'&&!vis.length)continue;
       const right=(t.p?`<span class="cl-tg">${t.p} PROBLEM${t.p===1?'':'S'}</span>`:'')+(t.nc?`<span class="cnt">${t.nc} not checked</span>`:'');
       let body=tbl([250,140,0,90,32],['','Status','Note','Photos',''],vis.map(l=>{const np=(l.ph||[]).filter(id=>GroveImg.has(id)).length;const lf=lineF(k,l),pf=paperF(k,l);

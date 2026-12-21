@@ -114,12 +114,9 @@ export default async (page,ok,shot,errs)=>{
   ok('report: a Requirements group and Other areas',await ev(()=>/Requirements/.test(document.querySelector('#main').textContent)&&!!document.querySelector('[data-areas]')&&/STAIRWELL/.test(document.querySelector('[data-areas]').textContent)));
   await page.fill('input[aria-label="Add an area"]','Back porch');await page.keyboard.press('Enter');await w(700);ok('add an area',await ev(()=>GroveBoard.handle().get('scand~s2').d.areas.includes('Back porch')));
   await click('[data-areas] button[aria-label="Remove Back porch"]');ok('remove it',await ev(()=>!GroveBoard.handle().get('scand~s2').d.areas.includes('Back porch')));
-  ok('more than one area in play: answered per area, with an area picker',await ev(()=>document.querySelectorAll('details.cl-g .cl-seg button').length>=4));
-  await click('details.cl-g .cl-seg button:text-is("Stairwell")');
-  const rg='details.cl-g .ef-row:has-text("Glass roof") .ef-seg button';await click(rg,2);
-  ok('the stairwell has its own answer',await ev(()=>GroveBoard.handle().get('scand~s2').d.fit['e_farm.f1@Stairwell']==='x'&&GroveBoard.handle().get('scand~s2').d.fit['e_farm.f1']==='m'));
-  ok('the engine reads the stairwell’s answer, not the kitchen’s',await ev(()=>GroveHat.engine('4',[{k:'room',v:'cand:scand~s2@Stairwell'}],{}).fit.find(x=>x.n==='Glass roof').v==='x'&&GroveHat.engine('4',[{k:'room',v:'cand:scand~s2'}],{}).fit.find(x=>x.n==='Glass roof').v==='m'));
-  await click('details.cl-g .cl-seg button:text-is("Stairwell")');ok('area picker clicked again: still on the stairwell',await ev(()=>document.querySelector('details.cl-g .cl-seg button.on').textContent==='Stairwell'));
+  // Dec 21 (place requirements, agreed 12:51 AM): a requirement shared by the place is asked ONCE, whatever areas the place covers
+  ok('more than one area in play: “Glass roof” is the place’s, asked once (no set-by-set picker for it)',await ev(()=>document.querySelectorAll('details.cl-g .ef-row').length&&[...document.querySelectorAll('details.cl-g .ef-row b')].filter(x=>x.textContent==='Glass roof').length===1&&!document.querySelector('details.cl-g .sc-rqh + .cl-seg, details.cl-g .sc-rqh ~ .cl-seg')));
+  ok('the engine reads the place’s answer for the stairwell too',await ev(()=>GroveHat.engine('4',[{k:'room',v:'cand:scand~s2@Stairwell'}],{}).fit.find(x=>x.n==='Glass roof').v==='m'&&GroveHat.engine('4',[{k:'room',v:'cand:scand~s2'}],{}).fit.find(x=>x.n==='Glass roof').v==='m'));
   await shot('e3-scout-report');
   await ev(()=>GroveShell.tool('sched'));await w(1200);await ev(()=>GroveShell.tool('loc','Scouting'));await w(1800);await ev(()=>GroveScout.cmp('FARMHOUSE'));await w(900);
   ok('left and re-entered: answers and ranks are still there',await ev(()=>{const td=[...document.querySelectorAll('.sc-cmp tr')].find(r=>r.firstElementChild.textContent==='Requirements').children[2];return !!td.querySelector('.ef-row button.on.vm')&&document.querySelector('.sc-cmp select[aria-label="Choice for Pine Hill house"]').value==='2'}));
