@@ -460,7 +460,8 @@
       <select id="jbMeet" style="font:inherit;width:100%;padding:6px">${ops.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(o.name||'Unnamed')}${o.type!=='Crew Meet'?' ('+esc(o.type)+')':''}</option>`).join('')}${hs.length?`<optgroup label="Someone’s home">${hs.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(o.label)}</option>`).join('')}</optgroup>`:''}</select>
       <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveTravel.meetSet('${ph}',document.getElementById('jbMeet').value)">Use this Crew Meet</button></div>`)}
   function meetSet(ph,id){closeModal();if(!id)return;if(ph==='in')setDay('meet',id);else mut(p=>{p.mvm=Object.assign({},p.mvm||{},{[+ph.slice(2)]:id})})}
-  function meetDel(ph){if(ph==='in')mut(p=>{p.meet='';p.crewCall=null;p.ccB=null;for(const k in p.ppl)if(p.ppl[k].way==='meet'){p.ppl[k].way='set';if(!p.veh.some(v=>v.id===p.ppl[k].veh))p.ppl[k].veh=''}});else mut(p=>{const m=Object.assign({},p.mvm||{});delete m[+ph.slice(2)];p.mvm=m})}
+  // seen live: removing the Crew Meet keeps the typed crew call (fix-6 1.2)
+  function meetDel(ph){if(ph==='in')mut(p=>{p.meet='';for(const k in p.ppl)if(p.ppl[k].way==='meet'){p.ppl[k].way='set';if(!p.veh.some(v=>v.id===p.ppl[k].veh))p.ppl[k].veh=''}});else mut(p=>{const m=Object.assign({},p.mvm||{});delete m[+ph.slice(2)];p.mvm=m})}
   // errands: what · who · where · time → destination
   function errand(id){const F=facts(day);const p=F.plan;const e=(p.err||[]).find(x=>x.id===id)||{ph:phase};const ppl=gearPeople(F);const dests=[F.meet?F.meet.name||'Crew Meet':''].concat(F.sets.map((s,i)=>'Set'+(F.sets.length>1?' '+(i+1):'')+' · '+s)).filter(Boolean);
     modal(`<h2>${id?'Errand':'New errand'}</h2><div class="gp-g">

@@ -65,12 +65,41 @@
   function windows(k,name,sc){const iso=DAYS[k]&&DAYS[k].iso;if(!iso)return [];return winOf(full(iso,(sc!=null&&placeSc(sc))||placeDay(k)),name)}
 
   // ---------- Real light / Any time
-  const real=s=>s.rl?s.rl==='real':/EXT/.test(s.ie||'');
-  // the window a scene's own D/N asks for, when it needs real light
+  // 2.6 (P38, Arsh Dec 21): Real light is opt-in per scene. EXT Magic Hour and EXT Dusk start as Real light; every other scene
+  // starts as Any time until someone switches it (INT scenes can be switched too). Any time = no light check.
+  const real=s=>s.rl?s.rl==='real':(/EXT/.test(s.ie||'')&&/^(MAGIC HOUR|DUSK)$/.test(String(s.dn||'').trim().toUpperCase()));
+  // the window a scene's own D/N asks for, when it needs real light.
+  // Magic Hour = golden hour, morning (end of blue hour to end of golden hour) or evening (golden hour to blue hour);
+  // Dusk = sunset to civil dusk; Dawn = civil dawn to sunrise; Sunrise = civil dawn to end of morning golden hour;
+  // Sunset = golden hour to civil dusk; Evening = sunset to the end of nautical twilight (her Dec 21 answer).
   function need(T,dn){const w=(a,b)=>a!=null&&b!=null&&b>a?[[a,b]]:null;
-    switch(String(dn||'').toUpperCase()){case 'DAY':case 'MORNING':case 'AFTERNOON':case 'LATE AFTERNOON':return w(T.rise,T.set);
-      case 'SUNRISE':case 'DAWN':return w(T.cD,T.gE);case 'SUNSET':case 'MAGIC HOUR':return w(T.gS,T.cK);case 'DUSK':return w(T.set,T.cK);
+    switch(String(dn||'').trim().toUpperCase()){case 'DAY':case 'MORNING':case 'AFTERNOON':case 'LATE AFTERNOON':return w(T.rise,T.set);
+      case 'SUNRISE':return w(T.cD,T.gE);case 'DAWN':return w(T.cD,T.rise);case 'SUNSET':return w(T.gS,T.cK);
+      case 'MAGIC HOUR':{const a=w(T.bD,T.gE)||[],b=w(T.gS,T.bS)||[];return a.length||b.length?a.concat(b):null}
+      case 'DUSK':return w(T.set,T.cK);case 'EVENING':return w(T.set,T.nK);
       case 'NIGHT':return T.cK!=null&&T.cD!=null?[[T.cK-1440,T.cD],[T.cK,T.cD+1440]]:null}return null}
+  // Sunrise and Sunset can be cheated: outside their light they WARN (the scene's own checks only). Everything else FAILs.
+  const CHEAT=/^(SUNRISE|SUNSET)$/;
+  const LIT=['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','MAGIC HOUR','DUSK','EVENING','NIGHT'];
+  const m24=m=>((Math.round(m)%1440)+1440)%1440;
+  const winTxt=W=>[...new Set(W.map(([p,q])=>clock(m24(p))+' – '+clock(m24(q))))].join(' or ');
+  // one scene's light on one shoot day, run from a to b (minutes from midnight). null = no check (Any time, or a D/N with no light).
+  // st: PASS / FAIL / WARN / NS (Not Checked: the light can't be worked out, no shoot date or no place).
+  function check(sc,d,a,b){const s=S[sc];if(!s||!real(s))return null;const dn=String(s.dn||'').trim().toUpperCase();if(!LIT.includes(dn))return null;
+    const cheat=CHEAT.test(dn),nm=dn.toLowerCase(),iso=DAYS[d]&&DAYS[d].iso;
+    if(!iso)return {st:'NS',cheat,dn,why:'Set the first shoot day in the Calendar to work out the light'};
+    const pl=placeSc(sc)||placeDay(d);if(!pl||pl.lat==null||pl.lng==null||isNaN(+pl.lat))return {st:'NS',cheat,dn,why:'No place to work out the light from'};
+    const W=need(full(iso,pl),dn);if(!W||!W.length)return {st:'NS',cheat,dn,why:`No ${nm} at ${pl.label||'this place'} on this date`};
+    const ok=inWin(W,a,b);return {st:ok?'PASS':cheat?'WARN':'FAIL',cheat,dn,win:winTxt(W),place:pl.label||'',a,b,
+      why:`Runs ${clock(m24(a))} – ${clock(m24(b))}; ${nm} is ${winTxt(W)}${pl.label?' at '+pl.label:''}`}}
+  // a scene's light across the days it's on (split parts are checked on their own day); worst result first
+  const RK={FAIL:4,WARN:3,NS:2,PASS:1};
+  function sceneCheck(L,sc){const out=[];for(const d in L){const rows=(L[d].rows||[]).filter(r=>r.t==='STRIP'&&String(r.sc)===String(sc));if(!rows.length)continue;
+      const r=check(sc,d,Math.min(...rows.map(x=>x.start)),Math.max(...rows.map(x=>x.end)));if(r)out.push(Object.assign({day:+d},r))}
+    return out.sort((x,y)=>RK[y.st]-RK[x.st])}
+  // the latest a day can wrap "by SUNSET" or "by DUSK": civil dusk, never sunset + 30 min. null = can't be worked out (no date).
+  function wrapLim(d,val){const D=DAYS[d];if(!D)return null;if(String(val).toUpperCase()==='DUSK'){if(!D.iso)return null;const T=full(D.iso,placeDay(d));return T.cK!=null?T.cK:null}
+    if(D.iso){const T=full(D.iso,placeDay(d));if(T.set!=null&&!D.sunManual)return T.set}return D.sunManual||D.iso?D.sunset:null}
   const inWin=(W,a,b)=>W.some(([p,q])=>(a>=p-1&&b<=q+1)||(a+1440>=p-1&&b+1440<=q+1));
   // real-light scenes sitting outside their light, on a metrics() result
   function misfits(m){const out=[];for(const d in m.days){const iso=DAYS[d]&&DAYS[d].iso;if(!iso)continue;const seen={};
@@ -240,5 +269,5 @@
   @media print{.sunov,.schx{display:none!important}}`;document.head.appendChild(css);
 
   const regKeys=()=>{if(window.GroveKeys)GroveKeys.add('sched',KEYS.filter(([k])=>!/^(\?|Esc|⌘ Z|L$)/.test(k)).map(([k,t])=>[k,t+' (Board)',null]));};if(window.GroveKeys)regKeys();else document.addEventListener('DOMContentLoaded',regKeys);
-  window.GroveSun={tog:(n,o)=>{sgOpen[n]=o},need,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
+  window.GroveSun={tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
 })();

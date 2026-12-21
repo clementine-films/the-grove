@@ -75,7 +75,14 @@
         if(!o.sh)continue;const sc=String(o.sh.sc);
         if(cur&&cur.sc===sc){cur.ids.push(o.r.id);cur.dur=o.start+(o.tot||0)-cur.s;continue}
         const u=(R[sc]||[]).find(x=>x.ids.includes(o.r.id));const pt=u?u.pt:0;
-        cur={kind:'SCENE',sc,pt,ids:[o.r.id],s:o.start,dur:o.tot||0};cur.key='sc:'+rk(cur);rows.push(cur)}}
+        cur={kind:'SCENE',sc,pt,ids:[o.r.id],s:o.start,dur:o.tot||0};cur.key='sc:'+rk(cur);rows.push(cur)}
+      // SH1: a scene the Schedule has on this day with no shots in any shooting order and no scene row here still belongs
+      // to the day: it goes in at its Schedule place, with its Schedule length
+      for(const b of missing(d,E)){const x={kind:'SCENE',sc:String(b.sc),pt:b.pt||0,ids:[],s:b.start,dur:b.end-b.start,board:1};x.key='sc:'+rk(x);
+        const after=b.prevSc;let at=-1;
+        for(let i=after.length-1;i>=0&&at<0;i--)for(let j=rows.length-1;j>=0;j--)if(rows[j].kind==='SCENE'&&rows[j].sc===after[i]){at=j+1;break}
+        if(at<0){at=rows.findIndex(r=>r.kind==='SCENE');if(at<0){at=rows.findIndex(r=>r.kind==='WRAP');if(at<0)at=rows.length}}
+        if(at>0&&rows[at-1].s!=null)x.s=rows[at-1].s+(rows[at-1].dur||0);rows.splice(at,0,x)}}
     else for(const r of L.rows){if(r.t==='DAY'||r.t==='END')continue;
       if(r.t==='STRIP'){rows.push({key:'sc:'+rk(r),kind:'SCENE',sc:String(r.sc),pt:r.pt||0,ids:(r.ids||[]).slice(),s:r.start,dur:r.end-r.start,board:1});continue}
       const k=r.t==='HOLD'?'NOTE':r.t==='PREP'&&!rows.length?'PREP':r.t in TAG?r.t:'NOTE';
@@ -83,6 +90,15 @@
     if(!rows.some(r=>r.kind==='WRAP')){const last=rows[rows.length-1];rows.push({key:'WRAP:0',kind:'WRAP',label:'Wrap',s:last?last.s+last.dur:(DAYS[d]||{}).call||420,dur:P.rows.WRAP||30})}
     return rows}
 
+  // Board scenes on a sequenced day that the Sequencer has nothing for (no shot on any day, no scene row on this one, not taken out by hand)
+  function missing(d,E){if(!seqd(d))return [];const sd0=SEQ.days[d]||{rows:[]};const onB=(BOARD[d]||[]).filter(r=>r.t==='STRIP');if(!onB.length)return [];
+    // nothing to add when every Board scene of the day has a scene row or a shot somewhere (most days): skip the full check
+    const quick=new Set((sd0.rows||[]).filter(r=>r.scn).map(r=>String(r.scn)));for(const k in SEQ.days)for(const r of SEQ.days[k].rows||[])if(r.t==='SHOT'&&SEQ.shots[r.id])quick.add(String(SEQ.shots[r.id].sc));
+    if(onB.every(r=>quick.has(String(r.sc))||!S[r.sc]||S[r.sc].cut||(sd0.nos||[]).map(String).includes(String(r.sc))))return [];
+    const L=(E||evalE()).L[d];if(!L)return [];const sd=SEQ.days[d]||{rows:[]};const nos=(sd.nos||[]).map(String);
+    const shot=new Set();for(const k in SEQ.days)for(const r of SEQ.days[k].rows||[])if(r.t==='SHOT'&&SEQ.shots[r.id])shot.add(String(SEQ.shots[r.id].sc));
+    const here=new Set((sd.rows||[]).filter(r=>r.scn).map(r=>String(r.scn)));
+    return L.rows.filter(b=>b.t==='STRIP'&&S[b.sc]&&!S[b.sc].cut&&!shot.has(String(b.sc))&&!here.has(String(b.sc))&&!nos.includes(String(b.sc))).map(b=>Object.assign({},b,{prevSc:L.rows.slice(0,L.rows.indexOf(b)).filter(r=>r.t==='STRIP').map(r=>String(r.sc))}))}
   function model(d,o){o=o||{};const E=o.E||evalE();const src=source(d,E);if(!src)return null;
     const c=o.cs||cs(d),p=o.tv||tv(d);const ops=GP()?GP().ops():[];
     // extra rows typed in on the call sheet go after the row they were added under
@@ -129,7 +145,8 @@
     // crew
     const seen=new Set();const crew=[];
     for(const x of GP()?GP().crewRoles():[]){if(seen.has(x.p.id))continue;seen.add(x.p.id);const pp=x.p;const pl=p.ppl[pp.id]||{};const rep=pl.rep||(meetOp?'meet':'set');
-      const call=pl.call!=null?pl.call:(rep==='meet'?crewCall:onset);
+      // seen live Dec 20: with no Crew Meet the typed crew call IS when crew report to set (it used to fall back to the on-set time)
+      const call=pl.call!=null?pl.call:(rep==='meet'||!meetOp?crewCall:onset);
       crew.push({id:pp.id,pp,name:GP().nameOf(pp)||'Unnamed',title:(pp.roles||[]).map(r=>r.title).filter(Boolean).join(' / '),dept:((pp.roles||[])[0]||{}).dept||'OTHER',depts:(pp.roles||[]).map(r=>r.dept||'OTHER'),
         titles:(pp.roles||[]).map(r=>r.title||''),call,callT:pl.call!=null,rep,repT:!!pl.rep,wrapE:pl.wrapE!=null?pl.wrapE:null,off:!!pl.off,
         exc:!!(pl.x||pl.call!=null||pl.rep||pl.off||pl.wrapE!=null),release:pl.wrapE!=null?pl.wrapE:release})}
@@ -220,7 +237,7 @@
   function setT(d,fn,rr=true){if(!canEdit())return;const p=tv(d);fn(p);putTV(d,p);if(rr)render()}
   const bad=x=>{toast(x);render()};
   function time(v,cb){const s=String(v||'').trim();if(!s){cb(null);return true}const t=parseT(s);if(t==null){bad('Type a time like 6:45 AM');return false}cb(t);return true}
-  const api={
+  const api={missing,
     day(k){day=k;menu=false;render()},tab(k){tab=k;menu=false;render()},more(){more=!more;render()},
     info(k,v){setC(day,c=>{c[k]=String(v??'')},false)},
     // a weather box: typing makes it hers; leaving the forecast's own value, or clearing it, returns it to the forecast

@@ -61,16 +61,21 @@
     const cItem=B[from].splice(iC,1)[0];const eItems=[];for(const x of ext){const k=B[d].findIndex(r=>r.t==='STRIP'&&r.sc==x);eItems.push(B[d].splice(k,1)[0])}
     B[d].splice(Math.min(iE,B[d].length),0,cItem);B[from].splice(Math.min(iC,B[from].length),0,...eItems);
     const keep=window._E;let E;try{E=evaluate(B)}catch(x){return []}finally{window._E=keep}
-    return (E.res||[]).filter(r=>r.st==='FAIL'&&r.rule&&(r.rule.type==='Scene during'||r.rule.type==='Scene between'||r.rule.type==='Scene on day')&&(String(r.rule.subj)===String(sc)||ext.map(String).includes(String(r.rule.subj))))}
+    const mine=x=>String(x)===String(sc)||ext.map(String).includes(String(x));
+    return (E.res||[]).filter(r=>r.st==='FAIL'&&((r.rule&&(r.rule.type==='Scene during'||r.rule.type==='Scene between'||r.rule.type==='Scene on day')&&mine(r.rule.subj))||(r.k==='light'&&r.sc!=null&&mine(r.sc))))}
+  // SH27: each candidate's trial run is a whole check of the Board; worked out once per Board, rules and days, not on every click
+  let TF={key:null,m:{}};
+  function trialMemo(d,sc){const key=JSON.stringify([BOARD,RULES,Object.keys(DAYS).map(k=>[k,DAYS[k].iso,DAYS[k].call]),Object.keys(S).map(k=>[k,S[k].rl,S[k].dn,S[k].ie,S[k].loc])]);
+    if(TF.key!==key)TF={key,m:{}};const id=d+'|'+sc;if(!(id in TF.m))TF.m[id]=trialFails(d,sc).length;return TF.m[id]}
   function cands(d){const D=DAYS[d]||{};const iso=D.iso||'';const here=strips(BOARD,d);const castHere=new Set(here.flatMap(x=>(S[x].cast||[]).map(Number)));
     const locHere=new Set(here.map(x=>S[x].loc).filter(Boolean));const out=[];
     for(const k of Object.keys(BOARD).map(Number).filter(k=>k>+d&&DAYS[k]).sort((a,b)=>a-b))for(const sc of strips(BOARD,k)){const s=S[sc];if(!isInt(s))continue;
       const cast=(s.cast||[]).map(Number);const off=cast.filter(c=>CAST[c]&&(((CAST[c].off||[]).map(Number).includes(+d))||(window.avOn&&iso&&avOn(CAST[c].av,iso))));
       const called=cast.length>0&&cast.every(c=>castHere.has(c));const sameLoc=!!s.loc&&locHere.has(s.loc);
       const locOut=!!s.loc&&!sameLoc&&window.avOn&&iso&&LOCS&&LOCS[s.loc]&&avOn(LOCS[s.loc].av,iso);
-      const tf=trialFails(d,sc);
-      const score=(off.length?-100:0)+(locOut?-100:0)+(tf.length?-100:0)+(called?3:cast.length?1:2)+(sameLoc?3:s.loc?1:0);
-      out.push({sc,k,s,off,called,sameLoc,locOut:!!locOut,tf:tf.length,score})}
+      const tf=trialMemo(d,sc);
+      const score=(off.length?-100:0)+(locOut?-100:0)+(tf?-100:0)+(called?3:cast.length?1:2)+(sameLoc?3:s.loc?1:0);
+      out.push({sc,k,s,off,called,sameLoc,locOut:!!locOut,tf,score})}
     return out.sort((a,b)=>b.score-a.score||a.k-b.k||String(a.sc).localeCompare(String(b.sc),undefined,{numeric:true}))}
 
   function section(d){if(!hasExt(d))return '';ensure();const L=coverOf(d);

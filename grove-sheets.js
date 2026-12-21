@@ -232,9 +232,11 @@
   function travelTxt(M,id){try{return GT()&&GT().line?GT().line(M.d,id):''}catch(x){return ''}}
   const DMAP=[[/prop/i,'PROPS'],[/wardrobe|costume/i,'WARDROBE'],[/makeup|hair/i,'HAIR & MAKEUP'],[/set dress|art|greens/i,'ART DEPARTMENT'],[/camera/i,'CAMERA'],[/sound|music/i,'SOUND'],[/grip/i,'GRIP'],[/electric|light/i,'ELECTRIC'],[/vehicle|transport/i,'TRANSPORTATION'],[/stunt/i,'STUNTS'],[/effect|sfx/i,'SPECIAL EFFECTS']];
   function deptMatch(cat,dept){const D=String(dept||'').toUpperCase();if(String(cat).toUpperCase()===D)return true;return DMAP.some(([re,d])=>re.test(cat)&&d===D)}
+  // seen live Dec 20: an element typed in the breakdown and the same one in the element list printed twice: one line per category + name
+  const K=(cat,nm)=>String(cat||'').trim().toLowerCase()+'|'+String(nm||'').trim().toLowerCase();
   function elements(M){const out={};const skip=/^(cast|background|day players?|extras|production notes|permit \/ insurance)$/i;
     for(const r of M.scenes){const s=S[r.sc]||{};
-      for(const [cat,v] of Object.entries(s.d||{})){if(skip.test(cat))continue;String(v||'').split(/\s*[,;·\n]\s*/).map(t=>t.trim()).filter(Boolean).forEach(nm=>{const id=cat+'|'+nm.toLowerCase();const o=out[id]||(out[id]={cat,name:nm,scs:[],qty:'',notes:'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)})}for(const id of s.els||[]){const x=(typeof EL==='object'&&EL||{})[id];if(!x||skip.test(x.cat||''))continue;const o=out[id]||(out[id]={cat:x.cat||'',name:x.name||'',scs:[],qty:x.qty||'',notes:x.notes||'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)}}
+      for(const [cat,v] of Object.entries(s.d||{})){if(skip.test(cat))continue;String(v||'').split(/\s*[,;·\n]\s*/).map(t=>t.trim()).filter(Boolean).forEach(nm=>{const id=K(cat,nm);const o=out[id]||(out[id]={cat,name:nm,scs:[],qty:'',notes:'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)})}for(const eid of s.els||[]){const x=(typeof EL==='object'&&EL||{})[eid];if(!x||skip.test(x.cat||''))continue;const id=K(x.cat||'',x.name||'');const o=out[id]||(out[id]={cat:x.cat||'',name:x.name||'',scs:[],qty:x.qty||'',notes:x.notes||'',for:'',at:r.start});if(!o.qty&&x.qty)o.qty=x.qty;if(!o.notes&&x.notes)o.notes=x.notes;o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)}}
     try{if(window.GrovePlace)GrovePlace.elements(M).forEach(o=>{out['pl|'+o.k]=o})}catch(x){}
     return Object.values(out)}
 

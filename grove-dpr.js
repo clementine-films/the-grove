@@ -244,6 +244,9 @@
     const T=(key,k,plan)=>{const v=(o.cast[key]||{})[k];return {v:v!==undefined?v:plan,typed:v!==undefined,plan}};
     const eatsAt=(x)=>mi!=null&&x.first<=mi&&x.last>=mo;
     for(const x of m.cast){const key='c'+x.ck;L.push({key,no:castNo(x.ck),name:x.name,ch:x.ch,status:x.status,T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}
+    // SY9: cast only in an Added scene still worked the day: they get a row (times typed here), and Wrap's cast record counts the day
+    try{const have=new Set(m.cast.map(x=>String(x.ck)));const A=answers(Y.d,o,m);for(const a of A.add||[]){for(const ck of ((S[a.sc]||{}).cast||[]).map(String)){if(have.has(ck)||!CAST[ck])continue;have.add(ck);
+      const key='c'+ck;let nm='';try{nm=GP()?GP().nameOf(GP().castPP(ck)):''}catch(x){}L.push({key,no:castNo(ck),name:nm||(CAST[ck].actor||''),ch:CAST[ck].ch||'',status:'',added:true,T:{hmu:T(key,'hmu',null),rep:T(key,'rep',null),on:T(key,'on',null),wrap:T(key,'wrap',null),mi:T(key,'mi',null),mo:T(key,'mo',null),leave:T(key,'leave',null)}})}}}catch(x){}
     for(const x of m.dps){const key='d'+x.role;L.push({key,no:'DP',name:x.name,ch:x.role,status:'',T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}
     return L}
   function crewRows(Y){const {o,m}=Y;if(!m)return [];const order=GP()&&GP().deptOrder?GP().deptOrder():[];

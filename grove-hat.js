@@ -680,7 +680,7 @@
   const lightN=s=>safe(()=>lightOf(s),'')||s.light||'Full lighting';
   const bgOf=s=>Math.max(+s.bg||0,parseInt(String((s.d||{})['Background']||(s.d||{})['Extras']||'').match(/\d+/)||0,10)||0);
   const maxDay=()=>Math.round((safe(()=>P.maxDay,12)||12)*60);
-  const realLight=s=>s.rl?s.rl==='real':/EXT/.test(s.ie||'');
+  const realLight=s=>window.GroveSun?GroveSun.real(s):(s.rl?s.rl==='real':/EXT/.test(s.ie||'')&&/^(MAGIC HOUR|DUSK)$/i.test(String(s.dn||'').trim()));
 
   // ---------- real places and things (a typed word can't be read against anything)
   const candName=c=>T(c.name)||'Unnamed place';
@@ -1440,7 +1440,7 @@
       const light=scs.slice().sort((p,q)=>scW(o,p)-scW(o,q))[0];
       if(r.k==='meal'){t=`${dayName(d)} · the meal starts ${T(r.brief||'').replace(/^Meal /,'')}, past ${P.meal||6} hr`;if(first_)opts.push({t:`Move the meal one scene earlier on ${dayName(d)}`,kind:'struct',rx:{sc:first_,blk:[{k:'meal',v:'earlier'}]},rows:[]})}
       else if(r.k==='hasmeal'){t=`${dayName(d)} has no meal and runs past ${P.meal||6} hr`;if(first_)opts.push({t:`Add a meal on ${dayName(d)}`,kind:'struct',rx:{sc:first_,blk:[{k:'meal',v:'add'}]},rows:[]})}
-      else if(r.k==='crest'&&prev){const short=Math.max(15,Math.ceil(((+P.turnCrew||10)*60-((F.E.L[d]||{}).call+1440-((F.E.L[prev]||{}).wrap||0)))/15)*15);t=`Crew rest ${dayName(prev)} → ${dayName(d)} · ${T(r.brief||'')}, needs ${P.turnCrew||10} hr`;
+      else if(r.k==='crest'&&prev){const short=Math.max(15,Math.ceil(((+P.turnCrew||10)*60-((F.E.L[d]||{}).call+(typeof dayGap==='function'?dayGap(prev,d):1)*1440-((F.E.L[prev]||{}).wrap||0)))/15)*15);t=`Crew rest ${dayName(prev)} → ${dayName(d)} · ${T(r.brief||'')}, needs ${P.turnCrew||10} hr`;
         trimOpts(o,prev,short).forEach(x=>opts.push(x));{const s2=dayScs(prev).slice().sort((p,q)=>scW(o,p)-scW(o,q))[0];if(s2){const du=F.scDur(prev,s2)||0;const to=F.dk.filter(k=>k!==prev&&k!==d&&F.upcoming(k)&&720-(F.dLen(k)||0)>=du)[0];if(to)opts.push({t:`Wrap ${dayName(prev)} earlier: move sc ${s2} to ${dayName(to)}`,kind:'struct',rx:{sc:s2,blk:[{k:'day',v:to}]},rows:[]})}}
         if(first_)opts.push({t:`Call ${dayName(d)} ${hmS(short)} later`,kind:'struct',rx:{sc:first_,blk:[{k:'callsh',v:d+'|'+short}]},rows:[]})}
       else if(r.k==='castrest'&&prev){const c=(/cast #(\d+)/.exec(r.text||'')||[])[1];const nm=c?(T(((typeof CAST!=='undefined'&&CAST[c])||{}).actor)||roleName(c)):'A cast member';t=`${nm} · ${T(String(r.brief||'').split('·').pop())} rest, needs ${P.turnCast||12} hr`;

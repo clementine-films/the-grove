@@ -11,6 +11,7 @@
 #gHome .pr-list .ctl{padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #ddd6c9}
 #gHome .pr-list .ctl label{font:900 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 #gHome .pr-list select{font-weight:700;border-width:1.5px}
+#gHome .pr-gone{padding:10px 14px;border-top:1px solid #ddd6c9;font:13px Lato,sans-serif;color:#111}#gHome .pr-gone summary{cursor:pointer;font-weight:700}#gHome .pr-gone>div{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}
 #gHome .pr-row,.pr-pick .pr-row{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #ddd6c9;border-left:4px solid transparent;padding:10px 14px;color:#111;font:13px Lato,sans-serif}
 #gHome .pr-list .pr-row:nth-child(2){border-top:0}
 #gHome .pr-row:hover,.pr-pick .pr-row:hover{background:#fbf6ef}
@@ -529,8 +530,8 @@
 
   // ---------- Pace Record (agreed Dec 10): each production's Day Tracker pace, saved into the account of each of its Owners.
   // Only the signed-in person can read it (users/{uid}/grove, docs pace_<production>). A removed production keeps a {gone:true} stub so it doesn't come back.
-  let pr={},prLoaded=false,prSel='all',prWho='',prTab='cat',prShut={day:true};
-  async function loadPace(){const c=col();if(!c){prLoaded=true;return}try{const q=await c.where('kind','==','pace').get();pr={};q.docs.forEach(d=>{const o=d.data();if(!o.gone&&o.pid)pr[o.pid]=o})}catch(e){}prLoaded=true}
+  let pr={},prGone={},prLoaded=false,prSel='all',prWho='',prTab='cat',prShut={day:true};
+  async function loadPace(){const c=col();if(!c){prLoaded=true;return}try{const q=await c.where('kind','==','pace').get();pr={};prGone={};q.docs.forEach(d=>{const o=d.data();if(!o.pid)return;if(o.gone)prGone[o.pid]=o;else pr[o.pid]=o})}catch(e){}prLoaded=true}
   const prDur=m=>{m=Math.round(Math.abs(m));const h=Math.floor(m/60),n=m%60;return h?`${h} hr${n?' '+n+' min':''}`:`${n} min`};
   const prMS=m=>{const s=Math.max(0,Math.round(m*60));const a=Math.floor(s/60),b=s%60;return a?`${a} min${b?' '+b+' sec':''}`:`${b} sec`};
   const prSigned=m=>(Math.round(m)>0?'+':Math.round(m)<0?'−':'')+prDur(m);
@@ -582,12 +583,12 @@
       <div class="pr-box"><div class="pr-tabs">${tabs.map(([k,l])=>`<span class="${prTab===k?'on':''}" onclick="GroveHome.prTab('${k}')">${l}</span>`).join('')}</div>${b}</div>`}
   function renderPace(){const b=$('ghBody');if(!b)return;const conf=`<div class="gh-conf"><b>CONFIDENTIAL</b>Only you can see your Pace Record.</div>`;
     if(!prLoaded){b.innerHTML=conf+'<main>Loading…</main>';loadPace().then(()=>{if(tab==='pace'&&!$('gHome').hidden)renderPace()});return}
-    if(!Object.keys(pr).length){b.innerHTML=conf+`<main style="max-width:900px"><div class="gh-empty" style="text-align:left">No tracked days yet. Each production's Pace comes here as its days are tracked on the Day Tracker.</div></main>`;return}
+    if(!Object.keys(pr).length){b.innerHTML=conf+`<main style="max-width:900px"><div class="gh-empty" style="text-align:left">No tracked days yet. Each production's Pace comes here as its days are tracked on the Day Tracker.</div>${prGoneHTML()}</main>`;return}
     if(prWho&&!prPeople().some(([n])=>n===prWho))prWho='';if(prSel!=='all'&&!pr[prSel])prSel='all';const L=prList();if(prSel!=='all'&&!L.some(o=>o.pid===prSel))prSel='all';
     const people=prPeople();
     const list=`<aside class="pr-list"><div class="ctl"><label for="prWho">Key crew</label><select id="prWho" onchange="GroveHome.prWho(this.value)"><option value="">Anyone</option>${people.map(([n,r])=>`<option value="${esc(n)}" ${n===prWho?'selected':''}>${esc(n)} · ${esc(r)}</option>`).join('')}</select></div>
       <button class="pr-row ${prSel==='all'?'on':''}" onclick="GroveHome.prSel('all')"><b>All productions</b><span>${L.length} ${L.length===1?'production':'productions'} · ${(t=>t+' '+(t===1?'day':'days'))(L.reduce((s,o)=>s+prTracked(o),0))} tracked</span></button>
-      ${L.map(o=>{const w=(o.u||{}).wrap;const av=w&&w.n?w.a/w.n:null;return `<button class="pr-row ${prSel===o.pid?'on':''}" onclick="GroveHome.prSel('${esc(o.pid)}')"><b>${esc(o.title)}</b><span>${esc(prWhen(o))} · ${prTracked(o)} of ${o.nDays||prTracked(o)} days tracked</span>${av!=null?`<span class="pr-dd ${Math.round(av)>0?'pr-red':Math.round(av)<0?'pr-grn':''}">Camera wrap ${Math.abs(av)<1?'on time':prSigned(av)+' on average'}</span>`:''}</button>`}).join('')}</aside>`;
+      ${L.map(o=>{const w=(o.u||{}).wrap;const av=w&&w.n?w.a/w.n:null;return `<button class="pr-row ${prSel===o.pid?'on':''}" onclick="GroveHome.prSel('${esc(o.pid)}')"><b>${esc(o.title)}</b><span>${esc(prWhen(o))} · ${prTracked(o)} of ${o.nDays||prTracked(o)} days tracked</span>${av!=null?`<span class="pr-dd ${Math.round(av)>0?'pr-red':Math.round(av)<0?'pr-grn':''}">Camera wrap ${Math.abs(av)<1?'on time':prSigned(av)+' on average'}</span>`:''}</button>`}).join('')}${prGoneHTML()}</aside>`;
     b.innerHTML=conf+`<div class="pr-wrap">${list}<section class="pr-rec">${prSel==='all'?prAll():prOne(pr[prSel])}</section></div>`}
   // averages a new production's Timing can start from: pooled over the productions shown, 3 or more of a kind
   function prFits(){const L=prList();const S={};for(const o of L)for(const [id,[s,n]] of Object.entries(o.fit||{})){const z=S[id]||(S[id]=[0,0]);z[0]+=s;z[1]+=n}
@@ -603,12 +604,15 @@
     try{GroveShell.tool('seq','Timing')}catch(e){}setTimeout(()=>GroveLive.fromRecord(L,from),900)}
   function prRemove(pid){const o=pr[pid];if(!o)return;modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 10px">Remove ${esc(o.title)} from your Pace Record?</h2><div>Its averages leave your record. The production itself and its Day Tracker don’t change.</div>
     <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveHome.prRemoveGo('${esc(pid)}')">Remove</button></div>`)}
-  async function prRemoveGo(pid){const c=col();const o=pr[pid];closeModal();delete pr[pid];prSel='all';renderPace();if(c)try{await c.doc('pace_'+pid).set({kind:'pace',pid,gone:true,title:o?o.title:''})}catch(e){toast2('Couldn’t save to your account. Check your connection.')}}
+  // SY39: Remove keeps the production's averages (only marked gone), so Put Back brings them straight back
+  async function prRemoveGo(pid){const c=col();const o=pr[pid];closeModal();delete pr[pid];prGone[pid]=Object.assign({},o||{},{pid,gone:true});prSel='all';renderPace();if(c)try{await c.doc('pace_'+pid).set({kind:'pace',pid,gone:true,title:o?o.title:''},{merge:true})}catch(e){toast2('Couldn’t save to your account. Check your connection.')}}
+  async function prBack(pid){const c=col();const o=prGone[pid];if(!o)return;delete prGone[pid];const back=Object.assign({},o,{gone:false});if(back.u||back.days)pr[pid]=back;renderPace();if(c)try{await c.doc('pace_'+pid).set({gone:false},{merge:true})}catch(e){toast2('Couldn’t save to your account. Check your connection.')}}
+  function prGoneHTML(){const G=Object.values(prGone);if(!G.length)return '';return `<details class="pr-gone"><summary>Removed (${G.length})</summary>${G.map(o=>`<div><span>${esc(o.title||'Untitled production')}</span><button class="gh-btn" onclick="GroveHome.prBack('${esc(o.pid)}')">Put Back</button></div>`).join('')}</details>`}
 
   // ---------- public
   window.GroveHome={render:()=>{rows=[];return render()},hide,rows:()=>rows,fetch:fetchRows,
     shown:()=>!!$('gHome')&&!$('gHome').hidden,
-    prSel(k){prSel=k;prTab='cat';renderPace()},prWho(n){prWho=n||'';prSel='all';renderPace()},prTab(k){prTab=k;renderPace()},prShut(g){prShut[g]=!prShut[g];renderPace()},prUse,prApply,prRemove,prRemoveGo,
+    prSel(k){prSel=k;prTab='cat';renderPace()},prWho(n){prWho=n||'';prSel='all';renderPace()},prTab(k){prTab=k;renderPace()},prShut(g){prShut[g]=!prShut[g];renderPace()},prUse,prApply,prRemove,prRemoveGo,prBack,
     tab(k){tab=k;if(k==='pace')prLoaded=false;try{sessionStorage.setItem('g.htab',k)}catch(x){}menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},
     menu(){const m=$('ghMenu');m.hidden=!m.hidden},
     settings(){$('ghMenu').hidden=true;const u=acct()||{};modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">Account settings</h2>

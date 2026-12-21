@@ -55,6 +55,10 @@
         if(!o.sh||o.missing)continue;const sh=o.sh;const first=!scs.includes(sh.sc);if(first)scs.push(sh.sc);
         const cat=isIns(sh)?'insert':first?'first':o.kind==='turn'?'turn':o.kind==='relight'||o.kind==='light'?'newL':'reframe';
         rows.push({k:sh.id,kind:'SHOT',id:sh.id,sc:String(sh.sc),ps:o.start,pt:o.tot,v:o.v,lk:o.kind,nat:!!o.nat,cat,tk:sh.tk!==''&&sh.tk!=null?+sh.tk:defTk(),mv:mvMin(sh)})}
+      // SH1: a Schedule scene with nothing in the shooting order still comes onto the day, at its Schedule place
+      try{for(const b of (window.GroveCall&&GroveCall.missing?GroveCall.missing(d,window._E&&window._E.L&&window._E.L[d]?window._E:null):[])){const lab=String(b.sc)+(b.pt?' pt '+b.pt:'');
+        const prevSc=b.prevSc;let at=-1;for(let i=prevSc.length-1;i>=0&&at<0;i--)for(let j=rows.length-1;j>=0;j--)if(rows[j].sc===prevSc[i]){at=j+1;break}
+        if(at<0){at=rows.findIndex(r=>r.kind==='SHOT');if(at<0)at=rows.length}rows.splice(at,0,{k:'sc:'+lab,kind:'SHOT',scene:true,sc:String(b.sc),lab,ps:b.start,pt:b.end-b.start})}}catch(x){}
       return {call:C.call,rows,seq:true}}
     let M=null;try{M=window.GroveCall?GroveCall.model(d):null}catch(x){}if(!M)return null;
     for(const r of M.rows){const t=r.kind;if(t==='SCENE'){rows.push({k:'sc:'+r.lab,kind:'SHOT',scene:true,sc:String(r.sc),lab:r.lab,ps:r.start,pt:r.dur});continue}

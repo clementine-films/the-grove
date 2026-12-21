@@ -62,10 +62,11 @@
   function daySection(E,d){if(!DAYS[d])return '';ensure();const L=load(E,d);const o=officer(d);const C=crew();const D=DAYS[d];
     let h=`<div class="sec" id="sfDay">`;
     if(L)h+=`<div class="sf-ln"><span class="lb">Load</span><span class="sf-ld ${L.lab==='Heavy'?'hv':L.lab==='Light'?'lt':''}">${L.lab}</span><span class="sf-n">${hm(L.mine)} est. shooting vs ${hm(L.avg)} average day</span></div>`;
-    h+=`<div class="sf-ln"><span class="lb">Safety officer</span><select aria-label="Safety officer, Day ${d}" onchange="safOff(${d},this.value)">${C.length?'':'<option value="">No crew in People yet</option>'}${C.map(p=>`<option value="${esc(p.id)}" ${o&&o.id===p.id?'selected':''}>${esc(p.name)}${p.titles.length?' · '+esc(p.titles.join(' / ')):''}</option>`).join('')}</select></div>`;
+    h+=`<div class="sf-ln"><span class="lb">Safety officer</span><select aria-label="Safety officer, Day ${d}" onchange="safOff(${d},this.value)">${C.length?(o?'':'<option value="" selected>Pick one</option>'):'<option value="">No crew in People yet</option>'}${C.map(p=>`<option value="${esc(p.id)}" ${o&&o.id===p.id?'selected':''}>${esc(p.name)}${p.titles.length?' · '+esc(p.titles.join(' / ')):''}</option>`).join('')}</select></div>`;
     const sp=specs(d);if(sp.length)h+=`<div class="sf-ln"><span class="lb">Specialists</span><span class="sf-n">${sp.map(x=>`${esc(x.title)}${x.name?': '+esc(x.name):''}`).join(' · ')}</span></div>`;
     return h+'</div>'}
   window.safOff=function(d,v){if(!DAYS[d])return;const o=crew().find(x=>x.titles.some(isAD));if(!v||(o&&o.id===v))delete DAYS[d].sOff;else DAYS[d].sOff=v;render()};
+  // SH26: with no 1st AD in People and nobody picked, the box reads Pick one (it used to show the first crew name, which never printed)
   {const _dp=dayPanel;dayPanel=function(E,d){let h=_dp(E,d);const s=daySection(E,d);if(!s)return h;
     const at=h.indexOf('<div class="sec"><h3>Issues on this day</h3>');const cv=h.indexOf('<div class="sec" id="cvSec">');const i=cv>=0?cv:at;return i>=0?h.slice(0,i)+s+h.slice(i):h+s}}
 

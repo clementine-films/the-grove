@@ -102,6 +102,10 @@
   function myLead(){const h=H();if(!h||h.isOwner())return null;const m=h.member()||{};const nm=String(m.n||m.name||'').trim().toLowerCase();if(!nm)return null;
     const me=ppl().find(p=>String(p.name||'').trim().toLowerCase()===nm);if(!me)return null;const L=cfg().lead;const mine=Object.keys(L).filter(d=>(L[d]||[]).includes(me.id));return mine.length?mine:null}
   const sees=n=>{const L=myLead();return !L||L.includes(n.dept)};
+  // BD55 / BD56: a department lead changes only their own departments, on Needs, Gear and Add All alike
+  const canDept=dept=>{const L=myLead();return !L||L.includes(dept)};
+  const GDEP={Camera:'Camera',Grip:'Grip & Electric',Electric:'Lighting',Sound:'Sound'};
+  const itDept=it=>GDEP[it&&it.dept]||'Camera';
   const leadOf=dept=>(cfg().lead[dept]||[])[0]||'';
 
   // scenes and days: from the Schedule when the need follows an element, typed otherwise
@@ -279,7 +283,7 @@
     if(L){const [iid,ix]=String(L).split('#');const x=items.find(z=>z.id===iid);if(x){if(ix==null)return {q:+x.q||0,set:true,name:x.name};const k=(x.kit||[])[+ix];if(k!=null){const [n,nm2]=cq(k);return {q:n*(+x.q||1),set:true,name:nm2}}}}
     return {q:schoolQty(it.name,items)}}
   function gearHTML(){const ed=canEdit(),mon=seeMoney(),c=cfg(),nyu=isNYU(),sch=nyu?c.school:null,items=(sch&&sch.items)||[];
-    const G=needs().filter(n=>n.gear),SG=seqGear();const cover={};for(const n of G){const x=lineOf(n.gk,SG);if(x)cover[x.id]=n}
+    const G=needs().filter(n=>n.gear&&sees(n)),SG=seqGear().filter(it=>canDept(itDept(it)));const cover={};for(const n of needs().filter(n=>n.gear)){const x=lineOf(n.gk,SG);if(x)cover[x.id]=n}
     const allShort=SG.map(it=>({it,school:schoolFor(it,c).q})).filter(x=>!cover[x.it.id]&&(+x.it.q||0)-x.school>0);const virt=allShort.filter(x=>!gids(x.it).some(g=>c.gign[g])),ign=allShort.filter(x=>gids(x.it).some(g=>c.gign[g]));
     const covered=SG.filter(it=>schoolFor(it,c).q>=(+it.q||0)).length;const short=virt.length+G.filter(n=>!n.cut&&st(n)<4).length;
     const wt=(()=>{if(!items.length)return null;const tot=(sch.tot)||{};let s=0;for(const d of GDEPTS){if(tot[d]!=null){s+=+tot[d];continue}for(const it of items.filter(x=>x.dept===d))if(it.wt!=null)s+=it.wt*(+it.q||1)}return Math.round(s*100)/100})();
@@ -288,7 +292,9 @@
     h+=`<div class="nd-sum">${SG.length?`<span><b>${SG.length}</b>item${SG.length===1?'':'s'} the crew needs</span>`:''}${nyu&&items.length&&SG.length?`<span><b>${covered}</b>covered by school gear</span>`:''}<span><b>${G.length+virt.length}</b>to source</span><span class="${short?'bad':''}"><b>${short}</b>still short</span>${wt!=null?`<span class="${cap&&wt>cap?'bad':''}"><b>${wt.toLocaleString('en-US')} lbs</b>${cap?`of ${cap.toLocaleString('en-US')} lbs the vehicles hold`:'listed on the school sheets'}</span>`:''}</div><div style="display:flex;flex-direction:column;gap:8px">`;
     const slim=!!(sel&&get(sel));const W=slim?[null,90,200]:mon?[null,90,130,200,180,90]:[null,90,140,200,200];
     const rows=G.map(n=>{const it=lineOf(n.gk,SG);const m=mny(n.id),es=num(m.est);const df=it&&!n.cut?gearDiff(n,it,c):null;return `<tr class="r${sel===n.id?' on':''}${n.cut?' cut':''}" onclick="GroveNeeds.pick('${n.id}')"><td><b>${e(n.n)}</b>${tagH(tags(n))}</td><td>${e(n.q??1)}${it?' of '+e(it.q):''}</td>${slim?'':`<td>${SW[n.src||'rent']}</td>`}<td>${lad(n)}</td>${slim?'':`<td>${e(n.from||'')}</td>${mon?`<td class="n">${es==null?'':money(es)}</td>`:''}`}</tr>`
-        +(df?`<tr><td colspan="${W.length}" style="padding-top:0"><span class="nd-tg${df.flag?'':' a'}" style="margin-left:0">${df.d>0?df.d+' MORE':df.want?(-df.d)+' FEWER':'NO LONGER'} NEEDED</span> ${ed?`${df.flag?'':`<button class="nd-btn s o" onclick="GroveNeeds.gearUpd('${n.id}')">Update</button> `}<button class="nd-btn s" onclick="GroveNeeds.gearKeep('${n.id}')">Ignore</button>`:''}</td></tr>`:'')}).join('')
+        +(df?`<tr><td colspan="${W.length}" style="padding-top:0"><span class="nd-tg${df.flag?'':' a'}" style="margin-left:0">${df.d>0?df.d+' MORE':df.want?(-df.d)+' FEWER':'NO LONGER'} NEEDED</span> ${ed?`${df.flag?'':`<button class="nd-btn s o" onclick="GroveNeeds.gearUpd('${n.id}')">Update</button> `}<button class="nd-btn s" onclick="GroveNeeds.gearKeep('${n.id}')">Ignore</button>`:''}</td></tr>`:'')
+        // BD45: the Sequencer Equipment line this need came from was deleted: say so, never drop it silently
+        +(n.gk&&!it&&!n.cut?`<tr><td colspan="${W.length}" style="padding-top:0"><span class="nd-tg" style="margin-left:0">ITS EQUIPMENT LINE WAS DELETED</span> ${ed&&canDept(n.dept)?`${st(n)>=3?'':`<button class="nd-btn s o" onclick="GroveNeeds.gearGone('${n.id}',1)">Cut It</button> `}<button class="nd-btn s" onclick="GroveNeeds.gearGone('${n.id}',0)">Keep It</button>`:''}</td></tr>`:'')}).join('')
       +virt.map(x=>`<tr><td><b>${e(x.it.name)}</b></td><td>${(+x.it.q||0)-x.school} of ${e(x.it.q)}</td><td colspan="${W.length-2}" style="text-align:right;white-space:nowrap">${ed?`<button class="nd-btn s o" onclick="GroveNeeds.gearSrc('${x.it.id}')">Source</button> ${items.length?`<button class="nd-btn s" onclick="GroveNeeds.match('${x.it.id}')">Match</button> `:''}<button class="nd-btn s" onclick="GroveNeeds.gearIgn('${x.it.id}')">Ignore</button>`:''}</td></tr>`).join('');
     h+=grp('g:src','To Source',G.length+virt.length,rows?tbl(W,slim?['Item','Short','Status']:['Item','Short','Source','Status','From'].concat(mon?['$Estimate']:[]),rows):`<div style="padding:0 16px 14px">Nothing to source.</div>`,'',true);
     if(ign.length)h+=grp('g:ign','Ignored',ign.length,tbl([null,120,120],['Item','Short',''],ign.map(x=>`<tr><td><b>${e(x.it.name)}</b></td><td>${(+x.it.q||0)-x.school} of ${e(x.it.q)}</td><td style="text-align:right">${ed?`<button class="nd-btn s" onclick="GroveNeeds.gearIgn('${x.it.id}',1)">Restore</button>`:''}</td></tr>`).join('')),'',false);
@@ -420,7 +426,7 @@
     x.vp.push({id:vid,ven:n.from||n.n,acct:m.acct||acctFor(n),due:n.pu||firstIso(n)||today(),kind:'DUE',amt,terms:n.n+((+n.q||1)>1?' × '+n.q:'')});m.vp=vid;h.sensPut('bbx','money',x);putM(id,m)}
   function refundIn(id,m){const n=get(id);const r=n&&refund(n,m);if(!r||!window.GroveBBX)return;const h=H();const x=Object.assign({cards:[],ex:[],vp:[],dpr:{},ok:{}},JSON.parse(JSON.stringify(h.sens('bbx')||{})));
     x.ex.push({id:nid(),at:Date.now(),dt:today(),ven:n.from||'',desc:n.n+' · refund',acct:m.acct||acctFor(n),card:m.card||'',amt:-Math.abs(r),ret:true,rc:false});h.sensPut('bbx','money',x)}
-  function add(dept,name,extra){if(!canEdit())return null;const id='nd~'+nid();const n=Object.assign({id,n:String(name||'').trim()||'New need',q:1,dept,src:'buy',st:1,own:leadOf(dept),at:Date.now()},extra||{});put(n);
+  function add(dept,name,extra){if(!canEdit()||!canDept(dept))return null;const id='nd~'+nid();const n=Object.assign({id,n:String(name||'').trim()||'New need',q:1,dept,src:'buy',st:1,own:leadOf(dept),at:Date.now()},extra||{});put(n);
     open.set('d:'+dept,true);if(!name)sel=id;render();
     if(name)setTimeout(()=>{const i=document.querySelector(`.nd-add[aria-label="Add a need to ${CSS.escape(dept)}"]`);if(i)i.focus()},30);return id}
 
@@ -465,7 +471,7 @@
     filt(v){filt=v;render()},search(v){q=v;render();const i=document.querySelector('.nd-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     tog(k,on){open.set(k,!!on)},
     pick(id){sel=id;render()},set,setM,add,expense,
-    dup(id){const n=get(id);if(!n||!canEdit())return;const c=Object.assign({},n,{id:'nd~'+nid(),at:Date.now(),st:1,ready:{}});delete c.retAt;delete c.gk;put(c);sel=c.id;render()},
+    dup(id){const n=get(id);if(!n||!canEdit()||!sees(n))return;const c=Object.assign({},n,{id:'nd~'+nid(),at:Date.now(),st:1,ready:{}});delete c.retAt;delete c.gk;put(c);sel=c.id;render()},
     // K46 / K47: move a need up or down among its department's needs (order is when it was added); send it to the Budget
     mv(id,dir){const n=get(id);if(!n||!canEdit())return false;const R=needs().filter(z=>z.dept===n.dept&&!!z.gear===!!n.gear);const i=R.findIndex(z=>z.id===id);if(!R[i+dir])return false;
       // keep the same "added" times, handed out again in the new order (equal times get a millisecond apart so the order holds)
@@ -476,8 +482,8 @@
     del(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){purge(id);sel=null;render()}},
     purge,
     lead(d,v){const c=cfg();c.lead[d]=v?[v]:[];putCfg(c);render()},
-    sdAdd(el){const x=EL[el];if(!x)return;const [d,g]=sdDept(x)||[];if(!d)return;add(d,x.name,g?{q:x.qty||1,el,gear:true,src:'rent'}:{q:x.qty||1,el})},
-    sdAll(){for(const x of sugg())GroveNeeds.sdAdd(x.id)},
+    sdAdd(el){const x=EL[el];if(!x||!canEdit())return;const [d,g]=sdDept(x)||[];if(!d||!canDept(d))return;add(d,x.name,g?{q:x.qty||1,el,gear:true,src:'rent'}:{q:x.qty||1,el})},
+    sdAll(){for(const x of sugg())if(canDept((sdDept(x)||[])[0]))GroveNeeds.sdAdd(x.id)},
     sdIgn(el){const c=cfg();c.ign[el]=1;putCfg(c);render()},
     day(d){day=d;render()},dayBy(v){dayBy=v;render()},vendPay(id){vendPay(id);render()},ready(id,d,on){const n=get(id);if(!n||!canEdit())return;n.ready=Object.assign({},n.ready||{});if(on)n.ready[d]=true;else delete n.ready[d];put(n);render()},
     printDay(){GrovePrint.print(printSrc)},
@@ -486,14 +492,15 @@
     loadSchool(id){const s=(window.GroveNYUGear||[]).find(x=>x.id===id);if(!s||!canEdit())return;const c=cfg();const items=[];for(const d in s.depts)for(const it of s.depts[d])items.push(Object.assign({id:nid(),dept:d},it));
       c.school={id:s.id,sheets:s.sheets.map(x=>x.slice()),tot:s.tot,items,out:'',back:'',who:'',got:'',ret:''};putCfg(c);open.set('g:school',true);render()},
     unloadSchool(btn){if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove the school gear? Click again';return}const c=cfg();delete c.school;putCfg(c);render()},
-    addGear(){const id=add('Camera','',{gear:true,src:'rent'});sel=id;render()},
-    gearSrc(gid){const it=seqGear().find(x=>x.id===gid);if(!it)return;const c=cfg();const sq=schoolFor(it,c).q;const dept={Camera:'Camera',Grip:'Grip & Electric',Electric:'Lighting',Sound:'Sound'}[it.dept]||'Camera';
+    addGear(){const L=myLead();const d=!L?'Camera':GDEPTS.find(x=>L.includes(x));if(!d||!canEdit())return;const id=add(d,'',{gear:true,src:'rent'});sel=id;render()},
+    gearSrc(gid){const it=seqGear().find(x=>x.id===gid);if(!it||!canEdit()||!canDept(itDept(it)))return;const c=cfg();const sq=schoolFor(it,c).q;const dept={Camera:'Camera',Grip:'Grip & Electric',Electric:'Lighting',Sound:'Sound'}[it.dept]||'Camera';
       const id=add(dept,it.name,{gear:true,src:'rent',gk:gid,q:Math.max(1,(+it.q||1)-sq)});sel=id;render()},
-    gearIgn(gid,back){const c=cfg();if(back)for(const g of gids(lineOf(gid)||{id:gid}))delete c.gign[g];else c.gign[gid]=1;putCfg(c);render()},
-    gearUpd(id){const n=get(id);const it=n&&lineOf(n.gk);if(!it||!canEdit())return;const df=gearDiff(n,it,cfg());if(!df||df.flag)return;if(df.want===0)n.cut=true;else n.q=df.want;delete n.gig;put(n);render()},
-    gearKeep(id){const n=get(id);const it=n&&lineOf(n.gk);if(!it||!canEdit())return;const df=gearDiff(n,it,cfg());if(!df)return;n.gig=df.want;put(n);render()},
+    gearIgn(gid,back){if(!canEdit()||!canDept(itDept(lineOf(gid))))return;const c=cfg();if(back)for(const g of gids(lineOf(gid)||{id:gid}))delete c.gign[g];else c.gign[gid]=1;putCfg(c);render()},
+    gearUpd(id){const n=get(id);const it=n&&lineOf(n.gk);if(!it||!canEdit()||!canDept(n.dept))return;const df=gearDiff(n,it,cfg());if(!df||df.flag)return;if(df.want===0)n.cut=true;else n.q=df.want;delete n.gig;put(n);render()},
+    gearGone(id,cut){const n=get(id);if(!n||!canEdit()||!canDept(n.dept))return;if(cut)n.cut=true;else{n.gkWas=n.gk;delete n.gk}put(n);render()},
+    gearKeep(id){const n=get(id);const it=n&&lineOf(n.gk);if(!it||!canEdit()||!canDept(n.dept))return;const df=gearDiff(n,it,cfg());if(!df)return;n.gig=df.want;put(n);render()},
     match,matchQ(gid,v){mq=v;const b=document.querySelector('#mdl .mbox');if(b){b.innerHTML=matchHTML(gid);const i=document.getElementById('ndMq');if(i){i.focus();i.setSelectionRange(v.length,v.length)}}},
-    matchSet(gid,v){if(!canEdit())return;const c=cfg();c.glink=c.glink||{};for(const g of gids(lineOf(gid)||{id:gid}))delete c.glink[g];if(v)c.glink[gid]=v;putCfg(c);closeModal();render()},
+    matchSet(gid,v){if(!canEdit()||!canDept(itDept(lineOf(gid))))return;const c=cfg();c.glink=c.glink||{};for(const g of gids(lineOf(gid)||{id:gid}))delete c.glink[g];if(v)c.glink[gid]=v;putCfg(c);closeModal();render()},
     kitTog(id,on){on?kitOpen.add(id):kitOpen.delete(id)},
     kitSet(id,i,v){if(!canEdit())return;const c=cfg();const x=c.school&&(c.school.items||[]).find(z=>z.id===id);if(!x)return;x.kit=x.kit||[];v=String(v).trim();if(v){x.kit[i]=v}else{if(i>=x.kit.length)return;x.kit.splice(i,1);const L=c.glink||{};for(const g in L){const [iid,ix]=String(L[g]).split('#');if(iid===id&&ix!=null){if(+ix===i)delete L[g];else if(+ix>i)L[g]=iid+'#'+(+ix-1)}}}x.ke=true;kitOpen.add(id);putCfg(c);render()},
     drop(id,f,v){const c=cfg();const x=(c.drop||[]).find(z=>z.id===id);if(!x)return;if(f==='x')c.drop=c.drop.filter(z=>z.id!==id);else if(f==='ren'){if(x.ren)return;x.ren=true;x.back=biz2(x.back||today())}else{x[f]=v;if(f==='out'){x.back=biz2(v);x.ren=false}}putCfg(c);render()},
