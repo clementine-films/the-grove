@@ -64,7 +64,7 @@ for(const [m,nm] of STATES){await see(m);await s(m+'-roster');await wide(nm+' Ro
  // paste
  await cl('#addB');await w(60);await cl('#mPaste');await w(80);await p.fill('#pasteT','Jo Park, Grip, GRIP\nEli Moss, Gaffer');await w(80);ok('paste preview',(await tx('#mdl')).includes('Eli Moss'));await cl('#mAdd');await w(80);ok('pasted people added',(await tx('#mn')).includes('Jo Park'));await s('crew-pasted');
  // from People & Vendors (cast: each their own character)
- await cl('#tab-cast');await w(60);await cl('#addB');await w(60);await cl('#mDir');await w(80);await p.selectOption('#da-pv3','pp~c2');await w(60);ok('a character already cast is offered but marked',(await tx('#mdl')).includes('Walt'));await cl('#mx');await w(60);
+ await cl('#tab-cast');await w(60);await cl('#addB');await w(60);await cl('#mDir');await w(80);ok('a cast character is never offered: recast in Casting',(await tx('#mdl')).includes('Every Character Has An Actor')&&await has('#mCasting'));await cl('#mx');await w(60);
  await cl('#tab-crew');await w(60);await cl('#r-ppo5-0 .who');await w(80);await crawl(nm+' crew panel','#dk');
  await cl('#tab-crew');await w(60);await crawl(nm+' crew list','#mn');
  // Contact List
