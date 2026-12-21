@@ -247,7 +247,7 @@
   // a row's state: s = index into its steps, or 'fix'. A row The Grove already holds starts Complete.
   function rowSt(r,B){B=B||PB();const x=B.rows[r.key];let s=x&&x.s!=null?x.s:(r.src||(r.form&&window.GroveNYUF&&GroveNYUF.done(r.form))||(r.online&&B.irm)?1:0);if(s!=='fix'&&s>=stepsOf(r).length)s=stepsOf(r).length-1;return {s,d:(x&&x.d)||{},note:(x&&x.note)||''}}
   const upKey=k=>'pbx~'+k.replace(/[^a-z0-9]+/gi,'_').slice(0,120);
-  const upOf=k=>{const h=H();const r=h&&h.get(upKey(k));return r&&r.d&&r.d.u?r.d:null};
+  const upOf=k=>{const h=H();const r=h&&h.get(upKey(k));return r&&r.d&&(r.d.u||r.d.link)?r.d:null};
 
   ensure.css=`
 .ssl{display:inline-block;font:900 10.5px Lato,sans-serif;border:1.5px solid #111;padding:0 5px;line-height:17px;background:#fff;color:#111;white-space:nowrap}
@@ -329,8 +329,8 @@
     else if(r.form&&window.GroveNYUF&&GroveNYUF.isFill&&GroveNYUF.isFill(r.form))act=GroveNYUF.rowAct(r.form)+(r.src?`<span class="src">${e(r.src)}</span>`:'');
     else if(r.form&&window.GroveNYUF)act=`<button class="ssp-b" onclick="GroveNYUF.open(${q(r.form)})">Fill</button>`;
     else if(r.src)act=`<span class="src">${e(r.src)}</span>`;
-    if(up)act+=`<span style="display:flex;gap:6px;align-items:center;font-size:12px"><a onclick="GroveSpecial.view(${q(r.key)})"><b>${e(up.n||'File')}</b></a>${ed?`<button class="cl-a" aria-label="Remove file" onclick="GroveSpecial.unup(${q(r.key)},this)">✕</button>`:''}</span>`;
-    else if(!r.online&&!r.src&&ed)act+=`<button class="ssp-b" onclick="GroveSpecial.up(${q(r.key)})">Upload</button>`;
+    if(up)act+=`<span style="display:flex;gap:6px;align-items:center;font-size:12px">${up.link&&!up.u?`<a href="${e(up.link)}" target="_blank" rel="noopener"><b>${e(up.n||'Kept elsewhere')}</b>${window.GROVE_AR||''}</a>`:`<a onclick="GroveSpecial.view(${q(r.key)})"><b>${e(up.n||'File')}</b></a>`}${ed?`<button class="cl-a" aria-label="Remove file" onclick="GroveSpecial.unup(${q(r.key)},this)">✕</button>`:''}</span>`;
+    else if(!r.online&&!r.src&&ed)act+=`<button class="ssp-b" onclick="GroveSpecial.up(${q(r.key)})">Upload</button><button class="ssp-b" onclick="GroveSpecial.linkUp(${q(r.key)})">Link</button>`;
     return `<div class="pb-row" data-row="${e(r.key)}"><div><div class="doc">${e(r.doc.replace(/ · [^·]+$/,m=>r.grp&&r.f!=='F1'?'':m))}</div>${r.trg!=='Always'&&!r.coi&&!r.pap&&!r.pubSw?`<span class="pb-trg">${e(r.trg)}</span>`:''}${ed?togH(r):''}</div>
       <div>${nf?`<div style="font:700 11.5px Lato,sans-serif">${nf.a} of ${nf.n} answered</div><div class="pb-bar"><i style="width:${nf.n?Math.round(100*nf.a/nf.n):0}%"></i></div>`:''}</div>
       <div>${stepsHTML(r,st,ed)}${sentAt?`<div style="margin-top:4px;font:700 11px Lato,sans-serif">${sentAt==='rm'?'RM':'PA'} <input type="date" aria-label="Sent date" ${ed?'':'disabled'} value="${e(st.d[sentAt]||'')}" onchange="GroveSpecial.sentD(${q(r.key)},'${sentAt}',this.value)"></div>`:''}</div>
@@ -443,11 +443,12 @@
     pap(n,on){mut(o=>{o.vpap=Object.assign({},o.vpap,{[n]:on?1:0})})},
     keyDate(k,v){try{GroveTeam.keyDate(k,v);setTimeout(rr,300)}catch(x){}},
     up(key){if(!canBook())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);
-      try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){if(f.size>GroveForms.MAXPDF){tst(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await f.arrayBuffer()))}
+      try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){u=await GroveForms.keepPdf(f);if(!u){tst(GroveForms.tooBig);return}}
         else{const o=await GroveImg.shrink(f,'photo');if(!o){tst('This image can’t be kept here.');return}u=o.u}}catch(x){tst('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
       H().put(upKey(key),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});const B=PB();const r=bookRows().find(y=>y.key===key);if(r&&rowSt(r,B).s===0)GroveSpecial.st(key,1);else rr()};i.click()},
     unup(key,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canBook())return;H().remove(upKey(key));rr()},
-    view(key){const u=upOf(key);if(!u)return;const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m)},
+    async linkUp(key){if(!canBook())return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(key),{t:'pbx',ar:'clear',w:['clear'],d:{link:u,n:'Kept elsewhere',at:Date.now()}});const B=PB();const r=bookRows().find(y=>y.key===key);if(r&&rowSt(r,B).s===0)GroveSpecial.st(key,1);else rr()},
+    view(key){const u=upOf(key);if(!u)return;if(!u.u){if(u.link)window.open(u.link,'_blank','noopener');return}const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m)},
     // reviews & filings
     ra(k,v){rfAdd[k]=k==='n'?Math.max(0,parseInt(v,10)||0):v;if(k!=='w'&&k!=='r'&&k!=='n')rr();else{const b=document.querySelector('.pb-add .ssp-b.o');if(b)b.disabled=!rfAdd.w.trim()}},
     rfNew(){if(!rfAdd.w.trim())return;const x=Object.assign({id:'h'+nid()},rfAdd,{w:rfAdd.w.trim(),r:String(rfAdd.r||'').trim()});rfAdd={w:'',r:'',n:5,a:'d1',t:'ALWAYS',row:true};mut(o=>{o.rf=(o.rf||[]).concat([x])})},

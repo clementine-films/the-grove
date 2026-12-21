@@ -300,5 +300,17 @@
   function show(bytes,type){const url=URL.createObjectURL(new Blob([bytes],{type:type||'application/pdf'}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}
   // P34 (Dec 21): one size for every PDF kept in a production. A record bigger than one Firestore document is kept in pieces by the
   // data layer (grove-data.js PART), so 10 MB fits; past that it belongs in Drive.
-  window.GroveForms={MAXPDF:10e6,tooBig:'This PDF is over 10 MB. Keep it in your Drive and link it here instead.',richFrom,richText,fonts,docPdf,make,prodLines,prodRole,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
+  // P34 + her answer (Dec 21, 3:50 AM): a PDF over 10 MB is re-saved with its pages as images at a lower resolution (scans stay readable);
+  // if it is still over, the caller offers Link. Returns a data: URL, or '' when it can't be kept here.
+  async function shrinkPdf(buf,dpi,q){await pdfjs();const L=await lib();const src=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;const out=await L.PDFDocument.create();
+    for(let i=1;i<=src.numPages;i++){const pg=await src.getPage(i);const v1=pg.getViewport({scale:1});const v=pg.getViewport({scale:dpi/72});const cv=document.createElement('canvas');cv.width=Math.ceil(v.width);cv.height=Math.ceil(v.height);
+      const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:x,viewport:v}).promise;
+      const jpg=await new Promise(r=>cv.toBlob(b=>r(b),'image/jpeg',q));const im=await out.embedJpg(new Uint8Array(await jpg.arrayBuffer()));const P=out.addPage([v1.width,v1.height]);P.drawImage(im,{x:0,y:0,width:v1.width,height:v1.height});cv.width=cv.height=0}
+    return new Uint8Array(await out.save())}
+  async function keepPdf(file,onWork){const buf=await file.arrayBuffer();if(buf.byteLength<=MAXPDF)return 'data:application/pdf;base64,'+toB64(new Uint8Array(buf));
+    if(onWork)onWork();for(const [dpi,q] of [[150,0.72],[110,0.6],[85,0.5]]){let u8=null;try{u8=await shrinkPdf(buf,dpi,q)}catch(x){return ''}if(u8&&u8.length<=MAXPDF)return 'data:application/pdf;base64,'+toB64(u8)}return ''}
+  // a pasted link to a paper kept elsewhere (Drive, email): one ask, the same everywhere
+  async function askLink(title){const v=await GroveAsk.text(title||'Link to the File','','Paste a Drive or other link');const u=String(v||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u)){if(typeof toast==='function')toast('Paste a full link that starts with https://');return ''}return u}
+  const MAXPDF=10e6;
+  window.GroveForms={MAXPDF,keepPdf,askLink,tooBig:'This PDF is still over 10 MB after shrinking it. Use Link instead.',richFrom,richText,fonts,docPdf,make,prodLines,prodRole,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
 })();

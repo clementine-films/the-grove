@@ -273,7 +273,7 @@
 
   // ---------- uploads (small files kept; anything bigger is linked elsewhere)
   async function take(key,file){if(!file||!canEdit())return;const h=H();const n=String(file.name||'').slice(0,120);let u='';
-    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>GroveForms.MAXPDF){toast(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
+    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){u=await GroveForms.keepPdf(file);if(!u){toast(GroveForms.tooBig);return}}
       else{const o=await GroveImg.shrink(file,'line');if(!o){toast('This image is too detailed to keep.');return}u=o.u}}
     catch(x){toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
     h.put('rtx~'+key,{t:'rtx',ar:'rights',w:['rights'],d:{u,n,at:Date.now()}});soon();h.flush()}

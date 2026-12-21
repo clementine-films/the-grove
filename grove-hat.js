@@ -381,7 +381,7 @@
         if((y.ovr||[]).length)canon.ovr=(canon.ovr||[]).concat(y.ovr);o.elTo=Object.assign({},o.elTo,{[y.id]:canon.id});if(y.src)o.sugNo=Object.assign({},o.sugNo,{[y.src]:1})});
       canon.pl=[...new Set([...(canon.pl||[]),...before])];
       const ids=new Set(others.map(y=>y.id));o.el=o.el.filter(y=>!ids.has(y.id));o.el.forEach(y=>{y.srv.el=(y.srv.el||[]).map(z=>ids.has(z)?canon.id:z).filter((z,i,A)=>z!==y.id&&A.indexOf(z)===i)});
-      if(!canon.lk&&/^set:/.test(canon.src||'')){const pre=pl.map(k=>(/^(.*?)\s+[–-]\s+/.exec(k)||[])[1]).filter(Boolean);if(pre.length===pl.length&&pre.every(p=>p===pre[0]))canon.n=tc(pre[0]);else canon.n=pl.map(setShort).join(' · ')}
+      if(!canon.lk&&/^set:/.test(canon.src||'')){canon.n=autoPlaceName(pl);canon.nA=1}
       logIt(o,`${canon.n} · one place for ${pl.map(setShort).join(', ')}`,'Its requirements are written once for the place');ch=true});
     // same words twice on one element, neither linked to Script Desk: one requirement (strongest level, the sets of both)
     o.el.forEach(x=>{if(x.home!=='LOCATIONS'||!(x.req||[]).length)return;const pl=elPlace(x,PG);const seen=new Map();const keep=[];
@@ -389,8 +389,16 @@
         if((LVR[r.lv]||0)>(LVR[p.lv]||0))p.lv=r.lv;if(!p.only||!r.only)delete p.only;else p.only=[...new Set([...p.only,...r.only])];if(p.only&&pl.every(k=>p.only.includes(k)))delete p.only;rekey[x.id+'.'+r.id]=x.id+'.'+p.id;ch=true});
       if(keep.length!==x.req.length)x.req=keep;
       x.req.forEach(r=>{if(r.only&&(pl.length<2||pl.every(k=>r.only.map(setK).includes(k)))){delete r.only;ch=true}})});
+    // her answer (Dec 21, 3:50 AM): a place element's name is the sets' common start ("Farmhouse") until the place is locked, then the
+    // locked location's name. Only names The Grove gave (nA) change; a name she types stays (set() clears nA).
+    o.el.forEach(x=>{if(x.home!=='LOCATIONS'||x.lk)return;const pl=elPlace(x,PG);if(pl.length<2)return;
+      if(!x.nA&&/^set:/.test(x.src||'')&&x.n===autoPlaceName(pl))x.nA=1;if(!x.nA)return;const nm=lockedPlaceName(pl)||autoPlaceName(pl);if(nm&&x.n!==nm){x.n=nm;ch=true}});
     if(Object.keys(rekey).length)rekeyFits(rekey);
     return ch}
+  function autoPlaceName(pl){const pre=pl.map(k=>(/^(.*?)\s+[–-]\s+/.exec(k)||[])[1]).filter(Boolean);return pre.length===pl.length&&pre.every(p=>p===pre[0])?tc(pre[0]):pl.map(setShort).join(' · ')}
+  // the locked location covering every set of the place: a Locked Scouting candidate covering them, or the Schedule's location for all their scenes when it's locked
+  function lockedPlaceName(pl){const c=scouts().find(z=>z.stage==='Locked'&&(()=>{const A=candAreas(z).map(setK);return pl.every(k=>A.includes(k))})());if(c)return T(c.loc)||candName(c);
+    const L=new Set();scKeys().forEach(sc=>{const s=SCN()[sc]||{};if(pl.includes(setK(s.set)))L.add(s.loc||'')});if(L.size!==1)return '';const l=[...L][0];return l&&(LOCS_()[l]||{}).stage==='Locked'?l:''}
   // fit answers hang on element.requirement[@set]: carry them to where the requirement now lives (a mark already made is kept; two marks → the worse)
   function rekeyFits(M){safe(()=>{const h=H();scouts().forEach(c=>{const F=c.fit||{};let ch=false;const N=Object.assign({},F);
       Object.keys(F).forEach(k=>{const at=k.indexOf('@');const base=at<0?k:k.slice(0,at),ar=at<0?'':k.slice(at);let to=M[base];if(!to)return;for(let i=0;i<9&&M[to];i++)to=M[to];const nk=to+ar;const v=F[k];delete N[k];if(!N[nk]||(VR[v]||0)>(VR[N[nk]]||0))N[nk]=v;ch=true});
@@ -1970,6 +1978,9 @@
       const ls=new Set(scs.map(sc=>(SCN()[sc]||{}).loc));const P=(safe(()=>GroveClear.permits(),[])||[]).filter(p=>(p.locs||[]).some(l=>ls.has(l))&&+p.st<3);return P.length?['open',P[0].n+' not approved']:['ready']}
     if(area==='Gear & Needs'){if(col==='prep')return ['na'];if(col==='wrap'){const n=(safe(()=>GroveNeeds.wrapFacts().out,[])||[]).length;return n?['open',plural(n,'item')+' to return']:['na']}const n=needs().filter(x=>!x.cut&&(+x.st||1)<4&&ndScs(x).some(sc=>scs.includes(sc))).length;return n?['open',plural(n,'need')+' not in hand']:['ready']}
     if(area==='Travel'){if(!isDay)return ['na'];const t=safe(()=>GroveTravel.dayState(col),null)||{st:'open',why:'Not started'};return t.st==='ready'?['ready']:['open',t.why]}
+    // her answer (Dec 21, 3:50 AM; Shoot Day 57): a day the Day Tracker is running shows what's shot and how far behind it is
+    if(area==='Schedule & Shots'&&isDay){const M=safe(()=>window.GroveLive&&GroveLive.has(col)?GroveLive.model(col):null,null);if(M&&(M.done||M.cur)){const sh=`${M.done} of ${plural(M.count,'shot')} done`;
+      return M.behind>=5?['open',`${hmS(M.behind)} behind · ${sh}`]:['ready',M.behind<=-5?`${hmS(-M.behind)} ahead · ${sh}`:`On time · ${sh}`]}}
     if(area==='Schedule & Shots'){if(col==='wrap')return ['na'];if(col==='prep'){const off=scKeys().filter(sc=>!scDay(sc)).length;return scKeys().length?(off?['open',plural(off,'scene')+' with no day']:['ready']):['na']}const has=safe(()=>((SEQ.days||{})[col]||{}).rows.some(r=>r.t==='SHOT'),false);return has?['ready']:['open','No shooting order']}
     if(area==='Budget'){if(!canMoney())return ['na'];if(col==='prep')return BBready()?['ready']:['na'];if(col==='wrap')return ['open','Actuals'];return ['na']}
     return ['na']}
@@ -1983,13 +1994,13 @@
     const scs=isDay?dayScs(ck):null;const els=(d?d.els:C.o.el.filter(x=>(AREAHOME[area]||[]).includes(x.home)&&(!scs||(x.srv.sc||[]).some(sc=>scs.includes(String(sc)))||(x.srv.day||[]).map(String).includes(String(ck)))).map(x=>x.id)).slice(0,8);
     const st={ready:'Ready',open:'Open',risk:'Needs attention',block:'Blocked',na:'Not here'}[cell.s];const tool=AREATOOL[area];
     return head(s,e(cellTitle(C,id)),`<div style="margin-bottom:4px"><span class="${cell.s==='block'?'zst r':cell.s==='risk'?'zst':'zcw'}">${st}</span></div>`)+`<div class="zpb">
-      <div class="zfd"><h4>What’s Here</h4>${cell.s==='ready'?'<b>Everything in place</b>':`<b>${e(cell.t||'Open items')}</b>`}<div style="margin-top:8px"><button type="button" class="zb" data-a="gotool" data-t="${e(tool[0])}" data-p="${e(tool[1])}">Open ${e(tool[2])} ›</button></div></div>
+      <div class="zfd"><h4>What’s Here</h4>${cell.s==='ready'?(cell.t?`<b>${e(cell.t)}</b>`:'<b>Everything in place</b>'):`<b>${e(cell.t||'Open items')}</b>`}<div style="margin-top:8px"><button type="button" class="zb" data-a="gotool" data-t="${e(tool[0])}" data-p="${e(tool[1])}">Open ${e(tool[2])} ›</button></div></div>
       ${d?`<div class="zfd"><h4>Decision</h4><div class="zrel"><span class="nm">${tk(d.k)} ${e(d.t)}</span><button type="button" class="zb" data-a="dec" data-id="${e(d.id)}">Open ›</button><span class="zsb"><span class="zow">${ownLine(d.own)}</span>${d.dec?'<b>✓ Decided</b>':`<span>Decide ${cdn(d)}</span>`}</span></div></div>`:''}
       ${els.length?`<div class="zfd"><h4>Elements Here</h4>${els.map(eid=>{const x=elOf(C.o,eid);if(!x)return '';const im=impOf(C.o,x);return `<div class="zrel"><span class="nm">${e(x.n)}</span><button type="button" class="zb" data-a="ref" data-id="${e(eid)}">Reference ›</button><span class="zsb">${tmark(x.tier)}${im?`<span>${impN(im)}</span>`:''}${gap(x)?'<span class="zgap">No Plan B</span>':''}</span></div>`}).join('')}</div>`:''}</div>`}
   const CHN={LOW:'Unlikely',MED:'Possible',HIGH:'Likely'};const HELD={HIGH:'Base in the budget as an Allow',MED:'High on the contingency log',LOW:'Watched · no money held'};
   function statusHTML(C,ed){const u=sq();const g=gridOf(C);const F=C.F;const M=g.gm==='ms';const sel=u.p.s&&u.p.s[0]&&u.p.s[0].k==='cell'?u.p.s[0].id:'';
     let grid=`<div class="hh">Area</div>`+g.cols.map(c=>c.ms?`<div class="hh zms${c.done?' dn':''}"><b>${e(c.n)}</b><small>${c.done?'✓ ':''}${e(dS(c.iso))}</small></div>`:`<div class="hh${c.sd?' sd':''}">${e(c.n)}</div>`).join('');
-    AREAS.forEach((n,r)=>{grid+=`<div class="rh">${n}</div>`+g.G[r].map(c=>c.s==='na'?`<div class="zcell na"></div>`:`<div><button type="button" class="zcell ${c.s}${sel===c.id?' sel':''}" data-a="cellt" data-id="${e(c.id)}"><span class="s">${c.s==='ready'?'Ready':e(c.t||'Open')}</span>${c.d?`<span class="dk">Decision ›</span>`:''}</button></div>`).join('')});
+    AREAS.forEach((n,r)=>{grid+=`<div class="rh">${n}</div>`+g.G[r].map(c=>c.s==='na'?`<div class="zcell na"></div>`:`<div><button type="button" class="zcell ${c.s}${sel===c.id?' sel':''}" data-a="cellt" data-id="${e(c.id)}"><span class="s">${c.s==='ready'?(c.t?e(c.t):'Ready'):e(c.t||'Open')}</span>${c.d?`<span class="dk">Decision ›</span>`:''}</button></div>`).join('')});
     const any=g.cols.length>0&&(scKeys().length||C.o.el.length);
     const top=`<div class="zchips" id="zgm">${[['ms','Prep Milestones'],['days','Shoot Days']].map(([k,n])=>`<button type="button" class="zchip${g.gm===k?' on':''}" data-a="gm" data-k="${k}">${n}</button>`).join('')}${ed&&F.first&&F.first>F.td?`<label class="zgmd">Shoot Days from <input type="text" inputmode="numeric" data-a="gmd" value="${e(String(C.s.gmDays??7))}" aria-label="Days before Day 1"> days before Day 1</label>`:''}</div>`;
     // risks (the budget's own, one home: Ranges & Risk)
@@ -2990,7 +3001,7 @@
     askAbove(v){const n=parseFloat(String(v).replace(/[$,]/g,''));mut(o=>{const was=o.askAbove;if(String(v).trim()===''||isNaN(n)||n<0){if(was==null)return false;delete o.askAbove}else{if(was===n)return false;o.askAbove=n}logIt(o,`Ask me above · ${was!=null?sqMoney(was):'none'} → ${o.askAbove!=null?sqMoney(o.askAbove):'none'}`,'')})},
     lock(k,v){if(!canEdit()||!safe(()=>GroveTL.setLock(k,v),false)){render();return}if((rec().locks||{})[k])mut(o=>{o.locks=Object.assign({},o.locks);delete o.locks[k]});else render()},
     // elements: decide
-    set(id,k,v){elMut(id,(x,o)=>{if(k==='n'){const t=T(v);if(!t)return false;x.n=t}else if(k==='home')x.home=v;else if(k==='cw'){x.cw=v;if(!v)x.their=false}else if(k==='their')x.their=!!v;
+    set(id,k,v){elMut(id,(x,o)=>{if(k==='n'){const t=T(v);if(!t)return false;x.n=t;delete x.nA}else if(k==='home')x.home=v;else if(k==='cw'){x.cw=v;if(!v)x.their=false}else if(k==='their')x.their=!!v;
       else if(k==='ev'){const t=T(v);if((x.ev||'')===t)return false;x.ev=t||undefined}
       else if(k==='eth'){x.eth=!!v;if(x.eth){x.cw=dirFull()||x.cw||'the director';logIt(o,`${x.n} · flagged ethical or representational`,'')}}})},
     imp(id,i){elMut(id,(x,o)=>{if(x.imp===i)return false;x.imp=i})},

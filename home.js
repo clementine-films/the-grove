@@ -606,7 +606,7 @@
   async function prRemoveGo(pid){const c=col();const o=pr[pid];closeModal();delete pr[pid];prSel='all';renderPace();if(c)try{await c.doc('pace_'+pid).set({kind:'pace',pid,gone:true,title:o?o.title:''})}catch(e){toast2('Couldn’t save to your account. Check your connection.')}}
 
   // ---------- public
-  window.GroveHome={render:()=>{rows=[];return render()},hide,
+  window.GroveHome={render:()=>{rows=[];return render()},hide,rows:()=>rows,fetch:fetchRows,
     shown:()=>!!$('gHome')&&!$('gHome').hidden,
     prSel(k){prSel=k;prTab='cat';renderPace()},prWho(n){prWho=n||'';prSel='all';renderPace()},prTab(k){prTab=k;renderPace()},prShut(g){prShut[g]=!prShut[g];renderPace()},prUse,prApply,prRemove,prRemoveGo,
     tab(k){tab=k;if(k==='pace')prLoaded=false;try{sessionStorage.setItem('g.htab',k)}catch(x){}menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},

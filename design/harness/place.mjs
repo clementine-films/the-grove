@@ -39,6 +39,17 @@ export default async (page,ok,shot,errs)=>{
   let L=await LE();const F=L.find(x=>(x.pl||[]).length);
   await ok('the three set elements become one place element (Kitchen, June’s Room and Porch share Hollow Creek farmhouse)',L.length===1&&!!F&&['e_k','e_j','e_p'].includes(F.id)&&F.pl.length===3);
   await ok('named for the place: “Farmhouse”',F&&F.n==='Farmhouse');
+  // her answer (Dec 21, 3:50 AM): the common start until the place is locked, then the locked location's name; a name she types stays
+  {const c0=await C('scand~s1');
+    await ev(()=>{const h=GroveShell.handle();const c=h.get('scand~s1');h.put('scand~s1',Object.assign({},c,{d:Object.assign({},c.d,{stage:'Locked',loc:'Hollow Creek Farmhouse'})}))});await w(2500);
+    await ok('locked: the place element takes the locked location’s name ('+(await LE())[0].n+')',(await LE())[0].n==='Hollow Creek Farmhouse');
+    await ev(()=>{const h=GroveShell.handle();const c=h.get('scand~s1');h.put('scand~s1',Object.assign({},c,{d:Object.assign({},c.d,{stage:'Scouting'})}))});await w(2500);
+    await ok('unlocked again: back to the common start “Farmhouse”',(await LE())[0].n==='Farmhouse');
+    await ev(id=>GroveHat.set(id,'n','The Farm'),F.id);await w(800);
+    await ev(()=>{const h=GroveShell.handle();const c=h.get('scand~s1');h.put('scand~s1',Object.assign({},c,{d:Object.assign({},c.d,{stage:'Locked'})}))});await w(2500);
+    await ok('a name she typed stays when the place is locked',(await LE())[0].n==='The Farm');
+    await ev(([s,l])=>{const h=GroveShell.handle();const c=h.get('scand~s1');const d=Object.assign({},c.d,{stage:s});if(l==null)delete d.loc;else d.loc=l;h.put('scand~s1',Object.assign({},c,{d}))},[c0.stage,c0.loc==null?null:c0.loc]);await w(2000);
+    await ev(id=>{const o=GroveHat.rec();const x=o.el.find(z=>z.id===id);x.n='Farmhouse';x.nA=1;GroveShell.handle().put('phb',{t:'phb',ar:'hat',w:['hat'],d:o})},F.id);await w(1500)}
   const byN=n=>F.req.filter(r=>r.n.toLowerCase()===n.toLowerCase());
   await ok('“Quiet road” on every set: ONE shared requirement, the strongest level (Essential)',byN('quiet road').length===1&&!byN('quiet road')[0].only&&byN('quiet road')[0].lv==='E');
   await ok('“Gas stove” only the Kitchen had: set-only, Kitchen',byN('gas stove').length===1&&JSON.stringify(byN('gas stove')[0].only)===JSON.stringify([K]));

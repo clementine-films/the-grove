@@ -82,3 +82,5 @@ The Sample · Leo Marsh · 1st AD (View Only: values as plain text, no field box
 - + Add ▾ folding the three add buttons into one menu.
 - Info Forms › Look as a menu at the top right (rec 65 says "leaves the main page for Setup"; People has no Setup page).
 - From People & Vendors still lets a character that already has an actor be recast from the directory (live does); only picking one character twice in the same window is blocked (PL3).
+
+**Updated Dec 21 (3:50 AM, her answer to the P39 check):** the Minor section and the Minors questions follow the P39 build: Date Of Birth, Relationship and Guardian Email beside Parent / Guardian and Guardian Cell (contact fields, hidden from people who can't see contact info); NYU ID sits in the NYU section; the Info Form asks Date Of Birth, guardian name, Relationship To You, guardian phone and guardian email as separate questions. The layout (Minor shows only when Under 18 is on) is the mock's.

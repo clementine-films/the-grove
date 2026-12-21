@@ -239,7 +239,7 @@
   const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
   const roleOf=o=>o.kind==='cast'?'Cast':(o.label||'Crew');
   const hit=o=>!!findQ&&o.name.toLowerCase().includes(findQ);
-  const nm=(o,full)=>`<span class="jb-pp${hit(o)?' hl':''}" data-pid="${esc(o.id)}">${esc(full?o.name:first(o.name))}${o.minor?(o.p&&o.p.age?` (${esc(o.p.age)})`:' (minor)'):''}${o.gd?` + ${esc(o.gd)}`:''}</span>`;
+  const nm=(o,full)=>`<span class="jb-pp${hit(o)?' hl':''}" data-pid="${esc(o.id)}">${esc(full?o.name:first(o.name))}${o.minor?(o.p&&o.p.age?` (${esc(o.p.age)})`:' (minor)'):''}</span>${o.gd?`<span class="jb-gd">${esc(o.gd)}</span>`:''}`;
   const names=ps=>ps.map(o=>nm(o)).join(', ');
   const nameById=id=>{if(!id)return '';const p=GP().get(id);return p?GP().nameOf(p):''};
   const IC={
@@ -531,6 +531,8 @@
   .jb-tag{display:inline-block;font:700 11px Lato,sans-serif;letter-spacing:.03em;border-radius:3px;padding:1px 6px;margin:3px 4px 0 0;background:#bd5103;color:#fff;border:1px solid #bd5103}
   button.jb-tag{cursor:pointer}.jb-tag.off{background:#fff;color:#bd5103}.jb-tag.re{background:#1f6b2a;border-color:#1f6b2a}
   .jb-dash{font-size:13px;padding-top:6px}
+  /* her answer (Dec 21, 3:50 AM): a minor's guardian rides on their own line under the minor, taking a seat */
+  .jb-gd{display:block;font-size:12px;font-weight:600;color:#111;line-height:1.3}
   .jb-pp{cursor:grab;border-bottom:1px solid transparent}.jb-pp:hover{border-bottom-color:currentColor}.hl{background:#ffe9a8;color:#111!important;border-radius:3px;padding:0 2px}
   .jb-cf{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 12px 10px 16px!important;min-height:0!important;border-top:1px dashed #b00012;font-size:13px}.jb-cf b{color:#b00012}
   .jb-fix{border:1px solid #b00012;color:#b00012;background:#fff;border-radius:14px;padding:3px 10px;font:700 12.5px Lato,sans-serif;cursor:pointer}

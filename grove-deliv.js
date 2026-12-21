@@ -139,7 +139,7 @@
   function put(o){const h=H();if(!h||!canEdit())return false;return h.put('dlv',{t:'dlv',ar:'deliv',w:['deliv'],d:o})}
   let soonT=0;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(()=>{if(ON())render()},0)};
   function mut(fn,quiet){if(!canEdit()){toast('You can view Delivery, not change it');return}const o=rec();if(fn(o)===false)return;put(o);if(!quiet)soon()}
-  const fileRec=k=>{const h=H();const r=h&&h.get('dlx~'+k);return r&&r.d&&r.d.u?r.d:null};
+  const fileRec=k=>{const h=H();const r=h&&h.get('dlx~'+k);return r&&r.d&&(r.d.u||r.d.link)?r.d:null};
 
   // ---------- what the other tools hold
   const GP=()=>window.GrovePeople;
@@ -286,7 +286,7 @@
   function paperHTML(){const o=rec(),ed=canEdit();
     const site=SITE.map(k=>[k,sitePaper(k)]).filter(x=>x[1]);
     const sRows=site.map(([k,p])=>`<tr class="dv-r"><td class="dv-e"></td><td><b>${e(pname(k))}</b>${iBtn(k,pname(k))}${tipBox(k)}</td><td><button type="button" class="dv-a" onclick="${e(p.go)}">${e(p.home)}</button></td><td><span class="dv-tag ${p.ok?'ok':'no'}">${p.ok?'Ready':'Not ready'}</span></td><td>${e(p.d)}</td></tr>`).join('');
-    const upCell=k=>{const f=fileRec(k);if(f)return `<span class="dv-file"><button type="button" class="dv-a" onclick="GroveDeliv.view(${a(k)})">${e(f.n||'Paper')}</button>${ed?`<button type="button" class="dv-x" aria-label="Remove the paper" onclick="GroveDeliv.unfile(${a(k)},this)">✕</button>`:''}</span>`;return ed?btn('Upload',`GroveDeliv.upload(${a(k)})`,{s:1}):''};
+    const upCell=k=>{const f=fileRec(k);if(f)return `<span class="dv-file">${f.link&&!f.u?`<a class="dv-a" href="${e(f.link)}" target="_blank" rel="noopener">${e(f.n||'Kept elsewhere')}${window.GROVE_AR||''}</a>`:`<button type="button" class="dv-a" onclick="GroveDeliv.view(${a(k)})">${e(f.n||'Paper')}</button>`}${ed?`<button type="button" class="dv-x" aria-label="Remove the paper" onclick="GroveDeliv.unfile(${a(k)},this)">✕</button>`:''}</span>`;return ed?btn('Upload',`GroveDeliv.upload(${a(k)})`,{s:1})+' '+btn('Link',`GroveDeliv.linkIt(${a(k)})`,{s:1}):''};
     const order=[...UP].sort((x,y)=>{const r=s=>s==='need'?0:s==='hand'?1:2;return r(upPaper(o,x).st)-r(upPaper(o,y).st)});
     const uRows=order.map(k=>{const u=upPaper(o,k);const regC=k==='reg'&&regOn();return `<tr class="dv-r"><td class="dv-e"></td><td><b>${e(pname(k))}</b>${iBtn(k,pname(k))}${tipBox(k)}</td><td>${regC?`<button type="button" class="dv-a" onclick="GroveShell.tool('rights','Registrations')">Rights › Registrations</button>`:upCell(k)}</td><td>${u.f||regC?`<span class="dv-tag ok">In hand</span>`:`<select class="dv-in dv-ps ${u.st}" aria-label="${e(pname(k))} status" ${dis()} onchange="GroveDeliv.pw(${a(k)},this.value)"><option value="need" ${u.st==='need'?'selected':''}>Needed</option><option value="hand" ${u.st==='hand'?'selected':''}>In hand</option><option value="nn" ${u.st==='nn'?'selected':''}>Not needed</option></select>`}</td><td></td></tr>`}).join('');
     const ownRows=o.own.map(w=>`<tr class="dv-r"><td class="dv-e"></td><td>${inp('Paper',w.n,`GroveDeliv.oset(${a(w.id)},this.value)`,{cls:'b'})}</td><td>${upCell('o'+w.id)}</td><td>${fileRec('o'+w.id)?'<span class="dv-tag ok">In hand</span>':'<span class="dv-tag no">Not in hand</span>'}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove paper" onclick="GroveDeliv.odel(${a(w.id)},this)">✕</button>`:''}</td></tr>`).join('');
@@ -468,8 +468,8 @@
     if(want('rel'))CF.filter(f=>['rel','clc','mus'].includes(f.grp)).forEach(f=>add('03 Releases and licences',f.file||f.n,f.u));
     if(want('la'))CF.filter(f=>f.grp==='la').forEach(f=>add('04 Location agreements',f.file||f.n,f.u));
     if(want('prole'))CF.filter(f=>f.grp==='pr').forEach(f=>add('05 Producer Role',f.file||f.n,f.u));
-    UP.forEach(k=>{const f=fileRec(k);if(f&&want(k))add('06 Papers',pname(k)+' '+(f.n||''),f.u)});
-    o.own.forEach(w=>{const f=fileRec('o'+w.id);if(f&&want('o'+w.id))add('06 Papers',(T(w.n)||'Paper')+' '+(f.n||''),f.u)});
+    UP.forEach(k=>{const f=fileRec(k);if(f&&f.u&&want(k))add('06 Papers',pname(k)+' '+(f.n||''),f.u)});
+    o.own.forEach(w=>{const f=fileRec('o'+w.id);if(f&&f.u&&want('o'+w.id))add('06 Papers',(T(w.n)||'Paper')+' '+(f.n||''),f.u)});
     return out}
   // every delivery's paper, for the Wrap Book ZIP
   async function allPaperFiles(dir){const o=rec();let out=[];for(const D of o.dl){try{out=out.concat(await paperFiles(D,(dir?dir+'/':'')+clean(D.n||'Delivery')))}catch(x){console.warn('delivery zip',x)}}return out}
@@ -496,7 +496,7 @@
 
   // ---------- uploads (small PDFs and images kept; anything bigger lives in the team's own Drive)
   async function take(key,file){if(!file||!canEdit())return;const h=H();const n=String(file.name||'').slice(0,120);let u='';
-    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){if(file.size>GroveForms.MAXPDF){toast(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await file.arrayBuffer()))}
+    try{if(/pdf$/i.test(file.type)||/\.pdf$/i.test(n)){u=await GroveForms.keepPdf(file);if(!u){toast(GroveForms.tooBig);return}}
       else{const o=await GroveImg.shrink(file,'line');if(!o){toast('This image is too detailed to keep.');return}u=o.u}}
     catch(x){toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
     h.put('dlx~'+key,{t:'dlx',ar:'deliv',w:['deliv'],d:{u,n,at:Date.now()}});if(UP.includes(key)){const o=rec();o.pw[key]='hand';put(o)}soon();h.flush()}
@@ -651,7 +651,8 @@
     eo(k,v){mut(o=>{o.eo=Object.assign({},o.eo,{[k]:T(v)})})},
     upload(k){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,.pdf,image/*';i.onchange=()=>take(k,i.files&&i.files[0]);i.click()},
     take,
-    view(k){const f=fileRec(k);if(!f)return;const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m)},
+    async linkIt(k){if(!canEdit())return;const u=await GroveForms.askLink();if(!u)return;const h=H();h.put('dlx~'+k,{t:'dlx',ar:'deliv',w:['deliv'],d:{link:u,n:'Kept elsewhere',at:Date.now()}});if(UP.includes(k)){const o=rec();o.pw[k]='hand';put(o)}soon()},
+    view(k){const f=fileRec(k);if(!f)return;if(!f.u){if(f.link)window.open(f.link,'_blank','noopener');return}const m=(f.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(f.u),m)},
     unfile(k,b){if(!conf(b))return;const h=H();if(h&&canEdit()){h.remove('dlx~'+k);if(UP.includes(k))mut(o=>{o.pw[k]='need'});soon()}},
     // press kit
     wc:(v,k)=>wcH(v,k),

@@ -40,7 +40,7 @@
   function putPB(o){const h=H();if(!h||!canEd())return;h.put('ssb',{t:'ssb',ar:'clear',w:['clear'],d:o})}
   const mut=fn=>{const o=PB();fn(o);putPB(o);rr()};
   const upKey=k=>'pbx~'+k.replace(/[^a-z0-9]+/gi,'_').slice(0,120);
-  const upOf=it=>{const h=H();if(!h)return null;for(const k of [it.id].concat(it.old||[])){const r=h.get(upKey(k));if(r&&r.d&&r.d.u)return Object.assign({k},r.d)}return null};
+  const upOf=it=>{const h=H();if(!h)return null;for(const k of [it.id].concat(it.old||[])){const r=h.get(upKey(k));if(r&&r.d&&(r.d.u||r.d.link))return Object.assign({k},r.d)}return null};
 
   // ---------- facts
   const day1=()=>{try{return SP().day1()}catch(x){return ''}};
@@ -182,10 +182,10 @@
 
 .pbk-g{padding:12px 16px 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:italic 600 17px 'EB Garamond',serif;color:#bd5103;border-top:1.5px solid #111}
 .pbk-g small{font:700 11.5px Lato,sans-serif;color:#111;font-style:normal}.pbk-g label{font:700 12px Lato,sans-serif;color:#111;font-style:normal;display:flex;gap:5px;align-items:center;margin-left:auto}
-.pbk-i{display:grid;grid-template-columns:minmax(0,1.5fr) auto minmax(0,1fr);gap:8px 16px;align-items:center;padding:9px 16px;border-top:1px solid #e5dccd;font-size:13px;color:#111}
+.pbk-i{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 16px;align-items:center;padding:9px 16px;border-top:1px solid #e5dccd;font-size:13px;color:#111}
 .pbk-i.late{box-shadow:inset 4px 0 #d18a00;background:#fffaf0}.pbk-i.hit{outline:2.5px solid #bd5103;outline-offset:-2.5px}
 .pbk-i .n b{font-weight:700}.pbk-i .n .sub{display:block;font:700 11.5px Lato,sans-serif;margin-top:2px}.pbk-i .n .pbk-due{margin-left:8px}
-.pbk-i .a{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pbk-i .a{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-width:150px}
 .pbk-st{display:grid;grid-template-columns:330px 132px;gap:0 8px;align-items:center}.pbk-st .bs{display:flex;justify-content:flex-end}.pbk-st button{width:82px;border:1.5px solid #111;background:#fff;color:#111;font:900 11px Lato,sans-serif;padding:4px 2px;cursor:pointer;white-space:nowrap;margin-left:-1.5px;position:relative}.pbk-st button.on{z-index:1}
 .pbk-st button.on.s0{background:#f8d9dc;color:#8a0010;border-color:#8a0010}.pbk-st button.on.s1,.pbk-st button.on.s2{background:#fbe7a1;color:#5a4200;border-color:#5a4200}.pbk-st button.on.s3{background:#d3ecd2;color:#12501a;border-color:#12501a}.pbk-st button:disabled{cursor:default}
 .pbk-st input[type=date]{grid-column:2;width:100%;box-sizing:border-box;font:700 11.5px Lato,sans-serif;border:1.5px solid #c9c0b0;padding:2px 4px;color:#111;background:#fff}
@@ -209,8 +209,8 @@
     if(it.k==='fill'&&NF())a+=`<button class="pbk-b p" onclick="GroveNYUF.open(${q(it.form)})">Fill</button>`;
     if(it.k==='dl')a+=`<button class="pbk-b p" onclick="GrovePB.dl(${q(it.dl)})">Download PDF</button>`;
     if(it.ph&&it.ph.length)a+=`<span class="pbk-ph">${it.ph.slice(0,4).map(id=>`<img data-img="${e(id)}" alt="">`).join('')}</span>`;
-    if(up)a+=`<span class="pbk-file"><a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>${ed?`<button aria-label="Remove file, ${e(it.n)}" onclick="GrovePB.unup(${q(it.id)},this)">✕</button>`:''}</span>`;
-    else if(it.k!=='tick'&&it.k!=='rel'&&ed)a+=`<button class="pbk-b" onclick="GrovePB.up(${q(it.id)})">Upload</button>`;
+    if(up)a+=`<span class="pbk-file">${up.link&&!up.u?`<a href="${e(up.link)}" target="_blank" rel="noopener">${e(up.n||'Kept elsewhere')}${window.GROVE_AR||''}</a>`:`<a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>`}${ed?`<button aria-label="Remove file, ${e(it.n)}" onclick="GrovePB.unup(${q(it.id)},this)">✕</button>`:''}</span>`;
+    else if(it.k!=='tick'&&it.k!=='rel'&&ed)a+=`<button class="pbk-b" onclick="GrovePB.up(${q(it.id)})">Upload</button><button class="pbk-b" onclick="GrovePB.linkUp(${q(it.id)})">Link</button>`;
     return `<div class="pbk-i${late?' late':''}${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b>${dueH(it.due,late)}${it.sub?`<span class="sub">${e(it.sub)}</span>`:''}${(c=>c&&c.st>2?`<span class="sub">${e(c.w)}</span>`:'')(cerOf(it))}</div><div>${stH(it,st,ed)}</div><div class="a">${a}</div>${it.k==='rel'?relH(it):''}</div>`}
   function grpH(it,ed){let x='';if(it.glv)x+=` <span class="ssl l${it.glv}">Level ${it.glv}</span>`;if(it.gsc&&it.gsc.length)x+=`<small>Sc ${e(it.gsc.join(', '))}</small>`;if(it.gperm)x+=`<small>${e(it.gperm)}</small>`;
     if(it.loc&&it.gperm!==PERM[3]&&it.gperm!==PERM[4])x+=`<label><input type="checkbox" ${((PB().coi||{})[it.loc]!=null?PB().coi[it.loc]:hasCert(it.loc))?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.coi(${q(it.loc)},this.checked,'l')"> COI Needed</label>`;
@@ -287,7 +287,8 @@
     const b64=u=>{const s=atob(u.split(',')[1]||'');const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};const used=new Set();
     const add=(dir,name,data)=>{let n=`${dir}/${safe(name)}`;let i=2;while(used.has(n.toLowerCase())){n=`${dir}/${safe(name).replace(/(\.[a-z0-9]+)?$/i,m=>` ${i}${m}`)}`;i++}used.add(n.toLowerCase());files.push({name:n,data})};
     for(const it of L){if(it.k==='none')continue;const dir=DIR[it.f]+(it.grp?'/'+safe(it.grp.replace(' · ','_')):'');const up=upOf(it);
-      if(up)add(dir,up.n||it.n,b64(up.u));
+      if(up&&up.u)add(dir,up.n||it.n,b64(up.u));
+      else if(up&&up.link)add(dir,safe(it.n)+' (link).txt',new TextEncoder().encode(up.link+'\n'));
       else if(it.form&&NF()&&NF().bytes){try{const o=await NF().bytes(it.form);if(o)add(dir,o.name,o.data)}catch(x){}}
       else if(it.dl){try{const o=await made(it.dl);if(o)add(dir,o.name,o.data)}catch(x){}}
       if(it.k==='rel')for(const r of it.rel){const h=H();const f=r.id&&h&&h.get('clx~'+r.id.slice(4));if(f&&f.d&&f.d.u)add(dir+'/'+safe(it.n),`${r.n||'Signed'}${/\.pdf$/i.test(f.d.n||'')||/^data:application\/pdf/.test(f.d.u)?'.pdf':'.jpg'}`,b64(f.d.u))}}
@@ -318,11 +319,13 @@
     goF(f){GroveClear.tog('pbk:'+f,true);rr();setTimeout(()=>{const el=document.querySelector(`.pbk-f[data-f="${f}"]`);if(el)el.scrollIntoView({block:'start'})},40)},
     async dl(k){try{const o=await made(k);if(!o){tst(k==='budget'?'Start the budget in Budget & Books first':k==='sched'?'Put scenes on shoot days in the Schedule first':'Add cast and crew in People first');return}save(o.data,o.name)}catch(x){console.error(x);tst('The PDF could not be made')}},
     up(id){if(!canEd())return;const it=itOf(id);if(!it)return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);
-      try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){if(f.size>GroveForms.MAXPDF){tst(GroveForms.tooBig);return}u='data:application/pdf;base64,'+GroveForms.toB64(new Uint8Array(await f.arrayBuffer()))}
+      try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){u=await GroveForms.keepPdf(f);if(!u){tst(GroveForms.tooBig);return}}
         else{const o=await GroveImg.shrink(f,'photo');if(!o){tst('This image can’t be kept here');return}u=o.u}}catch(x){tst('Save it as a PDF, JPG or PNG and try again');return}
       H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});rr()};i.click()},
+    // a paper kept elsewhere (Drive, email): a pasted link counts like an upload
+    async linkUp(id){if(!canEd())return;const it=itOf(id);if(!it)return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{link:u,n:'Kept elsewhere',at:Date.now()}});rr()},
     unup(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canEd())return;const it=itOf(id);const u=it&&upOf(it);if(u)H().remove(upKey(u.k));rr()},
-    view(id){const it=itOf(id);const u=it&&upOf(it);if(!u)return;const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m)},
+    view(id){const it=itOf(id);const u=it&&upOf(it);if(!u)return;if(!u.u){if(u.link)window.open(u.link,'_blank','noopener');return}const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m)},
     zip:zipBook};
 
   // the tab: purple, NYU tag (after every redraw of the Clearances tool)

@@ -5,7 +5,8 @@ export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,x)=>page.evaluate(f,x);const side=()=>ev(()=>document.documentElement.scrollWidth>window.innerWidth+2);
   const Q=[];const PTS={'farm':[41.26,-74.36],'hosp':[41.27,-74.33],'fire':[41.255,-74.35],'pol':[41.25,-74.37],'city':[40.7128,-74.006]};
   await page.route(/nominatim\.openstreetmap\.org\/search/,r=>{const q=decodeURIComponent(r.request().url().split('q=')[1]||'').toLowerCase();Q.push([Date.now(),q]);
-    const k=/city hall/.test(q)?'city':/hospital/.test(q)?'hosp':/fire/.test(q)?'fire':/police/.test(q)?'pol':'farm';r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{lat:String(PTS[k][0]),lon:String(PTS[k][1])}])})});
+    if(/nowhere/.test(q)){r.fulfill({status:200,contentType:'application/json',body:'[]'});return}
+    const k=/columbus circle/.test(q)?'city':/hospital/.test(q)?'hosp':/fire/.test(q)?'fire':/police/.test(q)?'pol':'farm';r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{lat:String(PTS[k][0]),lon:String(PTS[k][1])}])})});
   await ev(()=>localStorage.removeItem('g.geo'));
   if(process.env.BLANK){await ev(()=>GroveShell.newProduction());await w(1200);await ev(()=>{GroveShell.np('title','Blank Miles')});await ev(()=>GroveShell.npCreate());
     await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&GroveShell.handle().doc.title==='Blank Miles'&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await w(3000);
@@ -35,5 +36,13 @@ export default async (page,ok,shot,errs)=>{
   // an address changes: worked out again
   await ev(n=>{LOCS[n]=Object.assign({},LOCS[n],{fire:'Another Fire House · 9 Elm St'});saveSoon();GrovePeople.pickLoc(n)},n);await w(4500);
   await ok('a changed address is worked out again',Q.length>q0);
+  await ok('Miles From NYC is measured from Columbus Circle (NYU\'s 30-mile line)',Q.some(x=>/columbus circle/.test(x[1]))&&!Q.some(x=>/city hall/.test(x[1])));
+  // her answer (Dec 21, 3:50 AM): an address the lookup can't find says so
+  await ev(n=>{LOCS[n]=Object.assign({},LOCS[n],{police:'Nowhere Police · Nowhere Rd'});saveSoon();GrovePeople.pickLoc(n)},n);
+  await page.waitForFunction(()=>{const i=document.getElementById('gpl-policeMi');return i&&/Not found/.test(i.placeholder)},null,{timeout:15000}).catch(()=>{});
+  await ok('a lookup that finds nothing shows “Not found” in the box',await ev(()=>document.getElementById('gpl-policeMi').placeholder==='Not found'));
+  await shot('p41-notfound');
+  await page.locator('#gpl-policeMi').click();await page.keyboard.type('4');await page.keyboard.press('Tab');await w(900);
+  await ok('…typing a number there still wins',await ev(n=>GrovePeople.milesOf(n,'police').v==='4',n));
   await ok('no page errors, no sideways scroll',!errs.length&&!(await side()));
 };

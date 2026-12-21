@@ -74,7 +74,7 @@
   // written into the Log where the Log has nothing set (carry, once per day: dpr~D.lgc); until then they show through here.
   const todayIso=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
   const past=d=>{const i=(DAYS[d]||{}).iso;return !!i&&i<todayIso()};
-  // P17 (Dec 21): a DPR is signed off when Approved is ticked AND the Director and the Producer have signed (the 1st AD signs on paper).
+  // P17 (Dec 21): a DPR is signed off when Approved is ticked AND the Director and the Producer have signed (the 1st AD may sign on screen too; not required).
   // The rail, the stage badge and the Hub all read this one test.
   const SIGN=['Director','Producer'];const signedOff=o=>!!(o&&o.appr&&SIGN.every(r=>o.sig&&o.sig[r]&&o.sig[r].img));
   const confirmed=o=>!!o.ws||!!o.appr||Object.values(o.sc||{}).some(x=>x&&x.st)||(o.add||[]).length>0||(o.re||[]).length>0;
@@ -226,8 +226,8 @@
       // signed by hand: blank signature and date lines, never names filled in. A saved signature is placed only by a
       // "Sign" click in your own box (Producer, Director; or the Director's, held by an owner), which stamps the date.
       const SG=o.sig||{},G=GS(),me=uid(),may=ed&&canEdit();
-      S_('appr','Approval',`<div class="dqk dq-sig">${['Director','Producer','1st AD'].map(r=>{const s=SG[r]&&SG[r].img?SG[r]:null;const cn=may&&G&&r!=='1st AD'?G.open2(r,s):null;
-        return `<div class="dq-sgc"><b class="dqkl">${r} signature</b>${s?`<img class="dq-si" src="${e(s.img)}" alt="${r} signature">`:''}${cn?`<button class="dq-sn" data-k="sig:${r}" onclick="GroveDPR.sign('${r}')">Sign</button>`:''}${!s&&r==='Director'&&may&&G&&G.inPerson&&H().isOwner()?`<button class="dq-sn" data-k="sigip:${r}" onclick="GroveDPR.signIP('${r}')">Sign in person</button>`:''}${s&&may&&s.by===me?`<button class="dq-sn" data-k="unsig:${r}" onclick="GroveDPR.unsign('${r}')">Remove</button>`:''}</div><div><b class="dqkl">Date</b>${s?`<span class="dq-sd">${e(sigDate(s.at))}</span>`:''}</div>`}).join('')}</div>`+(ed?`<label class="dq-ap"><input type="checkbox" data-k="appr" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved${ad?' · '+e(ad):''}</label>`:''))}
+      S_('appr','Approval',`<div class="dqk dq-sig">${['Director','Producer','1st AD'].map(r=>{const s=SG[r]&&SG[r].img?SG[r]:null;const cn=may&&G?G.open2(r,s):null;
+        return `<div class="dq-sgc"><b class="dqkl">${r} signature</b>${s?`<img class="dq-si" src="${e(s.img)}" alt="${r} signature">`:''}${cn?`<button class="dq-sn" data-k="sig:${r}" onclick="GroveDPR.sign('${r}')">Sign</button>`:''}${!s&&r!=='Producer'&&may&&G&&G.inPerson&&H().isOwner()?`<button class="dq-sn" data-k="sigip:${r}" onclick="GroveDPR.signIP('${r}')">Sign in person</button>`:''}${s&&may&&s.by===me?`<button class="dq-sn" data-k="unsig:${r}" onclick="GroveDPR.unsign('${r}')">Remove</button>`:''}</div><div><b class="dqkl">Date</b>${s?`<span class="dq-sd">${e(sigDate(s.at))}</span>`:''}</div>`}).join('')}</div>`+(ed?`<label class="dq-ap"><input type="checkbox" data-k="appr" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved${ad?' · '+e(ad):''}</label>`:''))}
     return out}
   function rowsHTML(sd,Y,ed){const c=cfg();const secs=sections(sd,Y,ed);const by={};secs.forEach(s=>by[s.k]=s);const rz=ed&&canEdit();
     return pack(secs.map(s=>s.k),c).map(r=>`<div class="dq-row${r.length>1?' sqkeep':''}">${r.map(k=>{const s=by[k];const w=Wd(c,k),q=Hq(c,k);
@@ -467,7 +467,7 @@
     printRev(n){api.print(+n)},
     // a saved signature, placed by its owner's click (never by itself); the date is the day of the click
     sign(r){const G=GS();if(!G)return;const cur=(rec(day).sig||{})[r]||null;const c=G.open2(r,cur&&cur.img?cur:null);if(!c)return;mut(day,o=>{o.sig=Object.assign({},o.sig||{});o.sig[r]=G.mark(c)})},
-    signIP(r){const G=GS();if(!G||!G.inPerson)return;const d=day;const nm=G.dirName(H());G.inPerson(r,nm,img=>{mut(d,o=>{o.sig=Object.assign({},o.sig||{});if(o.sig[r])return false;o.sig[r]={img,at:Date.now(),by:uid(),for:nm||r,ip:true}})})},
+    signIP(r){const G=GS();if(!G||!G.inPerson)return;const d=day;const nm=G.roleName?G.roleName(r):G.dirName(H());G.inPerson(r,nm,img=>{mut(d,o=>{o.sig=Object.assign({},o.sig||{});if(o.sig[r])return false;o.sig[r]={img,at:Date.now(),by:uid(),for:nm||r,ip:true}})})},
     unsign(r){const me=uid();mut(day,o=>{if(!o.sig||!o.sig[r]||o.sig[r].by!==me)return false;o.sig=Object.assign({},o.sig);delete o.sig[r];if(!Object.keys(o.sig).length)delete o.sig})},
     t(k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{if(t==null)delete o.t[k];else o.t[k]=t})},
     // what was shot

@@ -207,7 +207,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const el=document.createElement('div');el.id='gShell';el.hidden=true;document.body.appendChild(el);
     const j=document.createElement('div');j.id='gJump';j.hidden=true;document.body.appendChild(j);
     document.addEventListener('keydown',ev=>{
-      if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'&&H){ev.preventDefault();jump();return}
+      // 2.4 (K1, C1): ⌘K works on the Productions page too (open a production, an account page, + New production, the sample)
+      if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'){const home=window.GroveHome&&GroveHome.shown&&GroveHome.shown();if(home||H){ev.preventDefault();if(home)jumpHome();else jump();return}}
       if(!$('gJump').hidden)jumpKey(ev)});
     document.addEventListener('click',ev=>{document.querySelectorAll('.gtop .menu').forEach(m=>{if(!m.hidden&&!ev.target.closest('.menu,.av'))m.hidden=true})})}
 
@@ -513,11 +514,30 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   async function home(){at(null);prev=null;if(window.GroveGo)GroveGo.clear();pin=null;await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
 
   // ---------- Jump to (⌘K)
-  function jump(){if(!H)return;const j=$('gJump');j.hidden=false;
+  function jump(){if(!H)return;jHome=false;const j=$('gJump');j.hidden=false;
     j.innerHTML=`<div class="bx" role="dialog" aria-label="Jump to"><label><span>Jump To</span><input id="gJq" autocomplete="off" aria-label="Jump to" oninput="GroveShell.jumpQ(this.value)"></label><div class="res" id="gJr"></div>
      <div class="ft"><span><b>↑ ↓</b> move</span><span><b>return</b> open</span><span><b>esc</b> close</span></div></div>`;
     j.onclick=ev=>{if(ev.target===j)j.hidden=true};jumpQ('');setTimeout(()=>$('gJq').focus(),10)}
-  function jumpQ(q){q=q.trim().toLowerCase();const m=s=>!q||String(s).toLowerCase().includes(q);const G=[];
+  let jHome=false;
+  function jumpHome(){ensure();jHome=true;const j=$('gJump');j.hidden=false;
+    j.innerHTML=`<div class="bx" role="dialog" aria-label="Jump to"><label><span>Jump To</span><input id="gJq" autocomplete="off" aria-label="Jump to" oninput="GroveShell.jumpQ(this.value)"></label><div class="res" id="gJr"></div>
+     <div class="ft"><span><b>↑ ↓</b> move</span><span><b>return</b> open</span><span><b>esc</b> close</span></div></div>`;
+    j.onclick=ev=>{if(ev.target===j)j.hidden=true};jumpQ('');setTimeout(()=>$('gJq').focus(),10);
+    if(window.GroveHome&&GroveHome.rows&&!GroveHome.rows().length&&GroveHome.fetch)GroveHome.fetch().then(()=>{if(!$('gJump').hidden&&jHome)jumpQ(($('gJq')||{}).value||'')})}
+  // the account's productions and pages, for Jump To on the Productions page (and inside a production, other productions by name)
+  function homeGroups(q,m,js){const G=[];const R=(window.GroveHome&&GroveHome.rows&&GroveHome.rows())||[];const cur=H&&H.id;
+    const P=R.filter(r=>r.id!==cur&&m((r.title||'Untitled production')+' '+((r.settings||{}).school==='NYU'?'nyu':'')));
+    if(jHome||q)G.push(['Productions',P.slice(0,jHome?40:6).map(r=>({l:r.title||'Untitled production',w:(r.settings||{}).school==='NYU'?'NYU · Production':'Production',go:jHome?`GroveHome.open(${js(r.id)})`:`GroveShell.home().then(()=>GroveHome.open(${js(r.id)}))`}))]);
+    const PG=[['prod','Productions'],['slate','Production Slate'],['pv','People & Vendors'],['rates','Rate Library'],['rules','Rules & Requirements'],['pace','Pace Record']];
+    if(jHome)G.push(['Pages',PG.filter(([k,n])=>m(n)).map(([k,n])=>({l:n,w:'Account',n:1,go:`GroveHome.tab('${k}')`}))]);
+    else if(q)G.push(['Account',PG.filter(([k,n])=>m(n)).map(([k,n])=>({l:n,w:'Account',n:1,go:`GroveShell.home().then(()=>GroveHome.tab('${k}'))`}))]);
+    if(jHome)G.push(['Do',[['+ New Production','GroveHome.newProd()'],['Open the Sample','GroveHome.sample()']].filter(([n])=>m(n)).map(([l,go])=>({l,w:'',n:1,go}))]);
+    return G}
+  function jumpQ(q){q=q.trim().toLowerCase();if(jHome&&!(window.GroveHome&&GroveHome.shown&&GroveHome.shown()))jHome=false;
+    if(jHome){const m=s=>!q||String(s).toLowerCase().includes(q);const js=v=>JSON.stringify(String(v)).replace(/"/g,'&quot;');const G=homeGroups(q,m,js);
+      jumpItems=[];const html=G.filter(g=>g[1].length).map(([g,L])=>`<div class="g">${g}</div>`+L.map(x=>{const i=jumpItems.length;jumpItems.push(x);
+        return `<button class="it ${i===0?'on':''}" data-i="${i}" onclick="GroveShell.jumpGo(${i})"><b>${e(x.l)}</b><span class="w ${x.n?'n':''}">${e(x.w)}</span></button>`}).join('')).join('');
+      jumpSel=jumpItems.length?0:-1;$('gJr').innerHTML=html||'<div class="none">Nothing matches</div>';mark();return}const m=s=>!q||String(s).toLowerCase().includes(q);const G=[];
     const js=v=>JSON.stringify(String(v)).replace(/"/g,'&quot;');
     if(!q&&prev&&D().tool(prev.tool)&&!(view==='tool'&&GroveBoard.tool()===prev.tool))G.push(['Back To',[{l:D().tool(prev.tool).name+(prev.page&&prev.page!==D().tool(prev.tool).name?' · '+prev.page:''),w:'Where you just were',n:1,go:'GroveShell.back()'}]]);
     // tools under the stages their menus use (rec 1): the stage name shown is the one the tool is in now
@@ -539,7 +559,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       if(H.canSee('loc'))G.push(['Locations',recs('loc').filter(d=>m((d.k||'')+' '+((d.s||{}).address||''))).slice(0,6).map(d=>({l:d.k,w:'Locations',go:`GroveShell.tool('loc','Shooting Locations')`}))
         .concat(H.all('op').filter(r=>r.d&&m((r.d.name||'')+' '+(r.d.type||''))).slice(0,4).map(r=>({l:r.d.name+(r.d.type?' · '+r.d.type:''),w:'Set Operations',go:`GroveShell.tool('loc','Set Operations')`})))]);
       try{const b=H.sens&&H.sens('bb');const V=Object.keys((b&&b.vend)||{}).filter(m).slice(0,6);if(V.length&&H.canSee('budget'))G.push(['Vendors',V.map(v=>({l:v,w:'Budget & Books',go:`GroveShell.tool('budget')`}))])}catch(x){}
-      if(H.canSee('call')&&m('travel distant location map movement'))G.push(['Travel',[{l:'Travel',w:'Call Sheets',go:`GroveShell.tool('call','Travel')`}]])}
+      if(H.canSee('call')&&m('travel distant location map movement'))G.push(['Travel',[{l:'Travel',w:'Call Sheets',go:`GroveShell.tool('call','Travel')`}]])
+      homeGroups(q,m,js).forEach(g=>G.push(g))}
     jumpItems=[];const html=G.filter(g=>g[1].length).map(([g,L])=>`<div class="g">${g}</div>`+L.map(x=>{const i=jumpItems.length;jumpItems.push(x);
       return `<button class="it ${i===0?'on':''}" data-i="${i}" ${x.soon?'disabled':`onclick="GroveShell.jumpGo(${i})"`}>${x.soon?e(x.l):`<b>${e(x.l)}</b>`}<span class="w ${x.n||x.soon?'n':''}">${e(x.w)}</span></button>`}).join('')).join('');
     jumpSel=jumpItems.findIndex(x=>!x.soon);$('gJr').innerHTML=html||'<div class="none">Nothing matches</div>';mark()}
@@ -548,7 +569,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const nx=d=>{let i=jumpSel;for(let k=0;k<jumpItems.length;k++){i=(i+d+jumpItems.length)%jumpItems.length;if(!jumpItems[i].soon)return i}return jumpSel};
     if(ev.key==='ArrowDown'){ev.preventDefault();jumpSel=nx(1);mark()}else if(ev.key==='ArrowUp'){ev.preventDefault();jumpSel=nx(-1);mark()}
     else if(ev.key==='Enter'){ev.preventDefault();jumpGo(jumpSel)}}
-  function jumpGo(i){const x=jumpItems[i];if(!x||x.soon)return;$('gJump').hidden=true;new Function(x.go)()}
+  function jumpGo(i){const x=jumpItems[i];if(!x||x.soon)return;$('gJump').hidden=true;new Function(String(x.go).replace(/&quot;/g,'"'))()}
 
   // ---------- New production
   let np=null;
@@ -601,7 +622,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 
   window.GroveShell={isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
     back,restore,busy:()=>!!H||restoring,subToggle,hover,pin(k){pin=k},
-    tool,home,jump,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,
+    tool,home,jump,jumpHome,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,
     async npFd(){const r=await GroveScript.pick(null);if(r&&np){np.fd=r;np.sd='';drawNP()}},
     npAdd(){np.places.push({country:'United States',state:'',city:''});drawNP()},npDel(i){np.places.splice(i,1);drawNP()},
     async setStage(k,v){if(!H||!H.isOwner())return;await H.setStage(k,v);if(view==='hub')hub();else stagePage(stage)},
@@ -615,4 +636,5 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     async sample(){const S=window.GroveSample;const pid=await D().create({title:S?S.title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
       if(S){await S.make(h)}else{const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});if(window.GroveTravel)GroveTravel.sample(h)}
       await h.flush();hub()}};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
 })();

@@ -357,13 +357,14 @@
       GC[t]=v;try{localStorage.setItem('g.geo',JSON.stringify(GC))}catch(x){}return v});gq=p.catch(()=>null);return p};
   const hav=(a,b)=>{const R=3958.8,r=x=>x*Math.PI/180;const dLa=r(b.la-a.la),dLo=r(b.lo-a.lo);const h=Math.sin(dLa/2)**2+Math.cos(r(a.la))*Math.cos(r(b.la))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
   const miFmt=m=>m<10?m.toFixed(1):String(Math.round(m));
-  function milesOf(n,k){const o=LOCS[n]||{};const [tk,fk]=MIK[k]||[];const typed=String(o[fk]||'').trim();if(typed)return {v:typed,typed:1};const to=k==='nyc'?'New York City Hall, New York, NY':o[tk];if(!o.address||!to)return {v:''};
-    const key=geoKey(o.address)+'→'+geoKey(to);const a=(o.miA||{})[k];if(a&&a.k===key)return {v:a.v,about:1};milesAuto(n,k,key,to);return {v:'',busy:1}}
+  function milesOf(n,k){const o=LOCS[n]||{};const [tk,fk]=MIK[k]||[];const typed=String(o[fk]||'').trim();if(typed)return {v:typed,typed:1};const to=k==='nyc'?'Columbus Circle, New York, NY':o[tk];if(!o.address||!to)return {v:''};
+    const key=geoKey(o.address)+'→'+geoKey(to);const a=(o.miA||{})[k];if(a&&a.k===key)return {v:a.v,about:1};if(MIF[n+'|'+k+'|'+key])return {v:'',nf:1};milesAuto(n,k,key,to);return {v:'',busy:1}}
   const miBusy={};function milesAuto(n,k,key,to){const id=n+'|'+k+'|'+key;if(miBusy[id])return;miBusy[id]=1;
-    Promise.all([geoOne((LOCS[n]||{}).address),geoOne(to)]).then(([A,B])=>{if(!A||!B||!LOCS[n])return;const v=miFmt(hav(A,B)*1.25);const cur=(LOCS[n].miA||{})[k];if(cur&&cur.k===key&&cur.v===v)return;
-      if(canLoc()){LOCS[n]=Object.assign({},LOCS[n],{miA:Object.assign({},LOCS[n].miA||{},{[k]:{v,k:key}})});saveSoon()}else MIC[id]=v;render()}).finally(()=>{setTimeout(()=>delete miBusy[id],60000)})}
-  const MIC={};
-  const miBox=(N,n,k,lab)=>{const o=LOCS[n]||{};const fk=MIK[k][1];const m=milesOf(n,k);return `<div class="gp-f"><label>${lab}</label>`+(`<input id="gpl-${fk}" ${canLoc()?'':'disabled'} inputmode="decimal" value="${esc(o[fk]||'')}" placeholder="${m.about?'About '+esc(m.v):''}" oninput="GrovePeople.locSet(${N},'${fk}',this.value)" onchange="GrovePeople.locSet(${N},'${fk}',this.value,1)">`)+'</div>'};
+    Promise.all([geoOne((LOCS[n]||{}).address),geoOne(to)]).then(([A,B])=>{if(!LOCS[n])return;const here=()=>{try{return GroveBoard.tool()==='loc'}catch(x){return false}};if(!A||!B){MIF[id]=1;if(here())render();return}const v=miFmt(hav(A,B)*1.25);const cur=(LOCS[n].miA||{})[k];if(cur&&cur.k===key&&cur.v===v)return;
+      if(canLoc()){LOCS[n]=Object.assign({},LOCS[n],{miA:Object.assign({},LOCS[n].miA||{},{[k]:{v,k:key}})});saveSoon()}else MIC[id]=v;if(here())render()}).finally(()=>{setTimeout(()=>delete miBusy[id],60000)})}
+  // her answer (Dec 21, 3:50 AM): a lookup that finds no place says so in the box (Not found), so she knows to type it
+  const MIC={},MIF={};
+  const miBox=(N,n,k,lab)=>{const o=LOCS[n]||{};const fk=MIK[k][1];const m=milesOf(n,k);return `<div class="gp-f"><label>${lab}</label>`+(`<input id="gpl-${fk}" ${canLoc()?'':'disabled'} inputmode="decimal" value="${esc(o[fk]||'')}" placeholder="${m.about?'About '+esc(m.v):m.nf?'Not found':''}" oninput="GrovePeople.locSet(${N},'${fk}',this.value)" onchange="GrovePeople.locSet(${N},'${fk}',this.value,1)">`)+'</div>'};
   // the redraw waits for Tab to land on the next box first, so the cursor is kept there (not lost to the page)
   function locSet(n,k,v,rr){if(!canLoc())return;LOCS[n]=Object.assign({},LOCS[n]||{},{[k]:v});saveSoon();if(rr)setTimeout(render,0)}
   function locRename(a,b){b=String(b||'').trim();if(!b||a===b||!canLoc())return;if(LOCS[b]){toast('There’s already a location with that name');render();return}renameLoc(a,b);locSel2=b;saveSoon();render()}

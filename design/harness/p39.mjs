@@ -46,7 +46,12 @@ export default async (page,ok,shot,errs)=>{
   // Travel: the adult takes a seat
   if(d){await ev(id=>GrovePeople.set(id,'onset','Carla, guardian'),pid);await w(800);
     const T=await ev(([d,id])=>{const F=GroveTravel._facts?GroveTravel._facts(+d):null;return F?(F.people.find(o=>o.id===id)||{}):null},[d,pid]);
-    await ok('Travel: the minor travels with their adult, two seats',!T||T.seat===2&&T.gd==='Carla, guardian')}
+    await ok('Travel: the minor travels with their adult, two seats',!T||T.seat===2&&T.gd==='Carla, guardian')
+    await ev(d=>{GroveShell.tool('call','Travel');GroveTravel.setDay(+d)},d);await w(2500);
+    await ev(id=>{GroveTravel.addV();const p=GroveTravel._facts(GroveTravel.getDay?GroveTravel.getDay():0);},pid);await w(1200);
+    await ev(([id,d0])=>{const h=GroveShell.handle();const vs=[h.get('trv~'+d0)].filter(Boolean);let vid=null;for(const r of vs){const V=((r.d||{}).veh)||[];if(V.length)vid=V[V.length-1].id}if(vid)GroveTravel.dropOn([id],'veh:'+vid)},[pid,d]);await w(1500);
+    const G=await ev(id=>{const p=[...document.querySelectorAll(`.jb-pp[data-pid="${id}"]`)];return {n:p.length,g:p.filter(x=>x.nextElementSibling&&x.nextElementSibling.classList.contains('jb-gd')&&/Carla, guardian/.test(x.nextElementSibling.textContent)).length,inl:p.filter(x=>/\+/.test(x.textContent)).length}},pid);
+    await ok('Travel: the guardian shows on its own line under the minor, not after the name '+JSON.stringify(G),G.n===0||(G.g===G.n&&G.inl===0));await shot('p39-travel')}
   // the info form
   await ev(()=>GroveShell.tool('people','Info Forms'));await w(2000);await shot('p39-infoform');
   await page.locator('summary:has-text("Minors")').first().click();await w(700);await shot('p39-infoform');
