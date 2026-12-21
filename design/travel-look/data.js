@@ -30,7 +30,7 @@ const PLAN1={meet:{name:'Nostrand Av',addr:'Nostrand Av & Fulton St',near:'Bed-S
  veh:[
   {id:'v1',name:'Rideshare',kind:'Rideshare',seats:1,color:'#2f5d8a',reimb:true,driver:null,skip:true,
    in:[{k:'start',p:'Bea’s home',near:'Bed-Stuy, BK',who:['bea'],tags:['Hair & Makeup']},{k:'set',set:1,leg:[35,'Drive'],tags:['Hair & Makeup']}]},
-  {id:'v2',name:'Cargo Van',kind:'Rental',seats:2,color:'#bd5103',driver:'sal',rent:{house:'Atlantic Van Rentals',addr:'640 Atlantic Ave, Brooklyn',open:420,close:1080,pick:'before',ret:'after'},
+  {id:'v2',name:'Cargo Van',kind:'Rental',seats:2,color:'#bd5103',driver:'sal',rent:{house:'Atlantic Van Rentals',addr:'640 Atlantic Ave, Brooklyn',open:420,close:1080,first:1,last:5,pick:'before',ret:'after'},
    in:[{k:'start',p:'Sal’s home',near:'Bushwick, BK',who:['sal'],tags:['Grip']},{k:'pick',p:'Nostrand Av & Fulton St',who:['jo'],tags:['Electric'],leg:[12,'Drive']},{k:'meet',leg:[8,'Drive']},{k:'set',set:1,leg:[10,'Drive'],tags:['Electric','Grip']}],
    mv:[{k:'start',set:1,who:['jo','sal'],tags:['Electric','Grip']},{k:'set',set:2,leg:[25,'Drive'],tags:['Electric','Grip']}],
    home:[{k:'start',set:2,who:['jo','sal'],tags:['Electric','Grip']},{k:'drop',p:'Nostrand Av & Fulton St',who:['jo'],tags:['Electric'],leg:[15,'Drive']},{k:'home',p:'Sal’s home',near:'Bushwick, BK',tags:['Grip'],leg:[12,'Drive']}]},

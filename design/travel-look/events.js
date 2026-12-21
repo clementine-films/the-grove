@@ -43,6 +43,11 @@ const A={page:v=>{S.page=v;S.mpop=null;S.pm=false;S.tool=null;draw()},
  ckopen:()=>{S.ckOpen=!S.ckOpen;draw()},
  chkeep:()=>ed('Kept',()=>{delete P_().change}),chfix:()=>ed('Departure Changed',()=>{const c=P_().change;P_().veh.find(x=>x.id===c.veh).leave=c.fix;delete P_().change}),
  vset:v=>{const [id,f,k]=v.split(':');ed('Changed',()=>vSet(id,f,k))},
+ rph:v=>{S.rph=v;draw()},
+ rmv:v=>{const [id,ph,i,d]=v.split(':');ed('Stop Moved',()=>{const x=P_().veh.find(y=>y.id===id),st=x[ph],a=+i,b=a+(+d);if(b<1||b>st.length-2)return false;[st[a],st[b]]=[st[b],st[a]];relegs(st,ph)})},
+ rdel2:v=>{const [id,ph,i]=v.split(':');ed('Stop Taken Off',()=>{const x=P_().veh.find(y=>y.id===id),st=x[ph];st.splice(+i,1);relegs(st,ph)})},
+ radd2:v=>{const [id,ph]=v.split(':');const k=$('rsKind').value,pl=$('rsPlace').value.trim();if(k==='place'&&!pl){toast('Type Where');$('rsPlace').focus();return}ed('Stop Added',()=>{const x=P_().veh.find(y=>y.id===id),st=x[ph];let s;
+  if(k==='meet')s={k:'meet'};else if(k.startsWith('set:'))s={k:'stop',set:+k.slice(4)};else if(k.startsWith('pick:')||k.startsWith('drop:')){const p=k.slice(5);s={k:k.slice(0,4),p:PP[p].home,who:[p]};if(k.startsWith('pick:'))pullPerson(P_(),p)}else s={k:'stop',p:pl};st.splice(st.length-1,0,s);relegs(st,ph)})},
  vout:v=>{const [id,t]=v.split(':');ed('Leaves The Crew Meet Changed',()=>{P_().veh.find(x=>x.id===id).out=+t})},
  eleave:v=>{const [id,t]=v.split(':');ed('Errand Changed',()=>{P_().err.find(x=>x.id===id).t=+t})},
  ridedel:v=>{const [id,p]=v.split(':');ed(`${fn(p)} Taken Off`,()=>{const P=P_(),x=P.veh.find(y=>y.id===id);x.in=x.in.filter(s=>!(s.k==='pick'&&(s.who||[]).includes(p)));x.in.forEach(s=>{if(s.who)s.who=s.who.filter(w=>w!==p)});toOwn(P,[p])})},
@@ -67,14 +72,17 @@ function vSet(id,f,k){const P=P_(),x=P.veh.find(y=>y.id===id);const home0=()=>({
  if(f==='reimb'){x.reimb=k==='1';return}if(f==='xl'){x.xl=k==='1';return}
  if(f==='skip'){const mi=x.in.findIndex(s=>s.k==='meet');if(k==='1'){if(mi<0)return false;const m=x.in.splice(mi,1)[0];if(m.who&&m.who.length)x.in.splice(mi,0,{k:'pick',p:P.meet.addr,who:m.who,leg:m.leg});x.skip=true;x.out=null}else{if(mi>=0)return false;x.in.splice(x.in.length-1,0,{k:'meet',leg:[null,'Drive']});x.skip=false}return}
  if(f==='start'){if((x.start||'home')===k)return false;x.start=k;const mi=x.in.findIndex(s=>s.k==='meet');
-  if(k==='meet'){if(mi>0)x.in.splice(mi,1);x.in[0]={k:'meet',who:x.in[0].who,tags:x.in[0].tags};x.skip=false}else if(k==='place'){if(x.in[0].k==='meet')x.in[0]=home0();x.in[0].p=x.startP||x.sec||'Pacific St Lot';x.in[0].near=''}else{x.in[0]=Object.assign(home0(),{who:x.in[0].who,tags:x.in[0].tags})}return}
- if(f==='pick'){x.rent.pick=k;x.in=x.in.filter(s=>s.k!=='rent');if(k==='morning')x.in.splice(1,0,{k:'rent',p:x.rent.house||'Rental House',leg:[null,'Drive']});return}
- if(f==='ret'){x.rent.ret=k;if(!x.home)return;x.home=x.home.filter(s=>s.k!=='rent');if(k==='wrap')x.home.splice(x.home.length-1,0,{k:'rent',p:x.rent.house||'Rental House',leg:[null,'Drive']});return}
+  if(k==='meet'){if(mi>0)x.in.splice(mi,1);x.in[0]={k:'meet',who:x.in[0].who,tags:x.in[0].tags};x.skip=false}else if(k==='last'){if(x.in[0].k==='meet')x.in[0]=home0();const ln=lastNight(x);x.in[0].p=ln.split(' · ')[0].replace(/^At /,'');x.in[0].near=''}else{x.in[0]=Object.assign(home0(),{who:x.in[0].who,tags:x.in[0].tags})}return}
+ if(f==='first'||f==='last'){x.rent[f]=+k;if(x.rent.first>x.rent.last){if(f==='first')x.rent.last=+k;else x.rent.first=+k}vSet(id,'pick',x.rent.pick);vSet(id,'ret',x.rent.ret);return}
+ if(f==='pick'){x.rent.pick=k;x.in=x.in.filter(s=>s.k!=='rent');if(k==='morning'&&S.d===x.rent.first)x.in.splice(1,0,{k:'rent',p:x.rent.house||'Rental House',leg:[null,'Drive']});return}
+ if(f==='ret'){x.rent.ret=k;if(k!=='wrap'&&x.tonight==='rent')x.tonight='home';if(!x.home)return;x.home=x.home.filter(s=>s.k!=='rent');if(k==='wrap'&&S.d===x.rent.last)x.home.splice(x.home.length-1,0,{k:'rent',p:x.rent.house||'Rental House',leg:[null,'Drive']});return}
  if(f==='hret'){if((x.hret||'straight')===k)return false;x.hret=k;if(!x.home)return;x.home=x.home.filter(s=>s.k!=='meet');if(k==='meetfirst')x.home.splice(1,0,{k:'meet',leg:[null,'Drive']});if(k==='dropfirst')x.home.splice(x.home.length-1,0,{k:'meet',leg:[null,'Drive']});return}
- if(f==='end'){if((x.end||'home')===k)return false;x.end=k;if(!x.home)return;const L=x.home[x.home.length-1];if(k==='sec'){L.p=x.sec||'Where It’s Secured';L.near=''}else{L.p=x.driver?fn(x.driver)+'’s home':'Driver’s home';L.near=x.driver?PP[x.driver].home:''}return}
+ if(f==='tonight'){if((x.tonight||'home')===k)return false;x.tonight=k;if(!x.home)return;const L=x.home[x.home.length-1];if(k==='home'){L.p=x.driver?fn(x.driver)+'’s home':'Driver’s home';L.near=x.driver?PP[x.driver].home:''}else{L.p=tonightOf(x);L.near=''}return}
  x[f]=k}
 function regroup(P,id,mode){const all=Object.values(P.own).flat();const g=(P.own.in||[]).find(x=>x.ppl.some(p=>p[0]===id));if(!g){toOwn(P,[id]);return regroup(P,id,mode)}if(g.mode===mode)return false;const pp=g.ppl.find(p=>p[0]===id);g.ppl=g.ppl.filter(p=>p[0]!==id);
  let t=P.own.in.find(x=>x.mode===mode&&x.to===g.to);if(!t){t={id:'o'+Date.now().toString(36),mode,to:g.to,ppl:[],after:g.after};P.own.in.push(t)}t.ppl.push([id,null]);P.own.in=P.own.in.filter(x=>x.ppl.length)}
+function legMem(){const m={};const P=P_();const nm2=(s,ph)=>s.set?'set'+s.set:s.k==='meet'?'meet':s.p;for(const v of P.veh)for(const ph of ['in','mv','home'])(v[ph]||[]).forEach((s,i)=>{if(i&&s.leg&&s.leg[0]!=null)m[nm2(v[ph][i-1])+'→'+nm2(s)]=s.leg});return [m,nm2]}
+function relegs(st,ph){const [m,nm2]=legMem();st.forEach((s,i)=>{if(!i){delete s.leg;return}const k=nm2(st[i-1])+'→'+nm2(s);s.leg=m[k]?[...m[k]]:[null,'Drive']})}
 function A_fixown(P,id){for(const v of P.veh)['in','mv','home'].forEach(ph=>(v[ph]||[]).forEach(s=>{if(s.who&&v.driver!==id)s.who=s.who.filter(w=>w!==id)}));toOwn(P,[id])}
 const curLeg=k=>{const b={'meet>s1':[10,'Drive'],'s1>s2':[25,'Drive'],'mvmeet>s2':[15,'Walk']}[k];if(b)return {m:b[0],mode:b[1]};const l=mapM().lines.find(x=>x.k===k);return {m:l?l.m:null,mode:l?l.mode:'Walk'}};
 document.addEventListener('click',e=>{if(e.target.matches('input,select,textarea,option,label'))return;const a=e.target.closest('[data-a]');
@@ -98,6 +106,8 @@ document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c||c==='fi
  if(c==='vleave')return E('Departure Changed',()=>{const r=T(v,360);if(r===false)return false;veh().leave=r});
  const pp=()=>{P.ppl=P.ppl||{};return P.ppl[k]=P.ppl[k]||{}};
  if(c==='vxl')return E('',()=>{veh().xl=t.checked});
+ if(c==='rfirst'||c==='rlast')return E('Rental Days Changed',()=>vSet(k,c.slice(1),v));
+ if(c==='vtonp')return E('',()=>{const x=veh();x.tonightP=v.trim();if(x.home&&x.tonight==='place')x.home[x.home.length-1].p=tonightOf(x)});
  if(c==='vstartp')return E('',()=>{const x=veh();x.startP=v.trim();if(x.start==='place')x.in[0].p=x.startP||x.sec||'Pacific St Lot'});
  if(c==='rhouse'||c==='raddr')return E('',()=>{const x=veh();x.rent[c==='rhouse'?'house':'addr']=v.trim();['in','home'].forEach(ph=>(x[ph]||[]).forEach(s=>{if(s.k==='rent')s.p=x.rent.house}))});
  if(c==='ropen'||c==='rclose')return E('Hours Changed',()=>{const r=T(v,600);if(r===false||r==null)return false;veh().rent[c==='ropen'?'open':'close']=r});
