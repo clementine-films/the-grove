@@ -297,6 +297,7 @@ const PAPF={'paper|Owner signs':'rel','paper|Agreement':'rel','paper|Permit':'pe
 const OPT=['Crew Meet','Basecamp','Staging','Catering'];
 const AVK=[['out','Unavailable All Day'],['after','Unavailable After'],['before','Unavailable Before'],['only','Only Available These Dates']];
 const PERMT=['Private · NYU Location Agreement','Private · Third-Party Agreement','Public','NYU-Owned','Director’s Own Home'];
+const lof=s=>(S.lof&&S.lof[s])||LOCOF0[s];
 const place=set=>tc(String(set).split(/\s+[–-]\s+/)[0]);
 const setShort=set=>{const p=String(set).split(/\s+[–-]\s+/);return p.length>1?tc(p.slice(1).join(' – ')):tc(p[0])};
 
@@ -320,11 +321,11 @@ const toast=t=>{$('un').firstElementChild.textContent=t;$('un').lastElementChild
 const cand=id=>S.C.find(c=>c.id===id);
 const crewN=id=>{const c=CREW0.find(x=>x[0]===id);return c?c[1]:''},crewL=id=>{const c=CREW0.find(x=>x[0]===id);return c?c[1]+' · '+c[2]:''};
 const locked=()=>Object.keys(S.L).filter(n=>S.L[n].stage==='Locked');
-const setsOf=n=>SETS0.filter(s=>LOCOF0[s[0]]===n&&S.L[n]&&S.L[n].stage==='Locked').concat(SETS0.filter(s=>!LOCOF0[s[0]]&&S.C.some(c=>c.loc===n&&(c.sets||[]).includes(s[0]))));
+const setsOf=n=>SETS0.filter(s=>lof(s[0])===n&&S.L[n]&&S.L[n].stage==='Locked').concat(SETS0.filter(s=>!lof(s[0])&&S.C.some(c=>c.loc===n&&(c.sets||[]).includes(s[0]))));
 const daysOf=n=>[...new Set(setsOf(n).flatMap(s=>s[5]))].sort();
 const candOfLoc=n=>S.C.find(c=>c.loc===n&&c.stage==='Locked');
-const setStage=set=>{const cs=S.C.filter(c=>(c.sets||[]).includes(set)&&c.stage!=='Dropped');if(cs.some(c=>c.stage==='Locked'))return 'Locked';if(!cs.length&&LOCOF0[set]&&S.L[LOCOF0[set]]&&S.L[LOCOF0[set]].stage==='Locked')return 'Locked';if(cs.some(c=>c.stage==='On Hold'))return 'On Hold';if(cs.length)return 'Scouting';return 'To Find'};
-const setLoc=set=>{const c=S.C.find(c=>(c.sets||[]).includes(set)&&c.stage==='Locked');return c?{c,n:c.loc||LOCOF0[set]}:LOCOF0[set]&&S.L[LOCOF0[set]]&&S.L[LOCOF0[set]].stage==='Locked'?{n:LOCOF0[set]}:null};
+const setStage=set=>{const cs=S.C.filter(c=>(c.sets||[]).includes(set)&&c.stage!=='Dropped');if(cs.some(c=>c.stage==='Locked'))return 'Locked';if(!cs.length&&lof(set)&&S.L[lof(set)]&&S.L[lof(set)].stage==='Locked')return 'Locked';if(cs.some(c=>c.stage==='On Hold'))return 'On Hold';if(cs.length)return 'Scouting';return 'To Find'};
+const setLoc=set=>{const c=S.C.find(c=>(c.sets||[]).includes(set)&&c.stage==='Locked');return c?{c,n:c.loc||lof(set)}:lof(set)&&S.L[lof(set)]&&S.L[lof(set)].stage==='Locked'?{n:lof(set)}:null};
 const lines=(c,k)=>(c.rep&&c.rep[k])||[];
 const tally=(c,k)=>{const L=k?lines(c,k):GROUPS.flatMap(g=>lines(c,g[0]));return {n:L.length,p:L.filter(l=>l.s==='p').length,nc:L.filter(l=>!l.s).length}};
 const recV=(c,f)=>{const n=c.loc;return n&&S.L[n]?S.L[n][f]||'':''};
@@ -455,7 +456,7 @@ const papV=(c,f)=>{const cr=CLR0[c.loc]||{rel:'Not Sent',perm:[]};const v=f==='r
 function techPage(){if(!S.T.length)return `<div class="empty"><p class="g">No Tech Scouts Yet</p><div>${ed()?'<button class="btn" data-a="newtech" id="em-tech">+ Tech Scout</button>':''}</div></div>`;
  const t=S.T.find(x=>x.id===S.selT)||S.T[0];S.selT=t.id;
  let h=`<div class="tsw"><div class="tsl">${S.T.map(x=>{const f=(x.notes||[]).filter(n=>n.fix).length;return `<button class="tsc ${x.id===t.id?'on':''}" data-a="tsel" data-id="${x.id}" id="ts-${x.id.replace(/\W/g,'')}"><b class="g">${esc(x.loc||'No Location')}</b><span>${wd(x.date)}${x.start?' · '+esc(x.start):''}</span><span>${(x.notes||[]).length} Notes · ${f} Fix${f===1?'':'es'}</span></button>`}).join('')}${ed()?'<button class="btn" data-a="newtech" id="newTech">+ Tech Scout</button>':''}</div><div class="tsb">`;
- const sets=SETS0.filter(s=>LOCOF0[s[0]]===t.loc);
+ const sets=SETS0.filter(s=>lof(s[0])===t.loc);
  h+=`<div class="meta paper"><label class="f" style="width:190px">Location${ed()?`<select class="in" data-c="tset" data-k="loc" id="tLoc">${['',...locked()].map(n=>`<option value="${esc(n)}" ${t.loc===n?'selected':''}>${n||'Choose'}</option>`).join('')}</select>`:`<div class="ro">${esc(t.loc)}</div>`}</label><label class="f" style="width:160px">Date${ed()?`<input class="in" type="date" data-c="tset" data-k="date" id="tDate" value="${t.date}">`:`<div class="ro">${wd(t.date)}</div>`}</label><label class="f" style="width:110px">Start${ed()?`<input class="in" data-c="tset" data-k="start" id="tStart" value="${esc(t.start)}">`:`<div class="ro">${esc(t.start)}</div>`}</label><span class="sp"></span>${candOfLoc(t.loc)?`<button class="btn s" data-a="openrep" data-id="${candOfLoc(t.loc).id}" id="tRep">Scout Report</button>`:''}${ed()?'<button class="btn s" data-a="tdel" id="tDel">Delete</button>':''}</div>`;
  const op=S.fg.who===true;
  h+=`<div class="rg paper"><button class="rgh" data-a="fg" data-k="who" id="g-who"><span class="car">${op?'▾':'▸'}</span><span class="g">Who Came</span><span class="cnt">${(t.who||[]).length+(t.also?1:0)}</span>${op?'':`<span class="cnt2">${(t.who||[]).map(crewN).join(' · ')}</span>`}</button>${op?`<div class="whos">${CREW0.map(([id,nm,ti])=>ed()?`<label class="ckl"><input type="checkbox" class="ck" data-c="twho" data-id="${id}" id="tw-${id.replace(/\W/g,'')}" ${(t.who||[]).includes(id)?'checked':''}>${esc(nm)} <span class="rl3">${esc(ti)}</span></label>`:(t.who||[]).includes(id)?`<span>${esc(nm)} · ${esc(ti)}</span>`:'').join('')}${ed()?`<label class="f" style="grid-column:1/-1">Others Who Came<input class="in" data-c="tset" data-k="also" id="tAlso" value="${esc(t.also||'')}"></label>`:''}</div>`:''}</div>`;
@@ -497,7 +498,7 @@ function modal(){const m=S.md,B=$('mdl').firstElementChild;if(!m||['prm'].includ
  if(m.k==='keys')h=`<div class="mh"><h2>Keys On Locations</h2><button class="cl" data-a="mx" id="mx">✕</button></div><dl class="kv keys">${[['/','Search the page'],['↑ ↓','Move the row cursor'],['Return','Open the row; in a box, save and move down'],['Tab · ⇧Tab','Save and move across, wrapping like Excel'],['Esc','Close the panel or window, keep the cursor'],['⌘Return','New fix on the Fix List · new note in a department · new place on Set Operations'],['⌘⌫','Remove the focused added fix, note or place, with Undo'],['⌥← ⌥→','Move the focused fix a day earlier or later'],['Space','Tick or untick Done on the focused fix'],['⌘Z · ⇧⌘Z','Undo · Redo'],['G then S · C · O','Shooting Locations · Scouting · Set Operations'],['G then T · F','Tech Scouts · Fix List']].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
  if(m.k==='prev')h=`<div class="mh"><h2>Print Or Save As PDF</h2><span class="sp"></span><button class="btn k" data-a="printgo" id="prGo2">Print</button><button class="cl" data-a="mx" id="mx">✕</button></div><div class="prw"><div class="paper prp ${S.lk.bw?'bw':''}" style="--th:${S.lk.bw?'#111':S.lk.th}">${printPage()}${S.lk.credit?'<div class="crd">Clementine Films · The Grove</div>':''}</div></div>`;
  B.innerHTML=h}
-function lockWin(m){const c=cand(m.id);const X=SETS0.filter(s=>(c.sets||[]).includes(s[0]));const ex=[...new Set(X.map(s=>LOCOF0[s[0]]).filter(Boolean))];const names=[...new Set(ex.concat([c.name]))];const tgt=m.to||names[0];const L0=S.L[tgt]||{};
+function lockWin(m){const c=cand(m.id);const X=SETS0.filter(s=>(c.sets||[]).includes(s[0]));const ex=[...new Set(X.map(s=>lof(s[0])).filter(Boolean))];const tgt=ex[0]||c.name;const L0=S.L[tgt]||{};const nn=tc(c.name);const ren=ex.length&&nn!==tgt;m.nm=m.nm||'s';
  const nt=k=>{const l=(c.rep[k[0]]||[]).find(x=>x.l===k[1]);return l?l.n||'':''};
  const F=[['address','Address',c.address],['ownN','Owner',c.owner],['ownP','Owner Phone',c.oPh||''],['holding','Holding',nt(['space','Cast holding'])],['bath','Bathroom',nt(['safe','Bathrooms'])],['hosp','Nearest Hospital',nt(['safe','Nearest hospital'])],['parking','Crew Parking',nt(['park','Vehicles'])],['trains','Nearest Trains',nt(['park','Transit'])],['notes','Internal Notes',[nt(['paper','House rules'])].concat(GROUPS.flatMap(g=>lines(c,g[0]).filter(l=>l.s==='p').map(l=>l.n||l.l))).filter(Boolean).join(' · ')]];
  const np=GROUPS.flatMap(g=>lines(c,g[0]).filter(l=>l.s==='p'&&!PAPF[g[0]+'|'+l.l])).length;const others=S.C.filter(o=>o.id!==c.id&&o.stage!=='Dropped'&&(o.sets||[]).some(s=>(c.sets||[]).includes(s)));m.ch=m.ch||{};
@@ -505,7 +506,8 @@ function lockWin(m){const c=cand(m.id);const X=SETS0.filter(s=>(c.sets||[]).incl
   return `<div class="lkr"><b>${l}</b><span>${esc(v)||'<i>None</i>'}</span><span class="af ${diff?'df':''}">${esc(aft)||'<i>None</i>'}${diff?`<span class="sw sm"><button class="${pick==='s'?'on':''}" data-a="lch" data-k="${k}" data-v="s" id="lc-${k}-s">Use The Scout’s</button><button class="${pick==='k'?'on':''}" data-a="lch" data-k="${k}" data-v="k" id="lc-${k}-k">Keep The Location’s</button></span>`:''}</span></div>`}).join('');
  return `<div class="mh"><h2>Lock ${esc(c.name)}</h2><button class="cl" data-a="mx" id="mx">✕</button></div>
  <div class="f">Sets</div><div class="chips">${X.map(x=>`<label class="chip ckl"><input type="checkbox" class="ck lks" value="${esc(x[0])}" id="lks-${x[0].replace(/\W/g,'')}" checked><span class="cour">${esc(x[0])}</span></label>`).join('')}</div>
- <div class="lkh"><span></span><span>Now · ${esc(c.name)}</span><span>After Locking · ${names.length>1?`<select class="in bare" data-c="lto" id="lkTo">${names.map(n=>`<option ${n===tgt?'selected':''}>${esc(n)}</option>`).join('')}</select>`:esc(tgt)}</span></div>
+ <div class="lkh"><span></span><span>Now · ${esc(c.name)}</span><span>After Locking</span></div>
+ <div class="lkr"><b>Location</b><span>${ex.length?esc(tgt):'New'}</span><span class="af ${ren?'df':''}">${esc(ren&&m.nm==='s'?nn:ex.length?tgt:nn)}${ren?`<span class="sw sm"><button class="${m.nm==='s'?'on':''}" data-a="lnm" data-v="s" id="ln-s">Rename To ${esc(nn)}</button><button class="${m.nm==='k'?'on':''}" data-a="lnm" data-v="k" id="ln-k">Keep ${esc(tgt)}</button></span>`:''}</span></div>
  <div class="lkr"><b>Days</b><span>${daysL(X.flatMap(x=>x[5]))}</span><span class="af">${daysL(X.flatMap(x=>x[5]))}</span></div>${rows}
  <div class="lkr"><b>Open Fixes</b><span>${np} Problem${np===1?'':'s'}</span><span class="af">${np?`<span class="tag a">${np} Go To The Fix List</span>`:'None'}</span></div>
  ${(c.pwr||[]).filter(p=>p.name).length?`<div class="lkr"><b>Power Sources</b><span>${c.pwr.map(p=>esc(p.name)).join(' · ')}</span><span class="af"><label class="ckl"><input type="checkbox" class="ck" id="lkPw" checked>To The Lighting Plan</label></span></div>`:''}
@@ -551,11 +553,11 @@ const A={tool(e){$('menu').classList.remove('on');toast('Opens '+e.dataset.t)},s
  mx(){S.md=null;main()},keys(){S.md={k:'keys'};main()},prm(){S.md=S.md&&S.md.k==='prm'?null:{k:'prm'};main()},prev(){S.md={k:'prev'};main()},printgo(){S.md=null;main();toast('Sent to print')},
  stage(e){if(!e.dataset.id){toast('Opens the '+e.dataset.t+' page');return}const c=cand(e.dataset.id),v=e.dataset.v;if(c.stage===v)return;if(v==='Locked'){S.md={k:'lock',id:c.id};main();return}
   doEd(c.name+' · '+v,()=>{if(c.stage==='Locked'&&c.loc){S.L[c.loc].stage=v}c.stage=v})},
- lock(e){S.md={k:'lock',id:e.dataset.id};main()},lch(e){S.md.ch[e.dataset.k]=e.dataset.v;modal()},
- lockgo(){const m=S.md,c=cand(m.id);const tgt=m.to||($('lkTo')?$('lkTo').value:null)||[...new Set(SETS0.filter(s=>(c.sets||[]).includes(s[0])).map(s=>LOCOF0[s[0]]).filter(Boolean))][0]||c.name;
+ lock(e){S.md={k:'lock',id:e.dataset.id};main()},lnm(e){S.md.nm=e.dataset.v;modal()},lch(e){S.md.ch[e.dataset.k]=e.dataset.v;modal()},
+ lockgo(){const m=S.md,c=cand(m.id);const ex=[...new Set(SETS0.filter(s=>(c.sets||[]).includes(s[0])).map(s=>lof(s[0])).filter(Boolean))];const old=ex[0];const nn=tc(c.name);const tgt=old?((m.nm||'s')==='s'?nn:old):nn;
   const nt=(g,l)=>{const x=(c.rep[g]||[]).find(y=>y.l===l);return x?x.n||'':''};
   const F={address:c.address,ownN:c.owner,ownP:c.oPh||'',holding:nt('space','Cast holding'),bath:nt('safe','Bathrooms'),hosp:nt('safe','Nearest hospital'),parking:nt('park','Vehicles'),trains:nt('park','Transit')};
-  doEd(c.name+' Locked',()=>{const L=S.L[tgt]=S.L[tgt]||{stage:'Locked',av:[],bk:{},per:'Flat',perm:PERMT[0]};for(const [k,v] of Object.entries(F)){if(!v)continue;if(L[k]&&L[k]!==v&&(m.ch[k]||'s')==='k')continue;L[k]=v}L.stage='Locked';
+  doEd(c.name+' Locked',()=>{if(old&&tgt!==old&&S.L[old]){S.L[tgt]=S.L[old];delete S.L[old];for(const o of S.C)if(o.loc===old)o.loc=tgt;for(const t of S.T)if(t.loc===old)t.loc=tgt;for(const f of S.FX)if(f.loc===old)f.loc=tgt;S.lof=Object.assign({},S.lof,Object.fromEntries(Object.keys(LOCOF0).filter(k=>lof(k)===old).map(k=>[k,1]).map(([k])=>[k,tgt])))}const L=S.L[tgt]=S.L[tgt]||{stage:'Locked',av:[],bk:{},per:'Flat',perm:PERMT[0]};for(const [k,v] of Object.entries(F)){if(!v)continue;if(L[k]&&L[k]!==v&&(m.ch[k]||'s')==='k')continue;L[k]=v}L.stage='Locked';
    for(const o of S.C)if(o.id!==c.id&&o.stage!=='Dropped'&&(o.sets||[]).some(s=>(c.sets||[]).includes(s)))o.stage=(m.ot||{})[o.id]||'On Hold',o.stage==='On Hold'&&o.loc===tgt&&delete o.loc;
    c.stage='Locked';c.loc=tgt;S.md=null})},
  cdel(e){const c=cand(e.dataset.id);doEd(c.name+' Deleted',()=>{S.C=S.C.filter(x=>x!==c);S.rep=null})},
@@ -576,7 +578,7 @@ const A={tool(e){$('menu').classList.remove('on');toast('Opens '+e.dataset.t)},s
 function dropNewOp(){if(S.newOp){const o=S.ops.find(x=>x.id===S.newOp);if(o&&!o.name)S.ops=S.ops.filter(x=>x!==o);S.newOp=null}}
 const C={see(e){S=fresh(e.value);H=[];$('uB').style.borderStyle='dashed';M.scrollTop=0;main()},page(e){A.pg({dataset:{v:e.value}})},
  lset(e){const{n,k}=e.dataset;doEd('Saved',()=>{S.L[n][k]=e.value})},lck(e){const{n,k}=e.dataset;doEd('Saved',()=>{S.L[n][k]=e.checked?1:0})},
- lren(e){const o=e.dataset.n,v=e.value.trim();if(!v||v===o||S.L[v]){main();return}doEd('Renamed',()=>{S.L[v]=S.L[o];delete S.L[o];for(const c of S.C)if(c.loc===o)c.loc=v;for(const t of S.T)if(t.loc===o)t.loc=v;for(const k in LOCOF0)if(LOCOF0[k]===o)LOCOF0[k]=v;S.sel=v})},
+ lren(e){const o=e.dataset.n,v=e.value.trim();if(!v||v===o||S.L[v]){main();return}doEd('Renamed',()=>{S.L[v]=S.L[o];delete S.L[o];for(const c of S.C)if(c.loc===o)c.loc=v;for(const t of S.T)if(t.loc===o)t.loc=v;S.lof=Object.assign({},S.lof,Object.fromEntries(Object.keys(LOCOF0).filter(k=>lof(k)===o).map(k=>[k,v])));S.sel=v})},
  bk(e){const{n,s}=e.dataset,v=e.value;doEd('Backup Set',()=>{const L=S.L[n];L.bk=L.bk||{};if(!v)delete L.bk[s];else if(v==='t')L.bk[s]={n:'',a:''};else L.bk[s]={c:v.slice(2)}})},
  bkf(e){const{n,s,k}=e.dataset;doEd('Saved',()=>{S.L[n].bk[s][k]=e.value})},
  asg(e){if(!e.value)return;doEd('Sent To The Schedule To Accept',()=>{})},
