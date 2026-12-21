@@ -4,6 +4,10 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 
 **NEXT SESSION, START HERE (Dec 20, late night): 1.8 PART 2 IS FULLY BUILT AND LIVE (board-v1797852100). See "## Dec 20 (21:41–)" below.**
 Next, in order: 1.9 date module (P16; her Dec 15 "1.9" line in "## Dec 15 (21:20–)"; the lock-dates part is DONE, Hub 67), 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then DISCUSS (don't build) removing people from the budget. **4.2: send her the list of helper text that might be needed BEFORE taking any out, the Equipment page's included (not sent yet).**
+**KNOWN FAILING TESTS, FIX FIRST (found Dec 20, late night; both fail the same way on the code from before that session):**
+- `hat2.mjs`: its very last step, clicking the Brief's Print (`.hb-top button:text-is("Print")`), times out with "Preparing pages…" showing. Find out whether the Print button or the test is wrong, fix whichever it is, rerun hat2 at 1440 and 390.
+- `tmap.mjs` (run as `node tmap.mjs out` with `tm-tile.png` copied to `tile.png` and `tm-yr-fixture.js` to `yr.js`): stops at 45 waiting for a Basecamp toggle on a set's pin. Basecamp became read-only in 1.8 home 15 (it lives in Set Operations), so the test is out of date: update it to check the read-only Basecamp link instead, then run it and `tmphone.mjs`.
+- Also seen: `tmsteps.mjs` can't run through `jb.mjs` (it needs tmap.mjs's `__yr` fixture); not a site bug.
 Spec: the Master Findings doc's P-rows (Claude Docs slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9). Held, not agreed: the Schedule side menu folding away on a phone. Another chat owns the Schedule, Squeeze, Casting and Budget mocks: nothing in them is approved here. Never use her live account. Use GroveGo for every home.
 
 ## Dec 20 (21:41–) — 1.8 PART 2, SECOND HALF: People 63, 64, 65, Hub 67. LIVE (board-v1797852100).
