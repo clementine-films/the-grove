@@ -46,8 +46,14 @@ const A={page:v=>{S.page=v;S.mpop=null;S.pm=false;S.tool=null;draw()},
  rph:v=>{S.rph=v;draw()},
  rmv:v=>{const [id,ph,i,d]=v.split(':');ed('Stop Moved',()=>{const x=P_().veh.find(y=>y.id===id),st=x[ph],a=+i,b=a+(+d);if(b<1||b>st.length-2)return false;[st[a],st[b]]=[st[b],st[a]];relegs(st,ph)})},
  rdel2:v=>{const [id,ph,i]=v.split(':');ed('Stop Taken Off',()=>{const x=P_().veh.find(y=>y.id===id),st=x[ph];st.splice(+i,1);relegs(st,ph)})},
- radd2:v=>{const [id,ph]=v.split(':');const k=$('rsKind').value,pl=$('rsPlace').value.trim();if(k==='place'&&!pl){toast('Type Where');$('rsPlace').focus();return}ed('Stop Added',()=>{const x=P_().veh.find(y=>y.id===id),st=x[ph];let s;
-  if(k==='meet')s={k:'meet'};else if(k.startsWith('set:'))s={k:'stop',set:+k.slice(4)};else if(k.startsWith('pick:')||k.startsWith('drop:')){const p=k.slice(5);s={k:k.slice(0,4),p:PP[p].home,who:[p]};if(k.startsWith('pick:'))pullPerson(P_(),p)}else s={k:'stop',p:pl};st.splice(st.length-1,0,s);relegs(st,ph)})},
+ radd2:v=>{const [id,ph]=v.split(':');const k=$('rsKind').value,pl=($('rsPlace')||{value:''}).value.trim();const who=[...document.querySelectorAll('[data-rw2]:checked')].map(x=>x.dataset.rw2);if(k==='place'&&!pl){toast('Type Where');$('rsPlace').focus();return}
+  if((k==='pick'||k==='drop')&&!who.length){toast(k==='pick'?'Tick Who Gets Picked Up':'Tick Who Gets Dropped Off');return}
+  ed(who.length&&pl?`${who.map(fn).join(', ')} · ${k==='pick'?'Picked Up':'Dropped Off'} At ${pl}`:'Stop Added',()=>{const P=P_(),x=P.veh.find(y=>y.id===id),st=x[ph];const ins=s=>st.splice(st.length-1,0,s);const same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+  if(k==='meet')ins({k:'meet'});else if(k.startsWith('set:'))ins({k:'stop',set:+k.slice(4)});
+  else if(k==='pick'||k==='drop'){who.forEach(p=>{st.forEach(s=>{if(s.k===k&&s.who)s.who=s.who.filter(w=>w!==p)});if(k==='pick')pullPerson(P,p)});for(let i=st.length-2;i>0;i--)if(st[i].k===k&&!(st[i].who||[]).length)st.splice(i,1);
+   if(pl){const ex=st.find(s=>s.k===k&&same(s.p,pl));if(ex)ex.who=[...new Set(ex.who.concat(who))];else ins({k,p:pl,who})}
+   else who.forEach(p=>{const ex=st.find(s=>s.k===k&&same(s.p,PP[p].home));if(ex)ex.who.push(p);else ins({k,p:PP[p].home,who:[p]})})}
+  else ins({k:'stop',p:pl});relegs(st,ph)})},
  vout:v=>{const [id,t]=v.split(':');ed('Leaves The Crew Meet Changed',()=>{P_().veh.find(x=>x.id===id).out=+t})},
  eleave:v=>{const [id,t]=v.split(':');ed('Errand Changed',()=>{P_().err.find(x=>x.id===id).t=+t})},
  ridedel:v=>{const [id,p]=v.split(':');ed(`${fn(p)} Taken Off`,()=>{const P=P_(),x=P.veh.find(y=>y.id===id);x.in=x.in.filter(s=>!(s.k==='pick'&&(s.who||[]).includes(p)));x.in.forEach(s=>{if(s.who)s.who=s.who.filter(w=>w!==p)});toOwn(P,[p])})},
@@ -58,7 +64,8 @@ const A={page:v=>{S.page=v;S.mpop=null;S.pm=false;S.tool=null;draw()},
  mz:v=>{const M=mapM();const z=Math.max(.5,Math.min(3,M.z*(v>0?1.25:.8)));M.x=500-(500-M.x)*z/M.z;M.y=310-(310-M.y)*z/M.z;M.z=z;draw()},
  fit:()=>{const M=mapM();M.z=1;M.x=0;M.y=0;draw()},base:v=>ed('',()=>{const M=mapM();if(M.base===v)return false;M.base=v}),tool:v=>{S.tool=S.tool===v?null:v;S.lineA=null;S.mpop=null;draw()},
  mfold:v=>{S.mfold[v]=!S.mfold[v];draw()},mpick:v=>{S.msel=S.msel===v?null:v;draw()},
- lunch:v=>ed('Lunch Set',()=>{const M=mapM();M.lunch=M.lunch===v?null:v}),ptype:v=>{const [id,t]=v.split(':');ed('',()=>{const p=mapM().places.find(x=>x.id===id);if(p.ty===t)return false;p.ty=t})},
+ lunch:v=>ed('Lunch Moved',()=>{const M=mapM();if(!v)return false;M.lunch=M.lunch===v?null:v;if(S.ph==='lunch'&&!lunchAway())S.ph='in'}),
+ lunchleg:()=>{S.md={k:'lunchleg'};draw()},llmode:v=>ed('',()=>{const L=S.lunchLeg[S.d]=S.lunchLeg[S.d]||{m:null,mode:'Walk'};if(L.mode===v)return false;L.mode=v}),llmin:v=>ed('',()=>{const L=S.lunchLeg[S.d]=S.lunchLeg[S.d]||{m:null,mode:'Walk'};L.m=Math.max(0,(L.m||0)+(+v))}),ptype:v=>{const [id,t]=v.split(':');ed('',()=>{const p=mapM().places.find(x=>x.id===id);if(p.ty===t)return false;p.ty=t})},
  pdel:v=>ed('Place Removed',()=>{const M=mapM();M.places=M.places.filter(x=>x.id!==v);if(S.msel==='pl:'+v)S.msel=null}),
  addplace:()=>{const id='p'+Date.now().toString(36);ed('',()=>{mapM().places.push({id,ty:'park',name:'',addr:'',day:1,x:520,y:300})});S.mfold.Nearby=false;draw();const e=$('plnm-'+id);if(e)e.focus({preventScroll:true})},
  chip:(v,el)=>{const b=$('mapbox');if(!b){S.page='Map'}const r=el&&el.getBoundingClientRect(),br=b?b.getBoundingClientRect():{left:0,top:0,width:600};let x=r?r.left-br.left:40,y=r?r.bottom-br.top+6:40;x=Math.max(4,Math.min(x,br.width-250));S.mpop={k:'chip',v,x,y};draw()},
@@ -105,6 +112,8 @@ document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c||c==='fi
  if(c==='vdrv')return E('Driver Changed',()=>{const x=veh();x.driver=v;if(x.in[0]){x.in[0].who=v?[v]:[];x.in[0].p=v?fn(v)+'’s home':'Driver’s home';x.in[0].near=v?PP[v].home:''}pullPerson(P,v)});
  if(c==='vleave')return E('Departure Changed',()=>{const r=T(v,360);if(r===false)return false;veh().leave=r});
  const pp=()=>{P.ppl=P.ppl||{};return P.ppl[k]=P.ppl[k]||{}};
+ if(c==='rskind'){S.rk=v;draw();return}
+ if(c==='llmin')return E('Minutes Changed',()=>{const L=S.lunchLeg[S.d]=S.lunchLeg[S.d]||{m:null,mode:'Walk'};L.m=v===''?null:Math.max(0,parseInt(v)||0)});
  if(c==='vxl')return E('',()=>{veh().xl=t.checked});
  if(c==='rfirst'||c==='rlast')return E('Rental Days Changed',()=>vSet(k,c.slice(1),v));
  if(c==='vtonp')return E('',()=>{const x=veh();x.tonightP=v.trim();if(x.home&&x.tonight==='place')x.home[x.home.length-1].p=tonightOf(x)});
@@ -112,7 +121,8 @@ document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c||c==='fi
  if(c==='rhouse'||c==='raddr')return E('',()=>{const x=veh();x.rent[c==='rhouse'?'house':'addr']=v.trim();['in','home'].forEach(ph=>(x[ph]||[]).forEach(s=>{if(s.k==='rent')s.p=x.rent.house}))});
  if(c==='ropen'||c==='rclose')return E('Hours Changed',()=>{const r=T(v,600);if(r===false||r==null)return false;veh().rent[c==='ropen'?'open':'close']=r});
  if(c==='vout')return E('Leaves The Crew Meet Changed',()=>{const r=T(v,360);if(r===false)return false;veh().out=r});
- if(c==='pfrom')return E('',()=>{pp().from=v});if(c==='ppick')return E('',()=>{pp().pick=v});if(c==='pmode')return E(`${fn(k)} Moved To ${v}`,()=>{pp().mode=v;return regroup(P,k,v)});if(c==='pkeep')return E('',()=>{pp().keep=t.checked});if(c==='poff')return E('',()=>{pp().off=t.checked});
+ if(c==='pfrom')return E('',()=>{pp().from=v});if(c==='ppick')return E('Pickup Spot Changed',()=>{const spot=v.trim();pp().pick=spot;const x=P.veh.find(y=>(y.in||[]).some(s=>s.k==='pick'&&(s.who||[]).includes(k)));if(!x)return;const st=x.in,same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();const i=st.findIndex(s=>s.k==='pick'&&(s.who||[]).includes(k));const to=spot||PP[k].home;if(same(st[i].p,to))return false;
+  st[i].who=st[i].who.filter(w=>w!==k);const ex=st.find(s=>s.k==='pick'&&same(s.p,to));if(ex)ex.who.push(k);else st.splice(i+1,0,{k:'pick',p:to,who:[k]});for(let j=st.length-2;j>0;j--)if(st[j].k==='pick'&&!(st[j].who||[]).length)st.splice(j,1);relegs(st,'in')});if(c==='pmode')return E(`${fn(k)} Moved To ${v}`,()=>{pp().mode=v;return regroup(P,k,v)});if(c==='pkeep')return E('',()=>{pp().keep=t.checked});if(c==='poff')return E('',()=>{pp().off=t.checked});
  if(c==='pcall')return E('Call Changed',()=>{const r=T(v,420);if(r===false)return false;pp().call=r});
  if(c==='pveh'){if(!v)return;dropOn(k,v);return}
  if(c==='msize')return E('Print Size Changed',()=>{mapM().size=v});

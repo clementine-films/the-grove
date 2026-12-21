@@ -22,6 +22,7 @@ const DAYPP={1:['max','arsh','nell','leo','priya','dev','kai','jo','sal','nia','
  3:['max','arsh','nell','leo','ivy','ruth','priya','dev','kai','jo','theo','sal','nia','omar','lena','ada','sam','wren','bea','gus','mo','tess','harold'],
  4:['max','arsh','nell','leo','ivy','ruth','priya','dev','kai','jo','theo','sal','nia','omar','lena','ada','sam','wren','bea','gus','mo','tess','harold'],
  5:['max','arsh','nell','leo','ivy','ruth','priya','dev','kai','jo','theo','sal','nia','omar','lena','ada','sam','wren','bea','gus','mo','tess','harold','luz']};
+const MEAL={1:[630,675],2:[745,790],3:[690,735],4:[751,796],5:[675,720]};
 const CALL1={bea:315,tess:375,harold:465,luz:630};
 const GEAR_GROUPS=['Props','Camera','Grip','Electric','Sound','Hair & Makeup','Wardrobe'];
 // Day 1: the plan (stops: k start|pick|meet|set|drop|home; leg [minutes|null, mode])
