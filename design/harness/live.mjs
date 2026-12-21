@@ -185,7 +185,10 @@ await click('.lv-tabs span:has-text("By scene")',500);await shot('15-pace-scene'
 // Apply to Timing (if a suggestion is ready)
 if(await has('.lv-app button:has-text("Apply")')){const t0=await page.$$eval('.lv-app .h',x=>x.map(y=>y.textContent));await click('.lv-app button:has-text("Apply") >> nth=0',900);const t1=await page.$$eval('.lv-app .h',x=>x.map(y=>y.textContent));ok(!t1.includes(t0[0]),'apply removes the suggestion',[t0,t1])}
 // ---- the DPR gets the tracker's times; Continuity shows the takes
-await ev(()=>GroveDPR.open(4));await W(3000);if(!(await has('.dq-sg')))await ev(()=>GroveDPR.day(4));await W(2500);ok(await has('.dq-sg:has-text("Day Tracker")'),'DPR suggests Day Tracker times');await shot('16-dpr-times',{clip:{x:0,y:0,width:1440,height:800}});
+await ev(()=>GroveDPR.open(4));await W(3000);await ev(()=>GroveDPR.day(4));await W(2500);
+// 1.8 (Shoot 65): the Day Tracker's times fill the DPR (dashed until typed over), no button to take them
+{const T=await ev(()=>GroveLive.facts(4).t);const k=Object.keys(T).find(k=>k!=='call')||Object.keys(T)[0];const v=k?await page.$eval(`[data-k="t:${k}"]`,e=>e.value).catch(()=>null):null;
+ ok(!!k&&v===await ev(m=>clock(m),T[k])&&!(await has('.dq-sg:has-text("Day Tracker")')),'DPR is filled from the Day Tracker',[k,v])}await shot('16-dpr-times',{clip:{x:0,y:0,width:1440,height:800}});
 await ev(()=>GroveOnset.open(4,'cont'));await W(2500);await shot('17-continuity',{fullPage:false});
 // ---- phone
 await tool('live','Today');await page.selectOption('.lv-day','4');await W(600);await page.setViewportSize({width:390,height:844});await W(1200);ok(await has('.lv-phone .lv-pc2')||await has('.lv-phone'),'phone layout');

@@ -12,7 +12,7 @@
   let ret=null;
   const g=n=>{try{return eval(n)}catch(x){return undefined}};
   function snap(){return {schTab:g('schTab'),elTab:g('elTab'),locSel:g('locSel'),castSel:g('castSel'),elSel:g('elSel'),t:window.GroveBoard&&GroveBoard.tool(),p:g('page'),selDay:g('selDay'),selB:g('selB'),selSc:g('selSc'),seqDay:g('seqDay'),
-    day:window.GroveCall&&GroveCall.getDay?GroveCall.getDay():null,tday:window.GroveTravel&&GroveTravel.getDay?GroveTravel.getDay():null,tab:window.GroveCall&&GroveCall.getTab?GroveCall.getTab():null,os:window.GroveOnset&&GroveOnset.state?GroveOnset.state():null,lvDay:window.GroveLive&&GroveLive.getDay?GroveLive.getDay():null,y:scrollY()}}
+    day:window.GroveCall&&GroveCall.getDay?GroveCall.getDay():null,tday:window.GroveTravel&&GroveTravel.getDay?GroveTravel.getDay():null,tab:window.GroveCall&&GroveCall.getTab?GroveCall.getTab():null,os:window.GroveOnset&&GroveOnset.state?GroveOnset.state():null,lvDay:window.GroveLive&&GroveLive.getDay?GroveLive.getDay():null,cst:window.GroveCast&&GroveCast.state?GroveCast.state():null,pps:window.GrovePeople&&GrovePeople.state?GrovePeople.state():null,dside:window.GroveDPR&&GroveDPR.getSide?GroveDPR.getSide():null,dday:window.GroveDPR&&GroveDPR.getDay?GroveDPR.getDay():null,y:scrollY()}}
   const scrollY=()=>{const m=document.scrollingElement;return m?m.scrollTop:0};
   function apply(o){
     if('selDay' in o||'selB' in o||'selSc' in o){try{selDay=o.selDay??null;selB=o.selB??null;selSc=o.selSc??null}catch(x){}}
@@ -23,6 +23,10 @@
     if(o.tab&&window.GroveCall&&GroveCall.setTab)GroveCall.setTab(o.tab);
     if(o.tday!=null&&window.GroveTravel&&GroveTravel.setDay)GroveTravel.setDay(o.tday);
     if(o.lvDay!=null&&window.GroveLive&&GroveLive.getDay)try{GroveLive.day(o.lvDay)}catch(x){}
+    if(o.cst&&window.GroveCast&&GroveCast.restore)GroveCast.restore(o.cst);
+    if(o.pps&&window.GrovePeople&&GrovePeople.restore)GrovePeople.restore(o.pps);
+    if(o.dday!=null&&window.GroveDPR)try{GroveDPR.day(o.dday)}catch(x){}
+    if(o.dside&&window.GroveDPR)try{GroveDPR.side(o.dside)}catch(x){}
     if(o.os&&window.GroveOnset&&GroveOnset.restore)GroveOnset.restore(o.os);
     if(o.run){const [f,...a]=o.run;const fn=f.split('.').reduce((x,k)=>x&&x[k],window);if(typeof fn==='function')try{fn(...a)}catch(x){}}}
   // "selector|words": the first match whose row or label holds the words

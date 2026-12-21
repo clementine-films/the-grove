@@ -50,7 +50,7 @@ function dayLinedShots(d){const sc=dayScenes(d);let L=[];try{if(SEQ.days&&SEQ.da
 function allLinedShots(){try{return seqShots().filter(x=>x.ln&&x.ln.length&&S[x.sc]&&!S[x.sc].cut)}catch(x){return []}}
 function sets(d){const sc=dayScenes(d);const out=[{id:'all',name:'Full set',sub:'',scenes:sc}];const ks=[];
   for(const s of sc)for(const k of (S[s].cast||[]))if(CAST[k]&&!ks.includes(+k))ks.push(+k);
-  ks.sort((x,y)=>x-y).forEach(k=>out.push({id:'c'+k,name:CAST[k].ch,sub:CAST[k].actor||'',scenes:sc.filter(s=>(S[s].cast||[]).map(Number).includes(k))}));
+  ks.sort((x,y)=>x-y).forEach(k=>out.push({id:'c'+k,name:CAST[k].ch,sub:(typeof actorOf==='function'?actorOf(k):CAST[k].actor)||'',scenes:sc.filter(s=>(S[s].cast||[]).map(Number).includes(k))}));
   return out}
 const setOn=(o,id)=>o.on[id]!=null?!!o.on[id]:true;
 const copies=(o,id)=>Math.max(1,Math.min(50,+o.n[id]||1));

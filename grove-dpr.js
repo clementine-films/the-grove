@@ -28,6 +28,9 @@
   const pcCan=k=>{const h=H();return !!h&&h.sensCan('money',k||'v')};
   const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
+  const isFull=r=>/^full crew$/i.test(String((r&&r.who)||'').trim());
+  function otX(o){const L=Array.isArray(o.ot)?o.ot:[];const f=L.find(isFull);return {why:o.otWhy!=null?o.otWhy:(f&&f.why)||'',rows:L.filter(r=>!isFull(r))}}
+  function otNorm(o){const R=otX(o);if(R.why)o.otWhy=R.why;else delete o.otWhy;o.ot=R.rows.length?R.rows:null;return o.ot||(o.ot=[])}
   const blank=()=>({t:{},sc:{},add:[],re:[],cast:{},crew:{},notes:'',ot:null,media:{},sh:{},cl:{},eqn:null,tal:{},lr:{},meals:{},final:'',weather:null});
   function rec(d){const h=H();const r=h&&h.get('dpr~'+d);return Object.assign(blank(),r&&r.d?clone(r.d):{})}
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('dpr~'+d,{t:'dpr',ar:'dpr',w:['dpr'],d:o})}
@@ -60,7 +63,9 @@
   function sugg(d,f){f=f||F(d);const L=LV(d);const out={};if(f&&f.first!=null)out.first=f.first;if(L)Object.assign(out,L.t);return out}
   const suggSrc=(d,k)=>{const L=LV(d);return L&&L.t[k]!=null?'Day Tracker':'Paperwork'};
   function times(d,o,m,f){o=o||rec(d);const p=planned(d,m);const s=sugg(d,f);const out={};
-    for(const [k] of TIMES){const typed=o.t[k]!==undefined;out[k]={v:typed?o.t[k]:p[k],typed,plan:p[k],sug:s[k],src:s[k]!=null?suggSrc(d,k):''}}
+    // 1.8 (Shoot 65): when the Day Tracker ran, its actual times fill the DPR (dashed until typed over); the paperwork only suggests
+    const L=LV(d);for(const [k] of TIMES){const typed=o.t[k]!==undefined;const tr=L&&L.t[k]!=null?L.t[k]:null;const sg=tr!=null?null:s[k];
+      out[k]={v:typed?o.t[k]:(tr!=null?tr:p[k]),typed,plan:p[k],tr,sug:sg,src:sg!=null?'Paperwork':''}}
     const st=out.call.v,en=out.out.v;const total=st!=null&&en!=null?en-st:null;const ot=total!=null?Math.max(0,total-(+P.maxDay||12)*60):0;return {T:out,total,ot}}
 
   // ---------- "what was shot": her answers are the record; nothing counts until she confirms
@@ -122,7 +127,7 @@
   const FRONT=[['times','Recorded Times'],['prog','Script Progress'],['sched','Scheduled Scenes'],['cast','Cast'],['crew','Crew']];
   const BACK=[['notes','Notes / Explanations'],['ot','Overtime'],['media','Media Usage'],['cl','Card Log'],['eqn','Equipment / Tech Notes'],['tal','Talent Releases Log'],['lr','Locations & Releases Log'],['pay','Payments'],['meals','Meals / Catering'],['final','Final Comments'],['appr','Approval']];
   const hidden=k=>!!cfg().hide[k];
-  function relevant(d,k,X){switch(k){case 'cast':return X.m&&(X.m.cast.length+X.m.dps.length)>0;case 'ot':return X.tm.ot>0||(X.o.ot&&X.o.ot.length);
+  function relevant(d,k,X){switch(k){case 'cast':return X.m&&(X.m.cast.length+X.m.dps.length)>0;case 'ot':return X.tm.ot>0||otX(X.o).rows.length>0;
     case 'tal':return X.m&&(X.m.cast.length+X.m.dps.length)>0;case 'lr':return X.m&&X.m.locs.length>0;case 'pay':return pcCan();default:return true}}
   const film=()=>{try{return GO()?GO().cfg().cams.some(c=>c.fmt==='Film'):false}catch(x){return false}};
   const digital=()=>{try{return GO()?GO().cfg().cams.some(c=>c.fmt!=='Film'):true}catch(x){return true}};
@@ -177,8 +182,9 @@
       if(on('crew')){const CR=crewRows(Y);S_('crew','Crew',tbl([['#','4%'],['Department'],['Title'],['Name'],['In','10%'],['Out','10%'],['Notes','22%']],CR.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.dept)}</td><td>${e(x.title)}</td><td>${e(x.name)}</td><td>${tf(ed,'w:'+x.id+':in',x.T.in,`GroveDPR.crew(${a(x.id)},'in',this.value)`,'In')}</td><td>${tf(ed,'w:'+x.id+':out',x.T.out,`GroveDPR.crew(${a(x.id)},'out',this.value)`,'Out')}</td><td>${inp(ed,'w:'+x.id+':n',x.note,`GroveDPR.crew(${a(x.id)},'note',this.value)`,{label:'Notes'})}</td></tr>`).join('')+`<tr class="dqs"><td colspan="3">TOTAL CREW (UNIQUE NAMES)</td><td>${new Set(CR.map(x=>x.name)).size}</td><td colspan="3"></td></tr>`))}
       return out}
     if(on('notes'))S_('notes','Notes / Explanations',area(ed,'notes',o.notes,"GroveDPR.set('notes',this.value)",{label:'Notes and explanations'}));
-    if(on('ot')){const R=o.ot||[{who:'Full crew',amt:tm.ot,why:''}];const typed=!!o.ot;
-      S_('ot','Overtime',tbl([['Who'],['How much','22%'],['Reason']].concat(ed?[['','4%']]:[]),R.map((r,i)=>`<tr><td>${inp(ed,'ot'+i+':w',r.who,`GroveDPR.ot(${i},'who',this.value)`,{w:!typed,label:'Who'})}</td><td>${inp(ed,'ot'+i+':a',dur(r.amt),`GroveDPR.ot(${i},'amt',this.value)`,{w:!typed,label:'How much'})}</td><td>${inp(ed,'ot'+i+':r',r.why,`GroveDPR.ot(${i},'why',this.value)`,{label:'Reason'})}</td>${ed?`<td class="dqd">${typed&&canEdit()?`<button aria-label="Remove" onclick="GroveDPR.otDel(${i})">×</button>`:''}</td>`:''}</tr>`).join(''))+(ed&&canEdit()?`<div class="dq-add"><button onclick="GroveDPR.otAdd()">+ Row</button></div>`:''))}
+    if(on('ot')){const R=otX(o);const go=(t,f)=>ed&&window.GroveGo?GroveGo.fact(e(t),{t:'dpr',p:'Daily Reports',f:`input[data-k="t:${f}"]`,o:{run:['GroveDPR.side','front']},title:'Recorded Times'}):e(t);
+      const full=tm.ot>0?`<tr><td>Full crew</td><td>${go(dur(tm.ot),'out')}</td><td>${inp(ed,'ot:fw',R.why,`GroveDPR.otWhy(this.value)`,{label:'Reason'})}</td>${ed?'<td class="dqd"></td>':''}</tr>`:'';
+      S_('ot','Overtime',tbl([['Who'],['How much','22%'],['Reason']].concat(ed?[['','4%']]:[]),full+R.rows.map((r,i)=>`<tr><td>${inp(ed,'ot'+i+':w',r.who,`GroveDPR.ot(${i},'who',this.value)`,{label:'Who'})}</td><td>${inp(ed,'ot'+i+':a',r.amt==null?'':dur(r.amt),`GroveDPR.ot(${i},'amt',this.value)`,{label:'How much'})}</td><td>${inp(ed,'ot'+i+':r',r.why,`GroveDPR.ot(${i},'why',this.value)`,{label:'Reason'})}</td>${ed?`<td class="dqd">${canEdit()?`<button aria-label="Remove" onclick="GroveDPR.otDel(${i})">×</button>`:''}</td>`:''}</tr>`).join(''))+(ed&&canEdit()?`<div class="dq-add"><button onclick="GroveDPR.otAdd()">+ Row</button></div>`:''))}
     if(on('media')){const R=mediaRows(Y);const t=R.today;const fld=(k,v,lab)=>inp(ed,'md:'+k,v,`GroveDPR.media('${k}',this.value)`,{w:!(t.typed[k]!=null&&t.typed[k]!==''),label:lab});let b='';
       if(digital())b+=tbl([[''],['# of cards used'],['Shot (GB)'],['Backup checked?'],['Drives with']],`<tr><td class="dqu">Previously</td><td>${R.prev.cards}</td><td>${R.prev.gb||''}</td><td>${R.prev.bk}</td><td></td></tr><tr><td class="dqu">Today</td><td>${fld('cards',t.cards,'Cards used today')}</td><td>${fld('gb',t.gb||'','Gigabytes shot today')}</td><td>${fld('bk',t.bk,'Backups checked')}</td><td>${inp(ed,'md:drv',t.drv,`GroveDPR.media('drv',this.value)`,{label:'Drives with'})}</td></tr><tr class="dqs"><td>TO DATE</td><td>${R.to.cards}</td><td>${R.to.gb||''}</td><td>${R.to.bk}</td><td></td></tr>`);
       if(film())b+=tbl([[''],['Rolls used'],['Footage exposed (ft)']],`<tr><td class="dqu">Previously</td><td>${R.prev.rolls}</td><td>${R.prev.ft}</td></tr><tr><td class="dqu">Today</td><td>${fld('rolls',t.rolls,'Rolls used today')}</td><td>${fld('ft',t.ft,'Feet exposed today')}</td></tr><tr class="dqs"><td>TO DATE</td><td>${R.to.rolls}</td><td>${R.to.ft}</td></tr>`);
@@ -202,12 +208,14 @@
       let R=null;try{R=window.GroveClear&&GroveClear.locRel?GroveClear.locRel(x.n):null}catch(z){}
       const signed=R&&/^Signed/.test(R.txt);const missC=R?(signed?go('No',R.dest):go('Yes · '+(R.txt||'Not sent'),R.dest)):e(v.miss||'');
       return `<tr><td>${inp(ed,'lr:'+x.n+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.n)}</td><td>${ownC}</td><td>${e(x.scs.join(', '))}</td><td>${missC}</td></tr>`}).join('')));
-    if(on('pay')){const p=pay(d);const can=pcCan('e');const di=can?'':'disabled';const tot=p.rows.reduce((s,r)=>s+(+r.amt||0),0);
-      S_('pay','Payments',tbl([['To whom'],['For what'],['Amount','16%'],['Rcpt #','14%']].concat(ed?[['','4%']]:[]),p.rows.map((r,i)=>{const fn=k=>`GroveDPR.pay(${i},'${k}',this.value)`;if(!ed&&![r.to,r.what,r.amt,r.rc].some(v=>String(v??'').trim()))return '';
-        return `<tr><td>${inp(ed,'py'+i+':t',r.to,fn('to'),{dis:di,label:'To whom'})}</td><td>${inp(ed,'py'+i+':w',r.what,fn('what'),{dis:di,label:'For what'})}</td><td>${ed?inp(ed,'py'+i+':a',r.amt,fn('amt'),{dis:di,ph:'$',label:'Amount'}):e(r.amt?money(r.amt):'')}</td><td>${inp(ed,'py'+i+':r',r.rc,fn('rc'),{dis:di,label:'Receipt number'})}</td>${ed?`<td class="dqd">${can?`<button aria-label="Remove" onclick="GroveDPR.payDel(${i})">×</button>`:''}</td>`:''}</tr>`}).join('')+(!ed&&!p.rows.some(r=>[r.to,r.what,r.amt,r.rc].some(v=>String(v??'').trim()))?'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>':'')+`<tr class="dqs"><td colspan="2">TOTAL PAID TODAY</td><td>${money(tot)}</td><td${ed?' colspan="2"':''}></td></tr>`)+(ed&&can?`<div class="dq-add"><button onclick="GroveDPR.payAdd()">+ Payment</button></div>`:''))}
+    // 1.8 (Shoot 65): a payment is edited only in Budget & Books › Expenses › Ledger; the DPR shows the day's, each a way to its line
+    if(on('pay')){const p=pay(d);const can=pcCan('e');const tot=p.rows.reduce((s,r)=>s+(+r.amt||0),0);const iso=(DAYS[d]||{}).iso||'';
+      const L=p.rows.filter(r=>[r.to,r.what,r.amt,r.rc].some(v=>String(v??'').trim()));
+      const go=(t,r,f)=>ed&&window.GroveGo?GroveGo.fact(e(t),{t:'budget',p:null,f:`tr.bb-xe [data-k="x.dpr:${r.id}.${f}"]`,o:{run:['GroveBBX.at','dpr:'+r.id]},title:'Expenses · Ledger'}):e(t);
+      S_('pay','Payments',tbl([['To whom'],['For what'],['Amount','16%'],['Rcpt #','14%']],L.map(r=>`<tr><td>${go(r.to||r.what||'Payment',r,'ven')}</td><td>${r.what&&r.to?go(r.what,r,'desc'):''}</td><td>${r.amt?go(money(r.amt),r,'amt'):''}</td><td>${r.rc?go(r.rc,r,'rcn'):''}</td></tr>`).join('')+(L.length?'':'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>')+`<tr class="dqs"><td colspan="2">TOTAL PAID TODAY</td><td>${money(tot)}</td><td></td></tr>`)+(ed&&can&&iso?`<div class="dq-add"><button onclick='GroveGo.to("budget",null,"",{run:["GroveBBX.addOn",${a(iso)}]})'>+ Payment</button></div>`:''))}
     if(on('meals')){const ml=o.meals||{};const cat=(m&&m.places&&m.places.Catering&&m.places.Catering.op)?(m.places.Catering.op.name||''):'';const crewN=m?m.crew.filter(x=>!x.off).length+m.cast.length+m.dps.length:0;
-      const mv=(k,lab,sug)=>inp(ed,'ml:'+k,ml[k]!=null?ml[k]:(sug||''),`GroveDPR.meal('${k}',this.value)`,{w:ml[k]==null&&!!sug,label:lab});const rng=(x,y)=>x.v!=null?e(clk(x.v))+' – '+e(clk(y.v)):'—';
-      S_('meals','Meals / Catering',kv(2,[['First meal',rng(T.m1i,T.m1o)],['Meals ordered',mv('ord','Meals ordered',crewN||'')],['Second meal / break',rng(T.m2i,T.m2o)],['Plate count',mv('plates','Plate count')],['Substantials',mv('subs','Substantials')],['Caterer',mv('cat','Caterer',cat)]]))}
+      const mv=(k,lab,sug)=>inp(ed,'ml:'+k,ml[k]!=null?ml[k]:(sug||''),`GroveDPR.meal('${k}',this.value)`,{w:ml[k]==null&&!!sug,label:lab});const rng=(x,y,k)=>{if(x.v==null)return '—';const t=e(clk(x.v))+' – '+e(clk(y.v));return ed&&window.GroveGo?GroveGo.fact(t,{t:'dpr',p:'Daily Reports',f:`input[data-k="t:${k}"]`,o:{run:['GroveDPR.side','front']},title:'Recorded Times'}):t};
+      S_('meals','Meals / Catering',kv(2,[['First meal',rng(T.m1i,T.m1o,'m1i')],['Meals ordered',mv('ord','Meals ordered',crewN||'')],['Second meal / break',rng(T.m2i,T.m2o,'m2i')],['Plate count',mv('plates','Plate count')],['Substantials',mv('subs','Substantials')],['Caterer',mv('cat','Caterer',cat)]]))}
     if(on('final'))S_('final','Final Comments',area(ed,'final',o.final,"GroveDPR.set('final',this.value)",{label:'Final comments'}));
     if(on('appr')){const ad=o.appr?new Date(o.appr).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
       // signed by hand: blank signature and date lines, never names filled in. A saved signature is placed only by a
@@ -446,7 +454,7 @@
   const api={
     // for Budget & Books · Daily Hot Costs: the day's times, progress and media as the DPR has them
     facts(d){const Y=X(d);return {tm:Y.tm,pr:Y.pr,media:mediaOf(d),days:days()}},
-    day(k){day=+k;stepOpen=null;render()},side(s){side=s;render()},open(d){day=+d;stepOpen=null;GroveShell.tool('dpr','Daily Reports')},
+    day(k){day=+k;stepOpen=null;render()},side(s){side=s==='back'?'back':'front';render()},getSide:()=>side,getDay:()=>day,open(d){day=+d;stepOpen=null;GroveShell.tool('dpr','Daily Reports')},
     hide(k){mutCfg(c=>{c.hide[k]=true})},show(k){mutCfg(c=>{delete c.hide[k]})},
     // one cell, row or column of a section, off every day's sheet (grove-cut.js); "Collapsed" brings it back
     cut(s,k,l){mutCfg(c=>{c.cut=c.cut||{};(c.cut[s]=c.cut[s]||{})[k]=l||''})},
@@ -481,10 +489,12 @@
         wsCancel(){const d=day;stepOpen=null;if(rec(d).wd)mut(d,o=>{delete o.wd});else render()},
     cast(key,k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.cast[key]=Object.assign({},o.cast[key]||{});if(t==null)delete x[k];else x[k]=t})},
     crew(id,k,v){if(k==='note')return mut(day,o=>{o.crew[id]=Object.assign({},o.crew[id]||{},{note:v})},true);const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.crew[id]=Object.assign({},o.crew[id]||{});if(t==null)delete x[k];else x[k]=t})},
-    ot(i,k,v){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];const r=o.ot[i];if(!r)return false;if(k==='amt'){const m=durParse(v);if(m==null){toast('Type a length like 55 min or 1 hr 10 min');later();return false}r.amt=m}else r[k]=v})},
-    otAdd(){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];o.ot.push({who:'',amt:0,why:''})})},otDel(i){mut(day,o=>{if(o.ot){o.ot.splice(i,1);if(!o.ot.length)o.ot=null}})},
-    otDup(i){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];const r=o.ot[i];if(!r)return false;o.ot.splice(i+1,0,Object.assign({},r))})},
-    otMv(i,dir){const Y=X(day);mut(day,o=>{if(!o.ot)o.ot=[{who:'Full crew',amt:Y.tm.ot,why:''}];const j=i+dir;if(!o.ot[i]||j<0||j>=o.ot.length)return false;const [r]=o.ot.splice(i,1);o.ot.splice(j,0,r)})},
+    ot(i,k,v){mut(day,o=>{const L=otNorm(o);const r=L[i];if(!r)return false;if(k==='amt'){if(String(v).trim()===''){r.amt=null;return}const m=durParse(v);if(m==null){toast('Type a length like 55 min or 1 hr 10 min');later();return false}r.amt=m}else r[k]=v})},
+    otWhy(v){mut(day,o=>{otNorm(o);if(String(v).trim())o.otWhy=v;else delete o.otWhy;if(!o.ot.length)o.ot=null})},
+    otAdd(){mut(day,o=>{otNorm(o).push({who:'',amt:null,why:''})});setTimeout(()=>{const L=[...document.querySelectorAll('input[data-k$=":w"][data-k^="ot"]')];const i=L[L.length-1];if(i)i.focus()},60)},
+    otDel(i){mut(day,o=>{const L=otNorm(o);L.splice(i,1);if(!L.length)o.ot=null})},
+    otDup(i){mut(day,o=>{const L=otNorm(o);const r=L[i];if(!r)return false;L.splice(i+1,0,Object.assign({},r))})},
+    otMv(i,dir){mut(day,o=>{const L=otNorm(o);const j=i+dir;if(!L[i]||j<0||j>=L.length)return false;const [r]=L.splice(i,1);L.splice(j,0,r)})},
     media(k,v){mut(day,o=>{o.media=Object.assign({},o.media||{});if(String(v).trim()==='')delete o.media[k];else o.media[k]=v})},
     cl(n,k,v){mut(day,o=>{o.cl[n]=Object.assign({},o.cl[n]||{},{[k]:v})})},clAdd(n){n=String(n||'').trim();if(!n)return;mut(day,o=>{o.cl[n]=Object.assign({desc:'',audio:'',note:''},o.cl[n]||{})})},
     tal(k,f,v){mut(day,o=>{o.tal[k]=Object.assign({},o.tal[k]||{},{[f]:v})},f!=='miss')},

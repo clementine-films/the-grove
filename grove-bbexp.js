@@ -131,7 +131,7 @@
         <td style="width:150px"><select class="bb-sel" style="width:100%" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','for',this.value)">${forOpts(r.for||'')}</select></td>
         <td style="width:200px"><select class="bb-sel" style="width:100%" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','acct',this.value)">${acctOpts(r.acct)}</select></td>
         <td style="width:190px">${cardSel(r)}</td>
-        <td style="width:150px">${rcCell(r,ed)}</td>
+        <td style="width:150px">${rcCell(r,ed)}${r.ret?'':`<input class="bb-ci" data-k="x.${r.id}.rcn" value="${e(r.rcn||'')}" placeholder="Receipt #" aria-label="Receipt number" style="display:block;margin-top:4px;width:128px" ${ed?'':'disabled'} onchange="GroveBBX.set('${r.id}','rcn',this.value)">`}</td>
         <td style="width:110px">${inp(r,'amt',r.amt===''||r.amt==null?'':sm(r.amt),'n','$0.00')}</td>
         <td style="width:30px;text-align:right"><button class="bb-more" aria-label="More" onclick="GroveBBX.menu('${r.id}',event)">⋯</button>${mOpen===r.id?menuHTML(r,x):''}</td></tr>`}).join('');
     if(!L.length)rows=`<tr><td colspan="9" style="padding:16px 10px;font-weight:700">${E.length?'Nothing here.':'No expenses yet.'}</td></tr>`;
@@ -235,7 +235,7 @@
   function setField(id,f,v){if(!moneyOK()){toast('You can view purchases, not change them');return}
     const x=X();if(String(id).startsWith('dpr:')){const pid=id.slice(4);const r=dprRows(x).find(z=>z.pid===pid);if(!r)return;
       if(f==='dt'){moveTo(x,r,v);H().sensPut('bbx','money',x);B().render2();return}
-      if(['ven','desc','amt'].includes(f)){const p=dayPay(r.dpr);const row=p.rows.find(z=>z.id===pid);if(!row)return;const k={ven:'to',desc:'what',amt:'amt'}[f];
+      if(['ven','desc','amt','rcn'].includes(f)){const p=dayPay(r.dpr);const row=p.rows.find(z=>z.id===pid);if(!row)return;const k={ven:'to',desc:'what',amt:'amt',rcn:'rc'}[f];
         let val=v;if(f==='amt'){const n=num(String(v).replace('−','-'));val=n==null?'':String(Math.abs(n))}row[k]=val;putPay(r.dpr,p);B().render2();return}
       const m=x.dpr[pid]=Object.assign({},x.dpr[pid]||{});m[f]=v;if(f==='for'&&v&&!m.acct){const a=forAcct(v);if(a)m.acct=a}
       if(f==='ret'&&v){const p=dayPay(r.dpr);const row=p.rows.find(z=>z.id===pid);if(row){/* a return is money back: the DPR keeps it positive, the ledger shows it negative */}}
@@ -286,6 +286,10 @@
       setTimeout(()=>{const i=document.querySelector('tr.bb-xe [data-k$=".ven"]');if(i)i.focus()},60)},
     add(c){sub='Ledger';filt='All';forF='';if(!moneyOK()){toast('You can view purchases, not add them');return}const x=X();try{const b=B().BB();if(b.secs&&b.secs.ledger===false){b.secs.ledger=true}}catch(z){}const cd=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];const nw=addPurchase({dt:(c&&c.dt)||today(),ven:'',desc:'',acct:(c&&c.acct)||'',card:cd?cd.id:'',amt:'',rc:false},x);editId=nw||'?';H().sensPut('bbx','money',x);B().render2();
       setTimeout(()=>{const d=document.querySelector('details.bb-sec:has([data-k$=".ven"])');if(d&&!d.open)d.open=true;if(editId==='?'){const E=entries(X()).filter(r=>!r.ven&&!r.desc);if(E.length){editId=E[E.length-1].id;B().render2()}}const L=[...document.querySelectorAll('[data-k^="x."][data-k$=".ven"]')].filter(i=>!i.value);const i=L[0];if(i){i.scrollIntoView({block:'center'});i.focus()}},60)},
+    // 1.8 (Shoot 65, 74): the ledger is the one place a purchase or a DPR payment is edited; other pages open its line here
+    at(id){sub='Ledger';filt='All';forF='';mOpen=null;editId=id;try{const b=B().BB();if(b.secs&&b.secs.ledger===false)b.secs.ledger=true}catch(z){}if(window.GroveBB)GroveBB.go('Expenses');else B().render2()},
+    cardsAt(){sub='Cards';mOpen=null;if(window.GroveBB)GroveBB.go('Expenses');else B().render2()},
+    addOn(dt,ret){if(window.GroveBB)GroveBB.go("Expenses");api.add({dt});if(ret&&editId&&editId!=='?')setField(editId,'ret',true)},
     edit(id,ev){editId=id;B().render2();const f=ev&&ev.target.closest('td');const i=f?[...f.parentNode.children].indexOf(f):1;setTimeout(()=>{const tr=document.querySelector('tr.bb-xe');const c=tr&&tr.children[i];const el=c&&c.querySelector('input,select');if(el)el.focus()},30)},
     set:setField,
     rc(id,on){setField(id,'rc',!!on)},

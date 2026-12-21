@@ -170,9 +170,9 @@
     const add=(l,how)=>{if(!l||seen.has(l.key)||no.has(l.key))return;seen.add(l.key);out.push({key:l.key,how,line:l})};
     (x.ln||[]).forEach(k=>{const key=k.sub?k.id+'~'+k.sub:k.id;const l=LS.find(z=>z.key===key);if(l)add(l,k.pick?'pick':'hand');else if(!no.has(key)){seen.add(key);out.push({key,how:'gone',line:{key,a:k.a,id:k.id,sub:k.sub,d:k.d||'Line',r:{}}})}});
     (x.nd||[]).forEach(id=>LS.filter(l=>l.nd===id).forEach(l=>add(l,'nd')));
-    if(x.ck){const c=(typeof CAST!=='undefined'&&CAST[x.ck])||{};const nm=[T(c.actor),T(c.ch)].filter(Boolean).map(s=>s.toLowerCase());
+    if(x.ck){const c=(typeof CAST!=='undefined'&&CAST[x.ck])||{};const A_=typeof actorOf==='function'?actorOf(x.ck):c.actor;const nm=[T(A_),T(c.ch)].filter(Boolean).map(s=>s.toLowerCase());
       LS.filter(l=>l.per&&nm.some(n=>l.per.toLowerCase().includes(n))).forEach(l=>add(l,'person'));
-      const act=T(c.actor).toLowerCase();if(act)LS.filter(l=>!l.per&&l.d.toLowerCase().includes(act)).forEach(l=>add(l,'name'))}
+      const act=T(A_).toLowerCase();if(act)LS.filter(l=>!l.per&&l.d.toLowerCase().includes(act)).forEach(l=>add(l,'name'))}
     if(x.pid){const nm=T(x.n.split('·').pop()).toLowerCase();if(nm.length>3)LS.filter(l=>l.per&&l.per.toLowerCase().includes(nm)).forEach(l=>add(l,'person'))}
     if(x.lk){const k=String(x.lk).toLowerCase();LS.filter(l=>l.d.toLowerCase().startsWith(k)).forEach(l=>add(l,'loc'))}
     if(!x.ck&&!x.pid&&!x.lk){const w=words(x.n);if(w.length>=4){const hit=LS.filter(l=>!seen.has(l.key)&&!no.has(l.key)&&l.d&&(words(l.d)===w||words(l.d).includes(w)||(words(l.d).length>=5&&w.includes(words(l.d))&&!/^(shoot|prep|wrap|gas|allowance)$/i.test(l.d))));

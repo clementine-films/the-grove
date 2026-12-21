@@ -127,7 +127,7 @@
   function warnings(M){const out=[];if(!M)return out;const iso=(DAYS[M.d]||{}).iso;const open=M.rows.filter(r=>r.state==='next'||r.state==='cur');if(!open.length)return out;
     // cast limits
     if(iso&&typeof avOn==='function'){const last={};for(const r of M.rows){if(r.ban||r.state==='gone'||!r.sh)continue;for(const c of (r.sh.cast||[]).map(String))last[c]=r}
-      for(const c in last){const r=last[c];if(r.state==='done')continue;const lim=avOn((CAST[c]||{}).av,iso);if(lim&&lim.after!=null&&r.f>lim.after+0.5)out.push(`At this pace <b>${e(r.name)}</b> ends <b class="lv-red">${clk(r.f)}</b>, after ${e((CAST[c]||{}).ch||'cast #'+c)}'s ${clk(lim.after)} limit.`)}}
+      for(const c in last){const r=last[c];if(r.state==='done')continue;const lim=avOn(typeof castAv==='function'?castAv(c):(CAST[c]||{}).av,iso);if(lim&&lim.after!=null&&r.f>lim.after+0.5)out.push(`At this pace <b>${e(r.name)}</b> ends <b class="lv-red">${clk(r.f)}</b>, after ${e((CAST[c]||{}).ch||'cast #'+c)}'s ${clk(lim.after)} limit.`)}}
     // meal
     const meal=M.rows.find(r=>r.ban&&/MEAL|LUNCH/i.test(r.label));if(meal&&meal.state==='next'&&P.meal){const by=M.call+(+P.meal)*60;if(meal.s>by+0.5)out.push(`The meal starts <b class="lv-red">${clk(meal.s)}</b>. It was due by ${clk(by)}, ${P.meal} hours after crew call.`)}
     // the day's length

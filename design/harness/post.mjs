@@ -56,9 +56,7 @@ export default async (page,ok,shot,errs)=>{
   await fill('.ps-card:has-text("Drives") tbody tr >> nth=2 >> input >> nth=0','Drive C · Off-site');ok('named',(await R()).drives[2].n==='Drive C · Off-site');
   ok('Cards table has a Drive C column',await ev(()=>[...document.querySelectorAll('.ps-card th')].some(t=>/Drive C/.test(t.textContent))));
   await fill('.ps-cpy input',3);ok('copies 3',(await R()).copies===3);ok('cards short of 3 flagged',await ev(()=>document.querySelectorAll('.ps-low').length>0));
-  const cb='.ps-card:has-text("Cards") tbody tr >> nth=0 >> input.ps-cb >> nth=2';
-  await click(cb);ok('card on Drive C (writes the Camera Report)',await ev(()=>{const L=GroveOnset.cardsAll();return L.some(c=>c.x&&c.x.d3)}));
-  await click(cb);ok('and off',await ev(()=>!GroveOnset.cardsAll().some(c=>c.x&&c.x.d3)));
+  ok('Cards: drive ticks only show (1.8: ticked on the Camera and Sound Reports)',await ev(()=>!document.querySelector('.ps-card:has(h2) .ps-tkf')||![...document.querySelectorAll('.ps-card')].find(c=>/Cards/.test(c.querySelector('h2').textContent)).querySelector('input')));
   await click('.ps-btn:text-is("Check drives")');ok('check drives stamps today',await ev(()=>{const t=new Date();const p=n=>String(n).padStart(2,'0');const i=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`;return GrovePost.rec().drives.every(d=>d.chk===i)}));
   await click('.ps-card:has-text("Drives") tbody tr >> nth=2 >> button.ps-x');await click('.ps-card:has-text("Drives") tbody tr >> nth=2 >> button.ps-x');ok('drive deleted after two clicks',(await R()).drives.length===2);
   await fill('.ps-specs label:has-text("Color space") input','Rec. 709');ok('spec typed',(await R()).specs.col==='Rec. 709');

@@ -74,7 +74,8 @@
   function people(){return GP()&&GP().crewRoles?GP().crewRoles():[]}
   function guessWho(d,f){const L=crewOn(d).length?crewOn(d):people().map(x=>({id:x.p.id,name:GP().nameOf(x.p),titles:[x.r.title||'']}));
     for(const re of GUESS[f]||[]){const x=L.find(p=>(p.titles||[p.title||'']).some(t=>re.test(String(t||'').trim())));if(x)return x.id}return ''}
-  function whoId(d,f){const o=rec(d);return o.who[f]||cfg().who[f]||guessWho(d,f)}
+  // 1.8 (Shoot 74): who fills a form is set once, in Paperwork Setup (a day's own pick from before is no longer read)
+  function whoId(d,f){return cfg().who[f]||guessWho(d,f)}
   function nameOfId(id){if(!id)return '';const h=H();const r=h&&h.get(id);return r&&r.d&&GP()?GP().nameOf(r.d):''}
   function titleOf(d,id){const x=crewOn(d).find(p=>p.id===id);return x?x.title:''}
   const whoLine=(d,f)=>{const id=whoId(d,f);const n=nameOfId(id);return n?`${titleOf(d,id)?titleOf(d,id)+' · ':''}${n}`:''};
@@ -123,6 +124,8 @@
   function usedCards(o,cam){const L=[];for(const t of o.takes){if(!(t.cams||[]).includes(cam))continue;const n=String(((t.cm||{})[cam]||{}).card||'').trim();if(n&&!L.includes(n))L.push(n)}
     for(const n of Object.keys(o.cards[cam]||{}).concat(Object.keys(o.rolls[cam]||{})))if(!L.includes(n)&&String(n).trim())L.push(n);return L}
 
+  // the sound card's drive ticks live on the Sound Report (1.8, Shoot 74); before that they were ticked in Post Schedule › Hand-off
+  function sdk(d,s){if(s&&s.dk)return s.dk;const n=String(((s&&s.h)||{}).card||'').trim();if(!n)return {};try{const R=window.GrovePost?GrovePost.rec():null;return Object.assign({},((R&&R.sd)||{})[d+':'+n]||{})}catch(x){return {}}}
   // ---------- sound: room tone pre-listed per location
   function sound(d,o){o=o||rec(d);const s=o.snd||{};let files=Array.isArray(s.files)?s.files:null;
     if(!files)files=locsOf(d).map(n=>({id:'rt:'+n,f:'',sc:'',type:'RT',desc:`Room tone · ${n}`,mic:'',len:'',circ:false,note:''}));
@@ -166,9 +169,8 @@
   let day=null,contTab='shots',camSel=null,locSel=null,incSel=null,pcAll=false,unSc='',unSh='';
   function dayOk(){const ks=days();if(!ks.includes(day)){const t=ks.find(isToday);day=t!=null?t:ks[0]}return ks.length}
   function chips(){return `<div class="os-days">${days().map(k=>`<button class="${k===day?'on':''}" onclick="GroveOnset.day(${k})">Day ${k}<small>${e((DAYS[k]||{}).date||'')}</small></button>`).join('')}</div>`}
-  function whoSel(f){const L=crewOn(day);const id=whoId(day,f);const ids=L.map(x=>x.id);
-    const all=ids.includes(id)||!id?L:L.concat([{id,name:nameOfId(id)||'Someone',title:''}]);
-    return `<label class="os-who">Who fills it<select ${dis()} onchange="GroveOnset.who('${f}',this.value)"><option value="">Not set</option>${all.map(x=>`<option value="${e(x.id)}" ${x.id===id?'selected':''}>${e(x.name)}${x.title?' · '+e(x.title):''}</option>`).join('')}</select></label>`}
+  function whoSel(f){const id=whoId(day,f);const n=nameOfId(id);const t=titleOf(day,id);const txt=n?`${e(n)}${t?' · '+e(t):''}`:'Not set';
+    return `<span class="os-who">Who fills it ${window.GroveGo?GroveGo.fact(txt,{t:'onset',p:'Paperwork Setup',f:`select[aria-label="Who fills ${FN(f).replace(/"/g,'')}"]`,title:'Paperwork Setup'}):txt}</span>`}
   function top(name,f,btns){const dt=DAYS[day]||{};const L=locsOf(day);
     return `<div class="os-top"><div><h1>${e(name)} · Day ${day}</h1><div class="os-sub">${e(dt.date||'')}${L.length?' · '+e(L.join(', ')):''}</div></div>${f?whoSel(f):''}<div class="os-sp">${btns?GrovePrint.bwToggle()+btns:''}</div></div>${chips()}`}
   const pbtn=(f,lab,how)=>`<button class="os-b" onclick="GroveOnset.print('${f}','${how||'blank'}')">${lab}</button>`;
@@ -274,7 +276,7 @@
     // Cards (digital) or Rolls & Lab (film)
     const used=usedCards(o,cm.id);
     if(!film){const X=o.cards[cm.id]||{};h+=`<h2 class="os-h2">Cards</h2>${used.length?`<table class="os-t"><thead><tr><th>Card</th><th style="width:70px">GB</th>${drives().map(D=>`<th style="width:80px">${e(D.n)}</th>`).join('')}<th style="width:70px">Checked</th><th>By</th><th style="width:90px">Time</th><th style="width:90px">Cleared to reuse</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.card('${cm.id}',${a(n)},'${k}'`;
-      return `<tr><td><b>${e(n)}</b></td><td>${inp('cd:'+n+':gb',x.gb,f('gb')+',this.value)',{label:'Gigabytes'})}</td>${drives().map(D=>`<td>${tick(x[D.k],f(D.k)+')',D.n)}</td>`).join('')}<td>${tick(x.chk,f('chk')+')','Checked')}</td><td>${inp('cd:'+n+':by',x.by,f('by')+',this.value)',{label:'Checked by'})}</td><td>${inp('cd:'+n+':t',x.t!=null?clk(x.t):'',f('t')+',this.value)',{label:'Time'})}</td><td>${tick(x.clr,f('clr')+')','Cleared to reuse')}</td></tr>`}).join('')}</tbody></table>`:empty('Card names come from the takes: type a card on a take and it shows here.')}`}
+      return `<tr><td><b>${e(n)}</b></td><td>${inp('cd:'+n+':gb',x.gb,f('gb')+',this.value)',{label:'Gigabytes'})}</td>${drives().map(D=>`<td>${tick(x[D.k],f(D.k)+')',`Card ${n} on ${D.n}`)}</td>`).join('')}<td>${tick(x.chk,f('chk')+')','Checked')}</td><td>${inp('cd:'+n+':by',x.by,f('by')+',this.value)',{label:'Checked by'})}</td><td>${inp('cd:'+n+':t',x.t!=null?clk(x.t):'',f('t')+',this.value)',{label:'Time'})}</td><td>${tick(x.clr,f('clr')+')','Cleared to reuse')}</td></tr>`}).join('')}</tbody></table>`:empty('Card names come from the takes: type a card on a take and it shows here.')}`}
     else{const X=o.rolls[cm.id]||{};h+=`<h2 class="os-h2">Rolls &amp; Lab</h2>${used.length?`<table class="os-t"><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good ft</th><th>NG ft</th><th>Waste ft</th><th>Short end ft</th><th>Canned &amp; labeled</th><th>Sent to lab · when / by</th><th>Lab received</th><th>Scans back</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.roll('${cm.id}',${a(n)},'${k}'`;const i=(k,l)=>inp('rl:'+n+':'+k,x[k],f(k)+',this.value)',{label:l});
       return `<tr><td><b>${e(n)}</b></td><td>${i('mag','Mag')}</td><td>${i('stock','Stock')}</td><td>${i('good','Good feet')}</td><td>${i('ng','No good feet')}</td><td>${i('waste','Waste feet')}</td><td>${i('short','Short end feet')}</td><td>${tick(x.can,f('can')+')','Canned and labeled')}</td><td>${i('lab','Sent to lab')}</td><td>${tick(x.rec,f('rec')+')','Lab received')}</td><td>${tick(x.scan,f('scan')+')','Scans back')}</td></tr>`}).join('')}</tbody></table>`:empty('Roll numbers come from the takes: type a roll on a take and it shows here.')}`}
     return h}
@@ -290,7 +292,8 @@
     h+=`<h2 class="os-h2">Wild sound wish list</h2><table class="os-t"><thead><tr><th style="width:70px">Got it</th><th>Sound</th><th style="width:90px">For Sc #</th><th>Notes</th><th style="width:26px"></th></tr></thead><tbody>${(s.wish||[]).map((w,i)=>{const fn=k=>`GroveOnset.wish(${i},'${k}',this.value)`;
       return `<tr><td>${tick(w.got,`GroveOnset.wish(${i},'got')`,'Got it')}</td><td>${inp('w'+i+':s',w.s,fn('s'),{label:'Sound'})}</td><td>${inp('w'+i+':sc',w.sc,fn('sc'),{label:'For scene'})}</td><td>${inp('w'+i+':n',w.n,fn('n'),{label:'Notes'})}</td><td class="os-x">${canEdit()?`<button aria-label="Remove" onclick="GroveOnset.wishDel(${i})">×</button>`:''}</td></tr>`}).join('')}</tbody></table>
       <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.wishAdd()">+ Sound</button></div>
-      <div class="os-hf" style="margin-top:14px"><label class="os-f"><span>Copied to drive by</span>${inp('s:by',s.by,"GroveOnset.sndH('$by',this.value)",{w:'180px',label:'Copied to drive by'})}</label><label class="os-f"><span>Time</span>${inp('s:t',s.t!=null&&s.t!==''?clk(s.t):'',"GroveOnset.sndH('$t',this.value)",{w:'90px',label:'Time'})}</label></div>`;
+      <div class="os-hf" style="margin-top:14px"><label class="os-f"><span>Copied to drive by</span>${inp('s:by',s.by,"GroveOnset.sndH('$by',this.value)",{w:'180px',label:'Copied to drive by'})}</label><label class="os-f"><span>Time</span>${inp('s:t',s.t!=null&&s.t!==''?clk(s.t):'',"GroveOnset.sndH('$t',this.value)",{w:'90px',label:'Time'})}</label>
+        <div class="os-f"><span>On drives</span><span class="os-dk">${drives().map(D=>`<span>${tick(sdk(d,s)[D.k],`GroveOnset.sndDk(${a(D.k)})`,`Sound card on ${D.n}`)} ${e(D.n)}</span>`).join('')}</span></div></div>`;
     return h}
 
   // ---------- Equipment Checklist + Loss & Damage
@@ -322,22 +325,23 @@
     const hh=H();if(hh&&!hh._sensOn.money){hh.sensLoad('money').then(()=>render());return h+empty('Opening…')}
     X().migrate();
     const x=X().X();const E=X().entries(x);const ed=pcCan('e');const d2=ed?'':'disabled';const iso_=(DAYS[d]||{}).iso||'';
-    const petty=x.cards.filter(c=>c.kind==='PETTY');
-    if(petty.length)h+=`<h2 class="os-h2">Petty cash</h2><table class="os-t"><thead><tr><th>Card</th><th style="width:90px">Envelope #</th><th style="width:120px">Float</th><th style="width:120px">Spent</th><th style="width:120px">Cash left</th><th style="width:150px"></th></tr></thead><tbody>${petty.map(c=>{const P=X().pettyState(x,c,E);const fl=c.float!=null&&c.float!=='';
-      return `<tr><td><b>${e(c.name||'Petty cash')}</b>${c.holder?` · ${e(c.holder)}`:''}</td><td>${e(c.num||'')}</td><td>${fl?money(+c.float):'No float'}</td><td>${money(P.spent)}</td><td class="${P.left<0?'os-neg':''}">${fl||P.topped?`<b>${money(P.left)}</b>`:''}</td><td class="r">${ed&&fl?`<button class="os-mini" ${P.since>0?'':'disabled'} onclick="GroveBBX.topUp('${c.id}');GroveOnset.refresh()">Top up ${P.since>0?money(P.since):''}</button>`:''}</td></tr>`}).join('')}</tbody></table>`;
+    // 1.8 (Shoot 74): purchases are edited only in Budget & Books › Expenses › Ledger; this page shows the day's, each a way to its line
+    const petty=x.cards.filter(c=>c.kind==='PETTY');const G=window.GroveGo;
+    const go=(t,r,f)=>G?G.fact(e(t),{t:'budget',p:null,f:`tr.bb-xe [data-k="x.${r.id}.${f}"]`,o:{run:['GroveBBX.at',r.id]},title:'Expenses · Ledger'}):e(t);
+    if(petty.length)h+=`<h2 class="os-h2">Petty cash</h2><table class="os-t"><thead><tr><th>Card</th><th style="width:90px">Envelope #</th><th style="width:120px">Float</th><th style="width:120px">Spent</th><th style="width:120px">Cash left</th></tr></thead><tbody>${petty.map(c=>{const P=X().pettyState(x,c,E);const fl=c.float!=null&&c.float!=='';
+      const nm=`<b>${e(c.name||'Petty cash')}</b>${c.holder?` · ${e(c.holder)}`:''}`;
+      return `<tr><td>${G?G.fact(nm,{t:'budget',p:null,f:`[data-k="cd.${c.id}.name"]`,o:{run:['GroveBBX.cardsAt']},title:'Expenses · Cards'}):nm}</td><td>${e(c.num||'')}</td><td>${fl?money(+c.float):'No float'}</td><td>${money(P.spent)}</td><td class="${P.left<0?'os-neg':''}">${fl||P.topped?`<b>${money(P.left)}</b>`:''}</td></tr>`}).join('')}</tbody></table>`;
     const R=E.filter(r=>pcAll?!!r.dpr:(r.dpr?+r.dpr===+d:(iso_&&r.dt===iso_)));
-    const cardSel=r=>`<select ${d2} onchange="GroveOnset.pset('${r.id}','card',this.value)"><option value="">Card…</option>${x.cards.map(c=>`<option value="${c.id}" ${c.id===r.card?'selected':''}>${e(c.name||'Card')}</option>`).join('')}</select>`;
-    const fin=(r,f,v,o)=>inp('pu'+r.id+':'+f,v,`GroveOnset.pset('${r.id}','${f}',this.value)`,o);
+    const md=v=>{if(!v)return '';const t=new Date(v+'T12:00:00');return isNaN(t)?v:t.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
     h+=`<div class="os-hrow"><h2 class="os-h2">Purchases</h2><div class="os-seg"><button class="${pcAll?'':'on'}" onclick="GroveOnset.pcAll(false)">Day ${d}</button><button class="${pcAll?'on':''}" onclick="GroveOnset.pcAll(true)">All shoot days</button></div></div>
-      <table class="os-t"><thead><tr>${pcAll?'<th style="width:56px">Day</th>':''}<th style="width:130px">Card</th><th style="width:120px">For</th><th>Vendor · what</th><th style="width:170px">Account</th><th style="width:90px">Amount</th><th style="width:150px">Receipt</th><th style="width:150px">Return by</th><th style="width:26px"></th></tr></thead><tbody>${R.map(r=>{
-      return `<tr>${pcAll?`<td>Day ${e(r.dpr)}</td>`:''}<td>${cardSel(r)}</td><td><select ${d2} onchange="GroveOnset.pset('${r.id}','for',this.value)">${X().forOpts(r.for||'')}</select></td>
-        <td><span class="os-mi">${fin(r,'ven',r.ven,{ph:'Vendor',label:'Vendor',w:'42%'})}${fin(r,'desc',r.desc,{ph:'What for',label:'What for'})}</span></td>
-        <td><select ${d2} onchange="GroveOnset.pset('${r.id}','acct',this.value)">${X().acctOpts(r.acct)}</select></td>
-        <td>${fin(r,'amt',r.amt===''?'':(r.ret?'-':'')+Math.abs(r.amt).toFixed(2),{label:'Amount',ph:'$'})}${r.ret?X().tag('RETURN'):''}</td>
-        <td>${X().rcCell(r,ed)}</td>
-        <td><input type="date" ${d2} style="width:140px" value="${e(r.retBy||'')}" aria-label="Return by" onchange="GroveOnset.pset('${r.id}','retBy',this.value)">${r.retBy&&!r.retDone?`<button class="os-mini" style="margin-top:3px" ${d2} onclick="GroveOnset.pset('${r.id}','retDone',true)">Returned</button>`:r.retBy?'<small>Returned</small>':''}</td>
-        <td class="os-x">${ed?`<button aria-label="Remove" onclick="GroveBBX.del('${r.id}');GroveOnset.refresh()">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="${pcAll?9:8}" class="os-none">No purchases ${pcAll?'on shoot days yet':'on Day '+d}.</td></tr>`}</tbody></table>
-      <div class="os-row"><button class="os-b" ${d2} onclick="GroveOnset.pAdd('rc')">+ Purchase</button><button class="os-b" ${d2} onclick="GroveOnset.pAdd('ret')">+ Return</button></div>`;
+      <table class="os-t"><thead><tr>${pcAll?'<th style="width:56px">Day</th>':''}<th style="width:130px">Card</th><th style="width:120px">For</th><th>Vendor · what</th><th style="width:170px">Account</th><th style="width:90px">Amount</th><th style="width:150px">Receipt</th><th style="width:150px">Return by</th></tr></thead><tbody>${R.map(r=>{const c=X().cardOf(x,r.card);
+      const vw=[r.ven,r.desc].filter(v=>String(v||'').trim()).join(' · ')||'Purchase';const amt=r.amt===''||r.amt==null?'':(r.ret?'-':'')+money(Math.abs(r.amt));
+      return `<tr>${pcAll?`<td>Day ${e(r.dpr)}</td>`:''}<td>${c?e(c.name||'Card'):''}</td><td>${e(X().forName?X().forName(r.for||''):(r.for||''))}</td>
+        <td>${go(vw,r,'ven')}</td><td>${r.acct?e(X().acctName(r.acct)||r.acct):''}</td>
+        <td>${amt?go(amt,r,'amt'):''}${r.ret?X().tag('RETURN'):''}</td>
+        <td>${r.ret?'':r.rc?'Receipt in':'Receipt missing'}</td>
+        <td>${r.retBy?e(md(r.retBy))+(r.retDone?' · Returned':''):''}</td></tr>`}).join('')||`<tr><td colspan="${pcAll?8:7}" class="os-none">No purchases ${pcAll?'on shoot days yet':'on Day '+d}.</td></tr>`}</tbody></table>
+      ${ed&&iso_?`<div class="os-row"><button class="os-b" onclick='GroveGo.to("budget",null,"",{run:["GroveBBX.addOn",${a(iso_)}]})'>+ Purchase</button><button class="os-b" onclick='GroveGo.to("budget",null,"",{run:["GroveBBX.addOn",${a(iso_)},true]})'>+ Return</button></div>`:''}`;
     setTimeout(()=>{if(window.GroveImg)GroveImg.fill(document.getElementById('main'))},0);
     return h}
 
@@ -418,8 +422,8 @@
       <label class="os-f"><span>Extra pages for unplanned shots</span><input type="number" min="0" max="10" ${dis()} value="${c.xp}" onchange="GroveOnset.cfg('xp',this.value)" aria-label="Extra pages for unplanned shots"></label></div>
       <p class="os-fine">Continuity and Camera Reports print each planned shot with its blank take rows, fill the rest of every page with blank rows for unplanned shots, then add the extra pages.</p></div>`;
     h+=`<div class="os-card"><h3>Sound defaults</h3><div class="os-hf"><label class="os-f"><span>Recorder</span><input ${dis()} value="${e(c.snd.rec)}" onchange="GroveOnset.cfg('snd.rec',this.value)" aria-label="Recorder"></label><label class="os-f"><span>Sample rate / Bit</span><input ${dis()} value="${e(c.snd.rate)}" onchange="GroveOnset.cfg('snd.rate',this.value)" aria-label="Sample rate and bit depth"></label></div></div>`;
-    h+=`<div class="os-card"><h3>Who fills each form</h3><p class="os-fine">The starting pick for every day (a label and print line only). Change it on any day; that becomes the pick from then on.</p><table class="os-t"><tbody>${FORMS.map(([k,n])=>{const id=c.who[k]||'';const P_=people();const seen=new Set();
-      return `<tr><td style="width:40%"><b>${e(n)}</b></td><td><select ${dis()} onchange="GroveOnset.cfg('who.${k}',this.value)"><option value="">${e('Guess by role')}</option>${P_.filter(x=>!seen.has(x.p.id)&&seen.add(x.p.id)).map(x=>`<option value="${e(x.p.id)}" ${x.p.id===id?'selected':''}>${e(GP().nameOf(x.p)||'Unnamed')}${x.r.title?' · '+e(x.r.title):''}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div>`;
+    h+=`<div class="os-card"><h3>Who fills each form</h3><table class="os-t"><tbody>${FORMS.map(([k,n])=>{const id=c.who[k]||'';const P_=people();const seen=new Set();
+      return `<tr><td style="width:40%"><b>${e(n)}</b></td><td><select ${dis()} aria-label="Who fills ${e(n)}" onchange="GroveOnset.cfg('who.${k}',this.value)"><option value="">${e('Guess by role')}</option>${P_.filter(x=>!seen.has(x.p.id)&&seen.add(x.p.id)).map(x=>`<option value="${e(x.p.id)}" ${x.p.id===id?'selected':''}>${e(GP().nameOf(x.p)||'Unnamed')}${x.r.title?' · '+e(x.r.title):''}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div>`;
     return h}
 
   // ---------- printing: her template's look (header band, info grid, ruled tables). Nothing is shrunk.
@@ -589,7 +593,7 @@
   const css=`
 .os-top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px}.os-top h1{font:600 30px "EB Garamond",serif;margin:0}.os-sub{font:700 12.5px Lato,sans-serif;margin-top:2px}
 .os-sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.os-who{display:flex;flex-direction:column;font:900 10.5px Lato,sans-serif;text-transform:capitalize;gap:3px}.os-who select{font:700 12.5px Lato,sans-serif;text-transform:none;letter-spacing:0;border:1.5px solid #111;padding:4px 6px;background:#fff;color:#111}
+.os-who{display:flex;flex-direction:column;font:900 10.5px Lato,sans-serif;text-transform:capitalize;gap:3px}.os-who select{font:700 12.5px Lato,sans-serif;text-transform:none;letter-spacing:0;border:1.5px solid #111;padding:4px 6px;background:#fff;color:#111}.os-who .ggo{font:700 12.5px Lato,sans-serif;text-transform:none;letter-spacing:0;align-self:flex-start}
 .os-days{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}.os-days button{border:1.5px solid #111;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;padding:4px 10px;cursor:pointer}.os-days button small{font-weight:700;margin-left:6px;font-size:11px}.os-days button.on{background:#111;color:#fff}
 .os-b{font:700 12.5px Lato,sans-serif;padding:6px 12px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111}.os-b.o{background:#bd5103;color:#fff;border-color:#bd5103;font-weight:900}.os-b:disabled{opacity:.5;cursor:default}
 .os-mini{font:700 11px Lato,sans-serif;padding:2px 7px;cursor:pointer;background:#fff;color:#111;border:1.5px solid #111;margin:2px 4px 0 0}
@@ -610,7 +614,7 @@
 .os-empty{background:#fff;border:1px solid #ddd6c9;padding:16px;font-size:13px}
 .os-unpl{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:12.5px}.os-unpl input{font:inherit;border:1px solid #c9c0b0;padding:4px 6px}
 .os-tabs{display:flex;gap:0;margin:0 0 12px;align-items:center;flex-wrap:wrap}.os-tabs button{border:1.5px solid #111;margin-right:-1.5px;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;padding:6px 14px;cursor:pointer}.os-tabs button.on{background:#111;color:#fff}.os-tabs a{margin-left:16px;font-size:12px}
-.os-hf{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}.os-f{display:flex;flex-direction:column;gap:3px;font:900 10.5px Lato,sans-serif;text-transform:capitalize}.os-f input{font:700 12.5px Lato,sans-serif;border:1px solid #c9c0b0;padding:5px 7px;text-transform:none;letter-spacing:0}
+.os-hf{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}.os-dk{display:flex;gap:14px;flex-wrap:wrap;align-items:center;min-height:32px}.os-dk>span{display:inline-flex;gap:6px;align-items:center;font-weight:700}.os-f{display:flex;flex-direction:column;gap:3px;font:900 10.5px Lato,sans-serif;text-transform:capitalize}.os-f input{font:700 12.5px Lato,sans-serif;border:1px solid #c9c0b0;padding:5px 7px;text-transform:none;letter-spacing:0}
 .os-k{font:900 11px Lato,sans-serif;text-transform:capitalize;align-self:center}
 .os-row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
 .os-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.os-grid3 .os-card{margin:0}
@@ -667,7 +671,7 @@
     // Post Schedule › Hand-off: every camera card and sound card, and its drive ticks
     cardsAll(){const h=H();const out=[];const c=cfg();for(const d of days()){const r=h&&h.get('os~'+d);if(!r)continue;const o=rec(d);
         for(const cm of c.cams){if(cm.fmt==='Film')continue;for(const n of usedCards(o,cm.id)){const x=((o.cards[cm.id]||{})[n])||{};out.push({d,kind:'cam',cam:cm.id,n,x})}}
-        const sc=String(((o.snd||{}).h||{}).card||'').trim();if(sc)out.push({d,kind:'snd',n:sc})}return out},
+        const sc=String(((o.snd||{}).h||{}).card||'').trim();if(sc)out.push({d,kind:'snd',n:sc,x:sdk(d,o.snd)})}return out},
     cardSet(d,cam,n,k){if(!canEdit()||!/^d\d+$/.test(k))return;mut(+d,o=>{const X=o.cards[cam]=o.cards[cam]||{};const x=X[n]=Object.assign({},X[n]||{});x[k]=!x[k]})},
     sndRate(){const c=cfg();return (c.snd&&c.snd.rate)||''},camFmt(){return cfg().cams.map(x=>x.fmt).filter((v,i,A)=>A.indexOf(v)===i).join(' · ')},
     hasDay(d){const h=H();return !!(h&&h.get('os~'+d))},
@@ -704,6 +708,7 @@
     roll(c,n,k,v){mut(day,o=>{const X=o.rolls[c]=o.rolls[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(['can','rec','scan'].includes(k))x[k]=!x[k];else x[k]=v})},
     // sound
     sndH(k,v){mut(day,o=>{const s=sound(day,o);if(k==='$by')s.by=v;else if(k==='$t'){const t=parseT(v);if(t===undefined){toast('Type a time like 7:10 PM');return false}s.t=t}else s.h=Object.assign({},s.h,{[k]:v});o.snd=s},true)},
+    sndDk(k){mut(day,o=>{const s=sound(day,o);const x=Object.assign({},sdk(day,s));if(x[k])delete x[k];else x[k]=1;s.dk=x;o.snd=s})},
     file(i,k,v){mut(day,o=>{const s=sound(day,o);const f=s.files[i];if(!f)return false;if(k==='circ')f.circ=!f.circ;else f[k]=v;o.snd=s},k!=='circ'&&k!=='type'&&k!=='f')},
     fileAdd(focus){mut(day,o=>{const s=sound(day,o);const last=[...s.files].reverse().find(f=>String(f.f||'').trim());let nx='';if(last){const m=String(last.f).match(/^(.*?)(\d+)(\D*)$/);if(m)nx=m[1]+String(+m[2]+1).padStart(m[2].length,'0')+m[3]}
       const pv=s.files.at(-1)||{};s.files.push({id:nid(),f:nx,sc:pv.sc||'',type:'',desc:'',mic:pv.mic||'',len:'',circ:false,note:''});o.snd=s});const n=sound(day).files.length-1;fk={k:'f'+n+':'+(focus||'f')};restoreFocus()},

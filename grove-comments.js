@@ -97,7 +97,7 @@ body.gcmopen #gcmP{display:flex}
   function long(on){if(!on)return 'the '+toolName();const i=on.indexOf(':'),t=on.slice(0,i),k=on.slice(i+1);
     if(t==='sc'){const s=S[k]||{};const d=dayOfScene(k);return `Sc ${k}${s.ie||s.set?' · '+[s.ie?s.ie+'.':'',s.set||''].join(' ').trim():''}${d?' · Day '+d:''}`}
     if(t==='day'){const D=DAYS[k]||{};return `Day ${k}${D.date?' · '+D.date:''}`}
-    if(t==='cast'){const c=CAST[k]||{};return `Cast ${k}${c.ch?' · '+c.ch:''}${c.actor?' · '+c.actor:''}`}
+    if(t==='cast'){const c=CAST[k]||{};return `Cast ${k}${c.ch?' · '+c.ch:''}${(typeof actorOf==='function'?actorOf(k):c.actor)?' · '+(typeof actorOf==='function'?actorOf(k):c.actor):''}`}
     if(t==='shot'){const x=shotOf(k);return x?`${shotNm(x)}${x.act?' · '+x.act:''}`:'Removed shot'}
     if(t==='sbp'){const p=window.GroveSB&&GroveSB.P(k);return p?`Panel ${GroveSB.label(p)}${p.cap?' · '+p.cap:''}`:'Removed panel'}
     if(t==='light')return `Light ${k}`+((SEQ.key[k]||{}).note?' · '+SEQ.key[k].note:'');return on}

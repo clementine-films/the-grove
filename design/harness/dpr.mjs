@@ -142,7 +142,8 @@ await page.click('.dp-tabs>button:has-text("Back")');await W(1200);ok(await has(
 ok(await val('[data-k="notes"]')==='Lost 20 min to fog at dawn.','notes recorded before are still there');
 await page.click('.dp-tabs>button:has-text("Front")');await W(900);await page.click('.dp-tabs>button:has-text("Back")');await W(900);ok(await has('.dq-cell[data-s="notes"]'),'Front/Back twice');
 ok(await has('.dq-cell[data-s="ot"]'),'Overtime appears once there is overtime');
-await type('[data-k="notes"]','Lost 20 min to fog at dawn.\nSafety meeting 6:05 AM.');await type('[data-k="ot0:r"]','Fog');await type('[data-k="ot0:r"]','Fog delay');ok(await val('[data-k="ot0:r"]')==='Fog delay','overtime reason');
+await type('[data-k="notes"]','Lost 20 min to fog at dawn.\nSafety meeting 6:05 AM.');await type('[data-k="ot:fw"]','Fog');await type('[data-k="ot:fw"]','Fog delay');ok(await val('[data-k="ot:fw"]')==='Fog delay','overtime reason (full crew, worked out from the times)');
+ok(await has('.dq-cell[data-s="ot"] tbody tr:first-child .ggo'),'full crew overtime only shows (1.8)');
 await page.click('.dq-cell[data-s="ot"] .dq-add button');await W(600);await page.click('.dq-cell[data-s="ot"] .dq-add button');await W(600);ok((await page.$$('.dq-cell[data-s="ot"] tbody tr')).length===3,'+ Row twice');
 await page.click('.dq-cell[data-s="ot"] tbody tr:last-child .dqd button');await W(600);await page.click('.dq-cell[data-s="ot"] tbody tr:last-child .dqd button');await W(600);ok((await page.$$('.dq-cell[data-s="ot"] tbody tr')).length===1,'remove row twice');
 await type('[data-k="md:cards"]','2');await type('[data-k="md:cards"]','3');await type('[data-k="md:drv"]','Priya');await type('[data-k="md:drv"]','Priya · Arsh');ok(await val('[data-k="md:cards"]')==='3'&&await val('[data-k="md:drv"]')==='Priya · Arsh','media');
@@ -152,15 +153,8 @@ await type('[data-k="eqn"]','1 sandbag missing');await type('[data-k="eqn"]','1 
 await type('[data-k="tl:c1:l"]','T-01');await type('[data-k="tl:c1:l"]','T-07');await type('[data-k="tl:c1:w"]','Production binder');
 await page.selectOption('[data-k="tl:c1:m"]','Yes');await W(500);await page.selectOption('[data-k="tl:c1:m"]','No');await W(500);ok(await val('[data-k="tl:c1:m"]')==='No'&&await val('[data-k="tl:c1:l"]')==='T-07','talent log');
 const lk=await page.$eval('.dq-cell[data-s="lr"] input.dqf',e=>e.dataset.k);await type(`[data-k="${lk}"]`,'L-01');await type(`[data-k="${lk}"]`,'L-02');ok(await val(`[data-k="${lk}"]`)==='L-02','location log');
-const pn=(await page.$$('#dqPage .dq-cell[data-s="pay"] tbody tr')).length;
-if(pn!==4)console.log('PN',pn,JSON.stringify(await ev(()=>({rows:GroveShell.handle().sens('dprpay~1').rows,dom:[...document.querySelectorAll('#dqPage .dq-cell[data-s="pay"] tbody tr')].map(r=>r.innerText.replace(/\s+/g,' ').slice(0,60)),day:document.querySelector('.dp-top h1').textContent}))));
-await page.click('.dq-cell[data-s="pay"] .dq-add button');await W(700);await page.click('.dq-cell[data-s="pay"] .dq-add button');await W(700);ok((await page.$$('#dqPage .dq-cell[data-s="pay"] tbody tr')).length===pn+2,'+ Payment twice');
-await type(`[data-k="py${pn-1}:t"]`,'Lyft');await type(`[data-k="py${pn-1}:a"]`,'34.10');await type(`[data-k="py${pn-1}:a"]`,'35.10');ok(/\$504\.70/.test(await txt('.dq-cell[data-s="pay"] .dqs')),'payment total recalculates',await txt('.dq-cell[data-s="pay"] .dqs'));
-await page.click('.dq-cell[data-s="pay"] tbody tr:nth-last-child(2) .dqd button');await W(700);ok((await page.$$('#dqPage .dq-cell[data-s="pay"] tbody tr')).length===pn+1,'payment removed');
-// type, then click a button straight away (no Tab): the value saves and the click still lands
-{const before=(await page.$$('#dqPage .dq-cell[data-s="pay"] tbody tr')).length;const k=`py${pn-1}:w`;await page.click(`[data-k="${k}"]`);await page.fill(`[data-k="${k}"]`,'Ride to set');await page.click('.dq-cell[data-s="pay"] .dq-add button',{delay:90});await W(900);
-  ok((await page.$$('#dqPage .dq-cell[data-s="pay"] tbody tr')).length===before+1&&await val(`[data-k="${k}"]`)==='Ride to set','typing then clicking + Payment directly: both happen',[(await page.$$('#dqPage .dq-cell[data-s="pay"] tbody tr')).length,before]);
-  await page.click(`[data-k="${k}"]`);await page.fill(`[data-k="${k}"]`,'Ride to set, Ruth');await page.click('.dp-tabs>button:has-text("Front")',{delay:90});await W(900);await page.click('.dp-tabs>button:has-text("Back")',{delay:90});await W(900);ok(await val(`[data-k="${k}"]`)==='Ride to set, Ruth','typing then switching side directly keeps the value')}
+ok(!(await has('.dq-cell[data-s="pay"] input')),'payments only show on the DPR (1.8: typed in the ledger)');
+ok(await has('.dq-cell[data-s="pay"] tbody .ggo'),'each payment opens its ledger line');
 await type('[data-k="ml:plates"]','22');await type('[data-k="ml:plates"]','23');await type('[data-k="ml:cat"]','Warwick Valley Kitchen');ok(await val('[data-k="ml:plates"]')==='23','meals');
 await type('[data-k="final"]','Good day.');await type('[data-k="final"]','Good day overall.');
 const apd=(await rec(1)).appr;ok(apd===before.r1.appr,'approval recorded before is untouched');
@@ -249,7 +243,9 @@ if(await has('#dqPage')){
   await page.click('.dq-ws');await W(600);await page.click('.dp-sp button:has-text("Confirm")');await W(900);ok(await has('#dqPage'),'blank: confirm again');
   await page.click('.dp-tabs>button:has-text("Back")');await W(1000);
   await type('[data-k="notes"]','First note');await type('[data-k="notes"]','Second note');
-  await page.click('.dq-cell[data-s="pay"] .dq-add button');await W(700);await type('[data-k="py0:t"]','Deli');await type('[data-k="py0:a"]','12.50');ok(/\$12\.50/.test(await txt('.dq-cell[data-s="pay"] .dqs')),'blank: payment');
+  await page.click('.dq-cell[data-s="pay"] .dq-add button');await W(2000);ok(await ev(()=>GroveBoard.tool())==='budget','blank: + Payment opens the ledger');await page.keyboard.type('Deli');await page.keyboard.press('Tab');await W(300);
+  await page.fill('tr.bb-xe [data-k$=".amt"]','12.50');await page.keyboard.press('Tab');await W(600);await page.click('.gtop .gback');await W(1500);
+  ok(/\$12\.50/.test(await txt('.dq-cell[data-s="pay"] .dqs')),'blank: payment');
   await W(600);await type('[data-k="cl:new"]','B001');await W(900);ok((await page.$$('.dq-cell[data-s="cl"] tbody tr')).length===1,'blank: card');
   for(let i=0;i<2;i++){await page.hover('.dq-cell[data-s="media"] h3');await page.click('.dq-cell[data-s="media"] .dq-col');await W(600);ok(!(await has('.dq-cell[data-s="media"]')),'blank: collapse '+i);await page.click('.dp-hid button');await W(600);ok(await has('.dq-cell[data-s="media"]'),'blank: restore '+i)}
   if(await has('.dp-lay button:has-text("Reset sizes")')){await page.click('.dp-lay button:has-text("Reset sizes")');await W(900)}ok(!Object.keys(await ev(()=>GroveDPR.cfg().sz||{})).length,'blank: reset sizes');
