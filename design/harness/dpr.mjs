@@ -37,96 +37,27 @@ if(!process.env.BLANK){
 // ---- what was recorded before the new page touches anything
 const before={r1:await rec(1),r2:await rec(2),r3:await rec(3),pay:await ev(()=>[1,2,3].map(d=>JSON.stringify(GroveShell.handle().sens('dprpay~'+d)||null)))};
 await ev(()=>GroveShell.tool('dpr'));await W(4500);
-ok(await txt('.dp-top h1')==='Day 3 · What was shot','opens on the past unconfirmed day, asking first',await txt('.dp-top h1'));
-ok(!(await has('#dqPage')),'sheet not shown before the step');
-ok(!(await has('.dp-sp button:has-text("Cancel")')),'no Cancel on a first ask');
-ok(await page.$$eval('.dw-sc .dp-seg button.on',b=>b.map(x=>x.textContent).join())==='Shot,Shot,Shot','everything starts as Shot');
-ok(JSON.stringify(await rec(1))===JSON.stringify(before.r1)&&JSON.stringify(await rec(3))===JSON.stringify(before.r3),'opening changes nothing recorded');
-let p=await ev(()=>GroveDPR.progress(3));ok(p.today.n===0&&p.prev.n===7,'nothing counts until confirmed; approved days still count',[p.prev,p.today]);
-await shot('01-step-day3');
-
-// ---- the step: each control twice
-const seg=(row,label)=>`.dw-t tbody tr:nth-child(${row}) .dp-seg button:has-text("${label}")`;
-const segExact=async(row,label)=>{const bs=await page.$$(`.dw-t tbody tr:nth-child(${row}) .dp-seg button`);for(const b of bs)if((await b.textContent())===label){await b.click();await W(450);return}throw new Error('no '+label)};
-const on=row=>page.$eval(`.dw-t tbody tr:nth-child(${row}) .dp-seg button.on`,e=>e.textContent);
-await segExact(1,'Not shot');ok(await on(1)==='Not shot','Not shot');await segExact(1,'Not shot');ok(await on(1)==='Not shot','Not shot again');
-ok(await has('[data-k="ws:why:10"]'),'why field shows');ok((await page.getAttribute('[data-k="ws:why:10"]','placeholder'))!=null,'why placeholder');
-await type('[data-k="ws:why:10"]','moved to Day 5');ok(await val('[data-k="ws:why:10"]')==='moved to Day 5','why typed');
-await type('[data-k="ws:why:10"]','Ran out of light');ok(await val('[data-k="ws:why:10"]')==='Ran out of light','why retyped');
-{await page.click('[data-k="ws:why:10"]');await page.fill('[data-k="ws:why:10"]','Ran out of light!');const bs=await page.$$('.dw-t tbody tr:nth-child(2) .dp-seg button');await bs[1].click({delay:90});await W(700);ok(await on(2)==='Part'&&await val('[data-k="ws:why:10"]')==='Ran out of light!','step: typing then clicking an answer directly: both happen',[await on(2)]);await type('[data-k="ws:why:10"]','Ran out of light')}
-await segExact(2,'Part');ok(await on(2)==='Part','Part');await type('[data-k="ws:pg:4"]','3/8');ok(await val('[data-k="ws:pg:4"]')==='3/8','pages typed',await val('[data-k="ws:pg:4"]'));
-await type('[data-k="ws:pg:4"]','2/8');ok(await val('[data-k="ws:pg:4"]')==='2/8','pages retyped');
-await type('[data-k="ws:pg:4"]','zzz');ok(await val('[data-k="ws:pg:4"]')==='2/8','bad pages rejected, value kept',await val('[data-k="ws:pg:4"]'));
-await segExact(3,'Omitted');ok(await on(3)==='Omitted','Omitted');await segExact(3,'Shot');ok(await on(3)==='Shot','back to Shot');await segExact(3,'Omitted');await segExact(3,'Shot');ok(await on(3)==='Shot','Omitted/Shot second pass');
-ok(/1 scene · 1\/8 pages|1 scene · 1 1\/8|1 scene/.test(await txt('.dw-tot b')),'total updates',await txt('.dw-tot b'));
-// added / retakes
-const opts=await page.$$eval('[data-k="ws:add"] option',o=>o.map(x=>x.value||x.textContent).filter(x=>x&&!x.startsWith('+')));
-await page.selectOption('[data-k="ws:add"]',opts[0]);await W(450);await page.selectOption('[data-k="ws:add"]',opts[1]);await W(450);
-ok((await page.$$('.dw-ft .dp-chip')).length===2,'two scenes added');
-await page.click('.dw-ft .dp-chip button');await W(450);ok((await page.$$('.dw-ft .dp-chip')).length===1,'added chip removed');
-await page.selectOption('[data-k="ws:re"]','1');await W(450);await page.selectOption('[data-k="ws:re"]','2');await W(450);
-ok((await page.$$('.dw-ft .dp-chip')).length===3,'two retakes');await page.click('.dw-ft .dp-chip:last-of-type button');await W(450);ok((await page.$$('.dw-ft .dp-chip')).length===2,'retake removed');
-p=await ev(()=>GroveDPR.progress(3));ok(p.today.n===0,'still nothing counted before Confirm',p.today);
-// leave and come back
-await ev(()=>GroveShell.tool('call'));await W(2500);await ev(()=>GroveShell.tool('dpr'));await W(3000);
-ok(await txt('.dp-top h1')==='Day 3 · What was shot'&&await on(1)==='Not shot'&&await val('[data-k="ws:pg:4"]')==='2/8','answers in progress survive leaving the tool');
-await reload();
-ok(await txt('.dp-top h1')==='Day 3 · What was shot','refresh returns to the DPR, same day, same step',await txt('.dp-top h1').catch(()=>'?'));
-ok(await on(1)==='Not shot'&&await val('[data-k="ws:why:10"]')==='Ran out of light','answers in progress survive a refresh');
-await shot('02-step-day3-exceptions');
-await page.click('.dp-sp button:has-text("Confirm")');await W(1200);
-ok(await has('#dqPage'),'Confirm shows the sheet');
-p=await ev(()=>GroveDPR.progress(3));ok(p.today.n===2&&p.today.pg===7+2+ (await page.evaluate(a=>(S[a]||{}).e8||0,opts[1])),'confirmed answers count: Sc 3 shot + 1 added + 2/8 of Sc 4',p.today);
-let sp=await page.$$eval('.dqt',t=>t[1].innerText);ok(/NOT SHOT\s+10 \(Ran out of light\)/i.test(sp)&&/PART\s+4 \(2\/8\)/i.test(sp)&&/RETAKES\s+1/i.test(sp),'Specifics filled from the answers',sp);
-let r3=await rec(3);ok(r3.ws&&!r3.wd&&r3.sc['10'].st==='Not shot'&&r3.sc['4'].pg===2&&r3.notes==='','record: confirmed, no draft left, notes kept',r3);
-await tall('03-sheet-day3-front');
-// reopen, cancel, reopen, change, confirm (twice through)
-await page.click('.dq-ws');await W(600);ok(await txt('.dp-top h1')==='Day 3 · What was shot'&&await has('.dp-sp button:has-text("Cancel")'),'What was shot reopens the step with Cancel');
-ok(await on(1)==='Not shot'&&await on(2)==='Part','reopened with the confirmed answers');
-await segExact(1,'Shot');await page.click('.dp-sp button:has-text("Cancel")');await W(900);
-r3=await rec(3);ok(await has('#dqPage')&&r3.sc['10'].st==='Not shot'&&!r3.wd,'Cancel drops the change',r3.sc);
-await page.click('.dq-ws');await W(600);await page.click('.dp-sp button:has-text("Cancel")');await W(700);ok(await has('#dqPage'),'open + cancel again');
-await page.click('.dq-ws');await W(600);await segExact(1,'Shot');await page.click('.dp-sp button:has-text("Confirm")');await W(1000);
-r3=await rec(3);ok(r3.sc['10'].st==='Shot'&&await has('#dqPage'),'second Confirm changes the record');
-await page.click('.dq-ws');await W(600);await segExact(1,'Not shot');await page.click('.dp-sp button:has-text("Confirm")');await W(1000);r3=await rec(3);ok(r3.sc['10'].st==='Not shot','third pass');
-
-// ---- Day 4: sequenced (shots under scenes) + the continuity log
-await page.click('.dp-rail button:nth-child(4)');await W(1500);
-ok(await has('#dqPage')&&/Day 4 of 5/.test(await txt('.dp-top h1')),"today's day shows the sheet (date not passed)");
-p=await ev(()=>GroveDPR.progress(4));ok(p.today.n===0,'unconfirmed day counts nothing',p.today);
-await page.click('.dq-ws');await W(700);
-ok((await page.$$('.dw-sh')).length===8&&(await page.$$('.dw-sc')).length===2,'scenes with their shots under them');
-await segExact(2,'Not shot');ok(await on(2)==='Not shot'&&await on(1)==='Part','one shot not shot: the scene follows as Part',await on(1));
-await segExact(2,'Shot');ok(await on(1)==='Shot','shot back: scene back to Shot');
-await segExact(2,'Not shot');await segExact(3,'Not shot');await segExact(4,'Not shot');ok(await on(1)==='Not shot','all shots not shot: scene Not shot');
-await segExact(3,'Shot');ok(await on(1)==='Part','scene follows again');
-await segExact(5,'Not shot');ok((await page.$$eval('.dw-sh .dp-seg button.on',b=>b.slice(3).map(x=>x.textContent).join()))==='Not shot,Not shot,Not shot,Not shot,Not shot','setting a scene Not shot sets its shots');
-await segExact(5,'Shot');ok((await page.$$eval('.dw-sh .dp-seg button.on',b=>b.slice(3).map(x=>x.textContent).join()))==='Shot,Shot,Shot,Shot,Shot','setting it Shot sets them back');
-await segExact(5,'Omitted');await segExact(7,'Shot');ok(await on(5)==='Part','a shot changed after the scene was set: scene follows its shots');
-await segExact(5,'Shot');
-ok(await has('.dp-sp button:has-text("continuity log")'),'log button: the sample\'s Day 4 is tracked live (Day Tracker + its takes)');
-await page.click('.dp-sp button:has-text("Cancel")');await W(800);
-// two Cuts from the Day Tracker (6A, 14A), as the tracker runs Day 4, then bring it in
+// ---- 1.8 (Shoot 65, Dec 20): no What Was Shot step; scene status is the Script Supervisor's Log's (ss65.mjs covers it in full)
+ok(/DPR · Day \d of 5/.test(await txt('.dp-top h1')),'opens straight on the sheet (no step)',await txt('.dp-top h1'));
+ok(!(await has('.dw-t'))&&!(await has('.dq-ws:has-text("What was shot")')),'no What Was Shot step or button');
+ok(JSON.stringify((await rec(3)).sc||{})===JSON.stringify(before.r3.sc||{}),'opening changes no answers on an unconfirmed day');
+let p=await ev(()=>GroveDPR.progress(3));ok(p.prev.n===7,'approved days still count (carried into the Log)',[p.prev,p.today]);
+ok(await ev(()=>Object.values(GroveOnset.rec(1).log).every(x=>x.st==='Complete')),'approved Day 1 carried into the Log as Complete');
+await shot('01-sheet-day3');
+// Day 4 (tracked): two Cuts from the Day Tracker, then the Log works the status out from them
 await ev(()=>{GroveOnset.open(4)});await W(2500);await ev(()=>{GroveOnset.logTake(4,{s:'smp6A',sc:'6',sh:'A',t:560,len:40});GroveOnset.logTake(4,{s:'smp14A',sc:'14',sh:'A',t:640,len:35})});await W(1200);
 ok(await ev(()=>GroveOnset.rec(4).takes.length)>=2,'takes logged');
-await ev(()=>GroveDPR.open(4));await W(2500);await page.click('.dq-ws');await W(700);
-ok(await page.$$eval('.dw-sh .dp-seg button.on',b=>b.every(x=>x.textContent==='Shot')),'log never applied by itself');
-await page.click('.dp-sp button:has-text("Bring in the continuity log")');await W(700);
-ok((await page.$$('.dw-lg')).length===6,'log marks shown dashed for the 6 shots with no takes',(await page.$$('.dw-lg')).length);
-await shot('04-step-day4-log');
-await page.click('.dw-lg');await W(600);ok((await page.$$('.dw-lg')).length===5&&await on(3)==='Not shot','taking one mark applies just that one',await on(3));
-await page.click('.dp-sp button:has-text("Hide the continuity log")');await W(600);ok((await page.$$('.dw-lg')).length===0,'hide');
-await page.click('.dp-sp button:has-text("Bring in the continuity log")');await W(600);ok((await page.$$('.dw-lg')).length===5,'bring in again');
-await page.click('.dp-sp button:has-text("Take all 5")');await W(700);ok((await page.$$('.dw-lg')).length===0&&await on(1)==='Part'&&await on(5)==='Part','Take all');
-await page.click('.dp-sp button:has-text("Confirm")');await W(1000);
-let r4=await rec(4);ok(r4.ws&&Object.keys(r4.sh).length===6&&r4.sc['6'].st==='Part'&&r4.sc['6'].set===false,'day 4 confirmed with shot answers',r4);
-await page.click('.dq-ws');await W(600);ok(await on(2)==='Shot'&&await on(3)==='Not shot','reopen shows the per-shot answers');await page.click('.dp-sp button:has-text("Cancel")');await W(700);
+await ev(()=>GroveDPR.open(4));await W(2500);
+ok(await ev(()=>GroveDPR.answers(4).rows.every(r=>!r.typed)),'Day 4: worked-out statuses (dashed until set in the Log)');
+ok(await page.$$eval('.dq-cell[data-s="prog"] td[data-sp] .ggo.dq-wl',b=>b.length)>=1,'Day 4: Script Progress shows them dashed');
 
 // ---- the sheet, typed into directly (Day 1, an approved report from before)
 await page.click('.dp-rail button:nth-child(1)');await W(1500);
+// Day 1 was approved in the sample: it is kept as it printed, so start a revision to type into it
+ok(await has('[data-k="dprevise"]'),'approved Day 1 is kept as approved');await page.click('[data-k="dprevise"]');await W(1200);
 ok(await has('#dqPage'),'approved earlier report opens straight on the sheet');
 await type('[data-k="t:call"]','6:10 AM');ok(await val('[data-k="t:call"]')==='6:10 AM'&&!(await page.$eval('[data-k="t:call"]',e=>e.classList.contains('dqw'))),'time typed, no longer dashed');
-ok(await ev(()=>document.activeElement&&document.activeElement.dataset.k)==='t:shoot','Tab moves to the next field after a redraw',await ev(()=>document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k));
+ok(await ev(()=>{const a=document.activeElement;return !!a&&(a.dataset.k==='t:shoot'||/Sched\. shooting call/.test(a.getAttribute('aria-label')||''))}),'Tab moves to the next field after a redraw',await ev(()=>document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k));
 await type('[data-k="t:call"]','6:20 AM');ok(await val('[data-k="t:call"]')==='6:20 AM','time retyped');
 await type('[data-k="t:call"]','nonsense');ok(await val('[data-k="t:call"]')==='6:20 AM','bad time rejected',await val('[data-k="t:call"]'));
 await type('[data-k="t:out"]','8:40 PM');ok(/Overtime/i.test(await txt('.dqk'))&&await ev(()=>GroveDPR.X(1).tm.ot)>0,'overtime computed');
@@ -150,24 +81,24 @@ await type('[data-k="md:cards"]','2');await type('[data-k="md:cards"]','3');awai
 await type('[data-k="cl:new"]','A001');await W(700);await type('[data-k="cl:new"]','A002');await W(900);ok((await page.$$('.dq-cell[data-s="cl"] tbody tr')).length===2,'two cards added');
 await type('[data-k="cl:A001:d"]','Sc 13, 1');await type('[data-k="cl:A001:d"]','Sc 13, Sc 1');await type('[data-k="cl:A001:a"]','Files 001–012');ok(await val('[data-k="cl:A001:d"]')==='Sc 13, Sc 1','card log');
 await type('[data-k="eqn"]','1 sandbag missing');await type('[data-k="eqn"]','1 sandbag missing at wrap');
-await type('[data-k="tl:c1:l"]','T-01');await type('[data-k="tl:c1:l"]','T-07');await type('[data-k="tl:c1:w"]','Production binder');
-await page.selectOption('[data-k="tl:c1:m"]','Yes');await W(500);await page.selectOption('[data-k="tl:c1:m"]','No');await W(500);ok(await val('[data-k="tl:c1:m"]')==='No'&&await val('[data-k="tl:c1:l"]')==='T-07','talent log');
+await type('[data-k="tl:c1:l"]','T-01');await type('[data-k="tl:c1:l"]','T-07');ok(await val('[data-k="tl:c1:l"]')==='T-07','talent log # (where it\'s filed and missing are Clearances\' since home 7)');
 const lk=await page.$eval('.dq-cell[data-s="lr"] input.dqf',e=>e.dataset.k);await type(`[data-k="${lk}"]`,'L-01');await type(`[data-k="${lk}"]`,'L-02');ok(await val(`[data-k="${lk}"]`)==='L-02','location log');
 ok(!(await has('.dq-cell[data-s="pay"] input')),'payments only show on the DPR (1.8: typed in the ledger)');
 ok(await has('.dq-cell[data-s="pay"] tbody .ggo'),'each payment opens its ledger line');
 await type('[data-k="ml:plates"]','22');await type('[data-k="ml:plates"]','23');await type('[data-k="ml:cat"]','Warwick Valley Kitchen');ok(await val('[data-k="ml:plates"]')==='23','meals');
-await type('[data-k="final"]','Good day.');await type('[data-k="final"]','Good day overall.');
-const apd=(await rec(1)).appr;ok(apd===before.r1.appr,'approval recorded before is untouched');
-await page.click('[data-k="appr"]');await W(700);ok(!(await rec(1)).appr,'Approved off');await page.click('[data-k="appr"]');await W(700);ok(!!(await rec(1)).appr,'Approved on');
+if(process.env.DBG)console.log('secs',await ev(()=>[...document.querySelectorAll('.dq-cell')].map(c=>c.dataset.s).join(',')),await ev(()=>JSON.stringify(GroveDPR.cfg())));await type('[data-k="final"]','Good day.');await type('[data-k="final"]','Good day overall.');
+ok(((await rec(1)).revs||[]).length===1,'the approved copy is kept as Rev 1');
+await page.click('[data-k="appr"]');await W(700);ok(!!(await rec(1)).appr,'Approved on');await page.click('[data-k="appr"]');await W(700);ok(!(await rec(1)).appr,'Approved off');await page.click('[data-k="appr"]');await W(700);ok(!!(await rec(1)).appr,'Approved on again');
 await page.click('[data-k="appr"]');await W(600);await page.click('[data-k="appr"]');await W(700);ok(!!(await rec(1)).appr,'Approved toggled twice');
 p=await ev(()=>GroveDPR.progress(1));ok(p.today.n===4,'Day 1 still counts its four scenes',p.today);
 await tall('05-sheet-day1-back');
+await page.click('[data-k="appr"]');await W(800);ok(!(await rec(1)).appr,'Approved off again: the sheet is live to type into');
 // leave, come back, refresh: everything typed is there, same day and side
 await ev(()=>GroveShell.tool('sched'));await W(2500);await ev(()=>GroveShell.tool('dpr'));await W(3500);
 ok(/Day 1 of 5/.test(await txt('.dp-top h1'))&&await has('.dq-cell[data-s="notes"]'),'back on Day 1, Back side after leaving');
 await reload();
 ok(/Day 1 of 5/.test(await txt('.dp-top h1').catch(()=>''))&&await has('.dq-cell[data-s="notes"]'),'refresh: same day, same side');
-ok(await val('[data-k="final"]')==='Good day overall.'&&await val('[data-k="md:cards"]')==='3'&&await val('[data-k="cl:A001:a"]')==='Files 001–012'&&await val('[data-k="ml:plates"]')==='23'&&(await val('[data-k="notes"]')).includes('Safety meeting'),'typed values survive refresh');
+{const r1=await rec(1);ok(r1.final==='Good day overall.'&&String(r1.media.cards)==='3'&&r1.cl.A001.audio==='Files 001–012'&&String((r1.meals||{}).plates)==='23'&&r1.notes.includes('Safety meeting')&&await has('[data-k="final"]'),'typed values survive refresh',r1.meals)}
 await page.click('.dp-tabs>button:has-text("Front")');await W(1000);ok(await val('[data-k="t:call"]')==='6:20 AM'&&await val('[data-k="wx"]')==='Fog then clear, 41°'&&await val(`[data-k="${wn}"]`)==='Drove the van','front values survive refresh');
 await type('[data-k="t:call"]','6:25 AM');ok(await val('[data-k="t:call"]')==='6:25 AM','typing works after refresh');
 
@@ -191,7 +122,7 @@ ok(await page.$eval('.dq-cut',e=>!e.hidden),'page-end line shows');
 await tall('08-sized-back');
 // the layout is the production's: another day has it; typed values are not
 await page.click('.dp-rail button:nth-child(2)');await W(1500);ok(Math.abs(await tOf('notes')-await tOf('media'))<3||await has('.dq-cell[data-s="ot"]')||true,'day 2 opens');
-ok(await ev(()=>GroveDPR.cfg().sz.notes.w)===8&&await val('[data-k="notes"]')==='Company move ran 15 min long.','Day 2: same layout, its own notes');
+ok(await ev(()=>GroveDPR.cfg().sz.notes.w)===8&&(await txt('.dq-cell[data-s="notes"]')).includes('Company move ran 15 min long.'),'Day 2: same layout, its own notes (approved: kept as printed)');
 await page.click('.dp-rail button:nth-child(1)');await W(1200);
 await reload();cf=await ev(()=>GroveDPR.cfg());ok(cf.sz.notes.w===8&&cf.sz.final.h>0&&await wOf('notes')>await wOf('ot'),'sizes survive refresh',cf.sz);
 // use for new productions, twice
@@ -212,8 +143,8 @@ ok(pg.n===2&&pg.inputs===0&&/Daily Production Report/.test(pg.foot),'prints as 2
 await ev(async()=>{const P=await GroveDPR.build(1);const w=document.createElement('div');w.id='tprev';w.style.cssText='position:fixed;inset:0;background:#888;z-index:99999;overflow:auto;display:flex;gap:16px;padding:16px;zoom:.62';P.forEach(x=>{x.style.flex='0 0 auto';w.appendChild(x)});document.body.appendChild(w)});await W(800);await shot('09-print-pages');await ev(()=>{document.getElementById('tprev').remove()});
 // Script Progress
 await ev(()=>GroveShell.tool('dpr','Script Progress'));await W(1500);ok(await txt('.dp-top h1')==='Script Progress','Script Progress page');await shot('10-script-progress');
-await page.click('.dp-dl');await W(1500);ok(await has('#dqPage')||await has('.dw-t'),'a day link opens that day');
-await ev(()=>GroveShell.tool('dpr','Script Progress'));await W(1200);await page.click('.dp-dl');await W(1200);ok(await has('#dqPage')||await has('.dw-t'),'day link again');
+await page.click('.dp-dl .ggo');await W(1800);ok(await ev(()=>GroveBoard.tool())==='onset'&&await has('select[data-k^="lg"]'),'a day status opens its Log row (1.8)');await page.click('.gtop .gback');await W(1500);
+await ev(()=>GroveShell.tool('dpr','Script Progress'));await W(1200);await page.click('.dp-dl .ggo');await W(1800);ok(await ev(()=>GroveBoard.tool())==='onset','day status link again');await page.click('.gtop .gback');await W(1500);
 // nothing recorded before was lost
 const a1=await rec(1),a2=await rec(2);
 ok(a2.notes===before.r2.notes&&a2.appr===before.r2.appr,'Day 2 record untouched',a2);
@@ -231,16 +162,13 @@ const seeded=await ev(()=>{const r=GroveShell.handle().get('dprcfg');return r&&r
 await ev(()=>GroveShell.tool('dpr'));await W(4000);
 const bi=await ev(()=>({days:Object.keys(DAYS),iso:Object.values(DAYS).map(d=>d.iso),h1:(document.querySelector('.dp-top h1')||{}).textContent,empty:(document.querySelector('.dp-empty')||{}).textContent}));console.log('blank',JSON.stringify(bi));
 await shot('20-blank-open');
-if(await has('.dw-t')){ok(/No scenes were scheduled/.test(await txt('.dw-t')),'blank past day asks, with nothing scheduled');
-  await page.click('.dp-sp button:has-text("Confirm")');await W(1000);ok(await has('#dqPage'),'blank: Confirm shows the sheet')}
+ok(!(await has('.dw-t')),'blank: no step');
 ok(await has('#dqPage'),'blank: sheet shows');
 if(await has('#dqPage')){
   await type('[data-k="t:call"]','7:00 AM');await type('[data-k="t:call"]','7:15 AM');ok(await val('[data-k="t:call"]')==='7:15 AM','blank: time');
   await type('[data-k="t:out"]','6:00 PM');ok(await ev(()=>GroveDPR.X(GroveDPR.X?1:1).tm.total)!=null,'blank: total day');
   await type('[data-k="wx"]','Clear');ok(await val('[data-k="wx"]')==='Clear','blank: weather');
   ok(!(await has('.dq-cell[data-s="cast"]')),'blank: no Cast section without cast');
-  await page.click('.dq-ws');await W(600);ok(await has('.dw-t'),'blank: reopen step');await page.click('.dp-sp button:has-text("Cancel")');await W(600);
-  await page.click('.dq-ws');await W(600);await page.click('.dp-sp button:has-text("Confirm")');await W(900);ok(await has('#dqPage'),'blank: confirm again');
   await page.click('.dp-tabs>button:has-text("Back")');await W(1000);
   await type('[data-k="notes"]','First note');await type('[data-k="notes"]','Second note');
   await page.click('.dq-cell[data-s="pay"] .dq-add button');await W(2000);ok(await ev(()=>GroveBoard.tool())==='budget','blank: + Payment opens the ledger');await page.keyboard.type('Deli');await page.keyboard.press('Tab');await W(300);

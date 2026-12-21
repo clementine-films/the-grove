@@ -84,11 +84,12 @@
     return L.map(x=>{const c=(p.cp||{})[x.k]||{};return Object.assign(x,{d:x.k==='ret'?(c.d||p.ret||''):(c.d||''),done:!!c.done})})}
 
   // ---------- flags
-  function dprMiss(sc){const out=[];const h=K().H();if(!h)return out;for(const [id,r] of h.records){if(!r||r.x||!/^dpr~/.test(id)||!r.d||!r.d.sc)continue;const x=r.d.sc[sc];if(!x)continue;
-      let ok=true;try{if(window.GroveDPR&&GroveDPR.confirmed)ok=GroveDPR.confirmed(r.d)}catch(z){}if(ok&&(x.st==='Not shot'||x.st==='Omitted'))out.push({d:+id.slice(4),st:x.st})}return out}
+  // a scene's status is the Script Supervisor's Log's (1.8, Shoot 65); counted once set there or the day's DPR is filed
+  function dprMiss(sc){const out=[];if(!(window.GroveDPR&&GroveDPR.scStat))return out;let ks=[];try{ks=Object.keys(DAYS).map(Number).sort((x,y)=>x-y)}catch(z){}
+    for(const d of ks){let L=[];try{L=GroveDPR.scStat(d)}catch(z){continue}const x=L.find(r=>String(r.sc)===String(sc));if(x&&x.counted&&(x.st==='Not shot'||x.st==='Omitted'))out.push({d,st:x.st})}return out}
   function flags(c){const p=P(c);if(p.pass)return [];const out=[];
     for(const sc of promScs(p)){if(typeof S!=='undefined'&&!S[sc])out.push({t:`SC ${sc} OMITTED`,l:`Sc ${sc} is promised but no longer in the script.`,r:1});
-      else for(const x of dprMiss(sc))out.push({t:`SC ${sc} ${x.st.toUpperCase()} · DAY ${x.d}`,l:`Sc ${sc} is promised and the Day ${x.d} DPR marks it ${x.st}.`,r:1})}
+      else for(const x of dprMiss(sc))out.push({t:`SC ${sc} ${x.st.toUpperCase()} · DAY ${x.d}`,l:`Sc ${sc} is promised and Day ${x.d}'s Script Supervisor's Log marks it ${x.st}.`,r:1})}
     if(p.ex&&String(p.cat||'').trim()){const cat=String(p.cat).trim().toLowerCase();const re=new RegExp('\\b'+cat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'s?\\b','i');
       for(const o of K().all('clc')){if(o.id===c.id||o.nn)continue;const op=o.pl?P(o):null;if(op&&op.pass)continue;
         const same=op?String(op.cat||'').trim().toLowerCase()===cat:o.kind==='Brands & Logos'&&re.test(o.n||'');if(same)out.push({t:'COMPETING BRAND',l:`${o.n||'Another brand'} is also on screen in ${p.cat} (this deal is exclusive).`})}}

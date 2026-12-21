@@ -4,8 +4,9 @@
    part's bottom edge (height) or side edge (width, 12-column grid) to size it. Sizes and collapsed parts are the
    production's layout for every day (dprcfg); what's typed belongs to that day (dpr~D).
    Source of truth: what she types. Times start from the plan (call sheet / schedule) shown dashed until typed over.
-   "What was shot": a past shoot day asks first. Everything starts as Shot, she changes the exceptions, and nothing
-   counts until she confirms (dpr~D.ws). On-Set Paperwork only SUGGESTS; the continuity log is shown dashed to confirm.
+   Scene status (1.8, Shoot 65, agreed Dec 20): the Script Supervisor's Log (On-Set Paperwork) is the only place it is set;
+   Script Progress and Scheduled Scenes show it, each a link to that row of the Log. A status the Log worked out counts and
+   shows dashed until someone sets it; the Approved box and signatures are the sign-off. Added scenes and retakes stay here.
    Records (area 'dpr'):  dpr~D  the day's answers     dprcfg  {hide, sz}
    Payments are money: sens dprpay~D (k 'money'); they flow into Budget & Books expenses. */
 (function(){
@@ -34,7 +35,7 @@
   const blank=()=>({t:{},sc:{},add:[],re:[],cast:{},crew:{},notes:'',ot:null,media:{},sh:{},cl:{},eqn:null,tal:{},lr:{},meals:{},final:'',weather:null});
   function rec(d){const h=H();const r=h&&h.get('dpr~'+d);return Object.assign(blank(),r&&r.d?clone(r.d):{})}
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('dpr~'+d,{t:'dpr',ar:'dpr',w:['dpr'],d:o})}
-  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);keepOld(d,o);if(fn(o)===false)return;
+  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);if(fn(o)===false)return;
     // approved before approvals were kept: it is kept as it stands after this change
     if(o.appr&&!o.frz&&!o._rev)try{o.frz=freezeOf(Object.assign({},X(d),{o}))}catch(x){}delete o._rev;put(d,o);if(!keep)later()}
   function cfg(){const h=H();const r=h&&h.get('dprcfg');return Object.assign({hide:{},sz:{}},r&&r.d?clone(r.d):{})}
@@ -68,9 +69,9 @@
       out[k]={v:typed?o.t[k]:(tr!=null?tr:p[k]),typed,plan:p[k],tr,sug:sg,src:sg!=null?'Paperwork':''}}
     const st=out.call.v,en=out.out.v;const total=st!=null&&en!=null?en-st:null;const ot=total!=null?Math.max(0,total-(+P.maxDay||12)*60):0;return {T:out,total,ot}}
 
-  // ---------- "what was shot": her answers are the record; nothing counts until she confirms
-  // dpr~D: sc {sc:{st,set,pg,why}} · sh {shotId:'N'} (only the shots NOT shot) · add · re · ws (when she confirmed) · wd (answers in progress)
-  // DPRs filed before this step (approved, or with a status typed) count as confirmed and keep reading the way they did.
+  // ---------- scene status: the Script Supervisor's Log's (GroveOnset.logRows); added scenes and retakes: dpr~D.add / re
+  // Before Dec 20 the DPR kept its own answers (dpr~D.sc, sh, ws from the What Was Shot step). Those confirmed answers are
+  // written into the Log where the Log has nothing set (carry, once per day: dpr~D.lgc); until then they show through here.
   const todayIso=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
   const past=d=>{const i=(DAYS[d]||{}).iso;return !!i&&i<todayIso()};
   const confirmed=o=>!!o.ws||!!o.appr||Object.values(o.sc||{}).some(x=>x&&x.st)||(o.add||[]).length>0||(o.re||[]).length>0;
@@ -80,7 +81,21 @@
   const LVon=d=>{try{return !!(window.GroveLive&&GroveLive.has(d))}catch(x){return false}};
   function trAdd(d,have){if(!LVon(d))return [];have=have||new Set(sched(d).map(x=>x.sc));return GroveLive.addedSc(d).filter(x=>!have.has(x.sc)).map(x=>({sc:x.sc,pg:(S[x.sc]||{}).e8||0,k:x.k,tr:1}))}
   const joinAdd=(T,L)=>T.concat(L.filter(x=>!T.some(y=>y.sc===x.sc)));
-  function answers(d,o,m,f){o=o||rec(d);const L=sched(d,m);const ok=confirmed(o);const old=ok&&!o.ws;const log={};let anyTakes=false;
+  const LS={Complete:'Shot',Part:'Part','Not shot':'Not shot',Omitted:'Omitted'};
+  let useOld=false;
+  // the Log's rows by scene; a day not carried over yet shows the DPR's own confirmed answers where the Log has nothing set
+  function logOf(d){const m={};try{for(const r of GO().logRows(d))m[r.sc]=r}catch(x){}
+    const o=rec(d);if(!o.lgc&&(o.ws||confirmed(o))){try{for(const r of answersOld(d,o).rows){const x=m[r.sc];if(!r.st||(x&&x.stT))continue;
+      m[r.sc]=Object.assign({},x||{},{sc:r.sc,st:r.st==='Shot'?'Complete':r.st,stT:true,pg:r.st==='Part'?r.pg:(x?x.pg:null),why:r.why||(x&&x.why)||''})}}catch(z){}}
+    return m}
+  function answers(d,o,m,f){if(useOld)return answersOld(d,o,m,f);o=o||rec(d);const L=sched(d,m);const lg=logOf(d);
+    const rows=L.map(x=>{const r=lg[x.sc]||{};const st=LS[r.st]||'Not shot';const pg=st==='Shot'?x.e8:st==='Part'?(r.pg!=null?r.pg:0):0;
+      return Object.assign({},x,{st,typed:!!r.stT,pg,pgT:r.pg!=null,why:r.why||''})});
+    const add=joinAdd(trAdd(d,new Set(L.map(x=>x.sc))),(o.add||[]).map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)})));
+    const re=(o.re||[]).map(x=>String(x));
+    return {ok:true,filed:dprFiled(d,o),rows,add,re,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)},
+      omit:rows.filter(r=>r.st==='Omitted').map(r=>r.sc)}}
+  function answersOld(d,o,m,f){o=o||rec(d);const L=sched(d,m);const ok=confirmed(o);const old=ok&&!o.ws;const log={};let anyTakes=false;
     if(old){try{const fd=f||F(d)||{};for(const r of fd.rows||[])log[r.sc]=r;anyTakes=!!fd.takes}catch(x){}}
     const rows=L.map(x=>{const A=o.sc[x.sc]||{};const lg=log[x.sc];const sug=old&&anyTakes&&lg?(lg.st==='Complete'?'Shot':lg.st==='Part'?'Part':'Not shot'):null;
       const st=ok?(A.st||sug||'Shot'):null;const pgSug=lg&&lg.st==='Part'&&lg.pg!=null?lg.pg:null;
@@ -95,33 +110,16 @@
     const A=answers(d);const to={n:prev.n+A.today.n,pg:prev.pg+A.today.pg};om+=A.omit.length;
     return {tot,prev,today:A.today,to,rem:{n:Math.max(0,tot.n-to.n-om),pg:Math.max(0,tot.pg-to.pg)},A}}
 
-  // a DPR filed before this step existed: the first change to it writes down the answers it was already showing, so they stay hers
-  function keepOld(d,o){if(o.ws||!confirmed(o))return;const A=answers(d,o);for(const r of A.rows){const x=o.sc[r.sc]=Object.assign({},o.sc[r.sc]||{});x.st=r.st;x.set=true;if(r.st==='Part'&&x.pg==null&&r.pgSug!=null)x.pg=r.pgSug}o.ws=o.appr||Date.now()}
-  // the step's working answers: everything starts as Shot, what's already on the DPR carries in
-  function start(d,o){const D={sc:{},sh:Object.assign({},o.sh||{}),add:clone(o.add||[]),re:clone(o.re||[]),log:false};const A0=answers(d,o);
-    for(const r of A0.rows){const A=o.sc[r.sc]||{};const x=D.sc[r.sc]={st:A.st||r.st||'Shot',set:o.ws?!!A.set:!!(A.st||r.sug)};if(A.pg!=null)x.pg=A.pg;else if(r.st==='Part'&&r.pgSug!=null)x.pg=r.pgSug;if(A.why)x.why=A.why;
-      if(x.set&&(x.st==='Not shot'||x.st==='Omitted'))for(const sh of shotsOf(d))if(String(sh.sc)===r.sc)D.sh[sh.id]='N'}
-    return D}
-  const draft=(d,o)=>o.wd?clone(o.wd):start(d,o);
-  // what the continuity log marked, per shot (it has takes or it doesn't) and per scene: shown dashed, never applied by itself
-  // the log: the Day Tracker (what was marked Not shot, absorbed, merged or done) over the take log in On-Set Paperwork
-  function logMarks(d){const out={on:false,sh:{},sc:{}};try{const r=GO().rec(d);if(r.takes.length){out.on=true;
-      for(const s of shotsOf(d))out.sh[s.id]=r.takes.some(t=>t.s===s.id)?'Shot':'Not shot';
-      for(const x of (F(d)||{}).rows||[])out.sc[x.sc]={st:x.st==='Complete'?'Shot':x.st==='Part'?'Part':'Not shot',pg:x.st==='Part'&&x.pg!=null?x.pg:null}}}catch(z){}
-    const L=LV(d);if(L){out.on=true;for(const s of shotsOf(d))if(L.sh[s.id])out.sh[s.id]=L.sh[s.id];
-      // a scene whose every shot was cut from the film: Omitted
-      const by={};for(const s of shotsOf(d))(by[s.sc]=by[s.sc]||[]).push(s);for(const sc in by)if(by[sc].every(s=>L.cut[s.id]))out.sc[sc]={st:'Omitted',pg:null}}
-    return out}
-  function stepModel(d,o){o=o||rec(d);const D=draft(d,o);const SH=shotsOf(d);const LG=D.log?logMarks(d):{on:false,sh:{},sc:{}};let diff=0;
-    const rows=sched(d).map(x=>{const shots=SH.filter(s=>String(s.sc)===x.sc);const A=D.sc[x.sc]||{st:'Shot'};const nN=shots.filter(s=>D.sh[s.id]==='N').length;
-      const st=A.set||!shots.length?(A.st||'Shot'):(nN===0?'Shot':nN===shots.length?'Not shot':'Part');
-      const pg=st==='Shot'?x.e8:st==='Part'?(A.pg!=null?A.pg:0):0;
-      const sh=shots.map(s=>{const v=D.sh[s.id]==='N'?'Not shot':'Shot';const lg=LG.on&&LG.sh[s.id]&&LG.sh[s.id]!==v?LG.sh[s.id]:null;if(lg)diff++;return {s,v,lg}});
-      const l=LG.on&&(!shots.length||(LG.sc[x.sc]&&LG.sc[x.sc].st==='Omitted'))?LG.sc[x.sc]:null;const lg=l&&l.st!==st?l:null;if(lg)diff++;
-      return Object.assign({},x,{st,pg,pgT:A.pg!=null,why:A.why||'',sh,lg})});
-    const add=joinAdd(trAdd(d),D.add.map(x=>({sc:String(x.sc),pg:x.pg!=null?x.pg:((S[x.sc]||{}).e8||0)})));
-    return {D,rows,add,re:D.re.map(String),diff,hasLog:logMarks(d).on,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)}}}
-  function mutD(fn){const d=day;mut(d,o=>{const D=draft(d,o);if(fn(D,o)===false)return false;o.wd=D})}
+  // the DPR's confirmed answers go into the Log once (an approved DPR is first kept as it printed)
+  function carry(only){const h=H();if(!h||!GO()||!GO().carryIn||!GO().canLog())return;
+    for(const d of (only!=null?[+only]:days())){const r=h.get('dpr~'+d);if(!r||!r.d||r.d.lgc)continue;const o=Object.assign(blank(),clone(r.d));if(!o.ws&&!confirmed(o))continue;
+      if(o.appr&&!o.frz&&canEdit()){useOld=true;try{o.frz=freezeOf(Object.assign({},X(d),{o}))}catch(x){}finally{useOld=false}}
+      const out={};try{for(const x of answersOld(d,o).rows)if(x.st)out[x.sc]={st:x.st==='Shot'?'Complete':x.st,pg:x.st==='Part'?x.pg:null,why:x.why}}catch(x){continue}
+      if(GO().carryIn(d,out)&&canEdit()){o.lgc=1;put(d,o)}}}
+  // a scene's status, as the DPR shows it: a link to its row in the Script Supervisor's Log (dashed until set there)
+  const logDest=(d,sc)=>({t:'onset',p:'Continuity',f:`select[data-k="lg${sc}:st"]`,o:{os:{day:+d,contTab:'daily'}},title:"Set in the Script Supervisor's Log"});
+  const stLink=(ed,d,r,txt)=>ed&&window.GroveGo?GroveGo.fact(e(txt),logDest(d,r.sc),r.typed?'':'dq-wl'):e(txt);
+  const dprFiled=(d,o)=>{if(o&&(o.appr||confirmed(o)))return true;try{const L=GO().rec(d).log||{};return Object.values(L).some(x=>x&&x.st)}catch(x){return false}};
 
   // ---------- sections (each can be collapsed; each appears only when relevant) and their size on the sheet
   const FRONT=[['times','Recorded Times'],['prog','Script Progress'],['sched','Scheduled Scenes'],['cast','Cast'],['crew','Crew']];
@@ -172,11 +170,15 @@
   function sections_(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
     if(sd==='front'){
       if(on('times'))S_('times','Recorded Times',kv(6,TIMES.map(([k,l])=>[l,tf(ed,'t:'+k,T[k],`GroveDPR.t('${k}',this.value)`,l)]).concat([['Total day',e(dur(tm.total))||'—'],['Overtime',tm.ot?e(dur(tm.ot)):'—']])));
-      if(on('prog')){const A=pr.A;const ls=st=>A.rows.filter(r=>r.st===st).map(r=>r.sc+(r.why?' ('+r.why+')':'')).join(', ')||'—';const part=A.rows.filter(r=>r.st==='Part').map(r=>`${r.sc} (${pages(r.pg)}${r.why?', '+r.why:''})`).join(', ');
-        const sp=[['Shot',ls('Shot')]].concat(part?[['Part',part]]:[],[['Not shot',ls('Not shot')],['Added',A.add.map(x=>x.sc).join(', ')||'—'],['Retakes',A.re.join(', ')||'—'],['Omitted',ls('Omitted')]]);
+      if(on('prog')){const A=pr.A;const ls=st=>A.rows.filter(r=>r.st===st).map(r=>stLink(ed,d,r,r.sc+(r.why?' ('+r.why+')':'')));
+        const part=A.rows.filter(r=>r.st==='Part').map(r=>{const x=[r.pgT?pages(r.pg):'',r.why].filter(Boolean).join(', ');return stLink(ed,d,r,r.sc+(x?` (${x})`:''))});const J=L=>L.join(', ')||'—';
+        const sp=[['Shot',J(ls('Shot'))]].concat(part.length?[['Part',J(part)]]:[],[['Not shot',J(ls('Not shot'))],['Added',addReCell(ed,d,A,'add')],['Retakes',addReCell(ed,d,A,'re')],['Omitted',J(ls('Omitted'))]]);
+        const lq=ed&&canEdit()&&landRows(d,A).length;
         S_('prog','Script Progress',`<div class="dq-two">${tbl([[''],['Scenes'],['Pages']],[['Script total',pr.tot],['Previously shot',pr.prev],['Today',pr.today],['To date',pr.to],['Remaining',pr.rem]].map(([l,v])=>`<tr><td class="dqu">${l}</td><td>${v.n}</td><td>${pages(v.pg)}</td></tr>`).join(''))}
-          ${tbl([['Specifics','28%'],['']],sp.map(([l,v])=>`<tr><td class="dqu">${l}</td><td>${e(v)}</td></tr>`).join(''))}</div>`,ed&&canEdit()?`<button class="dq-ws" onclick="GroveDPR.wsOpen()">What was shot</button>`:'')}
-      if(on('sched')){const SS=sched(d,m);S_('sched','Scheduled Scenes',tbl([['Sc.'],['Slug line'],['Synopsis'],['D/N'],['Cast'],['Pages'],['Shots']],SS.map(x=>`<tr><td>${e(x.sc)}</td><td>${e(x.slug)}</td><td>${e(x.syn)}</td><td>${e(x.dn)}</td><td>${e(castNos(x.cast).join(', '))}</td><td>${pages(x.e8)}</td><td>${x.shots||''}</td></tr>`).join('')+`<tr class="dqs"><td colspan="5">TOTAL SCHEDULED</td><td>${pages(SS.reduce((s,x)=>s+x.e8,0))}</td><td></td></tr>`))}
+          ${tbl([['Specifics','28%'],['']],sp.map(([l,v])=>`<tr><td class="dqu">${l}</td><td data-sp="${e(l)}">${v}</td></tr>`).join(''))}</div>`,lq?`<button class="dq-ws" data-k="land" onclick="GroveDPR.landOpen()">Did This Land?</button>`:'')}
+      // the scene number opens its row in the Script Supervisor's Log (the status itself shows once, in Script Progress)
+      if(on('sched')){const SS=sched(d,m);const st={};for(const r of pr.A.rows)st[r.sc]=r;
+        S_('sched','Scheduled Scenes',tbl([['Sc.'],['Slug line'],['Synopsis'],['D/N'],['Cast'],['Pages'],['Shots']],SS.map(x=>{const r=st[x.sc];return `<tr><td data-st="${e(x.sc)}">${r&&ed&&window.GroveGo?GroveGo.fact(e(x.sc),logDest(d,x.sc)):e(x.sc)}</td><td>${e(x.slug)}</td><td>${e(x.syn)}</td><td>${e(x.dn)}</td><td>${e(castNos(x.cast).join(', '))}</td><td>${pages(x.e8)}</td><td>${x.shots||''}</td></tr>`}).join('')+`<tr class="dqs"><td colspan="5">TOTAL SCHEDULED</td><td>${pages(SS.reduce((s,x)=>s+x.e8,0))}</td><td></td></tr>`))}
       if(on('cast')){const CF=[['hmu','HMU'],['rep','Report'],['on','On set'],['wrap','Wrap'],['mi','Meal in'],['mo','Meal out'],['leave','Leave loc.']];
         S_('cast','Cast',tbl([['#'],['Cast'],['Character'],['Status']].concat(CF.map(x=>[x[1],'9.5%'])),castRows(Y).map(x=>`<tr><td>${e(x.no)}</td><td>${e(x.name)}</td><td>${e(x.ch)}</td><td>${e(x.status)}</td>${CF.map(([k,l])=>`<td>${tf(ed,'c:'+x.key+':'+k,x.T[k],`GroveDPR.cast(${a(x.key)},'${k}',this.value)`,l)}</td>`).join('')}</tr>`).join('')),'SW Start/Work · W Work · WF Work/Finish · H Hold')}
       if(on('crew')){const CR=crewRows(Y);S_('crew','Crew',tbl([['#','4%'],['Department'],['Title'],['Name'],['In','10%'],['Out','10%'],['Notes','22%']],CR.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.dept)}</td><td>${e(x.title)}</td><td>${e(x.name)}</td><td>${tf(ed,'w:'+x.id+':in',x.T.in,`GroveDPR.crew(${a(x.id)},'in',this.value)`,'In')}</td><td>${tf(ed,'w:'+x.id+':out',x.T.out,`GroveDPR.crew(${a(x.id)},'out',this.value)`,'Out')}</td><td>${inp(ed,'w:'+x.id+':n',x.note,`GroveDPR.crew(${a(x.id)},'note',this.value)`,{label:'Notes'})}</td></tr>`).join('')+`<tr class="dqs"><td colspan="3">TOTAL CREW (UNIQUE NAMES)</td><td>${new Set(CR.map(x=>x.name)).size}</td><td colspan="3"></td></tr>`))}
@@ -265,27 +267,20 @@
     return L}
 
 
-  // ---------- the "what was shot" step
-  function pick(kind,d,Mo){const have=new Set(sched(d).map(x=>x.sc));const used=kind==='add'?Mo.add.map(x=>x.sc):Mo.re;
+  // ---------- added scenes and retakes (typed here; the Day Tracker's added scenes when it ran)
+  function pick(kind,d,A){const have=new Set(sched(d).map(x=>x.sc));const used=kind==='add'?A.add.map(x=>x.sc):A.re;
     const L=Object.keys(S).filter(k=>(kind==='re'||!have.has(k))&&!used.includes(k)).sort((x,y)=>(typeof scCmp==='function'?scCmp(x,y):String(x).localeCompare(String(y),undefined,{numeric:true})));
-    return `<select class="dp-pick" data-k="ws:${kind}" onchange="GroveDPR.${kind==='add'?'wsAdd':'wsRe'}(this.value)" aria-label="${kind==='add'?'Add a scene shot today':'Add a retake'}"><option value="">+ Scene</option>${L.map(k=>`<option>${e(k)}</option>`).join('')}</select>`}
-  function stepHTML(Y){const d=Y.d;const Mo=stepModel(d,Y.o);const must=past(d)&&!confirmed(Y.o);const dt=DAYS[d]||{};
-    const seg=(cur,opts,fn,lg)=>`<div class="dp-seg">${opts.map(s=>`<button class="${cur===s?'on':''}" onclick="${fn(s)}">${s}</button>`).join('')}</div>${lg?`<button class="dw-lg" onclick="${fn(lg,1)}">Log: ${e(lg)}</button>`:''}`;
-    const body=Mo.rows.map(r=>{const scA=a(r.sc);
-      let h=`<tr class="dw-sc"><td><b>Sc ${e(r.sc)}</b> ${e(r.slug)}</td><td>${seg(r.st,['Shot','Part','Not shot','Omitted'],(s,l)=>l?`GroveDPR.wsTake('sc',${scA})`:`GroveDPR.wsSc(${scA},'${s}')`,r.lg?r.lg.st:null)}</td>
-        <td>${r.st==='Part'?`<input data-k="ws:pg:${e(r.sc)}" value="${r.pgT?e(pages(r.pg)):''}" placeholder="of ${e(pages(r.e8))}" aria-label="Pages shot" onchange="GroveDPR.wsF(${scA},'pg',this.value)">`:e(pages(r.pg))}</td>
-        <td>${r.st==='Not shot'||r.st==='Part'?`<input data-k="ws:why:${e(r.sc)}" value="${e(r.why)}" placeholder="${e(moved(d,r.sc))}" aria-label="Why, or where it moved" onchange="GroveDPR.wsF(${scA},'why',this.value)">`:''}</td></tr>`;
-      // A(1) (Dec 15): for a scene shot today, "did this land?" (its must-land lines and its elements' Evidence on Screen)
-      const LQ=(r.st==='Shot'||r.st==='Part')&&window.GroveHat&&GroveHat.landQs?GroveHat.landQs(r.sc):[];const LD=Y.o.ld||{};
-      const lq=LQ.map(q=>{const v=(LD[q.k]||{}).v||'';return `<tr class="dw-ld"><td><span class="dw-lw">${e(q.w)}</span> “${e(q.t)}”</td><td><div class="dp-seg" role="group" aria-label="Did this land: ${e(q.t)}">${[['y','Landed'],['p','Partly'],['n','Didn’t land']].map(([k,n])=>`<button class="${v===k?'on':''}" aria-pressed="${v===k}" onclick="GroveDPR.land(${a(q.k)},'${v===k?'':k}')">${n}</button>`).join('')}</div></td><td colspan="2"><span class="dw-lq">Did this land?</span></td></tr>`}).join('');
-      h+=r.sh.map(x=>`<tr class="dw-sh"><td><b>${e(shotNm(x.s))}</b> ${e([typeTxt(x.s),x.s.lens,x.s.act].filter(v=>String(v||'').trim()).join(' · '))}</td><td>${seg(x.v,['Shot','Not shot'],(s,l)=>l?`GroveDPR.wsTake('sh',${a(x.s.id)})`:`GroveDPR.wsSh(${a(x.s.id)},'${s}')`,x.lg)}</td><td></td><td></td></tr>`).join('');
-      return h+lq}).join('')||`<tr><td colspan="4" class="dp-none">No scenes were scheduled on this day.</td></tr>`;
-    return `<div class="dp-top"><div><h1>Day ${d} · What was shot</h1><div class="dp-sub">${e(dt.date||'')}</div></div>
-        <div class="dp-sp">${Mo.hasLog?`<button class="dp-b${Mo.D.log?' k':''}" onclick="GroveDPR.wsLog()">${Mo.D.log?'Hide the continuity log':'Bring in the continuity log'}</button>`:''}${Mo.D.log&&Mo.diff?`<button class="dp-b" onclick="GroveDPR.wsTakeAll()">Take all ${Mo.diff}</button>`:''}${must?'':`<button class="dp-b" onclick="GroveDPR.wsCancel()">Cancel</button>`}<button class="dp-b o" onclick="GroveDPR.wsConfirm()">Confirm</button></div></div>
-      <table class="dp-t dw-t"><thead><tr><th>Scene / shot</th><th style="width:340px">Answer</th><th style="width:110px">Pages</th><th style="width:28%">Why / moved to</th></tr></thead><tbody>${body}</tbody></table>
-      <div class="dw-ft"><div class="dp-row"><b>Added</b>${Mo.add.map(x=>x.tr&&window.GroveGo?`<span class="dp-chip">${GroveGo.fact(`Sc ${e(x.sc)} · ${pages(x.pg)}`,{t:'live',p:'Today',f:`[data-lk="${x.k}"]`,o:{run:['GroveLive.day',d]},title:'Added in the Day Tracker'})}</span>`:`<span class="dp-chip">Sc ${e(x.sc)} · ${pages(x.pg)}<button aria-label="Remove" onclick="GroveDPR.wsAddDel(${a(x.sc)})">×</button></span>`).join('')}${LVon(d)?'':pick('add',d,Mo)}
-        <b style="margin-left:18px">Retakes</b>${Mo.re.map(x=>`<span class="dp-chip">Sc ${e(x)}<button aria-label="Remove" onclick="GroveDPR.wsReDel(${a(x)})">×</button></span>`).join('')}${pick('re',d,Mo)}</div>
-        <div class="dw-tot"><span>Today</span><b>${plural(Mo.today.n,'scene')} · ${pages(Mo.today.pg)} pages</b></div></div>`}
+    return `<select class="dp-pick" data-k="ws:${kind}" ${dis()} onchange="GroveDPR.${kind==='add'?'wsAdd':'wsRe'}(this.value)" aria-label="${kind==='add'?'Add a scene shot today':'Add a retake'}"><option value="">+ Scene</option>${L.map(k=>`<option>${e(k)}</option>`).join('')}</select>`}
+  function addReCell(ed,d,A,kind){const ch=kind==='add'?A.add.map(x=>x.tr&&window.GroveGo?`<span class="dq-ch">${GroveGo.fact(`${e(x.sc)}`,{t:'live',p:'Today',f:`[data-lk="${x.k}"]`,o:{run:['GroveLive.day',d]},title:'Added in the Day Tracker'})}</span>`:`<span class="dq-ch">${e(x.sc)}${ed&&canEdit()?`<button aria-label="Remove scene ${e(x.sc)}" onclick="GroveDPR.wsAddDel(${a(x.sc)})">×</button>`:''}</span>`)
+      :A.re.map(x=>`<span class="dq-ch">${e(x)}${ed&&canEdit()?`<button aria-label="Remove retake ${e(x)}" onclick="GroveDPR.wsReDel(${a(x)})">×</button>`:''}</span>`);
+    if(!ed)return e(kind==='add'?A.add.map(x=>x.sc).join(', '):A.re.join(', '))||'—';
+    const pk=canEdit()&&!(kind==='add'&&LVon(d))?pick(kind,d,A):'';return (ch.join('')||(pk?'':'—'))+pk}
+  // "Did this land?" (A(1), Dec 15): for each scene shot today, its must-land lines and its elements' Evidence on Screen
+  function landRows(d,A){if(!(window.GroveHat&&GroveHat.landQs))return [];return A.rows.filter(r=>r.st==='Shot'||r.st==='Part').concat(A.add).map(r=>({sc:r.sc,slug:r.slug||'',Q:GroveHat.landQs(r.sc)})).filter(x=>x.Q.length)}
+  function landHTML(Y){const d=Y.d;const R=landRows(d,answers(d,Y.o));const LD=Y.o.ld||{};const dt=DAYS[d]||{};
+    const body=R.map(x=>`<tr class="dw-sc"><td colspan="2"><b>Sc ${e(x.sc)}</b> ${e(x.slug)}</td></tr>`+x.Q.map(q=>{const v=(LD[q.k]||{}).v||'';return `<tr class="dw-ld"><td><span class="dw-lw">${e(q.w)}</span> “${e(q.t)}”</td><td><div class="dp-seg" role="group" aria-label="Did this land: ${e(q.t)}">${[['y','Landed'],['p','Partly'],['n','Didn’t land']].map(([k,n])=>`<button class="${v===k?'on':''}" aria-pressed="${v===k}" onclick="GroveDPR.land(${a(q.k)},'${v===k?'':k}')">${n}</button>`).join('')}</div></td></tr>`}).join('')).join('')||`<tr><td colspan="2" class="dp-none">No scene shot today has a must-land line.</td></tr>`;
+    return `<div class="dp-top"><div><h1>Day ${d} · Did This Land?</h1><div class="dp-sub">${e(dt.date||'')}</div></div><div class="dp-sp"><button class="dp-b o" data-k="landdone" onclick="GroveDPR.landClose()">Done</button></div></div>
+      <table class="dp-t dw-t"><thead><tr><th>Scene / line</th><th style="width:340px">Did it land?</th></tr></thead><tbody>${body}</tbody></table>`}
 
   // ---------- the page
   let zoom=1;
@@ -297,9 +292,9 @@
   function pageHTML(){const hh=H();if(hh&&hh.id!==pidOn){pidOn=hh.id;day=null;side='front';stepOpen=null;fitN=0}
     const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet.</div>`;
     if(!ks.includes(day)){const mm=mem();if(ks.includes(+mm.day)){day=+mm.day;side=mm.side==='back'?'back':'front'}else{const done=ks.filter(k=>{const h=H();return h&&h.get('dpr~'+k)});day=done.length?done.at(-1):ks[0]}}
-    keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();const SECN={};FRONT.concat(BACK).forEach(([k,l])=>SECN[k]=l);const cuts=window.GroveCut?GroveCut.list(c.cut):[];
+    try{carry()}catch(x){}keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();const SECN={};FRONT.concat(BACK).forEach(([k,l])=>SECN[k]=l);const cuts=window.GroveCut?GroveCut.list(c.cut):[];
     const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has&&has.d&&has.d.appr?'Approved':has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
-    if(ed&&(stepOpen===day||Y.o.wd||(past(day)&&!confirmed(Y.o))))return `<div class="dp-wrap">${rail}<div class="dp-main">${stepHTML(Y)}</div></div>`;
+    if(ed&&stepOpen===day)return `<div class="dp-wrap">${rail}<div class="dp-main">${landHTML(Y)}</div></div>`;
     const sized=Object.keys(c.sz||{}).length>0;const bw=!!wmCfgB().bw;
     zoom=Math.max(.85,Math.min(1.45,((main.clientWidth||1200)-170-20-56)/PGW));
     return `<div class="dp-wrap">${rail}<div class="dp-main"><div class="dp-top"><div><h1>DPR · Day ${day} of ${ks.length}</h1><div class="dp-sub">${e([dt.date,Y.m?Y.m.locs.map(x=>x.n).join(', '):''].filter(Boolean).join(' · '))}</div></div>
@@ -314,13 +309,13 @@
   function post(){document.querySelectorAll('#dqPage textarea.dqx').forEach(grow);over()}
 
   // ---------- Script Progress (every scene, across days)
-  function progHTML(){const ks=days();const st={};for(const k of ks){const A=answers(k);for(const r of A.rows){const x=st[r.sc]=st[r.sc]||[];x.push({d:k,st:r.st||'Scheduled',typed:!!r.st})}for(const r of A.add)(st[r.sc]=st[r.sc]||[]).push({d:k,st:'Added',typed:true});for(const sc of A.re)(st[sc]=st[sc]||[]).push({d:k,st:'Retake',typed:true})}
+  function progHTML(){const ks=days();const st={};for(const k of ks){const A=answers(k);for(const r of A.rows){const x=st[r.sc]=st[r.sc]||[];x.push({d:k,st:r.st||'Scheduled',typed:!!r.typed,log:1})}for(const r of A.add)(st[r.sc]=st[r.sc]||[]).push({d:k,st:'Added',typed:true});for(const sc of A.re)(st[sc]=st[sc]||[]).push({d:k,st:'Retake',typed:true})}
     const all=Object.keys(S).sort((x,y)=>(typeof scCmp==='function'?scCmp(x,y):String(x).localeCompare(String(y),undefined,{numeric:true})));
     const fin=sc=>{const L=st[sc]||[];if(L.some(x=>x.st==='Omitted'))return 'Omitted';if(L.some(x=>x.st==='Shot'||x.st==='Added'))return 'Shot';if(L.some(x=>x.st==='Part'))return 'Part';return L.length?'Not shot yet':'Unscheduled'};
     const n=k=>all.filter(sc=>fin(sc)===k).length;
     return `<div class="dp-top"><div><h1>Script Progress</h1></div></div>
       <div class="dp-sum">${['Shot','Part','Not shot yet','Omitted','Unscheduled'].map(k=>`<div><span>${k}</span><b>${n(k)}</b></div>`).join('')}</div>
-      <table class="dp-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:80px">Pages</th><th style="width:130px">Status</th><th>By day</th></tr></thead><tbody>${all.map(sc=>{const s=S[sc]||{};return `<tr><td><b>${e(sc)}</b></td><td>${e([s.ie,s.set].filter(Boolean).join(' '))}</td><td>${pages(s.e8||0)}</td><td><b>${e(fin(sc))}</b></td><td>${(st[sc]||[]).map(x=>`<a class="dp-dl ${x.typed?'':'w'}" onclick="GroveDPR.open(${x.d})">Day ${x.d}: ${e(x.st)}</a>`).join(' ')}</td></tr>`}).join('')}</tbody></table>`}
+      <table class="dp-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:80px">Pages</th><th style="width:130px">Status</th><th>By day</th></tr></thead><tbody>${all.map(sc=>{const s=S[sc]||{};return `<tr><td><b>${e(sc)}</b></td><td>${e([s.ie,s.set].filter(Boolean).join(' '))}</td><td>${pages(s.e8||0)}</td><td><b>${e(fin(sc))}</b></td><td>${(st[sc]||[]).map(x=>x.log&&window.GroveGo?`<span class="dp-dl ${x.typed?'':'w'}">${GroveGo.fact(`Day ${x.d}: ${e(x.st)}`,logDest(x.d,sc))}</span>`:`<a class="dp-dl ${x.typed?'':'w'}" onclick="GroveDPR.open(${x.d})">Day ${x.d}: ${e(x.st)}</a>`).join(' ')}</td></tr>`}).join('')}</tbody></table>`}
 
   // ---------- print: the same sheet, front and back, one page each
   function printHTML(d){const Y=X(d);const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${d} of ${ks.length}`);
@@ -398,7 +393,7 @@
 .dp-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px}.dp-chip{border:1.5px solid #111;padding:2px 4px 2px 8px;font:700 12px Lato,sans-serif;display:inline-flex;align-items:center;gap:4px;background:#fff}.dp-chip button{border:0;background:none;font-size:15px;cursor:pointer;color:#111}
 .dp-pick{font:700 12px Lato,sans-serif;border:1.5px solid #bd5103;color:#bd5103;padding:3px 6px;background:#fff}
 .dp-sum{display:flex;border:1.5px solid #111;background:#fff;margin-bottom:12px;flex-wrap:wrap}.dp-sum>div{padding:8px 16px;border-right:1px solid #ddd6c9;display:flex;flex-direction:column}.dp-sum span{font:900 10.5px Lato,sans-serif;text-transform:capitalize}.dp-sum b{font:900 20px Lato,sans-serif}
-.dp-dl{color:#bd5103;font-weight:900;cursor:pointer;margin-right:8px;font-size:12px;text-decoration:underline}.dp-dl.w{color:#111;font-weight:700}
+.dp-dl{color:#bd5103;font-weight:900;cursor:pointer;margin-right:8px;font-size:12px;text-decoration:underline}.dp-dl.w{color:#111;font-weight:700}span.dp-dl{text-decoration:none}.dp-dl.w .ggo{text-decoration-style:dashed}
 .dw-t{background:#fff;border:1px solid #ddd6c9}.dw-t td{padding:6px 9px}.dw-t .dw-sc td{border-top:1.5px solid #111;font-size:13px}.dw-sc td:first-child b{margin-right:8px}.dw-ld td{border-top:1px dashed #ddd6c9;font-size:12.5px}.dw-ld td:first-child{padding-left:30px}.dw-lw{font-weight:900;margin-right:4px}.dw-lq{font-weight:900}.dw-sh td{border-top:1px solid #eee5d6}.dw-sh td:first-child{padding-left:30px}.dw-sh td:first-child b{margin-right:8px}
 .dw-t input{font:inherit;font-size:12.5px;border:1px solid #c9c0b0;padding:4px 6px;width:100%;box-sizing:border-box;background:#fff;color:#111}.dw-t input::placeholder{color:#bd5103;opacity:1;font-style:italic}
 .dw-lg{margin-left:10px;border:1.5px dashed #bd5103;color:#bd5103;background:#fff;font:900 11.5px Lato,sans-serif;padding:3px 8px;cursor:pointer;vertical-align:middle}
@@ -414,6 +409,7 @@
 .dq-page textarea.dqf.dqx{height:auto;border:1px solid #d8cfc0;padding:4px 7px;line-height:1.5;resize:none;overflow:hidden;white-space:pre-wrap}.dq-page textarea.dqf.dqx.dqw{border-style:dashed;border-color:#111}
 .dq-page .dq-ms{display:flex;gap:4px;align-items:baseline}.dq-page .dq-ms select{flex:0 0 44px;width:44px}.dq-page .dq-ms input{flex:1}
 .dq-page .dq-sg{display:block;margin-top:2px;border:1px solid #bd5103;color:#bd5103;background:#fff;font:900 7px Lato,sans-serif;padding:1px 4px;cursor:pointer;white-space:nowrap}
+.dq-page .dq-nw{white-space:nowrap}.dq-page .ggo.dq-wl{text-decoration-style:dashed}.dq-page .dq-ch{display:inline-flex;align-items:center;gap:2px;margin-right:8px;font-weight:700}.dq-page .dq-ch button:not(.ggo){border:0;background:none;font-size:12px;line-height:1;cursor:pointer;padding:0 2px;color:#111}.dq-page .dp-pick{font-size:8.5px;padding:1px 3px}
 .dq-page .dq-ws{margin-left:auto;border:1px solid #111;background:#111;color:#fff;font:900 8px Lato,sans-serif;letter-spacing:.03em;padding:2px 7px;cursor:pointer}.dq-page h3.dqh span:has(.dq-ws){display:contents}
 .dq-page .dq-col{border:0;background:none;font:700 8px Lato,sans-serif;color:#111;text-decoration:underline;cursor:pointer;padding:0;opacity:0}.dq-page h3.dqh span+.dq-col{margin-left:0}.dq-page h3.dqh i+.dq-col{margin-left:auto}
 .dq-page .dq-cell:hover .dq-col,.dq-page .dq-col:focus{opacity:1}
@@ -450,7 +446,6 @@
     if(page!=='Script Progress'&&document.getElementById('dqPage')){fitShow(false);clearTimeout(window._dpFitT);window._dpFitT=setTimeout(fit,400)}}}
 
   const tparse=v=>{const t=parseT(v);if(t===undefined){toast('Type a time like 7:52 AM');return undefined}return t};
-  const scShots=(sc)=>shotsOf(day).filter(s=>String(s.sc)===String(sc));
   const api={
     // for Budget & Books · Daily Hot Costs: the day's times, progress and media as the DPR has them
     facts(d){const Y=X(d);return {tm:Y.tm,pr:Y.pr,media:mediaOf(d),days:days()}},
@@ -473,20 +468,11 @@
     unsign(r){const me=uid();mut(day,o=>{if(!o.sig||!o.sig[r]||o.sig[r].by!==me)return false;o.sig=Object.assign({},o.sig);delete o.sig[r];if(!Object.keys(o.sig).length)delete o.sig})},
     t(k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{if(t==null)delete o.t[k];else o.t[k]=t})},
     // what was shot
-    wsOpen(){stepOpen=day;render()},
-    wsSc(sc,st){mutD(D=>{const x=D.sc[sc]=Object.assign({},D.sc[sc]||{});x.st=st;x.set=true;for(const s of scShots(sc)){if(st==='Shot')delete D.sh[s.id];else if(st==='Not shot'||st==='Omitted')D.sh[s.id]='N'}})},
-    wsSh(id,v){const s=SEQ.shots[id];if(!s)return;mutD(D=>{if(v==='Not shot')D.sh[id]='N';else delete D.sh[id];const x=D.sc[String(s.sc)]=Object.assign({st:'Shot'},D.sc[String(s.sc)]||{});x.set=false})},
-    wsF(sc,k,v){mutD(D=>{const x=D.sc[sc]=Object.assign({st:'Shot'},D.sc[sc]||{});if(k==='pg'){if(!String(v).trim())delete x.pg;else{const p=pg8(v);if(p==null){toast('Type pages like 4/8 or 1 2/8');later();return false}x.pg=p}}else x.why=v})},
-    wsAdd(sc){if(!sc)return;mutD(D=>{if(!D.add.some(x=>String(x.sc)===String(sc)))D.add.push({sc:String(sc)})})},wsAddDel(sc){mutD(D=>{D.add=D.add.filter(x=>String(x.sc)!==String(sc))})},
-    wsRe(sc){if(!sc)return;mutD(D=>{if(!D.re.map(String).includes(String(sc)))D.re.push(String(sc))})},wsReDel(sc){mutD(D=>{D.re=D.re.filter(x=>String(x)!==String(sc))})},
-    wsLog(){let on=false;mutD(D=>{D.log=on=!D.log});if(on&&!stepModel(day).diff)toast('The log matches your answers')},
-    wsTake(kind,id){const L=logMarks(day);if(kind==='sh'){if(L.sh[id])api.wsSh(id,L.sh[id])}else{const l=L.sc[id];if(!l)return;mutD(D=>{const x=D.sc[id]=Object.assign({},D.sc[id]||{});x.st=l.st;x.set=true;if(l.pg!=null)x.pg=l.pg})}},
-    wsTakeAll(){const L=logMarks(day);const Mo=stepModel(day);mutD(D=>{for(const r of Mo.rows){for(const x of r.sh)if(x.lg){if(x.lg==='Not shot')D.sh[x.s.id]='N';else delete D.sh[x.s.id];const y=D.sc[r.sc]=Object.assign({st:'Shot'},D.sc[r.sc]||{});y.set=false}
-        if(r.lg){const y=D.sc[r.sc]=Object.assign({},D.sc[r.sc]||{});y.st=r.lg.st;y.set=true;if(r.lg.pg!=null)y.pg=r.lg.pg}}})},
-    wsConfirm(){const d=day;stepOpen=null;mut(d,o=>{const Mo=stepModel(d,o);const sc=clone(o.sc||{});for(const r of Mo.rows){const A=Mo.D.sc[r.sc]||{};const x=sc[r.sc]={st:r.st,set:!!A.set};if(r.st==='Part'&&A.pg!=null)x.pg=A.pg;if(A.why&&(r.st==='Part'||r.st==='Not shot'))x.why=A.why}
-      o.sc=sc;o.sh=Mo.D.sh;o.add=Mo.D.add;o.re=Mo.D.re;o.ws=Date.now();delete o.wd})},
+    // added scenes and retakes (typed on the sheet); the scene status itself is the Script Supervisor's Log's
+    wsAdd(sc){if(!sc)return;mut(day,o=>{o.add=o.add||[];if(o.add.some(x=>String(x.sc)===String(sc)))return false;o.add.push({sc:String(sc)})})},wsAddDel(sc){mut(day,o=>{o.add=(o.add||[]).filter(x=>String(x.sc)!==String(sc))})},
+    wsRe(sc){if(!sc)return;mut(day,o=>{o.re=o.re||[];if(o.re.map(String).includes(String(sc)))return false;o.re.push(String(sc))})},wsReDel(sc){mut(day,o=>{o.re=(o.re||[]).filter(x=>String(x)!==String(sc))})},
+    landOpen(){stepOpen=day;render()},landClose(){stepOpen=null;render()},
     land(k,v){const d=day;mut(d,o=>{o.ld=Object.assign({},o.ld||{});if(v)o.ld[k]={v,at:Date.now()};else delete o.ld[k]},1);render()},
-        wsCancel(){const d=day;stepOpen=null;if(rec(d).wd)mut(d,o=>{delete o.wd});else render()},
     cast(key,k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.cast[key]=Object.assign({},o.cast[key]||{});if(t==null)delete x[k];else x[k]=t})},
     crew(id,k,v){if(k==='note')return mut(day,o=>{o.crew[id]=Object.assign({},o.crew[id]||{},{note:v})},true);const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.crew[id]=Object.assign({},o.crew[id]||{});if(t==null)delete x[k];else x[k]=t})},
     ot(i,k,v){mut(day,o=>{const L=otNorm(o);const r=L[i];if(!r)return false;if(k==='amt'){if(String(v).trim()===''){r.amt=null;return}const m=durParse(v);if(m==null){toast('Type a length like 55 min or 1 hr 10 min');later();return false}r.amt=m}else r[k]=v})},
@@ -508,9 +494,11 @@
       b.innerHTML='';pages.forEach(p=>b.appendChild(p));const m=document.getElementById('prMeasure');if(m)m.innerHTML='';document.body.style.page='port';const t=document.title;
       document.title=typeof groveFile==='function'?groveFile('DPR',rn?[d,'Rev '+rn]:[d]):'DPR';document.body.classList.add('printing');
       const done=()=>{document.body.style.page='';document.body.classList.remove('printing');b.innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)},
-    castTimes(d){const Y=X(d);return castRows(Y).map(r=>({key:r.key,no:r.no,name:r.name,ch:r.ch,T:r.T}))},filed(d){const h=H();const r=h&&h.get('dpr~'+d);return !!(r&&r.d&&(r.d.appr||confirmed(r.d)))},
+    castTimes(d){const Y=X(d);return castRows(Y).map(r=>({key:r.key,no:r.no,name:r.name,ch:r.ch,T:r.T}))},filed(d){const h=H();const r=h&&h.get('dpr~'+d);return !!(r&&r.d&&dprFiled(d,r.d))||dprFiled(d,null)},
     // tests
-    X,answers,progress,times,build,printHTML,stepModel,confirmed,cfg};
+    X,answers,progress,times,build,printHTML,confirmed,cfg,carry,
+    // a day's scene statuses as the Log has them (counted: set in the Log, or the day's DPR filed)
+    scStat(d){const A=answers(+d);const f=api.filed(+d);return A.rows.map(r=>({sc:r.sc,st:r.st,why:r.why,set:r.typed,counted:r.typed||f}))}};
   function pg8(v){v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null}
   function durParse(v){v=String(v).trim().toLowerCase();if(!v)return 0;let m=v.match(/^(?:(\d+)\s*h(?:r|rs|ours?)?)?\s*(?:(\d+)\s*m(?:in)?s?)?$/);if(m&&(m[1]||m[2]))return (+(m[1]||0))*60+(+(m[2]||0));if(/^\d+$/.test(v))return +v;return null}
   window.GroveDPR=api;

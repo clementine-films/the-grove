@@ -157,15 +157,14 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
    await page.locator('.lv-pop select, .lv-ppop select').first().selectOption(String(other));await w(500);await page.locator('#lvAct').click();await page.keyboard.type('Walk to the car');await page.keyboard.press('Enter');await w(700);
    ok('6 added on the Day Tracker',await ev(([d,sc])=>GroveLive.addedSc(d).some(x=>x.sc===String(sc)),[dT,other]));
    await tool('dpr','Daily Reports');await ev(d=>{GroveDPR.day&&GroveDPR.day(d)},dT);await w(700);
-   const ws=page.locator('button.dq-ws').first();if(await ws.count()){await ws.click();await w(700)}
    ok('6 DPR: no + Scene for added while the tracker ran',await page.locator('select[data-k="ws:add"]').count()===0);
-   const ch=page.locator('.dw-ft .ggo',{hasText:'Sc '+other});ok('6 DPR shows the tracker’s added scene',await ch.count()===1);
+   const ch=page.locator('.dq-cell[data-s="prog"] td[data-sp="Added"] .ggo',{hasText:String(other)});ok('6 DPR shows the tracker’s added scene',await ch.count()===1);
    if(await ch.count())for(let r=1;r<3;r++){await ch.click();await w(1500);ok('6 → the Day Tracker at that shot '+r,await ev(()=>GroveBoard.tool()==='live'));
     await backBtn().click();await w(1300);ok('6 back to the DPR '+r,await ev(()=>GroveBoard.tool()==='dpr'))}
    await shot('6-dpr')}
   // a day with no tracking: the DPR adds it
-  const dN=D.find(x=>x!==dT);if(dN!=null){await tool('dpr','Daily Reports');await ev(d=>{GroveDPR.day&&GroveDPR.day(d)},dN);await w(700);
-   const tr=await ev(d=>GroveLive.has(d),dN);if(!tr){const ws=page.locator('button.dq-ws').first();if(await ws.count()){await ws.click();await w(700)}
+  const apv=await ev(()=>Object.keys(DAYS).map(Number).filter(d=>{const r=GroveShell.handle().get('dpr~'+d);return r&&r.d&&r.d.appr}));const dN=D.find(x=>x!==dT&&!apv.includes(x));if(dN!=null){await tool('dpr','Daily Reports');await ev(d=>{GroveDPR.day&&GroveDPR.day(d)},dN);await w(700);
+   const tr=await ev(d=>GroveLive.has(d),dN);if(!tr){
     ok('6 untracked day: the DPR has + Scene',await page.locator('select[data-k="ws:add"]').count()===1)}}
   }}
  if(want('7')){
