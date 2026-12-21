@@ -11,13 +11,13 @@
   'use strict';
   let ret=null;
   const g=n=>{try{return eval(n)}catch(x){return undefined}};
-  function snap(){return {schTab:g('schTab'),elTab:g('elTab'),locSel:g('locSel'),castSel:g('castSel'),elSel:g('elSel'),t:window.GroveBoard&&GroveBoard.tool(),p:g('page'),selDay:g('selDay'),selB:g('selB'),selSc:g('selSc'),seqDay:g('seqDay'),
+  function snap(){return {schTab:g('schTab'),calSel:g('calSel'),elTab:g('elTab'),locSel:g('locSel'),castSel:g('castSel'),elSel:g('elSel'),t:window.GroveBoard&&GroveBoard.tool(),p:g('page'),selDay:g('selDay'),selB:g('selB'),selSc:g('selSc'),seqDay:g('seqDay'),
     day:window.GroveCall&&GroveCall.getDay?GroveCall.getDay():null,tday:window.GroveTravel&&GroveTravel.getDay?GroveTravel.getDay():null,tab:window.GroveCall&&GroveCall.getTab?GroveCall.getTab():null,os:window.GroveOnset&&GroveOnset.state?GroveOnset.state():null,lvDay:window.GroveLive&&GroveLive.getDay?GroveLive.getDay():null,cst:window.GroveCast&&GroveCast.state?GroveCast.state():null,pps:window.GrovePeople&&GrovePeople.state?GrovePeople.state():null,scs:window.GroveScout&&GroveScout.state?GroveScout.state():null,dside:window.GroveDPR&&GroveDPR.getSide?GroveDPR.getSide():null,dday:window.GroveDPR&&GroveDPR.getDay?GroveDPR.getDay():null,y:scrollY()}}
   const scrollY=()=>{const m=document.scrollingElement;return m?m.scrollTop:0};
   function apply(o){
     if('selDay' in o||'selB' in o||'selSc' in o){try{selDay=o.selDay??null;selB=o.selB??null;selSc=o.selSc??null}catch(x){}}
     if(o.schTab){try{schTab=o.schTab}catch(x){}}
-    for(const k of ['elTab','locSel','castSel','elSel'])if(k in o){try{eval(k+'=o[k]')}catch(x){}}
+    for(const k of ['elTab','locSel','castSel','elSel','calSel'])if(k in o){try{eval(k+'=o[k]')}catch(x){}}
     if(o.seqDay!=null){try{seqDay=+o.seqDay}catch(x){}}
     if(o.day!=null&&window.GroveCall)GroveCall.setDay(o.day);
     if(o.tab&&window.GroveCall&&GroveCall.setTab)GroveCall.setTab(o.tab);
@@ -38,12 +38,15 @@
       for(let dt=el.closest('details:not([open])');dt;dt=dt.parentElement&&dt.parentElement.closest('details:not([open])'))dt.open=true;
       el.scrollIntoView({block:'center'});const f=el.matches('input,select,textarea,button')?el:el.querySelector('input,select,textarea,button');
       if(f)f.focus({preventScroll:true});el.classList.add('ggo-on');setTimeout(()=>el.classList.remove('ggo-on'),1600)}},100)}
-  function to(tool,page,sel,o={}){const s=snap();if(!s.t)return;ret=s;
-    GroveShell.tool(tool,page);apply(o);if(typeof render==='function')render();mark(sel)}
+  // from Settings (not a tool): back reopens Settings at the same place
+  const inSettings=()=>!!document.getElementById('gs_days');
+  function to(tool,page,sel,o={}){const s=snap();if(!s.t){if(!inSettings())return;s.set=true;s.y=scrollY()}s.to=tool;ret=s;
+    if(o.schTab){try{schTab=o.schTab}catch(x){}}GroveShell.tool(tool,page);apply(o);if(typeof render==='function')render();mark(sel)}
   // the shell asks: a jump inside one tool to go back from
-  function back(){if(!ret)return false;const s=ret;ret=null;GroveShell.tool(s.t,s.p);apply(s);if(typeof render==='function')render();
+  function back(){if(!live())return false;const s=ret;ret=null;if(s.set){GroveTeam.settings();setTimeout(()=>{const m=document.scrollingElement;if(m)m.scrollTop=s.y},120);return true}GroveShell.tool(s.t,s.p);apply(s);if(typeof render==='function')render();
     setTimeout(()=>{const m=document.scrollingElement;if(m)m.scrollTop=s.y},60);return true}
-  const live=()=>{if(!ret)return null;if(!window.GroveBoard||!GroveBoard.tool())return null;return ret};
+  // a jump only counts while its tool is still open: going elsewhere by hand forgets it
+  const live=()=>{if(!ret)return null;if(!window.GroveBoard||!GroveBoard.tool())return null;if(ret.to&&GroveBoard.tool()!==ret.to){ret=null;return null}return ret};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // a fact that only shows: click it to go to its home
   function fact(text,dest,cls){return `<button type="button" class="ggo ${cls||''}" title="${esc(dest.title||'')}" onclick='GroveGo.to(${esc(JSON.stringify(dest.t))},${esc(JSON.stringify(dest.p))},${esc(JSON.stringify(dest.f||''))},${esc(JSON.stringify(dest.o||{}))})'>${text}</button>`}

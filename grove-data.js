@@ -317,7 +317,7 @@ window.GroveCache=window.GroveCache||{gen:0,
     H.setStage=(k,v)=>{if(!H.isOwner())return false;const st=Object.assign({},H.doc.stages||{});st[k]=v;return H.update({stages:st})};
     // a stage becomes Active the first time something in it is started (only tools that belong to one stage)
     H.started=ar=>{const t=tool(ar);if(!t||t.stages.length!==1||!H.isOwner())return;const k=t.stages[0];const st=H.doc.stages||{};if(!st[k]||st[k]==='off')H.setStage(k,'on')};
-    H.dateStart=()=>{if(!H.isOwner())return;const f=H.doc.settings&&H.doc.settings.first;if(!f)return;const d=new Date(f+'T00:00:00');
+    H.dateStart=()=>{if(!H.isOwner())return;const f=window.GroveDates?GroveDates.first(H):(H.doc.settings&&H.doc.settings.first);if(!f)return;const d=new Date(f+'T00:00:00');
       if(!isNaN(d)&&Date.now()>=d.getTime()){const st=H.doc.stages||{};if(!st.phys||st.phys==='off')H.setStage('phys','on')}};
     H.nameOf=nameOf;
     function nameOf(u){const m=H.doc&&H.doc.members&&H.doc.members[u];if(!m)return '';return m.n||m.e||''}

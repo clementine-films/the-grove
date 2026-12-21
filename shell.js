@@ -226,7 +226,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
      ${H.isOwner()?`<button class="tl gset" onclick="GroveTeam.settings()">Settings</button>`:''}${H.isOwner()||((H.member()||{}).ow||[]).length?`<button class="tl gshare" onclick="GroveTeam.members()">Share</button>`:''}
      <button class="av" aria-label="Account menu" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">${e(ini)}</button>
      <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}
-  function backChip(){const gr=window.GroveGo&&GroveGo.ret();if(gr&&H&&view==='tool'){const t=D().tool(gr.t);if(t)return `<button class="gback" title="Back to ${e(t.name)}${gr.p&&gr.p!==t.name?' · '+e(gr.p):''}" onclick="GroveShell.back()">← ${e(gr.p&&gr.p!==t.name&&GroveBoard.tool()===gr.t?gr.p:t.name)}</button>`}
+  function backChip(){const gr=window.GroveGo&&GroveGo.ret();if(gr&&gr.set&&H&&view==='tool')return `<button class="gback" title="Back to Settings" onclick="GroveShell.back()">← Settings</button>`;if(gr&&H&&view==='tool'){const t=D().tool(gr.t);if(t)return `<button class="gback" title="Back to ${e(t.name)}${gr.p&&gr.p!==t.name?' · '+e(gr.p):''}" onclick="GroveShell.back()">← ${e(gr.p&&gr.p!==t.name&&GroveBoard.tool()===gr.t?gr.p:t.name)}</button>`}
     if(!prev||!H)return '';const t=D().tool(prev.tool);if(!t||!t.live||!H.canSee(t.id)||(view==='tool'&&GroveBoard.tool()===prev.tool))return '';
     return `<button class="gback" title="Back to ${e(t.name)}${prev.page&&prev.page!==t.name?' · '+e(prev.page):''} (⌘K, then return)" onclick="GroveShell.back()">← ${e(t.name)}</button>`}
   // the stage a screen belongs to: the stage page you're on, or the open tool's stage (the one you last picked if the tool
@@ -281,12 +281,9 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const isoD=x=>{const [y,m,d]=String(x).split('-').map(Number);return new Date(y,m-1,d)};
   const recD=t=>{const r=H.all(t)[0];return (r&&r.d)||null};
-  const calOf=()=>Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],deadlines:[]},((recD('sched')||{}).P||{}).cal||{});
-  // the shoot days with their dates, worked out the way the Schedule and Settings do
-  function shootDays(){const recs=H.all('day').map(r=>r.d).filter(d=>d&&d.k!=null).sort((a,b)=>+a.k-+b.k);if(!recs.length)return [];const c=calOf();
-    const add=(x,n)=>{const d=isoD(x);d.setDate(d.getDate()+n);return iso(d)};
-    const blocked=x=>!c.week[isoD(x).getDay()]||(c.off||[]).includes(x)||(c.holidays||[]).includes(x)||(c.travel||[]).includes(x);
-    let cur=c.start||'';return recs.map(r=>{const d=r.s||{};if(!cur)return {k:r.k,iso:d.fix||'',s:d};let g=0;if(d.fix&&d.fix>=cur)cur=d.fix;else while(blocked(cur)&&g++<400)cur=add(cur,1);const o={k:r.k,iso:cur,s:d};cur=add(cur,1);return o})}
+  const calOf=()=>GroveDates.calOf(H);
+  // the shoot days with their dates: one reading for the whole site (grove-dates.js)
+  function shootDays(){return GroveDates.shootDays(H)}
   const keyOf=r=>String((r.d&&r.d.k)!=null?r.d.k:String(r.id).split('~').pop());
   const csSent=()=>{const m={};for(const r of H.all('cs'))if(r.d&&Object.keys(r.d.sent||{}).length)m[keyOf(r)]=1;return m};
   const dprOf=()=>{const m={};for(const r of H.all('dpr'))if(r.d)m[keyOf(r)]=r.d.appr?2:1;return m};
@@ -356,8 +353,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       ${window.GroveTeam?GroveTeam.sharedHTML():''}
      </main>`;
     el.scrollTop=0;if(window.GroveTeam)GroveTeam.afterHub();if(window.GroveTL)GroveTL.snap(H)}
-  function dayOf(){const f=(H.doc.settings||{}).first;const n=H.all('day').length;if(!f||!n)return '';const d0=new Date(f+'T00:00:00');const k=Math.floor((Date.now()-d0)/864e5)+1;
-    return k>=1&&k<=n?`<span style="font-size:12px;font-weight:700">Day ${k} of ${n}</span>`:''}
+  function dayOf(){const t=GroveDates.today(H);return t?`<span style="font-size:12px;font-weight:700">Day ${t.i} of ${t.n}</span>`:''}
 
   // ---------- stage page
   const f8=n=>{n=Math.max(0,Math.round(n));const p=Math.floor(n/8),r=n%8;return r?(p?p+' ':'')+r+'/8':String(p)};
@@ -403,8 +399,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // every dated thing ahead of or behind the production: Settings' key dates and deadlines, soonest first
   // the header row: Production Timeline, then Budget & Books (both are used in every stage)
   function hdrBtns(k,bb){const t=D().tool('tl');const tb=t&&t.live&&H.canSee('tl')?`<button class="sp-bb sp-tlb" onclick="${k?`GroveShell.pin('${k}');`:''}GroveShell.tool('tl')">${ic('tl',false)}Production Timeline</button>`:'';return tb||bb?`<span class="sp-hb">${tb}${bb}</span>`:''}
-  function upcoming(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const L=[['Prep start',kd.prep],['Picture lock',(window.GrovePost&&GrovePost.lockIso(H))||kd.lock],['Delivery',kd.deliv]].filter(x=>x[1]);
-    for(const x of calOf().deadlines||[]){if(!x.name)continue;if(x.fixed){L.push([x.name,x.fixed]);continue}const d=D.find(y=>String(y.k)===String(x.day));if(!d||!d.iso||!x.days)continue;const c=isoD(d.iso);let n=+x.days;while(n>0){c.setDate(c.getDate()-1);if(!x.biz||c.getDay()%6!==0)n--}L.push([x.name,iso(c)])}
+  function upcoming(){const kd=(H.doc.settings||{}).keyDates||{};const L=[['Prep start',kd.prep],['Picture lock',(window.GrovePost&&GrovePost.lockIso(H))||kd.lock],['Delivery',kd.deliv]].filter(x=>x[1]);
+    for(const x of calOf().deadlines||[]){if(!x.name)continue;const w=GroveDates.deadline(x,H);if(w)L.push([x.name,w])}
     if(window.GroveTL){const seen=new Set(L.map(x=>x[0]+'|'+x[1]));for(const x of GroveTL.upcoming(H))if(!seen.has(x[0]+'|'+x[1])){seen.add(x[0]+'|'+x[1]);L.push(x)}}
     return L.sort((a,b)=>a[1]<b[1]?-1:1)}
   function postArt(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const last=D.map(d=>d.iso).filter(Boolean).sort().pop()||'';const today=iso(new Date());
@@ -610,7 +606,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     async signOut(){at(null);await closeCurrent();const el=$('gShell');if(el)el.hidden=true;GroveHome.signOut()},
     side(){const w=document.querySelector('.wrap');if(!w)return;const c=w.classList.toggle('collapsed');try{localStorage.setItem('g.side',c?'0':'1')}catch(x){}},
     handle:()=>H,view:()=>view,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){if(view==='tool'&&v!=='tool'&&GroveBoard.tool())prev={tool:GroveBoard.tool(),page:curPage()};view=v},hideTool,US,
-    async leaveTool(){if(GroveBoard.tool())await GroveBoard.leave()},
+    async leaveTool(){if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};await GroveBoard.leave()}},
     // the sample, as a production of its own
     async sample(){const S=window.GroveSample;const pid=await D().create({title:S?S.title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
       if(S){await S.make(h)}else{const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});if(window.GroveTravel)GroveTravel.sample(h)}

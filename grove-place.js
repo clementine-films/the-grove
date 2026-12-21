@@ -73,7 +73,7 @@
   const slug=sc=>{const s=(typeof S!=='undefined'&&S[sc])||{};return `${s.ie?s.ie+'. ':''}${s.set||''}`.trim()};
   const dayOfSc=sc=>{try{return typeof BOARD!=='undefined'&&S[sc]?dayOf(BOARD,sc):null}catch(x){return null}};
   const promScs=p=>[...new Set((p.prom||[]).map(r=>String(r.sc||'')).filter(Boolean))].sort((x,y)=>parseFloat(x)-parseFloat(y));
-  const firstShoot=()=>{try{const ks=Object.keys(DAYS).map(Number).sort((x,y)=>x-y);const L=ks.map(k=>DAYS[k].iso).filter(Boolean);return L.length?{a:L[0],b:L[L.length-1]}:null}catch(x){return null}};
+  const firstShoot=()=>{const a=GroveDates.first(),b=GroveDates.last();return a?{a,b:b||a}:null};
   const addDays=(s,n)=>{const [y,mo,d]=s.split('-').map(Number);const t=new Date(y,mo-1,d+n);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
   function put(c,p){const x=Object.assign({},c);x.pl=p;K().put('clc',x)}
   function mut(id,fn){const c=get(id);if(!c||!ed())return;const p=JSON.parse(JSON.stringify(P(c)));if(fn(p,c)===false)return;put(c,p);render()}

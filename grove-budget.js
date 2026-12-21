@@ -73,8 +73,8 @@
   const inNY=()=>{const P=places();return !P.length||P.some(p=>/new york|^ny$/i.test(p.state||'')||/new york|nyc|brooklyn|queens|bronx|manhattan|staten/i.test(p.city||''))};
   // the union agreement lives in Settings › Production Details (1.8 home 13); a budget from before keeps its own until that's set
   const agreement=()=>{const b=BBr();if(b._frz)return b.setup.ag||null;const s=S0();if(typeof s.agreement==='string')return s.agreement||null;return s.agreement||b.setup.ag||null};
-  function payYear(){const b=BBr();if(b.setup.py)return +b.setup.py;const f=S0().first||'';const y=+(String(f).match(/\d{4}/)||[])[0];return y||new Date().getFullYear()}
-  function payDate(){const f=S0().first;return f&&/\d{4}-\d\d-\d\d/.test(f)?f:payYear()+'-01-01'}
+  function payYear(){const b=BBr();if(b.setup.py)return +b.setup.py;const f=(window.GroveDates&&GroveDates.first(H()))||'';const y=+(String(f).match(/\d{4}/)||[])[0];return y||new Date().getFullYear()}
+  function payDate(){const f=window.GroveDates&&GroveDates.first(H());return f&&/\d{4}-\d\d-\d\d/.test(f)?f:payYear()+'-01-01'}
 
   // ---------- chart (built-in + this production's changes)
   function chart(){const b=BBr(),C={};if(!ITEMS)return C;const SET=new Set((ITEMS.sets||{})[b.setup.type]||[]);const nyu=school()==='NYU';const minors=(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}})();

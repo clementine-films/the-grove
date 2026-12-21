@@ -48,10 +48,8 @@
   // ---------- reading the production (records only, so the Hub and stage pages can use it without opening the tool)
   function rec(h){h=h||H();const r=h&&h.get('tl');return Object.assign({ms:[],prog:null,cd:{role:'Director'}},r&&r.d?clone(r.d):{})}
   function schedP(h){const r=h.all('sched')[0];return (r&&r.d&&r.d.P)||{}}
-  function calOf(h){return Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],events:[],deadlines:[]},schedP(h).cal||{})}
-  function shootDays(h){const recs=h.all('day').map(r=>r.d).filter(d=>d&&d.k!=null).sort((x,y)=>+x.k-+y.k);if(!recs.length)return [];const c=calOf(h);
-    const blocked=x=>!c.week[D0(x).getDay()]||(c.off||[]).includes(x)||(c.holidays||[]).includes(x)||(c.travel||[]).includes(x);
-    let cur=c.start||'';return recs.map(r=>{const d=r.s||{};if(!cur)return {k:r.k,iso:d.fix||''};let g=0;if(d.fix&&d.fix>=cur)cur=d.fix;else while(blocked(cur)&&g++<400)cur=add(cur,1);const o={k:r.k,iso:cur};cur=add(cur,1);return o})}
+  function calOf(h){return GroveDates.calOf(h)}
+  function shootDays(h){return GroveDates.shootDays(h).map(d=>({k:d.k,iso:d.iso}))}
   function ctxOf(h){const SD=shootDays(h);const isos=SD.map(d=>d.iso).filter(Boolean).sort();const st=h.doc.settings||{};
     let T=isos[0]||st.first||'';let last=isos.length?isos[isos.length-1]:(T&&st.days?add(T,(+st.days||1)-1):T);
     const R=rec(h);const c=calOf(h);const hol=new Set([...(c.holidays||[]),...((R.prog&&R.prog.hol)||[]).map(x=>x.iso)]);
@@ -207,10 +205,10 @@
         out+=`<button class="c ${sd[s]?'sd':''} ${hol||off?'blk':''} ${s===td?'td':''} ${dSel===s?'on':''}" onclick="GroveTL.day('${s}')"><span class="dn">${i}</span>${sd[s]?`<span class="sdl">Day ${e(sd[s])}</span>`:''}${hol?'<span class="tg">Holiday</span>':off?'<span class="tg">Off day</span>':''}${it.slice(0,4).map(x=>`<span class="ci ${x.ro?'ro':''} ${x.done?'done':''} ${x.late?'late':''}" style="border-left-color:${impC(x.imp)}">${x.firm?'⚑ ':''}${e(x.name)}</span>`).join('')}${it.length>4?`<span class="more">+${it.length-4} more</span>`:''}</button>`}
       out+='</div></div>'}
     out+=`<button class="btn sm" onclick="GroveTL.more(1)">${mn(k)} ›</button></div>${dSel?`<aside class="tl-ed">${dayPanel(dSel,L,ctx)}</aside>`:''}</div></div>`;return out}
-  function dayPanel(s,L,ctx){const c=ctx.cal;const sd=ctx.SD.find(x=>x.iso===s);const st=(c.holidays||[]).includes(s)?'h':(c.off||[]).includes(s)?'o':(c.travel||[]).includes(s)?'t':'w';const h=H();const sch=h&&h.canEdit(['sched']);
+  function dayPanel(s,L,ctx){const c=ctx.cal;const sd=ctx.SD.find(x=>x.iso===s);const h=H();
     const it=L.filter(x=>x.d&&(x.d===s||(x.d2&&x.d<=s&&x.d2>=s)));const ID=a(s);
     return `<button class="tl-x" onclick="GroveTL.day(null)" aria-label="Close">✕</button><h2>${e(fmt(s,{weekday:'long',month:'long',day:'numeric'}))}</h2><div class="tl-when">${sd?`<b>Shoot Day ${e(sd.k)}</b>`:'No shooting'}${ctx.T?` · ${e(tOff(diff(ctx.T,s)))}`:''}</div>
-     ${sch?`<div class="seg tl-seg">${[['w','Working'],['o','Off day'],['h','Holiday'],['t','Company travel']].map(([v,l])=>`<button class="${st===v?'on':''}" onclick="GroveTL.dayStatus(${ID},'${v}')">${l}</button>`).join('')}</div>`:''}
+     <div class="tl-when">${window.GroveGo?GroveGo.fact(e({h:'Holiday',o:'Off day',t:'Company travel',w:'Working day',n:'Not in the working week'}[GroveDates.status(s,h)]),GroveDates.cal(s)):''}</div>
      <div class="tl-dl">${it.length?it.map(x=>`<button class="tl-di" onclick="GroveTL.open(${a(x.id)})"><i style="background:${impC(x.imp)}"></i><span><b>${x.done?'✓ ':''}${x.firm?'⚑ ':''}${e(x.name)}</b><small>${x.ro?'From '+e(x.src):e(impN(x.imp))+(x.own.length?' · '+e(x.own.join(', ')):'')}</small></span></button>`).join(''):'<div class="tl-pn">Nothing on this day.</div>'}</div>
      ${canAdd()?`<button class="btn or" onclick="GroveTL.addM(${ID})">+ Milestone on this day</button>`:''}`}
 
@@ -370,7 +368,6 @@
     del(id){const m=rec().ms.find(x=>x.id===id);if(!m)return;modal(`<h2>Delete ${e(m.name||'this milestone')}?</h2><div>${rec().ms.some(x=>(x.rule||{}).a===id||x.nb==='ms:'+id||x.na==='ms:'+id)?'Milestones counted from it will need a new anchor.':''}</div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="GroveTL.delGo(${a(id)})">Delete</button></div>`)},
     delGo(id){closeModal();sel=null;mut(o=>{o.ms=o.ms.filter(x=>x.id!==id);o.ms.forEach(x=>{if(x.rule&&x.rule.a===id)x.rule.a='T';if(x.nb==='ms:'+id)delete x.nb;if(x.na==='ms:'+id)delete x.na})})},
     day(s){dSel=s;sel=null;render()},more(n){if(n<0)mBack++;else mFwd++;render()},
-    dayStatus(s,v){const h=H();if(!h||!h.canEdit(['sched']))return;const c=cal();['holidays','off','travel'].forEach(k=>c[k]=(c[k]||[]).filter(x=>x!==s));if(v==='h')c.holidays.push(s);else if(v==='o')c.off.push(s);else if(v==='t')c.travel.push(s);saveNow();render()},
     accept,skip,
     cadPick(){if(!window.GroveSlate)return;GroveSlate.cads().then(L=>{if(!L.length){modal(`<h2>No cadences yet</h2><div>Cadences are saved in your Production Slate.</div><div class="mf"><button class="btn" onclick="closeModal()">Close</button><button class="btn or" onclick="closeModal();GroveShell.home();setTimeout(()=>GroveHome.tab('slate'),300)">Open Production Slate</button></div>`);return}
       modal(`<h2>Pencil in a cadence</h2><div style="margin-bottom:10px">Its dates come in pencilled, counted from the first shoot day. Accept them one by one.</div>${L.map(c=>`<button class="tl-di" style="width:100%;margin-bottom:6px" onclick="GroveTL.cadGo(${a(c.id)})"><span><b>${e(c.name)}</b><small>${(c.ev||[]).length} dates${c.type?' · '+e(c.type):''}</small></span></button>`).join('')}<div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`)})},

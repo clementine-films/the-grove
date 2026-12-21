@@ -196,7 +196,7 @@
       {const ad=window._elAdopt||[];window._elAdopt=null;if(ad.length){for(const sc of ad)owed.add('scene~'+enc(sc));for(const k in EL)if(!H.get('el~'+enc(k)))owed.add('el~'+enc(k))}}
       if(sdTake()){for(const [id,o] of toRecs(snapState(),PROD))if(last.get(id)!==JSON.stringify(o.d))owed.add(id);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]))}}
     else document.querySelector('.wrap').hidden=false;
-    page=pg||FIRST[tool];if(!TOOLNAV[tool].some(g=>g[1].includes(page)))page=FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length)page='Scene Data';
+    page=pg||FIRST[tool];if(!TOOLNAV[tool].some(g=>g[1].includes(page)))page=FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length&&!(typeof schTab!=='undefined'&&schTab==='Calendar'))page='Scene Data';
     render();remember();setSave(H.pending()?'Saving…':'Saved')}
   async function leave(){if(PROD){saveNow();if(H)await H.flush()}if(offRemote){offRemote();offRemote=null}
     if(SCN){try{scnSync();setData(JSON.parse(WORK))}catch(e){}SCN=null;WORK=null}

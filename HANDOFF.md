@@ -2,8 +2,21 @@
 
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
-**NEXT SESSION, START HERE (Dec 20, late night): 1.8 PART 2 IS FULLY BUILT AND LIVE (board-v1797852100). See "## Dec 20 (21:41–)" below.**
-Next, in order: 1.9 date module (P16; her Dec 15 "1.9" line in "## Dec 15 (21:20–)"; the lock-dates part is DONE, Hub 67), 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then DISCUSS (don't build) removing people from the budget. **4.2: send her the list of helper text that might be needed BEFORE taking any out, the Equipment page's included (not sent yet).**
+**NEXT SESSION, START HERE (Dec 20, late night): 1.8 PART 2 IS FULLY BUILT AND LIVE (board-v1797852100). See "## Dec 21 (00:00–) — 1.9 DATE MODULE (P16) LIVE, BRIEF SPEED FIX LIVE.
+**One reading (`grove-dates.js`, new, loaded after grove-time.js):** `GroveDates.shootDays(h)` / `first` / `last` / `today` / `status(iso)` / `deadline(x)` / `delivery()` / `back(n,biz)` / `cal(iso)` (a GroveGo destination: Schedule › Calendar with that day picked) / `keyFact(txt,k)` (a Settings key date as a link). Shell, Timeline, Settings, Placements, Cash Flow, the Budget's pay year and the stage auto-start all read it; their own copies are gone. The Schedule's `applyCal` stays the writer.
+- Hub "Day X of Y" counts shoot days (only on a shoot day), never calendar days (Hub 6).
+- Settings › Days & dates: shoot dates and deadlines only show, each a link to the Calendar (day picked / the deadline's name box); "+ Add a deadline" opens the Calendar's + Deadline (its First shoot day on a blank production). Number of shoot days and the Key dates stay typed there. Settings' own date and deadline writers are removed (People 13, Schedule 48).
+- Production Timeline's day panel: no Working / Off / Holiday buttons; the day's status shows as a link to the Calendar (Hub 35).
+- Delivery Checklist: Due is "From the delivery date" (N days / business days before Settings' Delivery, shown as a link to that key date) or "Its own date" (a festival's deadline); old typed dues stay as own dates (`d.bk`, `d.bb`, `dueOf`) (Hub 33).
+- Festival Plan: Lock shows Post Schedule's picture lock (link); the what-if still tries other dates (`p.wl` on the copy); a plan's old typed lock only fills a gap. Submissions' festival list no longer repeats another plan's same festival (Travel 174).
+- Cash Flow with no Calendar: "First shoot day · Set in the Calendar" link (no typed copy).
+- GroveGo now works from Settings (back chip "← Settings"), forgets a jump once its tool is left by hand (a stale jump sent Back to the wrong place), and can open the Schedule's Calendar on a production with no scenes. Leaving a tool for Settings remembers the tool for Back (`leaveTool`).
+**Brief speed:** see the note at the top (GroveCache).
+**Tests:** `d19.mjs` (new): sample 46 at 1440, 1280, 390; blank 29 at 1280, 390. Regression: home2 163, deliv 90, fest 123, links 43, loc8 85, team 11, tlsteps 91 (updated: day status is a link).
+
+## Dec 20 (21:41–)" below.**
+Next, in order: 1.10 (P17), 1.11 (P18), 1.12 (P34), 1.13 (P39), 1.15 (P41), 2.4–2.6, 4.1–4.15, 5.x; then DISCUSS (don't build) removing people from the budget. **4.2: send her the list of helper text that might be needed BEFORE taking any out, the Equipment page's included (not sent yet).**
+**1.9 DATE MODULE (P16): BUILT AND LIVE (Dec 21, board-v1797852300).** See "## Dec 21 (00:00–)" below. NEXT: 1.10 (P17).
 **KNOWN FAILING TESTS: FIXED (Dec 21, 12:30 AM, board-v1797852200).** hat2's Print click wasn't a print bug: every redraw of the Brief took about 9 s (each element row asked the Cap Solver for its moves, a full budget recalculation, about 40 times). `GroveCache.task(fn)` (grove-data.js) answers a costly read once per task while no record changed (`GroveCache.gen` bumps on every record / sensitive write); used for `GroveBBCap.moves` and `GroveBBAn.ranges`. The Brief redraw is now about 0.3 s. hat2 216 at 1440, 204 at 390; money 41, hat4 112. tmap.mjs updated (Basecamp is a Set Operations link, place counts relative): 87; tmphone 2.
 Spec: the Master Findings doc's P-rows (Claude Docs slug 1e5ee1d6-f051-4ac8-b204-bc169f4cd9d9). Held, not agreed: the Schedule side menu folding away on a phone. Another chat owns the Schedule, Squeeze, Casting and Budget mocks: nothing in them is approved here. Never use her live account. Use GroveGo for every home.
 

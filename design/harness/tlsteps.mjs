@@ -76,8 +76,9 @@ export default async function(page,ok,shot,errs){const w=t=>page.waitForTimeout(
   await vis('.tl-ed .btn.or').first().click();await w(600);ok('+ milestone on a day → roadmap editor',await ev(()=>GroveTL&&document.querySelector('.tl-nm')&&document.querySelector('.tl-nm').value==='New milestone'));
   await ev(()=>{const m=GroveBoard.handle().get('tl').d.ms.find(x=>x.name==='New milestone');GroveTL.set(m.id,'name','Table read')});await w(400);
   await nav('Month');await vis('.tl-g button.c:not(.sd)').nth(5).click();await w(500);
-  if(await vis('.tl-ed .tl-seg button').count()){await vis('.tl-ed .tl-seg button').filter({hasText:'Holiday'}).first().click();await w(600);ok('day → holiday writes calendar',await ev(()=>(cal().holidays||[]).length>0));
-    await vis('.tl-ed .tl-seg button').filter({hasText:'Working'}).first().click();await w(500);ok('day → working again',await ev(()=>(cal().holidays||[]).length===0))}
+  // a day's status lives in the Schedule's Calendar (1.9): the Timeline's day panel only shows it, as a link there
+  ok('day panel: no status buttons',!(await vis('.tl-ed .tl-seg button').filter({hasText:'Holiday'}).count()));
+  ok('day panel: status is a link to the Calendar',await ev(()=>[...document.querySelectorAll('.tl-ed button.ggo, button.ggo')].some(b=>/Working day|Off day|Holiday|Company travel|Not in the working week/.test(b.textContent))));
   await shot('06-month');
   // Plan
   for(const r of [1,2]){await nav('Plan');ok('plan table '+r,await ev(()=>!!document.querySelector('.tl-pt')&&/Director/.test(document.querySelector('.tl-pt thead').textContent)));await nav('Roadmap')}

@@ -59,7 +59,7 @@
 .gt .gt-place{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end}
 .gt .gt-x{background:none;border:0;font:900 16px Lato,sans-serif;color:#111;padding:6px;cursor:pointer}
 .gt .gt-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px}
-.gt .gt-days label{display:flex;align-items:center;gap:10px;font-weight:900;font-size:12.5px}.gt .gt-days label input{flex:1}
+.gt .gt-dfx span{display:flex;align-items:baseline;gap:10px;font-size:12.5px}.gt .gt-days label{display:flex;align-items:center;gap:10px;font-weight:900;font-size:12.5px}.gt .gt-days label input{flex:1}
 .gt .gt-dl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #ddd6c9}
 .gt .gt-dl .gt-nm2{flex:1;min-width:200px}.gt .gt-dl .gt-when{font-size:12px;font-weight:700;min-width:120px}
 .gt .gt-stg{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #ddd6c9}.gt .gt-stg b{flex:1}
@@ -155,13 +155,10 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
           <label class="gt-f">City<input value="${e(p.city)}" oninput="GroveTeam.place(${i},'city',this.value)"></label>${places.length>1?`<button class="gt-x" aria-label="Remove this place" onclick="GroveTeam.placeDel(${i})">×</button>`:'<span></span>'}</div>`}).join('')+
         `<div><a onclick="GroveTeam.placeAdd()">+ Add another place</a></div>`)}
      ${sec('days','Days &amp; dates',`<div class="gt-row"><label class="gt-f" style="max-width:220px">Number of shoot days<input inputmode="numeric" value="${days.length||''}" onchange="GroveTeam.dayCount(this.value)"></label></div>
-        ${days.length?`<div class="gt-k">SHOOT DATES <span>· same days as the Schedule</span></div><div class="gt-days">${days.map(d=>`<label>Day ${e(d.k)}<input type="date" value="${e(d.iso||'')}" onchange="GroveTeam.dayDate('${e(d.k)}',this.value)" aria-label="Day ${e(d.k)} date"></label>`).join('')}</div>`:''}
-        ${window.GroveShell&&GroveShell.isNYU()?`<div class="gt-k">NYU</div><div class="gt-row">${[['nyuCourse','Course / semester / year'],['nyuDir','Directing instructor'],['nyuWri','Writing instructor']].map(([k,t])=>`<label class="gt-f">${t}<input value="${e(st[k]||'')}" onchange="GroveTeam.set('${k}',this.value)"></label>`).join('')}</div>`:''}<div class="gt-k">KEY DATES</div><div class="gt-row">${[['prep','Prep start'],...(window.GroveShell&&GroveShell.isNYU()?[['co','Equipment checkout'],['ret','Equipment return']]:[]),['lock','Picture lock'],['deliv','Delivery']].map(([k,t])=>`<label class="gt-f">${t}${k==='lock'&&window.GrovePost&&GrovePost.lockIso(H)?`<span class="gt-kl"><b>${e(new Date(GrovePost.lockIso(H)+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}</b><a onclick="GroveShell.tool('postsch','Timeline')">Post Schedule</a></span>`:`<input type="date" value="${e(kd[k]||'')}" onchange="GroveTeam.keyDate('${k}',this.value)">`}</label>`).join('')}</div>
-        <div class="gt-bh"><span class="gt-k">DEADLINES</span><a class="gt-r" onclick="GroveTeam.dlAdd()">+ Add a deadline</a></div>
-        <div>${(cal.deadlines||[]).map((x,i)=>`<div class="gt-dl"><input class="gt-nm2" value="${e(x.name)}" placeholder="What’s due" aria-label="Deadline" oninput="GroveTeam.dl(${i},'name',this.value)">
-          <select onchange="GroveTeam.dl(${i},'kind',this.value,1)" aria-label="Kind"><option value="f" ${x.fixed?'selected':''}>Fixed date</option><option value="s" ${x.fixed?'':'selected'}>Counted from a shoot day</option></select>
-          ${x.fixed?`<input type="date" value="${e(x.fixed)}" onchange="GroveTeam.dl(${i},'fixed',this.value,1)" aria-label="Date">`:`<input style="width:56px" inputmode="numeric" value="${e(x.days)}" onchange="GroveTeam.dl(${i},'days',this.value,1)" aria-label="Days"><select onchange="GroveTeam.dl(${i},'biz',this.value,1)" aria-label="Kind of days"><option value="b" ${x.biz?'selected':''}>business days</option><option value="c" ${x.biz?'':'selected'}>calendar days</option></select><span>before</span><select onchange="GroveTeam.dl(${i},'day',this.value,1)" aria-label="Shoot day">${(days.length?days:[{k:1}]).map(d=>`<option value="${e(d.k)}" ${String(x.day)===String(d.k)?'selected':''}>Day ${e(d.k)}</option>`).join('')}</select>`}
-          <span class="gt-when">${dueOf(x,days)}</span><button class="gt-x" aria-label="Remove this deadline" onclick="GroveTeam.dlDel(${i})">×</button></div>`).join('')||'<div class="gt-note">None yet.</div>'}</div>`,'Shown on the calendar')}
+        ${days.length?`<div class="gt-k">SHOOT DATES</div><div class="gt-days gt-dfx">${days.map(d=>`<span><b>Day ${e(d.k)}</b>${GroveGo.fact(d.iso?e(fmt(d.iso)):'Set in the Calendar',GroveDates.cal(d.iso||''))}</span>`).join('')}</div>`:''}
+        ${window.GroveShell&&GroveShell.isNYU()?`<div class="gt-k">NYU</div><div class="gt-row">${[['nyuCourse','Course / semester / year'],['nyuDir','Directing instructor'],['nyuWri','Writing instructor']].map(([k,t])=>`<label class="gt-f">${t}<input value="${e(st[k]||'')}" onchange="GroveTeam.set('${k}',this.value)"></label>`).join('')}</div>`:''}<div class="gt-k">KEY DATES</div><div class="gt-row">${[['prep','Prep start'],...(window.GroveShell&&GroveShell.isNYU()?[['co','Equipment checkout'],['ret','Equipment return']]:[]),['lock','Picture lock'],['deliv','Delivery']].map(([k,t])=>`<label class="gt-f">${t}${k==='lock'&&window.GrovePost&&GrovePost.lockIso(H)?`<span class="gt-kl"><b>${e(new Date(GrovePost.lockIso(H)+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}</b><a onclick="GroveShell.tool('postsch','Timeline')">Post Schedule</a></span>`:`<input type="date" data-kd="${k}" aria-label="${t}" value="${e(kd[k]||'')}" onchange="GroveTeam.keyDate('${k}',this.value)">`}</label>`).join('')}</div>
+        <div class="gt-bh"><span class="gt-k">DEADLINES</span>${GroveGo.fact('+ Add a deadline',{t:'sched',p:'Schedule',f:cal.start?'.calside button.btn.sm|+ Deadline':'.calset input[type=date]',o:{schTab:'Calendar',calSel:null},title:'Schedule · Calendar'},'gt-r')}</div>
+        <div class="gt-days gt-dfx">${(cal.deadlines||[]).filter(x=>x.name).map(x=>{const w=GroveDates.deadline(x,H);return `<span><b>${e(x.name)}</b>${GroveGo.fact(w?'Due '+e(fmt(w)):'Set in the Calendar',{t:'sched',p:'Schedule',f:'.dlrow input|'+x.name,o:{schTab:'Calendar',calSel:null},title:'Schedule · Calendar'})}</span>`}).join('')}</div>`)}
      ${sec('script','Script',sd&&sd.kind==='fd'?`<div class="gt-linked"><div><b>Imported · ${e(sd.title||sd.file||'Script')}</b><div>${e([sd.file,sd.at?'imported '+new Date(sd.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''].filter(Boolean).join(' · '))}</div></div>
         <button class="gt-wb" onclick="GroveTeam.importFd()">Import a new draft</button><button class="gt-lk gt-u" onclick="GroveTeam.unlink()">Unlink</button></div>
         <label class="gt-f" style="max-width:520px;margin-top:12px">Switch to a Script Desk script<select id="gtSd" onchange="GroveTeam.link(this.value)"><option value="">Choose a script…</option></select></label><div class="gt-note" id="gtSdN"></div>`:
@@ -211,15 +208,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   function calOf(){const P=schedRec().P||{};const c=P.cal||{};return Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],events:[],deadlines:[]},c)}
   function putCal(c){const s=schedRec();s.P=s.P||emptyState().P;s.P.cal=Object.assign({city:'New York, NY',lat:40.7128,lng:-74.006},calOf(),s.P.cal||{},c);H.put('sched',{t:'sched',ar:'sched',w:['sched'],d:s})}
   // the shoot days with their dates worked out the way the Schedule does
-  function dayInfo(){const recs=H.all('day').map(r=>r.d).filter(d=>d&&d.k!=null);const ks=recs.map(d=>d.k).sort((a,b)=>+a-+b);if(!ks.length)return [];
-    const c=calOf();const out=[];const isoD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-    const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const add=(s,n)=>{const d=isoD(s);d.setDate(d.getDate()+n);return iso(d)};
-    const blocked=x=>!c.week[isoD(x).getDay()]||(c.off||[]).includes(x)||(c.holidays||[]).includes(x)||(c.travel||[]).includes(x);
-    let cur=c.start||'';for(const k of ks){const d=recs.find(r=>r.k===k).s||{};if(!cur){out.push({k,iso:d.fix||''});continue}
-      let g=0;if(d.fix&&d.fix>=cur)cur=d.fix;else while(blocked(cur)&&g++<400)cur=add(cur,1);out.push({k,iso:cur});cur=add(cur,1)}return out}
-  function dueOf(x,days){if(x.fixed)return 'Due '+fmt(x.fixed);const d=days.find(y=>String(y.k)===String(x.day));if(!d||!d.iso||!x.days)return '';
-    const isoD=s=>{const [y,m,dd]=s.split('-').map(Number);return new Date(y,m-1,dd)};let cur=isoD(d.iso),n=+x.days;while(n>0){cur.setDate(cur.getDate()-1);if(!x.biz||cur.getDay()%6!==0)n--}
-    return 'Due '+cur.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+  function dayInfo(){return GroveDates.shootDays(H).map(d=>({k:d.k,iso:d.iso}))}
   const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
   function soon(fn){clearTimeout(saveT);saveT=setTimeout(fn,500)}
   function setField(k,v){if(k==='title'){H.doc.title=v;soon(()=>H.update({title:String(v).trim().slice(0,140)||'Untitled production'}))}
@@ -234,16 +223,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     while(have.length<n){k++;H.put('day~'+k,{t:'day',ar:'base',w:B,d:{k,s:{date:'',call:420,sunset:1020,crew:null}}});board.BOARD[k]=freshDay();have.push(k)}
     while(have.length>n){const d=have.pop();(board.BOARD[d]||[]).forEach(r=>{if(r.t==='STRIP')board.BONE.push(r.sc)});delete board.BOARD[d];H.remove('day~'+encodeURIComponent(String(d)).replace(/\./g,'%2E'))}
     H.put('board',{t:'board',ar:'base',w:B,d:board});const st=Object.assign({},H.doc.settings||{},{days:n||null});H.update({settings:st});setTimeout(drawSettings,30)}
-  // a shoot date: Day 1 starts the calendar; later days are held to the date chosen
-  function dayDate(k,v){const r=H.get('day~'+k);if(!r)return;const d=JSON.parse(JSON.stringify(r.d));d.s=d.s||{};const first=Math.min(...H.all('day').map(x=>+x.d.k))===+k;
-    if(v)d.s.fix=v;else delete d.s.fix;H.put(r.id,{t:'day',ar:'base',w:B,d});
-    if(first){putCal({start:v||''});const st=Object.assign({},H.doc.settings||{},{first:v||''});H.update({settings:st})}setTimeout(drawSettings,30)}
   function keyDate(k,v){const st=Object.assign({},H.doc.settings||{});st.keyDates=Object.assign({},st.keyDates||{},{[k]:v});H.update({settings:st})}
-  function dl(i,k,v,redraw){const c=calOf();const L=(c.deadlines||[]).slice();const x=Object.assign({},L[i]);
-    if(k==='kind'){if(v==='f')x.fixed=x.fixed||GroveTime.isoDay();else delete x.fixed}else if(k==='days')x.days=+v||0;else if(k==='biz')x.biz=v==='b';else if(k==='day')x.day=+v;else x[k]=v;
-    L[i]=x;if(redraw){putCal({deadlines:L});setTimeout(drawSettings,30)}else soon(()=>putCal({deadlines:L}))}
-  function dlAdd(){const c=calOf();putCal({deadlines:(c.deadlines||[]).concat([{name:'',fixed:GroveTime.isoDay(),days:5,biz:true,day:1}])});setTimeout(drawSettings,30)}
-  function dlDel(i){const c=calOf();const L=(c.deadlines||[]).slice();L.splice(i,1);putCal({deadlines:L});setTimeout(drawSettings,30)}
   function unlink(){GroveBoard.sdUnlink(H);setTimeout(drawSettings,30)}
   async function importFd(){const r=await GroveScript.pick(H);if(r)setTimeout(drawSettings,60)}
   async function link(id){if(!id)return;const cur=linkSd();if(cur&&cur.kind==='fd'&&!(await GroveScript.ask('<h3>Switch to Script Desk?</h3><p>This Script Desk script replaces the imported file. Scenes, schedule and shots stay; scenes are updated from Script Desk.</p>','Switch','Cancel'))){const s=$('gtSd');if(s)s.value='';return}const n=$('gtSdN');if(n)n.textContent='Linking…';try{await GroveBoard.sdLink(H,id)}catch(x){if(n)n.textContent='That script couldn’t be loaded. Open it in Script Desk, then try again.';return}drawSettings()}
@@ -491,6 +471,6 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   {const _sd=window.startDrag;if(typeof _sd==='function')startDrag=function(){if(document.body.classList.contains('gro'))return;return _sd.apply(this,arguments)}}
 
   {const _o=GroveShell.open,_h=GroveShell.home;GroveShell.open=function(){stopListen();view=null;return _o.apply(this,arguments)};GroveShell.home=function(){stopListen();view=null;return _h.apply(this,arguments)}}
-  window.GroveTeam={spLink,spUnlink,importFd,settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,dayDate,keyDate,dl,dlAdd,dlDel,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
+  window.GroveTeam={spLink,spUnlink,importFd,settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,keyDate,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
     roleSet,addRole,level,remove,passCreator,personSet,personRole,backToRole,invite,pk:pkDraw,pkClose,pkTake,pkKey,copyInv,cancelInv,letIn,decline,shareDoc,docLevel,changed,sharedHTML,afterHub,doc,docPost,redraw,join};
 })();

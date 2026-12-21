@@ -23,7 +23,7 @@
   function mut(id,get,fn){if(!B().canEdit()){toast('You can view this, not change it');return}const o=get();if(fn(o)===false)return;H().sensPut(id,'money',o);B().render2()}
 
   // ---------- the production calendar (prep → shoot → wrap → post → delivery)
-  function first(){const s=(H()&&H().doc&&H().doc.settings)||{};const f=s.first||CF().first||'';if(/^\d{4}-\d\d-\d\d$/.test(f))return f;
+  function first(){const f=(window.GroveDates&&GroveDates.first(H()))||CF().first||'';if(/^\d{4}-\d\d-\d\d$/.test(f))return f;
     try{const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);const d=DAYS[ks[0]];if(d&&d.iso)return d.iso}catch(z){}return ''}
   function cal(){const f=first();if(!f)return null;const g=B().G();const dpw=+g.DPW||5;const wk=s=>{const d=D(s).getDay();return dpw>=7||(dpw===6?d!==0:d!==0&&d!==6)};
     const wk5=s=>{const d=D(s).getDay();return d!==0&&d!==6};
@@ -101,7 +101,7 @@
   function cashHTML(){const C=cal();const b=B().BB(),ed=B().canEdit();
     let h=`<div class="bb-bar">${X_().seg(['Plan','In the bank'],view,'GroveBBCash.view')}${X_().seg(['Daily','Weekly','Monthly'],gran,'GroveBBCash.gran')}${view==='In the bank'?X_().seg([['all','Whole production'],['shoot','Around the shoot']],win,'GroveBBCash.win'):''}
       ${view==='Plan'?`<select class="bb-fld" style="font-weight:900" onchange="GroveBBCash.ver(this.value)">${b.vers.map(v=>`<option value="${v.id}" ${v.id===(pv||b.cv)?'selected':''}>${e(v.name)}</option>`).join('')}</select>`:''}</div>`;
-    if(!C)return h+`<div class="bb-card" style="padding:18px;display:flex;gap:12px;align-items:center;font-weight:700"><span class="bb-lbl">First shoot day</span><input type="date" class="bb-fld" ${ed?'':'disabled'} onchange="GroveBBCash.first(this.value)"></div>`;
+    if(!C)return h+`<div class="bb-card" style="padding:18px;display:flex;gap:12px;align-items:center;font-weight:700"><span class="bb-lbl">First shoot day</span>${GroveGo.fact('Set in the Calendar',GroveDates.cal(''))}</div>`;
     return h+(view==='Plan'?planHTML(C):bankHTML(C))}
   let pv=null;
   function planHTML(C){const P=plan(pv&&B().BB().vers.find(v=>v.id===pv)?pv:null);const L=periods(P,gran);const th=B().theme(),ti=B().tint(th),ed=B().canEdit();const notes=CF().notes||{};
