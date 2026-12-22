@@ -22,3 +22,4 @@ Also as they are (her answers): Shotlist Sequence · Lighting Plan · Scene Tota
 - Bracket placeholders ([PUBLISHER]) print blank. Statuses in capitals (RETURN BY, OWED) print in Title Case.
 ## Data the new layouts need that the live tools may not hold (check at the build)
 Returns: signature line only. VFX Shots: a frame per shot. ADR List: one row per line with its reason. Turnover Sheet and Close-Out: sign lines. Delivery List and Festival Plan: read what the tools hold.
+- Spring Narrative has NO crew asks (Dec 22, 5:31 AM): crew is decided all at once in January. In the build, also take "Final crew asks sent" (Jan 8) out of the starting dates in grove-slate.js seed().

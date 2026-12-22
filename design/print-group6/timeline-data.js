@@ -22,7 +22,7 @@ spring:{film:'Spring Narrative',a:'2026-12-21',shoot:['2027-03-12','2027-03-14']
  'Preliminary Budget':[[['Preliminary Budget','2027-01-18','2027-01-31']],[]],
  'Schedule':[[['Schedule','2027-02-11','2027-03-10']],[['2027-03-10','','Schedule Lock']]],
  'Budget':[[['Budget','2027-02-18','2027-03-05']],[]],
- 'Crew':[[['Crew Asks','2026-12-28','2027-01-31']],[['2027-01-08','','Final Crew Asks Sent'],['2027-01','','All Crew Confirmed']]],
+ 'Crew':[[['Crew Decided','2027-01-01','2027-01-31']],[['2027-01','','All Crew Confirmed']]],
  'Cast':[[['Casting','2027-01-18','2027-02-19']],[['2027-02-12','2027-02-14','Casting Sessions'],['2027-02-19','','Cast Offers Out']]],
  'Locations':[[['Scouting','2027-01-11','2027-02-19'],['Permits','2027-02-20','2027-03-05']],[['2027-02-19','','Park Check'],['2027-02-26','','Park Application and MOME Filed'],['2027-03-05','','Permits and COIs in Hand']]],
  'Insurance and Paperwork':[[],[['2027-02-19','','RM Paperwork, If Level 3'],['2027-02-26','','Production Review Package']]],
