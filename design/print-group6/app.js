@@ -1,0 +1,33 @@
+{const $=s=>document.querySelector(s);
+const TABS=[['index','Document Index'],['drives','Drive Log'],['subs','Submissions Log'],['brief','Decision Brief'],['time','Production Timeline'],['diff','What Changes']];
+const O={color:'#111111',bw:false,mark:false};
+let tab=TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'index',at=0;
+function opts(){const c=tab!=='diff';let h='';if(c)h+=`<label>Color <select data-g="color">${[['#111111','Black &amp; Cream'],['#bd5103','Burnt Orange'],['#1f3a5f','Navy']].map(([v,n])=>`<option value="${v}" ${O.color===v?'selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" data-g="bw" ${O.bw?'checked':''}> Black &amp; White</label><label><input type="checkbox" data-g="mark" ${O.mark?'checked':''}> Clementine Films Credit</label><span class="nav"><button type="button" data-n="-1" aria-label="Previous page">‹</button><span id="cnt"></span><button type="button" data-n="1" aria-label="Next page">›</button></span>`;
+ $('#opt').innerHTML=h;$('#opt').hidden=!c;$('#opt').style.display=c?'':'none'}
+const PW=()=>['subs','time'].includes(tab)?1056:816;
+const zoom=()=>{const w=innerWidth,L=PW()>816;return w<760?(w-24)/PW():L?Math.min(1.05,(w-70)/PW()):w<1180?Math.min(.95,(w-60)/PW()):Math.min(.95,(w-70)/(PW()*2+18))};
+function show(keep){const v=$('.view');const x=keep&&v?v.scrollLeft:0;
+ [...$('#tabs').querySelectorAll('button')].forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-current',b.dataset.t===tab?'page':'false')});opts();const m=$('#main');
+ if(tab==='diff'){m.innerHTML=diffHTML();return}
+ const P=lay(D[tab](),{t:O.color,bw:O.bw,mark:O.mark});m.innerHTML='<div class="view" tabindex="0" aria-label="Pages"></div>';const V=$('.view');V.style.setProperty('--z',zoom());P.forEach(p=>{const w=document.createElement('div');w.className='w'+(p.classList.contains('land')?' l':'');w.appendChild(p);V.appendChild(w)});V.scrollLeft=x;
+ const c=()=>{const W=[...V.children];const l=V.getBoundingClientRect().left;at=W.reduce((b,w,i)=>Math.abs(w.getBoundingClientRect().left-l-40)<Math.abs(W[b].getBoundingClientRect().left-l-40)?i:b,0);if(V.scrollLeft+V.clientWidth>=V.scrollWidth-4&&V.scrollWidth>V.clientWidth+4)at=W.length-1;$('#cnt').textContent=`Page ${at+1} of ${W.length}`};V.addEventListener('scroll',c);c()}
+const turn=n=>{const W=$('.view')?.children;if(!W)return;const i=Math.max(0,Math.min(W.length-1,at+n));W[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'start',block:'nearest'})};
+$('#tabs').insertAdjacentHTML('beforeend',TABS.map(([k,n])=>`<button type="button" data-t="${k}">${n}</button>`).join(''));
+$('#tabs').onclick=ev=>{const b=ev.target.closest('[data-t]');if(b){tab=b.dataset.t;history.replaceState(null,'','#'+tab);show()}};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab){tab=h;show()}});
+$('#opt').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;if(d.n)return turn(+d.n);};
+$('#opt').onchange=ev=>{const x=ev.target,d=x.dataset;if(d.g)O[d.g]=x.type==='checkbox'?x.checked:x.value;show();$(`[data-g=${d.g}]`)?.focus()};
+addEventListener('keydown',ev=>{if(/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)||ev.target.isContentEditable)return;if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){if(ev.target.closest?.('.view')||ev.target===document.body){ev.preventDefault();turn(ev.key==='ArrowRight'?1:-1)}}});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const v=$('.view');if(v)v.style.setProperty('--z',zoom())},120)});
+
+function diffHTML(){const T=[
+ ['Document Index',[['Added','Papers grouped by kind, with the count and how many are not signed or cleared at the top right.'],['Added','What It Covers: days, use and limits, as bullets. They were run together with the name.'],['Renamed','Who · What is With. Where It Lives is Kept In.'],['Removed','The Link column. The group says it.'],['Fixed','[PUBLISHER] and [LABEL · MASTER] print blank.']]],
+ ['Drive Log',[['Added','Cards grouped by shoot day, with the camera or sound each came from.'],['Added','At the top right, how many cards are not on enough drives yet.'],['Renamed','Where is Where It Is. The ticked and empty boxes say Copied or Not Copied.']]],
+ ['Submissions Log',[['Moved','The section sits under the festival’s name. Kind is gone as a column: Invitation prints there when it is one.'],['Added','The year on each entry date, and the number of entries and acceptances.'],['Renamed','Date is Entry Date, Fee is Entry Fee, Platform is Submitted Through.']]],
+ ['Decision Brief',[['Same','Its six numbered parts, in the same layout.'],['Moved','The decision was the page’s title. It’s now the first line under the new header, with For and From below it. Decide By moves to the top right.'],['Changed','Black until you pick a theme color. It was always burnt orange.'],['Changed','Facts that were run together with dots or line breaks are bullets.']]],
+ ['Production Timeline',[['Same','The chart.'],['Moved','The dates each page covers: top right on page 1, in the small top line after that.'],['Changed','The months follow the theme color.'],['Renamed','T · DAY 1 is First Shoot Day, on the left of its line so it doesn’t run into Today.'],['Fixed','A one-day step shows one date, not the same date twice.']]],
+ ['The Other Plain Lists',[['Same Look','Paperwork Index, Asset List, Rule Sheet, Festival Plans Compared, Placement Obligations, Shot List revision, and the Wrap Book’s Locations, Permits, Returns and Kept Items. Placement Obligations is grouped by shoot day. The Shot List revision keeps its revision color strip.']]],
+ ['The Other Header and Footer Prints',[['Same Look','Key Frames, Storyboard, Schedule Calendar, Scouting prints and Wrap Book contents. Nothing inside them moves.']]],
+ ['All of Them',[['Removed','The date under the title. It’s in the footer.'],['Changed','The Clementine Films credit follows the same switch as your other new prints, so it starts off.']]]];
+ return `<div class="wrap"><p class="key">The timeline is the sample production’s own. The decision, the festivals and entries, and some names, papers and cards are made up to fill the pages.</p>${T.map(([n,R])=>`<h2>${n}</h2><table class="dif" style="margin-bottom:26px"><tbody>${R.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`).join('')}</div>`}
+document.fonts.ready.then(()=>Promise.all(['600 20px "EB Garamond"','italic 600 20px "EB Garamond"','italic 400 18px "EB Garamond"','400 13px Lato','700 13px Lato','900 13px Lato'].map(f=>document.fonts.load(f)))).then(()=>show())}
