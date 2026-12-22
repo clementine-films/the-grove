@@ -1,5 +1,15 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
+## STAGE A, 4.15, FESTIVAL RESEARCH, PART 2 (Dec 22, afternoon, board-v1797967688). READ THIS BEFORE GROUP 6'S "FESTIVAL PLANNING COMPARISON"
+Doc: "Festival Research: Shorts", https://claude.ai/artifact/DtFtRcu5H42mHsbiYY4hcX. All 12 festivals have a tab, plus "Oscar and BAFTA List". Where the doc and this file differ, the doc wins. Her typed notes in it stay.
+- **LIVE: the library.** Telluride and Quinzaine added (79 sheets, both on the map); Hamptons is Renowned (new category in CATS, grove-festlib.js); Palm Springs has Prestige "Renowned, and small". Tests: `festnew.mjs` 10 at 1440 and 390, fest 127, festblank 22, festph 37. Emulator here: firebase-tools@14.11.0 (newer needs Java 25).
+- **WAITING FOR HER YES 1: which festivals to add.** The tab proposes 23 (11 U.S., 12 abroad). NOTHING FROM IT IS IN THE LIBRARY. When she says yes: Oscar and BAFTA marks separate, FilmFreeway popularity its own fact, renown not rated. BAFTA marks are its 2025 list; no newer one was found. FilmFreeway page 5 (23 least popular) wasn't read.
+- **WAITING FOR HER YES 2: the mock**, same artifact, redrawn with real festivals and her three goals (`plans.js`, `plans.css`; next.js is only the Shot List revision now). Four pages: goals and Decide Now, The Route (Before the Lead, The Lead and Its Backup, After), When a Festival Answers, Submission Calendar. DON'T BUILD IT until she approves. She edits the artifact: read its files first.
+- **Logic now in the mock:** closes() = an international premiere is lost only after a screening ABROAD; New York only after one there. A date not posted shows last cycle's, marked. A hold on the first screening has an end date (May 14, 2027 in the sample).
+- **Corrections to Group 6's notes:** Quinzaine HAS an earlier-festivals rule. Telluride asks no premiere of shorts, only that they weren't released online. A film shown in the U.S. AND abroad has only a Canadian premiere left for Toronto (at its discretion). Rotterdam bars student films except from a master's year.
+- **Still not found:** submission counts for Toronto, Berlinale, Venice, Rotterdam, Locarno, SXSW, Telluride, Hamptons; lengths and student films in most lineups; Locarno's full rules (its site stops on a security check: she said move on), Venice's numbered Regulations, Berlinale's General Guidelines; Locarno's 2024 winner.
+- The Production Timeline print is still parked.
+
 ## STAGE A (5), PART 2, GROUP 6: APPROVED PRINTS BUILT AND LIVE (Dec 22, board-v1797942343). THREE MOCKS WAIT FOR HER
 
 Built from `main` with `prints-group6` merged in (not `prints-group5`, not `print-looks-parked`). The mock's files matched her artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST when read.
