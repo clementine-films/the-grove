@@ -31,6 +31,18 @@ function lay(doc,opt){const host=document.getElementById('meas');const out=[];le
 function cols(L){const H=[0,0,0],C=['','',''];const m=document.createElement('div');m.className='pg';document.getElementById('meas').appendChild(m);
  L.forEach(x=>{const h=`<section class="dc"><h3>${x.c?`<i style="background:${CAT[x.c]}"></i>`:''}${x.n}</h3>${x.h}</section>`;m.innerHTML=`<div style="width:226px">${h}</div>`;const t=m.firstChild.offsetHeight,i=H.indexOf(Math.min(...H));C[i]+=h;H[i]+=t+16});m.remove();return `<div class="c3">${C.map(c=>`<div>${c}</div>`).join('')}</div>`}
 
+/* the parts of a scene typed by hand, right on the page */
+const sn=(k,f)=>(SN[k]||{})[f]||'';
+const ty=(k,f,l,ph)=>`<p contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="${l}, Scene ${k}" data-sn="${k}|${f}" data-ph="${ph}">${e(sn(k,f))}</p>`;
+const lvl=(k,c)=>`<select class="${c}" aria-label="NYU Special Scene Risk Level, Scene ${k}" data-sn="${k}|lv">${[['','Not Tagged'],['1','L1'],['2','L2'],['3','L3']].map(([v,n])=>`<option value="${v}" ${sn(k,'lv')===v?'selected':''}>${n}</option>`).join('')}</select>`;
+const setBox=k=>`<div class="f5${sn(k,'set')||sn(k,'req')?'':' off'}"><div><span>Setting</span>${ty(k,'set','Setting','Describe the setting')}</div><div><span>Key Requirements</span>${ty(k,'req','Key Requirements','What this scene needs')}</div></div>`;
+/* level and risk come from the Safety / NYU level tag in Elements; the note is that department's note */
+const botBox=k=>{const lv=sn(k,'lv'),big=lv>1;if(!lv)return '';
+ const h=(c,n)=>`<h3><i style="background:${CAT[c]}"></i>${n}</h3>`;
+ return `<div class="ft"><section class="dc">${h('Safety / NYU level','NYU Special Scene Risk')}<div class="nyu${big?' big':''}"><div><b class="lv">L${lv}</b></div>${big?`<div><span>Risk</span><p>${e(sn(k,'risk'))}</p></div><div><span>Note</span>${ty(k,'note','Risk Note','How it’s handled')}</div>`:''}</div></section></div>`};
+/* background reads like any other item: how many, then who */
+const bgItem=t=>{const m=t.match(/^(\d+) (.+)$/);return `<div class="it im"><span>${m?m[1]:''}</span><div><b>${e(m?m[2][0].toUpperCase()+m[2].slice(1):t)}</b></div></div>`};
+
 const D={
  chain(o){const dr=o.state==='draft',mk=o[o.state+'Mark']?(dr?'Draft':'Confidential'):'';let no=0;const f=L=>L.filter(x=>!dr||x.ok).map(x=>({...x,no:++no}));const s=f(CHAIN.steps),c=f(CHAIN.crew),r=f(CHAIN.reg),l=dr?[]:CHAIN.lim.map(x=>({...x,no:++no}));
   const col=a=>({k:'ch',h:`<div class="ch cg">${a.map(x=>`<span>${x}</span>`).join('')}</div>`});const row=x=>({k:'row',h:`<div class="row cg"><span class="no">${x.no}</span><span>${x.d}</span><b>${e(x.f)}</b><span>${e(x.t)}</span><span>${x.p}</span><span>${e(x.r)}</span></div>`});
@@ -69,22 +81,30 @@ const D={
 
  scene(o){const dep=o.kind==='meeting'?'':o.kind;const ord=o.order==='shoot'?Object.keys(BOARD).flatMap(d=>BOARD[d]).map(String):Object.keys(SCENES).sort((a,b)=>a-b);const b=[];
   ord.forEach((k,i)=>{const s=SCENES[k];const tags={...s.d,...(ADDTAG[k]||{})};delete tags.Background;delete tags['Day Players'];const items=c=>(tags[c]||'').split(',').map(x=>x.trim()).filter(Boolean);const Q=(QS[k]||{});
-   const pgs=(s.e8>=8?Math.floor(s.e8/8)+' ':'')+(s.e8%8?s.e8%8+'/8':'');const slug=`${s.ie}. ${tc(s.set)}`;
+   const pgs=(s.e8>=8?Math.floor(s.e8/8)+' ':'')+(s.e8%8?s.e8%8+'/8':'');const slug=`${s.ie}. ${tc(s.set)} – ${tc(s.dn)}`;
+   const cast=s.cast.map(c=>c+' - '+CASTN[c][0].toUpperCase()).concat(s.d['Day Players']?s.d['Day Players'].toUpperCase():[]),bg=s.d.Background||(s.bg?String(s.bg):'');
    if(i)b.push({k:'page'});
-   b.push({h:`<header class="sh"><div class="no" style="background:${s.col}">${k}</div><div><h1>${e(slug)}</h1><div class="s">${tc(s.dn)} · ${FILM}</div></div><div class="dp">${dep?`<i style="background:${CAT[dep]}"></i>${e(dep.replace(/ (\w)/g,(m,a)=>' '+a.toUpperCase()))}`:'Scene Breakdown'}</div></header>`});
-   b.push({h:`<div class="f5">${s.set.toLowerCase().includes(s.loc.toLowerCase())?'':`<div><span>Location</span>${s.loc}</div>`}<div><span>Pages</span>${pgs.trim()}</div><div><span>Script Page</span>${s.pg.replace('-',' – ')}</div>${o.order==='shoot'?`<div><span>Shoot Day</span>Day ${dayOfSc(k)}, ${DAYN[dayOfSc(k)].slice(5)}</div>`:''}<div><span>Cast</span>${s.cast.map(c=>c+' - '+CASTN[c][0].toUpperCase()).concat(s.d['Day Players']?s.d['Day Players'].toUpperCase():[]).join('<br>')}</div>${s.bg?`<div><span>Background</span>${s.d.Background||s.bg}</div>`:''}</div>`});
+   b.push({h:`<div class="tl"><span>${dep?`<i style="background:${CAT[dep]}"></i>`:''}Scene Breakdown${dep?' · '+e(dep.replace(/ (\w)/g,(m,a)=>' '+a.toUpperCase())):''}</span><em>${FILM}</em></div>`},{h:`<header class="sh"><div class="no" style="background:${s.col}">${k}</div><div><h1${slug.length>52?' class="long"':''}>${slug.split(' – ').map((x,j,a)=>`<span>${e(x)}${j<a.length-1?' –':''}</span>`).join(' ')}</h1><div class="s"><span>${pgs.trim()} ${s.e8===8?'pg':'pgs'}</span><span><i>Story Day</i> ${SDAY[k].replace(/\d+/g,m=>(s.dn==='NIGHT'?'N':'D')+m)}</span><span><i>Script Page${s.pg.includes('-')?'s':''}</i> ${s.pg.replace('-',' – ')}</span>${s.set.toLowerCase().includes(s.loc.toLowerCase())?'':`<span><i>Location</i> ${s.loc}</span>`}${o.order==='shoot'?`<span><i>Shoot Day</i> ${dayOfSc(k)}, ${DAYN[dayOfSc(k)].slice(5)}</span>`:''}</div></div><div class="ct${cast.length>4?' two':''}"><span>Cast</span>${cast.map(c=>`<b>${e(c)}</b>`).join('')}</div></header>`});
    b.push({h:`<p class="syn">${e(s.syn)}</p>`});
+   if(!dep||sn(k,'set')||sn(k,'req'))b.push({h:setBox(k)});
    const det=(c,n)=>DET[k+'|'+n]||{};const cap=c=>c.replace(/ (\w)/g,(m,a)=>' '+a.toUpperCase());
-   if(!dep){const cs=Object.keys(CAT).filter(c=>tags[c]||Q[c]);
-    if(cs.length)b.push({h:cols(cs.map(c=>{const its=items(c).map(n=>{const x=det(c,n);const look=[x.a,x.c,x.s,x.k].filter(Boolean).join(' · ');return `<div class="it"><b>${e(n)}</b>${x.q>1?' × '+x.q:''}${look?`<p>${e(look)}</p>`:''}${x.w?`<p>${e(x.w)}</p>`:''}</div>`}).join('');const nt=(DN[k]||{})[c]?`<p class="dn">Note: ${e(DN[k][c])}</p>`:'';const q=(Q[c]||[]).map(q=>`<div class="qv"><b>${e(q)}</b><i></i></div>`).join('');return {c,n:cap(c),h:its+nt+q}}))});
+   if(!dep){const cs=Object.keys(CAT).filter(c=>tags[c]);
+    if(cs.length||bg)b.push({h:cols(cs.map(c=>{let wr='';const its=items(c).map(n=>{const x=det(c,n);const look=[x.a,x.c,x.s,x.k].filter(Boolean).map((t,i)=>i?t[0].toLowerCase()+t.slice(1):t).join(', ');const m=c==='Wardrobe'&&n.match(/^(.+?)’s (.+)$/);const hw=m&&m[1]!==wr?`<h4>${e(m[1])}</h4>`:'';wr=m?m[1]:'';const nm=m?m[2][0].toUpperCase()+m[2].slice(1):n;return `${hw}<div class="it im"><span>${x.q||''}</span><div><b>${e(nm)}</b>${look?`<p>${e(look)}</p>`:''}${x.w?`<p>${e(x.w)}</p>`:''}</div></div>`}).join('');const nt=(DN[k]||{})[c]?`<p class="dn">Note: ${e(DN[k][c])}</p>`:'';return {c,n:cap(c),h:its+nt}}).concat(bg?[{c:'Background',n:'Background',h:bgItem(bg)}]:[]))});
     if(s.snote)b.push({h:`<p class="sumline">Scene Note: ${e(s.snote)}</p>`});
-    const none=['Props','Wardrobe','Makeup & hair','Set dressing','Vehicles','Special equipment','Sound & music'].filter(c=>!cs.includes(c));if(none.length)b.push({h:`<p class="sumline">Nothing Tagged Yet: ${none.map(cap).join(', ')}</p>`});
-    b.push({h:'<h2 class="h3">Notes</h2>'},{h:'<div class="wl"></div>'})}
+    const none=['Props','Wardrobe','Makeup & hair','Set dressing','Vehicles','Special equipment','Sound & music'].filter(c=>!cs.includes(c));
+    const bb=o.nyu&&botBox(k);if(bb)b.push({h:bb});
+    // holds its room here, then fill() sets it at the foot of the page
+    if(none.length)b.push({h:`<p class="sumline nt">Nothing Tagged Yet: ${none.map(cap).join(', ')}</p>`});
+    // the heading, the typed questions and at least four blank lines stay together
+    const ql=Object.keys(CAT).flatMap(c=>(Q[c]||[]).map((q,j)=>`<div class="qr"><span>${j?'':cap(c)}</span><b>${e(q)}</b><i></i></div>`)).join('');
+    b.push({k:'sub',h:`<div class="qs" data-k="${k}"><h2 class="h3">Questions</h2>${ql}</div>`},{h:`<div class="wl">${'<i></i>'.repeat(4)}</div>`});
+    }
    else{const it=items(dep);const blank='<div></div>'.repeat(6);
     b.push({h:`<div class="tb">${['Item','Age','Color','Size','Condition','What It Does'].map(x=>`<div class="h">${x}</div>`).join('')}${it.map(n=>{const x=det(dep,n);return `<div class="i">${e(n)}${x.q?`<small>Quantity ${x.q}</small>`:''}</div><div>${e(x.a)}</div><div>${e(x.c)}</div><div>${e(x.s)}</div><div>${e(x.k)}</div><div>${e(x.w)}</div>`}).join('')}${blank.repeat(it.length?2:4)}</div>`});
-    if((DN[k]||{})[dep])b.push({h:`<p class="sumline">Note: ${e(DN[k][dep])}</p>`});b.push({h:`<h2 class="h3">Questions</h2>`},{h:`<div>${(Q[dep]||[]).map(q=>`<div class="qq"><b>${e(q)}</b><i></i></div>`).join('')}<div class="wl"><i></i><i></i></div></div>`});
-    const ot=Object.keys(CAT).filter(c=>c!==dep&&tags[c]);if(ot.length||s.snote)b.push({h:'<h2 class="h3">Other Departments</h2>'},{h:cols(ot.map(c=>({c,n:cap(c),h:items(c).map(n=>`<div class="it s">${e(n)}</div>`).join('')})).concat(s.snote?[{n:'Scene Note',h:`<div class="it s">${e(s.snote)}</div>`}]:[]))});
-    b.push({h:'<h2 class="h3">Notes</h2>'},{h:'<div class="wl"></div>'})}});
+    if((DN[k]||{})[dep])b.push({h:`<p class="sumline">Note: ${e(DN[k][dep])}</p>`});b.push({k:'sub',h:`<h2 class="h3">Questions</h2>`},{h:`<div>${(Q[dep]||[]).map(q=>`<div class="qq"><b>${e(q)}</b><i></i></div>`).join('')}<div class="wl"><i></i><i></i></div></div>`});
+    const ot=Object.keys(CAT).filter(c=>c!==dep&&tags[c]);if(ot.length||s.snote||bg)b.push({k:'sub',h:'<h2 class="h3">Other Departments</h2>'},{h:cols(ot.map(c=>({c,n:cap(c),h:items(c).map(n=>`<div class="it s">${e(n)}</div>`).join('')})).concat(bg?[{c:'Background',n:'Background',h:`<div class="it s">${e(bg)}</div>`}]:[],s.snote?[{n:'Scene Note',h:`<div class="it s">${e(s.snote)}</div>`}]:[]))});
+    const bb=o.nyu&&botBox(k);if(bb)b.push({h:bb});
+    b.push({k:'sub',h:'<h2 class="h3">Notes</h2>'},{h:'<div class="wl"><i></i></div>'})}});
   return {run:dep?`${dep} Breakdown`:'Scene Breakdown',foot:dep?`Scene Breakdown · ${dep.replace(/ (\w)/g,(m,a)=>' '+a.toUpperCase())}`:'Scene Breakdown',b,
-   fill(p){const w=p.querySelector('.pc>.wl:last-child');if(!w)return;while(w.offsetTop+w.offsetHeight+27<=916)w.insertAdjacentHTML('beforeend','<i></i>')}}}
+   fill(p){const qs=p.querySelector('.qs'),rn=p.querySelector('.run span');if(qs&&rn)rn.textContent+=' · Scene '+qs.dataset.k;const nt=p.querySelector('.nt'),lim=916-(nt?nt.offsetHeight+10:0);if(nt)nt.remove();const w=p.querySelector('.pc>.wl:last-child');if(w)while(w.offsetTop+w.offsetHeight+27<=lim)w.insertAdjacentHTML('beforeend','<i></i>');if(nt){nt.classList.add('at');p.querySelector('.pc').appendChild(nt)}}}}
 };

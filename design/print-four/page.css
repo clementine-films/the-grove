@@ -29,15 +29,26 @@
 /* contacts */
 .lg{grid-template-columns:216px 160px 116px 1fr}.row.lg{padding:3.1px 9px;font-size:13px}.lg .k{font-weight:700}
 /* breakdown */
-.sh{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;border-bottom:2px solid var(--t);padding-bottom:12px;margin-bottom:12px}.sh .no{min-width:104px;height:88px;border:1.5px solid #111;padding:0 14px;display:grid;place-items:center;font:600 66px/1 "EB Garamond",serif}.sh h1{font:600 29px/1.05 "EB Garamond",serif;margin:0}.sh .s{font:700 13px/1.4 Lato,sans-serif;margin-top:6px}.sh .dp{text-align:right;font:600 25px/1.05 "EB Garamond",serif;max-width:180px}.sh .dp i{display:block;height:7px;margin-bottom:8px}
+.tl{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-bottom:9px;font:600 21px/1.1 "EB Garamond",serif}.tl i{display:inline-block;width:13px;height:13px;margin-right:8px}.tl em{font-style:italic}
+.sh{display:grid;grid-template-columns:auto minmax(0,1fr) 184px;gap:18px;align-items:center;border-bottom:2px solid var(--t);padding-bottom:12px;margin-bottom:12px}.sh .no{min-width:104px;height:88px;border:1.5px solid #111;padding:0 14px;display:grid;place-items:center;font:600 66px/1 "EB Garamond",serif}.sh h1{font:600 29px/1.05 "EB Garamond",serif;margin:0;text-wrap:balance}.sh h1.long{font-size:24px}.sh h1 span{display:inline-block;max-width:100%;overflow-wrap:anywhere}.sh .s{font:700 14px/1.4 Lato,sans-serif;margin-top:7px;display:flex;flex-wrap:wrap;gap:2px 24px}.sh .s span{white-space:nowrap}.sh .s i{font-style:normal;font-weight:400}
 .f5{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #111;margin-bottom:12px}.f5 div{padding:5px 9px;border-left:1px solid #111;font-size:13.5px;font-weight:700}.f5 div:first-child{border:0}.f5 span{display:block;font:700 11px Lato,sans-serif;font-weight:400}
+.sh .ct{align-self:stretch;border-left:1px solid #111;padding-left:14px;font-size:13.5px}.sh .ct span{display:block;font-size:11px}.sh .ct b{display:block}.sh .ct.two{columns:2;column-gap:8px;font-size:12px}.sh .ct.two span{column-span:all}
+/* typed by hand on the page */
+.f5>div{min-width:0}.f5 p{margin:0;min-height:18px;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}.f5 p:empty::before{content:attr(data-ph);color:#6b6255}
+.nyu p{margin:0;min-height:18px;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}.nyu [data-sn]{cursor:text}.nyu p:empty::before{content:attr(data-ph);color:#6b6255}
+/* safety, its own full-width section under the departments */
+.ft{margin-top:6px}.ft .dc{margin:0}.nyu{padding:6px 8px 0}.nyu.big{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.4fr);gap:14px}.nyu span{display:block;font-size:11px}
+.pg .lv{font:700 15px/1.3 Lato,sans-serif}
+@media print{.f5.off,.f5 p:empty::before,.nyu p:empty::before{visibility:hidden}}
 .dn{font-weight:700}
 .syn{font:600 20px/1.3 "EB Garamond",serif;margin:0 0 14px}
 .qq{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:end;padding-top:7px}.qq b{font:600 19.5px/1.2 "EB Garamond",serif}.qq i{border-bottom:1px solid #111;height:22px}
 .tb{display:grid;grid-template-columns:150px 74px 104px 98px 112px 1fr;border:1px solid #111;border-width:1px 0 0 1px}.tb>*{border:1px solid #111;border-width:0 1px 1px 0;padding:9px 8px;min-height:48px;font-size:14px}.tb .h{background:var(--t);color:#fff;font:700 12.5px Lato,sans-serif;min-height:0;padding:5px 8px}.tb .i{font-weight:700;font-size:15.5px}.tb .i small{display:block;font:400 12px Lato,sans-serif}
 .h3{color:var(--t);font:600 21px/1 "EB Garamond",serif;margin:17px 0 7px}
 .wl i{display:block;border-bottom:1px solid #111;height:27px}
-.sumline{font:700 13px Lato,sans-serif;margin:10px 0 0}
+.sumline{font:700 13px Lato,sans-serif;margin:10px 0 0}.nt.at{position:absolute;left:0;right:0;bottom:0;margin:0}
 /* departments, three across */
-.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 21px;align-items:start}.dc{margin-bottom:16px}.dc h3{margin:0;background:var(--t1);border-bottom:1.5px solid #111;padding:5px 8px;font:900 13.5px/1.25 Lato,sans-serif;display:flex;align-items:center;gap:8px}.dc h3 i{width:11px;height:11px;flex:none}
-.dc .it{padding:8px 8px 0;font-size:14px;line-height:1.35}.dc .it b{font-size:15px}.dc .it p{margin:2px 0 0;font-size:13.5px}.dc .it.s{padding-top:5px}.dc .dn{margin:8px 8px 0;font-size:13.5px}.qv{padding:10px 8px 0}.qv b{display:block;font:600 18px/1.2 "EB Garamond",serif}.qv i{display:block;border-bottom:1px solid #111;height:25px}
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 21px;align-items:start}.dc{margin-bottom:16px}.dc h3{margin:0;border-bottom:2px solid var(--t);padding:0 8px 5px;font:600 21px/1.1 "EB Garamond",serif;display:flex;align-items:center;gap:8px}.dc h3 i{width:11px;height:11px;flex:none}
+.dc .it{padding:8px 8px 0;font-size:14px;line-height:1.35}.dc .it b{font-size:15px}.dc .it p{margin:2px 0 0;font-size:13.5px}.dc .it.s{padding-top:5px}.dc .im{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;padding-top:7px}.dc .im>span{font-weight:700;font-size:15px;text-align:right}.dc .im p{font-size:13px;margin-top:1px}.dc h4{margin:8px 8px 0;padding-bottom:2px;border-bottom:1px solid var(--ln);font:900 12px/1.3 Lato,sans-serif}.dc h4+.im{padding-top:4px}.dc .dn{margin:8px 8px 0;font-size:13.5px}
+/* questions for every department, last on the page, each with a full line under it */
+.qr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 12px;align-items:baseline;padding-top:8px}.qr span{font-weight:700;font-size:13px}.qr b{font:600 18px/1.2 "EB Garamond",serif}.qr i{grid-column:1/-1;border-bottom:1px solid #111;height:27px}
