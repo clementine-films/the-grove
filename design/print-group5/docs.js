@@ -1,5 +1,5 @@
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const FILM='Orchard Hours';
+let FILM='Orchard Hours';
 /* separate things print as a list, one for each line typed */
 const list=s=>`<ul class="li">${String(s).split('\n').filter(x=>x.trim()).map(x=>`<li>${e(x.trim())}</li>`).join('')}</ul>`;
 const plur=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
@@ -22,7 +22,7 @@ function lay(doc,opt){const host=document.getElementById('meas');const out=[];le
   const n0=pc.children.length;test.forEach(z=>add(z.h));const over=H()>(doc.land?678:918);while(pc.children.length>n0)pc.lastElementChild.remove();
   if(b.k==='bar'){bar=b.h;sub=ch=''}
   const moved=over&&!(n0<1);if(moved){fresh(false);if(b.k!=='bar'&&bar){const z=add(bar);z.firstChild.textContent+=' · Continued'}
-   if(b.k!=='bar'&&b.k!=='ch'&&ch)add(ch);if((b.k==='row')&&sub){const z=add(sub);z.firstChild.textContent+=' · Continued'}}
+   if(!['bar','ch','free'].includes(b.k)&&ch)add(ch);if((b.k==='row')&&sub){const z=add(sub);z.firstChild.textContent+=' · Continued'}}
   if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.h;if(b.k==='end')sub='';
   add(moved&&b.cont?b.cont:b.h)});
  out.forEach((p,i)=>{if(doc.fill)doc.fill(p);p.insertAdjacentHTML('beforeend',`<footer class="pf">${opt.mark?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${FILM} · ${doc.who?`${doc.run}, ${doc.who[p.dataset.w]}`:doc.run}</span><span>${doc.date||'Mon, Dec 21, 2026'}</span><span>Page ${i+1} of ${out.length}</span></footer>`);p.remove()});
@@ -59,13 +59,14 @@ const D={
     b.push({k:'row',h:`<div class="sg tot" style="${c}"><b>All Departments</b><span>${s?'':all.length}</span>${cell(all)}</div>`})}
    const m=all.filter(x=>x.days.length>1).sort((p,q)=>q.days.length-p.days.length||p.n.localeCompare(q.n)).slice(0,10),z=all.filter(x=>x.sc.length&&!x.days.length||!x.sc.length);
    const two=[['Working More Than One Shoot Day',m,x=>`Days ${x.days.slice(0,-1).join(', ')} and ${x.days.at(-1)}`],['No Shoot Day Yet',z,x=>x.sc.length?`Scene${x.sc.length>1?'s':''} ${x.sc.join(', ')}`:'Not in a scene yet']].filter(t=>t[1].length);
-   for(let i=0,n=Math.max(0,...two.map(t=>t[1].length));i<n;i++)b.push({k:'row',h:`<div class="tw${i?'':' a sna'}">${two.map(([t,L,f])=>`<section>${i?'':`<h3>${t}</h3>`}${L[i]?`<div class="sn2"><b>${e(L[i].n)}</b><span>${e(deptN(L[i].cat))}, ${e(f(L[i]))}</span></div>`:''}</section>`).join('')}</div>`});
+   for(let i=0,n=Math.max(0,...two.map(t=>t[1].length));i<n;i++){const tw=top=>`<div class="tw${top?' a sna':''}">${two.map(([t,L,f])=>`<section>${top&&i<L.length?`<h3>${t}${i?' · Continued':''}</h3>`:''}${L[i]?`<div class="sn2"><b>${e(L[i].n)}</b><span>${e(deptN(L[i].cat))}, ${e(f(L[i]))}</span></div>`:''}</section>`).join('')}</div>`;b.push({k:'free',h:tw(!i),cont:tw(true)})}
    b.push({k:'page',run:1})}
   cats.forEach(([k,col])=>{const L=of(k);
    if(!o.dep)b.push({k:'bar',h:`<div class="dpt"><b>${e(deptN(k))}</b><i style="background:${col}"></i><span>${plur(L.length,'Element')}</span></div>`});
-   L.forEach(x=>{const nm=c=>`<div class="en"><b>${e(x.n)}${c?' <em>Continued</em>':''}</b>${c?'':`${x.q>1?`<p>Quantity: ${x.q}</p>`:''}${x.all?`<p>${e(x.all)}</p>`:''}${(x.f||[]).map(f=>`<p>${e(f[0])}: ${e(f[1])}</p>`).join('')}${x.go?`<p>Goes with: ${x.go.map(e).join(', ')}</p>`:''}`}</div>`;
-    const R=x.sc.length?x.sc:[null];const ln=sc=>sc==null?'<div class="es"><span class="no">Not in a Scene Yet</span></div>':`<div class="es"><div><b>Scene ${e(sc)}</b> ${e(setN(sc))}${x.per&&x.per[sc]?`<p>${e(x.per[sc])}</p>`:''}</div>${SC[sc].day?`<span>${dl(SC[sc].day)}</span>`:'<span class="no">No Shoot Day Yet</span>'}</div>`;
+   L.forEach(x=>{const nm=c=>`<div class="en"><b>${e(x.n)}${c?' <em>Continued</em>':''}</b>${c?'':`${x.all?`<p>${e(x.all)}</p>`:''}${(x.f||[]).map(f=>`<p>${e(f[0])}: ${e(f[1])}</p>`).join('')}${x.go?`<p>Goes with: ${x.go.map(e).join(', ')}</p>`:''}`}</div>`;
+    const qn=`<div class="qn">${x.q>1?`<span>Quantity</span><b>${x.q}</b>`:''}</div>`,us=sc=>{const u=x.use&&x.use[sc];return u?`<div class="us">${u[0]?`<span><b>Used By:</b> ${e(u[0])}</span>`:''}${u[1]?`<span><b>Action:</b> ${e(u[1])}</span>`:''}</div>`:''};
+    const R=x.sc.length?x.sc:[null];const ln=sc=>sc==null?'<div class="es"><span class="no">Not in a Scene Yet</span></div>':`<div class="es"><div><b>Scene ${e(sc)}</b> ${e(setN(sc))}${x.per&&x.per[sc]?`<p>${e(x.per[sc])}</p>`:''}</div>${SC[sc].day?`<span>${dl(SC[sc].day)}</span>`:'<span class="no">No Shoot Day Yet</span>'}${us(sc)}</div>`;
     // an element stays whole up to six scenes; a longer one carries onto the next page with its name
-    for(let i=0;i<R.length;i+=6){const inr=R.slice(i,i+6).map(ln).join('');b.push({k:'row',h:`<div class="er${i?' m':''}">${i?'<div></div>':nm()}<div>${inr}</div></div>`,cont:`<div class="er">${nm(i>0)}<div>${inr}</div></div>`})}})});
+    for(let i=0;i<R.length;i+=6){const inr=R.slice(i,i+6).map(ln).join('');b.push({k:'row',h:`<div class="er${i?' m':''}">${i?'<div></div><div></div>':nm()+qn}<div>${inr}</div></div>`,cont:`<div class="er">${nm(i>0)}${i?'<div></div>':qn}<div>${inr}</div></div>`})}})});
   return {run:o.dep?`Elements List, ${deptN(o.dep)}`:'Elements List',date:'Tue, Dec 22, 2026',b}}
 };
