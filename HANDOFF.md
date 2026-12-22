@@ -10,7 +10,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 - Stable scene id: Script Desk sends it from its Prompt 3; The Grove matches scenes by it (SH15).
 - Permits, approvals, clearances: Script Desk spots and adds; The Grove adds, edits and owns status and paperwork (the Dec 16 homes stand); Script Desk shows Grove items read-only.
 - Sides, Lined Script For The Day and the DOOD: The Grove owns them for linked scripts; Script Desk keeps hand-ticked Sides only for scripts with no Grove schedule and drops its DOOD.
-- Lining: either tool, ONE shared shot record (replaces "the Sequencer is the one place shots get lined").
+- ~~Lining: either tool, ONE shared shot record.~~ REPLACED Dec 22 by Arsh Dhillon: the Shot List owns the shots; Script Desk only suggests (see "SCRIPT DESK LINK AND FEATURED EXTRAS", Part 2).
 - Takes: The Grove's Shoot Day take log is the one home; Script Desk's shot card reads it.
 - Element renames keep going both ways (P10).
 - Line Change: Changed On The Day is the one home; recorded on set in Shoot Day; the DPR's "played differently" reads it.
@@ -40,6 +40,27 @@ Was: RECONCILE (Dec 21, 4:00 AM): run RECONCILE-PROMPT.md once fix-1 finished it
 - Location Needs stay with `sk` (the Brief's element keeps `x.sk`; needsOut sends it). A set renamed on all its scenes carries its Scouting sets, lock, fit answers, Brief element and map name (`GroveLinks.set`).
 - Lists of scenes typed as text read "4 pt 2" as one scene (`scNums`); they read it as 4, pt, 2.
 - Tests: `sid.mjs` (new, a production saved the old way, 24), `scr.mjs` (new, 3), `parts-e2e.mjs` 82, `hd-e2e.mjs` 42, `needs-e2e.mjs` 21, `sdren-e2e.mjs` 11 (its "#pp input" step: the actor's home moved to the Roster on Dec 20), all updated to today's Script Desk; 1440, 1280, 390. script-desk `grovekid.mjs` 6. Failing before and after, not touched: sides 4, rev 2, spi 3, brk 1, spd2 (each test's expected words are out of date).
+
+**PART 2, SHOTS AND TAKES: SETTLED WITH ARSH DHILLON (Dec 22), NOT BUILT.** Replaces item 8 of the prompt (shared lining).
+- The Shot List is the one home for shots. Script Desk never adds, changes or deletes one. No Accept / Deny.
+- Shots lined in Script Desk on a linked script are suggestions: a folded Suggested group under their scene on the Shot List, each with Add and Dismiss. They count nowhere (totals, times, call sheets, takes). Add = a real shot with its script lines and the next free letter. Dismiss hides it there; in Script Desk it stays a suggested line.
+- Script Desk shows the Shot List's real shots on the script pages, read-only, with take numbers and circles; suggested ones are dashed. With no Shot List yet, lining in Script Desk works as it does today.
+- Assumption told to her (she left the question open): letter, description, size, angle, movement, lens and script lines of a real shot change only on the Shot List. Deleting a real shot happens only there too.
+- Both tools already have the same scene and letter: she confirms each, Same Shot or Different Shot, with Same Shot for All. Never matched by letter alone; Same Shot adds lines only where the Shot List's shot has none.
+- Item 7 stands: store Script Desk's shot id on each shot and take; takesOf() matches by id, then letter for older takes.
+- Item 9, teammates' takes: take numbers and circles only, no notes. The Grove leaves the list in the shared script (projects/{p}/drafts/{d}/lk/takes; members already read `lk`, Viewers too, which she was told). No access rule change. Only someone who can edit the script project can write there. Shot Plot also watches `lk`: check it ignores the new record.
+- Facts found: The Grove takes no shots from Script Desk today (they came only through Shot Plot, Dec 4). Script Desk re-letters automatic names in story order, so a letter is not an identity.
+
+**PART 4, ITEM 11: SETTLED (Dec 22), NOT BUILT. A plain rename is wrong.** A day player speaks and is hired by the day; a Featured Extra doesn't speak. Both sit in 'Day Players' today.
+- Each role gets Hired As in Casting: Principal, Supporting, Day Player, Featured Extra, Background. She chooses per role and can change it. Speaking roles start as Cast; Featured Extras start with Background pay.
+- "Day Player" stays, only as a kind of Cast (Hired As, budget, agreement). Featured Extras are never called or filed as Day Players.
+- Budget: Day Players under Cast > 1603; Featured Extras under Atmosphere > 3903 (now Silent Bits), day rate typed per person.
+- Media release and performer agreement are two things to track. Everyone signs a media release (NYU's on NYU productions, minors' version for a child). The agreement is suggested from Hired As (Day Performer or background contract) and can be changed. No separate SAG-AFTRA featured extra agreement was found.
+- Saved productions: she sorts each role now under Day Players; The Grove suggests from whether it has lines. Nothing moves until she chooses; then its budget lines follow. People, releases, lines and amounts are kept.
+- Touches: budget 1603, globals DAYP / DPDAY, Incoming days, Casting offers, the NYU Production Review print ("Dayplayers"), release groups, DPR Talent Releases Log, Rights, Delivery, Wrap, Production Book, Casting role size, home.js CAST_ROLES.
+- First accept both names from Script Desk (`cat()` / ECATS sdn), push, then change wireCat.
+
+**NEXT: Part 2, then Parts 3, 4 (11 to 18). Part 5 is done: 19 and 20 were finished with Part 1.**
 
 **POLISH MOCKS (Dec 21, 3:50 AM): Locations and Scouting mock made, waiting for her round; see "LOCATIONS AND SCOUTING MOCK MADE" in the Polish Stage Plan.**
 
