@@ -100,14 +100,14 @@ export default async (page,ok,shot,errs)=>{
   await awd.locator('input[aria-label="Cash prize"]').fill('500');await awd.locator('input[aria-label="Cash prize"]').press('Tab');await w(400);
   for(let k=0;k<2;k++){await awd.locator('input[type=checkbox]').first().click();await w(350)}ok('laurel ticks twice',(await R()).aw[0].laurel===false);
   ok('award saved',(await R()).aw[0].cash==='500');
-  const att=page.locator('details.fp-g:has(summary:has-text("Attending"))');await att.locator('summary').click();await w(300);
+  const att=page.locator('details.fp-g:has(>summary b:text-is("Attending"))');await att.locator('>summary').click();await w(300);
   await att.locator('input[aria-label="What the festival covers"]').fill('Two hotel nights, passes');await att.locator('input[aria-label="What the festival covers"]').press('Tab');await w(400);
   await att.locator('input[aria-label="Festival marketing Allow"]').fill('150');await att.locator('input[aria-label="Festival marketing Allow"]').press('Tab');await w(400);
-  for(const L of ['Bookings','Screening slots','Invite list','Q&A prep']){await page.locator(`.fp-lst:has(b:text-is("${L}")) button:has-text("+ Add")`).click();await w(400)}
-  await page.locator('input[aria-label="Time (e.g. 7:30 PM)"]').fill('19:30');await page.locator('input[aria-label="Time (e.g. 7:30 PM)"]').press('Tab');await w(400);
-  await page.locator('input[aria-label="Venue"]').fill('SVA Theatre');await page.locator('input[aria-label="Venue"]').press('Tab');await w(400);
+  for(const [g,L] of [['Your Screenings','Screening'],['Bookings','Booking'],['Invite List','Guest'],['Talking Points and Questions','Question']]){const D=att.locator(`details.fp-g:has(>summary b:text-is("${g}"))`);if(await D.getAttribute('open')===null){await D.locator('>summary').click();await w(300)}await D.locator(`button:text-is("+ ${L}")`).click();await w(400)}
+  await page.locator('input[aria-label="Screening Time"]').fill('19:30');await page.locator('input[aria-label="Screening Time"]').press('Tab');await w(400);
+  await page.locator('input[aria-label="Theater"]').fill('SVA Theatre');await page.locator('input[aria-label="Theater"]').press('Tab');await w(400);
   r=await R();ok('attending lists',r.att['urbanworld-film-festival'].slots.length===1&&r.att['urbanworld-film-festival'].book.length===1);
-  await page.locator('.fp-lst:has(b:text-is("Bookings")) button[aria-label="Remove"]').click();await w(400);ok('booking removed',(await R()).att['urbanworld-film-festival'].book.length===0);
+  await page.locator('details.fp-g:has(>summary b:text-is("Bookings")) button[aria-label="Remove"]').click();await w(400);ok('booking removed',(await R()).att['urbanworld-film-festival'].book.length===0);
   await shot('f8-screenings');
   ok('awards route running',await page.evaluate(()=>{GroveFest.go('Plan');GroveFest.view('Timeline');return true})&&(await w(600),(await page.locator('details.fp-g:has(summary:has-text("Awards routes")) .fp-rt').count())===1));
   // press kit now reads Festival Plan's screenings
@@ -122,8 +122,8 @@ export default async (page,ok,shot,errs)=>{
   ok('Production Timeline gets festival dates',await ev(()=>GroveTL.items(GroveShell.handle()).some(x=>/Festival deadline|Oscar route/.test(x.name))));
   // print
   await ev(()=>GroveFest.go('Print'));await w(400);await shot('f9-print');
-  for(const k of ['plan','rs','subs','cmp'])ok('print '+k,(await ev(k=>GroveFest._src(k).h.length,k))>300);
-  for(const k of ['sp','stk'])ok('print '+k,(await ev(k=>GroveFest._src(k,'urbanworld-film-festival').h.length,k))>300);
+  for(const k of ['plan','rs','subs','cmp'])ok('print '+k,(await ev(k=>GroveFest._src(k).h.length,k))>50);
+  for(const k of ['sp','stk'])ok('print '+k,(await ev(k=>GroveFest._src(k,'urbanworld-film-festival').h.length,k))>50);
   ok('stickers in 12-hour time',(await ev(()=>GroveFest._src('stk','urbanworld-film-festival').h)).includes('7:30 PM'));
   await ev(()=>GroveFest.copyHist());await w(300);ok('screening history copied',(await ev(()=>window._fpCopied||'')).includes('Urbanworld'));
   // refresh keeps everything

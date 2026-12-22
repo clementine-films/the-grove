@@ -3,7 +3,7 @@ Spec: Master Findings P30 ("Fix on all"), rec 21, her Dec 15 answers (HANDOFF "H
 ## What is shared (her answer, Dec 21, 3:47 PM)
 Only the fonts, the text styles, the Rule header (large title on white, one black line under it) and the footer. Black by default; an applied theme color takes over everywhere. No shared layout.
 ## Own layout (17, in the mock: `docs.js`)
-Set Needs · To Do · Returns · Contact List · Post Calendar · Turnover Sheet · Close-Out · Chain Of Title · Producer's Brief · ~~Placement Pitch Sheet~~ (no print, Dec 21) · Festival Plan · Screening Plan · Delivery List · ADR List · VFX Shots · Time Record · Elements List
+Set Needs · To Do · Returns · Contact List · Post Calendar · Turnover Sheet · Close-Out · Chain Of Title · Producer's Brief · ~~Placement Pitch Sheet~~ (no print, Dec 21) · ~~Festival Plan · Screening Plan · Delivery Requirements (was Delivery List)~~ (live Dec 22) · ADR List · VFX Shots · Time Record · Elements List
 ## Plain list with the band and footer
 Clearances · Document Index · Schedule Cast List · Wrap Cast List · Drive Log · Placement Obligations · Paperwork Index · Asset List · Rule Sheet · Submissions Log · Festival Plans Compared · Shot List revision print · Wrap Book's own Locations, Permits, Releases Log, Returns, Kept Items
 ## Band and footer only, layout stays

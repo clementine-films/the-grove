@@ -1,12 +1,13 @@
 /* The Grove · the prints in one look: Chain Of Title, Set Needs, Contact List, Scene Breakdown;
-   To Do, Returns, Post Milestones, Editor Hand-Off (approved Dec 21, 10:03 PM; design/print-group2).
+   To Do, Returns, Post Milestones, Editor Hand-Off (approved Dec 21, 10:03 PM; design/print-group2);
+   Festival Plan, Screening Plan, Delivery Requirements (approved Dec 22, 1:05 AM; design/print-group4).
    Approved by Arsh Dhillon Dec 21, 2026 (8:09 PM); the mock design/print-four is the spec.
    White header with one line under it, half-inch margins, black and cream until a theme color is applied for the
    production's sheets (then the color takes over), one small line on later pages, and the footer. The Clementine Films tag
    in these prints' footer has its own switch and starts off (wm.markH); every other print keeps wm.mark.
    A tool hands over its data; GroveHouse.sec(doc) returns a <section> GrovePrint lays out through GroveHouse.lay, so a
    preview, a package, the Wrap Book and Delivery Paper all get the same pages.
-     doc {run, foot, soft, b:[{k:'bar'|'sub'|'ch'|'row'|'end'|'page'|'', h}], fill(page)}
+     doc {run, foot, soft, land (a sideways page), b:[{k:'bar'|'sub'|'ch'|'row'|'end'|'page'|'', h}], fill(page)}
    Kinds: bar = a section, sub = a group, ch = column heads. They come along onto the next page ("Continued") and never sit
    alone at the foot of one. */
 (function(){
@@ -14,6 +15,9 @@
   const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const T=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
   const cap=s=>String(s||'').replace(/(^|[\s(/–-])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase());
+  // title case as Arsh Dhillon writes it: small words stay lowercase, words with their own capitals are left alone
+  const SMALL=/^(a|an|and|as|at|but|by|for|from|if|in|nor|of|on|or|the|to|vs|with)$/;
+  const ttl=s=>T(s).split(' ').map((w,i)=>i&&SMALL.test(w.toLowerCase())&&(w===w.toLowerCase()||w===w[0].toUpperCase()+w.slice(1).toLowerCase())?w.toLowerCase():cap(w)).join(' ');
   // set names and statuses typed in capitals read in Title Case; words with their own capitals are left alone
   const tc=s=>{s=String(s||'');return s===s.toUpperCase()?cap(s.toLowerCase()):cap(s)};
   const D0=s=>/^\d{4}-\d\d-\d\d/.test(s||'')?new Date(String(s).slice(0,10)+'T12:00'):null;
@@ -104,6 +108,32 @@
 .dc .it{padding:8px 8px 0;font-size:14px;line-height:1.35}.dc .it b{font-size:15px}.dc .it p{margin:2px 0 0;font-size:13.5px}.dc .it.s{padding-top:5px}.dc .im{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;padding-top:7px}.dc .im>span{font-weight:700;font-size:15px;text-align:right}.dc .im p{font-size:13px;margin-top:1px}.dc h4{margin:8px 8px 0;padding-bottom:2px;border-bottom:1px solid var(--ln);font:900 12px/1.3 Lato,sans-serif}.dc h4+.im{padding-top:4px}.dc .dn{margin:8px 8px 0;font-size:13.5px}
 /* questions for every department, last on the page, each with a full line under it */
 .qr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 12px;align-items:baseline;padding-top:8px}.qr span{font-weight:700;font-size:13px}.qr b{font:600 18px/1.2 "EB Garamond",serif}.qr i{grid-column:1/-1;border-bottom:1px solid #111;height:27px}
+/* festival plan. A conflict is a sentence in a closed box; a round is a run of deadlines with its name in the margin */
+.fx{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #111;margin-bottom:16px}.fx>div{padding:6px 10px 7px;border-left:1px solid #111;font-size:13.5px;font-weight:700}.fx>div:first-child{border:0}.fx span{display:block;font:400 11.5px Lato,sans-serif}.fx small{display:block;font:400 11.5px/1.3 Lato,sans-serif}
+.cfl{border:solid #111;border-width:0 2.5px}.cfl.a{border-top-width:2.5px}.cfl.z{border-bottom-width:2.5px;margin-bottom:20px}.cfl:not(.a)>div{border-top:1px solid var(--ln)}.cfl h2{font:600 23px/1.1 "EB Garamond",serif;margin:0;padding:7px 14px 9px;background:var(--t);color:#fff}
+.cfl>div{display:grid;grid-template-columns:142px minmax(0,1fr);gap:16px;padding:9px 14px;font-size:13.5px;line-height:1.4}.cfl>div>b:first-child{font-weight:900}
+.fg{display:grid;grid-template-columns:142px 92px minmax(0,1fr) 98px 112px 74px;gap:0;font-size:13.5px}.fg>*{padding-right:14px}.fg>.fe{padding-right:0}.fhd{font:900 12px/1.3 Lato,sans-serif;padding-bottom:6px}
+.frd h3{padding-right:14px;font:600 23px/1.05 "EB Garamond",serif;margin:0}.frd h3 small{display:block;font:400 12.5px/1.35 Lato,sans-serif;margin-top:4px}.frd>div{padding-top:8px;padding-bottom:9px;border-top:1px solid var(--ln)}.frd.a{border-top:2px solid var(--t)}.frd.a>div{border-top:0}.frd.a h3{padding-top:8px}.frd.z{padding-bottom:14px}
+.frd b{font-size:14.5px;display:block;line-height:1.25}.frd small{display:block;font-size:12px;line-height:1.35}.frd .dl{font-weight:900;font-size:14.5px}.frd .dl small{font-weight:400}.frd .fe{text-align:right}.fhd .fe{text-align:right}
+.oute{border-top:2px solid var(--t);padding-top:9px;font-size:13px;line-height:1.5}
+/* screening plan: what's committed, by day; what could be added; what's arranged. What to say has its own page */
+.r:has(.fn),.r:has(.wr){flex:0 1 auto;max-width:372px}.fn{background:var(--t);color:#fff!important;padding:4px 12px 6px;margin-bottom:6px;text-wrap:balance}
+.prm{display:flex;align-items:center;gap:10px;font:600 27px/1.1 "EB Garamond",serif;margin:2px 0 14px}.prm svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--t);stroke-width:1.6}
+.dyy{display:grid;grid-template-columns:142px minmax(0,1fr);gap:18px;padding-bottom:7px;border-top:2px solid var(--t);padding-top:11px}.dyy h3{font:600 23px/1.05 "EB Garamond",serif;margin:0}.dyy h3 small{display:block;font:700 12px/1.4 Lato,sans-serif}
+.itn>b{white-space:nowrap}.itn{display:grid;grid-template-columns:106px minmax(0,1fr);gap:14px;align-items:baseline;padding:5px 0 6px;border-top:1px solid var(--ln);font-size:13.5px}.itn:first-child{border-top:0;padding-top:2px}.itn b{font-size:14.5px}.itn span{display:block}.itn>div{overflow-wrap:anywhere}.itn.bgs b{font:600 23px/1.15 "EB Garamond",serif}.itn.bgs span{font-weight:700;font-size:15px}.itn.bgs{background:var(--t1);margin-left:-10px;padding:5px 10px 8px}
+.itn em{font-style:normal;font-size:13px;text-align:right}.itn em b{font:700 13px Lato,sans-serif}.itn.who{grid-template-columns:106px minmax(0,1fr) auto}
+.tw{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:28px}.tw.a{border-top:2px solid var(--t);padding-top:11px}.tw.z{padding-bottom:9px}.tw h3{font:600 23px/1.05 "EB Garamond",serif;margin:0 0 5px}.tw h3 em{font:italic 400 17px/1 "EB Garamond",serif;white-space:nowrap;margin-left:4px}
+.onn{display:grid;grid-template-columns:74px 62px minmax(0,1fr);gap:8px;padding:4px 0 5px;font-size:13px;line-height:1.35}.onn>div{overflow-wrap:anywhere}.onn div b{display:block;font-size:14px}.onn div span{display:block}
+.lgs{border-top:2px solid var(--t);padding-top:11px}.lgs h3{font:600 23px/1.05 "EB Garamond",serif;margin:0 0 6px}
+.bks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));padding:2px 0 0;font-size:13px;line-height:1.4}.bks>div{padding:0 9px 0 11px;border-left:1px solid var(--ln);overflow-wrap:anywhere}.bks>div:first-child{padding-left:0;border-left:0}.bks>div:last-child{padding-right:0}.bks section+section{margin-top:9px}.bks p{font-size:13px;margin:0}.bks p.sm{font-size:11.5px;line-height:1.35}.bks p.cv{font:italic 400 15px/1.25 "EB Garamond",serif;margin-top:2px}
+.emb{border:1.5px solid #111;padding:10px 14px 12px;margin-bottom:24px;font-size:14px}.emb h3{font:600 21px/1.15 "EB Garamond",serif;margin:0 0 4px}.emb p{margin:0 0 4px}.emb ul{margin:0;padding:0 0 0 16px;list-style:disc}.emb li{padding:1px 0}
+.tkh{font:600 30px/1.1 "EB Garamond",serif;margin:2px 0 14px}.sy{display:grid;grid-template-columns:214px minmax(0,1fr);gap:24px}.sy .tkh{margin:0}.sy .ld{border-top:1px solid var(--ln);padding:11px 0 13px;overflow-wrap:anywhere}.sy.a .ld{border-top:0;padding-top:2px}.sy.z{margin-bottom:16px}.ld p{font:600 22px/1.2 "EB Garamond",serif;margin:0;text-wrap:pretty}.ld span{display:block;font-size:15.5px;line-height:1.4;margin-top:4px}
+.qh{border-top:2px solid var(--t);padding-top:14px;margin-top:16px}.sy.qa{border-top:1px solid var(--ln)}.sy.qa .ld{border-top:0}.sy.qa>b{font-size:15.5px;line-height:1.35;padding-top:14px;text-wrap:pretty}
+/* delivery requirements: one chart, a column for each recipient; only the category rows are cream */
+.dt{display:grid;grid-template-columns:var(--c)}.dt>*{padding:7px 11px;border-left:1px solid var(--ln);min-width:0;overflow-wrap:break-word}.dt>:first-child{border-left:0}
+.dth{border-bottom:2px solid var(--t);align-items:end}.dth>*{border-color:transparent}.dth b{display:block;font:600 19px/1.12 "EB Garamond",serif}.dth small{display:block;font-size:12.5px;margin-top:3px;font-weight:700}
+.dtg{font:600 20px/1.1 "EB Garamond",serif;background:var(--t1);border-bottom:1px solid var(--ln)}.dtg>span{grid-column:1/-1;padding-top:6px;padding-bottom:8px}
+.dtr{border-bottom:1px solid var(--ln);font-size:13px}.dtr b{font-size:14px;line-height:1.25;display:block}.dtr u{text-decoration:underline 2px #bd5103;text-underline-offset:3px;text-decoration-skip-ink:none}
 `;
   const pre=c=>c.replace(/\/\*[\s\S]*?\*\//g,'').split('}').map(r=>{const i=r.indexOf('{');if(i<0)return '';const sel=r.slice(0,i).trim();if(!sel)return '';
     return sel.split(',').map(s=>{s=s.trim().replace(/\.(?!pgc\b)([a-zA-Z][\w-]*)/g,'.hz-$1');return s.startsWith('.hz-soft ')?'.pgx.hz'+s:'.pgx.hz '+s}).join(',')+r.slice(i)+'}'}).join('\n').replace(/\.pgx\.hz\.hz-soft/g,'.pgx.hz.hz-soft');
@@ -115,20 +145,22 @@
 .pgx.hz .pgc :where(b,i,em,span,small){color:inherit}
 .pgx.hz .pgf{left:48px;right:48px;bottom:36px;height:auto;padding:0;display:flex;align-items:center;gap:16px;font:700 10.5px Lato,sans-serif;color:#111}
 .pgx.hz .pgf .mk{background:var(--t);color:#fff;padding:4px 9px;font:700 10.5px Lato,sans-serif;letter-spacing:0}.pgx.hz.ink .pgf .mk{background:#bd5103}.pgx.hz.bw .pgf .mk{background:#111}
+.pgx.hz.ink .hz-fn{background:#bd5103}.pgx.hz.ink .hz-prm svg{stroke:#bd5103}.pgx.hz.bw .hz-fn{background:#111}.pgx.hz.bw .hz-prm svg{stroke:#111}
+.pgx.hz.landscape .pgc{height:678px}
 .pgx.hz .pgf .nm{flex:1;text-align:center;color:#111}.pgx.hz .pgf .nm:first-child{text-align:left}`;
   {const s=document.createElement('style');s.textContent=RESET+'\n'+pre(css);document.head.appendChild(s)}
   const px=h=>String(h).replace(/(<[a-z][^>]*?\sclass=")([^"]*)"/g,(m,a,c)=>a+c.split(/\s+/).filter(Boolean).map(k=>k.startsWith('hz-')?k:'hz-'+k).join(' ')+'"');
 
   // ---------- pages
   const DOCS=new Map();let dn=0;
-  function sec(doc){const id='h'+(++dn);DOCS.set(id,doc);if(DOCS.size>60)DOCS.delete(DOCS.keys().next().value);return `<section class="prpage portrait" data-hs="${id}"></section>`}
+  function sec(doc){const id='h'+(++dn);DOCS.set(id,doc);if(DOCS.size>60)DOCS.delete(DOCS.keys().next().value);return `<section class="prpage ${doc.land?'landscape':'portrait'}" data-hs="${id}"></section>`}
   const LIM=918;
   // the color's two lighter tints, as plain colors so Black & White can turn them gray
   const mix=(h,f)=>'#'+[1,3,5].map(i=>Math.round(255+(parseInt(h.slice(i,i+2),16)-255)*f).toString(16).padStart(2,'0')).join('');
-  function newPage(host,bw,soft){const t=theme();const p=document.createElement('section');p.className='prpage pgx portrait hz'+(bw?' bw':'')+(t==='#111111'?' ink':'')+(soft?' hz-soft':'');p.style.cssText=`width:8.5in;height:11in;min-height:11in;--t:${t}${t==='#111111'?'':`;--t1:${mix(t,.13)};--t2:${mix(t,.32)}`}`;
-    const c=document.createElement('div');c.className='pgc';c._h=LIM+'px';p.appendChild(c);host.appendChild(p);return {p,c,ori:'portrait'}}
-  async function lay(id,host,bw,tick){const doc=DOCS.get(id);if(!doc)return [];const out=[];let pg,pc,bar='',sub='',ch='';
-    const fresh=first=>{pg=newPage(host,bw,doc.soft);pc=pg.c;out.push(pg);if(!first)add(`<div class="run"><span>${e(doc.run)}</span><span>${e(film())}</span></div>`)};
+  function newPage(host,bw,soft,land){const t=theme();const p=document.createElement('section');p.className='prpage pgx '+(land?'landscape':'portrait')+' hz'+(bw?' bw':'')+(t==='#111111'?' ink':'')+(soft?' hz-soft':'');p.style.cssText=`width:${land?11:8.5}in;height:${land?8.5:11}in;min-height:${land?8.5:11}in;--t:${t}${t==='#111111'?'':`;--t1:${mix(t,.13)};--t2:${mix(t,.32)}`}`;
+    const c=document.createElement('div');c.className='pgc';c._h=(land?678:LIM)+'px';p.appendChild(c);host.appendChild(p);return {p,c,ori:land?'landscape':'portrait'}}
+  async function lay(id,host,bw,tick){const doc=DOCS.get(id);if(!doc)return [];const out=[],LM=doc.land?678:LIM;let pg,pc,bar='',sub='',ch='';
+    const fresh=first=>{pg=newPage(host,bw,doc.soft,doc.land);pc=pg.c;out.push(pg);if(!first)add(`<div class="run"><span>${e(doc.run)}</span><span>${e(film())}</span></div>`)};
     const add=h=>{pc.insertAdjacentHTML('beforeend',px(h));return pc.lastElementChild};
     const H=()=>{const l=pc.lastElementChild;return l?l.offsetTop+l.offsetHeight:0};
     const more=z=>{const n=[...z.childNodes].find(x=>x.textContent.trim());if(n)n.textContent+=' · Continued'};
@@ -137,11 +169,11 @@
         if(!n){const c=pc.children;if(c.length===0||(c.length===1&&c[0].classList.contains('hz-run'))){add(cols(L.slice(0,1)));n=1}else{const hd=pc.lastElementChild,own=hd&&hd.classList.contains('hz-h3');if(own)hd.remove();fresh(false);if(own)pc.appendChild(hd);continue}}
         L=L.slice(n);if(L.length)fresh(false)}};
     fresh(true);
-    for(let i=0;i<doc.b.length;i++){const b=doc.b[i];if(b.k==='page'){if(pc.children.length)fresh(true);bar=sub=ch='';if(tick)await tick(i/doc.b.length);continue}
+    for(let i=0;i<doc.b.length;i++){const b=doc.b[i];if(b.k==='page'){if(pc.children.length)fresh(!b.run);bar=sub=ch='';if(tick)await tick(i/doc.b.length);continue}
       if(b.cols){place(b.cols);continue}
       // a heading needs the row after it on the same page
       const test=[];let x=i;do{test.push(doc.b[x].cols?{h:cols(doc.b[x].cols.slice(0,3))}:doc.b[x]);x++}while(x<doc.b.length&&['bar','sub','ch'].includes(doc.b[x-1].k)&&doc.b[x].k!=='page');
-      const n0=pc.children.length;test.forEach(z=>add(z.h));const over=H()>LIM;while(pc.children.length>n0)pc.lastElementChild.remove();
+      const n0=pc.children.length;test.forEach(z=>add(z.h));const over=H()>LM;while(pc.children.length>n0)pc.lastElementChild.remove();
       if(b.k==='bar'){bar=b.h;sub=ch=''}
       if(over&&n0>=1&&!(n0===1&&pc.firstElementChild.classList.contains('hz-run'))){fresh(false);if(b.k!=='bar'&&bar)more(add(bar));if(b.k!=='bar'&&b.k!=='ch'&&ch)add(ch);if(b.k==='row'&&sub)more(add(sub));if(b.cont){add(b.cont);continue}}
       if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.h;if(b.k==='end')sub='';
@@ -216,6 +248,59 @@
       s.bands.forEach((y,bi)=>{const n=Math.max(...y.c.map(c=>c.length));for(let i=0;i<n;i++)row(s.t,k++,N,bi&&!i?' m':'',hd=>`<div class="jc" style="--c:${y.n||y.c.length}">${hd||!i?y.h.concat(Array((y.n||y.c.length)-y.c.length).fill('')).map(h=>`<h4>${e(h)}</h4>`).join(''):''}${y.c.concat(Array((y.n||y.c.length)-y.c.length).fill([])).map(c=>it(c[i])).join('')}</div>`)})}
     if(b.length===1)b.push({h:'<p class="syn">Nothing Open</p>'});
     return sec({run:'Close-Out',b})}
+
+  // ---------- Festival Plan {name, n, lock, online, next:{d,n:[]}, fees, feeNote:[], cfee, conf:[[label,[parts]]], rounds:[[rd,[{d,dn,n,sec,why:[],nt,dates,yr,fee}]]], out:[[n,why]]}
+  // a conflict's parts: plain text, or {b} for a festival's name
+  const plur=(n,w)=>`${n} ${w}${n===1?'':'s'}`,rich=P=>P.map(x=>x&&x.b!=null?`<b>${e(x.b)}</b>`:e(x)).join('');
+  const RND={A:['Round A','Top tier'],B:['Round B','Entered alongside Round A'],C:['Round C','Only if Rounds A and B say no']};
+  function festival(d){const b=[{h:head('Festival Plan',film()+(d.name?' · '+d.name:''),`<b>${plur(d.n,'Festival')}</b>${d.lock?'Picture Lock '+e(wd(d.lock))+(d.lock.slice(0,4)!==String(new Date().getFullYear())?', '+d.lock.slice(0,4):''):''}`)}];
+    const yr=s=>s&&s.slice(0,4)!==String(new Date().getFullYear())?', '+s.slice(0,4):'';
+    const F=[['Next Deadline',d.next?e(wd(d.next.d))+yr(d.next.d):'None',d.next?d.next.n:[]],['Entry Fees, Rounds A and B',e(d.fees),d.feeNote]];if(d.cfee)F.push(['Round C, if Needed',e(d.cfee),d.cNote]);if(d.online)F.push(['Planned Online Release',e(wd(d.online))+', '+d.online.slice(0,4),[]]);
+    b.push({h:`<div class="fx">${F.map(([l,v,s])=>`<div><span>${l}</span>${v}${(s||[]).map(x=>`<small>${e(x)}</small>`).join('')}</div>`).join('')}</div>`});
+    d.conf.forEach((c,i)=>{const mk=(a,z)=>`<section class="cfl${a?' a':''}${z?' z':''}">${a?`<h2>Conflicts to Settle${i?' · Continued':''}</h2>`:''}<div><b>${e(c[0])}</b><span>${rich(c[1])}</span></div></section>`;b.push({k:'row',h:mk(!i,i===d.conf.length-1),cont:mk(1,i===d.conf.length-1)})});
+    if(d.rounds.length)b.push({k:'ch',h:'<div class="fg fhd"><span></span><span>Deadline</span><span>Festival</span><span>Notification</span><span>Festival Dates</span><span class="fe">Fee</span></div>'});
+    for(const [r,L] of d.rounds)L.forEach((x,i)=>{const mk=(a,c)=>`<div class="fg frd${a?' a':''}${i===L.length-1?' z':''}"><h3>${a?`${RND[r][0]}<small>${c?'Continued':RND[r][1]}</small>`:''}</h3><div class="dl">${e(x.d)}${x.dn.map(n=>`<small>${e(n)}</small>`).join('')}</div><div><b>${e(x.n)}</b>${x.sec?`<small>${e(x.sec)}</small>`:''}${x.why.map(w=>`<small>${e(w)}</small>`).join('')}</div><div>${e(x.nt)}</div><div>${e(x.dates)}${x.yr?`<small>${e(x.yr)}</small>`:''}</div><div class="fe">${e(x.fee)}</div></div>`;b.push({k:'row',h:mk(!i),cont:mk(1,i>0)})});
+    if(d.out.length)b.push({h:`<div class="oute"><b>No longer entering:</b> ${d.out.map(([n,w])=>`${e(n)}${w?` (${e(w)})`:''}`).join(', ')}.</div>`});
+    if(!d.n&&!d.out.length)b.push({h:'<p class="syn">No Festivals Yet</p>'});
+    return sec({run:'Festival Plan'+(d.name?' · '+d.name:''),b})}
+
+  // ---------- Screening Plan {fest, short, where, label, days:[{d, r:[{t,n,s,big,who}]}], lists:[[title, note, [{d,t,n,s}]]], book:[[{n,pl,l:[],sm:[],cv}]], talk:[], emb:{d,by,l:[]}, qa:[[q,a]]}
+  const GLOBE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20M3.6 6.8h16.8M3.6 17.2h16.8"/></svg>';
+  // the first sentence is the line to remember, the rest is the detail behind it
+  const lead=s=>{const m=T(s).match(/^(.{12,}?[.!?])\s+(.+)$/);return `<div class="ld"><p>${e(m?m[1]:T(s))}</p>${m?`<span>${e(m[2])}</span>`:''}</div>`};
+  function screening(d){const run=`Screening Plan, ${d.short}`,b=[{h:head('Screening Plan',film(),`<b class="fn">${e(d.fest)}</b>${e(d.where)}`)}];
+    if(d.label)b.push({h:`<div class="prm">${/^world\b/i.test(d.label)?GLOBE:''}${e(d.label)}</div>`});
+    // a day longer than a page carries on as the same day
+    for(const y of d.days)for(let i=0;i<y.r.length;i+=12)b.push({k:'row',h:`<div class="dyy"><h3>${y.d?e(wd(y.d)):'Date Not Set'}${i?'<small>Continued</small>':''}</h3><div>${y.r.slice(i,i+12).map(r=>`<div class="itn${r.big?' bgs':''}${r.who?' who':''}"><b>${e(r.t)}</b><div><b>${e(r.n)}</b>${r.s?`<span>${e(r.s)}</span>`:''}</div>${r.who?`<em>Attending: <b>${e(r.who)}</b></em>`:''}</div>`).join('')}</div></div>`});
+    const LS=d.lists.filter(x=>x[2].length),n=Math.max(0,...LS.map(x=>x[2].length));
+    for(let i=0;i<n;i++){const mk=c=>`<div class="tw${!i||c?' a':''}${i===n-1?' z':''}">${LS.map(([t,note,L])=>{const x=L[i];return `<section>${i&&!c?'':`<h3>${t}${c?'':note?` <em>${e(note)}</em>`:''}</h3>`}${x?`<div class="onn"><span>${!c&&i&&L[i-1].d===x.d?'':`<b>${e(wd(x.d))}</b>`}</span><span>${e(x.t)}</span><div><b>${e(x.n)}</b>${x.s?`<span>${e(x.s)}</span>`:''}</div></div>`:''}</section>`}).join('')}</div>`;b.push({k:'row',h:mk(0),cont:mk(1)})}
+    if(d.book.length)b.push({k:'row',h:`<div class="lgs"><h3>Bookings</h3><div class="bks" style="--n:${d.book.length}">${d.book.map(a=>`<div>${a.map(x=>`<section><b>${e(x.n)}</b>${x.pl?` (${e(x.pl)})`:''}${x.l.map(t=>`<p>${e(t)}</p>`).join('')}${x.sm.map(t=>`<p class="sm">${e(t)}</p>`).join('')}${x.cv?`<p class="cv">(${e(x.cv)})</p>`:''}</section>`).join('')}</div>`).join('')}</div></div>`});
+    if(b.length===(d.label?2:1))b.push({h:'<p class="syn">Nothing Planned Yet</p>'});
+    if(d.talk.length||d.qa.length||d.emb){b.push({k:'page',run:1});
+      d.talk.forEach((t,i)=>{const mk=(a,c)=>`<div class="sy${a?' a':''}${i===d.talk.length-1?' z':''}">${a?`<h2 class="tkh">Talking Points${c?' · Continued':''}</h2>`:'<span></span>'}${lead(t)}</div>`;b.push({k:'row',h:mk(!i),cont:mk(1,i>0)})});
+      if(d.emb)b.push({k:'row',h:`<section class="emb"><h3>Don’t Share Until ${e(wd(d.emb.d))}</h3><p>${d.emb.by?`The ${e(d.emb.by)} asks the team to keep this news private until then`:'Keep this news private until then'}, even if someone asks in the Q&amp;A${d.emb.l.length?':':'.'}</p>${d.emb.l.length?`<ul>${d.emb.l.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`:''}</section>`});
+      if(d.qa.length)b.push({k:'sub',h:`<h2 class="tkh${d.talk.length||d.emb?' qh':''}">Anticipated Questions</h2>`},...d.qa.map(q=>({k:'row',h:`<div class="sy qa"><b>${e(q[0])}</b>${lead(q[1])}</div>`})))}
+    return sec({run,b})}
+
+  // ---------- Delivery Requirements {now, R:[{n,due}], G:[[group,[[item,[spec|'*'|'']]]]]}
+  // underline what differs from the most common requirement; with no single most common one, the difference in each
+  const TK=/\d[\d.]*\w*(?:\s×\s\d+)*(?:[ -][a-z]+)?|[^\s,]+/g,toks=s=>s.toLowerCase().match(TK)||[];
+  function differ(V){const M=new Map();V.filter(x=>x&&x!=='*').forEach(x=>{const k=T(x).toLowerCase();M.set(k,(M.get(k)||0)+1)});const G=[...M];if(G.length<2)return e;
+    const m=Math.max(...G.map(g=>g[1])),top=G.filter(g=>g[1]===m),ref=top.length===1?top[0][0]:'',base=ref?toks(ref):toks(G[0][0]).filter(t=>G.every(g=>toks(g[0]).includes(t)));const u=s=>`<u>${e(s)}</u>`;
+    return v=>{v=T(v);if(v.toLowerCase()===ref)return e(v);let hit=false;
+      const h=v.split(', ').map(p=>{const x=toks(p).filter(t=>!base.includes(t));if(!x.length)return e(p);hit=true;if(x.some(t=>!/^\d/.test(t)))return u(p);
+        return p.replace(/\d[\d.]*\w*(?:\s×\s\d+)*(?:[ -][a-z]+)?|[^\d]+|\d/gi,t=>x.includes(t.toLowerCase())?u(t):e(t))}).join(', ');
+      return hit?h:u(v)}}
+  function requirements(d){const R=d.R.map((r,i)=>Object.assign({i},r)).sort((a,z)=>(a.due||'9').localeCompare(z.due||'9')),n=R.length,land=n>4,per=land?6:4;
+    const yr=s=>s&&s.slice(0,4)!==String(d.now).slice(0,4)?', '+s.slice(0,4):'',up=R.filter(r=>r.due&&r.due>=d.now),first=R[0]||{};
+    const b=[{h:head('Delivery Requirements',film(),n===1?`<b class="wr">${e(first.n)}</b>${first.due?`Due ${e(wd(first.due))}${yr(first.due)}`:''}`:`<b>${plur(n,'Recipient')}</b>${up.length?`Next Delivery Due:<br>${e(wd(up[0].due))}${yr(up[0].due)} - ${e(up.filter(r=>r.due===up[0].due).map(r=>r.n).join(', '))}`:''}`)}];
+    for(let s=0;s<n;s+=per){const C=R.slice(s,s+per);if(s)b.push({k:'page',run:1});const st=` style="--c:${n===1?'230px minmax(0,1fr)':`${land?140:152}px repeat(${C.length},minmax(0,1fr))`}"`;
+      const G=d.G.map(([g,I])=>[g,I.filter(x=>C.some(r=>x[1][r.i]))]).filter(x=>x[1].length);if(!G.length)continue;
+      b.push({k:'ch',h:`<div class="dt dth"${st}><span><b>Deliverable</b></span>${n===1?'<span><b>Specification</b></span>':C.map(r=>`<span><b>${e(r.n)}</b>${r.due?`<small>Due ${e(md(r.due))}${yr(r.due)}</small>`:''}</span>`).join('')}</div>`});
+      for(const [g,I] of G){const gh=c=>`<div class="dt dtg"${st}><span>${e(g)}${c?' · Continued':''}</span></div>`;
+        I.forEach(([it,V],i)=>{const mark=differ(V);const row=`<div class="dt dtr"${st}><span><b>${e(it)}</b></span>${C.map(r=>{const x=V[r.i];return `<span>${x==='*'?'Required':x?mark(x):'—'}</span>`}).join('')}</div>`;b.push({k:'row',h:(i?'':gh())+row,cont:gh(i>0)+row})})}}
+    if(b.length===1)b.push({h:'<p class="syn">No Requirements Yet</p>'});
+    return sec({land,run:'Delivery Requirements',b})}
 
   // ---------- Editor Hand-Off {specs:[[l,v]], drives:[{n,who,where,chk}], reps:[{n,c,sent}], cards:[{n,from,day,on:[]}], cols:[]}
   function handoff(d){const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;const st=` style="--n:${d.cols.length}"`;const chH=(c,L,x)=>({k:'ch',h:`<div class="ch ${c}"${x||''}>${L.map(y=>`<span>${e(y)}</span>`).join('')}</div>`});
@@ -345,7 +430,7 @@
   function moved(from,to){for(const sc in S){const d=S[sc].eld;if(d&&d[from]){d[to]=Object.assign({},d[from],d[to]||{});delete d[from]}}}
   if(typeof elMerge==='function'){const _m=elMerge;elMerge=function(a,b){const r=_m(a,b);if(EL[a]&&!EL[b])moved(b,a);else if(EL[b]&&!EL[a])moved(a,b);save();return r}}
 
-  window.GroveHouse={sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,closeout,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
+  window.GroveHouse={festival,screening,requirements,ttl,sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,closeout,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
     fold(k,v){openS[k]=!!v},
     put(sc,k,v){if(!S[sc])return;v=String(v).replace(/\s+$/,'');if(v)S[sc][k]=v;else delete S[sc][k];render()},
     det(sc,id,f,v){const s=S[sc];if(!s)return;s.eld=s.eld||{};const t=s.eld[id]=s.eld[id]||{};v=T(v);if(v)t[f]=v;else delete t[f];if(!Object.keys(t).length)delete s.eld[id];if(!Object.keys(s.eld).length)delete s.eld;render()},

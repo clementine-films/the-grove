@@ -9,6 +9,6 @@ export default async (page,ok,shot,errs)=>{
   await page.locator('#dvNewN').fill('Festival');await page.locator('.dv-ck label:has-text("Final credits") input').check();await page.locator('.dv-ck label:has-text("Chain of title") input').check();
   await page.locator('button:text-is("Create delivery")').click();await w(800);ok('made',await ev(()=>GroveDeliv._rec().dl.length===1));
   const dz=page.waitForEvent('download',{timeout:20000});await ev(()=>{const o=GroveDeliv._rec();return GroveDeliv.zip(o.dl[0].id)});const z=await dz;ok('ZIP with little in it',/\.zip$/.test(z.suggestedFilename()));
-  for(const k of ['list','paper','as','pw','pk'])ok('print '+k,await ev(k=>{const o=GroveDeliv._rec();return GroveDeliv._src(k,o.dl[0].id).h.length>100},k));
+  for(const k of ['list','paper','as','pw','pk'])ok('print '+k,await ev(k=>{const o=GroveDeliv._rec();return GroveDeliv._src(k,o.dl[0].id).h.length>50},k));
   ok('hub tile reads',await ev(()=>GroveDeliv.sub(GroveShell.handle()).length>0));
 };

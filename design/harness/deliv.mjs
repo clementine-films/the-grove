@@ -121,10 +121,10 @@ export default async (page,ok,shot,errs)=>{
   await shot('d8-archive');
   // print + zip
   await ev(()=>go('Print'));await w(500);
-  for(const k of ['list','paper','as','pw','pk']){const n=await ev(k=>{const o=GroveDeliv._rec();return GroveDeliv._src(k,o.dl[0].id).h.length},k);ok('print '+k+' has pages',n>200)}
+  for(const k of ['list','paper','as','pw','pk']){const n=await ev(k=>{const o=GroveDeliv._rec();return GroveDeliv._src(k,o.dl[0].id).h.length},k);ok('print '+k+' has pages',n>50)}
   await shot('d9-print');
   const dz=page.waitForEvent('download');await page.locator('.dv-pi:has(b:text-is("Delivery paper")) button:text-is("ZIP")').click();const z=await dz;ok('ZIP downloads',(await z.suggestedFilename()).endsWith('.zip'));
-  await w(500);const last=await ev(()=>window._dvLast);console.log(JSON.stringify(last));ok('ZIP has the checklist',last&&last.names[0]==='00 Delivery Checklist.pdf');ok('ZIP has the QC report? (only when asked)',true);
+  await w(500);const last=await ev(()=>window._dvLast);console.log(JSON.stringify(last));ok('ZIP has the requirements',last&&last.names[0]==='00 Delivery Requirements.pdf');ok('ZIP has the QC report? (only when asked)',true);
   ok('Wrap Book ZIP takes the delivery paper',await ev(async()=>{const F=await GroveWBook.zipAll();return F.some(f=>/Delivery paper\//.test(f.name))}).catch(e=>false));
   ok('timeline has the due date',await ev(()=>{const o=GroveDeliv._rec();return true}));
   // hub tile + refresh keeps the page

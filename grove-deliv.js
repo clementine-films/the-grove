@@ -62,7 +62,7 @@
       ['m51','5.1 mix','The final surround mix (six channels) for theaters.'],
       ['me','M&E','Music and effects tracks with no dialogue, so the film can be dubbed into another language. Cheapest to make during the final mix.'],
       ['stems','Stems','The final mix split into separate dialogue, music and effects tracks.']]],
-    ['Text on screen',[['sdh','SDH captions','Subtitles for the deaf and hard of hearing: the dialogue plus who is speaking and important sounds.'],
+    ['Text on Screen',[['sdh','SDH captions','Subtitles for the deaf and hard of hearing: the dialogue plus who is speaking and important sounds.'],
       ['cc','Closed captions','Captions a viewer can turn on or off, kept in a separate file rather than burned into the picture.'],
       ['subs','Subtitles','The dialogue translated into another language, shown on screen.'],
       ['dial','Dialogue list','Every line of dialogue with its timecode, used for subtitling and dubbing.']]],
@@ -77,7 +77,7 @@
       ['bios','Bios','Short biographies of the director, producers and key cast and crew.'],
       ['tech','Technical sheet','The film’s facts: runtime, aspect ratio, sound, language, country, year, shooting format.'],
       ['pk','Press kit','The whole press package: text, technical sheet, credits and links to stills, poster and trailer.']]],
-    ['Paper',[['credits','Final credits','The complete credit list as text.'],
+    ['Paperwork',[['credits','Final credits','The complete credit list as text.'],
       ['cue','Music cue sheet','Every piece of music in the film with its timings, writers and publishers, so performing-rights societies can pay royalties.'],
       ['mlic','Music licenses','The signed sync and master licenses for music the production didn’t write.'],
       ['chain','Chain of title','The papers that prove who owns the film and every right in it.'],
@@ -232,7 +232,7 @@
     h+=`<select class="dv-in dv-dpick" aria-label="Delivery" onchange="GroveDeliv.pick(this.value)">${o.dl.map(d=>`<option value="${e(d.id)}" ${D&&d.id===D.id?'selected':''}>${e(d.n||'Delivery')}${dueOf(d)?' · due '+e(mdS(dueOf(d))):''}</option>`).join('')}</select>`;
     if(!D)return h+`<div class="dv-empty">No deliveries yet.</div>`;
     h+=`<div class="dv-hd"><div class="dv-ht"><input class="dv-nm" aria-label="Recipient" value="${e(D.n)}" ${dis()} onchange="GroveDeliv.dset(${a(D.id)},'n',this.value)"><div class="dv-meta"><label>Due <select class="dv-in" aria-label="Due" ${dis()} onchange="GroveDeliv.dueKind(${a(D.id)},this.value)"><option value="b" ${D.due?'':'selected'}>From the delivery date</option><option value="o" ${D.due?'selected':''}>Its own date</option></select></label>${D.due?inp('Due date',D.due,`GroveDeliv.dset(${a(D.id)},'due',this.value)`,{type:'date'}):`<span class="dv-bk">${inp('Days before',D.bk||0,`GroveDeliv.dset(${a(D.id)},'bk',this.value)`,{cls:'n'})}<select class="dv-in" aria-label="Kind of days" ${dis()} onchange="GroveDeliv.dset(${a(D.id)},'bb',this.value)"><option value="" ${D.bb?'':'selected'}>days before</option><option value="1" ${D.bb?'selected':''}>business days before</option></select>${GroveDates.keyFact(GroveDates.delivery(H())?(dueOf(D)?md(dueOf(D)):''):'Set the delivery date','deliv')}</span>`}<label>Recipient folder ${inp('Recipient folder',D.fold,`GroveDeliv.dset(${a(D.id)},'fold',this.value)`,{ph:'Link or location',cls:'w'})}</label>${T(D.fold)&&/^https?:/i.test(T(D.fold))?`<a class="dv-a" href="${e(T(D.fold))}" target="_blank" rel="noopener">Open</a>`:''}</div></div>
-      <div class="dv-ha">${ed?btn('Save as template',`GroveDeliv.tplSave(${a(D.id)})`):''}<div class="dv-dd">${btn('Download ▾','GroveDeliv.dlm()',{or:1})}${dlMenu?`<div class="dv-ddm">${btn('Checklist · PDF',`GroveDeliv.print('list',${a(D.id)})`)}${btn('Delivery paper · PDF',`GroveDeliv.print('paper',${a(D.id)})`)}${btn('Delivery paper · ZIP',`GroveDeliv.zip(${a(D.id)})`)}</div>`:''}</div>${ed?`<button type="button" class="dv-x" aria-label="Remove delivery" onclick="GroveDeliv.ddel(${a(D.id)},this)">✕</button>`:''}</div></div>`;
+      <div class="dv-ha">${ed?btn('Save as template',`GroveDeliv.tplSave(${a(D.id)})`):''}<div class="dv-dd">${btn('Download ▾','GroveDeliv.dlm()',{or:1})}${dlMenu?`<div class="dv-ddm">${btn('Delivery requirements · PDF',`GroveDeliv.print('list',${a(D.id)})`)}${btn('Delivery paper · PDF',`GroveDeliv.print('paper',${a(D.id)})`)}${btn('Delivery paper · ZIP',`GroveDeliv.zip(${a(D.id)})`)}</div>`:''}</div>${ed?`<button type="button" class="dv-x" aria-label="Remove delivery" onclick="GroveDeliv.ddel(${a(D.id)},this)">✕</button>`:''}</div></div>`;
     const opts=srcOpts(o);
     const rows=D.items.map(it=>{const F=itemFlags(o,it);const s=srcInfo(o,it.src);const op=why.has(it.id);const st=stOf(o,it);
       let r=`<tr class="dv-r"><td class="dv-e${F.length?' bad':''}" ${F.length?`onclick="GroveDeliv.why(${a(it.id)})" title="What’s wrong"`:''}></td><td class="dv-w"><span class="dv-wn">${it.k?`<b>${e(it.n)}</b>${iBtn(it.k,it.n)}`:inp('Item',it.n,`GroveDeliv.iset(${a(it.id)},'n',this.value)`,{cls:'b'})}</span>${tipBox(it.k)}</td>
@@ -390,8 +390,8 @@
     const row=(n,d,b)=>`<div class="dv-pi"><div><b>${n}</b><div class="dv-d">${d}</div></div><div class="dv-pb">${b}</div></div>`;
     const pick=o.dl.length>1?`<select class="dv-in dv-psel" aria-label="Which delivery" onchange="GroveDeliv.pick(this.value,1)">${o.dl.map(d=>`<option value="${e(d.id)}" ${D&&d.id===D.id?'selected':''}>${e(d.n)}</option>`).join('')}</select>`:'';
     const dd=D?`<b>${e(D.n)}</b>`:'No delivery yet';
-    return top('Print',pick)+`<div class="dv-card2 col">${row('Delivery checklist',`${dd}: every item, its requirement, where it comes from, status`,btn('PDF',D?`GroveDeliv.print('list',${a(D.id)})`:'',{dis:!D}))}
-      ${row('Delivery paper',`${dd}: the checklist, credits, chain of title and paperwork index. The ZIP adds every signed and uploaded paper.`,btn('PDF',D?`GroveDeliv.print('paper',${a(D.id)})`:'',{dis:!D})+btn('ZIP',D?`GroveDeliv.zip(${a(D.id)})`:'',{dis:!D,or:1}))}
+    return top('Print',GroveHouse.toggles()+pick)+`<div class="dv-card2 col">${row('Delivery Requirements',o.dl.length>1?'What every recipient requires, side by side':dd,btn('PDF',"GroveDeliv.print('list')",{dis:!o.dl.length}))}
+      ${row('Delivery paper',`${dd}: its requirements, credits, chain of title and paperwork index. The ZIP adds every signed and uploaded paper.`,btn('PDF',D?`GroveDeliv.print('paper',${a(D.id)})`:'',{dis:!D})+btn('ZIP',D?`GroveDeliv.zip(${a(D.id)})`:'',{dis:!D,or:1}))}
       ${row('Asset list','Every asset with its facts and where it lives',btn('PDF',"GroveDeliv.print('as')"))}
       ${row('Paperwork index','Every paper, where it comes from, status',btn('PDF',"GroveDeliv.print('pw')"))}
       ${row('Press kit','Text, bios, technical sheet, credit block, screenings, file links',btn('PDF',"GroveDeliv.print('pk')")+btn('Word','GroveDeliv.pkWord()'))}</div>`}
@@ -399,11 +399,15 @@
   // ---------- printed documents
   const phd=t=>`<div class="prhd dvp-hd"><b>${e(title())}</b><span>${e(t)} · ${e(new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</span></div>`;
   const lk=s=>{s=T(s);return /^https?:/i.test(s)?`<a href="${e(s)}">${e(s)}</a>`:e(s)};
-  function listRows(o,D){return D.items.map(it=>{const s=srcInfo(o,it.src);const st=stOf(o,it);let where='';if(s&&s.t==='a')where=T(s.x.link)?lk(s.x.link):'<span class="dvp-bad">No link</span>';else if(s&&s.t==='p')where=e(s.home||'')+(s.d?' · '+e(s.d):'');else if(s)where=e(s.n);
-    return `<tr class="sqkeep"><td><b>${e(it.n)}</b></td><td>${e(it.spec)}</td><td>${where}</td><td class="${st==='need'||st==='rej'?'dvp-bad':''}">${e(stName(st))}${st==='rej'&&it.rr?' · '+e(it.rr):''}</td></tr>`}).join('')}
-  function listHTML(D){const o=rec();const c=safe(()=>GroveRights.cleared(),null);const rd=D.items.filter(it=>['ready','sent','acc'].includes(stOf(o,it))).length;const nd=D.items.filter(it=>stOf(o,it)==='need').length;
-    return `<section class="prpage portrait dvp">${phd('Delivery · '+D.n+(dueOf(D)?' · due '+md(dueOf(D)):''))}<div class="dvp-o">${c?`Cleared for: <b>${e(c.w)}</b> · `:''}<b>${rd} of ${D.items.length} ready</b>${nd?` · <span class="dvp-bad">${nd} needed</span>`:''}${T(D.fold)?` · Recipient folder: ${lk(D.fold)}`:''}</div>
-      <table class="dvp-t"><thead><tr><th>Item</th><th>Requirement</th><th>Where</th><th>Status</th></tr></thead><tbody>${listRows(o,D)||'<tr><td colspan="4">No items</td></tr>'}</tbody></table></section>`}
+  // what each recipient requires, side by side; how far along each item is stays on the Deliveries page
+  function reqData(L4){const GN=[...G.map(x=>x[0]),'Other'],rows=new Map();
+    L4.forEach((d,i)=>d.items.forEach(it=>{const n=T(it.n);if(!n)return;const nm=it.k&&NAMES.get(it.k)||byName(n);const key=nm?'k:'+nm.k:'n:'+n.toLowerCase();if(!rows.has(key))rows.set(key,{n:GroveHouse.ttl(nm?nm.n:n),g:nm?nm.g:grpOf(n),V:L4.map(()=>'')});
+      const r=rows.get(key),v=T(it.spec);r.V[i]=r.V[i]&&r.V[i]!=='*'?(v&&v!==r.V[i]?r.V[i]+'; '+v:r.V[i]):v||'*'}));
+    const ord=[...NAMES.keys()].map(k=>'k:'+k),at=k=>{const x=ord.indexOf(k);return x<0?999:x};
+    return {now:today(),R:L4.map(d=>({n:L4.length>1&&T(d.n).length>28?safe(()=>GroveFestLib.short(T(d.n)),T(d.n)):T(d.n)||'Delivery',due:dueOf(d)})),G:GN.map(g=>[g,[...rows].filter(([,r])=>r.g===g).sort((x,y)=>at(x[0])-at(y[0])).map(([,r])=>[r.n,r.V])]).filter(x=>x[1].length)}}
+  // an item that isn't on the standard list still goes with its kind
+  const grpOf=n=>(/screener|master|dcp|prores|textless/i.test(n)?'Picture':/\bmix|m&e|stereo|5\.1|surround|stems/i.test(n)?'Sound':/caption|subtitle/i.test(n)?'Text on Screen':/still|poster|synops|trailer|press|headshot|bio\b/i.test(n)?'Publicity':/credit|licen[cs]e|agreement|certificate|cue sheet|contract|release/i.test(n)?'Paperwork':'Other');
+  const reqHTML=L4=>GroveHouse.requirements(reqData(L4));
   function pwRows(o){const out=[];SITE.forEach(k=>{const p=sitePaper(k);if(p)out.push([pname(k),p.home,p.ok?'Ready':'Not ready',p.d])});UP.forEach(k=>{const u=upPaper(o,k);if(u.st!=='nn')out.push([pname(k),'Uploaded here',u.st==='hand'?'In hand':'Needed',u.f?u.f.n:''])});o.own.forEach(w=>out.push([T(w.n)||'Paper','Uploaded here',fileRec('o'+w.id)?'In hand':'Not in hand','']));return out}
   function pwHTML(){const o=rec();return `<section class="prpage portrait dvp">${phd('Paperwork Index')}<table class="dvp-t"><thead><tr><th>Paper</th><th>Comes From</th><th>Status</th><th>Detail</th></tr></thead><tbody>${pwRows(o).map(r=>`<tr class="sqkeep"><td><b>${e(r[0])}</b></td><td>${e(r[1])}</td><td class="${/Not|Needed/.test(r[2])?'dvp-bad':''}">${e(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></section>`}
   function asHTML(){const o=rec();return `<section class="prpage portrait dvp">${phd('Asset List')}<table class="dvp-t"><thead><tr><th>Asset</th><th>Cut</th><th>Facts</th><th>Where It Lives</th><th>Checked</th></tr></thead><tbody>${o.as.map(x=>`<tr class="sqkeep"><td><b>${e(x.n)}</b></td><td>${e(x.cut?cutName(x.cut):'')}</td><td>${e([x.fmt,x.size,T(x.fps)?x.fps+' fps':'',x.au,x.rt!=null&&x.rt!==''?ms(x.rt):''].filter(Boolean).join(' · '))}</td><td>${T(x.link)?lk(x.link):'<span class="dvp-bad">No link</span>'}</td><td>${x.chk&&x.chk.d?e(x.chk.n+' · '+mdS(x.chk.d)):''}</td></tr>`).join('')||'<tr><td colspan="5">No assets</td></tr>'}</tbody></table></section>`}
@@ -435,32 +439,32 @@
         ${T(C.n)||T(C.e)?`<div class="dvp-att"><span>Press contact</span><b>${e(T(C.n))}</b><em>${[C.e,C.p].filter(T).map(e).join(' · ')}</em></div>`:''}
         ${L&&T(L.link)?`<div class="dvp-ld"><span>Lead image</span>${e(L.n)}${T(L.cap)?' · '+e(L.cap):''}<br>${lk(L.link)}</div>`:''}</section>`}
     return cov+`<section class="prpage portrait dvp dvp-pk"><div class="dvp-tt">${e(title())}</div><div class="dvp-sub">Press Kit</div>${GroveDetails.get('logline')?`<p class="dvp-log">${e(GroveDetails.get('logline'))}</p>`:''}${body}</section>`}
-  function paperHTMLp(D){const ct=safe(()=>GroveCredits.plainText(),'')||'';let h=listHTML(D);
+  function paperHTMLp(D){const ct=safe(()=>GroveCredits.plainText(),'')||'';let h=reqHTML([D]);
     if(D.items.some(it=>it.src==='p:credits')&&ct)h+=`<section class="prpage portrait dvp">${phd('Final Credits')}${ct.split('\n').map(l=>`<div class="dvp-pre dvp-cl">${e(l)}</div>`).join('')}</section>`;
     if(D.items.some(it=>it.src==='p:chain')&&window.GroveRights)h+=safe(()=>GroveRights.summaryHTML()+GroveRights.indexHTML(),'');
     return h+pwHTML()}
   function src(kind,id){return ()=>{const o=rec();const D=o.dl.find(x=>x.id===id);let h='',lbl='Delivery';
-    if(kind==='list'&&D){h=listHTML(D);lbl='Delivery_'+D.n}else if(kind==='paper'&&D){h=paperHTMLp(D);lbl='Delivery Paper_'+D.n}else if(kind==='pw'){h=pwHTML();lbl='Paperwork Index'}else if(kind==='as'){h=asHTML();lbl='Asset List'}else if(kind==='pk'){h=pkHTMLp();lbl='Press Kit'}else if(kind==='pkc'&&D){h=pkHTMLp(D);lbl='Press Kit_'+D.n}
-    return {h,sel:h?[['dlv',lbl]]:[],opt:{bw:false,prep:''},file:fname(lbl)}}}
+    if(kind==='list'&&o.dl.length){h=reqHTML(D?[D]:o.dl);lbl='Delivery Requirements'+(D?'_'+D.n:'')}else if(kind==='paper'&&D){h=paperHTMLp(D);lbl='Delivery Paper_'+D.n}else if(kind==='pw'){h=pwHTML();lbl='Paperwork Index'}else if(kind==='as'){h=asHTML();lbl='Asset List'}else if(kind==='pk'){h=pkHTMLp();lbl='Press Kit'}else if(kind==='pkc'&&D){h=pkHTMLp(D);lbl='Press Kit_'+D.n}
+    return {h,sel:h?[['dlv',lbl]]:[],opt:{bw:!!wmCfgB().bw,prep:''},file:fname(lbl)}}}
 
-  // ---------- ZIP: checklist PDF, credits text, chain of title folder, signed and uploaded papers
+  // ---------- ZIP: requirements PDF, credits text, chain of title folder, signed and uploaded papers
   async function listPdf(D){const L=await GroveForms.lib();const P=await L.PDFDocument.create();let F=null;try{F=GroveForms.fonts?await GroveForms.fonts(P):null}catch(x){F=null}
     const sf=F?(t=>String(t==null?'':t)):GroveForms.safe;const font=F?F.font:await P.embedFont(L.StandardFonts.Helvetica),bold=F?F.bold:await P.embedFont(L.StandardFonts.HelveticaBold),serif=F?F.serif:await P.embedFont(L.StandardFonts.TimesRomanBold),ital=F?F.ital:await P.embedFont(L.StandardFonts.TimesRomanItalic);
-    const W=612,Hh=792,M=43,K=L.rgb(0.07,0.07,0.07),O=L.rgb(0.741,0.318,0.012),RED=L.rgb(0.69,0,0.07),LN=L.rgb(0.85,0.82,0.77),WH=L.rgb(1,1,1);const o=rec();let pg,y;const page=()=>{pg=P.addPage([W,Hh]);y=Hh-M};page();
+    const W=612,Hh=792,M=43,K=L.rgb(0.07,0.07,0.07),O=L.rgb(0.741,0.318,0.012),LN=L.rgb(0.85,0.82,0.77);let pg,y;const page=()=>{pg=P.addPage([W,Hh]);y=Hh-M};page();
     const fit=(t,f,s,w)=>{t=sf(t);if(f.widthOfTextAtSize(t,s)<=w)return t;while(t.length&&f.widthOfTextAtSize(t+'…',s)>w)t=t.slice(0,-1);return t+'…'};
-    pg.drawText(fit(title(),serif,24,W-2*M),{x:M,y:y-24,size:24,font:serif,color:K});y-=32;pg.drawText(fit(`Delivery · ${D.n}${dueOf(D)?' · due '+md(dueOf(D)):''}`,font,11,W-2*M),{x:M,y:y-11,size:11,font,color:K});y-=22;
-    const c=safe(()=>GroveRights.cleared(),null);if(c){pg.drawText(fit(c.line,bold,10,W-2*M),{x:M,y:y-10,size:10,font:bold,color:K});y-=20}
-    const C=[[M,130,'Item'],[M+130,150,'Requirement'],[M+280,170,'Where'],[M+450,W-M-(M+450),'Status']];
-    const head=()=>{pg.drawRectangle({x:M,y:y-18,width:W-2*M,height:18,color:O});C.forEach(([x,w,t])=>pg.drawText(sf(t),{x:x+4,y:y-13,size:8.5,font:bold,color:WH}));y-=18};head();
-    for(const it of D.items){if(y<M+40){page();head()}const s=srcInfo(o,it.src);const st=stOf(o,it);const where=s?(s.t==='a'?(T(s.x.link)||'No link'):s.t==='p'?[s.home,s.d].filter(Boolean).join(' · '):s.n):'';
-      const vals=[it.n,it.spec,where,stName(st)];C.forEach(([x,w],i)=>pg.drawText(fit(vals[i],i===0?bold:font,9,w-8),{x:x+4,y:y-13,size:9,font:i===0?bold:font,color:i===3&&(st==='need'||st==='rej')?RED:K}));pg.drawLine({start:{x:M,y:y-18},end:{x:W-M,y:y-18},thickness:0.6,color:LN});y-=18}
+    pg.drawText(fit(title(),serif,24,W-2*M),{x:M,y:y-24,size:24,font:serif,color:K});y-=32;for(const t of [`Delivery Requirements · ${D.n}`,dueOf(D)?'Due '+md(dueOf(D)):''].filter(Boolean)){pg.drawText(fit(t,font,11,W-2*M),{x:M,y:y-11,size:11,font,color:K});y-=15}y-=7;
+    const X1=M+170,wrap=(t,f1,s,w)=>{const out=[];let ln='';for(let z of sf(t).split(/\s+/)){while(f1.widthOfTextAtSize(z,s)>w&&z.length>1){let k=z.length;while(k>1&&f1.widthOfTextAtSize(z.slice(0,k),s)>w)k--;if(ln){out.push(ln);ln=''}out.push(z.slice(0,k));z=z.slice(k)}const q=ln?ln+' '+z:z;if(ln&&f1.widthOfTextAtSize(q,s)>w){out.push(ln);ln=z}else ln=q}if(ln)out.push(ln);return out};
+    const head=()=>{pg.drawText('Deliverable',{x:M+4,y:y-14,size:13,font:serif,color:K});pg.drawText('Specification',{x:X1+4,y:y-14,size:13,font:serif,color:K});y-=21;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:1.5,color:K})};y-=6;head();
+    const group=(g,c)=>{pg.drawRectangle({x:M,y:y-21,width:W-2*M,height:21,color:L.rgb(0.965,0.945,0.9)});pg.drawText(g+(c?' · Continued':''),{x:M+4,y:y-15,size:13,font:serif,color:K});y-=21};
+    for(const [g,I] of reqData([D]).G){let first=true;for(const [n,V] of I){const A1=wrap(n,bold,10,160),B1=wrap(V[0]==='*'?'Required':V[0],font,9.5,W-M-X1-8),h=Math.max(A1.length,B1.length)*13+8;if(y-h-(first?21:0)<M+14){page();head();group(g,!first);first=false}else if(first){group(g);first=false}
+      A1.forEach((t,i)=>pg.drawText(t,{x:M+4,y:y-14-i*13,size:10,font:bold,color:K}));B1.forEach((t,i)=>pg.drawText(t,{x:X1+4,y:y-14-i*13,size:9.5,font,color:K}));y-=h;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:0.6,color:LN})}}
     const mark=typeof wmCfgB!=='function'||wmCfgB().mark!==false;P.getPages().forEach((p,i,A)=>{if(mark){const t='Clementine Films';p.drawText(t,{x:W-M-ital.widthOfTextAtSize(t,9.5),y:26,size:9.5,font:ital,color:O})}if(A.length>1)p.drawText(`${i+1} of ${A.length}`,{x:M,y:26,size:7.5,font,color:K})});
     P.setTitle(sf(title()+' · Delivery · '+D.n));return P.save()}
   const clean=s=>String(s||'').replace(/[\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
   const ext=u=>/^data:application\/pdf/.test(u)?'.pdf':/^data:image\/png/.test(u)?'.png':'.jpg';
   async function paperFiles(D,dir){const out=[];const seen=new Set();const pre=dir?dir+'/':'';const o=rec();
     const add=(sub,n,u)=>{let base=clean(n.replace(/\.[a-z0-9]+$/i,''))||'Paper';let nm=`${pre}${sub?sub+'/':''}${base}${ext(u)}`;let i=2;while(seen.has(nm))nm=`${pre}${sub?sub+'/':''}${base} ${i++}${ext(u)}`;seen.add(nm);out.push({name:nm,data:GroveForms.fromB64(u)})};
-    try{out.push({name:pre+'00 Delivery Checklist.pdf',data:await listPdf(D)})}catch(x){console.warn('delivery pdf',x)}
+    try{out.push({name:pre+'00 Delivery Requirements.pdf',data:await listPdf(D)})}catch(x){console.warn('delivery pdf',x)}
     const want=k=>D.items.some(it=>it.src==='p:'+k);
     if(want('credits')){const ct=safe(()=>GroveCredits.plainText(),'');if(ct)out.push({name:pre+'01 Final Credits.txt',data:new TextEncoder().encode(ct)})}
     if(want('chain')&&window.GroveRights){try{(await GroveRights.binderFiles(pre+'02 Chain of title')).forEach(x=>out.push(x))}catch(x){console.warn('binder',x)}}
@@ -697,7 +701,7 @@
     // print and downloads
     print(k,id){dlMenu=false;const s=src(k,id);if(!s().sel.length){toast('Nothing to print yet');return}if(k==='paper'&&window.GroveRights)GroveRights.prep().then(()=>GrovePrint.print(s));else GrovePrint.print(s);if(ON())render()},
     zip,pkWord,paperFiles,allPaperFiles,
-    wbHTML(){const o=rec();return o.dl.map(listHTML).join('')+pwHTML()},
+    wbHTML(){const o=rec();return (o.dl.length?reqHTML(o.dl):'')+pwHTML()},
     binderFiles:allPaperFiles,
     // other tools
     sub(h){try{const o=rec(h);if(!o.dl.length)return 'Deliveries · assets · press kit';const n=o.dl.reduce((s,d)=>s+d.items.filter(it=>stOf(o,it)==='need').length,0);return `${o.dl.length} deliver${o.dl.length===1?'y':'ies'}${n?` · ${n} needed`:''}`}catch(x){return 'Deliveries · assets · press kit'}},

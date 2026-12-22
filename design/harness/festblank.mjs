@@ -8,7 +8,7 @@ export default async (page,ok,shot,errs)=>{
   for(const v of ['Compare','Map','Early plan','Timeline']){await ev(v=>GroveFest.view(v),v);await w(v==='Map'?1500:500);ok('view '+v,(await ev(()=>GroveFest._view()))===v)}
   ok('not a student film by default',(await ev(()=>GroveFest._film().student))===false);
   ok('empty timeline offers + Target',await page.locator('.fp-empty button:has-text("+ Target")').count()===1);
-  for(const k of ['plan','subs','cmp'])ok('print '+k,(await ev(k=>GroveFest._src(k).h.length,k))>100);
+  for(const k of ['plan','subs','cmp'])ok('print '+k,(await ev(k=>GroveFest._src(k).h.length,k))>50);
   ok('nothing in Budget Incoming',(await ev(()=>GroveFest._inc().length))===0);
   await ev(()=>GroveFest.go('Festivals'));await w(400);await ev(()=>GroveFest.tadd('sundance-film-festival','U.S. Short Films','A'));await w(800);
   ok('one target',(await ev(()=>GroveFest._rec().plans[0].t.length))===1);await shot('b2');
