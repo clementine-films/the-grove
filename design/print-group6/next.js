@@ -19,9 +19,9 @@ const PLANS={fest:[
   r:[[['Hudson Valley Shorts','Jul 16, 2027'],['Mercer Street Student Showcase','Jul 30, 2027']],[['Northern Lakes Film Festival','Sep 3, 2027'],['Low Country Film Festival','Sep 17, 2027']],[['Brooklyn Rooftop Shorts','Nov 5, 2027']]],
   best:[['Oct 2027','Hudson Valley Shorts, New York premiere'],['Nov 2027','Low Country Film Festival'],['Mar 2028','Online release']],worst:[['Oct 2027','No from every Round A festival'],['Dec 2027','Premiere at Northern Lakes Film Festival'],['Mar 2028','Online release']]}]};
 {const chg=v=>Array.isArray(v)&&v.length===2;
- D.rev=()=>{const F=['Shot','Type','Lens','Rig','Movement','Light','Action','Cast','Takes'],all=REV.sc.flatMap(s=>s[5]);const LID=v=>`<i class="lid${v[0]==='C'?' nat':''}">${v[0]}</i>${v[1]==='>'?'<svg class="tnr" viewBox="0 0 32 32" aria-label="Turnaround"><path d="M6 28V14a10 10 0 0 1 20 0v14M21 23l5 5 5-5"/></svg>':''}`;const lab=(n,L)=>L.length?`<div><h3>${n}</h3>${L.map(x=>`<span>${x}</span>`).join('')}</div>`:'';
-  const add=all.filter(r=>r[9]==='add').map(r=>`<b>${r[0]}</b>`),cut=all.filter(r=>r[9]==='cut').map(r=>`<b>${r[0]}</b>`);
-  const ch=all.filter(r=>!r[9]).map(r=>[r[0],F.map((f,i)=>i&&i!==7&&chg(r[i])?f:'').filter(Boolean)]).filter(x=>x[1].length).map(([n,L])=>`<b>${n}</b> ${L.join(', ')}`);
+ D.rev=()=>{const F=['Shot','Type','Lens','Rig','Movement','Light','Action','Cast','Takes'],all=REV.sc.flatMap(s=>s[5]);const LID=v=>`<i class="lid${v[0]==='C'?' nat':''}">${v[0]}</i>${v[1]==='>'?'<svg class="tnr" viewBox="0 0 32 32" aria-label="Turnaround"><path d="M6 28V14a10 10 0 0 1 20 0v14M21 23l5 5 5-5"/></svg>':''}`;const lab=(n,L)=>L.length?`<h3>${n}</h3><p>${L.map(x=>`<span>${x}</span>`).join(' ')}</p>`:'';
+  const add=all.filter(r=>r[9]==='add').map(r=>r[0]),cut=all.filter(r=>r[9]==='cut').map(r=>r[0]);
+  const ch=all.filter(r=>!r[9]&&F.some((f,i)=>i&&i!==7&&chg(r[i]))).map(r=>r[0]);
   const b=[{h:hd('Shot List',FILM,`<b>Day ${REV.day}</b>${REV.date}<br>Revised ${REV.at} by ${REV.by}`).replace('</h1>',`<i class="rvc" style="background:${REV.c}">${REV.name}</i></h1>`)},
    {h:`<div class="rvs" style="--r:${REV.c}">${lab('Added',add)}${lab('Omitted',cut)}${lab('Changed',ch)}</div>`},
    {k:'ch',h:`<div class="rvt rvh">${F.map(f=>`<span>${f}</span>`).join('')}<span></span></div>`}];
