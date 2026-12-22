@@ -58,9 +58,12 @@ const D={
     cats.slice().sort((p,q)=>of(q[0]).length-of(p[0]).length).forEach(([k,col])=>b.push({k:'row',h:`<div class="sg" style="${c}"><b class="dt"><i style="background:${col}"></i>${e(deptN(k))}</b><span>${s?'':of(k).length}</span>${cell(of(k))}</div>`}));
     b.push({k:'row',h:`<div class="sg tot" style="${c}"><b>All Departments</b><span>${s?'':all.length}</span>${cell(all)}</div>`})}
    const m=all.filter(x=>x.days.length>1).sort((p,q)=>q.days.length-p.days.length||p.n.localeCompare(q.n)),z=all.filter(x=>x.sc.length&&!x.days.length||!x.sc.length);
-   const two=[['Multi-Day Elements',m,x=>x.days.join(', '),'Days'],['Unscheduled Elements',z,x=>x.sc.length?x.sc.join(', '):'Not in a scene yet','Scenes']].filter(t=>t[1].length);
-   two.forEach(([t,L,f,col])=>{const top=c=>`<div class="wk"><h3>${t}${c}</h3><div class="wr wh"><span>Department</span><span>Item</span><span>${col}</span></div></div>`;b.push({k:'ch',h:top(''),again:top(' · Continued')});
-    L.forEach(x=>b.push({k:'row',h:`<div class="wr"><span class="dt"><i style="background:${(CATS.find(c=>c[0]===x.cat)||[])[1]||'transparent'}"></i>${e(deptN(x.cat))}</span><span><b>${e(x.n)}</b>${x.q>1?` (${x.q}x)`:''}</span><span>${e(f(x))}</span></div>`}))});
+   const tag=x=>`<span class="dt"><i style="background:${(CATS.find(c=>c[0]===x.cat)||[])[1]||'transparent'}"></i>${e(deptN(x.cat))}</span><span><b>${e(x.n)}</b>${x.q>1?` (${x.q}x)`:''}</span>`;
+   // what has to travel: each place it's needed, once. What has to match: its details, by shoot day
+   const places=x=>[...new Set(x.sc.filter(k=>SC[k].day).sort((p,q)=>SC[p].day-SC[q].day||order(p,q)).map(k=>setN(k).split(' – ')[0]))],cond=x=>{const D=new Map();x.sc.forEach(k=>{const t=x.per&&x.per[k],d=SC[k].day;if(t&&d){if(!D.has(d))D.set(d,new Set());D.get(d).add(t)}});return [...D].sort((p,q)=>p[0]-q[0]).flatMap(([d,S])=>[...S].map(t=>`<p><b>Day ${d}</b> ${e(t)}</p>`)).join('')};
+   const tb=(t,cl,H,L,f)=>{if(!L.length)return;const top=c=>`<div class="wk"><h3>${t}${c}</h3><div class="wr wh ${cl}">${H.map(x=>`<span>${x}</span>`).join('')}</div></div>`;b.push({k:'ch',h:top(''),again:top(' · Continued')});L.forEach(x=>b.push({k:'row',h:`<div class="wr ${cl}">${tag(x)}${f(x)}</div>`}))};
+   tb('Multi-Day Elements','md',['Department','Item','Days','Locations','Condition by Day'],m,x=>`<span>${x.days.join(', ')}</span><span>${places(x).map(p=>`<p>${e(p)}</p>`).join('')}</span><span>${cond(x)}</span>`);
+   tb('Unscheduled Elements','',['Department','Item','Scenes'],z,x=>`<span>${x.sc.length?x.sc.join(', '):'Not in a scene yet'}</span>`);
    b.push({k:'page',run:1})}
   cats.forEach(([k,col])=>{const L=of(k);
    if(!o.dep)b.push({k:'bar',h:`<div class="dpt"><b>${e(deptN(k))}</b><i style="background:${col}"></i><span>${plur(L.length,'Element')}</span></div>`});
