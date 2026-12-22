@@ -64,7 +64,7 @@
   .ndp details{border-top:1px solid #ddd6c9;padding-top:12px}.ndp details>summary{cursor:pointer;list-style:none;font-weight:900;font-size:14px}.ndp details>summary::-webkit-details-marker{display:none}.ndp details>.g2,.ndp details>textarea{margin-top:12px}
   .ndp .chips{display:flex;gap:6px;flex-wrap:wrap}.ndp .chip{font-size:11px;font-weight:900;padding:2px 8px;border:1.5px solid #111;background:#faf3e6}
   .ndp .ft{display:flex;gap:8px;border-top:1px solid #ddd6c9;padding-top:14px}
-  .nd-po{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;border:1.5px solid #111;background:#fff;padding:10px 12px;margin:0 0 12px;font:700 12.5px Lato,sans-serif;color:#111}.nd-po select{font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:6px 8px;color:#111;max-width:200px;margin-left:4px}.nd-po .d{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}.nd-po .d button{border:1.5px solid #111;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;min-width:30px;padding:5px 7px;cursor:pointer}.nd-po .d button.on{background:#111;color:#fff}.nd-po>.nd-btn{margin-left:auto}`;
+  .nd-po{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;border:1.5px solid #111;background:#fff;padding:10px 12px;margin:0 0 12px;font:700 12.5px Lato,sans-serif;color:#111}.nd-po select{font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:6px 8px;color:#111;max-width:200px;margin-left:4px}.nd-po .d{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}.nd-po .d button{border:1.5px solid #111;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;min-width:30px;padding:5px 7px;cursor:pointer}.nd-po .d button.on{background:#111;color:#fff}.nd-po>.nd-btn{margin-left:auto}.nd-po .gp-bw{white-space:normal;min-width:0}`;
   function addCss(){if(document.getElementById('ndCss'))return;const s=document.createElement('style');s.id='ndCss';s.textContent=css;document.head.appendChild(s)}
 
   // ---------- helpers
@@ -226,11 +226,31 @@
   function printOpts(){const ks=dayKeys(),on=prOn();const W=[...new Set(needs().filter(n=>!n.cut&&sees(n)).map(bringer))].filter(Boolean).sort((a,b)=>who(a).localeCompare(who(b)));if(pWho&&!W.includes(pWho))pWho='';
     return `<div class="nd-po"><label>For <select aria-label="Print for" onchange="GroveNeeds.prWho(this.value)"><option value="">Everyone</option>${W.map(w=>`<option value="${w}" ${w===pWho?'selected':''}>${e(who(w))}</option>`).join('')}</select></label>
       <span class="d">Days ${ks.map(d=>`<button type="button" class="${on.includes(d)?'on':''}" aria-pressed="${on.includes(d)}" aria-label="Print Day ${d}" onclick="GroveNeeds.prDay(${d})">${d}</button>`).join('')}<button type="button" class="${on.length===ks.length?'on':''}" aria-pressed="${on.length===ks.length}" onclick="GroveNeeds.prDay('all')">All</button></span>${GroveHouse.toggles()}<button class="nd-btn o" onclick="GroveNeeds.printDay()">Print</button></div>`}
+  const where=n=>String(n.from||'').trim()||{owned:'Already Have',buy:'To Buy',borrow:'To Borrow',rent:'To Rent',bar:'To Buy And Return'}[n.src||'buy'];
+  const info=w=>{const v=GroveHouse.vendor(w);if(v)return [v.addr,v.phone].filter(Boolean).join(' · ');const o=(typeof LOCS!=='undefined'&&LOCS[w])||null;if(!o)return '';const ow=window.GroveOwner?GroveOwner.of(o):{};return [o.address,ow.n,ow.p].filter(Boolean).join(' · ')};
+  // To Do and Returns print for everyone (the master list) or for one person
+  const pF={todo:'',ret:''};let pBox='';
+  const pBtn=k=>`<button class="nd-btn" aria-expanded="${pBox===k}" onclick="GroveNeeds.pBox('${k}')">Print ${pBox===k?'▴':'▾'}</button>`;
+  function pForm(k){if(pBox!==k)return '';const L=k==='todo'?doing().map(x=>x.who):outNow().map(x=>x.who);const W=[...new Set(L)].filter(w=>w&&who(w)).sort((a,b)=>who(a).localeCompare(who(b)));if(pF[k]&&!W.includes(pF[k]))pF[k]='';
+    return `<div class="nd-po"><label>For <select aria-label="Print for" onchange="GroveNeeds.pFor('${k}',this.value)"><option value="">Everyone</option>${W.map(w=>`<option value="${w}" ${w===pF[k]?'selected':''}>${e(who(w))}</option>`).join('')}</select></label>${GroveHouse.toggles()}<button class="nd-btn o" onclick="GroveNeeds.pGo('${k}')">Print</button></div>`}
+  const group=(L,f)=>{const m=new Map();L.forEach(x=>{const k=f(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return [...m]};
+  // things going back print on Returns, never here
+  const doing=()=>tasks().filter(x=>!x.back);
+  function todoSrc(){const Hs=GroveHouse,me=pF.todo,t=today();const L=doing().filter(x=>!me||x.who===me);const late=x=>x.when&&x.when<t;
+    const line=x=>({v:Hs.cap(x.verb),q:x.n?x.n.q||1:1,n:x.n?x.n.n||'Untitled':Hs.cap(x.label),note:x.n?String(x.n.note||'').trim():'',at:x.where?Hs.cap(x.where):'',who:who(x.who),due:late(x)?x.when:''});
+    const place=x=>x.n?where(x.n):x.where;const secs=[];
+    const put=(title,R,over)=>{if(!R.length)return;const G=me?group(R,place):over?group(R,x=>x.when):[['',R]];secs.push({t:title,groups:G.map(([k,r])=>({g:me?Hs.cap(k):over?Hs.wd(k):'',info:me?info(k):'',r:r.map(line)}))})};
+    put('Overdue',L.filter(late),true);group(L.filter(x=>x.when&&!late(x)),x=>x.when).forEach(([d,r])=>put(d===t?'Today · '+Hs.wd(d):Hs.wd(d),r));put('No Date Yet',L.filter(x=>!x.when));
+    return {h:Hs.todo({who:me?who(me):'',now:t,secs}),sel:[['td','To Do']],opt:{bw:!!wmCfgB().bw,prep:''},file:groveFile('To Do'+(me?' '+who(me):''))}}
+  function outNow(){const c=cfg();const L=needs().filter(n=>returns(n)&&st(n)>=3&&st(n)<5&&sees(n)).map(n=>({d:n.ret||retAuto(n),p:String(n.from||'').trim(),q:n.src==='bar'?Math.max(1,(+n.q||1)-(+n.keep||0)):+n.q||1,n:n.n||'Untitled',lost:String(n.lost||'').trim(),who:n.retWho||n.own}));
+    if(isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got&&!c.school.ret&&!myLead())L.push({d:c.school.back||'',p:'NYU Production Center',q:1,n:'School Gear',lost:'',who:c.school.who||''});
+    return L.sort((a,b)=>(a.d||'9999').localeCompare(b.d||'9999')||(a.p||'~').localeCompare(b.p||'~'))}
+  function retSrc(){const Hs=GroveHouse,me=pF.ret;const L=outNow().filter(x=>!me||x.who===me);const ds=L.map(x=>x.d).filter(Boolean);
+    const days=group(L,x=>x.d).map(([d,R])=>({t:d?'Return By '+Hs.wd(d):'No Date Yet',stops:group(R,x=>x.p).map(([p,r])=>({g:p?Hs.cap(p):'No Place Yet',info:p?info(p):'',r:r.map(x=>({q:x.q,n:x.n,lost:x.lost,who:who(x.who)||'No One Yet'}))}))}));
+    return {h:Hs.returns({who:me?who(me):'',range:ds.length?ds[0]===ds.at(-1)?Hs.md(ds[0]):Hs.md(ds[0])+' – '+(ds[0].slice(0,7)===ds.at(-1).slice(0,7)?+ds.at(-1).slice(8):Hs.md(ds.at(-1))):'',days}),sel:[['rt','Returns']],opt:{bw:!!wmCfgB().bw,prep:''},file:groveFile('Returns'+(me?' '+who(me):''))}}
   function printSrc(){const Hs=GroveHouse,ks=dayKeys(),days=prOn(),me=pWho;const W1=n=>me?(bringer(n)===me||n.own===me):true;
     const all=needs().filter(n=>!n.cut&&sees(n)).map(n=>({n,D:daysOf(n)}));const L=all.filter(x=>x.D.length&&W1(x.n));const every=x=>ks.length>1&&x.D.length===ks.length;
     const scT=(n,d)=>scenesOf(n).filter(s=>!d||+dayOf(BOARD,s)===d);const VB={buy:'Buy',rent:'Rent',borrow:'Borrow',bar:'Buy And Return'};
-    const where=n=>String(n.from||'').trim()||{owned:'Already Have',buy:'To Buy',borrow:'To Borrow',rent:'To Rent',bar:'To Buy And Return'}[n.src||'buy'];
-    const info=w=>{const v=Hs.vendor(w);if(v)return [v.addr,v.phone].filter(Boolean).join(' · ');const o=(typeof LOCS!=='undefined'&&LOCS[w])||null;if(!o)return '';const ow=window.GroveOwner?GroveOwner.of(o):{};return [o.address,ow.n,ow.p].filter(Boolean).join(' · ')};
     const line=(x,d)=>({q:x.n.q??1,n:x.n.n||'Untitled',sc:scT(x.n,d).join(', '),who:me?(x.D.length>1&&!every(x)&&x.D.some(y=>y!==d)?`Also Day ${runs(x.D.filter(y=>y!==d))}`:''):who(bringer(x.n))});
     const groups=(R,d)=>{const m=new Map(),put=(k,x)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(x)};
       if(me)R.forEach(x=>put(where(x.n),x));
@@ -256,7 +276,7 @@
     return out.sort((a,b)=>(a.when||'9999').localeCompare(b.when||'9999'))}
   function todoHTML(){const T=tasks(),t=today(),ed=canEdit();const ks=dayKeys();const wrap=ks.length?isoOf(ks[ks.length-1]):'';
     const late=x=>x.when&&x.when<t;
-    let h=`<div class="nd-top"><h1>To Do</h1><div class="nd-seg" role="group"><button type="button" class="${todoBy==='person'?'on':''}" onclick="GroveNeeds.todoBy('person')">By person</button><button type="button" class="${todoBy==='date'?'on':''}" onclick="GroveNeeds.todoBy('date')">By date</button></div><div class="sp"><button class="nd-btn" onclick="window.print()">Print</button></div></div>`;
+    let h=`<div class="nd-top"><h1>To Do</h1><div class="nd-seg" role="group"><button type="button" class="${todoBy==='person'?'on':''}" onclick="GroveNeeds.todoBy('person')">By person</button><button type="button" class="${todoBy==='date'?'on':''}" onclick="GroveNeeds.todoBy('date')">By date</button></div><div class="sp">${pBtn('todo')}</div></div>${pForm('todo')}`;
     h+=`<div class="nd-sum"><span class="bad"><b>${T.filter(late).length}</b>overdue</span><span><b>${T.filter(x=>x.when===t).length}</b>today</span>${wrap?`<span><b>${T.filter(x=>x.when>t&&x.when<=wrap).length}</b>before wrap</span><span><b>${T.filter(x=>x.when>wrap).length}</b>after wrap</span>`:''}</div><div style="display:flex;flex-direction:column;gap:8px">`;
     if(!T.length)return h+`<div class="nd-empty">Nothing to do right now.</div></div>`;
     const row=x=>`<tr><td class="${late(x)?'nd-late':''}"><b>${e(md(x.when))}</b></td><td${x.n?` class="r" style="cursor:pointer" onclick="GroveNeeds.pick('${x.n.id}')"`:''}><b>${x.verb}</b> ${x.n?e(x.n.n)+((+x.n.q||1)>1?` <span class="nd-q">× ${e(x.n.q)}</span>`:''):e(x.label)}</td><td>${e(x.where)}</td>${todoBy==='date'?`<td>${e(who(x.who))}</td>`:''}<td style="text-align:right">${ed?`<button class="nd-btn s${late(x)?' o':''}" onclick="${x.n?`GroveNeeds.set('${x.n.id}','st',${x.to})`:`GroveNeeds.school('${x.school}',true)`}">${e(x.btn)}</button>`:''}</td></tr>`;
@@ -270,7 +290,7 @@
   function returnsHTML(){const N=needs().filter(n=>returns(n)&&st(n)>=3&&sees(n)),ed=canEdit(),mon=seeMoney(),em=editMoney();const done=n=>st(n)===5;
     const V=N.filter(n=>retF==='All'||(retF==='Done')===done(n));const c=cfg();const sch=isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got&&!myLead()?c.school:null;
     let rExp=0,rIn=0,cst=0;for(const n of N.filter(n=>n.src==='bar')){const m=mny(n.id),r=refund(n,m)||0;if(m.refIn)rIn+=r;else rExp+=r;cst+=cost(n,m)||0}
-    let h=`<div class="nd-top"><h1>Returns</h1>${seg(['Still out','Done','All'],retF,'retF')}<div class="sp"><button class="nd-btn" onclick="window.print()">Print</button></div></div>`;
+    let h=`<div class="nd-top"><h1>Returns</h1>${seg(['Still out','Done','All'],retF,'retF')}<div class="sp">${pBtn('ret')}</div></div>${pForm('ret')}`;
     h+=`<div class="nd-sum"><span><b>${N.filter(n=>!done(n)).length+(sch&&!sch.ret?1:0)}</b>still out</span>${mon?`<span><b>${money(rExp)}</b>refunds to come</span><span><b>${money(rIn)}</b>refunds in</span><span><b>${money(cst)}</b>cost after returns</span>`:''}</div><div style="display:flex;flex-direction:column;gap:8px">`;
     const W=[null,180,90,140,110,100,80];
     const row=n=>{const m=mny(n.id),r=refund(n,m),k=+n.keep||0;return `<tr><td class="r" style="cursor:pointer" onclick="GroveNeeds.pick('${n.id}')">${nm(n)}${k?`<span class="nd-tg a">KEEPING ${k}</span>`:''}${n.lost?`<span class="nd-tg">${e(String(n.lost).toUpperCase())}</span>`:''}</td><td>${e(n.from||'')}</td><td class="${!done(n)&&n.ret&&n.ret<today()?'nd-late':''}">${e(md(n.ret))}</td><td>${e(who(n.retWho||n.own))}</td>
@@ -500,7 +520,7 @@
     sdAll(){for(const x of sugg())if(canDept((sdDept(x)||[])[0]))GroveNeeds.sdAdd(x.id)},
     sdIgn(el){const c=cfg();c.ign[el]=1;putCfg(c);render()},
     day(d){day=d;render()},dayBy(v){dayBy=v;render()},vendPay(id){vendPay(id);render()},ready(id,d,on){const n=get(id);if(!n||!canEdit())return;n.ready=Object.assign({},n.ready||{});if(on)n.ready[d]=true;else delete n.ready[d];put(n);render()},
-    printDay(){return GroveHouse.loadDir().then(()=>GrovePrint.print(printSrc))},prOpen(){prOpen=!prOpen;render()},prWho(v){pWho=v;render()},
+    printDay(){return GroveHouse.loadDir().then(()=>GrovePrint.print(printSrc))},prOpen(){prOpen=!prOpen;render()},pBox(k){pBox=pBox===k?'':k;render()},pFor(k,v){pF[k]=v;render()},pGo(k){return GroveHouse.loadDir().then(()=>GrovePrint.print(k==='todo'?todoSrc:retSrc))},_todo:doing,_out:outNow,prWho(v){pWho=v;render()},
     prDay(d){const ks=dayKeys();let L=prOn();if(d==='all')L=L.length===ks.length?[]:ks.slice();else L=L.includes(d)?(L.length>1?L.filter(x=>x!==d):L):L.concat(d).sort((a,b)=>a-b);pDays=L;render()},
     todoBy(v){todoBy=v;render()},retF(v){retF=v;render()},
     school(f,on){const c=cfg();if(!c.school)return;c.school[f]=on?today():'';putCfg(c);render()},schoolSet(f,v){const c=cfg();if(!c.school)return;c.school[f]=v;putCfg(c);render()},

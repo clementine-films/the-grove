@@ -9,8 +9,9 @@ const tab=t=>p.click(`[data-t=${t}]`);
 await snap('todo');for(const w of await p.$$eval('[data-p=who] option',o=>o.map(x=>x.value).filter(Boolean))){await p.selectOption('[data-p=who]',w);if(w==='Sam Cole')await snap('sam');else await chk('todo '+w)}
 await p.selectOption('[data-p=who]','');await p.click('[data-v=day4]');await snap('day4');
 await tab('returns');await snap('returns');await p.selectOption('[data-p=who]','Sam Cole');await snap('rsam');
-await tab('cal');await snap('cal');await p.selectOption('[data-g=color]','#1f3a5f');await snap('navy');await p.selectOption('[data-g=color]','#111111');
-await p.screenshot({path:out+'/view.png'});await p.click('[data-n="1"]');await p.waitForTimeout(700);console.log('next:',await p.textContent('#cnt'));
+await tab('miles');await snap('miles');await p.selectOption('[data-g=color]','#1f3a5f');await snap('navy');await p.selectOption('[data-g=color]','#111111');
+for(const k of [1,2]){await tab('box');await p.click('[data-step="VFX & Graphics"]');await p.click('#mck');await p.screenshot({path:out+'/box.png'});await tab('miles');console.log('tick',k,await p.locator('.pg').first().evaluate(x=>/VFX & Graphics/.test(x.textContent)));if(k===1)await snap('vfx')}
+await tab('box');for(const n of await p.$$eval('[data-step]',L=>L.map(x=>x.dataset.step))){await p.click(`[data-step="${n}"]`);if(!await p.isChecked('#mck'))await p.click('#mck')}await tab('miles');await snap('every');await p.reload();await p.waitForSelector('.pg');
 await tab('hand');await snap('hand');await p.check('[data-g=bw]');await p.check('[data-g=mark]');await snap('handbw');await tab('diff');await p.screenshot({path:out+'/diff.png',fullPage:true});
-const m=await b.newPage({viewport:{width:390,height:844}});for(const t of ['todo','cal','diff']){await m.goto('about:blank');await m.goto(U+'#'+t);await m.waitForTimeout(700);console.log('phone',t,await m.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await m.screenshot({path:`${out}/ph-${t}.png`})}
+const m=await b.newPage({viewport:{width:390,height:844}});for(const t of ['todo','miles','box','diff']){await m.goto('about:blank');await m.goto(U+'#'+t);await m.waitForTimeout(700);console.log('phone',t,await m.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await m.screenshot({path:`${out}/ph-${t}.png`})}
 console.log(errs);await b.close();

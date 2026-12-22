@@ -15,7 +15,7 @@
    Finishing  pickups (Requested → Approved → Scheduled → Shot; no actor needed; anyone named, in People or not; grouped
               by date with a call sheet per date, or per location when a date has several), ADR, VFX shots.
    Records (area postsch):
-     post         {type, wrapT, scr, target, steps:[{id,n,lane,days,after:[id],fix,wk,who,note,lock}], lock:{on,iso,by,at,was},
+     post         {type, wrapT, scr, target, steps:[{id,n,lane,days,after:[id],fix,wk,ms,who,note,lock}], lock:{on,iso,by,at,was},
                    drives:[{id,k,n,who,where,chk}], copies, sd:{'day:card':{dK:1}}, rx:{key:iso}, specs:{k:v}, pcs:{iso:{split,call,loc,hosp,note,ord:[id],ct:{key:min}}}}
      pcut~<id>    {n, date, rt (sec), link, seen, ord, notes:[{id,by,bn,at,tc,t,ad,rs,rb}]}
      pscr~<id>    {n, date, time (min), cut, ppl:[{id,n,pid,inv,came,ans:{qid:text}}], q:[{id,t}], name:'opt'|'req'}
@@ -128,6 +128,14 @@
     const spare=R.scr&&fin?countW(fin,R.scr):null;
     return {W,out,late,fin,spare,lock:lk?out.get(lk.id):null,lk}}
 
+  // ---------- milestones: what the Post Milestones print shows. A step's own check box wins; until it's touched, the usual ones are on
+  const MSN=/^(rough cut|editor.s cut|director.s cut|producer.s cut|feedback screening|test screening|fine cut|color grade|score|final mix|final master)$/i;
+  const isMs=s=>s.lock?true:s.ms==null?MSN.test(String(s.n||'').trim()):!!s.ms;
+  function miles(R){const P=plan(R),cp=GroveHouse.cap;const L=[];if(P.W)L.push({n:'Wrap',d:P.W,big:1,o:0});
+    for(const s of R.steps){if(!isMs(s))continue;const o=P.out.get(s.id);if(!o||!o.es)continue;L.push(s.lock?{n:cp(s.n),d:o.es,big:1,o:2,stage:s.lane}:{n:cp(s.n),d:o.d?o.ef:o.es,w:s.who||'',stage:s.lane||'Picture',open:!o.d,o:1})}
+    if(R.scr)L.push({n:'Final Screening',d:R.scr,big:1,o:3});
+    return L.sort((x,y)=>x.d.localeCompare(y.d)||x.o-y.o)}
+
   // ---------- page plumbing
   let tlZoom='m',selStep=null,cutSel=null,scrSel=null,noteView='person',noteOpen=false,editNote=null,ask=null,unlockAsk=false,showAff=false,csOpen=null;
   const fold=()=>{try{return JSON.parse(localStorage.getItem('g.post.fold.'+(H()?H().id:''))||'{}')}catch(x){return {}}};
@@ -174,7 +182,8 @@
     return `<aside class="ps-pn"><div class="ps-pnh"><b>${e(s.n)}</b><button type="button" class="ps-x" aria-label="Close" onclick="GrovePost.step(null)">✕</button></div>
       <label class="ps-f"><span>Name</span><input class="ps-in" value="${e(s.n)}" ${canEdit()?'':'disabled'} onchange="GrovePost.sset(${a(s.id)},'n',this.value)"></label>
       ${s.lock?'':`<div class="ps-g2"><label class="ps-f"><span>Lane</span><select class="ps-in" ${dis} onchange="GrovePost.sset(${a(s.id)},'lane',this.value)">${LANES.map(l=>`<option ${l===s.lane?'selected':''}>${l}</option>`).join('')}</select></label><label class="ps-f"><span>Working days</span><input class="ps-in" inputmode="numeric" value="${s.days??''}" ${dis} onchange="GrovePost.sset(${a(s.id)},'days',this.value)"></label></div>
-      <label class="ps-ck"><input type="checkbox" ${s.wk?'checked':''} ${dis} onchange="GrovePost.sset(${a(s.id)},'wk',this.checked)">Runs over weekends</label>`}
+      <label class="ps-ck"><input type="checkbox" ${s.wk?'checked':''} ${dis} onchange="GrovePost.sset(${a(s.id)},'wk',this.checked)">Runs over weekends</label>
+      <label class="ps-ck"><input type="checkbox" ${isMs(s)?'checked':''} ${dis} onchange="GrovePost.sset(${a(s.id)},'ms',this.checked)">Milestone</label>`}
       <div class="ps-f"><span>After</span><div class="ps-tags">${(s.after||[]).map(id=>{const p=R.steps.find(x=>x.id===id);return p?`<span class="ps-tag">${e(p.n)}${ed?`<button type="button" aria-label="Remove" onclick="GrovePost.after(${a(s.id)},${a(id)},false)">✕</button>`:''}</span>`:''}).join('')}${ed&&others.length?`<select class="ps-in sm" aria-label="Add a step it follows" onchange="if(this.value)GrovePost.after(${a(s.id)},this.value,true)"><option value="">+ step</option>${others.map(x=>`<option value="${e(x.id)}">${e(x.n)}</option>`).join('')}</select>`:''}</div></div>
       <div class="ps-g2"><label class="ps-f"><span>Starts</span><input class="ps-in" type="date" value="${e(o.es||'')}" ${dis} onchange="GrovePost.sset(${a(s.id)},'fix',this.value)"></label><label class="ps-f"><span>Ends</span><input class="ps-in" value="${e(o.d?wmd(o.ef):'')}" disabled></label></div>
       ${s.fix&&!s.lock?`<div class="ps-note">Counted: ${e(wmd(o.counted))} ${ed?btn('Back to counted',`GrovePost.sset(${a(s.id)},'fix','')`):''}</div>`:''}
@@ -191,7 +200,7 @@
   function specAuto(k){try{if(k==='ar'){const v=settings().ar;return v?`${v} : 1`:''}if(k==='snd')return window.GroveOnset&&GroveOnset.sndRate?GroveOnset.sndRate():'';if(k==='fmt')return window.GroveOnset&&GroveOnset.camFmt?GroveOnset.camFmt():''}catch(x){}return ''}
   function cards(R){const L=window.GroveOnset&&GroveOnset.cardsAll?GroveOnset.cardsAll():[];return L.map(c=>Object.assign({},c,{ticks:c.x||{}}))}
   function handoffHTML(){const R=rec(),ed=canEdit();const D=R.drives;const C=cards(R);const need=R.copies||null;const osEd=H()&&H().canEdit(['onset']);const F=fold();
-    const top=`<div class="ps-top"><h1>Post Schedule</h1><span class="sp">${btn('Print turnover sheet',"GrovePost.print('turn')")}${btn('Print drive log',"GrovePost.print('drives')")}</span></div>`;
+    const top=`<div class="ps-top"><h1>Post Schedule</h1><span class="sp">${btn('Print Editor Hand-Off',"GrovePost.print('turn')")}${btn('Print drive log',"GrovePost.print('drives')")}</span></div>`;
     const drv=`<section class="ps-card"><h2>Drives</h2>${D.length?`<table class="ps-t"><thead><tr><th>Drive</th><th>Who Has It</th><th>Where</th><th style="width:130px">Last Checked</th><th style="width:40px"></th></tr></thead><tbody>${D.map(x=>`<tr><td>${fld(x.n,`GrovePost.dset(${a(x.id)},'n',this.value)`,{al:'Drive',cls:'b'})}</td><td>${fld(x.who,`GrovePost.dset(${a(x.id)},'who',this.value)`,{al:'Who has it',list:'psPpl'})}</td><td>${fld(x.where,`GrovePost.dset(${a(x.id)},'where',this.value)`,{al:'Where'})}</td><td>${x.chk?e(wmd(x.chk)):'—'}</td><td>${ed?`<button type="button" class="ps-x" aria-label="Delete drive" onclick="GrovePost.ddel(${a(x.id)},this)">✕</button>`:''}</td></tr>`).join('')}</tbody></table>`:''}
       ${ed?`<div class="ps-bar2"><button type="button" class="ps-add" onclick="GrovePost.dadd()">+ Drive</button>${D.length?btn('Check drives',"GrovePost.dcheck()"):''}</div>`:''}
       <div class="ps-cpy"><label><b>Copies of the footage</b><input class="ps-in n" inputmode="numeric" value="${need??''}" ${ed?'':'disabled'} aria-label="Copies of the footage" onchange="GrovePost.set('copies',this.value)"></label></div>${pplList()}</section>`;
@@ -287,21 +296,23 @@
   // ---------- Print
   function printHTML(){const S=scrsL();const C=pickDays();
     const it=(l,on,dis)=>`<div class="ps-pi"><b>${l}</b>${btn('Print',on,{dis})}</div>`;
-    return `<div class="ps-top"><h1>Print</h1></div><div class="ps-card">${it('Post calendar',"GrovePost.print('cal')",!rec().steps.length)}${it('Turnover sheet',"GrovePost.print('turn')")}${it('Drive log',"GrovePost.print('drives')",!rec().drives.length)}${it('ADR list',"GrovePost.print('adr')",!list('padr').length)}${it('VFX shot list',"GrovePost.print('vfx')",!list('pvfx').length)}
-      ${S.map(s=>it('Feedback form · '+e(s.n||'Screening'),`GrovePost.print('form',${a(s.id)})`)).join('')}${C.map(o=>it('Pickup call sheet · '+e(wmd(o.d))+(o.l?' · '+e(o.l):''),`GrovePost.print('cs',${a(o)})`)).join('')}</div>`}
+    return `<div class="ps-top"><h1>Print</h1></div><div class="ps-card">${it('Post Milestones',"GrovePost.print('cal')",!rec().steps.length)}${it('Editor Hand-Off',"GrovePost.print('turn')")}${it('Drive log',"GrovePost.print('drives')",!rec().drives.length)}${it('ADR list',"GrovePost.print('adr')",!list('padr').length)}${it('VFX shot list',"GrovePost.print('vfx')",!list('pvfx').length)}
+      ${S.map(s=>it('Feedback form · '+e(s.n||'Screening'),`GrovePost.print('form',${a(s.id)})`)).join('')}${C.map(o=>it('Pickup call sheet · '+e(wmd(o.d))+(o.l?' · '+e(o.l):''),`GrovePost.print('cs',${a(o)})`)).join('')}<div class="ps-pi ps-po">${GroveHouse.toggles()}</div></div>`}
   function pickDays(){const R=rec();const out=[];const by=new Map();puL().filter(p=>p.date&&(+p.st||0)>=2).forEach(p=>{if(!by.has(p.date))by.set(p.date,new Set());by.get(p.date).add(String(p.loc||'').trim())});
     for(const [d,S] of by){const locs=[...S].filter(Boolean);if((R.pcs[d]||{}).split&&locs.length>1)locs.forEach(l=>out.push({d,l}));else out.push({d,l:null})}return out}
   const th=()=>{try{return (window.GroveSheets&&GroveSheets.lay&&GroveSheets.lay().theme)||'#bd5103'}catch(x){return '#bd5103'}};
   const phd=(t,sub)=>`<div class="prhd ps-prh"><h1>${e(title())}</h1><b>${e(t)}</b>${sub?`<span>${e(sub)}</span>`:''}</div>`;
   const ptab=(hd,rows)=>`<table class="ps-pt" style="--th:${th()}"><thead><tr>${hd.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
   function src(kind,arg){return ()=>{const R=rec();let out='',lbl='';
-    if(kind==='cal'){lbl='Post Calendar';const P=plan(R);out=`<section class="prpage landscape">${phd('Post Calendar',[P.W?'Wrap '+wmd(P.W):'',R.scr?'Final screening '+wmd(R.scr):'',P.spare!=null?(P.spare>=0?plural(P.spare,'working day')+' to spare':plural(-P.spare,'working day')+' short'):''].filter(Boolean).join(' · '))}${ptab(['Step','Lane','Who','Working days','Starts','Ends'],R.steps.map(s=>{const o=P.out.get(s.id)||{};return `<tr><td><b>${e(s.n)}</b></td><td>${e(s.lane)}</td><td>${e(s.who||'')}</td><td>${s.lock?'':o.d==null?'':o.d}</td><td>${e(wmd(o.es||''))}</td><td>${o.d?e(wmd(o.ef)):''}</td></tr>`}).join(''))}</section>`}
-    else if(kind==='turn'||kind==='drives'){lbl=kind==='turn'?'Turnover Sheet':'Drive Log';const D=R.drives;const cols=D.length?D:[{k:'d1',n:'Drive 1'},{k:'d2',n:'Drive 2'}];const C=cards(R);
+    if(kind==='cal'){lbl='Post Milestones';out=GroveHouse.milestones(miles(R))}
+    else if(kind==='turn'){lbl='Editor Hand-Off';const D=R.drives,cols=D.length?D:[{k:'d1',n:'Drive 1'},{k:'d2',n:'Drive 2'}];
+      out=GroveHouse.handoff({specs:SPECS.map(([k,l])=>[{fmt:'Recording Format',snd:'Sound'}[k]||GroveHouse.cap(l),R.specs[k]||specAuto(k)||'']),drives:D.map(x=>({n:x.n||'Drive',who:x.who||'',where:GroveHouse.cap(x.where||''),chk:wmd(x.chk||'')})),cols:cols.map(x=>x.n||'Drive'),
+        reps:RX.map(([k,n])=>({n:GroveHouse.cap(n.split(' · ')[0]),c:{shot:'Story Order',lined:'Full Script'}[k]||'Every Shoot Day',sent:R.rx[k]?md(R.rx[k]):''})),
+        cards:cards(R).map(c=>({n:c.n,from:c.kind==='snd'?'Sound':'Camera '+(c.cam||'A'),day:c.d,on:cols.map(x=>!!c.ticks[x.k])}))})}
+    else if(kind==='drives'){lbl='Drive Log';const D=R.drives;const cols=D.length?D:[{k:'d1',n:'Drive 1'},{k:'d2',n:'Drive 2'}];const C=cards(R);
       const dt=D.length?ptab(['Drive','Who has it','Where','Last checked'],D.map(x=>`<tr><td><b>${e(x.n)}</b></td><td>${e(x.who||'')}</td><td>${e(x.where||'')}</td><td>${e(wmd(x.chk||''))}</td></tr>`).join('')):'';
       const ct=C.length?ptab(['Card','Day'].concat(cols.map(x=>x.n||'Drive')),C.map(c=>`<tr><td><b>${e(c.n)}</b></td><td>Day ${c.d}${c.kind==='snd'?' · sound':''}</td>${cols.map(x=>`<td>${c.ticks[x.k]?'☑':'☐'}</td>`).join('')}</tr>`).join('')):'';
-      const sp=SPECS.map(([k,l])=>[l,R.specs[k]||specAuto(k)]).filter(x=>x[1]);
-      const ex=kind==='turn'?(sp.length?`<h3 class="ps-ph3">Project Specs</h3>${ptab(['Spec','Value'],sp.map(([l,v])=>`<tr><td><b>${e(l)}</b></td><td>${e(v)}</td></tr>`).join(''))}`:'')+`<h3 class="ps-ph3">The Editor Receives</h3>${ptab(['Sent','What'],RX.map(([k,n,w])=>`<tr><td>${R.rx[k]?'☑ '+e(md(R.rx[k])):'☐'}</td><td><b>${e(n)}</b> · ${e(w)}</td></tr>`).join(''))}`:'';
-      out=`<section class="prpage portrait">${phd(lbl,R.copies?`${plural(+R.copies,'copy','copies')} of the footage`:'')}${ex}${dt?`<h3 class="ps-ph3">Drives</h3>${dt}`:''}${ct?`<h3 class="ps-ph3">Cards</h3>${ct}`:''}</section>`}
+      out=`<section class="prpage portrait">${phd(lbl,R.copies?`${plural(+R.copies,'copy','copies')} of the footage`:'')}${dt?`<h3 class="ps-ph3">Drives</h3>${dt}`:''}${ct?`<h3 class="ps-ph3">Cards</h3>${ct}`:''}</section>`}
     else if(kind==='adr'){lbl='ADR List';out=`<section class="prpage portrait">${phd('ADR List')}${ptab(['Actor','Lines','Availability','Who records','Session'],list('padr').map(x=>`<tr><td><b>${e(x.actor||'')}</b></td><td>${e(x.lines||'')}</td><td>${e(x.av||'')}</td><td>${e(x.who||'')}</td><td>${e([wmd(x.date||''),x.time!=null?clk(x.time):''].filter(Boolean).join(' · '))}</td></tr>`).join(''))}</section>`}
     else if(kind==='vfx'){lbl='VFX Shots';const sh=id=>{const x=typeof SEQ!=='undefined'&&SEQ.shots[id];return x?shotNm(x):''};out=`<section class="prpage portrait">${phd('VFX Shots')}${ptab(['Shot','What','Who','Status','Due'],list('pvfx').map(x=>`<tr><td><b>${e(sh(x.shot))}</b></td><td>${e(x.n||'')}</td><td>${e(x.who||'')}</td><td>${e(x.st||'To do')}</td><td>${e(wmd(x.due||''))}</td></tr>`).join(''))}</section>`}
     else if(kind==='form'){const s=getI(arg);if(s){lbl='Feedback Form';const Q=s.q&&s.q.length?s.q:FQ.map((t,i)=>({id:'q'+i,t}));
@@ -311,7 +322,7 @@
         <div class="g">${c.loc?`<div><span>Location</span><b>${e(c.loc)}</b></div>`:''}${c.hosp?`<div><span>Nearest hospital</span><b>${e(c.hosp)}</b></div>`:''}</div>
         ${ptab(['#','Pickup','Who'],P.map((p,i)=>`<tr><td>${i+1}</td><td><b>${e(p.n||'')}</b></td><td>${e((p.who||[]).map(w=>w.n).join(' · '))}</td></tr>`).join(''))}
         ${W.length?ptab(['Name','Call'],W.map(w=>`<tr><td><b>${e(w.n)}</b></td><td>${e(clk(c.ct[w.key]!=null?c.ct[w.key]:c.call))}</td></tr>`).join('')):''}${c.note?`<p class="nt">${e(c.note)}</p>`:''}</div></section>`}
-    return {h:out,sel:out?[[kind,lbl]]:[],opt:{bw:false,prep:''},file:typeof groveFile==='function'?groveFile(lbl):lbl}}}
+    return {h:out,sel:out?[[kind,lbl]]:[],opt:{bw:!!wmCfgB().bw,prep:''},file:typeof groveFile==='function'?groveFile(lbl):lbl}}}
 
   // ---------- render
   const PAGES={'Timeline':timelineHTML,'Hand-off':handoffHTML,'Cuts':cutsHTML,'Finishing':finishingHTML,'Print':printHTML};
@@ -393,7 +404,7 @@
   .ps-fq{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}.ps-fq .i{font-weight:900}
   .ps-dg td{background:#f6ece3;font-weight:700}.ps-dg .r{float:right;display:inline-flex;gap:8px;align-items:center}
   select.ps-in.st{font-weight:900}select.ps-in.st.s1{background:#111;color:#fff}select.ps-in.st.s2{background:#bd5103;color:#fff}select.ps-in.st.s3{background:#d6ecd9}
-  .ps-pi{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid #ece4d6}.ps-pi:first-child{border-top:0}
+  .ps-po{gap:10px 20px;flex-wrap:wrap;justify-content:flex-start!important}.ps-pi{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid #ece4d6}.ps-pi:first-child{border-top:0}
   .ps-ptabs{display:none}
   .ps-prh{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.ps-prh h1{font:600 22px "EB Garamond",serif;margin:0}.ps-prh b{font:900 11px Lato,sans-serif;text-transform:capitalize}.ps-prh span{font:700 11px Lato,sans-serif;margin-left:auto}
   .ps-ph3{font:600 15px "EB Garamond",serif;margin:12px 0 5px}
@@ -517,5 +528,5 @@
     openShot(id){GroveShell.tool('seq','Shot List');setTimeout(()=>{try{seqSel=id;render()}catch(x){}},60)},
     print(kind,arg){const s=src(kind,arg);if(!s().sel.length){toast('Nothing to print yet');return}GrovePrint.print(s)},
     // tests
-    _src:(k,a2)=>src(k,a2)(),_starter:starter,_holiday:isHol,_countW:countW};
+    _src:(k,a2)=>src(k,a2)(),_starter:starter,_miles:()=>miles(rec()),_holiday:isHol,_countW:countW};
 })();

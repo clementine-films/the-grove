@@ -9,14 +9,14 @@ const by=(L,f)=>{const m=new Map();L.forEach(x=>{const k=f(x);m.has(k)||m.set(k,
 
 /* pages: blocks go down the page; a section's bar and group name come along onto the next page */
 function lay(doc,opt){const host=document.getElementById('meas');const out=[];let pg,pc,bar='',sub='',ch='';
- const fresh=first=>{pg=document.createElement('section');pg.className='pg'+(opt.bw?' bw':'')+(opt.t==='#111111'?' ink':'')+(doc.land?' land':'');pg.style.setProperty('--t',opt.t);pg.innerHTML='<div class="pc"></div>';pc=pg.firstChild;host.appendChild(pg);out.push(pg);if(!first)pc.insertAdjacentHTML('beforeend',`<div class="run"><span>${doc.run}</span><span>${FILM}</span></div>`)};
+ const fresh=first=>{pg=document.createElement('section');pg.className='pg'+(opt.bw?' bw':'')+(opt.t==='#111111'?' ink':'')+'';pg.style.setProperty('--t',opt.t);pg.innerHTML='<div class="pc"></div>';pc=pg.firstChild;host.appendChild(pg);out.push(pg);if(!first)pc.insertAdjacentHTML('beforeend',`<div class="run"><span>${doc.run}</span><span>${FILM}</span></div>`)};
  const H=()=>pc.lastElementChild?pc.lastElementChild.offsetTop+pc.lastElementChild.offsetHeight:0;
  const add=h=>{pc.insertAdjacentHTML('beforeend',h);return pc.lastElementChild};
  fresh(true);
  doc.b.forEach((b,i)=>{if(b.k==='page'){fresh(true);bar=sub=ch='';return}
   // a heading needs its next rows with it
   let need=0,x=i;const test=[];do{test.push(doc.b[x]);x++}while(x<doc.b.length&&['bar','sub','ch'].includes(doc.b[x-1].k));
-  const n0=pc.children.length;test.forEach(z=>add(z.h));const over=H()>(doc.land?690:918);while(pc.children.length>n0)pc.lastElementChild.remove();
+  const n0=pc.children.length;test.forEach(z=>add(z.h));const over=H()>918;while(pc.children.length>n0)pc.lastElementChild.remove();
   if(b.k==='bar'){bar=b.h;sub=ch=''}
   if(over&&!(n0<1)){fresh(false);if(b.k!=='bar'&&bar){const z=add(bar);z.firstChild.textContent+=' · Continued'}
    if(b.k!=='bar'&&b.k!=='ch'&&ch)add(ch);if((b.k==='row')&&sub){const z=add(sub);z.firstChild.textContent+=' · Continued'}}
@@ -39,19 +39,11 @@ const D={
   const b=[{h:hd(me||'Returns',me?`Returns · ${FILM}`:FILM,`<b>${ds[0]===ds.at(-1)?md(ds[0]):md(ds[0])+' – '+md(ds.at(-1)).replace(/^\w+ /,md(ds[0]).slice(0,3)===md(ds.at(-1)).slice(0,3)?'':'$&')}</b>`)}];
   by(L,x=>x[0]).forEach(([d,P])=>{b.push(bar(`Return By ${wd(d)}`));P.forEach(([,p,r])=>b.push({k:'row',h:`<section class="stop"><div class="sub"><b>${e(p)}</b><span>${e(VEN[p])}</span></div>${r.map(x=>`<div class="row rt">${bx}<span class="q">${x[0]}</span><span class="n">${e(x[1])}${x[3]?`<small>Lost Or Damaged: ${e(x[3])}</small>`:''}</span><span>${me?'':e(x[2])}</span></div>`).join('')}<div class="sign"><span>Received By</span><span>Date</span></div></section>`}))});
   return {run:'Returns'+(me?' · '+me:''),b}},
- // a page a month, wrap to the final screening
- cal(){const b=[];const off=s=>[0,6].includes(D0(s).getDay())||HOL[s];const add=(s,n)=>{const d=D0(s);d.setDate(d.getDate()+n);return iso(d)};
-  const key=u=>`<div class="lk">${Object.keys(LANE).filter(l=>u.has(l)).map(l=>`<span class="ln"><i style="background:${LANE[l]}"></i>${l}</span>`).join('')}${u.has('open')?'<span><i class="o"></i>Start Date Only</span>':''}</div>`;
-  const m0=D0(KEYD[0][1]),m1=D0(KEYD.at(-1)[1]);
-  for(let m=new Date(m0.getFullYear(),m0.getMonth(),1,12);m<=m1;m=new Date(m.getFullYear(),m.getMonth()+1,1,12)){if(b.length)b.push({k:'page'});const first=iso(m),last=iso(new Date(m.getFullYear(),m.getMonth()+1,0,12));let s=add(first,-m.getDay());let W='';const used=new Set();
-   while(s<=last){const days=[...Array(7)].map((_,i)=>add(s,i));const inM=x=>x>=first&&x<=last;const seg=[];
-    KEYD.forEach(([n,d])=>{const i=days.indexOf(d);if(i>=0&&inM(d))seg.push({a:i,z:i,key:n})});
-    STEPS.forEach(([n,l,w,a,z])=>{let cur=null;days.forEach((d,i)=>{const on=inM(d)&&(z?d>=a&&d<=z&&!off(d):d===a);if(on){if(cur)cur.z=i;else seg.push(cur={a:i,z:i,n,l,w,open:!z,l0:d>a,r0:z&&d<z})}else cur=null;if(on)cur.r0=z&&d<z})});
-    const rows=[];seg.forEach(x=>{let r=0;while(rows[r]&&rows[r].some(y=>y.a<=x.z&&y.z>=x.a))r++;(rows[r]=rows[r]||[]).push(x);x.r=r+2;if(x.l)used.add(x.l);if(x.open)used.add('open')});
-    W+=`<div class="wk">${days.map((d,i)=>`<i class="${i?'':'f'}${!inM(d)||off(d)?' off':''}" style="left:${i*100/7}%"></i><span class="dn" style="grid-column:${i+1}">${inM(d)?+d.slice(8):''}${HOL[d]&&inM(d)?`<em>${HOL[d]}</em>`:''}</span>`).join('')}${seg.map(x=>`<div class="ev${x.key?' mile':''}${x.open?' open':''}${x.z>x.a?' wide':''}" style="grid-column:${x.a+1}/${x.z+2};grid-row:${x.r}">${x.key?x.key:`<b><i style="background:${LANE[x.l]}"></i>${e(x.n)}${x.open?' Starts':''}</b>${x.w?`<span>${e(x.w)}</span>`:''}${x.r0?'<em>→</em>':''}`}</div>`).join('')}</div>`;s=add(s,7)}
-   b.push({h:hd(m.toLocaleDateString('en-US',{month:'long',year:'numeric'}),`Post Calendar · ${FILM}`,key(used))},{h:`<div class="cal"><div class="dow">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(x=>`<span>${x}</span>`).join('')}</div>${W}</div>`});
-   }
-  return {land:1,run:'Post Calendar',b}},
+ // the milestones on one line down the page: a black square for wrap, picture lock and the final screening, a diamond for a screening, a dot for work that's done, a ring for a step with no length yet
+ miles(){const L=KEYD.map(([n,d])=>({n,d,big:1})).concat(STEPS.filter(s=>MS.has(s[0])).map(([n,,w,a,z])=>({n,w,d:z||a,open:!z,scr:/screening/i.test(n)}))).sort((a,b)=>a.d.localeCompare(b.d)||(b.big||0)-(a.big||0));
+  const dd=(a,b)=>Math.round((D0(b)-D0(a))/864e5),H=L.map(x=>x.big?46:32),span=dd(L[0].d,L.at(-1).d)||1;const room=800-H.reduce((a,b)=>a+b,0);const G=L.length-1,min=Math.min(9,room/G),ex=Math.max(0,room-min*G);let y=0;
+  const h=L.map((x,i)=>{if(i)y+=H[i-1]+min+ex*dd(L[i-1].d,x.d)/span;return `<div class="mi${x.big?' big':''}" style="top:${y.toFixed(1)}px"><span class="d">${wd(x.d)}</span><span class="m"><i class="${x.open?'o':x.scr&&!x.big?'v':''}"></i></span><span class="n">${e(x.n)}${x.open?'<small>Starts</small>':''}</span><span class="p">${e(x.w||'')}</span></div>`}).join('');
+  return {run:'Post Milestones',b:[{h:hd('Post Milestones',FILM,`<b>${md(L[0].d)} – ${md(L.at(-1).d)}</b>2026 – 2027`)},{h:`<div class="ml" style="height:${Math.ceil(y+H.at(-1))}px">${h}</div>`}]}},
  hand(){const n=DRV.length,st=` style="--n:${n}"`;const b=[{h:hd('Editor Hand-Off',FILM,`<b>${n} Drives</b>${CARDS.length} Cards`)},
    {h:`<dl class="facts">${SPEC.map(([l,v])=>`<dt>${l}</dt><dd>${e(v)}</dd>`).join('')}</dl>`},
    bar('Drives'),ch('dv',['','Drive','Who Has It','Where','Last Checked']),...DRV.map(d=>({k:'row',h:`<div class="row dv">${bx}<b>${e(d[0])}</b><span>${e(d[1])}</span><span>${e(d[2])}</span><span>${e(d[3])}</span></div>`})),

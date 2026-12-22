@@ -1,4 +1,5 @@
-/* The Grove · four prints in one look: Chain Of Title, Set Needs, Contact List, Scene Breakdown.
+/* The Grove · the prints in one look: Chain Of Title, Set Needs, Contact List, Scene Breakdown;
+   To Do, Returns, Post Milestones, Editor Hand-Off (approved Dec 21, 10:03 PM; design/print-group2).
    Approved by Arsh Dhillon Dec 21, 2026 (8:09 PM); the mock design/print-four is the spec.
    White header with one line under it, half-inch margins, black and cream until a theme color is applied for the
    production's sheets (then the color takes over), one small line on later pages, and the footer. The Clementine Films tag
@@ -79,6 +80,19 @@
 .h3{color:var(--t);font:600 21px/1 "EB Garamond",serif;margin:17px 0 7px}
 .wl i{display:block;border-bottom:1px solid #111;height:27px}
 .sumline{font:700 13px Lato,sans-serif;margin:10px 0 0}.nt.at{position:absolute;left:0;right:0;bottom:0;margin:0}
+/* to do */
+.td{grid-template-columns:20px 74px 38px minmax(0,1fr) 190px 116px;align-items:baseline}.td.me{grid-template-columns:20px 74px 38px minmax(0,1fr) 150px}.row.td{padding:5px 9px;font-size:13px}.td .bx,.rt .bx{align-self:start;margin-top:2px}.rr{text-align:right}.cd .bx,.dv .bx,.rp .bx{align-self:center}.td .n{font-weight:700;font-size:14.5px}.td .n small{font-weight:400;font-size:12.5px;margin-top:1px}.td .q,.rt .q{font:600 20px/1 "EB Garamond",serif;text-align:right}
+/* returns: one place, one signature, never split */
+.stop{border:1px solid #111;margin-top:9px}.bar+.stop{margin-top:0;border-top:0}.stop .sub{border-bottom:1px solid var(--ln)}.stop .sub b{font:600 17px/1.2 "EB Garamond",serif}.stop .sub{align-items:baseline;padding:5px 9px}
+.rt{grid-template-columns:20px 38px minmax(0,1fr) 150px;align-items:baseline}.row.rt{padding:5px 9px;font-size:13px}.rt .n{font-weight:700;font-size:14.5px}.rt .n small{font-weight:400;font-size:12.5px}.stop .row.rt:last-of-type{border-bottom:0}
+.sign{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:22px;padding:30px 9px 7px}.sign span{border-top:1px solid #111;padding-top:3px;font:700 11px Lato,sans-serif}
+/* hand-off */
+.facts.spx{grid-template-columns:142px minmax(0,1fr) 142px minmax(0,1fr)}.facts.spx dd{min-height:26px;font-weight:700}
+.dv{grid-template-columns:20px minmax(0,1.3fr) 150px minmax(0,1fr) 130px;align-items:center}.cd{grid-template-columns:20px 70px 118px 66px repeat(var(--n),minmax(0,1fr));align-items:center}.rp{grid-template-columns:20px minmax(0,1fr) 220px 150px;align-items:center}.row.dv,.row.cd,.row.rp{padding:4px 9px;font-size:13px}.dv b,.cd b,.rp b{font-size:14px}.not{color:#b00012;font-weight:700}
+/* post milestones: a strip of film down the page, a frame for each milestone in its stage's color */
+.ml{position:relative}.ml>svg{position:absolute;left:138px;top:0}
+.mi{position:absolute;left:0;right:0;display:grid;grid-template-columns:126px 110px minmax(0,1fr) 180px;align-items:center}.mi .d{text-align:right;font:600 20px/1 "EB Garamond",serif;white-space:nowrap}.mi .n{grid-column:3;font:600 22px/1.1 "EB Garamond",serif}.mi .n small{font:700 12.5px/1.3 Lato,sans-serif;margin-left:10px;white-space:nowrap}.mi .p{font-size:13.5px;text-align:right;padding-right:12px}
+.mi.big .d{font-size:22px}.mi.big .n{align-self:stretch;display:flex;align-items:center;grid-column:3/5;background:var(--t);color:#fff;font-size:28px;padding:0 14px}
 /* departments, three across */
 .c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 21px;align-items:start}.dc{margin-bottom:16px}.dc h3{margin:0;border-bottom:2px solid var(--t);padding:0 8px 5px;font:600 21px/1.1 "EB Garamond",serif;display:flex;align-items:center;gap:8px}.dc h3 i{width:11px;height:11px;flex:none}
 .dc .it{padding:8px 8px 0;font-size:14px;line-height:1.35}.dc .it b{font-size:15px}.dc .it p{margin:2px 0 0;font-size:13.5px}.dc .it.s{padding-top:5px}.dc .im{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;padding-top:7px}.dc .im>span{font-weight:700;font-size:15px;text-align:right}.dc .im p{font-size:13px;margin-top:1px}.dc h4{margin:8px 8px 0;padding-bottom:2px;border-bottom:1px solid var(--ln);font:900 12px/1.3 Lato,sans-serif}.dc h4+.im{padding-top:4px}.dc .dn{margin:8px 8px 0;font-size:13.5px}
@@ -170,6 +184,66 @@
     const m=document.createElement('section');m.className='pgx hz ink';m.style.cssText='--t:#111;width:816px;height:1056px';m.innerHTML='<div class="pgc"></div>';h.appendChild(m);
     L.forEach(x=>{const s=`<section class="dc"><h3>${x.c?`<i style="background:${catCol(x.c)}"></i>`:''}${e(x.n)}</h3>${x.h}</section>`;m.firstChild.innerHTML=`<div style="width:226px">${px(s)}</div>`;const t=m.firstChild.firstChild.offsetHeight,i=Hh.indexOf(Math.min(...Hh));C[i]+=s;Hh[i]+=t+16});m.remove();if(own)h.remove();
     return `<div class="c3">${C.map(c=>`<div>${c}</div>`).join('')}</div>`}
+  // ---------- To Do {who, now, secs:[{t, late, groups:[{g, info, r:[{v,q,n,note,at,who,due}]}]}]}
+  const BX='<i class="bx"></i>',barH=(t,i)=>({k:'bar',h:`<div class="bar">${e(t)}<span>${e(i||'')}</span></div>`}),subH=(t,i)=>({k:'sub',h:`<div class="sub"><b>${e(t)}</b><span>${e(i||'')}</span></div>`});
+  function todo(d){const me=d.who;const b=[{h:head(me||'To Do',me?`To Do · ${film()}`:film(),`<b>${e(wd(d.now))}</b>`)}];
+    const row=r=>({k:'row',h:`<div class="row td${me?' me':''}">${BX}<span>${e(r.v)}</span><span class="q">${e(r.q)}</span><span class="n">${e(r.n)}${r.note?`<small>${e(r.note)}</small>`:''}</span>${me?`<span class="rr">${r.due?'Was Due '+e(md(r.due)):''}</span>`:`<span>${e(r.at)}</span><span>${e(r.who||'No One Yet')}</span>`}</div>`});
+    for(const x of d.secs){b.push(barH(x.t));for(const g of x.groups){if(g.g)b.push(subH(g.g,g.info));g.r.forEach(r=>b.push(row(r)))}}
+    if(b.length===1)b.push({h:'<p class="syn">Nothing To Do Right Now</p>'});
+    return sec({run:'To Do'+(me?' · '+me:''),b})}
+
+  // ---------- Returns {who, range, days:[{t, stops:[{g, info, r:[{q,n,lost,who}]}]}]}: one place, one signature
+  function returns(d){const me=d.who;const b=[{h:head(me||'Returns',me?`Returns · ${film()}`:film(),`<b>${e(d.range||nowD())}</b>`)}];
+    for(const y of d.days){b.push(barH(y.t));for(const s of y.stops)for(let i=0;i<s.r.length;i+=22)b.push({k:'row',h:`<section class="stop"><div class="sub"><b>${e(s.g)}${i?' · Continued':''}</b><span>${e(s.info||'')}</span></div>${s.r.slice(i,i+22).map(r=>`<div class="row rt">${BX}<span class="q">${e(r.q)}</span><span class="n">${e(r.n)}${r.lost?`<small>Lost Or Damaged: ${e(r.lost)}</small>`:''}</span><span>${me?'':e(r.who)}</span></div>`).join('')}${i+22>=s.r.length?'<div class="sign"><span>Received By</span><span>Date</span></div>':''}</section>`})}
+    if(b.length===1)b.push({h:'<p class="syn">Nothing Is Out</p>'});
+    return sec({run:'Returns'+(me?' · '+me:''),b})}
+
+  // ---------- Editor Hand-Off {specs:[[l,v]], drives:[{n,who,where,chk}], reps:[{n,c,sent}], cards:[{n,from,day,on:[]}], cols:[]}
+  function handoff(d){const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;const st=` style="--n:${d.cols.length}"`;const chH=(c,L,x)=>({k:'ch',h:`<div class="ch ${c}"${x||''}>${L.map(y=>`<span>${e(y)}</span>`).join('')}</div>`});
+    const b=[{h:head('Editor Hand-Off',film(),`<b>${pl(d.drives.length,'Drive')}</b>${pl(d.cards.length,'Card')}`)},{h:`<dl class="facts spx">${d.specs.map(([l,v])=>`<dt>${e(l)}</dt><dd>${e(v)}</dd>`).join('')}</dl>`}];
+    if(d.drives.length)b.push(barH('Drives'),chH('dv',['','Drive','Who Has It','Where','Last Checked']),...d.drives.map(x=>({k:'row',h:`<div class="row dv">${BX}<b>${e(x.n)}</b><span>${e(x.who)}</span><span>${e(x.where)}</span><span>${e(x.chk)}</span></div>`})));
+    b.push(barH('Reports'),chH('rp',['','Report','Covers','Sent']),...d.reps.map(x=>({k:'row',h:`<div class="row rp">${BX}<b>${e(x.n)}</b><span>${e(x.c)}</span>${x.sent?`<span>${e(x.sent)}</span>`:'<span class="not">Not Sent Yet</span>'}</div>`})));
+    if(d.cards.length)b.push(barH('Cards'),chH('cd',['','Card','From','Shot On',...d.cols],st),...d.cards.map(x=>({k:'row',h:`<div class="row cd"${st}>${BX}<b>${e(x.n)}</b><span>${e(x.from)}</span><span>Day ${e(x.day)}</span>${x.on.map(o=>o?'<span>Copied</span>':'<span class="not">Not Copied</span>').join('')}</div>`})));
+    return sec({run:'Editor Hand-Off',b})}
+
+  // ---------- Post Milestones [{n, d, w, stage, big, open}]: each milestone is a frame on a strip of film
+  const STG={Picture:'#9c2f2a',VFX:'#6a2f6b',Color:'#137a80',Sound:'#27508f',Music:'#39703f',Finish:'#a8650a'};
+  // drawn on a 48 x 34 frame, in the page's cream (C) on the stage's color (B)
+  const C='#fffaf0';const ART={
+    clap:B=>`<path d="M9 14h30v15H9z" fill="${C}"/><path d="M8 11 37 4l1.3 4.6L9.3 15.6z" fill="${C}"/><path d="m13 9.9 4 3.8m3.500-5.600 4 3.800m3.500-5.600 4 3.800" stroke="${B}" stroke-width="2.600"/><path d="M12 20h24M20 20v6M28 20v6" stroke="${B}" stroke-width="1.500"/>`,
+    splice:B=>`<path d="M5 8h17l-5 18H5zM26 8h17v18H21z" fill="${C}"/><path d="M8 11h2m3 0h2m-7 12h2m3 0h2M29 11h2m3 0h2m3 0h2M26 23h2m3 0h2m3 0h2" stroke="${B}" stroke-width="2.400"/><path d="M25.500 4 18.500 30" stroke="${C}" stroke-width="1.600" stroke-dasharray="3 2"/>`,
+    chair:B=>`<path d="M14 5h20v7H14zM13 17h22v4H13z" fill="${C}"/><path d="M15 5v16M33 5v16M15 21l18 9M33 21 15 30M12 30h7m10 0h7" stroke="${C}" stroke-width="2" fill="none"/>`,
+    edit:B=>`<path d="M4 8h13v6H4zM19 8h16v6H19zM37 8h7v6h-7zM4 17h21v5H4zM27 17h17v5H27zM10 25h24v4H10z" fill="${C}"/><path d="M26 4v27" stroke="${B}" stroke-width="4"/><path d="M26 4v27M22.500 3h7L26 7.500z" stroke="${C}" stroke-width="1.500" fill="${C}"/>`,
+    seats:B=>`<path d="M9 4h30v12H9z" fill="${C}"/><path d="M7 29v-5a3.500 3.500 0 0 1 7 0v5zM17 29v-5a3.500 3.500 0 0 1 7 0v5zM27 29v-5a3.500 3.500 0 0 1 7 0v5zM37 29v-5a3.500 3.500 0 0 1 7 0v5z" fill="${C}" transform="translate(-1.500 1)"/>`,
+    lock:B=>`<path d="M14 15h20v15H14z" fill="${C}"/><path d="M18 15v-4a6 6 0 0 1 12 0v4" stroke="${C}" stroke-width="3" fill="none"/><path d="M24 20v5" stroke="${B}" stroke-width="3"/>`,
+    drive:B=>`<path d="M5 10h15v15H5zM31 8h12v19H31z" fill="${C}"/><path d="M8 21h5M35 12h4" stroke="${B}" stroke-width="2"/><path d="M21 17.500h7m-3-3.500 3.500 3.500-3.500 3.500" stroke="${C}" stroke-width="2" fill="none"/>`,
+    wheels:B=>`<g fill="none" stroke="${C}" stroke-width="2"><circle cx="11" cy="17" r="7"/><circle cx="24" cy="17" r="7"/><circle cx="37" cy="17" r="7"/></g><g fill="${C}"><circle cx="13.500" cy="14.500" r="2"/><circle cx="22" cy="18.500" r="2"/><circle cx="37" cy="20.500" r="2"/></g>`,
+    track:B=>`<path d="M7 11V5h7M34 5h7v6M41 23v6h-7M14 29H7v-6" stroke="${C}" stroke-width="2.200" fill="none"/><path d="M24 9v5m0 6v5m-8-8h5m6 0h5" stroke="${C}" stroke-width="2"/><circle cx="24" cy="17" r="2" fill="${C}"/>`,
+    wave:B=>`<path d="M6 15v4m4-7v10m4-14v18m4-12v6m4-13v20m4-24v28m4-22v16m4-11v6m4-9v12m4-8v4" stroke="${C}" stroke-width="2.200"/>`,
+    mic:B=>`<rect x="19" y="4" width="10" height="16" rx="5" fill="${C}"/><path d="M15 15a9 9 0 0 0 18 0M24 24v5m-6 1h12" stroke="${C}" stroke-width="2.200" fill="none"/>`,
+    note:B=>`<path d="M5 8h38M5 13h38M5 18h38M5 23h38M5 28h38" stroke="${C}" stroke-width=".8"/><g fill="${C}"><ellipse cx="18" cy="25" rx="4" ry="3"/><ellipse cx="32" cy="22" rx="4" ry="3"/><path d="M20 7.500 36 4.500v4.500L20 12z"/></g><path d="M21 25V8m14 14V5" stroke="${C}" stroke-width="2"/>`,
+    mixer:B=>`<path d="M9 5v24M19 5v24M29 5v24M39 5v24" stroke="${C}" stroke-width="1.600"/><path d="M5 18h8v5H5zM15 9h8v5h-8zM25 14h8v5h-8zM35 7h8v5h-8z" fill="${C}"/>`,
+    reel:B=>`<circle cx="22" cy="17" r="13" fill="${C}"/><g fill="${B}"><circle cx="22" cy="9.500" r="3"/><circle cx="29" cy="14.700" r="3"/><circle cx="26.400" cy="23" r="3"/><circle cx="17.600" cy="23" r="3"/><circle cx="15" cy="14.700" r="3"/><circle cx="22" cy="17" r="1.500"/></g><path d="M22 29h21" stroke="${C}" stroke-width="2.400"/>`,
+    title:B=>`<path d="M6 5h36v24H6z" fill="none" stroke="${C}" stroke-width="2"/><path d="M15 12h18M12 17h24M18 22h12" stroke="${C}" stroke-width="2.400"/>`,
+    caps:B=>`<path d="M6 5h36v24H6z" fill="${C}"/><path d="M11 21h14m3 0h9M15 25h18" stroke="${B}" stroke-width="2.200"/>`,
+    check:B=>`<path d="M6 5h36v24H6z" fill="none" stroke="${C}" stroke-width="2"/><path d="m16 17 6 6 11-12" stroke="${C}" stroke-width="3" fill="none"/>`,
+    screen:B=>`<path d="M4 14h11v9H4z" fill="${C}"/><circle cx="7" cy="9.500" r="3.500" fill="${C}"/><circle cx="14" cy="10.500" r="2.500" fill="${C}"/><path d="M16 17 35 5v24L16 20z" fill="${C}" opacity=".5"/><path d="M37 3h6v28h-6z" fill="${C}"/><path d="m6 23-2 7m9-7 2 7" stroke="${C}" stroke-width="2"/>`};
+  function artOf(x){const n=x.n.toLowerCase();const R=[[/^wrap$/,'clap'],[/picture lock/,'lock'],[/final screening/,'screen'],[/screening/,'seats'],[/director.s cut/,'chair'],[/rough|assembly/,'splice'],[/turnover|ingest|deliver|hand-?off/,'drive'],[/vfx|visual effect|graphic/,'track'],[/title|credit/,'title'],[/caption|subtitle/,'caps'],[/\bqc\b|quality/,'check'],[/adr|voice|loop/,'mic'],[/mix|m&e/,'mixer'],[/score|music|compos/,'note'],[/master|dcp/,'reel'],[/color|conform|grade/,'wheels'],[/sound|dialogue|foley|spotting/,'wave']];
+    for(const [r,k] of R)if(r.test(n))return k;return {Picture:'edit',VFX:'track',Color:'wheels',Sound:'wave',Music:'note',Finish:'reel'}[x.stage]||'edit'}
+  function milestones(L){const D=(a,b)=>Math.round((D0(b)-D0(a))/864e5),FR=x=>x.big?58:44,ROOM=812;const b=[];
+    const yr=x=>String(x.d).slice(0,4);b.push({h:head('Post Milestones',film(),L.length?`<b>${e(md(L[0].d))} – ${e(md(L.at(-1).d))}</b>${yr(L[0])===yr(L.at(-1))?yr(L[0]):yr(L[0])+' – '+yr(L.at(-1))}`:'')});
+    if(!L.length){b.push({h:'<p class="syn">No Dates Yet</p>'});return sec({run:'Post Milestones',b})}
+    // as many as a page holds; on one page a longer gap means a longer stretch of time
+    const pages=[[]];let u=0;L.forEach(x=>{const h=FR(x)+4;if(u+h>ROOM&&pages.at(-1).length){pages.push([]);u=0}pages.at(-1).push(x);u+=h});
+    pages.forEach(P=>{const G=P.length-1,used=P.reduce((a,x)=>a+FR(x),0),ex=pages.length>1?0:Math.max(0,ROOM-used-G*4),span=Math.max(1,D(P[0].d,P.at(-1).d));let y=0;const Y=P.map((x,i)=>{if(i)y+=FR(P[i-1])+4+ex*Math.max(0,D(P[i-1].d,x.d))/span;return y});const H=Math.ceil(y+FR(P.at(-1)));
+      const col=x=>STG[x.stage]||'#111111';let g=`<rect width="86" height="${H}" fill="#111"/>`;
+      // the film between two milestones carries the color of the work that leads to the next one
+      P.forEach((x,i)=>{if(!i)return;const a=Y[i-1]+FR(P[i-1]),z=Y[i];for(let q=a+2;q<z-3;q+=(z-a-2)/Math.max(1,Math.round((z-a)/34))){const n=Math.max(1,Math.round((z-a)/34));g+=`<rect x="14" y="${(q).toFixed(1)}" width="58" height="${Math.max(1,(z-a-2)/n-2).toFixed(1)}" fill="${col(x.big?P[i-1]:x)}"/>`}});
+      for(let q=5;q<H-6;q+=11)g+=`<rect x="4" y="${q}" width="6" height="6" rx="1.500" fill="${C}"/><rect x="76" y="${q}" width="6" height="6" rx="1.500" fill="${C}"/>`;
+      P.forEach((x,i)=>{const h=FR(x),k=(h-4)/34,w=48*k,B=x.big?'#111111':col(x);g+=`<rect x="${x.big?0:13}" y="${(Y[i]+1).toFixed(1)}" width="${x.big?86:60}" height="${h-2}" fill="${x.big?'#111':B}"/><g transform="translate(${(43-w/2).toFixed(1)} ${(Y[i]+2).toFixed(1)}) scale(${k.toFixed(3)})">${ART[artOf(x)](B)}</g>`});
+      const rows=P.map((x,i)=>`<div class="mi${x.big?' big':''}" style="top:${Y[i].toFixed(1)}px;height:${FR(x)}px"><span class="d">${e(wd(x.d))}</span><span class="n">${e(x.n)}${x.big?'':`<small style="color:${col(x)}">${e(x.stage)}${x.open?' · Starts':''}</small>`}</span>${x.big?'':`<span class="p">${e(x.w||'')}</span>`}</div>`).join('');
+      b.push({h:`<div class="ml" style="height:${H}px"><svg width="86" height="${H}" viewBox="0 0 86 ${H}" aria-hidden="true">${g}</svg>${rows}</div>`})});
+    return sec({run:'Post Milestones',b})}
   const NONE=['Props','Wardrobe','Makeup & hair','Set dressing','Vehicles','Special equipment','Sound & music'];
   const SAFE='Safety / NYU level';
   const elsOf=sc=>((S[sc]||{}).els||[]).map(i=>EL[i]).filter(Boolean);
@@ -252,7 +326,7 @@
   function moved(from,to){for(const sc in S){const d=S[sc].eld;if(d&&d[from]){d[to]=Object.assign({},d[from],d[to]||{});delete d[from]}}}
   if(typeof elMerge==='function'){const _m=elMerge;elMerge=function(a,b){const r=_m(a,b);if(EL[a]&&!EL[b])moved(b,a);else if(EL[b]&&!EL[a])moved(a,b);save();return r}}
 
-  window.GroveHouse={sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
+  window.GroveHouse={sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
     fold(k,v){openS[k]=!!v},
     put(sc,k,v){if(!S[sc])return;v=String(v).replace(/\s+$/,'');if(v)S[sc][k]=v;else delete S[sc][k];render()},
     det(sc,id,f,v){const s=S[sc];if(!s)return;s.eld=s.eld||{};const t=s.eld[id]=s.eld[id]||{};v=T(v);if(v)t[f]=v;else delete t[f];if(!Object.keys(t).length)delete s.eld[id];if(!Object.keys(s.eld).length)delete s.eld;render()},
