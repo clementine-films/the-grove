@@ -35,21 +35,25 @@ const frame=(t,ie,car)=>{if(car)return `<div class="fm"><i class="win car${t==='
 const front=t=>{const [x]=tod[t]||tod.Day,mid=x===.5,n=t==='Night',d=n?210:mid?270:520,cx=n?640:mid?596:x<.5?196:620,cy=n?430:mid?452:610;return `<i class="sun${n?' ring':''}" style="width:${d}px;height:${d}px;left:${cx-d/2}px;top:${cy-d/2}px"></i>`};
 const setD=s=>`${e(s.set)}`;
 
+const plur=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const D={
- closeout(){const C=CO,now=C.now,soon=iso(new Date(D0(now).getTime()+7*864e5));const hot=[],b=[];
+ closeout(){const C=CO,now=C.now,soon=iso(new Date(D0(now).getTime()+7*864e5));const hot=[],b=[],ago=d=>Math.round((D0(now)-D0(d))/864e5);
   hot.push([C.ret[2],['Return',C.ret[0],'See Returns','',1]]);
-  const row=([j,n,d,s,late])=>({k:'row',h:`<div class="row co">${bx}<span>${j}</span><span class="n">${e(n)}</span><span>${e(d)}</span><span class="rr${late?' no':''}">${e(s)}</span></div>`});
+  const row=([j,n,d,s],c)=>({k:'row',h:`<div class="row co ${c||''}">${bx}<span>${j}</span><span class="n">${e(n)}</span><span>${e(d)}</span><span class="rr">${e(s)}</span></div>`});
+  // three levels: late is red and large, due this week is a black bar, everything else is a plain heading on a line
+  const late=n=>({k:'bar',h:`<div class="bar late">Late<span>${n}</span></div>`}),calm=(t,n)=>({k:'bar',h:`<div class="calm">${e(t)}<span>${n}</span></div>`});
   const due=(x,d)=>{if(d&&d<=soon){hot.push([d,x]);return 1}};
   const dl=C.dl.filter(x=>!due([x[0],x[1],x[2],''],x[4])),mo=C.money.filter(x=>!due([x[0],x[1],x[2]+' · '+x[3],''],x[4]));hot.sort((a,z)=>a[0].localeCompare(z[0]));
+  const L=hot.filter(x=>x[0]<now),W=hot.filter(x=>x[0]>=now);
   b.push({h:hd('Close-Out',FILM,`<b>Close By ${wd(C.by)}</b>Wrapped ${wd('2026-12-22')}`)});
-  b.push(bar('Late Or Due This Week'));
-  hot.forEach(([d,x])=>b.push(row([x[0],x[1],x[2],(x[4]?'Next ':'')+(d<now?'Was Due '+md(d):d===now?'Due Today':'Due '+wd(d)),d<now])));
-  if(dl.length)b.push(bar('Deadlines'),...dl.map(x=>row([x[0],x[1],x[2],wd(x[4])])));
-  b.push(bar('Signatures'));by(C.sig,x=>x[0]).forEach(([g,L])=>{b.push(sub(g),...L.map(x=>row([/Not Sent/.test(x[3])?'Send':'Chase',x[1],x[2],x[3],/Not Sent/.test(x[3])])))});
-  b.push(bar('Money'),...mo.map(x=>row([x[0],x[1],x[2],x[3]])));
-  b.push(bar('DPRs And On-Set Paperwork'),...C.pap.map(x=>row([...x,/Missing|One Drive/.test(x[3])])));
-  b.push(bar('Bought Items: Keep, Return Or Sell'),...C.bought.map(x=>({k:'row',h:`<div class="row bt3"><span class="n">${e(x[0])}</span><span>${x[1]}</span>${['Kept','Returned','Sold'].map(o=>`<span class="o">${bx}${o}</span>`).join('')}</div>`})));
-  b.push(bar('Loss, Damage And Incidents'),...C.ld.map(x=>row(x)));
+  if(L.length)b.push(late(L.length),...L.map(([d,x])=>row([x[0],x[1],x[2],plur(ago(d),'Day')+' Late'],'lt')));
+  if(W.length)b.push(bar('Due This Week',W.length),...W.map(([d,x])=>row([x[0],x[1],x[2],d===now?'Today':wd(d)],d===now?'td0':'')));
+  if(dl.length)b.push(calm('Deadlines',dl.length),...dl.map(x=>row([x[0],x[1],x[2],wd(x[4])])));
+  b.push(calm('Signatures',C.sig.length),...C.sig.map(x=>row([/Not Sent/.test(x[3])?'Send':'Chase',x[1],(x[0]==='Crew Deal Memos'?'Deal Memo · ':'')+x[2],x[3]])));
+  b.push(calm('Money',mo.length),...mo.map(x=>row([x[0],x[1],x[2],x[3]])));
+  b.push(calm('DPRs And On-Set Paperwork',C.pap.length),...C.pap.map(x=>row(x)));
+  b.push(calm('Bought Items: Keep, Return Or Sell',C.bought.length),...C.bought.map(x=>({k:'row',h:`<div class="row bt3"><span class="n">${e(x[0])}</span><span>${x[1]}</span>${['Kept','Returned','Sold'].map(o=>`<span class="o">${bx}${o}</span>`).join('')}</div>`})));
+  b.push(calm('Loss, Damage And Incidents',C.ld.length),...C.ld.map(x=>row(x)));
   return {run:'Close-Out',date:wd(now)+', 2026',b}},
 
  brief(o){const dep=o.who;const ord=o.order||(dep?{dev:'story',pre:'story',phys:'day'}:{dev:'story',pre:'weight',phys:'day'})[o.stage];const od=dep&&ord==='weight'?'story':ord;const dy=n=>`Day ${n}`;
