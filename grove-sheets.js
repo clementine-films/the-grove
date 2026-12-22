@@ -3,7 +3,7 @@
    template: Master (producers, director, 1st AD), Cast (personal) and Crew (personal).
    Front: header → time strip → Locations → Reminders → Today's Schedule → Cast. Locations, Reminders and Today's
    Schedule always sit above Cast; any other section moved to the front can go above or below Cast (Dec 6).
-   Back: Day Players / Background → Crew → Elements → Movement plan (Master) → Advance (optional).
+   Back: Featured Extras / Background → Crew → Elements → Movement plan (Master) → Advance (optional).
    One layout per production (record 'cslay'), with per-section Master / Cast / Crew visibility. Labels and
    arrangement belong to the layout (every day); typed values are that day's data. Blank values print TBD.
    Page: "Sheet Layout" (Call Sheets → Sheets), a live preview of the real pages with the layout controls beside it.
@@ -23,7 +23,7 @@
   const days=()=>Object.keys(DAYS).map(Number).sort((x,y)=>x-y);
   const VCOL=['#2f5d8a','#bd5103','#3f7a4a','#7a3f7a','#8a6d1f','#1f6f7a'];
   const THEMES=[['Burnt Orange','#bd5103'],['Maroon','#7a2e22'],['Navy','#1f3a5f'],['Forest','#2f5233'],['Charcoal','#333333'],['Plum','#5b2a5e']];
-  const SEC={loc:'Locations',rem:'Reminders',sched:"Today's Schedule",cast:'Cast',dpbg:'Day Players / Background',crew:'Crew',el:'Elements',move:'Movement plan',map:'Map',adv:'Advance'};
+  const SEC={loc:'Locations',rem:'Reminders',sched:"Today's Schedule",cast:'Cast',dpbg:'Featured Extras / Background',crew:'Crew',el:'Elements',move:'Movement plan',map:'Map',adv:'Advance'};
   const FRONT=['loc','rem','sched','cast'],BACK=['dpbg','crew','el','map','adv'];
   const SRC={call:'Crew call',onset:'On-set crew call',shoot:'Shooting call',meal:'Meal',wrap:'Est. wrap',meet:'Crew meet'};
   const UNDER={place:'Place',name:'Place name',typed:'Typed',none:'Nothing'};
@@ -146,7 +146,7 @@
         return S_('sched',`<table class="cx-t fx"><colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>${TH(['Sc.','I/E','Set','D/N','Synopsis','Pgs','Shots','Cast','Est. Time','Location'])}<tbody>${rows}</tbody></table>`,`Scenes ${nSc}  ·  Pages ${e(pages(pgs))}  ·  Est. Wrap ${clk((M.rows.find(r=>r.kind==='WRAP')||{start:M.release}).start)}`)},
       cast(){if(!M.cast.length)return S_('cast',`<div class="cx-p">No cast today.</div>`,'Total Cast 0');const ph=master&&!!(L.phones||{}).M;
         return S_('cast',`<table class="cx-t">${TH(['ID','Actor','Character'].concat(ph?['Phone']:[]).concat(['Status','Call','Wdrb / HMU','On Set','Scenes Today','Remarks']))}<tbody>${M.cast.map(y=>`<tr class="${!master&&y.id===pid?'cx-hi':''}"><td>${e(castNo(y.ck))}</td><td style="white-space:nowrap!important">${tbd(y.name)}</td><td>${e(y.ch)}</td>${ph?`<td style="white-space:nowrap!important">${e(phoneOf(y.id))}</td>`:''}<td>${stc(y.status)}</td><td style="white-space:nowrap!important"><b>${clk(y.call)}</b></td><td style="white-space:nowrap!important">${clk(y.hmu)}</td><td style="white-space:nowrap!important">${clk(y.onset)}</td><td>${e(y.scs.join(', '))}</td><td>${e(y.rem||'')}${y.minor?`${y.rem?' · ':''}Minor`:''}</td></tr>`).join('')}</tbody></table>`,`Total Cast ${M.cast.length}`)},
-      dpbg(){let o='';if(M.dps.length)o+=S_('dpbg',`<table class="cx-t">${TH(['Name','Role','Scene(s)','Call','Wdrb / HMU','On Set','Report To','Wardrobe / Remarks'])}<tbody>${M.dps.map(y=>`<tr class="${y.id===pid?'cx-hi':''}"><td>${tbd(y.name)}</td><td>${e(y.role)}</td><td>${e(y.scs.join(', '))}</td><td><b>${clk(y.call)}</b></td><td>${clk(y.hmu)}</td><td>${clk(y.onset)}</td><td>${rep(M,y.rep)}</td><td>${e(y.rem||'')}</td></tr>`).join('')}</tbody></table>`,`Total Day Players ${M.dps.length}`).replace(e(secTitle(L,'dpbg')).toUpperCase(),'DAY PLAYERS');
+      dpbg(){let o='';if(M.dps.length)o+=S_('dpbg',`<table class="cx-t">${TH(['Name','Role','Scene(s)','Call','Wdrb / HMU','On Set','Report To','Wardrobe / Remarks'])}<tbody>${M.dps.map(y=>`<tr class="${y.id===pid?'cx-hi':''}"><td>${tbd(y.name)}</td><td>${e(y.role)}</td><td>${e(y.scs.join(', '))}</td><td><b>${clk(y.call)}</b></td><td>${clk(y.hmu)}</td><td>${clk(y.onset)}</td><td>${rep(M,y.rep)}</td><td>${e(y.rem||'')}</td></tr>`).join('')}</tbody></table>`,`Total Featured Extras ${M.dps.length}`).replace(e(secTitle(L,'dpbg')).toUpperCase(),'FEATURED EXTRAS');
         if(M.bg.length)o+=S_('dpbg',`<table class="cx-t">${TH(['Qty','Description','Scene(s)','Call','Report To','Remarks'])}<tbody>${M.bg.map(y=>`<tr><td>${tbd(y.qty)}</td><td>${tbd(y.desc)}</td><td>${tbd(y.scs)}</td><td><b>${clk(y.call)}</b></td><td>${rep(M,y.rep)}</td><td>${e(y.rem||'')}</td></tr>`).join('')}</tbody></table>`).replace(e(secTitle(L,'dpbg')).toUpperCase(),'BACKGROUND');
         return o},
       crew(){const on=M.crew.filter(y=>!y.off);if(!on.length)return '';const ph=!!(L.phones||{})[t];const mine=crewS?new Set(x.depts):new Set();
@@ -207,7 +207,7 @@
     const CO=crewOrder(on,L);const order=CO.seq;const by={};on.forEach(y=>{const dp=CO.of[y.id]||'CREW';(by[dp]=by[dp]||[]).push(y)});
     order.concat(Object.keys(by).filter(k=>!order.includes(k))).filter(dp=>by[dp]).forEach(dp=>groups.push({hd:CO.name(dp),rows:by[dp].sort(byCall).map(y=>({name:y.name,role:y.titles.join(' / '),call:y.call,rep:y.rep,note:y.wrapE!=null?'Early wrap '+clk(y.wrapE):''}))}));
     if(M.cast.length)groups.push({hd:'CAST',rows:M.cast.slice().sort(byCall).map(y=>({name:y.name||castName(y.ch),role:`${y.ck?y.ck+' · ':''}${y.ch||''}`,call:y.call,rep:y.rep,note:[y.hmu!=null?'Wdrb / HMU '+clk(y.hmu):'',y.onset!=null?'On set '+clk(y.onset):'',y.minor?'Minor':''].filter(Boolean).join(' · ')}))});
-    if(M.dps.length)groups.push({hd:'DAY PLAYERS',rows:M.dps.slice().sort(byCall).map(y=>({name:y.name||castName(y.role),role:y.role||'',call:y.call,rep:y.rep,note:y.onset!=null?'On set '+clk(y.onset):''}))});
+    if(M.dps.length)groups.push({hd:'FEATURED EXTRAS',rows:M.dps.slice().sort(byCall).map(y=>({name:y.name||castName(y.role),role:y.role||'',call:y.call,rep:y.rep,note:y.onset!=null?'On set '+clk(y.onset):''}))});
     if(M.bg.length)groups.push({hd:'BACKGROUND',rows:M.bg.map(y=>({name:`${y.qty?e(y.qty)+' × ':''}${y.desc||'Background'}`,role:y.scs?'Sc '+y.scs:'',call:y.call,rep:y.rep,note:y.rem||'',raw:1}))});
     const n=groups.reduce((t,g)=>t+(g.hd==='BACKGROUND'?g.rows.reduce((u,r,i)=>u+(+M.bg[i].qty||1),0):g.rows.length),0);
     const hasNote=groups.some(g=>g.rows.some(r=>r.note));
@@ -234,7 +234,7 @@
   function deptMatch(cat,dept){const D=String(dept||'').toUpperCase();if(String(cat).toUpperCase()===D)return true;return DMAP.some(([re,d])=>re.test(cat)&&d===D)}
   // seen live Dec 20: an element typed in the breakdown and the same one in the element list printed twice: one line per category + name
   const K=(cat,nm)=>String(cat||'').trim().toLowerCase()+'|'+String(nm||'').trim().toLowerCase();
-  function elements(M){const out={};const skip=/^(cast|background|day players?|extras|production notes|permit \/ insurance)$/i;
+  function elements(M){const out={};const skip=/^(cast|background|featured extras?|extras|production notes|permit \/ insurance)$/i;
     for(const r of M.scenes){const s=S[r.sc]||{};
       for(const [cat,v] of Object.entries(s.d||{})){if(skip.test(cat))continue;String(v||'').split(/\s*[,;·\n]\s*/).map(t=>t.trim()).filter(Boolean).forEach(nm=>{const id=K(cat,nm);const o=out[id]||(out[id]={cat,name:nm,scs:[],qty:'',notes:'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)})}for(const eid of s.els||[]){const x=(typeof EL==='object'&&EL||{})[eid];if(!x||skip.test(x.cat||''))continue;const id=K(x.cat||'',x.name||'');const o=out[id]||(out[id]={cat:x.cat||'',name:x.name||'',scs:[],qty:x.qty||'',notes:x.notes||'',for:'',at:r.start});if(!o.qty&&x.qty)o.qty=x.qty;if(!o.notes&&x.notes)o.notes=x.notes;o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)}}
     try{if(window.GrovePlace)GrovePlace.elements(M).forEach(o=>{out['pl|'+o.k]=o})}catch(x){}

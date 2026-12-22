@@ -103,15 +103,15 @@
     return `<select class="sqday-s ${cls||''}" aria-label="Day for shot ${esc(x.sc)}${esc(x.sh)}" onclick="event.stopPropagation()" onchange="seqMove('${x.id}',this.value)"><option value="">No day</option>${Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(d=>`<option value="${d}" ${ds[0]===d?'selected':''}>Day ${d}</option>`).join('')}</select>`};
   window.seqDayTabs=d=>`<div class="sqdays" role="group" aria-label="Day">${Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(k=>`<button type="button" class="sqday${k===d?' on':''}" aria-pressed="${k===d}" data-day="${k}" onclick="seqDay=${k};render()">Day ${k}</button>`).join('')}</div>`;
 
-  // ---- Day Players and Background on a shot: x.dp = role names, with 'BG' for background
-  const dpRoles=sc=>String(((S[sc]||{}).d||{})['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
+  // ---- Featured Extras and Background on a shot: x.dp = role names, with 'BG' for background
+  const dpRoles=sc=>String(((S[sc]||{}).d||{})['Featured Extras']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
   const bgN=sc=>{const s=S[sc]||{};return +s.bg||+((String((s.d||{}).Background||'').match(/\d+/)||[])[0]||0)};
   const hasBG=sc=>!!(bgN(sc)||String(((S[sc]||{}).d||{}).Background||'').trim());
   window.dpTxt=x=>{const R=dpRoles(x.sc),n=bgN(x.sc);return (x.dp||[]).filter(p=>p==='BG'?hasBG(x.sc):R.includes(p)).map(p=>p==='BG'?'BG'+(n?' '+n:''):p).join(', ')};
   window.dpTog=(id,p,on)=>{const x=SEQ.shots[id];x.dp=(x.dp||[]).filter(q=>q!==p);if(on)x.dp.push(p);render()};
   window.dpSec=x=>{const R=dpRoles(x.sc),b=hasBG(x.sc);if(!R.length&&!b)return '';const n=bgN(x.sc);const c=(p,l)=>`<label class="chk"><input type="checkbox" ${(x.dp||[]).includes(p)?'checked':''} onchange="dpTog('${x.id}',${esc(JSON.stringify(p))},this.checked)"> ${esc(l)}</label>`;
-    return `<div class="sec"><h3>Day Players &amp; Background</h3>${R.map(p=>c(p,p)).join('')}${b?c('BG','Background'+(n?' · '+n:'')):''}</div>`};
-  // what a scene offers: its Day Player roles, then Background
+    return `<div class="sec"><h3>Featured Extras &amp; Background</h3>${R.map(p=>c(p,p)).join('')}${b?c('BG','Background'+(n?' · '+n:'')):''}</div>`};
+  // what a scene offers: its Featured Extra roles, then Background
   window.dpOpts=sc=>dpRoles(sc).map(p=>({v:p,l:p})).concat(hasBG(sc)?[{v:'BG',l:'BG'+(bgN(sc)?' '+bgN(sc):'')}]:[]);
   window.dpRen=(a,b)=>{for(const x of Object.values(SEQ.shots||{}))if(x.dp&&x.dp.includes(a))x.dp=x.dp.map(p=>p===a?b:p)};
 

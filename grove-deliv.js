@@ -158,10 +158,10 @@
     if(k==='credits'){const f=safe(()=>GroveCredits.facts(),null);const go="GroveShell.tool('credits','Sign-Off')";if(!f||!f.lines)return {ok:false,d:'No credit list yet',go,home:'Credits'};return {ok:!!f.locked,d:f.locked?`v${f.version} signed by producer and director`:'Not signed yet',go,home:'Credits'}}
     if(k==='rel'||k==='la'||k==='prole'){const R=(safe(()=>GroveClear.rows(),[])||[]).filter(r=>!r.nn);const go=k==='la'?"GroveShell.tool('loc','Shooting Locations')":"GroveShell.tool('clear','Releases')";
       if(k==='prole'){const r=R.find(x=>x.g==='Producer Role');if(!r)return null;return {ok:(+r.st||1)>=3,d:(+r.st||1)>=3?'Signed':(+r.st||1)===2?'Sent':'Not sent',go,home:'Clearances & Releases'}}
-      const L=k==='la'?R.filter(r=>r.g==='Locations'):R.filter(r=>['Cast','Day Players','Background'].includes(r.g));
+      const L=k==='la'?R.filter(r=>r.g==='Locations'):R.filter(r=>['Cast','Featured Extras','Background'].includes(r.g));
       const I=k==='rel'?(safe(()=>GroveClear.items(),[])||[]).filter(c=>!c.nn&&c.kind!=='Music'):[];
       // the one release count (P17): people, not rows; releases and clearances said apart
-      const K=safe(()=>GroveClear.relCount(k==='la'?['Locations']:['Cast','Day Players','Background']),null)||{n:0,signed:0};const ni=I.length,ci=I.filter(c=>c.st1>=3).length;
+      const K=safe(()=>GroveClear.relCount(k==='la'?['Locations']:['Cast','Featured Extras','Background']),null)||{n:0,signed:0};const ni=I.length,ci=I.filter(c=>c.st1>=3).length;
       if(!K.n&&!ni)return {ok:false,d:k==='la'?'No location agreements':'Nothing yet',go,home:k==='la'?'Locations':'Clearances & Releases'};
       const parts=[];if(K.n)parts.push(`${K.signed} of ${K.n} ${k==='la'?'signed':'releases signed'}`);if(ni)parts.push(`${ci} of ${ni} clearances cleared`);
       return {ok:K.signed===K.n&&ci===ni,d:parts.join(' · '),go,home:k==='la'?'Locations':'Clearances & Releases'}}

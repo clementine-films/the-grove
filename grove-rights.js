@@ -127,15 +127,15 @@
         return {w:'Written by',d:`${T(w.n)||'Writer'}${own?' · the owner':''}${T(w.dr)?' · '+T(w.dr):draft()?' · '+draft():''}`,tag:own?'none':f?'up':'miss',gap:own||f?'':`${ptName(w.pt)} from ${T(w.n)||'this writer'} isn’t uploaded`,home:own?'':'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'w'+w.id}});
       o.stp.forEach(x=>{const f=fileRec('p'+x.id);rows.push({w:sppName(x.p)||'Step',d:[T(x.f),T(x.t)||ow.n].filter(Boolean).join(' → '),tag:f||x.d?'ok':'miss',gap:f||x.d?'':`${sppName(x.p)||'The paper'}${T(x.f)?' from '+T(x.f):''} isn’t signed yet`,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'p'+x.id})});
       const ownOnly=W.every(w=>w.auto||same(w.n,ow.n));L('script','Script',rows,ownOnly&&W.length===1?'1 writer · the owner':`${W.length} writer${W.length===1?'':'s'}`)}
-    // 3 · cast (releases, day players, background)
+    // 3 · cast (releases, featured extras, background)
     const R=safe(()=>GroveClear.rows(),[])||[];const posted=d=>safe(()=>GroveClear.posted(d),false);
-    {const C=R.filter(r=>['Cast','Day Players','Background'].includes(r.g)&&!r.nn);
+    {const C=R.filter(r=>['Cast','Featured Extras','Background'].includes(r.g)&&!r.nn);
       const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));let tag=relTag(st),gap='';
         if(st<3&&r.g==='Background'&&(r.days||[]).length&&(r.days||[]).every(posted))tag='post';
         else if(st<3)gap=st===2?`Sent${r.on?' '+md(r.on):''} · not signed back`:'Release not sent';
         const who=r.g==='Background'?(r.n||'Background'):r.n;const fn=r.g==='Background'?'':safe(()=>GroveClear.formName(r),'');const tc=x=>String(x||'').toLowerCase().replace(/(^|[\s\-'(])([a-z])/g,(m,b,c)=>b+c.toUpperCase());
-        return {w:r.g==='Cast'?(tc(r.as)||'Cast'):r.g==='Day Players'?`Day player · ${tc(r.as)}`:`Background${(r.days||[]).length?' · Day '+(r.days||[]).join(', '):''}`,d:`${who}${fn?' · '+fn:''}`,tag,gap,home:r.id?'Releases':'',go:r.id?`GroveClear.open('Releases',${JSON.stringify(r.id)})`:"GroveShell.tool('clear','Releases')"}});
-      if(rows.length){const K=safe(()=>GroveClear.relCount(['Cast','Day Players','Background']),null);L('cast','Cast',rows,K?`${K.signed} of ${K.n} signed${K.posted?` · ${K.posted} covered by a posted crowd notice`:''}`:'')}}
+        return {w:r.g==='Cast'?(tc(r.as)||'Cast'):r.g==='Featured Extras'?`Featured extra · ${tc(r.as)}`:`Background${(r.days||[]).length?' · Day '+(r.days||[]).join(', '):''}`,d:`${who}${fn?' · '+fn:''}`,tag,gap,home:r.id?'Releases':'',go:r.id?`GroveClear.open('Releases',${JSON.stringify(r.id)})`:"GroveShell.tool('clear','Releases')"}});
+      if(rows.length){const K=safe(()=>GroveClear.relCount(['Cast','Featured Extras','Background']),null);L('cast','Cast',rows,K?`${K.signed} of ${K.n} signed${K.posted?` · ${K.posted} covered by a posted crowd notice`:''}`:'')}}
     // 4 · contributors: only the roles she ticked
     {const C=R.filter(r=>r.g==='Rights Papers'&&!r.nn);if(Object.keys(o.roles||{}).length){const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.as||'Contributor',d:`${r.n} · ${safe(()=>GroveClear.formName(r),'')||'Rights paper'}`,tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Rights paper not sent'):'',home:'Releases',go:`GroveClear.open('Releases',${JSON.stringify(r.id)})`}});
       L('contrib','Contributors',rows.length?rows:[{w:'Papers by role',d:Object.keys(o.roles).join(', ')+' · nobody in People yet',tag:'none'}],rows.length?`${rows.filter(x=>!x.gap).length} of ${rows.length} signed`:'')}}

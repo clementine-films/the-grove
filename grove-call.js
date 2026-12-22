@@ -2,7 +2,7 @@
    One page per shoot day, four tabs (Day · Schedule · Cast · Crew), the day's times pinned on top, and on the right
    what needs a decision plus the Sheets / Sent list.
    Records (area 'call'):
-     cs~D    the day's call-sheet data: day info, typed times (t), extra rows, cast/day player/background details,
+     cs~D    the day's call-sheet data: day info, typed times (t), extra rows, cast/featured extra/background details,
              today-only places, Sent per person (with what each person got), revision, decided items.
      cscfg   production-wide defaults (places used every day).
      csig    the scenes each day had when last seen, so a day whose whole work moves to another day takes its
@@ -115,7 +115,7 @@
       r.cast=whole||!r.ids.length?(s.cast||[]).slice():[...new Set(r.ids.flatMap(id=>((SEQ.shots[id]||{}).cast||[]).map(Number)))].sort(castCmp);
       if(!r.cast.length&&!whole)r.cast=(s.cast||[]).slice();
       r.e8=partE8(r.sc,r.pt,d);r.shots=r.ids.length||(()=>{try{const x=est(r.sc);return x.has?x.n:null}catch(er){return null}})();r.letters=r.ids.length?letters(r.ids):'';
-      r.lab=typeof ptLab==='function'?ptLab(r.sc,r.pt):r.sc+(r.pt?' pt '+r.pt:'');r.dps=splitList((s.d||{})['Day Players'])}
+      r.lab=typeof ptLab==='function'?ptLab(r.sc,r.pt):r.sc+(r.pt?' pt '+r.pt:'');r.dps=splitList((s.d||{})['Featured Extras'])}
     const prep=rows.find(r=>r.kind==='PREP');const onset=prep?prep.start:(rows[0]?rows[0].start:420);
     const meetOp=GP().meetOf(p.meet);
     const crewCall=p.crewCall!=null?(p.crewCall-onset>720?p.crewCall-1440:p.crewCall):(meetOp?onset-60:onset);
@@ -132,7 +132,7 @@
       return {ck:k,id:pp.id,pp,name:(GP()?GP().nameOf(pp):'')||(CAST[k]||{}).actor||'',ch:(CAST[k]||{}).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
         call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,
         rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem!=null?cc.rem:rem.join('; '),remT:cc.rem!=null,release:x.last,minor:!!(pp.minor)}});
-    // day players
+    // featured extras
     const db={};for(const r of scenes)for(const role of r.dps){const x=db[role]||(db[role]={first:r.start,last:r.end,scs:[]});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end);if(!x.scs.includes(r.lab))x.scs.push(r.lab)}
     const dps=Object.keys(db).sort().map(role=>{const pp=GP()?GP().dpPP(role):{id:'pp~d'+role};const pl=p.ppl[pp.id]||{};const cc=c.dp[role]||{};const x=db[role];const wcall=r15(x.first-P.prep);const call=pl.call!=null?pl.call:wcall;
       return {role,id:pp.id,pp,name:GP()?GP().nameOf(pp):'',scs:x.scs,first:x.first,last:x.last,call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem||'',release:x.last}});
@@ -454,7 +454,7 @@
         <td class="${ctip?'cs-tip':''}" ${ctip?`data-tip="${e(ctip)}"`:''}>${ti(x.call,x.callT,`GroveCall.person(${JSON.stringify(x.id)},'call',this.value)`,{label:'Call'})}</td><td>${ti(x.hmu,x.hmuT,`GroveCall.castF(${JSON.stringify(x.ck)},'hmu',this.value)`,{label:'Hair and makeup'})}</td>
         <td>${ti(x.onset,x.onsetT,`GroveCall.castF(${JSON.stringify(x.ck)},'onset',this.value)`,{label:'On set'})}</td><td>${M.meetOp?repSel(x.rep,x.repT,`GroveCall.person(${JSON.stringify(x.id)},'rep',this.value)`):'Set'}</td>
         <td><input class="cs-tx ${x.remT?'':'w'}" ${dis()} value="${e(x.rem)}" aria-label="Remarks" onchange="GroveCall.castF(${a(x.ck)},'rem',this.value)"></td></tr>`}).join('')}</tbody></table>`;
-    if(M.dps.length)h+=`<div class="cs-sec"><h3>Day players</h3></div><table class="cs-t"><colgroup><col style="width:15%"><col style="width:16%"><col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col></colgroup><thead><tr><th>Role</th><th>Name</th><th>Scenes</th><th>Call</th><th>Hair / Makeup</th><th>On Set</th><th>Report To</th><th>Remarks</th></tr></thead><tbody>${M.dps.map(x=>`<tr><td><b>${e(x.role.toUpperCase())}</b></td><td>${e(x.name||'—')}</td><td>${e(x.scs.join(', '))}</td>
+    if(M.dps.length)h+=`<div class="cs-sec"><h3>Featured Extras</h3></div><table class="cs-t"><colgroup><col style="width:15%"><col style="width:16%"><col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col></colgroup><thead><tr><th>Role</th><th>Name</th><th>Scenes</th><th>Call</th><th>Hair / Makeup</th><th>On Set</th><th>Report To</th><th>Remarks</th></tr></thead><tbody>${M.dps.map(x=>`<tr><td><b>${e(x.role.toUpperCase())}</b></td><td>${e(x.name||'—')}</td><td>${e(x.scs.join(', '))}</td>
       <td>${ti(x.call,x.callT,`GroveCall.person(${JSON.stringify(x.id)},'call',this.value)`,{label:'Call'})}</td><td>${ti(x.hmu,x.hmuT,`GroveCall.dpF(${JSON.stringify(x.role)},'hmu',this.value)`,{label:'Hair and makeup'})}</td><td>${ti(x.onset,x.onsetT,`GroveCall.dpF(${JSON.stringify(x.role)},'onset',this.value)`,{label:'On set'})}</td>
       <td>${M.meetOp?repSel(x.rep,x.repT,`GroveCall.person(${JSON.stringify(x.id)},'rep',this.value)`):'Set'}</td><td><input class="cs-tx" ${dis()} value="${e(x.rem)}" aria-label="Remarks" onchange="GroveCall.dpF(${a(x.role)},'rem',this.value)"></td></tr>`).join('')}</tbody></table>`;
     h+=`<div class="cs-sec"><h3>Background</h3>${ed?`<a onclick="GroveCall.bgAdd()">+ Background</a>`:''}</div>`;
@@ -528,7 +528,7 @@
   function pageHTML(side){const ks=days();if(!ks.length)return `<div class="cs-empty">No shoot days yet. Build the Schedule first.</div>`;if(!ks.includes(day))day=ks[0];if(window.GroveWeather&&(pageHTML._d!==day||Date.now()-(pageHTML._t||0)>6e4)){pageHTML._d=day;pageHTML._t=Date.now();try{GroveWeather.refresh(day)}catch(x){}}
     curE=evalE();const M=model(day,{E:curE});if(!M)return `<div class="cs-empty">Day ${day} has nothing scheduled yet.</div>`;
     syncSrc(day,M);
-    const counts={sch:plural(M.scenes.length,'scene'),cast:`${M.cast.length}${M.dps.length?` + ${plural(M.dps.length,'day player')}`:''}${M.bg.length?' + BG':''}`,crew:`${M.crew.filter(x=>!x.off).length}${M.crew.some(x=>x.exc)?` · ${plural(M.crew.filter(x=>x.exc).length,'exception')}`:''}`};
+    const counts={sch:plural(M.scenes.length,'scene'),cast:`${M.cast.length}${M.dps.length?` + ${plural(M.dps.length,'featured extra')}`:''}${M.bg.length?' + BG':''}`,crew:`${M.crew.filter(x=>!x.off).length}${M.crew.some(x=>x.exc)?` · ${plural(M.crew.filter(x=>x.exc).length,'exception')}`:''}`};
     const tabs=[['day','Day',''],['sch','Schedule',counts.sch],['cast','Cast',counts.cast],['crew','Crew',counts.crew]];
     let mid=`<div class="cs-top"><h1>Day ${day}${M.date?' · '+e(M.date):''}</h1>${window.GroveSplit?GroveSplit.head('Days',side):''}${M.c.rev?`<span class="cs-rev">REVISED · Rev ${M.c.rev} · ${e(clk((()=>{const d=new Date(M.c.revAt||Date.now());return d.getHours()*60+d.getMinutes()})()))}</span>`:''}</div>${ccCard(M)}${tiles(M)}
       <div class="schtabs" role="tablist">${tabs.map(([k,l,n])=>`<button role="tab" class="${tab===k?'on':''}" onclick="GroveCall.tab('${k}')">${l}${n?` · ${e(n)}`:''}</button>`).join('')}</div>`;

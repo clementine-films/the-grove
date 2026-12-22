@@ -81,7 +81,7 @@
   // who gets which form
   function people(k){const out=[];try{
     if(k==='cast'){Object.keys(CAST).sort((a,b)=>(+a||0)-(+b||0)).forEach(ck=>{const p=GrovePeople.castPP(ck);const n=GrovePeople.nameOf(p);if(n)out.push({g:'Cast',id:p.id,n,as:(CAST[ck]||{}).ch||''})});
-      GrovePeople.dpRoles().forEach(r=>{const p=GrovePeople.dpPP(r);if(p.name)out.push({g:'Day Players',id:p.id,n:p.name,as:r})})}
+      GrovePeople.dpRoles().forEach(r=>{const p=GrovePeople.dpPP(r);if(p.name)out.push({g:'Featured Extras',id:p.id,n:p.name,as:r})})}
     else for(const p of GrovePeople.all().filter(p=>p.kind==='crew'&&p.name)){const r=(p.roles||[])[0]||{};out.push({g:r.dept||'CREW',id:p.id,n:p.name,as:r.title||''})}}catch(x){}return out}
   const themeOf=c=>{if(/^#[0-9a-f]{6}$/i.test(c.theme||''))return c.theme;try{const t=GroveBB.theme();if(/^#[0-9a-f]{6}$/i.test(t))return t}catch(x){}return '#111111'};
   const stOf=(c,id)=>Math.max(1,Math.min(3,+((c.st[id]||{}).st)||1));

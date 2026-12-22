@@ -353,7 +353,7 @@
   const elsOf=sc=>((S[sc]||{}).els||[]).map(i=>EL[i]).filter(Boolean);
   const cats=()=>ECATS.map(c=>c.name);
   // which departments have something tagged anywhere, for the packet list
-  function packets(){const u=new Set();for(const sc in S)elsOf(sc).forEach(x=>u.add(x.cat));return cats().filter(c=>u.has(c)&&!['Background','Day Players',SAFE].includes(c))}
+  function packets(){const u=new Set();for(const sc in S)elsOf(sc).forEach(x=>u.add(x.cat));return cats().filter(c=>u.has(c)&&!['Background','Featured Extras',SAFE].includes(c))}
   const detOf=(sc,id)=>((S[sc]||{}).eld||{})[id]||{};
   const counted=x=>{const c=ECATS.find(y=>y.name===x.cat)||{};return (+x.qty>1)||!!c.auto&&!['Production notes','Light / weather','Permit / insurance','Minors','Intimacy'].includes(x.cat)};
   const lowFirst=(t,i)=>i&&/^[A-Z][a-z]/.test(t)?t[0].toLowerCase()+t.slice(1):t;
@@ -366,7 +366,7 @@
   function scenes(o){const dep=o.dep||'';const b=[];const day=sc=>{try{return dayOf(BOARD,sc)}catch(x){return null}};
     const depN=cap(dep);
     o.scs.forEach((sc,i)=>{const s=S[sc];const by={};elsOf(sc).forEach(x=>(by[x.cat]=by[x.cat]||[]).push(x));const bg=bgText(s,sc);const DN=s.dnote||{},Q=s.qs||{};
-      const cast=(s.cast||[]).slice().sort(castCmp).filter(c=>CAST[c]).map(c=>castNo(c)+' - '+String(CAST[c].ch||'').toUpperCase()).concat((by['Day Players']||[]).map(x=>x.name.toUpperCase()));
+      const cast=(s.cast||[]).slice().sort(castCmp).filter(c=>CAST[c]).map(c=>castNo(c)+' - '+String(CAST[c].ch||'').toUpperCase()).concat((by['Featured Extras']||[]).map(x=>x.name.toUpperCase()));
       const slug=[`${T(s.ie)}. ${tc(T(s.set))}`.replace(/\s+[–-]\s+/g,' – '),tc(T(s.dn))].filter(Boolean).join(' – ');const st=T(s.story);const d=day(sc);const iso=d&&DAYS[d]&&DAYS[d].iso;
       const facts=[`<span>${pgT(s.e8)} ${+s.e8===8?'pg':'pgs'}</span>`,st?`<span><i>Story Day</i> ${e(st.replace(/^(day|night)\s*(?=\d)/i,'').replace(/\d+/g,m=>(/NIGHT/i.test(s.dn)?'N':'D')+m))}</span>`:'',s.pg?`<span><i>Script Page${/[-–]/.test(s.pg)?'s':''}</i> ${e(String(s.pg).replace(/\s*[-–]\s*/,' – '))}</span>`:'',s.loc&&!String(s.set).toLowerCase().includes(String(s.loc).toLowerCase())?`<span><i>Location</i> ${e(s.loc)}</span>`:'',o.shoot&&d?`<span><i>Shoot Day</i> ${d}${iso?', '+e(md(iso)):''}</span>`:''].join('');
       if(i)b.push({k:'page'});
@@ -375,14 +375,14 @@
       if(T(s.syn))b.push({h:`<p class="syn">${e(T(s.syn))}</p>`});
       if(T(s.setg)||T(s.kreq))b.push({h:`<div class="f5"><div><span>Setting</span><p>${e(s.setg||'')}</p></div><div><span>Key Requirements</span><p>${e(s.kreq||'')}</p></div></div>`});
       const R=risks(sc);const rb=R.length?`<div class="ft"><section class="dc"><h3><i style="background:${catCol(SAFE)}"></i>NYU Special Scene Risk</h3>${R.map(r=>`<div class="nyu${r.lv!==1||r.risk?' big':''}"><div><b class="lv">${r.lv?'L'+r.lv:''}</b></div>${r.lv!==1||r.risk?`<div><span>Risk</span><p>${e(r.risk)}</p></div><div><span>Note</span><p>${e(r.note)}</p></div>`:''}</div>`).join('')}</section></div>`:'';
-      const nm=c=>cats().filter(x=>by[x]&&!['Background','Day Players',SAFE].includes(x)&&x!==c);
+      const nm=c=>cats().filter(x=>by[x]&&!['Background','Featured Extras',SAFE].includes(x)&&x!==c);
       if(!dep){const cs=nm('');const who=(s.cast||[]).filter(c=>CAST[c]).map(c=>String(CAST[c].ch||'')).filter(Boolean).sort((x,y)=>y.length-x.length);
         const its=c=>{let L=by[c].map(x=>{let w='',n=x.name;if(c==='Wardrobe'){const m=/^(.+?)[’']s\s+(.+)$/.exec(n)||/^(.+?)\s+·\s+(.+)$/.exec(n);if(m){w=m[1];n=m[2]}else{const k=who.find(z=>n.toLowerCase().startsWith(z.toLowerCase()+' '));if(k){w=tc(k);n=n.slice(k.length+1)}}}return {x,w:tc(w),n:n?n[0].toUpperCase()+n.slice(1):n}});
           if(c==='Wardrobe'){const G=[...new Set(L.map(y=>y.w))].sort((p,q)=>(p?0:1)-(q?0:1));L=G.flatMap(g=>L.filter(y=>y.w===g))}
           let wr='';return L.map(({x,w,n})=>{const t=detOf(sc,x.id);const look=[t.a,t.c,t.s,t.k].map(T).filter(Boolean).map(lowFirst).join(', ');const hw=w&&w!==wr?`<h4>${e(w)}</h4>`:'';wr=w;return `${hw}<div class="it im"><span>${counted(x)?x.qty||1:''}</span><div><b>${e(n)}</b>${look?`<p>${e(look)}</p>`:''}${T(t.w)?`<p>${e(T(t.w))}</p>`:''}</div></div>`}).join('')};
         const note=c=>T(DN[c])?`<p class="dn">Note: ${e(T(DN[c]))}</p>`:'';
         // a department note with nothing tagged still prints, under its department
-        const all=cats().filter(c=>!['Background','Day Players',SAFE].includes(c)&&(by[c]||T(DN[c])));
+        const all=cats().filter(c=>!['Background','Featured Extras',SAFE].includes(c)&&(by[c]||T(DN[c])));
         const L=all.map(c=>({c,n:cap(c),h:(by[c]?its(c):'')+note(c)}));
         if(bg){const m=/^(\d+) (.+)$/.exec(bg);const t=m?m[2]:bg;L.push({c:'Background',n:'Background',h:`<div class="it im"><span>${m?m[1]:''}</span><div><b>${e(t[0].toUpperCase()+t.slice(1))}</b></div></div>`+note('Background')})}
         if(L.length)b.push({cols:L});
@@ -413,9 +413,9 @@
   function setBox(sc){const s=S[sc];return `<div class="shsec"><div class="f"><label>Setting</label><textarea rows="2" onchange="GroveHouse.put(${q1(sc)},'setg',this.value)">${e(s.setg||'')}</textarea></div><div class="f" style="margin-top:8px"><label>Key Requirements</label><textarea rows="2" onchange="GroveHouse.put(${q1(sc)},'kreq',this.value)">${e(s.kreq||'')}</textarea></div></div>`}
   const dt=(sc,k,t,n,body)=>`<details class="ngrp" ${openS[k]?'open':''} ontoggle="GroveHouse.fold(${q1(k)},this.open)"><summary><b>${t}</b>${n?' · '+n:''}</summary>${body}</details>`;
   const sumOf=t=>FLD.map(([k])=>T(t[k])).filter(Boolean).join(', ');
-  function detBox(sc){const L=elsOf(sc).filter(x=>!['Background','Day Players',SAFE].includes(x.cat));const Q=S[sc].qs||{};const nQ=Object.values(Q).flat().filter(x=>T(x)).length;const nD=L.filter(x=>sumOf(detOf(sc,x.id))).length;
+  function detBox(sc){const L=elsOf(sc).filter(x=>!['Background','Featured Extras',SAFE].includes(x.cat));const Q=S[sc].qs||{};const nQ=Object.values(Q).flat().filter(x=>T(x)).length;const nD=L.filter(x=>sumOf(detOf(sc,x.id))).length;
     const items=cats().filter(c=>L.some(x=>x.cat===c)).map(c=>`<div class="hz-sg">${e(cap(c))}</div>`+L.filter(x=>x.cat===c).map(x=>{const t=detOf(sc,x.id);const k=sc+'|'+x.id;return `<details class="hz-si" ${openS[k]?'open':''} ontoggle="GroveHouse.fold(${q1(k)},this.open)"><summary><b>${e(x.name)}</b><span>${e(sumOf(t))}</span></summary><div class="hz-sf">${FLD.map(([f,l])=>`<label class="${f==='w'?'all':''}">${l}<input value="${e(t[f]||'')}" data-k="${e(k)}" data-f="${f}" onchange="GroveHouse.det(${q1(sc)},${q1(x.id)},'${f}',this.value)"></label>`).join('')}</div></details>`}).join('')).join('');
-    const DQ=cats().filter(c=>!['Background','Day Players',SAFE].includes(c));const uQ=DQ.filter(c=>(Q[c]||[]).length);
+    const DQ=cats().filter(c=>!['Background','Featured Extras',SAFE].includes(c));const uQ=DQ.filter(c=>(Q[c]||[]).length);
     const qs=uQ.map(c=>`<div class="hz-sg">${e(cap(c))}</div>`+Q[c].map((t,i)=>`<div class="hz-sq"><textarea rows="2" aria-label="Question ${i+1} for ${e(cap(c))}" data-k="${e(sc+c)}" data-f="${i}" onchange="GroveHouse.ask(${q1(sc)},${q1(c)},${i},this.value)">${e(t)}</textarea><button type="button" aria-label="Remove question ${i+1} for ${e(cap(c))}" onclick="GroveHouse.unask(${q1(sc)},${q1(c)},${i})">✕</button></div>`).join('')).join('');
     return `<div class="shsec hz-sp">${L.length?dt(sc,'det','Item Details',nD?`${nD} of ${L.length}`:'',items):''}${dt(sc,'qs','Questions',nQ||'',qs+`<select class="adddept" aria-label="Add a question" onchange="if(this.value)GroveHouse.addQ(${q1(sc)},this.value)"><option value="">+ Question For…</option>${DQ.map(c=>`<option value="${e(c)}">${e(cap(c))}</option>`).join('')}</select>`)}</div>`}
   {const s=document.createElement('style');s.textContent=`.hz-sp{display:flex;flex-direction:column;gap:8px}.hz-sg{font:900 12px Lato,sans-serif;margin:10px 0 4px;color:#111}.hz-si{border:1px solid #ddd6c9;background:#fff;margin-bottom:4px}.hz-si>summary{cursor:pointer;padding:7px 9px;display:flex;gap:10px;align-items:baseline;font-size:13px;color:#111;list-style:none}.hz-si>summary::-webkit-details-marker{display:none}.hz-si>summary b{flex:none;max-width:60%}.hz-si>summary span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
@@ -425,7 +425,7 @@
 #main:has(.sheetv){padding:12px 10px 40px}.sheetv{display:block!important}.sheetv .slist{position:static!important;max-height:190px;overflow:auto;margin-bottom:12px}.sheetv .sheet{min-width:0}.sheetv .shb,.sheetv .shh{padding:12px 10px}.hz-sp .adddept{max-width:100%}.sheetv .shmeta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.sheetv .shh>div:first-child{flex-wrap:wrap;gap:4px}}`;document.head.appendChild(s)}
   // the Elements tab: Setting under the synopsis, item details and questions under the departments
   if(typeof sheetTab==='function'){const _st=sheetTab;sheetTab=function(sc,E){let h=_st(sc,E);if(curTab(sc)!=='Breakdown'||!S[sc])return h;
-    const k='<div class="shsec"><h3>Cast, day players and background';const i=h.indexOf(k);h=i<0?h+setBox(sc):h.slice(0,i)+setBox(sc)+h.slice(i);return h+detBox(sc)}}
+    const k='<div class="shsec"><h3>Cast, Featured Extras and Background';const i=h.indexOf(k);h=i<0?h+setBox(sc):h.slice(0,i)+setBox(sc)+h.slice(i);return h+detBox(sc)}}
   // two elements merged into one: the details typed on either are kept
   function moved(from,to){for(const sc in S){const d=S[sc].eld;if(d&&d[from]){d[to]=Object.assign({},d[from],d[to]||{});delete d[from]}}}
   if(typeof elMerge==='function'){const _m=elMerge;elMerge=function(a,b){const r=_m(a,b);if(EL[a]&&!EL[b])moved(b,a);else if(EL[b]&&!EL[a])moved(a,b);save();return r}}

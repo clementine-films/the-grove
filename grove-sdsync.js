@@ -10,8 +10,8 @@
        A part joined into another scene (its id in that scene's x.sids) hands over its place on the schedule, its shots
        and its paperwork.
      - cast: each scene's cast is replaced; a cast member Script Desk no longer tags anywhere is removed
-       (e.g. re-tagged as a Day Player — their actor carries over to the Day Player's notes).
-     - elements (every category, Day Players included): what Script Desk attached to a scene and no longer tags comes
+       (e.g. re-tagged as a Featured Extra — their actor carries over to the Featured Extra's notes).
+     - elements (every category, Featured Extras included): what Script Desk attached to a scene and no longer tags comes
        off; an element left in no scene is removed. Re-categorized (Props → Set dressing) carries its details over.
        Elements added by hand on a breakdown sheet are never touched.
    IDs for anything created from Script Desk are worked out from the script itself, so two teammates taking in the
@@ -168,7 +168,7 @@
     moved({[k]:t});
     delete S[k];delete SCRIPTS[k];if(String(selSc)===k)selSc=t}
   /* renames made in Script Desk (Dec 16, P10): o.ren = [{c, tc, from, to, at}] (c 'cast' or a category's name). The cast member
-     keeps its number, actor and contacts; the element keeps its id, details and every link; a Day Player's or Background tag's
+     keeps its number, actor and contacts; the element keeps its id, details and every link; a Featured Extra's or Background tag's
      people, casting and release follow. Applied once each (link.ren keeps what was taken in). */
   function applyRen(L,notes){if(!Array.isArray(L)||!L.length)return;const done=[];
     for(const r of L){if(!r||!r.from||!r.to)continue;
@@ -182,7 +182,7 @@
     if(done.length&&notes)notes.push('Script Desk: renamed '+list(done))}
 
   function merge(o,lbl){lbl=lbl||'Script Desk';const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
-    foldCats();applyRen(o.ren,out.notes);
+    foldCats();if(window.GroveHire)o=GroveHire.applyMoves(o);applyRen(o.ren,out.notes);
     // a name changed here and not yet taken in by Script Desk: its old name still finds the same cast member
     const names={};for(const k in CAST)if(CAST[k].gch)names[castKey(CAST[k].gch.from)]=+k;for(const k in CAST)names[castKey(CAST[k].ch)]=+k;
     {const sdCast=new Set();for(const x of o.scenes||[])for(const nm of x.cast||[])sdCast.add(castKey(nm));for(const k in CAST)if(CAST[k].gch&&sdCast.has(castKey(CAST[k].ch)))delete CAST[k].gch;
@@ -248,17 +248,19 @@
   function tidy(off,fresh,castGone,moved,elGone){
     const used=new Set();for(const k in S)for(const c of S[k].cast||[])used.add(String(c));
     for(const k of Object.keys(CAST)){const c=CAST[k];if(!c.sd||used.has(String(k)))continue;
-      const dp=Object.values(EL).find(e=>e.cat==='Day Players'&&castKey(e.name)===castKey(c.ch));
+      const dp=Object.values(EL).find(e=>e.cat==='Featured Extras'&&castKey(e.name)===castKey(c.ch));
       if(dp){const t=[c.actor&&'Actor: '+c.actor,c.agent&&'Agent: '+c.agent].filter(Boolean).join(' · ');if(t&&!String(dp.notes||'').includes(t))dp.notes=(dp.notes?dp.notes+'\n':'')+t;
-        if(c.av&&c.av.length&&!(dp.av&&dp.av.length))dp.av=c.av;moved.push(c.ch+' to Day Players');try{if(window.GroveLinks)GroveLinks.castToDp(k,dp.name)}catch(x){console.error(x)}}
+        if(c.av&&c.av.length&&!(dp.av&&dp.av.length))dp.av=c.av;moved.push(c.ch+' to Featured Extras');try{if(window.GroveLinks)GroveLinks.castToDp(k,dp.name);if(window.GroveHire)GroveHire.budget('c',k,c.ch,dp.name,c.actor)}catch(x){console.error(x)}}
       else castGone.push(c.ch);
       delete CAST[k];if(String(castSel)===String(k))castSel=null}
     // elements left in no scene
     for(const id of off){const e=EL[id];if(!e||elScenes(id).length)continue;
+      // a Featured Extra Script Desk made Cast: the person goes with them
+      if(e.cat==='Featured Extras'){const ck=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===castKey(e.name));if(ck!=null){if(!CAST[ck].actor)try{CAST[ck].actor=GrovePeople.dpPP(e.name).name||''}catch(x){}moved.push(e.name+' to Cast');CAST[ck].hire='dp';try{GroveLinks.dpToCast(e.name,ck);GroveHire.budget('d',ck,e.name,CAST[ck].ch,CAST[ck].actor)}catch(x){console.error(x)}delete EL[id];if(elSel===id)elSel=null;continue}}
       const to=[...fresh].map(x=>EL[x]).find(t=>t&&t.id!==id&&t.cat!==e.cat&&t.name.toLowerCase()===e.name.toLowerCase());
       if(to){if((to.qty||1)===1&&(e.qty||1)>1)to.qty=e.qty;to.f=Object.assign({},e.f||{},to.f||{});to.cont=Object.assign({},e.cont||{},to.cont||{});
         if(e.notes&&!to.notes)to.notes=e.notes;if(e.av&&e.av.length&&!(to.av&&to.av.length))to.av=e.av;if((e.links||[]).length&&!(to.links||[]).length)to.links=e.links;
-        if(e.cat!=='Day Players')moved.push(e.name+' to '+to.cat)}
+        if(e.cat!=='Featured Extras')moved.push(e.name+' to '+to.cat)}
       else elGone.push(e.name);
       delete EL[id];if(elSel===id)elSel=null}
   }
@@ -282,14 +284,14 @@
   function delCast(k){for(const sc in S){const s=S[sc];if((s.cast||[]).includes(+k))s.cast=s.cast.filter(x=>x!==+k)}delete CAST[k];castSel=null;render()}
   const fdOn=()=>typeof PROD!=='undefined'&&PROD&&PROD.sd&&PROD.sd.kind==='fd';
   {const _cp=castPanel;castPanel=function(){const h=_cp();const k=castSel;if(!h||!CAST[k])return h;
-    if(fdOn()&&CAST[k].sd)return h+`<div class="sec"><b>From the imported script</b><div class="cutb"><button class="btn sm" onclick="GroveBoard.castAs('${k}','dp')">Make Day Player</button><button class="btn sm" onclick="if(this.dataset.ok){GroveBoard.castAs('${k}','x')}else{this.dataset.ok=1;this.textContent='Confirm: not a character'}">Not a character</button></div></div>`;
+    if(fdOn()&&CAST[k].sd)return h+`<div class="sec"><b>From the imported script</b><div class="cutb"><button class="btn sm" onclick="GroveBoard.castAs('${k}','dp')">Make Featured Extra</button><button class="btn sm" onclick="if(this.dataset.ok){GroveBoard.castAs('${k}','x')}else{this.dataset.ok=1;this.textContent='Confirm: not a character'}">Not a character</button></div></div>`;
     if(castScenes(k).some(sc=>S[sc].src==='sd'))return h;
     return h+`<div class="sec"><button class="btn sm danger" onclick="if(this.dataset.ok){GroveSD.delCast('${k}')}else{this.dataset.ok=1;this.textContent='Confirm: remove from every scene'}">Delete cast member</button></div>`}}
   {const st=document.createElement('style');st.textContent=`.cutmk{display:inline-block;background:#111;color:#fff;font-size:9.5px;font-weight:700;text-transform:capitalize;padding:1px 5px;border-radius:3px;margin-right:6px;vertical-align:1px}
     .cutsec{background:#fff4ec;border-left:4px solid #bd5103}.cutb{display:flex;gap:8px;margin-top:8px}`;document.head.appendChild(st)}
 
-  // a Day Player made from imported cast can go back to Cast
-  {const _ep=elPanel;elPanel=function(){const h=_ep();const e=EL[elSel];if(!h||!e||e.cat!=='Day Players'||!fdOn())return h;
+  // a Featured Extra made from imported cast can go back to Cast
+  {const _ep=elPanel;elPanel=function(){const h=_ep();const e=EL[elSel];if(!h||!e||e.cat!=='Featured Extras'||!fdOn())return h;
     const key=GroveBoard.fdKey(e.name);if(((PROD.fdc||{})[key])!=='dp')return h;
     return h+`<div class="sec"><button class="btn sm" onclick="GroveBoard.castAs('${key.replace(/'/g,"\\'")}',null)">Move back to Cast</button></div>`}}
 
@@ -303,8 +305,8 @@
     const body={kind:'g',h,sc:{cols:SC.cols,rows:SC.rows,cell:SC.cell}};
     // names changed here on Script Desk cast and elements (P10): Script Desk renames them the same way
     {const ren=[];for(const k in CAST){const c=CAST[k];if(c.gch&&c.gch.from)ren.push({c:'cast',from:c.gch.from,to:c.ch,at:c.gch.at||0})}
-      for(const id in EL){const e=EL[id];if(!e.gnm||!e.gnm.from)continue;const C=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name===e.cat)||{};const sdc=(C.sdn&&C.sdn[0])||e.cat;ren.push({c:sdc,from:e.gnm.from,to:e.name,at:e.gnm.at||0})}
-      body.ren=ren}if(window.GroveClear&&GroveClear.sdOut){try{Object.assign(body,GroveClear.sdOut())}catch(x){}}
+      for(const id in EL){const e=EL[id];if(!e.gnm||!e.gnm.from)continue;const C=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name===e.cat)||{};const sdc=e.cat==='Featured Extras'?'Day Players':(C.sdn&&C.sdn[0])||e.cat;ren.push({c:sdc,from:e.gnm.from,to:e.name,at:e.gnm.at||0})}
+      if(window.GroveHire)ren.push(...GroveHire.movesOut());body.ren=ren}if(window.GroveClear&&GroveClear.sdOut){try{Object.assign(body,GroveClear.sdOut())}catch(x){}}
     // characters whose actor is under 18 (People › Minor) go to Script Desk as minors
     try{const h=GroveBoard&&GroveBoard.handle&&GroveBoard.handle();const mn=[];if(h)for(const r of h.all('pp')){const p=r.d||{};if(p.kind==='cast'&&p.minor&&p.ck&&CAST[p.ck])mn.push(CAST[p.ck].ch)}body.mn=mn}catch(x){}const j=JSON.stringify(body);if(j===lastOut)return;lastOut=j;
     col.doc('g_'+PROD.sd.id).set(body,{merge:true}).catch(()=>{lastOut=''})}catch(e){}}

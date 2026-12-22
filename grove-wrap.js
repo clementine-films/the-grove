@@ -100,7 +100,7 @@
       const row=x=>`<tr class="${x.done?'dn':''}"><td><input type="checkbox" class="wr-ck" aria-label="Done" ${x.done?'checked':''} ${ed?'':'disabled'} onchange="GroveWrap.dl(${a(x.id)},'done',this.checked)"></td><td><input class="wr-in b" data-k="dl:${e(x.id)}:n" aria-label="Deadline" value="${e(x.n)}" ${ed?'':'disabled'} onchange="GroveWrap.dl(${a(x.id)},'n',this.value)"></td><td><input type="date" class="wr-fld" aria-label="Date" value="${e(x.d||'')}" ${ed?'':'disabled'} onchange="GroveWrap.dl(${a(x.id)},'d',this.value)"></td><td>${!x.done&&late(x.d)?tag('LATE'):''}</td><td class="act">${ed?`<button class="wr-x" aria-label="Delete" onclick="GroveWrap.dlDel(${a(x.id)},this)">✕</button>`:''}</td></tr>`;
       const add=ed?`<tr><td></td><td colspan="4"><input class="wr-add" aria-label="Add a deadline" placeholder="Add a deadline…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveWrap.dlAdd(this.value)"></td></tr>`:'';
       if(L.length||ed)g+=grp('dl','Deadlines',L.length?(n.dl?`${n.dl} open${nx?' · next '+md(nx.d):''}`:'all done'):'',tbl([44,null,170,80,40],['','Deadline','Date','',''],L.map(row).join('')+add),'',n.dl>0||!L.length)}
-    if(F.sig.length){const order=['Cast','Day Players','Background','Locations','Crew Deal Memos'];const L=F.sig.slice().sort((x,y)=>order.indexOf(x.g)-order.indexOf(y.g));
+    if(F.sig.length){const order=['Cast','Featured Extras','Background','Locations','Crew Deal Memos'];const L=F.sig.slice().sort((x,y)=>order.indexOf(x.g)-order.indexOf(y.g));
       g+=grp('sig','Signatures',`${n.sig} to sign`,tbl([null,170,170,110,80],['Name','For','As','Status',''],L.map(r=>`<tr><td><b>${e(r.n)}</b></td><td>${e(r.g)}</td><td>${r.g==='Locations'?'':e(r.as)}</td><td>${tag(r.st===2?'SENT':'NOT SENT',r.st===2?'y':'')}</td><td class="act">${go(r.id?`GroveShell.tool('clear','Releases');GroveClear.rpick('${r.id}')`:`GroveShell.tool('clear','Releases')`)}</td></tr>`).join('')),'',true)}
     if(F.out.length||F.school){const S={rent:'Rented',bar:'Buy and return',borrow:'Borrowed'};
       const rows=F.out.slice().sort((x,y)=>(x.ret||'9')<(y.ret||'9')?-1:1).map(r=>`<tr><td><b>${e(r.n)}</b>${r.q>1?` × ${r.q}`:''}</td><td>${e(S[r.src]||'')}</td><td>${e(r.from)}</td><td class="${r.late?'bad':''}">${e(md(r.ret))}${r.late?tag('LATE'):''}</td><td>${e(r.who)}</td><td class="act">${go(`GroveShell.tool('needs','Returns');GroveNeeds.pick('${r.id}')`)}</td></tr>`).join('')
@@ -134,10 +134,10 @@
     if(ag==='SPA')return [['con','Performer contracts and background paperwork, with deal memos and side letters','sag'],['exg','Exhibit G · production time reports','ptime'],['fcl','Final Cast List Information Sheet','pcast']];
     return []}
   const WHERE={pcast:['Print cast list','GroveWrap.printCast()'],ptime:['Print time record','GroveWrap.printTime()'],budget:['Budget & Books',`GroveShell.tool('budget');GroveBB.tab('Print & Reports')`]};
-  // performers: cast and day players (background too on Micro-Budget, where everyone signs)
+  // performers: cast and featured extras (background too on Micro-Budget, where everyone signs)
   function performers(){const L=[];const P=window.GrovePeople;if(!P||typeof CAST==='undefined')return L;
-    Object.keys(CAST).sort((x,y)=>(+x||0)-(+y||0)).forEach(k=>{let p=null;try{p=P.castPP(k)}catch(x){}const nm=p?P.nameOf(p):'';if(!nm)return;L.push({pid:p.id,key:'c'+k,name:nm,role:(CAST[k]||{}).ch||'',union:p.union||'',kind:'Cast'})});
-    try{P.dpRoles().forEach(r=>{const p=P.dpPP(r);if(p&&p.name)L.push({pid:p.id,key:'d'+r,name:p.name,role:r,union:p.union||'',kind:'Day Player'})})}catch(x){}
+    Object.keys(CAST).sort((x,y)=>(+x||0)-(+y||0)).forEach(k=>{let p=null;try{p=P.castPP(k)}catch(x){}const nm=p?P.nameOf(p):'';if(!nm)return;L.push({pid:p.id,key:'c'+k,name:nm,role:(CAST[k]||{}).ch||'',union:p.union||'',kind:GroveHire.ofCast(k)})});
+    try{P.dpRoles().forEach(r=>{const p=P.dpPP(r);if(p&&p.name)L.push({pid:p.id,key:'d'+r,name:p.name,role:r,union:p.union||'',kind:GroveHire.ofRole(r)||'Featured Extra'})})}catch(x){}
     return L}
   // the days each performer worked: shoot days already past (or with a DPR filed) where the DPR lists them
   function worked(){const out={},t=today();if(!window.GroveDPR)return out;
@@ -157,7 +157,7 @@
     let g=grp('pk','Closing packet',items.length?`${nd} of ${items.length} done`:'',tbl([44,null,110,170],['','','Done',''],items.map(row).join('')+add),'',2);
     if(P.length){const sag=pid=>window.GroveClear&&H().canSee('clear')?safe(()=>GroveClear.sagFor(pid),[]):[];
       const rows=P.map(p=>{const w=Wk[p.key]||[];const typed=w.filter(x=>Object.values(x.T).some(v=>v&&v.typed)).length;
-        return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}${p.kind==='Day Player'?tag('DAY PLAYER','k'):''}</td><td>${e(p.union||'')}</td><td>${w.length?`Day${w.length>1?'s':''} ${runs(w.map(x=>x.d))}`:''}</td><td>${w.length?`${typed} of ${w.length} typed`:''}</td></tr>`}).join('');
+        return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}${['Principal','Supporting'].includes(p.kind)?'':tag(p.kind.toUpperCase(),'k')}</td><td>${e(p.union||'')}</td><td>${w.length?`Day${w.length>1?'s':''} ${runs(w.map(x=>x.d))}`:''}</td><td>${w.length?`${typed} of ${w.length} typed`:''}</td></tr>`}).join('');
       g+=grp('perf','Performers',P.length,tbl([null,190,170,120,120],['Name','Role','Union','Days worked','Times on DPRs'],rows),'',2)}
     return o+`<div class="wr-gs">${g}</div>`}
 
@@ -176,7 +176,7 @@
     const mon=F.money.filter(r=>r.exp||!date(r.due,nm(r),[(back(r)?'Get back ':'Pay ')+money(r.amt),de(r)].filter(Boolean).join(' · '))).map(r=>({n:/^re:/.test(r.k)?de(r)||nm(r):nm(r),d:[money(r.amt),/^re:/.test(r.k)?'Reimbursement':cp(de(r))].filter(Boolean).join(' · '),k:r.exp?2:back(r)?1:0}));
     const cols=(t1,L,G)=>{const X=G.map(([h,f])=>[h,L.filter(f)]).filter(x=>x[1].length);if(X.length)secs.push({t:t1,bands:[{h:X.map(x=>x[0]),c:X.map(x=>x[1])}]})};
     if(dl.length)secs.push({t:'Deadlines',bands:[{h:['No Date Yet'],c:[dl]}]});if(rl.length)secs.push({t:'Returns',bands:[{h:['No Date Yet'],c:[rl]}]});
-    cols('Signatures',F.sig.map(r=>({n:r.n,d:[{'Crew Deal Memos':'Deal Memo',Locations:'Location Release',Cast:'Cast Release','Day Players':'Day Player Release',Background:'Background Release'}[r.g]||(cp(r.g)===r.n?'':cp(r.g)),r.g==='Locations'?'':GroveHouse.tc(r.as)].filter(Boolean).join(' · '),st:r.st})),[['Not Sent Yet',x=>x.st!==2],['Sent, Waiting To Be Signed',x=>x.st===2]]);
+    cols('Signatures',F.sig.map(r=>({n:r.n,d:[{'Crew Deal Memos':'Deal Memo',Locations:'Location Release',Cast:'Cast Release','Featured Extras':'Featured Extra Release',Background:'Background Release'}[r.g]||(cp(r.g)===r.n?'':cp(r.g)),r.g==='Locations'?'':GroveHouse.tc(r.as)].filter(Boolean).join(' · '),st:r.st})),[['Not Sent Yet',x=>x.st!==2],['Sent, Waiting To Be Signed',x=>x.st===2]]);
     cols('Money',mon,[['To Pay',x=>x.k===0],['To Get Back',x=>x.k===1],['Receipt Missing',x=>x.k===2]]);
     const P={};const pa=(d,n,x)=>(P[d]=P[d]||[]).push({n,d:x||''});F.dpr.forEach(r=>pa(r.d,{'Not signed':'Sign the DPR','Not approved':'Approve the DPR','No DPR':'Fill out the DPR'}[r.st]||'DPR'));
     F.os.forEach(x=>x.miss.forEach(m=>{const [a1,...b1]=String(m).split(' · ');pa(x.d,a1,b1.join(' · ').replace(/^./,c=>c.toUpperCase()))}));

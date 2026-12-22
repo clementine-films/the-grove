@@ -146,7 +146,7 @@
   const ck=n=>String(n).toUpperCase().replace(/\s*\(.*?\)\s*/g,'').trim();
   function fdChoices(o,fdc){const out=JSON.parse(JSON.stringify(o));for(const s of out.scenes||[]){const keep=[],dps=[];
       for(const n of s.cast||[]){const v=fdc[ck(n)];if(v==='dp')dps.push(n[0].toUpperCase()+n.slice(1).toLowerCase());else if(v!=='x')keep.push(n)}
-      s.cast=keep;if(dps.length)s.bd=(s.bd||[]).concat([['Day Players',dps]])}return out}
+      s.cast=keep;if(dps.length)s.bd=(s.bd||[]).concat([['Featured Extras',dps]])}return out}
   function castAs(k,v){if(!PROD||!PROD.sd||PROD.sd.kind!=='fd')return;const c=CAST[k];const key=c?ck(c.ch):ck(k);if(!key)return;
     PROD.fdc=Object.assign({},PROD.fdc||{});if(v)PROD.fdc[key]=v;else delete PROD.fdc[key];
     PROD.sdApplied='';if(sdTake()){castSel=null;render();saveNow()}}

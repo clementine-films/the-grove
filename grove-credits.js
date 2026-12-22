@@ -5,7 +5,7 @@
      opening = company, "a film by", title, cast, casting, music, costume, editor, production designer, DP, executive producers,
      producers, writers, director. Shorts start with a SHORT opening (company, "a film by", title); everything else is on the
      end cards (her answer). End cards = director, writers, producers, executive producers, DP, production designer, editor,
-     music, costume, casting, co-producers (+ Starring on a short). Crawl = cast in order of appearance, day players, stunts,
+     music, costume, casting, co-producers (+ Starring on a short). Crawl = cast in order of appearance, featured extras, stunts,
      crew by department, post, music, catering, thanks, legal lines.
    Names: People's credits name (Info Form), cast fallback = legal name (flagged to confirm), crew fallback = Full Name.
    A name retyped here stays in Credits; once the credits are LOCKED (signed by producer and director) it is written to the
@@ -106,7 +106,7 @@
     card('end','Director of Photography',by('Director of Photography'));card('end','Production Designer',by('Production Designer'));card('end','Edited by',by('Edited by'));
     card('end','Music by',mus,musN);card('end','Costume Designer',by('Costume Designer'));card('end','Casting by',by('Casting by'));card('end','Co-Producers',by('Co-Producers'));
     if(short)card('end','Starring',casts);
-    // crawl: cast in order of appearance, day players, then crew by department
+    // crawl: cast in order of appearance, featured extras, then crew by department
     const dps=P.filter(p=>p.kind==='dp').sort((x,y)=>String(x.role).localeCompare(String(y.role)));
     if(casts.length||dps.length){line('crawl','h',{x:'Cast'});casts.forEach(p=>line('crawl','p',{r:tcase((typeof CAST!=='undefined'&&CAST[p.ck]||{}).ch||''),who:[{pid:p.id}],cast:1}));dps.forEach(p=>line('crawl','p',{r:tcase(p.role||''),who:[{pid:p.id}],cast:1}))}
     const rows=[];for(const p of crew)(p.roles||[]).forEach((r,i)=>{if(!T(r.title)||cardOf(r.title))return;rows.push({p,r,i})});

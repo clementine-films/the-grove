@@ -70,7 +70,7 @@
     if(CM){for(const x of CM.cast){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().castPP(x.ck),kind:'cast',call:x.wcall,out:x.release,label:x.ch})}
       for(const x of CM.dps){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().dpPP(x.role),kind:'dp',call:x.wcall,out:x.release,label:x.role})}}
     else for(const ck in ct){const pp=GP().castPP(ck);if(seen.has(pp.id))continue;seen.add(pp.id);people.push({id:pp.id,p:pp,kind:'cast',call:ct[ck].call,out:ct[ck].out,label:`${(CAST[ck]||{}).ch||''}`})}
-    if(!CM)for(const role of GP().dpRoles()){const sc=strips.filter(r=>String((S[r.sc].d||{})['Day Players']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role));if(!sc.length)continue;
+    if(!CM)for(const role of GP().dpRoles()){const sc=strips.filter(r=>String((S[r.sc].d||{})['Featured Extras']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role));if(!sc.length)continue;
       const pp=GP().dpPP(role);if(seen.has(pp.id))continue;seen.add(pp.id);const f=Math.min(...sc.map(r=>r.start)),l=Math.max(...sc.map(r=>r.end));
       people.push({id:pp.id,p:pp,kind:'dp',call:Math.floor((f-P.prep)/5)*5,out:l+P.release,label:role})}
     for(const x of GP().crewRoles()){if(seen.has(x.p.id))continue;seen.add(x.p.id);const pp=x.p;people.push({id:pp.id,p:pp,kind:'crew',call:null,out:null,label:(pp.roles||[]).map(r=>r.title).filter(Boolean).join(' / '),dept:x.r.dept||''})}
@@ -95,7 +95,7 @@
       if(it.kit&&kits[it.kit]){if(seenKit.has(it.kit))continue;seenKit.add(it.kit);const inK=Object.values(g).filter(x=>x.kit===it.kit&&!x.hide&&eqOn(x,F.d));
         items.push({k:'kit:'+it.kit,name:kits[it.kit].name||'Kit',sub:inK.map(x=>x.name).join(', '),grp:kits[it.kit].dept||it.dept,eq:1});continue}
       items.push({k:'eq:'+id,name:it.name,sub:n>1?'× '+n:'',grp:it.dept,eq:1})}
-    const skip=['Cast','Day Players','Background','Production notes','Intimacy','Minors','Safety / NYU level','Permit / insurance','Light / weather','Visual effects'];const els=new Set();(F.L?F.L.rows:[]).filter(r=>r.t==='STRIP').forEach(r=>(S[r.sc].els||[]).forEach(e=>els.add(e)));
+    const skip=['Cast','Featured Extras','Background','Production notes','Intimacy','Minors','Safety / NYU level','Permit / insurance','Light / weather','Visual effects'];const els=new Set();(F.L?F.L.rows:[]).filter(r=>r.t==='STRIP').forEach(r=>(S[r.sc].els||[]).forEach(e=>els.add(e)));
     for(const e of els){const x=EL[e];if(!x||skip.includes(x.cat))continue;items.push({k:'el:'+e,name:x.name,sub:(x.qty||1)>1?'× '+x.qty:'',grp:x.cat})}
     return items}
   const critDefault=it=>it.eq&&/^camera$/i.test(it.grp);

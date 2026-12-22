@@ -1,5 +1,5 @@
 /* The Grove · the Shot List, typed straight into the table (Arsh Dhillon, Dec 18).
-   Every field is its own cell. Tab moves across, Return moves down; Type, Lens, Rig, Movement, G&E, Cast, Day Players, Day and
+   Every field is its own cell. Tab moves across, Return moves down; Type, Lens, Rig, Movement, G&E, Cast, Featured Extras, Day and
    Reset suggest as you type, and Type, Lens, Rig, Movement and G&E offer Create for anything new. Each scene ends in a blank row:
    typing in it makes the next shot, which the Schedule puts on its day. Clicking a shot's letter opens its panel.
    Each cell saves in place, as its own Undo step. The table is never redrawn while the cursor is in it (soft): a redraw asked
@@ -13,7 +13,7 @@
   // × and x, ″ and " are the same thing typed two ways
   const low=t=>String(t??'').trim().toLowerCase().replace(/×/g,'x').replace(/[″”“]/g,'"');const $m=()=>document.getElementById('main');
   const touch=()=>matchMedia('(pointer:coarse)').matches;
-  const NAME={sh:'Shot',type:'Type',lens:'Lens',rig:'Rig',mv:'Movement',gne:'G&E',act:'Action',cast:'Cast',dp:'Day Players & BG',sched:'Day',blk:'Blocking (min)',reh:'Rehearsal (min)',tk:'Takes',reset:'Reset'};
+  const NAME={sh:'Shot',type:'Type',lens:'Lens',rig:'Rig',mv:'Movement',gne:'G&E',act:'Action',cast:'Cast',dp:'Featured Extras & BG',sched:'Day',blk:'Blocking (min)',reh:'Rehearsal (min)',tk:'Takes',reset:'Reset'};
   const MANY=['type','mv','gne','cast','dp'],NUM=['blk','reh','tk'],MAKE=['type','lens','rig','mv','gne'],LIST=['type','lens','rig','mv','gne','cast','dp','sched','reset'];
 
   // ---------- what a cell says
@@ -49,7 +49,7 @@
   const rowOf=row=>$m().querySelector(row.startsWith('new:')?`tr[data-new="${CSS.escape(row.slice(4))}"]`:`tr[data-shot="${CSS.escape(row)}"]`);
   document.addEventListener('pointerover',ev=>{const tr=ev.target.closest&&ev.target.closest('.slr');if(tr)wake(tr)},true);
   const CLICK={bd:x=>window.GroveSB?GroveSB.cell(x):'',pk:x=>pkCell(x)};
-  function cols(){const C=[['sh','Shot',50],['bd','Boards',62],['type','Type',76],['lens','Lens',56],['rig','Rig',64],['mv','Movement',72],['gne','G&amp;E',92],['act','Action On Screen',0],['cast','Cast',44],['dp','Day Players &amp; BG',84],
+  function cols(){const C=[['sh','Shot',50],['bd','Boards',62],['type','Type',76],['lens','Lens',56],['rig','Rig',64],['mv','Movement',72],['gne','G&amp;E',92],['act','Action On Screen',0],['cast','Cast',44],['dp','Featured Extras &amp; BG',84],
       ['sched','Day',36],['blk','Blocking<div class="u">(min)</div>',52],['reh','Rehearsal<div class="u">(min)</div>',58],['tk','Takes<div class="u">(no.)</div>',42],['reset','Reset',56],['pk','Pickup-Safe',92]];
     const b=sbOn(),d=dpCol();return C.filter(c=>c[0]==='sh'||c[0]==='act'||(colOn('sl',c[0])&&(c[0]!=='bd'||b)&&(c[0]!=='dp'||d)))}
   const dragOn=()=>!!(window.GroveSplit&&GroveSplit.active()&&innerWidth>700&&can()&&[GroveSplit.state().a,GroveSplit.state().b].some(p=>p==='Day Shooting Order'||p==='Lighting Plan'));
@@ -107,7 +107,7 @@
     if(NUM.includes(c)){if(!v)return {set:y=>{y[c]=null}};const n=/^=/.test(v)&&window.GroveKeys?GroveKeys.math(v):+v.replace(/\s*min$/i,'');return n==null||isNaN(n)||n<0?{bad:''}:{set:y=>{y[c]=n}}}
     if(c==='sh'){let n=v.toUpperCase();const p=String(sc).toUpperCase();n=n.startsWith(p)&&n.length>p.length?n.slice(p.length):n.replace(/^\d+(?=[A-Z])/,'');n=n.trim();if(!n||n===p)return {bad:''};
       if(Object.values(SEQ.shots).some(y=>y!==x&&scBase(y.sc)===scBase(sc)&&String(y.sh)===n))return {bad:`Sc ${scBase(sc)} already has a shot ${scBase(sc)}${n}`};return {set:y=>{y.sh=n}}}
-    const L=offers(sc,c),F=GroveCombo.F[c],made=[];const bad=t=>c==='cast'?`“${t}” isn’t in Sc ${sc}’s cast`:c==='dp'?`Sc ${sc} has no day player “${t}”`:c==='sched'?`There is no Day ${t.replace(/^day\s*/i,'')}`:'';
+    const L=offers(sc,c),F=GroveCombo.F[c],made=[];const bad=t=>c==='cast'?`“${t}” isn’t in Sc ${sc}’s cast`:c==='dp'?`Sc ${sc} has no featured extra “${t}”`:c==='sched'?`There is no Day ${t.replace(/^day\s*/i,'')}`:'';
     const one=t=>{const q=low(t);const own=x&&MAKE.includes(c)&&[].concat(x[c]||[]).find(y=>low(y)===q);if(own)return own;
       if(chosen&&chosen.c===c&&chosen.s.some(y=>low(y)===q)){const y=chosen.s.find(y=>low(y)===q);if(!L.some(o=>o.v===y))made.push(y);return y}
       const m=c==='sched'?L.filter(o=>o.t===q.replace(/^day\s*/,'')||low(o.l)===q):whole&&F&&c!=='lens'?L.filter(o=>low(o.v)===q):find(L,q);if(m.length)return m[0].v;if(F){made.push(t);return t}return undefined};
@@ -209,7 +209,7 @@
     return out.map(r=>r.map(v=>v.trim()))}
   // a first row of column names: each column goes where its name says, in any order
   const HEAD={sc:'scene sc scenenumber sceneno',sh:'shot shotnumber shotno',type:'type shottype size shotsize',lens:'lens lenses',rig:'rig rigs support camerasupport',mv:'movement move cameramovement cameramove',gne:'ge gande gripelectric gripandelectric griplighting',
-    act:'action actiononscreen description shotdescription whatitcovers',cast:'cast castids',dp:'dayplayers dayplayersbg dayplayersandbg',sched:'day shootday shootingday',blk:'blocking blockingmin',reh:'rehearsal rehearsalmin',tk:'takes',reset:'reset'};
+    act:'action actiononscreen description shotdescription whatitcovers',cast:'cast castids',dp:'featuredextras featuredextrasbg featuredextrasandbg dayplayers dayplayersbg dayplayersandbg',sched:'day shootday shootingday',blk:'blocking blockingmin',reh:'rehearsal rehearsalmin',tk:'takes',reset:'reset'};
   const headOf=v=>{const q=v.toLowerCase().replace(/[^a-z]/g,'');return q&&Object.keys(HEAD).find(c=>HEAD[c].split(' ').includes(q))};
   function header(r){const C=r.map(headOf);if(C.filter(Boolean).length<2||C.filter(Boolean).length*3<r.filter(Boolean).length)return null;return C.map((c,n)=>c&&C.indexOf(c)===n?c:null)}
   // "2A" → scene 2, shot A. null = no scene in it, 0 = a scene that isn't here

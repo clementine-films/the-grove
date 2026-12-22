@@ -1,5 +1,5 @@
 /* The Grove · People · Casting (agreed with Arsh Dec 8, canvas 53–56 + 54a, 54b, 55a–55c).
-   Roles come from the script: Cast (the Schedule's cast list), Day Players (the Day Players tags) and Background
+   Roles come from the script: Cast (the Schedule's cast list), Featured Extras (the Featured Extras tags) and Background
    (scene background counts and tags, plus roles added here). Only people being met are listed.
      castcfg     (area people) {dates:{bd,post,aud,cb,offer,reh}, cal:{k: on the Calendar}, cnt:{k: weeks before Day 1}, proj:{…breakdown}, roles:{rk:{size,gender,age,desc,req,sides,need}}, extra:[{rk,name}]}
      cand~<id>   {name, roles:[rk], st:{rk:{round 0–4, out '', choice, aud, cb, on}}, union, home, hire, links:{head,res,reel,tape},
@@ -67,7 +67,7 @@
     const mk=(rk,kind,id,name,scs,extra)=>{scs=[...new Set(scs.map(String))].sort(scSort);const e8=scs.reduce((s,k)=>s+(+(S[k]||{}).e8||0),0);out.push(Object.assign({rk,kind,id,name,scs,e8,days:scDays(scs)},extra||{}))};
     castKs().forEach(ck=>mk('c:'+ck,'cast',ck,(CAST[ck]||{}).ch||('Cast #'+ck),Object.keys(S).filter(k=>(S[k].cast||[]).some(x=>String(x)===String(ck)))));
     let dps=[];try{dps=GrovePeople.dpRoles()}catch(x){}
-    dps.forEach(r=>mk('d:'+r,'dp','',r,Object.keys(S).filter(k=>tags((S[k].d||{})['Day Players']).includes(r))));
+    dps.forEach(r=>mk('d:'+r,'dp','',r,Object.keys(S).filter(k=>tags((S[k].d||{})['Featured Extras']).includes(r))));
     const bg={};for(const k of Object.keys(S)){const s=S[k];const L=tags((s.d||{})['Background']);let hit=false;
       for(const t of L){const m=/^(\d+)\s*[x×]?\s+(.+)$/i.exec(t);const nm=(m?m[2]:t).toUpperCase();const n=m?+m[1]:0;const b=bg[nm]=bg[nm]||{scs:[],n:0};b.scs.push(k);b.n=Math.max(b.n,n);hit=true}
       if(!hit&&+s.bg>0){const b=bg.BACKGROUND=bg.BACKGROUND||{scs:[],n:0};b.scs.push(k);b.n=Math.max(b.n,+s.bg)}}
@@ -76,7 +76,8 @@
     for(const r of out){const o=c.roles[r.rk]||{};if(r.kind==='bg'&&o.need!=null&&o.need!=='')r.need=+o.need||0}
     return out}
   const roleOf=rk=>roles().find(r=>r.rk===rk)||null;
-  const roleLabel=r=>r.kind==='cast'?`${r.id} · ${r.name}`:r.kind==='dp'?`DP · ${r.name}`:`BG · ${r.name}`;
+  const hiredAs=r=>r.kind==='cast'?GroveHire.ofCast(r.id):r.kind==='dp'?GroveHire.ofRole(r.name):'Background';
+  const roleLabel=r=>r.kind==='cast'?`${r.id} · ${r.name}`:r.kind==='dp'?`${hiredAs(r)==='Background'?'BG':'FE'} · ${r.name}`:`BG · ${r.name}`;
   const nice=s=>String(s||'').toLowerCase().replace(/(^|[\s\-–])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
 
   // ---------- candidates
@@ -131,6 +132,7 @@
   .cs-ymn{display:inline-flex;flex-wrap:nowrap;white-space:nowrap}.cs-ymn button{white-space:nowrap;font:700 11px Lato,sans-serif;padding:2px 8px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;margin-left:-1.5px}.cs-ymn button:first-child{margin-left:0}
   .cs-ymn button.on{font-weight:900}.cs-ymn button.on.y{background:#d3ecd2;color:#12501a}.cs-ymn button.on.m{background:#fbe7a1;color:#5a4200}.cs-ymn button.on.n{background:#f8d9dc;color:#8a0010}.cs-ymn button.on.k{background:#111;color:#fff}
   .cs-ymn button:disabled{cursor:default}
+  select.cs-hire{width:100%;padding:4px 4px;font-size:12.5px}.cs-sort{display:flex;gap:8px;align-items:center}.cs-sort .cl-btn{min-width:104px}.cs-sort select{width:150px;padding:4px;font-size:12.5px}
   .cs-res{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 8px;text-transform:capitalize}.cs-res.y{background:#d3ecd2;color:#12501a}.cs-res.m{background:#fbe7a1;color:#5a4200}.cs-res.n{background:#f8d9dc;color:#8a0010}
   .cs-in{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid #c9c0b0;background:#fff;padding:3px 6px;color:#111}
   .cs-fin{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid transparent;background:transparent;padding:5px 7px;color:#111}.cs-fin:hover,.cs-fin:focus{border-color:#c9c0b0;background:#fff;outline:0}.cs-fin.b{font-weight:700}
@@ -157,7 +159,7 @@
   .cs-pr td{border:1px solid #1a1a1a;height:30px;padding:2px 6px;vertical-align:middle;overflow-wrap:anywhere}.cs-pr p{margin:0 0 10px;font-size:12.5px;line-height:1.5}
   .cs-pr .bar{background:var(--th);color:#fff;border:1px solid #1a1a1a;font-weight:900;padding:3px 6px;display:flex;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   `;
-  function addCss(){try{GroveClear.addCss()}catch(x){}if(document.getElementById('csCss'))return;const s=document.createElement('style');s.id='csCss';s.textContent=css;document.head.appendChild(s)}
+  function addCss(){try{GroveClear.addCss()}catch(x){}if(document.getElementById('castCss'))return;const s=document.createElement('style');s.id='castCss';s.textContent=css;document.head.appendChild(s)}
   const tbl=(w,heads,rows,min,cls)=>`<div class="cl-ox"><table class="cl-t ${cls||''}" style="min-width:${min||w.reduce((a,x)=>a+(x||190),0)}px"><colgroup>${w.map(x=>x?`<col style="width:${x}px">`:'<col>').join('')}</colgroup><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
   const grp=(key,t,cnt,body,dflt,right)=>{const op=open.has(key)?open.get(key):!!dflt;return `<details class="cl-g" ${op?'open':''} ontoggle="GroveCast.tog('${e(key)}',this.open)"><summary><span class="car">▸</span><b>${t}</b><span class="cnt">${cnt}</span>${right?`<span class="r">${right}</span>`:''}</summary>${body}</details>`};
   const seg=(opts,cur,fn)=>`<div class="cl-seg" role="group">${opts.map(o=>{const [k,l]=Array.isArray(o)?o:[o,o];return `<button type="button" class="${k===cur?'on':''}" onclick="GroveCast.${fn}('${e(k)}')">${l}</button>`}).join('')}</div>`;
@@ -176,17 +178,21 @@
     h+=`<div class="cl-sum"><span><b>${R.length}</b>role${R.length===1?'':'s'}</span><span><b>${st.filter(n=>n===4).length}</b>cast</span><span><b>${st.filter(n=>n===3).length}</b>offer out</span><span><b>${st.filter(n=>n===2).length}</b>auditioning</span><span><b>${st.filter(n=>n===1).length}</b>open</span></div>`;
     h+=grp('dates','Casting dates',d1?'Day 1 is '+wd(d1):'',`<div class="cs-dates">${DATES.map(([k,l])=>`<div><label><span>${l}${soon(c.dates[k])}</span><input type="date" class="cl-fld" ${dis} value="${e(c.dates[k]||'')}" onchange="GroveCast.date('${k}',this.value)"></label><label class="cs-cal"><input type="checkbox" class="cl-ck" ${c.cal[k]?'checked':''} ${dis} onchange="GroveCast.calTick('${k}',this.checked)">Calendar</label>${c.cnt[k]&&d1?`<div class="cs-cnt">${c.cnt[k]} week${c.cnt[k]===1?'':'s'} before Day 1</div>`:''}</div>`).join('')}</div>`,true,
       ed&&d1?`<button class="cl-btn s" onclick="event.preventDefault();GroveCast.rule()">6 · 5 · 4 · 3 · 2 · 1 weeks before Day 1</button>`:'');
-    const W=[50,0,190,110,90,70,190,170],HD=['ID','Character','Scenes','Works','Meeting','Yes','Status','Cast'];
+    const W=[50,0,146,170,100,84,60,176,150],HD=['ID','Character','Hired As','Scenes','Works','Meeting','Yes','Status','Cast'];
+    const hire=r=>{const v=hiredAs(r);return ed?`<select class="cl-fld cs-hire" aria-label="Hired as · ${e(r.name)}" onclick="event.stopPropagation()" onchange="GroveHire.set(decodeURIComponent('${qk(r.rk)}'),this.value)">${v?'':'<option value="" selected>Choose</option>'}${GroveHire.OPTS.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`:e(v)};
     const m=r=>!ql||(r.name+' '+forRole(r.rk).concat(bgFor(r.rk)).map(x=>x.name).join(' ')).toLowerCase().includes(ql);
     const scTxt=r=>r.scs.length?(r.scs.length>3?`${r.scs.length} scenes`:'Sc '+r.scs.join(', '))+' · '+pgs(r.e8)+(r.e8>8?' pgs':' pg'):'';
     const row=r=>{const s=roleStat(r);const yes=s.L.filter(x=>curRes(x,r.rk)==='y').length;
-      return `<tr class="r" onclick="GroveCast.openRole('${qk(r.rk)}')"><td><b>${e(r.kind==='cast'?r.id:'')}</b></td><td><span class="cs-lk">${e(r.name)}</span></td><td>${scTxt(r)}</td><td>${daysLabel(r.days)}</td><td>${s.L.length||''}</td><td>${yes||''}</td><td>${lad(s.n,RSTAT)}</td><td>${s.n===4?`<b>${e(s.who)}</b>`:s.gone&&window.GroveGo?`<span onclick="event.stopPropagation()">${GroveGo.fact(e(s.gone.c.name+' · '+s.gone.book),{t:'people',p:'Roster',f:'.gp-f select|Booking',o:{run:['GrovePeople.at',s.gone.c.pid]},title:'People › Roster'})}</span>`:e(s.who||'')}</td></tr>`};
+      return `<tr class="r" onclick="GroveCast.openRole('${qk(r.rk)}')"><td><b>${e(r.kind==='cast'?r.id:'')}</b></td><td><span class="cs-lk">${e(r.name)}</span></td><td>${hire(r)}</td><td>${scTxt(r)}</td><td>${daysLabel(r.days)}</td><td>${s.L.length||''}</td><td>${yes||''}</td><td>${lad(s.n,RSTAT)}</td><td>${s.n===4?`<b>${e(s.who)}</b>`:s.gone&&window.GroveGo?`<span onclick="event.stopPropagation()">${GroveGo.fact(e(s.gone.c.name+' · '+s.gone.book),{t:'people',p:'Roster',f:'.gp-f select|Booking',o:{run:['GrovePeople.at',s.gone.c.pid]},title:'People › Roster'})}</span>`:e(s.who||'')}</td></tr>`};
     const bgRow=r=>{const L=bgFor(r.rk);const n=L.filter(x=>x.bst==='Confirmed').length;
-      return `<tr class="r" onclick="GroveCast.openRole('${qk(r.rk)}')"><td></td><td><span class="cs-lk">${e(r.name)}</span>${r.need?` <b>× ${r.need}</b>`:''}</td><td>${scTxt(r)}</td><td>${daysLabel(r.days)}</td><td>${L.filter(x=>x.bst!=='Passed').length||''}</td><td></td><td><b>${n}${r.need?' of '+r.need:''}</b> confirmed</td><td></td></tr>`};
-    const G=(k,t,L,fn,empty)=>grp('r:'+k,t,String(L.length),L.length?tbl(W,HD,L.filter(m).map(fn).join(''),900):`<div style="padding:4px 16px 16px">${empty}</div>`,true);
+      return `<tr class="r" onclick="GroveCast.openRole('${qk(r.rk)}')"><td></td><td><span class="cs-lk">${e(r.name)}</span>${r.need?` <b>× ${r.need}</b>`:''}</td><td>Background</td><td>${scTxt(r)}</td><td>${daysLabel(r.days)}</td><td>${L.filter(x=>x.bst!=='Passed').length||''}</td><td></td><td><b>${n}${r.need?' of '+r.need:''}</b> confirmed</td><td></td></tr>`};
+    const G=(k,t,L,fn,empty)=>grp('r:'+k,t,String(L.length),L.length?tbl(W,HD,L.filter(m).map(fn).join(''),1066):`<div style="padding:4px 16px 16px">${empty}</div>`,true);
+    // roles saved under Day Players before Dec 22: each one sorted here, once
+    const SR=R.filter(r=>!hiredAs(r)&&m(r));if(SR.length)h+=grp('r:sort','Hired As · To Choose',String(SR.length),tbl([0,300,160,180,110],['Character','Hired As','Lines','Scenes','Works'],SR.map(r=>{const sp=GroveHire.speaks(r.name),v=GroveHire.suggest(r.name),K=qk(r.rk);
+      return `<tr class="r" onclick="GroveCast.openRole('${K}')"><td><span class="cs-lk">${e(r.name)}</span></td><td><div class="cs-sort" onclick="event.stopPropagation()">${ed?`<button class="cl-btn s o" onclick="GroveHire.set(decodeURIComponent('${K}'),${e(JSON.stringify(v))})">${v}</button><select class="cl-fld" aria-label="Hired as · ${e(r.name)}" onchange="GroveHire.set(decodeURIComponent('${K}'),this.value)"><option value="">Other</option>${GroveHire.OPTS.filter(o=>o!==v).map(o=>`<option>${o}</option>`).join('')}</select>`:''}</div></td><td>${sp.length?'Speaks in Sc '+e(sp.join(', ')):'No lines'}</td><td>${scTxt(r)}</td><td>${daysLabel(r.days)}</td></tr>`}).join(''),900),true);
     h+=G('cast','Cast',R.filter(r=>r.kind==='cast'),row,'Cast come from the script: tag them in Script Desk or the Schedule’s Scene Data.');
-    h+=G('dp','Day Players',R.filter(r=>r.kind==='dp'),row,'Tag Day Players in Script Desk or the Schedule’s Scene Data.');
-    h+=G('bg','Background',R.filter(r=>r.kind==='bg'),bgRow,'No background in the script yet.');
+    h+=G('dp','Featured Extras',R.filter(r=>r.kind==='dp'&&hiredAs(r)==='Featured Extra'),row,'Tag Featured Extras in Script Desk or the Schedule’s Scene Data.');
+    h+=G('bg','Background',R.filter(r=>r.kind==='bg'||(r.kind==='dp'&&hiredAs(r)==='Background')),r=>r.kind==='bg'?bgRow(r):row(r),'No background in the script yet.');
     return h}
 
   // ---------- 54 Candidates · 54b Background
@@ -318,9 +324,8 @@
   function projDef(){const h=H();const doc=(h&&h.doc)||{};let dir='',prod='';try{const cr=GrovePeople.all().filter(p=>p.kind==='crew');const by=re=>cr.filter(p=>(p.roles||[]).some(r=>re.test(r.title||''))).map(p=>p.name).filter(Boolean).join(', ');dir=by(/^director$/i);prod=by(/^producer$/i)}catch(x){}
     const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b).map(d=>DAYS[d].iso).filter(Boolean);const pl=((doc.places||[])[0])||{};
     return {title:title(),format:'',producer:prod,director:dir,genre:'',union:window.GroveDetails?GroveDetails.agName(GroveDetails.get('agreement')):'',logline:'',shoot:ks.length?(ks.length>1?`${md(ks[0])} – ${mdy(ks[ks.length-1])}`:mdy(ks[0])):'',place:[pl.city,pl.state].filter(Boolean).join(', '),pay:'',how:'',by:''}}
-  // a cast role's size is set on the person (People › Roster › Cast type); day players keep theirs here
-  const sizeOf=(r,o)=>{if(r.kind!=='cast')return o.size||SIZE[r.kind];const ck=r.rk.slice(2);if(castSup(ck))return 'Supporting';return o.size&&o.size!=='Supporting'?o.size:'Lead'};
-  const SIZE={cast:'Lead',dp:'Day Player',bg:'Background'};
+  // what the role is hired as (Hired As, in Roles); a lead still reads as Lead in the breakdown
+  const sizeOf=(r,o)=>{const v=hiredAs(r);return v==='Principal'?(o.size&&!['Supporting','Day Player','Featured'].includes(o.size)?o.size:'Lead'):v||o.size||''};
   // 1.8 home 13: these read live everywhere; a copy typed here before only fills a gap
   const LIVE=['title','producer','director','shoot','place','union'];
   function projNow(c){const D=projDef(),P=Object.assign({},D,c.proj);for(const k of LIVE)P[k]=D[k]||(c.proj||{})[k]||'';return P}
@@ -332,7 +337,7 @@
     for(const r of roles()){const o=c.roles[r.rk]||{};if(o.skip)continue;const n=r.days.length;const size=sizeOf(r,o);
       if(r.kind==='bg'){paras.push(B(r.name)+X(` · Background${r.need?` · ${r.need} ${r.need===1?'person':'people'}`:''}${n?` · ${n} day${n===1?'':'s'}`:''}`)+(o.desc?'\n'+X(o.desc):''));continue}
       const ga=[o.gender,o.age].filter(Boolean).join(', ');
-      paras.push(B(r.name)+X(` · ${size}${ga?' · '+ga:''}${n?` · ${n} day${n===1?'':'s'}`:''}`)+([o.desc,o.req].filter(Boolean).length?'\n'+X([o.desc,o.req].filter(Boolean).join(' ').trim()):''))}
+      paras.push(B(r.name)+X(`${size?' · '+size:''}${ga?' · '+ga:''}${n?` · ${n} day${n===1?'':'s'}`:''}`)+([o.desc,o.req].filter(Boolean).length?'\n'+X([o.desc,o.req].filter(Boolean).join(' ').trim()):''))}
     if(P.how||P.by)paras.push(X(`To submit: ${P.how||''}${P.by?`${P.how?' ':''}by ${wd(P.by)}`:''}`.trim().replace(/\.?$/,'.')));
     return paras}
   function bdHTML(){const c=cfg(),P=projNow(c),ed=canEdit(),dis=ed?'':'disabled';
@@ -346,7 +351,6 @@
     const R=roles();
     const rl=R.map(r=>{const o=c.roles[r.rk]||{};const K=qk(r.rk);const key='b:'+r.rk;const op=open.has(key)?open.get(key):false;const f=(l,k,full)=>`<label class="${full?'full':''}"><span>${l}</span><input ${dis} value="${e(o[k]||'')}" onchange="GroveCast.roleSet('${K}','${k}',this.value)"></label>`;
       return `<details class="cs-role" ${op?'open':''} ontoggle="GroveCast.tog('${e(key)}',this.open)"><summary><span class="car">▸</span> ${e(roleLabel(r))}</summary><div class="cs-g2 cs-bd">
-        ${r.kind!=='dp'?'':`<label><span>Size of role</span><select ${dis} onchange="GroveCast.roleSet('${K}','size',this.value)">${['Lead','Supporting','Day Player','Featured'].map(v=>`<option ${(o.size||SIZE[r.kind])===v?'selected':''}>${v}</option>`).join('')}</select></label>`}
         <label><span>Days on set</span><input disabled value="${r.days.length||''}"></label>${r.kind==='bg'?'':f('Gender','gender')+f('Age range','age')}
         <label class="full"><span>Description</span><textarea ${dis} onchange="GroveCast.roleSet('${K}','desc',this.value)">${e(o.desc||'')}</textarea></label>${r.kind==='bg'?'':f('Special requirements','req',true)}
         ${r.kind==='bg'?'':`<div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="cs-lbl" style="margin:0">Sides</span><input ${dis} aria-label="Sides scenes" placeholder="Scenes, e.g. 5" value="${e(o.sides||'')}" style="width:140px" onchange="GroveCast.roleSet('${K}','sides',this.value)">${typeof PROD!=='undefined'&&PROD&&PROD.sd&&PROD.sd.kind!=='fd'?`<a class="cs-lk" href="https://clementine-films.github.io/script-desk/" target="_blank" rel="noopener">Open in Script Desk${AR}</a>`:''}</div>`}

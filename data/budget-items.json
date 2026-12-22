@@ -4857,12 +4857,15 @@
 ]
 },
 "3903": {
-"name": "Silent Bits",
-"items": [
-{
-"name": "Allowance",
-"unit": "Allow"
-}
+"name": "Featured Extras",
+"labor": "bg",
+"phases": [
+"Fitting",
+"Shoot"
+],
+"extras": [
+"Wardrobe Allowance",
+"Overtime"
 ]
 },
 "3904": {

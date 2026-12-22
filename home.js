@@ -222,7 +222,7 @@
   const DATA_URL='data/sag-aftra-rates-2026.json';
   const AG_NAMES={MICRO:'Micro-Budget',STUDENT:'Student',SPA:'Short Project',UPA:'Ultra Low Budget',MPA:'Moderate Low Budget',LBA:'Low Budget'};
   const AG_ORDER=['MICRO','STUDENT','SPA','UPA','MPA','LBA'];
-  const CAST_ROLES=['Main Cast','Supporting','Day Player','Background','Stand-in','Stunt Performer'];
+  const CAST_ROLES=['Main Cast','Supporting','Day Player','Featured Extra','Background','Stand-in','Stunt Performer'];
   const CAST_UNION=['','SAG-AFTRA Member','SAG-AFTRA Eligible','EQUITY','Non-Union'];
   const CREW_UNION=['','Non-Union','IATSE','Teamsters','DGA'];
   const UNITS=['Hour','Day','Week','Flat','Per item','Per person'];

@@ -1,7 +1,7 @@
 /* The Grove · links that follow a rename, and nothing left behind by a cut or a delete (fix-1 1.5 = P10, 1.6 = P11).
    Most tools point at a place, a role or a day by its name or number. When that name or number changes, every tool's
    saved records are walked here and their links moved with it, in the same Undo step as the change itself.
-   - rename(kind, a, b): kind 'loc' (a location), 'dp' (a Day Player role), 'bg' (a Background tag).
+   - rename(kind, a, b): kind 'loc' (a location), 'dp' (a Featured Extra role), 'bg' (a Background tag).
      A link is: a value that is exactly the old name, an item of a list of names, a key of a map keyed by the name,
      a short key that ends with it ('loc:Orchard', 'F3|ph|Orchard', 'd:Regular'), and a record id that ends with it
      (clr~loc~Orchard, its signed copy clx~loc~Orchard, pbx~F3_ph_Orchard, pp~d<role>). The Schedule's own records
@@ -56,14 +56,14 @@
     let n=0;
     for(const r of h.all()){if(OWN.has(r.t))continue;if(opt.only&&!opt.only(r))continue;const d=clone(r.d==null?null:r.d);
       let c=d&&typeof d==='object'?walk(d,a,b,pre):0;
-      // Day Player people, their releases and signed copies are filed under the role
+      // Featured Extra people, their releases and signed copies are filed under the role
       let nid=null;if(kind==='loc'||kind==='dp'||kind==='bg'){nid=idTo(r.id,a,b)}
       if(kind==='dp'&&r.t==='pp'&&d&&d.kind==='dp'&&d.role===b)nid=nid||('pp~d'+b.toLowerCase().replace(/[^a-z0-9]+/g,'_'));
       if(!c&&!nid)continue;
       if(moveRec(h,r,nid,d)){n++;if(nid&&nid!==r.id)moveSens(h,r.id,nid)}}
     if(kind==='dp'){// the person's id is made from the role: their release and its signed copy go with them
       const from='pp~d'+a.toLowerCase().replace(/[^a-z0-9]+/g,'_'),to='pp~d'+b.toLowerCase().replace(/[^a-z0-9]+/g,'_');
-      for(const [p,q] of [['clr~'+from,'clr~'+to],['clx~'+from,'clx~'+to],['clm~'+from,'clm~'+to]]){const r=h.get(p);if(r&&!h.get(q)){h.put(q,{t:r.t,ar:r.ar,w:r.w,d:clone(r.d)});asMove(h,()=>h.remove(p));n++}}
+      for(const [p,q] of [['clr~'+from,'clr~'+to],['clx~'+from,'clx~'+to],['clm~'+from,'clm~'+to],['cla~'+from,'cla~'+to]]){const r=h.get(p);if(r&&!h.get(q)){h.put(q,{t:r.t,ar:r.ar,w:r.w,d:clone(r.d)});asMove(h,()=>h.remove(p));n++}}
       moveSens(h,from,to)}
     return n}
 
@@ -196,19 +196,28 @@
   /* an element renamed (here, or in Script Desk): the roles made from its words follow */
   const ROLEREC=new Set(['pp','cand','cses','castcfg','clr','ifq','cast']);
   function elRenamed(e,was){if(!e||!was)return;const q=e.qty>1?' ('+e.qty+')':'';const R=(k,a,b)=>rename(k,a,b,{only:r=>ROLEREC.has(r.t)});
-    if(e.cat==='Day Players'){try{dpRen(was,e.name)}catch(x){}R('dp',was,e.name);if(q)R('dp',was+q,e.name+q)}
+    if(e.cat==='Featured Extras'){try{dpRen(was,e.name)}catch(x){}R('dp',was,e.name);if(q)R('dp',was+q,e.name+q)}
     if(e.cat==='Background'){const U=x=>String(x).toUpperCase();R('bg',U(was),U(e.name));if(q)R('bg',U(was+q),U(e.name+q));R('bg',was,e.name)}}
 
-  /* a cast member re-tagged as a Day Player (Script Desk or a new draft): their person record, contacts, release and its
-     signed copy become the Day Player's, so Casting, People and Clearances keep them */
-  function castToDp(ck,role){const h=H();if(!h||!role)return;const from='pp~c'+String(ck).replace(/[^A-Za-z0-9]/g,'_'),to='pp~d'+String(role).toLowerCase().replace(/[^a-z0-9]+/g,'_');
-    const p=h.get(from);if(p&&!h.get(to)){const d=Object.assign({},clone(p.d||{}),{kind:'dp',role});delete d.ck;h.put(to,{t:p.t,ar:p.ar,w:p.w,d});asMove(h,()=>h.remove(from));moveSens(h,from,to)}
-    for(const [a,b] of [['clr~'+from,'clr~'+to],['clx~'+from,'clx~'+to],['clm~'+from,'clm~'+to]]){const r=h.get(a);if(r&&!h.get(b)){h.put(b,{t:r.t,ar:r.ar,w:r.w,d:clone(r.d)});asMove(h,()=>h.remove(a))}}
-    // casting: the role's candidates and sessions move from the cast role to the Day Player role
-    rename('dp','c:'+ck,'d:'+role,{only:r=>r.t==='cand'||r.t==='cses'||r.t==='castcfg'})}
+  /* a cast member re-tagged as a Featured Extra (Script Desk or a new draft): their person record, contacts, release and its
+     signed copy become the Featured Extra's, so Casting, People and Clearances keep them */
+  function castToDp(ck,role){const from='pp~c'+String(ck).replace(/[^A-Za-z0-9]/g,'_'),to='pp~d'+String(role).toLowerCase().replace(/[^a-z0-9]+/g,'_');personMove(from,to,{kind:'dp',role},['ck'],'c:'+ck,'d:'+role);
+    keyed('cast',ck,'dp',role,'c'+ck,'d'+role,'c:'+ck,'r:'+role)}
+  /* and back: a Featured Extras role that is Cast now (Hired As, or a character moved in Script Desk) */
+  function dpToCast(role,ck){const from='pp~d'+String(role).toLowerCase().replace(/[^a-z0-9]+/g,'_'),to='pp~c'+String(ck).replace(/[^A-Za-z0-9]/g,'_');personMove(from,to,{kind:'cast',ck:String(ck)},['role'],'d:'+role,'c:'+ck);
+    keyed('dp',role,'cast',ck,'d'+role,'c'+ck,'r:'+role,'c:'+ck)}
+  // the person record, contacts, release, agreement and signed copies, and everything filed under the person's id or the casting role
+  function personMove(from,to,add,drop,ra,rb){const h=H();if(!h)return;
+    const p=h.get(from);if(p&&!h.get(to)){const d=Object.assign({},clone(p.d||{}),add);for(const k of drop)delete d[k];h.put(to,{t:p.t,ar:p.ar,w:p.w,d});asMove(h,()=>h.remove(from));moveSens(h,from,to)}
+    for(const x of ['clr~','clx~','clm~','cla~']){const r=h.get(x+from);if(r&&!h.get(x+to)){h.put(x+to,{t:r.t,ar:r.ar,w:r.w,d:clone(r.d)});asMove(h,()=>h.remove(x+from))}}
+    rename('id',from,to);rename('id',ra,rb,{only:r=>r.t==='cand'||r.t==='cses'||r.t==='castcfg'})}
+  // the call sheet's typed times, the DPR's lines and reminders, each keyed its own way
+  function keyed(f0,k0,f1,k1,da,db,ma,mb){const h=H();if(!h)return;
+    for(const r of h.all('cs')){const d=clone(r.d||{});const v=(d[f0]||{})[k0];if(v==null)continue;delete d[f0][k0];d[f1]=d[f1]||{};if(d[f1][k1]==null)d[f1][k1]=v;h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d})}
+    rename('id',da,db,{only:r=>r.t==='dpr'});rename('id',ma,mb,{only:r=>/^rem/.test(r.t)})}
 
   // ids the Schedule will drop on its next save because they moved (a renamed location's own record)
   const MOVED=new Map();const willMove=id=>MOVED.set(id,Date.now()+60000);const moved=id=>{const t=MOVED.get(id);if(t&&t>Date.now()){MOVED.delete(id);return true}MOVED.delete(id);return false};
 
-  window.GroveLinks={set,moved,willMove,castToDp,elRenamed,budgetDrop,ledgerDrop,sceneRen,sceneMap,rename,loc,days,seqDays,sceneGone,walk,tok,idTo};
+  window.GroveLinks={set,moved,willMove,castToDp,dpToCast,elRenamed,budgetDrop,ledgerDrop,sceneRen,sceneMap,rename,loc,days,seqDays,sceneGone,walk,tok,idTo};
 })();

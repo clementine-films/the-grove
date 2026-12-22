@@ -175,7 +175,7 @@ ok('Grove: the Dawn beat with its Montage tag; the gym',g[DAWNP].dn==='DAWN'&&g[
 ok('Grove 8: picture car, car mount, rain towers arrive; moving vehicle special scene arrives',g['8'].els.includes('Vehicles:Picture car')&&g['8'].els.includes('Special equipment:Car mount')&&g['8'].els.includes('Special effects:Rain towers')&&g['8'].risk.includes('vehicles.d'));
 ok('Grove 8: the estimate counts the effects and vehicle time',await G.evaluate(()=>est('8').calc.elements>0));
 ok('Grove: Script Days arrive (1 Flashback 1, 11 1985)',g['1'].story==='Flashback 1'&&g['11'].story==='1985');
-ok('Grove: Nurse arrives as a Day Player',await G.evaluate(()=>Object.values(EL).some(e=>e.cat==='Day Players'&&/nurse/i.test(e.name))));
+ok('Grove: Nurse arrives as a Featured Extra',await G.evaluate(()=>Object.values(EL).some(e=>e.cat==='Featured Extras'&&/nurse/i.test(e.name))));
 ok('Grove: Sarah arrives as a minor',await G.evaluate(()=>Object.values(CAST).some(c=>c.ch==='SARAH'&&c.minor)));
 // page totals count an intercut once; each side is timed on the whole scene
 await G.evaluate(()=>{page='Schedule';schTab='Board';render()});await G.waitForTimeout(500);

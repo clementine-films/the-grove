@@ -129,8 +129,8 @@ export default async function(page,ok,shot,errs){
   ok('scene removed: its clearance goes with its paper and music cue',!sg.clc&&!sg.clx&&!sg.clq);
   ok('scene removed: shots were there to start with',seqHas4);
 
-  // ---------- 4. a Day Player renamed in Elements: People, Casting and the release follow
-  const dp=await ev(()=>{const e=Object.values(EL).find(x=>x.cat==='Day Players');return e?{id:e.id,name:e.name}:null});
+  // ---------- 4. a Featured Extra renamed in Elements: People, Casting and the release follow
+  const dp=await ev(()=>{const e=Object.values(EL).find(x=>x.cat==='Featured Extras');return e?{id:e.id,name:e.name}:null});
   if(dp){await ev(dp=>{const h=GroveShell.handle();const id='pp~d'+dp.name.toLowerCase().replace(/[^a-z0-9]+/g,'_');
       h.put(id,{t:'pp',ar:'people',w:['people','call'],d:{kind:'dp',role:dp.name,name:'Dana Ray'}});h.put('clr~'+id,{t:'clr',ar:'clear',w:['clear'],d:{st:3,on:'2026-12-01'}});
       h.put('cand~t9',{t:'cand',ar:'people',w:['people'],d:{name:'Sam Lee',roles:['d:'+dp.name],st:{['d:'+dp.name]:{round:2}}}})},dp);await wait(800);
@@ -138,10 +138,10 @@ export default async function(page,ok,shot,errs){
     const inp=page.locator('.sec .f input').first();await inp.click();await inp.fill(dp.name+' Two');await page.keyboard.press('Tab');await wait(1600);
     const r=await ev(n=>{const h=GroveShell.handle();const nid='pp~d'+(n+' Two').toLowerCase().replace(/[^a-z0-9]+/g,'_');const oid='pp~d'+n.toLowerCase().replace(/[^a-z0-9]+/g,'_');
       return {p:(h.get(nid)||{}).d,old:!!h.get(oid),rel:!!h.get('clr~'+nid),relOld:!!h.get('clr~'+oid),cand:(h.get('cand~t9')||{d:{}}).d.roles,dp:GrovePeople.dpRoles()}},dp.name);
-    ok('Day Player renamed: the person moves with the role',r.p&&r.p.name==='Dana Ray'&&r.p.role===dp.name+' Two'&&!r.old);
-    ok('Day Player renamed: the release stays with them',r.rel&&!r.relOld);
-    ok('Day Player renamed: Casting candidates follow',JSON.stringify(r.cand)===JSON.stringify(['d:'+dp.name+' Two']));
-  }else ok('Day Player renamed: sample has a Day Player',false);
+    ok('Featured Extra renamed: the person moves with the role',r.p&&r.p.name==='Dana Ray'&&r.p.role===dp.name+' Two'&&!r.old);
+    ok('Featured Extra renamed: the release stays with them',r.rel&&!r.relOld);
+    ok('Featured Extra renamed: Casting candidates follow',JSON.stringify(r.cand)===JSON.stringify(['d:'+dp.name+' Two']));
+  }else ok('Featured Extra renamed: sample has a Day Player',false);
 
   // ---------- 5. Script Desk renames: a character renamed there keeps its number and actor; one renamed here isn't undone
   const sd=await ev(()=>{const o={scenes:Object.keys(S).filter(k=>S[k].cast&&S[k].cast.length).slice(0,2).map(k=>({num:k,key:'k'+k,ie:'INT',loc:S[k].set,tod:S[k].dn,cast:S[k].cast.map(c=>CAST[c].ch==='JUNE'?'JUNIPER':CAST[c].ch),bd:[]})),ren:[{c:'cast',tc:'cast',from:'JUNE',to:'JUNIPER',at:1}]};
