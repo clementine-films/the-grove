@@ -182,10 +182,45 @@
     return v?h.replace('<div class="sqbar">',`<div class="sqbar"><span class="rv-on"><span class="rv-dot" style="background:${v.c[1]}"></span>${e(v.name)} · current for this day</span>`):h};
 
   // ---------- printing
-  function printItem(d,ver){const L=versions(d);const i=L.findIndex(v=>v.id===ver.id);
-    return {k:'rev',house:1,l:`Shot List · Day ${dayN(d)} · ${ver.name}`,foot:`Shot List  ·  Day ${dayN(d)}  ·  ${ver.name}`,file:`Shot List_D${dayN(d)}_${ver.name.replace(/\./g,'')}`,
-      fn:th=>{const t=tableHTML(d,L,i,false).replace(/<button[^>]*>[^<]*<\/button>/g,'');
-        return GroveHouse.wrap({t:'Shot List',run:`Shot List, Day ${dayN(d)}, ${ver.name}`,land:1,th,r:`<b>Day ${dayN(d)}, ${e(ver.name)}</b>${[DAYS[d]&&DAYS[d].date,ver.v?[String(ver.v.by||'').replace(/ · /g,', '),ver.v.at?'Revised '+md(ver.v.at):''].filter(Boolean).join(', '):''].filter(Boolean).map(e).join('<br>')}`},`<div class="cs-pr" style="--th:${th}"><div style="height:8px;background:${ver.c[1]};border:1px solid #111;margin:0 0 8px"></div>${t}</div>`)}}}
+  // the day's version as she approved it (Dec 22): shot numbers of what changed at the top, scenes in black, and in a changed
+  // cell the new value on the revision's color with the old one small under it. An omitted shot is one gray crossed-out row
+  function printDoc(d,ver,th){const T=s=>String(s??'').trim(),L=versions(d),i=L.findIndex(v=>v.id===ver.id),as=ver.kind==='as',base=baseOf(d,L,i),D=base?diff(d,base,ver,as):{},B={},rows=rowsOf(d,ver),K=SEQ.key||{};if(base)rowsOf(d,base).forEach(x=>B[x.k]=x);
+    for(const k in D)if(D[k].gone&&B[k]&&!B[k].cut)rows.push(Object.assign({},B[k],{out:1}));
+    const F=[['name','Shot'],['ty','Type'],['lens','Lens'],['rg','Rig'],['mv','Movement'],['light','Light'],['act','Action'],['cast','Cast'],['tk',as?'Taken':'Takes']];
+    const turn=x=>/^Turnaround/.test(x.lk||''),lit=x=>x.light?`<i class="lid${K[x.light]&&K[x.light].nat?' nat':''}">${e(x.light)}</i>${turn(x)?'<svg class="tnr" viewBox="0 0 32 32" aria-label="Turnaround"><path d="M6 28V14a10 10 0 0 1 20 0v14M21 23l5 5 5-5"/></svg>':''}`:'';
+    const val=(x,f)=>f==='light'?lit(x):e(x[f]||'');
+    const isCh=(x,f)=>{const c=D[x.k];if(!c||c.add||c.gone||!B[x.k])return false;if(f==='light')return x.light!==B[x.k].light||turn(x)!==turn(B[x.k]);return c[f]!==undefined};
+    const off=x=>x.cut||x.ns||x.out,num=L2=>L2.map(x=>`<span>${e(x.name)}</span>`).join(' '),nm=(p,q)=>scCmp_(p.sc,q.sc)||String(p.name).localeCompare(String(q.name),undefined,{numeric:true});
+    rows.sort(nm);const isNew=x=>!off(x)&&!!(D[x.k]||{}).add,chg=x=>!off(x)&&!isNew(x)&&F.some(c=>isCh(x,c[0]));
+    // a shot omitted in an earlier revision stays off this one's list
+    const now=x=>!(x.cut&&B[x.k]&&B[x.k].cut);
+    const sum=[['Added',rows.filter(isNew)],['Omitted',rows.filter(x=>(x.cut||x.out)&&now(x))],['Not Shot',rows.filter(x=>x.ns)],['Changed',rows.filter(chg)]].filter(x=>x[1].length);
+    const who=v=>{const p=T(v.by).split(' · ');return [v.at?'Revised '+md(v.at):'',p[0]?'by '+p.join(', '):''].filter(Boolean).join(' ')};
+    const day=DAYS[d]&&DAYS[d].iso?new Date(DAYS[d].iso+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'';
+    const name=ver.kind==='master'?'':ver.name.replace(/ Rev\.$/,' Revision');
+    const b=[{h:`<header class="hd"><div><h1>Shot List${name?`<i class="rvc" style="background:${ver.c[1]}">${e(name)}</i>`:''}</h1><div class="s">${e((typeof PROD!=='undefined'&&PROD&&PROD.title)||'Untitled')}</div></div><div class="r"><b>Day ${dayN(d)}</b>${[e(day),ver.v?e(who(ver.v)):''].filter(Boolean).join('<br>')}</div></header>`}];
+    if(sum.length)b.push({h:`<div class="rvs">${sum.map(([n,x])=>`<h3>${n}</h3><p>${num(x)}</p>`).join('')}</div>`});
+    b.push({k:'ch',h:`<div class="rvt rvh">${F.map(c=>`<span>${c[1]}</span>`).join('')}<span></span></div>`});let sc=null;
+    for(const x of rows){if(!now(x))continue;if(x.sc!==sc){sc=x.sc;const s=S[sc]||{},pg=s.e8!=null&&typeof pages==='function'?pages(s.e8):'';
+        b.push({k:'sub',h:`<div class="rvsc"><b>Scene ${e(sc)}${s.set?', '+e(GroveHouse.ttl(String(s.set).toLowerCase())):''}</b><span>${[s.ie?e(s.ie):'',s.dn?e(GroveHouse.ttl(String(s.dn).toLowerCase())):'',pg?`${e(pg)} ${s.e8>8?'pages':'page'}`:''].filter(Boolean).join(', ')}</span></div>`})}
+      b.push({k:'row',h:`<div class="rvt${off(x)?' cut':isNew(x)?' add':''}">${F.map(c=>{const f=c[0];if(f==='name')return `<div><b>${e(x.name)}</b></div>`;if(f==='cast')return `<div>${(x.cast||[]).slice().sort(castCmp).map(n=>e(CAST[n]?GroveHouse.ttl(String(CAST[n].ch).toLowerCase()):castNo(n))).join('<br>')}</div>`;
+          if(!off(x)&&isCh(x,f))return `<div class="cg"><b>${val(x,f)||'None'}</b><small>${val(B[x.k],f)||'None'}</small></div>`;return `<div>${val(x,f)}</div>`}).join('')}<div class="as">${off(x)||isNew(x)||chg(x)?'*':''}</div></div>`})}
+    const run=`Shot List, Day ${dayN(d)}${name?', '+name:''}`;
+    return {run,foot:run,land:1,b,fill:p=>{p.style.setProperty('--r',p.classList.contains('bw')?'#cfcfcf':ver.c[1]);if(th)p.style.setProperty('--t',th)}}}
+  const pcss=`.hz-hd h1 .hz-rvc{font:600 24px/1 "EB Garamond",serif;letter-spacing:0;display:inline-block;vertical-align:6px;padding:4px 11px 6px;margin-left:16px}
+.hz-rvs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 16px;align-items:baseline;margin:-3px 0 14px;padding-left:9px}.hz-rvs h3{font:900 12px/1.5 Lato,sans-serif;margin:0;color:#111;text-transform:none;letter-spacing:0}.hz-rvs p{margin:0;font-size:13px;line-height:1.5}.hz-rvs span{display:inline-block;margin-right:11px}
+.hz-rvt{display:grid;grid-template-columns:46px 80px 70px 78px 86px 62px minmax(0,1fr) 62px 52px 14px;gap:0 6px;border-bottom:1px solid #77716a;font-size:13px;line-height:1.35;padding:0 0 0 9px}.hz-rvt>div{padding:6px 5px 7px 0;min-width:0;overflow-wrap:break-word}.hz-rvt>div:first-child b{font-size:14.5px}
+.hz-rvt small{display:block;font-size:10.5px;line-height:1.3;margin-top:2px;color:#5b6067!important;text-decoration:line-through}.hz-rvt .hz-cg{background:color-mix(in srgb,var(--r) 85%,#fff);padding-left:6px;margin-left:-6px}.hz-rvt .hz-cg>b{font-weight:900;font-size:13.5px;line-height:1.3}.hz-rvt .hz-cg+.hz-cg{border-left:1px solid #77716a}
+.hz-rvh{border-bottom:2px solid var(--t);font:900 12px/1.3 Lato,sans-serif;padding-bottom:5px}.hz-rvt .hz-as{font:900 18px/1.2 Lato,sans-serif;text-align:center;padding-right:0}
+.hz-rvsc{background:#141414;color:#fff;padding:5px 9px 6px;font:600 19px/1.1 "EB Garamond",serif}.hz-rvsc b{font-weight:600}.hz-rvsc span{font:700 12.5px Lato,sans-serif;margin-left:10px}
+.hz-rvt .hz-lid{display:inline-block;text-align:center;border:1.5px solid #111;background:#fff;color:#111;font:900 11.5px/17px Lato,sans-serif;padding:0 3px;min-width:19px}.hz-rvt .hz-lid.hz-nat{background:#f6d36b}.hz-rvt .hz-tnr{width:17px;height:17px;margin-left:5px;vertical-align:-4px;fill:none;stroke:#bd5103;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.hz-rvt small .hz-lid{border-width:1px;border-color:#5b6067;color:#5b6067;font-size:9px;line-height:12px;min-width:13px;padding:0 2px;background:linear-gradient(#5b6067,#5b6067) 0 50%/100% 1px no-repeat #fff}.hz-rvt small .hz-tnr{width:11px;height:11px;margin-left:3px;vertical-align:-2px;stroke:#5b6067}
+.hz-rvt.hz-add{background:color-mix(in srgb,var(--r) 85%,#fff);font-weight:900;font-size:13.5px}.hz-rvt.hz-cut{position:relative;align-items:center;background:color-mix(in srgb,var(--r) 9%,#ececec);color:#5b6067}.hz-rvt.hz-cut .hz-lid{border-color:#5b6067;color:#5b6067;background:none}.hz-rvt.hz-cut .hz-tnr{stroke:#5b6067}.hz-rvt.hz-cut::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px solid #5b6067}
+.hz-rvt,.hz-rvsc,.hz-rvc,.hz-rvt .hz-cg,.hz-rvt .hz-lid{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.prpage.bw .hz-rvt .hz-lid.hz-nat{background:#e2e2e2}.prpage.bw .hz-rvt .hz-tnr{stroke:#111}`;
+  function printItem(d,ver){const nm=ver.kind==='master'?'':ver.name.replace(/ Rev\.$/,' Revision');
+    return {k:'rev',house:1,l:['Shot List','Day '+dayN(d),nm].filter(Boolean).join(' · '),foot:['Shot List','Day '+dayN(d),nm].filter(Boolean).join('  ·  '),file:['Shot List','D'+dayN(d),nm].filter(Boolean).join('_'),
+      fn:th=>{if(!document.getElementById('rvpCss')){const x=document.createElement('style');x.id='rvpCss';x.textContent=pcss;document.head.appendChild(x)}return GroveHouse.sec(printDoc(d,ver,th))}}}
 
   // ---------- actions
   const save=()=>{if(typeof saveNow==='function')saveNow()};
