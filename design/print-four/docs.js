@@ -10,7 +10,7 @@ const hd=(t,s,r)=>`<header class="hd"><div><h1>${t}</h1><div class="s">${s}</div
 
 /* pages: blocks go down the page; a section's bar and group name come along onto the next page */
 function lay(doc,opt){const host=document.getElementById('meas');const out=[];let pg,pc,bar='',sub='',ch='';
- const fresh=first=>{pg=document.createElement('section');pg.className='pg'+(opt.bw?' bw':'')+(opt.t==='#111111'?' ink':'');pg.style.setProperty('--t',opt.t);pg.innerHTML='<div class="pc"></div>';pc=pg.firstChild;host.appendChild(pg);out.push(pg);if(!first)pc.insertAdjacentHTML('beforeend',`<div class="run"><span>${doc.run}</span><span>${FILM}</span></div>`)};
+ const fresh=first=>{pg=document.createElement('section');pg.className='pg'+(opt.bw?' bw':'')+(opt.t==='#111111'?' ink':'')+(doc.soft?' soft':'');pg.style.setProperty('--t',opt.t);pg.innerHTML='<div class="pc"></div>';pc=pg.firstChild;host.appendChild(pg);out.push(pg);if(!first)pc.insertAdjacentHTML('beforeend',`<div class="run"><span>${doc.run}</span><span>${FILM}</span></div>`)};
  const H=()=>pc.lastElementChild?pc.lastElementChild.offsetTop+pc.lastElementChild.offsetHeight:0;
  const add=h=>{pc.insertAdjacentHTML('beforeend',h);return pc.lastElementChild};
  fresh(true);
@@ -36,7 +36,7 @@ const D={
    {k:'bar',h:'<div class="bar">Registrations</div>'},col(['Paper','Date','Registered With','Work','Kind','Number']),...r.map(row)];
   if(!dr)b.push({k:'bar',h:'<div class="bar">Limits On Use</div>'},col(['Paper','Ends','What','Limit','Signed Paper','']),...l.map(x=>row({no:x.no,d:x.e,f:x.f,t:x.t,p:x.p,r:''})),{k:'bar',h:'<div class="bar">Clearances</div>'},{h:`<div class="say">${CHAIN.clear}</div>`});
   if(o.papers)[...s,...c,...r,...l].forEach(x=>b.push({k:'page'},{h:`<div style="position:relative;height:900px"><div class="stamp">Paper ${x.no}</div><div class="scan"><h2>${x.p}</h2>${Array.from({length:17},(_,i)=>`<i style="width:${[100,97,100,92,99,61][i%6]}%"></i>`).join('')}<div class="sg"><b>${e(x.f)}</b><b>${e(x.t)}</b></div></div></div>`}));
-  return {run:'Chain Of Title'+(mk?' · '+mk:''),date:dr?'Mon, Dec 21, 2026':'Mon, May 3, 2027',b}},
+  return {soft:1,run:'Chain Of Title'+(mk?' · '+mk:''),date:dr?'Mon, Dec 21, 2026':'Mon, May 3, 2027',b}},
 
  needs(o){const days=o.days,who=n=>n.brings||n.own,me=o.who;const L=NEEDS.map(n=>({...n,D:nDays(n)})).filter(n=>!me||who(n)===me||n.own===me);const every=n=>n.D.length===5;
   const scT=(n,d)=>n.sc?n.sc.split(',').map(s=>s.trim()).filter(s=>!d||dayOfSc(s)===d).join(', '):'';
