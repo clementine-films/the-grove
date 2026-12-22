@@ -61,7 +61,7 @@
     const N=h.canSee('needs')&&window.GroveNeeds?safe(()=>GroveNeeds.wrapFacts(),null):null;
     F.out=N?N.out:[];F.school=N?N.school:null;F.bought=N?N.bought:[];F.kept=N?N.kept:[];
     F.money=[];if(seeMoney()&&h.canSee('budget')&&window.GroveBBCost){
-      const b=safe(()=>GroveBB.BB(),null);if(b&&b.setup&&b.setup.done){F.money=safe(()=>GroveBBCost.wrapOpen(),[]).map(i=>({k:i.k,l:i.l,t:i.t,amt:i.amt}));
+      const b=safe(()=>GroveBB.BB(),null);if(b&&b.setup&&b.setup.done){F.money=safe(()=>GroveBBCost.wrapOpen(),[]).map(i=>({k:i.k,l:i.l,t:i.t,amt:i.amt,due:i.due||'',n:i.n||'',d:i.d||''}));
         const x=safe(()=>GroveBBX.X(),null);if(x)F.money=F.money.concat(safe(()=>GroveBBX.checks(x),[]).filter(c=>c.kind==='rc').map(c=>({k:'rc:'+c.r.id,l:[c.r.ven,c.r.desc].filter(Boolean).join(' · ')||'Expense',t:'RECEIPT MISSING',amt:c.r.amt,exp:true})))}}
     F.dpr=[];if(h.canSee('dpr')&&window.GroveDPR)for(const d of days()){const iso=isoOf(d);const r=h.get('dpr~'+d);const ap=!!(r&&r.d&&r.d.appr);const so=!!(GroveDPR.signedOff&&GroveDPR.signedOff(d));
       if(so)continue;if(ap)F.dpr.push({d,iso,st:'Not signed'});else if(r&&r.d)F.dpr.push({d,iso,st:'Not approved'});else if(iso&&iso<t)F.dpr.push({d,iso,st:'No DPR'})}
@@ -165,6 +165,28 @@
   const th=()=>{try{return (window.GroveSheets&&GroveSheets.lay&&GroveSheets.lay().theme)||'#bd5103'}catch(x){return '#bd5103'}};
   const phd=(t,sub)=>`<div class="prhd wr-prh"><h1>${e(title())}</h1><b>${e(t)}</b>${sub?`<span>${e(sub)}</span>`:''}</div>`;
   const ptab=(heads,rows,c)=>`<table class="wr-pt" style="--th:${c}"><thead><tr>${heads.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  /* Close-Out (approved Dec 21, design/print-group3). Two different questions, two shapes: WHEN = everything with a date in one
+     closed box (Late beside Due This Week); WHAT KIND OF JOB = everything else, one section each. An item prints once.
+     Things going back are one line with the count; the items themselves print on Returns. */
+  function closeDoc(){const R=rec(),F=facts(),t=today(),cp=GroveHouse.cap;
+    const D=[],later=I(new Date(D0(t).getFullYear(),D0(t).getMonth(),D0(t).getDate()+7)),secs=[];const date=(d,n,x)=>{if(!D0(d))return false;D.push({d,n,x:x||''});return true};
+    const dl=R.dl.filter(x=>!x.done&&!date(x.d,x.n)).map(x=>({n:x.n}));
+    const nOut=F.out.length+(F.school?1:0),rl=[];if(nOut){const ds=F.out.map(r=>r.ret).concat(F.school?[F.school.back]:[]).filter(Boolean).sort();const n=`Return ${plural(nOut,'thing')} still out`;if(!date(ds[0],n,'See Returns'))rl.push({n,d:'See Returns'})}
+    const back=r=>/REFUND|RETURN BY/.test(r.t)||/^pc:/.test(r.k),nm=r=>r.n||String(r.l).split(' · ')[0],de=r=>r.n?r.d:String(r.l).split(' · ').slice(1).join(' · ');
+    const mon=F.money.filter(r=>r.exp||!date(r.due,nm(r),[(back(r)?'Get back ':'Pay ')+money(r.amt),de(r)].filter(Boolean).join(' · '))).map(r=>({n:/^re:/.test(r.k)?de(r)||nm(r):nm(r),d:[money(r.amt),/^re:/.test(r.k)?'Reimbursement':cp(de(r))].filter(Boolean).join(' · '),k:r.exp?2:back(r)?1:0}));
+    const cols=(t1,L,G)=>{const X=G.map(([h,f])=>[h,L.filter(f)]).filter(x=>x[1].length);if(X.length)secs.push({t:t1,bands:[{h:X.map(x=>x[0]),c:X.map(x=>x[1])}]})};
+    if(dl.length)secs.push({t:'Deadlines',bands:[{h:['No Date Yet'],c:[dl]}]});if(rl.length)secs.push({t:'Returns',bands:[{h:['No Date Yet'],c:[rl]}]});
+    cols('Signatures',F.sig.map(r=>({n:r.n,d:[{'Crew Deal Memos':'Deal Memo',Locations:'Location Release',Cast:'Cast Release','Day Players':'Day Player Release',Background:'Background Release'}[r.g]||(cp(r.g)===r.n?'':cp(r.g)),r.g==='Locations'?'':GroveHouse.tc(r.as)].filter(Boolean).join(' · '),st:r.st})),[['Not Sent Yet',x=>x.st!==2],['Sent, Waiting To Be Signed',x=>x.st===2]]);
+    cols('Money',mon,[['To Pay',x=>x.k===0],['To Get Back',x=>x.k===1],['Receipt Missing',x=>x.k===2]]);
+    const P={};const pa=(d,n,x)=>(P[d]=P[d]||[]).push({n,d:x||''});F.dpr.forEach(r=>pa(r.d,{'Not signed':'Sign the DPR','Not approved':'Approve the DPR','No DPR':'Fill out the DPR'}[r.st]||'DPR'));
+    F.os.forEach(x=>x.miss.forEach(m=>{const [a1,...b1]=String(m).split(' · ');pa(x.d,a1,b1.join(' · ').replace(/^./,c=>c.toUpperCase()))}));
+    const pd=Object.keys(P).map(Number).sort((x,y)=>x-y),pb=[];for(let i=0;i<pd.length;i+=2)pb.push({h:pd.slice(i,i+2).map(d=>`Shoot Day ${d}${isoOf(d)?' · '+wmd(isoOf(d)):''}`),c:pd.slice(i,i+2).map(d=>P[d]),n:2});if(pb.length)secs.push({t:'Paperwork',bands:pb});
+    const bg=F.bought.filter(b=>!R.end[b.id]).map(b=>({n:b.n+(b.q>1?` × ${b.q}`:''),d:cp(b.dept||'')}));if(bg.length)secs.push({t:'Bought Items',pick:bg});
+    const ls=F.os.flatMap(x=>x.loss.filter(l=>!R.ld[l.k]).map(l=>({n:l.item,d:[cp(l.kind),'Day '+x.d,l.what].filter(Boolean).join(' · '),g:0}))).concat(F.os.flatMap(x=>x.inc.filter(i=>!R.inc[i.id]).map(i=>({n:'Incident '+i.i,d:['Day '+x.d,i.what].filter(Boolean).join(' · '),g:1}))));
+    cols('Loss And Damage',ls,[['To Settle',x=>!x.g],['Incidents To Close',x=>x.g===1]]);
+    const ago=d=>{const n=diff(d,t);return plural(n,'Day')+' Late'};const grp1=(L,f)=>{const m=new Map();L.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0).forEach(x=>{const k=f(x.d);m.has(k)||m.set(k,[]);m.get(k).push({n:x.n,d:x.x})});return [...m]};
+    const clk=[['Late',D.filter(x=>x.d<t),ago,1],['Due This Week',D.filter(x=>x.d>=t&&x.d<=later),d=>d===t?'Today':wmd(d)],['Due Later',D.filter(x=>x.d>later),wmd]].filter(x=>x[1].length).map(([h,L,f,l])=>({t:h,late:l,g:grp1(L,f)}));
+    const L1=lastDay();return GroveHouse.closeout({close:R.close,last:L1,over:!!L1&&L1<t,clk,secs})}
   function src(kind){return ()=>{const c=th();let out='',lbl='';const w=typeof wmCfgB==='function'?wmCfgB():{};
     if(kind==='cast'){lbl='Cast List';const P=performers(),Wk=worked();
       out=`<section class="prpage portrait">${phd('Cast List',AG[agreement()]||'')}${ptab(['Name','Role','Union','Days worked','First day','Last day'],P.map(p=>{const W=Wk[p.key]||[];return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}</td><td>${e(p.union)}</td><td>${W.length}${W.length?' · Day'+(W.length>1?'s ':' ')+e(runs(W.map(x=>x.d))):''}</td><td>${W[0]?e(md(W[0].iso)):''}</td><td>${W.length?e(md(W[W.length-1].iso)):''}</td></tr>`}).join(''),c)}</section>`}
@@ -172,12 +194,7 @@
       for(const d of days()){const rows=P.map(p=>{const x=(Wk[p.key]||[]).find(y=>y.d===d);if(!x)return '';return `<tr><td><b>${e(p.name)}</b></td><td>${e(p.role)}</td>${K.map(([k])=>{const v=x.T[k]||{};return `<td class="${v.typed?'':'pl'}">${e(clk(v.v))}</td>`}).join('')}</tr>`}).join('');
         if(rows)out+=`<div class="sqkeep"><h3 class="wr-ph3">Day ${d}${isoOf(d)?' · '+e(wmd(isoOf(d))):''}</h3>${ptab(['Name','Role'].concat(K.map(k=>k[1])),rows,c)}</div>`}
       out=out?`<section class="prpage portrait">${phd('Time Record','From the DPRs · italic = the plan, not typed')}${out}</section>`:''}
-    else{lbl='Close-Out';const R=rec(),F=facts(),mon=seeMoney();const L=[];const add=(g,a1,b1)=>L.push(`<tr><td>${e(g)}</td><td><b>${e(a1)}</b></td><td>${e(b1||'')}</td><td><span class="bx"></span></td></tr>`);
-      R.dl.filter(x=>!x.done).forEach(x=>add('Deadline',x.n,md(x.d)));F.sig.forEach(r=>add('Signature',r.n,r.g+(r.as?' · '+r.as:'')));
-      F.out.forEach(r=>add('Return',r.n+(r.q>1?' × '+r.q:''),[r.from,r.ret?'by '+md(r.ret):'',r.who].filter(Boolean).join(' · ')));if(F.school)add('Return','School gear',F.school.back?'by '+md(F.school.back):'');
-      if(mon)F.money.forEach(r=>add('Money',r.l,r.t+' · '+money(r.amt)));F.bought.filter(b=>!R.end[b.id]).forEach(b=>add('Bought item',b.n,'Kept, returned or sold?'));
-      F.dpr.forEach(r=>add('DPR','Day '+r.d,r.st));F.os.forEach(x=>{x.miss.forEach(m=>add('On-set paperwork','Day '+x.d,m));x.loss.filter(l=>!R.ld[l.k]).forEach(l=>add('Loss & damage',l.item,l.kind+' · Day '+x.d));x.inc.filter(i=>!R.inc[i.id]).forEach(i=>add('Incident','Incident '+i.i,'Day '+x.d))});
-      out=`<section class="prpage portrait">${phd('Close-Out',R.close?'Close by '+wmd(R.close):'')}${L.length?ptab(['','Item','',''],L.join(''),c):'<p>Nothing open.</p>'}</section>`}
+    else{lbl='Close-Out';out=closeDoc()}
     return {h:out,sel:out?[[kind,lbl]]:[],opt:{bw:!!w.bw,prep:''},file:typeof groveFile==='function'?groveFile(lbl):lbl}}}
 
   // ---------- money: refunds and sales post a credit to Expenses; a settled loss posts its cost

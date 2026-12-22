@@ -89,6 +89,12 @@
 /* hand-off */
 .facts.spx{grid-template-columns:142px minmax(0,1fr) 142px minmax(0,1fr)}.facts.spx dd{min-height:26px;font-weight:700}
 .dv{grid-template-columns:20px minmax(0,1.3fr) 150px minmax(0,1fr) 130px;align-items:center}.cd{grid-template-columns:20px 70px 118px 66px repeat(var(--n),minmax(0,1fr));align-items:center}.rp{grid-template-columns:20px minmax(0,1fr) 220px 150px;align-items:center}.row.dv,.row.cd,.row.rp{padding:4px 9px;font-size:13px}.dv b,.cd b,.rp b{font-size:14px}.not{color:#b00012;font-weight:700}
+/* close-out. When: closed boxes. Kind of job: sections with their name in the margin */
+.clk{display:flex;border:2.5px solid #111;margin-bottom:26px}.clk section{flex:1;min-width:0}.clk section+section{border-left:2.5px solid #111}.clk h2{font:600 25px/1.1 "EB Garamond",serif;margin:0;padding:9px 15px 11px;background:var(--t);color:#fff}.clk .lt h2{background:#b00012}.clk .lt h4{color:#b00012}.clk section>div{padding:4px 15px 12px}.dg{padding-top:9px}
+.jc h4,.dg h4,.bt4 h4{font:900 12.5px/1.3 Lato,sans-serif;margin:0}
+.ji{display:grid;grid-template-columns:17px minmax(0,1fr) auto;gap:10px;padding:6px 0 5px;font-size:13px;align-items:start;overflow-wrap:break-word}.ji b{display:block;font-size:14.5px;line-height:1.25}.ji .bx{margin-top:1px}.ji>span{font-weight:700;font-size:14px}
+.js{display:grid;grid-template-columns:142px minmax(0,1fr);gap:18px}.js.a{border-top:2px solid var(--t);padding-top:11px}.js.z{padding-bottom:16px}.js h3{font:600 23px/1.05 "EB Garamond",serif;margin:0}.js h3 small{display:block;font:700 12px/1.4 Lato,sans-serif}.jc{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:0 26px}.jc h4,.bt4 h4{padding-bottom:3px}.js.m .jc{padding-top:9px}
+.bt4{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px 62px;justify-items:center;align-items:center;font-size:13px;border-bottom:1px solid var(--ln)}.bt4>div{justify-self:start;padding:5px 0;display:flex;gap:10px;align-items:baseline}.bt4 b{font-size:14.5px}.js.z .bt4{border:0}
 /* post milestones: a strip of film down the page, a frame for each milestone in its stage's color */
 .ml{position:relative}.ml>svg{position:absolute;left:138px;top:0}
 .mi{position:absolute;left:0;right:0;display:grid;grid-template-columns:126px 110px minmax(0,1fr) 180px;align-items:center}.mi .d{text-align:right;font:600 20px/1 "EB Garamond",serif;white-space:nowrap}.mi .n{grid-column:3;font:600 22px/1.1 "EB Garamond",serif}.mi .n small{font:700 12.5px/1.3 Lato,sans-serif;margin-left:10px;white-space:nowrap}.mi .p{font-size:13.5px;text-align:right;padding-right:12px}
@@ -137,7 +143,7 @@
       const test=[];let x=i;do{test.push(doc.b[x].cols?{h:cols(doc.b[x].cols.slice(0,3))}:doc.b[x]);x++}while(x<doc.b.length&&['bar','sub','ch'].includes(doc.b[x-1].k)&&doc.b[x].k!=='page');
       const n0=pc.children.length;test.forEach(z=>add(z.h));const over=H()>LIM;while(pc.children.length>n0)pc.lastElementChild.remove();
       if(b.k==='bar'){bar=b.h;sub=ch=''}
-      if(over&&n0>=1&&!(n0===1&&pc.firstElementChild.classList.contains('hz-run'))){fresh(false);if(b.k!=='bar'&&bar)more(add(bar));if(b.k!=='bar'&&b.k!=='ch'&&ch)add(ch);if(b.k==='row'&&sub)more(add(sub))}
+      if(over&&n0>=1&&!(n0===1&&pc.firstElementChild.classList.contains('hz-run'))){fresh(false);if(b.k!=='bar'&&bar)more(add(bar));if(b.k!=='bar'&&b.k!=='ch'&&ch)add(ch);if(b.k==='row'&&sub)more(add(sub));if(b.cont){add(b.cont);continue}}
       if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.h;if(b.k==='end')sub='';
       add(b.h);if(tick&&i%25===24)await tick(i/doc.b.length)}
     out.forEach(o=>{if(doc.fill)doc.fill(o.p);o.foot=doc.foot||doc.run;o.house=1});return out}
@@ -197,6 +203,19 @@
     for(const y of d.days){b.push(barH(y.t));for(const s of y.stops)for(let i=0;i<s.r.length;i+=22)b.push({k:'row',h:`<section class="stop"><div class="sub"><b>${e(s.g)}${i?' · Continued':''}</b><span>${e(s.info||'')}</span></div>${s.r.slice(i,i+22).map(r=>`<div class="row rt">${BX}<span class="q">${e(r.q)}</span><span class="n">${e(r.n)}${r.lost?`<small>Lost Or Damaged: ${e(r.lost)}</small>`:''}</span><span>${me?'':e(r.who)}</span></div>`).join('')}${i+22>=s.r.length?'<div class="sign"><span>Received By</span><span>Date</span></div>':''}</section>`})}
     if(b.length===1)b.push({h:'<p class="syn">Nothing Is Out</p>'});
     return sec({run:'Returns'+(me?' · '+me:''),b})}
+
+  // ---------- Close-Out {close, last, over, clk:[{t, late, g:[[label,[{n,d}]]]}], secs:[{t, bands:[{h,c:[[{n,d,r}]],n}]} | {t, pick:[{n,d}]}]}
+  function closeout(d){const it=x=>x?`<div class="ji">${BX}<div><b>${e(x.n)}</b>${x.d?e(x.d):''}</div>${x.r?`<span>${e(x.r)}</span>`:''}</div>`:'<div></div>';
+    const b=[{h:head('Close-Out',film(),d.close?`<b>Close By ${e(wd(d.close))}</b>${d.last?`${d.over?'Wrapped':'Last Shoot Day'} ${e(wd(d.last))}`:''}`:d.last?`<b>${d.over?'Wrapped':'Last Shoot Day'} ${e(wd(d.last))}</b>`:'')}];
+    // the dated box: a long one carries on as another closed box
+    const PER=12,cut=d.clk.map(c=>{const P=[[]];let n=0;for(const [l,L] of c.g)for(const x of L){if(n===PER){P.push([]);n=0}const p=P[P.length-1];if(!p.length||p[p.length-1][0]!==l)p.push([l,[]]);p[p.length-1][1].push(x);n++}return {t:c.t,late:c.late,P}});
+    for(let i=0;i<Math.max(0,...cut.map(c=>c.P.length));i++)b.push({k:'row',h:`<div class="clk">${cut.filter(c=>c.P[i]).map(c=>`<section class="${c.late?'lt':''}"><h2>${e(c.t)}${i?' · Continued':''}</h2><div>${c.P[i].map(([l,L])=>`<div class="dg"><h4>${e(l)}</h4>${L.map(it).join('')}</div>`).join('')}</div></section>`).join('')}</div>`});
+    const row=(t,i,n,cls,f)=>{const mk=(first,c)=>`<div class="js${first?' a':''}${i===n-1?' z':''}${cls||''}"><h3>${first?e(t)+(c?'<small>Continued</small>':''):''}</h3>${f(first||c)}</div>`;b.push(i?{k:'row',h:mk(0),cont:mk(1,1)}:{k:'row',h:mk(1)})};
+    for(const s of d.secs){if(s.pick){s.pick.forEach((x,i)=>row(s.t,i,s.pick.length,'',hd=>`<div class="bt4">${hd?'<h4></h4><h4>Kept</h4><h4>Returned</h4><h4>Sold</h4>':''}<div><b>${e(x.n)}</b>${e(x.d)}</div>${BX}${BX}${BX}</div>`));continue}
+      const N=s.bands.reduce((n,y)=>n+Math.max(...y.c.map(c=>c.length)),0);let k=0;
+      s.bands.forEach((y,bi)=>{const n=Math.max(...y.c.map(c=>c.length));for(let i=0;i<n;i++)row(s.t,k++,N,bi&&!i?' m':'',hd=>`<div class="jc" style="--c:${y.n||y.c.length}">${hd||!i?y.h.concat(Array((y.n||y.c.length)-y.c.length).fill('')).map(h=>`<h4>${e(h)}</h4>`).join(''):''}${y.c.concat(Array((y.n||y.c.length)-y.c.length).fill([])).map(c=>it(c[i])).join('')}</div>`)})}
+    if(b.length===1)b.push({h:'<p class="syn">Nothing Open</p>'});
+    return sec({run:'Close-Out',b})}
 
   // ---------- Editor Hand-Off {specs:[[l,v]], drives:[{n,who,where,chk}], reps:[{n,c,sent}], cards:[{n,from,day,on:[]}], cols:[]}
   function handoff(d){const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;const st=` style="--n:${d.cols.length}"`;const chH=(c,L,x)=>({k:'ch',h:`<div class="ch ${c}"${x||''}>${L.map(y=>`<span>${e(y)}</span>`).join('')}</div>`});
@@ -326,7 +345,7 @@
   function moved(from,to){for(const sc in S){const d=S[sc].eld;if(d&&d[from]){d[to]=Object.assign({},d[from],d[to]||{});delete d[from]}}}
   if(typeof elMerge==='function'){const _m=elMerge;elMerge=function(a,b){const r=_m(a,b);if(EL[a]&&!EL[b])moved(b,a);else if(EL[b]&&!EL[a])moved(a,b);save();return r}}
 
-  window.GroveHouse={sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
+  window.GroveHouse={sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,closeout,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
     fold(k,v){openS[k]=!!v},
     put(sc,k,v){if(!S[sc])return;v=String(v).replace(/\s+$/,'');if(v)S[sc][k]=v;else delete S[sc][k];render()},
     det(sc,id,f,v){const s=S[sc];if(!s)return;s.eld=s.eld||{};const t=s.eld[id]=s.eld[id]||{};v=T(v);if(v)t[f]=v;else delete t[f];if(!Object.keys(t).length)delete s.eld[id];if(!Object.keys(s.eld).length)delete s.eld;render()},

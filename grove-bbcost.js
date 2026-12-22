@@ -79,11 +79,11 @@
 
   // what's still open at wrap: unpaid vendors, deposits to get back, money owed to people, petty cash to return
   function wrapItems(R){const x=R.x,L=[];
-    for(const v of x.vp)if(!v.paid)L.push({k:'vp:'+v.id,l:`${v.ven||'Vendor'}${v.terms?' · '+v.terms:''}`,t:v.kind==='REFUNDABLE'?'REFUNDABLE':v.kind||'DUE',amt:num(v.amt)||0,act:`GroveBBX.vpPaid('${v.id}')`,al:v.kind==='REFUNDABLE'?'Back':'Paid'});
+    for(const v of x.vp)if(!v.paid)L.push({k:'vp:'+v.id,l:`${v.ven||'Vendor'}${v.terms?' · '+v.terms:''}`,t:v.kind==='REFUNDABLE'?'REFUNDABLE':v.kind||'DUE',amt:num(v.amt)||0,due:v.due||'',n:v.ven||'Vendor',d:v.terms||'',act:`GroveBBX.vpPaid('${v.id}')`,al:v.kind==='REFUNDABLE'?'Back':'Paid'});
     for(const c of x.cards){const mine=X_().entries(x).filter(r=>r.card===c.id);
       if(c.kind==='PERSONAL'){const ow=r2(mine.filter(r=>!r.reimb&&r.amt>0).reduce((s,r)=>s+r.amt,0));if(ow)L.push({k:'re:'+c.id,l:`Reimbursement · ${c.owner||c.name}`,t:'OWED',amt:ow,act:`GroveBBCost.reimb('${c.id}')`,al:'Reimbursed'})}
       if(c.kind==='PETTY'&&num(c.float)&&!c.back){const P=X_().pettyState(x,c,X_().entries(x));if(P.left)L.push({k:'pc:'+c.id,l:`${c.name||'Petty cash'} · return float`,t:'DUE',amt:P.left,act:`GroveBBCost.floatBack('${c.id}')`,al:'Returned'})}}
-    for(const r of X_().entries(x))if(r.retBy&&!r.retDone&&!r.ret)L.push({k:'rb:'+r.id,l:`${r.ven||'Purchase'}${r.desc?' · '+r.desc:''} · return by ${X_().md(r.retBy)}`,t:'RETURN BY',amt:r.amt,act:`GroveBBX.returned('${r.id}')`,al:'Returned'});
+    for(const r of X_().entries(x))if(r.retBy&&!r.retDone&&!r.ret)L.push({k:'rb:'+r.id,l:`${r.ven||'Purchase'}${r.desc?' · '+r.desc:''} · return by ${X_().md(r.retBy)}`,t:'RETURN BY',amt:r.amt,due:r.retBy,n:r.ven||'Purchase',d:r.desc||'',act:`GroveBBX.returned('${r.id}')`,al:'Returned'});
     return L}
   function wrapHTML(R,ed){const L=wrapItems(R);if(!L.length)return '';const tag=X_().tag;
     return secO('crwrap','Wrap',`${L.length} open`,`<table class="bb-t"><tbody>${L.map(i=>`<tr><td style="font-weight:700">${e(i.l)}</td><td style="width:110px">${tag(i.t)}</td><td class="n" style="width:120px">${money(i.amt)}</td><td style="width:120px;text-align:right">${ed?`<button class="bb-btn s" onclick="${i.act}">${i.al}</button>`:''}</td></tr>`).join('')}</tbody></table>`,'',false)}
