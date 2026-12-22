@@ -137,7 +137,7 @@
         else if(el.cat==='Weapons'){const [c,u]=R('weapons','a');add(sc,c,u,'Elements',`“${n}” on Sc ${sc}`)}
         else if(el.cat==='Special Effects'&&/smoke|haze|fog/i.test(n)){const [c,u]=R('equip','b','fire');add(sc,c,u,'Elements',`“${n}” on Sc ${sc}`)}}}
     // Production & Set Needs
-    for(const x of nd){const n=String(x.n||'');const scs=String(x.sc||'').split(/[,\s]+/).filter(k=>S[k]);if(!n||!scs.length)continue;
+    for(const x of nd){const n=String(x.n||'');const scs=scNums(x.sc).filter(k=>S[k]);if(!n||!scs.length)continue;
       for(const sc of scs){const f=`“${n}” on Sc ${sc}`;
         if(/\bcandles?\b/i.test(n)){const k=(+x.q||1)>5?'b':'a';const [c,u]=R('fire',k);add(sc,c,u,'Production & Set Needs',f)}
         else if(/lantern|lighter|matches|torch|fire ?pit|fireplace|sparkler/i.test(n)){const [c,u]=R('fire',null);add(sc,c,u,'Production & Set Needs',f)}

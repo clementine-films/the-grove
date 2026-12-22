@@ -30,11 +30,19 @@ function rev(){const o=opts();const n=o.rev||sdRev();const r=REVS.find(x=>x[0]==
 
 // ---- the script as pages: every scene's text split at its page breaks, in script order; pg -> [chunks]
 const cmp=(x,y)=>typeof scCmp==='function'?scCmp(x,y):String(x).localeCompare(String(y),undefined,{numeric:true});
+// an intercut's parts (one per set) share the same lines on the page: they print once, under the scene's number, with every part's shots
+const icP=sc=>{const s=S[sc];return !!s&&(s.part==='ic'||s.part==='ss')};
+function same(sc){sc=String(sc);if(!icP(sc))return [sc];const t=(SCRIPTS[sc]||{}).text;return scSibs(sc).filter(k=>k===sc||icP(k)&&!S[k].cut&&(SCRIPTS[k]||{}).text===t)}
+const canon=sc=>same(sc)[0];
+const nameOn=sc=>same(sc).length>1&&!scSibs(sc).some(k=>!icP(k))?scBase(sc):String(sc);
+// a part that starts in the middle of a scene has its heading written for it: only a part's own heading line ('head') is on the page
+const madeHead=sc=>/^(part|beat|own|back)$/.test((S[sc]||{}).part||'');
+const hits=(list,f)=>list.some(c=>same(c.sc).some(f));
 function chunks(sc){const R=SCRIPTS[sc];if(!R||!R.text)return [];const txt=R.text;const L=GroveLined.lines(sc);
   const br=(R.brk&&R.brk.length?R.brk:[[0,String((S[sc]||{}).pg||'').split('-')[0]]]).slice().sort((x,y)=>x[0]-y[0]);
   const nb=off=>txt.slice(0,off).split('\n').filter(l=>l.trim()).length;
-  return br.map(([o,pg],i)=>{const a0=i===0?0:nb(o),b0=i+1<br.length?nb(br[i+1][0])-1:L.length-1;return {sc:String(sc),pg:String(pg||''),a:a0,b:b0,L}}).filter(c=>c.b>=c.a)}
-function pageMap(){const M=new Map();for(const sc of Object.keys(SCRIPTS).filter(k=>S[k]&&!S[k].cut).sort(cmp))for(const c of chunks(sc)){const k=c.pg||('sc'+sc);if(!M.has(k))M.set(k,[]);M.get(k).push(c)}return M}
+  return br.map(([o,pg],i)=>{const a0=i===0?(madeHead(sc)&&L.length>1?1:0):nb(o),b0=i+1<br.length?nb(br[i+1][0])-1:L.length-1;return {sc:String(sc),pg:String(pg||''),a:a0,b:b0,L}}).filter(c=>c.b>=c.a)}
+function pageMap(){const M=new Map();for(const sc of Object.keys(SCRIPTS).filter(k=>S[k]&&!S[k].cut&&canon(k)===k).sort(cmp))for(const c of chunks(sc)){const k=c.pg||('sc'+sc);if(!M.has(k))M.set(k,[]);M.get(k).push(c)}return M}
 
 // ---- the day
 function dayScenes(d){const out=[];for(const r of (BOARD[d]||[]))if(r.t==='STRIP'&&r.sc!=null&&S[r.sc]&&!out.includes(String(r.sc)))out.push(String(r.sc));return out}
@@ -73,11 +81,11 @@ function wrapTok(text,w){const lines=[];let cur=null;const re=/\S+/g;let m;
 function layout(list){const els=[];let row=0;
   for(const c of list)for(let i=c.a;i<=c.b;i++){const l=c.L[i];if(!l)continue;const t=kindOf(l);
     if(els.length&&(t==='h'||t==='a'||t==='c'||t==='tr'))row++;
-    const lines=wrapTok(l.t,WRAP[t]||60);els.push({sc:c.sc,i,t,l,lines,row,first:i===0});row+=lines.length}
+    const lines=wrapTok(l.t,WRAP[t]||60);els.push({sc:c.sc,i,t,l,lines,row,first:i===(madeHead(c.sc)&&c.L.length>1?1:0)});row+=lines.length}
   const lh=Math.min(12,(BOT-81)/Math.max(1,row));return {els,rows:row,lh}}
 // which shot underlines each character of a scene line (the shot covering the fewest lines wins)
-function covOf(shots,sc,i,len){const cov=new Array(len).fill(-1);let best=new Array(len).fill(1e9);
-  shots.forEach((x,j)=>{if(String(x.sc)!==String(sc))return;const span=x.ln.reduce((s,r)=>s+(r.b-r.a+1),0);
+function covOf(shots,sc,i,len){const all=new Set(same(sc));const cov=new Array(len).fill(-1);let best=new Array(len).fill(1e9);
+  shots.forEach((x,j)=>{if(!all.has(String(x.sc)))return;const span=x.ln.reduce((s,r)=>s+(r.b-r.a+1),0);
     for(const r of x.ln){if(i<r.a||i>r.b)continue;const f=i===r.a?(r.ac||0):0,t=i===r.b&&r.bc!=null?Math.min(r.bc,len):len;for(let k=f;k<t;k++)if(span<best[k]){best[k]=span;cov[k]=j}}});
   return cov}
 function lineHTML(text,ln,cov,col){if(!cov){return e(ln.toks.map((tk,k)=>(k?' ':'')+text.substr(tk.o,tk.l)).join(''))}
@@ -87,24 +95,24 @@ function lineHTML(text,ln,cov,col){if(!cov){return e(ln.toks.map((tk,k)=>(k?' ':
 
 // one script page, 612 × 792 pt. o: {inSet(sc), shots (lined), label, pg, rev, notes (day lined: scaled + Notes column)}
 function scriptPage(pg,list,o){const {els,lh}=layout(list);const Y=r=>72+r*lh;const R=o.rev;
-  const shots=o.shots||[];const laneOf={},nL={},colOf={};
+  const IN=sc=>same(sc).some(o.inSet);const shots=o.shots||[];const laneOf={},nL={},colOf={};
   // lanes: within each scene, shots left to right in shot order; each shot its own color (o.hi: that shot strong, the rest faded)
-  const byScene={};shots.forEach(x=>(byScene[x.sc]=byScene[x.sc]||[]).push(x));
-  Object.values(byScene).forEach(L=>{L.sort((p,q)=>String(p.sh).localeCompare(String(q.sh),undefined,{numeric:true}));L.forEach((x,j)=>{laneOf[x.id]=j;colOf[x.id]=PAL[j%PAL.length]+(o.hi&&o.hi!==x.id?'59':'')});nL[L[0].sc]=L.length});
+  const byScene={};shots.forEach(x=>{const q=canon(x.sc);(byScene[q]=byScene[q]||[]).push(x)});
+  Object.values(byScene).forEach(L=>{L.sort((p,q)=>String(p.sh).localeCompare(String(q.sh),undefined,{numeric:true}));L.forEach((x,j)=>{laneOf[x.id]=j;colOf[x.id]=PAL[j%PAL.length]+(o.hi&&o.hi!==x.id?'59':'')});nL[canon(L[0].sc)]=L.length});
   const col=j=>colOf[shots[j].id];
   let t='';const runs=[];let run=null;
-  for(const el of els){const sel=o.inSet(el.sc);const cov=sel&&shots.length?covOf(shots,el.sc,el.i,el.l.t.length):null;
+  for(const el of els){const sel=IN(el.sc);const cov=sel&&shots.length?covOf(shots,el.sc,el.i,el.l.t.length):null;
     if(!sel){if(!run){run={r0:el.row,r1:el.row+el.lines.length};runs.push(run)}else run.r1=el.row+el.lines.length}else run=null;
     const cls=`sl${sel?'':' xo'}${el.t==='h'&&sel?' b':''}`;
     el.lines.forEach((ln,j)=>{const pos=el.t==='tr'?`right:${612-PX.tr}pt`:`left:${PX[el.t]||108}pt`;t+=`<div class="${cls}" style="${pos};top:${Y(el.row+j)}pt">${lineHTML(el.l.t,ln,cov,col)}</div>`});
-    if(el.first){const nm=e(el.sc);const sz=el.t==='h'?'':' sm';t+=`<div class="sl sn${sz}${sel?'':' xo'}" style="right:${612-96}pt;top:${Y(el.row)}pt">${nm}</div>`;if(el.t==='h')t+=`<div class="sl sn${sel?'':' xo'}" style="left:552pt;top:${Y(el.row)}pt">${nm}</div>`}}
+    if(el.first){const nm=e(nameOn(el.sc));const sz=el.t==='h'?'':' sm';t+=`<div class="sl sn${sz}${sel?'':' xo'}" style="right:${612-96}pt;top:${Y(el.row)}pt">${nm}</div>`;if(el.t==='h')t+=`<div class="sl sn${sel?'':' xo'}" style="left:552pt;top:${Y(el.row)}pt">${nm}</div>`}}
   let svg='';
   runs.forEach(r=>{if(r.r1-r.r0<1)return;const y0=72+r.r0*lh-2,y1=72+r.r1*lh+1;svg+=`<path d="M104 ${y0}L544 ${y1}M104 ${y1}L544 ${y0}" stroke="#5f5f5f" stroke-width="1.6" fill="none"/>`});
   // lanes through the text: a bar where the shot starts and ends, an arrow where it carries on to the next page,
   // the shot's label on top of its line ("B · MCU"), nudged up when another label is in the way
   const tags=[];const TOP=70;
-  for(const x of shots){const mine=els.filter(el=>el.sc===String(x.sc)&&o.inSet(el.sc));if(!mine.length)continue;const c=colOf[x.id];
-    const n=Math.max(1,nL[String(x.sc)]||1),sp=Math.min(20,300/n),lx=124+laneOf[x.id]*sp;
+  for(const x of shots){const q=canon(x.sc);const mine=els.filter(el=>el.sc===q&&IN(el.sc));if(!mine.length)continue;const c=colOf[x.id];
+    const n=Math.max(1,nL[q]||1),sp=Math.min(20,300/n),lx=124+laneOf[x.id]*sp;
     x.ln.forEach(r=>{const rows=mine.filter(el=>el.i>=r.a&&el.i<=r.b);if(!rows.length)return;const fr=rows[0],lr=rows[rows.length-1];
       const starts=fr.i===r.a,ends=lr.i===r.b;let r0=fr.row,r1=lr.row+lr.lines.length;
       if(starts&&r.ac){const j=fr.lines.findIndex(ln=>ln.toks.length&&ln.toks[ln.toks.length-1].o+ln.toks[ln.toks.length-1].l>r.ac);if(j>0)r0=fr.row+j}
@@ -126,7 +134,7 @@ function scriptPage(pg,list,o){const {els,lh}=layout(list);const Y=r=>72+r*lh;co
 
 // the cover: title, "Sides · Day N" / "Lined Script · Day N", scenes · pages · script pages, then the scene table
 function coverPage(kind,d,scs,pages,o){const shots=o.shots;const e8=scs.reduce((t,s)=>t+((S[s]||{}).e8||0),0);
-  const slugOf=sc=>{const L=GroveLined.lines(sc);if(L[0]&&L[0].k==='slug')return L[0].t;const s=S[sc]||{};return [s.ie?s.ie+'.':'',s.set||'',s.dn?'- '+s.dn:''].filter(Boolean).join(' ')};
+  const slugOf=sc=>{const L=GroveLined.lines(sc);if(L[0]&&L[0].k==='slug'&&canon(sc)===String(sc))return L[0].t;const s=S[sc]||{};return [s.ie?s.ie+'.':'',s.set||'',s.dn?'- '+s.dn:''].filter(Boolean).join(' ')};
   const rows=scs.map(sc=>{const s=S[sc]||{};const cast=(s.cast||[]).map(k=>CAST[k]&&CAST[k].ch).filter(Boolean).join(', ')||'-';
     return `<tr><td class="n">${e(sc)}</td><td><div class="cs">${e(slugOf(sc))}</div>${s.syn?`<div class="sy">${e(s.syn)}</div>`:''}</td><td>${pg8(s.e8||0)}</td>${shots?`<td>${shots.filter(x=>String(x.sc)===sc).length||'-'}</td>`:''}<td>${e(cast)}</td></tr>`}).join('');
   const sub=`${kind} · Day ${d}${(DAYS[d]||{}).date?' · '+e(DAYS[d].date):''}${o.set?' · '+e(o.set):''}`;
@@ -144,7 +152,7 @@ function sheets(list,half){if(!half)return list.map(fullBox).join('<div class="p
 
 // ---- Sides: the printable sections for a day (every chosen set, its copies, in order); only = one set for the preview
 function setPages(d,set,o,M){M=M||pageMap();const R=rev();const label=`${title()} · Day ${d}${set.id==='all'?'':' · '+set.name}`;const P=[];const pgs=[];
-  for(const [pg,list] of M)if(list.some(c=>set.scenes.includes(c.sc))){pgs.push(pg);P.push(scriptPage(pg,list,{inSet:sc=>set.scenes.includes(sc),label,rev:R}))}
+  for(const [pg,list] of M)if(hits(list,k=>set.scenes.includes(k))){pgs.push(pg);P.push(scriptPage(pg,list,{inSet:sc=>set.scenes.includes(sc),label,rev:R}))}
   if(o.cover&&P.length)P.unshift(coverPage('Sides',d,set.scenes,pgs,{set:set.id==='all'?'':set.name+(set.sub?' ('+set.sub+')':'')}));
   return P}
 function build(d,only){const o=opts();const M=pageMap();const half=o.fmt==='half';let h='';
@@ -157,7 +165,7 @@ const missingTxt=d=>dayScenes(d).filter(sc=>!chunks(sc).length);
 // ---- the lined script: a day (cover + the day's pages with the Notes column) or the whole script (every page, full size)
 function linedDay(d,o){o=o||{};const sc=dayScenes(d);if(!sc.length)return '';const M=pageMap();const shots=dayLinedShots(d);
   const label=`${title()}${draft()?' · '+draft():''} · Day ${d}`;const P=[],pgs=[];
-  for(const [pg,list] of M)if(list.some(c=>sc.includes(c.sc))){pgs.push(pg);P.push(scriptPage(pg,list,{inSet:s=>sc.includes(s),shots,label,rev:rev(),notes:true,lined:true}))}
+  for(const [pg,list] of M)if(hits(list,k=>sc.includes(k))){pgs.push(pg);P.push(scriptPage(pg,list,{inSet:s=>sc.includes(s),shots,label,rev:rev(),notes:true,lined:true}))}
   if(!P.length)return '';if(o.cover!==false)P.unshift(coverPage('Lined Script',d,sc,pgs,{shots}));
   return `<section class="prpage portrait" data-grp="ln${d}" data-foot="Lined Script · Day ${d}">${css}${sheets(P,false)}</section>`}
 function linedAll(){const M=pageMap();const shots=allLinedShots();const label=`${title()}${draft()?' · '+draft():''}`;const P=[];
@@ -242,6 +250,6 @@ window.GroveSides={page,fill,build,sets,dayScenes,pageMap,REVS,
   open(d){GroveOnset.open(d,'sides')}};
 // on screen (the Day Tracker): a page cropped to its text and scene numbers (76–572 × 24–762 pt), scaled to its box's width
 function fitScreen(root){(root||document).querySelectorAll('.lv-scp').forEach(el=>{const w=el.clientWidth;if(!w)return;const z=w/(496*4/3);el.style.height=(738*4/3*z)+'px';const i=el.querySelector('.spg');if(i){i.style.transform=`scale(${z}) translate(-76pt,-24pt)`;i.style.transformOrigin='0 0'}})}
-window.GroveLinedPrint={day:linedDay,all:linedAll,dayShots:dayLinedShots,scriptPage,pageMap,css,fitScreen,
+window.GroveLinedPrint={canon,day:linedDay,all:linedAll,dayShots:dayLinedShots,scriptPage,pageMap,css,fitScreen,
   async print(d){const k=K();if(d!=null)k.setDay(+d);const h=linedDay(k.day());if(!h){toast('No scenes on this day yet');return}await k.out(h,k.fname('Lined Script',k.day()))}};
 })();

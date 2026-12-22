@@ -24,6 +24,7 @@
   // a string that names it: the name itself, or a short key ending in it
   function tok(s,a,b,pre){if(typeof s!=='string')return null;if(s===a)return b;
     for(const p of pre||[]){if(s===p+a)return p+b}
+    if(pre&&pre.set&&s.endsWith('@'+a))return s.slice(0,s.length-a.length)+b;
     for(const sep of ['|',':']){if(s.endsWith(sep+a)){const head=s.slice(0,s.length-a.length-1);if(head&&head.length<=40&&!/\s/.test(head.replace(/\|[^|]*$/,'')))return head+sep+b}}
     if(s.includes('|')&&s.endsWith(' · '+a))return s.slice(0,s.length-a.length)+b;
     return null}
@@ -84,6 +85,14 @@
     for(const r of h.all('loc'))if(r.d&&r.d.k===a&&r.id!=='loc~'+encodeURIComponent(a).replace(/\./g,'%2E'))asMove(h,()=>h.remove(r.id));
     return n}
 
+  /* a set renamed in the script (every scene of it): its Scouting candidates and lock, its element and requirements in the Brief,
+     its fit answers and its name on the map follow */
+  function set(a,b){a=String(a||'');b=String(b||'');const h=H();if(!h||!a||!b||a===b)return 0;const pre=['set:'];pre.set=1;let n=0;const tc=x=>x.toLowerCase().replace(/(^|[\s(\/&-])([a-z])/g,(m,p,q)=>p+q.toUpperCase());
+    for(const r of h.all()){if(!['scand','phb','tmap','tscout','scoutcfg'].includes(r.t))continue;const d=clone(r.d||{});let c=0;
+      if(r.t==='phb')for(const x of d.el||[])if(x&&x.src==='set:'+a&&String(x.n||'').toLowerCase()===a.toLowerCase()){x.n=tc(b);c++}
+      c+=walk(d,a,b,pre);if(c){h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d});n++}}
+    return n}
+
   // ---------- days
   const DAYREC=['cs','trv','dpr','os','live','tmap','bbh','phsend'];
   const DAYSENS=['dprpay','bbh'];
@@ -137,7 +146,7 @@
     if(!h)return;const gone=[];
     for(const r of h.all()){const d=clone(r.d||{});let c=0;
       // needs typed against this scene come off it; a need left with no scene, element or day is cut (its cost leaves the budget)
-      if(r.t==='nd'&&!d.el&&d.sc!=null){const L=String(d.sc).split(/[,;\s]+/).filter(Boolean);if(L.includes(sc)){const left=L.filter(x=>x!==sc);d.sc=left.join(', ');c++;if(!left.length&&!String(d.days||'').trim()&&!d.cut){d.cut=true;d.cutWhy='sc'}}}
+      if(r.t==='nd'&&!d.el&&d.sc!=null){const L=scNums(d.sc);if(L.includes(sc)){const left=L.filter(x=>x!==sc);d.sc=left.join(', ');c++;if(!left.length&&!String(d.days||'').trim()&&!d.cut){d.cut=true;d.cutWhy='sc'}}}
       // a clearance for this scene alone goes, with its money, papers, cues and placement (GroveClear.purge)
       if(r.t==='clc'&&d.sc!=null&&String(d.sc)===sc&&!d.el){gone.push(r.id);continue}
       // a Day Tracker plan that lists its shots, for shots not yet started there (what was shot stays as the day's record)
@@ -148,14 +157,23 @@
 
   /* a scene renumbered (Script Desk renumbers, a draft re-numbers): the day's paperwork and the needs and clearances typed
      against its number follow it. The Schedule moves its strip, shots and script itself. */
-  function sceneRen(a,b){a=String(a);b=String(b);const h=H();if(!h||a===b)return 0;let n=0;
+  function sceneRen(a,b){return sceneMap({[String(a)]:String(b)})}
+  // several at once ({old: new}), each from its own old number: 2 → 3 and 3 → 4 never run into each other
+  function sceneMap(M){const h=H();if(!h)return 0;for(const k of Object.keys(M))if(M[k]===k)delete M[k];if(!Object.keys(M).length)return 0;let n=0;
+    const to=v=>Object.prototype.hasOwnProperty.call(M,String(v))?M[String(v)]:null;const uniq=L=>L.filter((x,j)=>L.findIndex(y=>String(y)===String(x))===j);
     const fixSc=o=>{let c=0;if(Array.isArray(o)){o.forEach(x=>{if(x&&typeof x==='object')c+=fixSc(x)});return c}if(!o||typeof o!=='object')return 0;
-      for(const k of Object.keys(o)){const v=o[k];if(k==='sc'&&v!=null&&typeof v!=='object'&&String(v)===a){o[k]=typeof v==='number'&&String(+b)===b?+b:b;c++}else if(v&&typeof v==='object')c+=fixSc(v)}return c};
-    const rk=(m,pfx)=>{if(!m||typeof m!=='object')return 0;let c=0;for(const k of Object.keys(m)){let nk=null;if(k===a)nk=b;else if(pfx&&k.startsWith(a+'|'))nk=b+k.slice(a.length);if(nk!=null&&!(nk in m)){m[nk]=m[k];delete m[k];c++}}return c};
-    for(const r of h.all()){if(!['os','dpr','live','nd','clc'].includes(r.t))continue;const d=clone(r.d||{});let c=0;
-      if(r.t==='nd'){if(d.sc!=null&&!d.el){let hit=false;const out=String(d.sc).replace(/[^,;\s]+/g,x=>{if(x===a){hit=true;return b}return x});if(hit){d.sc=out;c++}}}
-      else if(r.t==='clc'){if(d.sc!=null&&String(d.sc)===a){d.sc=b;c++}}
-      else{c+=fixSc(d);if(r.t==='dpr'){c+=rk(d.sc)}if(r.t==='os'){c+=rk(d.log)+rk(d.chars,true)}}
+      for(const k of Object.keys(o)){const v=o[k];if(k==='sc'&&v!=null&&typeof v!=='object'){const b=to(v);if(b!=null){o[k]=typeof v==='number'&&String(+b)===b?+b:b;c++}}
+        // a list of scene numbers (the Brief's elements)
+        else if(k==='sc'&&Array.isArray(v)&&v.every(x=>x==null||typeof x!=='object')){if(v.some(x=>to(x)!=null)){o[k]=uniq(v.map(x=>to(x)!=null?to(x):x));c++}}
+        else if(v&&typeof v==='object')c+=fixSc(v)}return c};
+    // a map keyed by scene (pfx: "scene|something"); a scene the other already has something for keeps its own
+    const rk=(m,pfx)=>{if(!m||typeof m!=='object'||Array.isArray(m))return 0;const ks=Object.keys(m);const nk=k=>{if(to(k)!=null)return to(k);if(pfx){const i=k.indexOf('|');if(i>0&&to(k.slice(0,i))!=null)return to(k.slice(0,i))+k.slice(i)}return null};
+      const mv=ks.filter(k=>nk(k)!=null);if(!mv.length)return 0;const out={};for(const k of ks)if(nk(k)==null)out[k]=m[k];let c=0;for(const k of mv){const q=nk(k);if(!(q in out)){out[q]=m[k];c++}else out[k]=m[k]}
+      for(const k of ks)delete m[k];Object.assign(m,out);return c};
+    const T=['os','dpr','live','nd','clc','phb','prio','sb','sbp','pvfx','pcut','padr'];
+    for(const r of h.all()){if(!T.includes(r.t))continue;const d=clone(r.d||{});let c=0;
+      if(r.t==='nd'||r.t==='clc'){if(d.sc!=null&&!(r.t==='nd'&&d.el)){const L=scNums(d.sc);if(L.some(x=>to(x)!=null)){d.sc=uniq(L.map(x=>to(x)!=null?to(x):x)).join(', ');c++}}}
+      else{c+=fixSc(d);if(r.t==='dpr'||r.t==='sb')c+=rk(d.sc);if(r.t==='phb')c+=rk(d.sw);if(r.t==='prio')c+=rk(d.fb);if(r.t==='os'){c+=rk(d.log)+rk(d.chars,true)}}
       if(c){h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d});n++}}
     return n}
 
@@ -192,5 +210,5 @@
   // ids the Schedule will drop on its next save because they moved (a renamed location's own record)
   const MOVED=new Map();const willMove=id=>MOVED.set(id,Date.now()+60000);const moved=id=>{const t=MOVED.get(id);if(t&&t>Date.now()){MOVED.delete(id);return true}MOVED.delete(id);return false};
 
-  window.GroveLinks={moved,willMove,castToDp,elRenamed,budgetDrop,ledgerDrop,sceneRen,rename,loc,days,seqDays,sceneGone,walk,tok,idTo};
+  window.GroveLinks={set,moved,willMove,castToDp,elRenamed,budgetDrop,ledgerDrop,sceneRen,sceneMap,rename,loc,days,seqDays,sceneGone,walk,tok,idTo};
 })();

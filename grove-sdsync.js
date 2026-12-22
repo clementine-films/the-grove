@@ -5,6 +5,10 @@
    scenes, cast and elements in line with it — adding, changing AND removing:
      - scenes: Script Desk fields are replaced; a scene cut from the script is removed if it was never placed on a day
        or shot; otherwise it stays, marked "Cut in Script Desk" until someone removes or keeps it.
+       Scenes are matched by Script Desk's stable id (x.sid, kept here as s.sdi), so a renumbered, re-headed or re-drafted
+       scene stays the same scene. A scene saved before the ids is matched once by its Script Desk key, then keeps the id.
+       A part joined into another scene (its id in that scene's x.sids) hands over its place on the schedule, its shots
+       and its paperwork.
      - cast: each scene's cast is replaced; a cast member Script Desk no longer tags anywhere is removed
        (e.g. re-tagged as a Day Player — their actor carries over to the Day Player's notes).
      - elements (every category, Day Players included): what Script Desk attached to a scene and no longer tags comes
@@ -28,9 +32,22 @@
 
   /* a Script Desk category The Grove calls by another name (renamed or merged here, Dec 16, P10): ECATS[i].sdn lists the names
      it answers to. A category The Grove doesn't have yet is made, so nothing lands in Production notes by mistake. */
-  const cat=c=>{c=String(c||'').trim();if(!c)return 'Production notes';if(DEPTS.includes(c))return c;const a=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>(x.sdn||[]).includes(c));if(a)return a.name;
+  const cat=c=>{c=String(c||'').trim();if(!c)return 'Production notes';if(DEPTS.includes(c))return c;const lc=c.toLowerCase();const a=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name.toLowerCase()===lc||(x.sdn||[]).some(y=>String(y).toLowerCase()===lc));if(a)return a.name;
     if(typeof ECATS!=='undefined'&&!ECATS.some(x=>x.name===c)){ECATS.push({name:c,color:'#5f3dc4',auto:true,off:false,daily:true,hold:false,drop:false,minDrop:0,fields:[]});try{applyCats()}catch(x){}}
     return DEPTS.includes(c)||(typeof ECATS!=='undefined'&&ECATS.some(x=>x.name===c))?c:'Production notes'};
+  /* the same category twice, its name only written differently ("Special Effects" made beside "Special effects" when Script Desk's
+     names went to title case, Dec 21): one category again, its elements, details and links together under the first */
+  function foldCats(){if(typeof ECATS==='undefined')return false;const first=new Map();const dup=[];for(const c of ECATS){const k=String(c.name).toLowerCase();if(first.has(k))dup.push([c,first.get(k)]);else first.set(k,c)}if(!dup.length)return false;
+    const swap={};for(const [c,a] of dup){
+      for(const e of Object.values(EL)){for(const l of e.links||[])if(l.cat===c.name)l.cat=a.name;if(e.cat!==c.name)continue;const t=Object.values(EL).find(x=>x!==e&&x.cat===a.name&&x.name.toLowerCase()===e.name.toLowerCase());
+        if(!t){e.cat=a.name;continue}swap[e.id]=t.id;t.f=Object.assign({},e.f||{},t.f||{});t.cont=Object.assign({},e.cont||{},t.cont||{});if(e.notes&&!String(t.notes||'').includes(e.notes))t.notes=[t.notes,e.notes].filter(Boolean).join('\n');if((+e.qty||1)>1&&(+t.qty||1)===1)t.qty=e.qty;if((e.links||[]).length&&!(t.links||[]).length)t.links=e.links;delete EL[e.id]}
+      for(const k in S){const d=S[k].d;if(d&&d[c.name]!=null){if(!String(d[a.name]||'').trim())d[a.name]=d[c.name];delete d[c.name]}}
+      for(const k in S)for(const f of ['dnote','qs']){const d=S[k][f];if(d&&typeof d==='object'&&d[c.name]!=null){if(d[a.name]==null||d[a.name]==='')d[a.name]=d[c.name];delete d[c.name]}}
+      if(typeof P!=='undefined'&&P&&P.elem&&P.elem[c.name]!=null){if(P.elem[a.name]==null)P.elem[a.name]=P.elem[c.name];delete P.elem[c.name]}
+      a.sdn=[...new Set((a.sdn||[]).concat(c.sdn||[]))];if(!a.sdn.length)delete a.sdn;ECATS.splice(ECATS.indexOf(c),1);delete CATCOL[c.name]}
+    if(Object.keys(swap).length){for(const k in S)for(const f of ['els','sdEls'])if(S[k][f])S[k][f]=[...new Set(S[k][f].map(id=>swap[id]||id))];
+      try{const h=GroveBoard.handle();if(h)for(const r of h.all())if((r.t==='nd'||r.t==='clc')&&r.d&&swap[r.d.el])h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d:Object.assign({},r.d,{el:swap[r.d.el]})})}catch(x){}}
+    try{applyCats();for(const k in S)syncD(k)}catch(x){}return true}
   const castKey=nm=>String(nm).toUpperCase().replace(/\s*\(.*?\)\s*/g,'').trim();
   // find, or create with an id worked out from its category and name
   function sdEl(c,name){name=String(name).trim();if(!name)return null;let e=elFind(c,name,false);if(e)return e;
@@ -65,17 +82,91 @@
       if(mine&&HDF.includes(f)&&(x.hdEd||0)<(s.gEd||0))continue; // her newer heading edit here wins
       if(mine&&same(s[f],nv))continue;
       s[f]=JSON.parse(JSON.stringify(nv));chg.push(LBL[f]||f)}
-    for(const f of ['rel','ask','of','part','base','pt','pts','once']){if(sd[f])s[f]=sd[f];else delete s[f]}
+    for(const f of ['rel','ask','of','part','base','pt','pts','once','tods']){if(sd[f])s[f]=sd[f];else delete s[f]}
     s.sdv=JSON.parse(JSON.stringify(sd));return chg}
   function renameScene(a,b){a=String(a);b=String(b);if(!S[a]||S[b])return;S[b]=S[a];delete S[a];
-    // the two-step move goes through '__mv' names: the paperwork follows only the real numbers
-    if(window.GroveLinks){if(!b.startsWith('__mv'))try{GroveLinks.sceneRen(a.startsWith('__mv')?(renameScene._from[a]||a):a,b)}catch(x){console.error(x)}else renameScene._from[b]=a}
+    // (the two-step move goes through '__mv' names: matchScenes moves the paperwork itself, all numbers at once)
+    if(window.GroveLinks&&!/^__mv/.test(a+'\n'+b)&&!b.startsWith('__mv'))try{GroveLinks.sceneRen(a,b)}catch(x){console.error(x)}
     for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP'&&String(r.sc)===a)r.sc=typeof r.sc==='number'&&String(+b)===b?+b:b;
     for(let i=0;i<BONE.length;i++)if(String(BONE[i])===a)BONE[i]=b;
     for(const id in (SEQ&&SEQ.shots)||{})if(String(SEQ.shots[id].sc)===a)SEQ.shots[id].sc=b;
     if(SCRIPTS[a]){SCRIPTS[b]=SCRIPTS[a];delete SCRIPTS[a]}if(String(selSc)===a)selSc=b}
 
-  renameScene._from={};
+  /* ---- which scene here is which in Script Desk (SH15). In order: the stable id; for a scene saved before the ids, once, the id
+     its key had when Script Desk first gave it one, then the key itself; last, the number. Then the numbers here follow Script
+     Desk's. Nothing already on a day or shot is dropped: a number a new scene needs that is still held by a scene no longer in
+     the script moves that scene aside as "5 (Cut)". */
+  const sidHash=t=>{let h=2166136261>>>0;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'sc'+h.toString(36)};
+  function matchScenes(o,notes,lbl){const X=(o.scenes||[]).filter(x=>sdNum(x.num));const lk=(typeof PROD!=='undefined'&&PROD&&PROD.sd)||{};const fd=lk.kind==='fd';
+    const to=new Map(),used=new Set();// incoming scene → the scene here
+    const pair=(x,k)=>{if(k==null||used.has(k)||to.has(x))return false;to.set(x,k);used.add(k);return true};
+    const K=Object.keys(S).filter(k=>S[k].src==='sd');const byId={},byKey={};
+    for(const k of K){if(S[k].sdi)byId[S[k].sdi]=k}
+    for(const x of X)if(x.sid)pair(x,byId[x.sid]);
+    const old=K.filter(k=>!S[k].sdi&&S[k].sdk);
+    {const h={};const ids=[lk.was,lk.id].filter(Boolean);for(const k of old)for(const id of ids){const q=sidHash(id+':'+S[k].sdk);if(!(q in h))h[q]=k}
+      for(const x of X)if(x.sid)pair(x,h[x.sid])}
+    // a key is a place in one draft: from another draft or a re-imported file it counts only when the number or set agrees too
+    for(const k of old)byKey[S[k].sdk]=k;const sure=!fd&&(!lk.was||lk.was===lk.id);
+    for(const x of X){const k=x.key&&byKey[x.key];if(k==null)continue;if(sure||sdNum(x.num)===sdNum(k)||String(x.loc||'').toUpperCase()===String((S[k].sdv||S[k]).set||'').toUpperCase())pair(x,k)}
+    // the number: "12" for its first part, and the "12+" an unnumbered heading was called before Dec 22
+    const kin=to.size>0;// this script's ids are known here: a scene with another id under the same number is another scene
+    for(const x of X){if(to.has(x))continue;const n=sdNum(x.num);if(S[n]&&!used.has(n)&&!(kin&&x.sid&&S[n].sdi)){pair(x,n);continue}
+      const b=sdNum(x.base||'');if(+x.pt===1&&b&&S[b]&&S[b].src==='sd'&&!(kin&&x.sid&&S[b].sdi))pair(x,b);else if(+x.pt>1&&x.part==='head'){const p=b+'+'.repeat(+x.pt-1);if(S[p])pair(x,p)}}
+    // a scene new to the script under a number still held by one that isn't in it any more
+    for(const x of X){const n=sdNum(x.num);if(!to.has(x)&&S[n]&&!used.has(n)&&!X.some(y=>(y.sids||[]).includes(S[n].sdi)))aside(n)}
+    // parts joined into a scene
+    const live=new Set(X.map(x=>x.sid).filter(Boolean));const joined=[];
+    for(const x of X)for(const id of x.sids||[]){const k=byId[id]!=null?byId[id]:old.find(k=>[lk.was,lk.id].some(q=>q&&sidHash(q+':'+S[k].sdk)===id));if(k==null||live.has(id)||used.has(k)||!S[k])continue;
+      const t=to.get(x);if(t==null){pair(x,k);continue}used.add(k);joinScene(k,t);joined.push(k+' into '+sdNum(x.num))}
+    if(joined.length)notes.push(lbl+': scene'+(joined.length>1?'s ':' ')+list(joined)+' joined');
+    // the numbers
+    const mv=[];for(const [x,k] of to){const n=sdNum(x.num);if(k!==n)mv.push([k,n])}
+    const leaving=new Set(mv.map(m=>m[0]));
+    for(const [,b] of mv)if(S[b]&&!leaving.has(b)){if(used.has(b)){leaving.add('!'+b);continue}aside(b)}
+    const ok=mv.filter(([,b])=>!leaving.has('!'+b));
+    // two steps, so a run of scenes shifting by one never lands on itself
+    ok.forEach(([a],i)=>renameScene(a,'__mv'+i));ok.forEach(([,b],i)=>renameScene('__mv'+i,b));
+    moved(Object.fromEntries(ok))}
+  /* scenes renumbered ({old: new}, all at once): the Sequencer's marks and scene rows, the rules about a scene, and every tool's
+     paperwork follow */
+  function moved(M){if(!Object.keys(M).length)return;const t1=k=>Object.prototype.hasOwnProperty.call(M,k)?M[k]:null;const to=k=>{k=String(k);const i=k.indexOf('#');const q=t1(i>0?k.slice(0,i):k);return q==null?null:i>0?q+k.slice(i):q};
+    if(SEQ){for(const f of ['base','inc','wait','pos','lastP','lnh','noL']){const m=SEQ[f];if(!m||typeof m!=='object')continue;const out={};for(const k in m)if(to(k)==null)out[k]=m[k];for(const k in m){const q=to(k);if(q!=null&&!(q in out))out[q]=m[k]}if(f==='pos')for(const k in out)if(to(out[k])!=null)out[k]=to(out[k]);SEQ[f]=out}
+      for(const d in SEQ.lastO||{})if(typeof SEQ.lastO[d]==='string')SEQ.lastO[d]=SEQ.lastO[d].split('|').map(k=>to(k)!=null?to(k):k).join('|');
+      for(const d in SEQ.days||{})for(const r of (SEQ.days[d]||{}).rows||[])if(r.scn!=null&&to(r.scn)!=null){if(r.label==='Sc '+r.scn)r.label='Sc '+to(r.scn);r.scn=to(r.scn)}}
+    for(const L of [typeof RULES!=='undefined'?RULES:[],(SEQ&&SEQ.rules)||[]])for(const r of L){if(!r||!/^(Scene |Before)/.test(r.type||''))continue;if(to(r.subj)!=null)r.subj=to(r.subj);if(/^Before/.test(r.type)&&to(r.val)!=null)r.val=to(r.val)}
+    if(window.GroveLinks)try{GroveLinks.sceneMap(Object.assign({},M))}catch(x){console.error(x)}}
+  // a set renamed in the script, on every scene of it: what's filed under its name here follows
+  function setMoves(o){const U=v=>String(v||'').toUpperCase().trim();const now=new Set((o.scenes||[]).map(x=>U(x.loc)));const M={};
+    const at={};for(const x of o.scenes||[])at[sdNum(x.num)]=x;
+    for(const k in S){const s=S[k];if(s.src!=='sd'||s.cut||!s.sdv)continue;const a=U(s.sdv.set);if(!a||now.has(a))continue;const x=at[sdNum(k)];if(!x)continue;(M[a]=M[a]||new Set()).add(U(x.loc))}
+    for(const a in M)if(M[a].size===1){const b=[...M[a]][0];if(b&&b!==a&&window.GroveLinks)try{GroveLinks.set(a,b)}catch(e){console.error(e)}}}
+  function aside(k){if(!onDay(k)&&!hasShots(k)&&S[k].src==='sd'){removeScene(k);return}const t=S[k].src==='sd'?'Cut':'Added Here';let n=k+' ('+t+')',i=2;while(S[n])n=k+' ('+t+' '+(i++)+')';renameScene(k,n);moved({[k]:n});
+    // its shots keep the number they were shot under
+    if(S[n]){S[n].base='';delete S[n].pt;delete S[n].pts}}
+  /* scene k was joined into scene t: t takes k's place on the schedule when it has none; on the same day the two strips become one;
+     on two days the scene is split across them, each strip with its own shots and the length it had */
+  function joinScene(k,t){k=String(k);t=String(t);const A=S[k],B=S[t];if(!A||!B||k===t)return;
+    const rows=q=>{const L=[];for(const d in BOARD)(BOARD[d]||[]).forEach(r=>{if(r.t==='STRIP'&&String(r.sc)===q)L.push({d,r})});return L};
+    const Rk=rows(k),Rt=rows(t);const shots=q=>Object.values((SEQ&&SEQ.shots)||{}).filter(x=>String(x.sc)===q).map(x=>x.id);const ik=shots(k),it=shots(t);
+    const drop=r=>{for(const d in BOARD){const i=(BOARD[d]||[]).indexOf(r);if(i>=0)BOARD[d].splice(i,1)}};const num=typeof (Rt[0]||{r:{}}).r.sc==='number'?+t:t;
+    if(Rk.length&&!Rt.length){Rk.forEach(x=>{x.r.sc=num});for(let i=BONE.length-1;i>=0;i--)if(String(BONE[i])===t)BONE.splice(i,1)}
+    else if(Rk.length){const have=new Set(Rt.map(x=>x.d));const far=Rk.filter(x=>!have.has(x.d));Rk.filter(x=>have.has(x.d)).forEach(x=>{const m=Rt.find(y=>y.d===x.d);if(m&&m.r.pt)m.r.ids=[...new Set((m.r.ids||[]).concat(x.r.pt?x.r.ids||[]:ik))];drop(x.r)});
+      if(far.length){if(Rt.length===1&&!Rt[0].r.pt)Object.assign(Rt[0].r,{pt:1,ids:it,e8:B.e8,jn:1});
+        far.forEach(x=>Object.assign(x.r,{sc:num,pt:9,ids:x.r.pt?x.r.ids||[]:ik,e8:x.r.e8!=null?x.r.e8:A.e8,jn:1}));
+        const all=rows(t).sort((p,q)=>p.d-q.d);all.forEach((x,i)=>{x.r.pt=i+1;x.r.n=all.length})}}
+    for(let i=BONE.length-1;i>=0;i--)if(String(BONE[i])===k)BONE.splice(i,1);
+    for(const id of ik)SEQ.shots[id].sc=t;for(const m of ['base','inc','wait','pos','lastP','lnh'])if(SEQ&&SEQ[m])delete SEQ[m][k];
+    // what was entered by hand on the part stays, where the scene has nothing of its own; notes and setups add up
+    for(const f of ['loc','block','blockLv','run','light','reh','adj','story'])if((B[f]==null||B[f]==='')&&A[f]!=null&&A[f]!=='')B[f]=A[f];
+    if(A.setups!=null&&A.setups!=='')B.setups=(+B.setups||0)+(+A.setups||0);
+    for(const f of ['notes','snote'])if(A[f]&&!String(B[f]||'').includes(A[f]))B[f]=[B[f],A[f]].filter(Boolean).join('\n');
+    if((A.rigs||[]).length)B.rigs=[...new Set((B.rigs||[]).concat(A.rigs))];
+    const sd=new Set(A.sdEls||[]);for(const id of A.els||[])if(!sd.has(id)&&!(B.els||[]).includes(id))B.els=(B.els||[]).concat(id);
+    for(const f of ['risk','safe'])for(const t1 of A[f]||[])if(t1.src==='g'&&!(B[f]||[]).some(z=>z.id===t1.id))B[f]=(B[f]||[]).concat(t1);
+    if(A.gEd)B.gEd=Math.max(B.gEd||0,A.gEd);
+    moved({[k]:t});
+    delete S[k];delete SCRIPTS[k];if(String(selSc)===k)selSc=t}
   /* renames made in Script Desk (Dec 16, P10): o.ren = [{c, tc, from, to, at}] (c 'cast' or a category's name). The cast member
      keeps its number, actor and contacts; the element keeps its id, details and every link; a Day Player's or Background tag's
      people, casting and release follow. Applied once each (link.ren keeps what was taken in). */
@@ -91,20 +182,15 @@
     if(done.length&&notes)notes.push('Script Desk: renamed '+list(done))}
 
   function merge(o,lbl){lbl=lbl||'Script Desk';const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
-    applyRen(o.ren,out.notes);
+    foldCats();applyRen(o.ren,out.notes);
     // a name changed here and not yet taken in by Script Desk: its old name still finds the same cast member
     const names={};for(const k in CAST)if(CAST[k].gch)names[castKey(CAST[k].gch.from)]=+k;for(const k in CAST)names[castKey(CAST[k].ch)]=+k;
     {const sdCast=new Set();for(const x of o.scenes||[])for(const nm of x.cast||[])sdCast.add(castKey(nm));for(const k in CAST)if(CAST[k].gch&&sdCast.has(castKey(CAST[k].ch)))delete CAST[k].gch;
      const sdEls=new Set();for(const x of o.scenes||[])for(const [c,items] of (x.bd||[]))for(const it of items||[])sdEls.add(cat(c)+'|'+String(it).trim().toLowerCase());for(const id in EL){const e=EL[id];if(e.gnm&&sdEls.has(e.cat+'|'+e.name.toLowerCase()))delete e.gnm}}
     const nextId=castNext;
     const seen=new Set(),off=new Set(),fresh=new Set();const sdMin=new Set();
-    // Script Desk's key for each scene this production already holds (so a renumbered scene stays the same scene)
-    {const byKey={};for(const k in S)if(S[k].sdk)byKey[S[k].sdk]=k;const mv=[];
-      for(const x of o.scenes||[]){const n=sdNum(x.num);const k=x.key&&byKey[x.key];if(n&&k&&k!==n)mv.push([k,n])}
-      // the same scene renumbered in Script Desk: it moves (with its strip, shots and edits) to its new number. Done in two
-      // steps so a whole run of scenes shifting by one never lands on itself. A number still held by a scene not moving is left alone.
-      const leaving=new Set(mv.map(m=>m[0]));const ok=mv.filter(([a,b])=>!S[b]||leaving.has(b));
-      ok.forEach(([a],i)=>renameScene(a,'__mv'+i));ok.forEach(([,b],i)=>renameScene('__mv'+i,b))}
+    matchScenes(o,out.notes,lbl);
+    setMoves(o);
     for(const x of o.scenes||[]){let n=sdNum(x.num);if(!n)continue;
       seen.add(n);
       const ie=((x.ie||'INT').replace(/\./g,'').replace(/\s/g,'')||'INT').replace('EXT/INT','INT/EXT');
@@ -114,8 +200,8 @@
       // what Script Desk says now. Old copies sent the raw words after the set ("NIGHT (FLASHBACK)"): read them the same way
       let tod=String(x.tod||'').toUpperCase(),mods=Array.isArray(x.mods)?x.mods.slice():null,rel=x.rel||'';
       if(!mods&&window.GroveSlug){const p=GroveSlug.parseHead('INT. X - '+tod);tod=p.tod;mods=p.mods;rel=p.rel}
-      const sd={pg:pgS?(pgE&&pgE!==pgS?pgS+'-'+pgE:pgS):(S[n]?S[n].pg:''),ie,dn:tod||(S[n]&&S[n].dn)||'DAY',set:String(x.loc||'').toUpperCase(),syn:x.syn||'',e8:parsePages(String(x.pages||''))||1,
-        mods:mods||[],story:String(x.sday||''),rel,ask:!!x.ask,of:x.of?sdNum(x.of):'',part:x.part||'',base:x.pt?sdNum(x.base||x.of||''):'',pt:+x.pt||0,pts:+x.pts||0,once:x.once?1:0};
+      const sd={pg:pgS?(pgE&&pgE!==pgS?pgS+'-'+pgE:pgS):(S[n]?S[n].pg:''),ie,dn:tod||(S[n]&&S[n].dn)||'DAY',set:String(x.loc||'').toUpperCase(),syn:x.syn||'',e8:x.pt?parsePages(String(x.pages||'0'))||0:parsePages(String(x.pages||''))||1,
+        mods:mods||[],story:String(x.sday||''),rel,ask:!!x.ask,of:x.of?sdNum(x.of):'',part:x.part||'',base:x.pt?sdNum(x.base||x.of||''):'',pt:+x.pt||0,pts:+x.pts||0,once:x.once?1:0,tods:(x.tods||[]).length>1?x.tods.slice():null};
       let s=S[n],prev=[];
       if(s){prev=s.sdEls||(s.src==='sd'?(s.els||[]).slice():[]);const chg=takeF(s,sd,x,n);delete s.cut;
         if(chg.length||JSON.stringify(s.cast)!==JSON.stringify(cast)){upd.push(n);
@@ -123,7 +209,7 @@
           if(chg.length&&(onDay(n)||hasShots(n)||s.gEd))s.sdChg=[...new Set((s.sdChg||[]).concat(chg))]}
         s.cast=cast}
       else{s=S[n]=mk(Object.assign({},sd,{src:'sd',cast,loc:'',d:{}}));s.sdv=JSON.parse(JSON.stringify(sd));BONE.push(n);added.push(n)}
-      s.src='sd';if(x.key)s.sdk=x.key;s.sdHd=x.hdEd||0;
+      s.src='sd';if(x.key)s.sdk=x.key;if(x.sid)s.sdi=x.sid;s.sdHd=x.hdEd||0;
       // special scenes / safety flags: Script Desk's list as sent (theirs from now on); tags made in The Grove that
       // Script Desk hasn't taken in yet stay (src 'g', see grove-special.js)
       if(Array.isArray(x.risk)||Array.isArray(x.safe)){const gone=new Set(s.ssx||[]);const sdIds=new Set();
@@ -259,5 +345,5 @@
           if(D[k]!=null){try{localStorage.setItem(ls,JSON.stringify(D[k]))}catch(e){}if(k==='sc'&&D.sc&&D.sc.cell)SC_DEFAULT=JSON.parse(JSON.stringify(D.sc))}
           else if(loc!=null)GroveData.putPersonal('_defaults',k,loc)}}catch(e){done=false}};
     setInterval(go,3000);setTimeout(go,800)}
-  window.GroveSD={modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
+  window.GroveSD={foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
 })();

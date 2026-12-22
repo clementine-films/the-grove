@@ -124,6 +124,8 @@
     const sigNow=JSON.stringify(Object.keys(R).filter(sc=>R[sc].length>1||was.has(sc)).sort().map(sc=>[sc,R[sc].map(u=>[u.d,u.ids])]));
     if(SEQ.lastSplit===sigNow)return null;SEQ.lastSplit=sigNow;const touched=[];
     for(const sc of new Set([...was,...Object.keys(R).filter(sc=>R[sc].length>1)])){if(!S[sc])continue;const U=R[sc]||[];
+      // parts joined in Script Desk that sat on two days stay on both until their shots are put in a shooting order
+      if(U.length<2&&Object.keys(BOARD).some(d=>BOARD[d].some(r=>r.jn&&r.t==='STRIP'&&String(r.sc)===sc)))continue;
       const keep={};for(const d in BOARD)for(const r of BOARD[d])if(r.t==='STRIP'&&String(r.sc)===sc&&r.pt&&r.e8!=null)keep[(r.ids||[]).join(',')]=r.e8;
       const firstDay=(()=>{for(const d of Object.keys(BOARD).map(Number).sort((a,b)=>a-b))if(BOARD[d].some(r=>r.t==='STRIP'&&String(r.sc)===sc))return String(d);return null})();
       for(const d in BOARD)BOARD[d]=BOARD[d].filter(r=>!(r.t==='STRIP'&&String(r.sc)===sc));BONE=BONE.filter(x=>String(x)!==sc);

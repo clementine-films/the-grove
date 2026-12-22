@@ -108,7 +108,7 @@
 
   // scenes and days: from the Schedule when the need follows an element, typed otherwise
   function scenesOf(n){if(n.el&&typeof EL!=='undefined'&&EL[n.el])return elScenes(n.el).sort((a,b)=>parseFloat(a)-parseFloat(b));
-    return String(n.sc||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>x&&typeof S!=='undefined'&&S[x])}
+    return scNums(n.sc).filter(x=>x&&typeof S!=='undefined'&&S[x])}
   function parseDays(t){const ks=dayKeys();t=String(t||'').trim().toLowerCase();if(!t)return [];if(t==='all')return ks;const out=new Set();
     for(const part of t.split(/[,;]+/)){const m=part.match(/(\d+)\s*[-–]\s*(\d+)/);if(m){for(let d=+m[1];d<=+m[2];d++)if(ks.includes(d))out.add(d)}else{const d=parseInt(part,10);if(ks.includes(d))out.add(d)}}
     return [...out].sort((a,b)=>a-b)}

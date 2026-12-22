@@ -298,7 +298,7 @@
   function scriptHTML(d,M,ph){const LP=window.GroveLinedPrint;if(!LP)return '';const scs=GroveSides.dayScenes(d);if(!scs.length)return '';
     const c=M.cur&&!M.cur.ban?M.cur:M.rows.find(r=>r.state==='next'&&!r.ban);const auto=c&&c.sh?String(c.sh.sc):scs[0];const sc=scrSc&&scs.includes(scrSc)?scrSc:auto;
     const shots=LP.dayShots(d);const hi=c&&c.sh&&c.sh.id&&shots.some(x=>x.id===c.sh.id)?c.sh.id:null;
-    const pages=[];for(const [pg,list] of LP.pageMap())if(list.some(x=>x.sc===sc))pages.push(LP.scriptPage(pg,list,{inSet:x=>scs.includes(x),shots,label:'',hi,screen:true}));
+    const pages=[];for(const [pg,list] of LP.pageMap())if(list.some(x=>x.sc===LP.canon(sc)))pages.push(LP.scriptPage(pg,list,{inSet:x=>scs.includes(x),shots,label:'',hi,screen:true}));
     const sel=scs.length>1?`<select class="lv-sel" aria-label="Scene" onchange="GroveLive.scrSc(this.value)">${scs.map(x=>`<option value="${e(x)}" ${x===sc?'selected':''}>Sc ${e(x)}</option>`).join('')}</select>`:`<b>Sc ${e(sc)}</b>`;
     return `<div class="lv-card lv-scr${ph?' ph':''}"><h3><span>Script</span><span class="lv-scb">${sel}<button class="lv-b" onclick="GroveLinedPrint.print(${d})">Print</button><button class="lv-x" aria-label="Close the script" onclick="GroveLive.script()">×</button></span></h3>
       <div class="lv-scbody">${LP.css}${pages.length?pages.map(p=>`<div class="lv-scp">${p}</div>`).join(''):'<div class="lv-c" style="padding:12px">No script text for this scene.</div>'}</div></div>`}

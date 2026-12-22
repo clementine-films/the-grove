@@ -301,7 +301,7 @@
       if(c.note&&!f.note.includes(c.note))f.note=(f.note?f.note+' · ':'')+c.note}}
     for(const f of out.values())f.scs.sort((a,b)=>parseFloat(a)-parseFloat(b));return out}
   const sdScenes=c=>{if(!c.sdk)return null;const f=sdFlags().get(c.sdk);return f?f.scs:null};
-  function cScenes(c){const sd=sdScenes(c);if(sd&&!(c.el&&typeof EL!=='undefined'&&EL[c.el]))return sd;if(c.el&&typeof EL!=='undefined'&&EL[c.el])return elScenes(c.el).sort((a,b)=>parseFloat(a)-parseFloat(b));return String(c.sc||'').split(/[,;\s]+/).map(x=>x.trim()).filter(x=>x&&typeof S!=='undefined'&&S[x])}
+  function cScenes(c){const sd=sdScenes(c);if(sd&&!(c.el&&typeof EL!=='undefined'&&EL[c.el]))return sd;if(c.el&&typeof EL!=='undefined'&&EL[c.el])return elScenes(c.el).sort((a,b)=>parseFloat(a)-parseFloat(b));return scNums(c.sc).filter(x=>x&&typeof S!=='undefined'&&S[x])}
   function cDays(c){const out=new Set();if(typeof BOARD!=='undefined')for(const s of cScenes(c)){const d=dayOf(BOARD,s);if(d)out.add(+d)}return [...out].sort((a,b)=>a-b)}
   const cIn=c=>{const d=cDays(c),s=cScenes(c);return [daysTxt(d),s.length?'Sc '+s.join(', '):''].filter(Boolean).join(' · ')};
   function cTags(c){const s=cst(c);if(s===3||c.nn)return [];const d=cDays(c).map(x=>[x,isoOf(x)]).filter(x=>x[1]);const t=today();const past=d.filter(x=>x[1]<t),now=d.find(x=>x[1]===t);

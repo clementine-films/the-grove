@@ -714,7 +714,8 @@ function rowE8(r){if(!r||!S[r.sc])return 0;if(!r.pt)return S[r.sc].e8;return r.e
 /* ONE split convention (Dec 16): a scene split in Script Desk arrives as parts "14 pt 1", "14 pt 2" (s.base 14, s.pt, s.pts).
    Shot letters belong to the scene: a shot is named by the scene's number (14A, 14B…) across all its parts, so the slate never
    changes because of a split. Strips spread across days on the Board continue the parts (14 pt 3…). An intercut / split screen
-   (s.once) plays the whole scene at each set: each side's strip is timed on the whole scene, page totals count the scene once. */
+   is a part per set (s.part 'ic' / 'ss'), each a scene of its own with its own pages, cast and setups; the parts add up to the scene
+   (Dec 22). s.once is only on productions that haven't taken a copy since: there each side still holds the whole scene's length. */
 function scBase(sc){const s=S[sc];return s&&s.base?String(s.base):String(sc)}
 function scSibs(sc){const b=scBase(sc);return Object.keys(S).filter(k=>scBase(k)===b).sort(scCmp)}
 function shotNm(x){return x?scBase(x.sc)+String(x.sh??''):''}
@@ -736,16 +737,17 @@ const prevStrip=(B,d,sc)=>{if(!d)return null;const rows=B[d];const i=rows.findIn
 // ===== suggestions from the script =====
 const MOVE=/\b(walks?|runs?|crosses|pushes|grabs|throws|stands|turns|leans|shuffles|picks|pulls|slams|sits|moves|comes|takes|strikes|holds|tears)\b/gi;
 const SUGC={};
-function sugg(sc){const s=S[sc];if(s.src!=='sd'||!SCRIPTS[sc])return null;if(SUGC[sc]&&SUGC[sc].k===SCRIPTS[sc].text+s.e8)return SUGC[sc].v;
+function sugg(sc){const s=S[sc];if(s.src!=='sd'||!SCRIPTS[sc])return null;if(SUGC[sc]&&SUGC[sc].k===SCRIPTS[sc].text+s.e8+'|'+(s.part||'')+s.cast)return SUGC[sc].v;
  const lines=SCRIPTS[sc].text.split('\n').slice(1).map(l=>l.trim()).filter(Boolean);let dW=0,aW=0;const spk=new Set();let moves=0,inDlg=false;
  for(const l of lines){if(/^[A-Z][A-Z .'()]+$/.test(l)&&l.length<30){spk.add(l.replace(/\s*\(.*\)/,'').trim());inDlg=true;continue}
   const w=l.split(/\s+/).length;if(inDlg){dW+=w;inDlg=false}else{aW+=w;moves+=(l.match(MOVE)||[]).length}}
+ if(s.part==='ic'||s.part==='ss'){const own=new Set((s.cast||[]).map(c=>String((CAST[c]||{}).ch||'').toUpperCase()));for(const k of [...spk])if(!own.has(k))spk.delete(k)}
  const share=dW/Math.max(1,dW+aW),pg=s.e8/8,n=spk.size,violent=/shatter|fight|throws|chase|runs/i.test(SCRIPTS[sc].text);
  let run='1x Standard',rw;if(/montage/i.test(SCRIPTS[sc].text)){run='1.5x Very long';rw='montage'}else if(n===0&&moves<4&&pg<=0.75){run='1.25x Long';rw='silent scene that plays on looks and light'}else if(share>=0.5){run='0.75x Balanced';rw=`dialogue is ${Math.round(share*100)}% of the scene`}else{rw=`action is ${Math.round((1-share)*100)}% of the scene`}
  const setups=n>=2?2:1,shots=Math.max(setups,1+n+(pg>=1&&SCRIPTS[sc].tags.some(t=>t[1]==='Props')?1:0));
  const block=Math.round((10+moves*2+(violent?10:0)+Math.max(0,pg-1)*5)/5)*5;
  const v={setups,shots,block,run,why:{setups:n>=2?`${n} speaking characters, so coverage from two sides`:'one point of view',shots:`master${n?` + ${n} single${n===1?'':'s'}`:''}${pg>=1&&SCRIPTS[sc].tags.some(t=>t[1]==='Props')?' + an insert for the key prop':''}`,block:`${moves} movements in the action lines${violent?', physical action':''}${pg>1?', '+pages(s.e8)+' pages':''}`,run:rw}};
- SUGC[sc]={k:SCRIPTS[sc].text+s.e8,v};return v}
+ SUGC[sc]={k:SCRIPTS[sc].text+s.e8+'|'+(s.part||'')+s.cast,v};return v}
 const DEF={setups:1,shots:2,block:15,run:'1x Standard'};
 function V(sc,k){const s=S[sc];if(s[k]!=null&&s[k]!=='')return s[k];return k==='block'?P.blockDef:DEF[k]}
 const isSug=()=>false;
@@ -930,7 +932,7 @@ function boneRow(sc,fails){const s=S[sc];if(!s)return '';const st=`style="backgr
 function stripRow(r,d,fails,i){const why=(window._why||{})[r.sc];const sc=r.sc,s=S[sc],e=est(sc),bg=stripColor(s),st=`style="background:${bg};color:${stripFg(s)}"`;
  const cin=(fn,val,cls,bold,mk)=>`<td class="r ${cls||''}" ${st}><span class="cbw">${mk||''}<input class="cb" style="width:${Math.max(1,String(val).length)+1.6}ch;${bold?'font-weight:900':''}" value="${val}" ${val===''?'placeholder="—"':''} onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" onchange="${fn}"></span></td>`;
  return `<tr data-sc="${sc}" data-cm="sc:${esc(String(sc))}" class="strip ${MSEL.includes(String(sc))?'msel':''} ${selSc==sc?'sel':''} ${fails[sc]?'rowbad':''}" data-d="${d||0}" data-i="${i}" onclick="if(!justDragged)pick('${sc}')">
- <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">${fails[sc]?`<span class="errbar" title="Show the problem" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${S[sc]&&S[sc].pt?esc(ptLab(sc,r.pt)):sc+(r.pt?`<span class="ptl">pt ${r.pt}</span>`:'')}${fails[sc]?`<span class="flag2" title="Show the problem" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}</td><td ${st}>${s.ie}</td><td ${st}>${s.dn}</td>
+ <td class="hd" ${st} onmousedown="startDrag(event,${d||0},${i},'${sc}')" title="Drag to move">${fails[sc]?`<span class="errbar" title="Show the problem" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}⋮⋮${d?`<button class="ins" title="Add a banner below" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();insBan(${d},${i})">+</button>`:''}</td><td class="scn" ${st}>${S[sc]&&S[sc].pt?esc(ptLab(sc,r.pt)):sc+(r.pt?`<span class="ptl">pt ${r.pt}</span>`:'')}${fails[sc]?`<span class="flag2" title="Show the problem" onclick="event.stopPropagation();errPop(event,'${sc}')"></span>`:''}</td><td ${st}>${s.ie}</td><td ${st}>${dnTxt(s)}</td>
  <td ${st}><div class="set">${s.set}</div>${r.pt?`<div class="ptn">${S[r.sc].pt?'':'pt '+r.pt+' · '}${esc(partShots(r))}</div>`:''}<div class="syn2">${s.syn}</div></td><td ${st}>${s.loc}</td>${r.pt&&d?cin(`setPartE8(${d},${i},this.value)`,pages(rowE8(r)),'',0,''):`<td class="r" ${st}>${pages(s.e8)}</td>`}<td ${st}>${castCell(rowCast(r))}</td><td class="r" ${st}>${s.bg||'—'}</td>
  ${cin(`setS('${sc}','setups',this.value===''?null:+this.value)`,S[sc].setups??'','ga',0,SG(sc,'setups'))}${cin(`setBlock('${sc}',this.value)`,est(sc).has?est(sc).blk+' min':'','gb',0,SG(sc,'block'))}<td class="r adjc" ${st}><button class="adjb" onmousedown="event.stopPropagation()" onclick="event.stopPropagation();openAdj(event,'${sc}')">${s.adj?fmtAdj(s.adj):'—'}</button></td><td class="r dur" ${st}><b>${hms(r.pt&&r.dur!=null?r.dur:e.total)}</b></td>
  <td class="r" ${st}>${d?clock(r.start):''}</td><td class="r" ${st}>${d?clock(r.end):''}</td></tr>`}
@@ -948,7 +950,7 @@ function renderPanel(E){const pnl=panel,pp=document.getElementById('pp');
  const lsel=(k,l,o)=>`<label>${l}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===s[k]?'selected':''}>${x}</option>`).join('')}</select>`;
  const lnum=(k,l)=>`<label>${l} ${SG(sc,k)}</label><span style="display:flex;gap:4px"><input type="number" min="0" value="${V(sc,k)}" onchange="setS('${sc}','${k}',+this.value)">${s[k]!=null&&sugg(sc)?`<button class="rs" title="Use the suggestion" onclick="setS('${sc}','${k}',null)">↺</button>`:''}</span>`;
  const rules=E.res.filter(r=>r.sc==sc||(r.rule&&(r.rule.subj==sc||r.rule.val==sc||(r.rule.type.startsWith('Cast')&&s.cast.includes(+r.rule.subj)&&r.rule.day==d)||(r.rule.type.startsWith('Location')&&r.rule.subj===s.loc))));
- let h=`<div class="phd" style="background:${stripColor(s)}"><div class="k"><h2>Scene ${sc}</h2><button class="x" onclick="pick(null)">✕</button></div><div class="slug">${s.ie}. ${s.set} – ${s.dn}</div><div>${d?`Day ${d} · ${clock(row.start)} – ${clock(row.end)}`:'Unscheduled'}</div></div>`;
+ let h=`<div class="phd" style="background:${stripColor(s)}"><div class="k"><h2>Scene ${sc}</h2><button class="x" onclick="pick(null)">✕</button></div><div class="slug">${s.ie}. ${s.set} – ${dnTxt(s)}</div><div>${d?`Day ${d} · ${clock(row.start)} – ${clock(row.end)}`:'Unscheduled'}</div></div>`;
  h+=`<div class="sec" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:11px;letter-spacing:.7px">MOVE TO</b><select id="mtD">${Object.keys(DAYS).map(x=>`<option value="${x}" ${x==d?'selected':''}>Day ${x} · ${DAYS[x].date}</option>`).join('')}</select><select id="mtP"><option value="last">end of day</option><option value="first">start of day</option></select><button class="btn" onclick="moveTo('${sc}',+mtD.value,mtP.value)">Move</button>${d?`<button class="btn" onclick="moveToBone('${sc}')">Unschedule</button>`:''}</div>`;
  h+=`<div class="sec"><div class="g3">${sel('ie','I/E',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${sel('dn','D/N',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','EVENING','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label><input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)"></div>${inp('pg','Script Page')}${inp('story','Story Day')}${inp('loc','Shooting Location')}</div></div>`;
  h+=sheetTabs(sc)+`<div class="pbody">${sheetTab(sc,E)}</div>`;
@@ -1069,7 +1071,7 @@ function sdSheet(ids){if(!S[sdSel])sdSel=ids[0];const sc=sdSel,s=S[sc],e=est(sc)
  let h=`<div class="sheetv"><div class="slist">${ids.map(k=>{const x=S[k],dd=dayOf(BOARD,k);return `<div class="it ${k==sc?'on':''}" onclick="sdSel='${k}';render()"><b>${k}</b><div class="sl2"><b style="font-size:11.5px">${x.ie} ${x.set}</b><br>${x.dn} · ${pages(x.e8)} · ${dd?'Day '+dd:'Boneyard'}</div><span>${hm(est(k).total)}</span></div>`}).join('')}</div>`;
  const mf=(lbl,k,o)=>o?`<div class="f"><label>${lbl}</label><select onchange="setS('${sc}','${k}',this.value)">${o.map(x=>`<option ${x===s[k]?'selected':''}>${x}</option>`).join('')}</select></div>`:`<div class="f"><label>${lbl}</label><input value="${String(s[k]??'').replace(/"/g,'&quot;')}" onchange="setS('${sc}','${k}',this.value)"></div>`;
  h+=`<div class="sheet"><div class="shh" style="border-top:6px solid ${stripColor(s)}"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="n">Scene ${sc}</span><span>${s.src==='sd'?'From Script Desk':'Entered by hand'} · ${d?`Day ${d} · ${clock(layout(BOARD)[d].rows.find(r=>r.sc==sc).start)}`:'Boneyard'} · <b>${hm(e.total)}</b></span></div>
- <div class="sl">${s.ie}. ${s.set} – ${s.dn}</div>
+ <div class="sl">${s.ie}. ${s.set} – ${dnTxt(s)}</div>
  <div class="shmeta">${mf('I/E','ie',['INT','EXT','INT/EXT','INT/DREAM','EXT/DREAM'])}${mf('D/N','dn',['DAY','MORNING','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','EVENING','DUSK','MAGIC HOUR','NIGHT','CONTINUOUS'])}<div class="f"><label>Pages</label><input value="${pages(s.e8)}" onchange="setPages('${sc}',this.value)"></div>${mf('Script Page','pg')}${mf('Story Day','story')}${mf('Shooting Location','loc')}</div></div>
  `+sheetTabs(sc)+`<div class="shb">`+sheetTab(sc);
  return h+`</div></div></div>`}
@@ -1948,7 +1950,7 @@ function prDsBlocks(E,d){const L=E.L[d],D=DAYS[d],ks=Object.keys(E.L).map(Number
   const sc=r.sc,s=S[sc],e=est(sc);const boxes=[];
   for(const n of DEPTS){if(n==='Day Players'||n==='Background')continue;const it=String(s.d[n]||'').trim(),nt=String((s.dnote||{})[n]||'').trim();if(it||nt)boxes.push([n,CATCOL[n]||'#111',(it?esc(it):'')+(nt?`<div class="dsnt">${esc(nt)}</div>`:'')])}
   if(c.roleNotes)for(const [k,v] of Object.entries(s.r||{}))if(String(v||'').trim())boxes.push([k,'#111',esc(v)]);
-  h+=`<div class="dsblk"><div class="dsbh" style="background:${stripColor(s)};color:${stripFg(s)}"><b class="t">${prTimeFix(clock(r.start)+'–'+clock(r.end))}</b><span><b>Scene ${esc(ptLab(sc,r.pt))} · ${esc(s.set)}</b>${r.pt?` · ${esc(partShots(r))}`:''} · ${s.ie} ${s.dn} · ${pages(rowE8(r))} pg${e.has?` · ${e.n} set up${e.n===1?'':'s'}`:''}</span><span>${esc(s.loc||'')}</span><span>Cast: ${rowCast(r).map(k=>`${k}-${esc((CAST[k]||{}).ch||'')}`).join(' · ')||'—'}</span></div>
+  h+=`<div class="dsblk"><div class="dsbh" style="background:${stripColor(s)};color:${stripFg(s)}"><b class="t">${prTimeFix(clock(r.start)+'–'+clock(r.end))}</b><span><b>Scene ${esc(ptLab(sc,r.pt))} · ${esc(s.set)}</b>${r.pt?` · ${esc(partShots(r))}`:''} · ${s.ie} ${dnTxt(s)} · ${pages(rowE8(r))} pg${e.has?` · ${e.n} set up${e.n===1?'':'s'}`:''}</span><span>${esc(s.loc||'')}</span><span>Cast: ${rowCast(r).map(k=>`${k}-${esc((CAST[k]||{}).ch||'')}`).join(' · ')||'—'}</span></div>
   ${s.syn?`<div class="dssyn">${esc(s.syn)}</div>`:''}${boxes.length?`<div class="dsgr">${boxes.map(([n,col,v])=>`<div class="dsbx" style="border-top-color:${col}"><b>${esc(n)}</b>${v}</div>`).join('')}</div>`:''}${s.snote?`<div class="dssyn"><b>Notes:</b> ${esc(s.snote)}</div>`:''}</div>`}
  h+=`<div class="dseod">END OF DAY ${d} · ${pages(pg)} pgs · ${nSc(strips)} scene${nSc(strips)===1?'':'s'} · ${clock(L.call)} → ${clock(L.wrap)} · ${hm(L.wrap-L.call)}</div>`;
  return h}
@@ -2064,8 +2066,12 @@ function seqFix(o){const d=seqDefault();o=o||d;
  // Dec 5 defaults (Arsh): lighting-tweak blocking 5 / rehearsal 5, insert blocking 3, playback 2 min; values still at the old defaults move
  if(o.t&&(o.tv||0)<3){const t=o.t;if(t.block){if(t.block.newL===10)t.block.newL=5;if(t.block.insert===5)t.block.insert=3}if(t.reh&&t.reh.newL===10)t.reh.newL=5;if(t.play===3)t.play=2}
  o.tv=3;if(!o.lib)o.lib=lpLibDefault();if(!o.pwr)o.pwr={};if(!o.noL)o.noL={};if(!o.rules)o.rules=[];for(const k in d)if(o[k]==null)o[k]=d[k];for(const k in d.t)if(o.t[k]==null)o.t[k]=d.t[k];['light','block','reh'].forEach(g=>{for(const k in d.t[g])if(o.t[g][k]==null)o.t[g][k]=d.t[g][k]});return o}
+// a montage's times of day (Script Desk's tods), else the scene's one; a time of day picked here wins
+const dnTxt=s=>s&&s.tods&&s.tods.length>1&&s.sdv&&s.sdv.dn===s.dn?s.tods.join(' / '):(s&&s.dn)||'';
 const scKey=x=>{const m=String(x).match(/^(\d+)(.*)$/);return m?[+m[1],m[2]]:[1e9,String(x)]};
-const scCmp=(a,b)=>{const A=scKey(a),B=scKey(b);return A[0]-B[0]||A[1].localeCompare(B[1])};
+const scCmp=(a,b)=>{const A=scKey(a),B=scKey(b);return A[0]-B[0]||A[1].localeCompare(B[1],undefined,{numeric:true})};
+// a typed list of scenes ("1, 4 pt 2, 14A") as its scene numbers: "4 pt 2" is one scene
+const scNums=v=>(String(v??'').match(/[^,;\s]+(?:\s+pt\s+\d+)?(?:\s+\((?:Cut|Added Here)[^)]*\))?/gi)||[]).map(x=>x.replace(/\s+pt\s+/i,' pt '));
 const seqId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const seqShots=()=>Object.values(SEQ.shots).sort((a,b)=>scCmp(a.sc,b.sc)||String(a.sh).localeCompare(String(b.sh),undefined,{numeric:true}));
 const isIns=sh=>(sh.type||[]).some(t=>/^(insert|cutaway)$/i.test(t));

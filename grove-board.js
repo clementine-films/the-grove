@@ -134,7 +134,7 @@
   // ---- the linked Script Desk script: take in its newest copy (the `sdsrc` record) when it differs from what this
   // production last took in. Works on the open tool's data; the caller saves.
   function sdTake(){if(!H||!PROD||!PROD.sd||SCN)return false;const src=H.get('sdsrc');const d=src&&src.d;
-    if(!d||!d.o||d.id!==PROD.sd.id||d.h===PROD.sdApplied)return false;
+    if(!d||!d.o||d.id!==PROD.sd.id||d.h===PROD.sdApplied)return GroveSD.foldCats();
     const fd=PROD.sd.kind==='fd';const pre=dataSnap();undoBusy=true;let r;try{r=GroveSD.merge(fd?fdChoices(d.o,PROD.fdc||{}):d.o,fd?'Script':'Script Desk')}finally{undoBusy=false}
     PROD.sdApplied=d.h;PROD.sd=Object.assign({},PROD.sd,{title:d.o.title||PROD.sd.title||'',draft:d.o.draft||'',at:Date.now()},fd?{file:d.o.file||PROD.sd.file||''}:{});
     // anything removed: keep the board as it was first (at most one such copy every 30 min)
@@ -163,7 +163,7 @@
   // link a Script Desk script (the person's own) to a production, then take it in
   async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
     const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
-    const sd={id,title:L.o.title||'',draft:L.o.draft||'',at:Date.now(),by:uid};
+    const sd={id,title:L.o.title||'',draft:L.o.draft||'',at:Date.now(),by:uid};if(was&&was.kind!=='fd')sd.was=was.id!==id?was.id:was.was||'';
     try{const st=h.doc.settings||{};if(!('school' in st)&&L.o&&L.o.nyu!==false&&h.isOwner())h.update({settings:Object.assign({},st,{school:'NYU'})})}catch(x){}
     h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});
     if(H===h&&PROD){PROD.sd=sd;PROD.sdApplied='';saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:{sd,applied:'',fdc:(old&&old.fdc)||{}}});

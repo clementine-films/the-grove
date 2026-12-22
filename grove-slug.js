@@ -3,7 +3,7 @@
    A heading is read from its end backwards, so writers' own formats all land the same way:
      INT. KITCHEN - NIGHT (FLASHBACK) · EXT. PARK - FLASHBACK - DAY · INT. HOUSE (1985) - DAY · INT. CAR - CONTINUOUS
      INT. SARAH'S APARTMENT - KITCHEN - LATER THAT NIGHT · EXT. STREET - DAY/MONTAGE · INTERCUT - PHONE CONVERSATION
-   Returns {ie, set, tod, rel, mods}:
+   Returns {ie, set, tod, rel, mods} (and other: {ie, set, tod} when the heading names an intercut's other set):
      tod  the time of day only (a palette row: MORNING, DAY, AFTERNOON, LATE AFTERNOON, SUNSET, EVENING, NIGHT, SUNRISE,
           DAWN, DUSK, MAGIC HOUR), '' when the heading has none
      rel  CONTINUOUS / LATER / SAME / MOMENTS LATER … (the scene takes the time of day of the scene before)
@@ -38,7 +38,12 @@
       const lt=p.match(/^(LATER|MOMENTS LATER|EARLIER|THE NEXT|NEXT)\b.*?\b(MORNING|DAY|AFTERNOON|EVENING|NIGHT)$/);if(lt){out.tod=out.tod||todOf(lt[2]);continue}
       return null}
     return out}
+  // a heading that names the other set of an intercut / split screen: "INT. KITCHEN - NIGHT - INTERCUT - EXT. BOOTH - NIGHT",
+  // "INT. KITCHEN / INTERCUT WITH INT. ROOM 9 - NIGHT". The scene is read from the part before; the other set comes back in .other
+  const ICIN=/^(.+?)\s*(?:[-–—\/]|--)?\s*\b(INTERCUT(?:\s+WITH)?|SPLIT ?SCREEN(?:\s+WITH)?)\s*[:\-–—]?\s*((?:INT|EXT|I\/E)\b\.?.*)$/i;
   function parseHead(x){x=String(x||'').replace(/\s+/g,' ').trim();
+    {const m=x.match(ICIN);if(m&&/^(INT|EXT|EST|I\/E)\b/i.test(x)){const r=parseHead(m[1]),o=parseHead(m[3]);const md=/^SPLIT/i.test(m[2])?'SPLIT SCREEN':'INTERCUT';
+      if(!r.tod&&o.tod)r.tod=o.tod;if(!r.mods.includes(md)&&!r.mods.includes('INTERCUT · PHONE'))r.mods.push(md);r.other={ie:o.ie,set:o.set,tod:o.tod};return r;}}
     const m=x.match(/^(INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\s*\/\s*E\.?|INT\.?|EXT\.?|EST\.?)(?=[\s.\/:-]|$)\s*[-.:]?\s*(.*)$/i);
     let ie='',rest=x;
     if(m){ie=m[1].replace(/\s+/g,'').replace(/\.$/,'').toUpperCase();if(/^I\/E/.test(ie))ie='INT/EXT';ie=ie.replace(/\./g,'');if(ie==='EXT/INT')ie='INT/EXT';rest=m[2].trim()}
@@ -56,9 +61,16 @@
     set=[set].concat(keep).filter(Boolean).join(' - ').replace(/ - \(/g,' (').trim();
     if(res.mods.includes('INTERCUT · PHONE'))res.mods=res.mods.filter(z=>z!=='INTERCUT');
     res.set=set.replace(/\s+-\s*$/,'').trim();return res}
+  /* a montage on a heading line of its own (Dec 21, LV1, O18): "9 MONTAGE - JUNE PREPARES 9", "SERIES OF SHOTS - THE CHASE".
+     Read as its own scene when it carries a scene number or a title; a bare "MONTAGE:" inside a scene stays a line of that scene.
+     Returns {x, num} (the heading without its numbers) or null. */
+  function montageHead(line){const s=String(line||'').replace(/\s+/g,' ').trim();if(!s||s!==s.toUpperCase())return null;
+    const m=s.match(/^(?:(\d+[A-Z]{0,2})\.?\s+)?((?:MONTAGE|SERIES OF SHOTS)(?:\s*(?:-|–|—|--|:)\s*(.*?))?)(?:\s+(\d+[A-Z]{0,2})\.?)?$/);if(!m)return null;
+    if(m[1]&&m[4]&&m[1]!==m[4])return null;const num=m[1]||m[4]||'',title=String(m[3]||'').replace(/[:.]$/,'').trim();if(!num&&!title)return null;
+    return {x:m[2].replace(/\s*:\s*$/,'').trim(),num};}
   // display: "Flashback", "Intercut · Phone", "Series of Shots"
   const SMALL=new Set(['a','an','the','of','by','to','and','or','in','on']);
   const modLabel=m=>String(m).toLowerCase().split(' ').map((w,i)=>w==='pov'?'POV':i&&SMALL.has(w)?w:w.replace(/^[a-z]/,c=>c.toUpperCase()).replace(/'S\b/,"'s")).join(' ');
-  root.GroveSlug={parseHead,modLabel,todOf,TODS:['MORNING','DAY','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','EVENING','DUSK','MAGIC HOUR','NIGHT'],
+  root.GroveSlug={parseHead,montageHead,modLabel,todOf,TODS:['MORNING','DAY','AFTERNOON','LATE AFTERNOON','SUNRISE','DAWN','SUNSET','EVENING','DUSK','MAGIC HOUR','NIGHT'],
     MODS:['FLASHBACK','FLASH FORWARD','DREAM','NIGHTMARE','FANTASY','MEMORY','MONTAGE','SERIES OF SHOTS','INTERCUT','INTERCUT · PHONE','SPLIT SCREEN','PRESENT DAY','SLOW MOTION','UNDERWATER','MOVING','DRIVING','RAIN','SNOW','POV','INSERT']};
 })(typeof window!=='undefined'?window:globalThis);
