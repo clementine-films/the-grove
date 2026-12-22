@@ -23,7 +23,7 @@ function lay(doc,opt){const host=document.getElementById('meas');const out=[];le
   if(b.k==='bar'){bar=b.h;sub=ch=''}
   const moved=over&&!(n0<1);if(moved){fresh(false);if(b.k!=='bar'&&bar){const z=add(bar);z.firstChild.textContent+=' · Continued'}
    if(!['bar','ch','free'].includes(b.k)&&ch)add(ch);if((b.k==='row')&&sub){const z=add(sub);z.firstChild.textContent+=' · Continued'}}
-  if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.h;if(b.k==='end')sub='';
+  if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.again||b.h;if(b.k==='end')sub='';
   add(moved&&b.cont?b.cont:b.h)});
  out.forEach((p,i)=>{if(doc.fill)doc.fill(p);p.insertAdjacentHTML('beforeend',`<footer class="pf">${opt.mark?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${FILM} · ${doc.who?`${doc.run}, ${doc.who[p.dataset.w]}`:doc.run}</span><span>${doc.date||'Mon, Dec 21, 2026'}</span><span>Page ${i+1} of ${out.length}</span></footer>`);p.remove()});
  return out}
@@ -54,23 +54,20 @@ const D={
   if(!o.dep){
    for(let s=0;s<ds.length;s+=8){const R=ds.slice(s,s+8);const c=`--c:190px 74px repeat(${ds.length>8?8:R.length},minmax(0,1fr))`;
     const cell=L=>R.map(d=>`<span>${L.filter(x=>x.days.includes(d)).length||''}</span>`).join('');
-    const tt=cats.length>10?' tt':'';b.push({k:'ch',h:`<div class="snp${s?' nx':''}${tt}">${s?'':'<h2>Across the Production</h2>'}<div class="sg sh1" style="${c}"><span></span><span></span><span style="grid-column:span ${R.length}">Elements Working Each Shoot Day</span></div><div class="sg shd" style="${c}"><span>Department</span><span>${s?'':'Elements'}</span>${R.map(d=>`<span>Day ${d}<small>${md(DAYS[d])}</small></span>`).join('')}</div></div>`});
-    cats.forEach(([k])=>b.push({k:'row',h:`<div class="sg${tt}" style="${c}"><b>${e(deptN(k))}</b><span>${s?'':of(k).length}</span>${cell(of(k))}</div>`}));
-    b.push({k:'row',h:`<div class="sg tot${tt}" style="${c}"><b>All Departments</b><span>${s?'':all.length}</span>${cell(all)}</div>`})}
-   const m=all.filter(x=>x.days.length>1).sort((p,q)=>q.days.length-p.days.length||p.n.localeCompare(q.n)).slice(0,8),z=all.filter(x=>x.sc.length&&!x.days.length||!x.sc.length);
-   const days=x=>`Days ${x.days.slice(0,-1).join(', ')} and ${x.days.at(-1)}`,none=x=>x.sc.length?`Scene${x.sc.length>1?'s':''} ${x.sc.join(', ')}`:'Not in a scene yet';
-   // the busiest elements run two across, down each column; what has no shoot day sits beside them
-   const h=Math.ceil(m.length/2),n=Math.max(h,Math.min(4,z.length)),more=z.length>4?z.length-3:0,it=(x,f)=>x?`<div class="sn2"><b>${e(x.n)}</b><span>${e(deptN(x.cat))}, ${e(f(x))}</span></div>`:'<i></i>';
-   if(n){const HD=()=>`<div class="s3 a sna">${m.length?`<h3 class="w2">Working the Most Shoot Days</h3>`:''}${z.length?`<h3>No Shoot Day Yet</h3>`:''}</div>`;
-    for(let i=0;i<n;i++){const w=`<div class="s3">${m.length?it(m[i],days)+(i<h?it(m[h+i],days):'<i></i>'):''}${more&&i===3?`<div class="sn2"><b>${more} More</b><span>Marked in red in the list</span></div>`:i<4?it(z[i],none):'<i></i>'}</div>`;b.push({k:'free',h:(i?'':HD())+w,cont:HD()+w})}}
+    b.push({k:'ch',h:`<div class="snp${s?' nx':''}">${s?'':'<h2>Across the Production</h2>'}<div class="sg sh1" style="${c}"><span></span><span></span><span style="grid-column:span ${R.length}">Elements Working Each Shoot Day</span></div><div class="sg shd" style="${c}"><span>Department</span><span>${s?'':'Elements'}</span>${R.map(d=>`<span>Day ${d}<small>${md(DAYS[d])}</small></span>`).join('')}</div></div>`});
+    cats.slice().sort((p,q)=>of(q[0]).length-of(p[0]).length).forEach(([k,col])=>b.push({k:'row',h:`<div class="sg" style="${c}"><b class="dt"><i style="background:${col}"></i>${e(deptN(k))}</b><span>${s?'':of(k).length}</span>${cell(of(k))}</div>`}));
+    b.push({k:'row',h:`<div class="sg tot" style="${c}"><b>All Departments</b><span>${s?'':all.length}</span>${cell(all)}</div>`})}
+   const m=all.filter(x=>x.days.length>1).sort((p,q)=>q.days.length-p.days.length||p.n.localeCompare(q.n)),z=all.filter(x=>x.sc.length&&!x.days.length||!x.sc.length);
+   const two=[['Working More Than One Shoot Day',m,x=>`${x.days.slice(0,-1).join(', ')} and ${x.days.at(-1)}`,'Days'],['No Shoot Day Yet',z,x=>x.sc.length?x.sc.join(', '):'Not in a scene yet','Scenes']].filter(t=>t[1].length);
+   two.forEach(([t,L,f,col])=>{const top=c=>`<div class="wk"><h3>${t}${c}</h3><div class="wr wh"><span>Department</span><span>Item</span><span>${col}</span></div></div>`;b.push({k:'ch',h:top(''),again:top(' · Continued')});
+    L.forEach(x=>b.push({k:'row',h:`<div class="wr"><span class="dt"><i style="background:${(CATS.find(c=>c[0]===x.cat)||[])[1]||'transparent'}"></i>${e(deptN(x.cat))}</span><b>${e(x.n)}</b><span>${e(f(x))}</span></div>`}))});
    b.push({k:'page',run:1})}
   cats.forEach(([k,col])=>{const L=of(k);
    if(!o.dep)b.push({k:'bar',h:`<div class="dpt"><b>${e(deptN(k))}</b><i style="background:${col}"></i><span>${plur(L.length,'Element')}</span></div>`});
-   L.forEach(x=>{const nm=c=>`<div class="en"><b>${e(x.n)}${c?' <em>Continued</em>':''}</b>${c?'':`${x.all?`<p>${e(x.all)}</p>`:''}${one?`<p>${lab}: ${e(one)}</p>`:''}${(x.f||[]).map(f=>`<p>${e(f[0])}: ${e(f[1])}</p>`).join('')}${x.go?`<p>Goes with: ${x.go.map(e).join(', ')}</p>`:''}`}</div>`;
-    const U=x.use||{},who=sc=>(U[sc]||[])[0]||'',one=x.sc.length>0&&who(x.sc[0])&&x.sc.every(k=>who(k)===who(x.sc[0]))?who(x.sc[0]):'',lab=['Wardrobe','Makeup & hair'].includes(x.cat)?'Worn By':'Used By';
-    const qn=`<div class="qn">${x.q>1?`<span>Quantity</span><b>${x.q}</b>`:''}</div>`,us=sc=>{const u=x.use&&x.use[sc];return u&&(u[1]||!one)?`<div class="us">${u[0]&&!one?`<span><b>${lab}:</b> ${e(u[0])}</span>`:''}${u[1]?`<span><b>Action:</b> ${e(u[1])}</span>`:''}</div>`:''};
-    const R=x.sc.length?x.sc:[null];const ln=sc=>sc==null?'<div class="es"><span class="no">Not in a Scene Yet</span></div>':`<div class="es"><div><b>Scene ${e(sc)}</b> ${e(setN(sc))}${x.per&&x.per[sc]?`<p>${e(x.per[sc])}</p>`:''}${us(sc)}</div>${SC[sc].day?`<span>${dl(SC[sc].day)}</span>`:'<span class="no">No Shoot Day Yet</span>'}</div>`;
+   L.forEach(x=>{/* what it goes with prints only when its details don't already name it */const go=(x.go||[]).filter(g=>!String(x.all||'').toLowerCase().includes(g.toLowerCase()));const nm=c=>`<div class="en"><b>${e(x.n)}${c?' <em>Continued</em>':''}</b>${!c&&x.q>1?` <span class="qn">(${x.q}x)</span>`:''}${c?'':`${x.all?`<p>${e(x.all)}</p>`:''}${(x.f||[]).map(f=>`<p>${e(f[0])}: ${e(f[1])}</p>`).join('')}${go.length?`<p>Goes with: ${go.map(e).join(', ')}</p>`:''}`}</div>`;
+    const us=sc=>{const u=x.use&&x.use[sc]||[],r=[['Used By',u[0]],['Action',u[1]],['Details',x.per&&x.per[sc]]].filter(z=>z[1]);return r.length?`<div class="us">${r.map(z=>`<small>${z[0]}</small><span${u[0]&&u[1]&&z[0]!=='Details'?'':' class="fw"'}>${e(z[1])}</span>`).join('')}</div>`:''};
+    const R=x.sc.length?x.sc:[null];const ln=sc=>sc==null?'<div class="es"><span class="no">Not in a Scene Yet</span></div>':`<div class="es"><div>Scene ${e(sc)}, ${e(setN(sc))}</div>${SC[sc].day?`<span>${dl(SC[sc].day)}</span>`:'<span class="no">No Shoot Day Yet</span>'}${us(sc)}</div>`;
     // an element stays whole up to six scenes; a longer one carries onto the next page with its name
-    for(let i=0;i<R.length;i+=6){const inr=R.slice(i,i+6).map(ln).join('');b.push({k:'row',h:`<div class="er${i?' m':''}">${i?'<div></div><div></div>':nm()+qn}<div>${inr}</div></div>`,cont:`<div class="er">${nm(i>0)}${i?'<div></div>':qn}<div>${inr}</div></div>`})}})});
+    for(let i=0;i<R.length;i+=6){const inr=R.slice(i,i+6).map(ln).join('');b.push({k:'row',h:`<div class="er${i?' m':''}">${i?'<div></div>':nm()}<div>${inr}</div></div>`,cont:`<div class="er">${nm(i>0)}<div>${inr}</div></div>`})}})});
   return {run:o.dep?`Elements List, ${deptN(o.dep)}`:'Elements List',date:'Tue, Dec 22, 2026',b}}
 };

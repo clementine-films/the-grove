@@ -20,7 +20,7 @@ EL.push({id:'zz1',cat:'Props',n:'Kerosene lantern',q:1});SC['9'].els=['zz1'];SC[
 
 /* two made-up productions that use many departments. use: scene -> [who uses it, what they do with it] */
 const mkProd=(name,days,sc,L)=>{const S={};Object.entries(sc).forEach(([k,[set,day]])=>S[k]={set,day,els:[]});
- const E=L.map(([cat,n,q,ss,o],i)=>{const id='p'+i;ss.forEach(s=>S[s].els.push(id));const w=o&&o.worn;return {id,cat,n,q,...o,...(w?{use:Object.fromEntries(ss.map(s=>[s,[w]]))}:{})}});
+ const E=L.map(([cat,n,q,ss,o],i)=>{const id='p'+i;ss.forEach(s=>S[s].els.push(id));return {id,cat,n,q,...o}});
  return {name,DAYS:Object.fromEntries(days.map((d,i)=>[i+1,d])),SC:S,EL:E}};
 const PROD={
 tide:mkProd('Low Tide, 1926',['2027-04-10','2027-04-11','2027-04-12','2027-04-13','2027-04-14','2027-04-15','2027-04-16'],
@@ -35,8 +35,8 @@ tide:mkProd('Low Tide, 1926',['2027-04-10','2027-04-11','2027-04-12','2027-04-13
  ['Props','Oil lantern',3,[2,3,12],{go:['Lantern glow'],use:{2:['Vera','Signals the boat: two long, one short'],3:['Vera','Hangs it on the hook'],12:['Cal','Drops it']}}],
  ['Props','Account book',2,[6,9,10],{all:'Black leather, pocket size. One gets burned',use:{6:['Cal','Hides it inside his coat'],9:['Vera','Finds the missing page'],10:['Vera','Burns it in the stove']}}],
  ['Props','Funeral wreath',1,[11],{use:{11:['Vera','Lays it down without stopping']}}],['Props','Playing cards',4,[6],{all:'Decks, period backs'}],
- ['Wardrobe','Wool overcoat',3,[2,7,12,13],{worn:'Vera',per:{12:'Dry one for the start',13:'Soaked double'}}],['Wardrobe','Beaded dress',1,[5,6],{worn:'Vera',per:{6:'Strap is torn'}}],['Wardrobe','Mourning veil',1,[11],{worn:'Vera'}],
- ['Makeup & hair','Finger waves',1,[5,6,11],{worn:'Vera',all:'90 minutes in the chair'}],['Makeup & hair','Split lip',1,[7,9,10],{worn:'Cal',per:{7:'Fresh',9:'Scabbed',10:'Scabbed'}}],
+ ['Wardrobe','Wool overcoat',3,[2,7,12,13],{f:[['Worn by','Vera']],per:{12:'Dry one for the start',13:'Soaked double'}}],['Wardrobe','Beaded dress',1,[5,6],{f:[['Worn by','Vera']],per:{6:'Strap is torn'}}],['Wardrobe','Mourning veil',1,[11],{f:[['Worn by','Vera']]}],
+ ['Makeup & hair','Finger waves',1,[5,6,11],{f:[['Worn by','Vera']],all:'90 minutes in the chair'}],['Makeup & hair','Split lip',1,[7,9,10],{f:[['Worn by','Cal']],per:{7:'Fresh',9:'Scabbed',10:'Scabbed'}}],
  ['Set dressing','Fishing nets',8,[3,4]],['Set dressing','Bar tables',7,[5],{all:'Round, with 28 chairs'}],['Set dressing','Charred beams',5,[14]],
  ['Vehicles','1925 Model T',1,[7,8],{f:[['Driver','Owner, on set']],per:{8:'Nose down in the ditch, engine off'}}],['Vehicles','Rowboats',2,[1,13]],
  ['Animals','Cal’s dog',1,[2,9],{f:[['Handler','On set for every take']],per:{2:'Barks on cue',9:'Asleep by the stove'}}],
@@ -58,8 +58,8 @@ wedding:mkProd('The Long Reception',['2027-05-15','2027-05-16','2027-05-17','202
  ['Props','Wedding rings',2,[1,4,10],{use:{1:['Pilar','Carries them down the aisle'],4:['Nadia','Drops hers by the drain'],10:['Nadia','Leaves hers on the nightstand']}}],
  ['Props','Handwritten vows',4,[3,7],{all:'Same card four times. Three get torn',use:{3:['Nadia','Finds Theo’s, addressed to someone else'],7:['Nadia','Reads them aloud, then tears them']}}],
  ['Props','Bouquet',2,[1,3,9],{per:{9:'Wilted'},use:{1:['Nadia','Holds it too tightly'],9:['Pilar','Picks it up off the ground']}}],['Props','Dinner plates',40,[5]],
- ['Wardrobe','Wedding dress',3,[1,3,4,5,6,7,9],{worn:'Nadia',per:{1:'Clean',7:'Wine down the front',9:'Hem torn and muddy'}}],['Wardrobe','Bridesmaid dresses',4,[1,3,6,7]],
- ['Makeup & hair','Running mascara',1,[7,9],{worn:'Nadia'}],
+ ['Wardrobe','Wedding dress',3,[1,3,4,5,6,7,9],{f:[['Worn by','Nadia']],per:{1:'Clean',7:'Wine down the front',9:'Hem torn and muddy'}}],['Wardrobe','Bridesmaid dresses',4,[1,3,6,7]],
+ ['Makeup & hair','Running mascara',1,[7,9],{f:[['Worn by','Nadia']]}],
  ['Set dressing','Round tables',5,[5,6,7,11],{all:'Eight seats each',per:{11:'Two tipped over'}}],['Set dressing','Flower arch',1,[1,2]],['Set dressing','String lights',12,[1,6,9],{all:'50 ft strands'}],
  ['Vehicles','Getaway car',1,[9],{all:'White convertible, “Just Married” on the back',f:[['Driver','Theo, parked only']]}],['Animals','Doves',6,[2],{f:[['Handler','On set, releases them']]}],
  ['Special effects','Sprinklers go off',1,[7],{all:'One take a day: the room needs three hours to dry'}],['Visual effects','More guests in the back rows',1,[1,5]],
