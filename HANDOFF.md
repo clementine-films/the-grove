@@ -1,6 +1,6 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-## STAGE A (5), PART 2, GROUP 6: APPROVED PRINTS BUILT AND LIVE (Dec 22, board-v1797942343). THE TIMELINE WAITS FOR HER FULL FEEDBACK
+## STAGE A (5), PART 2, GROUP 6: APPROVED PRINTS BUILT AND LIVE (Dec 22, board-v1797942343). THREE MOCKS WAIT FOR HER
 
 Built from `main` with `prints-group6` merged in (not `prints-group5`, not `print-looks-parked`). The mock's files matched her artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST when read.
 
@@ -21,30 +21,15 @@ A calendar month stays whole on its page. The two-across storyboard pictures are
 ### FOUND, NOT FIXED
 Budget & Books Expenses print runs about 2.5 in past the page's right edge (also on the version before). It is on her keep-the-format list: ask her.
 ### TESTS
-`g6b.mjs` 91 at 1440 and 390, 48 blank, 91 in navy (THEME); `g6use.mjs` (real clicks, twice, leave and return) 39 / 35; hat5 79, prints4 to 7, fest, deliv, rights, sb4, loc8, wbph, hatblank all pass. Failing before and after: post 2, credits 2, music 2, wbtest Permits 1. `rev.mjs` doesn't run as a step file.
-### PRODUCTION TIMELINE
-The list is in `design/print-group6/TIMELINE-LIST.md` with her first notes applied. Nothing is drawn. Wait for her full feedback and her yes, then draw it ONCE; after that change only what she comments on.
-
-### ON HOLD until she says go (Day Players are changing in another session)
-ADR List and Elements List. Taking out the VFX Shots and Time Record prints. Schedule Cast List and Wrap Cast List. Clearances and the Wrap Book's Releases Log. Casting prints. Leave the Producer's Brief layout and the Placement Pitch Sheet alone.
-
-### PRODUCTION TIMELINE: NOT APPROVED. START OVER, DON'T PATCH THE MOCK
-Her last word on the mock (5:33 AM): "this is just unusable". What went wrong: it was redrawn after every comment, starting from the tool's data, then the books' tables, then dates, and never from how a film gets made.
-What she has said, in order:
-- 3:51 AM: "It was a mistake for this to be tagged as the layout is ok. It's not at all."
-- 3:57 AM: the whole film on one page for the director and team, sometimes a funder or program, plus "a polished vertical layout" for a grant application.
-- 4:03 AM: "These don't have enough milestones to be realistic." No big black column. "toned down colors that help show staging and different kinds of milestones and locked dates or expected dates".
-- About 4:25 AM: "These don't show the windows during which these happen. It also doesn't show things like prelim budget, financing, locking in specific crew roles, and so on."
-- 4:45 AM, on the books: "I don't want you creating preset dates that are meant for an indie feature. It was more about the structure."
-- 4:50 AM: "The category names are confusing. But this has the right activities. The look is a bit of a disaster." (That version is commit "team page, work periods and deadlines, no preset dates".) Also: an NYU grad film runs from now to March 12 to write and shoot, and crews are decided all at once in January.
-- 4:53 AM: "Don't use Design, References and Look. Use our terminology." 4:56 AM: "Why can't they be two pages?" and "why are you using these terms?" (about tab names such as Elements List and To Do used as if they were work).
-- 5:04 AM: it "needs to work for a shoot like this or for a shoot that is described in the two book files".
-- 5:10 AM: 2nd year NYU films are big enough to follow The SHORT Guide's plan, so there is no single NYU type; the schedule informs one of the budget stages; "I need the colors to be sharp and light and I can't have the design be so difficult to digest."
-- 5:19 AM: "It has to go down the list of categories by order of the work that gets done. Scheduling is not on the same row as budgets. This is a production timeline. Why is crew before script ?"
-- 5:27 AM: "We all follow the same order. It's a film. The milestones shift but that doesn't mean finalizing crew members belongs in a development stage. Dates don't dictate the order of what happens. Imagine someone was reading this production timeline and they saw crew right after script? What about all of the things that need to be happening before or concurrently?"
-- 5:31 AM: "Remove crew asks from the list. There are no crew asks in the spring"
-Facts: her Spring Narrative milestones are in `grove-slate.js` seed() (cadence + program dates); take "Final crew asks sent" out of it. The tool already stores windows, fixed and counted dates, Firm, done, owners and Not Before. Open question: do permits count business days or calendar days (the cadence counts calendar days and only rolls off weekends and holidays).
-Sources she sent (not in the repo, she attaches them): The Complete Film Production Handbook, printed pages 45 to 46, 102 to 105, 111 to 117, 423 to 424, 465 to 466; The SHORT Guide to Producing, chapter 2, Table 2.1. Structure only, never their dates.
+`g6b.mjs` 91 at 1440 and 390, 48 blank, 91 in navy (THEME); `g6use.mjs` (real clicks, twice, leave and return) 39 / 35; hat5 79 (after about 7:15 AM its fixture's Hard Stop step fails on every version, this one and the one before: it depends on the time of day), prints4 to 7, fest, deliv, rights, sb4, loc8, wbph, hatblank all pass. Failing before and after: post 2, credits 2, music 2, wbtest Permits 1. `rev.mjs` doesn't run as a step file.
+### NEW MOCKS, WAITING FOR HER (Dec 22, after 7:57 AM)
+Same artifact (WbqCesqE6n33KPhq5VVxST), tabs Production Timeline, Shot List Revision, Festival Plans Compared, What Changes. She edits it: read its files first.
+- **Production Timeline** (`timeline.js`, `timeline.css`): she asked at 7:57 AM why the new mock wasn't built, so it was drawn from `TIMELINE-LIST.md` with her three corrections. Two sideways pages: script to shoot, the shoot to release. Three films, one order. DRAWN ONCE: when she comments, change only what she commented on. The tool needs: a window per step, Key Crew by role, Locked / Expected / Done (all stored today), and the step list as the order.
+- **Shot List revision** (`next.js`; her 7:55 AM "Can we also fix shot list revision and festival plan comparison?"): replaces "layout stays". What changed is listed on top; changed cells in the revision's color.
+- **Festival Plans Compared** (`next.js`): festivals and deadlines by round for each plan, what only one plan has underlined, best and worst case as dated steps. `cmpData()` in grove-fest.js holds the numbers; rounds and dates come from `worked()`.
+Live today: both with the new header, footer and plain look.
+### STILL TO BUILD IN 4.15
+Clearances log and the Casting prints (Audition Sign-In, Self-Tapes, Room Schedule, Audition Form, Casting Breakdown, Background, Candidates). Everything else that was on hold went live with Group 5. The Producer's Brief layout and the Placement Pitch Sheet stay alone.
 
 ### LEDGER
 Don't update the Reconciliation Ledger yet. P30, HB13, HB75, HB76 and SY14 wait until the held prints are live too.

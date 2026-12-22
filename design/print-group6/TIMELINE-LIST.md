@@ -1,4 +1,4 @@
-# Production Timeline: the list, in words (sent to Arsh Dhillon Dec 22, 6:43 AM). NOT APPROVED. NOTHING DRAWN.
+# Production Timeline: the list, in words (sent to Arsh Dhillon Dec 22, 6:43 AM). Drawn once after her 7:57 AM message; not approved yet.
 She answers in full after the build. Her first notes (6:48 AM) are applied below and marked *. "Many of these can shift based on the production": "usually first" is what normally comes first, never a rule, and windows overlap.
 The two books were NOT attached to that chat. Structure only, never their dates.
 
