@@ -11,17 +11,17 @@ const REV={name:'Blue Revision',c:'#a8c8f5',day:2,date:'Sun, Dec 20',by:'Max Rey
   ['8B','CU','85mm','Sticks','Static',['B>','A'],'June reads the last page.','June','4'],
   ['8C','OTS','50mm','Sticks','Static','B','Walt over June’s shoulder.',['June','Walt'],'3'],
   ['8D','Insert','85mm','Slider','Push In','B','The signature line on the sale papers.','','2','add']]]]};
-const PLANS={by:['Jul 16, 2027','Hudson Valley Shorts Entry Deadline'],fest:[
+const PLANS={by:['Jul 16, 2027','Hudson Valley Shorts Submission Deadline'],fest:[
  {n:'World Premiere',g:'At a major festival, in Jan 2028',cur:1,f:'$265',last:['Apr 7, 2028','Brooklyn Rooftop Shorts'],prem:'World, at First Light Festival',osc:['First Light Festival','Riverside International Film Festival'],on:'Sep 1, 2028',
   r:[[['First Light Festival','Sep 10, 2027'],['Riverside International Film Festival','Oct 1, 2027']],[['Northern Lakes Film Festival','Jan 14, 2028'],['Mercer Street Student Showcase','Feb 4, 2028']],[['Brooklyn Rooftop Shorts','Mar 3, 2028']]],
-  by:['Sep 10, 2027','The entry deadline for First Light Festival. If you don’t enter, this plan has no major premiere.'],
-  up:[['An October 2027 premiere','by not entering Hudson Valley Shorts. The first screening moves to Jan 2028.'],['$125','by entering festivals with higher fees.'],['The option to switch plans','by waiting for First Light. Three Regional Premiere deadlines pass before it answers on Dec 10.']],
-  no:['Enter Northern Lakes by Jan 14, 2028','The last “Round A” answer comes Dec 17, four weeks earlier.']},
+  by:['Sep 10, 2027','The submission deadline for First Light Festival. If you don’t submit, this plan has no major premiere.'],
+  up:[['An October 2027 premiere','because you don’t submit to Hudson Valley Shorts. The first screening moves to Jan 2028.'],['$125','because these festivals charge more to submit.'],['The option to switch plans','because three Regional Premiere deadlines pass before First Light answers on Dec 10.']],
+  no:['Submit to Northern Lakes by Jan 14, 2028','The last “Round A” answer comes Dec 17, four weeks earlier.']},
  {n:'Regional Premiere',g:'Close to where it was shot, in Oct 2027',f:'$140',last:['Apr 7, 2028','Brooklyn Rooftop Shorts'],prem:'New York, at Hudson Valley Shorts',osc:[],on:'Jul 1, 2028',
   r:[[['Hudson Valley Shorts','Jul 16, 2027'],['Cape Shorts Week','Jul 30, 2027']],[['Low Country Film Festival','Sep 17, 2027'],['Northern Lakes Film Festival','Jan 14, 2028']],[['Brooklyn Rooftop Shorts','Mar 3, 2028']]],
-  by:['Jul 16, 2027','The entry deadline for Hudson Valley Shorts. If you don’t enter, this plan has no New York premiere.'],
-  up:[['The world premiere','by playing Hudson Valley Shorts in Oct 2027. Entering alone doesn’t use it up.'],['First Light and Riverside','by playing anywhere before them. Both only take world premieres.'],['A route to the Oscars','by losing those two. Winning their jury award is what makes the film eligible.']],
-  no:['Enter Low Country by Sep 17, 2027, before you hear back','The last “Round A” answer doesn’t come until Oct 8.']}]};
+  by:['Jul 16, 2027','The submission deadline for Hudson Valley Shorts. If you don’t submit, this plan has no New York premiere.'],
+  up:[['The world premiere','once an audience sees the film at Hudson Valley Shorts in Oct 2027. Submitting to it, or getting in, doesn’t count.'],['First Light and Riverside','because both only take films that haven’t screened anywhere.'],['A route to the Oscars','because winning the jury award at either one makes the film eligible.']],
+  no:['Submit to Low Country by Sep 17, 2027, before you hear back','The last “Round A” answer doesn’t come until Oct 8.']}]};
 {const chg=v=>Array.isArray(v)&&v.length===2;
  D.rev=()=>{const F=['Shot','Type','Lens','Rig','Movement','Light','Action','Cast','Takes'],all=REV.sc.flatMap(s=>s[5]);const LID=v=>`<i class="lid${v[0]==='C'?' nat':''}">${v[0]}</i>${v[1]==='>'?'<svg class="tnr" viewBox="0 0 32 32" aria-label="Turnaround"><path d="M6 28V14a10 10 0 0 1 20 0v14M21 23l5 5 5-5"/></svg>':''}`;const lab=(n,L)=>L.length?`<h3>${n}</h3><p>${L.map(x=>`<span>${x}</span>`).join(' ')}</p>`:'';
   const add=all.filter(r=>r[9]==='add').map(r=>r[0]),cut=all.filter(r=>r[9]==='cut').map(r=>r[0]);
@@ -46,8 +46,8 @@ const PLANS={by:['Jul 16, 2027','Hudson Valley Shorts Entry Deadline'],fest:[
   return {run:'Festival Planning Comparison',land:1,b:[{h:hd('Festival Planning Comparison',FILM,`<b>Choose by ${PLANS.by[0]}</b>${PLANS.by[1]}`).replace('class="hd"','class="hd nl"')},
    {k:'ch',h:`<div class="fcr fch" style="${W}"><b></b>${P.map(p=>`<div class="${p.cur?'cur':''}"><h2>${e(p.n)}</h2><p>${e(p.g)}</p></div>`).join('')}</div>`},
    {k:'sub',h:'<div class="fcg first">Decision Points</div>'},row('Commit By',two('by')),row('What You Give Up by Following This Plan',p=>`<ul>${p.up.map(u=>`<li><strong>${e(u[0])}</strong>, ${e(u[1])}</li>`).join('')}</ul>`),row('If “Round A” Says No',two('no')),
-   {k:'sub',h:'<div class="fcg cr">At a Glance</div>'},row('Entry Fees',p=>`${p.f} for ${p.r.flat().length} festivals`),row('Final Festival Notification',p=>`${p.last[0]}, from ${e(p.last[1])}`),row('Premiere Used',p=>e(p.prem)),row('Oscar-Qualifying Festivals',p=>p.osc.length?p.osc.map(e).join('<br>'):'None'),row('Planned Online Release',p=>p.on),
+   {k:'sub',h:'<div class="fcg cr">At a Glance</div>'},row('Submission Fees',p=>`${p.f} for ${p.r.flat().length} festivals`),row('Final Festival Notification',p=>`${p.last[0]}, from ${e(p.last[1])}`),row('Premiere Used',p=>e(p.prem)),row('Oscar-Qualifying Festivals',p=>p.osc.length?p.osc.map(e).join('<br>'):'None'),row('Planned Online Release',p=>p.on),
    {k:'page',run:'Festival Planning Comparison'},{h:`<div class="cph"><h2>Submission Calendar</h2><p>${[0,1,2].map(k=>`<span><i class="k${k}"></i>“Round ${'ABC'[k]}”</span>`).join('')}</p></div>`},
    {h:`<div class="cmh" style="${G}">${M.map((m,i)=>`<b>${m.toLocaleDateString('en-US',{month:M.length>9?'short':'long'})}${!i||!m.getMonth()?` <em>${m.getFullYear()}</em>`:''}</b>`).join('')}</div>`},
    ...P.map((p,i)=>({k:'row',h:`<section class="cpr"><h3 class="${p.cur?'cur':''}">${e(p.n)}</h3><div class="cmr" style="${G}">${M.map(m=>cal(all[i],m)).join('')}</div></section>`})),
-   ...(big?P.map((p,i)=>({k:'row',h:`<section class="cpr"><h3 class="${p.cur?'cur':''}">${e(p.n)}, ${all[i].length} Festivals</h3><div class="cmr" style="${G}">${M.map(m=>`<div class="cm">${nms(all[i].filter(x=>same(x.t,m)))}</div>`).join('')}</div></section>`})):[]),...(both.length?[{h:`<div class="cpb"><h3>Worth Entering Either Way</h3>${both.map(x=>`<span><b>${mdy(x.t)}</b>${e(x.n)}</span>`).join('')}</div>`}]:[])]}}}
+   ...(big?P.map((p,i)=>({k:'row',h:`<section class="cpr"><h3 class="${p.cur?'cur':''}">${e(p.n)}, ${all[i].length} Festivals</h3><div class="cmr" style="${G}">${M.map(m=>`<div class="cm">${nms(all[i].filter(x=>same(x.t,m)))}</div>`).join('')}</div></section>`})):[]),...(both.length?[{h:`<div class="cpb"><h3>Worth Submitting to Either Way</h3>${both.map(x=>`<span><b>${mdy(x.t)}</b>${e(x.n)}</span>`).join('')}</div>`}]:[])]}}}
