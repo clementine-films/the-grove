@@ -9,7 +9,14 @@
 .rvt .cg+.cg{border-left:1px solid #77716a}
 /* Festival Plans Compared */
 .hd.nl{border-bottom:0;padding-bottom:0;margin-bottom:12px}
-.fcr{display:grid;grid-template-columns:172px repeat(var(--n),minmax(0,1fr));border-bottom:1px solid #b9b0a0;font-size:13px;line-height:1.35}.fcr>*{padding:4px 16px 5px 9px;min-width:0}.fcr>div{border-left:1px solid #b9b0a0;padding-left:14px}.fcr>b{font-weight:900}.fcr strong{font-weight:900}.fcr small{display:block;font-size:12.5px}.fcr ul{margin:0;padding:0 0 0 14px}
-.fch{border-bottom:2px solid #111}.fch>*{padding-top:7px;padding-bottom:8px}.fch>div{border-left-color:transparent}.fch .cur{background:#111;color:#fff}.fch h2{font:600 24px/1.05 "EB Garamond",serif;margin:0}.fch p{margin:2px 0 0;font-size:13px}
-.fch+.fcg{padding-top:6px;border-bottom-width:1px}
-.fcg{font:600 20px/1.1 "EB Garamond",serif;padding:9px 9px 3px;border-bottom:1.5px solid #111}
+.fcr{display:grid;grid-template-columns:196px repeat(var(--n),minmax(0,1fr));border-bottom:1px solid #b9b0a0;font-size:13.5px;line-height:1.34}.fcr>*{padding:5px 14px 5px 9px;min-width:0}.fcr>div{border-left:1px solid #b9b0a0;padding-left:14px}.fcr>b{font-weight:900;font-size:13px}.fcr strong{font-weight:900}.fcr small{display:block;font-size:13px}.fcr ul{margin:0;padding:0 0 0 14px;font-size:13px}.fcr li+li{margin-top:3px}
+.fch{border-bottom:2px solid #111}.fch>*{padding-top:7px;padding-bottom:8px}.fch>div{border-left-color:transparent}.fch .cur{background:#111;color:#fff}.fch h2{font:600 25px/1.05 "EB Garamond",serif;margin:0}.fch p{margin:2px 0 0;font-size:13px}
+.fcg{font:600 20px/1.1 "EB Garamond",serif;padding:7px 9px 5px;border-bottom:1px solid #111}.fcg.cr{background:#f3e7d2;border:0;margin-top:22px;padding:6px 9px 7px}
+/* the calendar page */
+.cph{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px}.cph h2{font:600 30px/1 "EB Garamond",serif;margin:0}.cph p{margin:0;display:flex;gap:18px;font:700 12.5px Lato,sans-serif}.cph span{display:inline-flex;gap:6px;align-items:center}.cph i{width:13px;height:13px;border:1.5px solid #111}
+.k0{background:#111;color:#fff}.k1{background:#e8853f;color:#111}.k2{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #111}.cph i.k1{border-color:#e8853f}
+.cmh,.cmr{display:grid;column-gap:12px}.cmh{border-bottom:2px solid #111;padding-bottom:4px}.cmh b{font:600 16px/1 "EB Garamond",serif;white-space:nowrap}.cmh em{font:italic 400 14px "EB Garamond",serif}
+.cpr{border-bottom:1px solid #b9b0a0;padding:10px 0 14px}.cpr h3{font:600 20px/1 "EB Garamond",serif;margin:0 0 9px;display:inline-block;padding:4px 0 6px}.cpr h3.cur{background:#111;color:#fff;padding:4px 10px 6px}
+.cg7{display:grid;grid-template-columns:repeat(7,1fr);font:400 9px/14px Lato,sans-serif;text-align:center;color:#111;align-content:start;min-height:84px}.cg7 i{font-style:normal;height:14px}.cg7 [class^=k]{font-weight:900}
+.cm ul{list-style:none;margin:6px 0 0;padding:0;font-size:11.5px;line-height:1.25}.cm li{display:grid;grid-template-columns:18px minmax(0,1fr);margin-top:4px}.cm li b{font-weight:900}
+.cpb{display:flex;align-items:baseline;gap:26px;padding:13px 0 0;font-size:13.5px}.cpb h3{font:600 20px/1 "EB Garamond",serif;margin:0}.cpb b{font-weight:900;margin-right:7px}
