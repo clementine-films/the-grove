@@ -8,7 +8,7 @@ const snap=async n=>{await chk(n);const c=await p.locator('.pg').count();for(let
 const tab=t=>p.click(`[data-t=${t}]`),pick=(k,v)=>p.selectOption(`[data-p=${k}]`,v);
 await snap('close');await tab('brief');await snap('brief');
 for(const s of ['dev','phys','pre','dev','pre']){await p.click(`[data-v=${s}]`);console.log(s,await p.inputValue('[data-p=order]'));await (s==='pre'?chk:snap)('brief-'+s)}
-for(const d of ['PROPS','CAMERA','TRANSPORTATION']){await pick('who',d);await snap('b-'+d);const t=await p.locator('#main').innerText();console.log(d,'leaks:',/Gives First|of 5|Weight|Essential|pickup \(/.test(t))}
+for(const d of ['PROPS','CAMERA','TRANSPORTATION']){await pick('who',d);await snap('b-'+d);const t=await p.locator('#main').innerText();console.log(d,'leaks:',/Gives First|Weight|Essential|Major|Supporting|Trim|pickup \(/.test(t))}
 await p.click('[data-v=phys]');await chk('dep day');await pick('who','');
 await tab('pitch');await snap('pitch');await pick('who','Fieldhand Gloves');await snap('glove');await pick('who','');await snap('open');await pick('who','Harrow Enamelware');await pick('pic','pic');await p.waitForTimeout(400);await snap('kf');await pick('pic','sun');
 await p.selectOption('[data-g=color]','#1f3a5f');await snap('navy');await p.selectOption('[data-g=color]','#111111');await p.check('[data-g=bw]');await p.check('[data-g=mark]');await snap('bw');

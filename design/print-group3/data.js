@@ -1,13 +1,13 @@
 // "Orchard Hours", from the sample. What's made up is said on the What Changes tab.
 const DAYN={1:'Fri, Dec 18',2:'Sat, Dec 19',3:'Sun, Dec 20',4:'Mon, Dec 21',5:'Tue, Dec 22'};
 const CO={now:'2026-12-24',by:'2027-01-08',
- ret:['4 Things Still Out','','2026-12-24'],
+ ret:['4 things still out','','2026-12-24'],
  // job, item, detail, status, date
- dl:[['Send','Returns receipts to the producer','','','2026-12-23'],['Send','Final budget to NYU','','','2026-12-31'],['Return','Farmhouse keys','','','2026-12-28']],
+ dl:[['Send','returns receipts to the producer','','','2026-12-23'],['Send','final budget to NYU','','','2026-12-31'],['Return','farmhouse keys','','','2026-12-28']],
  sig:[['Cast','Luz Cardenas','Performer Release','Sent, Not Signed'],['Cast','Gil Ostrow','Day Player Release','Not Sent'],['Background','4 customers','Background Release','Not Sent'],['Locations','Route 94 farm stand','Location Release','Sent, Not Signed'],['Crew Deal Memos','Mo Diallo','Production Assistant','Not Sent'],['Crew Deal Memos','Nia Brooks','Grip','Sent, Not Signed']],
  money:[['Pay','Hollow Creek Orchard','Balance On Wrap','$1,250.00','2026-12-23'],['Get Back','Lensworks Rentals','Damage Deposit','$500.00','2026-12-26'],['Pay','Ninth Street Sound','Net 30 After The Mix','$1,200.00',''],['Pay Back','Sam Cole','Prop Purchases','$86.40',''],['Find Receipt','Halsey Hardware','Expendables','$41.17','']],
  bought:[['Orchard ledger (hero)','Props'],['Practical lamps × 2','Props'],['Cash box','Props'],['June’s cardigan','Wardrobe'],['Rain ponchos × 24','Production']],
- pap:[['Sign','Day 5 DPR','Tue, Dec 22','Not Signed'],['Approve','Day 4 DPR','Mon, Dec 21','Not Approved'],['File','Location Condition, After','Day 5 · Farm Stand','Missing'],['Copy','Card A008','Day 4','On One Drive']],
+ pap:[[4,'Approve the DPR',''],[4,'Copy Card A008','On one drive only'],[5,'Sign the DPR',''],[5,'File the Location Condition form','After the shoot, Farm Stand']],
  ld:[['Settle','Walkie belt clip','Day 3 · Bowery Grip & Electric','Damaged'],['Close','Incident 1','Day 2 · Turned ankle on the hill','Open']]};
 const DIR='Max Reyes';
 const WM={5:['Essential','The Film Doesn’t Work Without It'],4:['Major','Clearly Weaker Without It'],3:['Supporting','Could Be Reshaped Or Shortened'],2:['Minor','Could Be Trimmed Hard'],1:['Optional','Could Go']};

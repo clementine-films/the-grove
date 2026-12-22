@@ -37,51 +37,58 @@ const setD=s=>`${e(s.set)}`;
 
 const plur=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 const D={
- closeout(){const C=CO,now=C.now,soon=iso(new Date(D0(now).getTime()+7*864e5));const hot=[],b=[],ago=d=>Math.round((D0(now)-D0(d))/864e5);
-  hot.push([C.ret[2],['Return',C.ret[0],'See Returns','',1]]);
-  const row=([j,n,d,s],c)=>({k:'row',h:`<div class="row co ${c||''}">${bx}<span>${j}</span><span class="n">${e(n)}</span><span>${e(d)}</span><span class="rr">${e(s)}</span></div>`});
-  // three levels: late is red and large, due this week is a black bar, everything else is a plain heading on a line
-  const late=n=>({k:'bar',h:`<div class="bar late">Late<span>${n}</span></div>`}),calm=(t,n)=>({k:'bar',h:`<div class="calm">${e(t)}<span>${n}</span></div>`});
-  const due=(x,d)=>{if(d&&d<=soon){hot.push([d,x]);return 1}};
-  const dl=C.dl.filter(x=>!due([x[0],x[1],x[2],''],x[4])),mo=C.money.filter(x=>!due([x[0],x[1],x[2]+' · '+x[3],''],x[4]));hot.sort((a,z)=>a[0].localeCompare(z[0]));
-  const L=hot.filter(x=>x[0]<now),W=hot.filter(x=>x[0]>=now);
-  b.push({h:hd('Close-Out',FILM,`<b>Close By ${wd(C.by)}</b>Wrapped ${wd('2026-12-22')}`)});
-  if(L.length)b.push(late(L.length),...L.map(([d,x])=>row([x[0],x[1],x[2],plur(ago(d),'Day')+' Late'],'lt')));
-  if(W.length)b.push(bar('Due This Week',W.length),...W.map(([d,x])=>row([x[0],x[1],x[2],d===now?'Today':wd(d)],d===now?'td0':'')));
-  if(dl.length)b.push(calm('Deadlines',dl.length),...dl.map(x=>row([x[0],x[1],x[2],wd(x[4])])));
-  b.push(calm('Signatures',C.sig.length),...C.sig.map(x=>row([/Not Sent/.test(x[3])?'Send':'Chase',x[1],(x[0]==='Crew Deal Memos'?'Deal Memo · ':'')+x[2],x[3]])));
-  b.push(calm('Money',mo.length),...mo.map(x=>row([x[0],x[1],x[2],x[3]])));
-  b.push(calm('DPRs And On-Set Paperwork',C.pap.length),...C.pap.map(x=>row(x)));
-  b.push(calm('Bought Items: Keep, Return Or Sell',C.bought.length),...C.bought.map(x=>({k:'row',h:`<div class="row bt3"><span class="n">${e(x[0])}</span><span>${x[1]}</span>${['Kept','Returned','Sold'].map(o=>`<span class="o">${bx}${o}</span>`).join('')}</div>`})));
-  b.push(calm('Loss, Damage And Incidents',C.ld.length),...C.ld.map(x=>row(x)));
+ /* two different questions, two different shapes. When: one closed box, late beside this week. What kind of job: one section each, its name in the margin, laid out the way that job gets done */
+ closeout(){const C=CO,now=C.now,soon=iso(new Date(D0(now).getTime()+7*864e5));const D1=[[C.ret[2],'Return',C.ret[0],'See Returns']],b=[],ago=d=>Math.round((D0(now)-D0(d))/864e5);
+  C.dl.forEach(x=>D1.push([x[4],x[0],x[1],x[2]]));const mo=C.money.filter(x=>x[4]?(D1.push([x[4],'',x[1],x[0][0]+(x[0]+' '+x[2]).slice(1).toLowerCase()+', '+x[3]]),0):1);D1.sort((a,z)=>a[0].localeCompare(z[0]));
+  const L=D1.filter(x=>x[0]<now),W=D1.filter(x=>x[0]>=now&&x[0]<=soon),F=D1.filter(x=>x[0]>soon);
+  const it=(n,d,r)=>`<div class="ji">${bx}<div><b>${e(n)}</b>${d?e(d):''}</div>${r?`<span>${e(r)}</span>`:''}</div>`;
+  const wk=(R,f)=>by(R,x=>x[0]).map(([d,r])=>`<div class="dg"><h4>${f(d)}</h4>${r.map(x=>it(`${x[1]} ${x[2]}`.trim(),x[3])).join('')}</div>`).join('');
+  b.push({h:hd('Close-Out',FILM,`<b>Close By ${wd(C.by)}</b>Wrapped ${wd('2026-12-22')}`)},
+   {h:`<div class="clk">${L.length?`<section class="lt"><h2>Late</h2><div>${wk(L,d=>plur(ago(d),'Day')+' Late')}</div></section>`:''}<section><h2>Due This Week</h2><div>${wk(W,d=>d===now?'Today':wd(d))}</div></section>${F.length?`<section><h2>Due Later</h2><div>${wk(F,wd)}</div></section>`:''}</div>`});
+  // rows across a section's columns, so a long section can carry onto the next page
+  const sec=(t,H,cols)=>{const n=Math.max(...cols.map(c=>c.length));for(let i=0;i<n;i++)b.push({k:'row',h:`<div class="js${i?'':' a'}${i===n-1?' z':''}"><h3>${i?'':t}</h3><div class="jc" style="--c:${cols.length}">${i||!H.length?'':H.map(h=>`<h4>${h}</h4>`).join('')}${cols.map(c=>c[i]||'<div></div>').join('')}</div></div>`})};
+  const split=(R,G)=>{const X=G.map(([h,f])=>[h,R.filter(f)]).filter(x=>x[1].length);return [X.map(x=>x[0]),X.map(x=>x[1])]};
+  let [h,c]=split(C.sig,[['Not Sent Yet',x=>/Not Sent/.test(x[3])],['Sent, Waiting To Be Signed',x=>!/Not Sent/.test(x[3])]]);sec('Signatures',h,c.map(r=>r.map(x=>it(x[1],x[0]==='Crew Deal Memos'?'Deal Memo, '+x[2]:x[2]))));
+  [h,c]=split(mo,[['To Pay',x=>/^Pay/.test(x[0])],['To Get Back',x=>/Get Back/.test(x[0])],['Receipt Missing',x=>/Receipt/.test(x[0])]]);sec('Money',h,c.map(r=>r.map(x=>it(x[1],x[2],x[3]))));
+  const dys=[...new Set(C.pap.map(x=>x[0]))].sort();sec('Paperwork',dys.map(d=>`Shoot Day ${d}`),dys.map(d=>C.pap.filter(x=>x[0]===d).map(x=>it(x[1],x[2]))));
+  C.bought.forEach((x,i)=>b.push({k:'row',h:`<div class="js${i?'':' a'}${i===C.bought.length-1?' z':''}"><h3>${i?'':'Bought Items'}</h3><div class="bt4">${i?'':'<h4></h4><h4>Kept</h4><h4>Returned</h4><h4>Sold</h4>'}<div><b>${e(x[0])}</b>${x[1]}</div>${bx}${bx}${bx}</div></div>`}));
+  sec('Loss And Damage',['To Settle','Incidents To Close'],[C.ld.filter(x=>x[0]==='Settle'),C.ld.filter(x=>x[0]!=='Settle')].map(r=>r.map(x=>it(x[1],x[2]))));
   return {run:'Close-Out',date:wd(now)+', 2026',b}},
 
- brief(o){const dep=o.who;const ord=o.order||(dep?{dev:'story',pre:'story',phys:'day'}:{dev:'story',pre:'weight',phys:'day'})[o.stage];const od=dep&&ord==='weight'?'story':ord;const dy=n=>`Day ${n}`;
-  const b=[],iff=s=>s.ag?`<div class="if"><b class="k">If It Has To Change</b>${e(s.ag)}</div>`:'';
-  const pb=x=>x.pb==='n'?'':x.pb[0]==='-'?`None, Accepted<br>${e(x.pb.slice(1))}`:x.pb?e(x.pb):x.t==='Protect'||x.es.length?'<span class="no">None Yet</span>':'';
-  if(dep){const mine=SC.filter(s=>s.dp.includes(dep)),E1=EL.filter(x=>x.d===dep);
-   b.push({h:hd(DP[dep],`Producer’s Brief · ${FILM}`,`<b>${mine.length} Scene${mine.length===1?'':'s'}</b>Shoots Dec 18 – 22`)});
-   const er=x=>({k:'row',h:`<div class="row el" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr) 104px"><span class="n">${e(x.n)}${x.sc.length?`<small>Sc ${x.sc.join(', ')}</small>`:''}</span><span>${x.es.map(e).join('<br>')}</span><span>${pb(x)}</span><span>${e(x.cw)}</span></div>`});
-   [['Protect','Keep As Is'],['Flex','Has Room To Change'],['','Still Being Decided']].forEach(([t,n])=>{const L=E1.filter(x=>x.t===t);if(L.length)b.push(bar(n),...(L.some(x=>x.es.length||x.pb||x.cw)?[ch('el',['','What It Needs','Plan B','Check With'],' style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.1fr) 104px"')]:[]),...L.map(er))});
-   const sr=s=>({k:'row',h:`<div class="row s3 d"><span class="no5">${s.n}</span><span><b>${setD(s)}</b>${od==='day'?'':`${dy(s.day)}, ${DAYN[s.day]}`}</span><span><b>${s.ml.map(e).join('<br>')}</b>${s.ag?`<span class="if">If it has to change: ${e(s.ag)}</span>`:''}</span></div>`});
-   if(mine.length){b.push(bar('What Has To Land In Your Scenes'));if(od==='day')Object.keys(BO).forEach(d=>{const L=BO[d].map(n=>mine.find(s=>s.n===n)).filter(Boolean);if(L.length)b.push(sub(`Day ${d}`,DAYN[d]),...L.map(sr))});else b.push(...mine.map(sr))}
+ /* one idea runs through every page: the darker the ground, the less it can move */
+ brief(o){const dep=o.who;const ord=o.order||(dep?{dev:'story',pre:'story',phys:'day'}:{dev:'story',pre:'weight',phys:'day'})[o.stage];const od=dep&&ord==='weight'?'story':ord;const dy=n=>`Day ${n}`,nm=s=>`Scene ${s.n}`;
+  const b=[],head=(t,q)=>({k:'bar',h:`<div class="calm big">${e(t)}<span>${e(q||'')}</span></div>`});
+  const pb=x=>x.pb==='n'?'':x.pb[0]==='-'?`None, and that’s agreed. ${e(x.pb.slice(1))}`:x.pb?e(x.pb):x.t==='Protect'||x.es.length?'<b class="no">None Yet</b>':'';
+  const dl=(l,v)=>v?`<div class="kv"><b>${l}</b><span>${v}</span></div>`:'';
+  // a group of elements: its colored side runs down the page beside its rows
+  const tier=(t,q,c,L,f)=>L.map((x,i)=>({k:'row',h:`<div class="tr ${c}${i?'':' a'}${i===L.length-1?' z':''}"><div class="sd">${i?'':`<b>${t}</b>${q}`}</div><div class="bd"><div><b class="n">${e(x.n)}</b>${f(x)}</div><div>${dl('Needs',x.es.map(e).join('<br>'))}${dl('Plan B',pb(x))}${dl('Check With',e(x.cw))}</div></div></div>`}));
+  // a scene as a strip
+  const strip=(s,w,day)=>({k:'row',h:`<div class="st ${w?'w'+s.w:'w0'}"><div><b>${nm(s)}</b>${w?WM[s.w][0]:''}</div><div><b>${setD(s)}</b>${day?`${dy(s.day)}, ${DAYN[s.day]}`:w?e(s.why):''}</div><div><span class="ld">${s.ml.map(e).join('<br>')}</span>${s.ag?`<small>If it has to change: ${e(s.ag)}</small>`:''}</div></div>`});
+  if(dep){const mine=SC.filter(s=>s.dp.includes(dep)),E1=EL.filter(x=>x.d===dep),sc=x=>x.sc.length?`Scene${x.sc.length>1?'s':''} ${x.sc.join(', ')}`:'';
+   b.push({h:hd(DP[dep],`Producer’s Brief · ${FILM}`,`<b>${plur(mine.length,'Scene')}</b>Shoots Dec 18 – 22`)});
+   [['Protect','Keep As Is','','k'],['Flex','Can Change','As long as it has what it needs','c'],['','Not Decided Yet','','u']].forEach(([t,n,q,c])=>b.push(...tier(n,q,c,E1.filter(x=>x.t===t),sc)));
+   if(mine.length){b.push(head('What Has To Land In Your Scenes'));if(od==='day')Object.keys(BO).forEach(d=>{const L=BO[d].map(n=>mine.find(s=>s.n===n)).filter(Boolean);if(L.length)b.push(sub(`Day ${d}`,DAYN[d]),...L.map(s=>strip(s)))});else b.push(...mine.map(s=>strip(s,0,1)))}
    return {run:'Producer’s Brief · '+DP[dep],date:'Mon, Dec 14, 2026',b}}
-  // page 1: the one she can carry alone
-  const five=SC.filter(s=>s.w===5),P=EL.filter(x=>x.t==='Protect'),G=EL.filter(x=>x.t==='Gives First'),F=EL.filter(x=>x.t==='Fixed'),U=EL.filter(x=>!x.t),gaps=EL.filter(x=>x.t==='Protect'&&!x.pb),loose=SC.filter(s=>s.w>=4&&!s.ag);
+  const five=SC.filter(s=>s.w===5),T=t=>EL.filter(x=>x.t===t),U=T(''),gaps=EL.filter(x=>x.t==='Protect'&&!x.pb),loose=SC.filter(s=>s.w>=4&&!s.ag);
+  const ask=U.map(x=>[x.n,'Protect it, or let it change?']).concat(gaps.map(x=>[x.n,'What’s the Plan B?']),loose.map(s=>[`${nm(s)}, ${s.set}`,'What could change if it has to?']));
+  // page 1: what can't move, what has to land, what can give, what's open
   b.push({h:hd('Producer’s Brief',FILM,`<b>Agreed Fri, Dec 4</b>With ${DIR}`)},
-   {h:`<div class="bar" style="margin:0 0 12px">Every Scene By Weight<span>Black Is Essential</span></div><div class="sky">${SC.map(s=>`<div class="w${s.w}"><i style="height:${s.w*28}px"></i></div>`).join('')}</div><div class="skn">${SC.map(s=>`<span>${s.n}</span>`).join('')}</div>`},
-   {h:`<div class="two"><div><section><div class="bar">What Has To Land</div>${five.map(s=>`<div class="ml5"><span class="no5">${s.n}</span><div>${s.ml.map(m=>`<b>${e(m)}</b>`).join('')}<small>${setD(s)}, ${dy(s.day)}</small></div></div>`).join('')}</section>
-     <section><div class="bar">Protect</div>${P.map(x=>`<div class="ls"><b>${e(x.n)}</b><span>${DP[x.d]}</span></div>`).join('')}</section></div>
-    <div><section><div class="bar">Never Moves</div>${F.map(x=>`<div class="ls"><b>${e(x.n)}</b></div>`).join('')}</section>
-     <section><div class="bar">Gives First</div>${G.map(x=>`<div class="ls"><b>${e(x.n)}</b></div>`).join('')}${SC.filter(s=>s.w===1).map(s=>`<div class="ls"><b>Scene ${s.n}, ${setD(s)}</b></div>`).join('')}</section>
-     <section><div class="bar">Still Undecided</div>${U.map(x=>`<div class="ls"><b>${e(x.n)}</b><span>Not Placed</span></div>`).join('')}${gaps.map(x=>`<div class="ls"><b>${e(x.n)}</b><span class="no">No Plan B</span></div>`).join('')}${loose.map(s=>`<div class="ls"><b>Scene ${s.n}, ${setD(s)}</b><span>No Change Agreed</span></div>`).join('')}</section></div></div>`},{k:'page'});
-  const big=s=>({k:'row',h:`<div class="s5"><span class="no5">${s.n}</span><div><h3>${setD(s)}</h3><p>${e(s.why)}</p><div class="dy">${dy(s.day)}, ${DAYN[s.day]}</div></div><div><b class="k">Has To Land</b>${s.ml.map(m=>`<div class="land">${e(m)}</div>`).join('')}${iff(s)}</div></div>`});
-  const mid=(s,w)=>({k:'row',h:`<div class="row s3"><span class="no5">${s.n}</span><span><b>${setD(s)}</b>${e(s.why)}</span><span><b>${s.ml.map(e).join('<br>')}</b>${s.ag?`<span class="if">If it has to change: ${e(s.ag)}</span>`:''}</span><span class="wt">${w?s.w:''}</span></div>`});
-  const sm=s=>({k:'row',h:`<div class="row s1"><span class="no5">${s.n}</span><b>${setD(s)}</b><span>${s.ml.map(e).join('. ')}</span><span>${dy(s.day)}, ${DAYN[s.day]}</span></div>`});
-  if(od==='weight')[5,4,3,2,1].forEach(w=>{const L=SC.filter(s=>s.w===w);if(L.length)b.push(bar(`${w} · ${WM[w][0]}`,WM[w][1]),...L.map(w>3?big:w===3?s=>mid(s):sm))});
-  else{const c=ch('s3',['Sc','Why It Matters','Has To Land','Weight']);if(od==='story')b.push(bar('Scenes In Story Order'),c,...SC.map(s=>mid(s,1)));else Object.keys(BO).forEach(d=>b.push(bar(`Day ${d}`,DAYN[d]),c,...BO[d].map(n=>mid(SC.find(s=>s.n===n),1))))}
-  [['Protect','Keep It As Is'],['Flex','It Can Change Within What It Needs'],['Gives First','First Place To Find Room']].forEach(([t,q])=>{const L=EL.filter(x=>x.t===t).sort((x,y)=>(y.im||0)-(x.im||0));b.push(bar(t,q),ch('el',['','What It Needs','Plan B','Check With']),...L.map(x=>({k:'row',h:`<div class="row el"><span class="n">${e(x.n)}<small>${DP[x.d]}${x.im?`, ${x.im} of 5`:''}</small></span><span>${x.es.map(e).join('<br>')}</span><span>${pb(x)}</span><span>${e(x.cw)}</span></div>`})))});
-  b.push(bar('To Decide Together'),...U.map(x=>[x.n,DP[x.d]+', not placed yet']).concat(gaps.map(x=>[x.n,'Needs a Plan B, or both of you accept none']),loose.map(s=>[`Scene ${s.n}, ${s.set}`,'What could change if it has to?'])).map(([n,q])=>({k:'row',h:`<div class="un"><div><b>${e(n)}</b>${e(q)}</div><i></i></div>`})));
+   {h:`<div class="nm3"><h2>Never Moves</h2><div>${T('Fixed').map(x=>`<b>${e(x.n)}</b>`).join('')}</div></div>
+    <div class="lnd"><h2>What Has To Land</h2><div>${five.map(s=>`<section><b>${nm(s)}</b>${setD(s)}<p>${s.ml.map(e).join('<br>')}</p></section>`).join('')}</div></div>
+    <div class="kg"><section class="kp"><h2>Protect</h2>${T('Protect').map(x=>`<div>${e(x.n)}</div>`).join('')}</section><section class="gv"><h2>Gives First</h2>${T('Gives First').map(x=>`<div>${e(x.n)}</div>`).concat(SC.filter(s=>s.w===1).map(s=>`<div>${nm(s)}, ${setD(s)}</div>`)).join('')}</section></div>
+    <div class="opn"><h2>Still Open</h2><div>${ask.map(([n,q])=>`<p><b>${e(n)}</b>${q}</p>`).join('')}</div></div>`},{k:'page'});
+  const three=L=>{const R=[];for(let i=0;i<L.length;i+=3)R.push(L.slice(i,i+3));return R};
+  const card=s=>`<section><b class="sn">${nm(s)}</b><h3>${setD(s)}</h3><p>${s.ml.map(e).join('<br>')}</p>${s.ag?`<small>If it has to change: ${e(s.ag)}</small>`:''}</section>`;
+  if(od==='weight'){const W=w=>SC.filter(s=>s.w===w);
+   if(W(5).length)b.push(head('Essential','The film doesn’t work without these'),...W(5).map(s=>({k:'row',h:`<div class="es"><div><b class="sn">${nm(s)}</b><h3>${setD(s)}</h3><span>${e(s.why)}</span><span>${dy(s.day)}, ${DAYN[s.day]}</span></div><div><p>${s.ml.map(e).join('<br>')}</p>${s.ag?`<small>If it has to change: ${e(s.ag)}</small>`:'<small>If it has to change: nothing agreed yet</small>'}</div></div>`})));
+   [[4,'Major','Clearly weaker without these','c4'],[3,'Supporting','Could be reshaped or shortened','c3']].forEach(([w,n,q,c])=>{if(W(w).length)b.push(head(n,q),...three(W(w)).map(L=>({k:'row',h:`<div class="cds ${c}">${L.map(card).join('')}</div>`})))});
+   const lo=[...W(2),...W(1)];if(lo.length)b.push(head('Trim Or Cut First'),...lo.map(s=>({k:'row',h:`<div class="lo"><b>${nm(s)}</b><span>${setD(s)}</span><span>${s.ml.map(e).join('. ')}</span><span>${s.w===2?'Trim Hard':'Could Go'}</span></div>`})))}
+  else if(od==='story')b.push(head('Scenes In Story Order','Darker carries more weight'),...SC.map(s=>strip(s,1)));
+  else{Object.keys(BO).forEach(d=>b.push(head(`Day ${d}`,DAYN[d]),...BO[d].map(n=>strip(SC.find(s=>s.n===n),1))))}
+  b.push(head('Cast, Places And Things'));
+  const by5=t=>T(t).sort((x,y)=>(y.im||0)-(x.im||0)),dn=x=>DP[x.d];
+  b.push(...tier('Protect','Keep as is','k',by5('Protect'),dn),...tier('Flex','Can change if it has what it needs','c',by5('Flex'),dn),...tier('Gives First','The first place to find room','g',by5('Gives First'),dn));
+  b.push(head('To Decide Together'),...ask.map(([n,q])=>({k:'row',h:`<div class="un"><div><b>${e(n)}</b>${e(q)}</div><i></i></div>`})));
   return {run:'Producer’s Brief',date:'Mon, Dec 14, 2026',b}},
 
  pitch(o){const B=BR[o.who],sc=B?B.sc:OPEN,t=PS[sc[0][0]][0];const w=FILM.split(' ');
