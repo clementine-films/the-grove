@@ -214,15 +214,11 @@
     return out}
 
   // ---------- prints
-  function printSrc(){const T=K().title();
-    const head=sub=>`<div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:14px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(T)}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">${sub}</div></div><div style="text-align:right;font:12px Lato,sans-serif">${e(K().long(K().today()))}</div></div>`;
-    const tb=(heads,rows,w)=>`<table><thead><tr>${heads.map((x,i)=>`<th${w&&w[i]?` style="width:${w[i]}px"`:''}>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
-    let b='';
-    {const rows=[];for(const c of all()){const p=P(c);if(p.pass||p.st<4)continue;for(const r of p.prom||[]){if(!S[r.sc])continue;rows.push({d:dayOfSc(r.sc),sc:r.sc,c,p,r})}}
-      rows.sort((x,y)=>(x.d||999)-(y.d||999)||parseFloat(x.sc)-parseFloat(y.sc));const byD=new Map();rows.forEach(x=>{const k=x.d||0;if(!byD.has(k))byD.set(k,[]);byD.get(k).push(x)});
-      if(!rows.length)b+='<p>No signed placements with promises yet.</p>';
-      for(const [d,L] of byD){b+=`<div style="break-inside:avoid;margin-bottom:12px"><div class="bh">${d?`Day ${d}${DAYS[d]&&DAYS[d].date?' · '+e(DAYS[d].date):''}`:'Not scheduled'}</div>${tb(['Sc','Brand · product','How','Min. time','Note','Avoid'],L.map(x=>`<tr><td><b>${e(x.sc)}</b></td><td><b>${e(x.c.n)}</b>${x.p.prod?' · '+e(x.p.prod):''}</td><td>${e(x.r.how||'Seen')}</td><td>${e(x.r.min||'')}</td><td>${e(x.r.note||'')}</td><td>${e(x.p.avoid||'')}</td></tr>`).join(''),[34,170,90,70,0,150])}</div>`}}
-    const h=`<section class="prpage portrait cl-pr">${head('Placement Obligations · Props, Wardrobe, 1st AD')}${b}</section>`;
+  function printSrc(){const U=GroveHouse,rows=[];
+    for(const c of all()){const p=P(c);if(p.pass||p.st<4)continue;for(const r of p.prom||[]){if(!S[r.sc])continue;rows.push({d:dayOfSc(r.sc),sc:r.sc,c,p,r})}}
+    rows.sort((x,y)=>(x.d||999)-(y.d||999)||parseFloat(x.sc)-parseFloat(y.sc));const byD=new Map();rows.forEach(x=>{const k=x.d||0;if(!byD.has(k))byD.set(k,[]);byD.get(k).push(x)});
+    const h=U.plain({title:'Placement Obligations',right:(rows.length?U.cnt(rows.length,'Obligation'):'')+'For Props, Wardrobe and the 1st AD',none:'No Signed Placements With Obligations Yet',secs:[{cols:[['Scene','52px'],['Brand','minmax(0,1.3fr)'],['How It Appears','minmax(0,1fr)'],['Minimum Time','92px'],['Notes','minmax(0,1.2fr)'],['Avoid','minmax(0,1fr)']],
+      g:[...byD].map(([d,L])=>[d?`Day ${d}${DAYS[d]&&DAYS[d].date?'|'+DAYS[d].date:''}`:'Not Scheduled',L.map(x=>[{b:x.sc},{b:x.c.n,l:[x.p.prod]},x.r.how||'Seen',x.r.min||'',String(x.r.note||'').split('\n'),String(x.p.avoid||'').split('\n')])])}]});
     return {h,sel:[['pl','Obligations']],opt:{bw:!!wmCfgB().bw,prep:''},file:K().fileName('Placement Obligations')}}
 
   // ---------- actions

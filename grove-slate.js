@@ -51,8 +51,7 @@
         ev('Schedule lock',-2,-2,'desk',['1st AD','Producer'],{firm:true}),ev('Call sheet out',-2,-2,'desk',['Producer'],{firm:true})]}],
       prog:{school:'NYU',name:'Spring Narrative 2027',win:[{id:nid(),name:'Production window',from:'2027-03-12',to:'2027-04-11'}],
         hol:[{id:nid(),iso:'2027-01-18',name:'MLK Day'},{id:nid(),iso:'2027-02-15',name:'Presidents’ Day'}],
-        fixed:[{id:nid(),name:'Pre-winter-break partnership meeting',d:'2026-12-11',imp:'meet'},{id:nid(),name:'Final crew asks sent',d:'2027-01-08',imp:'desk',firm:true},
-          {id:nid(),name:'Script due',d:'2027-02-10',imp:'desk',firm:true},{id:nid(),name:'Structural script lock',d:'2027-02-17',imp:'desk',firm:true},
+        fixed:[{id:nid(),name:'Pre-winter-break partnership meeting',d:'2026-12-11',imp:'meet'},{id:nid(),name:'Script due',d:'2027-02-10',imp:'desk',firm:true},{id:nid(),name:'Structural script lock',d:'2027-02-17',imp:'desk',firm:true},
           {id:nid(),name:'NYU equipment checkout',d:'2027-03-10',d2:'2027-03-11',imp:'desk'}]}}}
 
   // ---------- storage

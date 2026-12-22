@@ -61,7 +61,7 @@
     const c=document.createElement('div');c.className='pgc';c._lim=(h-M-M-FOOT)*IN;c._h=(h-M-M-FOOT)+'in';p.appendChild(c);
     host().appendChild(p);return {p,c,ori}}
   const fits=c=>c.offsetHeight<=c._lim-3;   // a little slack for printer rounding
-  const empty=c=>!kids(c).filter(k=>!matches(k,'.pgcont')).length;
+  const empty=c=>!kids(c).filter(k=>!matches(k,'.pgcont,.pgcx')).length;
 
   // Place node into parent. Returns null (all placed), the node itself (nothing placed) or a remainder to carry on.
   function fit(node,parent,top){
@@ -109,25 +109,30 @@
   async function paginate(sec,bw,tick){
     if(sec.dataset.hs)return GroveHouse.lay(sec.dataset.hs,host(),bw,tick);   // the four prints with their own look (grove-house.js)
     const ori=sec.classList.contains('portrait')?'portrait':'landscape';const pages=[];
-    if(sec.classList.contains('prcover')){const b=blank(ori,bw);b.c.innerHTML=sec.innerHTML;b.p.classList.add('prcover');pages.push(b);return pages}
-    let cur=blank(ori,bw);pages.push(cur);const run=sec.dataset.run||'';
+    if(sec.classList.contains('prcover')){const b=blank(ori,bw);b.c.innerHTML=sec.innerHTML;b.p.classList.add('prcover');if(sec.dataset.hcov){b.p.classList.add('hw');b.p.style.setProperty('--t',GroveHouse.theme());if(GroveHouse.theme()==='#111111')b.p.classList.add('ink');b.house=1;b.foot=sec.dataset.hcov}pages.push(b);return pages}
+    // a print that keeps its layout under the shared header and footer (GroveHouse.wrap)
+    const hw=sec.dataset.hw?GroveHouse.wrapOf(sec.dataset.hw):null,hcl=hw?[...sec.classList].filter(c=>!/^(prpage|portrait|landscape|bw)$/.test(c)).join(' '):'';let n0=0;
+    const fresh=()=>hw?GroveHouse.wrapPage(hw,host(),bw,!n0++,hcl):blank(ori,bw);
+    let cur=fresh();pages.push(cur);const run=sec.dataset.run||'';
     const runHd=()=>{if(run){const d=document.createElement('div');d.className='pgcont run';d.innerHTML=run;cur.c.appendChild(d)}};
     const queue=kids(sec);const W=queue.reduce((a,n)=>a+weight(n),0)||1;
     let dayHd='';
-    const next=lead=>{const h=cur.c.querySelector('.dsh h2');if(h)dayHd=h.textContent.replace(/\s*—.*$/,'');cur=blank(ori,bw);pages.push(cur);runHd();
+    const next=lead=>{const h=cur.c.querySelector('.dsh h2');if(h)dayHd=h.textContent.replace(/\s*—.*$/,'');cur=fresh();pages.push(cur);runHd();
       if(dayHd&&lead&&!matches(lead,'.dsh,.prbreak')){const d=document.createElement('div');d.className='pgcont';d.textContent=dayHd+' · continued';cur.c.appendChild(d)}};
     while(queue.length){
       const n=queue.shift();
-      if(matches(n,'.prbreak')){dayHd='';if(!empty(cur.c)){cur=blank(ori,bw);pages.push(cur)}continue}
+      if(matches(n,'.prbreak')){dayHd='';if(!empty(cur.c)){cur=fresh();pages.push(cur)}continue}
       const was=empty(cur.c);const r=fit(n,cur.c,was);
       if(r===null)continue;
       if(r===n&&was){cur.c.appendChild(n);continue}   // taller than a whole page: place it rather than loop
       const carry=[];
       // an end-of-day bar takes the block before it along (never alone at the top of a page)
-      if(r===n&&matches(n,'.dseod,.grand-t')&&kids(cur.c).filter(k=>!matches(k,'.pgcont')).length>1){const pv=kids(cur.c).at(-1);pv.remove();carry.unshift(pv)}
-      if(r===n)while(kids(cur.c).length>1&&matches(kids(cur.c).at(-1),HEAD)){const hd=kids(cur.c).at(-1);hd.remove();carry.unshift(hd)}
+      if(r===n&&matches(n,'.dseod,.grand-t')&&kids(cur.c).filter(k=>!matches(k,'.pgcont,.pgcx')).length>1){const pv=kids(cur.c).at(-1);pv.remove();carry.unshift(pv)}
+      if(r===n)while(kids(cur.c).filter(k=>!matches(k,'.pgcx')).length>1&&matches(kids(cur.c).at(-1),HEAD)){const hd=kids(cur.c).at(-1);hd.remove();carry.unshift(hd)}
       next(carry[0]||r);queue.unshift(...carry,r);if(tick)await tick(1-queue.reduce((a,n)=>a+weight(n),0)/W)}
-    return pages.filter(b=>!empty(b.c))}
+    // a page holding nothing with any height (an empty table, a spacer) never prints
+    const tall=b=>{const L=kids(b.c).filter(k=>isEl(k)&&!matches(k,'.pgcont,.pgcx'));return kids(b.c).some(k=>!isEl(k))||L.some(k=>k.offsetHeight>5||k.querySelector('img,svg,canvas'))&&(b.c.textContent.trim()!==''||L.some(k=>k.querySelector('img,svg,canvas,i,td,input')||k.matches('img,svg,canvas')))};
+    const full=pages.filter(b=>!empty(b.c));const keep=full.filter(tall);return keep.length?keep:full.slice(0,1)}
 
   // Mark continued stripboard days and tables so a reader knows the day carries on.
   function markCont(b){b.c.querySelectorAll('table[data-cont]').forEach(t=>{const dh=t.querySelector('tr.dh .dhin .t');if(dh&&!dh.querySelector('.ct')){const s=document.createElement('small');s.className='ct';s.textContent=' continued';dh.appendChild(s)}})}

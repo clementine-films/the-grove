@@ -361,9 +361,10 @@
 
   // ---------- printing: one panel for what to print and its look (shared with Scouting)
   const LK={th:null,all:true,items:[],on:{},file:'',pv:false};
-  const lookTheme=()=>{if(LK.th)return LK.th;try{const t=GroveSheets.lay().theme;if(/^#[0-9a-f]{6}$/i.test(t))return t.toLowerCase()}catch(x){}return '#bd5103'};
+  const hs=()=>LK.items.length>0&&LK.items.every(it=>it.house);
+  const lookTheme=()=>{if(LK.th)return LK.th;if(hs())return GroveHouse.theme();try{const t=GroveSheets.lay().theme;if(/^#[0-9a-f]{6}$/i.test(t))return t.toLowerCase()}catch(x){}return '#bd5103'};
   const bwOn=()=>{try{return !!wmCfgB().bw}catch(x){return false}};
-  const markOn=()=>{try{return wmCfgB().mark!==false}catch(x){return true}};
+  const markOn=()=>{if(hs())return GroveHouse.on('markH');try{return wmCfgB().mark!==false}catch(x){return true}};
   function lookHTML(){const th=lookTheme();return `<div class="clp" style="padding:0;gap:14px"><div class="hd"><h2>Print</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
     <div>${LK.items.map(it=>` <label class="cs-pk"><input type="checkbox" class="cl-ck" ${LK.on[it.k]?'checked':''} onchange="GroveLook.on('${it.k}',this.checked)">${e(it.l)}</label>`).join('')}</div>
     <details ${open.get('look')===false?'':'open'} ontoggle="GroveCast.tog('look',this.open)"><summary><span class="car">▸</span> Look</summary><div style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><span class="cs-lbl" style="margin:0">Theme color</span>
@@ -380,13 +381,13 @@
       GrovePrint.build(s.h,s.opt).then(ps=>{const x=document.getElementById('csPv');if(!x)return;x.innerHTML='';ps.forEach(p=>{const w=document.createElement('div');w.className='pgw';const land=p.classList.contains('landscape');w.style.width=`calc(${land?11:8.5}in * var(--z))`;w.style.height=`calc(${land?8.5:11}in * var(--z))`;w.appendChild(p);x.appendChild(w)});const pm=document.getElementById('prMeasure');if(pm)pm.innerHTML=''})}}
   // "all of this production's sheets": call sheets, DPRs and on-set paperwork (the sheet theme), the budget, and the info forms
   function lookKeep(){if(!LK.th||!LK.all)return;const h=H();if(!h)return;
-    try{const L=GroveSheets.lay();if(L.theme!==LK.th&&h.canEdit(['call'])){L.theme=LK.th;h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:L})}}catch(x){console.warn(x)}
+    try{const L=GroveSheets.lay();if((L.theme!==LK.th||(hs()&&!L.themeOn))&&h.canEdit(['call'])){L.theme=LK.th;if(hs())L.themeOn=true;h.put('cslay',{t:'cslay',ar:'call',w:['call'],d:L})}}catch(x){console.warn(x)}
     try{if(window.GroveBB&&GroveBB.canEdit()){const b=GroveBB.BB();if(b&&b.setup&&b.setup.theme!==LK.th){b.setup.theme=LK.th;GroveBB.saveBB(b)}}}catch(x){console.warn(x)}
     try{const r=h.get('ifq');if(r&&r.d&&r.d.theme&&r.d.theme!==LK.th&&h.canEdit(['people']))h.put('ifq',{t:'ifq',ar:'people',w:['people'],d:Object.assign({},r.d,{theme:LK.th})})}catch(x){console.warn(x)}}
   window.GroveLook={open(items,on,file){addCss();LK.items=items;LK.on={};items.forEach(it=>LK.on[it.k]=!!(on||[]).includes(it.k));if(items.length&&!items.some(it=>LK.on[it.k]))LK.on[items[0].k]=true;LK.th=null;LK.all=true;LK.pv=false;LK.file=file||'';modal('');lookDraw()},
     on(k,v){LK.on[k]=!!v;lookDraw()},
     theme(v){v=String(v||'').trim().toLowerCase();if(!/^#/.test(v))v='#'+v;if(!/^#[0-9a-f]{6}$/.test(v)){lookDraw();return}LK.th=v;lookKeep();lookDraw()},
-    bw(v){try{const w=wmCfgB();w.bw=!!v;wmSave(w)}catch(x){}lookDraw()},all(v){LK.all=!!v;lookKeep();lookDraw()},mark(v){try{const w=wmCfgB();w.mark=!!v;wmSave(w)}catch(x){}lookDraw()},
+    bw(v){try{const w=wmCfgB();w.bw=!!v;wmSave(w)}catch(x){}lookDraw()},all(v){LK.all=!!v;lookKeep();lookDraw()},mark(v){try{const w=wmCfgB();w[hs()?'markH':'mark']=!!v;wmSave(w)}catch(x){}lookDraw()},
     preview(){LK.pv=!LK.pv;lookDraw()},
     print(){const s=lookSrc();if(!s.sel.length){toast('Tick something to print');return}lookKeep();closeModal();GrovePrint.print(()=>s)},
     head(th,kind,right){return `<div class="hd"><div><div class="t">${e(title())}</div><div class="k">${e(kind)}</div></div><div class="r">${right||''}</div></div>`},

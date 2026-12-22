@@ -183,9 +183,9 @@
 
   // ---------- printing
   function printItem(d,ver){const L=versions(d);const i=L.findIndex(v=>v.id===ver.id);
-    return {k:'rev',l:`Shot List · Day ${dayN(d)} · ${ver.name}`,foot:`Shot List  ·  Day ${dayN(d)}  ·  ${ver.name}`,file:`Shot List_D${dayN(d)}_${ver.name.replace(/\./g,'')}`,
-      fn:th=>{const t=tableHTML(d,L,i,false).replace(/<button[^>]*>[^<]*<\/button>/g,'');const who=ver.v?[md(ver.v.at),ver.v.by].filter(Boolean).join(' · '):'';
-        return GroveLook.page(th,GroveLook.head(th,`Shot List · Day ${dayN(d)} · ${ver.name}`,e([DAYS[d]&&DAYS[d].date,who].filter(Boolean).join(' · ')))+`<div style="height:8px;background:${ver.c[1]};border:1px solid #111;margin:0 0 8px"></div>`+t,true)}}}
+    return {k:'rev',house:1,l:`Shot List · Day ${dayN(d)} · ${ver.name}`,foot:`Shot List  ·  Day ${dayN(d)}  ·  ${ver.name}`,file:`Shot List_D${dayN(d)}_${ver.name.replace(/\./g,'')}`,
+      fn:th=>{const t=tableHTML(d,L,i,false).replace(/<button[^>]*>[^<]*<\/button>/g,'');
+        return GroveHouse.wrap({t:'Shot List',run:`Shot List, Day ${dayN(d)}, ${ver.name}`,land:1,th,r:`<b>Day ${dayN(d)}, ${e(ver.name)}</b>${[DAYS[d]&&DAYS[d].date,ver.v?[String(ver.v.by||'').replace(/ · /g,', '),ver.v.at?'Revised '+md(ver.v.at):''].filter(Boolean).join(', '):''].filter(Boolean).map(e).join('<br>')}`},`<div class="cs-pr" style="--th:${th}"><div style="height:8px;background:${ver.c[1]};border:1px solid #111;margin:0 0 8px"></div>${t}</div>`)}}}
 
   // ---------- actions
   const save=()=>{if(typeof saveNow==='function')saveNow()};

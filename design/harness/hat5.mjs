@@ -155,7 +155,7 @@ export default async (page,ok,shot,errs)=>{
   await nav('Decision Brief');
   ok('Decision Brief: picker, recommendation, reason, the six sections',await ev(()=>!!document.querySelector('.zf-dbt select')&&document.querySelectorAll('.zp-sheet h2.zp-h2').length===6));
   await page.locator('.zf-dbt select').selectOption('cast:3');await w(900);
-  ok('picking a decision redraws the brief',await ev(()=>/Marisol/.test(document.querySelector('.zp-sheet h1').textContent)));
+  ok('picking a decision redraws the brief',await ev(()=>/Marisol/.test(document.querySelector('.zp-sheet .zp-ques').textContent)));
   await page.locator('.zf-dbt input[data-a="dbrc"][value="x"]').check();await w(800);
   ok('Something else asks for her own solution',await has('.zf-dbt [data-a="dbown"]'));
   await page.locator('.zf-dbt [data-a="dbown"]').fill('Hold both actors until the read');await w(200);
@@ -175,7 +175,7 @@ export default async (page,ok,shot,errs)=>{
   if(!phone)await shot('p3-brief');else await shot('p3-phone-brief');
   ok('no sideways scroll on the Decision Brief',await side());
   await click('.zf-dbt [data-a="dbopen"]');ok('Open the Decision › goes to its full page',await ev(()=>/Marisol/.test((document.querySelector('.zf-dh h1')||{}).textContent||'')));
-  await click('.zf-acts [data-a="godb"]');ok('Decision Brief › from the full page opens its brief',await ev(()=>/Marisol/.test((document.querySelector('.zp-sheet h1')||{}).textContent||'')));
+  await click('.zf-acts [data-a="godb"]');ok('Decision Brief › from the full page opens its brief',await ev(()=>/Marisol/.test((document.querySelector('.zp-sheet .zp-ques')||{}).textContent||'')));
 
   // ---- Reports · The Squeeze Report
   await nav('The Squeeze Report');await w(2500);

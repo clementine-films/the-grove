@@ -1,16 +1,29 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-## STAGE A (5), PART 2, GROUP 6: WHERE IT STANDS (Dec 22, 5:35 AM). NO APP CODE CHANGED YET
+## STAGE A (5), PART 2, GROUP 6: APPROVED PRINTS BUILT AND LIVE (Dec 22, board-v1797942343). THE TIMELINE WAITS FOR HER FULL FEEDBACK
 
-Branch `prints-group6` holds the mock (`design/print-group6/`) and `design/print-look/CHECKLIST.md`. The mock is also her artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST . She edits it herself, so read its files from the artifact before building and copy any difference into the repo.
-Don't merge `prints-group5` or `print-looks-parked`. The Group 5 notes and her wording rules are in HANDOFF.md on `prints-group5`.
+Built from `main` with `prints-group6` merged in (not `prints-group5`, not `print-looks-parked`). The mock's files matched her artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST when read.
 
-### APPROVED, READY TO BUILD (3:50 AM "Im good with the others")
-- **Document Index, Drive Log, Submissions Log, Decision Brief**: exactly as in the mock, with her edits (each status its own color and box, Sent hatched yellow; Decision Brief: no numbers 1 to 6, box around The Problem, centered Trade-Offs headers with a line under them, recommended option's header in full theme color, Budget Lines Affected with bold +/- amounts, black until a theme color is picked).
-- **The other plain lists take the same look:** Paperwork Index, Asset List, Rule Sheet, Festival Plans Compared (drop the stray "+ Plan" column header), Placement Obligations (grouped by shoot day), and the Wrap Book's own Locations, Permits, Returns and Kept Items.
-- **New header and footer only, layout stays:** Shot List revision (3:53 AM "Let's do #1"), Key Frames, Storyboard, Schedule Calendar, Scouting prints, Wrap Book contents.
-- **Print fixes:** Black & White on the Decision Brief, Squeeze Report, credits, pitch packet and Producer's Brief (the switch only); blank placeholders like [PUBLISHER] print blank; statuses in capitals (RETURN BY, OWED) print in title case, print text only, because `grove-wrap.js:175` tests the capitals; Summary Only never prints an empty second page (sample didn't show one: test more cases); the Wrap Book's single numbering skips pages with the house footer (it only rewrites `.pgf .pn`).
-- What Changes, print by print, is in the mock's What Changes tab.
+### BUILT
+- **One plain list:** `GroveHouse.plain({title, right, land, secs})` draws Document Index, Drive Log, Submissions Log, Paperwork Index, Asset List, Rule Sheet, Festival Plans Compared, Placement Obligations and the Wrap Book's Locations, Permits, Returns, Kept Items. A cell is text, [bullets], {b, q, l}, {st, k} a status, {u} a link. `stage()` gives each status its color and box. Use it for the held lists.
+- **Same header and footer, own layout:** `GroveHouse.wrap({t, r, run, foot, land}, html, cls)`; GrovePrint still breaks the pages. Used by the Decision Brief, Storyboard, Key Frames, Schedule Calendar, Shot List revision, Scouting, Wrap Book contents.
+- **Decision Brief:** dbBlocks (grove-hat.js); on screen and for the person it is sent to, too. Styles under `.zp-db`.
+- **Black & White** reaches the Decision Brief, Squeeze Report, credits, pitch packet, Producer's Brief, each with its switch on the page. The Producer's Brief layout is untouched.
+- **Placeholders** ([PUBLISHER]) print blank: `GroveHouse.blank`, in the plain lists and the cue sheet. The Clearances log is held, so not there yet.
+- **Capitals:** budget prints say Return By, Owed (`tagW`, print and export only). The tools still hold the capitals.
+- **Empty pages:** a page with nothing of any height never prints; Summary + Detail Pages adds no page when there is nothing to detail.
+- **Wrap Book numbering** covers the house footer (`[data-pn]`).
+- **Shared Print panel** (GroveLook): items marked `house:1` start black and use the new credit switch. Casting's are unchanged.
+- **Binder ZIP:** its Document Index PDF is redrawn to match.
+- "Final crew asks sent" is out of `grove-slate.js` seed(). An account that already has it keeps it until she deletes it.
+### DIFFERENT FROM BEFORE, TOLD TO HER
+A calendar month stays whole on its page. The two-across storyboard pictures are 3.62 in wide (were 3.7) and the one-a-page key frame 5.95 in tall (was 6.1), so they fit the half-inch margins.
+### FOUND, NOT FIXED
+Budget & Books Expenses print runs about 2.5 in past the page's right edge (also on the version before). It is on her keep-the-format list: ask her.
+### TESTS
+`g6b.mjs` 91 at 1440 and 390, 48 blank, 91 in navy (THEME); `g6use.mjs` (real clicks, twice, leave and return) 39 / 35; hat5 79, prints4 to 7, fest, deliv, rights, sb4, loc8, wbph, hatblank all pass. Failing before and after: post 2, credits 2, music 2, wbtest Permits 1. `rev.mjs` doesn't run as a step file.
+### PRODUCTION TIMELINE
+The list is in `design/print-group6/TIMELINE-LIST.md` with her first notes applied. Nothing is drawn. Wait for her full feedback and her yes, then draw it ONCE; after that change only what she comments on.
 
 ### ON HOLD until she says go (Day Players are changing in another session)
 ADR List and Elements List. Taking out the VFX Shots and Time Record prints. Schedule Cast List and Wrap Cast List. Clearances and the Wrap Book's Releases Log. Casting prints. Leave the Producer's Brief layout and the Placement Pitch Sheet alone.
