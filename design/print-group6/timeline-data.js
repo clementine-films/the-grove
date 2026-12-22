@@ -23,12 +23,12 @@ const WK=[
 ['Post-Production',[['Assembly','2026-12-28','2027-01-14',3,'Assembly Done','exp'],['Rough Cut and Fine Cut','2027-01-15','2027-03-12',3,'Picture Lock','set',['Feedback Screening','2027-02-19','exp']],['Score, Sound and Color','2027-03-15','2027-04-12',3,'Final Mix Approved','exp'],['Titles and Finished Master','2027-04-05','2027-04-19',3,'Finished Master','exp']]],
 ['Distribution',[['Festival Submissions','2027-03-01','2027-06-30',4,'Last Entry Due','exp',['First Entry Due','2027-03-09','set']],['Press Kit and Deliveries','2027-04-12','2027-05-14',4,'Deliveries Complete','exp'],['Screenings','2027-05-21','2027-10-09',4,'Festival Premiere','exp',['Final Screening','2027-05-21','set']]]]];
 /* Short film, by week, to the shoot. n: work [name, start, end, stage]; d: deadline [name, date, side] ; * = her own date or rule, the rest are placed for the drawing */
-const SF={film:'Spring Narrative',a:'2026-12-21',weeks:12,now:'2026-12-22',shoot:['2027-03-12','2027-03-14'],gates:[['2027-01-29','Crew Confirmed'],['2027-02-17','Story Locked']],rows:[
-['Script',[['Outline and First Draft','2026-12-22','2027-01-24',0],['Revisions','2027-01-25','2027-02-17',0],['Dialogue Changes Only','2027-02-18','2027-03-09',1]],[['Script Due, Feb 10','2027-02-10']]],
+const SF={film:'Spring Narrative',a:'2026-12-21',weeks:12,now:'2026-12-22',shoot:['2027-03-12','2027-03-14'],gates:[['2027-01-29','Crew Confirmed'],['2027-02-17','Script Lock']],rows:[
+['Script',[['Outline and First Draft','2026-12-22','2027-01-24',0],['Revisions','2027-01-25','2027-02-17',0],['Dialogue Revisions','2027-02-18','2027-03-09',1]],[['Script Due, Feb 10','2027-02-10']]],
 ['Crew',[['Director Sends Asks','2026-12-28','2027-01-15',0],['Confirm Everyone','2027-01-16','2027-01-29',0]],[['Final Crew Meeting, Mar 8','2027-03-08']]],
-['Cast',[['Casting Call','2027-01-25','2027-02-05',1],['Auditions, Callbacks','2027-02-06','2027-02-21',1],['Rehearsals','2027-02-22','2027-03-10',1]],[['Cast Confirmed, Feb 21','2027-02-21']]],
+['Cast',[['Casting Call','2027-01-25','2027-02-05',1],['Auditions, Callbacks','2027-02-06','2027-02-21',1],['Rehearsals','2027-02-22','2027-03-10',1]],[['Cast Lock, Feb 21','2027-02-21']]],
 ['Locations',[['Scouting','2027-01-11','2027-02-10',0],['Permits','2027-02-11','2027-03-11',1]],[['Park Check, Feb 10','2027-02-10','l'],['Permits Filed, Feb 22','2027-02-22'],['Tech Scout, Mar 5','2027-03-05','r']]],
-['Shot List',[['References and Look','2027-01-30','2027-02-17',1],['Shot List','2027-02-18','2027-03-01',1]],[['Shot List Due, Mar 1','2027-03-01']]],
-['Sets, Props and Wardrobe',[['Design','2027-01-30','2027-02-17',1],['Buy, Borrow and Fit','2027-02-18','2027-03-10',1]],[]],
-['Equipment',[['Gear List and Rentals','2027-02-18','2027-03-05',1]],[['NYU Checkout, Mar 10 to 11','2027-03-10']]],
-['Budget and Schedule',[['Budget','2027-01-30','2027-02-17',1],['Shooting Schedule','2027-02-18','2027-03-10',1]],[['Budget Agreed, Feb 17','2027-02-17','l'],['Schedule Set, Mar 10','2027-03-10']]]]};
+['Storyboard and Shot List',[['Moodboard','2027-01-30','2027-02-17',1],['Storyboard, Shot List','2027-02-18','2027-03-01',1]],[['Shot List Due, Mar 1','2027-03-01']]],
+['Set Needs',[['Elements List','2027-01-30','2027-02-17',1],['To Do','2027-02-18','2027-03-10',1]],[]],
+['Gear',[['Gear List','2027-02-18','2027-03-05',1]],[['NYU Checkout, Mar 10 to 11','2027-03-10']]],
+['Budget and Schedule',[['Budget','2027-01-30','2027-02-17',1],['Schedule','2027-02-18','2027-03-10',1]],[['Budget Signed Off, Feb 17','2027-02-17','l'],['Schedule Lock, Mar 10','2027-03-10']]]]};
