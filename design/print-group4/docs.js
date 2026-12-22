@@ -39,6 +39,8 @@ const mins=t=>{const [,h,m,p]=t.match(/(\d+):(\d+) (\w)/);return (h%12+(p==='P'?
 function dayRows(S,d){const R=[];
  S.slots.filter(x=>x[0]===d).forEach(x=>{if(x[3])R.push([x[3],'Arrival',x[2]]);R.push([x[1],'Screening',x[2],1]);if(x[4])R.push([x[4][0],'Post-Screening Q&A',x[4][1]])});
  S.clash.filter(c=>c[0]===d).forEach(c=>{const s=S.slots.filter(x=>x[0]===d).sort((a,z)=>Math.abs(mins(a[1])-mins(c[1]))-Math.abs(mins(z[1])-mins(c[1])))[0];R.push([c[1],c[2],s?`Schedule Conflict: ${s[3]?`${s[3]} arrival, `:''}${s[1]} screening`:''])});
+ // a booking joins the day only when it falls between arrival and the end of the Q&A
+ S.ev.filter(c=>c[0]===d).forEach(c=>{const t=mins(c[1]);S.slots.filter(x=>x[0]===d&&t>=mins(x[3]||x[1])&&t<=mins(x[4]?x[4][0]:x[1])).forEach(s=>R.push([c[1],c[2],`Schedule Conflict: ${s[1]} screening${s[4]?`, ${s[4][0]} Q&A`:''}`]))});
  return R.sort((a,z)=>mins(a[0])-mins(z[0])).map(r=>`<div class="it${r[3]?' big':''}"><b>${e(r[0])}</b><div><b>${e(r[1])}</b>${r[2]?`<span>${e(r[2])}</span>`:''}</div></div>`).join('')}
 const RD={A:['Round A','Top tier'],B:['Round B','Entered alongside Round A'],C:['Round C','Only if Rounds A and B say no']};
 /* the three kinds of conflict, worked out from the targets themselves */
@@ -73,7 +75,7 @@ const D={
   if(S.label)b.push({h:`<div class="prm">${/^world/i.test(S.label)?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20M3.6 6.8h16.8M3.6 17.2h16.8"/></svg>':''}${e(S.label)}</div>`});
   [...new Set([...S.slots,...S.clash].map(x=>x[0]))].sort().forEach((d,i)=>b.push({k:'row',h:`<div class="js a dy${i||S.label?'':' top'}"><h3>${wd(d)}</h3><div>${dayRows(S,d)}</div></div>`}));
   // three areas across: travel, where you're staying, meals and events; more of one kind stack in its area
-  const bk=S.book.filter(a=>a.length);if(bk.length)b.push({k:'row',h:`<div class="js a z"><h3>Bookings</h3><div class="bk">${bk.map(a=>`<div>${a.map(x=>`<section><b>${e(x[0])}</b>${x[1]?` <span>(${e(x[1])})</span>`:''}${x.slice(2).map(t=>`<p>${e(t)}</p>`).join('')}</section>`).join('')}</div>`).join('')}</div></div>`});
+  const bk=S.book.filter(a=>a.length);if(bk.length)b.push({k:'row',h:`<div class="js a z"><h3>Bookings</h3><div class="bk">${bk.map(a=>`<div>${a.map(x=>`<section><b>${e(x[0])}</b>${x[1]?` <span>(${e(x[1])})</span>`:''}${x.slice(2).map(t=>`<p${/^(Check-in|Check-out|Confirmation):/i.test(t)?' class="sm"':''}>${e(t)}</p>`).join('')}</section>`).join('')}</div>`).join('')}</div></div>`});
   if(S.cov)b.push({h:`<div class="js a"><h3>Covered Expenses</h3>${list(S.cov)}</div>`});
   if(S.talk.length||S.qa.length||S.emb){b.push({k:'page',run:1});if(S.talk.length)b.push(...S.talk.map((t,i)=>({k:'row',h:`<div class="say${i?'':' a'}${i===S.talk.length-1?' z':''}">${i?'<span></span>':'<h2 class="tkh">Talking Points</h2>'}${lead(t)}</div>`})));
    if(S.emb)b.push({h:`<section class="emb"><h3>Don’t Share Until ${wd(S.emb)}</h3><p>The festival asks the team to keep this news private until then, even if someone asks in the Q&amp;A:</p>${list(S.embT)}</section>`});
