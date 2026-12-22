@@ -28,3 +28,16 @@
 .lh{border-bottom:2px solid var(--t);font:900 12px/1.3 Lato,sans-serif;padding:0 9px 5px;align-items:end}
 .lg{background:var(--t1);border-bottom:1px solid var(--ln);padding:5px 9px 6px;font:600 19px/1.1 "EB Garamond",serif}.lg b{font-weight:600}.lg span{font:700 12.5px Lato,sans-serif;margin-left:10px}
 .lt{font:600 27px/1.1 "EB Garamond",serif;padding:20px 0 9px}.lt b{font-weight:600}.hd+.lt,.run+.lt{padding-top:0}
+/* Production Timeline. One scale of months; each stage a bar on its own row with its dates hung beneath it; the shoot runs the full height of the page */
+.tx{position:relative;border-bottom:2px solid var(--t);height:42px;margin-left:208px}.tx b{position:absolute;top:18px;font:700 12px/16px Lato,sans-serif;white-space:nowrap}.tx i{position:absolute;bottom:0;width:1px;height:8px;background:#111}.tx i.y{height:40px}.tx em{position:absolute;top:0;font:600 16px/16px "EB Garamond",serif}
+.tb5{position:relative}.tb5>.sb{position:absolute;top:0;bottom:0;background:var(--t);z-index:1}.tb5{padding-top:18px}.nw{position:absolute;top:-9px;height:16px;width:3px;margin-left:-1.5px;background:#b00012;z-index:2}.nwl{position:absolute;top:6px;color:#b00012;font:900 12px/14px Lato,sans-serif;transform:translateX(-50%);z-index:2}
+.ts{position:relative;border-bottom:1px solid var(--ln);padding:13px 0 12px}.ts:last-child{border-bottom:0}.ts h3{font:600 23px/1.05 "EB Garamond",serif;margin:0;width:202px}.ts p{margin:4px 0 0;font:700 12.5px/1.35 Lato,sans-serif;width:202px}
+.ts .br{position:absolute;top:15px;height:20px;background:var(--t2);border:1.5px solid var(--t)}
+.ts .dt5{position:absolute;white-space:nowrap;background:#fff;font-size:13px;line-height:18px;padding:0 5px;z-index:2}.ts .dt5 b{font-weight:900;font-size:13.5px}.ts .dp{position:absolute;width:1.5px;background:#111;z-index:1}.ts .dk{position:absolute;top:20px;width:10px;height:10px;margin-left:-4.5px;background:#fff;border:1.5px solid #111;border-radius:50%;z-index:1}
+.shl{position:absolute;top:0;font:600 17px/1 "EB Garamond",serif;white-space:nowrap}
+/* the upright page: the same scale small at the top, then each stage in words */
+.who{display:grid;grid-template-columns:1fr 1fr 1.65fr 1.35fr;margin-bottom:20px}.who div{border-left:1px solid var(--ln);padding:0 12px;font-weight:700;font-size:14px}.who div:first-child{border:0;padding-left:0}.who span{display:block;font-weight:400;font-size:12px}
+.mn{position:relative;margin-bottom:24px}.mn .br{position:absolute;height:13px;background:var(--t2);border:1.5px solid var(--t)}.mn .br.s{background:var(--t)}.mn .tx{margin-left:0}.mn span{position:absolute;font:700 12px/15px Lato,sans-serif;white-space:nowrap}
+.gs{display:grid;grid-template-columns:192px minmax(0,1.13fr) minmax(0,1fr);gap:14px;border-top:2px solid var(--t);padding:13px 14px 17px}.gs h3{font:600 26px/1.02 "EB Garamond",serif;margin:0}.gs p{margin:5px 0 0;font-size:13.5px;font-weight:700}.gs p.nowp{font:italic 600 17px/1.2 "EB Garamond",serif;margin-top:3px}
+.gs ul{margin:2px 0 0;padding:0 0 0 14px;list-style:disc;font-size:13.5px;line-height:1.45}.gs .md{display:grid;grid-template-columns:90px minmax(0,1fr);gap:2px 8px;font-size:13.5px;line-height:1.5;align-content:start;margin-top:2px}.gs .md b{font-weight:900}
+.gs.s{background:var(--t);color:#fff}.gs.s+.gs{border-top:0}

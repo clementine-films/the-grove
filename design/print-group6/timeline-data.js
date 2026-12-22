@@ -1,0 +1,7 @@
+/* Orchard Hours, made up to run from the first draft to the premiere. A stage has its dates, its main dates, and its activities (the upright page only). */
+const FT={now:'2026-11-02',director:'Max Reyes',producer:'Arsh Dhillon',kind:'Narrative Short, 14 Minutes',shoot:['2026-12-19','2026-12-23'],done:'2027-05-21',stages:[
+ {n:'Development',a:'2026-07-06',z:'2026-10-09',m:[['2026-07-31','First Draft'],['2026-10-09','Script Lock']],act:['Screenplay drafts and notes','Budget and financing plan','Lead cast outreach']},
+ {n:'Pre-Production',a:'2026-09-21',z:'2026-12-18',m:[['2026-11-20','Locations Locked'],['2026-12-04','Cast Confirmed']],act:['Casting and rehearsals','Location scouting and permits','Crew hiring','Storyboards and shot list']},
+ {n:'Physical Production',shoot:1,a:'2026-12-19',z:'2027-01-08',m:[['2026-12-19','First Shoot Day'],['2026-12-23','Last Shoot Day']],act:['Five shoot days','Three locations in the Hudson Valley','Returns and wrap paperwork']},
+ {n:'Post-Production',a:'2026-12-28',z:'2027-05-21',m:[['2027-03-08','Picture Lock'],['2027-04-19','Finished Master'],['2027-05-21','Final Screening']],act:['Picture edit and feedback screenings','Original score','Sound design and mix','Color grade']},
+ {n:'Distribution',a:'2027-03-01',z:'2027-10-17',m:[['2027-03-09','First Festival Entry'],['2027-10-09','Expected Festival Premiere']],act:['Festival submissions','Festival premiere','Community screenings in farm towns']}]};
