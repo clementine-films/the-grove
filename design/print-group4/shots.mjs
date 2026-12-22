@@ -10,7 +10,7 @@ await snap('fest');await tab('screen');await snap('screen');await tab('deliv');a
 await p.selectOption('[data-g=color]','#1f3a5f');await snap('navy');await p.selectOption('[data-g=color]','#111111');await p.check('[data-g=bw]');await p.check('[data-g=mark]');await snap('bw');await p.uncheck('[data-g=bw]');await p.uncheck('[data-g=mark]');
 // long, short and empty
 await p.evaluate(()=>{const t=FP.T.slice();for(let i=0;i<14;i++)FP.T.push([...'ABC'].includes('A')?['ABC'[i%3],'Longest International Film Festival Of The Hudson Valley '+i,'Narrative Shorts, Student Competition',`2027-0${6+i%3}-1${i%9}`,'2027-09-01','2027-10-07','2027-10-10','$30',{}]:0);SP.talk.push(...SP.talk,...SP.talk);SP.qa.push(...SP.qa,...SP.qa)});await tab('fest');await snap('x-fest');await tab('screen');await snap('x-screen');
-await p.evaluate(()=>{FP.T=FP.T.slice(0,1);FP.out=[];Object.assign(SP,{clash:[],emb:'',cov:'',book:[],ev:[],see:[],go:[],talk:[],qa:[],label:''})});await tab('fest');await snap('y-fest');await tab('screen');await snap('y-screen');
+await p.evaluate(()=>{FP.T=FP.T.slice(0,1);FP.out=[];Object.assign(SP,{com:[],emb:'',cov:'',book:[],see:[],go:[],talk:[],qa:[],label:''})});await tab('fest');await snap('y-fest');await tab('screen');await snap('y-screen');
 await p.reload();await p.waitForSelector('.pg');await tab('diff');await p.screenshot({path:out+'/diff.png',fullPage:true});
 const m=await b.newPage({viewport:{width:390,height:844}});for(const t of ['fest','screen','deliv','diff']){await m.goto('about:blank');await m.goto(U+'#'+t);await m.waitForTimeout(700);console.log('phone',t,await m.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await m.screenshot({path:`${out}/ph-${t}.png`})}
 console.log(errs);await b.close();

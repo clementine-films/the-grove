@@ -35,12 +35,10 @@ const num=s=>+String(s).replace(/[^\d.]/g,'')||0;
 /* what to say: the first sentence is the line to remember, the rest is the detail behind it */
 const lead=s=>{const m=String(s).trim().match(/^(.{12,}?[.!?])\s+(.+)$/s);return `<div class="ld"><p>${e(m?m[1]:s)}</p>${m?`<span>${e(m[2])}</span>`:''}</div>`};
 const mins=t=>{const [,h,m,p]=t.match(/(\d+):(\d+) (\w)/);return (h%12+(p==='P'?12:0))*60+ +m};
-/* one screening day in time order: arrive, screening, Q&A, and anything that clashes, with what it clashes with */
+/* one screening day in time order: your screenings and what you've committed to. Conflicts are settled on screen before this prints */
 function dayRows(S,d){const R=[];
  S.slots.filter(x=>x[0]===d).forEach(x=>{if(x[3])R.push([x[3],'Arrival',x[2]]);R.push([x[1],'Screening',x[2],1]);if(x[4])R.push([x[4][0],'Post-Screening Q&A',x[4][1]])});
- S.clash.filter(c=>c[0]===d).forEach(c=>{const s=S.slots.filter(x=>x[0]===d).sort((a,z)=>Math.abs(mins(a[1])-mins(c[1]))-Math.abs(mins(z[1])-mins(c[1])))[0];R.push([c[1],c[2],s?`Schedule Conflict: ${s[3]?`${s[3]} arrival, `:''}${s[1]} screening`:''])});
- // a booking joins the day only when it falls between arrival and the end of the Q&A
- S.ev.filter(c=>c[0]===d).forEach(c=>{const t=mins(c[1]);S.slots.filter(x=>x[0]===d&&t>=mins(x[3]||x[1])&&t<=mins(x[4]?x[4][0]:x[1])).forEach(s=>R.push([c[1],c[2],`Schedule Conflict: ${s[1]} screening${s[4]?`, ${s[4][0]} Q&A`:''}`]))});
+ S.com.filter(c=>c[0]===d).forEach(c=>R.push([c[1],c[2],c[3]]));
  return R.sort((a,z)=>mins(a[0])-mins(z[0])).map(r=>`<div class="it${r[3]?' big':''}"><b>${e(r[0])}</b><div><b>${e(r[1])}</b>${r[2]?`<span>${e(r[2])}</span>`:''}</div></div>`).join('')}
 const RD={A:['Round A','Top tier'],B:['Round B','Entered alongside Round A'],C:['Round C','Only if Rounds A and B say no']};
 /* the three kinds of conflict, worked out from the targets themselves */
@@ -73,7 +71,7 @@ const D={
  screen(){const S=SP,b=[];
   b.push({h:hd('Screening Plan',FILM,`<b class="fn">${e(S.f)}</b>${e(S.city)}, ${rng(S.fs,S.fe)}`)});
   if(S.label)b.push({h:`<div class="prm">${/^world/i.test(S.label)?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20M3.6 6.8h16.8M3.6 17.2h16.8"/></svg>':''}${e(S.label)}</div>`});
-  [...new Set([...S.slots,...S.clash].map(x=>x[0]))].sort().forEach((d,i)=>b.push({k:'row',h:`<div class="js a dy${i||S.label?'':' top'}"><h3>${wd(d)}</h3><div>${dayRows(S,d)}</div></div>`}));
+  [...new Set([...S.slots,...S.com].map(x=>x[0]))].sort().forEach((d,i)=>b.push({k:'row',h:`<div class="js a dy${i||S.label?'':' top'}"><h3>${wd(d)}</h3><div>${dayRows(S,d)}</div></div>`}));
   // three areas across: travel, where you're staying, meals and events; more of one kind stack in its area
   const bk=S.book.filter(a=>a.length);const cov=S.cov?`<div class="cov"><b>Covered Expenses</b>${list(S.cov)}</div>`:'';if(bk.length||cov)b.push({k:'row',h:`<div class="js a z"><div><h3>${bk.length?'Bookings':''}</h3>${cov}</div><div class="bk">${bk.map(a=>`<div>${a.map(x=>`<section><b>${e(x[0])}</b>${x[1]?` <span>(${e(x[1])})</span>`:''}${x.slice(2).map(t=>`<p${/^(Check-in|Check-out|Confirmation):/i.test(t)?' class="sm"':''}>${e(t)}</p>`).join('')}</section>`).join('')}</div>`).join('')}</div></div>`});
   // what else is on: two lists side by side, row by row so a long one carries onto the next page
