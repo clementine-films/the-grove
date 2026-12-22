@@ -2,7 +2,7 @@
  "kind": "grove-festival-rules",
  "cycle": "2027",
  "built": "2026-12-22",
- "about": "Starter festival rule sheets for Rules & Requirements. Read from each festival's own site (and the Academy for Oscar marks). Every row carries its source and date read; nothing is verified until the user ticks it; flag when the year turns. STATES: a row is a rule read on the festival's own pages (src + read date), unverified until the user ticks it; snapshot:\"reference\" = read from the last cycle because the next isn't posted; gaps[] = headline fields with no row (not-read: not on the festival's pages when read; hidden-while-closed / partial: fees); third-party claims live in notes as \"Unconfirmed\" and never drive warnings or fit; status dormant / no-shorts keeps a sheet out of suggestions.",
+ "about": "Starter festival rule sheets for Rules & Requirements. Read from each festival's own site (and the Academy for Oscar marks). Every row carries its source and date read; nothing is verified until the user ticks it; flag when the year turns. STATES: a row is a rule read on the festival's own pages (src + read date), unverified until the user ticks it; snapshot:\"reference\" = read from the last cycle because the next isn't posted; gaps[] = headline fields with no row (not-read: not on the festival's pages when read; hidden-while-closed / partial: fees); third-party claims live in notes as \"Unconfirmed\" and never drive warnings or fit; status dormant / no-shorts keeps a sheet out of suggestions. bafta = its own mark (list year, source, date), kept apart from oscar; popularity = FilmFreeway’s own “most popular” page number, never prestige; category \"not rated\" = no renown given.",
  "academy": {
   "list": "99th Academy Awards Short Films Qualifying Festival List",
   "window": "2025-10-01 to 2026-09-30",
@@ -1207,7 +1207,9 @@
    "country": "UK",
    "group": "elite",
    "category": "elite",
-   "sameCity": [],
+   "sameCity": [
+    "raindance-film-festival"
+   ],
    "site": "https://www.bfi.org.uk/london-film-festival",
    "oscar": {
     "qualifies": false,
@@ -5591,7 +5593,9 @@
    "country": "South Korea",
    "group": "intl",
    "category": "second tier",
-   "sameCity": [],
+   "sameCity": [
+    "busan-international-short-film-festival"
+   ],
    "site": "https://www.biff.kr",
    "oscar": {
     "qualifies": false,
@@ -7563,7 +7567,9 @@
    "country": "Canada",
    "group": "genre",
    "category": "special focus",
-   "sameCity": [],
+   "sameCity": [
+    "festival-du-nouveau-cinema"
+   ],
    "site": "https://fantasiafestival.com",
    "oscar": {
     "qualifies": false,
@@ -8240,6 +8246,3932 @@
     },
     {
      "kind": "qualifies for",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "santa-fe-international-film-festival",
+   "name": "Santa Fe International Film Festival",
+   "city": "Santa Fe, NM",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best Animated Short; Best Narrative Short; Best Documentary Short",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-10-13",
+    "end": "2027-10-18",
+    "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival"
+   },
+   "sections": [
+    {
+     "name": "Narrative Short",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    },
+    {
+     "name": "Animated Short",
+     "notes": ""
+    },
+    {
+     "name": "International Short",
+     "notes": "More than half the funding from outside the U.S."
+    },
+    {
+     "name": "Experimental Short",
+     "notes": ""
+    },
+    {
+     "name": "Indigenous Short",
+     "notes": ""
+    },
+    {
+     "name": "New Mexico Short",
+     "notes": "New Mexico filmmakers"
+    },
+    {
+     "name": "Student Short",
+     "notes": "Accredited university or high school"
+    },
+    {
+     "name": "Green Earth Short",
+     "notes": "Not in competition"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: opened Nov 2, 2026 · Earlybird Mar 4, 2027 $45 · Regular May 6, 2027 $55 · Late Jun 3, 2027 $65 · Final Jul 1, 2027 $75 · notification Sep 9, 2027",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Student Short",
+     "value": "2027 edition, student rate: Earlybird Mar 4, 2027 $35 · Regular May 6, 2027 $45 · Late Jun 3, 2027 $50 · Final Jul 1, 2027 $75 (general price; no student rate at this deadline) · notification Sep 9, 2027",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 40 minutes (the category pages say 1 to 40)",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed between September 2025 and July 2027 (on or after Sep 1, 2025)",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "New Mexico premiere required: the film can’t have played in New Mexico before, in person or online. New Mexico shorts: required in most cases",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "More than one film allowed. A film entered before may return only with significant changes and a letter explaining them",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "Student Short",
+     "value": "Send a photocopy of a current student ID or a letter from the school",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "screener format",
+     "section": "All shorts",
+     "value": "FilmFreeway only",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Best Narrative, Best Animated and Best Documentary Short",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Entry fees aren’t refunded",
+     "src": "https://filmfreeway.com/SantaFeInternationalFilmFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Narrative Short $500 and a Panavision camera package valued at $15,000. Best Animated, Documentary, New Mexico and Indigenous Short $500 each",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [
+    "No student award is listed."
+   ],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "dallas-international-film-festival",
+   "name": "Dallas International Film Festival",
+   "city": "Dallas, TX",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://filmfreeway.com/DallasInternationalFilmFestival",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Grand Jury Prize – Best Animated Short Film; Grand Jury Prize – Best Documentary Short Film; Grand Jury Prize – Best Narrative Short Film",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-04-22",
+    "end": "2027-04-29",
+    "src": "https://filmfreeway.com/DallasInternationalFilmFestival"
+   },
+   "sections": [
+    {
+     "name": "Narrative Short",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    },
+    {
+     "name": "Animated Short",
+     "notes": ""
+    },
+    {
+     "name": "Texas Short",
+     "notes": "Texas films; note it in the cover letter"
+    },
+    {
+     "name": "Student Short",
+     "notes": "Note it in the cover letter"
+    },
+    {
+     "name": "Latino / Hispanic Short",
+     "notes": ""
+    },
+    {
+     "name": "Sports Short",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: opened Jun 15, 2026 · Fall Sep 22, 2026 $50 · Regular Jan 15, 2027 $60 · Late Feb 5, 2027 $70 · Final Feb 17, 2027 $80 · notification about Mar 3, 2027",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Student Short",
+     "value": "2027 edition, student category (same price as general): Fall Sep 22, 2026 $50 · Regular Jan 15, 2027 $60 · Late Feb 5, 2027 $70 · Final Feb 17, 2027 $80 · notification about Mar 3, 2027",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Latino / Hispanic Short",
+     "value": "2027 edition, general rate: Fall Sep 22, 2026 $50 · Regular Jan 15, 2027 $50 · Late Feb 5, 2027 $50 · Final Feb 17, 2027 $50 · notification about Mar 3, 2027",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Sports Short",
+     "value": "2027 edition, general rate: Fall Sep 22, 2026 $50 · Regular Jan 15, 2027 $50 · Late Feb 5, 2027 $50 · Final Feb 17, 2027 $50 · notification about Mar 3, 2027",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "35 minutes or less",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Texas Short",
+     "value": "Under 30 minutes",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Student Short",
+     "value": "25 minutes or less (the same entry also says under 30 minutes)",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Latino / Hispanic Short",
+     "value": "25 minutes or less (the same entry also says under 30 minutes)",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Sports Short",
+     "value": "30 minutes or less",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Gives priority to a Dallas–Fort Worth, Southwest, U.S., North American or World premiere. Shorts aren’t held to one; only the feature competition is",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "Competition films can’t have had a major theatrical release or a U.S. broadcast before the festival",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "More than one film allowed, each with its own fee",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "Student Short",
+     "value": "Same fee as general. The page names no proof of enrollment",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the Grand Jury Prizes for Narrative, Documentary and Animated Short",
+     "src": "https://filmfreeway.com/DallasInternationalFilmFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Grand Jury trophies; Best Student Film; Audience Award; Texas Competition Grand Jury Prize, a Panavision package worth $30,000 or more; Best Short, Fade In software",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [
+    "A screening here uses up the Texas premiere that SXSW asks for."
+   ],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "new-hampshire-film-festival",
+   "name": "New Hampshire Film Festival",
+   "city": "Portsmouth, NH",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://www.nhfilmfestival.com",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Shorts Jury Award, Animation; Shorts Jury Award, Live Action; Shorts Jury Award, Documentary",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-10-14",
+    "end": "2027-10-17",
+    "src": "https://filmfreeway.com/NewHampshireFilmFestival"
+   },
+   "sections": [
+    {
+     "name": "Live Action Short",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    },
+    {
+     "name": "Animated Short",
+     "notes": ""
+    },
+    {
+     "name": "New Hampshire Short",
+     "notes": "New Hampshire films stay eligible for the other short awards"
+    },
+    {
+     "name": "Student Short",
+     "notes": "Competes only for Best Student Film"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: opened Dec 16, 2026 · Earlybird May 1, 2027 $35 · Regular Jun 1, 2027 $45 · Late Jul 1, 2027 $55 · Extended Jul 15, 2027 $65 · notification Sep 1, 2027",
+     "src": "https://filmfreeway.com/NewHampshireFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Student Short",
+     "value": "2027 edition, student rate: Earlybird May 1, 2027 $30 · Regular Jun 1, 2027 $40 · Late Jul 1, 2027 $50 · Extended Jul 15, 2027 $60 · notification Sep 1, 2027",
+     "src": "https://filmfreeway.com/NewHampshireFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "No premiere required",
+     "src": "https://filmfreeway.com/NewHampshireFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Not publicly available online (the page joins this to the festival rule with “and/or”)",
+     "src": "https://filmfreeway.com/NewHampshireFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "Not screened at a U.S. festival before Oct 14, 2026. Films with distribution are accepted",
+     "src": "https://filmfreeway.com/NewHampshireFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "One category per film",
+     "src": "https://filmfreeway.com/NewHampshireFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "Student Short",
+     "value": "A film entered at the student rate competes only for Best Student Film. To compete for the Oscar-qualifying awards, enter at the general rate",
+     "src": "https://filmfreeway.com/NewHampshireFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the Live Action, Documentary and Animated Shorts Jury Awards",
+     "src": "https://filmfreeway.com/NewHampshireFilmFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Jury awards for Live Action, Documentary and Animated Short; Best Short Drama, Best Short Comedy, Best Student Film and New Hampshire awards. The 2027 prize packages aren’t posted",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [
+    "Unconfirmed: a third-party listing for last year asked for completion after Oct 1, 2025 and split shorts into under 30 minutes and 30 to 60 minutes."
+   ],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "st-louis-international-film-festival",
+   "name": "St. Louis International Film Festival",
+   "city": "St. Louis, MO",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://www.cinemastlouis.org",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best of Fest; Best Animated; Best Documentary; Best Live Action",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-11-04",
+    "end": "2027-11-14",
+    "src": "https://filmfreeway.com/StLouisInternationalFilmFestival"
+   },
+   "sections": [
+    {
+     "name": "Narrative Short",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: opened Dec 1, 2026 · Earlybird Mar 15, 2027 $35 · Regular May 10, 2027 $45 · Late Jul 12, 2027 $65 · Extended Aug 2, 2027 $80 · notification Sep 1, 2027",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 40 minutes",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Fully finished by the deadline it’s entered under; no works in progress",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "St. Louis theatrical premiere required: no earlier public, ticketed screening in St. Louis City, St. Louis County or the neighboring Illinois counties. Private cast and crew screenings and classroom use don’t count",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category or student rate is published",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "If accepted: signed agreement by Sep 14, 2027, then a DCP or MP4 by Oct 4, 2027",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Best Animated, Best Documentary and Best Live Action Short. The Academy’s list adds Best of Fest",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "No generative AI that creates or materially alters creative content",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Fee waivers are rare: the first 100 from countries at war or blocked from paying",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Selection, general, all films, year not stated: about 2,100 submissions and 225 selected (10.7%)",
+     "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Animated, Documentary and Live Action Short; Best Local Short; Best Short Comedy; Best Short Short (under 5 minutes)",
+    "perks": "",
+    "sel": "General, all films, year not stated: about 225 of 2,100 (10.7%)"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "deadcenter-film-festival",
+   "name": "deadCenter Film Festival",
+   "city": "Oklahoma City, OK",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://filmfreeway.com/deadCenter",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best Animated Short; Best Documentary Short; Best Live Action Short",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-06-09",
+    "end": "2027-06-13",
+    "src": "https://filmfreeway.com/deadCenter"
+   },
+   "sections": [
+    {
+     "name": "Live Action or Animated",
+     "notes": ""
+    },
+    {
+     "name": "Documentary",
+     "notes": ""
+    },
+    {
+     "name": "Student Rate: Fiction and Animation",
+     "notes": "College student rate"
+    },
+    {
+     "name": "Student Rate: Nonfiction",
+     "notes": "College student rate, documentary"
+    },
+    {
+     "name": "Oklahoma Short",
+     "notes": "Oklahoma films"
+    },
+    {
+     "name": "Indigenous Short",
+     "notes": ""
+    },
+    {
+     "name": "High School Short",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Live Action or Animated",
+     "value": "2027 edition, general rate: opened Aug 15, 2026 · Earlybird Oct 15, 2026 $40 · Regular Jan 2, 2027 $50 · Final Feb 6, 2027 $60 · Late Feb 13, 2027 $90 · World Premieres Only Mar 6, 2027 $90 · notification May 1, 2027",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Documentary",
+     "value": "2027 edition, general rate: opened Aug 15, 2026 · Earlybird Oct 15, 2026 $40 · Regular Jan 2, 2027 $50 · Final Feb 6, 2027 $60 · Late Feb 13, 2027 $75 · World Premieres Only Mar 6, 2027 $75 · notification May 1, 2027",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Student Rate: Fiction and Animation",
+     "value": "2027 edition, student rate: opened Aug 15, 2026 · Earlybird Oct 15, 2026 $30 · Regular Jan 2, 2027 $40 · Final Feb 6, 2027 $50 · Late Feb 13, 2027 $70 · World Premieres Only Mar 6, 2027 $70 · notification May 1, 2027",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Student Rate: Nonfiction",
+     "value": "2027 edition, student rate: opened Aug 15, 2026 · Earlybird Oct 15, 2026 $30 · Regular Jan 2, 2027 $40 · Final Feb 6, 2027 $50 · Late Feb 13, 2027 $55 · World Premieres Only Mar 6, 2027 $55 · notification May 1, 2027",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Oklahoma Short",
+     "value": "2027 edition, general rate: opened Aug 15, 2026 · Earlybird Oct 15, 2026 Free · Regular Jan 2, 2027 $30 · Final Feb 6, 2027 $40 · Late Feb 13, 2027 $70 · notification May 1, 2027 · student rate Free, then $20, $30 and $50",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Indigenous Short",
+     "value": "2027 edition, general rate: opened Aug 15, 2026 · Earlybird Oct 15, 2026 $25 · Regular Jan 2, 2027 $50 · Final Feb 6, 2027 $60 · Late Feb 13, 2027 $75 · World Premieres Only Mar 6, 2027 $75 · notification May 1, 2027",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "High School Short",
+     "value": "2027 edition, student rate: opened Aug 15, 2026 · Earlybird Oct 15, 2026 $5 · Regular Jan 2, 2027 $5 · Final Feb 6, 2027 $5 · Late Feb 13, 2027 $10 · notification May 1, 2027",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 40 minutes (the Indigenous Short entry says over 40, which conflicts)",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed on or after Jan 1, 2026",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "No premiere required to be selected. To compete for awards a film needs a World, North American, U.S. or Oklahoma premiere and no earlier public screening in Oklahoma. Private invited screenings and festivals outside Oklahoma don’t count against it",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Not eligible for awards if it’s online in full as distribution before or during the festival. Music videos, episodic and high school films are excepted",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "Not eligible for awards if it has screened in U.S. theaters or aired on U.S. television",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "new cut",
+     "section": "All shorts",
+     "value": "Works in progress accepted if labeled, with a cover letter. A new cut can be sent until the final deadline; films aren’t reviewed twice",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "The page names no proof of enrollment for the college rate",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English; closed captions required",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP and H.264",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Best Live Action, Best Animated and Best Documentary Short",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "No fee waivers",
+     "src": "https://filmfreeway.com/deadCenter",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Live Action, Animated and Documentary Short; Oklahoma and student awards",
+    "perks": "",
+    "sel": "About 200 films a year; submissions not published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "san-jose-international-short-film-festival",
+   "name": "San Jose International Short Film Festival",
+   "city": "San Jose, CA",
+   "country": "USA",
+   "group": "shorts",
+   "category": "shorts",
+   "sameCity": [
+    "cinequest-film-festival"
+   ],
+   "site": "https://www.sjsff.com",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best of the Fest",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-10-21",
+    "end": "2027-10-24",
+    "src": "https://filmfreeway.com/sjsff"
+   },
+   "sections": [
+    {
+     "name": "Live Action or Comedy",
+     "notes": ""
+    },
+    {
+     "name": "Animation, Sci-Fi, Documentary or World Cinema",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Live Action or Comedy",
+     "value": "2027 edition, general rate: opened Dec 11, 2026 · Earlybird Feb 12, 2027 $40 · Regular Apr 30, 2027 $45 · Late Jun 1, 2027 $55 · Extended Jun 21, 2027 $60 · notification Aug 1, 2027",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Animation, Sci-Fi, Documentary or World Cinema",
+     "value": "2027 edition, general rate: opened Dec 11, 2026 · Earlybird Feb 12, 2027 $40 · Regular Apr 30, 2027 $45 · Late Jun 1, 2027 $55 · Extended Jun 21, 2027 $65 · notification Aug 1, 2027",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "1 to 40 minutes, credits included",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Prefers a West Coast or World premiere; none is demanded",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Prefers films that aren’t widely distributed online",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "new cut",
+     "section": "All shorts",
+     "value": "Works in progress accepted if the finished film can be delivered before June 2027",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category or student rate is published",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "The festival’s own November 2026 post gives fees from $35; the entry page’s fees are used here",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles, burned in if possible",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP, supplied or converted at the filmmaker’s cost, with a QuickTime or MP4 backup",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: only the juried Best Short Film (Best of the Fest on the Academy’s list)",
+     "src": "https://filmfreeway.com/sjsff",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Juried Best Short Film, plus category awards",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [
+    "The festival’s own November 2026 post lists $35 to $65 and an opening of Dec 4, 2026. The current entry page is used here."
+   ],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "provincetown-international-film-festival",
+   "name": "Provincetown International Film Festival",
+   "city": "Provincetown, MA",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://filmfreeway.com/ProvincetownFilmFestival",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best Documentary Short Film; Best Narrative Short Film; Best Queer Short Film",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-06-09",
+    "end": "2027-06-13",
+    "src": "https://filmfreeway.com/ProvincetownFilmFestival"
+   },
+   "sections": [
+    {
+     "name": "Narrative Short",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: opened Sep 23, 2026 · Early Nov 6, 2026 $45 · Regular Dec 11, 2026 $55 · Late Jan 15, 2027 $75 · Extended Feb 12, 2027 $95 · notification May 19, 2027",
+     "src": "https://filmfreeway.com/ProvincetownFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 40 minutes",
+     "src": "https://filmfreeway.com/ProvincetownFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Jan 1, 2026",
+     "src": "https://filmfreeway.com/ProvincetownFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category, rate or award is published",
+     "src": "https://filmfreeway.com/ProvincetownFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/ProvincetownFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "ProRes or H.264 for shorts",
+     "src": "https://filmfreeway.com/ProvincetownFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Best Narrative, Best Documentary and Best Queer Short. The Animated and New England awards don’t qualify",
+     "src": "https://filmfreeway.com/ProvincetownFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "No fee waivers except for alumni. The rules give notification as about May 21, 2027",
+     "src": "https://filmfreeway.com/ProvincetownFilmFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Narrative, Documentary, Queer, Animated and New England Short",
+    "perks": "",
+    "sel": "More than 90 films; submissions not published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "san-francisco-international-film-festival",
+   "name": "San Francisco International Film Festival",
+   "city": "San Francisco, CA",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://sffilm.org",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Golden Gate Award for Best Animated Short; Golden Gate Award for Best Documentary Short; Golden Gate Award for Best Narrative Short",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": null,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 3",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-04-22",
+    "end": "2027-05-02",
+    "src": "https://filmfreeway.com/SFFILMFestival",
+    "note": "70th edition"
+   },
+   "sections": [
+    {
+     "name": "Shorts",
+     "notes": "Under 30 minutes"
+    },
+    {
+     "name": "Mid-Length",
+     "notes": "30 to 59 minutes; can’t qualify for the Oscars"
+    },
+    {
+     "name": "Youth Works",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Shorts",
+     "value": "2027 edition: opened Aug 5, 2026 · Early Sep 30, 2026 · Regular Nov 11, 2026 (last for shorts) · notification Mar 18, 2027",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Mid-Length",
+     "value": "2027 edition: opened Aug 5, 2026 · Early Sep 30, 2026 · Regular Nov 11, 2026 · Final Dec 2, 2026 · notification Mar 18, 2027",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Youth Works",
+     "value": "2027 edition: opened Aug 5, 2026 · Final Dec 2, 2026 · notification Mar 18, 2027",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Shorts",
+     "value": "Under 30 minutes",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Mid-Length",
+     "value": "59 minutes or less, and at least 30",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All",
+     "value": "Bay Area premiere required. That covers nine counties: Alameda, Contra Costa, Marin, Napa, San Francisco, San Mateo, Santa Clara, Solano and Sonoma. Festivals in other states are fine",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "online",
+     "section": "All",
+     "value": "Not eligible once shown on the web or on demand",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All",
+     "value": "First shown after June 1, 2026. Not eligible once shown in theaters or broadcast. Festivals outside the Bay Area are fine",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "new cut",
+     "section": "All",
+     "value": "Works in progress accepted; the festival doesn’t promise to watch an update",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "screener format",
+     "section": "All",
+     "value": "FilmFreeway only",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "Shorts",
+     "value": "Oscar: the Golden Gate Awards for Narrative, Documentary and Animated Short. Mid-length winners don’t qualify",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "Shorts",
+     "value": "2026 fees, general rate: $40 early, $55 regular",
+     "src": "https://sffilm.org/entry-info/",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "student",
+     "section": "Shorts",
+     "value": "2026 fees, college student and Bay Area resident rate: $35 early, $50 regular, with proof of enrollment when the film was made",
+     "src": "https://sffilm.org/entry-info/",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "Mid-Length",
+     "value": "2026 fees, general rate $50, $55 and $70; student rate $35, $50 and $65. Youth Works free",
+     "src": "https://sffilm.org/entry-info/",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "All",
+     "value": "A film entered in the wrong category pays the difference. Entry fees aren’t refunded",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All",
+     "value": "Selection, general, all films, 2026: about 4,500 submissions and 58 selected from them (1.3%)",
+     "src": "https://filmfreeway.com/SFFILMFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Golden Gate Awards",
+    "perks": "",
+    "sel": "2026, general, all films: 58 of about 4,500 (1.3%)"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "cinequest-film-festival",
+   "name": "Cinequest Film Festival",
+   "city": "San Jose, CA",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [
+    "san-jose-international-short-film-festival"
+   ],
+   "site": "https://www.cinequest.org",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best Short Animated Film; Best Short Narrative Film Comedy; Best Short Narrative Film Drama",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 3",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-03-19",
+    "end": "2027-03-30",
+    "src": "https://filmfreeway.com/Cinequest"
+   },
+   "sections": [
+    {
+     "name": "General Short",
+     "notes": ""
+    },
+    {
+     "name": "College Student Short",
+     "notes": "Made during the student’s academic career"
+    },
+    {
+     "name": "High School Short",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "General Short",
+     "value": "2027 edition, general rate: Earlybird Aug 10, 2026 $40 · Regular Oct 12, 2026 $50 · Late Oct 23, 2026 $55 · Extended Nov 1, 2026 $65 · notification Jan 29, 2027",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "College Student Short",
+     "value": "2027 edition, student rate: Earlybird Aug 10, 2026 $35 · Regular Oct 12, 2026 $45 · Late Oct 23, 2026 $50 · Extended Nov 1, 2026 $60 · notification Jan 29, 2027",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "High School Short",
+     "value": "2027 edition (fee not read): Earlybird Aug 10, 2026 · Regular Oct 12, 2026 · Late Oct 23, 2026 · Extended Nov 1, 2026 · notification Jan 29, 2027",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "new cut",
+     "section": "All shorts",
+     "value": "Works in progress accepted",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "Enter one category; a film is considered for the others too. The Student Competition and Films for Families have their own reviewers and may need a second entry",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "College Student Short",
+     "value": "Must have been made during the student’s academic career",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the festival names Best Short Narrative and Best Short Animated. The Academy’s list splits narrative into comedy and drama",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "The festival also runs its own streaming edition, Cinejoy. Ask whether a selected film can opt out",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "The festival says 85 to 90% of its program comes from paid submissions",
+     "src": "https://filmfreeway.com/Cinequest",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Narrative, Animated, Documentary, Horror/Fantasy/Sci-Fi and Student Short",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "runtime",
+     "state": "not-read"
+    },
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "athens-international-film-and-video-festival",
+   "name": "Athens International Film + Video Festival",
+   "city": "Athens, OH",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+   "oscar": {
+    "qualifies": true,
+    "awards": "1st Prize Animation Short; 1st Prize Narrative Short",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 4",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-04-05",
+    "end": "2027-04-11",
+    "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival"
+   },
+   "sections": [
+    {
+     "name": "Narrative Short",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    },
+    {
+     "name": "Animated Short",
+     "notes": ""
+    },
+    {
+     "name": "Experimental",
+     "notes": ""
+    },
+    {
+     "name": "Music Video",
+     "notes": ""
+    },
+    {
+     "name": "Ohio Students",
+     "notes": "Students based in Ohio"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: Earlybird Aug 15, 2026 $40 · Regular Sep 15, 2026 $45 · Late Oct 15, 2026 $50 · Extended Nov 16, 2026 $60 · notification Mar 5, 2027",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Ohio Students",
+     "value": "2027 edition, Ohio student rate: Extended Nov 16, 2026 free · notification Mar 5, 2027",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "40 minutes or less",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed within the last two years",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "A film entered before can’t be entered again",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "Ohio Students",
+     "value": "Free for students based in Ohio, who email a current ID. Other students pay the general rate",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "screener format",
+     "section": "All shorts",
+     "value": "FilmFreeway only",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: First Prize for Narrative and First Prize for Animation",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Selection, general, all films, 2025: about 220 selected of 2,300 submitted (9.6%), from 60 countries",
+     "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "First prizes $1,000 each; Black Bear, Film House, Research and Another World awards $500",
+    "perks": "",
+    "sel": "2025, general, all films: about 220 of 2,300 (9.6%)"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "premiere",
+     "state": "not-read"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "hawaii-international-film-festival",
+   "name": "Hawai‘i International Film Festival",
+   "city": "Honolulu, HI",
+   "country": "USA",
+   "group": "us_oq",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://hiff.org",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best Short Film; Made in Hawaii Best Short Film",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 4",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "src": "https://filmfreeway.com/HIFF",
+    "note": "2027 dates not posted. For 2026 the page gives both Oct 15–25 and Oct 22–Nov 1"
+   },
+   "sections": [
+    {
+     "name": "Narrative Short",
+     "notes": "Student films accepted"
+    },
+    {
+     "name": "Documentary Short",
+     "notes": "Student films accepted"
+    },
+    {
+     "name": "Pacific Islander Showcase",
+     "notes": ""
+    },
+    {
+     "name": "Made in Hawai‘i Short",
+     "notes": "Films made in Hawai‘i"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2026 cycle: Late Jun 5, 2026",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Any length",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Jan 1, 2025",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Particularly interested in a U.S. or World premiere; a preference for shorts, not a demand",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "No commercial, theatrical, on-demand or television showing in Hawai‘i. The ban on earlier public and festival screenings there is for features",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "new cut",
+     "section": "All shorts",
+     "value": "Works in progress accepted",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "No student category is published; student films enter the regular categories",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Best Short Film and Best Made in Hawai‘i Short",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Selections were announced in August 2026",
+     "src": "https://filmfreeway.com/HIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Short Film, Best Made in Hawai‘i Short, Audience Award and NETPAC Award",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "raindance-film-festival",
+   "name": "Raindance Film Festival",
+   "city": "London",
+   "country": "UK",
+   "group": "intl",
+   "category": "not rated",
+   "sameCity": [
+    "bfi-london-film-festival"
+   ],
+   "site": "https://raindance.org",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best Live Action Short; Best Animated Short; Best Documentary Short",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": true,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-06-16",
+    "end": "2027-06-25",
+    "src": "https://filmfreeway.com/Raindance"
+   },
+   "sections": [
+    {
+     "name": "Narrative Short",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    },
+    {
+     "name": "Animated Short",
+     "notes": ""
+    },
+    {
+     "name": "Queer Short",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "Narrative Short",
+     "value": "2027 edition, general rate: Early Dec 7, 2026 £38 · Regular Jan 18, 2027 £49 · Final Mar 8, 2027 £66 · notification May 16, 2027",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Documentary Short",
+     "value": "2027 edition (fee not read): Early Dec 7, 2026 · Regular Jan 18, 2027 · Final Mar 8, 2027 · notification May 16, 2027",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Animated Short",
+     "value": "2027 edition (fee not read): Early Dec 7, 2026 · Regular Jan 18, 2027 · Final Mar 8, 2027 · notification May 16, 2027",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Queer Short",
+     "value": "2027 edition (fee not read): Early Dec 7, 2026 · Regular Jan 18, 2027 · Final Mar 8, 2027 · notification May 16, 2027",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 45 minutes",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed on or after Jan 1, 2026",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "No premiere required for shorts; the UK premiere rule is for features",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "Films with distribution are accepted",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "new cut",
+     "section": "All shorts",
+     "value": "Works in progress accepted, but only one version: no later cuts",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category or student rate is published",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP with a Blu-ray backup, 20 days before the festival",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Best Live Action, Best Animated and Best Documentary Short. The page also names Short of the Festival",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "The competition puts first- and second-time filmmakers first",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "No withdrawal after selection. Entry fees aren’t refunded and the filmmaker pays shipping",
+     "src": "https://filmfreeway.com/Raindance",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Live Action, Documentary, Animated and UK Short. The £10,000 fund is for screenplays",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "fee",
+     "state": "partial"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "leeds-international-film-festival",
+   "name": "Leeds International Film Festival",
+   "city": "Leeds",
+   "country": "UK",
+   "group": "intl",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://www.leedsfilm.com",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Louis le Prince International Short Film Competition (Grand Prize); World Animation Competition (Grand Prize)",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": true,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-10-28",
+    "end": "2027-11-14",
+    "src": "https://filmfreeway.com/leedsfilmfest"
+   },
+   "sections": [
+    {
+     "name": "International Short",
+     "notes": "Louis le Prince Competition"
+    },
+    {
+     "name": "World Animation",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    },
+    {
+     "name": "Fanomenon Short",
+     "notes": "Genre"
+    },
+    {
+     "name": "Queer Short",
+     "notes": ""
+    },
+    {
+     "name": "Music Video",
+     "notes": ""
+    },
+    {
+     "name": "British Short",
+     "notes": "British films"
+    },
+    {
+     "name": "Yorkshire Short",
+     "notes": "Yorkshire films"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: opened Nov 16, 2026 · Super Earlybird Jan 29, 2027 $40 · Earlybird Mar 26, 2027 $50 · Regular Jun 25, 2027 $65 · Final Jul 30, 2027 $80 · notification Sep 17, 2027",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "40 minutes or less, credits included",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Jan 1, 2026",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "No premiere required for shorts",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "new cut",
+     "section": "All shorts",
+     "value": "Works in progress only if nearly finished, and done by Jul 30, 2027",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category. Film schools entering several films can ask for a discount",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "Descriptive subtitles if possible",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP required; the festival can make one for a charge",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the International and World Animation competitions. BAFTA: British shorts",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Any use of AI must be declared. Entry fees aren’t refunded",
+     "src": "https://filmfreeway.com/leedsfilmfest",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "International £2,000; World Animation, Documentary, British and Fanomenon £1,000 each; Yorkshire, Queer and Music Video £500 each",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "calgary-international-film-festival",
+   "name": "Calgary International Film Festival",
+   "city": "Calgary",
+   "country": "Canada",
+   "group": "intl",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Grand Jury Prize – Best Overall Short Film",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-09-23",
+    "end": "2027-10-03",
+    "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival"
+   },
+   "sections": [
+    {
+     "name": "Live Action Short",
+     "notes": ""
+    },
+    {
+     "name": "Animated Short",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Short",
+     "notes": ""
+    },
+    {
+     "name": "Experimental Short",
+     "notes": ""
+    },
+    {
+     "name": "Alberta Short",
+     "notes": "Alberta films"
+    },
+    {
+     "name": "Student Short",
+     "notes": "Post-secondary; made while enrolled"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate in Canadian dollars: opened Dec 15, 2026 · Earlybird Feb 25, 2027 CAD 35 · Regular Apr 29, 2027 CAD 45 · Extended May 20, 2027 CAD 55 · Final Jun 3, 2027 CAD 65 · notification Aug 19, 2027",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Student Short",
+     "value": "2027 edition, student rate in Canadian dollars: Earlybird Feb 25, 2027 CAD 25 · Regular Apr 29, 2027 CAD 35 · Extended May 20, 2027 CAD 45 · Final Jun 3, 2027 CAD 55 · notification Aug 19, 2027",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 40 minutes",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Gives priority to a Calgary premiere; none is demanded",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Prefers films that aren’t online. Films released through a competition such as STORYHIVE are accepted",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "Not shown anywhere before Jun 1, 2026",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "One category per film. A film entered before can’t be entered again",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "Student Short",
+     "value": "Completed while enrolled in post-secondary school; proof may be requested",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the Short Film Grand Jury Prize",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Any use of AI must be disclosed. Entry fees aren’t refunded",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Selection, general, all films, year not stated: 200 selected of 4,000 submitted (5%)",
+     "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Short Film Grand Jury Prize CAD 2,500; category awards, including Student Short CAD 1,000",
+    "perks": "",
+    "sel": "General, all films, year not stated: 200 of 4,000 (5%)"
+   },
+   "payToPlay": null,
+   "notes": [
+    "A Canadian screening rules out Toronto."
+   ],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "curtas-vila-do-conde",
+   "name": "Curtas Vila do Conde International Film Festival",
+   "city": "Vila do Conde",
+   "country": "Portugal",
+   "group": "shorts",
+   "category": "shorts",
+   "sameCity": [],
+   "site": "https://filmfreeway.com/curtasviladoconde",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Grand Prix – International Competition; Best Short Film Prize – Portuguese Competition",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-07-09",
+    "end": "2027-07-18",
+    "src": "https://filmfreeway.com/curtasviladoconde"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Experimental Competition",
+     "notes": ""
+    },
+    {
+     "name": "Portuguese Competition",
+     "notes": "Portuguese films"
+    },
+    {
+     "name": "Take One!",
+     "notes": "Portuguese higher-education students"
+    },
+    {
+     "name": "Curtinhas",
+     "notes": "Films for children 3 and up"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: Early Oct 31, 2026 €20 · Regular Jan 31, 2027 €25 · Final Apr 30, 2027 €30 · notification Jun 7, 2027",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Take One!",
+     "value": "2027 edition, student rate: Final Apr 30, 2027 free · notification Jun 7, 2027",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Curtinhas",
+     "value": "2027 edition, general rate: Final Apr 15, 2027 · notification Jun 7, 2027",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "60 minutes or less",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Take One!",
+     "value": "30 minutes or less",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Curtinhas",
+     "value": "30 minutes or less",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed 2026 or 2027 (the rules say produced)",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Portuguese premiere required: no other festival or public screening in Portugal",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "International and Experimental Competition",
+     "value": "Portuguese premiere required: no other festival or public screening in Portugal. Films never shown anywhere are preferred",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "A film entered before can’t be entered again",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "Take One!",
+     "value": "Only students in Portuguese higher education. No student rate for other films",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP, 16 mm or 35 mm, delivered by Jun 11, 2027",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the Great Prize and Best Portuguese Film. The page also claims BAFTA, but it isn’t on BAFTA’s 2025 list",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Entry fees aren’t refunded",
+     "src": "https://filmfreeway.com/curtasviladoconde",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Great Prize; best in each competition. Prize money isn’t posted",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [
+    "The festival’s own page says it is on BAFTA’s list. It isn’t on the 2025 list, so it’s marked No."
+   ],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "short-shorts-film-festival-and-asia",
+   "name": "Short Shorts Film Festival & Asia",
+   "city": "Tokyo",
+   "country": "Japan",
+   "group": "shorts",
+   "category": "shorts",
+   "sameCity": [],
+   "site": "https://www.shortshorts.org",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best Short – International; Best Short – Asia International; Best Short – Japan; Best Short – Animation; Best Short – Non-fiction",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-05-31",
+    "end": "2027-06-09",
+    "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Asia International Competition",
+     "notes": "Films from Asia"
+    },
+    {
+     "name": "Animation Competition",
+     "notes": ""
+    },
+    {
+     "name": "Non-Fiction Competition",
+     "notes": ""
+    },
+    {
+     "name": "Japan Competition",
+     "notes": "Japanese films"
+    },
+    {
+     "name": "Cinematic Tokyo",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: Early Sep 30, 2026 $30 · Regular Nov 30, 2026 $40 · Final Jan 15, 2027 $50 · notification Apr 29, 2027",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Cinematic Tokyo",
+     "value": "2027 edition, general rate: Final Jan 31, 2027 free · notification Apr 29, 2027",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "25 minutes or less, end credits included",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Jun 1, 2025",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "Cinematic Tokyo",
+     "value": "No date limit",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Premiere not required outside the International and Asia International competitions",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "International Competition",
+     "value": "Japan premiere required: no screening in Japan and no streaming with Japanese subtitles",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category or student rate is published",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Best Short in International, Asia International, Japan, Animation and Non-Fiction",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Every selected film streams in the festival’s Online Grand Theater and may tour. That can cost it another festival",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "The festival’s parent company gets commercial rights to the winning films",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Entry fees aren’t refunded",
+     "src": "https://filmfreeway.com/ShortShortsFilmFestivalAsia",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Short awards ¥600,000 each; Cinematic Tokyo ¥1,000,000",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "busan-international-short-film-festival",
+   "name": "Busan International Short Film Festival",
+   "city": "Busan",
+   "country": "South Korea",
+   "group": "shorts",
+   "category": "shorts",
+   "sameCity": [
+    "busan-international-film-festival"
+   ],
+   "site": "https://filmfreeway.com/BISFF_submit",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Grand Prix in International Competition; Grand Prix in Korean Competition",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": true,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-04-22",
+    "end": "2027-04-27",
+    "src": "https://filmfreeway.com/BISFF_submit"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Korean Competition",
+     "notes": "Korean films"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "International Competition",
+     "value": "2027 edition, general rate: opened Oct 12, 2026 · Early Nov 8, 2026 €11 · Final Jan 11, 2027 €15 · notification Mar 5, 2027",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Korean Competition",
+     "value": "2027 edition, general rate: opened Oct 12, 2026 · Early Nov 8, 2026 €9 · Final Jan 11, 2027 €13 · notification Mar 5, 2027",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 30 minutes, credits included",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after January 2026",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "International Competition",
+     "value": "Korean premiere required as a rule",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "A film that wasn’t selected before can’t be entered again",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category or student rate is published",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles as an SRT file",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP or ProRes MOV, delivered by Mar 23, 2027",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the International and Korean Grand Prix",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "No withdrawal, no replacement file and no refund once entered",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Selection, general, year not stated: 70 selected of 6,500 submitted (1.1%)",
+     "src": "https://filmfreeway.com/BISFF_submit",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "International Grand Prix KRW 10 million; Korean Grand Prix KRW 5 million",
+    "perks": "",
+    "sel": "General, year not stated: 70 of 6,500 (1.1%)"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "off-odense-international-film-festival",
+   "name": "OFF – Odense International Film Festival",
+   "city": "Odense",
+   "country": "Denmark",
+   "group": "shorts",
+   "category": "shorts",
+   "sameCity": [],
+   "site": "https://www.filmfestival.dk",
+   "oscar": {
+    "qualifies": true,
+    "awards": "H.C. Andersen Award (International Competition); Best Danish Short Film; Børge Ring Award (Animation Competition); Best Short Documentary",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": true,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 1",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-08-30",
+    "end": "2027-09-05",
+    "src": "https://filmfreeway.com/OdenseInternationalFilmFestival"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Animation Competition",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Competition",
+     "notes": ""
+    },
+    {
+     "name": "Danish Competition",
+     "notes": "Danish films"
+    },
+    {
+     "name": "Music Video",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: opened Oct 12, 2026 · Super Earlybird Jan 1, 2027 €12 · Earlybird Feb 1, 2027 €15 · Regular Mar 1, 2027 €20 · Late Mar 18, 2027 €25 · notification May 10, 2027",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "25 minutes or less, credits included",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed 2026 or 2027",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Premiere not required",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "A film can be entered only once, ever",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "new cut",
+     "section": "All shorts",
+     "value": "Works in progress only with a final cut, when just the mix or grade is missing",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category or student rate is published",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles on every film, even one in English; burned in if selected",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "HD ProRes or H.264. DCPs can’t be shown",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the festival names three awards (one fiction winner, Best Animation, Best Documentary); the Academy lists four",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "A selected film may stream for two weeks on OFFstream.dk, in Denmark only, behind a password or paywall. That can cost it another festival",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "No waivers, no refunds and no withdrawal after selection. The rules give notification as May 6, 2027",
+     "src": "https://filmfreeway.com/OdenseInternationalFilmFestival",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Best Fiction DKK 25,000; Best Animation; Best Documentary",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "warsaw-international-film-festival",
+   "name": "Warsaw International Film Festival",
+   "city": "Warsaw",
+   "country": "Poland",
+   "group": "intl",
+   "category": "not rated",
+   "sameCity": [],
+   "site": "https://wff.pl",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Grand Prix for Best Short Film; Best Animated Short Film; Best Documentary Short Film; Best Live Action Short Film",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 3",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-10-08",
+    "end": "2027-10-17",
+    "src": "https://wff.pl/filmmakers/submitting-a-film-42"
+   },
+   "sections": [
+    {
+     "name": "Short Films Competition",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2026 cycle, general rate: opened Apr 1, 2026 · First May 15, 2026 €25 · Second Jul 15, 2026 €35 · Final Jul 31, 2026 €50 · notification Sep 21, 2026",
+     "src": "https://wff.pl/filmmakers/submitting-a-film-42",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "40 minutes or less",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "A World, International or European premiere required, with priority to them in that competition",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Not available online before the festival",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "First public screening on or after Jan 1, 2026. Not distributed, publicly screened or broadcast in Poland",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "new cut",
+     "section": "All shorts",
+     "value": "Works in progress accepted if finished before the festival",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student section or student rate is published",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in Polish or English",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "The rules say winners may apply for the Oscar",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Up to five screenings. The fee is refunded only if the edition is postponed or cancelled",
+     "src": "https://cache2.twinix.eu/files/documents/2026_WFF_Regulations_EN.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Short Grand Prix PLN 2,000; Best Animated, Live Action and Documentary Short PLN 1,000 each, given only when at least four films compete in the category",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "completion",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "flickerfest",
+   "name": "Flickerfest International Short Film Festival",
+   "city": "Sydney",
+   "country": "Australia",
+   "group": "shorts",
+   "category": "shorts",
+   "sameCity": [],
+   "site": "https://flickerfest.com.au",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best International Short Film; Best Australian Short Film; Yoram Gross Award for Best International Animation; Best Documentary Short Film",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": true,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 4",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-01-22",
+    "end": "2027-01-31",
+    "src": "https://filmfreeway.com/flickerfest"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Documentary Competition",
+     "notes": ""
+    },
+    {
+     "name": "Australian Competition",
+     "notes": "Australian films"
+    },
+    {
+     "name": "FlickerUp",
+     "notes": "Australian youth, 18 and under"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2027 edition, general rate: Early Aug 14, 2026 $35 · Regular Sep 14, 2026 $40 · Late Oct 14, 2026 $45 · notification Dec 16, 2026",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "FlickerUp",
+     "value": "2027 edition, youth rate: Late Oct 14, 2026 $17 · notification Dec 16, 2026",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "35 minutes or less",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Oct 14, 2024 (within two years of the closing date)",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Australian premiere required, except after a screening at another Oscar-qualifying Australian festival. The programmers can make exceptions",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Not publicly available online",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "Not broadcast in Australia",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "General rate only; no student category or student rate is published",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "H.264 or ProRes",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Best Short Film, Best Short Animation, Best Short Documentary and Best Australian Short",
+     "src": "https://filmfreeway.com/flickerfest",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "About AUD 30,000 in all",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "poff-shorts",
+   "name": "PÖFF Shorts",
+   "city": "Tallinn",
+   "country": "Estonia",
+   "group": "shorts",
+   "category": "shorts",
+   "sameCity": [],
+   "site": "https://www.poff.ee",
+   "oscar": {
+    "qualifies": true,
+    "awards": "PÖFF Shorts – International Live Action Competition; PÖFF Shorts: Best Animation Short; PÖFF Shorts: National Competition",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": true,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 4",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "src": "https://filmfreeway.com/POFFShorts",
+    "note": "2027 dates not posted. 2026: Nov 10–18"
+   },
+   "sections": [
+    {
+     "name": "Live Action",
+     "notes": ""
+    },
+    {
+     "name": "Animation",
+     "notes": ""
+    },
+    {
+     "name": "New Talents",
+     "notes": "Film students and first-time directors"
+    },
+    {
+     "name": "National Competition",
+     "notes": "Estonian films"
+    },
+    {
+     "name": "Rebels with a Cause",
+     "notes": ""
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2026 cycle: Early Jul 1, 2026 · Regular Aug 1, 2026 · Late Aug 8, 2026 · notification Oct 8, 2026",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "45 minutes or less",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Jan 1, 2025",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Prefers an Estonian premiere",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "One competition per film",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "student",
+     "section": "New Talents",
+     "value": "State that the film is a student film. No student rate is published",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP and a video file, delivered by Oct 10, 2026",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the Live Action, Animation and National Grand Prix",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Once confirmed, a film can’t be withdrawn: within three weeks of the festival the filmmaker repays costs, and under 14 days pays €1,000",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "The festival’s public online screenings are limited to Estonia",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Films with Russian government funding aren’t accepted. Entry fees aren’t refunded",
+     "src": "https://filmfreeway.com/POFFShorts",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Live Action, Animation and National Grand Prix; New Talents award",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "fee",
+     "state": "hidden-while-closed"
+    },
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "internationale-kurzfilmtage-winterthur",
+   "name": "Internationale Kurzfilmtage Winterthur",
+   "city": "Winterthur",
+   "country": "Switzerland",
+   "group": "shorts",
+   "category": "shorts",
+   "sameCity": [],
+   "site": "https://www.kurzfilmtage.ch",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Grand Prize for the International Competition; Prize for the Best Swiss Film; Promotional Award – International Competition",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": true,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 4",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "start": "2027-11-09",
+    "end": "2027-11-14",
+    "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "Swiss Competition",
+     "notes": "Swiss nationals and residents"
+    },
+    {
+     "name": "Family Programmes",
+     "notes": "Films for children 6 to 12"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "International Competition",
+     "value": "2027 edition, general rate on FilmFreeway: Earlybird Apr 18, 2027 CHF 17 · Regular Jul 12, 2027 CHF 19",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Swiss Competition",
+     "value": "2027 edition, general rate: Regular Jul 12, 2027 free",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "deadline",
+     "section": "Family Programmes",
+     "value": "2027 edition, general rate: Final May 23, 2027 CHF 9.50",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "International Competition",
+     "value": "30 minutes or less",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "runtime",
+     "section": "Swiss Competition",
+     "value": "40 minutes or less",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed 2026 or 2027",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "International Competition",
+     "value": "Swiss premiere required unless the festival invites the film",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "premiere",
+     "section": "Swiss Competition",
+     "value": "World premiere required, except after the festivals the rules name",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "A film shown or turned down before can’t be entered again",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "No student rate is published. The school award is for Swiss school films only",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "English subtitles unless the film is in English",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "exhibition format",
+     "section": "All shorts",
+     "value": "DCP, one month before the festival",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: Grand Prize, Promotional Award and Best Swiss Film. BAFTA: British films it selects",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "International Competition",
+     "value": "On Shortfilmdepot the fees are €14 and €18. The rules also give Jul 18, 2027 as the last day; Jul 12 is used here",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Selections are announced at the end of September 2027",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "No refund, and no withdrawal once selected. No commissioned advertising. Pays filmmakers CHF 50 a film",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Accredited guests can watch selected films in a password-protected archive",
+     "src": "https://filmfreeway.com/InternationaleKurzfilmtageWinterthur",
+     "read": "2026-12-22"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Grand Prize, Promotional Award and Best Swiss Film CHF 10,000 each; Prix George CHF 5,000",
+    "perks": "",
+    "sel": "Not Published"
+   },
+   "payToPlay": null,
+   "notes": [
+    "Entries show as closed on FilmFreeway today; the dates are from the festival’s posted 2027 rules."
+   ],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "online",
+     "state": "not-read"
+    },
+    {
+     "kind": "prior festivals",
+     "state": "not-read"
+    },
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    }
+   ]
+  },
+  {
+   "id": "festival-du-nouveau-cinema",
+   "name": "Festival du Nouveau Cinéma",
+   "city": "Montreal",
+   "country": "Canada",
+   "group": "intl",
+   "category": "not rated",
+   "sameCity": [
+    "fantasia-international-film-festival"
+   ],
+   "site": "https://nouveaucinema.ca",
+   "oscar": {
+    "qualifies": true,
+    "awards": "Best Short Film – International Competition – Loup Argenté",
+    "list": "99th",
+    "src": "https://www.oscars.org/sites/oscars/files/2026-05/99AA_Shorts%20Qualifying%20Festivals.pdf",
+    "read": "2026-12-22",
+    "recheck": "100th list"
+   },
+   "bafta": {
+    "qualifies": false,
+    "list": "2025",
+    "src": "https://www.bafta.org/wp-content/uploads/2024/09/british_short_film_qualifying_festivals_list_2025-1.pdf",
+    "read": "2026-12-22"
+   },
+   "popularity": {
+    "ff": "Page 4",
+    "src": "https://filmfreeway.com/festivals/curated/academy-award-qualifying-festivals?sort=popular&project_category%5B%5D=9",
+    "read": "2026-12-22"
+   },
+   "dates": {
+    "src": "https://filmfreeway.com/NouveauCinema",
+    "note": "2027 dates not posted. 2026: Oct 8–18"
+   },
+   "sections": [
+    {
+     "name": "International Competition",
+     "notes": ""
+    },
+    {
+     "name": "National Competition",
+     "notes": "Canadian films"
+    },
+    {
+     "name": "RPCÉ Student Competition",
+     "notes": "Canadian student films"
+    }
+   ],
+   "rows": [
+    {
+     "kind": "deadline",
+     "section": "All shorts",
+     "value": "2026 cycle, general rate: Early Mar 29, 2026 $40 · Regular Apr 29, 2026 $45 · Last Minute May 14, 2026 $55 · Extended May 31, 2026 $60",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "runtime",
+     "section": "All shorts",
+     "value": "Under 59 minutes",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "completion",
+     "section": "All shorts",
+     "value": "Completed after Jan 1, 2025",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "premiere",
+     "section": "All shorts",
+     "value": "Quebec premiere required",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "online",
+     "section": "All shorts",
+     "value": "Not eligible once on an online platform open to all of Canada",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "prior festivals",
+     "section": "All shorts",
+     "value": "Not eligible once broadcast on television or shown to the public in theaters",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "one entry",
+     "section": "All shorts",
+     "value": "A film turned down before can’t be entered again",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "student",
+     "section": "RPCÉ Student Competition",
+     "value": "Canadian student films only. No student rate is published",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "subtitles",
+     "section": "All shorts",
+     "value": "French or English subtitles",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "qualifies for",
+     "section": "All shorts",
+     "value": "Oscar: the Loup Argenté for best international short",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Selections were announced in early September 2026. The fee isn’t refunded if a film is withdrawn",
+     "src": "https://filmfreeway.com/NouveauCinema",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    }
+   ],
+   "why": {
+    "prestige": "",
+    "buyers": null,
+    "press": null,
+    "prizes": "Loup Argenté; Dada and animation awards",
+    "perks": "",
+    "sel": "More than 200 films from 60 countries; submissions not published"
+   },
+   "payToPlay": null,
+   "notes": [
+    "A Canadian screening rules out Toronto."
+   ],
+   "verified": false,
+   "researched": true,
+   "status": "active",
+   "gaps": [
+    {
+     "kind": "screener format",
+     "state": "not-read"
+    },
+    {
+     "kind": "exhibition format",
      "state": "not-read"
     }
    ]

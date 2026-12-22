@@ -59,7 +59,7 @@
     return did}
   function putOv(fid){const h=FH();const o=LY().ov[fid];if(!h||!o||!ed())return;h.put('fsl~'+enc(fid),{t:'fsl',ar:'fest',w:['fest'],d:Object.assign(clone(o),{fid})})}
   function putOwn(id){const h=FH();const o=LY().own[id];if(!h||!o||!ed())return;h.put('fso~'+enc(id),{t:'fso',ar:'fest',w:['fest'],d:Object.assign(clone(o),{id})})}
-  const CATS=[['elite','Elite'],['renowned','Renowned'],['shorts','Shorts festivals'],['second tier','Second tier'],['special focus','Special focus'],['student','Student'],['regional','Regional']];
+  const CATS=[['elite','Elite'],['renowned','Renowned'],['shorts','Shorts festivals'],['second tier','Second tier'],['special focus','Special focus'],['student','Student'],['regional','Regional'],['not rated','Not Rated']];
   const catName=k=>(CATS.find(c=>c[0]===k)||[k,k||'—'])[1];
   const KINDS=['deadline','fee','runtime','completion','premiere','online','prior festivals','one entry','new cut','student','screener format','exhibition format','subtitles','credit cap','qualifies for','other'];
   const DATED=new Set(['deadline','fee','completion','dates']);
@@ -93,7 +93,7 @@
     (o.own||[]).forEach(r=>rows.push(Object.assign({},r,{key:'y'+r.id,yours:true,section:r.section||'All'})));
     rows.forEach(r=>r.state=rowState(r,o));
     const has=k=>rows.some(r=>r.kind===k);
-    const gaps=((s&&s.gaps)||[]).filter(g=>!has(g.kind==='fee'?'fee':g.kind)||(g.kind==='fee'&&!rows.some(r=>r.kind==='fee'||(r.kind==='deadline'&&/[$€£]|CHF|free|no fee/i.test(r.value)))));
+    const gaps=((s&&s.gaps)||[]).filter(g=>!has(g.kind==='fee'?'fee':g.kind)||(g.kind==='fee'&&!rows.some(r=>r.kind==='fee'||(r.kind==='deadline'&&/[$€£]|CHF|CAD|free|no fee/i.test(r.value)))));
     const unconf=((s&&s.notes)||[]).filter(n=>/^unconfirmed/i.test(n)).map(n=>n.replace(/^unconfirmed[:\s—-]*/i,''));
     let upd=null;if(s&&o.snap&&o.seen&&o.seen!==sigOf(s.rows||[])&&o.ign!==sigOf(s.rows||[]))upd=diff(o,s);
     const meta=s?clone(Object.assign({},s,{rows:undefined})):Object.assign({id:fid,status:'active',sections:[],oscar:null,dates:{},why:{},sameCity:[]},clone(mine),{mine:true});
@@ -124,8 +124,8 @@
     for(const r of rowsOf(S,'deadline',sec)){const pre=(/(20\d\d)\s*(edition|cycle|:)/i.exec(r.value)||[])[1];const toks=[];
       for(const p of r.value.split(/\s*[·;]\s*|\s+\/\s+|,\s+(?=[a-z])/)){const M=[...p.matchAll(RX)];M.forEach((m,i)=>{const before=p.slice(Math.max(0,m.index-14),m.index+(m[1]||'').length+1);
         if(/notification|opens|opened|call\b|from\b/i.test(before)||/notification|opens|opened/i.test(m[1]||''))return;const seg=p.slice(m.index,i+1<M.length?M[i+1].index:p.length);
-        const fee=/(\$|€|£|CHF\s?)\s?(\d+(?:\.\d\d)?)/.exec(seg);
-        toks.push({label:T((m[1]||'').replace(/\b(by|through|until|and|deadline|deadlines|edition|cycle|films|music videos|entry form|form|closed|last call|call)\b/gi,'')),mo:MON[m[2].toLowerCase()],da:+m[3],y:m[4]?+m[4]:null,fee:fee?(fee[1].trim()==='CHF'?'CHF ':fee[1].trim())+fee[2]:/\bfree\b|no fee/i.test(seg)?'Free':''})})}
+        const fee=/(\$|€|£|CHF\s?|CAD\s?)\s?(\d+(?:\.\d\d)?)/.exec(seg);
+        toks.push({label:T((m[1]||'').replace(/\b(by|through|until|and|deadline|deadlines|edition|cycle|films|music videos|entry form|form|closed|last call|call)\b/gi,'')),mo:MON[m[2].toLowerCase()],da:+m[3],y:m[4]?+m[4]:null,fee:fee?(/^C/.test(fee[1])?fee[1].trim()+' ':fee[1].trim())+fee[2]:/\bfree\b|no fee/i.test(seg)?'Free':''})})}
       let lastY=null;for(let i=toks.length-1;i>=0;i--){if(toks[i].y)lastY=toks[i].y;else if(lastY)toks[i].y=lastY}
       let prev=null;for(const t of toks){if(!t.y)t.y=prev?prev.y:(+pre||cycle());let d=new Date(t.y,t.mo,t.da);if(prev&&d<prev.dd){d=new Date(t.y+1,t.mo,t.da)}t.dd=d;prev=t;
         out.push({label:t.label.replace(/^./,c=>c.toUpperCase()),d:isoD(d),fee:t.fee,ref:r.state==='ref',row:r.key})}}
@@ -138,11 +138,11 @@
     const all=nums.concat(n2).filter(Boolean);if(!all.length)return null;const first=all[0];const under=/^\s*(under|less than)\b/i.test(v);return {cap:first,max:Math.max(...all),under,row:r}}
   // premiere: level the festival asks for (hard) or prefers (soft)
   const LV=[['world','World'],['international','International'],['european','European'],['north american','North American'],['u\\.?s\\.?|american','U.S.']];
-  const REG=[[/new york state/i,{st:'NY',n:'New York State'}],[/\b(new york|ny|nyc)\b/i,{city:['New York','Brooklyn'],n:'New York'}],[/los angeles|\bla\b|l\.a\./i,{city:['Los Angeles'],n:'Los Angeles'}],[/chicago/i,{city:['Chicago'],n:'Chicago'}],[/philadelphia/i,{city:['Philadelphia'],n:'Philadelphia'}],[/montreal/i,{city:['Montreal'],n:'Montreal'}],[/western washington|pacific northwest/i,{st:'WA',n:'Western Washington'}],
-    [/florida/i,{st:'FL',n:'Florida'}],[/tennessee/i,{st:'TN',n:'Tennessee'}],[/california/i,{st:'CA',n:'California'}],[/indiana/i,{st:'IN',n:'Indiana'}],[/\buk\b|british/i,{co:['UK'],n:'UK'}],[/irish|ireland|cork/i,{co:['Ireland'],n:'Irish'}],[/swiss/i,{co:['Switzerland'],n:'Swiss'}],[/spanish/i,{co:['Spain'],n:'Spanish'}],[/german/i,{co:['Germany'],n:'German'}],[/canadian/i,{co:['Canada'],n:'Canadian'}],[/dutch/i,{co:['Netherlands'],n:'Dutch'}]];
+  const REG=[[/new york state/i,{st:'NY',n:'New York State'}],[/\b(new york|ny|nyc)\b/i,{city:['New York','Brooklyn'],n:'New York'}],[/los angeles|\bla\b|l\.a\./i,{city:['Los Angeles'],n:'Los Angeles'}],[/new mexico/i,{st:'NM',n:'New Mexico'}],[/oklahoma/i,{st:'OK',n:'Oklahoma'}],[/st\.? louis/i,{city:['St. Louis'],n:'St. Louis'}],[/bay area/i,{city:['San Francisco','San Jose','Oakland','Berkeley','Mill Valley','San Rafael','Palo Alto'],n:'Bay Area'}],[/calgary/i,{city:['Calgary'],n:'Calgary'}],[/qu[eé]bec/i,{city:['Montreal','Montréal','Saguenay','Quebec','Québec'],n:'Quebec'}],[/chicago/i,{city:['Chicago'],n:'Chicago'}],[/philadelphia/i,{city:['Philadelphia'],n:'Philadelphia'}],[/montreal/i,{city:['Montreal'],n:'Montreal'}],[/western washington|pacific northwest/i,{st:'WA',n:'Western Washington'}],
+    [/florida/i,{st:'FL',n:'Florida'}],[/tennessee/i,{st:'TN',n:'Tennessee'}],[/california/i,{st:'CA',n:'California'}],[/indiana/i,{st:'IN',n:'Indiana'}],[/\buk\b|british/i,{co:['UK'],n:'UK'}],[/irish|ireland|cork/i,{co:['Ireland'],n:'Irish'}],[/swiss/i,{co:['Switzerland'],n:'Swiss'}],[/spanish/i,{co:['Spain'],n:'Spanish'}],[/german/i,{co:['Germany'],n:'German'}],[/canadian/i,{co:['Canada'],n:'Canadian'}],[/dutch/i,{co:['Netherlands'],n:'Dutch'}],[/portuguese/i,{co:['Portugal'],n:'Portuguese'}],[/japan/i,{co:['Japan'],n:'Japan'}],[/korean/i,{co:['South Korea'],n:'Korean'}],[/australian/i,{co:['Australia'],n:'Australian'}],[/estonian/i,{co:['Estonia'],n:'Estonian'}]];
   function premiere(S,sec){const L=rowsOf(S,'premiere',sec);if(!L.length)return null;const r=L[0];const v=r.value;
     if(/no premiere|not required|none required|premiere not required|no .*premiere restrictions|no premiere rule/i.test(v))return {none:true,row:r};
-    const soft=/prefer|priorit|emphasi|weighed|typically|preference/i.test(v)&&!/required|must/i.test(v);
+    const soft=/prefer|priorit|emphasi|weighed|typically|preference|interested in/i.test(v)&&!/required|must/i.test(v);
     let lvl=null;const low=v.toLowerCase();
     const ors=/(world|international|european|north american)\s+or\s+(international|european|north american|u\.?s\.?)/i.exec(v);
     if(ors){lvl=ors[2].replace(/u\.?s\.?/i,'U.S.');lvl=lvl.charAt(0).toUpperCase()+lvl.slice(1)}
@@ -154,7 +154,7 @@
     if(!lvl)return {unk:true,row:r};return {lvl,reg,soft,row:r}}
   function online(S,sec){const L=rowsOf(S,'online',sec);if(!L.length)return null;const r=L[0];const v=r.value;
     if(/(eligible|accepts films already online|may be available online|may stay online|no distribution restrictions|is fine|online films are eligible)/i.test(v)&&!/ineligible|not eligible/i.test(v))return {ok:true,row:r};
-    if(/(not available|never shown|not publicly|not uploaded|ineligible|disqualif|not eligible|should not be online|excluded)/i.test(v))return {no:true,soft:/should|prefer|strongly/i.test(v),row:r};return {unk:true,row:r}}
+    if(/(not available|never shown|not publicly|not uploaded|ineligible|disqualif|not eligible|should not be online|excluded|aren’t (widely distributed )?online)/i.test(v))return {no:true,soft:/should|prefer|strongly/i.test(v),row:r};return {unk:true,row:r}}
   function completion(S,sec,fest0){const L=rowsOf(S,'completion',sec);if(!L.length)return null;const r=L[0];const v=r.value;
     let m=/(?:after|on or after|on\/after|or later)\s+(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s*(\d{1,2})?,?\s*)?(20\d\d)/i.exec(v)||/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)\s+or later/i.exec(v);
     if(m){const d=new Date(+m[3],m[1]?MON[m[1].toLowerCase()]:0,m[2]?+m[2]:1);return {min:isoD(d),row:r}}
@@ -162,8 +162,13 @@
     m=/within the last (\w+) years/i.exec(v);if(m){const n={two:2,three:3,four:4}[m[1]]||+m[1]||3;const d=new Date();d.setFullYear(d.getFullYear()-n);return {min:isoD(d),row:r}}
     m=/(?:completed|production year)\s+(?:in\s+)?(20\d\d)/i.exec(v);if(m)return {min:m[1]+'-01-01',row:r};return null}
   const STUDENT_SEC=/student|cinef|étude|etude|school|university|college/i;
-  const LOCAL_SEC=[[/high school|teen|grades|children|kuki|young audiences|youth/i,'young filmmakers or audiences'],[/\bnational competition/i,'films from the festival’s own country'],[/german (competition|\/)/i,'German productions'],[/canadian/i,'Canadian films'],[/australian/i,'Australian films'],[/irish/i,'Irish films'],[/austrian/i,'Austrian films'],[/indiana/i,'Indiana filmmakers'],[/colorado local/i,'Colorado filmmakers'],[/hudson valley/i,'Hudson Valley filmmakers'],[/city & state/i,'Illinois filmmakers'],[/emerging filmmakers/i,'New Jersey students in grades 6–12'],[/uk (&|and) ireland/i,'UK and Ireland films'],[/nyu students/i,'NYU students']];
-  const COUNTRY_OK={'films from the festival’s own country':(S,F)=>F.country&&S.country&&low(F.country).includes(low(S.country)),'NYU students':(S,F)=>F.school==='NYU','UK and Ireland films':(S,F)=>/uk|united kingdom|ireland/i.test(F.country||''),'Canadian films':(S,F)=>/canada/i.test(F.country||''),'German productions':(S,F)=>/germany/i.test(F.country||'')};
+  const LOCAL_SEC=[[/high school|teen|grades|children|kuki|young audiences|youth/i,'young filmmakers or audiences'],[/\bnational competition/i,'films from the festival’s own country'],[/german (competition|\/)/i,'German productions'],[/canadian/i,'Canadian films'],[/australian/i,'Australian films'],[/irish/i,'Irish films'],[/austrian/i,'Austrian films'],[/indiana/i,'Indiana filmmakers'],[/colorado local/i,'Colorado filmmakers'],[/hudson valley/i,'Hudson Valley filmmakers'],[/city & state/i,'Illinois filmmakers'],[/emerging filmmakers/i,'New Jersey students in grades 6–12'],[/uk (&|and) ireland/i,'UK and Ireland films'],[/nyu students/i,'NYU students'],[/texas/i,'Texas films'],[/oklahoma/i,'Oklahoma films'],[/new mexico/i,'New Mexico films'],[/new hampshire/i,'New Hampshire films'],[/^ohio/i,'Ohio students'],[/made in hawai/i,'films made in Hawai‘i'],[/alberta/i,'Alberta films'],[/yorkshire/i,'Yorkshire films'],[/british/i,'British films'],[/portuguese|take one/i,'Portuguese films'],[/korean/i,'Korean films'],[/swiss/i,'Swiss films'],[/danish/i,'Danish films'],[/japan competition/i,'Japanese films'],[/asia international/i,'films from Asia'],[/flickerup|curtinhas|family programmes/i,'young filmmakers or audiences'],[/rpc[ée]/i,'Canadian films']];
+  const COUNTRY_OK={'films from the festival’s own country':(S,F)=>F.country&&S.country&&low(F.country).includes(low(S.country)),'NYU students':(S,F)=>F.school==='NYU','UK and Ireland films':(S,F)=>/uk|united kingdom|ireland/i.test(F.country||''),'Canadian films':(S,F)=>/canada/i.test(F.country||''),'German productions':(S,F)=>/germany/i.test(F.country||''),'Australian films':(S,F)=>/australia/i.test(F.country||''),
+    'British films':(S,F)=>/\buk\b|united kingdom|britain/i.test(F.country||''),'Portuguese films':(S,F)=>/portugal/i.test(F.country||''),'Korean films':(S,F)=>/korea/i.test(F.country||''),'Swiss films':(S,F)=>/switzerland/i.test(F.country||''),'Danish films':(S,F)=>/denmark/i.test(F.country||''),'Japanese films':(S,F)=>/japan/i.test(F.country||''),
+    'films from Asia':(S,F)=>/japan|korea|china|taiwan|hong kong|india|thailand|vietnam|philippines|indonesia|malaysia|singapore|iran|israel|turkey|pakistan|bangladesh|nepal|sri lanka|kazakhstan/i.test(F.country||''),
+    'Texas films':inSt('TX'),'Oklahoma films':inSt('OK'),'New Mexico films':inSt('NM'),'New Hampshire films':inSt('NH'),'Ohio students':inSt('OH'),'films made in Hawai‘i':inSt('HI')};
+  // a home-state section fits when the film’s city is in that state
+  function inSt(st){return (S,F)=>new RegExp(',\\s*'+st+'\\b').test(F.city||'')}
   function low(s){return String(s||'').toLowerCase()}
 
   // ---------- suggested fit (checkable facts only). F = film {rt (sec), done (iso), student, focus:[], country, lang, genre, school}
@@ -247,7 +252,10 @@
     const fg=g('fee');const fee=dl.filter(x=>x.fee).map(x=>x.fee);T2.push(fee.length?tile('Fee',e(fee.join(' · ')),dr?dr.state:'read',dr&&dr.src):tile('Fee','—',fg?gapState(fg):'np',''));
     for(const [k,l] of [['runtime','Runtime cap'],['premiere','Premiere'],['online','Online']]){const r=r1(k);T2.push(r?(r.yours&&!r.src?`<div class="fl-hl yours"><span class="fl-hk">${l}</span><b>${e(r.value)}</b>${chip('yours')}<em>${r.st==='conf'?`Confirmed with ${e(r.who||'the festival')}${r.on?' · '+e(md(r.on)):''}`:'Your research'}</em></div>`:tile(l,e(r.value),r.state,r.src)):tile(l,'—','np',''))}
     const o=S.oscar;if(o)T2.push(o.qualifies?tile('Oscar',`Qualifies · ${e(o.awards||'')} (${e(o.list||'')} list)`,S.ov.ck['oscar']?'ok':'read',o.src):tile('Oscar','Not on the Academy’s list','read',o.src));
-    return `<div class="fl-hls">${T2.join('')}</div>`}
+    // BAFTA is its own mark; FilmFreeway popularity is its own fact and never feeds renown
+    const b=S.bafta;if(b)T2.push(tile('BAFTA',b.qualifies?`On the ${e(b.list)} qualifying list`:b.qualifies===false?`Not on the ${e(b.list)} list`:'Not confirmed','read',b.src));
+    const pp=S.popularity;if(pp)T2.push(tile('FilmFreeway Popularity',`${e(pp.ff)} of its Oscar-qualifying festivals`,'read',pp.src));
+    return `<div class="fl-hls${T2.length===9?' n9':''}">${T2.join('')}</div>`}
   function sheetHTML(fid){const S=sheet(fid);if(!S){cur=null;return listHTML()}const o=S.ov;const same=(S.sameCity||[]).map(nameOf).filter(Boolean).map(short);
     const fold=(k,t,cnt,body,open)=>`<details class="fl-g"${open?' open':''}><summary><span class="car">›</span><b>${t}</b><span class="cnt">${cnt}</span></summary>${body}</details>`;
     const yrs=S.rows.filter(r=>r.state==='ref'&&!r.yours).length;
@@ -324,7 +332,7 @@
   .fl-back{align-self:flex-start;border:0;background:none;color:#bd5103;font:900 13px Lato,sans-serif;cursor:pointer;padding:0}
   .fl-meta{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;font-size:13px}.fl-meta b{font-weight:900}.fl-or{color:#bd5103;font-weight:900}
   .fl-warn{border-left:6px solid #bd5103;background:#fff;padding:8px 12px;font-weight:700}
-  .fl-hls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fl-hl{border:1.5px solid #111;background:#fff;padding:9px 11px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0}
+  .fl-hls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media (min-width:901px){.fl-hls.n9{grid-template-columns:repeat(3,minmax(0,1fr))}}.fl-hl{border:1.5px solid #111;background:#fff;padding:9px 11px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0}
   .fl-hl.ref,.fl-hl.np{border-style:dashed}.fl-hl.ref{border-color:#bd5103}.fl-hk{font:900 10.5px Lato,sans-serif;text-transform:capitalize}.fl-hl b{font:600 17px/1.2 "EB Garamond",serif}.fl-hl em{font:italic 700 12px "EB Garamond",serif;font-style:normal;font-weight:700}
   .fl-g{background:#fff;border:1px solid #ddd6c9}.fl-g>summary{display:flex;gap:10px;align-items:baseline;padding:11px 16px;cursor:pointer;list-style:none}.fl-g>summary::-webkit-details-marker{display:none}.fl-g>summary b{font-weight:900;font-size:14px}.fl-g>summary .cnt{font-size:12px;font-weight:700}
   .fl-g .car{display:inline-block;transition:transform .15s;font-weight:900}.fl-g[open]>summary .car{transform:rotate(90deg)}.fl-pad{padding:4px 16px 14px;display:flex;flex-direction:column;gap:8px}

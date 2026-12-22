@@ -103,7 +103,7 @@
     if(w.fit.mark==='no')w.why.push(w.fit.why[0]);
     return w}
   // premiere spending: what plays (or goes online) before this festival, against the region its rule names
-  const EU=['France','Germany','Italy','Switzerland','Netherlands','UK','Finland','Poland','Spain','Ireland','Austria','Sweden','Bosnia and Herzegovina'];
+  const EU=['France','Germany','Italy','Switzerland','Netherlands','UK','Finland','Poland','Spain','Ireland','Austria','Sweden','Bosnia and Herzegovina','Portugal','Denmark','Estonia'];
   function place(fid,city){const S=sh(fid);return S?{city:S.city||'',co:S.country||'',n:L().short(S.name)}:{city:city||'',co:'USA',n:city||''}}
   function hits(pr,pl,F){if(!pr||pr.none||pr.unk)return false;const r=pr.reg;const home=/usa|united states/i.test(F.country||'USA')?'USA':F.country;
     if(r){if(r.city)return r.city.some(c=>pl.city.includes(c));if(r.st)return new RegExp(', '+r.st+'$').test(pl.city);if(r.co)return r.co.includes(pl.co);return false}
@@ -263,7 +263,7 @@
     const L2=L().all().filter(S=>S.status==='active'&&(!q||[S.name,S.city,L().catName(S.category)].join(' ').toLowerCase().includes(q)));
     const R=L2.map(S=>{const sec=pickSec[S.id]||((S.sections[0]||{}).name||'');return {S,sec,f:L().fit(S.id,sec,F,{goal:p.goal,city:F.city})}});const ord={strong:0,possible:1,stretch:2,wait:3,no:4};R.sort((x,y)=>ord[x.f.mark]-ord[y.f.mark]||x.S.name.localeCompare(y.S.name));
     return `<div class="fp-pick"><div class="fp-ph2"><input class="fp-in" aria-label="Find a festival" placeholder="Find a festival, city or category" value="${e(pickQ)}" oninput="GroveFest.pickQ(this.value)">${btn('Done','GroveFest.pickOpen()')}</div>
-      <div class="fp-pl2"><table class="fp-t"><tbody>${R.slice(0,60).map(({S,sec,f})=>`<tr><td><b>${e(S.name)}</b><div class="fp-d">${e(L().catName(S.category))} · ${e(S.city||'')}</div></td><td>${S.sections.length>1?`<select class="fp-in" aria-label="Section of ${e(S.name)}" onchange="GroveFest.pickSec(${a(S.id)},this.value)">${S.sections.map(x=>`<option ${x.name===sec?'selected':''}>${e(x.name)}</option>`).join('')}</select>`:e(sec)}</td><td>${L().fitChip(f)}<div class="fp-d">${e(f.why[0]||'')}</div></td>
+      <div class="fp-pl2"><table class="fp-t"><tbody>${R.map(({S,sec,f})=>`<tr><td><b>${e(S.name)}</b><div class="fp-d">${e(L().catName(S.category))} · ${e(S.city||'')}</div></td><td>${S.sections.length>1?`<select class="fp-in" aria-label="Section of ${e(S.name)}" onchange="GroveFest.pickSec(${a(S.id)},this.value)">${S.sections.map(x=>`<option ${x.name===sec?'selected':''}>${e(x.name)}</option>`).join('')}</select>`:e(sec)}</td><td>${L().fitChip(f)}<div class="fp-d">${e(f.why[0]||'')}</div></td>
         <td>${have.has(S.id+'|'+sec)?'<span class="fp-d">In the plan</span>':['A','B','C'].map(r=>`<button type="button" class="fp-btn s" aria-label="Add ${e(S.name)} to round ${r}" onclick="GroveFest.tadd(${a(S.id)},${a(sec)},'${r}')">${r}</button>`).join(' ')}</td></tr>`).join('')}</tbody></table></div></div>`}
   function panelHTML(o,p,W){const w=W.find(x=>x.t.id===selT);if(!w)return '';const t=w.t,S=w.S;const ed=canEdit();const f=fitOf(w);
     const dlo=[['','Auto · first after the lock'],...(w.dls||[]).map(x=>[x.d,`${x.label||'Deadline'} · ${md(x.d)}${x.fee?' · '+x.fee:''}${x.ref?' · last year’s':''}`])];

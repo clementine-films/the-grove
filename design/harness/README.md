@@ -32,3 +32,5 @@ from `data/sample-orchard-hours.js` — the same file the live site uses. Steps:
 `sid.mjs` (Dec 22) = scenes matched by Script Desk's stable id, on a production saved before the ids: `node sid.mjs out` (W / HH). `scr.mjs` = the Final Draft reader against Script Desk's. The `*-e2e` tests set both `fs` and `firestore`, so Script Desk runs on its own cf-account.js; Shot Plot (:8002) still needs The Grove's copy routed in. `runset.sh W H "" tests…` runs two at a time.
 
 - `hire.mjs` (Dec 22): Hired As, Day Players and Featured Extras. Needs the version before it served on 8003: `git worktree add ../old-grove 4ad8622`, then a file server there. It makes and saves a production with that version, opens it with this one, sorts each role, and checks the person, release, agreement, call times, shots and budget lines, Undo, and Script Desk's copies. 1440 and 390.
+
+- `fest23.mjs` (with `ids23.txt`): the 23 festivals added Dec 22; also `BLANK=1` and `W=390 HH=844`.
