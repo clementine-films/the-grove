@@ -22,12 +22,12 @@ const PLANS={fest:[
  D.rev=()=>{const F=['Shot','Type','Lens','Rig','Movement','Light','Action','Cast','Takes'],all=REV.sc.flatMap(s=>s[5]);const lab=(n,L)=>L.length?`<div><h3>${n}</h3><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
   const add=all.filter(r=>r[9]==='add').map(r=>`<b>${r[0]}</b> ${e(r[1])}: ${e(r[6])}`),cut=all.filter(r=>r[9]==='cut').map(r=>`<b>${r[0]}</b> ${e(r[1])}: ${e(r[6])}`);
   const ch=all.filter(r=>!r[9]).map(r=>[r[0],F.map((f,i)=>i&&i!==7&&chg(r[i])?f:'').filter(Boolean)]).filter(x=>x[1].length).map(([n,L])=>`<b>${n}</b> ${L.join(', ')}`);
-  const b=[{h:hd('Shot List',FILM,`<b><i class="rvc" style="background:${REV.c}">${REV.name}</i>Day ${REV.day}</b>${REV.date}<br>Revised ${REV.at} by ${REV.by}`)},
+  const b=[{h:hd('Shot List',FILM,`<b>Day ${REV.day}</b>${REV.date}<br>Revised ${REV.at} by ${REV.by}`).replace('</h1>',`<i class="rvc" style="background:${REV.c}">${REV.name}</i></h1>`)},
    {h:`<div class="rvs" style="--r:${REV.c}">${lab('Added',add)}${lab('Omitted',cut)}${lab('Changed',ch)}</div>`},
    {k:'ch',h:`<div class="rvt rvh">${F.map(f=>`<span>${f}</span>`).join('')}<span></span></div>`}];
   for(const [n,set,ie,tod,pg,R] of REV.sc){b.push({k:'sub',h:`<div class="lg"><b>Scene ${n}, ${e(set)}</b><span>${ie}, ${tod}, ${pg}</span></div>`});
    for(const r of R){const t=r[9]||'',any=t||r.some((v,i)=>i!==7&&chg(v));
-    b.push({k:'row',h:`<div class="rvt ${t}" style="--r:${REV.c}">${F.map((f,i)=>{const v=r[i],c=i!==7&&chg(v);return `<div class="${c?'cg':''}">${i===0?`<b>${v}</b>`:i===7?`${Array.isArray(v)?v.map(e).join('<br>'):e(v)}`:c?`<b>${e(v[0])}</b><small>${e(v[1])}</small>`:e(v)}${i===6&&t?`<em class="tg ${t}">${t==='add'?'Added':'Omitted'}</em>`:''}</div>`}).join('')}<div class="as">${any?'*':''}</div></div>`})}}
+    b.push({k:'row',h:`<div class="rvt ${t}" style="--r:${REV.c}">${F.map((f,i)=>{const v=r[i],c=i!==7&&chg(v);return `<div class="${c?'cg':''}">${i===0?`<b>${v}</b>`:i===7?`${Array.isArray(v)?v.map(e).join('<br>'):e(v)}`:c?`<b>${e(v[0])}</b><small>${e(v[1])}</small>`:e(v)}</div>`}).join('')}<div class="as">${any?'*':''}</div></div>`})}}
   return {run:`Shot List, Day ${REV.day}, ${REV.name}`,land:1,b}};
  D.plans=()=>{const P=PLANS.fest,W=`--n:${P.length}`;const names=P.map(p=>new Set(p.r.flat().map(f=>f[0])));const only=(i,n)=>P.length>1&&names.every((s,k)=>k===i||!s.has(n));
   const dif=k=>new Set(P.map(p=>String(p[k]))).size>1;const row=(l,f,c)=>({k:'row',h:`<div class="fcr ${c||''}" style="${W}"><b>${l}</b>${P.map((p,i)=>`<div>${f(p,i)}</div>`).join('')}</div>`});const grp=t=>({k:'sub',h:`<div class="lg"><b>${t}</b></div>`});
