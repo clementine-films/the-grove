@@ -273,9 +273,9 @@
   function listData(){const T=[];const P=ppl();const row=(p,as)=>{let c={};try{c=GrovePeople.contact(p.id)||{}}catch(x){}let nm=p.name||'';try{nm=GrovePeople.nameOf(p)||nm}catch(x){}return [as,nm,c.email||'',c.cell||'',[c.emName,c.emRel?'('+c.emRel+')':'',c.emCell].filter(Boolean).join(' ')]};
     const crew=[];try{for(const x of GrovePeople.crewRoles())crew.push(row(x.p,x.r.title||''))}catch(x){for(const p of P.filter(p=>p.kind==='crew'))crew.push(row(p,((p.roles||[])[0]||{}).title||''))}
     const cast=P.filter(p=>p.kind==='cast'&&(p.name||'').trim()).map(p=>row(p,((typeof CAST!=='undefined'&&CAST[p.ck])||{}).ch||''));
-    const dp=P.filter(p=>p.kind==='dp'&&(p.name||'').trim()).map(p=>row(p,p.role||'Day Player'));
+    const dp=P.filter(p=>p.kind==='dp'&&(p.name||'').trim()).map(p=>row(p,p.role||'Featured Extra'));
     const cols=['Role','Name','Email','Phone','Emergency Contact'],w=[1.4,1.5,1.9,1.1,1.9];
-    if(crew.length)T.push({h:'Crew',cols,w,rows:crew});if(cast.length)T.push({h:'Cast',cols,w,rows:cast});if(dp.length)T.push({h:'Day Players',cols,w,rows:dp});return T}
+    if(crew.length)T.push({h:'Crew',cols,w,rows:crew});if(cast.length)T.push({h:'Cast',cols,w,rows:cast});if(dp.length)T.push({h:'Featured Extras',cols,w,rows:dp});return T}
   const TU=()=>title().toUpperCase()||'TITLE';
   async function made(k){if(k==='sched'){const T=schedData();if(!T[0].rows.length)return null;return {name:`${TU()}_Production Schedule_${today()}.pdf`,data:await pdfTables(`${title()} · Production Schedule`,'',T,true)}}
     if(k==='budget'){const T=budgetData();if(!T)return null;return {name:`${TU()}_Production Budget_${today()}.pdf`,data:await pdfTables(`${title()} · Production Budget`,'',T)}}

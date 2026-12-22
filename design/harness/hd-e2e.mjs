@@ -5,9 +5,8 @@ const out=process.argv[2]||'hd';fs.mkdirSync(out,{recursive:true});
 const W=+(process.env.W||1440),HH=+(process.env.HH||900);
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:W,height:HH},serviceWorkers:'block',hasTouch:W<700,isMobile:W<700});
-await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
+await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true,firestore:'127.0.0.1:8080'}});
 await ctx.route(/fonts\.googleapis|fonts\.gstatic|www\.google\.com|firebaseio\.com|tile\.openstreetmap|arcgisonline|nominatim|open-meteo/,r=>r.fulfill({status:200,contentType:'text/css',body:''}));
-await ctx.route(/8001\/cf-account\.js/,r=>r.fulfill({path:'/home/claude/the-grove/cf-account.js',contentType:'application/javascript'}));
 let pass=0,fail=0;const ok=(n,c)=>{c?pass++:fail++;console.log(c?'ok':'FAIL',n)};const errs=[];
 const A=await ctx.newPage();A.setDefaultTimeout(40000);A.on('pageerror',e=>errs.push('SD '+String(e.stack||e)));
 const G=await ctx.newPage();G.setDefaultTimeout(60000);G.on('pageerror',e=>errs.push('GROVE '+String(e.stack||e)));
@@ -26,7 +25,7 @@ Turn that down.
 
 Kids run past the swings.
 
-MONTAGE - SARAH'S DAY
+MONTAGE:
 
 -- Sarah jogs at dawn.
 
@@ -74,7 +73,7 @@ ok('SD: "LATER THAT NIGHT" is Night, set keeps its dash',f('6')&&f('6').tod==='N
 // strip colors = The Grove's palette
 ok('SD strips use The Grove palette (EXT DAY #ffe599, INT NIGHT #b6d7a8)',await A.evaluate(()=>stripColor('EXT','DAY')==='#ffe599'&&stripColor('INT','NIGHT')==='#b6d7a8'));
 // heading editor by mouse: scene 4 → set time of day NIGHT
-await A.evaluate(()=>{V.tab='scene';if(!V.side){V.side=true;applyUI()}});if(W<700){await A.locator('#bNav').click();await w(400)}await A.locator('.sRow',{hasText:'HOSPITAL'}).first().click();await w(500);if(W<700&&!(await A.evaluate(()=>V.side))){await A.locator('#bSide').click();await w(500)}
+await A.evaluate(()=>{V.tab='scene';if(!V.side){V.side=true;applyUI()}});await A.evaluate(()=>{setCur(SC.findIndex(x=>x.set==='HOSPITAL'),false);V.tab='scene';V.side=true;if(V.narrow)V.nav=false;applyUI();renderSide()});await w(500);
 await A.screenshot({path:`${out}/sd-heading-editor.png`});
 ok('SD: time of day box is outlined orange when it needs a look',await A.locator('select[data-hd="tod"].hdAsk').count()===1);
 await A.selectOption('select[data-hd="tod"]','NIGHT');await w(500);
@@ -89,15 +88,15 @@ ok('SD: × removes it',await A.evaluate(()=>SC.find(x=>x.num==='4').mods.join('|
 // make its own scene: the montage inside scene 2
 const own=await A.evaluate(()=>{const E=S.els;const i=E.findIndex(e=>/^MONTAGE/.test(e.x));const j=E.findIndex(e=>/^END MONTAGE/.test(e.x));return [i,j]});
 // the way she works: drag-select the montage lines in the script, then the dock's More › Make its own scene
-if(W<700&&await A.evaluate(()=>V.side)){await A.locator('#bSide').click();await w(400)}
+await A.evaluate(()=>{if(V.narrow){V.side=false;V.nav=false;applyUI()}});await w(400);
 await A.evaluate(()=>setView('script'));await A.evaluate(i=>elNode[i].scrollIntoView({block:'center'}),own[0]);await w(300);
 const bx=async i=>A.evaluate(i=>{const r=elNode[i].getBoundingClientRect();return [r.left+2,r.top+r.height/2,r.right-4]},i);
 const p0=await bx(own[0]);const p1=await bx(own[1]);
 await A.mouse.move(p0[0],p0[1]);await A.mouse.down();await A.mouse.move(p1[2],p1[1],{steps:8});await A.mouse.up();await w(500);
-if(!(await A.locator('#selDock [data-d], [data-d="more"]').first().isVisible().catch(()=>false))){await A.evaluate(([i,j])=>{const r=document.createRange();r.setStart(elNode[i].firstChild||elNode[i],0);const n=elNode[j];r.setEnd(n.lastChild||n,(n.lastChild||n).textContent.length);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);document.dispatchEvent(new Event('selectionchange'))},own);await w(700)}
-if(!(await A.locator('[data-d="own"]').isVisible()))await A.locator('[data-d="more"]').first().click();await w(300);
+if(!(await A.locator('#dock [data-p="more"]').first().isVisible().catch(()=>false))){await A.evaluate(([i,j])=>{const r=document.createRange();r.setStart(elNode[i].firstChild||elNode[i],0);const n=elNode[j];r.setEnd(n.lastChild||n,(n.lastChild||n).textContent.length);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);document.dispatchEvent(new Event('selectionchange'))},own);await w(700)}
+if(!(await A.locator('#dock [data-d="own"]').isVisible()))await A.locator('#dock [data-p="more"]').click();await w(300);
 await A.screenshot({path:`${out}/sd-dock.png`});
-await A.locator('[data-d="own"]').first().click();await w(700);
+await A.locator('#dock [data-d="own"]').click();await w(700);
 let has=await A.evaluate(()=>SC.map(s=>s.num).join(','));
 console.log('  scenes now',has);
 ok('SD: montage made its own part 2 pt 2, the return is 2 pt 3, the start is 2 pt 1 (no letters)',/\b2 pt 1,2 pt 2,2 pt 3,3\b/.test(has));
@@ -106,12 +105,10 @@ await A.locator('.sRow',{hasText:'2 pt 2'}).first().click().catch(()=>{});await 
 await A.selectOption('select[data-hd="tod"]','SUNRISE');await w(400);
 ok('SD: 2A set to Sunrise; 2B still Day',await A.evaluate(()=>SC.find(x=>x.num==='2 pt 2').todR==='SUNRISE'&&SC.find(x=>x.num==='2 pt 3').todR==='DAY'));
 await A.screenshot({path:`${out}/sd-own-scene.png`});
-// element dialog: scene buttons jump
-await A.evaluate(()=>elementDialog('cast','sarah'));await w(400);
-ok('SD: cast dialog lists every scene as a button',await A.locator('.scGo button').count()===2);
+// Elements: the cast member's scenes jump (Script Desk Prompt 6: no dialog any more)
+await A.evaluate(()=>openElement('cast|sarah'));await w(500);
+ok('SD: Elements lists every scene of a cast member as a link',await A.evaluate(()=>{const r=document.querySelector('.eRow2.on .eSc');return !!r&&r.children.length>=2}));
 await A.screenshot({path:`${out}/sd-element-jumps.png`});
-await A.locator('.scGo button',{hasText:'2 pt 3'}).first().click();await w(500);console.log('  cur',await A.evaluate(()=>[cur,SC[cur]&&SC[cur].num,!!document.querySelector('#modal.open')].join(' ')));
-ok('SD: clicking 2B closes the dialog and opens scene 2B',await A.evaluate(()=>SC[cur].num==='2 pt 3'&&!document.querySelector('#modal.open')));
 // script day + minor
 await A.evaluate(()=>{const s=SC.find(x=>x.num==='1');scState(s).sday='D1';scState(s).sdayEd=Date.now();S.minors=S.minors||{};S.minors['sarah']=true;scheduleSave()});await w(1500);
 await A.evaluate(()=>linkPush(S.id));
@@ -137,17 +134,17 @@ await G.evaluate(()=>{moveTo('5',1,'last');moveTo('1',1,'last')});await G.waitFo
 await G.locator('tr.strip[data-sc="5"]').first().click();await G.waitForTimeout(500);
 const dnSel=G.locator('#pp select').filter({has:G.locator('option',{hasText:'MAGIC HOUR'})}).first();await dnSel.selectOption('DUSK');await G.waitForTimeout(600);
 ok('Grove: 5 set to DUSK in the panel',await G.evaluate(()=>S['5'].dn==='DUSK'&&S['5'].gEd>0));
-await G.locator('#pp .hdadd').click();await G.keyboard.type('Intercut');await G.keyboard.press('Enter');await G.waitForTimeout(500);
-ok('Grove: heading tag added from the panel, once',await G.evaluate(()=>(S['5'].mods||[]).join('|')==='INTERCUT'));
+await G.locator('#pp .hdadd').click();await G.keyboard.type('Dream');await G.keyboard.press('Enter');await G.waitForTimeout(500);
+ok('Grove: heading tag added from the panel, once',await G.evaluate(()=>(S['5'].mods||[]).join('|')==='DREAM'));
 await G.evaluate(()=>{const i=document.querySelector('#pp .hdadd');i.value='Slow Motion';i.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertReplacementText'}))});await G.waitForTimeout(500);
-ok('Grove: picking a suggestion from the list adds it',await G.evaluate(()=>(S['5'].mods||[]).join('|')==='INTERCUT|SLOW MOTION'));
+ok('Grove: picking a suggestion from the list adds it',await G.evaluate(()=>(S['5'].mods||[]).join('|')==='DREAM|SLOW MOTION'));
 await G.locator('#pp .hdchips .chip button').nth(1).click();await G.waitForTimeout(400);
-ok('Grove: ✕ removes it',await G.evaluate(()=>(S['5'].mods||[]).join('|')==='INTERCUT'));
+ok('Grove: ✕ removes it',await G.evaluate(()=>(S['5'].mods||[]).join('|')==='DREAM'));
 await G.screenshot({path:`${out}/grove-panel.png`});
 await G.evaluate(()=>saveNow());await G.waitForTimeout(1500);
 ok('Grove → Script Desk: the fix is left for Script Desk',await until(()=>A.evaluate(async()=>{const g=await COL.doc('g_'+S.id).get();const h=(g.data()||{}).h||{};return Object.values(h).some(x=>x.tod==='DUSK')})));
 await A.evaluate(()=>linkPull(S.id));
-ok('Script Desk shows scene 5 as DUSK + Intercut (same record)',await until(()=>A.evaluate(()=>{const s=SC.find(x=>x.num==='5');return s.todR==='DUSK'&&s.mods.includes('INTERCUT')})));
+ok('Script Desk shows scene 5 as DUSK + Dream (same record)',await until(()=>A.evaluate(()=>{const s=SC.find(x=>x.num==='5');return s.todR==='DUSK'&&s.mods.includes('DREAM')})));
 // ---- THE BUG: a later Script Desk change must not undo Grove work
 await A.evaluate(()=>{const s=SC.find(x=>x.num==='6');scState(s).syn='Sarah alone with the pot';s.syn='Sarah alone with the pot';scheduleSave()});await w(1500);await A.evaluate(()=>linkPush(S.id));
 ok('a later Script Desk change arrives',await until(()=>G.evaluate(()=>S['6'].syn==='Sarah alone with the pot'),40000));
@@ -170,7 +167,7 @@ await G.locator('.sl-g button').first().click();await G.waitForTimeout(500);
 ok('Select on Board picks those scenes on the Board',await G.evaluate(()=>page==='Schedule'&&MSEL.length>=2));
 // ---- refresh both, everything stays; Locations again after leaving and coming back
 await G.reload();await G.waitForFunction(()=>window.GroveShell&&GroveShell.handle()&&typeof S!=='undefined'&&Object.keys(S).length>=8,null,{timeout:60000});await G.waitForTimeout(2500);
-ok('Grove after refresh: 5 still DUSK + Intercut, 2A still Sunrise',await G.evaluate(()=>S['5'].dn==='DUSK'&&(S['5'].mods||[]).includes('INTERCUT')&&S['2 pt 2'].dn==='SUNRISE'));
+ok('Grove after refresh: 5 still DUSK + Dream, 2A still Sunrise',await G.evaluate(()=>S['5'].dn==='DUSK'&&(S['5'].mods||[]).includes('DREAM')&&S['2 pt 2'].dn==='SUNRISE'));
 await G.evaluate(()=>{page='Elements';elTab='Locations';render()});await G.waitForTimeout(400);await G.evaluate(()=>{page='Schedule';schTab='Board';render()});await G.waitForTimeout(300);await G.evaluate(()=>{page='Elements';elTab='Locations';render()});await G.waitForTimeout(400);
 ok('Locations again after leaving and coming back',await G.locator('summary',{hasText:'Shoot Together'}).count()===1);
 await G.locator('.sl-g button').first().click();await G.waitForTimeout(400);await G.evaluate(()=>{page='Elements';elTab='Locations';render()});await G.waitForTimeout(400);await G.locator('.sl-g button').first().click();await G.waitForTimeout(400);

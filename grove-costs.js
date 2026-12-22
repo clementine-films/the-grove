@@ -1,5 +1,5 @@
 /* The Grove · Budget & Books · Incoming: costs other tools already hold (P14), so nothing is typed twice.
-     Schedule    the days each cast member and day player works; background, in people-days
+     Schedule    the days each cast member and featured extra works; background, in people-days
      Casting     the rate offered to the actor who was confirmed (on the candidate's Offer)
      Locations   each location's site fee, flat or by the day (days from the Schedule)
      Travel      each rental vehicle, from the day before it's first used to the day after it's last used; rideshares

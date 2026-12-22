@@ -34,12 +34,12 @@
   const castLabel=ck=>{const c=CAST[ck]||{};return `${castNo(ck)} · ${c.ch||''}`};
   function audName(k){if(k==='all')return 'Everyone';if(k==='master')return 'Master only';if(k==='cast')return 'All Cast';if(k==='crew')return 'All Crew';
     const [p,...r]=k.split(':');const v=r.join(':');
-    if(p==='d')return v+' (dept)';if(p==='t')return v;if(p==='c')return castLabel(v);if(p==='r')return castName?castName(v)+' (day player)':v;
+    if(p==='d')return v+' (dept)';if(p==='t')return v;if(p==='c')return castLabel(v);if(p==='r')return castName?castName(v)+' (featured extra)':v;
     if(p==='p'){const x=GP()&&GP().get(v);return x?(GP().nameOf(x)||'Unnamed'):'Someone no longer here'}return k}
   function audOptions(){const g=[['Everyone',[['all','Everyone'],['master','Master only'],['cast','All Cast'],['crew','All Crew']]]];
     if(GP()){const dep=GP().deptOrder();if(dep.length)g.push(['Departments',dep.map(d=>['d:'+d,d])]);
       const ts=[...new Set(GP().crewRoles().map(x=>x.r.title).filter(Boolean))].sort();if(ts.length)g.push(['Titles',ts.map(t=>['t:'+t,t])]);
-      const ck=castKs();const ch=ck.map(k=>['c:'+k,castLabel(k)]).concat(GP().dpRoles().map(r=>['r:'+r,castName(r)+' (day player)']));
+      const ck=castKs();const ch=ck.map(k=>['c:'+k,castLabel(k)]).concat(GP().dpRoles().map(r=>['r:'+r,castName(r)+' (featured extra)']));
       if(ch.length)g.push(['Characters',ch]);
       const ppl=[];ck.forEach(k=>{const p=GP().castPP(k);const n=GP().nameOf(p);if(n)ppl.push(['p:'+p.id,n])});GP().dpRoles().forEach(r=>{const p=GP().dpPP(r);const n=GP().nameOf(p);if(n)ppl.push(['p:'+p.id,n])});
       const seen=new Set();GP().crewRoles().forEach(x=>{if(seen.has(x.p.id))return;seen.add(x.p.id);ppl.push(['p:'+x.p.id,GP().nameOf(x.p)||'Unnamed'])});

@@ -199,7 +199,7 @@
     if(on('eqn')){const sug=(f&&f.loss||[]).map(x=>`${x.item}: ${String(x.kind||'Lost').toLowerCase()}${x.what?' ('+x.what+')':''}`).join('. ');
       S_('eqn','Equipment / Tech Notes',area(ed,'eqn',o.eqn!=null?o.eqn:sug,"GroveDPR.set('eqn',this.value)",{w:o.eqn==null&&!!sug,label:'Equipment and tech notes'}))}
     const missCell=(key,v,miss,why,fn,wM,wY)=>ed?`<span class="dq-ms"><select class="dqf${wM?' dqw':''}" data-k="${e(key+':m')}" ${dis()} aria-label="Any releases missing" onchange="${fn('miss')}">${['','No','Yes'].map(s=>`<option ${miss===s?'selected':''}>${s}</option>`).join('')}</select>${inp(ed,key+':y',why,fn('why'),{w:wY,label:'Why'})}</span>`:e(miss==='Yes'?('Yes'+(why?': '+why:'')):miss==='No'?'—':(why||''));
-    if(on('tal')){const L=(m.cast.map(x=>({k:'c'+x.ck,name:x.name,role:x.ch||'Cast'}))).concat(m.dps.map(x=>({k:'d'+x.role,name:x.name,role:`Day Player · ${x.role}`})));
+    if(on('tal')){const L=(m.cast.map(x=>({k:'c'+x.ck,name:x.name,role:x.ch||'Cast'}))).concat(m.dps.map(x=>({k:'d'+x.role,name:x.name,role:`Featured Extra · ${x.role}`})));
       S_('tal','Talent Releases Log',tbl([['Log #','11%'],['Name'],["Where it's filed"],['Role'],['Any releases missing? Why?','30%']],L.map(x=>{const v=o.tal[x.k]||{};const fn=k=>`GroveDPR.tal(${a(x.k)},'${k}',this.value)`;
         // 1.8 home 7: where it's filed and whether it's missing are Clearances' (a click opens the release there); Log # stays the DPR's
         const R=window.GroveClear&&GroveClear.talRel?GroveClear.talRel(x.k):null;const go=(t,d)=>window.GroveGo&&ed?GroveGo.fact(e(t),d):e(t);
@@ -247,7 +247,7 @@
     // SY9: cast only in an Added scene still worked the day: they get a row (times typed here), and Wrap's cast record counts the day
     try{const have=new Set(m.cast.map(x=>String(x.ck)));const A=answers(Y.d,o,m);for(const a of A.add||[]){for(const ck of ((S[a.sc]||{}).cast||[]).map(String)){if(have.has(ck)||!CAST[ck])continue;have.add(ck);
       const key='c'+ck;let nm='';try{nm=GP()?GP().nameOf(GP().castPP(ck)):''}catch(x){}L.push({key,no:castNo(ck),name:nm||(CAST[ck].actor||''),ch:CAST[ck].ch||'',status:'',added:true,T:{hmu:T(key,'hmu',null),rep:T(key,'rep',null),on:T(key,'on',null),wrap:T(key,'wrap',null),mi:T(key,'mi',null),mo:T(key,'mo',null),leave:T(key,'leave',null)}})}}}catch(x){}
-    for(const x of m.dps){const key='d'+x.role;L.push({key,no:'DP',name:x.name,ch:x.role,status:'',T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}
+    for(const x of m.dps){const key='d'+x.role;L.push({key,no:'FE',name:x.name,ch:x.role,status:'',T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}
     return L}
   function crewRows(Y){const {o,m}=Y;if(!m)return [];const order=GP()&&GP().deptOrder?GP().deptOrder():[];
     // departments and their order follow the call sheet's Crew layout

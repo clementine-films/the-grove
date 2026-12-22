@@ -3,9 +3,8 @@
 import {chromium} from 'playwright-core';
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
 const ctx=await b.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
-await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
+await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true,firestore:'127.0.0.1:8080'}});
 await ctx.route(/fonts\.googleapis|fonts\.gstatic|www\.google\.com|firebaseio\.com|tile\.openstreetmap|arcgisonline|nominatim|open-meteo/,r=>r.fulfill({status:200,contentType:'text/css',body:''}));
-await ctx.route(/8001\/cf-account\.js/,r=>r.fulfill({path:'/home/claude/the-grove/cf-account.js',contentType:'application/javascript'}));
 let pass=0,fail=0;const ok=(n,c)=>{c?pass++:fail++;console.log(c?'ok':'FAIL',n)};const errs=[];
 const A=await ctx.newPage();A.setDefaultTimeout(40000);A.on('pageerror',e=>errs.push('SD '+String(e.stack||e)));
 const G=await ctx.newPage();G.setDefaultTimeout(60000);G.on('pageerror',e=>errs.push('GROVE '+String(e.stack||e)));
@@ -39,7 +38,7 @@ ok('Script Desk shows the new words on the same need',await until(()=>A.evaluate
 await A.evaluate(()=>linkPush(S.id));
 ok('and The Grove sees it landed (nothing left waiting)',await until(async()=>{const x=await el();return x.req[0].n==='brownstone with a wide stoop'&&!x.req[0].ed},40000));
 // ---- reword in Script Desk → The Grove
-await A.evaluate(()=>{cur=0;renderAll(true)});await w(400);await A.locator('.lnChip .lnTx').first().click();await w(300);await A.locator('.lnChip .lnEd').fill('brownstone, wide stoop, iron rail');await A.keyboard.press('Enter');await w(400);await A.evaluate(()=>linkPush(S.id));
+await A.evaluate(()=>{cur=0;renderAll(true)});await w(400);await A.evaluate(()=>{V.tab='scene';V.side=true;applyUI();renderSide();document.querySelectorAll('#panel details').forEach(d=>d.open=true)});await w(300);await A.locator('.lnChip .lnTx').first().click();await w(300);await A.locator('.lnChip .lnEd').fill('brownstone, wide stoop, iron rail');await A.keyboard.press('Enter');await w(400);await A.evaluate(()=>linkPush(S.id));
 ok('reworded in Script Desk: the Brief follows, still Essential',await until(async()=>{const x=await el();return x.req[0].n==='brownstone, wide stoop, iron rail'&&x.req[0].lv==='E'},40000));
 // ---- add in The Grove → Script Desk → confirmed back
 await G.evaluate(id=>GroveHat.rqAdd(id,'South-facing'),id);
@@ -52,7 +51,7 @@ await A.evaluate(()=>linkPush(S.id));
 ok('The Grove sees it landed',await until(async()=>{const r=(await el()).req.find(r=>r.n==='South-facing');return r&&!r.gn&&!r.ed},40000));
 // ---- remove in Script Desk → The Grove
 const gid=await A.evaluate(()=>needsOf(SC[0]).find(n=>n.x==='South-facing').id);
-await A.evaluate(()=>{cur=0;renderAll(true)});await w(400);await A.locator(`[data-rmneed="${gid}"]`).click();await w(400);await A.evaluate(()=>linkPush(S.id));
+await A.evaluate(()=>{cur=0;renderAll(true)});await w(400);await A.evaluate(()=>document.querySelectorAll('#panel details').forEach(d=>d.open=true));await w(200);await A.locator(`[data-rmneed="${gid}"]`).click();await w(400);await A.evaluate(()=>linkPush(S.id));
 ok('removed in Script Desk: gone from the Brief',await until(async()=>!(await el()).req.some(r=>r.n==='South-facing'),40000));
 // ---- remove in The Grove → Script Desk
 await G.evaluate(()=>GroveHat._ui().open&&0);const b1=G.locator('.hb-pan .hb-req:not(.sg) .hb-x').first();await b1.scrollIntoViewIfNeeded();await b1.click();await G.waitForTimeout(400);await G.locator('.hb-pan .hb-req:not(.sg) .hb-x').first().click();

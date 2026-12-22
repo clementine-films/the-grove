@@ -157,7 +157,7 @@
       {id:'mn',h:'Minors (if applicable)',rows:[f('st','Laws on hiring minors in the state of','txt',placeTxt,'Settings')]},
       {id:'sig',h:'Signatures',rows:[f('ds','Director signature','sig',null,'',{role:'Director'}),f('dd','Date','date',null,'',{fact:1}),f('ps','Producer signature','sig',null,'',{role:'Producer'}),f('pd','Date','date',null,'',{fact:1})]}]}}
   const WEAP=/\b(gun|pistol|revolver|rifle|shotgun|firearm|sword|machete|knife|knives|weapon|holster|uniform|badge)\b/i;
-  function weaponsDef(key){const one=key.split(':')[2];const D=dir();const scs=ssScenes('weapons',one);const N=nds().filter(n=>!n.cut&&WEAP.test(n.n||'')&&(!n.sc||String(n.sc).split(/[,\s]+/).some(k=>scs.includes(k))||!scs.length));
+  function weaponsDef(key){const one=key.split(':')[2];const D=dir();const scs=ssScenes('weapons',one);const N=nds().filter(n=>!n.cut&&WEAP.test(n.n||'')&&(!n.sc||scNums(n.sc).some(k=>scs.includes(k))||!scs.length));
     const dts=()=>{const a=N.map(n=>n.pu).filter(Boolean).sort()[0],b=N.map(n=>n.ret).filter(Boolean).sort().pop();return a||b?[a?'Checkout '+long(a):'',b?'Return '+long(b):''].filter(Boolean).join(' · '):undefined};
     const cast=()=>[...new Set(scs.flatMap(sc=>(S[sc].cast||[]).map(k=>{try{const p=GrovePeople.castPP(k);return nm(p)||(CAST[k]||{}).ch}catch(x){return (CAST[k]||{}).ch}})))].filter(Boolean).join(', ')||undefined;
     const arm=()=>[...new Set(scs.flatMap(sc=>{const W=(S[sc]||{}).hzw||{};return SP().items(sc).filter(i=>i.cat==='weapons'&&/armorer/i.test(i.spec||'')&&W[i.k]).map(i=>W[i.k])}))].join(', ')||undefined;

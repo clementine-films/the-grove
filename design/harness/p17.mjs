@@ -24,7 +24,7 @@ export default async (page,ok,shot,errs)=>{
     await page.locator(page.viewportSize().width<700?'.cr-ptabs button:text-is("Credit List")':'button.nav[data-p="Credit List"]').click();await w(700);await page.locator('.cr-bad:has-text("promised")').click();await w(700);await ok('…and again',await ev(()=>/Promised/.test((document.querySelector('button.nav.on')||document.querySelector('.cr-ptabs .on')).textContent)))}
   // ===== one release count
   await ev(()=>GroveShell.tool('clear','Releases'));await w(2000);await shot('p17-releases');
-  const K=await ev(()=>GroveClear.relCount(['Cast','Day Players','Background']));const KA=await ev(()=>GroveClear.relCount());
+  const K=await ev(()=>GroveClear.relCount(['Cast','Featured Extras','Background']));const KA=await ev(()=>GroveClear.relCount());
   await ok('Releases summary reads “S of N signed” (no “to sign” for the total)',await ev(()=>/\d+ of \d+\s*signed/.test(document.querySelector('.cl-sum').textContent)&&!/to sign/.test(document.querySelector('.cl-sum').textContent)));
   await ok('every group header reads “S of N signed”',await ev(()=>[...document.querySelectorAll('details.cl-g summary .cnt')].filter(x=>x.textContent!=='0').every(x=>/^\d+ of \d+ signed$/.test(x.textContent)||/^\d+$/.test(x.textContent))));
   await ok('page + Production Book = all releases',await ev(KA=>{const t=document.querySelector('.cl-sum').textContent;const m=[...t.matchAll(/(\d+) of (\d+)/g)].map(x=>+x[2]);return m.reduce((a,b)=>a+b,0)===KA.n},KA));

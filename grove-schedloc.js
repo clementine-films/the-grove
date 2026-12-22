@@ -16,7 +16,7 @@
   const locked=()=>{try{const h=window.GroveBoard&&GroveBoard.handle&&GroveBoard.handle();if(!h||!h.all)return [];return h.all('scand').map(r=>r.d||{}).filter(c=>c.stage==='Locked')}catch(x){return []}};
   const pg=n=>{try{return pages(n)}catch(x){return String(n/8)}};
   const dayL=scs=>{const ds=[...new Set(scs.map(sc=>dayOf(BOARD,sc)).filter(Boolean))].sort((a,b)=>a-b);return ds.length?(ds.length===1?'Day ':'Days ')+ds.join(', '):''};
-  const dnMix=scs=>{const c={};scs.forEach(sc=>{const l=lightOf(S[sc]);c[l]=(c[l]||0)+1});return ORD.filter(k=>c[k]).map(k=>`${k} ${c[k]}`).join(' · ')};
+  const dnMix=scs=>{const c={};scs.forEach(sc=>{const s=S[sc];new Set(s.tods?s.tods.map(d=>LIGHT[d]||'Any Time'):[lightOf(s)]).forEach(l=>{c[l]=(c[l]||0)+1})});return ORD.filter(k=>c[k]).map(k=>`${k} ${c[k]}`).join(' · ')};
 
   function model(){const L=locked();const setLoc={};
     for(const c of L){const nm=c.loc||c.name;for(const st of (c.lockSets&&c.lockSets.length?c.lockSets:c.sets||[]))setLoc[st]=nm}

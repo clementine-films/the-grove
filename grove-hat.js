@@ -134,7 +134,7 @@
   const nMoney=id=>safe(()=>H().sens(id)||{},{});
   const NDEPT={'Props':'PROPS','Set Dressing':'SET DRESSING','Wardrobe':'WARDROBE','Hair & Makeup':'HAIR & MAKEUP','Expendables':'ELECTRIC','Set Operations':'PRODUCTION','Craft Service & Catering':'CATERING & CRAFTY','Vehicles':'TRANSPORTATION','Camera':'CAMERA','Lighting':'ELECTRIC','Grip & Electric':'GRIP','Sound':'SOUND'};
   const NLAD={buy:['Needed','Sourced','Ordered','In hand','Kept'],rent:['Needed','Sourced','Booked','Picked up','Returned'],bar:['Needed','Sourced','Ordered','In hand','Returned'],borrow:['Needed','Asked','Confirmed','In hand','Given back'],owned:['Needed','Sourced','Ordered','In hand','Kept']};
-  const ndScs=n=>String(n.sc||'').split(/[,\s]+/).map(T).filter(s=>SCN()[s]);
+  const ndScs=n=>scNums(n.sc).filter(s=>SCN()[s]);
   const cands=()=>recs(/^cand~/).map(r=>Object.assign({id:r.id},r.d||{}));
   const scouts=()=>recs(/^scand~/).map(r=>Object.assign({id:r.id},r.d||{}));
   const castcfg=()=>safe(()=>H().get('castcfg').d,{})||{};
@@ -301,14 +301,16 @@
   // requirement's id, so a reworded requirement keeps them.
   // =====================================================================================================================
   const setK=v=>String(v||'').toUpperCase().trim();
+  // Script Desk's stable id for a set (needs[].sk, Dec 21): the element a set's needs live on keeps it (x.sk), so the needs stay with it
+  // whatever the set is called
   const sdCopy=()=>{const r=safe(()=>H().get('sdsrc'),null);const d=r&&r.d;return d&&d.id&&d.id!=='fd'&&d.o&&Array.isArray(d.o.needs)?d:null};
   function sdSets(){const d=sdCopy();if(!d)return null;const by={};
     scKeys().forEach(sc=>{const s=SCN()[sc]||{};if(s.src!=='sd'||s.cut)return;const k=setK(s.set);if(!k)return;(by[k]=by[k]||{k,set:s.set,scs:[],L:[]}).scs.push(String(sc))});
-    const all=new Map();(d.o.needs||[]).forEach(n=>{const k=setK(n&&n.set);const L=((n&&n.L)||[]).filter(z=>z&&z.id&&T(z.x)).map(z=>({id:String(z.id),x:T(z.x),ed:+z.ed||0,gEd:+z.gEd||0,sc:z.sc,q:z.q||''}));L.forEach(z=>all.set(z.id,[k,z]));if(by[k])by[k].L=L});
+    const all=new Map();(d.o.needs||[]).forEach(n=>{const k=setK(n&&n.set);const L=((n&&n.L)||[]).filter(z=>z&&z.id&&T(z.x)).map(z=>({id:String(z.id),x:T(z.x),ed:+z.ed||0,gEd:+z.gEd||0,sc:z.sc,q:z.q||''}));L.forEach(z=>all.set(z.id,[k,z]));if(by[k]){by[k].L=L;if(n.sk)by[k].sk=String(n.sk)}});
     return {id:d.id,sets:Object.values(by),all,gone:new Set(d.o.needsGone||[])}}
   // the one element a set's needs live on: the one made for the set, else the one already carrying them, else the location element serving most of its scenes
   function setOwner(o,st){const cov=x=>{const A=new Set([...(x.srv.sc||[]),...(x.lk?locScs(x.lk):[])].map(String));return st.scs.filter(sc=>A.has(sc)).length};
-    return o.el.find(x=>x.src==='set:'+st.k)||o.el.find(x=>x.home==='LOCATIONS'&&(x.pl||[]).includes(st.k))||o.el.find(x=>x.home==='LOCATIONS'&&(x.req||[]).some(r=>r.set===st.k&&/^sd:/.test(r.sg||'')))||o.el.filter(x=>x.home==='LOCATIONS'&&cov(x)>0).sort((p,q)=>cov(q)-cov(p))[0]||null}
+    return st.sk&&o.el.find(x=>(x.sk||[]).includes(st.sk))||o.el.find(x=>x.src==='set:'+st.k)||o.el.find(x=>x.home==='LOCATIONS'&&(x.pl||[]).includes(st.k))||o.el.find(x=>x.home==='LOCATIONS'&&(x.req||[]).some(r=>r.set===st.k&&/^sd:/.test(r.sg||'')))||o.el.filter(x=>x.home==='LOCATIONS'&&cov(x)>0).sort((p,q)=>cov(q)-cov(p))[0]||null}
   const sdGoneIds=o=>new Set((o.sdX||[]).map(z=>z.id));
   // needs not yet accepted or removed, for the element they belong on
   function sdOffers(o,x){const D=sdSets();if(!D)return [];const no=sdGoneIds(o);const have=new Set(o.el.flatMap(y=>(y.req||[]).map(r=>r.sg)).filter(Boolean));const out=[];
@@ -329,6 +331,7 @@
     D.sets.forEach(st=>{const ids=st.L.map(n=>n.id).filter(id=>!X.has(id));if(!ids.length)return;const key='set:'+st.k;let x=setOwner(o,st);
       if(!x){const known=new Set((o.sdN||{})[st.k]||[]);if(o.sugNo[key]&&ids.every(id=>known.has(id)))return;delete o.sugNo[key];
         x=newEl(o,{n:tc(T(st.set)),home:'LOCATIONS',src:key,srv:{sc:st.scs.slice(),day:[],el:[]}});logIt(o,`${x.n} · added for its Location Needs`,'From Script Desk');ch=true}});
+    D.sets.forEach(st=>{if(!st.sk||!st.L.length)return;const x=setOwner(o,st);if(x&&!(x.sk||[]).includes(st.sk)){x.sk=(x.sk||[]).concat(st.sk);ch=true}});
     // the element made for a set follows the script's scenes for that set
     D.sets.forEach(st=>{const x=o.el.find(y=>y.src==='set:'+st.k||(y.home==='LOCATIONS'&&(y.pl||[]).includes(st.k)));if(!x)return;const no=new Set(x.srvNo||[]);const nx=[...new Set([...x.srv.sc.filter(sc=>SCN()[sc]),...st.scs.filter(sc=>!no.has('sc:'+sc))])];if(nx.join('|')!==x.srv.sc.join('|')){x.srv.sc=nx;ch=true}});
     // a requirement typed here on a set's element is a Location Need too
@@ -340,7 +343,7 @@
   // tell Script Desk what was added, reworded or removed here (the person's own Script Desk storage, like special scene tags)
   let gnT=0,gnLast=null;
   function needsOut(){clearTimeout(gnT);gnT=setTimeout(()=>{try{const d=sdCopy();if(!d||!window.CFAccount||!canEdit())return;const col=CFAccount.collection('scriptdesk');if(!col)return;const o=rec();const N=[];
-      o.el.forEach(x=>(x.req||[]).forEach(r=>{const m=/^sd:(.+)$/.exec(r.sg||'');if(m&&r.ed&&r.set){const st=(sdSets()||{sets:[]}).sets.find(z=>z.k===r.set);N.push({set:st?st.set:r.set,id:m[1],x:r.n,ed:r.ed})}}));
+      o.el.forEach(x=>(x.req||[]).forEach(r=>{const m=/^sd:(.+)$/.exec(r.sg||'');if(m&&r.ed&&r.set){const st=(sdSets()||{sets:[]}).sets.find(z=>z.k===r.set);N.push(Object.assign({set:st?st.set:r.set,id:m[1],x:r.n,ed:r.ed},st&&st.sk?{sk:st.sk}:{}))}}));
       const NX=(o.sdX||[]).map(z=>z.id);const sig=d.id+JSON.stringify([N,NX]);if(sig===gnLast)return;const ref=col.doc('g_'+d.id);
       const write=()=>ref.set({kind:'g'},{merge:true}).then(()=>ref.update({n:N,nx:NX})).then(()=>{gnLast=sig});
       if(gnLast===null&&!N.length&&!NX.length)ref.get().then(g=>{const q=(g.exists&&g.data())||{};if((q.n||[]).length||(q.nx||[]).length)return write();gnLast=sig}).catch(()=>{});else write().catch(()=>{})}catch(x){}},1500)}
@@ -377,7 +380,7 @@
       (canon.req||[]).forEach(r=>{if(!r.only&&before.length<pl.length&&before.length)r.only=before.slice()});
       others.forEach(y=>{const ys=elSets(y);(y.req||[]).forEach(r=>{const r2=Object.assign({},r);if(!r2.only||!r2.only.length)r2.only=ys.slice();if(canon.req.some(z=>z.id===r2.id))r2.id=r2.id+'_'+nid();rekey[y.id+'.'+r.id]=canon.id+'.'+r2.id;canon.req.push(r2)});
         canon.srv.sc=[...new Set([...(canon.srv.sc||[]),...((y.srv||{}).sc||[])].map(String))];canon.srv.day=[...new Set([...(canon.srv.day||[]),...((y.srv||{}).day||[])])];canon.srv.el=[...new Set([...(canon.srv.el||[]),...((y.srv||{}).el||[])])].filter(z=>z!==canon.id&&z!==y.id);
-        canon.pl=[...new Set([...(canon.pl||[]),...ys])];['imp','tier','cw'].forEach(k=>{if((canon[k]==null||canon[k]==='')&&y[k]!=null&&y[k]!=='')canon[k]=y[k]});if(!(canon.pb||{}).k&&(y.pb||{}).k)canon.pb=y.pb;
+        canon.pl=[...new Set([...(canon.pl||[]),...ys])];if((y.sk||[]).length)canon.sk=[...new Set([...(canon.sk||[]),...y.sk])];['imp','tier','cw'].forEach(k=>{if((canon[k]==null||canon[k]==='')&&y[k]!=null&&y[k]!=='')canon[k]=y[k]});if(!(canon.pb||{}).k&&(y.pb||{}).k)canon.pb=y.pb;
         if((y.ovr||[]).length)canon.ovr=(canon.ovr||[]).concat(y.ovr);o.elTo=Object.assign({},o.elTo,{[y.id]:canon.id});if(y.src)o.sugNo=Object.assign({},o.sugNo,{[y.src]:1})});
       canon.pl=[...new Set([...(canon.pl||[]),...before])];
       const ids=new Set(others.map(y=>y.id));o.el=o.el.filter(y=>!ids.has(y.id));o.el.forEach(y=>{y.srv.el=(y.srv.el||[]).map(z=>ids.has(z)?canon.id:z).filter((z,i,A)=>z!==y.id&&A.indexOf(z)===i)});
@@ -427,7 +430,7 @@
       if(['PROPS','WARDROBE','SET DRESSING','HAIR & MAKEUP'].includes(d)){const top=scs.filter(sc=>hi.has(sc));if(!top.length)return;const w=Math.max(...top.map(sc=>scW(o,sc)));add('nd:'+n.id,{n:n.n,home:d,src:`Sc ${top[0]} breakdown · weight ${w}`,make:{nd:[n.id],srv:{sc:scs}}});return}
       if(d==='TRANSPORTATION'||n.gear)add('nd:'+n.id,{n:n.n,home:d,src:n.gear?'Needs · gear':'Needs · vehicles',make:{nd:[n.id],srv:scs.length?{sc:scs}:{day:Object.keys(n.ready||{})}}})});
     crew().filter(c=>KEYCREW.test(c.t)).forEach(c=>{const d=c.d&&DEPTS().includes(c.d)?c.d:'PRODUCTION';add('crew:'+c.id,{n:`${c.t} · ${c.n}`,home:/director/i.test(c.t)&&!/photo/i.test(c.t)?'STORY':d,src:'People · key crew',make:{pid:c.id,srv:{day:dayKeys()}}})});
-    clears().filter(c=>c.kind==='Music'&&!c.cutOut).forEach(c=>add('clc:'+c.id,{n:c.n,home:'MUSIC',src:`Clearances · ${c.plan||'Music'}`,make:{clc:c.id,srv:{sc:String(c.sc||'').split(/[,\s]+/).map(T).filter(s=>SCN()[s])}}}));
+    clears().filter(c=>c.kind==='Music'&&!c.cutOut).forEach(c=>add('clc:'+c.id,{n:c.n,home:'MUSIC',src:`Clearances · ${c.plan||'Music'}`,make:{clc:c.id,srv:{sc:scNums(c.sc).filter(s=>SCN()[s])}}}));
     safe(()=>(GrovePost.rec().steps||[]).filter(s=>/colou?r|grade|mix|score|compos|music/i.test(s.n)).forEach(s=>add('post:'+s.id,{n:s.n,home:/score|compos|music/i.test(s.n)?'MUSIC':'POST',src:'Post Schedule',make:{}})));
     const nd=dayKeys().length;if(nd)add('lim:days',{n:`${nd} shoot day${nd===1?'':'s'}`,home:'PRODUCTION',src:'The Board · shoot days',make:{}});
     const cap=canMoney()?safe(()=>GroveBB.num(GroveBB.BB().setup.cap),null):null;if(cap!=null)add('lim:cap',{n:`${money(cap)} cap`,home:'PRODUCTION',src:'Budget & Books · Setup',make:{}});
@@ -1970,7 +1973,7 @@
     const W=C._w||(C._w=safe(()=>GroveClear.wrapFacts(),[])||[]);const sig=(gs,d)=>W.filter(x=>gs.includes(x.g)&&+x.st<3&&(d?(x.days||[]).map(Number).includes(d):true)).reduce((a2,x)=>a2+(+x.count||1),0);
     if(isDay&&!scs.length)return ['na'];if(past)return ['ready'];
     if(area==='Story'){if(col==='wrap')return ['na'];const L=col==='prep'?scKeys():scs;if(!L.length)return ['na'];const un=L.filter(sc=>!scW(o,sc)).length;return un?['open',plural(un,'scene')+' not weighted']:['ready']}
-    if(area==='Cast'){if(col==='prep'){if(!castKeys().length)return ['na'];const un=castKeys().filter(k=>!T(((typeof CAST!=='undefined'&&CAST[k])||{}).actor)&&!castNow(k)).length;return un?['open',plural(un,'role')+' not cast']:['ready']}const n=sig(['Cast','Day Players','Background'],isDay?dn:0);return n?['open',plural(n,'release')+' to sign']:col==='wrap'?['na']:['ready']}
+    if(area==='Cast'){if(col==='prep'){if(!castKeys().length)return ['na'];const un=castKeys().filter(k=>!T(((typeof CAST!=='undefined'&&CAST[k])||{}).actor)&&!castNow(k)).length;return un?['open',plural(un,'role')+' not cast']:['ready']}const n=sig(['Cast','Featured Extras','Background'],isDay?dn:0);return n?['open',plural(n,'release')+' to sign']:col==='wrap'?['na']:['ready']}
     if(area==='Crew'){if(col==='prep')return crew().length?['ready']:['na'];const n=sig(['Crew Deal Memos'],isDay?dn:0);return n?['open',plural(n,'deal memo')+' to sign']:col==='wrap'?['na']:['ready']}
     if(area==='Locations'){if(col==='wrap')return ['na'];const ls=col==='prep'?Object.keys(LOCS_()):[...new Set(scs.map(sc=>(SCN()[sc]||{}).loc).filter(Boolean))];if(!ls.length)return col==='prep'?['na']:['open','No location'];const nl=ls.filter(l=>(LOCS_()[l]||{}).stage&&LOCS_()[l].stage!=='Locked');if(nl.length)return ['open',nl[0]+' not locked'];const nr=ls.filter(l=>(LOCS_()[l]||{}).rel&&LOCS_()[l].rel!=='Signed');return nr.length?['open',`${nr[0]} release ${String(LOCS_()[nr[0]].rel).toLowerCase()}`]:['ready']}
     if(area==='Paperwork & NYU'){if(col==='prep'){if(!isNYU())return ['na'];const m=(safe(()=>GrovePB.holds(),[])||[]).length;return m?['open',plural(m,'Book deadline')+' open']:['ready']}
