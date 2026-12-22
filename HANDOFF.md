@@ -41,6 +41,47 @@ Was: RECONCILE (Dec 21, 4:00 AM): run RECONCILE-PROMPT.md once fix-1 finished it
 **Brief speed:** see the note at the top (GroveCache).
 **Tests:** `d19.mjs` (new): sample 46 at 1440, 1280, 390; blank 29 at 1280, 390. Regression: home2 163, deliv 90, fest 123, links 43, loc8 85, team 11, tlsteps 91 (updated: day status is a link).
 
+## STAGE A (5), PART 2, GROUP 6: WHERE IT STANDS (Dec 22, 5:35 AM). NO APP CODE CHANGED YET
+
+Branch `prints-group6` holds the mock (`design/print-group6/`) and `design/print-look/CHECKLIST.md`. The mock is also her artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST . She edits it herself, so read its files from the artifact before building and copy any difference into the repo.
+Don't merge `prints-group5` or `print-looks-parked`. The Group 5 notes and her wording rules are in HANDOFF.md on `prints-group5`.
+
+### APPROVED, READY TO BUILD (3:50 AM "Im good with the others")
+- **Document Index, Drive Log, Submissions Log, Decision Brief**: exactly as in the mock, with her edits (each status its own color and box, Sent hatched yellow; Decision Brief: no numbers 1 to 6, box around The Problem, centered Trade-Offs headers with a line under them, recommended option's header in full theme color, Budget Lines Affected with bold +/- amounts, black until a theme color is picked).
+- **The other plain lists take the same look:** Paperwork Index, Asset List, Rule Sheet, Festival Plans Compared (drop the stray "+ Plan" column header), Placement Obligations (grouped by shoot day), and the Wrap Book's own Locations, Permits, Returns and Kept Items.
+- **New header and footer only, layout stays:** Shot List revision (3:53 AM "Let's do #1"), Key Frames, Storyboard, Schedule Calendar, Scouting prints, Wrap Book contents.
+- **Print fixes:** Black & White on the Decision Brief, Squeeze Report, credits, pitch packet and Producer's Brief (the switch only); blank placeholders like [PUBLISHER] print blank; statuses in capitals (RETURN BY, OWED) print in title case, print text only, because `grove-wrap.js:175` tests the capitals; Summary Only never prints an empty second page (sample didn't show one: test more cases); the Wrap Book's single numbering skips pages with the house footer (it only rewrites `.pgf .pn`).
+- What Changes, print by print, is in the mock's What Changes tab.
+
+### ON HOLD until she says go (Day Players are changing in another session)
+ADR List and Elements List. Taking out the VFX Shots and Time Record prints. Schedule Cast List and Wrap Cast List. Clearances and the Wrap Book's Releases Log. Casting prints. Leave the Producer's Brief layout and the Placement Pitch Sheet alone.
+
+### PRODUCTION TIMELINE: NOT APPROVED. START OVER, DON'T PATCH THE MOCK
+Her last word on the mock (5:33 AM): "this is just unusable". What went wrong: it was redrawn after every comment, starting from the tool's data, then the books' tables, then dates, and never from how a film gets made.
+What she has said, in order:
+- 3:51 AM: "It was a mistake for this to be tagged as the layout is ok. It's not at all."
+- 3:57 AM: the whole film on one page for the director and team, sometimes a funder or program, plus "a polished vertical layout" for a grant application.
+- 4:03 AM: "These don't have enough milestones to be realistic." No big black column. "toned down colors that help show staging and different kinds of milestones and locked dates or expected dates".
+- About 4:25 AM: "These don't show the windows during which these happen. It also doesn't show things like prelim budget, financing, locking in specific crew roles, and so on."
+- 4:45 AM, on the books: "I don't want you creating preset dates that are meant for an indie feature. It was more about the structure."
+- 4:50 AM: "The category names are confusing. But this has the right activities. The look is a bit of a disaster." (That version is commit "team page, work periods and deadlines, no preset dates".) Also: an NYU grad film runs from now to March 12 to write and shoot, and crews are decided all at once in January.
+- 4:53 AM: "Don't use Design, References and Look. Use our terminology." 4:56 AM: "Why can't they be two pages?" and "why are you using these terms?" (about tab names such as Elements List and To Do used as if they were work).
+- 5:04 AM: it "needs to work for a shoot like this or for a shoot that is described in the two book files".
+- 5:10 AM: 2nd year NYU films are big enough to follow The SHORT Guide's plan, so there is no single NYU type; the schedule informs one of the budget stages; "I need the colors to be sharp and light and I can't have the design be so difficult to digest."
+- 5:19 AM: "It has to go down the list of categories by order of the work that gets done. Scheduling is not on the same row as budgets. This is a production timeline. Why is crew before script ?"
+- 5:27 AM: "We all follow the same order. It's a film. The milestones shift but that doesn't mean finalizing crew members belongs in a development stage. Dates don't dictate the order of what happens. Imagine someone was reading this production timeline and they saw crew right after script? What about all of the things that need to be happening before or concurrently?"
+- 5:31 AM: "Remove crew asks from the list. There are no crew asks in the spring"
+Facts: her Spring Narrative milestones are in `grove-slate.js` seed() (cadence + program dates); take "Final crew asks sent" out of it. The tool already stores windows, fixed and counted dates, Firm, done, owners and Not Before. Open question: do permits count business days or calendar days (the cadence counts calendar days and only rolls off weekends and holidays).
+Sources she sent (not in the repo, she attaches them): The Complete Film Production Handbook, printed pages 45 to 46, 102 to 105, 111 to 117, 423 to 424, 465 to 466; The SHORT Guide to Producing, chapter 2, Table 2.1. Structure only, never their dates.
+
+### LEDGER
+Don't update the Reconciliation Ledger yet. P30, HB13, HB75, HB76 and SY14 wait until the held prints are live too.
+
+### WHERE THE CODE IS
+- House look: `grove-house.js` (`GroveHouse.sec`), engine `grove-print.js`.
+- `grove-rights.js` index()/indexHTML()/indexPdf(); `grove-post.js` ~310 drives; `grove-deliv.js` ~412 pwHTML, asHTML; `grove-fest.js` ~396 to 425; `grove-place.js` ~216 printSrc; `grove-rev.js` ~185 printItem and `grove-scout.js` ~358 to 440 (both through GroveLook, shared with Casting: don't change casting's output); `grove-wbook.js` ~132 to 143 and ~230 to 243; `grove-hat.js` dbBlocks ~2321, dbSrc ~2420, repSrc ~2443, prSrc ~2694; `grove-bbcash.js:311`; `grove-credits.js:320`; `grove-sb.js` ~370; `grove-timeline.js` ~136 to 260; `index.html` ~1975 to 2001; capitals in `grove-bbcost.js:84`, `grove-bbexp.js`, `grove-bbprint.js`; placeholders come from `data/sample-orchard-hours.js:571`.
+- Mock checks: `design/print-group6/shots.mjs`. Live captures: `design/harness/g6cap.mjs`.
+
 ## Dec 20 (21:41–)" below.**
 **Dec 21 (03:41–), THE SIX CHECKED + 2.4: BUILT AND LIVE (board-v1797853000).** Spec for fix-1 items = the Master Findings P-rows, the audit rows they name and her recorded answers (her words, 3:43 AM: "It should be already known for the fix-1"; never ask her to attach the fix-1 prompt). **Her rule (3:50 AM): her Polish marks on the audit count as Fix ("There was confusion on my end").**
 - **Checklist of the six (every audit row read, Dec 21):** place requirements: all agreed items built; P17: Travel & Post 76, 79 · People 57 · Hub 70 · Seen Live 8, 10 · Shoot Day 23 built; P18: Schedule 26 · Hub 4 · Budget 28, 29, 55 · Travel 20 built, Shoot Day 57 only partly (now built, below); P34: Travel & Post 67 built, 116 missing Link + resize (now built); P39: People 5, 9, 23 · Travel & Post 16, 101 · Clearances 18 built, People 28 solved Dec 20; P41: People 53, 111 built, Travel & Post 118's "empty with no sign why" missing (now built).
