@@ -49,3 +49,4 @@
 .pt ul{list-style:none;margin:0;padding:0 0 0 28px;font-size:13px;line-height:16.5px}.pt li{display:grid;grid-template-columns:78px 1fr;white-space:nowrap}.pt li b{font-weight:900}
 .pw em{position:absolute;top:0;font:700 12.5px/24px Lato,sans-serif;white-space:nowrap}.ph div .so{width:44px;text-align:center}
 .pt ul{padding-left:20px}.pt li{grid-template-columns:86px 1fr}.ph>b{padding-left:20px}
+.pt section{min-height:38px;padding:4px 0}.pt ul{line-height:15.5px}
