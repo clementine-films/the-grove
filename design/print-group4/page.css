@@ -1,0 +1,46 @@
+@font-face{font-family:"EB Garamond";font-weight:600;src:url(fonts/eb-garamond-latin-600-normal.woff2)}@font-face{font-family:"EB Garamond";font-weight:600;font-style:italic;src:url(fonts/eb-garamond-latin-600-italic.woff2)}
+@font-face{font-family:Lato;font-weight:400;src:url(fonts/lato-latin-400-normal.woff2)}@font-face{font-family:Lato;font-weight:700;src:url(fonts/lato-latin-700-normal.woff2)}@font-face{font-family:Lato;font-weight:900;src:url(fonts/lato-latin-900-normal.woff2)}
+/* ---- the printed page: letter, half-inch margins */
+.pg{--t1:color-mix(in srgb,var(--t) 13%,#fff);--t2:color-mix(in srgb,var(--t) 32%,#fff);--ln:#cfc4b4;width:816px;height:1056px;background:#fff;color:#111;position:relative;overflow:hidden;font:400 12.5px/1.35 Lato,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+.pg.ink{--t1:#f7f1e4;--t2:#e9dfca}
+.pg.bw{filter:grayscale(1)}
+.pg *{box-sizing:border-box}
+.pc{position:absolute;left:48px;right:48px;top:48px;height:918px}
+.pf{position:absolute;left:48px;right:48px;bottom:36px;display:flex;align-items:center;gap:16px;font:700 10.5px Lato,sans-serif}.pf .mk{background:var(--t);color:#fff;padding:4px 9px}.pf .nm{flex:1;text-align:center}.pf .nm:first-child{text-align:left}.pg.ink .pf .mk{background:#bd5103}.pg.bw .pf .mk{background:#111}
+.G{font-family:"EB Garamond",Garamond,serif;font-weight:600}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:2px solid var(--t);padding-bottom:10px;margin-bottom:14px}
+.hd h1{font:600 44px/1 "EB Garamond",serif;margin:0;letter-spacing:-.2px}.hd .s{font:italic 600 20px/1.2 "EB Garamond",serif;margin-top:5px}
+.hd .r{text-align:right;font:700 13px/1.45 Lato,sans-serif;flex:none}.hd .r b{display:block;font:600 24px/1.15 "EB Garamond",serif}
+.draft{color:#b00012;font:italic 600 38px/1 "EB Garamond",serif}
+.run{display:flex;justify-content:space-between;font:700 11.5px Lato,sans-serif;border-bottom:1.5px solid var(--t);padding-bottom:6px;margin-bottom:12px}
+.bar{background:var(--t);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:4px 9px;font:600 18.5px/1.15 "EB Garamond",serif;margin-top:11px}.bar span{font:700 12px Lato,sans-serif}.pc>.bar:first-child,.hd+.bar,.run+.bar{margin-top:0}
+.sub{background:var(--t2);padding:4px 9px;font:900 12px/1.3 Lato,sans-serif;display:flex;justify-content:space-between;gap:12px}.sub span{font-weight:700}
+.ch{background:var(--t1);font:700 11px/1.3 Lato,sans-serif;padding:4px 9px}.row{border-bottom:1px solid var(--ln);padding:6px 9px;align-items:start}.row small{display:block;font-size:11.5px}
+.ch,.row{display:grid;gap:10px}
+.facts{display:grid;grid-template-columns:118px 1fr 90px 1fr;border:1px solid #111;border-width:1px 0 0 1px;margin-bottom:14px}.facts>*{border:1px solid #111;border-width:0 1px 1px 0;padding:4px 9px}.facts dt{background:var(--t);color:#fff;border-bottom-color:var(--ln);font:700 11.5px/1.4 Lato,sans-serif}.facts dt:nth-last-of-type(-n+2){border-bottom-color:#111}.facts dd{margin:0;font-size:13px}.facts dd.big{font:600 18px/1.1 "EB Garamond",serif}
+.bx{width:17px;height:17px;border:1.5px solid #111;display:block}.no{color:#b00012;font-weight:700}
+.f5{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #111;margin-bottom:16px}.f5 div{padding:6px 10px 7px;border-left:1px solid #111;font-size:13.5px;font-weight:700}.f5 div:first-child{border:0}.f5 span{display:block;font:400 11.5px Lato,sans-serif}.f5 small{display:block;font:400 11.5px/1.3 Lato,sans-serif}
+/* festival plan. A conflict is a sentence in a closed box; a round is a run of deadlines with its name in the margin */
+.cfl{border:solid #111;border-width:0 2.5px}.cfl.a{border-top-width:2.5px}.cfl.z{border-bottom-width:2.5px;margin-bottom:20px}.cfl:not(.a)>div{border-top:1px solid var(--ln)}.cfl h2{font:600 23px/1.1 "EB Garamond",serif;margin:0;padding:7px 14px 9px;background:var(--t);color:#fff}
+.cfl>div{display:grid;grid-template-columns:142px minmax(0,1fr);gap:16px;padding:9px 14px;font-size:13.5px;line-height:1.4}.cfl>div+div{border-top:1px solid var(--ln)}.cfl>div>b:first-child{font-weight:900}
+.fg{display:grid;grid-template-columns:142px 92px minmax(0,1fr) 88px 112px 74px;gap:0;font-size:13.5px}.fg>*{padding-right:14px}.fg>.f{padding-right:0}.fh{font:900 12px/1.3 Lato,sans-serif;padding-bottom:6px}
+.fr h3{padding-right:14px;font:600 23px/1.05 "EB Garamond",serif;margin:0}.fr h3 small{display:block;font:400 12.5px/1.35 Lato,sans-serif;margin-top:4px}.fr>div{padding-top:8px;padding-bottom:9px;border-top:1px solid var(--ln)}.fr.a{border-top:2px solid var(--t)}.fr.a>div{border-top:0}.fr.a h3{padding-top:8px}.fr.z{padding-bottom:14px}
+.fr b{font-size:14.5px;display:block;line-height:1.25}.fr small{display:block;font-size:12px;line-height:1.35}.fr .d{font-weight:900;font-size:14.5px}.fr .d small{font-weight:400}.fr .f{text-align:right}.fh .f{text-align:right}
+.out{border-top:2px solid var(--t);padding-top:9px;font-size:13px;line-height:1.5}
+/* screening plan. Where to be: large. Clashes sit beside it. What to say: its own page, in reading size */
+.prm{font:600 27px/1.1 "EB Garamond",serif;margin:2px 0 14px}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) 206px;gap:24px;margin-bottom:20px}.sw.one{grid-template-columns:minmax(0,1fr)}
+.sr{display:grid;grid-template-columns:116px 96px minmax(0,1fr);gap:14px;align-items:baseline;padding:11px 0 12px;border-top:1px solid var(--ln)}.sr:first-child{border-top:2px solid var(--t)}.sr b{font:600 23px/1.15 "EB Garamond",serif}.sr .v{font-weight:700;font-size:15px}
+.cla{background:var(--t2);padding:11px 14px 13px;font-size:13.5px}.cla h3,.emb h3{font:900 13px/1.3 Lato,sans-serif;margin:0 0 4px}
+.emb{border:1.5px solid #111;padding:10px 14px 12px;margin-bottom:24px;font-size:14px}.emb h3{font:600 21px/1.15 "EB Garamond",serif}
+.js{display:grid;grid-template-columns:142px minmax(0,1fr);gap:18px}.js.a{border-top:2px solid var(--t);padding-top:11px}.js.z{padding-bottom:20px}.js h3{font:600 23px/1.05 "EB Garamond",serif;margin:0}.js p{margin:0;font-size:14px}
+.bk{display:grid;grid-template-columns:minmax(0,1.2fr) 130px minmax(0,1.2fr);gap:14px;font-size:13.5px;padding:7px 0;border-bottom:1px solid var(--ln)}.bk b{font-size:14.5px}.js.z .bk{border:0}.bk span i{display:block;font:400 11.5px/1.3 Lato,sans-serif}
+.tkh{font:600 30px/1.1 "EB Garamond",serif;margin:2px 0 14px}.tk{font:600 23px/1.32 "EB Garamond",serif;margin:0 0 15px;text-wrap:pretty}
+.qh{border-top:2px solid var(--t);padding-top:14px;margin-top:16px}.qa{padding:0 0 18px}.qa b{display:block;font-size:15.5px;line-height:1.35;margin-bottom:3px}.qa p{margin:0;font:600 20px/1.32 "EB Garamond",serif;text-wrap:pretty}
+/* delivery requirements: one chart, a column for each recipient */
+.dt{display:grid;grid-template-columns:var(--c)}.dt>*{padding:7px 11px;border-left:1px solid var(--ln);min-width:0;overflow-wrap:break-word}.dt>:first-child{border-left:0;padding-left:0}
+.dth{border-bottom:2.5px solid var(--t);align-items:end}.dth>*{border-color:transparent}.dth b{display:block;font:600 19px/1.12 "EB Garamond",serif}.dth small{display:block;font-size:12.5px;margin-top:3px;font-weight:700}
+.dtg{font:600 20px/1.1 "EB Garamond",serif;padding:15px 0 5px;border-bottom:1px solid #111}.dth+.dtg{padding-top:10px}
+.dtr{border-bottom:1px solid var(--ln);font-size:13px}.dtr b{font-size:14px;line-height:1.25;display:block}.dtr small{display:block;font:900 11.5px/1.35 Lato,sans-serif;margin-top:2px}
+.bkh{font:900 12px/1.3 Lato,sans-serif;padding:3px 0 0;border:0!important}.pg.land{width:1056px;height:816px}.pg.land .pc{height:678px}
+.sw.top .sr:first-child{border-top:0;padding-top:4px}.sw.top .cla{margin-top:4px}
