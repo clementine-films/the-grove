@@ -11,24 +11,35 @@ const FT={now:'2026-11-02',director:'Max Reyes',producer:'Arsh Dhillon',kind:'Na
   ['2027-01-14','Assembly Due','due','exp'],['2027-02-04','Rough Cut Due','due','exp',1],['2027-02-19','Feedback Screening','show','exp',1],['2027-03-05','Fine Cut Due','due','exp'],['2027-03-12','Picture Lock','lock','set',1],['2027-03-15','Music Spotting','meet','exp'],['2027-04-02','Color Grade Approved','lock','exp'],['2027-04-12','Final Mix Approved','lock','exp',1],['2027-04-19','Finished Master','lock','exp',1],['2027-05-21','Final Screening','show','set',1]]},
  {n:'Distribution',c:'#6f4d66',a:'2027-03-01',z:'2027-10-17',act:['Festival submissions','Festival premiere','Community screenings in farm towns'],m:[
   ['2027-03-01','Festival List Agreed','lock','exp'],['2027-03-09','First Festival Entry Due','due','set',1],['2027-04-26','Press Kit Due','due','exp'],['2027-06-01','Fall Festival Entries Due','due','exp',1],['2027-10-09','Festival Premiere','show','exp',1],['2027-10-17','Community Screening','show','exp',1]]}]};
-/* Team page: work periods. [work, start, end, stage 0-4, what it ends with, done|set|exp, [event, date, status]] ; no dates = not dated yet. All made up. */
-const WK=[
-['Money and Business',[['Preliminary Schedule and Budget','2026-07-20','2026-08-07',0,'Preliminary Budget Done','done'],['Financing and Grants','2026-08-10','2026-11-20',0,'Financing Secured','exp',['Grant Application','2026-09-15','done']],['Final Budget','2026-10-26','2026-11-13',1,'Final Budget Signed','set'],['Insurance','2026-11-16','2026-12-01',1,'Coverage in Place','exp'],['Union Paperwork','2026-11-24','2026-12-08',1,'Agreement Signed','exp'],['Final Expenses','2026-12-24','2027-01-08',2,'Books Closed','exp']]],
-['Script and Schedule',[['Drafts and Notes','2026-07-06','2026-10-09',0,'Script Lock','done',['Table Read','2026-08-14','done']],['Breakdown and Schedule','2026-10-12','2026-12-14',1,'Shooting Schedule Lock','set']]],
-['Crew',[['Cinematographer','2026-08-24','2026-09-18',0,'Confirmed','done'],['Production Designer','2026-09-07','2026-10-02',0,'Confirmed','done'],['1st AD','2026-09-14','2026-10-16',1,'Confirmed','done'],['Sound Mixer','2026-10-19','2026-11-13',1,'Confirmed','exp'],['Gaffer and Key Grip','2026-10-19','2026-11-20',1,'Confirmed','exp'],['Hair, Makeup and Costumes','2026-10-26','2026-11-20',1,'Confirmed','exp'],['Editor','2026-11-02','2026-12-11',1,'Confirmed','exp'],['Composer']]],
-['Cast',[['Casting Call','2026-10-12','2026-11-06',1,'Submissions Close','set'],['Auditions and Callbacks','2026-11-07','2026-11-24',1,'Cast Lock','exp'],['Fittings and Rehearsals','2026-11-28','2026-12-16',1,'Final Rehearsal','exp']]],
-['Locations',[['Scouting','2026-10-05','2026-11-15',1,'Locations Lock','exp'],['Agreements and Permits','2026-11-16','2026-12-11',1,'Permits Approved','exp',['Tech Scout','2026-12-05','exp']]]],
-['Design and Camera',[['Storyboards and Shot List','2026-11-09','2026-12-07',1,'Shot List Lock','exp'],['Sets, Props and Wardrobe','2026-11-09','2026-12-16',1,'Everything Secured','exp'],['Equipment','2026-11-16','2026-12-18',1,'Equipment Pickup','set']]],
-['Shoot and Wrap',[['Shoot','2026-12-19','2026-12-23',2,'Last Shoot Day','set'],['Returns and Wrap Book','2026-12-26','2027-01-08',2,'Wrap Book Signed','exp']]],
-['Post-Production',[['Assembly','2026-12-28','2027-01-14',3,'Assembly Done','exp'],['Rough Cut and Fine Cut','2027-01-15','2027-03-12',3,'Picture Lock','set',['Feedback Screening','2027-02-19','exp']],['Score, Sound and Color','2027-03-15','2027-04-12',3,'Final Mix Approved','exp'],['Titles and Finished Master','2027-04-05','2027-04-19',3,'Finished Master','exp']]],
-['Distribution',[['Festival Submissions','2027-03-01','2027-06-30',4,'Last Entry Due','exp',['First Entry Due','2027-03-09','set']],['Press Kit and Deliveries','2027-04-12','2027-05-14',4,'Deliveries Complete','exp'],['Screenings','2027-05-21','2027-10-09',4,'Festival Premiere','exp',['Final Screening','2027-05-21','set']]]]];
-/* Short film, by week, to the shoot. n: work [name, start, end, stage]; d: deadline [name, date, side] ; * = her own date or rule, the rest are placed for the drawing */
-const SF={film:'Spring Narrative',a:'2026-12-21',weeks:12,now:'2026-12-22',shoot:['2027-03-12','2027-03-14'],gates:[['2027-01-29','Crew Confirmed'],['2027-02-17','Script Lock']],rows:[
-['Script',[['Outline and First Draft','2026-12-22','2027-01-24',0],['Revisions','2027-01-25','2027-02-17',0],['Dialogue Revisions','2027-02-18','2027-03-09',1]],[['Script Due, Feb 10','2027-02-10']]],
-['Crew',[['Director Sends Asks','2026-12-28','2027-01-15',0],['Confirm Everyone','2027-01-16','2027-01-29',0]],[['Final Crew Meeting, Mar 8','2027-03-08']]],
-['Cast',[['Casting Call','2027-01-25','2027-02-05',1],['Auditions, Callbacks','2027-02-06','2027-02-21',1],['Rehearsals','2027-02-22','2027-03-10',1]],[['Cast Lock, Feb 21','2027-02-21']]],
-['Locations',[['Scouting','2027-01-11','2027-02-10',0],['Permits','2027-02-11','2027-03-11',1]],[['Park Check, Feb 10','2027-02-10','l'],['Permits Filed, Feb 22','2027-02-22'],['Tech Scout, Mar 5','2027-03-05','r']]],
-['Storyboard and Shot List',[['Moodboard, Storyboard','2027-01-30','2027-02-17',1],['Shot List','2027-02-18','2027-03-01',1]],[['Shot List Due, Mar 1','2027-03-01']]],
-['Set Needs',[['Elements List','2027-01-30','2027-02-17',1],['To Do','2027-02-18','2027-03-10',1]],[]],
-['Gear',[['Gear List','2027-02-18','2027-03-05',1]],[['NYU Checkout, Mar 10 to 11','2027-03-10']]],
-['Budget and Schedule',[['Budget','2027-01-30','2027-02-17',1],['Schedule','2027-02-18','2027-03-10',1]],[['Budget Signed Off, Feb 17','2027-02-17','l'],['Schedule Lock, Mar 10','2027-03-10']]]]};
+/* Page 1, prep to the shoot. One structure for every film; each production fills it in.
+   row: [name, stretches of work [name, start, end, stage], due dates [date, end|'', name]] ; a row with nothing in it doesn't print */
+const PREP={
+spring:{film:'Spring Narrative',a:'2026-12-21',shoot:['2027-03-12','2027-03-14'],rows:[
+ ['Script',[['Writing and Revisions','2026-12-22','2027-02-17',0]],[['2027-02-10','','Script Due'],['2027-02-17','','Structural Script Lock'],['2027-02-26','','Table Read']]],
+ ['Crew',[['Crew Asks','2026-12-28','2027-01-31',1]],[['2027-01-08','','Final Crew Asks Sent'],['2027-01','','All Crew Confirmed'],['2027-03-08','','Key Unit Meeting']]],
+ ['Cast',[['Casting','2027-01-18','2027-02-19',1]],[['2027-02-12','2027-02-14','Casting Sessions'],['2027-02-19','','Cast Offers Out'],['2027-03-05','2027-03-07','Rehearsal']]],
+ ['Locations',[['Scouting','2027-01-11','2027-02-19',1],['Permits','2027-02-20','2027-03-05',1]],[['2027-02-19','','Park Check'],['2027-02-26','','Park Application and MOME Filed'],['2027-03-02','2027-03-04','Tech Scout'],['2027-03-05','','Permits and COIs in Hand']]],
+ ['Storyboards and Shot List',[['Storyboards and Shot List','2027-02-01','2027-03-02',1]],[['2027-03-01','2027-03-02','Shot List and Lighting Review'],['2027-03-02','','Shot List Done']]],
+ ['Sets, Props and Wardrobe',[['Sets, Props and Wardrobe','2027-02-08','2027-03-10',1]],[]],
+ ['Equipment',[],[['2027-03-05','','Rentals Ordered'],['2027-03-10','2027-03-11','NYU Equipment Checkout']]],
+ ['Schedule and Budget',[['Schedule','2027-02-01','2027-02-14',1],['Budget','2027-02-15','2027-03-05',1]],[['2027-03-10','','Schedule Lock'],['2027-03-10','','Call Sheet Out']]],
+ ['Paperwork',[],[['2027-02-19','','RM Paperwork, If Level 3'],['2027-02-26','','Production Review Package']]]]},
+second:{film:'2nd Year Film',a:'2027-08-30',shoot:['2027-11-08','2027-11-13'],rows:[
+ ['Crew',[['Recruiting','2027-08-30','2027-10-03',1]],[['2027-10-04','','Crew Finalized']]],
+ ['Cast',[['Casting Call','2027-08-30','2027-09-12',1],['Auditions','2027-09-13','2027-10-03',1],['Callbacks','2027-10-04','2027-10-17',1],['Rehearsals','2027-10-25','2027-11-07',1]],[['2027-10-18','','Cast Finalized']]],
+ ['Locations',[['Scouting','2027-08-30','2027-10-03',1],['Location Agreements','2027-10-04','2027-10-24',1]],[['2027-10-04','','All Locations Secured'],['2027-10-25','','Location Contracts Complete']]],
+ ['Storyboards and Shot List',[['Storyboards','2027-10-18','2027-10-31',1]],[['2027-11-01','','Storyboards Complete']]],
+ ['Sets, Props and Wardrobe',[['Sets, Props and Wardrobe','2027-10-04','2027-10-31',1]],[['2027-11-01','','Sets, Props and Wardrobe Ready']]],
+ ['Equipment',[],[['2027-09-27','','Equipment Rentals Reserved'],['2027-11-05','','Rental Pickup']]],
+ ['Schedule and Budget',[['Schedule','2027-08-30','2027-09-12',1],['Budget','2027-09-13','2027-09-26',1],['Call Sheets','2027-10-25','2027-11-07',1]],[['2027-09-13','','Shooting Schedule Complete'],['2027-09-27','','Budget Finalized']]],
+ ['Paperwork',[['Union Contracts','2027-10-11','2027-10-24',1]],[['2027-09-27','','Insurance Secured'],['2027-10-25','','Union Paperwork Complete']]]]},
+feature:{film:'Feature, 6-Week Shoot',a:'2027-01-11',shoot:['2027-03-08','2027-04-16'],rows:[
+ ['Script',[['Script Changes','2027-01-11','2027-02-26',1]],[['2027-02-26','','Script Finalized']]],
+ ['Crew',[['Crew Starts','2027-01-11','2027-03-05',1]],[['2027-01-11','','Line Producer, Locations, Casting'],['2027-01-18','','Production Designer'],['2027-01-25','','1st AD, Costume Designer'],['2027-02-01','','Property Master, Set Decorator'],['2027-02-08','','Director of Photography'],['2027-02-22','','Gaffer, Key Grip, Hair and Makeup'],['2027-03-05','','Sound Mixer']]],
+ ['Cast',[['Casting','2027-01-11','2027-02-28',1]],[['2027-03-01','','Casting Complete, Contracts Sent'],['2027-03-01','2027-03-05','Rehearsals and Read-Through']]],
+ ['Locations',[['Scouting','2027-01-11','2027-02-21',1],['Permits','2027-02-22','2027-03-05',1]],[['2027-02-22','2027-02-26','Tech Scout'],['2027-02-26','','Locations Lock']]],
+ ['Storyboards and Shot List',[],[['2027-03-03','','Shot List Review']]],
+ ['Sets, Props and Wardrobe',[['Sets, Props and Wardrobe','2027-01-18','2027-03-05',1]],[['2027-02-26','','Final Changes to the Look']]],
+ ['Equipment',[['Bids','2027-02-22','2027-02-28',1]],[['2027-03-01','','Equipment Ordered'],['2027-03-04','','Equipment Checkout']]],
+ ['Schedule and Budget',[['Schedule','2027-01-11','2027-01-31',1],['Department Budgets','2027-02-01','2027-02-26',1]],[['2027-02-19','','Final Budget Review'],['2027-02-26','','Final Budget Signed'],['2027-03-01','','Final Shooting Schedule'],['2027-03-02','','Final Production Meeting']]],
+ ['Paperwork',[['Insurance, Unions, Clearances','2027-01-11','2027-02-28',1]],[['2027-03-01','','SAG Bond Posted']]]]}};
