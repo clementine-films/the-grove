@@ -54,13 +54,13 @@ const D={
   if(!o.dep){
    for(let s=0;s<ds.length;s+=8){const R=ds.slice(s,s+8);const c=`--c:190px 74px repeat(${ds.length>8?8:R.length},minmax(0,1fr))`;
     const cell=L=>R.map(d=>`<span>${L.filter(x=>x.days.includes(d)).length||''}</span>`).join('');
-    b.push({k:'ch',h:`<div class="snp${s?' nx':''}">${s?'':'<h2>Across the Production</h2>'}<div class="sg sh1" style="${c}"><span></span><span></span><span style="grid-column:span ${R.length}">Elements Working Each Shoot Day</span></div><div class="sg shd" style="${c}"><span>Department</span><span>${s?'':'Elements'}</span>${R.map(d=>`<span>Day ${d}<small>${md(DAYS[d])}</small></span>`).join('')}</div></div>`});
+    b.push({k:'ch',h:`<div class="snp${s?' nx':''}">${s?'':'<h2>Production Summary</h2>'}<div class="sg sh1" style="${c}"><span></span><span></span><span style="grid-column:span ${R.length}">Elements per Shoot Day</span></div><div class="sg shd" style="${c}"><span>Department</span><span>${s?'':'Elements'}</span>${R.map(d=>`<span>Day ${d}<small>${md(DAYS[d])}</small></span>`).join('')}</div></div>`});
     cats.slice().sort((p,q)=>of(q[0]).length-of(p[0]).length).forEach(([k,col])=>b.push({k:'row',h:`<div class="sg" style="${c}"><b class="dt"><i style="background:${col}"></i>${e(deptN(k))}</b><span>${s?'':of(k).length}</span>${cell(of(k))}</div>`}));
     b.push({k:'row',h:`<div class="sg tot" style="${c}"><b>All Departments</b><span>${s?'':all.length}</span>${cell(all)}</div>`})}
    const m=all.filter(x=>x.days.length>1).sort((p,q)=>q.days.length-p.days.length||p.n.localeCompare(q.n)),z=all.filter(x=>x.sc.length&&!x.days.length||!x.sc.length);
-   const two=[['Working More Than One Shoot Day',m,x=>`${x.days.slice(0,-1).join(', ')} and ${x.days.at(-1)}`,'Days'],['No Shoot Day Yet',z,x=>x.sc.length?x.sc.join(', '):'Not in a scene yet','Scenes']].filter(t=>t[1].length);
+   const two=[['Multi-Day Elements',m,x=>x.days.join(', '),'Days'],['Unscheduled Elements',z,x=>x.sc.length?x.sc.join(', '):'Not in a scene yet','Scenes']].filter(t=>t[1].length);
    two.forEach(([t,L,f,col])=>{const top=c=>`<div class="wk"><h3>${t}${c}</h3><div class="wr wh"><span>Department</span><span>Item</span><span>${col}</span></div></div>`;b.push({k:'ch',h:top(''),again:top(' · Continued')});
-    L.forEach(x=>b.push({k:'row',h:`<div class="wr"><span class="dt"><i style="background:${(CATS.find(c=>c[0]===x.cat)||[])[1]||'transparent'}"></i>${e(deptN(x.cat))}</span><b>${e(x.n)}</b><span>${e(f(x))}</span></div>`}))});
+    L.forEach(x=>b.push({k:'row',h:`<div class="wr"><span class="dt"><i style="background:${(CATS.find(c=>c[0]===x.cat)||[])[1]||'transparent'}"></i>${e(deptN(x.cat))}</span><span><b>${e(x.n)}</b>${x.q>1?` (${x.q}x)`:''}</span><span>${e(f(x))}</span></div>`}))});
    b.push({k:'page',run:1})}
   cats.forEach(([k,col])=>{const L=of(k);
    if(!o.dep)b.push({k:'bar',h:`<div class="dpt"><b>${e(deptN(k))}</b><i style="background:${col}"></i><span>${plur(L.length,'Element')}</span></div>`});
