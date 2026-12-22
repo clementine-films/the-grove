@@ -14,7 +14,7 @@ for(const f of L.features){const polys=f.geometry.type==='Polygon'?[f.geometry.c
   for(const poly of polys){const r=poly[0];const out=[];let last=null;for(const [x,y] of r){const p=[Math.round(x*10)/10,Math.round(y*10)/10];if(last&&Math.abs(p[0]-last[0])<.35&&Math.abs(p[1]-last[1])<.35)continue;out.push(p);last=p}if(out.length>3)rings.push(out)}}
 // city of each starter festival (lon, lat)
 const C={'Boulder, CO':[-105.27,40.01],'Cannes':[7.02,43.55],'Berlin':[13.4,52.52],'Venice':[12.34,45.44],'Locarno':[8.8,46.17],'Rotterdam':[4.48,51.92],'Toronto':[-79.38,43.65],'Austin, TX':[-97.74,30.27],
- 'London':[-0.13,51.51],'Palm Springs, CA':[-116.55,33.83],'Clermont-Ferrand':[3.09,45.78],'Aspen, CO':[-106.82,39.19],'Tampere':[23.76,61.5],'Bristol':[-2.59,51.45],'Los Angeles, CA':[-118.24,34.05],'Oberhausen':[6.86,51.47],
+ 'London':[-0.13,51.51],'Palm Springs, CA':[-116.55,33.83],'Clermont-Ferrand':[3.09,45.78],'Aspen, CO':[-106.82,39.19],'Telluride, CO':[-107.81,37.94],'Tampere':[23.76,61.5],'Bristol':[-2.59,51.45],'Los Angeles, CA':[-118.24,34.05],'Oberhausen':[6.86,51.47],
  'Cleveland, OH':[-81.69,41.5],'Orlando, FL':[-81.38,28.54],'Atlanta, GA':[-84.39,33.75],'Nashville, TN':[-86.78,36.16],'Seattle, WA':[-122.33,47.61],'Chicago, IL':[-87.63,41.88],'Indianapolis, IN':[-86.16,39.77],
  'Providence, RI':[-71.41,41.82],'Ann Arbor, MI':[-83.74,42.28],'Philadelphia, PA':[-75.17,39.95],'New York, NY':[-74.0,40.71],'Savannah, GA':[-81.1,32.08],'Potsdam':[13.06,52.39],'Toruń':[18.6,53.01],
  'Brooklyn, NY':[-73.95,40.65],'East Hampton, NY':[-72.18,40.96],'Woodstock, NY':[-74.12,42.04],'Montclair, NJ':[-74.21,40.82],'San Sebastián':[-1.98,43.32],'Busan':[129.08,35.18],'Melbourne':[144.96,-37.81],

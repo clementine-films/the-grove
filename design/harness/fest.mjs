@@ -134,8 +134,8 @@ export default async (page,ok,shot,errs)=>{
   ok('tab renamed',await page.locator('.gh-tabs button:has-text("Rules & Requirements")').count()===1);
   for(let k=0;k<2;k++)for(const s of ['Permits','Festivals','Awards','Unions']){await page.locator(`.gh-ruseg button:text-is("${s}")`).click();await w(700);ok(`segment ${s} #${k+1}`,s==='Festivals'||s==='Awards'?await page.locator('.fl-top h1').textContent()===s:await page.locator('#gHome h1').first().textContent()===s)}
   await page.locator('.gh-ruseg button:text-is("Festivals")').click();await w(800);
-  ok('77 starter sheets',(await page.locator('.fl-foot').textContent()).includes('77 sheets'));
-  for(let k=0;k<2;k++){await page.locator('.fl-card:has-text("Dormant")').click();await w(400);ok('dormant filter #'+(k+1),(await page.locator('.fl-lib tbody tr').count())===(k===0?3:77))}
+  ok('79 starter sheets',(await page.locator('.fl-foot').textContent()).includes('79 sheets'));
+  for(let k=0;k<2;k++){await page.locator('.fl-card:has-text("Dormant")').click();await w(400);ok('dormant filter #'+(k+1),(await page.locator('.fl-lib tbody tr').count())===(k===0?3:79))}
   // P13 (Dec 21): the account page shows The Grove's sheets read-only; each film keeps its own, in its Festival Plan
   await page.locator('.fl-q').fill('urbanworld');await w(500);await page.locator('.fl-lib tr:has-text("Urbanworld")').click();await w(600);
   ok('account sheet opens',(await page.locator('.fl-top h1').textContent())==='Urbanworld Film Festival');

@@ -59,7 +59,7 @@
     return did}
   function putOv(fid){const h=FH();const o=LY().ov[fid];if(!h||!o||!ed())return;h.put('fsl~'+enc(fid),{t:'fsl',ar:'fest',w:['fest'],d:Object.assign(clone(o),{fid})})}
   function putOwn(id){const h=FH();const o=LY().own[id];if(!h||!o||!ed())return;h.put('fso~'+enc(id),{t:'fso',ar:'fest',w:['fest'],d:Object.assign(clone(o),{id})})}
-  const CATS=[['elite','Elite'],['shorts','Shorts festivals'],['second tier','Second tier'],['special focus','Special focus'],['student','Student'],['regional','Regional']];
+  const CATS=[['elite','Elite'],['renowned','Renowned'],['shorts','Shorts festivals'],['second tier','Second tier'],['special focus','Special focus'],['student','Student'],['regional','Regional']];
   const catName=k=>(CATS.find(c=>c[0]===k)||[k,k||'—'])[1];
   const KINDS=['deadline','fee','runtime','completion','premiere','online','prior festivals','one entry','new cut','student','screener format','exhibition format','subtitles','credit cap','qualifies for','other'];
   const DATED=new Set(['deadline','fee','completion','dates']);
