@@ -40,13 +40,12 @@
 .gs{display:grid;grid-template-columns:200px minmax(0,1fr) 250px;gap:16px;border-top:3px solid;padding:8px 0 10px}.gs h3{font:600 24px/1.02 "EB Garamond",serif;margin:0;white-space:nowrap}.gs p{margin:4px 0 0;font-size:13px;font-weight:700}.gs p.nowp{font:italic 600 16px/1.2 "EB Garamond",serif;margin-top:2px}
 .gs ul{margin:0;padding:0 0 0 14px;list-style:disc;font-size:13px;line-height:1.42}.gs .mr{padding:1.3px 0;font-size:13px}.gs+.ky{border-top:1px solid var(--ln);padding-top:9px;margin-top:2px}
 .gs .mr{grid-template-columns:13px 46px minmax(0,1fr)}.gs+.ky{gap:4px 10px;font-size:11px}.gs+.ky span{gap:5px}
-/* page 1, prep to the shoot */
-.pt{--n:132px}.ph{display:grid;grid-template-columns:var(--n) 520px 1fr;height:40px;align-items:end;border-bottom:2px solid var(--t)}.ph>div{position:relative;height:40px}.ph div span{position:absolute;bottom:4px;font:700 12px/14px Lato,sans-serif;white-space:nowrap}.ph div b{display:block;font:600 19px/1 "EB Garamond",serif;margin-bottom:3px}.ph>b{font:600 19px/1 "EB Garamond",serif;padding:0 0 5px 28px}
+/* page 1, script to the shoot */
+.pt{--n:170px;--w:490px}.ph{display:grid;grid-template-columns:var(--n) var(--w) 1fr;height:38px;align-items:end;border-bottom:2px solid var(--t);margin-top:-6px}.ph>div{position:relative;height:38px}.ph div span{position:absolute;bottom:3px;font:700 11.5px/14px Lato,sans-serif;white-space:nowrap}.ph div b{display:block;font:600 18px/1 "EB Garamond",serif;margin-bottom:2px}.ph>b{font:600 18px/1 "EB Garamond",serif;padding:0 0 4px 18px}.ph div .so{width:44px;text-align:center}
 .pb{position:relative}.ps{position:absolute;top:0;bottom:0;background:#ff8a73}
-.pt section{display:grid;grid-template-columns:var(--n) 520px 1fr;border-bottom:1px solid #dedede;padding:6px 0;min-height:42px;box-sizing:border-box;align-items:center;position:relative}.pt h3{font:600 17px/1.02 "EB Garamond",serif;margin:0;padding-right:12px}
-.pw{position:relative;height:24px}.pw i{position:absolute;top:0;height:24px;font:700 12.5px/24px Lato,sans-serif;color:#111;padding-left:8px;box-sizing:border-box;white-space:nowrap;overflow:hidden}.pw .g0{background:#ffe27a}.pw .g1{background:#b5e1f8}
-.pw u{position:absolute;top:20px;height:10px;border-radius:5px;background:#0873b8;box-shadow:0 0 0 1.5px #fff}
-.pt ul{list-style:none;margin:0;padding:0 0 0 28px;font-size:13px;line-height:16.5px}.pt li{display:grid;grid-template-columns:78px 1fr;white-space:nowrap}.pt li b{font-weight:900}
-.pw em{position:absolute;top:0;font:700 12.5px/24px Lato,sans-serif;white-space:nowrap}.ph div .so{width:44px;text-align:center}
-.pt ul{padding-left:20px}.pt li{grid-template-columns:86px 1fr}.ph>b{padding-left:20px}
-.pt section{min-height:38px;padding:4px 0}.pt ul{line-height:15.5px}
+.pb h2{position:relative;font:600 17px/20px "EB Garamond",serif;margin:0;padding:0 0 1px 7px}.pb h2.g0{background:#ffe27a}.pb h2.g1{background:#b5e1f8}
+.pt section{display:grid;grid-template-columns:var(--n) var(--w) 1fr;border-bottom:1px solid #dedede;padding:2px 0;min-height:27px;box-sizing:border-box;align-items:center;position:relative}.pt h3{font:700 13px/1.1 Lato,sans-serif;margin:0;padding-left:7px;white-space:nowrap}
+.pw{position:relative;height:20px}.pw i{position:absolute;top:0;height:18px;font:700 12px/18px Lato,sans-serif;color:#111;padding-left:7px;box-sizing:border-box;white-space:nowrap;overflow:hidden}.g0 .pw i{background:#ffe27a}.g1 .pw i{background:#b5e1f8}.pw em{position:absolute;top:0;font:700 12px/18px Lato,sans-serif;white-space:nowrap}
+.pw u{position:absolute;top:13px;height:9px;border-radius:5px;background:#0873b8;box-shadow:0 0 0 1.5px #fff}.g0 .pw u{background:#c98a00}
+.pt ul{list-style:none;margin:0;padding:0 0 0 18px;font-size:12.5px;line-height:14.6px}.pt li{display:grid;grid-template-columns:82px 1fr;white-space:nowrap}.pt li b{font-weight:900}
+.pw{height:25px}.pw i,.pw em{height:16px;line-height:16px}.pw u{top:17px;height:8px;border-radius:4px;box-shadow:none}.pt section{padding:1px 0}
