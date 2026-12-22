@@ -1,0 +1,19 @@
+// node shots.mjs OUT : every print, every option, overflow and overlap checks
+import {chromium} from '/home/claude/harness/node_modules/playwright-core/index.mjs';import fs from 'fs';
+const out=process.argv[2];fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const errs=[];
+const p=await b.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>errs.push(String(e)));
+const U='http://127.0.0.1:8000/design/print-four/index.html';await p.goto(U);await p.waitForSelector('.pg');
+const chk=async n=>{const r=await p.evaluate(()=>[...document.querySelectorAll('.pg')].map((g,i)=>{const c=g.querySelector('.pc');const z=g.getBoundingClientRect().width/816;const C=c.getBoundingClientRect();const bad=[];for(const x of c.querySelectorAll('*')){const r=x.getBoundingClientRect();if(r.bottom>C.bottom+2||r.right>C.right+1.5)bad.push(x.className||x.tagName);if(x.children.length===0&&x.scrollWidth>x.clientWidth+1&&x.clientWidth)bad.push('wide:'+x.textContent.slice(0,30))}return bad.length?[i+1,[...new Set(bad)].slice(0,4)]:0}).filter(Boolean));const N=await p.locator('.pg').count();console.log(n,N,'pages',r.length?'BAD '+JSON.stringify(r.slice(0,4)):'ok')};
+const snap=async(n,L)=>{await chk(n);for(const i of L){const h=await p.evaluateHandle(i=>document.querySelectorAll('.pg')[i],i);await p.evaluate(i=>{const g=document.querySelectorAll('.pg')[i].cloneNode(true);const d=document.createElement('div');d.id='one';d.style.cssText='position:absolute;left:0;top:0;z-index:99';d.appendChild(g);document.body.appendChild(d)},i);await p.locator('#one .pg').screenshot({path:`${out}/${n}-${i+1}.png`});await p.evaluate(()=>document.getElementById('one').remove())}};
+const tab=t=>p.click(`[data-t=${t}]`);
+await snap('chain',[0,1]);await p.click('[data-v=draft]');await snap('draft',[0]);
+await tab('needs');await snap('needs',[0,1]);await p.selectOption('[data-p=who]','Sam Cole');await snap('sam',[0]);await p.selectOption('[data-p=who]','');for(const v of ['scene','person'])  {await p.click(`[data-v=${v}]`);await chk('needs '+v)}
+for(const d of [1,2,3,5])await p.click(`[data-d="${d}"]`);await p.click('[data-v=dept]');await snap('day4',[0]);
+await tab('contact');await snap('contact',[0,1]);
+await tab('scene');await snap('scene',[0,13]);await p.selectOption('[data-p=kind]','Props');await snap('props',[0,6,13]);await p.click('[data-v=shoot]');await chk('props shoot');for(const k of ['Set dressing','Wardrobe','Makeup & hair','Vehicles']){await p.selectOption('[data-p=kind]',k);await chk(k)}
+await p.click('[data-g=bw]');await p.selectOption('[data-p=kind]','meeting');await snap('bw',[12]);await p.click('[data-g=bw]');
+await p.screenshot({path:out+'/view.png'});await p.click('[data-n="1"]');await p.waitForTimeout(700);console.log('next:',await p.textContent('#cnt'));await p.click('[data-n="-1"]');await p.waitForTimeout(700);console.log('back:',await p.textContent('#cnt'));
+await tab('type');await p.fill('[data-det=w]','TYPED HERE');await p.click('[data-add=q]');await p.keyboard.type('New question?');await p.screenshot({path:out+'/type.png',fullPage:true});await tab('scene');await p.click('[data-v=story]');console.log('typed shows:',await p.evaluate(()=>/TYPED HERE/.test(document.querySelector('.view').textContent)&&/New question/.test(document.querySelector('.view').textContent)));
+await tab('diff');await p.screenshot({path:out+'/diff.png',fullPage:true});
+const m=await b.newPage({viewport:{width:390,height:844}});m.on('pageerror',e=>errs.push(String(e)));for(const t of ['chain','needs','type','diff']){await m.goto('about:blank');await m.goto(U+'#'+t);await m.waitForTimeout(900);console.log('phone',t,'overflow',await m.evaluate(()=>document.documentElement.scrollWidth-innerWidth));await m.screenshot({path:`${out}/ph-${t}.png`})}
+console.log(errs);await b.close();

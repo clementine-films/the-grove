@@ -1,0 +1,39 @@
+@font-face{font-family:"EB Garamond";font-weight:600;src:url(fonts/eb-garamond-latin-600-normal.woff2)}@font-face{font-family:"EB Garamond";font-weight:600;font-style:italic;src:url(fonts/eb-garamond-latin-600-italic.woff2)}
+@font-face{font-family:Lato;font-weight:400;src:url(fonts/lato-latin-400-normal.woff2)}@font-face{font-family:Lato;font-weight:700;src:url(fonts/lato-latin-700-normal.woff2)}@font-face{font-family:Lato;font-weight:900;src:url(fonts/lato-latin-900-normal.woff2)}
+/* ---- the printed page: letter, half-inch margins */
+.pg{--t1:color-mix(in srgb,var(--t) 13%,#fff);--t2:color-mix(in srgb,var(--t) 32%,#fff);--ln:#cfc4b4;width:816px;height:1056px;background:#fff;color:#111;position:relative;overflow:hidden;font:400 12.5px/1.35 Lato,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+.pg.bw{filter:grayscale(1)}
+.pg *{box-sizing:border-box}
+.pc{position:absolute;left:48px;right:48px;top:48px;height:918px}
+.pf{position:absolute;left:48px;right:48px;bottom:36px;display:flex;align-items:center;gap:16px;font:700 10.5px Lato,sans-serif}.pf .mk{background:var(--t);color:#fff;padding:4px 9px}.pf .nm{flex:1;text-align:center}
+.G{font-family:"EB Garamond",Garamond,serif;font-weight:600}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:2px solid var(--t);padding-bottom:10px;margin-bottom:14px}
+.hd h1{font:600 44px/1 "EB Garamond",serif;margin:0;letter-spacing:-.2px}.hd .s{font:italic 600 20px/1.2 "EB Garamond",serif;margin-top:5px}
+.hd .r{text-align:right;font:700 13px/1.45 Lato,sans-serif;flex:none}.hd .r b{display:block;font:600 24px/1.15 "EB Garamond",serif}
+.draft{color:#b00012;font:italic 600 38px/1 "EB Garamond",serif}
+.run{display:flex;justify-content:space-between;font:700 11.5px Lato,sans-serif;border-bottom:1.5px solid var(--t);padding-bottom:6px;margin-bottom:12px}
+.bar{background:var(--t);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:4px 9px;font:600 18.5px/1.15 "EB Garamond",serif;margin-top:11px}.bar span{font:700 12px Lato,sans-serif}.pc>.bar:first-child,.hd+.bar,.run+.bar{margin-top:0}
+.sub{background:var(--t2);padding:4px 9px;font:900 12px/1.3 Lato,sans-serif;display:flex;justify-content:space-between;gap:12px}.sub span{font-weight:700}
+.ch{background:var(--t1);font:700 11px/1.3 Lato,sans-serif;padding:4px 9px}.row{border-bottom:1px solid var(--ln);padding:6px 9px;align-items:start}.row small{display:block;font-size:11.5px}
+.ch,.row{display:grid;gap:10px}
+.facts{display:grid;grid-template-columns:118px 1fr 90px 1fr;border:1px solid #111;border-width:1px 0 0 1px;margin-bottom:14px}.facts>*{border:1px solid #111;border-width:0 1px 1px 0;padding:4px 9px}.facts dt{background:var(--t1);font:700 11.5px/1.4 Lato,sans-serif}.facts dd{margin:0;font-size:13px}.facts dd.big{font:600 18px/1.1 "EB Garamond",serif}
+/* chain */
+.cg{grid-template-columns:36px 74px 142px 132px 116px 1fr;gap:8px}.cg .no{font:600 21px/1 "EB Garamond",serif}.row.cg{padding:3.5px 9px;font-size:12px}
+.say{border:1px solid #111;padding:7px 11px;font:600 15.5px/1.3 "EB Garamond",serif}
+.stamp{position:absolute;right:0;top:0;background:var(--t);color:#fff;padding:8px 16px;font:600 24px/1 "EB Garamond",serif}.scan{border:1px solid var(--ln);height:100%;padding:90px 70px}.scan h2{font:600 26px "EB Garamond",serif;text-align:center;margin:0 0 34px}.scan i{display:block;height:9px;background:#e9e4dc;margin:0 0 13px}.scan .sg{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:80px}.scan .sg b{border-top:1px solid #111;padding-top:6px;font-weight:400}
+/* needs */
+.ng{grid-template-columns:20px 38px 1fr 92px 150px;align-items:center}.row.ng{padding:4.5px 9px;font-size:13px}.ng .n{font-weight:700;font-size:14.5px}.ng .q{font:600 20px/1 "EB Garamond",serif;text-align:right}.bx{width:17px;height:17px;border:1.5px solid #111;display:block}
+.back{border:1.5px solid #111;margin-top:10px}.back>b{display:block;padding:5px 9px;font:900 12px Lato,sans-serif;border-bottom:1.5px solid #111}.back .row{padding:4.5px 9px}.back .row:last-child{border:0}.bg2{grid-template-columns:20px 38px 1fr 252px;align-items:center}
+/* contacts */
+.lg{grid-template-columns:216px 160px 116px 1fr}.row.lg{padding:3.1px 9px;font-size:13px}.lg .k{font-weight:700}
+/* breakdown */
+.sh{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;border-bottom:2px solid var(--t);padding-bottom:12px;margin-bottom:12px}.sh .no{min-width:104px;height:88px;border:1.5px solid #111;padding:0 14px;display:grid;place-items:center;font:600 66px/1 "EB Garamond",serif}.sh h1{font:600 29px/1.05 "EB Garamond",serif;margin:0}.sh .s{font:700 13px/1.4 Lato,sans-serif;margin-top:6px}.sh .dp{text-align:right;font:600 25px/1.05 "EB Garamond",serif;max-width:180px}.sh .dp i{display:block;height:7px;margin-bottom:8px}
+.f5{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #111;margin-bottom:12px}.f5 div{padding:5px 9px;border-left:1px solid #111;font-size:13.5px;font-weight:700}.f5 div:first-child{border:0}.f5 span{display:block;font:700 11px Lato,sans-serif;font-weight:400}
+.dn{font-weight:700}
+.syn{font:600 20px/1.3 "EB Garamond",serif;margin:0 0 14px}
+.dpt{display:grid;grid-template-columns:150px 1fr;border:1px solid #111;border-bottom:0}.dpt.z{border-bottom:1px solid #111}.dpt>.l{background:var(--t1);border-left:8px solid var(--c);border-right:1px solid #111;padding:8px 9px;font:900 13px/1.25 Lato,sans-serif}.dpt>.v{padding:7px 10px 8px}.dpt p{margin:0;padding:3px 0;font-size:14px}.dpt p b{font-size:15px}
+.qq{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:end;padding-top:7px}.qq b{font:italic 600 17px/1.2 "EB Garamond",serif}.qq i{border-bottom:1px solid #111;height:22px}
+.tb{display:grid;grid-template-columns:150px 74px 104px 98px 112px 1fr;border:1px solid #111;border-width:1px 0 0 1px}.tb>*{border:1px solid #111;border-width:0 1px 1px 0;padding:9px 8px;min-height:48px;font-size:14px}.tb .h{background:var(--t);color:#fff;font:700 12.5px Lato,sans-serif;min-height:0;padding:5px 8px}.tb .i{font-weight:700;font-size:15.5px}.tb .i small{display:block;font:400 12px Lato,sans-serif}
+.h3{color:var(--t);font:600 21px/1 "EB Garamond",serif;margin:17px 0 7px}.oth{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.oth p{margin:0;border-bottom:1px solid var(--ln);padding:5px 0;display:grid;grid-template-columns:112px 1fr;gap:8px}
+.wl i{display:block;border-bottom:1px solid #111;height:27px}
+.sumline{font:700 13px Lato,sans-serif;margin:10px 0 0}
