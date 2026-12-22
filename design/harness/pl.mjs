@@ -50,7 +50,7 @@ export default async (page,ok,shot,errs)=>{
   await page.fill('.pl-pay input[aria-label="Payment amount"] >> nth=0','200');await page.press('.pl-pay input[aria-label="Payment amount"] >> nth=0','Tab');await w(600);
   await click('.pl-pay button[aria-label="Remove payment"] >> nth=1');
   ok('payments: one kept with date + amount',await ev(i=>{const p=(GroveBoard.handle().sens(i)||{}).pays||[];return p.length===1&&p[0].d==='2027-02-01'&&p[0].a===200},id));
-  await click('.clp summary:text-is("Brand contact")');
+  await click('.clp summary:text-is("Brand Contact")');
   await page.fill('.clp input[aria-label="Brand or agency"]','Hudson Cider Co.');await page.press('.clp input[aria-label="Brand or agency"]','Tab');await w(500);
   await page.fill('.clp input[aria-label="Contact"]','Hana R.');await page.press('.clp input[aria-label="Contact"]','Tab');await w(500);
   ok('brand contact saved',await ev(i=>((GroveBoard.handle().sens(i)||{}).ct||{}).who==='Hana R.',id));
@@ -87,14 +87,14 @@ export default async (page,ok,shot,errs)=>{
   await click('.clp button:text-is("Passed")');ok('Passed',(await PL(id2)).pass===true);
   ok('passed brand no longer competes',await ev(i=>!GrovePlace.flags(Object.assign({},GroveBoard.handle().get(i).d,{id:i})).some(f=>f.t==='COMPETING BRAND'),id));
   await click('.clp button:text-is("Reopen")');ok('Reopen',(await PL(id2)).pass===false);
-  await click('.clp button:text-is("Not a placement")');await click('.clp button:has-text("Click again")');ok('Not a placement (click twice) keeps the clearance, drops the deal',await ev(i=>{const r=GroveBoard.handle().get(i);return r&&r.d&&!r.d.pl&&r.d.kind==='Brands & Logos'},id2));
+  await click('.clp button:text-is("Not A Placement")');await click('.clp button:has-text("Click again")');ok('Not a placement (click twice) keeps the clearance, drops the deal',await ev(i=>{const r=GroveBoard.handle().get(i);return r&&r.d&&!r.d.pl&&r.d.kind==='Brands & Logos'},id2));
   // director's view
   const seg=async n=>{if(phone){await ev(()=>GrovePlace.pick(null));await w(300)}await click(`.cl-top .cl-seg button:has-text("${n}")`);await ev(i=>GrovePlace.pick(i),id);await w(500)};
   await ev(i=>GrovePlace.pick(i),id);await w(600);
   await seg('Director');
-  ok('Director’s view: no Deal/Value columns, no deal, contact or agreement',await ev(()=>{const th=[...document.querySelectorAll('.cl-t th')].map(x=>x.textContent);const t=document.querySelector('.clp').textContent;return !th.includes('Deal')&&!th.includes('Value')&&!/Brand contact|Signed agreement|Payments|Fee/.test(t)&&/Promises/.test(t)&&/Checkpoints/.test(t)&&/Credit wording/.test(t)}));
+  ok('Director’s view: no Deal/Value columns, no deal, contact or agreement',await ev(()=>{const th=[...document.querySelectorAll('.cl-t th')].map(x=>x.textContent);const t=document.querySelector('.clp').textContent;return !th.includes('Deal')&&!th.includes('Value')&&!/Brand contact|Signed agreement|Payments/i.test(t)&&!/Fee/.test(t)&&/Promises/.test(t)&&/Checkpoints/.test(t)&&/Credit wording/.test(t)}));
   await shot('p03-director');
-  await seg('Producer');ok('back to Producer’s view',await ev(()=>/Brand contact/.test(document.querySelector('.clp').textContent)));
+  await seg('Producer');ok('back to Producer’s view',await ev(()=>/Brand contact/i.test(document.querySelector('.clp').textContent)));
   await seg('Director');await seg('Producer');ok('toggled twice more',await ev(()=>[...document.querySelectorAll('.cl-t th')].map(x=>x.textContent).includes('Deal')));
   // open to placement
   if(phone){await ev(()=>GrovePlace.pick(null));await w(400)}
@@ -129,11 +129,10 @@ export default async (page,ok,shot,errs)=>{
   const tl=await ev(()=>GroveTL.items().filter(x=>x.src==='Placements').map(x=>x.name));console.log('timeline',JSON.stringify(tl));
   ok('Production Timeline: placement dates',tl.some(n=>/Hudson Cider Co\. · Loan returned|Hudson Cider Co\. · payment/.test(n)));
   // prints
-  const pr=await ev(()=>{const a=GrovePlace.printSrc('pitch').h,b=GrovePlace.printSrc('obl').h;return {a,b}});
-  ok('Pitch sheet lists the open scene',/Open to placement/.test(pr.a)&&/Kitchen table|Could go here/.test(pr.a));
+  const pr={b:await ev(()=>GrovePlace.printSrc().h)};
+  ok('no Pitch Sheet button or facts (print came out Dec 21)',await ev(()=>!/Pitch Sheet/.test(document.querySelector('#main').textContent)));
   ok('Obligations sheet lists the promise by day',/Hudson Cider Co\./.test(pr.b)&&/Handled/.test(pr.b)&&/Day \d/.test(pr.b));
   await ev(h=>{const b=document.createElement('div');b.id='tstPrev';b.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;padding:20px';b.innerHTML=h;document.body.appendChild(b)},pr.b);await w(500);await shot('p04-obligations');await ev(()=>document.getElementById('tstPrev').remove());
-  await ev(h=>{const b=document.createElement('div');b.id='tstPrev';b.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;padding:20px';b.innerHTML=h;document.body.appendChild(b)},pr.a);await w(500);await shot('p05-pitch');await ev(()=>document.getElementById('tstPrev').remove());
   // clearances list tag
   await ev(()=>GroveShell.tool('clear','Clearances'));await w(1500);ok('Clearances list tags it PLACEMENT',await ev(()=>/PLACEMENT/.test(document.querySelector('#main').textContent)));
   await ev(i=>GroveClear.cpick(i),id);await w(600);await click('.clp button:text-is("Open in Placements")');ok('Open in Placements from the clearance',await ev(()=>page==='Placements'));
