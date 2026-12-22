@@ -1,0 +1,57 @@
+<h2 class="sr-only">A festival strategy that recalculates your three goals and your next move after each result.</h2>
+<style>
+#fs p{margin:0;line-height:1.45;font-size:15px}#fs .l{font-size:13px;color:var(--text-secondary);margin:0 0 6px}
+#fs .c{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+#fs .g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:0.5px solid var(--border)}#fs .g:first-of-type{border-top:0}
+#fs .g small,#fs small{font-size:13px;color:var(--text-secondary);grid-column:1/-1;line-height:1.4}#fs b{font-weight:500}
+#fs .s{font-size:13px;font-weight:500;padding:2px 9px;border-radius:8px;align-self:start}#fs .met{background:var(--bg-success);color:var(--text-success)}#fs .open{background:var(--bg-warning);color:var(--text-warning)}#fs .shut{background:var(--bg-danger);color:var(--text-danger)}
+#fs .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#fs button{min-height:44px}#fs .h button{min-height:36px;font-size:13px}
+</style>
+<div id="fs"><div class="h r" id="f1" role="group" aria-label="Goal that matters most" style="margin:0 0 12px"></div>
+<div class="c" id="n" aria-live="polite" aria-atomic="true"></div><div class="c" id="q"></div><div class="c" id="g"></div><div class="h r" id="d" style="margin:0"></div></div>
+<script>
+(function(){
+var F=[['qz','Quinzaine','May 2027',1,0,1,'by Feb 28'],['tr','Tribeca','June 2027',1,1,0,'by Feb 3'],['ps','Palm Springs ShortFest','June 2027',0,1,0,'by Feb 7'],['lo','Locarno','August 2027',1,1,1,'by Apr 22'],['te','Telluride','September 2027',1,0,0,'by Jul 1'],['sl','St. Louis','November 2027',0,1,0,'by Aug 2'],['su','Sundance','January 2028',1,1,0,'around Aug 31'],['sx','SXSW','March 2028',1,1,0,'around Oct 1']].map(function(x){return{k:x[0],n:x[1],w:x[2],maj:x[3],osc:x[4],abr:x[5],due:x[6]}});
+var G=['Premiere at an indie darling','Win an Oscar-qualifying prize','Screen at more than one major'],top=0,A=[];
+var by=function(k){return F.filter(function(f){return f.k===k})[0]},$=function(i){return document.getElementById(i)};
+var and=function(L){return L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1]},nm=function(L){return and(L.map(function(f){return f.n}))};
+function calc(A){var scr=A.filter(function(a){return a.r==='in'}).map(function(a){return by(a.k)}),done=A.map(function(a){return a.k});
+ var ab=scr.filter(function(f){return f.abr})[0],shut=F.filter(function(f){return f.k==='lo'&&ab&&ab.k!=='lo'});
+ var open=F.filter(function(f){return done.indexOf(f.k)<0&&shut.indexOf(f)<0}),mo=open.filter(function(f){return f.maj}),oo=open.filter(function(f){return f.osc});
+ var pend=A.filter(function(a){return a.r==='in'&&by(a.k).osc&&a.p===undefined}).map(function(a){return by(a.k)}),won=A.filter(function(a){return a.p===1}).map(function(a){return by(a.k)});
+ var first=scr[0],m=scr.filter(function(f){return f.maj}),S=[];
+ S[0]=first?(first.maj?['met','Met at '+first.n]:['shut','The premiere went to '+first.n]):mo.length?['open','Still possible at '+nm(mo)]:['shut','Every major has said no'];
+ S[1]=won.length?['met','Won at '+won[0].n]:pend.length+oo.length?['open',pend.length?'Up for a prize at '+nm(pend)+(oo.length?', then '+nm(oo):''):'Still possible at '+nm(oo)]:['shut','No qualifying festival left on this path'];
+ S[2]=m.length>1?['met',nm(m)]:m.length+mo.length>1?['open',m.length?m[0].n+' is one. '+(mo.length===1?mo[0].n+' is the last chance for a second':'Next chances: '+nm(mo)):'Needs two of '+nm(mo)]:['shut',m.length?'Only '+m[0].n+', and no majors left':'Fewer than two majors left'];
+ var prem=!first?'World premiere, unused':ab?(scr.some(function(f){return !f.abr})?'None left to offer':'North American premiere'):'International premiere';
+ return{scr:scr,shut:shut,open:open,mo:mo,oo:oo,S:S,prem:prem,first:first}}
+var rank=function(){return[top].concat([0,1,2].filter(function(i){return i!==top}))};
+function advise(s,nx){var f=rank().filter(function(i){return s.S[i][0]==='open'}),x=f[0],h,b=[];
+ if(x===undefined)return{h:s.S.every(function(v){return v[0]==='met'})?'All three goals are met. Play wherever your audience is':'Play every festival that says yes',b:[s.open.length?'The only rule left is staying offline until SXSW is over.':'You can also release it online now.']};
+ var use=function(z){return[!s.first&&z.maj&&s.S[0][0]==='open'?1:0,z.osc&&s.S[1][0]==='open'?2:0,z.maj&&s.S[2][0]==='open'?3:0].filter(Boolean)},best=s.open.slice().sort(function(a,b){return use(b).length-use(a).length})[0];
+ if(best&&use(best).length>1)b.push('Best target: '+best.n+'. It could help goals '+and(use(best))+' at once.');
+ if(x===0){h='Save the premiere for a major';b.push(s.mo[0].n+' answers next. Turn down smaller festivals until a major says yes or they run out.')}
+ if(x===1){var o=s.oo.slice(0,3);if(!o.length){h='Focus on the prize you’re up for';b.push('It’s the only route left on this path to an Oscar-qualifying win.')}else{h='Get into more qualifying competitions';b.push('Up next: '+nm(o)+'. Getting in isn’t enough. The film has to win.');if(!s.first)b.push('Take the first one that says yes, even if it ends your chance of premiering at a major.')}
+  if(s.open.some(function(f){return f.k==='te'}))b.push('Add Santa Fe by Jul 1. It qualifies too, and needs only a New Mexico premiere.')}
+ if(x===2){h=s.scr.some(function(f){return f.maj})?'Go after a second major':'Get into two majors';b.push('Up next: '+nm(s.mo.slice(0,3))+'.');b.push('Don’t put the film online. That would close Telluride and SXSW.');if(!s.first)b.push('A smaller festival first doesn’t hurt this goal. It only ends goal 1.')}
+ return{h:h,b:b}}
+function diff(){if(!A.length)return'';var L=A[A.length-1],p=calc(A.slice(0,-1)),s=calc(A),o=[],f=by(L.k);
+ if(L.p!==undefined){o.push(L.p?'Winning at '+f.n+' meets goal 2.':'No prize at '+f.n+'. Goal 2 needs another festival.')}
+ else{if(s.prem!==p.prem)o.push(L.r==='in'?f.n+' uses your '+(p.prem.indexOf('World')===0?'world':p.prem.indexOf('North')===0?'North American':'international')+' premiere.':'');
+ s.shut.forEach(function(z){if(p.shut.indexOf(z)<0)o.push(z.n+' closes, because it needs an international premiere.')});
+ [0,1,2].forEach(function(i){if(s.S[i][0]!==p.S[i][0])o.push('Goal '+(i+1)+' is now '+(s.S[i][0]==='met'?'met':'closed')+'.')});
+ if(!o.length)o.push(L.r==='in'?'It adds a screening and closes nothing.':L.r==='pass'?'You kept the premiere.':'You lose one chance. Your premiere is untouched.')}
+ return o.filter(Boolean).join(' ')}
+function draw(){var s=calc(A),last=A[A.length-1],ask=last&&last.r==='in'&&by(last.k).osc&&last.p===undefined,nx=s.open[0],v=advise(s,nx),t=diff();
+ $('f1').innerHTML='<p class="l" style="width:100%">Which goal matters most?</p>'+['Indie darling','Oscar','Two majors'].map(function(x,i){return'<button data-t="'+i+'" aria-pressed="'+(i===top)+'" style="'+(i===top?'background:var(--fill-primary);color:var(--on-primary)':'')+'">'+x+'</button>'}).join('');
+ $('n').innerHTML=(t?'<p class="l">What that changed</p><p style="margin-bottom:12px">'+t+'</p>':'')+'<p class="l">What to try next</p><p style="font-size:18px;font-weight:500;margin-bottom:6px">'+v.h+'</p>'+v.b.map(function(x){return'<p style="font-size:14px;margin-bottom:4px">'+x+'</p>'}).join('');
+ var q='';if(ask)q='<p><b>Did the film win a qualifying prize at '+by(last.k).n+'?</b></p><div class="r"><button data-p="1">Won</button><button data-p="0">Didn’t win</button></div>';
+ else if(nx){var use=[];if(s.S[0][0]==='open'&&nx.maj)use.push(1);if(s.S[1][0]==='open'&&nx.osc)use.push(2);if(s.S[2][0]==='open'&&nx.maj)use.push(3);
+  var clash=!nx.maj&&!s.first&&s.mo.length,hold=clash&&(top===0);
+  q='<p><b>'+nx.n+' answers</b></p><small>Plays '+nx.w+', entered '+nx.due+'. '+(use.length?'Could help goal'+(use.length>1?'s ':' ')+and(use):'Helps no open goal')+'.</small>'+(clash?'<p style="font-size:14px;margin-top:8px">If yes, '+(hold?'turn it down: it would end goal 1, your top goal.'+(nx.osc&&s.S[1][0]==='open'?' The cost is one of your '+s.oo.length+' remaining chances at goal 2.':''):'accept: it ends goal 1, but '+(top===1?'it’s a shot at goal 2, your top goal.':'goal 3 stays open.'))+'</p>':'')+'<div class="r"><button data-r="in">'+(clash?'In, accept':'In')+'</button>'+(clash?'<button data-r="pass">In, turn down</button>':'')+'<button data-r="no">Not in</button></div>'}
+ else q='<p><b>Every festival has answered</b></p>';$('q').innerHTML=q;
+ $('g').innerHTML='<p class="l">Premiere you can still offer: <span style="color:var(--text-primary);font-weight:500">'+s.prem+'</span></p>'+rank().map(function(i){var z=s.S[i];return'<div class="g"><b style="font-size:15px">'+(i+1)+'. '+G[i]+'</b><span class="s '+z[0]+'">'+{met:'Met',open:'Open',shut:'Closed'}[z[0]]+'</span><small>'+z[1]+'</small></div>'}).join('');
+ $('d').innerHTML=A.length?'<button data-u="1">Undo</button><button data-c="1">Start over</button><small style="width:100%">'+A.map(function(a){return by(a.k).n+': '+(a.r==='no'?'not in':a.r==='pass'?'turned down':'in'+(a.p===1?', won':a.p===0?', no prize':''))}).join(' • ')+'</small>':''}
+$('fs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+ if(d.t)top=+d.t;else if(d.r)A.push({k:calc(A).open[0].k,r:d.r});else if(d.p)A[A.length-1].p=+d.p;else if(d.u){var l=A[A.length-1];if(l.p!==undefined)delete l.p;else A.pop()}else if(d.c)A=[];draw()});draw()})();
+</script>

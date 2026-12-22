@@ -1,5 +1,38 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
+## FESTIVAL PATH: THE STRATEGY AGREED (Dec 22, 2:57 to 3:17 PM). NEXT: MOCK IT. READ THIS FIRST; IT REPLACES THE SECOND-PASS MOCK'S LOGIC
+Arsh Dhillon turned down two versions: the first was "clunky", the second still didn't answer her question. Her question: with three goals, how does the plan show the paths of getting in or not, and of each kind of premiere, and what to try next based on that result. She agreed to the model below ("Yes"), then said: "Close all the gaps in the next mock." NOTHING IS BUILT. The mock needs her yes first.
+
+**The model she agreed to**
+- She names her dreams (2 to 5) and her regionals (5 or more), and ranks her three goals: Premiere at an Indie Darling, Oscar-Qualifying, Screen at More Than One Major.
+- Dream and regional are NOT two jobs. Her correction: "Dreams and regional decide both of those things." Every festival asks for something to be protected AND can move a goal. The label changes only the odds and how many she needs.
+- Every festival is checked against every other, across both lists: a dream can hurt a regional, a regional a dream, two regionals each other.
+- A strategy = which premieres to protect, for which festivals, until when. The list stays the same across strategies.
+- Any result updates four things: the premiere left to offer, festivals closed or weakened, where each goal stands, and what to try next.
+- The same result can call for a different move under a different top goal. Example: Tribeca no, then a June regional yes. Premiere first: turn it down. Oscar or two majors first: take it.
+- Getting in doesn't meet the Oscar goal; winning a qualifying prize does. So a yes at a qualifying festival asks later whether it won.
+
+**The seven gaps, all of them in the next mock**
+1. Honest odds: each strategy shows how good it is if every dream says no. Rates are general, never student, and say so (Quinzaine 0.38% in 2025, Sundance 0.62% for 2027, Tribeca under 1.1% in 2024: about 2% for any of the three, treating them as independent and the film as average). Never call it a prediction for her film.
+2. Trade-off questions at setup (two or three), such as "A qualifying regional says yes before your dreams answer. Do you take it?" The answers set the date she stops protecting the premiere.
+3. Answers out of order: when a yes needs a reply while a dream is silent, offer Ask for More Time and Ask Where the Film Stands, beside accept and turn down.
+4. Submission money held back for festivals added after the first results. A third was only Claude's suggestion: make it hers to set.
+5. The Student Academy Award route for the Oscar goal (the Academy's rule is in the festival library, `academy.rules`). Check that award's own current rules before stating anything about them.
+6. A list test before she pays: whether the list can meet each goal, and what to add.
+7. Surprises: an invitation she didn't submit for, and a festival changing its rules.
+- Limit on all of it: show only the next move, why, and what would change it.
+
+**Screen and print**
+- Screen: setup (lists, goals, trade-offs), then the live path: mark a result, see what changed, where each goal stands, what to try next. Keep what she agreed for the path earlier: more than one saved plan, one shown at a time; change the first screening, skip or add a festival, pick the deadline; What If; the Goal menu. The live Timeline, Compare, Map and Early Plan views stay.
+- Print, Festival Path, one page: where she stands today, the next move, and what she'd do after a yes or a no from the next two festivals. Each deadline and fee sits under its festival. No Submission Calendar.
+- Reach / Realistic / Safety are the live page's optional tags and its rounds are A / B / C. Work out how dreams and regionals fit those instead of adding a second set of labels, and ask her.
+
+**Working logic to start from:** `design/festival-path/three-goals-demo.html` (the demo she tried in chat: premieres left, goal states, best target, the clash rule), `three-goals-check.mjs` (its test runs) and `mock-checks.mjs` (the mock's checks). It holds one list of eight festivals and none of the seven gaps.
+- In the demo and the second-pass mock, an international premiere is lost only after a screening abroad; New York only after one there; Telluride and SXSW close if the film goes online first.
+- Real examples checked against the library Dec 22: deadCenter answers May 1 and plays Jun 9 to 13; Santa Fe needs the New Mexico premiere; St. Louis needs the St. Louis premiere; Hamptons prefers a New York premiere; Santa Fe (Oct 13 to 18) and New Hampshire (Oct 14 to 17) overlap; New Hampshire's length limit isn't posted.
+
+**Comments on the mock:** thread c00d74a9 (what the Palm Springs and Stop Holding part means) is answered; its wording was too hard to follow. Say "saving the premiere", never "holding".
+
 ## STAGE A, 4.15, FESTIVAL RESEARCH, PART 2 (Dec 22, afternoon, board-v1797971690). READ THIS BEFORE GROUP 6'S "FESTIVAL PLANNING COMPARISON"
 Doc: "Festival Research: Shorts", https://claude.ai/artifact/DtFtRcu5H42mHsbiYY4hcX. All 12 festivals have a tab, plus "Oscar and BAFTA List". Where the doc and this file differ, the doc wins. Her typed notes in it stay.
 - **LIVE: the library.** Telluride and Quinzaine added (79 sheets, both on the map); Hamptons is Renowned (new category in CATS, grove-festlib.js); Palm Springs has Prestige "Renowned, and small". Tests: `festnew.mjs` 10 at 1440 and 390, fest 127, festblank 22, festph 37. Emulator here: firebase-tools@14.11.0 (newer needs Java 25).
