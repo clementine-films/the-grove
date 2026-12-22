@@ -48,3 +48,11 @@
 .wl{position:absolute;top:0;display:flex;gap:10px;background:#fff;padding:0 2px;font-size:11.5px}.wl em{font-style:normal;font-weight:900}.wl span{display:inline-flex;gap:4px;align-items:center}.wl .mk5{width:10px;height:10px}.ky s{width:16px;height:10px;display:inline-block}.wk+*{margin-top:0}.wk{margin-bottom:12px}
 .wr{height:14px;line-height:14px}.wc .br{top:2px}.wc>.mk5{top:1px}.wg section{padding:1px 0}.wg section h3{font-size:15px;line-height:.98}.gl u{bottom:auto;top:-34px;background:#fff;padding:0 2px}.gl .td{top:-3px}.wk{margin-bottom:0}.wk .wg{margin-bottom:0}.wh{margin-top:-4px}
 .wr{height:14.6px;line-height:14.6px}.wk{padding-bottom:3px}.wk~.ky,.ky{margin-top:10px}:has(>.wk)+* .ky,.ky:has(s){gap:4px 9px;font-size:11px}.ky:has(s) span{gap:5px}.ky:has(s) s{width:13px}
+/* short film, by week */
+.sf{--w:#8a6f35;--p:#3f6273;--s:#8f4a34}.sa{position:relative;height:44px;border-bottom:2px solid var(--t)}.sa div{position:absolute;bottom:4px}.sa b{display:block;font:600 21px/1 "EB Garamond",serif;margin-bottom:3px}.sa span{font:700 12px/14px Lato,sans-serif}
+.sb{position:relative;margin-top:24px}.sh{position:absolute;top:-24px;bottom:0;background:var(--s);color:#fff;text-align:center}.sh b{font:600 17px/24px "EB Garamond",serif}
+.sg{position:absolute;top:-24px;bottom:0;border-left:2px solid var(--t)}.sg b{display:block;padding-left:6px;font:600 17px/20px "EB Garamond",serif;white-space:nowrap}
+.sr{position:absolute;left:0;right:0;display:grid;grid-template-columns:126px 1fr}.sr h3{font:600 18px/1 "EB Garamond",serif;margin:0;padding-right:12px;min-height:26px;display:flex;align-items:center}.sr>div{position:relative}
+.sr i{position:absolute;top:0;height:26px;font:700 13px/26px Lato,sans-serif;padding:0 9px;box-sizing:border-box;white-space:nowrap;overflow:hidden;color:#fff}.sr .c0{background:var(--w)}.sr .c1{background:var(--p)}
+.sr u{position:absolute;top:0;height:42px;width:2px;background:var(--t)}.sr em{position:absolute;top:28px;font:700 12px/15px Lato,sans-serif;padding:0 5px;white-space:nowrap}
+.sl{position:absolute;top:-24px;font:600 17px/20px "EB Garamond",serif}.sr em{background:#fff;padding:0 6px 0 4px}.sr u{height:43px}.sh{top:-24px}

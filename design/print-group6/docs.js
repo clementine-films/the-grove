@@ -25,7 +25,7 @@ function lay(doc,opt){const host=document.getElementById('meas');const out=[];le
    if(!['bar','ch','free'].includes(b.k)&&ch)add(ch);if((b.k==='row')&&sub){const z=add(sub);z.firstChild.textContent+=' · Continued'}}
   if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.again||b.h;if(b.k==='end')sub='';
   add(moved&&b.cont?b.cont:b.h)});
- out.forEach((p,i)=>{if(doc.fill)doc.fill(p);p.insertAdjacentHTML('beforeend',`<footer class="pf">${opt.mark?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${FILM} · ${doc.who?`${doc.run}, ${doc.who[p.dataset.w]}`:doc.run}</span><span>${doc.date||'Tue, Dec 22, 2026'}</span><span>Page ${i+1} of ${out.length}</span></footer>`);p.remove()});
+ out.forEach((p,i)=>{if(doc.fill)doc.fill(p);p.insertAdjacentHTML('beforeend',`<footer class="pf">${opt.mark?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${doc.film||FILM} · ${doc.who?`${doc.run}, ${doc.who[p.dataset.w]}`:doc.run}</span><span>${doc.date||'Tue, Dec 22, 2026'}</span><span>Page ${i+1} of ${out.length}</span></footer>`);p.remove()});
  return out}
 /* A plain list: one table. Column names over one black line; a group is a cream row; a second table on the page gets its own title.
    doc {title, right, land, run, secs:[{t, cols:[[name,width]], g:[[group|'', rows]]}]}; a cell is text, {b,l:[bullets]}, or {st} for a status */
@@ -58,7 +58,7 @@ const D={
   {h:'<table class="zp-t zp-mon"><thead><tr><th>Budget Lines Affected</th><th>Account</th><th>Kind</th><th>Amount</th></tr></thead><tbody><tr><td><b>Van rental, extra day</b></td><td>3500 Transportation</td><td>Direct Cost</td><td><b>+$140</b></td></tr><tr><td><b>Catering, half day</b></td><td>2700 Set Operations</td><td>Related Cost</td><td><b>+$310</b></td></tr></tbody></table>'},
   h2('My Recommendation'),{h:'<div class="zp-rec"><b>A · Shoot Scene 12 as One Shot</b><p>It costs nothing and keeps the last scene in daylight. This would change if the truck can’t pull through in one take.</p><span>Arsh Dhillon</span></div>'},
   h2('Max’s Response'),{h:'<div class="zp-resp"><div class="zp-cbx"><span><i></i>A</span><span><i></i>B</span><span><i></i>C</span><span><i></i>Something Else</span></div><div class="zp-lnr"><b>What It Costs Creatively</b><i></i><i></i></div><div class="zp-lnr"><b>Notes</b><i></i><i></i></div><div class="zp-sgl"><span>Max Reyes</span><span>Date</span></div></div>'}];return {run:'Decision Brief',b}},
- time(o){return o&&o.lay==='up'?timeUp():timeSide()}
+ time(o){return o&&o.lay==='up'?timeUp():o&&o.lay==='side'?timeSide():timeShort()}
 };
 /* ---- Production Timeline. Positions come from the dates, so a stage's bar is as long as the stage */
 const mo=s=>fm(s,{month:'short'}),rg=(a,z)=>{const y=a.slice(0,4)!==z.slice(0,4),m=!y&&a.slice(0,7)===z.slice(0,7);return `${md(a)}${y?', '+a.slice(0,4):''} to ${m?+z.slice(8):md(z)}, ${z.slice(0,4)}`};
@@ -85,6 +85,14 @@ function timeSide(){const S=FT.stages,t=FT.now,all=WK.flatMap(g=>g[1].flatMap(w=
  return {run:'Production Timeline',land:1,date:wd(t)+', '+t.slice(0,4),b:[{h:hd('Production Timeline',FILM,`<b>Shooting ${rg(...FT.shoot)}</b>${mo(all[0])} ${all[0].slice(0,4)} to ${mo(all.at(-1))} ${all.at(-1).slice(0,4)}`)},
   {h:`<div class="wk">${head}<div class="wg"><div class="gl">${M.slice(1).map(d=>`<i style="left:${x(d)}px"></i>`).join('')}<i class="td" style="left:${x(t)}px"><u>Today</u></i></div>${WK.map(g=>`<section><h3>${e(g[0])}</h3><div>${g[1].map(row).join('')}</div></section>`).join('')}</div></div>`},
   {h:`<div class="ky">${S.map(s=>`<span><s style="background:${s.c}"></s>${e(s.n)}</span>`).join('')}<i></i><span>${mark('lock','set','#111')}Deadline</span><span>${mark('meet','set','#111')}Event</span><i></i>${[['done','Done'],['set','Locked Date'],['exp','Expected Date']].map(([k,n])=>`<span>${mark('lock',k,'#111')}${n}</span>`).join('')}</div>`}]}}
+/* a short film: weeks across the page, so every bar is wide enough to hold its own name */
+function timeShort(){const F=SF,N=126,K=(960-N)/F.weeks,D=x=>Date.parse(x+'T00:00Z')/864e5,x=(d,o)=>(D(d)-D(F.a)+(o||0))/7*K,H=F.rows.length*59+4,add=(d,n)=>new Date((D(d)+n)*864e5).toISOString().slice(0,10);
+ const wk=[...Array(F.weeks)].map((_,i)=>add(F.a,i*7)),sx=x(F.shoot[0]);
+ return {run:'Production Timeline',film:F.film,land:1,date:wd(F.now)+', '+F.now.slice(0,4),b:[{h:hd('Production Timeline',F.film,`<b>Shooting ${rg(...F.shoot)}</b>${Math.floor((D(F.shoot[0])-D(F.now))/7)} Weeks to Go`)},
+ {h:`<div class="sf"><div class="sa">${wk.map((d,i)=>{const m=i===0||d.slice(5,7)!==wk[i-1].slice(5,7);return `<div style="left:${N+i*K}px">${m?`<b>${fm(d,{month:'long'})}</b>`:''}<span>${+d.slice(8)}</span></div>`}).join('')}</div>
+ <div class="sb" style="height:${H}px"><div class="sh" style="left:${N+sx}px;width:${x(F.shoot[1],1)-sx}px"></div><b class="sl" style="right:${960-N-sx+7}px">Shoot</b>
+ ${F.gates.map(g=>`<div class="sg" style="left:${N+x(g[0],1)-2}px"><b>${e(g[1])}</b></div>`).join('')}
+ ${F.rows.map(([n,W,L],i)=>`<div class="sr" style="top:${i*59+8}px"><h3>${e(n)}</h3><div>${W.map(([t,a,z,c])=>`<i class="c${c}" style="left:${x(a)}px;width:${x(z,1)-x(a)-2}px">${e(t)}</i>`).join('')}${L.map(([t,d,s])=>`<u style="left:${x(d,1)-2}px"></u><em style="right:${960-N-x(d,1)+2}px">${e(t)}</em>`).join('')}</div></div>`).join('')}</div></div>`},{h:`<div class="ky">${[['Development','#8a6f35'],['Pre-Production','#3f6273'],['Physical Production','#8f4a34']].map(([n,c])=>`<span><s style="background:${c}"></s>${n}</span>`).join('')}</div>`}]}}
 function timeUp(){const X=scale(720),S=FT.stages,t=FT.now,cur=S.filter(s=>s.a<=t&&s.z>=t);
  return {run:'Production Timeline',date:wd(t)+', '+t.slice(0,4),b:[{h:hd('Production Timeline',FILM,`<b>Now in ${e(cur.map(s=>s.n).join(' and '))}</b>Expected Completion ${mo(FT.done)} ${FT.done.slice(0,4)}`)},
   {h:`<div class="who"><div><span>Director</span>${e(FT.director)}</div><div><span>Producer</span>${e(FT.producer)}</div><div><span>Film</span>${e(FT.kind)}</div><div><span>Shoot Dates</span>${rg(...FT.shoot)}</div></div>`},{h:strip(X,720,20)},
