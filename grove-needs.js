@@ -64,9 +64,7 @@
   .ndp details{border-top:1px solid #ddd6c9;padding-top:12px}.ndp details>summary{cursor:pointer;list-style:none;font-weight:900;font-size:14px}.ndp details>summary::-webkit-details-marker{display:none}.ndp details>.g2,.ndp details>textarea{margin-top:12px}
   .ndp .chips{display:flex;gap:6px;flex-wrap:wrap}.ndp .chip{font-size:11px;font-weight:900;padding:2px 8px;border:1.5px solid #111;background:#faf3e6}
   .ndp .ft{display:flex;gap:8px;border-top:1px solid #ddd6c9;padding-top:14px}
-  .nd-pr table{border-collapse:collapse;width:100%;font:11.5px Lato,sans-serif}.nd-pr td{padding:6px 8px;border-bottom:1px solid #111;vertical-align:middle}
-  .nd-pr .bh{background:#111;color:#fff;font:900 10.5px Lato,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .nd-pr .bx{display:inline-block;width:11px;height:11px;border:1.5px solid #111}`;
+  .nd-po{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;border:1.5px solid #111;background:#fff;padding:10px 12px;margin:0 0 12px;font:700 12.5px Lato,sans-serif;color:#111}.nd-po select{font:400 13.5px Lato,sans-serif;border:1.5px solid #c9c0b0;background:#fff;padding:6px 8px;color:#111;max-width:200px;margin-left:4px}.nd-po .d{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}.nd-po .d button{border:1.5px solid #111;background:#fff;color:#111;font:700 12.5px Lato,sans-serif;min-width:30px;padding:5px 7px;cursor:pointer}.nd-po .d button.on{background:#111;color:#fff}.nd-po>.nd-btn{margin-left:auto}`;
   function addCss(){if(document.getElementById('ndCss'))return;const s=document.createElement('style');s.id='ndCss';s.textContent=css;document.head.appendChild(s)}
 
   // ---------- helpers
@@ -209,7 +207,7 @@
       :DEPTS.concat(GDEPTS).map(dp=>[dp,N.filter(n=>n.dept===dp)])}
   function byDayHTML(){const ks=dayKeys();if(!ks.length)return `<div class="nd-top"><h1>By Day</h1></div><div class="nd-empty">Shoot days come from the Schedule.</div>`;
     const d=curDay(),N=onDay(d),I=dayInfo(d),ed=canEdit(),t=today();
-    let h=`<div class="nd-top"><h1>By Day</h1><div class="nd-days" role="tablist">${ks.map(k=>`<button type="button" role="tab" class="${k===d?'on':''}" onclick="GroveNeeds.day(${k})">Day ${k}${isoOf(k)?' · '+md(isoOf(k)):''}</button>`).join('')}</div><div class="sp">${seg(['By department','By scene','By person'],dayBy,'dayBy')}${GrovePrint.bwToggle()}<button class="nd-btn" onclick="GroveNeeds.printDay()">Print</button></div></div>`;
+    let h=`<div class="nd-top"><h1>By Day</h1><div class="nd-days" role="tablist">${ks.map(k=>`<button type="button" role="tab" class="${k===d?'on':''}" onclick="GroveNeeds.day(${k})">Day ${k}${isoOf(k)?' · '+md(isoOf(k)):''}</button>`).join('')}</div><div class="sp">${seg(['By department','By scene','By person'],dayBy,'dayBy')}<button class="nd-btn" aria-expanded="${prOpen}" onclick="GroveNeeds.prOpen()">Print ${prOpen?'▴':'▾'}</button></div></div>${prOpen?printOpts():''}`;
     h+=`<div class="nd-sum"><span><b>${e(I.loc||'Day '+d)}</b>${I.scs.length?'Sc '+e(I.scs.join(', ')):''}</span><span class="r"><b>${N.filter(n=>(n.ready||{})[d]).length}</b>of ${N.length} ready</span></div><div style="display:flex;flex-direction:column;gap:8px">`;
     if(!N.length)h+=`<div class="nd-empty">Nothing is needed on set this day yet.</div>`;
     const W=[38,null,130,280];
@@ -221,16 +219,32 @@
     const last=N.filter(n=>returns(n)&&daysOf(n).slice(-1)[0]===d);
     if(last.length)h+=grp('y:last','Last day on set',last.length,tbl(W,['','Item','Return by','Who returns'],last.map(n=>`<tr><td></td><td>${nm(n)}</td><td>${e(md(n.ret))}</td><td>${e(who(n.retWho||n.own))}</td></tr>`).join('')),'',false);
     return h+'</div>'}
-  function printSrc(){const d=curDay(),N=onDay(d),I=dayInfo(d);const t=(PROD&&PROD.title)||'';const iso=isoOf(d);const long=iso?new Date(iso+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'';
-    const byS=dayBy==='By scene',byP=dayBy==='By person';
-    let b='';for(const [dp,R] of dayGroups(d,N,I)){if(!R.length)continue;
-      b+=`<div style="break-inside:avoid;margin-bottom:12px"><div class="bh">${e(dp)}</div><table><tbody>${R.map(n=>{const sc=scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);const scT=sc.length?'Sc '+e(sc.join(', ')):'',dpT=e(n.dept||''),whoT=e(who(n.brings||n.own));
-        return `<tr><td style="width:18px"><span class="bx"></span></td><td><b>${e(n.n)}</b></td><td style="width:44px;text-align:right">${e(n.q??1)}</td><td style="width:${byS?150:80}px">${byS?dpT:scT}</td><td style="width:190px">${byP?dpT:whoT}</td></tr>`}).join('')}</tbody></table></div>`}
-    const last=N.filter(n=>returns(n)&&daysOf(n).slice(-1)[0]===d);
-    if(last.length)b+=`<div style="break-inside:avoid"><div class="bh" style="background:#fff;color:#111;border:1.5px solid #111">Goes back after today</div><table><tbody>${last.map(n=>`<tr><td><b>${e(n.n)}</b></td><td style="width:200px">${n.ret?'Return by '+e(md(n.ret)):''}</td><td style="width:190px">${e(who(n.retWho||n.own))}</td></tr>`).join('')}</tbody></table></div>`;
-    const h=`<section class="prpage portrait nd-pr"><div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:12px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(t)}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">Set Needs</div></div>
-      <div style="text-align:right;font:12px/1.5 Lato,sans-serif"><div style="font-weight:900;font-size:15px">Day ${d} of ${dayKeys().length}${long?' · '+e(long):''}</div><div>${e([I.loc,I.scs.length?'Sc '+I.scs.join(', '):''].filter(Boolean).join(' · '))}</div></div></div>${b}</section>`;
-    return {h,sel:[['nd','Set Needs']],opt:{bw:!!wmCfgB().bw,prep:''},file:typeof groveFile==='function'?groveFile('Set Needs_D'+d):'Set Needs'}}
+  // the Set Needs print: which days, everyone or one person (their list groups by where they're getting it), grouped as on the page
+  let pDays=null,pWho='',prOpen=false;
+  const prOn=()=>{const ks=dayKeys();const L=(pDays||[]).filter(d=>ks.includes(d));return L.length?L:[curDay()].filter(Boolean)};
+  const bringer=n=>n.brings||n.own||'',taker=n=>n.retWho||n.own||n.brings||'';
+  function printOpts(){const ks=dayKeys(),on=prOn();const W=[...new Set(needs().filter(n=>!n.cut&&sees(n)).map(bringer))].filter(Boolean).sort((a,b)=>who(a).localeCompare(who(b)));if(pWho&&!W.includes(pWho))pWho='';
+    return `<div class="nd-po"><label>For <select aria-label="Print for" onchange="GroveNeeds.prWho(this.value)"><option value="">Everyone</option>${W.map(w=>`<option value="${w}" ${w===pWho?'selected':''}>${e(who(w))}</option>`).join('')}</select></label>
+      <span class="d">Days ${ks.map(d=>`<button type="button" class="${on.includes(d)?'on':''}" aria-pressed="${on.includes(d)}" aria-label="Print Day ${d}" onclick="GroveNeeds.prDay(${d})">${d}</button>`).join('')}<button type="button" class="${on.length===ks.length?'on':''}" aria-pressed="${on.length===ks.length}" onclick="GroveNeeds.prDay('all')">All</button></span>${GroveHouse.toggles()}<button class="nd-btn o" onclick="GroveNeeds.printDay()">Print</button></div>`}
+  function printSrc(){const Hs=GroveHouse,ks=dayKeys(),days=prOn(),me=pWho;const W1=n=>me?(bringer(n)===me||n.own===me):true;
+    const all=needs().filter(n=>!n.cut&&sees(n)).map(n=>({n,D:daysOf(n)}));const L=all.filter(x=>x.D.length&&W1(x.n));const every=x=>ks.length>1&&x.D.length===ks.length;
+    const scT=(n,d)=>scenesOf(n).filter(s=>!d||+dayOf(BOARD,s)===d);const VB={buy:'Buy',rent:'Rent',borrow:'Borrow',bar:'Buy And Return'};
+    const where=n=>String(n.from||'').trim()||{owned:'Already Have',buy:'To Buy',borrow:'To Borrow',rent:'To Rent',bar:'To Buy And Return'}[n.src||'buy'];
+    const info=w=>{const v=Hs.vendor(w);if(v)return [v.addr,v.phone].filter(Boolean).join(' · ');const o=(typeof LOCS!=='undefined'&&LOCS[w])||null;if(!o)return '';const ow=window.GroveOwner?GroveOwner.of(o):{};return [o.address,ow.n,ow.p].filter(Boolean).join(' · ')};
+    const line=(x,d)=>({q:x.n.q??1,n:x.n.n||'Untitled',sc:scT(x.n,d).join(', '),who:me?(x.D.length>1&&!every(x)&&x.D.some(y=>y!==d)?`Also Day ${runs(x.D.filter(y=>y!==d))}`:''):who(bringer(x.n))});
+    const groups=(R,d)=>{const m=new Map(),put=(k,x)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(x)};
+      if(me)R.forEach(x=>put(where(x.n),x));
+      else if(dayBy==='By scene'){const o=(d?[d]:ks).flatMap(y=>dayInfo(y).scs.map(String));o.forEach(s=>R.forEach(x=>{if(scT(x.n,d).map(String)[0]===s)put('Scene '+s,x)}));R.forEach(x=>{if(!scT(x.n,d).length)put('All Day',x)})}
+      else if(dayBy==='By person')R.slice().sort((a,b)=>(who(bringer(a.n))||'~').localeCompare(who(bringer(b.n))||'~')).forEach(x=>put(who(bringer(x.n))||'No One Yet',x));
+      else [...new Set(DEPTS.concat(GDEPTS))].forEach(dp=>R.forEach(x=>{if(x.n.dept===dp)put(Hs.cap(dp),x)}));
+      return [...m].map(([k,r])=>{const s=new Set(r.map(x=>x.n.src||'buy'));const vb=me&&s.size===1&&r[0].n.from?VB[[...s][0]]:'';return {g:k+(vb?' · '+vb:''),info:me?info(k):'',r:r.map(x=>line(x,d))}})};
+    const out=[];const E1=L.filter(every);if(E1.length)out.push({t:'Every Day',groups:groups(E1,0)});const seen=new Set();
+    for(const d of days){let R=L.filter(x=>!every(x)&&x.D.includes(d));if(me)R=R.filter(x=>!seen.has(x.n.id)&&seen.add(x.n.id));const I=dayInfo(d);
+      const back=all.filter(x=>returns(x.n)&&x.D.at(-1)===d&&(!me||taker(x.n)===me)).map(x=>({q:(x.n.src==='bar'?Math.max(1,(+x.n.q||1)-(+x.n.keep||0)):x.n.q)??1,n:x.n.n||'Untitled',w:[[x.n.from,x.n.ret?'by '+Hs.md(x.n.ret):''].filter(Boolean).join(', '),me?'':who(taker(x.n))].filter(Boolean).join(' · ')}));
+      out.push({t:`Day ${d}${isoOf(d)?' · '+Hs.wd(isoOf(d)):''}`,info:[I.loc,I.scs.length?'Sc '+I.scs.join(', '):''].filter(Boolean).join(' · '),groups:groups(R,d),back:{t:`Goes Back After Day ${d}`,r:back}})}
+    const a=days[0],z=days.at(-1),one=days.length<2,run=z-a+1===days.length;const dt=one?[a?`Day ${a} of ${ks.length}`:'',a?Hs.wd(isoOf(a)):'']:[run?`Days ${a} – ${z}`:`Days ${days.join(', ')}`,[isoOf(a),isoOf(z)].filter(Boolean).map(Hs.md).join(' – ')];
+    const h=Hs.needs({title:me?who(me):'Set Needs',sub:me?`Set Needs · ${Hs.film()}`:Hs.film(),dates:dt,run:'Set Needs'+(me?' · '+who(me):''),days:out});
+    return {h,sel:[['nd','Set Needs']],opt:{bw:!!wmCfgB().bw,prep:''},file:groveFile('Set Needs'+(me?' '+who(me):''),days)}}
 
   // ---------- To Do
   function tasks(){const out=[];for(const n of needs()){if(n.cut||!sees(n))continue;const s=st(n),src=n.src||'buy';
@@ -486,7 +500,8 @@
     sdAll(){for(const x of sugg())if(canDept((sdDept(x)||[])[0]))GroveNeeds.sdAdd(x.id)},
     sdIgn(el){const c=cfg();c.ign[el]=1;putCfg(c);render()},
     day(d){day=d;render()},dayBy(v){dayBy=v;render()},vendPay(id){vendPay(id);render()},ready(id,d,on){const n=get(id);if(!n||!canEdit())return;n.ready=Object.assign({},n.ready||{});if(on)n.ready[d]=true;else delete n.ready[d];put(n);render()},
-    printDay(){GrovePrint.print(printSrc)},
+    printDay(){return GroveHouse.loadDir().then(()=>GrovePrint.print(printSrc))},prOpen(){prOpen=!prOpen;render()},prWho(v){pWho=v;render()},
+    prDay(d){const ks=dayKeys();let L=prOn();if(d==='all')L=L.length===ks.length?[]:ks.slice();else L=L.includes(d)?(L.length>1?L.filter(x=>x!==d):L):L.concat(d).sort((a,b)=>a-b);pDays=L;render()},
     todoBy(v){todoBy=v;render()},retF(v){retF=v;render()},
     school(f,on){const c=cfg();if(!c.school)return;c.school[f]=on?today():'';putCfg(c);render()},schoolSet(f,v){const c=cfg();if(!c.school)return;c.school[f]=v;putCfg(c);render()},
     loadSchool(id){const s=(window.GroveNYUGear||[]).find(x=>x.id===id);if(!s||!canEdit())return;const c=cfg();const items=[];for(const d in s.depts)for(const it of s.depts[d])items.push(Object.assign({id:nid(),dept:d},it));

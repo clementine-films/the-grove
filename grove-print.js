@@ -107,6 +107,7 @@
   // A report section → its pages. .prbreak forces a new page.
   const weight=n=>isEl(n)?Math.max(1,n.getElementsByTagName('tr').length):1;
   async function paginate(sec,bw,tick){
+    if(sec.dataset.hs)return GroveHouse.lay(sec.dataset.hs,host(),bw,tick);   // the four prints with their own look (grove-house.js)
     const ori=sec.classList.contains('portrait')?'portrait':'landscape';const pages=[];
     if(sec.classList.contains('prcover')){const b=blank(ori,bw);b.c.innerHTML=sec.innerHTML;b.p.classList.add('prcover');pages.push(b);return pages}
     let cur=blank(ori,bw);pages.push(cur);const run=sec.dataset.run||'';
@@ -149,7 +150,7 @@
     const secs=[...t.querySelectorAll(':scope>section.prpage')];
     let out=[],t0=performance.now();for(const s of secs){const bw=s.classList.contains('bw')||opt.bw;
       if(s.classList.contains('prcover')){const first=secs.find(x=>!x.classList.contains('prcover'));if(first&&first.classList.contains('portrait'))s.classList.add('portrait');else s.classList.add('landscape')}
-      const at=secs.indexOf(s);const ps=await paginate(s,bw,async f=>{if(performance.now()-t0<70)return;prog((at+Math.max(0,f))/secs.length);await paint();t0=performance.now()});ps.forEach(b=>{b.foot=s.dataset.foot;b.grp=s.dataset.grp});out=out.concat(ps);
+      const at=secs.indexOf(s);const ps=await paginate(s,bw,async f=>{if(performance.now()-t0<70)return;prog((at+Math.max(0,f))/secs.length);await paint();t0=performance.now()});ps.forEach(b=>{if(b.house)return;b.foot=s.dataset.foot;b.grp=s.dataset.grp});out=out.concat(ps);
       if(performance.now()-t0>70){prog((at+1)/secs.length);await paint();t0=performance.now()}}
     out.forEach(b=>{markCont(b);b.c.style.height=b.c._h});
     const N=out.length;
@@ -157,7 +158,7 @@
     {const pg={};out.forEach((b,i)=>b.c.querySelectorAll('[data-pgcat]').forEach(x=>{if(!pg[x.dataset.pgcat])pg[x.dataset.pgcat]=i+1}));out.forEach(b=>b.c.querySelectorAll('[data-pgof]').forEach(x=>{x.textContent=pg[x.dataset.pgof]||''}))}
     out.forEach((b,i)=>{
       if(opt.light){const im=document.createElement('img');im.className='prlight';im.src=opt.light;b.p.appendChild(im)}
-      const f=document.createElement('div');f.className='pgf';
+      const f=document.createElement('div');f.className='pgf';if(b.house){f.innerHTML=GroveHouse.foot(b,i,N,opt.prep);b.p.appendChild(f);return}
       const noMk=opt.noMark||(typeof wmCfgB==='function'&&wmCfgB().mark===false);f.innerHTML=`${noMk?'<span style="min-width:60px"></span>':'<span class="mk">Clementine Films • The Grove</span>'}<span class="pf">${b.foot!=null?b.foot:(opt.prep||'')}</span><span class="pn">${b.grp?`${out.slice(0,i+1).filter(x=>x.grp===b.grp).length} of ${out.filter(x=>x.grp===b.grp).length}`:`${i+1} of ${N}`}</span>`;
       b.p.appendChild(f)});
     const P=out.map(b=>b.p);if(P.some(p=>p.classList.contains('bw')))gray(P);return P}

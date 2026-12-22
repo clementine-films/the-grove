@@ -33,7 +33,7 @@ export default async (page,ok,shot,errs)=>{
   ok('option end on the Timeline',await ev(()=>{const h=GroveShell.handle();return (GroveTL.items(h)||[]).some(x=>/ends/.test(x.name||''))}).catch(()=>false));
   ok('option ending before the shoot is a gap',await ev(()=>/ends|ended/.test(GroveRights.model().links[0].rows[0].gap)));
   await page.locator('input[aria-label="Ends"]').first().fill('2028-06-01');await page.locator('input[aria-label="Ends"]').first().dispatchEvent('change');await w(500);
-  const fc=page.waitForEvent('filechooser');await page.locator('details:has(>summary b:text-is("Sources")) button:text-is("Upload signed")').first().click();await (await fc).setFiles('/tmp/paper.pdf');await w(1200);
+  const fc=page.waitForEvent('filechooser');await page.locator('[data-step^="s"] button:text-is("Upload signed")').first().click();await (await fc).setFiles('/tmp/paper.pdf');await w(1200);
   m=await M();ok('source paper uploaded closes the gap',m.links[0][1]===0);await shot('r3-owner');
   // remove the source: back to Original
   await page.locator('button[aria-label="Remove source"]').click();await w(200);await page.locator('button[aria-label="Remove source"]').click();await w(700);
@@ -43,7 +43,7 @@ export default async (page,ok,shot,errs)=>{
   for(let k=0;k<2;k++){await page.locator('input[aria-label="Add a writer"]').fill('Nell Park');await page.locator('input[aria-label="Add a writer"]').press('Enter');await w(800);
     m=await M();const sc=m.links.find(l=>l[0]==='Script');ok('second writer needs a paper #'+(k+1),sc&&sc[1]===1&&sc[2]===2);
     if(k===0){await page.locator('select[aria-label="Paper type"]').last().selectOption('collab');await w(500);ok('paper type kept',await ev(()=>GroveRights.model().links.find(l=>l.name==='Script').rows[1].gap.startsWith('Collaboration')));
-      const fc2=page.waitForEvent('filechooser');await page.locator('details:has(>summary b:text-is("Script")) button:text-is("Upload signed")').first().click();await (await fc2).setFiles('/tmp/paper.pdf');await w(1200);
+      const fc2=page.waitForEvent('filechooser');await page.locator('[data-step^="w"] button:text-is("Upload signed")').first().click();await (await fc2).setFiles('/tmp/paper.pdf');await w(1200);
       ok('writer paper closes the gap',(await M()).links.find(l=>l[0]==='Script')[1]===0)}
     await page.locator('button[aria-label="Remove writer"]').last().click();await w(200);await page.locator('button[aria-label="Remove writer"]').last().click();await w(700);
     ok('back to the owner alone #'+(k+1),await ev(()=>GroveRights.model().links.find(l=>l.name==='Script').cnt==='1 writer · the owner'))}
@@ -76,7 +76,7 @@ export default async (page,ok,shot,errs)=>{
     ok('removed #'+(k+1),await page.locator('.rt-empty').isVisible())}
   // print + binder
   await ev(()=>go('Print'));await w(600);await shot('r5-print');
-  for(const [lab,k] of [['Chain summary','sum'],['Document index','idx']]){await page.locator(`.rt-pi:has(b:text-is("${lab}")) button:text-is("PDF")`).click();await w(3500);ok(lab+' pages built',await ev(()=>document.querySelectorAll('.prpages .pgw,.pgx').length>0));await shot('r6-'+k);await page.keyboard.press('Escape');await w(600);await ev(()=>{const c=document.querySelector('#prClose,.prclose,[aria-label="Close preview"]');if(c)c.click()});await w(500)}
+  for(const [lab,k] of [['Chain Of Title','sum'],['Document Index','idx']]){await page.locator(`.rt-pi:has(b:text-is("${lab}")) button:text-is("PDF")`).click();await w(3500);ok(lab+' pages built',await ev(()=>document.querySelectorAll('.prpages .pgw,.pgx').length>0));await shot('r6-'+k);await page.keyboard.press('Escape');await w(600);await ev(()=>{const c=document.querySelector('#prClose,.prclose,[aria-label="Close preview"]');if(c)c.click()});await w(500)}
   await ev(()=>{if(window.GroveShell)GroveShell.tool('rights','Print')});await w(1000);
   for(let k=0;k<2;k++){const dl=page.waitForEvent('download',{timeout:20000});await page.locator('.rt-pi button:text-is("ZIP")').click();const d=await dl;ok('binder downloads #'+(k+1),/Chain of Title Binder.*\.zip$/.test(d.suggestedFilename()));
     const n=await ev(()=>window._rtLast);ok('binder has index + papers #'+(k+1),n&&n.names[0]==='00 Document Index.pdf'&&n.n>=1);if(k===0)console.log(n.names.join(' | '))}

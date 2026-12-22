@@ -577,7 +577,7 @@
     printPv(){const M=GC().model(pv.d);const {rc}=pvRc(M);if(rc)print(pv.d,[rc.id],'Call Sheet_'+sheetName(rc))},
     layout(t,id){pv.t=t||'Master';pv.id=id||null;GroveShell.tool('call','Sheet Layout')},
     pv(k,v){pv[k]=v;if(k==='t')pv.id=null;render()},
-    set(k,v){upd(L=>{L[k]=v})},mvCrew(k){upd(L=>{L.mv=Object.assign({ppl:[]},L.mv||{},{crew:k})})},
+    set(k,v){upd(L=>{L[k]=v;if(k==='theme')L.themeOn=true})},mvCrew(k){upd(L=>{L.mv=Object.assign({ppl:[]},L.mv||{},{crew:k})})},
     mvPerson(id,v){upd(L=>{L.mv=Object.assign({crew:'some',ppl:[]},L.mv||{});const s2=new Set(L.mv.ppl);v?s2.add(id):s2.delete(id);L.mv.ppl=[...s2]})},
     hiHex(v){const s=String(v||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(s)){render();return}upd(L=>{L.hi=(s[0]==='#'?s:'#'+s).toLowerCase()})},
     hex(v){const s=String(v||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(s)){render();return}upd(L=>{L.theme=(s[0]==='#'?s:'#'+s).toLowerCase()})},

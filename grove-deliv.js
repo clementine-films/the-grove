@@ -695,7 +695,7 @@
     ardel(id,b){if(!conf(b))return;mut(o=>{o.ar.it=o.ar.it.filter(x=>x.id!==id)})},
     archk(){const t=today();mut(o=>{o.ar.it.forEach(x=>{if(x.w.length)x.chk=t})})},
     // print and downloads
-    print(k,id){dlMenu=false;const s=src(k,id);if(!s().sel.length){toast('Nothing to print yet');return}GrovePrint.print(s);if(ON())render()},
+    print(k,id){dlMenu=false;const s=src(k,id);if(!s().sel.length){toast('Nothing to print yet');return}if(k==='paper'&&window.GroveRights)GroveRights.prep().then(()=>GrovePrint.print(s));else GrovePrint.print(s);if(ON())render()},
     zip,pkWord,paperFiles,allPaperFiles,
     wbHTML(){const o=rec();return o.dl.map(listHTML).join('')+pwHTML()},
     binderFiles:allPaperFiles,

@@ -286,19 +286,27 @@
       put({id:'pp~'+GroveData.newId(),kind:'crew',name:nm,roles:[{dept:(dept||'').toUpperCase(),title:title||''}]});n++});closeModal();tab='crew';render();if(n)toast(`${n} added`)}
 
   // ---------- People: Contact List (printable)
+  // departments in the call sheet's order until she drags them into her own
+  function clOrder(){const o=deptOrder();if(cfg().depts.length||!window.GroveSheets||!GroveSheets.crewCols)return o;try{const CC=GroveSheets.crewCols(GroveSheets.lay(),[]);const q=CC.left.concat(CC.right);return o.slice().sort((a,b)=>((q.indexOf(a)+1)||99)-((q.indexOf(b)+1)||99))}catch(x){return o}}
   function contactRows(){const out=[];const cc=canContact();
     castKs().forEach(k=>{const p=castPP(k);if(!nameOf(p))return;const c=contact(p.id);out.push({g:'CAST',a:`${castNo(k)} · ${(CAST[k]||{}).ch||''}`,n:nameOf(p),cell:phoneFor(p.id),email:p.minor&&c.gEmail?`${c.gEmail} (guardian)`:c.email||''})});
     dpRoles().forEach(r=>{const p=dpPP(r);if(!p.name)return;const c=contact(p.id);out.push({g:'DAY PLAYERS',a:r,n:p.name,cell:phoneFor(p.id),email:p.minor&&c.gEmail?`${c.gEmail} (guardian)`:c.email||''})});
     const cr=crewRoles();const by={};cr.forEach(x=>{(by[x.r.dept||'OTHER']=by[x.r.dept||'OTHER']||[]).push(x)});
-    deptOrder().forEach(d=>(by[d]||[]).sort((a,b)=>((a.r.o??500+rank(a.r.title))-(b.r.o??500+rank(b.r.title)))).forEach(x=>{const c=contact(x.p.id);out.push({g:d,a:x.r.title||'',n:nameOf(x.p),cell:c.cell||'',email:c.email||''})}));
+    clOrder().forEach(d=>(by[d]||[]).sort((a,b)=>((a.r.o??500+rank(a.r.title))-(b.r.o??500+rank(b.r.title)))).forEach(x=>{const c=contact(x.p.id);out.push({g:d,a:x.r.title||'',n:nameOf(x.p),cell:c.cell||'',email:c.email||''})}));
     if(!cc)out.forEach(r=>{r.cell='';r.email=''});return out}
   function contactTable(rows,pr){let g=null;return `<table class="gpt ${pr?'gpprt':''}"><thead><tr><th style="width:28%">Role</th><th style="width:26%">Name</th><th style="width:18%">Cell</th><th>Email</th></tr></thead><tbody>${rows.map(r=>{let s='';if(r.g!==g){g=r.g;s=`<tr class="dh"><td colspan="4">${esc(g)}</td></tr>`}return s+`<tr><td><b>${esc(r.a)}</b></td><td>${esc(r.n)}</td><td>${esc(r.cell)}</td><td>${esc(r.email)}</td></tr>`}).join('')}</tbody></table>`}
   function contactHTML(){const rows=contactRows();const cc=canContact();
-    return `<div class="gp-top"><h1>Contact List</h1><span class="gp-conf">Production staff only</span><div class="sp">${rows.length?`${GrovePrint.bwToggle()}<button class="gp-btn o" onclick="GrovePeople.printCL()">Print or save as PDF</button>`:''}</div></div>
+    return `<div class="gp-top"><h1>Contact List</h1><span class="gp-conf">Production staff only</span><div class="sp">${rows.length?`${GroveHouse.toggles(['conf','markH'])}<button class="gp-btn o" onclick="GrovePeople.printCL()">Print or save as PDF</button>`:''}</div></div>
       ${!cc?`<div class="gp-note" style="margin:0 0 10px">You can see names and roles. Phone numbers and emails are for production staff.</div>`:''}
       ${rows.length?contactTable(rows):`<div class="gp-empty">No one with a name yet. Add people in Roster.</div>`}`}
-  function clSrc(){const rows=contactRows();const t=(PROD&&PROD.title)||'';const h=`<section class="prpage portrait"><div class="prhd" style="display:flex;align-items:baseline;gap:12px;margin-bottom:10px"><h1 style="font:600 24px 'EB Garamond',serif;margin:0">${esc(t)}</h1><b style="font:900 11px Lato,sans-serif;letter-spacing:.08em">CONTACT LIST · CONFIDENTIAL</b></div>
-      <style>.gpprt{width:100%;border-collapse:collapse;font:11px Lato,sans-serif}.gpprt th{background:#3c4650;color:#fff;text-align:left;padding:5px 6px;font-size:10px}.gpprt td{padding:5px 6px;border-top:1px solid #ddd}.gpprt tr.dh td{background:#f3e7d2;font-weight:900;font-size:9.5px;letter-spacing:.06em}</style>${contactTable(rows,true)}</section>`;
+  // Cast, Crew, then who to call about each location and each vendor this production uses
+  function clSrc(){const rows=contactRows(),cc=canContact(),T=v=>String(v||'').trim(),up=GroveHouse.tc;
+    const cast=rows.filter(r=>r.g==='CAST').concat(rows.filter(r=>r.g==='DAY PLAYERS').map(r=>Object.assign({},r,{g:'Day Players'}))).map(r=>r.g==='CAST'?Object.assign({},r,{g:''}):r);
+    const crew=rows.filter(r=>r.g!=='CAST'&&r.g!=='DAY PLAYERS').map(r=>Object.assign({},r,{g:up(r.g)}));
+    const locs=locNames().map(n=>{const o=LOCS[n]||{},w=ownerOf(o);return {a:n,sm:T(o.address),n:w.n,cell:cc?w.p:'',email:cc?w.em:''}});
+    const used=new Set();try{GroveBB.vendorNames().forEach(v=>used.add(T(v)))}catch(x){}try{GroveNeeds.all().forEach(n=>{if(!n.cut&&T(n.from))used.add(T(n.from))})}catch(x){}
+    const vend=[...used].map(n=>GroveHouse.vendor(n)).filter(v=>v&&(v.contact||v.phone||v.email)).sort((a,b)=>a.n.localeCompare(b.n)).map(v=>({a:v.n,sm:v.type,n:v.contact,cell:cc?v.phone:'',email:cc?v.email:''}));
+    const h=GroveHouse.contact({secs:[{n:'Cast',r:cast},{n:'Crew',r:crew},{n:'Locations',first:'Location',r:locs},{n:'Vendors',first:'Vendor',r:vend}]});
     const w=wmCfgB();return {h,sel:[['cl','Contact List']],opt:{bw:!!w.bw,prep:''},file:groveFile('Contact List')}}
 
   // ---------- Locations: Shooting Locations
@@ -428,7 +436,7 @@
     // open a person on the Roster: their own tab, their panel
     at(id){const p=get(id)||(String(id).startsWith('pp~c')?{kind:'cast'}:String(id).startsWith('pp~d')?{kind:'dp'}:{kind:'crew'});tab=p.kind==='cast'?'cast':p.kind==='dp'?'dp':'crew';sel=id;q='';render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,addDir,paste,pasteGo,
     drag(id,i){dragId=[id,i];dragDept=null},dragD(d){dragDept=d;dragId=null},dropOn,
-    printCL(){GrovePrint.print(clSrc)},clSrc:()=>clSrc(),
+    printCL(){return GroveHouse.loadDir().then(()=>GrovePrint.print(clSrc))},clSrc:()=>clSrc(),
     pickLoc,locSet,ownSet,locRename,newLoc,newLocGo,assign,unq,locSearch(v){locQ=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     pickOp(id){opSel=id;render()},opSet,newOp,opDel,lqDo,
     // for Travel and Call Sheets
