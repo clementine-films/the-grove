@@ -51,16 +51,18 @@ Was: RECONCILE (Dec 21, 4:00 AM): run RECONCILE-PROMPT.md once fix-1 finished it
 - Item 9, teammates' takes: take numbers and circles only, no notes. The Grove leaves the list in the shared script (projects/{p}/drafts/{d}/lk/takes; members already read `lk`, Viewers too, which she was told). No access rule change. Only someone who can edit the script project can write there. Shot Plot also watches `lk`: check it ignores the new record.
 - Facts found: The Grove takes no shots from Script Desk today (they came only through Shot Plot, Dec 4). Script Desk re-letters automatic names in story order, so a letter is not an identity.
 
-**PART 4, ITEM 11: SETTLED (Dec 22), NOT BUILT. A plain rename is wrong.** A day player speaks and is hired by the day; a Featured Extra doesn't speak. Both sit in 'Day Players' today.
-- Each role gets Hired As in Casting: Principal, Supporting, Day Player, Featured Extra, Background. She chooses per role and can change it. Speaking roles start as Cast; Featured Extras start with Background pay.
-- "Day Player" stays, only as a kind of Cast (Hired As, budget, agreement). Featured Extras are never called or filed as Day Players.
-- Budget: Day Players under Cast > 1603; Featured Extras under Atmosphere > 3903 (now Silent Bits), day rate typed per person.
-- Media release and performer agreement are two things to track. Everyone signs a media release (NYU's on NYU productions, minors' version for a child). The agreement is suggested from Hired As (Day Performer or background contract) and can be changed. No separate SAG-AFTRA featured extra agreement was found.
-- Saved productions: she sorts each role now under Day Players; The Grove suggests from whether it has lines. Nothing moves until she chooses; then its budget lines follow. People, releases, lines and amounts are kept.
-- Touches: budget 1603, globals DAYP / DPDAY, Incoming days, Casting offers, the NYU Production Review print ("Dayplayers"), release groups, DPR Talent Releases Log, Rights, Delivery, Wrap, Production Book, Casting role size, home.js CAST_ROLES.
-- First accept both names from Script Desk (`cat()` / ECATS sdn), push, then change wireCat.
+**PART 4, ITEM 11, DAY PLAYERS AND FEATURED EXTRAS: BUILT AND LIVE (board-v1797932168; script-desk scriptdesk-v44).** A day player speaks and is hired by the day; a Featured Extra doesn't speak.
+- `grove-hire.js` (GroveHire) is the one home of Hired As: Principal, Supporting, Day Player (all Cast: `CAST[k].sup` / `.hire 'dp'`), Featured Extra, Background (a tag in 'Featured Extras'; `EL[id].hire 'b'` = Background). Set in Casting > Roles only; the Roster's Cast Type select and the Breakdown's Size of Role select are gone, both read it.
+- The category is 'Featured Extras' (`sdn:['Day Players']`, so both names are read). `fold()` runs in applyCats: a saved 'Day Players' becomes it, and each role there is marked `EL.hs` = still to choose, listed first in Casting > Roles as "Hired As · To Choose" with a suggestion (a cue with words under it in the script = Day Player). Until chosen its budget lines stay on Cast 1603. New roles from Script Desk are Featured Extras at once. The internal codes stay: person kind 'dp', ids pp~d, candidates 'd:'.
+- Choosing moves everything with the role (`GroveLinks.castToDp` / `dpToCast`): scenes, shots, person, contacts, release, agreement, signed copies, candidates, call times, DPR lines, reminders; `GroveBB.hireMove` moves the budget block with its lines and amounts between 1601, 1602, 1603, 3901 and 3903 in every unlocked version (a block put on another account by hand stays). One Undo puts it all back. A Schedule rule on a cast member ("Cast released by") is not kept if they become a Featured Extra.
+- Budget: Atmosphere 3903 is Featured Extras (was Silent Bits), a labor account with a line per person. Global FEAT (Featured extras) counts them; DAYP / DPDAY count Day Players and roles still to choose. NYU's review print puts all of Atmosphere under Background.
+- Releases: group Featured Extras (was Day Players). Each performer has a Performer Agreement beside the media release (`clr.ag` type, `as2` status, `ao` signed on, copy `cla~<who>`), suggested from Hired As, changeable. Release counts are the media release only.
+- Script Desk: `wireCat` sends 'Featured Extras'; `unwireCat` reads both. A move made in either tool goes to the other once (`gmv` until the other has it; `ren` entries whose tc differs). Item 18's moves between Cast and Featured Extras and its names in capitals are therefore done too.
+- FOUND BROKEN: opening Casting before Call Sheets left Call Sheets with no styling (both used the style id csCss). Fixed.
+- The sample still saves its Regular the old way on purpose, so it shows the choosing.
+- Tests: `hire.mjs` 33 at 1440 and 390 (made and saved by the version before, opened by this one); script-desk `grovekid.mjs` 10. Failing before and after, not touched: credits 1, clr and dpr one step each.
 
-**NEXT: Part 2, then Parts 3, 4 (11 to 18). Part 5 is done: 19 and 20 were finished with Part 1.**
+**NEXT: Part 2, then Part 3, then Part 4 (12 to 17; 11 and 18 are done). Part 5 is done: 19 and 20 were finished with Part 1.**
 
 **POLISH MOCKS (Dec 21, 3:50 AM): Locations and Scouting mock made, waiting for her round; see "LOCATIONS AND SCOUTING MOCK MADE" in the Polish Stage Plan.**
 
