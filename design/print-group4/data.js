@@ -16,6 +16,8 @@ const SP={f:'Harbor Shorts Festival',city:'New York',fs:'2027-09-10',fe:'2027-09
   [['Bibi Wine Bar','East Village','Cast & Crew Premiere Dinner','Sep 10 - 8:00 PM, Party of 8']]],
  /* the same dinner as a date and time, so the itinerary can check it */
  ev:[['2027-09-10','8:00 PM','Cast & Crew Premiere Dinner']],
+ see:[['2027-09-10','3:00 PM','Shorts 1','The Annex, Screen 1'],['2027-09-11','2:00 PM','The Long Field','Feature, Mercer Street Theater'],['2027-09-11','7:00 PM','Student Shorts','The Annex, Screen 2']],
+ go:[['2027-09-11','11:00 AM','Producers’ Breakfast','Festival Lounge'],['2027-09-11','4:30 PM','From Short to Feature','Panel, Mercer Street Theater'],['2027-09-12','10:00 AM','Filmmaker Brunch','Festival Lounge']],
  talk:['We shot in five days, in an orchard that was still being worked. The farmers’ schedule set ours.','June never says why she came back. We want the audience to argue about it on the way out.','The ledger is real. It belonged to the family who lent us the farmhouse.'],
  qa:[['Where did the story come from?','The director’s grandfather kept a ledger of every tree he planted. The film started with one page of it.'],['How did you light the night scenes?','Almost everything came from lamps already in the house, with one soft source outside the window.'],['What’s next?','A feature that starts where this film ends. The script is in its second draft.'],['How did you find the lead?','She came in to read for a smaller part and stayed for an hour.']]};
 const DL={R:[['NYU Tisch','2027-05-21'],['Harbor Shorts Festival','2027-08-27'],['Lakeside Film Festival','2027-09-17'],['Orchard Lane Distribution','2027-11-01'],['Fern Valley Film Festival','2027-09-24'],['Hudson Public Media','2028-01-14']],
