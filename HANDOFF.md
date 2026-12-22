@@ -1,5 +1,46 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
+## STAGE A (5), PART 2, GROUP 6: WHERE IT STANDS (Dec 22, 5:35 AM). NO APP CODE CHANGED YET
+
+Branch `prints-group6` holds the mock (`design/print-group6/`) and `design/print-look/CHECKLIST.md`. The mock is also her artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST . She edits it herself, so read its files from the artifact before building and copy any difference into the repo.
+Don't merge `prints-group5` or `print-looks-parked`. The Group 5 notes and her wording rules are in HANDOFF.md on `prints-group5`.
+
+### APPROVED, READY TO BUILD (3:50 AM "Im good with the others")
+- **Document Index, Drive Log, Submissions Log, Decision Brief**: exactly as in the mock, with her edits (each status its own color and box, Sent hatched yellow; Decision Brief: no numbers 1 to 6, box around The Problem, centered Trade-Offs headers with a line under them, recommended option's header in full theme color, Budget Lines Affected with bold +/- amounts, black until a theme color is picked).
+- **The other plain lists take the same look:** Paperwork Index, Asset List, Rule Sheet, Festival Plans Compared (drop the stray "+ Plan" column header), Placement Obligations (grouped by shoot day), and the Wrap Book's own Locations, Permits, Returns and Kept Items.
+- **New header and footer only, layout stays:** Shot List revision (3:53 AM "Let's do #1"), Key Frames, Storyboard, Schedule Calendar, Scouting prints, Wrap Book contents.
+- **Print fixes:** Black & White on the Decision Brief, Squeeze Report, credits, pitch packet and Producer's Brief (the switch only); blank placeholders like [PUBLISHER] print blank; statuses in capitals (RETURN BY, OWED) print in title case, print text only, because `grove-wrap.js:175` tests the capitals; Summary Only never prints an empty second page (sample didn't show one: test more cases); the Wrap Book's single numbering skips pages with the house footer (it only rewrites `.pgf .pn`).
+- What Changes, print by print, is in the mock's What Changes tab.
+
+### ON HOLD until she says go (Day Players are changing in another session)
+ADR List and Elements List. Taking out the VFX Shots and Time Record prints. Schedule Cast List and Wrap Cast List. Clearances and the Wrap Book's Releases Log. Casting prints. Leave the Producer's Brief layout and the Placement Pitch Sheet alone.
+
+### PRODUCTION TIMELINE: NOT APPROVED. START OVER, DON'T PATCH THE MOCK
+Her last word on the mock (5:33 AM): "this is just unusable". What went wrong: it was redrawn after every comment, starting from the tool's data, then the books' tables, then dates, and never from how a film gets made.
+What she has said, in order:
+- 3:51 AM: "It was a mistake for this to be tagged as the layout is ok. It's not at all."
+- 3:57 AM: the whole film on one page for the director and team, sometimes a funder or program, plus "a polished vertical layout" for a grant application.
+- 4:03 AM: "These don't have enough milestones to be realistic." No big black column. "toned down colors that help show staging and different kinds of milestones and locked dates or expected dates".
+- About 4:25 AM: "These don't show the windows during which these happen. It also doesn't show things like prelim budget, financing, locking in specific crew roles, and so on."
+- 4:45 AM, on the books: "I don't want you creating preset dates that are meant for an indie feature. It was more about the structure."
+- 4:50 AM: "The category names are confusing. But this has the right activities. The look is a bit of a disaster." (That version is commit "team page, work periods and deadlines, no preset dates".) Also: an NYU grad film runs from now to March 12 to write and shoot, and crews are decided all at once in January.
+- 4:53 AM: "Don't use Design, References and Look. Use our terminology." 4:56 AM: "Why can't they be two pages?" and "why are you using these terms?" (about tab names such as Elements List and To Do used as if they were work).
+- 5:04 AM: it "needs to work for a shoot like this or for a shoot that is described in the two book files".
+- 5:10 AM: 2nd year NYU films are big enough to follow The SHORT Guide's plan, so there is no single NYU type; the schedule informs one of the budget stages; "I need the colors to be sharp and light and I can't have the design be so difficult to digest."
+- 5:19 AM: "It has to go down the list of categories by order of the work that gets done. Scheduling is not on the same row as budgets. This is a production timeline. Why is crew before script ?"
+- 5:27 AM: "We all follow the same order. It's a film. The milestones shift but that doesn't mean finalizing crew members belongs in a development stage. Dates don't dictate the order of what happens. Imagine someone was reading this production timeline and they saw crew right after script? What about all of the things that need to be happening before or concurrently?"
+- 5:31 AM: "Remove crew asks from the list. There are no crew asks in the spring"
+Facts: her Spring Narrative milestones are in `grove-slate.js` seed() (cadence + program dates); take "Final crew asks sent" out of it. The tool already stores windows, fixed and counted dates, Firm, done, owners and Not Before. Open question: do permits count business days or calendar days (the cadence counts calendar days and only rolls off weekends and holidays).
+Sources she sent (not in the repo, she attaches them): The Complete Film Production Handbook, printed pages 45 to 46, 102 to 105, 111 to 117, 423 to 424, 465 to 466; The SHORT Guide to Producing, chapter 2, Table 2.1. Structure only, never their dates.
+
+### LEDGER
+Don't update the Reconciliation Ledger yet. P30, HB13, HB75, HB76 and SY14 wait until the held prints are live too.
+
+### WHERE THE CODE IS
+- House look: `grove-house.js` (`GroveHouse.sec`), engine `grove-print.js`.
+- `grove-rights.js` index()/indexHTML()/indexPdf(); `grove-post.js` ~310 drives; `grove-deliv.js` ~412 pwHTML, asHTML; `grove-fest.js` ~396 to 425; `grove-place.js` ~216 printSrc; `grove-rev.js` ~185 printItem and `grove-scout.js` ~358 to 440 (both through GroveLook, shared with Casting: don't change casting's output); `grove-wbook.js` ~132 to 143 and ~230 to 243; `grove-hat.js` dbBlocks ~2321, dbSrc ~2420, repSrc ~2443, prSrc ~2694; `grove-bbcash.js:311`; `grove-credits.js:320`; `grove-sb.js` ~370; `grove-timeline.js` ~136 to 260; `index.html` ~1975 to 2001; capitals in `grove-bbcost.js:84`, `grove-bbexp.js`, `grove-bbprint.js`; placeholders come from `data/sample-orchard-hours.js:571`.
+- Mock checks: `design/print-group6/shots.mjs`. Live captures: `design/harness/g6cap.mjs`.
+
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
 **RULE FOR EVERY MOCK AND EVERY BUILD (Arsh Dhillon, Dec 21, 2:53 AM):** each big idea has its own fix prompt, and they're all in her Claude Duet "web-planning" channel (the Budget & Needs one: BD1 to BD80, rec 16, the globals and Movie Magic gaps, recs 74 to 85, sections 1 to 10). Before a mock is called done, and again before its build, read that area's prompt in the channel and the Master Findings rows it names, list every item, and mark each one: in the mock, built later, or a question for her. Add anything missing, ask her the prompt's "Ask Arsh" questions, and record the checklist in this file. Found Dec 21: the Budget mock (`design/budget-look/`) was never checked against its prompt; the In Use filter, discount lines, New Global and the Needs over-budget filter aren't in it, and its three Ask Arsh questions (K73 grouping under a named row; what Free Contingency means; the one home for Drivers) were never asked. A chat that can't open the channel asks her to attach the prompt. **Also (Dec 21, 2:55 AM):** a fix prompt is only as current as the day it was written. For each item, check what's been discussed or built since (this handoff's later sections, memory, the past chats) and flag to her, before building it as written: any item already built or solved another way, any item a later decision changed or replaced, and any item that would undo or clash with something solved since (e.g. a one-home or a key decided later). List these flags with the checklist and wait for her answer on them; build the rest.
