@@ -37,9 +37,9 @@ const lead=s=>{const m=String(s).trim().match(/^(.{12,}?[.!?])\s+(.+)$/s);return
 const mins=t=>{const [,h,m,p]=t.match(/(\d+):(\d+) (\w)/);return (h%12+(p==='P'?12:0))*60+ +m};
 /* one screening day in time order: your screenings and what you've committed to. Conflicts are settled on screen before this prints */
 function dayRows(S,d){const R=[];
- S.slots.filter(x=>x[0]===d).forEach(x=>{if(x[3])R.push([x[3],'Arrival',x[2]]);R.push([x[1],'Screening',x[2],1]);if(x[4])R.push([x[4][0],'Post-Screening Q&A',x[4][1]])});
- S.com.filter(c=>c[0]===d).forEach(c=>R.push([c[1],c[2],c[3]]));
- return R.sort((a,z)=>mins(a[0])-mins(z[0])).map(r=>`<div class="it${r[3]?' big':''}"><b>${e(r[0])}</b><div><b>${e(r[1])}</b>${r[2]?`<span>${e(r[2])}</span>`:''}</div></div>`).join('')}
+ S.slots.filter(x=>x[0]===d).forEach(x=>{if(x[3])R.push([x[3],'Arrival',x[2]]);R.push([x[1],'Screening',x[2],1]);if(x[4])R.push([x[4][0],'Post-Screening Q&A',x[4][1],0,x[4][2]])});
+ S.com.filter(c=>c[0]===d).forEach(c=>R.push([c[1],c[2],c[3],0,c[4]]));
+ return R.sort((a,z)=>mins(a[0])-mins(z[0])).map(r=>`<div class="it${r[3]?' big':''}"><b>${e(r[0])}</b><div><b>${e(r[1])}</b>${r[2]?`<span>${e(r[2])}</span>`:''}</div>${r[4]?`<em>Attending: <b>${e(r[4])}</b></em>`:''}</div>`).join('')}
 const RD={A:['Round A','Top tier'],B:['Round B','Entered alongside Round A'],C:['Round C','Only if Rounds A and B say no']};
 /* the three kinds of conflict, worked out from the targets themselves */
 function conflicts(T){const O=[],n=x=>`<b>${e(x[1])}</b>`,L=T.filter(x=>x[0]!=='C');
@@ -72,11 +72,11 @@ const D={
   b.push({h:hd('Screening Plan',FILM,`<b class="fn">${e(S.f)}</b>${e(S.city)}, ${rng(S.fs,S.fe)}`)});
   if(S.label)b.push({h:`<div class="prm">${/^world/i.test(S.label)?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20M3.6 6.8h16.8M3.6 17.2h16.8"/></svg>':''}${e(S.label)}</div>`});
   [...new Set([...S.slots,...S.com].map(x=>x[0]))].sort().forEach((d,i)=>b.push({k:'row',h:`<div class="js a dy${i||S.label?'':' top'}"><h3>${wd(d)}</h3><div>${dayRows(S,d)}</div></div>`}));
-  // three areas across: travel, where you're staying, meals and events; more of one kind stack in its area
-  const bk=S.book.filter(a=>a.length);const cov=S.cov?`<div class="cov"><b>Covered Expenses</b>${list(S.cov)}</div>`:'';if(bk.length||cov)b.push({k:'row',h:`<div class="js a z"><div><h3>${bk.length?'Bookings':''}</h3>${cov}</div><div class="bk">${bk.map(a=>`<div>${a.map(x=>`<section><b>${e(x[0])}</b>${x[1]?` <span>(${e(x[1])})</span>`:''}${x.slice(2).map(t=>`<p${/^(Check-in|Check-out|Confirmation):/i.test(t)?' class="sm"':''}>${e(t)}</p>`).join('')}</section>`).join('')}</div>`).join('')}</div></div>`});
   // what else is on: two lists side by side, row by row so a long one carries onto the next page
   const two=[['Screenings to Attend',S.see],['Events to Consider',S.go]].filter(x=>x[1].length).map(([t,L])=>[t,L.slice().sort((p,q)=>p[0].localeCompare(q[0])||mins(p[1])-mins(q[1]))]);
-  for(let i=0,n=Math.max(0,...two.map(x=>x[1].length));i<n;i++)b.push({k:'row',h:`<div class="tw${i?'':' a'}">${two.map(([t,L])=>{const x=L[i];return `<section>${i?'':`<h3>${t}</h3>`}${x?`<div class="on"><span>${i&&L[i-1][0]===x[0]?'':`<b>${wd(x[0])}</b>`}</span><span>${e(x[1])}</span><div><b>${e(x[2])}</b>${x[3]?`<span>${e(x[3])}</span>`:''}</div></div>`:''}</section>`}).join('')}</div>`});
+  for(let i=0,n=Math.max(0,...two.map(x=>x[1].length));i<n;i++)b.push({k:'row',h:`<div class="tw${i?'':' a'}${i===n-1?' z':''}">${two.map(([t,L])=>{const x=L[i];return `<section>${i?'':`<h3>${t}</h3>`}${x?`<div class="on"><span>${i&&L[i-1][0]===x[0]?'':`<b>${wd(x[0])}</b>`}</span><span>${e(x[1])}</span><div><b>${e(x[2])}</b>${x[3]?`<span>${e(x[3])}</span>`:''}</div></div>`:''}</section>`}).join('')}</div>`});
+  // what's arranged, last: bookings three across, and what the festival pays for beside them
+  const bk=S.book.filter(a=>a.length);if(bk.length||S.cov)b.push({k:'row',h:`<div class="lg${bk.length&&S.cov?'':' one'}">${bk.length?`<section><h3>Bookings</h3><div class="bk">${bk.map(a=>`<div>${a.map(x=>`<section><b>${e(x[0])}</b>${x[1]?` <span>(${e(x[1])})</span>`:''}${x.slice(2).map(t=>`<p${/^(Check-in|Check-out|Confirmation):/i.test(t)?' class="sm"':''}>${e(t)}</p>`).join('')}</section>`).join('')}</div>`).join('')}</div></section>`:''}${S.cov?`<section class="cov"><h3>Covered Expenses</h3>${list(S.cov)}</section>`:''}</div>`});
   if(S.talk.length||S.qa.length||S.emb){b.push({k:'page',run:1});if(S.talk.length)b.push(...S.talk.map((t,i)=>({k:'row',h:`<div class="say${i?'':' a'}${i===S.talk.length-1?' z':''}">${i?'<span></span>':'<h2 class="tkh">Talking Points</h2>'}${lead(t)}</div>`})));
    if(S.emb)b.push({h:`<section class="emb"><h3>Don’t Share Until ${wd(S.emb)}</h3><p>The festival asks the team to keep this news private until then, even if someone asks in the Q&amp;A:</p>${list(S.embT)}</section>`});
    if(S.qa.length)b.push({h:`<h2 class="tkh${S.talk.length||S.emb?' qh':''}">Anticipated Questions</h2>`},...S.qa.map(q=>({k:'row',h:`<div class="say q"><b>${e(q[0])}</b>${lead(q[1])}</div>`})))}

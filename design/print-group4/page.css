@@ -30,7 +30,7 @@
 .out{border-top:2px solid var(--t);padding-top:9px;font-size:13px;line-height:1.5}
 /* screening plan. Where to be: each day in time order, clashes in their place. What to say: its own page, in reading size */
 .prm{display:flex;align-items:center;gap:10px;font:600 27px/1.1 "EB Garamond",serif;margin:2px 0 14px}.prm svg{width:26px;height:26px;flex:none;fill:none;stroke:var(--t);stroke-width:1.6}.pg.ink .prm svg{stroke:#bd5103}.pg.bw .prm svg{stroke:#111}
-.js.dy{padding-bottom:9px}.js.dy.top{border-top:0;padding-top:0}
+.js.dy{padding-bottom:7px}.js.dy.top{border-top:0;padding-top:0}
 .it>b{white-space:nowrap}.it{display:grid;grid-template-columns:106px minmax(0,1fr);gap:14px;align-items:baseline;padding:5px 0 6px;border-top:1px solid var(--ln);font-size:13.5px}.it:first-child{border-top:0;padding-top:2px}.it b{font-size:14.5px}.it span{display:block}.it.big b{font:600 23px/1.15 "EB Garamond",serif}.it.big span{font-weight:700;font-size:15px}.it.big{background:var(--t1);margin-left:-10px;padding:5px 10px 8px}
 .emb{border:1.5px solid #111;padding:10px 14px 12px;margin-bottom:24px;font-size:14px}.emb h3{font:600 21px/1.15 "EB Garamond",serif;margin:0 0 4px}.emb p{margin:0 0 4px}
 .js{display:grid;grid-template-columns:142px minmax(0,1fr);gap:18px}.js.a{border-top:2px solid var(--t);padding-top:11px}.js.z{padding-bottom:10px}.js h3{font:600 23px/1.05 "EB Garamond",serif;margin:0}.js p{margin:0;font-size:14px}.li{margin:0;padding:0 0 0 16px;list-style:disc}.li li{padding:1px 0}.js .li{font-size:14px}
@@ -45,5 +45,6 @@
 .pg.land{width:1056px;height:816px}.pg.land .pc{height:678px}
 
 
-.cov{border:1px solid #111;padding:5px 8px 6px;margin-top:9px;font-size:11.5px;line-height:1.35}.cov>b{display:block;font-weight:900}.js .cov .li{font-size:11.5px;padding-left:13px}.cov .li li{padding:0}
-.tw{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:28px}.tw.a{border-top:2px solid var(--t);padding-top:11px}.tw h3{font:600 23px/1.05 "EB Garamond",serif;margin:0 0 5px}.on{display:grid;grid-template-columns:74px 62px minmax(0,1fr);gap:8px;padding:5px 0 6px;font-size:13px;line-height:1.35}.on div b{display:block;font-size:14px}.on div span{display:block}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) 142px;gap:14px;border-top:2px solid var(--t);padding-top:11px}.lg.one{grid-template-columns:minmax(0,1fr)}.lg h3{font:600 23px/1.05 "EB Garamond",serif;margin:0 0 6px}.lg .cov h3{font-size:19px;line-height:1.27;white-space:nowrap}.lg .bk{padding-bottom:0}.cov{font-size:13px;line-height:1.4}.cov .li{padding-left:14px}.cov .li li{padding:0}.lg.one .cov .li{columns:3}
+.it em{font-style:normal;font-size:13px;text-align:right}.it em b{font-size:13px}.it:has(em){grid-template-columns:106px minmax(0,1fr) auto}.tw.z{padding-bottom:9px}
+.tw{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:28px}.tw.a{border-top:2px solid var(--t);padding-top:11px}.tw h3{font:600 23px/1.05 "EB Garamond",serif;margin:0 0 5px}.on{display:grid;grid-template-columns:74px 62px minmax(0,1fr);gap:8px;padding:4px 0 5px;font-size:13px;line-height:1.35}.on div b{display:block;font-size:14px}.on div span{display:block}
