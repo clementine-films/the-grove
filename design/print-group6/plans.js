@@ -1,90 +1,82 @@
-/* Festival Planning Comparison, with real festivals (redrawn Dec 22, afternoon). Facts are from the Claude Doc "Festival Research: Shorts" and The Grove's festival library.
-   The film and its own dates are the sample's. p:0 = the 2028 cycle isn't posted, so the last cycle's date stands in and is always marked.
-   need = what the festival asks for: 'world', 'intl' (not shown at an international festival abroad), 'ny' (first public screening in New York State), or nothing.
-   abroad = a screening there is outside the film's own country. major = on her list of majors. osc = a prize there qualifies. */
+/* Festival Planning Comparison as ONE PATH (agreed Dec 22 with Arsh Dhillon). Facts: the Claude Doc "Festival Research: Shorts" and The Grove's festival library.
+   The film and its own dates are the sample's. lc = the 2028 cycle isn't posted, so the last cycle's date stands in, marked.
+   need: 'intl' = lost only after a screening ABROAD; 'ny' = lost only after one in New York. off = can't be online before it screens. o = order of answers. */
+const TODAY='2026-12-22',FF0={lock:'2027-01-22',rt:24,online:'2028-04-01'};
 const FS={
- tr:{n:'Tribeca',m:'Jun 2027',dl:'2027-02-03',p:1,sc:'2027-06-03',se:'2027-06-12',need:'ny',ch:'Reach',rate:'Under 1.1% in 2024, general',major:1,osc:1,fee:'$80'},
- ps:{n:'Palm Springs ShortFest',m:'Jun 2027',dl:'2027-02-07',p:1,an:'2027-05-14',sc:'2027-06-22',se:'2027-06-28',ch:'Realistic',rate:'Under 4.7% in 2026, general',osc:1,fee:'Fee not read'},
- qz:{n:'Quinzaine',m:'May 2027',dl:'2027-03-05',p:1,sc:'2027-05-11',se:'2027-05-22',need:'intl',abroad:1,ch:'Reach',rate:'0.38% in 2025, general',major:1,fee:'€42, or €35 by Feb 28'},
- lo:{n:'Locarno',m:'Aug 2027',dl:'2027-04-22',p:1,mon:'2027-08',need:'intl',abroad:1,ch:'Reach',rate:'No rate found',major:1,osc:1,fee:'CHF 80'},
- te:{n:'Telluride',m:'Sep 2027',dl:'2027-07-01',p:1,mon:'2027-09',ch:'Reach',rate:'No rate found',major:1,fee:'$35, student'},
- su:{n:'Sundance',m:'Jan 2028',dl:'2027-08-31',p:0,mon:'2028-01',ch:'Reach',rate:'0.62% for 2027, general',major:1,osc:1,fee:'$95'},
- sx:{n:'SXSW',m:'Mar 2028',dl:'2027-10-01',p:0,mon:'2028-03',ch:'Reach',rate:'No rate found',major:1,osc:1,fee:'$90'},
- t8:{n:'Tribeca 2028',m:'Jun 2028',dl:'2028-02-03',p:0,mon:'2028-06',need:'ny',ch:'Reach',rate:'Under 1.1% in 2024, general',major:1,osc:1,fee:'$80'},
- p8:{n:'Palm Springs 2028',m:'Jun 2028',dl:'2028-02-07',p:0,mon:'2028-06',ch:'Realistic',rate:'Under 4.7% in 2026, general',osc:1,fee:'Fee not read'}};
-const GOALS=['Premiere at an Indie Darling','Oscar-Qualifying','Screen at More Than One Major'];
-const PLANS=[
- {n:'Spring 2027 First',g:'Tribeca leads, in June 2027',cur:1,ids:['tr','ps','qz','lo','te','su','sx'],
-  route:[['qz'],['tr','lo'],['ps','te','su','sx']],
-  rn:['Shows abroad in May, so New York still hasn’t seen the film.','Tribeca can meet all three goals. Locarno is next in line if Tribeca and Quinzaine say no.','None of these four requires a premiere.'],
-  ready:['Picture Locked, Mix Not Done','The final mix is Feb 19. Ask if Tribeca takes a temporary one.'],
-  sw:['Feb 3, 2027','Tribeca closes, and this plan loses its lead.'],
-  goals:[['Six Majors Can Be First','Quinzaine, Tribeca, Locarno, Telluride, Sundance and SXSW.'],['Five Routes, Each Needs a Win','Tribeca, Palm Springs, Locarno, Sundance and SXSW.'],['Most Room','Tribeca, Telluride and Sundance don’t close each other.']],
-  hold:['May 14, 2027','Palm Springs answers. If no major has said yes, take it.']},
- {n:'Hold for Sundance',g:'Sundance leads, in Jan 2028',ids:['te','su','sx','t8','p8'],
-  route:[['te'],['su','sx'],['t8','p8']],
-  rn:['A premiere at a major by itself, and Sundance doesn’t mind.','SXSW took at least five Sundance shorts in 2026, so a yes to one doesn’t close the other.','New York still hasn’t seen the film, so it can compete at Tribeca.'],
-  ready:['Ready, With Final Sound','The mix is done four months before Telluride closes.'],
-  sw:['Jul 1, 2027','Telluride closes. Any day works until the film first screens.'],
-  goals:[['Four Majors Can Be First','Telluride, Sundance, SXSW and Tribeca 2028.'],['Four Routes, Each Needs a Win','Sundance, SXSW, Tribeca and Palm Springs.'],['Less Room','By May 2028 the film is too old for Quinzaine’s 12-month limit.']],
-  hold:['When SXSW Answers, Early 2028','If no major has said yes, send it to every festival that fits.']}];
-/* accepting: only the festivals where a yes or a no changes what to do next, in the order they answer */
-const ACC=[
- {k:'qz',an:'Around April',nt:'Answer date not posted',pl:'Spring 2027 First',
-  w:['Submit by Feb 28 to skip the 20% late fee','Don’t accept anything abroad','Submit to Locarno by Apr 22 anyway'],
-  y:['Goal 1 is met','Closes Locarno, which needs an international premiere','Tribeca, Telluride and Sundance stay open'],
-  t:['Only makes sense if Locarno matters more, and Locarno hasn’t answered yet'],
-  x:['Nothing closes','Tribeca becomes the first screening']},
- {k:'tr',an:'By Mid-April',nt:'Its 2026 lineup was announced Apr 16',pl:'Spring 2027 First',
-  w:['Hold back any public screening in New York State','Ask if First Run counts as one'],
-  y:['Goal 1 is met, and goal 2 if it wins','Closes nothing in this plan','Weakens Hamptons, which prefers a New York premiere'],
-  t:['Nothing in this plan is worth more. Don’t'],
-  x:['Locarno and Telluride are next in line to be first','Don’t say yes to a smaller festival until May 14']},
- {k:'ps',an:'May 14, 2027',nt:'Posted',pl:'Spring 2027 First',hot:1,
-  w:['By now Tribeca and Quinzaine have both answered'],
-  y:['If a major already said yes, it costs nothing','If none has, goal 1 ends here. You gain the best chance at goal 2','Telluride and Sundance stay open, so goal 3 does too'],
-  t:['Keeps goal 1 alive at Locarno, Telluride and Sundance, each a Reach'],
-  x:['Keep holding for Locarno and Telluride']},
- {k:'su',an:'December 2027',nt:'Its 2027 lineup was announced Dec 14, 2026',pl:'Both Plans',
-  w:['Submit by the first deadline. It’s cheaper, not likelier'],
-  y:['Ask to stay out of its online screenings until SXSW replies','Closes nothing in either plan'],
-  t:['No reason to in either plan'],
-  x:['SXSW is the next major to answer','In Hold for Sundance, SXSW’s answer ends the hold']}];
-let PR=[0,1,2];const nth=i=>['1st','2nd','3rd'][i];
-{const dt=x=>new Date(x+'T12:00'),mdy=x=>dt(x).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),mdS=x=>dt(x).toLocaleDateString('en-US',{month:'short',day:'numeric'}),WK=864e5*7;
- const at=k=>FS[k].sc||FS[k].mon+'-15';
- /* what saying yes to k closes among L: a world premiere always, an international one only after a screening abroad, New York only after one there */
- const closes=(k,L)=>L.filter(g=>g!==k&&at(g)>at(k)&&(FS[g].need==='world'||(FS[g].need==='intl'&&FS[k].abroad)));
- const two=x=>`<strong>${e(x[0])}</strong><small>${e(x[1])}</small>`,ul=L=>L.length>1?`<ul>${L.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`:`<p>${e(L[0])}</p>`;
- D.plans=()=>{const P=PLANS,W=`--n:${P.length}`,T='Festival Planning Comparison',row=(l,f,c)=>({k:'row',h:`<div class="fcr ${c||''}" style="${W}"><b>${l}</b>${P.map((p,i)=>`<div>${f(p,i)}</div>`).join('')}</div>`}),grp=t=>({k:'sub',h:`<div class="fcg">${t}</div>`});
-  const heads={k:'ch',h:`<div class="fcr fch" style="${W}"><b></b>${P.map(p=>`<div class="${p.cur?'cur':''}"><h2>${e(p.n)}</h2><p>${e(p.g)}</p></div>`).join('')}</div>`};
-  const fest=k=>{const f=FS[k];return `<li><strong>${e(f.n)}</strong> <span>${f.m}</span><em class="${f.ch==='Reach'?'':'rl'}">${f.ch}</em><small>Due ${mdS(f.dl)}${f.p?'':', last cycle’s date'} • ${e(f.fee)}</small><small>${e(f.rate)}</small></li>`};
-  return {run:T,land:1,b:[
-   {h:hd(T,FILM,'<b>First Real Choice: May 14, 2027</b>Palm Springs ShortFest Answers').replace('class="hd"','class="hd nl"')},
-   {h:'<div class="say"><h2>Start With Spring 2027 First</h2><p>It can still end at Sundance, which takes films that have already screened. Holding for Sundance gives up Quinzaine, and Locarno in 2027.</p></div>'},
-   heads,grp('Your Goals, in Order'),...PR.map((k,i)=>row(`<span class="no">${i+1}</span>${GOALS[k]}`,p=>two(p.goals[k]),'pri')),
-   grp('Decide Now'),row('Film Ready by the First Deadline',p=>two(p.ready)),row('Last Day to Switch to This Plan',p=>two(p.sw)),row('Stop Holding the First Screening',p=>two(p.hold)),
-   {k:'row',h:`<div class="fcr wd" style="${W}"><b>Keep Both Plans Open</b><div>${two(['Submit to Tribeca by Feb 3 and Quinzaine by Mar 5','Submitting uses nothing up. Only a public screening does, so you choose when a festival says yes.'])}</div></div>`},
-   {k:'row',h:`<div class="fcr wd" style="${W}"><b>Keep the Film Offline Until</b><div>${two(['After SXSW, Mar 2028','Tribeca lets a film stay online. Most of the others don’t.'])}</div></div>`},
-   {k:'page',run:T},{h:'<div class="cph"><h2>The Route</h2><p>Ordered by what each festival closes for the next one</p></div>'},heads,
-   ...['Before the Lead','The Lead and Its Backup','After'].map((l,i)=>row(`<h3>${l}</h3>`,p=>`<ul class="rt${i===1?' ld':''}">${p.route[i].map(fest).join('')}</ul><p>${e(p.rn[i])}</p>`,'rte')),
-   {k:'page',run:T},{h:'<div class="cph"><h2>When a Festival Answers</h2></div>'},{k:'ch',h:'<div class="ac ach"><span>Answers</span><span>While You Wait</span><span>You Get In and Accept</span><span>You Get In and Turn It Down</span><span>You Don’t Get In</span></div>'},
-   ...ACC.map(a=>({k:'row',h:`<div class="ac${a.hot?' hot':''}"><div><strong>${e(FS[a.k].n)}</strong><b>${e(a.an)}</b><small>${e(a.nt)}</small><small>${e(a.pl)}</small></div><div>${ul(a.w)}</div><div>${ul(a.y)}</div><div>${ul(a.t)}</div><div>${ul(a.x)}</div></div>`})),
-   {h:'<div class="cpb"><h3>Safe to Accept</h3><span><b>Telluride</b>Asks no premiere of shorts</span><span><b>SXSW</b>Weighs a premiere, doesn’t require it</span><span><b>Locarno</b>Once Quinzaine is over</span></div>'},
-   {h:'<div class="how"><h3>What the Plans Lean On</h3><p>Every major here is a Reach. Plan the money and the calendar around Palm Springs, the only Realistic, and treat a yes from a major as the change of plan. No festival publishes a rate for student films, so each rate covers all shorts.</p></div>'}]}}
- /* ---- on screen: Festival Plan > Plan, in the live page's own look */
- let sp=0,sw='qz';
- window.scrHTML=()=>{const p=PLANS[sp],ids=p.ids,other=PLANS.filter((_,i)=>i!==sp),f=sw&&FS[sw],o=sw?closes(sw,ids):[],L=(sw&&!ids.includes(sw)?[sw]:[]).concat(ids),later=sw?ids.filter(g=>g!==sw&&!o.includes(g)&&at(g)>at(sw)):[],A=ACC.find(a=>a.k===sw);
-  const t0=dt('2027-02-01'),t1=dt('2028-07-01'),X=x=>(Math.max(0,Math.min(1,(dt(x)-t0)/(t1-t0)))*100).toFixed(1);
-  const sel=(k,O,v,al)=>`<select class="fin" data-s="${k}" aria-label="${al}">${O.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select>`;
-  const og=(t,I)=>I.length?`<optgroup label="${t}">${I.map(g=>`<option value="${g}" ${g===sw?'selected':''}>${FS[g].n}</option>`).join('')}</optgroup>`:'';
-  const lane=g=>{const x=FS[g],c=o.includes(g)?['Closed','cl']:g===sw?['Accepted','in']:['Open','op'];return `<div class="fln${o.includes(g)?' off':''}"><div><b>${x.n}</b><small>${x.ch}</small><em class="${c[1]}">${c[0]}</em></div><div class="tr"><i class="d${x.p?'':' lc'}" style="left:${X(x.dl)}%" title="Submission deadline ${mdS(x.dl)}${x.p?'':', last cycle’s date'}"></i>${x.an?`<i class="a" style="left:${X(x.an)}%" title="Answers ${mdS(x.an)}"></i>`:''}<i class="s${x.sc?'':' lc'}" style="left:${X(at(g))}%" title="Screens ${x.sc?mdS(x.sc):x.m+', dates not posted'}"></i></div></div>`};
-  const met=sw?GOALS.map((n,i)=>[n,i===0?(f.major?'Met, if this is the first screening':'Not met, if this is the first screening'):i===1?(f.osc?'Possible here, with a win':'Not here. No prize qualifies'):(later.filter(g=>FS[g].major).length+(f.major?1:0)>1?`Open: ${later.filter(g=>FS[g].major).map(g=>FS[g].n).join(', ')}`:'Closed')]):[];
-  return `<div class="scr"><h1>Plan</h1>
-   <div class="sbox hd2"><label>Goal${sel('goal',[['p','Big Premiere'],['a','Awards'],['b','Buyers and Sales'],['u','Audiences'],['h','Home City'],['s','School and Grading']],'p','Goal')}</label><label>Plan${sel('plan',PLANS.map((q,i)=>[i,q.n]),sp,'Plan')}</label><label>Picture Lock<b class="fx">Jan 22, 2027</b></label><label>Planned Online Release<b class="fx">Apr 1, 2028</b></label></div>
-   <div class="sbox"><h2>Goals</h2>${PR.map((k,i)=>`<div class="prr"><b>${i+1}</b><span>${GOALS[k]}<small>${e(p.goals[k][0])}</small></span><button type="button" data-up="${i}" ${i?'':'disabled'} aria-label="Move ${GOALS[k]} up">↑</button><button type="button" data-dn="${i}" ${i<PR.length-1?'':'disabled'} aria-label="Move ${GOALS[k]} down">↓</button></div>`).join('')}</div>
-   <div class="sbox wif${sw?' on':''}"><div class="wl"><b>What If</b>${sel('kind',[['in','You Get Into'],['lock','Lock Date'],['rt','Runtime'],['online','Online Date'],['drop','Drop a Festival']],'in','What if')}<select class="fin" data-s="fest" aria-label="Festival"><option value="">Choose a festival</option>${og('In This Plan',ids)}${other.map(q=>og('Only in '+q.n,q.ids.filter(g=>!ids.includes(g)))).join('')}</select>${sw?'<button type="button" data-clr="1">Discard</button>':''}</div>
-    ${sw?`<div class="wr"><div><h3>If You Accept, It Closes</h3>${o.length?`<ul>${o.map(g=>`<li>${FS[g].n}, which needs an international premiere</li>`).join('')}</ul>`:'<p>Nothing in this plan</p>'}<h3 class="s">Still Open</h3>${later.length?`<ul>${later.map(g=>`<li>${FS[g].n}</li>`).join('')}</ul>`:'<p>Nothing later in this plan</p>'}</div><div><h3>Your Goals</h3><dl>${PR.map(k=>`<dt>${met[k][0]}</dt><dd>${met[k][1]}</dd>`).join('')}</dl></div><div>${A?`<h3>While You Wait</h3>${ul(A.w)}<h3 class="s">If You Turn It Down</h3>${ul(A.t)}`:`<h3>What to Do</h3><p>${sw==='lo'?'Say yes once Quinzaine has answered.':'Say yes. It costs nothing in this plan.'}</p>`}</div></div>`:''}</div>
-   <div class="sbox tl2"><div class="fln ax"><div></div><div class="tr">${Array.from({length:9},(_,i)=>{const d=new Date(2027,1+i*2,1);return `<span style="left:${X(iso(d))}%">${d.toLocaleDateString('en-US',{month:'short'})}${i===0||d.getMonth()===1?` ${d.getFullYear()}`:''}</span>`}).join('')}</div></div>${[...L].sort((a,b)=>FS[a].dl.localeCompare(FS[b].dl)).map(lane).join('')}<p class="ky2"><span><i class="d"></i>Submission Deadline</span><span><i class="a"></i>Answers</span><span><i class="s"></i>Screens</span><span><i class="s lc"></i>Dates Not Posted Yet</span></p></div></div>`};
- window.scrOn=ev=>{const x=ev.target,d=x.dataset||{};if(ev.type==='change'&&d.s){if(d.s==='plan'){sp=+x.value;if(sw&&!PLANS[sp].ids.includes(sw))sw='';return d.s}if(d.s==='fest'){sw=x.value;return d.s}return ''}
-  if(ev.type==='click'){const b=x.closest('button');if(!b)return '';if(b.dataset.clr){sw='';return 'fest'}const u=b.dataset.up,n=b.dataset.dn;if(u!=null||n!=null){const i=+(u??n),j=u!=null?i-1:i+1;[PR[i],PR[j]]=[PR[j],PR[i]];return 'pr'}}return ''}}
+ qz:{n:'Quinzaine',o:1,an:'Around April 2027',dl:[['2027-02-28','€35'],['2027-03-05','€42']],sc:'2027-05-11',se:'2027-05-22',need:'intl',abroad:1,off:1,cap:29,major:1},
+ tr:{n:'Tribeca',o:2,an:'By Mid-April 2027',dl:[['2027-02-03','$80']],sc:'2027-06-03',se:'2027-06-12',need:'ny',ny:1,cap:39.98,major:1,note:'Email Tribeca for the student discount code first, and ask if a temporary mix is fine. The final mix is Feb 19.'},
+ ps:{n:'Palm Springs ShortFest',o:3,an:'May 14, 2027',dl:[['2027-02-07','']],sc:'2027-06-22',se:'2027-06-28',cap:40},
+ lo:{n:'Locarno',o:4,dl:[['2027-02-18','CHF 40'],['2027-04-08','CHF 60'],['2027-04-22','CHF 80']],mon:'2027-08',need:'intl',abroad:1,cap:59,major:1},
+ te:{n:'Telluride',o:5,dl:[['2027-07-01','$35']],mon:'2027-09',off:1,cap:59.98,major:1},
+ su:{n:'Sundance',o:6,an:'December 2027',lc:1,dl:[['2027-07-13','$55'],['2027-08-03','$75'],['2027-08-31','$95']],mon:'2028-01',cap:49.98,major:1},
+ sx:{n:'SXSW',o:7,an:'Early 2028',lc:1,dl:[['2027-09-15','$70'],['2027-10-01','$90']],mon:'2028-03',off:1,cap:39.98,major:1},
+ t8:{n:'Tribeca 2028',o:8,an:'Around April 2028',lc:1,dl:[['2028-02-03','$80']],mon:'2028-06',need:'ny',ny:1,cap:39.98,major:1},
+ p8:{n:'Palm Springs 2028',o:9,an:'Around May 2028',lc:1,dl:[['2028-02-07','']],mon:'2028-06',cap:40}};
+const mk=(n,first,ids)=>({n,first,ids,dl:{},ans:{},sent:{}});
+const PLANS=[mk('Spring 2027 First','tr',['qz','tr','ps','lo','te','su','sx']),mk('Hold for Sundance','su',['te','su','sx','t8','p8'])];
+{const dt=x=>new Date(x+'T12:00'),mdy=x=>dt(x).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),mdS=x=>dt(x).toLocaleDateString('en-US',{month:'short',day:'numeric'}),wmd=x=>dt(x).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+ const at=k=>FS[k].sc||FS[k].mon+'-15',and=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1],nm=k=>FS[k].n;
+ const scr=k=>{const f=FS[k];return f.sc?`${mdS(f.sc)}–${f.sc.slice(5,7)===f.se.slice(5,7)?+f.se.slice(8):mdS(f.se)}, ${f.sc.slice(0,4)}`:dt(at(k)).toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+ let film={...FF0},cur=0,wi=null,undo=[];
+ const open1=(p,f,k)=>FS[k].dl.filter(d=>d[0]>=f.lock);
+ const dlOf=(p,f,k)=>{const L=open1(p,f,k);return L.find(d=>d[0]===p.dl[k])||L[0]||null};
+ /* does a yes from k cost the film g? a screening abroad ends an international premiere, one in New York ends New York's */
+ const costs=(k,g)=>g!==k&&at(g)>at(k)&&((FS[g].need==='intl'&&FS[k].abroad)||(FS[g].need==='ny'&&FS[k].ny));
+ function walk(p,f){const ids=[...p.ids].sort((a,b)=>FS[a].o-FS[b].o),got=ids.filter(k=>p.ans[k]==='in');
+  const why=k=>f.rt>FS[k].cap?`The film is over its ${Math.ceil(FS[k].cap)}-minute limit`:!p.sent[k]&&!p.ans[k]&&!dlOf(p,f,k)?'It closes before the picture lock':FS[k].off&&f.online&&f.online<at(k)?'The film would already be online':(g=>g?`${nm(g)} said yes`:'')(got.find(g=>costs(g,k)));
+  const R=ids.map(k=>({k,f:FS[k],st:p.ans[k]||'',shut:p.ans[k]==='in'?'':why(k),dl:dlOf(p,f,k)}));
+  const live=R.filter(r=>!r.shut&&r.st!=='no');const major=got.some(k=>FS[k].major);
+  R.forEach((r,i)=>{const k=r.k,c=live.filter(x=>!x.st&&costs(k,x.k)).map(x=>nm(x.k)),nx=R.slice(i+1).find(x=>!x.shut&&!x.st);
+   const early=!FS[k].major&&!major&&p.first!==k&&at(k)<at(p.first)&&live.some(x=>x.k===p.first&&!x.st);
+   /* a line under a yes only when it changes something */
+   r.yes=[early?'Turn It Down':`Screens ${scr(k)}`];if(early)r.yes.push(`The first screening is held for ${nm(p.first)}`);else{if(!FS[k].major&&!major)r.yes.push('Premiere here if no major has said yes');if(c.length)r.yes.push(`Closes ${and(c)}`)}
+   if(k==='su'&&live.some(x=>x.k==='sx'&&!x.st))r.yes.push('Skip its online screenings until SXSW answers');
+   r.no=!nx?'Send it to every festival that fits':major?`Go on to ${nm(nx.k)}`:FS[nx.k].major?`Hold for ${nm(nx.k)}`:`Hold until ${nm(nx.k)} answers`});
+  const todo=R.filter(r=>!r.shut&&!r.st&&!p.sent[r.k]&&r.dl).sort((a,b)=>a.dl[0].localeCompare(b.dl[0]));
+  const wait=R.filter(r=>!r.shut&&!r.st&&p.sent[r.k]);
+  return {R,todo,wait,major,got}}
+ const nextOf=(p,w)=>{const t=w.todo[0];if(t)return {h:`Submit to ${nm(t.k)}`,d:`By ${wmd(t.dl[0])}${t.f.lc?', last cycle’s date':''}`,fee:t.dl[1]||'Fee Not Posted',note:t.f.note||'',then:w.todo.slice(1,4),k:t.k};
+  const r=w.wait[0];if(r)return {h:`Wait for ${nm(r.k)}`,d:r.f.an||'Answer Date Not Posted',fee:'',note:'',then:[],k:''};return {h:'Send It to Every Festival That Fits',d:'',fee:'',note:'',then:[],k:''}};
+ const other=(p,w)=>{const o=PLANS.find(x=>x!==PLANS[cur]);if(!o)return null;const lose=p.ids.filter(k=>!o.ids.includes(k)).sort((a,b)=>FS[a].o-FS[b].o),gain=o.ids.filter(k=>!p.ids.includes(k)),d=walk({...o,ans:{},sent:{}},film).todo[0];const late=at(o.first)>at(p.first);
+  return {t:`If You Choose ${o.n} Instead`,a:late?`You give up ${and(lose.map(nm))}.`:`You add ${and(gain.sort((a,b)=>FS[a].o-FS[b].o).map(nm))}.`,b:d?`${late?'You can switch until':'Decide by'} ${mdy(d.dl[0])}, when ${nm(d.k)} closes${late?', if the film hasn’t screened':''}.`:''}};
+ const meta=r=>r.dl?`Due ${mdy(r.dl[0])}${r.f.lc?', last cycle’s date':''} • ${r.dl[1]||'Fee not posted'}`:'';
+ const chip=k=>FS[k].major?'<em>Reach</em>':'<em class="k-rl">Realistic</em>';
+ const when=r=>r.f.an||'Answer Date Not Posted';
+ D.plans=()=>{const p=PLANS[cur],w=walk(p,film),N=nextOf(p,w),X=other(p,w),L=w.R.filter(r=>!r.shut),T='Festival Planning Comparison';
+  return {run:T,b:[{h:hd(T,FILM,`<b>${e(p.n)}</b>First Screening Held for ${e(nm(p.first))}`).replace('class="hd"','class="hd k-hd"')},
+   {h:`<section class="k-nx"><div><small>Do This Next</small><h2>${e(N.h)}</h2>${N.note?`<p>${e(N.note)}</p>`:''}</div><div class="k-nxd"><b>${e(N.d)}</b><b class="k-fe">${e(N.fee)}</b></div>${N.then.length?`<div class="k-th"><b>Then</b>${N.then.map(t=>`<span>${e(nm(t.k))}, ${mdS(t.dl[0])}</span>`).join('')}</div>`:''}</section>`},
+   {k:'ch',h:'<div class="k-ps k-psh"><span>Answers</span><span></span><span>Festival</span><span>If Yes, Accept</span></div>'},
+   ...L.map((r,i)=>({k:'row',h:`<div class="k-ps${r.k===p.first?' k-lead':''}${r.st==='in'?' k-got':''}${i===L.length-1?' k-end':''}"><div class="k-wn">${e(when(r))}</div><i class="k-sp"></i><div class="k-fe1"><h3>${e(nm(r.k))}</h3>${chip(r.k)}<small>${e(meta(r))}</small>${r.st==='in'?'':r.st==='no'?'<p class="k-no"><b>Said No</b></p>':`<p class="k-no"><b>If No</b>${e(r.no)}</p>`}</div><div class="k-ye"><b>${r.st==='in'?`Accepted, Screens ${scr(r.k)}`:e(r.yes[0])}</b>${(r.st==='in'?[]:r.yes.slice(1)).map(x=>`<span>${e(x)}</span>`).join('')}</div></div>`})),
+   ...(X?[{h:`<section class="k-ot"><h3>${e(X.t)}</h3><p>${e(X.a)}<br>${e(X.b)}</p></section>`}]:[])]}};
+ /* ---- on screen: Festival Plan > Plan > Path */
+ const clone=p=>JSON.parse(JSON.stringify(p));
+ const save=()=>{undo.push(JSON.stringify([PLANS,cur,film]));if(undo.length>40)undo.shift()};
+ const setFirst=(p,k)=>{p.first=k;p.ids=p.ids.filter(g=>p.ans[g]||at(g)>=at(k));if(!p.ids.includes(k))p.ids.push(k)};
+ const KIND=[['in','You Get Into'],['no','You Don’t Get Into'],['drop','You Drop'],['lock','Picture Lock Is'],['rt','Runtime Is'],['online','It Goes Online']];
+ function trial(){const p=clone(PLANS[cur]),f={...film};if(wi&&wi.v){if(wi.k==='in'||wi.k==='no')p.ans[wi.v]=wi.k;else if(wi.k==='drop')p.ids=p.ids.filter(g=>g!==wi.v);else f[wi.k]=wi.k==='rt'?+wi.v:wi.v}return {p,f}}
+ window.scrHTML=()=>{const on=!!(wi&&wi.v),{p,f}=trial(),w=walk(p,f),N=nextOf(p,w),X=other(p,w),b0=on?walk(PLANS[cur],film):null;
+  const sel=(s,O,v,al)=>`<select class="fin" data-s="${s}" aria-label="${al}">${O.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select>`;
+  const btn=(s,t,c,al)=>`<button type="button" data-s="${s}" class="${c||''}" ${al?`aria-label="${al}"`:''}>${t}</button>`;
+  const L=w.R.filter(r=>!r.shut),S=w.R.filter(r=>r.shut),was=k=>b0&&(b0.R.find(r=>r.k===k)||{}).shut;
+  const out=Object.keys(FS).filter(k=>!p.ids.includes(k)).sort((a,b)=>FS[a].o-FS[b].o);
+  const row=(r,i)=>{const O=open1(p,f,r.k);return `<div class="k-ps${r.k===p.first?' k-lead':''}${r.st==='in'?' k-got':''}${i===L.length-1?' k-end':''}"><div class="k-wn">${e(when(r))}</div><i class="k-sp"></i><div class="k-fe1"><h3>${e(nm(r.k))}</h3>${chip(r.k)}
+    <div class="k-ctl">${O.length>1&&!p.sent[r.k]?sel('dl_'+r.k,O.map(d=>[d[0],`Due ${mdS(d[0])} • ${d[1]||'Fee not posted'}`]),r.dl&&r.dl[0],'Deadline for '+nm(r.k)):`<small>${e(p.sent[r.k]?'Submitted':meta(r).replace(', last cycle’s date',''))}</small>`}${r.f.lc&&!p.sent[r.k]?'<small>Last cycle’s date</small>':''}</div>
+    ${r.st?'':`<p class="k-no"><b>If No</b>${e(r.no)}</p>`}</div>
+    <div class="k-ye"><b>${r.st==='in'?`Accepted, Screens ${scr(r.k)}`:r.st==='no'?'Said No':e(r.yes[0])}</b>${(r.st?[]:r.yes.slice(1)).map(x=>`<span>${e(x)}</span>`).join('')}</div>
+    <div class="k-ans" role="group" aria-label="${e(nm(r.k))}’s answer">${on?'':btn('in_'+r.k,'In',r.st==='in'?'on':'',nm(r.k)+' said yes')+btn('no_'+r.k,'Not In',r.st==='no'?'on':'',nm(r.k)+' said no')+btn('sk_'+r.k,'Skip','q','Skip '+nm(r.k))}</div></div>`};
+  const vI=!wi?'':['in','no','drop'].includes(wi.k)?`<select class="fin" data-s="wv" aria-label="Festival"><option value="">Choose a festival</option>${PLANS[cur].ids.slice().sort((a,b)=>FS[a].o-FS[b].o).filter(k=>!PLANS[cur].ans[k]).map(k=>`<option value="${k}" ${wi.v===k?'selected':''}>${nm(k)}</option>`).join('')}</select>`:wi.k==='rt'?`<input class="fin" type="number" min="1" max="60" data-s="wv" aria-label="Minutes" placeholder="Minutes" value="${wi.v||''}">`:`<input class="fin" type="date" data-s="wv" aria-label="Date" value="${wi.v||film[wi.k]}">`;
+  return `<div class="scr"><div class="k-sh1"><h1>Plan</h1>${btn('undo','Undo',undo.length?'':'dis')}</div>
+   <div class="sbox hd2"><label>Plan${sel('plan',PLANS.map((q,i)=>[i,q.n]),cur,'Plan')}</label>${btn('new','+ Plan')}<label>First Screening${sel('first',Object.keys(FS).filter(k=>!p.ans[k]).map(k=>[k,nm(k)]).concat(p.ans[p.first]?[[p.first,nm(p.first)]]:[]),p.first,'First screening')}</label><label>Picture Lock<b class="fx">${mdy(f.lock)}</b></label><label>Planned Online Release<b class="fx">${mdy(f.online)}</b></label></div>
+   <section class="k-nx"><div><small>Do This Next</small><h2>${e(N.h)}</h2>${N.note?`<p>${e(N.note)}</p>`:''}</div><div class="k-nxd"><b>${e(N.d)}</b><b class="k-fe">${e(N.fee)}</b></div>${N.k&&!on?btn('sent_'+N.k,'Mark Submitted','o','Mark '+nm(N.k)+' submitted'):''}</section>
+   <div class="sbox wif${on?' on':''}"><div class="wl"><b>What If</b>${sel('wk',KIND,wi?wi.k:'in','What if')}${wi?vI:`<select class="fin" data-s="wv" aria-label="Festival"><option value="">Choose a festival</option>${PLANS[cur].ids.slice().sort((a,b)=>FS[a].o-FS[b].o).filter(k=>!PLANS[cur].ans[k]).map(k=>`<option value="${k}">${nm(k)}</option>`).join('')}</select>`}${on?btn('keep','Keep It','o')+btn('disc','Discard'):''}</div></div>
+   <div class="sbox k-pth${on?' k-try':''}"><div class="k-ps k-psh"><span>Answers</span><span></span><span>Festival</span><span>If Yes, Accept</span><span></span></div>${L.map(row).join('')}
+    ${S.length?`<div class="k-cls"><h3>Closed</h3>${S.map(r=>`<div class="${on&&!was(r.k)?'k-nw':''}"><b>${e(nm(r.k))}</b><span>${e(r.shut)}</span></div>`).join('')}</div>`:''}
+    ${on?'':`<div class="k-addf"><select class="fin" data-s="add" aria-label="Add a festival"><option value="">+ Festival</option>${out.map(k=>`<option value="${k}">${nm(k)}</option>`).join('')}</select></div>`}</div>
+   ${X?`<section class="sbox k-ot"><h3>${e(X.t)}</h3><p>${e(X.a)}<br>${e(X.b)}</p></section>`:''}</div>`};
+ window.scrOn=ev=>{const x=ev.target.closest('[data-s]');if(!x)return '';const s=x.dataset.s,B=x.tagName==='BUTTON',p=PLANS[cur];
+  if(ev.type==='click'){if(!B)return '';if(s==='undo'){if(!undo.length)return '';const [P,c,f]=JSON.parse(undo.pop());PLANS.splice(0,PLANS.length,...P);cur=c;film=f;wi=null;return s}
+   if(s==='disc'){wi=null;return 'wk'}if(s==='keep'){save();const t=trial();PLANS[cur]=t.p;film=t.f;wi=null;return 'wk'}
+   if(s==='new'){save();const q=clone(p);q.n=`Plan ${PLANS.length+1}`;PLANS.push(q);cur=PLANS.length-1;wi=null;return 'plan'}
+   const [a,k]=s.split('_');save();if(a==='in'||a==='no'){if(p.ans[k]===a)delete p.ans[k];else p.ans[k]=a}if(a==='sk'){p.ids=p.ids.filter(g=>g!==k);delete p.ans[k];if(p.first===k){const n=p.ids.filter(g=>FS[g].major).sort((a,b)=>FS[a].o-FS[b].o)[0]||p.ids[0];if(n)p.first=n}return 'add'}if(a==='sent'){p.sent[k]=1;const n=nextOf(p,walk(p,film));return n.k?'sent_'+n.k:'undo'}return s}
+  if(ev.type==='change'&&!B){const v=x.value;if(s==='plan'){cur=+v;wi=null;return s}if(s==='wk'){wi={k:v,v:''};return s}if(s==='wv'){wi={k:wi?wi.k:'in',v};return s}
+   if(!v)return '';save();if(s==='first')setFirst(p,v);if(s==='add')p.ids.push(v);if(s.startsWith('dl_'))p.dl[s.slice(3)]=v;return s}return ''}}
