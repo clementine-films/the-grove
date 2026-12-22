@@ -85,7 +85,7 @@ export default async (page,ok,shot,errs)=>{
   await wrap();ok('back to Wrap lands on Close-Out',await ev(()=>page==='Close-Out'));
 
   // prints: real pages, no SSN anywhere
-  for(const k of ['close','cast','time']){const s=await ev(k=>GroveWrap._src(k),k);ok(`${k} print has pages`,s.sel.length===1&&s.h.includes('prpage'));ok(`${k} print has no SSN`,!/SSN|social security/i.test(s.h))}
+  for(const k of ['close','cast']){const s=await ev(k=>GroveWrap._src(k),k);ok(`${k} print has pages`,s.sel.length===1&&s.h.includes('prpage'));ok(`${k} print has no SSN`,!/SSN|social security/i.test(s.h))}
   await page.locator('.wr-top .wr-btn',{hasText:'Print'}).click();await w(2500);ok('Print button builds pages',await ev(()=>document.querySelectorAll('#prbody .pgx').length>0));
   await ev(()=>{document.body.classList.remove('printing');const b=document.getElementById('prbody');if(b)b.innerHTML=''});
 
@@ -103,7 +103,7 @@ export default async (page,ok,shot,errs)=>{
   ok('own item renamed',(await R()).un.extra[1].n==='Thank-you cards');
   const xrow=page.locator('.wr-g[data-g="pk"] tr',{has:page.locator(`input[data-k="un:${xk}"]`)});
   await xrow.locator('.wr-x').click();await w(300);await xrow.locator('.wr-x').click();await w(500);ok('own item deleted on second click',(await R()).un.extra.length===1);
-  for(const l of ['Print cast list','Print time record']){for(let i=0;i<2;i++){await page.locator('.wr-top .wr-btn',{hasText:l}).click();await w(2000);ok(`${l} (${i+1})`,await ev(()=>document.querySelectorAll('#prbody .pgx').length>0));await ev(()=>{document.body.classList.remove('printing');const b=document.getElementById('prbody');if(b)b.innerHTML=''})}}
+  for(const l of ['Print cast list']){for(let i=0;i<2;i++){await page.locator('.wr-top .wr-btn',{hasText:l}).click();await w(2000);ok(`${l} (${i+1})`,await ev(()=>document.querySelectorAll('#prbody .pgx').length>0));await ev(()=>{document.body.classList.remove('printing');const b=document.getElementById('prbody');if(b)b.innerHTML=''})}}
   const wh=page.locator('.wr-g[data-g="pk"] .wr-a',{hasText:'SAG-AFTRA forms'}).first();await wh.click();await w(1500);ok('SAG-AFTRA forms link',await ev(()=>GroveBoard.tool()==='clear'&&page==='SAG-AFTRA'));
 
   // side menu, twice; refresh keeps the page

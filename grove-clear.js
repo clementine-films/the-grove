@@ -175,6 +175,8 @@
   // the performer agreement: its own paper beside the media release. Suggested from Hired As, changeable; {ag, as2 1–3, ao, }, its signed copy cla~<who>
   const AGR=['Performer Agreement','Day Player Agreement','Featured Extra Agreement','Background Agreement','None'];const perf=r=>!!r.id&&['Cast','Featured Extras','Background'].includes(r.g);
   const agOf=r=>r.ag||GroveHire.agreement(r.ha);const ast=r=>Math.max(1,Math.min(3,+r.as2||1));
+  const agrs=()=>relRows().filter(perf).filter(r=>r.ag!=='None'||agFile(r)).filter(r=>r.ag||ast(r)>1||agFile(r)).map(r=>({id:r.id,g:r.g,n:r.n||'',as:r.as||'',form:agOf(r)&&agOf(r)!=='None'?agOf(r):AGR[0],st:agFile(r)?3:ast(r),on:r.ao||'',file:agFile(r)}));
+  const agFile=r=>!!(r.id&&H()&&H().get('cla~'+r.id.slice(4)));
   const rst=r=>r.nn?0:Math.max(1,Math.min(3,+r.st||1));
   // NYU's own releases and Crew Deal Memos live in the Production Book (one home); a person given another form stays here
   const inBook=r=>isNYU()&&!!window.GrovePB&&(r.g==='Locations'?GrovePB.permOf(r.loc)===GrovePB.PERM[0]&&(LOCS[r.loc]||{}).stage==='Locked':['Cast','Featured Extras','Background','Crew Deal Memos'].includes(r.g)&&!(r.form&&get(r.form)&&!get(r.form).nyu));
@@ -810,7 +812,9 @@
     // People 63: a place's certificate requests (for its scout report once locked)
     certsFor(loc){try{return certs().filter(x=>x.ven===loc||x.ai===loc).map(x=>({id:x.id,st:IST[(+x.st||1)-1]}))}catch(e){return []}},
     permitsFor(loc){return permits().filter(p=>(p.locs||[]).includes(loc)).map(p=>({id:p.id,n:p.n,by:p.by||'',kind:p.kind||'',st:PST[pst(p)-1]}))},
-    relLog(){return relRows().filter(r=>!r.bg||r.id).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:r.nn?'Not needed':RST[rst(r)-1],on:r.on||r.so||'',file:!!(r.id&&H().get('clx~'+r.id.slice(4))),days:r.days||[],count:r.count||1}))},
+    // the performer agreements that exist: a type chosen, one sent, or a signed copy on file. A suggested type alone isn't one (hers, Dec 22)
+    agrs(){return agrs()},
+    relLog(){return relRows().filter(r=>!r.bg||r.id).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:r.nn?'Not needed':RST[rst(r)-1],on:r.on||r.so||'',file:!!(r.id&&H().get('clx~'+r.id.slice(4))),days:r.days||[],count:r.count||1,ag:agrs().find(x=>x.id===r.id)||null}))},
     files(){const h=H();const out=[];if(!h)return out;const R=relRows();
       for(const r of R){if(!r.id)continue;const x=h.get('clx~'+r.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:r.g==='Crew Deal Memos'?'dm':r.g==='Locations'?'la':r.g==='Rights Papers'?'rp':r.g==='Producer Role'?'pr':'rel',n:r.n,file:x.d.n||'',u:x.d.u})}
       for(const c of all('clc')){if(c.nn)continue;const x=h.get('clx~'+c.id.slice(4));const m=c.kind==='Music';if(x&&x.d&&x.d.u)out.push({grp:m?'mus':'clc',n:c.n+(m&&isLic(c)?' · sync':''),file:x.d.n||'',u:x.d.u});const y=m&&isLic(c)&&h.get('clm~'+c.id.slice(4));if(y&&y.d&&y.d.u)out.push({grp:'mus',n:c.n+' · master',file:y.d.n||'',u:y.d.u})}

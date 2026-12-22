@@ -20,3 +20,5 @@ Also as they are (her answers): Shotlist Sequence · Lighting Plan · Scene Tota
 - Bracket placeholders ([PUBLISHER]) print blank. Statuses in capitals (RETURN BY, OWED) print in Title Case.
 ## Data the new layouts need that the live tools may not hold (check at the build)
 Returns: signature line only. VFX Shots: a frame per shot. ADR List: one row per line with its reason. Turnover Sheet and Close-Out: sign lines. Delivery List and Festival Plan: read what the tools hold.
+
+**Dec 22, Group 5 live:** ADR List, Elements List, both cast lists' groups and the Releases Log's agreements are done. VFX Shots and Time Record have no print.

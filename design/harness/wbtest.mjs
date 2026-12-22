@@ -75,7 +75,7 @@ export default async (page,ok,shot,errs)=>{
   ok('focus stays on add',await ev(()=>document.activeElement&&document.activeElement.classList.contains('wb-add')));
   await page.locator('.wb-rc',{hasText:'Editor'}).locator('b').click();await w(700);ok('Editor picked',await ev(()=>!!document.querySelector('.wb-rc.on')&&/Back to the whole book/.test(document.getElementById('main').textContent)));
   await ev(()=>{document.querySelectorAll('.wb-g').forEach(d=>d.open=true)});
-  for(const k of ['close','strip','call','perm','rel','clog','ret','kept','top','cost','exp','contacts','locs','ucast','utime','lined','lp'])if(await tk(k).count()){await tk(k).click();await w(250)}
+  for(const k of ['close','strip','call','perm','rel','clog','ret','kept','top','cost','exp','contacts','locs','ucast','lined','lp'])if(await tk(k).count()){await tk(k).click();await w(250)}
   const ed=await ev(()=>GroveWBook.chosen(GroveWBook.rec().rc.find(x=>x.n==='Editor').id));ok('Editor has their own selection ('+ed.join(',')+')',ed.includes('dpr')&&!ed.includes('top')&&ed.includes('os_cont'));
   ok('whole book unchanged',(await ev(()=>GroveWBook.chosen(null))).includes('top'));
   await shot('06-editor');

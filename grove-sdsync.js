@@ -33,7 +33,7 @@
   /* a Script Desk category The Grove calls by another name (renamed or merged here, Dec 16, P10): ECATS[i].sdn lists the names
      it answers to. A category The Grove doesn't have yet is made, so nothing lands in Production notes by mistake. */
   const cat=c=>{c=String(c||'').trim();if(!c)return 'Production notes';if(DEPTS.includes(c))return c;const lc=c.toLowerCase();const a=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name.toLowerCase()===lc||(x.sdn||[]).some(y=>String(y).toLowerCase()===lc));if(a)return a.name;
-    if(typeof ECATS!=='undefined'&&!ECATS.some(x=>x.name===c)){ECATS.push({name:c,color:'#5f3dc4',auto:true,off:false,daily:true,hold:false,drop:false,minDrop:0,fields:[]});try{applyCats()}catch(x){}}
+    if(typeof ECATS!=='undefined'&&!ECATS.some(x=>x.name===c)){ECATS.push({name:c,color:freeColor(),auto:true,off:false,daily:true,hold:false,drop:false,minDrop:0,fields:[]});try{applyCats()}catch(x){}}
     return DEPTS.includes(c)||(typeof ECATS!=='undefined'&&ECATS.some(x=>x.name===c))?c:'Production notes'};
   /* the same category twice, its name only written differently ("Special Effects" made beside "Special effects" when Script Desk's
      names went to title case, Dec 21): one category again, its elements, details and links together under the first */

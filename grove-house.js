@@ -134,6 +134,26 @@
 .dth{border-bottom:2px solid var(--t);align-items:end}.dth>*{border-color:transparent}.dth b{display:block;font:600 19px/1.12 "EB Garamond",serif}.dth small{display:block;font-size:12.5px;margin-top:3px;font-weight:700}
 .dtg{font:600 20px/1.1 "EB Garamond",serif;background:var(--t1);border-bottom:1px solid var(--ln)}.dtg>span{grid-column:1/-1;padding-top:6px;padding-bottom:8px}
 .dtr{border-bottom:1px solid var(--ln);font-size:13px}.dtr b{font-size:14px;line-height:1.25;display:block}.dtr u{text-decoration:underline 2px #bd5103;text-underline-offset:3px;text-decoration-skip-ink:none}
+/* a department's tag: its color, or its mark */
+.cattag{width:11px;height:11px;flex:none;display:inline-block;overflow:visible;vertical-align:-1px;margin-right:8px;color:#111}.dc h3 .cattag{margin-right:0}.tl .cattag{width:13px;height:13px}
+/* ADR List (approved Dec 22, design/print-group5). One session a page: three facts across, then each line large in script type with room under it */
+.rses{display:grid;grid-template-columns:170px minmax(0,1.5fr) minmax(0,1fr);border:1px solid #111;margin-bottom:22px}.rses>div{padding:7px 12px 9px;border-left:1px solid #111;min-height:62px;position:relative}.rses>div:first-child{border:0}.rses span{display:block;font-size:11.5px;margin-bottom:1px}.rses b{font-size:15px}.rses p{margin:0;font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.rses i{position:absolute;left:12px;right:12px;bottom:12px;border-bottom:1px solid #111}
+.ral{display:grid;grid-template-columns:142px minmax(0,1fr);gap:18px;padding-bottom:20px}.ral>div{border-top:1px solid var(--ln);padding-top:12px}.ral.a{border-top:2px solid var(--t)}.ral.a>div{border-top:0}.ral h3{font:600 21px/1.05 "EB Garamond",serif;margin:0;padding-top:11px}.ral h3 small{display:block;font:400 12.5px/1.35 Lato,sans-serif;margin-top:4px}
+.run+.ral.a{border-top:0}.run+.ral.a h3{padding-top:0}.run+.ral.a>div{padding-top:0}.hd .r .ras{font:italic 600 20px/1.2 "EB Garamond",serif}
+.ral q{quotes:none;display:block;font:700 21px/1.3 "Courier New",Courier,"Liberation Mono",monospace;overflow-wrap:anywhere}.rwy{display:flex;justify-content:space-between;gap:20px;font-size:13px;margin-top:6px}.rwy span:last-child{white-space:nowrap}
+.rgt{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;margin-top:40px}.rgt span{border-top:1px solid #111;padding-top:3px;font-size:11.5px}
+/* Elements List (approved Dec 22). The Production Summary by shoot day; each department's elements A to Z with every scene; what works more than one day; what has no day yet */
+.lwk{margin-top:22px;border-top:2px solid var(--t);padding-top:11px}.lwk h3{font:600 23px/1.05 "EB Garamond",serif;margin:0 0 5px}.run+.lwk{border-top:0;padding-top:0;margin-top:0}
+.lwr{display:grid;grid-template-columns:190px minmax(0,1fr) 170px;gap:16px;align-items:baseline;padding:5px 0 6px;border-bottom:1px solid var(--ln);font-size:14px}.lwr>*{overflow-wrap:anywhere;min-width:0}.lwr b{font-size:14.5px}.lwr.lwh{font-weight:900;font-size:12.5px;border-bottom:2px solid var(--t)}
+.ldpt{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--t);padding:16px 0 5px}.ldpt b{font:600 27px/1.05 "EB Garamond",serif}.ldpt .cattag{width:13px;height:13px;margin-right:0}.ldpt span{margin-left:auto;font-weight:700;font-size:13px}.pgc>.ldpt:first-child,.run+.ldpt{padding-top:0}
+.len .lqn{font-size:15.5px;line-height:1.25;white-space:nowrap}.lus .lfw{grid-column:2/-1}.lus{grid-column:1/-1;display:grid;grid-template-columns:50px 116px 36px minmax(0,1fr);gap:2px 10px;align-items:baseline;font-size:13.5px;margin-top:3px}.lus>span{overflow-wrap:anywhere;min-width:0}.lus small{font-size:11.5px}.les>div:first-child{font-weight:700}.les+.les{border-top:1px solid var(--ln);margin-top:5px;padding-top:6px}
+.ler{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;padding:8px 0 9px;border-bottom:1px solid var(--ln)}.ler.m{padding-top:0}.len{overflow-wrap:anywhere}.len b{font-size:15.5px;line-height:1.25}.len b em{font:400 12px Lato,sans-serif}.len p,.les p{margin:1px 0 0;font-size:13px}
+.les{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:0 14px;font-size:13.5px;padding:1px 0 3px}.les b{font-weight:700}.les>span{text-align:right}.les>.lno{color:#b00012;font-weight:700}
+.lsm{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--t)}.lsm h2{font:600 30px/1.1 "EB Garamond",serif;margin:2px 0 6px}.lsm span{font-weight:700;font-size:13px}
+.ldy{display:grid;grid-template-columns:138px minmax(0,1fr);gap:18px;padding:9px 0 7px;border-bottom:1px solid var(--ln);font-size:13px;line-height:1.3}.ldy h3{font:600 27px/1 "EB Garamond",serif;margin:0 0 3px}.ldy p{margin:0}.ldy .n{margin-top:4px}
+.ldg{columns:3;column-gap:16px}.ldg>div{break-inside:avoid;padding-bottom:6px}.ldg .ldt{display:block;font-size:12.5px}.ldg p{padding-left:19px;text-indent:-8px;margin-left:8px;overflow-wrap:anywhere}.ldg .bu{padding-left:29px;text-indent:-10px;margin-left:0}.ldg .bu::before{content:"•";display:inline-block;width:10px;text-indent:0}
+.lun{border:1.5px dotted #111;padding:9px 12px 5px;margin-top:24px}.run+.lun{margin-top:0}.lun h3{font:600 17px/1.1 "EB Garamond",serif;margin:0 0 3px}.lun .lwr{font-size:12.5px;padding:4px 0}.lun .lwr b{font-size:12.5px}.lun .lwr.lwh{font-size:11.5px;border-bottom:1px solid var(--t)}.lun .lwr:last-child{border-bottom:0}
+.lwr.lmd{grid-template-columns:142px 168px 68px 122px minmax(0,1fr);gap:12px;font-size:13px}.lwr.lmd b{font-size:13px}.lwr.lmd>:nth-child(2) b{font-size:14px}.lwr.lmd.lwh{font-size:12.5px}.lwr p{margin:0}.lwr p+p{margin-top:2px}
 `;
   const pre=c=>c.replace(/\/\*[\s\S]*?\*\//g,'').split('}').map(r=>{const i=r.indexOf('{');if(i<0)return '';const sel=r.slice(0,i).trim();if(!sel)return '';
     return sel.split(',').map(s=>{s=s.trim().replace(/\.(?!pgc\b)([a-zA-Z][\w-]*)/g,'.hz-$1');return s.startsWith('.hz-soft ')?'.pgx.hz'+s:'.pgx.hz '+s}).join(',')+r.slice(i)+'}'}).join('\n').replace(/\.pgx\.hz\.hz-soft/g,'.pgx.hz.hz-soft');
@@ -174,9 +194,9 @@
       // a heading needs the row after it on the same page
       const test=[];let x=i;do{test.push(doc.b[x].cols?{h:cols(doc.b[x].cols.slice(0,3))}:doc.b[x]);x++}while(x<doc.b.length&&['bar','sub','ch'].includes(doc.b[x-1].k)&&doc.b[x].k!=='page');
       const n0=pc.children.length;test.forEach(z=>add(z.h));const over=H()>LM;while(pc.children.length>n0)pc.lastElementChild.remove();
-      if(b.k==='bar'){bar=b.h;sub=ch=''}
+      if(b.k==='bar'){bar=b.h;sub=ch=''}if(b.k==='box')bar=sub=ch='';
       if(over&&n0>=1&&!(n0===1&&pc.firstElementChild.classList.contains('hz-run'))){fresh(false);if(b.k!=='bar'&&bar)more(add(bar));if(b.k!=='bar'&&b.k!=='ch'&&ch)add(ch);if(b.k==='row'&&sub)more(add(sub));if(b.cont){add(b.cont);continue}}
-      if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.h;if(b.k==='end')sub='';
+      if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.again||b.h;if(b.k==='end')sub='';
       add(b.h);if(tick&&i%25===24)await tick(i/doc.b.length)}
     out.forEach(o=>{if(doc.fill)doc.fill(o.p);o.foot=doc.foot||doc.run;o.house=1});return out}
   const foot=(b,i,n,prep)=>`${on('markH')?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${e(film())} · ${e(b.foot)}${prep&&/^Prepared/.test(prep)?' · '+prep:''}</span><span>${nowD()}</span><span>Page ${i+1} of ${n}</span>`;
@@ -212,7 +232,6 @@
     return sec({soft:1,run:'Chain Of Title'+(d.mark?' · '+d.mark:''),b})}
 
   // ---------- Scene Breakdown: meeting pages (dep '') or one department's packet
-  const catCol=c=>(typeof CATCOL!=='undefined'&&CATCOL[c])||'#111';
   // a department with more items than a column holds carries on in another
   function short(x){const d=document.createElement('div');d.innerHTML=x.h;const K=[...d.children];if(K.length<=16)return [x];const out=[];let c=null,n=0,g=null;
     for(const k of K){if(k.tagName==='H4')g=k;if(!c||n>=16){c=document.createElement('div');out.push(c);if(n>=16&&g&&k!==g)c.appendChild(g.cloneNode(true));n=0}c.appendChild(k);n++}
@@ -220,7 +239,7 @@
   // departments as Script Desk's breakdown sheet sets them: the name on top, its items under it, three across, each into the shortest column
   function cols(L){const Hh=[0,0,0],C=['','',''];let h=document.getElementById('prMeasure');const own=!h;if(own){h=document.createElement('div');h.style.cssText='position:absolute;left:-20000px;top:0;visibility:hidden';document.body.appendChild(h)}
     const m=document.createElement('section');m.className='pgx hz ink';m.style.cssText='--t:#111;width:816px;height:1056px';m.innerHTML='<div class="pgc"></div>';h.appendChild(m);
-    L.forEach(x=>{const s=`<section class="dc"><h3>${x.c?`<i style="background:${catCol(x.c)}"></i>`:''}${e(x.n)}</h3>${x.h}</section>`;m.firstChild.innerHTML=`<div style="width:226px">${px(s)}</div>`;const t=m.firstChild.firstChild.offsetHeight,i=Hh.indexOf(Math.min(...Hh));C[i]+=s;Hh[i]+=t+16});m.remove();if(own)h.remove();
+    L.forEach(x=>{const s=`<section class="dc"><h3>${x.c?catTag(x.c):''}${e(x.n)}</h3>${x.h}</section>`;m.firstChild.innerHTML=`<div style="width:226px">${px(s)}</div>`;const t=m.firstChild.firstChild.offsetHeight,i=Hh.indexOf(Math.min(...Hh));C[i]+=s;Hh[i]+=t+16});m.remove();if(own)h.remove();
     return `<div class="c3">${C.map(c=>`<div>${c}</div>`).join('')}</div>`}
   // ---------- To Do {who, now, secs:[{t, late, groups:[{g, info, r:[{v,q,n,note,at,who,due}]}]}]}
   const BX='<i class="bx"></i>',barH=(t,i)=>({k:'bar',h:`<div class="bar">${e(t)}<span>${e(i||'')}</span></div>`}),subH=(t,i)=>({k:'sub',h:`<div class="sub"><b>${e(t)}</b><span>${e(i||'')}</span></div>`});
@@ -370,11 +389,11 @@
       const slug=[`${T(s.ie)}. ${tc(T(s.set))}`.replace(/\s+[–-]\s+/g,' – '),tc(T(s.dn))].filter(Boolean).join(' – ');const st=T(s.story);const d=day(sc);const iso=d&&DAYS[d]&&DAYS[d].iso;
       const facts=[`<span>${pgT(s.e8)} ${+s.e8===8?'pg':'pgs'}</span>`,st?`<span><i>Story Day</i> ${e(st.replace(/^(day|night)\s*(?=\d)/i,'').replace(/\d+/g,m=>(/NIGHT/i.test(s.dn)?'N':'D')+m))}</span>`:'',s.pg?`<span><i>Script Page${/[-–]/.test(s.pg)?'s':''}</i> ${e(String(s.pg).replace(/\s*[-–]\s*/,' – '))}</span>`:'',s.loc&&!String(s.set).toLowerCase().includes(String(s.loc).toLowerCase())?`<span><i>Location</i> ${e(s.loc)}</span>`:'',o.shoot&&d?`<span><i>Shoot Day</i> ${d}${iso?', '+e(md(iso)):''}</span>`:''].join('');
       if(i)b.push({k:'page'});
-      b.push({h:`<div class="tl"><span>${dep?`<i style="background:${catCol(dep)}"></i>`:''}Scene Breakdown${dep?' · '+e(depN):''}</span><em>${e(film())}</em></div>`},
+      b.push({h:`<div class="tl"><span>${dep?catTag(dep):''}Scene Breakdown${dep?' · '+e(depN):''}</span><em>${e(film())}</em></div>`},
         {h:`<header class="sh"><div class="no" style="background:${stripColor(s)};color:${stripFg(s)}${String(sc).length>3?';font-size:44px':''}">${e(sc)}</div><div><h1${slug.length>52?' class="long"':''}>${slug.split(' – ').map((x,j,a)=>`<span>${e(x)}${j<a.length-1?' –':''}</span>`).join(' ')}</h1><div class="s">${facts}</div></div><div class="ct${cast.length>4?' two':''}">${cast.length?`<span>Cast</span>${cast.map(c=>`<b>${e(c)}</b>`).join('')}`:''}</div></header>`});
       if(T(s.syn))b.push({h:`<p class="syn">${e(T(s.syn))}</p>`});
       if(T(s.setg)||T(s.kreq))b.push({h:`<div class="f5"><div><span>Setting</span><p>${e(s.setg||'')}</p></div><div><span>Key Requirements</span><p>${e(s.kreq||'')}</p></div></div>`});
-      const R=risks(sc);const rb=R.length?`<div class="ft"><section class="dc"><h3><i style="background:${catCol(SAFE)}"></i>NYU Special Scene Risk</h3>${R.map(r=>`<div class="nyu${r.lv!==1||r.risk?' big':''}"><div><b class="lv">${r.lv?'L'+r.lv:''}</b></div>${r.lv!==1||r.risk?`<div><span>Risk</span><p>${e(r.risk)}</p></div><div><span>Note</span><p>${e(r.note)}</p></div>`:''}</div>`).join('')}</section></div>`:'';
+      const R=risks(sc);const rb=R.length?`<div class="ft"><section class="dc"><h3>${catTag(SAFE)}NYU Special Scene Risk</h3>${R.map(r=>`<div class="nyu${r.lv!==1||r.risk?' big':''}"><div><b class="lv">${r.lv?'L'+r.lv:''}</b></div>${r.lv!==1||r.risk?`<div><span>Risk</span><p>${e(r.risk)}</p></div><div><span>Note</span><p>${e(r.note)}</p></div>`:''}</div>`).join('')}</section></div>`:'';
       const nm=c=>cats().filter(x=>by[x]&&!['Background','Featured Extras',SAFE].includes(x)&&x!==c);
       if(!dep){const cs=nm('');const who=(s.cast||[]).filter(c=>CAST[c]).map(c=>String(CAST[c].ch||'')).filter(Boolean).sort((x,y)=>y.length-x.length);
         const its=c=>{let L=by[c].map(x=>{let w='',n=x.name;if(c==='Wardrobe'){const m=/^(.+?)[’']s\s+(.+)$/.exec(n)||/^(.+?)\s+·\s+(.+)$/.exec(n);if(m){w=m[1];n=m[2]}else{const k=who.find(z=>n.toLowerCase().startsWith(z.toLowerCase()+' '));if(k){w=tc(k);n=n.slice(k.length+1)}}}return {x,w:tc(w),n:n?n[0].toUpperCase()+n.slice(1):n}});
@@ -390,7 +409,7 @@
         const none=NONE.filter(c=>cats().includes(c)&&!cs.includes(c));if(none.length)b.push({h:`<p class="sumline nt">Nothing Tagged Yet: ${none.map(c=>e(cap(c))).join(', ')}</p>`});
         const ql=cats().concat(Object.keys(Q).filter(c=>!cats().includes(c))).flatMap(c=>(Q[c]||[]).map(T).filter(Boolean).map((q,j)=>`<div class="qr"><span>${j?'':e(cap(c))}</span><b>${e(q)}</b><i></i></div>`)).join('');
         b.push({k:'sub',h:`<div class="qs" data-k="${e(sc)}"><h2 class="h3">Questions</h2>${ql}</div>`},{h:`<div class="wl">${'<i></i>'.repeat(4)}</div>`})}
-      else{const it=by[dep]||[];const HD=`<div class="tb">${['Item','Age','Color','Size','Condition','What It Does'].map(x=>`<div class="h">${x}</div>`).join('')}`;
+      else{const it=by[dep]||[];const HD=`<div class="tb">${['Item','Age','Color','Size','Condition','Action'].map(x=>`<div class="h">${x}</div>`).join('')}`;
         const cell=x=>{const t=detOf(sc,x.id);return `<div class="i">${e(x.name)}${counted(x)?`<small>Quantity ${x.qty||1}</small>`:''}</div>${['a','c','s','k','w'].map(f=>`<div>${e(T(t[f]))}</div>`).join('')}`};
         const bl='<div></div>'.repeat(6);const RW=it.map(cell).concat(Array.from({length:it.length?2:4},()=>bl));for(let j=0;j<RW.length;j+=7)b.push({h:HD+RW.slice(j,j+7).join('')+'</div>'});
         if(T(DN[dep]))b.push({h:`<p class="sumline">Note: ${e(T(DN[dep]))}</p>`});
@@ -405,16 +424,73 @@
         const nt=c.querySelector('.hz-nt'),lim=916-(nt?nt.offsetHeight+10:0);if(nt)nt.remove();const w=c.lastElementChild&&c.lastElementChild.classList.contains('hz-wl')?c.lastElementChild:null;
         if(w)while(w.offsetTop+w.offsetHeight+27<=lim)w.insertAdjacentHTML('beforeend','<i></i>');if(nt){nt.classList.add('hz-at');c.appendChild(nt)}}})}
 
+  // ---------- ADR List [{who, as, date, time, at, by, L:[{sc, l, why, at}]}]: a page for each session, for the room
+  function adr(A){if(!A.length)return '';const plus=s=>{try{const x=S[s]||S[String(s).toUpperCase()];return x?tc(T(x.set)):''}catch(z){return ''}};
+    return A.map(x=>{const b=[{h:head('ADR List',film(),`<b class="fn">${e(x.who||'Actor')}</b>${x.as?`<span class="ras">as ${e(tc(x.as))}</span>`:''}`)},
+      {h:`<div class="rses"><div><span>Recording Session</span>${x.date?`<b>${e(wd(x.date))}</b>${x.time?`<p>${e(x.time)}</p>`:''}`:'<i></i>'}</div><div><span>Where</span>${T(x.at)?`<p>${e(x.at)}</p>`:'<i></i>'}</div><div><span>Recorded By</span>${T(x.by)?`<p>${e(x.by)}</p>`:'<i></i>'}</div></div>`}];
+      const L=x.L.filter(l=>T(l.l)).map((l,i)=>[l,i]).sort((p,q)=>(T(p[0].sc)?0:1)-(T(q[0].sc)?0:1)||scCmp(T(p[0].sc)||'0',T(q[0].sc)||'0')||p[1]-q[1]).map(y=>y[0]);let was=null;
+      L.forEach(l=>{const sc=T(l.sc),first=was===null||sc!==was;was=sc;const h=(a,c)=>`<div class="ral${a?' a':''}"><h3>${a&&sc?`Scene ${e(sc)}<small>${e(plus(sc))}${c?', Continued':''}</small>`:''}</h3><div><q>${e(l.l)}</q>${T(l.why)||T(l.at)?`<div class="rwy"><span>${T(l.why)?`<b>Why:</b> ${e(l.why)}`:''}</span><span>${T(l.at)?`<b>In the Cut (min:sec):</b> ${e(l.at)}`:''}</span></div>`:''}<div class="rgt"><span>Good Take</span><span>Notes</span></div></div></div>`;b.push({k:'row',h:h(first),cont:h(1,!first)})});
+      return sec({run:'ADR List, '+(x.who||'Actor'),b})}).join('')}
+
+  // ---------- Elements List {dep}: '' = every department, with the summary first; a department prints only its own list
+  const place=sc=>tc(T((S[sc]||{}).set)).split(/\s+[–-]\s+/)[0];const slugN=sc=>tc(T((S[sc]||{}).set)).replace(/\s+[–-]\s+/g,' – ');
+  const usedBy=(sc,id)=>(detOf(sc,id).ub||[]).map(ubName).filter(Boolean);
+  function elements(o){const dep=o.dep||'';const b=[],tail=[],plur=(n,w)=>`${n} ${w}${n===1?'':'s'}`;const scs=Object.keys(S).filter(k=>!S[k].cut).sort(scCmp),ds=Object.keys(DAYS).map(Number).sort((p,q)=>p-q);
+    const on={};for(const d of ds)for(const y of BOARD[d]||[])if(y.t==='STRIP'){const k=String(y.sc);(on[k]=on[k]||[]).includes(d)||on[k].push(d)}
+    const iso=d=>DAYS[d]&&DAYS[d].iso,all=Object.values(EL).map(x=>({x,id:x.id,n:x.name,q:+x.qty||1,cat:x.cat,sc:scs.filter(k=>(S[k].els||[]).includes(x.id))}));all.forEach(x=>x.days=[...new Set(x.sc.flatMap(k=>on[k]||[]))].sort((p,q)=>p-q));
+    const cs=cats().filter(c=>all.some(x=>x.cat===c)&&(!dep||c===dep)),of=c=>all.filter(x=>x.cat===c).sort((p,q)=>p.n.localeCompare(q.n,undefined,{numeric:true}));const qn=x=>x.q>1?` (${x.q}x)`:'';
+    const I=ds.map(iso).filter(Boolean),yr=s=>s.slice(0,4),span=I.length?`Shooting ${md(I[0])}${yr(I[0])===yr(I.at(-1))?'':', '+yr(I[0])}${I.length>1?' to '+md(I.at(-1)):''}, ${yr(I.at(-1))}`:'';
+    b.push({h:head('Elements List',film(),`<b${dep?' class="fn"':''}>${e(dep?cap(dep):'All Departments')}</b>${e(span)}`)});
+    if(!dep&&all.length){
+      // one block a shoot day: when and where, then what it needs by name, the busiest department first
+      const top=c=>`<div class="lsm"><h2>Production Summary${c}</h2><span>${plur(all.length,'Element')}, ${plur(ds.length,'Shoot Day')}</span></div>`;b.push({k:'ch',h:top(''),again:top(' · Continued')});
+      ds.forEach(d=>{const X=all.filter(x=>x.days.includes(d)),at=[...new Set(scs.filter(k=>(on[k]||[]).includes(d)).map(place))].filter(Boolean),G=cs.map(k=>[k,of(k).filter(x=>x.days.includes(d))]).filter(g=>g[1].length).sort((p,q)=>q[1].length-p[1].length);
+        // a very full day carries onto the next page with its name
+        const CH=[];let n=0,cur=[];G.forEach(g=>{for(let i=0;i<g[1].length;i+=36){const part=g[1].slice(i,i+36);if(n+part.length+1>100){CH.push(cur);cur=[];n=0}cur.push([g[0],part,g[1].length]);n+=part.length+1.6}});CH.push(cur);
+        CH.forEach((g0,i)=>b.push({k:'row',h:`<div class="ldy"><div><h3>Day ${d}</h3>${i?'<p>Continued</p>':`${iso(d)?`<b>${e(wd(iso(d)))}</b>`:''}${at.map(p=>`<p>${e(p)}</p>`).join('')}<p class="n">${plur(X.length,'Element')}</p>`}</div><div class="ldg">${g0.map(([k,L,N])=>`<div><b class="ldt">${catTag(k)}${e(cap(k))}</b>${L.map(x=>`<p${N>1?' class="bu"':''}>${e(x.n)}${qn(x)}</p>`).join('')}</div>`).join('')}</div></div>`}))});
+      const m=all.filter(x=>x.days.length>1).sort((p,q)=>q.days.length-p.days.length||p.n.localeCompare(q.n)),z=all.filter(x=>!x.days.length);
+      const tag=x=>`<span>${catTag(x.cat)}${e(cap(x.cat))}</span><span><b>${e(x.n)}</b>${qn(x)}</span>`;
+      const places=x=>[...new Set(x.sc.filter(k=>on[k]).sort((p,q)=>Math.min(...on[p])-Math.min(...on[q])||scCmp(p,q)).map(place))].filter(Boolean);
+      const cond=x=>{const D=new Map();x.sc.forEach(k=>{const c=T(detOf(k,x.id).k);if(c)(on[k]||[]).forEach(d=>{D.has(d)||D.set(d,new Set());D.get(d).add(c)})});return [...D].sort((p,q)=>p[0]-q[0]).flatMap(([d,c])=>[...c].map(t=>`<p><b>Day ${d}</b> ${e(t)}</p>`)).join('')};
+      if(m.length){const hd=c=>`<div class="lwk"><h3>Multi-Day Elements${c}</h3><div class="lwr lwh lmd">${['Department','Item','Days','Locations','Condition by Day'].map(h=>`<span>${h}</span>`).join('')}</div></div>`;tail.push({k:'page',run:1},{k:'ch',h:hd(''),again:hd(' · Continued')});m.forEach(x=>tail.push({k:'row',h:`<div class="lwr lmd">${tag(x)}<span>${x.days.join(', ')}</span><span>${places(x).map(p=>`<p>${e(p)}</p>`).join('')}</span><span>${cond(x)}</span></div>`}))}
+      // nothing here has a shoot day, so it waits at the very back, in its own small box
+      for(let i=0;i<z.length;i+=20)tail.push({k:'box',h:`<div class="lun"><h3>Unscheduled Elements${i?' · Continued':''}</h3><div class="lwr lwh"><span>Department</span><span>Item</span><span>Scenes</span></div>${z.slice(i,i+20).map(x=>`<div class="lwr">${tag(x)}<span>${x.sc.length?e(x.sc.join(', ')):'Not in a Scene Yet'}</span></div>`).join('')}</div>`});
+      b.push({k:'page',run:1})}
+    cs.forEach(k=>{const L=of(k);if(!dep)b.push({k:'bar',h:`<div class="ldpt">${catTag(k)}<b>${e(cap(k))}</b><span>${plur(L.length,'Element')}</span></div>`});
+      L.forEach(x=>{const nt=String(x.x.notes||'').split('\n').map(T).filter(Boolean),f=Object.entries(x.x.f||{}).filter(q=>T(q[1])),go=(x.x.links||[]).map(l=>l.name).filter(g=>g&&!nt.join(' ').toLowerCase().includes(String(g).toLowerCase()));
+        const nm=c=>`<div class="len"><b>${e(x.n)}${c?' <em>Continued</em>':''}</b>${!c&&x.q>1?` <span class="lqn">(${x.q}x)</span>`:''}${c?'':nt.map(t=>`<p>${e(t)}</p>`).join('')+f.map(q=>`<p>${e(cap(q[0]))}: ${e(q[1])}</p>`).join('')+(go.length?`<p>Goes with: ${go.map(e).join(', ')}</p>`:'')}</div>`;
+        const us=sc=>{const t=detOf(sc,x.id),u=usedBy(sc,x.id),look=[t.a,t.c,t.s,t.k].map(T).filter(Boolean).map(lowFirst).join(', '),R=[['Used By',u.join(', ')],['Action',T(t.w)],['Details',look]].filter(q=>q[1]),two=u.length&&T(t.w)&&u.join(', ').length<34;return R.length?`<div class="lus">${R.map(q=>`<small>${q[0]}</small><span${two&&q[0]!=='Details'?'':' class="lfw"'}>${e(q[1])}</span>`).join('')}</div>`:''};
+        const ln=sc=>sc==null?'<div class="les"><span class="lno">Not in a Scene Yet</span></div>':`<div class="les"><div>Scene ${e(sc)}, ${e(slugN(sc))}</div>${on[sc]?`<span>${on[sc].map(d=>`<b>Day ${d}</b>${iso(d)?' '+e(wd(iso(d))):''}`).join('<br>')}</span>`:'<span class="lno">No Shoot Day Yet</span>'}${us(sc)}</div>`;
+        const R=x.sc.length?x.sc:[null];for(let i=0;i<R.length;i+=6){const inr=R.slice(i,i+6).map(ln).join('');b.push({k:'row',h:`<div class="ler${i?' m':''}">${i?'<div></div>':nm()}<div>${inr}</div></div>`,cont:`<div class="ler">${nm(i>0)}<div>${inr}</div></div>`})}})});
+    b.push(...tail);if(!cs.length)b.push({h:`<p class="syn">${dep?'Nothing in This Department Yet':'No Elements Yet'}</p>`});
+    return sec({run:'Elements List'+(dep?', '+cap(dep):''),b})}
+
   // ---------- the scene panel's typed parts (Schedule › a scene › Elements)
-  const FLD=[['a','Age'],['c','Color'],['s','Size'],['k','Condition'],['w','What It Does']];
+  const FLD=[['a','Age'],['c','Color'],['s','Size'],['k','Condition'],['w','Action']];
   const q1=v=>e(JSON.stringify(v));
   const openS={};
   const save=()=>{try{saveSoon()}catch(x){}};
   function setBox(sc){const s=S[sc];return `<div class="shsec"><div class="f"><label>Setting</label><textarea rows="2" onchange="GroveHouse.put(${q1(sc)},'setg',this.value)">${e(s.setg||'')}</textarea></div><div class="f" style="margin-top:8px"><label>Key Requirements</label><textarea rows="2" onchange="GroveHouse.put(${q1(sc)},'kreq',this.value)">${e(s.kreq||'')}</textarea></div></div>`}
   const dt=(sc,k,t,n,body)=>`<details class="ngrp" ${openS[k]?'open':''} ontoggle="GroveHouse.fold(${q1(k)},this.open)"><summary><b>${t}</b>${n?' · '+n:''}</summary>${body}</details>`;
-  const sumOf=t=>FLD.map(([k])=>T(t[k])).filter(Boolean).join(', ');
+  const sumOf=t=>FLD.map(([k])=>T(t[k])).filter(Boolean).concat((t.ub||[]).map(ubName).filter(Boolean)).join(', ');
+  /* Used By: who handles the item in this scene, picked from the production's own people (a cast member 'c:<key>', a Featured Extra,
+     Background or Stunts element 'e:<id>'), so a rename shows everywhere. A name nobody has asks first, then makes the element and adds
+     it to this scene only. It never makes a link: a linked element joins every scene the first one is in. */
+  const PEOPLE=()=>cats().filter(c=>['Featured Extras','Background','Stunts'].includes(CATKEY[c]));
+  function ubName(r){const [k,v]=[String(r).slice(0,1),String(r).slice(2)];if(k==='c')return CAST[v]?tc(T(CAST[v].ch)):'';return EL[v]?EL[v].name:''}
+  let ubNew=null;
+  function ubOpts(sc,id,q){const lo=q.toLowerCase(),has=new Set(detOf(sc,id).ub||[]),s=S[sc]||{};const C=Object.keys(CAST).sort(castCmp).map(k=>({v:'c:'+k,t:tc(T(CAST[k].ch)),s:'Cast',here:(s.cast||[]).map(String).includes(String(k))})),P=PEOPLE().flatMap(c=>Object.values(EL).filter(x=>x.cat===c&&x.id!==id).sort((a,b)=>a.name.localeCompare(b.name)).map(x=>({v:'e:'+x.id,t:x.name,s:cap(c),here:(s.els||[]).includes(x.id)})));
+    const A=C.concat(P).filter(o=>o.t),L=A.filter(o=>!has.has(o.v)&&o.t.toLowerCase().includes(lo));const out=L.filter(o=>o.here).map(o=>({...o,head:'In This Scene'})).concat(L.filter(o=>!o.here).map(o=>({...o,head:'Everyone Else'})));
+    if(q&&!A.some(o=>o.t.toLowerCase()===lo))out.push({mk:q,t:`+ Create “${q}”`,head:''});return out}
+  const ubSet=(sc,id,f)=>{const s=S[sc];if(!s)return;s.eld=s.eld||{};const t=s.eld[id]=s.eld[id]||{};const L=f((t.ub||[]).slice());if(L.length)t.ub=L;else delete t.ub;if(!Object.keys(t).length)delete s.eld[id];if(!Object.keys(s.eld).length)delete s.eld};
+  const arg2=a=>{const i=a.indexOf('|');return [a.slice(0,i),a.slice(i+1)]};
+  if(window.GrovePick)GrovePick.reg('usedby',{only:1,opts:(a,q)=>ubOpts(...arg2(a),q),
+    pick(a,o){const [sc,id]=arg2(a);if(o.mk){ubNew={sc,id,n:o.mk};render();setTimeout(()=>{const x=document.getElementById('ubCat');if(x){x.focus({preventScroll:true});x.scrollIntoView({block:'nearest'})}},30);return false}ubSet(sc,id,L=>L.includes(o.v)?L:L.concat(o.v));render()},
+    back(a){const [sc,id]=arg2(a);if(!(detOf(sc,id).ub||[]).length)return false;ubSet(sc,id,L=>L.slice(0,-1));render()}});
+  function ubBox(sc,x){const a=sc+'|'+x.id,L=(detOf(sc,x.id).ub||[]).map(r=>[r,ubName(r)]).filter(y=>y[1]);const mk=ubNew&&ubNew.sc===String(sc)&&ubNew.id===x.id?ubNew:null;
+    return `<div class="all hz-ub"><label for="ub${e(a)}">Used By</label><div class="gpk-b">${L.map(([r,n])=>`<span class="gpk-c">${e(n)}<button type="button" aria-label="Remove ${e(n)}" onclick="GroveHouse.ubDel(${q1(sc)},${q1(x.id)},${q1(r)})">✕</button></span>`).join('')}<input id="ub${e(a)}" class="gpk" role="combobox" aria-expanded="false" autocomplete="off" data-src="usedby" data-arg="${e(a)}" data-k="ub|${e(a)}" value="${mk?e(mk.n):''}"></div>${mk?`<div class="gpk-n"><b>Create “${e(mk.n)}”?</b><select id="ubCat" aria-label="Department for the new element">${PEOPLE().map(c=>`<option value="${e(c)}">${e(cap(c))}</option>`).join('')}</select><button type="button" class="btn sm or" onclick="GroveHouse.ubMake()">Create and Add to Scene ${e(sc)}</button><button type="button" class="btn sm" onclick="GroveHouse.ubMake(1)">Cancel</button></div>`:''}</div>`}
   function detBox(sc){const L=elsOf(sc).filter(x=>!['Background','Featured Extras',SAFE].includes(x.cat));const Q=S[sc].qs||{};const nQ=Object.values(Q).flat().filter(x=>T(x)).length;const nD=L.filter(x=>sumOf(detOf(sc,x.id))).length;
-    const items=cats().filter(c=>L.some(x=>x.cat===c)).map(c=>`<div class="hz-sg">${e(cap(c))}</div>`+L.filter(x=>x.cat===c).map(x=>{const t=detOf(sc,x.id);const k=sc+'|'+x.id;return `<details class="hz-si" ${openS[k]?'open':''} ontoggle="GroveHouse.fold(${q1(k)},this.open)"><summary><b>${e(x.name)}</b><span>${e(sumOf(t))}</span></summary><div class="hz-sf">${FLD.map(([f,l])=>`<label class="${f==='w'?'all':''}">${l}<input value="${e(t[f]||'')}" data-k="${e(k)}" data-f="${f}" onchange="GroveHouse.det(${q1(sc)},${q1(x.id)},'${f}',this.value)"></label>`).join('')}</div></details>`}).join('')).join('');
+    const items=cats().filter(c=>L.some(x=>x.cat===c)).map(c=>`<div class="hz-sg">${e(cap(c))}</div>`+L.filter(x=>x.cat===c).map(x=>{const t=detOf(sc,x.id);const k=sc+'|'+x.id;return `<details class="hz-si" ${openS[k]?'open':''} ontoggle="GroveHouse.fold(${q1(k)},this.open)"><summary><b>${e(x.name)}</b><span>${e(sumOf(t))}</span></summary><div class="hz-sf">${FLD.map(([f,l])=>`<label class="${f==='w'?'all':''}">${l}<input value="${e(t[f]||'')}" data-k="${e(k)}" data-f="${f}" onchange="GroveHouse.det(${q1(sc)},${q1(x.id)},'${f}',this.value)"></label>`).map((h,i)=>FLD[i][0]==='w'?ubBox(sc,x)+h:h).join('')}</div></details>`}).join('')).join('');
     const DQ=cats().filter(c=>!['Background','Featured Extras',SAFE].includes(c));const uQ=DQ.filter(c=>(Q[c]||[]).length);
     const qs=uQ.map(c=>`<div class="hz-sg">${e(cap(c))}</div>`+Q[c].map((t,i)=>`<div class="hz-sq"><textarea rows="2" aria-label="Question ${i+1} for ${e(cap(c))}" data-k="${e(sc+c)}" data-f="${i}" onchange="GroveHouse.ask(${q1(sc)},${q1(c)},${i},this.value)">${e(t)}</textarea><button type="button" aria-label="Remove question ${i+1} for ${e(cap(c))}" onclick="GroveHouse.unask(${q1(sc)},${q1(c)},${i})">✕</button></div>`).join('')).join('');
     return `<div class="shsec hz-sp">${L.length?dt(sc,'det','Item Details',nD?`${nD} of ${L.length}`:'',items):''}${dt(sc,'qs','Questions',nQ||'',qs+`<select class="adddept" aria-label="Add a question" onchange="if(this.value)GroveHouse.addQ(${q1(sc)},this.value)"><option value="">+ Question For…</option>${DQ.map(c=>`<option value="${e(c)}">${e(cap(c))}</option>`).join('')}</select>`)}</div>`}
@@ -427,10 +503,13 @@
   if(typeof sheetTab==='function'){const _st=sheetTab;sheetTab=function(sc,E){let h=_st(sc,E);if(curTab(sc)!=='Breakdown'||!S[sc])return h;
     const k='<div class="shsec"><h3>Cast, Featured Extras and Background';const i=h.indexOf(k);h=i<0?h+setBox(sc):h.slice(0,i)+setBox(sc)+h.slice(i);return h+detBox(sc)}}
   // two elements merged into one: the details typed on either are kept
-  function moved(from,to){for(const sc in S){const d=S[sc].eld;if(d&&d[from]){d[to]=Object.assign({},d[from],d[to]||{});delete d[from]}}}
+  function moved(from,to){for(const sc in S){const d=S[sc].eld;if(d&&d[from]){d[to]=Object.assign({},d[from],d[to]||{});delete d[from]}for(const k in d||{})if(d[k].ub)d[k].ub=[...new Set(d[k].ub.map(r=>r==='e:'+from?'e:'+to:r))]}}
   if(typeof elMerge==='function'){const _m=elMerge;elMerge=function(a,b){const r=_m(a,b);if(EL[a]&&!EL[b])moved(b,a);else if(EL[b]&&!EL[a])moved(a,b);save();return r}}
 
-  window.GroveHouse={festival,screening,requirements,ttl,sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,closeout,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
+  window.GroveHouse={elements,adr,usedBy,ubName,
+    ubDel(sc,id,r){ubSet(sc,id,L=>L.filter(x=>x!==r));render();GrovePick.focus('ub|'+sc+'|'+id,20)},
+    ubMake(no){const m=ubNew;if(!m)return;const c=document.getElementById('ubCat');ubNew=null;if(!no&&c){const x=elFind(c.value,m.n,true);if(x){const s=S[m.sc];s.els=s.els||[];if(!s.els.includes(x.id))s.els.push(x.id);syncD(m.sc);elMerges=null;ubSet(m.sc,m.id,L=>L.includes('e:'+x.id)?L:L.concat('e:'+x.id))}}render();GrovePick.focus('ub|'+m.sc+'|'+m.id,20)},
+    festival,screening,requirements,ttl,sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,closeout,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
     fold(k,v){openS[k]=!!v},
     put(sc,k,v){if(!S[sc])return;v=String(v).replace(/\s+$/,'');if(v)S[sc][k]=v;else delete S[sc][k];render()},
     det(sc,id,f,v){const s=S[sc];if(!s)return;s.eld=s.eld||{};const t=s.eld[id]=s.eld[id]||{};v=T(v);if(v)t[f]=v;else delete t[f];if(!Object.keys(t).length)delete s.eld[id];if(!Object.keys(s.eld).length)delete s.eld;render()},

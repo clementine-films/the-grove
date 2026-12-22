@@ -115,7 +115,7 @@ export default async (page,ok,shot,errs)=>{
   ok('call sheet prints',await ev(()=>{const d=GroveBoard.handle().all('ppu').find(r=>(r.d.who||[]).some(w=>w.n==='Ana Ruiz')).d.date;return /PICKUP CALL SHEET/.test(GrovePost._src('cs',{d,l:null}).h)}));
   await shot('74-callsheet');
   await click('.ps-btn:text-is("← Finishing")');ok('back to Finishing',await ev(()=>!!document.querySelector('.ps-fold')));
-  await click('.ps-add:text-is("+ ADR line")');await fill('.ps-fold:has-text("ADR") tbody tr >> nth=-1 >> input >> nth=0','R. Vance · NORA');await fill('.ps-fold:has-text("ADR") tbody tr >> nth=-1 >> input[aria-label="Session time"]','10am');
+  await click('.ps-add:text-is("+ ADR Session")');await fill('.ps-as >> nth=-1 >> input >> nth=0','R. Vance · NORA');await fill('.ps-as >> nth=-1 >> input[aria-label="Time"]','10am');
   ok('ADR line',await ev(()=>GroveBoard.handle().all('padr').some(r=>r.d.actor==='R. Vance · NORA'&&r.d.time===600)));
   await click('.ps-add:text-is("+ VFX shot")');await page.locator('.ps-fold:has-text("VFX") tbody tr >> nth=-1 >> select >> nth=0').selectOption({index:2});await w(500);
   ok('VFX shot picked',await ev(()=>GroveBoard.handle().all('pvfx').filter(r=>r.d.shot).length===2));
@@ -124,8 +124,8 @@ export default async (page,ok,shot,errs)=>{
   await away('Finishing');ok('fold kept after leaving',await ev(()=>![...document.querySelectorAll('.ps-fold')].find(d=>/^.?ADR/.test(d.querySelector('summary').textContent.trim())).open));
   await click('.ps-fold:has-text("ADR") > summary');ok('ADR open again',await ev(()=>[...document.querySelectorAll('.ps-fold')].find(d=>/^.?ADR/.test(d.querySelector('summary').textContent.trim())).open));
   // ---------- Print + elsewhere
-  await ev(()=>go('Print'));await w(800);ok('print list',await ev(()=>document.querySelectorAll('.ps-pi').length>=6));
-  for(const k of ['cal','turn','drives','adr','vfx'])ok('print '+k,await ev(k=>!!GrovePost._src(k).h,k));
+  await ev(()=>go('Print'));await w(800);ok('print list',await ev(()=>document.querySelectorAll('.ps-pi').length>=5));
+  for(const k of ['cal','turn','drives','adr'])ok('print '+k,await ev(k=>!!GrovePost._src(k).h,k));
   ok('Production Timeline gets post dates',await ev(()=>GroveTL.items(GroveBoard.handle()).some(x=>x.src==='Post Schedule'&&/Picture lock/.test(x.name))));
   ok('Budget Incoming gets post counts',await ev(()=>GrovePost.budgetFacts().some(f=>f.code==='EDWK')));
   ok('Settings key date reads the lock',await ev(()=>!!GrovePost.lockIso(GroveBoard.handle())));

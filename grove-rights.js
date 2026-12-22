@@ -135,6 +135,9 @@
         else if(st<3)gap=st===2?`Sent${r.on?' '+md(r.on):''} · not signed back`:'Release not sent';
         const who=r.g==='Background'?(r.n||'Background'):r.n;const fn=r.g==='Background'?'':safe(()=>GroveClear.formName(r),'');const tc=x=>String(x||'').toLowerCase().replace(/(^|[\s\-'(])([a-z])/g,(m,b,c)=>b+c.toUpperCase());
         return {w:r.g==='Cast'?(tc(r.as)||'Cast'):r.g==='Featured Extras'?`Featured extra · ${tc(r.as)}`:`Background${(r.days||[]).length?' · Day '+(r.days||[]).join(', '):''}`,d:`${who}${fn?' · '+fn:''}`,tag,gap,home:r.id?'Releases':'',go:r.id?`GroveClear.open('Releases',${JSON.stringify(r.id)})`:"GroveShell.tool('clear','Releases')"}});
+      // the performer agreement is its own paper, listed only where one exists
+      safe(()=>GroveClear.agrs(),[]).forEach(x=>{const r=C.find(y=>y.id===x.id);if(!r)return;const at=C.indexOf(r);const row={w:rows[at].w,d:`${x.n} · ${x.form}`,tag:relTag(x.st),gap:x.st<3?(x.st===2?'Sent · agreement not signed back':'Agreement not sent'):'',home:'Releases',go:rows[at].go};(row.at=at,rows.ag=rows.ag||[]).push(row)});
+      if(rows.ag){const A=rows.ag;const all2=rows.flatMap((z,i)=>[z].concat(A.filter(q=>q.at===i)));rows.length=0;rows.push(...all2);delete rows.ag}
       if(rows.length){const K=safe(()=>GroveClear.relCount(['Cast','Featured Extras','Background']),null);L('cast','Cast',rows,K?`${K.signed} of ${K.n} signed${K.posted?` · ${K.posted} covered by a posted crowd notice`:''}`:'')}}
     // 4 · contributors: only the roles she ticked
     {const C=R.filter(r=>r.g==='Rights Papers'&&!r.nn);if(Object.keys(o.roles||{}).length){const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.as||'Contributor',d:`${r.n} · ${safe(()=>GroveClear.formName(r),'')||'Rights paper'}`,tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Rights paper not sent'):'',home:'Releases',go:`GroveClear.open('Releases',${JSON.stringify(r.id)})`}});

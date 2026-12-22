@@ -8,7 +8,7 @@
   const SZ={landscape:[11,8.5],portrait:[8.5,11]};
   const KEEP='.sqkeep,.dayblock,.dsblk,.prsum,.prhd,.dsh,.dstl,.dsban,.dseod,.prbx,.prbdh,.calwrap,.cald,img,svg,tr,.prcover,.hk';
   const HEAD='.prhd,.dsh,.dsth,.prcat,h1,h2,h3,h4';      // never left alone at the bottom of a page
-  const HEADROW='sday,dh';                             // table rows that belong with the row after them
+  const HEADROW='sday,dh,prgrp';                             // table rows that belong with the row after them
 
   const css=`
   .pgx{background:#fff;box-sizing:border-box;position:relative;overflow:hidden;padding:${M}in ${M}in 0}
