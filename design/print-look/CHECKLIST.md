@@ -5,9 +5,11 @@ Only the fonts, the text styles, the Rule header (large title on white, one blac
 ## Own layout (17, in the mock: `docs.js`)
 Set Needs · To Do · Returns · Contact List · Post Calendar · Turnover Sheet · Close-Out · Chain Of Title · Producer's Brief · ~~Placement Pitch Sheet~~ (no print, Dec 21) · ~~Festival Plan · Screening Plan · Delivery Requirements (was Delivery List)~~ (live Dec 22) · ADR List · VFX Shots · Time Record · Elements List
 ## Plain list with the band and footer
-Clearances · Document Index · Schedule Cast List · Wrap Cast List · Drive Log · Placement Obligations · Paperwork Index · Asset List · Rule Sheet · Submissions Log · Festival Plans Compared · Shot List revision print · Wrap Book's own Locations, Permits, Releases Log, Returns, Kept Items
+Clearances · Document Index · Schedule Cast List · Wrap Cast List · Drive Log · Placement Obligations · Paperwork Index · Asset List · Rule Sheet · Submissions Log · Festival Plans Compared · Wrap Book's own Locations, Permits, Releases Log, Returns, Kept Items
 ## Band and footer only, layout stays
-Decision Brief · Key Frames · Wrap Book contents · Casting and Scouting prints · Storyboard · Production Timeline · Schedule Calendar
+Decision Brief · Key Frames · Wrap Book contents · Casting and Scouting prints · Storyboard · Schedule Calendar · Shot List revision print (moved here from the plain lists by Arsh Dhillon, Dec 22, 3:53 AM: the table and its revision marks stay)
+## Own layout, idea not agreed yet
+Production Timeline (Dec 22, 3:51 AM: "It was a mistake for this to be tagged as the layout is ok. It’s not at all."). Settle what it is for in words before drawing.
 ## Keep their formats (her list)
 DPRs · On-Set Paperwork · Squeeze Report · call sheets · Today's Calls · Budget & Books · Stripboard / one-liner (Schedule Summary) / Day Schedule / DOOD · Sides · lined script · camera and sound reports · NYU forms · releases and deal memos · cue sheets · credit list and crawl
 Also as they are (her answers): Shotlist Sequence · Lighting Plan · Scene Totals · Breakdown Sheets · Press Kit · Feedback Form · Pickup Call Sheet · festival stickers · Wrap Book cover · Travel prints (approved Travel mock)
