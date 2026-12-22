@@ -26,6 +26,11 @@ function lay(doc,opt){const host=document.getElementById('meas');const out=[];le
  out.forEach((p,i)=>{if(doc.fill)doc.fill(p);p.insertAdjacentHTML('beforeend',`<footer class="pf">${opt.mark?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${FILM} · ${doc.foot||doc.run}</span><span>${doc.date||'Mon, Dec 21, 2026'}</span><span>Page ${i+1} of ${out.length}</span></footer>`);p.remove()});
  return out}
 
+/* departments as Script Desk's breakdown sheet sets them: the name on top, its items listed under it, three across.
+   Each one goes into the shortest column */
+function cols(L){const H=[0,0,0],C=['','',''];const m=document.createElement('div');m.className='pg';document.getElementById('meas').appendChild(m);
+ L.forEach(x=>{const h=`<section class="dc"><h3>${x.c?`<i style="background:${CAT[x.c]}"></i>`:''}${x.n}</h3>${x.h}</section>`;m.innerHTML=`<div style="width:226px">${h}</div>`;const t=m.firstChild.offsetHeight,i=H.indexOf(Math.min(...H));C[i]+=h;H[i]+=t+16});m.remove();return `<div class="c3">${C.map(c=>`<div>${c}</div>`).join('')}</div>`}
+
 const D={
  chain(o){const dr=o.state==='draft',mk=o[o.state+'Mark']?(dr?'Draft':'Confidential'):'';let no=0;const f=L=>L.filter(x=>!dr||x.ok).map(x=>({...x,no:++no}));const s=f(CHAIN.steps),c=f(CHAIN.crew),r=f(CHAIN.reg),l=dr?[]:CHAIN.lim.map(x=>({...x,no:++no}));
   const col=a=>({k:'ch',h:`<div class="ch cg">${a.map(x=>`<span>${x}</span>`).join('')}</div>`});const row=x=>({k:'row',h:`<div class="row cg"><span class="no">${x.no}</span><span>${x.d}</span><b>${e(x.f)}</b><span>${e(x.t)}</span><span>${x.p}</span><span>${e(x.r)}</span></div>`});
@@ -67,18 +72,18 @@ const D={
    const pgs=(s.e8>=8?Math.floor(s.e8/8)+' ':'')+(s.e8%8?s.e8%8+'/8':'');const slug=`${s.ie}. ${tc(s.set)}`;
    if(i)b.push({k:'page'});
    b.push({h:`<header class="sh"><div class="no" style="background:${s.col}">${k}</div><div><h1>${e(slug)}</h1><div class="s">${tc(s.dn)} · ${FILM}</div></div><div class="dp">${dep?`<i style="background:${CAT[dep]}"></i>${e(dep.replace(/ (\w)/g,(m,a)=>' '+a.toUpperCase()))}`:'Scene Breakdown'}</div></header>`});
-   b.push({h:`<div class="f5"><div><span>Location</span>${s.loc}</div><div><span>Pages</span>${pgs.trim()}</div><div><span>Script Page</span>${s.pg.replace('-',' – ')}</div>${o.order==='shoot'?`<div><span>Shoot Day</span>Day ${dayOfSc(k)}, ${DAYN[dayOfSc(k)].slice(5)}</div>`:''}<div><span>Cast</span>${s.cast.map(c=>CASTN[c][0]).concat(s.d['Day Players']||[]).join(', ')}</div>${s.bg?`<div><span>Background</span>${s.d.Background||s.bg}</div>`:''}</div>`});
+   b.push({h:`<div class="f5">${s.set.toLowerCase().includes(s.loc.toLowerCase())?'':`<div><span>Location</span>${s.loc}</div>`}<div><span>Pages</span>${pgs.trim()}</div><div><span>Script Page</span>${s.pg.replace('-',' – ')}</div>${o.order==='shoot'?`<div><span>Shoot Day</span>Day ${dayOfSc(k)}, ${DAYN[dayOfSc(k)].slice(5)}</div>`:''}<div><span>Cast</span>${s.cast.map(c=>c+' - '+CASTN[c][0].toUpperCase()).concat(s.d['Day Players']?s.d['Day Players'].toUpperCase():[]).join('<br>')}</div>${s.bg?`<div><span>Background</span>${s.d.Background||s.bg}</div>`:''}</div>`});
    b.push({h:`<p class="syn">${e(s.syn)}</p>`});
    const det=(c,n)=>DET[k+'|'+n]||{};const cap=c=>c.replace(/ (\w)/g,(m,a)=>' '+a.toUpperCase());
    if(!dep){const cs=Object.keys(CAT).filter(c=>tags[c]||Q[c]);
-    cs.forEach((c,j)=>b.push({h:`<div class="dpt${j===cs.length-1?' z':''}" style="--c:${CAT[c]}"><div class="l">${cap(c)}</div><div class="v">${items(c).map(n=>{const x=det(c,n);return `<p><b>${e(n)}</b>${x.q>1?' × '+x.q:''}${x.w||x.c||x.k?' · ':''}${e([x.a,x.c,x.s,x.k].filter(Boolean).join(' · '))}${x.w?(x.a||x.c||x.s||x.k?' · ':'')+e(x.w):''}</p>`}).join('')}${(DN[k]||{})[c]?`<p class="dn">Note: ${e(DN[k][c])}</p>`:''}${(Q[c]||[]).map(q=>`<div class="qq"><b>${e(q)}</b><i></i></div>`).join('')}</div></div>`}));
+    if(cs.length)b.push({h:cols(cs.map(c=>{const its=items(c).map(n=>{const x=det(c,n);const look=[x.a,x.c,x.s,x.k].filter(Boolean).join(' · ');return `<div class="it"><b>${e(n)}</b>${x.q>1?' × '+x.q:''}${look?`<p>${e(look)}</p>`:''}${x.w?`<p>${e(x.w)}</p>`:''}</div>`}).join('');const nt=(DN[k]||{})[c]?`<p class="dn">Note: ${e(DN[k][c])}</p>`:'';const q=(Q[c]||[]).map(q=>`<div class="qv"><b>${e(q)}</b><i></i></div>`).join('');return {c,n:cap(c),h:its+nt+q}}))});
     if(s.snote)b.push({h:`<p class="sumline">Scene Note: ${e(s.snote)}</p>`});
     const none=['Props','Wardrobe','Makeup & hair','Set dressing','Vehicles','Special equipment','Sound & music'].filter(c=>!cs.includes(c));if(none.length)b.push({h:`<p class="sumline">Nothing Tagged Yet: ${none.map(cap).join(', ')}</p>`});
     b.push({h:'<h2 class="h3">Notes</h2>'},{h:'<div class="wl"></div>'})}
    else{const it=items(dep);const blank='<div></div>'.repeat(6);
     b.push({h:`<div class="tb">${['Item','Age','Color','Size','Condition','What It Does'].map(x=>`<div class="h">${x}</div>`).join('')}${it.map(n=>{const x=det(dep,n);return `<div class="i">${e(n)}${x.q?`<small>Quantity ${x.q}</small>`:''}</div><div>${e(x.a)}</div><div>${e(x.c)}</div><div>${e(x.s)}</div><div>${e(x.k)}</div><div>${e(x.w)}</div>`}).join('')}${blank.repeat(it.length?2:4)}</div>`});
     if((DN[k]||{})[dep])b.push({h:`<p class="sumline">Note: ${e(DN[k][dep])}</p>`});b.push({h:`<h2 class="h3">Questions</h2>`},{h:`<div>${(Q[dep]||[]).map(q=>`<div class="qq"><b>${e(q)}</b><i></i></div>`).join('')}<div class="wl"><i></i><i></i></div></div>`});
-    const ot=Object.keys(CAT).filter(c=>c!==dep&&tags[c]);if(ot.length||s.snote)b.push({h:'<h2 class="h3">Other Departments</h2>'},{h:`<div class="oth">${ot.map(c=>`<p><b>${cap(c)}</b><span>${e(items(c).join(', '))}</span></p>`).join('')}${s.snote?`<p><b>Scene Note</b><span>${e(s.snote)}</span></p>`:''}</div>`});
+    const ot=Object.keys(CAT).filter(c=>c!==dep&&tags[c]);if(ot.length||s.snote)b.push({h:'<h2 class="h3">Other Departments</h2>'},{h:cols(ot.map(c=>({c,n:cap(c),h:items(c).map(n=>`<div class="it s">${e(n)}</div>`).join('')})).concat(s.snote?[{n:'Scene Note',h:`<div class="it s">${e(s.snote)}</div>`}]:[]))});
     b.push({h:'<h2 class="h3">Notes</h2>'},{h:'<div class="wl"></div>'})}});
   return {run:dep?`${dep} Breakdown`:'Scene Breakdown',foot:dep?`Scene Breakdown · ${dep.replace(/ (\w)/g,(m,a)=>' '+a.toUpperCase())}`:'Scene Breakdown',b,
    fill(p){const w=p.querySelector('.pc>.wl:last-child');if(!w)return;while(w.offsetTop+w.offsetHeight+27<=916)w.insertAdjacentHTML('beforeend','<i></i>')}}}
