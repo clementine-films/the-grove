@@ -72,7 +72,8 @@ const D={
   b.push({h:hd('Screening Plan',FILM,`<b class="fn">${e(S.f)}</b>${e(S.city)}, ${rng(S.fs,S.fe)}`)});
   if(S.label)b.push({h:`<div class="prm">${/^world/i.test(S.label)?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12h20M3.6 6.8h16.8M3.6 17.2h16.8"/></svg>':''}${e(S.label)}</div>`});
   [...new Set([...S.slots,...S.clash].map(x=>x[0]))].sort().forEach((d,i)=>b.push({k:'row',h:`<div class="js a dy${i||S.label?'':' top'}"><h3>${wd(d)}</h3><div>${dayRows(S,d)}</div></div>`}));
-  S.book.forEach((x,i)=>b.push({k:'row',h:`<div class="js${i?'':' a'}${i===S.book.length-1?' z':''}"><h3>${i?'':'Bookings'}</h3><div>${i?'':'<div class="bk bkh"><span></span><span>Confirmation</span><span>Cancellation Terms</span></div>'}<div class="bk"><b>${e(x[0])}</b><span>${e(x[1])}</span><span>${e(x[2])}</span></div></div></div>`}));
+  // three areas across: travel, where you're staying, meals and events; more of one kind stack in its area
+  const bk=S.book.filter(a=>a.length);if(bk.length)b.push({k:'row',h:`<div class="js a z"><h3>Bookings</h3><div class="bk">${bk.map(a=>`<div>${a.map(x=>`<section><b>${e(x[0])}</b>${x[1]?` <span>(${e(x[1])})</span>`:''}${x.slice(2).map(t=>`<p>${e(t)}</p>`).join('')}</section>`).join('')}</div>`).join('')}</div></div>`});
   if(S.cov)b.push({h:`<div class="js a"><h3>Covered Expenses</h3>${list(S.cov)}</div>`});
   if(S.talk.length||S.qa.length||S.emb){b.push({k:'page',run:1});if(S.talk.length)b.push(...S.talk.map((t,i)=>({k:'row',h:`<div class="say${i?'':' a'}${i===S.talk.length-1?' z':''}">${i?'<span></span>':'<h2 class="tkh">Talking Points</h2>'}${lead(t)}</div>`})));
    if(S.emb)b.push({h:`<section class="emb"><h3>Don’t Share Until ${wd(S.emb)}</h3><p>The festival asks the team to keep this news private until then, even if someone asks in the Q&amp;A:</p>${list(S.embT)}</section>`});

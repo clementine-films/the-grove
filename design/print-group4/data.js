@@ -11,7 +11,9 @@ const SP={f:'Harbor Shorts Festival',city:'New York',fs:'2027-09-10',fe:'2027-09
  slots:[['2027-09-10','7:30 PM','Mercer Street Theater','6:45 PM',['9:00 PM','On stage, about 15 minutes, with the director and lead actor']],['2027-09-12','1:15 PM','The Annex, Screen 2','12:45 PM',null]],
  clash:[['2027-09-10','7:00 PM','Filmmaker Welcome Drinks'],['2027-09-12','12:30 PM','Awards Lunch']],emb:'2027-09-27',embT:'The online premiere date\nWhere the film will be released',
  cov:'Two passes\nHotel for the director, Thu to Sun\nNo travel',
- book:[['Hotel Alder, Sep 9 to 12','HA-20418','Free to cancel until Sep 6'],['Train to New York, Sep 9','7QK2LM','No refund, one change allowed'],['Premiere dinner, Sep 10, party of 8','Under Dhillon','Cancel by noon on Sep 10']],
+ book:[[['Train to New York','7QK2LM','Sep 9 - 3:00-5:00 PM'],['Train from New York','7QK2LM','Sep 12 - 3:00-5:00 PM']],
+  [['Hotel Alder','Brooklyn, NY','Sep 9-12','Check-in: 12:00 PM','Confirmation: HA-20418']],
+  [['Bibi Wine Bar','East Village','Cast & Crew Premiere Dinner','Sep 10 - 8:00 PM, Party of 8']]],
  talk:['We shot in five days, in an orchard that was still being worked. The farmers’ schedule set ours.','June never says why she came back. We want the audience to argue about it on the way out.','The ledger is real. It belonged to the family who lent us the farmhouse.'],
  qa:[['Where did the story come from?','The director’s grandfather kept a ledger of every tree he planted. The film started with one page of it.'],['How did you light the night scenes?','Almost everything came from lamps already in the house, with one soft source outside the window.'],['What’s next?','A feature that starts where this film ends. The script is in its second draft.'],['How did you find the lead?','She came in to read for a smaller part and stayed for an hour.']]};
 const DL={R:[['NYU Tisch','2027-05-21'],['Harbor Shorts Festival','2027-08-27'],['Lakeside Film Festival','2027-09-17'],['Orchard Lane Distribution','2027-11-01'],['Fern Valley Film Festival','2027-09-24'],['Hudson Public Media','2028-01-14']],
