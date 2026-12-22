@@ -20,16 +20,14 @@ const PLANS=[
   ready:['Picture Locked, Mix Not Done','The final mix is Feb 19. Ask if Tribeca takes a temporary one.'],
   sw:['Feb 3, 2027','Tribeca closes, and this plan loses its lead.'],
   goals:[['Six Majors Can Be First','Quinzaine, Tribeca, Locarno, Telluride, Sundance and SXSW.'],['Five Routes, Each Needs a Win','Tribeca, Palm Springs, Locarno, Sundance and SXSW.'],['Most Room','Tribeca, Telluride and Sundance don’t close each other.']],
-  hold:['May 14, 2027','Palm Springs answers. If no major has said yes, take it.'],
-  pace:['Hectic, Then Relaxed.','Three due in 30 days, the first before the final mix. After Apr 22, nothing for 10 weeks.']},
+  hold:['May 14, 2027','Palm Springs answers. If no major has said yes, take it.']},
  {n:'Hold for Sundance',g:'Sundance leads, in Jan 2028',ids:['te','su','sx','t8','p8'],
   route:[['te'],['su','sx'],['t8','p8']],
   rn:['A premiere at a major by itself, and Sundance doesn’t mind.','SXSW took at least five Sundance shorts in 2026, so a yes to one doesn’t close the other.','New York still hasn’t seen the film, so it can compete at Tribeca.'],
   ready:['Ready, With Final Sound','The mix is done four months before Telluride closes.'],
   sw:['Jul 1, 2027','Telluride closes. Any day works until the film first screens.'],
   goals:[['Four Majors Can Be First','Telluride, Sundance, SXSW and Tribeca 2028.'],['Four Routes, Each Needs a Win','Sundance, SXSW, Tribeca and Palm Springs.'],['Less Room','By May 2028 the film is too old for Quinzaine’s 12-month limit.']],
-  hold:['When SXSW Answers, Early 2028','If no major has said yes, send it to every festival that fits.'],
-  pace:['Relaxed, With Time Unused.','Nothing is due for 21 weeks after the other plan’s first deadline. One at a time until Feb 2028.']}];
+  hold:['When SXSW Answers, Early 2028','If no major has said yes, send it to every festival that fits.']}];
 /* accepting: only the festivals where a yes or a no changes what to do next, in the order they answer */
 const ACC=[
  {k:'qz',an:'Around April',nt:'Answer date not posted',pl:'Spring 2027 First',
@@ -60,14 +58,7 @@ let PR=[0,1,2];const nth=i=>['1st','2nd','3rd'][i];
  const two=x=>`<strong>${e(x[0])}</strong><small>${e(x[1])}</small>`,ul=L=>L.length>1?`<ul>${L.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`:`<p>${e(L[0])}</p>`;
  D.plans=()=>{const P=PLANS,W=`--n:${P.length}`,T='Festival Planning Comparison',row=(l,f,c)=>({k:'row',h:`<div class="fcr ${c||''}" style="${W}"><b>${l}</b>${P.map((p,i)=>`<div>${f(p,i)}</div>`).join('')}</div>`}),grp=t=>({k:'sub',h:`<div class="fcg">${t}</div>`});
   const heads={k:'ch',h:`<div class="fcr fch" style="${W}"><b></b>${P.map(p=>`<div class="${p.cur?'cur':''}"><h2>${e(p.n)}</h2><p>${e(p.g)}</p></div>`).join('')}</div>`};
-  const fest=k=>{const f=FS[k];return `<li><strong>${e(f.n)}</strong> <span>${f.m}</span><em class="${f.ch==='Reach'?'':'rl'}">${f.ch}</em><small>${e(f.rate)}</small></li>`};
-  const all=P.map(p=>p.ids.map(id=>({id,t:dt(FS[id].dl)})).sort((a,b)=>a.t-b.t)),ts=all.flat().map(x=>x.t).sort((a,b)=>a-b),M=[];
-  for(let d=new Date(ts[0].getFullYear(),ts[0].getMonth(),1);d<=ts[ts.length-1];d=new Date(d.getFullYear(),d.getMonth()+1,1)){const has=ts.some(t=>t.getFullYear()===d.getFullYear()&&t.getMonth()===d.getMonth());const l=M[M.length-1];if(has)M.push({d,has});else if(l&&!l.has)l.to=d;else M.push({d,to:d})}
-  const G=`grid-template-columns:${M.map(m=>m.has?'minmax(0,1fr)':'52px').join(' ')}`,same=(t,m)=>m.has&&t.getFullYear()===m.d.getFullYear()&&t.getMonth()===m.d.getMonth(),mn=(d,y)=>d.toLocaleDateString('en-US',{month:'short'})+(y?` ${d.getFullYear()}`:'');
-  const cal=(L,m)=>{if(!m.has)return '<div></div>';const mine=L.filter(x=>same(x.t,m)),y=m.d.getFullYear(),mo=m.d.getMonth(),n=new Date(y,mo+1,0).getDate(),by={};mine.forEach(x=>by[x.t.getDate()]=FS[x.id].p);
-   return `<div class="cg7${mine.length>1?' bz':''}">${'<i></i>'.repeat(m.d.getDay())}${Array.from({length:n},(_,i)=>`<i class="${by[i+1]!=null?(by[i+1]?'k0':'k2'):''}">${i+1}</i>`).join('')}</div>`};
-  const names=(L,m)=>{const mine=L.filter(x=>same(x.t,m));return mine.length?`<ul>${mine.map(x=>`<li><b>${x.t.getDate()}</b><span>${e(FS[x.id].n)}<small>${e(FS[x.id].fee)}</small></span></li>`).join('')}</ul>`:'<div></div>'};
-  const both=P[0].ids.filter(k=>P.every(p=>p.ids.includes(k)));
+  const fest=k=>{const f=FS[k];return `<li><strong>${e(f.n)}</strong> <span>${f.m}</span><em class="${f.ch==='Reach'?'':'rl'}">${f.ch}</em><small>Due ${mdS(f.dl)}${f.p?'':', last cycle’s date'} • ${e(f.fee)}</small><small>${e(f.rate)}</small></li>`};
   return {run:T,land:1,b:[
    {h:hd(T,FILM,'<b>First Real Choice: May 14, 2027</b>Palm Springs ShortFest Answers').replace('class="hd"','class="hd nl"')},
    {h:'<div class="say"><h2>Start With Spring 2027 First</h2><p>It can still end at Sundance, which takes films that have already screened. Holding for Sundance gives up Quinzaine, and Locarno in 2027.</p></div>'},
@@ -77,14 +68,10 @@ let PR=[0,1,2];const nth=i=>['1st','2nd','3rd'][i];
    {k:'row',h:`<div class="fcr wd" style="${W}"><b>Keep the Film Offline Until</b><div>${two(['After SXSW, Mar 2028','Tribeca lets a film stay online. Most of the others don’t.'])}</div></div>`},
    {k:'page',run:T},{h:'<div class="cph"><h2>The Route</h2><p>Ordered by what each festival closes for the next one</p></div>'},heads,
    ...['Before the Lead','The Lead and Its Backup','After'].map((l,i)=>row(`<h3>${l}</h3>`,p=>`<ul class="rt${i===1?' ld':''}">${p.route[i].map(fest).join('')}</ul><p>${e(p.rn[i])}</p>`,'rte')),
-   {h:'<div class="how"><h3>What the Plans Lean On</h3><p>Every major here is a Reach. Plan the money and the calendar around Palm Springs, the only Realistic, and treat a yes from a major as the change of plan. No festival publishes a rate for student films, so each rate covers all shorts.</p></div>'},
    {k:'page',run:T},{h:'<div class="cph"><h2>When a Festival Answers</h2></div>'},{k:'ch',h:'<div class="ac ach"><span>Answers</span><span>While You Wait</span><span>You Get In and Accept</span><span>You Get In and Turn It Down</span><span>You Don’t Get In</span></div>'},
    ...ACC.map(a=>({k:'row',h:`<div class="ac${a.hot?' hot':''}"><div><strong>${e(FS[a.k].n)}</strong><b>${e(a.an)}</b><small>${e(a.nt)}</small><small>${e(a.pl)}</small></div><div>${ul(a.w)}</div><div>${ul(a.y)}</div><div>${ul(a.t)}</div><div>${ul(a.x)}</div></div>`})),
    {h:'<div class="cpb"><h3>Safe to Accept</h3><span><b>Telluride</b>Asks no premiere of shorts</span><span><b>SXSW</b>Weighs a premiere, doesn’t require it</span><span><b>Locarno</b>Once Quinzaine is over</span></div>'},
-   {k:'page',run:T},{h:'<div class="cph"><h2>Submission Calendar</h2><p><span><i class="k0"></i>Posted</span><span><i class="k2"></i>Not Posted Yet, Last Cycle’s Date</span></p></div>'},
-   {h:`<div class="cmh" style="${G}">${M.map((m,i)=>m.has?`<b>${mn(m.d)}${!i||m.d.getFullYear()!==M[i-1].d.getFullYear()||(m.d.getMonth()<2&&i)?` <em>${m.d.getFullYear()}</em>`:''}</b>`:`<b class="gm">${mn(m.d)}${m.to>m.d?` to ${mn(m.to)}`:''}</b>`).join('')}</div>`},
-   ...P.map((p,i)=>({k:'row',h:`<section class="cpr"><header><h3 class="${p.cur?'cur':''}">${e(p.n)}</h3><p><b>${e(p.pace[0])}</b> ${e(p.pace[1])}</p></header><div class="cmr" style="${G}">${M.map(m=>cal(all[i],m)).join('')}</div><div class="cmr nm" style="${G}">${M.map(m=>names(all[i],m)).join('')}</div></section>`})),
-   {h:`<div class="cpb"><h3>Worth Submitting to Either Way</h3>${both.map(k=>`<span><b>${mdS(FS[k].dl)}${FS[k].p?'':', last cycle'}</b>${e(FS[k].n)}</span>`).join('')}</div>`}]}}
+   {h:'<div class="how"><h3>What the Plans Lean On</h3><p>Every major here is a Reach. Plan the money and the calendar around Palm Springs, the only Realistic, and treat a yes from a major as the change of plan. No festival publishes a rate for student films, so each rate covers all shorts.</p></div>'}]}}
  /* ---- on screen: Festival Plan > Plan, in the live page's own look */
  let sp=0,sw='qz';
  window.scrHTML=()=>{const p=PLANS[sp],ids=p.ids,other=PLANS.filter((_,i)=>i!==sp),f=sw&&FS[sw],o=sw?closes(sw,ids):[],L=(sw&&!ids.includes(sw)?[sw]:[]).concat(ids),later=sw?ids.filter(g=>g!==sw&&!o.includes(g)&&at(g)>at(sw)):[],A=ACC.find(a=>a.k===sw);
