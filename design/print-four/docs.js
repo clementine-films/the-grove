@@ -10,7 +10,7 @@ const hd=(t,s,r)=>`<header class="hd"><div><h1>${t}</h1><div class="s">${s}</div
 
 /* pages: blocks go down the page; a section's bar and group name come along onto the next page */
 function lay(doc,opt){const host=document.getElementById('meas');const out=[];let pg,pc,bar='',sub='',ch='';
- const fresh=first=>{pg=document.createElement('section');pg.className='pg'+(opt.bw?' bw':'');pg.style.setProperty('--t',opt.t);pg.innerHTML='<div class="pc"></div>';pc=pg.firstChild;host.appendChild(pg);out.push(pg);if(!first)pc.insertAdjacentHTML('beforeend',`<div class="run"><span>${doc.run}</span><span>${FILM}</span></div>`)};
+ const fresh=first=>{pg=document.createElement('section');pg.className='pg'+(opt.bw?' bw':'')+(opt.t==='#111111'?' ink':'');pg.style.setProperty('--t',opt.t);pg.innerHTML='<div class="pc"></div>';pc=pg.firstChild;host.appendChild(pg);out.push(pg);if(!first)pc.insertAdjacentHTML('beforeend',`<div class="run"><span>${doc.run}</span><span>${FILM}</span></div>`)};
  const H=()=>pc.lastElementChild?pc.lastElementChild.offsetTop+pc.lastElementChild.offsetHeight:0;
  const add=h=>{pc.insertAdjacentHTML('beforeend',h);return pc.lastElementChild};
  fresh(true);
@@ -27,16 +27,16 @@ function lay(doc,opt){const host=document.getElementById('meas');const out=[];le
  return out}
 
 const D={
- chain(o){const dr=o.state==='draft';let no=0;const f=L=>L.filter(x=>!dr||x.ok).map(x=>({...x,no:++no}));const s=f(CHAIN.steps),c=f(CHAIN.crew),r=f(CHAIN.reg),l=dr?[]:CHAIN.lim.map(x=>({...x,no:++no}));
+ chain(o){const dr=o.state==='draft',mk=o[o.state+'Mark']?(dr?'Draft':'Confidential'):'';let no=0;const f=L=>L.filter(x=>!dr||x.ok).map(x=>({...x,no:++no}));const s=f(CHAIN.steps),c=f(CHAIN.crew),r=f(CHAIN.reg),l=dr?[]:CHAIN.lim.map(x=>({...x,no:++no}));
   const col=a=>({k:'ch',h:`<div class="ch cg">${a.map(x=>`<span>${x}</span>`).join('')}</div>`});const row=x=>({k:'row',h:`<div class="row cg"><span class="no">${x.no}</span><span>${x.d}</span><b>${e(x.f)}</b><span>${e(x.t)}</span><span>${x.p}</span><span>${e(x.r)}</span></div>`});
-  const b=[{h:hd(FILM,'Chain Of Title',dr?'<div class="draft">Draft</div>':'')},
+  const b=[{h:hd(FILM,'Chain Of Title',mk?(dr?'<div class="draft">Draft</div>':'<b>Confidential</b>'):'')},
    {h:`<dl class="facts"><dt>Legal Owner</dt><dd class="big">${LLC}</dd><dt>Contact</dt><dd><b>Arsh Dhillon</b>, Producer</dd><dt>Based On</dt><dd>“Windfall,” a short story by Ruth Ames</dd><dt>Phone</dt><dd>(917) 555-0110</dd><dt>Film</dt><dd>Short, narrative${dr?'':', 14 min, 2027'}</dd><dt>Email</dt><dd>arsh.dhillon@example.com</dd></dl>`},
    {k:'bar',h:'<div class="bar">Story And Screenplay</div>'},col(['Paper','Signed','From','To','Signed Paper','Rights']),...s.map(row),
    {k:'bar',h:'<div class="bar">Other Creative Work</div>'},col(['Paper','Signed','From','To','Signed Paper','Rights']),...c.map(row),
    {k:'bar',h:'<div class="bar">Registrations</div>'},col(['Paper','Date','Registered With','Work','Kind','Number']),...r.map(row)];
   if(!dr)b.push({k:'bar',h:'<div class="bar">Limits On Use</div>'},col(['Paper','Ends','What','Limit','Signed Paper','']),...l.map(x=>row({no:x.no,d:x.e,f:x.f,t:x.t,p:x.p,r:''})),{k:'bar',h:'<div class="bar">Clearances</div>'},{h:`<div class="say">${CHAIN.clear}</div>`});
   if(o.papers)[...s,...c,...r,...l].forEach(x=>b.push({k:'page'},{h:`<div style="position:relative;height:900px"><div class="stamp">Paper ${x.no}</div><div class="scan"><h2>${x.p}</h2>${Array.from({length:17},(_,i)=>`<i style="width:${[100,97,100,92,99,61][i%6]}%"></i>`).join('')}<div class="sg"><b>${e(x.f)}</b><b>${e(x.t)}</b></div></div></div>`}));
-  return {run:'Chain Of Title'+(dr?' · Draft':''),date:dr?'Mon, Dec 21, 2026':'Mon, May 3, 2027',b}},
+  return {run:'Chain Of Title'+(mk?' · '+mk:''),date:dr?'Mon, Dec 21, 2026':'Mon, May 3, 2027',b}},
 
  needs(o){const days=o.days,who=n=>n.brings||n.own,me=o.who;const L=NEEDS.map(n=>({...n,D:nDays(n)})).filter(n=>!me||who(n)===me||n.own===me);const every=n=>n.D.length===5;
   const scT=(n,d)=>n.sc?n.sc.split(',').map(s=>s.trim()).filter(s=>!d||dayOfSc(s)===d).join(', '):'';
@@ -56,11 +56,11 @@ const D={
    if(back.length)b.push({k:'end',h:`<div class="back"><b>Goes Back After Day ${d}</b>${back.map(n=>`<div class="row bg2"><i class="bx"></i><span class="q G" style="font-size:20px;line-height:1;text-align:right">${n.q}</span><span class="n" style="font-weight:700;font-size:14px">${e(nm(n))}</span><span>${[n.from,n.ret?'by '+rd(n.ret):''].filter(Boolean).map(e).join(', ')}${me?'':(who(n)?' · '+e(who(n)):'')}</span></div>`).join('')}</div>`})}
   return {run:'Set Needs'+(me?' · '+me:''),b}},
 
- contact(){const b=[{h:hd('Contact List',FILM,'<b>Confidential</b>Mon, Dec 21, 2026')}];let last='';const ch={k:'ch',h:'<div class="ch lg"><span>Role</span><span>Name</span><span>Cell</span><span>Email</span></div>'};
+ contact(o){const b=[{h:hd('Contact List',FILM,(o.mark?'<b>Confidential</b>':'')+'Mon, Dec 21, 2026')}];let last='';const ch={k:'ch',h:'<div class="ch lg"><span>Role</span><span>Name</span><span>Cell</span><span>Email</span></div>'};
   PEOPLE.forEach(([s,g,R])=>{if(s!==last){b.push({k:'bar',h:`<div class="bar">${s}</div>`},ch);last=s}if(g)b.push({k:'sub',h:`<div class="sub"><b>${e(g)}</b></div>`});R.forEach(r=>b.push({k:'row',h:`<div class="row lg"><span class="k">${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span><span>${X(r[1])}</span></div>`}))});
   b.push({k:'bar',h:'<div class="bar">Locations</div>'},{k:'ch',h:ch.h.replace('Role','Location')},...PLACES.map(p=>({k:'row',h:`<div class="row lg"><span class="k">${p[0]}<small style="font-weight:400">${p[1]}</small></span><span>${p[2]}</span><span>${p[3]}</span><span>${p[4]}</span></div>`})));
   b.push({k:'bar',h:'<div class="bar">Vendors</div>'},{k:'ch',h:ch.h.replace('Role','Vendor')},...VENDORS.map(v=>({k:'row',h:`<div class="row lg"><span class="k">${e(v[1])}<small style="font-weight:400">${e(v[0])}</small></span><span>${v[2]}</span><span>${v[3]}</span><span>${v[4]}</span></div>`})));
-  return {run:'Contact List · Confidential',b}},
+  return {run:'Contact List'+(o.mark?' · Confidential':''),b}},
 
  scene(o){const dep=o.kind==='meeting'?'':o.kind;const ord=o.order==='shoot'?Object.keys(BOARD).flatMap(d=>BOARD[d]).map(String):Object.keys(SCENES).sort((a,b)=>a-b);const b=[];
   ord.forEach((k,i)=>{const s=SCENES[k];const tags={...s.d,...(ADDTAG[k]||{})};delete tags.Background;delete tags['Day Players'];const items=c=>(tags[c]||'').split(',').map(x=>x.trim()).filter(Boolean);const Q=(QS[k]||{});

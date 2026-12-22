@@ -2,6 +2,7 @@
 @font-face{font-family:Lato;font-weight:400;src:url(fonts/lato-latin-400-normal.woff2)}@font-face{font-family:Lato;font-weight:700;src:url(fonts/lato-latin-700-normal.woff2)}@font-face{font-family:Lato;font-weight:900;src:url(fonts/lato-latin-900-normal.woff2)}
 /* ---- the printed page: letter, half-inch margins */
 .pg{--t1:color-mix(in srgb,var(--t) 13%,#fff);--t2:color-mix(in srgb,var(--t) 32%,#fff);--ln:#cfc4b4;width:816px;height:1056px;background:#fff;color:#111;position:relative;overflow:hidden;font:400 12.5px/1.35 Lato,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+.pg.ink{--t1:#f7f1e4;--t2:#e9dfca}
 .pg.bw{filter:grayscale(1)}
 .pg *{box-sizing:border-box}
 .pc{position:absolute;left:48px;right:48px;top:48px;height:918px}
@@ -16,7 +17,7 @@
 .sub{background:var(--t2);padding:4px 9px;font:900 12px/1.3 Lato,sans-serif;display:flex;justify-content:space-between;gap:12px}.sub span{font-weight:700}
 .ch{background:var(--t1);font:700 11px/1.3 Lato,sans-serif;padding:4px 9px}.row{border-bottom:1px solid var(--ln);padding:6px 9px;align-items:start}.row small{display:block;font-size:11.5px}
 .ch,.row{display:grid;gap:10px}
-.facts{display:grid;grid-template-columns:118px 1fr 90px 1fr;border:1px solid #111;border-width:1px 0 0 1px;margin-bottom:14px}.facts>*{border:1px solid #111;border-width:0 1px 1px 0;padding:4px 9px}.facts dt{background:var(--t1);font:700 11.5px/1.4 Lato,sans-serif}.facts dd{margin:0;font-size:13px}.facts dd.big{font:600 18px/1.1 "EB Garamond",serif}
+.facts{display:grid;grid-template-columns:118px 1fr 90px 1fr;border:1px solid #111;border-width:1px 0 0 1px;margin-bottom:14px}.facts>*{border:1px solid #111;border-width:0 1px 1px 0;padding:4px 9px}.facts dt{background:var(--t);color:#fff;border-bottom-color:var(--ln);font:700 11.5px/1.4 Lato,sans-serif}.facts dt:nth-last-of-type(-n+2){border-bottom-color:#111}.facts dd{margin:0;font-size:13px}.facts dd.big{font:600 18px/1.1 "EB Garamond",serif}
 /* chain */
 .cg{grid-template-columns:36px 74px 142px 132px 116px 1fr;gap:8px}.cg .no{font:600 21px/1 "EB Garamond",serif}.row.cg{padding:3.5px 9px;font-size:12px}
 .say{border:1px solid #111;padding:7px 11px;font:600 15.5px/1.3 "EB Garamond",serif}
