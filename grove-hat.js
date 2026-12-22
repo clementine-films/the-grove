@@ -1095,7 +1095,7 @@
     const x=u.tab==='el'&&u.open?elOf(o,u.open):null,s=u.tab==='sc'&&u.scOpen?u.scOpen:null;
     const list=u.tab==='sc'?scenesHTML(o,ed):elementsHTML(o,ed);
     const pan=x?elPanel(o,x,ed):s?scPanel(o,s,ed):'';
-    return `<div class="hb-top"><h1>Producer’s Brief</h1><button type="button" class="btn" onclick="GroveHat.print()">Print</button></div>
+    return `<div class="hb-top"><h1>Producer’s Brief</h1><span class="zf-bw">${GrovePrint.bwToggle()}<button type="button" class="btn" onclick="GroveHat.print()">Print</button></span></div>
       <nav class="hb-tabs"><button type="button" class="${u.tab==='sc'?'on':''}" onclick="GroveHat.tab('sc')">Scenes<span class="hb-n">${scKeys().length}</span></button><button type="button" class="${u.tab==='el'?'on':''}" onclick="GroveHat.tab('el')">Elements<span class="hb-n">${o.el.length}</span></button></nav>
       <div class="hb-split ${pan?'po':''}"><div class="hb-lst">${list}</div>${pan}</div>`}
 
@@ -2318,21 +2318,27 @@
   // drawn with print-safe classes (zp-): the same blocks print, show on screen, and show to the person it is sent to
   const zpLn=l=>`<span class="zp-ln" style="--c:${{story:'#bd5103',sch:'#14666b',bud:'#2c5e34',ppl:'#6d2d62',sent:'#111',due:'#6b4a2b'}[l]||'#111'}">`;
   const zpPips=w=>`<span class="zp-pp">${[1,2,3,4,5].map(i=>`<i${i<=w?' class="f"':''}></i>`).join('')}</span>`;
-  function ntH(t){let dr='';if(t.k==='pips')dr=t.items.map(([n,w])=>`<div class="zp-pr"><b>${e(n)}</b>${zpPips(w)}</div>`).join('');
-    else if(t.k==='chips')dr=`<div class="zp-chs">${t.items.map(([n,st])=>`<span class="zp-ch ${st}">${e(n)}</span>`).join('')}</div>`;
-    else if(t.k==='dur'){const sc=Math.max(t.v,t.lim)*1.15||1;dr=`<div class="zp-du"><span class="lb">${e(t.lab)}</span><div class="bar"><i style="width:${Math.min(t.v,t.lim)/sc*100}%"></i>${t.v>t.lim?`<i class="ov" style="left:${t.lim/sc*100}%;width:${(t.v-t.lim)/sc*100}%"></i>`:''}<b style="left:${t.lim/sc*100}%"></b></div></div>`}
+  function ntH(t,nz){nz=nz||e;let dr='';if(t.k==='pips')dr=t.items.map(([n,w])=>`<div class="zp-pr"><b>${nz(n)}</b>${zpPips(w)}</div>`).join('');
+    else if(t.k==='chips')dr=`<div class="zp-chs">${t.items.map(([n,st])=>`<span class="zp-ch ${st}">${nz(n)}</span>`).join('')}</div>`;
+    else if(t.k==='dur'){const sc=Math.max(t.v,t.lim)*1.15||1;dr=`<div class="zp-du"><span class="lb">${nz(t.lab)}</span><div class="bar"><i style="width:${Math.min(t.v,t.lim)/sc*100}%"></i>${t.v>t.lim?`<i class="ov" style="left:${t.lim/sc*100}%;width:${(t.v-t.lim)/sc*100}%"></i>`:''}<b style="left:${t.lim/sc*100}%"></b></div></div>`}
     return `<div class="zp-tile">${zpLn(t.l)}${e(t.a)}</span>${dr}${t.cap?`<span class="cap">${e(t.cap)}</span>`:''}</div>`}
-  function dbBlocks(B,mode,R){const L=B.opts;const nm=first(B.to)||'the director';const rec=B.rec||{};const rcT=rec.rc==='x'?(T(rec.own)||'Something else'):(L.find(x=>x.L===rec.rc)?rec.rc+' · '+L.find(x=>x.L===rec.rc).t:'');
-    const out=[`<div class="zp-rh zp-dbh"><div><h1>${e(B.t)}</h1><div class="zp-dbm">Decision Brief · ${e(B.film)}${B.to?` · for ${e(B.to)}`:''} · from ${e(B.from)} · ${e(atS(B.at))}</div></div>${B.by?`<div class="zp-dbfz"><b>Decide by</b><span>${e(B.by)}</span></div>`:''}</div>`];
-    const h2=(n,t)=>`<h2 class="zp-h2"><span class="zp-hn">${n}</span>${t}</h2>`;
-    out.push(h2(1,'The Problem'),`<p class="zp-p">${e(B.p)}</p>`);
-    if(B.nothing||B.nt.length){out.push(h2(2,'If Nothing Is Decided'));if(B.nothing)out.push(`<p class="zp-p">${e(B.nothing)}</p>`);if(B.nt.length)out.push(`<div class="zp-tiles">${B.nt.map(ntH).join('')}</div>`)}
-    out.push(h2(3,'The Options'),`<div class="zp-opts" style="grid-template-columns:repeat(${Math.min(3,Math.max(1,L.length))},minmax(0,1fr))">${L.map(x=>`<div><b>${x.L} · ${e(x.t)}</b>${x.kd?`<span class="zp-kd">${e(x.kd)}</span>`:''}${x.line?`<span>${e(x.line)}</span>`:''}</div>`).join('')||'<div>No options yet.</div>'}</div>`);
-    if(L.length)out.push(h2(4,'Trade-Offs'),`<table class="zp-t zp-tot"><thead><tr><th></th>${L.map(x=>`<th>${x.L}</th>`).join('')}</tr></thead><tbody>${B.tr.map(([n,l,cells])=>`<tr><td>${l?zpLn(l)+e(n)+'</span>':`<b>${e(n)}</b>`}</td>${cells.map(c=>`<td>${(c||[]).map(e).join('<br>')||'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
-    if((B.money||[]).length)out.push(`<table class="zp-t zp-mon"><thead><tr><th>Budget Lines It Touches</th><th>Account</th><th>Kind</th><th>Amount</th></tr></thead><tbody>${B.money.map(m=>`<tr><td>${e(m.n)}</td><td>${e(m.acct)}</td><td>${e(m.d)}</td><td>${e(m.amt)}</td></tr>`).join('')}</tbody></table>`);
-    out.push(h2(5,'My Recommendation'),`<div class="zp-rec"><b>${e(rcT||'Not chosen yet')}</b>${rec.why?`<p>${e(rec.why)}</p>`:''}<span>${e(B.from)}</span></div>`);
-    out.push(h2(6,`${e(nm)}’s Response`));
-    if(mode==='print')out.push(`<div class="zp-resp hk"><div class="zp-cbx">${L.map(x=>`<span><i></i>${x.L}</span>`).join('')}<span><i></i>Something else</span></div><div class="zp-lnr"><b>What it costs creatively</b><i></i><i></i></div><div class="zp-lnr"><b>Notes</b><i></i><i></i></div><div class="zp-sgl"><span>${e(B.to||'')}</span><span>Date</span></div></div>`);
+  // an amount says which way it goes: + adds cost, − saves
+  const amtS=v=>{v=String(v||'');return !v||/^[+−-]/.test(v)?v.replace(/^-/,'−'):/^\$0(\.00)?(\s|$)/.test(v)?v:'+'+v};
+  const zpL=L=>{L=(L||[]).map(x=>String(x||'').trim()).filter(Boolean);return L.length>1?`<ul>${L.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`:e(L[0]||'')};
+  const dbBy=B=>{const [d,...t]=String(B.by||'').split(' · ');return d?`<b>${/^No date/i.test(d)?e(ttl(d)):'Decide by '+e(d)}</b>${e(t.join(', '))}`:''};
+  const ttl=t=>GroveHouse.ttl(t);
+  function dbBlocks(B,mode,R,scr){const L=B.opts;const nm=first(B.to)||'the director';const rec=B.rec||{};const rcT=rec.rc==='x'?(T(rec.own)||'Something Else'):(L.find(x=>x.L===rec.rc)?rec.rc+' · '+ttl(L.find(x=>x.L===rec.rc).t):'');const nz=t=>e(String(t||'').replace(/^Sc (?=\S)/,'Scene ').replace(/ · /g,', '));
+    const out=mode==='print'&&!scr?[]:[`<div class="zp-hd"><div><h1>Decision Brief</h1><i>${e(B.film)}</i></div><div class="zp-hr">${dbBy(B)}</div></div>`];
+    out.push(`<h2 class="zp-ques">${e(ttl(B.t))}</h2><div class="zp-ft">${B.to?`<div><span>For</span> ${e(B.to)}</div>`:''}<div><span>From</span> ${e(B.from)}</div></div>`);
+    const h2=t=>`<h2 class="zp-h2">${t}</h2>`;
+    out.push(h2('The Problem'),`<p class="zp-p zp-prob">${e(B.p)}</p>`);
+    if(B.nothing||B.nt.length){out.push(h2('If Nothing Is Decided'));if(B.nothing)out.push(`<p class="zp-p">${e(B.nothing)}</p>`);if(B.nt.length)out.push(`<div class="zp-tiles">${B.nt.map(t=>ntH(t,nz)).join('')}</div>`)}
+    out.push(h2('The Options'),`<div class="zp-opts" style="grid-template-columns:repeat(${Math.min(3,Math.max(1,L.length))},minmax(0,1fr))">${L.map(x=>`<div><b>${x.L} · ${e(ttl(x.t))}</b>${x.kd?`<span class="zp-kd">${e(ttl(x.kd))}</span>`:''}${x.line?zpL(x.line.split(' · ')):''}</div>`).join('')||'<div>No Options Yet</div>'}</div>`);
+    if(L.length)out.push(h2('Trade-Offs'),`<table class="zp-t zp-tot"><thead><tr><th></th>${L.map(x=>`<th${x.L===rec.rc?' class="rec"':''}>Option ${x.L}</th>`).join('')}</tr></thead><tbody>${B.tr.map(([n,l,cells])=>`<tr><td>${l?zpLn(l)+e(ttl(n))+'</span>':`<b>${e(ttl(n))}</b>`}</td>${cells.map(c=>`<td>${zpL(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+    if((B.money||[]).length)out.push(`<table class="zp-t zp-mon"><thead><tr><th>Budget Lines Affected</th><th>Account</th><th>Kind</th><th>Amount</th></tr></thead><tbody>${B.money.map(m=>`<tr><td><b>${e(m.n)}</b></td><td>${e(m.acct)}</td><td>${e(ttl(m.d))}</td><td><b>${e(amtS(m.amt))}</b></td></tr>`).join('')}</tbody></table>`);
+    out.push(h2('My Recommendation'),`<div class="zp-rec"><b>${e(rcT||'Not Chosen Yet')}</b>${rec.why?`<p>${e(rec.why)}</p>`:''}<span>${e(B.from)}</span></div>`);
+    out.push(h2(`${e(nm)}’s Response`));
+    if(mode==='print')out.push(`<div class="zp-resp hk"><div class="zp-cbx">${L.map(x=>`<span><i></i>${x.L}</span>`).join('')}<span><i></i>Something Else</span></div><div class="zp-lnr"><b>What It Costs Creatively</b><i></i><i></i></div><div class="zp-lnr"><b>Notes</b><i></i><i></i></div><div class="zp-sgl"><span>${e(B.to||'')}</span><span>Date</span></div></div>`);
     else if(R)out.push(`<div class="zp-resp done"><b>✓ ${e(R.by||nm)} answered · ${e(atS(R.at))} · ${e(clk(R.at))}</b><p>${R.L==='x'?'Something else'+(R.own?': '+e(R.own):''):e(R.L+' · '+(R.t||''))}${R.cost?' · “'+e(R.cost)+'”':''}${R.note?'<br>'+e(R.note):''}</p>${mode==='resp'?`<button type="button" class="zb" data-a="rspagain" data-id="${e(B.did)}">Change my answer</button>`:''}</div>`);
     else{const live=mode==='resp';const dis=live?'':' disabled';const K='rsp:'+B.did;const pk=dft('rspk',B.did,'');
       out.push(`<div class="zp-resp live"><div class="zp-rr">${L.map(x=>`<label><input type="radio" name="${e(K)}" value="${x.L}" data-a="rspk" data-id="${e(B.did)}"${pk===x.L?' checked':''}${dis}> ${x.L} · ${e(x.t)}</label>`).join('')}<label><input type="radio" name="${e(K)}" value="x" data-a="rspk" data-id="${e(B.did)}"${pk==='x'?' checked':''}${dis}> Something else</label></div>
@@ -2405,7 +2411,7 @@
       <div class="zf-svb2"><b>${d.creative&&w.k==='joint'?'Creative call · the director’s pick leads':w.k==='their'?`${e(nm)}’s call`:`Check with ${e(nm)}`}</b><span class="${cs.wait&&!dn?'zf-stw':''}">${e(st)}</span></div>${decBar(C,d,ed)}`}
   // what the person it was sent to sees (signed in, Producer Hat at Comment)
   function rcvPage(C,id){const S=inbox().find(z=>z.did===id);if(!S)return `<button type="button" class="zf-back" data-a="fpback">‹ The Squeeze</button><p class="zempty">This decision isn’t shared with you anymore.</p>`;const R=respOf(id);const mine=R&&(R.resp.at||0)>=(S.at||0)&&!sq().again?R.resp:null;
-    return `<button type="button" class="zf-back" data-a="fpback">‹ The Squeeze</button>${S.note?`<div class="zf-note"><b>${e(S.by)}:</b> ${e(S.note)}</div>`:''}<div class="zp-sheet">${dbBlocks(S.B,'resp',mine).join('')}</div>`}
+    return `<button type="button" class="zf-back" data-a="fpback">‹ The Squeeze</button>${S.note?`<div class="zf-note"><b>${e(S.by)}:</b> ${e(S.note)}</div>`:''}<div class="zp-sheet zp-db" style="${GroveHouse.vars()}">${dbBlocks(S.B,'resp',mine).join('')}</div>`}
   function inboxBox(){return inboxBox0()+safe(()=>GroveScn.inboxHTML(),'')}
   function inboxBox0(){const L=inbox();if(!L.length)return '';return `<div class="zf-inbox"><h4>Sent to You <span>${L.length}</span></h4>${L.map(S=>{const R=respOf(S.did);const done=R&&(R.resp.at||0)>=(S.at||0);return `<div class="zf-inr"><b>${e(S.B.t)}</b><span>from ${e(S.by)}${S.B.by?' · decide by '+e(S.B.by):''}</span><span class="${done?'zf-ok':'zst'}">${done?'✓ Answered':'Waiting on you'}</span><button type="button" class="zb" data-a="rcv" data-id="${e(S.did)}">Open ›</button></div>`}).join('')}</div>`}
 
@@ -2417,10 +2423,10 @@
       <div class="zf-dbr"><b>Your Recommendation</b>${B.opts.map(x=>`<label><input type="radio" name="zdbrc" value="${x.L}" data-a="dbrc" data-id="${e(d.id)}"${br.rc===x.L?' checked':''}${ed?'':' disabled'}> ${x.L} · ${e(x.t)}</label>`).join('')}<label><input type="radio" name="zdbrc" value="x" data-a="dbrc" data-id="${e(d.id)}"${br.rc==='x'?' checked':''}${ed?'':' disabled'}> Something else</label>${br.rc==='x'?`<input class="zfin" type="text" data-a="dbown" data-id="${e(d.id)}" value="${e(br.own)}" placeholder="Your own solution" aria-label="Your own solution"${ed?'':' disabled'}>`:''}</div>
       <label><b>Your Reason</b><textarea class="zfin" data-a="dbwhy" data-id="${e(d.id)}" aria-label="Your reason"${ed?'':' disabled'}>${e(br.why)}</textarea></label>
       ${d.own.k!=='you'?`<div class="zchips">${[['print','Printed Page'],['link',`What ${nm} Sees`]].map(([k,n])=>`<button type="button" class="zchip${v===k?' on':''}" data-a="dbv" data-k="${k}">${e(n)}</button>`).join('')}</div>`:''}
-      <div class="zf-btns"><button type="button" class="zb bk" data-a="dbprint" data-id="${e(d.id)}">Print</button><button type="button" class="zb" data-a="dbopen" data-id="${e(d.id)}">Open the Decision ›</button></div>${sendHTML(C,d,'b')}</div>`;
-    return `<div class="sqz">${head}${inboxBox()}<div class="zf-dbw">${tool}<div class="zp-sheet" id="zfDbPage">${dbBlocks(B,v,v==='link'&&R?R.resp:null).join('')}</div></div></div>`}
+      <div class="zf-btns"><button type="button" class="zb bk" data-a="dbprint" data-id="${e(d.id)}">Print</button><button type="button" class="zb" data-a="dbopen" data-id="${e(d.id)}">Open the Decision ›</button></div><div class="zf-bw">${GroveHouse.toggles()}</div>${sendHTML(C,d,'b')}</div>`;
+    return `<div class="sqz">${head}${inboxBox()}<div class="zf-dbw">${tool}<div class="zp-sheet zp-db" id="zfDbPage" style="${GroveHouse.vars()}">${dbBlocks(B,v,v==='link'&&R?R.resp:null,1).join('')}</div></div></div>`}
   const dbSrc=id=>()=>{const C=sqRun(true);const d=C.D.find(x=>x.id===id);if(!d)return {h:'',sel:[]};const B=briefData(C,d);
-    return {h:`<section class="prpage portrait zp">${dbBlocks(B,'print').join('')}</section>`,sel:[['db','Decision Brief']],opt:{bw:false,prep:''},file:typeof groveFile==='function'?groveFile('Decision Brief '+d.t.replace(/[^A-Za-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).slice(0,4).join(' ')):'Decision Brief'}};
+    return {h:GroveHouse.wrap({t:'Decision Brief',r:dbBy(B)},dbBlocks(B,'print').join(''),'zp-db'),sel:[['db','Decision Brief']],opt:{bw:!!wmCfgB().bw,prep:''},file:typeof groveFile==='function'?groveFile('Decision Brief '+d.t.replace(/[^A-Za-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean).slice(0,4).join(' ')):'Decision Brief'}};
 
   // ---------- Reports · The Squeeze Report (one page summary; detail pages one click away)
   function repBlocks(C,full){const o=C.o,F=C.F;const O=sqOpen(C).sort(cmpD(C));const near=O.filter(d=>band(d)!=='Later');const Q=C.Q;const ct=contOf(C),S=slackOf(C),bks=bksOf(C);const out=[];
@@ -2439,13 +2445,13 @@
     const RM=roomOf(C);out.push(`<div class="zp-2 hk"><div><h2 class="zp-h2b">Quick Fixes</h2><table class="zp-t">${Q.filter(q=>!q.done).slice(0,5).map(q=>`<tr><td><b>${e(q.t)}</b></td><td style="white-space:nowrap">${q.own?'→ '+e(q.own):'<b class="ak">No owner</b>'}</td></tr>`).join('')||'<tr><td>None open.</td></tr>'}${Q.filter(q=>!q.done).length>5?`<tr><td colspan="2"><b>+${Q.filter(q=>!q.done).length-5} more</b></td></tr>`:''}</table></div><div><h2 class="zp-h2b">Room Found</h2><table class="zp-t">${RM.map(r=>`<tr><td>${e(r.t)}</td><td>${r.to?'→ '+e(String(r.to).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()):''}</td></tr>`).join('')||'<tr><td>None.</td></tr>'}</table></div></div>`);
     const since=+C.s.repAt||0;const Lg=logAll(C).filter(l=>!l.snz&&!l.brief&&(since?l.at>since:true)).slice(0,4);
     out.push(`<h2 class="zp-h2b">${since?'Decided Since the Last Report':'Decided Lately'}</h2>`,`<table class="zp-t">${Lg.map(l=>`<tr><td style="white-space:nowrap">${e(dLong(l.at))}</td><td><b>${e(l.t)}</b>${l.ch?' · '+e(l.ch):''}${l.ov?' <span class="zp-ovr">Override</span>':''}</td><td>${e((l.who||[]).join(' · '))}</td></tr>`).join('')||'<tr><td>Nothing yet.</td></tr>'}</table>`);
-    if(full){out.push('<div class="prbreak"></div>',`<div class="zp-rh"><h1>Detail · Open Decisions</h1><b>${e(title())}</b></div>`);
+    if(full&&(O.some(d=>d.opts&&d.opts.length)||(canMoney()&&BBready()&&(safe(()=>GroveBBAn.risks(),[])||[]).length))){out.push('<div class="prbreak"></div>',`<div class="zp-rh"><h1>Detail · Open Decisions</h1><b>${e(title())}</b></div>`);
       O.slice(0,10).forEach(d=>{const B=briefData(C,d);if(!B.opts.length)return;out.push(`<h3 class="zp-h3">${e(d.t)}</h3>`,`<table class="zp-t zp-tot"><thead><tr><th></th>${B.opts.map(x=>`<th>${x.L} · ${e(x.t)}</th>`).join('')}</tr></thead><tbody>${B.tr.map(([n,l,cells])=>`<tr><td>${l?zpLn(l)+e(n)+'</span>':`<b>${e(n)}</b>`}</td>${cells.map(c=>`<td>${(c||[]).map(e).join('<br>')||'—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`)});
       const R=canMoney()&&BBready()?(safe(()=>GroveBBAn.risks(),[])||[]):[];if(R.length)out.push(`<h3 class="zp-h3">Risks</h3>`,`<table class="zp-t"><thead><tr><th>Risk</th><th>Chance</th><th>Base</th><th>High</th><th>Held</th></tr></thead><tbody>${R.map(r=>{const k=C.s.rk[r.id]||{};return `<tr><td>${e(r.name||'A risk')}</td><td>${CHN[r.ch||'MED']}</td><td>${r.calc!=null?money(r.calc):''}</td><td>${k.hi!=null&&k.hi!==''?money(+k.hi||0):''}</td><td>${HELD[r.ch||'MED']}</td></tr>`}).join('')}</tbody></table>`)}
     return out}
-  const repSrc=full=>()=>{const C=sqRun(true);return {h:`<section class="prpage portrait zp">${repBlocks(C,full).join('')}</section>`,sel:[['sq','The Squeeze']],opt:{bw:false,prep:''},file:typeof groveFile==='function'?groveFile(full?'The Squeeze Full':'The Squeeze'):'The Squeeze'}};
+  const repSrc=full=>()=>{const C=sqRun(true);return {h:`<section class="prpage portrait zp">${repBlocks(C,full).join('')}</section>`,sel:[['sq','The Squeeze']],opt:{bw:!!wmCfgB().bw,prep:''},file:typeof groveFile==='function'?groveFile(full?'The Squeeze Full':'The Squeeze'):'The Squeeze'}};
   function repHTML(){const u=sq();const full=!!u.repFull;const z=Math.max(.3,Math.min(.9,(Math.min(window.innerWidth,1100)-(isPh()?24:300))/816));
-    return `<div class="sqz"><div class="zhd"><h1>${fan('sqi')}<em>The Squeeze</em>&nbsp;Report</h1><span class="zsp"><button type="button" class="zb bk" data-a="prsq">Print</button></span></div>${inboxBox()}
+    return `<div class="sqz"><div class="zhd"><h1>${fan('sqi')}<em>The Squeeze</em>&nbsp;Report</h1><span class="zsp zf-bw">${GrovePrint.bwToggle()}<button type="button" class="zb bk" data-a="prsq">Print</button></span></div>${inboxBox()}
       <div class="zchips" id="zfRepM">${[['0','Summary Only'],['1','Summary + Detail Pages']].map(([k,n])=>`<button type="button" class="zchip${(full?'1':'0')===k?' on':''}" data-a="repm" data-k="${k}">${n}</button>`).join('')}<span id="prCount" class="zf-pc"></span></div>
       <div class="prpages zf-pages" id="zfRepPrev" style="--z:${z.toFixed(2)}"></div></div>`}
   function p3After(){respListen();respApply();if(page==='The Squeeze Report'){const el=document.getElementById('zfRepPrev');if(el&&window.GrovePrint)GrovePrint.preview(el,repSrc(!!sq().repFull))}}
@@ -2547,11 +2553,20 @@
   .zp-rh h1{font:600 34px/1 'EB Garamond',Garamond,serif;margin:0;display:flex;align-items:flex-end;gap:8px;color:#111}.zp-rh h1 em{font-style:italic}.zp-fan{width:1.5em;height:1.5em}
   .zp-dbh{align-items:flex-start}.zp-dbh h1{font-size:28px}.zp-dbm{font:900 11px Lato,sans-serif;margin-top:4px}
   .zp-dbfz{border:1.5px solid #111;padding:6px 10px;min-width:170px}.zp-dbfz b{display:block;font:900 10.5px Lato,sans-serif}.zp-dbfz span{font:600 17px 'EB Garamond',serif}
+  /* the Decision Brief: its accent follows the page's color (black until one is picked) */
+  .zf-bw{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.sqz .zf-bw .gp-bw,.hb .zf-bw .gp-bw{flex-direction:row;align-items:center;gap:6px;width:auto}
+  .zp-db .zp-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:2px solid var(--t);padding-bottom:10px;margin-bottom:14px}.zp-db .zp-hd h1{font:600 44px/1 'EB Garamond',serif;margin:0;color:#111}.zp-db .zp-hd i{display:block;font:italic 600 20px/1.2 'EB Garamond',serif;margin-top:5px}.zp-db .zp-hr{text-align:right;font:700 13px/1.45 Lato,sans-serif}.zp-db .zp-hr b{display:block;font:600 24px/1.15 'EB Garamond',serif}
+  .zp-db .zp-ques{font:600 29px/1.12 'EB Garamond',serif;margin:0 0 5px;text-wrap:balance;color:#111}.zp-db .zp-ft{font:700 13px/1.4 Lato,sans-serif;display:flex;flex-wrap:wrap;gap:2px 26px;margin-bottom:4px}.zp-db .zp-ft span{font-weight:400}
+  .zp-db .zp-prob{border:1.5px solid #111;padding:8px 10px}.zp-db .zp-pp i{border-color:var(--t)}.zp-db .zp-pp i.f{background:var(--t)}
+  .zp-db .zp-opts ul,.zp-db table.zp-t ul{margin:0;padding:0 0 0 15px;list-style:disc}.zp-db .zp-opts li,.zp-db table.zp-t li{padding:0 0 1px}
+  .zp-db table.zp-t th{background:var(--t)}.zp-db table.zp-tot th:not(.rec){background:var(--t2);color:#111}.zp-db table.zp-tot th{text-align:center}.zp-db table.zp-tot th:first-child{background:none}.zp-db table.zp-tot th+th{border-left:5px solid #fff}
+  .zp-db table.zp-tot tbody tr:first-child td{background:linear-gradient(var(--t),var(--t)) top/100% 2px no-repeat;padding-top:7px}
+  .zp-db table.zp-mon th:nth-child(2){background:var(--t2);color:#111}.zp-db table.zp-mon th:nth-child(n+3){background:none;color:#111}.zp-db table.zp-mon td b{font-weight:900}.zp-db table.zp-mon th{border-bottom:2px solid var(--t)}
+  @media (max-width:700px){.zp-db .zp-hd h1{font-size:32px}.zp-db .zp-hr b{font-size:19px}.zp-db .zp-ques{font-size:24px}}
   .zp-film{font:600 24px/1.15 'EB Garamond',Garamond,serif;margin:6px 0 2px;color:#111}
   .zp-cnt{display:flex;gap:16px;flex-wrap:wrap;font:900 11.5px Lato,sans-serif;margin:4px 0;color:#111}.zp-cnt .ak,.zp-t .ak{color:#5c4200}
   .zp-t td.zp-by,.prpage .zp-t td.zp-by{white-space:nowrap;overflow-wrap:normal;word-break:normal;width:1%;min-width:62px!important}
   h2.zp-h2,h2.zp-h2b{font:600 18px 'EB Garamond',Garamond,serif;margin:14px 0 6px;color:#111;display:flex;gap:9px;align-items:center}
-  .zp-hn{display:inline-grid;place-items:center;width:22px;height:22px;background:#bd5103;color:#fff;font:900 12px Lato,sans-serif}
   h3.zp-h3{font:600 16px 'EB Garamond',Garamond,serif;margin:12px 0 4px;color:#111}
   .zp-p{margin:0 0 6px;font:12.5px/1.45 Lato,sans-serif;color:#111}
   .zp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -2694,7 +2709,7 @@
   function prSrc(){const o=rec();const ph=t=>`<div class="prhd hb-prh"><h1>${e(title())}</h1><b>Producer’s Brief</b><span>${e(t)}</span></div>`;let out='';
     const ks=scKeys();if(ks.length)out+=`<section class="prpage portrait">${ph('Scenes')}<table class="hb-prt"><thead><tr><th>Sc</th><th>Weight</th><th>Why it matters</th><th>Must land</th><th>Agreed ahead</th></tr></thead><tbody>${ks.map(sc=>{const SW=o.sw[sc]||{};const w=scW(o,sc);return `<tr><td><b>${e(sc)}</b> ${e(scSet2(sc))}</td><td>${w?`${w} · ${WM[w][0]}`:''}</td><td>${e(SW.why||'')}</td><td>${(SW.land||[]).filter(Boolean).map(e).join('<br>')}</td><td>${(SW.ch||[]).map(c=>e(kindOf(c.k).n)+(c.det?' · '+e(c.det):'')+(c.rw?' · Rewrite needed':'')).join('<br>')}</td></tr>`}).join('')}</tbody></table></section>`;
     if(o.el.length)out+=`<section class="prpage portrait">${ph('Elements')}${GROUPS.map(([t,label])=>{const L=o.el.filter(x=>(x.tier||'')===t).sort((p,q)=>(impOf(o,q)??-1)-(impOf(o,p)??-1)||p.n.localeCompare(q.n));return L.length?`<h3 class="hb-prk">${label}</h3><table class="hb-prt"><thead><tr><th>Element</th><th>Department</th><th>Importance</th><th>Essentials</th><th>Plan B</th><th>Check with</th></tr></thead><tbody>${L.map(x=>{const im=impOf(o,x);return `<tr><td><b>${e(x.n)}</b>${x.eth?'<br><small>Ethical or representational</small>':''}</td><td>${e(x.home)}</td><td>${im?`${im} · ${IM[im][0]}`:''}</td><td>${(x.req||[]).filter(r=>r.lv==='E').map(r=>e(r.n)).join('<br>')}</td><td>${x.pb.k==='none'?'None · accepted'+(x.pb.why?' · '+e(x.pb.why):''):x.pb.k?e(x.pb.v||''):gap(x)?'<b class="hb-prm">None yet</b>':''}</td><td>${x.cw?e(x.cw)+(x.their?' decides':''):''}</td></tr>`}).join('')}</tbody></table>`:''}).join('')}</section>`;
-    return {h:out,sel:[['brief','Producer’s Brief']],opt:{bw:false,prep:''},file:typeof groveFile==='function'?groveFile('Producers Brief'):'Producers Brief'}}
+    return {h:out,sel:[['brief','Producer’s Brief']],opt:{bw:!!wmCfgB().bw,prep:''},file:typeof groveFile==='function'?groveFile('Producers Brief'):'Producers Brief'}}
 
   // ---------- css
   const IND='#2f3590',OR='#bd5103',AMB='#e3a400',AMBT='#fcecc0',AMBK='#5c4200',LN='#d9cfc2',TINT='#f6ece3';

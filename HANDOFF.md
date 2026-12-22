@@ -1,5 +1,59 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
+## STAGE A (5), PART 2, GROUP 6: APPROVED PRINTS BUILT AND LIVE (Dec 22, board-v1797942343). THE TIMELINE WAITS FOR HER FULL FEEDBACK
+
+Built from `main` with `prints-group6` merged in (not `prints-group5`, not `print-looks-parked`). The mock's files matched her artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST when read.
+
+### BUILT
+- **One plain list:** `GroveHouse.plain({title, right, land, secs})` draws Document Index, Drive Log, Submissions Log, Paperwork Index, Asset List, Rule Sheet, Festival Plans Compared, Placement Obligations and the Wrap Book's Locations, Permits, Returns, Kept Items. A cell is text, [bullets], {b, q, l}, {st, k} a status, {u} a link. `stage()` gives each status its color and box. Use it for the held lists.
+- **Same header and footer, own layout:** `GroveHouse.wrap({t, r, run, foot, land}, html, cls)`; GrovePrint still breaks the pages. Used by the Decision Brief, Storyboard, Key Frames, Schedule Calendar, Shot List revision, Scouting, Wrap Book contents.
+- **Decision Brief:** dbBlocks (grove-hat.js); on screen and for the person it is sent to, too. Styles under `.zp-db`.
+- **Black & White** reaches the Decision Brief, Squeeze Report, credits, pitch packet, Producer's Brief, each with its switch on the page. The Producer's Brief layout is untouched.
+- **Placeholders** ([PUBLISHER]) print blank: `GroveHouse.blank`, in the plain lists and the cue sheet. The Clearances log is held, so not there yet.
+- **Capitals:** budget prints say Return By, Owed (`tagW`, print and export only). The tools still hold the capitals.
+- **Empty pages:** a page with nothing of any height never prints; Summary + Detail Pages adds no page when there is nothing to detail.
+- **Wrap Book numbering** covers the house footer (`[data-pn]`).
+- **Shared Print panel** (GroveLook): items marked `house:1` start black and use the new credit switch. Casting's are unchanged.
+- **Binder ZIP:** its Document Index PDF is redrawn to match.
+- "Final crew asks sent" is out of `grove-slate.js` seed(). An account that already has it keeps it until she deletes it.
+### DIFFERENT FROM BEFORE, TOLD TO HER
+A calendar month stays whole on its page. The two-across storyboard pictures are 3.62 in wide (were 3.7) and the one-a-page key frame 5.95 in tall (was 6.1), so they fit the half-inch margins.
+### FOUND, NOT FIXED
+Budget & Books Expenses print runs about 2.5 in past the page's right edge (also on the version before). It is on her keep-the-format list: ask her.
+### TESTS
+`g6b.mjs` 91 at 1440 and 390, 48 blank, 91 in navy (THEME); `g6use.mjs` (real clicks, twice, leave and return) 39 / 35; hat5 79, prints4 to 7, fest, deliv, rights, sb4, loc8, wbph, hatblank all pass. Failing before and after: post 2, credits 2, music 2, wbtest Permits 1. `rev.mjs` doesn't run as a step file.
+### PRODUCTION TIMELINE
+The list is in `design/print-group6/TIMELINE-LIST.md` with her first notes applied. Nothing is drawn. Wait for her full feedback and her yes, then draw it ONCE; after that change only what she comments on.
+
+### ON HOLD until she says go (Day Players are changing in another session)
+ADR List and Elements List. Taking out the VFX Shots and Time Record prints. Schedule Cast List and Wrap Cast List. Clearances and the Wrap Book's Releases Log. Casting prints. Leave the Producer's Brief layout and the Placement Pitch Sheet alone.
+
+### PRODUCTION TIMELINE: NOT APPROVED. START OVER, DON'T PATCH THE MOCK
+Her last word on the mock (5:33 AM): "this is just unusable". What went wrong: it was redrawn after every comment, starting from the tool's data, then the books' tables, then dates, and never from how a film gets made.
+What she has said, in order:
+- 3:51 AM: "It was a mistake for this to be tagged as the layout is ok. It's not at all."
+- 3:57 AM: the whole film on one page for the director and team, sometimes a funder or program, plus "a polished vertical layout" for a grant application.
+- 4:03 AM: "These don't have enough milestones to be realistic." No big black column. "toned down colors that help show staging and different kinds of milestones and locked dates or expected dates".
+- About 4:25 AM: "These don't show the windows during which these happen. It also doesn't show things like prelim budget, financing, locking in specific crew roles, and so on."
+- 4:45 AM, on the books: "I don't want you creating preset dates that are meant for an indie feature. It was more about the structure."
+- 4:50 AM: "The category names are confusing. But this has the right activities. The look is a bit of a disaster." (That version is commit "team page, work periods and deadlines, no preset dates".) Also: an NYU grad film runs from now to March 12 to write and shoot, and crews are decided all at once in January.
+- 4:53 AM: "Don't use Design, References and Look. Use our terminology." 4:56 AM: "Why can't they be two pages?" and "why are you using these terms?" (about tab names such as Elements List and To Do used as if they were work).
+- 5:04 AM: it "needs to work for a shoot like this or for a shoot that is described in the two book files".
+- 5:10 AM: 2nd year NYU films are big enough to follow The SHORT Guide's plan, so there is no single NYU type; the schedule informs one of the budget stages; "I need the colors to be sharp and light and I can't have the design be so difficult to digest."
+- 5:19 AM: "It has to go down the list of categories by order of the work that gets done. Scheduling is not on the same row as budgets. This is a production timeline. Why is crew before script ?"
+- 5:27 AM: "We all follow the same order. It's a film. The milestones shift but that doesn't mean finalizing crew members belongs in a development stage. Dates don't dictate the order of what happens. Imagine someone was reading this production timeline and they saw crew right after script? What about all of the things that need to be happening before or concurrently?"
+- 5:31 AM: "Remove crew asks from the list. There are no crew asks in the spring"
+Facts: her Spring Narrative milestones are in `grove-slate.js` seed() (cadence + program dates); take "Final crew asks sent" out of it. The tool already stores windows, fixed and counted dates, Firm, done, owners and Not Before. Open question: do permits count business days or calendar days (the cadence counts calendar days and only rolls off weekends and holidays).
+Sources she sent (not in the repo, she attaches them): The Complete Film Production Handbook, printed pages 45 to 46, 102 to 105, 111 to 117, 423 to 424, 465 to 466; The SHORT Guide to Producing, chapter 2, Table 2.1. Structure only, never their dates.
+
+### LEDGER
+Don't update the Reconciliation Ledger yet. P30, HB13, HB75, HB76 and SY14 wait until the held prints are live too.
+
+### WHERE THE CODE IS
+- House look: `grove-house.js` (`GroveHouse.sec`), engine `grove-print.js`.
+- `grove-rights.js` index()/indexHTML()/indexPdf(); `grove-post.js` ~310 drives; `grove-deliv.js` ~412 pwHTML, asHTML; `grove-fest.js` ~396 to 425; `grove-place.js` ~216 printSrc; `grove-rev.js` ~185 printItem and `grove-scout.js` ~358 to 440 (both through GroveLook, shared with Casting: don't change casting's output); `grove-wbook.js` ~132 to 143 and ~230 to 243; `grove-hat.js` dbBlocks ~2321, dbSrc ~2420, repSrc ~2443, prSrc ~2694; `grove-bbcash.js:311`; `grove-credits.js:320`; `grove-sb.js` ~370; `grove-timeline.js` ~136 to 260; `index.html` ~1975 to 2001; capitals in `grove-bbcost.js:84`, `grove-bbexp.js`, `grove-bbprint.js`; placeholders come from `data/sample-orchard-hours.js:571`.
+- Mock checks: `design/print-group6/shots.mjs`. Live captures: `design/harness/g6cap.mjs`.
+
 Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `clementine-films` GitHub org: `the-grove` (this app, formerly `board-and-books`; single file `index.html`), `script-desk`, `shot-plot`. Live: https://clementine-films.github.io/the-grove/ (repo renamed from `board-and-books` on Dec 3; confirmed live)
 
 **RULE FOR EVERY MOCK AND EVERY BUILD (Arsh Dhillon, Dec 21, 2:53 AM):** each big idea has its own fix prompt, and they're all in her Claude Duet "web-planning" channel (the Budget & Needs one: BD1 to BD80, rec 16, the globals and Movie Magic gaps, recs 74 to 85, sections 1 to 10). Before a mock is called done, and again before its build, read that area's prompt in the channel and the Master Findings rows it names, list every item, and mark each one: in the mock, built later, or a question for her. Add anything missing, ask her the prompt's "Ask Arsh" questions, and record the checklist in this file. Found Dec 21: the Budget mock (`design/budget-look/`) was never checked against its prompt; the In Use filter, discount lines, New Global and the Needs over-budget filter aren't in it, and its three Ask Arsh questions (K73 grouping under a named row; what Free Contingency means; the one home for Drivers) were never asked. A chat that can't open the channel asks her to attach the prompt. **Also (Dec 21, 2:55 AM):** a fix prompt is only as current as the day it was written. For each item, check what's been discussed or built since (this handoff's later sections, memory, the past chats) and flag to her, before building it as written: any item already built or solved another way, any item a later decision changed or replaced, and any item that would undo or clash with something solved since (e.g. a one-home or a key decided later). List these flags with the checklist and wait for her answer on them; build the rest.
@@ -88,7 +142,7 @@ Was: RECONCILE (Dec 21, 4:00 AM): run RECONCILE-PROMPT.md once fix-1 finished it
 - 2.5 = P13 only. "Style ids" is DROPPED (nobody can say what it meant; add it only if she remembers). Every view choice listed below becomes per person; festival rule sheets move to the film (producer / director edit only).
 - Script 27, Suggested From The Script: KEEP it and give each guess (Setups, Block & Rehearse, Scene Pace) a Use: the guess shows dashed, one click fills the field solid (her one-tap rule). Open / closed is per person.
 - 2.6 light checks: PASS / FAIL / WARN on each scene and shot. Not Checked ONLY when a scene's light can't be worked out (no shoot date or no location); never for a removed rule (those still just go away). Magic Hour fails outside golden hour; Dusk fails outside true civil dusk (not sunset + 30 min); Sunrise and Sunset can be cheated → WARN, never FAIL; Real light is opt-in per scene, not on for every EXT. The Sequencer runs the same checks on its shot times and shows sunrise / sunset on the Day Shooting Order. Light button = a sun half above a horizon line (Dec 15).
-**STAGE A (5), PART 2, GROUP 5: BUILT AND LIVE (board-v1797942638; script-desk scriptdesk-v49), Dec 22. The hold below is over.** Whatever Group 6's list says is on hold for ADR List, Elements List, VFX Shots, Time Record, the cast lists and the Releases Log's agreements is done here.
+**STAGE A (5), PART 2, GROUP 5: BUILT AND LIVE (board-v1797942718; script-desk scriptdesk-v49), Dec 22. The hold below is over.** Whatever Group 6's list says is on hold for ADR List, Elements List, VFX Shots, Time Record, the cast lists and the Releases Log's agreements is done here.
 
 THE FOUNDATION (hers, Dec 22: "These are the foundational element categories. Any extra element category we add to this list cannot use these colors or marks."). One list, the same in both tools: The Grove `STDCATS` / `CATMARK` (index.html), Script Desk `BASE_CATS` / `MARK`.
 - Cast red #d92d20 · Featured Extras yellow #e0ac00 · Background green #2f9e44 · Stunts orange #f08c00 · Props purple #7048e8 · Set Dressing deep plum #6b1f7a (she picked it; the violet was too close to Props) · Vehicles pink #e64980 · Animals teal #0c9c96 (split from Vehicles, her ask) · Special Effects blue #1971c2 · Visual Effects the same blue, a V in a blue diamond · Sound & Music brown #a0522d · Wardrobe circled · Makeup & Hair an asterisk before AND after · Special Equipment boxed · Production Notes underlined in black.
@@ -103,11 +157,11 @@ BUILT
 - `grove-pick.js` = the one type-and-pick dropdown (`GrovePick.reg`). Loads before grove-house.js. Use it for the next field that needs one.
 - **Removed:** VFX Shots print, Time Record print, its Union button and its Wrap Book section. Exhibit G on the Union page opens the DPRs.
 - **Performer agreements** (`GroveClear.agrs()`) show on Close-Out, Chain Of Title and the Releases Log only where one exists: a type chosen, sent, or a signed copy on file. A suggested type alone doesn't count. She said "Yes if an agreement exists. It's not always needed for us."; what counts as existing was not answered, so this is an assumption.
-- **Cast lists:** Principal and Supporting together, then Day Players. Wrap's also ends with Featured Extras and Background, since they were already on it. The Schedule's lists cast only. Assumption, told to her.
+- **Cast lists:** Principal and Supporting together, then Day Players. Wrap's also ends with Featured Extras and Background, since they were already on it. The Schedule's lists cast only. Assumption, told to her. Both lists and the Releases Log use Group 6's plain list (`GroveHouse.plain`).
 
 TESTS: `prints8.mjs` 47 at 1440, 1280 and 390; `prints8b.mjs` (saved by the version before, then opened here; blank production); script-desk `rings.mjs`, `p6.mjs`. Failing before and after, not touched: post (Camera Reports drives, two-location split), wbtest (sample permits), wrtest and clr stop at one click each.
 
-STILL TO DO in 4.15: Group 6 (branch prints-group6, its own session), then ledger rows P30, HB13, HB75, HB76, SY14.
+STILL TO DO in 4.15: Group 6's Production Timeline and what it lists as waiting (Clearances and the Casting prints), then ledger rows P30, HB13, HB75, HB76, SY14.
 
 **STAGE A (5), PART 2, GROUP 5: MOCK APPROVED (WAS ON HOLD) (her words, Dec 22, 2:50 AM: "We're going to wait to push this. It is ready, but there are some changes being made surrounding Day Players in a different session").** `design/print-group5/` is the spec (it matches the artifact https://claude.ai/artifact/Ww3i2Q6eLazxDoCyDw3JSQ, which she edits herself: read it again first), branch `prints-group5`. Nothing built. Before building: she says go; pull main; use the new Day Players name and category colors from that session (Script Desk Prompt 6 was renaming them Featured Extras).
 - **Agreed on the mock:** What It Does becomes **Action** everywhere (scene panel, Scene Breakdown print). **Used By** is new, per item per scene: a real type-and-pick list (the scene's cast, day players and background first, then everyone else; several allowed); no match asks Create and its department, then adds it to that scene. It NEVER makes a link: Linked Elements adds the second element to every scene the first is in. Links print as Goes With, left off when the details already name it.

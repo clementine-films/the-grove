@@ -58,7 +58,7 @@ export default async(page,ok,shot,errs)=>{const ev=(f,a)=>page.evaluate(f,a),w=m
   ok('an agreement shows only once it exists',n1===0&&(!p0||await ev(id=>GroveClear.agrs().length===1&&GroveClear.agrs()[0].id===id&&GroveClear.agrs()[0].st===2,p0)));
   await tool('wrap','Close-Out');ok('Close-Out lists the release and the agreement apart',await ev(()=>/Media Release/.test(main.innerText)&&/Agreement/.test(main.innerText)));await shot('07-closeout');ok('and on its print',await ev(()=>{const d=GroveWrap._src('close');const s=/data-hs="(\w+)"/.exec(d.h)[1];return /Agreement/.test(GroveHouse._docs.get(s).b.map(b=>b.h||'').join(''))}));
   await tool('rights');ok('Chain Of Title lists it',await ev(()=>/Agreement/.test(JSON.stringify(GroveRights.summaryHTML?GroveRights.summaryHTML():'')+(()=>{let t='';GroveHouse._docs.forEach(d=>t+=d.b.map(b=>b.h||'').join(''));return t})())));
-  ok('Wrap Book: no Time Record; Cast List grouped',await ev(()=>/Principal and Supporting/.test(GroveWrap._src('cast').h)));
+  ok('Wrap Book: no Time Record; Cast List grouped',await ev(()=>(()=>{const s=/data-hs="(\w+)"/.exec(GroveWrap._src('cast').h)[1],h=GroveHouse._docs.get(s).b.map(b=>b.h||'').join('');return /Principal and Supporting/.test(h)&&/Featured Extras and Background/.test(h)})()));
   await ev(()=>{GroveBoard.handle().del?0:0});
   await tool('wrap','Union');ok('Union page: no time record button',await ev(()=>!/time record/i.test(main.innerText)));await shot('08-union');
   ok('no page errors',!errs.length)};

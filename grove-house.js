@@ -1,6 +1,8 @@
 /* The Grove · the prints in one look: Chain Of Title, Set Needs, Contact List, Scene Breakdown;
    To Do, Returns, Post Milestones, Editor Hand-Off (approved Dec 21, 10:03 PM; design/print-group2);
-   Festival Plan, Screening Plan, Delivery Requirements (approved Dec 22, 1:05 AM; design/print-group4).
+   Festival Plan, Screening Plan, Delivery Requirements (approved Dec 22, 1:05 AM; design/print-group4);
+   the plain lists (Document Index, Drive Log, Submissions Log and the others) and the Decision Brief (approved Dec 22,
+   3:50 AM; design/print-group6). Prints that keep their own layout take this header and footer through GroveHouse.wrap.
    Approved by Arsh Dhillon Dec 21, 2026 (8:09 PM); the mock design/print-four is the spec.
    White header with one line under it, half-inch margins, black and cream until a theme color is applied for the
    production's sheets (then the color takes over), one small line on later pages, and the footer. The Clementine Films tag
@@ -154,6 +156,14 @@
 .ldg{columns:3;column-gap:16px}.ldg>div{break-inside:avoid;padding-bottom:6px}.ldg .ldt{display:block;font-size:12.5px}.ldg p{padding-left:19px;text-indent:-8px;margin-left:8px;overflow-wrap:anywhere}.ldg .bu{padding-left:29px;text-indent:-10px;margin-left:0}.ldg .bu::before{content:"•";display:inline-block;width:10px;text-indent:0}
 .lun{border:1.5px dotted #111;padding:9px 12px 5px;margin-top:24px}.run+.lun{margin-top:0}.lun h3{font:600 17px/1.1 "EB Garamond",serif;margin:0 0 3px}.lun .lwr{font-size:12.5px;padding:4px 0}.lun .lwr b{font-size:12.5px}.lun .lwr.lwh{font-size:11.5px;border-bottom:1px solid var(--t)}.lun .lwr:last-child{border-bottom:0}
 .lwr.lmd{grid-template-columns:142px 168px 68px 122px minmax(0,1fr);gap:12px;font-size:13px}.lwr.lmd b{font-size:13px}.lwr.lmd>:nth-child(2) b{font-size:14px}.lwr.lmd.lwh{font-size:12.5px}.lwr p{margin:0}.lwr p+p{margin-top:2px}
+/* a plain list: column names over one line, a cream row for each group */
+.plr{display:grid;grid-template-columns:var(--c);gap:0 12px;padding:6px 9px 7px;border-bottom:1px solid var(--ln);font-size:13px;line-height:1.35}.plr>*{min-width:0;overflow-wrap:break-word}.plr b{font-size:14px;line-height:1.28}.plr small{display:block;font-size:12px}.plr ul{margin:0;padding:0 0 0 13px;list-style:disc}.plr a{color:#111;overflow-wrap:anywhere}
+.plr .st{display:flex;gap:5px;align-items:flex-start;font-weight:700}.plr .st i{flex:none;width:12px;height:12px;margin-top:3px;border:1.5px solid currentColor}
+.plr .s0{color:#b00012}.plr .s1{color:#444}.plr .s2{color:#8f6a00}.plr .s3{color:#1f6b2a}.plr .sa{color:#bd5103}.plr .sx{color:#737373}
+.plr .s1 i{border-style:dashed}.plr .s2 i{background:repeating-linear-gradient(135deg,currentColor 0 1.5px,#ffe27a 1.5px 3.5px)}.plr .s3 i{background:currentColor}.plr .sa i{background:currentColor;box-shadow:inset 0 0 0 2px #fff}.plr .sx i{background:linear-gradient(135deg,transparent 42%,currentColor 42% 58%,transparent 58%)}
+.plh{border-bottom:2px solid var(--t);font:900 12px/1.3 Lato,sans-serif;padding:0 9px 5px;align-items:end}
+.plg{background:var(--t1);border-bottom:1px solid var(--ln);padding:5px 9px 6px;font:600 19px/1.1 "EB Garamond",serif}.plg b{font-weight:600}.plg span{font:700 12.5px Lato,sans-serif;margin-left:10px}
+.plt{font:600 27px/1.1 "EB Garamond",serif;padding:20px 0 9px}.plt b{font-weight:600}.hd+.plt,.run+.plt{padding-top:0}
 `;
   const pre=c=>c.replace(/\/\*[\s\S]*?\*\//g,'').split('}').map(r=>{const i=r.indexOf('{');if(i<0)return '';const sel=r.slice(0,i).trim();if(!sel)return '';
     return sel.split(',').map(s=>{s=s.trim().replace(/\.(?!pgc\b)([a-zA-Z][\w-]*)/g,'.hz-$1');return s.startsWith('.hz-soft ')?'.pgx.hz'+s:'.pgx.hz '+s}).join(',')+r.slice(i)+'}'}).join('\n').replace(/\.pgx\.hz\.hz-soft/g,'.pgx.hz.hz-soft');
@@ -167,9 +177,17 @@
 .pgx.hz .pgf .mk{background:var(--t);color:#fff;padding:4px 9px;font:700 10.5px Lato,sans-serif;letter-spacing:0}.pgx.hz.ink .pgf .mk{background:#bd5103}.pgx.hz.bw .pgf .mk{background:#111}
 .pgx.hz.ink .hz-fn{background:#bd5103}.pgx.hz.ink .hz-prm svg{stroke:#bd5103}.pgx.hz.bw .hz-fn{background:#111}.pgx.hz.bw .hz-prm svg{stroke:#111}
 .pgx.hz.landscape .pgc{height:678px}
-.pgx.hz .pgf .nm{flex:1;text-align:center;color:#111}.pgx.hz .pgf .nm:first-child{text-align:left}`;
+.pgx.hz .pgf .nm{flex:1;text-align:center;color:#111}.pgx.hz .pgf .nm:first-child{text-align:left}
+.pgx.hw{--ln:#cfc4b4}.pgx.hw.ink{--t1:#f7f1e4;--t2:#e9dfca}
+.pgx.hw .pgf{left:48px;right:48px;bottom:36px;height:auto;padding:0;display:flex;align-items:center;gap:16px;font:700 10.5px Lato,sans-serif;color:#111}
+.pgx.hw .pgf .mk{background:var(--t);color:#fff;padding:4px 9px;font:700 10.5px Lato,sans-serif;letter-spacing:0}.pgx.hw.ink .pgf .mk{background:#bd5103}.pgx.hw.bw .pgf .mk{background:#111}
+.pgx.hw .pgf .nm{flex:1;text-align:center;color:#111}.pgx.hw .pgf .nm:first-child{text-align:left}
+.pgx .hw-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:2px solid var(--t);padding:0 0 10px;margin:0 0 14px;background:none;color:#111;text-transform:none;letter-spacing:0;font-variant-numeric:lining-nums tabular-nums}
+.pgx .hw-h h1{font:600 44px/1 "EB Garamond",serif;margin:0;padding:0;border:0;letter-spacing:-.2px;color:#111;text-transform:none}.pgx .hw-h .s{font:italic 600 20px/1.2 "EB Garamond",serif;margin-top:5px}
+.pgx .hw-h .r{text-align:right;font:700 13px/1.45 Lato,sans-serif;margin:0;flex:0 1 auto;max-width:430px;text-wrap:balance}.pgx .hw-h .r b{display:block;font:600 24px/1.15 "EB Garamond",serif}.pgx .hw-h .prseal{position:static;width:.62in;opacity:.85;margin-left:auto}
+.pgx .hw-r{display:flex;justify-content:space-between;font:700 11.5px Lato,sans-serif;border-bottom:1.5px solid var(--t);padding-bottom:6px;margin-bottom:12px;color:#111}`;
   {const s=document.createElement('style');s.textContent=RESET+'\n'+pre(css);document.head.appendChild(s)}
-  const px=h=>String(h).replace(/(<[a-z][^>]*?\sclass=")([^"]*)"/g,(m,a,c)=>a+c.split(/\s+/).filter(Boolean).map(k=>k.startsWith('hz-')?k:'hz-'+k).join(' ')+'"');
+  const px=h=>String(h).replace(/(<[a-z][^>]*?\sclass=")([^"]*)"/g,(m,a,c)=>a+c.split(/\s+/).filter(Boolean).map(k=>/^hz-/.test(k)?k:'hz-'+k).join(' ')+'"');
 
   // ---------- pages
   const DOCS=new Map();let dn=0;
@@ -199,8 +217,44 @@
       if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.again||b.h;if(b.k==='end')sub='';
       add(b.h);if(tick&&i%25===24)await tick(i/doc.b.length)}
     out.forEach(o=>{if(doc.fill)doc.fill(o.p);o.foot=doc.foot||doc.run;o.house=1});return out}
-  const foot=(b,i,n,prep)=>`${on('markH')?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${e(film())} · ${e(b.foot)}${prep&&/^Prepared/.test(prep)?' · '+prep:''}</span><span>${nowD()}</span><span>Page ${i+1} of ${n}</span>`;
+  const foot=(b,i,n,prep)=>`${on('markH')?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${e(film())} · ${e(b.foot)}${prep&&/^Prepared/.test(prep)?' · '+prep:''}</span><span>${nowD()}</span><span data-pn="1">Page ${i+1} of ${n}</span>`;
   const head=(t,s,r)=>`<header class="hd"><div><h1>${e(t)}</h1><div class="s">${e(s)}</div></div><div class="r">${r||''}</div></header>`;
+
+  // a detail nobody has filled in yet ([PUBLISHER]) prints blank, with whatever joined it to the next one
+  const PH=/\[[A-Z][A-Z0-9 ·&’'\/().,-]*\]/g;
+  const blank=s=>{s=String(s==null?'':s);return PH.test(s)?(PH.lastIndex=0,s.replace(PH,'').split(' · ').map(T).filter(Boolean).join(' · ')):s};
+  // ---------- a plain list {title, right, sub, land, run, foot, none, secs:[{t, cols:[[name,width]], g:[[group|note, rows]]}]}
+  // a cell: text · [bullets] · {b, q, l:[small lines]} · {st, k} a status · {u} a link
+  // each stage has its own color and its own box, so it still reads in Black & White: empty, dashed outline, hatched, full; a dot needs an answer, a slash is over
+  const stage=s=>/^(Not |No |To Do$|Needed$|Still )/.test(s)?'s0':/^(Planned|To Apply|Last Year)/.test(s)?'s1':/^(Sent|Submitted|Applied|Read)$/.test(s)?'s2':s==='Offer'?'sa':/^(Rejected|Withdrawn|Declined|Denied|Option Ended|Not Cleared)$/.test(s)?'sx':'s3';
+  const br=s=>e(blank(s)).replace(/\n+/g,'<br>');
+  const cell=x=>{if(x==null||x==='')return '';if(Array.isArray(x)){const L=x.map(blank).filter(y=>T(y));return L.length>1?`<ul>${L.map(y=>`<li>${e(y)}</li>`).join('')}</ul>`:br(L[0]||'')}
+    if(typeof x!=='object')return br(x);if(x.st!=null)return x.st===''?'':`<span class="st ${x.k||stage(x.st)}"><i></i>${e(x.st)}</span>`;
+    if(x.u!=null)return /^https?:/i.test(x.u)?`<a href="${e(x.u)}">${e(x.u)}</a>`:br(x.u);
+    return `<b>${br(x.b)}</b>${x.q?` ${e(x.q)}`:''}${(x.l||[]).filter(y=>T(blank(y))).map(y=>`<small>${br(y)}</small>`).join('')}`};
+  function plainB(d){const b=[{h:head(d.title,d.sub||film(),d.right||'')}];let n=0;
+    for(const s of d.secs){const G=s.g.filter(x=>x[1].length);if(!G.length)continue;n++;const st=` style="--c:${s.cols.map(c=>c[1]).join(' ')}"`;if(s.t)b.push({k:'bar',h:`<div class="plt"><b>${e(s.t)}</b></div>`});
+      b.push({k:'ch',h:`<div class="plr plh"${st}>${s.cols.map(c=>`<span>${e(c[0])}</span>`).join('')}</div>`});let sub=0;
+      for(const [g,R] of G){if(g){const [a,c]=g.split('|');sub=1;b.push({k:'sub',h:`<div class="plg"><b>${e(a)}</b>${c?`<span>${e(c)}</span>`:''}</div>`})}else if(sub){sub=0;b.push({k:'end',h:''})}
+        R.forEach(r=>b.push({k:'row',h:`<div class="plr"${st}>${r.map(x=>`<div>${cell(x)}</div>`).join('')}</div>`}))}
+      if(sub)b.push({k:'end',h:''})}
+    if(!n)b.push({h:`<p class="syn">${e(d.none||'Nothing Here Yet')}</p>`});return b}
+  const plain=d=>sec({run:d.run||d.title,foot:d.foot||d.run||d.title,land:d.land,b:plainB(d)});
+  const plur=(n,w,p)=>`${n} ${n===1?w:p||w+'s'}`;
+  const cnt=(n,w,p)=>`<b>${plur(n,w,p)}</b>`;
+
+  // ---------- this header and footer around a print that keeps its own layout. GrovePrint breaks its pages as before.
+  // {t, r, run, foot, land} and the pages' own HTML; cls = the classes its styles hang on
+  const WR=new Map();let wn=0;
+  function wrap(d,inner,cls){const id='w'+(++wn);WR.set(id,d);if(WR.size>60)WR.delete(WR.keys().next().value);return `<section class="prpage ${d.land?'landscape':'portrait'}${cls?' '+cls:''}" data-hw="${id}">${inner}</section>`}
+  const wrapOf=id=>WR.get(id)||null;
+  // the color and its tints for a page drawn on screen
+  const vars=()=>{const t=theme();return `--t:${t};--t1:${t==='#111111'?'#f7f1e4':mix(t,.13)};--t2:${t==='#111111'?'#e9dfca':mix(t,.32)}`};
+  function wrapPage(d,host,bw,first,cls){const t=d.th||theme(),L=d.land,p=document.createElement('section');p.className=`prpage pgx ${L?'landscape':'portrait'} hw${bw?' bw':''}${t==='#111111'?' ink':''}${cls?' '+cls:''}`;
+    p.style.cssText=`width:${L?11:8.5}in;height:${L?8.5:11}in;min-height:${L?8.5:11}in;padding:.5in .5in 0;--t:${t}${t==='#111111'?'':`;--t1:${mix(t,.13)};--t2:${mix(t,.32)}`}`;
+    const c=document.createElement('div');c.className='pgc';c._lim=(L?678:LIM);c._h=c._lim+'px';p.appendChild(c);host.appendChild(p);
+    c.insertAdjacentHTML('beforeend',first&&!d.norun?`<div class="hw-h pgcx"><div><h1>${e(d.t)}</h1><div class="s">${e(d.s||film())}</div></div><div class="r">${d.r||''}</div></div>`:`<div class="hw-r pgcx"><span>${e(d.run||d.t)}</span><span>${e(film())}</span></div>`);
+    return {p,c,ori:L?'landscape':'portrait',house:1,foot:d.foot||d.run||d.t}}
 
   // ---------- Contact List {conf, secs:[{n, first, r:[{g, a, sm, n, cell, email}]}]}
   function contact(d){const b=[{h:head('Contact List',film(),(on('conf')?'<b>Confidential</b>':'')+nowD())}];
@@ -270,7 +324,7 @@
 
   // ---------- Festival Plan {name, n, lock, online, next:{d,n:[]}, fees, feeNote:[], cfee, conf:[[label,[parts]]], rounds:[[rd,[{d,dn,n,sec,why:[],nt,dates,yr,fee}]]], out:[[n,why]]}
   // a conflict's parts: plain text, or {b} for a festival's name
-  const plur=(n,w)=>`${n} ${w}${n===1?'':'s'}`,rich=P=>P.map(x=>x&&x.b!=null?`<b>${e(x.b)}</b>`:e(x)).join('');
+  const rich=P=>P.map(x=>x&&x.b!=null?`<b>${e(x.b)}</b>`:e(x)).join('');
   const RND={A:['Round A','Top tier'],B:['Round B','Entered alongside Round A'],C:['Round C','Only if Rounds A and B say no']};
   function festival(d){const b=[{h:head('Festival Plan',film()+(d.name?' · '+d.name:''),`<b>${plur(d.n,'Festival')}</b>${d.lock?'Picture Lock '+e(wd(d.lock))+(d.lock.slice(0,4)!==String(new Date().getFullYear())?', '+d.lock.slice(0,4):''):''}`)}];
     const yr=s=>s&&s.slice(0,4)!==String(new Date().getFullYear())?', '+s.slice(0,4):'';
@@ -509,7 +563,7 @@
   window.GroveHouse={elements,adr,usedBy,ubName,
     ubDel(sc,id,r){ubSet(sc,id,L=>L.filter(x=>x!==r));render();GrovePick.focus('ub|'+sc+'|'+id,20)},
     ubMake(no){const m=ubNew;if(!m)return;const c=document.getElementById('ubCat');ubNew=null;if(!no&&c){const x=elFind(c.value,m.n,true);if(x){const s=S[m.sc];s.els=s.els||[];if(!s.els.includes(x.id))s.els.push(x.id);syncD(m.sc);elMerges=null;ubSet(m.sc,m.id,L=>L.includes('e:'+x.id)?L:L.concat('e:'+x.id))}}render();GrovePick.focus('ub|'+m.sc+'|'+m.id,20)},
-    festival,screening,requirements,ttl,sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,closeout,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
+    vars,plain,wrap,wrapOf,wrapPage,cnt,plur,blank,stage,festival,screening,requirements,ttl,sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,closeout,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,
     fold(k,v){openS[k]=!!v},
     put(sc,k,v){if(!S[sc])return;v=String(v).replace(/\s+$/,'');if(v)S[sc][k]=v;else delete S[sc][k];render()},
     det(sc,id,f,v){const s=S[sc];if(!s)return;s.eld=s.eld||{};const t=s.eld[id]=s.eld[id]||{};v=T(v);if(v)t[f]=v;else delete t[f];if(!Object.keys(t).length)delete s.eld[id];if(!Object.keys(s.eld).length)delete s.eld;render()},

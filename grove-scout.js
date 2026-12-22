@@ -121,7 +121,7 @@
   .sc-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.sc-gal figure{margin:0;border:1px solid #ddd6c9;position:relative}.sc-gal img{width:100%;height:130px;object-fit:cover;display:block;cursor:zoom-in}.sc-gal figcaption{font-size:11.5px;font-weight:700;padding:4px 6px}
   .sc-gal button{position:absolute;right:4px;top:4px;background:#111;color:#fff;border:0;font:900 12px Lato,sans-serif;width:20px;height:20px;cursor:pointer;padding:0}
   .sc-ck{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #ece4d6}.sc-ck b{width:136px;flex:none}.sc-ck input{align-self:center}
-  .sc-bl{break-inside:avoid;margin-bottom:10px}.sc-bl .ln{display:flex;gap:6px;align-items:flex-end;height:19px}.sc-bl .ln i{flex:1;border-bottom:1px solid #111}.sc-bx{display:inline-block;width:10px;height:10px;border:1.2px solid #111}
+  .sc-bl{break-inside:avoid;margin-bottom:10px}.sc-bl .ln{display:flex;gap:6px;align-items:flex-end;height:19px}.sc-bl .ln i{flex:1;border-bottom:1px solid #111}.hw .sc-bl{margin-bottom:8px}.hw .sc-bl .ln{height:17px}.sc-bx{display:inline-block;width:10px;height:10px;border:1.2px solid #111}
   .sc-fl{display:flex;gap:6px;align-items:flex-end}.sc-fl i{flex:1;border-bottom:1px solid #111;height:16px}
   .sc-fz{display:block;padding:4px 6px;font-size:13px;color:#111;min-height:18px}.sc-meta .sc-fz{padding:6px 0}b.sc-fz{font-weight:700}
   `;
@@ -356,28 +356,30 @@
     galleryHTML(c.name+(k?' · '+((lines(c,k).find(x=>x.id===lid)||{}).l||''):''),items,it=>`GroveScout.photoDel('${cid}','${it.id}','${k||''}','${lid||''}')`)}
 
   // ---------- printing (through the shared Print panel)
-  const L=()=>window.GroveLook;
-  const blk=(gl,labels,th)=>`<div class="sc-bl"><div class="bar"><span>${e(gl.toUpperCase())}</span><span style="margin-left:auto;font-size:8.5px;letter-spacing:.04em">OK · PROBLEM</span></div>${labels.map(l=>`<div class="ln"><span class="sc-bx"></span><span class="sc-bx"></span><span style="white-space:nowrap">${e(l)}</span><i></i></div>`).join('')}<div class="ln"><i></i></div></div>`;
+  const L=()=>window.GroveLook,U=()=>GroveHouse;
+  const pageH=(th,d,inner)=>GroveHouse.wrap(Object.assign({th},d),`<div class="cs-pr" style="--th:${th}">${inner}</div>`);
+  const lns=L4=>L4.filter(Boolean).map(e).join('<br>');
+  const blk=(gl,labels,th)=>`<div class="sc-bl"><div class="bar"><span>${e(GroveHouse.ttl(gl))}</span><span style="margin-left:auto;font-size:8.5px;letter-spacing:.04em">OK · Problem</span></div>${labels.map(l=>`<div class="ln"><span class="sc-bx"></span><span class="sc-bx"></span><span style="white-space:nowrap">${e(l)}</span><i></i></div>`).join('')}<div class="ln"><i></i></div></div>`;
   function prBlank(th){const c=rep?get(rep):null;const X=c?sets().filter(x=>(c.sets||[]).includes(x.set)):cmp?groupOf(cmp).X:[];const fl=(l,w)=>`<span class="sc-fl" style="flex:${w}"><b>${l}</b><i></i></span>`;
-    const right=X.length?`<b>${e(titleCase(placeOf(X[0].set)))}</b><br>${X.map(x=>e(`${x.ie.join('/')} ${x.set} · Sc ${x.scs.join(', ')}${x.days.length?' · '+daysLabel(x.days):''} (${dnShort(x.dn)})`)).join('<br>')}`:'';
-    return L().page(th,L().head(th,'Location Scout',right)+`<div style="display:flex;gap:14px;margin-bottom:10px">${fl('Location',2)}${fl('Address',3)}</div><div style="display:flex;gap:14px;margin-bottom:10px">${fl('Date',1)}${fl('Time',1)}${fl('Who came',2)}</div><div style="display:flex;gap:14px;margin-bottom:12px">${fl('Owner / contact',2)}${fl('Phone',1)}</div>
-      <div style="columns:2;column-gap:18px">${GROUPS.map(([k,gl,ls])=>blk(gl,c?lines(c,k).map(l=>l.l):ls,th)).join('')}<div class="sc-bl"><div class="bar">POWER SOURCES · WHERE · AMPS</div>${'<div class="ln"><i></i></div>'.repeat(4)}</div></div>`)}
-  function prReport(th){const c=shown(get(rep));if(!c)return '';const X=sets().filter(x=>(c.sets||[]).includes(x.set));const ST={ok:'OK',p:'PROBLEM','':'Not checked'};
-    let h=L().head(th,'Scout Report',`<b>${e(c.name)}</b> · ${e(c.stage)}<br>${e(c.address||'')}${c.owner||c.oPh||c.oEm?'<br>'+e([c.owner,c.oPh,c.oEm].filter(Boolean).join(' · ')):''}${c.on?'<br>Scouted '+e([wd(c.on),c.at].filter(Boolean).join(' · '))+(c.who?' · '+e(c.who):''):''}`);
+    const right=X.length?`<b>${e(titleCase(placeOf(X[0].set)))}</b>${X.map(x=>e(`${x.ie.join('/')} ${x.set} · Sc ${x.scs.join(', ')}${x.days.length?' · '+daysLabel(x.days):''} (${dnShort(x.dn)})`)).join('<br>')}`:'';
+    return pageH(th,{t:'Location Scout',r:right},`<div style="display:flex;gap:14px;margin-bottom:10px">${fl('Location',2)}${fl('Address',3)}</div><div style="display:flex;gap:14px;margin-bottom:10px">${fl('Date',1)}${fl('Time',1)}${fl('Who came',2)}</div><div style="display:flex;gap:14px;margin-bottom:12px">${fl('Owner / contact',2)}${fl('Phone',1)}</div>
+      <div style="columns:2;column-gap:18px">${GROUPS.map(([k,gl,ls])=>blk(gl,c?lines(c,k).map(l=>l.l):ls,th)).join('')}<div class="sc-bl"><div class="bar">Power Sources · Where · Amps</div>${'<div class="ln"><i></i></div>'.repeat(4)}</div></div>`)}
+  function prReport(th){const c=shown(get(rep));if(!c)return '';const X=sets().filter(x=>(c.sets||[]).includes(x.set));const ST={ok:'OK',p:'Problem','':'Not Checked'};
+    const D={t:'Scout Report',run:'Scout Report, '+c.name,r:`<b>${e(c.name)}, ${e(c.stage)}</b>${lns([c.address,c.owner,[c.oPh,c.oEm].filter(Boolean).join(', '),c.on?'Scouted '+[wd(c.on),c.at].filter(Boolean).join(', ')+(c.who?' by '+String(c.who).replace(/ · /g,', '):''):''])}`};let h='';
     if(X.length)h+=`<p style="font-size:11px"><b>Sets:</b> ${X.map(x=>e(`${x.ie.join('/')} ${x.set} · Sc ${x.scs.join(', ')}${x.days.length?' · '+daysLabel(x.days):''}`)).join(' &nbsp;|&nbsp; ')}</p>`;
-    for(const [k,gl] of GROUPS){const Ls=lines(c,k);if(!Ls.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col style="width:30%"><col style="width:14%"><col></colgroup><thead><tr><th>${e(gl)}</th><th>Status</th><th>Note</th></tr></thead><tbody>${Ls.map(l=>`<tr><td style="height:auto;padding:4px 6px"><b>${e(l.l)}</b></td><td style="height:auto">${l.x?'':l.s==='p'?'<b>PROBLEM</b>':ST[l.s||'']}</td><td style="height:auto">${e(l.n||'')}</td></tr>`).join('')}</tbody></table>`;
+    for(const [k,gl] of GROUPS){const Ls=lines(c,k);if(!Ls.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col style="width:30%"><col style="width:14%"><col></colgroup><thead><tr><th>${e(gl)}</th><th>Status</th><th>Note</th></tr></thead><tbody>${Ls.map(l=>`<tr><td style="height:auto;padding:4px 6px"><b>${e(l.l)}</b></td><td style="height:auto">${l.x?'':l.s==='p'?'<b>Problem</b>':ST[l.s||'']}</td><td style="height:auto">${e(l.n||'')}</td></tr>`).join('')}</tbody></table>`;
       if(k==='power'&&(c.pwr||[]).length)h+=`<table style="margin-bottom:10px"><thead><tr><th>Power source</th><th>Kind</th><th>Set</th><th>Amps</th><th>Volts</th></tr></thead><tbody>${c.pwr.map(p=>`<tr><td style="height:auto;padding:4px 6px"><b>${e(p.name)}</b></td><td style="height:auto">${p.kind==='ext'?'External':'House circuit'}</td><td style="height:auto">${e(p.set||'All sets')}</td><td style="height:auto">${e(p.a||'')}</td><td style="height:auto">${e(p.v||(p.kind==='ext'?'':'120'))}</td></tr>`).join('')}</tbody></table>`}
-    return L().page(th,h)}
+    return pageH(th,D,h)}
   function prTech(th){const t=get(selT);if(!t)return '';const who=(t.who||[]).map(pname).filter(Boolean).concat(t.also?[t.also]:[]).join(', ');
-    let h=L().head(th,'Tech Scout',`<b>${e(t.loc||'')}</b><br>${e([wd(t.date),t.start].filter(Boolean).join(' · '))}${who?'<br>'+e(who):''}`);
-    for(const d of DEPTS){const N=(t.notes||[]).filter(n=>n.dept===d);if(!N.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th>${d}</th><th>Set</th><th>Fix · owner</th></tr></thead><tbody>${N.map(n=>`<tr><td style="height:auto;padding:5px 6px">${e(n.n)}</td><td style="height:auto">${e(n.set||'All')}</td><td style="height:auto">${n.fix?'<b>FIX</b>'+(pname(n.own)?' · '+e(pname(n.own)):''):''}</td></tr>`).join('')}</tbody></table>`}
-    return L().page(th,h)}
+    const D={t:'Tech Scout',run:['Tech Scout',t.loc].filter(Boolean).join(', '),r:`<b>${e(t.loc||'')}</b>${lns([[wd(t.date),t.start].filter(Boolean).join(', '),who])}`};let h='';
+    for(const d of DEPTS){const N=(t.notes||[]).filter(n=>n.dept===d);if(!N.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th>${d}</th><th>Set</th><th>Fix · owner</th></tr></thead><tbody>${N.map(n=>`<tr><td style="height:auto;padding:5px 6px">${e(n.n)}</td><td style="height:auto">${e(n.set||'All')}</td><td style="height:auto">${n.fix?'<b>Fix</b>'+(pname(n.own)?' · '+e(pname(n.own)):''):''}</td></tr>`).join('')}</tbody></table>`}
+    return pageH(th,D,h)}
   function prFix(th){const F=fixes();const tb=(t,R)=>R.length?`<table style="margin-bottom:12px"><colgroup><col style="width:5%"><col><col style="width:18%"><col style="width:20%"><col style="width:15%"><col style="width:10%"></colgroup><thead><tr><th></th><th>${t}</th><th>Location</th><th>From</th><th>Owner</th><th>By</th></tr></thead><tbody>${R.map(f=>`<tr><td style="text-align:center">${f.done?'✓':'<span class="sc-bx"></span>'}</td><td style="height:auto;padding:5px 6px"><b>${e(f.fix)}</b></td><td>${e(f.loc)}</td><td>${e(f.from)}</td><td>${e(pname(f.own))}</td><td>${e(f.by)}</td></tr>`).join('')}</tbody></table>`:'';
-    return L().page(th,L().head(th,'Fix List','')+tb('To do',F.filter(f=>!f.done))+tb('Done',F.filter(f=>f.done)))}
-  function printItems(){const its=[{k:'blank',l:'Blank scout sheet',fn:prBlank,foot:'Location Scout',file:'Location Scout_Blank'}];const c=rep?get(rep):null;const t=selT?get(selT):null;
+    const op=F.filter(f=>!f.done);return pageH(th,{t:'Fix List',r:op.length?U().cnt(op.length,'Fix','Fixes')+'Still to Do':''},tb('To Do',op)+tb('Done',F.filter(f=>f.done))||'<p>No Fixes Yet</p>')}
+  function printItems(){const its=[{k:'blank',l:'Blank Scout Sheet',fn:prBlank,foot:'Location Scout',file:'Location Scout_Blank'}];const c=rep?get(rep):null;const t=selT?get(selT):null;
     if(c)its.push({k:'report',l:'Scout report · '+c.name,fn:prReport,foot:'Scout Report  ·  '+c.name,file:'Scout Report_'+c.name});
     if(t)its.push({k:'tech',l:'Tech scout notes · '+(t.loc||''),fn:prTech,foot:'Tech Scout  ·  '+(t.loc||''),file:'Tech Scout_'+(t.loc||'')});
-    its.push({k:'fix',l:'Fix List',fn:prFix,foot:'Fix List',file:'Fix List'});return its}
+    its.push({k:'fix',l:'Fix List',fn:prFix,foot:'Fix List',file:'Fix List'});its.forEach(x=>x.house=1);return its}
 
   // ---------- actions
   function cupd(id,fn){const c=get(id);if(!c||!canEdit())return null;fn(c);put('scand',c);return c}

@@ -121,11 +121,11 @@
         const E=endOf(s);if(E&&E<t){tag='over';gap=`The ${(s.paper||'option').toLowerCase()} ended ${md(E)}`}
         else if(!f&&!s.signed)gap=`${s.paper||'The paper'} for ${T(s.what)||'this source'} isn’t signed yet`;
         else if(E&&((fs&&E<fs)||(lk&&E<lk)))gap=`The ${(s.paper||'option').toLowerCase()} ends ${md(E)}, before ${fs&&E<fs?'the first shoot day':'picture lock'}`;
-        return {w:T(s.what)||'Source',d:[s.kind,s.holder,s.paper].filter(Boolean).join(' · '),tag,gap,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'s'+s.id}}),`${o.src.length} source${o.src.length===1?'':'s'}`)}
+        return {w:T(s.what)||'Source',i:{who:T(s.holder),cov:[sppName(s.paper),s.kind]},d:[s.kind,s.holder,s.paper].filter(Boolean).join(' · '),tag,gap,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'s'+s.id}}),`${o.src.length} source${o.src.length===1?'':'s'}`)}
     // 2 · script
     {const W=writers(o);const rows=W.map(w=>{const own=w.auto||same(w.n,ow.n);const f=fileRec('w'+w.id);
-        return {w:'Written by',d:`${T(w.n)||'Writer'}${own?' · the owner':''}${T(w.dr)?' · '+T(w.dr):draft()?' · '+draft():''}`,tag:own?'none':f?'up':'miss',gap:own||f?'':`${ptName(w.pt)} from ${T(w.n)||'this writer'} isn’t uploaded`,home:own?'':'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'w'+w.id}});
-      o.stp.forEach(x=>{const f=fileRec('p'+x.id);rows.push({w:sppName(x.p)||'Step',d:[T(x.f),T(x.t)||ow.n].filter(Boolean).join(' → '),tag:f||x.d?'ok':'miss',gap:f||x.d?'':`${sppName(x.p)||'The paper'}${T(x.f)?' from '+T(x.f):''} isn’t signed yet`,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'p'+x.id})});
+        return {w:'Written by',i:{p:ptName(w.pt),who:T(w.n),cov:[T(w.dr)||draft()]},d:`${T(w.n)||'Writer'}${own?' · the owner':''}${T(w.dr)?' · '+T(w.dr):draft()?' · '+draft():''}`,tag:own?'none':f?'up':'miss',gap:own||f?'':`${ptName(w.pt)} from ${T(w.n)||'this writer'} isn’t uploaded`,home:own?'':'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'w'+w.id}});
+      o.stp.forEach(x=>{const f=fileRec('p'+x.id);rows.push({w:sppName(x.p)||'Step',i:{who:[T(x.f),T(x.t)||ow.n],cov:[T(x.rg)]},d:[T(x.f),T(x.t)||ow.n].filter(Boolean).join(' → '),tag:f||x.d?'ok':'miss',gap:f||x.d?'':`${sppName(x.p)||'The paper'}${T(x.f)?' from '+T(x.f):''} isn’t signed yet`,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'p'+x.id})});
       const ownOnly=W.every(w=>w.auto||same(w.n,ow.n));L('script','Script',rows,ownOnly&&W.length===1?'1 writer · the owner':`${W.length} writer${W.length===1?'':'s'}`)}
     // 3 · cast (releases, featured extras, background)
     const R=safe(()=>GroveClear.rows(),[])||[];const posted=d=>safe(()=>GroveClear.posted(d),false);
@@ -134,13 +134,14 @@
         if(st<3&&r.g==='Background'&&(r.days||[]).length&&(r.days||[]).every(posted))tag='post';
         else if(st<3)gap=st===2?`Sent${r.on?' '+md(r.on):''} · not signed back`:'Release not sent';
         const who=r.g==='Background'?(r.n||'Background'):r.n;const fn=r.g==='Background'?'':safe(()=>GroveClear.formName(r),'');const tc=x=>String(x||'').toLowerCase().replace(/(^|[\s\-'(])([a-z])/g,(m,b,c)=>b+c.toUpperCase());
-        return {w:r.g==='Cast'?(tc(r.as)||'Cast'):r.g==='Featured Extras'?`Featured extra · ${tc(r.as)}`:`Background${(r.days||[]).length?' · Day '+(r.days||[]).join(', '):''}`,d:`${who}${fn?' · '+fn:''}`,tag,gap,home:r.id?'Releases':'',go:r.id?`GroveClear.open('Releases',${JSON.stringify(r.id)})`:"GroveShell.tool('clear','Releases')"}});
+        const dl=(r.days||[]).length?`Day${r.days.length>1?'s':''} ${r.days.join(', ')}`:'';
+        return {i:{p:r.g==='Background'?'Background':tc(r.as)||(r.g==='Cast'?'Cast':'Featured Extra'),who:r.g==='Background'&&!r.n?'':who,cov:[r.g==='Featured Extras'?'Featured Extra':'',r.g==='Cast'?'':dl,fn]},w:r.g==='Cast'?(tc(r.as)||'Cast'):r.g==='Featured Extras'?`Featured extra · ${tc(r.as)}`:`Background${(r.days||[]).length?' · Day '+(r.days||[]).join(', '):''}`,d:`${who}${fn?' · '+fn:''}`,tag,gap,home:r.id?'Releases':'',go:r.id?`GroveClear.open('Releases',${JSON.stringify(r.id)})`:"GroveShell.tool('clear','Releases')"}});
       // the performer agreement is its own paper, listed only where one exists
-      safe(()=>GroveClear.agrs(),[]).forEach(x=>{const r=C.find(y=>y.id===x.id);if(!r)return;const at=C.indexOf(r);const row={w:rows[at].w,d:`${x.n} · ${x.form}`,tag:relTag(x.st),gap:x.st<3?(x.st===2?'Sent · agreement not signed back':'Agreement not sent'):'',home:'Releases',go:rows[at].go};(row.at=at,rows.ag=rows.ag||[]).push(row)});
+      safe(()=>GroveClear.agrs(),[]).forEach(x=>{const r=C.find(y=>y.id===x.id);if(!r)return;const at=C.indexOf(r);const row={i:rows[at].i?{...rows[at].i,who:x.n,cov:[x.form]}:undefined,w:rows[at].w,d:`${x.n} · ${x.form}`,tag:relTag(x.st),gap:x.st<3?(x.st===2?'Sent · agreement not signed back':'Agreement not sent'):'',home:'Releases',go:rows[at].go};(row.at=at,rows.ag=rows.ag||[]).push(row)});
       if(rows.ag){const A=rows.ag;const all2=rows.flatMap((z,i)=>[z].concat(A.filter(q=>q.at===i)));rows.length=0;rows.push(...all2);delete rows.ag}
       if(rows.length){const K=safe(()=>GroveClear.relCount(['Cast','Featured Extras','Background']),null);L('cast','Cast',rows,K?`${K.signed} of ${K.n} signed${K.posted?` · ${K.posted} covered by a posted crowd notice`:''}`:'')}}
     // 4 · contributors: only the roles she ticked
-    {const C=R.filter(r=>r.g==='Rights Papers'&&!r.nn);if(Object.keys(o.roles||{}).length){const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.as||'Contributor',d:`${r.n} · ${safe(()=>GroveClear.formName(r),'')||'Rights paper'}`,tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Rights paper not sent'):'',home:'Releases',go:`GroveClear.open('Releases',${JSON.stringify(r.id)})`}});
+    {const C=R.filter(r=>r.g==='Rights Papers'&&!r.nn);if(Object.keys(o.roles||{}).length){const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.as||'Contributor',i:{who:r.n,cov:[safe(()=>GroveClear.formName(r),'')||'Rights Paper']},d:`${r.n} · ${safe(()=>GroveClear.formName(r),'')||'Rights paper'}`,tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Rights paper not sent'):'',home:'Releases',go:`GroveClear.open('Releases',${JSON.stringify(r.id)})`}});
       L('contrib','Contributors',rows.length?rows:[{w:'Papers by role',d:Object.keys(o.roles).join(', ')+' · nobody in People yet',tag:'none'}],rows.length?`${rows.filter(x=>!x.gap).length} of ${rows.length} signed`:'')}}
     // 5 · music  ·  6 · on screen
     const I=safe(()=>GroveClear.items(),[])||[];const lims=[];
@@ -148,19 +149,19 @@
       for(const c of M){const src=c.srcK;
         if(src==='Original score'||src==='Public domain'){rows.push({w:c.n||'Music',d:src+(c.by?' · '+c.by:''),tag:'none',home:'Music',go:`GroveClear.open('Music',${JSON.stringify(c.id)})`});continue}
         const one=(lab,st,holder,where,file)=>{let tag=CTAG[st-1],gap='';if(st<3)gap=`${st===2?'Planned':'To do'} · no signed ${lab?lab.toLowerCase()+' ':''}license yet`;else if(st===4&&c.cut)gap='Not cleared and still in the cut';if(st===3&&where)lims.push({w:where,n:c.n+(lab?' · '+lab:'')});
-          return {w:(c.n||'Music')+(lab?' · '+lab:''),d:[holder,src==='Library'?'Library':'',st===3&&where?where:''].filter(Boolean).join(' · ')||src||'License',tag,gap,home:'Clearances',go:`GroveClear.open('Clearances',${JSON.stringify(c.id)})`,file}};
+          return {w:(c.n||'Music')+(lab?' · '+lab:''),i:{p:c.n||'Music',who:holder,cov:[lab?lab+' License':'License',src==='Library'?'Library':'',st===3&&where?where:'']},d:[holder,src==='Library'?'Library':'',st===3&&where?where:''].filter(Boolean).join(' · ')||src||'License',tag,gap,home:'Clearances',go:`GroveClear.open('Clearances',${JSON.stringify(c.id)})`,file}};
         if(c.lic){rows.push(one('Sync',c.st1,c.holder,c.where,c.file));rows.push(one('Master',c.st2,(c.m2||{}).holder||c.side2||'',(c.m2||{}).where,c.mfile))}
         else rows.push(one('',c.st1,c.holder,c.where,c.file))}
       if(rows.length)L('music','Music',rows,`${M.length} piece${M.length===1?'':'s'}${rows.filter(x=>x.gap).length?' · '+rows.filter(x=>x.gap).length+' open':''}`)}
     {const C=I.filter(c=>c.kind!=='Music'&&!c.nn);const rows=C.map(c=>{const st=c.st1;let gap='';if(st<3)gap=`${st===2?'Planned':'To do'} · ${['License','Permission'].includes(c.plan)?'permission not in hand':'not done yet'}`;else if(st===4&&c.cut)gap='Not cleared and still in the cut';
         if(st===3&&['License','Permission'].includes(c.plan)&&c.where)lims.push({w:c.where,n:c.n});
-        return {w:c.n||'Item',d:[c.kind,c.plan,st===3&&c.where?c.where:''].filter(Boolean).join(' · '),tag:CTAG[st-1],gap,home:'Clearances',go:`GroveClear.open('Clearances',${JSON.stringify(c.id)})`}});
+        return {w:c.n||'Item',i:{l:[c.kind],who:T(c.holder),cov:[c.plan,st===3&&c.where?c.where:'']},d:[c.kind,c.plan,st===3&&c.where?c.where:''].filter(Boolean).join(' · '),tag:CTAG[st-1],gap,home:'Clearances',go:`GroveClear.open('Clearances',${JSON.stringify(c.id)})`}});
       if(rows.length)L('screen','On screen',rows,`${C.length} item${C.length===1?'':'s'}${rows.filter(x=>x.gap).length?' · '+rows.filter(x=>x.gap).length+' open':''}`)}
     // 7 · locations
-    {const C=R.filter(r=>r.g==='Locations'&&!r.nn);const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.n,d:'Location agreement',tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Agreement not sent'):'',home:'Locations',go:"GroveShell.tool('loc','Shooting Locations')"}});
+    {const C=R.filter(r=>r.g==='Locations'&&!r.nn);const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.n,i:{who:T((safe(()=>LOCS[r.n],null)||{}).contact).split(' · '),cov:[(r.days||[]).length?`Day${r.days.length>1?'s':''} ${r.days.join(', ')}`:'']},d:'Location agreement',tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Agreement not sent'):'',home:'Locations',go:"GroveShell.tool('loc','Shooting Locations')"}});
       if(rows.length)L('locs','Locations',rows,`${rows.filter(x=>!x.gap).length} of ${rows.length} signed`)}
     // 8 · marketing (only when someone is listed)
-    if(o.mk.length)L('mk','Marketing',o.mk.map(m=>{const f=fileRec('m'+m.id);return {w:T(m.what)||'Marketing',d:T(m.n)||'Someone',tag:f?'up':'miss',gap:f?'':'No signed paper uploaded',home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'m'+m.id}}),`${o.mk.length}`);
+    if(o.mk.length)L('mk','Marketing',o.mk.map(m=>{const f=fileRec('m'+m.id);return {w:T(m.what)||'Marketing',i:{who:T(m.n)},d:T(m.n)||'Someone',tag:f?'up':'miss',gap:f?'':'No signed paper uploaded',home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'m'+m.id}}),`${o.mk.length}`);
     links.forEach((l,i)=>{l.no=i+1;l.gaps=l.rows.filter(r=>r.gap).length});
     const open=links.reduce((s,l)=>s+l.gaps,0);
     lims.sort((x,y)=>WH.indexOf(x.w)-WH.indexOf(y.w));const lim=lims[0]&&lims[0].w!=='All media'?lims[0]:null;
@@ -256,11 +257,16 @@
       <div class="rt-card col">${row('Chain Of Title',X.length?'Draft':'Ready For External View',btn('PDF',"GroveRights.print('sum')"))}${row('Document Index','',btn('PDF',"GroveRights.print('idx')"))}${row('Chain Binder','The index and every signed paper',btn('ZIP','GroveRights.binder()',{or:1}))}</div>`}
 
   // ---------- documents
+  const GN={src:'Sources',script:'Script',cast:'Cast Releases',contrib:'Contributors',music:'Music Licenses',screen:'On-Screen Clearances',locs:'Location Agreements',mk:'Marketing'};
   function index(o){o=o||rec();const M=model(o);const out=[];const h=H();
-    for(const l of M.links)for(const r of l.rows){if(r.tag==='none')continue;out.push({link:l.name,w:r.w,d:r.d,st:(TAG[r.tag]||TAG.none)[0],home:r.home||'',gap:!!r.gap})}
-    if(o.ts&&(o.ts.res||fileRec('ts')))out.push({link:'Title',w:'Title search',d:[o.ts.by,o.ts.date?md(o.ts.date):''].filter(Boolean).join(' · '),st:o.ts.res||'',home:'Owner & Sources',gap:false});
-    for(const r of o.reg)out.push({link:'Registrations',w:r.k==='rec'?'Recorded document':'Registration',d:[r.org,r.what,r.no].filter(Boolean).join(' · '),st:r.date?md(r.date):'',home:'Registrations',gap:false});
+    for(const l of M.links)for(const r of l.rows){if(r.tag==='none')continue;out.push({link:l.name,g:GN[l.k]||l.name,i:Object.assign({p:r.w,who:'',cov:[]},r.i||{}),w:r.w,d:r.d,st:(TAG[r.tag]||TAG.none)[0],home:r.home||'',gap:!!r.gap})}
+    if(o.ts&&(o.ts.res||fileRec('ts')))out.push({link:'Title',g:'Title Search',i:{p:'Title Search',who:T(o.ts.by),cov:[o.ts.date?GroveHouse.dy(o.ts.date):'']},w:'Title search',d:[o.ts.by,o.ts.date?md(o.ts.date):''].filter(Boolean).join(' · '),st:o.ts.res||'',home:'Owner & Sources',gap:false});
+    for(const r of o.reg)out.push({link:'Registrations',g:'Registrations',i:{p:r.k==='rec'?'Recorded Document':'Registration',who:r.org==='Copyright Office'?'U.S. Copyright Office':T(r.org),cov:[r.what,r.no]},w:r.k==='rec'?'Recorded document':'Registration',d:[r.org,r.what,r.no].filter(Boolean).join(' · '),st:r.date?md(r.date):'',home:'Registrations',gap:false});
     return {M,rows:out}}
+  // the Document Index as printed: papers by kind, who each is with, what it covers, how it stands
+  const ixRow=r=>{const U=GroveHouse;return {p:U.ttl(U.blank(r.i.p)),l:(r.i.l||[]).filter(Boolean),who:(Array.isArray(r.i.who)?r.i.who:[r.i.who]).map(x=>U.blank(x).replace(/ · /g,', ')).filter(Boolean),cov:(r.i.cov||[]).map(x=>U.blank(x)).filter(Boolean),st:U.ttl(r.st),k:r.gap&&U.stage(U.ttl(r.st))==='s3'?'s0':'',home:r.home}};
+  function ixGroups(I){const G=new Map();I.rows.forEach(r=>{if(!G.has(r.g))G.set(r.g,[]);G.get(r.g).push(ixRow(r))});return [...G]}
+  const ixOpen=I=>{const n=I.rows.filter(r=>r.gap).length;return n?`${n} Not Signed or Cleared`:''};
   const phd=t=>`<div class="prhd rtp-hd"><b>${e(title())}</b><span>${e(t)} · ${e(new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</span></div>`;
   // the signed copy kept in Releases or Clearances
   const clFile=(id,pre)=>{const r=H()&&H().get((pre||'clx')+'~'+String(id).slice(4));return r&&r.d&&(r.d.u||r.d.link)?r.d:null};
@@ -289,7 +295,8 @@
       steps:st,crew:cw,reg:rg,lim,clear:dr?'':'Every performer, location, piece of music and third-party work in the film is cleared by a signed release, agreement or license. Copies are available on request.'}}}
   function summaryHTML(){const F=facts();F.d.pages=GroveHouse.on('rPap')?F.files.flatMap(x=>{const L=x.file.u?IMG.get(x.file.u):null;return L&&L.length?L.map(img=>({no:x.no,img})):[{no:x.no,p:x.p||'Signed Paper',link:x.file.u?'':'The signed copy is kept separately'}]}):[];return GroveHouse.chain(F.d)}
   function indexHTML(){const I=index();
-    return `<section class="prpage portrait rtp">${phd('Document Index')}<table class="rtp-t"><thead><tr><th>Link</th><th>Paper</th><th>Who · What</th><th>Status</th><th>Where It Lives</th></tr></thead><tbody>${I.rows.map(r=>`<tr class="sqkeep"><td>${e(r.link)}</td><td><b>${e(r.w)}</b></td><td>${e(r.d)}</td><td class="${r.gap?'rtp-bad':''}">${e(r.st)}</td><td>${e(r.home)}</td></tr>`).join('')||'<tr><td colspan="5">No papers yet</td></tr>'}</tbody></table></section>`}
+    return GroveHouse.plain({title:'Document Index',right:GroveHouse.cnt(I.rows.length,'Paper')+ixOpen(I),none:'No Papers Yet',secs:[{cols:[['Paper','minmax(0,1.35fr)'],['With','minmax(0,1fr)'],['What It Covers','minmax(0,1.1fr)'],['Status','96px'],['Kept In','112px']],
+      g:ixGroups(I).map(([g,L])=>[g,L.map(r=>[{b:r.p,l:r.l},r.who,r.cov,{st:r.st,k:r.k},r.home])])}]})}
   function src(kind){return ()=>{const h=kind==='sum'?summaryHTML():kind==='idx'?indexHTML():summaryHTML()+indexHTML();const lbl=kind==='sum'?'Chain Of Title':kind==='idx'?'Chain Of Title Index':'Chain Of Title';return {h,sel:[['rts',lbl]],opt:{bw:!!wmCfgB().bw,prep:''},file:fname(lbl)}}}
 
   // ---------- the binder: the index as a PDF plus every linked paper, as its own files
@@ -311,18 +318,28 @@
     return out}
   async function indexPdf(){const L=await GroveForms.lib();const D=await L.PDFDocument.create();let F=null;try{F=GroveForms.fonts?await GroveForms.fonts(D):null}catch(x){F=null}
     const sf=F?(t=>String(t==null?'':t)):GroveForms.safe;const font=F?F.font:await D.embedFont(L.StandardFonts.Helvetica),bold=F?F.bold:await D.embedFont(L.StandardFonts.HelveticaBold),serif=F?F.serif:await D.embedFont(L.StandardFonts.TimesRomanBold),ital=F?F.ital:await D.embedFont(L.StandardFonts.TimesRomanItalic);
-    const W=612,Hh=792,M=43,K=L.rgb(0.07,0.07,0.07),O=L.rgb(0.741,0.318,0.012),RED=L.rgb(0.69,0,0.07),LN=L.rgb(0.85,0.82,0.77),WH=L.rgb(1,1,1);
-    const I=index();const P=papers();let pg,y;const page=()=>{pg=D.addPage([W,Hh]);y=Hh-M};page();
+    const W=612,Hh=792,M=36,K=L.rgb(0.067,0.067,0.067),LN=L.rgb(0.81,0.77,0.71),CR=L.rgb(0.969,0.945,0.894),SC={s0:L.rgb(.69,0,.07),s1:L.rgb(.27,.27,.27),s2:L.rgb(.56,.415,0),s3:L.rgb(.12,.42,.165),sa:L.rgb(.741,.318,.012),sx:L.rgb(.45,.45,.45)};
+    const I=index(),P=papers();let pg,y;
     const fit=(t,f,s,w)=>{t=sf(t);if(f.widthOfTextAtSize(t,s)<=w)return t;while(t.length&&f.widthOfTextAtSize(t+'…',s)>w)t=t.slice(0,-1);return t+'…'};
-    pg.drawText(fit(title(),serif,24,W-2*M),{x:M,y:y-24,size:24,font:serif,color:K});y-=32;pg.drawText(sf('Chain of Title · Document Index · '+new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})),{x:M,y:y-11,size:11,font,color:K});y-=24;
-    pg.drawText(sf(`Owner: ${I.M.owner.n||'—'}   ·   ${clearedLine(I.M)}`),{x:M,y:y-10,size:10,font:bold,color:I.M.open?RED:K});y-=24;
-    const C=[[M,96,'Link'],[M+96,150,'Paper'],[M+246,170,'Who · what'],[M+416,72,'Status'],[M+488,W-M-(M+488),'Where it lives']];
-    const head=()=>{pg.drawRectangle({x:M,y:y-18,width:W-2*M,height:18,color:O});C.forEach(([x,w,t])=>pg.drawText(sf(t),{x:x+4,y:y-13,size:8.5,font:bold,color:WH}));y-=18};head();
-    const rows=I.rows.length?I.rows:[{link:'',w:'No papers yet',d:'',st:'',home:''}];
-    for(const r of rows){if(y<M+40){page();head()}const vals=[r.link,r.w,r.d,r.st,r.home];C.forEach(([x,w],i)=>pg.drawText(fit(vals[i],i===1?bold:font,9,w-8),{x:x+4,y:y-13,size:9,font:i===1?bold:font,color:i===3&&r.gap?RED:K}));pg.drawLine({start:{x:M,y:y-18},end:{x:W-M,y:y-18},thickness:0.6,color:LN});y-=18}
-    if(P.length){y-=16;if(y<M+60)page();pg.drawText(sf('In this binder'),{x:M,y:y-14,size:14,font:serif,color:K});y-=24;
-      for(const f of P){if(y<M+30)page();pg.drawText(fit(`${f.grp.replace(/^\d+ /,'')} · ${f.n}${f.file?' · '+f.file:''}`,font,9.5,W-2*M),{x:M,y:y-11,size:9.5,font,color:K});y-=15}}
-    const mark=typeof wmCfgB!=='function'||wmCfgB().mark!==false;D.getPages().forEach((p,i,A)=>{if(mark){const t='Clementine Films';p.drawText(t,{x:W-M-ital.widthOfTextAtSize(t,9.5),y:26,size:9.5,font:ital,color:O})}if(A.length>1)p.drawText(`${i+1} of ${A.length}`,{x:M,y:26,size:7.5,font,color:K})});
+    const wrapT=(t,f,s,w)=>{const out=[];let l='';for(const z of sf(t).split(/\s+/)){const n=l?l+' '+z:z;if(l&&f.widthOfTextAtSize(n,s)>w){out.push(l);l=z}else l=n}if(l)out.push(fit(l,f,s,w));return out};
+    const right=(t,f,s,yy)=>{t=sf(t);pg.drawText(t,{x:W-M-f.widthOfTextAtSize(t,s),y:yy,size:s,font:f,color:K})};
+    const page=()=>{const first=!pg;pg=D.addPage([W,Hh]);y=Hh-M;if(first){pg.drawText(sf('Document Index'),{x:M,y:y-26,size:33,font:serif,color:K});pg.drawText(fit(title(),ital,15,300),{x:M,y:y-46,size:15,font:ital,color:K});
+        right(`${I.rows.length} Paper${I.rows.length===1?'':'s'}`,serif,18,y-32);if(ixOpen(I))right(ixOpen(I),bold,9.75,y-46);y-=55;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:1.5,color:K});y-=11}
+      else{pg.drawText('Document Index',{x:M,y:y-9,size:8.6,font:bold,color:K});right(title(),bold,8.6,y-9);y-=14;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:1.1,color:K});y-=9}};page();
+    const C=[[M+7,146,'Paper'],[M+162,110,'With'],[M+281,118,'What It Covers'],[M+408,66,'Status'],[M+479,61,'Kept In']];
+    const head=()=>{C.forEach(([x,,t])=>pg.drawText(t,{x,y:y-9,size:9,font:bold,color:K}));y-=14;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:1.5,color:K})};
+    const grp=g=>{pg.drawRectangle({x:M,y:y-20,width:W-2*M,height:20,color:CR});pg.drawText(sf(g),{x:M+7,y:y-14.5,size:14,font:serif,color:K});y-=20;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.75,color:LN})};
+    const G=ixGroups(I);if(G.length)head();else pg.drawText('No Papers Yet',{x:M,y:y-14,size:14,font:serif,color:K});
+    for(const [g,R] of G){let first=1;for(const r of R){const v=[wrapT(r.p,bold,10.2,146).concat(r.l.map(z=>['s',z])),r.who.flatMap(z=>wrapT(z,font,9.75,110)),r.cov.flatMap(z=>wrapT(z,font,9.75,118)),wrapT(r.st,bold,9.75,54),wrapT(r.home,font,9.75,61)];
+        const h=Math.max(1,...v.map(z=>z.length))*13+8;if(y-h-(first?20:0)<M+30){page();head();grp(first?g:g+' · Continued')}else if(first)grp(g);first=0;
+        v.forEach((A,i)=>A.forEach((t,n)=>{const sm=Array.isArray(t);pg.drawText(sf(sm?t[1]:t),{x:C[i][0]+(i===3?12:0),y:y-14-n*13,size:sm?9:i===0?10.2:9.75,font:sm?font:i===0||i===3?bold:font,color:i===3?SC[r.k||GroveHouse.stage(r.st)]:K})}));
+        if(r.st){const k=r.k||GroveHouse.stage(r.st),c=SC[k];pg.drawRectangle({x:C[3][0],y:y-14.5,width:8,height:8,borderColor:c,borderWidth:1.1,color:k==='s3'?c:k==='s2'?L.rgb(1,.886,.478):L.rgb(1,1,1)});if(k==='sa')pg.drawRectangle({x:C[3][0]+2,y:y-12.5,width:4,height:4,color:c});if(k==='sx')pg.drawLine({start:{x:C[3][0],y:y-14.5},end:{x:C[3][0]+8,y:y-6.5},thickness:1,color:c})}
+        y-=h;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.75,color:LN})}}
+    if(P.length){y-=24;if(y<M+80)page();pg.drawText(sf('Signed Papers in This Binder'),{x:M,y:y-14,size:18,font:serif,color:K});y-=26;
+      for(const f of P){if(y<M+34)page();pg.drawText(fit(`${f.n}${f.file?', '+f.file:''}`,font,9.75,W-2*M-150),{x:M+150,y:y-11,size:9.75,font,color:K});pg.drawText(fit(GroveHouse.ttl(f.grp.replace(/^\d+ /,'')),bold,9.75,140),{x:M,y:y-11,size:9.75,font:bold,color:K});y-=16}}
+    const mark=GroveHouse.on('markH'),dn=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+    D.getPages().forEach((p,i,A)=>{const s=7.9,r=sf(`${dn}     Page ${i+1} of ${A.length}`);let x=M;if(mark){const t=sf('Clementine Films • The Grove'),w=bold.widthOfTextAtSize(t,s);p.drawRectangle({x:M,y:26,width:w+13,height:15,color:SC.sa});p.drawText(t,{x:M+6.5,y:31,size:s,font:bold,color:L.rgb(1,1,1)});x=M+w+28}
+      p.drawText(fit(title()+' · Document Index',bold,s,260),{x,y:31,size:s,font:bold,color:K});p.drawText(r,{x:W-M-bold.widthOfTextAtSize(r,s),y:31,size:s,font:bold,color:K})});
     D.setTitle(sf(title()+' · Chain of Title Index'));return D.save()}
   const clean=s=>String(s||'').replace(/[\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
   const b64=u=>GroveForms.fromB64(u);

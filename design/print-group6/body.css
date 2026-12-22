@@ -1,0 +1,50 @@
+/* the Decision Brief's own styles, copied from the live site; its accent follows the page color (--t) */
+.zp-cnt .ak, .zp-t .ak { color: rgb(92, 66, 0); }
+h2.zp-h2, h2.zp-h2b { font: 600 18px "EB Garamond", Garamond, serif; margin: 14px 0px 6px; color: rgb(17, 17, 17); display: flex; gap: 9px; align-items: center; }
+.zp-p { margin: 0px 0px 6px; font: 12.5px / 1.45 Lato, sans-serif; color: rgb(17, 17, 17); }
+.zp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.zp-tile { border: 1.5px solid rgb(17, 17, 17); padding: 7px 9px; font: 900 11px Lato, sans-serif; display: flex; flex-direction: column; gap: 5px; color: rgb(17, 17, 17); }
+.zp-tile .cap { font-weight: 700; }
+.zp-ln { display: inline-flex; align-items: center; gap: 5px; font: 900 10.5px Lato, sans-serif; white-space: nowrap; color: rgb(17, 17, 17); }
+.zp-ln::before { content: ""; width: 4px; height: 13px; background: var(--c); }
+.zp-pr { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-weight: 700; }
+.zp-pp { display: inline-flex; gap: 2px; }
+.zp-pp i { width: 7px; height: 7px; border: 1.2px solid var(--t); }
+.zp-pp i.f { background: var(--t); }
+.zp-chs { display: flex; gap: 4px; flex-wrap: wrap; }
+.zp-ch { border: 1.5px solid rgb(17, 17, 17); padding: 0px 5px; font-weight: 900; }
+.zp-ch.done { background: rgb(17, 17, 17); color: rgb(255, 255, 255); }
+.zp-ch.block { background: rgb(192, 0, 15); border-color: rgb(192, 0, 15); color: rgb(255, 255, 255); }
+.zp-du .lb { display: block; margin-bottom: 3px; }
+.zp-du .bar { height: 10px; border: 1.5px solid rgb(17, 17, 17); position: relative; }
+.zp-du .bar i { position: absolute; top: 0px; bottom: 0px; left: 0px; background: rgb(20, 102, 107); }
+.zp-du .bar i.ov { background: rgb(192, 0, 15); }
+.zp-du .bar b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: rgb(17, 17, 17); }
+.zp-opts { display: grid; gap: 8px; font: 12px Lato, sans-serif; color: rgb(17, 17, 17); }
+.zp-opts > div { border: 1.5px solid rgb(17, 17, 17); padding: 7px 9px; display: flex; flex-direction: column; gap: 3px; }
+.zp-kd { font-weight: 900; font-size: 10.5px; }
+table.zp-t { width: 100%; border-collapse: collapse; font: 11.5px / 1.35 Lato, sans-serif; color: rgb(17, 17, 17); table-layout: auto; }
+table.zp-t th { background: var(--t); color: rgb(255, 255, 255); text-align: left; padding: 5px 6px; font-weight: 900; white-space: normal; }
+table.zp-t td { padding: 5px 6px; border-bottom: 1px solid rgb(217, 207, 194); vertical-align: top; white-space: normal; overflow-wrap: anywhere; max-width: none; overflow: visible; text-overflow: clip; }
+table.zp-tot td:first-child { white-space: nowrap; width: 1%; overflow-wrap: normal; }
+.zp-mon { margin-top: 8px; }
+.zp-rec { border: 2.5px solid rgb(17, 17, 17); padding: 10px 12px; font: 12.5px Lato, sans-serif; color: rgb(17, 17, 17); }
+.zp-rec b { font: 600 18px "EB Garamond", serif; }
+.zp-rec p { margin: 4px 0px; }
+.zp-rec > span { display: block; text-align: right; font-weight: 900; font-size: 11px; }
+.zp-resp { border: 1.5px solid rgb(17, 17, 17); padding: 10px 12px; font: 12.5px Lato, sans-serif; display: flex; flex-direction: column; gap: 8px; color: rgb(17, 17, 17); }
+.zp-resp p { margin: 0px; }
+.zp-resp.done { background: rgb(17, 17, 17); color: rgb(255, 255, 255); }
+.zp-cbx { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 900; }
+.zp-cbx i { display: inline-block; width: 13px; height: 13px; border: 1.5px solid rgb(17, 17, 17); margin-right: 5px; vertical-align: -2px; }
+.zp-lnr b { font-size: 11px; }
+.zp-lnr i { display: block; height: 20px; border-bottom: 1px solid rgb(17, 17, 17); }
+.zp-sgl { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-top: 10px; font-size: 11px; font-weight: 900; }
+.zp-sgl span { border-top: 1px solid rgb(17, 17, 17); padding-top: 3px; }
+.pg h2.zp-h2{display:flex}.pg .zp-prob{border:1.5px solid #111;padding:8px 10px}.pg .zp-ques{font:600 29px/1.12 "EB Garamond",serif;margin:0 0 5px;text-wrap:balance}.pg .zp-ft{font:700 13px/1.4 Lato,sans-serif;display:flex;gap:26px;margin-bottom:4px}.pg .zp-ft span{font-weight:400}
+.pg .zp-opts ul,.pg table.zp-t ul{margin:0;padding:0 0 0 15px;list-style:disc}.pg .zp-du .bar{background:none;margin:0;padding:0;display:block}.pg .zp-opts li,.pg table.zp-t li{padding:0 0 1px}
+/* Trade-Offs: the recommended option's header is full color, the others are a light tint of it */
+.pg table.zp-tot th:not(.rec){background:var(--t2);color:#111}
+.pg table.zp-tot th{text-align:center}.pg table.zp-tot th:first-child{background:none}.pg table.zp-tot th+th{border-left:5px solid #fff}.pg table.zp-tot tbody tr:first-child td{background:linear-gradient(var(--t),var(--t)) top/100% 2px no-repeat;padding-top:7px}
+/* Budget Lines Affected: solid, then light, then clear */
+.pg table.zp-mon th:nth-child(2){background:var(--t2);color:#111}.pg table.zp-mon th:nth-child(n+3){background:none;color:#111}.pg table.zp-mon td b{font-weight:900}.pg table.zp-mon th{border-bottom:2px solid var(--t)}

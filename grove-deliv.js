@@ -38,6 +38,8 @@
   const mdS=s=>{const d=D0(s);return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
   const T=s=>String(s||'').replace(/\s+/g,' ').trim();
   const words=s=>{const t=T(s);return t?t.split(' ').length:0};
+  // a length with its units said: 14 min 5 sec
+  const msU=s=>{const m=Math.floor(s/60),x=Math.round(s%60);return [m?m+' min':'',x||!m?x+' sec':''].filter(Boolean).join(' ')};
   const ms=s=>s==null||s===''?'':`${Math.floor(s/60)}:${p2(Math.round(s%60))}`;
   const ON=()=>typeof PROD!=='undefined'&&!!PROD&&!!window.GroveBoard&&GroveBoard.tool()==='deliv';
   const lvl=()=>{const h=H();return h?h.level('deliv'):'n'};
@@ -409,8 +411,9 @@
   const grpOf=n=>(/screener|master|dcp|prores|textless/i.test(n)?'Picture':/\bmix|m&e|stereo|5\.1|surround|stems/i.test(n)?'Sound':/caption|subtitle/i.test(n)?'Text on Screen':/still|poster|synops|trailer|press|headshot|bio\b/i.test(n)?'Publicity':/credit|licen[cs]e|agreement|certificate|cue sheet|contract|release/i.test(n)?'Paperwork':'Other');
   const reqHTML=L4=>GroveHouse.requirements(reqData(L4));
   function pwRows(o){const out=[];SITE.forEach(k=>{const p=sitePaper(k);if(p)out.push([pname(k),p.home,p.ok?'Ready':'Not ready',p.d])});UP.forEach(k=>{const u=upPaper(o,k);if(u.st!=='nn')out.push([pname(k),'Uploaded here',u.st==='hand'?'In hand':'Needed',u.f?u.f.n:''])});o.own.forEach(w=>out.push([T(w.n)||'Paper','Uploaded here',fileRec('o'+w.id)?'In hand':'Not in hand','']));return out}
-  function pwHTML(){const o=rec();return `<section class="prpage portrait dvp">${phd('Paperwork Index')}<table class="dvp-t"><thead><tr><th>Paper</th><th>Comes From</th><th>Status</th><th>Detail</th></tr></thead><tbody>${pwRows(o).map(r=>`<tr class="sqkeep"><td><b>${e(r[0])}</b></td><td>${e(r[1])}</td><td class="${/Not|Needed/.test(r[2])?'dvp-bad':''}">${e(r[2])}</td><td>${e(r[3])}</td></tr>`).join('')}</tbody></table></section>`}
-  function asHTML(){const o=rec();return `<section class="prpage portrait dvp">${phd('Asset List')}<table class="dvp-t"><thead><tr><th>Asset</th><th>Cut</th><th>Facts</th><th>Where It Lives</th><th>Checked</th></tr></thead><tbody>${o.as.map(x=>`<tr class="sqkeep"><td><b>${e(x.n)}</b></td><td>${e(x.cut?cutName(x.cut):'')}</td><td>${e([x.fmt,x.size,T(x.fps)?x.fps+' fps':'',x.au,x.rt!=null&&x.rt!==''?ms(x.rt):''].filter(Boolean).join(' · '))}</td><td>${T(x.link)?lk(x.link):'<span class="dvp-bad">No link</span>'}</td><td>${x.chk&&x.chk.d?e(x.chk.n+' · '+mdS(x.chk.d)):''}</td></tr>`).join('')||'<tr><td colspan="5">No assets</td></tr>'}</tbody></table></section>`}
+  function pwHTML(){const L=pwRows(rec()),U=GroveHouse,n=L.filter(r=>/^Not|Needed/.test(r[2])).length;return U.plain({title:'Paperwork Index',right:U.cnt(L.length,'Paper')+(n?`${n} Not Ready`:''),none:'No Papers Yet',secs:[{cols:[['Paper','minmax(0,1.25fr)'],['Comes From','minmax(0,1.05fr)'],['Status','104px'],['Detail','minmax(0,1.4fr)']],g:[['',L.map(r=>[{b:U.ttl(r[0])},U.ttl(r[1].replace(/ › /g,', ')),{st:U.ttl(r[2])},String(r[3]||'').split(' · ')])]]}]})}
+  function asHTML(){const o=rec(),U=GroveHouse,n=o.as.filter(x=>!T(x.link)).length;return U.plain({title:'Asset List',right:U.cnt(o.as.length,'Asset')+(n?`${n} With No Link`:''),none:'No Assets Yet',secs:[{cols:[['Asset','minmax(0,1.15fr)'],['Cut','86px'],['Facts','minmax(0,1fr)'],['Kept In','minmax(0,1.5fr)'],['Last Checked','104px']],
+    g:[['',o.as.map(x=>[{b:x.n},x.cut?cutName(x.cut):'',[x.fmt,x.size,T(x.fps)?x.fps+' fps':'',x.au,x.rt!=null&&x.rt!==''?msU(x.rt):''].filter(Boolean),T(x.link)?{u:T(x.link)}:{st:'No Link'},x.chk&&x.chk.d?{st:mdS(x.chk.d)+(x.chk.n?', '+x.chk.n:'')}:{st:'Not Checked Yet'}])]]}]})}
   // the press kit as printed / Word: one list of parts so both read the same
   function pkParts(o){const t=o.pk.t||{};const tv=techVals(o);const X=o.pk.epk||{};
     const P=[];const add=(h,k,v)=>{if(v&&(!Array.isArray(v)||v.length))P.push({h,k,v})};

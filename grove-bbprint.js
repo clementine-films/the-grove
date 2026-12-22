@@ -53,7 +53,7 @@
   const verName=c=>((B().BB().vers.find(x=>x.id===c.v)||{}).name||'');
   const hd=(c,name)=>`<div class="prhd"><h1>${e(title())}</h1>${who(c).map(w=>`<span class="s">${e(w)}</span>`).join('')}${c.hpk?`<span class="s">${e(c.hpk)}</span>`:''}${name&&!TRKN.has(name)?`<span class="s">${e(name)}</span>`:''}<span class="d">${e(verName(c))}${verName(c)?' · ':''}${today()}</span></div>`;
   const sec=(o,inner)=>`<section class="prpage ${o} bbp">${cfg().nocream?String(inner).replace(/<tr class="p"/g,'<tr class="p nc"').replace(/#faf3e6/gi,'#fff'):inner}</section>`;
-  const tagsH=T=>(T||[]).map(t=>`<span class="tg" style="background:${B().TAGC[t]||'#3c4650'}">${e(t)}</span>`).join('');
+  const tagsH=T=>(T||[]).map(t=>`<span class="tg" style="background:${B().TAGC[t]||'#3c4650'}">${e(tagW(t))}</span>`).join('');
   const deps=c=>c.deps&&c.deps.length?c.deps:null;
   function topsheet(c){const X=B().calc(B().LN(c.v)),C=B().chart(),L=B().LN(c.v);const pgc=c.sel.includes('det');const G=[['ABOVE THE LINE',1100,1999,'Total Above-the-Line'],['PRODUCTION',2000,4999,'Total Production'],['POST PRODUCTION',5000,5999,'Total Post Production'],['OTHER COSTS',6000,9999,'Total Other']];
     let r='';for(const [l,lo,hi,t] of G){const ks=Object.keys(X.cat).filter(k=>+k>=lo&&+k<=hi&&(X.cat[k].t||(!c.hz&&Object.values(C[k].acc).some(a=>(L.A[a.code]||[]).length))));if(!ks.length)continue;
@@ -149,8 +149,11 @@
       <div class="sm"><span>Non-labor + contingency <b>${money(r2(run+cont))}</b></span><span>Paid cast &amp; crew <b>${money(r2(paid))}</b></span>${X.deferred?`<span>Deferred (not paid) <b>${money(X.deferred)}</b></span>`:''}</div>
       <h3>1 · Production costs (excluding paid cast &amp; crew)</h3><table>${head}<tbody>${b1}</tbody></table><div class="prbreak"></div><h3>2 · Paid cast &amp; crew</h3><table>${head}<tbody>${b2}</tbody></table>`)}
   // tracking reports reuse each part's numbers
+  // RETURN BY DEC 23 → Return By Dec 23; initials stay as they are
+  const INI=/^(DPR|SAG|SAG-AFTRA|NYU|PA|DGA|WGA|IATSE|COI|ADR|VFX|SFX|HMU|DP|AD|ATL|BTL|P&W|PH&W|OT|LLC|II|III|NY|NYC)$/;
+  const tagW=s=>String(s||'').replace(/[A-Z][A-Z&’'-]*/g,w=>INI.test(w)||w.length<2?w:w.split('-').map(z=>z.charAt(0)+z.slice(1).toLowerCase()).join('-'));
   const plain=h=>{const t=document.createElement('div');t.innerHTML=h;t.querySelectorAll('button,.bb-plus,.bb-more,svg').forEach(x=>x.remove());t.querySelectorAll('input,select').forEach(i=>{const s=document.createElement('span');s.textContent=i.tagName==='SELECT'?((i.options[i.selectedIndex]||{}).text||''):i.value;i.replaceWith(s)});
-    t.querySelectorAll('[style]').forEach(x=>{if(/background/.test(x.getAttribute('style')))x.style.background=''});t.querySelectorAll('table').forEach(x=>x.className='');return t};
+    t.querySelectorAll('.bb-tag').forEach(x=>{x.textContent=tagW(x.textContent)});t.querySelectorAll('[style]').forEach(x=>{if(/background/.test(x.getAttribute('style')))x.style.background=''});t.querySelectorAll('table').forEach(x=>x.className='');return t};
   function tables(c,name,html,o){const t=plain(html);const T=[...t.querySelectorAll('table')].map(x=>x.outerHTML).join('<div style="height:8px"></div>');const st=t.querySelector('.bb-stats');
     const sm=st?`<div class="sm">${[...st.children].map(d=>{const l=d.querySelector('.bb-lbl'),v=d.querySelector('b');return l&&v?`<span>${e(l.textContent)} <b>${e(v.textContent)}</b></span>`:''}).join('')}</div>`:'';
     return sec(o||'landscape',hd(c,name)+sm+T)}
