@@ -1,7 +1,6 @@
 /* the Decision Brief's and the Timeline's own styles, copied from the live site; their accent follows the page color (--t) */
 .zp-cnt .ak, .zp-t .ak { color: rgb(92, 66, 0); }
 h2.zp-h2, h2.zp-h2b { font: 600 18px "EB Garamond", Garamond, serif; margin: 14px 0px 6px; color: rgb(17, 17, 17); display: flex; gap: 9px; align-items: center; }
-.zp-hn { display: inline-grid; place-items: center; width: 22px; height: 22px; background: var(--t); color: rgb(255, 255, 255); font: 900 12px Lato, sans-serif; }
 .zp-p { margin: 0px 0px 6px; font: 12.5px / 1.45 Lato, sans-serif; color: rgb(17, 17, 17); }
 .zp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .zp-tile { border: 1.5px solid rgb(17, 17, 17); padding: 7px 9px; font: 900 11px Lato, sans-serif; display: flex; flex-direction: column; gap: 5px; color: rgb(17, 17, 17); }
@@ -77,5 +76,10 @@ table.zp-tot td:first-child { white-space: nowrap; width: 1%; overflow-wrap: nor
 .tl-rm.pr .tl-mo { height: 18px; font-size: 10px; }
 .pg .tl-mo{background:var(--t);border-left-color:#fff}
 .pg .tl-t b,.pg .tl-today b{top:-4px;letter-spacing:0;line-height:11px}.pg .tl-t b{left:auto;right:3px}
-.pg h2.zp-h2{display:flex}.pg .zp-ques{font:600 29px/1.12 "EB Garamond",serif;margin:0 0 5px;text-wrap:balance}.pg .zp-ft{font:700 13px/1.4 Lato,sans-serif;display:flex;gap:26px;margin-bottom:4px}.pg .zp-ft span{font-weight:400}
+.pg h2.zp-h2{display:flex}.pg .zp-prob{border:1.5px solid #111;padding:8px 10px}.pg .zp-ques{font:600 29px/1.12 "EB Garamond",serif;margin:0 0 5px;text-wrap:balance}.pg .zp-ft{font:700 13px/1.4 Lato,sans-serif;display:flex;gap:26px;margin-bottom:4px}.pg .zp-ft span{font-weight:400}
 .pg .zp-opts ul,.pg table.zp-t ul{margin:0;padding:0 0 0 15px;list-style:disc}.pg .zp-du .bar{background:none;margin:0;padding:0;display:block}.pg .zp-opts li,.pg table.zp-t li{padding:0 0 1px}
+/* Trade-Offs: the recommended option's header is full color, the others are a light tint of it */
+.pg table.zp-tot th:not(.rec){background:var(--t2);color:#111}
+.pg table.zp-tot th{text-align:center}.pg table.zp-tot th:first-child{background:none}.pg table.zp-tot th+th{border-left:5px solid #fff}.pg table.zp-tot tbody tr:first-child td{background:linear-gradient(var(--t),var(--t)) top/100% 2px no-repeat;padding-top:7px}
+/* Budget Lines Affected: solid, then light, then clear */
+.pg table.zp-mon th:nth-child(2){background:var(--t2);color:#111}.pg table.zp-mon th:nth-child(n+3){background:none;color:#111}.pg table.zp-mon td b{font-weight:900}.pg table.zp-mon th{border-bottom:2px solid var(--t)}
