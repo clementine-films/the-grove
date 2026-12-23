@@ -20,9 +20,9 @@ HANDOFF.md is too long to read whole. Search for these and read only them:
 - "HER WORDING RULES (Dec 22, 12:05 to 12:12 AM", for titles and labels.
 - "4.15 HER ANSWERS (Dec 21": the house style is only fonts, text styles, a header and a footer. Each document gets its own layout.
 Then read:
-- design/print-look/CHECKLIST.md, the rows for these eight prints.
+- design/print-look/CHECKLIST.md, whatever it says about these eight prints.
 - In the Reconciliation Ledger (https://claude.ai/artifact/Lxabof3p1WR5PdUtZSyJCh): the Summary's "Your Answers (Dec 21)", then the People & Casting and Clearances & Releases tabs.
-- grove-house.js, grove-print.js, grove-look.js if it's there, grove-clear.js, and the Casting prints wherever they're drawn.
+- grove-house.js, grove-print.js, grove-look.js, grove-clear.js, grove-cast.js and grove-scout.js.
 
 BEFORE YOU DRAW
 - Print each of the eight from the live code on the sample production and look at it.
