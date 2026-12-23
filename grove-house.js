@@ -195,10 +195,10 @@
   const LIM=918;
   // the color's two lighter tints, as plain colors so Black & White can turn them gray
   const mix=(h,f)=>'#'+[1,3,5].map(i=>Math.round(255+(parseInt(h.slice(i,i+2),16)-255)*f).toString(16).padStart(2,'0')).join('');
-  function newPage(host,bw,soft,land){const t=theme();const p=document.createElement('section');p.className='prpage pgx '+(land?'landscape':'portrait')+' hz'+(bw?' bw':'')+(t==='#111111'?' ink':'')+(soft?' hz-soft':'');p.style.cssText=`width:${land?11:8.5}in;height:${land?8.5:11}in;min-height:${land?8.5:11}in;--t:${t}${t==='#111111'?'':`;--t1:${mix(t,.13)};--t2:${mix(t,.32)}`}`;
+  function newPage(host,bw,soft,land,th){const t=th||theme();const p=document.createElement('section');p.className='prpage pgx '+(land?'landscape':'portrait')+' hz'+(bw?' bw':'')+(t==='#111111'?' ink':'')+(soft?' hz-soft':'');p.style.cssText=`width:${land?11:8.5}in;height:${land?8.5:11}in;min-height:${land?8.5:11}in;--t:${t}${t==='#111111'?'':`;--t1:${mix(t,.13)};--t2:${mix(t,.32)}`}`;
     const c=document.createElement('div');c.className='pgc';c._h=(land?678:LIM)+'px';p.appendChild(c);host.appendChild(p);return {p,c,ori:land?'landscape':'portrait'}}
-  async function lay(id,host,bw,tick){const doc=DOCS.get(id);if(!doc)return [];const out=[],LM=doc.land?678:LIM;let pg,pc,bar='',sub='',ch='';
-    const fresh=first=>{pg=newPage(host,bw,doc.soft,doc.land);pc=pg.c;out.push(pg);if(!first)add(`<div class="run"><span>${e(doc.run)}</span><span>${e(film())}</span></div>`)};
+  async function lay(id,host,bw,tick){const doc=DOCS.get(id);if(!doc)return [];const out=[],LM=doc.land?678:LIM;let pg,pc,bar='',sub='',ch='',barA='',part=0;
+    const fresh=first=>{pg=newPage(host,bw,doc.soft,doc.land,doc.th);pc=pg.c;pg.part=part;out.push(pg);if(!first)add(`<div class="run"><span>${e(doc.run)}</span><span>${e(film())}</span></div>`)};
     const add=h=>{pc.insertAdjacentHTML('beforeend',px(h));return pc.lastElementChild};
     const H=()=>{const l=pc.lastElementChild;return l?l.offsetTop+l.offsetHeight:0};
     const more=z=>{const n=[...z.childNodes].find(x=>x.textContent.trim());if(n)n.textContent+=' · Continued'};
@@ -207,17 +207,20 @@
         if(!n){const c=pc.children;if(c.length===0||(c.length===1&&c[0].classList.contains('hz-run'))){add(cols(L.slice(0,1)));n=1}else{const hd=pc.lastElementChild,own=hd&&hd.classList.contains('hz-h3');if(own)hd.remove();fresh(false);if(own)pc.appendChild(hd);continue}}
         L=L.slice(n);if(L.length)fresh(false)}};
     fresh(true);
-    for(let i=0;i<doc.b.length;i++){const b=doc.b[i];if(b.k==='page'){if(pc.children.length)fresh(!b.run);bar=sub=ch='';if(tick)await tick(i/doc.b.length);continue}
+    for(let i=0;i<doc.b.length;i++){const b=doc.b[i];if(b.k==='page'){if(b.part)part++;if(pc.children.length)fresh(!b.run);bar=sub=ch='';if(tick)await tick(i/doc.b.length);continue}
       if(b.cols){place(b.cols);continue}
       // a heading needs the row after it on the same page
       const test=[];let x=i;do{test.push(doc.b[x].cols?{h:cols(doc.b[x].cols.slice(0,3))}:doc.b[x]);x++}while(x<doc.b.length&&['bar','sub','ch'].includes(doc.b[x-1].k)&&doc.b[x].k!=='page');
       const n0=pc.children.length;test.forEach(z=>add(z.h));const over=H()>LM;while(pc.children.length>n0)pc.lastElementChild.remove();
-      if(b.k==='bar'){bar=b.h;sub=ch=''}if(b.k==='box')bar=sub=ch='';
-      if(over&&n0>=1&&!(n0===1&&pc.firstElementChild.classList.contains('hz-run'))){fresh(false);if(b.k!=='bar'&&bar)more(add(bar));if(b.k!=='bar'&&b.k!=='ch'&&ch)add(ch);if(b.k==='row'&&sub)more(add(sub));if(b.cont){add(b.cont);continue}}
+      if(b.k==='bar'){bar=b.h;barA=b.again||'';sub=ch=''}if(b.k==='box')bar=sub=ch='';
+      if(over&&n0>=1&&!(n0===1&&pc.firstElementChild.classList.contains('hz-run'))){fresh(false);if(b.rn)pc.firstElementChild.firstElementChild.textContent=b.rn;if(b.k!=='bar'&&bar){if(barA)add(barA);else more(add(bar))}if(b.k!=='bar'&&b.k!=='ch'&&ch)add(ch);if(b.k==='row'&&sub)more(add(sub));if(b.cont){add(b.cont);continue}}
       if(b.k==='sub')sub=b.h;if(b.k==='ch')ch=b.again||b.h;if(b.k==='end')sub='';
       add(b.h);if(tick&&i%25===24)await tick(i/doc.b.length)}
+    // blank lines to the foot of the last page, for people who weren't on the list
+    if(doc.lines){let k=0;do{add(doc.lines);k++}while(H()<=LM&&k<80);if(H()>LM&&k>1)pc.lastElementChild.remove()}
+    if(doc.own)out.forEach(o=>{const L=out.filter(x=>x.part===o.part);o.own=[L.indexOf(o)+1,L.length]});
     out.forEach(o=>{if(doc.fill)doc.fill(o.p);o.foot=doc.foot||doc.run;o.house=1});return out}
-  const foot=(b,i,n,prep)=>`${on('markH')?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${e(film())} · ${e(b.foot)}${prep&&/^Prepared/.test(prep)?' · '+prep:''}</span><span>${nowD()}</span><span data-pn="1">Page ${i+1} of ${n}</span>`;
+  const foot=(b,i,n,prep)=>`${on('markH')?'<span class="mk">Clementine Films • The Grove</span>':''}<span class="nm">${e(film())} · ${e(b.foot)}${prep&&/^Prepared/.test(prep)?' · '+prep:''}</span><span>${nowD()}</span>${b.own?`<span>Page ${b.own[0]} of ${b.own[1]}</span>`:`<span data-pn="1">Page ${i+1} of ${n}</span>`}`;
   const head=(t,s,r)=>`<header class="hd"><div><h1>${e(t)}</h1><div class="s">${e(s)}</div></div><div class="r">${r||''}</div></header>`;
 
   // a detail nobody has filled in yet ([PUBLISHER]) prints blank, with whatever joined it to the next one
@@ -560,7 +563,7 @@
   function moved(from,to){for(const sc in S){const d=S[sc].eld;if(d&&d[from]){d[to]=Object.assign({},d[from],d[to]||{});delete d[from]}for(const k in d||{})if(d[k].ub)d[k].ub=[...new Set(d[k].ub.map(r=>r==='e:'+from?'e:'+to:r))]}}
   if(typeof elMerge==='function'){const _m=elMerge;elMerge=function(a,b){const r=_m(a,b);if(EL[a]&&!EL[b])moved(b,a);else if(EL[b]&&!EL[a])moved(a,b);save();return r}}
 
-  window.GroveHouse={elements,adr,usedBy,ubName,
+  window.GroveHouse={css(c,raw){const s=document.createElement('style');s.textContent=pre(c)+(raw||'');document.head.appendChild(s)},elements,adr,usedBy,ubName,
     ubDel(sc,id,r){ubSet(sc,id,L=>L.filter(x=>x!==r));render();GrovePick.focus('ub|'+sc+'|'+id,20)},
     ubMake(no){const m=ubNew;if(!m)return;const c=document.getElementById('ubCat');ubNew=null;if(!no&&c){const x=elFind(c.value,m.n,true);if(x){const s=S[m.sc];s.els=s.els||[];if(!s.els.includes(x.id))s.els.push(x.id);syncD(m.sc);elMerges=null;ubSet(m.sc,m.id,L=>L.includes('e:'+x.id)?L:L.concat('e:'+x.id))}}render();GrovePick.focus('ub|'+m.sc+'|'+m.id,20)},
     vars,plain,wrap,wrapOf,wrapPage,cnt,plur,blank,stage,festival,screening,requirements,ttl,sec,lay,foot,opt,on,toggles,theme,contact,needs,chain,scenes,todo,returns,closeout,handoff,milestones,packets,risks,loadDir,vendor,moved,film,tc,cap,md,wd,dy,e,_docs:DOCS,

@@ -158,10 +158,30 @@
     return out.sort((p,q)=>EQG.indexOf(p.g)-EQG.indexOf(q.g)||String(p.name).localeCompare(String(q.name)))}
 
   // ---------- skins: the day's background and stand-ins, grouped by role
-  function skinGroups(d){const m=M(d);const out=[];if(!m)return out;
-    for(const b of m.bg||[]){const q=Math.max(0,parseInt(b.qty,10)||0);out.push({k:'bg:'+(b.desc||'Background')+':'+b.i,role:b.desc||'Background',n:q||1,call:b.call,scs:b.scs})}
-    const st={};for(const r of m.scenes)for(const id of (S[r.sc]||{}).els||[]){const x=EL[id];if(x&&/stand.?in/i.test(x.name||'')){const s=st[x.name]||(st[x.name]={scs:[],first:r.start});if(!s.scs.includes(r.lab))s.scs.push(r.lab);s.first=Math.min(s.first,r.start)}}
-    for(const [nm,s] of Object.entries(st))out.push({k:'si:'+nm,role:nm,n:1,call:Math.floor((s.first-(P.prep||0))/15)*15,scs:s.scs.join(', ')});return out}
+  // The names are Casting's: everyone confirmed as background for the day fills the open rows. A name typed here stays.
+  function skinGroups(d){const m=M(d);const out=[];
+    if(m){for(const b of m.bg||[]){const q=Math.max(0,parseInt(b.qty,10)||0);out.push({k:'bg:'+(b.desc||'Background')+':'+b.i,role:b.desc||'Background',n:q||1,call:b.call,scs:b.scs,bg:1,ppl:[]})}
+      const st={};for(const r of m.scenes)for(const id of (S[r.sc]||{}).els||[]){const x=EL[id];if(x&&/stand.?in/i.test(x.name||'')){const s=st[x.name]||(st[x.name]={scs:[],first:r.start});if(!s.scs.includes(r.lab))s.scs.push(r.lab);s.first=Math.min(s.first,r.start)}}
+      for(const [nm,s] of Object.entries(st))out.push({k:'si:'+nm,role:nm,si:1,n:1,call:Math.floor((s.first-(P.prep||0))/15)*15,scs:s.scs.join(', '),ppl:[]})}
+    let L=[];try{L=window.GroveCast?GroveCast.bgConfirmed().filter(p=>(p.days||[]).map(Number).includes(+d)):[]}catch(x){}
+    const lo=t=>bare(t).toLowerCase(),BG=out.filter(g=>g.bg);
+    for(const p of L){const rn=lo(p.role);let g=BG.find(x=>lo(x.role)===rn)||BG.find(x=>rn&&String(x.role).split(/\s*[,&\/]\s*/).map(lo).includes(rn));
+      if(!g&&BG.length===1&&BG[0].role==='Background')g=BG[0];
+      if(!g){const k='cb:'+p.rk;g=out.find(x=>x.k===k);if(!g){g={k,role:p.role?GroveHouse.tc(p.role):'Background',n:+p.need||1,call:null,scs:(p.scs||[]).filter(sc=>onDay(d,sc)).join(', '),bg:1,ppl:[]};const at=out.findIndex(x=>x.si);if(at<0)out.push(g);else out.splice(at,0,g)}}
+      g.ppl.push(p)}
+    return out}
+  // "6 customers" and "CUSTOMERS" are the same group: the count is its own fact
+  const bare=t=>String(t||'').trim().replace(/^\d+\s*[x×]?\s+(?=\S)/i,'');
+  const onDay=(d,sc)=>(BOARD[d]||[]).some(r=>r.t==='STRIP'&&String(r.sc)===String(sc));
+  // a group's rows as they show and print: {n, p (Casting's person), and what was ticked or typed}
+  function skinRows(d,g,o){const lo=t=>String(t||'').trim().toLowerCase();const used=new Set();for(const k in o.skins)for(const r of (o.skins[k].rows||[]))if(r){if(r.cid)used.add(r.cid);if(r.n)used.add('n:'+lo(r.n))}
+    const rows=((o.skins[g.k]||{}).rows||[]).map(r=>Object.assign({},r||{}));while(rows.length<g.n)rows.push({});
+    for(const r of rows){const p=g.ppl.find(x=>x.id===r.cid)||(r.n&&!r.cid?g.ppl.find(x=>lo(x.name)===lo(r.n)):null);if(p){r.p=p;r.n=p.name}}
+    const todo=g.ppl.filter(p=>!used.has(p.id)&&!used.has('n:'+lo(p.name)));
+    for(const p of todo){const e0=rows.find(r=>!r.n&&!r.p&&!r.in&&!r.ward&&r.out==null&&r.call==null);if(e0){e0.p=p;e0.n=p.name}else rows.push({p,n:p.name})}
+    return rows}
+  // ticking or timing a row keeps that person on it
+  function skinRow(o,g,i){const s=o.skins[g]=o.skins[g]||{};const G=skinGroups(day).find(x=>x.k===g);const v=G?skinRows(day,G,o)[i]:null;s.rows=s.rows||[];while(s.rows.length<=i)s.rows.push({});const r=s.rows[i]=Object.assign({},s.rows[i]||{});if(v&&v.p&&!r.cid){r.cid=v.p.id;r.n=v.p.name}return r}
 
   // ---------- packet status
   function count(d,f,o){o=o||rec(d);switch(f){
@@ -407,10 +427,10 @@
   // ---------- Skins
   function skinsHTML(){const d=day;const o=rec(d);const G=skinGroups(d);let h=top('Skins','skins',printBtns('skins'));
     if(!G.length)return h+empty('No background or stand-ins on this day. Skins joins the packet only on days that have them.');
-    for(const g of G){const s=o.skins[g.k]||{};const rows=[];for(let i=0;i<Math.max(g.n,(s.rows||[]).length);i++)rows.push((s.rows||[])[i]||{});
+    for(const g of G){const s=o.skins[g.k]||{};const rows=skinRows(d,g,o);
       const f=(i,k)=>`GroveOnset.skin(${a(g.k)},${i},'${k}',this.value)`;
-      h+=`<div class="os-card"><div class="os-hrow"><h3>${e(g.role)} · ${g.n}</h3><span class="os-fine">${g.scs?'Sc '+e(g.scs)+' · ':''}call ${e(clk(g.call))}</span><label class="os-mb">${tick(s.meal,`GroveOnset.skinMeal(${a(g.k)})`,'Meal break')} Meal break ${s.meal&&s.mealT!=null?e(clk(s.mealT)):''}</label></div>
-        <table class="os-t"><thead><tr><th style="width:34px">#</th><th>Name</th><th style="width:100px">Call</th><th style="width:150px">Checked In</th><th style="width:100px">Wardrobe OK</th><th style="width:100px">Out</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${inp(g.k+i+':n',r.n,f(i,'n'),{label:'Name'})}</td><td>${inp(g.k+i+':c',r.call!=null?clk(r.call):'',f(i,'call'),{ph:clk(g.call),label:'Call'})}</td>
+      h+=`<div class="os-card"><div class="os-hrow"><h3>${e(GroveHouse.tc(bare(g.role)))} · ${Math.max(g.n,rows.length)}</h3><span class="os-fine">${[g.scs?'Sc '+e(g.scs):'',g.call!=null?'call '+e(clk(g.call)):''].filter(Boolean).join(' · ')}</span><label class="os-mb">${tick(s.meal,`GroveOnset.skinMeal(${a(g.k)})`,'Meal break')} Meal break ${s.meal&&s.mealT!=null?e(clk(s.mealT)):''}</label></div>
+        <table class="os-t"><thead><tr><th style="width:34px">#</th><th>Name</th><th style="width:100px">Call</th><th style="width:150px">Checked In</th><th style="width:100px">Wardrobe OK</th><th style="width:100px">Out</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.p?(window.GroveGo&&GroveCast.bgDest?GroveGo.fact(e(r.n||'Not Named'),GroveCast.bgDest(r.p.id)):e(r.n)):inp(g.k+i+':n',r.n,f(i,'n'),{label:'Name'})}${r.p&&r.p.minor?'<small>Under 18</small>':''}</td><td>${inp(g.k+i+':c',r.call!=null?clk(r.call):'',f(i,'call'),{ph:clk(g.call),label:'Call'})}</td>
           <td>${tick(r.in,`GroveOnset.skinIn(${a(g.k)},${i})`,'Checked in')} ${r.in&&r.inT!=null?e(clk(r.inT)):''}</td><td>${tick(r.ward,`GroveOnset.skin(${a(g.k)},${i},'ward')`,'Wardrobe OK')}</td><td>${inp(g.k+i+':o',r.out!=null?clk(r.out):'',f(i,'out'),{label:'Out time'})}</td></tr>`).join('')}</tbody></table>
         <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.skinAdd(${a(g.k)})">+ Row</button></div></div>`}
     return h}
@@ -573,11 +593,10 @@
     h+=`<div class="sqkeep"><h3>Locations</h3><table><thead><tr><th>Location</th><th>Address</th><th>Contact</th><th>Bathroom / Holding</th></tr></thead><tbody>${X.locs.map(r=>`<tr class="bl"><td><b>${e(r.n)}</b></td><td>${e(r.addr)}</td><td>${e(r.contact)}</td><td>${e(r.bath)}</td></tr>`).join('')}${blankRows(gen?3:X.locs.length?0:2,4)}</tbody></table></div>`;
     return h.replace(/<tr class="bl">/g,'<tr class="bl tt">')+P2}
 
-  function prSkins(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);let G=gen?[]:skinGroups(d);const open_=!G.length;if(open_)G=[{k:'',role:'',n:6,call:null}];const srow=`<td>{n}</td><td></td><td></td><td><span class="ck">☐</span></td><td class="c ck">☐</td><td></td>`;const fl=how==='filled';
-    let h=phead('Skins · Background & Stand-ins',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Location',gen?'':e(locsOf(d).join(', '))],['Kept by',whoName(d,'skins',gen)]]);
-    for(const g of G){const s=fl?(o.skins[g.k]||{}):{};const rows=[];for(let i=0;i<Math.max(g.n,(s.rows||[]).length);i++)rows.push(((s.rows||[])[i])||{});
-      h+=`<table${g===G.at(-1)&&(open_||!fl)?` class="fill" data-cols="6" data-row="${e(srow)}"`:''}><thead><tr><th colspan="6">${e(g.role||'Role')} · ${open_?'____':g.n}${g.call!=null?' · call '+e(clk(g.call)):''} <span style="float:right">MEAL BREAK <span class="ck">${s.meal?'☑':'☐'}</span> ${s.meal&&s.mealT!=null?e(clk(s.mealT)):'______'}</span></th></tr><tr><th style="width:5%;background:var(--md);color:#111">#</th><th style="background:var(--md);color:#111">Name</th><th style="width:11%;background:var(--md);color:#111">Call</th><th style="width:17%;background:var(--md);color:#111">Checked In · Time</th><th style="width:13%;background:var(--md);color:#111">Wardrobe OK</th><th style="width:11%;background:var(--md);color:#111">Out</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="bl"><td>${i+1}</td><td>${e(r.n)}</td><td>${e(r.call!=null?clk(r.call):(g.call!=null?clk(g.call):''))}</td><td><span class="ck">${r.in?'☑':'☐'}</span> ${r.in&&r.inT!=null?e(clk(r.inT)):''}</td><td class="c ck">${r.ward?'☑':'☐'}</td><td>${e(r.out!=null?clk(r.out):'')}</td></tr>`).join('')}</tbody></table>`}
-    return h+P2}
+  // Skins prints in the shared look (GrovePages.skins, approved Dec 22): blank for the day has the names, filled adds the ticks and times
+  function prSkins(d,how){if(how==='generic'||d==null)return GrovePages.skins({groups:[]});const o=rec(d),fl=how==='filled',G=skinGroups(d);const who=whoLine(d,'skins').split(' · ');
+    return GrovePages.skins({day:d,date:(DAYS[d]||{}).iso||'',where:locsOf(d).join(', '),by:who.length>1?`${who.slice(1).join(' · ')}, ${who[0]}`:who[0],groups:G.map(g=>{const s=o.skins[g.k]||{};const R=skinRows(d,g,o);
+      return {n:GroveHouse.tc(bare(g.role)),si:g.si,count:Math.max(g.n,R.length),call:clk(g.call),scs:g.scs,meal:fl&&s.meal,mealT:fl&&s.meal&&s.mealT!=null?clk(s.mealT):'',rows:R.map(r=>{const p=r.p;return {n:r.n||'',cell:p?p.cell:'',minor:p&&p.minor,gd:p?p.gd:'',call:clk(r.call!=null?r.call:g.call),in:fl&&r.in,inT:fl&&r.in&&r.inT!=null?clk(r.inT):'',ward:fl&&r.ward,out:fl&&r.out!=null?clk(r.out):'',rel:p&&window.GroveClear?GroveClear.bgRel(p.id):null}})}})})}
 
   function prLog(d,how){const gen=how==='generic';const R=gen?[]:logRows(d);const o=gen?blankDay():rec(d);
     let h=phead("Script Supervisor's Daily Log",d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Script Supervisor',whoName(d,'log',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
@@ -764,11 +783,11 @@
     // contacts
     er(k,v){mutCfg(c=>{c.er=Object.assign({},c.er||{},{[k]:v})})},
     // skins
-    skin(g,i,k,v){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.rows=s.rows||[];while(s.rows.length<=i)s.rows.push({});const r=s.rows[i]=Object.assign({},s.rows[i]||{});
+    skin(g,i,k,v){mut(day,o=>{const r=skinRow(o,g,i);
       if(k==='ward')r.ward=!r.ward;else if(k==='call'||k==='out'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:30 PM');return false}r[k]=t}else r[k]=v},k==='n')},
-    skinIn(g,i){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.rows=s.rows||[];while(s.rows.length<=i)s.rows.push({});const r=s.rows[i]=Object.assign({},s.rows[i]||{});r.in=!r.in;r.inT=r.in?(isToday(day)?nowMin():null):null})},
+    skinIn(g,i){mut(day,o=>{const r=skinRow(o,g,i);r.in=!r.in;r.inT=r.in?(isToday(day)?nowMin():null):null})},
     skinMeal(g){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.meal=!s.meal;s.mealT=s.meal&&isToday(day)?nowMin():null})},
-    skinAdd(g){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.rows=s.rows||[];const G=skinGroups(day).find(x=>x.k===g);while(s.rows.length<(G?G.n:0))s.rows.push({});s.rows.push({})})},
+    skinAdd(g){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.rows=s.rows||[];const G=skinGroups(day).find(x=>x.k===g);const n=G?skinRows(day,G,o).length:0;while(s.rows.length<n)s.rows.push({});s.rows.push({})})},
     // log
     lg(sc,k,v){mut(day,o=>{const L=o.log[sc]=Object.assign({},o.log[sc]||{});if(k==='st')L.st=v;else if(k==='why'){if(String(v).trim())L.why=String(v).trim();else delete L.why}else if(k==='pg'){if(!String(v).trim())delete L.pg;else{const x=parsePg(v);if(x==null){toast('Type pages like 4/8 or 1 2/8');return false}L.pg=x}}
       else if(k==='rt'){const x=parseMS(v);if(x===undefined){toast('Type screen time as min:sec, e.g. 1:30');return false}if(x==null)delete L.rt;else L.rt=x}},k!=='st');
@@ -787,6 +806,8 @@
       if(window.GroveLinedPrint&&pk('lined').on){const ln=GroveLinedPrint.day(d);for(let i=0;i<pk('lined').n;i++)h+=ln.replace(/data-grp="ln(\d+)"/,`data-grp="ln$1_${i}"`)}
       if(!h){toast('Tick at least one form to print');return}await out(h,fname('Day Packet',d));markPrinted(d,fs)},
     async binder(){let h='';for(const [k] of FORMS)h+=formHTML(k,day,'generic',1);await out(wrapStyle(h),fname('Blank Set Forms'))},
+    // Casting's Background print is this same sheet, one page or more for each of the days
+    skinsSrc(days){return (days&&days.length?days:[null]).map(d=>prSkins(d,'blank')).join('')},
     // for the DPR, the hub and tests
     // the Day Tracker's Cut: one take into this day's log (number, start, length); the script supervisor completes it here
     canLog:()=>canEdit(),

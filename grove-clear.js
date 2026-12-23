@@ -326,7 +326,7 @@
       if(kind)out.push({el:x.id,n:x.name,kind})}return out}
   function cShow(c){if(cq&&!String(c.n||'').toLowerCase().includes(cq.toLowerCase()))return false;if(cf==='Still open')return !c.nn&&cst(c)<3;if(cf==='Problems')return cTags(c).length>0||cst(c)===4;return true}
   function clearHTML(){const C=all('clc'),ed=canEdit();const act=C.filter(c=>!c.nn);const prob=act.filter(c=>cTags(c).length||cst(c)===4).length;
-    let h=`<div class="cl-top"><h1>Clearances</h1>${seg(['All','Still open','Problems'],cf,'cf')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search clearances" value="${e(cq)}" oninput="GroveClear.csearch(this.value)">${C.length?`${GrovePrint.bwToggle()}<button class="cl-btn" onclick="GroveClear.printLog()">Print log</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.cadd('${KINDS[0]}')">+ Item</button>`:''}</div></div>`;
+    let h=`<div class="cl-top"><h1>Clearances</h1>${seg(['All','Still open','Problems'],cf,'cf')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search clearances" value="${e(cq)}" oninput="GroveClear.csearch(this.value)">${C.length?`${GroveHouse.toggles()}<button class="cl-btn" onclick="GroveClear.printLog()">Print log</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.cadd('${KINDS[0]}')">+ Item</button>`:''}</div></div>`;
     h+=`<div class="cl-sum"><span><b>${act.length}</b>item${act.length===1?'':'s'}</span><span><b>${act.filter(c=>cst(c)===3).length}</b>cleared</span>${prob?`<span class="bad"><b>${prob}</b>problem${prob===1?'':'s'}</span>`:''}</div>`;
     const SG=sugg();if(SG.length&&ed&&cf==='All'&&!cq)h+=grp('c:sd','From the script',`${SG.length} to review`,tbl([0,200,220,150],['Item','Looks like','In',''],SG.map(x=>{const sc2=x.sd?x.scs:elScenes(x.el).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc2.map(s=>dayOf(BOARD,s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
       return `<tr><td><b>${e(x.n)}</b></td><td>${e(x.kind)}</td><td>${e([daysTxt(ds),'Sc '+sc2.join(', ')].filter(Boolean).join(' · '))}</td><td class="act"><button class="cl-btn s o" data-el="${e(x.el)}" data-k="${e(x.kind)}" data-sd="${e(x.sd||'')}" onclick="GroveClear.sdAdd(this.dataset.el,this.dataset.k,this.dataset.sd)">Add</button> <button class="cl-btn s" data-el="${e(x.el)}" data-sd="${e(x.sd||'')}" onclick="GroveClear.sdIgn(this.dataset.el,this.dataset.sd)">Ignore</button></td></tr>`}).join('')),'',true);
@@ -368,10 +368,13 @@
   function cm(id,k,v){if(!editMoney())return;const h=H();const m=Object.assign({},mny(id));if(k==='fee'){const n=num(v);if(n==null)delete m.fee;else m.fee=n}else m[k]=v;h.sensPut(id,'money',m);render()}
   function cadd(kind,name,extra){if(!canEdit())return null;const id='clc~'+nid();put('clc',Object.assign({id,n:String(name||'').trim()||'New item',kind,plan:'',st:1,at:Date.now()},extra||{}));open.set('c:'+kind,true);if(!name)csel=id;render();
     if(name)setTimeout(()=>{const i=document.querySelector(`.cl-add[aria-label="Add an item to ${CSS.escape(kind)}"]`);if(i)i.focus()},30);return id}
-  function logSrc(){const C=all('clc').filter(c=>!c.nn);let b='';for(const k of KINDS){const R=C.filter(c=>c.kind===k);if(!R.length)continue;
-      b+=`<div style="break-inside:avoid;margin-bottom:12px"><div class="bh">${e(k)}</div><table><thead><tr><th>Item</th><th style="width:120px">In</th><th style="width:110px">Plan</th><th style="width:90px">Status</th><th style="width:170px">Rights Holder · Covers</th></tr></thead><tbody>${R.map(c=>`<tr><td><b>${e(c.n)}</b>${c.note?`<div>${e(c.note)}</div>`:''}</td><td>${e(cIn(c))}</td><td>${e(c.plan||'')}</td><td>${CST[cst(c)-1]}</td><td>${e([c.holder,c.where,c.until?'until '+c.until:''].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table></div>`}
-    const h=`<section class="prpage portrait cl-pr"><div style="display:flex;align-items:flex-end;gap:16px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:12px"><div style="flex:1"><h1 style="font:600 28px 'EB Garamond',serif;margin:0;line-height:1.1">${e(title())}</h1><div style="font:700 13px Lato,sans-serif;margin-top:3px">Clearances</div></div><div style="text-align:right;font:12px Lato,sans-serif">${e(long(today()))}</div></div>${b}</section>`;
-    return {h,sel:[['cl','Clearances']],opt:{bw:!!wmCfgB().bw,prep:''},file:fileName('Clearances')}}
+  function logSrc(){const h0=H(),has=(p,c)=>!!(h0&&h0.get(p+c.id.slice(4)));const nm=id=>{const p=pOf(id);return p?p.name||'':''};
+    const items=all('clc').filter(c=>!c.nn).map(c=>{const lic=isLic(c),m=c.m2||{},A=has('clx~',c)||!!c.link,B=has('clm~',c)||!!c.link;
+      return {n:c.n||'Untitled',k:c.kind||'',plan:c.plan||'',lic,st:st1(c),st2:st2(c),holder:c.holder||'',asked:c.askedOn||'',holder2:lic?m.holder||c.side2||'':'',asked2:m.askedOn||'',sc:cScenes(c).map(String),days:cDays(c),own:nm(c.own),note:c.note||'',
+        where:[...new Set([c,lic?m:{}].map(x=>[x.where,x.until?'until '+x.until:''].filter(Boolean).join(', ')).filter(Boolean))].join('; '),then:c.then||'',w:c.with||'',
+        copy:lic?(A&&B?'On File':!A&&!B?'Missing':A?'Master Missing':'Sync Missing'):['License','Permission'].includes(c.plan)?(A?'On File':'Missing'):''}});
+    items.sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k));
+    return {h:GrovePages.clear({items,iso:isoOf,today:today()}),sel:[['cl','Clearances Log']],opt:{bw:!!wmCfgB().bw,prep:''},file:fileName('Clearances Log')}}
 
   /* a deleted clearance takes its pieces with it (P11): its signed paper, master license and placement agreement, its music
      cues, its money and its allowance line in the Budget (unlocked versions), and what its placement made: the loan or gift
@@ -757,6 +760,8 @@
       const st=r?rst(r):(o.rel==='Signed'?3:o.rel==='Sent'?2:1);const c=get(id)||{};const dt=st===3?(c.so||o.relAt):st===2?(c.on||o.relAt):'';
       const txt=[RST[st-1]||'',dt?md(dt):''].filter(Boolean).join(' · ');
       const book=r&&inBook(r);return {txt,dest:book?{t:'clear',p:'Production Book',f:'tr|'+n,title:'Location release · Production Book'}:{t:'clear',p:'Releases',f:'.clp .steps button',o:{run:['GroveClear.rpick',id]},title:'Location release · Clearances'}}},rset,rf2,rpdf,rsign,runsign,take,upload,viewFile,
+    // a background person's release, for Skins: 0 not needed, 1 not sent, 2 sent, 3 signed
+    bgRel(cid){const h=H();const r=h&&h.get('clr~bg'+String(cid).slice(5));return rst(Object.assign({},r&&r.d||{}))},
     // a cast member's or featured extra's release, for the DPR's Talent Releases Log (1.8, home 7): read here, a click opens it
     talRel(k){let p=null;try{p=k[0]==='c'?GrovePeople.castPP(k.slice(1)):GrovePeople.dpPP(k.slice(1))}catch(x){}if(!p||!p.id)return null;const id='clr~'+p.id;
       const r=relRows().find(x=>x.id===id);if(!r)return null;const st=rst(r);const at=st===3?r.so:st===2?r.on:'';
