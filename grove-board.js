@@ -161,7 +161,7 @@
     catch(e){console.warn('script desk',e)}
     finally{H=H0;PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0}}
   // link a Script Desk script (the person's own) to a production, then take it in
-  async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
+  async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.id!==id&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
     const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
     const sd={id,title:L.o.title||'',draft:L.o.draft||'',at:Date.now(),by:uid};if(was&&was.kind!=='fd')sd.was=was.id!==id?was.id:was.was||'';
     try{const st=h.doc.settings||{};if(!('school' in st)&&L.o&&L.o.nyu!==false&&h.isOwner())h.update({settings:Object.assign({},st,{school:'NYU'})})}catch(x){}
@@ -171,13 +171,13 @@
     sdTakeOn(h);await h.flush()}
   // an imported Final Draft / PDF script becomes the production's script source; a new draft re-imported is a revision
   async function fdLink(h,o){const str=JSON.stringify(o);const hsh=GroveSD.hash(str);const uid=CFAccount.user().uid;
-    const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.kind!=='fd'&&was.by===uid)GroveSD.feeds(was.id,h.id,false);
+    const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.kind!=='fd'&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.by===uid)GroveSD.feeds(was.id,h.id,false);
     const sd={id:'fd',kind:'fd',title:o.title||'',draft:'',file:o.file||'',at:Date.now(),by:uid};
     h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id:'fd',o,up:Date.now()}});
     if(H===h&&PROD){PROD.sd=sd;PROD.sdApplied='';saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:{sd,applied:'',fdc:(old&&old.fdc)||{}}});
     if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:{id:'fd',kind:'fd',title:sd.title,file:sd.file}})});
     sdTakeOn(h);await h.flush()}
-  function sdUnlink(h){const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;if(!sd)return;
+  function sdUnlink(h){const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;if(!sd)return;if(window.GroveSuggest)GroveSuggest.gone(h);
     if(H===h&&PROD){PROD.sd=null;saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:Object.assign({},lk.d,{sd:null})});
     if(sd.kind!=='fd'&&sd.by===CFAccount.user().uid)GroveSD.feeds(sd.id,h.id,false);if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:null})})}
   // while a production is open: take in Script Desk copies as they arrive. The person who linked the script also

@@ -65,7 +65,7 @@
   function html(){const by={};seqShots().forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));const C=cols();const fix=C.reduce((a,c)=>a+c[2],0);ctxNow=ctx();stale=false;
     let h=`<div class="ph1"><h1>Shot List</h1></div><div class="sqbar"><button class="btn or" onclick="seqAdd()">+ Shot</button>${colBtn('sl')}${window.GroveSPS?GroveSPS.btn():''}</div>
     <div class="slw"><table class="sqt sl" style="--fix:${fix}"><colgroup>${C.map(c=>c[2]?`<col style="width:calc(${c[2]}px*var(--k))">`:'<col>').join('')}</colgroup><thead><tr>${C.map(c=>`<th${NUM.includes(c[0])?' class="r"':''}>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
-    for(const sc of scenes())h+=`<tr class="sqsc" data-scn="${esc(sc)}"><td colspan="${C.length}"><button type="button" class="slhd">${head(sc,S[sc]||{})}</button><button class="sqadd" onclick="seqAdd('${esc(sc)}')">+ Shot</button></td></tr>`+(by[sc]||[]).map(x=>rowHTML(x,C)).join('')+newHTML(sc,C)+(window.GroveSB?GroveSB.dropRow(sc,C.length):'');
+    for(const sc of scenes())h+=`<tr class="sqsc" data-scn="${esc(sc)}"><td colspan="${C.length}"><button type="button" class="slhd">${head(sc,S[sc]||{})}</button><button class="sqadd" onclick="seqAdd('${esc(sc)}')">+ Shot</button></td></tr>`+(by[sc]||[]).map(x=>rowHTML(x,C)).join('')+newHTML(sc,C)+(window.GroveSuggest?GroveSuggest.row(sc,C.length):'')+(window.GroveSB?GroveSB.dropRow(sc,C.length):'');
     return h+'</tbody></table></div>'}
 
   // ---------- the table brought up to date in place
@@ -82,6 +82,7 @@
     const have=new Set([...tb.querySelectorAll('tr[data-shot]')].map(t=>t.dataset.shot));
     for(const x of seqShots())if(!have.has(x.id)){const n=tb.querySelector(`tr[data-new="${CSS.escape(String(x.sc))}"]`);if(n){n.insertAdjacentHTML('beforebegin',rowHTML(x,C));if(io)io.observe(n.previousElementSibling)}}
     for(const n of tb.querySelectorAll('tr[data-new]')){const g=n.querySelector('.slg[data-c="sh"]'),i=g.querySelector('.slf'),ph=n.dataset.new+seqNextShot(n.dataset.new);if(i)i.placeholder=ph;words(g,i?i.value:'',ph)}
+    if(window.GroveSuggest)GroveSuggest.patch(tb,C.length);
     if(lost&&lost[0]!=null){wake(rowOf('new:'+lost[0]));const f=document.getElementById(fid('new:'+lost[0],lost[1]));if(f)go(f)}return true}
   function panel2(){const pp=document.getElementById('pp');if(!pp||!seqSel||!SEQ.shots[seqSel]||!pp.firstChild||pp.contains(document.activeElement))return;const P=document.getElementById('panel'),y=P.scrollTop,ln=document.getElementById('lnbox'),ly=ln?ln.scrollTop:0;
     pp.innerHTML=`<div class="pclose" onclick="seqSel=null;render()">✕</div>`+seqPanel();if(window.GroveImg)GroveImg.fill(pp);if(window.GroveSB)GroveSB.fill(pp);P.scrollTop=y;const l2=document.getElementById('lnbox');if(l2)l2.scrollTop=ly}

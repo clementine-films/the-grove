@@ -94,7 +94,7 @@
     const un=new Map();for(const t of o.takes){if(t.s&&out.some(b=>b.sid===t.s))continue;const k='u:'+t.sc+'|'+t.sh;if(!un.has(k))un.set(k,{key:k,sid:'',sh:null,sc:String(t.sc||''),name:String(t.sh||''),takes:[],plan:false});un.get(k).takes.push(t)}
     for(const b of un.values()){b.takes.sort((x,y)=>x.n-y.n);out.push(b)}return out}
   const camIds=()=>cfg().cams.map(c=>c.id);
-  function newTake(o,b,n,prev){const c=camIds();const t={id:nid(),s:b.sid||'',sc:b.sc,sh:b.name,n,c:false,t:null,fr:'',act:'',dir:'',note:'',cams:prev?prev.cams.slice():c.slice(),cm:{}};
+  function newTake(o,b,n,prev){const c=camIds();const t={id:nid(),s:b.sid||'',sc:b.sc,sh:b.name,...(b.sid&&(SEQ.shots[b.sid]||{}).sd?{sd:SEQ.shots[b.sid].sd}:{}),n,c:false,t:null,fr:'',act:'',dir:'',note:'',cams:prev?prev.cams.slice():c.slice(),cm:{}};
     if(prev)for(const k of t.cams){const p=(prev.cm||{})[k]||{};t.cm[k]={card:p.card||'',lens:p.lens||'',stop:p.stop||'',filt:p.filt||'',iso:p.iso||'',shut:p.shut||''}}
     else{// a camera's card or roll carries on from its last take of the day
       for(const k of t.cams){const last=o.takes.filter(x=>(x.cams||[]).includes(k)&&(x.cm||{})[k]&&x.cm[k].card).pop();t.cm[k]={card:last?last.cm[k].card:''}}}
