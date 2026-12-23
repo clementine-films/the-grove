@@ -30,7 +30,9 @@ Screen and one-page print, from the approved mock. First view on Festival Plan's
 - Clearing a Screening takes back the logged screening but leaves the drafted delivery.
 - The harness clashes to avoid: the site styles one-letter classes (`.c`, `.b`), so this page uses `fq-` and `fz-`.
 
-**Tested (cloud harness):** fest 127, festnew 10, fest23 38, festblank 22, festph 37; `fpath` 62 at 1440 and 390 (530 clicks each), blank at both; 720 runs, 286 prints. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people on the path at once. Failing before and after this build, not from it: `hat5` (Hard stop), `post` (two locations), `credits` (location thanks), `press18`.
+**NEXT:** the last held prints in 4.15 (Clearances Log and seven Casting prints), mock first. Prompt: `design/print-casting/PROMPT.md`. Then ledger rows P30, HB13, HB75, HB76, SY14, then Stage A (6).
+
+**Tested (cloud harness):** fest 127, festnew 10, fest23 38, festblank 22, festph 37; `fpath` 62 at 1440 and 390 (530 clicks each), blank at both; 720 runs, 286 prints. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people on the path at once, and every other tool after the shared scroll fix (about 15 of their tests ran). `fpath` samples the long festival menus. Failing before and after this build, not from it: `hat5` (Hard stop), `post` (two locations), `credits` (location thanks), `press18`.
 
 ## FESTIVAL PATH: THE APPROVED MOCK (Dec 22, 5:08 PM). BUILT, SEE ABOVE
 Arsh Dhillon approved both ("Yes") after two rounds the same afternoon. This replaces the wording and next moves in the strategy section below; its model and its seven gaps still hold, and the mock closes all seven.
