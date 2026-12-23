@@ -40,7 +40,9 @@
   function putPB(o){const h=H();if(!h||!canEd())return;h.put('ssb',{t:'ssb',ar:'clear',w:['clear'],d:o})}
   const mut=fn=>{const o=PB();fn(o);putPB(o);rr()};
   const upKey=k=>'pbx~'+k.replace(/[^a-z0-9]+/gi,'_').slice(0,120);
-  const upOf=it=>{const h=H();if(!h)return null;for(const k of [it.id].concat(it.old||[])){const r=h.get(upKey(k));if(r&&r.d&&(r.d.u||r.d.link))return Object.assign({k},r.d)}return null};
+  // a child's work permit is kept in Permits: its status, date and paper are read from there
+  const kidOf=it=>{const m=/^F5\|wk\|(.+)$/.exec(it.id||'');return m&&window.GroveClear&&GroveClear.kidPermit?GroveClear.kidPermit(m[1]):null};
+  const upOf=it=>{const h=H();if(!h)return null;{const k=kidOf(it);if(k&&k.file)return Object.assign({k:it.id,pm:1},k.file)}for(const k of [it.id].concat(it.old||[])){const r=h.get(upKey(k));if(r&&r.d&&(r.d.u||r.d.link))return Object.assign({k},r.d)}return null};
 
   // ---------- facts
   const day1=()=>{try{return SP().day1()}catch(x){return ''}};
@@ -117,8 +119,10 @@
     const RR=relRows();const grpRel=(id,n,L)=>{if(L.length)R('F5',id,n,{k:'rel',rel:L,sign:1})};
     grpRel('rel','NYU Media Release',RR.filter(r=>r.dk==='release'));grpRel('relm','Minors Media Release',RR.filter(r=>r.dk==='minor'));grpRel('dm','NYU Crew Deal Memos',RR.filter(r=>r.dk==='deal'));
     if(P.some(p=>p.kind==='cast'&&/SAG-AFTRA Member/.test(p.union||'')))R('F5','sag','SAG-AFTRA Student Film Agreement and Confirmation Email',{old:['F5|SAG-AFTRA Student Film Agreement + confirmation email']});
-    const minors=P.filter(p=>p.minor&&(p.kind==='cast'||p.kind==='dp'||p.kind==='bg')).concat(RR.filter(r=>r.minor&&r.bg&&r.id).map(r=>({id:r.id,name:r.n,bgr:1})));
-    for(const p of minors){let nm=p.name||'';if(!p.bgr)try{nm=GrovePeople.nameOf(p)||nm}catch(x){}const g='Minor · '+(nm||'Performer');
+    // a child's role nobody is cast in yet counts too, under the character's name
+    const none=[];try{const has=new Set(P.map(p=>p.id));Object.keys(CAST).forEach(k=>{const p=GrovePeople.castPP(k);if(p.minor&&!has.has(p.id))none.push(p)});GrovePeople.dpRoles().forEach(r=>{const p=GrovePeople.dpPP(r);if(p.minor&&!has.has(p.id))none.push(p)})}catch(x){}
+    const minors=P.concat(none).filter(p=>p.minor&&(p.kind==='cast'||p.kind==='dp'||p.kind==='bg')).concat(RR.filter(r=>r.minor&&r.bg&&r.id).map(r=>({id:r.id,name:r.n,bgr:1})));
+    for(const p of minors){let nm=p.name||'';if(!p.bgr)try{nm=GrovePeople.nameOf(p)||nm}catch(x){}if(!nm)nm=p.kind==='cast'?(CAST[p.ck]||{}).ch||'':p.role||'';const g='Minor · '+(nm||'Performer');
       // P39 (Dec 21): NYU's rule: under 16 → Parent Presence Confirmation; 16–17 on set alone → Risk and Waiver; 16–17 with an adult → nothing.
       // Age = the age typed, else worked out from the date of birth on the first shoot day; with neither, the Book asks for it.
       let a=parseInt(p.age,10);if(!(a>=0)&&!p.bgr){try{const dob=String((GrovePeople.contact(p.id)||{}).dob||'');const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(dob);const f=(window.GroveDates&&GroveDates.first&&GroveDates.first())||new Date().toISOString().slice(0,10);
@@ -148,7 +152,7 @@
   const hasCert=n=>{try{return GroveClear.coiHas(n)}catch(e){return false}};
   // what Insurance lists for the Book: one certificate for each Marsh and CSI request
   const coiNeeds=()=>{const B=PB();return items().map(it=>{const m=cerKey(it);if(!m)return null;const x=(B.it||{})[it.id];return {n:m[2],csi:m[1]==='csi',loc:m[1]==='mloc',due:it.due||'',sent:!!x&&+x.s===3}}).filter(Boolean)};
-  function stOf(it,B){B=B||PB();let x=(B.it||{})[it.id];const ce=cerOf(it);if(ce&&!ce.bk){if(ce.st>1)return {s:3,d:(x&&x.d)||''};if(x&&+x.s===3)x={s:1}}
+  function stOf(it,B){B=B||PB();{const k=kidOf(it);if(k)return {s:k.st===3?3:k.st===2?1:0,d:k.on}}let x=(B.it||{})[it.id];const ce=cerOf(it);if(ce&&!ce.bk){if(ce.st>1)return {s:3,d:(x&&x.d)||''};if(x&&+x.s===3)x={s:1}}
     if(!x)for(const k of it.old||[]){const r=(B.rows||{})[k];if(r&&r.s!=null&&r.s!=='fix'){x=+r.s>=2?{s:3,d:(r.d||{}).pa||''}:+r.s===1?{s:1}:null;break}}
     let s=x&&x.s!=null?+x.s:auto(it);const S0=stepsOf(it);if(!S0.includes(s))s=S0.filter(v=>v<=s).pop()||0;return {s,d:(x&&x.d)||''}}
   const lateOf=(it,st)=>!!(it.due&&it.due<today()&&st.s<3);
@@ -188,6 +192,7 @@
 .pbk-i .a{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;min-width:150px}
 .pbk-st{display:grid;grid-template-columns:330px 132px;gap:0 8px;align-items:center}.pbk-st .bs{display:flex;justify-content:flex-end}.pbk-st button{width:82px;border:1.5px solid #111;background:#fff;color:#111;font:900 11px Lato,sans-serif;padding:4px 2px;cursor:pointer;white-space:nowrap;margin-left:-1.5px;position:relative}.pbk-st button.on{z-index:1}
 .pbk-st button.on.s0{background:#f8d9dc;color:#8a0010;border-color:#8a0010}.pbk-st button.on.s1,.pbk-st button.on.s2{background:#fbe7a1;color:#5a4200;border-color:#5a4200}.pbk-st button.on.s3{background:#d3ecd2;color:#12501a;border-color:#12501a}.pbk-st button:disabled{cursor:default}
+.pbk-pm{text-transform:capitalize;border:1.5px solid #111;font:900 11px Lato,sans-serif;padding:4px 10px;color:#8a0010;background:#f8d9dc;border-color:#8a0010}.pbk-pm.s2{background:#fbe7a1;color:#5a4200;border-color:#5a4200}.pbk-pm.s3{background:#d3ecd2;color:#12501a;border-color:#12501a}
 .pbk-st input[type=date]{grid-column:2;width:100%;box-sizing:border-box;font:700 11.5px Lato,sans-serif;border:1.5px solid #c9c0b0;padding:2px 4px;color:#111;background:#fff}
 .pbk-opt{border-top:1px solid #e5dccd}.pbk-opt>summary{display:flex;gap:10px;align-items:center;padding:8px 16px;cursor:pointer;list-style:none;font:900 11.5px Lato,sans-serif;text-transform:capitalize;color:#111}.pbk-opt>summary::-webkit-details-marker{display:none}.pbk-opt>summary .car{display:inline-block;transition:transform .12s}.pbk-opt[open]>summary .car{transform:rotate(90deg)}.pbk-opt .cnt{font:700 11.5px Lato,sans-serif;letter-spacing:0;text-transform:none}
 .pbk-opt .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 18px;padding:2px 16px 12px 34px}.pbk-opt label{display:flex;gap:7px;align-items:flex-start;font:700 12.5px Lato,sans-serif;color:#111;cursor:pointer}
@@ -205,7 +210,8 @@
   function relH(it){const k=K();const W=[0,150,110,110,110],HD=['Name','As','Works','Status','Signed Copy'];const ed=canEd();
     const row=r=>`<tr class="${r.id?'r':''} ${k.rsel()===r.id&&r.id?'on':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}</td><td>${e(r.as||'')}</td><td>${e(k.daysTxt(r.days||[]))}</td><td>${k.sc(k.rst(r)||1)}</td><td>${k.fileBtn(r)||(r.id&&ed&&k.rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`;
     return `<div class="pbk-rel">${k.tbl(W,HD,it.rel.map(row).join(''))}</div>`}
-  function itemH(it,B,ed){if(it.k==='none')return '';const st=stOf(it,B);const up=upOf(it);const late=lateOf(it,st);let a='';
+  function kidH(it,k,B){const up=upOf(it);return `<div class="pbk-i${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b></div><div class="pbk-st"><div class="bs"><span class="pbk-pm s${k.st}">${e(k.w)}</span></div>${k.on?`<b style="font-size:12px">${e(fmt(k.on))}</b>`:''}</div><div class="a">${up?`<span class="pbk-file">${up.link&&!up.u?`<a href="${e(up.link)}" target="_blank" rel="noopener">${e(up.n||'Kept elsewhere')}${window.GROVE_AR||''}</a>`:`<a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>`}</span>`:''}<button class="pbk-b" onclick="GrovePB.permit(${q(k.id)})">Open Permit</button></div></div>`}
+  function itemH(it,B,ed){if(it.k==='none')return '';{const k=kidOf(it);if(k)return kidH(it,k,B)}const st=stOf(it,B);const up=upOf(it);const late=lateOf(it,st);let a='';
     if(it.k==='fill'&&NF())a+=`<button class="pbk-b p" onclick="GroveNYUF.open(${q(it.form)})">Fill</button>`;
     if(it.k==='dl')a+=`<button class="pbk-b p" onclick="GrovePB.dl(${q(it.dl)})">Download PDF</button>`;
     if(it.ph&&it.ph.length)a+=`<span class="pbk-ph">${it.ph.slice(0,4).map(id=>`<img data-img="${e(id)}" alt="">`).join('')}</span>`;
@@ -308,9 +314,10 @@
   const itOf=id=>items().find(x=>x.id===id);
   // a folder that just became done closes; one that reopened opens
   const syncF=(f,fn)=>{const was=folders().find(F=>F.f===f);const w=was&&was.done;fn();const now=folders().find(F=>F.f===f);if(now&&now.done!==w)GroveClear.tog('pbk:'+f,!now.done);rr()};
-  window.GrovePB={coiNeeds,pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
+  window.GrovePB={coiNeeds,pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it&&!kidOf(it)?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
     rows(){return items().filter(x=>x.k!=='none').map(x=>({f:x.f,doc:x.n+(x.grp?' · '+x.grp:''),key:x.id,form:x.form,on:true,grp:x.grp,it:x}))},
-    st(id,v){if(!canEd())return;const it=itOf(id);if(!it)return;{const ce=cerOf(it);if(ce&&(+v===3?ce.st<2:ce.st>1))GroveClear.coiSet(ce.id,'st',+v===3?2:1)}syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);const x={s:+v};if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o)})},
+    permit(id){GroveShell.tool('clear','Permits');setTimeout(()=>GroveClear.ppick(id),250)},
+    st(id,v){if(!canEd())return;const it=itOf(id);if(!it||kidOf(it))return;{const ce=cerOf(it);if(ce&&(+v===3?ce.st<2:ce.st>1))GroveClear.coiSet(ce.id,'st',+v===3?2:1)}syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);const x={s:+v};if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o)})},
     stD(id,v){if(!canEd())return;mut(o=>{const x=Object.assign({s:3},(o.it||{})[id]||{});x.s=3;x.d=v||today();o.it=Object.assign({},o.it,{[id]:x})})},
     adv(f,on){if(!canEd())return;syncF(f,()=>{const o=PB();o.adv=Object.assign({},o.adv,{[f]:on?1:0});putPB(o)})},
     link(v){mut(o=>{o.link=String(v||'').trim()})},

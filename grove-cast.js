@@ -74,7 +74,10 @@
     Object.keys(bg).sort().forEach(nm=>mk('b:'+nm,'bg','',nm,bg[nm].scs,{need:bg[nm].n}));
     for(const x of c.extra)if(!out.some(r=>r.rk===x.rk))mk(x.rk,'bg','',x.name,[],{need:0,own:true});
     for(const r of out){const o=c.roles[r.rk]||{};if(r.kind==='bg'&&o.need!=null&&o.need!=='')r.need=+o.need||0}
+    for(const r of out){if(r.kind==='bg'){if(GrovePeople.roleKid('Background',r.name))r.minor=true}else{const p=rosterOf(r);if(p&&p.minor)r.minor=true}}
     return out}
+  // someone in the crowd: under 18 when ticked, or when their role is marked a minor in Script Desk and nobody has said
+  const bgKid=c=>c.minor!=null?!!c.minor:(c.roles||[]).some(k=>/^b:/.test(k)&&GrovePeople.roleKid('Background',k.slice(2)));
   const roleOf=rk=>roles().find(r=>r.rk===rk)||null;
   const hiredAs=r=>r.kind==='cast'?GroveHire.ofCast(r.id):r.kind==='dp'?GroveHire.ofRole(r.name):'Background';
   const roleLabel=r=>r.kind==='cast'?`${r.id} · ${r.name}`:r.kind==='dp'?`${hiredAs(r)==='Background'?'BG':'FE'} · ${r.name}`:`BG · ${r.name}`;
@@ -203,12 +206,12 @@
   function freeCell(c,r){const no=r.days.filter(d=>(c.days||{})[d]==='no');if(no.length)return no.map(d=>`<span class="cl-tg" style="margin-left:0;margin-right:4px">DAY ${d}</span>`).join('');return r.days.length&&r.days.every(d=>(c.days||{})[d]==='free')?'Free':''}
   function candsHTML(){const R=roles();if(!R.length)return top()+`<div class="cl-empty">Roles appear here once the script has cast.</div>`;
     if(!selRole||!R.some(r=>r.rk===selRole))selRole=R[0].rk;const r=R.find(x=>x.rk===selRole);const ed=canEdit();
-    const chips=(r.days.length?`<span class="cl-chip">${daysLabel(r.days).toUpperCase()}</span>`:'')+(r.scs.length?`<span class="cl-chip">SC ${e(r.scs.join(', '))}</span>`:'');
+    const chips=(r.days.length?`<span class="cl-chip">${daysLabel(r.days).toUpperCase()}</span>`:'')+(r.scs.length?`<span class="cl-chip">SC ${e(r.scs.join(', '))}</span>`:'')+(r.minor?'<span class="cl-chip">MINOR</span>':'');
     let right;
     if(r.kind==='bg'){const L=bgFor(r.rk),cc=canContact();const c=cfg();const need=(c.roles[r.rk]||{}).need;
       const W=cc?[0,150,190,110,250,36]:[0,190,110,250,36];
       right=`<div class="cs-h"><h2>${e(nice(r.name))}</h2>${chips}<label style="display:inline-flex;gap:6px;align-items:center;margin-left:8px"><span class="cs-lbl" style="margin:0">Needed</span><input class="cl-fld" aria-label="Needed" ${ed?'':'disabled'} value="${e(need!=null&&need!==''?need:(r.need||''))}" style="width:52px;padding:3px 6px" onchange="GroveCast.roleSet('${qk(r.rk)}','need',this.value)"></label><div class="sp">${ed?`<button class="cl-btn o" onclick="GroveCast.addBg('${qk(r.rk)}','')">+ Person</button>`:''}</div></div>`
-        +grp('bgp','People',String(L.length),tbl(W,['Name'].concat(cc?['Cell']:[],['Home base',r.days.length?daysLabel(r.days):'Days','','']),L.map(x=>`<tr data-cid="${e(x.id)}"><td><input class="cs-fin b" aria-label="Name" ${ed?'':'disabled'} value="${e(x.name||'')}" onchange="GroveCast.cset('${x.id}','name',this.value)"><label class="cs-mn"><input type="checkbox" aria-label="Minor" ${ed?'':'disabled'} ${x.minor?'checked':''} onchange="GroveCast.cset('${x.id}','minor',this.checked)">Minor</label></td>${cc?`<td><input class="cs-fin" aria-label="Cell" ${canContactEdit()?'':'disabled'} value="${e(priv(x.id).cell||'')}" onchange="GroveCast.pset('${x.id}','cell',this.value)"></td>`:''}<td><input class="cs-fin" aria-label="Home base" ${ed?'':'disabled'} value="${e(x.home||'')}" onchange="GroveCast.cset('${x.id}','home',this.value)"></td>
+        +grp('bgp','People',String(L.length),tbl(W,['Name'].concat(cc?['Cell']:[],['Home base',r.days.length?daysLabel(r.days):'Days','','']),L.map(x=>`<tr data-cid="${e(x.id)}"><td><input class="cs-fin b" aria-label="Name" ${ed?'':'disabled'} value="${e(x.name||'')}" onchange="GroveCast.cset('${x.id}','name',this.value)"><label class="cs-mn"><input type="checkbox" aria-label="Minor" ${ed?'':'disabled'} ${bgKid(x)?'checked':''} onchange="GroveCast.cset('${x.id}','minor',this.checked)">Minor</label></td>${cc?`<td><input class="cs-fin" aria-label="Cell" ${canContactEdit()?'':'disabled'} value="${e(priv(x.id).cell||'')}" onchange="GroveCast.pset('${x.id}','cell',this.value)"></td>`:''}<td><input class="cs-fin" aria-label="Home base" ${ed?'':'disabled'} value="${e(x.home||'')}" onchange="GroveCast.cset('${x.id}','home',this.value)"></td>
           <td>${r.days.length?'':`<input class="cs-fin" aria-label="Days" placeholder="Days" ${ed?'':'disabled'} value="${e(x.days||'')}" onchange="GroveCast.cset('${x.id}','days',this.value)">`}<button type="button" class="cs-lk" ${ed?'':'disabled'} onclick="GroveCast.bgFree('${x.id}')">${x.free==='y'?'Free':x.free==='n'?'<span class="cl-tg" style="margin:0">CONFLICT</span>':'Not asked'}</button></td>
           <td><span class="cs-ymn" role="group">${BST.map(s=>`<button type="button" class="${x.bst===s?'on k':''}" ${ed?'':'disabled'} onclick="GroveCast.bst('${x.id}','${s}')">${s}</button>`).join('')}</span></td><td>${ed?`<button class="cs-x" aria-label="Remove" onclick="GroveCast.cdel('${x.id}',this)">×</button>`:''}</td></tr>`).join('')
           +(ed?`<tr><td colspan="${W.length}" style="padding:5px 10px"><input class="cl-add" aria-label="Add a person" placeholder="Add a person…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveCast.addBg('${qk(r.rk)}',this.value)"></td></tr>`:''),780),true)}
@@ -444,7 +447,7 @@
     const was=String(GP.nameOf?GP.nameOf(p):p.name||'').trim().toLowerCase(),now=String(c.name||'').trim().toLowerCase();
     if(!same&&was&&now&&was!==now){const ct0=GP.contact(p.id)||{};if(canContactEdit()&&Object.keys(ct0).some(k=>['cell','email','gName','gCell','gEmail','gRel','dob','addr','emName','emRel','emCell'].includes(k)&&ct0[k]))
         for(const k of ['cell','email','gName','gCell','gEmail','gRel','dob','addr','emName','emRel','emCell'])if(ct0[k])GP.setC(p.id,k,'');
-      for(const k of ['agent','conf','skills','onset','age','union'])if(p[k])GP.set(p.id,k,'');if(p.sizes&&Object.keys(p.sizes).length)GP.set(p.id,'sizes',{});if(p.minor)GP.set(p.id,'minor',false)}
+      for(const k of ['agent','conf','skills','onset','age','union'])if(p[k])GP.set(p.id,k,'');if(p.sizes&&Object.keys(p.sizes).length)GP.set(p.id,'sizes',{});if(p.minor&&!p.mnS)GP.set(p.id,'minor',null)}
     if(!has(p.name))GP.set(p.id,'name',c.name||'');if(c.union&&!has(p.union))GP.set(p.id,'union',c.union);if(c.minor&&!(same&&p.minor!=null))GP.set(p.id,'minor',true);
     if(c.home&&!(same&&p.start&&(p.start.v||p.start.m==='addr')))GP.set(p.id,'start.v',c.home);
     const pv=priv(c.id);const ct=GP.contact(p.id)||{};if(canContactEdit())for(const k of ['cell','email','gName','gCell','gEmail','gRel','dob'])if(pv[k]&&!has(ct[k]))GP.setC(p.id,k,pv[k]);if(pv.agent&&!has(p.agent))GP.set(p.id,'agent',pv.agent);
@@ -460,7 +463,7 @@
     if(round===3&&!out){if(!GP.nameOf(p)||mine)GP.set(p.id,'book','Offer out')}
     else if(mine&&(p.book==='Confirmed'||p.book==='Offer out'))GP.set(p.id,'book',out==='Passed'?'Passed':'')}
   function bgRelease(c,on){const h=H();if(!h)return;const id='clr~bg'+c.id.slice(5);const r=roleOf((c.roles||[])[0]);const cur=h.get(id);
-    if(on&&!cur&&h.canEdit(['clear']))h.put(id,{t:'clr',ar:'clear',w:['clear'],d:{kind:'bg',n:c.name||'',as:r?nice(r.name):'Background',days:r?r.days.join(', '):'',minor:!!c.minor,st:1,at:Date.now()}});
+    if(on&&!cur&&h.canEdit(['clear']))h.put(id,{t:'clr',ar:'clear',w:['clear'],d:{kind:'bg',n:c.name||'',as:r?nice(r.name):'Background',days:r?r.days.join(', '):'',minor:bgKid(c),st:1,at:Date.now()}});
     else if(on&&cur&&h.canEdit(['clear'])&&cur.d&&cur.d.n!==c.name)h.put(id,{t:'clr',ar:'clear',w:['clear'],d:Object.assign({},cur.d,{n:c.name||''})})}
   function newSesGo(){const kind=(document.getElementById('csNK')||{}).value||'Auditions';const date=(document.getElementById('csND')||{}).value||'';const c=cfg();
     const id='cses~'+nid();put('cses',{id,kind,date:date||(kind==='Callbacks'?c.dates.cb:c.dates.aud)||'',start:kind==='Self-tapes'?null:600,end:kind==='Self-tapes'?null:780,slot:kind==='Callbacks'?20:10,place:'',reader:'',sl:{}});selS=id;closeModal();render()}
@@ -554,7 +557,9 @@
     copyBd(btn){copy(bdText(false).join('\n\n'),btn)},
     print(on){GroveLook.open(printItems(),on,'Casting')},
     // for the Roster, the hub and the sample
-    bgConfirmed(){try{return cands().filter(c=>c.bg&&c.bst==='Confirmed').map(c=>{const r=roleOf((c.roles||[])[0]);return {id:c.id,name:c.name,role:r?r.name:'',rk:r?r.rk:'',days:bgDays(c),home:c.home||'',minor:!!c.minor,cell:priv(c.id).cell||'',gd:priv(c.id).gName||'',need:r?+r.need||0:0,scs:r?r.scs:[]}})}catch(x){return []}},
+    // each part of the crowd marked a minor that has nobody in it yet
+    bgKids(){try{return roles().filter(r=>r.kind==='bg'&&r.minor).map(r=>({rk:r.rk,name:r.name}))}catch(x){return []}},
+    bgConfirmed(){try{return cands().filter(c=>c.bg&&c.bst==='Confirmed').map(c=>{const r=roleOf((c.roles||[])[0]);return {id:c.id,name:c.name,role:r?r.name:'',rk:r?r.rk:'',days:bgDays(c),home:c.home||'',minor:bgKid(c),cell:priv(c.id).cell||'',gd:priv(c.id).gName||'',need:r?+r.need||0:0,scs:r?r.scs:[]}})}catch(x){return []}},
     // a walk-on added in Clearances on the day: a confirmed background person on WALK-ONS, on that day (Clearances keeps the release)
     walkOn(name,day){if(!canEdit())return null;const c=cfg();if(!roles().some(r=>r.rk===WALK)){c.extra.push({rk:WALK,name:'WALK-ONS'});putCfg(c)}
       const id='cand~'+nid();put('cand',{id,bg:true,name:String(name||'').trim(),roles:[WALK],bst:'Confirmed',days:day!=null?String(day):'',free:''});const x=get(id);if(x)bgRelease(x,true);return id},

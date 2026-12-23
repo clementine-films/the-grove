@@ -81,13 +81,16 @@
   function addCss(){if(document.getElementById('gpCss'))return;const s=document.createElement('style');s.id='gpCss';s.textContent=css;document.head.appendChild(s)}
 
   // ---------- reading
-  const recs=()=>{const h=H();return h?h.all('pp').map(r=>{const p=Object.assign({},r.d||{},{id:r.id});if(p.roles&&p.roles.some(x=>FOLD[x.dept]))p.roles=p.roles.map(x=>FOLD[x.dept]?Object.assign({},x,{dept:FOLD[x.dept]}):x);return p}):[]};
-  const get=id=>{const h=H();const r=h&&h.get(id);return r?Object.assign({},r.d||{},{id}):null};
+  const recs=()=>{const h=H();return h?h.all('pp').map(r=>{const p=Object.assign({},r.d||{},{id:r.id});if(p.roles&&p.roles.some(x=>FOLD[x.dept]))p.roles=p.roles.map(x=>FOLD[x.dept]?Object.assign({},x,{dept:FOLD[x.dept]}):x);return kid(p)}):[]};
+  // a role marked a minor in Script Desk is one here until someone says otherwise in People (mnS = from Script Desk, never stored)
+  const roleKid=(cat,n)=>{n=String(n||'').replace(/\s*\(\d+\)\s*$/,'').trim().toLowerCase();return !!n&&Object.values(typeof EL==='undefined'?{}:EL).some(e=>e.cat===cat&&e.minor&&String(e.name).trim().toLowerCase()===n)};
+  function kid(p){if(p&&p.minor==null&&(p.kind==='cast'?(CAST[p.ck]||{}).minor:p.kind==='dp'?roleKid('Featured Extras',p.role):false)){p.minor=true;p.mnS=1}return p}
+  const get=id=>{const h=H();const r=h&&h.get(id);return r?kid(Object.assign({},r.d||{},{id})):null};
   const castId=ck=>'pp~c'+String(ck).replace(/[^A-Za-z0-9]/g,'_');
   const dpId=role=>'pp~d'+String(role).toLowerCase().replace(/[^a-z0-9]+/g,'_');
-  function castPP(ck){const id=castId(ck);return get(id)||{id,kind:'cast',ck:String(ck),_new:true}}
+  function castPP(ck){const id=castId(ck);return get(id)||kid({id,kind:'cast',ck:String(ck),_new:true})}
   function dpRoles(){const set=new Set();for(const k in S){const v=S[k].d&&S[k].d['Featured Extras'];String(v||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>set.add(x))}return [...set].sort()}
-  function dpPP(role){const id=dpId(role);return get(id)||{id,kind:'dp',role,_new:true}}
+  function dpPP(role){const id=dpId(role);return get(id)||kid({id,kind:'dp',role,_new:true})}
   // contacts are also read off a tool (Members & access invites from People): the production's own handle then
   const HC=()=>H()||(window.GroveShell&&GroveShell.handle&&GroveShell.handle());
   const contact=id=>{const h=HC();return (h&&h.sens&&h.sens(id))||{}};
@@ -125,7 +128,7 @@
   const startLabel=p=>{const s=p.start||{};if(s.m==='addr'){const a=contact(p.id).addr;return a?(canContact()?a:'Home address (private)'):''}return s.v||''};
 
   // ---------- writing
-  function put(p){const h=H();if(!h)return false;const d=Object.assign({},p);delete d.id;delete d._new;return h.put(p.id,{t:'pp',ar:'people',w:['people','call'],d})}
+  function put(p){const h=H();if(!h)return false;const d=Object.assign({},p);delete d.id;delete d._new;if(d.mnS&&d.minor===true)delete d.minor;delete d.mnS;return h.put(p.id,{t:'pp',ar:'people',w:['people','call'],d})}
   function set(id,path,v,rr){if(!canEdit())return;let p=get(id);
     if(!p){const ck=id.startsWith('pp~c')?Object.keys(CAST).find(k=>castId(k)===id):null;p=ck!=null?castPP(ck):id.startsWith('pp~d')?dpPP(dpRoles().find(r=>dpId(r)===id)||''):{id,kind:'crew'}}
     if(path==='name'&&p.kind==='cast'&&CAST[p.ck]){CAST[p.ck].actor=v;saveSoon()}
@@ -441,7 +444,7 @@
     pickLoc,locSet,ownSet,locRename,newLoc,newLocGo,assign,unq,locSearch(v){locQ=v;render();const i=document.querySelector('.gp-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     pickOp(id){opSel=id;render()},opSet,newOp,opDel,lqDo,
     // for Travel and Call Sheets
-    all:recs,get,nameOf,contact,castId,dpId,castPP,dpPP,dpRoles,crewRoles,deptOrder,ops,meetOf,homeOpts,startLabel,castDays,dpDays,DEPTS,
+    all:recs,roleKid,get,nameOf,contact,castId,dpId,castPP,dpPP,dpRoles,crewRoles,deptOrder,ops,meetOf,homeOpts,startLabel,castDays,dpDays,DEPTS,
     seed(h,o){for(const p of o.people||[]){const d=Object.assign({},p);const id=d.id;delete d.id;const c=d.contact;delete d.contact;h.put(id,{t:'pp',ar:'people',w:['people','call'],d});if(c)h.sensPut(id,'contact',c)}
       for(const x of o.ops||[]){const d=Object.assign({},x);const id=d.id;delete d.id;h.put(id,{t:'op',ar:'loc',w:['loc','call'],d})}}};
 })();

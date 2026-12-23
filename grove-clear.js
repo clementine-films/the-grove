@@ -128,7 +128,7 @@
   const cfg=()=>{const h=H();const r=h&&h.get('clear');return Object.assign({ign:{},cp:{},post:{}},r&&r.d?JSON.parse(JSON.stringify(r.d)):{})};
   const putCfg=c=>{const h=H();if(h&&canEdit())h.put('clear',{t:'clear',ar:'clear',w:['clear'],d:c})};
   const all=t=>{const h=H();if(!h)return [];const out=[];for(const [id,r] of h.records)if(r&&!r.x&&r.t===t&&r.d)out.push(Object.assign({},r.d,{id}));return out.sort((a,b)=>(a.at||0)-(b.at||0))};
-  const get=id=>{const h=H();if(/^cl[pi]~(sd|bk)/.test(String(id))){const v=(String(id)[2]==='p'?(typeof permits==='function'?permits():[]):(typeof certs==='function'?certs():[])).find(p=>p.id===id);if(v)return Object.assign({},v)}const r=h&&h.get(id);if(r&&r.d&&!r.x)return Object.assign({},r.d,{id});if(String(id).startsWith('clp~sd')&&typeof permits==='function')return permits().find(p=>p.id===id)||null;if(String(id).startsWith('cli~sd')&&typeof certs==='function')return certs().find(p=>p.id===id)||null;return null};
+  const get=id=>{const h=H();if(/^cl[pi]~(sd|bk|wk)/.test(String(id))){const v=(String(id)[2]==='p'?(typeof permits==='function'?permits():[]):(typeof certs==='function'?certs():[])).find(p=>p.id===id);if(v)return Object.assign({},v)}const r=h&&h.get(id);if(r&&r.d&&!r.x)return Object.assign({},r.d,{id});if(String(id).startsWith('clp~sd')&&typeof permits==='function')return permits().find(p=>p.id===id)||null;if(String(id).startsWith('cli~sd')&&typeof certs==='function')return certs().find(p=>p.id===id)||null;return null};
   function put(t,o){const h=H();if(!h||!canEdit())return;const d=Object.assign({},o);delete d.id;h.put(o.id,{t,ar:'clear',w:['clear'],d})}
   const runs=a=>{const out=[];for(let i=0;i<a.length;i++){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;out.push(j>i+1?`${a[i]}–${a[j]}`:j>i?`${a[i]}, ${a[j]}`:`${a[i]}`);i=j}return out.join(', ')};
   const daysTxt=d=>d.length?`Day${d.length>1?'s':''} ${runs(d)}`:'';
@@ -601,6 +601,29 @@
   const PST=['To apply','Applied','Approved','Denied'];
   const ISSUERS=['MOME','NYC Parks','School','Federal agency','State agency','Police','Property owner','Other'];
   const PKINDS=['Permit','Fee waiver','Approval','Other'];
+  // what a permit is, in Script Desk's own list (its ids), so a type changed here is that type there
+  const PTYPES=[['city','City or County Film Permit'],['state','State or Federal Land'],['parks','Parks Department'],['street','Street, Sidewalk or Lane Closure'],['parking','Parking Permit or No-Parking Signs'],['police','Police or Traffic Control'],['fire','Fire Department'],['drone','Drone or Aviation'],['transit','Transit'],['ports','Ports and Waterways'],
+    ['building','Building Management or Board Approval'],['business','Business or Shop Permission'],['neighbors','Neighbor Notification or Sign-Offs'],['school','School Production Approval'],['campus','Campus Location or Facilities Booking']];
+  const ptName=k=>(PTYPES.find(x=>x[0]===k)||['',''])[1];const isPt=(n,k)=>!!k&&String(n||'').trim().toLowerCase()===ptName(k).toLowerCase();
+  /* A child's work permit (Part 4, Dec 23) is one record, and it lives here on every production. The children come from People, Casting
+     and Script Desk (kids). On an NYU production each has a row at once, because the Production Book asks for it and reads this status;
+     on any other it is suggested. r.kid = whose it is; r.kn = the child's name as listed. */
+  const U=v=>String(v||'').trim().toUpperCase();
+  function kids(){const out=[];const seen=new Set();const add=(id,name,who,as,rk)=>{if(seen.has(id))return;seen.add(id);out.push({id,rk,name:U(name),who:who||'',as:U(as||name)})};
+    try{Object.keys(CAST).forEach(k=>{const p=GrovePeople.castPP(k);if(p.minor)add(p.id,CAST[k].ch,GrovePeople.nameOf(p))});
+      GrovePeople.dpRoles().forEach(r=>{const p=GrovePeople.dpPP(r);if(p.minor)add(p.id,r,p.name)});
+      const B=(window.GroveCast?GroveCast.bgConfirmed():[]).filter(c=>c.minor);for(const c of B)add('clr~bg'+c.id.slice(5),c.name||c.role||'Background','',c.role,c.rk);
+      for(const r of window.GroveCast&&GroveCast.bgKids?GroveCast.bgKids():[])if(!B.some(c=>c.rk===r.rk))add(r.rk,r.name)}catch(x){}
+    return out}
+  const isKidP=r=>!!(r.kid||/^minor~/.test(String(r.sdNeed||''))||r.kn);
+  function kidRow(P,k){return P.find(r=>r.kid===k.id)||(k.rk&&P.find(r=>r.kid===k.rk))||P.find(r=>!r.kid&&r.kn&&(r.kn===k.name||r.kn===k.as||r.kn===U(k.who)))||P.find(r=>!r.kid&&!r.kn&&/child work permit|work permit/i.test(r.n||'')&&(r.locs||[]).some(l=>U(l)===k.name||U(l)===U(k.who)))||null}
+  function bookKids(out){const K=kids();for(const k of K){const r=kidRow(out,k);if(r){r.kid=k.id;continue}if(!isNYU())continue;
+      // what the Production Book held for it before this: To Do, Filled, Submitted
+      const b=((((H().get('ssb')||{}).d||{}).it||{})['F5|wk|'+k.id])||{};const g=sdKid(k);
+      out.push({id:'clp~wk~'+k.id.replace(/[^A-Za-z0-9]+/g,'_'),n:'Child Work Permit',kind:'Permit',by:'',locs:[k.name],kn:k.name,kid:k.id,st:+b.s===3?3:+b.s>0?2:1,apprOn:+b.s===3?b.d||'':'',at:0,bk:1,...(g?{sdNeed:g.key+'|other'}:{})})}
+    return out}
+  // Script Desk's list for this child, when it knows of them
+  const sdKid=k=>{const o=sdo();return o&&Array.isArray(o.permits)?o.permits.find(g=>/^minor~/.test(g.key)&&[k.name,k.as].includes(U(g.loc)))||null:null};
   const pst=p=>Math.max(1,Math.min(4,+p.st||1));
   /* Script Desk's permits (Dec 16 audit: they never arrived). Its copy (sdsrc) sends, per location, the permits added there
      (status, issuer, dates) and the ones its scenes still suggest. Each shows here as a permit; the first change made here keeps
@@ -616,7 +639,7 @@
     building:'a',business:'a',neighbors:'a',school:'a',campus:'a',coi:'i',ai:'i',agreement:'l'};
   const home=t=>PMHOME[t]||'';
   const sdItem=id=>{const o=sdo();if(!o||!Array.isArray(o.permits))return null;for(const g of o.permits)for(const p of g.L||[])if(p.id===id)return {g,p};return null};
-  const sdType=r=>r.sdNeed?String(r.sdNeed).split('|')[1]:r.sdOf?((sdItem(r.sdOf)||{}).p||{}).type||'':'';
+  const sdType=r=>r.ty?r.ty:r.sdNeed?String(r.sdNeed).split('|')[1]:r.sdOf?((sdItem(r.sdOf)||{}).p||{}).type||'':'';
   const inPermits=r=>{const t=sdType(r);return !t||['p','a'].includes(home(t))};
   /* records made by the 08:50 build (every Script Desk type in Permits) move to their homes once: certificates → Insurance,
      approvals get kind Approval, agreements and the left-out types leave Permits (Script Desk keeps its own) */
@@ -629,16 +652,20 @@
         if(r.sdOf){d.sdOf=r.sdOf;d.ged=r.ged||Date.now()}if(r.sdNeed){d.sdNeed=r.sdNeed;d.ged=r.ged||Date.now()}
         h.put(r.sdOf?'cli~sd'+r.sdOf:'cli~'+r.id.slice(4),{t:'cli',ar:'clear',w:['clear'],d});h.remove(r.id);continue}
       if(t&&!['p','a'].includes(home(t)))h.remove(r.id)}}catch(x){}migOn=false}
-  function permits(){const R=all('clp').filter(inPermits);const out=R.filter(r=>!r.sdOf);const o=sdo();if(!o||!Array.isArray(o.permits))return out;
-    for(const g of o.permits)for(const p of g.L||[]){if(!['p','a'].includes(home(p.type)))continue;const need=out.find(r=>r.sdNeed===g.key+'|'+p.type);
-      if(need){need.sdId=p.id;if((p.ed||0)>(need.ged||0)){need.st=SDST[p.status]||need.st;['by','from','to','contact','note'].forEach(k=>{if(p[k])need[k]=p[k]})}continue}
+  function permits(){const R=all('clp').filter(inPermits);const out=R.filter(r=>!r.sdOf);const o=sdo();for(const r of out)if(/^minor~/.test(String(r.sdNeed||''))&&!r.kn){const g=o&&(o.permits||[]).find(x=>x.key===r.sdNeed.split('|')[0]);r.kn=U(g?g.loc:(r.locs||[])[0])}
+    if(!o||!Array.isArray(o.permits))return bookKids(out);
+    for(const g of o.permits)for(const p of g.L||[]){if(!['p','a'].includes(home(p.type)))continue;const isK=/^minor~/.test(g.key);const need=out.find(r=>r.sdId===p.id)||out.find(r=>r.sdNeed&&!r.sdId&&(r.ty!=null?r.sdNeed.split('|')[0]+'|'+(r.ty||'other'):r.sdNeed)===g.key+'|'+p.type)||(isK?out.find(r=>r.kid&&!r.sdNeed&&!r.sdId&&(r.kn||U((r.locs||[])[0]))===U(g.loc)):null);
+      if(need){need.sdId=p.id;if(isK)need.kn=U(g.loc);else if(need.ty===undefined)need.ty=p.type==='other'?'':p.type;if((p.ed||0)>(need.ged||0)){need.st=SDST[p.status]||need.st;if(p.type!=='other'&&!isK)need.ty=p.type;['by','from','to','contact','note'].forEach(k=>{if(p[k])need[k]=p[k]})}continue}
       const rec=R.find(r=>r.sdOf===p.id);if(SDST[p.status]===0&&!(rec&&(rec.ged||0)>(p.ed||0)))continue;
-      const base={id:'clp~sd'+p.id,sd:p.id,n:p.name,by:p.by||'',kind:home(p.type)==='a'?'Approval':'Permit',locs:[g.loc],st:SDST[p.status]||1,from:p.from||'',to:p.to||'',contact:p.contact||'',note:p.note||'',at:0};
+      const base={id:'clp~sd'+p.id,sd:p.id,ty:isK||p.type==='other'?'':p.type,...(isK?{kn:U(g.loc)}:{}),n:p.name,by:p.by||'',kind:home(p.type)==='a'?'Approval':'Permit',locs:[g.loc],st:SDST[p.status]||1,from:p.from||'',to:p.to||'',contact:p.contact||'',note:p.note||'',at:0};
       out.push(rec&&(rec.ged||0)>(p.ed||0)?Object.assign(base,rec,{id:base.id,sd:p.id}):base)}
-    return bookCerts(out)}
-  function sdNeeds(h0){h0=h0||'pa';const o=sdo();if(!o||!Array.isArray(o.permits))return [];const no=new Set(noK());const have=all('clp').concat(all('cli')).filter(r=>r.sdNeed).map(r=>r.sdNeed);
-    const out=[];for(const g of o.permits)for(const n of g.need||[]){const k=g.key+'|'+n.type;if(!home(n.type)||!h0.includes(home(n.type))||no.has(k)||have.includes(k))continue;out.push({k,loc:g.loc,key:g.key,type:n.type,n:n.name})}return out}
-  const pIn=p=>[(p.locs||[]).join(' · '),p.days?'Days '+p.days:''].filter(Boolean).join(' · ');
+    return bookKids(out)}
+  function sdNeeds(h0){h0=h0||'pa';const o=sdo()||{permits:[]};if(!Array.isArray(o.permits))o.permits=[];const no=new Set(noK());const nyu=isNYU(),KS=h0.includes('p')?kids():[],KP=KS.length?permits():[];const have=all('clp').concat(all('cli')).filter(r=>r.sdNeed).map(r=>r.sdNeed);
+    const out=[];for(const g of o.permits)for(const n of g.need||[]){const k=g.key+'|'+n.type;if(!home(n.type)||!h0.includes(home(n.type))||no.has(k)||have.includes(k))continue;if(/^minor~/.test(g.key)&&(nyu||KP.some(r=>r.kn===U(g.loc)||KS.some(q=>q.id===r.kid&&[q.name,q.as].includes(U(g.loc))))))continue;out.push({k,loc:g.loc,key:g.key,type:n.type,n:n.name})}
+    // a child marked only here (People, Casting)
+    if(!nyu)for(const q of KS){const k='kid~'+q.id+'|other';if(no.has(k)||kidRow(KP,q)||sdKid(q))continue;out.push({k,loc:q.name,key:'kid~'+q.id,type:'other',n:'Child Work Permit',kid:q.id})}
+    return out}
+  const pIn=p=>[p.kid?(k=>k&&k.who&&U(k.who)!==k.name?k.name+' · '+k.who:'')(kids().find(k=>k.id===p.kid))||(p.locs||[]).join(' · '):(p.locs||[]).join(' · '),p.days?'Days '+p.days:''].filter(Boolean).join(' · ');
   const pValid=p=>p.from||p.to?[md(p.from),md(p.to)].filter(Boolean).join(' – '):'';
   let psel=null,pq='';
   function permitsHTML(){const P=permits(),ed=canEdit();
@@ -653,20 +680,20 @@
     for(const k of PKINDS){const R=P.filter(p=>(p.kind||'Permit')===k).filter(show);if(!R.length)continue;h+=grp('p:'+k,k==='Permit'?'Permits':k==='Fee waiver'?'Fee waivers':k==='Approval'?'Approvals':k==='Insurance certificate'?'Insurance certificates':'Other',String(R.length),tbl(W,HD,R.map(row).join('')),'',true)}
     const NS=sdNeeds();if(NS.length)h+=grp('p:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false);
     return h}
-  function permitPanel(id){const p=get(id);if(!p)return '';const ed=canEdit(),dis=ed?'':'disabled',s=pst(p),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
+  function permitPanel(id){const p=permits().find(x=>x.id===id)||get(id);if(!p)return '';const ed=canEdit(),dis=ed?'':'disabled',s=pst(p),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
     const F=(l,k,o)=>`<label${o&&o.full?' class="full"':''}><span>${l}</span><input ${o&&o.type?`type="${o.type}"`:''} value="${e(p[k]??'')}" ${dis} onchange="GroveClear.pset('${id}','${k}',this.value)"></label>`;
     const Sel=(l,k,opts)=>`<label><span>${l}</span><select ${dis} onchange="GroveClear.pset('${id}','${k}',this.value)">${(opts.includes(p[k]||'')?opts:[p[k]].concat(opts)).map(x=>`<option ${(p[k]||'')===x?'selected':''}>${e(x)}</option>`).join('')}</select></label>`;
     const L=typeof LOCS==='undefined'?[]:Object.keys(LOCS).filter(n=>(LOCS[n]||{}).stage!=='Dropped');
     return `<div class="clp"><div class="hd"><input class="nm" aria-label="Permit" value="${e(p.n||'')}" ${dis} onchange="GroveClear.pset('${id}','n',this.value)"><button class="cl-btn" aria-label="Close" onclick="GroveClear.ppick(null)">✕</button></div>
       <div class="steps">${PST.map((w,i)=>`<button type="button" class="${s===i+1?(i===3?'no':'on'):(i<s&&s<4?'past':'')}" ${dis} onclick="GroveClear.pset('${id}','st',${i+1})">${w}</button>`).join('')}</div>
-      <div class="g2">${Sel('Issued by','by',['',...ISSUERS])}${Sel('Kind','kind',PKINDS)}${F('Permit number','num')}${F('Contact','contact')}</div>
-      <details open><summary>Covers</summary><div class="cl-locs">${L.map(n=>`<label class="cl-lk"><input type="checkbox" ${dis} ${(p.locs||[]).includes(n)?'checked':''} onchange="GroveClear.ploc('${id}',${e(JSON.stringify(n))},this.checked)"> ${e(n)}</label>`).join('')||'No locations yet.'}</div><div class="g2" style="margin-top:10px">${F('Days','days')}</div></details>
+      <div class="g2">${p.kn||p.kid?'':`<label class="full"><span>Type</span><select ${dis} onchange="GroveClear.pset('${id}','ty',this.value)"><option value="">Other</option>${PTYPES.map(([k,n])=>`<option value="${k}" ${p.ty===k?'selected':''}>${e(n)}</option>`).join('')}</select></label>`}<label><span>Issued by</span><input list="clIss" value="${e(p.by||'')}" ${dis} onchange="GroveClear.pset('${id}','by',this.value.trim())"><datalist id="clIss">${ISSUERS.map(x=>`<option value="${e(x)}">`).join('')}</datalist></label>${Sel('Kind','kind',PKINDS)}${F('Permit number','num')}${F('Contact','contact')}</div>
+      <details open><summary>Covers</summary>${p.kn||p.kid?`<div><b>${e(pIn(Object.assign({},p,{days:''})))}</b></div>`:''}<div class="cl-locs" ${p.kn||p.kid?'hidden':''}>${L.map(n=>`<label class="cl-lk"><input type="checkbox" ${dis} ${(p.locs||[]).includes(n)?'checked':''} onchange="GroveClear.ploc('${id}',${e(JSON.stringify(n))},this.checked)"> ${e(n)}</label>`).join('')||'No locations yet.'}</div><div class="g2" style="margin-top:10px">${F('Days','days')}</div></details>
       <details open><summary>Dates</summary><div class="g2">${F('Applied','appOn',{type:'date'})}${F('Approved','apprOn',{type:'date'})}${F('Valid from','from',{type:'date'})}${F('Valid to','to',{type:'date'})}</div></details>
       <details open><summary>Paper</summary><div class="g2">${file?`<div class="full cl-file"><b>${e((file.d||{}).n||'File')}</b><button class="cl-a" onclick="GroveClear.viewFile('clx~${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}')">Remove</button>`:''}</div>`
         :ed?`<div class="full cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0])" onclick="GroveClear.upload('${id}')">${busy[id]?'Adding…':'Drop the permit here, or choose a file'}</div>`:''}${F('Or a link to it','link',{full:1})}</div></details>
       ${mon?`<details ${num(m.fee)!=null?'open':''}><summary>Money</summary><div class="g2"><label><span>Fee</span><input class="n" value="${num(m.fee)==null?'':money(num(m.fee))}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','fee',this.value)"></label><label><span>Account</span>${acctSel(id,m.acct||'3505',em)}</label>${m.bud?`<div class="full"><button class="cl-a" onclick="GroveShell.tool('budget')">Budget line</button></div>`:''}</div></details>`:''}
       <details ${p.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.pset('${id}','note',this.value)">${e(p.note||'')}</textarea></details>
-      ${ed&&!p.sd&&!p.sdOf?`<div><button class="cl-btn s" onclick="GroveClear.pdel('${id}',this)">Delete</button></div>`:''}</div>`}
+      ${ed&&!p.sd&&!p.sdOf&&!p.bk?`<div><button class="cl-btn s" onclick="GroveClear.pdel('${id}',this)">Delete</button></div>`:''}</div>`}
   // permit fees wait in the budget's Incoming like license fees (3505 Permits unless she picks another account)
   const psig=(p,m)=>[m.acct||'3505',p.n,pst(p)===4?0:(num(m.fee)??'')].join('|');
   function pincFacts(){if(!seeMoney())return [];const out=[];for(const p of permits()){const m=mny(p.id);if(num(m.fee)==null&&!m.bud)continue;const s=psig(p,m);if(s===m.bud||s===m.den)continue;out.push({p,m,s})}return out}
@@ -796,20 +823,33 @@
     psearch(v){pq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
     ppick(id){psel=id;render()},
     padd(){if(!canEdit())return;const id='clp~'+nid();put('clp',{id,n:'New permit',kind:'Permit',st:1,locs:[],at:Date.now()});open.set('p:Permit',true);psel=id;render();setTimeout(()=>{const i=document.querySelector('.clp .nm');if(i){i.focus();i.select()}},40)},
-    pset(id,k,v){const p=get(id);if(!p||!canEdit())return;if(k==='st')p.st=+v;else if(k==='n')p.n=String(v).trim()||p.n;else p[k]=v;if(p.sd){p.sdOf=p.sd;delete p.sd}p.ged=Date.now();put('clp',p);render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
-    pneed(k,yes){if(!canEdit())return;const n=sdNeeds('pai').find(x=>x.k===k);if(!n)return;if(yes){if(home(n.type)==='i'){put('cli',{id:'cli~'+nid(),ven:n.loc,what:n.type==='ai'?'Additional insured':'COI',ai:n.type==='ai'?n.loc:'',due:'',st:1,sdNeed:k,ged:Date.now(),at:Date.now()})}else put('clp',{id:'clp~'+nid(),n:n.n,kind:home(n.type)==='a'?'Approval':'Permit',st:1,locs:[n.loc],sdNeed:k,ged:Date.now(),at:Date.now()})}else put('clpno',{id:'clpno',k:noK().concat(k)});render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
+    pset(id,k,v){const p=get(id);if(!p||!canEdit())return;{const w=permits().find(x=>x.id===id);if(w&&w.sdId)p.sdId=w.sdId;if(w&&w.kid)p.kid=w.kid}delete p.bk;delete p.kn;
+      // a new type brings its name, unless the permit was given its own
+      if(k==='ty'){if(!p.n||isPt(p.n,p.ty)||p.n==='New permit'||p.n==='Other')p.n=ptName(v)||p.n;p.ty=v;if(home(v)==='a')p.kind='Approval';else if(p.kind==='Approval')p.kind='Permit'}else if(k==='st')p.st=+v;else if(k==='n')p.n=String(v).trim()||p.n;else p[k]=v;if(p.sd){p.sdOf=p.sd;delete p.sd}p.ged=Date.now();put('clp',p);render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
+    pneed(k,yes){if(!canEdit())return;const n=sdNeeds('pai').find(x=>x.k===k);if(!n)return;if(yes){if(home(n.type)==='i'){put('cli',{id:'cli~'+nid(),ven:n.loc,what:n.type==='ai'?'Additional insured':'COI',ai:n.type==='ai'?n.loc:'',due:'',st:1,sdNeed:k,ged:Date.now(),at:Date.now()})}else put('clp',{id:'clp~'+nid(),n:n.n,kind:home(n.type)==='a'?'Approval':'Permit',st:1,locs:[n.loc],...(n.type==='other'?{}:{ty:n.type}),...(n.kid?{kid:n.kid}:{sdNeed:k}),ged:Date.now(),at:Date.now()})}else put('clpno',{id:'clpno',k:noK().concat(k)});render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
     // what goes back to Script Desk: status changes, permits added from its suggestions, suggestions turned down
-    sdOut(){const pm={},add=[],no=[];const P=permits();for(const r of all('clp')){if(r.sdOf&&r.ged){const v=P.find(x=>x.sd===r.sdOf||x.id==='clp~sd'+r.sdOf)||r;pm[r.sdOf]={status:STSD[pst(v)],by:v.by||'',from:v.from||'',to:v.to||'',contact:v.contact||'',note:v.note||'',ed:r.ged}}
-      if(r.sdNeed){const [key,type]=r.sdNeed.split('|');const v=P.find(x=>x.id===r.id)||r;if(v.sdId)pm[v.sdId]={status:STSD[pst(r)],by:r.by||'',from:r.from||'',to:r.to||'',contact:r.contact||'',note:r.note||'',ed:r.ged||0};else add.push({key,type,name:r.n,status:STSD[pst(r)],by:r.by||'',ed:r.ged||0})}}
+    sdOut(){const pm={},add=[],no=[];const P=permits();
+      // the type and the name go back too; a child's permit stays a child's permit
+      const tn=v=>v.kid||v.kn?{}:{type:v.ty||'other',name:isPt(v.n,v.ty)?'':v.n||''};
+      for(const r of all('clp')){
+      // a child marked here, once Script Desk knows them: their permit goes under their name there
+      if(r.kid&&!r.sdNeed&&!r.sdOf){const v=P.find(x=>x.id===r.id)||r;const q=kids().find(k=>k.id===r.kid),g=q&&sdKid(q);if(v.sdId)pm[v.sdId]={status:STSD[pst(r)],by:r.by||'',from:r.from||'',to:r.to||'',contact:r.contact||'',note:r.note||'',ed:r.ged||0};else if(g)add.push({key:g.key,type:'other',name:r.n,status:STSD[pst(r)],by:r.by||'',ed:r.ged||0});continue}
+      if(r.sdOf&&r.ged){const v=P.find(x=>x.sd===r.sdOf||x.id==='clp~sd'+r.sdOf)||r;pm[r.sdOf]={status:STSD[pst(v)],by:v.by||'',from:v.from||'',to:v.to||'',contact:v.contact||'',note:v.note||'',ed:r.ged,...tn(v)}}
+      if(r.sdNeed){const [key,type]=r.sdNeed.split('|');const v=P.find(x=>x.id===r.id)||r;if(v.sdId)pm[v.sdId]={status:STSD[pst(r)],by:r.by||'',from:r.from||'',to:r.to||'',contact:r.contact||'',note:r.note||'',ed:r.ged||0,...tn(v)};else add.push({key,type:r.ty!=null?r.ty||'other':type,name:r.n,status:STSD[pst(r)],by:r.by||'',ed:r.ged||0})}}
       for(const r of all('cli')){const v=certs().find(x=>x.id===r.id)||r;if(r.sdOf&&r.ged)pm[r.sdOf]={status:SDI[+r.st||1],ed:r.ged};else if(r.sdNeed){if(v.sdId)pm[v.sdId]={status:SDI[+r.st||1],ed:r.ged||0};else{const [key,type]=r.sdNeed.split('|');add.push({key,type,name:r.what||'',status:SDI[+r.st||1],by:'',ed:r.ged||0})}}}
       // a location's agreement (Releases › Locations) answers Script Desk's "Location agreement" for the scenes shot there
       try{const o=sdo();if(o&&Array.isArray(o.permits)&&typeof LOCS!=='undefined')for(const g of o.permits){const nums=new Set((g.scenes||[]).map(String));const locs=[...new Set(Object.keys(S).filter(k=>nums.has(k)||nums.has(k.split(' pt ')[0])).map(k=>(S[k]||{}).loc).filter(Boolean))];if(!locs.length)continue;
         const rel=locs.map(n=>(LOCS[n]||{}).rel||'');const st=rel.every(x=>x==='Signed')?'Approved':rel.some(x=>x==='Sent'||x==='Signed')?'Applied':'';if(!st)continue;
         const p=(g.L||[]).find(x=>x.type==='agreement');if(p){if(p.status!==st)pm[p.id]={status:st,ed:Date.now()}}else add.push({key:g.key,type:'agreement',name:'',status:st,by:'',ed:Date.now()})}}catch(x){}
-      noK().forEach(k=>no.push(k));
+      noK().forEach(k=>{if(!/^kid~/.test(k))no.push(k)});
       // clearances worked on here that came from Script Desk's list: their status goes back
       const cl={};for(const c of all('clc')){if(!c.sdk||!c.ged)continue;const st=cst(c);cl[c.sdk]={status:c.nn?'Not needed':st===3?'Cleared':st===2?'Requested':'Open',ed:c.ged}}
-      return {pm,pmAdd:add,pmNo:no,cl}},
+      // everything of Script Desk's that is kept here now: it is read-only there from then on, edited here yet or not
+      const have=new Set();{const o=sdo();if(o)for(const g of o.permits||[])for(const p of g.L||[])if(home(p.type))have.add(p.id)}
+      for(const k in SCRIPTS)for(const c of (SCRIPTS[k]||{}).cl||[])if(c.id)have.add(c.id);
+      return {pm,pmAdd:add,pmNo:no,cl,have:[...have].sort()}},
+    // the Production Book's Work Permit row: {id, st 1–4, w, on, file}
+    kidPermit(pid){try{const p=permits().find(x=>x.kid===pid);if(!p)return null;const f=H().get('clx~'+p.id.slice(4));return {id:p.id,st:pst(p),w:PST[pst(p)-1],on:p.apprOn||'',file:f&&f.d&&f.d.u?{u:f.d.u,n:f.d.n||''}:p.link?{link:p.link,n:'Kept elsewhere'}:null}}catch(x){return null}},
     ploc(id,n,on){const p=get(id);if(!p||!canEdit())return;const L=new Set(p.locs||[]);if(on)L.add(n);else L.delete(n);p.locs=[...L];put('clp',p);render()},
     pdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){purge(id);psel=null;render()}},
     // other tools read these: Locations (a place's permits), the Timeline, the Wrap Book

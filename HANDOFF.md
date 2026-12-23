@@ -19,7 +19,7 @@ Approved Dec 22, 10:56 PM ("Ok great approved"). 4.15 is done. Spec: `design/pri
 
 **Tested (cloud harness, never her account):** `casprints` 111 at 1440 and 1280, 112 at 390 (every casting print, switch and button twice, long names, 45-person lists); blank 21 at 1440 and 390; `casold` 12 on a production saved by the version before; `tooltop` 21 at 1440 and 390; `sqrep` 9; and prints4 to 8, g6b, cast18, needs, forms2, t47, hire, links, linkel, place, openundo, toolkeys, loc8, fest, hat4, still18, sch. Stopping or failing before this build too: `sides` 4 (lined script), `press18`, `g6use` (Plans Compared is gone), `wbtest` (Permits), `clr` and `wrtest` at one click each. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people on Skins at once, a view-only teammate's Print panel.
 
-**NEXT:** the Script Desk link, Parts 2 to 4 (`design/script-desk-link/PROMPT.md`), then Stage A (6).
+**SCRIPT DESK LINK: ALL PARTS LIVE (Dec 23, board-v1798022517, scriptdesk-v51).** See "SCRIPT DESK LINK AND FEATURED EXTRAS". **NEXT:** Stage A (6), helper text (`design/helper-text/PROMPT.md`); Script Desk Prompt 7 can run at the same time.
 
 ## FESTIVAL PATH: BUILT AND LIVE (Dec 22, evening, board-v1797998021)
 Screen and one-page print, from the approved mock. First view on Festival Plan's Plan page: Path, List, Goals and Trade-Offs, List Test, What If, Surprises, every play. Festival Path replaced the Festival Plans Compared print. Production Timeline print untouched.
@@ -311,7 +311,16 @@ Was: RECONCILE (Dec 21, 4:00 AM): run RECONCILE-PROMPT.md once fix-1 finished it
 - The sample still saves its Regular the old way on purpose, so it shows the choosing.
 - Tests: `hire.mjs` 33 at 1440 and 390 (made and saved by the version before, opened by this one); script-desk `grovekid.mjs` 10. Failing before and after, not touched: credits 1, clr and dpr one step each.
 
-**NEXT: Part 2, then Part 3, then Part 4 (13 to 17; 11, 12 and 18 are done: 12, the breakdown colors and marks, went live with Prints Group 5, see that section). Part 5 is done: 19 and 20 were finished with Part 1.**
+**PART 4, ITEMS 13 TO 17: BUILT AND LIVE (Dec 23, board-v1798022517; script-desk scriptdesk-v51).** Checked first: 17 already worked (Script Desk sends both lists whole; a general flag arrives as Other with its category in the note), and dates, contact, note and issuer already went back for 16. The rest was new.
+- 13. Permits is the home. `kids()` in grove-clear.js = every child from People, Casting and Script Desk; `r.kid` = whose permit it is. NYU: a row per child at once (`clp~wk~`, stored when first touched); elsewhere suggested. The Production Book's Work Permit row (`kidOf`, `kidH`) shows the permit's status, date and paper, with Open Permit; no buttons of its own. What the Book held before is read once: Submitted = Approved, Filled = Applied; an old upload still shows. Approved counts as submitted in the folder's count.
+- 14. `EL[id].minor` / `minSd` on Featured Extras and Background tags. GrovePeople overlays it (`kid()`, `mnS`, never stored), so People, Casting, releases, call sheets and the Book all see it; Yes or No picked in People wins. Before, not even a Cast minor from Script Desk reached People.
+- 15. `GroveClear.sdOut()` sends `have`: the ids of permits, certificates, agreements and clearances taken in.
+- 16. A Type on each permit (`ty`, Script Desk's ids), Issued By is typed freely with suggestions; type and name go back (`pm.type`, `pm.name`; Script Desk keeps the name as `gn`).
+- FOUND BROKEN, FIXED: on a linked NYU production the Permits page also listed the Production Book's insurance certificates, as "Untitled".
+- Left as is: a permit for a set with no location yet still says "No locations yet" under Covers. A crowd role marked a minor with nobody named is on Permits, not in the Book, until someone is confirmed.
+- Tests: script-desk `blink.mjs` 24 (28 NYU) on new productions and ones saved by the versions before, at 1440, 1280, 390; every Script Desk test at every size; The Grove's pbk 138 (then needs sp_standin.docx), pbkblank, cast18, casprints 111, loc8 85, needs, links, forms2, hire 33, sid 24. Stopping before this build too: clr (one click), linksblank.
+
+**ALL PARTS DONE: 1 to 5.**
 
 **POLISH MOCKS (Dec 21, 3:50 AM): Locations and Scouting mock made, waiting for her round; see "LOCATIONS AND SCOUTING MOCK MADE" in the Polish Stage Plan.**
 

@@ -188,14 +188,15 @@
     {const sdCast=new Set();for(const x of o.scenes||[])for(const nm of x.cast||[])sdCast.add(castKey(nm));for(const k in CAST)if(CAST[k].gch&&sdCast.has(castKey(CAST[k].ch)))delete CAST[k].gch;
      const sdEls=new Set();for(const x of o.scenes||[])for(const [c,items] of (x.bd||[]))for(const it of items||[])sdEls.add(cat(c)+'|'+String(it).trim().toLowerCase());for(const id in EL){const e=EL[id];if(e.gnm&&sdEls.has(e.cat+'|'+e.name.toLowerCase()))delete e.gnm}}
     const nextId=castNext;
-    const seen=new Set(),off=new Set(),fresh=new Set();const sdMin=new Set();
+    const seen=new Set(),off=new Set(),fresh=new Set();const sdMin=new Set(),kidEls=new Set();// kidEls: children tagged as Featured Extras or Background
     matchScenes(o,out.notes,lbl);
     setMoves(o);
     for(const x of o.scenes||[]){let n=sdNum(x.num);if(!n)continue;
       seen.add(n);
       const ie=((x.ie||'INT').replace(/\./g,'').replace(/\s/g,'')||'INT').replace('EXT/INT','INT/EXT');
       const cast=[...new Set((x.cast||[]).map(nm=>{const k=castKey(nm);if(!k)return null;if(!names[k]){const id=nextId();CAST[id]={ch:k,actor:''};names[k]=id}CAST[names[k]].sd=true;return names[k]}).filter(Boolean))].sort((a,b)=>a-b);
-      for(const nm of x.minors||[]){const k=castKey(nm);if(names[k]){CAST[names[k]].minor=true;CAST[names[k]].minSd=1;sdMin.add(names[k])}}
+      for(const nm of x.minors||[]){const k=castKey(nm);if(names[k]){CAST[names[k]].minor=true;CAST[names[k]].minSd=1;sdMin.add(names[k])}
+        else kidEls.add(k)}
       const pgS=String(x.pg||'').trim(),pgE=String(x.pgEnd||'').trim();
       // what Script Desk says now. Old copies sent the raw words after the set ("NIGHT (FLASHBACK)"): read them the same way
       let tod=String(x.tod||'').toUpperCase(),mods=Array.isArray(x.mods)?x.mods.slice():null,rel=x.rel||'';
@@ -212,7 +213,7 @@
       s.src='sd';if(x.key)s.sdk=x.key;if(x.sid)s.sdi=x.sid;s.sdHd=x.hdEd||0;
       // special scenes / safety flags: Script Desk's list as sent (theirs from now on); tags made in The Grove that
       // Script Desk hasn't taken in yet stay (src 'g', see grove-special.js)
-      if(Array.isArray(x.risk)||Array.isArray(x.safe)){const gone=new Set(s.ssx||[]);const sdIds=new Set();
+      if(Array.isArray(x.risk)||Array.isArray(x.safe)){const gone=new Set((s.ssx||[]).concat(o.needsGone||[]));const sdIds=new Set();
         for(const f of ['risk','safe']){const sdL=(x[f]||[]).map(t=>Object.assign({},t,{src:'sd'}));sdL.forEach(t=>sdIds.add(t.id));const pend=(s[f]||[]).filter(t=>t.src==='g');const out=[];
           for(const t of sdL){if(gone.has(t.id))continue;const p=pend.find(y=>y.id===t.id);out.push(p&&(p.ed||0)>(t.gEd||0)?p:t)}
           for(const p of pend)if(!sdL.some(t=>t.id===p.id))out.push(p);
@@ -231,6 +232,7 @@
       if(!onDay(k)&&!hasShots(k)){for(const id of s.sdEls||s.els||[])off.add(id);removeScene(k);cut.push(k)}else{s.cut=true;held.push(k)}}
     // a minor flag Script Desk set and no longer sends comes off (one set here stays)
     for(const k in CAST)if(CAST[k].minSd&&!sdMin.has(+k)){delete CAST[k].minor;delete CAST[k].minSd}
+    for(const e of Object.values(EL)){if(e.cat!=='Featured Extras'&&e.cat!=='Background')continue;if(kidEls.has(castKey(e.name))){e.minor=true;e.minSd=1}else if(e.minSd){delete e.minor;delete e.minSd}}
     tidy(off,fresh,castGone,moved,elGone);
     const rl=reletter();if(rl.length)out.notes.push(lbl+': shots renamed '+list(rl));
     for(const k in SUGC)delete SUGC[k];elMerges=null;
@@ -308,7 +310,7 @@
       for(const id in EL){const e=EL[id];if(!e.gnm||!e.gnm.from)continue;const C=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name===e.cat)||{};const sdc=e.cat==='Featured Extras'?'Day Players':(C.sdn&&C.sdn[0])||e.cat;ren.push({c:sdc,from:e.gnm.from,to:e.name,at:e.gnm.at||0})}
       if(window.GroveHire)ren.push(...GroveHire.movesOut());body.ren=ren}if(window.GroveClear&&GroveClear.sdOut){try{Object.assign(body,GroveClear.sdOut())}catch(x){}}
     // characters whose actor is under 18 (People › Minor) go to Script Desk as minors
-    try{const h=GroveBoard&&GroveBoard.handle&&GroveBoard.handle();const mn=[];if(h)for(const r of h.all('pp')){const p=r.d||{};if(p.kind==='cast'&&p.minor&&p.ck&&CAST[p.ck])mn.push(CAST[p.ck].ch)}body.mn=mn}catch(x){}const j=JSON.stringify(body);if(j===lastOut)return;lastOut=j;
+    try{const h=GroveBoard&&GroveBoard.handle&&GroveBoard.handle();const mn=[];if(h)for(const r of h.all('pp')){const p=r.d||{};if(p.kind==='cast'&&p.minor&&p.ck&&CAST[p.ck])mn.push(CAST[p.ck].ch);if(p.kind==='dp'&&p.minor&&p.role&&Object.values(EL).some(e=>e.cat==='Featured Extras'&&e.name.toLowerCase()===String(p.role).toLowerCase()))mn.push(p.role)}body.mn=mn}catch(x){}const j=JSON.stringify(body);if(j===lastOut)return;lastOut=j;
     col.doc('g_'+PROD.sd.id).set(body,{merge:true}).catch(()=>{lastOut=''})}catch(e){}}
   // a heading field changed here: remember when, so the newer edit wins on both sides
   const HK=['ie','dn','set','mods','story'];
