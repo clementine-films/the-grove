@@ -30,7 +30,9 @@ Screen and one-page print, from the approved mock. First view on Festival Plan's
 - Clearing a Screening takes back the logged screening but leaves the drafted delivery.
 - The harness clashes to avoid: the site styles one-letter classes (`.c`, `.b`), so this page uses `fq-` and `fz-`.
 
-**NEXT:** the last held prints in 4.15 (Clearances Log and seven Casting prints), mock first. Prompt: `design/print-casting/PROMPT.md`. Then ledger rows P30, HB13, HB75, HB76, SY14, then Stage A (6).
+**NEXT:** the last held prints in 4.15 (Clearances Log and seven Casting prints), mock first. Prompt: `design/print-casting/PROMPT.md`. Then ledger rows P30, HB13, HB75, HB76, SY14, then the Script Desk link, Parts 2 to 4 (`design/script-desk-link/PROMPT.md`), then Stage A (6).
+
+**WHEN SHE GOES BACK TO SCRIPT DESK:** Prompts 1 to 6 are done. Prompt 7 · Import starts once Parts 2 to 4 of the link are live (both change Script Desk, so never at the same time). The link chat tells her so and hands her Prompt 7. Every Grove chat until then ends with a line saying Not Yet. After that, Script Desk prompts and Grove-only chats can run side by side. Prompt 7 doesn't need Parts 2 to 4 (Part 1, which it did need, is live), so she may run it sooner, beside the Casting prints.
 
 **Tested (cloud harness):** fest 127, festnew 10, fest23 38, festblank 22, festph 37; `fpath` 62 at 1440 and 390 (530 clicks each), blank at both; 720 runs, 286 prints. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people on the path at once, and every other tool after the shared scroll fix (about 15 of their tests ran). `fpath` samples the long festival menus. Failing before and after this build, not from it: `hat5` (Hard stop), `post` (two locations), `credits` (location thanks), `press18`.
 

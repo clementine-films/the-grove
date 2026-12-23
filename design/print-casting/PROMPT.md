@@ -53,4 +53,5 @@ TEST, in the cloud harness only, never my live account
 THEN
 - Push it live, update HANDOFF.md, and send me laptop, phone and print screenshots.
 - Update ledger rows P30, HB13, HB75, HB76 and SY14. They were waiting for these prints.
-- Hand me the next prompt: Stage A (6), helper text. It starts by sending me the list of helper text, Equipment's included, with the P21 gray-text list, before anything is taken out.
+- Hand me the next prompt, the text of design/script-desk-link/PROMPT.md: "Grove · Script Desk Link · Parts 2 to 4". Update it first if anything in it is already done.
+- End with one line on Script Desk: "Not yet. Go back to the Script Desk prompts, starting with Prompt 7 · Import, once the Script Desk Link is live." The link chat tells me when.
