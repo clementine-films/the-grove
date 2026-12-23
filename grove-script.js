@@ -145,7 +145,7 @@ async function pick(h,opt){opt=opt||{};const f=await choose();if(!f)return null;
   done(r,!!was);return r}
 function done(r,update){const pg=fmt8(r.e8);
   const m=box(`<h3>${update?'New Draft Imported':'Script Imported'}</h3><p><b>${r.n} scene${r.n===1?'':'s'}</b> · ${pg} page${r.e8>8?'s':''}. Speaking characters are added as cast.</p>
-   <p>To tag props, wardrobe and the rest of the breakdown, import the same file into Script Desk and link it here. Until then, each scene’s text is in its Script view.</p>
+   <p>To tag the breakdown, import it into Script Desk and link it here.</p>
    <div class="gsi-ft"><button class="gsi-no">Not now</button><a class="gsi-go" href="https://clementine-films.github.io/script-desk/" target="_blank" rel="noopener">Open Script Desk</a></div>`);
   m.querySelector('.gsi-no').onclick=close;m.querySelector('a.gsi-go').addEventListener('click',()=>setTimeout(close,50))}
 

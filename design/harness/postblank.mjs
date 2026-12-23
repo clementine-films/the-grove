@@ -13,7 +13,7 @@ export default async (page,ok,shot,errs)=>{
   ok('typed wrap leads (no shoot days)',await ev(()=>GrovePost.plan().W==='2027-01-08'));
   await shot('91-blank-feature');
   await page.locator('.ps-btn:text-is("Mark locked")').click();await w(500);ok('owner can lock',await ev(()=>GrovePost.rec().lock.on));
-  await ev(()=>go('Hand-off'));await w(600);ok('no cards yet',await ev(()=>/Cards show here/.test(document.body.textContent)));
+  await ev(()=>go('Hand-off'));await w(600);ok('no cards yet',await ev(()=>/No cards yet/.test(document.body.textContent)));
   await page.locator('.ps-add:text-is("+ Drive")').click();await w(500);ok('drive added',await ev(()=>GrovePost.rec().drives.length===1));
   await ev(()=>go('Cuts'));await w(600);await page.locator('.ps-add:text-is("+ Cut")').click();await w(600);ok('first cut, no question asked',await ev(()=>!document.querySelector('.ps-ask')&&GroveBoard.handle().all('pcut').length===1));
   await ev(()=>go('Finishing'));await w(600);await page.locator('.ps-add:text-is("+ Request a pickup")').click();await w(600);ok('pickup on a blank production',await ev(()=>GroveBoard.handle().all('ppu').length===1));

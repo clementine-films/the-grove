@@ -108,7 +108,7 @@
       const val=[];if(!dv){const f=num(mm.pf),hb=num(mm.ph),k=num(mm.pk);if(f!=null)val.push(money(f)+(hb?` · ${money(hb)} held`:''));if(k!=null)val.push(money(k)+' in-kind');if(p.ret&&(p.deal==='Loan'||p.deal==='Mix'))val.push('return '+K().md(p.ret))}
       const st=p.pass?`<span class="pl-st ps">Passed</span>`:`<span class="pl-st ${p.st>=4?'sg':''}">${ST[p.st-1]}</span>`;
       return `<tr class="r ${sel===c.id?'on':''}" onclick="GrovePlace.pick('${c.id}')"><td><b>${e(c.n||'Untitled')}</b>${F.length?`<div>${F.map(f=>`<span class="pl-fl ${f.r?'r':''}">${e(f.t)}</span>`).join('')}</div>`:''}</td><td>${e(p.prod)}</td>${dv?'':`<td>${e(p.deal)}</td><td>${e(val.join(' · '))}</td>`}<td>${e(promScs(p).map(s=>'Sc '+s).join(', '))}</td><td>${st}</td></tr>`}).join('');
-    h+=K().grp('p:list','Placements',String(L.length),L.length?K().tbl(W,HD,rows):`<div style="padding:4px 16px 16px">${E?'Make a Brands & Logos clearance a placement, or add one here.':'No placements yet.'}</div>`,'',true);
+    h+=K().grp('p:list','Placements',String(L.length),L.length?K().tbl(W,HD,rows):`<div style="padding:4px 16px 16px">No placements yet.</div>`,'',true);
     // scenes open to placement (hers) + the script's brand flags as suggestions
     const ids=Object.keys(open).filter(sc=>typeof S==='undefined'||S[sc]).sort((x,y)=>parseFloat(x)-parseFloat(y));
     const sug=[];try{const pl=new Set(L.flatMap(c=>promScs(P(c))));for(const c of K().all('clc')){if(c.pl||c.nn||c.kind!=='Brands & Logos')continue;for(const sc of K().cScenes(c))if(!open[sc]&&!sug.some(x=>x.sc===sc))sug.push({sc,n:c.n,id:c.id,pl:pl.has(sc)})}}catch(x){}

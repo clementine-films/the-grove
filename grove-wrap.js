@@ -83,7 +83,7 @@
   const open=new Map();
   let firstOpen=null;
   const grp=(key,title,cnt,body,right,dflt)=>{if(dflt&&key!=='dl'&&!firstOpen)firstOpen=key;const op=open.has(key)?open.get(key):dflt===2||!!dflt&&(key==='dl'||firstOpen===key);return `<details class="wr-g" data-g="${e(key)}" ${op?'open':''} ontoggle="GroveWrap.tog('${e(key)}',this.open)"><summary><span class="car">▸</span><b>${e(title)}</b><span class="wrc">${cnt}</span><span class="r">${right||''}</span></summary>${body}</details>`};
-  const tbl=(w,heads,rows)=>`<div class="wr-ox"><table class="wr-t" style="min-width:${w.reduce((s,x)=>s+(x||220),0)}px"><colgroup>${w.map(x=>x?`<col style="width:${x}px">`:'<col>').join('')}</colgroup><thead><tr>${heads.map(h=>`<th${h[0]==='$'?' class="n"':''}>${h.replace(/^\$/,'')}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const tbl=(w,heads,rows)=>`<div class="wr-ox"><table class="wr-t" style="min-width:${w.reduce((s,x)=>s+(x||180),0)}px"><colgroup>${w.map(x=>x?`<col style="width:${x}px">`:'<col>').join('')}</colgroup><thead><tr>${heads.map(h=>`<th${h[0]==='$'?' class="n"':''}>${h.replace(/^\$/,'')}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
   const tag=(t,k)=>`<span class="wr-tg ${k||''}">${e(t)}</span>`;
   const go=(js,l)=>`<button class="wr-a" onclick="${e(js)}">${e(l||'Open')}</button>`;
   const late=s=>s&&s<today();

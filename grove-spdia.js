@@ -51,12 +51,12 @@
     draw()}
   function draw(){if(!pk)return;const L=links();const many=L.length>1;const what=pk.t==='lid'?'Light ID '+pk.o:GroveImg.label(pk.t,pk.o).replace(/^shot /,'Shot ');
     const left=L.map(l=>{const ix=idx(l.id);const head=many?`<div class="spk-g">${esc(l.title||'Untitled plan')}</div>`:'';
-      if(!ix)return head+`<div class="spk-none">Nothing from this plan yet. Its diagrams arrive the next time it's saved in Shot Plot.</div>`;
+      if(!ix)return head+`<div class="spk-none">Save the plan in Shot Plot first.</div>`;
       const scs=ix.scenes.filter(s=>s.setups.length);if(!scs.length)return head+`<div class="spk-none">No setups in this plan yet.</div>`;
       return head+scs.map(s=>{const k=l.id+'|'+s.id;return `<button type="button" class="spk-sc${pk.sc===k?' on':''}" onclick="spkSc('${esc(k)}')">Sc ${esc(s.num)}<i>${esc(s.head||'')} · ${s.setups.length} setup${s.setups.length===1?'':'s'}</i></button>`}).join('')}).join('');
     let right='';if(pk.sc){const [key,scid]=pk.sc.split('|');const ix=idx(key);const sc=ix&&ix.scenes.find(s=>s.id===scid);
       if(sc)right=sc.setups.map(s=>{const p=pic(key,s.id);const on=pk.sel===key+'|'+s.id;const u=usedOn(key,s.id);
-        return `<button type="button" class="spk-su${on?' on':''}" ${p?'':'disabled'} onclick="spkSel('${esc(key+'|'+s.id)}')" ondblclick="spkUse()"><span class="dg">${p?`<img data-spi="spi~${esc(key)}~${esc(s.id)}" alt="Plan diagram, ${esc(s.name)}">`:'<span>The picture comes the next time this plan is saved in Shot Plot.</span>'}</span>
+        return `<button type="button" class="spk-su${on?' on':''}" ${p?'':'disabled'} onclick="spkSel('${esc(key+'|'+s.id)}')" ondblclick="spkUse()"><span class="dg">${p?`<img data-spi="spi~${esc(key)}~${esc(s.id)}" alt="Plan diagram, ${esc(s.name)}">`:'<span>No picture yet.</span>'}</span>
           <b>${esc(s.name)}</b><i>${u.length?'On '+esc(u.join(', ')):s.shots&&s.shots.length?esc(s.shots.join(', ')):''}</i></button>`}).join('')}
     const selName=pk.sel?(()=>{const [k,su]=pk.sel.split('|');const f=findSu(k,su);return f?f.s.name:''})():'';
     const b=modal(`<div class="spk"><div class="hd"><h2>From Shot Plot · ${esc(what)}</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div>
@@ -87,8 +87,7 @@
   function extra(t,o,has){if(!isLine(t)||!canEdit()||!links().length)return '';
     if(has)return `<button type="button" onclick="spkPick('${t}','${esc(o)}')">From Shot Plot</button>`;
     const wait=t==='lid'&&SEQ.spb&&SEQ.spb[o];
-    return `<div class="spk-act"><button type="button" class="btn" onclick="spkPick('${t}','${esc(o)}')">From Shot Plot</button>${t==='lid'?`<button type="button" class="btn" onclick="spkBuild('${esc(o)}')">${wait?'Open in Shot Plot again':'Build in Shot Plot'}</button>`:''}</div>
-      ${wait?`<div class="spk-wt">Save the setup in Shot Plot and its diagram lands here.</div>`:''}`}
+    return `<div class="spk-act"><button type="button" class="btn" onclick="spkPick('${t}','${esc(o)}')">From Shot Plot</button>${t==='lid'?`<button type="button" class="btn" onclick="spkBuild('${esc(o)}')">${wait?'Open in Shot Plot again':'Build in Shot Plot'}</button>`:''}</div>`}
 
   // ---- redrawn in Shot Plot: waiting decisions
   function pending(){const out=[];for(const u of uses()){const sp=u.r.d.sp;const p=pic(sp.key,sp.su);if(!p||!p.d.hh||p.d.hh===sp.hh||sp.den===p.d.hh)continue;

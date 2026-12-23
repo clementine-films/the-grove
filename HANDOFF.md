@@ -1,14 +1,25 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-## STAGE A (6), HELPER TEXT: THE LIST IS OUT, NOTHING TAKEN OUT YET (Dec 23)
-The list is the Claude Doc "The Grove: Helper Text and Gray Text" (https://claude.ai/artifact/UvER7tGJwDcGCnEXbZMNvN). Never make it again. Arsh Dhillon's answers to its 8 questions are at the end of its Start Here tab; the rows wait for her marks in Your Answer. A row left blank stays as it is.
-- 1: Schedule's side pages and Producer Hat's other pages are cleaned up NOW (their own tab, 33 rows), not in the polish build.
-- **RULE (hers, Dec 23): when a page is redone, in a mock or a polish build, it must not add helper text back.** Check every new mock for it.
-- 2: i buttons and What This Is stay. 3: example text in empty boxes stays. 4: "Only you can see..." stays; People & Vendors loses its second sentence.
-- 5: On-Set Paperwork keeps the take line and the photograph line, shortened; Location Condition shows only the place's name and address. 6: lines on printed forms stay.
-- 7: Sides KEEPS its gray crossed-out lines. 8: printed statuses (Planned, Rejected and the rest) go black.
+## STAGE A (6), HELPER TEXT, TABLES AND PHONE: BUILT AND LIVE (Dec 23, board-v1798069592). READ THIS FIRST
+4.2, 4.5, 4.6 and P21, on every screen with no approved or waiting mock. The list is the Claude Doc "The Grove: Helper Text and Gray Text" (https://claude.ai/artifact/UvER7tGJwDcGCnEXbZMNvN). Arsh Dhillon answered "Agree with all" to every row. Its "Waits for Polish" tab (71 rows) is NOT built: each polish build takes its own rows from there.
 
-## 4.15 CLEARANCES LOG, CASTING PRINTS AND SKINS: BUILT AND LIVE (Dec 23, 2026, board-v1798014481). READ THIS FIRST
+**Her rules from this step**
+- **When a page is redone, in a mock or a polish build, it must not add helper text back.** Check every new mock for it.
+- i buttons and What This Is stay. Example text in empty boxes stays. "Only you can see..." stays, one short sentence. Lines on printed forms stay. Sides KEEPS its gray crossed-out lines. Printed statuses are black.
+
+**What changed**
+- Text: 35 lines removed, 92 shortened, 110 kept. Schedule's side pages and Producer Hat's other pages were cleaned now, not in the polish build. Shortcuts that sat on the page (Return in the Sound Report, Return in the new scene row, paste into Sc #) are in the ? list.
+- Versions compare has a small key (Moved, Left This Day, Over N Hours). Split sits in the title row of On-Set Paperwork and DPRs, no longer on the title.
+- Tables fit at 1440; at 1360 and under Equipment, Shot List and Lighting Plan use narrower columns. Only time axes slide (Animatic strip, Roadmap, Post timeline).
+- Phone (700 px and under): `grove-phone.js`, one new file. Header, stages, tools and the side menu are each one sliding row; wide tables read as cards (`ph-st`), or tighten when they're under 15% too wide (`ph-sq`). It works on the drawn page, so no tool draws twice. `STACK` = tools whose tables become cards, `STRIP` = side menu as tabs. Areas with a mock get only the short header.
+- `grove-keep.js` leaves any box with `_ph` alone (the sliding rows set their own place).
+- Nothing stored was rewritten. Old notes ending "yours to move or remove" are trimmed when shown (`nTxt` in `grove-timeline.js`).
+
+**Tested (cloud harness, never her account):** `helper` on the sample at 1440, 1280 and 390, blank and NYU at 1440 and 390; `helpold` on a production saved by the version before at 1440 and 390; about 45 of the older tests at 1440 and 10 at 390. Failing on the version before too: `cut`, `music` 2, `q18`, `misc18`, `small`, `tlsteps`, `hat3`, `sb3`, `linksblank`, `wbblank`, `rev` 2, `credits`, `post`, `press18`, `spi` 3, `clr`, `brk`. `home2` stopped once and passed twice after. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people at once, a view-only teammate. On a phone, Shot List, Day Shooting Order and Scene Totals still slide inside their own box.
+
+**NEXT:** Stage A (7), speed: `design/speed/PROMPT.md`.
+
+## 4.15 CLEARANCES LOG, CASTING PRINTS AND SKINS: BUILT AND LIVE (Dec 23, 2026, board-v1798014481)
 Approved Dec 22, 10:56 PM ("Ok great approved"). 4.15 is done. Spec: `design/print-casting/` (its What Changes tab). Artifact https://claude.ai/artifact/JtzQr6PgC5aJYTXKwjzUAN.
 
 **Where it is**
@@ -27,7 +38,7 @@ Approved Dec 22, 10:56 PM ("Ok great approved"). 4.15 is done. Spec: `design/pri
 
 **Tested (cloud harness, never her account):** `casprints` 111 at 1440 and 1280, 112 at 390 (every casting print, switch and button twice, long names, 45-person lists); blank 21 at 1440 and 390; `casold` 12 on a production saved by the version before; `tooltop` 21 at 1440 and 390; `sqrep` 9; and prints4 to 8, g6b, cast18, needs, forms2, t47, hire, links, linkel, place, openundo, toolkeys, loc8, fest, hat4, still18, sch. Stopping or failing before this build too: `sides` 4 (lined script), `press18`, `g6use` (Plans Compared is gone), `wbtest` (Permits), `clr` and `wrtest` at one click each. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people on Skins at once, a view-only teammate's Print panel.
 
-**SCRIPT DESK LINK: ALL PARTS LIVE (Dec 23, board-v1798022517, scriptdesk-v51).** See "SCRIPT DESK LINK AND FEATURED EXTRAS". **NEXT:** Stage A (6), helper text (`design/helper-text/PROMPT.md`); Script Desk Prompt 7 can run at the same time.
+**SCRIPT DESK LINK: ALL PARTS LIVE (Dec 23, board-v1798022517, scriptdesk-v51).** See "SCRIPT DESK LINK AND FEATURED EXTRAS". Stage A (6) is done since, see the top.
 
 ## FESTIVAL PATH: BUILT AND LIVE (Dec 22, evening, board-v1797998021)
 Screen and one-page print, from the approved mock. First view on Festival Plan's Plan page: Path, List, Goals and Trade-Offs, List Test, What If, Surprises, every play. Festival Path replaced the Festival Plans Compared print. Production Timeline print untouched.

@@ -198,7 +198,7 @@
     return F.filter(f=>o.clr[f.key]!==f.sig)}
   function itemFlags(o,it){const F=[];const s=srcInfo(o,it.src);
     if(s&&s.t==='a')assetFlags(o,s.x).forEach(f=>F.push(Object.assign({},f,{key:it.id+':'+f.key})));
-    if(!it.src&&['me','textless','stems'].includes(it.k)&&stOf(o,it)==='need')F.push({key:it.id+':none',sig:'1',t:'Nobody has made this yet. It’s cheapest during the final mix and color.',fix:'Assets',go:"GroveDeliv.go('Assets')"});
+    if(!it.src&&['me','textless','stems'].includes(it.k)&&stOf(o,it)==='need')F.push({key:it.id+':none',sig:'1',t:'Nobody has made this yet.',fix:'Assets',go:"GroveDeliv.go('Assets')"});
     if(it.src&&!s)F.push({key:it.id+':gone',sig:it.src,t:'What this came from was removed',fix:'',go:''});
     return F.filter(f=>o.clr[f.key]!==f.sig)}
 
@@ -393,8 +393,8 @@
     const pick=o.dl.length>1?`<select class="dv-in dv-psel" aria-label="Which delivery" onchange="GroveDeliv.pick(this.value,1)">${o.dl.map(d=>`<option value="${e(d.id)}" ${D&&d.id===D.id?'selected':''}>${e(d.n)}</option>`).join('')}</select>`:'';
     const dd=D?`<b>${e(D.n)}</b>`:'No delivery yet';
     return top('Print',GroveHouse.toggles()+pick)+`<div class="dv-card2 col">${row('Delivery Requirements',o.dl.length>1?'What every recipient requires, side by side':dd,btn('PDF',"GroveDeliv.print('list')",{dis:!o.dl.length}))}
-      ${row('Delivery paper',`${dd}: its requirements, credits, chain of title and paperwork index. The ZIP adds every signed and uploaded paper.`,btn('PDF',D?`GroveDeliv.print('paper',${a(D.id)})`:'',{dis:!D})+btn('ZIP',D?`GroveDeliv.zip(${a(D.id)})`:'',{dis:!D,or:1}))}
-      ${row('Asset list','Every asset with its facts and where it lives',btn('PDF',"GroveDeliv.print('as')"))}
+      ${row('Delivery paper',`${dd}<br>Requirements, credits, chain of title, paperwork index. ZIP: every signed and uploaded paper too.`,btn('PDF',D?`GroveDeliv.print('paper',${a(D.id)})`:'',{dis:!D})+btn('ZIP',D?`GroveDeliv.zip(${a(D.id)})`:'',{dis:!D,or:1}))}
+      ${row('Asset list','Every asset and where it is',btn('PDF',"GroveDeliv.print('as')"))}
       ${row('Paperwork index','Every paper, where it comes from, status',btn('PDF',"GroveDeliv.print('pw')"))}
       ${row('Press kit','Text, bios, technical sheet, credit block, screenings, file links',btn('PDF',"GroveDeliv.print('pk')")+btn('Word','GroveDeliv.pkWord()'))}</div>`}
 

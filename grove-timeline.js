@@ -46,6 +46,8 @@
   const tOff=n=>n===0?'T':n<0?`T–${-n}`:`T+${n}`;
 
   // ---------- reading the production (records only, so the Hub and stage pages can use it without opening the tool)
+  // a note The Grove wrote before Dec 23 ended with words that are gone now
+  const nTxt=n=>String(n||'').replace(' · yours to move or remove','');
   function rec(h){h=h||H();const r=h&&h.get('tl');return Object.assign({ms:[],prog:null,cd:{role:'Director'}},r&&r.d?clone(r.d):{})}
   function schedP(h){const r=h.all('sched')[0];return (r&&r.d&&r.d.P)||{}}
   function calOf(h){return GroveDates.calOf(h)}
@@ -173,8 +175,8 @@
     return `<div class="tl-pen"><h3>Pencilled from your Production Slate <i>${P.length}</i>${pen.cad?` <span>${e(pen.cad.name)}</span>`:''}</h3>${!ctx.T?'<div class="tl-pn">Set the first shoot day and these get their dates.</div>':''}<div class="tl-pl">${P.map(x=>`<div class="tl-pr"><b>${e(x.v.name)}</b><span>${x.d?e(fmt(x.d))+(x.d2?' – '+e(fmt(x.d2)):''):''} · ${e(tOff(+x.v.s))}${x.d2?' to '+e(tOff(+x.v.e)):''}</span><span class="tl-tag" style="border-color:${impC(x.v.imp)};color:${impC(x.v.imp)}">${e(impN(x.v.imp))}</span>${x.v.firm?'<span class="tl-tag">Firm</span>':''}${ed?`<button class="btn or" onclick="GroveTL.accept(${a(x.v.id)})">Accept</button><button class="btn" onclick="GroveTL.skip(${a(x.v.id)})">Skip</button>`:''}</div>`).join('')}</div></div>`}
   function legend(){return `<div class="tl-lg">${IMP.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}<span><svg class="fl" viewBox="0 0 12 14"><path d="M1.5 0v14" stroke="#111" stroke-width="1.8"/><path d="M2.4 1h9l-2.6 3.4 2.6 3.4h-9z" fill="#111"/></svg>Firm</span><span><i class="ro"></i>From another tool</span></div>`}
   function roadmapHTML(){const h=H();const ctx=ctxOf(h);const L=items(h,{ctx});const s=L.find(x=>x.id===sel);if(sel&&!s)sel=null;
-    const body=L.length?roadmap(L,ctx):`<div class="hempty">${canAdd()?'Add a milestone, or pencil in a cadence from your Production Slate.':'No dates yet.'}</div>`;
-    return `<div class="tl ${sel?'tl-wed':''}">${topBar('Roadmap')}${penHTML(L,ctx)}${!ctx.T?`<div class="tl-note">No first shoot day yet. Milestones counted from it get their dates once it’s set <a onclick="GroveTL.goCal()">in the Schedule’s Calendar</a>.</div>`:''}
+    const body=L.length?roadmap(L,ctx):`<div class="hempty">No milestones yet.</div>`;
+    return `<div class="tl ${sel?'tl-wed':''}">${topBar('Roadmap')}${penHTML(L,ctx)}${!ctx.T?`<div class="tl-note">No first shoot day yet. Set it <a onclick="GroveTL.goCal()">in the Schedule’s Calendar</a>.</div>`:''}
       <div class="tl-main"><div class="tl-left">${body}${L.length?legend():''}</div>${sel?`<aside class="tl-ed">${editor(s,L,ctx)}</aside>`:''}</div></div>`}
 
   // ---------- the milestone panel
@@ -202,7 +204,7 @@
      <h3>Owners</h3><div class="tl-own">${roles().map(r=>`<button ${dis} class="${(m.own||[]).includes(r)?'on':''}" onclick="GroveTL.own(${ID},${a(r)})">${e(r)}</button>`).join('')}</div>
      <h3>Done</h3><label class="chk"><input type="checkbox" ${tk} ${it.done?'checked':''} ${it.auto&&!m.done?'disabled':''} onchange="GroveTL.done(${ID},this.checked)"> Done${it.auto?' · ticked by '+e((AUTO.find(z=>z[0]===autoOf(m))||['',''])[1].replace(/ \(Day 1\)/,'')):''}</label>
      <div class="tl-f"><label>Ticks itself when</label><select ${dis} onchange="GroveTL.set(${ID},'auto',this.value)">${AUTO.map(([k,n])=>`<option value="${k}" ${(m.auto||'')===k?'selected':''}>${e(n)}</option>`).join('')}</select></div>
-     <h3>Note</h3><textarea ${dis} rows="3" onchange="GroveTL.set(${ID},'note',this.value)">${e(m.note||'')}</textarea>
+     <h3>Note</h3><textarea ${dis} rows="3" onchange="GroveTL.set(${ID},'note',this.value)">${e(nTxt(m.note))}</textarea>
      ${ed?`<div class="tl-del"><button class="btn danger" onclick="GroveTL.del(${ID})">Delete milestone</button></div>`:''}`}
 
   // ---------- Month
@@ -239,7 +241,7 @@
   function planTable(Mo,print){const cell=(L,r)=>L.filter(x=>r==='—'?!x.own.length:x.own.includes(r)).map(x=>`<div class="pi ${x.done?'done':''} ${x.late&&!print?'late':''}">${x.done?'✓ ':''}${x.firm?'⚑ ':''}${e(x.name)}${x.d2?` <small>to ${e(sh(x.d2))}</small>`:''}${x.ro?` <small>· ${e(x.src)}</small>`:''}</div>`).join('');
     return `<table class="tl-pt ${print?'pr':''}"><thead><tr><th>Stage</th><th>Dates</th>${Mo.own.map(r=>`<th>${r==='—'?'No owner':e(r)}</th>`).join('')}<th>Firm This Stage</th></tr></thead><tbody>${Mo.rows.map(r=>r.sec?`<tr class="sec"><td colspan="${Mo.own.length+3}">${e(r.sec)}</td></tr>`:`<tr class="${r.shoot?'shoot':''}"><td><b>${e(r.n)}</b></td><td>${e(r.dt)}</td>${Mo.own.map(o=>`<td>${cell(r.L,o)}</td>`).join('')}<td>${r.L.filter(x=>x.firm).map(x=>e(x.name)).join('; ')}</td></tr>`).join('')}</tbody></table>`}
   function planHTML(){const h=H();const ctx=ctxOf(h);const L=items(h,{ctx});const Mo=planModel(L,ctx);
-    return `<div class="tl">${topBar('Plan')}${!Mo?`<div class="hempty">The plan is laid out from the first shoot day. Set it <a onclick="GroveTL.goCal()">in the Schedule’s Calendar</a>.</div>`:`<div class="tl-ph"><b>T = first shoot day · ${e(fmt(ctx.T,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</b></div><div class="tl-pw">${planTable(Mo)}</div>`}</div>`}
+    return `<div class="tl">${topBar('Plan')}${!Mo?`<div class="hempty">No first shoot day yet. Set it <a onclick="GroveTL.goCal()">in the Schedule’s Calendar</a>.</div>`:`<div class="tl-ph"><b>T = first shoot day · ${e(fmt(ctx.T,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</b></div><div class="tl-pw">${planTable(Mo)}</div>`}</div>`}
 
   // ---------- printing: landscape roadmap, the countdown for one role, the Week-by-Week plan
   const REP=[['rm','Roadmap','landscape'],['cd','Countdown','portrait'],['wk','Week-by-Week plan','landscape']];
@@ -249,7 +251,7 @@
     if(S.includes('rm')&&L.length){const all=range(L,ctx);const px=Math.max(10,Math.floor(PW/all.n));const per=Math.floor(PW/px);let s=all.s;let n=0;
       while(s<=all.t&&n<12){const t=add(s,per-1)<all.t?add(s,per-1):all.t;const rg={s,t,n:diff(s,t)+1};for(const R1 of roadPages(L,ctx,rg,px))out+=`<section class="prpage landscape" data-foot="">${phd('Production Timeline',`${fmt(s,{month:'short',day:'numeric',year:'numeric'})} – ${fmt(t,{month:'short',day:'numeric',year:'numeric'})}`)}${R1}</section>`;s=add(t,1);n++}}
     if(S.includes('cd')){const M=L.filter(x=>x.d&&(x.own.includes(role)||x.id==='x:shoot')).sort((p,q)=>p.d<q.d?-1:1);
-      out+=`<section class="prpage portrait">${phd('Countdown · '+role,ctx.T?'T = first shoot day · '+fmt(ctx.T,{weekday:'long',month:'long',day:'numeric'}):'')}<table class="tl-cdt"><thead><tr><th>T</th><th>Date</th><th>What</th><th>Firm</th><th>Done</th></tr></thead><tbody>${M.map(x=>`<tr class="${x.id==='x:shoot'?'shoot':''}"><td><b>${ctx.T?e(tOff(diff(ctx.T,x.d))):''}</b></td><td>${e(fmt(x.d))}${x.d2?' – '+e(sh(x.d2)):''}</td><td><b>${e(x.name)}</b>${x.m&&x.m.note?`<div>${e(x.m.note)}</div>`:''}</td><td>${x.firm?'Firm':''}</td><td>${x.done?'✓':'<span class="bx"></span>'}</td></tr>`).join('')||'<tr><td colspan="5">Nothing owned by '+e(role)+' yet.</td></tr>'}</tbody></table></section>`}
+      out+=`<section class="prpage portrait">${phd('Countdown · '+role,ctx.T?'T = first shoot day · '+fmt(ctx.T,{weekday:'long',month:'long',day:'numeric'}):'')}<table class="tl-cdt"><thead><tr><th>T</th><th>Date</th><th>What</th><th>Firm</th><th>Done</th></tr></thead><tbody>${M.map(x=>`<tr class="${x.id==='x:shoot'?'shoot':''}"><td><b>${ctx.T?e(tOff(diff(ctx.T,x.d))):''}</b></td><td>${e(fmt(x.d))}${x.d2?' – '+e(sh(x.d2)):''}</td><td><b>${e(x.name)}</b>${x.m&&x.m.note?`<div>${e(nTxt(x.m.note))}</div>`:''}</td><td>${x.firm?'Firm':''}</td><td>${x.done?'✓':'<span class="bx"></span>'}</td></tr>`).join('')||'<tr><td colspan="5">Nothing owned by '+e(role)+' yet.</td></tr>'}</tbody></table></section>`}
     if(S.includes('wk')){const Mo=planModel(L,ctx);if(Mo)out+=`<section class="prpage landscape">${phd('Week-by-Week plan','T = first shoot day · '+fmt(ctx.T,{weekday:'long',month:'long',day:'numeric'}))}${planTable(Mo,true)}</section>`}
     const sel=REP.filter(r=>S.includes(r[0])).map(r=>[r[0],r[1]]);const w=typeof wmCfgB==='function'?wmCfgB():{};
     return {h:out,sel:out?sel:[],opt:{bw:!!w.bw,prep:''},file:typeof groveFile==='function'?groveFile(sel.length===1?(sel[0][0]==='cd'?'Countdown_'+role:sel[0][1]):'Timeline'):'Timeline'}}
@@ -262,7 +264,7 @@
 
   // ---------- one-way calendar file
   function ics(){const h=H();if(!h)return;const L=items(h).filter(x=>x.d);const st=s=>s.replace(/-/g,'');const esc2=t=>String(t).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-    const ev=L.map(x=>['BEGIN:VEVENT',`UID:${(x.id+'-'+h.id).replace(/[^\w-]/g,'')}@the-grove`,`DTSTAMP:${now}`,`DTSTART;VALUE=DATE:${st(x.d)}`,`DTEND;VALUE=DATE:${st(add(x.d2||x.d,1))}`,`SUMMARY:${esc2((h.doc.title||'')+': '+(x.firm?'⚑ ':'')+x.name)}`,`DESCRIPTION:${esc2([impN(x.imp),x.own.join(', '),x.ro?'From '+x.src:'',x.m&&x.m.note||''].filter(Boolean).join(' · '))}`,'END:VEVENT'].join('\r\n'));
+    const ev=L.map(x=>['BEGIN:VEVENT',`UID:${(x.id+'-'+h.id).replace(/[^\w-]/g,'')}@the-grove`,`DTSTAMP:${now}`,`DTSTART;VALUE=DATE:${st(x.d)}`,`DTEND;VALUE=DATE:${st(add(x.d2||x.d,1))}`,`SUMMARY:${esc2((h.doc.title||'')+': '+(x.firm?'⚑ ':'')+x.name)}`,`DESCRIPTION:${esc2([impN(x.imp),x.own.join(', '),x.ro?'From '+x.src:'',x.m&&nTxt(x.m.note)||''].filter(Boolean).join(' · '))}`,'END:VEVENT'].join('\r\n'));
     const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clementine Films//The Grove//EN','CALSCALE:GREGORIAN',`X-WR-CALNAME:${esc2(h.doc.title||'Production Timeline')}`].concat(ev,['END:VCALENDAR']).join('\r\n');
     const b=new Blob([txt],{type:'text/calendar'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=(typeof groveFile==='function'?groveFile('Timeline'):'Timeline')+'.ics';document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(u);l.remove()},400)}
 
@@ -382,7 +384,7 @@
     day(s){dSel=s;sel=null;render()},more(n){if(n<0)mBack++;else mFwd++;render()},
     accept,skip,
     cadPick(){if(!window.GroveSlate)return;GroveSlate.cads().then(L=>{if(!L.length){modal(`<h2>No Cadences Yet</h2><div>Cadences are saved in your Production Slate.</div><div class="mf"><button class="btn" onclick="closeModal()">Close</button><button class="btn or" onclick="closeModal();GroveShell.home();setTimeout(()=>GroveHome.tab('slate'),300)">Open Production Slate</button></div>`);return}
-      modal(`<h2>Pencil In A Cadence</h2><div style="margin-bottom:10px">Its dates come in pencilled, counted from the first shoot day. Accept them one by one.</div>${L.map(c=>`<button class="tl-di" style="width:100%;margin-bottom:6px" onclick="GroveTL.cadGo(${a(c.id)})"><span><b>${e(c.name)}</b><small>${(c.ev||[]).length} dates${c.type?' · '+e(c.type):''}</small></span></button>`).join('')}<div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`)})},
+      modal(`<h2>Pencil In A Cadence</h2><div style="margin-bottom:10px">Dates come in pencilled.</div>${L.map(c=>`<button class="tl-di" style="width:100%;margin-bottom:6px" onclick="GroveTL.cadGo(${a(c.id)})"><span><b>${e(c.name)}</b><small>${(c.ev||[]).length} dates${c.type?' · '+e(c.type):''}</small></span></button>`).join('')}<div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`)})},
     cadGo(cid){closeModal();const h=H();if(!h)return;GroveSlate.linkCad(h.id,h.doc.title||'',cid,ctxOf(h).T).then(()=>loadPen(true))},
     prTog(k,on){const S=(prSel||['rm']).slice();prSel=on?REP.map(r=>r[0]).filter(x=>x===k||S.includes(x)):S.filter(x=>x!==k);render()},
     prRole(r){prRole=r;if(canAdd()){const o=rec();o.cd=Object.assign({},o.cd||{},{role:r});put(o)}render()},

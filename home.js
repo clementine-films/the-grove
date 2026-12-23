@@ -344,11 +344,11 @@
       `<div style="padding:14px;border-top:1px solid #ddd6c9;font-size:12.5px">${Object.keys(pv).length?'No matches.':'No one here yet.'}</div>`}
   function renderPV(){const b=$('ghBody');if(!b)return;if(!loaded){b.innerHTML='<main>Loading…</main>';return}
     if(sel&&!pv[sel])sel=null;
-    b.innerHTML=`<div class="gh-conf"><b>CONFIDENTIAL</b>Only you can see People &amp; Vendors. Nothing here goes into a production unless you add it.</div>
+    b.innerHTML=`<div class="gh-conf"><b>CONFIDENTIAL</b>Only you can see People &amp; Vendors.</div>
     <div class="gh-pv"><aside class="gh-list"><div class="ctl"><input type="search" placeholder="Search" aria-label="Search people and vendors" value="${esc(pvQ)}" oninput="GroveHome.pvSearch(this.value)">
      <div class="gh-seg">${[['all','All'],['cast','Cast'],['crew','Crew'],['vendor','Vendors'],['industry','Industry']].map(([k,l])=>`<button class="gh-btn ${pvFilter===k?'on':''}" onclick="GroveHome.pvFilter('${k}')">${l}</button>`).join('')}</div>
      <a style="font-weight:900" onclick="GroveHome.newPV()">+ New person or vendor</a></div><div id="ghPVL"></div></aside>
-     <section class="gh-rec" id="ghRec">${sel?recordHTML(sel):`<div style="padding:30px 0;text-align:center;font-size:13.5px">${Object.keys(pv).length?'Choose someone on the left.':'Add the cast, crew and vendors you work with. <a onclick="GroveHome.newPV()">+ New person or vendor</a>'}</div>`}</section></div>`;
+     <section class="gh-rec" id="ghRec">${sel?recordHTML(sel):`<div style="padding:30px 0;text-align:center;font-size:13.5px">${Object.keys(pv).length?'Choose someone on the left.':'No one here yet. <a onclick="GroveHome.newPV()">+ New person or vendor</a>'}</div>`}</section></div>`;
     renderPVList()}
   // field builders. Every input saves itself as you type.
   const P=(id,path)=>`data-id="${id}" data-p="${path}"`;
@@ -434,7 +434,7 @@
     return out||'<div class="gh-note">No verified rates match.</div>'}
   function yourTable(q){const L=allYourRates().filter(x=>!q||[x.what,x.who,x.prod,x.source,x.terms,x.notes].join(' ').toLowerCase().includes(q))
       .sort((a,b)=>(b.asof||'').localeCompare(a.asof||''));
-    if(!L.length)return `<div class="gh-empty">${allYourRates().length?'No rates match.':'Rates you add here, and day rates and vendor rates from People &amp; Vendors, show up here.'}</div>`;
+    if(!L.length)return `<div class="gh-empty">${allYourRates().length?'No rates match.':'No rates yet.'}</div>`;
     const key=x=>rtMode==='role'?(x.what||'Other'):(x.who||'No person or vendor');
     const groups={};L.forEach(x=>(groups[key(x)]=groups[key(x)]||[]).push(x));
     const names=Object.keys(groups).sort((a,b)=>a==='No person or vendor'?1:b==='No person or vendor'?-1:a.localeCompare(b));
@@ -583,7 +583,7 @@
       <div class="pr-box"><div class="pr-tabs">${tabs.map(([k,l])=>`<span class="${prTab===k?'on':''}" onclick="GroveHome.prTab('${k}')">${l}</span>`).join('')}</div>${b}</div>`}
   function renderPace(){const b=$('ghBody');if(!b)return;const conf=`<div class="gh-conf"><b>CONFIDENTIAL</b>Only you can see your Pace Record.</div>`;
     if(!prLoaded){b.innerHTML=conf+'<main>Loading…</main>';loadPace().then(()=>{if(tab==='pace'&&!$('gHome').hidden)renderPace()});return}
-    if(!Object.keys(pr).length){b.innerHTML=conf+`<main style="max-width:900px"><div class="gh-empty" style="text-align:left">No tracked days yet. Each production's Pace comes here as its days are tracked on the Day Tracker.</div>${prGoneHTML()}</main>`;return}
+    if(!Object.keys(pr).length){b.innerHTML=conf+`<main style="max-width:900px"><div class="gh-empty" style="text-align:left">No tracked days yet.</div>${prGoneHTML()}</main>`;return}
     if(prWho&&!prPeople().some(([n])=>n===prWho))prWho='';if(prSel!=='all'&&!pr[prSel])prSel='all';const L=prList();if(prSel!=='all'&&!L.some(o=>o.pid===prSel))prSel='all';
     const people=prPeople();
     const list=`<aside class="pr-list"><div class="ctl"><label for="prWho">Key crew</label><select id="prWho" onchange="GroveHome.prWho(this.value)"><option value="">Anyone</option>${people.map(([n,r])=>`<option value="${esc(n)}" ${n===prWho?'selected':''}>${esc(n)} · ${esc(r)}</option>`).join('')}</select></div>

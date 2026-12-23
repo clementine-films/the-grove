@@ -26,7 +26,7 @@
 
   // ---------- K33 On-Set Paperwork: Return adds the next take row (built in the form); ⌘Return adds a new shot
   K.add('onset',[
-    ['Return','Next take row (adds one on the last)',null],
+    ['Return','Next take row (adds one on the last)',null],['Return in the Sound Report','Next file (adds one on the last, numbered on from it)',null],
     ['⌘Return','A new shot',(ev)=>{if(!(ev.metaKey||ev.ctrlKey)||ev.key!=='Enter')return false;
       const sc=document.querySelector('input[data-k="un:sc"]'),sh=document.querySelector('input[data-k="un:sh"]');if(!sc||!vis(sc))return false;
       if(sc.value.trim()&&sh&&sh.value.trim()){sc.dispatchEvent(new Event('change'));sh.dispatchEvent(new Event('change'));return click(byText(/^Add/,sc.closest('div')||undefined))}
@@ -71,6 +71,7 @@
 
   // ---------- K24 / K26 Schedule (Board): ⌘↑ ⌘↓ first or last slot of its day; B opens or closes the Boneyard
   K.add('sched',[
+    ['Return in the new scene row','Add the scene to the Boneyard (Scene Data)',null],['⌘V in Sc #','Scenes copied from a spreadsheet (Scene Data)',null],
     ['⌘↑ · ⌘↓','Move the scene to the first or last slot of its day',(ev,t)=>{if(t||!(ev.metaKey||ev.ctrlKey)||ev.altKey||ev.shiftKey||!/^Arrow(Up|Down)$/.test(ev.key))return false;
       try{if(pg()!=='Schedule'||typeof selSc==='undefined'||selSc==null)return false;const d=dayOf(BOARD,selSc);if(!d)return false;const R=BOARD[d];
         const i=R.findIndex(r=>r.t==='STRIP'&&r.sc==selSc);if(i<0)return false;const [x]=R.splice(i,1);

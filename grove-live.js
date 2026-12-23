@@ -412,10 +412,10 @@
         <label class="lv-fl">Minutes<input type="number" min="0" value="${e(dlg.min??15)}" oninput="GroveLive.dlgSet('min',this.value,1)"></label>
         <div class="lv-df"><button class="lv-b" onclick="GroveLive.dlgClose()">Cancel</button><button class="lv-b or" onclick="GroveLive.banAdd(${d})">Add after the current shot</button></div></div></div>`}
     return ''}
-  function todayHTML(){if(!dayOk())return `<div class="lv-wrap"><h1>Today</h1><div class="lv-empty">Add shoot days in the Schedule and the Day Tracker follows them.</div></div>`;
+  function todayHTML(){if(!dayOk())return `<div class="lv-wrap"><h1>Today</h1><div class="lv-empty">No shoot days yet. Build the Schedule first.</div></div>`;
     const d=day;const M=model(d);const ed=can('live');
     const sel=`<select class="btn lv-day" onchange="GroveLive.day(this.value)">${days().map(k=>`<option value="${k}" ${k===d?'selected':''}>${e(dayLabel(k))}${isToday(k)?' · today':''}</option>`).join('')}</select>`;
-    if(!M)return `<div class="lv-wrap"><h1>Today${isToday(d)?'<span class="lv-live"><span class="lv-dot"></span>LIVE</span>':''}</h1><div class="lv-bar">${sel}</div><div class="lv-empty">Nothing is scheduled on this day yet. Put scenes on it in the Schedule (or shots in the Sequencer's Day Shooting Order).</div></div>`;
+    if(!M)return `<div class="lv-wrap"><h1>Today${isToday(d)?'<span class="lv-live"><span class="lv-dot"></span>LIVE</span>':''}</h1><div class="lv-bar">${sel}</div><div class="lv-empty">Nothing is scheduled on this day yet.</div></div>`;
     if(phone())return phoneHTML(d,M,ed,sel);
     const W=warnings(M);
     const aft=afterDay(d,M);
@@ -451,7 +451,7 @@
 
   // ---------- Past days
   function pastHTML(){const L=days().filter(k=>has(k));
-    if(!L.length)return `<div class="lv-wrap"><h1>Past Days</h1><div class="lv-empty">Days show here once they've been tracked.</div></div>`;
+    if(!L.length)return `<div class="lv-wrap"><h1>Past Days</h1><div class="lv-empty">No tracked days yet.</div></div>`;
     return `<div class="lv-wrap" style="max-width:1000px"><h1>Past Days</h1><table class="lv-t"><thead><tr><th>Day</th><th class="r">Shots</th><th class="r">Not Shot</th><th class="r">Camera Wrap</th><th class="r">Planned</th><th class="r"></th><th style="width:90px"></th></tr></thead><tbody>${L.map(k=>{const M=model(k);if(!M)return '';const ns=M.rows.filter(r=>r.gone==='ns').length;const fin=M.rows.every(r=>r.state==='done'||r.state==='gone');
       return `<tr><td><b>${e(dayLabel(k))}</b>${isToday(k)?' · today':''}</td><td class="r">${M.done} of ${M.count}</td><td class="r">${ns||'—'}</td><td class="r">${clk(M.camEst)}${fin?'':' est.'}</td><td class="r">${clk(M.camPlan)}</td><td class="r ${M.camEst-M.camPlan>0.5?'lv-red':M.camEst-M.camPlan<-0.5?'lv-grn':''}" style="font-weight:900">${Math.abs(M.camEst-M.camPlan)<1?'on time':(M.camEst>M.camPlan?'+':'−')+dur(Math.abs(M.camEst-M.camPlan))}</td><td><button class="lv-b" onclick="GroveLive.openDay(${k})">Open</button></td></tr>`}).join('')}</tbody></table></div>`}
 
@@ -523,7 +523,7 @@
   function paceHTML(){dayOk();const D=paceData(paceScope);const has1=D.ks.length;const scopeL=paceScope==='all'?'All days':isToday(day)?'Today':dayLabel(day).split(' · ')[0];
     const seg=`<span class="lv-seg">${[['day',isToday(day)?'Today':dayLabel(day).split(' · ')[0]],['all','All days']].map(([k,l])=>`<span class="${paceScope===k?'on':''}" onclick="GroveLive.paceScope('${k}')">${e(l)}</span>`).join('')}</span>`;
     const sel=`<select class="btn lv-day" onchange="GroveLive.day(this.value)">${days().filter(has).map(k=>`<option value="${k}" ${k===day?'selected':''}>${e(dayLabel(k))}</option>`).join('')}</select>`;
-    if(!has1)return `<div class="lv-wrap"><h1>Pace</h1><div class="lv-bar">${seg}${paceScope==='day'&&days().some(has)?sel:''}</div><div class="lv-empty">Pace fills in as shots are tracked on the Day Tracker.</div></div>`;
+    if(!has1)return `<div class="lv-wrap"><h1>Pace</h1><div class="lv-bar">${seg}${paceScope==='day'&&days().some(has)?sel:''}</div><div class="lv-empty">No tracked shots yet.</div></div>`;
     const over=D.cat.filter(c=>!c.noE?c.a-c.e>0.5:c.a>0.5).sort((x,y)=>(y.a-(y.noE?0:y.e))-(x.a-(x.noE?0:x.e)));
     const fast=D.cat.filter(c=>!c.noE&&c.a-c.e<-0.5).sort((x,y)=>(x.a-x.e)-(y.a-y.e));const even=D.cat.filter(c=>!over.includes(c)&&!fast.includes(c));
     const mx=Math.max(1,...D.cat.map(c=>Math.max(c.a,c.e)));
@@ -542,7 +542,7 @@
       ${fast.length?`<div class="lv-sec lv-grn"><span>Going faster</span><span>${dur(sF)}</span></div>${fast.map(row).join('')}`:''}
       ${even.length?`<div class="lv-sec"><span>On time</span><span></span></div><div class="lv-even">${even.map(c=>e(c.n)+' · '+dur(c.a)).join('&nbsp;&nbsp;&nbsp;')}</div>`:''}`;
     const F=fits();const canT=can('seq');const nAll=paceData('all');nAll.ks=nAll.ks.filter(k=>{const M=model(k);return M&&M.done});const setups=nAll.ks.reduce((s,k)=>{const M=model(k);return s+(M?M.done:0)},0);
-    const apply=`<div class="lv-card"><h3><span>Apply to Timing</span><span class="lv-hs">${nAll.ks.length>1?`Days ${days().indexOf(nAll.ks[0])+1}–${days().indexOf(nAll.ks[nAll.ks.length-1])+1}`:nAll.ks.length?dayLabel(nAll.ks[0]).split(' · ')[0]:''}${setups?' · '+plural(setups,'shot'):''}</span></h3><div class="lv-cb">${F.length?F.map(x=>`<div class="lv-app"><div class="h">${e(x.l)}</div><div class="v"><span>est. ${e(x.from)} → <b>${e(x.to)}</b></span>${canT?`<button class="lv-b bk" onclick="GroveLive.apply(${a(x.id)})">Apply</button>`:''}</div></div>`).join(''):'<div class="lv-c" style="padding:6px 0">The estimates match the averages so far (at least 3 of a kind are needed).</div>'}</div></div>`;
+    const apply=`<div class="lv-card"><h3><span>Apply to Timing</span><span class="lv-hs">${nAll.ks.length>1?`Days ${days().indexOf(nAll.ks[0])+1}–${days().indexOf(nAll.ks[nAll.ks.length-1])+1}`:nAll.ks.length?dayLabel(nAll.ks[0]).split(' · ')[0]:''}${setups?' · '+plural(setups,'shot'):''}</span></h3><div class="lv-cb">${F.length?F.map(x=>`<div class="lv-app"><div class="h">${e(x.l)}</div><div class="v"><span>est. ${e(x.from)} → <b>${e(x.to)}</b></span>${canT?`<button class="lv-b bk" onclick="GroveLive.apply(${a(x.id)})">Apply</button>`:''}</div></div>`).join(''):'<div class="lv-c" style="padding:6px 0">The estimates match the averages so far.</div>'}</div></div>`;
     const hd=paceScope==='all'?`<h2>${D.ks.length>1?`Days ${days().indexOf(D.ks[0])+1}–${days().indexOf(D.ks[D.ks.length-1])+1}`:e(dayLabel(D.ks[0]).split(' · ')[0])}</h2><span><span class="lv-k">Eating time</span><span class="lv-v">+${dur(sO)}</span></span><span><span class="lv-k">Going faster</span><span class="lv-v">${dur(sF)}</span></span>`
       :`<h2>${e(scopeL)}${isToday(day)?' · so far':''}</h2>${D.behindAt?(D.behindAt.m>0?`<span class="lv-behind">${dur(D.behindAt.m)} behind at ${clk(D.behindAt.t)}</span>`:D.behindAt.m<0?`<span class="lv-ahead">${dur(-D.behindAt.m)} ahead at ${clk(D.behindAt.t)}</span>`:''):''}<span><span class="lv-k">Eating time</span><span class="lv-v">+${dur(sO)}</span></span><span><span class="lv-k">Going faster</span><span class="lv-v">${dur(sF)}</span></span>`;
     return `<div class="lv-wrap"><h1>Pace</h1><div class="lv-bar">${seg}${paceScope==='day'?sel:''}</div><div class="lv-head">${hd}</div>
@@ -550,7 +550,7 @@
 
   // ---------- Sequencer → Priorities
   function prioHTML(){const Q=prio();const ed=can('prio');const by={};for(const s of seqShots())(by[s.sc]=by[s.sc]||[]).push(s);for(const x of Object.values(Q.prx))(by[x.sc]=by[x.sc]||[]).push(Object.assign({ex:true},x));
-    const scs=Object.keys(by).sort(scCmp);if(!scs.length)return `<div class="lv-wrap"><div class="ph1"><h1>Priorities</h1></div><div class="lv-empty">Shots on the Shot List show here for the director to mark Essential, Wanted or If time.</div></div>`;
+    const scs=Object.keys(by).sort(scCmp);if(!scs.length)return `<div class="lv-wrap"><div class="ph1"><h1>Priorities</h1></div><div class="lv-empty">No shots on the Shot List yet.</div></div>`;
     const cnt={E:0,W:0,I:0};for(const sc of scs)for(const s of by[sc])cnt[s.ex?'I':(Q.pri[s.id]||'W')]++;
     const seg=(s)=>s.ex?'<span class="lv-seg"><span class="on">If time</span></span>':`<span class="lv-seg">${['E','W','I'].map(p=>`<span class="${(Q.pri[s.id]||'W')===p?'on':''}" ${ed?`onclick="GroveLive.pri(${a(s.id)},'${p}')"`:''}>${PRI[p]}</span>`).join('')}</span>`;
     let h=`<div class="lv-wrap" style="max-width:1080px"><div class="ph1"><h1>Priorities</h1></div><div class="lv-cnt">${['E','W','I'].map(p=>`<span>${P_(p)} ${cnt[p]}</span>`).join('')}<span style="flex:1"></span><span class="lv-lnk" onclick="GroveLive.prAll(1)">Open all</span><span class="lv-lnk" onclick="GroveLive.prAll(0)">Close all</span></div>
@@ -565,7 +565,7 @@
     return h+'</tbody></table></div>'}
   // ---------- Sequencer → Owed
   function owedHTML(){const L=owedOpen();const ed=typeof canSeqEdit==='function'?canSeqEdit():can('seq');
-    if(!L.length)return `<div class="lv-wrap"><div class="ph1"><h1>Owed</h1></div><div class="lv-empty">Shots marked Not shot · Still needed on the Day Tracker wait here until they're put on another day or cut.</div></div>`;
+    if(!L.length)return `<div class="lv-wrap"><div class="ph1"><h1>Owed</h1></div><div class="lv-empty">No shots owed.</div></div>`;
     const by={};L.forEach(x=>(by[x.sh.sc]=by[x.sh.sc]||[]).push(x));const fut=days().filter(k=>k!==null);
     let h=`<div class="lv-wrap" style="max-width:1100px"><div class="ph1"><h1>Owed</h1></div><table class="lv-t"><thead><tr><th style="width:80px">Shot</th><th>Action On Screen</th><th style="width:96px">Priority</th><th style="width:70px">Cast</th><th style="width:150px">Not Shot</th><th style="width:300px">Decide</th></tr></thead><tbody>`;
     for(const sc of Object.keys(by).sort(scCmp)){const s=S[sc]||{};let col='#fff';try{col=stripColor(s)}catch(x){}h+=`<tr class="lv-scr"><td colspan="6" style="background:${e(col)}">Sc ${e(sc)}${s.set?' · '+e([s.ie,s.set].filter(Boolean).join(' ')):''}${s.dn?' · '+e(s.dn):''}</td></tr>`;

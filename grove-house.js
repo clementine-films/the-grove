@@ -159,7 +159,7 @@
 /* a plain list: column names over one line, a cream row for each group */
 .plr{display:grid;grid-template-columns:var(--c);gap:0 12px;padding:6px 9px 7px;border-bottom:1px solid var(--ln);font-size:13px;line-height:1.35}.plr>*{min-width:0;overflow-wrap:break-word}.plr b{font-size:14px;line-height:1.28}.plr small{display:block;font-size:12px}.plr ul{margin:0;padding:0 0 0 13px;list-style:disc}.plr a{color:#111;overflow-wrap:anywhere}
 .plr .st{display:flex;gap:5px;align-items:flex-start;font-weight:700}.plr .st i{flex:none;width:12px;height:12px;margin-top:3px;border:1.5px solid currentColor}
-.plr .s0{color:#b00012}.plr .s1{color:#444}.plr .s2{color:#8f6a00}.plr .s3{color:#1f6b2a}.plr .sa{color:#bd5103}.plr .sx{color:#737373}
+.plr .s0{color:#b00012}.plr .s1{color:#111}.plr .s2{color:#8f6a00}.plr .s3{color:#1f6b2a}.plr .sa{color:#bd5103}.plr .sx{color:#111}
 .plr .s1 i{border-style:dashed}.plr .s2 i{background:repeating-linear-gradient(135deg,currentColor 0 1.5px,#ffe27a 1.5px 3.5px)}.plr .s3 i{background:currentColor}.plr .sa i{background:currentColor;box-shadow:inset 0 0 0 2px #fff}.plr .sx i{background:linear-gradient(135deg,transparent 42%,currentColor 42% 58%,transparent 58%)}
 .plh{border-bottom:2px solid var(--t);font:900 12px/1.3 Lato,sans-serif;padding:0 9px 5px;align-items:end}
 .plg{background:var(--t1);border-bottom:1px solid var(--ln);padding:5px 9px 6px;font:600 19px/1.1 "EB Garamond",serif}.plg b{font-weight:600}.plg span{font:700 12.5px Lato,sans-serif;margin-left:10px}

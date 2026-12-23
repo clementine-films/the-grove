@@ -79,8 +79,8 @@
     const m=modal(`<h2>Send To Equipment</h2>
       ${li('Add',D.add,addRow)}
       ${li('Update the count',D.upd,k=>{const it=I[D.linked[k]];return `<div class="eqdr"><span class="eqdn"><b>${esc(it.name)}</b></span><span style="text-align:right">${updTxt(it,D.W[k])}</span></div>`})}
-      ${li('Remove (no longer in the plan)',D.rem,k=>`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span></div>`)}
-      ${li('Needs review (no longer in the plan, but confirmed or edited in Equipment)',D.rev,k=>`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span></div>`)}
+      ${li('Remove',D.rem,k=>`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span></div>`)}
+      ${li('Needs Review',D.rev,k=>`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span></div>`)}
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="eqSend()">Send</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);
     if(m)m.classList.add('eqbox')}
   function keepInputs(){const out={};document.querySelectorAll('.eqdr[data-k]').forEach(r=>{const k=r.dataset.k;const n=document.getElementById('eqN_'+k);if(n)out[k]={n:n.value,d:document.getElementById('eqD_'+k).value,q:document.getElementById('eqQ_'+k).value}});return out}
@@ -138,7 +138,7 @@
         <td class="c"><input type="checkbox" aria-label="Confirmed" ${it.conf?'checked':''} onchange="eqSet('${id}','conf',this.checked)"></td>
         <td class="eqcov">${NDS?NDS.coverText(Object.assign({id},it)):''}</td>
         <td><input class="eqnote" value="${esc(it.notes||'')}" onchange="eqSet('${id}','notes',this.value)"></td>
-        <td>${it.hide?`<button class="eqlink" onclick="eqSet('${id}','hide',false)">Show</button>`:`<b class="sqx" title="${plan?'Hide here (the plan keeps it)':'Remove'}" onclick="eqDel('${id}')">✕</b>`}</td></tr>`};
+        <td>${it.hide?`<button class="eqlink" onclick="eqSet('${id}','hide',false)">Show</button>`:`<b class="sqx" title="${plan?'Hide':'Remove'}" onclick="eqDel('${id}')">✕</b>`}</td></tr>`};
     const kitIds=Object.keys(K).filter(k=>K[k].dept===dept&&ids.some(id=>I[id].kit===k)).sort((a,b)=>K[a].name.localeCompare(K[b].name));
     let rows='';for(const k of kitIds){rows+=`<tr class="eqkit"><td></td><td colspan="${cols-2}"><input class="eqn" value="${esc(K[k].name)}" aria-label="Kit name" onchange="eqKitName('${k}',this.value)"></td><td><button class="eqlink" onclick="eqUngroup('${k}')">Ungroup</button></td></tr>`;
       rows+=ids.filter(id=>I[id].kit===k).map(id=>row(id,true)).join('')}
@@ -146,7 +146,9 @@
     if(NDS)rows+=NDS.extraGear(dept).map(x=>`<tr><td></td><td><b>${esc(x.name)}</b></td><td>${dept}</td><td class="r">${esc(x.q)}</td>${ds.map(()=>'<td></td>').join('')}<td></td><td class="eqcov">${x.text}</td><td><a style="color:#bd5103;font-weight:700;cursor:pointer" onclick="GroveShell.tool('needs','Gear');GroveNeeds.pick('${x.id}')">Set Needs</a></td><td></td></tr>`).join('');
     // an empty department is one line: its name and + Item (no empty table)
     if(!rows)return `<div class="eqhh eqempty"><h3 class="eqh">${dept}</h3><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></div>`;
-    return `<div class="eqhh"><h3 class="eqh">${dept}</h3></div><div class="eqw"><table class="sqt eqt" style="min-width:${836+ds.length*62}px"><colgroup><col style="width:30px"><col style="width:250px"><col style="width:112px"><col style="width:62px">${ds.map(()=>'<col style="width:62px">').join('')}<col style="width:80px"><col style="width:140px"><col><col style="width:44px"></colgroup><thead><tr><th></th><th>Item</th><th>Department</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th>Covered</th><th>Notes</th><th></th></tr></thead>
+    // a 1280 laptop: narrower columns, so the whole week still fits
+    const S=innerWidth<1360&&innerWidth>700,[wI,wD,wQ,wC,wV,wN]=S?[208,96,52,76,118,128]:[250,112,62,80,140,118];
+    return `<div class="eqhh"><h3 class="eqh">${dept}</h3></div><div class="eqw"><table class="sqt eqt" style="min-width:${74+wI+wD+wQ+wC+wV+wN+ds.length*wQ}px"><colgroup><col style="width:30px"><col style="width:${wI}px"><col style="width:${wD}px"><col style="width:${wQ}px">${ds.map(()=>`<col style="width:${wQ}px">`).join('')}<col style="width:${wC}px"><col style="width:${wV}px"><col><col style="width:44px"></colgroup><thead><tr><th></th><th>Item</th><th>Department</th><th class="r">Qty</th>${ds.map(d=>`<th class="r">Day ${d}</th>`).join('')}<th class="c">Confirmed</th><th>Covered</th><th>Notes</th><th></th></tr></thead>
       <tbody>${rows||`<tr><td colspan="${cols}">Nothing yet.</td></tr>`}<tr><td></td><td colspan="${cols-1}"><button class="eqlink" onclick="eqAdd('${dept}')">+ Item</button></td></tr></tbody></table></div>`}
   Object.assign(window,{eqSel(id,on){on?sel.add(id):sel.delete(id);render()},eqMerge:mergeModal,eqMergeGo:mergeGo,eqUnmerge(id){unmerge(id);render()},eqClear(){sel.clear();render()},
     async eqKit(){const I=G().items;const ids=picked(),dept=ids.length?I[ids[0]].dept:'';if(ids.length<2||ids.some(id=>I[id].dept!==dept))return;const n=await GroveAsk.text('Kit Name','','e.g. Lens kit');if(!n||!n.trim())return;
@@ -167,10 +169,10 @@
     if(to<0||to>=L.length)return;ev.preventDefault();ev.stopPropagation();const id=L[to].id;a.blur();const n=(id&&document.getElementById(id))||document.querySelectorAll(S)[to];if(n){n.focus();n.scrollIntoView({block:'nearest',inline:'nearest'})}},true);
   window.equipHTML=function(){const ds=allDays();const I=G().items;const rev=Object.keys(I).filter(id=>I[id].review);const hid=Object.values(I).filter(x=>x.hide).length;
     const D=diff();const pend=D.add.length+D.upd.length+D.rem.length+D.rev.length;
-    return `<div class="ph1"><h1>Equipment</h1><span class="hint">Gear the crew needs to shoot. Day columns count the most needed at once.</span></div>
+    return `<div class="ph1"><h1>Equipment</h1></div>
     <div class="sqbar"><button class="btn${pend?' or':''}" onclick="eqSendModal()">Send Lighting Plan To Equipment${pend?` (${pend})`:''}</button>${hid?`<label class="chk"><input type="checkbox" ${showHidden?'checked':''} onchange="eqHid(this.checked)"> Show ${hid} hidden</label>`:''}${Object.keys(G().rej).length?`<button class="eqlink" onclick="eqRejShow()">Rejected (${Object.keys(G().rej).length})</button>`:''}</div>
-    ${showRej&&Object.keys(G().rej).length?`<div class="eqrev"><h3>Rejected</h3><div class="why">These won't come over from the Lighting Plan again unless you restore them.</div>${Object.keys(G().rej).map(k=>`<div class="eqrr"><b>${esc(G().rej[k])}</b><button class="btn sm" onclick="eqRestore('${esc(k)}')">Restore</button></div>`).join('')}</div>`:''}
-    ${rev.length?`<div class="eqrev"><h3>Needs Review</h3><div class="why">No longer in the Lighting Plan, but confirmed or edited here.</div>${rev.map(id=>`<div class="eqrr"><b>${esc(I[id].name)}</b> · ${I[id].dept} · ${I[id].q}<button class="btn sm" onclick="eqKeep('${id}')">Keep</button><button class="btn sm" onclick="eqRm('${id}')">Remove</button></div>`).join('')}</div>`:''}
+    ${showRej&&Object.keys(G().rej).length?`<div class="eqrev"><h3>Rejected</h3>${Object.keys(G().rej).map(k=>`<div class="eqrr"><b>${esc(G().rej[k])}</b><button class="btn sm" onclick="eqRestore('${esc(k)}')">Restore</button></div>`).join('')}</div>`:''}
+    ${rev.length?`<div class="eqrev"><h3>Needs Review</h3><div class="why">Not in the Lighting Plan</div>${rev.map(id=>`<div class="eqrr"><b>${esc(I[id].name)}</b> · ${I[id].dept} · ${I[id].q}<button class="btn sm" onclick="eqKeep('${id}')">Keep</button><button class="btn sm" onclick="eqRm('${id}')">Remove</button></div>`).join('')}</div>`:''}
     ${DEPTS.map(d=>table(d,ds)).join('')}${bar()}`};
   Object.assign(window,{eqSendModal:sendModal,eqSend:send,
     eqHid(v){showHidden=v;render()},eqRejShow(){showRej=!showRej;render()},eqRestore(k){delete G().rej[k];render()},

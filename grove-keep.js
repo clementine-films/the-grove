@@ -31,7 +31,7 @@
     const roots=[document.querySelector('.wrap'),document.getElementById('gShell'),document.getElementById('pp'),...document.querySelectorAll('.gk-panel,.side-panel')].filter(Boolean);
     const seen=new Set();
     for(const r of roots)for(const el of [r,...r.querySelectorAll('*')]){if(seen.has(el))continue;seen.add(el);
-      if(el.scrollTop||el.scrollLeft){st.boxes.push({s:sig(el),n:ordinal(el),g:el.tagName,t:el.scrollTop,l:el.scrollLeft})}}
+      if((el.scrollTop||el.scrollLeft)&&!el._ph){st.boxes.push({s:sig(el),n:ordinal(el),g:el.tagName,t:el.scrollTop,l:el.scrollLeft})}}
     // the Budget's own pops and panels put the cursor back themselves, by name (a position can point at another control
     // when the panel is drawn for a different line)
     const a=document.activeElement;if(a&&a!==document.body&&!(a.closest&&a.closest('.bb-drawer,.bb-side'))){const f={s:sig(a),n:ordinal(a),g:a.tagName};

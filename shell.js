@@ -599,7 +599,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
        <div class="box" style="grid-template-columns:1fr"><label><span>Link from Script Desk</span><select onchange="GroveShell.np('sd',this.value);if(this.value)GroveShell.np('fd',null,1)"><option value="">None</option>${(np.scripts||[]).map(s=>`<option value="${e(s.id)}" ${np.sd===s.id?'selected':''}>${e(s.title)}${s.draft?' · '+e(s.draft):''}</option>`).join('')}</select></label>
        ${np.scripts&&!np.scripts.length?'<div style="font-size:12.5px">No scripts in your Script Desk account yet.</div>':''}
        <div class="npfd">${np.fd?`<span><b>${e(np.fd.o.file)}</b> · ${np.fd.n} scene${np.fd.n===1?'':'s'}</span><a onclick="GroveShell.np('fd',null,1)">Remove</a>`:`<span>or</span><a onclick="GroveShell.npFd()">Import a Final Draft file (.fdx) or PDF</a>`}</div></div></section>
-      <section class="f"><div class="opt"><span style="font-weight:900">Shoot days</span><span>Optional · add later here or in the Schedule</span></div>
+      <section class="f"><div class="opt"><span style="font-weight:900">Shoot days</span><span>Optional</span></div>
        <div class="box"><label><span>Number of days</span><input inputmode="numeric" value="${e(np.days)}" oninput="GroveShell.np('days',this.value)"></label><label><span>First shoot day</span><input type="date" value="${e(np.first)}" onchange="GroveShell.np('first',this.value)"></label></div></section>
       <div class="foot"><button class="go" id="gnGo" onclick="GroveShell.npCreate()">Create production</button><button class="cancel" onclick="GroveShell.home()">Cancel</button><span class="err" id="gnErr"></span></div></div>`;
     void ini}

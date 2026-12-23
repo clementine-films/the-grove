@@ -149,7 +149,7 @@
       const byD={};C.filter(c=>!S.ign[c.key]).forEach(c=>{const z=byD[c.d]=byD[c.d]||{x:0,w:0,i:0};z[c.lv]++});
       const ck=Object.entries(byD).filter(([,z])=>z.x||z.w).map(([dd,z])=>`<button class="ps-ck ${z.x?'x':'w'}" style="left:${diff(s,dd)*px-6}px;top:${top+2}px" onclick="GroveSlate.tab('check')" title="${e(fmt(dd))}">${mk(z.x?'x':'w')}</button>`).join('');
       chart=`<div class="ps-ch"><div class="ps-names" style="height:${y}px">${names}</div><div class="ps-sc" id="psSc"><div class="ps-cv" data-s="${s}" data-px="${px}" style="width:${W}px;height:${y}px">${ax}${bg}${ck}${rows}</div></div></div>`}
-    else chart=`<div class="gh-empty">Add a planned production, or open a production’s Production Timeline.</div>`;
+    else chart=`<div class="gh-empty">No productions yet.</div>`;
     return `<div class="ps-bar"><div class="gh-seg"><button class="gh-btn ${zoom==='m'?'on':''}" onclick="GroveSlate.zoom('m')">Months</button><button class="gh-btn ${zoom==='w'?'on':''}" onclick="GroveSlate.zoom('w')">Weeks</button></div>
       <span class="ps-cnt">${n.x?`<b>${mk('x')}${n.x} clash${n.x===1?'':'es'}</b>`:''}${n.w?`<b>${mk('w')}${n.w} to check</b>`:''}${n.i?`<b>${mk('i')}${n.i} minor</b>`:''}${!n.x&&!n.w&&!n.i?'<b class="ok">No conflicts</b>':''}</span>
       <span class="ps-r"><button class="gh-btn" onclick="GroveSlate.swapOn()">Swap two shoots</button><button class="gh-btn" onclick="GroveSlate.addOther()">+ Other project</button><button class="gh-btn or" onclick="GroveSlate.addPlan()">+ Planned production</button></span></div>

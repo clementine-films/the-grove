@@ -165,8 +165,8 @@ const n0=n,f0=fails;
 try{await ev(()=>{GroveHome.render()});await W(2000);
   const pid=await ev(async()=>{const id=await GroveData.create({title:'Blank test',start:'pre'});return id});await ev(id=>GroveShell.open(id),pid);await W(6000);
   await tool('seq','Shot List');
-  for(let i=0;i<2;i++){await click('.rv-tabs span:has-text("Revisions")');ok(/Revisions start once shots are on a shooting day/.test(await page.textContent('#main')),'blank: empty Revisions '+i);await click('.rv-tabs span:has-text("Shot List")');ok(await has('table.sqt'),'blank: Shot List '+i)}
-  await click('.rv-tabs span:has-text("Revisions")');await shot('11-blank-revisions',{fullPage:false});await reload();await tool('seq','Shot List');ok(/Revisions start/.test(await page.textContent('#main')),'blank: after refresh');
+  for(let i=0;i<2;i++){await click('.rv-tabs span:has-text("Revisions")');ok(/No shots on a shooting day yet/.test(await page.textContent('#main')),'blank: empty Revisions '+i);await click('.rv-tabs span:has-text("Shot List")');ok(await has('table.sqt'),'blank: Shot List '+i)}
+  await click('.rv-tabs span:has-text("Revisions")');await shot('11-blank-revisions',{fullPage:false});await reload();await tool('seq','Shot List');ok(/No shots on a shooting day yet/.test(await page.textContent('#main')),'blank: after refresh');
   await tool('live','Today');await W(1500);ok(!(await has('.lv-asr')),'blank: no As shot rows');await click('.rv-tabs span:has-text("Shot List")').catch(()=>{});
 }catch(x){fails++;console.log('ERROR',String(x).slice(0,600));await shot('zz-error-blank',{fullPage:false})}
 console.log('BLANK',n-n0,'checks',fails-f0,'failed');console.log('TOTAL',n,'checks',fails,'failed');console.log('page errors',errs);await browser.close();

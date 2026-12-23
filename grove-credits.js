@@ -219,7 +219,7 @@
     const tog=`<div class="cr-ver" role="tablist">${[['full','Full'],['fest','Festival']].map(([k,l])=>`<button type="button" role="tab" class="${ver===k?'on':''}" onclick="GroveCredits.ver('${k}')">${l}</button>`).join('')}</div>`;
     const right=tog+btn('Preview','GroveCredits.preview()')+`<span class="cr-exw">${btn('Export ▾','GroveCredits.exp()',{or:1})}${expOpen?`<div class="cr-menu">${[['docx','Word (.docx)'],['pdf','PDF'],['txt','Text (.txt)'],['copy','Copy text']].map(([k,l])=>`<button type="button" onclick="GroveCredits.out('${fest?'fest':'final'}','${k}')">${l}</button>`).join('')}</div>`:''}</span>`;
     const bar=V.dif?difBar(o,V,true):'';
-    const tipH=fest&&fvTip?`<div class="cr-tip">The festival cut’s end credits: about 5–15 seconds, major people only (Chris Gore’s guide). Tick what goes in; the full list stays as it is.</div>`:'';
+    const tipH=fest&&fvTip?`<div class="cr-tip">About 5 to 15 seconds, major people only.</div>`:'';
     return topHTML('Credit List',o,right,sum)+tipH+bar+['open','end','crawl','th'].map(s=>secHTML(s,o,P,F,V,ed)).join('')+ncHTML(o,P,F,ed)}
   function secHTML(s,o,P,F,V,ed){const L=s==='th'?thanks(o):o.L.filter(l=>l.s===s);const live=L.filter(l=>l.k!=='p'||!(l.who||[]).length||(l.who||[]).some(w=>!w.pid||P.has(w.pid)));
     const fest=ver==='fest';const thIn=fest&&o.L.some(l=>l.k==='thx'&&inF(o,l));const cL=fest?(s==='th'?(thIn?live:[]):live.filter(l=>inF(o,l))):live;

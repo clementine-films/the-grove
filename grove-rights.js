@@ -226,7 +226,7 @@
     const ts=o.ts||{};
     h+=grp('o:ts','Title search',ts.res||'',`<div class="rt-g4">${fl('Searched by',inp('Searched by',ts.by,"GroveRights.tset('by',this.value)"))}${fl('Date',inp('Title search date',ts.date,"GroveRights.tset('date',this.value)",{type:'date'}))}${fl('Result',sel('Result',ts.res||'',['','Clear','Similar titles found'],"GroveRights.tset('res',this.value)"))}${fl('Report',upCell('ts','Report'))}</div>`,!!(ts.res||ts.by));
     // first screening (for the © line in Credits)
-    h+=grp('o:fy','First public screening',o.fy?md(o.fy):'',`<div class="rt-g4">${fl('Date',inp('First public screening',o.fy,'GroveRights.setFy(this.value)',{type:'date'}))}<div class="rt-note">Credits’ © line takes this year and the owner.</div></div>`,!!o.fy);
+    h+=grp('o:fy','First public screening',o.fy?md(o.fy):'',`<div class="rt-g4">${fl('Date',inp('First public screening',o.fy,'GroveRights.setFy(this.value)',{type:'date'}))}</div>`,!!o.fy);
     return h}
 
   // Registrations

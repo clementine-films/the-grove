@@ -465,7 +465,7 @@
   // A(5) (Dec 15): "N open items ›" on an element: the open decisions and quick fixes on The Squeeze that touch it
   function openFor(id){const C=safe(()=>sqRun(),null);if(!C)return {d:[],q:[]};return {d:C.D.filter(d=>!d.dec&&(d.els||[]).includes(id)),q:C.Q.filter(q=>!q.done&&(q.els||[]).includes(id))}}
   const openN=id=>{const L=openFor(id);return L.d.length+L.q.length};
-  function scenesHTML(o,ed){const ks=scKeys();if(!ks.length)return `<div class="hempty">Scenes come from the Schedule.</div>`;const u=ui();
+  function scenesHTML(o,ed){const ks=scKeys();if(!ks.length)return `<div class="hempty">No scenes yet.</div>`;const u=ui();
     const hiN=ks.filter(sc=>scW(o,sc)>=4).length,amN=ks.filter(sc=>amb(o,sc)).length;
     const R=ks.filter(sc=>!u.sf||(u.sf==='hi'?scW(o,sc)>=4:amb(o,sc)));
     const chip=(v,t)=>`<button type="button" class="hb-chip ${u.sf===v?'on':''}" onclick="GroveHat.sf(${a(v)})">${t}</button>`;
@@ -540,7 +540,7 @@
       <input type="search" aria-label="Search elements" placeholder="Search elements" value="${e(u.q)}" oninput="GroveHat.q(this.value)">${ed?`<button type="button" class="btn or hb-add" onclick="GroveHat.newEl()">+ Element</button>`:''}</div>`;
     if(TR.length)h+=`<div class="hb-tray ${u.tray?'op':''}"><button type="button" class="hb-th" onclick="GroveHat.trayT()">Suggested · ${TR.length}<span class="hb-sm">From what The Grove already knows</span></button>${u.tray?`<div class="hb-tb">${TR.map(t=>`<label class="hb-trow"><input type="checkbox" aria-label="Pick ${e(t.n)}" ${u.tick[t.key]?'checked':''} onchange="GroveHat.tick(${a(t.key)},this.checked)"><b>${e(t.n)}</b><span>${dtag(t.home)}</span><span class="hb-src">${e(t.src)}</span></label>`).join('')}
       <div class="hb-tact"><button type="button" class="btn bk" ${tk.length?'':'disabled'} onclick="GroveHat.trayAdd()">Add${tk.length?' '+tk.length:''}</button><button type="button" class="btn" ${tk.length?'':'disabled'} onclick="GroveHat.trayDis()">Dismiss</button><button type="button" class="btn" onclick="GroveHat.tickAll()">${TR.every(t=>u.tick[t.key])?'Untick all':'Tick all'}</button></div></div>`:''}</div>`;
-    if(!o.el.length)return h+`<div class="hempty">${ed?'Nothing here yet. Add from Suggested, or + Element.':'No elements yet.'}</div>`;
+    if(!o.el.length)return h+`<div class="hempty">No elements yet.</div>`;
     const sortR=L=>L.slice().sort((x,y)=>(impOf(o,y)??-1)-(impOf(o,x)??-1)||x.n.localeCompare(y.n));
     for(const [t,label,mean] of GROUPS){let rows=V.filter(x=>(x.tier||'')===t);let also=[];
       if(u.dept){also=rows.filter(x=>x.home!==u.dept&&touches(o,x).some(d=>d[0]===u.dept));rows=rows.filter(x=>x.home===u.dept)}
@@ -597,10 +597,10 @@
     const scO=scKeys().filter(sc=>!(x.srv.sc||[]).includes(sc)).map(sc=>{const d=scDay(sc);return `<option value="sc:${e(sc)}">Sc ${e(sc)} · ${e(scSet2(sc))}${d?' · '+e(dayName(d)):''}</option>`}).join('');
     const dO=dayKeys().filter(d=>!(x.srv.day||[]).includes(d)).map(d=>`<option value="day:${e(d)}">${e(dayName(d))}</option>`).join('');
     const eO=o.el.filter(y=>y.id!==id&&!(x.srv.el||[]).includes(y.id)&&!(y.srv.el||[]).includes(id)).map(y=>`<option value="el:${e(y.id)}">${e(y.n)}</option>`).join('');
-    const SS=srvSug(o,x);const SRC='The Grove looks in the Board, the script, Scouting, Casting, People, the Sequencer, the scene breakdowns, the Scenes tab, its requirements and budget lines, and other elements.';
+    const SS=srvSug(o,x);
     return `<div class="hb-fd"><h4>What it serves</h4>${ch.length?ch.map(([k,t])=>`<span class="hb-srv">${e(t)}${ed?` <button type="button" class="hb-x" aria-label="Remove ${e(t)}" onclick="GroveHat.srvDel(${a(id)},${a(k)},this)">✕</button>`:''}</span>`).join(''):'<span class="hb-b">Nothing</span>'}
       ${ed?`<div class="hb-inl"><select aria-label="Add what it serves" onchange="GroveHat.srvAdd(${a(id)},this.value)"><option value="">+ Serves…</option>${scO?`<optgroup label="Scenes">${scO}</optgroup>`:''}${dO?`<optgroup label="Shoot days">${dO}</optgroup>`:''}${eO?`<optgroup label="Other elements">${eO}</optgroup>`:''}</select></div>`:''}</div>
-      ${SS.length?`<div class="hb-fd"><h4 title="${e(SRC)}">The Grove suggests</h4>${SS.map(([k,t,w])=>`<div class="hb-sgr"><span class="hb-cx sg">${e(t)}</span><span class="hb-why">${e(w)}</span>${ed?`<span class="hb-r"><button type="button" class="btn s" onclick="GroveHat.srvAcc(${a(id)},${a(k)})">Accept</button><button type="button" class="btn s" onclick="GroveHat.srvRej(${a(id)},${a(k)})">Reject</button></span>`:''}</div>`).join('')}</div>`:''}`}
+      ${SS.length?`<div class="hb-fd"><h4>The Grove suggests</h4>${SS.map(([k,t,w])=>`<div class="hb-sgr"><span class="hb-cx sg">${e(t)}</span><span class="hb-why">${e(w)}</span>${ed?`<span class="hb-r"><button type="button" class="btn s" onclick="GroveHat.srvAcc(${a(id)},${a(k)})">Accept</button><button type="button" class="btn s" onclick="GroveHat.srvRej(${a(id)},${a(k)})">Reject</button></span>`:''}</div>`).join('')}</div>`:''}`}
   function deptsHTML(o,x,ed,T0){const id=x.id;const opts=DEPTS().filter(d=>d!==x.home&&!T0.some(t=>t[0]===d)).map(d=>`<option>${e(d)}</option>`).join('');
     return `<div class="hb-fd"><h4>Departments it touches</h4><div class="hb-tchl"><span>${dtag(x.home)}</span><span class="hb-why">Home</span><span></span></div>${T0.map(([d,w])=>`<div class="hb-tchl"><span>${dtag(d)}</span><span class="hb-why">${e(w)}</span>${ed&&(x.hand||[]).includes(d)?`<button type="button" class="hb-x" aria-label="Remove ${e(d)}" onclick="GroveHat.handDel(${a(id)},${a(d)})">✕</button>`:'<span></span>'}</div>`).join('')}
       ${ed&&opts?`<div class="hb-inl"><select aria-label="Add a department" onchange="GroveHat.handAdd(${a(id)},this.value)"><option value="">+ Add a department</option>${opts}</select></div>`:''}</div>`}
@@ -2655,7 +2655,7 @@
       const r=gap*1440+x.call-rel;const nm=T(x.name)||T(y.name)||T(y.ch)||'Cast';L.push({ok:r>=tcs*60,t:`${nm} · ${hmS(Math.max(0,r))} rest before the ${mClk(x.call)} call · needs ${tcs} hr`})});
     return L}
   function awHTML(){const A=awState();const ed=canEdit();const back=`<button type="button" class="zaw-x" data-a="awx">The Squeeze ›</button><button type="button" class="zaw-x zaw-cl" data-a="awx" aria-label="Close Tonight’s Calls">✕</button>`;
-    if(!A)return `<div class="sqz zaw"><div class="zaw-hd"><b>${AWP}</b>${back}</div><div class="zaw-bd"><p class="zaw-e">Tonight’s Calls open once a shoot day’s DPR is in, until the next call.</p></div></div>`;
+    if(!A)return `<div class="sqz zaw"><div class="zaw-hd"><b>${AWP}</b>${back}</div><div class="zaw-bd"><p class="zaw-e">No DPR in for this day yet.</p></div></div>`;
     const C=sqRun(true);const {open,done}=awList(C,A);const K=awChecks(A);
     return `<div class="sqz zaw"><div class="zaw-hd"><b>${AWP}</b><span class="zaw-n">${open.length}</span>${back}</div><div class="zaw-bd">
       <div class="zaw-d">${e(dayName(A.w))}${A.wrap!=null?` wrapped ${e(mClk(A.wrap))}`:''} · DPR in ✓</div>

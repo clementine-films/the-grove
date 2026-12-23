@@ -91,7 +91,7 @@
     ${window.GroveScout&&GroveScout.pwrHTML?GroveScout.pwrHTML():''}
     <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn" onclick="lpSendEq()">Send Lighting Plan To Equipment</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
     <div class="lpwrap"><div class="lptab"><table class="lp"><thead><tr><th>ID#</th><th>Scene / Shot</th><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead>
-    ${body||'<tbody><tr><td colspan="9">No Light IDs yet. Add one, then pick its scenes or shots.</td></tr></tbody>'}</table></div>
+    ${body||'<tbody><tr><td colspan="9">No Light IDs yet.</td></tr></tbody>'}</table></div>
     ${pwOpen?powerPanel():''}</div>`};
 
   // ---- the Light ID panel (click a letter): its image, natural light, turnaround, shots and notes
@@ -277,6 +277,7 @@
   .lp th{background:#3c4650;color:#fff;font-size:10.5px;text-transform:capitalize;text-align:left;padding:6px;white-space:nowrap;vertical-align:bottom}
   .lp td{padding:6px;border-bottom:1px solid #e4ddd0;vertical-align:top}
   .lp tbody{border-top:2px solid #111}
+  @media(min-width:701px) and (max-width:1360px){.lp{min-width:0}.lp th,.lp td{padding:6px 4px}.lp th{white-space:normal}table.lp .gcbx.mul.tc{min-width:101px}table.lp .gcbx.mul.tc[data-f=grip]{min-width:107px}table.lp .gcbx.mul.tc[data-f=gel]{min-width:88px}table.lp .gcbx.mul.tc[data-f=fix]{min-width:140px}table.lp .gcbx.wr{width:86px}table.lp .gcbx.wr.wide{width:122px}table.lp select{max-width:118px}}
   .lp td.lpg{background:#fff;border-right:1px solid #e4ddd0}
   @media(min-width:701px){.lp td.lpg:first-child,.lp th:first-child{position:sticky;left:0;z-index:2}.lp th:first-child{z-index:4}}
   .lid{display:inline-block;min-width:26px;text-align:center;font:900 14px Lato,sans-serif;color:#111;border:1.5px solid #111;padding:1px 5px;background:#fff;cursor:pointer;user-select:none}

@@ -292,6 +292,7 @@
   .slgr{position:absolute;right:0;top:0;width:17px;height:33px;display:flex;align-items:center;justify-content:center;z-index:2;font-size:12px}
   .sll{z-index:97}.sll .o>span{padding:6px 9px}
   @media(min-width:701px){.sqt.sl .slr td[data-col=sh]{position:sticky;left:0;z-index:3}.sl td[data-col=sh]{background:#fff}.sl .slr td[data-col=sh]::before{content:'';position:absolute;left:-40px;width:40px;top:0;bottom:0;background:#f4f1ea;z-index:-1}.slhd{position:sticky;left:8px}}
+  @media(min-width:701px) and (max-width:1360px){.sqt.sl{--k:.95}}
   @media(max-width:700px){.sqt.sl{--k:1.45}.slt,.slf{font-size:16px;line-height:21px;padding:9px 6px}.slg{min-height:39px}.main.sqpg{padding-right:10px!important}}
   
   .sl .sqsc .slhd{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:left;letter-spacing:inherit;text-transform:inherit;cursor:pointer}

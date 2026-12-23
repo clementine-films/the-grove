@@ -177,7 +177,7 @@
       return `<span class="spi-sh">${esc(String(r.g)+o.sh)}${tag?` <i>${esc(tag)}</i>`:''}${ds.length?` <i class="d">${esc(dayTxt(ds))}</i>`:''}</span>`}).join('')}
   function drawImport(){if(!IM)return;const many=Object.keys(IM.plans).length>1;let n=0,anyPic=false;
     const body=Object.values(IM.plans).map(p=>{const head=many?`<div class="spk-g">${esc(p.l.title||'Untitled plan')}</div>`:'';
-      if(!p.rows.length)return head+`<div class="spk-none">${idx(p.l.id)?'No setups in this plan yet.':'Nothing from this plan yet. It arrives the next time the plan is saved in Shot Plot.'}</div>`;
+      if(!p.rows.length)return head+`<div class="spk-none">${idx(p.l.id)?'No setups in this plan yet.':'Save the plan in Shot Plot first.'}</div>`;
       return head+`<table class="spi-t"><thead><tr><th></th><th>Setup</th><th>Light ID</th><th>Fixtures</th><th>Shots</th></tr></thead><tbody>${p.rows.map((r,i)=>{
         const id=`${esc(p.l.id)}',${i}`;const dis=!r.g||!hasLt(r.su);if(r.on&&!r.cur)n++;
         const L=target(r);const ex=SEQ.key[L];if(r.on&&!r.cur&&(!ex||!ex.img)&&SPD()&&SPD().pic(p.l.id,r.su.id))anyPic=true;

@@ -194,7 +194,7 @@
       if(D&&D.rows.length){const cnt=k=>D.rows.filter(r=>r[0]===k).length;const sum=[['Added','added'],['Changed','changed'],['Removed','removed']].filter(([k])=>cnt(k)).map(([k,l])=>`${cnt(k)} ${k==='Added'?'cue'+(cnt(k)===1?'':'s')+' ':''}${l}`).join(' · ');
         h+=`<button class="cmp" onclick="GroveMusic.cmp()"><b>${e(D.txt)}</b><span>${sum}</span><span>${cmpOpen?'▾':'▸'}</span></button>`;
         if(cmpOpen)h+=`<table class="cl-t"><tbody>${D.rows.map(([k,r,t])=>`<tr><td class="mu-k ${k==='Added'?'a':k==='Changed'?'c':'d'}">${k}</td><td><b>${k==='Removed'?'':'#'+r.no+' '}${e(r.n)}</b>${[k==='Removed'?`was #${r.no}`:'',r.u,k==='Changed'?t:r.i!=null&&r.o!=null?`${hms(r.i)} → ${hms(r.o)}`:r.l!=null?`${ms(r.l)} (min:sec)`:''].filter(Boolean).map(x=>' · '+e(x)).join('')}</td></tr>`).join('')}</tbody></table>`}
-      h+=`<div><b>Exporting or printing the sheet clears this.</b>${s.sent.length?' It goes out as a Revision.':''}</div></div>`}
+      h+=`${s.sent.length?'<div>It goes out as a Revision.</div>':''}</div>`}
     if(ph){h+=`<div class="mu-seg2" role="group">${['Cues','Pieces','Sheet'].map(t=>`<button class="${t===mtab?'on':''}" onclick="GroveMusic.mtab('${t}')">${t}</button>`).join('')}</div>`;
       if(mtab==='Cues')h+=phoneCues(Q,PI,D&&stale(s)?D.tag:new Map(),ed);else if(mtab==='Pieces')h+=`<div class="cl-g" style="border:1px solid #ddd6c9">${pieceTable(P,QA,PI,ed)}</div>`;else h+=`<div class="cl-g">${sheetBody(c,s,ed)}</div><details class="cl-g" open><summary><span class="car">▸</span><b>Sent log</b><span class="cnt">${s.sent.length}</span></summary>${sentBody(s,ed,Q)}</details>`;
       return h}

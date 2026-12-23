@@ -3,7 +3,7 @@ export default async function(page,ok,shot,errs){const w=t=>page.waitForTimeout(
   await ev(()=>GroveShell.newProduction());await w(1200);await ev(()=>{GroveShell.np('title','Blank Test')});await ev(()=>GroveShell.npCreate());
   await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&GroveShell.handle().doc.title==='Blank Test'&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await w(3000);
   for(const r of [1,2]){await page.locator('.gstg .hat:visible').first().click();await w(1500);await ev(()=>go('Producer’s Brief'));await w(500);ok('opens from header, then the Brief '+r,await ev(()=>!!document.querySelector('.hb-top')))}
-  for(const t of ['Scenes','Elements','Scenes','Elements'])for(const r of [1,2]){await page.locator(`.hb-tabs button:has-text("${t}")`).click();await w(500);ok(t+' empty state '+r,await ev(t=>t==='Scenes'?/Scenes come from the Schedule/.test(document.body.textContent):/Nothing here yet/.test(document.body.textContent),t))}
+  for(const t of ['Scenes','Elements','Scenes','Elements'])for(const r of [1,2]){await page.locator(`.hb-tabs button:has-text("${t}")`).click();await w(500);ok(t+' empty state '+r,await ev(t=>t==='Scenes'?/No scenes yet/.test(document.body.textContent):/No elements yet/.test(document.body.textContent),t))}
   await shot('b-empty');
   for(const r of [1,2]){await page.locator('.hb-add').click();await w(800)}ok('+ Element twice on blank',await ev(()=>GroveHat.rec().el.length===2));
   for(const t of ['Serves','Departments','Reference','Decide'])for(const r of [1,2]){await page.locator(`.hb-pan .hb-ptabs button:has-text("${t}")`).click();await w(400);ok(t+' on a blank element '+r,await ev(()=>document.querySelector('.hb-pan .hb-pbody').textContent.trim().length>3))}

@@ -302,7 +302,7 @@
     const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has&&has.d&&signedOff(has.d)?'Approved':has&&has.d&&has.d.appr?'Approved · Unsigned':has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
     if(ed&&stepOpen===day)return `<div class="dp-wrap">${rail}<div class="dp-main">${landHTML(Y)}</div></div>`;
     const sized=Object.keys(c.sz||{}).length>0;const bw=!!wmCfgB().bw;
-    zoom=Math.max(.85,Math.min(1.45,((main.clientWidth||1200)-170-20-56)/PGW));
+    zoom=Math.max(.8,Math.min(1.45,((main.clientWidth||1200)-170-20-64)/PGW));
     return `<div class="dp-wrap">${rail}<div class="dp-main"><div class="dp-top"><div><h1>DPR · Day ${day} of ${ks.length}</h1><div class="dp-sub">${e([dt.date,Y.m?Y.m.locs.map(x=>x.n).join(', '):''].filter(Boolean).join(' · '))}</div></div>
         <div class="dp-sp"><span id="dpFit" class="dp-fit"></span><button class="dp-b" onclick="GroveOnset.open(${day})">Day ${day} packet</button>${GrovePrint.bwToggle()}<button class="dp-b o" onclick="GroveDPR.print()">Print DPR</button></div></div>${revBar(day,Y,ed)}
       <div class="dp-tabs"><button class="${side==='front'?'on':''}" onclick="GroveDPR.side('front')">Front</button><button class="${side==='back'?'on':''}" onclick="GroveDPR.side('back')">Back</button>${hid.length||cuts.length?`<span class="dp-hid">Collapsed: ${hid.map(([k,l])=>`<button ${dis()} onclick="GroveDPR.show('${k}')">${e(l)} ↺</button>`).join('')}${cuts.map(([s2,k,l])=>`<button ${dis()} data-cut="${e(s2+'|'+k)}" onclick="GroveDPR.uncut(${a(s2)},${a(k)})">${e((SECN[s2]||s2)+' · '+l)} ↺</button>`).join('')}</span>`:''}
@@ -357,7 +357,7 @@
       if(val==null)return;if(dim==='w')sizeW(k,val,ctx);else sizeH(k,val)};
     document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
   document.addEventListener('pointerdown',grab);
-  window.addEventListener('resize',()=>{const pg=document.getElementById('dqPage');if(!pg)return;zoom=Math.max(.85,Math.min(1.45,((main.clientWidth||1200)-170-20-56)/PGW));pg.style.zoom=zoom.toFixed(3)});
+  window.addEventListener('resize',()=>{const pg=document.getElementById('dqPage');if(!pg)return;zoom=Math.max(.8,Math.min(1.45,((main.clientWidth||1200)-170-20-64)/PGW));pg.style.zoom=zoom.toFixed(3)});
 
   // the sheet itself: shared by the page and the print
   const scss=`

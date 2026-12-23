@@ -1,0 +1,402 @@
+[
+[
+"1",
+"Gear the crew needs to shoot. Day columns count the most needed at once"
+],
+[
+"2",
+"No longer in the Lighting Plan, but confirmed or edited here"
+],
+[
+"3",
+"t come over from the Lighting Plan again unless you restore them"
+],
+[
+"8",
+"No Light IDs yet. Add one, then pick its scenes or shots"
+],
+[
+"11",
+"Shots on the Shot List show here for the director to mark Essential, Wanted or If time"
+],
+[
+"12",
+"Shots marked Not shot · Still needed on the Day Tracker wait here until they"
+],
+[
+"12",
+"re put on another day or cut"
+],
+[
+"18",
+"On the Day Shooting Order, rest the pointer on any of these times to see how it was worked out"
+],
+[
+"22",
+"The total adds up blocking, lighting, rig change, rehearsal and takes. An override replaces it until you clear it"
+],
+[
+"23",
+"The built-in checks appear once a day has shots in its shooting order"
+],
+[
+"24",
+"Revisions start once shots are on a shooting day"
+],
+[
+"26",
+"Proposed from the shot’s facts · click to confirm"
+],
+[
+"28",
+"Nothing from this plan yet. It arrives the next time the plan is saved in Shot Plot"
+],
+[
+"31",
+"Nothing from this plan yet. Its diagrams arrive the next time it"
+],
+[
+"32",
+"The picture comes the next time this plan is saved in Shot Plot"
+],
+[
+"36",
+"Scenes come from the script. Link one in"
+],
+[
+"37",
+"Draw or upload panels on the Storyboard and they play here"
+],
+[
+"38",
+"Select panels on the Storyboard or images on the Moodboard, then Add to Key Frames"
+],
+[
+"39",
+"Upload frames, images and references, or drop them here"
+],
+[
+"47",
+"Shoot days come from the Schedule"
+],
+[
+"48",
+"Nothing is needed on set this day yet"
+],
+[
+"56",
+"Cast, featured extras and crew appear here once they are named in People"
+],
+[
+"59",
+"Vendors who need a certificate get the school’s"
+],
+[
+"60",
+"A rental house or vendor that asks for a certificate of insurance goes here. <button"
+],
+[
+"61",
+"Drag a form here, or pick this category on its row"
+],
+[
+"62",
+"Shoot days come from the Schedule. Blanks to bring show once days exist"
+],
+[
+"63",
+"Built from its forms each time, so edits to a form reach the packet"
+],
+[
+"64",
+"Changes to its forms don"
+],
+[
+"72",
+"No scenes tagged yet. Tag a scene from its panel on the Schedule"
+],
+[
+"76",
+"Nothing yet. Add an item below: a notice for your insurer, a rental house’s paperwork, a film office permit"
+],
+[
+"77",
+"About 3 weeks before equipment checkout · yours to move or remove"
+],
+[
+"83",
+"Credits’ © line takes this year and the owner"
+],
+[
+"91",
+"The Incident Report isn"
+],
+[
+"93-97",
+"Note screen direction and eyelines on every setup"
+],
+[
+"100",
+"Cameras and report level: Paperwork Setup"
+],
+[
+"101",
+"Takes are typed once in Continuity"
+],
+[
+"102",
+"Card names come from the takes: type a card on a take and it shows here"
+],
+[
+"103",
+"Roll numbers come from the takes: type a roll on a take and it shows here"
+],
+[
+"104-105",
+"Log every file. Files copied to the director"
+],
+[
+"106",
+"Return on the last file adds the next, numbered on from it"
+],
+[
+"107",
+"Tick at load-out and at wrap"
+],
+[
+"109",
+"before load-in and again after load-out, room by room, with a photo and notes. The location contact signs off both times"
+],
+[
+"110",
+"No location on this day yet. Assign scenes to a location in the Schedule or Locations"
+],
+[
+"111",
+"An incident report opens only when something happens on set"
+],
+[
+"114",
+"No background or stand-ins on this day. Skins joins the packet only on days that have them"
+],
+[
+"116",
+"Continuity and Camera Reports print each planned shot with its blank take rows, fill the rest of every page with blank rows for unplanned shots, then add the extra pages"
+],
+[
+"123",
+"Add shoot days in the Schedule and the Day Tracker follows them"
+],
+[
+"125",
+"Days show here once they"
+],
+[
+"126",
+"Pace fills in as shots are tracked on the Day Tracker"
+],
+[
+"133",
+"Cards show here once they"
+],
+[
+"133",
+"re on the Camera and Sound Reports"
+],
+[
+"140",
+"Exporting or printing the sheet clears this"
+],
+[
+"143",
+"Nobody has made this yet. It’s cheapest during the final mix and color"
+],
+[
+"146",
+": its requirements, credits, chain of title and paperwork index. The ZIP adds every signed and uploaded paper"
+],
+[
+"148",
+"Every asset with its facts and where it lives"
+],
+[
+"151",
+"Targets with a city show here in the order the film plays them"
+],
+[
+"153",
+"Captions and the screening format are tracked in <button"
+],
+[
+"157",
+"Press clips are kept in the press kit"
+],
+[
+"158",
+"Never used for warnings or fit. Add it as a rule once it’s read on the festival’s own pages"
+],
+[
+"160",
+"Shown as “Not posted” wherever they’re used"
+],
+[
+"161",
+"Read on the festival’s site, not yet ticked"
+],
+[
+"166",
+"One festival’s sheet next to this film’s facts, with each field’s state"
+],
+[
+"167",
+"Optional · add later here or in the Schedule"
+],
+[
+"168",
+"No first shoot day yet. Milestones counted from it get their dates once it’s set"
+],
+[
+"170",
+"Its dates come in pencilled, counted from the first shoot day. Accept them one by one"
+],
+[
+"171",
+"The plan is laid out from the first shoot day. Set it"
+],
+[
+"177",
+"To tag props, wardrobe and the rest of the breakdown, import the same file into Script Desk and link it here. Until then, each scene’s text is in its Script view"
+],
+[
+"178",
+"Linked. Its setup diagrams arrive the next time the plan is saved in Shot Plot"
+],
+[
+"179",
+"Everyone signs in to open what’s shared with them"
+],
+[
+"181",
+"Each role’s access shows here once someone has it"
+],
+[
+"182",
+"They see this document only. Someone not on the production yet gets an invite and signs in to open it"
+],
+[
+"188",
+"Add the cast, crew and vendors you work with. <a"
+],
+[
+"190",
+"No tracked days yet. Each production"
+],
+[
+"190",
+"s Pace comes here as its days are tracked on the Day Tracker"
+],
+[
+"193",
+"Add a planned production, or open a production’s Production Timeline"
+],
+[
+"205",
+"Production defaults. Every change retimes the whole board"
+],
+[
+"206",
+"How fast this crew blocks, sets up and shoots. Applied to Block & Rehearse and Setups, together with each scene’s own crew pace. Not applied to Pages or special elements"
+],
+[
+"207",
+"How a scene’s time is worked out from its setups, lighting, blocking and takes. Scenes with no setups entered use the rule of thumb"
+],
+[
+"208",
+"Crew pace for a scene multiplies Blocking and Lighting & setups. Scene pace changes how long each take runs: how fast the scene plays against its page length"
+],
+[
+"209",
+"Added once per scene when that department has an entry in the breakdown. They stack"
+],
+[
+"210",
+"Default length when a banner is added. Each banner can be changed on the board"
+],
+[
+"211",
+"Agreement limits checked on Validation, and the cast call rule"
+],
+[
+"213",
+"margin-top:5px\">New scene: Tab between fields, Enter to add. It lands in the boneyard, ready to schedule. To bring in many at once, paste rows from a spreadsheet into Sc #"
+],
+[
+"213",
+"New scene: Tab between fields, Enter to add"
+],
+[
+"217",
+"From Script Desk tags and your breakdown sheets. Click a row to open its record"
+],
+[
+"218",
+"Drag categories to reorder them. That order is used on breakdown sheets, strips and reports"
+],
+[
+"220",
+"The real places scenes are shot, from each scene"
+],
+[
+"220",
+"s shooting location. A location can hold several sets"
+],
+[
+"221",
+"Only images you upload. Nothing is attached automatically"
+],
+[
+"225",
+"Restoring keeps a copy of the board you"
+],
+[
+"225",
+"re replacing, and a Script Desk update that removes anything saves one first, so nothing is lost"
+],
+[
+"226",
+"No versions yet. Save one before a big change, like locking locations or a cast change, so you can compare and go back"
+],
+[
+"227",
+"Orange lines join each strip that moved to where it is now. Crossed-out strips left that day: the label says where they went. A red day band means the day runs over"
+],
+[
+"234",
+"The palette will be your final palette once you send it. Any color you pick is kept for this production"
+],
+[
+"235",
+"Choose which columns the stripboard shows, their order and their widths. Switch layouts from the top of the Board"
+],
+[
+"237",
+"The Grove looks in the Board, the script, Scouting, Casting, People, the Sequencer, the scene breakdowns, the Scenes tab, its requirements and budget lines, and other elements"
+],
+[
+"238",
+"Scenes come from the Schedule"
+],
+[
+"242",
+"Tonight’s Calls open once a shoot day’s DPR is in, until the next call"
+],
+[
+"243",
+"My assumption: no call sheet has gone out yet to count from · type the term from their deal memo"
+],
+[
+"246",
+"Nothing in The Grove prices a rideshare yet · type it"
+]
+]

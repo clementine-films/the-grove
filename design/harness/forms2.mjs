@@ -49,7 +49,7 @@ export default async function(page,ok,shot,errs){
   const pages=await page.evaluate(async id=>{const f=GroveShell.handle().get(id).d;const b=await GroveForms.blank([{form:GroveShell.handle().get(f.pack.parts[0]).d,n:1},{form:GroveShell.handle().get(f.pack.parts[1]).d,n:1}],{});const L=await GroveForms.lib();return (await L.PDFDocument.load(b)).getPageCount()},P.id);
   OK(pages===2,'packet makes 2 pages: '+pages);
   // freeze, freeze stays through a redraw, unfreeze; twice
-  for(let k=0;k<2;k++){await page.click('button:text-is("Freeze a sent copy")');await W(1800);P=(await recs('clf')).find(f=>f.pack);OK(P.pack.frozen&&P.pack.frozen.u.startsWith('data:application/pdf'),'frozen '+k);OK(await page.isVisible('text=Frozen copy'),'shows frozen '+k);
+  for(let k=0;k<2;k++){await page.click('button:text-is("Freeze a sent copy")');await W(1800);P=(await recs('clf')).find(f=>f.pack);OK(P.pack.frozen&&P.pack.frozen.u.startsWith('data:application/pdf'),'frozen '+k);OK(await page.isVisible('text=Frozen'),'shows frozen '+k);
     await page.click('button:text-is("Unfreeze")');await W(700);P=(await recs('clf')).find(f=>f.pack);OK(!P.pack.frozen,'unfrozen '+k)}
   await page.evaluate(()=>GroveClear.fpick(null));await W(500);
   OK(await page.isVisible('text=Packet · 2 forms'),'packet row in the list');
