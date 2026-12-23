@@ -2491,10 +2491,14 @@ function delDay(d){d=+d;for(const r of BOARD[d]||[])if(r.t==='STRIP')BONE.push(r
 let delDayAsk=null;{const _dp=dayPanel;dayPanel=function(E,d){const ask=delDayAsk===d;return _dp(E,d)+`<div class="sec"><button class="btn danger" onclick="if(delDayAsk===${d}){delDayAsk=null;delDay(${d})}else{delDayAsk=${d};this.textContent='Confirm: delete Day ${d}'}" onblur="setTimeout(()=>{if(delDayAsk===${d}&&!document.activeElement.closest('.btn.danger')){delDayAsk=null;const b=this;if(b.isConnected)b.textContent='Delete this day'}},150)">${ask?'Confirm: delete Day '+d:'Delete this day'}</button><div class="why" style="margin-top:6px">Its scenes go to the boneyard; later days move up.</div></div>`}}
 {const _ss=sdSheet;sdSheet=function(ids){if(!ids.length)return `<div class="hempty">No scenes yet. Add them in the Table view, or bring them in from Script Desk.</div>`;return _ss(ids)}}
 // ---- start
-async function boot(){GroveLogin.hold();chrome();document.querySelector('.wrap').hidden=true;home.hidden=true;let started=false;
+async function boot(){GroveLogin.hold();let back=CFAccount.returning();chrome();document.querySelector('.wrap').hidden=true;home.hidden=true;let started=false;
  const start=()=>{if(started)return;started=true;renderHome()};
  try{await CFAccount.onChange(u=>{const was=ACCT;ACCT=u||null;
-   if(!ACCT){if(PROD)saveNow();PROD=null;started=false;if(window.GroveHome){GroveHome.hide();GroveHome.reset()}document.querySelector('.wrap').hidden=true;home.hidden=true;chrome();GroveLogin.show();return}
+   if(!ACCT){if(PROD)saveNow();PROD=null;started=false;if(window.GroveHome){GroveHome.hide();GroveHome.reset()}document.querySelector('.wrap').hidden=true;home.hidden=true;chrome();
+   // back from Google (the app on a Home Screen): the black screen holds until that sign-in is in, or says that it didn't finish
+   if(back){back=false;CFAccount.returned().catch(()=>false).then(ok=>{if(ACCT||ok&&CFAccount.user())return;GroveLogin.show();GroveLogin.unfinished()});return}
+   GroveLogin.show();return}
+   if(back){back=false;CFAccount.returned().catch(()=>{})}
    GroveLogin.hide();chrome();if(!started)start();else if(!PROD)renderHome();else saveSoon()})}
  catch(e){GroveLogin.offline()}
  if('serviceWorker' in navigator&&location.protocol==='https:'){

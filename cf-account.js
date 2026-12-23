@@ -27,6 +27,9 @@
         try{await db.enablePersistence({synchronizeTabs:true});}catch(e){/* private window or another tab owns it: works online only */}}
       return true;})().catch(e=>{ready=null;throw e;});
     return ready;}
+  const get=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
+  const standalone=()=>navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(m=>window.matchMedia&&matchMedia('(display-mode: '+m+')').matches);
+  let back=null;
   const MSG={
     'auth/invalid-email':'That email address doesn’t look right.',
     'auth/missing-password':'Enter your password.',
@@ -41,17 +44,24 @@
     'auth/popup-blocked':'The browser blocked the Google window. Allow pop-ups for this site and try again.',
     'auth/popup-closed-by-user':'',
     'auth/cancelled-popup-request':'',
-    'auth/unauthorized-domain':'This web address isn’t allowed to sign in yet. Add it under Authentication → Settings → Authorized domains in Firebase.',
-    'auth/operation-not-allowed':'That way of signing in is turned off in Firebase.',
+    'auth/unauthorized-domain':'Signing In Isn’t Available On This Address',
+    'auth/operation-not-allowed':'That Way Of Signing In Isn’t Available',
     'auth/account-exists-with-different-credential':'That email already has an account that signs in a different way. Use email and password, or the method you used before.',
-    'permission-denied':'Your account storage refused the save. The Firestore security rules may not be published yet.',
+    'permission-denied':'Couldn’t Save To Your Account',
     'load':'The sign-in tools didn’t load. Check your connection and try again.'};
-  const friendly=e=>{const c=(e&&(e.code||e.message))||'';return c in MSG?MSG[c]:'Something went wrong signing in'+(c?' ('+c+')':'')+'.';};
+  const friendly=e=>{const c=(e&&(e.code||e.message))||'';if(c)console.error('account',e);return c in MSG?MSG[c]:'Couldn’t Sign In';};
   window.CFAccount={
     init,friendly,
     async onChange(cb){await init();return auth.onAuthStateChanged(cb);},
     user:()=>auth?auth.currentUser:null,
-    async google(hint){await init();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters(hint?{prompt:'select_account',login_hint:hint}:{prompt:'select_account'});return auth.signInWithPopup(p);},
+    async google(hint){await init();const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters(hint?{prompt:'select_account',login_hint:hint}:{prompt:'select_account'});
+      // the app on a Home Screen or in a Dock has no tab to open a window from, so it goes to Google and comes back;
+      // if a browser wouldn't hand that sign-in back once, this device uses the window from then on
+      if(standalone()&&!get('cf.gPopup')){set('cf.gBack',Date.now());await auth.signInWithRedirect(p);return new Promise(()=>{});}
+      const r=await auth.signInWithPopup(p);return r;},
+    returning(){const t=+get('cf.gBack')||0;return !!t&&Date.now()-t<15*60e3;},
+    // back from Google: true when the sign-in came through
+    async returned(){if(back)return back;back=(async()=>{await init();let ok=false;try{const r=await Promise.race([auth.getRedirectResult(),new Promise(s=>setTimeout(()=>s(null),12000))]);ok=!!(r&&r.user)||!!auth.currentUser;}catch(e){console.error('account',e);}set('cf.gBack','');if(!ok)set('cf.gPopup','1');return ok;})();return back;},
     // the database itself, for team projects (projects/{id}/...)
     db:()=>db,
     arrayUnion:v=>(TEST&&TEST.db)?{__union:v}:firebase.firestore.FieldValue.arrayUnion(...v),

@@ -88,10 +88,11 @@
   window.GroveLogin={
     // black holding screen while the account answers
     // an invite: a line above the form and the invited email filled in (html is built by the caller, escaped)
-    invite(html,mail){intro=html||'';if(mail&&!email)email=mail;if(root&&!root.hidden&&!root.classList.contains('gl-wait'))view();},
+    invite(html,mail){intro=html||'';if(mail&&!email)email=mail;if(root&&!root.hidden&&!root.classList.contains('gl-wait')){const e=$('glErr'),was=e?e.textContent:'';view();err(was);}},
     hold(){mount();root.hidden=false;root.classList.add('gl-wait');},
     show(){mount();if(root.classList.contains('gl-wait')||!root.innerHTML){mode='in';view();}root.classList.remove('gl-wait');root.hidden=false;document.title='Sign in · The Grove';focus();},
     hide(){if(root){root.hidden=true;root.classList.add('gl-wait');root.innerHTML='';}document.title='The Grove · Clementine Films';},
+    unfinished(){err('Google Sign-In Didn’t Finish. Try Again.');},
     // when the sign-in tools can't load (offline before ever signing in)
     offline(){this.show();err('You’re offline, and this device hasn’t signed in before. Connect to the internet to sign in.');}
   };
