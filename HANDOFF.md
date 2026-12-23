@@ -1,5 +1,13 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
+## STAGE A (6), HELPER TEXT: THE LIST IS OUT, NOTHING TAKEN OUT YET (Dec 23)
+The list is the Claude Doc "The Grove: Helper Text and Gray Text" (https://claude.ai/artifact/UvER7tGJwDcGCnEXbZMNvN). Never make it again. Arsh Dhillon's answers to its 8 questions are at the end of its Start Here tab; the rows wait for her marks in Your Answer. A row left blank stays as it is.
+- 1: Schedule's side pages and Producer Hat's other pages are cleaned up NOW (their own tab, 33 rows), not in the polish build.
+- **RULE (hers, Dec 23): when a page is redone, in a mock or a polish build, it must not add helper text back.** Check every new mock for it.
+- 2: i buttons and What This Is stay. 3: example text in empty boxes stays. 4: "Only you can see..." stays; People & Vendors loses its second sentence.
+- 5: On-Set Paperwork keeps the take line and the photograph line, shortened; Location Condition shows only the place's name and address. 6: lines on printed forms stay.
+- 7: Sides KEEPS its gray crossed-out lines. 8: printed statuses (Planned, Rejected and the rest) go black.
+
 ## 4.15 CLEARANCES LOG, CASTING PRINTS AND SKINS: BUILT AND LIVE (Dec 23, 2026, board-v1798014481). READ THIS FIRST
 Approved Dec 22, 10:56 PM ("Ok great approved"). 4.15 is done. Spec: `design/print-casting/` (its What Changes tab). Artifact https://claude.ai/artifact/JtzQr6PgC5aJYTXKwjzUAN.
 
