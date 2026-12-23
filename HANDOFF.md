@@ -1,6 +1,60 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-## FESTIVAL PATH: THE STRATEGY AGREED (Dec 22, 2:57 to 3:17 PM). NEXT: MOCK IT. READ THIS FIRST; IT REPLACES THE SECOND-PASS MOCK'S LOGIC
+## FESTIVAL PATH: MOCK APPROVED, SCREEN AND PRINT (Dec 22, 5:08 PM). NEXT: BUILD IT. READ THIS FIRST
+Arsh Dhillon approved both ("Yes") after two rounds the same afternoon. NOTHING IS BUILT IN THE GROVE. This replaces the wording and next moves in the strategy section below; its model and its seven gaps still hold, and the mock closes all seven.
+
+**Where it is**
+- Artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST, version `1797988057-6d9a`. Tabs: Festival Path on Screen, Festival Path Print, What Changes, Shot List Revision. She edits it: read its files first and compare with the copy here.
+- Same files: `design/festival-path/mock/`. `path-logic.js` = the engine (no drawing in it). `path-ui.js` = screen and `D.path` print. `path.css`. What Changes (`diffHTML()` in `app.js`) = exactly what's removed, moved and renamed from the last mock and the live page.
+- Checks, run from that folder: `node plays-check.cjs` (random festival runs; `N=` sets how many), `node print-check.mjs` (one page), `node click-check.mjs` (every control twice, 1440 and 390, about 5 minutes), `node screenshots.mjs`. At approval: 720 runs with 0 problems, 3,300 prints with 0 over one page, 1,190 clicks with 0 errors. Phone was simulated.
+- Replaced, don't build from them: `design/print-group6/plans.js` and the round A / B / C mocks.
+
+**The words (hers)**
+- **Your choice** (her opinion): First Choice (2 to 5), Second Choice (5 or more), Later. Replaces Dream / Regional / Later and rounds A / B / C. A regional can be a First Choice; a major needn't be.
+- **Kind** (a fact, plain bold words, no tag): Major = her ten. Renowned = Palm Springs, Hamptons. Shorts Festival and Not Rated follow the library. Regional is the rest.
+- **Chances:** Long Shot, Possible, Likely. Replaces Reach, Realistic, Safety.
+- **Process, nine:** Not Submitted, Submitted, Accepted, Screening, Won Prize, Won Prize (Awards Qualifying), Rejected, Turned Down, Closed. Accepted = the festival said yes and is owed a reply. Screening = she confirmed.
+- **Every Festival** is grouped Your Move, Waiting to Hear, Screening, Out. Her choice shows under each name.
+
+**The tags (hers)**
+- Light Fills: black text on a light fill (white text only on the darkest green). The status boxes are off this screen and its print; they stay on the Document Index and other prints.
+- Submitted `#ffe99a` · Accepted `#dcefd9` · Screening `#aed8aa` · Won Prize `#74b873` · Won Prize (Awards Qualifying) `#1f6b2a` · Rejected `#d5dbe2` · Not Submitted white, black line · Turned Down white, slate line · Closed white, dashed line.
+- Chances in rose: `#e9aaa8`, `#f5d3d1`, `#fdf2f1` with a rose line. She turned down blue and teal.
+- Orange is never a tag. It marks only what she has to do (Reply Needed, Submit by…) and the main button.
+
+**The plays (hers)**
+- She called Ask for More Time and Ask Where the Film Stands "not strong options or strategic. They're reactive." They're gone as choices.
+- When a festival accepts, ONE play is suggested and the rest show below. Each has Wins, Costs, First Step. Only possible ones appear.
+- **Split the Premiere:** the yes makes a first choice harder but doesn't close it, and that one can still take a different premiere she'd count.
+- **Accept With an Exit:** leads when the yes would close a first choice that answers within 14 days. Offered up to 45 days out.
+- **Bet on a First Choice:** leads when that answer is much later.
+- **Trade the Premiere:** leads for an invitation, or two yeses that want the same premiere. Claude's idea, no evidence found for shorts; she was told.
+- **Go All In on the Oscars:** leads when no first choice can take the premiere, the stop date has passed, or the Oscar goal is ranked first. Choosing it moves that goal to the top.
+- A yes that costs nothing just says to take it (Take the World Premiere, Take the Screening).
+- Never break a promise: a yes that would take a premiere from a confirmed festival is turned down (Keep Your Word to…).
+- Her trade-off answers beat the goal order. Questions 1 and 3 are answered with plays; question 2 sets the date she stops saving the premiere.
+- **Other moments** (`other()`): before submitting = Lead With Your Strongest Fit, Trade a Long Shot for Two More Bets, Skip a Cycle · after a no = Move the Premiere to…, Put the Money on…, Recut Before the Next Deadline · once screening = Use the Laurel to Seek Invitations, Fill the Gap Before… · after a win = Start the Oscar Campaign, Stop Submitting and Save the Money.
+- "Two More Bets", not "Two Better Bets": nothing shows they're better odds.
+
+**Decisions from earlier in the day that still hold**
+- Ranked goals replace the Goal menu. Buyers and Sales, Audiences, Home City, School and Grading can be added under the ranking and don't change the next move.
+- Premieres that count are set for each first choice. Held-back money comes out of the budget's festival fees and she sets it. The Student Academy Award sits under the Oscar goal, student films only (2026 rules used; 2027's weren't posted).
+- Rates say General or Student. No Rate Published when there isn't one. Never a prediction for her film.
+
+**Traps for the build (from reading `grove-fest.js`, not yet tried)**
+- **Accepted changes meaning.** Live `SUBST` = Planned, Submitted, Offer, Accepted, Declined, Rejected, Withdrawn. Keep the STORED values and change only what shows: Planned = Not Submitted, Offer = Accepted, Accepted = Screening, Declined = Turned Down. Otherwise every saved film moves back a step, and `onAccept()` (drafts the delivery and the screening) fires at the wrong moment. It should fire at Screening.
+- **Withdrawn has no label in her nine.** Ask her before dropping or merging it.
+- Tags are stored as Reach / Realistic / Safety and rounds as `rd` A / B / C. Same rule: keep what's stored, or convert it once and test an old film.
+- `p.goal` holds one goal. `awards` = Oscar-Qualifying, `premiere` = Premiere at an Indie Darling. `GroveFestLib.fit()` reads it too.
+- The mock's `FEST` holds 19 festivals typed in. The build reads the library's 102 sheets, so answer dates, premiere needs, qualifying prizes and rates must come from the sheets. A fact a sheet doesn't have shows as not posted; never guess it.
+- The mock's sample film, its $900 and its dates are made up. Live: picture lock from Post Schedule, fees from account 6320, runtime from the newest cut.
+- One home for each thing: marking an answer on the path and in Submissions is the same record.
+- Keep Timeline, Compare, Map and Early Plan. New labels go everywhere rounds and tags show, including the Festival Plan print.
+- The Festival Plans Compared print becomes Festival Path. Leave the Production Timeline print alone.
+
+**Build prompt:** `design/festival-path/BUILD-PROMPT.md`.
+
+## FESTIVAL PATH: THE STRATEGY AGREED (Dec 22, 2:57 to 3:17 PM). MOCKED AND APPROVED, SEE ABOVE
 Arsh Dhillon turned down two versions: the first was "clunky", the second still didn't answer her question. Her question: with three goals, how does the plan show the paths of getting in or not, and of each kind of premiere, and what to try next based on that result. She agreed to the model below ("Yes"), then said: "Close all the gaps in the next mock." NOTHING IS BUILT. The mock needs her yes first.
 
 **The model she agreed to**
@@ -44,7 +98,7 @@ Doc: "Festival Research: Shorts", https://claude.ai/artifact/DtFtRcu5H42mHsbiYY4
   - Tests: `fest23.mjs` 38 at 1440 and 390, sample and BLANK=1 (needs `ids23.txt` beside it); fest 127, festnew 10, festblank 22, festph 37.
   - **Conflicts inside the festivals' own pages, stated on the sheets:** Curtas claims BAFTA but isn't on the 2025 list; deadCenter's Indigenous Short length; Dallas Student Short (25 or 30 minutes); San Jose Short's fees; Winterthur's last day (Jul 12 or 18); Cinequest names one narrative award, the Academy two.
   - **Not read:** Raindance's fees outside Narrative Short, Cinequest's outside General and College Student, San Francisco's 2027 fees, the last page of Warsaw's rules, FilmFreeway page 5. Most of the 23 publish no selection counts.
-- **THE COMPARISON WAS REDRAWN AS ONE PATH (Dec 22). WAITING FOR HER YES. DON'T BUILD IT until she says so.** Same artifact (https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST), tabs Festival Planning Comparison, Festival Plan on Screen, What Changes; source in `design/print-group6` (`plans.js` holds the engine, `walk()`). She edits the artifact: read its files first.
+- **THE COMPARISON WAS REDRAWN AS ONE PATH (Dec 22). REPLACED by the approved Festival Path at the top of this file.** Same artifact (https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST), tabs Festival Planning Comparison, Festival Plan on Screen, What Changes; source in `design/print-group6` (`plans.js` holds the engine, `walk()`). She edits the artifact: read its files first.
   - Why: she found the last one "pretty clunky still without a super clear flow, a ton of words, and I didn't feel that much clarity".
   - Her answers: one path; the next action on top; only what decides it under each festival; ONE page; she can change the first screening, skip or add a festival, and pick which deadline, right on the path; more than one saved plan, one shown at a time; two lines on what the other plan costs. The print is a copy of the plan that's open.
   - Rules in it: order comes from when festivals answer; the line down is a no, the box to the right a yes; a second line in the box only when a yes changes something; an international premiere is lost only after a screening abroad. Changing the first screening takes out what screens before it. What If shows on the path, then Keep It or Discard. No Submission Calendar.

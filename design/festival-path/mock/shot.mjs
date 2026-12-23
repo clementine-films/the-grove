@@ -1,0 +1,4 @@
+import {createRequire} from 'module';const require=createRequire('/opt/npm-tools/');const {chromium}=require('playwright');import http from 'http';import fs from 'fs';import path from 'path';
+export const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'};
+export const serve=()=>new Promise(r=>{const s=http.createServer((q,a)=>{const f=path.join(import.meta.dirname,q.url.split('?')[0]==='/'?'index.html':decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){a.writeHead(404);a.end();return}a.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});a.end(d)})}).listen(0,()=>r({s,u:`http://localhost:${s.address().port}/`}))});
+export const start=async()=>chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
