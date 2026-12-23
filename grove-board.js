@@ -206,7 +206,10 @@
   {const _r=render;render=function(){if(TOOL){NAV.length=0;TOOLNAV[TOOL].forEach(x=>NAV.push(TOOL==='clear'&&window.GroveClear?[x[0],x[1].filter(p=>GroveClear.pageOn(p))]:TOOL==='wrap'&&window.GroveWrap?[x[0],x[1].filter(p=>GroveWrap.pageOn(p))]:TOOL==='seq'&&H&&!H.isOwner()&&!H.canSee('prio')?[x[0],x[1].filter(p=>p!=='Priorities')]:x))}_r();if(window.GroveShell&&PROD)GroveShell.toolChrome()}}
 
   // open one of the two tools on an open production
-  function show(h,tool,pg){const same=H===h&&PROD;H=h;TOOL=tool;
+  function show(h,tool,pg){const same=H===h&&PROD;
+    // another tool starts at its top too, before the redraw, as go() does
+    if(TOOL!==tool||(pg&&pg!==page)){const m=document.getElementById('main');if(m)m.scrollTop=0;window.scrollTo(0,0)}
+    H=h;TOOL=tool;
     // a change still waiting its half second goes out before a new page starts holding back what it works out on opening
     if(h.hold&&!h._due){h._due=1;const hold=h.hold;h.hold=()=>{if(due&&H===h&&PROD){clearTimeout(saveT);saveNow()}return hold()}}
     if(!offRemote||!same){if(offRemote)offRemote();offRemote=H.on((ids,src)=>{

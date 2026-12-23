@@ -1,14 +1,27 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-## 4.15 CLEARANCES LOG AND SEVEN CASTING PRINTS: MOCKED, WAITING FOR HER YES (Dec 22, 10:32 PM). NOTHING BUILT
-Mock: `design/print-casting/` (`shots.mjs` = checks), artifact https://claude.ai/artifact/JtzQr6PgC5aJYTXKwjzUAN. She edits mocks: read its files again before building. Every change is on its What Changes tab.
-**Her answers (Dec 22):** Clearances Log leads with what's still open by shoot day, then cleared by kind. Sign-In is filled in from the session, no contact details. Room Schedule has Yes / Maybe / No and room for notes, no In / Out. Candidates is for choosing who gets the role. Private notes print only with a switch, off each time, shown only to people who can see them; pair notes always print.
-**Her 12 comments on the mock (Dec 22, 10:33 to 10:47 PM), all in the mock:** Clearances' Item row is cream. Breakdown's end box has a burnt orange outline and heading, black text, and the label at the top right is gone. **Self-Tapes print: removed.** Candidates: First / Second / Third Choice are filled labels in three colors; Casting Stage (was Where It Stands); check = Yes, X = No, dash = not moved forward to that stage, Maybe stays a word, dates in parentheses; Other Candidates; Conflicts reads None when they're free on every day the role needs; Links is a Print panel switch, off (useless on paper, useful in a PDF).
-**Background is the SKINS sheet (her words, then her pick):** ONE Skins sheet. It lives in On-Set Paperwork (`prSkins`, `skinGroups`, `skinsHTML` in grove-onset.js) and fills in confirmed names, cell, under-18 guardian and release from Casting and Clearances; Casting's Background print opens that same sheet. Keep Meal Break, Checked In, Wardrobe OK, Call, Out, stand-ins, blank and filled versions. This replaces the Background Check-In drawn first. A name typed on Skins already must stay.
-**Bugs in the live prints:** Candidates' columns print over each other; Room Schedule cuts off long notes; Clearances takes the screen's dark table header.
-**At the build:** `GroveHouse.lay` reads the production's theme only (the Print panel can pick another for one print); its footer counts the whole package, but each Audition Form numbers its own pages; the Wrap Book also uses `GroveClear.logSrc`.
+## 4.15 CLEARANCES LOG, CASTING PRINTS AND SKINS: BUILT AND LIVE (Dec 23, 2026, board-v1798014481). READ THIS FIRST
+Approved Dec 22, 10:56 PM ("Ok great approved"). 4.15 is done. Spec: `design/print-casting/` (its What Changes tab). Artifact https://claude.ai/artifact/JtzQr6PgC5aJYTXKwjzUAN.
 
-## FESTIVAL PATH: BUILT AND LIVE (Dec 22, evening, board-v1797998021). READ THIS FIRST
+**Where it is**
+- `grove-castpr.js` (new) = `GrovePages`: clear, sign, room, form, brk, skins, cand. Classes are `kq-`. Bracket placeholders print blank.
+- `grove-cast.js` `printItems()` lists them; `it.opts` + `GroveLook.sub` = a switch under one print (Private Notes, Links), off each time the panel opens. Private Notes only shows to people who can see notes.
+- `grove-clear.js` `logSrc()` = the Clearances Log, also the Wrap Book's. `grove-house.js`: `doc.lines` (blank rows to the foot), `doc.own` (each form numbers its own pages), `doc.th` (a color for one print), `b.rn`, `b.again`.
+- ONE Skins sheet: `grove-onset.js` `skinGroups`, `skinRows`, `prSkins`, `GroveOnset.skinsSrc`. Confirmed background from Casting fill the open rows; a typed name stays; ticking a row ties it to that person (`cid`), so ticks don't move when the list changes. "6 customers" and CUSTOMERS are one group (`bare()`).
+- Stored: nothing old is rewritten. New on a Skins row: `cid`, `n`.
+
+**Beyond the mock:** Already Shot in red on an open clearance whose day has passed; where a clearance can show prints on open items too; Not Marked where someone reached a stage with no answer.
+**Removed:** the Self-Tapes print; Skins' extra blank rows on a filled day (the blank sheet keeps them).
+
+**Shared fix:** opening another tool from partway down landed mid page, or on an empty page on a phone. Yesterday's fix covered `go()` only; `show()` in `grove-board.js` now does the same. Test: `tooltop.mjs`.
+**Know this:** print pages are hidden on screen, so a test that measures them inside `window.print` reads 0 and passes. Show `#prbody` first (see `casprints.mjs`).
+**For the On-Set Paperwork polish build:** at 1440 the Split button sits on the title ("Day 5"). **For Casting's:** on a phone the print preview is wider than the panel and scrolls sideways. Both older than this build.
+
+**Tested (cloud harness, never her account):** `casprints` 111 at 1440 and 1280, 112 at 390 (every casting print, switch and button twice, long names, 45-person lists); blank 21 at 1440 and 390; `casold` 12 on a production saved by the version before; `tooltop` 21 at 1440 and 390; `sqrep` 9; and prints4 to 8, g6b, cast18, needs, forms2, t47, hire, links, linkel, place, openundo, toolkeys, loc8, fest, hat4, still18, sch. Stopping or failing before this build too: `sides` 4 (lined script), `press18`, `g6use` (Plans Compared is gone), `wbtest` (Permits), `clr` and `wrtest` at one click each. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people on Skins at once, a view-only teammate's Print panel.
+
+**NEXT:** the Script Desk link, Parts 2 to 4 (`design/script-desk-link/PROMPT.md`), then Stage A (6).
+
+## FESTIVAL PATH: BUILT AND LIVE (Dec 22, evening, board-v1797998021)
 Screen and one-page print, from the approved mock. First view on Festival Plan's Plan page: Path, List, Goals and Trade-Offs, List Test, What If, Surprises, every play. Festival Path replaced the Festival Plans Compared print. Production Timeline print untouched.
 
 **Her two answers**
@@ -38,7 +51,7 @@ Screen and one-page print, from the approved mock. First view on Festival Plan's
 - Clearing a Screening takes back the logged screening but leaves the drafted delivery.
 - The harness clashes to avoid: the site styles one-letter classes (`.c`, `.b`), so this page uses `fq-` and `fz-`.
 
-**NEXT:** the last held prints in 4.15 (Clearances Log and seven Casting prints), mock first. Prompt: `design/print-casting/PROMPT.md`. Then ledger rows P30, HB13, HB75, HB76, SY14, then the Script Desk link, Parts 2 to 4 (`design/script-desk-link/PROMPT.md`), then Stage A (6).
+**NEXT:** see the section above.
 
 **WHEN SHE GOES BACK TO SCRIPT DESK:** Prompts 1 to 6 are done. Prompt 7 · Import starts once Parts 2 to 4 of the link are live (both change Script Desk, so never at the same time). The link chat tells her so and hands her Prompt 7. Every Grove chat until then ends with a line saying Not Yet. After that, Script Desk prompts and Grove-only chats can run side by side. Prompt 7 doesn't need Parts 2 to 4 (Part 1, which it did need, is live), so she may run it sooner, beside the Casting prints.
 
@@ -213,10 +226,10 @@ Same artifact (WbqCesqE6n33KPhq5VVxST), tabs Shot List Revision, Festival Plans 
   - From `worked()` (dl, nt, fs, fee), `ctxFor().spentFor()`, `L().premiere()` and `S.oscar` in grove-fest.js. A date nobody posted: leave the sentence out, never guess.
 Live today: both with the new header, footer and plain look.
 ### STILL TO BUILD IN 4.15
-Clearances log and the Casting prints (Audition Sign-In, Self-Tapes, Room Schedule, Audition Form, Casting Breakdown, Background, Candidates). Everything else that was on hold went live with Group 5. The Producer's Brief layout and the Placement Pitch Sheet stay alone.
+Nothing. The Clearances Log and the Casting prints went live Dec 23.
 
 ### LEDGER
-Don't update the Reconciliation Ledger yet. P30, HB13, HB75, HB76 and SY14 wait until the held prints are live too.
+Done Dec 23: P30, HB13, HB75, HB76 and SY14 read Done.
 
 ### WHERE THE CODE IS
 - House look: `grove-house.js` (`GroveHouse.sec`), engine `grove-print.js`.
@@ -330,7 +343,7 @@ BUILT
 
 TESTS: `prints8.mjs` 47 at 1440, 1280 and 390; `prints8b.mjs` (saved by the version before, then opened here; blank production); script-desk `rings.mjs`, `p6.mjs`. Failing before and after, not touched: post (Camera Reports drives, two-location split), wbtest (sample permits), wrtest and clr stop at one click each.
 
-STILL TO DO in 4.15 (the Production Timeline print is parked, Dec 22): what Group 6 lists as waiting (Clearances and the Casting prints), then ledger rows P30, HB13, HB75, HB76, SY14.
+4.15 is done (Dec 23, see the top). The Production Timeline print stays parked.
 
 **STAGE A (5), PART 2, GROUP 5: MOCK APPROVED (WAS ON HOLD) (her words, Dec 22, 2:50 AM: "We're going to wait to push this. It is ready, but there are some changes being made surrounding Day Players in a different session").** `design/print-group5/` is the spec (it matches the artifact https://claude.ai/artifact/Ww3i2Q6eLazxDoCyDw3JSQ, which she edits herself: read it again first), branch `prints-group5`. Nothing built. Before building: she says go; pull main; use the new Day Players name and category colors from that session (Script Desk Prompt 6 was renaming them Featured Extras).
 - **Agreed on the mock:** What It Does becomes **Action** everywhere (scene panel, Scene Breakdown print). **Used By** is new, per item per scene: a real type-and-pick list (the scene's cast, day players and background first, then everyone else; several allowed); no match asks Create and its department, then adds it to that scene. It NEVER makes a link: Linked Elements adds the second element to every scene the first is in. Links print as Goes With, left off when the details already name it.
