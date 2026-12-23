@@ -1,5 +1,11 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
+## 4.15 CLEARANCES LOG AND SEVEN CASTING PRINTS: MOCKED, WAITING FOR HER YES (Dec 22, 10:32 PM). NOTHING BUILT
+Mock: `design/print-casting/` (`shots.mjs` = checks), artifact https://claude.ai/artifact/JtzQr6PgC5aJYTXKwjzUAN. She edits mocks: read its files again before building. Every change is on its What Changes tab.
+**Her answers (Dec 22):** Clearances Log leads with what's still open by shoot day, then cleared by kind. Sign-In is filled in from the session, no contact details. Room Schedule has Yes / Maybe / No and room for notes, no In / Out. Candidates is for choosing who gets the role. Private notes print only with a switch, off each time, shown only to people who can see them; pair notes always print. Background is for checking people in, a page per shoot day.
+**Bugs in the live prints:** Candidates' columns print over each other; Room Schedule cuts off long notes; Clearances takes the screen's dark table header.
+**At the build:** `GroveHouse.lay` reads the production's theme only (the Print panel can pick another for one print); its footer counts the whole package, but each Audition Form numbers its own pages; the Wrap Book also uses `GroveClear.logSrc`.
+
 ## FESTIVAL PATH: BUILT AND LIVE (Dec 22, evening, board-v1797998021). READ THIS FIRST
 Screen and one-page print, from the approved mock. First view on Festival Plan's Plan page: Path, List, Goals and Trade-Offs, List Test, What If, Surprises, every play. Festival Path replaced the Festival Plans Compared print. Production Timeline print untouched.
 
