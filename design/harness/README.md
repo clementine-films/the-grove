@@ -34,3 +34,7 @@ from `data/sample-orchard-hours.js` — the same file the live site uses. Steps:
 - `hire.mjs` (Dec 22): Hired As, Day Players and Featured Extras. Needs the version before it served on 8003: `git worktree add ../old-grove 4ad8622`, then a file server there. It makes and saves a production with that version, opens it with this one, sorts each role, and checks the person, release, agreement, call times, shots and budget lines, Undo, and Script Desk's copies. 1440 and 390.
 
 - `fest23.mjs` (with `ids23.txt`): the 23 festivals added Dec 22; also `BLANK=1` and `W=390 HH=844`.
+
+- `fpath.mjs` (Dec 22): Festival Path by real clicks on an old saved film (`fpseed.mjs`): 530 clicks, every control twice, every menu choice, one record in both places, plays, What If, surprises, prizes, Undo, keyboard, view only, print. `HH=900`, `W=390 HH=844`, `BLANK=1`, `QUICK=1` skips the every-control sweep. About 6 minutes.
+- `fprun.mjs` (Dec 22): 720 random festival runs on the live library (all six goal orders, every trade-off answer, answers out of order) and 286 prints, each one page.
+- `fest`, `festblank`, `festph`, `prints7`, `g6b`, `g6cap`, `prn` were updated Dec 22 for the new names (Early Plan, Your Choice, Chances, Submitted, Screening, Festival Path print). Pick a status by value, `selectOption({value:'Accepted'})`: the label Accepted now belongs to the stored value Offer.

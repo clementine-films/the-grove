@@ -1,7 +1,39 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-## FESTIVAL PATH: MOCK APPROVED, SCREEN AND PRINT (Dec 22, 5:08 PM). NEXT: BUILD IT. READ THIS FIRST
-Arsh Dhillon approved both ("Yes") after two rounds the same afternoon. NOTHING IS BUILT IN THE GROVE. This replaces the wording and next moves in the strategy section below; its model and its seven gaps still hold, and the mock closes all seven.
+## FESTIVAL PATH: BUILT AND LIVE (Dec 22, evening, board-v1797998021). READ THIS FIRST
+Screen and one-page print, from the approved mock. First view on Festival Plan's Plan page: Path, List, Goals and Trade-Offs, List Test, What If, Surprises, every play. Festival Path replaced the Festival Plans Compared print. Production Timeline print untouched.
+
+**Her two answers**
+- Withdrawn stays: a tenth process label, grouped under Out, tagged like Turned Down.
+- Cannes, BFI London, New York and San Sebastián read Elite (the library's word). Her ten stay the only Majors.
+
+**Where it is**
+- `grove-festpath.js` = engine (the mock's logic) + `facts()` / `build()` (reads the library, film and plan) + screen, writes, print. The parts are in `design/festival-path/build/`; `asm.py` joined them (its paths are the build machine's). Edit `grove-festpath.js` directly from now on.
+- `grove-fest.js`: new labels, ranked goals, `GroveFest._in`. `grove-festlib.js`: `opens`, `feeFor`, `regionOf`, `changeRule`, short names. `grove-house.js`: the Festival Plan print's names.
+
+**What's stored (nothing old was rewritten)**
+- Status, round and tag keep their old values; only labels changed. Screening is the stored `Accepted`, and that is when the delivery and screening are drafted.
+- New on the plan: `goals` (ranked), `extra`, `fp` (premieres that count, trade-offs, first screening saved for, money held back). An old single `goal` reads as first in the ranking.
+- New on an entry: `ey` (edition year), `ask` (exit asked / agreed), `np` (no prize). On an award: `q` (Awards Qualifying), also a checkbox in Screenings. `o.last` = the last answer.
+- An answer is the entry in Submissions, a prize is the award in Screenings, a changed rule is a Yours rule on the film's rule sheet.
+
+**Library, from her research doc**
+- Acceptance rates labeled General or Student with their year. Answer dates for Sundance, Tribeca, Quinzaine, SXSW, Toronto, Berlinale, Venice and Rotterdam come from lineup announcements, mostly Last Cycle. Anything missing reads Answer Date Not Posted and is ordered by opening day.
+- Student Academy Awards row: 2026 cycle. Berlinale asks for an International premiere at least.
+- Tribeca, Denver and Sarasota had only a student or local section, so a non-student film read Closed. Each now has Shorts as well.
+
+**Shared fix:** in every tool, opening another page from partway down could land on an empty screen, because the old scroll was put back. Fixed in `go()` (`grove-board.js`).
+
+**Know this**
+- What If's picture lock can't be kept when Post Schedule sets it; the button opens Post Schedule.
+- Go All In on the Oscars caps the stop date at the first qualifying answer, even with another date typed. As in the mock.
+- Clearing a Screening takes back the logged screening but leaves the drafted delivery.
+- The harness clashes to avoid: the site styles one-letter classes (`.c`, `.b`), so this page uses `fq-` and `fz-`.
+
+**Tested (cloud harness):** fest 127, festnew 10, fest23 38, festblank 22, festph 37; `fpath` 62 at 1440 and 390 (530 clicks each), blank at both; 720 runs, 286 prints. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people on the path at once. Failing before and after this build, not from it: `hat5` (Hard stop), `post` (two locations), `credits` (location thanks), `press18`.
+
+## FESTIVAL PATH: THE APPROVED MOCK (Dec 22, 5:08 PM). BUILT, SEE ABOVE
+Arsh Dhillon approved both ("Yes") after two rounds the same afternoon. This replaces the wording and next moves in the strategy section below; its model and its seven gaps still hold, and the mock closes all seven.
 
 **Where it is**
 - Artifact https://claude.ai/artifact/WbqCesqE6n33KPhq5VVxST, version `1797988057-6d9a`. Tabs: Festival Path on Screen, Festival Path Print, What Changes, Shot List Revision. She edits it: read its files first and compare with the copy here.

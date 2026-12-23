@@ -15,7 +15,7 @@ export default async function(page,ok,shot,errs){
  await go('clear');await cap('clearlog','GroveClear.printLog()');await cap('pitch',"GrovePlace.print('pitch')");await cap('obl',"GrovePlace.print('obl')");
  await go('rights');await cap('chain',"GroveRights.print('sum')");await cap('idx',"GroveRights.print('idx')");
  await go('deliv');await cap('pw',"GroveDeliv.print('pw')");await cap('as',"GroveDeliv.print('as')");await cap('pk',"GroveDeliv.print('pk')");
- await go('fest');for(const k of ['plan','rs','subs','cmp'])await cap('fest-'+k,`GroveFest.print('${k}')`);
+ await go('fest');for(const k of ['plan','rs','subs','path'])await cap('fest-'+k,`GroveFest.print('${k}')`);
  await go('hat');await cap('brief','GroveHat.print()');
  await go('postsch');for(const k of ['cal','turn','drives','adr','vfx'])await cap('post-'+k,`GrovePost.print('${k}')`);
  await go('wrap');await cap('wrap-close','GroveWrap.printClose()');await cap('wrap-cast','GroveWrap.printCast()');await cap('wrap-time','GroveWrap.printTime()');

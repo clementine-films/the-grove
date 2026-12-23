@@ -325,10 +325,10 @@
   // ---------- Festival Plan {name, n, lock, online, next:{d,n:[]}, fees, feeNote:[], cfee, conf:[[label,[parts]]], rounds:[[rd,[{d,dn,n,sec,why:[],nt,dates,yr,fee}]]], out:[[n,why]]}
   // a conflict's parts: plain text, or {b} for a festival's name
   const rich=P=>P.map(x=>x&&x.b!=null?`<b>${e(x.b)}</b>`:e(x)).join('');
-  const RND={A:['Round A','Top tier'],B:['Round B','Entered alongside Round A'],C:['Round C','Only if Rounds A and B say no']};
+  const RND={A:['First Choice',''],B:['Second Choice',''],C:['Later','']};
   function festival(d){const b=[{h:head('Festival Plan',film()+(d.name?' · '+d.name:''),`<b>${plur(d.n,'Festival')}</b>${d.lock?'Picture Lock '+e(wd(d.lock))+(d.lock.slice(0,4)!==String(new Date().getFullYear())?', '+d.lock.slice(0,4):''):''}`)}];
     const yr=s=>s&&s.slice(0,4)!==String(new Date().getFullYear())?', '+s.slice(0,4):'';
-    const F=[['Next Deadline',d.next?e(wd(d.next.d))+yr(d.next.d):'None',d.next?d.next.n:[]],['Entry Fees, Rounds A and B',e(d.fees),d.feeNote]];if(d.cfee)F.push(['Round C, if Needed',e(d.cfee),d.cNote]);if(d.online)F.push(['Planned Online Release',e(wd(d.online))+', '+d.online.slice(0,4),[]]);
+    const F=[['Next Deadline',d.next?e(wd(d.next.d))+yr(d.next.d):'None',d.next?d.next.n:[]],['Entry Fees, First and Second Choices',e(d.fees),d.feeNote]];if(d.cfee)F.push(['Later, if Needed',e(d.cfee),d.cNote]);if(d.online)F.push(['Planned Online Release',e(wd(d.online))+', '+d.online.slice(0,4),[]]);
     b.push({h:`<div class="fx">${F.map(([l,v,s])=>`<div><span>${l}</span>${v}${(s||[]).map(x=>`<small>${e(x)}</small>`).join('')}</div>`).join('')}</div>`});
     d.conf.forEach((c,i)=>{const mk=(a,z)=>`<section class="cfl${a?' a':''}${z?' z':''}">${a?`<h2>Conflicts to Settle${i?' · Continued':''}</h2>`:''}<div><b>${e(c[0])}</b><span>${rich(c[1])}</span></div></section>`;b.push({k:'row',h:mk(!i,i===d.conf.length-1),cont:mk(1,i===d.conf.length-1)})});
     if(d.rounds.length)b.push({k:'ch',h:'<div class="fg fhd"><span></span><span>Deadline</span><span>Festival</span><span>Notification</span><span>Festival Dates</span><span class="fe">Fee</span></div>'});

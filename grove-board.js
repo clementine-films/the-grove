@@ -200,7 +200,8 @@
   pushAcct=async function(){};
   openById=function(id){if(window.GroveShell)GroveShell.open(id)};
   goHome=function(){if(window.GroveShell)GroveShell.home();else leave()};
-  {const _go=go;go=function(p){_go(p);remember()}}
+  // another page starts at its top: moved up before the redraw, since GroveKeep puts back whatever scroll the redraw began with
+  {const _go=go;go=function(p){if(p!==page){const m=document.getElementById('main');if(m)m.scrollTop=0;window.scrollTo(0,0)}_go(p);remember()}}
   // the side menu shows only this tool's pages
   {const _r=render;render=function(){if(TOOL){NAV.length=0;TOOLNAV[TOOL].forEach(x=>NAV.push(TOOL==='clear'&&window.GroveClear?[x[0],x[1].filter(p=>GroveClear.pageOn(p))]:TOOL==='wrap'&&window.GroveWrap?[x[0],x[1].filter(p=>GroveWrap.pageOn(p))]:TOOL==='seq'&&H&&!H.isOwner()&&!H.canSee('prio')?[x[0],x[1].filter(p=>p!=='Priorities')]:x))}_r();if(window.GroveShell&&PROD)GroveShell.toolChrome()}}
 

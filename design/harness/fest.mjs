@@ -7,10 +7,10 @@ export default async (page,ok,shot,errs)=>{
   const h1=()=>ev(()=>(document.querySelector('.fp-top h1')||{}).textContent||'');
   const click=async(sel,i)=>{await page.locator(sel).nth(i||0).click();await w(450)};
   await ev(()=>GroveShell.tool('fest'));await w(2500);
-  ok('opens on the early plan in Pre-Production',await h1()==='Plan · early');
-  for(let k=0;k<2;k++)for(const p of ['Festivals','Submissions','Screenings','Print','Plan']){await page.locator(`.side >> text="${p}"`).first().click();await w(500);ok(`page ${p} #${k+1}`,(await h1()).startsWith(p))}
+  ok('opens on Festival Path',await h1()==='Festival Path');
+  for(let k=0;k<2;k++)for(const p of ['Festivals','Submissions','Screenings','Print','Plan']){await page.locator(`.side >> text="${p}"`).first().click();await w(500);ok(`page ${p} #${k+1}`,(await h1()).startsWith(p==='Plan'?'Festival Path':p))}
   // early plan fields
-  await page.locator('select[aria-label="Goal"]').selectOption('awards');await w(400);ok('goal saved',(await R()).plans[0].goal==='awards');
+  await page.locator('.fp [data-s="tab_set"]').first().click();await w(300);for(let k=0;k<3&&((await R()).plans[0].goals||[])[0]!=='o';k++){await page.locator('.fp [data-s="upo_g"]').click();await w(400)}ok('goal saved',(await R()).plans[0].goals[0]==='o');await page.locator('.fp-seg button:text-is("Early Plan")').click();await w(500);
   const fillL=async(l,v)=>{const x=page.locator(`input[aria-label="${l}"]`).first();await x.fill(v);await x.press('Tab');await w(450)};
   await fillL('Runtime target','Under 15 minutes');await fillL('Focus tags','Filmmaker of color · New York story');await page.evaluate(()=>GroveDetails.set('genre','Drama'));/* its home is Settings › Production Details */await page.waitForTimeout(400);await fillL('Home city','New York');
   await fillL('Premiere hold','No public screening before the first target');
@@ -23,7 +23,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>GroveFest.go('Festivals'));await w(500);
   for(let k=0;k<2;k++){await click('button:has-text("+ Target")');ok('picker opens #'+(k+1),await page.locator('.fp-pick').isVisible());await click('.fp-pick button:has-text("Done")');ok('picker closes #'+(k+1),await page.locator('.fp-pick').count()===0)}
   await click('button:has-text("+ Target")');
-  const pickAdd=async(q,name,rd,sec)=>{await page.locator('input[aria-label="Find a festival"]').fill(q);await w(500);if(sec){await page.locator(`select[aria-label="Section of ${name}"]`).selectOption(sec);await w(400)}await page.locator(`button[aria-label="Add ${name} to round ${rd}"]`).click();await w(500)};
+  const pickAdd=async(q,name,rd,sec)=>{await page.locator('input[aria-label="Find a festival"]').fill(q);await w(500);if(sec){await page.locator(`select[aria-label="Section of ${name}"]`).selectOption(sec);await w(400)}await page.locator(`button[aria-label="Add ${name} to ${{A:'First Choice',B:'Second Choice',C:'Later'}[rd]}"]`).click();await w(500)};
   await pickAdd('Sundance','Sundance Film Festival','A');await pickAdd('Clermont','Clermont-Ferrand International Short Film Festival','A');
   await pickAdd('HollyShorts','HollyShorts Film Festival','B');await pickAdd('Urbanworld','Urbanworld Film Festival','B');await pickAdd('Savannah','Savannah Film Festival','B');await pickAdd('Tribeca','Tribeca Festival','B');
   ok('six targets',(await R()).plans[0].t.length===6);
@@ -40,18 +40,18 @@ export default async (page,ok,shot,errs)=>{
   const row=n=>page.locator(`tr.fp-r:has(b:text-is("${n}"))`);
   for(let k=0;k<2;k++){await row('HollyShorts').click();await w(400);ok('panel opens #'+(k+1),await page.locator('.fp-p').isVisible());await row('HollyShorts').click();await w(400);ok('panel closes #'+(k+1),await page.locator('.fp-p').count()===0)}
   await row('Tribeca').click();await w(400);
-  await page.locator('.fp-p select[aria-label="Round"]').selectOption('A');await w(400);ok('round set',(await R()).plans[0].t.find(t=>t.fid==='tribeca-festival').rd==='A');
-  await page.locator('.fp-p select[aria-label="Tag"]').selectOption('Reach');await w(400);
+  await page.locator('.fp-p select[aria-label="Your choice"]').selectOption('A');await w(400);ok('round set',(await R()).plans[0].t.find(t=>t.fid==='tribeca-festival').rd==='A');
+  await page.locator('.fp-p select[aria-label="Chances"]').selectOption('Reach');await w(400);
   await page.locator('.fp-p select[aria-label="Your rating"]').selectOption('stretch');await w(400);ok('her rating replaces the fit',await row('Tribeca').locator('.fl-fit.t').count()===1);
   const dopts=await page.locator('.fp-p select[aria-label="Deadline"] option').count();ok('deadline options from the sheet',dopts>=3);
   await page.locator('.fp-p select[aria-label="Deadline"]').selectOption({index:dopts-1});await w(400);ok('deadline picked',!!(await R()).plans[0].t.find(t=>t.fid==='tribeca-festival').dl);
   await shot('f2-fests');
   const rb=page.locator('.fp-p .fp-pa button');await rb.click();await w(300);ok('remove asks Sure?',(await rb.textContent())==='Sure?');await rb.click();await w(500);ok('target removed',(await R()).plans[0].t.length===5);
   // Plan timeline + what-if
-  await ev(()=>GroveFest.go('Plan'));await w(400);for(let k=0;k<2;k++)for(const v of ['Compare','Map','Early plan','Timeline']){await page.locator(`.fp-seg button:text-is("${v}")`).click();await w(v==='Map'?1500:400);ok(`view ${v} #${k+1}`,await ev(()=>GroveFest._view())===v)}
+  await ev(()=>GroveFest.go('Plan'));await w(400);for(let k=0;k<2;k++)for(const v of ['Compare','Map','Early Plan','Timeline']){await page.locator(`.fp-seg button:text-is("${v}")`).click();await w(v==='Map'?1500:400);ok(`view ${v} #${k+1}`,await ev(()=>GroveFest._view())===v)}
   await fillL('Online date','2028-03-01');ok('online saved',(await R()).plans[0].online==='2028-03-01');
-  ok('lanes grouped A then B then C',await ev(()=>[...document.querySelectorAll('.fp-band b')].map(b=>b.textContent.slice(6,7)).join('')==='ABC'));
-  ok('online lane in round C',await page.locator('.fp-lane:has-text("Online")').count()===1);
+  ok('lanes grouped by choice',await ev(()=>[...document.querySelectorAll('.fp-band b')].map(b=>b.textContent).join('|')).then(t=>(console.log(t),/^First Choice.*\|Second Choice.*\|Later/.test(t))));
+  ok('online lane in Later',await page.locator('.fp-lane:has-text("Online")').count()===1);
   await shot('f3-timeline');
   for(let k=0;k<2;k++){await page.locator('.fp-wif input[aria-label="What-if value"]').fill('2027-06-15');await page.locator('.fp-wif input[aria-label="What-if value"]').press('Tab');await w(600);
     ok('what-if shows the change #'+(k+1),await page.locator('.fp-wif.on .fp-dlt').isVisible());if(k===0){await shot('f4-whatif');await click('.fp-wif button:text-is("Discard")');ok('discard leaves the plan',!(await R()).plans[0].lock)}else{await click('.fp-wif button:text-is("Keep")');ok('keep moves the lock',(await R()).plans[0].lock==='2027-06-15')}}
@@ -73,7 +73,7 @@ export default async (page,ok,shot,errs)=>{
   await page.locator('input[aria-label="Answer by"]').fill('2027-08-01');await page.locator('input[aria-label="Answer by"]').press('Tab');await w(400);
   await page.locator('select[aria-label="Waiting on"]').selectOption({label:'Savannah'});await w(400);
   W=await WK();ok('timeline shows the offer waiting',W.find(x=>x.n==='Urbanworld').st==='offer');
-  await page.locator('table.fp-subs tr.fp-r').nth(0).locator('select[aria-label="Status"]').selectOption('Accepted');await w(800);
+  await page.locator('table.fp-subs tr.fp-r').nth(0).locator('select[aria-label="Status"]').selectOption({value:'Accepted'});await w(800);
   r=await R();ok('accepted drafts a delivery',!!r.subs.find(s=>s.fid==='urbanworld-film-festival').dlv);ok('delivery exists in Delivery',await ev(()=>GroveDeliv._rec().dl.some(d=>/Urbanworld/.test(d.n))));
   ok('accepted logs the screening',r.scr.some(s=>s.fid==='urbanworld-film-festival'));
   await fillL('Recommended by','Dana Ruiz');ok('recommended-by saved',(await R()).subs.some(s=>s.by==='Dana Ruiz'));
@@ -122,7 +122,7 @@ export default async (page,ok,shot,errs)=>{
   ok('Production Timeline gets festival dates',await ev(()=>GroveTL.items(GroveShell.handle()).some(x=>/Festival deadline|Oscar route/.test(x.name))));
   // print
   await ev(()=>GroveFest.go('Print'));await w(400);await shot('f9-print');
-  for(const k of ['plan','rs','subs','cmp'])ok('print '+k,(await ev(k=>GroveFest._src(k).h.length,k))>50);
+  for(const k of ['plan','rs','subs','path'])ok('print '+k,(await ev(k=>GroveFest._src(k).h.length,k))>50);
   for(const k of ['sp','stk'])ok('print '+k,(await ev(k=>GroveFest._src(k,'urbanworld-film-festival').h.length,k))>50);
   ok('stickers in 12-hour time',(await ev(()=>GroveFest._src('stk','urbanworld-film-festival').h)).includes('7:30 PM'));
   await ev(()=>GroveFest.copyHist());await w(300);ok('screening history copied',(await ev(()=>window._fpCopied||'')).includes('Urbanworld'));

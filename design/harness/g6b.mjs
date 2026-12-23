@@ -30,7 +30,7 @@ export default async function(page,ok,shot,errs){const out=process.argv[2];const
    const p=o.plans[0];p.t=F.slice(0,5).map((f,i)=>({fid:f,sec:'',rd:'ABC'[i%3]}));const q=JSON.parse(JSON.stringify(p));q.id='g6b';q.n='Regional First';q.t=q.t.slice(2);o.plans=[p,q];h.put('fsp',Object.assign({},h.get('fsp')||{t:'fsp',ar:'fest',w:['fest']},{d:o}));
    const d=(h.get('dlv')||{}).d?JSON.parse(JSON.stringify(h.get('dlv').d)):null;window._g6.dlv=!!d});
  await w(500);
- await go('fest','Print');await T('subs',"GroveFest.print('subs')");await T('plans',"GroveFest.print('cmp')");
+ await go('fest','Print');await T('subs',"GroveFest.print('subs')");await T('plans',"GroveFest.print('path')");
  if(!BL)await T('rule',"(()=>{const f=window._g6.F[0];const src=GroveFest.rsPrint;return null})()||(()=>{const s=document.querySelector('.fp-card2 select');return GroveFest._src('rs')})()",{none:true});
  await go('rights');await T('index',"GroveRights.print('idx')",{bwshot:1});
  await go('postsch','Print');if(!BL){await page.evaluate(()=>{const h=GroveShell.handle();window._g6.osk=h.all('os').map(r=>r.id)})}await T('drives',"GrovePost.print('drives')");

@@ -98,10 +98,13 @@
     let upd=null;if(s&&o.snap&&o.seen&&o.seen!==sigOf(s.rows||[])&&o.ign!==sigOf(s.rows||[]))upd=diff(o,s);
     const meta=s?clone(Object.assign({},s,{rows:undefined})):Object.assign({id:fid,status:'active',sections:[],oscar:null,dates:{},why:{},sameCity:[]},clone(mine),{mine:true});
     if(!meta.sections||!meta.sections.length){const S=[...new Set(rows.map(r=>r.section).filter(x=>x&&x!=='All'))];meta.sections=S.map(n=>({name:n}))}
+    if((o.own||[]).some(r=>r.chg==='prize'))meta.oscar=Object.assign({},meta.oscar,{qualifies:false});
     return Object.assign(meta,{rows,gaps,unconf,ov:o,upd,ign:!!(s&&o.ign&&o.ign===sigOf(s.rows||[])),targeted:Object.keys(o.tg||{}).length>0})}
   function all(){if(!DATA)return [];return (DATA.festivals||[]).map(f=>f.id).concat([...new Set(Object.keys(LY().own).concat(FH()&&ed()?Object.keys(AOWN):[]))]).map(sheet).filter(Boolean)}
   const nameOf=fid=>{const s=shipped(fid)||LY().own[fid]||AOWN[fid];return s?s.name:''};
-  const short=n=>String(n||'').replace(/ (International )?(Short )?Film Festival$| Festival$| International Film Festival$/,'').replace(/^The /,'');
+  // names long enough to break a line, or two festivals that would read the same
+  const NICK={'Palm Springs ShortFest':'Palm Springs','SXSW Film & TV Festival':'SXSW','Quinzaine des Cinéastes':'Quinzaine','International Film Festival Rotterdam':'Rotterdam','Busan International Short Film Festival':'Busan Short','Internationale Kurzfilmtage Winterthur':'Winterthur','National Film Festival for Talented Youth (NFFTY)':'NFFTY','Athens International Film + Video Festival':'Athens','Sehsüchte International Student Film Festival':'Sehsüchte','Palm Springs International Film Festival':'Palm Springs International','San Jose International Short Film Festival':'San Jose Short','Short Shorts Film Festival & Asia':'Short Shorts'};
+  const short=n=>NICK[n]||String(n||'').replace(/ (International )?(Short )?Film Festival$| Festival$| International Film Festival$/,'').replace(/^The /,'');
 
   // ---------- update card: hers vs The Grove's, by kind + section
   function diff(o,s){const mine=o.snap||[],now=s.rows||[];const k=r=>r.kind+'|'+(r.section||'');const keys=[];[...mine,...now].forEach(r=>{if(!keys.includes(k(r)))keys.push(k(r))});
@@ -117,7 +120,7 @@
   // ---------- parsing the rule text (only Read, Checked, Last year's and Yours rows are ever used)
   const USED=r=>['ok','read','ref','yours'].includes(r.state);
   const inSec=(r,sec)=>!sec||!r.section||/^all/i.test(r.section)||T(r.section).toLowerCase()===T(sec).toLowerCase()||T(sec).toLowerCase().includes(T(r.section).toLowerCase())||T(r.section).toLowerCase().includes(T(sec).toLowerCase());
-  const rowsOf=(S,kind,sec)=>{const L=S.rows.filter(r=>r.kind===kind&&USED(r));const x=L.filter(r=>sec&&!/^all/i.test(r.section||'')&&inSec(r,sec));if(x.length)return x;const y=L.filter(r=>inSec(r,sec));return y.length?y:L};
+  const rowsOf=(S,kind,sec)=>{const L0=S.rows.filter(r=>r.kind===kind&&USED(r)),chg=L0.filter(r=>r.chg);if(chg.length)return chg.slice(-1).concat(L0.filter(r=>!r.chg));const L=L0;const x=L.filter(r=>sec&&!/^all/i.test(r.section||'')&&inSec(r,sec));if(x.length)return x;const y=L.filter(r=>inSec(r,sec));return y.length?y:L};
   const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11,january:0,february:1,march:2,april:3,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
   // deadlines: [{label, d (iso), fee, ref}] — the year follows the nearest stated one; later steps never go backwards
   function deadlines(S,sec){const out=[];const RX=/(?:\b([A-Za-z][A-Za-z-]*(?:\s+[A-Za-z-]+)?)\s+)?\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b(?:,\s*(20\d\d))?/gi;
@@ -131,7 +134,21 @@
         out.push({label:t.label.replace(/^./,c=>c.toUpperCase()),d:isoD(d),fee:t.fee,ref:r.state==='ref',row:r.key})}}
     const seen=new Set();return out.filter(x=>{const k=x.d;if(seen.has(k))return false;seen.add(k);return true}).sort((x,y)=>x.d.localeCompare(y.d))}
   function notification(S,sec){for(const r of rowsOf(S,'deadline',sec).concat(rowsOf(S,'other',sec))){const m=/notification\s+(?:about\s+)?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:,\s*(20\d\d))?/i.exec(r.value);
-      if(m){const y=+m[3]||cycle();return {d:isoD(new Date(y,MON[m[1].toLowerCase()],+m[2])),ref:r.state==='ref'}}}return null}
+      if(m){const y=+m[3]||cycle();return {d:isoD(new Date(y,MON[m[1].toLowerCase()],+m[2])),ref:r.state==='ref',about:/notification\s+about/i.test(m[0])}}
+      // only a part of the month is known: "notification in early July 2026"
+      const q=/notification\s+in\s+(?:(early|mid|late)[\s-]+)?(January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+(20\d\d))?/i.exec(r.value);
+      if(q){const p=(q[1]||'').toLowerCase();return {d:isoD(new Date(+q[3]||cycle(),MON[q[2].toLowerCase()],p==='early'?1:p==='late'?25:15)),ref:r.state==='ref',lab:(p?p[0].toUpperCase()+p.slice(1)+(p==='mid'?'-':' '):'')+q[2]}}}return null}
+  // when a festival's call opens, as its deadline row says it
+  function opens(S,sec){for(const r of rowsOf(S,'deadline',sec)){const m=/\bopen(?:s|ed)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b(?:,\s*(20\d\d))?/i.exec(r.value);if(m)return {mo:MON[m[1].toLowerCase()],da:+m[2],y:+m[3]||0}}return null}
+  // a fee that depends on the film's length or on its section, or that rises on a date (Telluride, Quinzaine)
+  function feeFor(S,sec,rt,d){const own=S.rows.filter(r=>r.kind==='fee'&&USED(r)&&sec&&!/^all/i.test(r.section||'')&&T(r.section).toLowerCase()===T(sec).toLowerCase())[0];const C='(\\$|€|£|CHF\\s?|CAD\\s?)(\\d+)';
+    if(own){const m=new RegExp(C).exec(own.value);if(m)return m[1]+m[2]}
+    const r=rowsOf(S,'fee',sec)[0];if(!r)return '';const min=rt?rt/60:0;
+    const A=new RegExp('(\\d+) minutes or less '+C).exec(r.value);if(A&&min){if(min<=+A[1])return A[2]+A[3];for(const m of r.value.matchAll(new RegExp('(\\d+) to (\\d+) minutes '+C,'g')))if(min<+m[2]+1)return m[3]+m[4]}
+    const u=/(\d+)% more from (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d+)/i.exec(r.value),b=new RegExp(C+' short').exec(r.value);
+    if(u&&b&&d){const x=D0(d);if(x&&(x.getMonth()>MON[u[2].toLowerCase()]||x.getMonth()===MON[u[2].toLowerCase()]&&x.getDate()>=+u[3]))return b[1]+Math.round(+b[2]*(1+ +u[1]/100)*100)/100}return ''}
+  // the regional premiere a rule names, even when it asks for none ("California premieres are recognized")
+  function regionOf(S,sec){for(const r of rowsOf(S,'premiere',sec))for(const [re,o] of REG)if(new RegExp(re.source+'[^.;]*premiere','i').test(r.value))return o;return null}
   // runtime caps in seconds: {cap (the section's own), max (the most any category allows), under (strict), none (no cap)}
   function runtime(S,sec){const L=rowsOf(S,'runtime',sec);if(!L.length)return null;const r=L[0];const v=r.value;if(/no maximum|any length|no limit\b/i.test(v)&&!/\d/.test(v.replace(/no limit.*/i,'')))return {none:true,row:r};
     const nums=[...v.matchAll(/(\d+)(?::(\d\d))?\s*(?:–\s*\d+\s*)?(?:minutes?|min\b|’)/gi)].map(m=>+m[1]*60+(+m[2]||0));const n2=[...v.matchAll(/\b(\d+)\s*(?:minutes?|min)\b/gi)].map(m=>+m[1]*60);
@@ -139,7 +156,7 @@
   // premiere: level the festival asks for (hard) or prefers (soft)
   const LV=[['world','World'],['international','International'],['european','European'],['north american','North American'],['u\\.?s\\.?|american','U.S.']];
   const REG=[[/new york state/i,{st:'NY',n:'New York State'}],[/\b(new york|ny|nyc)\b/i,{city:['New York','Brooklyn'],n:'New York'}],[/los angeles|\bla\b|l\.a\./i,{city:['Los Angeles'],n:'Los Angeles'}],[/new mexico/i,{st:'NM',n:'New Mexico'}],[/oklahoma/i,{st:'OK',n:'Oklahoma'}],[/st\.? louis/i,{city:['St. Louis'],n:'St. Louis'}],[/bay area/i,{city:['San Francisco','San Jose','Oakland','Berkeley','Mill Valley','San Rafael','Palo Alto'],n:'Bay Area'}],[/calgary/i,{city:['Calgary'],n:'Calgary'}],[/qu[eé]bec/i,{city:['Montreal','Montréal','Saguenay','Quebec','Québec'],n:'Quebec'}],[/chicago/i,{city:['Chicago'],n:'Chicago'}],[/philadelphia/i,{city:['Philadelphia'],n:'Philadelphia'}],[/montreal/i,{city:['Montreal'],n:'Montreal'}],[/western washington|pacific northwest/i,{st:'WA',n:'Western Washington'}],
-    [/florida/i,{st:'FL',n:'Florida'}],[/tennessee/i,{st:'TN',n:'Tennessee'}],[/california/i,{st:'CA',n:'California'}],[/indiana/i,{st:'IN',n:'Indiana'}],[/\buk\b|british/i,{co:['UK'],n:'UK'}],[/irish|ireland|cork/i,{co:['Ireland'],n:'Irish'}],[/swiss/i,{co:['Switzerland'],n:'Swiss'}],[/spanish/i,{co:['Spain'],n:'Spanish'}],[/german/i,{co:['Germany'],n:'German'}],[/canadian/i,{co:['Canada'],n:'Canadian'}],[/dutch/i,{co:['Netherlands'],n:'Dutch'}],[/portuguese/i,{co:['Portugal'],n:'Portuguese'}],[/japan/i,{co:['Japan'],n:'Japan'}],[/korean/i,{co:['South Korea'],n:'Korean'}],[/australian/i,{co:['Australia'],n:'Australian'}],[/estonian/i,{co:['Estonia'],n:'Estonian'}]];
+    [/florida/i,{st:'FL',n:'Florida'}],[/tennessee/i,{st:'TN',n:'Tennessee'}],[/california/i,{st:'CA',n:'California'}],[/texas/i,{st:'TX',n:'Texas'}],[/indiana/i,{st:'IN',n:'Indiana'}],[/\buk\b|british/i,{co:['UK'],n:'UK'}],[/irish|ireland|cork/i,{co:['Ireland'],n:'Irish'}],[/swiss/i,{co:['Switzerland'],n:'Swiss'}],[/spanish/i,{co:['Spain'],n:'Spanish'}],[/german/i,{co:['Germany'],n:'German'}],[/canadian/i,{co:['Canada'],n:'Canadian'}],[/dutch/i,{co:['Netherlands'],n:'Dutch'}],[/portuguese/i,{co:['Portugal'],n:'Portuguese'}],[/japan/i,{co:['Japan'],n:'Japan'}],[/korean/i,{co:['South Korea'],n:'Korean'}],[/australian/i,{co:['Australia'],n:'Australian'}],[/estonian/i,{co:['Estonia'],n:'Estonian'}]];
   function premiere(S,sec){const L=rowsOf(S,'premiere',sec);if(!L.length)return null;const r=L[0];const v=r.value;
     if(/no premiere|not required|none required|premiere not required|no .*premiere restrictions|no premiere rule/i.test(v))return {none:true,row:r};
     const soft=/prefer|priorit|emphasi|weighed|typically|preference|interested in/i.test(v)&&!/required|must/i.test(v);
@@ -351,6 +368,10 @@
     deadlines:(fid,sec)=>{const S=sheet(fid);return S?deadlines(S,sec):[]},notification:(fid,sec)=>{const S=sheet(fid);return S?notification(S,sec):null},
     runtime:(fid,sec)=>{const S=sheet(fid);return S?runtime(S,sec):null},premiere:(fid,sec)=>{const S=sheet(fid);return S?premiere(S,sec):null},
     online:(fid,sec)=>{const S=sheet(fid);return S?online(S,sec):null},completion:(fid,sec,f0)=>{const S=sheet(fid);return S?completion(S,sec,f0):null},
+    opens:(fid,sec)=>{const S=sheet(fid);return S?opens(S,sec):null},feeFor:(fid,sec,rt,d)=>{const S=sheet(fid);return S?feeFor(S,sec,rt,d):''},regionOf:(fid,sec)=>{const S=sheet(fid);return S?regionOf(S,sec):null},text:(fid,kind,sec)=>{const S=sheet(fid);return S?rowsOf(S,kind,sec).map(r=>r.value).join(' '):''},STUDENT_SEC,LOCAL_SEC,
+    // a festival changed a rule (Festival Path › Surprises): it goes on the film's own sheet as a Yours rule, ahead of the old one
+    changeRule(fid,k){if(!ed()){toast2('Only producers and the director can change a rule');return false}const o=engage(fid);const R={world:['premiere','World premiere required'],online:['online','Not available online before the festival'],prize:['qualifies for','Its prize no longer qualifies for the Oscars']}[k];if(!R)return false;
+      o.own=(o.own||[]).filter(x=>x.chg!==k).concat([{id:nid(),kind:R[0],section:'All',value:R[1],src:'',st:'site',who:'',on:today(),at:today(),chg:k}]);saveOv(fid);return true},
     fit,fitChip,FIT,chip,gapState,sheetState,mmss,host,industry,
     target(fid,prod,on){if(!fid||!prod||!ed())return;seed(fid);const o=engage(fid);o.tg=o.tg||{};if(on)o.tg[prod]=1;else delete o.tg[prod];saveOv(fid)},
     filmHTML,ed,seed,using(h,fn){const F0=FORCE;FORCE=h||null;try{return fn()}finally{FORCE=F0}},lockRO,seg(x){if(UI==='film'){FSEG=x;cur=null;rr()}},fseg:()=>FSEG,

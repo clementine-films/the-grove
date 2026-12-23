@@ -2,7 +2,7 @@
  "kind": "grove-festival-rules",
  "cycle": "2027",
  "built": "2026-12-22",
- "about": "Starter festival rule sheets for Rules & Requirements. Read from each festival's own site (and the Academy for Oscar marks). Every row carries its source and date read; nothing is verified until the user ticks it; flag when the year turns. STATES: a row is a rule read on the festival's own pages (src + read date), unverified until the user ticks it; snapshot:\"reference\" = read from the last cycle because the next isn't posted; gaps[] = headline fields with no row (not-read: not on the festival's pages when read; hidden-while-closed / partial: fees); third-party claims live in notes as \"Unconfirmed\" and never drive warnings or fit; status dormant / no-shorts keeps a sheet out of suggestions. bafta = its own mark (list year, source, date), kept apart from oscar; popularity = FilmFreeway’s own “most popular” page number, never prestige; category \"not rated\" = no renown given.",
+ "about": "Starter festival rule sheets for Rules & Requirements. Read from each festival's own site (and the Academy for Oscar marks). Every row carries its source and date read; nothing is verified until the user ticks it; flag when the year turns. STATES: a row is a rule read on the festival's own pages (src + read date), unverified until the user ticks it; snapshot:\"reference\" = read from the last cycle because the next isn't posted; gaps[] = headline fields with no row (not-read: not on the festival's pages when read; hidden-while-closed / partial: fees); third-party claims live in notes as \"Unconfirmed\" and never drive warnings or fit; status dormant / no-shorts keeps a sheet out of suggestions. bafta = its own mark (list year, source, date), kept apart from oscar; popularity = FilmFreeway’s own “most popular” page number, never prestige; category \"not rated\" = no renown given. rate = a published selection rate {t shown, v share, k General or Student, y year}.",
  "academy": {
   "list": "99th Academy Awards Short Films Qualifying Festival List",
   "window": "2025-10-01 to 2026-09-30",
@@ -109,6 +109,13 @@
      "value": "Scripted, nonfiction, experimental, animation and music videos all eligible",
      "src": "https://www.sundance.org/festivals/sundance-film-festival/submit/",
      "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Lineup announced for the 2027 edition: notification about Dec 14, 2026",
+     "src": "https://sundance.org/blogs/2027-sundance-film-festival-announces-short-film-program-for-its-first-edition-in-boulder-colorado",
+     "read": "2026-12-22"
     }
    ],
    "why": {
@@ -116,7 +123,8 @@
     "buyers": true,
     "press": true,
     "prizes": "Jury awards",
-    "perks": null
+    "perks": null,
+    "sel": "2027, general: 65 of 10,512 (0.62%). 2026: 54 of 11,480 (0.47%). 2025: 57 of 11,153 (0.51%)"
    },
    "payToPlay": null,
    "notes": [],
@@ -128,7 +136,15 @@
      "kind": "exhibition format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "0.62%",
+    "v": 0.0062,
+    "k": "General",
+    "y": "2027",
+    "src": "https://sundance.org/blogs/2027-sundance-film-festival-announces-short-film-program-for-its-first-edition-in-boulder-colorado",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "cannes-film-festival",
@@ -389,6 +405,14 @@
      "value": "If accepted: a Paris screening in Jun 2027 (Article 12)",
      "src": "https://films.quinzaine.fr/en/registration-rules",
      "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Selection announced for the 2025 edition: notification in April 2025",
+     "src": "http://www.formatcourt.com/2025/04/quinzaine-des-cineastes-2025-les-courts-et-moyens-metrages-selectionnes/",
+     "read": "2026-12-22",
+     "snapshot": "reference"
     }
    ],
    "why": {
@@ -412,7 +436,15 @@
      "kind": "exhibition format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "0.38%",
+    "v": 0.0038,
+    "k": "General",
+    "y": "2025",
+    "src": "http://www.formatcourt.com/2025/04/quinzaine-des-cineastes-2025-les-courts-et-moyens-metrages-selectionnes/",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "berlinale",
@@ -476,9 +508,9 @@
     {
      "kind": "premiere",
      "section": "Berlinale Shorts",
-     "value": "International premiere at least (world premiere for German productions)",
-     "src": "https://www.berlinale.de/en/film-entry/submission/start.html",
-     "read": "2026-12-13"
+     "value": "At least an International premiere: never shown publicly outside the film’s own country. Selections lean to films never screened before: all 21 in 2026",
+     "src": "https://www.berlinale.de/en/film-entry/guidelines/berlinale-shorts.html",
+     "read": "2026-12-22"
     },
     {
      "kind": "premiere",
@@ -507,6 +539,21 @@
      "value": "Prizes: Golden Bear, Silver Bear Jury Prize, CUPRA Filmmaker Award €20,000",
      "src": "https://www.berlinale.de/en/festival/sections/berlinale-shorts.html",
      "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "Berlinale Shorts",
+     "value": "Not available on TV, the internet or on demand before the festival",
+     "src": "https://www.berlinale.de/en/film-entry/guidelines/berlinale-shorts.html",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "Berlinale Shorts",
+     "value": "Lineup announced for the 2026 edition: notification about Jan 12, 2026",
+     "src": "https://cineuropa.org/en/newsdetail/487377/",
+     "read": "2026-12-22",
+     "snapshot": "reference"
     }
    ],
    "why": {
@@ -524,10 +571,6 @@
    "researched": true,
    "status": "active",
    "gaps": [
-    {
-     "kind": "online",
-     "state": "not-read"
-    },
     {
      "kind": "prior festivals",
      "state": "not-read"
@@ -604,6 +647,22 @@
      "value": "Orizzonti Best Short Film qualifies for the Oscars (99th list)",
      "src": null,
      "read": "2026-12-13"
+    },
+    {
+     "kind": "online",
+     "section": "Orizzonti Short Films",
+     "value": "Not available online, on TV or on disc before the festival. An online trailer is allowed (2026 rules)",
+     "src": "https://www.labiennale.org/en/cinema/2026/information",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "other",
+     "section": "Orizzonti Short Films",
+     "value": "Answers usually come from early July: notification in early July 2026",
+     "src": "https://www.labiennale.org/en/cinema/2026/information",
+     "read": "2026-12-22",
+     "snapshot": "reference"
     }
    ],
    "why": {
@@ -619,10 +678,6 @@
    "researched": true,
    "status": "active",
    "gaps": [
-    {
-     "kind": "online",
-     "state": "not-read"
-    },
     {
      "kind": "prior festivals",
      "state": "not-read"
@@ -658,7 +713,7 @@
     "start": null,
     "end": null,
     "src": "https://www.locarnofestival.ch/extra/rules-regulations.html",
-    "note": "Locarno80 (2027); August, exact dates not on the rules page"
+    "note": "Locarno80 (2027); 2026 ran Aug 5–15. The festival has said 2027 may move to late July"
    },
    "sections": [
     {
@@ -830,6 +885,21 @@
      "value": "Three Tiger Short Awards of €5,000 each",
      "src": "https://iffr.com/en/awards-competitions/tiger-short-competition",
      "read": "2026-12-13"
+    },
+    {
+     "kind": "student",
+     "section": "All shorts",
+     "value": "Student films aren’t accepted, except work from a master’s year (2.1.5). An ineligible film isn’t refunded, so confirm in writing first",
+     "src": "https://iffr.com/en/wp-content/uploads/sites/2/2026/05/Terms-Conditions-submissions-IFFR-2027.pdf",
+     "read": "2026-12-22"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Lineup announced for the 2026 edition: notification about Dec 16, 2025",
+     "src": "https://iffr.com/en/blog-competitions-iffr-2026",
+     "read": "2026-12-22",
+     "snapshot": "reference"
     }
    ],
    "why": {
@@ -884,7 +954,7 @@
     "start": null,
     "end": null,
     "src": "https://www.tiff.net/submissions",
-    "note": "52nd festival, September 2027; dates not posted"
+    "note": "52nd festival, September 2027; dates not posted. 2026 ran Sep 10–20"
    },
    "sections": [
     {
@@ -913,6 +983,46 @@
      "value": "Awards: Best International Short, Best Canadian Short, Best Animated Short; each a $10,000 CAD bursary",
      "src": "https://tiff.net/awards",
      "read": "2026-12-13"
+    },
+    {
+     "kind": "deadline",
+     "section": "Short Cuts",
+     "value": "2026 reference: Regular Mar 27, 2026 CAD 75 · Late May 8, 2026 CAD 95 · notification about Aug 14, 2026",
+     "src": "https://filmfreeway.com/TIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "runtime",
+     "section": "Short Cuts",
+     "value": "40 minutes or less, with credits (2026 rules)",
+     "src": "https://filmfreeway.com/TIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "premiere",
+     "section": "Short Cuts",
+     "value": "At least a Canadian premiere required: a film already screened in Canada is out. A U.S. film shown only in the U.S. still counts as International. After screenings in the U.S. and abroad, only a Canadian premiere is left, which Toronto takes at its discretion (2026 rules)",
+     "src": "https://filmfreeway.com/TIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "online",
+     "section": "Short Cuts",
+     "value": "Not available online, on TV or on demand in North America before the festival. Fine if blocked there (2026 rules)",
+     "src": "https://filmfreeway.com/TIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
+    },
+    {
+     "kind": "completion",
+     "section": "Short Cuts",
+     "value": "For the 2026 festival: completed on or after Sep 4, 2025",
+     "src": "https://filmfreeway.com/TIFF",
+     "read": "2026-12-22",
+     "snapshot": "reference"
     }
    ],
    "why": {
@@ -924,28 +1034,12 @@
    },
    "payToPlay": null,
    "notes": [
-    "Re-check runtime, premiere and fee rules when 2027 submissions open (usually spring)."
+    "The rules shown are 2026’s. Re-check them when 2027 submissions open (usually spring)."
    ],
    "verified": false,
    "researched": true,
    "status": "active",
    "gaps": [
-    {
-     "kind": "runtime",
-     "state": "not-read"
-    },
-    {
-     "kind": "premiere",
-     "state": "not-read"
-    },
-    {
-     "kind": "online",
-     "state": "not-read"
-    },
-    {
-     "kind": "completion",
-     "state": "not-read"
-    },
     {
      "kind": "prior festivals",
      "state": "not-read"
@@ -957,10 +1051,6 @@
     {
      "kind": "exhibition format",
      "state": "not-read"
-    },
-    {
-     "kind": "fee",
-     "state": "hidden-while-closed"
     }
    ]
   },
@@ -985,7 +1075,7 @@
     "start": null,
     "end": null,
     "src": "https://passes.telluridefilmfestival.org/filmsubmission",
-    "note": "Labor Day weekend; 2027 dates not on the submission page"
+    "note": "Labor Day weekend; 2026 ran Sep 4–7. 2027 dates not on the submission page"
    },
    "sections": [
     {
@@ -1147,16 +1237,16 @@
     {
      "kind": "premiere",
      "section": "All shorts",
-     "value": "Premiere status tiers (World, North American, U.S.); none may have been broadcast/streamed on TV in any country",
+     "value": "No premiere required, but premiere status is an important factor. World, International, North American, U.S., Texas and Austin premieres are recognized; an Austin festival screening means no premiere at all",
      "src": "https://support.sxsw.com/hc/en-us/articles/206421345-SHORTS-What-is-the-SXSW-premiere-and-eligibility-policy-for-short-films",
-     "read": "2026-12-13"
+     "read": "2026-12-22"
     },
     {
      "kind": "online",
      "section": "All shorts",
-     "value": "Not available on the Internet for any period before SXSW",
+     "value": "Prefers films that aren’t online: any earlier public release online, on TV, on disc or on demand means no premiere. It weakens the film’s case",
      "src": "https://support.sxsw.com/hc/en-us/articles/206421345-SHORTS-What-is-the-SXSW-premiere-and-eligibility-policy-for-short-films",
-     "read": "2026-12-13"
+     "read": "2026-12-22"
     },
     {
      "kind": "screener format",
@@ -1179,6 +1269,14 @@
      "value": "Narrative, Documentary and Animated short jury winners qualify for the Oscars; also BAFTA and Spirit Awards qualifying",
      "src": "https://sxsw.com/film-tv-festival/",
      "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "All shorts",
+     "value": "Lineup announced for the 2026 edition: notification about Jan 14, 2026",
+     "src": "https://www.sxsw.com/wp-content/uploads/2026/01/Press-Release-SXSW-2026-First-Wave-Film-TV-Programming.pdf",
+     "read": "2026-12-22",
+     "snapshot": "reference"
     }
    ],
    "why": {
@@ -1353,7 +1451,7 @@
     {
      "kind": "runtime",
      "section": "All",
-     "value": "40:00 maximum including credits (40:01 ineligible)",
+     "value": "40 minutes maximum including credits (40:01 ineligible)",
      "src": "https://filmfreeway.com/PalmSpringsInternationalShortFest",
      "read": "2026-12-13"
     },
@@ -1419,7 +1517,8 @@
     "buyers": true,
     "press": true,
     "prizes": "Jury awards",
-    "perks": null
+    "perks": null,
+    "sel": "2026, general: 328 of more than 7,000, press report (under 4.7%)"
    },
    "payToPlay": null,
    "notes": [],
@@ -1435,7 +1534,15 @@
      "kind": "exhibition format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "Under 4.7%",
+    "v": 0.047,
+    "k": "General",
+    "y": "2026",
+    "src": "https://thepalmspringspost.com/palm-springs-shortfest-names-2026-award-winners/",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "clermont-ferrand-international-short-film-festival",
@@ -3696,11 +3803,20 @@
      "value": "Medals with $5,000 / $3,000 / $2,000 grants per category",
      "src": "https://filmfreeway.com/StudentAcademyAwards",
      "read": "2026-12-13"
+    },
+    {
+     "kind": "deadline",
+     "section": "All",
+     "value": "2026 reference: opened Mar 2, 2026 · closes Apr 26, 2026 Free · notification about Aug 5, 2026",
+     "src": "https://www.oscars.org/saa/apply",
+     "read": "2026-12-22",
+     "snapshot": "reference"
     }
    ],
    "why": {
     "prestige": "Highest for student films",
-    "prizes": "Cash grants"
+    "prizes": "Cash grants",
+    "sel": "2026, student: 12 films of 2,972 (0.4%)"
    },
    "payToPlay": null,
    "notes": [
@@ -3711,10 +3827,6 @@
    "route": true,
    "status": "active",
    "gaps": [
-    {
-     "kind": "deadline",
-     "state": "not-read"
-    },
     {
      "kind": "premiere",
      "state": "not-read"
@@ -3731,7 +3843,15 @@
      "kind": "exhibition format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "0.4%",
+    "v": 0.004,
+    "k": "Student",
+    "y": "2026",
+    "src": "https://press.oscars.org/news/academy-reveals-2026-student-academy-awardr-winners",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "bafta-student-film-awards",
@@ -4388,6 +4508,10 @@
    },
    "sections": [
     {
+     "name": "Shorts",
+     "notes": ""
+    },
+    {
      "name": "Student shorts",
      "notes": ""
     }
@@ -4434,12 +4558,21 @@
      "value": "Eventival or FilmFreeway; works in progress allowed if marked",
      "src": "https://tribecafilm.com/festival/submissions",
      "read": "2026-12-13"
+    },
+    {
+     "kind": "other",
+     "section": "Shorts",
+     "value": "Lineup announced for the 2026 edition: notification about Apr 16, 2026",
+     "src": "https://tribecafilm.com/press-center/press-releases/tribeca-festival-unveils-2026-feature-and-short-film-lineup-for-milestone-25th-anniversary-year",
+     "read": "2026-12-22",
+     "snapshot": "reference"
     }
    ],
    "why": {
     "prestige": "NYC’s biggest shorts competition",
     "buyers": true,
-    "press": true
+    "press": true,
+    "sel": "2024, general: 87 of more than 8,000 (under 1.1%), music videos included. 2025 and 2026 submissions not published"
    },
    "payToPlay": null,
    "notes": [
@@ -4465,7 +4598,15 @@
      "kind": "qualifies for",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "Under 1.1%",
+    "v": 0.011,
+    "k": "General",
+    "y": "2024",
+    "src": "https://tribecafilm.com/press-center/festival/press-releases/tribeca-festival-2024-announces-short-film-lineup",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "new-york-film-festival",
@@ -7115,6 +7256,10 @@
    },
    "sections": [
     {
+     "name": "Shorts",
+     "notes": ""
+    },
+    {
      "name": "Colorado Local / Animated Student Shorts",
      "notes": ""
     }
@@ -7307,6 +7452,10 @@
     "src": "https://www.sarasotafilmfestival.com/"
    },
    "sections": [
+    {
+     "name": "Shorts",
+     "notes": ""
+    },
     {
      "name": "NYU Students",
      "notes": ""
@@ -8922,7 +9071,15 @@
      "kind": "screener format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "10.7%",
+    "v": 0.107,
+    "k": "General",
+    "y": "",
+    "src": "https://filmfreeway.com/StLouisInternationalFilmFestival",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "deadcenter-film-festival",
@@ -9620,7 +9777,15 @@
      "kind": "exhibition format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "1.3%",
+    "v": 0.013,
+    "k": "General",
+    "y": "2026",
+    "src": "https://filmfreeway.com/SFFILMFestival",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "cinequest-film-festival",
@@ -9934,7 +10099,15 @@
      "kind": "exhibition format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "9.6%",
+    "v": 0.096,
+    "k": "General",
+    "y": "2025",
+    "src": "https://filmfreeway.com/AthensInternationalFilmandVideoFestival",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "hawaii-international-film-festival",
@@ -10628,7 +10801,15 @@
      "kind": "exhibition format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "5%",
+    "v": 0.05,
+    "k": "General",
+    "y": "",
+    "src": "https://filmfreeway.com/CalgaryInternationalFilmFestival",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "curtas-vila-do-conde",
@@ -11156,7 +11337,15 @@
      "kind": "screener format",
      "state": "not-read"
     }
-   ]
+   ],
+   "rate": {
+    "t": "1.1%",
+    "v": 0.011,
+    "k": "General",
+    "y": "",
+    "src": "https://filmfreeway.com/BISFF_submit",
+    "read": "2026-12-22"
+   }
   },
   {
    "id": "off-odense-international-film-festival",

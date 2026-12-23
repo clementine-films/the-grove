@@ -7,7 +7,7 @@ export default async function(page,ok,shot,errs){const out=process.argv[2];const
  await go('rights');await T('index',"GroveRights.print('idx')");
  await go('postsch','Print');await T('drives',"GrovePost.print('drives')");
  await go('deliv');await T('paperidx',"GroveDeliv.print('pw')");await T('assets',"GroveDeliv.print('as')");
- await go('fest','Print');await T('rule',"(()=>{const f=GroveFestLib.all().find(s=>s.status==='active');GroveFest.prFest&&GroveFest.prFest(f.id);return GroveFest.print('rs')})()");await T('subs',"GroveFest.print('subs')");await T('plans',"GroveFest.print('cmp')");
+ await go('fest','Print');await T('rule',"(()=>{const f=GroveFestLib.all().find(s=>s.status==='active');GroveFest.prFest&&GroveFest.prFest(f.id);return GroveFest.print('rs')})()");await T('subs',"GroveFest.print('subs')");await T('plans',"GroveFest.print('path')");
  await go('clear','Placements');await T('place',"GrovePlace.print()");
  await go('wrap');for(const k of ['loc','perm','ret','kept'])await T('wb-'+k,`(async()=>{const x=GroveWBook._sec&&GroveWBook._sec('${k}');return x})()`);
  await go('hat','Decision Brief');await T('decision',"(()=>{const b=document.querySelector('[data-a=dbprint]');if(b)b.click()})()");
