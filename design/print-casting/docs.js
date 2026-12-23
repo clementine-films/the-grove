@@ -64,13 +64,6 @@ function sign(O){const S=sess(O),run=S.cb?'Callback Sign-In':'Audition Sign-In';
  const b=[{h:hd(run,FILM,`<b>${long(S.date)}</b>${S.from} to ${S.to}`)+facts([['Where',S.place],...crew()])},{k:'ch',h:`<div class="qi h">${['Time','Name','Role','Time In','Time Out','Initials'].map(x=>`<span>${x}</span>`).join('')}</div>`},...R.map(r=>row(...r))];
  return {run,b,date:long(S.asof),lines:row('','','').h}}
 
-/* 3. Self-Tapes */
-function tapes(O){const L=O.list==='empty'?[]:O.list==='long'?[...Array(5)].flatMap((_,i)=>TP.L.map(x=>({...x,n:i===1?LONG:x.n}))):TP.L,I=L.filter(x=>x.in),W=L.filter(x=>!x.in);
- const b=[{h:hd('Self-Tapes',FILM,`<b>Due ${long(TP.date)}</b>${I.length} of ${L.length} In`)+facts([['Send To',TP.place],...crew()])}];if(!L.length)b.push({h:'<p class="qn">No Tapes Asked For Yet</p>'});
- for(const [r,G] of by(I,x=>x.r))b.push(...grp(RL[r].n,sides(RL[r]),G.map(x=>`<div class="qt"><div><b class="n">${e(x.n)}</b>${x.u?`<a href="https://${e(x.u)}">${e(x.u)}</a>`:'<span class="q0">No Link to the Tape</span>'}</div><div>${ymn(x.a)}<div class="ql"></div><div class="ql"></div></div></div>`)));
- if(W.length)b.push({k:'bar',h:'<div class="qh"><b style="font-weight:600">Not In Yet</b></div>'},...by(W,x=>x.r).flatMap(([r,G])=>grp(RL[r].n,sides(RL[r]),G.map(x=>`<div class="qt"><div><b class="n">${e(x.n)}</b></div><div style="font-size:14px;font-weight:700;padding-top:2px">${e(x.cell||'')}<div style="font-weight:400;font-size:13px">${x.inv==='Confirmed'?'Said Yes to Taping':x.inv==='Invited'?'Invited, No Answer':'Not Invited Yet'}</div></div></div>`))));
- return {run:'Self-Tapes',b,date:long(TP.asof)}}
-
 /* 4. Room Schedule. Open times are one thin row, so the day still adds up */
 function room(O){const S=sess(O);const b=[{h:hd('Room Schedule',FILM,`<b>${long(S.date)}</b>${S.cb?'Callbacks':'Auditions'}, ${S.from} to ${S.to}`)+facts([['Where',S.place],['Reader',S.reader],...crew()])}];
  if(!S.sl.length)b.push({h:'<p class="qn">No One Is Scheduled Yet</p>'});let first=1;
@@ -89,32 +82,33 @@ function form(O){const S=sess(O);const P=O.list==='long'?S.sl.filter(x=>x[1]).sl
 
 /* 6. Casting Breakdown: the film's own name leads, because it goes to agents and actors */
 function brk(O){const D=BD,R=O.list==='empty'?[]:O.list==='long'?[...D.R,...D.R,...D.R].map((r,i)=>i===2?{...r,n:'The Neighbor From Across the Creek',t:r.t+' '+D.R[0].t+' '+D.R[1].t}:r):D.R;
- const b=[{h:hd(FILM,'Casting Breakdown',`<b class="fn">Submit by ${wd(D.by)}</b>`)+`<p class="qlog">${e(D.log)}</p>`+facts([['Film',D.fmt+'\n'+D.genre],['Union Status',D.union],['Pay and Perks',D.pay.replace(/\. /g,'\n').replace(/\.$/,'')]])+facts([['Auditions',wd(D.aud)],['Callbacks',wd(D.cb)],['Shoot',D.shoot+'\n'+D.place],...crew()])}];
+ const b=[{h:hd(FILM,'Casting Breakdown','')+`<p class="qlog">${e(D.log)}</p>`+facts([['Film',D.fmt+'\n'+D.genre],['Union Status',D.union],['Pay and Perks',D.pay.replace(/\. /g,'\n').replace(/\.$/,'')]])+facts([['Auditions',wd(D.aud)],['Callbacks',wd(D.cb)],['Shoot',D.shoot+'\n'+D.place],...crew()])}];
  b.push({k:'bar',h:'<div class="qh"><b style="font-weight:600">Roles</b></div>'});if(!R.length)b.push({k:'row',h:'<p class="qn">No Roles Yet</p>'});
  R.forEach((r,i)=>b.push({k:'row',h:`<div class="qro${i?'':' a'}"><h3>${e(r.n)}<small>${e(r.s)}, ${r.p?r.p+' People, ':''}${plur(r.d,'Shoot Day')}</small>${r.g?`<small style="font-weight:400;margin:0">${e(r.g)}</small>`:''}</h3><div>${r.t?`<p>${e(r.t)}</p>`:''}${r.q?`<p><b>Needs:</b> ${e(r.q)}</p>`:''}</div></div>`}));
  b.push({h:`<div class="qsub"><b>Submit by ${long(D.by)}</b>${e(D.how)}</div>`});return {run:'Casting Breakdown',b,date:long(D.asof)}}
 
-/* 7. Background Check-In: a page for each shoot day with background */
-function back(O){const L=O.list==='empty'?[]:O.list==='long'?[...Array(7)].flatMap((_,i)=>BG.L.map(x=>({...x,n:i===1?LONG:x.n}))):BG.L,Y=L.filter(x=>x.st==='c'),W=L.filter(x=>x.st==='r');const need=BG.G.reduce((s,g)=>s+g.need,0),gap=Math.max(0,need-Y.length);
- const b=[{h:hd('Background Check-In',FILM,`<b>Day ${BG.day}, ${long(DAY[BG.day])}</b>${Y.length} of ${need} Confirmed`)+facts([['Background Call','9:00 AM'],['Where','Orchard, Farm Stand'],['Scenes','Sc 11'],['Groups',BG.G.map(g=>`${g.n}, ${g.need} Needed`).join('\n')]])},{k:'ch',h:'<div class="qk h"><span></span><span>Name</span><span>Cell</span><span>Release</span><span>Time In</span><span>Time Out</span></div>'}];
- Y.forEach(x=>b.push({k:'row',h:`<div class="qk"><span>${bx}</span><div><b>${e(x.n)}</b>${e(x.g)}${x.free==='n'?'<span class="q0">Conflict That Day</span>':''}${x.minor?`<small><b style="display:inline;font-size:12px">Under 18.</b> ${x.gd?'Guardian: '+e(x.gd):'Guardian: ____________________'}</small>`:''}</div><span>${e(x.cell)}</span><span>${x.rel===3?'Signed':'<span class="q0">Not Signed</span>'}</span><i></i><i></i></div>`}));
- for(let i=0;i<Math.max(gap,3);i++)b.push({k:'row',h:`<div class="qk"><span>${bx}</span><i></i><i></i><i></i><i></i><i></i></div>`});
- const free=x=>x.free==='y'?'Free That Day':x.free==='n'?'Has a Conflict':'Ask If They’re Free';
- if(gap||W.length)b.push({h:`<div class="q2"><div><h3>Still to Fill</h3>${gap?BG.G.map(g=>`<p>${gap} ${e(g.n)}</p>`).join(''):'<p>Every Spot Is Filled</p>'}</div>${W.length?`<div><h3>Waiting on an Answer</h3>${W.map(x=>`<div class="ln"><div><b>${e(x.n)}</b></div><div>${e(x.cell)}</div><div>${free(x)}<br>${e(x.home)}</div></div>`).join('')}</div>`:''}</div>`});
- return {run:`Background Check-In, Day ${BG.day}`,b,date:long(BG.asof)}}
+/* 7. Skins: the day's background and stand-ins, a table for each group */
+function skins(O){const L=O.list==='empty'?[]:O.list==='long'?[...Array(7)].flatMap((_,i)=>BG.L.map(x=>({...x,n:i===1?LONG:x.n}))):BG.L;const G=O.list==='empty'?[]:BG.G;
+ const b=[{h:hd('Skins',FILM,`<b>Day ${BG.day}, ${long(DAY[BG.day])}</b>Background and Stand-Ins`)+facts([['Where',BG.where],['Scenes',G.length?'Sc '+[...new Set(G.flatMap(g=>g.sc.split(', ')))].join(', '):''],['Kept By','Ivy Chen, 2nd AD']])}];
+ const H='<div class="qk h">'+['','Name','Cell','Call','Checked In','Wardrobe OK','Release','Out'].map(x=>`<span>${x}</span>`).join('')+'</div>';
+ const row=(i,x,call)=>`<div class="qk"><span>${i}</span><div>${x?`<b>${e(x.n)}</b>${x.minor?`<small><b style="font-size:12px">Under 18.</b> Guardian: ${x.gd?e(x.gd):'______________'}</small>`:''}`:''}</div><span>${x?e(x.cell||''):''}</span><span>${call}</span><span>${bx}</span><span class="c">${bx}</span><span>${x?(x.rel===3?'Signed':'<span class="q0" style="padding:0;border:0">Not Signed</span>'):''}</span><span></span></div>`;
+ const head=(n,small)=>`<div class="qh k"><div>${e(n)}<small>${small}</small></div><span class="m">${bx} Meal Break <i></i></span></div>`;
+ for(const g of G){const Y=L.filter(x=>x.g===g.n),n=Math.max(g.need,Y.length);b.push({k:'bar',h:head(g.n,`${n} ${g.si?'Stand-In':'Background'}, Call ${g.call}, Sc ${g.sc}`)},{k:'ch',h:H});for(let i=0;i<n;i++)b.push({k:'row',h:row(i+1,Y[i],g.call)})}
+ if(!G.length){b.push({k:'bar',h:head('Group: ____________________','Call ____________')},{k:'ch',h:H});for(let i=0;i<14;i++)b.push({k:'row',h:row(i+1,null,'')})}
+ return {run:`Skins, Day ${BG.day}`,b,date:long(BG.asof)}}
 
 /* 8. Candidates: the top choices side by side, one line for the pick, everyone else under it */
-const AN={y:'Yes',m:'Maybe',n:'No'},CHN={1:'First Choice',2:'Second Choice',3:'Third Choice'};
+const mark={y:'<svg class="qv" viewBox="0 0 14 14" role="img" aria-label="Yes"><path d="M1.5 7.5 5.3 11.5 12.5 2.5"/></svg>',n:'<svg class="qv" viewBox="0 0 14 14" role="img" aria-label="No"><path d="M2 2 12 12M12 2 2 12"/></svg>',m:'<b>Maybe</b> '},ans=(a,w)=>a?mark[a]+(w?`(${e(w)})`:''):'–';const AN={y:'Yes',m:'Maybe',n:'No'},CHN={1:'First Choice',2:'Second Choice',3:'Third Choice'};
 function cand(O){let L=CD.L.map(x=>({...x}));const r=RL[CD.r],cast=O.stage==='cast';if(O.list==='empty')L=[];if(O.list==='long')L=[...L.map((x,i)=>i===1?{...x,n:LONG,pair:x.pair+' '+L[0].priv+' '+L[0].pair}:x),...Array(9)].flatMap((x,i)=>x?[x]:L.slice(3).map(y=>({...y,n:y.n+(i%3?'':' '+LONG)})));if(cast&&L[0])L[0].rd='Confirmed';
  const T=L.filter(x=>x.ch).slice(0,3),E=L.filter(x=>!T.includes(x)),n=T.length,b=[{h:hd('Candidates',FILM,`<b class="fn">${r.id?r.id+' - ':''}${e(r.n)}</b>Day ${r.days.join(', ')}<br>Sc ${e(r.sc)}`)}];
  const C=(lab,f,skip)=>{if(skip||!T.some(x=>f(x)))return;b.push({k:'row',h:`<div class="qc" style="--n:${n}"><span>${lab}</span>${T.map(x=>`<div>${f(x)||''}</div>`).join('')}</div>`})};
  if(!L.length)b.push({h:'<p class="qn">No Candidates Yet</p>'});
  if(cast&&T[0])b.push({h:`<div class="qnx"><b>Cast: ${e(T[0].n)}</b>${T[1]?`If that changes: ${e(T[1].n)} is next, ${r.days.filter(d=>T[1].dy[d]==='no').length?'with a conflict on Day '+r.days.filter(d=>T[1].dy[d]==='no').join(', '):'free on Day '+r.days.join(', ')}.`:'No second choice yet.'}</div>`});
- if(n){b.push({k:'ch',h:`<div class="qc h" style="--n:${n}"><span></span>${T.map(x=>`<div><span>${CHN[x.ch]}</span><b${/\S{14,}/.test(x.n)?' class="s"':''}>${e(x.n)}</b></div>`).join('')}</div>`});
-  C('Where It Stands',x=>`<b>${e(x.rd)}</b>`);C('Audition',x=>x.aud?`<b>${AN[x.aud]}</b>, ${e(x.audw)}`:'');C('Callback',x=>x.cb?`<b>${AN[x.cb]}</b>, ${e(x.cbw)}`:'');C('Read With',x=>x.mate?e(x.mate)+(x.pair?`<p>${e(x.pair)}</p>`:''):'');
-  C('Shoot Days',x=>r.days.map(d=>x.dy[d]==='no'?`<div class="q0">Day ${d}: Conflict</div>`:`<div>Day ${d}: ${x.dy[d]==='free'?'Free':'<b>Not Asked</b>'}</div>`).join(''));C('Conflicts',x=>e(x.conf||''));C('Union',x=>e(x.un));C('Home Base',x=>e(x.home)+(x.trav?'<br><b>Has to Travel</b>':''));C('Cell',x=>e(x.cell||''));
-  C('Links',x=>(x.u||[]).reduce((s,u,i,a)=>i%2?s:s+`<div><a href="https://${e(a[i+1])}">${e(u)}</a></div>`,''));C('Private Notes',x=>e(x.priv||''),!O.priv)}
+ if(n){b.push({k:'ch',h:`<div class="qc h" style="--n:${n}"><span></span>${T.map(x=>`<div><em class="c${x.ch}">${CHN[x.ch]}</em><b${/\S{14,}/.test(x.n)?' class="s"':''}>${e(x.n)}</b></div>`).join('')}</div>`});
+  C('Casting Stage',x=>`<b>${e(x.rd)}</b>`);C('Audition',x=>ans(x.aud,x.audw));C('Callback',x=>ans(x.cb,x.cbw));C('Read With',x=>x.mate?e(x.mate)+(x.pair?`<p>${e(x.pair)}</p>`:''):'');
+  C('Shoot Days',x=>r.days.map(d=>x.dy[d]==='no'?`<div class="q0">Day ${d}: Conflict</div>`:`<div>Day ${d}: ${x.dy[d]==='free'?'Free':'<b>Not Asked</b>'}</div>`).join(''));C('Conflicts',x=>{const no=r.days.filter(d=>x.dy[d]==='no');return [no.length?`<span class="q0">Day ${no.join(', ')}</span>`:'',e(x.conf||'')].filter(Boolean).join('<br>')||(r.days.every(d=>x.dy[d]==='free')?'None':'<b>Not Asked</b>')});C('Union',x=>e(x.un));C('Home Base',x=>e(x.home)+(x.trav?'<br><b>Has to Travel</b>':''));C('Cell',x=>e(x.cell||''));
+  C('Links',x=>(x.u||[]).reduce((s,u,i,a)=>i%2?s:s+`<div><a href="https://${e(a[i+1])}">${e(u)}</a></div>`,''),!O.links);C('Private Notes',x=>e(x.priv||''),!O.priv)}
  if(L.length&&!cast)b.push({h:'<div class="qpk"><span>The Role Goes To</span><span>If They Can’t</span><span>Date</span></div>'});
- if(E.length){b.push({k:'bar',h:`<div class="qh"><b style="font-weight:600">${n?'Everyone Else':'Everyone Being Met'}</b></div>`},{k:'ch',h:'<div class="qe h" style="padding-top:9px"><span>Name</span><span>Where It Stands</span><span>Audition</span><span>Callback</span><span>Union, Home Base</span><span>Cell</span></div>'});E.forEach(x=>b.push({k:'row',h:`<div class="qe"><div><b>${e(x.n)}</b>${x.also?`<small>Also reading for ${e(x.also)}</small>`:''}</div><div>${e(x.rd)}${x.w?', '+e(x.w):''}</div><div>${AN[x.aud]||''}</div><div>${AN[x.cb]||''}</div><div>${e(x.un)}<small>${e(x.home)}</small></div><div>${e(x.cell||'')}</div></div>`}))}
+ if(E.length){b.push({k:'bar',h:`<div class="qh"><b style="font-weight:600">${n?'Other Candidates':'Everyone Being Met'}</b></div>`},{k:'ch',h:'<div class="qe h" style="padding-top:9px"><span>Name</span><span>Casting Stage</span><span>Audition</span><span>Callback</span><span>Union, Home Base</span><span>Cell</span></div>'});E.forEach(x=>b.push({k:'row',h:`<div class="qe"><div><b>${e(x.n)}</b>${x.also?`<small>Also reading for ${e(x.also)}</small>`:''}</div><div>${e(x.rd)}${x.w?', '+e(x.w):''}</div><div>${ans(x.aud)}</div><div>${ans(x.cb)}</div><div>${e(x.un)}<small>${e(x.home)}</small></div><div>${e(x.cell||'')}</div></div>`}))}
  return {run:`Candidates, ${r.n}`,b,date:long(CD.asof)}}
-const D={clear,sign,tapes,room,form,brk,back,cand};
+const D={clear,sign,room,form,brk,skins,cand};
