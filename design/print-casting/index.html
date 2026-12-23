@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Grove Prints, Clearances and Casting</title>
+<meta name="claude:search" content="A mock of eight printed film-production documents: Clearances Log, Casting Breakdown, Audition Sign-In, Room Schedule, Audition Form, Self-Tapes, Candidates and Background Check-In, with a list of what changes. Black and cream pages in Garamond and Lato, one tab for each document.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="page.css"><link rel="stylesheet" href="body.css"><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#e9e4da;color:#111;font:15px/1.45 Lato,sans-serif;overflow-x:clip}
+.top{background:#111;color:#fff;display:flex;align-items:center;gap:22px;padding:0 20px;overflow-x:auto}.top b{font:italic 600 22px "EB Garamond",serif;white-space:nowrap}
+.top button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;font:700 14px Lato,sans-serif;padding:16px 2px 13px;white-space:nowrap;cursor:pointer}.top button.on{border-color:#e8701a}
+.opt{background:#fff;border-bottom:1px solid #cfc4b4;display:flex;flex-wrap:wrap;gap:10px 22px;padding:11px 20px;align-items:center;min-height:62px}.opt label,.opt .f{display:flex;gap:8px;align-items:center;font-weight:700;font-size:13.5px}
+select,.seg button,.nav button,input,textarea{font:15px Lato,sans-serif;color:#111;border:1.5px solid #111;background:#fff;padding:7px 10px;border-radius:0}.seg{display:inline-flex}.seg button{border-left-width:0;font-weight:700;font-size:13.5px;cursor:pointer;min-height:38px}.seg button:first-child{border-left-width:1.5px}.seg button.on{background:#111;color:#fff}
+input[type=checkbox]{width:18px;height:18px;accent-color:#bd5103;margin:0}:focus-visible{outline:3px solid #bd5103;outline-offset:2px}
+.nav{margin-left:auto;display:flex;gap:10px;align-items:center;font-weight:700}.nav button{cursor:pointer;font-weight:700;min-width:42px}
+.view{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px max(20px,calc(50vw - 816px*var(--z) - 13px)) 34px;scroll-padding-inline:20px}.w{flex:none;width:calc(816px*var(--z));height:calc(1056px*var(--z));scroll-snap-align:start;position:relative;box-shadow:0 5px 18px rgba(0,0,0,.22)}.stl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.stl button{display:flex;justify-content:space-between;gap:8px;text-align:left;background:#fff;border:0;border-bottom:1px solid #cfc4b4;padding:11px 14px;font:700 14px Lato,sans-serif;color:#111;cursor:pointer}.stl button.on{background:#111;color:#fff}.stl i{font-style:normal}.mck{display:flex;gap:10px;align-items:center;font-weight:700;padding:11px 12px;margin-bottom:12px;background:#f6ece3}.w.l{width:calc(1056px*var(--z));height:calc(816px*var(--z))}.w .pg{transform:scale(var(--z));transform-origin:0 0;position:absolute;left:0;top:0}
+#meas{position:absolute;left:-9999px;top:0;visibility:hidden}
+.wrap{max-width:1160px;margin:0 auto;padding:26px 20px 60px}.wrap h2{font:600 30px/1.1 "EB Garamond",serif;margin:0 0 14px}.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start}
+table.dif{width:100%;border-collapse:collapse;background:#fff}.dif td,.dif th{border:1px solid #cfc4b4;padding:9px 12px;text-align:left;vertical-align:top}.dif th{background:#f6ece3;width:110px}.key{font-size:13.5px;margin:0 0 18px}
+
+@media(max-width:760px){.nav{margin-left:0}input,select{font-size:16px}.dif th{width:92px}.view{padding-inline:12px}}
+</style></head><body>
+<nav class="top" id="tabs"><b>Grove Prints</b></nav><div class="opt" id="opt"></div><main id="main"></main><div id="meas"></div>
+<script src="data.js"></script><script src="docs.js"></script><script src="app.js"></script></body></html>
