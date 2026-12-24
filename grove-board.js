@@ -191,7 +191,10 @@
     if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:{id:'fd',kind:'fd',title:sd.title,file:sd.file}})});
     sdTakeOn(h);await h.flush()}
   function sdUnlink(h){const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;if(!sd)return;if(window.GroveSuggest)GroveSuggest.gone(h);
-    if(H===h&&PROD){PROD.sd=null;saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:Object.assign({},lk.d,{sd:null})});
+    // the open production's own scenes, and one not open in a tool, through its records for a moment
+    if(H===h&&PROD){GroveSD.plain();PROD.sd=null;PROD.sdApplied='';render();saveNow()}
+    else{const H0=H,P0=PROD,L0=last,old=snapState(),u0=undoBusy,M0=BMV,O0=BOD;try{swap(h);const {prod,st}=fromRecs();PROD=prod;undoBusy=true;setData(st);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));GroveSD.plain();PROD.sd=null;PROD.sdApplied='';push()}
+      finally{swap(H0);PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0;BOD=O0}}
     if(sd.kind!=='fd'&&sd.by===CFAccount.user().uid)GroveSD.feeds(sd.id,h.id,false);if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:null})})}
   // while a production is open: take in Script Desk copies as they arrive. The person who linked the script also
   // listens to their own copy, so changes arrive even from a Script Desk that doesn't write into productions.
@@ -260,10 +263,11 @@
 
   // one shoot day's Day Schedule as plain HTML (for a shared document). Uses the open tool's data when this production
   // is open in it, otherwise reads the production's records for a moment and puts the tool's data back.
-  function dayHTML(h,d){const cur=H===h&&PROD;let old=null,H0=H;
-    if(!cur){old=snapState();H=h;setData(fromRecs().st);swap(H0)}
-    let out='';try{applyCal();const E=evaluate(BOARD);if(!E.L[d])return '';const k=dsDay;dsDay=+d;out=dsHTML(E);dsDay=k}
-    finally{if(!cur){setData(old);GroveCache.gen++}}
+  function dayHTML(h,d){const cur=H===h&&PROD;let old=null,H0=H;const M0=BMV,O0=BOD;
+    if(!cur){old=snapState();H=h;setData(fromRecs().st);H=h;try{const B=window.GroveSeqSync&&GroveSeqSync.agreed();if(B){BOARD=B;GroveCache.gen++}}catch(x){}swap(H0)}
+    const draw=E=>{if(!E.L[d])return '';const k=dsDay;dsDay=+d;try{return dsHTML(E)}finally{dsDay=k}};let out='';
+    try{applyCal();out=cur?withDays(draw):draw(evaluate(BOARD));if(!out)return ''}
+    finally{if(!cur){setData(old);BMV=M0;BOD=O0;GroveCache.gen++}}
     const div=document.createElement('div');div.innerHTML=out;div.querySelectorAll('.dstop,button,select,input,script').forEach(x=>x.remove());
     div.querySelectorAll('[onclick],[onchange],[oninput]').forEach(x=>{x.removeAttribute('onclick');x.removeAttribute('onchange');x.removeAttribute('oninput')});
     return div.innerHTML}

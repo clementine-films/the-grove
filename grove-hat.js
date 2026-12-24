@@ -342,10 +342,10 @@
     return ch}
   // tell Script Desk what was added, reworded or removed here (the person's own Script Desk storage, like special scene tags)
   let gnT=0,gnLast=null;
-  function needsOut(){clearTimeout(gnT);gnT=setTimeout(()=>{try{const d=sdCopy();if(!d||!window.CFAccount||!canEdit())return;const col=CFAccount.collection('scriptdesk');if(!col)return;const o=rec();const N=[];
+  function needsOut(){clearTimeout(gnT);gnT=setTimeout(()=>{try{const d=sdCopy();if(!d||!window.CFAccount||!canEdit())return;if(!GroveSD.refs().length)return;const o=rec();const N=[];
       o.el.forEach(x=>(x.req||[]).forEach(r=>{const m=/^sd:(.+)$/.exec(r.sg||'');if(m&&r.ed&&r.set){const st=(sdSets()||{sets:[]}).sets.find(z=>z.k===r.set);N.push(Object.assign({set:st?st.set:r.set,id:m[1],x:r.n,ed:r.ed},st&&st.sk?{sk:st.sk}:{}))}}));
-      const NX=(o.sdX||[]).map(z=>z.id);const sig=d.id+JSON.stringify([N,NX]);if(sig===gnLast)return;const ref=col.doc('g_'+d.id);
-      const write=()=>ref.set({kind:'g'},{merge:true}).then(()=>ref.update({n:N,nx:NX})).then(()=>{gnLast=sig});
+      const NX=(o.sdX||[]).map(z=>z.id);const sig=d.id+JSON.stringify([N,NX]);if(sig===gnLast)return;const ref=GroveSD.refs()[0];
+      const write=()=>GroveSD.leave({n:N,nx:NX}).then(()=>{gnLast=sig});
       if(gnLast===null&&!N.length&&!NX.length)ref.get().then(g=>{const q=(g.exists&&g.data())||{};if((q.n||[]).length||(q.nx||[]).length)return write();gnLast=sig}).catch(()=>{});else write().catch(()=>{})}catch(x){}},1500)}
   // =====================================================================================================================
   // PLACE REQUIREMENTS (Dec 21, agreed 12:51 AM + her answers 1:05 AM). Requirements are written ONCE on the place, shared by every set it

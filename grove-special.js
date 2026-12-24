@@ -116,9 +116,9 @@
   const linked=()=>!!sdLink();
   // a linked script: tags made here go to Script Desk through g_<id> {t:{num:{risk,safe}}, nyu} (Script Desk adds them and
   // asks once when its NYU setting differs). Once Script Desk sends a tag back, it is Script Desk's (src 'sd').
-  let gT=null;function pushG(){const L=sdLink();if(!L||!L.id||!window.CFAccount)return;clearTimeout(gT);gT=setTimeout(()=>{try{const col=CFAccount.collection('scriptdesk');if(!col)return;const T={};
-      const X=[];for(const sc in S){const s=S[sc];(s.ssx||[]).forEach(id=>X.push(id));for(const f of ['risk','safe']){const g=(s[f]||[]).filter(t=>t.src==='g');if(g.length){T[sc]=T[sc]||{};T[sc][f]=g.map(t=>{const o=Object.assign({},t);delete o.src;return o})}}}
-      col.doc('g_'+L.id).set({kind:'g',nyu:isNYU()},{merge:true}).then(()=>col.doc('g_'+L.id).update({t:T,x:X})).catch(()=>{})}catch(x){}},1500)}
+  let gT=null;function pushG(){const L=sdLink();if(!L||!L.id||!window.CFAccount)return;clearTimeout(gT);gT=setTimeout(()=>{try{const T={};
+      const X=[];for(const sc in S){const s=S[sc];(s.ssx||[]).forEach(id=>X.push(id));for(const f of ['risk','safe']){const g=(s[f]||[]).filter(t=>t.src==='g');if(g.length){T[sc]=T[sc]||(s.sdi?{sid:s.sdi}:{});T[sc][f]=g.map(t=>{const o=Object.assign({},t);delete o.src;return o})}}}
+      GroveSD.leave({nyu:isNYU(),t:T,x:X}).catch(()=>{})}catch(x){}},1500)}
   function facts(){const out=[];const nyu=isNYU();const seen=new Set();
     const add=(sc,cat,sub,src,fact)=>{if(!S[sc])return;if(nyu&&!RISKM[cat])return;if(!nyu&&!SAFEM[cat])return;if(sub&&!(RISKM[cat]&&RISKM[cat].subs[sub]))sub=null;
       const key=cat+(sub?'.'+sub:'');if(seen.has(sc+'|'+key))return;seen.add(sc+'|'+key);out.push({sc,cat,sub,key,src,fact,fp:src+' · '+fact})};

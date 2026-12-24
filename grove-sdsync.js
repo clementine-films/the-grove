@@ -48,11 +48,14 @@
     if(Object.keys(swap).length){for(const k in S)for(const f of ['els','sdEls'])if(S[k][f])S[k][f]=[...new Set(S[k][f].map(id=>swap[id]||id))];
       try{const h=GroveBoard.handle();if(h)for(const r of h.all())if((r.t==='nd'||r.t==='clc')&&r.d&&swap[r.d.el])h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d:Object.assign({},r.d,{el:swap[r.d.el]})})}catch(x){}}
     try{applyCats();for(const k in S)syncD(k)}catch(x){}return true}
+  const low=v=>String(v||'').trim().toLowerCase();
   const castKey=nm=>String(nm).toUpperCase().replace(/\s*\(.*?\)\s*/g,'').trim();
   // find, or create with an id worked out from its category and name
   function sdEl(c,name){name=String(name).trim();if(!name)return null;let e=elFind(c,name,false);if(e)return e;
     const C=ECATS.find(x=>x.name===c)||{};const id='sd'+hash(c+'|'+name.toLowerCase()).replace('.','_');
     if(EL[id])return EL[id];
+    // merged into another element here: Script Desk's old name still means that one
+    {const m=Object.values(EL).find(x=>(x.al||[]).some(a=>a.c===c&&low(a.n)===low(name)));if(m)return m}
     return EL[id]={id,cat:c,name:name[0].toUpperCase()+name.slice(1),num:C.auto?Math.max(0,...Object.values(EL).filter(x=>x.cat===c).map(x=>x.num||0))+1:null,lock:false,f:{},links:[],cont:{},rej:{},qty:1,sd:true}}
   const onDay=k=>{for(const d in BOARD)if((BOARD[d]||[]).some(r=>r.t==='STRIP'&&String(r.sc)===String(k)))return +d;return 0};
   const hasShots=k=>Object.values((SEQ&&SEQ.shots)||{}).some(x=>String(x.sc)===String(k));
@@ -188,7 +191,7 @@
     {const sdCast=new Set();for(const x of o.scenes||[])for(const nm of x.cast||[])sdCast.add(castKey(nm));for(const k in CAST)if(CAST[k].gch&&sdCast.has(castKey(CAST[k].ch)))delete CAST[k].gch;
      const sdEls=new Set();for(const x of o.scenes||[])for(const [c,items] of (x.bd||[]))for(const it of items||[])sdEls.add(cat(c)+'|'+String(it).trim().toLowerCase());for(const id in EL){const e=EL[id];if(e.gnm&&sdEls.has(e.cat+'|'+e.name.toLowerCase()))delete e.gnm}}
     const nextId=castNext;
-    const seen=new Set(),off=new Set(),fresh=new Set();const sdMin=new Set(),kidEls=new Set();// kidEls: children tagged as Featured Extras or Background
+    const seen=new Set(),off=new Set(),fresh=new Set();const inc=new Set();const sdMin=new Set(),kidEls=new Set();// kidEls: children tagged as Featured Extras or Background
     matchScenes(o,out.notes,lbl);
     setMoves(o);
     for(const x of o.scenes||[]){let n=sdNum(x.num);if(!n)continue;
@@ -208,8 +211,10 @@
         if(chg.length||JSON.stringify(s.cast)!==JSON.stringify(cast)){upd.push(n);
           // a scene she has already worked on (on a day, shot, or edited here) gets a quiet marker of what changed
           if(chg.length&&(onDay(n)||hasShots(n)||s.gEd))s.sdChg=[...new Set((s.sdChg||[]).concat(chg))]}
-        s.cast=cast}
-      else{s=S[n]=mk(Object.assign({},sd,{src:'sd',cast,loc:'',d:{}}));s.sdv=JSON.parse(JSON.stringify(sd));BONE.push(n);added.push(n)}
+        // an imported draft has nowhere else to change its cast: what was changed here stays, and only what the new draft changed is applied
+        if(PROD.sd&&PROD.sd.kind==='fd'){const p0=s.sdc;s.sdc=cast.slice();if(p0){const gone=p0.filter(k=>!cast.includes(k));s.cast=[...new Set(s.cast.filter(k=>!gone.includes(k)).concat(cast.filter(k=>!p0.includes(k))))].sort((a,b)=>a-b)}else s.cast=cast}
+        else s.cast=cast}
+      else{s=S[n]=mk(Object.assign({},sd,{src:'sd',cast,loc:'',d:{}}));s.sdv=JSON.parse(JSON.stringify(sd));if(PROD.sd&&PROD.sd.kind==='fd')s.sdc=cast.slice();BONE.push(n);added.push(n)}
       s.src='sd';if(x.key)s.sdk=x.key;if(x.sid)s.sdi=x.sid;s.sdHd=x.hdEd||0;
       // special scenes / safety flags: Script Desk's list as sent (theirs from now on); tags made in The Grove that
       // Script Desk hasn't taken in yet stay (src 'g', see grove-special.js)
@@ -220,8 +225,12 @@
           const was=JSON.stringify(s[f]||[]);if(out.length)s[f]=out;else delete s[f];if(was!==JSON.stringify(s[f]||[])&&!upd.includes(n)&&!added.includes(n))upd.push(n)}
         if(s.ssx){s.ssx=s.ssx.filter(id=>sdIds.has(id));if(!s.ssx.length)delete s.ssx}}
       // what Script Desk tags in this scene now, with each element's linked elements
+      // (what was taken off here stays off until Script Desk's copy no longer has it: s.rmd)
+      const rm=s.rmd||[],offHere=(c,n)=>rm.some(r=>r.c===c&&low(r.n)===low(n)),rmIn=new Set();
       const now=[];const take=e=>{if(e&&!now.includes(e.id)){now.push(e.id);fresh.add(e.id)}return e};
-      for(const [c,items] of (x.bd||[]))for(const it of (items||[])){const e=take(sdEl(cat(c),it));if(e)for(const l of e.links||[])take(sdEl(l.cat,l.name))}
+      for(const [c,items] of (x.bd||[]))for(const it of (items||[])){inc.add(cat(c)+'|'+low(it));if(offHere(cat(c),it)){rmIn.add(cat(c)+'|'+low(it));continue}
+        const e=take(sdEl(cat(c),it));if(e)for(const l of e.links||[]){if(offHere(l.cat,l.name)){rmIn.add(l.cat+'|'+low(l.name));continue}take(sdEl(l.cat,l.name))}}
+      if(rm.length){s.rmd=rm.filter(r=>rmIn.has(r.c+'|'+low(r.n)));if(!s.rmd.length)delete s.rmd}
       const before=(s.els||[]).join('|');
       s.els=(s.els||[]).filter(id=>!prev.includes(id)||now.includes(id));for(const id of now)if(!s.els.includes(id))s.els.push(id);
       for(const id of prev)if(!now.includes(id))off.add(id);s.sdEls=now;syncD(n);
@@ -230,6 +239,8 @@
     // scenes no longer in the script
     for(const k of Object.keys(S)){const s=S[k];if(s.src!=='sd'||seen.has(sdNum(k))||s.cut)continue;
       if(!onDay(k)&&!hasShots(k)){for(const id of s.sdEls||s.els||[])off.add(id);removeScene(k);cut.push(k)}else{s.cut=true;held.push(k)}}
+    // a merge Script Desk has taken in needs no remembering
+    for(const e of Object.values(EL))if(e.al){e.al=e.al.filter(a=>inc.has(a.c+'|'+low(a.n)));if(!e.al.length)delete e.al}
     // a minor flag Script Desk set and no longer sends comes off (one set here stays)
     for(const k in CAST)if(CAST[k].minSd&&!sdMin.has(+k)){delete CAST[k].minor;delete CAST[k].minSd}
     for(const e of Object.values(EL)){if(e.cat!=='Featured Extras'&&e.cat!=='Background')continue;if(kidEls.has(castKey(e.name))){e.minor=true;e.minSd=1}else if(e.minSd){delete e.minor;delete e.minSd}}
@@ -298,20 +309,35 @@
     return h+`<div class="sec"><button class="btn sm" onclick="GroveBoard.castAs('${key.replace(/'/g,"\\'")}',null)">Move back to Cast</button></div>`}}
 
   // ---- heading fixes made here go back to Script Desk (one record, Dec 16), with this production's strip colors.
-  // Only the person whose Script Desk script it is can write there; a teammate's fix still stays in the production.
+  /* where changes for Script Desk are left: the linker's own account (g_<script>), and, when the script is a team project's,
+     with the project too (projects/{p}/drafts/{home}/lk/g, GS34), so a teammate's change arrives without the linker. Script Desk
+     reads both the same way. A person who can't edit that project leaves nothing there; their change stays in the production. */
+  const shut={};
+  function refs(){const L=typeof PROD!=='undefined'&&PROD&&PROD.sd||(()=>{try{return ((GroveShell.handle().get('link')||{}).d||{}).sd}catch(x){return null}})();const U=CFAccount.user&&CFAccount.user();if(!L||!L.id||L.kind==='fd'||!U)return [];const o=[];
+    const col=L.by===U.uid&&CFAccount.collection('scriptdesk');if(col)o.push(col.doc('g_'+L.id));
+    try{const h=GroveBoard.handle()||GroveShell.handle(),r=h&&h.get('sdsrc'),d=r&&r.d,pj=d&&d.id===L.id&&d.o&&d.o.pj;if(pj&&pj.p&&pj.d&&h.canEdit(['sched','seq'])){const at=`projects/${pj.p}/drafts/${pj.d}/lk/g`;if(!shut[at])o.push(Object.assign(CFAccount.db().doc(at),{_at:at}))}}catch(x){}
+    return o}
+  // each part of the body replaces what was there (an old heading or flag never lingers)
+  function leave(body){return Promise.all(refs().map(r=>r.set({kind:'g'},{merge:true}).then(()=>r.update(body)).catch(e=>{if(r._at&&e&&e.code==='permission-denied'){shut[r._at]=1;return}throw e})))}
+  const sdCat=c=>{const C=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name===c)||{};return c==='Featured Extras'?'Day Players':(C.sdn&&C.sdn[0])||c};
   let lastOut='';
-  function out(){try{if(typeof PROD==='undefined'||!PROD||!PROD.sd||PROD.sd.kind==='fd'||!PROD.sd.id)return;const U=CFAccount.user&&CFAccount.user();if(!U||PROD.sd.by!==U.uid)return;
-    const col=CFAccount.collection('scriptdesk');if(!col)return;const h={};
-    for(const k in S){const s=S[k];if(s.src!=='sd'||!s.sdk||!s.gEd||s.gEd<=(s.sdHd||0))continue;
-      h[s.sdk]={ie:s.ie||'',set:s.set||'',tod:s.dn==='CONTINUOUS'?'':(s.dn||''),mods:s.mods||[],sday:s.story||'',ed:s.gEd}}
-    const body={kind:'g',h,sc:{cols:SC.cols,rows:SC.rows,cell:SC.cell}};
+  function out(){try{if(typeof PROD==='undefined'||!PROD||!PROD.sd||PROD.sd.kind==='fd'||!PROD.sd.id||SCN)return;const R=refs();if(!R.length)return;const h={};
+    // GS35: each heading says which scene it is by Script Desk's stable id (sid), so a new draft's keys don't matter
+    for(const k in S){const s=S[k];if(s.src!=='sd'||!(s.sdk||s.sdi)||!s.gEd||s.gEd<=(s.sdHd||0))continue;
+      h[s.sdk||s.sdi]=Object.assign({ie:s.ie||'',set:s.set||'',tod:s.dn==='CONTINUOUS'?'':(s.dn||''),mods:s.mods||[],sday:s.story||'',ed:s.gEd},s.sdi?{sid:s.sdi}:{})}
+    // someone who can't see a part of the production never sends that part as if it were empty
+    const hh=GroveBoard.handle(),sees=a=>!hh||hh.canSee(a);const body={h};if(sees('sched'))body.sc={cols:SC.cols,rows:SC.rows,cell:SC.cell};
+    // rec 53: tagged elements taken off here ({scene, category, name}), and names merged into another
+    {const rm=[];for(const k in S)for(const r of S[k].rmd||[])rm.push(Object.assign({k:S[k].sdk||'',num:k,c:sdCat(r.c),n:r.n,at:r.at||0},S[k].sdi?{sid:S[k].sdi}:{}));body.rm=rm;
+      const mg=[];for(const e of Object.values(EL))for(const a of e.al||[])mg.push({c:sdCat(a.c),from:a.n,to:e.name,at:a.at||0});body.mrg=mg}
     // names changed here on Script Desk cast and elements (P10): Script Desk renames them the same way
     {const ren=[];for(const k in CAST){const c=CAST[k];if(c.gch&&c.gch.from)ren.push({c:'cast',from:c.gch.from,to:c.ch,at:c.gch.at||0})}
-      for(const id in EL){const e=EL[id];if(!e.gnm||!e.gnm.from)continue;const C=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name===e.cat)||{};const sdc=e.cat==='Featured Extras'?'Day Players':(C.sdn&&C.sdn[0])||e.cat;ren.push({c:sdc,from:e.gnm.from,to:e.name,at:e.gnm.at||0})}
-      if(window.GroveHire)ren.push(...GroveHire.movesOut());body.ren=ren}if(window.GroveClear&&GroveClear.sdOut){try{Object.assign(body,GroveClear.sdOut())}catch(x){}}
+      for(const id in EL){const e=EL[id];if(!e.gnm||!e.gnm.from)continue;ren.push({c:sdCat(e.cat),from:e.gnm.from,to:e.name,at:e.gnm.at||0})}
+      if(window.GroveHire)ren.push(...GroveHire.movesOut());body.ren=ren}if(sees('clear')&&window.GroveClear&&GroveClear.sdOut){try{Object.assign(body,GroveClear.sdOut())}catch(x){}}
     // characters whose actor is under 18 (People › Minor) go to Script Desk as minors
-    try{const h=GroveBoard&&GroveBoard.handle&&GroveBoard.handle();const mn=[];if(h)for(const r of h.all('pp')){const p=r.d||{};if(p.kind==='cast'&&p.minor&&p.ck&&CAST[p.ck])mn.push(CAST[p.ck].ch);if(p.kind==='dp'&&p.minor&&p.role&&Object.values(EL).some(e=>e.cat==='Featured Extras'&&e.name.toLowerCase()===String(p.role).toLowerCase()))mn.push(p.role)}body.mn=mn}catch(x){}const j=JSON.stringify(body);if(j===lastOut)return;lastOut=j;
-    col.doc('g_'+PROD.sd.id).set(body,{merge:true}).catch(()=>{lastOut=''})}catch(e){}}
+    if(sees('people'))try{const h=hh;const mn=[];if(h)for(const r of h.all('pp')){const p=r.d||{};if(p.kind==='cast'&&p.minor&&p.ck&&CAST[p.ck])mn.push(CAST[p.ck].ch);if(p.kind==='dp'&&p.minor&&p.role&&Object.values(EL).some(e=>e.cat==='Featured Extras'&&e.name.toLowerCase()===String(p.role).toLowerCase()))mn.push(p.role)}body.mn=mn}catch(x){}
+    const j=R.length+R.map(r=>r.path).join()+JSON.stringify(body);if(j===lastOut)return;lastOut=j;
+    leave(JSON.parse(JSON.stringify(body))).catch(()=>{lastOut=''})}catch(e){console.warn('script desk out',e)}}
   // a heading field changed here: remember when, so the newer edit wins on both sides
   const HK=['ie','dn','set','mods','story'];
   {const _ss=setS;setS=function(sc,k,v){const s=S[sc];if(s&&HK.includes(k)){s.gEd=Date.now();if(k==='dn')delete s.ask}return _ss.apply(this,arguments)}}
@@ -349,5 +375,9 @@
           if(D[k]!=null){try{localStorage.setItem(ls,JSON.stringify(D[k]))}catch(e){}if(k==='sc'&&D.sc&&D.sc.cell)SC_DEFAULT=JSON.parse(JSON.stringify(D.sc))}
           else if(loc!=null)GroveData.putPersonal('_defaults',k,loc)}}catch(e){done=false}};
     const tm=setInterval(()=>{if(done)clearInterval(tm);else go()},3000);setTimeout(go,800)}
-  window.GroveSD={foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
+  // Unlink: every scene, cast member and element becomes the production's own, with everything on it as it is (its script text too)
+  function plain(){for(const k in S){const s=S[k];if(s.src!=='sd')continue;s.src='hand';for(const f of ['sdEls','sdc','sdv','sdHd','sdChg','rmd','ask','gEd','ssx'])delete s[f];if(s.cut)delete s.cut;
+      for(const f of ['risk','safe'])for(const t of s[f]||[])if(t.src==='sd')t.src='g'}
+    for(const k in CAST){const c=CAST[k];delete c.sd;delete c.gch;delete c.gmv;delete c.minSd}for(const e of Object.values(EL)){delete e.sd;delete e.gnm;delete e.gmv;delete e.al;delete e.minSd}for(const k in SUGC)delete SUGC[k]}
+  window.GroveSD={refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
 })();
