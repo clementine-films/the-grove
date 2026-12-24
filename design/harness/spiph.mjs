@@ -7,7 +7,7 @@ export default async (page,ok,shot,errs)=>{
       {id:'c7',num:'7',head:'EXT. ORCHARD – DAY',setups:[{id:'u7',name:'Setup 1',h:'h',shots:['7A'],g:null,tn:false,lt:[LT('Aputure 300d II',350,'Key')],sx:[{id:'d',num:'7A',d:'Walks',sz:'MS',mv:'Static'}]}]}]};
     window.PUT=()=>{const h=GroveBoard.handle();PLAN.up=Date.now();h.put('sp~plan1',{t:'spsrc',ar:'seq',w:['seq'],d:JSON.parse(JSON.stringify(PLAN))});render()};
     const h=GroveBoard.handle();const st=Object.assign({},h.doc.settings||{},{sp:[{id:'plan1',title:'Plot',team:false,by:'x',at:Date.now()}]});h.doc.settings=st;await h.update({settings:st});PUT()});await w(800);
-  for(let i=0;i<2;i++){await page.locator('.sqbar button',{hasText:'Import from Shot Plot'}).click();await w(500);ok('phone: list opens '+(i+1),await ev(()=>!!document.querySelector('.spi-t')));
+  for(let i=0;i<2;i++){await page.locator('.sqbar button',{hasText:'Import From Shot Plot'}).click();await w(500);ok('phone: list opens '+(i+1),await ev(()=>!!document.querySelector('.spi-t')));
     ok('phone: list fits the width',await ev(()=>document.querySelector('.spi').getBoundingClientRect().right<=window.innerWidth+1));if(i===0){await shot('ph1-list');await page.locator('.spi .btn',{hasText:'Cancel'}).click();await w(300)}}
   await page.locator('.spi .btn.or').click();await w(800);ok('phone: imported',await ev(()=>SEQ.key.A.sp&&SEQ.key.D&&SEQ.key.D.sp));
   await ev(()=>{PLAN.scenes[0].setups[0].sx.pop();PLAN.scenes[0].setups[0].shots.pop();PUT()});await w(800);

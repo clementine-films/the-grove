@@ -20,17 +20,18 @@ export default async (page,ok,shot,errs)=>{
     const h=GroveBoard.handle();for(const id of ['u6','u7','u7w'])h.put('spi~plan1~'+id,{t:'spimg',ar:'seq',w:['seq'],d:{u:PNG,w:8,h:6,hh:'h',at:Date.now()}});
   },PNG);
   await ev(()=>GroveShell.tool('seq','Lighting Plan'));await w(2000);
-  ok('no import button before a plan is linked',await ev(()=>!/Import from Shot Plot/.test(document.querySelector('.sqbar').textContent)));
+  ok('no import button before a plan is linked',await ev(()=>!/Import From Shot Plot/.test(document.querySelector('.sqbar').textContent)));
   await ev(async()=>{const h=GroveBoard.handle();const st=Object.assign({},h.doc.settings||{},{sp:[{id:'plan1',title:'Orchard Hours plot',team:false,by:'x',at:Date.now()}]});h.doc.settings=st;await h.update({settings:st});PUT()});await w(800);
-  ok('Import from Shot Plot in the bar',await ev(()=>/Import from Shot Plot/.test(document.querySelector('.sqbar').textContent)));
+  ok('Import from Shot Plot in the bar',await ev(()=>/Import From Shot Plot/.test(document.querySelector('.sqbar').textContent)));
   const rowsA0=await ev(()=>JSON.stringify(SEQ.key.A.rows));
   // open, close, open again
-  for(let i=0;i<2;i++){await page.locator('.sqbar button',{hasText:'Import from Shot Plot'}).click();await w(400);ok('import list opens '+(i+1),await ev(()=>!!document.querySelector('.spi .spi-t')));
+  for(let i=0;i<2;i++){await page.locator('.sqbar button',{hasText:'Import From Shot Plot'}).click();await w(400);ok('import list opens '+(i+1),await ev(()=>!!document.querySelector('.spi .spi-t')));
     if(i===0){await page.locator('.spi .x').click();await w(300);ok('closes',await ev(()=>!document.querySelector('.spi')))}}
   await shot('spi1-import');
   ok('four setups listed',await ev(()=>document.querySelectorAll('.spi-t tbody tr').length===4));
   ok('Sc 22 not in the script: disabled + said',await ev(()=>{const r=[...document.querySelectorAll('.spi-t tbody tr')].find(t=>/Sc 22/.test(t.textContent));return !r.querySelector('input')&&/isn't in the production's script/.test(r.textContent)}));
   ok('Light ID A setup joins A (named after it)',await ev(()=>{const r=[...document.querySelectorAll('.spi-t tbody tr')][0];return r.querySelector('select.btn').value==='A'&&/Replace A's rows/.test(r.textContent)}));
+  ok('GS1: opens on Keep, Replace is not picked',await ev(()=>document.querySelector('.spi-keep select').value==='k'));
   ok('new letters D, E in story order',await ev(()=>{const t=[...document.querySelectorAll('.spi-t tbody tr')];return /New · D/.test(t[1].querySelector('select.btn').selectedOptions[0].textContent)&&/New · E/.test(t[2].querySelector('select.btn').selectedOptions[0].textContent)}));
   ok('fixtures merged: Kino ×2',await ev(()=>/Kino Flo 4ft 4Bank ×2/.test(document.querySelector('.spi-t tbody tr').textContent)));
   ok('new shots tagged new',await ev(()=>/7A new/.test(document.querySelectorAll('.spi-t tbody tr')[1].textContent)));
@@ -42,6 +43,7 @@ export default async (page,ok,shot,errs)=>{
   // keep A's rows, then back to replace
   await page.locator('.spi-keep select').selectOption('k');await w(200);ok('keep chosen',await ev(()=>document.querySelector('.spi-keep select').value==='k'));
   await page.locator('.spi-keep select').selectOption('r');await w(200);
+  ok('a setup with lights: no warning',await ev(()=>!/Replace empties/.test(document.querySelector('.spi').textContent)));
   await page.locator('.spi .btn.or').click();await w(1200);
   ok('import done, dialog closed',await ev(()=>!document.querySelector('.spi')));
   ok('A rows replaced from Shot Plot',await ev(()=>{const r=SEQ.key.A.rows;return r.length===2&&r[0].fix[0].n==='Baby 1K Fresnel'&&r[0].dim==='80% · 3200K'&&r[0].gel[0]==='1/4 CTO'&&r[0].grip[0]==='Barn doors'&&r[1].fix[0].q===2}));
@@ -50,7 +52,7 @@ export default async (page,ok,shot,errs)=>{
   ok('E natural light with 7C',await ev(()=>SEQ.key.E&&SEQ.key.E.nat&&Object.values(SEQ.shots).find(x=>x.sc==='7'&&x.sh==='C').light==='E'));
   ok('no diagrams attached (not ticked)',await ev(()=>!SEQ.key.D.img&&!SEQ.key.E.img));
   ok('fixture library learned the watts',await ev(()=>SEQ.lib.fix['Aputure 300d II']===350));
-  ok('bar now says Shot Plot setups',await ev(()=>/Shot Plot setups/.test(document.querySelector('.sqbar').textContent)&&!/Import from/.test(document.querySelector('.sqbar').textContent)));
+  ok('bar now says Shot Plot setups',await ev(()=>/Shot Plot Setups/.test(document.querySelector('.sqbar').textContent)&&!/Import From/.test(document.querySelector('.sqbar').textContent)));
   ok('nothing waiting after import',await ev(()=>!document.querySelector('.spi-gc')&&GroveSPI.pending().length===0));
   await shot('spi2-after');
   // LIVE: a change with no sequenced shots applies by itself
@@ -107,18 +109,18 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>lpOpen('D'));await w(300);ok('panel again: one section',await ev(()=>document.querySelectorAll('#pp .spi-src').length===1));
   await shot('spi6-panel');
   // the list again (live): linked rows, bring Sc 22 in? (disabled), unlink D from here
-  for(let i=0;i<2;i++){await page.locator('.sqbar button',{hasText:'Shot Plot setups'}).click();await w(400);ok('live list opens '+(i+1),await ev(()=>/Linked/.test(document.querySelector('.spi').textContent)));await page.locator('.spi .btn',{hasText:'Cancel'}).click();await w(300)}
+  for(let i=0;i<2;i++){await page.locator('.sqbar button',{hasText:'Shot Plot Setups'}).click();await w(400);ok('live list opens '+(i+1),await ev(()=>/Linked/.test(document.querySelector('.spi').textContent)));await page.locator('.spi .btn',{hasText:'Cancel'}).click();await w(300)}
   await page.locator('#pp .spi-src button',{hasText:'Unlink'}).click();await w(400);
   ok('unlinked: D stays, no link',await ev(()=>SEQ.key.D&&!SEQ.key.D.sp&&!document.querySelector('#pp .spi-src')));
   await ev(()=>{su('u7').lt=[];PUT()});await w(600);ok('unlinked D no longer updates',await ev(()=>SEQ.key.D.rows.length===2));
   // bring D back in from the list
-  await page.locator('.sqbar button',{hasText:'Shot Plot setups'}).click();await w(400);
+  await page.locator('.sqbar button',{hasText:'Shot Plot Setups'}).click();await w(400);
   const r7=page.locator('.spi-t tbody tr',{hasText:'Sc 7 · Setup 1'});ok('left-out setup listed unticked',await r7.locator('input').isChecked()===false);
   await r7.locator('input').click();await w(200);await r7.locator('select.btn').selectOption('D');await w(200);await page.locator('.spi .btn.or').click();await w(800);
   ok('relinked to D',await ev(()=>SEQ.key.D.sp&&SEQ.key.D.sp.su==='u7'));
   // leave the tool and come back, refresh
   await ev(()=>GroveShell.tool('board','Schedule'));await w(1200);await ev(()=>GroveShell.tool('seq','Lighting Plan'));await w(1500);
-  ok('re-entered: Shot Plot setups still there',await ev(()=>/Shot Plot setups/.test(document.querySelector('.sqbar').textContent)));
+  ok('re-entered: Shot Plot setups still there',await ev(()=>/Shot Plot Setups/.test(document.querySelector('.sqbar').textContent)));
   await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle()&&typeof SEQ!=='undefined'&&SEQ.key,null,{timeout:60000});await w(4000);
   if(await ev(()=>page!=='Lighting Plan')){await ev(()=>GroveShell.tool('seq','Lighting Plan'));await w(1500)}
   ok('after refresh: links kept',await ev(()=>SEQ.spl&&SEQ.spl.plan1&&SEQ.key.A.sp&&SEQ.key.F.sp&&SEQ.key.D.sp));

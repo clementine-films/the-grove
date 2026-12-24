@@ -39,6 +39,7 @@
   const tHash=su=>hash(JSON.stringify(norm(rowsOf(su)))+'|'+!!su.tn);
   const gHash=k=>hash(JSON.stringify(norm(k.rows))+'|'+!!k.turn);
   const handRows=k=>norm(k.rows).length>0;
+  const drawn=su=>norm(rowsOf(su)).length>0;// Shot Plot has at least one light in this setup
   const fixSum=rows=>{const n=norm(rows);return n.length?n.map(r=>r[1].map(([f,q])=>`${f} ×${q}`).join(', ')).filter(Boolean).join(' · ')||n.length+' row'+(n.length===1?'':'s'):'No fixtures'};
 
   // ---- scenes and shots
@@ -78,7 +79,7 @@
     if(!f)return {L,gone:true,wait:[{t:'gone'}],live:[]};
     const {sc,su}=f;const live=[],wait=[];const seqd=Object.values(SEQ.shots).filter(x=>x.light===L&&held(x).length);
     if(hasLt(su)&&tHash(su)!==sp.rf){const hand=sp.gf==null?handRows(k):gHash(k)!==sp.gf;
-      if(hand||seqd.length)wait.push({t:'rows',su,hand,seqd});else live.push({t:'rows',su})}
+      const wipe=handRows(k)&&!drawn(su);if(hand||seqd.length||wipe)wait.push({t:'rows',su,hand,seqd,wipe});else live.push({t:'rows',su})}
     const now=shotKeys(sc,su),seen=new Set(sp.shs||[]),tk=new Set(now.map(o=>o.k));
     /* a shot relettered in Shot Plot (P10): the same shot, matched by Shot Plot's own id (spx), or the one shot that left this
        setup when exactly one arrived, takes the new letter and keeps everything typed here (lens, takes, boards, its day) */
@@ -135,7 +136,7 @@
     if(d.gone)rows=[['LIGHTING PLAN',[`Removed in Shot Plot. Accept takes Light ID ${esc(d.L)} out and its shots off it; Deny keeps it here, no longer linked.`]]];
     else{const lp=[],sq=[];
       for(const o of d.wait){
-        if(o.t==='rows')lp.push(`<div><b>Fixtures</b> ${esc(fixSum(SEQ.key[d.L].rows))} <b class="hot">→</b> ${esc(fixSum(rowsOf(o.su)))}${o.su.tn!==!!SEQ.key[d.L].turn?(o.su.tn?' · turnaround':' · not a turnaround'):''}</div><div>${o.hand?'Rows edited here since they came from Shot Plot.':'Its shots are in a shooting order: '+esc([...new Set(o.seqd.map(x=>dayTxt(held(x))))].join(', '))+'.'}</div>`);
+        if(o.t==='rows')lp.push(`<div><b>Fixtures</b> ${esc(fixSum(SEQ.key[d.L].rows))} <b class="hot">→</b> ${esc(fixSum(rowsOf(o.su)))}${o.su.tn!==!!SEQ.key[d.L].turn?(o.su.tn?' · turnaround':' · not a turnaround'):''}</div><div>${o.wipe?`Accept empties Light ID ${esc(d.L)}.`:''}${o.hand?' Rows edited here since they came from Shot Plot.':o.seqd.length?' Its shots are in a shooting order: '+esc([...new Set(o.seqd.map(x=>dayTxt(held(x))))].join(', '))+'.':''}</div>`);
         else if(o.t==='on')sq.push(`<div><b>${nm(o.x)}</b> moves onto Light ID ${esc(d.L)}${o.from?` from ${esc(o.from)}`:''} · ${esc(dayTxt(held(o.x)))}</div>`);
         else if(o.t==='off')sq.push(`<div><b>${nm(o.x)}</b> comes off Light ID ${esc(d.L)} · ${esc(dayTxt(held(o.x)))}</div>`)}
       rows=[['LIGHTING PLAN',lp],['SEQUENCER',sq]]}
@@ -166,7 +167,7 @@
       for(const {sc,su} of setups(l.id)){const cur=linkedL(l.id,su.id);const g=gScene(sc.num);let to,on;
         if(cur){to=cur;on=true}
         else{const gl=guessL(su);if(gl&&!taken.includes(gl)){to=gl;taken.push(gl)}else{to='+';}on=!!g&&hasLt(su)&&!(st&&(st.out||[]).includes(su.id))}
-        rows.push({sc,su,g,cur,to,on,keep:false})}
+        rows.push({sc,su,g,cur,to,on,keep:true})}/* the rows here stay unless someone picks Replace (GS1) */
       IM.plans[l.id]={l,st,rows}}
     // new letters in story order
     const want=Object.values(IM.plans).flatMap(p=>p.rows.filter(r=>r.to==='+'));const ls=nextLetters(want.length,taken);want.forEach((r,i)=>{r.nl=ls[i]});
@@ -182,7 +183,7 @@
         const id=`${esc(p.l.id)}',${i}`;const dis=!r.g||!hasLt(r.su);if(r.on&&!r.cur)n++;
         const L=target(r);const ex=SEQ.key[L];if(r.on&&!r.cur&&(!ex||!ex.img)&&SPD()&&SPD().pic(p.l.id,r.su.id))anyPic=true;
         const opts=`<option value="+" ${r.to==='+'?'selected':''}>New · ${esc(r.nl||nextLetters(1)[0])}</option>`+Object.keys(SEQ.key).filter(x=>!SEQ.key[x].sp||x===r.cur).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(x=>`<option value="${esc(x)}" ${r.to===x?'selected':''}>${esc(x)}</option>`).join('');
-        const rowsNote=!r.cur&&ex&&handRows(ex)?`<label class="spi-keep"><select onchange="spiKeep('${id},this.value==='k')"><option value="r" ${r.keep?'':'selected'}>Replace ${esc(L)}'s rows</option><option value="k" ${r.keep?'selected':''}>Keep ${esc(L)}'s rows</option></select></label>`:'';
+        const rowsNote=!r.cur&&ex&&handRows(ex)?`<label class="spi-keep"><select aria-label="Rows Of Light ID ${esc(L)}" onchange="spiKeep('${id},this.value==='k')"><option value="k" ${r.keep?'selected':''}>Keep ${esc(L)}'s rows</option><option value="r" ${r.keep?'':'selected'}>Replace ${esc(L)}'s rows</option></select></label>${!r.keep&&!drawn(r.su)?`<div class="spi-w">Nothing is lit in Shot Plot. Replace empties Light ID ${esc(L)}.</div>`:''}`:'';
         return `<tr class="${r.on?'':'off'}"><td>${dis&&!r.cur?'':`<input type="checkbox" aria-label="Bring in ${esc(r.su.name)}" ${r.on?'checked':''} onchange="spiOn('${id},this.checked)">`}</td>
           <td><b>Sc ${esc(r.sc.num)} · ${esc(r.su.name)}</b>${!r.g?'<div class="spi-w">This scene isn\'t in the production\'s script.</div>':!hasLt(r.su)?'<div class="spi-w">Save the plan once in Shot Plot to bring this setup in.</div>':''}${r.cur&&!r.on?'<div class="spi-w">Unlinks. Light ID '+esc(r.cur)+' stays as it is.</div>':''}</td>
           <td>${r.cur?`${lidTag(r.cur)} <span class="spi-lk">Linked</span>`:dis?'—':`<select class="btn" ${r.on?'':'disabled'} aria-label="Light ID" onchange="spiTo('${id},this.value)">${opts}</select>`}</td>
