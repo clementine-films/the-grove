@@ -379,6 +379,7 @@ All 82 audit rows of the "2A · Linked Plans" tab, plus the empty shot G1 found.
 **Not tested:** Safari, a real iPhone or iPad, a real trackpad, paper prints, the live site signed in.
 **For the next Grove chat (G2):** `design/harness/sps-e2e.mjs` still looks for the old card `#gsCard` and the "No Light ID" setup; shot-plot's `tests/sps.mjs` is the same check brought up to date. Copy it over.
 **Found, with a home:** SD6 (Ledger). A live share link is updated only by the plan's Owner, so a linked editor's change shows in it the next time the Owner has the plan open. The rule goes to Script Desk Prompt 9's chat; Shot Plot 2B turns it on.
+Also for Shot Plot 2B, both older than 2A: with both side panels open at 1440 and 1280, `#viewBar` wraps and covers the left end of `#legendMini`; the Script tab's coverage list cuts descriptions at 38 letters (`covRow`).
 
 ## Dec 23 to 24 — G1, LINK LOGIC: BUILT AND LIVE, its database rules too (published in Firebase Dec 24, 10:26 AM; the live file is this repo's `firestore.rules`, sha256 d826d2b3…; script-desk's copy is older until Prompt 9 copies it). NEXT: Shot Plot · Step 2A · Linked Plans
 **Built.** GS1 (GF41) went live alone first (9ddfba9). Then GS2 (GF42), GS3 (GF43), GS5 (GF35, GF36), GS6 Logic half (GF47), GS7, GS8, GS9, GS10, GS11 (SP4), GS12, GS13, GS14 with PP86, and GS28 Height, GS29 Outside Power, GS30 Turnaround. GF44 (GS4) is NOT built: it waits for Sequencer With Frames.
