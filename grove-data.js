@@ -158,12 +158,19 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
       q.docs.forEach(p=>{const m=/^(?:(.+)-)?(\d+)$/.exec(p.id);if(m&&(m[1]||'')===(o.pv||''))L[+m[2]]=p.data().j});if(L.length<o.n)return null;let j='';for(let k=0;k<o.n;k++){if(L[k]==null)return null;j+=L[k]}
       return parse(j)===null?null:j}
     const tries=new Map();function late(id,o){const n=(tries.get(o)||0)+1;tries.set(o,n);if(n>40){wait.delete(id);return}setTimeout(()=>{if(wait.get(id)===o&&H._ls.length)fillParts().then(l=>{if(l.length)emit(l,'server')})},Math.min(1500*n,15000))}
-    async function fillParts(){const out=[];for(const [id,o] of [...wait]){let j=null;
+    // Records in pieces are read four at a time. Opening waits for the ones the device already has and for every kind but
+    // uploaded files; a file that has to come over the network comes in after the page is up (H.filesIn: they're all here)
+    const FILES=new Set(['clx','dlx','pbx','phf','rtx','nyp','img']);
+    async function fillParts(opening){const out=[],todo=[...wait];const one=async([id,o])=>{let j=null;
         if(o.pv)try{j=await readParts(id,o,'cache')}catch(e){}
+        if(j==null&&opening&&FILES.has(o.t))return;
         for(let k=0;j==null&&k<2&&wait.get(id)===o;k++){if(k)await new Promise(r=>setTimeout(r,500));try{j=await readParts(id,o)}catch(e){if(!navigator.onLine)break}}
-        if(wait.get(id)!==o)continue;
+        if(wait.get(id)!==o)return;
         // its pieces aren't all there yet (they're still being written, or the connection is slow): asked for again in a moment
-        if(j==null){late(id,o);continue}wait.delete(id);if(o.pv)PJ.set(id,{pv:o.pv,j});const r=settle(id,o,j);if(r)out.push(r)}return out}
+        if(j==null){late(id,o);return}wait.delete(id);if(o.pv)PJ.set(id,{pv:o.pv,j});const r=settle(id,o,j);if(r)out.push(r)};
+      await Promise.all([0,1,2,3].map(async()=>{while(todo.length)await one(todo.shift())}));return out}
+    // fn runs once the record's own contents are here (now, when they are)
+    H.whenIn=(id,fn)=>{const r=H.get(id);if(!r)return;if(!r._parts){fn(r);return}const off=H.on(ids=>{if(!ids.includes(id))return;const x=H.get(id);if(x&&x._parts)return;off();if(x)fn(x)})};
 
     H.ready=(async()=>{await A().init();
       const snap=await PROD(pid).get();if(!snap.exists)throw {code:'not-found'};H.doc=snap.data();
@@ -184,7 +191,8 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
         const full=()=>listen(recs.where('ar','==',a));
         // needs the (ar, up) index; without it, fall back to the whole area
         first.push(T?listen(recs.where('ar','==',a).where('up','>',T),full):full())}
-      await Promise.all(first);await fillParts();
+      await Promise.all(first);await fillParts(true);
+      H.filesIn=wait.size?fillParts().then(l=>{if(l.length)emit(l,'server')},()=>{}):Promise.resolve();
       try{H.restoreUnsent()}catch(e){}
       setPersonal(pid,{opened:Date.now()});
       return H})();
@@ -274,9 +282,11 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     const flushNow=()=>{flushActs();if(!H._q.size&&!SQ.size)return;try{localStorage.setItem(UK,JSON.stringify([...H._q.values()].map(r=>({id:r.id,ar:r.ar,w:r.w,t:r.t,d:r.d,b:r._full?null:r._b,x:!!r.x,at:r._local||Date.now()})).concat([...SQ].map(([id,r])=>({s:1,id,k:r.k,d:r.d,b:r._b,at:r.up})))))}catch(e){}sensFlush();H.flush()};
     const flushHid=()=>{if(document.visibilityState==='hidden')flushNow()};
     H.restoreUnsent=()=>{let L=null;try{L=JSON.parse(localStorage.getItem(UK)||'null');localStorage.removeItem(UK)}catch(e){}if(!Array.isArray(L))return 0;let n=0;
-      for(const it of L){if(!it||!it.id)continue;if(it.s){sLeft.push(it);continue}const cur=H.records.get(it.id);if(it.x){if(cur&&!((cur.up||0)>=it.at)&&H.remove(it.id))n++;continue}
+      const put1=it=>{if(!it||!it.id)return;if(it.s){sLeft.push(it);return}const cur=H.records.get(it.id);if(it.x){if(cur&&!((cur.up||0)>=it.at)&&H.remove(it.id))n++;return}
+        // a file whose contents are still on their way: put back once they're here
+        if(cur&&cur._parts){H.whenIn(it.id,()=>put1(it));return}
         // what was waiting goes on top of what has been saved since
-        const d=cur&&!cur.x&&it.b?merge3(parse(it.b),it.d,parse(cur._j)):it.d;if(cur&&!it.b&&(cur.up||0)>=it.at)continue;if(H.put(it.id,{ar:it.ar,w:it.w,t:it.t,d})===true)n++}return n};
+        const d=cur&&!cur.x&&it.b?merge3(parse(it.b),it.d,parse(cur._j)):it.d;if(cur&&!it.b&&(cur.up||0)>=it.at)return;if(H.put(it.id,{ar:it.ar,w:it.w,t:it.t,d})===true)n++};L.forEach(put1);return n};
     window.addEventListener('pagehide',flushNow);document.addEventListener('visibilitychange',flushHid);
     H.pending=()=>H._q.size>0||SQ.size>0;
     const mode=r=>r.x?'x':WHOLE.has(r.t)||r._full||!isObj(r.d)?'full':r._b==null?'new':'ops';

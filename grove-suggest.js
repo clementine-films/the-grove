@@ -100,7 +100,7 @@
       try{await CFAccount.db().doc(at).set({p:{[h.id]:{j,at:Date.now()}}},{merge:true})}catch(e){if(e&&e.code==='permission-denied')off[at]=1;else last=''}}catch(e){console.warn('takes',e)}}
   // the script unlinked: the list goes too
   async function gone(h){try{const r=h.get('sdsrc'),pj=r&&r.d&&r.d.o&&r.d.o.pj;if(!pj||!pj.p)return;last='';await CFAccount.db().doc(`projects/${pj.p}/drafts/${pj.d}/lk/takes`).set({p:{[h.id]:firebase.firestore.FieldValue.delete()}},{merge:true})}catch(e){}}
-  {let on=null;setInterval(()=>{const h=H();if(!h||h===on||!h.doc)return;on=h;last='';h.on(ids=>{if(ids.some(i=>/^(shot~|os~|link$|sdsrc$)/.test(i)))team();if(ids.includes('link')||ids.includes('sdsrc'))setTimeout(()=>{const T=document.querySelector('#main table.sl tbody');if(T&&T.firstChild)patch(T,T.firstChild.firstChild.colSpan||1)},400)});team()},1500)}
+  {let on=null;GroveBoard.opened(()=>{const h=H();if(!h||h===on||!h.doc)return;on=h;last='';h.on(ids=>{if(ids.some(i=>/^(shot~|os~|link$|sdsrc$)/.test(i)))team();if(ids.includes('link')||ids.includes('sdsrc'))setTimeout(()=>{const T=document.querySelector('#main table.sl tbody');if(T&&T.firstChild)patch(T,T.firstChild.firstChild.colSpan||1)},400)});team()})}
 
   window.GroveSuggest={row,patch,fold,add,dismiss,same,other,sameAll,open,twin,linesOf,find,team,gone};
 })();

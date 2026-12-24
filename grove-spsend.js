@@ -119,7 +119,7 @@
   // ---------- wiring
   const btn=()=>can()&&links().length?'<button type="button" class="btn" data-k="sps" onclick="GroveSPS.open()">Send To Shot Plot</button>':'';
   const _r=render;render=function(){if(typeof PROD!=='undefined'&&PROD)try{GroveQ(take)}catch(e){console.warn(e)}const r=_r.apply(this,arguments);if(typeof PROD!=='undefined'&&PROD&&links().length)write();return r};
-  let hooked=null;setInterval(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(ids.some(i=>/^sp~/.test(i))&&typeof PROD!=='undefined'&&PROD){if(GroveQ(take)){if(typeof saveNow==='function')GroveQ(saveNow);GroveKeep.free(render)}if(W)draw()}})},1500);
+  let hooked=null;GroveBoard.opened(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(ids.some(i=>/^sp~/.test(i))&&typeof PROD!=='undefined'&&PROD){if(GroveQ(take)){if(typeof saveNow==='function')GroveQ(saveNow);GroveKeep.free(render)}if(W)draw()}})});
   // the Shot List saves its cells without drawing the page (soft), so the record follows saves as well as draws
   {const f=window.saveSoon;if(typeof f==='function')window.saveSoon=function(){const r=f.apply(this,arguments);if(links().length)write();return r}}
   window.GroveSPS={open,take,state:(x,key)=>state(x,key,plan(key)),btn,on:()=>can()&&links().length>0,write,tok};

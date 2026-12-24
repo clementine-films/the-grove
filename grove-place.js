@@ -169,7 +169,7 @@
   function follow(id,ct){if(DIR===null){if(!following){following=true;loadDir().then(d=>{DIR=d;following=false;render()})}return}
     const o=DIR[ct.pv];if(!o)return;const x=pvCopy(o);if(['n','who','ph','em'].every(k=>(ct[k]||'')===x[k]))return;
     setTimeout(()=>{try{mutM(id,m=>{m.ct=Object.assign({},m.ct||{},x,{pv:ct.pv})})}catch(z){}},0)}
-  async function loadDir(){const col=window.CFAccount&&CFAccount.collection('grove');if(!col)return {};try{const s=await col.where('kind','==','pv').get();const o={};s.docs.forEach(d=>o[d.id.slice(3)]=d.data());return o}catch(x){return {}}}
+  async function loadDir(){const col=window.CFAccount&&CFAccount.collection('grove');if(!col)return {};try{const s=await col.where('kind','==','pv').where('type','==','vendor').get();const o={};s.docs.forEach(d=>o[d.id.slice(3)]=d.data());return o}catch(x){return {}}}
   const cur=v=>Array.isArray(v)?String(((v.find(x=>x&&x.cur)||v[0])||{}).v||''):String(v||'');
   function dirList(id){if(DIR===null)return `<div class="pl-pick"><button disabled>Loading…</button></div>`;const L=Object.entries(DIR).filter(([k,o])=>o.type==='vendor'&&/^(brand|agency)$/i.test(String(o.vtype||'').trim()));
     return `<div class="pl-pick">${L.length?L.map(([k,o])=>`<button onclick="GrovePlace.dirTake('${id}','${e(k)}')"><b>${e(o.company||o.contact||'Vendor')}</b> · ${e(o.vtype)}${cur(o.contact)?' · '+e(cur(o.contact)):''}</button>`).join(''):'<button disabled>No Brand or Agency vendors in your People &amp; Vendors.</button>'}</div>`}

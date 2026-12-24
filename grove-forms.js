@@ -100,11 +100,14 @@
     return {crop:P.crop.slice(),flds:P.f.map(([k,x,y,w])=>({k,p:0,x:x/W,y:(y-13)/H,w:w/W,h:14/H}))}}
 
   // ---------- finding the blank lines on a page
-  async function render(bytes,pn,scale){await pdfjs();const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;const pg=await pdf.getPage(pn+1);const v=pg.getViewport({scale});
+  // a PDF is opened once for all its pages; the same file asked for again gives the same bytes
+  const OPEN=new WeakMap();async function docOf(bytes){await pdfjs();let p=OPEN.get(bytes);if(!p){p=pdfjsLib.getDocument({data:bytes.slice()}).promise;OPEN.set(bytes,p);p.catch(()=>OPEN.delete(bytes))}return p}
+  let LAST=null;function bytesOf(u){if(!LAST||LAST.u!==u)LAST={u,b:fromB64(u)};return LAST.b}
+  async function render(bytes,pn,scale){const pdf=await docOf(bytes);const pg=await pdf.getPage(pn+1);const v=pg.getViewport({scale});
     const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;
     let text=[];try{const tc=await pg.getTextContent();text=tc.items.map(i=>{const [a,b,cc,d,e,f]=pdfjsLib.Util.transform(v.transform,i.transform);return {s:i.str,x:e,y:f,w:i.width*scale}})}catch(e){}
     return {c,n:pdf.numPages,W:v.width/scale,H:v.height/scale,text}}
-  async function pages(bytes){await pdfjs();const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;const pg=await pdf.getPage(1);const v=pg.getViewport({scale:1});return {n:pdf.numPages,W:v.width,H:v.height}}
+  async function pages(bytes){const pdf=await docOf(bytes);const pg=await pdf.getPage(1);const v=pg.getViewport({scale:1});return {n:pdf.numPages,W:v.width,H:v.height}}
   async function detect(bytes){const out=[];const first=await pages(bytes);
     for(let pn=0;pn<Math.min(first.n,6);pn++){const sc=2;const {c,text}=await render(bytes,pn,sc);const w=c.width,h=c.height;const d=c.getContext('2d').getImageData(0,0,w,h).data;const runs=[];
       for(let y=0;y<h;y++){let x0=-1;for(let x=0;x<=w;x++){const i=(y*w+x)*4;const dark=x<w&&d[i]<125&&d[i+1]<125&&d[i+2]<125;if(dark){if(x0<0)x0=x}else if(x0>=0){if(x-x0>=56)runs.push([y,x0,x]);x0=-1}}}
@@ -312,5 +315,5 @@
   // a pasted link to a paper kept elsewhere (Drive, email): one ask, the same everywhere
   async function askLink(title){const v=await GroveAsk.text(title||'Link to the File','','Paste a Drive or other link');const u=String(v||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u)){if(typeof toast==='function')toast('Paste a full link that starts with https://');return ''}return u}
   const MAXPDF=10e6;
-  window.GroveForms={MAXPDF,keepPdf,askLink,tooBig:'This PDF is still over 10 MB after shrinking it. Use Link instead.',richFrom,richText,fonts,docPdf,make,prodLines,prodRole,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
+  window.GroveForms={bytesOf,MAXPDF,keepPdf,askLink,tooBig:'This PDF is still over 10 MB after shrinking it. Use Link instead.',richFrom,richText,fonts,docPdf,make,prodLines,prodRole,DOCKEYS,docKeys,tokKey,TOKENS,forLoc,lib,pdfjs,toB64,fromB64,safe,FIELDS,LABEL,guess,preset,render,pages,detect,fill,blank,infoPdf,read,save,show};
 })();

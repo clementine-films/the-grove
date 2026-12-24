@@ -184,7 +184,9 @@
   let jobN=0,part=null;
   // a packet made of several builds (call sheets, the Wrap Book) shows one bar for the whole of it
   function step(i,n){part=n?[i,n]:null}
-  async function job(fn){jobN++;busyN++;busy(null);try{await paint();return await fn()}finally{jobN--;busyN--;if(!jobN)part=null;idle()}}
+  // signed copies and pictures still coming in are waited for, so none is left out of a print or a ZIP
+  const filesHere=()=>{const h=window.GroveBoard&&GroveBoard.H;return Promise.resolve(h&&h.filesIn)};
+  async function job(fn){jobN++;busyN++;busy(null);try{await paint();await filesHere();return await fn()}finally{jobN--;busyN--;if(!jobN)part=null;idle()}}
   async function send(pages,file,page,prep){if(!pages||!pages.length)return;
     return job(async()=>{busy(1);
       let b=document.getElementById('prbody');if(!b){b=document.createElement('div');b.id='prbody';document.body.appendChild(b)}
@@ -202,7 +204,7 @@
   function bwToggle(){const w=typeof wmCfgB==='function'?wmCfgB():{};return `<label class="gp-bw"><input type="checkbox" ${w.bw?'checked':''} onchange="GrovePrint.setBW(this.checked)"> Printing in B&amp;W</label><label class="gp-bw"><input type="checkbox" ${w.mark===false?'':'checked'} onchange="GrovePrint.setMark(this.checked)"> Clementine Films credit</label>`}
   function setMark(v){const w=wmCfgB();w.mark=!!v;wmSave(w);render()}
   function setBW(v){const w=wmCfgB();w.bw=!!v;wmSave(w);render()}
-  window.GrovePrint={build,send,job,step,gray,bwToggle,setBW,setMark,busy(on){if(on){busyN++;busy(null)}else{busyN=Math.max(0,busyN-1);idle()}},
+  window.GrovePrint={filesHere,build,send,job,step,gray,bwToggle,setBW,setMark,busy(on){if(on){busyN++;busy(null)}else{busyN=Math.max(0,busyN-1);idle()}},
     // fill the preview area with the real pages
     async preview(el,get){const my=++seq;const {h,sel,opt}=(get||prOpts)();if(!sel.length){el.innerHTML='<div class="hempty">Tick a report to see it here.</div>';return}
       const pages=await build(h,opt);if(my!==seq)return;

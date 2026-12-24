@@ -8,6 +8,18 @@
    than that is the next morning (a 1:15 AM wrap). near(text, t) = the reading closest to t, for a call time itself.
    callOf(day) = that day's on-set call, which every tool counts from.
    clock(minutes): "1:15 AM" (12-hour, always with AM or PM). */
+/* Dates and amounts are written thousands of times in a redraw, and the browser sets up a new formatter for each one.
+   The same formatter is kept for the same options; what it writes is exactly the same. */
+(function(){
+  const D={},N={};let tz=new Date().getTimezoneOffset(),at=0;
+  const fresh=()=>{const t=Date.now();if(Math.abs(t-at)>60000){at=t;const z=new Date().getTimezoneOffset();if(z!==tz){tz=z;for(const k in D)delete D[k]}}};
+  const has=(o,L)=>o&&L.some(k=>o[k]!==undefined);
+  const DATE=['weekday','year','month','day','dateStyle'],TIME=['hour','minute','second','dayPeriod','fractionalSecondDigits','timeStyle'];
+  const wrap=(name,need,not)=>{const own=Date.prototype[name];Date.prototype[name]=function(l,o){if(l!=='en-US'||!has(o,need)||not&&has(o,not)||isNaN(this))return own.apply(this,arguments);
+    fresh();const k=name+JSON.stringify(o);return (D[k]||(D[k]=new Intl.DateTimeFormat(l,o))).format(this)}};
+  wrap('toLocaleDateString',DATE,['timeStyle']);wrap('toLocaleTimeString',TIME,['dateStyle']);
+  const own=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(l,o){if(l!=='en-US')return own.apply(this,arguments);const k=o?JSON.stringify(o):'';return (N[k]||(N[k]=new Intl.NumberFormat(l,o))).format(this)};
+})();
 (function(){
   'use strict';
   let anchor=420;// the crew call of the day being worked on (minutes); 7:00 AM when none is known

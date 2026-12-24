@@ -60,12 +60,15 @@
   function loadPdf(){if(window.pdfjsLib)return Promise.resolve();if(pdfP)return pdfP;
     pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js'}catch(x){}res()};s.onerror=()=>{pdfP=null;rej(new Error('pdf'))};document.head.appendChild(s)});return pdfP}
   const b64=u=>{const s=atob(u.split(',')[1]||'');const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b};
+  // each page's picture is a file the browser holds, not text in the page; they go once the print is over
+  const PICS=[];window.addEventListener('afterprint',()=>setTimeout(()=>PICS.splice(0).forEach(u=>URL.revokeObjectURL(u)),3000));
+  const pic=c=>new Promise(r=>c.toBlob(b=>{if(!b){r(c.toDataURL('image/jpeg',0.86));return}const u=URL.createObjectURL(b);PICS.push(u);r(u)},'image/jpeg',0.86));
   async function filePages(f,label){const cap=`<div class="wb-dh"><b>${e(label)}</b><span>${e(f.n)}${f.file?' · '+e(f.file):''}</span></div>`;
-    if(/^data:application\/pdf/.test(f.u)){try{await loadPdf();const pdf=await pdfjsLib.getDocument({data:b64(f.u)}).promise;let h='';
-        for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:1600/Math.max(v0.width,v0.height)});const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
-          const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;
-          h+=`<section class="prpage ${v.width>v.height?'landscape':'portrait'}"><div class="sqkeep wb-doc${v.width>v.height?' wl':''}">${i===1?cap:''}<div class="wb-di"><img src="${c.toDataURL('image/jpeg',0.86)}" alt=""></div></div></section>`}
-        return build(h)}catch(x){return build(`<section class="prpage portrait"><div class="wb-doc">${cap}<p>This PDF could not be opened.</p></div></section>`)}}
+    if(/^data:application\/pdf/.test(f.u)){try{await loadPdf();const pdf=await pdfjsLib.getDocument({data:b64(f.u)}).promise;let h='';const c=document.createElement('canvas');
+        for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:1600/Math.max(v0.width,v0.height)});c.width=Math.round(v.width);c.height=Math.round(v.height);
+          const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;const src=await pic(c);try{pg.cleanup()}catch(z){}
+          h+=`<section class="prpage ${v.width>v.height?'landscape':'portrait'}"><div class="sqkeep wb-doc${v.width>v.height?' wl':''}">${i===1?cap:''}<div class="wb-di"><img src="${src}" alt=""></div></div></section>`}
+        c.width=c.height=0;try{pdf.destroy()}catch(z){}return build(h)}catch(x){return build(`<section class="prpage portrait"><div class="wb-doc">${cap}<p>This PDF could not be opened.</p></div></section>`)}}
     return build(`<section class="prpage portrait"><div class="sqkeep wb-doc">${cap}<div class="wb-di"><img src="${f.u}" alt=""></div></div></section>`)}
   async function filesPages(list,label){let P=[];for(const f of list)P=P.concat(await filePages(f,label));return P}
   const files=g=>safe(()=>GroveClear.files().filter(f=>f.grp===g),[]);
@@ -267,7 +270,7 @@
     keys.forEach((k,i)=>{const x=byK[k];const dir=`${p2(i+1)} ${clean(x.n)}`;if(x.binder){out.push({dir,binder:true,bfn:x.bfn||''});return}if(x.files)for(const f of x.files())add(dir,f);if(k==='perm')for(const f of files('perm'))add(dir,f)});
     return out}
   // the chain of title binder goes in as its own folder (the index PDF plus every linked paper)
-  async function zipAll(rcId){const F=zipFiles(rcId);const out=[];for(const f of F){if(f.binder){try{(await (f.bfn&&window[f.bfn]?window[f.bfn]:GroveRights).binderFiles(f.dir)).forEach(x=>out.push(x))}catch(x){console.warn('binder',x)}}else out.push(f)}return out}
+  async function zipAll(rcId){await GrovePrint.filesHere();const F=zipFiles(rcId);const out=[];for(const f of F){if(f.binder){try{(await (f.bfn&&window[f.bfn]?window[f.bfn]:GroveRights).binderFiles(f.dir)).forEach(x=>out.push(x))}catch(x){console.warn('binder',x)}}else out.push(f)}return out}
   async function zip(rcId){const F=await zipAll(rcId);if(!F.length){toast('No signed copies or permits to zip yet');return}const R=rec();const rc=rcId?R.rc.find(x=>x.id===rcId):null;
     const a2=document.createElement('a');a2.href=URL.createObjectURL(zipOf(F));a2.download=fname(R,rc)+'.zip';document.body.appendChild(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},800)}
 

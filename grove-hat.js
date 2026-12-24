@@ -409,7 +409,7 @@
   // called whenever Script Desk's copy or the Brief changes, and when Scouting reads requirements
   let niT=0;function needsSoon(){clearTimeout(niT);niT=setTimeout(needsIn,400)}
   function needsIn(){try{if(typeof PROD==='undefined'||!PROD||!H()||!sdCopy())return;if(canEdit()){const o=rec();if(needSync(o)){put(o);if(ON())soon();else safe(()=>{if(GroveBoard.tool()==='loc'&&window.GroveScout&&GroveScout.redraw)GroveScout.redraw()})}}needsOut()}catch(x){}}
-  {let hk=null;setInterval(()=>{const h=H();if(!h||hk===h)return;hk=h;gnLast=null;h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('phb'))needsSoon();if(ids.some(i=>/^scand~/.test(i)||i==='phb'||i==='board'||i==='sched'))placeSoon()});needsSoon();placeSoon()},1500)}
+  {let hk=null;GroveBoard.opened(()=>{const h=H();if(!h||hk===h)return;hk=h;gnLast=null;h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('phb'))needsSoon();if(ids.some(i=>/^scand~/.test(i)||i==='phb'||i==='board'||i==='sched'))placeSoon()});needsSoon();placeSoon()})}
   // sets that come to share a place (Scouting, the Schedule) get one place element in the Brief
   let plT=0;function placeSoon(){clearTimeout(plT);plT=setTimeout(()=>{try{if(typeof PROD==='undefined'||!PROD||!H()||!canEdit())return;const o=rec();if(!o.el.some(x=>x.home==='LOCATIONS'))return;if(placeSync(o)){put(o);if(ON())soon();else safe(()=>{if(GroveBoard.tool()==='loc'&&window.GroveScout&&GroveScout.redraw)GroveScout.redraw()})}}catch(x){}},600)}
   // Plan B candidates from facts

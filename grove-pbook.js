@@ -289,7 +289,7 @@
   const save=(data,name,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:type||'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
 
   // ---------- the ZIP: NYU's five folders, in NYU's order
-  async function zipBook(){const L=items();const files=[];const DIR=Object.fromEntries(FOLD.map(x=>[x[0],x[2]]));const safe=s=>String(s).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
+  async function zipBook(){await GrovePrint.filesHere();const L=items();const files=[];const DIR=Object.fromEntries(FOLD.map(x=>[x[0],x[2]]));const safe=s=>String(s).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
     const b64=u=>{const s=atob(u.split(',')[1]||'');const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};const used=new Set();
     const add=(dir,name,data)=>{let n=`${dir}/${safe(name)}`;let i=2;while(used.has(n.toLowerCase())){n=`${dir}/${safe(name).replace(/(\.[a-z0-9]+)?$/i,m=>` ${i}${m}`)}`;i++}used.add(n.toLowerCase());files.push({name:n,data})};
     for(const it of L){if(it.k==='none')continue;const dir=DIR[it.f]+(it.grp?'/'+safe(it.grp.replace(' · ','_')):'');const up=upOf(it);

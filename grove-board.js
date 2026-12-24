@@ -140,7 +140,9 @@
     const fd=PROD.sd.kind==='fd';const pre=dataSnap();undoBusy=true;let r;try{r=GroveSD.merge(fd?fdChoices(d.o,PROD.fdc||{}):d.o,fd?'Script':'Script Desk')}finally{undoBusy=false}
     PROD.sdApplied=d.h;PROD.sd=Object.assign({},PROD.sd,{title:d.o.title||PROD.sd.title||'',draft:d.o.draft||'',at:Date.now()},fd?{file:d.o.file||PROD.sd.file||''}:{});
     // anything removed: keep the board as it was first (at most one such copy every 30 min)
-    if(r.removed){const V=versions();const lastV=V.find(v=>v.auto&&v.sd);if(!lastV||Date.now()-lastV.at>30*60000)V.unshift({id:'v'+Date.now().toString(36),name:fd?'Before new script draft':'Before Script Desk update',at:Date.now(),auto:true,sd:true,st:JSON.parse(pre)})}
+    if(r.removed){const V=versions();const lastV=V.find(v=>v.auto&&v.sd);if(!lastV||Date.now()-lastV.at>30*60000)V.unshift({id:'v'+Date.now().toString(36),name:fd?'Before new script draft':'Before Script Desk update',at:Date.now(),auto:true,sd:true,st:JSON.parse(pre)});
+      // the newest 10 of these are kept (her answer, Dec 23). A version she saved or renamed is never one of them
+      let n=0;PROD.versions=V.filter(v=>!(v.auto&&v.sd&&/^Before (Script Desk update|new script draft)$/.test(v.name||''))||++n<=10)}
     for(const t of r.notes)H.note('base',t);
     return true}
   // an imported script has no Script Desk to re-tag in, so the Board remembers, by character name, who is a Day
@@ -208,6 +210,9 @@
   {const _r=render;render=function(){if(TOOL){NAV.length=0;TOOLNAV[TOOL].forEach(x=>NAV.push(TOOL==='clear'&&window.GroveClear?[x[0],x[1].filter(p=>GroveClear.pageOn(p))]:TOOL==='wrap'&&window.GroveWrap?[x[0],x[1].filter(p=>GroveWrap.pageOn(p))]:TOOL==='seq'&&H&&!H.isOwner()&&!H.canSee('prio')?[x[0],x[1].filter(p=>p!=='Priorities')]:x))}_r();if(window.GroveShell&&PROD)GroveShell.toolChrome()}}
 
   // open one of the two tools on an open production
+  // a file that follows the open production's changes is told once when one opens in a tool (no timers looking for it)
+  const OPENED=[];function opened(fn){OPENED.push(fn);if(H&&PROD)setTimeout(fn,0)}
+  const tellOpen=h=>setTimeout(()=>{if(H===h&&PROD)OPENED.forEach(f=>{try{f()}catch(x){console.error(x)}})},900);
   function show(h,tool,pg){
     // the tool's own file runs now if it hasn't yet (it may add to this very function)
     if(GroveLoad.tool(tool))return GroveBoard.show(h,tool,pg);
@@ -232,6 +237,7 @@
     page=pg||FIRST[tool];if(!TOOLNAV[tool].some(g=>g[1].includes(page)))page=FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length&&!(typeof schTab!=='undefined'&&schTab==='Calendar'))page='Scene Data';
     render();
     // whatever that first draw worked out is how the page opened, not a change to save
+    if(!same)tellOpen(h);
     if(!same){if(window._flowed){window._flowed=0;owed.add('seq')}last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]))}
     remember();setSave(H.pending()?'Saving…':'Saved')}
   async function leave(){if(PROD){saveNow();if(H)await H.flush()}if(offRemote){offRemote();offRemote=null}
@@ -260,6 +266,6 @@
   // a split view across two tools (Storyboard | Shot List, Shooting Order | Call Sheets): the side being worked on
   // becomes the open tool (its side menu and header) without reopening anything
   function retool(t){if(!H||!PROD||!t||TOOL===t||!TOOLNAV[t])return;GroveLoad.tool(t);TOOL=t;remember()}
-  window.GroveBoard={refresh(){if(H&&PROD)applyRemote()},show,leave,seed,where,dayHTML,peek,retool,tool:()=>TOOL,handle:()=>H,
+  window.GroveBoard={opened,refresh(){if(H&&PROD)applyRemote()},show,leave,seed,where,dayHTML,peek,retool,tool:()=>TOOL,handle:()=>H,
     sdLink,fdLink,sdUnlink,sdWatch,sdTakeOn,castAs,fdKey:ck};
 })();

@@ -348,6 +348,6 @@
         for(const [k,ls] of [['sc','bb.colorsDefault'],['lay','bb.layoutsDefault'],['wm','bb.wm']]){let loc=null;try{loc=JSON.parse(localStorage.getItem(ls)||'null')}catch(e){}
           if(D[k]!=null){try{localStorage.setItem(ls,JSON.stringify(D[k]))}catch(e){}if(k==='sc'&&D.sc&&D.sc.cell)SC_DEFAULT=JSON.parse(JSON.stringify(D.sc))}
           else if(loc!=null)GroveData.putPersonal('_defaults',k,loc)}}catch(e){done=false}};
-    setInterval(go,3000);setTimeout(go,800)}
+    const tm=setInterval(()=>{if(done)clearInterval(tm);else go()},3000);setTimeout(go,800)}
   window.GroveSD={foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
 })();

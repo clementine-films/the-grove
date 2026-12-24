@@ -250,7 +250,7 @@
     if(!o)return;o.updated=Date.now();c.doc(kind+'_'+id).set(JSON.parse(JSON.stringify(Object.assign({},o,{kind})))).catch(()=>toast2('Couldn’t save to your account. Check your connection.'))},450)}
   async function remove(kind,id){const c=col();delete (kind==='pv'?pv:rt)[id];if(c)try{await c.doc(kind+'_'+id).delete()}catch(e){}}
   async function loadAccount(){const c=col();if(!c){loaded=true;return}
-    try{const q=await c.get();pv={};rt={};q.docs.forEach(d=>{const o=d.data(),id=d.id.slice(3);if(o.kind==='pv')pv[id]=o;else if(o.kind==='rt')rt[id]=o;else if(d.id==='vf_rules')vf=o.v||{}})}catch(e){}
+    try{const [q0,qv]=await Promise.all([c.where('kind','in',['pv','rt']).get(),c.doc('vf_rules').get()]);const q={docs:q0.docs.concat(qv.exists?[qv]:[])};pv={};rt={};q.docs.forEach(d=>{const o=d.data(),id=d.id.slice(3);if(o.kind==='pv')pv[id]=o;else if(o.kind==='rt')rt[id]=o;else if(d.id==='vf_rules')vf=o.v||{}})}catch(e){}
     loaded=true}
   async function loadData(){if(data)return data;try{const r=await fetch(DATA_URL);data=await r.json()}catch(e){data=null}
     try{const r=await fetch('data/budget-rates.json');PAY=await r.json()}catch(e){PAY=null}return data}

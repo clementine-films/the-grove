@@ -482,7 +482,7 @@
   async function allPaperFiles(dir){const o=rec();let out=[];for(const D of o.dl){try{out=out.concat(await paperFiles(D,(dir?dir+'/':'')+clean(D.n||'Delivery')))}catch(x){console.warn('delivery zip',x)}}return out}
   let zipping=false;
   async function zip(id){if(zipping)return;const o=rec();const D=o.dl.find(x=>x.id===id);if(!D)return;zipping=true;dlMenu=false;
-    try{toast('Making the ZIP…');const F=await paperFiles(D,'');const blob=GroveWBook&&GroveWBook.zipOf?GroveWBook.zipOf(F):null;if(!blob){toast('The ZIP could not be made');return}
+    try{toast('Making the ZIP…');await GrovePrint.filesHere();const F=await paperFiles(D,'');const blob=GroveWBook&&GroveWBook.zipOf?GroveWBook.zipOf(F):null;if(!blob){toast('The ZIP could not be made');return}
       const x=document.createElement('a');x.href=URL.createObjectURL(blob);x.download=fname('Delivery Paper_'+D.n)+'.zip';document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove()},800);window._dvLast={k:'zip',n:F.length,names:F.map(f=>f.name)}}
     catch(x){console.error(x);toast('The ZIP could not be made. Check your connection and try again.')}finally{zipping=false;if(ON())render()}}
   // Word (.docx) press kit

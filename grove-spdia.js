@@ -114,7 +114,7 @@
   wrap('planHTML',null);wrap('shotListHTML','dia');
   const _r=render;render=function(){_r();try{if(typeof PROD!=='undefined'&&PROD&&takeBuilt())_r()}catch(e){console.warn(e)}fillSp();if(window.GroveImg)GroveImg.fill()};
   // a change from Shot Plot arrives: draw again if it matters here
-  let hooked=null;setInterval(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(ids.some(i=>/^spi?~/.test(i))&&typeof page!=='undefined'&&/Lighting Plan|Shot List|Day Shooting Order/.test(page))GroveKeep.free(render)})},1500);
+  let hooked=null;GroveBoard.opened(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(ids.some(i=>/^spi?~/.test(i))&&typeof page!=='undefined'&&/Lighting Plan|Shot List|Day Shooting Order/.test(page))GroveKeep.free(render)})});
 
   Object.assign(window,{spkPick:pick,spkSc(k){if(!pk)return;pk.sc=k;pk.sel=null;draw()},spkSel(k){if(!pk)return;pk.sel=k;draw()},spkUse:use,spkBuild:build,spkDo:decide,spkReview:review});
   window.GroveSPD={extra,pending,uses,links,idx,pic,attach,cards};

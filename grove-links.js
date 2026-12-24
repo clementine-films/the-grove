@@ -46,6 +46,8 @@
     const ways=[['~',enc],['~',x=>encodeURIComponent(String(x))],['_',und],['_',undl],[':',raw],['|',raw]];
     for(const [sep,f] of ways){const fa=f(a);if(fa&&id.endsWith(sep+fa)&&id.length>fa.length+1)return id.slice(0,id.length-fa.length)+f(b)}return null}
   const asMove=(h,fn)=>h.moving?h.moving(fn):fn();
+  // one record to its new id. A file whose contents are still arriving moves when they're here: an empty copy must never take its place
+  function mvRec(h,p,q){const r=h.get(p);if(!r||h.get(q))return 0;const go=x=>{if(h.get(q))return;h.put(q,{t:x.t,ar:x.ar,w:x.w,d:clone(x.d)});asMove(h,()=>h.remove(p))};if(r._parts&&h.whenIn)h.whenIn(p,go);else go(r);return 1}
   function moveRec(h,r,nid,d){if(nid&&nid!==r.id){if(h.get(nid))return false;h.put(nid,{t:r.t,ar:r.ar,w:r.w,d});asMove(h,()=>h.remove(r.id))}else h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d});return true}
   // sensitive records (contacts, pay, money) keyed by the same id move with it
   function moveSens(h,from,to){try{const d=h.sens(from);if(d==null||!h._sens.has(from))return;const k=h._sens.get(from).k;if(h.sens(to)==null){h.sensPut(to,k,clone(d));h.sensPut(from,k,{})}}catch(x){}}
@@ -54,7 +56,9 @@
   function rename(kind,a,b,opt){a=String(a||'');b=String(b||'');if(!a||!b||a===b)return 0;const h=H();if(!h)return 0;opt=opt||{};
     const pre=kind==='dp'?['d:']:kind==='bg'?['b:']:[];
     let n=0;
-    for(const r of h.all()){if(OWN.has(r.t))continue;if(opt.only&&!opt.only(r))continue;const d=clone(r.d==null?null:r.d);
+    for(const r of h.all()){if(OWN.has(r.t))continue;if(opt.only&&!opt.only(r))continue;
+      if(r._parts&&h.whenIn){h.whenIn(r.id,()=>rename(kind,a,b,{only:x=>x.id===r.id}));continue}
+      const d=clone(r.d==null?null:r.d);
       let c=d&&typeof d==='object'?walk(d,a,b,pre):0;
       // Featured Extra people, their releases and signed copies are filed under the role
       let nid=null;if(kind==='loc'||kind==='dp'||kind==='bg'){nid=idTo(r.id,a,b)}
@@ -63,7 +67,7 @@
       if(moveRec(h,r,nid,d)){n++;if(nid&&nid!==r.id)moveSens(h,r.id,nid)}}
     if(kind==='dp'){// the person's id is made from the role: their release and its signed copy go with them
       const from='pp~d'+a.toLowerCase().replace(/[^a-z0-9]+/g,'_'),to='pp~d'+b.toLowerCase().replace(/[^a-z0-9]+/g,'_');
-      for(const [p,q] of [['clr~'+from,'clr~'+to],['clx~'+from,'clx~'+to],['clm~'+from,'clm~'+to],['cla~'+from,'cla~'+to]]){const r=h.get(p);if(r&&!h.get(q)){h.put(q,{t:r.t,ar:r.ar,w:r.w,d:clone(r.d)});asMove(h,()=>h.remove(p));n++}}
+      for(const [p,q] of [['clr~'+from,'clr~'+to],['clx~'+from,'clx~'+to],['clm~'+from,'clm~'+to],['cla~'+from,'cla~'+to]]){n+=mvRec(h,p,q)}
       moveSens(h,from,to)}
     return n}
 
@@ -209,7 +213,7 @@
   // the person record, contacts, release, agreement and signed copies, and everything filed under the person's id or the casting role
   function personMove(from,to,add,drop,ra,rb){const h=H();if(!h)return;
     const p=h.get(from);if(p&&!h.get(to)){const d=Object.assign({},clone(p.d||{}),add);for(const k of drop)delete d[k];h.put(to,{t:p.t,ar:p.ar,w:p.w,d});asMove(h,()=>h.remove(from));moveSens(h,from,to)}
-    for(const x of ['clr~','clx~','clm~','cla~']){const r=h.get(x+from);if(r&&!h.get(x+to)){h.put(x+to,{t:r.t,ar:r.ar,w:r.w,d:clone(r.d)});asMove(h,()=>h.remove(x+from))}}
+    for(const x of ['clr~','clx~','clm~','cla~']){mvRec(h,x+from,x+to)}
     rename('id',from,to);rename('id',ra,rb,{only:r=>r.t==='cand'||r.t==='cses'||r.t==='castcfg'})}
   // the call sheet's typed times, the DPR's lines and reminders, each keyed its own way
   function keyed(f0,k0,f1,k1,da,db,ma,mb){const h=H();if(!h)return;

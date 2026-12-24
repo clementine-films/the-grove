@@ -566,7 +566,7 @@
   // draw the pages and make the fields draggable, after each render
   async function paintForm(){const boxes=document.querySelectorAll('.cl-pg[data-form]');if(!boxes.length)return;const id=boxes[0].dataset.form;const f=get(id);if(!f||!f.file)return;
     for(const b of boxes){const p=+b.dataset.p;const key=id+':'+p+':'+(f.file.n||'')+':'+f.file.u.length;let o=pgCache.get(key);
-      if(!o){try{const r=await GroveForms.render(GroveForms.fromB64(f.file.u),p,1.6);o={c:r.c};pgCache.set(key,o)}catch(x){continue}}
+      if(!o){try{const r=await GroveForms.render(GroveForms.bytesOf(f.file.u),p,1.6);o={c:r.c};pgCache.set(key,o)}catch(x){continue}}
       const cv=b.querySelector('canvas');if(!cv||!b.isConnected)continue;let src=o.c,sx=0,sy=0,sw=src.width,sh=src.height;
       if(f.crop&&p===0){const k=src.width/f.file.W;sx=f.crop[0]*k;sy=f.crop[1]*k;sw=f.crop[2]*k;sh=f.crop[3]*k}
       cv.width=sw;cv.height=sh;cv.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,sw,sh);

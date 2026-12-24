@@ -161,7 +161,7 @@
   function replay(i){play(ED.cvs[i],ED.layers[i])}
   function replayAll(){ED.layers.forEach((l,i)=>replay(i))}
   // the frame on screen: white, onion skin (as an image under the canvas), visible layers, the arrow
-  let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!ED)return;const x=ED.cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,ED.w,ED.h);
+  let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!ED)return;if(P&&P.base&&P.k==='s')paintLive(P);const x=ED.cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,ED.w,ED.h);
       x.fillStyle='#fff';if(!ED.onion)x.fillRect(0,0,ED.w,ED.h);
       ED.layers.forEach((l,i)=>{if(l.vis===false)return;x.save();x.globalAlpha=l.op==null?1:l.op;x.drawImage(ED.cvs[i],0,0);x.restore();if(ED.sel&&ED.sel.i===i&&ED.sel.f){const s=ED.sel;x.save();x.setTransform(...selM(s));x.globalAlpha=l.op==null?1:l.op;x.drawImage(s.f,s.r[0],s.r[1]);x.restore()}});
       drawArrow(x,ED.live&&ED.live.arrow!==undefined?ED.live.arrow:ED.arrow,ED.w,ED.h);overlay()})}
@@ -237,10 +237,16 @@
     paintLive(P);draw()}
   function figAt(x0,y0,x1y1){let h=ED.h*0.42,x=x0,y=y0+h;if(x1y1){h=Math.max(30,Math.abs(x1y1[1]-y0));y=Math.max(x1y1[1],y0)}return {k:'fig',f:ED.fig,v:ED.view,x:Math.round(x),y:Math.round(y),h:Math.round(h),c:ED.c,w:Math.max(3,Math.round(ED.sz*0.9))}}
   function paintLive(P){const cv=ED.cvs[P.i],x=cv.getContext('2d');const o=P.o;
-    if(P.base){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,ED.w,ED.h);x.drawImage(P.base,0,0);stroke(x,o);return}
+    // pencil and marker: only what was drawn since the last frame is added to the stroke's own sheet, and only that patch of the
+    // layer is laid again (grain or wash over what was there), so a long stroke draws as fast as a short one
+    if(P.base){const n=o.p.length;if(P.from===n)return;if(!P.sheet)P.sheet=tmp(ED.w,ED.h);const w=o.w||6;const part={p:o.p.slice(Math.max(0,(P.from||0)-3))};P.from=n;const sx=P.sheet.getContext('2d');sx.strokeStyle=sx.fillStyle=o.c;
+      segs(sx,part,o.t==='pencil'?p=>w*(0.3+0.7*p/100):p=>w*2.2*(0.8+0.3*p/100));
+      let [bx,by,bw,bh]=bbox(part.p,w*3+4);const x2=Math.min(ED.w,bx+bw),y2=Math.min(ED.h,by+bh);bx=Math.max(0,bx);by=Math.max(0,by);bw=x2-bx;bh=y2-by;if(bw<1||bh<1)return;
+      const t=tmp(bw,bh),y=t.getContext('2d');y.drawImage(P.sheet,bx,by,bw,bh,0,0,bw,bh);if(o.t==='pencil'){y.globalCompositeOperation='destination-in';y.fillStyle=grain(y);y.translate(-(bx%96),-(by%96));y.fillRect(bx%96,by%96,bw,bh)}
+      x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(bx,by,bw,bh);x.drawImage(P.base,bx,by,bw,bh,bx,by,bw,bh);x.globalAlpha=o.t==='pencil'?0.9:0.42;x.drawImage(t,bx,by);x.restore();return}
     const n=o.p.length;if(n<6){stroke(x,o);return}stroke(x,{k:'s',t:o.t,c:o.c,w:o.w,p:o.p.slice(n-6)})}
   function move(ev){if(!ED||!P)return;const evs=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];const [x,y]=pt(ev);
-    if(P.k==='s'){for(const e2 of (evs.length?evs:[ev])){const [a,b]=pt(e2);const p=P.o.p;const lx=p[p.length-3],ly=p[p.length-2];if(Math.hypot(a-lx,b-ly)<1.5)continue;p.push(Math.round(a),Math.round(b),prs(e2));if(!P.base)paintLive(P)}if(P.base)paintLive(P);draw();return}
+    if(P.k==='s'){for(const e2 of (evs.length?evs:[ev])){const [a,b]=pt(e2);const p=P.o.p;const lx=p[p.length-3],ly=p[p.length-2];if(Math.hypot(a-lx,b-ly)<1.5)continue;p.push(Math.round(a),Math.round(b),prs(e2));if(!P.base)paintLive(P)}draw();return}
     if(P.k==='band'){ED.live.band=[P.x0,P.y0,x,y];draw();return}
     if(P.k==='shape'){let x2=x,y2=y;if(ev.shiftKey&&ED.live.shape.k!=='line'){const d=Math.max(Math.abs(x-P.x0),Math.abs(y-P.y0));x2=P.x0+Math.sign(x-P.x0||1)*d;y2=P.y0+Math.sign(y-P.y0||1)*d}ED.live.shape.a=[P.x0,P.y0,x2,y2];draw();return}
     if(P.k==='fig'){ED.live.fig=figAt(P.x0,P.y0,[x,y]);draw();return}
@@ -250,7 +256,9 @@
     if(ED.am==='cam'){let a=Math.atan2(y-y0,x-x0)*180/Math.PI;a=Math.round(a/45)*45;return {k:'cam',d:(a+360)%360}}
     const r=v=>Math.round(v*1000)/1000;return {k:'subj',a:[r(x0/ED.w),r(y0/ED.h),r(x/ED.w),r(y/ED.h)]}}
   function up(ev){if(!ED||!P)return;const p=P;P=null;setTimeout(()=>{if(window.GroveSB)GroveSB.afterDraw()},0);const [x,y]=ev.type==='lostpointercapture'?[p.x0||0,p.y0||0]:pt(ev);
-    if(p.k==='s'){ED.layers[p.i].ops.push(p.o);if(p.base){p.base=null}changed();return}
+    if(p.k==='s'){ED.layers[p.i].ops.push(p.o);
+      // the finished stroke is laid once in full, exactly as it will be drawn from now on
+      if(p.base){const x=ED.cvs[p.i].getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,ED.w,ED.h);x.drawImage(p.base,0,0);stroke(x,p.o);p.base=p.sheet=null}changed();return}
     if(p.k==='band'){const [a,b,c,d]=ED.live.band;ED.live=null;const r=[Math.round(Math.min(a,c)),Math.round(Math.min(b,d)),Math.round(Math.abs(c-a)),Math.round(Math.abs(d-b))];if(r[2]<8||r[3]<8){draw();return}startSel(r);return}
     if(p.k==='shape'){const s=ED.live.shape;ED.live=null;if(Math.hypot(s.a[2]-s.a[0],s.a[3]-s.a[1])<4){draw();return}push();s.a=s.a.map(Math.round);ED.layers[ED.act].ops.push(s);drawOp(ED.cvs[ED.act].getContext('2d'),s);changed();return}
     if(p.k==='fig'){const f=ED.live.fig;ED.live=null;push();ED.layers[ED.act].ops.push(f);drawOp(ED.cvs[ED.act].getContext('2d'),f);changed();return}

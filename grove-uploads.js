@@ -15,6 +15,9 @@
     try{const [m,b]=r.d.u.split(',');const mime=(m.match(/data:([^;]+)/)||[])[1]||'image/jpeg';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
       const url=URL.createObjectURL(new Blob([a],{type:mime}));if(c)URL.revokeObjectURL(c.url);urls.set(id,{up:r.d.at,url});return url}catch(e){return r.d.u}}
   const has=id=>!!rec(id);
+  // any kept picture (a record with d.u) as a file address made once, so a redraw doesn't read the whole picture again
+  const kept=new Map();function urlOf(r){const u=r&&r.d&&r.d.u;if(!u||!/^data:image\//.test(u))return u||'';const c=kept.get(r.id);if(c&&c.u===u)return c.url;
+    try{const [m,b]=u.split(',');const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([a],{type:(m.match(/data:([^;]+)/)||[])[1]||'image/jpeg'}));if(c)URL.revokeObjectURL(c.url);kept.set(r.id,{u,url});return url}catch(x){return u}}
 
   // ---- shrinking
   let pdfP=null;
@@ -76,7 +79,7 @@
   // fill pictures after each draw
   function fill(root){(root||document).querySelectorAll('img[data-img]').forEach(im=>{const s=src(im.dataset.img);if(s&&im.getAttribute('src')!==s)im.src=s})}
   Object.assign(window,{upTake:take,upChoose:choose,upRemove:remove,upView:view,upSlot:slot,upShotSec:shotSec});
-  window.GroveImg={src,has,rec,fill,slot,shrink,getRef,setRef,drop,label,NAME};
+  window.GroveImg={urlOf,src,has,rec,fill,slot,shrink,getRef,setRef,drop,label,NAME};
 
   // a shot or Light ID that is deleted takes its images with it
   const _sd=window.seqDel;window.seqDel=function(id){const x=SEQ.shots[id];if(x){drop(x.ref);drop(x.dia)}return _sd.apply(this,arguments)};
