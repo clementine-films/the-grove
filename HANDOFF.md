@@ -1,6 +1,6 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-## STAGE A (7), SPEED: BUILT AND LIVE (Dec 23, @@VER@@). READ THIS FIRST
+## STAGE A (7), SPEED: BUILT AND LIVE (Dec 23, board-v1798095666). READ THIS FIRST
 5.x: P35, P36, P37; SH25, SH27, SP114; HB80, HB82, HB83 to HB86; PL45, PL46; CR32; PD23; 1.12's lazy file loading. Nothing on screen changed. The numbers are in "Before and after" below.
 
 **Going live is now two commands. Do both, in this order, before every commit that goes live:**
@@ -15,6 +15,8 @@
 - `GroveBoard.opened(fn)` runs 0.9 s after a production opens in a tool. Use it, never setInterval.
 
 **The offline copy (sw.js)** answers from the device, page included. An update downloads only the files whose sum changed, checks each one, and refuses a half-published version. The first open after THIS update runs the old stored files under the new page once (`GroveBoard.opened` missing = old files; `at()` then writes plain script tags).
+
+Script Desk, Shot Plot and The Grove share one address, so they share the browser's offline storage. Script Desk's and Shot Plot's sw.js still clear EVERY copy but their own when they update (`ks.filter(k=>k!==CACHE)`). The Grove now clears only `board-v…` and refills itself when it was wiped. Each of the other two needs the same one-line change in its own repo.
 
 **Worked out once (`GroveCache`, grove-data.js)**
 - `gen` = anything may have changed (every redraw). `rev` = saved records changed. `once(f)` and `still(f)` keep an answer until gen moves.
@@ -32,7 +34,22 @@
 
 **Decided Dec 23:** automatic copies made before a Script Desk update: the newest 10 are kept. Versions she saves or renames are never removed.
 
-@@TESTED@@
+**Before and after** (cloud harness, large = 100 scenes, 45 people, 6 signed PDFs; laptop at half speed, phone at quarter speed)
+| | Laptop, large | Phone, large | Laptop, sample |
+|---|---|---|---|
+| Hub opens | 2.3 s → 1.2 s | 4.7 s → 3.0 s | the same |
+| Refresh on the Hub | 2.2 s → 1.4 s | 3.8 s → 2.5 s | 1.6 s → 1.2 s |
+| A tool opens (average of 20) | 0.51 s → 0.15 s | 1.07 s → 0.29 s | 0.22 s → 0.09 s |
+| The page is busy after that | 2.0 s → 0.2 s | 4.9 s → 0.4 s | 0.9 s → 0.1 s |
+| Producer Hat opens | 5.8 s → 0.5 s | 12.3 s → 0.8 s | 1.9 s → 0.35 s |
+| DOOD (full speed) | 66 s → 1.8 s | not timed | 0.09 s → 0.01 s |
+| Longest freeze dragging a strip | 1.5 s → 0.3 s | not timed | 0.8 s → 0.07 s |
+
+Not faster: the Productions page (1.7 s), dropping a strip (0.3 s), typing in a synopsis or a budget amount (already under 0.07 s).
+
+**Tested (cloud harness, never her account):** about 175 of the older tests at 1440 and 25 at 1280 and phone size; each failure I compared fails the same way on the version before. `walk7`: every page and up to 14 inner tabs on each, twice, left and come back to, on a production saved by the version before, 1440 / 1280 / 390, its words compared with that version. First open after an update, a small update, a half-published one, a wiped copy, offline with tools never opened. **Not finished:** `helper` and `hat6` ran past the time limit on both versions; `casprints`, `fest` and `rights` on a phone. **Not run:** the tests that need Script Desk or Shot Plot served beside it (`*-e2e`), and `budlive`, `budlive3`, `real`, `p34` and `pbk`'s last step (their files aren't here). **Not tested:** a real iPhone or Mac, Safari, a paper print, two people at once. The faster pencil and marker were tested but not timed.
+
+**Left as they are, on purpose:** Script 177 (the script kept twice) needs Script Desk's repo. Script 186 and 190 (a Shot Plot picture kept once per shot, a panel's 12 past versions) and Script 195 (revisions inside the Sequencer record) are about storage: changing them rewrites saved data.
 
 **NEXT:** Stage A (8), a person removed from People: their budget lines stay, marked No Longer In People.
 
