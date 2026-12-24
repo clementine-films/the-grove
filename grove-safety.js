@@ -36,7 +36,7 @@
   const GP=()=>window.GrovePeople;
   const isNYU=()=>{try{return GroveShell.isNYU()}catch(x){return false}};
   const flags=sc=>SP()?SP().items(sc).map(x=>x.k):[];
-  const strips=d=>((BOARD||{})[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>r.sc);
+  const strips=d=>((dayBoard()||{})[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>r.sc);
   
 
   // ---------- people
@@ -54,7 +54,7 @@
     return [...by.values()].map(o=>({title:o.title,name:o.names.join(', '),scs:o.scs}))}
   function lines(d){return dayHaz(d).map(x=>`Sc ${x.sc} · ${x.lab}${x.lv?` (${x.lv})`:''}${x.spec?` · ${x.spec}${x.who?': '+x.who:''} on set`:''}`)}
   const dayHrs=(E,d)=>{const l=E&&E.L&&E.L[d];if(!l)return 0;return l.rows.filter(r=>r.t==='STRIP').reduce((a,r)=>a+(+r.dur||0),0)};
-  function load(E,d){E=E||window._E;if(!E||!E.L)return null;const ks=Object.keys(DAYS).filter(k=>strips(k).length);if(!ks.length||!strips(d).length)return null;
+  function load(E,d){E=E||dayE();if(!E||!E.L)return null;const ks=Object.keys(DAYS).filter(k=>strips(k).length);if(!ks.length||!strips(d).length)return null;
     const avg=ks.reduce((a,k)=>a+dayHrs(E,k),0)/ks.length;const mine=dayHrs(E,d);if(!avg)return null;const r=mine/avg;
     return {lab:ks.length<2?'Average':r<0.85?'Light':r>1.15?'Heavy':'Average',mine,avg}}
 

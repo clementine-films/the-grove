@@ -150,7 +150,7 @@
   const formCat=c=>c==='drones'?'air':c==='equip'?'misc':c;
   INC.equip=INC.misc;
   function ssScenes(cat,one){return Object.keys(S).filter(sc=>!S[sc].cut&&SP().items(sc).some(x=>x.cat===cat)&&(!one||sc===one)).sort((a,b)=>parseFloat(a)-parseFloat(b))}
-  const dayOf=sc=>{for(const d of Object.keys(typeof BOARD!=='undefined'?BOARD:{}))if((BOARD[d]||[]).some(r=>r.t==='STRIP'&&String(r.sc)===String(sc)))return d;return null};
+  const dayOf=sc=>{for(const d of Object.keys(typeof BOARD!=='undefined'?BOARD:{}))if((dayBoard()[d]||[]).some(r=>r.t==='STRIP'&&String(r.sc)===String(sc)))return d;return null};
   const placeTxt=()=>{const pl=((H()&&H().doc||{}).places)||[];return pl.map(p=>[p.city,p.state,/^united states$/i.test(p.country||'')?'':p.country].filter(Boolean).join(', ')).filter(Boolean).join('; ')||undefined};
   function intimacyDef(key){const D=dir();return {id:key,title:(SP().RISKM.intimacy||{}).name||'Nudity, Simulated Sex & Non-Consensual Acts',cat:'intimacy',folder:'F2',kind:'ssf',noBoxes:true,secs:[
       {id:'hd',h:'Header',rows:[f('dn','Director’s name & email','txt',()=>D?[nm(D),ct(D).email].filter(Boolean).join(' · '):undefined,'People'),f('pa','Project title / Production Advisor','txt',()=>[title(),PAn()].filter(Boolean).join(' · '),'Settings')]},
@@ -202,7 +202,7 @@
   // "Dale H. · (845) 555-0141 · dale@x.com" -> name, phone, email
   function ownerC(l){if(window.GroveOwner){const w=GroveOwner.of(l);return {n:w.n||undefined,p:w.p||undefined,em:w.em||undefined}}let c=String((l||{}).contact||'');const em=(c.match(/[^\s·,;]+@[^\s·,;]+\.[a-z]{2,}/i)||[])[0];const p=(c.match(/\+?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}/)||[])[0];
     const n=c.split(/[·,;|]/).map(x=>x.trim()).find(x=>x&&x!==em&&x!==p&&!/@|\d{3}.*\d{4}/.test(x));return {n:n||undefined,p:p||undefined,em:em||undefined}}
-  const locDays=n=>Object.keys(typeof BOARD!=='undefined'?BOARD:{}).filter(d=>DAYS[d]&&DAYS[d].iso&&(BOARD[d]||[]).some(r=>r.t==='STRIP'&&S[r.sc]&&S[r.sc].loc===n)).map(d=>DAYS[d].iso).sort();
+  const locDays=n=>Object.keys(typeof BOARD!=='undefined'?BOARD:{}).filter(d=>DAYS[d]&&DAYS[d].iso&&(dayBoard()[d]||[]).some(r=>r.t==='STRIP'&&S[r.sc]&&S[r.sc].loc===n)).map(d=>DAYS[d].iso).sort();
   function laDef(key){const n=key.slice(3);const l=L(n);const D=dir();const scs=Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
     return {id:key,title:'NYU Location Agreement · '+n,folder:'F3',secs:[
       {id:'pr',h:'Production',rows:[f('dt','Date of the agreement','date',null,'',{fact:1}),f('dn','Director’s name','txt',()=>nm(D),'People'),f('da','Director’s address','txt',()=>ct(D).addr,'People'),f('dtl','Director’s phone','txt',()=>ct(D).cell,'People'),f('tt','Name of the film','txt',title,'Settings')]},

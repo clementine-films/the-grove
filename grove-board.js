@@ -48,6 +48,12 @@
   function saveMine(){const pid=H&&H.id;if(!pid||!window.GroveMine||SCN)return;if(GroveData.personalReady&&!GroveData.personalReady())return;
     const a=pickV(P,VIEWP),b=pickV(SEQ,VIEWQ),ja=JSON.stringify(a),jb=JSON.stringify(b);const m=mineJ[pid]||(mineJ[pid]={sched:ja,seq:jb});
     if(ja!==m.sched){m.sched=ja;GroveMine.put(pid,'sched',a)}if(jb!==m.seq){m.seq=jb;GroveMine.put(pid,'seq',b)}}
+  // SH3: the day the rest of The Grove still has a waiting scene on, kept on the board record for people who can't see the
+  // Sequencer and for the stage pages. Written by whoever can see it; anyone else's save leaves it as it was
+  let BOD={};window.GroveBoardOD=()=>BOD;
+  window.GroveBoardWas=()=>{try{const j=last.get('board');return j?JSON.parse(j).BOARD:null}catch(x){return null}};
+  function odOf(st,h0){if(!h0&&H&&typeof BOARD!=='undefined'&&st.BOARD===BOARD&&window.GroveSeqSync&&!(H.level&&H.level('seq')==='n'))try{BOD=GroveSeqSync.waits()}catch(x){console.warn(x)}
+    return Object.keys(BOD).length?{OD:BOD}:{}}
   function toRecs(st,prod,h0){const R=new Map();const add=(id,t,ar,w,d)=>R.set(id,{t,ar,w,d});const B=['sched','seq'];const hh=h0||H;
     const recSched=hh&&hh.get('sched'),recSeq=hh&&hh.get('seq');
     for(const k in st.S||{})add('scene~'+enc(k),'scene','base',B,{k,s:st.S[k]});
@@ -56,7 +62,7 @@
     for(const k in st.CAST||{})add('cast~'+enc(k),'cast','base',['sched','seq','people'],{k,s:st.CAST[k]});
     for(const k in st.LOCS||{})add('loc~'+enc(k),'loc','base',['sched','loc'],{k,s:st.LOCS[k]});
     for(const k in st.EL||{})add('el~'+enc(k),'el','base',['sched','needs'],{k,s:st.EL[k]});
-    add('board','board','base',B,Object.assign({BOARD:st.BOARD||{},BONE:st.BONE||[]},Object.keys(BMV).length?{MV:BMV}:{}));
+    add('board','board','base',B,Object.assign({BOARD:st.BOARD||{},BONE:st.BONE||[]},Object.keys(BMV).length?{MV:BMV}:{},odOf(st,h0)));
     add('sched','sched','sched',['sched'],{P:keepShared(st.P,VIEWP,recSched&&recSched.d&&recSched.d.P),RULES:st.RULES||[],SC:st.SC,ECATS:st.ECATS});
     const SQ=keepShared(st.SEQ||{},VIEWQ,recSeq&&recSeq.d);const shots=SQ.shots||{};delete SQ.shots;const gear=SQ.gear||{items:{}};delete SQ.gear;
     add('gear','gear','seq',['seq','needs'],gear);
@@ -73,7 +79,7 @@
       case 'day':if(!days){st.DAYS={};days=true}st.DAYS[d.k]=d.s;break;
       case 'cast':st.CAST[d.k]=d.s;break;case 'loc':st.LOCS[d.k]=d.s;break;case 'el':st.EL[d.k]=d.s;break;
       case 'shot':shots[d.k]=d.s;break;case 'ver':vers.push(d);break;default:one[r.t]=d}}
-    if(one.board){st.BOARD=one.board.BOARD||{};st.BONE=one.board.BONE||[];BMV=Object.assign({},one.board.MV||{})}else BMV={};
+    if(one.board){st.BOARD=one.board.BOARD||{};st.BONE=one.board.BONE||[];BMV=Object.assign({},one.board.MV||{});BOD=Object.assign({},one.board.OD||{})}else{BMV={};BOD={}}
     if(days)for(const k in st.DAYS)if(!st.BOARD[k])st.BOARD[k]=freshDay();
     // a day the Board holds always has its day record (a first day that was never saved on its own comes back as a plain day)
     for(const k in st.BOARD)if(!st.DAYS[k])st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};
@@ -99,6 +105,7 @@
     const u=window.CFAccount&&CFAccount.user();if(!u)return;for(const sc of scs)if(at(P0,sc)!==at(P1,sc))BMV[sc]={by:u.uid,at:Date.now()}}catch(x){}}
   window.GroveBoardMV=sc=>BMV[String(sc)]||null;
   // compare with what was last sent; send only the records that changed
+  let moving=false;
   function push(){if(!H||!PROD)return;saveMine();markMoves();const R=toRecs(snapState(),PROD);let n=0;
     // a blank production's first day exists only as the starting state; once any day is saved, every day is
     const isDay=id=>id.slice(0,4)==='day~';const daysMoved=[...R].some(([id,o])=>isDay(id)&&last.get(id)!==JSON.stringify(o.d))||[...last.keys()].some(id=>isDay(id)&&!R.has(id));
@@ -111,6 +118,8 @@
     for(const id of [...last.keys()])if(!R.has(id)){const mvd=window.GroveLinks&&GroveLinks.moved(id);if(mvd&&H.moving?H.moving(()=>H.remove(id)):H.remove(id))n++;last.delete(id)}
     // what opening worked out goes with the first real change
     if(n&&owed.size){for(const id of owed){const o=R.get(id);if(o){H.put(id,o);last.set(id,JSON.stringify(o.d))}}owed.clear()}
+    // the Schedule's old copies of contact details and availability go to People with it (never an Undo step)
+    if(n&&!moving&&window.GrovePeople&&GrovePeople.takeOld){moving=true;try{H.quiet(()=>{if(GrovePeople.takeOld())push()})}catch(x){console.warn('cast details',x)}finally{moving=false}}
     if(n){setSave(navigator.onLine?'Saving…':'Saved on this device');if(window.GroveTeam)GroveTeam.changed(H)}}
   function remember(){if(!H||!PROD||window.GroveAlone&&GroveAlone.on())return;const k='g.where';let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
     o[H.id]={tool:TOOL,page};try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
@@ -158,12 +167,12 @@
   function sdTakeOn(h){if(H===h&&PROD){if(sdTake()){render();saveNow()}return}
     if(!h.canEdit(['sched','seq']))return;const src=h.get('sdsrc'),lk=h.get('link');
     if(!src||!src.d||!lk||!lk.d||!lk.d.sd||src.d.id!==lk.d.sd.id||src.d.h===lk.d.applied)return;
-    const H0=H,P0=PROD,L0=last,old=snapState(),u0=undoBusy,M0=BMV;
+    const H0=H,P0=PROD,L0=last,old=snapState(),u0=undoBusy,M0=BMV,O0=BOD;
     try{swap(h);const {prod,st}=fromRecs();PROD=prod;undoBusy=true;setData(st);
       last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
       if(sdTake())push()}
     catch(e){console.warn('script desk',e)}
-    finally{swap(H0);PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0}}
+    finally{swap(H0);PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0;BOD=O0}}
   // link a Script Desk script (the person's own) to a production, then take it in
   async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.id!==id&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
     const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;

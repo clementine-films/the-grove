@@ -134,7 +134,7 @@
     return h}
 
   // ---------- unit costs
-  function boardCounts(){const o={days:0,e8:0,scenes:0};try{const on=new Set();for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP')on.add(String(r.sc));o.days=Object.keys(DAYS).length;o.scenes=on.size;for(const k of on)o.e8+=(+((S[k]||{}).e8)||0)}catch(z){}return o}
+  function boardCounts(){const o={days:0,e8:0,scenes:0};try{const on=new Set();for(const d in dayBoard())for(const r of dayBoard()[d]||[])if(r.t==='STRIP')on.add(String(r.sc));o.days=Object.keys(DAYS).length;o.scenes=on.size;for(const k of on)o.e8+=(+((S[k]||{}).e8)||0)}catch(z){}return o}
   const pages8=e8=>{const w=Math.floor(e8/8),f=e8%8;return (w?w+' ':'')+(f?f+'/8':'')||'0'};
   function units(){const b=B().BB(),L=B().LN(ver()),X=B().calc(L),g=B().G(),th=B().theme(),ti=B().tint(th),ed=B().canEdit();const bc=boardCounts();
     const sd=bc.days||+g.SD||0,pg=bc.e8/8,sc=bc.scenes,rt=num(b.runtime);

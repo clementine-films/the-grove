@@ -105,7 +105,22 @@
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['people'])};
   const canLoc=()=>{const h=H();return !!h&&h.canEdit(['loc'])};
   // a cast member's or featured extra's conflicts: the Roster's (an older list kept on the Schedule's cast panel fills the gap until one is set here)
-  function avOf(p){if(!p)return [];if(Array.isArray(p.av))return p.av;if(p.kind==='cast'&&CAST[p.ck]&&Array.isArray(CAST[p.ck].av))return CAST[p.ck].av;return []}
+  // an old "off on Day 2" from the Schedule reads as that day's date, until it's moved here (takeOld)
+  function avOf(p){if(!p)return [];const c=p.kind==='cast'&&typeof CAST!=='undefined'&&CAST[p.ck]||{};const L=Array.isArray(p.av)?p.av:Array.isArray(c.av)?c.av:[];
+    const more=(c.off||[]).map(d=>(DAYS[d]||{}).iso).filter(i=>i&&!L.some(a=>a.kind==='out'&&i>=a.from&&i<=(a.to||a.from)));return more.length?L.concat(more.map(i=>({kind:'out',from:i,to:i,time:null,note:''}))):L}
+  const offLeft=c=>(c.off||[]).filter(d=>DAYS[d]&&!DAYS[d].iso);
+  // SH14 + SH2: phone, email, agent and availability typed on the Schedule's Cast before People held them move to the person's own
+  // records, and the shared copies go (older saved versions too). What People already has wins; a number that differs is kept beside it, private.
+  // Called with the first real change someone allowed makes (grove-board.js push). true = something moved
+  function takeOld(){if(typeof CAST==='undefined'||!canEdit()||!H()||typeof SCN!=='undefined'&&SCN)return false;let n=0;const cok=ctOn();
+    for(const k in CAST){const c=CAST[k];if(!c)continue;const id=castId(k);
+      if(Array.isArray(c.av)||(c.off||[]).length!==offLeft(c).length||c.agent){const p=castPP(k),q=Object.assign({},p);const av=avOf(p);if(av.length&&JSON.stringify(av)!==JSON.stringify(p.av||[]))q.av=av.map(a=>Object.assign({},a));if(c.agent&&!q.agent)q.agent=c.agent;
+        if(JSON.stringify(q)===JSON.stringify(p)||put(q)){delete c.av;delete c.agent;const L=offLeft(c);if(L.length)c.off=L;else delete c.off;n++}}
+      if(cok&&!waitC(id)&&('phone' in c||'email' in c)){const was=contact(id),t=Object.assign({},was);const old={};for(const [a,b] of [['phone','cell'],['email','email']])if(c[a]){if(!t[b])t[b]=c[a];else if(t[b]!==c[a])old[b]=c[a]}
+        if(Object.keys(old).length)t.old=Object.assign({},t.old||{},old);
+        if(JSON.stringify(t)===JSON.stringify(was)||H().sensPut(id,'contact',t)!==false){delete c.phone;delete c.email;n++}}}
+    if(cok)for(const v of (PROD&&PROD.versions)||[]){const C=v.st&&v.st.CAST;for(const k in C||{})if(C[k]&&(C[k].phone!=null||C[k].email!=null)&&CAST[k]&&CAST[k].ch===C[k].ch){if(!CAST[k].phone&&!CAST[k].email){delete C[k].phone;delete C[k].email;n++}}}
+    return n>0}
   // the Schedule's availability box edits a list in place: this one saves to the Roster person
   function avBox(id){let p=get(id);if(!p){const ck=id.startsWith('pp~c')?Object.keys(CAST).find(k=>castId(k)===id):null;p=ck!=null?castPP(ck):id.startsWith('pp~d')?dpPP(dpRoles().find(r=>dpId(r)===id)||''):null}
     const L=avOf(p).map(a=>Object.assign({},a));const save=()=>set(id,'av',L.map(a=>Object.assign({},a)));
@@ -242,6 +257,7 @@
   function set(id,path,v,rr){if(!canEdit())return;let p=get(id);
     if(!p){const ck=id.startsWith('pp~c')?Object.keys(CAST).find(k=>castId(k)===id):null;p=ck!=null?castPP(ck):id.startsWith('pp~d')?dpPP(dpRoles().find(r=>dpId(r)===id)||''):{id,kind:'crew'}}
     if(path==='name'&&p.kind==='cast'&&CAST[p.ck]){CAST[p.ck].actor=v;saveSoon()}
+    if(path==='av'&&p.kind==='cast'&&CAST[p.ck]){const c=CAST[p.ck];delete c.av;const L=offLeft(c);if(L.length)c.off=L;else delete c.off;saveSoon()}
     if(path.startsWith('size.')){p.sizes=Object.assign({},p.sizes||{});p.sizes[path.slice(5)]=v}
     else if(path.startsWith('start.')){p.start=Object.assign({m:'hood'},p.start||{});p.start[path.slice(6)]=v}
     else p[path]=v;
@@ -522,8 +538,8 @@
 
   // ---------- the Schedule: scene moves from Locations wait here
   // what moving a scene to another location does to its day: a company move appears or goes away
-  function lqEffect(x){const d=dayOf(BOARD,x.sc);if(!d)return ['Not on a shoot day yet'];
-    const seq=f=>{const L=[];for(const r of BOARD[d]||[]){if(r.t!=='STRIP'||!S[r.sc])continue;const n=f(r.sc);if(n&&L[L.length-1]!==n)L.push(n)}return L};
+  function lqEffect(x){const d=dayOf(dayBoard(),x.sc);if(!d)return ['Not on a shoot day yet'];
+    const seq=f=>{const L=[];for(const r of dayBoard()[d]||[]){if(r.t!=='STRIP'||!S[r.sc])continue;const n=f(r.sc);if(n&&L[L.length-1]!==n)L.push(n)}return L};
     const A=seq(sc=>S[sc].loc),B=seq(sc=>String(sc)===String(x.sc)?x.to:S[sc].loc);const mv=L=>Math.max(0,L.length-1);
     const route=L=>L.map(esc).join(' → ');
     if(mv(B)>mv(A))return [mv(A)?`Day ${d} goes from ${mv(A)} to ${mv(B)} company moves (${route(B)})`:`Day ${d} now has a company move (${route(B)})`];
@@ -550,7 +566,7 @@
     if(page==='Roster'&&sel)ph=personPanel(sel);else if(page==='Shooting Locations'&&locSel2)ph=locPanelHTML(locSel2);else if(page==='Set Operations'&&opSel)ph=opPanelHTML(opSel);
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
 
-  window.GrovePeople={milesOf,phoneFor,contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;render()},search(v){q=v;GroveKeep.calm('.gp-top input[type=search]',render)},
+  window.GrovePeople={takeOld,milesOf,phoneFor,contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;render()},search(v){q=v;GroveKeep.calm('.gp-top input[type=search]',render)},
     pick(id){sel=id;render()},avOf,avBox,state:()=>({tab,sel,locSel2,opSel}),restore(o){if(!o)return;if(o.tab)tab=o.tab;if('sel' in o)sel=o.sel;if('locSel2' in o)locSel2=o.locSel2;if('opSel' in o)opSel=o.opSel},
     // open a person on the Roster: their own tab, their panel
     at(id){const p=get(id)||(String(id).startsWith('pp~c')?{kind:'cast'}:String(id).startsWith('pp~d')?{kind:'dp'}:{kind:'crew'});tab=p.kind==='cast'?'cast':p.kind==='dp'?'dp':'crew';sel=id;q='';render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,addDir,paste,pasteGo,

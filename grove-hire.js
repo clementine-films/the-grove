@@ -61,7 +61,7 @@
     if(linked()&&c.sd){if(c.gmv)delete e.gmv;else e.gmv={at:Date.now()}}if(fd()&&c.sd)PROD.fdc=Object.assign({},PROD.fdc||{},{[GroveBoard.fdKey(c.ch)]:'dp'});
     for(const sc of scs){const s=S[sc];s.cast=(s.cast||[]).filter(x=>String(x)!==String(k));elAttach(sc,e);if(e.gmv&&s.src==='sd'&&s.sdEls&&!s.sdEls.includes(e.id))s.sdEls.push(e.id);syncD(sc)}
     const nm=e.name;for(const x of Object.values((SEQ&&SEQ.shots)||{}))if((x.cast||[]).some(y=>String(y)===String(k))){x.cast=x.cast.filter(y=>String(y)!==String(k));x.dp=[...new Set((x.dp||[]).concat(nm))]}
-    if(p._new&&(who||(c.av||[]).length||c.agent))H().put(p.id,{t:'pp',ar:'people',w:['people','call'],d:Object.assign({kind:'cast',ck:String(k),name:who},(c.av||[]).length?{av:c.av}:{},c.agent?{agent:c.agent}:{})});
+    const av=GrovePeople.avOf(p);if(p._new&&(who||av.length||c.agent))H().put(p.id,{t:'pp',ar:'people',w:['people','call'],d:Object.assign({kind:'cast',ck:String(k),name:who},av.length?{av:av.map(a=>Object.assign({},a))}:{},c.agent?{agent:c.agent}:{})});
     GroveLinks.castToDp(k,nm);gone('cast~'+k);delete CAST[k];if(String(castSel)===String(k))castSel=null;
     money(['cast:'+k,p.id],names(c.ch,who),v,{pid:GrovePeople.dpId(nm),role:nm,was:c.ch})}
 

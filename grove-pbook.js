@@ -264,7 +264,7 @@
   const dayKeys=()=>Object.keys(typeof BOARD!=='undefined'?BOARD:{}).sort((a,b)=>(+a||0)-(+b||0));
   const pgs=e8=>{e8=+e8||0;const w=Math.floor(e8/8),r=e8%8;return [w||'',r?r+'/8':''].filter(Boolean).join(' ')||'—'};
   function schedData(){const T=[];let prev='';const D=dayKeys();const rowsD=[];
-    for(const d of D){const iso=isoOf(d);const scs=(BOARD[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>String(r.sc));if(!scs.length)continue;
+    for(const d of D){const iso=isoOf(d);const scs=(dayBoard()[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>String(r.sc));if(!scs.length)continue;
       let call=(DAYS[d]||{}).call,wrap=null,meal=null;try{const M=window.GroveCall&&GroveCall.model&&GroveCall.model(+d);if(M&&M.rows){const w=M.rows.find(r=>r.kind==='WRAP'),m=M.rows.find(r=>r.kind==='MEAL');if(M.rows[0])call=M.rows[0].start;if(w)wrap=w.end!=null?w.end:w.start;if(m)meal=m.start}}catch(x){}
       if(prev&&iso){let n=0;const a=D0(prev),b=D0(iso);if(a&&b)n=Math.round((b-a)/864e5)-1;if(n>0)rowsD.push([`${n} Day${n>1?'s':''} Off`])}
       const locs=[...new Set(scs.map(k=>S[k].loc).filter(Boolean))];let trav='';try{const M=locs.map(n=>GrovePeople.milesOf(n,'nyc')).filter(m=>parseFloat(m.v)>0);if(M.length){const top=M.sort((p,q)=>parseFloat(q.v)-parseFloat(p.v))[0];trav=(top.about?'about ':'')+top.v+' mi from NYC'}}catch(x){}

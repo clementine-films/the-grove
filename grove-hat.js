@@ -98,7 +98,7 @@
   const tc=s=>String(s).toLowerCase().replace(/(^|[\s(–-])([a-z])/g,(m,p,c)=>p+c.toUpperCase()).replace(/\b(A|An|The|Of|And|In|On|At|To)\b/g,(m,x,i)=>i?x.toLowerCase():x).replace(/’S\b|'S\b/g,m=>m.toLowerCase());
   const scSet=sc=>tc(T((SCN()[sc]||{}).set||''))||'Scene '+sc;
   const scSet2=sc=>scSet(sc).replace(/\s+–\s+/g,' · ');
-  const BRD=()=>typeof BOARD!=='undefined'&&BOARD?BOARD:{};
+  const BRD=()=>typeof BOARD!=='undefined'&&BOARD?dayBoard():{};
   const dayKeys=()=>{const D=typeof DAYS!=='undefined'&&DAYS?DAYS:{};return Object.keys(D).sort((x,y)=>((D[x]||{}).iso||'').localeCompare((D[y]||{}).iso||'')||parseFloat(x)-parseFloat(y))};
   const dayNum=k=>dayKeys().indexOf(String(k))+1;
   const dayName=k=>`Day ${dayNum(k)||k}`;
@@ -708,7 +708,7 @@
   const minsOf=t=>{t=String(t||'').toLowerCase();let m=0,hit=0;const h=/(\d+(?:\.\d+)?)\s*(?:hrs?|hours?|h)\b/.exec(t);if(h){m+=parseFloat(h[1])*60;hit=1}const mi=/(\d+)\s*(?:mins?|minutes?|m)\b/.exec(t);if(mi){m+=+mi[1];hit=1}if(!hit&&/^\s*\d+\s*$/.test(t)){m=+t;hit=1}return hit?Math.round(m):null};
   const clkOf=t=>{const m=/(\d{1,2})(?::(\d\d))?\s*([ap])\.?m\b/i.exec(String(t||''));if(!m)return null;let h=+m[1]%12;if(/p/i.test(m[3]))h+=12;return h*60+(+(m[2]||0))};
   const sigW=t=>words(t).replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!/^(the|and|for|with|from|that|this|has|have|are|its|not)$/.test(w));
-  let ENGE=null;const curE=()=>{const now=Date.now();if(ENGE&&now-ENGE.at<400)return ENGE.E;const E=safe(()=>evaluate(BOARD),null)||{L:{},res:[],ct:{}};ENGE={at:now,E};return E};
+  let ENGE=null;const curE=()=>{const now=Date.now();if(ENGE&&now-ENGE.at<400)return ENGE.E;const E=safe(()=>schedE(),null)||{L:{},res:[],ct:{}};ENGE={at:now,E};return E};
   const rowOf=(L,d,sc)=>{const R=((L||{})[d]||{}).rows||[];const rs=R.filter(r=>r.t==='STRIP'&&String(r.sc)===String(sc));return rs.length?[rs[0].start,rs[rs.length-1].end]:null};
   const LWORD=/\b(dusk|dawn|magic hour|golden hour|sunset|sunrise|morning)\b/i;
   // a requirement about a clock time or a light window is read from the Schedule (the what-if's times when there is one)
@@ -797,7 +797,7 @@
   // ---------- the Schedule's own checks, re-run on a copy of the Board with this scene's facts changed (nothing is saved)
   // base = what earlier recipes in the same stack already changed ({B, pat}), so stacked moves are judged together (E1, Dec 15)
   // st.slot = the row index on the new day the scene goes in front of (E2: the best slot, or the one she picked)
-  function whatIf(sc,st,base){if(typeof BOARD==='undefined'||typeof S==='undefined'||!S||!S[sc]||typeof evaluate!=='function')return null;const B=clone(base&&base.B?base.B:BOARD);const s=S[sc];const keep=[];const from=dayOfB(B,sc)||scDay(sc);
+  function whatIf(sc,st,base){if(typeof BOARD==='undefined'||typeof S==='undefined'||!S||!S[sc]||typeof evaluate!=='function')return null;const B=clone(base&&base.B?base.B:dayBoard());const s=S[sc];const keep=[];const from=dayOfB(B,sc)||scDay(sc);
     if(st.cut){for(const d in B)B[d]=B[d].filter(r=>!(r.t==='STRIP'&&String(r.sc)===String(sc)))}
     else if(st.day&&from&&String(st.day)!==String(from)&&B[st.day]){const rows=B[from].filter(r=>r.t==='STRIP'&&String(r.sc)===String(sc));B[from]=B[from].filter(r=>!rows.includes(r));const D=B[st.day];let i=D.findIndex(r=>r.t==='WRAP');if(i<0)i=D.length;if(st.slot!=null&&st.slot>=0&&st.slot<=i)i=st.slot;D.splice(i,0,...rows)}
     // C: a scene reordered inside its own day (first · last · after sc N)
@@ -816,7 +816,7 @@
   const lexLess=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]<b[j];return false};
   const dayOfB=(B,sc)=>{for(const d in B||{})if((B[d]||[]).some(r=>r.t==='STRIP'&&String(r.sc)===String(sc)))return d;return null};
   // E2: where a moved scene goes on its new day. Each slot is tried: no new hold → inside its light window → no added company move → shortest day
-  function bestSlot(sc,st,base,E0){const B0=base&&base.B?base.B:BOARD;const D=B0[st.day]||[];let w=D.findIndex(r=>r.t==='WRAP');if(w<0)w=D.length;const s=SCN()[sc]||{};
+  function bestSlot(sc,st,base,E0){const B0=base&&base.B?base.B:dayBoard();const D=B0[st.day]||[];let w=D.findIndex(r=>r.t==='WRAP');if(w<0)w=D.length;const s=SCN()[sc]||{};
     const C=[];for(let i=0;i<=w;i++){if(i<w&&D[i].t!=='STRIP')continue;C.push(i)}if(C.length>9)C.splice(1,C.length-9);if(C.length<=1)return {i:C[0]!=null?C[0]:w,E:null};
     const MX=maxDay();const fk=r=>r.k+'|'+(r.day==null?'':r.day);const was=new Map(((E0&&E0.res)||[]).map(r=>[fk(r),r.st]));
     const nm=/DUSK|DAWN|MAGIC|SUNSET|SUNRISE/.test(st.dn)?(/DAWN|SUNRISE/.test(st.dn)?'DAWN':/MAGIC/.test(st.dn)?'MAGIC HOUR':'DUSK'):/NIGHT/.test(st.dn)?'NIGHT':'DAY';const W=realLight(s)?(safe(()=>GroveSun.windows(st.day,nm,sc),[])||[]):[];
@@ -1286,7 +1286,7 @@
     return `<div class="zbx"><h4>Check-In <span style="font-weight:700">${CI.list.length} of ${CI.tot}</span></h4><div class="zbd">${CI.list.map(([it,st])=>`<div class="zci"><b>${e(it.q)}</b>${st==='row'?(ed?ciRow(C,it):''):st&&st!=='ask'?`<div style="margin-top:4px;font-weight:900">${st==='y'||st==='n'?`${st==='y'?'Yes':'No'}${it.day?'':' · asked again next week'}`:`${it.trig==='y'?'Yes':'No'} → ${st==='log'?'added to the Decision Log':'added as a '+CIK[st]}`}</div>`:ed?`<div class="yn"><button type="button" class="zb" data-a="ci" data-key="${e(it.key)}" data-ans="n">No</button><button type="button" class="zb" data-a="ci" data-key="${e(it.key)}" data-ans="y">Yes</button></div>`:''}</div>`).join('')}</div></div>`}
 
   // ---------- facts for the catches
-  function sqFacts(){const E=(typeof window._E==='object'&&window._E)||safe(()=>evaluate(BOARD),{L:{},res:[]})||{L:{},res:[]};const now=Date.now();
+  function sqFacts(){const E=safe(()=>dayE(),{L:{},res:[]})||{L:{},res:[]};const now=Date.now();
     const D=typeof DAYS!=='undefined'&&DAYS?DAYS:{};const dk=dayKeys();const td=today();
     const F={E,now,td,dk,D,
       dIso:d=>(D[d]||{}).iso||'',

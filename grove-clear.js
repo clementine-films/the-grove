@@ -142,7 +142,7 @@
   const crewBy=re=>ppl().filter(p=>p.kind==='crew'&&(p.roles||[]).some(r=>re.test(r.title||''))).map(p=>p.name).filter(Boolean).join(', ');
 
   // ---------- who works when (from the Schedule)
-  const rowsOf=d=>(typeof BOARD!=='undefined'&&BOARD[d]||[]).filter(r=>r.sc!=null&&typeof S!=='undefined'&&S[r.sc]);
+  const rowsOf=d=>(typeof BOARD!=='undefined'&&dayBoard()[d]||[]).filter(r=>r.sc!=null&&typeof S!=='undefined'&&S[r.sc]);
   function castDays(ck){return dayKeys().filter(d=>rowsOf(d).some(r=>(S[r.sc].cast||[]).map(String).includes(String(ck))))}
   function dpDays(role){return dayKeys().filter(d=>rowsOf(d).some(r=>String((S[r.sc].d||{})['Featured Extras']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role)))}
   function bgByDay(){const out={};for(const d of dayKeys()){let n=0;for(const r of rowsOf(d))n=Math.max(n,+S[r.sc].bg||0);if(n)out[d]=n}return out}
@@ -319,7 +319,7 @@
     for(const f of out.values())f.scs.sort((a,b)=>parseFloat(a)-parseFloat(b));return out}
   const sdScenes=c=>{if(!c.sdk)return null;const f=sdFlags().get(c.sdk);return f?f.scs:null};
   function cScenes(c){const sd=sdScenes(c);if(sd&&!(c.el&&typeof EL!=='undefined'&&EL[c.el]))return sd;if(c.el&&typeof EL!=='undefined'&&EL[c.el])return elScenes(c.el).sort((a,b)=>parseFloat(a)-parseFloat(b));return scNums(c.sc).filter(x=>x&&typeof S!=='undefined'&&S[x])}
-  function cDays(c){const out=new Set();if(typeof BOARD!=='undefined')for(const s of cScenes(c)){const d=dayOf(BOARD,s);if(d)out.add(+d)}return [...out].sort((a,b)=>a-b)}
+  function cDays(c){const out=new Set();if(typeof BOARD!=='undefined')for(const s of cScenes(c)){const d=dayOf(dayBoard(),s);if(d)out.add(+d)}return [...out].sort((a,b)=>a-b)}
   const cIn=c=>{const d=cDays(c),s=cScenes(c);return [daysTxt(d),s.length?'Sc '+s.join(', '):''].filter(Boolean).join(' · ')};
   function cTags(c){const s=cst(c);if(s===3||c.nn)return [];const d=cDays(c).map(x=>[x,isoOf(x)]).filter(x=>x[1]);const t=today();const past=d.filter(x=>x[1]<t),now=d.find(x=>x[1]===t);
     if(now)return ['SHOOTS TODAY'];if(past.length)return ['SHOT DAY '+past[0][0]];return []}
@@ -334,7 +334,7 @@
   function clearHTML(){const C=all('clc'),ed=canEdit();const act=C.filter(c=>!c.nn);const prob=act.filter(c=>cTags(c).length||cst(c)===4).length;
     let h=`<div class="cl-top"><h1>Clearances</h1>${seg(['All','Still open','Problems'],cf,'cf')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search clearances" value="${e(cq)}" oninput="GroveClear.csearch(this.value)">${C.length?`${GroveHouse.toggles()}<button class="cl-btn" onclick="GroveClear.printLog()">Print log</button>`:''}${ed?`<button class="cl-btn o" onclick="GroveClear.cadd('${KINDS[0]}')">+ Item</button>`:''}</div></div>`;
     h+=`<div class="cl-sum"><span><b>${act.length}</b>item${act.length===1?'':'s'}</span><span><b>${act.filter(c=>cst(c)===3).length}</b>cleared</span>${prob?`<span class="bad"><b>${prob}</b>problem${prob===1?'':'s'}</span>`:''}</div>`;
-    const SG=sugg();if(SG.length&&ed&&cf==='All'&&!cq)h+=grp('c:sd','From the script',`${SG.length} to review`,tbl([0,200,220,150],['Item','Looks like','In',''],SG.map(x=>{const sc2=x.sd?x.scs:elScenes(x.el).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc2.map(s=>dayOf(BOARD,s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
+    const SG=sugg();if(SG.length&&ed&&cf==='All'&&!cq)h+=grp('c:sd','From the script',`${SG.length} to review`,tbl([0,200,220,150],['Item','Looks like','In',''],SG.map(x=>{const sc2=x.sd?x.scs:elScenes(x.el).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc2.map(s=>dayOf(dayBoard(),s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
       return `<tr><td><b>${e(x.n)}</b></td><td>${e(x.kind)}</td><td>${e([daysTxt(ds),'Sc '+sc2.join(', ')].filter(Boolean).join(' · '))}</td><td class="act"><button class="cl-btn s o" data-el="${e(x.el)}" data-k="${e(x.kind)}" data-sd="${e(x.sd||'')}" onclick="GroveClear.sdAdd(this.dataset.el,this.dataset.k,this.dataset.sd)">Add</button> <button class="cl-btn s" data-el="${e(x.el)}" data-sd="${e(x.sd||'')}" onclick="GroveClear.sdIgn(this.dataset.el,this.dataset.sd)">Ignore</button></td></tr>`}).join('')),'',true);
     const W=[0,160,150,150,170,90],HD=['Item','In','Plan','Status','Owner','Paper'];let first=true;
     for(const k of KINDS){const rows=C.filter(c=>c.kind===k);const shown=rows.filter(cShow);if(!shown.length&&(cf!=='All'||cq||!ed))continue;const bad=rows.filter(c=>!c.nn&&(cTags(c).length||cst(c)===4)).length;const h0=H();

@@ -65,7 +65,7 @@
         if(cur&&cur.sc===sc)cur.ids.push(r.id);else{cur={sc,d,ids:[r.id]};(out[sc]=out[sc]||[]).push(cur)}}}
     for(const sc in out)out[sc].forEach((u,i)=>u.pt=out[sc].length>1?i+1:0);return out}
   function letters(ids){const nm=id=>SEQ.shots[id]?SEQ.shots[id].sc+SEQ.shots[id].sh:'';const L=ids.map(nm).filter(Boolean);if(!L.length)return '';return L.length>2?`${L[0]}–${L.at(-1)}`:L.join(', ')}
-  function partE8(sc,pt,d){if(!pt)return S[sc]?S[sc].e8:0;const r=(BOARD[d]||[]).find(x=>x.t==='STRIP'&&String(x.sc)===String(sc)&&x.pt===pt);return r?rowE8(r):(S[sc]?S[sc].e8:0)}
+  function partE8(sc,pt,d){if(!pt)return S[sc]?S[sc].e8:0;const r=(dayBoard()[d]||[]).find(x=>x.t==='STRIP'&&String(x.sc)===String(sc)&&x.pt===pt);return r?rowE8(r):(S[sc]?S[sc].e8:0)}
 
   // ---------- the day, worked out: rows, times, people, places
   function source(d,E){const L=E.L[d];if(!L)return null;const rows=[];const n={};const kk=k=>{n[k]=(n[k]||0)+1;return k+':'+(n[k]-1)};
@@ -91,7 +91,7 @@
     return rows}
 
   // Board scenes on a sequenced day that the Sequencer has nothing for (no shot on any day, no scene row on this one, not taken out by hand)
-  function missing(d,E){if(!seqd(d))return [];const sd0=SEQ.days[d]||{rows:[]};const onB=(BOARD[d]||[]).filter(r=>r.t==='STRIP');if(!onB.length)return [];
+  function missing(d,E){if(!seqd(d))return [];const sd0=SEQ.days[d]||{rows:[]};const onB=(dayBoard()[d]||[]).filter(r=>r.t==='STRIP');if(!onB.length)return [];
     // nothing to add when every Board scene of the day has a scene row or a shot somewhere (most days): skip the full check
     const quick=new Set((sd0.rows||[]).filter(r=>r.scn).map(r=>String(r.scn)));for(const k in SEQ.days)for(const r of SEQ.days[k].rows||[])if(r.t==='SHOT'&&SEQ.shots[r.id])quick.add(String(SEQ.shots[r.id].sc));
     if(onB.every(r=>quick.has(String(r.sc))||!S[r.sc]||S[r.sc].cut||(sd0.nos||[]).map(String).includes(String(r.sc))))return [];
@@ -219,7 +219,7 @@
   function overlap(M){for(let i=1;i<M.rows.length;i++){const r=M.rows[i];if(!(r.typed&&r.over>0))continue;const pr=M.rows[i-1];if(M.c.keep[r.key]===Math.round(pr.end))continue;return {r,pr,i}}return null}
 
   // ---------- a whole day's work moved to another day: its call-sheet work and travel go with it
-  function sigs(){const o={};for(const d of days())o[d]=(BOARD[d]||[]).filter(r=>r.t==='STRIP').map(r=>rk(r)).sort().join('|');return o}
+  function sigs(){const o={};for(const d of days())o[d]=(dayBoard()[d]||[]).filter(r=>r.t==='STRIP').map(r=>rk(r)).sort().join('|');return o}
   function carry(){const h=H();if(!h||!canEdit())return;const cur=sigs();const r=h.get('csig');const was=r&&r.d&&r.d.s;
     if(!was){h.put('csig',{t:'csig',ar:'call',w:['call'],d:{s:cur}});return}
     if(JSON.stringify(was)===JSON.stringify(cur))return;

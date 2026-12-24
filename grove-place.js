@@ -71,7 +71,7 @@
   const term=(p,k)=>{const t=(p.terms||{})[k];if(t===undefined){const d=TERMS.find(x=>x[0]===k);return !!(d&&d[2])}return !!t};
   const scList=()=>typeof S==='undefined'?[]:Object.keys(S).sort((x,y)=>parseFloat(x)-parseFloat(y)||String(x).localeCompare(String(y)));
   const slug=sc=>{const s=(typeof S!=='undefined'&&S[sc])||{};return `${s.ie?s.ie+'. ':''}${s.set||''}`.trim()};
-  const dayOfSc=sc=>{try{return typeof BOARD!=='undefined'&&S[sc]?dayOf(BOARD,sc):null}catch(x){return null}};
+  const dayOfSc=sc=>{try{return typeof BOARD!=='undefined'&&S[sc]?dayOf(dayBoard(),sc):null}catch(x){return null}};
   const promScs=p=>[...new Set((p.prom||[]).map(r=>String(r.sc||'')).filter(Boolean))].sort((x,y)=>parseFloat(x)-parseFloat(y));
   const firstShoot=()=>{const a=GroveDates.first(),b=GroveDates.last();return a?{a,b:b||a}:null};
   const addDays=(s,n)=>{const [y,mo,d]=s.split('-').map(Number);const t=new Date(y,mo-1,d+n);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};

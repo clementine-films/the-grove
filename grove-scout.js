@@ -85,7 +85,7 @@
   function daysLabel(ds){if(!ds.length)return '';const out=[];let a=ds[0],b=a;for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push(a===b?a:a+'–'+b);a=ds[i];b=a}return (ds.length===1?'Day ':'Days ')+out.join(', ')}
   function sets(){const by={};for(const k of Object.keys(S).sort(scSort)){const s=S[k];const n=String(s.set||'').trim();if(!n)continue;const x=by[n]=by[n]||{set:n,ie:[],dn:[],scs:[],e8:0,locs:[]};
       if(s.ie&&!x.ie.includes(s.ie))x.ie.push(s.ie);const dn=String(s.dn||'').toUpperCase();if(dn&&!x.dn.includes(dn))x.dn.push(dn);x.scs.push(k);x.e8+=+s.e8||0;if(s.loc&&!x.locs.includes(s.loc))x.locs.push(s.loc)}
-    const out=Object.values(by);for(const x of out){const ds=new Set();const sc=new Set(x.scs.map(String));for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP'&&sc.has(String(r.sc)))ds.add(+d);x.days=[...ds].sort((a,b)=>a-b)}
+    const out=Object.values(by);for(const x of out){const ds=new Set();const sc=new Set(x.scs.map(String));for(const d in dayBoard())for(const r of dayBoard()[d]||[])if(r.t==='STRIP'&&sc.has(String(r.sc)))ds.add(+d);x.days=[...ds].sort((a,b)=>a-b)}
     const first={};out.forEach((x,i)=>{const k=placeOf(x.set);if(!(k in first))first[k]=i});return out.map((x,i)=>[x,i]).sort((a,b)=>first[placeOf(a[0].set)]-first[placeOf(b[0].set)]||a[1]-b[1]).map(a=>a[0])}
   const dnShort=L=>L.map(v=>v==='DAY'?'D':v==='NIGHT'?'N':v).join(', ');
   function setInfo(x,C){C=(C||scands()).filter(c=>(c.sets||[]).includes(x.set));const lk=C.find(c=>c.stage==='Locked'&&(c.lockSets||c.sets||[]).includes(x.set));

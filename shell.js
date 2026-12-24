@@ -384,8 +384,12 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     return `<div class="sp-dev">${sd&&sd.title?`<div class="sp-tp"><b>${e(sd.title)}</b>${sd.draft?`<i>${e(sd.draft)}</i>`:''}</div>`:''}
       <div class="sp-brk"><div class="sp-f"><b>${f8(pg)}</b><span>PAGES</span></div><div class="sp-f"><b>${S.length}</b><span>SCENES</span></div><div class="sp-f"><b>${cast.length}</b><span>CHARACTERS</span></div><div class="sp-f"><b>${L.length}</b><span>${lw}</span></div>
       ${split(int,'INT',ext,'EXT')}${light}${cols.length?`<div class="sp-brk3 ${cols.length===1?'sp-one':''}">${cols.join('')}</div>`:''}</div></div>`}
+  // the Board as the rest of The Grove has it: a scene whose move still waits on the Sequencer stays on its old day (OD)
+  function boardNow(){const b=recD('board')||{},B=b.BOARD||{},W=b.OD||{};if(!Object.keys(W).length)return B;const O={};for(const d in B)O[d]=(B[d]||[]).slice();
+    for(const k in W){const f=W[k].f,is=r=>r&&r.t==='STRIP'&&String(r.sc)+(r.pt?'#'+r.pt:'')===k;if(f!=='bone'&&!O[f])continue;let it=null;for(const d in O){const i=O[d].findIndex(is);if(i>=0){it=O[d].splice(i,1)[0];break}}if(f==='bone')continue;
+      const a=W[k].a,j=a?O[f].findIndex(r=>r.t==='STRIP'&&String(r.sc)===String(a)):a===''?O[f].findIndex(r=>r.t==='STRIP')-1:-1;let i=a&&j>=0||a===''&&O[f].some(r=>r.t==='STRIP')?j+1:O[f].findIndex(r=>r.t==='WRAP');if(i<0)i=O[f].length;O[f].splice(i,0,it||{t:'STRIP',sc:k})}return O}
   // Pre-Production: the stripboard in miniature (unscheduled strips, then each shoot day filling up)
-  function preArt(){const S=scenes();if(!S.length)return '';const B=(recD('board')||{}).BOARD||{};const SC=((recD('sched')||{}).SC||{}).cell||{};const by={};S.forEach(d=>by[String(d.k)]=d);
+  function preArt(){const S=scenes();if(!S.length)return '';const B=boardNow();const SC=((recD('sched')||{}).SC||{}).cell||{};const by={};S.forEach(d=>by[String(d.k)]=d);
     const strip=d=>{const s=d.s,c=SC[`${s.ie}|${s.dn}`]||SC[`Other|${s.dn}`]||{};const dn=/^DAY$/i.test(s.dn||'')?'D':/^NIGHT$/i.test(s.dn||'')?'N':(s.dn||'');
       return `<div class="sp-s" style="background:${e(c.bg||'#fff')};color:${e(c.fg||'#111')}"><b>${e(d.k)}</b><span>${e([s.ie,s.set,dn].filter(Boolean).join(' · '))}</span><em>${f8(+s.e8||0)}</em></div>`};
     const used=new Set();const D=shootDays();const cols=D.map(d=>{const L=(B[d.k]||[]).filter(r=>r.t==='STRIP'&&by[String(r.sc)]).map(r=>by[String(r.sc)]);L.forEach(x=>used.add(String(x.k)));
@@ -393,7 +397,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const un=S.filter(d=>!used.has(String(d.k)));
     return `<div class="sp-mb">${un.length?`<div class="sp-mc sp-un"><h5><span>UNSCHEDULED · ${un.length}</span></h5>${un.map(strip).join('')}</div>`:''}${cols.join('')}</div>`}
   // Physical Production: each shoot day at a glance
-  function physArt(){const D=shootDays();if(!D.length)return '';const S=scenes();const by={};S.forEach(d=>by[String(d.k)]=d);const B=(recD('board')||{}).BOARD||{};const sent=csSent(),R=dprOf();const today=iso(new Date());const can=H.canSee('call')&&D_tool('call');
+  function physArt(){const D=shootDays();if(!D.length)return '';const S=scenes();const by={};S.forEach(d=>by[String(d.k)]=d);const B=boardNow();const sent=csSent(),R=dprOf();const today=iso(new Date());const can=H.canSee('call')&&D_tool('call');
     return `<div class="sp-days">${D.map(d=>{const L=(B[d.k]||[]).filter(r=>r.t==='STRIP'&&by[String(r.sc)]).map(r=>by[String(r.sc)]);const locs=[...new Set(L.map(x=>x.s.loc).filter(Boolean))];
       const wrap=WRAP[String(d.k)]??null;
       const on=d.iso===today,past=d.iso&&d.iso<=today,k=String(d.k);const row=(a,b)=>b?`<dt>${a}</dt><dd>${e(b)}</dd>`:'';

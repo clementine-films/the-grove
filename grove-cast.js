@@ -60,7 +60,7 @@
   // ---------- the roles, from the script
   const tags=v=>String(v||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).filter(Boolean);
   const scSort=(a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||String(a).localeCompare(String(b));
-  function scDays(scs){const out=new Set();const set=new Set(scs.map(String));for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP'&&set.has(String(r.sc)))out.add(+d);return [...out].sort((a,b)=>a-b)}
+  function scDays(scs){const out=new Set();const set=new Set(scs.map(String));for(const d in dayBoard())for(const r of dayBoard()[d]||[])if(r.t==='STRIP'&&set.has(String(r.sc)))out.add(+d);return [...out].sort((a,b)=>a-b)}
   function daysLabel(ds){if(!ds.length)return '';const out=[];let a=ds[0],b=a;for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push(a===b?a:a+'–'+b);a=ds[i];b=a}return (ds.length===1?'Day ':'Days ')+out.join(', ')}
   const pgs=n=>{try{return pages(n)}catch(x){return String(n/8)}};
   // worked out once per redraw; each caller gets its own copies

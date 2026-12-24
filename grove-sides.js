@@ -45,7 +45,7 @@ function chunks(sc){const R=SCRIPTS[sc];if(!R||!R.text)return [];const txt=R.tex
 function pageMap(){const M=new Map();for(const sc of Object.keys(SCRIPTS).filter(k=>S[k]&&!S[k].cut&&canon(k)===k).sort(cmp))for(const c of chunks(sc)){const k=c.pg||('sc'+sc);if(!M.has(k))M.set(k,[]);M.get(k).push(c)}return M}
 
 // ---- the day
-function dayScenes(d){const out=[];for(const r of (BOARD[d]||[]))if(r.t==='STRIP'&&r.sc!=null&&S[r.sc]&&!out.includes(String(r.sc)))out.push(String(r.sc));return out}
+function dayScenes(d){const out=[];for(const r of (dayBoard()[d]||[]))if(r.t==='STRIP'&&r.sc!=null&&S[r.sc]&&!out.includes(String(r.sc)))out.push(String(r.sc));return out}
 function dayShots(d){let L=[];try{if(window.GroveLive&&GroveLive.has(d)){const P=GroveLive.planned(d);if(P)L=P.map(p=>p.sh)}}catch(x){}
   if(!L.length)try{if(SEQ.days&&SEQ.days[d])L=seqCalc(d).rows.filter(o=>o.sh&&!o.missing).map(o=>o.sh)}catch(x){}
   return L.filter(Boolean)}

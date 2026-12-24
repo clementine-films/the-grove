@@ -15,7 +15,7 @@
   const $$=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const see=k=>{const h=H();return !!h&&h.sensCan(k,'v')},can=k=>{const h=H();return !!h&&h.sensCan(k,'e')};
   const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const E=()=>window._E||evaluate(BOARD);
+  const E=()=>dayE();
   const fee=n=>{const h=H();return Object.assign({},h&&h.sens('locf~'+enc(n)))};
   const off=id=>{const h=H();return Object.assign({},h&&h.sens('coff~'+id))};
 

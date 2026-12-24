@@ -84,7 +84,7 @@
   const SEC=[
     {k:'close',g:'front',n:'Close-Out',src:'Wrap',tool:'wrap',has:()=>'What was still open',fp:()=>recJ('wrap'),pages:()=>fromSrc(GroveWrap._src('close'))},
     {k:'lined',g:'script',n:'Lined Script',src:'Shot List Sequencer',tool:'seq',has:()=>typeof SCRIPTS!=='undefined'&&Object.keys(SCRIPTS).length?'Whole script, lined':'',fp:()=>recJ('script','shot','seq'),pages:()=>fromSrc(GroveSeqPrint.srcFor({sel:['lined']}))},
-    {k:'strip',g:'days',n:'Final stripboard',src:'Schedule',tool:'sched',has:()=>days().length?plural(days().length,'day'):'',fp:()=>recJ('day','board','scene','sched'),pages:()=>{applyCal();const E=evaluate(BOARD);return build(`<section class="prpage landscape">${prReport('strip',E)}</section>`)}},
+    {k:'strip',g:'days',n:'Final stripboard',src:'Schedule',tool:'sched',has:()=>days().length?plural(days().length,'day'):'',fp:()=>recJ('day','board','scene','sched'),pages:()=>{applyCal();return withDays(E=>build(`<section class="prpage landscape">${prReport('strip',E)}</section>`))}},
     {k:'call',g:'days',n:'Master call sheets',src:'Call Sheets',tool:'call',has:()=>{const D=days();return D.length>1?`Days ${D[0]}–${D.at(-1)}`:D.length?`Day ${D[0]}`:''},fp:()=>recJ('cs','cslay','day','board'),pages:()=>daysPages(d=>GroveSheets.pagesFor(d,['_master']),days())},
     {k:'dpr',g:'days',n:'DPRs',src:'DPRs',tool:'dpr',has:()=>{const D=dprDays();return D.length?plural(D.length,'day'):''},fp:()=>recJ('dpr','dprcfg'),pages:()=>daysPages(d=>GroveDPR.build(d),dprDays())},
     {k:'story',g:'shots',n:'Shot list · story order',src:'Shot List Sequencer',tool:'seq',has:()=>seqOn()?plural(H().all('shot').length,'shot'):'',fp:()=>recJ('shot','seq'),pages:()=>fromSrc(GroveSeqPrint.srcFor({sel:['days'],order:'storyall'}))},
@@ -133,7 +133,7 @@
   // ---------- own printed tables
   const U=()=>GroveHouse;
   function locsHTML(){if(typeof LOCS==='undefined')return '';const L=Object.keys(LOCS).filter(n=>LOCS[n].stage==='Locked');if(!L.length)return '';
-    const D=n=>days().filter(d=>(typeof BOARD!=='undefined'?(BOARD[d]||[]):[]).some(r=>r.sc!=null&&S[r.sc]&&S[r.sc].loc===n));
+    const D=n=>days().filter(d=>(typeof BOARD!=='undefined'?(dayBoard()[d]||[]):[]).some(r=>r.sc!=null&&S[r.sc]&&S[r.sc].loc===n));
     return U().plain({title:'Locations',right:U().cnt(L.length,'Location'),secs:[{cols:[['Location','minmax(0,1.1fr)'],['Address','minmax(0,1.4fr)'],['Owner or Contact','minmax(0,1.1fr)'],['Shoot Days','82px'],['Release','96px']],g:[['',L.map(n=>{const o=LOCS[n];return [{b:n},o.address||'',String(o.contact||'').split(' · '),D(n).join(', '),{st:U().ttl(o.rel||'Not Signed')}]})]]}]})}
   function permitsHTML(){const P=safe(()=>GroveClear.permits(),[]);if(!P.length)return '';
     return U().plain({title:'Permits',right:U().cnt(P.length,'Permit'),secs:[{cols:[['Permit','minmax(0,1.2fr)'],['Issued By','minmax(0,1fr)'],['What It Covers','minmax(0,1.1fr)'],['Status','90px'],['Valid','104px'],['Permit Number','96px']],g:[['',P.map(p=>[{b:p.n,l:[p.kind&&p.kind!=='Permit'?p.kind:'']},p.by||'',(p.locs||[]).concat(p.days?[(/^\d+$/.test(String(p.days).trim())?'Day ':'Days ')+p.days]:[]),{st:U().ttl(p.stN||'')},[...new Set([md(p.from),md(p.to)])].filter(Boolean).join(' to '),p.num||''])]]}]})}

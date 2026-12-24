@@ -439,7 +439,7 @@
   function risks(sc){let ny=false;try{ny=GroveShell.isNYU()}catch(x){}if(!ny)return [];let R=[];try{R=GroveSpecial.items(sc).filter(x=>x.lv).map(x=>({lv:x.lv,risk:x.lab.replace(' — ',': '),note:x.note}))}catch(x){}
     for(const x of elsOf(sc).filter(y=>y.cat===SAFE)){const m=/(?:level|l)\s*([123])/i.exec(x.name)||/^([123])$/.exec(x.name.trim());const lv=m?+m[1]:0;const t=T(x.name.replace(/(?:nyu\s*)?(?:level|\bl)\s*[123]\s*[:·–—-]?\s*/i,''));if(!R.length||t)R.push({lv,risk:t,note:T(((S[sc]||{}).dnote||{})[SAFE])})}
     return R.sort((a,b)=>b.lv-a.lv)}
-  function scenes(o){const dep=o.dep||'';const b=[];const day=sc=>{try{return dayOf(BOARD,sc)}catch(x){return null}};
+  function scenes(o){const dep=o.dep||'';const b=[];const day=sc=>{try{return dayOf(dayBoard(),sc)}catch(x){return null}};
     const depN=cap(dep);
     o.scs.forEach((sc,i)=>{const s=S[sc];const by={};elsOf(sc).forEach(x=>(by[x.cat]=by[x.cat]||[]).push(x));const bg=bgText(s,sc);const DN=s.dnote||{},Q=s.qs||{};
       const cast=(s.cast||[]).slice().sort(castCmp).filter(c=>CAST[c]).map(c=>castNo(c)+' - '+String(CAST[c].ch||'').toUpperCase()).concat((by['Featured Extras']||[]).map(x=>x.name.toUpperCase()));
@@ -493,7 +493,7 @@
   const place=sc=>tc(T((S[sc]||{}).set)).split(/\s+[–-]\s+/)[0];const slugN=sc=>tc(T((S[sc]||{}).set)).replace(/\s+[–-]\s+/g,' – ');
   const usedBy=(sc,id)=>(detOf(sc,id).ub||[]).map(ubName).filter(Boolean);
   function elements(o){const dep=o.dep||'';const b=[],tail=[],plur=(n,w)=>`${n} ${w}${n===1?'':'s'}`;const scs=Object.keys(S).filter(k=>!S[k].cut).sort(scCmp),ds=Object.keys(DAYS).map(Number).sort((p,q)=>p-q);
-    const on={};for(const d of ds)for(const y of BOARD[d]||[])if(y.t==='STRIP'){const k=String(y.sc);(on[k]=on[k]||[]).includes(d)||on[k].push(d)}
+    const on={};for(const d of ds)for(const y of dayBoard()[d]||[])if(y.t==='STRIP'){const k=String(y.sc);(on[k]=on[k]||[]).includes(d)||on[k].push(d)}
     const iso=d=>DAYS[d]&&DAYS[d].iso,all=Object.values(EL).map(x=>({x,id:x.id,n:x.name,q:+x.qty||1,cat:x.cat,sc:scs.filter(k=>(S[k].els||[]).includes(x.id))}));all.forEach(x=>x.days=[...new Set(x.sc.flatMap(k=>on[k]||[]))].sort((p,q)=>p-q));
     const cs=cats().filter(c=>all.some(x=>x.cat===c)&&(!dep||c===dep)),of=c=>all.filter(x=>x.cat===c).sort((p,q)=>p.n.localeCompare(q.n,undefined,{numeric:true}));const qn=x=>x.q>1?` (${x.q}x)`:'';
     const I=ds.map(iso).filter(Boolean),yr=s=>s.slice(0,4),span=I.length?`Shooting ${md(I[0])}${yr(I[0])===yr(I.at(-1))?'':', '+yr(I[0])}${I.length>1?' to '+md(I.at(-1)):''}, ${yr(I.at(-1))}`:'';

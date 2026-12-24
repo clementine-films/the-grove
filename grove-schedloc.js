@@ -15,7 +15,7 @@
   const scSort=(a,b)=>parseFloat(a)-parseFloat(b)||String(a).localeCompare(String(b),undefined,{numeric:true});
   const locked=()=>{try{const h=window.GroveBoard&&GroveBoard.handle&&GroveBoard.handle();if(!h||!h.all)return [];return h.all('scand').map(r=>r.d||{}).filter(c=>c.stage==='Locked')}catch(x){return []}};
   const pg=n=>{try{return pages(n)}catch(x){return String(n/8)}};
-  const dayL=scs=>{const ds=[...new Set(scs.map(sc=>dayOf(BOARD,sc)).filter(Boolean))].sort((a,b)=>a-b);return ds.length?(ds.length===1?'Day ':'Days ')+ds.join(', '):''};
+  const dayL=scs=>{const ds=[...new Set(scs.map(sc=>dayOf(dayBoard(),sc)).filter(Boolean))].sort((a,b)=>a-b);return ds.length?(ds.length===1?'Day ':'Days ')+ds.join(', '):''};
   const dnMix=scs=>{const c={};scs.forEach(sc=>{const s=S[sc];new Set(s.tods?s.tods.map(d=>LIGHT[d]||'Any Time'):[lightOf(s)]).forEach(l=>{c[l]=(c[l]||0)+1})});return ORD.filter(k=>c[k]).map(k=>`${k} ${c[k]}`).join(' · ')};
 
   function model(){const L=locked();const setLoc={};
@@ -30,7 +30,7 @@
   // groupings: same location + same light; then sets of one place, not yet at a location, in the same light
   function groups(M){const out=[];
     for(const l of M.locs){const by={};l.scs.forEach(sc=>{const k=lightOf(S[sc]);(by[k]=by[k]||[]).push(sc)});
-      for(const k of ORD){const scs=by[k]||[];if(scs.length<2)continue;const ds=new Set(scs.map(sc=>dayOf(BOARD,sc)||0));if(ds.size===1&&!ds.has(0))continue;
+      for(const k of ORD){const scs=by[k]||[];if(scs.length<2)continue;const ds=new Set(scs.map(sc=>dayOf(dayBoard(),sc)||0));if(ds.size===1&&!ds.has(0))continue;
         out.push({t:l.name,light:k,scs,why:[...new Set(scs.map(sc=>S[sc].set))]})}}
     const byP={};for(const x of M.unplaced){const p=placeOf(x.set);(byP[p]=byP[p]||[]).push(x)}
     for(const p in byP){const X=byP[p];if(X.length<2)continue;const by={};X.forEach(x=>x.scs.forEach(sc=>{const k=lightOf(S[sc]);(by[k]=by[k]||[]).push(sc)}));

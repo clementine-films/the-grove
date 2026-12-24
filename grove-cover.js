@@ -70,7 +70,7 @@
   function cands(d){const D=DAYS[d]||{};const iso=D.iso||'';const here=strips(BOARD,d);const castHere=new Set(here.flatMap(x=>(S[x].cast||[]).map(Number)));
     const locHere=new Set(here.map(x=>S[x].loc).filter(Boolean));const out=[];
     for(const k of Object.keys(BOARD).map(Number).filter(k=>k>+d&&DAYS[k]).sort((a,b)=>a-b))for(const sc of strips(BOARD,k)){const s=S[sc];if(!isInt(s))continue;
-      const cast=(s.cast||[]).map(Number);const off=cast.filter(c=>CAST[c]&&(((CAST[c].off||[]).map(Number).includes(+d))||(window.avOn&&iso&&avOn(CAST[c].av,iso))));
+      const cast=(s.cast||[]).map(Number);const off=cast.filter(c=>CAST[c]&&window.avOn&&iso&&avOn(castAv(c),iso));
       const called=cast.length>0&&cast.every(c=>castHere.has(c));const sameLoc=!!s.loc&&locHere.has(s.loc);
       const locOut=!!s.loc&&!sameLoc&&window.avOn&&iso&&LOCS&&LOCS[s.loc]&&avOn(LOCS[s.loc].av,iso);
       const tf=trialMemo(d,sc);

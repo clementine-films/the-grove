@@ -88,7 +88,7 @@ body.gcmopen #gcmP{display:flex}
       if(!ev.target.closest('.gcm-at'))closeAt()},true)}
 
   // ---------- what each item is called
-  function dayOfScene(k){const L=(window._E||{}).L||{};for(const d in L)if(L[d].rows.some(r=>r.t==='STRIP'&&String(r.sc)===String(k)))return d;return null}
+  function dayOfScene(k){const L=(dayE()||{}).L||{};for(const d in L)if(L[d].rows.some(r=>r.t==='STRIP'&&String(r.sc)===String(k)))return d;return null}
   function shotOf(id){return (typeof SEQ!=='undefined'&&SEQ.shots&&SEQ.shots[id])||null}
   function short(on){if(!on)return 'All';const i=on.indexOf(':'),t=on.slice(0,i),k=on.slice(i+1);
     if(t==='sc')return 'Sc '+k;if(t==='day')return 'Day '+k;if(t==='light')return 'Light '+k;

@@ -112,7 +112,7 @@
   function parseDays(t){const ks=dayKeys();t=String(t||'').trim().toLowerCase();if(!t)return [];if(t==='all')return ks;const out=new Set();
     for(const part of t.split(/[,;]+/)){const m=part.match(/(\d+)\s*[-–]\s*(\d+)/);if(m){for(let d=+m[1];d<=+m[2];d++)if(ks.includes(d))out.add(d)}else{const d=parseInt(part,10);if(ks.includes(d))out.add(d)}}
     return [...out].sort((a,b)=>a-b)}
-  function daysOf(n){const sc=scenesOf(n);const out=new Set(parseDays(n.days));if(typeof BOARD!=='undefined')for(const s of sc){const d=dayOf(BOARD,s);if(d)out.add(+d)}if(!out.size)for(const d of gearDays(n))out.add(d);return [...out].sort((a,b)=>a-b)}
+  function daysOf(n){const sc=scenesOf(n);const out=new Set(parseDays(n.days));if(typeof BOARD!=='undefined')for(const s of sc){const d=dayOf(dayBoard(),s);if(d)out.add(+d)}if(!out.size)for(const d of gearDays(n))out.add(d);return [...out].sort((a,b)=>a-b)}
   // 1.8 home 10: sourced gear with no days typed is on the shoot days its Equipment line is used (Equipment holds only on-set days)
   function gearDays(n){if(!n||!n.gear||!n.gk||typeof DAYS==='undefined'||!window.eqOn)return [];const it=lineOf(n.gk);if(!it)return [];
     return Object.keys(DAYS).map(Number).filter(d=>{try{return eqOn(it,d)>0}catch(x){return false}}).sort((a,b)=>a-b)}
@@ -161,7 +161,7 @@
     let h=`<div class="nd-top"><h1>Needs</h1>${seg(['All','Still To Get','Problems'],filt,'filt')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search needs" value="${e(q)}" oninput="GroveNeeds.search(this.value)">${ed?`<button class="nd-btn o" onclick="GroveNeeds.add('${e(depts[0])}')">+ Need</button>`:''}</div></div>`;
     h+=`<div class="nd-sum"><span><b>${N.length}</b>need${N.length===1?'':'s'}</span><span><b>${N.filter(n=>!n.cut&&st(n)<4).length}</b>still to get</span><span class="bad"><b>${N.filter(n=>tags(n).length).length}</b>problem${N.filter(n=>tags(n).length).length===1?'':'s'}</span>${mon?`<span><b>${money(est)}</b>estimate</span>`:''}</div><div style="display:flex;flex-direction:column;gap:8px">`;
     const sg=ed?sugg().filter(x=>!L||L.includes(sdDept(x)[0])):[];
-    if(sg.length)h+=grp('sd',(H().doc.settings||{}).sd?'From Script Desk':'From the breakdown',`${sg.length} to review`,tbl([null,170,260,150],['Item','Tagged as','Needed',''],sg.map(x=>{const sc=elScenes(x.id).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc.map(s=>dayOf(BOARD,s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
+    if(sg.length)h+=grp('sd',(H().doc.settings||{}).sd?'From Script Desk':'From the breakdown',`${sg.length} to review`,tbl([null,170,260,150],['Item','Tagged as','Needed',''],sg.map(x=>{const sc=elScenes(x.id).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc.map(s=>dayOf(dayBoard(),s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
       return `<tr><td><b>${e(x.name)}</b>${x.qty>1?` <span class="nd-q">× ${x.qty}</span>`:''}</td><td>${e(x.cat)}</td><td>${ds.length?`Day${ds.length>1?'s':''} ${runs(ds)} · `:''}Sc ${e(sc.join(', '))}</td><td style="text-align:right;white-space:nowrap"><button class="nd-btn s o" onclick="GroveNeeds.sdAdd('${x.id}')">Add</button> <button class="nd-btn s" onclick="GroveNeeds.sdIgn('${x.id}')">Ignore</button></td></tr>`}).join('')),`<button class="nd-btn s" onclick="event.preventDefault();GroveNeeds.sdAll()">Add all</button>`,false);
     const slim=!!(sel&&get(sel));const W=slim?[null,120,180]:mon?[null,150,130,200,150,90]:[null,160,140,200,170],HD=slim?['Item','Needed','Status']:['Item','Needed','Source','Status','Owner'].concat(mon?['$Estimate']:[]);
     let first=true;for(const d of depts){const R=N.filter(n=>n.dept===d),V=R.filter(show);if((filt!=='All'||q)&&!V.length)continue;const pr=R.filter(n=>tags(n).length).length;const ld=cfg().lead[d]||[];
@@ -177,7 +177,7 @@
     const fa=(l,k,v,auto)=>f(l,k,v||auto,{type:'date',wo:!v&&!!auto});
     const fm=(l,k,v,o)=>`<label><span>${l}</span><input value="${e(v??'')}" ${o&&o.ro||!em?'disabled':''} style="text-align:right" onchange="GroveNeeds.setM('${id}','${k}',this.value)"></label>`;
     const ps=(l,k,v)=>`<label><span>${l}</span>${ed?pSel(id,k,v):`<input disabled value="${e(whoLong(v))}">`}</label>`;
-    const ds=daysOf(n),scs=scenesOf(n);const chips=ds.map(d=>{const on=scs.filter(x=>+dayOf(BOARD,x)===d);return `<span class="chip">Day ${d}${on.length?' · Sc '+e(on.join(', ')):''}</span>`}).join('');
+    const ds=daysOf(n),scs=scenesOf(n);const chips=ds.map(d=>{const on=scs.filter(x=>+dayOf(dayBoard(),x)===d);return `<span class="chip">Day ${d}${on.length?' · Sc '+e(on.join(', ')):''}</span>`}).join('');
     const depts=n.gear?GDEPTS:DEPTS;const rf=refund(n,m),ct=cost(n,m);let cards=[];try{cards=((H().sens('bbx')||{}).cards)||[]}catch(x){}
     return `<div class="ndp"><div class="hd"><input class="nm" aria-label="Item" value="${e(n.n||'')}" ${dis} onchange="GroveNeeds.set('${id}','n',this.value)"><button class="nd-btn" aria-label="Close" onclick="GroveNeeds.pick(null)">✕</button></div>
       <div class="steps">${W.map((w,i)=>`<button type="button" ${dis} class="${n.cut?'':i+1<s?'past':i+1===s?'on':''}" onclick="GroveNeeds.set('${id}','st',${i+1})">${w}</button>`).join('')}</div>
@@ -198,10 +198,10 @@
   // ---------- By Day
   function curDay(){const ks=dayKeys();if(day&&ks.includes(day))return day;const t=today();const up=ks.find(d=>isoOf(d)>=t);return up||ks[ks.length-1]||null}
   function onDay(d){return needs().filter(n=>!n.cut&&sees(n)&&daysOf(n).includes(d))}
-  function dayInfo(d){let loc='',scs=[];try{const E=window._E||evaluate(BOARD);scs=((E.L[d]||{}).rows||[]).filter(r=>r.t==='STRIP').map(r=>r.sc);loc=[...new Set(scs.map(sc=>(S[sc]||{}).loc).filter(Boolean))].join(' · ')}catch(x){}
+  function dayInfo(d){let loc='',scs=[];try{const E=dayE();scs=((E.L[d]||{}).rows||[]).filter(r=>r.t==='STRIP').map(r=>r.sc);loc=[...new Set(scs.map(sc=>(S[sc]||{}).loc).filter(Boolean))].join(' · ')}catch(x){}
     return {loc,scs}}
   // the day's needs in the grouping picked on the page (the page and its printout share this)
-  function dayGroups(d,N,I){const scOn=n=>scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);
+  function dayGroups(d,N,I){const scOn=n=>scenesOf(n).filter(x=>+dayOf(dayBoard(),x)===d);
     return dayBy==='By scene'?I.scs.map(sc=>['Sc '+sc+((S[sc]||{}).set?' · '+S[sc].set:''),N.filter(n=>scOn(n).includes(String(sc)))]).concat([['All day',N.filter(n=>!scOn(n).length)]])
       :dayBy==='By person'?[...new Set(N.map(n=>n.brings||n.own||''))].map(p=>[p?who(p):'No owner',N.filter(n=>(n.brings||n.own||'')===p)])
       :DEPTS.concat(GDEPTS).map(dp=>[dp,N.filter(n=>n.dept===dp)])}
@@ -211,10 +211,10 @@
     h+=`<div class="nd-sum"><span><b>${e(I.loc||'Day '+d)}</b>${I.scs.length?'Sc '+e(I.scs.join(', ')):''}</span><span class="r"><b>${N.filter(n=>(n.ready||{})[d]).length}</b>of ${N.length} ready</span></div><div style="display:flex;flex-direction:column;gap:8px">`;
     if(!N.length)h+=`<div class="nd-empty">Nothing needed this day.</div>`;
     const W=[38,null,130,280];
-    const scOn=n=>scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);
+    const scOn=n=>scenesOf(n).filter(x=>+dayOf(dayBoard(),x)===d);
     const G=dayGroups(d,N,I);
     for(const [dp,R] of G){if(!R.length)continue;
-      h+=grp('y:'+dayBy+dp,dp,R.length,tbl(W,['','Item','Scenes','Brings it'],R.map(n=>{const sc=scenesOf(n).filter(x=>+dayOf(BOARD,x)===d);const s=st(n);const hot=isoOf(d)&&isoOf(d)<=addD(t,1);
+      h+=grp('y:'+dayBy+dp,dp,R.length,tbl(W,['','Item','Scenes','Brings it'],R.map(n=>{const sc=scenesOf(n).filter(x=>+dayOf(dayBoard(),x)===d);const s=st(n);const hot=isoOf(d)&&isoOf(d)<=addD(t,1);
         return `<tr><td style="padding-right:0"><input type="checkbox" class="nd-ck" aria-label="Ready" ${(n.ready||{})[d]?'checked':''} ${ed?'':'disabled'} onchange="GroveNeeds.ready('${n.id}',${d},this.checked)"></td><td class="r" style="cursor:pointer" onclick="GroveNeeds.pick('${n.id}')">${nm(n)}${s<4?`<span class="nd-tg${hot?'':' a'}">${LAD[n.src||'buy'][s-1].toUpperCase()}</span>`:''}</td><td>${sc.length?'Sc '+e(sc.join(', ')):''}</td><td>${e(who(n.brings||n.own))}</td></tr>`}).join('')),'',true)}
     const last=N.filter(n=>returns(n)&&daysOf(n).slice(-1)[0]===d);
     if(last.length)h+=grp('y:last','Last day on set',last.length,tbl(W,['','Item','Return by','Who returns'],last.map(n=>`<tr><td></td><td>${nm(n)}</td><td>${e(md(n.ret))}</td><td>${e(who(n.retWho||n.own))}</td></tr>`).join('')),'',false);
@@ -250,7 +250,7 @@
     return {h:Hs.returns({who:me?who(me):'',range:ds.length?ds[0]===ds.at(-1)?Hs.md(ds[0]):Hs.md(ds[0])+' – '+(ds[0].slice(0,7)===ds.at(-1).slice(0,7)?+ds.at(-1).slice(8):Hs.md(ds.at(-1))):'',days}),sel:[['rt','Returns']],opt:{bw:!!wmCfgB().bw,prep:''},file:groveFile('Returns'+(me?' '+who(me):''))}}
   function printSrc(){const Hs=GroveHouse,ks=dayKeys(),days=prOn(),me=pWho;const W1=n=>me?(bringer(n)===me||n.own===me):true;
     const all=needs().filter(n=>!n.cut&&sees(n)).map(n=>({n,D:daysOf(n)}));const L=all.filter(x=>x.D.length&&W1(x.n));const every=x=>ks.length>1&&x.D.length===ks.length;
-    const scT=(n,d)=>scenesOf(n).filter(s=>!d||+dayOf(BOARD,s)===d);const VB={buy:'Buy',rent:'Rent',borrow:'Borrow',bar:'Buy And Return'};
+    const scT=(n,d)=>scenesOf(n).filter(s=>!d||+dayOf(dayBoard(),s)===d);const VB={buy:'Buy',rent:'Rent',borrow:'Borrow',bar:'Buy And Return'};
     const line=(x,d)=>({q:x.n.q??1,n:x.n.n||'Untitled',sc:scT(x.n,d).join(', '),who:me?(x.D.length>1&&!every(x)&&x.D.some(y=>y!==d)?`Also Day ${runs(x.D.filter(y=>y!==d))}`:''):who(bringer(x.n))});
     const groups=(R,d)=>{const m=new Map(),put=(k,x)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(x)};
       if(me)R.forEach(x=>put(where(x.n),x));

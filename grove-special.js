@@ -98,7 +98,7 @@
     return out}
   const scLevel=sc=>Math.max(0,...items(sc).map(x=>x.lv||0));
   function prodLevel(){if(!isNYU())return 0;let m=1;for(const sc in S)m=Math.max(m,scLevel(sc));return m}
-  const strips=d=>(((typeof BOARD!=='undefined'&&BOARD)||{})[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>String(r.sc));
+  const strips=d=>(((typeof BOARD!=='undefined'&&dayBoard())||{})[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>String(r.sc));
   const dayOf=sc=>{for(const d in (typeof BOARD!=='undefined'?BOARD:{}))if(strips(d).includes(sc))return d;return null};
   const slug=sc=>{const s=S[sc]||{};return `${s.ie?s.ie+'. ':''}${s.set||''}${s.dn?' — '+s.dn:''}`.trim()};
 

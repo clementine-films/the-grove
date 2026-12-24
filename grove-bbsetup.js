@@ -77,7 +77,7 @@
 
   // ---------- Incoming (37)
   function facts(){const out=[];const g=B().G();const h=B();
-    try{if(typeof DAYS!=='undefined'&&Object.keys(S||{}).length){const f=h.schedFacts();const E=window._E||evaluate(BOARD);let pday=0,sday=0,dpd=0;const dps=new Set(),fes=new Set();const pc=new Set();
+    try{if(typeof DAYS!=='undefined'&&Object.keys(S||{}).length){const f=h.schedFacts();const E=dayE();let pday=0,sday=0,dpd=0;const dps=new Set(),fes=new Set();const pc=new Set();
         for(const d in E.L){const cs=new Set();E.L[d].rows.filter(r=>r.t==='STRIP').forEach(r=>((S[r.sc]||{}).cast||[]).forEach(c=>cs.add(String(c))));cs.forEach(c=>{const w=GroveHire.ofCast(c);if(w==='Day Player'){dps.add('c'+c);dpd++}else if(w==='Supporting')sday++;else pday++});cs.forEach(c=>pc.add(c))}
         f.PDAY=pday;{let bgm=0;for(const d in E.L){let x=0;E.L[d].rows.filter(r=>r.t==='STRIP').forEach(r=>{x=Math.max(x,+(S[r.sc]||{}).bg||0)});bgm=Math.max(bgm,x)}
           try{GrovePeople.dpRoles().forEach(r=>{const n=GrovePeople.dpDays(E,r).length;if(!n)return;const w=GroveHire.ofRole(r);if(!w){dps.add(r);dpd+=n}else fes.add(r)})}catch(z){}if(bgm||+g.BG)f.BG=bgm;if(dps.size||+g.DAYP)f.DAYP=dps.size;if(fes.size||+g.FEAT)f.FEAT=fes.size;if(dpd||+g.DPDAY)f.DPDAY=dpd}

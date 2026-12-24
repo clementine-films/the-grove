@@ -172,7 +172,7 @@
     return out}
   // "6 customers" and "CUSTOMERS" are the same group: the count is its own fact
   const bare=t=>String(t||'').trim().replace(/^\d+\s*[x×]?\s+(?=\S)/i,'');
-  const onDay=(d,sc)=>(BOARD[d]||[]).some(r=>r.t==='STRIP'&&String(r.sc)===String(sc));
+  const onDay=(d,sc)=>(dayBoard()[d]||[]).some(r=>r.t==='STRIP'&&String(r.sc)===String(sc));
   // a group's rows as they show and print: {n, p (Casting's person), and what was ticked or typed}
   function skinRows(d,g,o){const lo=t=>String(t||'').trim().toLowerCase();const used=new Set();for(const k in o.skins)for(const r of (o.skins[k].rows||[]))if(r){if(r.cid)used.add(r.cid);if(r.n)used.add('n:'+lo(r.n))}
     const rows=((o.skins[g.k]||{}).rows||[]).map(r=>Object.assign({},r||{}));while(rows.length<g.n)rows.push({});

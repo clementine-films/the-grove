@@ -56,10 +56,15 @@
     return G.map(g=>g.sort(byScript)).sort((x,y)=>first(x)-first(y))}
 
   // ---- put the result on the Board
+  // SH9: while she's still typing a count (1 on the way to 12), the days past it are set aside with their date, call, banners
+  // and rules, and come back as the count goes up; they're only dropped once she leaves the field
+  const aside={};
   function setDays(n){let ks=dayKeys();
-    while(ks.length<n){const k=(ks.length?ks.at(-1):0)+1,pr=DAYS[k-1];DAYS[k]={date:'',call:pr?pr.call:420,sunset:pr?pr.sunset:1020,crew:null};BOARD[k]=freshDay();ks.push(k)}
-    while(ks.length>n){const d=ks.pop();delete BOARD[d];delete DAYS[d];
-      for(const r of RULES){if(r.type==='Cast released by'&&+r.day===d)r.on=false;if(r.type==='Day wraps by'&&+r.subj===d)r.on=false;if((r.type==='Location on day'||r.type==='Scene on day')&&r.val===d)r.on=false}}
+    while(ks.length<n){const k=(ks.length?ks.at(-1):0)+1,pr=DAYS[k-1];const A=aside[k];delete aside[k];
+      if(A){DAYS[k]=A.D;BOARD[k]=A.B;for(const [i,q] of A.R){const r=RULES.find(r=>r.id===q.id);if(r)r.on=q.on;else RULES.splice(Math.min(i,RULES.length),0,q)}}
+      else{DAYS[k]={date:'',call:pr?pr.call:420,sunset:pr?pr.sunset:1020,crew:null};BOARD[k]=freshDay()}ks.push(k)}
+    while(ks.length>n){const d=ks.pop();const A=aside[d]={D:DAYS[d],B:(BOARD[d]||freshDay()).filter(r=>r.t!=='STRIP'),R:[]};delete BOARD[d];delete DAYS[d];
+      RULES.forEach((r,i)=>{if(r.on!==false&&(r.type==='Cast released by'&&+r.day===d||r.type==='Day wraps by'&&+r.subj===d||(r.type==='Location on day'||r.type==='Scene on day')&&r.val===d)){A.R.push([i,Object.assign({},r)]);r.on=false}})}
     if(typeof selDay!=='undefined'&&selDay!=null&&!DAYS[selDay])selDay=null}
   function fill(d,list){const rows=(BOARD[d]||freshDay()).filter(r=>r.t!=='STRIP');const tot=list.reduce((a,sc)=>a+e8(sc),0);
     let cut=list.length,run=0;const meal=rows.findIndex(r=>r.t==='MEAL');
@@ -83,7 +88,7 @@
     const b=P.brk=P.brk||{mode:'script'};if(!b.mode)b.mode='script';b.src=k;b[k]=val;
     if(!run())return false;render();return true}
   function type(k,v){raw[k]=v;pending=[k,v];clearTimeout(timer);timer=setTimeout(commit,350)}
-  function leave(k){if(drawing)return;if(pending&&pending[0]===k)commit();raw[k]=null;const f=document.getElementById('brk'+k);if(f&&document.activeElement!==f)f.value=shown(k)}
+  function leave(k){if(drawing)return;if(pending&&pending[0]===k)commit();for(const d in aside)delete aside[d];raw[k]=null;const f=document.getElementById('brk'+k);if(f&&document.activeElement!==f)f.value=shown(k)}
   function mode(m){commit();const b=P.brk=P.brk||{};b.mode=m;
     if(!b.src){const n=dayKeys().length;if(n){b.src='n';b.n=n}}
     raw.n=raw.ppd=null;if(b.src)run();render()}
