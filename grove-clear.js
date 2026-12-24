@@ -780,7 +780,7 @@
     // a rental from this vendor whose certificate isn't sent yet (Production & Set Needs shows a small amber COI)
     coiPending(ven){const v=String(ven||'').trim().toLowerCase();if(!v)return false;return coiOpen().some(x=>String(x.ven||'').trim().toLowerCase()===v)},
     lterm(id,k,v){if(!canEdit())return;const cur=get(id)||{id,st:1,at:Date.now()};cur.kind='loc';const T=Object.assign({},cur.terms||{});if(k==='rw'){const n=parseInt(v,10);if(isNaN(n))delete T.rw;else T.rw=Math.max(0,n)}else if(k==='sn'||k==='sr')T[k]=String(v||'').trim();else T[k]=!!v;cur.terms=T;put('clr',cur);render()},
-    rf(v){rf=v;render()},rsearch(v){rq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    rf(v){rf=v;render()},rsearch(v){rq=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     rpick(id){rsel=id;render()},
     // a location's release, for the tools that only show it (Locations): what it says and the way to its home
     locRel(n){const id='clr~loc~'+encodeURIComponent(n).replace(/\./g,'%2E');const r=relRows().find(x=>x.id===id);const o=(typeof LOCS!=='undefined'&&LOCS[n])||{};
@@ -809,7 +809,7 @@
         const id='i'+nid();H().put('img~'+id,{t:'img',ar:'clear',w:['clear'],d:{u:o.u,w:o.w,h:o.h,n:String(file.name||'').slice(0,120),k:'post',at:Date.now()}});const c=cfg();c.post[d]={on:true,img:id};putCfg(c);render()};i.click()},
     async poster(d){const f=formOf('notice');if(!f)return;const iso=isoOf(d);try{GroveForms.save(await GroveForms.make(f,{locDates:iso?long(iso):'',dates:iso?long(iso):'',today:iso?long(iso):'',title:title(),company:((H().doc.settings)||{}).company||title()},{cover:true}),fileName('Crowd Notice_D'+d))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
     blanksAll,blanksDay,
-    cf(v){cf=v;render()},csearch(v){cq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    cf(v){cf=v;render()},csearch(v){cq=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     cpick(id){csel=id;render()},cset,cm,cadd,
     cdup(id){const c=get(id);if(!c||!canEdit())return;const n=Object.assign({},c,{id:'clc~'+nid(),at:Date.now(),st:1});put('clc',n);csel=n.id;render()},
     cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){purge(id);csel=null;render()}},
@@ -820,7 +820,7 @@
     // Post Schedule's picture lock: items in the cut (a time or Temp / Final typed) that aren't cleared yet, or are still temp
     inCut(){try{const mc=c=>c.kind==='Music'&&window.GroveMusic&&GroveMusic.cuesFor(c.id).length;return all('clc').filter(c=>!c.nn&&(String(c.tc||'').trim()||c.tf||mc(c))).map(c=>({id:c.id,n:c.n||'Untitled',tc:c.tc||'',temp:c.tf==='Temp',cleared:cst(c)===3}))}catch(x){return []}},
     incN(){try{return incFacts().length+pincFacts().length}catch(x){return 0}},
-    psearch(v){pq=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    psearch(v){pq=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     ppick(id){psel=id;render()},
     padd(){if(!canEdit())return;const id='clp~'+nid();put('clp',{id,n:'New permit',kind:'Permit',st:1,locs:[],at:Date.now()});open.set('p:Permit',true);psel=id;render();setTimeout(()=>{const i=document.querySelector('.clp .nm');if(i){i.focus();i.select()}},40)},
     pset(id,k,v){const p=get(id);if(!p||!canEdit())return;{const w=permits().find(x=>x.id===id);if(w&&w.sdId)p.sdId=w.sdId;if(w&&w.kid)p.kid=w.kid}delete p.bk;delete p.kn;

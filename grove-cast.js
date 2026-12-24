@@ -495,7 +495,7 @@
     bookOf(p){try{if(!p||(p.kind!=='cast'&&p.kind!=='dp'))return null;const r=roles().find(x=>p.kind==='cast'?(x.kind==='cast'&&String(x.id)===String(p.ck)):(x.kind==='dp'&&x.name===p.role));if(!r)return null;
       const all=forRole(r.rk);if(!all.length)return null;const conf=all.find(c=>c.pid===p.id&&stOf(c,r.rk).round===4&&!stOf(c,r.rk).out);if(conf)return null;
       const s=roleStat(r);const txt=RSTAT[s.n-1]+(s.who?' · '+s.who:'');return {txt,dest:{t:'people',p:'Casting',f:'',o:{run:['GroveCast.openRole',encodeURIComponent(r.rk)]},title:'People › Casting'}}}catch(x){return null}},fit(id,key,v){cupd(id,c=>{c.fit=Object.assign({},c.fit||{});if(v)c.fit[key]=v;else delete c.fit[key]});render()},tog(k,on){open.set(k,!!on)},
-    view(v){view=v;selC=null;render()},search(v){q=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    view(v){view=v;selC=null;render()},search(v){q=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     flt(v){flt=v;render()},role(k){selRole=uq(k);selC=null;render()},openRole(k){selRole=uq(k);view='Candidates';selC=null;if(GroveBoard.tool()!=='people'||page!=='Casting')GroveShell.tool('people','Casting');else render()},
     pick(id,k){selC=id;if(k)selRole=uq(k);render()},ses(id){selS=id;selC=null;render()},
     date(k,v){const c=cfg();c.dates[k]=v;delete c.cnt[k];putCfg(c);render()},

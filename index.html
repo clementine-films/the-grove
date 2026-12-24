@@ -1279,20 +1279,23 @@ function dropBone(){if(!drag||!drag.d||!drag.sc)return;take();BONE.push(drag.sc)
 let justDragged=false,dg=null;
 function startDrag(ev,d,i,sc){if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();
  const row=ev.target.closest('tr');const lab=sc?`Sc ${sc} · ${S[sc].set}`:(BOARD[d][i].t+' · '+(BOARD[d][i].label||''));
- const g=document.createElement('div');g.textContent=lab;g.style.cssText='position:fixed;z-index:99;pointer-events:none;background:#111;color:#fff;font:700 12px Lato;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';document.body.appendChild(g);
+ const g=document.createElement('div');g.textContent=lab;g.style.cssText='position:fixed;left:0;top:0;will-change:transform;z-index:99;pointer-events:none;background:#111;color:#fff;font:700 12px Lato;padding:6px 10px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';document.body.appendChild(g);
  row.style.opacity='.35';dg={d,i,sc,g,row,target:null,startY:ev.clientY,moved:false};
  if(sc)markDays();moveDrag(ev);
  document.addEventListener('mousemove',moveDrag);document.addEventListener('mouseup',endDrag);}
-function clearInd(){document.querySelectorAll('.dropline').forEach(e=>e.classList.remove('dropline','dropafter'));const b=document.getElementById('bonebox');b&&(b.style.outline='')}
-function moveDrag(ev){if(!dg)return;if(Math.abs(ev.clientY-dg.startY)>4)dg.moved=true;dg.g.style.left=(ev.clientX+14)+'px';dg.g.style.top=(ev.clientY+10)+'px';
+function clearInd(){document.querySelectorAll('.dropline').forEach(e=>e.classList.remove('dropline','dropafter'));const b=document.getElementById('bonebox');b&&b.style.outline&&(b.style.outline='')}
+// the drop mark moves only when the row under the pointer changes: every mark makes the browser restyle the whole Board
+function setInd(tr,after){for(const e of document.querySelectorAll('.dropline'))if(e!==tr)e.classList.remove('dropline','dropafter');const b=document.getElementById('bonebox');if(b&&b.style.outline)b.style.outline='';
+ if(!tr.classList.contains('dropline'))tr.classList.add('dropline');if(tr.classList.contains('dropafter')!==!!after)tr.classList.toggle('dropafter',!!after)}
+function moveDrag(ev){if(!dg)return;if(Math.abs(ev.clientY-dg.startY)>4)dg.moved=true;dg.g.style.transform='translate('+(ev.clientX+14)+'px,'+(ev.clientY+10)+'px)';
  const m=document.getElementById('main'),r=m.getBoundingClientRect();
  dg.vy=ev.clientY<r.top+70?-1:ev.clientY>r.bottom-70?1:0;if(dg.vy&&!dg.timer)dg.timer=setInterval(()=>{if(dg&&dg.vy)m.scrollTop+=dg.vy*16},16);if(!dg.vy&&dg.timer){clearInterval(dg.timer);dg.timer=null}
- clearInd();const el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el){dg.target=null;return}
- if(el.closest('#bonebox')&&dg.sc){document.getElementById('bonebox').style.outline='3px solid #bd5103';dg.target={bone:true};return}
- const dh=el.closest('tr.dh[data-day]');if(dh){const d=+dh.dataset.day;dh.classList.add('dropline','dropafter');dg.target={d,i:BOARD[d].findIndex(r=>r.t==='WRAP')};return}
- const tr=el.closest('tr[data-d]');if(!tr||tr.dataset.d==='0'){dg.target=null;return}
+ const el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el){clearInd();dg.target=null;return}
+ if(el.closest('#bonebox')&&dg.sc){for(const e of document.querySelectorAll('.dropline'))e.classList.remove('dropline','dropafter');document.getElementById('bonebox').style.outline='3px solid #bd5103';dg.target={bone:true};return}
+ const dh=el.closest('tr.dh[data-day]');if(dh){const d=+dh.dataset.day;setInd(dh,true);dg.target={d,i:BOARD[d].findIndex(r=>r.t==='WRAP')};return}
+ const tr=el.closest('tr[data-d]');if(!tr||tr.dataset.d==='0'){clearInd();dg.target=null;return}
  const d=+tr.dataset.d,i=+tr.dataset.i,rect=tr.getBoundingClientRect(),after=ev.clientY>rect.top+rect.height/2&&!tr.classList.contains('end');
- tr.classList.add('dropline');if(after)tr.classList.add('dropafter');dg.target={d,i:after?i+1:i};}
+ setInd(tr,after);dg.target={d,i:after?i+1:i};}
 function endDrag(){document.removeEventListener('mousemove',moveDrag);document.removeEventListener('mouseup',endDrag);if(!dg)return;
  clearInterval(dg.timer);dg.g.remove();dg.row.style.opacity='';clearInd();dend();const t=dg.target,moved=dg.moved;
  if(moved&&t){let item;if(dg.d){item=BOARD[dg.d].splice(dg.i,1)[0]}else{BONE=BONE.filter(x=>x!=dg.sc);item={t:'STRIP',sc:dg.sc}}

@@ -502,7 +502,7 @@
     // fit against the Brief's requirements for this thing: answered once here, read by every option
     fit(id,key,v){const n=get(id);if(!n||!canEdit()||!sees(n))return;n.fit=Object.assign({},n.fit||{});if(v)n.fit[key]=v;else delete n.fit[key];put(n);render()},
     wrapFacts,returnsLog,
-    filt(v){filt=v;render()},search(v){q=v;render();const i=document.querySelector('.nd-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    filt(v){filt=v;render()},search(v){q=v;GroveKeep.calm('.nd-top input[type=search]',render)},
     tog(k,on){open.set(k,!!on)},
     pick(id){sel=id;render()},set,setM,add,expense,
     dup(id){const n=get(id);if(!n||!canEdit()||!sees(n))return;const c=Object.assign({},n,{id:'nd~'+nid(),at:Date.now(),st:1,ready:{}});delete c.retAt;delete c.gk;put(c);sel=c.id;render()},

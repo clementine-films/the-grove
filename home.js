@@ -628,7 +628,7 @@
     cmenu(id){menuFor=menuFor===id?null:id;renderProd(false)},
     del:delProduction,
     // people
-    pvSearch(v){pvQ=v;renderPVList()},pvFilter(k){pvFilter=k;renderPV()},newPV:newPVDialog,mkPV,
+    pvSearch(v){pvQ=v;GroveKeep.calm('',renderPVList)},pvFilter(k){pvFilter=k;renderPV()},newPV:newPVDialog,mkPV,
     pick(id){sel=id;if(tab==='pv'){renderPVList();const r=$('ghRec');if(r)r.innerHTML=recordHTML(id)}},
     set:setField,
     lw(el){const o=pv[el.dataset.id];let [y,m]=(o.lastMonth||'-').split('-');if(el.dataset.lw==='m')m=el.value;else y=el.value;o.lastMonth=(y||'')+'-'+(m||'');if(o.lastMonth==='-')o.lastMonth='';save('pv',el.dataset.id)},

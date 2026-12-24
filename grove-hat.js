@@ -3015,7 +3015,7 @@
     ownDel(b){const x=ui().ownEd;if(!x||!conf(b))return;GroveData.putPersonal('_hat','own',own().filter(y=>y.k!==x.k));ui().ownEd=null;render()},
     // elements: list
     flt(k,v){const u=ui();if(k==='dept')u.dept=v||'';else u[k]=u[k]?0:1;render()},
-    q(v){ui().q=v;render()},
+    q(v){ui().q=v;GroveKeep.calm('',render)},
     grp(t){const u=ui();u.grp[t]=(t===''?u.grp['']!==0:!!u.grp[t])?0:1;render()},
     open(id){const u=ui();u.open=id==null?null:(u.open===id?null:id);u.ptab='decide';u.rsc=null;u.rv='sc';u.full=null;u.addLn=0;render();if(u.open)scrollPan()},
     goEl(id){const o=rec();const x=elOf(o,id);if(!x)return;page='Producer’s Brief';const u=ui();u.tab='el';u.open=id;u.ptab='decide';u.dept='';u.q='';u.ess=u.gaps=u.und=0;u.grp[x.tier||'']=1;render();scrollPan()},

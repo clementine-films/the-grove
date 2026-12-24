@@ -31,7 +31,7 @@
     hat:[['Producer Hat',['The Squeeze','Scenarios','Producer’s Brief','Decision Log']],['Reports',['The Squeeze Report','Decision Brief']]]};
   const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline',credits:'Credit List',rights:'Chain',deliv:'Deliveries',fest:'Plan',hat:'The Squeeze'};
   // whose records are being read changed: nothing worked out for the one before may be used
-  const swap=h=>{H=h;GroveCache.bump()};
+  const swap=h=>{H=h;GroveCache.gen++};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;const owed=new Set();
 
   // P13 (fix-1 2.5): each person's view choices live in their own account (GroveMine), not in the shared records.
@@ -248,7 +248,7 @@
   function dayHTML(h,d){const cur=H===h&&PROD;let old=null,H0=H;
     if(!cur){old=snapState();H=h;setData(fromRecs().st);swap(H0)}
     let out='';try{applyCal();const E=evaluate(BOARD);if(!E.L[d])return '';const k=dsDay;dsDay=+d;out=dsHTML(E);dsDay=k}
-    finally{if(!cur){setData(old);GroveCache.bump()}}
+    finally{if(!cur){setData(old);GroveCache.gen++}}
     const div=document.createElement('div');div.innerHTML=out;div.querySelectorAll('.dstop,button,select,input,script').forEach(x=>x.remove());
     div.querySelectorAll('[onclick],[onchange],[oninput]').forEach(x=>{x.removeAttribute('onclick');x.removeAttribute('onchange');x.removeAttribute('oninput')});
     return div.innerHTML}

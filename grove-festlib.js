@@ -376,7 +376,7 @@
     target(fid,prod,on){if(!fid||!prod||!ed())return;seed(fid);const o=engage(fid);o.tg=o.tg||{};if(on)o.tg[prod]=1;else delete o.tg[prod];saveOv(fid)},
     filmHTML,ed,seed,using(h,fn){const F0=FORCE;FORCE=h||null;try{return fn()}finally{FORCE=F0}},lockRO,seg(x){if(UI==='film'){FSEG=x;cur=null;rr()}},fseg:()=>FSEG,
     render,css:()=>css,addCss,
-    q(v){q=v;rr()},flt(k){flt=flt===k?'':k;cur=null;rr()},allSw(v){allSw=!!v;rr()},open(id){cur=id;addR=null;if(id&&UI==='film')seed(id);rr();const m=EL&&EL.closest('main,#gHome');if(m&&m.scrollTo)window.scrollTo(0,0)},
+    q(v){q=v;GroveKeep.calm('',rr)},flt(k){flt=flt===k?'':k;cur=null;rr()},allSw(v){allSw=!!v;rr()},open(id){cur=id;addR=null;if(id&&UI==='film')seed(id);rr();const m=EL&&EL.closest('main,#gHome');if(m&&m.scrollTo)window.scrollTo(0,0)},
     addOpen(){addOpen=!addOpen;rr();if(addOpen)setTimeout(()=>{const x=document.getElementById('flNewN');if(x)x.focus()},30)},
     addFest(){if(UI!=='film'||!ed())return;const v=id=>T((document.getElementById(id)||{}).value);const n=v('flNewN');if(!n){toast2('Type the festival’s name');return}
       const id='my-'+nid();LY().own[id]={name:n,city:v('flNewC'),country:v('flNewK')||'USA',category:(document.getElementById('flNewG')||{}).value||'regional',site:v('flNewS'),sections:[],status:'active'};saveOwn(id);addOpen=false;cur=id;rr()},

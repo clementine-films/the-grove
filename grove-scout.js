@@ -394,7 +394,7 @@
     main.innerHTML=`<div class="cl" style="max-width:${view==='Tech Scouts'?1320:cmp&&!rep?1240:1100}px">${inner}</div>`;panel.classList.remove('open');document.getElementById('pp').innerHTML='';if(window.GroveImg)GroveImg.fill(main)}}
 
   window.GroveScout={tog(k,on){open.set(k,!!on)},nop(){},redraw(){if(typeof PROD!=='undefined'&&PROD&&GroveBoard.tool()==='loc')render()},
-    view(v){view=v;rep=null;cmp=null;render()},search(v){q=v;render();const i=document.querySelector('.cl-top input[type=search]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},
+    view(v){view=v;rep=null;cmp=null;render()},search(v){q=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     flt(v){flt=v;render()},back(){rep=null;cmp=null;render()},cmp(k){cmp=k;rep=null;view='Sets to Find';render();main.scrollTop=0},rep(id){rep=id;view='Sets to Find';flt='All';if(GroveBoard.tool()!=='loc'||page!=='Scouting')GroveShell.tool('loc','Scouting');else render();main.scrollTop=0},
     goLoc(n){GroveShell.tool('loc','Shooting Locations');setTimeout(()=>{try{GrovePeople.pickLoc(n)}catch(x){}},60)},
     newCand(key){if(!canEdit())return;modal(`<h2>New candidate</h2><div class="gp-f"><label>Name of the place</label><input id="scNN" placeholder="e.g. Pine Hill house"></div><div style="height:8px"></div><div class="gp-f"><label>Address</label><input id="scNA"></div><div style="height:8px"></div><div class="gp-f"><label>Sets it could play</label></div>${setsPick(null,key)}

@@ -94,5 +94,11 @@
       if(again){again=false;setTimeout(()=>w(),0)}return out};w.__kept=true;window[name]=w}
   function install(){wrapGlobal('render')}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
-  window.GroveKeep={pressed,free,around,capture,restore,sig,install};
+  // ---- typing in a search box never waits on a redraw: the list follows a moment after the last letter. Return, Tab, Esc and
+  // ↑ ↓ use what was typed, so the list catches up first.
+  let TP=null;function calm(sel,fn,ms){if(TP)clearTimeout(TP.t);TP={sel,fn,t:setTimeout(()=>free(caught),ms||170)}}
+  function caught(){const p=TP;if(!p)return;clearTimeout(p.t);TP=null;const a=document.activeElement;const had=!!(p.sel&&a&&a.matches&&a.matches(p.sel));let ss=null,se=null,v=null;if(had){v=a.value;try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}}
+    p.fn();if(!had)return;const i=document.querySelector(p.sel);if(!i)return;if(document.activeElement!==i)i.focus({preventScroll:true});if(i.value!==v)i.value=v;try{if(ss!=null&&(i.selectionStart!==ss||i.selectionEnd!==se))i.setSelectionRange(ss,se)}catch(e){}}
+  window.addEventListener('keydown',e=>{if(TP&&e.key&&e.key.length>1&&!/^(Backspace|Delete|Shift|Meta|Alt|Control|CapsLock|ArrowLeft|ArrowRight|Dead|Process|Unidentified)$/.test(e.key))caught()},true);
+  window.GroveKeep={calm,caught,pressed,free,around,capture,restore,sig,install};
 })();

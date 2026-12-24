@@ -806,7 +806,7 @@
       if(n.meet)for(const x of F.people)if(x.kind==='crew'&&x.rep==='meet')n.ppl[x.id]={way:'meet'};save(day,n)}}render()},
     day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},getDay:()=>day,setDay(k){if(k!=null){day=+k;psel=null;vsel=null;resetAsk=false}},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
     setP,setHome,setDay,setV,addV,delV,cargo:setCargo,leg,copy,copyGo,suggest:doSuggest,applySug,rules:rulesModal,ruleAdd,ruleSet,ruleDel,
-    phase(k){phase=k;try{sessionStorage.setItem('g.tvPh',k)}catch(x){}render()},find(v){findQ=String(v||'').trim().toLowerCase();render()},
+    phase(k){phase=k;try{sessionStorage.setItem('g.tvPh',k)}catch(x){}render()},find(v){findQ=String(v||'').trim().toLowerCase();GroveKeep.calm('',render)},
     openG(k){openG.has(k)?openG.delete(k):openG.add(k);render()},ckOpen(){ckOpen=!ckOpen;render()},printMenu(){printOpen=!printOpen;render()},
     reimb(vid){mut(p=>{const v=p.veh.find(x=>x.id===vid);if(v)v.reimb=!v.reimb})},share(){if(window.GroveTeam&&GroveTeam.shareDoc)GroveTeam.shareDoc(null,'tp|'+day)},
     ccKeep(){const on=facts(day).onset;mut(p=>{p.ccB=on})},ccMove(t){const on=facts(day).onset;mut(p=>{p.crewCall=t;p.ccB=on})},

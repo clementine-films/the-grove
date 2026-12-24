@@ -706,7 +706,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     lvl(l,c){lvl=l;if(l==='cat')cur=c;if(l==='acct'){curA=c;const a=acctOf(c);if(a)cur=a.cat}addAt=null;menu=null;render2();const m=document.getElementById('main');if(m)m.scrollTop=0},
     solve(){try{if(window.GroveBBAn)GroveBBAn.page('Cap Solver')}catch(x){}api.tab('Analysis')},
     tagc(t){mutBB(b=>{b.tagc=Object.assign({},b.tagc||{});const i=TAGPAL.indexOf(tagColor(t));b.tagc[t]=TAGPAL[(i+1)%TAGPAL.length]},1);const k=menu&&menu.k;menu=null;if(k)api.pop(k)},
-    panel(){panel=!panel;render2()},ptab(t){ptab=t;render2()},pq(v){pq=v;render2()},hl(c){hl=hl===c?null:c;render2()},
+    panel(){panel=!panel;render2()},ptab(t){ptab=t;render2()},pq(v){pq=v;GroveKeep.calm('',render2)},hl(c){hl=hl===c?null:c;render2()},
     gopen(g,o){try{const sm=document.querySelector(`.bb-side summary[data-k="gs.${CSS.escape(g)}"] .car`);if(sm)sm.textContent=o?'▾':'▸'}catch(x){}const s=new Set(mv().gopen||['Schedule']);if(o)s.add(g);else s.delete(g);mvSet('gopen',[...s])},
     gset(c,v){clearTimeout(gT);if(locked()){toast('This version is locked. Pick another or unlock it.');render2();return}const b=BB();if(String(v).trim()==='')delete b.g[c];else if(c==='OTB')b.g[c]=/^w/i.test(v)?'Weekly':'Daily';else{const n=num(v);if(n==null)return;b.g[c]=n}if(!canEdit())return;saveBB(b);gT=setTimeout(render2,250)},
     fset(id,k,v){if(locked()){toast('This version is locked. Pick another or unlock it.');render2();return}const b=BB();const y=payYear();b.fr[id]=b.fr[id]||{};b.fr[id][y]=Object.assign({},b.fr[id][y]||{});const n=num(v);if(n==null)delete b.fr[id][y][k];else b.fr[id][y][k]=n;if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,250)},
@@ -751,7 +751,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     addCat(after,nm){const b=BB(),C=chart();const gr=GROUPS.find(g=>+after>=g[2]&&+after<=g[3])||GROUPS[3];let code=+after+100;while(C[code]&&code+100<=gr[3])code+=100;while(C[code])code+=10;if(!nm){menu=null;ask('Category name','',n=>api.addCat(after,n));return}mutBB(b=>{b.chart.cats[code]={name:nm.slice(0,60),added:true,show:true}},1);menu=null},
     addAcct(after,top,nm){const C=chart();const cat=top?after:(acctOf(after)||{}).cat||after;const used=Object.keys(C[cat].acc).map(Number);let code=top?Math.max(...used.concat(+cat))+1:+after+1;while(used.includes(code))code++;
       if(!nm){menu=null;const L0=LN();const hid=Object.values(C[cat].acc).filter(x=>!inUse(x.code,L0,x)).sort((p,q)=>+p.code-+q.code).map(x=>({l:x.name,s:String(x.code),fn:()=>api.show('acct',x.code)}));ask('Account name','',n=>api.addAcct(after,top,n),hid);return}mutBB(b=>{b.chart.accts[code]={name:nm.slice(0,60),cat,added:true,show:true}},1);menu=null;if(top){lvl='cat';cur=cat}},
-    addQ(v,isNew){addAt.q=v;api._q=v;render2()},_q:'',
+    addQ(v,isNew){addAt.q=v;api._q=v;GroveKeep.calm('',()=>{if(addAt)render2()})},_q:'',
     addWho(pid,typed){const P=people();const p=pid?P.find(x=>x.id===pid):{id:'',name:typed||'',role:typed||'',kind:'crew'};const ac=acctOf(curA);const L=LN();const ex=(L.A[curA]||[]).find(r=>r.k==='person'&&pid&&r.pid===pid);
       addAt.person=p;addAt.block=ex?ex.id:null;addAt.pick=[];addAt.unpaid=false;render2()},
     addPick(x,on){const s=new Set(addAt.pick);on?s.add(x):s.delete(x);addAt.pick=[...s];render2()},

@@ -584,7 +584,7 @@
     eset(k,v){mut(o=>{o.early=Object.assign({},o.early,{[k]:T(v)})})},
     // targets
     pickOpen(){pick=!pick;pickQ='';render();if(pick)setTimeout(()=>{const x=main.querySelector('input[aria-label="Find a festival"]');if(x)x.focus()},40)},
-    pickQ(v){pickQ=v;render()},pickSec(f,s){pickSec[f]=s;render()},
+    pickQ(v){pickQ=v;GroveKeep.calm('',render)},pickSec(f,s){pickSec[f]=s;render()},
     tadd(fid,sec,rd){const S=sh(fid);if(!S||S.status!=='active'){toast('That festival is kept out of + Target');return}const id=nid();mut(o=>{const p=plan(o);if(p.t.some(t=>t.fid===fid&&t.sec===sec))return false;p.t.push({id,fid,sec:sec||'',rd:rd||'B',yo:0,dl:'',nt:'',fs:'',fe:'',fee:'',my:'',tag:''})});
       safe(()=>L().target(fid,typeof PROD!=='undefined'&&PROD?PROD.id||(H()&&H().id):'',true))},
     tsel(id,ev){if(ev&&ev.target&&ev.target.closest&&ev.target.closest('a,button,input,select'))return;selT=selT===id?null:id;render()},
