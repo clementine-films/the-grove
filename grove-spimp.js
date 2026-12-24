@@ -22,6 +22,9 @@
      rf = Shot Plot's fixtures last taken or seen · gf = the rows from Shot Plot right after they were taken (null = rows
      made here, never replaced without a card) · shs = Shot Plot's shots last taken or seen, by its ids (before Dec 23:
      "SC|SH") · mix = Add Beside: the rows from Shot Plot carry fsp, the others are The Grove's own and are never touched ·
+     (Dec 24, rec 60: every imported plan is mix now) · pv = Shot Plot's rows as last taken or seen: only a row Shot Plot has
+     changed since is asked about · no = lines denied while others of the same change still wait · ign = the change Ignore was
+     pressed on (a later change asks again) ·
      den {<Shot Plot shot id>: the Light ID it was on when its move here was denied}. x.spd / x.spi: the same for a plan
      that isn't imported (denied / ignored). */
 (function(){
@@ -85,11 +88,33 @@
   function libAdd(rows,su){const lb=SEQ.lib||(SEQ.lib=lpLibDefault());lb.fix=lb.fix||{};
     for(const l of su.lt||[])if(l.n&&!(l.n in lb.fix))lb.fix[l.n]=+l.w||0;
     for(const r of rows){for(const k of ['role','grip','gel'])for(const v of r[k]||[])if(v&&!(lb[k]=lb[k]||[]).includes(v))lb[k].push(v)}}
+  const seenNow=(k,su)=>{k.sp.rf=rHash(su);k.sp.pv=norm(rowsOf(su)).map(r=>JSON.stringify(r));delete k.sp.no};
+  const some1=k=>{k.rows=(k.rows||[]).filter(r=>!empty(r)||r.pwr);if(!k.rows.length)k.rows=[{role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''}]};
   // new rows keep the power source of the row they replace (same fixture)
   function setRows(k,su){const old=(k.sp.mix?(k.rows||[]).filter(r=>r.fsp):k.rows||[]).slice();const rows=rowsOf(su);
     for(const r of rows){const i=old.findIndex(o=>o.pwr&&(o.fix||[]).some(f=>f.n===r.fix[0].n));if(i>=0){r.pwr=old[i].pwr;old.splice(i,1)}}
-    const own=k.sp.mix?(k.rows||[]).filter(r=>!r.fsp&&!empty(r)):[];if(k.sp.mix)rows.forEach(r=>{r.fsp=1});const all=own.concat(rows);
-    libAdd(rows,su);k.rows=all.length?all:[{role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''}];k.sp.rf=rHash(su);k.sp.gf=gHash(k)}
+    const own=k.sp.mix?(k.rows||[]).filter(r=>!r.fsp&&!empty(r)):[];rows.forEach(r=>{r.fsp=1});k.sp.mix=1;k.rows=own.concat(rows);some1(k);
+    libAdd(rows,su);seenNow(k,su);k.sp.gf=gHash(k)}
+  /* rec 60: what changed in Shot Plot's lights, row by row: [{id, k:'add'|'chg'|'rem', a: the row here, b: Shot Plot's}]. A row The
+     Grove added is never in it, and neither is one that differs only because it was edited here */
+  const rowKey=r=>JSON.stringify(norm([r])[0]||[]);const nm1=r=>((r.fix||[])[0]||{}).n||'';
+  function lines(k,su){const sp=k.sp,B=rowsOf(su).filter(r=>!empty(r)),pv=sp.pv?new Set(sp.pv):null,no=new Set(sp.no||[]);
+    const all=(k.rows||[]).filter(r=>!empty(r)),mix=!!sp.mix,A=mix?all.filter(r=>r.fsp):all.slice(),own=mix?all.filter(r=>!r.fsp):[],typed=!mix&&sp.gf==null;
+    const pairs=[],take=(b,t)=>{const i=A.findIndex(x=>t(x,b));if(i<0)return false;pairs.push([A[i],b]);A.splice(i,1);return true};let left=B;
+    left=left.filter(b=>!take(b,(x,y)=>rowKey(x)===rowKey(y)));
+    left=left.filter(b=>!take(b,(x,y)=>nm1(x)===nm1(y)&&JSON.stringify(x.role||[])===JSON.stringify(y.role||[])));left=left.filter(b=>!take(b,(x,y)=>nm1(x)===nm1(y)));
+    const out=[];for(const [a,b] of pairs)if(rowKey(a)!==rowKey(b)&&!(pv&&pv.has(rowKey(b))))out.push({k:'chg',a,b});
+    for(const b of left)if(!(pv&&pv.has(rowKey(b)))&&!own.some(o=>rowKey(o)===rowKey(b)))out.push({k:'add',b});
+    if(!typed)for(const a of A){if(pv&&![...pv].some(p=>p===rowKey(a)||JSON.parse(p)[1].some(f=>f[0]===nm1(a))))continue;out.push({k:'rem',a})}
+    out.forEach(o=>{o.id=hash(o.k+'|'+(o.a?rowKey(o.a):'')+'|'+(o.b?rowKey(o.b):''))});return out.filter(o=>!no.has(o.id))}
+  // the rows here get their marks once (from Shot Plot, or The Grove's own), then a line is taken by itself
+  function marks(k){if(k.sp.mix)return;if(k.sp.gf!=null)for(const r of k.rows||[])if(!empty(r))r.fsp=1;k.sp.mix=1}
+  function takeLine(k,o){marks(k);k.rows=k.rows||[];if(o.k==='rem')k.rows=k.rows.filter(r=>r!==o.a);
+    else if(o.k==='chg')Object.assign(o.a,{role:o.b.role,fix:o.b.fix,grip:o.b.grip,gel:o.b.gel,dim:o.b.dim,mount:o.b.mount,fsp:1});
+    else k.rows.push(Object.assign({},o.b,{fsp:1}));some1(k)}
+  function takeRows(k,su,hand){lines(k,su).forEach(o=>takeLine(k,o));marks(k);libAdd(rowsOf(su),su);seenNow(k,su);
+    if(!hand||JSON.stringify(norm(theirs(k)).map(String).sort())===JSON.stringify(norm(rowsOf(su)).map(String).sort()))k.sp.gf=gHash(k)}
+  const rowTxt=r=>{const f=(r.fix||[]).map(f=>`${f.n} ×${+f.q||1}`).join(', ');return [(r.role||[]).join(', '),f,(r.grip||[]).join(', '),(r.gel||[]).join(', '),r.dim,r.mount].filter(Boolean).join(' · ')};
   // a shot put on a Light ID, with its G&E sorted out as anywhere else
   const toL=(x,L)=>{if(x.light===L)return;if(!L&&window.lpGiveBack)lpGiveBack(x);x.light=L;if(L){if(SEQ.noL)delete SEQ.noL[x.sc];if(window.lpTakeGE)lpTakeGE(L,[x.id])}};
   const gone=(key,su)=>!!(SEQ.sgo||{})[key+'~'+su];const ungone=(key,su)=>{if(SEQ.sgo)delete SEQ.sgo[key+'~'+su]};
@@ -115,7 +140,7 @@
     if(!f)return {L,gone:true,wait:[{t:'gone'}],live:[]};M=M||byX();
     const {sc,su}=f;const live=[],wait=[];const seqd=Object.values(SEQ.shots).filter(x=>x.light===L&&held(x).length);
     if(hasLt(su)&&!seenRows(su,sp.rf)){const hand=sp.gf==null?handRows(k):!sameRows(k,sp.gf);
-      const wipe=!drawn(su)&&norm(theirs(k)).length>0&&norm(k.rows).length===norm(theirs(k)).length;if(hand||seqd.length||wipe)wait.push({t:'rows',su,hand,seqd,wipe});else live.push({t:'rows',su})}
+      const wipe=!drawn(su)&&norm(theirs(k)).length>0&&norm(k.rows).length===norm(theirs(k)).length;const ln=lines(k,su);if(ln.length&&(hand||seqd.length||wipe))wait.push({t:'rows',su,hand,seqd,wipe,ln});else live.push({t:'rows',su,hand})}
     /* shots, by their link (GS11): one that arrived in this setup goes on this Light ID, one that left it comes off, unless it
        went to another setup that has a Light ID, which takes it. A shot only Shot Plot has waits in the Suggested group */
     const seen=seenOf(sp,sc,su),here=new Set();
@@ -126,7 +151,7 @@
     return {L,sc,su,live,wait,seen}}
   function apply(L,ops,su,seen){const k=SEQ.key[L];const sp=k.sp;const shs=new Set(seen||[]);
     for(const op of ops){
-      if(op.t==='rows'){setRows(k,su);continue}
+      if(op.t==='rows'){takeRows(k,su,op.hand);continue}
       if(sp.den)delete sp.den[op.id];
       if(op.t==='seen')op.drop?shs.delete(op.id):shs.add(op.id);
       else if(op.t==='off'){if(op.x.light===L)toL(op.x,'');shs.delete(op.id)}
@@ -134,7 +159,7 @@
     sp.shs=[...shs]}
   // Deny: Shot Plot's state counts as seen; nothing here changes
   function seeOnly(L,ops,seen){const k=SEQ.key[L];const sp=k.sp;const shs=new Set(seen||[]);
-    for(const op of ops){if(op.t==='rows')sp.rf=rHash(op.su);else if(op.t==='off')shs.delete(op.id);else if(op.t==='on'){shs.add(op.id);(sp.den=sp.den||{})[op.id]=op.from}}sp.shs=[...shs]}
+    for(const op of ops){if(op.t==='rows'){marks(k);seenNow(k,op.su)}else if(op.t==='off')shs.delete(op.id);else if(op.t==='on'){shs.add(op.id);(sp.den=sp.den||{})[op.id]=op.from}}sp.shs=[...shs]}
   /* a sent shot moved to another Light ID in Shot Plot while the plan isn't imported, or in a setup with no Light ID of its own
      link here (Q6). Shot Plot says which Light ID (p.L) and what it was told last (b.L); taken only while that is still so here */
   function moves(M){const out=[];if(typeof SEQ==='undefined'||!SEQ||!SEQ.shots)return out;const h=H();
@@ -159,6 +184,7 @@
       for(const key of Object.keys(SEQ.spl||{}))if(!lk.has(key)){delete SEQ.spl[key];did=true}
       for(const L of Object.keys(SEQ.key)){const s=SEQ.key[L].sp;if(s&&!lk.has(s.key)){delete SEQ.key[L].sp;did=true}}
       if(turns(h))did=true;
+      for(const L of Object.keys(SEQ.key)){const s=SEQ.key[L].sp;if(s&&s.ign===true&&idx(s.key)){const d=diff(L);if(d&&d.wait.length){s.ign=sigOf(d);did=true}else{delete s.ign;did=true}}}
       const M=byX();for(const m of moves(M)){if(m.held.length)continue;toL(m.x,m.to);did=true;notes.push(m.to?`${shotNm(m.x)} moved to Light ID ${m.to} in Shot Plot`:`${shotNm(m.x)} taken off Light ID ${m.was} in Shot Plot`)}
       for(const l of L0){const st=(SEQ.spl||{})[l.id];if(!st||!st.on||!idx(l.id))continue;
         // new setups come in as new Light IDs, once they hold a light or a shot of the Shot List
@@ -179,8 +205,9 @@
 
   // ---- waiting cards
   const nm=x=>esc(shotNm(x));
+  const sigOf=d=>d.gone?'gone':hash(d.wait.map(o=>o.t==='rows'?'r'+rHash(o.su):o.t+o.id).sort().join('|'));
   function pending(){const out=[];if(typeof SEQ==='undefined'||!SEQ||!SEQ.key)return out;const M=byX();for(const m of moves(M))if(m.held.length)out.push({mv:m,ign:m.ign});
-    for(const L of Object.keys(SEQ.key)){const s=SEQ.key[L].sp;if(!s||!(SEQ.spl||{})[s.key])continue;const d=diff(L,M);if(d&&d.wait.length)out.push(Object.assign(d,{ign:!!s.ign}))}return out}
+    for(const L of Object.keys(SEQ.key)){const s=SEQ.key[L].sp;if(!s||!(SEQ.spl||{})[s.key])continue;const d=diff(L,M);if(d&&d.wait.length)out.push(Object.assign(d,{ign:s.ign===true||!!s.ign&&s.ign===sigOf(d)}))}return out}
   function mvCard(m){const ix=idx(m.key),ed=canEdit(),id=esc(m.x.id);
     return GroveChange.card({cls:'spi-gc',src:'SHOT PLOT · SHOT MOVED',who:[ix&&ix.by||'',ix&&ix.up?GroveChange.when(ix.up):''].filter(Boolean).join(', '),title:`${nm(m.x)} → ${m.to?'Light ID '+esc(m.to):'No Light ID'}`,
       rows:[['SEQUENCER',[`<div><b>${nm(m.x)}</b> ${m.to?`moves onto Light ID ${esc(m.to)}${m.was?` from ${esc(m.was)}`:''}`:`comes off Light ID ${esc(m.was)}`} · ${esc(dayTxt(m.held))}</div>`]]],
@@ -189,17 +216,19 @@
     if(how==='a'){toL(m.x,m.to);delete m.x.spi;if(h)h.note('seq',`Shot Plot change taken: ${shotNm(m.x)} ${m.to?'on Light ID '+m.to:'off Light ID '+m.was}`)}else if(how==='d'){m.x.spd=m.v;delete m.x.spi;if(h)h.note('seq',`Shot Plot change denied on ${shotNm(m.x)}`)}else m.x.spi=m.v;
     render();if(h)h.flush()}
   function card(d){if(d.mv)return mvCard(d.mv);const s=SEQ.key[d.L].sp;const ed=canEdit();const ix=idx(s.key);const by=ix&&ix.by?ix.by:'';
-    const title=`Sc ${esc(s.sc)} · ${esc(d.su?d.su.name:s.name)} → Light ID ${esc(d.L)}`;let rows;
+    const title=`Sc ${esc(s.sc)} · ${esc(d.su?d.su.name:s.name)} → Light ID ${esc(d.L)}`;let rows,many=false;
     if(d.gone)rows=[['LIGHTING PLAN',[`Removed in Shot Plot. Accept takes Light ID ${esc(d.L)} out and its shots off it; Deny keeps it here, no longer linked.`]]];
-    else{const lp=[],sq=[];
+    else{const lp=[],sq=[];const n=d.wait.reduce((q,o)=>q+(o.t==='rows'?o.ln.length:1),0);many=n>1;
+      const line=(id,t)=>ed&&n>1?`<div class="spi-ln"><span>${t}</span><button type="button" aria-label="Accept This Line" onclick="spiLine('${esc(d.L)}','${esc(id)}','a')">Accept</button><button type="button" aria-label="Deny This Line" onclick="spiLine('${esc(d.L)}','${esc(id)}','d')">Deny</button></div>`:`<div>${t}</div>`;
       for(const o of d.wait){
-        if(o.t==='rows')lp.push(`<div><b>Fixtures</b> ${esc(fixSum(SEQ.key[d.L].rows))} <b class="hot">→</b> ${esc(fixSum((s.mix?(SEQ.key[d.L].rows||[]).filter(r=>!r.fsp):[]).concat(rowsOf(o.su))))}</div><div>${o.wipe?`Accept empties Light ID ${esc(d.L)}.`:''}${o.hand?(s.gf==null?' These rows were typed here.':' Rows edited here since they came from Shot Plot.'):o.seqd.length?' Its shots are in a shooting order: '+esc([...new Set(o.seqd.map(x=>dayTxt(held(x))))].join(', '))+'.':''}</div>`);
-        else if(o.t==='on')sq.push(`<div><b>${nm(o.x)}</b> moves onto Light ID ${esc(d.L)}${o.from?` from ${esc(o.from)}`:''} · ${esc(dayTxt(held(o.x)))}</div>`);
-        else if(o.t==='off')sq.push(`<div><b>${nm(o.x)}</b> comes off Light ID ${esc(d.L)} · ${esc(dayTxt(held(o.x)))}</div>`)}
+        if(o.t==='rows'){for(const n of o.ln)lp.push(line(n.id,n.k==='add'?`<b>Added</b> ${esc(rowTxt(n.b))}`:n.k==='rem'?`<b>Removed</b> ${esc(rowTxt(n.a))}`:`<b>Changed</b> ${esc(rowTxt(n.a))} <b class="hot">→</b> ${esc(rowTxt(n.b))}`));
+          lp.push(`<div>${o.wipe?`Accept empties Light ID ${esc(d.L)}.`:''}${o.hand?(s.gf==null?' These rows were typed here.':' Rows edited here since they came from Shot Plot.'):o.seqd.length?' Its shots are in a shooting order: '+esc([...new Set(o.seqd.map(x=>dayTxt(held(x))))].join(', '))+'.':''}</div>`)}
+        else if(o.t==='on')sq.push(line('s:'+o.id,`<b>${nm(o.x)}</b> moves onto Light ID ${esc(d.L)}${o.from?` from ${esc(o.from)}`:''} · ${esc(dayTxt(held(o.x)))}`));
+        else if(o.t==='off')sq.push(line('s:'+o.id,`<b>${nm(o.x)}</b> comes off Light ID ${esc(d.L)} · ${esc(dayTxt(held(o.x)))}`))}
       rows=[['LIGHTING PLAN',lp],['SEQUENCER',sq]]}
     const L=esc(d.L);
     return GroveChange.card({cls:'spi-gc',src:d.gone?'SHOT PLOT · SETUP REMOVED':'SHOT PLOT · SETUP CHANGED',who:[by,ix&&ix.up?GroveChange.when(ix.up):''].filter(Boolean).join(', '),title,rows,
-      btns:ed?[{l:'Accept',p:1,on:`spiDo('${L}','a')`},{l:'Deny',on:`spiDo('${L}','d')`},d.ign?null:{l:'Ignore',on:`spiDo('${L}','i')`},d.gone?null:{l:'Review Shot Plot',on:`spiReview('${L}')`}]:(d.gone?[]:[{l:'Review Shot Plot',on:`spiReview('${L}')`}])})}
+      btns:ed?[{l:many?'Accept All':'Accept',p:1,on:`spiDo('${L}','a')`},{l:many?'Deny All':'Deny',on:`spiDo('${L}','d')`},d.ign?null:{l:'Ignore',on:`spiDo('${L}','i')`},d.gone?null:{l:'Review Shot Plot',on:`spiReview('${L}')`}]:(d.gone?[]:[{l:'Review Shot Plot',on:`spiReview('${L}')`}])})}
   function cards(day){let P=pending();if(day!=null)P=P.filter(d=>d.mv?d.mv.held.includes(day):d.gone?Object.values(SEQ.shots).some(x=>x.light===d.L&&held(x).includes(day)):d.wait.some(o=>(o.x&&held(o.x).includes(day))||(o.seqd&&o.seqd.some(x=>held(x).includes(day)))));
     if(!P.length||!window.GroveChange)return '';const now=P.filter(d=>!d.ign),wt=P.filter(d=>d.ign);
     return now.map(card).join('')+(wt.length?`<details class="spk-wait spi-wait"${WO?' open':''} ontoggle="GroveSPI.wo(this.open)"><summary>Waiting · ${wt.length}</summary>${GroveChange.list('IGNORED FOR NOW',wt.map(card))}</details>`:'')}
@@ -208,11 +237,18 @@
     if(d.gone){const key=k.sp.key,su=k.sp.su;const st=spl()[key];if(st&&how!=='i'){st.out=(st.out||[]).filter(x=>x!==su).concat(su)}
       if(how==='a'){for(const x of Object.values(SEQ.shots))if(x.light===L){if(window.lpGiveBack)lpGiveBack(x);x.light=''}if(window.lpSel===L)window.lpSel=null;delete SEQ.key[L];if(h)h.note('seq',`Light ID ${L} taken out (setup removed in Shot Plot)`)}
       else if(how==='d'){delete k.sp;if(h)h.note('seq',`Light ID ${L} kept, no longer linked to Shot Plot`)}
-      else if(how==='i')k.sp.ign=true}
+      else if(how==='i')k.sp.ign='gone'}
     else if(how==='a'){apply(L,d.wait,d.su,d.seen);delete k.sp.ign;if(h)h.note('seq',`Shot Plot change taken on Light ID ${L} (${nmS})`)}
     else if(how==='d'){seeOnly(L,d.wait,d.seen);delete k.sp.ign;if(h)h.note('seq',`Shot Plot change denied on Light ID ${L} (${nmS})`)}
-    else if(how==='i')k.sp.ign=true;
+    else if(how==='i')k.sp.ign=sigOf(d);
     render();if(h)h.flush()}
+  // one line of a card decided by itself; when the last one is, the change counts as seen
+  function decideLine(L,id,how){if(!canEdit())return;const d=pending().find(x=>x.L===L);if(!d||d.gone)return;const k=SEQ.key[L],h=H(),nmS=k.sp.name;
+    if(id.startsWith('s:')){const op=d.wait.find(o=>o.t!=='rows'&&'s:'+o.id===id);if(!op)return;if(how==='a')apply(L,[op],d.su,d.seen);else seeOnly(L,[op],d.seen)}
+    else{const op=d.wait.find(o=>o.t==='rows'),o=op&&op.ln.find(x=>x.id===id);if(!o)return;if(how==='a'){takeLine(k,o);libAdd(o.b?[o.b]:[],{lt:(op.su.lt||[]).filter(l=>o.b&&l.n===nm1(o.b))})}else{marks(k);k.sp.no=(k.sp.no||[]).concat(id)}
+      if(!lines(k,op.su).length){seenNow(k,op.su);if(!op.hand)k.sp.gf=gHash(k)}else if(!op.hand)k.sp.gf=gHash(k)}
+    delete k.sp.ign;if(h)h.note('seq',`Shot Plot change ${how==='a'?'taken':'denied'} on Light ID ${L} (${nmS}), one line`);render();if(h)h.flush()}
+  window.spiLine=decideLine;
   function review(L){const k=SEQ.key[L];if(!k||!k.sp)return;SPD().go({key:k.sp.key,su:k.sp.su})}
 
   // ---- the import list (first import, and later: bring a left-out setup in or take one out)
@@ -311,6 +347,7 @@
 .spi-t select.btn{font-size:12px;padding:3px 6px}
 .spi-sh{display:inline-block;border:1.5px solid #111;padding:1px 6px;margin:0 4px 4px 0;font-weight:900;white-space:nowrap}
 .spi-sh i{font-style:normal;font-weight:900;font-size:10.5px;color:#bd5103}.spi-sh i.d{color:#111;font-weight:700}
+.spi-ln{display:flex;gap:8px;align-items:baseline;padding:4px 0}.spi-ln>span{flex:1;min-width:0}.spi-ln button{font:700 11.5px Lato,sans-serif;padding:3px 9px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;flex:none}
 .spi-w{font-weight:700;font-size:11.5px;margin-top:3px;color:#bd5103}
 .spi-lk{font:900 10.5px Lato,sans-serif;letter-spacing:.05em}
 .spi-keep{display:block;margin-top:6px}.spi-keep select{font:700 11.5px Lato,sans-serif;border:1.5px solid #111;padding:2px 4px;background:#fff}

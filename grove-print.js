@@ -109,6 +109,8 @@
   async function paginate(sec,bw,tick){
     if(sec.dataset.hs)return GroveHouse.lay(sec.dataset.hs,host(),bw,tick);   // the four prints with their own look (grove-house.js)
     const ori=sec.classList.contains('portrait')?'portrait':'landscape';const pages=[];
+    // script pages (sides, lined script): each is a whole sheet of its own, with nothing of The Grove's on it (rec 62)
+    if(sec.querySelector(':scope>.rawpg')){const css=sec.querySelector(':scope>style');for(const x of [...sec.querySelectorAll(':scope>.rawpg')]){const b=blank(ori,bw);b.p.style.padding='0';b.c._h=SZ[ori][1]+'in';if(css)b.c.appendChild(css.cloneNode(true));b.c.appendChild(x);b.raw=1;pages.push(b)}return pages}
     if(sec.classList.contains('prcover')){const b=blank(ori,bw);b.c.innerHTML=sec.innerHTML;b.p.classList.add('prcover');if(sec.dataset.hcov){b.p.classList.add('hw');b.p.style.setProperty('--t',GroveHouse.theme());if(GroveHouse.theme()==='#111111')b.p.classList.add('ink');b.house=1;b.foot=sec.dataset.hcov}pages.push(b);return pages}
     // a print that keeps its layout under the shared header and footer (GroveHouse.wrap)
     const hw=sec.dataset.hw?GroveHouse.wrapOf(sec.dataset.hw):null,hcl=hw?[...sec.classList].filter(c=>!/^(prpage|portrait|landscape|bw)$/.test(c)).join(' '):'';let n0=0;
@@ -161,7 +163,7 @@
     const N=out.length;
     // page references (e.g. the budget Topsheet's Page column): [data-pgof=k] shows the page where [data-pgcat=k] first lands
     {const pg={};out.forEach((b,i)=>b.c.querySelectorAll('[data-pgcat]').forEach(x=>{if(!pg[x.dataset.pgcat])pg[x.dataset.pgcat]=i+1}));out.forEach(b=>b.c.querySelectorAll('[data-pgof]').forEach(x=>{x.textContent=pg[x.dataset.pgof]||''}))}
-    out.forEach((b,i)=>{
+    out.forEach((b,i)=>{if(b.raw)return;
       if(opt.light){const im=document.createElement('img');im.className='prlight';im.src=opt.light;b.p.appendChild(im)}
       const f=document.createElement('div');f.className='pgf';if(b.house){f.innerHTML=GroveHouse.foot(b,i,N,opt.prep);b.p.appendChild(f);return}
       const noMk=opt.noMark||(typeof wmCfgB==='function'&&wmCfgB().mark===false);f.innerHTML=`${noMk?'<span style="min-width:60px"></span>':'<span class="mk">Clementine Films • The Grove</span>'}<span class="pf">${b.foot!=null?b.foot:(opt.prep||'')}</span><span class="pn">${b.grp?`${out.slice(0,i+1).filter(x=>x.grp===b.grp).length} of ${out.filter(x=>x.grp===b.grp).length}`:`${i+1} of ${N}`}</span>`;

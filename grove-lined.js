@@ -50,10 +50,11 @@
     if(r.bc!=null&&L[f.b]&&L[f.b].t===t1&&r.bc<=L[f.b].t.length)o.bc=r.bc;return o}
   function sync(){if(!SEQ)return false;SEQ.lnh=SEQ.lnh||{};let changed=false;
     for(const sh of Object.values(SEQ.shots)){if(!sh.ln||!sh.ln.length)continue;const sc=sh.sc;const h=hash((SCRIPTS[sc]||{}).text);
-      if(SEQ.lnh[sc]===h)continue;const L=lines(sc);
-      const keep=[];for(const r of sh.ln){const f=L.length?refind(r,L):null;if(!f)continue;keep.push(keepCut(r,f,L))}
-      sh.ln=merge(keep,L);changed=true}
-    for(const sc in SCRIPTS){const h=hash(SCRIPTS[sc].text);if(SEQ.lnh[sc]!==h&&Object.values(SEQ.shots).some(x=>String(x.sc)===String(sc)&&x.ln&&x.ln.length)){SEQ.lnh[sc]=h;changed=true}}
+      if(SEQ.lnh[sc]===h)continue;const L=lines(sc);if(!L.length)continue;// no text for the scene right now: its links wait
+      const keep=[],lost=[];for(const r of sh.ln){const f=refind(r,L);if(!f){lost.push({t:(r.t||[]).slice(),a:r.a,b:r.b,at:Date.now()});continue}keep.push(keepCut(r,f,L))}
+      // words a new draft took out: the shot is marked Reline until it's lined again or told it's fine (rec 61)
+      if(lost.length)sh.rl=(sh.rl||[]).concat(lost);sh.ln=merge(keep,L);changed=true}
+    for(const sc in SCRIPTS){if(!lines(sc).length)continue;const h=hash(SCRIPTS[sc].text);if(SEQ.lnh[sc]!==h&&Object.values(SEQ.shots).some(x=>String(x.sc)===String(sc)&&x.ln&&x.ln.length)){SEQ.lnh[sc]=h;changed=true}}
     for(const sc in SEQ.lnh)if(!SCRIPTS[sc]){delete SEQ.lnh[sc];changed=true}
     return changed}
   // overlapping or touching links join; t is rebuilt from the script lines (L)
@@ -117,6 +118,18 @@
       <div class="lnbox" id="lnbox" tabindex="0" role="listbox" aria-label="Script lines · ↑ ↓ pick a line, ⇧ to add lines, Return links, Delete unlinks" onmousedown="lnDown(event)" onmouseup="lnUp(event)">${linedHTML(x.sc,{cur:x.id,inter:true})}</div>
       ${mine.length?`<div class="lnlist">${mine.map((r,i)=>`<div class="lnli"><b>${rangeTxt(r)}</b><span>${esc(firstTxt(r))}${r.t.length>1?' … '+esc(lastTxt(r)):''}</span><button type="button" onclick="lnUnlink('${x.id}',${i})">Unlink</button></div>`).join('')}</div>`:''}</div>`}
   window.lnPanelHTML=panelHTML;
+  const can=()=>{const h=window.GroveBoard&&GroveBoard.handle();return !h||h.canEdit(['seq'])};
+  const lostTxt=r=>{const t=(r.t||[]).filter(Boolean);return t.length>1?`${t[0]} … ${t[t.length-1]}`:t[0]||''};
+  window.lnRelined=id=>{const L=id?[SEQ.shots[id]]:Object.values(SEQ.shots);for(const x of L)if(x)delete x.rl;render()};
+  window.lnGo=id=>{const x=SEQ.shots[id];if(!x)return;seqSel=id;render();setTimeout(()=>{const b=document.getElementById('lnbox');if(b)b.scrollIntoView({block:'center'})},60)};
+  // the mark on the shot (Shot List and Day Shooting Order), its old words in the panel, and one card at the top of both
+  function relineUI(){if(typeof page==='undefined'||!GroveBoard.tool||GroveBoard.tool()!=='seq')return;const m=document.getElementById('main');if(!m)return;m.querySelectorAll('.lnrl').forEach(x=>x.remove());
+    const on=typeof PROD!=='undefined'&&PROD&&(page==='Shot List'||page==='Day Shooting Order');const L=on?(typeof seqShots==='function'?seqShots():Object.values(SEQ.shots)).filter(x=>x.rl&&x.rl.length):[];
+    for(const x of L)for(const r of m.querySelectorAll(`tr[data-shot="${CSS.escape(x.id)}"],tr[data-id="${CSS.escape(x.id)}"]`)){const c=r.querySelector('td[data-col="act"],td.act')||r.cells[r.cells.length>3?3:0];if(c)c.insertAdjacentHTML('beforeend','<span class="lnrl lnrt">Reline</span>')}
+    if(L.length&&window.GroveChange){const T=x=>`<div class="spi-ln"><span><b>${esc(shotNm(x))}</b> ${x.rl.map(r=>'“'+esc(lostTxt(r))+'”').join(', ')}</span><button type="button" onclick="lnGo('${x.id}')">Reline</button>${can()?`<button type="button" onclick="lnRelined('${x.id}')">Dismiss</button>`:''}</div>`;
+      const c=document.createElement('div');c.className='lnrl';c.innerHTML=GroveChange.card({src:'SCRIPT · LINES NO LONGER IN THE SCENE',title:'Shots To Reline',rows:[['SEQUENCER',L.map(T)]],btns:can()&&L.length>1?[{l:'Dismiss All',on:'lnRelined()'}]:[]});const h=m.querySelector('.ph1');h?h.after(c):m.prepend(c)}
+    const x=seqSel&&SEQ.shots[seqSel],s=document.querySelector('#pp .lnsec .lnhd');document.querySelectorAll('#pp .lnrl').forEach(z=>z.remove());
+    if(s&&x&&x.rl&&x.rl.length)s.insertAdjacentHTML('afterend',`<div class="lnrl lnrp"><span class="lnrt">Reline</span>${x.rl.map(r=>`<span>“${esc(lostTxt(r))}”</span>`).join('')}${can()?`<button type="button" onclick="lnRelined('${x.id}')">Dismiss</button>`:''}</div>`)}
 
   // picking lines: click, Shift-click, or drag across lines
   let downAt=null;
@@ -145,7 +158,7 @@
     pick=Object.assign({id:x.id,sc:x.sc},P);render()};
   window.lnClear=()=>{pick=null;render()};
   window.lnLink=()=>{const x=SEQ.shots[seqSel];if(!x)return;if(!pick||pick.id!==x.id){toast('Click a line in the script, or drag across lines, then link them');return}const L=lines(x.sc);
-    x.ln=merge((x.ln||[]).concat([{a:pick.a,ac:pick.ac,b:pick.b,bc:pick.bc}]),L);
+    delete x.rl;x.ln=merge((x.ln||[]).concat([{a:pick.a,ac:pick.ac,b:pick.b,bc:pick.bc}]),L);
     SEQ.lnh=SEQ.lnh||{};SEQ.lnh[x.sc]=hash((SCRIPTS[x.sc]||{}).text);pick=null;render()};
   window.lnUnlink=(id,i)=>{const x=SEQ.shots[id];if(!x||!x.ln)return;x.ln.splice(i,1);render()};
   // keys in the Script box (K38): ↑ ↓ pick the line above or below, ⇧↑ ⇧↓ add lines, Return links them, Delete unlinks
@@ -178,6 +191,7 @@
   window.GroveLined={lines,weights,covers,sync,hash,merge};
 
   const css=`
+.lnrt{display:inline-block;margin-left:6px;font:900 10px Lato,sans-serif;border:1.5px solid #bd5103;color:#bd5103;background:#fff;padding:0 4px;white-space:nowrap}.lnrp{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px;margin-bottom:8px}.lnrp .lnrt{margin-left:0}.lnrp button{background:none;border:0;padding:0;font:900 12px Lato,sans-serif;color:#bd5103;cursor:pointer}@media print{.lnrl{display:none!important}}
 .lnsec .lnhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.lnsec .lnhd h3{margin:0}
 .lnsec .lnhd .btn.idle{background:#fff;color:#111;border:1.5px solid #111}
 .lnpk{display:flex;align-items:center;gap:10px;font:900 12px Lato,sans-serif;color:#bd5103;margin:-2px 0 6px}
@@ -208,7 +222,7 @@
   const _r=render;render=function(){const box=document.getElementById('lnbox');const top=box?box.scrollTop:null;
     if(typeof PROD!=='undefined'&&PROD&&!SCN&&sync()){}
     if(pick&&(!SEQ.shots[pick.id]||pick.id!==seqSel))pick=null;
-    _r();const nb=document.getElementById('lnbox');if(!nb)return;
+    _r();try{relineUI()}catch(x){console.error(x)}const nb=document.getElementById('lnbox');if(!nb)return;
     if(lastSel!==seqSel){lastSel=seqSel;const on=nb.querySelector('.lnb.on');if(on)nb.scrollTop=Math.max(0,on.offsetTop-30);else nb.scrollTop=0}
     else if(top!=null)nb.scrollTop=top};
 })();

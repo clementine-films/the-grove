@@ -8,8 +8,7 @@
    Page state (tab) survives a refresh in sessionStorage 'g.slTab'. */
 (function(){
   'use strict';
-  const REVC=[['White','#ffffff'],['Blue','#a8c8f5'],['Pink','#f6c1d5'],['Yellow','#fbe58b'],['Green','#bfe3ad'],['Goldenrod','#e6b64a'],['Buff','#efd9b0'],['Salmon','#f4a98f'],['Cherry','#e0697b']];
-  const col=i=>REVC[Math.min(i,REVC.length-1)];
+  const col=i=>revCol(i);// the one list (index.html)
   const e=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const a=v=>e(JSON.stringify(v));
   const H=()=>window.GroveBoard&&GroveBoard.handle();
@@ -46,8 +45,10 @@
       for(const x of ver.rows){if(x.cut){cut.add(x.k);continue}const base=SEQ.shots[x.k];had[x.k]=x.k in SEQ.shots;saved[x.k]=base;
         SEQ.shots[x.k]=Object.assign({},base||{id:x.k,blk:null,reh:null,reset:'Normal',ov:null,notes:'',dn:[]},{id:x.k,sc:x.sc,sh:x.sh,type:x.type,lens:x.lens,rig:x.rig,mv:x.mv,light:x.light,act:x.act,cast:x.cast,tk:x.tk});
         if(!base)added.push(x.k)}
-      let rows=rows0.filter(r=>!(r.t==='SHOT'&&cut.has(r.id)));const w=rows.findIndex(r=>r.t==='BAN'&&/^WRAP/i.test(r.label||''));
-      const add=added.filter(k=>!rows.some(r=>r.id===k)).map(k=>({t:'SHOT',id:k,ov:{},tot:null}));rows=w<0?rows.concat(add):rows.slice(0,w).concat(add,rows.slice(w));
+      let rows=rows0.filter(r=>!(r.t==='SHOT'&&cut.has(r.id)));
+      const add=added.filter(k=>!rows.some(r=>r.id===k)),at=Object.fromEntries(ver.rows.map(x=>[x.k,x.af]));rows=rows.slice();
+      // rec 58: after the shot it was added under; one with no place (added before this, or that shot is gone) goes before Wrap
+      for(const k of add){const n={t:'SHOT',id:k,ov:{},tot:null};let i=at[k]?rows.findIndex(r=>r.t==='SHOT'&&r.id===at[k]):-1;if(i>=0)i++;else{i=rows.findIndex(r=>r.t==='BAN'&&/^WRAP/i.test(r.label||''));if(i<0)i=rows.length}rows.splice(i,0,n)}
       sd.rows=rows;return fn()}
     finally{sd.rows=rows0;for(const k in saved){if(had[k])SEQ.shots[k]=saved[k];else delete SEQ.shots[k]}}}
   if(typeof _calc==='function')window.seqCalc=seqCalc=function(d){return overlay(d,curOf(d),()=>_calc.apply(this,arguments))};
@@ -142,7 +143,7 @@
     let h=`<table class="rv-t"><colgroup>${C.map(c=>`<col ${c[2]?`style="width:${c[2]}"`:''}>`).join('')}<col style="width:26px"></colgroup><thead><tr>${C.map(c=>`<th class="${c[3]||''}">${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>`;
     const by={};rows.forEach(x=>(by[x.sc]=by[x.sc]||[]).push(x));for(const k in by)by[k].sort((p,q)=>String(p.name).localeCompare(String(q.name),undefined,{numeric:true}));
     for(const sc of Object.keys(by).sort(scCmp_)){h+=`<tr class="sc"><td colspan="${C.length+1}">${scHead(sc)}</td></tr>`;
-      for(const x of by[sc]){const mk=!!D[x.k];h+=`<tr class="${x.add?'added':''} ${x.ns||x.cut?'gone':''}">${C.map(c=>cell(x,c)).join('')}<td class="ast">${edit?`<button class="rv-x" title="${x.add?'Remove':x.cut?'Put back':'Omit'}" aria-label="${x.add?'Remove':x.cut?'Put back':'Omit'} ${e(x.name)}" onclick="GroveRev.cut(${d},${a(pre.id)},${a(x.k)})">${x.cut?'↺':'×'}</button>`:''}${mk?'*':''}</td></tr>`}}
+      for(const x of by[sc]){const mk=!!D[x.k];h+=`<tr data-k="${e(x.k)}" class="${x.add?'added':''} ${x.ns||x.cut?'gone':''}">${C.map(c=>cell(x,c)).join('')}<td class="ast">${edit?`<button class="rv-x" title="${x.add?'Remove':x.cut?'Put back':'Omit'}" aria-label="${x.add?'Remove':x.cut?'Put back':'Omit'} ${e(x.name)}" onclick="GroveRev.cut(${d},${a(pre.id)},${a(x.k)})">${x.cut?'↺':'×'}</button>`:''}${mk?'*':''}</td></tr>`}}
     const gone=Object.keys(D).filter(k=>D[k].gone);for(const k of gone){const b=B[k];if(!b)continue;h+=`<tr class="gone"><td class="nm"><b>${e(b.name)}</b></td><td colspan="${C.length-1}"><span class="rv-tag om">Not in this version</span></td><td class="ast">*</td></tr>`}
     if(edit){const scs=[...new Set(dayShots(d).map(id=>String(SEQ.shots[id].sc)).concat(rows.map(x=>String(x.sc))))].sort(scCmp_);
       h+=`<tr><td colspan="${C.length+1}"><div class="rv-add"><select id="rvAddSc" aria-label="Scene for the new shot">${scs.map(s=>`<option>${e(s)}</option>`).join('')}</select><button class="btn" onclick="GroveRev.add(${d},${a(pre.id)},document.getElementById('rvAddSc').value)">+ Shot In This Revision</button></div></td></tr>`}
@@ -233,6 +234,10 @@
   // a shot as the day uses it: the current revision's values over the Shot List's
   function shotFor(d,k){const v=curOf(d);const x=v&&v.rows.find(y=>y.k===k);if(!x||x.cut)return null;
     return Object.assign({},SEQ.shots[k]||{id:k,blk:null,reh:null,reset:'Normal',ov:null,notes:'',dn:[]},{id:k,sc:x.sc,sh:x.sh,type:x.type,lens:x.lens,rig:x.rig,mv:x.mv,light:x.light,act:x.act,cast:x.cast,tk:x.tk})}
+  // the row the cursor was last in, for a shot added there: its own scene's; else the scene's last shot of the day
+  let lastRow=null;document.addEventListener('focusin',ev=>{const t=ev.target,tr=t&&t.closest&&t.closest('.rv-t tr[data-k]');if(tr)lastRow=tr.dataset.k});
+  function under(d,v,sc){const on=v.rows.filter(x=>!x.cut);const x=on.find(y=>y.k===lastRow);if(x&&String(x.sc)===sc)return x.k;
+    const ord=dayShots(d);const L=on.filter(y=>String(y.sc)===sc&&ord.includes(y.k)).sort((p,q)=>ord.indexOf(p.k)-ord.indexOf(q.k));const add=on.filter(y=>String(y.sc)===sc&&y.add);return add.length?add[add.length-1].k:L.length?L[L.length-1].k:''}
   window.GroveRev={versions,REVC,find,shotFor,
     tab(t){tab=t==='rv'?'rv':'sl';try{sessionStorage.setItem('g.slTab',tab)}catch(x){}cmp=null;menuOpen=false;if(typeof seqSel!=='undefined')seqSel=null;draw()},
     day(v){rDay=+v;rSel='master';cmp=null;menuOpen=false;draw()},
@@ -243,9 +248,9 @@
       const id='v'+nid();r.v.push({id,col:n,at:today(),by,rows});rSel=id;cmp=null;save();draw()},
     set(d,vid,k,f,val){if(!need())return;const v=verRec(d,vid);if(!v)return;const x=v.rows.find(y=>y.k===k);if(!x)return;val=String(val??'');
       if(f==='type'||f==='mv')x[f]=val.split(',').map(s=>s.trim()).filter(Boolean);else if(f==='tk')x.tk=val.trim()===''?'':Math.max(0,Math.round(+val||0));else x[f]=val.trim();save();draw()},
-    add(d,vid,sc){if(!need())return;const v=verRec(d,vid);if(!v)return;sc=String(sc);const used=Object.values(SEQ.shots).filter(x=>String(x.sc)===sc).map(x=>x.sh).concat(v.rows.filter(x=>String(x.sc)===sc).map(x=>x.sh));
+    add(d,vid,sc){if(!need())return;const v=verRec(d,vid);if(!v)return;sc=String(sc);const af=under(d,v,sc);const used=Object.values(SEQ.shots).filter(x=>String(x.sc)===sc).map(x=>x.sh).concat(v.rows.filter(x=>String(x.sc)===sc).map(x=>x.sh));
       const sh=nextShotLetter(used);
-      v.rows.push({k:'rv'+nid(),sc,sh,type:[],lens:'',rig:'',mv:[],light:'',act:'',cast:((S[sc]||{}).cast||[]).slice(),tk:'',add:1});save();draw();setTimeout(()=>{const L=document.querySelectorAll('.rv-t td.ac input');if(L.length)L[L.length-1].focus()},40)},
+      v.rows.push({k:'rv'+nid(),...(af?{af}:{}),sc,sh,type:[],lens:'',rig:'',mv:[],light:'',act:'',cast:((S[sc]||{}).cast||[]).slice(),tk:'',add:1});save();draw();setTimeout(()=>{const L=document.querySelectorAll('.rv-t td.ac input');if(L.length)L[L.length-1].focus()},40)},
     cut(d,vid,k){if(!need())return;const v=verRec(d,vid);if(!v)return;const x=v.rows.find(y=>y.k===k);if(!x)return;if(x.add)v.rows=v.rows.filter(y=>y.k!==k);else if(x.cut)delete x.cut;else x.cut=1;save();draw()},
     cur(d,vid){if(!need())return;const r=RW(d);r.cur=vid||null;menuOpen=false;save();draw()},
     del(d,vid){if(!need())return;menuOpen=false;const v=verRec(d,vid);if(!v)return;const nm=col(v.col)[0]+' Rev.';

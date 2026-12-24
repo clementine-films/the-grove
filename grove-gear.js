@@ -54,9 +54,11 @@
     for(const k in out){const o=out[k];const v=Object.values(o.days);o.q=v.length?Math.max(...v):o.all}
     return out}
   // the differences "Send to Equipment" would make
+  // a count denied line by line isn't owed again until the plan calls for something else
+  const wsig=w=>JSON.stringify([w.q,w.days]);
   function diff(){const W=wanted(),I=G().items;const linked={};for(const id in I)if(I[id].src==='plan')linked[I[id].key]=id;
     const add=[],upd=[],rem=[],rev=[];
-    const R=G().rej;for(const k in W){if(R[k])continue;const id=linked[k];if(!id){add.push(k);continue}const it=I[id];if((it.pq!=null?it.pq:it.ed?null:it.q)!==W[k].q||JSON.stringify(it.days||{})!==JSON.stringify(W[k].days))upd.push(k)}
+    const R=G().rej;for(const k in W){if(R[k])continue;const id=linked[k];if(!id){add.push(k);continue}const it=I[id];if((it.pq!=null?it.pq:it.ed?null:it.q)!==W[k].q||JSON.stringify(it.days||{})!==JSON.stringify(W[k].days))if(it.skip!==wsig(W[k]))upd.push(k)}
     for(const k in linked)if(!W[k]){const it=I[linked[k]];if(it.review)continue;(touched(it)&&!it.hide?rev:rem).push(k)}
     return {W,linked,add,upd,rem,rev}}
   window.eqDiff=diff;
@@ -64,6 +66,7 @@
   // review step: lines to add can be renamed, moved, recounted or rejected (✕). A rejected line stays rejected on
   // later sends, like a rejected tag in Script Desk; restore it from "Rejected" on the Equipment page.
   let rejNow={},mgNow={};
+  function keep(id){const it=G().items[id];const o={};if(Object.keys(it.days||{}).length||Object.keys(it.od||{}).length)for(const d of allDays())o[d]=on(it,d);it.review=false;it.src='hand';it.od=o;it.days={};it.base=num(it.q);for(const k of ['key','keys','mg','pq','skip'])delete it[k]}
   function sendModal(){rejNow={};mgNow={};typed={};drawSend()}
   // what a new line looks like: one already in Equipment, or one above it in this list
   function twin(k,D){const I=G().items,n=D.W[k].name;const id=Object.keys(I).find(i=>!I[i].hide&&!I[i].review&&(near(I[i].name,n)||keysOf(I[i]).some(x=>near(x.replace(/^[a-z]+:/,''),n))));if(id)return {id,name:I[id].name};
@@ -76,11 +79,13 @@
     const addRow=k=>{const w=D.W[k],x=rejNow[k],t=x?null:twin(k,D);if(t&&mgNow[k])return `<div class="eqdr" data-k="${esc(k)}"><span class="eqdn">${esc(w.name)} → <b>${esc(t.name)}</b></span><button class="eqlink" onclick="eqMgNow('${esc(k)}',false)">Undo</button></div>`;return `<div class="eqdr${x?' rej':''}" data-k="${esc(k)}">${x?`<span class="eqdn"><s>${esc(w.name)}</s></span><button class="eqlink" onclick="eqRejNow('${esc(k)}',false)">Undo</button>`:
       `<input class="eqdn" id="eqN_${esc(k)}" value="${esc(w.name)}" aria-label="Item">${dsel(esc(k),w.dept)}<input class="eqq" type="number" min="0" id="eqQ_${esc(k)}" value="${w.q}" aria-label="Qty"><b class="sqx" title="Reject this line" onclick="eqRejNow('${esc(k)}',true)">✕</b>`}</div>${t?`<div class="eqtw"><span>Same As <b>${esc(t.name)}</b>?</span><button class="btn sm or" onclick="eqMgNow('${esc(k)}',true)">Merge</button></div>`:''}`};
     const updTxt=(it,w)=>{const a=[],p=planQ(it);if(it.ed)a.push(`Yours ${it.q} Stays · Plan ${p===w.q?w.q:p+' → '+w.q}`);else if(p!==w.q)a.push(`Qty: ${p} → ${w.q}`);for(const d of allDays()){const x=num((it.days||{})[d]),y=num(w.days[d]);if(x!==y)a.push(`Day ${d}: ${x} → ${y}${has(it.od,d)?` (Yours ${num(it.od[d])} Stays)`:''}`)}return a.join('<br>')};
+    // every line can be turned down by itself, as the new ones can
+    const noX=k=>`<b class="sqx" title="Reject this line" onclick="eqRejNow('${esc(k)}',true)">✕</b>`,noRow=(k,t)=>`<div class="eqdr rej"><span class="eqdn"><s>${esc(t)}</s></span><button class="eqlink" onclick="eqRejNow('${esc(k)}',false)">Undo</button></div>`;
     const m=modal(`<h2>Send To Equipment</h2>
       ${li('Add',D.add,addRow)}
-      ${li('Update the count',D.upd,k=>{const it=I[D.linked[k]];return `<div class="eqdr"><span class="eqdn"><b>${esc(it.name)}</b></span><span style="text-align:right">${updTxt(it,D.W[k])}</span></div>`})}
-      ${li('Remove',D.rem,k=>`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span></div>`)}
-      ${li('Needs Review',D.rev,k=>`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span></div>`)}
+      ${li('Update the count',D.upd,k=>{const it=I[D.linked[k]];return rejNow[k]?noRow(k,it.name):`<div class="eqdr"><span class="eqdn"><b>${esc(it.name)}</b></span><span style="text-align:right">${updTxt(it,D.W[k])}</span>${noX(k)}</div>`})}
+      ${li('Remove',D.rem,k=>rejNow[k]?noRow(k,I[D.linked[k]].name):`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span>${noX(k)}</div>`)}
+      ${li('Needs Review',D.rev,k=>rejNow[k]?noRow(k,I[D.linked[k]].name):`<div class="eqdr"><span class="eqdn"><b>${nm(k)}</b></span>${noX(k)}</div>`)}
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="eqSend()">Send</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);
     if(m)m.classList.add('eqbox')}
   function keepInputs(){const out={};document.querySelectorAll('.eqdr[data-k]').forEach(r=>{const k=r.dataset.k;const n=document.getElementById('eqN_'+k);if(n)out[k]={n:n.value,d:document.getElementById('eqD_'+k).value,q:document.getElementById('eqQ_'+k).value}});return out}
@@ -91,9 +96,10 @@
   function send(){const D=diff();const I=G().items;const inp=Object.assign({},typed,keepInputs());typed={};const made={},join=[];
     for(const k of D.add){if(rejNow[k]){G().rej[k]=D.W[k].name;continue}if(mgNow[k]){const t=twin(k,D);if(t){const id=gid();I[id]={dept:D.W[k].dept,name:D.W[k].name,q:D.W[k].q,pq:D.W[k].q,days:D.W[k].days,src:'plan',key:k,conf:false,ed:false,hide:false,notes:''};join.push([t,id]);continue}}const w=D.W[k],t=inp[k]||{};const q=t.q!=null&&t.q!==''?Math.max(0,Math.round(+t.q||0)):w.q;
       const id=made[k]=gid();I[id]={dept:t.d||w.dept,name:(t.n||'').trim()||w.name,q,pq:w.q,days:w.days,src:'plan',key:k,conf:false,ed:q!==w.q,hide:false,notes:''};if(t.d&&t.d!==w.dept)I[id].dt=true}
-    for(const k of D.upd){const it=I[D.linked[k]],w=D.W[k];it.days=w.days;it.pq=w.q;recalc(it)}
-    for(const k of D.rem)delete I[D.linked[k]];
-    for(const k of D.rev)I[D.linked[k]].review=true;
+    for(const k of D.upd){const it=I[D.linked[k]],w=D.W[k];if(rejNow[k]){it.skip=wsig(w);continue}delete it.skip;it.days=w.days;it.pq=w.q;recalc(it)}
+    // a removal turned down: the line stays, as Equipment's own (the same as Keep under Needs Review)
+    for(const k of D.rem)if(rejNow[k])keep(D.linked[k]);else delete I[D.linked[k]];
+    for(const k of D.rev)if(rejNow[k])keep(D.linked[k]);else I[D.linked[k]].review=true;
     for(const [t,id] of join){const a=t.id||made[t.k];if(I[a])join2([a,id])}
     rejNow={};mgNow={};closeModal();toast('Equipment updated');render()}
 
@@ -183,7 +189,7 @@
       if(it.src!=='plan'||!it.ed)recalc(it);else if(num(it.od[d])>num(it.q))it.q=num(it.od[d]);render()},
     async eqAdd(dept){const n=await GroveAsk.text(`New ${dept} Item`);if(!n||!n.trim())return;G().items[gid()]={dept,name:n.trim(),q:1,days:{},src:'hand',conf:false,ed:false,hide:false,notes:''};render()},
     eqDel(id){const it=G().items[id];if(!it)return;if(it.src==='plan')it.hide=true;else delete G().items[id];render()},
-    eqKeep(id){const it=G().items[id];const o={};if(Object.keys(it.days||{}).length||Object.keys(it.od||{}).length)for(const d of allDays())o[d]=on(it,d);it.review=false;it.src='hand';it.od=o;it.days={};it.base=num(it.q);for(const k of ['key','keys','mg','pq'])delete it[k];render()},
+    eqKeep(id){keep(id);render()},
     eqRm(id){delete G().items[id];render()}});
   // the Lighting Plan's button opens the same step
   window.lpSendEq=sendModal;

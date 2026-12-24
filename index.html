@@ -924,6 +924,9 @@ function stripColor(s){return scCell(s).bg}
 function stripFg(s){return scCell(s).fg}
 function applyBanVars(){const r=document.documentElement.style;for(const [k,v] of Object.entries(SC.ban)){const id=k.replace(/\s/g,'');r.setProperty('--b-'+id,v.bg);r.setProperty('--f-'+id,v.fg)}}
 const lab=s=>({PASS:'PASS',FAIL:'FAIL',WARN:'WARN',OFF:'OFF',ACC:'ACCEPTED',NS:'Not Checked'}[s]);
+// one list of revision colors, in Script Desk's order (rec 58): revisions of a day's shot list and of the sides. Past Cherry the list starts over
+const REVC=[['White','#ffffff'],['Blue','#a8c8f5'],['Pink','#f6c1d5'],['Yellow','#fbe58b'],['Green','#bfe3ad'],['Goldenrod','#e6b64a'],['Buff','#efd9b0'],['Salmon','#f4a98f'],['Cherry','#e0697b']];
+const revCol=i=>{i=Math.max(0,+i||0);const k=Math.floor(i/9),c=REVC[i%9];return k?[(['Double ','Triple ','Quadruple '][k-1]||(k+1)+'x ')+c[0],c[1]]:c};
 // SH21: another page (or Schedule tab) closes the scene, day and banner panels, unless the same click opened one there
 let pgWas=null,selWas='';
 function pgClose(){const k=page+'|'+(page==='Schedule'?schTab:''),s=()=>JSON.stringify([selSc,selDay,selB]);if(pgWas!=null&&k!==pgWas&&s()===selWas&&s()!=='[null,null,null]')selSc=selDay=selB=null;pgWas=k;selWas=s()}
