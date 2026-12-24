@@ -244,7 +244,7 @@
     set(d,vid,k,f,val){if(!need())return;const v=verRec(d,vid);if(!v)return;const x=v.rows.find(y=>y.k===k);if(!x)return;val=String(val??'');
       if(f==='type'||f==='mv')x[f]=val.split(',').map(s=>s.trim()).filter(Boolean);else if(f==='tk')x.tk=val.trim()===''?'':Math.max(0,Math.round(+val||0));else x[f]=val.trim();save();draw()},
     add(d,vid,sc){if(!need())return;const v=verRec(d,vid);if(!v)return;sc=String(sc);const used=Object.values(SEQ.shots).filter(x=>String(x.sc)===sc).map(x=>x.sh).concat(v.rows.filter(x=>String(x.sc)===sc).map(x=>x.sh));
-      let sh='A';for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l)){sh=l;break}}
+      const sh=nextShotLetter(used);
       v.rows.push({k:'rv'+nid(),sc,sh,type:[],lens:'',rig:'',mv:[],light:'',act:'',cast:((S[sc]||{}).cast||[]).slice(),tk:'',add:1});save();draw();setTimeout(()=>{const L=document.querySelectorAll('.rv-t td.ac input');if(L.length)L[L.length-1].focus()},40)},
     cut(d,vid,k){if(!need())return;const v=verRec(d,vid);if(!v)return;const x=v.rows.find(y=>y.k===k);if(!x)return;if(x.add)v.rows=v.rows.filter(y=>y.k!==k);else if(x.cut)delete x.cut;else x.cut=1;save();draw()},
     cur(d,vid){if(!need())return;const r=RW(d);r.cur=vid||null;menuOpen=false;save();draw()},

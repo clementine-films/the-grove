@@ -3,8 +3,8 @@ export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);
   await ev(()=>GroveShell.tool('seq','Lighting Plan'));await w(2500);
   await ev(async()=>{window.LT=(n,w,role,o)=>Object.assign({n,w,role,gel:'',mod:'',int:100,k:3200,mt:'C-stand'},o||{});
-    window.PLAN={id:'plan1',title:'Plot',up:Date.now(),by:'Dana',scenes:[{id:'c6',num:'6',head:'INT. KITCHEN – DAY',setups:[{id:'u6',name:'Light ID A',h:'h',shots:['6A','6B','6C'],g:null,tn:false,lt:[LT('Baby 1K Fresnel',1000,'Key')],sx:[{id:'a',num:'6A'},{id:'b',num:'6B'},{id:'c',num:'6C'}]}]},
-      {id:'c7',num:'7',head:'EXT. ORCHARD – DAY',setups:[{id:'u7',name:'Setup 1',h:'h',shots:['7A'],g:null,tn:false,lt:[LT('Aputure 300d II',350,'Key')],sx:[{id:'d',num:'7A',d:'Walks',sz:'MS',mv:'Static'}]}]}]};
+    window.PLAN={id:'plan1',title:'Plot',up:Date.now(),by:'Dana',scenes:[{id:'c6',num:'6',head:'INT. FARMHOUSE – JUNE’S ROOM – NIGHT',setups:[{id:'u6',name:'Light ID A',h:'h',shots:['6A','6B','6C'],g:null,tn:false,lt:[LT('Baby 1K Fresnel',1000,'Key')],sx:[{id:'a',num:'6A'},{id:'b',num:'6B'},{id:'c',num:'6C'}]}]},
+      {id:'c7',num:'7',head:'EXT. ORCHARD – BARN – DAY',setups:[{id:'u7',name:'Setup 1',h:'h',shots:['7A'],g:null,tn:false,lt:[LT('Aputure 300d II',350,'Key')],sx:[{id:'d',num:'7A',d:'Walks',sz:'MS',mv:'Static'}]}]}]};
     window.PUT=()=>{const h=GroveBoard.handle();PLAN.up=Date.now();h.put('sp~plan1',{t:'spsrc',ar:'seq',w:['seq'],d:JSON.parse(JSON.stringify(PLAN))});render()};
     const h=GroveBoard.handle();const st=Object.assign({},h.doc.settings||{},{sp:[{id:'plan1',title:'Plot',team:false,by:'x',at:Date.now()}]});h.doc.settings=st;await h.update({settings:st});PUT()});await w(800);
   for(let i=0;i<2;i++){await page.locator('.sqbar button',{hasText:'Import From Shot Plot'}).click();await w(500);ok('phone: list opens '+(i+1),await ev(()=>!!document.querySelector('.spi-t')));

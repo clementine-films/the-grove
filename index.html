@@ -2201,7 +2201,10 @@ function pkCell(x,big){const c=x.pk===1||x.pk===0;const y=c?x.pk===1:pkProp(x);
 function seqPk(id){const sh=SEQ.shots[id];if(!sh)return;const c=sh.pk===1||sh.pk===0;if(!c)sh.pk=pkProp(sh)?1:0;else if(sh.pk===(pkProp(sh)?1:0))sh.pk=sh.pk?0:1;else delete sh.pk;render()}
 // the Shot List page: every field is typed in its own cell (grove-shotlist.js)
 function shotListHTML(){return GroveShots.html()}
-function seqNextShot(sc){const b=scBase(sc);const used=Object.values(SEQ.shots).filter(x=>scBase(x.sc)===b).map(x=>x.sh);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'X'}
+// the next shot letter: A to Z, then AA, AB…, never with an I or an O in it (14I reads as 141 on a slate); shots already lettered stay (GS12)
+const shotLetter=i=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ',n=A.length;return i<n?A[i]:shotLetter(Math.floor(i/n)-1)+A[i%n]};
+function nextShotLetter(used){const U=new Set([...used].map(x=>String(x||'').toUpperCase()));for(let i=0;;i++){const l=shotLetter(i);if(!U.has(l))return l}}
+function seqNextShot(sc){const b=scBase(sc);return nextShotLetter(Object.values(SEQ.shots).filter(x=>scBase(x.sc)===b).map(x=>x.sh))}
 function seqAdd(sc){if(sc==null){const ks=Object.keys(S).sort(scCmp);modal(`<h2>New Shot</h2><div class="f"><label>Scene</label><select id="nsS">${ks.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="closeModal();seqAdd(nsS.value)">Add</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);return}
  const id=seqId();SEQ.shots[id]=seqNew(id,sc);seqSel=null;render();GroveShots.at(id,'type')}
 function seqNew(id,sc){return {id,sc:String(sc),sh:seqNextShot(sc),type:[],lens:'',rig:'',mv:[],light:'',act:'',cast:[],dn:[],blk:null,reh:null,tk:null,reset:'Normal',ov:null,notes:''}}
@@ -2531,6 +2534,7 @@ boot();
 <script src="grove-schedloc.js"></script>
 <script src="grove-board.js"></script>
 <script src="grove-icons.js"></script>
+<script src="grove-alone.js"></script>
 <script src="shell.js"></script>
 <script src="grove-comments.js"></script>
 <script src="grove-details.js"></script>

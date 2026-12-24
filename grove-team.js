@@ -179,11 +179,19 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     if(!sd||sd.kind==='fd')fillScripts();fillPlots()}
   // ---- Shot Plot plans linked to this production (agreed Dec 4, Part 5; built Dec 11). Linking only lets the
   // plan's setup diagrams reach this production; nothing is attached until someone picks it on a Light ID or shot.
-  const SPURL='https://clementine-films.github.io/shot-plot/';
+  /* who can open a linked plan (Q17): the plan's owner says which productions may, and the database rules check that against the
+     production's own list of plans and each person's Sequencer access. A personal plan: users/{owner}/shotplot-link/{plan} {grove:[ids]},
+     beside the plan, so saving the plan never touches it. A team plan: projects/{p}.grove, which only an Owner of it can write.
+     Kept right whenever the person who linked it opens the production */
+  async function spLet(h,x,on){const u=CFAccount.user(),FV=firebase.firestore.FieldValue;if(!u||!x||x.by!==u.uid)return;const v=on?FV.arrayUnion(h.id):FV.arrayRemove(h.id);
+    try{if(!x.team){await CFAccount.collection('shotplot-link').doc(x.id).set({grove:v},{merge:true});return}
+      const ref=DB().collection('projects').doc(String(x.id).replace(/^t_/,''));const s=await ref.get(),d=s.exists&&s.data();if(!d||!(d.owners||[]).includes(u.uid)||(d.grove||[]).includes(h.id)===on)return;await ref.update({grove:v})}catch(x){}}
+  {let seen=null;GroveBoard.opened(()=>{const h=GroveBoard.handle();if(!h||seen===h||!h.doc)return;seen=h;const u=CFAccount.user();
+      for(const x of ((h.doc.settings||{}).sp||[]).filter(x=>x&&x.id&&u&&x.by===u.uid)){if(x.team)spLet(h,x,true);else CFAccount.collection('shotplot-link').doc(x.id).get().then(s=>{if(!s.exists||!((s.data()||{}).grove||[]).includes(h.id))spLet(h,x,true)}).catch(()=>{})}})}
   const spLinks=()=>((H.doc.settings||{}).sp||[]).filter(x=>x&&x.id);
   function spSec(){const L=spLinks();
     return `${L.map(x=>`<div class="gt-linked"><div><b>${e(x.title||'Untitled plan')}</b><div>${e([x.team?'Team project':'Your plan',x.by&&x.by!==CFAccount.user().uid?'linked by '+nameOf((H.doc.members||{})[x.by]||{}):'',x.at?'linked '+new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''].filter(Boolean).join(' · '))}</div></div>
-      <a class="gt-wb" style="color:#111;font-weight:700" href="${SPURL}?grove=${e(H.id)}&plot=${encodeURIComponent(x.id)}" target="_blank" rel="noopener">Open in Shot Plot</a><button class="gt-lk gt-u" onclick="GroveTeam.spUnlink('${e(x.id)}')">Unlink</button></div>`).join('')}
+      <a class="gt-wb" style="color:#111;font-weight:700" href="${e(GroveSPD.href({key:x.id}))}" onclick="return GroveSPD.link(event,'${e(x.id)}')" target="_blank" rel="noopener">Open In Shot Plot</a><button class="gt-lk gt-u" onclick="GroveTeam.spUnlink('${e(x.id)}')">Unlink</button></div>`).join('')}
       <label class="gt-f" style="max-width:520px${L.length?';margin-top:12px':''}">${L.length?'Link another plan':'Link a Shot Plot plan'}<select id="gtSp" onchange="GroveTeam.spLink(this.value)"><option value="">Choose a plan…</option></select></label><div class="gt-note" id="gtSpN"></div>`}
   async function plotList(){const u=CFAccount.user();if(!u)return [];const out=[];
     try{const q=await CFAccount.collection('shotplot').get();q.docs.forEach(d=>{const v=d.data();if(v&&typeof v.json==='string')out.push({id:d.id,title:v.title||'Untitled',up:v.updated||0})})}catch(x){}
@@ -193,9 +201,9 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     if(!$('gtSp'))return;sel.innerHTML='<option value="">Choose a plan…</option>'+L.map(x=>`<option value="${e(x.id)}">${e(x.title)}${x.team?' · team project':''}</option>`).join('');
     if(!L.length)$('gtSpN').textContent=have.size?'Every plan in your account is linked.':'No plans in your Shot Plot account yet.'}
   async function spLink(id){if(!id||!H.isOwner())return;const x=(await plotList()).find(p=>p.id===id);if(!x)return;
-    const L=spLinks().concat([{id:x.id,title:x.title,team:!!x.team,by:CFAccount.user().uid,at:Date.now()}]);const st=Object.assign({},H.doc.settings||{},{sp:L});H.doc.settings=st;await H.update({settings:st});
+    const L=spLinks().concat([{id:x.id,title:x.title,team:!!x.team,by:CFAccount.user().uid,at:Date.now()}]);const st=Object.assign({},H.doc.settings||{},{sp:L});H.doc.settings=st;await H.update({settings:st});spLet(H,L[L.length-1],true);
     flash('Linked. Save the plan in Shot Plot to bring in its diagrams.');drawSettings()}
-  async function spUnlink(id){if(!H.isOwner())return;const L=spLinks().filter(x=>x.id!==id);const st=Object.assign({},H.doc.settings||{},{sp:L});H.doc.settings=st;await H.update({settings:st});drawSettings()}
+  async function spUnlink(id){if(!H.isOwner())return;const was=spLinks().find(x=>x.id===id);const L=spLinks().filter(x=>x.id!==id);const st=Object.assign({},H.doc.settings||{},{sp:L});H.doc.settings=st;await H.update({settings:st});spLet(H,was,false);drawSettings()}
   async function fillScripts(){const sel=$('gtSd');if(!sel)return;try{const col=CFAccount.collection('scriptdesk');const [a,b]=await Promise.all([col.where('kind','==','m').get(),col.where('kind','==','lm').get()]);
       const ls={};b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());const L=a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]).sort((x,y)=>(y.updated||0)-(x.updated||0));
       if(!$('gtSd'))return;sel.innerHTML='<option value="">Choose a script…</option>'+L.map(m=>`<option value="${e(m.id)}">${e(m.title||'Untitled')}${ls[m.id].draft?' · '+e(ls[m.id].draft):''}</option>`).join('');

@@ -8,13 +8,19 @@
        Shot Plot see it, and it prints with the Lighting Plan. The copy remembers where it came from (d.sp {key,su,hh}).
      - A setup redrawn in Shot Plot waits as a card: Accept · Deny · Ignore · Review Shot Plot. Ignore parks it under
        Waiting. Nothing stays marked once decided.
-     - Build in Shot Plot on a Light ID with no picture: opens Shot Plot with a new setup pre-filled (scene, letter,
-       its shots, fixture rows as the setup's notes). Saving there sends the diagram back to that Light ID.
+     - Build In Shot Plot on a Light ID, with or without a picture: every shot on it is sent the way Send sends it, so the
+       shots of all its scenes arrive linked, and Shot Plot opens on its setup (the fixture rows as the setup's notes). The
+       first picture comes back by itself while that Light ID has none; after that a redraw waits as a card.
+     - One Shot Plot tab (GS9): Review, Build, Send and Open all go through go(). The tab The Grove opened is used again and
+       comes forward. A Shot Plot opened by hand can't be brought forward by another page (browsers don't allow it), so it is
+       asked first: {t:'go', key, grove, su, sh, shot, build} on the channel cf-shotplot; if it answers {t:'went', key} it has
+       gone there itself and no second tab opens. A link can name a shot: &sh = Shot Plot's id for it, &shot = this one's.
    Picking a diagram never changes the Lighting Plan's rows. */
 (function(){
   'use strict';
   const SPURL='https://clementine-films.github.io/shot-plot/';
-  const H=()=>window.GroveBoard&&GroveBoard.handle();
+  // the production open in a tool, or on the Hub and in Settings
+  const H=()=>window.GroveBoard&&GroveBoard.handle()||window.GroveShell&&GroveShell.handle&&GroveShell.handle()||null;
   const canEdit=()=>{const h=H();return !h||h.canEdit(['seq'])};
   const links=()=>{const h=H();return (((h&&h.doc&&h.doc.settings)||{}).sp||[]).filter(x=>x&&x.id)};
   const idx=key=>{const h=H();const r=h&&h.get('sp~'+key);return r&&r.d&&r.d.scenes?r.d:null};
@@ -42,6 +48,26 @@
     const old=GroveImg.getRef(t,o);GroveImg.setRef(t,o,id);if(old&&old!==id)GroveImg.drop(old);
     h.note('seq',`${GroveImg.NAME[t]} from Shot Plot (${suName(f)}) added to ${GroveImg.label(t,o)}`);if(!quiet)render();h.flush();return true}
 
+  // ---- opening Shot Plot: one tab
+  const TAB='cf-shotplot',mine=()=>{try{return sessionStorage.getItem('cf.sptab')==='1'}catch(e){return false}};
+  const chan='BroadcastChannel' in window?new BroadcastChannel('cf-shotplot'):null;
+  function href(o){const h=H(),q=[];const add=(k,v)=>{if(v)q.push(k+'='+encodeURIComponent(v))};if(o&&o.key){add('grove',h&&h.id);add('plot',o.key);
+      // a personal plan is kept under its owner, who linked it
+      const l=links().find(x=>x.id===o.key);if(l&&!l.team&&l.by)add('by',l.by);add('su',o.su);const x=o.shot&&SEQ.shots[o.shot];add('sh',o.sh||x&&x.spk===o.key&&x.spx);add('shot',o.shot);if(o.build)add('build',b64(o.build))}return SPURL+(q.length?'?'+q.join('&'):'')}
+  // asks an open Shot Plot: here = it has this plan open · went = it took itself to what was asked for
+  function ask(o,fn){if(!chan||!o.key){fn({});return}const r={},h=H(),x=o.shot&&SEQ.shots[o.shot];const on=ev=>{const d=ev.data;if(d&&d.key===o.key&&(d.t==='here'||d.t==='went'))r[d.t]=true};chan.addEventListener('message',on);
+    chan.postMessage({t:'who',key:o.key});if(!o.quiet)chan.postMessage({t:'go',key:o.key,grove:h&&h.id,su:o.su||'',sh:o.sh||x&&x.spx||'',shot:o.shot||'',build:o.build||null});setTimeout(()=>{chan.removeEventListener('message',on);fn(r)},180)}
+  function openTab(o,r){const u=href(o);let w=null,had=false;try{w=window.open('',TAB)}catch(e){}if(!w){window.open(u,TAB);return}
+    try{had=w.location.href!=='about:blank'}catch(e){had=true}if(r.went&&!had){w.close();toast('Open In Your Shot Plot Tab');return}try{sessionStorage.setItem('cf.sptab','1')}catch(e){}
+    // already there with this plan and nothing in it to show, or it has gone there itself: only brought forward
+    if(!(had&&(r.went||r.here&&!o.su&&!o.shot&&!o.build)))w.location.href=u;try{w.focus()}catch(e){}}
+  function go(o){o=o||{};
+    // inside Shot Plot's Split View the plan is on the other side already
+    if(window.GroveAlone&&GroveAlone.tell('go',{key:o.key||'',su:o.su||'',shot:o.shot||'',sh:o.sh||((o.shot&&SEQ.shots[o.shot])||{}).spx||'',build:o.build||null}))return;
+    ask(o,r=>{if(r.went&&!mine()){toast('Open In Your Shot Plot Tab');return}openTab(o,r)})}
+  // a plain link to Shot Plot (the header, Settings): the same tab, unless a new one is asked for with ⌘ or the middle button
+  function link(ev,key){if(ev&&(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.button))return true;if(ev)ev.preventDefault();go({key:key||''});return false}
+
   // ---- the picker
   let pk=null;
   function defaultScene(t,o){const sc=t==='lid'?((Object.values(SEQ.shots).find(x=>x.light===o)||{}).sc):(SEQ.shots[o]||{}).sc;return sc!=null?String(sc).toUpperCase():null}
@@ -68,26 +94,31 @@
   // ---- Build in Shot Plot (a Light ID with no picture)
   function b64(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
   function build(L,key){const h=H();const k=SEQ.key[L];if(!h||!k)return;const ls=links();if(!ls.length)return;
-    if(!key&&ls.length>1){const b=modal(`<div class="spk"><div class="hd"><h2>Build Light ID ${esc(L)} in which plan?</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div>
+    if(!key&&ls.length>1){const b=modal(`<div class="spk"><div class="hd"><h2>Build Light ID ${esc(L)} In Which Plan?</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div>
       <div class="spk-pl">${ls.map(l=>`<button type="button" class="btn" onclick="closeModal();spkBuild('${esc(L)}','${esc(l.id)}')">${esc(l.title||'Untitled plan')}</button>`).join('')}</div></div>`);b.classList.add('spkbox');return}
-    key=key||ls[0].id;const mine=Object.values(SEQ.shots).filter(x=>x.light===L).sort((a,b)=>scCmp(a.sc,b.sc)||String(a.sh).localeCompare(String(b.sh),undefined,{numeric:true}));
-    const sc=mine.length?String(mine[0].sc):'';const s=sc&&S[sc];
-    const o={pid:h.id,L,sc,head:s?`${s.ie||'INT'}. ${s.set||''}${s.dn?' - '+s.dn:''}`:'',shots:mine.filter(x=>String(x.sc)===sc).map(x=>shotNm(x)),act:{},note:k.note||'',
+    key=key||ls[0].id;const X=Object.values(SEQ.shots).filter(x=>x.light===L).sort((a,b)=>scCmp(a.sc,b.sc)||String(a.sh).localeCompare(String(b.sh),undefined,{numeric:true}));
+    const headOf=sc=>{const s=S[sc];return s?`${s.ie||'INT'}. ${s.set||''}${s.dn?' - '+s.dn:''}`:''};const by=new Map();for(const x of X){const k=String(x.sc);by.has(k)?by.get(k).push(x):by.set(k,[x])}
+    const scs=[...by].map(([sc,Y])=>({sc,sid:(S[sc]||{}).sdi||'',head:headOf(sc),shots:Y.map(x=>({id:x.id,num:shotNm(x)}))}));
+    // no shots yet: a scene the plan already has, so an older Shot Plot doesn't make another Scene 1 (none says there are none)
+    const ix=idx(key),sc=scs.length?scs[0].sc:ix&&ix.scenes.length?String(ix.scenes[0].num):'';
+    const o={pid:h.id,L,sc,head:scs.length?scs[0].head:'',shots:scs.length?scs[0].shots.map(z=>z.num):[],scs,act:{},note:k.note||'',
       rows:(k.rows||[]).map(r=>({role:(r.role||[]).join(' / '),fix:(r.fix||[]).map(f=>`${f.n} ×${+f.q||1}`),grip:(r.grip||[]).join(', '),gel:(r.gel||[]).join(', '),dim:r.dim||'',mount:r.mount||''}))};
-    mine.forEach(x=>{if(x.act)o.act[shotNm(x)]=x.act});
-    (SEQ.spb=SEQ.spb||{})[L]={key,at:Date.now()};render();
-    window.open(`${SPURL}?grove=${encodeURIComponent(h.id)}&plot=${encodeURIComponent(key)}&build=${b64(o)}`,'_blank','noopener')}
+    if(!scs.length)o.none=1;(scs[0]?by.get(scs[0].sc):[]).forEach(x=>{if(x.act)o.act[shotNm(x)]=x.act});
+    (SEQ.spb=SEQ.spb||{})[L]={key,at:Date.now()};
+    // its setup may have been let go when an earlier Light ID with this letter was deleted
+    if(ix&&window.GroveSPI)for(const z of ix.scenes)for(const su of z.setups)if(su.g&&su.g.pid===h.id&&su.g.L===L)GroveSPI.ungone(key,su.id);
+    if(X.length&&window.GroveSPS)GroveSPS.mark(X,key);render();const ex=k.sp&&k.sp.key===key?k.sp.su:'';go({key,su:ex,build:o})}
   // a setup built for a Light ID comes back by itself, once, while that Light ID still has no picture
   function takeBuilt(){if(!canEdit())return false;let did=false;const h=H();if(!h)return false;
-    for(const l of links()){const ix=idx(l.id);if(!ix)continue;for(const sc of ix.scenes)for(const s of sc.setups){const g=s.g;if(!g||g.pid!==h.id||!g.L||g.s)continue;const k=SEQ.key[g.L];
+    for(const l of links()){const ix=idx(l.id);if(!ix)continue;for(const sc of ix.scenes)for(const s of sc.setups){const g=s.g;if(!g||g.pid!==h.id||!g.L||g.s&&!(SEQ.spb||{})[g.L]||window.GroveSPI&&GroveSPI.gone(l.id,s.id))continue;const k=SEQ.key[g.L];
       if(!k||(k.img&&GroveImg.has(k.img))||!pic(l.id,s.id))continue;if(attach('lid',g.L,l.id,s.id,true)){did=true;if(SEQ.spb)delete SEQ.spb[g.L]}}}
     return did}
 
   // ---- the slot buttons (added by grove-uploads.js). has = the slot already holds a picture (shown beside Replace)
   function extra(t,o,has){if(!isLine(t)||!canEdit()||!links().length)return '';
-    if(has)return `<button type="button" onclick="spkPick('${t}','${esc(o)}')">From Shot Plot</button>`;
-    const wait=t==='lid'&&SEQ.spb&&SEQ.spb[o];
-    return `<div class="spk-act"><button type="button" class="btn" onclick="spkPick('${t}','${esc(o)}')">From Shot Plot</button>${t==='lid'?`<button type="button" class="btn" onclick="spkBuild('${esc(o)}')">${wait?'Open in Shot Plot again':'Build in Shot Plot'}</button>`:''}</div>`}
+    const wait=t==='lid'&&SEQ.spb&&SEQ.spb[o],B=wait?'Open In Shot Plot Again':'Build In Shot Plot';
+    if(has)return `<button type="button" onclick="spkPick('${t}','${esc(o)}')">From Shot Plot</button>${t==='lid'?`<button type="button" onclick="spkBuild('${esc(o)}')">${B}</button>`:''}`;
+    return `<div class="spk-act"><button type="button" class="btn" onclick="spkPick('${t}','${esc(o)}')">From Shot Plot</button>${t==='lid'?`<button type="button" class="btn" onclick="spkBuild('${esc(o)}')">${B}</button>`:''}</div>`}
 
   // ---- redrawn in Shot Plot: waiting decisions
   function pending(){const out=[];for(const u of uses()){const sp=u.r.d.sp;const p=pic(sp.key,sp.su);if(!p||!p.d.hh||p.d.hh===sp.hh||sp.den===p.d.hh)continue;
@@ -98,8 +129,7 @@
     else if(how==='d')setSp(u,{den:u.p.d.hh,ign:null});
     else if(how==='i')setSp(u,{ign:u.p.d.hh});
     render()}
-  function review(id){const u=pending().find(x=>x.id===id)||uses().find(x=>x.id===id);if(!u)return;const h=H();const sp=u.r.d.sp;
-    window.open(`${SPURL}?grove=${encodeURIComponent(h?h.id:'')}&plot=${encodeURIComponent(sp.key)}&su=${encodeURIComponent(sp.su)}`,'_blank','noopener')}
+  function review(id){const u=pending().find(x=>x.id===id)||uses().find(x=>x.id===id);if(!u)return;const sp=u.r.d.sp;go({key:sp.key,su:sp.su,shot:u.t==='dia'?u.o:''})}
   function card(u){const f=findSu(u.r.d.sp.key,u.r.d.sp.su);const h=H();const by=u.p.by&&h?h.nameOf(u.p.by):'';const where=u.t==='lid'?'Light ID '+esc(u.o):'Shot '+esc(GroveImg.label('dia',u.o).replace(/^shot /,''));
     const ed=canEdit();
     return GroveChange.card({cls:'spk-gc',src:'SHOT PLOT · DIAGRAM REDRAWN',who:[by,GroveChange.when(u.p.up)].filter(Boolean).join(', '),title:`${esc(suName(f))} → ${where}`,
@@ -117,7 +147,7 @@
   let hooked=null;GroveBoard.opened(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(ids.some(i=>/^spi?~/.test(i))&&typeof page!=='undefined'&&/Lighting Plan|Shot List|Day Shooting Order/.test(page))GroveKeep.free(render)})});
 
   Object.assign(window,{spkPick:pick,spkSc(k){if(!pk)return;pk.sc=k;pk.sel=null;draw()},spkSel(k){if(!pk)return;pk.sel=k;draw()},spkUse:use,spkBuild:build,spkDo:decide,spkReview:review});
-  window.GroveSPD={extra,pending,uses,links,idx,pic,attach,cards};
+  window.GroveSPD={extra,pending,uses,links,idx,pic,attach,cards,go,link,href,ask};
 
   const css=`
 .spkbox{width:min(980px,94vw)!important;max-width:none!important}

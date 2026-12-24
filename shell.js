@@ -197,8 +197,10 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   let H=null,view='hub',stage=null,jumpSel=0,jumpItems=[],prev=null,pin=null,hov=null;
   // where this tab is, so a refresh comes back to the same place (per browser tab)
   // also kept on the device, so closing the window and reopening the site comes back to the same place
-  function at(o){for(const S of [sessionStorage,localStorage]){try{if(o)S.setItem('g.at',JSON.stringify(o));else S.removeItem('g.at')}catch(x){}}}
-  function atGet(){for(const S of [sessionStorage,localStorage]){try{const v=JSON.parse(S.getItem('g.at')||'null');if(v&&v.pid)return v}catch(x){}}return null}
+  // opened by an address (grove-alone.js): that production and page, and with alone=1 nothing else of the site
+  const AL=()=>window.GroveAlone&&GroveAlone.ask();
+  function at(o){if(AL()&&AL().alone)return;for(const S of [sessionStorage,localStorage]){try{if(o)S.setItem('g.at',JSON.stringify(o));else S.removeItem('g.at')}catch(x){}}}
+  function atGet(){if(AL())return {pid:AL().p,view:'tool'};for(const S of [sessionStorage,localStorage]){try{const v=JSON.parse(S.getItem('g.at')||'null');if(v&&v.pid)return v}catch(x){}}return null}
   const curPage=()=>{try{return page}catch(x){return ''}};
   const STAGES=()=>D().STAGES;
   const st=k=>((H&&H.doc&&H.doc.stages)||{})[k]||'off';
@@ -216,14 +218,15 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // an NYU production: its own switch in Settings; before it's ever set, a Student Short budget still counts as NYU
   function isNYU(){const st=(H&&H.doc&&H.doc.settings)||{};if('school' in st)return st.school==='NYU';try{const b=H.sens&&H.sens('bb');return !!(b&&b.setup&&b.setup.type==='student')}catch(x){return false}}
   // the header's Shot Plot button opens the production's linked plan (the first one, when several are linked)
-  function spHref(){const L=((H&&H.doc&&H.doc.settings||{}).sp||[]).filter(x=>x&&x.id);return L.length?`${SP_URL}?grove=${encodeURIComponent(H.id)}&plot=${encodeURIComponent(L[0].id)}`:SP_URL}
+  const spKey=()=>(((H&&H.doc&&H.doc.settings||{}).sp||[]).find(x=>x&&x.id)||{}).id||'';
+  function spHref(){return window.GroveSPD?GroveSPD.href({key:spKey()}):SP_URL}
   function header(crumbs,inTool){const u=(CFAccount.user()||{});const nm=u.displayName||u.email||'';const ini=(nm.trim()[0]||'?').toUpperCase();
     const sd=H.doc.settings&&H.doc.settings.sd;
     return `<a class="mk" onclick="GroveShell.home()"><img src="grove-mark.png" alt="">The Grove</a>`+crumbs.map(([t,fn,cls],i)=>`<span class="gsl">/</span>${fn?`<a class="${cls||'gcr'}" onclick="${fn}">${e(t)}</a>`:`<span class="gcr">${e(t)}</span>`}${i===0&&isNYU()?`<span class="gnyu" title="NYU production. Change it in Settings.">NYU</span>`:''}`).join('')+
     `<div class="r">${backChip()}${inTool?`<button class="ur" id="undoB" title="Undo (⌘Z)" aria-label="Undo" onclick="undo()">↶</button><button class="ur" id="redoB" title="Redo (⇧⌘Z)" aria-label="Redo" onclick="redo()">↷</button><span class="sv" id="saveSt"></span>`:''}
      <button class="jump" onclick="GroveShell.jump()">Jump to… <b>⌘K</b></button>
      <a class="tl" href="${SD_URL}" target="_blank" rel="noopener">Script Desk</a>
-     <a class="tl" href="${spHref()}" target="_blank" rel="noopener">Shot Plot</a>
+     <a class="tl" href="${e(spHref())}" onclick="return GroveSPD.link(event,'${e(spKey())}')" target="_blank" rel="noopener">Shot Plot</a>
      ${H.isOwner()?`<button class="tl gset" onclick="GroveTeam.settings()">Settings</button>`:''}${H.isOwner()||((H.member()||{}).ow||[]).length?`<button class="tl gshare" onclick="GroveTeam.members()">Share</button>`:''}
      <button class="av" aria-label="Account menu" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">${e(ini)}</button>
      <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}
@@ -318,7 +321,8 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(!t.live)return `<div class="${cls} sp-soon">${art(0)}<span class="sp-c">Coming</span></div>`;
     if(!H.canSee(t.id))return '';const lv=H.level(t.id);const pk=isDuo(k)?(t.stages.includes(k)?k:t.stages.includes('post')?'post':'dist'):k;
     return `<button class="${cls}" onclick="GroveShell.pin('${pk}');GroveShell.tool('${t.id}')">${art(NEED[t.id]||0)}${lv==='v'?'<span class="sp-vo">View only</span>':lv==='c'?'<span class="sp-vo">Comment only</span>':''}</button>`}
-  const extTile=(k,name,url)=>`<a class="sp-t sp-ext" href="${url}" target="_blank" rel="noopener"><span class="sp-i">${ic(k,false)}</span><span class="sp-n">${name} ↗</span></a>`;
+  const spGo=k=>k==='sp'?` onclick="return GroveSPD.link(event,'${e(spKey())}')"`:'';
+  const extTile=(k,name,url)=>`<a class="sp-t sp-ext" href="${url}"${spGo(k)} target="_blank" rel="noopener"><span class="sp-i">${ic(k,false)}</span><span class="sp-n">${name} ↗</span></a>`;
   const toolsIn=k=>D().TOOLS.filter(t=>!t.part&&t.stages.includes(k)&&!(t.travelOnly&&!(H.doc.settings||{}).travel)&&(H.isOwner()||H.canSee(t.id)));
   function sw(k){const s=st(k),own=H.isOwner();if(!own)return '';const b=(v,l,c)=>`<button class="${s===v?c:''}" ${own?`onclick="GroveShell.setStage('${k}','${v}')"`:'disabled'} aria-pressed="${s===v}">${l}</button>`;
     return `<span class="gsw" role="group" aria-label="Stage status">${b('off','Not started','on-n')}${b('on','Active','on-a')}${b('done','Done','on-d')}</span>`}
@@ -347,7 +351,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const rowOf=(t,k)=>{if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';const nw=isNew(t,k);const mi=`<span class="sp-mi ${nw?'sp-new':''}">${ic(t.id,nw)}</span>`;
       if(!t.live)return `<div class="sp-r sp-soon">${mi}<span>${e(t.name)}<i>Coming</i></span></div>`;if(!H.canSee(t.id))return '';const n=NEED[t.id]||0;
       return `<button class="sp-r" onclick="GroveShell.pin('${k}');GroveShell.tool('${t.id}')">${mi}<span>${tnm(t)}</span>${n?`<em aria-label="${n} waiting for you">${n>99?'99+':n}</em>`:''}</button>`};
-    const extRow=(k,n,u)=>`<a class="sp-r" href="${u}" target="_blank" rel="noopener"><span class="sp-mi sp-x">${ic(k,false)}</span><span>${n} ↗</span></a>`;
+    const extRow=(k,n,u)=>`<a class="sp-r" href="${u}"${spGo(k)} target="_blank" rel="noopener"><span class="sp-mi sp-x">${ic(k,false)}</span><span>${n} ↗</span></a>`;
     el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header>${stageNav(null)}
      <main><div class="sp-hero sp-home"><h1>${e(H.doc.title||'Untitled production')}</h1><div class="sp-facts">${fact('SCRIPT',script)}${fact('SHOOT',shoot+(dn?' · '+dn.replace(/<[^>]+>/g,''):''))}${fact('NEXT',nx?`${e(nx[0])} · ${e(dfm(nx[1]))}`:'')}</div>${bb}</div>
       <div class="sp-map">${mine.map(([k,n])=>`<div class="sp-st ${st(k)==='on'?'sp-cur':''}"><a class="sp-sn" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}
@@ -495,26 +499,26 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   function openChange(i){const b=$('gPrompt');const c=b&&(b._changes||[])[i];closePrompt();if(!c)return;const t=c.ar==='seq'?'seq':'sched';tool(t);
     if(c.men&&window.GroveComments)GroveComments.show(t,c.on)}
 
-  function tool(id,pg){if(id==='fin'){if(window.GroveBBCash)GroveBBCash.openFin();if(window.GroveBB)GroveBB.go('Cash Flow & Financing');id='budget'}const t=D().tool(id);if(!t||!t.live||!H)return;const b=$('gPrompt');if(b)b.remove();
+  function tool(id,pg){if(id==='fin'){if(window.GroveBBCash)GroveBBCash.openFin();if(window.GroveBB)GroveBB.go('Cash Flow & Financing');id='budget'}const t=D().tool(id);if(!t||!t.live||!H)return;if(AL()&&GroveAlone.away(id,pg))return;const b=$('gPrompt');if(b)b.remove();
     const was=view==='tool'?GroveBoard.tool():null;if(was&&was!==id)prev={tool:was,page:curPage()};
     view='tool';at({pid:H.id,view:'tool'});$('gShell').hidden=true;if(H.hold)H.hold();GroveBoard.show(H,id,pg)}
   function back(){if(window.GroveGo&&GroveGo.back())return;if(!prev||!H)return;const p=prev;tool(p.tool,p.page)}
   // after a refresh: straight back to the production and page this tab was on (no prompt)
   let restored=false,restoring=false;
-  function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;restoring=true;
+  function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;restoring=true;let bad='';
     (async()=>{ensure();if(window.GroveHome)GroveHome.hide();const el=$('gShell');el.hidden=false;el.innerHTML='<div class="gbusy">Opening…</div>';
-      let h=null;for(let n=0;n<4&&!h;n++){const t=D().open(a.pid);try{await Promise.all([t.ready,GroveLoad.ready()]);h=t}catch(x){try{await t.close()}catch(y){}
+      let h=null;for(let n=0;n<4&&!h;n++){const t=D().open(a.pid);try{await Promise.all([t.ready,GroveLoad.ready()]);h=t}catch(x){bad=x&&x.code||'';try{await t.close()}catch(y){}
           if(x&&(x.code==='not-found'||x.code==='permission-denied')){at(null);break}if(n<3)await new Promise(r=>setTimeout(r,1500))}}
       restoring=false;
-      if(!h){el.hidden=true;if(atGet())toast('That production couldn’t be opened. Check your connection.');GroveHome.render();return}
+      if(!h){if(AL()&&GroveAlone.shut(['not-found','permission-denied'].includes(bad)?'production':'offline'))return;el.hidden=true;if(atGet())toast('That production couldn’t be opened. Check your connection.');GroveHome.render();return}
       if(staleSample(h)){await freshSample(h,a.pid);return}
       try{await D().personal()}catch(x){}if(window.GroveMine)GroveMine.reset(a.pid);
-      H=h;H.dateStart();GroveLoad.prod();wire(H);H.markSeen();
+      H=h;H.dateStart();GroveLoad.prod();wire(H);if(AL()){GroveAlone.go();return}H.markSeen();
       if(a.view==='tool'){const w=GroveBoard.where(a.pid);const t=w&&D().tool(w.tool);if(t&&t.live&&H.canSee(t.id)){tool(w.tool,w.page);return}}
       if(a.view==='stage'&&a.stage&&STAGES().some(([k])=>k===a.stage)){stagePage(a.stage);return}
       hub()})();return true}
   async function closeCurrent(){prev=null;const b=$('gPrompt');if(b)b.remove();if(GroveBoard.tool()||GroveBoard.handle())await GroveBoard.leave();if(H){await H.close();H=null}}
-  async function home(){at(null);prev=null;if(window.GroveGo)GroveGo.clear();pin=null;await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
+  async function home(){if(AL()&&GroveAlone.away('',''))return;at(null);prev=null;if(window.GroveGo)GroveGo.clear();pin=null;await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
 
   // ---------- Jump to (⌘K)
   function jump(){if(!H)return;jHome=false;const j=$('gJump');j.hidden=false;

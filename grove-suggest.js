@@ -1,11 +1,15 @@
-/* The Grove · shots suggested in Script Desk (Script Desk link, Part 2; settled with Arsh Dhillon Dec 22).
+/* The Grove · suggested shots: from Script Desk (Script Desk link, Part 2; settled with Arsh Dhillon Dec 22) and from a linked
+   Shot Plot plan (Q2; G1, Dec 23). One group for both.
    The Shot List is the one home for shots. A shot lined in Script Desk on a linked script is only a suggestion: a folded
    Suggested group under its scene on the Shot List, each with Add and Dismiss. It counts nowhere until it is added.
      Add        a real shot under the scene's next free letter, with its script lines and details. shot.sd = Script Desk's id for it.
      Dismiss    SEQ.sgx[id] = when: hidden here; in Script Desk it stays a suggested line.
      Same Shot / Different Shot   when both tools already had the scene and letter (never matched by letter alone).
                 Same Shot sets shot.sd and gives the shot the script lines only where it has none; Different Shot sets SEQ.sgd[id].
-   The suggestions are read from Script Desk's copy (the record `sdsrc`), so nothing about them is stored until someone decides.
+   From Shot Plot: every shot drawn in a linked plan that the Shot List doesn't have (GroveSPI.suggested, from the record sp~<plan>);
+                its id here is "sp:<plan>~<Shot Plot's shot id>". Add and Same Shot link it (shot.spk, shot.spx), as Send does; Add
+                also puts it on the Light ID its setup stands for.
+   The suggestions are read from the other tool's copy (the record `sdsrc`), so nothing about them is stored until someone decides.
    x.nw = lined after the script was linked: its letter was given around the Shot List's, so it is never asked about.
    At the end: the list left for teammates on a shared script (shot letters, script lines, take numbers and circles; no notes),
    projects/{p}/drafts/{d}/lk/takes. Only someone who may edit that script can write it. */
@@ -34,23 +38,29 @@
   // ---- the suggestions, scene by scene
   let memo={h:null,by:null};
   function src(){if(typeof PROD==='undefined'||!PROD||!PROD.sd||PROD.sd.kind==='fd')return null;const h=H(),r=h&&h.get('sdsrc'),d=r&&r.d;return d&&d.o&&d.id===PROD.sd.id?d:null}
-  function all(){const d=src();if(!d)return {};const ids=Object.keys(S).map(k=>k+':'+(S[k].sdi||'')).join('|');if(memo.h===d.h&&memo.ids===ids)return memo.by;
+  function sdAll(){const d=src();if(!d)return {};const ids=Object.keys(S).map(k=>k+':'+(S[k].sdi||'')).join('|');if(memo.h===d.h&&memo.ids===ids)return memo.by;
     const at={};for(const k in S)if(S[k].sdi)at[S[k].sdi]=k;const by={};
     for(const x of d.o.scenes||[]){const n=num(x.num);const k=x.sid&&at[x.sid]!=null?at[x.sid]:S[n]?n:null;if(k==null||!(x.setups||[]).length)continue;
       const b=U(x.base||x.num).replace(/\s+PT\s+\d+$/,'');by[k]=(by[k]||[]).concat(x.setups.map(u=>({id:u.id,u,sc:k,name:String(u.label||''),sh:U(u.label).startsWith(b)?U(u.label).slice(b.length).trim():U(u.label)})))}
     memo={h:d.h,ids,by};return by}
+  // both tools' suggestions, scene by scene; asked for many times in one drawing
+  const all=GroveCache.once(()=>{const A=sdAll(),out={};for(const k in A)out[k]=A[k].slice();let L=[];try{L=window.GroveSPI?GroveSPI.suggested():[]}catch(e){console.warn(e)}for(const g of L)(out[g.sc]=out[g.sc]||[]).push(Object.assign({sp:1,u:{}},g));return out});
+  const detOf=g=>g.sp?Object.assign({notes:''},GroveSPS.words(g.s)):det(g.u);
   const taken=()=>new Set(Object.values(SEQ.shots).map(x=>x.sd).filter(Boolean));
   const find=id=>{const A=all();for(const k in A){const g=A[k].find(x=>x.id===id);if(g)return g}return null};
   // what is still to decide in a scene
   function open(sc){const L=all()[sc];if(!L)return [];const T=taken(),X=SEQ.sgx||{};return L.filter(g=>!T.has(g.id)&&!X[g.id])}
   // the Shot List's own shot under the same scene and letter, when nobody has said yet whether it is the same one
-  function twin(g){if(g.u.nw||(SEQ.sgd||{})[g.id]||!g.sh)return null;const b=scBase(g.sc);return Object.values(SEQ.shots).find(x=>!x.sd&&scBase(x.sc)===b&&U(x.sh)===g.sh)||null}
+  function twin(g){if(g.u.nw||(SEQ.sgd||{})[g.id]||!g.sh)return null;const b=scBase(g.sc);return Object.values(SEQ.shots).find(x=>(g.sp?!(x.spk&&x.spx):!x.sd)&&scBase(x.sc)===b&&U(x.sh)===g.sh)||null}
 
   // ---- deciding
-  function make(g){const id='d'+hash(g.id);if(SEQ.shots[id])return;const d=det(g.u);SEQ.shots[id]=Object.assign(seqNew(id,g.sc),d,{sd:g.id});if(!d.notes)SEQ.shots[id].notes='';
+  function make(g){let id='d'+hash(g.id);
+    // from Shot Plot: the letter is the Shot List's next one, and Shot Plot takes it
+    if(g.sp){if(SEQ.shots[id])id=seqId();const x=SEQ.shots[id]=Object.assign(seqNew(id,g.sc),detOf(g));GroveSPS.link(x,g.key,g.s);if(g.L&&SEQ.key[g.L])GroveSPI.toL(x,g.L);return}
+    if(SEQ.shots[id])return;const d=det(g.u);SEQ.shots[id]=Object.assign(seqNew(id,g.sc),d,{sd:g.id});if(!d.notes)SEQ.shots[id].notes='';
     const ln=linesOf(g.sc,g.u.s,g.u.e);if(ln.length)link(SEQ.shots[id],ln)}
   function link(x,ln){x.ln=ln;(SEQ.lnh=SEQ.lnh||{})[x.sc]=GroveLined.hash((SCRIPTS[x.sc]||{}).text)}
-  function same1(g){const x=twin(g);if(!x)return;x.sd=g.id;if(!(x.ln||[]).length){const ln=linesOf(String(x.sc),g.u.s,g.u.e);if(ln.length&&String(x.sc)===String(g.sc))link(x,ln)}}
+  function same1(g){const x=twin(g);if(!x)return;if(g.sp){GroveSPS.link(x,g.key,g.s);return}x.sd=g.id;if(!(x.ln||[]).length){const ln=linesOf(String(x.sc),g.u.s,g.u.e);if(ln.length&&String(x.sc)===String(g.sc))link(x,ln)}}
   // the row that was pressed goes: the cursor moves on to the next one in the group, and the page stays where it is
   function act(id,fn){const g=find(id);if(!g||!can())return;const L=open(g.sc),i=L.findIndex(x=>x.id===id);fn(g);render();
     const M=open(g.sc),n=M.find(x=>x.id===id)||M[Math.min(i,M.length-1)];const f=n&&document.querySelector(`.sdq-q[data-su="${CSS.escape(n.id)}"] button`)||document.querySelector(`.sdq-r[data-sg="${CSS.escape(String(g.sc))}"] button`);if(f)f.focus({preventScroll:true})}
@@ -68,7 +78,7 @@
   const q=v=>esc(String(v)).replace(/'/g,'&#39;');
   function row(sc,n){const L=open(sc);if(!L.length)return '';const on=!!opened()[sc],ed=can();const T=L.map(twin),ask=T.filter(Boolean).length;
     let h=`<tr class="sdq-r" data-sg="${esc(sc)}"><td colspan="${n}"><div class="sdq-b"><div class="sdq-t"><button type="button" class="sdq-h" aria-expanded="${on}" onclick="GroveSuggest.fold(this.closest('tr').dataset.sg,this)"><i aria-hidden="true">${on?'▾':'▸'}</i>Suggested <b>${L.length}</b>${ask?`<span class="sdq-n">${ask} To Confirm</span>`:''}</button>${on&&ask&&ed?`<button type="button" class="btn sm" onclick="GroveSuggest.sameAll(this.closest('tr').dataset.sg)">Same Shot for All</button>`:''}</div>`;
-    if(on)h+=L.map((g,i)=>{const d=det(g.u),x=T[i],ln=linesOf(sc,g.u.s,g.u.e)[0];const w=ln?ln.t[0].slice(ln.ac||0,ln.b===ln.a&&ln.bc!=null?ln.bc:undefined):'',z=ln&&ln.t.length>1?ln.t[ln.t.length-1].slice(0,ln.bc!=null?ln.bc:undefined):'';
+    if(on)h+=L.map((g,i)=>{const d=detOf(g),x=T[i],ln=g.sp?null:linesOf(sc,g.u.s,g.u.e)[0];const w=ln?ln.t[0].slice(ln.ac||0,ln.b===ln.a&&ln.bc!=null?ln.bc:undefined):'',z=ln&&ln.t.length>1?ln.t[ln.t.length-1].slice(0,ln.bc!=null?ln.bc:undefined):'';
         const spec=[...d.type,d.lens,d.rig,...d.mv].filter(Boolean).join(' · ');const b=(f,t,c)=>`<button type="button" class="btn sm${c?' or':''}" onclick="GroveSuggest.${f}(this.closest('.sdq-q').dataset.su)">${t}</button>`;
         return `<div class="sdq-q" data-su="${esc(g.id)}"><b class="sdq-l">${esc(g.name)}</b><div class="sdq-d">${x?`<div class="sdq-w">${esc(shotNm(x))} Is Already on the Shot List${x.act||(x.type||[]).length?' · '+esc([(x.type||[]).join(' / '),x.act].filter(Boolean).join(' · ')):''}</div>`:''}<div>${esc([spec,d.act].filter(Boolean).join(' · ')||'No Details')}</div>${w?`<div class="sdq-x">${esc(w.length>70?w.slice(0,68)+'…':w)}${z?' … '+esc(z.length>50?'…'+z.slice(-48):z):''}</div>`:''}</div>${ed?`<div class="sdq-a">${x?b('same','Same Shot',1)+b('other','Different Shot'):b('add','Add',1)+b('dismiss','Dismiss')}</div>`:''}</div>`}).join('');
     return h+'</div></td></tr>'}

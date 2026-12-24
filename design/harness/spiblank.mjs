@@ -8,7 +8,7 @@ export default async (page,ok,shot,errs)=>{
   for(let i=0;i<2;i++){await page.locator('.sqbar button',{hasText:'Import From Shot Plot'}).click();await w(400);ok('nothing yet said '+(i+1),await ev(()=>/Save the plan in Shot Plot first/.test(document.querySelector('.spi').textContent)));await page.locator('.spi .x').click();await w(200)}
   await ev(()=>{const h=GroveBoard.handle();h.put('sp~plan1',{t:'spsrc',ar:'seq',w:['seq'],d:{id:'plan1',title:'Plot',up:Date.now(),scenes:[{id:'c1',num:'1',head:'INT. ROOM – DAY',setups:[{id:'u1',name:'Setup 1',h:'h',shots:['1A'],lt:[],sx:[{id:'a',num:'1A'}],tn:false}]}]}});render()});await w(500);
   await page.locator('.sqbar button',{hasText:'Import From Shot Plot'}).click();await w(400);
-  ok('scene not in script: no tick, said',await ev(()=>!document.querySelector('.spi-t tbody input')&&/isn't in the production's script/.test(document.querySelector('.spi').textContent)));
+  ok('scene not in script: unticked, and says why',await ev(()=>document.querySelector('.spi-t tbody input')&&!document.querySelector('.spi-t tbody input').checked&&/Scene 1 Isn’t In This Production/.test(document.querySelector('.spi').textContent)));
   ok('import disabled with nothing to bring in',await ev(()=>document.querySelector('.spi .btn.or').disabled));
   await shot('b1');await page.locator('.spi .x').click();
   ok('no Light IDs made',await ev(()=>Object.keys(SEQ.key).length===0&&GroveSPI.sync()===false));

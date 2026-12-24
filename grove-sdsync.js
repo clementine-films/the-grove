@@ -61,7 +61,7 @@
   /* shot letters belong to the scene across its parts (Dec 16): after parts move or arrive, a letter used twice in one scene
      (two parts that were each their own scene before, 2A / 2B) moves the later shot to the next free letter, in story order */
   function reletter(){if(!SEQ||!SEQ.shots||typeof scBase!=='function')return [];const by={};for(const x of Object.values(SEQ.shots))(by[scBase(x.sc)]=by[scBase(x.sc)]||[]).push(x);const moved=[];
-    const L=i=>i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);
+    const L=shotLetter;
     for(const b in by){const xs=by[b].sort((p,q)=>scCmp(p.sc,q.sc)||String(p.sh).localeCompare(String(q.sh),undefined,{numeric:true}));const used=new Set();const dup=[];
       for(const x of xs){const k=String(x.sh).toUpperCase();if(used.has(k))dup.push(x);else used.add(k)}
       for(const x of dup){let i=0;while(used.has(L(i)))i++;const was=b+x.sh;x.sh=L(i);used.add(x.sh);moved.push(was+' → '+b+x.sh)}}

@@ -82,9 +82,8 @@ ok('lens and action typed here reach Shot Plot',await until(async()=>await sh('6
 // there → here (typed in its own Shot list window)
 const setSP=async(n,k,v)=>{await S.bringToFront();await sv(([n,k,v])=>{const r=allShots().find(x=>x.sh.num===n);snap();r.sh[k]=v;changed(true)},[n,k,v]);await sv(()=>gvSoon(50))};
 await setSP('14A','size','CU');await setSP('14A','desc','Walt, close, on the porch.');await G.bringToFront();
-ok('size and description changed there reach the Shot List',await until(()=>ev(()=>{const x=Object.values(SEQ.shots).find(x=>x.sc==='14'&&x.sh==='A');return x.type.join()==='CU'&&x.act==='Walt, close, on the porch.'})));
+await w(2500);ok('size and description typed there change nothing here (GS11)',await ev(()=>{const x=Object.values(SEQ.shots).find(x=>x.sc==='14'&&x.sh==='A');return x.type.join()!=='CU'&&x.act!=='Walt, close, on the porch.'}));
 ok('nothing to answer',await sv(()=>GS.conf.length===0&&!document.querySelector('#gsCard')));
-ok('the Shot List shows it',await until(()=>ev(()=>/Walt, close, on the porch/.test(document.querySelector('table.sl').innerText))));
 // a camera placed there takes the lens that came with the shot, and changing it comes back
 await sv(()=>{gotoShot(allShots().find(x=>x.sh.num==='6B').sh.id);snap();shot().items.push(newItem('camera',0,8,{r:-90,cam:'A',scope:'shot'}));changed(true)});await w(300);ok('a camera placed on 6B has its 85mm',await sv(()=>{const c=gsCam(shot());return c.lens===85&&c.lensId==='zf85'}));
 // ---- both sides change the lens: one card asks

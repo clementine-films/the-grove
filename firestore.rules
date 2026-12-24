@@ -8,31 +8,87 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
+    // ---- Shot Plot plans linked to a production in The Grove ----
+    // A linked plan opens for the people on the production: whoever can see its Sequencer can look, whoever can comment there can
+    // comment, whoever can edit it can edit the plan. Both sides have to say so: the production lists the plan (settings.sp[].id) and
+    // the plan's owner lists the production (the field `grove`, a list of up to 3 production ids: on users/{owner}/shotplot-link/{plan}
+    // for a plan of one's own, on projects/{p} for a team plan). Taking either away closes the plan to them.
+    // need: 's' see, 't' comment, 'e' edit
+    function gvLists(l, key) {
+      return (l.size() > 0 && l[0].id == key) || (l.size() > 1 && l[1].id == key) || (l.size() > 2 && l[2].id == key)
+        || (l.size() > 3 && l[3].id == key) || (l.size() > 4 && l[4].id == key) || (l.size() > 5 && l[5].id == key);
+    }
+    function gvMay(d, need) {
+      let uid = request.auth.uid;
+      let m = d.members[uid];
+      return uid in d.owners || (uid in d.memberIds && m.get('b', false) == true
+        && (need == 'e' ? 'seq' in m.get('ed', []) : m.a.get('seq', 'n') in (need == 't' ? ['c', 'e', 'o'] : ['v', 'c', 'e', 'o'])));
+    }
+    function gvIn(q, key, need) {
+      let d = get(/databases/$(database)/documents/productions/$(q)).data;
+      return gvMay(d, need) && gvLists(d.settings.sp, key);
+    }
+    function gvPlan(list, key, need) {
+      return request.auth != null && ((list.size() > 0 && gvIn(list[0], key, need)) || (list.size() > 1 && gvIn(list[1], key, need))
+        || (list.size() > 2 && gvIn(list[2], key, need)));
+    }
+
+    // a plan of one's own, opened by the people on a linked production. The plan's owner keeps everything through the rule above.
+    //   plot/{meta|sc_|su_|sh_|it_}  one record per scene, setup, shot and item, as a team plan keeps them     img/{key}     pc/{id} comments
+    match /users/{uid}/shotplot/{plan} {
+      function lk(need) { return gvPlan(get(/databases/$(database)/documents/users/$(uid)/shotplot-link/$(plan)).data.grove, plan, need); }
+      allow get: if lk('s');
+      // its name and everything else on the plan itself stay its owner's
+      allow update: if lk('e') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updated', 'upBy', 'json', 'v']);
+      match /plot/{x} {
+        allow read: if lk('s');
+        allow write: if lk('e');
+      }
+      match /img/{x} {
+        allow read: if lk('s');
+        allow write: if lk('e');
+      }
+      match /pc/{x} {
+        allow read: if lk('s');
+        allow create: if lk('t') && request.resource.data.by == request.auth.uid;
+        allow update: if lk('t') && (resource.data.by == request.auth.uid
+                          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['res']));
+        allow delete: if lk('t') && resource.data.by == request.auth.uid;
+      }
+    }
+
     // Share links (Script Desk "Share script", Shot Plot "Share plan").
     // Anyone with a link's id can open it while it's on and not expired; nobody can list other people's links.
     // Only the person who made a link can change, turn off or delete it. A link to a team script (pj = the project) belongs to the
-    // project: its Owners make, change and delete it, and nobody else on the team can.
+    // project: its Owners make, change and delete it, and nobody else on the team can. So does a link to a team plan in Shot Plot
+    // (project = 'team_' + the project), including one another member made: that person can still turn off or delete their own.
     function isOwner(d) { return request.auth != null && d.owner == request.auth.uid; }
     function isOpen(d) { return d.off != true && (d.expiresMs == 0 || d.expiresMs == null || d.expiresMs > request.time.toMillis()); }
 
-    function pjOf(d) { return d.get('pj', ''); }
+    function spTeam(d) { return d.get('tool', '') == 'shotplot' && d.get('project', '').matches('team_.+'); }
+    function pjOf(d) { return spTeam(d) ? d.project.split('team_')[1] : d.get('pj', ''); }
     function pjBoss(q) { return request.auth != null && request.auth.uid in get(/databases/$(database)/documents/projects/$(q)).data.owners; }
     function mayShare(d) { return pjOf(d) == '' ? isOwner(d) : pjBoss(pjOf(d)); }
 
     match /shares/{id} {
       allow get: if isOpen(resource.data) || isOwner(resource.data) || mayShare(resource.data);
-      allow list: if request.auth != null && (resource.data.owner == request.auth.uid || (resource.data.pj != '' && pjBoss(resource.data.pj)));
+      allow list: if request.auth != null && (resource.data.owner == request.auth.uid || (resource.data.pj != '' && pjBoss(resource.data.pj))
+                    || (resource.data.project.matches('team_.+') && pjBoss(resource.data.project.split('team_')[1])));
       // a Script Desk link always says whether it's a team script's (pj is there, empty for a script of one's own)
       allow create: if request.auth != null && request.resource.data.owner == request.auth.uid && mayShare(request.resource.data)
                     && (request.resource.data.get('tool', '') != 'scriptdesk' || 'pj' in request.resource.data);
       allow update: if mayShare(resource.data) && mayShare(request.resource.data) && request.resource.data.owner == resource.data.owner
                     && (pjOf(resource.data) == '' || pjOf(request.resource.data) == pjOf(resource.data));
-      allow delete: if mayShare(resource.data);
+      // the person who made a team plan's link, no Owner: turning it off is all they can still do to it
+      allow update: if spTeam(resource.data) && isOwner(resource.data) && request.resource.data.off == true
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['off', 'updated']);
+      allow delete: if mayShare(resource.data) || (spTeam(resource.data) && isOwner(resource.data));
 
       match /parts/{k} {
         allow get: if isOpen(get(/databases/$(database)/documents/shares/$(id)).data)
                    || mayShare(get(/databases/$(database)/documents/shares/$(id)).data);
         allow write: if mayShare(get(/databases/$(database)/documents/shares/$(id)).data);
+        allow delete: if isOwner(get(/databases/$(database)/documents/shares/$(id)).data);
       }
     }
 
@@ -55,6 +111,8 @@ service cloud.firestore {
     function spSee(p) { return isMem(p) && spR(p) in ['o', 'e', 'c', 'v']; }
     function spEdit(p) { return isMem(p) && spR(p) in ['o', 'e']; }
     function spTalk(p) { return isMem(p) && spR(p) in ['o', 'e', 'c']; }
+    // the people on a production this team plan is linked to
+    function spLk(p, need) { return gvPlan(pdoc(p).grove, 't_' + p, need); }
     function joining(p) {
       let uid = request.auth.uid;
       let m = request.resource.data.members[uid];
@@ -142,40 +200,41 @@ service cloud.firestore {
 
       // Shot Plot: the plan (one record per scene, setup, shot and item) and its images
       match /plot/{x} {
-        allow read: if spSee(p);
-        allow write: if spEdit(p);
+        allow read: if spSee(p) || spLk(p, 's');
+        allow write: if spEdit(p) || spLk(p, 'e');
       }
       match /img/{x} {
-        allow read: if spSee(p);
-        allow write: if spEdit(p);
+        allow read: if spSee(p) || spLk(p, 's');
+        allow write: if spEdit(p) || spLk(p, 'e');
       }
       // comments on setups
       match /pc/{x} {
-        allow read: if spSee(p);
-        allow create: if spTalk(p) && request.resource.data.by == request.auth.uid;
-        allow update: if spTalk(p) && (resource.data.by == request.auth.uid || isOwnerP(p)
+        allow read: if spSee(p) || spLk(p, 's');
+        allow create: if (spTalk(p) || spLk(p, 't')) && request.resource.data.by == request.auth.uid;
+        allow update: if (spTalk(p) || spLk(p, 't')) && (resource.data.by == request.auth.uid || isOwnerP(p)
                           || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['res']));
-        allow delete: if spTalk(p) && (resource.data.by == request.auth.uid || isOwnerP(p));
+        allow delete: if (spTalk(p) || spLk(p, 't')) && (resource.data.by == request.auth.uid || isOwnerP(p));
       }
-      // shot changes proposed in Shot Plot, accepted or declined in Script Desk
+      // shot changes proposed in Shot Plot, accepted or declined in Script Desk; read by the people with Shot Plot access
       match /props/{x} {
-        allow read: if isMem(p);
+        allow read: if spSee(p);
         allow create: if spEdit(p) && request.resource.data.by == request.auth.uid && request.resource.data.status == 'open';
         allow update: if canEdit(p) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'decBy', 'decAt']);
         allow delete: if isOwnerP(p);
       }
 
-      // activity: who changed what (60 days). Changes on a layer are logged under that layer, so only its members see them
+      // activity: who changed what (60 days). Changes on a layer are logged under that layer, so only its members see them.
+      // Only people who can edit the script or the plan write it (on a layer: who can add notes)
       match /act/{x} {
         allow read: if isMem(p);
-        allow create: if isMem(p) && request.resource.data.by == request.auth.uid;
+        allow create: if (canEdit(p) || spEdit(p) || spLk(p, 'e')) && request.resource.data.by == request.auth.uid;
         allow delete: if isOwnerP(p);
       }
       match /layers/{l}/act/{x} {
         function lyA() { return get(/databases/$(database)/documents/projects/$(p)/layers/$(l)).data; }
         function onL() { return isOwnerP(p) || (isMem(p) && (request.auth.uid in lyA().members || lyA().get('team', false) == true)); }
         allow read: if onL();
-        allow create: if onL() && request.resource.data.by == request.auth.uid;
+        allow create: if onL() && canNote(p) && request.resource.data.by == request.auth.uid;
         allow delete: if isOwnerP(p);
       }
       // daily snapshots: written once a day by the first Owner or Editor to open the project; only owners read or restore them
@@ -403,10 +462,11 @@ service cloud.firestore {
           || (gIn() && resource.data.ar in gMe().get('ow', []));
       }
 
-      // who changed what and when (feeds Review changes). Anyone on the production adds their own; no one rewrites history.
+      // who changed what and when (feeds Review changes). Only people who can edit something here add to it, in an area they can see; no one rewrites history.
       match /act/{x} {
         allow read: if gSee(resource.data.ar);
-        allow create: if gIn() && request.resource.data.by == request.auth.uid && gSee(request.resource.data.ar);
+        allow create: if gIn() && request.resource.data.by == request.auth.uid && gSee(request.resource.data.ar)
+          && (gOwn() || gMe().get('ed', []).size() > 0);
         allow delete: if gOwn();
       }
 

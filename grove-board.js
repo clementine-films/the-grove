@@ -112,7 +112,7 @@
     // what opening worked out goes with the first real change
     if(n&&owed.size){for(const id of owed){const o=R.get(id);if(o){H.put(id,o);last.set(id,JSON.stringify(o.d))}}owed.clear()}
     if(n){setSave(navigator.onLine?'Saving…':'Saved on this device');if(window.GroveTeam)GroveTeam.changed(H)}}
-  function remember(){if(!H||!PROD)return;const k='g.where';let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
+  function remember(){if(!H||!PROD||window.GroveAlone&&GroveAlone.on())return;const k='g.where';let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')}catch(e){}
     o[H.id]={tool:TOOL,page};try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
   function where(pid){try{return JSON.parse(localStorage.getItem('g.where')||'{}')[pid]||null}catch(e){return null}}
 

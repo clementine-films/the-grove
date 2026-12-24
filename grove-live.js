@@ -200,8 +200,9 @@
     const B=typeof scBase==='function'?scBase:String;const b=B(sc);for(const s of Object.values(SEQ.shots))if(B(s.sc)===b)add(s.sh);
     for(const x of Object.values(prio().prx))if(B(x.sc)===b)add(x.sh);
     const h=H();if(h)for(const r of h.all('live'))for(const x of Object.values((r.d&&r.d.sh)||{}))if(B(x.sc)===b)add(x.sh);
-    let max=64;for(const n of used){const c=n.toUpperCase().charCodeAt(n.length-1);if(c>=65&&c<=90&&c>max)max=c}
-    if(max<90)return String.fromCharCode(max+1);let i=0;while(used.has('A'+String.fromCharCode(65+i)))i++;return 'A'+String.fromCharCode(65+Math.min(i,25))}
+    // after the last letter in use, never one with an I or an O in it
+    let i=-1;for(const n of used){const u=n.toUpperCase();for(let k=0;k<624;k++){const l=shotLetter(k);if(l===u||u.length===1&&l.length===1&&l<u)i=Math.max(i,k)}}
+    do i++;while(used.has(shotLetter(i)));return shotLetter(i)}
   function mergeInto(o,from,act,P,fb,est){const shs=from.map(k=>shotOf(o,k,P)).filter(Boolean);if(!shs.length)return null;const sc=String(shs[0].sc);
     const names=from.map(k=>nameOf(o,k,P));const letters=names.map(n=>n.startsWith(sc)?n.slice(sc.length):n).join('');
     const key='L'+nid();const pri=from.map(k=>priOf(o,k,P)).reduce((x,y)=>hi(x,y),'I');

@@ -7,16 +7,16 @@ export default async function(page,ok,shot,errs){
 
   // ---------- Shot Plot: a shot relettered there is the same shot here
   const sp=await ev(()=>{const sc=Object.keys(S).find(k=>Object.values(SEQ.shots).filter(x=>String(x.sc)===k).length>=2);const shots=Object.values(SEQ.shots).filter(x=>String(x.sc)===sc);
-    const a=shots[0];a.lens='35mm';a.notes='keep me';const L='Q';SEQ.key[L]={nat:true,turn:false,note:'',rows:[],sp:{key:'plan1',su:'su1',name:'Setup 1',sc,rf:null,gf:null,shs:[sc+'|'+String(a.sh).toUpperCase()]}};a.light=L;
+    const a=shots[0];window.__sh0=a.sh;a.spk='plan1';a.spx='spshot1';a.lens='35mm';a.notes='keep me';const L='Q';SEQ.key[L]={nat:true,turn:false,note:'',rows:[],sp:{key:'plan1',su:'su1',name:'Setup 1',sc,rf:null,gf:null,shs:[sc+'|'+String(a.sh).toUpperCase()]}};a.light=L;
     SEQ.spl=SEQ.spl||{};SEQ.spl.plan1={on:true,at:1,out:[]};
     const idx={scenes:[{num:sc,setups:[{id:'su1',name:'Setup 1',sx:[{id:'spshot1',num:sc+'Z'}]}]}]};window.__spIdx=idx;
     window.GroveSPD=Object.assign(window.GroveSPD||{},{links:()=>[{id:'plan1'}],idx:k=>k==='plan1'?window.__spIdx:null});
     const n0=Object.keys(SEQ.shots).length;GroveSPI.sync();const x=SEQ.shots[a.id];
     return {n0,n1:Object.keys(SEQ.shots).length,sh:x&&x.sh,lens:x&&x.lens,light:x&&x.light,spx:x&&x.spx,shs:SEQ.key[L].sp.shs}});
-  ok('Shot Plot reletter: the same shot takes the new letter, keeps its lens and notes, no duplicate',sp.n1===sp.n0&&sp.sh==='Z'&&sp.lens==='35mm'&&sp.light==='Q'&&sp.spx==='spshot1');
+  ok('Shot Plot reletter: still the same shot, its letter stays the Shot List’s (GS11), no duplicate, not suggested',sp.n1===sp.n0&&sp.sh===await ev(()=>__sh0)&&await ev(()=>!GroveSPI.suggested().length)&&sp.lens==='35mm'&&sp.light==='Q'&&sp.spx==='spshot1');
   const sp2=await ev(()=>{const sc=SEQ.key.Q.sp.sc;window.__spIdx.scenes[0].setups[0].sx[0].num=sc+'Y';const n0=Object.keys(SEQ.shots).length;GroveSPI.sync();
     const x=Object.values(SEQ.shots).find(z=>z.spx==='spshot1');return {n0,n1:Object.keys(SEQ.shots).length,sh:x&&x.sh,lens:x&&x.lens}});
-  ok('Shot Plot reletter twice: matched by Shot Plot’s id, still one shot',sp2.n1===sp2.n0&&sp2.sh==='Y'&&sp2.lens==='35mm');
+  ok('Shot Plot reletter twice: matched by Shot Plot’s id, still one shot',sp2.n1===sp2.n0&&sp2.sh===await ev(()=>__sh0)&&sp2.lens==='35mm');
   await ev(()=>{delete SEQ.key.Q;delete SEQ.spl.plan1;window.GroveSPD.links=()=>[]});
 
   // ---------- School Gear: an item renamed on the new picksheet keeps its id (and her hand match)

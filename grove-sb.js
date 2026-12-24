@@ -218,7 +218,7 @@
   function sendOpen(ids){if(!canSeq()){toast('Sending needs edit access to the Shot List');return}ids=(ids||[...sel]).filter(id=>P(id)&&hasSc(P(id).sc));if(!ids.length)return;
     const order=[];for(const k of sceneKeys()){const L=panels(k).map(p=>p.id);for(const id of L)if(ids.includes(id))order.push(id)}
     SND={lines:order.map(id=>({sc:P(id).sc,ids:[id],on:!shotsOf(id).length}))};sendDraw()}
-  function sendDraw(){if(!SND)return;const lt={};const used={};for(const k in SH()){}const nextFor=sc=>{used[sc]=used[sc]||new Set(Object.values(SH()).filter(x=>String(x.sc)===String(sc)).map(x=>x.sh));for(let i=0;i<702;i++){const l=LET(i);if(!used[sc].has(l)){used[sc].add(l);return l}}return 'X'};
+  function sendDraw(){if(!SND)return;const lt={};const used={};for(const k in SH()){}const nextFor=sc=>{used[sc]=used[sc]||new Set(Object.values(SH()).filter(x=>String(x.sc)===String(sc)).map(x=>x.sh));const l=nextShotLetter(used[sc]);used[sc].add(l);return l};
     SND.lines.forEach((l,i)=>{if(l.on)lt[i]=nextFor(l.sc)});const n=SND.lines.filter(l=>l.on).length;const np=SND.lines.reduce((s,l)=>s+l.ids.length,0);const scs=[...new Set(SND.lines.map(l=>l.sc))];
     const act=l=>l.ids.map(id=>(P(id)||{}).cap).filter(Boolean).join('; ');
     const inner=`<div class="sb-snd"><h2>Send to Shot List · ${e(scs.map(k=>'Sc '+k).join(', '))}</h2><div class="sb-sub">${np} panel${np===1?'':'s'} → ${n} new shot${n===1?'':'s'}</div>
