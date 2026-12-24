@@ -1,5 +1,12 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
+## RULE FOR EVERY BUILD (Arsh Dhillon, Dec 24): NO FAILURE IS ONLY REPORTED
+A failure found while testing, old or new, gets one of three homes before the build is called done:
+1. **This build,** if it belongs to it: fix it now. A check that is out of date is corrected, not left failing.
+2. **The build that will fix it:** a row in the area's tab of the Reconciliation Ledger, its cause and fix here in HANDOFF.md, and its number added to that build in the Ledger's One Order tab and in that build's prompt.
+3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
+The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
+
 ## STAGE A (7), SPEED: BUILT AND LIVE (Dec 23, board-v1798095666). READ THIS FIRST
 5.x: P35, P36, P37; SH25, SH27, SP114; HB80, HB82, HB83 to HB86; PL45, PL46; CR32; PD23; 1.12's lazy file loading. Nothing on screen changed. The numbers are in "Before and after" below.
 
