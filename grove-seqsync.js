@@ -87,8 +87,13 @@
   const noSeq=()=>{const h=H();return !!(h&&h.level&&h.level('seq')==='n')};
   // where it stood: from the Board as it was last saved with the scene still on that day, else what the Sequencer noted
   function stood(sc,f,B){const R=B&&B[f];const k=R?R.findIndex(r=>r&&r.t==='STRIP'&&!r.pt&&String(r.sc)===String(sc)):-1;if(k<0)return null;let i=k-1,g=0;for(;i>=0&&R[i].t!=='STRIP';i--)if(R[i].t!=='DAY')g++;return {a:i>=0?String(R[i].sc):'',g}}
-  function waits(){if(typeof SEQ==='undefined'||!SEQ||!SEQ.base||!SEQ.wait||!SEQ.inc||!SEQ.sent)return {};const o={};for(const I of incoming(false))if(I.from==='bone'||BOARD[I.from]&&DAYS[I.from]){const f=String(I.from),w=o[I.sc]={f};if(I.part||f==='bone')continue;const had=window.GroveBoardOD&&GroveBoardOD()[I.sc];
-      const at=had&&had.f===f&&had.a!=null?had:window.GroveBoardWas&&stood(I.sc,f,GroveBoardWas())||{a:(SEQ.pos||{})[I.sc]};if(at.a!=null)w.a=at.a;if(at.g!=null)w.g=at.g}return o}
+  function waits(){const o={};if(typeof SEQ==='undefined'||!SEQ||!SEQ.days)return o;
+    const add=(k,f,part)=>{const w=o[k]={f};if(part||f==='bone')return;const had=window.GroveBoardOD&&GroveBoardOD()[k];
+      const at=had&&had.f===f&&had.a!=null?had:window.GroveBoardWas&&stood(k,f,GroveBoardWas())||{a:(SEQ.pos||{})[k]};if(at.a!=null)w.a=at.a;if(at.g!=null)w.g=at.g};
+    if(SEQ.base&&SEQ.wait&&SEQ.inc&&SEQ.sent)for(const I of incoming(false))if(I.from==='bone'||BOARD[I.from]&&DAYS[I.from])add(I.sc,String(I.from),I.part);
+    // the Sequencer hasn't been opened since its shots were placed: where they are is what it will hold as agreed when it is
+    if(!SEQ.lastP){const P=placement();for(const sc in P){if(o[sc]||!S[sc]||P[sc].size!==1||(SEQ.base||{})[sc]!=null||isSplit(sc))continue;const f=[...P[sc]][0];if(f!==bday(sc)&&BOARD[f]&&DAYS[f])add(sc,f)}}
+    return o}
   // the Board as everything but the Schedule's Board reads it: each waiting move put back on its old day. null = nothing waits
   function agreed(){const blind=noSeq(),W=blind?(window.GroveBoardOD?GroveBoardOD():{}):waits();
     const at=k=>{if(!k.includes('#'))return S[k]?bday(k):null;return Object.keys(BOARD).find(d=>BOARD[d].some(r=>r.t==='STRIP'&&rkey(r)===k))};
@@ -221,7 +226,7 @@
     const main=$('main');if(!main||!SEQ)return;
     if(t==='sched'){drawBack();if(page!=='Schedule'||schTab!=='Board')return;
       // scenes the Sequencer hasn't taken yet
-      const I=incoming(false);for(const x of I){const r=main.querySelector(`tr.strip[data-sc="${CSS.escape(x.sc)}"] td.scn`);if(r&&!r.querySelector('.gsq-not'))r.insertAdjacentHTML('beforeend','<span class="gsq-not">Not in the Sequencer yet</span>')}
+      for(const k of Object.keys(waits())){const r=main.querySelector(`tr.strip[data-sc="${CSS.escape(k)}"] td.scn`);if(r&&!r.querySelector('.gsq-not'))r.insertAdjacentHTML('beforeend','<span class="gsq-not">Not in the Sequencer yet</span>')}
       const L=(SEQ.sent||[]).slice(0,6);if(L.length){const bar=main.querySelector('.boardbar');if(bar&&!main.querySelector('.gsq-upd'))bar.insertAdjacentHTML('afterend',`<details class="gsq-upd"><summary>Updated from the Sequencer · ${L.length}</summary>${L.map(x=>`<div class="u"><span>${e(x.text)} · ${e(when(x.at))}</span>${canSched()?`<button type="button" data-q="undo" data-id="${e(x.id)}">Undo</button>`:''}</div>`).join('')}</details>`)}
       return}
     const write=canSeq();const I=incoming(write);if(write&&send()){seqFlowSeen();saveSoon()}

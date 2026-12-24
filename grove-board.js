@@ -118,6 +118,8 @@
     for(const id of [...last.keys()])if(!R.has(id)){const mvd=window.GroveLinks&&GroveLinks.moved(id);if(mvd&&H.moving?H.moving(()=>H.remove(id)):H.remove(id))n++;last.delete(id)}
     // what opening worked out goes with the first real change
     if(n&&owed.size){for(const id of owed){const o=R.get(id);if(o){H.put(id,o);last.set(id,JSON.stringify(o.d))}}owed.clear()}
+    // the old days of moves that were already waiting when this opened go with the first change too
+    if(n){const r=H.get('board'),o=R.get('board'),J=v=>JSON.stringify(v||null);if(r&&r.d&&o&&J(r.d.OD)!==J(o.d.OD)){const d=JSON.parse(JSON.stringify(r.d));if(o.d.OD)d.OD=JSON.parse(J(o.d.OD));else delete d.OD;H.quiet(()=>H.put('board',Object.assign({},o,{d})))}}
     // the Schedule's old copies of contact details and availability go to People with it (never an Undo step)
     if(n&&!moving&&window.GrovePeople&&GrovePeople.takeOld){moving=true;try{H.quiet(()=>{if(GrovePeople.takeOld())push()})}catch(x){console.warn('cast details',x)}finally{moving=false}}
     if(n){setSave(navigator.onLine?'Saving…':'Saved on this device');if(window.GroveTeam)GroveTeam.changed(H)}}
