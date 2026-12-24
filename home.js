@@ -235,7 +235,7 @@
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const fmtDate=s=>{if(!s)return '';const d=new Date(String(s).length===10?s+'T12:00:00':s);return isNaN(d)?'':d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
-  const fmtMonth=s=>{if(!s)return '';const d=new Date(s+'-15T12:00:00');return isNaN(d)?s:d.toLocaleDateString('en-US',{month:'short',year:'numeric'})};
+  
   const money=n=>{n=Number(n);if(!isFinite(n)||String(n)==='')return '';return '$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
   const ago=s=>{if(!s)return false;return (Date.now()-new Date(s+'T12:00:00'))/864e5>365};
   const lastOpened=t=>{if(!t)return '';const d=new Date(t),n=new Date();const tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
@@ -335,7 +335,7 @@
   const label=o=>isVendor(o)?(o.company||o.contact||'New vendor'):(o.name||'New person');
   const subLabel=o=>{if(isVendor(o))return 'Vendor'+(o.vtype?' · '+o.vtype:'');if(isInd(o))return 'Industry'+(o.ik?' · '+o.ik:'')+(o.org?' · '+o.org:'');const k=[];if(o.cast)k.push('Cast');if(o.crew)k.push('Crew');
     const r=o.crew&&o.crewRoles?o.crewRoles.split(',')[0].trim():'';return (k.join(' · ')||'Person')+(r&&!o.cast?' · '+r:'')};
-  const curVal=a=>{if(!a||!a.length)return null;return a.find(x=>x.cur)||a[0]};
+  
   function pvList(){const q=pvQ.trim().toLowerCase();return Object.entries(pv).filter(([id,o])=>{
       if(pvFilter==='cast'&&!o.cast)return false;if(pvFilter==='crew'&&!o.crew)return false;if(pvFilter==='vendor'&&!isVendor(o))return false;if(pvFilter==='industry'&&!isInd(o))return false;
       if(!q)return true;return JSON.stringify(o).toLowerCase().includes(q)}).sort((a,b)=>label(a[1]).localeCompare(label(b[1])))}

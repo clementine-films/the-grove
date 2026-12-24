@@ -58,7 +58,7 @@
   // petty cash (sensitive: budget & money)
   const pcCan=k=>{const h=H();return !!h&&h.sensCan('money',k||'v')};
   function pc(){const h=H();const o=(h&&h.sens('os~pc'))||{};return Object.assign({env:[],rc:[],rate:''},clone(o))}
-  function mutPC(fn){const h=H();if(!h||!pcCan('e')){toast('Petty cash is for people who can edit budget & money');return}const o=pc();if(fn(o)===false)return;h.sensPut('os~pc','money',o);render()}
+  
 
   // ---------- what The Grove knows about the day
   function M(d){try{return GC()?GC().model(d):null}catch(x){return null}}
@@ -69,7 +69,7 @@
     if(!seqd(d))return [];let C;try{C=seqCalc(d)}catch(x){return []}
     return C.rows.filter(o=>o.sh&&!o.missing).map(o=>({id:o.r.id,sh:o.sh,start:o.start}))}
   const typeTxt=sh=>(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean).join(' / ');
-  const shotLine=sh=>[`Sc ${sh.sc} / ${shotNm(sh)}`,typeTxt(sh),sh.lens,sh.act].filter(x=>String(x||'').trim()).join(' · ');
+  
   function crewOn(d){const m=M(d);return m?m.crew.filter(x=>!x.off):[]}
   function people(){return GP()&&GP().crewRoles?GP().crewRoles():[]}
   function guessWho(d,f){const L=crewOn(d).length?crewOn(d):people().map(x=>({id:x.p.id,name:GP().nameOf(x.p),titles:[x.r.title||'']}));
@@ -348,9 +348,7 @@
 
   // ---------- Purchases & Receipts
   const CATS=['Catering & Craft Services','Transportation','Props','Wardrobe','Set Dressing','Hair & Makeup','Expendables','Equipment Rental','Locations','Office & Admin','Other'];
-  function suggestCat(t,kind){if(kind==='mile')return 'Mileage';t=String(t||'').toLowerCase();const R=[[/lunch|breakfast|dinner|food|coffee|deli|pizza|snack|craft|water|catering|bagel|meal/,'Catering & Craft Services'],[/uber|lyft|taxi|cab|gas|fuel|toll|parking|metro|subway|train|bus|van|car/,'Transportation'],
-      [/prop/,'Props'],[/wardrobe|costume|clothes|shirt|dress|shoes/,'Wardrobe'],[/dressing|decor|furniture|curtain/,'Set Dressing'],[/makeup|hair|cosmetic/,'Hair & Makeup'],[/tape|gaff|batter|gel|clothespin|bag|expendable|sharpie|zip/,'Expendables'],[/rental|rent /,'Equipment Rental'],[/location|permit/,'Locations'],[/print|copy|office|paper|ink/,'Office & Admin']];
-    for(const [re,c] of R)if(re.test(t))return c;return ''}
+  
   // One record, two views: every card's purchase made on a shoot day is that day's DPR payment (sens dprpay~D, meta in
   // bbx.dpr) and shows here and in Budget & Books → Expenses. Prep and wrap purchases go straight to the Expenses ledger.
   const X=()=>window.GroveBBX;
@@ -617,7 +615,7 @@
       for(let k=Math.min(80-g,Math.floor((lim-h2)/Math.max(1,h2-h1)));k>0;k--){add();g++}
       while(g>2&&c.offsetHeight>lim){tb.lastElementChild.remove();g--}
       while(g<80){add();g++;if(c.offsetHeight>lim){tb.lastElementChild.remove();break}}c.style.height=hh}}
-  const bwOn=()=>!!wmCfgB().bw;
+  
   async function out(h,file,preview){const w=wmCfgB();const opt={bw:!!w.bw,prep:'',light:w.seal==='pages'?(w.bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''};
     const pages=await GrovePrint.build(h,opt);fillPages(pages);if(w.bw)GrovePrint.gray(pages);if(preview)return pages;
     await GrovePrint.send(pages,file,'port');return pages.length}

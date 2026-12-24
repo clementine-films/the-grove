@@ -392,7 +392,7 @@
       ${row('Submissions log','Entries with fees, cut and result',btn('PDF',"GroveFest.print('subs')"))}
       ${row('Screening Plan','Itinerary, bookings, talking points and questions',acc.length?acc.map(f=>btn(e(L().short(L().nameOf(f))),`GroveFest.print('sp',${a(f)})`,{s:1})).join(' '):'<span class="fp-d">Once Screening Is Confirmed</span>')}
       ${row('Stickers','Title, festival, premiere label, date, 12-hour time, venue',acc.length?acc.map(f=>btn(e(L().short(L().nameOf(f))),`GroveFest.print('stk',${a(f)})`,{s:1})).join(' '):'<span class="fp-d">Once Screening Is Confirmed</span>')}</div>`}
-  const phd=t=>`<div class="prhd fpp-hd"><b>${e(title())}</b><span>${e(t)} · ${e(new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</span></div>`;
+  
   const lc=s=>{s=T(s);return /^[A-Z][a-z]/.test(s)?s[0].toLowerCase()+s.slice(1):s};
   const mdS0=mdS;
   const rng=(x,z)=>{const p=D0(x),q=D0(z);return !p?'':!q||x===z?mdS(x):p.getMonth()===q.getMonth()&&p.getFullYear()===q.getFullYear()?`${mdS(x)} to ${q.getDate()}`:`${mdS(x)} to ${mdS(z)}`};

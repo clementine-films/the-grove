@@ -152,7 +152,7 @@
   // ---------- forms
   const forms=()=>all('clf').filter(f=>!f.nyu||isNYU());
   const formOf=k=>forms().find(f=>f.kind===k)||null;
-  const fName=id=>{const f=id&&get(id);return f?f.n:''};
+  
 
   // ---------- releases: one row per person or place that signs something
   function relRows(){const out=[];const R=id=>get(id)||{};
@@ -186,7 +186,7 @@
   function relCount(G,R){R=(R||relRows()).filter(r=>!r.nn&&(!G||G.includes(r.g)));const w=r=>r.count||1;const sum=f=>R.filter(f).reduce((s,r)=>s+w(r),0);
     const posted=d=>!!((cfg().post||{})[d]||{}).on;
     const o={n:sum(()=>true),signed:sum(r=>rst(r)===3),sent:sum(r=>rst(r)===2),notSent:sum(r=>rst(r)===1),posted:sum(r=>rst(r)<3&&r.g==='Background'&&(r.days||[]).length&&(r.days||[]).every(posted)),book:sum(r=>inBook(r)),bookSigned:sum(r=>inBook(r)&&rst(r)===3)};o.left=o.n-o.signed;return o}
-  const signedOf=c=>`${c.signed} of ${c.n} signed`;
+  
   const rForm=r=>{const f=r.form&&get(r.form);return f||formOf(r.dk)};
   function locRows(){if(typeof LOCS==='undefined')return [];return Object.keys(LOCS).map(n=>{const o=LOCS[n]||{};return {n,addr:o.address||'',days:locDays(n),st:o.rel==='Signed'?3:o.rel==='Sent'?2:1,stage:o.stage||''}}).filter(x=>x.stage!=='Dropped')}
   const sc=(n,W)=>`<span class="cl-sc s${n}">${(W||RST)[n-1]}</span>`;
@@ -336,7 +336,7 @@
       h+=grp('c:'+k,k,String(rows.length),tbl(W,HD,shown.map(c=>`<tr class="r ${csel===c.id?'on':''} ${c.nn?'nn':''}" onclick="GroveClear.cpick('${c.id}')"><td><b>${e(c.n||'Untitled')}</b>${c.pl?`<span class="cl-pltg">PLACEMENT</span>`:''}${cTags(c).map(t=>`<span class="cl-tg">${t}</span>`).join('')}</td><td>${e(cIn(c))}</td><td>${e(c.plan||'')}</td><td>${clad(c)}</td><td>${e(whoLong(c.own).split(' · ')[0]||'')}</td><td>${h0&&h0.get('clx~'+c.id.slice(4))?`<button class="cl-a" onclick="event.stopPropagation();GroveClear.viewFile('clx~${c.id.slice(4)}')">File${window.GROVE_AR||''}</button>`:c.link?`<a class="cl-a" href="${e(c.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Link${window.GROVE_AR||''}</a>`:''}</td></tr>`).join('')+add),bad?`<span class="cl-tg">${bad}</span>`:'',first||bad>0||rows.some(c=>!c.nn&&cst(c)<3));if(rows.length)first=false}
     return h}
   const mny=id=>{const h=H();return (seeMoney()&&h.sens(id))||{}};
-  const acctName=c=>{try{const a=GroveBB.acctOf(c);return a?a.name:''}catch(x){return ''}};
+  
   // the site's one account picker (grove-budget.js): grouped by department, searchable as you type
   function acctSel(id,cur,em){return GroveBB.acctPick(cur,`(v=>GroveClear.cm('${id}','acct',v))`,em)}
   function clearPanel(id){const c=get(id);if(!c)return '';const ed=canEdit(),dis=ed?'':'disabled',s=cst(c),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
@@ -584,16 +584,7 @@
 
   // ---------- SAG-AFTRA: a plain record
   const sagOn=()=>{try{const h=H();if(((h.doc&&h.doc.settings)||{}).agreement)return true;const b=h.sens&&h.sens('bb');if(b&&b.setup&&b.setup.ag)return true}catch(x){}return ppl().some(p=>p.kind!=='crew'&&/^SAG-AFTRA Member$/.test(p.union||''))||all('cls').length>0};
-  function sagHTML(){const R=all('cls'),ed=canEdit();const perf=ppl().filter(p=>p.kind!=='crew'&&/SAG-AFTRA/.test(p.union||''));const h0=H();
-    let h=`<div class="cl-top"><h1>SAG-AFTRA</h1><div class="sp">${ed?`<button class="cl-btn o" onclick="GroveClear.sadd()">+ Form</button>`:''}</div></div>`;
-    if(R.length)h+=`<div class="cl-sum"><span><b>${R.length}</b>form${R.length===1?'':'s'}</span><span><b>${R.filter(r=>+r.st===3).length}</b>signed</span></div>`;
-    const row=r=>`<tr><td><input class="cl-add" style="font-weight:700" aria-label="Form" value="${e(r.n||'')}" ${ed?'':'disabled'} onchange="GroveClear.sset('${r.id}','n',this.value)"></td>
-      <td><select class="cl-fld" style="width:100%" ${ed?'':'disabled'} onchange="GroveClear.sset('${r.id}','who',this.value)"><option value="">Production</option>${perf.map(p=>`<option value="${p.id}" ${p.id===r.who?'selected':''}>${e(GrovePeople.nameOf(p)||p.name||'')}</option>`).join('')}</select></td>
-      <td><select class="cl-scs s${Math.max(1,+r.st||1)}" aria-label="Status" ${ed?'':'disabled'} onchange="GroveClear.sset('${r.id}','st',+this.value)">${RST.map((w,i)=>`<option value="${i+1}" ${(+r.st||1)===i+1?'selected':''}>${w}</option>`).join('')}</select></td>
-      <td>${h0.get('clx~'+r.id.slice(4))?`<button class="cl-a" onclick="GroveClear.viewFile('clx~${r.id.slice(4)}')">File${window.GROVE_AR||''}</button>`:ed?`<button class="cl-btn s" onclick="GroveClear.upload('${r.id}')">${busy[r.id]?'Adding…':'Upload'}</button>`:''}</td>
-      <td class="act">${ed?`<button class="cl-btn s" onclick="GroveClear.sdel('${r.id}',this)">Delete</button>`:''}</td></tr>`;
-    h+=`<div class="cl-g" style="padding-top:8px">${tbl([0,220,130,110,100],['Form','For','Status','Signed copy',''],R.map(row).join('')+(ed?`<tr><td colspan="5" style="padding:5px 10px"><input class="cl-add" aria-label="Add a form" placeholder="Add a form…" onkeydown="if(event.key==='Enter'&&this.value.trim()){GroveClear.sadd(this.value)}"></td></tr>`:''))}</div>`;
-    return h}
+  
 
   // ---------- permits (agreed Dec 11): the record and the paper live here; Locations shows each place's permits.
   //   clp~<id>  n, by (issuer), kind, locs [location names], days, st 1–4, appOn, apprOn, from, to, num, contact, link, note
@@ -615,7 +606,7 @@
       const B=(window.GroveCast?GroveCast.bgConfirmed():[]).filter(c=>c.minor);for(const c of B)add('clr~bg'+c.id.slice(5),c.name||c.role||'Background','',c.role,c.rk);
       for(const r of window.GroveCast&&GroveCast.bgKids?GroveCast.bgKids():[])if(!B.some(c=>c.rk===r.rk))add(r.rk,r.name)}catch(x){}
     return out}
-  const isKidP=r=>!!(r.kid||/^minor~/.test(String(r.sdNeed||''))||r.kn);
+  
   function kidRow(P,k){return P.find(r=>r.kid===k.id)||(k.rk&&P.find(r=>r.kid===k.rk))||P.find(r=>!r.kid&&r.kn&&(r.kn===k.name||r.kn===k.as||r.kn===U(k.who)))||P.find(r=>!r.kid&&!r.kn&&/child work permit|work permit/i.test(r.n||'')&&(r.locs||[]).some(l=>U(l)===k.name||U(l)===U(k.who)))||null}
   function bookKids(out){const K=kids();for(const k of K){const r=kidRow(out,k);if(r){r.kid=k.id;continue}if(!isNYU())continue;
       // what the Production Book held for it before this: To Do, Filled, Submitted

@@ -234,12 +234,12 @@
     vehicles:[['Proof of insurance ($500k+ auto / umbrella)',''],['Driver’s licenses for all drivers',''],['Storyboard or shot description of each vehicle shot','Storyboard']],animals:[['Vet / vaccination records',''],['Animal handler CV','']],
     weapons:[['Read NYU’s Simulated Weapons Policy',''],['Approval from the Dept. Safety Coordinator','']],stunts:[['Stunt coordinator CV','']]};
   const locked=()=>Object.keys(typeof LOCS!=='undefined'?LOCS:{}).filter(n=>(LOCS[n]||{}).stage==='Locked');
-  const locScs=n=>Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
+  
   // a rental vendor's kind, from what is rented there (NYU Rentals read-me: equipment → Marsh + CSI, props → Marsh, vehicles → none)
   const vendors=()=>{const h=H();const m=new Map();for(const r of h?h.all('nd'):[]){const d=r.d||{};if(d.src!=='rent'||!d.from)continue;const v=String(d.from).trim();const o=m.get(v)||{n:v,eq:false,prop:false,veh:false};const t=(d.dept||'')+' '+(d.n||'');
       if(/\b(van|truck|vehicle|car|suv|minivan|cargo)\b/i.test(t))o.veh=true;else if(/camera|grip|electric|lighting|sound|g&e|lens/i.test(t))o.eq=true;else o.prop=true;m.set(v,o)}
     return [...m.values()].map(o=>Object.assign(o,{onlyVeh:o.veh&&!o.eq&&!o.prop}))};
-  const pplAll=()=>{try{return GrovePeople.all()}catch(x){return []}};
+  
   // the Book itself lives in grove-pbook.js (GrovePB); other tools still ask here
   function bookRows(){return isNYU()&&window.GrovePB?GrovePB.rows():[]}
   const STEPS_PA=['Needed','Complete','Sent to PA','Approved'],STEPS_RM=['Needed','Complete','Sent to PA','Ready for RM','Sent to RM','Approved'];

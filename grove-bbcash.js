@@ -345,7 +345,7 @@
     const auto={cat:sumA(a=>a===3416||a===3415),med:sumA(a=>a===2610),un:r2((C.draws||[]).filter(z=>!z.hold&&iso_&&z.dt===iso_).reduce((s,z)=>s+(num(z.amt)||0),0))};
     const A={};for(const [k] of HC){const t=o.act[k];A[k]=t!=null&&t!==''?{v:+t,typed:true}:auto[k]!=null&&(auto[k]||k==='un')?{v:auto[k]}:{v:bud[k]}}return A}
   const clk=m0=>{if(m0==null||isNaN(m0))return '';let m=((Math.round(m0)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h>=12?'PM':'AM'}`};
-  const hm=m0=>{if(m0==null||isNaN(m0))return '';const m=Math.round(m0);return `${String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')}:${String(((m%60)+60)%60).padStart(2,'0')}`};
+  
   const dur=m0=>{if(m0==null||isNaN(m0))return '';const m=Math.round(m0);const h=Math.floor(m/60),mm=m%60;return `${h} hr${mm?` ${mm} min`:''}`};
   const pg8=n=>{n=+n||0;const w=Math.floor(n/8),r=n%8;return w&&r?`${w} ${r}/8`:w?`${w}`:r?`${r}/8`:'0'};
   function hotHTML(){let ks=[];try{ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b)}catch(z){}if(!ks.length)return `<div class="bb-empty">No shoot days yet.</div>`;

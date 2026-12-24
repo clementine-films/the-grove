@@ -25,7 +25,7 @@
   const isTool=()=>!!(window.GroveBoard&&GroveBoard.tool()==='sb');
   const canEd=h=>{h=h||H();return !!h&&(h.isOwner()||h.canEdit(['sb']))};
   const canSeq=()=>{const h=H();return !!h&&(h.isOwner()||h.canEdit(['seq']))};
-  const canSeeSeq=()=>{const h=H();return !!h&&h.canSee('seq')};
+  
   const noEdit=()=>toast('You can view the storyboard, not change it');
   const pref=(k,d)=>{try{const v=localStorage.getItem('g.sb.'+k);return v==null?d:JSON.parse(v)}catch(x){return d}};
   const setPref=(k,v)=>{try{localStorage.setItem('g.sb.'+k,JSON.stringify(v))}catch(x){}};
@@ -336,7 +336,9 @@
     const t=document.getElementById('sbaT');if(t)t.textContent=`${mmss(A.t-R.a)} / ${mmss(R.b-R.a)} (min:sec)`;
     const ph=document.getElementById('sbaPh');if(ph)ph.style.left=((A.t-R.a)*A.pxs)+'px';
     document.querySelectorAll('.sba-pn').forEach(el=>el.classList.toggle('cur',el.dataset.pid===it.p.id))}
-  function tick(now){if(!A.play)return;const M=animModel();const R=rangeOf(M);A.t+=Math.min(0.25,(now-A.last)/1000);A.last=now;if(A.t>=R.b){A.t=R.b;stop();paint();return}paint();syncAudio(M);A.raf=requestAnimationFrame(tick)}
+  // while it plays the panels are read once, until something changes
+  const animNow=GroveCache.still(()=>animModel());
+  function tick(now){if(!A.play)return;const M=animNow();const R=rangeOf(M);A.t+=Math.min(0.25,(now-A.last)/1000);A.last=now;if(A.t>=R.b){A.t=R.b;stop();paint();return}paint();syncAudio(M);A.raf=requestAnimationFrame(tick)}
   function play(){const M=animModel();const R=rangeOf(M);if(!R.items.length)return;if(A.t>=R.b-0.01)A.t=R.a;A.play=true;A.last=performance.now();cancelAnimationFrame(A.raf);A.raf=requestAnimationFrame(tick);const b=document.getElementById('sbaPl');if(b){b.textContent='❚❚';b.setAttribute('aria-label','Pause')}syncAudio(M,true);render()}
   function stop(){A.play=false;cancelAnimationFrame(A.raf);for(const el of AUD.values())if(el&&el.pause)el.pause();if(isTool()&&page==='Animatic')render()}
   // ---- scratch tracks: the sound is fetched once, when the animatic first plays it

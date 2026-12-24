@@ -111,7 +111,7 @@
     let h='';sel.forEach((r,i)=>{const ori=r[0]==='days'?c.dayOri:r[0]==='lp'?c.lpOri:r[0]==='tot'?'landscape':'portrait';let body=r[0]==='days'?daysRep():r[0]==='lined'?linedRep():r[0]==='tot'?totRep():lpRep();
       if(i===0&&(w.seal==='stamp'||w.seal==='open'))body=body.replace('<div class="dsh sqph">',`<div class="dsh sqph"><img class="prseal" src="${seal}">`);
       h+=`<section class="prpage ${ori} ${bw?'bw':''} sqpr">${body}</section>`;if(r[0]==='lp'&&c.plots)h+=plotSecs(bw)});
-    const d=new Date(),date=`${d.getMonth()+1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`;const pad2=n=>String(n).padStart(2,'0');
+    const d=new Date(),date=`${d.getMonth()+1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`;
     const label=sel.length>1?'Sequencer':(sel[0]||['',''])[1];
     const file=groveFile(label,sel.length===1&&sel[0][0]==='days'?pDays():null,ver());
     return {h,sel,file,opt:{bw,prep:w.prep&&w.name?`Prepared for ${esc(w.name)} · ${date} · CF`:'',light:w.seal==='pages'?(bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''}}}

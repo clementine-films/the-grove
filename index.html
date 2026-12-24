@@ -752,7 +752,7 @@ function partShots(r){const all=seqShots().filter(x=>String(x.sc)===String(r.sc)
  const runs=[];for(const id of mine){const k=all.indexOf(id),L=runs[runs.length-1];if(L&&all.indexOf(L[L.length-1])===k-1)L.push(id);else runs.push([id])}
  const nm=id=>shotNm(SEQ.shots[id]);return runs.map(R=>R.length>2?`${nm(R[0])}–${nm(R.at(-1))}`:R.map(nm).join(', ')).join(', ')}
 function setPartE8(d,i,v){const r=BOARD[d]&&BOARD[d][i];if(!r||!r.pt)return;if(String(v).trim()===''){delete r.e8;render();return}const e=parsePages(v);if(e==null||e<1){toast('Type pages like 3/8 or 1 2/8');render();return}r.e8=e;render()}
-const prevStrip=(B,d,sc)=>{if(!d)return null;const rows=B[d];const i=rows.findIndex(r=>r.sc==sc);for(let j=i-1;j>=0;j--){if(rows[j].t==='STRIP')return rows[j].sc;if(rows[j].t==='MOVE')return null}return null};
+
 
 // ===== suggestions from the script =====
 const MOVE=/\b(walks?|runs?|crosses|pushes|grabs|throws|stands|turns|leans|shuffles|picks|pulls|slams|sits|moves|comes|takes|strikes|holds|tears)\b/gi;
@@ -770,7 +770,7 @@ function sugg(sc){const s=S[sc];if(s.src!=='sd'||!SCRIPTS[sc])return null;if(SUG
  SUGC[sc]={k:SCRIPTS[sc].text+s.e8+'|'+(s.part||'')+s.cast,v};return v}
 const DEF={setups:1,shots:2,block:15,run:'1x Standard'};
 function V(sc,k){const s=S[sc];if(s[k]!=null&&s[k]!=='')return s[k];return k==='block'?P.blockDef:DEF[k]}
-const isSug=()=>false;
+
 // Script 27 (P13, Dec 21): each guess has a Use. Not in use: the guess shows dashed; one click fills the field (solid, In Use).
 // Closing the box is your own view (GroveMine 'sug'), never everyone's.
 const sugPid=()=>window.GroveBoard&&GroveBoard.handle()&&GroveBoard.handle().id;
@@ -958,8 +958,7 @@ function stripRow(r,d,fails,i){const why=(window._why||{})[r.sc];const sc=r.sc,s
  <td class="r" ${st}>${d?clock(r.start):''}</td><td class="r" ${st}>${d?clock(r.end):''}</td></tr>`}
 
 // ===== scene panel =====
-function lineBox(sc,key,title,sub,inner,e){const ov=S[sc].ov[key]!=null;
- return `<div class="line"><div class="lh"><div><b>${title}</b><div class="lsub">${sub}</div></div><div class="lt">${ov?`<button class="rs" title="Use calculated ${hm(e.calc[key])}" onclick="clrOv('${sc}','${key}')">↺</button>`:''}<input class="${ov?'isov':''}" value="${hm(e.used[key])}" onchange="setOv('${sc}','${key}',this.value)"></div></div>${inner||''}</div>`}
+
 function renderPanel(E){const pnl=panel,pp=document.getElementById('pp');
  if(selB&&BOARD[selB.d]&&BOARD[selB.d][selB.i]){pnl.classList.add('open');pp.innerHTML=banPanel(E,selB.d,selB.i);return}
  if(selDay){pnl.classList.add('open');pp.innerHTML=dayPanel(E,selDay);return}
@@ -983,13 +982,11 @@ function dayPanel(E,d){const l=E.L[d],D=DAYS[d],issues=E.res.filter(r=>r.day==d&
  <div class="f"><label>Sunset</label><input value="${clock(D.sunset)}" onchange="const m=toClock(this.value);if(m!=null)DAYS[${d}].sunset=m;render()"></div><div class="f"><label>Crew pace (blank = production)</label><input value="${D.crew??''}" placeholder="${P.crew}" onchange="DAYS[${d}].crew=this.value===''?null:+this.value;render()"></div></div></div>
  <div class="sec"><h3>This day</h3><div class="g2"><div>Call → wrap<br><b>${clock(l.call)} → ${clock(l.wrap)}</b></div><div>Day length<br><b>${hm(l.wrap-l.call)}</b></div><div>Meal<br><b>${l.meal?clock(l.meal.start):'None'}</b></div><div>Pages<br><b>${pages(l.rows.filter(r=>r.t==='STRIP').reduce((a,r)=>a+pgE8(r),0))}</b></div></div></div>
  <div class="sec"><h3>Issues on this day</h3>${issues.length?issues.map(r=>`<div class="rl"><span class="st FAIL">FAIL</span><div>${r.text}${r.reason?`<div class="why">${r.reason}</div>`:''}</div></div>`).join(''):'<div class="why">None.</div>'}</div>`}
-function addBanner(d){const t=nbT.value,x=nbX.value.trim()||t,v=nbL.value.trim(),after=+nbA.value;const b={t,label:x};
- if(t==='HOLD'){const m=toClock(v);if(m==null){toast('Type the hold-until time, e.g. 3:50 PM');return}b.until=m}else if(v){const m=toDur(v);if(m==null){toast('Type a length like 00:45 or 01:30');return}b.ovr=m}
- BOARD[d].splice(after+1,0,b);toast('Banner added');render()}
+
 let selDay=null,selB=null;function pickDay(d){selDay=d;selSc=null;selB=null;render()}
 function pickBan(d,i){selB={d,i};selSc=null;selDay=null;render()}
 function insBanT(d,i,t){BOARD[d].splice(i+1,0,{t,label:t==='MOVE'?'COMPANY MOVE':t==='MEAL'?'MEAL':t==='HOLD'?'HOLD':t==='RESET'?'RESET':''});if(t==='HOLD')BOARD[d][i+1].until=null;selB={d,i:i+1};selSc=null;selDay=null;render()}
-function insBanOld(d,i){BOARD[d].splice(i+1,0,{t:'MOVE',label:'COMPANY MOVE'});selB={d,i:i+1};selSc=null;selDay=null;render();setTimeout(()=>{const x=document.getElementById('bnX');x&&x.focus()},0)}
+
 function banPanel(E,d,i){const r=E.L[d].rows[i],b=BOARD[d][i],bad=E.res.filter(x=>x.st==='FAIL'&&x.day==d&&x.row===b.t);
  return `<div class="phd" style="background:#efede6"><div class="k"><h2>${b.t} banner</h2><button class="x" onclick="selB=null;render()">✕</button></div><div>Day ${d} · ${clock(r.start)} – ${clock(r.end)}</div></div>
  <div class="sec"><h3>Banner</h3><div class="g2"><div class="f"><label>Type</label><select onchange="BOARD[${d}][${i}].t=this.value;if(this.value==='HOLD'&&!BOARD[${d}][${i}].until)BOARD[${d}][${i}].until=${Math.round(r.end)};render()">${['PREP','MEAL','MOVE','HOLD','RESET','WRAP','NOTE'].map(t=>`<option ${t===b.t?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -1270,13 +1267,13 @@ function castPop(ev,sc){closeAdj();const p=document.createElement('div');p.id='a
 function closeAdj(){const p=document.getElementById('adjpop');p&&p.remove()}
 document.addEventListener('mousedown',e=>{const p=document.getElementById('adjpop');if(p&&!p.contains(e.target)&&!e.target.classList.contains('adjb'))closeAdj()});
 function setBlock(sc,v){const m=toDur(v);if(m==null){render();return}S[sc].block=m;delete S[sc].ov.block;render()}
-function setAdj(sc,v){const A=parseAdj(v);if(!A.ok){toast('Type +0:20, -0:15 or x1.2');render();return}S[sc].adj=String(v).trim();render()}
-function setOv(sc,k,v){const m=toDur(v);if(m==null){render();return}const e=est(sc);const base=k==='total'?e.sum:e.calc[k];if(Math.round(m)===Math.round(base))delete S[sc].ov[k];else S[sc].ov[k]=m;render()}
-function clrOv(sc,k){delete S[sc].ov[k];render()}
+
+
+
 function setCall(d,v){const m=GroveTime.near(v,DAYS[d].call);if(m!=null)DAYS[d].call=((m%1440)+1440)%1440;render()}
 function setHold(d,i,v){const m=toClock(v);if(m!=null)BOARD[d][i].until=m;render()}
 function setBanner(d,i,v){const m=toDur(v);if(m!=null)BOARD[d][i].ovr=m;render()}
-function dstart(ev,d,i,sc){drag={d,i,sc:sc||null};ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text','x');setTimeout(markDays,0)}
+
 function dend(){document.querySelectorAll('tr.dh th').forEach(e=>e.style.boxShadow='')}
 function take(){if(drag.d)return BOARD[drag.d].splice(drag.i,1)[0];BONE=BONE.filter(x=>x!=drag.sc);return {t:'STRIP',sc:drag.sc}}
 function markDays(){if(!drag||!drag.sc)return;for(const d in BOARD){const B=JSON.parse(JSON.stringify(BOARD));let item=drag.d?B[drag.d].splice(drag.i,1)[0]:{t:'STRIP',sc:drag.sc};
@@ -1284,7 +1281,7 @@ function markDays(){if(!drag||!drag.sc)return;for(const d in BOARD){const B=JSON
  if(E.res.some(r=>r.st==='FAIL'&&r.rule&&r.rule.must&&r.rule.on&&!r.rule.acc)){const tr=document.querySelector(`tr.dh[data-day="${d}"] th`);tr&&(tr.style.boxShadow='inset 0 -4px 0 #ff4d4d')}}}
 function drop(d,i){if(!drag)return;const same=drag.d==d,from=drag.i;const item=take();if(same&&from<i)i--;const rows=BOARD[d];
  i=Math.max(1,Math.min(i,rows.findIndex(r=>r.t==='END')));if(rows[i-1]&&rows[i-1].t==='WRAP')i--;rows.splice(i,0,item);drag=null;dend();render()}
-function dropBone(){if(!drag||!drag.d||!drag.sc)return;take();BONE.push(drag.sc);drag=null;dend();render()}
+
 let justDragged=false,dg=null;
 function startDrag(ev,d,i,sc){if(ev.button!==0)return;ev.preventDefault();ev.stopPropagation();
  const row=ev.target.closest('tr');const lab=sc?`Sc ${sc} · ${S[sc].set}`:(BOARD[d][i].t+' · '+(BOARD[d][i].label||''));
@@ -1776,7 +1773,7 @@ function suTxt(scs){if(!scs.some(sc=>est(sc).has))return '';const n=scs.reduce((
 function runTot(L,upto){const all=Object.keys(L).map(Number).sort((a,b)=>a-b);const T={p:0,P:0,n:0,sh:0,su:0,mv:0,st:0};for(const d of all){const ss=L[d].rows.filter(q=>q.t==='STRIP');const pp=ss.reduce((a,q)=>a+pgE8(q),0);T.P+=pp;if(upto==null||d<=upto){T.p+=pp;T.n+=nSc(ss);T.sh+=ss.reduce((a,q)=>a+est(q.sc).shots,0);T.su+=ss.reduce((a,q)=>a+est(q.sc).n,0);if(ss.some(q=>est(q.sc).has))T.suH=1;T.mv+=L[d].rows.filter(q=>q.t==='MOVE').length;T.st+=ss.reduce((a,q)=>a+q.dur,0)}}T.P+=BONE.reduce((a,sc)=>a+(S[sc]?S[sc].e8:0),0);return T}
 // ===== AVAILABILITY (in each record) + calendar switch =====
 const AVK={out:'Unavailable all day',after:'Unavailable after',before:'Unavailable before',only:'Only available these dates'};
-const tmin=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*60+ +m[2]:null};const tstr=m=>m==null?'':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const tmin=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*60+ +m[2]:null};
 function avText(a){const r=a.from===a.to||!a.to?fmtShort(a.from):`${fmtShort(a.from)} – ${fmtShort(a.to)}`;return a.kind==='out'?`Unavailable ${r}`:a.kind==='after'?`Unavailable after ${clock(a.time)}, ${r}`:a.kind==='before'?`Not before ${clock(a.time)}, ${r}`:`Only available ${r}`}
 const FSC={};const fmtShort=x=>x?FSC[x]||(FSC[x]=isoD(x).toLocaleDateString('en-US',{month:'short',day:'numeric'})):'?';
 const inR=(a,iso)=>iso>=a.from&&iso<=(a.to||a.from);
@@ -1973,11 +1970,7 @@ function prFileName(label){const c=prCfg();return groveFile(label,prDays(),c.ver
 function prClean(html){const t=document.createElement('div');t.innerHTML=html;t.querySelectorAll('.dstop,.dlg button,button,.sugc,h2.cmph,.why,.calside,.schtabs,.ph1,.ins,.errbar,.flag2,.adddayrow,.legend .lnk,.chk').forEach(e=>e.remove());
  t.querySelectorAll('input,select,textarea').forEach(i=>{const sp=document.createElement('span');sp.textContent=i.tagName==='SELECT'?(i.options[i.selectedIndex]||{}).text||'':i.value;i.replaceWith(sp)});t.querySelectorAll('[onclick],[onmousedown]').forEach(e=>{e.removeAttribute('onclick');e.removeAttribute('onmousedown')});return t.innerHTML}
 function prTimeFix(t){return t.replace(/(\d{1,2}:\d{2}) ([AP]M)–(\d{1,2}:\d{2}) ([AP]M)/g,(m,a,p1,b,p2)=>p1===p2?`${a}–${b} ${p2}`:m)}
-function prDsFix(html){const t=document.createElement('div');t.innerHTML=html;const tb=t.querySelector('table.dst');if(tb){const hs=[...tb.querySelectorAll('thead th')];const di=hs.map((h,i)=>h.getAttribute('style')?i:-1).filter(i=>i>=0);
-  if(di.length){const names=di.map(i=>hs[i].textContent);di.slice().reverse().forEach(i=>hs[i].remove());const th=document.createElement('th');th.textContent='Departments';tb.querySelector('thead tr').appendChild(th);
-   tb.querySelectorAll('tbody tr').forEach(tr=>{const td=[...tr.children];if(td.length===hs.length){const parts=di.map((i,k)=>{const x=td[i].innerHTML.trim();return x?`<b>${names[k]}:</b> ${x}`:''}).filter(Boolean);di.slice().reverse().forEach(i=>td[i].remove());const c=document.createElement('td');c.className='prdept';c.innerHTML=parts.join('<br>');tr.appendChild(c)}else{const last=td.at(-1);const cs=+last.getAttribute('colspan')||1;last.setAttribute('colspan',Math.max(1,cs-di.length+1))}})}
-  tb.querySelectorAll('tbody tr').forEach(tr=>{const c=tr.children[0];if(c)c.innerHTML=prTimeFix(c.innerHTML)})}
- return t.innerHTML}
+
 function prDsBlocks(E,d){const L=E.L[d],D=DAYS[d],ks=Object.keys(E.L).map(Number).sort((a,b)=>a-b),c=prCfg();const ct=castTimes(E.L)[d]||{};const strips=L.rows.filter(r=>r.t==='STRIP');
  const pg=strips.reduce((a,r)=>a+pgE8(r),0),st=strips.reduce((a,r)=>a+r.dur,0);const sn=D.iso?sunOf(D.iso):null;const next=E.L[d+1];const turn=next?next.call+1440-L.wrap:null;
  const dood=doodRows(E,'Cast').items;const code=k=>((dood.find(x=>x.ck==k)||{}).code||{})[d]||'';
@@ -2292,7 +2285,7 @@ function seqScStale(d,r){const sc=String(r.scn);return !S[sc]||S[sc].cut||!(BOAR
 function seqScTidy(d){if(SCN)return;const sd=seqDayOf(d);if(sd.rows.some(r=>r.scn&&seqScStale(d,r)))sd.rows=sd.rows.filter(r=>!(r.scn&&seqScStale(d,r)))}
 // the first shot of a scene row takes its place
 function seqScShot(d,i){const r=seqDayOf(d).rows[i];if(!r||!r.scn)return;const sc=String(r.scn),id=seqId();SEQ.shots[id]=seqNew(id,sc);seqDayOf(d).rows[i]={t:'SHOT',id,ov:{},tot:null};seqSel=id;render()}
-function seqPut(d,id){const sd=seqDayOf(d);if(SEQ.shots[id])delete SEQ.shots[id].off;{const x=SEQ.shots[id],h=x?sd.rows.findIndex(r=>r.scn===String(x.sc)):-1;if(h>=0){sd.rows[h]={t:'SHOT',id,ov:{},tot:null};render();return}}let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'SHOT',id,ov:{},tot:null});render()}
+
 function seqBan(d){const sd=seqDayOf(d);let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}sd.rows.splice(at,0,{t:'BAN',label:'BANNER',min:15});render()}
 function seqBanSet(d,i,k,v){const r=seqDayOf(d).rows[i];if(k==='min'){if(v==null||isNaN(v))return render();r.min=v;delete r.until}else{r.label=v;r.move=/MOVE/i.test(v)}render()}
 function seqOv(d,i,k,v){const r=seqDayOf(d).rows[i];r.ov=r.ov||{};const n=String(v).trim();if(n==='')delete r.ov[k];else if(!isNaN(+n))r.ov[k]=+n;render()}
@@ -2480,14 +2473,9 @@ async function openById(id){let loc=LSget('bb.p.'+id,null);if(ACCT){try{const a=
  if(!loc){toast('That production could not be opened');return}openProd(loc)}
 function newProd(title,st){const prod={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title||'Untitled production',created:Date.now(),updated:Date.now(),sd:null};openProd({prod,st:st||emptyState()});saveNow();return prod}
 function goHome(){if(SCN){scnSync();setData(JSON.parse(WORK));SCN=null;WORK=null;scnChrome()}if(PROD)saveNow();PROD=null;closeAdj&&closeAdj();document.querySelector('.wrap').hidden=true;home.hidden=true;LSset('bb.last',null);chrome();renderHome()}
-async function renderHome(){if(window.GroveHome){home.hidden=true;if(window.GroveShell&&GroveShell.restore&&GroveShell.restore())return;if(window.GroveShell&&GroveShell.busy&&GroveShell.busy())return;return GroveHome.render()}const loc=list();let acc=ACCT?await acctList():[];const m=new Map();loc.forEach(x=>m.set(x.id,Object.assign({where:'device'},x)));acc.forEach(x=>{const l=m.get(x.id);m.set(x.id,Object.assign({},l||{},x,{where:l?'both':'account'}))});
- const rows=[...m.values()].sort((a,b)=>(b.updated||0)-(a.updated||0));
- home.innerHTML=`<div class="hwrap"><h1>Productions</h1><div class="hsub">${ACCT?'Saved to your Clementine Films account and on this device.':'Saved on this device. Sign in to keep them in your account and open them anywhere.'}</div>
- <div class="hnew"><input id="npT" placeholder="New production title" onkeydown="if(event.key==='Enter')mkProd()"><button class="btn or" onclick="mkProd()">Create</button><button class="btn" onclick="newProd('Sample · Half Light',clone(SAMPLE))">Open the sample</button></div>
- <div class="hlist">${rows.map(r=>`<div class="hrow"><button class="hopen" onclick="openById('${r.id}')"><b>${esc(r.title||'Untitled')}</b><span>${r.sd?'Linked to Script Desk · '+esc(r.sd)+' · ':''}${r.updated?new Date(r.updated).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):''}${r.where==='account'?' · in your account':''}</span></button><button class="btn sm" onclick="delProd(this,'${r.id}')">Delete</button></div>`).join('')||'<div class="hempty">No productions yet. Create one, start from a Script Desk script, or open the sample to try things out.</div>'}</div></div>`}
-function mkProd(){const t=(document.getElementById('npT').value||'').trim();if(!t){toast('Type a title first');return}newProd(t)}
-async function delProd(b,id){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirm delete';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Delete';b.classList.remove('danger')}},4000);return}
- try{localStorage.removeItem('bb.p.'+id)}catch(e){}LSset('bb.list',list().filter(x=>x.id!==id));if(ACCT){try{await CFAccount.collection('board').doc('m_'+id).set({kind:'m',deleted:true,updated:Date.now()},{merge:true})}catch(e){}}toast('Production deleted');renderHome()}
+async function renderHome(){home.hidden=true;if(window.GroveShell&&GroveShell.restore&&GroveShell.restore())return;if(window.GroveShell&&GroveShell.busy&&GroveShell.busy())return;return GroveHome.render()}
+
+
 function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function chrome(){const t=document.getElementById('prodTitle');if(t)t.textContent=PROD?PROD.title:'';const pb=document.getElementById('prodBtn');if(pb)pb.hidden=!PROD;
 

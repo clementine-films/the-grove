@@ -206,7 +206,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   function rec(id){const r=H.get(id);return r&&r.d?JSON.parse(JSON.stringify(r.d)):null}
   function schedRec(){return rec('sched')||{P:emptyState().P,RULES:[],SC:null,ECATS:null}}
   function calOf(){const P=schedRec().P||{};const c=P.cal||{};return Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],events:[],deadlines:[]},c)}
-  function putCal(c){const s=schedRec();s.P=s.P||emptyState().P;s.P.cal=Object.assign({city:'New York, NY',lat:40.7128,lng:-74.006},calOf(),s.P.cal||{},c);H.put('sched',{t:'sched',ar:'sched',w:['sched'],d:s})}
+  
   // the shoot days with their dates worked out the way the Schedule does
   function dayInfo(){return GroveDates.shootDays(H).map(d=>({k:d.k,iso:d.iso}))}
   const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
@@ -360,7 +360,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   async function decline(uid){try{await PR().collection('requests').doc(uid).delete()}catch(x){}}
 
   // ---------- single documents (a shoot day's Day Schedule, for now)
-  const dsId=k=>'ds_'+String(k).replace(/[^\w-]/g,'_');
+  
   // a pick is 'ds|<day>' (Day Schedule) or 'tm|<day>' (Travel map); a bare day is a Day Schedule
   const pk=x=>{x=String(x);return x.includes('|')?x:'ds|'+x};
   const docIdOf=x=>{const [kd,k]=pk(x).split('|');return (kd==='tm'?'tm_':kd==='tp'?'tp_':'ds_')+String(k).replace(/[^\w-]/g,'_')};

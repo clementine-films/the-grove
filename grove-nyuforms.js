@@ -240,7 +240,7 @@
         f('ir','Initial book review due','date',()=>SP()?SP().reviewDue():'','Production Book'),f('co','Equipment checkout','date',()=>SP()?SP().checkout():'','Settings'),f('ff','First filming date','date',firstD,'Schedule'),f('rt','Equipment return','date',()=>SP()?SP().retDate():'','Settings')]}]}}
   // the four NYU documents The Grove fills into NYU's own files (Dec 13 rethink): only the facts it knows show in the app
   const FILLK=k=>k==='sp'||k==='spa'||/^(cr|la):/.test(k||'');
-  const keepFact=fl=>!!(fl.pre||fl.std||fl.red||fl.t==='sig'||fl.t==='ini'||fl.fact);
+  
   function def(key){const F=def0(key);if(F&&FILLK(key))F.fill=1;return F}
   function def0(key){if(!key)return null;if(key==='sp')return spDef();if(key.startsWith('la:'))return laDef(key);if(key==='spa')return spaDef();if(key.startsWith('ssf:'))return ssfDef(key);if(key.startsWith('cr:'))return crDef(key);if(key.startsWith('mloc:')||key.startsWith('mven:'))return marshDef(key);if(key.startsWith('csi:'))return csiDef(key);return null}
 

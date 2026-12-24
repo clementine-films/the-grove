@@ -27,7 +27,7 @@
   const isOwner=()=>{const h=H();return !!h&&h.isOwner()};
   const title=()=>(typeof PROD!=='undefined'&&PROD&&PROD.title)||'Untitled';
   const days=()=>typeof DAYS==='undefined'?[]:Object.keys(DAYS).map(Number).sort((x,y)=>x-y);
-  const isoOf=d=>((typeof DAYS!=='undefined'&&DAYS[d])||{}).iso||'';
+  
   const safe=(f,d)=>{try{return f()}catch(x){console.warn('wrap book',x);return d}};
   const hash=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
   // fingerprints read content only: key order and record order (which a save coming back can change) don't count.
@@ -54,7 +54,7 @@
   const fromSrc=s=>s&&s.h?GrovePrint.build(s.h,Object.assign(opt(),s.opt||{},{prep:''})):Promise.resolve([]);
   const th=()=>{try{return (window.GroveSheets&&GroveSheets.lay&&GroveSheets.lay().theme)||'#bd5103'}catch(x){return '#bd5103'}};
   const head=(t,sub)=>`<div class="prhd wb-ph"><h1>${e(title())}</h1><b>${e(t)}</b>${sub?`<span>${e(sub)}</span>`:''}</div>`;
-  const ptab=(heads,rows)=>`<table class="wb-pt" style="--th:${th()}"><thead><tr>${heads.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  
   // an uploaded paper: a picture is one page; a PDF becomes one page per page (drawn with pdf.js)
   let pdfP=null;
   function loadPdf(){if(window.pdfjsLib)return Promise.resolve();if(pdfP)return pdfP;

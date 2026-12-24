@@ -399,7 +399,7 @@
     page(th,inner,land){return `<section class="prpage ${land?'landscape':'portrait'}"><div class="cs-pr" style="--th:${th}">${inner}</div></section>`},AR,THEMES};
 
   const crewBy=re=>{try{return GrovePeople.all().filter(p=>p.kind==='crew'&&(p.roles||[]).some(r=>re.test(r.title||''))).map(p=>p.name).filter(Boolean).join(', ')}catch(x){return ''}};
-  const mdyw=s=>{const d=dt(s);return d?d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):''};
+  
   // the prints' own data (grove-castpr.js draws them): a session with its slots in order, open ones too
   const spl=t=>String(t||'').split(/\s+·\s+/).join('\n');
   function sesData(th){const s=get(selS)||sessions()[0]||{};const tape=s.kind==='Self-tapes';const rn=rk=>{const r=rk?roleOf(rk):null;return r?nice(r.name):''};

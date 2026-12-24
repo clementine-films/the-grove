@@ -190,7 +190,7 @@
   // a step's stretches in order, the running one last with no end
   const stretches=z=>z?(z.g||[]).map(g=>g.slice()).concat([[z.s,z.f!=null?z.f:null]]):[];
   function fromStretches(L){if(!L.length)return null;const last=L[L.length-1];const o={s:last[0]};if(last[1]!=null)o.f=last[1];const g=L.slice(0,-1).filter(x=>x[1]!=null);if(g.length)o.g=g;return o}
-  const stepMin=z=>segLen(segs(z))+(z&&z.f==null?0:0);
+  
   function cutNow(d,o,k,P){const st=o.st[k];if(!st||!st.roll)return;const len=Math.max(1,(Date.now()-st.roll)/1000);const t=st.rollM!=null?st.rollM:now()-len/60;const sh=shotOf(o,k,P)||{};
     const nm=nameOf(o,k,P);const letters=nm.startsWith(String(sh.sc))?nm.slice(String(sh.sc).length):nm;
     let ok=null;try{if(GO()&&GO().canLog())ok=GO().logTake(d,{s:k,sc:sh.sc,sh:letters,t,len})}catch(x){}
@@ -222,7 +222,7 @@
     const m=setup-segLen(union(SG));return m>0.5||!SG.length?Math.max(0,m):null}
   // ---------- As shot (after the day): what the shot really was. Never touches the Shot List; Revisions shows it as the day's As shot version.
   const LKS=[['light','New light'],['light|N','New light · natural'],['turn','Turnaround'],['turn|N','Turnaround · natural'],['relight','Re-light'],['reframe','Reframe'],['reframe|N','Reframe · natural'],['insert','Insert'],['insert|N','Insert · natural']];
-  const lkLabel=v=>(LKS.find(x=>x[0]===v)||[0,v])[1];
+  
   // the plan's values and the as-shot values of one tracked shot
   function asPlan(r){const sh=r.sh||{};return {ty:(sh.type||[]).join(', '),rg:sh.rig||'',lk:r.p&&r.p.lk?r.p.lk+(r.p.nat?'|N':''):''}}
   function asOf(r){const P0=asPlan(r);const a=(r.st&&r.st.as)||{};return {ty:a.ty!=null?a.ty:P0.ty,rg:a.rg!=null?a.rg:P0.rg,lk:a.lk!=null?a.lk:P0.lk,ch:Object.keys(a)}}
@@ -774,7 +774,7 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
   let wasPhone=null;window.addEventListener('resize',()=>{const p=phone();if(p!==wasPhone){wasPhone=p;if(ours()&&GroveBoard.tool()==='live')render()}});
 
   // ---------- actions
-  const R_=()=>render();
+  
   const api={
     has,planned,facts,model,owedOpen,prio,
     // shots the tracker added on the day (added, owed from another day, a director's extra) that weren't marked Not shot: scene → the first one

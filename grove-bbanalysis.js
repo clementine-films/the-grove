@@ -11,7 +11,7 @@
    Rule switches live on the page as small header toggles, saved per production in bb.an. */
 (function(){
   'use strict';
-  const B=()=>window.GroveBB,X_=()=>window.GroveBBX;const H=()=>window.GroveBoard&&GroveBoard.handle();
+  const B=()=>window.GroveBB,X_=()=>window.GroveBBX;
   const e=t=>B().e(t),money=n=>B().money(n),num=v=>B().num(v);
   const clone=o=>JSON.parse(JSON.stringify(o)),r2=n=>Math.round(n*100)/100;
   const PAGES=['Cap Solver','What Moves the Total','Ranges & Risk','Unit Costs','Scenarios'];
@@ -38,7 +38,7 @@
   const sw=(cls)=>`<div class="bb-card bb-stats">${cls}</div>`;
 
   // ---------- the budget with one change, re-run whole (fringes, globals, contingency)
-  function withG(L,k,v){const b=clone(B().BB());b.g[k]=v;return B().calc(L,b)}
+  
   function withCont(L,p){const b=clone(B().BB());b.cont=p;return B().calc(L,b)}
   // replace one driver token in a line's cells (a line's "own driver" step)
   const stepTok=(v,tok,d)=>typeof v==='string'&&new RegExp('\\b'+tok+'\\b','i').test(v)?v.replace(new RegExp('\\b'+tok+'\\b','gi'),`(${tok}${d>0?'+':'-'}${Math.abs(d)})`):v;

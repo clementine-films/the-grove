@@ -17,10 +17,7 @@
   const OWN=new Set(['scene','script','day','cast','loc','el','shot','ver','board','sched','seq','gear','link','sdsrc']);
 
   // ---------- names
-  const forms=n=>{const s=String(n);const enc=encodeURIComponent(s);return [
-    [s,x=>x],[enc,x=>encodeURIComponent(x)],[enc.replace(/\./g,'%2E'),x=>encodeURIComponent(x).replace(/\./g,'%2E')],
-    [s.replace(/[^a-z0-9]+/gi,'_'),x=>String(x).replace(/[^a-z0-9]+/gi,'_')],
-    [s.toLowerCase().replace(/[^a-z0-9]+/g,'_'),x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,'_')]]};
+  
   // a string that names it: the name itself, or a short key ending in it
   function tok(s,a,b,pre){if(typeof s!=='string')return null;if(s===a)return b;
     for(const p of pre||[]){if(s===p+a)return p+b}

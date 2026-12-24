@@ -22,7 +22,7 @@
   const parseT=v=>GroveTime.read(v,GroveTime.callOf(day));
   const dur=m=>{if(m==null||isNaN(m))return '';m=Math.max(0,Math.round(m));const h=Math.floor(m/60),n=m%60;return h?`${h} hr${n?' '+n+' min':''}`:`${n} min`};
   const money=n=>(+n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
-  const plural=(n,w,p)=>`${n} ${n===1?w:(p||w+'s')}`;
+  
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['dpr'])};
   const dis=()=>canEdit()?'':'disabled';
   const days=()=>Object.keys(DAYS).map(Number).sort((x,y)=>x-y);
@@ -62,7 +62,7 @@
   // suggestions: the Day Tracker's actual times first (labelled Day Tracker), else the paperwork's first take
   const LV=d=>{try{return window.GroveLive&&GroveLive.has(d)?GroveLive.facts(d):null}catch(x){return null}};
   function sugg(d,f){f=f||F(d);const L=LV(d);const out={};if(f&&f.first!=null)out.first=f.first;if(L)Object.assign(out,L.t);return out}
-  const suggSrc=(d,k)=>{const L=LV(d);return L&&L.t[k]!=null?'Day Tracker':'Paperwork'};
+  
   function times(d,o,m,f){o=o||rec(d);const p=planned(d,m);const s=sugg(d,f);const out={};
     // 1.8 (Shoot 65): when the Day Tracker ran, its actual times fill the DPR (dashed until typed over); the paperwork only suggests
     const L=LV(d);for(const [k] of TIMES){const typed=o.t[k]!==undefined;const tr=L&&L.t[k]!=null?L.t[k]:null;const sg=tr!=null?null:s[k];
@@ -78,8 +78,8 @@
   // The rail, the stage badge and the Hub all read this one test.
   const SIGN=['Director','Producer'];const signedOff=o=>!!(o&&o.appr&&SIGN.every(r=>o.sig&&o.sig[r]&&o.sig[r].img));
   const confirmed=o=>!!o.ws||!!o.appr||Object.values(o.sc||{}).some(x=>x&&x.st)||(o.add||[]).length>0||(o.re||[]).length>0;
-  function shotsOf(d){const sd=SEQ&&SEQ.days&&SEQ.days[d];if(!sd)return [];return (sd.rows||[]).filter(r=>r.t==='SHOT'&&SEQ.shots[r.id]).map(r=>SEQ.shots[r.id])}
-  const typeTxt=sh=>(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean).join(' / ');
+  
+  
   // added scenes (1.8, home 6): the Day Tracker's when it ran that day, else what's added here; one list
   const LVon=d=>{try{return !!(window.GroveLive&&GroveLive.has(d))}catch(x){return false}};
   function trAdd(d,have){if(!LVon(d))return [];have=have||new Set(sched(d).map(x=>x.sc));return GroveLive.addedSc(d).filter(x=>!have.has(x.sc)).map(x=>({sc:x.sc,pg:(S[x.sc]||{}).e8||0,k:x.k,tr:1}))}
@@ -198,7 +198,7 @@
       S_('cl','Card Log',tbl([['Card / Roll #','16%'],['Footage description'],['Audio notes']].concat(nt?[['Notes']]:[]),L.map(x=>`<tr><td>${e(x.n)}</td><td>${inp(ed,'cl:'+x.n+':d',x.desc,`GroveDPR.cl(${a(x.n)},'desc',this.value)`,{w:!x.descT,label:'Footage description'})}</td><td>${inp(ed,'cl:'+x.n+':a',x.audio,`GroveDPR.cl(${a(x.n)},'audio',this.value)`,{w:!x.audioT,label:'Audio notes'})}</td>${nt?`<td>${inp(ed,'cl:'+x.n+':n',x.note,`GroveDPR.cl(${a(x.n)},'note',this.value)`,{label:'Notes'})}</td>`:''}</tr>`).join('')||`<tr><td>&nbsp;</td><td></td><td></td></tr>`)+(ed&&canEdit()?`<div class="dq-add"><input class="dqf" data-k="cl:new" placeholder="+ Card or roll #" aria-label="New card or roll" onchange="GroveDPR.clAdd(this.value)"></div>`:''))}
     if(on('eqn')){const sug=(f&&f.loss||[]).map(x=>`${x.item}: ${String(x.kind||'Lost').toLowerCase()}${x.what?' ('+x.what+')':''}`).join('. ');
       S_('eqn','Equipment / Tech Notes',area(ed,'eqn',o.eqn!=null?o.eqn:sug,"GroveDPR.set('eqn',this.value)",{w:o.eqn==null&&!!sug,label:'Equipment and tech notes'}))}
-    const missCell=(key,v,miss,why,fn,wM,wY)=>ed?`<span class="dq-ms"><select class="dqf${wM?' dqw':''}" data-k="${e(key+':m')}" ${dis()} aria-label="Any releases missing" onchange="${fn('miss')}">${['','No','Yes'].map(s=>`<option ${miss===s?'selected':''}>${s}</option>`).join('')}</select>${inp(ed,key+':y',why,fn('why'),{w:wY,label:'Why'})}</span>`:e(miss==='Yes'?('Yes'+(why?': '+why:'')):miss==='No'?'—':(why||''));
+    
     if(on('tal')){const L=(m.cast.map(x=>({k:'c'+x.ck,name:x.name,role:x.ch||'Cast'}))).concat(m.dps.map(x=>({k:'d'+x.role,name:x.name,role:`Featured Extra · ${x.role}`})));
       S_('tal','Talent Releases Log',tbl([['Log #','11%'],['Name'],["Where it's filed"],['Role'],['Any releases missing? Why?','30%']],L.map(x=>{const v=o.tal[x.k]||{};const fn=k=>`GroveDPR.tal(${a(x.k)},'${k}',this.value)`;
         // 1.8 home 7: where it's filed and whether it's missing are Clearances' (a click opens the release there); Log # stays the DPR's
@@ -503,7 +503,7 @@
     X,answers,progress,times,build,printHTML,confirmed,cfg,carry,
     // a day's scene statuses as the Log has them (counted: set in the Log, or the day's DPR filed)
     scStat(d){const A=answers(+d);const f=api.filed(+d);return A.rows.map(r=>({sc:r.sc,st:r.st,why:r.why,set:r.typed,counted:r.typed||f}))}};
-  function pg8(v){v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null}
+  
   function durParse(v){v=String(v).trim().toLowerCase();if(!v)return 0;let m=v.match(/^(?:(\d+)\s*h(?:r|rs|ours?)?)?\s*(?:(\d+)\s*m(?:in)?s?)?$/);if(m&&(m[1]||m[2]))return (+(m[1]||0))*60+(+(m[2]||0));if(/^\d+$/.test(v))return +v;return null}
   window.GroveDPR=api;
   if(window.GroveCut)GroveCut.handle('dpr',(s,k,l)=>api.cut(s,k,l));

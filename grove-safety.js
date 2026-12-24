@@ -13,7 +13,7 @@
 (function(){
   'use strict';
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const q=s=>JSON.stringify(String(s)).replace(/"/g,'&quot;');
+  
   // Script Desk's general hazards list (SAFE, script-desk index.html), same ids and wording, so one tag works in both
   // tools. On NYU productions the Special scenes build swaps in Script Desk's RISK list (levels). key, label, specialist.
   // Specialists: the six agreed on the step 2 mock (Dec 13); the rest have none until she names one.
@@ -37,7 +37,7 @@
   const isNYU=()=>{try{return GroveShell.isNYU()}catch(x){return false}};
   const flags=sc=>SP()?SP().items(sc).map(x=>x.k):[];
   const strips=d=>((BOARD||{})[d]||[]).filter(r=>r.t==='STRIP'&&S[r.sc]).map(r=>r.sc);
-  const slug=sc=>{const s=S[sc]||{};return `${s.ie?s.ie+'. ':''}${s.set||''}`.trim()};
+  
 
   // ---------- people
   function crew(){const out=[];const seen=new Set();try{for(const x of GP()?GP().crewRoles():[]){if(seen.has(x.p.id))continue;seen.add(x.p.id);

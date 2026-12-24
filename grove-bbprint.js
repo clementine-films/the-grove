@@ -210,8 +210,7 @@
       .concat(sheets.map((x,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,text:x})));
     const z=zip(files);return new Blob([z],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 
-  function narrEdit(c){const L=B().LN(c.v),X=B().calc(L),C=B().chart(),N=B().BB().narr||{},ed=B().canEdit();const ks=Object.keys(X.cat).filter(k=>X.cat[k].t||(X.defCat||{})[k]);
-    return X_().sec('prnarr','Budget Narrative',`${ks.filter(k=>N[k]).length} of ${ks.length} written`,`<div style="padding:0 14px 12px;display:flex;flex-direction:column;gap:8px">${ks.map(k=>`<label style="display:flex;flex-direction:column;gap:3px;font-weight:700">${k} · ${e(C[k].name)}<textarea class="bb-fld" rows="3" style="width:100%;resize:vertical;${N[k]?'font-weight:700':''}" placeholder="${e(narrDefault(k,L,X))}" ${ed?'':'disabled'} onchange="GroveBBPrint.narr('${k}',this.value)">${e(N[k]||'')}</textarea></label>`).join('')}</div>`)}
+  
   // ---------- page
   let qT=null;function queue(){clearTimeout(qT);qT=setTimeout(()=>{const el=document.getElementById('bbPv');if(el&&cfg().sel.length&&fmt==='PDF')GrovePrint.preview(el,src)},60)}
   function html(){addCss();X_().addCss();const c=cfg(),b=B().BB(),ed=B().canEdit(),w=wmCfgB();const C=B().chart(),X=B().calc(B().LN(c.v));

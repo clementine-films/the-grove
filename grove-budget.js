@@ -20,7 +20,7 @@
   function load(){if(loading)return loading;loading=Promise.all(['data/budget-items.json','data/budget-rates.json','data/sag-aftra-rates-2026.json'].map(u=>fetch(u).then(r=>r.json()).catch(()=>null)))
     .then(([a,b,c])=>{ITEMS=a;RATES=b;SAG=c;render2()});return loading}
   const GROUPS=[['atl','ABOVE THE LINE',1100,1999],['prod','PRODUCTION',2000,4999],['post','POST PRODUCTION',5000,5999],['other','OTHER COSTS',6000,9999]];
-  const grpOf=c=>GROUPS.find(g=>+c>=g[2]&&+c<=g[3])||GROUPS[3];
+  
   const THEMES=['#3c4650','#bd5103','#1f4e3d','#5b2a3c','#2b3a67','#6b4f1d'];
   const AGS=[['MICRO','Micro-Budget'],['STUDENT','Student Film'],['SPA','Short Project'],['UPA','Ultra Low Budget'],['MPA','Moderate Low Budget'],['LBA','Low Budget']];
   const UNITS=['Allow','Flat','Days','Weeks','Hours','Each','Miles','Feet','%'];
@@ -145,7 +145,7 @@
   // ---------- fringes
   function pkgs(){const P=clone((RATES&&RATES.packages)||[]);const b=BBr();for(const p of P){const o=(b.pk||{})[p.id];if(o)Object.assign(p,o)}
     for(const [id,o] of Object.entries((b.pk||{})))if(o.added&&!P.find(p=>p.id===id))P.push(Object.assign({id},o));return P}
-  const pkgName=id=>(pkgs().find(p=>p.id===id)||{}).name||'';
+  
   function frList(pk){const p=pkgs().find(x=>x.id===pk);if(!p)return [];const y=payYear(),L=[];
     for(const id of p.fringes){const r=RATES.rates.find(x=>x.id===id);const v=rate(id,y);const nm=r&&(r.id==='fica-ss'?'FICA':r.id==='ny-sui'?'NY SUI':r.id==='futa'?'FUTA':r.name);if(r&&v&&v.pct!=null)L.push({id,name:nm,pct:v.pct,cutoff:v.cutoff});else if(r&&id==='ny-sui'&&!inNY());else if(r)L.push({id,name:nm,pct:0,cutoff:null,review:true})}
     for(const id of p.fringes){const c=(BBr().cf||{})[id];if(c)L.push({id,name:c.name,pct:c.flat?0:+c.pct||0,flat:c.flat?+c.amt||0:0,cutoff:num(c.cutoff)})}

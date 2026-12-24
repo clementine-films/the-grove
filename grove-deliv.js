@@ -131,7 +131,7 @@
   const CHECKS=['No burn-ins, bars, slates or watermarks','Frame rate never converted or mixed','Picture and sound in sync start to end','Not upscaled from a smaller source','Captions in sync, SDH, spelled right','Title identical on the title card, metadata and artwork','Runtime within every limit that applies','Made from the current picture lock','Audio channels mapped as the recipient asks'];
   const ARCH=[['Final master',''],['DCP','Unencrypted'],['Final mix',''],['Captions',''],['Project files',''],['Paperwork','Delivery paper']];
   const ST=[['need','Needed'],['ready','Ready'],['sent','Sent'],['acc','Accepted'],['rej','Rejected']];
-  const stName=k=>(ST.find(x=>x[0]===k)||ST[0])[1];
+  
 
   // ---------- record
   const BLANK=()=>({dl:[],sel:'',tpl:[],sent:[],as:[],pw:{},own:[],eo:{},pk:{},ar:{it:null},clr:{}});

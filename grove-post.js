@@ -319,7 +319,7 @@
   function pickDays(){const R=rec();const out=[];const by=new Map();puL().filter(p=>p.date&&(+p.st||0)>=2).forEach(p=>{if(!by.has(p.date))by.set(p.date,new Set());by.get(p.date).add(String(p.loc||'').trim())});
     for(const [d,S] of by){const locs=[...S].filter(Boolean);if((R.pcs[d]||{}).split&&locs.length>1)locs.forEach(l=>out.push({d,l}));else out.push({d,l:null})}return out}
   const th=()=>{try{return (window.GroveSheets&&GroveSheets.lay&&GroveSheets.lay().theme)||'#bd5103'}catch(x){return '#bd5103'}};
-  const phd=(t,sub)=>`<div class="prhd ps-prh"><h1>${e(title())}</h1><b>${e(t)}</b>${sub?`<span>${e(sub)}</span>`:''}</div>`;
+  
   const ptab=(hd,rows)=>`<table class="ps-pt" style="--th:${th()}"><thead><tr>${hd.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
   function src(kind,arg){return ()=>{const R=rec();let out='',lbl='';
     if(kind==='cal'){lbl='Post Milestones';out=GroveHouse.milestones(miles(R))}

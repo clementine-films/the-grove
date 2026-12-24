@@ -129,7 +129,7 @@
   function refund(n,m){if(n.src!=='bar')return null;const base=num(m.paid)??num(m.est);if(base==null)return null;const qn=Math.max(1,+n.q||1),k=Math.min(qn,Math.max(0,+n.keep||0));return Math.round(base*(qn-k)/qn*100)/100}
   function cost(n,m){const base=num(m.paid)??num(m.est);if(n.cut||n.src==='borrow'||n.src==='owned')return 0;if(base==null)return null;return Math.round((base-(refund(n,m)||0))*100)/100}
   const acctFor=n=>{const a=ACCT[n.dept]||ACCT.Props;return n.src==='rent'?a[1]:a[0]};
-  const acctName=c=>{try{const a=GroveBB.acctOf(c);return a?a.name:''}catch(x){return ''}};
+  
 
   // every account in the budget's chart, by category
   // the site's one account picker (grove-budget.js): grouped by department, searchable as you type

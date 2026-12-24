@@ -267,7 +267,7 @@
   const ixRow=r=>{const U=GroveHouse;return {p:U.ttl(U.blank(r.i.p)),l:(r.i.l||[]).filter(Boolean),who:(Array.isArray(r.i.who)?r.i.who:[r.i.who]).map(x=>U.blank(x).replace(/ · /g,', ')).filter(Boolean),cov:(r.i.cov||[]).map(x=>U.blank(x)).filter(Boolean),st:U.ttl(r.st),k:r.gap&&U.stage(U.ttl(r.st))==='s3'?'s0':'',home:r.home}};
   function ixGroups(I){const G=new Map();I.rows.forEach(r=>{if(!G.has(r.g))G.set(r.g,[]);G.get(r.g).push(ixRow(r))});return [...G]}
   const ixOpen=I=>{const n=I.rows.filter(r=>r.gap).length;return n?`${n} Not Signed or Cleared`:''};
-  const phd=t=>`<div class="prhd rtp-hd"><b>${e(title())}</b><span>${e(t)} · ${e(new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</span></div>`;
+  
   // the signed copy kept in Releases or Clearances
   const clFile=(id,pre)=>{const r=H()&&H().get((pre||'clx')+'~'+String(id).slice(4));return r&&r.d&&(r.d.u||r.d.link)?r.d:null};
   const cwFile=id=>clFile(id);
@@ -391,7 +391,7 @@
       if(s.xp&&num(s.xf)){const id=s.id+'_x',m=Object.assign({acct:'1200'},mny(id),{fee:num(s.xf)});const lab=`${T(s.what)||'Source'} · option extension`;const sg=fsig(null,m,lab);if(sg!==m.bud&&sg!==m.den)out.push({id,lab,m,s:sg})}
       const P=priceOf(s);if(P.set){const id=s.id+'_p',m=Object.assign({acct:'1200'},mny(id),{fee:P.price});const lab=`${T(s.what)||'Source'} · purchase price`;const sg=fsig(null,m,lab);if(sg!==m.bud&&sg!==m.den)out.push({id,lab,m,s:sg})}});
     o.reg.forEach(r=>add(r.id,`${r.k==='rec'?'Recording':'Registration'}${r.org?' · '+r.org:''}${r.what?' · '+T(r.what):''}`));return out}
-  const acctName=c=>safe(()=>{const x=GroveBB.acctOf(c);return x?x.name:''},'');
+  
   function incHTML(ed){const F=incFacts();if(!F.length)return '';
     return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Paper','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({id,lab,m})=>{const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
       return `<tr><td style="font-weight:900">Rights</td><td>${e(lab)}</td><td>${m.acct?e(safe(()=>GroveBB.acctText(m.acct),'')||m.acct):'<b>No account yet</b>'}</td><td>${was} → <b>${money(num(m.fee)||0)}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveRights.incAcc('${id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveRights.incDeny('${id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('rights','${o2page(id)}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}

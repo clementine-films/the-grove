@@ -163,8 +163,8 @@
 
   // ---------- prints (letter pages through GrovePrint; no SSNs or ID numbers anywhere)
   const th=()=>{try{return (window.GroveSheets&&GroveSheets.lay&&GroveSheets.lay().theme)||'#bd5103'}catch(x){return '#bd5103'}};
-  const phd=(t,sub)=>`<div class="prhd wr-prh"><h1>${e(title())}</h1><b>${e(t)}</b>${sub?`<span>${e(sub)}</span>`:''}</div>`;
-  const ptab=(heads,rows,c)=>`<table class="wr-pt" style="--th:${c}"><thead><tr>${heads.map(x=>`<th>${e(x)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  
+  
   /* Close-Out (approved Dec 21, design/print-group3). Two different questions, two shapes: WHEN = everything with a date in one
      closed box (Late beside Due This Week); WHAT KIND OF JOB = everything else, one section each. An item prints once.
      Things going back are one line with the count; the items themselves print on Returns. */

@@ -49,7 +49,7 @@
   // a note The Grove wrote before Dec 23 ended with words that are gone now
   const nTxt=n=>String(n||'').replace(' · yours to move or remove','');
   function rec(h){h=h||H();const r=h&&h.get('tl');return Object.assign({ms:[],prog:null,cd:{role:'Director'}},r&&r.d?clone(r.d):{})}
-  function schedP(h){const r=h.all('sched')[0];return (r&&r.d&&r.d.P)||{}}
+  
   function calOf(h){return GroveDates.calOf(h)}
   function shootDays(h){return GroveDates.shootDays(h).map(d=>({k:d.k,iso:d.iso}))}
   function ctxOf(h){const SD=shootDays(h);const isos=SD.map(d=>d.iso).filter(Boolean).sort();const st=h.doc.settings||{};
