@@ -1001,10 +1001,17 @@ function banPanel(E,d,i){const r=E.L[d].rows[i],b=BOARD[d][i],bad=E.res.filter(x
 // ===== scene data =====
 let sdView='table',sdSet='Scene',sdSel=null,sdTab='Breakdown',sdQ='';
 function castStr(s){return s.cast.length?s.cast.slice().sort(castCmp).map(k=>`${castNo(k)} - ${CAST[k].ch}`).join(', '):'—'}
-function sdHTML(){const ids=Object.keys(S).filter(sc=>!sdQ||(sc+' '+S[sc].set+' '+S[sc].loc+' '+castStr(S[sc])).toLowerCase().includes(sdQ.toLowerCase())).sort((a,b)=>parseFloat(a)-parseFloat(b));
+function sdIds(){return Object.keys(S).filter(sc=>!sdQ||(sc+' '+S[sc].set+' '+S[sc].loc+' '+castStr(S[sc])).toLowerCase().includes(sdQ.toLowerCase())).sort((a,b)=>parseFloat(a)-parseFloat(b))}
+// a search shows and leaves out the rows already drawn; the page is only drawn again when it was drawn with a search in place
+let sdDrawn=null;
+function sdFind(){const tb=page==='Scene Data'&&sdView==='table'&&document.querySelector('.sdscroll .sdt tbody');
+ if(tb&&!tb.__all&&sdDrawn&&!sdDrawn.q){const R=[...tb.children].filter(x=>!x.classList.contains('newr'));if(R.length===sdDrawn.ids.length)tb.__all=new Map(sdDrawn.ids.map((sc,i)=>[sc,R[i]]))}
+ if(tb&&tb.__all){const last=tb.querySelector('.newr');tb.replaceChildren(...sdIds().map(sc=>tb.__all.get(sc)).filter(Boolean),...(last?[last]:[]));return}
+ render();const i=document.querySelector('.sdsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+function sdHTML(){const ids=sdIds();sdDrawn={q:sdQ,ids};
  let h=`<div class="ph1"><h1>Scene Data</h1></div><div class="sdtop"><span class="seg"><button class="${sdView==='table'?'on':''}" onclick="sdView='table';render()">Table</button><button class="${sdView==='sheet'?'on':''}" onclick="sdView='sheet';if(!sdSel)sdSel='${ids[0]}';render()">Breakdown Sheets</button></span>
  ${sdView==='table'?`<span class="seg">${['Scene','Shoot time','Departments','Notes'].map(t=>`<button class="${sdSet===t?'on':''}" onclick="sdSet='${t}';render()">${t}</button>`).join('')}</span>`:''}
- <input class="sdsearch" placeholder="Search scenes, sets, cast" value="${sdQ}" oninput="sdQ=this.value;clearTimeout(window.sq);window.sq=setTimeout(()=>{render();const i=document.querySelector('.sdsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
+ <input class="sdsearch" placeholder="Search scenes, sets, cast" value="${sdQ}" oninput="sdQ=this.value;clearTimeout(window.sq);window.sq=setTimeout(sdFind,250)">
  </div>`;
  return h+(sdView==='table'?sdTable(ids):sdSheet(ids))}
 function sdTable(ids){const cs=sdSet;let cols,cell;
