@@ -16,7 +16,7 @@
 
 **The offline copy (sw.js)** answers from the device, page included. An update downloads only the files whose sum changed, checks each one, and refuses a half-published version. The first open after THIS update runs the old stored files under the new page once (`GroveBoard.opened` missing = old files; `at()` then writes plain script tags).
 
-Script Desk, Shot Plot and The Grove share one address, so they share the browser's offline storage. Script Desk's and Shot Plot's sw.js still clear EVERY copy but their own when they update (`ks.filter(k=>k!==CACHE)`). The Grove now clears only `board-v…` and refills itself when it was wiped. Each of the other two needs the same one-line change in its own repo.
+Script Desk, Shot Plot and The Grove share one address, so they share the browser's offline storage. Until Dec 23 each one's sw.js cleared the other two's copies whenever it updated. Fixed in all three repos the same night (Arsh Dhillon asked for it here): each clears only names that start with its own (`scriptdesk-`, `shotplot-`, `board-v`). Keep those starts. The Grove also refills itself if its copy is ever wiped.
 
 **Worked out once (`GroveCache`, grove-data.js)**
 - `gen` = anything may have changed (every redraw). `rev` = saved records changed. `once(f)` and `still(f)` keep an answer until gen moves.

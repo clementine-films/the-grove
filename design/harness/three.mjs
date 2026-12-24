@@ -1,0 +1,8 @@
+import {chromium} from 'playwright-core';import http from 'http';import fs from 'fs';import path from 'path';
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png'};
+http.createServer((q,s)=>{let p=new URL(q.url,'http://x').pathname;if(p==='/blank'){s.writeHead(200,{'content-type':'text/html'});return s.end('<p>x')}if(p.endsWith('/'))p+='index.html';const f='/tmp/three'+p;if(!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});s.end(fs.readFileSync(f))}).listen(8032,'127.0.0.1');
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const c=await b.newContext();const p=await c.newPage();const B='http://127.0.0.1:8032';await p.goto(B+'/blank');
+const r=await p.evaluate(async()=>{const act=async u=>{const g=await navigator.serviceWorker.register(u+'sw.js',{scope:u});const w=g.installing||g.waiting||g.active;for(let i=0;i<300&&w.state!=='activated'&&w.state!=='redundant';i++)await new Promise(r=>setTimeout(r,100));return w.state};
+ for(const k of ['scriptdesk-v1','shotplot-v1','board-v1'])await (await caches.open(k)).put('/old',new Response('1'));const out=[];for(const u of ['/script-desk/','/shot-plot/','/the-grove/'])out.push([u,await act(u),await caches.keys()]);return out});r.forEach(x=>console.log(JSON.stringify(x)));
+await c.setOffline(true);for(const u of ['/script-desk/','/shot-plot/','/the-grove/']){const q=await c.newPage();const e=await q.goto(B+u,{timeout:20000}).then(()=>'',e=>String(e).slice(0,60));await q.waitForTimeout(2500);console.log('offline',u,await q.title(),(await q.evaluate(()=>document.body.innerText.length)),e)}
+await b.close();process.exit()
