@@ -156,9 +156,9 @@
   const maxLen=m=>Math.max(0,...Object.values(m.days).map(x=>x.len));
   const sumCD=m=>Object.values(m.castDays||{}).reduce((a,x)=>a+x,0);
   const span=m=>{let n=0;for(const d in m.days)for(const c in m.days[d].cast){const x=m.days[d].cast[c];n+=Math.max(0,x.out-x.call)}return n};
-  function build(){const base=JSON.parse(dataSnap());const bm=metrics(base);const b={loc:locCh(bm),max:maxLen(bm),cd:sumCD(bm),span:span(bm),mis:misfits(bm)};
+  function build(){const base={BOARD};const bm=onBoard(BOARD,()=>measure(true));const b={loc:locCh(bm),max:maxLen(bm),cd:sumCD(bm),span:span(bm),mis:misfits(bm)};
     const G={bal:[],loc:[],cd:[],span:[],light:[]};
-    const consider=(st,mv)=>{const m=metrics(st);const nf=m.res.filter(r=>!bm.res.some(q=>q.text===r.text));
+    const consider=(st,mv)=>{const m=onBoard(st,()=>measure(true));const nf=m.res.filter(r=>!bm.res.some(q=>q.text===r.text));
       // never offered: a new failure of anything but an Avoid rule
       if(nf.some(r=>{const q=RULES.find(u=>ruleText(u)===r.text);return !q||q.must!==false}))return;
       const mis=misfits(m);const newMis=mis.filter(x=>!b.mis.includes(x));
@@ -174,8 +174,8 @@
     const ks=Object.keys(base.BOARD).map(Number).sort((a,c)=>a-c);let n=0;const CAP=900;
     for(const from of ks){const rows=base.BOARD[from];const strips=rows.map((r,i)=>[r,i]).filter(([r])=>r.t==='STRIP'&&!r.pt);
       for(const [r,i] of strips){
-        for(const to of ks){if(to===from||n>=CAP)continue;n++;const st=clone(base);const [x]=st.BOARD[from].splice(i,1);const R=st.BOARD[to];const w=R.findIndex(q=>q.t==='WRAP');R.splice(w<0?R.length:w,0,x);consider(st,{sc:String(r.sc),from,to})}
-        for(const [r2,j] of strips){if(r2===r||n>=CAP)continue;for(const aft of [0,1]){if((aft?j+1:j)===i||(aft?j+1:j)===i+1)continue;n++;const st=clone(base);const R=st.BOARD[from];const [x]=R.splice(i,1);const k=R.findIndex(q=>q.t==='STRIP'&&String(q.sc)===String(r2.sc)&&!q.pt);R.splice(k+aft,0,x);consider(st,{sc:String(r.sc),from,to:from,ref:String(r2.sc),aft})}}}}
+        for(const to of ks){if(to===from||n>=CAP)continue;n++;const st=boardWith(from,to);const [x]=st[from].splice(i,1);const R=st[to];const w=R.findIndex(q=>q.t==='WRAP');R.splice(w<0?R.length:w,0,x);consider(st,{sc:String(r.sc),from,to})}
+        for(const [r2,j] of strips){if(r2===r||n>=CAP)continue;for(const aft of [0,1]){if((aft?j+1:j)===i||(aft?j+1:j)===i+1)continue;n++;const st=boardWith(from);const R=st[from];const [x]=R.splice(i,1);const k=R.findIndex(q=>q.t==='STRIP'&&String(q.sc)===String(r2.sc)&&!q.pt);R.splice(k+aft,0,x);consider(st,{sc:String(r.sc),from,to:from,ref:String(r2.sc),aft})}}}}
     const top=(a)=>{a.sort((x,y)=>y.gain-x.gain||x.side-y.side);const seen=new Set(),out=[];for(const x of a){const k=x.sc+'>'+x.to+(x.ref||'')+x.aft;if(seen.has(x.sc)||seen.has(k))continue;seen.add(x.sc);out.push(x);if(out.length>=3)break}return out};
     return [['Light',top(G.light)],['Balance days',top(G.bal)],['Fewer location changes',top(G.loc)],['Fewer cast work days',top(G.cd)],['Shorter cast days',top(G.span)]]}
   function effects(bm,m,mv,nf){const fx=[];const ds=[...new Set([mv.from,mv.to])];

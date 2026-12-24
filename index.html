@@ -1496,13 +1496,16 @@ function urBtns(){const u=document.getElementById('undoB'),r=document.getElement
 let cmpA='current',cmpB=null;
 function versions(){return PROD.versions=PROD.versions||[]}
 function saveVersion(name,auto){const v={id:'v'+Date.now().toString(36),name:name||('Version '+(versions().filter(x=>!x.auto).length+1)),at:Date.now(),auto:!!auto,st:JSON.parse(dataSnap())};versions().unshift(v);if(!auto){toast('Saved as “'+v.name+'”');cmpA=v.id;cmpB='current'}saveNow();return v}
-function metrics(st){const keep=dataSnap();undoBusy=true;setData(clone(st));let m;try{const L=layout(BOARD),ct=castTimes(L),E=evaluate(BOARD);
+function measure(lite){const L=layout(BOARD),ct=castTimes(L),E=evaluate(BOARD);
   const days={};for(const d in L){const l=L[d];days[d]={call:l.call,wrap:l.wrap,len:l.wrap-l.call,date:DAYS[d].date||'',scenes:l.rows.filter(r=>r.t==='STRIP').map(r=>String(r.sc)),moves:l.rows.filter(r=>r.t==='MOVE').length,cast:ct[d]||{},
    rows:l.rows.filter(r=>r.t!=='DAY'&&r.t!=='END').map(r=>{const x=r.sc!=null?S[r.sc]:null;const b=r.t!=='STRIP'?(BOARD[d]||[]).find(q=>q===r.src)||null:null;return {t:r.t,sc:r.sc!=null?String(r.sc):null,start:r.start,end:r.end,color:r.t==='STRIP'?stripColor(x):'#d8d2c6',fg:r.t==='STRIP'?stripFg(x):'#111',ie:x?x.ie:'',dn:x?x.dn:'',set:x?x.set:'',pg:x?pages(x.e8):'',cast:x?castNos(x.cast).join(', '):'',label:r.t==='STRIP'?'':(r.label||r.t)}}),locs:[...new Set(l.rows.filter(r=>r.t==='STRIP'&&S[r.sc].loc).map(r=>S[r.sc].loc))]}}
   const castDays={};for(const d in ct)for(const c in ct[d])castDays[c]=(castDays[c]||0)+1;
-  m={days,ndays:Object.keys(days).length,total:Object.values(days).reduce((a,x)=>a+x.len,0),moves:Object.values(days).reduce((a,x)=>a+x.moves,0),bone:BONE.map(String),fails:E.res.filter(r=>r.st==='FAIL').length,
-   res:E.res.filter(r=>r.st==='FAIL').map(r=>({text:r.text,reason:r.reason||'',src:r.src||'',sc:r.sc!=null?String(r.sc):null})),castDays,cast:clone(CAST),set:Object.fromEntries(Object.keys(S).map(k=>[k,S[k].set])),maxDay:P.maxDay}}
- finally{setData(JSON.parse(keep));undoBusy=false}return m}
+  return {days,ndays:Object.keys(days).length,total:Object.values(days).reduce((a,x)=>a+x.len,0),moves:Object.values(days).reduce((a,x)=>a+x.moves,0),bone:BONE.map(String),fails:E.res.filter(r=>r.st==='FAIL').length,
+   res:E.res.filter(r=>r.st==='FAIL').map(r=>({text:r.text,reason:r.reason||'',src:r.src||'',sc:r.sc!=null?String(r.sc):null})),castDays,cast:lite?CAST:clone(CAST),set:lite?null:Object.fromEntries(Object.keys(S).map(k=>[k,S[k].set])),maxDay:P.maxDay}}
+function metrics(st){const keep=dataSnap();undoBusy=true;setData(clone(st));try{return measure()}finally{setData(JSON.parse(keep));undoBusy=false}}
+// a move tried on a copy of the board: only the board is swapped while fn runs, never a copy of the whole production
+function boardWith(...days){const B=Object.assign({},BOARD);for(const d of days)B[d]=B[d].slice();return B}
+function onBoard(B,fn){const was=[BOARD,RULES,window._LIGHT,window._QLIGHT,window._E,undoBusy];undoBusy=true;GroveCache.gen++;BOARD=B;try{return fn()}finally{[BOARD,RULES,window._LIGHT,window._QLIGHT,window._E,undoBusy]=was;GroveCache.gen++}}
 function stOf(id){if(id==='current')return JSON.parse(dataSnap());const v=versions().find(x=>x.id===id);return v?v.st:null}
 const vName=id=>id==='current'?'Current board':(versions().find(x=>x.id===id)||{}).name||'';
 function verHTML(){const V=versions();const ok=id=>id==='current'||V.some(v=>v.id===id);if(!ok(cmpA))cmpA='current';if(!cmpB||!ok(cmpB))cmpB='current';if(V.length&&cmpA===cmpB){cmpA=V[0].id;cmpB='current'}
@@ -1711,17 +1714,18 @@ function dpbgRows(strips){const roles={};const bg=[];for(const r of strips){cons
  return Object.entries(roles).map(([k,v])=>`<tr><td>Featured Extra</td><td><b>${esc(k)}</b></td><td>${v.join(', ')}</td></tr>`).join('')+bg.map(([sc,n,w])=>`<tr><td>Background</td><td><b>${n||'—'}</b>${w?' · '+esc(w):''}</td><td>${sc}</td></tr>`).join('')}
 function dpbgHTML(strips,cls){const rows=dpbgRows(strips);return rows?`<h3 class="${cls}">Featured Extras &amp; Background</h3><table class="sdt dscast"><thead><tr><th>Type</th><th>Role · count</th><th>Scenes</th></tr></thead><tbody>${rows}</tbody></table>`:''}
 // ---- DOOD
+function doodCode(it,ks,evs){it.code={};const w=it.days;if(!w.length){it.work=0;it.held=0;return}const f=w[0],l=w.at(-1);
+  for(const d of ks){if(d<f||d>l)continue;if(w.includes(d))it.code[d]=(d===f&&d===l?'SWF':d===f?'SW':d===l?'WF':'W');else if(it.hold)it.code[d]='H'}
+  if(it.drop&&it.min){for(let i=0;i+1<w.length;i++){const a=w[i],b=w[i+1];const ga=DAYS[a].iso&&DAYS[b].iso?(isoD(DAYS[b].iso)-isoD(DAYS[a].iso))/864e5:b-a;if(b-a>1&&ga>=it.min){it.code[a]=(it.code[a]||'W')+'D';for(let d=a+1;d<b;d++)delete it.code[d];it.code[b]='P'+(it.code[b]||'W')}}}
+  if(it.ck)for(const e of evs)if(e.who.includes(String(it.ck))){const d=dayOnIso(e.iso);if(d)it.code[d]=(it.code[d]?it.code[d]+'/':'')+({Fitting:'FT',Rehearsal:'R',Travel:'TR'}[e.type]||'')}
+  it.pre={};if(it.ck)for(const e of evs)if(!dayOnIso(e.iso)&&e.who.includes(String(it.ck)))it.pre[e.iso]=(it.pre[e.iso]?it.pre[e.iso]+'/':'')+({Fitting:'FT',Rehearsal:'R',Travel:'TR'}[e.type]||'•');
+  it.work=Object.values(it.code).filter(c=>/W/.test(c)).length;it.held=Object.values(it.code).filter(c=>c==='H').length;}
 function doodRows(E,cat){const L=E.L,ks=Object.keys(L).map(Number).sort((a,b)=>a-b);const ct=castTimes(L);let items;
  if(cat==='Cast')items=castKs().map(k=>({id:'c'+k,num:castNo(k),name:CAST[k].ch,sub:actorOf(k),days:ks.filter(d=>ct[d]&&ct[d][k]),hold:CAST[k].hold!==false,drop:!!CAST[k].drop,min:CAST[k].minDrop||10,ck:k}));
  else if(cat==='Locations')items=[...new Set(Object.values(S).map(s=>s.loc).filter(Boolean))].map(n=>({id:'l'+n,num:'',name:n,sub:'',days:ks.filter(d=>L[d].rows.some(r=>r.t==='STRIP'&&S[r.sc].loc===n)),hold:true,drop:false}));
  else{const c=ECATS.find(x=>x.name===cat)||{};items=Object.values(EL).filter(e=>e.cat===cat).map(e=>({id:e.id,num:e.num??'',name:e.name,sub:'',days:ks.filter(d=>L[d].rows.some(r=>r.t==='STRIP'&&(S[r.sc].els||[]).includes(e.id))),hold:e.hold??!!c.hold,drop:e.drop??!!c.drop,min:e.minDrop||c.minDrop||0}))}
  const evs=cal().events;const pre=[...new Set(evs.filter(e=>!dayOnIso(e.iso)).map(e=>e.iso))].sort();
- for(const it of items){it.code={};const w=it.days;if(!w.length){it.work=0;it.held=0;continue}const f=w[0],l=w.at(-1);
-  for(const d of ks){if(d<f||d>l)continue;if(w.includes(d))it.code[d]=(d===f&&d===l?'SWF':d===f?'SW':d===l?'WF':'W');else if(it.hold)it.code[d]='H'}
-  if(it.drop&&it.min){for(let i=0;i+1<w.length;i++){const a=w[i],b=w[i+1];const ga=DAYS[a].iso&&DAYS[b].iso?(isoD(DAYS[b].iso)-isoD(DAYS[a].iso))/864e5:b-a;if(b-a>1&&ga>=it.min){it.code[a]=(it.code[a]||'W')+'D';for(let d=a+1;d<b;d++)delete it.code[d];it.code[b]='P'+(it.code[b]||'W')}}}
-  if(it.ck)for(const e of evs)if(e.who.includes(String(it.ck))){const d=dayOnIso(e.iso);if(d)it.code[d]=(it.code[d]?it.code[d]+'/':'')+({Fitting:'FT',Rehearsal:'R',Travel:'TR'}[e.type]||'')}
-  it.pre={};if(it.ck)for(const e of evs)if(!dayOnIso(e.iso)&&e.who.includes(String(it.ck)))it.pre[e.iso]=(it.pre[e.iso]?it.pre[e.iso]+'/':'')+({Fitting:'FT',Rehearsal:'R',Travel:'TR'}[e.type]||'•');
-  it.work=Object.values(it.code).filter(c=>/W/.test(c)).length;it.held=Object.values(it.code).filter(c=>c==='H').length;
+ for(const it of items){doodCode(it,ks,evs);const w=it.days;if(!w.length)continue;
   if(it.ck){let mt=null,mx=0;for(const d of w){const x=ct[d][it.ck];mx=Math.max(mx,x.out-x.call);const n=w[w.indexOf(d)+1];if(n===d+1){const r=ct[n][it.ck].call+1440-x.out;mt=mt==null?r:Math.min(mt,r)}}it.minTurn=mt;it.maxHrs=mx}}
  return {ks,items,pre}}
 function doodHTML(E){const cats=['Cast','Locations'].concat(ECATS.filter(c=>Object.values(EL).some(e=>e.cat===c.name)).map(c=>c.name));if(!cats.includes(doodCat))doodCat='Cast';const {ks,items,pre}=doodRows(E,doodCat);const pc=doodCat==='Cast'?pre:[];
@@ -1731,12 +1735,18 @@ function doodHTML(E){const cats=['Cast','Locations'].concat(ECATS.filter(c=>Obje
   ${doodCat==='Cast'?`<td class="r">${it.minTurn!=null?hm(it.minTurn):'—'}</td><td class="r">${it.maxHrs?hm(it.maxHrs):'—'}</td><td><label class="chk"><input type="checkbox" ${it.hold?'checked':''} onchange="CAST['${it.ck}'].hold=this.checked;render()"> holds</label> <label class="chk"><input type="checkbox" ${it.drop?'checked':''} onchange="CAST['${it.ck}'].drop=this.checked;render()"> drop/pick-up ≥ <input value="${it.min}" style="width:34px" onchange="CAST['${it.ck}'].minDrop=+this.value;render()"> days</label></td>`:''}</tr>`).join('')||`<tr><td colspan="${ks.length+5}">Nothing to show.</td></tr>`}</tbody></table>`;
  if(doodCat==='Cast')h+=doodSugs(E,items);
  return h}
-function doodSugs(E,items){const out=[];const base=JSON.parse(dataSnap());const bm=metrics(base);const mustBase=new Set(E.res.filter(r=>r.st==='FAIL').map(r=>r.text));
+function doodSugs(E,items){const key=dataSnap()+'|'+(GroveCache.rev||0);if(_sugK!==key){_sugT=doodTry(E,items);_sugK=key}
+ const top=_sugT;window._sugs=top;
+ return `<h2 class="cmph" style="margin-top:24px">Suggestions</h2><div class="why" style="margin-bottom:10px">Each move is tried on a copy of your board first. Moves that break a Must rule are never offered.</div>`+(top.map((x,i)=>`<div class="sugc"><div class="sugh"><b>Move Sc ${x.sc} from Day ${x.from} to Day ${x.to}</b> · removes ${esc(CAST[x.k].ch)}'s ${x.gain} hold day${x.gain===1?'':'s'}</div>${x.effects.length?`<div class="sugsub">Also changes:</div><ul>${x.effects.map(e=>`<li>${e}</li>`).join('')}</ul>`:'<div class="sugsub">Nothing else changes.</div>'}
+  <div class="sugb"><button class="btn sm" onclick="sugTry(${i},true)">Preview as a scenario</button><button class="btn sm or" onclick="sugTry(${i},false)">Apply</button></div></div>`).join('')||(items.some(x=>x.held>0)?'<div class="hempty">No moves reduce hold days without breaking a Must rule.</div>':'<div class="hempty">No one is on hold, so there is nothing to suggest.</div>'))}
+let _sugK=null,_sugT=[];
+function doodTry(E,items){const out=[];const bm=onBoard(BOARD,()=>measure(true));const ks=Object.keys(E.L).map(Number).sort((a,b)=>a-b),evs=cal().events;
  for(const it of items.filter(x=>x.held>0)){const k=it.ck;const scs=[];for(const d of it.days)for(const r of E.L[d].rows)if(r.t==='STRIP'&&rowCast(r).includes(+k))scs.push([r.sc,d]);
   for(const [sc,from] of scs)for(const to of it.days.concat(it.days.map(x=>x-1),it.days.map(x=>x+1)).filter((v,i,a)=>DAYS[v]&&v!==from&&a.indexOf(v)===i)){
-   const st=clone(base);const row=st.BOARD[from].findIndex(r=>r.sc==sc);if(row<0)continue;const [x]=st.BOARD[from].splice(row,1);const rows=st.BOARD[to];rows.splice(rows.findIndex(r=>r.t==='WRAP'),0,x);
-   const m=metrics(st);const keep=dataSnap();undoBusy=true;setData(clone(st));const E2=evaluate(BOARD);const r2=doodRows(E2,'Cast');setData(JSON.parse(keep));undoBusy=false;
-   const me=r2.items.find(z=>z.ck===k);if(!me||me.held>=it.held)continue;
+   const B=boardWith(from,to);const row=B[from].findIndex(r=>r.sc==sc);if(row<0)continue;const [x]=B[from].splice(row,1);const rows=B[to];rows.splice(rows.findIndex(r=>r.t==='WRAP'),0,x);
+   // holds follow from the days worked alone: a move that saves none is passed over before the schedule is worked out
+   const on=d=>B[d].some(r=>r.t==='STRIP'&&rowCast(r).includes(+k));const me={ck:k,hold:it.hold,drop:it.drop,min:it.min,days:ks.filter(d=>d===from||d===to?on(d):it.days.includes(d))};doodCode(me,ks,evs);if(me.held>=it.held)continue;
+   const m=onBoard(B,()=>measure(true));
    const newFails=m.res.filter(r=>!bm.res.some(q=>q.text===r.text));const mustBreak=newFails.some(r=>{const rule=RULES.find(q=>ruleText(q)===r.text);return rule?rule.must!==false:r.src!=='Your rule'||false});
    if(newFails.some(r=>r.src==='Availability'||RULES.some(q=>ruleText(q)===r.text&&q.must!==false)))continue;
    const effects=[];for(const d of [from,to]){const a=bm.days[d],b=m.days[d];if(a&&b&&a.len!==b.len)effects.push(`Day ${d} runs <s>${hm(a.len)}</s> → <b>${hm(b.len)}</b>, ${hm(Math.abs(b.len-a.len))} ${b.len>a.len?'longer':'shorter'}${b.len>P.maxDay*60?' <b class="bad">over the limit</b>':''}`)}
@@ -1744,9 +1754,8 @@ function doodSugs(E,items){const out=[];const base=JSON.parse(dataSnap());const 
    if(bm.moves!==m.moves)effects.push(`Company moves ${bm.moves} → <b>${m.moves}</b>`);
    for(const r of newFails)effects.push(`<b class="bad">Now fails:</b> ${esc(r.text)}`);for(const r of bm.res.filter(r=>!m.res.some(q=>q.text===r.text)))effects.push(`<b class="good">Now passes:</b> ${esc(r.text)}`);
    out.push({k,sc,from,to,gain:it.held-me.held,effects,score:(it.held-me.held)*10-newFails.length*3-effects.length})}}
- out.sort((a,b)=>b.score-a.score);const top=out.slice(0,4);window._sugs=top;window._sugs=top;
- return `<h2 class="cmph" style="margin-top:24px">Suggestions</h2><div class="why" style="margin-bottom:10px">Each move is tried on a copy of your board first. Moves that break a Must rule are never offered.</div>`+(top.map((x,i)=>`<div class="sugc"><div class="sugh"><b>Move Sc ${x.sc} from Day ${x.from} to Day ${x.to}</b> · removes ${esc(CAST[x.k].ch)}'s ${x.gain} hold day${x.gain===1?'':'s'}</div>${x.effects.length?`<div class="sugsub">Also changes:</div><ul>${x.effects.map(e=>`<li>${e}</li>`).join('')}</ul>`:'<div class="sugsub">Nothing else changes.</div>'}
-  <div class="sugb"><button class="btn sm" onclick="sugTry(${i},true)">Preview as a scenario</button><button class="btn sm or" onclick="sugTry(${i},false)">Apply</button></div></div>`).join('')||(items.some(x=>x.held>0)?'<div class="hempty">No moves reduce hold days without breaking a Must rule.</div>':'<div class="hempty">No one is on hold, so there is nothing to suggest.</div>'))}
+ out.sort((a,b)=>b.score-a.score);return out.slice(0,4)}
+
 function sugTry(i,asScn){const x=window._sugs[i];if(!x)return;if(asScn&&!SCN)newScenario();moveTo(x.sc,x.to,'last');if(asScn){schTab='Board';scnOpen=true;render()}else toast('Moved. ⌘Z undoes it.')}
 // ---- Schedule Summary
 function sumHTML(E){const L=E.L,ks=Object.keys(L).map(Number).sort((a,b)=>a-b);const cids=castKs();
