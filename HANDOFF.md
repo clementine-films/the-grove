@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## STAGE A (8), A PERSON REMOVED FROM PEOPLE: BUILT AND LIVE (Dec 24, board-v1798151144). READ THIS FIRST
-Her prompt: `design/person-removed/PROMPT.md`. Stage A is done. **NEXT:** Stage B (1), Schedule And Sequencer Logic (fix-3).
+Her prompt: `design/person-removed/PROMPT.md`. Stage A is done. **NEXT:** Stage B (1), Schedule And Sequencer Logic (fix-3): `design/schedule-logic/PROMPT.md`.
 
 **Decided by Arsh Dhillon, Dec 24**
 1. Budget lines of someone removed stay as they were, marked No Longer In People, on screen and in prints. A second mark says whether they count: **Still Owed** (counts; every line starts here) or **Nothing Owed** (stays listed, out of every total). The switch is on the person's row; each line can differ (the row then reads Partly Owed).
