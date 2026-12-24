@@ -1,0 +1,7 @@
+import {start,signIn} from './lib7.mjs';import fs from 'fs';const E=process.env,A=JSON.parse(fs.readFileSync(E.ACCT||'acct.json'));const {browser,page,errs}=await start({W:+(E.W||1440)});const base=`http://127.0.0.1:${E.PORT||8010}/`;
+await signIn(page,base,A.email);await page.waitForFunction(()=>window.GroveHome);await page.waitForTimeout(2500);const loaded=()=>page.evaluate(()=>window.GroveLoad?Object.entries(GroveLoad.files()).filter(x=>x[1]).map(x=>x[0].replace(/grove-|\.js/g,'')).join(' '):'-');
+await page.evaluate(()=>{if(GroveShell.handle())GroveShell.home()});await page.waitForTimeout(1200);console.log('list:',await loaded());
+await page.evaluate(id=>GroveShell.open(id),A[E.PROD||'sample']);await page.waitForTimeout(400);console.log('hub drawn:',await loaded());await page.waitForTimeout(4000);console.log('hub later:',await loaded());
+const T=['sched','seq','budget','people','loc','clear','call','live','dpr','onset','needs','sb','tl','wrap','postsch','credits','rights','deliv','fest','hat'];fs.mkdirSync('sm',{recursive:true});
+const out={};for(const t of T){await page.evaluate(t=>GroveShell.tool(t),t);await page.waitForTimeout(1500);out[t]=await page.evaluate(()=>document.getElementById('main').innerText.replace(/\s+/g,' ').length+' '+document.querySelectorAll('#side .nav').length+' '+(document.querySelector('.gstg .hct')||{}).textContent)}
+console.log(JSON.stringify(out));console.log('all:',await loaded());console.log('ERR',errs.length,errs.slice(0,8));await browser.close();

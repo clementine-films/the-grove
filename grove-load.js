@@ -122,6 +122,11 @@
   function tool(t){let n=false;for(const f of TOOLS[t]||[])if(F[f]&&F[f].st!==2){if(need(f))n=true;else if(!F[f].st)say('That page couldn’t be opened. Check your connection.')}return n}
   function prod(){PROD.forEach(need);const go=()=>LATER.forEach(f=>{if(need(f)&&window.GroveBoard&&GroveBoard.tool()&&window.GroveShell)GroveShell.toolChrome()});
     if(LATER.some(f=>F[f]&&!F[f].st))setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):go(),900)}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(ready,0));else setTimeout(ready,0);
+  // the Hub's own files run one at a time while the Productions page sits idle, so opening a production doesn't wait for them
+  const HUB=new Set('people travel weather call live dpr budget bbsetup bbexp bbcash bbanalysis needs clear place music cast scout timeline sb wrap post credits rights deliv festlib fest scn hat'.split(' ').map(x=>'grove-'+x+'.js'));
+  const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:1200}):setTimeout(f,60);
+  function warm(){const L=Object.keys(F).filter(f=>HUB.has(f)&&!F[f].st);const next=()=>{const f=L.shift();if(!f)return;if(!F[f].st&&TXT[f]!=null)need(f);idle(next)};idle(next)}
+  const begin=()=>setTimeout(()=>ready().then(warm),0);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin);else begin();
   window.GroveLoad={done:f=>DONE[f](),at,need,after,ready,tool,prod,files:()=>Object.fromEntries(Object.entries(F).map(([f,c])=>[f,c.st===2]))};
 })();

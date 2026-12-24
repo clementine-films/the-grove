@@ -1,6 +1,42 @@
 # The Grove (formerly Board & Books) — Handoff (Dec 3, 2026)
 
-## STAGE A (6), HELPER TEXT, TABLES AND PHONE: BUILT AND LIVE (Dec 23, board-v1798069592). READ THIS FIRST
+## STAGE A (7), SPEED: BUILT AND LIVE (Dec 23, @@VER@@). READ THIS FIRST
+5.x: P35, P36, P37; SH25, SH27, SP114; HB80, HB82, HB83 to HB86; PL45, PL46; CR32; PD23; 1.12's lazy file loading. Nothing on screen changed. The numbers are in "Before and after" below.
+
+**Going live is now two commands. Do both, in this order, before every commit that goes live:**
+1. `node design/harness/loadmap.mjs` (from a folder with playwright-core), if a tool file was added, or one gained a global, a wrapped function or a page listener. `CHECK=1` says whether it's needed.
+2. `node design/harness/stamp.mjs`. It gives CACHE its new name AND writes STAMP (a sum of every file in SHELL). Don't bump CACHE by hand: it still works, but every device downloads the whole site again. `CHECK=1` checks it.
+
+**How files load now**
+- 56 tool files run only when their tool opens, or when something first asks for them. `grove-load.js` does it. In index.html their place is `<script>GroveLoad.at('file.js')</script>`, in the same order as before; order still matters.
+- The text of every file is fetched as soon as the page is up, so a tool opens at once, offline too, and a page never mixes two versions.
+- `GroveLoad.TOOLS` = a tool's files; PROD = needed by any open production; LATER = 0.9 s after it opens (Producer Hat, for the header's count). `GroveLoad.after(file, fn)` runs fn once a file is in.
+- A new tool file: put it in index.html with `GroveLoad.at`, in TOOLS in grove-load.js, and in SHELL in sw.js.
+- `GroveBoard.opened(fn)` runs 0.9 s after a production opens in a tool. Use it, never setInterval.
+
+**The offline copy (sw.js)** answers from the device, page included. An update downloads only the files whose sum changed, checks each one, and refuses a half-published version. The first open after THIS update runs the old stored files under the new page once (`GroveBoard.opened` missing = old files; `at()` then writes plain script tags).
+
+**Worked out once (`GroveCache`, grove-data.js)**
+- `gen` = anything may have changed (every redraw). `rev` = saved records changed. `once(f)` and `still(f)` keep an answer until gen moves.
+- `schedE()` is THE schedule for a redraw; never call `evaluate(BOARD)` again in a tool. What a memo returns is shared: copy it before changing it.
+- To try a move: `onBoard(boardWith(from, to), () => measure(true))`. It swaps only the board. Never copy the whole production to try one move.
+- The header's count (`sqRun` in grove-hat.js) runs in 20 ms slices and only when something it reads changed.
+- Search boxes use `GroveKeep.calm(sel, fn)`: the page redraws 0.17 s after the last key. A test that reads the page straight after typing must wait 250 ms.
+
+**Uploaded files (1.12):** a signed copy or picture too big for one record no longer holds up opening. Until it's in, its record has `_parts` and no contents. `H.whenIn(id, fn)` waits for one, `H.filesIn` for all; prints and ZIPs wait by themselves. Anything that copies a file record must use `mvRec` / `H.whenIn`.
+
+**Bugs found on the way, fixed**
+- DOOD froze a 100-scene board for about a minute (every move tried on a full copy of the production). Same suggestions, word for word, on 14 boards.
+- Renaming a role or place while its signed copy was still arriving copied an empty file and deleted the full one.
+- A file that finished uploading within 2.5 s of opening the Hub waited for the next change before it saved.
+
+**Decided Dec 23:** automatic copies made before a Script Desk update: the newest 10 are kept. Versions she saves or renames are never removed.
+
+@@TESTED@@
+
+**NEXT:** Stage A (8), a person removed from People: their budget lines stay, marked No Longer In People.
+
+## STAGE A (6), HELPER TEXT, TABLES AND PHONE: BUILT AND LIVE (Dec 23, board-v1798069592)
 4.2, 4.5, 4.6 and P21, on every screen with no approved or waiting mock. The list is the Claude Doc "The Grove: Helper Text and Gray Text" (https://claude.ai/artifact/UvER7tGJwDcGCnEXbZMNvN). Arsh Dhillon answered "Agree with all" to every row. Its "Waits for Polish" tab (71 rows) is NOT built: each polish build takes its own rows from there.
 
 **Her rules from this step**
@@ -16,8 +52,6 @@
 - Nothing stored was rewritten. Old notes ending "yours to move or remove" are trimmed when shown (`nTxt` in `grove-timeline.js`).
 
 **Tested (cloud harness, never her account):** `helper` on the sample at 1440, 1280 and 390, blank and NYU at 1440 and 390; `helpold` on a production saved by the version before at 1440 and 390; about 45 of the older tests at 1440 and 10 at 390. Failing on the version before too: `cut`, `music` 2, `q18`, `misc18`, `small`, `tlsteps`, `hat3`, `sb3`, `linksblank`, `wbblank`, `rev` 2, `credits`, `post`, `press18`, `spi` 3, `clr`, `brk`. `home2` stopped once and passed twice after. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people at once, a view-only teammate. On a phone, Shot List, Day Shooting Order and Scene Totals still slide inside their own box.
-
-**NEXT:** Stage A (7), speed: `design/speed/PROMPT.md`.
 
 ## 4.15 CLEARANCES LOG, CASTING PRINTS AND SKINS: BUILT AND LIVE (Dec 23, 2026, board-v1798014481)
 Approved Dec 22, 10:56 PM ("Ok great approved"). 4.15 is done. Spec: `design/print-casting/` (its What Changes tab). Artifact https://claude.ai/artifact/JtzQr6PgC5aJYTXKwjzUAN.
@@ -289,7 +323,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 **ORDER CHANGE (Dec 21, 8:25 AM, her answer): SPLIT BY KIND. Applies from the next Grove session on; a Stage A chat already running when this was written may finish as it started.** Calculation and data fixes (wrong numbers, lost data, wrong rules, e.g. SH1, SH6, Crew Meet clearing Crew Call, sunset + 30, take log) go first, everywhere, as below. Fixes to a screen that an approved or pending mock redesigns are NOT built now: they fold into that area's polish build. Areas whose mock reshapes the data (Travel's Vehicle / Rideshare / Own Way rows and free routes, Call Sheets as the sheet-is-the-screen with Sheet Layout in Days, Sequencer with Frames) get their bug fixes AND polish build in one pass, after the mock is approved. Every Stage B chat first tags each row in its ledger tab as Logic (fix now) or Screen (fold into polish), shows her the split, then builds the Logic rows only.
 **ONE ORDER (Logic fixes finish before any polish code; mocks continue meanwhile):**
 - Stage 0. DONE Dec 21, 6:00 AM: her answers are in the ledger Summary's "Your Answers (Dec 21)". Add SH16, SH26, SH27 and the seen-live Call Sheets bugs to Stage A (3).
-- Stage A, finish fix-1: (1) 2.5 (P13) view choices per person; (2) 2.6 (P38) light checks, logic only, after the three Schedule Clashes (Not Checked, EXT Magic Hour / Dusk defaults, Warn vs amber) and the Any time question are answered; (3) the approved Move To Fix items (SH1, SH6, SH12, SH19, SH17 after D3, BD45, BD55 / BD56, SY9, SY39); (4) 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, P20; (5) 4.15 prints with the house style mock (takes HB13, HB75, HB76, SY14); (6) 4.2 helper text (send her the list first, Equipment included, with the P21 gray-text list), 4.5 and 4.6, ONLY on screens with no approved mock; (7) 5.x speed (takes SH25, SH27, HB80 to HB86, PL45, PL46, CR32, PD23, SP114, lazy file loading); (8) removing a person from People: budget lines stay, marked No Longer In People (answered). 4.1 (rec 1 header) moves to polish C1 so it is built once.
+- Stage A, finish fix-1: (1) 2.5 (P13) view choices per person; (2) 2.6 (P38) light checks, logic only, after the three Schedule Clashes (Not Checked, EXT Magic Hour / Dusk defaults, Warn vs amber) and the Any time question are answered; (3) the approved Move To Fix items (SH1, SH6, SH12, SH19, SH17 after D3, BD45, BD55 / BD56, SY9, SY39); (4) 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, P20; (5) 4.15 prints with the house style mock (takes HB13, HB75, HB76, SY14); (6) 4.2 helper text (send her the list first, Equipment included, with the P21 gray-text list), 4.5 and 4.6, ONLY on screens with no approved mock; (7) 5.x speed: **DONE Dec 23** (took SH25, SH27, HB80 to HB86, PL45, PL46, CR32, PD23, SP114, lazy file loading); (8) removing a person from People: budget lines stay, marked No Longer In People (answered). 4.1 (rec 1 header) moves to polish C1 so it is built once.
 - Stage B, area bug fixes, logic only, one area per chat, each reading its prompt and ledger tab first: Schedule and Sequencer (fix-3), Budget and Needs (fix-2), Shoot Day (fix-4; the take log and sign-off wait on their Clashes), Hub and Shell (fix-5), Call Sheets and Travel (fix-6), Clearances and Post (fix-7), then fix-8 tab by tab (confirm each claim in code; skip what the ledger marks covered), then the Unmarked-doc Fix items with no prompt (NYU batch and the rest, listed in One Order).
 - Alongside A and B, SHOT PLOT (added Dec 23, reconciled with Arsh Dhillon; Stage A's order is unchanged): Shot Plot's build steps run in their own chats in the shot-plot repo, one after another. Three short Grove chats carry this repo's half; each takes its turn when no other Grove chat is running. GS and SD numbers = the ledger's "Shot Plot" tab. (1) Shot Plot step 1, bugs and math, as **1A Plan And Math (DONE Dec 23)** then **1B Saving And Links (DONE Dec 23)**; (2) **Grove G1, Link Logic (next)**: GS1, GS2, GS3, GS5, GS6 (Logic half), GS7 to GS14, and three items with no GS number; (3) Shot Plot step 2, as 2A Linked Plans, 2B Screens And Keys, 2C Prints (its Split View and Linked Mode need G1; B2's prints approved, Q19); (4) Shot Plot step 3, lights and gear; (5) **Grove G2, Lights And Gear**: GS15 to GS21, GS27 (Logic halves); (6) Shot Plot steps 4, 5, 6; (7) Shot Plot step 7, R1 scout; (8) **Grove G3, Rooms**: GS23 (Logic half), GS24, GS25; (9) Shot Plot R7, then R2.
   In the stages already listed: Stage B Shoot Day takes GS22 (once Shot Plot step 2 is live); Stage B Hub and Shell takes GS26; the Locations and Scouting mock draws a place's rooms, read-only (GS23). Stage C takes the Screen halves: Call Sheets GS20; Locations GS23; Sequencer with Frames GS4, GS6, GS16, GS21.

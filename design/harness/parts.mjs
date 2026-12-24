@@ -1,0 +1,13 @@
+// new device, pieces of signed files slow to come: nothing written, files there in the end, a rename waits for its file
+import {start,signIn} from './lib7.mjs';import fs from 'fs';const A=JSON.parse(fs.readFileSync('acct.json'));const base=`http://127.0.0.1:${process.env.PORT||8010}/`;const {browser,page,errs}=await start({});
+await signIn(page,base,A.email);await page.waitForFunction(()=>window.GroveHome);await page.waitForTimeout(2000);
+await page.evaluate(()=>{const o=GroveData.open;GroveData.open=function(){const h=o.apply(this,arguments);window.__h=h;return h};const C=firebase.firestore.CollectionReference.prototype,g=C.get;C.get=function(op){if(this.id==='parts'&&!(op&&op.source==='cache'))return new Promise(r=>setTimeout(r,12000)).then(()=>g.call(this,op));return g.apply(this,arguments)}});
+const t=Date.now();await page.evaluate(id=>GroveShell.open(id),A.big);await page.waitForFunction(()=>GroveShell.handle());console.log('open ms',Date.now()-t);
+const st=()=>page.evaluate(()=>{const h=GroveShell.handle();const w=[...h.records.values()].filter(r=>r._parts);return {waiting:w.map(r=>r.id+' '+r.t).slice(0,8),q:h._q.size,files:h.all('clx').filter(r=>r.d&&r.d.u).length}});console.log(JSON.stringify(await st()));
+const snap=()=>page.evaluate(()=>JSON.stringify([...GroveShell.handle().records.values()].filter(r=>!r._parts&&!['clx','img'].includes(r.t)).map(r=>[r.id,r._j&&r._j.length,r._local||0]).filter(x=>x[2])));
+for(const t of ['clear','deliv','rights','wrap','hat','people'])await page.evaluate(t=>GroveShell.tool(t),t),await page.waitForTimeout(700);
+console.log('changed here while waiting',await snap());
+const ren=await page.evaluate(()=>{const h=GroveShell.handle();const r=[...h.records.values()].find(r=>r._parts&&/^clx~loc~/.test(r.id))||[...h.records.values()].find(r=>r._parts);if(!r)return null;const a=decodeURIComponent(r.id.split('~').pop());const n=GroveLinks.rename('loc',a,a+' Two');return {id:r.id,a,n}});console.log('rename',JSON.stringify(ren));
+await page.waitForTimeout(24000);console.log(JSON.stringify(await st()));if(ren)console.log('after',JSON.stringify(await page.evaluate(({id})=>[...GroveShell.handle().records.values()].filter(r=>r.id.startsWith(id)).map(r=>[r.id,r.x,r.d&&r.d.u?r.d.u.length:0]),ren)));
+if(ren)await page.evaluate(async a=>{GroveLinks.rename('loc',a+' Two',a);await GroveShell.handle().flush()},ren.a);await page.waitForTimeout(4000);console.log('put back',JSON.stringify(await page.evaluate(({id})=>[...GroveShell.handle().records.values()].filter(r=>r.id.startsWith(id)).map(r=>[r.id,r.x,r.d&&r.d.u?r.d.u.length:0]),ren||{id:'zz'})));
+console.log('ERR',errs.length,errs.slice(0,4));await browser.close();

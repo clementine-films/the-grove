@@ -1,0 +1,6 @@
+// file server that zips like the live host does. node gzserve.mjs dir port
+import http from 'http';import fs from 'fs';import path from 'path';import zlib from 'zlib';
+const [,,dir,port]=process.argv;const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webmanifest':'application/manifest+json','.xlsx':'application/octet-stream','.woff2':'font/woff2'};const C=new Map();
+http.createServer((q,s)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p.endsWith('/'))p+='index.html';const f=path.join(dir,p);if(!f.startsWith(path.resolve(dir))||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
+ const m=fs.statSync(f).mtimeMs,x=path.extname(f),z=/\.(html|js|css|json|webmanifest)$/.test(x);const k=f+m;let b=C.get(k);if(!b){b=fs.readFileSync(f);if(z)b=zlib.gzipSync(b);C.set(k,b)}
+ const et='"'+m.toString(36)+b.length.toString(36)+'"';const H={'content-type':T[x]||'application/octet-stream','cache-control':'max-age=600',etag:et,...(z?{'content-encoding':'gzip'}:{})};if(q.headers['if-none-match']===et){s.writeHead(304,H);return s.end()}H['content-length']=b.length;s.writeHead(200,H);s.end(b)}).listen(+port,'127.0.0.1');
