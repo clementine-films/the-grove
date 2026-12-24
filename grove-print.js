@@ -185,7 +185,7 @@
   // a packet made of several builds (call sheets, the Wrap Book) shows one bar for the whole of it
   function step(i,n){part=n?[i,n]:null}
   // signed copies and pictures still coming in are waited for, so none is left out of a print or a ZIP
-  const filesHere=()=>{const h=window.GroveBoard&&GroveBoard.H;return Promise.resolve(h&&h.filesIn)};
+  const filesHere=()=>{const h=window.GroveBoard&&GroveBoard.handle();return Promise.resolve(h&&h.filesIn)};
   async function job(fn){jobN++;busyN++;busy(null);try{await paint();await filesHere();return await fn()}finally{jobN--;busyN--;if(!jobN)part=null;idle()}}
   async function send(pages,file,page,prep){if(!pages||!pages.length)return;
     return job(async()=>{busy(1);

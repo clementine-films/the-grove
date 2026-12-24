@@ -64,7 +64,7 @@
     'grove-fest.js':["GroveFest","render",""],
     'grove-festpath.js':["GroveFestPath","","d:click d:change d!:toggle"],
     'grove-hat.js':["__groveWhy GroveHat","render","d!:click"],
-    'grove-wbook.js':["GroveWBook","","d:dragstart d:dragover d:drop d:dragend"],
+    'grove-wbook.js':["GroveWBook","","w:afterprint d:dragstart d:dragover d:drop d:dragend"],
     'grove-scn.js':["GroveScn","render endDrag","d:keydown d:click d:click w:resize"],
     'data/sample-orchard-hours.js':["GroveSample","",""],
     'grove-bbkeys.js':["GroveBBKeys","","d!:mousedown w!:keydown"]};
@@ -86,7 +86,10 @@
   const get=n=>(0,eval)(`typeof ${n}==='undefined'?undefined:${n}`),set=(n,v)=>(0,eval)(`(v=>{${n}=v})`)(v);
   const say=t=>{try{toast(t)}catch(x){}};
 
-  function at(f){const m=MAP[f]||['','',''];const c=F[f]={f,st:0,w:{},l:[],mark:document.createComment(f)};document.head.appendChild(c.mark);
+  function at(f){
+    // the files kept on the device are from before tools loaded on their own: each runs where it stands, as it did then
+    if(window.GroveBoard&&!GroveBoard.opened){document.write(`<script src="${f}"></`+'script>'+(DONE[f]?`<script>GroveLoad.done('${f}')</`+'script>':''));return}
+    const m=MAP[f]||['','',''];const c=F[f]={f,st:0,w:{},l:[],mark:document.createComment(f)};document.head.appendChild(c.mark);
     m[0].split(' ').filter(Boolean).forEach(g=>{const read=()=>{need(f);const d=Object.getOwnPropertyDescriptor(window,g);return d&&d.get===read?undefined:window[g]};
       Object.defineProperty(window,g,{configurable:true,enumerable:true,get:read,set(v){Object.defineProperty(window,g,{value:v,writable:true,configurable:true,enumerable:true})}})});
     m[1].split(' ').filter(Boolean).forEach(n=>{const base=get(n);if(typeof base!=='function')return;const w=c.w[n]={base,fn:null};
@@ -120,5 +123,5 @@
   function prod(){PROD.forEach(need);const go=()=>LATER.forEach(f=>{if(need(f)&&window.GroveBoard&&GroveBoard.tool()&&window.GroveShell)GroveShell.toolChrome()});
     if(LATER.some(f=>F[f]&&!F[f].st))setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):go(),900)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(ready,0));else setTimeout(ready,0);
-  window.GroveLoad={at,need,after,ready,tool,prod,files:()=>Object.fromEntries(Object.entries(F).map(([f,c])=>[f,c.st===2]))};
+  window.GroveLoad={done:f=>DONE[f](),at,need,after,ready,tool,prod,files:()=>Object.fromEntries(Object.entries(F).map(([f,c])=>[f,c.st===2]))};
 })();

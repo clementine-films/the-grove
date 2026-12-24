@@ -563,6 +563,8 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 <script src="grove-cut.js"></script>
 <script src="home.js"></script>
 <script>
+// the first open after an update can still be running the files kept from before it (sw.js)
+if(!GroveCache.once)GroveCache.once=f=>f;
 // ===== SETUP (production defaults) =====
 let P={format:'Digital',sound:'Sync',overlap:2.0,takes:{Digital:5,Film:3},roll:{Sync:2,MOS:1.5},
  dv:3,takePct:60,blockDef:15,camMin:8,lightLv:{'Natural light':{first:15,adj:2},'Minimal lighting':{first:30,adj:7},'Full lighting':{first:45,adj:15}},blockLv:{Simple:10,Moderate:20,Complex:30},takesN:3,resetMin:1,screenPerPage:1,thumbMin:120,setupMin:{'Full lighting':25,'Touch-up':15,'Available light':8},shotMin:15,pageMin:20,first:25,more:15,lightT:{'Touch-up':{first:12,more:8},'Available light':{first:5,more:3}},adjust:5,reframe:8,reh:{Static:5,Movement:10,Complex:20},through:15,
