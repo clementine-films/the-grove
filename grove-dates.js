@@ -20,7 +20,10 @@
   function calOf(h){h=h||H0();const r=h&&h.all?h.all('sched')[0]:null;const c=(r&&r.d&&r.d.P&&r.d.P.cal)||{};
     return Object.assign({start:'',week:[false,true,true,true,true,true,true],off:[],holidays:[],travel:[],events:[],deadlines:[]},c)}
   function status(iso,h,c){c=c||calOf(h);if((c.holidays||[]).includes(iso))return 'h';if((c.off||[]).includes(iso))return 'o';if((c.travel||[]).includes(iso))return 't';if(!c.week[D0(iso).getDay()])return 'n';return 'w'}
-  function shootDays(h){h=h||H0();if(!h||!h.all)return [];const recs=h.all('day').map(r=>r.d).filter(d=>d&&d.k!=null).sort((x,y)=>+x.k-+y.k);if(!recs.length)return [];
+  // read many times in a redraw: worked out again only when a saved record changes
+  const SDC=new WeakMap();
+  function shootDays(h){h=h||H0();if(!h||!h.all)return [];const G=window.GroveCache;let c=SDC.get(h);if(!c||!G||c.rev!==G.rev)SDC.set(h,c={rev:G?G.rev:0,v:shootDays0(h)});return c.v.map(d=>Object.assign({},d))}
+  function shootDays0(h){const recs=h.all('day').map(r=>r.d).filter(d=>d&&d.k!=null).sort((x,y)=>+x.k-+y.k);if(!recs.length)return [];
     const c=calOf(h);const blocked=x=>status(x,h,c)!=='w';
     let cur=c.start||'';return recs.map(r=>{const s=r.s||{};if(!cur)return {k:r.k,iso:s.fix||'',s};let g=0;if(s.fix&&s.fix>=cur)cur=s.fix;else while(blocked(cur)&&g++<400)cur=add(cur,1);const o={k:r.k,iso:cur,s};cur=add(cur,1);return o})}
   const isos=h=>shootDays(h).map(d=>d.iso).filter(Boolean).sort();

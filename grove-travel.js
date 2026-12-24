@@ -32,7 +32,7 @@
   const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
   const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
   const SN=L=>(L||[]).reduce((s,o)=>s+(o&&o.seat||1),0);
-  function evalE(){try{applyCal();return evaluate(BOARD)}catch(e){return window._E||{L:{}}}}
+  function evalE(){try{return schedE()}catch(e){return window._E||{L:{}}}}
   const days=()=>Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['call'])};
 

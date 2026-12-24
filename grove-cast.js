@@ -63,7 +63,9 @@
   function scDays(scs){const out=new Set();const set=new Set(scs.map(String));for(const d in BOARD)for(const r of BOARD[d]||[])if(r.t==='STRIP'&&set.has(String(r.sc)))out.add(+d);return [...out].sort((a,b)=>a-b)}
   function daysLabel(ds){if(!ds.length)return '';const out=[];let a=ds[0],b=a;for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push(a===b?a:a+'–'+b);a=ds[i];b=a}return (ds.length===1?'Day ':'Days ')+out.join(', ')}
   const pgs=n=>{try{return pages(n)}catch(x){return String(n/8)}};
-  function roles(){const out=[];const c=cfg();
+  // worked out once per redraw; each caller gets its own copies
+  const roles1=GroveCache.once(()=>roles0());const roles=()=>roles1().map(r=>Object.assign({},r,{scs:r.scs.slice(),days:r.days.slice()}));
+  function roles0(){const out=[];const c=cfg();
     const mk=(rk,kind,id,name,scs,extra)=>{scs=[...new Set(scs.map(String))].sort(scSort);const e8=scs.reduce((s,k)=>s+(+(S[k]||{}).e8||0),0);out.push(Object.assign({rk,kind,id,name,scs,e8,days:scDays(scs)},extra||{}))};
     castKs().forEach(ck=>mk('c:'+ck,'cast',ck,(CAST[ck]||{}).ch||('Cast #'+ck),Object.keys(S).filter(k=>(S[k].cast||[]).some(x=>String(x)===String(ck)))));
     let dps=[];try{dps=GrovePeople.dpRoles()}catch(x){}

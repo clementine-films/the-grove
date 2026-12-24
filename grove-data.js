@@ -11,10 +11,15 @@
    the newest one on the device are fetched. */
 /* GroveCache: a costly read worked out once per moment. Every write to the shared records bumps gen; a memo holds its answer
    only while gen is unchanged and only until the current task ends, so a redraw asking 40 times works it out once. */
-window.GroveCache=window.GroveCache||{gen:0,
-  track(m){const S=m.set.bind(m),D=m.delete.bind(m),C=m.clear.bind(m);m.set=(k,v)=>{GroveCache.gen++;return S(k,v)};m.delete=k=>{GroveCache.gen++;return D(k)};m.clear=()=>{GroveCache.gen++;return C()};return m},
+window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have changed · rev: the saved records did
+  bump(){GroveCache.gen++;GroveCache.rev++},
+  track(m){const S=m.set.bind(m),D=m.delete.bind(m),C=m.clear.bind(m);m.set=(k,v)=>{GroveCache.bump();return S(k,v)};m.delete=k=>{GroveCache.bump();return D(k)};m.clear=()=>{GroveCache.bump();return C()};return m},
   task(f){const C=new Map();let on=false;return function(...a){let k;try{k=JSON.stringify(a)}catch(x){return f.apply(this,a)}k+='|'+GroveCache.gen;
-    if(!on){on=true;setTimeout(()=>{C.clear();on=false},0)}if(C.has(k))return C.get(k);const v=f.apply(this,a);C.set(k,v);return v}}};
+    if(!on){on=true;setTimeout(()=>{C.clear();on=false},0)}if(C.has(k))return C.get(k);const v=f.apply(this,a);C.set(k,v);return v}},
+  // kept past the task it was asked in, until anything changes
+  still(f){let v,g=-1;return ()=>{if(g!==GroveCache.gen){v=f();g=GroveCache.gen}return v}},
+  // the same for a function with no arguments, asked for very often: no key to build. What it returns is shared: read it, never change it
+  once(f){let v,g=-1,on=false;return ()=>{if(on&&g===GroveCache.gen)return v;v=f();g=GroveCache.gen;if(!on){on=true;setTimeout(()=>{on=false;v=undefined},0)}return v}}};
 
 (function(){
   'use strict';
@@ -163,7 +168,7 @@ window.GroveCache=window.GroveCache||{gen:0,
     H.ready=(async()=>{await A().init();
       const snap=await PROD(pid).get();if(!snap.exists)throw {code:'not-found'};H.doc=snap.data();
       // production doc: live (member list, stages, settings)
-      H._ls.push(PROD(pid).onSnapshot(s=>{if(!s.exists){emit(['$gone'],'server');return}H.doc=s.data();emit(['$prod'],'server')},err=>{if(err&&err.code==='permission-denied')emit(['$gone'],'server')}));
+      H._ls.push(PROD(pid).onSnapshot(s=>{if(!s.exists){emit(['$gone'],'server');return}H.doc=s.data();GroveCache.bump();emit(['$prod'],'server')},err=>{if(err&&err.code==='permission-denied')emit(['$gone'],'server')}));
       // 1. what the device already has
       let since=0;try{const c=await PROD(pid).collection('rec').get({source:'cache'});c.docs.forEach(d=>{take(d);since=Math.max(since,tms(d.data().up))})}catch(e){}
       // 2. what changed since, then keep listening
@@ -186,7 +191,8 @@ window.GroveCache=window.GroveCache||{gen:0,
 
     // ---- reading
     H.get=id=>{const r=H.records.get(id);return r&&!r.x?r:null};
-    H.all=t=>[...H.records.values()].filter(r=>!r.x&&(!t||r.t===t));
+    // sorted by type once per change, so asking for one type never walks every record of the production
+    let byT=null,byG=-1;H.all=t=>{if(byG!==GroveCache.rev||!byT){byT=new Map([['',[]]]);byG=GroveCache.rev;const A=byT.get('');for(const r of H.records.values())if(!r.x){A.push(r);const L=byT.get(r.t);if(L)L.push(r);else byT.set(r.t,[r])}}return (byT.get(t||'')||[]).slice()};
 
     // ---- writing: changes are gathered and sent together a moment later
     // a save that changes nothing writes nothing (opening a tool, redrawing a page): returns 'same'
@@ -314,7 +320,7 @@ window.GroveCache=window.GroveCache||{gen:0,
         const out=Object.assign({},o,{f,up:ts(),by:uid});if(sens)out.d=d;else{out.dj=JSON.stringify(d);if(out.dj.length>PART)return}tx.set(ref,out)})}catch(e){}}
 
     // ---- the production itself (owners)
-    H.update=async patch=>{if(!H.isOwner())return false;Object.assign(H.doc,patch);try{await PROD(pid).update(Object.assign({},patch,{updated:ts()}));return true}catch(e){return false}};
+    H.update=async patch=>{if(!H.isOwner())return false;Object.assign(H.doc,patch);GroveCache.bump();try{await PROD(pid).update(Object.assign({},patch,{updated:ts()}));return true}catch(e){return false}};
     H.setStage=(k,v)=>{if(!H.isOwner())return false;const st=Object.assign({},H.doc.stages||{});st[k]=v;return H.update({stages:st})};
     // a stage becomes Active the first time something in it is started (only tools that belong to one stage)
     H.started=ar=>{const t=tool(ar);if(!t||t.stages.length!==1||!H.isOwner())return;const k=t.stages[0];const st=H.doc.stages||{};if(!st[k]||st[k]==='off')H.setStage(k,'on')};

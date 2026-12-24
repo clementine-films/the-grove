@@ -30,6 +30,8 @@
     fest:[['Festival Plan',['Plan','Festivals','Submissions','Screenings']],['Share',['Print']]],
     hat:[['Producer Hat',['The Squeeze','Scenarios','Producer’s Brief','Decision Log']],['Reports',['The Squeeze Report','Decision Brief']]]};
   const FIRST={sched:'Schedule',seq:'Shot List',people:'Roster',loc:'Shooting Locations',call:'Days',onset:"The Day's Packet",live:'Today',dpr:'Daily Reports',budget:'Budget',needs:'Needs',clear:'Releases',tl:'Roadmap',sb:'Moodboard',wrap:'Close-Out',postsch:'Timeline',credits:'Credit List',rights:'Chain',deliv:'Deliveries',fest:'Plan',hat:'The Squeeze'};
+  // whose records are being read changed: nothing worked out for the one before may be used
+  const swap=h=>{H=h;GroveCache.bump()};
   let H=null,TOOL=null,last=new Map(),offRemote=null,remoteT=0;const owed=new Set();
 
   // P13 (fix-1 2.5): each person's view choices live in their own account (GroveMine), not in the shared records.
@@ -155,11 +157,11 @@
     if(!h.canEdit(['sched','seq']))return;const src=h.get('sdsrc'),lk=h.get('link');
     if(!src||!src.d||!lk||!lk.d||!lk.d.sd||src.d.id!==lk.d.sd.id||src.d.h===lk.d.applied)return;
     const H0=H,P0=PROD,L0=last,old=snapState(),u0=undoBusy,M0=BMV;
-    try{H=h;const {prod,st}=fromRecs();PROD=prod;undoBusy=true;setData(st);
+    try{swap(h);const {prod,st}=fromRecs();PROD=prod;undoBusy=true;setData(st);
       last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
       if(sdTake())push()}
     catch(e){console.warn('script desk',e)}
-    finally{H=H0;PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0}}
+    finally{swap(H0);PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0}}
   // link a Script Desk script (the person's own) to a production, then take it in
   async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.id!==id&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
     const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
@@ -206,10 +208,13 @@
   {const _r=render;render=function(){if(TOOL){NAV.length=0;TOOLNAV[TOOL].forEach(x=>NAV.push(TOOL==='clear'&&window.GroveClear?[x[0],x[1].filter(p=>GroveClear.pageOn(p))]:TOOL==='wrap'&&window.GroveWrap?[x[0],x[1].filter(p=>GroveWrap.pageOn(p))]:TOOL==='seq'&&H&&!H.isOwner()&&!H.canSee('prio')?[x[0],x[1].filter(p=>p!=='Priorities')]:x))}_r();if(window.GroveShell&&PROD)GroveShell.toolChrome()}}
 
   // open one of the two tools on an open production
-  function show(h,tool,pg){const same=H===h&&PROD;
+  function show(h,tool,pg){
+    // the tool's own file runs now if it hasn't yet (it may add to this very function)
+    if(GroveLoad.tool(tool))return GroveBoard.show(h,tool,pg);
+    const same=H===h&&PROD;
     // another tool starts at its top too, before the redraw, as go() does
     if(TOOL!==tool||(pg&&pg!==page)){const m=document.getElementById('main');if(m)m.scrollTop=0;window.scrollTo(0,0)}
-    H=h;TOOL=tool;
+    swap(h);TOOL=tool;
     // a change still waiting its half second goes out before a new page starts holding back what it works out on opening
     if(h.hold&&!h._due){h._due=1;const hold=h.hold;h.hold=()=>{if(due&&H===h&&PROD){clearTimeout(saveT);saveNow()}return hold()}}
     if(!offRemote||!same){if(offRemote)offRemote();offRemote=H.on((ids,src)=>{
@@ -217,7 +222,7 @@
       if(src==='undo'&&ids.some(i=>i[0]!=='$')){applyRemote(true);setSave('Saving…');return}
       // money, pay and contacts are part of what's on the page too
       if(ids.some(i=>i[0]!=='$')||ids.some(i=>i.startsWith('$sens:'))&&src==='server')remote(ids)})}
-    if(!same){owed.clear();window._flowed=0;const rec=fromRecs();openProd(rec);if(window._flowed){window._flowed=0;owed.add('seq')}last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
+    if(!same){owed.clear();window._flowed=0;const rec=fromRecs();openProd(rec,true);if(window._flowed){window._flowed=0;owed.add('seq')}last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
       // department text just turned into Elements records on open: those records are new, so they must be saved
       // Opening writes nothing (P9): what opening works out (department text turned into Elements, a newer Script Desk copy)
       // is kept in memory and saved with the first real change, never on its own.
@@ -225,31 +230,36 @@
       if(sdTake()){for(const [id,o] of toRecs(snapState(),PROD))if(last.get(id)!==JSON.stringify(o.d))owed.add(id);last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]))}}
     else document.querySelector('.wrap').hidden=false;
     page=pg||FIRST[tool];if(!TOOLNAV[tool].some(g=>g[1].includes(page)))page=FIRST[tool];if(tool==='sched'&&page==='Schedule'&&!Object.keys(S).length&&!(typeof schTab!=='undefined'&&schTab==='Calendar'))page='Scene Data';
-    render();remember();setSave(H.pending()?'Saving…':'Saved')}
+    render();
+    // whatever that first draw worked out is how the page opened, not a change to save
+    if(!same){if(window._flowed){window._flowed=0;owed.add('seq')}last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]))}
+    remember();setSave(H.pending()?'Saving…':'Saved')}
   async function leave(){if(PROD){saveNow();if(H)await H.flush()}if(offRemote){offRemote();offRemote=null}
     if(SCN){try{scnSync();setData(JSON.parse(WORK))}catch(e){}SCN=null;WORK=null}
     PROD=null;TOOL=null;last=new Map();try{closeAdj&&closeAdj()}catch(e){}
-    document.querySelector('.wrap').hidden=true;const t=document.querySelector('.top');if(t)t.hidden=true;H=null}
+    document.querySelector('.wrap').hidden=true;
+    // the page just left isn't kept behind the Hub: opening a tool draws it fresh
+    main.innerHTML='';{const pp=document.getElementById('pp');if(pp)pp.innerHTML='';panel.classList.remove('open')}const t=document.querySelector('.top');if(t)t.hidden=true;swap(null)}
   // fill a new production's records from a whole state (the sample)
   function seed(h,st,prod){const R=toRecs(st,prod||{},h);for(const [id,o] of R)h.put(id,o);return h.flush()}
 
   // one shoot day's Day Schedule as plain HTML (for a shared document). Uses the open tool's data when this production
   // is open in it, otherwise reads the production's records for a moment and puts the tool's data back.
   function dayHTML(h,d){const cur=H===h&&PROD;let old=null,H0=H;
-    if(!cur){old=snapState();H=h;setData(fromRecs().st);H=H0}
+    if(!cur){old=snapState();H=h;setData(fromRecs().st);swap(H0)}
     let out='';try{applyCal();const E=evaluate(BOARD);if(!E.L[d])return '';const k=dsDay;dsDay=+d;out=dsHTML(E);dsDay=k}
-    finally{if(!cur)setData(old)}
+    finally{if(!cur){setData(old);GroveCache.bump()}}
     const div=document.createElement('div');div.innerHTML=out;div.querySelectorAll('.dstop,button,select,input,script').forEach(x=>x.remove());
     div.querySelectorAll('[onclick],[onchange],[oninput]').forEach(x=>{x.removeAttribute('onclick');x.removeAttribute('onchange');x.removeAttribute('oninput')});
     return div.innerHTML}
   // run fn with this production's data in the tools' memory, out of sight (nothing is shown, saved or left behind):
   // what the Hub and stage pages use to count what is waiting. When the production is already open in a tool, its live data is used.
   function peek(h,fn){const cur=H===h&&PROD;const H0=H;let old=null;
-    if(!cur){old=snapState();H=h;try{setData(fromRecs().st);applyCal()}catch(e){setData(old);H=H0;return undefined}}
-    try{return fn()}finally{if(!cur){setData(old);H=H0}}}
+    if(!cur){old=snapState();swap(h);try{setData(fromRecs().st);applyCal()}catch(e){setData(old);swap(H0);return undefined}}
+    try{return fn()}finally{if(!cur){setData(old);swap(H0)}}}
   // a split view across two tools (Storyboard | Shot List, Shooting Order | Call Sheets): the side being worked on
   // becomes the open tool (its side menu and header) without reopening anything
-  function retool(t){if(!H||!PROD||!t||TOOL===t||!TOOLNAV[t])return;TOOL=t;remember()}
+  function retool(t){if(!H||!PROD||!t||TOOL===t||!TOOLNAV[t])return;GroveLoad.tool(t);TOOL=t;remember()}
   window.GroveBoard={refresh(){if(H&&PROD)applyRemote()},show,leave,seed,where,dayHTML,peek,retool,tool:()=>TOOL,handle:()=>H,
     sdLink,fdLink,sdUnlink,sdWatch,sdTakeOn,castAs,fdKey:ck};
 })();

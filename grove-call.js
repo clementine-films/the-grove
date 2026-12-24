@@ -52,7 +52,7 @@
   function putCfg(c){const h=H();if(h&&canEdit())h.put('cscfg',{t:'cscfg',ar:'call',w:['call'],d:c})}
   const mark=(p,k,w)=>{p.chg=Object.assign({},p.chg||{},{[k]:{u:uid(),at:Date.now(),w}})};
 
-  function evalE(){try{applyCal();return evaluate(BOARD)}catch(x){return window._E||{L:{}}}}
+  function evalE(){try{return schedE()}catch(x){return window._E||{L:{}}}}
   const days=()=>Object.keys(DAYS).map(Number).sort((x,y)=>x-y);
   const seqd=d=>!!(SEQ.days&&SEQ.days[d]&&(SEQ.days[d].rows||[]).some(r=>r.t!=='BAN'));
   const rk=r=>r.pt?r.sc+'#'+r.pt:String(r.sc);

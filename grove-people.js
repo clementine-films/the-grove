@@ -114,7 +114,7 @@
   function cfg(){const h=H();const r=h&&h.get('ppcfg');return Object.assign({depts:[]},r&&r.d||{})}
   function deptOrder(){const used=[...new Set(crewRoles().map(x=>x.r.dept||'OTHER'))];const o=cfg().depts.filter(d=>used.includes(d));
     DEPTS.forEach(d=>{if(used.includes(d)&&!o.includes(d))o.push(d)});used.forEach(d=>{if(!o.includes(d))o.push(d)});return o}
-  function evalE(){try{applyCal();return evaluate(BOARD)}catch(e){return window._E||{L:{}}}}
+  function evalE(){try{return schedE()}catch(e){return window._E||{L:{}}}}
   function daysLabel(ds){ds=[...new Set(ds.map(Number))].sort((a,b)=>a-b);if(!ds.length)return '—';const out=[];let a=ds[0],b=a;
     for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push(a===b?a:a+'–'+b);a=ds[i];b=a}return (ds.length===1?'Day ':'Days ')+out.join(', ')}
   function castDays(E,ck){const ct=castTimes(E.L);return Object.keys(ct).filter(d=>ct[d][ck])}

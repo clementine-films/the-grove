@@ -71,7 +71,9 @@
   // schedule or rates. What changed since then is offered as a new version (see lockBar).
   const FROZEN=['g','fr','pk','cf','cg','gn','chart','setup','cont','cc','tier'];let FZ=null;
   function frozenFor(v){const b=BB();const x=b.vers.find(z=>z.id===(v||b.cv));if(!x||!x.locked||!x.frz)return null;const f=clone(x.frz);for(const k of FROZEN)if(k in f)b[k]=f[k];b._frz=true;return b}
-  const BBr=()=>FZ||frozenFor()||BB();
+  const BBr0=GroveCache.once(()=>frozenFor()||BB());
+  // the budget as it stands, to read (never to change): the same copy for everyone who asks in the same moment
+  const BBr=()=>FZ||BBr0();
   function freezeNow(){const b=BB();const prev=FZ;FZ=b;try{const g=G(b);const spec={};for(const [k] of SPEC)spec[k]=specOn(k);
       const f={};for(const k of FROZEN)if(b[k]!==undefined)f[k]=clone(b[k]);f.g=g;f.setup=Object.assign({},clone(b.setup||{}),{py:payYear(),spec,ag:agreement()||undefined});return f}finally{FZ=prev}}
   function mutL(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}if(locked()){toast('This version is locked. Pick another or unlock it.');return}
@@ -88,7 +90,13 @@
   function payDate(){const f=window.GroveDates&&GroveDates.first(H());return f&&/\d{4}-\d\d-\d\d/.test(f)?f:payYear()+'-01-01'}
 
   // ---------- chart (built-in + this production's changes)
-  function chart(){const b=BBr(),C={};if(!ITEMS)return C;const SET=new Set((ITEMS.sets||{})[b.setup.type]||[]);const nyu=school()==='NYU';const minors=(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}})();
+  // worked out again only when something it is made of changed; shared, so nobody changes what it returns
+  const anyMinor=GroveCache.once(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}});
+  let CH=null;const chart0=GroveCache.once(()=>chartOf(BBr0()));
+  function chart(){return FZ?chartOf(FZ):chart0()}
+  function chartOf(b){if(!ITEMS)return {};const nyu=school()==='NYU',minors=anyMinor();const k=JSON.stringify([b.chart,b.setup.type,nyu,minors]);
+    if(!CH||CH.items!==ITEMS)CH={items:ITEMS,m:new Map()};let C=CH.m.get(k);if(!C){if(CH.m.size>8)CH.m.clear();C=chartNew(b,nyu,minors);CH.m.set(k,C)}return C}
+  function chartNew(b,nyu,minors){const C={};const SET=new Set((ITEMS.sets||{})[b.setup.type]||[]);
     for(const [c,cat] of Object.entries(ITEMS.categories)){const oc=b.chart.cats[c]||{};if(oc.del)continue;C[c]={code:c,name:oc.name||cat.name,hide:!!oc.hide,show:!!oc.show,acc:{}};
       for(const [a,ac] of Object.entries(cat.accounts)){const oa=b.chart.accts[a]||{};if(oa.del)continue;
         if(ac.hide==='NYU'&&nyu&&!oa.show)continue;if(ac.show==='minors'&&!minors&&!oa.show)continue;
@@ -97,7 +105,7 @@
     for(const [a,oa] of Object.entries(b.chart.accts))if(oa.added&&!oa.del&&C[oa.cat]&&!C[oa.cat].acc[a])C[oa.cat].acc[a]={code:a,cat:oa.cat,name:oa.name||'New account',items:[],added:true,show:true};
     const sortK=o=>Object.fromEntries(Object.entries(o).sort((x,y)=>+x[0]-+y[0]));
     for(const c in C)C[c].acc=sortK(C[c].acc);return sortK(C)}
-  const acctOf=a=>{const C=chart();for(const c in C)if(C[c].acc[a])return C[c].acc[a];return null};
+  const AIX=new WeakMap();const acctOf=a=>{const C=chart();let m=AIX.get(C);if(!m){m={};for(const c in C)for(const k in C[c].acc)if(!m[k])m[k]=C[c].acc[k];AIX.set(C,m)}return m[a]||null};
   const isLabor=ac=>!!(ac&&(ac.labor||ac.person));
 
   // ---------- globals: values and expressions

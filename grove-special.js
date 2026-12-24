@@ -372,7 +372,7 @@
     if(isNYU()&&reviewDue())setTimeout(()=>{try{const r=h.get('tl');const o=Object.assign({ms:[]},r&&r.d?JSON.parse(JSON.stringify(r.d)):{});if(o.pbrev||!(h.isOwner()||h.level('tl')==='o'))return;
       o.ms=(o.ms||[]).concat([{id:'pbrev',name:'Initial Production Book review',stage:'pre',rule:{k:'fix',date:reviewDue()},firm:false,imp:'meet',own:['Producer'],note:'About 3 weeks before equipment checkout'}]);o.pbrev=1;h.put('tl',{t:'tl',ar:'tl',w:['tl'],d:o})}catch(x){}},0);
     return out}
-  const tlReg=n=>{if(!window.GroveTL){if((n||0)<50)setTimeout(()=>tlReg((n||0)+1),100);return}GroveTL.provide(tlItems)};setTimeout(tlReg,0);
+  GroveLoad.after('grove-timeline.js',()=>GroveTL.provide(tlItems));
 
   // ---------- Rules & Requirements › Schools (account level)
   let chLv='a',chQ='',chOpen=new Set(),chVf=null,chVfOk=false,vfSt=null,vfP=null;

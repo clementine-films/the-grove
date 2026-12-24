@@ -456,16 +456,16 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 
   // ---------- opening
   // the sample is dated from the day it's made (its Day 4 = that day): opened on a later day, it's put away and made fresh for today
-  function staleSample(h){const SM=window.GroveSample;const c=h&&h.doc&&h.doc.created;return !!(SM&&h.doc.title===SM.title&&c&&new Date(c).toDateString()!==new Date().toDateString())}
+  function staleSample(h){if(!h||!h.doc||!/^Sample/.test(h.doc.title||''))return false;const SM=window.GroveSample;const c=h&&h.doc&&h.doc.created;return !!(SM&&h.doc.title===SM.title&&c&&new Date(c).toDateString()!==new Date().toDateString())}
   async function freshSample(h,pid){try{await h.close()}catch(x){}try{await D().archive(pid,true)}catch(x){}at(null);return window.GroveShell.sample()}
   async function open(pid){ensure();if(window.GroveHome)GroveHome.hide();await closeCurrent();
     const el=$('gShell');el.hidden=false;el.innerHTML='<div class="gbusy">Opening…</div>';
-    const h=D().open(pid);try{await h.ready}catch(x){el.hidden=true;toast(x&&x.code==='not-found'?'That production no longer exists, or you were removed from it.':'That production couldn’t be opened. Check your connection.');GroveHome.render();return}
+    const h=D().open(pid);try{await h.ready;await GroveLoad.ready()}catch(x){el.hidden=true;toast(x&&x.code==='not-found'?'That production no longer exists, or you were removed from it.':'That production couldn’t be opened. Check your connection.');GroveHome.render();return}
     // the sample is dated from the day it's made (its Day 4 = that day): opened on a later day, it's put away and made fresh for today
     if(staleSample(h)){await freshSample(h,pid);return}
     // your own view choices for this production (P13) are read before any tool draws
     try{await D().personal()}catch(x){}if(window.GroveMine)GroveMine.reset(pid);
-    H=h;H.dateStart();
+    H=h;H.dateStart();GroveLoad.prod();
     wire(H);
     const w=GroveBoard.where(pid);const team=(H.doc.memberIds||[]).length>1;
     let changes=[];if(team&&H.lastVisit()){changes=await H.changesSince(H.lastVisit());
@@ -503,13 +503,13 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   let restored=false,restoring=false;
   function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;restoring=true;
     (async()=>{ensure();if(window.GroveHome)GroveHome.hide();const el=$('gShell');el.hidden=false;el.innerHTML='<div class="gbusy">Opening…</div>';
-      let h=null;for(let n=0;n<4&&!h;n++){const t=D().open(a.pid);try{await t.ready;h=t}catch(x){try{await t.close()}catch(y){}
+      let h=null;for(let n=0;n<4&&!h;n++){const t=D().open(a.pid);try{await Promise.all([t.ready,GroveLoad.ready()]);h=t}catch(x){try{await t.close()}catch(y){}
           if(x&&(x.code==='not-found'||x.code==='permission-denied')){at(null);break}if(n<3)await new Promise(r=>setTimeout(r,1500))}}
       restoring=false;
       if(!h){el.hidden=true;if(atGet())toast('That production couldn’t be opened. Check your connection.');GroveHome.render();return}
       if(staleSample(h)){await freshSample(h,a.pid);return}
       try{await D().personal()}catch(x){}if(window.GroveMine)GroveMine.reset(a.pid);
-      H=h;H.dateStart();wire(H);H.markSeen();
+      H=h;H.dateStart();GroveLoad.prod();wire(H);H.markSeen();
       if(a.view==='tool'){const w=GroveBoard.where(a.pid);const t=w&&D().tool(w.tool);if(t&&t.live&&H.canSee(t.id)){tool(w.tool,w.page);return}}
       if(a.view==='stage'&&a.stage&&STAGES().some(([k])=>k===a.stage)){stagePage(a.stage);return}
       hub()})();return true}
@@ -610,7 +610,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const sdm=np.sd&&(np.scripts||[]).find(s=>s.id===np.sd);const fd=np.fd||null;let pid;
     try{pid=await D().create({title:t,places,start:np.start,days:days||null,first:np.first||''})}
     catch(x){go.disabled=false;go.textContent='Create production';$('gnErr').textContent=x&&x.code==='permission-denied'?'Your account storage refused it. The new security rules may not be published yet.':'Couldn’t create it. Check your connection.';return}
-    np=null;ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
+    np=null;ensure();const h=D().open(pid);await h.ready;H=h;GroveLoad.prod();wire(h);
     // starting days, and the first shoot day on the calendar
     if(days||sdm||fd){const st=emptyState();if(days){st.DAYS={};st.BOARD={};for(let k=1;k<=days;k++){st.DAYS[k]={date:'',call:420,sunset:1020,crew:null};st.BOARD[k]=freshDay()}}
       if(np===null&&days&&places)void 0;
@@ -636,7 +636,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     handle:()=>H,view:()=>view,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){if(view==='tool'&&v!=='tool'&&GroveBoard.tool())prev={tool:GroveBoard.tool(),page:curPage()};view=v},hideTool,US,
     async leaveTool(){if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};await GroveBoard.leave()}},
     // the sample, as a production of its own
-    async sample(){const S=window.GroveSample;const pid=await D().create({title:S?S.title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;wire(h);
+    async sample(){await GroveLoad.ready();const S=window.GroveSample;const pid=await D().create({title:S?S.title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;GroveLoad.prod();wire(h);
       if(S){await S.make(h)}else{const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});if(window.GroveTravel)GroveTravel.sample(h)}
       await h.flush();hub()}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();

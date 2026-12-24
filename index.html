@@ -551,6 +551,7 @@ tr.emptyday td{background:#fff;padding:16px 18px;border-top:1px dashed #bdb5a6;b
 <div id="home" class="home" hidden></div>
 <div class="wrap"><nav class="side" id="side"></nav><main class="main" id="main"></main><aside class="panel" id="panel"><div class="pp" id="pp"></div></aside></div>
 <div class="toast" id="toast"></div>
+<script src="grove-load.js"></script>
 <script src="cf-account.js"></script>
 <script src="login.js"></script>
 <script src="grove-ops.js"></script>
@@ -918,7 +919,7 @@ function stripColor(s){return scCell(s).bg}
 function stripFg(s){return scCell(s).fg}
 function applyBanVars(){const r=document.documentElement.style;for(const [k,v] of Object.entries(SC.ban)){const id=k.replace(/\s/g,'');r.setProperty('--b-'+id,v.bg);r.setProperty('--f-'+id,v.fg)}}
 const lab=s=>({PASS:'PASS',FAIL:'FAIL',WARN:'WARN',OFF:'OFF',ACC:'ACCEPTED',NS:'Not Checked'}[s]);
-function render(){if(!PROD)return;recordUndo();if(SCN)scnSync();applyBanVars();closeErr();let E=window._E=evaluate(BOARD);if(window.seqFlow&&seqFlow(E)){window._flowed=1;E=window._E=evaluate(BOARD)}const fails=rgCount(E.res.filter(r=>r.src!=='Sequencer')).FAIL,qfails=rgCount(E.res.filter(r=>r.src==='Sequencer')).FAIL;
+function render(){if(!PROD)return;if(window.GroveCache)GroveCache.gen++;recordUndo();if(SCN)scnSync();applyBanVars();closeErr();let E=window._E=evaluate(BOARD);if(window.seqFlow&&seqFlow(E)){window._flowed=1;E=window._E=evaluate(BOARD)}const fails=rgCount(E.res.filter(r=>r.src!=='Sequencer')).FAIL,qfails=rgCount(E.res.filter(r=>r.src==='Sequencer')).FAIL;
  side.innerHTML=NAV.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(i=>`<button class="nav ${page===i?'on':''}" data-p="${esc(i)}" onclick="go(this.dataset.p)">${i}${i==='Rules & Validation'&&fails?`<span class="badge">${fails}</span>`:i==='Checks'&&qfails?`<span class="badge">${qfails}</span>`:i==='Scene Data'?`<span class="cnt">${Object.keys(S).length}</span>`:''}</button>`).join('')).join('');
  main.innerHTML=page==='Schedule'?schedHTML(E):page==='Rules & Validation'?rulesHTML(E):page==='Scene Data'?sdHTML():page==='Setup'?setupHTML():page==='Strip Colors'?scHTML():page==='Layouts'?lyHTML():page==='Print & Reports'?prHTML():page==='Elements'?elHTML():page==='Versions & History'?verHTML():`<div class="ph1"><h1>${page}</h1></div><div class="soon">Not built in this mockup. In the tool it holds the same content as your template's ${page} tab.</div>`;
  renderPanel(E);if(page==='Rules & Validation')render2();chrome();scnChrome();requestAnimationFrame(drawLeads);saveSoon();}
@@ -1472,7 +1473,9 @@ const dataSnap=()=>JSON.stringify({P,CAST,DAYS,S,SCRIPTS,BOARD,BONE,RULES,SC,ECA
 // Undo and Redo live in the record layer for the whole site (grove-data.js, keys in grove-keys.js): every tool, my own changes only
 function resetUndo(){if(window.GroveKeys)GroveKeys.buttons()}
 function recordUndo(){}
-function setData(o){P=Object.assign(clone(BASEP),o.P);upP(o.P);CAST=o.CAST;DAYS=o.DAYS;S={};for(const k in o.S)S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS;BOARD=o.BOARD;BONE=o.BONE;RULES=o.RULES;SC=o.SC;ECATS=o.ECATS;EL=o.EL;LOCS=o.LOCS;SEQ=seqFix(o.SEQ);applyCats();for(const k in SUGC)delete SUGC[k];elMerges=null;
+// the schedule worked out once per redraw for every tool that reads it (Call Sheets, Travel, People…)
+const schedE=GroveCache.once(()=>{applyCal();return evaluate(BOARD)});
+function setData(o){GroveCache.gen++;P=Object.assign(clone(BASEP),o.P);upP(o.P);CAST=o.CAST;DAYS=o.DAYS;S={};for(const k in o.S)S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS;BOARD=o.BOARD;BONE=o.BONE;RULES=o.RULES;SC=o.SC;ECATS=o.ECATS;EL=o.EL;LOCS=o.LOCS;SEQ=seqFix(o.SEQ);applyCats();for(const k in SUGC)delete SUGC[k];elMerges=null;
  if(selSc&&!S[selSc])selSc=null;if(elSel&&!EL[elSel])elSel=null;if(selDay&&!DAYS[selDay])selDay=null;selB=null}
 function undo(){if(window.GroveKeys)GroveKeys.undo()}
 function redo(){if(window.GroveKeys)GroveKeys.redo()}
@@ -1632,7 +1635,8 @@ const cal=()=>{P.cal=P.cal||{start:'',week:[false,true,true,true,true,true,true]
 const isoD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};const dIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const addD=(s,n)=>{const d=isoD(s);d.setDate(d.getDate()+n);return dIso(d)};const FLC={};const fmtLong=s=>FLC[s]||(FLC[s]=isoD(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}));
 // sunrise / sunset (NOAA method) in local minutes
-function sunAt(iso,lat,lng,zen,tz){const d=isoD(iso);const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);const lh=lng/15;const out=[];
+const SUNC=new Map();function sunAt(iso,lat,lng,zen,tz){const k=iso+'|'+lat+'|'+lng+'|'+zen+'|'+(tz||'');let v=SUNC.get(k);if(!v){if(SUNC.size>6000)SUNC.clear();v=sunAt0(iso,lat,lng,zen,tz);SUNC.set(k,v)}return v.slice()}
+function sunAt0(iso,lat,lng,zen,tz){const d=isoD(iso);const N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);const lh=lng/15;const out=[];
  for(const rising of [true,false]){const t=N+((rising?6:18)-lh)/24;const M=0.9856*t-3.289;let L=M+1.916*Math.sin(M*Math.PI/180)+0.020*Math.sin(2*M*Math.PI/180)+282.634;L=(L+360)%360;
   let RA=Math.atan(0.91764*Math.tan(L*Math.PI/180))*180/Math.PI;RA=(RA+360)%360;RA=(RA+(Math.floor(L/90)*90-Math.floor(RA/90)*90))/15;const sd=0.39782*Math.sin(L*Math.PI/180),cd=Math.cos(Math.asin(sd));
   const ch=(Math.cos(zen*Math.PI/180)-sd*Math.sin(lat*Math.PI/180))/(cd*Math.cos(lat*Math.PI/180));if(ch>1||ch<-1){out.push(null);continue}
@@ -1753,7 +1757,7 @@ function runTot(L,upto){const all=Object.keys(L).map(Number).sort((a,b)=>a-b);co
 const AVK={out:'Unavailable all day',after:'Unavailable after',before:'Unavailable before',only:'Only available these dates'};
 const tmin=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*60+ +m[2]:null};const tstr=m=>m==null?'':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function avText(a){const r=a.from===a.to||!a.to?fmtShort(a.from):`${fmtShort(a.from)} – ${fmtShort(a.to)}`;return a.kind==='out'?`Unavailable ${r}`:a.kind==='after'?`Unavailable after ${clock(a.time)}, ${r}`:a.kind==='before'?`Not before ${clock(a.time)}, ${r}`:`Only available ${r}`}
-const fmtShort=x=>x?isoD(x).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'?';
+const FSC={};const fmtShort=x=>x?FSC[x]||(FSC[x]=isoD(x).toLocaleDateString('en-US',{month:'short',day:'numeric'})):'?';
 const inR=(a,iso)=>iso>=a.from&&iso<=(a.to||a.from);
 // limits on one date: null = free; {out:true} or {after:m}/{before:m}
 function avOn(list,iso){if(!list||!list.length||!iso)return null;const only=list.filter(a=>a.kind==='only');if(only.length&&!only.some(a=>inR(a,iso)))return {out:true,why:'outside the dates they are available'};
@@ -2433,7 +2437,7 @@ const LSget=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 const LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('This browser is out of space for saving');return false}};
 const freshDay=()=>[{t:'DAY'},{t:'PREP',label:'Crew call → first shot'},{t:'MEAL',label:'MEAL'},{t:'WRAP',label:'Last shot → wrap'},{t:'END'}];
 function emptyState(){return {ECATS:defaultCats(),EL:{},LOCS:{},v:1,P:clone(BASEP),CAST:{},DAYS:{1:{date:'',call:420,sunset:1020,crew:null}},S:{},SCRIPTS:{},BOARD:{1:freshDay()},BONE:[],RULES:[],SC:clone(SC_DEFAULT),SEQ:seqDefault(),sd:null}}
-function loadState(o){P=Object.assign(clone(BASEP),o.P||{});upP(o.P);CAST=o.CAST||{};DAYS=o.DAYS||{};S={};for(const k in (o.S||{}))S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS||{};BOARD=o.BOARD||{};BONE=o.BONE||[];RULES=o.RULES||[];SC=o.SC||clone(SC_DEFAULT);ECATS=o.ECATS||defaultCats();EL=o.EL||{};LOCS=o.LOCS||{};SEQ=seqFix(o.SEQ);seqSel=null;applyCats();window._elAdopt=migrateEls(!!(o.EL&&Object.keys(o.EL).length));elSel=null;elMerges=null;
+function loadState(o){GroveCache.gen++;P=Object.assign(clone(BASEP),o.P||{});upP(o.P);CAST=o.CAST||{};DAYS=o.DAYS||{};S={};for(const k in (o.S||{}))S[k]=mk(o.S[k]);SCRIPTS=o.SCRIPTS||{};BOARD=o.BOARD||{};BONE=o.BONE||[];RULES=o.RULES||[];SC=o.SC||clone(SC_DEFAULT);ECATS=o.ECATS||defaultCats();EL=o.EL||{};LOCS=o.LOCS||{};SEQ=seqFix(o.SEQ);seqSel=null;applyCats();window._elAdopt=migrateEls(!!(o.EL&&Object.keys(o.EL).length));elSel=null;elMerges=null;
  selSc=null;selDay=null;selB=null;sdSel=null;scSel=[];for(const k in SUGC)delete SUGC[k]}
 const list=()=>LSget('bb.list',[]);
 function touchList(){const L=list().filter(x=>x.id!==PROD.id);L.unshift({id:PROD.id,title:PROD.title,updated:PROD.updated,sd:PROD.sd?(PROD.sd.title||'')+(PROD.sd.draft?' ('+PROD.sd.draft+')':''):''});LSset('bb.list',L)}
@@ -2448,7 +2452,9 @@ async function pushAcct(id,full){try{const col=CFAccount.collection('board');if(
 async function acctList(){try{const col=CFAccount.collection('board');if(!col)return [];const q=await col.where('kind','==','m').get();return q.docs.map(d=>Object.assign({id:d.id.slice(2)},d.data())).filter(x=>!x.deleted)}catch(e){return []}}
 async function acctGet(id){const col=CFAccount.collection('board');const m=await col.doc('m_'+id).get();if(!m.exists)return null;let j='';for(let k=0;k<(m.data().n||0);k++){const c=await col.doc('p_'+id+'_'+k).get();if(!c.exists)return null;j+=c.data().json}return JSON.parse(j)}
 function setSave(t){const e=document.getElementById('saveSt');if(e)e.textContent=t}
-function openProd(rec){if(window.GroveHome)GroveHome.hide();SCN=null;WORK=null;PROD=rec.prod;loadState(rec.st);cmpA='current';cmpB=null;setTimeout(resetUndo,0);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';render();setSave(ACCT?'Saved to your account':'Saved on this device')}
+function openProd(rec,quiet){if(window.GroveHome)GroveHome.hide();SCN=null;WORK=null;PROD=rec.prod;loadState(rec.st);cmpA='current';cmpB=null;setTimeout(resetUndo,0);lastSaved=JSON.stringify(rec);LSset('bb.last',PROD.id);document.querySelector('.wrap').hidden=false;home.hidden=true;page=Object.keys(S).length?'Schedule':'Scene Data';
+ // opened by a tool: the tool draws its own page next, so only what opening works out is done here (nothing is drawn twice)
+ if(quiet){if(window.GroveCache)GroveCache.gen++;applyBanVars();const E=window._E=evaluate(BOARD);if(window.seqFlow&&seqFlow(E)){window._flowed=1;window._E=evaluate(BOARD)}}else render();setSave(ACCT?'Saved to your account':'Saved on this device')}
 async function openById(id){let loc=LSget('bb.p.'+id,null);if(ACCT){try{const a=await acctGet(id);if(a&&(!loc||a.prod.updated>loc.prod.updated))loc=a}catch(e){}}
  if(!loc){toast('That production could not be opened');return}openProd(loc)}
 function newProd(title,st){const prod={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:title||'Untitled production',created:Date.now(),updated:Date.now(),sd:null};openProd({prod,st:st||emptyState()});saveNow();return prod}
@@ -2521,10 +2527,10 @@ boot();
 <script src="grove-details.js"></script>
 <script src="grove-go.js"></script>
 <script src="grove-team.js"></script>
-<script src="grove-print.js"></script>
+<script>GroveLoad.at('grove-print.js')</script>
 <script src="grove-pick.js"></script>
-<script src="grove-house.js"></script>
-<script src="grove-castpr.js"></script>
+<script>GroveLoad.at('grove-house.js')</script>
+<script>GroveLoad.at('grove-castpr.js')</script>
 <script src="grove-change.js"></script>
 <script src="grove-flow.js"></script>
 <script src="grove-seqsync.js"></script>
@@ -2537,61 +2543,60 @@ boot();
 <script src="grove-lined.js"></script>
 <script src="grove-uploads.js"></script>
 <script src="grove-seqprint.js"></script>
-<script src="grove-people.js"></script>
-<script src="grove-travel.js"></script>
+<script>GroveLoad.at('grove-people.js')</script>
+<script>GroveLoad.at('grove-travel.js')</script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<script src="vendor/leaflet/leaflet.js"></script>
-<script>window.Leaf=window.L&&window.L.noConflict?window.L.noConflict():window.L;</script>
-<script src="grove-tmap.js"></script>
-<script src="grove-weather.js"></script>
-<script src="grove-call.js"></script>
-<script src="grove-remind.js"></script>
-<script src="grove-sheets.js"></script>
-<script src="grove-csver.js"></script>
-<script src="grove-onset.js"></script>
-<script src="grove-sides.js"></script>
-<script src="grove-live.js"></script>
+<script>GroveLoad.at('vendor/leaflet/leaflet.js')</script>
+<script>GroveLoad.at('grove-tmap.js')</script>
+<script>GroveLoad.at('grove-weather.js')</script>
+<script>GroveLoad.at('grove-call.js')</script>
+<script>GroveLoad.at('grove-remind.js')</script>
+<script>GroveLoad.at('grove-sheets.js')</script>
+<script>GroveLoad.at('grove-csver.js')</script>
+<script>GroveLoad.at('grove-onset.js')</script>
+<script>GroveLoad.at('grove-sides.js')</script>
+<script>GroveLoad.at('grove-live.js')</script>
 <script src="grove-rev.js"></script>
-<script src="grove-dpr.js"></script>
-<script src="grove-bbinfo.js"></script>
-<script src="grove-budget.js"></script>
-<script src="grove-bbsetup.js"></script>
-<script src="grove-bbexp.js"></script>
-<script src="grove-bbcost.js"></script>
-<script src="grove-bbcash.js"></script>
-<script src="grove-bbcap.js"></script>
-<script src="grove-bbanalysis.js"></script>
-<script src="grove-bbprint.js"></script>
-<script src="grove-bbnav.js"></script>
-<script src="data/nyu-picksheets.js"></script>
-<script src="grove-needs.js"></script>
-<script src="grove-forms.js"></script>
-<script src="data/crew-deal-memo.js"></script>
-<script src="data/permit-rules.js"></script>
-<script src="grove-clear.js"></script>
-<script src="grove-place.js"></script>
-<script src="grove-nyuforms.js"></script>
-<script src="grove-pbook.js"></script>
-<script src="grove-music.js"></script>
-<script src="grove-info.js"></script>
-<script src="grove-cast.js"></script>
-<script src="grove-scout.js"></script>
-<script src="grove-timeline.js"></script>
-<script src="grove-slate.js"></script>
+<script>GroveLoad.at('grove-dpr.js')</script>
+<script>GroveLoad.at('grove-bbinfo.js')</script>
+<script>GroveLoad.at('grove-budget.js')</script>
+<script>GroveLoad.at('grove-bbsetup.js')</script>
+<script>GroveLoad.at('grove-bbexp.js')</script>
+<script>GroveLoad.at('grove-bbcost.js')</script>
+<script>GroveLoad.at('grove-bbcash.js')</script>
+<script>GroveLoad.at('grove-bbcap.js')</script>
+<script>GroveLoad.at('grove-bbanalysis.js')</script>
+<script>GroveLoad.at('grove-bbprint.js')</script>
+<script>GroveLoad.at('grove-bbnav.js')</script>
+<script>GroveLoad.at('data/nyu-picksheets.js')</script>
+<script>GroveLoad.at('grove-needs.js')</script>
+<script>GroveLoad.at('grove-forms.js')</script>
+<script>GroveLoad.at('data/crew-deal-memo.js')</script>
+<script>GroveLoad.at('data/permit-rules.js')</script>
+<script>GroveLoad.at('grove-clear.js')</script>
+<script>GroveLoad.at('grove-place.js')</script>
+<script>GroveLoad.at('grove-nyuforms.js')</script>
+<script>GroveLoad.at('grove-pbook.js')</script>
+<script>GroveLoad.at('grove-music.js')</script>
+<script>GroveLoad.at('grove-info.js')</script>
+<script>GroveLoad.at('grove-cast.js')</script>
+<script>GroveLoad.at('grove-scout.js')</script>
+<script>GroveLoad.at('grove-timeline.js')</script>
+<script>GroveLoad.at('grove-slate.js')</script>
 <script src="grove-spdia.js"></script>
 <script src="grove-spimp.js"></script>
-<script src="grove-sbdraw.js"></script>
-<script src="grove-sb.js"></script>
-<script src="grove-wrap.js"></script>
-<script src="grove-post.js"></script>
-<script src="grove-credits.js"></script>
-<script src="grove-rights.js"></script>
-<script src="grove-deliv.js"></script>
-<script src="grove-festlib.js"></script>
-<script src="grove-fest.js"></script>
-<script src="grove-festpath.js"></script>
-<script src="grove-hat.js"></script>
-<script src="grove-wbook.js"></script>
+<script>GroveLoad.at('grove-sbdraw.js')</script>
+<script>GroveLoad.at('grove-sb.js')</script>
+<script>GroveLoad.at('grove-wrap.js')</script>
+<script>GroveLoad.at('grove-post.js')</script>
+<script>GroveLoad.at('grove-credits.js')</script>
+<script>GroveLoad.at('grove-rights.js')</script>
+<script>GroveLoad.at('grove-deliv.js')</script>
+<script>GroveLoad.at('grove-festlib.js')</script>
+<script>GroveLoad.at('grove-fest.js')</script>
+<script>GroveLoad.at('grove-festpath.js')</script>
+<script>GroveLoad.at('grove-hat.js')</script>
+<script>GroveLoad.at('grove-wbook.js')</script>
 <script src="grove-break.js"></script>
 <script src="grove-split.js"></script>
 <script src="grove-combo.js"></script>
@@ -2599,14 +2604,14 @@ boot();
 <script src="grove-shotlist.js"></script>
 <script src="grove-spsend.js"></script>
 <script src="grove-seqdrag.js"></script>
-<script src="grove-scn.js"></script>
+<script>GroveLoad.at('grove-scn.js')</script>
 <script src="grove-costs.js"></script>
 <script src="grove-links.js"></script>
 <script src="grove-hire.js"></script>
 <script src="grove-marks.js"></script>
-<script src="data/sample-orchard-hours.js"></script>
+<script>GroveLoad.at('data/sample-orchard-hours.js')</script>
 <script src="grove-keep.js"></script>
 <script src="grove-keys.js"></script>
-<script src="grove-toolkeys.js"></script><script src="grove-grid.js"></script><script src="grove-bbkeys.js"></script><script src="grove-morekeys.js"></script>
+<script src="grove-toolkeys.js"></script><script src="grove-grid.js"></script><script>GroveLoad.at('grove-bbkeys.js')</script><script src="grove-morekeys.js"></script>
 <script src="grove-look.js"></script><script src="grove-phone.js"></script>
 </body></html>

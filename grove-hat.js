@@ -1313,8 +1313,9 @@
   const sqMoney=n=>money(Math.round(n));
 
   // what an amount can be covered from, in the Brief's order (Gives first → structure → Flex → contingency above its floor)
+  const capMoves=GroveCache.still(()=>safe(()=>GroveBBCap.moves(),[]));
   function coverPool(o){const hk=holds();const heldAmt=el=>(hk.L[el.id]||[]).filter(k=>(hk.M[k.key]||{}).el===el.id&&k.line).reduce((s,k)=>{const m=lineAmt(k.line);return s+(m.unp||m.def?0:m.t)},0);
-    const mv=safe(()=>GroveBBCap.moves(),[])||[];const G=[['Gives first',[]],['Structure',[]],['Flex',[]],['Contingency',[]]];
+    const mv=capMoves()||[];const G=[['Gives first',[]],['Structure',[]],['Flex',[]],['Contingency',[]]];
     o.el.filter(y=>y.tier==='Gives first').forEach(y=>{const a=heldAmt(y);if(a>0)G[0][1].push({key:'el:'+y.id,t:y.n,a:(hk.L[y.id]||[]).filter(k=>(hk.M[k.key]||{}).el===y.id&&k.line).map(k=>acctFull(k.line.a))[0]||'',el:y.id,amt:Math.round(a)})});
     mv.forEach(m=>{const op=m.o||{};if(!op.money||op.from==null||op.to==null)return;const amt=Math.round(op.from-op.to);if(amt<=0)return;const g=m.tier==='Gives first'?0:(op.k==='days'||op.k==='step')?1:m.tier==='Flex'?2:-1;if(g<0)return;G[g][1].push({key:'mv:'+m.id,t:`${op.label}: ${T(String(m.label).split(' · ').pop())}`,a:acctFull(m.a),el:m.el||'',amt,ask:m.ask?1:0})});
     const never=o.el.filter(y=>y.tier==='Protect').map(y=>({t:y.n,a:(hk.L[y.id]||[]).filter(k=>(hk.M[k.key]||{}).el===y.id&&k.line).map(k=>acctFull(k.line.a))[0]||'',amt:Math.round(heldAmt(y))})).filter(y=>y.amt>0);return {G,never}}
@@ -1695,9 +1696,18 @@
   let SQC=null;
   function ownerOf(o,d){if(d.ow&&d.ow!=='auto'){if(d.ow==='you')return {k:'you'};const i=d.ow.indexOf('|');return {k:d.ow.slice(0,i),p:d.ow.slice(i+1)}}
     let best={k:'you'};(d.els||[]).forEach(id=>{const x=elOf(o,id);if(!x||!x.cw||isMe(x.cw))return;const k=x.their?'their':'joint';if(k==='their'&&best.k!=='their'||best.k==='you')best={k,p:x.cw,from:id}});return best}
-  function sqRun(force){const key=safe(()=>H().id,'');const now=Date.now();if(!force&&SQC&&SQC.key===key&&now-SQC.at<350)return SQC;
+  // the answer holds until something it reads changes: a saved record, the schedule on the page, or a minute going by
+  const snapNow=GroveCache.once(()=>safe(()=>dataSnap(),''));
+  const sqFresh=()=>!!SQC&&SQC.key===safe(()=>H().id,'')&&Math.abs(Date.now()-SQC.at)<60000&&SQC.rev===GroveCache.rev&&SQC.snap===snapNow();
+  function sqRun(force){if(!force&&sqFresh())return SQC;const G=sqGen();let r;do{r=G.next()}while(!r.done);return r.value}
+  // the same work in short pieces, for the header's count: the page answers between them, and a change starts it over
+  let SQG=0;function sqSlice(done){const my=++SQG;if(sqFresh()){done();return}let G=sqGen(),rev=GroveCache.rev,snap=snapNow(),gen=GroveCache.gen;
+    const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:600}):setTimeout(f,24);
+    const step=()=>{if(my!==SQG||typeof PROD==='undefined'||!PROD||!H())return;if(gen!==GroveCache.gen){gen=GroveCache.gen;if(rev!==GroveCache.rev||snap!==snapNow()){sqSlice(done);return}}
+      const t0=performance.now();let r;try{do{r=G.next()}while(!r.done&&performance.now()-t0<20)}catch(x){return}if(r.done)done();else later(step)};later(step)}
+  function* sqGen(){const key=safe(()=>H().id,'');const now=Date.now(),rev0=GroveCache.rev,snap0=snapNow();
     const o=rec();const s=srec();const F=sqFacts();F.s=s;const out={d:[],q:[]};
-    CATCHES.forEach(fn=>{try{fn(o,F,out)}catch(x){if(window.console)console.warn('Squeeze catch',fn.name,x)}});
+    yield;for(const fn of CATCHES){try{fn(o,F,out)}catch(x){if(window.console)console.warn('Squeeze catch',fn.name,x)}yield}
     (s.own||[]).forEach(u=>out[u.opts&&u.opts.length>1?'d':'q'].push(u.opts&&u.opts.length>1?{id:u.id,k:'knot',t:u.t,els:(u.els||[]).filter(id=>elOf(o,id)),ow:u.ow,by:u.by,lanes:u.lanes&&u.lanes.length?u.lanes:['due'],scs:[],nothing:'',rec:'',user:1,opts:u.opts.map(t=>({t,kind:'plain',rows:[]}))}:{id:u.id,t:u.t,f:(u.opts||[])[0]||'',o:(()=>{const w=ownerOf(o,{els:u.els,ow:u.ow});return w.k==='you'?meN():w.p})(),by:u.by,user:1}));
     (s.qx||[]).forEach(q=>out.q.push({id:q.id,t:q.t,f:q.f||'',o:'',ci:1}));
     // what Check-In answers became: linked to the Brief elements the picks touch, so who decides is worked out the usual way
@@ -1738,16 +1748,16 @@
       out.d=out.d.filter(d=>!gone.has(d.id))}
     const seenNew={};
     const C0={o,s,F,now};
-    out.d.forEach(d=>{d.els=[...new Set(d.els||[])].filter(id=>elOf(o,id));d.opts.forEach(x=>{x.rows=x.rows||[]});
+    for(const d of out.d){yield;d.els=[...new Set(d.els||[])].filter(id=>elOf(o,id));d.opts.forEach(x=>{x.rows=x.rows||[]});
       try{engDecision(C0,d)}catch(x){if(window.console)console.warn('Squeeze engine',d.id,x);d.opts.forEach((y,i)=>{y.L='ABCDEFGH'[i];y.fit=y.fit||[];y.sum=y.sum||fitSum([]);y.T=y.T||[];y.mlL=y.mlL||[];optKey(y)})}
       if(d.rec&&!d.opts.find(x=>x.L===d.rec))d.rec=d.opts[0]?d.opts[0].L:'';
       d.els=[...new Set(d.els||[])].filter(id=>elOf(o,id));d.own=ownerOf(o,d);d.prot=protOf(o,d.els,d.scs);if(!d.prot.el.length)d.prot.el=d.els.slice().sort((p,q)=>(impOf(o,elOf(o,q))||0)-(impOf(o,elOf(o,p))||0)).slice(0,3);
       d.h=d.by==null?Infinity:(d.by-now)/36e5;const sn=s.seen[d.id];if(!sn)seenNew[d.id]=now;d.seen=sn||now;d.lead=d.by==null?0:Math.max(1,(d.by-d.seen)/36e5);
-      d.st0=d.st||'';d.dec=s.dec[d.id]||null;d.snz=s.snz[d.id]&&s.snz[d.id].until>now?s.snz[d.id]:null});
-    out.q.forEach(q=>{const st=s.qf[q.id]||{};q.own=st.o!=null?st.o:(q.o||'');q.done=!!st.d;if(!s.seen[q.id])seenNew[q.id]=now;
+      d.st0=d.st||'';d.dec=s.dec[d.id]||null;d.snz=s.snz[d.id]&&s.snz[d.id].until>now?s.snz[d.id]:null}
+    yield;out.q.forEach(q=>{const st=s.qf[q.id]||{};q.own=st.o!=null?st.o:(q.o||'');q.done=!!st.d;if(!s.seen[q.id])seenNew[q.id]=now;
       if(!q.els){const m=/^(cast|one|nd|gear|permit|pwr|ret|sch|ms|trv|cards|drives|nov|cap):?(.*)$/.exec(q.id)||[];const k=m[1],v=m[2]||'';q.els=k==='cast'?o.el.filter(x=>String(x.ck)===v).map(x=>x.id):k==='one'||k==='nd'?elsFor(o,{nd:[v]}):k==='cards'||k==='drives'?elsMedia(o):k==='trv'?elsFor(o,{day:[v]}):k==='cap'?o.el.filter(x=>x.src==='lim:cap').map(x=>x.id):elsNamed(o,q.t)}q.els=(q.els||[]).filter(id=>elOf(o,id)).slice(0,2)});
     if(Object.keys(seenNew).length&&canEdit()&&ON()){clearTimeout(sqRun._t);sqRun._t=setTimeout(()=>{const z=srec();let ch=0;for(const k in seenNew)if(!z.seen[k]){z.seen[k]=seenNew[k];ch=1}const live=new Set(out.d.map(d=>d.id).concat(out.q.map(q=>q.id)));for(const k in z.seen)if(!live.has(k)&&!z.dec[k]){delete z.seen[k];ch=1}if(ch)sput(z)},600)}
-    SQC={key,at:now,o,s,F,D:out.d,Q:out.q,now};return SQC}
+    SQC={key,at:now,rev:rev0,snap:snap0,o,s,F,D:out.d,Q:out.q,now};return SQC}
   const sqD=id=>sqRun().D.find(d=>d.id===id);
   const sqOpen=C=>C.D.filter(d=>!d.dec&&!d.snz);
   const band=d=>d.h<12||sameDay(d.by,Date.now())||d.h<0?'Today':d.h<48?'Next 48 Hours':d.h<168?'This Week':'Later';
@@ -2207,7 +2217,7 @@
     const inHat=ON();if(SQK&&!inHat){const nw=ids.find(id=>!SQK.has(id));if(nw)SQM=nw}if(inHat||(SQM&&!ids.includes(SQM)))SQM=null;SQK=new Set(ids);
     document.querySelectorAll('.gstg .hat').forEach(b=>{const h=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;if(b.dataset.sq!==h){b.dataset.sq=h;b.innerHTML=h}b.classList.toggle('mark',!!SQM);b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}})}
   // outside Producer Hat the count is worked out a moment after the last change, never in the middle of one
-  let SQBT=0;function sqBadgeSoon(paint){if(paint&&SQK){const n=SQK.size;document.querySelectorAll('.gstg .hat').forEach(b=>{if(!b.dataset.sq){const h=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;b.dataset.sq=h;b.innerHTML=h;b.classList.toggle('mark',!!SQM);b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}}})}clearTimeout(SQBT);SQBT=setTimeout(()=>{try{sqBadge()}catch(x){}},700)}
+  let SQBT=0;function sqBadgeSoon(paint){if(paint&&SQK){const n=SQK.size;document.querySelectorAll('.gstg .hat').forEach(b=>{if(!b.dataset.sq){const h=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;b.dataset.sq=h;b.innerHTML=h;b.classList.toggle('mark',!!SQM);b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}}})}clearTimeout(SQBT);SQG++;SQBT=setTimeout(()=>{try{sqSlice(()=>{try{sqBadge()}catch(x){}})}catch(x){}},700)}
   // A(14) (Dec 15): what's new since her last visit is a count in the side nav only: open decisions and quick fixes first seen after
   // she last left The Squeeze (kept per device); leaving The Squeeze resets it
   let SQIN=0;
@@ -3090,7 +3100,7 @@
     vfIn(){SQC=null;if(ON())soon();else sqBadgeSoon()},
     // P18: the Hub and the stage pages draw the header too, so they ask for the count (worked out a moment later, painted at once if known)
     badge(){if(typeof PROD!=='undefined'&&PROD){sqBadgeSoon(1);return}clearTimeout(SQBT);SQBT=setTimeout(()=>{try{const h=window.GroveShell&&GroveShell.handle&&GroveShell.handle();if(!h||!h.canSee('hat'))return;
-      const n=GroveBoard.peek(h,()=>{SQC=null;try{return sqOpen(sqRun(true)).length}finally{SQC=null}});if(n==null)return;
+      const n=GroveBoard.peek(h,()=>sqOpen(sqRun()).length);if(n==null)return;
       document.querySelectorAll('.gstg .hat').forEach(b=>{const t=`Producer Hat${n?` <span class="hct">${n}</span>`:''}`;if(b.dataset.sq!==t){b.dataset.sq=t;b.innerHTML=t}b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();GroveHat.openSqueeze()}})}catch(x){}},400)},ciList:()=>ciList(sqRun(true)),ciPin(key){delete SQT.ci[key];SQT.ci=Object.assign({[key]:'ask'},SQT.ci);render()},
     count:()=>safe(()=>sqCount(),0),p3:{brief:id=>{const C=sqRun(true);const d=C.D.find(x=>x.id===id);return d?briefData(C,d):null},inbox:()=>inbox(),sent:id=>sentOf(id),resp:()=>RL.L.slice(),member:n=>memberFor(n),rep:full=>repSrc(!!full)().h,db:id=>dbSrc(id)().h},squeeze:()=>{const C=sqRun(true);return {decisions:C.D,quick:C.Q,rec:C.s,cont:contOf(C)}},
         _reqSug:id=>{const o=rec();const x=elOf(o,id);return x?reqSug(x,o):[]},_suggest:sc=>suggest(sc,rec()),_tray:()=>tray(rec()),_links:id=>{const x=elOf(rec(),id);return x?links(x):[]},_touches:id=>{const o=rec();const x=elOf(o,id);return x?touches(o,x):[]},_ui:()=>ui()};
