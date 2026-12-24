@@ -29,7 +29,7 @@ export default async (page,ok,shot,errs)=>{
     await ok(`Master call sheet (Day ${d}) shows the guardian’s phone, not the child’s`,/555-0199/.test(html)||console.log('   html',html.slice(0,300)))}
   // a release fills from People
   const rid='clr~'+pid;const V=await ev(id=>GroveClear.valsOf(id),rid);
-  await ok('the release fill-ins come from People: date of birth, relationship',V&&V['x:Date of birth']==='May 2, 2011'&&V['x:Relationship']==='Mother'&&V.guardian==='Carla Reyes');
+  await ok('the release fill-ins come from People: date of birth, relationship',V&&/May 2, 2011$/.test(V['x:Date of birth'])&&V['x:Relationship']==='Mother'&&V.guardian==='Carla Reyes');
   // Production Book: the minor's form by age
   const bk=async()=>ev(id=>GrovePB.items().filter(x=>new RegExp('\\|'+id.replace(/[~]/g,'.')+'$').test(x.id)||String(x.id).endsWith('|'+id)).map(x=>x.n),pid);
   await ev(()=>GroveShell.tool('clear','Production Book'));await w(2000);

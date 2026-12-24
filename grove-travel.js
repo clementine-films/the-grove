@@ -56,7 +56,8 @@
   function parkOpts(d){if(PKC.d===d&&Date.now()-PKC.at<400)return PKC.L;let L=[];try{L=((GroveCall.spots(d)||{}).Parking||[]).filter(x=>x.name).map(x=>({id:x.today?'map:'+x.id:'loc:'+x.loc,name:x.name,addr:x.addr||''}))}catch(x){}
     const seen=new Set();L=L.filter(x=>seen.has(x.name.toLowerCase())?false:(seen.add(x.name.toLowerCase()),true));PKC={at:Date.now(),d,L};return L}
   function parkOf(d,id){if(!id)return null;const o=parkOpts(d).find(x=>x.id===id);if(o)return o;const op=(GP()?GP().ops():[]).find(x=>x.id===id);return op?{id,name:op.name||op.address||'',addr:op.address||''}:null}
-  function facts(d){const E=evalE();const L=E.L[d];const ct=castTimes(E.L)[d]||{};const p=plan(d);
+  function facts(d){return GP()&&GP().asOf?GP().asOf(d,()=>facts_(d)):facts_(d)}
+  function facts_(d){const E=evalE();const L=E.L[d];const ct=castTimes(E.L)[d]||{};const p=plan(d);
     const seqd=SEQ.days&&SEQ.days[d]&&SEQ.days[d].rows&&SEQ.days[d].rows.length;
     let onset=L?L.call:(DAYS[d]&&DAYS[d].call)||420,wrap=L?L.wrap:onset+600;
     if(seqd){try{onset=seqCall(d);const C=seqCalc(d);const ends=C.rows.map(o=>o.start+(o.tot||0));if(ends.length)wrap=Math.max(...ends)}catch(e){}}

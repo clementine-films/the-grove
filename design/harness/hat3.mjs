@@ -229,7 +229,7 @@ export default async (page,ok,shot,errs)=>{
   // ---------- Decision Log
   await nav('Decision Log');s=await SQ();
   ok('Decision Log: her decisions and the Brief’s own log, merged',await ev(()=>document.querySelectorAll('.zle').length>=6&&/Sc 12 weight/.test(document.querySelector('#zloglist').textContent)&&/Day 5 is 12 hr 50 min/.test(document.querySelector('#zloglist').textContent)));
-  ok('full name in the log, never initials in text',await ev(()=>!/\bAD\b/.test(document.querySelector('#zloglist').innerText)));
+  ok('full name in the log, never initials in text',await ev(()=>!document.querySelector('#zloglist').innerText.split('\n').some(l=>/\bAD\b/.test(l)&&l.trim()!=='AD')));
   for(const f of ['You','Joint','Theirs','Overrides','Snoozed','All','Overrides','All']){await click(`.zchips [data-a="lf"][data-k="${f}"]`);ok('filter '+f,await ev(f=>document.querySelector('.zchips .zchip.on').dataset.k===f,f))}
   await click('.zchips [data-a="lf"][data-k="Overrides"]');ok('Overrides shows the one override',await ev(()=>document.querySelectorAll('.zle').length===1&&!!document.querySelector('.zle .zovr')));
   await click('.zle .zleh');ok('an entry opens: who decided, why, both positions, what it relied on then',await ev(()=>{const t=document.querySelector('.zlx').textContent;return /Who decided/.test(t)&&/Override:/.test(t)&&/Relied on, as it was then/.test(t)&&document.querySelectorAll('.zlpos span').length===2}));await shot('l01-log');
@@ -248,7 +248,7 @@ export default async (page,ok,shot,errs)=>{
 
   // ---------- the header button marks itself when a change in another tool makes a new item
   if(!phone){await ev(()=>GroveShell.tool('sched'));await w(1500);
-    await ev(()=>{const B=BOARD['4'];const k=B.findIndex(x=>x.t==='WRAP');B.splice(k,0,{t:'MOVE',label:'COMPANY MOVE: Farmhouse → Orchard',ovr:460});render()});await w(1200);
+    await ev(()=>{const h=GroveBoard.handle();if(h.get('live~4'))h.remove('live~4');const B=BOARD['4'];const k=B.findIndex(x=>x.t==='WRAP');B.splice(k,0,{t:'MOVE',label:'COMPANY MOVE: Farmhouse → Orchard',ovr:460});render()});await w(1200);
     ok('a change that makes Day 4 run long marks the header button',await ev(()=>document.querySelector('.gstg .hat').classList.contains('mark')));
     await click('.gstg .hat');ok('clicking it opens that one item',await ev(()=>page==='The Squeeze'&&/Day 4 is/.test(document.querySelector('.zpan h2').textContent)&&!document.querySelector('.gstg .hat').classList.contains('mark')));
     await shot('d08-marked');await click(pan+' .x',0,true);

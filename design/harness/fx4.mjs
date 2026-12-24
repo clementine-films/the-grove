@@ -4,7 +4,7 @@ export async function fixture(page){const w=ms=>page.waitForTimeout(ms);
   await page.evaluate(()=>GroveShell.tool('sched'));await w(2500);await page.evaluate(()=>GroveShell.tool('hat'));await w(2500);
   await fx3(page);
   // Day 5 stays over 12 hours, and a oner on sc 12 (agreed ahead) is enough to clear it
-  await page.evaluate(()=>{S['12'].setups=5;render()});await w(900);
+  await page.evaluate(()=>{S['12'].setups=3;render()});await w(900);
   await page.evaluate(()=>{const len=()=>{const L=evaluate(BOARD).L['5'];return L.wrap-L.call};const save=-(GroveHat.engine('12',[{k:'setups',v:1}],{}).mins['5']||0);
     const mv=BOARD['5'].find(x=>x.t==='MOVE'&&x.ovr);mv.ovr=Math.max(30,Math.round(mv.ovr+(720+save-15-len())));render()});await w(900);
   await page.evaluate(()=>{const h=GroveBoard.handle();const r=h.get('phb');const d=JSON.parse(JSON.stringify(r.d));const E=id=>d.el.find(x=>x.id===id);

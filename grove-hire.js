@@ -66,7 +66,7 @@
     money(['cast:'+k,p.id],names(c.ch,who),v,{pid:GrovePeople.dpId(nm),role:nm,was:c.ch})}
 
   // Featured Extras → Cast
-  function toCast(role,e,v){const ch=bare(e.name).toUpperCase();const p=GrovePeople.dpPP(role);let k=Object.keys(CAST).find(x=>low(CAST[x].ch)===low(ch));if(k==null){k=String(castNext());CAST[k]={ch,actor:p.name||''}}
+  function toCast(role,e,v){const ch=bare(e.name).toUpperCase();const p=GrovePeople.dpPP(role);let k=Object.keys(CAST).find(x=>low(CAST[x].ch)===low(ch));if(k==null){k=String(castNext(ch));CAST[k]={ch,actor:p.name||''}}
     const c=CAST[k];if(!c.actor)c.actor=p.name||'';c.sup=v==='Supporting'?1:0;if(v==='Day Player')c.hire='dp';else delete c.hire;if((e.av||[]).length&&!(c.av||[]).length)c.av=e.av;
     const scs=elScenes(e.id);const own=scs.some(sc=>S[sc].src==='sd'&&(S[sc].sdEls||[]).includes(e.id));if(own)c.sd=true;if(linked()&&own){if(e.gmv)delete c.gmv;else c.gmv={at:Date.now()}}if(fd()&&own&&PROD.fdc){PROD.fdc=Object.assign({},PROD.fdc);delete PROD.fdc[GroveBoard.fdKey(ch)]}
     for(const sc of scs){const s=S[sc];s.els=(s.els||[]).filter(x=>x!==e.id);if(s.sdEls)s.sdEls=s.sdEls.filter(x=>x!==e.id);if(!s.cast.map(String).includes(k))s.cast=s.cast.concat(+k).sort((a,b)=>a-b);syncD(sc)}

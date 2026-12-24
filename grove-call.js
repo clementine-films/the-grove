@@ -99,7 +99,9 @@
     const shot=new Set();for(const k in SEQ.days)for(const r of SEQ.days[k].rows||[])if(r.t==='SHOT'&&SEQ.shots[r.id])shot.add(String(SEQ.shots[r.id].sc));
     const here=new Set((sd.rows||[]).filter(r=>r.scn).map(r=>String(r.scn)));
     return L.rows.filter(b=>b.t==='STRIP'&&S[b.sc]&&!S[b.sc].cut&&!shot.has(String(b.sc))&&!here.has(String(b.sc))&&!nos.includes(String(b.sc))).map(b=>Object.assign({},b,{prevSc:L.rows.slice(0,L.rows.indexOf(b)).filter(r=>r.t==='STRIP').map(r=>String(r.sc))}))}
-  function model(d,o){o=o||{};const E=o.E||evalE();const src=source(d,E);if(!src)return null;
+  // a past shoot day keeps the people who were here then (grove-people.js asOf)
+  function model(d,o){return GP()&&GP().asOf?GP().asOf(d,()=>model_(d,o)):model_(d,o)}
+  function model_(d,o){o=o||{};const E=o.E||evalE();const src=source(d,E);if(!src)return null;
     const c=o.cs||cs(d),p=o.tv||tv(d);const ops=GP()?GP().ops():[];
     // extra rows typed in on the call sheet go after the row they were added under
     let rows=src.map(r=>Object.assign({},r));
@@ -129,13 +131,13 @@
     const cast=Object.keys(cb).sort(castCmp).map(k=>{const pp=GP()?GP().castPP(k):{id:'pp~c'+k};const pl=p.ppl[pp.id]||{};const cc=c.cast[k]||{};const x=cb[k];
       const wcall=r15(x.first-P.prep);const call=pl.call!=null?pl.call:wcall;const st=code[k]||'W';
       const rem=[];if(st==='WF'||st==='SWF')rem.push('Wraps from the show today');if(pl.way==='pickup')rem.push('Picked up'+((pl.pick||(GP()&&GP().startLabel(pp)))?', '+(pl.pick||GP().startLabel(pp)):''));
-      return {ck:k,id:pp.id,pp,name:(GP()?GP().nameOf(pp):'')||(CAST[k]||{}).actor||'',ch:(CAST[k]||{}).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
+      return {ck:k,id:pp.id,...(pp._g?{gid:pp._g}:{}),pp,name:(GP()?GP().nameOf(pp):'')||(CAST[k]||{}).actor||'',ch:(CAST[k]||{}).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
         call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,
         rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem!=null?cc.rem:rem.join('; '),remT:cc.rem!=null,release:x.last,minor:!!(pp.minor)}});
     // featured extras
     const db={};for(const r of scenes)for(const role of r.dps){const x=db[role]||(db[role]={first:r.start,last:r.end,scs:[]});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end);if(!x.scs.includes(r.lab))x.scs.push(r.lab)}
     const dps=Object.keys(db).sort().map(role=>{const pp=GP()?GP().dpPP(role):{id:'pp~d'+role};const pl=p.ppl[pp.id]||{};const cc=c.dp[role]||{};const x=db[role];const wcall=r15(x.first-P.prep);const call=pl.call!=null?pl.call:wcall;
-      return {role,id:pp.id,pp,name:GP()?GP().nameOf(pp):'',scs:x.scs,first:x.first,last:x.last,call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem||'',release:x.last}});
+      return {role,id:pp.id,...(pp._g?{gid:pp._g}:{}),pp,name:GP()?GP().nameOf(pp):'',scs:x.scs,first:x.first,last:x.last,call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem||'',release:x.last}});
     // background: what's typed, or one row worked out from the day's scenes
     const bgScs=scenes.filter(r=>(+(S[r.sc]||{}).bg||0)>0||((S[r.sc]||{}).els||[]).some(id=>EL[id]&&EL[id].cat==='Background'));
     const startOf=list=>{const ss=scenes.filter(r=>list.includes(r.lab)||list.includes(String(r.sc)));return ss.length?Math.min(...ss.map(r=>r.start)):null};

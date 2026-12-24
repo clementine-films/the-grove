@@ -10,7 +10,7 @@ export default async function(page,ok,shot,errs){
   ok('crew listed',crew.length>0);const who=crew[0];
   const back=async()=>{if(!(await page.$('[data-k="appr"]'))){await page.click('.dp-tabs button:has-text("Back")');await W(1500)}};const front=async()=>{await page.click('.dp-tabs button:has-text("Front")');await W(1500)};
   await back();
-  if(await page.$eval('[data-k="appr"]',e=>e.checked)){await page.click('[data-k="appr"]');await W(2000);const o0=await rec(1);ok('approved before: unticks with no revision (no copy was kept)',!o0.appr&&!(o0.revs||[]).length)}
+  let n0=0;const had=!!((await rec(1))||{}).frz;if(await page.$eval('[data-k="appr"]',e=>e.checked)){await page.click('[data-k="appr"]');await W(2000);const o0=await rec(1);n0=(o0.revs||[]).length;ok('approved before: unticks, and the copy it was approved with is kept',!o0.appr&&n0===(had?1:0))}
   await page.click('[data-k="appr"]');await W(2000);let o=await rec(1);ok('approved and kept',!!o.appr&&!!o.frz&&o.frz.front.length>0);
   ok('bar: approved, kept',/Approved .*Kept as approved/.test(await page.textContent('[data-k="dprev"]')));
   ok('rail says Approved',/Approved/.test(await page.textContent('.dp-rail button.on')));
@@ -29,7 +29,7 @@ export default async function(page,ok,shot,errs){
   names=await ev(()=>[...document.querySelectorAll('.dq-cell[data-s="crew"] tbody tr')].map(r=>r.children[3]&&r.children[3].textContent.trim()));ok('after refresh: still the approved copy',names.includes(who));
   // Start Rev 2 (keyboard: Tab to it, Return)
   await page.focus('[data-k="dprevise"]');await page.keyboard.press('Enter');await W(2500);o=await rec(1);
-  ok('Rev 1 kept with its copy',o.revs&&o.revs.length===1&&o.revs[0].frz&&!o.appr&&!o.frz);
+  ok('Rev 1 kept with its copy',o.revs&&o.revs.length===n0+1&&o.revs[n0].frz&&!o.appr&&!o.frz);
   names=await ev(()=>[...document.querySelectorAll('.dq-cell[data-s="crew"] tbody tr')].map(r=>r.children[3]&&(r.children[3].querySelector('input')?r.children[3].querySelector('input').value:r.children[3].textContent.trim())));
   ok('live report shows the new name',names.some(n=>/Renamed/.test(n||'')));
   ok('bar: Rev 2 + earlier revisions',/Rev 2/.test(await page.textContent('[data-k="dprev"]'))&&!!(await page.$('[data-k="dprevs"]')));
@@ -39,7 +39,7 @@ export default async function(page,ok,shot,errs){
   await back();
   // approve again, unapprove (second time round = revision 3 kept)
   await page.click('[data-k="appr"]');await W(2000);o=await rec(1);ok('approved again',!!o.appr&&!!o.frz);
-  await page.click('[data-k="appr"]');await W(2000);o=await rec(1);ok('unticking keeps it as Rev 2',o.revs.length===2&&!o.appr);
+  await page.click('[data-k="appr"]');await W(2000);o=await rec(1);ok('unticking keeps it as Rev 2',o.revs.length===n0+2&&!o.appr);
   await shot('d3-rev');
   ok('no page errors',!errs.length);if(errs.length)console.log(errs.slice(0,4).join('\n'));
 }

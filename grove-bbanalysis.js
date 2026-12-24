@@ -100,7 +100,7 @@
     const accs=Object.keys(X.acc).filter(a=>X.acc[a].t>0.004).sort((x,y)=>X.acc[y].t-X.acc[x].t);const tot=X.ab||1;const top=accs.slice(0,8);
     const detail=a=>{const per={};(L.A[a]||[]).forEach(r=>{if(r.k==='person')per[r.id]=r});let fr=0;const rows=(L.A[a]||[]).filter(r=>r.k==='line').map(r=>{const z=X.rows[r.id]||{};fr+=z.fr||0;
         const nm=r.pr&&per[r.pr]?per[r.pr].d:r.d;const how=[r.r!==''&&r.r!=null?(typeof r.r==='number'?money(r.r):e(r.r)):'',r.a!==''&&r.a!=null&&String(r.a)!=='1'?'× '+e(r.a):'',r.x!==''&&r.x!=null&&String(r.x)!=='1'?'× '+e(r.x):''].filter(Boolean).join(' ');
-        return `<tr><td></td><td style="padding-left:26px">${e(nm||'')}${how?' · '+how:''}</td><td></td><td class="n">${z.def?'Deferred':money(z.s||0)}</td></tr>`}).join('');
+        return `<tr><td></td><td style="padding-left:26px">${e(nm||'')}${how?' · '+how:''}</td><td></td><td class="n">${z.def?'Deferred':z.no?'Nothing Owed':money(z.s||0)}</td></tr>`}).join('');
       return rows+(fr?`<tr><td></td><td style="padding-left:26px">Fringes</td><td></td><td class="n">${money(fr)}</td></tr>`:'')};
     const wr=top.map(a=>{const o=openA['w:'+a];return `<tr><td style="width:70px;font-weight:900"><span class="an-car" onclick="GroveBBAn.tgl('w:${a}')">${o?'▾':'▸'}</span>${a}</td><td style="font-weight:700">${e((B().acctOf(a)||{}).name||'')}</td><td class="n" style="width:90px">${(X.acc[a].t/tot*100).toFixed(1)}%</td><td class="n" style="width:130px;font-weight:900">${money(X.acc[a].t)}</td></tr>`+(o?detail(a):'')}).join('');
     const ts=top.reduce((s,a)=>s+X.acc[a].t,0);

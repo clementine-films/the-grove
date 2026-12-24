@@ -52,6 +52,8 @@
   const GP=()=>window.GrovePeople;
   function people(){const out=[];const seen=new Set();let R=[];try{R=GP().all()}catch(x){}
     for(const p of R){seen.add(p.id);out.push(p)}
+    // someone who left after working a shoot day keeps their credit (Dec 24)
+    try{for(const p of GP().leftWorked()){if(!seen.has(p.id)){seen.add(p.id);out.push(p)}}}catch(x){console.error(x)}
     try{for(const ck of Object.keys(typeof CAST!=='undefined'?CAST:{})){const p=GP().castPP(ck);if(!seen.has(p.id)){seen.add(p.id);out.push(p)}}}catch(x){}
     try{for(const r of GP().dpRoles()){const p=GP().dpPP(r);if(!seen.has(p.id)){seen.add(p.id);out.push(p)}}}catch(x){}
     return out}

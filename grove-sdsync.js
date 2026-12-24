@@ -194,7 +194,7 @@
     for(const x of o.scenes||[]){let n=sdNum(x.num);if(!n)continue;
       seen.add(n);
       const ie=((x.ie||'INT').replace(/\./g,'').replace(/\s/g,'')||'INT').replace('EXT/INT','INT/EXT');
-      const cast=[...new Set((x.cast||[]).map(nm=>{const k=castKey(nm);if(!k)return null;if(!names[k]){const id=nextId();CAST[id]={ch:k,actor:''};names[k]=id}CAST[names[k]].sd=true;return names[k]}).filter(Boolean))].sort((a,b)=>a-b);
+      const cast=[...new Set((x.cast||[]).map(nm=>{const k=castKey(nm);if(!k)return null;if(!names[k]){const id=nextId(k);CAST[id]={ch:k,actor:''};names[k]=id}CAST[names[k]].sd=true;return names[k]}).filter(Boolean))].sort((a,b)=>a-b);
       for(const nm of x.minors||[]){const k=castKey(nm);if(names[k]){CAST[names[k]].minor=true;CAST[names[k]].minSd=1;sdMin.add(names[k])}
         else kidEls.add(k)}
       const pgS=String(x.pg||'').trim(),pgE=String(x.pgEnd||'').trim();

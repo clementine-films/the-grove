@@ -444,12 +444,12 @@
   // what Casting knows goes onto the Roster person: typed fields and accepted audition answers (contact, union, agent,
   // minor / guardian, sizes, conflicts, skills), so their Cast info form comes prefilled
   // 1.8 (People 22): a newly confirmed actor's facts go onto the Roster; the same actor confirmed again only fills what the Roster doesn't have
-  function rosterFill(c,p){const GP=GrovePeople;const same=c.pid===p.id;const has=v=>same&&v!=null&&String(v).trim()!=='';
+  function rosterFill(c,p){const GP=GrovePeople;let same=c.pid===p.id;const has=v=>same&&v!=null&&String(v).trim()!=='';
     // P39 (Dec 21): a different actor confirmed for the role starts clean: nothing of the actor before them stays (contact, guardian, agent, sizes, conflicts, under 18)
     const was=String(GP.nameOf?GP.nameOf(p):p.name||'').trim().toLowerCase(),now=String(c.name||'').trim().toLowerCase();
-    if(!same&&was&&now&&was!==now){const ct0=GP.contact(p.id)||{};if(canContactEdit()&&Object.keys(ct0).some(k=>['cell','email','gName','gCell','gEmail','gRel','dob','addr','emName','emRel','emCell'].includes(k)&&ct0[k]))
-        for(const k of ['cell','email','gName','gCell','gEmail','gRel','dob','addr','emName','emRel','emCell'])if(ct0[k])GP.setC(p.id,k,'');
-      for(const k of ['agent','conf','skills','onset','age','union'])if(p[k])GP.set(p.id,k,'');if(p.sizes&&Object.keys(p.sizes).length)GP.set(p.id,'sizes',{});if(p.minor&&!p.mnS)GP.set(p.id,'minor',null)}
+    // Dec 24: the actor before them left the production: their contact, papers, budget lines and days worked stay theirs (grove-people.js recast)
+    const other=was&&cands().some(o=>o.id!==c.id&&o.pid===p.id&&String(o.name||'').trim().toLowerCase()===was);
+    if(now&&(other||!(was&&GP.sameName(was,now)))){const r=GP.recast(p.id,was?GP.nameOf(p):'',c.name);same=r==='back';p=GP.get(p.id)||p}
     if(!has(p.name))GP.set(p.id,'name',c.name||'');if(c.union&&!has(p.union))GP.set(p.id,'union',c.union);if(c.minor&&!(same&&p.minor!=null))GP.set(p.id,'minor',true);
     if(c.home&&!(same&&p.start&&(p.start.v||p.start.m==='addr')))GP.set(p.id,'start.v',c.home);
     const pv=priv(c.id);const ct=GP.contact(p.id)||{};if(canContactEdit())for(const k of ['cell','email','gName','gCell','gEmail','gRel','dob'])if(pv[k]&&!has(ct[k]))GP.setC(p.id,k,pv[k]);if(pv.agent&&!has(p.agent))GP.set(p.id,'agent',pv.agent);

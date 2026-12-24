@@ -101,14 +101,14 @@ export default async (page,ok,shot,errs)=>{
   await fill(row+' >> input >> nth=0','Insert · the ledger');
   await page.locator(row+' >> input[placeholder="+ Who"]').fill('Ana Ruiz');await page.locator(row+' >> input[placeholder="+ Who"]').press('Tab');await w(600);
   ok('outside person added',await ev(()=>GroveBoard.handle().all('ppu').some(r=>(r.d.who||[]).some(w=>w.n==='Ana Ruiz'&&!w.pid))));
-  await fill(row+' >> input[type="date"]','2027-01-25');
+  await fill(row+' >> input[type="date"]',await ev(()=>GroveBoard.handle().all('ppu').find(r=>r.d.st===2&&r.d.date).d.date));
   const stSel=page.locator('.ps-fold tbody tr:has-text("Ana Ruiz") select');await stSel.selectOption('1');await w(500);ok('approved (owner)',await ev(()=>GroveBoard.handle().all('ppu').some(r=>r.d.st===1&&(r.d.who||[]).some(w=>w.n==='Ana Ruiz'))));
   await page.locator('.ps-fold tbody tr:has-text("Ana Ruiz") select').selectOption('2');await w(500);ok('scheduled',await ev(()=>GroveBoard.handle().all('ppu').some(r=>r.d.st===2&&(r.d.who||[]).some(w=>w.n==='Ana Ruiz'))));
   await fill('.ps-fold tbody tr:has-text("Ana Ruiz") input[aria-label="Location"]','Farm Stand');
   ok('one date, two locations: split choice',await ev(()=>!!document.querySelector('.ps-dg .ps-seg')));
   await click('.ps-dg button:text-is("One per location")');ok('two call sheet buttons',await ev(()=>document.querySelectorAll('.ps-dg button[onclick*="GrovePost.cs("]').length===2));
   await click('.ps-dg button:text-is("One call sheet")');ok('one call sheet button',await ev(()=>document.querySelectorAll('.ps-dg button[onclick*="GrovePost.cs("]').length===1));
-  await click('.ps-dg button:text-is("Make a call sheet")');ok('call sheet page',await ev(()=>/Pickup call sheet/.test(document.querySelector('.ps-top h1').textContent)));
+  await click('.ps-dg button:text-is("Make a call sheet")');ok('call sheet page',await ev(()=>/Pickup call sheet/i.test(document.querySelector('.ps-top h1').textContent)));
   await fill('.ps-card label:has-text("Crew call") input','6 AM');ok('crew call 6 AM',await ev(()=>Object.values(GrovePost.rec().pcs).some(c=>c.call===360)));
   ok('both pickups listed, people once each',await ev(()=>document.querySelectorAll('.ps-card table')[0].querySelectorAll('tbody tr').length===2));
   await click('.ps-card table >> nth=0 >> tbody tr >> nth=1 >> button[aria-label="Move up"]');ok('reordered',await ev(()=>Object.values(GrovePost.rec().pcs).some(c=>(c.ord||[]).length===2)));

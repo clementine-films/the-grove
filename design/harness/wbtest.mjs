@@ -14,7 +14,7 @@ export default async (page,ok,shot,errs)=>{
   await page.locator('#pp .clp .nm').fill('MOME permit · Orchard');await page.locator('#pp .clp .nm').dispatchEvent('change');await w(500);
   ok('permit named',await ev(id=>GroveClear.permits().find(p=>p.id===id).n==='MOME permit · Orchard',pid));
   for(const [i,lab] of [[2,'Applied'],[3,'Approved'],[2,'Applied']]){await page.locator('#pp .steps button',{hasText:lab}).click();await w(500);ok('status '+lab,await ev(([id,i])=>GroveClear.permits().find(p=>p.id===id).st===i,[pid,i]))}
-  await page.locator('#pp select').first().selectOption('MOME');await w(500);ok('issued by',await ev(id=>GroveClear.permits().find(p=>p.id===id).by==='MOME',pid));
+  await page.locator('#pp input[list="clIss"]').fill('MOME');await page.locator('#pp input[list="clIss"]').press('Tab');await w(500);ok('issued by',await ev(id=>GroveClear.permits().find(p=>p.id===id).by==='MOME',pid));
   const lk=page.locator('#pp .cl-lk',{hasText:'Orchard'}).locator('input');await lk.click();await w(500);ok('covers Orchard',await ev(id=>GroveClear.permits().find(p=>p.id===id).locs.includes('Orchard'),pid));
   await page.locator('#pp .cl-lk',{hasText:'Farmhouse'}).locator('input').click();await w(400);await page.locator('#pp .cl-lk',{hasText:'Farmhouse'}).locator('input').click();await w(500);
   ok('location ticked twice comes off',await ev(id=>!GroveClear.permits().find(p=>p.id===id).locs.includes('Farmhouse'),pid));

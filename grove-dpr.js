@@ -170,7 +170,8 @@
     return {front:cut(sections_('front',Y0,false)),back:cut(sections_('back',Y0,false)),head:headHTML(Y0,false),at:Date.now()}}
   // what today's data would print, against what was approved (signatures and the Approved box left out)
   function drift(d){const Y=X(d);const z=frzOf(Y.o);if(!z)return false;const f=freezeOf(Y);const pick=q=>JSON.stringify({a:(q.front||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),b:(q.back||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),h:q.head});return pick(f)!==pick(z)}
-  function sections_(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
+  function sections_(sd,Y,ed){return GP()&&GP().asOf?GP().asOf(Y.d,()=>sections0(sd,Y,ed)):sections0(sd,Y,ed)}
+  function sections0(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
     if(sd==='front'){
       if(on('times'))S_('times','Recorded Times',kv(6,TIMES.map(([k,l])=>[l,tf(ed,'t:'+k,T[k],`GroveDPR.t('${k}',this.value)`,l)]).concat([['Total day',e(dur(tm.total))||'—'],['Overtime',tm.ot?e(dur(tm.ot)):'—']])));
       if(on('prog')){const A=pr.A;const ls=st=>A.rows.filter(r=>r.st===st).map(r=>stLink(ed,d,r,r.sc+(r.why?' ('+r.why+')':'')));
@@ -240,7 +241,8 @@
     if(ed)return G.apply(raw,{tool:'dpr',cut:c.cut,edit:rz}).html;
     const keep=hasCut(c)?G.apply(sheetRaw(sd,Y,true),{tool:'dpr',cut:c.cut}).typed:null;return G.apply(raw,{tool:'dpr',cut:c.cut,keep}).html}
   function moved(d,sc){for(const k of days()){if(k===d)continue;const m=M(k);if(m&&m.scenes.some(r=>String(r.sc)===String(sc)))return `e.g. moved to Day ${k}`}return 'Why'}
-  function castRows(Y){const {o,m}=Y;if(!m)return [];const mi=planned(Y.d,m).m1i,mo=planned(Y.d,m).m1o;const L=[];
+  function castRows(Y){return GP()&&GP().asOf?GP().asOf(Y.d,()=>castRows_(Y)):castRows_(Y)}
+  function castRows_(Y){const {o,m}=Y;if(!m)return [];const mi=planned(Y.d,m).m1i,mo=planned(Y.d,m).m1o;const L=[];
     const T=(key,k,plan)=>{const v=(o.cast[key]||{})[k];return {v:v!==undefined?v:plan,typed:v!==undefined,plan}};
     const eatsAt=(x)=>mi!=null&&x.first<=mi&&x.last>=mo;
     for(const x of m.cast){const key='c'+x.ck;L.push({key,no:castNo(x.ck),name:x.name,ch:x.ch,status:x.status,T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}

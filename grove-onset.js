@@ -76,7 +76,7 @@
     for(const re of GUESS[f]||[]){const x=L.find(p=>(p.titles||[p.title||'']).some(t=>re.test(String(t||'').trim())));if(x)return x.id}return ''}
   // 1.8 (Shoot 74): who fills a form is set once, in Paperwork Setup (a day's own pick from before is no longer read)
   function whoId(d,f){return cfg().who[f]||guessWho(d,f)}
-  function nameOfId(id){if(!id)return '';const h=H();const r=h&&h.get(id);return r&&r.d&&GP()?GP().nameOf(r.d):''}
+  function nameOfId(id){if(!id)return '';const h=H();const r=h&&h.get(id);return r&&r.d&&GP()?GP().nameOf(r.d):GP()&&GP().goneName?GP().goneName(id):''}
   function titleOf(d,id){const x=crewOn(d).find(p=>p.id===id);return x?x.title:''}
   const whoLine=(d,f)=>{const id=whoId(d,f);const n=nameOfId(id);return n?`${titleOf(d,id)?titleOf(d,id)+' · ':''}${n}`:''};
   function locsOf(d){const m=M(d);if(m&&m.locs.length)return m.locs.map(x=>x.n);const out=[];for(const p of planned(d)){const n=(S[p.sh.sc]||{}).loc;if(n&&!out.includes(n))out.push(n)}return out}

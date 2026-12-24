@@ -204,7 +204,13 @@
     o.onmousedown=ev=>{if(ev.target===o)fin(opt.yes?false:null)};
     o.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();fin(opt.yes?false:null)}else if(ev.key==='Enter'&&(i?document.activeElement===i:true)){ev.preventDefault();o.querySelector('.gk-ok').click()}});
     setTimeout(()=>{(i||o.querySelector('.gk-ok')).focus();if(i)i.select()},0)})}
-  window.GroveAsk={text:(title,v,ph)=>askBox(title,{v,ph}),yes:(title,text,ok)=>askBox(title,{yes:1,text,ok})};
+  // one of a few answers ([[value, label]…], the first is Return's); Esc or a click outside = null
+  function pickBox(title,text,opts){ensureCss();return new Promise(res=>{const prev=document.activeElement;const old=document.getElementById('gkAsk');if(old)old.remove();const o=document.createElement('div');o.className='gk-ov';o.id='gkAsk';
+    const fin=v=>{if(!o.isConnected)return;o.remove();try{if(prev&&document.contains(prev))prev.focus()}catch(x){}res(v)};
+    o.innerHTML=`<div class="gk-box gk-ask" role="dialog" aria-label="${e(title)}"><h2>${e(title)}</h2>${text?`<p>${e(text)}</p>`:''}<div class="gk-bt">${opts.map(([v,l],i)=>`<button type="button" class="${i?'':'gk-ok'}" data-i="${i}">${e(l)}</button>`).join('')}</div></div>`;
+    document.body.appendChild(o);o.onmousedown=ev=>{if(ev.target===o)fin(null)};o.addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(b)fin(opts[+b.dataset.i][0])});
+    o.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();fin(null)}});setTimeout(()=>o.querySelector('.gk-ok').focus(),0)})}
+  window.GroveAsk={pick:pickBox,text:(title,v,ph)=>askBox(title,{v,ph}),yes:(title,text,ok)=>askBox(title,{yes:1,text,ok})};
   window.undo=()=>undoGo(-1);window.redo=()=>undoGo(1);
   window.GroveKeys={add,print,esc,help,undo:()=>undoGo(-1),redo:()=>undoGo(1),buttons,math,closeTop,
     // shared with grove-grid.js (the data-entry tables)

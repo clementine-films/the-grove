@@ -62,7 +62,7 @@
   const DEPT_ACCT={'PRODUCTION':'2130','AD DEPARTMENT':'2130','SCRIPT':'2130','CAMERA':'2613','GRIP':'2815','ELECTRIC':'2713','SOUND':'2910','ART DEPARTMENT':'2212','PROPS':'2506','SET DRESSING':'2414','WARDROBE':'3314','HAIR & MAKEUP':'3410','LOCATIONS':'3534','TRANSPORTATION':'3619','CATERING & CRAFTY':'3207','STUNTS':'1620','VFX':'3123','POST':'5124'};
   const DEPTS=Object.keys(DEPT_ACCT);
   const title=t=>String(t||'').toLowerCase().replace(/(^|[\s&·])(\w)/g,(m,a,b)=>a+b.toUpperCase());
-  function people(){try{return (H().all('pp')||[]).filter(r=>r.d&&r.d.name&&r.d.kind!=='vendor').map(r=>({id:r.id,name:r.d.name,dept:((r.d.roles||[])[0]||{}).dept||'',title:((r.d.roles||[])[0]||{}).title||(r.d.kind==='cast'?'Cast':r.d.role||'')}))}catch(z){return []}}
+  function people(){try{return (H().all('pp')||[]).filter(r=>r.d&&(!window.GroveGone||GroveGone.live(r.id))&&r.d.name&&r.d.kind!=='vendor').map(r=>({id:r.id,name:r.d.name,dept:((r.d.roles||[])[0]||{}).dept||'',title:((r.d.roles||[])[0]||{}).title||(r.d.kind==='cast'?'Cast':r.d.role||'')}))}catch(z){return []}}
   function forDept(f){if(!f)return '';if(DEPT_ACCT[f])return f;const p=people().find(z=>z.id===f);return p?p.dept:''}
   function forName(f){if(!f)return '';if(DEPT_ACCT[f])return title(f);const p=people().find(z=>z.id===f);return p?p.name:''}
   function forAcct(f){const d=forDept(f);return DEPT_ACCT[d]||''}

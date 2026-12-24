@@ -71,7 +71,7 @@
   const wrapIso=R=>lastShoot()||R.wrapT||'';
   const settings=()=>((H()&&H().doc)||{}).settings||{};
   const title=()=>(typeof PROD!=='undefined'&&PROD&&PROD.title)||((H()&&H().doc)||{}).title||'Untitled';
-  function people(){const h=H();if(!h)return [];const out=[];for(const [id,r] of h.records)if(r&&!r.x&&r.t==='pp'&&r.d){let n='';try{n=GrovePeople.nameOf(Object.assign({id},r.d))}catch(x){n=r.d.name||''}if(n)out.push({id,n,role:r.d.role||r.d.pos||''})}return out.sort((x,y)=>x.n.localeCompare(y.n))}
+  function people(){const h=H();if(!h)return [];const out=[];for(const [id,r] of h.records)if(r&&!r.x&&r.t==='pp'&&r.d&&(!window.GroveGone||GroveGone.live(id))){let n='';try{n=GrovePeople.nameOf(Object.assign({id},r.d))}catch(x){n=r.d.name||''}if(n)out.push({id,n,role:r.d.role||r.d.pos||''})}return out.sort((x,y)=>x.n.localeCompare(y.n))}
   const pplList=()=>`<datalist id="psPpl">${people().map(p=>`<option value="${e(p.n)}">`).join('')}</datalist>`;
   function agreementLimit(){let ag=settings().agreement||'';try{if(!ag){const b=H().sens('bb');if(b&&b.setup&&b.setup.ag)ag=b.setup.ag}}catch(x){}
     // runtime caps from the agreements' own one-sheets (read Dec 8, 2026); Micro-Budget has none

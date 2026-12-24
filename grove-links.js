@@ -14,7 +14,7 @@
   const H=()=>window.GroveBoard&&GroveBoard.handle&&GroveBoard.handle();
   const clone=o=>JSON.parse(JSON.stringify(o));
   // the Schedule's own records: it moves them itself, from its working copy
-  const OWN=new Set(['scene','script','day','cast','loc','el','shot','ver','board','sched','seq','gear','link','sdsrc']);
+  const OWN=new Set(['scene','script','day','cast','loc','el','shot','ver','board','sched','seq','gear','link','sdsrc','ppg','ppo','castwas']);
 
   // ---------- names
   
@@ -65,7 +65,7 @@
     if(kind==='dp'){// the person's id is made from the role: their release and its signed copy go with them
       const from='pp~d'+a.toLowerCase().replace(/[^a-z0-9]+/g,'_'),to='pp~d'+b.toLowerCase().replace(/[^a-z0-9]+/g,'_');
       for(const [p,q] of [['clr~'+from,'clr~'+to],['clx~'+from,'clx~'+to],['clm~'+from,'clm~'+to],['cla~'+from,'cla~'+to]]){n+=mvRec(h,p,q)}
-      moveSens(h,from,to)}
+      moveSens(h,from,to);if(window.GroveGone&&!opt.only)GroveGone.moved(from,to)}
     return n}
 
   /* Board banners name places in their words (COMPANY MOVE: Orchard → Farm Stand) */
@@ -197,7 +197,7 @@
   /* an element renamed (here, or in Script Desk): the roles made from its words follow */
   const ROLEREC=new Set(['pp','cand','cses','castcfg','clr','ifq','cast']);
   function elRenamed(e,was){if(!e||!was)return;const q=e.qty>1?' ('+e.qty+')':'';const R=(k,a,b)=>rename(k,a,b,{only:r=>ROLEREC.has(r.t)});
-    if(e.cat==='Featured Extras'){try{dpRen(was,e.name)}catch(x){}R('dp',was,e.name);if(q)R('dp',was+q,e.name+q)}
+    if(e.cat==='Featured Extras'){try{dpRen(was,e.name)}catch(x){}R('dp',was,e.name);if(window.GroveGone)GroveGone.moved(GroveGone.did(was),GroveGone.did(e.name));if(q)R('dp',was+q,e.name+q)}
     if(e.cat==='Background'){const U=x=>String(x).toUpperCase();R('bg',U(was),U(e.name));if(q)R('bg',U(was+q),U(e.name+q));R('bg',was,e.name)}}
 
   /* a cast member re-tagged as a Featured Extra (Script Desk or a new draft): their person record, contacts, release and its
@@ -210,6 +210,7 @@
   // the person record, contacts, release, agreement and signed copies, and everything filed under the person's id or the casting role
   function personMove(from,to,add,drop,ra,rb){const h=H();if(!h)return;
     const p=h.get(from);if(p&&!h.get(to)){const d=Object.assign({},clone(p.d||{}),add);for(const k of drop)delete d[k];h.put(to,{t:p.t,ar:p.ar,w:p.w,d});asMove(h,()=>h.remove(from));moveSens(h,from,to)}
+    if(window.GroveGone)GroveGone.moved(from,to);
     for(const x of ['clr~','clx~','clm~','cla~']){mvRec(h,x+from,x+to)}
     rename('id',from,to);rename('id',ra,rb,{only:r=>r.t==='cand'||r.t==='cses'||r.t==='castcfg'})}
   // the call sheet's typed times, the DPR's lines and reminders, each keyed its own way
@@ -220,5 +221,5 @@
   // ids the Schedule will drop on its next save because they moved (a renamed location's own record)
   const MOVED=new Map();const willMove=id=>MOVED.set(id,Date.now()+60000);const moved=id=>{const t=MOVED.get(id);if(t&&t>Date.now()){MOVED.delete(id);return true}MOVED.delete(id);return false};
 
-  window.GroveLinks={set,moved,willMove,castToDp,dpToCast,elRenamed,budgetDrop,ledgerDrop,sceneRen,sceneMap,rename,loc,days,seqDays,sceneGone,walk,tok,idTo};
+  window.GroveLinks={mvRec,moveSens,asMove,set,moved,willMove,castToDp,dpToCast,elRenamed,budgetDrop,ledgerDrop,sceneRen,sceneMap,rename,loc,days,seqDays,sceneGone,walk,tok,idTo};
 })();

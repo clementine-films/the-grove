@@ -57,7 +57,7 @@
   // ---------- what's still open, tool by tool (each one on its own: a tool that can't answer just shows nothing)
   const safe=(f,d)=>{try{return f()}catch(x){console.warn('wrap',x);return d}};
   function facts(){const h=H(),t=today();const F={};
-    F.sig=h.canSee('clear')&&window.GroveClear?safe(()=>GroveClear.wrapFacts().concat(GroveClear.agrs().filter(x=>x.st<3).map(x=>({...x,ag:x.form}))),[]):[];
+    F.sig=h.canSee('clear')&&window.GroveClear?safe(()=>GroveClear.wrapFacts().concat(GroveClear.agrs().filter(x=>x.st<3&&!x.gone).map(x=>({...x,ag:x.form}))),[]):[];
     const N=h.canSee('needs')&&window.GroveNeeds?safe(()=>GroveNeeds.wrapFacts(),null):null;
     F.out=N?N.out:[];F.school=N?N.school:null;F.bought=N?N.bought:[];F.kept=N?N.kept:[];
     F.money=[];if(seeMoney()&&h.canSee('budget')&&window.GroveBBCost){

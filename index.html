@@ -826,7 +826,9 @@ function castCmp(a,b){return (+castNo(a)||0)-(+castNo(b)||0)||String(a).localeCo
 function castKs(){return Object.keys(CAST).sort(castCmp)}
 function castNos(list){return (list||[]).slice().sort(castCmp).map(castNo)}
 function castByNo(n){return castKs().find(k=>String(castNo(k))===String(n))}
-function castNext(){return Math.max(0,...Object.keys(castNoMap()).map(Number),...Object.keys(CAST).map(Number),...Object.keys(CAST).map(k=>+castNo(k)||0))+1}
+// a number that has ever had someone in it is never given to a new character (their person, papers and comments are filed under it);
+// a character who comes back (nm) gets their own again
+function castNext(nm){const g=window.GroveGone;const b=g&&nm?g.castBack(nm):null;if(b!=null)return isNaN(+b)?b:+b;return Math.max(0,...(g?g.castUsed():[]),...Object.keys(castNoMap()).map(Number),...Object.keys(CAST).map(Number),...Object.keys(CAST).map(k=>+castNo(k)||0))+1}
 // Principal or Supporting: set on the person in People; the Budget's cast accounts and the casting breakdown follow it.
 // (A role marked Supporting in the casting breakdown before Dec 18 still counts until it's set in People.)
 function castSup(k){const c=CAST[k];if(!c)return false;if(c.sup!=null)return !!c.sup;try{const r=GroveBoard.handle().get('castcfg');return (((r&&r.d&&r.d.roles)||{})['c:'+k]||{}).size==='Supporting'}catch(e){return false}}
@@ -1373,7 +1375,7 @@ function castTable(){const ks=castKs();
  <table class="sdt"><colgroup><col style="width:70px"><col style="width:170px"><col style="width:170px"><col style="width:140px"><col style="width:220px"><col style="width:180px"><col style="width:150px"></colgroup><thead><tr><th>ID</th><th>Character</th><th>Actor</th><th>Phone</th><th>Email</th><th>Scenes</th><th>Shoot days</th></tr></thead><tbody>
  ${ks.map(k=>{const c=CAST[k],st=statsOf(castScenes(k));return `<tr class="elr ${castSel==k?'sel':''}" onclick="castSel='${k}';render()"><td><b>${castNo(k)}</b>${c.lock?' 🔒':''}</td><td><b>${esc(c.ch)}</b></td><td>${esc(actorOf(k))}</td><td>${esc(castCt(k).cell)}</td><td>${esc(castCt(k).email)}</td><td>${st.scs.join(', ')||'—'}</td><td>${dayList(st)}</td></tr>`}).join('')||'<tr><td colspan="7">No cast yet. They come in from Script Desk, or add them in Scene Data.</td></tr>'}</tbody></table>
  <div class="hnew" style="margin-top:12px"><input id="ncName" placeholder="New character name" onkeydown="if(event.key==='Enter')addCast()"><button class="btn" onclick="addCast()">Add to cast</button></div>`}
-function addCast(){const v=ncName.value.trim().toUpperCase();if(!v)return;const k=castNext();CAST[k]={ch:v,actor:''};castSel=String(k);render()}
+function addCast(){const v=ncName.value.trim().toUpperCase();if(!v)return;const k=castNext(v);CAST[k]={ch:v,actor:''};castSel=String(k);render()}
 function lockAllCast(){for(const k in CAST)CAST[k].lock=true;toast('All cast IDs locked');render()}
 function renumberCast(){const order=[];Object.keys(S).sort((a,b)=>parseFloat(a)-parseFloat(b)).forEach(sc=>S[sc].cast.forEach(k=>{if(!order.includes(+k))order.push(+k)}));Object.keys(CAST).map(Number).forEach(k=>{if(!order.includes(k))order.push(k)});
  const locked=new Set(Object.keys(CAST).filter(k=>CAST[k].lock).map(k=>+castNo(k)));const M=Object.assign({},castNoMap());let n=1;for(const k of order){if(!CAST[k]||CAST[k].lock)continue;while(locked.has(n))n++;M[k]=n++}castNoSave(M);
@@ -2620,6 +2622,7 @@ boot();
 <script>GroveLoad.at('grove-scn.js')</script>
 <script src="grove-costs.js"></script>
 <script src="grove-links.js"></script>
+<script src="grove-gone.js"></script>
 <script src="grove-hire.js"></script>
 <script src="grove-marks.js"></script>
 <script>GroveLoad.at('data/sample-orchard-hours.js')</script>

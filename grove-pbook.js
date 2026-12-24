@@ -142,7 +142,7 @@
 
   // ---------- status: 0 To Do · 1 Filled · 2 Signed · 3 Submitted
   const stepsOf=it=>it.k==='tick'?[0,3]:it.sign?[0,1,2,3]:[0,1,3];
-  function auto(it){if(it.k==='rel'){const L=it.rel||[];const s=r=>{try{return K().rst(r)}catch(x){return 1}};const act=L.filter(r=>!r.nn);if(act.length&&act.every(r=>s(r)>=3))return 2;if(act.length&&act.every(r=>s(r)>=2))return 1;return 0}
+  function auto(it){if(it.k==='rel'){const L=it.rel||[];const s=r=>{try{return K().rst(r)}catch(x){return 1}};const act=L.filter(r=>!r.nn&&!r.gone);if(act.length&&act.every(r=>s(r)>=3))return 2;if(act.length&&act.every(r=>s(r)>=2))return 1;return 0}
     if(upOf(it))return it.sign?1:1;if(it.ph&&it.ph.length)return 1;if(it.full)return 1;
     if(it.form&&NF())try{const d=NF().state(it.form);if(d.signed&&it.sign)return 2;if(d.filled)return 1}catch(x){}
     return 0}
@@ -208,7 +208,7 @@
   const dueH=(d,late)=>d?`<span class="pbk-due${late?' late':''}">Due ${e(fmt(d))}</span>`:'';
   function stH(it,st,ed){const S0=stepsOf(it);return `<div class="pbk-st" role="group" aria-label="Status, ${e(it.n)}"><div class="bs">${S0.map(v=>`<button type="button" class="${st.s===v?'on s'+v:''}" aria-pressed="${st.s===v}" ${ed?'':'disabled'} onclick="GrovePB.st(${q(it.id)},${v})">${ST[v]}</button>`).join('')}</div>${st.s===3?`<input type="date" aria-label="Submitted on, ${e(it.n)}" ${ed?'':'disabled'} value="${e(st.d||'')}" onchange="GrovePB.stD(${q(it.id)},this.value)">`:''}</div>`}
   function relH(it){const k=K();const W=[0,150,110,110,110],HD=['Name','As','Works','Status','Signed Copy'];const ed=canEd();
-    const row=r=>`<tr class="${r.id?'r':''} ${k.rsel()===r.id&&r.id?'on':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}</td><td>${e(r.as||'')}</td><td>${e(k.daysTxt(r.days||[]))}</td><td>${k.sc(k.rst(r)||1)}</td><td>${k.fileBtn(r)||(r.id&&ed&&k.rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`;
+    const row=r=>`<tr class="${r.id?'r':''} ${k.rsel()===r.id&&r.id?'on':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}${r.gone?'<span class="cl-chip">No Longer In People</span>':''}</td><td>${e(r.as||'')}</td><td>${e(k.daysTxt(r.days||[]))}</td><td>${k.sc(k.rst(r)||1)}</td><td>${k.fileBtn(r)||(r.id&&ed&&k.rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`;
     return `<div class="pbk-rel">${k.tbl(W,HD,it.rel.map(row).join(''))}</div>`}
   function kidH(it,k,B){const up=upOf(it);return `<div class="pbk-i${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b></div><div class="pbk-st"><div class="bs"><span class="pbk-pm s${k.st}">${e(k.w)}</span></div>${k.on?`<b style="font-size:12px">${e(fmt(k.on))}</b>`:''}</div><div class="a">${up?`<span class="pbk-file">${up.link&&!up.u?`<a href="${e(up.link)}" target="_blank" rel="noopener">${e(up.n||'Kept elsewhere')}${window.GROVE_AR||''}</a>`:`<a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>`}</span>`:''}<button class="pbk-b" onclick="GrovePB.permit(${q(k.id)})">Open Permit</button></div></div>`}
   function itemH(it,B,ed){if(it.k==='none')return '';{const k=kidOf(it);if(k)return kidH(it,k,B)}const st=stOf(it,B);const up=upOf(it);const late=lateOf(it,st);let a='';

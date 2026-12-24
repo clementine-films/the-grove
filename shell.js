@@ -265,7 +265,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(t.id==='deliv')return window.GroveDeliv?GroveDeliv.sub(H):'Deliveries · assets · press kit';
     if(t.id==='fest')return window.GroveFest?GroveFest.sub(H):'Plan · festivals · submissions';
     if(t.id==='sb'){const n=H.all('sbp').length,m=H.all('sbm').length;return n?`${n} panel${n===1?'':'s'}`:m?`${m} moodboard image${m===1?'':'s'}`:'Moodboard · boards · animatic'}
-    if(t.id==='people'){const n=H.all('pp').length;return n?`${n} ${n===1?'person':'people'}`:'No one yet'}
+    if(t.id==='people'){const n=H.all('pp').filter(r=>!(r.d&&r.d.kind==='cast'&&!(r.d.roles||[]).length&&!H.get('cast~'+encodeURIComponent(r.d.ck)))).length;return n?`${n} ${n===1?'person':'people'}`:'No one yet'}
     if(t.id==='loc'){const n=H.all('loc').length,o=H.all('op').length;return n||o?`${n} location${n===1?'':'s'}${o?` · ${o} set operation${o===1?'':'s'}`:''}`:'No locations yet'}
     if(t.id==='onset'){const nd=H.all('day').length,n=H.all('os').length;return nd?(n?`${n} of ${nd} days started`:`${nd} day packet${nd===1?'':'s'} ready`):'The day\'s packet'}
     if(t.id==='budget'){const r=H.sens&&H.sens('bb');return r&&r.setup&&r.setup.done?(r.setup.cap?'Cap '+Number(r.setup.cap).toLocaleString('en-US',{style:'currency',currency:'USD'}):'Budget started'):'Topsheet · accounts · detail'}
@@ -558,7 +558,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       G.push(['Days',days.map(d=>({l:`Day ${d.k}${d.s&&d.s.date?' · '+d.s.date:''}`,w:'Schedule',go:`GroveShell.tool('sched','Schedule')`}))]);
       if(H.canSee('call'))G.push(['Call Sheets',days.map(d=>({l:`Call Sheet · Day ${d.k}`,w:'Call Sheets',go:`GroveShell.tool('call','Days')`}))]);
       if(H.canSee('dpr'))G.push(['DPRs',days.map(d=>({l:`DPR · Day ${d.k}`,w:'DPRs',go:`GroveShell.tool('dpr','Daily Reports')`}))]);
-      const ppl=H.all('pp').map(r=>({id:r.id,d:r.d||{}})).map(x=>{let n=x.d.name||'';if(!n&&x.d.kind==='cast'){const c=H.get('cast~'+encodeURIComponent(x.d.ck));n=c&&c.d&&c.d.s&&c.d.s.actor||''}return Object.assign(x,{n})}).filter(x=>x.n&&m(x.n+' '+(x.d.title||'')+' '+(x.d.dept||''))).slice(0,8);
+      const ppl=H.all('pp').filter(r=>!(r.d&&r.d.kind==='cast'&&!(r.d.roles||[]).length&&!H.get('cast~'+encodeURIComponent(r.d.ck)))).map(r=>({id:r.id,d:r.d||{}})).map(x=>{let n=x.d.name||'';if(!n&&x.d.kind==='cast'){const c=H.get('cast~'+encodeURIComponent(x.d.ck));n=c&&c.d&&c.d.s&&c.d.s.actor||''}return Object.assign(x,{n})}).filter(x=>x.n&&m(x.n+' '+(x.d.title||'')+' '+(x.d.dept||''))).slice(0,8);
       if(H.canSee('people'))G.push(['People',ppl.map(x=>({l:x.n+(x.d.title?' · '+x.d.title:''),w:'People',go:`GroveShell.tool('people','Roster');setTimeout(()=>GrovePeople.pick(${js(x.id)}),400)`}))]);
       const cast=recs('cast').filter(d=>d.s&&m((d.s.ch||'')+' '+(d.s.actor||''))).slice(0,6);
       G.push(['Cast',cast.map(d=>({l:`${d.s.ch}${d.s.actor?' · '+d.s.actor:''}`,w:'People',go:`GroveShell.tool('people','Roster')`}))]);
@@ -642,6 +642,6 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     // the sample, as a production of its own
     async sample(){await GroveLoad.ready();const S=window.GroveSample;const pid=await D().create({title:S?S.title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;GroveLoad.prod();wire(h);
       if(S){await S.make(h)}else{const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});if(window.GroveTravel)GroveTravel.sample(h)}
-      await h.flush();hub()}};
+      await h.pay();hub()}};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
 })();

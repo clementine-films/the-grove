@@ -7,7 +7,43 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## STAGE A (7), SPEED: BUILT AND LIVE (Dec 23, board-v1798095666). READ THIS FIRST
+## STAGE A (8), A PERSON REMOVED FROM PEOPLE: BUILT AND LIVE (Dec 24, board-v1798151144). READ THIS FIRST
+Her prompt: `design/person-removed/PROMPT.md`. Stage A is done. **NEXT:** Stage B (1), Schedule And Sequencer Logic (fix-3).
+
+**Decided by Arsh Dhillon, Dec 24**
+1. Budget lines of someone removed stay as they were, marked No Longer In People, on screen and in prints. A second mark says whether they count: **Still Owed** (counts; every line starts here) or **Nothing Owed** (stays listed, out of every total). The switch is on the person's row; each line can differ (the row then reads Partly Owed).
+2. A replacement in the same position gets their own new lines. The old person's lines stay.
+3. Adding the person back (same name, or the same People & Vendors entry) brings back their record, papers, contact and lines. No second set.
+4. Sent and signed papers stay listed, marked, in Clearances, the Production Book and the Wrap Book. Never-sent ones drop off.
+5. The DPR and call sheet of each shoot day before the day they left keep them, and Credits if they worked one. Later days drop them.
+6. A cast number belongs to the character. A recast treats the old actor as someone who left: own lines, own release, own contact. The new actor starts clean and waits in Incoming. A new character never takes a number, actor or phone from one that was removed.
+7. Typing over an actor's name: a letter or two, or a middle name or initial, is a correction. Anything else asks **Same Person / New Actor**, a shared first or last name included.
+8. Said to her, no objection: dropping one of someone's two jobs marks only that job's lines; cast and extras whose character is gone are marked the same way.
+
+**How it works**
+- `grove-gone.js` (runs at start, `GroveGone`) is the one place that says who left and when. Records: `ppg` (who left: key, date, name, job, who replaced them), `ppo~<id>` (the whole record kept, area people), `castwas` (every cast number and role used). GroveLinks must never walk these three (its OWN list): a rename corrupted `ppg` until they were in it.
+- A budget line is never rewritten when someone leaves. The mark is worked out from `ppg`; the only thing written is `no` on a line, set to the leaving it was marked Nothing Owed for, so a person who comes back and leaves again starts at Still Owed.
+- `GrovePeople.asOf(day, fn)` runs fn with People as it stood on that shoot day. DPR, call sheet and Travel models use it. `GrovePeople.recast(id, was, now)` is the only way an actor is changed.
+- `GroveAsk.pick(title, text, [choices])` (grove-keys.js) is the question box.
+- `grove-sdsync.js`: one word changed (`nextId`), so a character arriving from Script Desk doesn't take a removed character's number. She agreed. sdTake, sdTakeOn, sdLink, sdWatch, the sdsrc and g_ records, the sps~ record and firestore.rules are untouched.
+
+**Found on the way and fixed**
+- **The sample could come up empty.** The sample is remade when it's opened on a later day. If nothing was clicked or changed before it was closed or refreshed, none of its records had been saved, and it came back with one undated day. Cause: `hub()` holds what is worked out while a page opens (`H.hold`), and the new sample's records were held too. Now `H.pay()` (grove-data.js) saves them, called by `GroveShell.sample`. Test: `stale.mjs`.
+- Out-of-date checks corrected, the site was right: `p39`, `credits`, `clr`, `wbtest`, `misc18`, `post`, `dprlock`, `dpr`, `g1`, `hat3`, and `fx4.mjs` (hat4 and hat5's made-up data).
+
+**Not fixed here, each with its row in the Ledger**
+- **GS38, People, Logic (Stage B, fix-8, People).** A cast member whose character is untagged from its scenes after a day was shot isn't kept on that day's DPR. `asOf` puts people back, not a scene's cast. Fix: keep the scene's cast for days already shot, as `castwas` keeps numbers.
+- **GS39, Shoot Day, Logic (Stage B, fix-4). Needs her answer.** Once a day is being tracked in the Day Tracker its plan is a copy (`live~N`.plan). A change made on the Board to that day after that (a company move, say) reaches neither the Day Tracker nor The Squeeze, so a day pushed past 12 hours isn't flagged.
+- **GS40, Budget, Screen (Stage C, Budget).** On a phone the marks sit to the right of the account table and need a sideways swipe.
+- **GS41, People, Logic (Stage B, fix-8, People).** An actor who was recast, whose role is then moved between Cast and Extras, is no longer found for the days they worked.
+- **GS42, Budget, Logic (Stage B, fix-2).** Correcting the spelling of a name in People doesn't change the name already written on their budget block.
+- `parts-e2e`'s 7D letter: already in Shot Plot 2A's list.
+
+**Limits:** for people removed before this build, a cast number is never reused but can't be given back by itself, and their lines link again through Incoming's Accept.
+
+**Tested (cloud harness, never her account):** `gone` 52 of 52 on the sample and on a new production, each at 1440, 1280 and 390; `gonedays` 12 at 1440 and 390; `gone-old` 12 at 1440 (a production saved by the version before, and a member with no contact, money or Clearances access); a Script Desk merge after a removal; about 45 older tests at 1440, `hire` and `gonedays` at 390 too. **Not tested:** a real iPhone or Mac, Safari, a paper print, two people editing at the same moment, a production from before the build at 1280 and 390, loading times.
+
+## STAGE A (7), SPEED: BUILT AND LIVE (Dec 23, board-v1798095666)
 5.x: P35, P36, P37; SH25, SH27, SP114; HB80, HB82, HB83 to HB86; PL45, PL46; CR32; PD23; 1.12's lazy file loading. Nothing on screen changed. The numbers are in "Before and after" below.
 
 **Going live is now two commands. Do both, in this order, before every commit that goes live:**
@@ -58,7 +94,7 @@ Not faster: the Productions page (1.7 s), dropping a strip (0.3 s), typing in a 
 
 **Left as they are, on purpose:** SH25 (its strip print loop was already gone; comparing two 100-scene versions takes under 0.1 seconds) and HB85 (the icon texture costs about 0.004 seconds a draw) needed no change. Script 177 (the script kept twice) needs Script Desk's repo. Script 186 and 190 (a Shot Plot picture kept once per shot, a panel's 12 past versions) and Script 195 (revisions inside the Sequencer record) are about storage: changing them rewrites saved data.
 
-**NEXT:** Stage A (8), a person removed from People: `design/person-removed/PROMPT.md`.
+**NEXT:** see the section above.
 
 ## STAGE A (6), HELPER TEXT, TABLES AND PHONE: BUILT AND LIVE (Dec 23, board-v1798069592)
 4.2, 4.5, 4.6 and P21, on every screen with no approved or waiting mock. The list is the Claude Doc "The Grove: Helper Text and Gray Text" (https://claude.ai/artifact/UvER7tGJwDcGCnEXbZMNvN). Arsh Dhillon answered "Agree with all" to every row. Its "Waits for Polish" tab (71 rows) is NOT built: each polish build takes its own rows from there.

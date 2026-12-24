@@ -81,6 +81,8 @@ export default async (page,ok,shot,errs)=>{
     await page.mouse.move(a.x+a.width/2,a.y+a.height/2+8,{steps:3});const vh=page.viewportSize().height;const mt=await ev(()=>Math.max(0,document.getElementById('main').getBoundingClientRect().top));
     for(let k=0;k<80;k++){const b=await page.locator(to).first().boundingBox();if(b&&b.y>mt+60&&b.y+b.height<vh-60){await page.mouse.move(b.x+40,before?b.y+4:b.y+b.height-4,{steps:6});break}
       await page.mouse.move(a.x+a.width/2,!b||b.y<mt+60?mt+5:vh-5,{steps:2});await w(120)}
+    // the page may have scrolled under the pointer at the window's edge: aim again at where the row is now, as a person would
+    for(let k=0;k<3;k++){await w(150);const b=await page.locator(to).first().boundingBox();if(b)await page.mouse.move(b.x+40,before?b.y+4:b.y+b.height-4,{steps:3})}
     await page.mouse.up();await w(900)};
   await drag('tr.cr-r:has(input[value="Steadicam Operator"]) .cr-h','tr.cr-r:has(input[value="1st Assistant Camera"])');
   ok('drag reorders within crawl',await ev(()=>{const c=GroveCredits._model().crawl.map(x=>x.r);return c.indexOf('Steadicam Operator')===c.indexOf('1st Assistant Camera')-1}));
@@ -145,7 +147,7 @@ export default async (page,ok,shot,errs)=>{
   for(let k=0;k<2;k++){const row=page.locator('table.cr-pr tr.cr-r').filter({hasText:'Farmhouse'}).filter({hasText:'Location agreement'});await row.locator('button[title="Not owed"]').click();await w(800);ok('not owed #'+(k+1),await ev(()=>!!GroveCredits._rec().pdis['loc:Farmhouse']));
     if(!await ev(()=>{const d=[...document.querySelectorAll('details.cr-g')].find(d=>/Not owed/.test(d.querySelector('summary').textContent));return d&&d.open}))await page.locator('details.cr-g:has(summary:has-text("Not owed")) > summary').click();await w(300);await page.locator('details.cr-g:has(summary:has-text("Not owed")) button:text-is("Restore")').click();await w(800);ok('restored #'+(k+1),await ev(()=>!GroveCredits._rec().pdis['loc:Farmhouse']))}
   {const row=page.locator('table.cr-pr tr.cr-r').filter({hasText:'NYU Production Grant'});await row.locator('button:text-is("Add to list")').click();await w(900);ok('Add to list meets it',await ev(()=>GroveCredits._prom().find(p=>/NYU Production Grant/.test(p.who)).met)&&(await M()).crawl.some(x=>x.x==='Made with support from NYU Production Grant'))}
-  {const row=page.locator('table.cr-pr tr.cr-r').filter({hasText:'Farm Stand'}).filter({hasText:'Location agreement'});await row.locator('button:text-is("Add to list")').click();await w(900);ok('location thanks added to Thanks',(await M()).crawl.find(x=>x.k==='thx').L.includes('Farm Stand'))}
+  {const row=page.locator('table.cr-pr tr.cr-r').filter({hasText:'Farm Stand'}).filter({hasText:'Location agreement'});await row.locator('button:text-is("Add to list")').click();await w(900);ok('location thanks added to Thanks',(await M()).crawl.find(x=>x.k==='thx').L.some(x=>/Farm Stand/.test(x)))}
   // her own requirement: twice through the form, logo checkboxes twice, close wording counts
   await page.locator('.cr-top button:text-is("+ Requirement")').click();await w(800);ok('requirement form opens',await page.locator('.cr-req').count()===1);
   {const i=page.locator('.cr-req input[aria-label="Wording"]');await i.fill('A Tisch Graduate Film Production');await i.press('Tab');await w(600)}

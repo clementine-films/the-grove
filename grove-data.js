@@ -217,7 +217,9 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
       undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
     let holding=false;const owedQ=new Map();
     function payOwed(){if(!owedQ.size)return;for(const [id,r] of owedQ){if(H.records.get(id)===r&&!H._q.has(id)){delete r._held;H._q.set(id,r)}}owedQ.clear()}
-    let holdT=0,heldAt=0;H.hold=()=>{holding=true;heldAt=Date.now();clearTimeout(holdT);holdT=setTimeout(()=>{holding=false},2500)};H.release=()=>{holding=false};H.holding=()=>holding;
+    let holdT=0,heldAt=0;H.hold=()=>{holding=true;heldAt=Date.now();clearTimeout(holdT);holdT=setTimeout(()=>{holding=false},2500)};H.release=()=>{holding=false};
+    // records made for the person while nothing had been clicked yet (a sample made fresh when the page opens) are saved, not kept waiting
+    H.pay=()=>{holding=false;payOwed();return H.flush()};H.holding=()=>holding;
     ['pointerdown','keydown','input','change','paste','drop'].forEach(t=>document.addEventListener(t,()=>{holding=false},true));
     H.remove=id=>{const cur=H.records.get(id);if(!cur||cur.x)return false;if(!H.canEdit(cur.w))return false;
       const r=Object.assign({},cur,{x:true,d:null,up:Date.now(),by:uid,_local:Date.now(),_b:null,_j:"null"});undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
@@ -360,7 +362,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     // live; only people whose access allows that kind can read or write them (the rules check each one).
     H.sensLevel=k=>{if(H.isOwner())return 'o';const m=H.member();return (m&&m.s&&m.s[k])||'n'};
     H.sensCan=(k,need)=>{const l=H.sensLevel(k);return need==='e'?['e','o'].includes(l):['v','c','e','o'].includes(l)};
-    H._sens=GroveCache.track(new Map());H._sensOn={};
+    H._sens=GroveCache.track(new Map());H._sensOn={};H._sensIn={};
     H.sensLoad=k=>{if(H._sensOn[k])return H._sensOn[k];if(!H.sensCan(k,'v'))return Promise.resolve();
       H._sensOn[k]=new Promise(res=>{let first=true;const un=PROD(pid).collection('sens').where('k','==',k).onSnapshot(s=>{const ch=[];
           s.docChanges().forEach(c=>{const id=c.doc.id;if(c.type==='removed'){H._sens.delete(id);ch.push(id);return}const o=c.doc.data();if(before('$'+id,o))return;let sv=o.d||{};if(o.f){sawT(o.f);sv=O.play(JSON.parse(JSON.stringify(sv)),o.f)}
@@ -368,7 +370,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
             if(cur){const now=parse(cur._j),m=SQ.has(id)?merge3(parse(cur._b)||{},now,sv):sv;if(O.eq(m,now)){cur._b=b;cur._nf=nf;cur.up=tms(o.up)||cur.up;return}
               const r={k:o.k,d:m,up:tms(o.up)||Date.now(),_j:JSON.stringify(m),_b:b,_nf:nf};H._sens.set(id,r);if(SQ.has(id))SQ.set(id,r)}
             else H._sens.set(id,{k:o.k,d:sv,up:tms(o.up)||Date.now(),_j:b,_b:b,_nf:nf});ch.push(id)});
-          if(first){first=false;sensLeft(k);res()}else if(ch.length)emit(ch.map(i=>'$sens:'+i),'server')},()=>{if(first){first=false;res()}});H._ls.push(un)});return H._sensOn[k]};
+          if(first){first=false;H._sensIn[k]=1;sensLeft(k);res()}else if(ch.length)emit(ch.map(i=>'$sens:'+i),'server')},()=>{if(first){first=false;res()}});H._ls.push(un)});return H._sensOn[k]};
     H.sens=id=>{const r=H._sens.get(id);return r?r.d:null};
     // saved a moment after the last keystroke, only the fields that changed
     const SQ=new Map();let sT=0;

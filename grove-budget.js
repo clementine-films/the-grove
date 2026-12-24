@@ -69,13 +69,13 @@
   function locked(v){const x=BB().vers.find(z=>z.id===(v||V()));return !!(x&&x.locked)}
   // a locked version keeps what it was locked with (globals, fringes, chart, contingency): it never rebuilds from today's
   // schedule or rates. What changed since then is offered as a new version (see lockBar).
-  const FROZEN=['g','fr','pk','cf','cg','gn','chart','setup','cont','cc','tier'];let FZ=null;
+  const FROZEN=['gone','g','fr','pk','cf','cg','gn','chart','setup','cont','cc','tier'];let FZ=null;
   function frozenFor(v){const b=BB();const x=b.vers.find(z=>z.id===(v||b.cv));if(!x||!x.locked||!x.frz)return null;const f=clone(x.frz);for(const k of FROZEN)if(k in f)b[k]=f[k];b._frz=true;return b}
   const BBr0=GroveCache.once(()=>frozenFor()||BB());
   // the budget as it stands, to read (never to change): the same copy for everyone who asks in the same moment
   const BBr=()=>FZ||BBr0();
   function freezeNow(){const b=BB();const prev=FZ;FZ=b;try{const g=G(b);const spec={};for(const [k] of SPEC)spec[k]=specOn(k);
-      const f={};for(const k of FROZEN)if(b[k]!==undefined)f[k]=clone(b[k]);f.g=g;f.setup=Object.assign({},clone(b.setup||{}),{py:payYear(),spec,ag:agreement()||undefined});return f}finally{FZ=prev}}
+      const f={};for(const k of FROZEN)if(b[k]!==undefined)f[k]=clone(b[k]);f.g=g;f.setup=Object.assign({},clone(b.setup||{}),{py:payYear(),spec,ag:agreement()||undefined});f.gone=goneMap(LN());return f}finally{FZ=prev}}
   function mutL(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}if(locked()){toast('This version is locked. Pick another or unlock it.');return}
     const L=LN();if(fn(L)===false)return;H().sensPut('bbl~'+V(),'money',L);keep?render2():rerender()}
 
@@ -91,7 +91,7 @@
 
   // ---------- chart (built-in + this production's changes)
   // worked out again only when something it is made of changed; shared, so nobody changes what it returns
-  const anyMinor=GroveCache.once(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor)}catch(x){return false}});
+  const anyMinor=GroveCache.once(()=>{try{return (H().all('pp')||[]).some(r=>r.d&&r.d.minor&&(!window.GroveGone||GroveGone.live(r.id)))}catch(x){return false}});
   let CH=null;const chart0=GroveCache.once(()=>chartOf(BBr0()));
   function chart(){return FZ?chartOf(FZ):chart0()}
   function chartOf(b){if(!ITEMS)return {};const nyu=school()==='NYU',minors=anyMinor();const k=JSON.stringify([b.chart,b.setup.type,nyu,minors]);
@@ -152,19 +152,31 @@
     if(p.ph){const g=G();const a=agreement();const A=SAG&&a&&SAG.agreements[a];const ph=p.id==='bg-u'?(A&&A.ph&&A.ph.background_pct):g.PH;if(ph)L.push({id:'ph',name:'P&H',pct:+ph,cutoff:null})}
     return L}
 
+  // ---------- lines of people who left (Dec 24, hers): they stay, marked No Longer In People, and count while they're Still Owed. A line's
+  // r.no = Nothing Owed, for the leaving it was set in (grove-gone.js); a locked version keeps what it was locked with
+  const whoIs=r=>{try{return window.GroveGone?GroveGone.of(r,RN):null}catch(x){console.error(x);return null}};
+  const goneOf=r=>{const w=whoIs(r);return w&&w.gone||null};
+  function goneMap(L){const o={};for(const a in L.A)for(const r of L.A[a])if(r.k==='person'){const g=goneOf(r);if(g)o[r.id]=g.key}return o}
+  // {block id: the leaving's key} for a version's lines
+  function goneIn(L){const x=L._v&&BB().vers.find(z=>z.id===L._v);return x&&x.locked&&x.frz?x.frz.gone||{}:goneMap(L)}
+  const oweSt=(rows,id,key)=>{const R=rows.filter(z=>z.k==='line'&&z.pr===id);const n=R.filter(z=>key!=null&&z.no===key).length;return !n?'Still Owed':n===R.length?'Nothing Owed':'Partly Owed'};
+  const leftTag=()=>`<span class="bb-tag bb-left">No Longer In People</span>`;
+  const oweBtn=(id,st,ed)=>`<button type="button" class="bb-owe${st==='Nothing Owed'?' n':''}" data-k="${id}.owe" ${ed?'':'disabled'} onclick="event.stopPropagation();GroveBB.owe('${id}')">${st}</button>`;
+
   // ---------- the calculation
   function calc(Lx,b0){const L=Lx||LN();const prev=FZ;FZ=b0||(L._v?frozenFor(L._v):null)||(L._v?BB():null);try{return calc_(L,b0||FZ)}finally{FZ=prev}}
-  function calc_(L,b0){const C=chart(),g=G(b0);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};
+  function calc_(L,b0){const C=chart(),g=G(b0);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};const GN=FZ&&FZ._frz?FZ.gone||{}:goneMap(L);const not=r=>!!(r.no&&r.pr&&GN[r.pr]!=null&&GN[r.pr]===r.no);
     for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};
         // person headers carry the fringe package and tags for their lines
         rows.forEach(r=>{if(r.k==='person')per[r.id]=r});
-        const base={};rows.forEach(r=>{if(r.k==='line'&&r.u!=='%'&&r.pr){const s=sub(r,g);base[r.pr]=(base[r.pr]||0)+(s||0)}});
+        const base={};rows.forEach(r=>{if(r.k==='line'&&r.u!=='%'&&r.pr&&!not(r)){const s=sub(r,g);base[r.pr]=(base[r.pr]||0)+(s||0)}});
         let gst=[];
         for(const r of rows){if(r.k!=='line'){if(r.k==='group'){const pr=r.pr||'';const par=gst.filter(g=>g.plain&&!g.pr||g.pr===pr).map(g=>g.id);out.gpar[r.id]=par;
               if(+r.n>0)gst.push({id:r.id,left:+r.n,pr});else gst=gst.filter(g=>g.left!==Infinity).concat([{id:r.id,left:Infinity,pr,plain:true}])}continue}
           const rp=r.pr||'';const gs=gst.filter(g=>(g.plain&&!g.pr)||g.pr===rp).map(g=>g.id);const grp=gs[gs.length-1]||null;
           for(const g of gst)if(g.left!==Infinity&&g.pr===rp)g.left--;gst=gst.filter(g=>g.left>0);
           const p=r.pr&&per[r.pr];const tags=[...(r.tg||[]),...((p&&p.tg)||[])];const def=tags.includes('DEFERRED');
+          if(not(r)){const v=r.u==='%'?0:sub(r,g)||0;out.rows[r.id]={s:v,fr:0,t:0,unp:false,def:false,br:[],tags,pk:null,grp,gs,su:0,no:true};continue}
           let s=r.u==='%'?((ev(r.a,g)||0)/100)*(base[r.pr]||0):sub(r,g);const unp=s==null;if(unp){au++;s=0}const su=(r.sub||[]).filter(z=>String(z.d||'').trim()&&sub1(z,g)==null).length;au+=su;
           const pk=r.f||(p&&p.f)||null;let fr=0;const br=[];
           if(!def&&pk&&s){const who=r.pr||r.id;for(const f of frList(pk)){const k=who+'|'+f.id;const done=cum[k]||0;const room=f.cutoff==null?s:Math.max(0,Math.min(s,f.cutoff-done));cum[k]=done+s;const amt=f.flat?(done?0:f.flat):Math.round(room*f.pct)/100;if(f.flat)cum[k]=1;if(f.review)br.push([f.name,null]);else if(amt){fr+=amt;br.push([f.name,amt])}}}
@@ -212,7 +224,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 .bb-ci:hover{border-color:#b9b0a0;background:#fff}.bb-ci:focus{outline:0;border-color:#bd5103;background:#fff}.bb-ci.n{text-align:right}.bb-ci::placeholder{color:#111;opacity:1;font-style:italic}
 .bb-ci:disabled{border-color:transparent;background:transparent}
 .bb-chip{display:inline-block;font-size:10.5px;font-weight:900;padding:0 6px;border:1.5px solid #111;white-space:nowrap;background:#fff;color:#111;margin-left:6px}
-.bb-tag{display:inline-block;font-size:10px;font-weight:900;padding:0 5px;color:#fff;margin-left:6px;letter-spacing:.03em;white-space:nowrap}
+.bb-tag{display:inline-block;font-size:10px;font-weight:900;padding:0 5px;color:#fff;margin-left:6px;letter-spacing:.03em;white-space:nowrap}.bb-left{background:#111;letter-spacing:0}.bb-owe{font:900 10.5px Lato,sans-serif;border:1.5px solid #bd5103;background:#fff;color:#bd5103;padding:1px 7px;margin-left:6px;cursor:pointer;white-space:nowrap;flex:none;min-width:94px;text-align:center}.bb-owe.n{border-color:#111;color:#111}.bb-owe:disabled{cursor:default}
 .bb-src{display:inline-block;font-size:10px;font-weight:900;padding:0 5px;border:1.5px solid #3c4650;color:#3c4650;margin-left:6px}
 .bb-nofr td:nth-child(3):not([colspan]),.bb-nofr th:nth-child(3){display:none}
 .bb-nav tr.bb-sel>td{box-shadow:inset 0 2px 0 #bd5103,inset 0 -2px 0 #bd5103}
@@ -450,16 +462,16 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(f==='note')return `<textarea class="bb-ci bb-note" rows="${Math.max(1,String(v||'').split('\n').length)}" data-k="${r.id}.note" ${ed?'':'disabled'} oninput="this.rows=Math.max(1,this.value.split('\\n').length);GroveBB.cell('${r.id}','note',this.value)" onchange="GroveBB.cell('${r.id}','note',this.value,1)">${e(v??'')}</textarea>`;
       return `<input class="bb-ci ${cls||''}" data-k="${r.id}.${f}" value="${e(shown??'')}" ${fx?`data-f="${e(v)}" data-v="${e(shown??'')}" onfocus="this.value=this.dataset.f" onblur="if(this.dataset.v!=null&&this.value===this.dataset.f)this.value=this.dataset.v"`:''} ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} oninput="GroveBB.cell('${r.id}','${f}',this.value)" onchange="GroveBB.cell('${r.id}','${f}',this.value,1)">`};
     let h=`<h1 class="bb-h1">${e(ac.name)} <span>${a}</span>${info('acct',a,ac.name)}</h1><div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${cols.map((c,i)=>`<th style="background:${th};${['Amount','X','Rate','Subtotal','Total','Fringe %'].includes(c)?'text-align:right':''}">${i===0?plus('line',''):''}${c}${c?info('col',c):''}</th>`).join('')}</tr></thead><tbody>`;
-    const nc=cols.length;const shut=new Set(BB().shut||[]);let inShut=null;
+    const nc=cols.length;const GN=goneIn(L),GO={};for(const r of rows)if(r.k==='person'){const g=goneOf(r);if(g||GN[r.id]!=null)GO[r.id]=GN[r.id]!=null?GN[r.id]:''}const shut=new Set(BB().shut||[]);let inShut=null;
     for(const r of rows){const R=X.rows[r.id]||{};
       if(r.k==='person'||r.k==='group'){if(r.k==='group'&&((r.pr&&shut.has(r.pr))||(X.gpar[r.id]||[]).some(x=>shut.has(x))))continue;inShut=shut.has(r.id)?r.id:null;const sum=rows.filter(z=>(r.k==='person'?z.pr===r.id:X.rows[z.id]&&(X.rows[z.id].gs||[]).includes(r.id))).reduce((s,z)=>s+((X.rows[z.id]||{}).t||0),0);
-        h+=`<tr class="${r.k==='person'?'bb-ph':'bb-gr'}"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td colspan="${nc-3}"><span style="display:inline-flex;gap:8px;align-items:center;width:100%"><input class="bb-ci" style="font-weight:900;max-width:360px" data-k="${r.id}.d" value="${e(r.d||'')}" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','d',this.value,1)">${view.notags?'':(r.tg||[]).map(tagDot).join('')}</span></td>
+        h+=`<tr class="${r.k==='person'?'bb-ph':'bb-gr'}"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td colspan="${nc-3}"><span style="display:inline-flex;gap:8px;align-items:center;width:100%"><input class="bb-ci" style="font-weight:900;max-width:360px" data-k="${r.id}.d" value="${e(r.d||'')}" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','d',this.value,1)">${view.notags?'':(r.tg||[]).map(tagDot).join('')}${GO[r.id]!=null?leftTag()+oweBtn(r.id,oweSt(rows,r.id,GO[r.id]),ed):''}</span></td>
           <td class="n">${money(sum)}</td><td style="text-align:right;white-space:nowrap"><button class="bb-more" aria-label="More" onclick="GroveBB.pop('row:${r.id}',event)">⋯</button><button class="bb-more" style="visibility:visible" aria-label="${shut.has(r.id)?'Expand':'Collapse'}" onclick="GroveBB.shut('${r.id}')">${shut.has(r.id)?'▸':'▾'}</button>${menu&&menu.at==='row:'+r.id?menu.html:''}</td></tr>`;continue}
       if((r.pr&&shut.has(r.pr))||(R.gs||[]).some(x=>shut.has(x)))continue;
       const fi=R.br&&R.br.length?`<span class="bb-ico">${FR_ICON}<span class="tip">${R.br.map(([n,v])=>v==null?`${e(n)} <b>NEEDS REVIEW</b>`:`${e(n)} ${money(v)}`).join('<br>')}</span></span>`:'';
       const fxs=['a','x','r'].map(f=>r[f]).filter(isFx);const ti2=(view.notags?'':(r.tg||[]).map(tagDot).join(''))+(fxs.length?`<span class="bb-ico">${FX_ICON}<span class="tip">${gTip(fxs,g)}</span></span>`:'')+(r.note?`<span class="bb-ico">${NOTE_ICON}<span class="tip">${e(r.note)}</span></span>`:'');const isHL=hl&&usesG(r,hl);
       h+=`<tr class="${isHL?'bb-hl':''}" ondblclick="if(!event.target.closest('.bb-pop'))GroveBB.pop('row:${r.id}',event)"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td style="white-space:nowrap"><span style="display:inline-flex;gap:5px;align-items:center">${fi}${ti2}</span></td>
-        <td class="desc"><span style="display:flex;align-items:center">${inp(r,'d',r.d,'','Description')}${r.vn&&!r.py&&!vendTerms(r.vn)?`<span class="bb-tag" style="background:#b00012" title="${e(r.vn)} · payment terms not known yet, so it pays at booking">TERMS?</span>`:''}${(()=>{const u=unconfirmed(r,r.pr&&rows.find(x=>x.id===r.pr)?rows.find(x=>x.id===r.pr).d:'');return u?`<span class="bb-tag" style="background:#b86e00" title="Rate Library: ${e(u.what||'')} ${money(+u.amount)}${u.qb?' · quoted by '+e(u.qb):''} · not confirmed in writing">QUOTE</span>`:''})()}${r.py==='parts'&&(r.pp||[]).length&&partsSum(r)!==100?`<span class="bb-tag" style="background:#b86e00" title="Paid in parts · the parts add to ${partsSum(r)}%">PARTS ${partsSum(r)}%</span>`:''}</span></td>
+        <td class="desc"><span style="display:flex;align-items:center">${inp(r,'d',r.d,'','Description')}${r.vn&&!r.py&&!vendTerms(r.vn)?`<span class="bb-tag" style="background:#b00012" title="${e(r.vn)} · payment terms not known yet, so it pays at booking">TERMS?</span>`:''}${(()=>{const u=unconfirmed(r,r.pr&&rows.find(x=>x.id===r.pr)?rows.find(x=>x.id===r.pr).d:'');return u?`<span class="bb-tag" style="background:#b86e00" title="Rate Library: ${e(u.what||'')} ${money(+u.amount)}${u.qb?' · quoted by '+e(u.qb):''} · not confirmed in writing">QUOTE</span>`:''})()}${r.py==='parts'&&(r.pp||[]).length&&partsSum(r)!==100?`<span class="bb-tag" style="background:#b86e00" title="Paid in parts · the parts add to ${partsSum(r)}%">PARTS ${partsSum(r)}%</span>`:''}${r.pr&&GO[r.pr]!=null?oweBtn(r.id,R.no?'Nothing Owed':'Still Owed',ed):''}</span></td>
         ${r.sub&&r.sub.length?`<td colspan="4" style="text-align:right"><button class="bb-btn s" onclick="GroveBB.sheet('${r.id}')">${r.sub.length} item${r.sub.length===1?'':'s'}${R.su?` · ${R.su} unpriced`:''} ▸</button></td>`:`<td style="width:70px">${inp(r,'a',r.a,'n',r.u==='%'?'%':'1')}</td><td style="width:84px"><select class="bb-ci bb-usel" data-k="${r.id}.u" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','u',this.value,1)">${unitOpts(r.u)}</select></td>
         <td style="width:56px">${inp(r,'x',r.x,'n','1')}</td><td style="width:104px">${r.u==='%'?`<span class="bb-f" title="Of this person's fee items">${money((R.s||0)/((ev(r.a,g)||100)/100)||0)}</span>`:inp(r,'r',rateShow(r.r),'n','Unpriced')}</td>`}
         <td class="n">${R.unp?'':money(R.s)}</td>${V2.efp?`<td class="n">${R.s?pctS(R.fr/R.s*100):''}</td>`:''}${V2.note?`<td>${inp(r,'note',r.note,'','')}</td>`:''}<td class="n" style="font-weight:700">${R.def?`<span title="Deferred · not in total">${money(R.s)}</span>`:money(R.t)}</td>
@@ -471,7 +483,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     h+=`</tbody></table></div>`;if(rows.length&&ed)h+=`<div><select class="bb-fld" aria-label="Copy this account's lines to" onchange="GroveBB.copyAcct(this.value);this.value=''"><option value="">Copy lines to…</option>${acctOptsAll(chart(),L)}</select></div>`;return h}
 
   // ---------- the "+" pop-up at detail level: built-in items (or a person's phases), new item, group
-  function people(){const h=H(),out=[];try{for(const r of h.all('pp')){const d=r.d||{};if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',dept:x.dept||'',kind:'crew',union:d.union||''}))}
+  function people(){const h=H(),out=[];try{for(const r of h.all('pp')){if(window.GroveGone&&!GroveGone.live(r.id))continue;const d=r.d||{};if(d.kind==='crew'){const nm=d.name||'';(d.roles||[]).forEach(x=>out.push({id:r.id,name:nm,role:x.title||'',dept:x.dept||'',kind:'crew',union:d.union||''}))}
         else if(d.kind==='cast'){const c=(typeof CAST!=='undefined'&&CAST[d.ck])||{};out.push({id:r.id,name:d.name||c.actor||'',role:c.ch||d.role||'',kind:'cast',ck:d.ck,sup:castSup(d.ck),hire:GroveHire.ofCast(d.ck),union:d.union||''})}else if(d.role)out.push({id:r.id,name:d.name||'',role:d.role,kind:'dp',hire:GroveHire.ofRole(d.role),union:d.union||''})}}catch(x){}
     try{for(const k in CAST)if(!out.find(p=>p.kind==='cast'&&String(p.ck)===String(k)))out.push({id:'cast:'+k,name:CAST[k].actor||'',role:CAST[k].ch||'',kind:'cast',ck:k,sup:castSup(k),hire:GroveHire.ofCast(k),union:''})}catch(x){}
     return out.filter(p=>p.name||p.role)}
@@ -550,14 +562,16 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     return out}
   // People in the budget: a person block carries pid (and prl, the role it's for)
   function inBudget(p,L){L=L||LN();const n=people().filter(x=>x.id===p.id).length;const rl=RN(p.role);
-    for(const a in L.A)for(const r of L.A[a])if(r.k==='person'&&r.pid&&r.pid===p.id&&(r.prl?r.prl===rl:(n<=1||RN(r.d).includes(rl))))return true;return false}
+    for(const a in L.A)for(const r of L.A[a])if(r.k==='person'&&r.pid&&(w=>w&&w.pid===p.id&&!w.gone)(whoIs(r))&&(r.prl?r.prl===rl:(n<=1||RN(r.d).includes(rl))))return true;return false}
   // a counted placeholder ("Director of Photography 1") in that account, not yet anyone's
   const isHolder=(r,ac)=>r.k==='person'&&!r.pid&&new RegExp('^'+String(ac.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' \\d+$').test(r.d||'');
   // put a person in an account: they take over a placeholder (keeping its lines and rates), or get a block with a Shoot line
   function placePerson(L,p,code,linkOnly){const ac=acctOf(code);if(!ac)return false;const rows=L.A[code]=L.A[code]||[];const nm=[p.role,p.name].filter(Boolean).join(' · ');
-    const h=rows.find(r=>isHolder(r,ac));if(h){h.pid=p.id;h.prl=RN(p.role);h.d=nm;return true}if(linkOnly)return false;
+    const h=rows.find(r=>isHolder(r,ac));if(h){h.pid=p.id;h.pt=Date.now();h.prl=RN(p.role);h.d=nm;return true}if(linkOnly)return false;
+    // their own lines from before they left (someone removed before their name was kept): linked again, never a second set
+    const low=x=>String(x||'').trim().toLowerCase();const old=p.name&&rows.find(r=>r.k==='person'&&goneOf(r)&&!goneOf(r).n&&low(r.d)===low(nm));if(old){old.pid=p.id;old.pt=Date.now();old.prl=RN(p.role);return true}
     const nyu=school()==='NYU';const castA=ac.labor==='cast';const sagM=castA&&agreement()&&/SAG-AFTRA Member/i.test(p.union||'');const pid=nid();
-    rows.push({id:pid,k:'person',pid:p.id,prl:RN(p.role),d:nm,f:sagM?'sag':ac.package||(ac.labor==='bg'?'bg-nu':'crew-nu'),tg:sagM&&agreement()==='STUDENT'?['DEFERRED','SAG-AFTRA']:sagM?['SAG-AFTRA']:nyu&&!castA?['OUTSIDE CREW']:[]});
+    rows.push({id:pid,k:'person',pid:p.id,pt:Date.now(),prl:RN(p.role),d:nm,f:sagM?'sag':ac.package||(ac.labor==='bg'?'bg-nu':'crew-nu'),tg:sagM&&agreement()==='STUDENT'?['DEFERRED','SAG-AFTRA']:sagM?['SAG-AFTRA']:nyu&&!castA?['OUTSIDE CREW']:[]});
     rows.push({id:nid(),k:'line',pr:pid,ph:'Shoot',d:'Shoot',a:phaseDays('Shoot',p),u:'Days',x:1,r:''});return true}
   // everyone in People not yet in the budget, with the account they'd go on
   function peopleWaiting(){const b=BB();if(!b.setup.done)return [];const L=LN(),A=laborAccts(),inc=b.inc||{};const seen=new Set(),out=[];
@@ -615,8 +629,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     ids=new Set(ids);const nm=new Set((nms||[]).map(x=>String(x||'').trim().toLowerCase()).filter(Boolean));
     for(const v of BB().vers){if(v.locked)continue;const L0=h.sens('bbl~'+v.id);if(!L0||!L0.A)continue;const L=JSON.parse(JSON.stringify(L0));let n=0;
       // a block typed by hand for them ("Walt · Harold Brenner") counts as theirs too
-      const mv=[];for(const a of Object.keys(L.A)){const P=new Set((L.A[a]||[]).filter(r=>r.k==='person'&&(ids.has(r.pid)||(!r.pid&&from.includes(a)&&nm.has(String(r.d||'').trim().toLowerCase())))).map(r=>r.id));if(!P.size)continue;
-        for(const r of L.A[a])if(P.has(r.id)&&to&&r.pid){r.pid=to.pid;r.prl=RN(to.role);n++}
+      const mv=[];for(const a of Object.keys(L.A)){const P=new Set((L.A[a]||[]).filter(r=>r.k==='person'&&!goneOf(r)&&(ids.has(r.pid)||(!r.pid&&from.includes(a)&&nm.has(String(r.d||'').trim().toLowerCase())))).map(r=>r.id));if(!P.size)continue;
+        for(const r of L.A[a])if(P.has(r.id)&&to&&r.pid){r.pid=to.pid;r.pt=Date.now();r.prl=RN(to.role);n++}
         if(!tc||a===tc||!from.includes(a))continue;const mine=r=>P.has(r.id)||P.has(r.pr);mv.push(...L.A[a].filter(mine));L.A[a]=L.A[a].filter(r=>!mine(r));n++}
       if(mv.length)L.A[tc]=(L.A[tc]||[]).concat(mv);if(n)h.sensPut('bbl~'+v.id,'money',L)}
     if(window.GroveBoard&&GroveBoard.tool()==='budget')render()}
@@ -692,6 +706,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
 
   let dragId=null,gT=null,cT=null;
   const api={agreement:()=>agreement(),PAYS,MILES,partsSum,vendTerms,saveVend,linePays,
+    // Still Owed (counts) or Nothing Owed (stays, out of the total): the person's row sets all their lines, a line sets itself
+    owe(id){mutL(L=>{const rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return false;const blk=r.k==='person'?r:rows.find(x=>x.id===r.pr);const g=blk&&goneOf(blk);if(!g)return false;
+      const set=r.k==='person'?rows.filter(x=>x.k==='line'&&x.pr===r.id):[r];const off=set.every(x=>x.no===g.key);for(const x of set)if(off)delete x.no;else x.no=g.key},1)},
     parts(id,k,i,v){if(!canEdit())return;const L=LN(),rows=L.A[curA]||[];const r0=rows.find(x=>x.id===id);if(!r0)return;if(k==='open'){menu=null;pop('row:'+id);return}mutL(Lx=>{const r=(Lx.A[curA]||[]).find(x=>x.id===id);if(!r)return;let P=(r.pp||[]).map(x=>Object.assign({},x));
       if(k==='pre'){P=PPRE[i][1].map(([p,at])=>({p,at}))}else if(k==='add'){const left=Math.max(0,100-P.reduce((a,x)=>a+(+x.p||0),0));P.push({p:left||0,at:'delivery'})}else if(k==='del')P.splice(i,1);else if(k==='p'){const n=parseFloat(String(v).replace(/[%\s]/g,''));P[i].p=isNaN(n)?0:Math.max(0,Math.round(n*100)/100)}else if(k==='at')P[i].at=v;
       r.pp=P;r.py='parts'},1);menu=null;pop('row:'+id)},basis,BASES,vendorNames,
@@ -752,7 +769,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     addAcct(after,top,nm){const C=chart();const cat=top?after:(acctOf(after)||{}).cat||after;const used=Object.keys(C[cat].acc).map(Number);let code=top?Math.max(...used.concat(+cat))+1:+after+1;while(used.includes(code))code++;
       if(!nm){menu=null;const L0=LN();const hid=Object.values(C[cat].acc).filter(x=>!inUse(x.code,L0,x)).sort((p,q)=>+p.code-+q.code).map(x=>({l:x.name,s:String(x.code),fn:()=>api.show('acct',x.code)}));ask('Account name','',n=>api.addAcct(after,top,n),hid);return}mutBB(b=>{b.chart.accts[code]={name:nm.slice(0,60),cat,added:true,show:true}},1);menu=null;if(top){lvl='cat';cur=cat}},
     addQ(v,isNew){addAt.q=v;api._q=v;GroveKeep.calm('',()=>{if(addAt)render2()})},_q:'',
-    addWho(pid,typed){const P=people();const p=pid?P.find(x=>x.id===pid):{id:'',name:typed||'',role:typed||'',kind:'crew'};const ac=acctOf(curA);const L=LN();const ex=(L.A[curA]||[]).find(r=>r.k==='person'&&pid&&r.pid===pid);
+    addWho(pid,typed){const P=people();const p=pid?P.find(x=>x.id===pid):{id:'',name:typed||'',role:typed||'',kind:'crew'};const ac=acctOf(curA);const L=LN();const ex=(L.A[curA]||[]).find(r=>r.k==='person'&&pid&&(w=>w&&w.pid===pid&&!w.gone)(whoIs(r)));
       addAt.person=p;addAt.block=ex?ex.id:null;addAt.pick=[];addAt.unpaid=false;render2()},
     addPick(x,on){const s=new Set(addAt.pick);on?s.add(x):s.delete(x);addAt.pick=[...s];render2()},
     addAll(on){const ac=acctOf(curA);if(isLabor(ac)){const L=LN();const have=new Set((L.A[curA]||[]).filter(r=>r.pr&&r.pr===addAt.block).map(r=>r.ph));addAt.pick=on?phOf(ac).filter(x=>!have.has(x)):[]}
@@ -762,7 +779,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     addGo(){const ac=acctOf(curA);const st=addAt;if(!st)return;const g=G();
       mutL(L=>{const rows=L.A[curA]=L.A[curA]||[];let i=st.after?rows.findIndex(x=>x.id===st.after):-1;const ins=[];
         if(isLabor(ac)){const p=st.person;const nyu=school()==='NYU';const castA=ac.labor==='cast';const sagM=castA&&agreement()&&/SAG-AFTRA Member/i.test(p.union||'');let blk=st.block;
-          if(!blk){blk=nid();ins.push({id:blk,k:'person',pid:p.id||'',d:[p.role,p.name].filter(Boolean).join(' · '),f:st.unpaid?(nyu?'school':'loanout'):(sagM?'sag':ac.package||(ac.labor==='bg'?'bg-nu':'crew-nu')),
+          if(!blk){blk=nid();ins.push({id:blk,k:'person',pid:p.id||'',...(p.id?{pt:Date.now()}:{}),d:[p.role,p.name].filter(Boolean).join(' · '),f:st.unpaid?(nyu?'school':'loanout'):(sagM?'sag':ac.package||(ac.labor==='bg'?'bg-nu':'crew-nu')),
             tg:st.unpaid?[]:(sagM&&agreement()==='STUDENT'?['DEFERRED','SAG-AFTRA']:sagM?['SAG-AFTRA']:nyu&&!castA?['OUTSIDE CREW']:[])})}
           for(const ph of st.pick){const it=!(ac.phases||[]).length&&(ac.items||[]).find(x=>x.name===ph);if(it){const wk=/week/i.test(it.unit||'');ins.push({id:nid(),k:'line',pr:blk,ph,d:ph,a:it.unit==='Allow'?1:wk?(ph==='Shoot'?'SW':ph==='Post'?'POST':''):phaseDays(ph,p),u:it.unit==='Allow'?'Allow':wk?'Weeks':'Days',x:1,r:st.unpaid?0:''});continue}
             const isW=ph==='Post';const d=phaseDays(ph,p);
@@ -788,7 +805,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
     pane:()=>{addCss();try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){}return pageHTML()},addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
-    get tab_(){return tab},hireMove,presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
+    get tab_(){return tab},hireMove,presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,whoIs,goneOf,goneIn,oweSt,get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
     showF(){SHOWF=!SHOWF;render2()},navTo(code){const R=navRows();selI=R.findIndex(r=>r.innerText.trim().replace(/^\+\s*/,'').startsWith(String(code)));markSel()},
     go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   let selI=-1;

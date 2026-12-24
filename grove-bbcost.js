@@ -65,7 +65,7 @@
       <tr><th style="background:${th};width:70px">Acct #</th><th style="background:${th}">Account</th>${['Budget','Actual','Committed','To complete','Estimated final','Variance'].map(c=>`<th style="background:${th};text-align:right">${c}</th>`).join('')}</tr>
       <tr><td style="font-weight:900">${det}</td><td style="font-weight:700">${e(o.name)}</td>${nums(o,det)}</tr>
       <tr class="bb-sub"><td colspan="9">Budget · ${e((B().BB().vers.find(v=>v.id===R.bv)||{}).name||'')}</td></tr>`;
-    for(const r of (L.A[det]||[]).filter(r=>r.k==='line')){const z=X.rows[r.id]||{};h+=`<tr><td></td><td>${e(r.d||'')}${(z.tags||[]).map(B().tagHTML).join('')}</td><td class="n">${z.def?'':money(z.t)}</td><td colspan="5"></td></tr>`}
+    for(const r of (L.A[det]||[]).filter(r=>r.k==='line')){const z=X.rows[r.id]||{};h+=`<tr><td></td><td>${e(r.d||'')}${(z.tags||[]).map(B().tagHTML).join('')}</td><td class="n">${z.def||z.no?'':money(z.t)}</td><td colspan="5"></td></tr>`}
     h+=`<tr class="bb-sub"><td colspan="9">Actual · Expenses</td></tr>`+(E.map(r=>`<tr><td>${X_().md(r.dt)||'Day '+e(r.dpr||'')}</td><td>${e(r.ven)}${r.desc?' · '+e(r.desc):''}${r.dpr?tag('DPR'):''}</td><td></td><td class="n">${X_().sm(r.amt)}</td><td colspan="4"></td></tr>`).join('')||`<tr><td></td><td colspan="8">None yet</td></tr>`);
     if(V.length)h+=`<tr class="bb-sub"><td colspan="9">Committed · Vendor payments</td></tr>`+V.map(v=>`<tr><td>${X_().md(v.due)}</td><td>${e(v.ven)}${tag(v.kind||'DUE')}</td><td></td><td></td><td class="n">${money(num(v.amt)||0)}</td><td colspan="3"></td></tr>`).join('');
     return h}

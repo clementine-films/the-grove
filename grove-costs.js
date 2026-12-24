@@ -39,9 +39,9 @@
     for(const f of found()){const hit=lineSrc(L,f.key);const now={a:f.a,r:f.r??null,u:f.u};
       if(hit){const r=hit[1];const was={a:num(r.a)??r.a,r:num(r.r),u:r.u};if(+was.a===+now.a&&(now.r==null||was.r===now.r)&&(now.r==null||was.u===now.u))continue;push(Object.assign({},f,{acct:hit[0],was,now}))}
       else push(Object.assign({},f,{now}))}
-    for(const a in L.A)for(const p of L.A[a]){if(p.k!=='person'||!p.pid)continue;const ln=L.A[a].find(r=>r.pr===p.id&&r.k!=='person'&&(r.ph==='Shoot'||/^shoot$/i.test(r.d||'')));if(!ln||(ln.sub&&ln.sub.length))continue;
-      const d=daysOf(p.pid),x=num(ln.a);if(d!=null&&x!=null&&x!==d&&/^day/i.test(ln.u||'Days'))push({key:'days:'+p.id,from:'Schedule',what:p.d+' · Shoot',acct:a,was:{a:x,u:'Days'},now:{a:d,u:'Days'},pid:p.id,lid:ln.id,f:'a',go:"GroveShell.tool('sched','Schedule')"});
-      const o=offerFor(p.pid);if(o){const r=num(o.r),per=o.per||'Day';const same=num(ln.r)===r;if(!same)push({key:'rate:'+p.id,from:'Casting',what:p.d+' · Offer',acct:a,was:num(ln.r)==null?null:{r:num(ln.r)},now:{r,per},pid:p.id,lid:ln.id,f:'r',go:"GroveShell.tool('people','Casting')"})}}
+    for(const a in L.A)for(const p of L.A[a]){if(p.k!=='person'||!p.pid)continue;const W=b0.whoIs(p);if(!W||W.gone)continue;const ln=L.A[a].find(r=>r.pr===p.id&&r.k!=='person'&&(r.ph==='Shoot'||/^shoot$/i.test(r.d||'')));if(!ln||(ln.sub&&ln.sub.length))continue;
+      const d=daysOf(W.pid),x=num(ln.a);if(d!=null&&x!=null&&x!==d&&/^day/i.test(ln.u||'Days'))push({key:'days:'+p.id,from:'Schedule',what:p.d+' · Shoot',acct:a,was:{a:x,u:'Days'},now:{a:d,u:'Days'},pid:p.id,lid:ln.id,f:'a',go:"GroveShell.tool('sched','Schedule')"});
+      const o=offerFor(W.pid);if(o){const r=num(o.r),per=o.per||'Day';const same=num(ln.r)===r;if(!same)push({key:'rate:'+p.id,from:'Casting',what:p.d+' · Offer',acct:a,was:num(ln.r)==null?null:{r:num(ln.r)},now:{r,per},pid:p.id,lid:ln.id,f:'r',go:"GroveShell.tool('people','Casting')"})}}
     return out}
   const n=()=>{try{return waiting().length}catch(x){return 0}};
   const txt=v=>{if(!v)return '—';const P=[];if(v.a!=null)P.push(v.u==='Flat'?'Flat':`${v.a} ${v.u==='Days'?(+v.a===1?'day':'days'):v.u==='Each'?(+v.a===1?'trip':'trips'):String(v.u||'').toLowerCase()}`);if(v.r!=null)P.push($$(v.r)+(v.per?' '+(v.per==='Flat'?'flat':'a '+v.per.toLowerCase()):''));return P.join(' × ')};
