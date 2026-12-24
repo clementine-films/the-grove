@@ -19,7 +19,7 @@ async function install(){const c=await caches.open(CACHE);
   const todo=SHELL.slice();await Promise.all([0,1,2,3,4,5].map(async()=>{while(todo.length){const u=todo.shift();const had=old&&sums[u==='./'?'index.html':u]===sumOf(u)&&await old.match(u);await c.put(u,had||await get(u))}}));
   if(old)for(const q of await old.keys())if(FONTS.test(q.url)){const m=await old.match(q);if(m)await c.put(q,m)}
   await c.put('__stamp',new Response(JSON.stringify(STAMP.f)))}
-self.addEventListener('install',e=>{e.waitUntil(install().then(()=>self.skipWaiting()));});
+self.addEventListener('install',e=>{e.waitUntil(caches.has(CACHE).then(had=>install().catch(async x=>{if(!had)await caches.delete(CACHE);throw x})).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 function fresh(req){return caches.open(CACHE).then(c=>new Promise(res=>{let done=false;const fall=()=>c.match(req,{ignoreSearch:true}).then(m=>m&&!done&&(done=true,res(m)));
   const t=setTimeout(fall,4000);

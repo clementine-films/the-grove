@@ -212,8 +212,8 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
       if(cur&&!cur.x&&!cur._parts&&(!o.t||o.t===cur.t)&&(cur._j===j||cur._j&&O.eq(parse(cur._j),parse(j))))return 'same';
       const r={id,ar,w,t:o.t||(cur&&cur.t),d:o.d,_j:j,up:Date.now(),by:uid,x:false,_local:Date.now(),_b:cur&&!cur.x?(cur._b!==undefined?cur._b:null):null,_nf:cur?cur._nf:0,_full:!!(cur&&(cur.x||cur._parts||cur._full))};
       // opening a page writes nothing: what a tool works out on its own while opening is kept here and saved
-      // with the person's first real change
-      if(holding){r._held=true;H.records.set(id,r);owedQ.set(id,r);return true}
+      // with the person's first real change. An uploaded file is always the person's own, however long it took to read
+      if(holding&&!FILES.has(o.t||r.t)){r._held=true;H.records.set(id,r);owedQ.set(id,r);return true}
       undoNote(id,cur,r);H.records.set(id,r);H._q.set(id,r);payOwed();flushSoon();return true};
     let holding=false;const owedQ=new Map();
     function payOwed(){if(!owedQ.size)return;for(const [id,r] of owedQ){if(H.records.get(id)===r&&!H._q.has(id)){delete r._held;H._q.set(id,r)}}owedQ.clear()}
