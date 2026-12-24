@@ -33,6 +33,28 @@ service cloud.firestore {
         || (list.size() > 2 && gvIn(list[2], key, need)));
     }
 
+    // a live share link to a plan (Shot Plot, below) may be brought up to date by whoever may edit that plan. Never a frozen one (fz),
+    // one that is off, or one that has expired. For a plan of one's own the link has to be its owner's: the production says who
+    // owns each plan it lists (settings.sp[].by), so a link someone else made with that plan's id is refused.
+    function gvBy(l, key, o) {
+      return (l.size() > 0 && l[0].id == key && l[0].by == o) || (l.size() > 1 && l[1].id == key && l[1].by == o)
+        || (l.size() > 2 && l[2].id == key && l[2].by == o) || (l.size() > 3 && l[3].id == key && l[3].by == o)
+        || (l.size() > 4 && l[4].id == key && l[4].by == o) || (l.size() > 5 && l[5].id == key && l[5].by == o);
+    }
+    function gvInBy(q, key, o) {
+      let d = get(/databases/$(database)/documents/productions/$(q)).data;
+      return gvMay(d, 'e') && gvBy(d.settings.sp, key, o);
+    }
+    function shOwn(o, plan) {
+      let list = get(/databases/$(database)/documents/users/$(o)/shotplot-link/$(plan)).data.grove;
+      return (list.size() > 0 && gvInBy(list[0], plan, o)) || (list.size() > 1 && gvInBy(list[1], plan, o))
+        || (list.size() > 2 && gvInBy(list[2], plan, o));
+    }
+    function shLive(d) {
+      return request.auth != null && d.get('tool', '') == 'shotplot' && !('fz' in d) && isOpen(d)
+        && (spTeam(d) ? (spEdit(pjOf(d)) || spLk(pjOf(d), 'e')) : shOwn(d.owner, d.project));
+    }
+
     // a plan of one's own, opened by the people on a linked production. The plan's owner keeps everything through the rule above.
     //   plot/{meta|sc_|su_|sh_|it_}  one record per scene, setup, shot and item, as a team plan keeps them     img/{key}     pc/{id} comments
     match /users/{uid}/shotplot/{plan} {
@@ -82,6 +104,9 @@ service cloud.firestore {
       // the person who made a team plan's link, no Owner: turning it off is all they can still do to it
       allow update: if spTeam(resource.data) && isOwner(resource.data) && request.resource.data.off == true
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['off', 'updated']);
+      // someone who may edit the plan brings a live link up to date: what it shows, never whose it is, which plan, or whether it's on
+      allow update: if shLive(resource.data)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'n', 'im', 'h', 'rev', 'updated', 'v']);
       allow delete: if mayShare(resource.data) || (spTeam(resource.data) && isOwner(resource.data));
 
       match /parts/{k} {
@@ -89,6 +114,7 @@ service cloud.firestore {
                    || mayShare(get(/databases/$(database)/documents/shares/$(id)).data);
         allow write: if mayShare(get(/databases/$(database)/documents/shares/$(id)).data);
         allow delete: if isOwner(get(/databases/$(database)/documents/shares/$(id)).data);
+        allow create, update, delete: if shLive(get(/databases/$(database)/documents/shares/$(id)).data);
       }
     }
 
@@ -373,13 +399,20 @@ service cloud.firestore {
         allow read: if gSee(resource.data.ar);
         allow create: if gOwn()
           || (gEdit(request.resource.data.w) && (request.resource.data.ar == 'base' || request.resource.data.ar in gMe().get('ed', [])));
+        // the linked script's copy (sdsrc) when the script is a team project in Script Desk: `pj` names the project, put there by someone
+        // who may edit it here. From then on the project's Owners and Editors keep that one record current, on this production or not
+        function gScript() { return r == 'sdsrc' && resource.data.get('pj', '') != '' && canEdit(resource.data.pj); }
         allow update: if gOwn()
           || (gEdit(resource.data.w) && request.resource.data.w == resource.data.w && request.resource.data.ar == resource.data.ar);
+        allow update: if gScript() && request.resource.data.get('pj', '') == resource.data.pj && request.resource.data.by == request.auth.uid
+          && request.resource.data.w == resource.data.w && request.resource.data.ar == resource.data.ar && request.resource.data.t == resource.data.t
+          && request.resource.data.x == false;
         allow delete: if gOwn();
         // large records (a linked script's copy, saved versions) are kept in pieces
         match /parts/{k} {
           allow read: if gSee(get(/databases/$(database)/documents/productions/$(p)/rec/$(r)).data.ar);
           allow write: if gEdit(get(/databases/$(database)/documents/productions/$(p)/rec/$(r)).data.w);
+          allow create, update: if r == 'sdsrc' && canEdit(get(/databases/$(database)/documents/productions/$(p)/rec/$(r)).data.get('pj', ''));
         }
       }
 
