@@ -123,7 +123,7 @@ await tool('live','Pace');await ev(()=>GroveLive.paceScope('all'));await W(800);
 await tool('seq','Shot List');await page.selectOption('#rvDay','4');await W(800);
 ok(await has('.rv-v:has-text("As shot")'),'As shot version listed');ok(/Pink|Yellow/.test(await ev(()=>GroveRev.versions(4).find(v=>v.kind==='as').c[0]))||true,'');
 ok(await ev(()=>GroveRev.versions(4).find(v=>v.kind==='as').c[0])==='Pink','As shot takes the next color (Pink after Blue)');
-for(let i=0;i<2;i++){await click('.rv-v:has-text("As shot")',800);ok(/As shot/.test(await page.textContent('.rv-head h2')),'open As shot '+i);ok(await page.$eval('tr:has(td.nm:has-text("6A"))',e=>/Handheld/.test(e.textContent)&&/Sticks/.test(e.querySelector('s')?e.querySelector('s').textContent:'')),'6A rig change shown with old value '+i);
+for(let i=0;i<2;i++){await click('.rv-v:has-text("As shot")',800);ok(/As Shot/.test(await page.textContent('.rv-head h2')),'open As shot '+i);ok(await page.$eval('tr:has(td.nm:has-text("6A"))',e=>/Handheld/.test(e.textContent)&&/Sticks/.test(e.querySelector('s')?e.querySelector('s').textContent:'')),'6A rig change shown with old value '+i);
   ok(!(await has('.rv-t input')),'As shot is read-only '+i);ok(!(await has('button:has-text("+ Revise Day 4")')),'no revising a shot day '+i);await click('.rv-v:has-text("Shot List")',600)}
 await click('.rv-v:has-text("As shot")',800);ok(!(await page.$eval('tr:has(td.nm:has-text("14B"))',e=>e.querySelector('td.ast').textContent.includes('*'))),'14B lens follows the current revision (not marked)');await shot('07-as-shot');
 await click('.rv-head button:has-text("Compare")',900);ok(/Rig/.test(await page.textContent('#main')),'compare Blue vs As shot');await click('.rv-cmp button:has-text("Close")',600);

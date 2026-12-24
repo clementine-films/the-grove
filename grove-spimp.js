@@ -293,10 +293,10 @@
   // Suggested (grove-suggest.js): the shots drawn in a linked plan that the Shot List doesn't have, scene by scene
   function suggested(){const out=[];if(typeof SEQ==='undefined'||!SEQ||!SEQ.shots)return out;const h=H(),M=byX();if(!h)return out;
     for(const l of links()){const ix=idx(l.id);if(!ix)continue;const st=(SEQ.spl||{})[l.id]||{},rec=(h.get('sps~'+l.id)||{}).d||{},no=rec.delu||{};
-      // a new plan's own first scene, never given a heading, holds a 1A nobody made
-      const own=(sc,s)=>/^\W*(INT|EXT)\.? LOCATION\b/i.test(sc.head||'')&&!s.d&&!s.ln&&!s.rg&&!s.cs&&(!s.sz||s.sz==='MS')&&(!s.mv||s.mv==='Static');
+      // a scene in Shot Plot starts with a shot nobody made. Until something is written or drawn in it, it isn't suggested
+      const own=s=>!s.d&&!s.ln&&!s.rg&&!s.cs&&(!s.sz||s.sz==='MS')&&(!s.mv||s.mv==='Static');
       for(const sc of ix.scenes){const m=sceneOf(l.id,sc);if(m.k==null)continue;for(const su of sc.setups){if((st.out||[]).includes(su.id)||gone(l.id,su.id))continue;
-          for(const o of shotKeys(sc,su,m.k)){const s=o.s;if(!s.id||s.g&&s.g.pid===h.id||no[s.id]||linkedX(l.id,s,M)||own(sc,s))continue;
+          for(const o of shotKeys(sc,su,m.k)){const s=o.s;if(!s.id||s.g&&s.g.pid===h.id||no[s.id]||linkedX(l.id,s,M)||own(s))continue;
             const L=lidOf(l.id,su);out.push({id:'sp:'+l.id+'~'+s.id,sc:m.k,sh:o.sh,name:String(s.num),key:l.id,s,su,L})}}}}
     return out}
   // a shot taken out of an imported setup: it keeps its link until its Light ID has taken that in, or been told not to
