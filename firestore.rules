@@ -1,4 +1,6 @@
 rules_version = '2';
+// THE ONE RULE SET for the "clementine-films" Firebase project: Script Desk, Shot Plot and The Grove.
+// The same file is kept in script-desk and the-grove. A project has one rule set, so always publish the whole file.
 service cloud.firestore {
   match /databases/{database}/documents {
     // Each signed-in person can read and write only their own folder: users/{their id}/...
@@ -8,21 +10,29 @@ service cloud.firestore {
 
     // Share links (Script Desk "Share script", Shot Plot "Share plan").
     // Anyone with a link's id can open it while it's on and not expired; nobody can list other people's links.
-    // Only the person who made a link can change, turn off or delete it.
+    // Only the person who made a link can change, turn off or delete it. A link to a team script (pj = the project) belongs to the
+    // project: its Owners make, change and delete it, and nobody else on the team can.
     function isOwner(d) { return request.auth != null && d.owner == request.auth.uid; }
     function isOpen(d) { return d.off != true && (d.expiresMs == 0 || d.expiresMs == null || d.expiresMs > request.time.toMillis()); }
 
+    function pjOf(d) { return d.get('pj', ''); }
+    function pjBoss(q) { return request.auth != null && request.auth.uid in get(/databases/$(database)/documents/projects/$(q)).data.owners; }
+    function mayShare(d) { return pjOf(d) == '' ? isOwner(d) : pjBoss(pjOf(d)); }
+
     match /shares/{id} {
-      allow get: if isOpen(resource.data) || isOwner(resource.data);
-      allow list: if request.auth != null && resource.data.owner == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
-      allow update: if isOwner(resource.data) && request.resource.data.owner == resource.data.owner;
-      allow delete: if isOwner(resource.data);
+      allow get: if isOpen(resource.data) || isOwner(resource.data) || mayShare(resource.data);
+      allow list: if request.auth != null && (resource.data.owner == request.auth.uid || (resource.data.pj != '' && pjBoss(resource.data.pj)));
+      // a Script Desk link always says whether it's a team script's (pj is there, empty for a script of one's own)
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid && mayShare(request.resource.data)
+                    && (request.resource.data.get('tool', '') != 'scriptdesk' || 'pj' in request.resource.data);
+      allow update: if mayShare(resource.data) && mayShare(request.resource.data) && request.resource.data.owner == resource.data.owner
+                    && (pjOf(resource.data) == '' || pjOf(request.resource.data) == pjOf(resource.data));
+      allow delete: if mayShare(resource.data);
 
       match /parts/{k} {
         allow get: if isOpen(get(/databases/$(database)/documents/shares/$(id)).data)
-                   || isOwner(get(/databases/$(database)/documents/shares/$(id)).data);
-        allow write: if isOwner(get(/databases/$(database)/documents/shares/$(id)).data);
+                   || mayShare(get(/databases/$(database)/documents/shares/$(id)).data);
+        allow write: if mayShare(get(/databases/$(database)/documents/shares/$(id)).data);
       }
     }
 
@@ -35,6 +45,8 @@ service cloud.firestore {
     function role(p) { return pdoc(p).members[request.auth.uid].sd; }
     function canEdit(p) { return isMem(p) && (isOwnerP(p) || role(p) in ['o', 'e']); }
     function canNote(p) { return isMem(p) && (isOwnerP(p) || role(p) in ['o', 'e', 'c']); }
+    // the Owner's setting (edAccept, off unless set): Editors may add a draft, for accepting Markup suggestions
+    function edDraft(p) { return isMem(p) && role(p) == 'e' && pdoc(p).get('edAccept', false) == true; }
     function sensOK(p, a, lv) {
       let m = pdoc(p).members[request.auth.uid];
       return isOwnerP(p) || (a in m.sens && (lv == 'v' ? m.sens[a] in ['v', 'e'] : m.sens[a] == 'e'));
@@ -69,22 +81,34 @@ service cloud.firestore {
         && !(uid in request.resource.data.members);
     }
 
+    // an Editor adding a draft puts it at the end of the list, makes it current, and changes nothing else on the project
+    function addingDraft() {
+      let o = resource.data.drafts;
+      let n = request.resource.data.drafts;
+      return signedIn() && request.auth.uid in resource.data.memberIds
+        && resource.data.members[request.auth.uid].sd == 'e' && resource.data.get('edAccept', false) == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['drafts', 'cur', 'updated'])
+        && n.size() == o.size() + 1 && n[0:o.size()] == o && request.resource.data.cur == n[o.size()].id;
+    }
+
     match /projects/{p} {
       allow get, list: if signedIn() && request.auth.uid in resource.data.memberIds;
       allow create: if signedIn() && request.resource.data.owners == [request.auth.uid]
                     && request.resource.data.memberIds == [request.auth.uid];
       allow update: if (signedIn() && request.auth.uid in resource.data.owners && request.resource.data.owners.size() > 0)
-                    || joining(p) || leaving();
+                    || joining(p) || leaving() || addingDraft();
       allow delete: if signedIn() && request.auth.uid in resource.data.owners;
 
       // each draft: its details, the script text, and every item as its own record
       match /drafts/{d} {
         allow read: if isMem(p);
-        allow create, delete: if isOwnerP(p);
+        allow create: if isOwnerP(p) || edDraft(p);
+        allow delete: if isOwnerP(p);
         allow update: if canEdit(p);
         match /body/{k} {
           allow read: if isMem(p);
-          allow write: if isOwnerP(p);
+          allow create: if isOwnerP(p) || edDraft(p);
+          allow update, delete: if isOwnerP(p);
         }
         // minors' details and contacts: per person, Hidden / View / Edit
         match /sens/{a} {
@@ -97,18 +121,22 @@ service cloud.firestore {
         }
       }
 
-      // layers: only their members (and owners) can see them, including the name
+      // layers: only their members (and owners) can see them, including the name. team = everyone on the project, whenever they joined.
+      // pen = someone's My Pen, shared by them: they can share it and take it back; a private one is in their own users/ folder instead
       match /layers/{l} {
-        allow read: if isOwnerP(p) || (isMem(p) && request.auth.uid in resource.data.members);
-        allow write: if isOwnerP(p);
+        allow read: if isOwnerP(p) || (isMem(p) && (request.auth.uid in resource.data.members || resource.data.team == true));
+        allow create: if isOwnerP(p) || (canNote(p) && request.resource.data.get('pen', '') == request.auth.uid && request.resource.data.by == request.auth.uid);
+        allow update: if isOwnerP(p) || (canNote(p) && resource.data.get('pen', '') == request.auth.uid && request.resource.data.get('pen', '') == request.auth.uid);
+        allow delete: if isOwnerP(p) || (isMem(p) && resource.data.get('pen', '') == request.auth.uid);
         match /it/{i} {
-          function inL() { return isOwnerP(p) || (isMem(p) && request.auth.uid in get(/databases/$(database)/documents/projects/$(p)/layers/$(l)).data.members); }
+          function ly() { return get(/databases/$(database)/documents/projects/$(p)/layers/$(l)).data; }
+          function inL() { return isOwnerP(p) || (isMem(p) && (request.auth.uid in ly().members || ly().get('team', false) == true)); }
           allow read: if inL();
-          allow create: if inL() && canNote(p) && request.resource.data.by == request.auth.uid;
+          allow create: if inL() && canNote(p) && (isOwnerP(p) || request.resource.data.by == request.auth.uid);
           allow update: if inL() && canNote(p) && (isOwnerP(p)
                           || (resource.data.by == request.auth.uid && request.resource.data.by == request.auth.uid)
                           || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['res']));
-          allow delete: if inL() && (resource.data.by == request.auth.uid || isOwnerP(p));
+          allow delete: if inL() && (resource.data.by == request.auth.uid || isOwnerP(p) || ly().get('pen', '') == request.auth.uid);
         }
       }
 
@@ -144,18 +172,20 @@ service cloud.firestore {
         allow delete: if isOwnerP(p);
       }
       match /layers/{l}/act/{x} {
-        allow read: if isOwnerP(p) || (isMem(p) && request.auth.uid in get(/databases/$(database)/documents/projects/$(p)/layers/$(l)).data.members);
-        allow create: if isMem(p) && request.resource.data.by == request.auth.uid
-                      && (isOwnerP(p) || request.auth.uid in get(/databases/$(database)/documents/projects/$(p)/layers/$(l)).data.members);
+        function lyA() { return get(/databases/$(database)/documents/projects/$(p)/layers/$(l)).data; }
+        function onL() { return isOwnerP(p) || (isMem(p) && (request.auth.uid in lyA().members || lyA().get('team', false) == true)); }
+        allow read: if onL();
+        allow create: if onL() && request.resource.data.by == request.auth.uid;
         allow delete: if isOwnerP(p);
       }
-      // daily snapshots: written once a day by whoever opens the project first; only owners read or restore them
+      // daily snapshots: written once a day by the first Owner or Editor to open the project; only owners read or restore them
+      function snapLy(p, l) { let d = get(/databases/$(database)/documents/projects/$(p)/layers/$(l)).data; return request.auth.uid in d.members || d.get('team', false) == true; }
       match /snap/{x} {
         allow read, delete: if isOwnerP(p);
         allow create: if isMem(p) && request.resource.data.by == request.auth.uid
           && (request.resource.data.part == 'shared' ? canEdit(p)
               : request.resource.data.part == 'plot' ? spEdit(p)
-              : (isOwnerP(p) || request.auth.uid in get(/databases/$(database)/documents/projects/$(p)/layers/$(request.resource.data.ly)).data.members));
+              : (isOwnerP(p) || (canEdit(p) && snapLy(p, request.resource.data.ly))));
       }
 
       // invites: the link holder can read theirs; owners make and cancel them
