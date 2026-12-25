@@ -426,7 +426,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 - Stage C, polish builds on branches, her yes before each merge: C1 shared pieces (rec 1 header and stage row, side menu, docked panel, fonts in vendor/fonts, text sizes, contrast, rec 12 style names, recs 22, 23); then Schedule, The Squeeze (+ the Brief, rec 38), Casting, Budget (PROMPT-CHECK ADD / FIX, then gaps 16 to 27 if she says yes), Production & Set Needs, Call Sheets, Travel and Map, People, Locations, Shoot Day screens (no mock), Sequencer with Frames, NYU Fill and Clearances, Hub, Post and the after-shoot tools; Polish Later last (motion, rec 45, HB38).
 Was: RECONCILE (Dec 21, 4:00 AM): run RECONCILE-PROMPT.md once fix-1 finished its builds. Done Dec 21, 5:05 to 5:40 AM, after the fix-1 chat stopped at c15f0b1.
 
-## Dec 24 — SHOT PLOT 2C, PRINTS: BUILT AND LIVE (shot-plot f6cb9fa, `shotplot-v22`). NEXT: Shot Plot · Step 3 · Lights And Gear
+## Dec 24 — SHOT PLOT 2C, PRINTS: BUILT AND LIVE (shot-plot 1be9635, `shotplot-v22`). NEXT: Shot Plot · Step 3 · Lights And Gear
 All 94 audit rows of the "2C · Prints" tab. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed. OP22, PP19, PP20, PP21, LV24, MF11 and the button in OP23 were already live from 2B; DG22 was already done on screen.
 **What The Grove reads:** nothing changed shape, and `sp~<plan>`, `sx`, `spi~`, `nmP` and every fingerprint are the same. The picture of a setup shows true-size C-stands and track, lengths in feet and inches, and "180° Line" without "camera side set by" **the next time that setup is sent**; no Diagram Redrawn card comes from this update.
 **What is stored that wasn't**
