@@ -29,7 +29,7 @@ export default async (page,ok,shot,errs)=>{
   for(let k=0;k<2;k++){await cr.scrollIntoViewIfNeeded();PH?await cr.tap():await cr.click();await w(600);ok('crawl credit in #'+(k+1),(await M(true)).crawl.filter(x=>x.k==='p').length===1);PH?await cr.tap():await cr.click();await w(600);ok('crawl credit out #'+(k+1),(await M(true)).crawl.filter(x=>x.k==='p').length===0)}
   await cr.scrollIntoViewIfNeeded();PH?await cr.tap():await cr.click();await w(600);
   // i twice
-  for(let k=0;k<2;k++){await click('button[aria-label="What the festival version is"]');await w(300);ok('i shows #'+(k+1),/5–15 seconds/.test(await page.locator('.cr-tip').textContent()));await click('button[aria-label="What the festival version is"]');await w(300);ok('i hides #'+(k+1),await page.locator('.cr-tip').count()===0)}
+  for(let k=0;k<2;k++){await click('button[aria-label="What the festival version is"]');await w(300);ok('i shows #'+(k+1),/5 to 15 seconds/.test(await page.locator('.cr-tip').textContent()));await click('button[aria-label="What the festival version is"]');await w(300);ok('i hides #'+(k+1),await page.locator('.cr-tip').count()===0)}
   if(PH)ok('festival view fits',await fits());
   await shot('f1-festival');
   // export from the festival view

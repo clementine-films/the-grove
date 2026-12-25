@@ -136,29 +136,28 @@ export default async (page,ok,shot,errs)=>{
   await page.locator('.gh-ruseg button:text-is("Festivals")').click();await w(800);
   ok('102 starter sheets',(await page.locator('.fl-foot').textContent()).includes('102 sheets'));
   for(let k=0;k<2;k++){await page.locator('.fl-card:has-text("Dormant")').click();await w(400);ok('dormant filter #'+(k+1),(await page.locator('.fl-lib tbody tr').count())===(k===0?3:102))}
-  // P13 (Dec 21): the account page shows The Grove's sheets read-only; each film keeps its own, in its Festival Plan
+  // Dec 25: the account page is where the sheets are edited; a film can keep its own exception (fsheet.mjs has every kind)
   await page.locator('.fl-q').fill('urbanworld');await w(500);await page.locator('.fl-lib tr:has-text("Urbanworld")').click();await w(600);
   ok('account sheet opens',(await page.locator('.fl-top h1').textContent())==='Urbanworld Film Festival');
-  ok('account sheet is read-only (no + Rule, ticks locked, no + Festival)',await page.locator('button:has-text("+ Rule")').count()===0&&await page.locator('.fl-t input[type=checkbox]:not([disabled])').count()===0);
+  ok('account sheet can be edited (+ Rule, ticks)',await page.locator('.fl button:text-is("+ Rule")').count()===1&&await page.locator('.fl .fl-rw input[type=checkbox]:not([disabled])').count()>2);
   await page.locator('.fl-back').click();await w(400);await page.locator('.fl-q').fill('');await w(300);
-  await page.locator('.gh-ruseg button:text-is("Awards")').click();await w(600);ok('awards rules (account, read-only)',await page.locator('.fl-t tr.fl-r').count()>=2&&await page.locator('.fl-t input[type=checkbox]:not([disabled])').count()===0);await shot('f12-awards');
+  await page.locator('.gh-ruseg button:text-is("Awards")').click();await w(600);ok('awards rules (account), ticks work',await page.locator('.fl-t tr.fl-r').count()>=2&&await page.locator('.fl-t input[type=checkbox]:not([disabled])').locator('visible=true').count()===1);await shot('f12-awards');
   // in the film
   await ev(p=>GroveShell.open(p),await ev(()=>window._fpPid||''));await w(3500);
   await ev(()=>GroveShell.tool('fest','Festivals'));await w(2500);await page.locator('.fp-seg button:text-is("Rule Sheets")').click();await w(800);
   ok('targeted festivals marked in the film',await page.locator('.fp-lib .fl-lib tr:has-text("Urbanworld") .fl-tg').count()===1);
   await page.locator('.fp-lib .fl-q').fill('urbanworld');await w(500);await page.locator('.fp-lib .fl-lib tr:has-text("Urbanworld")').click();await w(600);
-  ok('sheet opens',(await page.locator('.fp-lib .fl-top h1').textContent())==='Urbanworld Film Festival');ok('headline tiles',await page.locator('.fp-lib .fl-hl').count()>=6);ok('not posted rows',await page.locator('.fp-lib .fl-r.gp').count()>=2);
+  ok('sheet opens',(await page.locator('.fp-lib .fl-top h1').textContent())==='Urbanworld Film Festival');ok('headline tiles',await page.locator('.fp-lib .fl-hl').count()>=6);ok('not posted rows',await page.locator('.fp-lib .fl-rr.gp').count()>=2);
   await shot('f10-sheet');
-  const tk=page.locator('.fp-lib .fl-t tr.fl-r:has(.fl-k:text-is("runtime")) input[type=checkbox]');for(let k=0;k<2;k++){await tk.click();await w(500);ok('tick #'+(k+1),(await page.locator('.fp-lib .fl-t tr.fl-r:has(.fl-k:text-is("runtime")) .fl-s.ok').count())===(k===0?1:0))}
-  await tk.click();await w(400);
-  await page.locator('.fp-lib button:has-text("+ Rule")').click();await w(300);await page.locator('.fp-lib #flRK').selectOption('premiere');await page.locator('#flRV').fill('At least New York premiere');await page.locator('#flRT').selectOption('conf');await w(200);await page.locator('#flRC').fill('Dana Ruiz');await page.locator('#flRD').fill('2027-02-20');
-  await page.locator('.fp-lib .fl-t button:text-is("Add")').click();await w(600);ok('Yours rule added',await page.locator('.fp-lib .fl-r.yo').count()===1&&await page.locator('.fp-lib .fl-r.yo .fl-s.yo').count()===1);
-  ok('premiere gap filled by her rule',await page.locator('.fp-lib .fl-r.gp:has(.fl-k:text-is("premiere"))').count()===0);
-  const why=page.locator('details.fl-g:has(summary:has-text("Why go"))');await why.locator('summary').click();await w(300);await why.locator('input[aria-label="Prestige"]').fill('Strong for filmmakers of color');await why.locator('input[aria-label="Prestige"]').press('Tab');await w(500);
-  ok('saved with the film',await ev(()=>GroveShell.handle().all('fsl').some(r=>r.d.fid==='urbanworld-film-festival'&&r.d.why&&/filmmakers of color/.test(r.d.why.prestige||''))));
-  await ev(()=>{const d=JSON.parse(JSON.stringify(GroveFestLib._data()));const f=d.festivals.find(x=>x.id==='urbanworld-film-festival');f.rows.push({kind:'online',section:'All',value:'Not available online before the festival',src:'https://urbanworld.org',read:'2027-03-03'});GroveFestLib._ship(d);GroveFest.redraw()});await w(600);
-  ok('update card shows',await page.locator('.fp-lib .fl-upd').isVisible());ok('her own rule kept on the card',await page.locator('.fp-lib .fl-upd td:has-text("Kept")').count()>=1);await shot('f11-update');
-  await page.locator('.fp-lib .fl-upd button:has-text("Accept all as checked")').click();await w(600);ok('accepted rows are checked',await page.locator('.fp-lib .fl-t tr.fl-r:has(.fl-k:text-is("online")) .fl-s.ok').count()===1);ok('card gone',await page.locator('.fp-lib .fl-upd').count()===0);
+  const RW=k=>page.locator(`.fp-lib .fl-rw:has(.fl-rb.k:text-is("${k}"))`),tk=RW('Runtime').locator('input[type=checkbox]');for(let k=0;k<2;k++){await tk.click();await w(500);ok('tick #'+(k+1),(await RW('Runtime').locator('.fl-s.ok').count())===(k===0?1:0))}
+  await tk.click();await w(400);const F=n=>page.locator(`.fp-lib [aria-label="${n}"]`);const put=async(n,v)=>{await F(n).fill(v);await F(n).press('Tab');await w(400)};
+  await page.locator('.fp-lib button:text-is("+ Rule")').click();await w(300);await page.locator('.fp-lib .fl-rw.op .fl-seg button:text-is("This Film Only")').click();await w(200);await F('Kind').selectOption('premiere');await w(300);await put('Place','New York');await F('Source type').selectOption('conf');await w(300);await put('Contact','Dana Ruiz');await put('Date confirmed','2027-02-20');
+  ok('a rule added for this film',await RW('Premiere Eligibility').locator('.fl-s:text-is("This Film")').count()===1&&/New York premiere/.test(await RW('Premiere Eligibility').innerText()));ok('premiere gap filled by her rule',await page.locator('.fp-lib .fl-rr.gp:has-text("Premiere")').count()===0);
+  const why=page.locator('.fp-lib details.fl-g:has(summary:has-text("Why Go"))');await why.locator('summary').click();await w(300);await put('Prestige','Strong for filmmakers of color');
+  ok('Why Go is private to my account',await ev(()=>/filmmakers of color/.test(GroveFestLib._aov()['urbanworld-film-festival'].why.prestige)&&!/filmmakers of color/.test(JSON.stringify(GroveShell.handle().all().map(r=>r.d)))));
+  await ev(()=>{const d=JSON.parse(JSON.stringify(GroveFestLib._data()));const f=d.festivals.find(x=>x.id==='urbanworld-film-festival');f.rows.push({kind:'online',section:'All',value:'Not available online before the festival',src:'https://urbanworld.org',read:'2027-03-03'},{kind:'premiere',section:'All',value:'World premiere required',src:'https://urbanworld.org',read:'2027-03-03'});GroveFestLib._ship(d);GroveFest.redraw()});await w(600);
+  ok('a new rule I never touched just arrives',await RW('Online Availability').count()===1);ok('one that answers mine is on the update card, both versions',await page.locator('.fp-lib .fl-upd .fl-ur:not(.h)').count()===1&&/New York premiere/.test(await page.locator('.fp-lib .fl-upd').innerText())&&/World premiere/.test(await page.locator('.fp-lib .fl-upd').innerText()));await shot('f11-update');
+  await page.locator('.fp-lib .fl-upd button:text-is("Keep All Mine")').click();await w(600);ok('mine still counts',await ev(()=>GroveFestLib.premiere('urbanworld-film-festival','').lvl==='New York'));for(const [t,l] of [['Use New','World'],['Keep Mine','New York'],['Use New','World'],['Keep Mine','New York']]){await page.locator(`.fp-lib .fl-upd button:text-is("${t}")`).click();await w(500);ok(`${t}: ${l}`,await ev(()=>GroveFestLib.premiere('urbanworld-film-festival','').lvl)===l)}
   await page.locator('.fp-lib .fl-back').click();await w(500);
   await page.locator('.fp-seg button:text-is("Awards")').click();await w(600);ok('awards rules in the film',await page.locator('.fp-lib .fl-t tr.fl-r').count()>=2);
   await ev(()=>GroveShell.home());await w(1500);

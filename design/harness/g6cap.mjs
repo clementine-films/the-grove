@@ -18,5 +18,5 @@ export default async function(page,ok,shot,errs){const out=process.argv[2];const
  await go('sched','Print & Reports');await T('cal',"(()=>{const c=prCfg();c.sel=['cal'];const {h,sel}=prPages();return {h,sel,opt:{bw:!!wmCfgB().bw}}})");
  await go('loc','Scouting');await T('scout',"(()=>{let L=null;const o=GroveLook.open;GroveLook.open=(i)=>{L=i};GroveScout.print();GroveLook.open=o;return {h:L.map(i=>i.fn('#bd5103')).join(''),sel:[1],opt:{bw:!!wmCfgB().bw}}})");
  await go('budget');await T('pitch',"GroveBB.act&&0||GroveBBCash.ppPrint()");
- await go('credits');await T('credits',"GroveCredits.pdf&&GroveCredits.pdf()");
+ await go('credits');await T('credits',"GroveCredits.out('final','pdf')");
  fs.writeFileSync(out+'/pages.json',JSON.stringify(R,null,1))}

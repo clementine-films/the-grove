@@ -305,7 +305,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     box.innerHTML=`<div class="gt-mb" style="width:560px"><div class="gt-mh"><h2>Make ${e(n)} the creator?</h2><button class="gt-x" aria-label="Close" onclick="this.closest('.gtm').remove()">×</button></div>
       <p style="margin:0">${e(first)} will be the only one who can archive or delete ${e(H.doc.title)} for everyone. You stay an owner.</p>
       <div class="gt-foot"><button class="gt-go" id="gtPC">Make ${e(first)} the creator</button><button class="gt-wb" onclick="this.closest('.gtm').remove()">Cancel</button></div></div>`;
-    document.body.appendChild(box);$('gtPC').onclick=async()=>{box.remove();try{await PR().update({creator:uid,updated:ts()})}catch(x){flash('That change didn’t go through.')}}}
+    document.body.appendChild(box);$('gtPC').onclick=async()=>{box.remove();try{if(window.GroveFestLib&&GroveFestLib.handover)await GroveFestLib.handover(H);await PR().update({creator:uid,updated:ts()})}catch(x){flash('That change didn’t go through.')}}}
 
   // ---------- one person's access
   function person(uid){enter(()=>{view='person';who=uid;drawPerson()})}

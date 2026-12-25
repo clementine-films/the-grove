@@ -286,7 +286,7 @@
   const mon2=m=>['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m.slice(0,3).toLowerCase());
   const MD=x=>new Date(x+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
   // one festival, from its sheet and this film's record. t is the target, or a stand-in for a festival that isn't on the list
-  function facts(o,p,F,t,lib){const S=I().sh(t.fid);if(!S)return null;const x=L(),w=I().work(o,p,t,null),pr=x.premiere(t.fid,t.sec),pt=x.text(t.fid,'premiere',t.sec),on=x.online(t.fid,t.sec),rt=x.runtime(t.fid,t.sec);
+  function facts(o,p,F,t,lib){const S=I().sh(t.fid);if(!S)return null;t=Object.assign({},t,{sec:L().secNow(t.fid,t.sec)});const x=L(),w=I().work(o,p,t,null),pr=x.premiere(t.fid,t.sec),pt=x.text(t.fid,'premiere',t.sec),on=x.online(t.fid,t.sec),rt=x.runtime(t.fid,t.sec);
     const f={fid:t.fid,sec:t.sec||'',n:x.short(S.name),full:S.name,kind:kindOf(S),major:MAJOR.includes(t.fid)?1:0,pl:{city:S.city||'',co:S.country||''}};
     const home=/usa|united states/i.test(F.country||'USA')?'USA':F.country;f.abroad=f.pl.co!==home;f.na=NA.includes(f.pl.co);f.eu=I().EU.includes(f.pl.co);
     // premiere: what closes it, what only counts toward a prize, what it likes
@@ -315,12 +315,12 @@
     const fp=p.fp||{},seen={};
     for(const t of p.t){if(AWARDS.includes(t.fid))continue;seen[t.fid]=(seen[t.fid]||0)+1;const k=seen[t.fid]>1?`${t.fid}~${seen[t.fid]}`:t.fid,f=facts(o,p,F,t);if(!f)continue;FEST[k]=f;T[k]=t;q[LS[t.rd]||'regs'].push(k);
       if(fp.prem&&fp.prem[k])q.prem[k]=fp.prem[k].slice();else if(t.rd==='A')q.prem[k]=['World'];if(TAG[t.tag])q.tag[k]=TAG[t.tag];if(f.stuS&&t.sec===f.stuS)q.stu[k]=1;if(t.dl)q.dl[k]=t.dl;
-      const ov=(x.sh(t.fid)||{}).ov;if((ov&&ov.own||[]).some(r=>r.chg)||t.rc)q.rules[k]=1;
+      if(((x.sh(t.fid)||{}).rows||[]).some(r=>r.chg)||t.rc)q.rules[k]=1;
       const s=x.subOf(o,p,t);if(s){const st=s.st||'Planned';if(st!=='Planned'){q.sent[k]=1;q.paid[k]=x.T(s.fee)||''}const r={Offer:'yes',Accepted:'in',Declined:'pass',Rejected:'no',Withdrawn:'wd'}[st];if(r){q.res[k]=r;q.real[k]=1}if(s.kind==='Invitation')q.inv[k]=1;if(s.ask)q.ask[k]=JSON.parse(JSON.stringify(s.ask));
         if(r==='in'){const A=o.aw.filter(a=>a.fid===t.fid);if(A.some(x.qualif))q.prize[k]='won';else if(A.some(a=>!/mention|nomination|selection/i.test(a.kind||'')))q.prize[k]='other';else if(s.np)q.prize[k]='lost';if(q.prize[k])q.real['z_'+k]=1}}}
     // festivals that aren't on the list: read once, until the film, the library or the day changes
-    const mk=JSON.stringify([x.today(),F,lock,(L()._data()||{}).built,L().all().length]);if(MEMO.k!==mk||MEMO.D!==L()._data()){MEMO.k=mk;MEMO.D=L()._data();MEMO.v={}}
-    const LIB=[];for(const S of L().all()){if(S.status!=='active'||AWARDS.includes(S.id)||seen[S.id])continue;const own=S.ov&&S.ov.snap;let f=own?null:MEMO.v[S.id];if(!f){const sec=genSec(S,F)||((S.sections||[]).find(z=>!local(z.name,F,S))||(S.sections||[])[0]||{}).name||'';f=facts({subs:[],film:o.film},Object.assign({},p,{t:[]}),F,{id:'',fid:S.id,sec},1);if(!own)MEMO.v[S.id]=f}if(f){FEST[S.id]=f;LIB.push(S.id)}}
+    const mk=JSON.stringify([x.today(),F,lock,(L()._data()||{}).built,L().rev()]);if(MEMO.k!==mk||MEMO.D!==L()._data()){MEMO.k=mk;MEMO.D=L()._data();MEMO.v={}}
+    const LIB=[];for(const S of L().all()){if(S.status!=='active'||S.removed||AWARDS.includes(S.id)||seen[S.id])continue;let f=MEMO.v[S.id];if(!f){const sec=genSec(S,F)||((S.sections||[]).find(z=>!local(z.name,F,S))||(S.sections||[])[0]||{}).name||'';f=facts({subs:[],film:o.film},Object.assign({},p,{t:[]}),F,{id:'',fid:S.id,sec},1);MEMO.v[S.id]=f}if(f){FEST[S.id]=f;LIB.push(S.id)}}
     // what the public has already seen, outside the festivals on this list
     o.scr.forEach(s=>{if(!s.d||s.pub==='Invite-only'||s.kind==='School'||s.kind==='Online')return;if(s.fid&&Object.keys(T).some(k=>T[k].fid===s.fid&&q.res[k]==='in'))return;const c=s.fid?x.place(s.fid):{city:s.city||s.where||'',co:/,\s*[A-Z]{2}$/.test(s.city||'')?'USA':(s.co||'USA'),n:s.where||s.city||'An earlier screening'};
       const k='scr:'+s.id,home=/usa|united states/i.test(F.country||'USA')?'USA':F.country;FEST[k]={fid:k,n:c.n,pl:{city:c.city,co:c.co},abroad:c.co!==home,na:NA.includes(c.co),eu:x.EU.includes(c.co),sc:s.d,se:s.d,dl:[],an:'',ad:s.d,na0:1,kind:'',done:1};q.done.push(k)});
@@ -418,7 +418,7 @@
   const v=['in','no','drop'].includes(k)?sel('wv',[['','Choose a Festival'],...L.map(x=>[x,nm(x)])],wi?wi.v:'','What if festival'):k==='rt'?`<input class="fp-in fq-in" type="number" min="1" max="60" data-s="wv" aria-label="Minutes" placeholder="Minutes" value="${e(wi.v||'')}">`:`<input class="fp-in fq-in" type="date" data-s="wv" aria-label="What if date" value="${e(wi.v||p0.film[k]||'')}">`;
   const inv=[...p0.later.filter(x=>!p0.res[x]),...LIB].sort((a,b)=>nm(a).localeCompare(nm(b)));
   return `<div class="fq-bar"><div class="fq-box${on?' fq-on':''}"><b>What If</b>${sel('wk',KIND,k,'What if')}${v}${on?(ro()?'':k==='lock'&&I().lockIso()?btn('post','Open Post Schedule'):btn('keep','Keep It','o'))+btn('disc','Discard'):''}</div>
-   <div class="fq-box"${ro()?' hidden':''}><b>Surprises</b>${sel('inv',[['','+ Invitation'],...inv.map(x=>[x,nm(x)])],'','Add an invitation')}${rule?`${sel('rk',L.map(x=>[x,nm(x)]),rule.k,'Festival that changed a rule')}${sel('rt',[['world','Needs the World Premiere'],['online','Can’t Be Online First'],['prize','Prize No Longer Qualifies'],['date','Answers On']],rule.t,'What changed')}${rule.t==='date'?`<input class="fp-in fq-in" type="date" data-s="rv" aria-label="New answer date" value="${rule.v||P.fest(p0,rule.k).ad}">`:''}${btn('rok','Save Change','o')}${btn('rno','Cancel')}`:btn('rule','+ Rule Change',L.length?'':'dis')}</div></div>`};
+   <div class="fq-box"${ro()?' hidden':''}><b>Surprises</b>${sel('inv',[['','+ Invitation'],...inv.map(x=>[x,nm(x)])],'','Add an invitation')}${rule?`${sel('rk',L.map(x=>[x,nm(x)]),rule.k,'Festival that changed a rule')}${sel('rt',[['world','Needs the World Premiere'],['online','Can’t Be Online First'],['prize','Prize No Longer Qualifies'],['date','Answers On']],rule.t,'What changed')}${rule.t==='date'?`<input class="fp-in fq-in" type="date" data-s="rv" aria-label="New answer date" value="${rule.v||P.fest(p0,rule.k).ad}">`:''}${window.GroveFestLib.every()?`<span class="fl-seg" role="group" aria-label="Applies to">${[['acct','Every Film'],['film','This Film Only']].map(([k,t])=>`<button type="button" data-s="rw_${k}" class="${rule.w===k?'on':''}" aria-pressed="${rule.w===k}">${t}</button>`).join('')}</span>`:''}${btn('rok','Save Change','o')}${btn('rno','Cancel')}`:btn('rule','+ Rule Change',L.length?'':'dis')}</div></div>`};
  const screen=()=>{const {P}=cx(),p0=plan(),p=trial(),T=P.test(p0),n=P.main(p0).length?T.I.filter(i=>i.hard).length:0,on=!!(wi&&wi.v);
   return `<div class="fq-scr"><div class="fq-tb" role="tablist">${[['path','Path'],['list','List'],['set','Goals and Trade-Offs'],['test','List Test']].map(([k,t])=>`<button type="button" role="tab" aria-selected="${tab===k}" data-s="tab_${k}" class="${tab===k?'fz-on':''}">${t}${k==='test'&&n?`<i>${n}</i>`:''}</button>`).join('')}</div>
    ${tab==='path'?`<div class="fq-pth${on?' fq-try':''}">${pathTab(p)}</div>${P.main(p0).length?bar(p0):''}`:tab==='list'?listTab(p0):tab==='set'?setTab(p0):testTab(p0)}</div>`};
@@ -447,11 +447,11 @@
     if(a==='tab'){tab=k;return s}
     if(s==='disc'){wi=null;return 'wk'}if(s==='post'){GroveShell.tool('postsch','Timeline');return ''}
     if(ro())return '';
-    if(s==='rule'){const x=P.main(q).find(z=>!q.res[z]&&!P.shut(q,z));rule=x?{k:x,t:'world',v:''}:null;return 'rk'}if(s==='rno'){rule=null;return 'rule'}
+    if(s==='rule'){const x=P.main(q).find(z=>!q.res[z]&&!P.shut(q,z));rule=x?{k:x,t:'world',v:'',w:'acct'}:null;return 'rk'}if(s==='rno'){rule=null;return 'rule'}
     const old=P.clone(q),done=(f,r)=>{commit(f);return r===undefined?s:r},changed=(f,r)=>{commit(f);before=old;return r===undefined?s:r};
     if(s==='keep'){const w=wi;wi=null;if(!w||!w.v)return 'wk';if(w.k==='in'||w.k==='no')return changed((o,p)=>{answer(o,p,w.v,w.k==='in'?'yes':'no')},'wk');if(w.k==='drop')return done((o,p)=>{const t=tgt(p,w.v);p.t=p.t.filter(z=>z!==t)},'wk');
       if(w.k==='rt')return done(o=>{const m=+w.v;if(!(m>0))return false;o.film=o.film||{};o.film.rt=Math.round(m*60)},'wk');return done((o,p)=>{p[w.k]=w.v},'wk')}
-    if(s==='rok'){const r=rule;rule=null;if(r.t==='date')return changed((o,p)=>{const t=tgt(p,r.k);if(!t)return false;t.nt=r.v||F[r.k].ad;t.rc=1},'rule');const ok=L().changeRule(F[r.k].fid,r.t);clearC();if(ok)before=old;return 'rule'}
+    if(s==='rw_acct'||s==='rw_film'){rule.w=s.slice(3);return s}if(s==='rok'){const r=rule;rule=null;const ok=L().changeRule(F[r.k].fid,r.t,r.w,F[r.k].sec,r.v||F[r.k].ad);clearC();if(ok)before=old;return 'rule'}
     if(a==='yes'||a==='no'){if(q.res[k]===a)return done((o,p)=>{const x=I().subOf(o,p,tgt(p,k));x.st='Submitted';delete x.ask;delete o.last});return changed((o,p)=>{delete answer(o,p,k,a).ask})}
     if(a==='clr')return done((o,p)=>{const x=I().subOf(o,p,tgt(p,k));if(!x)return false;setPrize(o,p,k,'');I().unAccept(o,x);x.st='Submitted';delete x.ask;delete o.last},'yes_'+k);
     if(a.startsWith('pl-')){const id=a.slice(3),D=P.decide(q,k);

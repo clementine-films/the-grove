@@ -130,11 +130,11 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   ok('5 the Day Tracker counts them once',await ev(([d,k])=>{const M=GroveLive.model(d);const r=M.rows.find(x=>x.k===k);return r&&r.tc},[dT,k])===L1.length);
   // Continuity: no new takes by hand while the tracker runs; circling stays here
   await tool('onset','Continuity');await ev(d=>GroveOnset.day(d),dT);await w(700);
-  ok('5 tracker running: no + Take',await page.locator('.os-add').count()===0&&await page.locator('.os-unpl').count()===0);
+  /* Stage B (3), Dec 24: the paper can enter its own takes while the tracker runs; a mismatch is a Difference */ok('5 tracker running: + Take stays',await page.locator('.os-add').count()>0);
   const last=page.locator(`input[data-k$=":note"]`).filter({hasNot:page.locator('xx')});
   const tk=await ev(([d,k])=>GroveOnset.rec(d).takes.filter(t=>t.s===k).sort((x,y)=>x.n-y.n).map(t=>t.id),[dT,k]);
   const li=page.locator(`input[data-k="${tk.at(-1)}:note"]`);await li.click();await page.keyboard.type('keeper');await page.keyboard.press('Enter');await w(600);
-  ok('8 Return on the last take adds none while tracked',await ev(([d,k])=>GroveOnset.rec(d).takes.filter(t=>t.s===k).length,[dT,k])===tk.length);
+  ok('8 Return on the last take adds the next one',await ev(([d,k])=>GroveOnset.rec(d).takes.filter(t=>t.s===k).length,[dT,k])===tk.length+1);
   const cb=page.locator(`button[data-tk="${tk[0]}"]`);for(let r=1;r<3;r++){await cb.click();await w(500);ok('8 circle in Continuity '+r,await ev(([d,id])=>!!GroveOnset.rec(d).takes.find(t=>t.id===id).c,[dT,tk[0]])===(r===1))}
   await cb.click();await w(500);
   // Camera Reports: the circle only shows; a click opens Continuity at that take; back returns
@@ -149,7 +149,7 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   await tool('onset','Continuity');await ev(d=>GroveOnset.day(d),dT);await w(600);await page.locator(`input[data-k="${tk[0]}:t"]`).click();await page.keyboard.press('Shift+Tab');
   ok('8 Tab reaches the circle',await focusIs('button[data-tk]'));
   await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle()&&GroveBoard.tool(),null,{timeout:60000});await w(3500);
-  ok('5 refresh: the takes stay one list',await ev(([d,k])=>GroveOnset.rec(d).takes.filter(t=>t.s===k).length,[dT,k])===tk.length);
+  ok('5 refresh: the takes stay one list',await ev(([d,k])=>{const n=GroveOnset.rec(d).takes.filter(t=>t.s===k).map(t=>t.n);return n.length===new Set(n).size&&n.length},[dT,k])===tk.length+1);
   // ---- 6. added scenes: the Day Tracker's, shown on the DPR, which adds them only when the tracker didn't run
   const other=await ev(d=>{const have=new Set((GroveCall.model(d).scenes||[]).map(r=>String(r.sc)));return Object.keys(S).find(k=>!have.has(String(k)))},dT);
   if(other){await tool('live','Today');await ev(d=>GroveLive.day(d),dT);await w(600);

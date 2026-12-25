@@ -420,6 +420,12 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
   async function archive(pid,v){await A().init();const s=await PROD(pid).get();if(!s.exists)return;const o=s.data();
     if(o.creator===me()){await PROD(pid).update({arch:!!v,updated:ts()});return 'all'}setPersonal(pid,{hidden:!!v});return 'me'}
 
-  window.GroveData={merge3,STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,personalReady,setPersonal,putPersonal,getPersonal,newId,
+  // one record of mine kept the same in every production I created (the festival sheets' copy for each team), but the one open here:
+  // written straight there, and only where it differs
+  async function spread(id,o,but){await A().init();const uid=me();if(!uid)return 0;const q=await db().collection('productions').where('memberIds','array-contains',uid).get();const j=JSON.stringify(o.d);let n=0;const norm=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((z,k)=>(z[k]=norm(v[k]),z),{}):Array.isArray(v)?v.map(norm):v;const same=t=>{try{return JSON.stringify(norm(JSON.parse(t)))===JSON.stringify(norm(o.d))}catch(e){return false}};
+    const blank=!Object.keys(o.d.fl||{}).length&&!Object.keys(o.d.fo||{}).length;
+    for(const p of q.docs){if(p.id===but||p.data().creator!==uid)continue;const ref=p.ref.collection('rec').doc(id);try{const s=await ref.get();const c=s.exists?s.data():null;if(!c&&blank)continue;if(c&&!c.f&&c.dj&&same(c.dj))continue;
+        await ref.set({ar:o.ar,w:o.w,t:o.t,up:ts(),by:uid,x:false,d:null,dj:j,n:0});n++}catch(e){console.warn('copy',e)}}return n}
+  window.GroveData={merge3,spread,STAGES,TOOLS,SENS,ROLES,roleDefaults,tool,stageName,list,create,open,removeProduction,archive,personal,personalReady,setPersonal,putPersonal,getPersonal,newId,
     reset(){PL=null;PLall=false;PLp=null}};
 })();
