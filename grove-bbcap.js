@@ -27,7 +27,7 @@
   const fate=t=>t==='Protect'?'Skipped':t==='Fixed'?'Never touched':t==='Flex'?'After the account’s other lines':t==='Gives first'?'Cut with the account':'Not placed yet';
   const chkTag=h=>h&&h.cw?(h.their?`${h.cw.split(' ')[0]} decides`:`Check with ${h.cw.split(' ')[0]}`):'';
   // an account always reads with its department, so "Purchases" is never on its own (her rule, Dec 14)
-  const fullName=(cat,acc)=>{const c=String(cat||'').trim(),n=String(acc||'').trim();if(!c)return n;const cw=c.toLowerCase().split(/[\s&,/-]+/).filter(w=>w.length>3);return cw.some(w=>n.toLowerCase().includes(w))?n:`${c} · ${n}`};
+  const fullName=(cat,acc)=>{const c=String(cat||'').trim(),n=String(acc||'').trim();return !c||n.toLowerCase()===c.toLowerCase()?n:`${c} · ${n}`};
   const tcls=t=>String(t||'').replace(/\s+/g,'');
   const CONT_MIN=9;
   let tab='Gap',sel={},opt={},tgt={},kindF='All',undo=[],dragA=null;

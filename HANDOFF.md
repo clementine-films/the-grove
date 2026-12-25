@@ -7,7 +7,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## STAGE B (2), BUDGET AND NEEDS LOGIC: BUILT AND LIVE (Dec 24, board-v1798172022). READ THIS FIRST
+## STAGE B (2), BUDGET AND NEEDS LOGIC: BUILT AND LIVE (Dec 24, board-v1798173009). READ THIS FIRST
 Her prompt: `design/budget-logic/PROMPT.md`. **NEXT:** Stage B (3), Shoot Day Logic (fix-4): `design/shootday-logic/PROMPT.md`.
 
 **Decided by Arsh Dhillon, Dec 24**
@@ -39,9 +39,10 @@ Her prompt: `design/budget-logic/PROMPT.md`. **NEXT:** Stage B (3), Shoot Day Lo
 
 **Not fixed here**
 - **GS47** stays in Stage B, fix-7 (`press18`, same as before).
+- **GS49, Screen (Stage C, Budget).** At phone size the Cap Solver runs off the right edge: its tabs, the Waiting on the Schedule row's buttons and the Moves table are cut off beside the Analysis side menu, which keeps its laptop width. Same before this build.
 - **Screen halves**, each logged in the Ledger's Budget & Needs tab for the Budget or Production & Set Needs polish build.
 
-**Tested (cloud harness, never her account):** new: `blogic` 61 and `blogic2` 43 at 1440, 1280 and 390 on the sample, `blogic2` 26 on a new production at 1440 and 390, `bold` 18 at 1440 and 390 (a production saved by the version before; needs 5d75461 on 8003), `lastsec` 12. Older, at 1440: bud 41, bud2 188, costs 22, needs 53, gear 57, g6cap 57, cover 37, expfit 37, expblank 8, pp 64, slogic 50, hat2 216, hat3 224, hat4 79, hat5 79, hat6 165, hat7 21, hatblank 22, jbsteps 83, place 61, money 42, rights 81, clr 5, credits 152, links 43, links2 11, save2 17, quickleave 5, wbtest 75, pbk 138, gone 52, fest 127, post 110, live 176, dpr 101, team 11. The emulator bogs down after about two hours of productions: restart it if a test that passed stops at opening one. **Not tested:** a real iPhone, iPad or Mac, Safari, a print on paper, two people changing the budget at the same moment, a real bank's statement.
+**Tested (cloud harness, never her account):** new: `blogic` 61 and `blogic2` 43 at 1440, 1280 and 390 on the sample, `blogic2` 26 on a new production at 1440 and 390, `bold` 18 at 1440 and 390 (a production saved by the version before; needs 5d75461 on 8003), `lastsec` 12. Older, at 1440: bud 41, bud2 188, costs 22, needs 53, gear 57, cover 37, expfit 37, expblank 8, pp 64, slogic 50, hat2 216, hat3 224, hat4 79, hat5 79, hat6 165, hat7 21, hatblank 22, jbsteps 83, place 61, money 42, rights 81, clr 5, credits 152, links 43, links2 11, save2 17, quickleave 5, wbtest 75, pbk 138, gone 52, fest 127, post 110, live 176, dpr 101, team 11. The emulator bogs down after about two hours of productions: restart it if a test that passed stops at opening one. **Not tested:** a real iPhone, iPad or Mac, Safari, a print on paper, two people changing the budget at the same moment, a real bank's statement.
 
 ## STAGE B (1), SCHEDULE AND SEQUENCER LOGIC: BUILT AND LIVE (Dec 24, board-v1798158936)
 Her prompt: `design/schedule-logic/PROMPT.md`. **NEXT:** Stage B (2), Budget And Needs Logic (fix-2): `design/budget-logic/PROMPT.md`. Script Desk's Prompt 10 can start: The Grove's half is live (see "What Script Desk reads now").
