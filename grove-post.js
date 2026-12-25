@@ -471,9 +471,9 @@
     const ed=wk(s=>s.lane==='Picture'&&!s.lock&&(!P.lk||anc.has(s.id)));if(ed)out.push({key:'post.EDWK',from:'Post Schedule',code:'EDWK',what:'Edit weeks (EDWK)',now:ed,go});
     const snd=wk(s=>s.lane==='Sound'||/mix/i.test(s.n));if(snd)out.push({key:'post.SNDWK',from:'Post Schedule',code:'SNDWK',what:'Sound weeks (SNDWK)',now:snd,go});
     const col=R.steps.filter(s=>s.lane==='Color').reduce((n,s)=>n+(+((P.out.get(s.id)||{}).d)||0),0);if(col)out.push({key:'post.COLDAY',from:'Post Schedule',code:'COLDAY',what:'Color days (COLDAY)',now:col,go});
-    const all=wk(()=>true);if(all)out.push({key:'post.POSTWK',from:'Post Schedule',code:'POSTWK',what:'Post weeks (POSTWK)',now:all,go});
+    const all=wk(()=>true);if(all)out.push({key:'post.POST',from:'Post Schedule',code:'POST',what:'Post weeks (POST)',now:all,go});
     const v=list('pvfx').length;if(v)out.push({key:'post.VFXSH',from:'Post Schedule',code:'VFXSH',what:'VFX shots (VFXSH)',now:v,go:"GroveShell.tool('postsch','Finishing')"});
-    const pd=new Set(list('ppu').filter(p=>p.date&&(+p.st||0)>=1).map(p=>p.date)).size;if(pd)out.push({key:'post.PUDAY',from:'Post Schedule',code:'PUDAY',what:'Pickup days (PUDAY)',now:pd,go:"GroveShell.tool('postsch','Finishing')"});
+    const pd=new Set(list('ppu').filter(p=>p.date&&(+p.st||0)>=1).map(p=>p.date)).size;if(pd)out.push({key:'post.PICK',from:'Post Schedule',code:'PICK',what:'Pickup days (PICK)',now:pd,go:"GroveShell.tool('postsch','Finishing')"});
     return out}
 
   // ---------- actions

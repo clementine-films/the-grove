@@ -74,7 +74,8 @@
       note(a);B().popWant_=a.getAttribute('aria-label')||a.getAttribute('data-sec')||null;B().pop('row:'+ids[j]);const id=ids[j];setTimeout(()=>{const f=lastCell&&lastCell.split('.')[1]||'d';const c=document.querySelector(`.bb-t [data-k="${id}.${f}"]`)||document.querySelector(`.bb-t [data-k="${id}.d"]`);if(c)try{c.closest('tr').scrollIntoView({block:'nearest'})}catch(x){}lastCell=c?c.dataset.k:lastCell;
         const dd=drawer();if(dd&&!dd.contains(document.activeElement)){const el=want&&dd.querySelector(want.sel);put(el&&vis(el)?el:navList(dd)[0])}},60);return true}
     if(k==='Tab'&&!ev.altKey){const F=focusables(d);if(!F.length)return false;stop();const i=F.indexOf(a);put(F[i<0?0:(i+(ev.shiftKey?-1:1)+F.length)%F.length]);return true}
-    if(k==='Escape'){stop();const mk=B().menuK_;want=null;B().pclose();setTimeout(()=>cellBack(mk&&mk.slice(4)),60);return true}
+    if(k==='Escape'){stop();const mk=B().menuK_;want=null;B().pclose();// came from a cell of this line: back to that cell; came straight to its ⋯: pclose puts focus back on ⋯ (GS48)
+      if(!B().popBtn_||came||mk!==openK)setTimeout(()=>cellBack(mk&&mk.slice(4)),60);return true}
     if(ev.altKey||ev.shiftKey)return false;
     if(k==='ArrowDown'||k==='ArrowUp'){if(a.tagName==='TEXTAREA')return false;const N=navList(d);if(!N.length)return false;stop();let i=N.indexOf(a);if(i<0)i=0;else i=Math.max(0,Math.min(N.length-1,i+(k==='ArrowDown'?1:-1)));put(N[i]);return true}
     if(k==='ArrowRight'&&head){stop();if(!open){note(head);head.click()}else{const s=secOf(head);const f=s&&focusables(s).filter(x=>x!==head)[0];if(f)put(f)}return true}
@@ -114,7 +115,10 @@
     const s=side();if(s&&s.contains(a)&&onSide(ev,s,a,stop))return},true);
 
   // ⋯ opens the panel with the cursor in it (a click used to leave the cursor nowhere, so keys went to the page)
+  let came=false,openK=null,down=null;const inCell=a=>!!(a&&a.closest&&a.closest('.bb-t [data-k]')&&!boxOf(a));
+  document.addEventListener('pointerdown',()=>{down=inCell(document.activeElement)},true);
   document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('.bb-t button.bb-more[aria-label="More"]');if(!b||!onBud())return;
+    came=ev.detail>0&&!!down;down=null;{const m=/'(row:[^']+)'/.exec(b.getAttribute('onclick')||'');openK=m&&m[1]}
     const tr=b.closest('tr');const c=tr&&tr.querySelector('[data-k$=".d"]');if(c)lastCell=c.dataset.k;
     setTimeout(()=>{const d=drawer();if(!d||d.contains(document.activeElement))return;const f=navList(d)[0];if(f){note(f);f.focus()}},90)},true);
   // the Globals | Fringes button opens the panel with the cursor on its search

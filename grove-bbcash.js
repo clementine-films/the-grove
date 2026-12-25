@@ -63,7 +63,10 @@
     const Po=C.post.length?C.post:(C.wrap.length?C.wrap:C.shoot);const f={dcut:0.35,lock:0.6,mix:0.9}[k]||0.5;return Po[Math.min(Po.length-1,Math.floor(Po.length*f))]}
   // ---------- plan: cash out per day
   const vk=n=>String(n||'').trim().toLowerCase();
-  function plan(vid){const C=cal();if(!C)return null;const v=vid||B().BB().cv;const LL=B().LN(v);const X=B().calc(LL);const day={},what={},byAcct={};
+  // BD8: the version Cash Flow reads: the one picked here, else the latest locked one, else the working version
+  const cfv=()=>pv&&B().BB().vers.some(v=>v.id===pv)?pv:B().lastLocked()||B().BB().cv;
+  function plan(vid){const v=vid||B().BB().cv;return B().inVer(v,()=>plan_(v))}
+  function plan_(v){const C=cal();if(!C)return null;const LL=B().LN(v);const X=B().calc(LL);const day={},what={},byAcct={};
     const VP={};try{const x=X_().X();const E=X_().entries(x);for(const p of x.vp){if(p.kind==='REFUNDABLE'||!p.acct)continue;const amt=num(p.amt)||0;if(!amt)continue;let d=p.due;if(p.paid){const r=E.find(z=>z.id===p.paid);if(r&&r.dt)d=r.dt}if(!d)continue;(VP[p.acct]=VP[p.acct]||[]).push({ven:p.ven,d,left:amt})}
       for(const r of E){if(!r.dep||!r.acct||!r.dt||!(r.amt>0))continue;(VP[r.acct]=VP[r.acct]||[]).push({ven:r.ven,d:r.dt,left:r.amt})}}catch(z){}
     const put=(d,a,amt,nm)=>{if(!amt)return;day[d]=(day[d]||0)+amt;(what[d]=what[d]||{})[nm]=(what[d][nm]||0)+amt;((byAcct[a]=byAcct[a]||{})[d]=(byAcct[a][d]||0)+amt)};
@@ -71,22 +74,27 @@
       for(const r of LL.A[a]){if(r.k!=='line')continue;const z=X.rows[r.id];if(!z||!z.t)continue;const t=timing(a,r);const nm=r.pr&&per[r.pr]?ac.name:(r.d||ac.name);
         const lp=B().linePays(r);let amt=z.t;
         // real payments to this vendor on this account (paid → its ledger date, unpaid → due date) come first
-        if(r.vn&&VP[a]){for(const v of VP[a]){if(!v.left||vk(v.ven)!==vk(r.vn))continue;const take=Math.min(v.left,amt);if(take<=0)continue;put(v.d,a,take,nm);v.left=r2(v.left-take);amt=r2(amt-take)}}
-        if(amt<=0)continue;
+        if(r.vn&&VP[a]&&amt>0){for(const v of VP[a]){if(!v.left||vk(v.ven)!==vk(r.vn))continue;const take=Math.min(v.left,amt);if(take<=0)continue;put(v.d,a,take,nm);v.left=r2(v.left-take);amt=r2(amt-take)}}
+        if(!amt)continue;// a discount is money that doesn't go out, on the same days
         if(lp&&lp.pays==='parts'){const P=lp.parts||[];const tot=P.reduce((a,x)=>a+(+x.p||0),0);const sc=tot>100?100/tot:1;let used=0;
           for(const x of P){const part=amt*(+x.p||0)/100*sc;used+=part;for(const [d,f] of spread(x.at,C))put(d,a,part*f,nm)}
-          const rest=amt-used;if(rest>0.004)for(const [d,f] of spread(t,C))put(d,a,rest*f,nm);continue}
+          const rest=amt-used;if(Math.abs(rest)>0.004)for(const [d,f] of spread(t,C))put(d,a,rest*f,nm);continue}
         if(lp){const dep=lp.dep?amt*lp.dep/100:0;if(dep)for(const [d,f] of spread('booking',C))put(d,a,dep*f,nm);for(const [d,f] of spread(lp.pays,C))put(d,a,(amt-dep)*f,nm)}
         else for(const [d,f] of spread(t,C))put(d,a,amt*f,nm)}}
-    for(const k in day)day[k]=r2(day[k]);return {C,day,what,byAcct,X,total:X.total,cont:X.cont+X.cc.reduce((s,z)=>s+z.amt,0)}}
+    // BD25: rounded so the days add to the budget's own cents: each day is the rounded running total less the one before it
+    {let run=0,was=0;for(const k of Object.keys(day).sort()){run+=day[k];const now=r2(run);day[k]=r2(now-was);was=now}}
+    return {v,C,day,what,byAcct,X,total:X.total,cont:X.cont+X.cc.reduce((s,z)=>s+z.amt,0)}}
   const monday=s=>{const d=D(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
-  function periods(P,gran){const C=P.C;const all=[];let d=C.start;while(d<=C.end){all.push(d);d=addD(d,1)}
-    const key=gran==='Daily'?(x=>x):gran==='Monthly'?(x=>x.slice(0,7)):monday;const M={};
+  // from the first day money moves to the last: a payment before prep or after delivery counts too (it was left out of the running
+  // total). BD26: a week the shoot starts in the middle of is two rows, Prep then Shoot, so Prep's running total is what's needed by Day 1
+  function periods(P,gran){const C=P.C;const all=[];const pd=Object.keys(P.day).filter(k=>P.day[k]).sort();const z=pd.length&&pd[pd.length-1]>C.end?pd[pd.length-1]:C.end;let d=pd.length&&pd[0]<C.start?pd[0]:C.start;while(d<=z){all.push(d);d=addD(d,1)}
+    const fs=C.shoot[0],fm=monday(fs);
+    const key=gran==='Daily'?(x=>x):gran==='Monthly'?(x=>x.slice(0,7)):(x=>monday(x)===fm&&x>=fs?fs:monday(x));const M={};
     for(const x of all){const k=key(x);const o=M[k]=M[k]||{k,days:[],amt:0,ph:{},what:{}};if(C.ph[x]){o.days.push(x);o.ph[C.ph[x]]=(o.ph[C.ph[x]]||0)+1}o.amt+=P.day[x]||0;for(const [n,v] of Object.entries(P.what[x]||{}))o.what[n]=(o.what[n]||0)+v}
-    let L=Object.values(M);if(gran==='Daily')L=L.filter(o=>o.amt>0.004);
-    L.forEach(o=>{o.amt=r2(o.amt);o.phase=Object.entries(o.ph).sort((a,b)=>b[1]-a[1])[0];o.phase=o.phase?o.phase[0]:'';o.ph1=o.ph.DELIVERY?'DELIVERY':(C.ph[o.days[0]]||o.phase)});return L}
+    let L=Object.values(M);if(gran==='Daily')L=L.filter(o=>Math.abs(o.amt)>0.004);else L=L.filter(o=>o.days.length||Math.abs(o.amt)>0.004);
+    L.forEach(o=>{o.amt=r2(o.amt);o.phase=Object.entries(o.ph).sort((a,b)=>b[1]-a[1])[0];o.phase=o.phase?o.phase[0]:'';o.ph1=o.ph.DELIVERY?'DELIVERY':(C.ph[o.days[0]]||o.phase||(o.k<fs?'PREP':'DELIVERY'))});L.n=new Set(L.map(o=>gran==='Weekly'?monday(o.k):o.k)).size;return L}
   // who's working in a period: crew and cast person blocks with a line in that phase
-  function heads(P,o){const LL=B().LN(B().BB().cv);let cast=0,crew=0;const phs=new Set(o.days.map(d=>P.C.ph[d]));const lastPrep=new Set(P.C.prep.slice(-5));
+  function heads(P,o){const LL=B().LN(P.v||B().BB().cv);let cast=0,crew=0;const phs=new Set(o.days.map(d=>P.C.ph[d]));const lastPrep=new Set(P.C.prep.slice(-5));
     for(const a in LL.A){const ac=B().acctOf(a);if(!ac)continue;for(const p of LL.A[a].filter(r=>r.k==='person')){const ls=LL.A[a].filter(r=>r.pr===p.id);
       const on=ls.some(r=>{const t=timing(a,r);if(t==='lastprep')return o.days.some(d=>lastPrep.has(d));return phs.has(PH[t])});if(!on)continue;if(ac.labor==='cast')cast++;else crew++}}return {cast,crew}}
 
@@ -100,15 +108,15 @@
   // ---------- Cash Flow
   function cashHTML(){const C=cal();const b=B().BB(),ed=B().canEdit();
     let h=`<div class="bb-bar">${X_().seg(['Plan','In the bank'],view,'GroveBBCash.view')}${X_().seg(['Daily','Weekly','Monthly'],gran,'GroveBBCash.gran')}${view==='In the bank'?X_().seg([['all','Whole production'],['shoot','Around the shoot']],win,'GroveBBCash.win'):''}
-      ${view==='Plan'?`<select class="bb-fld" style="font-weight:900" onchange="GroveBBCash.ver(this.value)">${b.vers.map(v=>`<option value="${v.id}" ${v.id===(pv||b.cv)?'selected':''}>${e(v.name)}</option>`).join('')}</select>`:''}</div>`;
+      ${view==='Plan'?`<select class="bb-fld" style="font-weight:900" onchange="GroveBBCash.ver(this.value)">${b.vers.map(v=>`<option value="${v.id}" ${v.id===cfv()?'selected':''}>${e(v.name)}</option>`).join('')}</select>`:''}</div>`;
     if(!C)return h+`<div class="bb-card" style="padding:18px;display:flex;gap:12px;align-items:center;font-weight:700"><span class="bb-lbl">First shoot day</span>${GroveGo.fact('Set in the Calendar',GroveDates.cal(''))}</div>`;
     return h+(view==='Plan'?planHTML(C):bankHTML(C))}
   let pv=null;
-  function planHTML(C){const P=plan(pv&&B().BB().vers.find(v=>v.id===pv)?pv:null);const L=periods(P,gran);const th=B().theme(),ti=B().tint(th),ed=B().canEdit();const notes=CF().notes||{};
+  function planHTML(C){const P=plan(cfv());const L=periods(P,gran);const th=B().theme(),ti=B().tint(th),ed=B().canEdit();const notes=CF().notes||{};
     const fs=C.shoot[0];    const needed=r2(Object.entries(P.day).filter(([d])=>d<fs).reduce((s,[,v])=>s+v,0));const big=L.slice().sort((a,b)=>b.amt-a.amt)[0];
     const lbl=o=>gran==='Monthly'?`${MON[+o.k.slice(5)-1]} ${o.k.slice(0,4)}`:gran==='Daily'?wmd(o.k):md(o.k);
     const sd=C.shoot.length;const perShoot=sd?r2(C.shoot.reduce((s,d)=>s+(P.day[d]||0),0)/sd):0;
-    let h=`<div class="bb-card bb-stats">${X_().stat('Budget',money(P.total))}${X_().stat(gran==='Daily'?'Days':gran==='Monthly'?'Months':'Weeks',`${L.length} <span style="font:700 13px Lato">· ${md(C.start)} – ${md(C.end)}</span>`)}${big?X_().stat(`Biggest ${gran==='Daily'?'day':gran==='Monthly'?'month':'week'}`,`<span style="font:700 13px Lato">${lbl(big)} ·</span> ${money(big.amt)}`):''}${X_().stat('Needed by first shoot day',money(needed))}${gran==='Daily'?X_().stat('Each shoot day',money(perShoot)):X_().stat('Contingency held',money(r2(P.cont)))}</div>`;
+    let h=`<div class="bb-card bb-stats">${X_().stat('Budget',money(P.total))}${X_().stat(gran==='Daily'?'Days':gran==='Monthly'?'Months':'Weeks',`${L.n} <span style="font:700 13px Lato">· ${md(C.start)} – ${md(C.end)}</span>`)}${big?X_().stat(`Biggest ${gran==='Daily'?'day':gran==='Monthly'?'month':'week'}`,`<span style="font:700 13px Lato">${lbl(big)} ·</span> ${money(big.amt)}`):''}${X_().stat('Needed by first shoot day',money(needed))}${gran==='Daily'?X_().stat('Each shoot day',money(perShoot)):X_().stat('Contingency held',money(r2(P.cont)))}</div>`;
     h+=`<div class="bb-card" style="padding:14px 16px">${barChart(L,lbl,C)}</div>`;
     let run=0;const tot=P.total||1;
     const rows=L.map(o=>{run=r2(run+o.amt);const hd=gran==='Weekly'?heads(P,o):null;const top=Object.entries(o.what).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(' · ');
@@ -118,9 +126,9 @@
     const nc=cols.length;
     const body=`<table class="bb-t"><thead><tr>${cols.map(c=>`<th style="background:${th};${['Days','Cast','Crew','Cash needed','Running','Of budget'].includes(c)?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}
       <tr class="bb-tot"><td colspan="${nc-3}" style="background:${ti}">Contingency · held</td><td class="n" style="background:${ti}">${money(r2(P.cont))}</td><td class="n" style="background:${ti}">${money(r2(run+P.cont))}</td><td class="n" style="background:${ti}">${Math.round((run+P.cont)/tot*100)}%</td></tr></tbody></table>`;
-    h+=X_().sec('cfplan',`By ${gran==='Daily'?'day':gran==='Monthly'?'month':'week'}`,`${L.length} ${gran==='Daily'?'days with cash going out':gran==='Monthly'?'months':'weeks'} + contingency`,body);
+    h+=X_().sec('cfplan',`By ${gran==='Daily'?'day':gran==='Monthly'?'month':'week'}`,`${L.n} ${gran==='Daily'?'days with cash going out':gran==='Monthly'?'months':'weeks'} + contingency`,body);
     h+=vendHTML()+timingHTML(P);return h}
-  function timingHTML(P){const th=B().theme(),ed=B().canEdit(),cf=CF();const Ch=B().chart();const LL=B().LN(B().BB().cv);
+  function timingHTML(P){const th=B().theme(),ed=B().canEdit(),cf=CF();const Ch=B().chart();const LL=B().LN(P.v);
     const acc=Object.keys(P.byAcct).sort((a,b)=>+a-+b);
     const rows=acc.map(a=>{const ac=B().acctOf(a);const hasP=(LL.A[a]||[]).some(r=>r.k==='person');const cur=cf.t[a]||'';const amt=r2(Object.values(P.byAcct[a]).reduce((s,v)=>s+v,0));
       return `<tr><td style="font-weight:900;width:70px">${a}</td><td>${e(ac?ac.name:'')}</td><td style="width:330px"><select class="bb-sel" ${ed?'':'disabled'} onchange="GroveBBCash.timing('${a}',this.value)"><option value="">${hasP?'By phase':TIMINGS.find(t=>t[0]===dflt(a))[1]}</option>${TIMINGS.map(([k,l])=>`<option value="${k}" ${cur===k?'selected':''}>${l}</option>`).join('')}</select>${cur?`<span class="bb-dot" title="Changed"></span>`:''}</td><td class="n">${money(amt)}</td></tr>`}).join('');
@@ -145,6 +153,7 @@
     for(const s of fin.src){if(s.kind==='IN-KIND')continue;for(const r of (s.rc||[])){const a=num(r.amt);if(!a||!r.dt)continue;ev.push({d:r.dt,in:a,what:s.name||'Source',exp:!!r.exp})}}
     const petty=new Set(x.cards.filter(c=>c.kind==='PETTY'&&c.float!=null&&c.float!=='').map(c=>c.id));
     for(const r of X_().entries(x)){if(!r.dt||!r.amt||petty.has(r.card))continue;ev.push({d:r.dt,out:r.amt,what:r.desc||r.ven||X_().acctName(r.acct)})}
+    for(const r of X_().estimates(x))if(r.dt&&r.amt)ev.push({d:r.dt>t?r.dt:addD(t,1),out:num(r.amt)||0,what:r.desc||r.ven})
     // a float is an advance, not a cost: out when issued (and at each top-up), what's left comes back at wrap
     const wrapD=C.wrap.length?C.wrap[C.wrap.length-1]:C.shoot[C.shoot.length-1];
     for(const c of x.cards){if(!petty.has(c.id))continue;const fl=num(c.float)||0;ev.push({d:c.fdt||C.prep[C.prep.length-1]||C.shoot[0],out:fl,what:`${c.name||'Petty cash'} · float`});
@@ -175,9 +184,11 @@
     h+=X_().sec('bkday',gran==='Daily'?'Day by day':gran==='Monthly'?'Month by month':'Week by week',`${Object.keys(G).length} ${gran==='Daily'?'days':gran==='Monthly'?'months':'weeks'} with money moving`,`<table class="bb-t"><thead><tr>${[gran==='Daily'?'Day':gran==='Monthly'?'Month':'Week','What','In','Out','In the bank'].map((c,i)=>`<th style="background:${th};${i>=2?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`);
     return h}
   // vendors on this budget and how each pays (saved to the person's own vendor list too, reused on every production)
-  function vendHTML(){const th=B().theme(),ed=B().canEdit();const LL=B().LN(B().BB().cv);const X=B().calc(LL);const V={};
+  function vendHTML(){const th=B().theme(),ed=B().canEdit();const LL=B().LN(cfv());const X=B().calc(LL);const V={};
     for(const a in LL.A)for(const r of LL.A[a]){if(r.k!=='line'||!r.vn)continue;const o=V[vk(r.vn)]=V[vk(r.vn)]||{n:r.vn,lines:[],t:0};o.lines.push(r);o.t=r2(o.t+((X.rows[r.id]||{}).t||0))}
-    try{for(const p of X_().X().vp)if(p.ven&&!V[vk(p.ven)])V[vk(p.ven)]={n:p.ven,lines:[],t:0}}catch(z){}
+    const say=(n,d)=>{if(!String(n||'').trim())return;const o=V[vk(n)]=V[vk(n)]||{n:String(n).trim(),lines:[],t:0};if(d&&!o.lines.some(r=>r.d===d))o.lines.push({d})};
+    try{if(window.GroveNeeds)for(const n of GroveNeeds.all())if(!n.cut&&n.src!=='borrow'&&n.src!=='owned')say(n.from,n.n)}catch(z){}
+    try{const x=X_().X();for(const p of x.vp)say(p.ven);for(const r of X_().every(x))say(r.ven)}catch(z){}
     const L=Object.values(V).sort((a,b)=>b.t-a.t);if(!L.length)return '';const unk=L.filter(o=>!B().vendTerms(o.n)).length;
     const rows=L.map(o=>{const t=B().vendTerms(o.n)||{};const id=e(JSON.stringify(o.n));
       return `<tr><td style="font-weight:700">${e(o.n)}${t.pays?'':`<span class="bb-tag" style="background:#b00012">TERMS?</span>`}</td><td>${e(o.lines.map(r=>r.d).filter(Boolean).join(' · '))}</td>
@@ -212,19 +223,25 @@
   // fees per source (platform, fiscal sponsor, card processing, as %) come off what's pledged: Net received
   const feeOf=s=>s.kind==='IN-KIND'?0:Math.min(100,(num(s.pf)||0)+(num(s.sf)||0)+(num(s.cf)||0));
   const rdOf=s=>s.rd==='Finish'?'Finish':'Shoot';
+  const finV=()=>{try{if(window.GroveBBCost)return GroveBBCost.bver()}catch(z){}return B().lastLocked()||B().BB().cv};
   function finFacts(){const f=FN();const S=f.src.map(s=>{const rc=s.rc||[];const pl=num(s.pledged)||0;const got=s.kind==='IN-KIND'?pl:r2(rc.filter(r=>!r.exp).reduce((a,r)=>a+(num(r.amt)||0),0));const fee=feeOf(s);return Object.assign({},s,{pl,got,fee,net:r2(pl*(1-fee/100)),out:r2(Math.max(0,pl-got)),exp:rc.filter(r=>r.exp&&r.dt).map(r=>r.dt)})});
-    const X=B().calc();const pl=r2(S.reduce((a,s)=>a+s.pl,0)),got=r2(S.reduce((a,s)=>a+s.got,0)),net=r2(S.reduce((a,s)=>a+s.net,0));return {S,X,pl,got,net,gap:r2(Math.max(0,X.total-net)),bud:X.total}}
+    const X=B().calc(B().LN(finV()));const pl=r2(S.reduce((a,s)=>a+s.pl,0)),got=r2(S.reduce((a,s)=>a+s.got,0)),net=r2(S.reduce((a,s)=>a+s.net,0));return {S,X,pl,got,net,gap:r2(Math.max(0,X.total-net)),bud:X.total}}
   // what each round needs: Shoot = everything through wrap, Finish = post + delivery (from the Cash Flow plan, or by account timing)
-  function roundNeed(){const X=B().calc();let fin=0;const P=plan();
+  function roundNeed(){const v=finV();const X=B().calc(B().LN(v));let fin=0;const P=plan(v);
     if(P){const C=P.C;const end=(C.wrap.length?C.wrap[C.wrap.length-1]:C.shoot[C.shoot.length-1]);for(const d in P.day)if(d>end)fin+=P.day[d]}
-    else{const LL=B().LN();const XX=B().calc(LL);for(const a in LL.A)for(const r of LL.A[a]){if(r.k!=='line')continue;const z=XX.rows[r.id];if(!z||!z.t)continue;const t=timing(a,r);if(t==='post'||t==='delivery')fin+=z.t}}
+    else{const LL=B().LN(v);const XX=X;for(const a in LL.A)for(const r of LL.A[a]){if(r.k!=='line')continue;const z=XX.rows[r.id];if(!z||!z.t)continue;const t=timing(a,r);if(t==='post'||t==='delivery')fin+=z.t}}
     fin=r2(fin);return {Shoot:r2(Math.max(0,X.total-fin)),Finish:fin}}
   // crowdfund rewards: a real cost per tier (items + shipping), sent to Budget & Books Incoming as one line per tier, account 6500
   const rwCost=t=>r2((num(t.n)||0)*((num(t.cost)||0)+(num(t.ship)||0)));
-  function rwFacts(){if(!(H()&&H().sensCan('money','v')))return [];const f=FN();const out=[];for(const t of f.rw||[]){const amt=rwCost(t);if(!amt)continue;const lab=`Crowdfund rewards · ${String(t.tier||'Tier').trim()}`;const sig=`6500|${lab}|${amt}`;if((f.rwb||{})[t.id]===sig||(f.rwd||{})[t.id]===sig)continue;out.push({key:t.id,lab,acct:'6500',amt,s:sig})}return out}
+  const rwSig=(t,amt,lab)=>`${t.acct}|${lab}|${amt}`;
+  // a tier with an account; or one sent before as 6500, which the chart doesn't have: it asks for its account, amount kept
+  const rwOld=t=>{if(t.acct)return false;if(String((FN().rwb||{})[t.id]||'').startsWith('6500|'))return true;try{return (B().LN().A['6500']||[]).some(r=>r.rw===t.id)}catch(z){return false}};
+  function rwFacts(){if(!(H()&&H().sensCan('money','v')))return [];const f=FN();const out=[];for(const t of f.rw||[]){const amt=rwCost(t);if(!amt)continue;const lab=`Crowdfund rewards · ${String(t.tier||'Tier').trim()}`;
+      if(!t.acct){if(rwOld(t))out.push({key:t.id,lab,acct:'',amt,s:''});continue}
+      const sig=rwSig(t,amt,lab);if((f.rwb||{})[t.id]===sig||(f.rwd||{})[t.id]===sig)continue;out.push({key:t.id,lab,acct:t.acct,amt,s:sig})}return out}
   function rwIncHTML(ed){const F=rwFacts();if(!F.length)return '';const th=B().theme();
-    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','What','Goes to','Amount',''].map(c=>`<th style="background:${th}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(f=>`<tr><td style="font-weight:900">Financing Plan</td><td>${e(f.lab)}</td><td>${e(B().acctText(f.acct)||f.acct+' Publicity')}</td><td>${money(f.amt)}</td>
-      <td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveBBCash.rwAcc('${f.key}')">Accept</button> <button class="bb-btn s" onclick="GroveBBCash.rwDeny('${f.key}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveBBCash.goFin('Sources')">Review</button></td></tr>`).join('')}</tbody></table></div>`}
+    return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','What','Goes to','Amount',''].map(c=>`<th style="background:${th}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(f=>`<tr><td style="font-weight:900">Financing Plan</td><td>${e(f.lab)}</td><td>${f.acct?e(B().acctText(f.acct)||f.acct):`<select class="bb-fld" aria-label="Account for ${e(f.lab)}" ${ed?'':'disabled'} onchange="GroveBBCash.rw('${f.key}','acct',this.value)">${X_().acctOpts('')}</select>`}</td><td>${money(f.amt)}</td>
+      <td style="text-align:right;white-space:nowrap">${ed&&f.acct?`<button class="bb-btn s o" onclick="GroveBBCash.rwAcc('${f.key}')">Accept</button> <button class="bb-btn s" onclick="GroveBBCash.rwDeny('${f.key}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveBBCash.goFin('Sources')">Review</button></td></tr>`).join('')}</tbody></table></div>`}
   // backers named in Credits: "Name" or "Name, 25" per line (an amount lets a minimum tier leave small pledges out)
   function backers(){const f=FN();const k=f.bk||{};const min=num(k.min);const L=String(k.names||'').split(/\n|;/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)[,\t]\s*\$?([\d.,]+)\s*$/);return m?{n:m[1].trim(),amt:num(m[2])}:{n:x,amt:null}}).filter(b=>b.n);
     return {all:L,on:min?L.filter(b=>b.amt==null||b.amt>=min):L,thanks:String(k.thanks||'').trim(),min}}
@@ -252,8 +269,8 @@
     const cf=F.S.some(s=>s.kind==='CROWDFUND')||(f0.rw||[]).length||(f0.bk&&f0.bk.names);
     if(cf){const RW=f0.rw||[];const tot=r2(RW.reduce((a,t)=>a+rwCost(t),0));const pend=rwFacts().length;
       const ri=(t,k,ph,lab,mon)=>`<input class="bb-ci ${k==='tier'?'':'n'}" aria-label="${lab}" value="${e(mon&&t[k]!=null&&t[k]!==''?money(num(t[k])):t[k]??'')}" placeholder="${ph}" ${ed?'':'disabled'} onchange="GroveBBCash.rw('${t.id}','${k}',this.value)">`;
-      h+=X_().sec('frw','Crowdfund rewards',`${RW.length} · ${money(tot)}`,`<table class="bb-t"><thead><tr>${['Tier','Pledge','Backers','Cost each','Shipping each','Cost',''].map((c,i)=>`<th style="background:${th};${i&&i<6?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${RW.map(t=>`<tr><td style="font-weight:700">${ri(t,'tier','Tier name','Tier')}</td><td style="width:110px">${ri(t,'pledge','$0','Pledge','m')}</td><td style="width:90px">${ri(t,'n','0','Backers')}</td><td style="width:110px">${ri(t,'cost','$0.00','Cost each','m')}</td><td style="width:120px">${ri(t,'ship','$0.00','Shipping each','m')}</td><td class="n" style="font-weight:900;width:110px">${money(rwCost(t))}</td><td style="width:30px">${ed?`<button class="bb-more" style="visibility:visible" aria-label="Delete tier" onclick="GroveBBCash.rwDel('${t.id}')">✕</button>`:''}</td></tr>`).join('')||`<tr><td colspan="7" style="padding:14px 10px;font-weight:700">No tiers yet.</td></tr>`}
-        <tr class="bb-tot"><td colspan="5" style="background:${ti}">Total reward cost</td><td class="n" style="background:${ti}">${money(tot)}</td><td style="background:${ti}"></td></tr>${ed?`<tr><td colspan="7"><button class="bb-btn s" style="border-style:dashed" onclick="GroveBBCash.rwAdd()">+ Tier</button>${tot?` <span style="font-weight:700;margin-left:10px">${pend?`${pend} waiting in Budget Incoming · 6500 Publicity`:'In the budget · 6500 Publicity'}</span>${pend?` <button class="bb-btn s" onclick="GroveBB.tab('Incoming')">Open Incoming</button>`:''}`:''}</td></tr>`:''}</tbody></table>`);
+      h+=X_().sec('frw','Crowdfund rewards',`${RW.length} · ${money(tot)}`,`<table class="bb-t"><thead><tr>${['Tier','Pledge','Backers','Cost each','Shipping each','Cost','Account',''].map((c,i)=>`<th style="background:${th};${i&&i<6?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${RW.map(t=>`<tr><td style="font-weight:700">${ri(t,'tier','Tier name','Tier')}</td><td style="width:110px">${ri(t,'pledge','$0','Pledge','m')}</td><td style="width:90px">${ri(t,'n','0','Backers')}</td><td style="width:110px">${ri(t,'cost','$0.00','Cost each','m')}</td><td style="width:120px">${ri(t,'ship','$0.00','Shipping each','m')}</td><td class="n" style="font-weight:900;width:110px">${money(rwCost(t))}</td><td style="width:290px"><select class="bb-sel" style="width:100%" aria-label="Account" ${ed?'':'disabled'} onchange="GroveBBCash.rw('${t.id}','acct',this.value)">${X_().acctOpts(t.acct||'')}</select></td><td style="width:30px">${ed?`<button class="bb-more" style="visibility:visible" aria-label="Delete tier" onclick="GroveBBCash.rwDel('${t.id}')">✕</button>`:''}</td></tr>`).join('')||`<tr><td colspan="8" style="padding:14px 10px;font-weight:700">No tiers yet.</td></tr>`}
+        <tr class="bb-tot"><td colspan="5" style="background:${ti}">Total reward cost</td><td class="n" style="background:${ti}">${money(tot)}</td><td colspan="2" style="background:${ti}"></td></tr>${ed?`<tr><td colspan="8"><button class="bb-btn s" style="border-style:dashed" onclick="GroveBBCash.rwAdd()">+ Tier</button>${tot?` <span style="font-weight:700;margin-left:10px">${pend?`${pend} waiting in Budget Incoming`:RW.some(t=>rwCost(t)&&!t.acct)?`${RW.filter(t=>rwCost(t)&&!t.acct).length} Needs an Account`:'In the Budget'}</span>${pend?` <button class="bb-btn s" onclick="GroveBB.tab('Incoming')">Open Incoming</button>`:''}`:''}</td></tr>`:''}</tbody></table>`);
       const K=backers();const kb=f0.bk||{};
       h+=X_().sec('fbk','Backers in Credits',`${K.on.length} name${K.on.length===1?'':'s'}`,`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:12px">
         <label style="display:flex;flex-direction:column;gap:4px"><span class="bb-lbl">Thanks wording</span><input class="bb-fld" style="max-width:560px" aria-label="Thanks wording" value="${e(kb.thanks||'')}" placeholder="With gratitude to our backers" ${ed?'':'disabled'} onchange="GroveBBCash.bk('thanks',this.value)"></label>
@@ -343,7 +360,7 @@
   function hotActual(d,bud){const o=hotDay(d);const iso_=(typeof DAYS!=='undefined'&&DAYS[d]&&DAYS[d].iso)||'';const x=X_().X();const E=X_().entries(x).filter(r=>(iso_&&r.dt===iso_)||String(r.dpr)===String(d));
     const sumA=f=>r2(E.filter(r=>f(+B().oldOf(r.acct))).reduce((s,r)=>s+r.amt,0));const C=window.GroveBBCost?GroveBBCost.C():{draws:[]};
     const auto={cat:sumA(a=>a===3416||a===3415),med:sumA(a=>a===2610),un:r2((C.draws||[]).filter(z=>!z.hold&&iso_&&z.dt===iso_).reduce((s,z)=>s+(num(z.amt)||0),0))};
-    const A={};for(const [k] of HC){const t=o.act[k];A[k]=t!=null&&t!==''?{v:+t,typed:true}:auto[k]!=null&&(auto[k]||k==='un')?{v:auto[k]}:{v:bud[k]}}return A}
+    const A={};for(const [k] of HC){const t=o.act[k];A[k]=t!=null&&t!==''?{v:+t,typed:true}:auto[k]!=null&&(auto[k]||k==='un')?{v:auto[k]}:{v:null}}return A}
   const clk=m0=>{if(m0==null||isNaN(m0))return '';let m=((Math.round(m0)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h>=12?'PM':'AM'}`};
   
   const dur=m0=>{if(m0==null||isNaN(m0))return '';const m=Math.round(m0);const h=Math.floor(m/60),mm=m%60;return `${h} hr${mm?` ${mm} min`:''}`};
@@ -351,15 +368,15 @@
   function hotHTML(){let ks=[];try{ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b)}catch(z){}if(!ks.length)return `<div class="bb-empty">No shoot days yet.</div>`;
     if(hday==null||!ks.includes(+hday)){const t=X_().today();const i=ks.findIndex(k=>DAYS[k].iso===t);hday=i>=0?ks[i]:ks[0]}
     const d=hday,i=ks.indexOf(d),th=B().theme(),ti=B().tint(th),ed=B().canEdit();const bud=hotBudget();const A=hotActual(d,bud);const o=hotDay(d);
-    let prev={};for(const k of ks){if(k>=d)break;const Ak=hotActual(k,bud);for(const [c] of HC)prev[c]=r2((prev[c]||0)+(bud[c]-Ak[c].v))}
+    let prev={};for(const k of ks){if(k>=d)break;const Ak=hotActual(k,bud);for(const [c] of HC)if(Ak[c].v!=null)prev[c]=r2((prev[c]||0)+(bud[c]-Ak[c].v))}
     const lab=k=>`Day ${ks.indexOf(k)+1} of ${ks.length}${DAYS[k].iso?' · '+wmd(DAYS[k].iso):''}`;
     let F=null;try{F=window.GroveDPR&&GroveDPR.facts(d)}catch(z){}
     let ppl=[];try{ppl=H().all('pp').map(r=>r.d||{}).filter(p=>p.name).map(p=>({n:p.name,r:((p.roles||[])[0]||{}).title||p.role||''}))}catch(z){}
     const appr=o.by||((ppl.find(p=>/^producer$/i.test(p.r))||{}).n)||'';
     let h=`<div class="bb-bar"><select class="bb-fld" style="font-weight:900" onchange="GroveBBCash.hday(this.value)">${ks.map(k=>`<option value="${k}" ${k===d?'selected':''}>${e(lab(k))}</option>`).join('')}</select>${i>0?`<button class="bb-btn s" onclick="GroveBBCash.hday(${ks[i-1]})">${e(lab(ks[i-1]))}</button>`:''}<div class="r">${window.GroveDPR?`<button class="bb-btn s" onclick="GroveDPR.open(${d})">DPR Day ${i+1}</button>`:''}</div></div>`;
-    let tB=0,tA=0,tP=0;const rows=HC.map(([k,l])=>{const v=r2(bud[k]-A[k].v);tB+=bud[k];tA+=A[k].v;tP+=prev[k]||0;
-      return `<tr><td style="font-weight:700">${l}</td><td class="n">${money(bud[k])}</td><td style="width:130px"><input class="bb-ci n" data-k="hc.${d}.${k}" style="${A[k].typed?'font-weight:900':''}" value="${money(A[k].v)}" ${ed?'':'disabled'} onchange="GroveBBCash.hc('${k}',this.value)"></td><td class="n ${v<0?'bb-bad':''}">${X_().par(v)}</td><td class="n">${X_().par(prev[k]||0)}</td><td class="n ${(v+(prev[k]||0))<0?'bb-bad':''}">${X_().par(r2(v+(prev[k]||0)))}</td></tr>`}).join('');
-    const today=r2(tB-tA),todate=r2(today+tP);
+    let tB=0,tA=0,tP=0;let tIn=0;const rows=HC.map(([k,l])=>{const no=A[k].v==null;const v=no?0:r2(bud[k]-A[k].v);tB+=bud[k];if(!no){tA+=A[k].v;tIn+=bud[k]}tP+=prev[k]||0;
+      return `<tr><td style="font-weight:700">${l}</td><td class="n">${money(bud[k])}</td><td style="width:130px"><input class="bb-ci n" data-k="hc.${d}.${k}" style="${A[k].typed?'font-weight:900':''}" value="${no?'':money(A[k].v)}" placeholder="Not Entered" ${ed?'':'disabled'} onchange="GroveBBCash.hc('${k}',this.value)"></td><td class="n ${v<0?'bb-bad':''}">${no?'':X_().par(v)}</td><td class="n">${X_().par(prev[k]||0)}</td><td class="n ${(v+(prev[k]||0))<0?'bb-bad':''}">${X_().par(r2(v+(prev[k]||0)))}</td></tr>`}).join('');
+    const today=r2(tIn-tA),todate=r2(today+tP);
     h+=`<div class="bb-card bb-stats">${X_().stat('Today',X_().par(today),today<0?'bad':'')}${X_().stat('To date',X_().par(todate),todate<0?'bad':'')}<div><span class="bb-lbl">Approved by</span><select class="bb-fld" style="font-weight:900;margin-top:3px" ${ed?'':'disabled'} onchange="GroveBBCash.appr(this.value)"><option value=""></option>${ppl.map(p=>`<option value="${e(p.n)}" ${p.n===appr?'selected':''}>${e(p.n)}${p.r?' · '+e(p.r):''}</option>`).join('')}</select></div></div>`;
     h+=X_().sec('hcc','Costs',HC.length,`<table class="bb-t"><thead><tr>${['','As budgeted','Actual','Today (over) under','Previous','Grand total'].map((c,j)=>`<th style="background:${th};${j?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>${rows}
       <tr class="bb-tot"><td style="background:${ti}">Total</td><td class="n" style="background:${ti}">${money(r2(tB))}</td><td class="n" style="background:${ti}">${money(r2(tA))}</td><td class="n" style="background:${ti}">${X_().par(today)}</td><td class="n" style="background:${ti}">${X_().par(r2(tP))}</td><td class="n" style="background:${ti}">${X_().par(todate)}</td></tr></tbody></table>`);
@@ -385,11 +402,11 @@
     hday(d){hday=+d;B().render2()},
     fsub(v){fsub=v;B().render2()},goFin(v){sub='Financing';fsub=v||'Sources';try{GroveBB.tab('Cash Flow & Financing')}catch(x){}B().render2()},
     rwAdd(){mut('bbf',FN,o=>{o.rw=(o.rw||[]).concat([{id:B().nid(),tier:'',pledge:null,n:null,cost:null,ship:null}])})},
-    rw(id,k,v){mut('bbf',FN,o=>{const t=(o.rw||[]).find(z=>z.id===id);if(!t)return false;t[k]=k==='tier'?String(v||'').trim():num(v)})},
+    rw(id,k,v){mut('bbf',FN,o=>{const t=(o.rw||[]).find(z=>z.id===id);if(!t)return false;t[k]=k==='tier'||k==='acct'?String(v||'').trim():num(v)})},
     rwDel(id){mut('bbf',FN,o=>{o.rw=(o.rw||[]).filter(z=>z.id!==id)})},
-    rwAcc(id){const f=rwFacts().find(x=>x.key===id);if(!f||!B().canEdit())return;GroveBB.mutL(Lx=>{let hit=null;for(const k in Lx.A)for(const row of Lx.A[k])if(row.rw===id)hit=row;if(hit){hit.d=f.lab;hit.r=f.amt}else (Lx.A[f.acct]=Lx.A[f.acct]||[]).push({id:B().nid(),k:'line',d:f.lab,a:1,u:'Allow',x:1,r:f.amt,rw:id})},1);mut('bbf',FN,o=>{o.rwb=Object.assign({},o.rwb||{},{[id]:f.s});if(o.rwd)delete o.rwd[id]})},
+    rwAcc(id){const f=rwFacts().find(x=>x.key===id);if(!f||!f.acct||!B().canEdit())return;let ok=false;GroveBB.mutL(Lx=>{GroveBB.putRow(Lx,z=>z.rw===id,f.acct,{d:f.lab,r:f.amt},(M,z)=>(M.A[f.acct]=M.A[f.acct]||[]).push(Object.assign({k:'line',a:1,u:'Allow',x:1,rw:id},z)));ok=true},1);if(!ok)return;mut('bbf',FN,o=>{o.rwb=Object.assign({},o.rwb||{},{[id]:f.s});if(o.rwd)delete o.rwd[id]})},
     rwDeny(id){const f=rwFacts().find(x=>x.key===id);if(!f)return;mut('bbf',FN,o=>{o.rwd=Object.assign({},o.rwd||{},{[id]:f.s})})},
-    rwInc(){return rwFacts().length},rwIncHTML,backers,
+    rwInc(){return rwFacts().length},rwList:()=>rwFacts().filter(f=>f.acct).map(f=>[f.key,f.lab,money(f.amt)]),cfv,rwIncHTML,backers,
     bk(k,v){mut('bbf',FN,o=>{o.bk=Object.assign({},o.bk||{});if(k==='minOn'){if(v)o.bk.min=o.bk.min!=null&&o.bk.min!==''?o.bk.min:25;else delete o.bk.min}else if(k==='min')o.bk.min=num(v);else o.bk[k]=String(v||'')})},
     pp(k,a,v){mut('bbf',FN,o=>{const p=Object.assign({on:PP.map(x=>x[0]),order:PP.map(x=>x[0]),tx:{},per:{},who:'',v:1},o.pp||{});p.order=p.order.filter(x=>PPN[x]).concat(PP.map(x=>x[0]).filter(x=>!p.order.includes(x)));
       if(k==='on'){const S=new Set(p.on);if(v)S.add(a);else S.delete(a);p.on=p.order.filter(x=>S.has(x))}

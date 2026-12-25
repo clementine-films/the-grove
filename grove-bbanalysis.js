@@ -44,7 +44,7 @@
   const stepTok=(v,tok,d)=>typeof v==='string'&&new RegExp('\\b'+tok+'\\b','i').test(v)?v.replace(new RegExp('\\b'+tok+'\\b','gi'),`(${tok}${d>0?'+':'-'}${Math.abs(d)})`):v;
 
   // ---------- Ranges by account
-  function committedBy(){try{const x=X_().X();const A=X_().actual(x),O=X_().open(x);const out={};for(const a of new Set(Object.keys(A).concat(Object.keys(O))))out[a]=r2((A[a]||0)+(O[a]||0));return out}catch(z){return {}}}
+  function committedBy(){try{return X_().used()}catch(z){return {}}}
   function ranges(vid){const L=B().LN(vid||ver()),X=B().calc(L),C=B().chart(),g=B().G(),an=AN(),b=B().BB();const com=committedBy();const out={};
     const tierOf=a=>window.GroveBBCap?GroveBBCap.tierOf(a):'Flex';
     for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const rows=L.A[a].filter(r=>r.k==='line');if(!rows.length)continue;const per={};L.A[a].forEach(r=>{if(r.k==='person')per[r.id]=r});

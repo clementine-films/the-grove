@@ -5,8 +5,9 @@
    Account marks (Fixed: never moved, like Protect · Ask first: moves flagged) are set here on the Priorities cards (bb.mark, Dec 14).
    The Producer's Brief elements hold lines as their direct cost (GroveHat.holds()): Protect skipped, Fixed never, Flex after the
    account's other lines, Check-with tagged; a protected element sharing an undivided line keeps it above its known cost or asks first.
-   Fit (agreed Dec 7): over the cap, each Allow line's suggested cut is its share of the overage (before contingency),
-   by size (or evenly) among the Allow lines of its tier, rounded to $10 and never below its Ranges Low; under the cap
+   Fit (agreed Dec 7; within departments since Dec 24, BD18): over the cap, each department takes its share of the overage (before
+   contingency) by the size of its Allow lines; inside it, Gives first lines go first down to their Low, then Flex, by size, rounded
+   to $10 and never below a line's Ranges Low. What a department can't give up is never moved to another; under the cap
    there's no suggestion. Step levers keep n → n−1.
    Start from a cap: Waterfall (default: Gives first down to its Low first, then Flex, Protect never) · Even · Ratio (Gives first : Flex).
    Apply writes the selected levers into the working version (or a new one if it's locked); scenarios are kept in bb.scen. */
@@ -30,15 +31,27 @@
   const tcls=t=>String(t||'').replace(/\s+/g,'');
   const CONT_MIN=9;
   let tab='Gap',sel={},opt={},tgt={},kindF='All',undo=[],dragA=null;
-  const KIND={g:'Structure',days:'Source',borrow:'Source',inkind:'Source',rent:'Source',rate:'Negotiate',rbd:'Negotiate',allow:'Trim',qty:'Trim',drop:'Drop',cap:'Fund',back:'Restore'};
+  const KIND={g:'Structure',days:'Source',borrow:'Source',inkind:'Source',rent:'Source',rate:'Negotiate',allow:'Trim',qty:'Trim',drop:'Drop',cap:'Fund',back:'Restore'};
 
   // ---------- what could change. One row per line, with the ways it could change (options); a saving is always a full recalculation.
   function floorOf(L){let rng={};try{rng=GroveBBAn.ranges(B().BB().cv).acc}catch(z){}return (a,R)=>{const o=rng[a];if(!o)return 0;return Math.max(0,o.lo-Math.max(0,o.li-R))}}
+  // BD18: {line id: the share it would come down by}, worked out inside each department
+  function allowCuts(L,over,keep,done,HD,fl){const D={};let all=0;for(const a in L.A){const t=tierOf(a);if(t==='Protect'||markOf(a)==='Fixed')continue;const c=String(Math.floor(+a/100)*100);
+      for(const r of L.A[a]){const R=num(r.r);if(r.k!=='line'||r.u!=='Allow'||!(R>0)||(r.sub&&r.sub.length)||keep[r.id]||done[r.id])continue;const hd=HD[r.id],lock=hd&&(hd.tier==='Protect'||hd.tier==='Fixed');if(lock&&!hd.shared)continue;
+        const f=Math.min(R,Math.max(fl(a,R),lock&&hd.known!=null?hd.known:0));(D[c]=D[c]||[]).push({id:r.id,R,room:R-f,first:t==='Gives first'});all+=R}}
+    const out={};if(!(over>0)||!all)return out;
+    for(const c in D){let need=over*D[c].reduce((s,x)=>s+x.R,0)/all;for(const first of [true,false]){let P=D[c].filter(x=>x.first===first);for(const x of P)x.cut=0;
+        while(need>0.005&&P.length){const sz=P.reduce((s,x)=>s+x.R,0);let took=0;for(const x of P){const v=Math.min(x.room-x.cut,need*x.R/sz);x.cut+=v;took+=v}need-=took;P=P.filter(x=>x.room-x.cut>0.005);if(took<0.005)break}}
+      for(const x of D[c])out[x.id]=x.cut||0}
+    return out}
+  // BD3: a Structure move is the Schedule's to make. What was asked waits in this record (capcut) until the Board has done it
+  const cutRec=()=>{const h=H();const r=h&&h.get('capcut');return (r&&r.d&&r.d.q)||{}};
+  const waits=()=>{const q=cutRec(),o={};let f={};try{f=B().schedFacts()}catch(z){}for(const k in q)if(q[k]&&f[k]!=null&&+f[k]>+q[k].to)o[k]=q[k];return o};
+  function askSched(k,o){const h=H();if(!h)return;const q=clone(cutRec());if(o)q[k]=o;else delete q[k];h.put('capcut',{t:'capcut',ar:'sched',w:['sched','seq','budget'],d:{q}})}
   const moves=GroveCache.task(moves0);
   function moves0(){const b=B().BB(),L=B().LN(),X=B().calc(L),g=B().G();const out=[];const keep=b.capkeep||{},done=b.capdone||{};const fl=floorOf(L);const cap=num(b.setup.cap);
     const mult=1+(X.contPct+X.cc.reduce((s,z)=>s+z.pct,0))/100;const over=cap!=null?Math.max(0,(X.total-cap)/mult):0;
-    const CH=B().chart();const allowPool=[];for(const a in L.A){if(tierOf(a)==='Protect')continue;for(const r of L.A[a])if(r.k==='line'&&r.u==='Allow'&&num(r.r)>0&&!keep[r.id]&&!done[r.id])allowPool.push(num(r.r))}const allowTot=allowPool.reduce((s,x)=>s+x,0);
-    const HD=heldOf();
+    const CH=B().chart();const HD=heldOf();const allowTo=allowCuts(L,over,keep,done,HD,fl);const WT=waits();
     for(const a in L.A){const ac=B().acctOf(a);if(!ac)continue;const tier=tierOf(a);if(tier==='Protect'||markOf(a)==='Fixed')continue;const ask0=markOf(a)==='Ask first';
       for(const p0 of L.A[a]){if(p0.k!=='line')continue;const z=X.rows[p0.id];if(!z||z.def||!z.t)continue;const cands=p0.sub&&p0.sub.length?p0.sub.map(q=>Object.assign({},q,{id:p0.id+'~'+q.id,_p:p0.id,_s:q.id,pr:p0.pr,d:q.d||p0.d})):[p0];
       for(const r of cands){if(keep[r.id]||done[r.id])continue;const R=num(r.r);if(r._s&&!(R>0))continue;const labor=!!r.pr;const O=[];
@@ -46,15 +59,16 @@
         let ask=ask0,late=!!(hd&&hd.tier==='Flex'),chk=chkTag(hd),guard=null;if(hd&&hd.shared&&(hd.tier==='Protect'||hd.tier==='Fixed')){if(hd.known!=null&&r.u==='Allow')guard=hd.known;else ask=true}
         const an=fullName((Object.values(CH).find(c=>c.acc&&c.acc[a])||{}).name,ac.name);const nm=r.d&&r.d.toLowerCase()!==ac.name.toLowerCase()&&!/^allowance$/i.test(r.d)?`${an} · ${r.d}`:an;
         const amt=B().ev?B().ev(r.a,g):null;const dayU=/day|week/i.test(r.u||'');
-        if(r.u==='Allow'&&R>0){const f=Math.max(fl(a,R),guard||0);let to=over>0&&allowTot?Math.round((R-over*R/allowTot)/10)*10:Math.round(R*0.9/10)*10;if(to<f)to=Math.ceil(f/10)*10;if(to<R)O.push({k:'allow',label:'Lower the allowance',from:R,to,money:true,min:f})}
+        if(r.u==='Allow'&&R>0){const f=Math.max(fl(a,R),guard||0);let to=over>0&&allowTo[r.id]!=null?Math.round((R-allowTo[r.id])/10)*10:Math.round(R*0.9/10)*10;if(to<f)to=Math.ceil(f/10)*10;if(to<R)O.push({k:'allow',label:'Lower the allowance',from:R,to,money:true,min:f})}
         if(!labor&&R>0&&r.u!=='Allow'&&guard==null){O.push({k:'rate',label:'Ask for a lower rate',from:R,to:r2(Math.round(R*0.9)),money:true});if(RENT[a]&&!(r.tg||[]).some(t=>/RENT/i.test(t))&&!/\brent/i.test(r.d||''))O.push({k:'rent',label:'Rent it instead',from:R,to:r2(Math.round(R*0.5)),money:true});O.push({k:'borrow',label:'Borrow it'});O.push({k:'inkind',label:'Get it in kind'})}
-        if(/\bRBD\b/i.test(String(r.a||''))&&(+g.RBD||0)>1)O.push({k:'rbd',label:'Ask for fewer billing days',from:+g.RBD,to:+g.RBD-1,unit:'days'});
-        else if(typeof r.a==='number'&&r.a>1&&R!=null&&r.u!=='Allow')O.push({k:dayU?'days':'qty',label:dayU?`Fewer ${String(r.u).toLowerCase()}`:'Fewer',from:r.a,to:r.a-1,unit:String(r.u||'').toLowerCase()});
+        // BD17: billing days are the vendor's terms, never a lever, typed as a number or not
+        const hire=dayU&&!labor&&(/rental/i.test(ac.name)||(r.tg||[]).some(t=>/RENT/i.test(t))||/\brent|\brental/i.test(r.d||'')||Object.values(RENT).includes(String(a)));
+        if(typeof r.a==='number'&&r.a>1&&R!=null&&r.u!=='Allow'&&!hire)O.push({k:dayU?'days':'qty',label:dayU?`Fewer ${String(r.u).toLowerCase()}`:'Fewer',from:r.a,to:r.a-1,unit:String(r.u||'').toLowerCase()});
         if(tier==='Gives first'&&!labor&&!(hd&&hd.tier==='Flex')&&guard==null&&!(hd&&hd.shared))O.push({k:'drop',label:'Drop it'});
         if(!O.length)continue;if(tier==='Gives first'){const i=O.findIndex(o=>o.k==='borrow');if(i>0)O.unshift(O.splice(i,1)[0])}
         out.push({id:r.id,a,line:r._p||r.id,sub:r._s||null,tier,ask,late,chk,guard,el:hd?hd.n:'',label:nm,opts:O})}}}
-    if((+g.SD||0)>1)out.push({id:'g:SD',a:'',tier:'',label:'Shoot days',opts:[{k:'g',g:'SD',label:'One fewer shoot day',from:+g.SD,to:+g.SD-1,unit:'days'}]});
-    if((+g.MOVE||0)>0)out.push({id:'g:MOVE',a:'',tier:'',label:'Company moves',opts:[{k:'g',g:'MOVE',label:'No company moves',from:+g.MOVE,to:0,unit:'moves'}]});
+    if((+g.SD||0)>1&&!WT.SD)out.push({id:'g:SD',a:'',tier:'',label:'Shoot days',opts:[{k:'g',g:'SD',label:'One fewer shoot day',from:+g.SD,to:+g.SD-1,unit:'days'}]});
+    if((+g.MOVE||0)>0&&!WT.MOVE)out.push({id:'g:MOVE',a:'',tier:'',label:'Company moves',opts:[{k:'g',g:'MOVE',label:'No company moves',from:+g.MOVE,to:0,unit:'moves'}]});
     for(const m of out){m.o=m.opts.find(o=>o.k===opt[m.id])||m.opts[0];const t=tgt[m.id+':'+m.o.k];if(t!=null&&m.o.to!=null)m.o=Object.assign({},m.o,{to:m.o.min!=null?Math.max(m.o.min,t):t})}
     return out}
   const RENT={'2506':'2505','2414':'2415','3314':'3313'};
@@ -65,14 +79,14 @@
     for(const l of list){if(l.kind==='g'){bb.g[l.g]=l.to;continue}if(l.kind==='cap'){bb.setup.cap=l.to;continue}const rows=LL.A[l.a]||[];const i=rows.findIndex(r=>r.id===l.line);if(i<0)continue;let r=rows[i];
       if(l.sub){const P=r;const q=(P.sub||[]).find(z=>z.id===l.sub);if(!q)continue;if(l.kind==='drop'||l.kind==='rent'){P.sub=P.sub.filter(z=>z.id!==l.sub);if(!P.sub.length)rows.splice(i,1);if(l.kind==='rent'&&RENT[l.a])(LL.A[RENT[l.a]]=LL.A[RENT[l.a]]||[]).push({id:B().nid(),k:'line',d:q.d,a:q.a,u:q.u,x:q.x,r:l.to,tg:['RENTAL']});continue}r=q}
       if(l.kind==='rent'){r.r=l.to;r.tg=[...new Set((r.tg||[]).concat(['RENTAL']))];if(RENT[l.a]){rows.splice(i,1);(LL.A[RENT[l.a]]=LL.A[RENT[l.a]]||[]).push(r)}continue}
-      if(l.kind==='drop')rows.splice(i,1);else if(l.kind==='rbd')r.a=String(r.a).replace(/\bRBD\b/gi,String(l.to));else if(l.kind==='allow'||l.kind==='rate'||l.kind==='back')r.r=l.to;else if(l.kind==='qty'||l.kind==='days')r.a=l.to;
+      if(l.kind==='drop')rows.splice(i,1);else if(l.kind==='allow'||l.kind==='rate'||l.kind==='back')r.r=l.to;else if(l.kind==='qty'||l.kind==='days')r.a=l.to;
       else if(l.kind==='borrow'||l.kind==='inkind'){r.r=0;r.tg=[...new Set((r.tg||[]).concat([l.kind==='borrow'?'BORROWED':'IN-KIND']))]}}
     return {L:LL,b:bb}}
   const totalOf=list=>{if(!list.length)return B().calc().total;const A=applied(list);return B().calc(A.L,A.b).total};
 
   // ---------- the money that can move
-  function gap(){const b=B().BB(),L=B().LN(),X=B().calc(L);const cap=num(b.setup.cap);let A={},O={};try{const x=X_().X();A=X_().actual(x);O=X_().open(x)}catch(z){}
-    let prot=0,spent=0,mov=0;for(const a in L.A){const t=(X.acc[a]||{}).t||0;if(!t)continue;const used=Math.min(t,(A[a]||0)+(O[a]||0));spent+=used;if(tierOf(a)==='Protect')prot+=t-used;else mov+=t-used}
+  function gap(){const b=B().BB(),L=B().LN(),X=B().calc(L);const cap=num(b.setup.cap);let U={};try{U=X_().used()}catch(z){}
+    let prot=0,spent=0,mov=0;for(const a in L.A){const t=(X.acc[a]||{}).t||0;if(!t)continue;const used=Math.min(t,U[a]||0);spent+=used;if(tierOf(a)==='Protect')prot+=t-used;else mov+=t-used}
     return {cap,total:X.total,over:cap!=null?r2(X.total-cap):null,prot:r2(prot),spent:r2(spent),mov:r2(mov),cont:X.cont,contPct:X.contPct,X}}
 
   // ---------- routes: whole paths to the cap, each built by adding the biggest savings first, then taking back what turned out not to be needed
@@ -81,7 +95,7 @@
   function routes(M,base,cap){const lv=M.map(m=>Object.assign(lever(m),{save:m.save,m}));const non=lv.filter(l=>l.kind!=='g');const out=[];
     out.push(Object.assign({name:'Keep the schedule'},build(non,[],cap)));
     const sd=lv.find(l=>l.id==='g:SD');if(sd)out.push(Object.assign({name:'One fewer shoot day'},build(non,[sd],cap)));
-    const soft=M.map(m=>{const o=m.opts.find(o=>['borrow','rate','rbd','inkind'].includes(o.k)&&(m.tier==='Gives first'||o.k!=='borrow'))||m.opts.find(o=>o.k==='borrow');if(!o)return null;const l=lever(Object.assign({},m,{o}));l.save=r2(base-totalOf([l]));l.m=m;l.ok=o.k;return l}).filter(l=>l&&l.save>0.004);
+    const soft=M.map(m=>{const o=m.opts.find(o=>['borrow','rate','inkind'].includes(o.k)&&(m.tier==='Gives first'||o.k!=='borrow'))||m.opts.find(o=>o.k==='borrow');if(!o)return null;const l=lever(Object.assign({},m,{o}));l.save=r2(base-totalOf([l]));l.m=m;l.ok=o.k;return l}).filter(l=>l&&l.save>0.004);
     if(soft.length)out.push(Object.assign({name:'Borrow and negotiate only'},build(soft,[],cap)));
     return out.filter((r,i,a)=>r.ch.length&&a.findIndex(z=>z.ch.map(c=>c.id+c.kind).sort().join()===r.ch.map(c=>c.id+c.kind).sort().join())===i)}
 
@@ -90,22 +104,29 @@
     let h=`<div class="bb-bar"><h1 class="bb-h1">Cap Solver</h1>${X_().seg(['Gap','Priorities','Moves','Routes'],tab,'GroveBBCap.tab')}
       <label style="display:inline-flex;gap:6px;align-items:center;margin-left:8px"><span class="bb-lbl">Cap</span><input class="bb-fld" style="width:130px;font-weight:900" data-k="cap.cap" data-money value="${cap!=null?money(cap):''}" placeholder="$0.00" ${ed?'':'disabled'} onchange="GroveBBCap.cap(this.value)"></label></div>`;
     if(cap==null)return h+`<div class="bb-empty">Type a cap to solve for.</div>`;
+    if(!(G.over>0)){sel={};if(tab==='Routes')tab='Gap'}
     const base=G.total;const M=moves();M.forEach(m=>{m.save=r2(base-totalOf([lever(m)]))});const chosen=M.filter(m=>sel[m.id]).map(lever);const fund=sel['fund']?num(tgt['fund'])??Math.max(0,r2(totalOf(chosen)-cap)):0;
     const nt=r2(totalOf(chosen));const capN=r2(cap+fund);const left=r2(capN-nt);const cv=b.vers.find(v=>v.id===b.cv)||{};
     h+=`<div class="bb-card bb-stats">${X_().stat('Estimate',money(base))}${X_().stat(G.over>0?'Over cap':'Under cap',money(Math.abs(G.over)),G.over>0?'bad':'')}${chosen.length||fund?X_().stat('Selected',`${chosen.length+(fund?1:0)} · −${money(r2(base-nt+fund))}`)+X_().stat(left>=0?'Lands under':'Still over',money(Math.abs(left)),left<0?'bad':''):''}
       ${G.contPct<CONT_MIN?X_().stat('Contingency',B().pctS(G.contPct),'bad'):''}
       <div class="go" style="display:flex;gap:8px;padding-right:16px">${undo.length&&ed?`<button class="bb-btn" onclick="GroveBBCap.undo()">Undo</button>`:''}<button class="bb-btn" ${chosen.length&&ed?'':'disabled'} onclick="GroveBBCap.scen()">Save as scenario</button><button class="bb-btn o" ${(chosen.length||fund)&&ed?'':'disabled'} onclick="GroveBBCap.apply()">${cv.locked?'Apply as a new version':'Apply'}</button></div></div>`;
-    if(tab==='Gap')return h+gapHTML(G,M,th,ti);if(tab==='Priorities')return h+tierHTML(ed);if(tab==='Routes')return h+routesHTML(M,base,cap,th,ti,ed);
-    return h+movesHTML(M,G,th,ed)}
+    if(tab==='Gap')return h+waitHTML(ed)+gapHTML(G,M,th,ti);if(tab==='Priorities')return h+tierHTML(ed);if(tab==='Routes')return h+routesHTML(M,base,cap,th,ti,ed);
+    return h+waitHTML(ed)+(G.over>0?movesHTML(M,G,th,ed):roomHTML(G,th))}
+  // what the Schedule has been asked for and hasn't done yet
+  function waitHTML(ed){const W=waits(),k=Object.keys(W);if(!k.length)return '';const g=B().G();
+    return `<div class="bb-card"><table class="bb-t"><tbody>${k.map(c=>`<tr><td><b>${c==='SD'?'Shoot Days':'Company Moves'}</b> ${+g[c]||0} → ${W[c].to}</td><td style="font-weight:900">Waiting on the Schedule</td><td style="text-align:right">${ed?`<button class="bb-btn s" onclick="GroveBBCap.unask('${c}')">Take Back</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('sched','Schedule')">Open Schedule</button></td></tr>`).join('')}</tbody></table></div>`}
 
   function gapHTML(G,M,th,ti){const need=Math.max(0,G.over||0);const mult=G.total&&G.X.ab?G.total/G.X.ab:1;const movT=r2(G.mov*mult);const short=r2(need-movT);const tot=G.spent+G.prot+G.mov||1;
     const seg=(v,c,l)=>v>0?`<div style="flex:${v/tot};background:${c};height:26px" title="${l} ${money(v)}"></div>`:'';
-    let h=`<div class="bb-card" style="padding:14px 16px"><div style="display:flex;border:1.5px solid #111">${seg(G.spent,'#111','Spent and committed')}${seg(G.prot,th,'Protected')}${seg(G.mov,'#bd5103','Can move')}</div>
-      <div class="bb-stats" style="border:0;padding:12px 0 0">${X_().stat('Spent and committed',money(G.spent))}${X_().stat('Protected',money(G.prot))}${X_().stat('Can move',money(G.mov))}${need>0?X_().stat('To find',money(need),'bad'):''}${need>0&&short>0?X_().stat('Cuts alone fall short by',money(short),'bad'):''}</div></div>`;
+    let h=`<div class="bb-card" style="padding:14px 16px"><div style="display:flex;border:1.5px solid #111">${seg(G.spent,'#111','Spent and Committed')}${seg(G.prot,th,'Protected')}${seg(G.mov,'#bd5103','Can move')}</div>
+      <div class="bb-stats" style="border:0;padding:12px 0 0">${X_().stat('Spent and Committed',money(G.spent))}${X_().stat('Protected',money(G.prot))}${X_().stat('Can move',money(G.mov))}${need>0?X_().stat('To find',money(need),'bad'):''}${need>0&&short>0?X_().stat('Cuts alone fall short by',money(short),'bad'):''}</div></div>`;
     const by={};for(const m of M){if(m.save<=0.004)continue;const k=KIND[m.o.k];by[k]=by[k]||{n:0,s:0};by[k].n++;by[k].s=r2(by[k].s+m.save)}
     const rows=['Structure','Source','Negotiate','Trim','Drop'].filter(k=>by[k]).map(k=>`<tr><td style="font-weight:900"><a onclick="GroveBBCap.kind('${k}')">${k}</a></td><td class="n">${by[k].n}</td><td class="n" style="font-weight:900">${money(by[k].s)}</td></tr>`).join('');
     if(need>0)h+=`<div class="bb-card"><table class="bb-t"><thead><tr><th style="background:${th}">Ways to close it</th><th style="background:${th};text-align:right">Moves</th><th style="background:${th};text-align:right">Up to</th></tr></thead><tbody>${rows}<tr><td style="font-weight:900"><a onclick="GroveBBCap.kind('Fund')">Fund</a></td><td class="n">1</td><td class="n" style="font-weight:900">${money(need)}</td></tr></tbody></table></div>`;
-    else{const R=restores();h+=`<div class="bb-card"><table class="bb-t"><thead><tr><th style="background:${th}">Room to give back</th><th style="background:${th};text-align:right">${money(-G.over)}</th><th style="background:${th}"></th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${e(r.label)}</b> ${money(r.now)} → ${money(r.was)}</td><td class="n" style="font-weight:900">+${money(r.cost)}</td><td style="text-align:right;width:110px"><button class="bb-btn s" ${r.cost<=-G.over+0.004?'':'disabled'} onclick="GroveBBCap.restore('${r.id}')">Put back</button></td></tr>`).join('')||`<tr><td colspan="3" style="padding:14px 10px;font-weight:700">${G.X.unpriced?`${G.X.unpriced} unpriced`:''}</td></tr>`}</tbody></table></div>`}
+    else h+=roomHTML(G,th);
+    return h}
+  // under the cap: how much can go back, and what was taken out
+  function roomHTML(G,th){let h='';{const R=restores();h+=`<div class="bb-card"><table class="bb-t"><thead><tr><th style="background:${th}">Room to Put Back</th><th style="background:${th};text-align:right">${money(-G.over)}</th><th style="background:${th}"></th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${e(r.label)}</b> ${money(r.now)} → ${money(r.was)}</td><td class="n" style="font-weight:900">+${money(r.cost)}</td><td style="text-align:right;width:110px"><button class="bb-btn s" ${r.cost<=-G.over+0.004?'':'disabled'} onclick="GroveBBCap.restore('${r.id}')">Put back</button></td></tr>`).join('')||`<tr><td colspan="3" style="padding:14px 10px;font-weight:700">${G.X.unpriced?`${G.X.unpriced} unpriced`:''}</td></tr>`}</tbody></table></div>`}
     return h}
   function restores(){const b=B().BB(),L=B().LN(),X=B().calc(L);const out=[];for(const id in (b.capdone||{})){const d=b.capdone[id];if(!d||d.was==null)continue;let r=null,a=null;for(const k in L.A){const f=(L.A[k]||[]).find(x=>x.id===id);if(f){r=f;a=k;break}}if(!r)continue;
       const l={id,kind:d.f==='a'?'qty':'back',a,line:id,to:d.was};const cost=r2(totalOf([l])-X.total);if(cost>0.004)out.push({id,label:(B().acctOf(a)||{}).name||a,now:d.f==='a'?r.a:num(r.r),was:d.was,cost,l})}return out}
@@ -148,12 +169,30 @@
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:stretch">${col('Protect')}${col('Flex')}${col('Gives first')}</div>`}
 
   const cur=()=>{const M=moves();return M.filter(m=>sel[m.id]).map(lever)};
-  function write(L){const b=B().BB();const cv=b.vers.find(v=>v.id===b.cv);const before=clone(B().LN());const A=applied(L);const fundTo=sel.fund?r2(num(b.setup.cap)+(num(tgt.fund)??Math.max(0,r2(B().calc(A.L,A.b).total-num(b.setup.cap))))):null;
-    undo.push({v:b.cv,L:before,g:clone(b.g),cap:b.setup.cap,done:clone(b.capdone||{})});if(undo.length>10)undo.shift();
+  function write(L){const have=(()=>{try{return B().schedFacts()}catch(z){return {}}})();
+    // the Board already has that few (the number here was typed): it's only the budget's own number
+    const own=L.filter(l=>l.kind==='g'&&have[l.g]!=null&&+have[l.g]<=+l.to);const asked=clone(cutRec());
+    const st=L.filter(l=>l.kind==='g'&&!own.includes(l));for(const l of st){let who='';try{who=(H().member()||{}).n||''}catch(z){}askSched(l.g,{to:+l.to,from:+l.from,at:Date.now(),by:who})}
+    L=L.filter(l=>l.kind!=='g');if(!L.length&&!sel.fund&&!own.length){if(st.length)undo.push({q:asked});B().render2();return}
+    const b=B().BB();const cv=b.vers.find(v=>v.id===b.cv);const before=clone(B().LN());const A=applied(L);const fundTo=sel.fund?r2(num(b.setup.cap)+(num(tgt.fund)??Math.max(0,r2(B().calc(A.L,A.b).total-num(b.setup.cap))))):null;
+    undo.push({q:st.length?asked:null,v:b.cv,L:before,g:clone(b.g),cap:b.setup.cap,done:clone(b.capdone||{})});if(undo.length>10)undo.shift();
     B().mutBB(bb=>{let id=bb.cv;if(cv&&cv.locked){id='v'+B().nid();bb.vers.push({id,name:(cv.name||'Version')+' · fit to cap',at:Date.now()});bb.cv=id}
-      bb.capdone=Object.assign({},bb.capdone||{});for(const l of L){if(l.kind==='g')bb.g[l.g]=l.to;else if(l.line)bb.capdone[l.sub?l.id:l.line]={was:l.from,f:l.kind==='qty'||l.kind==='days'?'a':'r',k:l.kind}}
-      if(fundTo!=null)bb.setup.cap=fundTo;H().sensPut('bbl~'+id,'money',A.L)},1)}
-  const api={levers,moves,tierOf,markOf,html,applied,
+      bb.capdone=Object.assign({},bb.capdone||{});for(const l of L){if(l.line)bb.capdone[l.sub?l.id:l.line]={was:l.from,f:l.kind==='qty'||l.kind==='days'?'a':'r',k:l.kind}}
+      for(const l of own)bb.g[l.g]=+l.to;if(fundTo!=null)bb.setup.cap=fundTo;H().sensPut('bbl~'+id,'money',A.L)},1)}
+  /* on the Schedule page: the card that asks for it. Shoot days: which day to cut (its scenes go to the boneyard, as Delete This Day
+     does); company moves: taken out on the Board. It's gone once the Board has done it, or she keeps them */
+  function schedCard(){const q=cutRec();const h=H();if(!h||!Object.keys(q).length||!window.GroveChange||(typeof SCN!=='undefined'&&SCN))return '';const f=B()&&B().schedFacts?B().schedFacts():{};const ed=h.canEdit(['sched']);let out='';
+    for(const k of ['SD','MOVE']){const w=q[k];if(!w||f[k]==null)continue;
+      // done on the Board: the ask is over, so adding a day later doesn't bring it back
+      if(+f[k]<=+w.to){if(ed){const go=()=>askSched(k,null);setTimeout(()=>{if(cutRec()[k])h.quiet?h.quiet(go):go()},0)}continue}const n=+f[k]-+w.to;
+      const o={src:'CAP SOLVER · '+(k==='SD'?'SHOOT DAYS':'COMPANY MOVES'),who:[w.by?GroveChange.short(w.by).toUpperCase():'',w.at?GroveChange.when(w.at).toUpperCase():''].filter(Boolean).join(', '),title:k==='SD'?(n===1?'Cut One Shoot Day':`Cut ${n} Shoot Days`):'Take Out The Company Moves',btns:[]};
+      if(k==='SD'){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);const L={};try{const E=dayE();for(const d of ks)L[d]=((E.L[d]||{}).rows||[]).filter(r=>r.t==='STRIP').map(r=>r.sc)}catch(z){}
+        o.rows=[['',[`<select class="bb-fld" id="capCut" aria-label="Day to cut" ${ed?'':'disabled'} style="font:inherit;border:1.5px solid #111;padding:6px 8px;width:100%;box-sizing:border-box;max-width:440px"><option value="">Which Day?</option>${ks.map(d=>`<option value="${d}">Day ${d}${DAYS[d].iso?' · '+e(new Date(DAYS[d].iso+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})):''}${(L[d]||[]).length?' · Sc '+e(L[d].join(', ')):' · No Scenes'}</option>`).join('')}</select>`]]];
+        o.btns=[{l:'Cut This Day',p:1,on:'GroveBBCap.cutDay()',dis:!ed},{l:'Keep Every Day',on:"GroveBBCap.unask('SD')",dis:!ed}]}
+      else o.btns=[{l:'Keep Them',on:"GroveBBCap.unask('MOVE')",dis:!ed}];
+      out+=GroveChange.card(o)}
+    return out}
+  const api={schedCard,waits,cutDay(){const s=document.getElementById('capCut');if(!s||!s.value){if(s)s.focus();return}const d=s.value,w=cutRec().SD;let n=0;try{n=+B().schedFacts().SD}catch(z){}if(w&&n-1<=+w.to)askSched('SD',null);delDay(d)},unask(k){askSched(k,null);if(typeof render==='function')render();B().render2()},levers,moves,tierOf,markOf,html,applied,
     lev(v){GroveBBAn.setAN('lev',v)},capRule(v){GroveBBAn.setAN('cap',v)},ratio(){},
     tab(t){tab=t;B().render2()},kind(k){kindF=k;tab='Moves';B().render2()},
     applyList(L){if(!L.length)return;write(L)},
@@ -170,7 +209,7 @@
     scen(L0,nm){const L=L0||cur();if(!L.length)return;if(!nm){B().ask('Name this scenario','Under cap '+((B().BB().scen||[]).length+1),n=>GroveBBCap.scen(L,n));return}
       B().mutBB(b=>{b.scen=(b.scen||[]).concat([{id:B().nid(),name:nm.slice(0,60),at:Date.now(),v:b.cv,levers:L.map(l=>({id:l.id,kind:l.kind,a:l.a,line:l.line||null,sub:l.sub||null,g:l.g||null,from:l.from??null,to:l.to??null,label:l.label}))}])},1);toast('Scenario saved')},
     apply(){const L=cur();if(!L.length&&!sel.fund)return;write(L);sel={};tgt={};opt={};toast('Applied')},
-    undo(){const u=undo.pop();if(!u)return;B().mutBB(b=>{b.g=u.g;if(u.cap==null)delete b.setup.cap;else b.setup.cap=u.cap;b.capdone=u.done;if(b.vers.find(v=>v.id===u.v))b.cv=u.v;H().sensPut('bbl~'+u.v,'money',u.L)},1)},
+    undo(){const u=undo.pop();if(!u)return;if(u.q)H().put('capcut',{t:'capcut',ar:'sched',w:['sched','seq','budget'],d:{q:u.q}});if(!u.v){B().render2();return}B().mutBB(b=>{b.g=u.g;if(u.cap==null)delete b.setup.cap;else b.setup.cap=u.cap;b.capdone=u.done;if(b.vers.find(v=>v.id===u.v))b.cv=u.v;H().sensPut('bbl~'+u.v,'money',u.L)},1)},
     restore(id){const r=restores().find(x=>x.id===id);if(!r)return;write([r.l]);B().mutBB(b=>{if(b.capdone)delete b.capdone[id]},1)},
     useRoute(i,save){const G=gap();const M=moves();M.forEach(m=>{m.save=r2(G.total-totalOf([lever(m)]))});const R=routes(M.filter(m=>m.save>0.004),G.total,G.cap)[i];if(!R)return;
       if(save){api.scen(R.ch.map(l=>{const o=Object.assign({},l);delete o.m;return o}));return}sel={};opt={};for(const l of R.ch){sel[l.id]=1;if(l.m.opts.length>1)opt[l.id]=l.kind}tab='Moves';kindF='All';B().render2()}};

@@ -229,7 +229,10 @@
   // typed, not settled yet: their People & Vendors entry isn't renamed until it's known to be the same person
   function rawName(id,v){if(!canEdit())return;let p=get(id);if(!p){set(id,'name',v);return}if(p.kind==='cast'&&CAST[p.ck]){CAST[p.ck].actor=v;saveSoon()}p.name=v;put(p)}
   function nameIn(id,v){if(!nmWas||nmWas.id!==id){const p=get(id);nmWas={id,was:p?(nameOf(p)||p.nmw||''):id.startsWith('pp~c')?(CAST[Object.keys(CAST).find(k=>castId(k)===id)]||{}).actor||'':''}}rawName(id,v)}
-  async function nameDone(id,v){const was=nmWas&&nmWas.id===id?nmWas.was:'';nmWas=null;v=String(v||'').trim();rawName(id,v);if(!canEdit())return;const keep=()=>{const q=get(id);if(q)pvSync(q)};const p=get(id);if(!p){render();return}const role=/^pp~[cd]/.test(id)&&!/^pp~x/.test(id)&&p.kind!=='crew';
+  // GS42: a corrected name reaches their budget block too. Someone who can't see money leaves it for the next person who can
+  function budName(id,was,v){const h=H();if(!h)return;try{if(h.sensCan('money','e')&&h.canEdit(['budget'])&&window.GroveBB){if(h._sensOn&&!h._sensOn.money)h.sensLoad('money').then(()=>{if(H()===h)GroveBB.renamed(id,was,v)});else GroveBB.renamed(id,was,v);return}}catch(x){console.error(x)}
+    const r=h.get('ppn');h.put('ppn',{t:'ppn',ar:'people',w:['people'],d:{L:((r&&r.d&&r.d.L)||[]).concat([{id,was,now:v,at:Date.now()}]).slice(-100)}})}
+  async function nameDone(id,v){const was=nmWas&&nmWas.id===id?nmWas.was:'';nmWas=null;v=String(v||'').trim();rawName(id,v);if(!canEdit())return;const keep=()=>{const q=get(id);if(q)pvSync(q);if(was&&v&&was!==v)budName(id,was,v)};const p=get(id);if(!p){render();return}const role=/^pp~[cd]/.test(id)&&!/^pp~x/.test(id)&&p.kind!=='crew';
     if(!was){if(v){if(role){if(Object.values(GG().map()).some(s=>s&&s.of===id&&!s.back&&!s.same&&nfix(s.n)===nfix(v)))recast(id,'',v)}else{const g=goneCrew(v);if(g&&g!==id){crewBack(g,p,id);sel=g}else keep()}}render();return}
     if(!v){if(role){H().quiet(()=>rawName(id,was));recast(id,was,'',1)}else{const q=get(id);q.nmw=was;put(q)}render();return}
     if(!sameName(was,v)){const a=await GroveAsk.pick('Same Person?',`${was} is now ${v}.`,[['same','Same Person'],['new',role?'New Actor':'New Person']]);if(H()&&get(id)){

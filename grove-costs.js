@@ -54,7 +54,7 @@
   function opts(cur){const C=B().chart();let h='';for(const c in C)h+=`<optgroup label="${e(c+' '+C[c].name)}">${Object.values(C[c].acc).map(a=>`<option value="${a.code}" ${String(a.code)===String(cur)?'selected':''}>${e(B().acctText(a.code))}</option>`).join('')}</optgroup>`;return h}
 
   // ---------- deciding
-  function decide(keys,st){const W=waiting().filter(w=>keys.includes(w.key));if(!W.length)return;
+  function decide(keys,st){const W=waiting().filter(w=>keys.includes(w.key));if(!W.length)return;if(st==='a'&&B().locked()){toast('This version is locked. Pick another or unlock it.');return}
     if(st==='a'){let k=0;B().mutL(L=>{for(const w of W){if(w.lid){const r=(L.A[w.acct]||[]).find(z=>z.id===w.lid);if(!r)continue;if(w.f==='a')r.a=w.now.a;else{r.r=w.now.r;if(w.now.per==='Flat'){r.a=1;r.u='Flat'}else if(w.now.per==='Week'){r.u='Weeks';if(+r.a>5||num(r.a)==null)r.a='SW'}}k++;continue}
           const hit=lineSrc(L,w.key);if(hit){hit[1].a=w.now.a;hit[1].u=w.now.u;if(w.now.r!=null)hit[1].r=w.now.r}else{const to=pick[w.key]??w.acct;(L.A[to]=L.A[to]||[]).push({id:nid(),k:'line',d:w.what,a:w.now.a,u:w.now.u,x:1,r:w.now.r??'',src:w.key})}k++}if(!k)return false},1)}
     B().mutBB(b=>{b.inc=b.inc||{};b.hist=b.hist||[];for(const w of W){if(st==='d')b.inc['cost.'+w.key]={deny:w.s};else delete b.inc['cost.'+w.key];b.hist.push({at:Date.now(),from:w.from,what:w.what,was:w.was?txt(w.was):null,now:txt(w.now),st});delete pick[w.key]}if(b.hist.length>300)b.hist=b.hist.slice(-300)},1)}

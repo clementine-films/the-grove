@@ -4,6 +4,8 @@ const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',arg
 const W=+(process.env.W||1440),Hh=+(process.env.HH||1000);
 const ctx=await browser.newContext({viewport:{width:W,height:Hh},deviceScaleFactor:process.env.DSF?+process.env.DSF:1,serviceWorkers:'block',hasTouch:W<700,isMobile:W<700});
 await ctx.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});
+// CLOCK=9: the page thinks it's 9 AM today (tests of what's still possible to decide depend on the hour)
+if(process.env.CLOCK){const d=new Date();d.setHours(+process.env.CLOCK,0,0,0);await ctx.addInitScript(off=>{const D=Date;const N=function(...a){return new.target?(a.length?new D(...a):new D(D.now()+off)):new D(D.now()+off).toString()};N.prototype=D.prototype;N.now=()=>D.now()+off;N.parse=D.parse;N.UTC=D.UTC;window.Date=N},d-Date.now())}
 await ctx.route(/tile\.openstreetmap|arcgisonline|nominatim|open-meteo|google\.com/,r=>r.fulfill({status:200,contentType:'text/plain',body:''}));
 const FD='/home/claude/the-grove/design/print-four/fonts/';const FF=(f,w,st,n)=>`@font-face{font-family:"${f}";font-weight:${w};font-style:${st};src:url(data:font/woff2;base64,${fs.readFileSync(FD+n+'.woff2').toString('base64')})}`;
 const FCSS=FF('EB Garamond','400 800','normal','eb-garamond-latin-600-normal')+FF('EB Garamond','500 800','italic','eb-garamond-latin-600-italic')+FF('EB Garamond','400','italic','../../print-group4/fonts/eb-garamond-latin-400-italic')+FF('Lato',400,'normal','lato-latin-400-normal')+FF('Lato',700,'normal','lato-latin-700-normal')+FF('Lato',900,'normal','lato-latin-900-normal');

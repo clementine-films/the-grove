@@ -397,7 +397,7 @@
       return `<tr><td style="font-weight:900">Rights</td><td>${e(lab)}</td><td>${m.acct?e(safe(()=>GroveBB.acctText(m.acct),'')||m.acct):'<b>No account yet</b>'}</td><td>${was} → <b>${money(num(m.fee)||0)}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveRights.incAcc('${id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveRights.incDeny('${id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('rights','${o2page(id)}')">Review</button></td></tr>`}).join('')}</tbody></table></div>`}
   const o2page=id=>rec().reg.some(r=>r.id===id)?'Registrations':'Owner & Sources';
   function incAcc(id){const f=incFacts().find(x=>x.id===id);if(!f||!f.m.acct)return;const r=num(f.m.fee)||0;let ok=false;
-    GroveBB.mutL(L=>{let hit=null;for(const k in L.A)for(const row of L.A[k]){if(row.cl===id)hit=row}if(hit){hit.d=f.lab;hit.a=1;hit.x=1;hit.r=r}else{(L.A[f.m.acct]=L.A[f.m.acct]||[]).push({id:nid(),k:'line',d:f.lab,a:1,u:'Allow',x:1,r,cl:id})}ok=true},1);
+    GroveBB.mutL(L=>{const a=f.m.acct;GroveBB.putRow(L,z=>z.cl===id,a,{d:f.lab,a:1,x:1,r},(M,z)=>(M.A[a]=M.A[a]||[]).push(Object.assign({k:'line',u:'Allow',cl:id},z)));ok=true},1);
     if(ok){const m2=Object.assign({},f.m,{bud:f.s});delete m2.den;H().sensPut('rtm~'+id,'money',m2);GroveBB.render2()}}
   function incDeny(id){const f=incFacts().find(x=>x.id===id);if(!f)return;H().sensPut('rtm~'+id,'money',Object.assign({},f.m,{den:f.s}));GroveBB.render2()}
 
@@ -560,7 +560,7 @@
     basedOn(){const o=rec();if(o.st!=='Based on')return [];return o.src.filter(s=>T(s.cr)).map(s=>({id:s.id,who:T(s.what)||'Source',w:T(s.cr)}))},
     summaryHTML,indexHTML,papers,
     sub(h){try{const M=model(rec(h));return `Cleared for ${M.cleared.toLowerCase()}${M.open?` · ${M.open} open`:''}`}catch(x){return 'Owner · chain · registrations'}},
-    incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,
+    incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,incList:()=>incFacts().filter(f=>f.m.acct).map(f=>[f.id,f.lab,money(num(f.m.fee)||0)]),
     proleHTML,prolePdf,PR,
     pr(kind,k,v){if(!window.GroveClear)return;GroveClear.prSet(kind,k,v)}};
 })();

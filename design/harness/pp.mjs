@@ -23,7 +23,7 @@ export default async function(page,ok,shot,errs){
     await page.focus('.bb-pop select[aria-label=Pays]');await page.keyboard.press('ArrowDown');await W(500);
     OK(await page.isVisible('.bb-pop')&&await page.evaluate(()=>!!document.activeElement.closest('.bb-pop')),'arrow keys stay in the drawer '+i);
     await page.selectOption('.bb-pop select[aria-label=Pays]','');await W(600);
-    const bc=await page.$eval('.bb-pop select[aria-label=Basis]',el=>getComputedStyle(el).borderTopColor);OK(bc==='rgb(17, 17, 17)','black field border '+bc);
+    await page.focus('.bb-pop select[aria-label=Pays]');const bc=await page.$eval('.bb-pop select[aria-label=Basis]',el=>getComputedStyle(el).borderTopColor);OK(bc==='rgb(17, 17, 17)','black field border '+bc);
     const ta=await page.$eval('.bb-pop .bb-lbl',el=>getComputedStyle(el).textAlign);OK(ta==='left'||ta==='start','labels left '+ta);
     const bopts=await page.$$eval('.bb-pop select[aria-label=Basis] option',o=>o.map(x=>x.textContent));OK(bopts.every(t=>t===t.charAt(0)+t.slice(1).toLowerCase()),'basis sentence case '+bopts.join(','));
     // sections toggle (each twice)

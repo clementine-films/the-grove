@@ -7,7 +7,43 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## STAGE B (1), SCHEDULE AND SEQUENCER LOGIC: BUILT AND LIVE (Dec 24, board-v1798158936). READ THIS FIRST
+## STAGE B (2), BUDGET AND NEEDS LOGIC: BUILT AND LIVE (Dec 24, board-v1798172022). READ THIS FIRST
+Her prompt: `design/budget-logic/PROMPT.md`. **NEXT:** Stage B (3), Shoot Day Logic (fix-4): `design/shootday-logic/PROMPT.md`.
+
+**Decided by Arsh Dhillon, Dec 24**
+1. The Squeeze's decisions spend only **Left After Risks**. It shows that and Free Contingency, which is the Cost Report's own number.
+2. A contingency draw moves **budget only**: contingency down, that account up. Only Expenses is ever Actual.
+3. Cash Flow by week: a week the shoot starts in the middle of is **two rows**, Prep then Shoot, so Prep's running total is Needed By First Shoot Day.
+4. BD19 (Ratio) goes to the Budget polish build.
+
+**Closed:** BD1 to BD13, BD16 to BD18, BD21 to BD27, BD30, BD31, BD39, BD41 to BD44, BD46 to BD54, BD57, BD58, BD60 to BD62, BD64 to BD66, BD72, BD76 to BD78 (Logic halves), gap 6, GS42, GS48. BD19 is not among them.
+
+**How it works**
+- **Versions.** `vers[i].own` = that version's globals, fringes, packages, charges and contingency (`g fr pk cf cg cont cc`). `BB(vid)` reads one; the top-level copies mirror the current one. A save goes to the version it was read from, never a locked one. A version locked before this build keeps the old math (`frz._mx` 1), so its total never moves. `GroveBB.inVer(id, fn)` runs fn with that version's numbers; `lastLocked()` = the latest locked one, which Cash Flow, the Financing gap and the Cost Report all open on.
+- **`ev()` returns null** for a code that doesn't exist, a circle, or a division by zero. The line is Unpriced. A built-in global left blank still counts as 0.
+- **A need and its money.** `sync(id)` in grove-needs.js keeps one purchase (`nx…`), one vendor payment (`nv…`) and one refund (`nr…`) per need. Ordered posts an **estimate** (`est: true`): Committed, never Actual, not on the DPR. Typing an amount makes it real. `sn` on the entry = what the need last said, so only what changed is written over it. An entry deleted in the ledger stays deleted (`m.free`) until she posts it again. Cut, or back before Ordered: what isn't paid comes off.
+- **Costs move accounts** through `GroveBB.putRow(L, is, to, v, make)`: Needs, Clearances, Permits, Rights and rewards. Never write "find it, else push" again; that left money in the old account.
+- **The Schedule makes the cut.** One Fewer Shoot Day and Company Moves write `capcut` (area sched). The Cap Solver says Waiting on the Schedule; the Board's card asks which day (`delDay`). The ask ends when the Board has done it.
+- **New records:** `capcut`; `ppn` (name corrections by someone who can't change the budget, taken in when someone who can opens it).
+- `elFollow(a, b)` (grove-sdsync.js) moves needs and clearances from one breakdown element to another. A need whose element got a new id finds it again by name (`relink`).
+
+**Found on the way and fixed**
+- **A change made just before a refresh could be lost.** A save sent but not answered yet was in no list when the page went away. `FLY` (grove-data.js) keeps it noted until the answer. A note left from putting the page in the background could also undo something newer on the next open; it's cleared once everything is saved. Test: `lastsec`.
+- Clearances and Rights left money in the old account when the account changed, as Needs did.
+- A global sent as POSTWK or PUDAY was never defined, so a line using it came to $0. It now counts POST or PICK, so an estimate with such a line goes up.
+- Checks that were out of date: `place` (its made-up script had no linker), `money` (rewards need an account now), `pp` (read a field's border while the cursor was in it), `hat3` (the contingency rule above).
+- `hat3` and `hat5` stopped every evening: by then a move The Squeeze offers is no longer possible. Run them with `CLOCK=12` (jb.mjs): hat3 224, hat5 79.
+
+**BD26, which one was wrong:** the prep running total. "Needed By First Shoot Day" was right.
+**BD24:** the gap read the working version. In-kind was already taken off, so nothing changed there.
+
+**Not fixed here**
+- **GS47** stays in Stage B, fix-7 (`press18`, same as before).
+- **Screen halves**, each logged in the Ledger's Budget & Needs tab for the Budget or Production & Set Needs polish build.
+
+**Tested (cloud harness, never her account):** new: `blogic` 61 and `blogic2` 43 at 1440, 1280 and 390 on the sample, `blogic2` 26 on a new production at 1440 and 390, `bold` 18 at 1440 and 390 (a production saved by the version before; needs 5d75461 on 8003), `lastsec` 12. Older, at 1440: bud 41, bud2 188, costs 22, needs 53, gear 57, g6cap 57, cover 37, expfit 37, expblank 8, pp 64, slogic 50, hat2 216, hat3 224, hat4 79, hat5 79, hat6 165, hat7 21, hatblank 22, jbsteps 83, place 61, money 42, rights 81, clr 5, credits 152, links 43, links2 11, save2 17, quickleave 5, wbtest 75, pbk 138, gone 52, fest 127, post 110, live 176, dpr 101, team 11. The emulator bogs down after about two hours of productions: restart it if a test that passed stops at opening one. **Not tested:** a real iPhone, iPad or Mac, Safari, a print on paper, two people changing the budget at the same moment, a real bank's statement.
+
+## STAGE B (1), SCHEDULE AND SEQUENCER LOGIC: BUILT AND LIVE (Dec 24, board-v1798158936)
 Her prompt: `design/schedule-logic/PROMPT.md`. **NEXT:** Stage B (2), Budget And Needs Logic (fix-2): `design/budget-logic/PROMPT.md`. Script Desk's Prompt 10 can start: The Grove's half is live (see "What Script Desk reads now").
 
 **Decided by Arsh Dhillon, Dec 24**
@@ -37,7 +73,7 @@ Her prompt: `design/schedule-logic/PROMPT.md`. **NEXT:** Stage B (2), Budget And
 - **GS45, Screen (Stage C, Schedule).** At phone size Strip Colors shows no grid (`.scwrap` keeps its 270 px side column).
 - **GS46, Logic (Grove G2).** While a move waits, the place and times grove-spsend.js sends Shot Plot for a day can come from the new day. Fix there: read `dayBoard()` and `schedE()`. Not touched: she asked that nothing Shot Plot reads change in this build.
 - **GS47, Logic (Stage B, fix-7).** `press18`: on Clearances › Music, one quick press on "3 need something" doesn't register. The version before does the same.
-- **GS48, Logic (Stage B, fix-2).** `pp`: on a budget line's ⋯ menu, Return doesn't open it and focus doesn't come back to ⋯ (8 checks). The version before does the same.
+- **GS48, Logic: DONE in Stage B (2).** `pp`: on a budget line's ⋯ menu, Return doesn't open it and focus doesn't come back to ⋯ (8 checks). The version before does the same.
 - Rec 58's color band on the Day Shooting Order header, the Lighting Plan and prints; rec 61's tap lining on iPad and Storyboard Move Up and Move Down: Stage C, Sequencer With Frames.
 
 **Tested (cloud harness, never her account):** new: `slogic` 50 (its Strip Colors step can't run at 390, GS45), `slink` 27, `sprints` 28, each at 1440, 1280 and 390 on the sample or a new production; `sold` 6 at 1440 and 390 (a production saved by the version before; needs that version on 8003); `helper` on the sample, a blank production and at 390. Older tests at 1440: sch, sid, g1, spi, gear, rev, live, sides, links, links2, linkel, saf, openundo, lt26, toolkeys, cast18, cover, costs, needs, clr, bud, wbtest, pbk, post, team, flow18, lid18, prints7, stale, past. `spi`, `g1`, `sides` and `needs` were corrected where they checked the old behavior. hat3 and hat5 stop at the same clock-dependent step on the version before. `hire` stops at its old-version step (it needs the version of Dec 22 on 8003), and `parts` and `two` need fixtures that aren't in the repo and didn’t run. **Not tested:** a real iPhone, iPad or Mac, Safari, a paper print, Script Desk taking in the new `rm` and `mrg` (it can't yet), a teammate on a real shared script, two people editing at once.
@@ -71,7 +107,7 @@ Her prompt: `design/person-removed/PROMPT.md`. Stage A is done. **NEXT:** see th
 - **GS39, Shoot Day, Logic (Stage B, fix-4). Needs her answer.** Once a day is being tracked in the Day Tracker its plan is a copy (`live~N`.plan). A change made on the Board to that day after that (a company move, say) reaches neither the Day Tracker nor The Squeeze, so a day pushed past 12 hours isn't flagged.
 - **GS40, Budget, Screen (Stage C, Budget).** On a phone the marks sit to the right of the account table and need a sideways swipe.
 - **GS41, People, Logic (Stage B, fix-8, People).** An actor who was recast, whose role is then moved between Cast and Extras, is no longer found for the days they worked.
-- **GS42, Budget, Logic (Stage B, fix-2).** Correcting the spelling of a name in People doesn't change the name already written on their budget block.
+- **GS42, Budget, Logic: DONE in Stage B (2).** Correcting the spelling of a name in People doesn't change the name already written on their budget block.
 - `parts-e2e`'s 7D letter: already in Shot Plot 2A's list.
 
 **Limits:** for people removed before this build, a cast number is never reused but can't be given back by itself, and their lines link again through Incoming's Accept.
@@ -419,7 +455,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 **ONE ORDER (Logic fixes finish before any polish code; mocks continue meanwhile):**
 - Stage 0. DONE Dec 21, 6:00 AM: her answers are in the ledger Summary's "Your Answers (Dec 21)". Add SH16, SH26, SH27 and the seen-live Call Sheets bugs to Stage A (3).
 - Stage A, finish fix-1: (1) 2.5 (P13) view choices per person; (2) 2.6 (P38) light checks, logic only, after the three Schedule Clashes (Not Checked, EXT Magic Hour / Dusk defaults, Warn vs amber) and the Any time question are answered; (3) the approved Move To Fix items (SH1, SH6, SH12, SH19, SH17 after D3, BD45, BD55 / BD56, SY9, SY39); (4) 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, P20; (5) 4.15 prints with the house style mock (takes HB13, HB75, HB76, SY14); (6) 4.2 helper text (send her the list first, Equipment included, with the P21 gray-text list), 4.5 and 4.6, ONLY on screens with no approved mock; (7) 5.x speed: **DONE Dec 23** (took SH25, SH27, HB80 to HB86, PL45, PL46, CR32, PD23, SP114, lazy file loading); (8) removing a person from People: budget lines stay, marked No Longer In People (answered). 4.1 (rec 1 header) moves to polish C1 so it is built once.
-- Stage B, area bug fixes, logic only, one area per chat, each reading its prompt and ledger tab first: Schedule and Sequencer (fix-3), Budget and Needs (fix-2), Shoot Day (fix-4; the take log and sign-off wait on their Clashes), Hub and Shell (fix-5), Call Sheets and Travel (fix-6), Clearances and Post (fix-7), then fix-8 tab by tab (confirm each claim in code; skip what the ledger marks covered), then the Unmarked-doc Fix items with no prompt (NYU batch and the rest, listed in One Order).
+- Stage B, area bug fixes, logic only, one area per chat, each reading its prompt and ledger tab first: Schedule and Sequencer (fix-3, DONE Dec 24), Budget and Needs (fix-2, DONE Dec 24), Shoot Day (fix-4; the take log and sign-off wait on their Clashes), Hub and Shell (fix-5), Call Sheets and Travel (fix-6), Clearances and Post (fix-7), then fix-8 tab by tab (confirm each claim in code; skip what the ledger marks covered), then the Unmarked-doc Fix items with no prompt (NYU batch and the rest, listed in One Order).
 - Alongside A and B, SHOT PLOT (added Dec 23, reconciled with Arsh Dhillon; Stage A's order is unchanged): Shot Plot's build steps run in their own chats in the shot-plot repo, one after another. Three short Grove chats carry this repo's half; each takes its turn when no other Grove chat is running. GS and SD numbers = the ledger's "Shot Plot" tab. (1) Shot Plot step 1, bugs and math, as **1A Plan And Math (DONE Dec 23)** then **1B Saving And Links (DONE Dec 23)**; (2) **Grove G1, Link Logic (DONE)**: GS1, GS2, GS3, GS5, GS6 (Logic half), GS7 to GS14, and three items with no GS number; (3) Shot Plot step 2, as 2A Linked Plans (DONE Dec 24), 2B Screens And Keys (DONE Dec 24), 2C Prints (DONE Dec 24); (4) **next:** Shot Plot step 3, lights and gear; (5) **Grove G2, Lights And Gear**: GS15 to GS21, GS27 (Logic halves); (6) Shot Plot steps 4, 5, 6; (7) Shot Plot step 7, R1 scout; (8) **Grove G3, Rooms**: GS23 (Logic half), GS24, GS25; (9) Shot Plot R7, then R2.
   In the stages already listed: Stage B Shoot Day takes GS22 (once Shot Plot step 2 is live); Stage B Hub and Shell takes GS26; the Locations and Scouting mock draws a place's rooms, read-only (GS23). Stage C takes the Screen halves: Call Sheets GS20; Locations GS23; Sequencer with Frames GS4, GS6, GS16, GS21.
 - Mocks alongside A and B: add rec 70 to Locations and send it for her review; check the Schedule, Squeeze, Casting, Call Sheets and Travel mocks against their prompts (add twin scenes, the one-row-per-actor Cast table, Plays Both, the 1B backup pin); then Production & Set Needs, Hub, Storyboard, Post Schedule (Road To Screen if she approves Bold 14, the Spine), Wrap / Credits / Rights / Delivery / Festival.

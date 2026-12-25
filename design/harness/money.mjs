@@ -31,13 +31,15 @@ export default async function(page,ok,shot,errs){
   await tset(1,'Tier','Poster');await tset(1,'Backers','10');await tset(1,'Cost each','12');await tset(1,'Shipping each','6');
   f=await bbf();OK(f.rw[0].tier==='Postcard'&&f.rw[0].n===30&&f.rw[1].cost===12,'tiers saved');
   OK(await page.isVisible('text=Total reward cost'),'reward total');
+  OK(await page.evaluate(()=>GroveBBCash.rwInc())===0,'nothing sent until a tier has an account');
+  for(let i=0;i<2;i++){await page.locator('select[aria-label=Account]').nth(i).selectOption('6322');await W(700)}
   const inc=await page.evaluate(()=>GroveBBCash.rwInc());OK(inc===2,'two lines waiting in Budget Incoming: '+inc);
   OK(await page.evaluate(()=>GroveBBSetup.incoming())>=2,'Incoming badge counts them');
   // accept one, deny one in Incoming
   await page.evaluate(()=>GroveBB.tab('Incoming'));await W(1200);
   OK(await page.isVisible('td:has-text("Crowdfund rewards · Postcard")'),'reward line in Incoming');await shot('m2-incoming');
   await page.click('tr:has-text("Crowdfund rewards · Postcard") button:text-is("Accept")');await W(1200);
-  OK(await page.evaluate(()=>{const L=GroveBB.LN();return (L.A['6500']||[]).some(r=>r.d==='Crowdfund rewards · Postcard'&&r.r===90)}),'accepted into 6500 at $90');
+  OK(await page.evaluate(()=>{const L=GroveBB.LN();return (L.A['6322']||[]).some(r=>r.d==='Crowdfund rewards · Postcard'&&r.r===90)}),'accepted into Publicity · 6322 at $90');
   await page.click('tr:has-text("Crowdfund rewards · Poster") button:text-is("Deny")');await W(900);
   OK(await page.evaluate(()=>GroveBBCash.rwInc())===0,'nothing left waiting');
   // change the tier cost: it comes back to Incoming once

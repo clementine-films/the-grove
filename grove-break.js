@@ -109,7 +109,10 @@
     drawing=true;try{_r.apply(this,arguments)}finally{drawing=false}zApply();
     try{if(page==='Schedule'&&schTab==='Board'&&selDay!=null){const h=document.querySelector('#main tr.dh[data-day="'+selDay+'"]');if(h)h.classList.add('ksel')}}catch(x){}
     if(k){const f=document.getElementById('brk'+k);if(f){if(document.activeElement!==f)f.focus({preventScroll:true});try{f.setSelectionRange(sel[0],sel[1])}catch(x){}}else raw[k]=null}}}
+  // the Cap Solver asked for fewer shoot days or company moves: the Schedule's card for it, under the tabs (BD3). Read only when there's an ask
+  const capAsk=()=>{try{const g=window.GroveBoard&&GroveBoard.handle();const r=g&&g.get('capcut');if(!r||!r.d||!Object.keys(r.d.q||{}).length)return '';const c=GroveBBCap.schedCard();return c?`<div class="gsq-in capask">${c}</div>`:''}catch(x){console.error(x);return ''}};
   const f0=schedHTML;schedHTML=function(E){let h=f0(E);if(typeof page==='undefined'||page!=='Schedule'||schTab!=='Board')return h;
+    {const c=capAsk();if(c)h=h.replace(/(<div class="schtabs">[\s\S]*?<\/div>)/,(m,a)=>a+c)}
     h=h.replace('<span class="lysel">','<span class="lysel">'+zHTML());if(!shows())return h;
     const btn=`<button type="button" class="btn brkbtn ${P.brkOpen?'on':''}" onclick="GroveBreak.toggle()">Break Into Days</button>`;
     const t=h.indexOf('Try a scenario</button>');if(t>=0)h=h.slice(0,t+23)+btn+h.slice(t+23);else h=h.replace('</h1>','</h1>'+btn);

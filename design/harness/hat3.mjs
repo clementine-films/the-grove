@@ -258,20 +258,20 @@ export default async (page,ok,shot,errs)=>{
   await nav('The Squeeze');await click('[data-a="tab"][data-k="d"]');if(await has(pan))await click(pan+' .x',0,true);
   // B · the floor
   let ct=(await ev(()=>GroveHat.squeeze().cont));
-  ok('floor: calculated, and free = contingency − floor − set aside, never negative',ct.floor>0&&ct.floor<=ct.tot&&ct.free===Math.max(0,ct.tot-ct.floor-ct.held)&&ct.free>=0);
+  ok('floor: calculated; Left After Risks = Free Contingency − floor − set aside, never negative',ct.floor>0&&ct.floor<=ct.free&&ct.left===Math.max(0,Math.floor(ct.free-ct.floor-ct.held))&&ct.free===await ev(()=>GroveBBCost.free().free));
   if(phone&&!(await ev(()=>document.querySelector('#zc-rsv').open)))await click('#zc-rsv summary');
-  ok('reserves strip shows free / set aside / floor',await ev(()=>{const k=[...document.querySelectorAll('.zrsv .zrv')][0].querySelectorAll('.zrvk span');return k.length===3&&/free/.test(k[0].textContent)&&/set aside/.test(k[1].textContent)&&/floor/.test(k[2].textContent)}));
+  ok('reserves strip shows free / set aside / floor',await ev(()=>{const k=[...document.querySelectorAll('.zrsv .zrv')][0].querySelectorAll('.zrvk span');return k.length===3&&/left/.test(k[0].textContent)&&/set aside/.test(k[1].textContent)&&/floor/.test(k[2].textContent)}));
   ok('it says when the floor is likely out of date and why, in amber',await ev(()=>{const x=document.querySelector('.zstale');return !!x&&/Floor may be high: .*not in Expenses yet/.test(x.textContent)&&getComputedStyle(x).backgroundColor!=='rgba(0, 0, 0, 0)'}));await shot('b01-floor');
   for(const r of [1,2]){await click('.zstale [data-a="goexp"]');await w(1800);ok('Open Expenses › goes to Expenses '+r,await ev(()=>GroveBoard.tool()==='budget'&&/Ledger/.test(document.body.innerText)));await ev(()=>GroveShell.tool('hat'));await w(1800);if(phone&&!(await ev(()=>document.querySelector('#zc-rsv').open)))await click('#zc-rsv summary')}
   const acc=await ev(()=>{const X=GroveBB.calc();const A=GroveBBX.actual();return Object.keys(X.acc).find(a=>X.acc[a].t>50&&!A[a])});
   await ev(a=>{GroveBB.mutBB(b=>{b.rng=Object.assign({},b.rng||{});b.rng[a]={hi:GroveBB.calc().acc[a].t+300}},1)},acc);await w(700);let ct2=await ev(()=>GroveHat.squeeze().cont);
-  ok('a typed High in Ranges & Risk raises the floor, never lowers it',ct2.floor>ct.floor||ct2.floor===ct2.tot);
+  ok('a typed High in Ranges & Risk raises the floor, never lowers it',ct2.floor>ct.floor||ct2.floor===Math.min(ct2.free,ct2.floor)&&ct2.left===0);
   await ev(a=>{GroveBB.mutBB(b=>{b.rng[a]={hi:1}},1)},acc);await w(700);ok('a High below the estimate doesn’t lower it',(await ev(()=>GroveHat.squeeze().cont)).floor===ct.floor);
   await ev(a=>{GroveBB.mutBB(b=>{delete b.rng[a]},1)},acc);await w(500);
   const vp0=await ev(()=>(document.querySelector('.zstale')||{}).textContent||'');await ev(()=>{GroveBBX.mutX(x=>{x.vp.push({id:'tvp',ven:'Test vendor',acct:'',due:'2026-01-02',kind:'DUE',amt:50,terms:''})},1)});await w(500);await ev(()=>render());await w(500);
   ok('a payment past its due date and unpaid is one of the reasons',await ev(()=>/payments? past due and not marked paid/.test(document.querySelector('.zstale').textContent))&&vp0!==await ev(()=>document.querySelector('.zstale').textContent));
   await ev(()=>{GroveBBX.mutX(x=>{x.vp=x.vp.filter(v=>v.id!=='tvp')},1)});await w(400);
-  await openD('cap');ok('Cover offers from contingency only what is above the floor',await ev(()=>{const c=GroveHat.squeeze().cont;const has=!!document.querySelector('.zpan [data-k="cont"]');return c.free>0?has:!has}));await click(pan+' .x',0,true);
+  await openD('cap');ok('Cover offers from contingency only what is above the floor',await ev(()=>{const c=GroveHat.squeeze().cont;const has=!!document.querySelector('.zpan [data-k="cont"]');return c.left>0?has:!has}));await click(pan+' .x',0,true);
   // A1 + A5 · one of a kind, decide-by from the Need's own dates
   await ev(tm=>{const h=GroveBoard.handle();h.put('nd~t1',{t:'nd',ar:'needs',w:['needs'],d:{n:'Orchard ledger',q:1,dept:'Props',src:'buy',st:1,sc:'14',by:tm,at:Date.now()}});const lo=BOARD['5'].filter(r=>r.t==='STRIP').map(r=>String(r.sc)).find(sc=>((h.get('phb').d.sw[sc]||{}).w||0)<4)||'8';h.put('nd~t2',{t:'nd',ar:'needs',w:['needs'],d:{n:'Cider jug',q:1,dept:'Props',src:'buy',st:1,sc:lo,at:Date.now()}});
     const r=h.get('phb');const d=JSON.parse(JSON.stringify(r.d));d.el.find(x=>x.id==='e_ledg').nd=['nd~t1'];d.el.push({id:'e_jug',n:'Cider jug',home:'PROPS',tier:'Flex',imp:2,srv:{sc:[lo],day:[],el:[]},req:[],pb:{k:''},cw:'',nd:['nd~t2'],at:Date.now()});h.put('phb',Object.assign({},r,{d}));render()},tm);await w(900);s=await SQ();

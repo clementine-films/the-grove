@@ -52,16 +52,33 @@
   function mv(){const raw=bbRaw()||{};const m=(window.GroveMine&&pidOf()&&GroveMine.get(pidOf(),'bb'))||{};
     const o={shut:raw.shut,gopen:raw.gopen,sopen:raw.sopen,secs:raw.secs,adv:(raw.setup||{}).adv};for(const k of MV)if(m[k]!==undefined)o[k]=m[k];return o}
   function mvSet(k,v){const pid=pidOf();if(!pid||!window.GroveMine)return;const m=GroveMine.get(pid,'bb')||{};m[k]=v;GroveMine.put(pid,'bb',m)}
-  function BB(){const b=Object.assign({setup:{},chart:{cats:{},accts:{}},g:{},fr:{},items:{},vers:[{id:'v1',name:'Prelim v1',at:Date.now()}],cv:'v1',tier:{},cont:10,tags:[]},clone(bbRaw()||{}));
+  /* Globals gap 6 (Dec 24): each version keeps its own globals, fringes and contingency (vers[i].own). b.g, b.fr… on what BB()
+     returns are the current version's; the shared record's own copies stay equal to them. A version saved before this has no
+     own yet and reads the shared ones; the first save after it gives every version its copy, so none can move another. */
+  const OWN=['g','fr','pk','cf','cg','cont','cc'];
+  const DERV=['TSD','SW','RW','CREW','FED','HOTN'];
+  const ownPick=o=>{const p={};for(const k of OWN)if(o&&o[k]!==undefined)p[k]=clone(o[k]);return p};
+  // what a version holds: its own; a version locked before this, what it was locked with; else the shared copies
+  function ownFor(raw,x){if(x&&x.own)return x.own;if(x&&x.locked&&x.frz){const p=Object.assign(ownPick(raw),ownPick(x.frz));if(p.g)for(const c of DERV)delete p.g[c];return p}return ownPick(raw)}
+  function BB(vid){const b=BB0();const raw=bbRaw()||{};const id=vid||b.cv;const x=(b.vers||[]).find(z=>z.id===id);if(x&&x.own){for(const k of OWN)delete b[k];Object.assign(b,{g:{},fr:{},cont:10},clone(x.own))}
+    Object.defineProperty(b,'_of',{value:id,enumerable:false,writable:true});Object.defineProperty(b,'_raw',{value:raw,enumerable:false});return b}
+  function BB0(){const b=Object.assign({setup:{},chart:{cats:{},accts:{}},g:{},fr:{},items:{},vers:[{id:'v1',name:'Prelim v1',at:Date.now()}],cv:'v1',tier:{},cont:10,tags:[]},clone(bbRaw()||{}));
     b.chart=Object.assign({cats:{},accts:{}},b.chart||{});const raw=bbRaw();b.kv=raw?raw.kv:2;
     const m=mv();b.shut=m.shut;b.gopen=m.gopen;b.sopen=m.sopen;b.secs=m.secs;b.setup=Object.assign({},b.setup,{adv:m.adv});for(const k of ['shut','gopen','sopen','secs'])if(b[k]===undefined)delete b[k];if(b.setup.adv===undefined)delete b.setup.adv;return b}
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['budget'])&&h.sensCan('money','e')};
   function saveBB(b){const h=H();if(!h||!canEdit())return false;if(b._frz)return false;
+    const of=b._of,raw0=b._raw||bbRaw()||{};
     // a version locked before locks were kept: it keeps what it shows at the first save after this
     for(const x of b.vers||[])if(x.locked&&!x.frz){const prev=FZ;FZ=null;try{x.frz=freezeNow()}finally{FZ=prev}}
     // the view keys go back to what the shared record holds: a save never carries one person's open / closed choices
     {const raw=bbRaw()||{};b=Object.assign({},b);for(const k of ['shut','gopen','sopen','secs']){if(raw[k]!==undefined)b[k]=raw[k];else delete b[k]}
       b.setup=Object.assign({},b.setup||{});const ra=(raw.setup||{}).adv;if(ra!==undefined)b.setup.adv=ra;else delete b.setup.adv}
+    // each version's own globals, fringes and contingency: what was changed goes to the version it was read from (never a
+    // locked one), or to the version just made from it; every other version keeps what it had
+    if(of!==undefined){const now=ownPick(b);b.vers=(b.vers||[]).map(x=>{const old=(raw0.vers||[]).find(z=>z.id===x.id);const isNew=!old&&(raw0.vers||[]).length>0;
+        const moved=b.cv!==of&&!(raw0.vers||[]).some(z=>z.id===b.cv);let own;
+        if(isNew)own=now;else if(x.id===of&&!moved&&!(old&&old.locked))own=now;else own=ownFor(raw0,old||x);return Object.assign({},x,{own:clone(own)})});
+      const cur=b.vers.find(x=>x.id===b.cv);if(cur){for(const k of OWN)delete b[k];Object.assign(b,clone(cur.own))}}
     h.sensPut('bb','money',b);return true}
   function mutBB(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}const b=BB();if(fn(b)===false)return;saveBB(b);keep?render2():rerender()}
   const V=()=>BB().cv;
@@ -69,13 +86,13 @@
   function locked(v){const x=BB().vers.find(z=>z.id===(v||V()));return !!(x&&x.locked)}
   // a locked version keeps what it was locked with (globals, fringes, chart, contingency): it never rebuilds from today's
   // schedule or rates. What changed since then is offered as a new version (see lockBar).
-  const FROZEN=['gone','g','fr','pk','cf','cg','gn','chart','setup','cont','cc','tier'];let FZ=null;
-  function frozenFor(v){const b=BB();const x=b.vers.find(z=>z.id===(v||b.cv));if(!x||!x.locked||!x.frz)return null;const f=clone(x.frz);for(const k of FROZEN)if(k in f)b[k]=f[k];b._frz=true;return b}
+  const FROZEN=['gone','who','mx','vend','g','fr','pk','cf','cg','gn','chart','setup','cont','cc','tier'];let FZ=null;
+  function frozenFor(v){const b=BB(v);const x=b.vers.find(z=>z.id===(v||b.cv));if(!x||!x.locked||!x.frz)return null;const f=clone(x.frz);for(const k of FROZEN)if(k in f)b[k]=f[k];b._frz=true;b._mx=+f.mx||1;return b}
   const BBr0=GroveCache.once(()=>frozenFor()||BB());
   // the budget as it stands, to read (never to change): the same copy for everyone who asks in the same moment
   const BBr=()=>FZ||BBr0();
   function freezeNow(){const b=BB();const prev=FZ;FZ=b;try{const g=G(b);const spec={};for(const [k] of SPEC)spec[k]=specOn(k);
-      const f={};for(const k of FROZEN)if(b[k]!==undefined)f[k]=clone(b[k]);f.g=g;f.setup=Object.assign({},clone(b.setup||{}),{py:payYear(),spec,ag:agreement()||undefined});f.gone=goneMap(LN());return f}finally{FZ=prev}}
+      const f={};for(const k of FROZEN)if(b[k]!==undefined)f[k]=clone(b[k]);f.g=g;f.setup=Object.assign({},clone(b.setup||{}),{py:payYear(),spec,ag:agreement()||undefined});f.gone=goneMap(LN());f.mx=2;f.who=whoMap(LN());f.vend=vendFreeze(LN());return f}finally{FZ=prev}}
   function mutL(fn,keep){if(!canEdit()){toast('You can view the budget, not change it');return}if(locked()){toast('This version is locked. Pick another or unlock it.');return}
     const L=LN();if(fn(L)===false)return;H().sensPut('bbl~'+V(),'money',L);keep?render2():rerender()}
 
@@ -125,7 +142,7 @@
     if(b.g.MILE==null){const m=rate('irs-mileage',y);if(m&&m.v!=null)g.MILE=m.v}
     if(b.g.PH==null){const a=agreement();const A=SAG&&a&&SAG.agreements[a];if(A&&A.ph)g.PH=A.ph.performers_pct}
     if(b.g.PAW==null&&g.MINW!=null)g.PAW=g.MINW;
-    const cgs=Object.entries(b.cg||{}).filter(([,o])=>o.f);for(let p=0;p<3&&cgs.length;p++)for(const [c,o] of cgs){const v=ev(o.f,g);if(v!=null)g[c]=Math.round(v*10000)/10000}
+    const cgs=Object.entries(b.cg||{}).filter(([,o])=>o.f);for(const [c] of cgs)delete g[c];Object.defineProperty(g,'_bad',{value:new Set(cgs.map(z=>z[0])),enumerable:false});for(let p=0;p<=cgs.length&&cgs.length;p++)for(const [c,o] of cgs){const v=ev(o.f,g);if(v!=null){g[c]=Math.round(v*10000)/10000;g._bad.delete(c)}}
     return g}
   const derived=new Set(['TSD','SW','RW','CREW','FED','HOTN']);
   // a cell: a number, a global code, or a small expression of both (SD + PICK, RW * 2)
@@ -134,12 +151,16 @@
   // a rate always reads as money, whether it was saved as a number or as plain digits
   const rateShow=v=>v===''||v==null?v:typeof v==='number'?money(v):(!isFx(v)&&num(v)!=null?money(num(v)):v);
   const fxShow=(f,n)=>n==null?'':f==='r'?money(n):String(Math.round(n*100)/100);
+  // a code the budget knows: one with a value, or a built-in or a global of hers that's still blank (that one is 0)
+  const CODES=new Set(GL.concat(SPEC.map(s=>[s[1],s[2]])).flatMap(z=>z[1].map(r=>r[0])).concat(['PH']));
+  const known=(t,g)=>!(g._bad&&g._bad.has(t))&&(g[t]!=null||CODES.has(t)||!!(BBr().cg||{})[t]);
+  // null = can't be worked out (a code that doesn't exist, a circle, a division by zero): the line counts as Unpriced
   function ev(v,g){if(v==null)return null;const s=String(v).trim();if(s==='')return null;const n=num(s);if(n!=null&&/^[$\d.,\s-]+$/.test(s))return n;
     const toks=s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').match(/[A-Z][A-Z0-9_]*|\d+(?:\.\d+)?|[-+*/()]/g);if(!toks||toks.join('')!==s.toUpperCase().replace(/×/g,'*').replace(/÷/g,'/').replace(/[\s$,]/g,''))return null;
     let i=0;const P=()=>{let x=T();while(toks[i]==='+'||toks[i]==='-'){const o=toks[i++],y=T();x=o==='+'?x+y:x-y}return x},
-      T=()=>{let x=F();while(toks[i]==='*'||toks[i]==='/'){const o=toks[i++],y=F();x=o==='*'?x*y:(y?x/y:0)}return x},
-      F=()=>{const t=toks[i++];if(t==='('){const x=P();i++;return x}if(t==='-')return -F();if(/^\d/.test(t))return +t;if(t==='ROUNDUP'){i++;const x=P();i++;return Math.ceil(x)}return +(g[t]||0)};
-    try{const r=P();return isFinite(r)?r:null}catch(x){return null}}
+      T=()=>{let x=F();while(toks[i]==='*'||toks[i]==='/'){const o=toks[i++],y=F();x=o==='*'?x*y:x/y}return x},
+      F=()=>{const t=toks[i++];if(t==='('){const x=P();i++;return x}if(t==='-')return -F();if(/^\d/.test(t))return +t;if(t==='ROUNDUP'){i++;const x=P();i++;return Math.ceil(x)}if(!/^[A-Z]/.test(t||'')||!known(t,g))throw 0;return +(g[t]||0)};
+    try{const r=P();return i>=toks.length&&isFinite(r)?r:null}catch(x){return null}}
   const usesG=(r,c)=>[r.a,r.x,r.r].some(v=>new RegExp('\\b'+c+'\\b','i').test(String(v||'')));
 
   // ---------- fringes
@@ -163,10 +184,16 @@
   const leftTag=()=>`<span class="bb-tag bb-left">No Longer In People</span>`;
   const oweBtn=(id,st,ed)=>`<button type="button" class="bb-owe${st==='Nothing Owed'?' n':''}" data-k="${id}.owe" ${ed?'':'disabled'} onclick="event.stopPropagation();GroveBB.owe('${id}')">${st}</button>`;
 
+  // whose wages a line is, for cutoffs (BD9): the person in People, so two blocks, two accounts or two roles count one cutoff.
+  // {block id: key}; a locked version keeps who was who when it was locked
+  const nmOf=GroveCache.once(()=>{const m={};try{for(const p of people())if(String(p.name||'').trim())m[p.id]='n:'+String(p.name).trim().toLowerCase().replace(/\s+/g,' ')}catch(x){}return m});
+  function whoMap(L){const o={},N=nmOf();for(const a in L.A)for(const r of L.A[a])if(r.k==='person'){const w=whoIs(r);const id=w&&w.pid||r.pid;if(id)o[r.id]=N[id]||'p:'+id}return o}
+  function vendFreeze(L){const o=clone(BB().vend||{});for(const a in L.A)for(const r of L.A[a])if(r.vn&&!Object.keys(o).some(k=>vkey(k)===vkey(r.vn))){const t=vendTerms(r.vn);if(t)o[r.vn]=clone(t)}return o}
+
   // ---------- the calculation
-  function calc(Lx,b0){const L=Lx||LN();const prev=FZ;FZ=b0||(L._v?frozenFor(L._v):null)||(L._v?BB():null);try{return calc_(L,b0||FZ)}finally{FZ=prev}}
-  function calc_(L,b0){const C=chart(),g=G(b0);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};const GN=FZ&&FZ._frz?FZ.gone||{}:goneMap(L);const not=r=>!!(r.no&&r.pr&&GN[r.pr]!=null&&GN[r.pr]===r.no);
-    for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};
+  function calc(Lx,b0){const L=Lx||LN();const prev=FZ;FZ=b0||(L._v?frozenFor(L._v):null)||(L._v?BB(L._v):null);try{return calc_(L,b0||FZ)}finally{FZ=prev}}
+  function calc_(L,b0){const C=chart(),g=G(b0);const out={gpar:{},acc:{},cat:{},rows:{},unpriced:0,deferred:0,fr:0,sub:0,unpCat:{},defCat:{},defAcc:{},unpAcc:{}};const cum={};const v1=!!(FZ&&FZ._frz&&FZ._mx<2);const WH=v1?{}:FZ&&FZ._frz?FZ.who||{}:whoMap(L);const GN=FZ&&FZ._frz?FZ.gone||{}:goneMap(L);const not=r=>!!(r.no&&r.pr&&GN[r.pr]!=null&&GN[r.pr]===r.no);
+    for(const c in C){let ct=0,cf=0;for(const a in C[c].acc){const rows=(L.A[a]||[]);let at=0,af=0,ad=0,au=0;const per={};let above=0;const gab={};
         // person headers carry the fringe package and tags for their lines
         rows.forEach(r=>{if(r.k==='person')per[r.id]=r});
         const base={};rows.forEach(r=>{if(r.k==='line'&&r.u!=='%'&&r.pr&&!not(r)){const s=sub(r,g);base[r.pr]=(base[r.pr]||0)+(s||0)}});
@@ -177,17 +204,19 @@
           for(const g of gst)if(g.left!==Infinity&&g.pr===rp)g.left--;gst=gst.filter(g=>g.left>0);
           const p=r.pr&&per[r.pr];const tags=[...(r.tg||[]),...((p&&p.tg)||[])];const def=tags.includes('DEFERRED');
           if(not(r)){const v=r.u==='%'?0:sub(r,g)||0;out.rows[r.id]={s:v,fr:0,t:0,unp:false,def:false,br:[],tags,pk:null,grp,gs,su:0,no:true};continue}
-          let s=r.u==='%'?((ev(r.a,g)||0)/100)*(base[r.pr]||0):sub(r,g);const unp=s==null;if(unp){au++;s=0}const su=(r.sub||[]).filter(z=>String(z.d||'').trim()&&sub1(z,g)==null).length;au+=su;
+          // a % line takes its share of its person's lines; under no one, of the lines above it in its group or its account (BD11).
+          // A minus is a discount. A version locked before this keeps the $0.00 it was locked with
+          const pc=r.u==='%'?ev(r.a,g):null;let s=r.u!=='%'?sub(r,g):v1?((pc||0)/100)*(base[r.pr]||0):pc==null?(r.a===''||r.a==null?0:null):Math.round(pc*(r.pr?base[r.pr]||0:grp?gab[grp]||0:above))/100;const unp=s==null;if(unp){au++;s=0}const su=(r.sub||[]).filter(z=>String(z.d||'').trim()&&sub1(z,g)==null).length;au+=su;
           const pk=r.f||(p&&p.f)||null;let fr=0;const br=[];
-          if(!def&&pk&&s){const who=r.pr||r.id;for(const f of frList(pk)){const k=who+'|'+f.id;const done=cum[k]||0;const room=f.cutoff==null?s:Math.max(0,Math.min(s,f.cutoff-done));cum[k]=done+s;const amt=f.flat?(done?0:f.flat):Math.round(room*f.pct)/100;if(f.flat)cum[k]=1;if(f.review)br.push([f.name,null]);else if(amt){fr+=amt;br.push([f.name,amt])}}}
+          if(!def&&pk&&s){const who=WH[r.pr]||r.pr||r.id;for(const f of frList(pk)){const k=who+'|'+f.id;const done=cum[k]||0;const room=f.cutoff==null?s:Math.max(0,Math.min(s,f.cutoff-done));cum[k]=done+s;const amt=f.flat?(done?0:f.flat):Math.round(room*f.pct)/100;if(f.flat)cum[k]=1;if(f.review)br.push([f.name,null]);else if(amt){fr+=amt;br.push([f.name,amt])}}}
           out.rows[r.id]={s,fr,t:def?0:s+fr,unp,def,br,tags,pk,grp,gs,su};
-          if(def){ad+=s}else{at+=s+fr;af+=fr}}
+          if(def){ad+=s}else{at+=s+fr;af+=fr;above+=s;for(const q of gs)gab[q]=(gab[q]||0)+s}}
         out.acc[a]={t:at,fr:af,def:ad,unp:au,n:rows.length};ct+=at;cf+=af;out.deferred+=ad;out.unpriced+=au;out.defCat[c]=(out.defCat[c]||0)+ad;out.unpCat[c]=(out.unpCat[c]||0)+au}
       out.cat[c]={t:ct,fr:cf};out.fr+=cf}
     const gt={};for(const [k,,lo,hi] of GROUPS)gt[k]=Object.keys(out.cat).filter(c=>+c>=lo&&+c<=hi).reduce((s,c)=>s+out.cat[c].t,0);
     out.grp=gt;out.atl=gt.atl;out.btl=gt.prod+gt.post+gt.other;out.ab=out.atl+out.btl;const b=b0||BB();out.contPct=+b.cont||0;out.cont=Math.round(out.ab*out.contPct)/100;out.cc=(b.cc||[]).filter(x=>x.on!==false&&+x.pct).map(x=>({name:x.name,pct:+x.pct,amt:Math.round(out.ab*x.pct)/100}));out.total=out.ab+out.cont+out.cc.reduce((s,x)=>s+x.amt,0);return out}
   function sub(r,g){if(r.sub&&r.sub.length)return Math.round(r.sub.reduce((t,z)=>t+(sub1(z,g)||0),0)*100)/100;return sub1(r,g)}
-  function sub1(r,g){const R=ev(r.r,g);if(R==null)return null;const A=r.a===''||r.a==null?1:ev(r.a,g),X=r.x===''||r.x==null?1:ev(r.x,g);return Math.round((A||0)*(X||0)*R*100)/100}
+  function sub1(r,g){const R=ev(r.r,g);if(R==null)return null;const A=r.a===''||r.a==null?1:ev(r.a,g),X=r.x===''||r.x==null?1:ev(r.x,g);if(A==null||X==null)return null;return Math.round((A||0)*(X||0)*R*100)/100}
   const inUse=(a,L,x)=>(L.A[a]||[]).length>0||x.show||x.on;
   function catInUse(c,C,L){return C[c].show||Object.values(C[c].acc).some(x=>inUse(x.code,L,x))}
 
@@ -322,7 +351,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   let AV=null;
   function acctVend(){if(AV)return AV;AV={};try{const c=window.CFAccount&&CFAccount.collection('grove');if(c)c.doc('vendterms').get().then(d=>{AV=Object.assign(AV,(d.exists&&d.data().v)||{});render2()}).catch(()=>{})}catch(z){}return AV}
   const vkey=n=>String(n||'').trim().toLowerCase();
-  function vendTerms(n){if(!n)return null;const b=BB();const own=Object.entries(b.vend||{}).find(([k])=>vkey(k)===vkey(n));if(own)return own[1];const a=acctVend();const k=Object.keys(a).find(k=>vkey(k)===vkey(n));return k?a[k]:null}
+  function vendTerms(n){if(!n)return null;const b=FZ||BBr();const own=Object.entries(b.vend||{}).find(([k])=>vkey(k)===vkey(n));if(own)return own[1];if(b._frz&&b._mx>=2)return null;const a=acctVend();const k=Object.keys(a).find(k=>vkey(k)===vkey(n));return k?a[k]:null}
   function saveVend(n,o){n=String(n||'').trim();if(!n)return;mutBB(b=>{b.vend=Object.assign({},b.vend||{});const cur=Object.keys(b.vend).find(k=>vkey(k)===vkey(n))||n;b.vend[cur]=Object.assign({},b.vend[cur]||{},o)},1);
     const a=acctVend();a[n]=Object.assign({},a[n]||{},o);try{const c=window.CFAccount&&CFAccount.collection('grove');if(c)c.doc('vendterms').set({kind:'vendterms',v:a},{merge:true}).catch(()=>{})}catch(z){}}
   // a fee paid in parts (r.py 'parts', r.pp [{p: %, at: milestone}]); parts that don't add to 100% show amber, never block
@@ -338,6 +367,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   let LIB=null,libP=null;function lib(){if(LIB||libP)return LIB||[];try{const c=CFAccount.collection('grove');libP=Promise.all([c.where('kind','==','rt').get(),c.where('kind','==','pv').get()]).then(([q,qp])=>{const P={};qp.docs.forEach(d=>{const o=d.data();P[d.id.slice(3)]=o.type==='vendor'?(o.company||o.contact||''):(o.name||'')});LIB=q.docs.map(d=>{const o=d.data();return Object.assign({},o,{who:o.pvId&&P[o.pvId]?P[o.pvId]:(o.who||'')})});render2()}).catch(()=>{LIB=[]})}catch(x){LIB=[]}return []}
   function unconfirmed(r,who){const L=lib();if(!L.length||r.r==null||r.r==='')return null;const rate=+ev(r.r,G());if(!rate)return null;const W=[r.vn,who].filter(Boolean).map(x=>String(x).trim().toLowerCase());if(!W.length)return null;
     return L.find(x=>!x.cw&&Math.abs((+x.amount||0)-rate)<0.005&&W.includes(String(x.who||'').trim().toLowerCase()))||null}
+  // run fn reading the budget as version v has it
+  function inVer(v,fn){const prev=FZ;FZ=frozenFor(v)||BB(v);try{return fn()}finally{FZ=prev}}
+  const lastLocked=()=>{const L=BB().vers.filter(v=>v.locked).sort((x,y)=>(y.lat||y.at||0)-(x.lat||x.at||0));return L.length?L[0].id:null};
   function linePays(r){if(r.py==='parts')return {pays:'parts',parts:(r.pp||[]).filter(x=>+x.p>0),src:'line'};if(r.py)return {pays:r.py,src:'line'};const t=vendTerms(r.vn);if(t&&t.pays)return {pays:t.pays,dep:+t.dep||0,src:'vendor'};if(r.vn)return {pays:'booking',src:'unknown'};return null}
   // basis of a line, for Ranges & Risk: typed, else ALLOW (Allow unit), UNPRICED (no rate), QUOTE (a vendor with terms), ESTIMATE
   const BASES=['FIRM','QUOTE','ESTIMATE','ALLOW','UNPRICED'];
@@ -353,7 +385,16 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   // ---------- Koster chart: old account codes → Koster's, once per production
   const K=a=>(ITEMS&&ITEMS.remap&&ITEMS.remap[a])||a;let INV=null;
   function oldOf(n){n=String(n);if(!ITEMS||!ITEMS.remap)return n;if(!INV){INV={};for(const o in ITEMS.remap)if(!INV[ITEMS.remap[o]])INV[ITEMS.remap[o]]=o}if(INV[n])return INV[n];const c=String(Math.floor(+n/100)*100);const oc=(ITEMS.catOld||{})[c];return oc?String(+oc+98):n}
-  function migrate(){const h=H();if(!h||!ITEMS||!ITEMS.remap)return;const raw=bbRaw();if(!raw||raw.kv===2||!canEdit())return;const M=Object.assign({},raw.kv===1?(ITEMS.fix2||{}):ITEMS.remap);const K=a=>M[a]||a;const catOf=a=>String(Math.floor(+a/100)*100);
+  // BD39: Post Schedule used to send Post Weeks as POSTWK and Pickup Days as PUDAY; they are POST and PICK
+  const TWIN={POSTWK:'POST',PUDAY:'PICK'};
+  function untwin(){const h=H(),raw=bbRaw();if(!h||!raw||!canEdit())return;const rx=/\b(POSTWK|PUDAY)\b/i,fix=v=>typeof v==='string'&&rx.test(v)?v.replace(/\b(POSTWK|PUDAY)\b/gi,m=>TWIN[m.toUpperCase()]):v;let ch=false;const b=clone(raw);
+    const one=o=>{if(!o)return;for(const t in TWIN){const to=TWIN[t];if(o.g&&t in o.g){if(o.g[to]==null||o.g[to]==='')o.g[to]=o.g[t];delete o.g[t];ch=true}if(o.cg&&o.cg[t]){delete o.cg[t];ch=true}}for(const c in o.cg||{}){const n=fix(o.cg[c].f);if(n!==o.cg[c].f){o.cg[c].f=n;ch=true}}};
+    one(b);for(const v of b.vers||[]){if(v.locked)continue;one(v.own);const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;const LL=clone(L);let c=false;for(const a in LL.A)for(const r of LL.A[a])for(const z of [r].concat(r.sub||[]))for(const k of ['a','x','r']){const n=fix(z[k]);if(n!==z[k]){z[k]=n;c=true}}if(c)h.sensPut('bbl~'+v.id,'money',LL)}
+    for(const t in TWIN)if(b.inc&&b.inc['post.'+t]){b.inc['post.'+TWIN[t]]=b.inc['post.'+t];delete b.inc['post.'+t];ch=true}
+    if(ch)h.sensPut('bb','money',b)}
+  // names corrected in People by someone who can't change the budget
+  function lateNames(){const h=H(),raw=bbRaw();if(!h||!raw||!canEdit())return;const r=h.get('ppn');const L=((r&&r.d&&r.d.L)||[]).filter(x=>x.at>(raw.nmAt||0));if(!L.length)return;for(const x of L)renamed(x.id,x.was,x.now);const b=clone(bbRaw());b.nmAt=Math.max(...L.map(x=>x.at));h.sensPut('bb','money',b)}
+  function migrate(){const h=H();untwin();lateNames();if(!h||!ITEMS||!ITEMS.remap)return;const raw=bbRaw();if(!raw||raw.kv===2||!canEdit())return;const M=Object.assign({},raw.kv===1?(ITEMS.fix2||{}):ITEMS.remap);const K=a=>M[a]||a;const catOf=a=>String(Math.floor(+a/100)*100);
     const CM={};for(const o in M){const oc=catOf(o),nc=catOf(M[o]);(CM[oc]=CM[oc]||{})[nc]=((CM[oc]||{})[nc]||0)+1}const CK=c=>{const m=CM[c];return m?Object.keys(m).sort((x,y)=>m[y]-m[x])[0]:c};
     const km=(o,f)=>{const n={};for(const k in o||{}){const nk=f(k);if(Array.isArray(n[nk])&&Array.isArray(o[k]))n[nk]=n[nk].concat(o[k]);else if(!(nk in n))n[nk]=o[k]}return n};
     const b=clone(raw);const built=new Set();for(const c in ITEMS.categories)for(const a in ITEMS.categories[c].accounts)built.add(a);
@@ -366,7 +407,11 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     for(const v of b.vers||[]){const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;const LL=clone(L);LL.A=km(LL.A,K);h.sensPut('bbl~'+v.id,'money',LL)}
     const fix=(id,fn)=>{const o=h.sens(id);if(!o)return;const c=clone(o);fn(c);h.sensPut(id,'money',c)};
     fix('bbx',x=>{for(const r of x.ex||[])if(r.acct)r.acct=K(String(r.acct));for(const r of x.vp||[])if(r.acct)r.acct=K(String(r.acct));for(const k in x.dpr||{})if(x.dpr[k].acct)x.dpr[k].acct=K(String(x.dpr[k].acct))});
-    fix('bbc',c=>{c.tc=km(c.tc,K);for(const d of c.draws||[])if(d.to)d.to=K(String(d.to));delete c.snaps});
+    fix('bbc',c=>{c.tc=km(c.tc,K);for(const d of c.draws||[])if(d.to)d.to=K(String(d.to));for(const z of c.snaps||[]){const d=z.d;if(!d)continue;const add=(o,k,v)=>{if(!o[k]){o[k]=v;return}for(const q of ['bud','act','op','com','tc','efc','v'])o[k][q]=Math.round(((+o[k][q]||0)+(+v[q]||0))*100)/100};
+        const nmC=k=>(ITEMS.categories[k]||{}).name,A={},C={};for(const k in d.acc||{}){const n=K(k);add(A,n,Object.assign({},d.acc[k],{cat:catOf(n)}))}
+        for(const k in A){const cc=A[k].cat;add(C,cc,Object.assign({},A[k],{name:nmC(cc)||(d.cat[cc]||{}).name||'',cat:undefined}))}
+        if(Object.keys(A).length){d.acc=A;for(const k in C)delete C[k].cat;d.cat=C;const R0=[['ABOVE THE LINE',1100,1999,'Total Above the Line'],['PRODUCTION',2000,4999,'Total Production'],['POST PRODUCTION',5000,5999,'Total Post Production'],['OTHER COSTS',6000,9999,'Total Other Costs']];
+          d.grp=R0.map(([l,lo,hi,t])=>{const ks=Object.keys(C).filter(k=>+k>=lo&&+k<=hi);const s={bud:0,act:0,op:0,com:0,tc:0,efc:0,v:0};for(const k of ks)for(const q in s)s[q]=Math.round((s[q]+(+C[k][q]||0))*100)/100;return {l,t,ks,s}}).filter(g=>g.ks.length)}}});
     fix('bbcf',c=>{c.t=km(c.t,K)});fix('bbf',f=>{for(const s of f.src||[])if(s.acct)s.acct=K(String(s.acct))});
     b.kv=2;h.sensPut('bb','money',b)}
   function render2(){if(window.GroveScn&&GroveScn.embeds()==='budget'&&window.GroveBoard&&GroveBoard.tool()==='hat'){if(typeof render==='function')render();return}if(!window.GroveBoard||GroveBoard.tool()!=='budget')return;try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){console.error(z)}const m=document.getElementById('main');if(!m||drawing)return;
@@ -414,7 +459,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
         <button class="bb-btn s" onclick="GroveBB.pop('as',event)">Assumptions</button><button class="bb-btn s" onclick="GroveBB.pop('view',event)">View ▾</button>
         <button class="bb-btn s ${panel?'k':''}" onclick="GroveBB.panel()">Globals | Fringes</button>${menu&&menu.at==='bar'?menu.html:''}</div></div>${lockBar()}`}
   // a locked version shows what it was locked with; when today's schedule, globals or rates would change it, say by how much
-  function lockBar(){const b=BB();const x=b.vers.find(z=>z.id===b.cv);if(!x||!x.locked||!x.frz)return '';let a,t;try{a=calc().total;t=calc(LN(),BB()).total}catch(err){return ''}
+  // a locked version with today's schedule and rates: its own typed globals, the Schedule's numbers as they are now
+  function todayFor(){const b=BB();try{if(b.setup.sched==='in'||(b.hist||[]).some(z=>z.from==='Schedule'&&z.st==='a')){const fz=((b.vers.find(z=>z.id===b.cv)||{}).frz||{}).g||{};const fs=schedFacts();for(const k in fs)if(fz[k]!=null&&+fz[k]!==+fs[k])b.g[k]=fs[k]}}catch(x){}return b}
+  function lockBar(){const b=BB();const x=b.vers.find(z=>z.id===b.cv);if(!x||!x.locked||!x.frz)return '';let a,t;try{a=calc().total;t=calc(LN(),todayFor()).total}catch(err){return ''}
     if(Math.abs(a-t)<0.5)return '';const when=x.lat?new Date(x.lat).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
     return `<div class="bb-lockbar" data-k="lockbar"><span><b>Locked${when?' '+e(when):''} at ${money(a)}.</b> Today's schedule, globals and rates make it ${money(t)}.</span>${canEdit()?`<button class="bb-btn s k" data-k="lockrev" onclick="GroveBB.revise()">New Version From Today</button>`:''}</div>`}
 
@@ -457,7 +504,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   function acctHTML(X){const L=LN(),th=theme(),ti=tint(th),a=curA,ac=acctOf(a),rows=L.A[a]||[],g=G(),ed=canEdit()&&!locked();const V2=view;
     const cols=['','Status','Description','Amount','Unit','X','Rate','Subtotal'].concat(V2.efp?['Fringe %']:[]).concat(V2.note?['Note']:[]).concat(['Total','']);
     // Amount, X and Rate can be typed as a formula (SD, RW*2…); the field shows the number it works out to, the formula only while editing
-    const inp=(r,f,v,cls,ph)=>{const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const shown=fx?(SHOWF?v:fxShow(f,ev(v,g))):v;
+    const inp=(r,f,v,cls,ph)=>{const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const shown=fx?(SHOWF||ev(v,g)==null?v:fxShow(f,ev(v,g))):v;
       // a note can hold several lines (⌥Return starts a new one)
       if(f==='note')return `<textarea class="bb-ci bb-note" rows="${Math.max(1,String(v||'').split('\n').length)}" data-k="${r.id}.note" ${ed?'':'disabled'} oninput="this.rows=Math.max(1,this.value.split('\\n').length);GroveBB.cell('${r.id}','note',this.value)" onchange="GroveBB.cell('${r.id}','note',this.value,1)">${e(v??'')}</textarea>`;
       return `<input class="bb-ci ${cls||''}" data-k="${r.id}.${f}" value="${e(shown??'')}" ${fx?`data-f="${e(v)}" data-v="${e(shown??'')}" onfocus="this.value=this.dataset.f" onblur="if(this.dataset.v!=null&&this.value===this.dataset.f)this.value=this.dataset.v"`:''} ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} oninput="GroveBB.cell('${r.id}','${f}',this.value)" onchange="GroveBB.cell('${r.id}','${f}',this.value,1)">`};
@@ -473,7 +520,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       h+=`<tr class="${isHL?'bb-hl':''}" ondblclick="if(!event.target.closest('.bb-pop'))GroveBB.pop('row:${r.id}',event)"><td>${plus('line',r.id)}<span class="bb-grip" draggable="${ed}" ondragstart="GroveBB.drag('${r.id}')" ondragover="event.preventDefault()" ondrop="GroveBB.drop('${r.id}')">⠿</span></td><td style="white-space:nowrap"><span style="display:inline-flex;gap:5px;align-items:center">${fi}${ti2}</span></td>
         <td class="desc"><span style="display:flex;align-items:center">${inp(r,'d',r.d,'','Description')}${r.vn&&!r.py&&!vendTerms(r.vn)?`<span class="bb-tag" style="background:#b00012" title="${e(r.vn)} · payment terms not known yet, so it pays at booking">TERMS?</span>`:''}${(()=>{const u=unconfirmed(r,r.pr&&rows.find(x=>x.id===r.pr)?rows.find(x=>x.id===r.pr).d:'');return u?`<span class="bb-tag" style="background:#b86e00" title="Rate Library: ${e(u.what||'')} ${money(+u.amount)}${u.qb?' · quoted by '+e(u.qb):''} · not confirmed in writing">QUOTE</span>`:''})()}${r.py==='parts'&&(r.pp||[]).length&&partsSum(r)!==100?`<span class="bb-tag" style="background:#b86e00" title="Paid in parts · the parts add to ${partsSum(r)}%">PARTS ${partsSum(r)}%</span>`:''}${r.pr&&GO[r.pr]!=null?oweBtn(r.id,R.no?'Nothing Owed':'Still Owed',ed):''}</span></td>
         ${r.sub&&r.sub.length?`<td colspan="4" style="text-align:right"><button class="bb-btn s" onclick="GroveBB.sheet('${r.id}')">${r.sub.length} item${r.sub.length===1?'':'s'}${R.su?` · ${R.su} unpriced`:''} ▸</button></td>`:`<td style="width:70px">${inp(r,'a',r.a,'n',r.u==='%'?'%':'1')}</td><td style="width:84px"><select class="bb-ci bb-usel" data-k="${r.id}.u" ${ed?'':'disabled'} onchange="GroveBB.cell('${r.id}','u',this.value,1)">${unitOpts(r.u)}</select></td>
-        <td style="width:56px">${inp(r,'x',r.x,'n','1')}</td><td style="width:104px">${r.u==='%'?`<span class="bb-f" title="Of this person's fee items">${money((R.s||0)/((ev(r.a,g)||100)/100)||0)}</span>`:inp(r,'r',rateShow(r.r),'n','Unpriced')}</td>`}
+        <td style="width:56px">${inp(r,'x',r.x,'n','1')}</td><td style="width:104px">${r.u==='%'?`<span class="bb-f" >${money((R.s||0)/((ev(r.a,g)||100)/100)||0)}</span>`:inp(r,'r',rateShow(r.r),'n','Unpriced')}</td>`}
         <td class="n">${R.unp?'':money(R.s)}</td>${V2.efp?`<td class="n">${R.s?pctS(R.fr/R.s*100):''}</td>`:''}${V2.note?`<td>${inp(r,'note',r.note,'','')}</td>`:''}<td class="n" style="font-weight:700">${R.def?`<span title="Deferred · not in total">${money(R.s)}</span>`:money(R.t)}</td>
         <td style="text-align:right"><button class="bb-more" aria-label="More" onclick="GroveBB.pop('row:${r.id}',event)">⋯</button>${menu&&menu.at==='row:'+r.id?menu.html:''}</td></tr>`}
     if(!rows.length)h+=`<tr><td colspan="${nc}" style="padding:16px 10px;font-weight:700">${ed?`<button class="bb-btn s o" aria-label="Add" onclick="GroveBB.add('line','')">+</button><button class="bb-btn s" style="margin-left:8px" onclick="GroveBB.unshow('${a}')">Remove account</button>`:''}</td></tr>`;
@@ -644,7 +691,9 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       // the placeholders counted from People are those people: link each (counts typed by hand beyond them stay placeholders)
       {const A=laborAccts();const seen=new Set();for(const p of people()){const k=pKey(p);if(seen.has(k))continue;seen.add(k);const ac=acctForPerson(p,A);if(ac)placePerson(L,p,ac.code,true)}}
       const ty=s.type||(school()?'student':'');if(PRESETS.includes(ty)){s.type=ty;presetFill(L,ty)}
-      H().sensPut('bbl~'+b.cv,'money',L)})}
+      H().sensPut('bbl~'+b.cv,'money',L)});
+    // BD13: everything already waiting in Incoming is part of the first estimate, and History says so
+    try{if(BB().setup.done&&window.GroveBBSetup)GroveBBSetup.takeAll()}catch(x){console.error(x)}}
 
   // ---------- pop-ups (assumptions, view, row menu, show hidden)
   let rowSec='money',newVend=null,rowId=null,popFocusFirst=false,popWant=null,popLast=null,popK=null;
@@ -655,7 +704,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   const locTags=()=>{try{return typeof LOCS!=='undefined'?Object.keys(LOCS).filter(Boolean).map(n=>n.toUpperCase()):[]}catch(x){return []}};
   const locName=t=>{try{return Object.keys(LOCS).find(n=>n.toUpperCase()===t)||t}catch(x){return t}};
   function subHTML(X){const L=LN(),th=theme(),ti=tint(th),g=G(),ed=canEdit()&&!locked();const r=(L.A[curA]||[]).find(z=>z.id===curS);const R=X.rows[curS]||{};
-    const inp=(z,f,v,cls,ph)=>{const k=curS+'~'+z.id;const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const shown=fx?fxShow(f,ev(v,g)):v;
+    const inp=(z,f,v,cls,ph)=>{const k=curS+'~'+z.id;const fx=(f==='a'||f==='x'||f==='r')&&isFx(v);const shown=fx?(ev(v,g)==null?v:fxShow(f,ev(v,g))):v;
       return `<input class="bb-ci ${cls||''}" data-k="${k}.${f}" value="${e(shown??'')}" ${fx?`data-f="${e(v)}" data-v="${e(shown??'')}" onfocus="this.value=this.dataset.f" onblur="if(this.dataset.v!=null&&this.value===this.dataset.f)this.value=this.dataset.v"`:''} ${ph?`placeholder="${ph}"`:''} ${ed?'':'disabled'} oninput="GroveBB.cell('${k}','${f}',this.value)" onchange="GroveBB.cell('${k}','${f}',this.value,1)">`};
     const cols=['Description','Amount','Unit','X','Rate','Total',''];
     let h=`<h1 class="bb-h1">${e(r.d||'Line')} <span>${curA}</span></h1><div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${cols.map(c=>`<th style="background:${th};${['Amount','X','Rate','Total'].includes(c)?'text-align:right':''}">${c}</th>`).join('')}</tr></thead><tbody>`;
@@ -663,7 +712,8 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       <td style="width:150px;text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s" onclick="GroveBB.sout('${z.id}')">Break out</button><button class="bb-more" style="visibility:visible" aria-label="Delete" onclick="GroveBB.sdel('${z.id}')">✕</button>`:''}</td></tr>`}
     if(ed)h+=`<tr><td colspan="7"><button class="bb-btn s o" aria-label="Add" onclick="GroveBB.srow()">+</button></td></tr>`;
     h+=`<tr class="bb-tot"><td colspan="5" style="background:${ti}">Total ${e(r.d||'')}</td><td class="n" style="background:${ti}">${money(R.s||0)}</td><td style="background:${ti}"></td></tr></tbody></table></div>`;return h}
-  function pop(k,ev){if(ev)ev.stopPropagation();if(menu&&menu.k===k){menu=null;rerender();return}const b=BB(),C=chart(),L=LN();
+  let popBtn=false;// the line panel was opened from its own ⋯
+  function pop(k,ev){if(ev){ev.stopPropagation();popBtn=!!(ev.isTrusted&&ev.target&&ev.target.closest&&ev.target.closest('.bb-more'))}if(menu&&menu.k===k){menu=null;rerender();return}const b=BB(),C=chart(),L=LN();
     if(k==='as'){const ag=(AGS.find(a=>a[0]===agreement())||[,''])[1];popAt('bar',`<h4>Assumptions</h4><div class="bb-f" style="line-height:1.9">
       <div><span class="bb-lbl">Shoot places</span> ${e(places().map(p=>[p.city,p.state||p.country].filter(Boolean).join(', ')).join(' · ')||'—')}</div>
       <div><span class="bb-lbl">School</span> ${e(school()||'—')}</div><div><span class="bb-lbl">SAG-AFTRA</span> ${e(ag||'—')}</div>
@@ -705,7 +755,24 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
   document.addEventListener('click',ev=>{if(menu&&!ev.target.closest('.bb-pop')){menu=null;render2()}});
 
   let dragId=null,gT=null,cT=null;
-  const api={agreement:()=>agreement(),PAYS,MILES,partsSum,vendTerms,saveVend,linePays,
+  /* one cost another tool holds, as one row (or one item behind a line): found again wherever it sits; a changed account moves it,
+     money and all, and the line it leaves goes too once nothing is behind it (BD6, BD41). is = the test, to = the account it belongs
+     to now, v = what it reads now, mk(L,row) puts it in place when it moves or is new */
+  function putRow(L,is,to,v,mk){let hit=null,at=null,par=null;for(const k in L.A)for(const row of L.A[k]){if(is(row)){hit=row;at=k;par=null}for(const z of row.sub||[])if(is(z)){hit=z;at=k;par=row}}
+    if(!hit){mk(L,Object.assign({id:nid()},v));return}
+    Object.assign(hit,v);if(String(at)===String(to))return;
+    if(par){par.sub=par.sub.filter(z=>z!==hit);if(!par.sub.length&&par.ndl)L.A[at]=L.A[at].filter(z=>z!==par);mk(L,hit)}
+    else{L.A[at]=L.A[at].filter(z=>z!==hit);delete hit.pr;(L.A[to]=L.A[to]||[]).push(hit)}
+    if(!L.A[at].length)delete L.A[at]}
+  // GS42: a name corrected in People is corrected on their block, in every version that isn't locked
+  function renamed(pid,was,now){const h=H();was=String(was||'').trim();now=String(now||'').trim();if(!h||!was||!now||was===now||!canEdit())return;const raw=bbRaw();if(!raw)return;
+    const twin=h.all('pp').some(x=>x.id!==pid&&x.d&&!x.x&&String(x.d.n||'').trim()===was);
+    for(const v of BB().vers){if(v.locked)continue;const L0=h.sens('bbl~'+v.id);if(!L0||!L0.A)continue;const L=clone(L0);let n=0;
+      for(const a in L.A)for(const r of L.A[a]){if(r.k!=='person')continue;
+          // a row that only has the name (not picked from People) follows when nobody else has that name, and is linked from then on
+          if(r.pid){const w=whoIs(r);if((w&&w.pid||r.pid)!==pid||!w||w.gone)continue}else if(twin)continue;const d=String(r.d||'');const i=d.lastIndexOf(was);if(i<0||(i&&!/[\s·]/.test(d[i-1]))||(d[i+was.length]&&/\w/.test(d[i+was.length])))continue;r.d=d.slice(0,i)+now+d.slice(i+was.length);if(!r.pid)r.pid=pid;n++}
+      if(n)h.sensPut('bbl~'+v.id,'money',L)}}
+  const api={schedFacts,putRow,renamed,inVer,lastLocked,known:t=>known(String(t).toUpperCase(),G()),agreement:()=>agreement(),PAYS,MILES,partsSum,vendTerms,saveVend,linePays,
     // Still Owed (counts) or Nothing Owed (stays, out of the total): the person's row sets all their lines, a line sets itself
     owe(id){mutL(L=>{const rows=L.A[curA]||[];const r=rows.find(x=>x.id===id);if(!r)return false;const blk=r.k==='person'?r:rows.find(x=>x.id===r.pr);const g=blk&&goneOf(blk);if(!g)return false;
       const set=r.k==='person'?rows.filter(x=>x.k==='line'&&x.pr===r.id):[r];const off=set.every(x=>x.no===g.key);for(const x of set)if(off)delete x.no;else x.no=g.key},1)},
@@ -736,7 +803,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     lock(){const f=locked()?null:freezeNow();mutBB(b=>{const x=b.vers.find(z=>z.id===b.cv);if(!x)return false;x.locked=!x.locked;if(x.locked){x.frz=f;x.lat=Date.now()}else{delete x.frz;delete x.lat}},1)},
     // a locked version whose schedule, globals or rates have moved on: the same lines with today's facts, as a new version
     revise(){const b=BB();const x=b.vers.find(z=>z.id===b.cv);if(!x)return;const base=String(x.name).replace(/ Rev \d+$/,'');const n=b.vers.filter(v=>v.name===base||v.name.indexOf(base+' Rev ')===0).length+1;
-      render2();ask('Name the new version',base+' Rev '+n,nm=>api.ver('+',nm))},
+      render2();ask('Name the new version',base+' Rev '+n,nm=>{const t=todayFor().g;mutBB(b=>{const id='v'+nid();const L=LN(b.cv);b.vers.push({id,name:nm.slice(0,60),at:Date.now()});H().sensPut('bbl~'+id,'money',L);b.g=t;b.cv=id},1)})},
     cmp(){cmp=cmp?null:((BB().vers.find(v=>v.id!==BB().cv)||{}).id||'none');render2()},cmpWith(v){cmp=v;render2()},
     retag(a,b){a=String(a).toUpperCase();b=String(b).toUpperCase();const h=H();if(!h||a===b||!canEdit())return;const raw=bbRaw();if(!raw)return;for(const v of raw.vers||[]){const L=h.sens('bbl~'+v.id);if(!L||!L.A)continue;let ch=false;const LL=clone(L);for(const k in LL.A)for(const r of LL.A[k])if(r.tg&&r.tg.includes(a)){r.tg=[...new Set(r.tg.map(t=>t===a?b:t))];ch=true}if(ch)h.sensPut('bbl~'+v.id,'money',LL)}
       const bb=clone(raw);let ch=false;if(bb.tagc&&bb.tagc[a]){bb.tagc[b]=bb.tagc[a];delete bb.tagc[a];ch=true}if((bb.tags||[]).includes(a)){bb.tags=bb.tags.map(t=>t===a?b:t);ch=true}if(ch)h.sensPut('bb','money',bb)},
@@ -748,7 +815,6 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
     cell(id,f,v,commit){const L=LN(),rows=L.A[curA]||[];let r;if(String(id).includes('~')){const [pid,sid]=id.split('~');const pr=rows.find(x=>x.id===pid);r=pr&&(pr.sub||[]).find(z=>z.id===sid)}else r=rows.find(x=>x.id===id);if(!r)return;
       if(['a','x','r'].includes(f)){const s=String(v).trim();r[f]=s===''?'':(num(s)!=null&&/^[$\d.,\s-]+$/.test(s)?num(s):s.toUpperCase())}else r[f]=v;
       if(f==='u'&&v==='Allow'&&(r.a===''||r.a==null))r.a=1;
-      if(f==='py'&&r.vn&&v){r.py='';H().sensPut('bbl~'+V(),'money',L);saveVend(r.vn,{pays:v});menu=null;render2();return}
       if(!canEdit()||locked())return;H().sensPut('bbl~'+V(),'money',L);clearTimeout(cT);if(commit)render2();else cT=setTimeout(render2,300)},
     rsec(id,key){popWant=key;rowSec=rowSec===key?'':key;rowId=id;newVend=null;menu=null;pop('row:'+id)},
     pclose(){const mk=menu&&menu.k;menu=null;newVend=null;popK=null;popLast=null;render2();if(mk&&mk.startsWith('row:'))setTimeout(()=>{const b=document.querySelector(`button[onclick="GroveBB.pop('${mk}',event)"]`);if(b)b.focus()},40)},
@@ -805,7 +871,7 @@ body.bbmode .wrap{grid-template-columns:1fr auto}body.bbmode .side{display:none}
       if(!canEdit())return;saveBB(b);clearTimeout(gT);gT=setTimeout(render2,300)},
     // for other parts of Budget & Books
     pane:()=>{addCss();try{const hq=H();hq&&hq.quiet?hq.quiet(migrate):migrate()}catch(z){}return pageHTML()},addCss,K,oldOf,BB,LN,calc,chart,acctOf,G,ev,GL,SPEC,gDefs,derived,usesG,schedFacts,specOn,RATES:()=>RATES,SAG:()=>SAG,THEMES,UNITS,TAGC,tagHTML,pctS,canEdit2:canEdit,load,rate,payYear,school,people,castDays,agreement,canEdit,saveBB,mutBB,mutL,render2,money,num,e,theme,tint,isLabor,pkgs,frList,people,nid,
-    get tab_(){return tab},hireMove,presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,whoIs,goneOf,goneIn,oweSt,get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
+    get tab_(){return tab},hireMove,presetFill,PRESETS,peopleWaiting,placePerson,laborAccts,whoIs,goneOf,goneIn,oweSt,get popBtn_(){return popBtn},get menuK_(){return menu&&menu.k||null},set popWant_(v){popWant=v||null},get addAt_(){return addAt},get ptab_(){return ptab},get lvl_(){return lvl},get cur_(){return cur},get curA_(){return curA},get panel_(){return panel},get showF_(){return SHOWF},locked,copyRows,grpRows,inUse,
     showF(){SHOWF=!SHOWF;render2()},navTo(code){const R=navRows();selI=R.findIndex(r=>r.innerText.trim().replace(/^\+\s*/,'').startsWith(String(code)));markSel()},
     go(t,l,c){tab=t||'Budget';if(l)api.lvl(l,c);else render2()}};
   let selI=-1;

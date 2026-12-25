@@ -399,10 +399,10 @@
     return `<div class="bb-card" style="overflow:visible"><table class="bb-t"><thead><tr>${['From','Clearance','Account','Was → Now',''].map(c=>`<th style="background:${GroveBB.theme()}">${c}</th>`).join('')}</tr></thead><tbody>${F.map(({c,m})=>{const now=c.nn||cst(c)===4?money(0):money(num(m.fee)||0);const was=m.bud?(x=>money(+x[2]||0))(m.bud.split('|')):'—';
       return `<tr><td style="font-weight:900">Clearances</td><td>${e(c.n)} · ${e(c.plan||c.kind)}</td><td>${m.acct?e(GroveBB.acctText(m.acct)||m.acct):'<b>No account yet</b>'}</td><td>${was} → <b>${now}</b></td><td style="text-align:right;white-space:nowrap">${ed&&m.acct?`<button class="bb-btn s o" onclick="GroveClear.incAcc('${c.id}')">Accept</button> `:''}${ed?`<button class="bb-btn s" onclick="GroveClear.incDeny('${c.id}')">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('clear','Clearances');GroveClear.cpick('${c.id}')">Review</button></td></tr>`}).join('')}${pincRows(ed)}</tbody></table></div>`}
   function incAcc(id){if(id.startsWith('clp~')){const g=pincFacts().find(x=>x.p.id===id);if(!g)return;const {p,m,s}=g;const a=m.acct||'3505';const r=pst(p)===4?0:(num(m.fee)||0);const d=p.n+' · permit';
-      GroveBB.mutL(L=>{let hit=null;for(const k in L.A)for(const row of L.A[k]){if(row.cl===id)hit=row}if(hit){hit.d=d;hit.a=1;hit.x=1;hit.r=r}else{(L.A[a]=L.A[a]||[]).push({id:nid(),k:'line',d,a:1,u:'Allow',x:1,r,cl:id})}},1);
+      let ok=false;GroveBB.mutL(L=>{GroveBB.putRow(L,z=>z.cl===id,a,{d,a:1,x:1,r},(M,z)=>(M.A[a]=M.A[a]||[]).push(Object.assign({k:'line',u:'Allow',cl:id},z)));ok=true},1);if(!ok)return;
       const m2=Object.assign({},m,{bud:s,acct:a});delete m2.den;H().sensPut(id,'money',m2);GroveBB.render2();return}
     const f=incFacts().find(x=>x.c.id===id);if(!f||!f.m.acct)return;const {c,m,s}=f;const r=c.nn||cst(c)===4?0:(num(m.fee)||0);const d=c.n+' · '+(c.plan||'clearance').toLowerCase();let ok=false;
-    GroveBB.mutL(L=>{let hit=null;for(const k in L.A)for(const row of L.A[k]){if(row.cl===id)hit=row}if(hit){hit.d=d;hit.a=1;hit.x=1;hit.r=r}else{(L.A[m.acct]=L.A[m.acct]||[]).push({id:nid(),k:'line',d,a:1,u:'Allow',x:1,r,cl:id})}ok=true},1);
+    GroveBB.mutL(L=>{GroveBB.putRow(L,z=>z.cl===id,m.acct,{d,a:1,x:1,r},(M,z)=>(M.A[m.acct]=M.A[m.acct]||[]).push(Object.assign({k:'line',u:'Allow',cl:id},z)));ok=true},1);
     if(ok){const m2=Object.assign({},m,{bud:s});delete m2.den;H().sensPut(id,'money',m2);GroveBB.render2()}}
   function incDeny(id){if(id.startsWith('clp~')){const g=pincFacts().find(x=>x.p.id===id);if(g){H().sensPut(id,'money',Object.assign({},g.m,{den:g.s}));GroveBB.render2()}return}
     const f=incFacts().find(x=>x.c.id===id);if(!f)return;H().sensPut(id,'money',Object.assign({},f.m,{den:f.s}));GroveBB.render2()}
@@ -864,7 +864,7 @@
       for(const s of all('cls')){const x=h.get('clx~'+s.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:'sag',n:s.n||'SAG-AFTRA form',file:x.d.n||'',u:x.d.u})}
       for(const p of permits()){const x=h.get('clx~'+p.id.slice(4));if(x&&x.d&&x.d.u)out.push({grp:'perm',n:p.n,file:x.d.n||'',u:x.d.u})}
       return out},
-    logSrc(){return logSrc()},incHTML,incAcc,incDeny,
+    logSrc(){return logSrc()},incHTML,incAcc,incDeny,incList:()=>incFacts().filter(f=>f.m.acct).map(f=>[f.c.id,f.c.n+' · '+(f.c.plan||f.c.kind||'clearance'),money(num(f.m.fee)||0)]).concat(pincFacts().map(f=>[f.p.id,f.p.n+' · permit',money(num(f.m.fee)||0)])),
     fnew(){fnew()},freplace(id){fnew(id)},fsave,fpick(id){fsel=id;fas='';render()},fview(v){fview=v;render()},fas(v){fas=v;render()},fday(d){fday=d;render()},fadd,
     fset(id,k,v){const f=get(id);if(!f||!canEdit())return;f[k]=v;put('clf',f);saveMine(id);render()},
     fdel(id,i){const f=get(id);if(!f||!canEdit())return;f.flds=(f.flds||[]).filter((_,j)=>j!==i);put('clf',f);saveMine(id);render()},

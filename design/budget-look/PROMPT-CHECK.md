@@ -91,7 +91,7 @@ Keys K43 to K84, K14, K15: ALREADY BUILT LIVE (Dec 16, grove-bbkeys.js).
 1. BD16 under the cap: FIX. The figure reads "Over Cap −$5,517.48" and Moves still lists cuts; it should read Room To Put Back with no cuts.
 2. BD17 no billing-days lever: FIX. "Ask For Fewer Billing Days" is in every move's How list, and a Scenario lists "Lighting package 3 → 2 billing days".
 3. BD18 allowance shares within department: BUILD.
-4. BD19 Start From A Cap › Ratio: ADD.
+4. BD19 Start From A Cap › Ratio: ADD, its math included (moved here from Stage B 2 by Arsh Dhillon, Dec 24).
 5. BD15 ASK: the one home for drivers. Today the mock has them in What Moves The Total and no Drivers tab.
 6. BD20, BD32 cap and tiers only in the Cap Solver: IN MOCK.
 7. BD37 cap shows money: IN MOCK.

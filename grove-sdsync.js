@@ -257,6 +257,8 @@
     out.removed=!!(cut.length||castGone.length||moved.length||elGone.length);return out}
 
   // cast and elements Script Desk no longer tags anywhere. off = elements that just came off scenes,
+  function elFollow(a,b){try{const h=GroveBoard.handle();if(h)for(const r of h.all())if((r.t==='nd'||r.t==='clc')&&r.d&&r.d.el===a)h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d:Object.assign({},r.d,{el:b})})}catch(x){console.error(x)}}
+  window.GroveElFollow=elFollow;
   // fresh = elements Script Desk tags now (a re-categorized element hands its details to its new self)
   function tidy(off,fresh,castGone,moved,elGone){
     const used=new Set();for(const k in S)for(const c of S[k].cast||[])used.add(String(c));
@@ -271,6 +273,8 @@
       // a Featured Extra Script Desk made Cast: the person goes with them
       if(e.cat==='Featured Extras'){const ck=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===castKey(e.name));if(ck!=null){if(!CAST[ck].actor)try{CAST[ck].actor=GrovePeople.dpPP(e.name).name||''}catch(x){}moved.push(e.name+' to Cast');CAST[ck].hire='dp';try{GroveLinks.dpToCast(e.name,ck);GroveHire.budget('d',ck,e.name,CAST[ck].ch,CAST[ck].actor)}catch(x){console.error(x)}delete EL[id];if(elSel===id)elSel=null;continue}}
       const to=[...fresh].map(x=>EL[x]).find(t=>t&&t.id!==id&&t.cat!==e.cat&&t.name.toLowerCase()===e.name.toLowerCase());
+      // what follows this element (a need, a clearance) follows it to its new category (BD64)
+      if(to)elFollow(id,to.id);
       if(to){if((to.qty||1)===1&&(e.qty||1)>1)to.qty=e.qty;to.f=Object.assign({},e.f||{},to.f||{});to.cont=Object.assign({},e.cont||{},to.cont||{});
         if(e.notes&&!to.notes)to.notes=e.notes;if(e.av&&e.av.length&&!(to.av&&to.av.length))to.av=e.av;if((e.links||[]).length&&!(to.links||[]).length)to.links=e.links;
         if(e.cat!=='Featured Extras')moved.push(e.name+' to '+to.cat)}

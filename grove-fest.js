@@ -465,6 +465,7 @@
       <td style="text-align:right;white-space:nowrap">${ed?`<button class="bb-btn s o" onclick="GroveFest.incAcc(${a(f.key)})">Accept</button> <button class="bb-btn s" onclick="GroveFest.incDeny(${a(f.key)})">Deny</button> `:''}<button class="bb-btn s" onclick="GroveShell.tool('fest','${f.fin?'Screenings':'Plan'}')">Review</button></td></tr>`).join('')}</tbody></table></div>`}
   function incAcc(key){const f=incFacts().find(x=>x.key===key);if(!f)return;const h=H();
     if(f.fin){const o=Object.assign({src:[]},clone((h.sens&&h.sens('bbf'))||{}));const ex=o.src.find(s=>s.fp===key);if(ex){ex.pledged=f.amt;ex.name=f.lab}else o.src.push({id:nid(),name:f.lab,kind:'PRIZE',pledged:f.amt,rc:[],fp:key});h.sensPut('bbf','money',o)}
+    else if(GroveBB.locked()){toast('This version is locked. Pick another or unlock it.');return}
     else GroveBB.mutL(Lx=>{let hit=null;for(const k in Lx.A)for(const row of Lx.A[k]){if(row.cl===key)hit=row}if(hit){hit.d=f.lab;hit.r=f.amt}else{(Lx.A[f.acct]=Lx.A[f.acct]||[]).push({id:nid(),k:'line',d:f.lab,a:1,u:'Allow',x:1,r:f.amt,cl:key})}},1);
     const o=rec();o.bud[key]=f.s;delete o.den[key];put(o);safe(()=>GroveBB.render2())}
   function incDeny(key){const f=incFacts().find(x=>x.key===key);if(!f)return;const o=rec();o.den[key]=f.s;put(o);safe(()=>GroveBB.render2())}

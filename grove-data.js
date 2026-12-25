@@ -281,7 +281,12 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     // the production next opens here (H.restoreUnsent), unless something newer has been saved since.
     const UK='g.unsent.'+pid;
     const sLeft=[];
-    const flushNow=()=>{flushActs();if(!H._q.size&&!SQ.size)return;try{localStorage.setItem(UK,JSON.stringify([...H._q.values()].map(r=>({id:r.id,ar:r.ar,w:r.w,t:r.t,d:r.d,b:r._full?null:r._b,x:!!r.x,at:r._local||Date.now()})).concat([...SQ].map(([id,r])=>({s:1,id,k:r.k,d:r.d,b:r._b,at:r.up})))))}catch(e){}sensFlush();H.flush()};
+    // FLY: sent, but not answered yet. The page going away drops those too, so they're noted with the waiting ones, in order
+    const FLY=new Set();let noted=false;
+    const noteR=r=>({id:r.id,ar:r.ar,w:r.w,t:r.t,d:r.d,b:r._full?null:r._b,x:!!r.x,at:r._local||Date.now()}),noteS=(id,r)=>({s:1,id,k:r.k,d:r.d,b:r._b,at:r.up});
+    // everything is in: a note made while this page was only in the background is out of date
+    const landed=()=>{if(noted&&!H._q.size&&!SQ.size&&!FLY.size){noted=false;try{localStorage.removeItem(UK)}catch(e){}}};
+    const flushNow=()=>{flushActs();if(!H._q.size&&!SQ.size&&!FLY.size){landed();return}try{localStorage.setItem(UK,JSON.stringify([...FLY].concat([...H._q.values()].map(noteR),[...SQ].map(([id,r])=>noteS(id,r)))));noted=true}catch(e){}sensFlush();H.flush()};
     const flushHid=()=>{if(document.visibilityState==='hidden')flushNow()};
     H.restoreUnsent=()=>{let L=null;try{L=JSON.parse(localStorage.getItem(UK)||'null');localStorage.removeItem(UK)}catch(e){}if(!Array.isArray(L))return 0;let n=0;
       const put1=it=>{if(!it||!it.id)return;if(it.s){sLeft.push(it);return}const cur=H.records.get(it.id);if(it.x){if(cur&&!((cur.up||0)>=it.at)&&H.remove(it.id))n++;return}
@@ -292,7 +297,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     window.addEventListener('pagehide',flushNow);document.addEventListener('visibilitychange',flushHid);
     H.pending=()=>H._q.size>0||SQ.size>0;
     const mode=r=>r.x?'x':WHOLE.has(r.t)||r._full||!isObj(r.d)?'full':r._b==null?'new':'ops';
-    H.flush=async()=>{clearTimeout(H._t);if(SQ.size)sensFlush();if(!H._q.size)return true;const items=[...H._q.values()];H._q.clear();
+    H.flush=async()=>{clearTimeout(H._t);if(SQ.size)sensFlush();if(!H._q.size)return true;const items=[...H._q.values()];H._q.clear();const fly=items.map(r=>{const n=noteR(r);FLY.add(n);return n});
       const recs=PROD(pid).collection('rec');let ok=true;const touched=new Map();
       // Firestore takes at most 500 writes per batch
       let b=db().batch(),n=0;const commit=async()=>{if(!n)return;const c=b;b=db().batch();n=0;try{await c.commit()}catch(e){ok=false;console.warn('save',e)}};
@@ -316,6 +321,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
         await commit();if(ok){PJ.set(r.id,{pv,j});dropParts(ref,pv)}}
       // a save that was refused goes back in line, against what was there before it
       for(const [r,j,b0] of sent){sentOff(r.id);if(!ok){const c=H.records.get(r.id);if(c&&c._b===j){c._b=b0;if(b0==null)c._full=true}if(c===r&&!H._q.has(r.id))H._q.set(r.id,r)}}
+      fly.forEach(n=>FLY.delete(n));landed();
       if(!ok)setTimeout(flushSoon,5000);else sent.forEach(([r])=>{if((r._nf||0)>400)fold(r.id)});
       emit(items.map(r=>r.id),'local');return ok};
     async function dropParts(ref,pv){try{const q=await ref.collection('parts').get();const b=db().batch();let n=0;q.docs.forEach(d=>{if(!d.id.startsWith(pv+'-')&&n<450){b.delete(d.ref);n++}});if(n)await b.commit()}catch(e){}}
@@ -375,13 +381,13 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     // saved a moment after the last keystroke, only the fields that changed
     const SQ=new Map();let sT=0;
     function sensWrite(id,k,d){const cur=H._sens.get(id);const r={k,d,up:Date.now(),_j:JSON.stringify(d),_b:cur?cur._b:null,_nf:cur?cur._nf:0};H._sens.set(id,r);SQ.set(id,r);clearTimeout(sT);sT=setTimeout(sensFlush,700)}
-    function sensFlush(){clearTimeout(sT);const L=[...SQ];SQ.clear();for(const [id,r] of L){const ref=PROD(pid).collection('sens').doc(id);const b=parse(r._b),d=parse(JSON.stringify(r.d));const D=b?O.diff(b,d):null;if(D&&!Object.keys(D).length)continue;
+    function sensFlush(){clearTimeout(sT);const L=[...SQ];SQ.clear();for(const [id,r] of L){const ref=PROD(pid).collection('sens').doc(id);const b=parse(r._b),d=parse(JSON.stringify(r.d));const D=b?O.diff(b,d):null;if(D&&!Object.keys(D).length)continue;const fly=noteS(id,r);FLY.add(fly);
         const head={k:r.k,up:ts(),by:uid};const sent=JSON.stringify(d),b0=r._b;r._b=sent;r._j=sent;
         const ops=D||(!b&&isObj(d)&&r._j.length<60000?O.fresh(d):null);
         const f=ops&&Object.keys(ops).length?O.stamp(ops,tick(),DEV):null;sentOn('$'+id,f);const p=f?ref.set(Object.assign(head,{f}),{merge:true}):ref.set(Object.assign(head,{d}));
-        const done=okk=>{sentOff('$'+id);const c=H._sens.get(id);if(!okk&&c&&c._b===sent)c._b=b0;if(!okk&&c&&!SQ.has(id)){SQ.set(id,c);sT=setTimeout(sensFlush,5000)}if(okk&&(r._nf||0)>400)fold(id,true);emit([],'local')};
+        const done=okk=>{sentOff('$'+id);const c=H._sens.get(id);if(!okk&&c&&c._b===sent)c._b=b0;if(!okk&&c&&!SQ.has(id)){SQ.set(id,c);sT=setTimeout(sensFlush,5000)}FLY.delete(fly);landed();if(okk&&(r._nf||0)>400)fold(id,true);emit([],'local')};
         p.then(()=>done(true)).catch(e=>{console.warn('save',e);done(false)})}}
-    function sensLeft(k){for(let i=sLeft.length-1;i>=0;i--){const it=sLeft[i];if(it.k!==k)continue;sLeft.splice(i,1);const cur=H._sens.get(it.id);const d=cur&&it.b?merge3(parse(it.b)||{},it.d,parse(cur._j)):it.d;if(cur&&!it.b&&cur.up>=it.at)continue;if(cur&&O.eq(d,parse(cur._j)))continue;sensWrite(it.id,k,d)}}
+    function sensLeft(k){for(let i=0;i<sLeft.length;i++){const it=sLeft[i];if(it.k!==k)continue;sLeft.splice(i--,1);const cur=H._sens.get(it.id);const d=cur&&it.b?merge3(parse(it.b)||{},it.d,parse(cur._j)):it.d;if(cur&&!it.b&&cur.up>=it.at)continue;if(cur&&O.eq(d,parse(cur._j)))continue;sensWrite(it.id,k,d)}}
     H.sensPut=(id,k,d)=>{if(!H.sensCan(k,'e'))return false;const prev=H._sens.get(id);const j=JSON.stringify(d);
       if(prev&&prev._j===j)return true;
       // an Undo step for it (nothing when the save changes nothing)

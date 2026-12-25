@@ -37,7 +37,7 @@
     'grove-bbcap.js':["GroveBBCap","",""],
     'grove-bbanalysis.js':["GroveBBAn","",""],
     'grove-bbprint.js':["GroveBBPrint","",""],
-    'grove-bbnav.js':["GroveBBNav","","d!:focusin d!:mousedown d!:focusout d!:focusin w!:keydown d!:click d!:click"],
+    'grove-bbnav.js':["GroveBBNav","","d!:focusin d!:mousedown d!:focusout d!:focusin w!:keydown d!:pointerdown d!:click d!:click"],
     'data/nyu-picksheets.js':["GroveNYUGear","",""],
     'grove-needs.js':["GroveNeeds","render",""],
     'grove-forms.js':["GroveForms","",""],

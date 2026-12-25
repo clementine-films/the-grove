@@ -1,7 +1,8 @@
 /* The Grove · Budget & Books · Cost Report (canvas 41, agreed Dec 6).
    Budget (a saved version, usually the locked Shooting Budget) against Actual (Expenses) and Open (unpaid vendor
-   payments). Committed = Actual + Open. To complete defaults to what's left of the budget and can be typed over.
-   EFC = Committed + To complete. Variance = Budget − EFC, in parentheses when over. Three levels like the budget.
+   payments and what needs have ordered) = Committed. To complete defaults to what's left of the budget and can be typed over.
+   EFC = Actual + Committed + To complete. A contingency draw moves budget from Contingency to its account, and is never Actual
+   (Arsh Dhillon, Dec 24): only Expenses is. Variance = Budget − EFC, in parentheses when over. Three levels like the budget.
    Sens bbc (money): bv (budget version), tc {acct: typed To complete}, draws [{id,dt,to,why,amt,hold}], wrap {key:1}. */
 (function(){
   'use strict';
@@ -11,12 +12,13 @@
   function C(){const h=H();return Object.assign({tc:{},draws:[],wrap:{},hz:false},clone((h&&h.sens('bbc'))||{}))}
   function mutC(fn,keep){if(!B().canEdit()){toast('You can view the cost report, not change it');return}const c=C();if(fn(c)===false)return;H().sensPut('bbc','money',c);keep?0:B().render2()}
   // the Budget column: the chosen version, else the newest locked one, else the working version
-  function bver(){const b=B().BB(),c=C();if(c.bv&&b.vers.find(v=>v.id===c.bv))return c.bv;const lk=b.vers.filter(v=>v.locked).sort((x,y)=>(y.at||0)-(x.at||0))[0];return lk?lk.id:b.cv}
+  function bver(){const b=B().BB(),c=C();if(c.bv&&b.vers.find(v=>v.id===c.bv))return c.bv;return B().lastLocked()||b.cv}
 
   // ---------- the numbers
   function report(){const bv=bver();const L=B().LN(bv);const X=B().calc(L);const Ch=B().chart();const x=X_().X();const A=X_().actual(x),O=X_().open(x);const c=C();
+    const DR={};let drawn=0;for(const d of c.draws)if(!d.hold&&d.to&&B().acctOf(d.to)&&num(d.amt)){DR[d.to]=r2((DR[d.to]||0)+num(d.amt));drawn=r2(drawn+num(d.amt))}
     const acc={},cat={};const allow={};
-    for(const k in Ch)for(const a in Ch[k].acc){const bud=(X.acc[a]||{}).t||0,act=A[a]||0,op=O[a]||0;if(!bud&&!act&&!op&&!(L.A[a]||[]).length)continue;
+    for(const k in Ch)for(const a in Ch[k].acc){const bud=r2(((X.acc[a]||{}).t||0)+(DR[a]||0)),act=A[a]||0,op=O[a]||0;if(!bud&&!act&&!op&&!(L.A[a]||[]).length)continue;
       const com=r2(act+op);const typed=c.tc[a]!=null&&c.tc[a]!=='';const tc=typed?+c.tc[a]:Math.max(0,r2(bud-com));const efc=r2(com+tc);
       acc[a]={a,cat:k,name:Ch[k].acc[a].name,bud,act,op,com,tc,typed,efc,v:r2(bud-efc)};
       if((L.A[a]||[]).some(r=>r.k==='line'&&r.u==='Allow'))allow[k]=1}
@@ -24,7 +26,8 @@
     const G=[['ABOVE THE LINE',1100,1999,'Total Above the Line'],['PRODUCTION',2000,4999,'Total Production'],['POST PRODUCTION',5000,5999,'Total Post Production'],['OTHER COSTS',6000,9999,'Total Other Costs']];
     const grp=G.map(([l,lo,hi,t])=>{const ks=Object.keys(cat).filter(k=>+k>=lo&&+k<=hi);const s={bud:0,act:0,op:0,com:0,tc:0,efc:0,v:0};ks.forEach(k=>{for(const f in s)s[f]=r2(s[f]+cat[k][f])});return {l,t,ks,s}}).filter(g=>g.ks.length);
     const used=r2(c.draws.filter(d=>!d.hold).reduce((s,d)=>s+(num(d.amt)||0),0)),held=r2(c.draws.filter(d=>d.hold).reduce((s,d)=>s+(num(d.amt)||0),0));
-    const cont={bud:X.cont,act:used,op:0,com:used,tc:r2(X.cont-used),efc:X.cont,v:0,held,free:r2(X.cont-used-held)};
+    // a draw with no account yet is still Contingency's money, and already spoken for
+    const cont={bud:r2(X.cont-drawn),act:0,op:0,com:0,tc:r2(X.cont-drawn),efc:r2(X.cont-drawn),v:0,all:X.cont,used,held,free:r2(X.cont-used-held)};
     const cc=X.cc.map(z=>({name:`${z.name} ${B().pctS(z.pct)}`,bud:z.amt,act:0,op:0,com:0,tc:z.amt,efc:z.amt,v:0}));
     const tot={bud:X.total,act:0,op:0,com:0,tc:0,efc:0,v:0};for(const g of grp)for(const f of ['act','op','com','tc','efc','v'])tot[f]=r2(tot[f]+g.s[f]);
     for(const f of ['act','op','com','tc','efc'])tot[f]=r2(tot[f]+cont[f]+cc.reduce((s,z)=>s+z[f],0));tot.v=r2(tot.bud-tot.efc);
@@ -67,15 +70,16 @@
       <tr class="bb-sub"><td colspan="9">Budget · ${e((B().BB().vers.find(v=>v.id===R.bv)||{}).name||'')}</td></tr>`;
     for(const r of (L.A[det]||[]).filter(r=>r.k==='line')){const z=X.rows[r.id]||{};h+=`<tr><td></td><td>${e(r.d||'')}${(z.tags||[]).map(B().tagHTML).join('')}</td><td class="n">${z.def||z.no?'':money(z.t)}</td><td colspan="5"></td></tr>`}
     h+=`<tr class="bb-sub"><td colspan="9">Actual · Expenses</td></tr>`+(E.map(r=>`<tr><td>${X_().md(r.dt)||'Day '+e(r.dpr||'')}</td><td>${e(r.ven)}${r.desc?' · '+e(r.desc):''}${r.dpr?tag('DPR'):''}</td><td></td><td class="n">${X_().sm(r.amt)}</td><td colspan="4"></td></tr>`).join('')||`<tr><td></td><td colspan="8">None yet</td></tr>`);
+    const Q=X_().estimates(x).filter(r=>String(r.acct)===String(det));if(Q.length)h+=`<tr class="bb-sub"><td colspan="9">Committed · Set Needs</td></tr>`+Q.map(r=>`<tr><td>${X_().md(r.dt)}</td><td>${e(r.ven)}${r.desc?' · '+e(r.desc):''} · Estimate</td><td></td><td></td><td class="n">${money(num(r.amt)||0)}</td><td colspan="3"></td></tr>`).join('');
     if(V.length)h+=`<tr class="bb-sub"><td colspan="9">Committed · Vendor payments</td></tr>`+V.map(v=>`<tr><td>${X_().md(v.due)}</td><td>${e(v.ven)}${tag(v.kind||'DUE')}</td><td></td><td></td><td class="n">${money(num(v.amt)||0)}</td><td colspan="3"></td></tr>`).join('');
     return h}
 
-  function contHTML(R,th,ti,ed){const c=R.c;let left=R.cont.bud;const rows=c.draws.slice().sort((a,b)=>(a.dt||'').localeCompare(b.dt||'')).map(d=>{left=r2(left-(num(d.amt)||0));
+  function contHTML(R,th,ti,ed){const c=R.c;let left=R.cont.all;const rows=c.draws.slice().sort((a,b)=>(a.dt||'').localeCompare(b.dt||'')).map(d=>{left=r2(left-(num(d.amt)||0));
       const inp=(f,v,ph,cls,type)=>`<input class="bb-ci ${cls||''}" ${type?`type="${type}"`:''} data-k="dr.${d.id}.${f}" value="${e(v??'')}" placeholder="${ph}" ${ed?'':'disabled'} onchange="GroveBBCost.draw('${d.id}','${f}',this.value)">`;
       return `<tr><td style="width:130px">${inp('dt',d.dt,'','','date')}</td><td style="width:220px">${d.hold?`<span class="bb-tag" style="background:#2b3a67;margin:0">HELD</span> ${inp('to',d.to,'For')}`:`<select class="bb-sel" ${ed?'':'disabled'} onchange="GroveBBCost.draw('${d.id}','to',this.value)">${X_().acctOpts(d.to)}</select>`}</td><td>${inp('why',d.why,'Reason')}</td><td style="width:110px">${inp('amt',d.amt!=null&&d.amt!==''?money(num(d.amt)):'','$0.00','n')}</td><td class="n" style="width:110px">${money(left)}</td><td style="width:30px">${ed?`<button class="bb-more" style="visibility:visible" aria-label="Delete" onclick="GroveBBCost.drawDel('${d.id}')">✕</button>`:''}</td></tr>`}).join('');
     const body=`<table class="bb-t"><thead><tr>${['Date','To','Reason','Amount','Left',''].map((x,i)=>`<th style="background:${th};${i===3||i===4?'text-align:right':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="6" style="padding:14px 10px;font-weight:700">Untouched.</td></tr>`}
       <tr class="bb-tot"><td colspan="4" style="background:${ti}">Free contingency</td><td class="n" style="background:${ti}">${money(R.cont.free)}</td><td style="background:${ti}"></td></tr></tbody></table>${ed?`<div style="padding:10px 14px;display:flex;gap:8px"><button class="bb-btn s" onclick="GroveBBCost.drawAdd(false)">+ Draw</button><button class="bb-btn s" onclick="GroveBBCost.drawAdd(true)">+ Hold</button></div>`:''}`;
-    return secO('crcont','Contingency',`${money(R.cont.act)} of ${money(R.cont.bud)} used${R.cont.held?` · ${money(R.cont.held)} held`:''}`,body,'',false)}
+    return secO('crcont','Contingency',`${money(R.cont.used)} of ${money(R.cont.all)} used${R.cont.held?` · ${money(R.cont.held)} held`:''}`,body,'',false)}
 
   // what's still open at wrap: unpaid vendors, deposits to get back, money owed to people, petty cash to return
   function wrapItems(R){const x=R.x,L=[];
@@ -114,7 +118,9 @@
     return `<div class="bb-bar"><h1 class="bb-h1">Cost Report <span>Snapshot · ${e(new Date(z.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${z.label?' · '+e(z.label):''}</span></h1><div class="r"><button class="bb-btn k" onclick="GroveBBCost.snapView(null)">Back to today</button></div></div>
       <div class="bb-card bb-stats">${X_().stat('Budget',money(S.tot.bud))}${X_().stat('Actual',money(S.tot.act))}${X_().stat('Committed',money(S.tot.op))}${X_().stat('Estimated final',money(S.tot.efc))}${X_().stat('Variance',par(S.tot.v),S.tot.v<0?'bad':'')}</div>
       <div class="bb-card"><table class="bb-t"><thead><tr><th style="background:${th};width:70px">Acct #</th><th style="background:${th}">Category</th>${['Budget','Actual','Committed','To complete','Estimated final','Variance'].map(c=>`<th style="background:${th};text-align:right">${c}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`}
-  const api={report,bver,C,snapDue,wrapOpen(){return wrapItems(report())},pageFor(o){const k=lv,q=pg;lv=o.lv||'top';pg='Report';try{return html()}finally{lv=k;pg=q}},
+  // BD31: Free Contingency, worked out here only: contingency less what's drawn and held, on the version this report reads
+  const free=()=>{const k=report().cont;return {all:k.all,used:k.used,held:k.held,free:k.free}};
+  const api={report,free,bver,C,snapDue,wrapOpen(){return wrapItems(report())},pageFor(o){const k=lv,q=pg;lv=o.lv||'top';pg='Report';try{return html()}finally{lv=k;pg=q}},
     pg(v){pg=v;B().render2()},bv(v){mutC(c=>{c.bv=v})},lv(l){lv=l;B().render2()},det(a){det=a;lv='det';B().render2()},hz(){mutC(c=>{c.hz=!c.hz})},cmp(v){mutC(c=>{c.cmp=v})},
     tc(a,v){mutC(c=>{const s=String(v).trim();if(s===''){delete c.tc[a];return}const n=num(s);if(n==null)return false;c.tc[a]=n})},
     drawAdd(hold){mutC(c=>{c.draws.push({id:B().nid(),dt:X_().today(),to:hold?'Post':'',why:hold?'POST RESERVE':'',amt:null,hold:!!hold})})},
