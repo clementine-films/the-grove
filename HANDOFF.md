@@ -7,8 +7,43 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## STAGE A (8), A PERSON REMOVED FROM PEOPLE: BUILT AND LIVE (Dec 24, board-v1798151144). READ THIS FIRST
-Her prompt: `design/person-removed/PROMPT.md`. Stage A is done. **NEXT:** Stage B (1), Schedule And Sequencer Logic (fix-3): `design/schedule-logic/PROMPT.md`.
+## STAGE B (1), SCHEDULE AND SEQUENCER LOGIC: BUILT AND LIVE (Dec 24, board-v1798158936). READ THIS FIRST
+Her prompt: `design/schedule-logic/PROMPT.md`. **NEXT:** Stage B (2), Budget And Needs Logic (fix-2). Script Desk's Prompt 10 can start: The Grove's half is live (see "What Script Desk reads now").
+
+**Decided by Arsh Dhillon, Dec 24**
+1. SH3: while a Board move waits on the Sequencer, **only the Board and Rules & Validation** show the new day. Every other tab, tool and print keeps the old one until it's accepted.
+2. Rec 53: headings (I/E, D/N, Set, heading tags, Story Day) and the synopsis are typed in either tool. **Pages, Script Page, Cast and tagged elements open Script Desk.**
+3. A tagged element taken off, deleted or merged here is off here now, with Undo, and The Grove tells Script Desk.
+4. SH7, the rest of SH2, the typed Sunset and the version number on prints joined this build. Recs 52, 54, 57, D1 and D2 go to Stage B, fix-8, Script.
+
+**How it works**
+- `dayBoard()` (index.html) is the Board every other tool reads: the Board itself when nothing waits, else a copy with each waiting scene back where it stood (`GroveSeqSync.agreed()`). `schedE()`, `dayE()`, `withDays(fn)` and `onDays(fn)` work on it. **A new tool that reads who shoots when must use `dayBoard()` / `schedE()`, never BOARD.** The Board record keeps `OD` ({scene: {f: old day, a: the scene it followed, g: banners between}}) for people who can't see the Sequencer and for the stage pages.
+- Setup numbers go through `numIn()`: blank = the default, text is refused. `healP` repairs a number saved as nothing before.
+- Cast phone, email, agent and availability typed on the Schedule before People held them move to People with the first real change someone allowed makes (`GrovePeople.takeOld`). Opening writes nothing. A number that differs from People's is kept in the private contact record (`old`).
+- An "off on Day 2" with no date yet reads Not Checked; it becomes a date in People once the day has one.
+- Break Into Days: days past a count still being typed are set aside with date, call, banners and rules, and dropped only when she leaves the field.
+- Shot Plot's rows carry `fsp` always now; `sp.pv` = its rows as last seen, so only a row Shot Plot changed is asked about. `sp.ign` = the change Ignore was pressed on.
+- `x.rl` on a shot = lines a new draft took out (Reline). A scene with no text for a moment keeps its links.
+- One color list: `REVC` / `revCol(i)` in index.html, Script Desk's order.
+- Script pages (sides, lined script) are `.rawpg` sheets: GrovePrint adds no footer or seal to them.
+
+**What Script Desk reads now (its half is Script Desk Prompt 10).** The same places as before, `g_<script>` in the linker's account, and for a team project's script also `projects/{p}/drafts/{home}/lk/g` (GS34; no rules change). `h[key]` and `t[number]` also carry `sid`, the scene's lasting id (GS35). New: `rm: [{sid, k, num, c, n, at}]` = tagged elements taken off here; `mrg: [{c, from, to, at}]` = names merged. An entry goes once Script Desk's copy no longer has it. Links to Script Desk carry `?open=<script>&scene=<sid>`, which it doesn't read yet.
+
+**Shot Plot:** the sps~ record's code (grove-spsend.js) and firestore.rules are untouched.
+
+**Not fixed here, each with its row in the Ledger (Schedule tab)**
+- **GS43, Screen (Stage C, Schedule).** A waiting strip has its label, not the dashed look the row asks for.
+- **GS44, Logic (Stage B, fix-8, Script).** ⌥⇧← ⌥⇧→ move a scene one day, not a week, and [ ] do nothing on a scene's panel (fix-3 10.4 and 10.8; left out of One Order). Cause: `toDay` in grove-sun.js has no week step, and [ ] is only bound for days.
+- **GS45, Screen (Stage C, Schedule).** At phone size Strip Colors shows no grid (`.scwrap` keeps its 270 px side column).
+- **GS46, Logic (Grove G2).** While a move waits, the place and times grove-spsend.js sends Shot Plot for a day can come from the new day. Fix there: read `dayBoard()` and `schedE()`. Not touched: she asked that nothing Shot Plot reads change in this build.
+- **GS47, Logic (Stage B, fix-7).** `press18`: on Clearances › Music, one quick press on "3 need something" doesn't register. The version before does the same.
+- **GS48, Logic (Stage B, fix-2).** `pp`: on a budget line's ⋯ menu, Return doesn't open it and focus doesn't come back to ⋯ (8 checks). The version before does the same.
+- Rec 58's color band on the Day Shooting Order header, the Lighting Plan and prints; rec 61's tap lining on iPad and Storyboard Move Up and Move Down: Stage C, Sequencer With Frames.
+
+**Tested (cloud harness, never her account):** new: `slogic` 50 (its Strip Colors step can't run at 390, GS45), `slink` 27, `sprints` 28, each at 1440, 1280 and 390 on the sample or a new production; `sold` 6 at 1440 and 390 (a production saved by the version before; needs that version on 8003); `helper` on the sample, a blank production and at 390. Older tests at 1440: sch, sid, g1, spi, gear, rev, live, sides, links, links2, linkel, hire (needs its own old version), saf, openundo, lt26, toolkeys, cast18, cover, costs, needs, clr, bud, wbtest, pbk, post, team, flow18, lid18, prints7, stale, past. `spi`, `g1`, `sides` and `needs` were corrected where they checked the old behavior. hat3 and hat5 stop at the same clock-dependent step on the version before. `parts` and `two` need fixtures that aren't in the repo and didn't run. **Not tested:** a real iPhone, iPad or Mac, Safari, a paper print, Script Desk taking in the new `rm` and `mrg` (it can't yet), a teammate on a real shared script, two people editing at once.
+
+## STAGE A (8), A PERSON REMOVED FROM PEOPLE: BUILT AND LIVE (Dec 24, board-v1798151144)
+Her prompt: `design/person-removed/PROMPT.md`. Stage A is done. **NEXT:** see the section above.
 
 **Decided by Arsh Dhillon, Dec 24**
 1. Budget lines of someone removed stay as they were, marked No Longer In People, on screen and in prints. A second mark says whether they count: **Still Owed** (counts; every line starts here) or **Nothing Owed** (stays listed, out of every total). The switch is on the person's row; each line can differ (the row then reads Partly Owed).
