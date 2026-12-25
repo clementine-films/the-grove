@@ -11,7 +11,7 @@ export default async (page,ok,shot,errs)=>{
   const R=()=>ev(()=>GroveHat.rec());const E=async n=>(await R()).el.find(x=>x.n===n);
   const G=()=>ev(async()=>{const g=await CFAccount.collection('scriptdesk').doc('g_s_test').get();return g.exists?g.data():{}});
   const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<(ms||9000)){if(await f())return true;await w(400)}return false};
-  const SD=async(needs,gone)=>{await ev(([needs,gone])=>{const h=GroveBoard.handle();h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:'t'+Date.now(),id:'s_test',o:{scenes:[],needs,needsGone:gone||[]},up:Date.now()}})},[needs,gone]);await w(2600)};
+  const SD=async(needs,gone)=>{await ev(([needs,gone])=>{const h=GroveBoard.handle(),fp='t'+Date.now();/* linked by this person, this copy already taken in */if(PROD){PROD.sd={id:'s_test',title:'T',by:CFAccount.user().uid};PROD.sdApplied=fp;saveNow()}h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:fp,id:'s_test',o:{scenes:[],needs,needsGone:gone||[]},up:Date.now()}})},[needs,gone]);await w(2600)};
   const openEl=async n=>{await ev(()=>go('Producer’s Brief'));await w(700);await ev(()=>GroveHat.tab('el'));await w(400);const id=(await E(n)).id;await ev(id=>{GroveHat._ui().grp['']=1;GroveHat._ui().open=id;GroveHat.ptab&&GroveHat.ptab('decide')},id);await w(700);return id};
   if(process.env.BLANK){await ev(()=>GroveShell.newProduction());await w(1200);await ev(()=>{GroveShell.np('title','Blank Test')});await ev(()=>GroveShell.npCreate());
     await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&GroveShell.handle().doc.title==='Blank Test'&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await w(3000);

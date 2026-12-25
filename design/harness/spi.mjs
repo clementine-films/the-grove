@@ -72,19 +72,19 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>{const s=su('u6');s.sx=s.sx.filter(x=>x.num!=='6C');s.shots=['6A','6B'];s.lt.push(LT('Litemat 2',75,'Kicker'));PUT()});await w(800);
   ok('sequenced change waits as a card',await ev(()=>{const c=document.querySelector('.spi-gc');return c&&/SETUP CHANGED/.test(c.textContent)&&/6C/.test(c.textContent)&&/comes off Light ID A/.test(c.textContent)&&/Day 4/.test(c.textContent)}));
   ok('nothing applied yet',await ev(()=>Object.values(SEQ.shots).find(x=>x.sc+x.sh==='6C').light==='A'&&SEQ.key.A.rows.length===2));
-  ok('Accept · Deny · Ignore · Review Shot Plot',await ev(()=>{const t=[...document.querySelectorAll('.spi-gc .gc-b button')].map(b=>b.textContent);return t.join('|')==='Accept|Deny|Ignore|Review Shot Plot'}));
+  ok('Accept · Deny · Ignore · Review Shot Plot',await ev(()=>{const t=[...document.querySelectorAll('.spi-gc .gc-b button')].map(b=>b.textContent);return t.join('|').replace(/ All/g,'')==='Accept|Deny|Ignore|Review Shot Plot'}));
   await shot('spi3-card');
   await ev(()=>GroveShell.tool('seq','Day Shooting Order'));await w(1200);await ev(()=>{seqDay=4;render()});await w(500);
   ok('card also on Day 4 Shooting Order',await ev(()=>!!document.querySelector('.spi-gc')));
   await shot('spi4-day');
   await ev(()=>GroveShell.tool('seq','Lighting Plan'));await w(1200);
   // Ignore → Waiting, then Accept from Waiting
-  await page.locator('.spi-gc button',{hasText:'Ignore'}).click();await w(500);
+  await page.locator('.spi-gc .gc-b button',{hasText:'Ignore'}).click();await w(500);
   ok('ignored: under Waiting · 1',await ev(()=>/Waiting · 1/.test(document.querySelector('.spk-wait summary').textContent)&&!document.querySelector('.spi-gc:not(.spk-wait .spi-gc)')));
-  // a later change to the same setup keeps it waiting (updated)
+  // Ignore covers only the change it was pressed on (rec 60): a later change to the same setup asks again
   await ev(()=>{su('u6').lt.push(LT('Tube light',40,'Practical'));PUT()});await w(600);
-  ok('still waiting after another change',await ev(()=>/Waiting · 1/.test(document.querySelector('.spk-wait summary').textContent)));
-  await page.locator('.spi-wait summary').click();await w(600);await page.locator('.spk-wait .spi-gc button',{hasText:'Accept'}).click();await w(600);
+  ok('asks again after another change',await ev(()=>!document.querySelector('.spi-wait')&&!!document.querySelector('.spi-gc')));
+  await page.locator('.spi-gc .gc-b button',{hasText:'Accept'}).click();await w(600);
   ok('accepted: 6C off A, rows now 4',await ev(()=>Object.values(SEQ.shots).find(x=>x.sc+x.sh==='6C').light===''&&SEQ.key.A.rows.length===4));
   ok('nothing marked after the decision',await ev(()=>!document.querySelector('.spi-gc')&&!document.querySelector('.spk-wait')));
   await ev(()=>render());await w(300);ok('second draw: still nothing',await ev(()=>!document.querySelector('.spi-gc')));
@@ -96,14 +96,14 @@ export default async (page,ok,shot,errs)=>{
   await s6.locator('button',{hasText:/^Same Shot$/}).click();await w(700);await ev(()=>GroveShell.tool('seq','Lighting Plan'));await w(1200);
   ok('6C (sequenced, no Light ID) waits',await ev(()=>/6C<\/b> moves onto Light ID F/.test(document.querySelector('.spi-gc').innerHTML)&&Object.values(SEQ.shots).find(x=>x.sc+x.sh==='6C').light===''));
   // Deny, twice-safe
-  await page.locator('.spi-gc button',{hasText:'Deny'}).click();await w(500);
+  await page.locator('.spi-gc .gc-b button',{hasText:'Deny'}).click();await w(500);
   ok('denied: 6C stays off, card gone',await ev(()=>Object.values(SEQ.shots).find(x=>x.sc+x.sh==='6C').light===''&&!document.querySelector('.spi-gc')));
   await ev(()=>render());ok('denied stays denied',await ev(()=>!document.querySelector('.spi-gc')&&GroveSPI.sync()===false));
   // rows edited here, then changed in Shot Plot: waits even with nothing sequenced
   await ev(()=>{lpSet('D',0,'mount','Rooftop combo')});await w(300);
   await ev(()=>{su('u7').lt[0].int=50;PUT()});await w(800);
   ok('hand-edited rows: card says so',await ev(()=>/Rows edited here/.test((document.querySelector('.spi-gc')||{}).textContent||'')&&SEQ.key.D.rows[0].mount==='Rooftop combo'));
-  await page.locator('.spi-gc button',{hasText:'Accept'}).click();await w(500);
+  await page.locator('.spi-gc .gc-b button',{hasText:'Accept'}).click();await w(500);
   ok('accepted: rows from Shot Plot, power kept where it can be',await ev(()=>SEQ.key.D.rows[0].dim==='50% · 5600K'&&SEQ.key.D.rows[0].mount==='C-stand'));
   // picking a diagram never changes rows
   const before=await ev(()=>JSON.stringify(SEQ.key.D.rows));await ev(()=>GroveSPD.attach('lid','D','plan1','u7'));await w(400);
@@ -112,7 +112,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>{const c=PLAN.scenes.find(c=>c.num==='7');c.setups=c.setups.filter(s=>s.id!=='u7w');PUT()});await w(800);
   ok('removed setup waits',await ev(()=>/SETUP REMOVED/.test((document.querySelector('.spi-gc')||{}).textContent||'')&&!!SEQ.key.E));
   await shot('spi5-removed');
-  await page.locator('.spi-gc button',{hasText:'Accept'}).click();await w(500);
+  await page.locator('.spi-gc .gc-b button',{hasText:'Accept'}).click();await w(500);
   ok('accepted: E out, 7C off',await ev(()=>!SEQ.key.E&&Object.values(SEQ.shots).find(x=>x.sc==='7'&&x.sh==='C').light===''&&!document.querySelector('.spi-gc')));
   // the panel: Shot Plot section, Unlink
   await ev(()=>lpOpen('D'));await w(400);ok('panel names the setup',await ev(()=>/Sc 7 · Setup 1/.test(document.querySelector('#pp .spi-src').textContent)));

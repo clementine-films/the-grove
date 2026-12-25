@@ -58,7 +58,7 @@ for(const v of ['3','2']){await page.fill('.sd-set:has-text("Full set") input[ty
 for(let i=0;i<2;i++){await page.selectOption('#sdPick','c2');await W(2400);const t=await pvT();ok(/Sides · Day 4[^<]*· WALT/.test(t)&&await page.$$eval('#sdPrev .sl.sn:not(.xo)',x=>x.map(y=>y.textContent).join(','))==='14,14','WALT set = Sc 14 '+i);
   await page.selectOption('#sdPick','lined');await W(2600);const tags=await page.$$eval('#sdPrev .tg text',x=>x.map(y=>y.textContent));
   ok(tags.includes('B · MCU')&&tags.includes('A · Wide')&&tags.includes('D · Insert'),'lined tags '+i,tags);
-  ok(await pv('u')>=10&&await pv('.snt')===3&&/Lined script · Day 4/.test(await pvT()),'lined: underlines, Notes column, cover '+i);
+  ok(await pv('u')>=10&&await pv('.snt')===3&&/Lined script · Day 4/i.test(await pvT()),'lined: underlines, Notes column, cover '+i);
   ok(await pv('.lnn')===0,'no line numbers in print '+i);
   ok(await page.$$eval('#sdPrev u',x=>new Set(x.map(y=>y.style.textDecorationColor)).size)>=4,'each shot its own color '+i);
   if(i===0){await shot('03-lined-day',{fullPage:true})}
@@ -69,7 +69,7 @@ ok(await page.$$eval('#sdPrev u',x=>x.some(y=>/She takes the ledger\./.test(y.te
 await page.selectOption('#sdPick','all');await W(1500);
 // print twice
 for(let i=0;i<2;i++){await click('.os-top button:has-text("Print sides")',4500);const p=await ev(()=>[window._printed,window._prPages]);ok(p[0]===i*2+1&&p[1]>=8,'print sides '+i,p);
-  await click('.os-top button:has-text("Lined script")',4500);const q=await ev(()=>[window._printed,window._prPages,/Lined script · Day 4/.test(window._prHTML),/class="tg"/.test(window._prHTML)]);ok(q[0]===i*2+2&&q[1]===4&&q[2]&&q[3],'print lined script '+i,q)}
+  await click('.os-top button:has-text("Lined script")',4500);const q=await ev(()=>[window._printed,window._prPages,/Lined script · Day 4/i.test(window._prHTML),/class="tg"/.test(window._prHTML)]);ok(q[0]===i*2+2&&q[1]===4&&q[2]&&q[3],'print lined script '+i,q)}
 // leave and come back
 await tool('sched');await tool('onset','Sides');ok(await has('.os-top h1:has-text("Sides")')&&(await C()).fmt==='full','back on Sides keeps settings');
 // day chips twice

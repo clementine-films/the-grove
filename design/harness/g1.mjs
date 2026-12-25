@@ -33,14 +33,14 @@ export default async (page,ok,shot,errs)=>{
   await is('Turnaround marked here stays on',()=>SEQ.key.C.turn===true);
   await ev(()=>{SU('uB').lt.push(LT('Tube',40,'Fill'));PUT()});await w(800);
   await is('Add Beside: a change there touches only Shot Plot’s rows',()=>FX('B')==='Porch Key|Joker 800|Tube'||FX('B'));
-  await ev(()=>{SEQ.key.B.rows[0].mount='On the rail';SU('uB').lt.pop();PUT()});await w(800);if(await ev(()=>!!document.querySelector('.spi-gc'))){console.log('    card for B after a typed row changed: accepted');await page.locator('.spi-gc button',{hasText:'Accept'}).click();await w(500)}
+  await ev(()=>{SEQ.key.B.rows[0].mount='On the rail';SU('uB').lt.pop();PUT()});await w(800);if(await ev(()=>!!document.querySelector('.spi-gc'))){console.log('    card for B after a typed row changed: accepted');await page.locator('.spi-gc .gc-b button',{hasText:'Accept'}).click();await w(500)}
   await is('…and the row typed here keeps what was typed',()=>FX('B')==='Porch Key|Joker 800'&&SEQ.key.B.rows[0].mount==='On the rail'||SEQ.key.B.rows);
   await ev(()=>{SU('uA').lt.push(LT('Tube',40,'Fill'));PUT()});await w(800);
   await is('Kept rows: a later change there waits for an answer',()=>FX('A')==='My Key'&&/Light ID A/.test((document.querySelector('.spi-gc')||{}).textContent||''));
   // ---- turnaround while that card waits (Q4)
   for(const v of [true,false,true]){await ev(v=>{SU('uA').tn=v;PUT()},v);await w(700);await is(`Turnaround ${v?'on':'off'} there: marked here at once, the card still waits`,v=>!!SEQ.key.A.turn===v&&!!document.querySelector('.spi-gc')&&FX('A')==='My Key',v)}
   await ev(()=>{SEQ.key.A.turn=false;render()});await w(500);await ev(()=>{PUT()});await w(600);await is('taken off here: a save there doesn’t put it back',()=>SEQ.key.A.turn===false);
-  await page.locator('.spi-gc button',{hasText:'Deny'}).click();await w(500);await is('Deny: rows stay, card gone, turnaround as it was',()=>FX('A')==='My Key'&&!document.querySelector('.spi-gc')&&SEQ.key.A.turn===false);
+  await page.locator('.spi-gc .gc-b button',{hasText:'Deny'}).click();await w(500);await is('Deny: rows stay, card gone, turnaround as it was',()=>FX('A')==='My Key'&&!document.querySelector('.spi-gc')&&SEQ.key.A.turn===false);
   // ---- moves (Q6)
   await is('6A–6C are linked to theirs',()=>['a','b','c'].every((u,i)=>X('6'+'ABC'[i]).spx===u));
   const move=(id,from,to)=>ev(([id,from,to])=>{const a=SU(from),i=a.sx.findIndex(s=>s.id===id);SU(to).sx.push(a.sx.splice(i,1)[0]);PUT()},[id,from,to]);
@@ -48,7 +48,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>{const d=Object.keys(DAYS)[0];SEQ.days[d]=SEQ.days[d]||{rows:[]};SEQ.days[d].rows.push({t:'SHOT',id:X('6B').id,setup:10,shoot:5});render()});await w(400);
   await move('b','uA','uB');await w(800);await is('6B is in a shooting order: it waits',()=>X('6B').light==='A'&&/6B/.test((document.querySelector('.spi-gc')||{}).textContent||''));await shot('g1-move');
   await ev(()=>{SU('uA').tn=false;PUT()});await w(500);await ev(()=>{SU('uA').tn=true;PUT()});await w(600);await is('Turnaround goes through while the move waits',()=>SEQ.key.A.turn===true&&X('6B').light==='A');
-  await page.locator('.spi-gc button',{hasText:'Accept'}).first().click();await w(500);await is('Accept: it is on B, nothing left to answer',()=>X('6B').light==='B'&&!document.querySelector('.spi-gc')||[X('6B').light,(document.querySelector('.spi-gc')||{}).textContent]);
+  await page.locator('.spi-gc .gc-b button',{hasText:'Accept'}).first().click();await w(500);await is('Accept: it is on B, nothing left to answer',()=>X('6B').light==='B'&&!document.querySelector('.spi-gc')||[X('6B').light,(document.querySelector('.spi-gc')||{}).textContent]);
   // ---- Shot Plot's own words for a shot are never taken (Q1): only its links and its cameras (g1-e2e)
   await ev(()=>{const s=SU('uB').sx.find(s=>s.id==='c');Object.assign(s,{d:'Other words',sz:'ECU',cs:'Somebody',num:'6Z'});PUT()});await w(800);
   await is('GS11: letter, description, size and cast stay the Shot List’s',()=>{const x=X('6C');return !!x&&x.act!=='Other words'&&!x.type.includes('ECU')});
@@ -63,7 +63,7 @@ export default async (page,ok,shot,errs)=>{
   // ---- a setup sent or built for a Light ID that has rows here: no card (GS5 / GF36)
   await ev(()=>{SEQ.key.D={nat:false,turn:false,note:'',rows:[{role:['Key'],fix:[{n:'Mine',q:1}],grip:[],gel:[],dim:'',mount:'',pwr:''}]};PLAN.scenes[1].setups.push({id:'uD',name:'Light ID D',h:'h',tn:false,g:{pid:PID,L:'D'},lt:[LT('Joker 400',400,'Key')],sx:[]});PUT()});await w(900);
   await is('built for D: linked, rows kept, no card',()=>FX('D')==='Mine'&&SEQ.key.D.sp&&SEQ.key.D.sp.su==='uD'&&!document.querySelector('.spi-gc')||[FX('D'),SEQ.key.D.sp,(document.querySelector('.spi-gc')||{}).textContent]);
-  await ev(()=>{SU('uD').lt.push(LT('Tube',40,'Fill'));PUT()});await w(800);await is('a later change there does ask',()=>/Light ID D/.test((document.querySelector('.spi-gc')||{}).textContent||'')&&FX('D')==='Mine');await page.locator('.spi-gc button',{hasText:'Accept'}).click();await w(500);await is('Accept takes it',()=>/Joker 400/.test(FX('D')));
+  await ev(()=>{SU('uD').lt.push(LT('Tube',40,'Fill'));PUT()});await w(800);await is('a later change there does ask',()=>/Light ID D/.test((document.querySelector('.spi-gc')||{}).textContent||'')&&FX('D')==='Mine');await page.locator('.spi-gc .gc-b button',{hasText:'Accept'}).click();await w(500);await is('Accept takes it',()=>/Joker 400/.test(FX('D')));
   // a new setup with nothing in it, and one with only an unknown shot
   await ev(()=>{const n=Object.keys(SEQ.key).length;window.N0=n;PLAN.scenes[0].setups.push({id:'uE',name:'Setup 9',h:'h',tn:false,g:null,lt:[],sx:[]});PUT()});await w(800);await is('an empty new setup makes no Light ID',()=>Object.keys(SEQ.key).length===N0);
   // ---- Suggested (Q2)

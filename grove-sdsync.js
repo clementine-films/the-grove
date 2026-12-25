@@ -314,7 +314,7 @@
      reads both the same way. A person who can't edit that project leaves nothing there; their change stays in the production. */
   const shut={};
   function refs(){const L=typeof PROD!=='undefined'&&PROD&&PROD.sd||(()=>{try{return ((GroveShell.handle().get('link')||{}).d||{}).sd}catch(x){return null}})();const U=CFAccount.user&&CFAccount.user();if(!L||!L.id||L.kind==='fd'||!U)return [];const o=[];
-    const col=L.by===U.uid&&CFAccount.collection('scriptdesk');if(col)o.push(col.doc('g_'+L.id));
+    const col=(L.by===U.uid||!L.by)&&CFAccount.collection('scriptdesk');if(col)o.push(col.doc('g_'+L.id));
     try{const h=GroveBoard.handle()||GroveShell.handle(),r=h&&h.get('sdsrc'),d=r&&r.d,pj=d&&d.id===L.id&&d.o&&d.o.pj;if(pj&&pj.p&&pj.d&&h.canEdit(['sched','seq'])){const at=`projects/${pj.p}/drafts/${pj.d}/lk/g`;if(!shut[at])o.push(Object.assign(CFAccount.db().doc(at),{_at:at}))}}catch(x){}
     return o}
   // each part of the body replaces what was there (an old heading or flag never lingers)
