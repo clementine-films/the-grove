@@ -178,7 +178,7 @@
     if(dl.length)secs.push({t:'Deadlines',bands:[{h:['No Date Yet'],c:[dl]}]});if(rl.length)secs.push({t:'Returns',bands:[{h:['No Date Yet'],c:[rl]}]});
     cols('Signatures',F.sig.map(r=>({n:r.n,d:[r.ag||{'Crew Deal Memos':'Deal Memo',Locations:'Location Release',Cast:'Cast Release','Featured Extras':'Featured Extra Release',Background:'Background Release'}[r.g]||(cp(r.g)===r.n?'':cp(r.g)),r.g==='Locations'?'':GroveHouse.tc(r.as)].filter(Boolean).join(' · '),st:r.st})),[['Not Sent Yet',x=>x.st!==2],['Sent, Waiting To Be Signed',x=>x.st===2]]);
     cols('Money',mon,[['To Pay',x=>x.k===0],['To Get Back',x=>x.k===1],['Receipt Missing',x=>x.k===2]]);
-    const P={};const pa=(d,n,x)=>(P[d]=P[d]||[]).push({n,d:x||''});F.dpr.forEach(r=>pa(r.d,{'Not signed':'Sign the DPR','Not approved':'Approve the DPR','No DPR':'Fill out the DPR'}[r.st]||'DPR'));
+    const P={};const pa=(d,n,x)=>(P[d]=P[d]||[]).push({n,d:x||''});F.dpr.forEach(r=>pa(r.d,{'Not signed':'Sign the DPR','Not approved':'Sign the DPR','No DPR':'Fill out the DPR'}[r.st]||'DPR'));
     F.os.forEach(x=>x.miss.forEach(m=>{const [a1,...b1]=String(m).split(' · ');pa(x.d,a1,b1.join(' · ').replace(/^./,c=>c.toUpperCase()))}));
     const pd=Object.keys(P).map(Number).sort((x,y)=>x-y),pb=[];for(let i=0;i<pd.length;i+=2)pb.push({h:pd.slice(i,i+2).map(d=>`Shoot Day ${d}${isoOf(d)?' · '+wmd(isoOf(d)):''}`),c:pd.slice(i,i+2).map(d=>P[d]),n:2});if(pb.length)secs.push({t:'Paperwork',bands:pb});
     const bg=F.bought.filter(b=>!R.end[b.id]).map(b=>({n:b.n+(b.q>1?` × ${b.q}`:''),d:cp(b.dept||'')}));if(bg.length)secs.push({t:'Bought Items',pick:bg});

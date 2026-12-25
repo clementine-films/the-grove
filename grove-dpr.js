@@ -25,6 +25,8 @@
   
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['dpr'])};
   const dis=()=>canEdit()?'':'disabled';
+  // a shoot day's number is its place in the shoot (SY40)
+  const dn=d=>days().indexOf(+d)+1||d;
   const days=()=>Object.keys(DAYS).map(Number).sort((x,y)=>x-y);
   const pcCan=k=>{const h=H();return !!h&&h.sensCan('money',k||'v')};
   const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -35,13 +37,15 @@
   const blank=()=>({t:{},sc:{},add:[],re:[],cast:{},crew:{},notes:'',ot:null,media:{},sh:{},cl:{},eqn:null,tal:{},lr:{},meals:{},final:'',weather:null});
   function rec(d){const h=H();const r=h&&h.get('dpr~'+d);return Object.assign(blank(),r&&r.d?clone(r.d):{})}
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('dpr~'+d,{t:'dpr',ar:'dpr',w:['dpr'],d:o})}
-  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);if(fn(o)===false)return;
+  function mut(d,fn,keep){if(!canEdit()){toast('You can view the DPR, not change it');return}const o=rec(d);if(!o.appr&&bothSigned(o)){o.appr=apprOf(o);try{o.frz=freezeOf(X(d))}catch(x){}}if(fn(o)===false)return;delete o._sg;
     // approved before approvals were kept: it is kept as it stands after this change
-    if(o.appr&&!o.frz&&!o._rev)try{o.frz=freezeOf(Object.assign({},X(d),{o}))}catch(x){}delete o._rev;put(d,o);if(!keep)later()}
+    if(o.appr&&!o.frz&&!o._rev){asWas=true;try{o.frz=freezeOf(Object.assign({},X(d),{o}));delete o.frz.v}catch(x){}finally{asWas=false}}delete o._rev;put(d,o);if(!keep)later()}
   function cfg(){const h=H();const r=h&&h.get('dprcfg');return Object.assign({hide:{},sz:{}},r&&r.d?clone(r.d):{})}
   function mutCfg(fn){const h=H();if(!h||!canEdit())return;const c=cfg();fn(c);h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:c});render()}
   function pay(d){const h=H();return Object.assign({rows:[]},clone((h&&h.sens('dprpay~'+d))||{}))}
-  function mutPay(d,fn,keep){const h=H();if(!h||!pcCan('e')){toast('Payments are for people who can edit budget & money');return}const o=pay(d);if(fn(o)===false)return;h.sensPut('dprpay~'+d,'money',o);if(!keep)later()}
+  // SY13: nothing is written until the saved payments have really arrived, so they can't be replaced
+  function mutPay(d,fn,keep){const h=H();if(!h||!pcCan('e')){toast('Payments are for people who can edit budget & money');return}
+    if(!h._sensIn.money){h.sensLoad('money').then(()=>{if(H()===h&&h._sensIn.money)mutPay(d,fn,keep)});return}const o=pay(d);if(fn(o)===false)return;h.sensPut('dprpay~'+d,'money',o);if(!keep)later()}
 
   // ---------- what the day was planned to be
   function M(d){try{return GC()?GC().model(d):null}catch(x){return null}}
@@ -52,7 +56,7 @@
   // the scenes this day was scheduled to shoot (whole scenes, parts summed)
   function sched(d,m){m=m||M(d);const out=[];if(!m)return out;for(const r of m.scenes){const sc=String(r.sc);let x=out.find(y=>y.sc===sc);
       if(!x){const s=S[sc]||{};out.push(x={sc,e8:0,shots:0,cast:[],slug:[s.ie,s.set].filter(Boolean).join(' '),syn:s.syn||'',dn:s.dn||'',parts:0})}
-      x.e8+=r.e8||0;x.shots+=+r.shots||0;x.parts++;for(const c of r.cast||[])if(!x.cast.includes(c))x.cast.push(c)}
+      x.e8+=r.e8||0;{const full=(S[sc]||{}).e8;if(full!=null)x.e8=Math.min(x.e8,+full||0)}x.shots+=+r.shots||0;x.parts++;for(const c of r.cast||[])if(!x.cast.includes(c))x.cast.push(c)}
     return out}
 
   // ---------- planned times, the paperwork's suggestions, and her answers
@@ -66,17 +70,19 @@
   function times(d,o,m,f){o=o||rec(d);const p=planned(d,m);const s=sugg(d,f);const out={};
     // 1.8 (Shoot 65): when the Day Tracker ran, its actual times fill the DPR (dashed until typed over); the paperwork only suggests
     const L=LV(d);for(const [k] of TIMES){const typed=o.t[k]!==undefined;const tr=L&&L.t[k]!=null?L.t[k]:null;const sg=tr!=null?null:s[k];
-      out[k]={v:typed?o.t[k]:(tr!=null?tr:p[k]),typed,plan:p[k],tr,sug:sg,src:sg!=null?'Paperwork':''}}
-    const st=out.call.v,en=out.out.v;const total=st!=null&&en!=null?en-st:null;const ot=total!=null?Math.max(0,total-(+P.maxDay||12)*60):0;return {T:out,total,ot}}
+      out[k]={v:typed?o.t[k]:(tr!=null?tr:p[k]),typed,plan:p[k],tr,real:typed||tr!=null||k==='shoot',sug:sg,src:sg!=null?'Paperwork':''}}
+    const st=out.call.v,en=out.out.v;const total=st!=null&&en!=null?en-st:null;const ot=total!=null?Math.max(0,total-(+P.maxDay||12)*60):0;return {T:out,total,ot,real:!!(out.call.real&&out.out.real)}}
 
   // ---------- scene status: the Script Supervisor's Log's (GroveOnset.logRows); added scenes and retakes: dpr~D.add / re
   // Before Dec 20 the DPR kept its own answers (dpr~D.sc, sh, ws from the What Was Shot step). Those confirmed answers are
   // written into the Log where the Log has nothing set (carry, once per day: dpr~D.lgc); until then they show through here.
   const todayIso=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
   const past=d=>{const i=(DAYS[d]||{}).iso;return !!i&&i<todayIso()};
-  // P17 (Dec 21): a DPR is signed off when Approved is ticked AND the Director and the Producer have signed (the 1st AD may sign on screen too; not required).
+  // P17 (Dec 21): a DPR is signed off when the Director and the Producer have both signed (the 1st AD may sign on screen too; not required).
   // The rail, the stage badge and the Hub all read this one test.
-  const SIGN=['Director','Producer'];const signedOff=o=>!!(o&&o.appr&&SIGN.every(r=>o.sig&&o.sig[r]&&o.sig[r].img));
+  const SIGN=['Director','Producer'];const bothSigned=o=>!!(o&&SIGN.every(r=>o.sig&&o.sig[r]&&o.sig[r].img));const signedOff=bothSigned;
+  // Dec 24: Approved is the two signatures, nothing else to tick. A DPR ticked Approved before that still says so
+  const apprOf=o=>o&&(o.appr||(bothSigned(o)?Math.max(...SIGN.map(r=>+o.sig[r].at||0)):null))||null;
   const confirmed=o=>!!o.ws||!!o.appr||Object.values(o.sc||{}).some(x=>x&&x.st)||(o.add||[]).length>0||(o.re||[]).length>0;
   
   
@@ -108,15 +114,27 @@
     const re=ok?(o.re||[]).map(x=>String(x)):[];
     return {ok,rows,add,re,today:{n:rows.filter(r=>r.st==='Shot').length+add.length,pg:rows.reduce((s,r)=>s+r.pg,0)+add.reduce((s,r)=>s+r.pg,0)},
       omit:rows.filter(r=>r.st==='Omitted').map(r=>r.sc)}}
-  function progress(d){const all=Object.keys(S);const tot={n:new Set(all.map(k=>typeof scBase==='function'?scBase(k):k)).size,pg:all.reduce((s,k)=>s+(typeof onceSkip==='function'&&onceSkip(k)?0:((S[k]||{}).e8||0)),0)};let prev={n:0,pg:0},om=0;
-    for(const k of days()){if(k>=d)break;const A=answers(k);prev.n+=A.today.n;prev.pg+=A.today.pg;om+=A.omit.length}
-    const A=answers(d);const to={n:prev.n+A.today.n,pg:prev.pg+A.today.pg};om+=A.omit.length;
-    return {tot,prev,today:A.today,to,rem:{n:Math.max(0,tot.n-to.n-om),pg:Math.max(0,tot.pg-to.pg)},A}}
+  // SY4, SY5, SY6, GS51: each scene's pages are counted once, up to its own length, however many days or strips it's on; a scene is counted
+  // when its last part is shot; scenes cut from the film, or Omitted by that day, aren't in the script total
+  function progress(d){const base=k=>typeof scBase==='function'?scBase(k):String(k);const once=k=>typeof onceSkip==='function'&&onceSkip(k);
+    const live=Object.keys(S).filter(k=>!(S[k]||{}).cut);const full=k=>once(k)?0:(+(S[k]||{}).e8||0);const ks=days();
+    const lastOn={};for(const k of ks)for(const x of sched(k))lastOn[x.sc]=k;
+    const got={},st={},om=new Set(),cnt=new Set();let prev={n:0,pg:0},today={n:0,pg:0},A=null;
+    for(const k of ks){if(k>d)break;const B=answers(k);if(k===+d)A=B;let pg=0;const touched=new Set();
+      const add=(sc,p,s)=>{if(!S[sc])return;const g=got[sc]||0;const t=Math.min(full(sc),g+Math.max(0,+p||0));pg+=t-g;got[sc]=t;st[sc]=s;om.delete(sc);touched.add(base(sc))};
+      for(const r of B.rows){if(r.st==='Omitted'){om.add(r.sc);touched.add(base(r.sc))}else if(r.st==='Shot'||r.st==='Part')add(r.sc,r.pg,r.st)}
+      for(const r of B.add)add(r.sc,r.pg,'Shot');
+      let n=0;const done=sc=>st[sc]==='Shot'&&(!(lastOn[sc]>k)||(full(sc)>0&&got[sc]>=full(sc)));
+      for(const b of touched){if(cnt.has(b))continue;const sib=live.filter(x=>base(x)===b&&!om.has(x));if(sib.length&&sib.every(done)){cnt.add(b);n++}}
+      if(k===+d)today={n,pg};else{prev.n+=n;prev.pg+=pg}}
+    if(!A)A=answers(d);const inS=live.filter(k=>!om.has(k));const tot={n:new Set(inS.map(base)).size,pg:inS.reduce((s,k)=>s+full(k),0)};
+    const to={n:prev.n+today.n,pg:prev.pg+today.pg};
+    return {tot,prev,today,to,rem:{n:Math.max(0,tot.n-to.n),pg:Math.max(0,tot.pg-to.pg)},A}}
 
   // the DPR's confirmed answers go into the Log once (an approved DPR is first kept as it printed)
   function carry(only){const h=H();if(!h||!GO()||!GO().carryIn||!GO().canLog())return;
     for(const d of (only!=null?[+only]:days())){const r=h.get('dpr~'+d);if(!r||!r.d||r.d.lgc)continue;const o=Object.assign(blank(),clone(r.d));if(!o.ws&&!confirmed(o))continue;
-      if(o.appr&&!o.frz&&canEdit()){useOld=true;try{o.frz=freezeOf(Object.assign({},X(d),{o}))}catch(x){}finally{useOld=false}}
+      if(o.appr&&!o.frz&&canEdit()){useOld=asWas=true;try{o.frz=freezeOf(Object.assign({},X(d),{o}));delete o.frz.v}catch(x){}finally{useOld=asWas=false}}
       const out={};try{for(const x of answersOld(d,o).rows)if(x.st)out[x.sc]={st:x.st==='Shot'?'Complete':x.st,pg:x.st==='Part'?x.pg:null,why:x.why}}catch(x){continue}
       if(GO().carryIn(d,out)&&canEdit()){o.lgc=1;put(d,o)}}}
   // a scene's status, as the DPR shows it: a link to its row in the Script Supervisor's Log (dashed until set there)
@@ -128,10 +146,10 @@
   const FRONT=[['times','Recorded Times'],['prog','Script Progress'],['sched','Scheduled Scenes'],['cast','Cast'],['crew','Crew']];
   const BACK=[['notes','Notes / Explanations'],['ot','Overtime'],['media','Media Usage'],['cl','Card Log'],['eqn','Equipment / Tech Notes'],['tal','Talent Releases Log'],['lr','Locations & Releases Log'],['pay','Payments'],['meals','Meals / Catering'],['final','Final Comments'],['appr','Approval']];
   const hidden=k=>!!cfg().hide[k];
-  function relevant(d,k,X){switch(k){case 'cast':return X.m&&(X.m.cast.length+X.m.dps.length)>0;case 'ot':return X.tm.ot>0||otX(X.o).rows.length>0;
+  function relevant(d,k,X){switch(k){case 'cast':return X.m&&(X.m.cast.length+X.m.dps.length)>0;case 'ot':return X.tm.ot>0||otWho(X).length>0||otX(X.o).rows.length>0;
     case 'tal':return X.m&&(X.m.cast.length+X.m.dps.length)>0;case 'lr':return X.m&&X.m.locs.length>0;case 'pay':return pcCan();default:return true}}
-  const film=()=>{try{return GO()?GO().cfg().cams.some(c=>c.fmt==='Film'):false}catch(x){return false}};
-  const digital=()=>{try{return GO()?GO().cfg().cams.some(c=>c.fmt!=='Film'):true}catch(x){return true}};
+  const film=()=>{try{return GO()?GO().getCfg().cams.some(c=>c.fmt==='Film'):false}catch(x){return false}};
+  const digital=()=>{try{return GO()?GO().getCfg().cams.some(c=>c.fmt!=='Film'):true}catch(x){return true}};
   const COLS=12,MINW=3,GAP=10,QIN=0.25,PGW=8.5*96,LIM=(11-0.4-0.4-0.34)*96-3;
   const Wd=(c,k)=>{const w=+((c.sz||{})[k]||{}).w;return w>=MINW&&w<COLS?w:COLS};
   const Hq=(c,k)=>{const h=+((c.sz||{})[k]||{}).h;return h>0?h:0};
@@ -146,7 +164,10 @@
   const theme=()=>{const t=lay().theme||'';return /^#[0-9a-f]{6}$/i.test(t)?t:'#bd5103'};
 
   // ---------- fields: typed into on the sheet; the same sheet prints as plain text
-  const tf=(ed,k,x,fn,lab)=>{const v=x.v;if(!ed)return e(clk(v))||'—';const w=!x.typed;const sug=x.sug!=null&&(v==null||Math.round(x.sug)!==Math.round(v))?x.sug:null;
+  let asWas=false;   // a DPR approved before copies were kept is kept the way it printed then, planned times included
+  const tf=(ed,k,x,fn,lab)=>{const v=x.v;
+    // SY1: a planned time nobody recorded is a dashed suggestion on screen and a blank to write in on paper
+    if(!ed)return asWas?e(clk(v))||'—':x.typed||x.tr!=null||x.real?e(clk(v)):'';const w=!x.typed;const sug=x.sug!=null&&(v==null||Math.round(x.sug)!==Math.round(v))?x.sug:null;
     return `<input class="dqf${w?' dqw':''}" data-k="${e(k)}" ${dis()} value="${e(clk(v))}" aria-label="${e(lab)}" onchange="${fn}">${sug!=null&&canEdit()?`<button class="dq-sg" onclick="${fn.replace('this.value',a(clk(sug)))}">${e(x.src||'Paperwork')} ${e(clk(sug))}</button>`:''}`};
   const inp=(ed,k,v,fn,o)=>{o=o||{};if(!ed)return e(v??'');return `<input class="dqf${o.w?' dqw':''}" data-k="${e(k)}" ${o.dis!=null?o.dis:dis()} value="${e(v??'')}" ${o.ph?`placeholder="${e(o.ph)}"`:''} aria-label="${e(o.label||k)}" onchange="${fn}">`};
   const area=(ed,k,v,fn,o)=>{o=o||{};if(!ed)return `<div class="dqx">${e(v)}</div>`;return `<textarea class="dqf dqx${o.w?' dqw':''}" data-k="${e(k)}" rows="1" ${dis()} aria-label="${e(o.label||k)}" oninput="GroveDPR.grow(this)" onchange="${fn}">${e(v)}</textarea>`};
@@ -159,7 +180,7 @@
     const dates=ks.map(k=>DAYS[k]&&DAYS[k].date).filter(Boolean);
     return `<div class="dq-hd sqkeep"><div><div class="dq-co">${e([L.company,L.program].filter(x=>String(x||'').trim()).join(' | '))}</div><div class="dq-ti">${e(PROD.title||'')}</div><div class="dq-dp">DAILY PRODUCTION REPORT</div>
       <div class="dq-pr"><b>DIRECTOR</b>&nbsp; ${e(dir.join(', '))}<br><b>PRODUCERS</b>&nbsp; ${e(prods.join(', '))}<br><b>1ST AD</b>&nbsp; ${e(ad.join(', '))}</div></div>
-      <div class="dq-bx"><div><b>DAY</b> Day ${d} of ${ks.length}</div><div><b>SHOOT DATE</b> ${e((DAYS[d]||{}).date||'')}</div><div><b>START</b> ${e(dates[0]||'')} · <b>END</b> ${e(dates.at(-1)||'')}</div>
+      <div class="dq-bx"><div><b>DAY</b> ${dn(d)} of ${ks.length}</div><div><b>SHOOT DATE</b> ${e((DAYS[d]||{}).date||'')}</div><div><b>START</b> ${e(dates[0]||'')} · <b>END</b> ${e(dates.at(-1)||'')}</div>
         <div class="dq-wx"><b>WEATHER</b> ${inp(ed,'wx',w,"GroveDPR.set('weather',this.value)",{w:o.weather==null,label:'Weather'})}</div></div></div>`}
   // an approved DPR keeps what it said when it was approved: its sections and header are kept as they printed then.
   // Signatures and the Approved box stay live. When today's data would say something else, she starts a revision.
@@ -167,13 +188,14 @@
   function sections(sd,Y,ed){const z=frzOf(Y.o);const live=sections_(sd,Y,ed);if(!z||!z[sd])return live;const c=cfg();const ap=live.find(s=>s.k==='appr');
     return z[sd].filter(s=>!c.hide[s.k]).map(s=>s.k==='appr'?(ap||null):s).filter(Boolean)}
   function freezeOf(Y){const Y0=Object.assign({},Y,{o:Object.assign({},Y.o,{appr:null,frz:null})});const cut=x=>x.map(s=>s.k==='appr'?{k:'appr',t:s.t,body:'',x:''}:s);
-    return {front:cut(sections_('front',Y0,false)),back:cut(sections_('back',Y0,false)),head:headHTML(Y0,false),at:Date.now()}}
+    let trk=null;try{trk=window.GroveLive&&GroveLive.keepDay?GroveLive.keepDay(Y.d):null}catch(x){}
+    return Object.assign({front:cut(sections_('front',Y0,false)),back:cut(sections_('back',Y0,false)),head:headHTML(Y0,false),at:Date.now(),v:2},trk?{trk}:{})}
   // what today's data would print, against what was approved (signatures and the Approved box left out)
-  function drift(d){const Y=X(d);const z=frzOf(Y.o);if(!z)return false;const f=freezeOf(Y);const pick=q=>JSON.stringify({a:(q.front||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),b:(q.back||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),h:q.head});return pick(f)!==pick(z)}
+  function drift(d){const Y=X(d);const z=frzOf(Y.o);if(!z||z.v!==2)return false;const f=freezeOf(Y);const pick=q=>JSON.stringify({a:(q.front||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),b:(q.back||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),h:q.head});return pick(f)!==pick(z)}
   function sections_(sd,Y,ed){return GP()&&GP().asOf?GP().asOf(Y.d,()=>sections0(sd,Y,ed)):sections0(sd,Y,ed)}
   function sections0(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
     if(sd==='front'){
-      if(on('times'))S_('times','Recorded Times',kv(6,TIMES.map(([k,l])=>[l,tf(ed,'t:'+k,T[k],`GroveDPR.t('${k}',this.value)`,l)]).concat([['Total day',e(dur(tm.total))||'—'],['Overtime',tm.ot?e(dur(tm.ot)):'—']])));
+      if(on('times'))S_('times','Recorded Times',kv(6,TIMES.map(([k,l])=>[l,tf(ed,'t:'+k,T[k],`GroveDPR.t('${k}',this.value)`,l)]).concat([['Total day',ed||tm.real||asWas?e(dur(tm.total))||'—':''],['Overtime',ed||tm.real||asWas?(tm.ot?e(dur(tm.ot)):'—'):'']])));
       if(on('prog')){const A=pr.A;const ls=st=>A.rows.filter(r=>r.st===st).map(r=>stLink(ed,d,r,r.sc+(r.why?' ('+r.why+')':'')));
         const part=A.rows.filter(r=>r.st==='Part').map(r=>{const x=[r.pgT?pages(r.pg):'',r.why].filter(Boolean).join(', ');return stLink(ed,d,r,r.sc+(x?` (${x})`:''))});const J=L=>L.join(', ')||'—';
         const sp=[['Shot',J(ls('Shot'))]].concat(part.length?[['Part',J(part)]]:[],[['Not shot',J(ls('Not shot'))],['Added',addReCell(ed,d,A,'add')],['Retakes',addReCell(ed,d,A,'re')],['Omitted',J(ls('Omitted'))]]);
@@ -184,19 +206,20 @@
       if(on('sched')){const SS=sched(d,m);const st={};for(const r of pr.A.rows)st[r.sc]=r;
         S_('sched','Scheduled Scenes',tbl([['Sc.'],['Slug line'],['Synopsis'],['D/N'],['Cast'],['Pages'],['Shots']],SS.map(x=>{const r=st[x.sc];return `<tr><td data-st="${e(x.sc)}">${r&&ed&&window.GroveGo?GroveGo.fact(e(x.sc),logDest(d,x.sc)):e(x.sc)}</td><td>${e(x.slug)}</td><td>${e(x.syn)}</td><td>${e(x.dn)}</td><td>${e(castNos(x.cast).join(', '))}</td><td>${pages(x.e8)}</td><td>${x.shots||''}</td></tr>`}).join('')+`<tr class="dqs"><td colspan="5">TOTAL SCHEDULED</td><td>${pages(SS.reduce((s,x)=>s+x.e8,0))}</td><td></td></tr>`))}
       if(on('cast')){const CF=[['hmu','HMU'],['rep','Report'],['on','On set'],['wrap','Wrap'],['mi','Meal in'],['mo','Meal out'],['leave','Leave loc.']];
-        S_('cast','Cast',tbl([['#'],['Cast'],['Character'],['Status']].concat(CF.map(x=>[x[1],'9.5%'])),castRows(Y).map(x=>`<tr><td>${e(x.no)}</td><td>${e(x.name)}</td><td>${e(x.ch)}</td><td>${e(x.status)}</td>${CF.map(([k,l])=>`<td>${tf(ed,'c:'+x.key+':'+k,x.T[k],`GroveDPR.cast(${a(x.key)},'${k}',this.value)`,l)}</td>`).join('')}</tr>`).join('')),'SW Start/Work · W Work · WF Work/Finish · H Hold')}
+        S_('cast','Cast',tbl([['#'],['Cast'],['Character'],['Status']].concat(CF.map(x=>[x[1],'9.5%'])),castRows(Y).map(x=>`<tr><td>${e(x.no)}</td><td>${e(x.name)}</td><td>${e(x.ch)}</td><td>${e(x.status)}</td>${CF.map(([k,l])=>`<td>${tf(ed,'c:'+x.key+':'+k,x.T[k],`GroveDPR.cast(${a(x.key)},'${k}',this.value)`,l)}</td>`).join('')}</tr>`).join('')),'SW Start/Work · W Work · WF Work/Finish · SWF Start/Work/Finish · H Hold')}
       if(on('crew')){const CR=crewRows(Y);S_('crew','Crew',tbl([['#','4%'],['Department'],['Title'],['Name'],['In','10%'],['Out','10%'],['Notes','22%']],CR.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.dept)}</td><td>${e(x.title)}</td><td>${e(x.name)}</td><td>${tf(ed,'w:'+x.id+':in',x.T.in,`GroveDPR.crew(${a(x.id)},'in',this.value)`,'In')}</td><td>${tf(ed,'w:'+x.id+':out',x.T.out,`GroveDPR.crew(${a(x.id)},'out',this.value)`,'Out')}</td><td>${inp(ed,'w:'+x.id+':n',x.note,`GroveDPR.crew(${a(x.id)},'note',this.value)`,{label:'Notes'})}</td></tr>`).join('')+`<tr class="dqs"><td colspan="3">TOTAL CREW (UNIQUE NAMES)</td><td>${new Set(CR.map(x=>x.name)).size}</td><td colspan="3"></td></tr>`))}
       return out}
-    if(on('notes'))S_('notes','Notes / Explanations',area(ed,'notes',o.notes,"GroveDPR.set('notes',this.value)",{label:'Notes and explanations'}));
+    if(on('notes'))S_('notes','Notes / Explanations',wrapLines(d,ed)+area(ed,'notes',o.notes,"GroveDPR.set('notes',this.value)",{label:'Notes and explanations'}));
     if(on('ot')){const R=otX(o);const go=(t,f)=>ed&&window.GroveGo?GroveGo.fact(e(t),{t:'dpr',p:'Daily Reports',f:`input[data-k="t:${f}"]`,o:{run:['GroveDPR.side','front']},title:'Recorded Times'}):e(t);
-      const full=tm.ot>0?`<tr><td>Full crew</td><td>${go(dur(tm.ot),'out')}</td><td>${inp(ed,'ot:fw',R.why,`GroveDPR.otWhy(this.value)`,{label:'Reason'})}</td>${ed?'<td class="dqd"></td>':''}</tr>`:'';
+      // SY17: from each person's own In and Out; people with the same overtime share a row, and it's Full Crew only when it's everyone's
+      const full=otWho(Y,!ed&&!asWas).map(g=>`<tr><td>${e(g.all?'Full Crew':g.names.join(', '))}</td><td>${g.all?go(dur(g.m),'out'):ed&&window.GroveGo?GroveGo.fact(e(dur(g.m)),{t:'dpr',p:'Daily Reports',f:`input[data-k="w:${g.ids[0]}:out"]`,o:{run:['GroveDPR.side','front']},title:'Crew'}):e(dur(g.m))}</td><td>${inp(ed,'ot:fw'+(g.all?'':':'+g.ids[0]),g.all?(R.why||otY(o,g.ids)):(otY(o,g.ids)||R.why),`GroveDPR.otWhy(this.value,${a(g.all?null:g.ids)})`,{label:'Reason'})}</td>${ed?'<td class="dqd"></td>':''}</tr>`).join('');
       S_('ot','Overtime',tbl([['Who'],['How much','22%'],['Reason']].concat(ed?[['','4%']]:[]),full+R.rows.map((r,i)=>`<tr><td>${inp(ed,'ot'+i+':w',r.who,`GroveDPR.ot(${i},'who',this.value)`,{label:'Who'})}</td><td>${inp(ed,'ot'+i+':a',r.amt==null?'':dur(r.amt),`GroveDPR.ot(${i},'amt',this.value)`,{label:'How much'})}</td><td>${inp(ed,'ot'+i+':r',r.why,`GroveDPR.ot(${i},'why',this.value)`,{label:'Reason'})}</td>${ed?`<td class="dqd">${canEdit()?`<button aria-label="Remove" onclick="GroveDPR.otDel(${i})">×</button>`:''}</td>`:''}</tr>`).join(''))+(ed&&canEdit()?`<div class="dq-add"><button onclick="GroveDPR.otAdd()">+ Row</button></div>`:''))}
     if(on('media')){const R=mediaRows(Y);const t=R.today;const fld=(k,v,lab)=>inp(ed,'md:'+k,v,`GroveDPR.media('${k}',this.value)`,{w:!(t.typed[k]!=null&&t.typed[k]!==''),label:lab});let b='';
-      if(digital())b+=tbl([[''],['# of cards used'],['Shot (GB)'],['Backup checked?'],['Drives with']],`<tr><td class="dqu">Previously</td><td>${R.prev.cards}</td><td>${R.prev.gb||''}</td><td>${R.prev.bk}</td><td></td></tr><tr><td class="dqu">Today</td><td>${fld('cards',t.cards,'Cards used today')}</td><td>${fld('gb',t.gb||'','Gigabytes shot today')}</td><td>${fld('bk',t.bk,'Backups checked')}</td><td>${inp(ed,'md:drv',t.drv,`GroveDPR.media('drv',this.value)`,{label:'Drives with'})}</td></tr><tr class="dqs"><td>TO DATE</td><td>${R.to.cards}</td><td>${R.to.gb||''}</td><td>${R.to.bk}</td><td></td></tr>`);
+      if(digital())b+=tbl([[''],['# of cards used'],['Shot (GB)'],['Backup checked?'],['Drives with']],`<tr><td class="dqu">Previously</td><td>${R.prev.cards}</td><td>${gbT(R.prev.gb)}</td><td>${R.prev.bk}</td><td></td></tr><tr><td class="dqu">Today</td><td>${fld('cards',t.cards,'Cards used today')}</td><td>${fld('gb',gbT(t.gb),'Gigabytes shot today')}</td><td>${fld('bk',t.bk,'Backups checked')}</td><td>${inp(ed,'md:drv',t.drv,`GroveDPR.media('drv',this.value)`,{label:'Drives with'})}</td></tr><tr class="dqs"><td>TO DATE</td><td>${R.to.cards}</td><td>${gbT(R.to.gb)}</td><td>${R.to.bk}</td><td></td></tr>`);
       if(film())b+=tbl([[''],['Rolls used'],['Footage exposed (ft)']],`<tr><td class="dqu">Previously</td><td>${R.prev.rolls}</td><td>${R.prev.ft}</td></tr><tr><td class="dqu">Today</td><td>${fld('rolls',t.rolls,'Rolls used today')}</td><td>${fld('ft',t.ft,'Feet exposed today')}</td></tr><tr class="dqs"><td>TO DATE</td><td>${R.to.rolls}</td><td>${R.to.ft}</td></tr>`);
       S_('media','Media Usage',b)}
     if(on('cl')){const L=cardLog(Y);const nt=L.some(x=>String(x.note||'').trim());
-      S_('cl','Card Log',tbl([['Card / Roll #','16%'],['Footage description'],['Audio notes']].concat(nt?[['Notes']]:[]),L.map(x=>`<tr><td>${e(x.n)}</td><td>${inp(ed,'cl:'+x.n+':d',x.desc,`GroveDPR.cl(${a(x.n)},'desc',this.value)`,{w:!x.descT,label:'Footage description'})}</td><td>${inp(ed,'cl:'+x.n+':a',x.audio,`GroveDPR.cl(${a(x.n)},'audio',this.value)`,{w:!x.audioT,label:'Audio notes'})}</td>${nt?`<td>${inp(ed,'cl:'+x.n+':n',x.note,`GroveDPR.cl(${a(x.n)},'note',this.value)`,{label:'Notes'})}</td>`:''}</tr>`).join('')||`<tr><td>&nbsp;</td><td></td><td></td></tr>`)+(ed&&canEdit()?`<div class="dq-add"><input class="dqf" data-k="cl:new" placeholder="+ Card or roll #" aria-label="New card or roll" onchange="GroveDPR.clAdd(this.value)"></div>`:''))}
+      S_('cl','Card Log',tbl([['Card / Roll #','16%'],['Footage description'],['Audio notes']].concat(nt?[['Notes']]:[],ed?[['','4%']]:[]),L.map(x=>`<tr><td>${e(x.n)}</td><td>${inp(ed,'cl:'+x.n+':d',x.desc,`GroveDPR.cl(${a(x.n)},'desc',this.value)`,{w:!x.descT,label:'Footage description'})}</td><td>${inp(ed,'cl:'+x.n+':a',x.audio,`GroveDPR.cl(${a(x.n)},'audio',this.value)`,{w:!x.audioT,label:'Audio notes'})}</td>${nt?`<td>${inp(ed,'cl:'+x.n+':n',x.note,`GroveDPR.cl(${a(x.n)},'note',this.value)`,{label:'Notes'})}</td>`:''}${ed?`<td class="dqd">${x.own&&canEdit()?`<button aria-label="Remove ${e(x.n)}" onclick="GroveDPR.clDel(${a(x.n)})">×</button>`:''}</td>`:''}</tr>`).join('')||`<tr><td>&nbsp;</td><td></td><td></td>${ed?'<td></td>':''}</tr>`)+(ed&&canEdit()?`<div class="dq-add"><input class="dqf" data-k="cl:new" placeholder="+ Card or roll #" aria-label="New card or roll" onchange="GroveDPR.clAdd(this.value)"></div>`:''))}
     if(on('eqn')){const sug=(f&&f.loss||[]).map(x=>`${x.item}: ${String(x.kind||'Lost').toLowerCase()}${x.what?' ('+x.what+')':''}`).join('. ');
       S_('eqn','Equipment / Tech Notes',area(ed,'eqn',o.eqn!=null?o.eqn:sug,"GroveDPR.set('eqn',this.value)",{w:o.eqn==null&&!!sug,label:'Equipment and tech notes'}))}
     
@@ -204,15 +227,15 @@
       S_('tal','Talent Releases Log',tbl([['Log #','11%'],['Name'],["Where it's filed"],['Role'],['Any releases missing? Why?','30%']],L.map(x=>{const v=o.tal[x.k]||{};const fn=k=>`GroveDPR.tal(${a(x.k)},'${k}',this.value)`;
         // 1.8 home 7: where it's filed and whether it's missing are Clearances' (a click opens the release there); Log # stays the DPR's
         const R=window.GroveClear&&GroveClear.talRel?GroveClear.talRel(x.k):null;const go=(t,d)=>window.GroveGo&&ed?GroveGo.fact(e(t),d):e(t);
-        const where=R?(R.kept?go(R.kept,R.keptDest):R.link?go('Linked',R.keptDest):e(v.where||'')):e(v.where||'');
-        const miss=R?(R.miss==='No'?go('No',R.dest):go('Yes · '+R.txt,R.dest)):e(v.miss==='Yes'?('Yes'+(v.why?': '+v.why:'')):v.miss==='No'?'No':'');
+        const where=R?(R.kept?go(R.kept,R.keptDest):R.link?go('Linked',R.keptDest):''):'';
+        const miss=R?(R.miss==='No'?go('No',R.dest):go('Yes · '+R.txt,R.dest)):'';
         return `<tr><td>${inp(ed,'tl:'+x.k+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.name||'Not cast yet')}</td><td>${where}</td><td>${e(x.role)}</td><td>${miss}</td></tr>`}).join('')))}
     if(on('lr'))S_('lr','Locations & Releases Log',tbl([['Log #','11%'],['Location'],['Owner name'],['Scenes'],['Any releases missing? Why?','30%']],m.locs.map(x=>{const v=o.lr[x.n]||{};const fn=k=>`GroveDPR.lr(${a(x.n)},'${k}',this.value)`;
       // 1.8 homes 3 and 14: the owner is the location's, the release is Clearances'; both only show here
       const go=(t,d)=>window.GroveGo&&ed?GroveGo.fact(e(t),d):e(t);let own='';try{own=(window.GroveOwner?GroveOwner.of(LOCS[x.n]||{}).n:'')||''}catch(z){}
-      const ownC=own?go(own,{t:'loc',p:'Shooting Locations',f:'#gpl-ownn',o:{run:['GrovePeople.pickLoc',x.n]},title:'Owner · Locations'}):e(v.owner||'');
+      const ownC=own?go(own,{t:'loc',p:'Shooting Locations',f:'#gpl-ownn',o:{run:['GrovePeople.pickLoc',x.n]},title:'Owner · Locations'}):'';
       let R=null;try{R=window.GroveClear&&GroveClear.locRel?GroveClear.locRel(x.n):null}catch(z){}
-      const signed=R&&/^Signed/.test(R.txt);const missC=R?(signed?go('No',R.dest):go('Yes · '+(R.txt||'Not sent'),R.dest)):e(v.miss||'');
+      const signed=R&&/^Signed/.test(R.txt);const missC=R?(signed?go('No',R.dest):go('Yes · '+(R.txt||'Not sent'),R.dest)):'';
       return `<tr><td>${inp(ed,'lr:'+x.n+':l',v.log,fn('log'),{label:'Log number'})}</td><td>${e(x.n)}</td><td>${ownC}</td><td>${e(x.scs.join(', '))}</td><td>${missC}</td></tr>`}).join('')));
     // 1.8 (Shoot 65): a payment is edited only in Budget & Books › Expenses › Ledger; the DPR shows the day's, each a way to its line
     if(on('pay')){const p=pay(d);const can=pcCan('e');const tot=p.rows.reduce((s,r)=>s+(+r.amt||0),0);const iso=(DAYS[d]||{}).iso||'';
@@ -220,15 +243,15 @@
       const go=(t,r,f)=>ed&&window.GroveGo?GroveGo.fact(e(t),{t:'budget',p:null,f:`tr.bb-xe [data-k="x.dpr:${r.id}.${f}"]`,o:{run:['GroveBBX.at','dpr:'+r.id]},title:'Expenses · Ledger'}):e(t);
       S_('pay','Payments',tbl([['To whom'],['For what'],['Amount','16%'],['Rcpt #','14%']],L.map(r=>`<tr><td>${go(r.to||r.what||'Payment',r,'ven')}</td><td>${r.what&&r.to?go(r.what,r,'desc'):''}</td><td>${r.amt?go(money(r.amt),r,'amt'):''}</td><td>${r.rc?go(r.rc,r,'rcn'):''}</td></tr>`).join('')+(L.length?'':'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>')+`<tr class="dqs"><td colspan="2">TOTAL PAID TODAY</td><td>${money(tot)}</td><td></td></tr>`)+(ed&&can&&iso?`<div class="dq-add"><button onclick='GroveGo.to("budget",null,"",{run:["GroveBBX.addOn",${a(iso)}]})'>+ Payment</button></div>`:''))}
     if(on('meals')){const ml=o.meals||{};const cat=(m&&m.places&&m.places.Catering&&m.places.Catering.op)?(m.places.Catering.op.name||''):'';const crewN=m?m.crew.filter(x=>!x.off).length+m.cast.length+m.dps.length:0;
-      const mv=(k,lab,sug)=>inp(ed,'ml:'+k,ml[k]!=null?ml[k]:(sug||''),`GroveDPR.meal('${k}',this.value)`,{w:ml[k]==null&&!!sug,label:lab});const rng=(x,y,k)=>{if(x.v==null)return '—';const t=e(clk(x.v))+' – '+e(clk(y.v));return ed&&window.GroveGo?GroveGo.fact(t,{t:'dpr',p:'Daily Reports',f:`input[data-k="t:${k}"]`,o:{run:['GroveDPR.side','front']},title:'Recorded Times'}):t};
+      const mv=(k,lab,sug)=>inp(ed,'ml:'+k,ml[k]!=null?ml[k]:(sug||''),`GroveDPR.meal('${k}',this.value)`,{w:ml[k]==null&&!!sug,label:lab});const rng=(x,y,k)=>{if(x.v==null)return '—';if(!ed)return [x,y].map(q=>q.real||asWas?e(clk(q.v)):'').join(' – ').replace(/^ – $/,'');const t=e(clk(x.v))+' – '+e(clk(y.v));return ed&&window.GroveGo?GroveGo.fact(t,{t:'dpr',p:'Daily Reports',f:`input[data-k="t:${k}"]`,o:{run:['GroveDPR.side','front']},title:'Recorded Times'}):t};
       S_('meals','Meals / Catering',kv(2,[['First meal',rng(T.m1i,T.m1o,'m1i')],['Meals ordered',mv('ord','Meals ordered',crewN||'')],['Second meal / break',rng(T.m2i,T.m2o,'m2i')],['Plate count',mv('plates','Plate count')],['Substantials',mv('subs','Substantials')],['Caterer',mv('cat','Caterer',cat)]]))}
     if(on('final'))S_('final','Final Comments',area(ed,'final',o.final,"GroveDPR.set('final',this.value)",{label:'Final comments'}));
-    if(on('appr')){const ad=o.appr?new Date(o.appr).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
+    if(on('appr')){const ad=apprOf(o)?new Date(apprOf(o)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}):'';
       // signed by hand: blank signature and date lines, never names filled in. A saved signature is placed only by a
       // "Sign" click in your own box (Producer, Director; or the Director's, held by an owner), which stamps the date.
       const SG=o.sig||{},G=GS(),me=uid(),may=ed&&canEdit();
       S_('appr','Approval',`<div class="dqk dq-sig">${['Director','Producer','1st AD'].map(r=>{const s=SG[r]&&SG[r].img?SG[r]:null;const cn=may&&G?G.open2(r,s):null;
-        return `<div class="dq-sgc"><b class="dqkl">${r} signature</b>${s?`<img class="dq-si" src="${e(s.img)}" alt="${r} signature">`:''}${cn?`<button class="dq-sn" data-k="sig:${r}" onclick="GroveDPR.sign('${r}')">Sign</button>`:''}${!s&&r!=='Producer'&&may&&G&&G.inPerson&&H().isOwner()?`<button class="dq-sn" data-k="sigip:${r}" onclick="GroveDPR.signIP('${r}')">Sign in person</button>`:''}${s&&may&&s.by===me?`<button class="dq-sn" data-k="unsig:${r}" onclick="GroveDPR.unsign('${r}')">Remove</button>`:''}</div><div><b class="dqkl">Date</b>${s?`<span class="dq-sd">${e(sigDate(s.at))}</span>`:''}</div>`}).join('')}</div>`+(ed?`<label class="dq-ap"><input type="checkbox" data-k="appr" ${dis()} ${o.appr?'checked':''} onchange="GroveDPR.set('appr',this.checked?Date.now():null)"> Approved${ad?' · '+e(ad):''}</label>`:''))}
+        return `<div class="dq-sgc"><b class="dqkl">${r} signature</b>${s?`<img class="dq-si" src="${e(s.img)}" alt="${r} signature">`:''}${cn?`<button class="dq-sn" data-k="sig:${r}" onclick="GroveDPR.sign('${r}')">Sign</button>`:''}${!s&&r!=='Producer'&&may&&G&&G.inPerson&&H().isOwner()?`<button class="dq-sn" data-k="sigip:${r}" onclick="GroveDPR.signIP('${r}')">Sign in person</button>`:''}${s&&may&&s.by===me?`<button class="dq-sn" data-k="unsig:${r}" onclick="GroveDPR.unsign('${r}')">Remove</button>`:''}</div><div><b class="dqkl">Date</b>${s?`<span class="dq-sd">${e(sigDate(s.at))}</span>`:''}</div>`}).join('')}</div>`+(ed&&ad?`<div class="dq-ap" data-k="appr">Approved · ${e(ad)}</div>`:''))}
     return out}
   function rowsHTML(sd,Y,ed){const c=cfg();const secs=sections(sd,Y,ed);const by={};secs.forEach(s=>by[s.k]=s);const rz=ed&&canEdit();
     return pack(secs.map(s=>s.k),c).map(r=>`<div class="dq-row${r.length>1?' sqkeep':''}">${r.map(k=>{const s=by[k];const w=Wd(c,k),q=Hq(c,k);
@@ -240,7 +263,19 @@
   function sheetHTML(sd,Y,ed){const raw=sheetRaw(sd,Y,ed);const G=window.GroveCut;if(!G)return raw;const c=cfg();const rz=ed&&canEdit();if(!hasCut(c)&&!rz)return raw;
     if(ed)return G.apply(raw,{tool:'dpr',cut:c.cut,edit:rz}).html;
     const keep=hasCut(c)?G.apply(sheetRaw(sd,Y,true),{tool:'dpr',cut:c.cut}).typed:null;return G.apply(raw,{tool:'dpr',cut:c.cut,keep}).html}
-  function moved(d,sc){for(const k of days()){if(k===d)continue;const m=M(k);if(m&&m.scenes.some(r=>String(r.sc)===String(sc)))return `e.g. moved to Day ${k}`}return 'Why'}
+  function moved(d,sc){for(const k of days()){if(k===d)continue;const m=M(k);if(m&&m.scenes.some(r=>String(r.sc)===String(sc)))return `e.g. moved to Day ${dn(k)}`}return 'Why'}
+  // a later wrap that was approved or denied (the Day Tracker's record) belongs in the day's explanations
+  function wrapLines(d,ed){let L=[];try{L=window.GroveLive&&GroveLive.wraps?GroveLive.wraps(d):[]}catch(x){}return L.map(t=>`<div class="dqx dq-wr">${ed&&window.GroveGo?GroveGo.fact(e(t),{t:'live',p:'Today',o:{run:['GroveLive.day',d]},title:'Day Tracker'}):e(t)}</div>`).join('')}
+  const gbT=n=>+n?String(Math.round(+n*100)/100):'';
+  // overtime by person: [{m, ids, names, all}], longest first. rec = only from recorded times (what prints)
+  const otY=(o,ids)=>{const V=ids.map(i=>(o.otP||{})[i]||'');return V.every(v=>v===V[0])?V[0]:V.find(Boolean)||''};
+  function otWho(Y,rec){const mx=(+P.maxDay||12)*60;const C=crewRows(Y).filter(x=>x.T.in.v!=null&&x.T.out.v!=null&&(!rec||x.T.in.real&&x.T.out.real));const by={};
+    for(const x of C){const m=Math.round(x.T.out.v-x.T.in.v-mx);if(m>0)(by[m]=by[m]||[]).push(x)}
+    return Object.entries(by).map(([m,L])=>({m:+m,ids:L.map(x=>x.id),names:[...new Set(L.map(x=>x.name).filter(Boolean))],all:L.length===C.length&&C.length>1})).sort((x,y)=>y.m-x.m)}
+  // SY8: cast held that day (the Day Out Of Days' H)
+  function holdRows(Y,have){const out=[];try{if(typeof doodRows!=='function')return out;for(const it of doodRows(typeof schedE==='function'?schedE():dayE(),'Cast').items){const c=String(it.code[Y.d]||'').split('/')[0];if(c!=='H'||have.has(String(it.ck)))continue;
+      const key='c'+it.ck;let nm='';try{nm=GP()?GP().nameOf(GP().castPP(it.ck)):''}catch(x){}const v=k=>{const t=(Y.o.cast[key]||{})[k];return {v:t!==undefined?t:null,typed:t!==undefined,plan:null}};
+      out.push({key,no:it.num,name:nm||it.sub||'',ch:it.name||'',status:'H',hold:true,T:Object.fromEntries(['hmu','rep','on','wrap','mi','mo','leave'].map(k=>[k,v(k)]))})}}catch(x){console.error(x)}return out}
   function castRows(Y){return GP()&&GP().asOf?GP().asOf(Y.d,()=>castRows_(Y)):castRows_(Y)}
   function castRows_(Y){const {o,m}=Y;if(!m)return [];const mi=planned(Y.d,m).m1i,mo=planned(Y.d,m).m1o;const L=[];
     const T=(key,k,plan)=>{const v=(o.cast[key]||{})[k];return {v:v!==undefined?v:plan,typed:v!==undefined,plan}};
@@ -249,14 +284,16 @@
     // SY9: cast only in an Added scene still worked the day: they get a row (times typed here), and Wrap's cast record counts the day
     try{const have=new Set(m.cast.map(x=>String(x.ck)));const A=answers(Y.d,o,m);for(const a of A.add||[]){for(const ck of ((S[a.sc]||{}).cast||[]).map(String)){if(have.has(ck)||!CAST[ck])continue;have.add(ck);
       const key='c'+ck;let nm='';try{nm=GP()?GP().nameOf(GP().castPP(ck)):''}catch(x){}L.push({key,no:castNo(ck),name:nm||(CAST[ck].actor||''),ch:CAST[ck].ch||'',status:'',added:true,T:{hmu:T(key,'hmu',null),rep:T(key,'rep',null),on:T(key,'on',null),wrap:T(key,'wrap',null),mi:T(key,'mi',null),mo:T(key,'mo',null),leave:T(key,'leave',null)}})}}}catch(x){}
+    L.push(...holdRows(Y,new Set(L.map(x=>x.key.slice(1)))));
     for(const x of m.dps){const key='d'+x.role;L.push({key,no:'FE',name:x.name,ch:x.role,status:'',T:{hmu:T(key,'hmu',x.hmu),rep:T(key,'rep',x.call),on:T(key,'on',x.onset),wrap:T(key,'wrap',x.release),mi:T(key,'mi',eatsAt(x)?mi:null),mo:T(key,'mo',eatsAt(x)?mo:null),leave:T(key,'leave',x.release)}})}
     return L}
   function crewRows(Y){const {o,m}=Y;if(!m)return [];const order=GP()&&GP().deptOrder?GP().deptOrder():[];
     // departments and their order follow the call sheet's Crew layout
     let CO=null;try{CO=window.GroveSheets&&GroveSheets.crewOrder?GroveSheets.crewOrder(m.crew.filter(x=>!x.off)):null}catch(z){}const gi=r=>CO?(CO.seq.indexOf(r.g)<0?999:CO.seq.indexOf(r.g)):(r.dept==='PRODUCTION'?-1:order.indexOf(r.dept));
-    return m.crew.filter(x=>!x.off).map(x=>{const c=o.crew[x.id]||{};const T=(k,p)=>({v:c[k]!==undefined?c[k]:p,typed:c[k]!==undefined,plan:p});
-      const pin=o.t.call!=null&&Math.round(x.call)===Math.round(m.crewCall)?o.t.call:x.call,pout=o.t.out!=null&&Math.round(x.release)===Math.round(m.release)?o.t.out:x.release;
-      const g=CO?(CO.of[x.id]||x.dept):x.dept;return {id:x.id,g,dept:CO?CO.name(g):x.dept,title:x.title,name:x.name,T:{in:T('in',pin),out:T('out',pout)},note:c.note||''}}).map((r,n)=>[r,n]).sort((p,q)=>gi(p[0])-gi(q[0])||p[1]-q[1]).map(p=>p[0])}
+    return m.crew.filter(x=>!x.off).map(x=>{const c=o.crew[x.id]||{};const T=(k,p,real)=>({v:c[k]!==undefined?c[k]:p,typed:c[k]!==undefined,plan:p,real:!!real});
+      const TT=(Y.tm||times(Y.d,o,m)).T,cR=TT.call.real&&TT.call.v!=null&&Math.round(x.call)===Math.round(m.crewCall),oR=TT.out.real&&TT.out.v!=null&&Math.round(x.release)===Math.round(m.release);
+      const pin=cR?TT.call.v:x.call,pout=oR?TT.out.v:x.release;
+      const g=CO?(CO.of[x.id]||x.dept):x.dept;return {id:x.id,g,dept:CO?CO.name(g):x.dept,title:x.title,name:x.name,T:{in:T('in',pin,cR),out:T('out',pout,oR)},note:c.note||''}}).map((r,n)=>[r,n]).sort((p,q)=>gi(p[0])-gi(q[0])||p[1]-q[1]).map(p=>p[0])}
 
   function mediaRows(Y){const out=[];let prev={cards:0,gb:0,bk:0,rolls:0,ft:0};
     for(const k of days()){if(k>=Y.d)break;const v=mediaOf(k);prev.cards+=v.cards;prev.gb+=v.gb;prev.bk+=v.bk;prev.rolls+=v.rolls;prev.ft+=v.ft}
@@ -271,7 +308,7 @@
       const tk=takes.filter(t=>Object.values(t.cm||{}).some(v=>String((v||{}).card||'').trim()===c.n));const by={};tk.forEach(t=>{(by[t.sc]=by[t.sc]||[]).push(shotNm(t))});
       const desc=Object.entries(by).map(([sc,L2])=>`Sc ${sc} (${[...new Set(L2)].join(', ')})`).join(', ');const x=o.cl[c.n]||{};
       L.push({n:c.n,desc:x.desc!=null?x.desc:desc,descT:x.desc!=null,audio:x.audio!=null?x.audio:(files?`Files ${files}`:''),audioT:x.audio!=null,note:x.note||''})}
-    for(const n of Object.keys(o.cl))if(!seen.has(n)){const x=o.cl[n];L.push({n,desc:x.desc||'',descT:true,audio:x.audio||'',audioT:true,note:x.note||''})}
+    for(const n of Object.keys(o.cl))if(!seen.has(n)){const x=o.cl[n];L.push({n,desc:x.desc||'',descT:true,audio:x.audio||'',audioT:true,note:x.note||'',own:1})}
     return L}
 
 
@@ -287,7 +324,7 @@
   function landRows(d,A){if(!(window.GroveHat&&GroveHat.landQs))return [];return A.rows.filter(r=>r.st==='Shot'||r.st==='Part').concat(A.add).map(r=>({sc:r.sc,slug:r.slug||'',Q:GroveHat.landQs(r.sc)})).filter(x=>x.Q.length)}
   function landHTML(Y){const d=Y.d;const R=landRows(d,answers(d,Y.o));const LD=Y.o.ld||{};const dt=DAYS[d]||{};
     const body=R.map(x=>`<tr class="dw-sc"><td colspan="2"><b>Sc ${e(x.sc)}</b> ${e(x.slug)}</td></tr>`+x.Q.map(q=>{const v=(LD[q.k]||{}).v||'';return `<tr class="dw-ld"><td><span class="dw-lw">${e(q.w)}</span> “${e(q.t)}”</td><td><div class="dp-seg" role="group" aria-label="Did this land: ${e(q.t)}">${[['y','Landed'],['p','Partly'],['n','Didn’t land']].map(([k,n])=>`<button class="${v===k?'on':''}" aria-pressed="${v===k}" onclick="GroveDPR.land(${a(q.k)},'${v===k?'':k}')">${n}</button>`).join('')}</div></td></tr>`}).join('')).join('')||`<tr><td colspan="2" class="dp-none">No scene shot today has a must-land line.</td></tr>`;
-    return `<div class="dp-top"><div><h1>Day ${d} · Did This Land?</h1><div class="dp-sub">${e(dt.date||'')}</div></div><div class="dp-sp"><button class="dp-b o" data-k="landdone" onclick="GroveDPR.landClose()">Done</button></div></div>
+    return `<div class="dp-top"><div><h1>Day ${dn(d)} · Did This Land?</h1><div class="dp-sub">${e(dt.date||'')}</div></div><div class="dp-sp"><button class="dp-b o" data-k="landdone" onclick="GroveDPR.landClose()">Done</button></div></div>
       <table class="dp-t dw-t"><thead><tr><th>Scene / Line</th><th style="width:340px">Did It Land?</th></tr></thead><tbody>${body}</tbody></table>`}
 
   // ---------- the page
@@ -301,15 +338,15 @@
     const ks=days();if(!ks.length)return `<div class="dp-empty">No shoot days yet.</div>`;
     if(!ks.includes(day)){const mm=mem();if(ks.includes(+mm.day)){day=+mm.day;side=mm.side==='back'?'back':'front'}else{const done=ks.filter(k=>{const h=H();return h&&h.get('dpr~'+k)});day=done.length?done.at(-1):ks[0]}}
     try{carry()}catch(x){}keep();const Y=X(day);const dt=DAYS[day]||{};const c=cfg();const hid=FRONT.concat(BACK).filter(([k])=>c.hide[k]);const ed=canEdit();const SECN={};FRONT.concat(BACK).forEach(([k,l])=>SECN[k]=l);const cuts=window.GroveCut?GroveCut.list(c.cut):[];
-    const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${k}</b>${e((DAYS[k]||{}).date||'')}<i>${has&&has.d&&signedOff(has.d)?'Approved':has&&has.d&&has.d.appr?'Approved · Unsigned':has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
+    const rail=`<div class="dp-rail">${ks.map(k=>{const h=H();const has=h&&h.get('dpr~'+k);return `<button class="${k===day?'on':''}" onclick="GroveDPR.day(${k})"><b>Day ${dn(k)}</b>${e((DAYS[k]||{}).date||'')}<i>${has&&has.d&&signedOff(has.d)?'Approved':has&&has.d&&has.d.appr?'Approved · Unsigned':has?'Started':'Not started'}</i></button>`}).join('')}</div>`;
     if(ed&&stepOpen===day)return `<div class="dp-wrap">${rail}<div class="dp-main">${landHTML(Y)}</div></div>`;
     const sized=Object.keys(c.sz||{}).length>0;const bw=!!wmCfgB().bw;
     zoom=Math.max(.8,Math.min(1.45,((main.clientWidth||1200)-170-20-64)/PGW));
-    return `<div class="dp-wrap">${rail}<div class="dp-main"><div class="dp-top"><div><h1>DPR · Day ${day} of ${ks.length}</h1><div class="dp-sub">${e([dt.date,Y.m?Y.m.locs.map(x=>x.n).join(', '):''].filter(Boolean).join(' · '))}</div></div>
-        <div class="dp-sp"><span id="dpFit" class="dp-fit"></span><button class="dp-b" onclick="GroveOnset.open(${day})">Day ${day} packet</button>${GrovePrint.bwToggle()}<button class="dp-b o" onclick="GroveDPR.print()">Print DPR</button></div></div>${revBar(day,Y,ed)}
+    return `<div class="dp-wrap">${rail}<div class="dp-main"><div class="dp-top"><div><h1>DPR · Day ${dn(day)} of ${ks.length}</h1><div class="dp-sub">${e([dt.date,Y.m?Y.m.locs.map(x=>x.n).join(', '):''].filter(Boolean).join(' · '))}</div></div>
+        <div class="dp-sp"><span id="dpFit" class="dp-fit"></span><button class="dp-b" onclick="GroveOnset.open(${day})">Day ${dn(day)} packet</button>${GrovePrint.bwToggle()}<button class="dp-b o" onclick="GroveDPR.print()">Print DPR</button></div></div>${revBar(day,Y,ed)}
       <div class="dp-tabs"><button class="${side==='front'?'on':''}" onclick="GroveDPR.side('front')">Front</button><button class="${side==='back'?'on':''}" onclick="GroveDPR.side('back')">Back</button>${hid.length||cuts.length?`<span class="dp-hid">Collapsed: ${hid.map(([k,l])=>`<button ${dis()} onclick="GroveDPR.show('${k}')">${e(l)} ↺</button>`).join('')}${cuts.map(([s2,k,l])=>`<button ${dis()} data-cut="${e(s2+'|'+k)}" onclick="GroveDPR.uncut(${a(s2)},${a(k)})">${e((SECN[s2]||s2)+' · '+l)} ↺</button>`).join('')}</span>`:''}
         ${ed?`<span class="dp-lay">${sized?`<button onclick="GroveDPR.resetSz()">Reset sizes</button>`:''}<button onclick="GroveDPR.saveDef(this)">Use this layout for my new productions</button></span>`:''}</div>
-      <div class="dq-stage"><div class="dq-page${bw?' bw':''}" id="dqPage" style="zoom:${zoom.toFixed(3)}">${sheetHTML(side,Y,true)}<div class="dq-ft"><span>${e(PROD.title||'')}  ·  Daily Production Report  ·  Day ${day} of ${ks.length}</span><span>${side==='front'?'Front':'Back'}</span></div><div class="dq-cut" hidden><span>Page ends</span></div></div></div></div></div>`}
+      <div class="dq-stage"><div class="dq-page${bw?' bw':''}" id="dqPage" style="zoom:${zoom.toFixed(3)}">${sheetHTML(side,Y,true)}<div class="dq-ft"><span>${e(PROD.title||'')}  ·  Daily Production Report  ·  Day ${dn(day)} of ${ks.length}</span><span>${side==='front'?'Front':'Back'}</span></div><div class="dq-cut" hidden><span>Page ends</span></div></div></div></div></div>`}
   // after a draw: boxes grow to their text, and the page shows where one sheet of paper ends
   function grow(t){if(!t)return;t.style.minHeight='0';t.style.height='0';const h=t.scrollHeight;t.style.height='';t.style.minHeight=h+'px'}
   function over(){const pg=document.getElementById('dqPage');if(!pg)return false;const b=pg.querySelector('.dpp');const z=pg.getBoundingClientRect().width/PGW||1;const h=b.getBoundingClientRect().height/z;const o=h>LIM;
@@ -323,10 +360,10 @@
     const n=k=>all.filter(sc=>fin(sc)===k).length;
     return `<div class="dp-top"><div><h1>Script Progress</h1></div></div>
       <div class="dp-sum">${['Shot','Part','Not shot yet','Omitted','Unscheduled'].map(k=>`<div><span>${k}</span><b>${n(k)}</b></div>`).join('')}</div>
-      <table class="dp-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:80px">Pages</th><th style="width:130px">Status</th><th>By Day</th></tr></thead><tbody>${all.map(sc=>{const s=S[sc]||{};return `<tr><td><b>${e(sc)}</b></td><td>${e([s.ie,s.set].filter(Boolean).join(' '))}</td><td>${pages(s.e8||0)}</td><td><b>${e(fin(sc))}</b></td><td>${(st[sc]||[]).map(x=>x.log&&window.GroveGo?`<span class="dp-dl ${x.typed?'':'w'}">${GroveGo.fact(`Day ${x.d}: ${e(x.st)}`,logDest(x.d,sc))}</span>`:`<a class="dp-dl ${x.typed?'':'w'}" onclick="GroveDPR.open(${x.d})">Day ${x.d}: ${e(x.st)}</a>`).join(' ')}</td></tr>`}).join('')}</tbody></table>`}
+      <table class="dp-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:80px">Pages</th><th style="width:130px">Status</th><th>By Day</th></tr></thead><tbody>${all.map(sc=>{const s=S[sc]||{};return `<tr><td><b>${e(sc)}</b></td><td>${e([s.ie,s.set].filter(Boolean).join(' '))}</td><td>${pages(s.e8||0)}</td><td><b>${e(fin(sc))}</b></td><td>${(st[sc]||[]).map(x=>x.log&&window.GroveGo?`<span class="dp-dl ${x.typed?'':'w'}">${GroveGo.fact(`Day ${dn(x.d)}: ${e(x.st)}`,logDest(x.d,sc))}</span>`:`<a class="dp-dl ${x.typed?'':'w'}" onclick="GroveDPR.open(${x.d})">Day ${dn(x.d)}: ${e(x.st)}</a>`).join(' ')}</td></tr>`}).join('')}</tbody></table>`}
 
   // ---------- print: the same sheet, front and back, one page each
-  function printHTML(d){const Y=X(d);const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${d} of ${ks.length}`);
+  function printHTML(d){const Y=X(d);const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${dn(d)} of ${ks.length}`);
     return `<section class="prpage portrait" data-foot="${foot}">${sheetHTML('front',Y,false)}</section><section class="prpage portrait" data-foot="${foot}">${sheetHTML('back',Y,false)}</section>`}
   async function build(d){const w=wmCfgB();return GrovePrint.build(printHTML(d),{bw:!!w.bw,prep:'',light:w.seal==='pages'?(w.bw?'wm_closed_bw_r14.png':'wm_closed_r14.png'):''})}
   let fitSeq=0,fitN=0;
@@ -423,7 +460,7 @@
 .dq-page .dq-cell:hover .dq-col,.dq-page .dq-col:focus{opacity:1}
 .dq-page .dqt td.dqd{padding:1px 0;text-align:center}.dq-page .dqt td.dqd button{border:0;background:none;font-size:12px;line-height:1;color:#111;cursor:pointer;padding:0 3px}
 .dq-page .dq-add{margin-top:3px;flex:0 0 auto}.dq-page .dq-add button{border:1px solid #111;background:#fff;color:#111;font:700 8px Lato,sans-serif;padding:2px 6px;cursor:pointer}.dq-page .dq-add input{width:120px;border-bottom:1px solid #c9c0b0}
-.dq-page .dq-ap{display:inline-flex;gap:5px;align-items:center;font:900 9.5px Lato,sans-serif;margin-top:5px;flex:0 0 auto;cursor:pointer}.dq-page .dq-ap input{accent-color:#bd5103;margin:0;width:11px;height:11px}
+.dq-page .dq-ap{display:inline-flex;gap:5px;align-items:center;font:900 9.5px Lato,sans-serif;margin-top:5px;flex:0 0 auto}
 .dq-page .rz{position:absolute;z-index:2;opacity:0;background:var(--th);touch-action:none}.dq-page .rz-r{right:-7px;top:50%;width:5px;height:30px;margin-top:-15px;cursor:ew-resize}.dq-page .rz-b{bottom:-6px;left:50%;width:30px;height:5px;margin-left:-15px;cursor:ns-resize}
 .dq-page .rz::after{content:"";position:absolute;inset:-5px}
 .dq-page .dq-cell:hover>.rz,.dq-page .dq-cell.rzon>.rz{opacity:1}.dq-page .dq-cell:hover,.dq-page .dq-cell.rzon{outline:1px dashed #111;outline-offset:3px}
@@ -432,6 +469,12 @@
   function addCss(){if(document.getElementById('dpCss'))return;const s=document.createElement('style');s.id='dpCss';s.textContent=scss+css;document.head.appendChild(s)}
   addCss();
 
+  // signing with Differences still open in the day's take log shows them first
+  async function settle(d){let L=[];try{L=GO()&&GO().difList?GO().difList(d):[]}catch(x){}if(!L.length)return true;
+    const v=await GroveAsk.pick(`${L.length===1?'1 Difference':L.length+' Differences'} Still Open`,L.slice(0,8).join('\n')+(L.length>8?`\n+ ${L.length-8} more`:''),[['open','Open Continuity'],['go','Sign Anyway']]);
+    if(v==='open'){GroveGo.to('onset','Continuity','',{os:{day:+d,contTab:'shots'}});return false}return v==='go'}
+  function signIn(d,r,mark){const was=rec(d);const all=SIGN.every(x=>x===r||was.sig&&was.sig[x]&&was.sig[x].img);let f=null;if(all&&!was.appr)try{f=freezeOf(X(d))}catch(x){console.error(x)}
+    mut(d,o=>{o._sg=1;o.sig=Object.assign({},o.sig||{});o.sig[r]=mark;if(all&&!o.appr){o.appr=Date.now();if(f)o.frz=f;o._rev=1}})}
   let fk=null,rT=0;
   const later=()=>{clearTimeout(rT);rT=setTimeout(render,0)};
   // Never redraw the page between a press and its release: a redraw there (a field saving as she clicks a button, or a
@@ -466,38 +509,39 @@
     saveDef(btn){if(!window.GroveData||!GroveData.putPersonal)return;const c=cfg();
       Promise.resolve(GroveData.putPersonal('_defaults','dprlay',Object.assign({hide:c.hide||{},sz:c.sz||{}},c.cut?{cut:c.cut}:{}))).then(()=>{if(btn&&btn.isConnected){btn.textContent='Saved for your new productions';btn.disabled=true}})},
     seedNew(h){try{const D=GroveData.getPersonal&&GroveData.getPersonal('_defaults');if(D&&D.dprlay&&h&&!h.get('dprcfg'))h.put('dprcfg',{t:'dprcfg',ar:'dpr',w:['dpr'],d:clone(D.dprlay)})}catch(x){}},
-    set(k,v){if(k==='appr'){const d=day;if(v){const f=freezeOf(X(d));mut(d,o=>{o.appr=v;o.frz=f;o._rev=1})}else api.revise(d);return}mut(day,o=>{o[k]=v},k==='notes'||k==='final')},
+    set(k,v){mut(day,o=>{o[k]=v},k==='notes'||k==='final')},
     // an approved DPR opened up again: the approved copy (with its signatures) is kept as a revision, and the live one is signed again
     revise(d){d=d||day;mut(d,o=>{if(!o.appr)return false;o._rev=1;if(o.frz)o.revs=(o.revs||[]).concat([{n:(o.revs||[]).length+1,frz:o.frz,sig:o.sig||null,appr:o.appr}]);if(o.frz)delete o.sig;delete o.frz;o.appr=null});render()},
     printRev(n){api.print(+n)},
     // a saved signature, placed by its owner's click (never by itself); the date is the day of the click
-    sign(r){const G=GS();if(!G)return;const cur=(rec(day).sig||{})[r]||null;const c=G.open2(r,cur&&cur.img?cur:null);if(!c)return;mut(day,o=>{o.sig=Object.assign({},o.sig||{});o.sig[r]=G.mark(c)})},
-    signIP(r){const G=GS();if(!G||!G.inPerson)return;const d=day;const nm=G.roleName?G.roleName(r):G.dirName(H());G.inPerson(r,nm,img=>{mut(d,o=>{o.sig=Object.assign({},o.sig||{});if(o.sig[r])return false;o.sig[r]={img,at:Date.now(),by:uid(),for:nm||r,ip:true}})})},
-    unsign(r){const me=uid();mut(day,o=>{if(!o.sig||!o.sig[r]||o.sig[r].by!==me)return false;o.sig=Object.assign({},o.sig);delete o.sig[r];if(!Object.keys(o.sig).length)delete o.sig})},
-    t(k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{if(t==null)delete o.t[k];else o.t[k]=t})},
+    // the second of the Director's and the Producer's signatures approves the DPR and keeps it as it stands
+    async sign(r){const G=GS();if(!G)return;const d=day;const cur=(rec(d).sig||{})[r]||null;const c=G.open2(r,cur&&cur.img?cur:null);if(!c)return;if(!await settle(d))return;signIn(d,r,G.mark(c))},
+    async signIP(r){const G=GS();if(!G||!G.inPerson)return;const d=day;if(!await settle(d))return;const nm=G.roleName?G.roleName(r):G.dirName(H());G.inPerson(r,nm,img=>{if((rec(d).sig||{})[r])return;signIn(d,r,{img,at:Date.now(),by:uid(),for:nm||r,ip:true})})},
+    unsign(r){const me=uid();mut(day,o=>{if(!o.sig||!o.sig[r]||o.sig[r].by!==me)return false;o.sig=Object.assign({},o.sig);delete o.sig[r];if(!Object.keys(o.sig).length)delete o.sig;o._sg=1;if(SIGN.includes(r)){o.appr=null;delete o.frz}})},
+    t(k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{o.t[k]=t})},
     // what was shot
     // added scenes and retakes (typed on the sheet); the scene status itself is the Script Supervisor's Log's
     wsAdd(sc){if(!sc)return;mut(day,o=>{o.add=o.add||[];if(o.add.some(x=>String(x.sc)===String(sc)))return false;o.add.push({sc:String(sc)})})},wsAddDel(sc){mut(day,o=>{o.add=(o.add||[]).filter(x=>String(x.sc)!==String(sc))})},
     wsRe(sc){if(!sc)return;mut(day,o=>{o.re=o.re||[];if(o.re.map(String).includes(String(sc)))return false;o.re.push(String(sc))})},wsReDel(sc){mut(day,o=>{o.re=(o.re||[]).filter(x=>String(x)!==String(sc))})},
     landOpen(){stepOpen=day;render()},landClose(){stepOpen=null;render()},
     land(k,v){const d=day;mut(d,o=>{o.ld=Object.assign({},o.ld||{});if(v)o.ld[k]={v,at:Date.now()};else delete o.ld[k]},1);render()},
-    cast(key,k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.cast[key]=Object.assign({},o.cast[key]||{});if(t==null)delete x[k];else x[k]=t})},
-    crew(id,k,v){if(k==='note')return mut(day,o=>{o.crew[id]=Object.assign({},o.crew[id]||{},{note:v})},true);const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.crew[id]=Object.assign({},o.crew[id]||{});if(t==null)delete x[k];else x[k]=t})},
+    cast(key,k,v){const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.cast[key]=Object.assign({},o.cast[key]||{});x[k]=t})},
+    crew(id,k,v){if(k==='note')return mut(day,o=>{o.crew[id]=Object.assign({},o.crew[id]||{},{note:v})},true);const t=tparse(v);if(t===undefined)return later();mut(day,o=>{const x=o.crew[id]=Object.assign({},o.crew[id]||{});x[k]=t})},
     ot(i,k,v){mut(day,o=>{const L=otNorm(o);const r=L[i];if(!r)return false;if(k==='amt'){if(String(v).trim()===''){r.amt=null;return}const m=durParse(v);if(m==null){toast('Type a length like 55 min or 1 hr 10 min');later();return false}r.amt=m}else r[k]=v})},
-    otWhy(v){mut(day,o=>{otNorm(o);if(String(v).trim())o.otWhy=v;else delete o.otWhy;if(!o.ot.length)o.ot=null})},
+    otWhy(v,ids){if(ids){mut(day,o=>{o.otP=Object.assign({},o.otP||{});for(const i of ids)if(String(v).trim())o.otP[i]=v;else delete o.otP[i]});return}mut(day,o=>{otNorm(o);if(String(v).trim())o.otWhy=v;else delete o.otWhy;if(!o.ot.length)o.ot=null})},
     otAdd(){mut(day,o=>{otNorm(o).push({who:'',amt:null,why:''})});setTimeout(()=>{const L=[...document.querySelectorAll('input[data-k$=":w"][data-k^="ot"]')];const i=L[L.length-1];if(i)i.focus()},60)},
     otDel(i){mut(day,o=>{const L=otNorm(o);L.splice(i,1);if(!L.length)o.ot=null})},
     otDup(i){mut(day,o=>{const L=otNorm(o);const r=L[i];if(!r)return false;L.splice(i+1,0,Object.assign({},r))})},
     otMv(i,dir){mut(day,o=>{const L=otNorm(o);const j=i+dir;if(!L[i]||j<0||j>=L.length)return false;const [r]=L.splice(i,1);L.splice(j,0,r)})},
     media(k,v){mut(day,o=>{o.media=Object.assign({},o.media||{});if(String(v).trim()==='')delete o.media[k];else o.media[k]=v})},
-    cl(n,k,v){mut(day,o=>{o.cl[n]=Object.assign({},o.cl[n]||{},{[k]:v})})},clAdd(n){n=String(n||'').trim();if(!n)return;mut(day,o=>{o.cl[n]=Object.assign({desc:'',audio:'',note:''},o.cl[n]||{})})},
+    cl(n,k,v){mut(day,o=>{o.cl[n]=Object.assign({},o.cl[n]||{},{[k]:v})})},clDel(n){mut(day,o=>{if(!o.cl[n])return false;delete o.cl[n]})},clAdd(n){n=String(n||'').trim();if(!n)return;mut(day,o=>{o.cl[n]=Object.assign({desc:'',audio:'',note:''},o.cl[n]||{})})},
     tal(k,f,v){mut(day,o=>{o.tal[k]=Object.assign({},o.tal[k]||{},{[f]:v})},f!=='miss')},
     lr(n,f,v){mut(day,o=>{o.lr[n]=Object.assign({},o.lr[n]||{},{[f]:v})})},
     meal(k,v){mut(day,o=>{o.meals=Object.assign({},o.meals||{});if(String(v).trim()==='')delete o.meals[k];else o.meals[k]=v})},
     pay(i,k,v){mutPay(day,p=>{const r=p.rows[i];if(!r)return false;r[k]=k==='amt'?String(v).replace(/[^0-9.]/g,''):v},k!=='amt')},
     payAdd(){mutPay(day,p=>{p.rows.push({id:nid(),to:'',what:'',amt:'',rc:'',d:day})})},payDel(i){mutPay(day,p=>{p.rows.splice(i,1)})},
     print(rn){return GrovePrint.job(()=>api._print(rn))},async _print(rn){const d=day;let pages;if(rn){const o=rec(d);const r=(o.revs||[]).find(x=>x.n===rn);if(!r||!r.frz)return;const Y=X(d);const Y2=Object.assign({},Y,{o:Object.assign({},Y.o,{appr:r.appr,frz:r.frz,sig:r.sig})});
-        const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${d} of ${ks.length}  ·  Rev ${r.n}`);const w=wmCfgB();
+        const ks=days();const foot=e(`${PROD.title||''}  ·  Daily Production Report  ·  Day ${dn(d)} of ${ks.length}  ·  Rev ${r.n}`);const w=wmCfgB();
         pages=await GrovePrint.build(`<section class="prpage portrait" data-foot="${foot}">${sheetHTML('front',Y2,false)}</section><section class="prpage portrait" data-foot="${foot}">${sheetHTML('back',Y2,false)}</section>`,{bw:!!w.bw,prep:''})}else pages=await build(d);await GrovePrint.send(pages,typeof groveFile==='function'?groveFile('DPR',rn?[d,'Rev '+rn]:[d]):'DPR','port')},
     signedOff(d){const h=H();const r=h&&h.get('dpr~'+d);return signedOff(r&&r.d)},SIGN,
     castTimes(d){const Y=X(d);return castRows(Y).map(r=>({key:r.key,no:r.no,name:r.name,ch:r.ch,T:r.T}))},filed(d){const h=H();const r=h&&h.get('dpr~'+d);return !!(r&&r.d&&dprFiled(d,r.d))||dprFiled(d,null)},

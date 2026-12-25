@@ -28,6 +28,10 @@ await page.reload();await page.waitForFunction(()=>window.GroveHome&&window.Grov
 await ev(()=>GroveHome.sample());
 await page.waitForFunction(()=>GroveShell.handle()&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await W(4000);
 
+// Dec 24: Approved is the Director's and the Producer's signatures (no tick). A stand-in signature is offered to every box
+const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const stub=()=>page.evaluate(u=>{GroveSign.open2=(r,cur)=>cur?null:{img:u}},PNG);
+const sign=async(on)=>{await stub();if(on){for(const r of ['Director','Producer']){if(!(await has(`[data-k="unsig:${r}"]`))){if(!(await has(`[data-k="sig:${r}"]`))){await ev(()=>render());await W(500)}await page.click(`[data-k="sig:${r}"]`);await W(700)}}}else{await page.click('[data-k="unsig:Producer"]');await W(700)}};
 const fitTxt=()=>txt('#dpFit');
 const edge=async(k,which)=>{const b=await page.$eval(`.dq-cell[data-s="${k}"]`,e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height}});return which==='r'?{x:b.l+b.w+3,y:b.t+b.h/2,b}:{x:b.l+b.w/2,y:b.t+b.h+3,b}};
 const dragTo=async(k,which,dx,dy)=>{await page.hover(`.dq-cell[data-s="${k}"] h3`);const p0=await edge(k,which);await page.mouse.move(p0.x,p0.y);await page.mouse.down();await page.mouse.move(p0.x+dx/2,p0.y+dy/2,{steps:4});await page.mouse.move(p0.x+dx,p0.y+dy,{steps:4});return p0};
@@ -73,10 +77,11 @@ await page.click('.dp-tabs>button:has-text("Back")');await W(1200);ok(await has(
 ok(await val('[data-k="notes"]')==='Lost 20 min to fog at dawn.','notes recorded before are still there');
 await page.click('.dp-tabs>button:has-text("Front")');await W(900);await page.click('.dp-tabs>button:has-text("Back")');await W(900);ok(await has('.dq-cell[data-s="notes"]'),'Front/Back twice');
 ok(await has('.dq-cell[data-s="ot"]'),'Overtime appears once there is overtime');
-await type('[data-k="notes"]','Lost 20 min to fog at dawn.\nSafety meeting 6:05 AM.');await type('[data-k="ot:fw"]','Fog');await type('[data-k="ot:fw"]','Fog delay');ok(await val('[data-k="ot:fw"]')==='Fog delay','overtime reason (full crew, worked out from the times)');
+await type('[data-k="notes"]','Lost 20 min to fog at dawn.\nSafety meeting 6:05 AM.');const otR=await page.$$eval('.dq-cell[data-s="ot"] tbody tr',r=>r.map(x=>x.children[0].textContent+' · '+x.children[1].textContent));ok(otR.length===2&&/^[^,]+ · 2 hr 45 min$/.test(otR[0])&&/ · 2 hr 20 min$/.test(otR[1]),'SY17: overtime by person: the one in at 5:55 has more',otR);
+const FW='.dq-cell[data-s="ot"] tbody tr:nth-child(2) [data-k^="ot:fw"]';await type(FW,'Fog');await type(FW,'Fog delay');ok(await val(FW)==='Fog delay','overtime reason, worked out from the times');const otN=otR.length;
 ok(await has('.dq-cell[data-s="ot"] tbody tr:first-child .ggo'),'full crew overtime only shows (1.8)');
-await page.click('.dq-cell[data-s="ot"] .dq-add button');await W(600);await page.click('.dq-cell[data-s="ot"] .dq-add button');await W(600);ok((await page.$$('.dq-cell[data-s="ot"] tbody tr')).length===3,'+ Row twice');
-await page.click('.dq-cell[data-s="ot"] tbody tr:last-child .dqd button');await W(600);await page.click('.dq-cell[data-s="ot"] tbody tr:last-child .dqd button');await W(600);ok((await page.$$('.dq-cell[data-s="ot"] tbody tr')).length===1,'remove row twice');
+await page.click('.dq-cell[data-s="ot"] .dq-add button');await W(600);await page.click('.dq-cell[data-s="ot"] .dq-add button');await W(600);ok((await page.$$('.dq-cell[data-s="ot"] tbody tr')).length===otN+2,'+ Row twice');
+await page.click('.dq-cell[data-s="ot"] tbody tr:last-child .dqd button');await W(600);await page.click('.dq-cell[data-s="ot"] tbody tr:last-child .dqd button');await W(600);ok((await page.$$('.dq-cell[data-s="ot"] tbody tr')).length===otN,'remove row twice');
 await type('[data-k="md:cards"]','2');await type('[data-k="md:cards"]','3');await type('[data-k="md:drv"]','Priya');await type('[data-k="md:drv"]','Priya · Arsh');ok(await val('[data-k="md:cards"]')==='3'&&await val('[data-k="md:drv"]')==='Priya · Arsh','media');
 await type('[data-k="cl:new"]','A001');await W(700);await type('[data-k="cl:new"]','A002');await W(900);ok((await page.$$('.dq-cell[data-s="cl"] tbody tr')).length===2,'two cards added');
 await type('[data-k="cl:A001:d"]','Sc 13, 1');await type('[data-k="cl:A001:d"]','Sc 13, Sc 1');await type('[data-k="cl:A001:a"]','Files 001–012');ok(await val('[data-k="cl:A001:d"]')==='Sc 13, Sc 1','card log');
@@ -88,11 +93,12 @@ ok(await has('.dq-cell[data-s="pay"] tbody .ggo'),'each payment opens its ledger
 await type('[data-k="ml:plates"]','22');await type('[data-k="ml:plates"]','23');await type('[data-k="ml:cat"]','Warwick Valley Kitchen');ok(await val('[data-k="ml:plates"]')==='23','meals');
 if(process.env.DBG)console.log('secs',await ev(()=>[...document.querySelectorAll('.dq-cell')].map(c=>c.dataset.s).join(',')),await ev(()=>JSON.stringify(GroveDPR.cfg())));await type('[data-k="final"]','Good day.');await type('[data-k="final"]','Good day overall.');
 ok(((await rec(1)).revs||[]).length===1,'the approved copy is kept as Rev 1');
-await page.click('[data-k="appr"]');await W(700);ok(!!(await rec(1)).appr,'Approved on');await page.click('[data-k="appr"]');await W(700);ok(!(await rec(1)).appr,'Approved off');await page.click('[data-k="appr"]');await W(700);ok(!!(await rec(1)).appr,'Approved on again');
-await page.click('[data-k="appr"]');await W(600);await page.click('[data-k="appr"]');await W(700);ok(!!(await rec(1)).appr,'Approved toggled twice');
+ok(!(await has('input[data-k="appr"]')),'no Approved tick');await stub();await ev(()=>render());await W(500);await page.click('[data-k="sig:Director"]');await W(700);ok(!(await rec(1)).appr,'one signature: not approved yet');
+for(let i=0;i<2;i++){await sign(true);ok(!!(await rec(1)).appr&&!!(await rec(1)).frz&&await has('[data-k="appr"]'),'both signed: Approved and kept '+i,await ev(()=>{const d=GroveShell.handle().get('dpr~1').d;return [d.appr,!!d.frz,Object.keys(d.sig||{}),(document.querySelector('.gk-ask')||{}).innerText,[...document.querySelectorAll('.dq-sn')].map(x=>x.dataset.k)]}));await sign(false);ok(!(await rec(1)).appr&&!(await rec(1)).frz&&!(await has('[data-k="appr"]')),'a signature removed: not approved '+i)}
+await sign(true);
 p=await ev(()=>GroveDPR.progress(1));ok(p.today.n===4,'Day 1 still counts its four scenes',p.today);
 await tall('05-sheet-day1-back');
-await page.click('[data-k="appr"]');await W(800);ok(!(await rec(1)).appr,'Approved off again: the sheet is live to type into');
+await sign(false);ok(!(await rec(1)).appr,'Approved off again: the sheet is live to type into');
 // leave, come back, refresh: everything typed is there, same day and side
 await ev(()=>GroveShell.tool('sched'));await W(2500);await ev(()=>GroveShell.tool('dpr'));await W(3500);
 ok(/Day 1 of 5/.test(await txt('.dp-top h1'))&&await has('.dq-cell[data-s="notes"]'),'back on Day 1, Back side after leaving');
@@ -179,8 +185,8 @@ if(await has('#dqPage')){
   if(await has('.dp-lay button:has-text("Reset sizes")')){await page.click('.dp-lay button:has-text("Reset sizes")');await W(900)}ok(!Object.keys(await ev(()=>GroveDPR.cfg().sz||{})).length,'blank: reset sizes');
   const fb=await wOf('media');await dragTo('media','r',-fb/2,0);await page.mouse.up();await W(900);ok(await ev(()=>GroveDPR.cfg().sz.media.w)===6,'blank: width');
   await dragTo('media','r',fb/2+40,0);await page.mouse.up();await W(900);ok(!(await ev(()=>GroveDPR.cfg().sz.media)),'blank: dragged back to full width',await ev(()=>GroveDPR.cfg().sz));
-  await page.click('[data-k="appr"]');await W(600);await page.click('[data-k="appr"]');await W(600);await page.click('[data-k="appr"]');await W(150);
-  await reload();ok(/Second note/.test(await ev(()=>{const c=document.querySelector('.dq-cell[data-s="notes"]');return c?c.textContent+((c.querySelector('[data-k="notes"]')||{}).value||''):''}))&&await page.$eval('[data-k="appr"]',e=>e.checked),'blank: refresh keeps side and values',await ev(()=>({h1:document.querySelector('.dp-top h1').textContent,notes:(document.querySelector('[data-k=notes]')||{}).value,ap:(document.querySelector('[data-k=appr]')||{}).checked,rec:GroveShell.handle().get('dpr~'+(/Day (\d)/.exec(document.querySelector('.dp-top h1').textContent)||[])[1])})));
+  await sign(true);await sign(false);await sign(true);
+  await reload();ok(/Second note/.test(await ev(()=>{const c=document.querySelector('.dq-cell[data-s="notes"]');return c?c.textContent+((c.querySelector('[data-k="notes"]')||{}).value||''):''}))&&await has('[data-k="appr"]'),'blank: refresh keeps side and values',await ev(()=>({h1:document.querySelector('.dp-top h1').textContent,notes:(document.querySelector('[data-k=notes]')||{}).value,ap:!!document.querySelector('[data-k=appr]'),rec:GroveShell.handle().get('dpr~'+(/Day (\d)/.exec(document.querySelector('.dp-top h1').textContent)||[])[1])})));
   const pb=await ev(async()=>{const P=await GroveDPR.build(1);const n=P.length;document.getElementById('prMeasure').innerHTML='';return n});ok(pb===2,'blank: prints on 2 pages',pb);
   await W(2000);await tall('21-blank-back');await page.click('.dp-tabs>button:has-text("Front")');await W(1500);await tall('22-blank-front');
   await page.click('.dp-rail button:nth-child(3)');await W(1200);ok(await has('#dqPage')||await has('.dw-t'),'blank: another day');await shot('23-blank-day3');

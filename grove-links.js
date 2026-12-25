@@ -95,7 +95,7 @@
     return n}
 
   // ---------- days
-  const DAYREC=['cs','trv','dpr','os','live','tmap','bbh','phsend'];
+  const DAYREC=['cs','trv','dpr','os','tkl','live','tmap','bbh','phsend'];
   const DAYSENS=['dprpay','bbh'];
   /* map: {oldDay: newDay | null}. Records first gather what they hold, then land on their new numbers (a run of days
      shifting down by one never lands on itself). */
@@ -171,7 +171,7 @@
     const rk=(m,pfx)=>{if(!m||typeof m!=='object'||Array.isArray(m))return 0;const ks=Object.keys(m);const nk=k=>{if(to(k)!=null)return to(k);if(pfx){const i=k.indexOf('|');if(i>0&&to(k.slice(0,i))!=null)return to(k.slice(0,i))+k.slice(i)}return null};
       const mv=ks.filter(k=>nk(k)!=null);if(!mv.length)return 0;const out={};for(const k of ks)if(nk(k)==null)out[k]=m[k];let c=0;for(const k of mv){const q=nk(k);if(!(q in out)){out[q]=m[k];c++}else out[k]=m[k]}
       for(const k of ks)delete m[k];Object.assign(m,out);return c};
-    const T=['os','dpr','live','nd','clc','phb','prio','sb','sbp','pvfx','pcut','padr'];
+    const T=['os','tkl','dpr','live','nd','clc','phb','prio','sb','sbp','pvfx','pcut','padr'];
     for(const r of h.all()){if(!T.includes(r.t))continue;const d=clone(r.d||{});let c=0;
       if(r.t==='nd'||r.t==='clc'){if(d.sc!=null&&!(r.t==='nd'&&d.el)){const L=scNums(d.sc);if(L.some(x=>to(x)!=null)){d.sc=uniq(L.map(x=>to(x)!=null?to(x):x)).join(', ');c++}}}
       else{c+=fixSc(d);if(r.t==='dpr'||r.t==='sb')c+=rk(d.sc);if(r.t==='phb')c+=rk(d.sw);if(r.t==='prio')c+=rk(d.fb);if(r.t==='os'){c+=rk(d.log)+rk(d.chars,true)}}

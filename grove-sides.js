@@ -162,7 +162,9 @@ const pg8=e8=>typeof pages==='function'?pages(e8):String(Math.round(e8/8*100)/10
 const fullBox=p=>`<div class="rawpg sfull">${p}</div>`;
 const HS=Math.min(576/738,384/500);// a half page is 396 × 612 pt
 const halfBox=(p,q)=>`<div class="rawpg shalf">${[p,q].map(x=>`<div class="scell">${x?`<div class="sin${/class="spg scov"/.test(x)?' cv':''}">${x}</div>`:''}</div>`).join('')}</div>`;
-function sheets(list,half){if(!half)return list.map(fullBox).join('');let h='';for(let j=0;j<list.length;j+=2)h+=halfBox(list[j],list[j+1]);return h}
+// GS50: half size prints as a booklet, the way Script Desk's does: padded to whole sheets, page r on side i, so it reads in order once folded
+function sheets(list,half){if(!half)return list.map(fullBox).join('');const N=Math.max(1,Math.ceil(list.length/4))*4,sides=N/2;const at=Array.from({length:sides},()=>['','']);
+  list.forEach((p,r)=>{const i=r<sides?r:N-1-r;at[i][(r<sides)===(i%2===0)?1:0]=p});return at.map(x=>halfBox(x[0],x[1])).join('')}
 
 // ---- Sides: the printable sections for a day (every chosen set, its copies, in order); only = one set for the preview
 function setPages(d,set,o,M){M=M||pageMap();const R=rev();const label=`${title()} · Day ${d}${set.id==='all'?'':' · '+set.name}`;const P=[];const pgs=[];

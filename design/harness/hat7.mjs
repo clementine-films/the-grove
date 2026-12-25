@@ -58,7 +58,7 @@ export default async (page,ok,shot,errs)=>{
   // ---------- Decide → the same log entry as desktop → Reopen (twice)
   for(const k of [1,2]){const n0=(await rec()).log.length;await click(card('len:5')+' .zaw-go');const r=await rec();
     ok(`Decide writes the decision (${k})`,r.dec['len:5']&&r.dec['len:5'].L==='A');
-    ok(`Decide writes one log entry, as desktop does (${k})`,r.log.length===n0+1&&/^A · /.test(r.log[0].ch)&&r.log[0].t==='Day 5 is 13 hr 58 min'&&r.log[0].why);
+    ok(`Decide writes one log entry, as desktop does (${k})`,r.log.length===n0+1&&/^A · /.test(r.log[0].ch)&&/^Day 5 is \d+ hr/.test(r.log[0].t)&&r.log[0].why);
     ok(`the card turns ✓ Decided (${k})`,await has('.zaw-c.dn')&&/✓ Decided · A/.test(await page.locator('.zaw-c.dn .zaw-ok').first().textContent()));
     ok(`count badge drops (${k})`,(await page.locator('.zaw-n').textContent()).trim()===String(ids.length-1));
     ok(`Apply in Scenarios › on the decided card (${k})`,await has('.zaw-c.dn [data-a="toscn"]'));

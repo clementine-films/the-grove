@@ -4,7 +4,7 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
  const tool=async(t,p)=>{await ev(([t,p])=>GroveShell.tool(t,p),[t,p]);await w(1300)};
  const focusIs=async q=>ev(q=>{const a=document.activeElement;return !!a&&a.matches(q)},q);
  const focusLabel=async()=>ev(()=>{const a=document.activeElement;const f=a&&a.closest('.gp-f');return f?f.querySelector('label').textContent:''});
- const backBtn=()=>page.locator('.gtop .gback:visible');const back=async()=>{await backBtn().first().click();await w(1400)};
+ const backBtn=()=>page.locator('.gtop .gback:visible');const back=async()=>{if(await page.locator('#gkAsk').count()){await page.locator('#gkAsk .gk-ok').click();await w(900)}await backBtn().first().click();await w(1400)};
  const tap=async L=>{await L.evaluate(el=>el.scrollIntoView({block:'center',inline:'center'})).catch(()=>{});await w(150);
   try{await L.click({timeout:4000})}catch(x){if(!PH)throw x;await L.evaluate(el=>{if(/INPUT|TEXTAREA|SELECT/.test(el.tagName))el.focus();else el.click()})}};
  const ONLY=(process.env.ONLY||'').split(',').filter(Boolean),want=k=>!ONLY.length||ONLY.includes(k);

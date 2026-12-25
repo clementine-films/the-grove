@@ -460,13 +460,15 @@
   // the blanks a shoot day needs, with how many copies
   function blanks(d){const c=cfg();const out=[];const R=relRows().filter(r=>!r.nn&&rst(r)<3&&(r.days||[]).includes(+d));const cp=(c.cp[d]||{});
     const add=(f,n,why)=>{if(!f)return;const o=cp[f.id];const v=o!=null?+o:n;if(v>0||o!=null)out.push({form:f,n:v,why})};
-    const rel=R.filter(r=>r.dk==='release').reduce((s,r)=>s+(r.count||1),0),min=R.filter(r=>r.dk==='minor').length,dm=R.filter(r=>r.dk==='deal').length;
+    const rel=R.filter(r=>r.dk==='release').reduce((s,r)=>s+(r.count||1),0),min=R.filter(r=>r.dk==='minor').length,WK=(()=>{try{return new Set(GroveCall.model(+d).crew.filter(x=>!x.off).map(x=>x.id))}catch(x){return null}})(),dm=R.filter(r=>r.dk==='deal'&&(!WK||WK.has(r.pid))).length;
     if(rel)add(formOf('release'),rel+2,`${rel} not signed`);if(min)add(formOf('minor'),min+1,`${min} not signed`);if(dm)add(formOf('deal'),dm,`${dm} not signed`);
     const L=locRows().filter(l=>l.st<3&&l.days.includes(+d));if(L.length)add(formOf('loc'),L.length*2,L.map(l=>l.n).join(' · '));
     const nf=formOf('notice');if(nf&&cp[nf.id]!=null)add(nf,0,'Posted on set');
     for(const id in cp){if(!out.some(b=>b.form.id===id)){const f=get(id);if(f&&+cp[id]>0)out.push({form:f,n:+cp[id],why:'',hand:1})}}
     for(const id in (c.every||{})){if(cp[id]==null&&!out.some(b=>b.form.id===id)){const f=get(id);if(f)out.push({form:f,n:+c.every[id]||0,why:'',hand:1})}}
     return out}
+  // the same blanks as pages for the day's packet (On-Set Paperwork): letter pictures, in order
+  async function blankPages(d){const B=expand(blanks(d).filter(b=>b.n>0));if(!B.length)return [];const by=await GroveForms.blank(B,prodVals(d));const {n}=await GroveForms.pages(by);const out=[];for(let i=0;i<n;i++){const {c}=await GroveForms.render(by,i,2);out.push(c.toDataURL('image/jpeg',.9))}return out}
   async function blanksDay(d){const B=expand(blanks(d).filter(b=>b.n>0));if(!B.length)return;try{GroveForms.save(await GroveForms.blank(B,prodVals(d)),fileName('Blank Forms_D'+d))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
   async function blanksAll(){const F=forms().filter(f=>!f.pack);if(!F.length)return;try{GroveForms.save(await GroveForms.blank(F.map(f=>({form:f,n:1})),prodVals()),fileName('Blank Forms'))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}}
   // your forms: every blank you add is also kept in your own account, so a new production takes it in one click
@@ -789,8 +791,10 @@
     // a cast member's or featured extra's release, for the DPR's Talent Releases Log (1.8, home 7): read here, a click opens it
     talRel(k){let p=null;try{p=k[0]==='c'?GrovePeople.castPP(k.slice(1)):GrovePeople.dpPP(k.slice(1))}catch(x){}if(!p||!p.id)return null;const id='clr~'+(p._g||p.id);
       const r=relRows().find(x=>x.id===id);if(!r)return null;const st=rst(r);const at=st===3?r.so:st===2?r.on:'';
-      const dest=f=>({t:'clear',p:'Releases',f,o:{run:['GroveClear.rpick',id]},title:'Release · Clearances'});
-      return {st,txt:st===0?'Not needed':[RST[st-1],at?md(at):''].filter(Boolean).join(' · '),kept:r.kept||'',link:r.link||'',miss:st===3||st===0?'No':'Yes',
+      // rec 107: NYU's own releases live in the Production Book's Folder 5; the click opens that row there
+      let bk=null;if(inBook(r))try{bk=GrovePB.items().find(x=>x.k==='rel'&&(x.rel||[]).some(q=>q.id===id))||null}catch(x){}
+      const dest=f=>bk?({t:'clear',p:'Production Book',o:{run:['GrovePB.goItem',bk.id]},title:'Release · Production Book, Folder 5'}):({t:'clear',p:'Releases',f,o:{run:['GroveClear.rpick',id]},title:'Release · Clearances'});
+      return {st,txt:st===0?'Not needed':[RST[st-1],at?md(at):''].filter(Boolean).join(' · '),kept:r.kept||(bk&&st===3?'Production Book · 5 Personnel':''),link:r.link||'',miss:st===3||st===0?'No':'Yes',
         dest:dest('.clp .steps button'),keptDest:dest(`.clp input[onchange*="'kept'"]`)}},
     viewImg(id){const r=H().get('img~'+id);if(r&&r.d&&r.d.u)GroveForms.show(GroveForms.fromB64(r.d.u),(r.d.u.match(/^data:([^;]+)/)||[])[1]||'image/jpeg')},
     dropFile(id,pre){const h=H();if(!canEdit())return;h.remove((pre||'clx~')+id.slice(4));render()},
@@ -805,7 +809,7 @@
     postPhoto(d){if(!canEdit())return;const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const file=i.files&&i.files[0];if(!file)return;busy['post'+d]=true;render();let o=null;try{o=await GroveImg.shrink(file,'photo')}catch(x){}busy['post'+d]=false;if(!o){render();toast('This image can’t be opened here.');return}
         const id='i'+nid();H().put('img~'+id,{t:'img',ar:'clear',w:['clear'],d:{u:o.u,w:o.w,h:o.h,n:String(file.name||'').slice(0,120),k:'post',at:Date.now()}});const c=cfg();c.post[d]={on:true,img:id};putCfg(c);render()};i.click()},
     async poster(d){const f=formOf('notice');if(!f)return;const iso=isoOf(d);try{GroveForms.save(await GroveForms.make(f,{locDates:iso?long(iso):'',dates:iso?long(iso):'',today:iso?long(iso):'',title:title(),company:((H().doc.settings)||{}).company||title()},{cover:true}),fileName('Crowd Notice_D'+d))}catch(x){console.error(x);toast('The PDF could not be made. Check your connection and try again.')}},
-    blanksAll,blanksDay,
+    blanksAll,blanksDay,blankPages,
     cf(v){cf=v;render()},csearch(v){cq=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     cpick(id){csel=id;render()},cset,cm,cadd,
     cdup(id){const c=get(id);if(!c||!canEdit())return;const n=Object.assign({},c,{id:'clc~'+nid(),at:Date.now(),st:1});put('clc',n);csel=n.id;render()},
@@ -931,6 +935,7 @@
     open(pg,id){GroveShell.tool('clear',pg);setTimeout(()=>{try{if(!id)return;if(pg==='Releases')rsel=id;else if(pg==='Clearances')csel=id;else if(pg==='Music'&&window.GroveMusic){GroveMusic.pick(id);return}render()}catch(x){}},60)},
     tile(){try{const R=relRows().filter(r=>!r.nn&&!r.gone);const n=R.reduce((s,r)=>s+(r.count||1),0);if(!n&&!all('clc').length)return '';const sg=R.filter(r=>rst(r)===3).length;const c=all('clc').filter(x=>!x.nn);return `${sg} of ${n} signed${c.length?` · ${c.filter(x=>cst(x)===3).length} of ${c.length} cleared`:''}`}catch(x){return ''}},
     missing(d){try{return relRows().filter(r=>!r.nn&&!r.gone&&rst(r)<3&&r.g!=='Crew Deal Memos'&&r.g!=='Locations'&&(r.days||[]).includes(+d)).map(r=>`${r.n}: ${(rForm(r)||{}).n||'release'} not signed`)}catch(x){return []}},
+    bringN(d){return blanks(d).filter(b=>b.n>0).reduce((s,b)=>s+b.n,0)},
     bringHTML(d){const B=blanks(d).filter(b=>b.n>0);if(!B.length)return '';return `<table class="os-t"><tbody>${B.map(b=>`<tr><td><b>${e(b.form.n)}</b></td><td>${e(b.why)}</td><td style="text-align:right">× ${b.n}</td></tr>`).join('')}</tbody></table><div class="os-row"><button class="os-b" onclick="GroveClear.blanksDay(${+d})">Download blanks</button><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`},
     memo(pid){const r=get('clr~dm~'+pid);return r&&!r.nn?RST[Math.max(1,+r.st||1)-1]:r&&r.nn?'Not needed':RST[0]},
     memoSt(pid){const r=get('clr~dm~'+pid)||{};const n=r.nn?0:Math.max(1,Math.min(3,+r.st||1));return {n,label:n?RST[n-1]:'Not needed',on:n===3?(r.on||''):n===2?(r.so||''):''}},

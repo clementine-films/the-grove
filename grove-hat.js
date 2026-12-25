@@ -1291,7 +1291,7 @@
     const F={E,now,td,dk,D,
       dIso:d=>(D[d]||{}).iso||'',
       // P18 (Dec 21): a day the Day Tracker is running reads the tracker's own projection (actual times so far + what is left), not the plan
-      dLen:d=>{const M=safe(()=>window.GroveLive&&GroveLive.has(d)?GroveLive.model(d):null,null);if(M&&M.crewEnd!=null&&M.call!=null)return Math.round(M.crewEnd-M.call);const L=(E.L||{})[d];return L&&L.wrap!=null&&L.call!=null?L.wrap-L.call:null},
+      dLen:d=>{const M=safe(()=>window.GroveLive&&GroveLive.has(d)?GroveLive.ahead(d):null,null);if(M&&M.crewEnd!=null&&M.call!=null)return Math.round(M.crewEnd-M.call);const L=(E.L||{})[d];return L&&L.wrap!=null&&L.call!=null?L.wrap-L.call:null},
       dCall:d=>{const L=(E.L||{})[d];const iso=(D[d]||{}).iso;return iso?isoTs(iso,L&&L.call!=null?L.call:(D[d]||{}).call||0):null},
       upcoming:d=>{const iso=(D[d]||{}).iso;return !iso||iso>=td},
       scDur:(d,sc)=>{const L=(E.L||{})[d];const r=L&&(L.rows||[]).find(x=>x.t==='STRIP'&&String(x.sc)===String(sc));return r?r.dur:null},

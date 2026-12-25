@@ -7,7 +7,41 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## STAGE B (2), BUDGET AND NEEDS LOGIC: BUILT AND LIVE (Dec 24, board-v1798173009). READ THIS FIRST
+## STAGE B (3), SHOOT DAY LOGIC: BUILT AND LIVE (Dec 25, board-v1798194412; shot-plot `shotplot-v24`). READ THIS FIRST
+Her prompt: `design/shootday-logic/PROMPT.md`. **NEXT:** Stage B (4), Hub And Shell bugs (fix-5): `design/hub-logic/PROMPT.md`.
+
+**Decided by Arsh Dhillon, Dec 24**
+1. GS39: a change to a day already being tracked is **offered** in the Day Tracker with Accept or Ignore. The Squeeze counts it at once. Recorded times never move.
+2. GS22: this chat added the Lit tick to what Shot Plot sends.
+3. Until the Script Supervisor tab is built (Stage C), a Difference's choices are on the take's own row in Continuity.
+
+**Closed:** the take log (spec 14's Logic), SY1 to SY6, SY8, SY13, SY15 to SY17, SY19, SY20, SY23, SY25, SY27 to SY38, SY40, SY47 to SY54, SY56, SY57, the Logic half of SY24, the sign-off, rec 107, To Confirm, GS22, GS39, GS50, and GS51 (new: a scene shot before and after lunch counted its pages twice). SY26 was already fixed. SY42 and SY55 never happened again here, before or after.
+
+**How it works**
+- **One take log, `grove-takes.js` (window.GroveTakes).** `os~D.takes` = the paper's side. New record `tkl~D` (area base, edited by live or onset) = the tracker's side: takes, decisions, what became of each shot, takes taken out. `view()` joins them by shot and number. **Every tool reads `GroveTakes.list(h, d)` or `GroveOnset.rec(d).takes`, never the raw records.** Takes from before are read as they are and move with the first change.
+- **Script Desk still reads `os~D.takes`, unchanged.** A tracked take the paper doesn't have is copied there with `mi: 1` by anyone who may edit On-Set Paperwork; The Grove never reads the copies. `ca: 1` on a paper take = its circle came from the phone. Don't take these out while Script Desk reads that record.
+- **Differences:** `GroveOnset.diffs / difList / difCount`. Tracker Only is raised only once the paper has entered takes for that shot and the shot is done.
+- **The Board on a tracked day.** `grove-flow.js` still never changes a day that's started. `seqFlowDay(d, fn)` reads what it would be. `GroveLive.pending(d)` = what differs, `ahead(d)` = the day with it counted (The Squeeze's day length).
+- **Lit.** Shot Plot's `sp~` setups carry `lit: {day: time}`. It ends a Lighting step that was running at that time, once. Unticking changes nothing here. Someone who can edit the Day Tracker has to have it open.
+- **Approved = the Director's and the Producer's signatures.** The second one freezes the DPR (`frz.v` 2), with the tracker's day in `frz.trk`, which Pace and Past Days read. Removing one un-approves. A DPR ticked before this stays as it was; one approved before copies were kept is kept with its old print, planned times included (`asWas`).
+- **DPR counts:** a scene's pages count once, up to its length, and the scene counts when its last part is shot. Cut and omitted scenes leave the total.
+- **Prints:** a time nobody recorded is blank. The scheduled shooting call still prints.
+- **Overtime by person** (`o.otP` = their reasons). Full Crew only when it's everyone's.
+- **Owed** also takes what the Log says wasn't shot, on days not tracked too. A scene with no shots is listed itself and leaves once it's on a later day.
+- **Undo:** never wrap a save in `H.joinStep` to join two records. Two saves from one click are already one step; joinStep adds to the step before it.
+
+**Found on the way and fixed**
+- On a phone, the ⋯ More menu's Absorb and Merge did nothing: the tap also closed them.
+- Two trackers' takes could have one number when one of them can't open On-Set Paperwork. They're numbered in the order shot.
+- Checks out of date: `dpr`, `dprlock` (the Approved tick), `live` (times later than now), `p3` (a rename asks first), `wrtest` (no union line on the sample), `hat7` (Day 5's length), `hat6` and `p13` (the second person had another clock), `spfeed` (Shot Plot is on 8002).
+
+**Not fixed here**
+- **Final Fixes.** `hat6`'s last section stops: it opens Day 5's length decision after its own moves have settled it. The version before does the same. 165 checks before it pass. The check needs a long day of its own.
+- **Screen halves** are in the Ledger's Shoot Day tab for the Shoot Day screens build: the Script Supervisor tab and its Differences filter, To Confirm's look, the DPR day list, Print Blank Log, the packet as a wrap checklist, SY24's look, SY41's pop-up.
+
+**Tested (cloud harness, never her account):** new: `sdlogic` 60 at 1440 and 1280, 54 at 390; `sddpr` 57 at 1440, 1280 and 390; `sdblank` 39 (a new production) at 1440 and 390; `sdold` 13 (a production saved by 83d4814) at 1440 and 390; `sdpeople` 12 (two people, one offline). Shot Plot: `lit` 8, link1 45, link3 20, sps 61, b2ph 58, sd6 42, pic 18, rows 34. Older, at 1440: live 180, dpr 104, dprlock 17, ss65 53, sides 90, links 43, links2 11, hat2 216, hat3 224, hat4 110, hat6 165, hat7 92, hattrk 8, home2 137, slogic 50, blogic 61, gone 52, gonedays 12, prints4 77, prints5 98, prints6 32, prints8 47, sprints 28, p2 69, p3 51, p13 90, p17 17, p18 15, p41 16, wrtest 74, money 42, linkel 26, toolkeys 29, openundo 23, team 11, spok 57. **Not tested:** a real iPhone, iPad or Mac, Safari, a print on paper, a booklet folded by hand, Shot Plot's `rec1` against its oldest version, `p34`, `budlive` and `three` (they need files or a server this workspace doesn't have).
+
+## STAGE B (2), BUDGET AND NEEDS LOGIC: BUILT AND LIVE (Dec 24, board-v1798173009)
 Her prompt: `design/budget-logic/PROMPT.md`. **NEXT:** Stage B (3), Shoot Day Logic (fix-4): `design/shootday-logic/PROMPT.md`.
 
 **Decided by Arsh Dhillon, Dec 24**
@@ -40,7 +74,7 @@ Her prompt: `design/budget-logic/PROMPT.md`. **NEXT:** Stage B (3), Shoot Day Lo
 **Not fixed here**
 - **GS47** stays in Stage B, fix-7 (`press18`, same as before).
 - **GS49, Screen (Stage C, Budget).** At phone size the Cap Solver runs off the right edge: its tabs, the Waiting on the Schedule row's buttons and the Moves table are cut off beside the Analysis side menu, which keeps its laptop width. Same before this build.
-- **GS50, Logic (Stage B, fix-4).** Found in Script Desk Prompt 10: the half-size Sides booklet prints in reading order, so it doesn't fold. Cause: `sheets()` in grove-sides.js pairs pages 1 and 2, 3 and 4. Fix: pair them in folding order, as Script Desk's booklet does since scriptdesk-v57.
+- **GS50, Logic: DONE in Stage B (3).** Found in Script Desk Prompt 10: the half-size Sides booklet prints in reading order, so it doesn't fold. Cause: `sheets()` in grove-sides.js pairs pages 1 and 2, 3 and 4. Fix: pair them in folding order, as Script Desk's booklet does since scriptdesk-v57.
 - **Final Fixes.** Also from Script Desk Prompt 10: undoing, in Script Desk, a removal that came from The Grove brings the element back there but may leave it off here.
 - **Screen halves**, each logged in the Ledger's Budget & Needs tab for the Budget or Production & Set Needs polish build.
 

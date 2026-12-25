@@ -287,7 +287,7 @@ export default async (page,ok,shot,errs)=>{
 
   // ---------- N · an ask, answered by a second signed-in account
   const browser=page.context().browser();const ctx2=await browser.newContext({viewport:{width:W,height:page.viewportSize().height},serviceWorkers:'block',hasTouch:phone,isMobile:phone});
-  await ctx2.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});await ctx2.route(/tile\.openstreetmap|arcgisonline|nominatim|open-meteo|google\.com/,r=>r.fulfill({status:200,contentType:'text/plain',body:''}));
+  /* the second person's page keeps the first one's clock (CLOCK) */{const off=await page.evaluate(()=>Date.now())-Date.now();if(Math.abs(off)>5000)await ctx2.addInitScript(off=>{const D=Date;const N=function(...a){return new.target?(a.length?new D(...a):new D(D.now()+off)):new D(D.now()+off).toString()};N.prototype=D.prototype;N.now=()=>D.now()+off;N.parse=D.parse;N.UTC=D.UTC;window.Date=N},off)}await ctx2.addInitScript(()=>{window.CF_ACCOUNT_TEST={auth:'http://127.0.0.1:9099',fs:true}});await ctx2.route(/tile\.openstreetmap|arcgisonline|nominatim|open-meteo|google\.com/,r=>r.fulfill({status:200,contentType:'text/plain',body:''}));
   const p2=await ctx2.newPage();const errs2=[];p2.on('pageerror',e=>errs2.push(String(e.stack||e)));p2.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load resource|permission|Missing or insufficient/i.test(m.text()))errs2.push(m.text())});
   await p2.goto('http://127.0.0.1:8000/');await p2.waitForFunction(()=>window.CFAccount);
   await p2.evaluate(async e=>{await CFAccount.create(e,'testtest1','Max Reyes')},`max${Date.now()}@example.com`);await p2.reload();await p2.waitForFunction(()=>window.GroveHome&&window.GroveShell,null,{timeout:30000});await p2.waitForTimeout(2000);

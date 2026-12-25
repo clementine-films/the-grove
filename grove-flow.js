@@ -15,7 +15,8 @@
   const H=()=>window.GroveBoard&&GroveBoard.handle();
   const can=()=>{const h=H();return !!h&&h.canEdit(['seq'])};
   const key=r=>String(r.sc)+(r.pt?'#'+r.pt:'');
-  const started=d=>{const h=H(),r=h&&h.get('live~'+d);return !!(r&&r.d&&Object.keys(r.d.st||{}).length)};
+  let force=null;   // a tracked day being read as if it weren't (seqFlowDay)
+  const started=d=>{if(d===force)return false;const h=H(),r=h&&h.get('live~'+d);return !!(r&&r.d&&Object.keys(r.d.st||{}).length)};
   const isB=r=>r.t==='STRIP'||r.t==='DAY'||r.t==='END'?false:true;
   const lab=b=>b.t==='PREP'?'CREW CALL & SET UP':b.t==='WRAP'?'WRAP':b.t==='MEAL'?'MEAL':(b.label||({MOVE:'COMPANY MOVE'}[b.t]||b.t));
   const len=b=>b.t==='HOLD'&&b.until!=null?'u'+b.until:Math.round(b.end-b.start)||0;
@@ -41,7 +42,7 @@
     const tail=[];for(const k in G)G[k]=G[k].filter(r=>{if(r.t==='BAN'&&!r.scn&&kind(r)==='WRAP'){tail.push(r);return false}return true});
     const rest=Object.keys(G).filter(k=>!want.includes(k));return [...head,...want.flatMap(k=>G[k]),...rest.flatMap(k=>G[k]),...tail]}
 
-  window.seqFlow=function(E){if(!PROD||!SEQ||SCN||!E||!can())return false;const was=JSON.stringify([SEQ.days,SEQ.base]);
+  window.seqFlow=function(E){if(!PROD||!SEQ||SCN||!E||(force==null&&!can()))return false;const was=JSON.stringify([SEQ.days,SEQ.base]);
     const ds=Object.keys(BOARD).map(Number).filter(d=>DAYS[d]&&E.L[d]).sort((a,b)=>a-b);const open=ds.filter(d=>!started(d));
     const on={},many=new Set();for(const b of ds)for(const r of BOARD[b])if(r.t==='STRIP'){if(r.pt)many.add(String(r.sc));else on[String(r.sc)]=b}
     // 1 · scenes the Schedule moved, whose shots were only where the Schedule had put them
@@ -80,6 +81,9 @@
     for(const d of open)if(SEQ.days[d]&&SEQ.days[d].rows.some(r=>r.scn&&seqScStale(d,r)))SEQ.days[d].rows=SEQ.days[d].rows.filter(r=>!(r.scn&&seqScStale(d,r)));
     return JSON.stringify([SEQ.days,SEQ.base])!==was};
   const elsewhere=(sc,d)=>{for(const k in SEQ.days)if(+k!==d&&SEQ.days[k].rows.some(r=>r.t==='SHOT'&&scOf(r)===sc))return true;return false};
+  // GS39: what day d's order would be with the Schedule's later changes in it, though the Day Tracker has started that day. Nothing is kept
+  window.seqFlowDay=function(d,fn){if(!SEQ||SCN)return fn();const K=['days','base','inc','wait'],was={};for(const k of K){was[k]=SEQ[k];if(SEQ[k])SEQ[k]=JSON.parse(JSON.stringify(SEQ[k]))}
+    force=+d;try{seqFlow(schedE());return fn()}finally{force=null;for(const k of K)if(was[k]===undefined)delete SEQ[k];else SEQ[k]=was[k]}};
   // the Sequencer just changed the Schedule: what it says now is already in the orders
   window.seqFlowSeen=function(){for(const d in SEQ.days){const L=BOARD[d],sd=SEQ.days[d];if(!L||!sd.so)continue;sd.so=order(L);const {m}=link(L.map(b=>b),sd.rows);for(const [b,r] of m)if(r.bt)r.bp=prev(L,b)}};
 

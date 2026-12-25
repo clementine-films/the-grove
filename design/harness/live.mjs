@@ -63,7 +63,9 @@ await click('tr.lv-curx .lv-lnk:has-text("Step times")',500);
 {const n0=await page.$$eval('.lv-dlg .lv-sx',x=>x.length);ok(n0>=2,'stretches listed',n0);
  const f0=await page.$eval('.lv-dlg .lv-sx input >> nth=1',e=>e.value).catch(()=>null);
  await page.fill('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1','');await page.type('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1','11:58 PM');await page.keyboard.press('Tab');await W(700);
- ok(await page.$eval('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1',e=>e.value)==='11:58 PM','stretch end edited');
+ ok(await page.$eval('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1',e=>e.value==='11:58 PM'&&e.classList.contains('lv-bad')),'SY50: a step end later than now is refused, kept red');
+ {const okT=clockOf(await ev(()=>{const n=new Date();return n.getHours()*60+n.getMinutes()}));await page.fill('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1',okT);await page.keyboard.press('Tab');await W(700);
+ ok(await page.$eval('.lv-dlg .lv-sx >> nth=0 >> input >> nth=1',e=>!e.classList.contains('lv-bad')),'stretch end edited',okT)}
  await click('.lv-dlg .lv-sx >> nth=0 >> button.lv-x',700);ok((await page.$$eval('.lv-dlg .lv-sx',x=>x.length))===n0-1,'stretch removed');
  await click('.lv-dlg button:has-text("Close")',500)}
 // type takes instead
@@ -77,10 +79,11 @@ for(let i=0;i<2;i++){const mm=await M();const cn=mm.cur;await click('tr.lv-curx 
   if(isBan){await click(`tr.lv-ban button:has-text("Start")`,700)}else await click(`${rowSel(m2.rows.find(r=>r.k===nx).name)} button:has-text("Start")`,800);
   m2=await M();ok(m2.cur===nx,'Start makes it current '+i,[m2.cur,nx])}
 // ---- edit a done time; recalculates
-{const mm=await M();const dn=mm.rows.filter(r=>r.state==='done'&&r.tc!=null).pop();const inp=`${rowSel(dn.name)} input.lv-tin[aria-label="Finish time"]`;const f0=dn.f;
- await page.fill(inp,'');await page.type(inp,'11:59 PM');await page.keyboard.press('Tab');await W(800);ok(Math.round((await M()).rows.find(r=>r.k===dn.k).f)===1439,'typed finish time');
+{const mm=await M();const dn=mm.rows.filter(r=>r.state==='done'&&r.tc!=null).shift();const inp=`${rowSel(dn.name)} input.lv-tin[aria-label="Finish time"]`;const f0=dn.f;
+ await page.fill(inp,'');await page.type(inp,'11:59 PM');await page.keyboard.press('Tab');await W(800);ok(Math.abs((await M()).rows.find(r=>r.k===dn.k).f-f0)<.01&&await page.$eval(inp,e=>e.classList.contains('lv-bad')&&e.value==='11:59 PM'),'SY50: a finish later than now is refused, kept red');
+ const f1=Math.floor(f0)-1;await page.fill(inp,clockOf(f1));await page.keyboard.press('Tab');await W(800);ok(Math.round((await M()).rows.find(r=>r.k===dn.k).f)===f1,'typed finish time');
  ok((await M()).rows.find(r=>r.k===mm.cur).s===mm.rows.find(r=>r.k===mm.cur).s,'started shot keeps its stamp');
- await page.fill(inp,'');await page.type(inp,'bad');await page.keyboard.press('Tab');await W(800);ok(Math.round((await M()).rows.find(r=>r.k===dn.k).f)===1439,'bad time refused');
+ await page.fill(inp,'');await page.type(inp,'bad');await page.keyboard.press('Tab');await W(800);ok(Math.round((await M()).rows.find(r=>r.k===dn.k).f)===f1,'bad time refused');
  await page.fill(inp,'');await page.type(inp,clockOf(f0));await page.keyboard.press('Tab');await W(800);ok(Math.abs((await M()).rows.find(r=>r.k===dn.k).f-Math.round(f0))<1,'time back')}
 // ---- ⋯ menu on a later shot: open / close twice
 const later=async()=>{const mm=await M();return mm.rows.filter(r=>r.state==='next'&&r.tc!==undefined&&r.pri)};
@@ -90,8 +93,8 @@ await click(`${rowSel(t1)} .lv-more`,500);await page.mouse.click(30,900);await W
 // rename twice (and back)
 for(const nm of ['14EX','14E2']){await click(`${rowSel(t1)} .lv-more`,500);await click('.lv-menu div:has-text("Rename")',600);await page.fill('#lvRen',nm);await click('.lv-dlg button:has-text("Rename")',800);ok(await has(rowSel(nm)),'renamed '+nm);t1=nm}
 await click(`${rowSel(t1)} .lv-more`,500);await click('.lv-menu div:has-text("Rename")',600);await page.fill('#lvRen','');await click('.lv-dlg button:has-text("Rename")',800);L=await later();t1=L[L.length-1].name;ok(!/X|2$/.test(t1),'empty name goes back',t1);
-// priority chip twice
-for(const p of ['I','E']){await click(`${rowSel(t1)} .lv-pc`,500);await click(`.lv-menu div:has-text("${p==='I'?'If time':'Essential'}")`,700);ok((await M()).rows.find(r=>r.name===t1).pri===p,'priority '+p)}
+// SY47: a planned shot's priority is the Sequencer's: the chip goes there, twice
+for(let i=0;i<2;i++){await click(`${rowSel(t1)} .lv-pc`,1800);ok(await ev(()=>GroveBoard.tool()==='seq'&&page==='Priorities'),'the priority chip opens Priorities '+i);await click('.gtop .gback',1800);ok(await has('.lv-wrap h1:has-text("Today")'),'and back '+i)}
 // add a shot after (twice); placed where added, next letter
 const sc=t1.match(/^\d+/)[0];
 for(let i=0;i<2;i++){await click(`${rowSel(t1)} .lv-more`,500);await click('.lv-menu div:has-text("Add a shot after")',600);const h3=await txt('.lv-dlg h3');await page.fill('#lvAct','Added test '+i);await click('.lv-dlg button.or',800);
@@ -157,7 +160,7 @@ await click('.lv-pop button:has-text("Add") >> nth=0',900);ok(await has('.lv-tag
 await tool('seq','Owed');const owN2=await page.$$eval('.lv-wrap tbody tr:not(.lv-scr)',x=>x.length).catch(()=>0);ok(owN2===owN-1,'added owed shot leaves the list',[owN,owN2]);
 if(owN2>0){await click('.lv-wrap button:has-text("Cut from the film") >> nth=0',900);const owN3=await page.$$eval('.lv-wrap tbody tr:not(.lv-scr)',x=>x.length).catch(()=>0);ok(owN3===owN2-1,'cut leaves the list')}
 // ---- Priorities
-await tool('seq','Priorities');ok(await has('.lv-wrap h1:has-text("Priorities")'),'Priorities page');
+await tool('seq','Priorities');ok(await has('.lv-wrap h1:has-text("Priorities")'),'Priorities page');await ev(()=>GroveLive.prAll(false));await W(300);
 for(let i=0;i<2;i++){await click('tr.lv-scr:has-text("Sc 14")',500);ok(await has('tr:has-text("14C") .lv-seg'),'scene opens '+i);await click('tr.lv-scr:has-text("Sc 14")',500);ok(!(await has('tr:has-text("14C") .lv-seg')),'scene closes '+i)}
 for(let i=0;i<2;i++){await click('.lv-cnt .lv-lnk:has-text("Open all")',500);ok((await page.$$('tr.lv-scr')).length<=(await page.$$('.lv-seg')).length,'open all '+i);await click('.lv-cnt .lv-lnk:has-text("Close all")',500);ok(!(await has('.lv-seg')),'close all '+i)}
 await click('tr.lv-scr:has-text("Sc 14")',500);

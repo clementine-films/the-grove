@@ -390,7 +390,7 @@
     const left=q-sq-N.reduce((s,n)=>s+(+n.q||1),0);if(left>0)P.push(`<b style="color:#b00012">Short ${left}</b>`);const t=P.join(' · ');return items.length&&canEdit()?`<a style="cursor:pointer;color:inherit" title="Match to school gear" onclick="GroveNeeds.match('${it.id}')">${t||'Match'}</a>`:t}
   function extraGear(dept){const ids=new Set(seqGear().flatMap(gids));return needs().filter(n=>n.gear&&!n.cut&&SEQDEPT[n.dept]===dept&&!(n.gk&&ids.has(n.gk))).map(n=>({name:n.n,q:n.q??1,text:`${SW[n.src||'rent']} · ${LAD[n.src||'rent'][st(n)-1]}`,id:n.id}))}
 
-  function onSet(d){const ids=new Set(seqGear().flatMap(gids));return needs().filter(n=>n.gear&&!n.cut&&!(n.gk&&ids.has(n.gk))&&daysOf(n).includes(+d)).map(n=>({id:n.id,name:n.n,q:+n.q||1,dept:SEQDEPT[n.dept]||'Camera'}))}
+  function onSet(d){const ids=new Set(seqGear().flatMap(gids));return needs().filter(n=>n.gear&&!n.cut&&!(n.gk&&ids.has(n.gk))&&daysOf(n).includes(+d)).map(n=>({id:n.id,name:n.n,q:+n.q||1,dept:SEQDEPT[n.dept]||'Camera',rent:n.src==='rent',from:String(n.from||'').trim()}))}
 
   // what the Equipment line needs sourced now vs what this need holds. A drop on something already booked is only flagged.
   function gearDiff(n,it,c){const want=Math.max(0,(+it.q||0)-schoolFor(it,c).q-onLine(it).filter(x=>x.id!==n.id).reduce((s,x)=>s+(+x.q||1),0)),have=+n.q||1;if(want===have||n.gig===want)return null;return {want,d:want-have,flag:want<have&&st(n)>=3}}

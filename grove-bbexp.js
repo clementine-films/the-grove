@@ -239,7 +239,8 @@
   // bbx.dpr); every other date is a ledger line (bbx.ex). Moving the date moves it. Amounts on a DPR stay the DPR's.
   const META=['acct','card','for','retBy','retDone','ret','img','kind','mi','from','to','rc','dep','reimb','nd'];
   function dayPay(d){const h=H();return Object.assign({rows:[]},clone((h&&h.sens('dprpay~'+d))||{}))}
-  function putPay(d,o){H().sensPut('dprpay~'+d,'money',o)}
+  // SY13: never written before the saved payments have arrived
+  function putPay(d,o){if(!H()._sensIn.money)return;H().sensPut('dprpay~'+d,'money',o)}
   function moneyOK(){const h=H();return !!h&&h.sensCan('money','e')}
   function addPurchase(o,x){const k=o.est?null:shootDay(o.dt);const id=o.id||nid();o=Object.assign({},o);delete o.id;
     if(k){const p=dayPay(k);p.rows.push({id,to:o.ven||'',what:o.desc||'',amt:o.amt===''||o.amt==null?'':String(o.ret?Math.abs(o.amt):o.amt),rc:''});putPay(k,p);

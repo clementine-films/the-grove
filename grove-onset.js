@@ -42,9 +42,10 @@
 
   // ---------- records
   const blankDay=()=>({takes:[],chars:{},notes:'',who:{},in:{},printed:{},camh:{},cards:{},rolls:{},snd:{h:{},files:null,wish:[],by:'',t:''},
-    eq:{t:{},x:[],by:{},loss:[]},loc:{},inc:[],skins:{},log:{},logNote:''});
-  function rec(d){const h=H();const r=h&&h.get('os~'+d);return Object.assign(blankDay(),r&&r.d?clone(r.d):{})}
-  function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('os~'+d,{t:'os',ar:'onset',w:['onset'],d:o})}
+    eq:{t:{},x:[],by:{},loss:[]},loc:{},inc:[],skins:{},log:{},logNote:'',un:[],cf:{}});
+  // takes = the one take log: this side's and the Day Tracker's, as one list (grove-takes.js); saving puts each part back on its own side
+  function rec(d){const h=H();const r=h&&h.get('os~'+d);const o=Object.assign(blankDay(),r&&r.d?clone(r.d):{});if(h&&r!==undefined){const V=GroveTakes.view(h,d,camIds());o.takes=V.takes;o._v=JSON.stringify(V.takes);o._h=V.hid}return o}
+  function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('os~'+d,{t:'os',ar:'onset',w:['onset'],d:GroveTakes.split(h,d,o)})}
   function mut(d,fn,keep){if(!canEdit()){toast('You can view On-Set Paperwork, not change it');return}const o=rec(d);if(fn(o)===false)return;put(d,o);if(!keep)render()}
   const defCfg=()=>({cams:[{id:'A',fmt:(typeof SEQ!=='undefined'&&SEQ.t&&SEQ.t.fmt==='Film')?'Film':'Digital',lvl:'simple'}],tk:5,xp:0,who:{},er:{steward:'',kit:'',school:''},pk:{},snd:{rec:'',rate:''}});
   // drive columns for the Cards table: the drives named in Post Schedule › Hand-off (each keeps its own key d1, d2, d3…),
@@ -92,14 +93,19 @@
   function blocks(d){const o=rec(d);const out=[];
     for(const p of planned(d))out.push({key:p.id,sid:p.id,sh:p.sh,sc:String(p.sh.sc),name:String(p.sh.sh),takes:o.takes.filter(t=>t.s===p.id).sort((x,y)=>x.n-y.n),plan:true});
     const un=new Map();for(const t of o.takes){if(t.s&&out.some(b=>b.sid===t.s))continue;const k='u:'+t.sc+'|'+t.sh;if(!un.has(k))un.set(k,{key:k,sid:'',sh:null,sc:String(t.sc||''),name:String(t.sh||''),takes:[],plan:false});un.get(k).takes.push(t)}
+    for(const x of o.un||[]){const k='u:'+x.sc+'|'+x.sh;if(un.has(k)||out.some(b=>b.sc===String(x.sc)&&b.name===String(x.sh)))continue;un.set(k,{key:k,sid:'',sh:null,sc:String(x.sc),name:String(x.sh),takes:[],plan:false,un:x.id})}
     for(const b of un.values()){b.takes.sort((x,y)=>x.n-y.n);out.push(b)}return out}
   const camIds=()=>cfg().cams.map(c=>c.id);
-  function newTake(o,b,n,prev){const c=camIds();const t={id:nid(),s:b.sid||'',sc:b.sc,sh:b.name,...(b.sid&&(SEQ.shots[b.sid]||{}).sd?{sd:SEQ.shots[b.sid].sd}:{}),n,c:false,t:null,fr:'',act:'',dir:'',note:'',cams:prev?prev.cams.slice():c.slice(),cm:{}};
+  function newTake(o,b,n,prev){const c=camIds();const t={id:nid(),s:b.sid||'',sc:b.sc,sh:b.name,...(b.sid&&(SEQ.shots[b.sid]||{}).sd?{sd:SEQ.shots[b.sid].sd}:{}),n,o:1,c:false,t:null,fr:'',act:'',dir:'',note:'',cams:prev?prev.cams.slice():c.slice(),cm:{}};
     if(prev)for(const k of t.cams){const p=(prev.cm||{})[k]||{};t.cm[k]={card:p.card||'',lens:p.lens||'',stop:p.stop||'',filt:p.filt||'',iso:p.iso||'',shut:p.shut||''}}
     else{// a camera's card or roll carries on from its last take of the day
       for(const k of t.cams){const last=o.takes.filter(x=>(x.cams||[]).includes(k)&&(x.cm||{})[k]&&x.cm[k].card).pop();t.cm[k]={card:last?last.cm[k].card:''}}}
     o.takes.push(t);return t}
   function findBlock(d,key){return blocks(d).find(b=>b.key===key)}
+  // Differences: where the Day Tracker and the paper log say something different about a take (decided on the take's own row)
+  const isoNow=()=>{const t=new Date(),p=n=>String(n).padStart(2,'0');return `${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`};
+  const dayOver=d=>{const i=(DAYS[d]||{}).iso;return !!i&&i<isoNow()};
+  function diffsOf(d){try{const F=tracked(d)&&GroveLive.fin?GroveLive.fin(d):null;return GroveTakes.diffs(d,{over:F?F.over:dayOver(d),done:s=>!!(F&&F.done[s])},H())}catch(x){console.error(x);return {}}}
 
   // ---------- the Script Supervisor's Log: the one place a scene's status is set (1.8, Shoot 65, agreed Dec 20)
   // Complete · Part · Not shot · Omitted, with Why. Until someone sets it, the status is worked out (shown dashed) and counts:
@@ -107,8 +113,8 @@
   // The DPR's Script Progress and Scheduled Scenes only show it (GroveDPR reads logRows).
   const LOGST=['Complete','Part','Not shot','Omitted'];
   function seqShots(d){const sd=SEQ&&SEQ.days&&SEQ.days[d];if(!sd)return [];return (sd.rows||[]).filter(r=>r.t==='SHOT'&&SEQ.shots[r.id]).map(r=>SEQ.shots[r.id])}
-  function trackSt(d,sc){let L=null;try{L=tracked(d)?GroveLive.facts(d):null}catch(x){}if(!L)return null;const sh=seqShots(d).filter(s=>String(s.sc)===sc);if(!sh.length)return null;
-    if(sh.every(s=>L.cut[s.id]))return 'Omitted';const m=sh.map(s=>L.sh[s.id]);if(!m.some(Boolean))return null;
+  function trackSt(d,sc){let L=null;try{L=tracked(d)?GroveLive.facts(d):null}catch(x){}if(!L)return null;const m=(L.by&&L.by[sc])||[];if(!m.length)return null;
+    if(m.every(x=>x==='Cut'))return 'Omitted';if(!m.some(Boolean))return null;for(let i=0;i<m.length;i++)if(m[i]==='Cut')m[i]='Not shot';
     if(m.every(x=>x==='Not shot'))return 'Not shot';if(m.every(x=>x==='Shot'))return 'Complete';return m.some(x=>x==='Shot')?'Part':null}
   function logRows(d){const o=rec(d);const P_=planned(d);const B=blocks(d);
     return scenesOf(d).map(sc=>{const pl=P_.filter(p=>String(p.sh.sc)===sc);const bl=B.filter(b=>b.sc===sc);const tk=bl.flatMap(b=>b.takes);
@@ -137,26 +143,32 @@
       rolls:c.cams.filter(cm=>cm.fmt==='Film').flatMap(cm=>usedCards(o,cm.id).map(n=>Object.assign({cam:cm.id,n},(o.rolls[cm.id]||{})[n]||{}))),
       screen:rows.reduce((s,r)=>s+(r.rt||0),0),
       fileRange:files.length?`${files[0].f}–${files.at(-1).f}`:''}}
+  const onTake=(o,cam,n)=>o.takes.some(t=>(t.cams||[]).includes(cam)&&String(((t.cm||{})[cam]||{}).card||'').trim()===n);
+  const cdX=(o,cam,n)=>`<td class="os-x">${canEdit()&&!onTake(o,cam,n)?`<button title="Remove" aria-label="Remove ${e(n)}" onclick="GroveOnset.cardDel('${cam}',${a(n)})">×</button>`:''}</td>`;
   function usedCards(o,cam){const L=[];for(const t of o.takes){if(!(t.cams||[]).includes(cam))continue;const n=String(((t.cm||{})[cam]||{}).card||'').trim();if(n&&!L.includes(n))L.push(n)}
     for(const n of Object.keys(o.cards[cam]||{}).concat(Object.keys(o.rolls[cam]||{})))if(!L.includes(n)&&String(n).trim())L.push(n);return L}
 
   // the sound card's drive ticks live on the Sound Report (1.8, Shoot 74); before that they were ticked in Post Schedule › Hand-off
   function sdk(d,s){if(s&&s.dk)return s.dk;const n=String(((s&&s.h)||{}).card||'').trim();if(!n)return {};try{const R=window.GrovePost?GrovePost.rec():null;return Object.assign({},((R&&R.sd)||{})[d+':'+n]||{})}catch(x){return {}}}
-  // ---------- sound: room tone pre-listed per location
+  // ---------- sound: room tone pre-listed per set (a scene with no set yet: its location)
+  function setsOf(d){const out=[];for(const sc of scenesOf(d)){const s=S[sc]||{};const n=String(s.set||'').trim()||s.loc;if(!n)continue;const k=(s.loc||'')+'|'+n;if(!out.some(x=>x.k===k))out.push({k,n,loc:s.loc||''})}
+    for(const x of out)if(x.loc&&out.some(y=>y!==x&&y.n===x.n))x.n+=`, ${x.loc}`;return out.length?out:locsOf(d).map(n=>({k:n,n,loc:n}))}
   function sound(d,o){o=o||rec(d);const s=o.snd||{};let files=Array.isArray(s.files)?s.files:null;
-    if(!files)files=locsOf(d).map(n=>({id:'rt:'+n,f:'',sc:'',type:'RT',desc:`Room tone · ${n}`,mic:'',len:'',circ:false,note:''}));
-    return Object.assign({h:{},wish:[],by:'',t:''},s,{files})}
+    // SY25: one room tone row per set of the day, built each time; a row someone typed in stays with its set, and so does any row added by hand
+    const auto=f=>String(f.id||'').startsWith('rt:'),used=f=>['f','sc','mic','len','note'].some(k=>String(f[k]||'').trim())||f.circ||(f.ed&&String(f.desc||'').trim());
+    const no=s.no||[],sets=setsOf(d).filter(x=>!no.includes('rt:'+x.k));const had=files||[];const keep=had.filter(f=>!auto(f)||used(f)||sets.some(x=>'rt:'+x.k===f.id));
+    const miss=sets.filter(x=>!keep.some(f=>f.id==='rt:'+x.k)).map(x=>({id:'rt:'+x.k,f:'',sc:'',type:'RT',desc:`Room tone · ${x.n}`,mic:'',len:'',circ:false,note:''}));
+    let at=0;while(at<keep.length&&auto(keep[at]))at++;files=keep.slice(0,at).concat(miss,keep.slice(at));
+    return Object.assign({h:{},wish:[],by:'',t:''},s,{files:files.map(f=>Object.assign({},f))})}
 
   // ---------- equipment: the Sequencer's Equipment, in her checklist's groups
-  const EQG=['CAMERA','LENSES & FILTERS','SUPPORT','GRIP & ELECTRIC','SOUND','POWER','SFX','VIDEO VILLAGE','SAFETY','PRODUCTION'];
-  function eqGroup(it){const n=String(it.name||'');if(/battery|v-?lock|stinger|extension|generator|power|distro|cable|cord/i.test(n))return 'POWER';
-    if(it.dept==='Camera'){if(/lens|\d\s*mm\b|filter|\bnd\b|polar|diopter|matte box/i.test(n))return 'LENSES & FILTERS';if(/sticks|legs|hi-?hat|slider|dolly|gimbal|steadicam|jib|crane|tripod|rig\b|mount|easy ?rig|apple box|shoulder/i.test(n))return 'SUPPORT';return 'CAMERA'}
-    if(it.dept==='Grip'||it.dept==='Electric')return 'GRIP & ELECTRIC';if(it.dept==='Sound')return 'SOUND';if(it.dept==='SFX')return 'SFX';if(it.dept==='Video Village')return 'VIDEO VILLAGE';return 'PRODUCTION'}
+  const EQG=['RENTALS','DEPARTMENT GEAR','SHOTS'];const EQN={RENTALS:'Rentals','DEPARTMENT GEAR':'Department Gear',SHOTS:'Shots'};
+  const EQP=['CAMERA','LENSES & FILTERS','SUPPORT','GRIP & ELECTRIC','SOUND','POWER','SAFETY','PRODUCTION'];
   function eqItems(d,o){o=o||rec(d);const out=[];const G=(SEQ.gear&&SEQ.gear.items)||{};
-    for(const [id,it] of Object.entries(G)){if(it.hide)continue;const onDay=eqOn(it,d);if(!onDay)continue;out.push({k:'g:'+id,name:it.name,q:onDay,g:eqGroup(it)})}
+    for(const [id,it] of Object.entries(G)){if(it.hide)continue;const onDay=eqOn(it,d);if(!onDay)continue;out.push({k:'g:'+id,name:it.name,q:onDay,g:'SHOTS'})}
     // gear that's only in Production & Set Needs, on the days it's needed (BD57)
-    try{if(window.GroveNeeds)for(const n of GroveNeeds.onSet(d))out.push({k:'n:'+n.id,name:n.name,q:n.q,g:eqGroup(n)})}catch(x){console.error(x)}
-    for(const x of o.eq.x||[])out.push({k:'x:'+x.id,name:x.name,q:x.q||1,g:x.g||'PRODUCTION',x:true});
+    try{if(window.GroveNeeds)for(const n of GroveNeeds.onSet(d))out.push({k:'n:'+n.id,name:n.name,q:n.q,g:n.rent?'RENTALS':'DEPARTMENT GEAR',from:n.rent?n.from:''})}catch(x){console.error(x)}
+    for(const x of o.eq.x||[])out.push({k:'x:'+x.id,name:x.name,q:x.q||1,g:EQG.includes(x.g)?x.g:'DEPARTMENT GEAR',x:true});
     return out.sort((p,q)=>EQG.indexOf(p.g)-EQG.indexOf(q.g)||String(p.name).localeCompare(String(q.name)))}
 
   // ---------- skins: the day's background and stand-ins, grouped by role
@@ -243,11 +255,13 @@
       return `<label class="os-pk"><input type="checkbox" ${p.on?'checked':''} onchange="GroveOnset.pk('${k}','on',this.checked)"> <b>${e(n)}</b><span>×</span><input type="number" min="1" max="20" value="${p.n}" onchange="GroveOnset.pk('${k}','n',this.value)" aria-label="Copies of ${e(n)}">${each>1?`<i>each, ${each} ${k==='cam'?'cameras':'locations'}</i>`:''}${k==='pc'?'<i>producer only</i>':''}</label>`}).join('');
     const prS=SD&&sdSc.length?`<label class="os-pk"><input type="checkbox" ${sdOn?'checked':''} onchange="GroveOnset.pk('sides','on',this.checked)"> <b>Sides</b><i>sets and copies on <a onclick="GroveOnset.go('sides')">Sides</a></i></label>`:'';
     const prL=LP&&sdSc.length?`<label class="os-pk"><input type="checkbox" ${pk('lined').on?'checked':''} onchange="GroveOnset.pk('lined','on',this.checked)"> <b>Lined Script</b><span>×</span><input type="number" min="1" max="20" value="${pk('lined').n}" onchange="GroveOnset.pk('lined','n',this.value)" aria-label="Copies of the lined script"></label>`:'';
+    const nB=(()=>{try{return window.GroveClear&&GroveClear.bringN?GroveClear.bringN(d):0}catch(x){return 0}})();
+    const prB=nB?`<label class="os-pk"><input type="checkbox" ${pk('blanks').on?'checked':''} onchange="GroveOnset.pk('blanks','on',this.checked)"> <b>Blank Forms To Bring</b><i>${plural(nB,'copy','copies')}</i></label>`:'';
     return `${top("The Day's Packet",'',`<button class="os-b" onclick="GroveOnset.binder()">Blank forms for the binder</button>`)}
       ${m?`<p class="os-lead">Crew call ${e(clk(m.crewCall))}</p>`:''}
       <table class="os-t os-pkt"><thead><tr><th>Form · Who Fills It</th><th>Status</th><th>Pre-Filled With</th><th>Gives The DPR</th><th></th></tr></thead><tbody>${rows}${sdRow}${lnRow}</tbody></table>
         <div class="os-note">${inc}</div>
-      <div class="os-grid3"><div class="os-card"><h3>Print The Packet</h3>${pr}${prS}${prL}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button>${GrovePrint.bwToggle()}</div></div>
+      <div class="os-grid3"><div class="os-card"><h3>Print The Packet</h3>${pr}${prS}${prL}${prB}<div class="os-row"><button class="os-b o" onclick="GroveOnset.printPacket()">Print packet</button>${GrovePrint.bwToggle()}</div></div>
         <div class="os-card dk"><h3>Feeds the DPR · Day ${d}</h3>${feedHTML(F)}<button class="os-b" onclick="GroveShell.tool('dpr','Daily Reports')">Open the DPR</button></div>
         <div class="os-card"><h3>Still Missing Before Wrap</h3>${miss.length?miss.map(x=>`<div class="os-miss">${e(x)}</div>`).join(''):'<div class="os-ok">Nothing flagged yet.</div>'}</div></div>
       ${(()=>{let b='';try{b=window.GroveClear?GroveClear.bringHTML(d):''}catch(x){}return `<div class="os-card"><h3>Blank Forms To Bring</h3>${b||`<div class="os-row"><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`}</div>`})()}`}
@@ -271,25 +285,31 @@
     return out}
 
   // ---------- Continuity
+  // a take's difference, with its choices, right under the take
+  const shN=(sc,sh)=>e((typeof scBase==='function'?scBase(sc):sc)+String(sh||''));
+  function difRow(t,x,n){const b=(v,l)=>`<button class="os-mini" ${dis()} onclick="GroveOnset.decide(${a(t.id)},'${x.k}',${a(v)})">${l}</button>`;
+    const D={to:['Tracker Only',b('keep','Keep')+b('fs','False Start')+b('rm','Remove')],po:['Paper Only',b('keep','Keep')+b('rm','Remove')],
+      t:['Times Differ',b('tr','Use Tracker · '+e(clk(x.tr)))+b('pa','Use Paper · '+e(clk(x.pa)))],c:['Circle Differs',b(1,'Circled')+b(0,'Not Circled')],
+      s:['Shot Differs',x.pa&&x.k==='s'?b('pa','Paper · '+shN(...x.pa))+b('tr','Tracker · '+shN(...x.tr)):'']}[x.k];
+    return `<tr class="os-dif" data-dif="${e(t.id)}:${x.k}"><td></td><td colspan="${n-1}"><b>Take ${t.n} · ${D[0]}</b> ${D[1]}</td></tr>`}
   const tracked=d=>{try{return !!(window.GroveLive&&GroveLive.has(d))}catch(x){return false}};
   function contHTML(){const d=day;const o=rec(d);const B=blocks(d);const cams=cfg().cams;const multi=cams.length>1;
-    const row=(b,t,i,virt)=>{const key=b.key;const tid=virt?'v:'+key:t.id;const fn=k=>`GroveOnset.tk(${a(key)},${a(tid)},'${k}',this.value)`;const sug=b.sh?[b.sh.lens,typeTxt(b.sh)].filter(Boolean).join(' '):'';
+    const DF=diffsOf(d);const row=(b,t,i,virt)=>{const key=b.key;const tid=virt?'v:'+key:t.id;const fn=k=>`GroveOnset.tk(${a(key)},${a(tid)},'${k}',this.value)`;const sug=b.sh?[b.sh.lens,typeTxt(b.sh)].filter(Boolean).join(' '):'';
       const kd=`GroveOnset.key(event,${a(key)},${a(tid)})`;
       return `<tr><td class="os-tn"><button class="os-circ ${t&&t.c?'on':''}" data-tk="${e(tid)}" ${dis()} title="Circle this take" onclick="GroveOnset.tk(${a(key)},${a(tid)},'c')">${t?t.n:1}</button></td>
-        <td>${inp(tid+':t',t&&t.t!=null?clk(t.t):'',fn('t'),{w:'78px',label:'Time',key:kd})}</td>
+        <td>${inp(tid+':t',t&&t.t!=null?clk(t.t):'',fn('t'),{w:'78px',label:'Time',key:kd,cls:t&&t.cut&&!(t._&&t._.dt==='pa')?'os-sugi':''})}</td>
         ${multi?`<td class="os-cams">${cams.map(c=>`<button class="os-cm ${(t?t.cams:cams.map(x=>x.id)).includes(c.id)?'on':''}" ${dis()} onclick="GroveOnset.tk(${a(key)},${a(tid)},'cam','${c.id}')">${c.id}</button>`).join('')}</td>`:''}
         <td>${inp(tid+':fr',t?t.fr:'',fn('fr'),{ph:sug,label:'Lens / framing',key:kd})}</td><td>${inp(tid+':act',t?t.act:'',fn('act'),{label:'Action covered',key:kd})}</td>
         <td>${inp(tid+':dir',t?t.dir:'',fn('dir'),{w:'110px',label:'Screen direction / eyeline',key:kd})}</td><td>${inp(tid+':note',t?t.note:'',fn('note'),{label:'Continuity notes',key:kd})}</td>
-        <td class="os-x">${t&&!virt&&canEdit()?`<button title="Remove this take" aria-label="Remove take" onclick="GroveOnset.tkDel(${a(t.id)})">×</button>`:''}</td></tr>`};
-    let h=top('Continuity','cont',contTab==='daily'?pbtn('log','Print the daily log','filled'):printBtns('cont'));
+        <td class="os-x">${t&&!virt&&canEdit()?`<button title="Remove this take" aria-label="Remove take" onclick="GroveOnset.tkDel(${a(t.id)})">×</button>`:''}</td></tr>${t&&DF[t.id]?DF[t.id].map(x=>difRow(t,x,multi?8:7)).join(''):''}`};
+    let h=top('Continuity','cont',contTab==='daily'?pbtn('log','Print blank for the day','blank')+pbtn('log','Print the daily log','filled'):printBtns('cont'));
     h+=`<div class="os-tabs">${[['shots','Shot Log'],['daily','Daily Log']].map(([k,l])=>`<button class="${contTab===k?'on':''}" onclick="GroveOnset.contTab('${k}')">${l}</button>`).join('')}</div>`;
     if(contTab==='daily')return h+logBody();
-    const TR=tracked(d);
     h+=`<p class="os-lead">${B.some(b=>b.plan)?'':'This day isn’t sequenced yet. '}Click a take number to circle it.</p>`;
     h+=`<table class="os-t os-log"><thead><tr><th style="width:54px">Take</th><th style="width:88px">Time</th>${multi?'<th style="width:'+(cams.length*30+10)+'px">Cam</th>':''}<th>Lens / Framing</th><th>Action Covered</th><th style="width:120px">Screen Dir / Eyeline</th><th>Continuity Notes</th><th style="width:26px"></th></tr></thead>`;
-    for(const b of B){h+=`<tbody><tr class="os-bh"><td colspan="${multi?8:7}"><b>Sc ${e(b.sc)} / ${e(b.sc+b.name)}</b>${b.sh?` · ${e([typeTxt(b.sh),b.sh.lens,b.sh.act].filter(Boolean).join(' · '))}`:' · <i>unplanned</i>'}${TR?'':`<button class="os-add" ${dis()} onclick="GroveOnset.addTake(${a(b.key)})">+ Take</button>`}</td></tr>`;
+    for(const b of B){h+=`<tbody><tr class="os-bh"><td colspan="${multi?8:7}"><b>Sc ${e(b.sc)} / ${e(b.sc+b.name)}</b>${b.sh?` · ${e([typeTxt(b.sh),b.sh.lens,b.sh.act].filter(Boolean).join(' · '))}`:' · <i>unplanned</i>'}<button class="os-add" ${dis()} onclick="GroveOnset.addTake(${a(b.key)})">+ Take</button>${b.un&&canEdit()?`<button class="os-add" style="margin-right:6px" aria-label="Remove shot ${e(b.sc+b.name)}" onclick="GroveOnset.unDel(${a(b.un)})">Remove</button>`:''}</td></tr>`;
       h+=b.takes.length?b.takes.map((t,i)=>row(b,t,i)).join(''):row(b,null,0,true);h+='</tbody>'}
-    h+=`</table>${TR?'':`<div class="os-unpl"><b>Unplanned shot</b> Sc ${inp('un:sc',unSc,"GroveOnset.un('sc',this.value)",{w:'64px',label:'Scene'})} Shot ${inp('un:sh',unSh,"GroveOnset.un('sh',this.value)",{w:'64px',label:'Shot'})}<button class="os-b" ${dis()} onclick="GroveOnset.addUn()">Add shot</button></div>`}`;
+    h+=`</table><div class="os-unpl"><b>Unplanned shot</b> Sc ${inp('un:sc',unSc,"GroveOnset.un('sc',this.value)",{w:'64px',label:'Scene'})} Shot ${inp('un:sh',unSh,"GroveOnset.un('sh',this.value)",{w:'64px',label:'Shot'})}<button class="os-b" ${dis()} onclick="GroveOnset.addUn()">Add shot</button></div>`;
     // character continuity
     const m=M(d);const ch=[];if(m)for(const r of m.scenes)for(const k of r.cast||[]){const c=CAST[k];if(c)ch.push({key:`${r.sc}|${c.ch}`,sc:String(r.sc),ch:c.ch})}
     for(const k of Object.keys(o.chars))if(!ch.some(x=>x.key===k)){const [sc,c]=k.split('|');ch.push({key:k,sc,ch:c})}
@@ -300,11 +320,14 @@
     return h}
 
   // ---------- Camera Reports
+  // SY49: a camera's header is set once in Paperwork Setup and carries to every day; a value typed on a day is that day's only
+  const HDF=['body','mag','stock','asa','media','codec','fps','op'];
+  function camHd(o,cm){const out=Object.assign({},cm.hd||{});const own=o.camh[cm.id]||{};for(const k in own)if(String(own[k]??'').trim())out[k]=own[k];return out}
   function camHTML(){const d=day;const o=rec(d);const C=cfg().cams;if(!C.some(c=>c.id===camSel))camSel=C[0].id;const cm=C.find(c=>c.id===camSel);const film=cm.fmt==='Film',full=cm.lvl==='full';
-    const hh=o.camh[cm.id]||{};const hf=(k,l,w)=>`<label class="os-f"><span>${l}</span>${inp('ch:'+k,hh[k],`GroveOnset.camH('${cm.id}','${k}',this.value)`,{w,label:l})}</label>`;
+    const own=o.camh[cm.id]||{},hh=camHd(o,cm);const hf=(k,l,w)=>`<label class="os-f"><span>${l}</span>${inp('ch:'+k,hh[k],`GroveOnset.camH('${cm.id}','${k}',this.value)`,{w,label:l,cls:hh[k]&&!own[k]?'os-sugi':''})}</label>`;
     let h=top('Camera Report','cam',printBtns('cam'));
     h+=`<div class="os-tabs">${C.map(c=>`<button class="${c.id===camSel?'on':''}" onclick="GroveOnset.cam('${c.id}')">${c.id} cam · ${c.fmt}</button>`).join('')}<a onclick="GroveOnset.goPage('Paperwork Setup')">Paperwork Setup</a></div>`;
-    h+=`<div class="os-hf">${film?hf('roll','Roll #','80px')+hf('mag','Mag #','80px')+hf('stock','Stock / Emulsion #','150px')+hf('asa','ASA / EI','70px'):''}${hf('body','Camera','140px')}${hf('fps','Frame rate','70px')}${!film&&full?hf('codec','Codec / Res.','140px'):''}</div>`;
+    h+=`<div class="os-hf">${film?hf('roll','Roll #','80px')+hf('mag','Mag #','80px')+hf('stock','Stock / Emulsion #','150px')+hf('asa','ASA / EI','70px'):''}${hf('body','Camera','140px')}${hf('fps','Frame rate','70px')}${!film?hf('media','Media Type','120px'):''}${!film&&full?hf('codec','Codec / Res.','140px'):''}${hf('op','Operator','140px')}</div>`;
     const ks=['card','lens','stop'].concat(full?(film?['filt','c0','c1','ft']:['filt','iso','shut']):[]).concat(['note']);
     const LB={card:film?'Roll':'Card',lens:'Lens (mm)',stop:'T-Stop',filt:'Filter',iso:'ISO / WB',shut:'FPS / Shutter',c0:'Counter start',c1:'Counter end',ft:'Footage',note:'Notes'};
     const B=blocks(d).map(b=>Object.assign({},b,{takes:b.takes.filter(t=>(t.cams||[]).includes(cm.id))})).filter(b=>b.takes.length);
@@ -313,10 +336,10 @@
       :empty(`No takes for ${cm.id} cam yet. <a onclick="GroveOnset.goPage('Continuity')">Continuity</a>`);
     // Cards (digital) or Rolls & Lab (film)
     const used=usedCards(o,cm.id);
-    if(!film){const X=o.cards[cm.id]||{};h+=`<h2 class="os-h2">Cards</h2>${used.length?`<table class="os-t"><thead><tr><th>Card</th><th style="width:70px">GB</th>${drives().map(D=>`<th style="width:80px">${e(D.n)}</th>`).join('')}<th style="width:70px">Checked</th><th>By</th><th style="width:90px">Time</th><th style="width:90px">Cleared To Reuse</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.card('${cm.id}',${a(n)},'${k}'`;
-      return `<tr><td><b>${e(n)}</b></td><td>${inp('cd:'+n+':gb',x.gb,f('gb')+',this.value)',{label:'Gigabytes'})}</td>${drives().map(D=>`<td>${tick(x[D.k],f(D.k)+')',`Card ${n} on ${D.n}`)}</td>`).join('')}<td>${tick(x.chk,f('chk')+')','Checked')}</td><td>${inp('cd:'+n+':by',x.by,f('by')+',this.value)',{label:'Checked by'})}</td><td>${inp('cd:'+n+':t',x.t!=null?clk(x.t):'',f('t')+',this.value)',{label:'Time'})}</td><td>${tick(x.clr,f('clr')+')','Cleared to reuse')}</td></tr>`}).join('')}</tbody></table>`:empty('No cards yet.')}`}
-    else{const X=o.rolls[cm.id]||{};h+=`<h2 class="os-h2">Rolls &amp; Lab</h2>${used.length?`<table class="os-t"><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good Ft</th><th>NG Ft</th><th>Waste Ft</th><th>Short End Ft</th><th>Canned &amp; Labeled</th><th>Sent To Lab · When / By</th><th>Lab Received</th><th>Scans Back</th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.roll('${cm.id}',${a(n)},'${k}'`;const i=(k,l)=>inp('rl:'+n+':'+k,x[k],f(k)+',this.value)',{label:l});
-      return `<tr><td><b>${e(n)}</b></td><td>${i('mag','Mag')}</td><td>${i('stock','Stock')}</td><td>${i('good','Good feet')}</td><td>${i('ng','No good feet')}</td><td>${i('waste','Waste feet')}</td><td>${i('short','Short end feet')}</td><td>${tick(x.can,f('can')+')','Canned and labeled')}</td><td>${i('lab','Sent to lab')}</td><td>${tick(x.rec,f('rec')+')','Lab received')}</td><td>${tick(x.scan,f('scan')+')','Scans back')}</td></tr>`}).join('')}</tbody></table>`:empty('No rolls yet.')}`}
+    if(!film){const X=o.cards[cm.id]||{};h+=`<h2 class="os-h2">Cards</h2>${used.length?`<table class="os-t"><thead><tr><th>Card</th><th style="width:70px">GB</th>${drives().map(D=>`<th style="width:80px">${e(D.n)}</th>`).join('')}<th style="width:70px">Checked</th><th>By</th><th style="width:90px">Time</th><th style="width:90px">Cleared To Reuse</th><th style="width:26px"></th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.card('${cm.id}',${a(n)},'${k}'`;
+      return `<tr><td><b>${e(n)}</b></td><td>${inp('cd:'+n+':gb',x.gb,f('gb')+',this.value)',{label:'Gigabytes'})}</td>${drives().map(D=>`<td>${tick(x[D.k],f(D.k)+')',`Card ${n} on ${D.n}`)}</td>`).join('')}<td>${tick(x.chk,f('chk')+')','Checked')}</td><td>${inp('cd:'+n+':by',x.by,f('by')+',this.value)',{label:'Checked by'})}</td><td>${inp('cd:'+n+':t',x.t!=null?clk(x.t):'',f('t')+',this.value)',{label:'Time'})}</td><td>${tick(x.clr,f('clr')+')','Cleared to reuse')}</td>${cdX(o,cm.id,n)}</tr>`}).join('')}</tbody></table>`:empty('No cards yet.')}`}
+    else{const X=o.rolls[cm.id]||{};h+=`<h2 class="os-h2">Rolls &amp; Lab</h2>${used.length?`<table class="os-t"><thead><tr><th>Roll</th><th>Mag</th><th>Stock / Emulsion</th><th>Good Ft</th><th>NG Ft</th><th>Waste Ft</th><th>Short End Ft</th><th>Canned &amp; Labeled</th><th>Sent To Lab · When / By</th><th>Lab Received</th><th>Scans Back</th><th style="width:26px"></th></tr></thead><tbody>${used.map(n=>{const x=X[n]||{};const f=k=>`GroveOnset.roll('${cm.id}',${a(n)},'${k}'`;const i=(k,l)=>inp('rl:'+n+':'+k,x[k],f(k)+',this.value)',{label:l});
+      return `<tr><td><b>${e(n)}</b></td><td>${i('mag','Mag')}</td><td>${i('stock','Stock')}</td><td>${i('good','Good feet')}</td><td>${i('ng','No good feet')}</td><td>${i('waste','Waste feet')}</td><td>${i('short','Short end feet')}</td><td>${tick(x.can,f('can')+')','Canned and labeled')}</td><td>${i('lab','Sent to lab')}</td><td>${tick(x.rec,f('rec')+')','Lab received')}</td><td>${tick(x.scan,f('scan')+')','Scans back')}</td>${cdX(o,cm.id,n)}</tr>`}).join('')}</tbody></table>`:empty('No rolls yet.')}`}
     return h}
 
   // ---------- Sound Report
@@ -338,9 +361,9 @@
   function eqHTML(){const d=day;const o=rec(d);const I=eqItems(d,o);
     let h=top('Equipment Checklist','eq',printBtns('eq'));
     h+=`<table class="os-t"><thead><tr><th>Item</th><th style="width:56px">Qty</th><th style="width:80px">Load-Out</th><th style="width:80px">Wrap</th><th style="width:90px">Unit</th><th>Notes</th><th style="width:26px"></th></tr></thead>`;
-    for(const g of EQG){const L=I.filter(i=>i.g===g);if(!L.length&&!['SAFETY','PRODUCTION'].includes(g))continue;
-      h+=`<tbody><tr class="os-bh"><td colspan="7"><b>${g}</b><button class="os-add" ${dis()} onclick="GroveOnset.eqAdd('${g}')">+ Item</button></td></tr>${L.map(i=>{const t=o.eq.t[i.k]||{};const f=k=>`GroveOnset.eq(${a(i.k)},'${k}'`;
-        return `<tr><td>${i.x?inp('eq:'+i.k+':n',i.name,`GroveOnset.eqX(${a(i.k)},'name',this.value)`,{label:'Item'}):`<b>${e(i.name)}</b>`}</td><td>${i.x?inp('eq:'+i.k+':q',i.q,`GroveOnset.eqX(${a(i.k)},'q',this.value)`,{label:'Quantity',w:'44px'}):i.q}</td><td>${tick(t.o,f('o')+')','Loaded out')}</td><td>${tick(t.w,f('w')+')','Back at wrap')}</td><td>${inp('eq:'+i.k+':u',t.u,f('u')+',this.value)',{label:'Unit'})}</td><td>${inp('eq:'+i.k+':nt',t.n,f('n')+',this.value)',{label:'Notes'})}</td><td class="os-x">${i.x&&canEdit()?`<button aria-label="Remove" onclick="GroveOnset.eqDel(${a(i.k)})">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="7" class="os-none">Nothing in this group.</td></tr>`}</tbody>`}
+    for(const g of EQG){const L=I.filter(i=>i.g===g);const nk=L.filter(i=>(o.eq.t[i.k]||{}).w).length;
+      h+=`<tbody data-eq="${g}"><tr class="os-bh"><td colspan="7"><b>${EQN[g]}</b>${L.length?` · ${nk} of ${L.length} checked`:''}<button class="os-add" ${dis()} onclick="GroveOnset.eqAdd('${g}')">+ Item</button></td></tr>${L.map(i=>{const t=o.eq.t[i.k]||{};const f=k=>`GroveOnset.eq(${a(i.k)},'${k}'`;
+        return `<tr><td>${i.x?inp('eq:'+i.k+':n',i.name,`GroveOnset.eqX(${a(i.k)},'name',this.value)`,{label:'Item'}):`<b>${e(i.name)}</b>${i.from?` · ${e(i.from)}`:''}`}</td><td>${i.x?inp('eq:'+i.k+':q',i.q,`GroveOnset.eqX(${a(i.k)},'q',this.value)`,{label:'Quantity',w:'44px'}):i.q}</td><td>${tick(t.o,f('o')+')','Loaded out')}</td><td>${tick(t.w,f('w')+')','Back at wrap')}</td><td>${inp('eq:'+i.k+':u',t.u,f('u')+',this.value)',{label:'Unit'})}</td><td>${inp('eq:'+i.k+':nt',t.n,f('n')+',this.value)',{label:'Notes'})}</td><td class="os-x">${i.x&&canEdit()?`<button aria-label="Remove" onclick="GroveOnset.eqDel(${a(i.k)})">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="7" class="os-none">Nothing in this group.</td></tr>`}</tbody>`}
     h+=`</table>`;
     const by=o.eq.by||{};h+=`<div class="os-hf" style="margin-top:12px"><b class="os-k">Checked by (initials + time)</b>${['Load-out','Wrap','Return'].map(k=>`<label class="os-f"><span>${k}</span>${inp('eqby:'+k,by[k],`GroveOnset.eqBy('${k}',this.value)`,{w:'120px',label:'Checked by at '+k})}</label>`).join('')}</div>`;
     h+=`<h2 class="os-h2">Loss &amp; Damage</h2><table class="os-t"><thead><tr><th>Item</th><th style="width:120px">Lost / Damaged</th><th>What Happened</th><th style="width:150px">Found By</th><th style="width:90px">Time</th><th style="width:26px"></th></tr></thead><tbody>${o.eq.loss.map((x,i)=>{const f=k=>`GroveOnset.loss(${i},'${k}',this.value)`;
@@ -405,17 +428,20 @@
     return h}
 
   // ---------- Contacts & Emergency
+  // a phone number typed in the same box as a name or an address: {t the rest, p the number}
+  const phOf=v=>{const s=String(v||'').trim();const m=s.match(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]*\d{4}(?:\s*(?:x|ext\.?)\s*\d+)?/i);return m?{t:s.replace(m[0],'').replace(/\s*·\s*(?=·|$)|^\s*·\s*/g,'').replace(/[\s,·]+$/,'').trim(),p:m[0].trim()}:{t:s,p:''}};
   function ctData(d){const h=H();const cc=!!h&&h.sensCan('contact','v');const con=id=>(cc&&h.sens(id))||{};const m=M(d);const out={cc,er:[],crew:[],cast:[],locs:[]};
-    const L=locsOf(d);for(const n of L){const l=LOCS[n]||{};const hs=String(l.hosp||'');const [nm,...ad]=hs.split(/\s*·\s*/);out.er.push({area:n,er:nm||'',addr:ad.join(' · '),ph:''});
-      out.locs.push({n,addr:l.address||'',contact:l.contact||'',bath:[l.bath,l.holding].filter(Boolean).join(' / ')})}
+    const L=locsOf(d);for(const n of L){const l=LOCS[n]||{};const h1=phOf(l.hosp);let [nm,...ad]=h1.t.split(/\s*·\s*/);if(!ad.length){const c=nm.indexOf(',');if(c>0){ad=[nm.slice(c+1).trim()];nm=nm.slice(0,c)}}out.er.push({area:n,er:nm||'',addr:ad.join(' · '),ph:h1.p});
+      const w=window.GroveOwner?GroveOwner.of(l):{};out.locs.push({n,addr:l.address||'',contact:[w.n,w.p].filter(Boolean).join(' · ')||l.contact||'',bath:[l.bath,l.holding].filter(Boolean).join(' / ')})}
     if(m){for(const x of m.crew.filter(y=>!y.off))out.crew.push({pos:x.title,name:x.name,cell:con(x.id).cell||'',call:x.call});
       for(const x of m.cast){const c=con(x.id);out.cast.push({ch:x.ch,name:x.name,cell:x.minor&&c.gCell?'':c.cell||'',em:x.minor?[c.gName,c.gCell].filter(Boolean).join(' · ')+(c.gName||c.gCell?' (guardian)':''):[c.emName,c.emRel?'('+c.emRel+')':'',c.emCell].filter(Boolean).join(' ')})}
       for(const x of m.dps){const c=con(x.id);out.cast.push({ch:x.role,name:x.name,cell:c.cell||'',em:[c.emName,c.emCell].filter(Boolean).join(' ')})}}
     return out}
+  const erGo=(n,t)=>window.GroveGo?GroveGo.fact(e(t||'Not set'),{t:'loc',p:'Shooting Locations',f:'#gpl-hosp',o:{run:['GrovePeople.pickLoc',n]},title:'Nearest hospital · Locations'}):e(t);
   function ctHTML(){const d=day;const c=cfg();const X=ctData(d);let h=top('Contacts & Emergency','ct',pbtn('ct','Print filled in','filled')+pbtn('ct','Print blank','blank'));
     h+=`<div class="os-alert">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
     if(!X.cc)h+=`<div class="os-note">Phone numbers are for production staff. You see names and roles only.</div>`;
-    h+=`<h2 class="os-h2">Nearest Emergency Rooms</h2>${X.er.length?`<table class="os-t"><thead><tr><th>Location Area</th><th>Nearest ER</th><th>Address</th></tr></thead><tbody>${X.er.map(r=>`<tr><td><b>${e(r.area)}</b></td><td>${e(r.er)||'<i>Add the nearest hospital in Locations</i>'}</td><td>${e(r.addr)}</td></tr>`).join('')}</tbody></table>`:empty('No location on this day yet.')}`;
+    h+=`<h2 class="os-h2">Nearest Emergency Rooms</h2>${X.er.length?`<table class="os-t"><thead><tr><th>Location Area</th><th>Nearest ER</th><th>Address</th><th style="width:150px">Phone</th></tr></thead><tbody>${X.er.map(r=>`<tr><td><b>${e(r.area)}</b></td><td>${erGo(r.area,r.er)}</td><td>${erGo(r.area,r.addr)}</td><td>${e(r.ph)}</td></tr>`).join('')}</tbody></table>`:empty('No location on this day yet.')}`;
     const er=c.er||{};const f=k=>`GroveOnset.er('${k}',this.value)`;
     h+=`<table class="os-t" style="margin-top:12px"><thead><tr><th style="width:40%">Role</th><th>Name · Phone</th></tr></thead><tbody><tr><td>Shop Steward (elected at Day 1 call)</td><td>${inp('er:s',er.steward,f('steward'),{label:'Shop steward'})}</td></tr><tr><td>First aid kit is with</td><td>${inp('er:k',er.kit,f('kit'),{label:'First aid kit is with'})}</td></tr><tr><td>School / studio emergency contact</td><td>${inp('er:sc',er.school,f('school'),{label:'School or studio emergency contact'})}</td></tr></tbody></table>`;
     h+=`<h2 class="os-h2">Crew · Day ${d}</h2>${X.crew.length?`<table class="os-t"><thead><tr><th>Position</th><th>Name</th><th>Cell</th><th style="width:100px">Call</th></tr></thead><tbody>${X.crew.map(r=>`<tr><td>${e(r.pos)}</td><td><b>${e(r.name)}</b></td><td>${e(r.cell)}</td><td>${e(clk(r.call))}</td></tr>`).join('')}</tbody></table>`:empty('No crew yet. Add crew in People.')}`;
@@ -435,10 +461,22 @@
     return h}
 
   // ---------- Script Supervisor's Log
+  // To Confirm (her yes, Dec 21): what the day changed, listed at the top of the Log until someone has seen it: shots not shot, merged, added,
+  // scenes shot that weren't scheduled, scenes put on the day after its Log was started, and takes the two logs disagree on
+  let tcOpen=true;
+  function toConfirm(d,o){o=o||rec(d);const out=[];const cf=o.cf||{};const add=(k,t,go)=>{if(!cf[k])out.push({k,t,go})};
+    try{const L=tracked(d)&&GroveLive.changes?GroveLive.changes(d):null;if(L)for(const x of L)add(x.k,x.t)}catch(x){console.error(x)}
+    for(const x of o.un||[])add('un:'+x.sc+'|'+x.sh,`${shNt(x.sc,x.sh)} · Added in Continuity`);
+    if(Array.isArray(o.sc0))for(const sc of scenesOf(d))if(!o.sc0.includes(sc))add('sc:'+sc,`Scene ${sc} · Put on the Day Later`);
+    const n=GroveTakes.count(diffsOf(d));if(n)out.push({k:'dif',t:`${plural(n,'Difference')} in the Take Log`,go:1});return out}
+  const shNt=(sc,sh)=>(typeof scBase==='function'?scBase(sc):sc)+String(sh||'');
+  function confirmHTML(d,o){const L=toConfirm(d,o);if(!L.length)return '';
+    return `<details class="os-tc" ${tcOpen?'open':''} ontoggle="GroveOnset.cfOpen(this.open)"><summary>To Confirm<b>${L.length}</b></summary>${L.map(x=>`<div class="os-tci" data-cf="${e(x.k)}"><span>${e(x.t)}</span>${x.go?`<button class="os-mini" onclick="GroveOnset.contTab('shots')">Open</button>`:`<button class="os-mini" ${dis()} onclick="GroveOnset.cfOk(${a(x.k)})">Confirm</button>`}</div>`).join('')}${L.filter(x=>!x.go).length>1&&canEdit()?`<div class="os-tci"><span></span><button class="os-mini" onclick="GroveOnset.cfOk('*')">Confirm All</button></div>`:''}</details>`}
   function logHTML(){contTab='daily';return contHTML()}
   function logBody(){const d=day;try{if(window.GroveDPR&&GroveDPR.carry)GroveDPR.carry(d)}catch(x){}const o=rec(d);const R=logRows(d);let h='';
     if(!R.length)return h+empty('No scenes on this day yet.');
     const tot=R.reduce((s,r)=>({pg:s.pg+(+r.pg||0),su:s.su+r.setups,tk:s.tk+r.takes,c:s.c+r.circ,rt:s.rt+(r.rt||0)}),{pg:0,su:0,tk:0,c:0,rt:0});
+    h+=confirmHTML(d,o);
     h+=`<table class="os-t"><thead><tr><th style="width:60px">Sc</th><th>Set</th><th style="width:150px">Status</th><th style="width:200px">Why</th><th style="width:96px">Pages</th><th style="width:80px">Setups</th><th style="width:70px">Takes</th><th style="width:70px">Circled</th><th style="width:150px">Screen Time (min:sec)</th></tr></thead><tbody>${R.map(r=>{const s=S[r.sc]||{};const f=k=>`GroveOnset.lg(${a(r.sc)},'${k}',this.value)`;
       return `<tr data-sc="${e(r.sc)}"><td><b>${e(r.sc)}</b></td><td>${e(s.set||'')}</td><td><select ${dis()} style="min-width:112px" data-k="lg${e(r.sc)}:st" aria-label="Status, scene ${e(r.sc)}" class="${r.stT?'':'os-sug'}" onchange="${f('st')}">${LOGST.map(x=>`<option ${r.st===x?'selected':''}>${x}</option>`).join('')}</select></td>
         <td>${r.st==='Complete'&&!r.why?'':inp('lg'+r.sc+':why',r.why,f('why'),{ph:r.st==='Complete'?'':movedTo(d,r.sc),label:'Why, scene '+r.sc,w:'170px'})}</td>
@@ -448,11 +486,12 @@
     return h}
 
   // ---------- Paperwork Setup
+  const HDN=[['body','Camera'],['media','Media Type','Digital'],['mag','Mag #','Film'],['stock','Stock / Emulsion #','Film'],['asa','ASA / EI','Film'],['fps','Frame Rate'],['op','Operator']];
   function setupHTML(){const c=cfg();let h=`<div class="os-top"><div><h1>Paperwork Setup</h1><div class="os-sub">For every day of this production</div></div></div>`;
     h+=`<div class="os-card"><h3>Cameras</h3><p class="os-fine">Simple: card or roll, lens, stop, notes. Full adds filter, ISO / WB and shutter, or counter and footage.</p>
-      <table class="os-t"><thead><tr><th style="width:90px">Camera</th><th style="width:200px">Format</th><th style="width:200px">Report</th><th style="width:26px"></th></tr></thead><tbody>${c.cams.map((m,i)=>`<tr><td><b>${e(m.id)} cam</b></td>
+      <table class="os-t"><thead><tr><th style="width:70px">Unit</th><th style="width:150px">Format</th><th style="width:150px">Report</th>${HDN.map(([k,l])=>`<th>${l}</th>`).join('')}<th style="width:26px"></th></tr></thead><tbody>${c.cams.map((m,i)=>`<tr><td><b>${e(m.id)} cam</b></td>
         <td><div class="os-seg">${['Digital','Film'].map(f=>`<button class="${m.fmt===f?'on':''}" ${dis()} onclick="GroveOnset.camSet(${i},'fmt','${f}')">${f}</button>`).join('')}</div></td>
-        <td><div class="os-seg">${[['simple','Simple'],['full','Full']].map(([k,l])=>`<button class="${m.lvl===k?'on':''}" ${dis()} onclick="GroveOnset.camSet(${i},'lvl','${k}')">${l}</button>`).join('')}</div></td><td class="os-x">${c.cams.length>1&&canEdit()?`<button aria-label="Remove camera" onclick="GroveOnset.camDel(${i})">×</button>`:''}</td></tr>`).join('')}</tbody></table>
+        <td><div class="os-seg">${[['simple','Simple'],['full','Full']].map(([k,l])=>`<button class="${m.lvl===k?'on':''}" ${dis()} onclick="GroveOnset.camSet(${i},'lvl','${k}')">${l}</button>`).join('')}</div></td>${HDN.map(([k,l,fm])=>`<td>${fm&&fm!==m.fmt?'':`<input ${dis()} data-k="sc${m.id}:${k}" value="${e((m.hd||{})[k]||'')}" onchange="GroveOnset.camHd(${i},'${k}',this.value)" aria-label="${l}, ${m.id} cam">`}</td>`).join('')}<td class="os-x">${c.cams.length>1&&canEdit()?`<button aria-label="Remove camera" onclick="GroveOnset.camDel(${i})">×</button>`:''}</td></tr>`).join('')}</tbody></table>
       <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.camAdd()">+ Camera</button></div></div>`;
     h+=`<div class="os-card"><h3>Printing</h3><div class="os-hf"><label class="os-f"><span>Blank take rows per planned shot</span><input type="number" min="1" max="20" ${dis()} value="${c.tk}" onchange="GroveOnset.cfg('tk',this.value)" aria-label="Blank take rows per planned shot"></label>
       <label class="os-f"><span>Extra pages for unplanned shots</span><input type="number" min="0" max="10" ${dis()} value="${c.xp}" onchange="GroveOnset.cfg('xp',this.value)" aria-label="Extra pages for unplanned shots"></label></div></div>`;
@@ -517,10 +556,10 @@
     return h+P2+extra}
   function dirName(d){const m=M(d==null?day:d);if(!m)return '';const x=m.crew.find(y=>(y.titles||[]).some(t=>/^director$/i.test(String(t).trim())));return x?x.name:''}
 
-  function prCam(d,how,camId){const gen=how==='generic';const c=cfg();const cm=c.cams.find(x=>x.id===camId)||c.cams[0];const film=cm.fmt==='Film',full=cm.lvl==='full';const o=gen?blankDay():rec(d);const hh=o.camh[cm.id]||{};
+  function prCam(d,how,camId){const gen=how==='generic';const c=cfg();const cm=c.cams.find(x=>x.id===camId)||c.cams[0];const film=cm.fmt==='Film',full=cm.lvl==='full';const o=gen?blankDay():rec(d);const hh=gen?{}:camHd(o,cm);
     const dp=gen?'':(()=>{const m=M(d);const x=m&&m.crew.find(y=>(y.titles||[]).some(t=>/^dp$|director of photography|cinematographer/i.test(String(t).trim())));return x?x.name:''})();
     let h=phead(`Camera Report · ${cm.id} cam`,d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)]].concat(film?[['Roll #',e(hh.roll)],['Mag #',e(hh.mag)],['Stock / Emulsion #',e(hh.stock)],['ASA / EI',e(hh.asa)]]:[['Format','Digital'],['Card #s',how==='filled'?e(usedCards(o,cm.id).join(', ')):'']])
-      .concat([['Camera',e(hh.body)],['Frame rate',e(hh.fps)],['DP',e(dp)],['1st AC',whoName(d,'cam',gen)]]));
+      .concat([['Camera',e(hh.body)],['Frame rate',e(hh.fps)],['DP',e(dp)],['1st AC',whoName(d,'cam',gen)],['Operator',e(hh.op)],film?['','']:['Media type',e([hh.media,hh.codec].filter(Boolean).join(' · '))]]));
     const K=['Sc #','Shot','Take','Circle',film?'Roll':'Card','Lens (mm)','T-Stop'].concat(full?(film?['Filter','Counter start','Counter end','Footage']:['Filter','ISO / WB','FPS / Shutter']):[]).concat(['Notes']);const n=K.length;
     const W={'Sc #':6,'Shot':7,'Take':6,'Circle':7,'Roll':8,'Card':8,'Lens (mm)':10,'T-Stop':8};const th=K.map(x=>`<th${W[x]?` style="width:${W[x]}%"`:''}>${x}</th>`).join('');
     let body='';if(!gen)for(const b of blocks(d)){const tk=b.takes.filter(t=>(t.cams||[]).includes(cm.id));if(!b.plan&&(!tk.length||how!=='filled'))continue;
@@ -550,8 +589,8 @@
   function prEq(d,how){const gen=how==='generic';const o=gen?blankDay():rec(d);const I=gen?[]:eqItems(d,o);const fl=how==='filled';const ck=v=>`<span class="ck">${v?'☑':'☐'}</span>`;
     let h=phead('Equipment Checklist',d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Checked by',whoName(d,'eq',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
     h+=`<p class="i">Tick at load-out and at wrap. For split-unit days, mark which unit each item goes with.</p><table class="fill" data-cols="6" data-row="${e(`<td></td><td></td><td>${ck()}</td><td>${ck()}</td><td></td><td></td>`)}"><thead><tr><th>Item</th><th style="width:7%">Qty</th><th style="width:10%">Load-Out</th><th style="width:10%">Wrap</th><th style="width:10%">Unit</th><th style="width:28%">Notes</th></tr></thead><tbody>`;
-    for(const g of EQG){const L=I.filter(i=>i.g===g);if(!gen&&!L.length&&!['SAFETY','PRODUCTION'].includes(g))continue;if(gen&&['SFX','VIDEO VILLAGE'].includes(g))continue;
-      h+=`<tr class="gh"><td colspan="6">${g}</td></tr>${L.map(i=>{const t=fl?(o.eq.t[i.k]||{}):{};return `<tr class="bl"><td>${e(i.name)}</td><td class="c">${e(i.q)}</td><td class="c">${ck(t.o)}</td><td class="c">${ck(t.w)}</td><td>${e(t.u)}</td><td>${e(t.n)}</td></tr>`}).join('')}${blankRows(gen?2:!L.length?3:1,6,()=>['','',ck(),ck()])}`}
+    for(const g of gen?EQP:EQG){const L=I.filter(i=>i.g===g);
+      h+=`<tr class="gh"><td colspan="6">${e(gen?g:EQN[g].toUpperCase())}</td></tr>${L.map(i=>{const t=fl?(o.eq.t[i.k]||{}):{};return `<tr class="bl"><td>${e(i.name)}${i.from?` · ${e(i.from)}`:''}</td><td class="c">${e(i.q)}</td><td class="c">${ck(t.o)}</td><td class="c">${ck(t.w)}</td><td>${e(t.u)}</td><td>${e(t.n)}</td></tr>`}).join('')}${blankRows(gen?2:!L.length?3:1,6,()=>['','',ck(),ck()])}`}
     h+=`<tr class="gh"><td colspan="6">ADDED ON THE DAY</td></tr>${blankRows(1,6,()=>['','',ck(),ck()])}`;
     const by=fl?(o.eq.by||{}):{};
     h+=`</tbody></table><div class="sqkeep"><table><thead><tr><th>Checked By (initials + time)</th><th>Load-Out</th><th>Wrap</th><th>Return</th></tr></thead><tbody><tr class="bl"><td></td><td>${e(by['Load-out'])}</td><td>${e(by.Wrap)}</td><td>${e(by.Return)}</td></tr></tbody></table>`;
@@ -581,10 +620,10 @@
       h+=sig([['Report filled by',x.by||''],['Producer','']])+P2}
     return h}
 
-  function prCt(d,how){const gen=how==='generic';const X=gen?{cc:true,er:[],crew:[],cast:[],locs:[]}:ctData(d);const c=cfg();const er=c.er||{};const fl=how!=='blank'&&!gen;
+  function prCt(d,how){const gen=how==='generic';const X=gen?{cc:true,er:[],crew:[],cast:[],locs:[]}:ctData(d);const c=cfg();const fl=how!=='blank'&&!gen;const erP=k=>fl?phOf((c.er||{})[k]):{t:'',p:''};const eS=erP('steward'),eK=erP('kit'),eC=erP('school');
     let h=phead('Contacts & Emergency',d,gen)+`<div class="em">EMERGENCY: CALL 911 FIRST, THEN THE PRODUCER.</div>`;
     h+=`<div class="sqkeep"><h3>Nearest Emergency Rooms</h3><table><thead><tr><th>Location Area</th><th>Nearest ER</th><th>Address</th><th>Phone</th></tr></thead><tbody>${X.er.map(r=>`<tr class="bl"><td><b>${e(r.area)}</b></td><td>${e(r.er)}</td><td>${e(r.addr)}</td><td>${e(r.ph)}</td></tr>`).join('')}${blankRows(gen?2:X.er.length?0:1,4)}</tbody></table></div>`;
-    h+=`<table><thead><tr><th style="width:46%">Role</th><th>Name</th><th style="width:22%">Phone</th></tr></thead><tbody><tr class="bl"><td>Shop Steward (elected at Day 1 call)</td><td>${fl?e(er.steward):''}</td><td></td></tr><tr class="bl"><td>First aid kit is with</td><td>${fl?e(er.kit):''}</td><td></td></tr><tr class="bl"><td>School / studio emergency contact</td><td>${fl?e(er.school):''}</td><td></td></tr></tbody></table>`;
+    h+=`<table><thead><tr><th style="width:46%">Role</th><th>Name</th><th style="width:22%">Phone</th></tr></thead><tbody><tr class="bl"><td>Shop Steward (elected at Day 1 call)</td><td>${e(eS.t)}</td><td>${e(eS.p)}</td></tr><tr class="bl"><td>First aid kit is with</td><td>${e(eK.t)}</td><td>${e(eK.p)}</td></tr><tr class="bl"><td>School / studio emergency contact</td><td>${e(eC.t)}</td><td>${e(eC.p)}</td></tr></tbody></table>`;
     const cell=v=>fl&&X.cc?e(v):'';
     h+=`<h3>Crew</h3><table${gen?' class="fill" data-cols="4"':''}><thead><tr><th>Position</th><th>Name</th><th>Cell</th><th>Call</th></tr></thead><tbody>${X.crew.map(r=>`<tr class="bl"><td>${e(r.pos)}</td><td><b>${e(r.name)}</b></td><td>${cell(r.cell)}</td><td>${e(clk(r.call))}</td></tr>`).join('')}${blankRows(gen?8:1,4)}</tbody></table>`;
     h+=`<h3>Cast</h3><table><thead><tr><th>Character</th><th>Name</th><th>Cell</th><th>Guardian / Emergency Contact</th></tr></thead><tbody>${X.cast.map(r=>`<tr class="bl"><td><b>${e(r.ch)}</b></td><td>${e(r.name)}</td><td>${cell(r.cell)}</td><td>${cell(r.em)}</td></tr>`).join('')}${blankRows(gen?5:1,4)}</tbody></table>`;
@@ -596,11 +635,11 @@
     return GrovePages.skins({day:d,date:(DAYS[d]||{}).iso||'',where:locsOf(d).join(', '),by:who.length>1?`${who.slice(1).join(' · ')}, ${who[0]}`:who[0],groups:G.map(g=>{const s=o.skins[g.k]||{};const R=skinRows(d,g,o);
       return {n:GroveHouse.tc(bare(g.role)),si:g.si,count:Math.max(g.n,R.length),call:clk(g.call),scs:g.scs,meal:fl&&s.meal,mealT:fl&&s.meal&&s.mealT!=null?clk(s.mealT):'',rows:R.map(r=>{const p=r.p;return {n:r.n||'',cell:p?p.cell:'',minor:p&&p.minor,gd:p?p.gd:'',call:clk(r.call!=null?r.call:g.call),in:fl&&r.in,inT:fl&&r.in&&r.inT!=null?clk(r.inT):'',ward:fl&&r.ward,out:fl&&r.out!=null?clk(r.out):'',rel:p&&window.GroveClear?GroveClear.bgRel(p.id):null}})}})})}
 
-  function prLog(d,how){const gen=how==='generic';const R=gen?[]:logRows(d);const o=gen?blankDay():rec(d);
+  function prLog(d,how){const gen=how==='generic';const bl=gen||how==='blank';const R=gen?[]:logRows(d);const o=gen?blankDay():rec(d);
     let h=phead("Script Supervisor's Daily Log",d,gen)+igrid([['Date',dateOf(d,gen)],['Shoot day',dayOf(d,gen)],['Script Supervisor',whoName(d,'log',gen)],['Location',gen?'':e(locsOf(d).join(', '))]]);
     const tot=R.reduce((s,r)=>({pg:s.pg+(+r.pg||0),su:s.su+r.setups,tk:s.tk+r.takes,c:s.c+r.circ,rt:s.rt+(r.rt||0)}),{pg:0,su:0,tk:0,c:0,rt:0});
-    h+=`<table${gen?' class="fill" data-cols="9"':''}><thead><tr><th style="width:7%">Sc #</th><th>Set</th><th style="width:11%">Status</th><th style="width:16%">Why</th><th style="width:8%">Pages</th><th style="width:9%">Setups</th><th style="width:8%">Takes</th><th style="width:9%">Circled</th><th style="width:13%">Screen Time (min:sec)</th></tr></thead><tbody>${R.map(r=>`<tr class="bl"><td><b>${e(r.sc)}</b></td><td>${e((S[r.sc]||{}).set||'')}</td><td>${e(r.st)}</td><td>${e(r.why)}</td><td>${r.pg!=null?pages(r.pg):''}</td><td>${r.setups}</td><td>${r.takes}</td><td>${r.circ}</td><td>${mmss(r.rt)}</td></tr>`).join('')}${gen?blankRows(1,9):`<tr class="bl"><td colspan="4"><b>TOTAL</b></td><td><b>${pages(tot.pg)}</b></td><td><b>${tot.su}</b></td><td><b>${tot.tk}</b></td><td><b>${tot.c}</b></td><td><b>${mmss(tot.rt)}</b></td></tr>`}</tbody></table>
-      <div class="sqkeep"><h3>Notes For The Editor</h3><div class="bx" style="min-height:110px">${e(o.logNote)}</div></div>`+sig([['Script Supervisor',whoName(d,'log',gen)]]);
+    h+=`<table${bl?' class="fill" data-cols="9"':''}><thead><tr><th style="width:7%">Sc #</th><th>Set</th><th style="width:11%">Status</th><th style="width:16%">Why</th><th style="width:8%">Pages</th><th style="width:9%">Setups</th><th style="width:8%">Takes</th><th style="width:9%">Circled</th><th style="width:13%">Screen Time (min:sec)</th></tr></thead><tbody>${R.map(r=>`<tr class="bl"><td><b>${e(r.sc)}</b></td><td>${e((S[r.sc]||{}).set||'')}</td>${how==='blank'?'<td></td>'.repeat(7):`<td>${e(r.st)}</td><td>${e(r.why)}</td><td>${r.pg!=null?pages(r.pg):''}</td><td>${r.setups}</td><td>${r.takes}</td><td>${r.circ}</td><td>${mmss(r.rt)}</td>`}</tr>`).join('')}${gen||how==='blank'?blankRows(1,9):`<tr class="bl"><td colspan="4"><b>TOTAL</b></td><td><b>${pages(tot.pg)}</b></td><td><b>${tot.su}</b></td><td><b>${tot.tk}</b></td><td><b>${tot.c}</b></td><td><b>${mmss(tot.rt)}</b></td></tr>`}</tbody></table>
+      <div class="sqkeep"><h3>Notes For The Editor</h3><div class="bx" style="min-height:110px">${bl?'':e(o.logNote)}</div></div>`+sig([['Script Supervisor',whoName(d,'log',gen)]]);
     return h+P2}
 
   const PR={cont:prCont,cam:prCam,snd:prSnd,eq:prEq,pc:prPC,loc:prLoc,inc:prInc,ct:prCt,skins:prSkins,log:prLog};
@@ -640,6 +679,8 @@
 .os-t input:disabled,.os-t select:disabled{background:transparent;border-color:transparent}
 .os-t a,.os-note a,.os-tabs a{color:#bd5103;font-weight:900;cursor:pointer;text-decoration:underline}
 .os-bh td{background:#f3e7d2;font-size:12.5px;padding:6px 8px}.os-add{float:right;font:900 11px Lato,sans-serif;border:1.5px solid #bd5103;color:#bd5103;background:#fff;padding:2px 8px;cursor:pointer}
+.os-dif td{background:#fff6df;border-top:0;font-size:12.5px;padding:5px 8px}.os-dif td:first-child{box-shadow:inset 4px 0 0 #c98a00}.os-dif b{margin-right:8px}.os-dif .os-mini{margin:2px 6px 2px 0}
+.os-tc{border:1.5px solid #c98a00;background:#fff;margin:0 0 12px}.os-tc summary{cursor:pointer;font:600 18px "EB Garamond",serif;padding:8px 12px;list-style:none}.os-tc summary::-webkit-details-marker{display:none}.os-tc summary b{font:900 11.5px Lato,sans-serif;background:#fbe3a6;color:#5b3d00;padding:2px 8px;margin-left:8px;vertical-align:2px}.os-tc summary:before{content:'▸';display:inline-block;width:18px;font-size:13px}.os-tc[open] summary:before{content:'▾'}.os-tci{display:flex;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid #eee5d6;font-size:13px}.os-tci span{flex:1}
 .os-circ{width:30px;height:30px;border-radius:50%;border:1.5px solid transparent;background:none;font:900 13px Lato,sans-serif;color:#111;cursor:pointer}.os-circ.on{border-color:#bd5103;color:#bd5103}
 .os-cams{white-space:nowrap}.os-cm{border:1.5px solid #111;background:#fff;color:#111;font:900 11px Lato,sans-serif;width:24px;height:22px;margin-right:3px;cursor:pointer;padding:0}.os-cm.on{background:#111;color:#fff}
 .os-x button{border:0;background:none;font-size:17px;color:#111;cursor:pointer}
@@ -686,6 +727,8 @@
     if(GI())main.querySelectorAll('img[data-osimg]').forEach(im=>{im.src=GI().src(im.dataset.osimg)});
     restoreFocus()}}
 
+  // phones are only there once the contact record is in
+  const ctReady=async()=>{const h=H();if(h&&h.sensCan('contact','v'))try{await h.sensLoad('contact')}catch(x){}};
   // ---------- photos
   function photo(cb){if(!canEdit()&&!pcCan('e'))return;const i=document.createElement('input');i.type='file';i.accept='image/*';
     i.onchange=async()=>{const f=i.files&&i.files[0];if(!f||!GI())return;let o=null;try{o=await GI().shrink(f,'photo')}catch(x){toast('This file can’t be opened here. Save it as JPG or PNG and try again.');return}
@@ -720,35 +763,41 @@
     set(k,v){mut(day,o=>{o[k]=v},true)},
     // takes
     tk(key,tid,k,v){let made=null;mut(day,o=>{const b=findBlock(day,key);if(!b)return false;let t=o.takes.find(x=>x.id===tid);
-      if(!t){if(!String(tid).startsWith('v:'))return false;t=made=newTake(o,b,1,null);if(isToday(day)&&k!=='t')t.t=nowMin()}
+      if(!t){if(!String(tid).startsWith('v:'))return false;t=made=newTake(o,b,1,null);if(isToday(day)&&k!=='t'&&!tracked(day)){t.t=nowMin();t.ta=1}}
       if(k==='c')t.c=!t.c;else if(k==='cam'){const L=t.cams||[];t.cams=L.includes(v)?L.filter(x=>x!==v):L.concat([v]).sort();if(!t.cm[v])t.cm[v]={}}
-      else if(k==='t'){const x=parseT(v);if(x===undefined){toast('Type a time like 7:52 AM');return false}t.t=x}else t[k]=String(v)},k!=='c'&&k!=='cam');if(made){remap={from:tid,to:made.id};render()}},
-    addTake(key,focus){if(tracked(day))return;let made=null;mut(day,o=>{const b=findBlock(day,key);if(!b)return false;let prev=b.takes.length?o.takes.find(t=>t.id===b.takes.at(-1).id):null;if(!prev&&b.sid)prev=newTake(o,b,1,null);made=newTake(o,b,(prev?prev.n:0)+1,prev);if(isToday(day))made.t=nowMin()});
+      else if(k==='t'){const x=parseT(v);if(x===undefined){toast('Type a time like 7:52 AM');return false}t.t=x;delete t.ta}else t[k]=String(v)},k!=='c'&&k!=='cam');if(made){remap={from:tid,to:made.id};render()}},
+    addTake(key,focus){let made=null;const TR=tracked(day)||GroveTakes.data(day).tk.length>0;mut(day,o=>{const b=findBlock(day,key);if(!b)return false;let prev=b.takes.length?o.takes.find(t=>t.id===b.takes.at(-1).id):null;if(!prev&&b.sid)prev=newTake(o,b,1,null);made=newTake(o,b,(prev?prev.n:0)+1,prev);if(isToday(day)&&!TR){made.t=nowMin();made.ta=1}});
       if(made){fk={k:made.id+':'+(focus||'t')};restoreFocus()}},
     key(ev,key,tid){if(ev.key!=='Enter'||ev.shiftKey)return;ev.preventDefault();const el=ev.target;const col=(el.dataset.k||'').split(':').pop();el.blur&&el.dispatchEvent(new Event('change'));
       const b=findBlock(day,key);if(!b)return;const L=b.takes;const i=L.findIndex(t=>t.id===tid);
-      if(String(tid).startsWith('v:')||i===L.length-1){if(!tracked(day))api.addTake(key,col)}else{fk={k:L[i+1].id+':'+col};restoreFocus()}},
+      if(String(tid).startsWith('v:')||i===L.length-1)api.addTake(key,col);else{fk={k:L[i+1].id+':'+col};restoreFocus()}},
     toTake(id){const d=day;if(window.GroveGo)GroveGo.to('onset','Continuity',`.os-log button[data-tk="${id}"]`,{run:['GroveOnset.at',d,'cont']});else api.at(d,'cont')},
     tkDel(id){mut(day,o=>{o.takes=o.takes.filter(t=>t.id!==id)})},
     un(k,v){if(k==='sc')unSc=v;else unSh=v},
-    addUn(){if(tracked(day))return;const sc=String(unSc||'').trim(),sh=String(unSh||'').trim().toUpperCase();if(!sc||!sh){toast('Type the scene and the shot, e.g. 4 and C');return}
+    // SY56: "14Z" typed for scene 14 is shot Z of scene 14. SY57: adding a shot adds the shot, no take
+    addUn(){const sc=String(unSc||'').trim();let sh=String(unSh||'').trim().toUpperCase();const pre=[sc,typeof scBase==='function'?scBase(sc):sc].map(x=>String(x).toUpperCase()).find(x=>x&&sh.startsWith(x)&&sh.length>x.length);if(pre)sh=sh.slice(pre.length).replace(/^[\s\/-]+/,'');if(!sc||!sh){toast('Type the scene and the shot, e.g. 4 and C');return}
       if(blocks(day).some(b=>b.sc===sc&&b.name===sh)){toast(`Shot ${sc}${sh} is already in today's log`);return}
-      mut(day,o=>{const t=newTake(o,{sid:'',sc,name:sh},1,null);if(isToday(day))t.t=nowMin()});unSc='';unSh=''},
+      mut(day,o=>{o.un=(o.un||[]).concat([{id:nid(),sc,sh}]);unSc='';unSh=''})},
+    unDel(id){mut(day,o=>{o.un=(o.un||[]).filter(x=>x.id!==id)})},
+    decide(id,k,v){if(!canEdit()){toast('You can view On-Set Paperwork, not change it');return}GroveTakes.decide(day,id,k,v);render()},
+    cfOk(k){mut(day,o=>{const L=k==='*'?toConfirm(day,o).map(x=>x.k):[k];o.cf=Object.assign({},o.cf||{});for(const x of L)o.cf[x]=1})},cfOpen(v){tcOpen=!!v},
     ch(key,k,v){mut(day,o=>{o.chars[key]=Object.assign({},o.chars[key]||{},{[k]:v})},true)},
     // camera report
     cam(id){camSel=id;render()},
-    camH(c,k,v){mut(day,o=>{o.camh[c]=Object.assign({},o.camh[c]||{},{[k]:v})},true)},
+    camH(c,k,v){mut(day,o=>{const x=o.camh[c]=Object.assign({},o.camh[c]||{});if(String(v).trim())x[k]=v;else delete x[k]},true);setTimeout(render,0)},
+    camHd(i,k,v){mutCfg(c=>{if(!c.cams[i])return false;const x=c.cams[i].hd=Object.assign({},c.cams[i].hd||{});if(String(v).trim())x[k]=String(v).trim();else delete x[k]})},
+    cardDel(c,n){mut(day,o=>{for(const K of ['cards','rolls'])if(o[K][c]&&o[K][c][n]){o[K][c]=Object.assign({},o[K][c]);delete o[K][c][n]}})},
     cm(tid,c,k,v){mut(day,o=>{const t=o.takes.find(x=>x.id===tid);if(!t)return false;t.cm=t.cm||{};t.cm[c]=Object.assign({},t.cm[c]||{},{[k]:String(v)})},k!=='card')},
     card(c,n,k,v){mut(day,o=>{const X=o.cards[c]=o.cards[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(/^d\d+$/.test(k)||['chk','clr'].includes(k)){x[k]=!x[k];if(k==='chk'&&x.chk&&x.t==null&&isToday(day))x.t=nowMin()}else if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 1:30 PM');return false}x.t=t}else x[k]=v})},
     roll(c,n,k,v){mut(day,o=>{const X=o.rolls[c]=o.rolls[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(['can','rec','scan'].includes(k))x[k]=!x[k];else x[k]=v})},
     // sound
     sndH(k,v){mut(day,o=>{const s=sound(day,o);if(k==='$by')s.by=v;else if(k==='$t'){const t=parseT(v);if(t===undefined){toast('Type a time like 7:10 PM');return false}s.t=t}else s.h=Object.assign({},s.h,{[k]:v});o.snd=s},true)},
     sndDk(k){mut(day,o=>{const s=sound(day,o);const x=Object.assign({},sdk(day,s));if(x[k])delete x[k];else x[k]=1;s.dk=x;o.snd=s})},
-    file(i,k,v){mut(day,o=>{const s=sound(day,o);const f=s.files[i];if(!f)return false;if(k==='circ')f.circ=!f.circ;else f[k]=v;o.snd=s},k!=='circ'&&k!=='type'&&k!=='f')},
+    file(i,k,v){mut(day,o=>{const s=sound(day,o);const f=s.files[i];if(!f)return false;if(k==='circ')f.circ=!f.circ;else f[k]=v;if(k==='desc')f.ed=1;o.snd=s},k!=='circ'&&k!=='type'&&k!=='f')},
     fileAdd(focus){mut(day,o=>{const s=sound(day,o);const last=[...s.files].reverse().find(f=>String(f.f||'').trim());let nx='';if(last){const m=String(last.f).match(/^(.*?)(\d+)(\D*)$/);if(m)nx=m[1]+String(+m[2]+1).padStart(m[2].length,'0')+m[3]}
       const pv=s.files.at(-1)||{};s.files.push({id:nid(),f:nx,sc:pv.sc||'',type:'',desc:'',mic:pv.mic||'',len:'',circ:false,note:''});o.snd=s});const n=sound(day).files.length-1;fk={k:'f'+n+':'+(focus||'f')};restoreFocus()},
     fkey(ev,i){if(ev.key!=='Enter'||ev.shiftKey)return;ev.preventDefault();const col=(ev.target.dataset.k||'').split(':').pop();ev.target.dispatchEvent(new Event('change'));const n=sound(day).files.length;if(i>=n-1)api.fileAdd(col);else{fk={k:'f'+(i+1)+':'+col};restoreFocus()}},
-    fileDel(i){mut(day,o=>{const s=sound(day,o);s.files.splice(i,1);o.snd=s})},
+    fileDel(i){mut(day,o=>{const s=sound(day,o);const [f]=s.files.splice(i,1);if(f&&String(f.id||'').startsWith('rt:'))s.no=(s.no||[]).concat([f.id]);o.snd=s})},
     wish(i,k,v){mut(day,o=>{const s=sound(day,o);const w=s.wish[i];if(!w)return false;if(k==='got')w.got=!w.got;else w[k]=v;o.snd=s},k!=='got')},
     wishAdd(){mut(day,o=>{const s=sound(day,o);s.wish.push({got:false,s:'',sc:'',n:''});o.snd=s})},wishDel(i){mut(day,o=>{const s=sound(day,o);s.wish.splice(i,1);o.snd=s})},
     // equipment
@@ -787,7 +836,7 @@
     skinMeal(g){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.meal=!s.meal;s.mealT=s.meal&&isToday(day)?nowMin():null})},
     skinAdd(g){mut(day,o=>{const s=o.skins[g]=o.skins[g]||{};s.rows=s.rows||[];const G=skinGroups(day).find(x=>x.k===g);const n=G?skinRows(day,G,o).length:0;while(s.rows.length<n)s.rows.push({});s.rows.push({})})},
     // log
-    lg(sc,k,v){mut(day,o=>{const L=o.log[sc]=Object.assign({},o.log[sc]||{});if(k==='st')L.st=v;else if(k==='why'){if(String(v).trim())L.why=String(v).trim();else delete L.why}else if(k==='pg'){if(!String(v).trim())delete L.pg;else{const x=parsePg(v);if(x==null){toast('Type pages like 4/8 or 1 2/8');return false}L.pg=x}}
+    lg(sc,k,v){mut(day,o=>{if(!Array.isArray(o.sc0))o.sc0=scenesOf(day);const L=o.log[sc]=Object.assign({},o.log[sc]||{});if(k==='st')L.st=v;else if(k==='why'){if(String(v).trim())L.why=String(v).trim();else delete L.why}else if(k==='pg'){if(!String(v).trim())delete L.pg;else{const x=parsePg(v);if(x==null){toast('Type pages like 4/8 or 1 2/8');return false}L.pg=x}}
       else if(k==='rt'){const x=parseMS(v);if(x===undefined){toast('Type screen time as min:sec, e.g. 1:30');return false}if(x==null)delete L.rt;else L.rt=x}},k!=='st');
       // a typed box redraws after Tab has moved the cursor on, so the cursor lands where Tab sent it
       if(k!=='st')setTimeout(render,0)},
@@ -797,24 +846,23 @@
     camAdd(){mutCfg(c=>{const used=c.cams.map(x=>x.id);const id='ABCDEFGH'.split('').find(x=>!used.includes(x));if(!id)return false;c.cams.push({id,fmt:c.cams[0].fmt,lvl:c.cams[0].lvl})})},
     camDel(i){const c=cfg();const id=c.cams[i]&&c.cams[i].id;if(!id)return;mutCfg(x=>{x.cams.splice(i,1)})},
     // printing
-    async print(f,how){const d=day;await out(wrapStyle(formHTML(f,d,how||'blank',1)+(f==='cont'&&how==='filled'?formHTML('log',d,'filled',1):'')),fname(FN(f)+(how==='filled'?'':'_Blank'),d));if(how!=='filled')markPrinted(d,[f])},
-    printPacket(){return GrovePrint.job(()=>GroveOnset._packet())},async _packet(){const d=day;const L=locsOf(d);let h='';const fs=[];
-      for(const [k] of packetForms(d)){if(k==='log')continue;const p=pk(k);if(!p.on)continue;fs.push(k);h+=formHTML(k,d,'blank',p.n)}
+    async print(f,how){const d=day;if(f==='ct')await ctReady();await out(wrapStyle(formHTML(f,d,how||'blank',1)+(f==='cont'&&how==='filled'?formHTML('log',d,'filled',1):'')),fname(FN(f)+(how==='filled'?'':'_Blank'),d));if(how!=='filled')markPrinted(d,[f])},
+    printPacket(){return GrovePrint.job(()=>GroveOnset._packet())},async _packet(){const d=day;await ctReady();let h='';const fs=[];
+      for(const [k] of packetForms(d)){if(k==='log')continue;const p=pk(k);if(!p.on)continue;fs.push(k);h+=formHTML(k,d,k==='ct'?'filled':'blank',p.n)}
       h=wrapStyle(h);if(window.GroveSides&&pk('sides').on)h+=GroveSides.build(d);
       if(window.GroveLinedPrint&&pk('lined').on){const ln=GroveLinedPrint.day(d);for(let i=0;i<pk('lined').n;i++)h+=ln.replace(/data-grp="ln(\d+)"/,`data-grp="ln$1_${i}"`)}
+      // the day's blank forms (Clearances & Releases › Blank Forms To Bring) go in at the end
+      if(window.GroveClear&&GroveClear.blankPages&&pk('blanks').on)try{const P_=await GroveClear.blankPages(d);if(P_.length)h+=`<section class="prpage portrait" data-raw="1" data-grp="blk${d}">${P_.map(u=>`<div class="rawpg"><img src="${u}" alt="" style="display:block;width:8.5in;height:11in;object-fit:contain"></div>`).join('')}</section>`}catch(x){console.error(x);toast('The blank forms could not be added. Check your connection and try again.')}
       if(!h){toast('Tick at least one form to print');return}await out(h,fname('Day Packet',d));markPrinted(d,fs)},
     async binder(){let h='';for(const [k] of FORMS)h+=formHTML(k,day,'generic',1);await out(wrapStyle(h),fname('Blank Set Forms'))},
     // Casting's Background print is this same sheet, one page or more for each of the days
     skinsSrc(days){return (days&&days.length?days:[null]).map(d=>prSkins(d,'blank')).join('')},
     // for the DPR, the hub and tests
     // the Day Tracker's Cut: one take into this day's log (number, start, length); the script supervisor completes it here
-    canLog:()=>canEdit(),
-    logTake(d,x){const h=H();if(!h||!canEdit())return null;const o=rec(d);const mine=o.takes.filter(t=>t.s===x.s);
-      // one take list (1.8, home 5 + 8): a take the script supervisor began before the Cut is that take, not another one
-      const open=mine.filter(t=>t.len==null&&!t.cut).sort((p,q)=>p.n-q.n)[0];
-      if(open){open.t=x.t;open.len=x.len;open.cut=1;put(d,o);return open}
-      const prev=mine.length?mine.reduce((p,t)=>t.n>p.n?t:p):null;
-      const t=newTake(o,{sid:x.s,sc:String(x.sc),name:String(x.sh)},(prev?prev.n:0)+1,prev);t.t=x.t;t.len=x.len;t.cut=1;put(d,o);return t},
+    canLog:()=>GroveTakes.can(),diffs:diffsOf,
+    // the open Differences in words, in shooting order (the DPR lists them before a signature)
+    difList(d){const D=diffsOf(d);const N={to:'Tracker Only',po:'Paper Only',t:'Times Differ',c:'Circle Differs',s:'Shot Differs'};const out=[],s=new Set();for(const t of rec(d).takes)for(const x of D[t.id]||[]){if(x.k==='s'){if(s.has(x.ps))continue;s.add(x.ps)}out.push(`${shotNm(t)} · Take ${t.n} · ${N[x.k]}`)}return out},difCount:d=>GroveTakes.count(diffsOf(d)),toConfirm:d=>toConfirm(d),
+    logTake(d,x){return GroveTakes.cut(d,x)},
     tracked:d=>tracked(d),state:()=>({day,contTab,camSel}),restore(s){if(!s)return;if(s.day!=null)day=+s.day;if(s.contTab)contTab=s.contTab;if(s.camSel)camSel=s.camSel},
     at(d,f){day=+d;if(f==='log')contTab='daily';else if(f==='cont')contTab='shots';GroveShell.tool('onset',PAGE[f])},
     feed,rec,getCfg:cfg,blocks,logRows,carryIn,LOGST,sound,eqItems,skinGroups,pcData:pc,

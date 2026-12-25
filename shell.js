@@ -291,7 +291,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   const keyOf=r=>String((r.d&&r.d.k)!=null?r.d.k:String(r.id).split('~').pop());
   const csSent=()=>{const m={};for(const r of H.all('cs'))if(r.d&&Object.keys(r.d.sent||{}).length)m[keyOf(r)]=1;return m};
   // P17: 2 = signed off (Approved and the Director's and Producer's signatures), the DPR's own test
-  const dprOf=()=>{const m={};const S=window.GroveDPR&&GroveDPR.SIGN||['Director','Producer'];for(const r of H.all('dpr'))if(r.d)m[keyOf(r)]=r.d.appr&&S.every(k=>r.d.sig&&r.d.sig[k]&&r.d.sig[k].img)?2:1;return m};
+  const dprOf=()=>{const m={};const S=window.GroveDPR&&GroveDPR.SIGN||['Director','Producer'];for(const r of H.all('dpr'))if(r.d)m[keyOf(r)]=S.every(k=>r.d.sig&&r.d.sig[k]&&r.d.sig[k].img)?2:1;return m};
   // the badge: how many things in a tool are waiting on a decision (never how much is unfinished)
   let NEED={},WRAP={};
   // every count in one go, with the production's schedule read out of sight

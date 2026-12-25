@@ -64,7 +64,7 @@
   // ---------- the record Shot Plot reads
   // what has been shot: the Day Tracker's Done, else a take in the log, else a scene the Script Supervisor's Log says is Complete
   function shotSt(){const h=H(),out={};const put=(id,d,o)=>{const w=out[id];if(!w||+d>=+w.d)out[id]=Object.assign({s:1,d:+d},w&&+w.d===+d?w:{},o)};
-    const tk={},not={};for(const r of h.all('os')){const d=r.id.slice(3);for(const t of (r.d&&r.d.takes)||[])if(t.s){const k=t.s+'|'+d;const z=tk[k]=tk[k]||{id:t.s,d,tk:0,c:0};z.tk++;if(t.c)z.c++}}
+    const tk={},not={};for(const d of GroveTakes.days(h)){for(const t of GroveTakes.list(h,d))if(t.s){const k=t.s+'|'+d;const z=tk[k]=tk[k]||{id:t.s,d,tk:0,c:0};z.tk++;if(t.c)z.c++}}
     for(const r of h.all('live')){const d=r.id.slice(5);let F=null;try{F=window.GroveLive?GroveLive.facts(d):null}catch(x){}for(const id in (F&&F.sh)||{}){if(F.sh[id]==='Shot')put(id,d,{});else not[id+'|'+d]=1}}
     for(const k in tk){const z=tk[k];if(!not[k])put(z.id,z.d,{tk:z.tk,...(z.c?{c:z.c}:{})})}
     for(const r of h.all('os')){const d=r.id.slice(3),L=(r.d&&r.d.log)||{};for(const sc in L)if(L[sc]&&L[sc].st==='Complete')for(const y of ((SEQ.days||{})[d]||{}).rows||[]){const x=y.t==='SHOT'&&SEQ.shots[y.id];if(x&&String(x.sc)===sc&&!not[x.id+'|'+d]&&!out[x.id])put(x.id,d,{})}}
@@ -155,7 +155,7 @@
   const _r=render;render=function(){if(typeof PROD!=='undefined'&&PROD)try{GroveQ(take)}catch(e){console.warn(e)}const r=_r.apply(this,arguments);if(typeof PROD!=='undefined'&&PROD&&links().length)write();return r};
   let hooked=null;GroveBoard.opened(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(typeof PROD==='undefined'||!PROD)return;if(ids.some(i=>/^sp~/.test(i))){if(GroveQ(take)){if(typeof saveNow==='function')GroveQ(saveNow);GroveKeep.free(render)}else if(typeof page!=='undefined'&&page==='Shot List')GroveKeep.free(render);if(W)draw()}
       // what the record also carries (what's been shot, heights, places) changes elsewhere
-      if(links().length&&ids.some(i=>/^(os~|live~|pp~|loc~|cast~|script~|scene~|day~)/.test(i)))write()})});
+      if(links().length&&ids.some(i=>/^(os~|tkl~|live~|pp~|loc~|cast~|script~|scene~|day~)/.test(i)))write()})});
   // the Shot List saves its cells without drawing the page (soft), so the record follows saves as well as draws
   {const f=window.saveSoon;if(typeof f==='function')window.saveSoon=function(){const r=f.apply(this,arguments);if(links().length)write();return r}}
   window.GroveSPS={open,link,mark,words,build,take,state:(x,key)=>state(x,key,plan(key)),btn,on:()=>can()&&links().length>0,write,tok};

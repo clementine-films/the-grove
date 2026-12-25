@@ -105,12 +105,12 @@
       if(!h.canSee('seq')||!h.canSee('onset')||!h.canEdit(['seq','onset']))return;const at=`projects/${pj.p}/drafts/${pj.d}/lk/takes`;if(off[at])return;
       const base={};for(const x of h.all('scene'))if(x.d&&x.d.s&&x.d.s.base)base[x.d.k]=x.d.s.base;const s=[],t=[];
       for(const x of h.all('shot')){const q=x.d&&x.d.s;if(!q||!q.id)continue;s.push({i:q.id,k:String(q.sc),b:String(base[q.sc]||q.sc),n:String(q.sh??''),...(q.sd?{sd:q.sd}:{}),...((q.ln||[]).length?{ln:q.ln.map(l=>({a:l.a,b:l.b,t:l.t,...(l.ac?{ac:l.ac}:{}),...(l.bc!=null?{bc:l.bc}:{})}))}:{})})}
-      for(const x of h.all('os'))for(const q of (x.d&&x.d.takes)||[])t.push({s:q.s||'',sc:String(q.sc||''),sh:String(q.sh||''),n:q.n,c:q.c?1:0,...(q.sd?{sd:q.sd}:{})});
+      for(const d of GroveTakes.days(h))for(const q of GroveTakes.list(h,d))t.push({s:q.s||'',sc:String(q.sc||''),sh:String(q.sh||''),n:q.n,c:q.c?1:0,...(q.sd?{sd:q.sd}:{})});
       s.sort((a,b)=>a.i<b.i?-1:1);const j=JSON.stringify({s,t}),k=at+j;if(k===last)return;last=k;
       try{await CFAccount.db().doc(at).set({p:{[h.id]:{j,at:Date.now()}}},{merge:true})}catch(e){if(e&&e.code==='permission-denied')off[at]=1;else last=''}}catch(e){console.warn('takes',e)}}
   // the script unlinked: the list goes too
   async function gone(h){try{const r=h.get('sdsrc'),pj=r&&r.d&&r.d.o&&r.d.o.pj;if(!pj||!pj.p)return;last='';await CFAccount.db().doc(`projects/${pj.p}/drafts/${pj.d}/lk/takes`).set({p:{[h.id]:firebase.firestore.FieldValue.delete()}},{merge:true})}catch(e){}}
-  {let on=null;GroveBoard.opened(()=>{const h=H();if(!h||h===on||!h.doc)return;on=h;last='';h.on(ids=>{if(ids.some(i=>/^(shot~|os~|link$|sdsrc$)/.test(i)))team();if(ids.includes('link')||ids.includes('sdsrc'))setTimeout(()=>{const T=document.querySelector('#main table.sl tbody');if(T&&T.firstChild)patch(T,T.firstChild.firstChild.colSpan||1)},400)});team()})}
+  {let on=null;GroveBoard.opened(()=>{const h=H();if(!h||h===on||!h.doc)return;on=h;last='';h.on(ids=>{if(ids.some(i=>/^(shot~|os~|tkl~|link$|sdsrc$)/.test(i)))team();if(ids.includes('link')||ids.includes('sdsrc'))setTimeout(()=>{const T=document.querySelector('#main table.sl tbody');if(T&&T.firstChild)patch(T,T.firstChild.firstChild.colSpan||1)},400)});team()})}
 
   window.GroveSuggest={row,patch,fold,add,dismiss,same,other,sameAll,open,twin,linesOf,find,team,gone};
 })();

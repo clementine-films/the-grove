@@ -124,7 +124,7 @@
   .gk-cols td{padding:3px 8px 3px 0;vertical-align:top;border-top:1px solid #ece6da}.gk-cols td:first-child{white-space:normal;width:38%;font-weight:900}
   :focus-visible{outline:2px solid #bd5103!important;outline-offset:1px}
   .gk-undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:650;display:flex;align-items:center;gap:14px;background:#111;color:#fff;padding:9px 12px 9px 16px;font:700 13px Lato,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-  .gk-ask{width:420px}.gk-ask h2{font:600 22px "EB Garamond",serif;margin:0 0 10px}.gk-ask p{margin:0 0 10px}.gk-in{width:100%;box-sizing:border-box;font:13px Lato,sans-serif;padding:7px 9px;border:1.5px solid #111;color:#111}
+  .gk-ask{width:420px}.gk-ask h2{font:600 22px "EB Garamond",serif;margin:0 0 10px}.gk-ask p{margin:0 0 10px;white-space:pre-line}.gk-in{width:100%;box-sizing:border-box;font:13px Lato,sans-serif;padding:7px 9px;border:1.5px solid #111;color:#111}
   .gk-bt{display:flex;gap:8px;margin-top:12px}.gk-bt button{font:900 12.5px Lato,sans-serif;padding:6px 14px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer}.gk-bt .gk-ok{background:#bd5103;border-color:#bd5103;color:#fff}
   .gk-undo button{background:none;border:1.5px solid #fff;color:#fff;font:900 12.5px Lato,sans-serif;padding:3px 10px;cursor:pointer}.gk-undo button.x{border:0;padding:3px 4px}`;
   function ensureCss(){if($('gkCss'))return;const s=document.createElement('style');s.id='gkCss';s.textContent=css;document.head.appendChild(s)}

@@ -104,7 +104,8 @@ export default async (page,ok,shot,errs)=>{
   const xrow=page.locator('.wr-g[data-g="pk"] tr',{has:page.locator(`input[data-k="un:${xk}"]`)});
   await xrow.locator('.wr-x').click();await w(300);await xrow.locator('.wr-x').click();await w(500);ok('own item deleted on second click',(await R()).un.extra.length===1);
   for(const l of ['Print cast list']){for(let i=0;i<2;i++){await page.locator('.wr-top .wr-btn',{hasText:l}).click();await w(2000);ok(`${l} (${i+1})`,await ev(()=>document.querySelectorAll('#prbody .pgx').length>0));await ev(()=>{document.body.classList.remove('printing');const b=document.getElementById('prbody');if(b)b.innerHTML=''})}}
-  const wh=page.locator('.wr-g[data-g="pk"] .wr-a',{hasText:'SAG-AFTRA forms'}).first();await wh.click();await w(1500);ok('SAG-AFTRA forms link',await ev(()=>GroveBoard.tool()==='clear'&&page==='SAG-AFTRA'));
+  // the union papers show only on a union production (the sample isn't one)
+  if(!await page.locator('.wr-g[data-g="pk"] .wr-a',{hasText:'SAG-AFTRA forms'}).count())ok('no signed SAG-AFTRA forms: no line for them',await ev(()=>!(GroveShell.handle().all('clx')||[]).some(r=>r.d&&r.d.k==='sag')));else{const wh=page.locator('.wr-g[data-g="pk"] .wr-a',{hasText:'SAG-AFTRA forms'}).first();await wh.click();await w(1500);ok('SAG-AFTRA forms link',await ev(()=>GroveBoard.tool()==='clear'&&page==='SAG-AFTRA'));}
 
   // side menu, twice; refresh keeps the page
   await wrap('Union');for(const p of ['Close-Out','Union','Close-Out','Union']){await ev(p=>go(p),p);await w(600);ok('side menu '+p,await ev(p=>page===p&&document.querySelector('#main h1').textContent.includes(p),p))}
