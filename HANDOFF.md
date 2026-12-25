@@ -8,7 +8,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
 ## STAGE B (1), SCHEDULE AND SEQUENCER LOGIC: BUILT AND LIVE (Dec 24, board-v1798158936). READ THIS FIRST
-Her prompt: `design/schedule-logic/PROMPT.md`. **NEXT:** Stage B (2), Budget And Needs Logic (fix-2). Script Desk's Prompt 10 can start: The Grove's half is live (see "What Script Desk reads now").
+Her prompt: `design/schedule-logic/PROMPT.md`. **NEXT:** Stage B (2), Budget And Needs Logic (fix-2): `design/budget-logic/PROMPT.md`. Script Desk's Prompt 10 can start: The Grove's half is live (see "What Script Desk reads now").
 
 **Decided by Arsh Dhillon, Dec 24**
 1. SH3: while a Board move waits on the Sequencer, **only the Board and Rules & Validation** show the new day. Every other tab, tool and print keeps the old one until it's accepted.
