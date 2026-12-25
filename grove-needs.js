@@ -6,6 +6,9 @@
              gear (lives on the Gear page), gk (the Sequencer Equipment line it covers), note, retAt.
      sens nd~id (k 'money'): est, acct, paid, card, ex (ledger id), refIn, bud / den (what the budget accepted / denied).
      needs   settings: lead {dept:[person ids]}, ign {element id:1}, school {id,out,back,got,ret,items}, drop [], gign {gear id:1}.
+             G2 (Dec 25), a line a linked Shot Plot plan asked for: sp {k its key, p plan, id, ex:1 an expendable, su [its setups],
+             n the plan's name, q the plan's count as last seen, ow, ed:1 = changed here, tq:1 = its count was, ad:1 = it was here before the plan asked, bk when it was booked,
+             ok:1 = the plan has heard it's booked, gone:1 = no longer on the plan, waits under Needs Review} · u Sheet or Roll.
    Scenes and days come from the Schedule (they move when it moves). Estimates reach the budget through its Incoming
    (GroveNeeds.incHTML); a buy that reaches Ordered posts to the Expenses ledger. Prices and the budget link show only to
    people who can see money. A person who leads departments sees and edits those; everyone else with access sees all. */
@@ -113,7 +116,12 @@
 
   // scenes and days: from the Schedule when the need follows an element, typed otherwise
   function scenesOf(n){if(n.el&&typeof EL!=='undefined'&&EL[n.el])return elScenes(n.el).sort((a,b)=>parseFloat(a)-parseFloat(b));
+    if(onPlan(n)&&!String(n.sc||'').trim()&&!String(n.days||'').trim())return planScenes(n);
     return scNums(n.sc).filter(x=>x&&typeof S!=='undefined'&&S[x])}
+  // a line from a plan is needed where its setups are, until scenes or days are typed
+  const onPlan=n=>!!(n&&n.sp&&!n.sp.gone);const gone=n=>!!(n&&n.sp&&n.sp.gone&&!n.cut&&st(n)<3);
+  const suScenes=GroveCache.once(()=>{const o={};if(window.GroveSPI)for(const l of GroveSPI.links())for(const {sc,su} of GroveSPI.setups(l.id)){const k=GroveSPI.sceneOf(l.id,sc).k;if(k!=null)o[l.id+'~'+su.id]=String(k)}return o});
+  const planScenes=n=>[...new Set((n.sp.su||[]).map(s=>suScenes()[n.sp.p+'~'+s]).filter(Boolean))].sort((a,b)=>parseFloat(a)-parseFloat(b));
   function parseDays(t){const ks=dayKeys();t=String(t||'').trim().toLowerCase();if(!t)return [];if(t==='all')return ks;const out=new Set();
     for(const part of t.split(/[,;]+/)){const m=part.match(/(\d+)\s*[-–]\s*(\d+)/);if(m){for(let d=+m[1];d<=+m[2];d++)if(ks.includes(d))out.add(d)}else{const d=parseInt(part,10);if(ks.includes(d))out.add(d)}}
     return [...out].sort((a,b)=>a-b)}
@@ -167,7 +175,8 @@
   function vpDiff(n){const m=mny(n.id),v=vpOf(n.id,m);return !!(v&&v.paid&&v.nd&&num(m.est)!=null&&num(v.on)!=null&&num(v.on)!==num(m.est))}
   const tagH=T=>T.map(([t,a])=>`<span class="nd-tg${a?' a':''}">${t}</span>`).join('');
   const lad=n=>{const s=st(n);if(n.cut)return '<b>Cut</b>';return `<span class="nd-lad${s===5?' done':''}" role="img" aria-label="Step ${s} of 5">${[0,1,2,3,4].map(i=>`<i class="${i<s?'on':''}"></i>`).join('')}<b>${LAD[n.src||'buy'][s-1]}</b></span>`};
-  const nm=n=>`<b>${e(n.n||'Untitled')}</b>${(+n.q||1)>1?` <span class="nd-q">× ${e(n.q)}</span>`:''}${n.src==='rent'&&n.from&&window.GroveClear&&GroveClear.coiPending&&GroveClear.coiPending(n.from)?`<span class="nd-tg a" title="Certificate of insurance for ${e(n.from)} not sent yet">COI</span>`:''}`;
+  const unit=n=>n.u?' '+n.u+((+n.q||1)===1?'':'s'):'';
+  const nm=n=>`<b>${e(n.n||'Untitled')}</b>${(+n.q||1)>1||n.u?` <span class="nd-q">× ${e((+n.q||1)+unit(n))}</span>`:''}${n.src==='rent'&&n.from&&window.GroveClear&&GroveClear.coiPending&&GroveClear.coiPending(n.from)?`<span class="nd-tg a" title="Certificate of insurance for ${e(n.from)} not sent yet">COI</span>`:''}`;
   const tbl=(w,heads,rows)=>`<div class="nd-ox"><table class="nd-t" style="min-width:${w.reduce((a,x)=>a+(x||180),0)}px"><colgroup>${w.map(x=>x?`<col style="width:${x}px">`:'<col>').join('')}</colgroup><thead><tr>${heads.map(h=>`<th${h[0]==='$'?' class="n"':''}>${h.replace(/^\$/,'')}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
   const grp=(key,title,cnt,body,right,dflt)=>{const op=open.has(key)?open.get(key):!!dflt;return `<details class="nd-g" ${op?'open':''} ontoggle="(window.GroveQ||(f=>f()))(()=>GroveNeeds.tog('${e(key)}',this.open))"><summary><span class="car">▸</span><b>${e(title)}</b><span class="ndc">${cnt}</span><span class="r">${right||''}</span></summary>${body}</details>`};
   const seg=(opts,cur,fn)=>`<div class="nd-seg" role="group">${opts.map(o=>`<button type="button" class="${o===cur?'on':''}" onclick="GroveNeeds.${fn}('${o}')">${o}</button>`).join('')}</div>`;
@@ -182,11 +191,15 @@
     return Object.values(EL).filter(x=>sdDept(x)&&!linked.has(x.id)&&!c.ign[x.id]&&!have.has(sdDept(x)[0]+'|'+gkey(x.name))&&elScenes(x.id).length)}
   function show(n){if(!sees(n))return false;if(q&&!String(n.n||'').toLowerCase().includes(q.toLowerCase()))return false;
     if(filt==='Still To Get')return !n.cut&&st(n)<4;if(filt==='Problems')return tags(n).length>0;return true}
-  function needsHTML(){const N=needs().filter(n=>!n.gear&&sees(n)),ed=canEdit(),mon=seeMoney();
+  // no longer on the plan, but changed here since (as Equipment does it)
+  function reviewHTML(gear,ed){const R=needs().filter(n=>!!n.gear===gear&&sees(n)&&gone(n));if(!R.length)return '';
+    return grp('sp:'+(gear?'g':'n'),'Needs Review',R.length,tbl([null,200,200,170],['Item','Department','Status',''],R.map(n=>`<tr><td class="r" style="cursor:pointer" onclick="GroveNeeds.pick('${n.id}')">${nm(n)}</td><td>${e(n.dept)}</td><td>${lad(n)}</td><td style="text-align:right;white-space:nowrap">${ed&&canDept(n.dept)?`<button class="nd-btn s o" onclick="GroveNeeds.planKeep('${n.id}',1)">Keep</button> <button class="nd-btn s" onclick="GroveNeeds.planKeep('${n.id}',0)">Remove</button>`:''}</td></tr>`).join('')),'',true)}
+  function needsHTML(){const N=needs().filter(n=>!n.gear&&sees(n)&&!gone(n)),ed=canEdit(),mon=seeMoney();
     const est=N.reduce((s,n)=>s+(n.cut?0:(num(mny(n.id).est)||0)),0);
     const L=myLead();const depts=DEPTS.filter(d=>!L||L.includes(d));
     let h=`<div class="nd-top"><h1>Needs</h1>${seg(['All','Still To Get','Problems'],filt,'filt')}<div class="sp"><input type="search" placeholder="Search" aria-label="Search needs" value="${e(q)}" oninput="GroveNeeds.search(this.value)">${ed?`<button class="nd-btn o" onclick="GroveNeeds.add('${e(depts[0])}')">+ Need</button>`:''}</div></div>`;
     h+=`<div class="nd-sum"><span><b>${N.length}</b>need${N.length===1?'':'s'}</span><span><b>${N.filter(n=>!n.cut&&st(n)<4).length}</b>still to get</span><span class="bad"><b>${N.filter(n=>tags(n).length).length}</b>problem${N.filter(n=>tags(n).length).length===1?'':'s'}</span>${mon?`<span><b>${money(est)}</b>estimate</span>`:''}</div><div style="display:flex;flex-direction:column;gap:8px">`;
+    h+=reviewHTML(false,ed);
     const sg=ed?sugg().filter(x=>!L||L.includes(sdDept(x)[0])):[];
     if(sg.length)h+=grp('sd',(H().doc.settings||{}).sd?'From Script Desk':'From the breakdown',`${sg.length} to review`,tbl([null,170,260,150],['Item','Tagged as','Needed',''],sg.map(x=>{const sc=elScenes(x.id).sort((a,b)=>parseFloat(a)-parseFloat(b));const ds=[...new Set(sc.map(s=>dayOf(dayBoard(),s)).filter(Boolean).map(Number))].sort((a,b)=>a-b);
       return `<tr><td><b>${e(x.name)}</b>${x.qty>1?` <span class="nd-q">× ${x.qty}</span>`:''}</td><td>${e(x.cat)}</td><td>${ds.length?`Day${ds.length>1?'s':''} ${runs(ds)} · `:''}Sc ${e(sc.join(', '))}</td><td style="text-align:right;white-space:nowrap"><button class="nd-btn s o" onclick="GroveNeeds.sdAdd('${x.id}')">Add</button> <button class="nd-btn s" onclick="GroveNeeds.sdIgn('${x.id}')">Ignore</button></td></tr>`}).join('')),`<button class="nd-btn s" onclick="event.preventDefault();GroveNeeds.sdAll()">Add all</button>`,false);
@@ -209,9 +222,9 @@
     return `<div class="ndp"><div class="hd"><input class="nm" aria-label="Item" value="${e(n.n||'')}" ${dis} onchange="GroveNeeds.set('${id}','n',this.value)"><button class="nd-btn" aria-label="Close" onclick="GroveNeeds.pick(null)">✕</button></div>
       <div class="steps">${W.map((w,i)=>`<button type="button" ${dis} class="${n.cut?'':i+1<s?'past':i+1===s?'on':''}" onclick="GroveNeeds.set('${id}','st',${i+1})">${w}</button>`).join('')}</div>
       ${chips?`<div class="chips">${chips}</div>`:''}
-      <div class="g2"><label><span>Source</span><select ${dis} onchange="GroveNeeds.set('${id}','src',this.value)">${SRC.map(([k,l])=>`<option value="${k}" ${k===(n.src||'buy')?'selected':''}>${l}</option>`).join('')}</select></label>${f('Qty','q',n.q??1)}
+      <div class="g2"><label><span>Source</span><select ${dis} onchange="GroveNeeds.set('${id}','src',this.value)">${SRC.map(([k,l])=>`<option value="${k}" ${k===(n.src||'buy')?'selected':''}>${l}</option>`).join('')}</select></label>${f(n.u?`Qty · ${n.u}s`:'Qty','q',n.q??1)}
         <label><span>Department</span><select ${dis} onchange="GroveNeeds.set('${id}','dept',this.value)">${depts.map(d=>`<option ${d===n.dept?'selected':''}>${e(d)}</option>`).join('')}</select></label>${ps('Owner','own',n.own)}
-        ${n.el&&typeof EL!=='undefined'&&EL[n.el]?'':f('Scenes','sc',n.sc,{ph:'3, 10'})+f('Days','days',n.days,{ph:n.days?'':(gearDays(n).length?runs(gearDays(n)):'1–5'),wo:!n.days&&gearDays(n).length})}${n.dept==='Vehicles'?f('Holds (lbs)','cap',n.cap):''}</div>
+        ${n.el&&typeof EL!=='undefined'&&EL[n.el]?'':f('Scenes','sc',n.sc,onPlan(n)&&!n.sc&&!n.days&&scs.length?{ph:scs.join(', '),wo:1}:{ph:'3, 10'})+f('Days','days',n.days,{ph:n.days?'':(gearDays(n).length?runs(gearDays(n)):'1–5'),wo:!n.days&&gearDays(n).length})}${n.dept==='Vehicles'?f('Holds (lbs)','cap',n.cap):''}</div>
       <details open><summary>Getting It</summary><div class="g2">${window.GroveCombo&&!dis?`<label><span>From</span>${GroveCombo.ext('nd:'+id,'ven',n.from,v=>GroveNeeds.set(id,'from',v),'From')}</label>`:f('From','from',n.from)}${n.src==='rent'||n.src==='borrow'?f('Replacement value','rv',n.rv):''}${ps('Brings it to set','brings',n.brings)}${f(n.src==='rent'?'Book by':n.src==='borrow'?'Ask by':'Order by','by',n.by,{type:'date'})}${fa('Pick up','pu',n.pu,returns(n)||n.src==='rent'?puAuto(n):'')}</div></details>
       ${BACK(n.src)?`<details open><summary>Returning It</summary><div class="g2">${fa('Return by','ret',n.ret,retAuto(n))}${ps('Who returns','retWho',n.retWho)}${n.src==='bar'?f('Keeping','keep',n.keep??0):''}${f('Lost or damaged','lost',n.lost)}</div></details>`:''}
       ${mon?`<details open><summary>Money</summary><div class="g2">${fm('Estimate','est',num(m.est)==null?'':money(num(m.est)))}<label><span>Account</span>${acctSel(id,m.acct||acctFor(n),em)}</label>
@@ -224,7 +237,7 @@
 
   // ---------- By Day
   function curDay(){const ks=dayKeys();if(day&&ks.includes(day))return day;const t=today();const up=ks.find(d=>isoOf(d)>=t);return up||ks[ks.length-1]||null}
-  function onDay(d){return needs().filter(n=>!n.cut&&sees(n)&&daysOf(n).includes(d))}
+  function onDay(d){return needs().filter(n=>!n.cut&&!gone(n)&&sees(n)&&daysOf(n).includes(d))}
   function dayInfo(d){let loc='',scs=[];try{const E=dayE();scs=((E.L[d]||{}).rows||[]).filter(r=>r.t==='STRIP').map(r=>r.sc);loc=[...new Set(scs.map(sc=>(S[sc]||{}).loc).filter(Boolean))].join(' · ')}catch(x){}
     return {loc,scs}}
   // the day's needs in the grouping picked on the page (the page and its printout share this)
@@ -294,7 +307,7 @@
     return {h,sel:[['nd','Set Needs']],opt:{bw:!!wmCfgB().bw,prep:''},file:groveFile('Set Needs'+(me?' '+who(me):''),days)}}
 
   // ---------- To Do
-  function tasks(){const out=[];for(const n of needs()){if(n.cut||!sees(n))continue;const s=st(n),src=n.src||'buy';
+  function tasks(){const out=[];for(const n of needs()){if(n.cut||gone(n)||!sees(n))continue;const s=st(n),src=n.src||'buy';
       if(s<3)out.push({n,when:n.by||firstIso(n),verb:src==='rent'?'Book':src==='borrow'?(s===1?'Ask for':'Confirm'):src==='owned'?'Find':'Order',who:n.own,to:3,btn:LAD[src][2],where:n.from||''});
       else if(s===3)out.push({n,when:n.pu||firstIso(n),verb:src==='rent'?'Pick up':src==='borrow'?'Collect':'Get',who:n.brings||n.own,to:4,btn:LAD[src][3],where:n.from||''});
       else if(s===4&&returns(n))out.push({n,when:n.ret||(lastIso(n)?addD(lastIso(n),1):''),verb:src==='borrow'?'Give back':'Return',who:n.retWho||n.own,to:5,btn:LAD[src][4],where:n.from||'',back:1})}
@@ -348,9 +361,9 @@
     if(L){const [iid,ix]=String(L).split('#');const x=items.find(z=>z.id===iid);if(x){if(ix==null)return {q:+x.q||0,set:true,name:x.name};const k=(x.kit||[])[+ix];if(k!=null){const [n,nm2]=cq(k);return {q:n*(+x.q||1),set:true,name:nm2}}}}
     return {q:schoolQty(it.name,items)}}
   function gearHTML(){const ed=canEdit(),mon=seeMoney(),c=cfg(),nyu=isNYU(),sch=nyu?c.school:null,items=(sch&&sch.items)||[];
-    const G=needs().filter(n=>n.gear&&sees(n)),SG=seqGear().filter(it=>canDept(itDept(it)));const cover={};
+    const G=needs().filter(n=>n.gear&&sees(n)&&!gone(n)),SG=seqGear().filter(it=>canDept(itDept(it)));const cover={};
     // BD44: a cut need covers nothing, so its line is short again. A line some need still covers in part says so on that need
-    for(const n of needs().filter(n=>n.gear&&!n.cut)){const x=lineOf(n.gk,SG);if(x)cover[x.id]=n}
+    for(const n of needs().filter(n=>n.gear&&!n.cut&&!gone(n))){const x=lineOf(n.gk,SG);if(x)cover[x.id]=n}
     const allShort=SG.map(it=>({it,school:schoolFor(it,c).q})).filter(x=>!cover[x.it.id]&&(+x.it.q||0)-x.school>0);
     // BD46: ignored at one count, back once it's short by more
     const isIgn=x=>gids(x.it).some(g=>{const v=c.gign[g];return v&&(typeof v!=='object'||(+x.it.q||0)-x.school<=(+v.s||0))});const virt=allShort.filter(x=>!isIgn(x)),ign=allShort.filter(isIgn);
@@ -367,7 +380,7 @@
         // BD45: the Sequencer Equipment line this need came from was deleted: say so, never drop it silently
         +(n.gk&&!it&&!n.cut?`<tr><td colspan="${W.length}" style="padding-top:0"><span class="nd-tg" style="margin-left:0">ITS EQUIPMENT LINE WAS DELETED</span> ${ed&&canDept(n.dept)?`${st(n)>=3?'':`<button class="nd-btn s o" onclick="GroveNeeds.gearGone('${n.id}',1)">Cut It</button> `}<button class="nd-btn s" onclick="GroveNeeds.gearGone('${n.id}',0)">Keep It</button>`:''}</td></tr>`:'')+(df?'':elRow(n,W.length,ed&&canDept(n.dept)))}).join('')
       +virt.map(x=>`<tr><td><b>${e(x.it.name)}</b></td><td>${(+x.it.q||0)-x.school} of ${e(x.it.q)}</td><td colspan="${W.length-2}" style="text-align:right;white-space:nowrap">${ed?`<button class="nd-btn s o" onclick="GroveNeeds.gearSrc('${x.it.id}')">Source</button> ${items.length?`<button class="nd-btn s" onclick="GroveNeeds.match('${x.it.id}')">Match</button> `:''}<button class="nd-btn s" onclick="GroveNeeds.gearIgn('${x.it.id}')">Ignore</button>`:''}</td></tr>`).join('');
-    h+=grp('g:src','To Source',G.length+virt.length,rows?tbl(W,slim?['Item','Short','Status']:['Item','Short','Source','Status','From'].concat(mon?['$Estimate']:[]),rows):`<div style="padding:0 16px 14px">Nothing to source.</div>`,'',true);
+    h+=reviewHTML(true,ed);h+=grp('g:src','To Source',G.length+virt.length,rows?tbl(W,slim?['Item','Short','Status']:['Item','Short','Source','Status','From'].concat(mon?['$Estimate']:[]),rows):`<div style="padding:0 16px 14px">Nothing to source.</div>`,'',true);
     // BD47: an ignored difference waits here too, and can come back
     if(ign.length+igD.length)h+=grp('g:ign','Ignored',ign.length+igD.length,tbl([null,120,120],['Item','Short',''],ign.map(x=>`<tr><td><b>${e(x.it.name)}</b></td><td>${(+x.it.q||0)-x.school} of ${e(x.it.q)}</td><td style="text-align:right">${ed?`<button class="nd-btn s" onclick="GroveNeeds.gearIgn('${x.it.id}',1)">Restore</button>`:''}</td></tr>`).join('')+igD.map(([n,d])=>`<tr><td><b>${e(n.n)}</b></td><td>${d.d>0?d.d+' more':d.want?(-d.d)+' fewer':'No longer'} needed</td><td style="text-align:right">${ed&&canDept(n.dept)?`<button class="nd-btn s" onclick="GroveNeeds.gearKeep('${n.id}',1)">Restore</button>`:''}</td></tr>`).join('')),'',false);
     if(nyu){const ld=window.GroveNYUGear||[];
@@ -393,7 +406,7 @@
   function onSet(d){const ids=new Set(seqGear().flatMap(gids));return needs().filter(n=>n.gear&&!n.cut&&!(n.gk&&ids.has(n.gk))&&daysOf(n).includes(+d)).map(n=>({id:n.id,name:n.n,q:+n.q||1,dept:SEQDEPT[n.dept]||'Camera',rent:n.src==='rent',from:String(n.from||'').trim()}))}
 
   // what the Equipment line needs sourced now vs what this need holds. A drop on something already booked is only flagged.
-  function gearDiff(n,it,c){const want=Math.max(0,(+it.q||0)-schoolFor(it,c).q-onLine(it).filter(x=>x.id!==n.id).reduce((s,x)=>s+(+x.q||1),0)),have=+n.q||1;if(want===have||n.gig===want)return null;return {want,d:want-have,flag:want<have&&st(n)>=3}}
+  function gearDiff(n,it,c){if(onPlan(n)&&!n.sp.ad)return null;/* the plan says how many */const want=Math.max(0,(+it.q||0)-schoolFor(it,c).q-onLine(it).filter(x=>x.id!==n.id).reduce((s,x)=>s+(+x.q||1),0)),have=+n.q||1;if(want===have||n.gig===want)return null;return {want,d:want-have,flag:want<have&&st(n)>=3}}
   // pick which school item (or line inside a kit) covers an Equipment line
   let mq='';
   function matchHTML(gid){const c=cfg();const it=seqGear().find(x=>x.id===gid);if(!it)return '';const items=(c.school&&c.school.items)||[];const cur=gl(c,it);const f=t=>!mq||String(t).toLowerCase().includes(mq.toLowerCase());
@@ -479,6 +492,9 @@
     if(f==='n'){v=String(v).trim();if(!v)return}
     // typed scenes or days take over from an element the script no longer has
     if((f==='sc'||f==='days')&&n.el&&typeof EL!=='undefined'&&!EL[n.el]){delete n.el;delete n.elq}
+    // changed here: it no longer goes by itself, and a count typed here no longer follows the plan
+    if(n.sp&&f!=='st')n.sp=Object.assign({},n.sp,{ed:1},f==='q'?{tq:1}:{});
+    if(f==='st'&&n.sp&&v>=3&&was<3){n.sp=Object.assign({},n.sp,{bk:Date.now()});delete n.sp.ok;delete n.sp.gone}
     n[f]=v;if(f==='src'&&v==='owned'&&st(n)<4)n.st=4;
     put(n);
     // reaching Ordered or Booked posts it; so does a changed source, or coming back from Cut, when it's already past that
@@ -547,13 +563,62 @@
   /* a deleted need takes its pieces with it (P11): its line in the Budget (every unlocked version), its purchase and vendor
      payment in Expenses, its money record, and any setting that names it. All of it is one Undo step with the delete. */
   function purge(id){const h=H();if(!h)return;const n=get(id);const m=Object.assign({},(h.sens&&h.sens(id))||{});h.remove(id);
-    const c=cfg();let ch=0;const strip=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(o[k]===id||k===id){delete o[k];ch++}else if(Array.isArray(o[k])){const L=o[k].filter(x=>x!==id);if(L.length!==o[k].length){o[k]=L;ch++}}else if(o[k]&&typeof o[k]==='object')strip(o[k])}};strip(c);if(ch)putCfg(c);
+    const c=cfg();let ch=0;if(n&&n.sp&&!n.sp.gone&&st(n)<3){c.spno=Object.assign({},c.spno,{[n.sp.k]:1});ch++}/* deleted here: the plan doesn't bring it back */const strip=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(o[k]===id||k===id){delete o[k];ch++}else if(Array.isArray(o[k])){const L=o[k].filter(x=>x!==id);if(L.length!==o[k].length){o[k]=L;ch++}}else if(o[k]&&typeof o[k]==='object')strip(o[k])}};strip(c);if(ch)putCfg(c);
     if(window.GroveLinks){GroveLinks.budgetDrop(r=>r.nd===id);{const x=exOf(id,m),v=vpOf(id,m),r=refOf(id,m,n);if(x||v||r)GroveLinks.ledgerDrop([x&&x.id,r&&r.id],[v&&v.id])}}
     if(Object.keys(m).length&&editMoney())h.sensPut(id,'money',{});
     return n}
   function add(dept,name,extra){if(!canEdit()||!canDept(dept))return null;const id='nd~'+nid();const n=Object.assign({id,n:String(name||'').trim()||'New need',q:1,dept,src:'buy',st:1,own:leadOf(dept),at:Date.now()},extra||{});put(n);
     open.set('d:'+dept,true);if(!name)sel=id;render();
     if(name)setTimeout(()=>{const i=document.querySelector(`.nd-add[aria-label="Add a need to ${CSS.escape(dept)}"]`);if(i)i.focus()},30);return id}
+
+  /* ---------- from Shot Plot (GS19). What a linked plan has to rent becomes a rental on the Gear page, and what it uses up an
+     Expendable, with no price. A line nobody changed follows the plan. One changed here keeps what was typed and waits under Needs
+     Review when the plan drops it. A booked one stays: the plan stops asking because it is booked (it reads pk, below).
+     Sheets add up over the setups. A roll goes from setup to setup, so it's the most any one of them needs. */
+  const hsh=s=>{let h=0x811c9dc5;for(const c of String(s)){h^=c.codePointAt(0);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)};
+  function planAsks(){const W={},on=new Set(),up={};if(!window.GroveSPI||!window.GroveSPD)return {W,on,up};
+    for(const l of GroveSPI.links()){const ix=GroveSPD.idx(l.id);if(!ix||GroveSPI.isOld(l.id))continue;on.add(l.id);up[l.id]=+ix.up||0;const S1=GroveSPI.setups(l.id);
+      for(const r of ix.rent||[]){if(!r.id||!r.n||!(+r.q>0))continue;const old=new Set([r.n]);for(const {su} of S1)for(const x of (su.lt||[]).concat((su.sx||[]).flatMap(s=>s.ge||[])))if((x.nm||x.ty)===r.n)old.add(x.n);W['r~'+l.id+'~'+r.id]={p:l.id,id:r.id,n:r.n,q:+r.q,su:r.su||[],old:[...old]};
+        // a unit Shot Plot has no figures for (gx_) is never found in the package, so it is asked for even once it's booked (GS53, Shot Plot)
+        if(/^gx_/.test(r.id)){const c=L=>(L||[]).filter(x=>(x.nm||x.ty)===r.n).length;W['r~'+l.id+'~'+r.id].all=Math.max(0,...S1.map(({su})=>c(su.lt)+Math.max(0,...(su.sx||[]).map(s=>c(s.ge)))))}}
+      for(const {su} of S1)for(const x of su.exp||[]){if(!x.n||!(+x.q>0))continue;const k='x~'+l.id+'~'+hsh(x.n);const w=W[k]=W[k]||{p:l.id,id:x.n,n:x.n,q:0,su:[],ex:1,u:x.u||'',old:[x.n]};w.q=x.u==='Roll'?Math.max(w.q,+x.q):w.q+ +x.q;w.su.push(su.id)}}
+    return {W,on,up}}
+  // changed by hand since the plan made it
+  const worked=n=>{const s=n.sp;if(s.ad||s.ed||+n.q!==+s.q||n.n!==s.n||st(n)>1||(n.src||'buy')!==(s.ex?'buy':'rent')||(n.own||'')!==(s.ow||''))return true;if(['from','by','pu','ret','note','brings','retWho','rv','sc','days','lost'].some(f=>String(n[f]||'').trim())||Object.keys(n.fit||{}).length||Object.keys(n.ready||{}).length)return true;
+    return !seeMoney()||num(mny(n.id).est)!=null||!!mny(n.id).acct};
+  // the plan has been sent since it could read that this one is booked
+  const heard=(p,id,u)=>{const r=H().get('sps~'+p),d=r&&r.d;return !!(d&&d.pk&&(d.pk.it||[]).some(x=>x.id===id)&&u>(+d.at||0))};
+  function fromPlans(){const h=H();if(!h||!canEdit())return false;const {W,on,up}=planAsks();const N=needs(),c=cfg(),no=c.spno||{};let did=false;
+    const by={};for(const n of N)if(n.sp)(by[n.sp.k]=by[n.sp.k]||[]).push(n);const J=JSON.stringify;const save=(n,was)=>{if(J(n)!==was){put(n);did=true}};
+    const SG=seqGear(),line=w=>SG.find(it=>[it.key,...(it.keys||[])].some(k=>w.old.some(o=>k==='fix:'+o))||w.old.some(o=>xkey(it.name)===xkey(o)));
+    for(const k in W){const w=W[k],dept=w.ex?'Expendables':'Lighting';if(!canDept(dept))continue;const L=by[k]||[],bk=L.filter(n=>!n.cut&&st(n)>=3),it=w.ex?null:line(w);let open=L.find(n=>!n.cut&&st(n)<3);
+      // what was bought already counts; a rental the plan asks for is always on top of what is booked
+      const had=bk.reduce((s,n)=>s+(+n.q||1),0),q=w.ex?w.q-had:w.all!=null?Math.min(w.q,w.all-had):w.q;
+      if(open){const was=J(open),s=open.sp=Object.assign({},open.sp,{su:w.su});delete s.gone;if(q>0){if(!s.ad&&!s.tq&&+open.q===+s.q)open.q=q;s.q=q}if(!s.ad){if(open.n===s.n)open.n=w.n;s.n=w.n;if(!w.ex){if(it)open.gk=it.id;else delete open.gk}}save(open,was);continue}
+      if(q<=0||no[k]||L.some(n=>n.cut))continue;
+      // just booked: until the plan has read that, it asks for the same ones again
+      if(!w.ex&&bk.length){const b=bk[bk.length-1],s=b.sp;const t=s.bk||0,u=up[w.p];if(!s.ok&&(u<t||u<t+20000&&+s.q===w.q))continue}
+      // already here, typed by hand: that is the line
+      const mineN=!L.length&&N.find(n=>!n.sp&&!n.cut&&!(st(n)>=3&&heard(w.p,n.id,up[w.p]))&&!!n.gear===!w.ex&&(w.ex?n.dept===dept:true)&&(w.old.some(o=>xkey(o)===xkey(n.n))||it&&n.gk&&gids(it).includes(n.gk)));
+      if(mineN){const was=J(mineN);mineN.sp={k,p:w.p,id:w.id,su:w.su,n:w.n,q,ad:1,...(w.ex?{ex:1}:{})};if(st(mineN)>=3)mineN.sp.bk=Date.now();save(mineN,was);continue}
+      const own=leadOf(dept);let i=bk.length,id;do{id='nd~sp'+hsh(k)+(i?'-'+i:'');i++}while(get(id));
+      put(Object.assign({id,n:w.n,q,dept,src:w.ex?'buy':'rent',st:1,own,at:Date.now(),sp:{k,p:w.p,id:w.id,su:w.su,n:w.n,q,ow:own,...(w.ex?{ex:1}:{})}},w.ex?(w.u?{u:w.u}:{}):Object.assign({gear:true},it?{gk:it.id}:{})));did=true}
+    for(const n of N){const s=n.sp;if(!s||W[s.k]||!on.has(s.p)||!canDept(n.dept))continue;const was=J(n);
+      if(st(n)>=3){if(!s.ok){n.sp=Object.assign({},s,{ok:1});save(n,was)}}
+      else if(n.cut)continue;else if(worked(n)){if(!s.gone){n.sp=Object.assign({},s,{gone:1});save(n,was)}}
+      else{h.remove(n.id);did=true}}
+    // once the plan has dropped a line that was deleted here, it may ask for it again one day
+    const dead=Object.keys(no).filter(k=>!W[k]&&on.has(k.split('~')[1]));if(dead.length){const o=Object.assign({},no);dead.forEach(k=>delete o[k]);c.spno=o;putCfg(c)}
+    return did}
+  function planKeep(id,yes){const n=get(id);if(!n||!n.sp||!canEdit()||!canDept(n.dept))return;if(yes){delete n.sp;put(n)}else{purge(id);if(sel===id)sel=null}render()}
+  /* the package a linked plan reads (GS17): the imported picksheet, own kit, and what is booked. Never a price. A kit's own list says
+     what is in it, one line each ("2x 650W Fresnel"); a bulb kit is only bulbs */
+  function pk(){const c=cfg(),sc=(isNYU()&&c.school)||null,items=(sc&&sc.items)||[],it=[];
+    for(const x of items){const q=Math.max(1,+x.q||1),one=[];if((x.kit||[]).length&&/^(Lighting|Grip & Electric)$/.test(x.dept)&&!/bulb|globe/i.test(x.name)){const base=x.dept==='Lighting'?'':clean(String(x.name).replace(/\(.*?\)/g,'').replace(/\bkits?\b/ig,''));
+        for(const l of x.kit)if(/\b\d+\s*x\s+\S/i.test(l))for(const t of clean(l).split(/,\s*/)){const m=/^(\d+)\s*x\s+(.+)$/i.exec(t),nm=m?m[2]:t;if(m||base)one.push([base&&!base.toLowerCase().endsWith(nm.toLowerCase())?base+' '+nm:base||nm,m?+m[1]:1])}}
+      if(one.length)one.forEach(([n,k],i)=>it.push({id:x.id+'#'+i,n,q:k*q,d:x.dept,s:'pick'}));else it.push({id:String(x.id),n:x.name,q,d:x.dept,s:'pick'})}
+    for(const n of needs()){if(!n.gear||n.cut)continue;const s=n.src==='owned'?'own':st(n)>=3?'booked':'';if(s)it.push({id:n.id,n:(n.sp&&n.sp.n)||n.n,q:+n.q||1,d:n.dept,s})}
+    if(!it.length)return null;const known=sc&&(window.GroveNYUGear||[]).find(x=>x.id===sc.id);return {n:known?known.name:((sc&&sc.sheets)||[]).map(x=>x[0]).filter(Boolean).join(' + '),it}}
 
   // ---------- budget: what's waiting in Incoming
   const sig=(n,m)=>[m.acct||acctFor(n),n.n,n.q??1,budAmt(n,m),n.cut?1:0].join('|');
@@ -590,7 +655,7 @@
     const c=cfg();if(isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got)L.push({n:'School gear',q:1,src:'School',from:'NYU Production Center',ret:c.school.back||'',who:who(c.school.who),done:!!c.school.ret,at:c.school.ret||''});
     if(!myLead())for(const x of c.drop||[])if(x.out||x.item)L.push({n:(x.item||'Drop-in')+(x.for?' · '+x.for:''),q:1,src:'Drop-In',from:'NYU Production Center',ret:x.back||'',who:'',done:!!x.done,at:x.doneAt||'',keep:0});
     return L}
-  window.GroveNeeds={gearDays:id=>gearDays(get(id)),
+  window.GroveNeeds={fromPlans,planKeep,pk,gearDays:id=>gearDays(get(id)),
     paidOf:id=>paidOf(id),onSet,sync,vendPay(id){vendPay(id);render()},
     // for the ledger (BD52): when a need's purchase goes back and whether it has; setting that sets the need
     backOf(id){const n=get(id);if(!n)return null;const r=returns(n);return {by:r?n.ret||retAuto(n):'',done:r&&st(n)===5}},
@@ -602,7 +667,7 @@
     filt(v){filt=v;render()},search(v){q=v;GroveKeep.calm('.nd-top input[type=search]',render)},
     tog(k,on){open.set(k,!!on)},
     pick(id){sel=id;render()},set,setM,add,expense,
-    dup(id){const n=get(id);if(!n||!canEdit()||!sees(n))return;const c=Object.assign({},n,{id:'nd~'+nid(),at:Date.now(),st:1,ready:{}});delete c.retAt;delete c.gk;put(c);sel=c.id;render()},
+    dup(id){const n=get(id);if(!n||!canEdit()||!sees(n))return;const c=Object.assign({},n,{id:'nd~'+nid(),at:Date.now(),st:1,ready:{}});delete c.retAt;delete c.gk;delete c.sp;put(c);sel=c.id;render()},
     // K46 / K47: move a need up or down among its department's needs (order is when it was added); send it to the Budget
     mv(id,dir){const n=get(id);if(!n||!canEdit())return false;const R=needs().filter(z=>z.dept===n.dept&&!!z.gear===!!n.gear);const i=R.findIndex(z=>z.id===id);if(!R[i+dir])return false;
       // keep the same "added" times, handed out again in the new order (equal times get a millisecond apart so the order holds)

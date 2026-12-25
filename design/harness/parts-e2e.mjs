@@ -284,7 +284,7 @@ await A.evaluate(()=>{const k=locKeyOf(SC.find(x=>x.num==='8'));S.permits[k].pus
 await openSc('8');await A.evaluate(()=>document.querySelectorAll('#panel details').forEach(d=>d.open=true));await A.waitForTimeout(600);
 // (the order of Script Desk's own Permits lists is tested there: design/harness/p6.mjs)
 ok('Script Desk scene panel: no helper sentence under Permits',await A.evaluate(()=>!/For every scene shot at this location/.test(document.querySelector('#panel').textContent)));
-await A.evaluate(()=>openPermits());await A.waitForTimeout(700);
+await A.evaluate(()=>openStudio('permits'));await A.waitForTimeout(700);
 ok('Script Desk Permits list: no weapons, stunts / animals / minors, hazards or equipment checkout, as rows or suggestions',await A.evaluate(()=>!/Weapons or prop|Stunts, animals|Hazardous effects|Equipment checkout/.test(document.querySelector('#modalBox').textContent)));
 await A.keyboard.press('Escape');await A.waitForTimeout(300);
 ok('Script Desk permits PDF still builds',await A.evaluate(async()=>{try{await needPDF();return permitsPDF().size>1000}catch(e){return false}}));

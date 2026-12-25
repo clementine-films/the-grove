@@ -8,7 +8,9 @@
        (the whole Shot List, so "From The Grove…" in Shot Plot can offer it) · send {<shot id>: when} · del {<shot id>: when removed here} ·
      delu {<Shot Plot shot id>: the same, for the Suggested group} · sc {<scene>: {sid, ie, loc, tod, cast, at, base, tx}} ·
      su {<Light ID>: the setup it came from} · lid {<Light ID>: {tn, nat}} · pl {<location>: {lat, lng, tz}} ·
-     day {<day>: {iso, call, end, at}} · ppl {<cast name as sent>: {no, h}} · pwr [{id, name, a, v, loc, set}] (External only)
+     day {<day>: {iso, call, end, at}} · ppl {<cast name as sent>: {no, h}} · pwr [{id, name, a, v, loc, set}] (External only) ·
+     lid[L].rows [{id, n, q, role, gel, lvl, mt, note, un}] (what was typed here, placed or not: GroveSPI.toPlace) ·
+     pk {n, it: [{id, n, q, d, s}]} (the picksheet, own kit and what's booked: GroveNeeds.pk; never a price)
    Each part is written only by someone who can see where it comes from; for anyone else the part that is there is kept.
    A sent shot: x.spk = the plan, x.spt = when, x.spx = Shot Plot's id for it (known once Shot Plot has it).
    What comes back (Q1): lens, support and camera move, from the camera drawn, and nothing else. A shot's letter, description,
@@ -70,7 +72,9 @@
     for(const r of h.all('os')){const d=r.id.slice(3),L=(r.d&&r.d.log)||{};for(const sc in L)if(L[sc]&&L[sc].st==='Complete')for(const y of ((SEQ.days||{})[d]||{}).rows||[]){const x=y.t==='SHOT'&&SEQ.shots[y.id];if(x&&String(x.sc)===sc&&!not[x.id+'|'+d]&&!out[x.id])put(x.id,d,{})}}
     return out}
   const MAX=680000;// a record over 700,000 characters is saved in pieces, which Shot Plot doesn't read
-  function build(key){const h=H(),shots={},send={},sc={},su={},lid={},day={},pl={};const old=(h.get('sps~'+key)||{}).d||{},was=old.shots||{};const sees=(...a)=>a.every(k=>h.isOwner()||h.canSee(k));
+  // GS46: while a move waits for the Sequencer, everything here is still the agreed day's (dayBoard, schedE)
+  const build=key=>typeof withDays==='function'?withDays(()=>build1(key)):build1(key);
+  function build1(key){const h=H(),shots={},send={},sc={},su={},lid={},day={},pl={};const old=(h.get('sps~'+key)||{}).d||{},was=old.shots||{};const sees=(...a)=>a.every(k=>h.isOwner()||h.canSee(k));
     // every day's order, with the time each shot starts and how long it is (minutes after midnight, and minutes)
     const on={};for(const k in SEQ.days||{}){const D=DAYS[k];if(!D||!(SEQ.days[k].rows||[]).some(r=>r.t==='SHOT'))continue;let C;try{C=seqCalc(k)}catch(e){continue}let n=0;for(const o of C.rows)if(o.sh)(on[o.sh.id]=on[o.sh.id]||[]).push({d:+k,o:++n,t:Math.round(o.start),m:Math.round(o.tot)})}
     // the calendar's dates and the production's place are the Schedule's: someone who can't see it leaves them as they were
@@ -85,7 +89,9 @@
     function scene(k){const s=S[k]||{},b=typeof scBase==='function'?scBase(k):k;sc[k]={ie:s.ie||'',loc:s.set||'',tod:s.dn||'',cast:names(s.cast).join(', '),...(s.sdi?{sid:s.sdi}:{}),...(s.loc?{at:s.loc}:{}),...(String(b)!==k?{base:String(b)}:{})};const t=(SCRIPTS[k]||{}).text;if(t)sc[k].tx=t}
     // each location's place, once its address is found; '' = the production's own, for a location that has none yet
     if(!sees('loc'))for(const n in old.pl||{})if(n&&LOCS[n])pl[n]=old.pl[n];for(const n in LOCS){const g=LOCS[n].geo;if(g&&g.lat!=null)pl[n]={lat:g.lat,lng:g.lng,tz:g.tz||''}}if(!cal){if((old.pl||{})[''])pl['']=old.pl['']}else{const c=(P&&P.cal)||{};if(c.lat!=null&&c.lng!=null)pl['']={lat:c.lat,lng:c.lng,tz:c.tz||'',city:c.city||''}}
-    for(const L in SEQ.key){const k=SEQ.key[L],s=k.sp;if(s&&s.key===key)su[L]=s.su;lid[L]={tn:k.turn?1:0,nat:k.nat?1:0}}
+    for(const L in SEQ.key){const k=SEQ.key[L],s=k.sp;if(s&&s.key===key)su[L]=s.su;lid[L]={tn:k.turn?1:0,nat:k.nat?1:0};const R=window.GroveSPI?GroveSPI.toPlace(L):[];if(R.length)lid[L].rows=R}
+    // the package: only someone who can see Production & Set Needs can write it
+    const pk=sees('needs')?window.GroveNeeds?GroveNeeds.pk():null:old.pk||null;
     // each cast member's height from People: the height alone (Q16)
     let ppl={};if(sees('people'))for(const k in CAST){const p=h.get('pp~c'+String(k).replace(/[^A-Za-z0-9]/g,'_')),t=String((((p&&p.d)||{}).sizes||{}).height||'').trim();ppl[names([k])[0]]={no:String(castNo(k)),...(t?{h:t}:{})}}else ppl=old.ppl||{};
     // generators and other outside power (Q13): the room's own outlets and circuits are Shot Plot's
@@ -93,7 +99,7 @@
     // a sent shot that isn't here any more was removed; one that is back (Undo) wasn't
     const del={},delu={};for(const id in old.del||{})if(!shots[id])del[id]=old.del[id];if(Object.keys(shots).length||Object.keys(SEQ.shots).length===0)for(const id in old.send||{})if(!shots[id]&&!del[id])del[id]=Date.now();
     const back=new Set(Object.values(shots).map(x=>x.u).filter(Boolean));for(const u in old.delu||{})if(!back.has(u))delu[u]=old.delu[u];for(const id in del)if(was[id]&&was[id].u&&!back.has(was[id].u))delu[was[id].u]=del[id];
-    const d={v:2,title:(h.doc&&h.doc.title)||'',shots,send,sc,su,del,delu,lid,pl,day,ppl,pwr};
+    const d={v:2,title:(h.doc&&h.doc.title)||'',shots,send,sc,su,del,delu,lid,pl,day,ppl,pwr,...(pk?{pk}:{})};
     // a very long script: first the scenes with nothing sent go without their text, then all of them (txo says so)
     if(JSON.stringify(d).length>MAX){const keep=new Set(Object.keys(send).map(id=>shots[id].sc));for(const k in sc)if(!keep.has(k)&&sc[k].tx){delete sc[k].tx;d.txo=1}if(JSON.stringify(d).length>MAX)for(const k in sc)if(sc[k].tx){delete sc[k].tx;d.txo=1}}
     return d}
@@ -155,7 +161,7 @@
   const _r=render;render=function(){if(typeof PROD!=='undefined'&&PROD)try{GroveQ(take)}catch(e){console.warn(e)}const r=_r.apply(this,arguments);if(typeof PROD!=='undefined'&&PROD&&links().length)write();return r};
   let hooked=null;GroveBoard.opened(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(typeof PROD==='undefined'||!PROD)return;if(ids.some(i=>/^sp~/.test(i))){if(GroveQ(take)){if(typeof saveNow==='function')GroveQ(saveNow);GroveKeep.free(render)}else if(typeof page!=='undefined'&&page==='Shot List')GroveKeep.free(render);if(W)draw()}
       // what the record also carries (what's been shot, heights, places) changes elsewhere
-      if(links().length&&ids.some(i=>/^(os~|tkl~|live~|pp~|loc~|cast~|script~|scene~|day~)/.test(i)))write()})});
+      if(links().length&&ids.some(i=>/^(os~|tkl~|live~|pp~|loc~|cast~|script~|scene~|day~|nd~|needs$)/.test(i)))write()})});
   // the Shot List saves its cells without drawing the page (soft), so the record follows saves as well as draws
   {const f=window.saveSoon;if(typeof f==='function')window.saveSoon=function(){const r=f.apply(this,arguments);if(links().length)write();return r}}
   window.GroveSPS={open,link,mark,words,build,take,state:(x,key)=>state(x,key,plan(key)),btn,on:()=>can()&&links().length>0,write,tok};

@@ -1,5 +1,6 @@
 /* The Grove · Shot List Sequencer · Lighting Plan (agreed with Arsh Dec 4, canvas screen 22).
-   SEQ.key[L] = {nat, turn, note, rows:[{role:[], fix:[{n,q}], grip:[], gel:[], dim, mount, pwr}]}
+   SEQ.key[L] = {nat, turn, note, rows:[{role:[], fix:[{id,n,q}], grip:[], gel:[], dim, mount, pwr}]}. fix[].id never changes: it is how a
+   light placed in Shot Plot finds its row again. The rest a row can hold when it's on the plan is listed in grove-spimp.js
    A shot's Light ID is shot.light; it is set here only (one Light ID per shot). SEQ.lib holds the reusable chips
    (fixtures carry their watts), SEQ.pwr the power sources {name, a (amps), v (volts), loc, set, kind 'house'|'ext'}: a
    source with a location is offered only to Light IDs shooting there (and, with a set, only that set); one with no
@@ -18,6 +19,8 @@
   function nextLetter(){const used=Object.keys(SEQ.key);for(let i=0;i<26*27;i++){const l=i<26?String.fromCharCode(65+i):String.fromCharCode(64+Math.floor(i/26))+String.fromCharCode(65+i%26);if(!used.includes(l))return l}return 'Z'+Date.now()}
   // watts are optional: what was typed, or the number in the name ("LED COB 600 W"); 0 = not known, and the Power panel says so
   const W=(n)=>+((lib().fix||{})[n])||+((String(n).match(/(\d[\d,.]*)\s*W\b/i)||[])[1]||'').replace(/,/g,'')||0;
+  // a unit on the plan knows its own draw and its full name
+  const fW=f=>f.w!=null?+f.w:W(f.n),fN=f=>f.nm||f.n;window.lpFixW=fW;window.lpFixN=fN;
   const fmtW=w=>w.toLocaleString('en-US')+' W';
   const lidTag=(L,sm)=>`<span class="lid${SEQ.key[L]&&SEQ.key[L].nat?' nat':''}${sm?' sm':''}">${esc(L)}</span>`;
   window.lidTag=lidTag;
@@ -25,19 +28,22 @@
   // ---- power: each Light ID is lit on its own, so % is per Light ID against 80% of the circuit
   function power(){const out=[];for(const id in SEQ.pwr||{}){const p=SEQ.pwr[id];const lim=(+p.a||0)*0.8*(+p.v||120);const lines=[];
       for(const L of order()){const k=SEQ.key[L];if(k.nat)continue;const fx=[];let w=0;
-        for(const r of k.rows||[])if(r.pwr===id)for(const f of r.fix||[]){if(f.bat)continue;const q=+f.q||1;w+=W(f.n)*q;fx.push(`${f.n} ×${q}${W(f.n)?'':' (no watts)'}`)}
+        for(const r of k.rows||[])if(r.pwr===id)for(const f of r.fix||[]){if(f.bat)continue;const q=+f.q||1;w+=fW(f)*q;fx.push(`${fN(f)} ×${q}${fW(f)?'':' (no watts)'}`)}
         if(fx.length)lines.push({L,w,pct:lim?Math.round(w/lim*100):0,fx})}
       out.push({id,p,lim,lines})}return out}
   const BAT='<svg class="lpbat" viewBox="0 0 20 10" width="18" height="9" role="img" aria-label="Battery-powered"><title>Battery-Powered</title><rect x=".75" y=".75" width="15.5" height="8.5" fill="none" stroke="#111" stroke-width="1.5"/><rect x="3" y="3" width="11" height="4" fill="#111"/><rect x="17" y="3" width="2.5" height="4" fill="#111"/></svg>';
-  const onBat=()=>order().map(L=>({L,fx:(SEQ.key[L].rows||[]).flatMap(r=>(r.fix||[]).filter(f=>f.bat).map(f=>`${f.n} ×${+f.q||1}`))})).filter(x=>x.fx.length);
+  const onBat=()=>order().map(L=>({L,fx:(SEQ.key[L].rows||[]).flatMap(r=>(r.fix||[]).filter(f=>f.bat).map(f=>`${fN(f)} ×${+f.q||1}`))})).filter(x=>x.fx.length);
   const overCount=()=>power().reduce((a,s)=>a+s.lines.filter(l=>l.pct>100).length,0);
   window.lpPower=power;
 
   // Role, Fixture, Grip and Gels are typed into (grove-combo.js F.role, F.fix, F.grip, F.gel); a fixture's chip keeps its count, battery mark and edit
   const LBL={role:'Role',fix:'Fixture & Qty',grip:'Grip / Modifiers',gel:'Gels / Diffusion'};
-  const cell=(L,i,k)=>GroveCombo.html(`lp:${L}:${i}`,k,LBL[k]);
-  window.lpFixNewRow=(n,q)=>Object.assign(nf(n),{q});
-  window.lpFixChips=(r,id)=>{const [,L,i]=id.split(':');return (r.fix||[]).map((f,j)=>`<span class="chip">${f.bat?BAT:''}<button type="button" class="lpfe" tabindex="-1" aria-label="Edit ${esc(f.n)}" onclick="lpFixEdit('${L}',${i},${j})">${esc(f.n)}</button> <i>×</i><input class="lpq" type="number" min="1" tabindex="-1" value="${+f.q||1}" aria-label="Quantity" onchange="lpFixQ('${L}',${i},${j},this.value)"><button type="button" class="cx" tabindex="-1" aria-label="Remove ${esc(f.n)}" data-cbx="${j}">✕</button></span>`).join('')};
+  // a row that is on the plan shows the plan's values: they change in Shot Plot (Q7). Its power source is still picked here
+  const onPlan=(L,r)=>!!(r&&r.rid&&window.GroveSPI&&GroveSPI.placed(L,r));const chips=A=>A.map(t=>`<span class="chip">${t}</span>`).join('');
+  const still=(r,k)=>k==='fix'?chips((r.fix||[]).map(f=>`${f.bat?BAT:''}${esc(fN(f))} <i>×</i>${+f.q||1}`)):Array.isArray(r[k])?chips(r[k].map(esc)):esc(r[k]||'');
+  const cell=(L,i,k,lb)=>{const r=SEQ.key[L].rows[i];return onPlan(L,r)?`<div class="lpst" data-f="${k}">${still(r,k)}</div>`:GroveCombo.html(`lp:${L}:${i}`,k,lb||LBL[k])};
+  window.lpFixNewRow=(n,q)=>Object.assign(nf(n),{q});const fid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  window.lpFixChips=(r,id)=>{const [,L,i]=id.split(':');return (r.fix||[]).map((f,j)=>`<span class="chip">${f.bat?BAT:''}<button type="button" class="lpfe" tabindex="-1" aria-label="Edit ${esc(f.n)}" onclick="lpFixEdit('${L}',${i},${j})">${esc(fN(f))}</button> <i>×</i><input class="lpq" type="number" min="1" tabindex="-1" value="${+f.q||1}" aria-label="Quantity" onchange="lpFixQ('${L}',${i},${j},this.value)"><button type="button" class="cx" tabindex="-1" aria-label="Remove ${esc(f.n)}" data-cbx="${j}">✕</button></span>`).join('')};
   // where a Light ID shoots: the locations and sets of its shots
   function lidPlace(L){const locs=new Set(),sets=new Set();for(const x of shotsOf(L)){const s=S[x.sc];if(!s)continue;if(s.loc)locs.add(s.loc);if(s.set)sets.add(s.set)}return {locs,sets}}
   const pwrFits=(p,pl)=>!p.loc||!pl.locs.size||(pl.locs.has(p.loc)&&(!p.set||!pl.sets.size||pl.sets.has(p.set)));
@@ -52,8 +58,8 @@
     const lidCell=`<div data-cm="light:${esc(L)}"><div class="lpidw"><button type="button" class="lid${k.nat?' nat':''}${lpSel===L?' sel':''}" title="Open Light ID ${esc(L)} · double-click for natural light" onclick="lpOpen('${L}')" ondblclick="lpNat('${L}')">${esc(L)}${k.img&&GroveImg.has(k.img)?'<i class="lidim" aria-hidden="true"></i>':''}</button>
       <div style="margin-top:6px"><button type="button" class="tn${k.turn?' on':''}" aria-pressed="${k.turn?'true':'false'}" aria-label="Turnaround" onclick="lpTurn('${L}')">${TURNSVG(26)}</button></div></div></div>`;
     const tr=(r,i)=>`<td>${cell(L,i,'role')}</td><td>${cell(L,i,'fix')}</td><td>${cell(L,i,'grip')}</td><td>${cell(L,i,'gel')}</td>
-      <td>${GroveCombo.html(`lp:${L}:${i}`,'dim','Dimmer / CCT')}</td><td>${GroveCombo.html(`lp:${L}:${i}`,'mount','Mounting & Location')}</td>
-      <td class="lpend">${pwrCell(L,i)}<b class="cx row" title="Remove row" onclick="lpRowDel('${L}',${i})">✕</b></td>`;
+      <td>${cell(L,i,'dim','Dimmer / CCT')}</td><td>${cell(L,i,'mount','Mounting & Location')}</td>
+      <td class="lpend">${pwrCell(L,i)}${onPlan(L,r)?'':`<b class="cx row" title="Remove row" onclick="lpRowDel('${L}',${i})">✕</b>`}</td>`;
     let h=`<tbody><tr><td class="lpg" rowspan="${span}">${lidCell}</td><td class="lpg" rowspan="${span}" style="width:140px;min-width:140px">${scCell}</td>`;
     if(rows.length)h+=tr(rows[0],0)+'</tr>'+rows.slice(1).map((r,i)=>`<tr>${tr(r,i+1)}</tr>`).join('')+`<tr><td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
     else h+=`<td colspan="7"><button type="button" class="add" onclick="lpRowAdd('${L}')">+ Row</button></td></tr>`;
@@ -150,7 +156,7 @@
     const made=[];if(G.size)GroveShots.saved(()=>{for(const g of G.values()){const L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[row0()]};for(const id of g){const x=SEQ.shots[id];x.light=L;if(SEQ.noL)delete SEQ.noL[x.sc]}takeGE(L,g);made.push(L)}render()});
     return {made,none,had}};
   const row0=()=>({role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''});
-  window.lpChoices=()=>order().map(L=>{const k=SEQ.key[L];const t=k.note||[...new Set((k.rows||[]).flatMap(r=>(r.fix||[]).map(f=>f.n).concat(r.grip||[])))].join(', ')||(k.nat?'Natural Light':'');return {L,t:t.length>44?t.slice(0,43)+'…':t}});
+  window.lpChoices=()=>order().map(L=>{const k=SEQ.key[L];const t=k.note||[...new Set((k.rows||[]).flatMap(r=>(r.fix||[]).map(fN).concat(r.grip||[])))].join(', ')||(k.nat?'Natural Light':'');return {L,t:t.length>44?t.slice(0,43)+'…':t}});
 
   // ---- Light IDs pasted from a spreadsheet: one row per light. A blank Light ID goes with the row above. One that is already here
   // has its lights replaced (a column that wasn't pasted keeps what it had); Shots says which shots are on it. One Undo step.
@@ -173,13 +179,15 @@
       if(V.shots)g.shots+=(g.shots?', ':'')+V.shots;if(V.note)g.note+=(g.note?' ':'')+V.note;if(V.nat)g.nat=V.nat;if(V.turn)g.turn=V.turn;if(['role','fix','grip','gel','dim','mount','pwr'].some(c=>V[c]))g.rows.push(V)}
     if(!J.length)return;const F=GroveCombo.F;
     const put=(k,v,f)=>some(v).map(t=>{const L=F[k].list();const o=L.find(x=>low(x)===low(t));if(o)return o;F[k].add(t);return t}).filter((x,i,a)=>a.indexOf(x)===i);
-    GroveShots.saved(()=>{for(const g of J){const was=SEQ.key[g.L],k=was||(SEQ.key[g.L]={nat:false,turn:false,note:'',rows:[]}),old=k.rows||[];
+    GroveShots.saved(()=>{for(const g of J){const was=SEQ.key[g.L],k=was||(SEQ.key[g.L]={nat:false,turn:false,note:'',rows:[]}),put1=(k.rows||[]).filter(r=>onPlan(g.L,r)),old=(k.rows||[]).filter(r=>!put1.includes(r));
+        // what is on the plan already stays: a pasted line for that same light is it, not another one
+        const pl=new Set(put1.flatMap(r=>r.fix.map(f=>low(f.n)).concat(r.fix.map(f=>low(fN(f))))));if(pl.size)g.rows=g.rows.filter(V=>!V.fix||!some(V.fix).every(t=>pl.has(low(F.fix.qty(t).n))));
         if(g.rows.length||!was)k.rows=(g.rows.length?g.rows:[{}]).map((V,i)=>{const o=old[i]||row0(),r=Object.assign(row0(),{role:o.role||[],fix:o.fix||[],grip:o.grip||[],gel:o.gel||[],dim:o.dim||'',mount:o.mount||'',pwr:o.pwr||''});
           for(const c of ['role','grip','gel'])if(has(c))r[c]=put(c,V[c]||'');
-          if(has('fix')){r.fix=[];for(const t of some(V.fix||'')){const Q=F.fix.qty(t),n=F.fix.list().find(x=>low(x)===low(Q.n))||(F.fix.add(Q.n),Q.n);F.fix.push(r,n,Q.q||1)}const q=Math.round(+V.qty||0);if(q>0&&r.fix.length===1)r.fix[0].q=q}
+          if(has('fix')){r.fix=[];for(const t of some(V.fix||'')){const Q=F.fix.qty(t),n=F.fix.list().find(x=>low(x)===low(Q.n))||(F.fix.add(Q.n),Q.n);F.fix.push(r,n,Q.q||1)}const q=Math.round(+V.qty||0);if(q>0&&r.fix.length===1)r.fix[0].q=q;for(const f of r.fix){const w=(o.fix||[]).find(x=>x.n===f.n&&x.id);if(w)f.id=w.id}}
           if(has('dim'))r.dim=V.dim?F.dim.norm(V.dim):'';if(has('mount'))r.mount=V.mount||'';
           if(has('pwr')){const t=low(V.pwr);r.pwr='';if(/^batter(y|ies)$/.test(t))r.fix.forEach(f=>{f.bat=1});else if(t){const id=Object.keys(SEQ.pwr||{}).find(p=>low(SEQ.pwr[p].name)===t||low(pwrLabel(SEQ.pwr[p]))===t);if(id)r.pwr=id;else pw.push(V.pwr)}}
-          return r});
+          return r}).concat(put1);
         const nt=[g.nm,g.note].filter(Boolean).join('. ');if(nt&&(has('note')&&g.note||!k.note))k.note=nt;if(has('nat'))k.nat=yes(g.nat);if(has('turn'))k.turn=yes(g.turn);
         if(g.shots){const ids=shotsIn(g.shots,miss);if(ids.length){for(const x of Object.values(SEQ.shots))if(x.light===g.L&&!ids.includes(x.id)){if(x.gx)giveBack(x);x.light=''}for(const id of ids){SEQ.shots[id].light=g.L;if(SEQ.noL)delete SEQ.noL[SEQ.shots[id].sc]}takeGE(g.L,ids)}}}
       render()});
@@ -187,21 +195,24 @@
     const c=document.querySelector(`table.lp [data-cm="light:${J[0].L}"]`);if(c)c.closest('tbody').scrollIntoView({block:'nearest'})}
   window.addEventListener('paste',ev=>{if(typeof PROD==='undefined'||!PROD||!document.querySelector('#main .lptab')||document.querySelector('#mdl,.modal'))return;const t=ev.target,f=t&&t.closest&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);if(f&&!t.closest('table.lp'))return;if(t&&t.isContentEditable)return;
     const s=(ev.clipboardData&&ev.clipboardData.getData('text/plain'))||'';if(!/\t/.test(s))return;const h=window.GroveBoard&&GroveBoard.handle();if(!h||!h.canEdit(['seq']))return;ev.preventDefault();ev.stopImmediatePropagation();GroveCombo.close();pasteIDs(GroveShots.grid(s))},true);
-  const nf=n=>Object.assign({n,q:1},(lib().bat||{})[n]?{bat:1}:{});
+  const nf=n=>Object.assign({id:fid(),n,q:1},(lib().bat||{})[n]?{bat:1}:{});
   function fixForm(t,ok,go,n,w,bat){const g=go.replace(/"/g,'&quot;');modal(`<h2>${t}</h2><form onsubmit="event.preventDefault();${g}"><div class="f"><label>Name</label><input id="lfN" value="${esc(n)}" autocomplete="off"></div><div class="f"><label>Watts (optional)</label><input id="lfW" type="number" min="0" step="any" value="${esc(w)}"></div>
       <label class="chk" style="margin-top:10px"><input type="checkbox" id="lfB" ${bat?'checked':''}> Battery-Powered</label>
       <div style="display:flex;gap:8px;margin-top:12px"><button type="submit" class="btn or">${ok}</button><button type="button" class="btn" onclick="closeModal();render()">Cancel</button></div></form>`);setTimeout(()=>{const e=document.getElementById('lfN');if(e){e.focus();e.select()}},0)}
   // renamed on every Light ID, in the list, and on the Equipment line that came from it (a line renamed by hand there keeps its name)
-  function fixRename(a,b){if(a===b)return;for(const k of Object.values(SEQ.key))for(const r of k.rows||[]){const o=(r.fix||[]).find(x=>x.n===a);if(!o)continue;const t=r.fix.find(x=>x.n===b);if(t){t.q=(+t.q||1)+(+o.q||1);r.fix.splice(r.fix.indexOf(o),1)}else o.n=b}
+  function fixRename(a,b){if(a===b)return;for(const k of Object.values(SEQ.key))for(const r of k.rows||[]){const o=(r.fix||[]).find(x=>x.n===a);if(!o)continue;const t=r.fix.find(x=>x.n===b);if(t){t.q=(+t.q||1)+(+o.q||1);r.fix.splice(r.fix.indexOf(o),1)}else{o.n=b;delete o.nm}}
+    for(const k of Object.values(SEQ.key))for(const h of Object.values(k.hold||{}))if(h.r.f.n===a)h.r.f.n=b;
     delete lib().fix[a];if(lib().bat&&lib().bat[a]){lib().bat[b]=1;delete lib().bat[a]}const G=SEQ.gear||{},ka='fix:'+a,kb='fix:'+b;eqFixRename(a,b);
     if(G.rej&&G.rej[ka]){G.rej[kb]=G.rej[ka];delete G.rej[ka]}}
+  // a copied row is a row of its own: not on the plan, with new ids
+  const copyRows=R=>JSON.parse(JSON.stringify(R||[])).map(r=>{for(const f of ['rid','ids','un','fsp'])delete r[f];for(const f of r.fix||[]){f.id=fid();delete f.un}return r});
   // ---- actions
   Object.assign(window,{
     lpOpen(L){lpSel=L;render()},
     lpPw(v){pwOpen=!!v;render()},
     lpNew(){const L=nextLetter();SEQ.key[L]={nat:false,turn:false,note:'',rows:[{role:[],fix:[],grip:[],gel:[],dim:'',mount:'',pwr:''}]};render();lpPick(L)},
     // a separate copy with the same lights, notes and natural light; its shots, image and Shot Plot link stay with the first one
-    lpDup(L){const k=SEQ.key[L];if(!k)return;const N=nextLetter();GroveShots.saved(()=>{SEQ.key[N]={nat:!!k.nat,turn:false,note:k.note||'',rows:JSON.parse(JSON.stringify(k.rows||[]))};render()});lpPick(N)},
+    lpDup(L){const k=SEQ.key[L];if(!k)return;const N=nextLetter();GroveShots.saved(()=>{SEQ.key[N]={nat:!!k.nat,turn:false,note:k.note||'',rows:copyRows(k.rows)};render()});lpPick(N)},
     lpDel(L){if(lpSel===L)lpSel=null;for(const x of Object.values(SEQ.shots))if(x.light===L){giveBack(x);x.light=''}delete SEQ.key[L];render()},
     lpNat(L){const k=SEQ.key[L];k.nat=!k.nat;render()},
     lpTurn(L){const k=SEQ.key[L];k.turn=!k.turn;render()},
@@ -213,9 +224,9 @@
     lpFixDel(L,i,j){SEQ.key[L].rows[i].fix.splice(j,1);render()},
     lpFixNew(L,i){fixForm('New Fixture','Add',`lpFixSave('${L}',${i})`,'','',false)},
     // a fixture already on the plan: its name and watts, changed everywhere it's used
-    lpFixEdit(L,i,j){const f=((SEQ.key[L].rows[i]||{}).fix||[])[j];if(!f)return;fixForm('Edit Fixture','Save',`lpFixSave('${L}',${i},${j})`,f.n,(lib().fix||{})[f.n]||'',!!f.bat)},
+    lpFixEdit(L,i,j){const f=((SEQ.key[L].rows[i]||{}).fix||[])[j];if(!f)return;fixForm('Edit Fixture','Save',`lpFixSave('${L}',${i},${j})`,fN(f),(lib().fix||{})[f.n]||fW(f)||'',!!f.bat)},
     lpFixSave(L,i,j){const n=(document.getElementById('lfN').value||'').trim(),w=Math.max(0,+document.getElementById('lfW').value||0);if(!n){toast('Name the fixture');return}
-      const bat=document.getElementById('lfB').checked;const r=SEQ.key[L].rows[i];r.fix=r.fix||[];closeModal();if(j!=null&&r.fix[j])fixRename(r.fix[j].n,n);const F=lib().fix;if(j!=null||w||F[n]==null)F[n]=w;if(j==null&&!r.fix.some(x=>x.n===n))r.fix.push({n,q:1});const f=r.fix.find(x=>x.n===n);if(bat)f.bat=1;else delete f.bat;lib().bat=lib().bat||{};if(bat)lib().bat[n]=1;else delete lib().bat[n];render()},
+      const bat=document.getElementById('lfB').checked;const r=SEQ.key[L].rows[i];r.fix=r.fix||[];closeModal();const f0=j!=null?r.fix[j]:null,nn=f0&&n===fN(f0)?f0.n:n;if(f0&&nn!==f0.n)fixRename(f0.n,nn);const F=lib().fix;if(j!=null||w||F[nn]==null)F[nn]=w;if(f0)for(const k of Object.values(SEQ.key))for(const r of k.rows||[])for(const x of r.fix||[])if(x.n===nn&&x.w!=null&&!r.rid)x.w=w;if(j==null&&!r.fix.some(x=>x.n===nn))r.fix.push({id:fid(),n:nn,q:1});const f=r.fix.find(x=>x.n===nn);if(bat)f.bat=1;else delete f.bat;lib().bat=lib().bat||{};if(bat)lib().bat[nn]=1;else delete lib().bat[nn];render()},
     lpPwr(L,i,v){if(v==='__new'){lpPwrNew(L,i);return}SEQ.key[L].rows[i].pwr=v;render()},
     lpPwrNew(L,i){modal(`<h2>New Power Source</h2><div class="f"><label>Name</label><input id="lpN" placeholder="e.g. Kitchen circuit 1"></div>
       <div class="g2"><div class="f"><label>Rating</label><select id="lpA"><option value="15">15 A</option><option value="20" selected>20 A</option><option value="30">30 A</option><option value="60">60 A</option><option value="100">100 A</option></select></div><div class="f"><label>Volts</label><input id="lpV" type="number" value="120"></div>
@@ -284,6 +295,7 @@
   .lid.nat{background:#ffe38a}.lid.sm{font-size:11px;min-width:18px;padding:0 3px;cursor:default;margin-left:auto}
   .lp .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #111;background:#fff;padding:0 5px;margin:0 3px 3px 0;font-size:11.5px;line-height:18px;white-space:nowrap}
   .lpbat{vertical-align:-1px;margin-right:5px}.lpln.bat{display:flex;gap:10px;align-items:baseline}
+  .lpst{padding:3px 0;font:400 12px/1.35 Lato,sans-serif;color:#111;white-space:normal;overflow-wrap:break-word}.lpst:has(.chip){display:flex;flex-wrap:wrap;gap:3px;contain:inline-size;min-width:88px}.lpst[data-f=fix]{min-width:130px}.lp .lpst .chip{margin:0;white-space:normal;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
   .lp .lpfe{border:0;background:none;padding:0;margin:0;font:inherit;color:#111;cursor:pointer;text-align:left}.lp .lpfe:hover{text-decoration:underline}
   .lp .chip i{font-style:normal;font-weight:900}
   .lp .cx{cursor:pointer;font-size:10px;display:none}.lp .chip:hover .cx{display:inline}.lp .cx.row{display:inline;margin-left:6px;font-size:11px}

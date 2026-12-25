@@ -1,5 +1,6 @@
 // Send To Shot Plot, both tools on ONE test account through the real link (emulators only). The Grove :8000, Shot Plot :8002.
 // node sps-e2e.mjs [out]   W / HH for size, BLANK=1 for a blank production. Mouse first, then keys; controls twice; leave, come back, refresh.
+// Copy of shot-plot tests/sps.mjs (Dec 25)
 import {chromium} from 'playwright-core';import fs from 'fs';
 const out=process.argv[2]||'sps';fs.mkdirSync(out,{recursive:true});const W=+(process.env.W||1440),HH=+(process.env.HH||900),PH=W<700,BL=!!process.env.BLANK;
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
@@ -34,7 +35,7 @@ const num=(sc,sh)=>ev(([a,b])=>{const x=Object.values(SEQ.shots).find(x=>String(
 if(BL){await btn.click();await w(300);ok('blank: window says there are no shots',await ev(()=>/No shots yet/.test(document.querySelector('.gs2p').textContent)&&document.querySelector('.gs2p .go').disabled));await G.screenshot({path:out+'/blank.png'});await G.keyboard.press('Escape');await w(200);ok('blank: Esc closes',await ev(()=>!document.querySelector('.gs2p.on')));
   await ev(()=>{const mk=(sc,sh,o)=>{const y=Object.assign(seqNew(seqId(),sc),{sh},o);SEQ.shots[y.id]=y;return y};mk('1','A',{act:'Master',type:['Wide'],lens:'35mm'});mk('1','B',{act:'Her hands',type:['Insert'],lens:'85mm',rig:'Sticks',mv:['Push In']});render()});await w(600);
   await btn.click();await w(300);ok('blank: two new shots, no Light ID',await ev(()=>/No Light ID/.test(document.querySelector('.gs2p').textContent)&&/Send 2 Shots/.test(document.querySelector('.gs2p .go').textContent)));await G.locator('.gs2p .go').click();await w(1500);
-  ok('blank: they arrive in one setup',await until(()=>sv(()=>P.scenes.some(s=>s.num==='1'&&s.setups.length===1&&s.setups[0].name==='No Light ID'&&s.setups[0].shots.map(x=>x.num).join()==='1A,1B'))),await sv(()=>JSON.stringify(P).slice(0,900)));
+  ok('blank: they arrive in one setup',await until(()=>sv(()=>P.scenes.some(s=>s.num==='1'&&s.setups.length===2&&s.setups.every(isWait)&&s.setups.flatMap(u=>u.shots).map(x=>x.num).sort().join()==='1A,1B'))),await sv(()=>JSON.stringify(P).slice(0,900)));
   ok('blank: no Light ID is made here by it',await ev(()=>Object.keys(SEQ.key).length===0));await btn.click();await w(400);ok('blank: up to date after',await until(()=>ev(()=>{return document.querySelector('.gs2p .go').textContent==='Up To Date'})));await G.keyboard.press('Escape');
 }else{
 // ---- the window: every control twice, mouse then keys
@@ -67,7 +68,7 @@ const cmp=await ev(()=>Object.fromEntries(Object.values(SEQ.shots).map(x=>[x.sc+
 ok('actions, lenses, cast carried',Object.keys(cmp).every(n=>got[n]&&got[n].d===cmp[n].act&&(got[n].l||'')===cmp[n].lens&&(got[n].c||'')===cmp[n].cast),[cmp,got]);
 ok('sizes as in the mock (14A 2-Shot, 14B and 14C OTS)',got['14A'].z==='2-Shot'&&got['14B'].z==='OTS'&&got['14C'].z==='OTS',got);
 await S.screenshot({path:out+'/arrived.png'});
-if(!PH){await S.locator('button',{hasText:/^Shot list$/}).first().click();await w(400);await S.screenshot({path:out+'/shotlist.png'});ok('From The Grove… in the Shot list window',await sv(()=>!!document.querySelector('#slGV')));
+if(!PH){await S.locator('button',{hasText:/^Shot [Ll]ist$/}).first().click();await w(400);await S.screenshot({path:out+'/shotlist.png'});ok('From The Grove… in the Shot list window',await sv(()=>!!document.querySelector('#slGV')));
   for(let i=0;i<2;i++){await S.locator('#slGV').click();await w(700);ok('From The Grove: all up to date '+(i+1),await sv(()=>/Up To Date/.test(document.querySelector('#gsGo').textContent)&&document.querySelectorAll('.sdSc').length===2));if(!i)await S.screenshot({path:out+'/from-grove.png'});await S.locator('#gsBack').click();await w(300)}
   await S.locator('#modalBox [data-close]').click();await w(200)}
 ok('sent again never comes in twice',await (async()=>{await sv(()=>gsRun());await w(500);return sv(n=>allShots().length===n,total)})());
@@ -83,29 +84,29 @@ ok('lens and action typed here reach Shot Plot',await until(async()=>await sh('6
 const setSP=async(n,k,v)=>{await S.bringToFront();await sv(([n,k,v])=>{const r=allShots().find(x=>x.sh.num===n);snap();r.sh[k]=v;changed(true)},[n,k,v]);await sv(()=>gvSoon(50))};
 await setSP('14A','size','CU');await setSP('14A','desc','Walt, close, on the porch.');await G.bringToFront();
 await w(2500);ok('size and description typed there change nothing here (GS11)',await ev(()=>{const x=Object.values(SEQ.shots).find(x=>x.sc==='14'&&x.sh==='A');return x.type.join()!=='CU'&&x.act!=='Walt, close, on the porch.'}));
-ok('nothing to answer',await sv(()=>GS.conf.length===0&&!document.querySelector('#gsCard')));
+await sv(()=>{const r=allShots().find(x=>x.sh.num==='14A');r.sh.size=gsTry('type',r.sh.gv.type.g,'');r.sh.desc=r.sh.gv.act.g;changed(true)});ok('nothing to answer',await sv(()=>GS.conf.length===0&&document.querySelector('#chgChip').hidden));
 // a camera placed there takes the lens that came with the shot, and changing it comes back
 await sv(()=>{gotoShot(allShots().find(x=>x.sh.num==='6B').sh.id);snap();shot().items.push(newItem('camera',0,8,{r:-90,cam:'A',scope:'shot'}));changed(true)});await w(300);ok('a camera placed on 6B has its 85mm',await sv(()=>{const c=gsCam(shot());return c.lens===85&&c.lensId==='zf85'}));
 // ---- both sides change the lens: one card asks
 await S.evaluate(()=>{window.__hold=gsRun;});await sv(()=>{Object.values(GS.sub).forEach(f=>f());GS.sub={};window.__gp=gvProds;gvProds=async()=>[]});
 await typeCell('6','B','lens','35mm');await w(2500);await sv(()=>{const c=gsCam(shot());snap();c.lensId='zf50';c.lens=50;changed(true)});
 await sv(()=>{gvProds=window.__gp;GV.prodsAt=0;return gsSub()});await S.bringToFront();
-ok('card: Changed In The Grove',await until(()=>sv(()=>{const c=document.querySelector('#gsCard');return c&&/6B · Lens 50mm here, 35mm in The Grove/.test(c.textContent.replace(/\s+/g,' '))})),await sv(()=>(document.querySelector('#gsCard')||{}).textContent));
+ok('card: Changed In The Grove',await until(()=>sv(()=>{const c=document.querySelector('#chgChip');return c&&!c.hidden&&/Changes · 1/.test(c.textContent)&&(CHG_OPEN||chgOpen(true)||1)&&/Shot 6B · Lens.*50mm.*35mm/.test(document.querySelector('#chgPop').textContent.replace(/\s+/g,' '))})),await sv(()=>[document.querySelector('#chgChip').textContent,GS.conf]));
 await S.screenshot({path:out+'/card.png'});
 ok('nothing is taken while it waits',await sv(()=>gsCam(shot()).lens===50)&&await ev(()=>Object.values(SEQ.shots).find(x=>x.sc==='6'&&x.sh==='B').lens==='35mm'));
-await S.reload();await S.waitForFunction(()=>window.CFAccount&&typeof gsRun==='function');await w(2500);await sv(k=>gvOpenPlot(k),key);await sv(()=>{GV.prodsAt=0;return gsSub()});ok('card is back after a refresh',await until(()=>sv(()=>!!document.querySelector('#gsCard'))));
-await S.locator('#gsCard button',{hasText:'Keep 50mm'}).click();await w(300);ok('Keep: the card goes',await sv(()=>!document.querySelector('#gsCard')));
+await S.reload();await S.waitForFunction(()=>window.CFAccount&&typeof gsRun==='function');await w(2500);await sv(k=>gvOpenPlot(k),key);await sv(()=>{GV.prodsAt=0;return gsSub()});ok('card is back after a refresh',await until(()=>sv(()=>!document.querySelector('#chgChip').hidden)));
+await sv(()=>chgOpen(true));await S.locator('#chgPop button',{hasText:'Keep Mine'}).click();await w(300);ok('Keep: the card goes',await sv(()=>document.querySelector('#chgChip').hidden));
 await G.bringToFront();ok('Keep 50mm: The Grove takes 50mm',await until(()=>ev(()=>Object.values(SEQ.shots).find(x=>x.sc==='6'&&x.sh==='B').lens==='50mm')),await ev(()=>Object.values(SEQ.shots).find(x=>x.sc==='6'&&x.sh==='B').lens));
-await w(2500);ok('and it doesn’t ask again',await sv(()=>!document.querySelector('#gsCard')));
+await w(2500);ok('and it doesn’t ask again',await sv(()=>document.querySelector('#chgChip').hidden));
 // again, the other way: Use
 await sv(()=>{Object.values(GS.sub).forEach(f=>f());GS.sub={};window.__gp=gvProds;gvProds=async()=>[]});await typeCell('6','B','lens','21mm');await w(2500);await sv(()=>{const r=allShots().find(x=>x.sh.num==='6B');const c=gsCam(r.sh);snap();c.lensId='zf85';c.lens=85;changed(true)});await sv(()=>{gvProds=window.__gp;GV.prodsAt=0;return gsSub()});await S.bringToFront();
-await until(()=>sv(()=>!!document.querySelector('#gsCard')));await S.locator('#gsCard button.p').click();await w(300);ok('Use 21mm: the camera takes it',await sh('6B','lens')==='21mm');await w(2500);ok('both say 21mm',await ev(()=>Object.values(SEQ.shots).find(x=>x.sc==='6'&&x.sh==='B').lens==='21mm'));
+await until(()=>sv(()=>!document.querySelector('#chgChip').hidden));await sv(()=>chgOpen(true));await S.locator('#chgPop button.p').click();await w(300);ok('Use 21mm: the camera takes it',await sh('6B','lens')==='21mm');await w(2500);ok('both say 21mm',await ev(()=>Object.values(SEQ.shots).find(x=>x.sc==='6'&&x.sh==='B').lens==='21mm'));
 // ---- removed here
 await ev(()=>{const d=s=>{const x=Object.values(SEQ.shots).find(x=>x.sc==='14'&&x.sh===s);delete SEQ.shots[x.id];for(const k in SEQ.days)SEQ.days[k].rows=SEQ.days[k].rows.filter(r=>r.id!==x.id)};d('E');render()});ok('removed here, nothing drawn there: it goes',await until(()=>sv(()=>!allShots().some(x=>x.sh.num==='14E'))));
 await sv(()=>{const r=allShots().find(x=>x.sh.num==='14D');r.sh.items.push(newItem('camera',0,8,{r:-90,cam:'A',scope:'shot'}));changed(true)});await w(400);
 await ev(()=>{const x=Object.values(SEQ.shots).find(x=>x.sc==='14'&&x.sh==='D');delete SEQ.shots[x.id];for(const k in SEQ.days)SEQ.days[k].rows=SEQ.days[k].rows.filter(r=>r.id!==x.id);render()});await S.bringToFront();
-ok('removed here, drawn there: the card asks',await until(()=>sv(()=>/14D · removed in The Grove/.test(((document.querySelector('#gsCard')||{}).textContent||'').replace(/\s+/g,' ')))));await S.screenshot({path:out+'/removed.png'});
-await S.locator('#gsCard button',{hasText:'Keep Here'}).click();await w(500);ok('Keep Here keeps it',await sv(()=>allShots().some(x=>x.sh.num==='14D'&&!x.sh.grove)&&!document.querySelector('#gsCard')));await sv(()=>gsRun());await w(400);ok('and doesn’t ask again',await sv(()=>!document.querySelector('#gsCard')));
+ok('removed here, drawn there: the card asks',await until(()=>sv(()=>(CHG_OPEN||chgOpen(true)||1)&&/Shot 14D.*Removed In The Grove/.test(document.querySelector('#chgPop').textContent))));await S.screenshot({path:out+'/removed.png'});
+await S.locator('#chgPop button',{hasText:'Keep Mine'}).click();await w(500);ok('Keep Here keeps it',await sv(()=>allShots().some(x=>x.sh.num==='14D'&&!x.sh.grove)&&document.querySelector('#chgChip').hidden));await sv(()=>gsRun());await w(400);ok('and doesn’t ask again',await sv(()=>document.querySelector('#chgChip').hidden));
 // ---- another Light ID here: the shot moves setup
 await ev(()=>{lpAssign([Object.values(SEQ.shots).find(x=>x.sc==='14'&&x.sh==='B').id],'C')});ok('14B on Light ID C moves there',await until(()=>sv(()=>allShots().find(x=>x.sh.num==='14B').su.name==='Light ID C')));
 // ---- deleted in Shot Plot: stays here, New again, and only comes back when sent

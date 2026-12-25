@@ -9,7 +9,9 @@
    Agreed Dec 20: days = the plan's count per day, pq = the plan's quantity (both as last sent); od = {d:n} typed over a
    day, ed = the quantity was typed. q is always the one in force. Merge: keys = every plan name the line answers to
    (keys[0] = key), was = the ids it took in (Needs resolves its links through them), mg = the lines as they were.
-   Every other tool asks eqOn(line, day) how many a day needs. */
+   Every other tool asks eqOn(line, day) how many a day needs.
+   G2 (Dec 25): grip, stands, cable and camera support drawn in Shot Plot come by setup, as 'gl:' lines of the plan (GroveSPI.gearFor).
+   One typed on the Lighting Plan or a shot under the same name is that same line. pn = the plan's name for a line when it isn't the key's. */
 (function(){
   'use strict';
   const DEPTS=['Camera','Grip','Electric','Sound','SFX','Video Village'];
@@ -28,7 +30,7 @@
   function recalc(it){if(it.src!=='plan'){if(it.base==null)it.base=num(it.q);const m=Math.max(0,...allDays().map(d=>on(it,d)));it.q=it.ed?Math.max(num(it.q),m):allDays().length?m:num(it.base);return}if(it.ed)return;if(!Object.keys(it.od||{}).length){it.q=planQ(it);return}const ks=new Set([...Object.keys(it.days||{}),...Object.keys(it.od)]);it.q=Math.max(0,...[...ks].map(d=>on(it,d)))}
   const keysOf=it=>it.keys&&it.keys.length?it.keys:it.key?[it.key]:[];
   // anything changed here by hand: the plan may not take it away without asking
-  const touched=it=>!!(it.conf||it.ed||it.dt||it.mg||it.kit||String(it.notes||'').trim()||Object.keys(it.od||{}).length||it.name!==String(it.key||'').replace(/^[a-z]+:/,''));
+  const touched=it=>!!(it.conf||it.ed||it.dt||it.mg||it.kit||String(it.notes||'').trim()||Object.keys(it.od||{}).length||it.name!==(it.pn||String(it.key||'').replace(/^[a-z]+:/,'')));
   // one item written two ways: case, plurals, spaces, dashes, × for x, or one letter off with the same numbers
   const norm=t=>String(t).toLowerCase().replace(/×/g,'x').replace(/["'’′″]/g,'').split(/[^a-z0-9/.]+/).map(w=>w.replace(/\.$/,'')).map(w=>w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w).join('');
   const nums=t=>(t.match(/\d+/g)||[]).join();
@@ -38,18 +40,28 @@
   // what the plan and the shots call for: key → {dept,name,days:{d:n},q}
   function wanted(){const al={};for(const it of Object.values(G().items))if(it.src==='plan')for(const k of keysOf(it))al[k]=it.key;const cn=k=>al[k]||k;const out={};const add=(key,dept,name,d,n)=>{key=cn(key);const o=out[key]||(out[key]={dept,name,days:{},q:0});if(d!=null)o.days[d]=Math.max(o.days[d]||0,n);o.all=Math.max(o.all||0,n)};
     const perID=L=>{const k=SEQ.key[L];const m={};const bump=(key,dept,name,n)=>{key=cn(key);const o=m[key]||(m[key]={dept,name,n:0});o.n+=n};
-      for(const r of k.rows||[]){for(const f of r.fix||[])bump('fix:'+f.n,'Electric',f.n,+f.q||1);for(const g of r.grip||[])bump('grip:'+g,'Grip',g,1);for(const g of r.gel||[])bump('gel:'+g,'Electric',g,1)}return m};
+      for(const r of k.rows||[]){for(const f of r.fix||[])bump('fix:'+f.n,'Electric',lpFixN(f),+f.q||1);for(const g of r.grip||[])bump('grip:'+g,'Grip',g,1);for(const g of r.gel||[])bump('gel:'+g,'Electric',g,1)}return m};
     const ids={};for(const L in SEQ.key)ids[L]=perID(L);
+    // drawn in Shot Plot: the line it already has when the same thing is typed here, else one of its own
+    const SP=window.GroveSPI,same={};for(const L in ids)for(const k in ids[L])if(k.startsWith('grip:'))same[norm(k.slice(5))]=same[norm(k.slice(5))]||k;
+    for(const x of Object.values(SEQ.shots)){for(const g of x.gne||[])same[norm(g)]=same[norm(g)]||'grip:'+g;if(x.rig)same[norm(x.rig)]=same[norm(x.rig)]||'rig:'+x.rig}
+    const glOf=g=>{const t=same[norm(g.n)],k=cn(t||'gl:'+g.n);return {k,dept:DEPTS.includes(g.d)?g.d:g.k==='support'?'Camera':g.k==='cable'?'Electric':'Grip',name:g.n,n:+g.q||1}};
+    if(SP)for(const L in ids)for(const g of SP.gearFor(L).map(glOf)){const o=ids[L][g.k];if(o)o.n=Math.max(o.n,g.n);else ids[L][g.k]={dept:g.dept,name:g.name,n:g.n}}
+    const loose=SP?SP.gearLoose():[];
     // a light typed in a shot's G&E is the same line as that light on the plan, and comes on top of what the shot's Light ID uses
-    const fx=g=>{const q=String(g).trim().toLowerCase();const n=Object.keys((SEQ.lib||{}).fix||{}).find(n=>n.toLowerCase()===q);if(n)return n;const c=cn('grip:'+g);return c.startsWith('fix:')?c.slice(4):undefined};const more=(x,n)=>1+(((ids[x.light]||{})[cn('fix:'+n)]||{}).n||0);
+    const fx=g=>{const q=String(g).trim().toLowerCase();const n=Object.keys((SEQ.lib||{}).fix||{}).find(n=>n.toLowerCase()===q);if(n)return n;const c=cn('grip:'+g);return c.startsWith('fix:')?c.slice(4):undefined};// several of one light drawn for a shot count as several
+    const more=(x,n)=>(Object.values(x.gsp||{}).filter(g=>g===n).length||1)+(((ids[x.light]||{})[cn('fix:'+n)]||{}).n||0);
     const ds=days();
     for(const d of ds){const C=seqCalc(d);const Ls=new Set(),lens=new Set(),rigs=new Set(),gne={};
       for(const o of C.rows){if(!o.sh)continue;if(o.L)Ls.add(o.L);if(o.sh.lens)lens.add(o.sh.lens);if(o.R)rigs.add(o.R);for(const g of o.sh.gne||[]){const n=fx(g);if(n)add('fix:'+n,'Electric',n,d,more(o.sh,n));else gne[g]=1}}
       for(const L of Ls)for(const key in ids[L]){const x=ids[L][key];add(key,x.dept,x.name,d,x.n)}
-      for(const g in gne)add('grip:'+g,'Grip',g,d,1);
+      for(const g in gne)add('grip:'+g,'Grip',g,d,1);const on=new Set(C.rows.map(o=>o.sh&&o.sh.id));for(const z of loose)if(z.shots.some(x=>on.has(x.id)))for(const g of z.gl.map(glOf))add(g.k,g.dept,g.name,d,g.n);
       for(const l of lens)add('lens:'+l,'Camera',l,d,1);for(const r of rigs)add('rig:'+r,'Camera',r,d,1)}
     // in the plan but not on a sequenced day yet: still needed, counted at the most one Light ID uses
     for(const L in ids)for(const key in ids[L]){const x=ids[L][key];if(!out[key])add(key,x.dept,x.name,null,x.n)}
+    for(const z of loose)for(const g of z.gl.map(glOf))if(!out[g.k])add(g.k,g.dept,g.name,null,g.n);
+    // a plan last sent before it could say so: what came from it stays as it is
+    if(SP&&SP.links().some(l=>SP.isOld(l.id)))for(const it of Object.values(G().items))if(it.src==='plan'&&!it.review&&String(it.key).startsWith('gl:')&&!out[it.key])out[it.key]={dept:it.dept,name:it.pn||it.name,days:JSON.parse(JSON.stringify(it.days||{})),q:0,all:planQ(it)};
     for(const x of Object.values(SEQ.shots))for(const g of x.gne||[])if(fx(g))add('fix:'+fx(g),'Electric',fx(g),null,more(x,fx(g)));else if(!out[cn('grip:'+g)])add('grip:'+g,'Grip',g,null,1);
     for(const k in out){const o=out[k];const v=Object.values(o.days);o.q=v.length?Math.max(...v):o.all}
     return out}
@@ -93,9 +105,10 @@
   window.eqRejNow=(k,on)=>{rejNow[k]=on;redrawSend()};
   window.eqMgNow=(k,on)=>{mgNow[k]=on;redrawSend()};
   function redrawSend(){Object.assign(typed,keepInputs());const b=document.querySelector('#mdl .mbox'),y=b?b.scrollTop:0;drawSend();const b2=document.querySelector('#mdl .mbox');if(b2)b2.scrollTop=y;for(const kk in typed){const t=typed[kk];const n=document.getElementById('eqN_'+kk);if(n){n.value=t.n;document.getElementById('eqD_'+kk).value=t.d;document.getElementById('eqQ_'+kk).value=t.q}}}
+  const pnOf=(k,w)=>w.name!==k.replace(/^[a-z]+:/,'')?{pn:w.name}:{};
   function send(){const D=diff();const I=G().items;const inp=Object.assign({},typed,keepInputs());typed={};const made={},join=[];
-    for(const k of D.add){if(rejNow[k]){G().rej[k]=D.W[k].name;continue}if(mgNow[k]){const t=twin(k,D);if(t){const id=gid();I[id]={dept:D.W[k].dept,name:D.W[k].name,q:D.W[k].q,pq:D.W[k].q,days:D.W[k].days,src:'plan',key:k,conf:false,ed:false,hide:false,notes:''};join.push([t,id]);continue}}const w=D.W[k],t=inp[k]||{};const q=t.q!=null&&t.q!==''?Math.max(0,Math.round(+t.q||0)):w.q;
-      const id=made[k]=gid();I[id]={dept:t.d||w.dept,name:(t.n||'').trim()||w.name,q,pq:w.q,days:w.days,src:'plan',key:k,conf:false,ed:q!==w.q,hide:false,notes:''};if(t.d&&t.d!==w.dept)I[id].dt=true}
+    for(const k of D.add){if(rejNow[k]){G().rej[k]=D.W[k].name;continue}if(mgNow[k]){const t=twin(k,D);if(t){const id=gid();I[id]={dept:D.W[k].dept,name:D.W[k].name,q:D.W[k].q,pq:D.W[k].q,days:D.W[k].days,src:'plan',key:k,...pnOf(k,D.W[k]),conf:false,ed:false,hide:false,notes:''};join.push([t,id]);continue}}const w=D.W[k],t=inp[k]||{};const q=t.q!=null&&t.q!==''?Math.max(0,Math.round(+t.q||0)):w.q;
+      const id=made[k]=gid();I[id]={dept:t.d||w.dept,name:(t.n||'').trim()||w.name,q,pq:w.q,days:w.days,src:'plan',key:k,...pnOf(k,w),conf:false,ed:q!==w.q,hide:false,notes:''};if(t.d&&t.d!==w.dept)I[id].dt=true}
     for(const k of D.upd){const it=I[D.linked[k]],w=D.W[k];if(rejNow[k]){it.skip=wsig(w);continue}delete it.skip;it.days=w.days;it.pq=w.q;recalc(it)}
     // a removal turned down: the line stays, as Equipment's own (the same as Keep under Needs Review)
     for(const k of D.rem)if(rejNow[k])keep(D.linked[k]);else delete I[D.linked[k]];
