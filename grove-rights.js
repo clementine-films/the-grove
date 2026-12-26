@@ -59,6 +59,18 @@
   const fileRec=k=>{const h=H();const r=h&&h.get('rtx~'+k);return r&&r.d&&(r.d.u||r.d.link)?r.d:null};
   const mny=id=>{const h=H();return Object.assign({},(h&&h.sens&&h.sens('rtm~'+id))||{})};
 
+  // rec 125: a source's money (extension fee, financing costs, % of the budget, floor, ceiling, bonus) is a money record, beside the option
+  // payment: read and changed only with money access. Amounts saved on the source before this move there the first time someone who may
+  // change both opens Rights. A final Wrap Book that matched keeps matching: what the two sections read as after the move is kept with it
+  const PMK=['xf','fc','pp','fl','ce','bl','ba'];
+  const pmo=s=>{const o={};if(!seeMoney())return o;const pm=mny(s.id).pm||{};Object.assign(o,pm);for(const k of PMK)if(!(k in pm)&&s[k]!=null)o[k]=s[k];return o};
+  let moving=false;
+  function moneyHome(){const h=H();if(moving||!h||!canEdit()||!editMoney()||!(h._sensIn&&h._sensIn.money))return;const o=rec();const L=o.src.filter(s=>PMK.some(k=>s[k]!=null));if(!L.length)return;moving=true;
+    try{const W=window.GroveWBook,F=W&&W.final?W.final():null;const ch=F?W.changed():[];const K=F?['chain','deliv'].filter(k=>(F.secs||[]).includes(k)&&!ch.includes(k)):[];
+      const run=()=>{for(const s of L){const m=mny(s.id);m.pm=Object.assign({},m.pm||{},pmo(s));if(h.sensPut('rtm~'+s.id,'money',m)===false)return;for(const k of PMK)delete s[k]}put(o);
+        if(K.length){const now=W.fps(K,F.fpv||1);const o2=rec();o2.wbk=Object.assign({},o2.wbk||{},{[F.n]:Object.assign({},(o2.wbk||{})[F.n]||{},now)});put(o2)}};
+      if(h.quiet)h.quiet(run);else run()}finally{moving=false}}
+
   // ---------- people
   const GP=()=>window.GrovePeople;
   const people=()=>safe(()=>GP().all(),[]);
@@ -106,9 +118,21 @@
     if(st)out.push(['Start',st]);if(s.exp)out.push(['Option ends',s.exp]);if(+s.xm)out.push([s.xp?'Extended to':'Extension (if paid)',addM(s.exp,s.xm)]);
     if(fs)out.push(['Deemed exercised · first shoot day',fs]);if(fs&&s.due!=null&&s.due!=='')out.push(['Price due',addBD(fs,s.due)]);if(st&&+s.rev)out.push(['Reversion',addY(st,s.rev)]);
     return {L:out.filter(x=>x[1]).sort((a,b)=>a[1].localeCompare(b[1])),late:!!(end&&fs&&end<fs),end}}
+  // rec 123: every dated end, soonest first, and what still needs the paper after it: the current festival plan's festivals and each delivery
+  function runsOut(o){o=o||rec();const out=[];const t=today(),fs=firstShoot();const add=(d,w,k,src,go)=>{if(D0(d))out.push({d,w,k,src,go})};const OS="GroveRights.go('Owner & Sources')";
+    if(o.st==='Based on')o.src.forEach(s=>{const w=T(s.what)||'Source';const E=endOf(s);const used=(s.paper==='Option'||s.paper==='Purchase')&&fs&&E&&fs<=E&&fs<=t;
+      if(E&&!used)add(E,w,`${sppName(s.paper)||'Paper'} Ends`,'Owner & Sources',OS);if(+s.xm&&!s.xp&&s.exp&&!used)add(s.exp,w,'Extension Fee Due','Owner & Sources',OS);
+      if((s.paper==='Option'||s.paper==='Purchase')&&fs&&s.due!=null&&s.due!=='')add(addBD(fs,s.due),w,'Purchase Price Due','Owner & Sources',OS)});
+    o.reg.forEach(r=>add(r.exp,T(r.what)||title(),`${r.k==='rec'?'Recorded Document':'Registration'} Expires`,'Registrations',"GroveRights.go('Registrations')"));
+    const U=x=>safe(()=>GroveClear.until(x),{})||{};
+    (safe(()=>GroveClear.items(),[])||[]).filter(c=>!c.nn).forEach(c=>{const go=`GroveClear.open('Clearances',${JSON.stringify(c.id)})`;const nm=l=>c.kind==='Music'?(l?l+' License Ends':'License Ends'):`${c.plan==='License'?'License':'Permission'} Ends`;
+      if(c.st1===3)add(U(c).d,T(c.n)||'Item',nm(c.lic?'Sync':''),'Clearances',go);if(c.lic&&c.st2===3)add(U(c.m2||{}).d,T(c.n)||'Music',nm('Master'),'Clearances',go)});
+    const N=(safe(()=>GroveFest.runDates(),[])||[]).concat(safe(()=>GroveDeliv.dues(),[])||[]).filter(x=>x.d&&x.d>=t).sort((x,y)=>x.d.localeCompare(y.d));
+    for(const x of out){const due=/Due$/.test(x.k);x.past=x.d<t;x.cut=due?[]:N.filter(z=>z.d>x.d);x.bad=due?x.past:x.past||x.cut.length>0}
+    return out.sort((x,y)=>x.d.localeCompare(y.d)||x.w.localeCompare(y.w))}
   // purchase price: % of the final budget less contingency and financing costs, kept between floor and ceiling, plus a bonus
   //   at a set budget level, minus option fees paid when they apply against the price
-  function priceOf(s){let X=null;try{X=GroveBB.calc()}catch(x){}const bud=X?X.total:0,cont=X?(X.cont||0)+((X.cc||[]).reduce((a,z)=>a+z.amt,0)):0;const fc=num(s.fc)||0;const base=Math.max(0,bud-cont-fc);
+  function priceOf(s0){const s=Object.assign({},s0,pmo(s0));let X=null;try{X=GroveBB.calc()}catch(x){}const bud=X?X.total:0,cont=X?(X.cont||0)+((X.cc||[]).reduce((a,z)=>a+z.amt,0)):0;const fc=num(s.fc)||0;const base=Math.max(0,bud-cont-fc);
     let p=base*(num(s.pp)||0)/100;const fl0=num(s.fl),ce=num(s.ce);if(fl0!=null)p=Math.max(p,fl0);if(ce!=null)p=Math.min(p,ce);const bon=num(s.bl)!=null&&bud>=num(s.bl)?(num(s.ba)||0):0;p+=bon;
     const opt=s.ap!==false&&seeMoney()?(num(mny(s.id).fee)||0)+(s.xa&&s.xp?(num(s.xf)||0):0):0;const price=Math.max(0,Math.round((p-opt)*100)/100);
     return {bud,cont,fc,base,bon,opt,price,set:num(s.pp)!=null||fl0!=null}}
@@ -121,7 +145,9 @@
         const E=endOf(s);if(E&&E<t){tag='over';gap=`The ${(s.paper||'option').toLowerCase()} ended ${md(E)}`}
         else if(!f&&!s.signed)gap=`${s.paper||'The paper'} for ${T(s.what)||'this source'} isn’t signed yet`;
         else if(E&&((fs&&E<fs)||(lk&&E<lk)))gap=`The ${(s.paper||'option').toLowerCase()} ends ${md(E)}, before ${fs&&E<fs?'the first shoot day':'picture lock'}`;
-        return {w:T(s.what)||'Source',i:{who:T(s.holder),cov:[sppName(s.paper),s.kind]},d:[s.kind,s.holder,s.paper].filter(Boolean).join(' · '),tag,gap,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'s'+s.id}}),`${o.src.length} source${o.src.length===1?'':'s'}`)}
+        return {w:T(s.what)||'Source',i:{who:T(s.holder),cov:[sppName(s.paper),s.kind]},d:[s.kind,s.holder,s.paper].filter(Boolean).join(' · '),tag,gap,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'s'+s.id}}).flatMap((row,i)=>{const s=o.src[i];const ts=s.kind==='A real person’s life'||s.ts;
+        // rec 124: each real person depicted is a row of their own, with their release
+        return [row].concat(ts?(s.ppl||[]).filter(p=>T(p.n)).map(p=>{const st=(+p.st||0)+1;return {w:'Person Depicted',i:{p:'Person Depicted',who:T(p.n),cov:[T(p.sc),T(s.what)]},d:[T(p.n),T(p.sc)].filter(Boolean).join(' · '),tag:relTag(st),gap:st<3?(st===2?'Sent · release not signed back':'Release not sent'):'',home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')"}}):[])}),`${o.src.length} source${o.src.length===1?'':'s'}`)}
     // 2 · script
     {const W=writers(o);const rows=W.map(w=>{const own=w.auto||same(w.n,ow.n);const f=fileRec('w'+w.id);
         return {w:'Written by',i:{p:ptName(w.pt),who:T(w.n),cov:[T(w.dr)||draft()]},d:`${T(w.n)||'Writer'}${own?' · the owner':''}${T(w.dr)?' · '+T(w.dr):draft()?' · '+draft():''}`,tag:own?'none':f?'up':'miss',gap:own||f?'':`${ptName(w.pt)} from ${T(w.n)||'this writer'} isn’t uploaded`,home:own?'':'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'w'+w.id}});
@@ -144,29 +170,31 @@
     {const C=R.filter(r=>r.g==='Rights Papers'&&!r.nn);if(Object.keys(o.roles||{}).length){const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.as||'Contributor',i:{who:r.n,cov:[safe(()=>GroveClear.formName(r),'')||'Rights Paper']},d:`${r.n} · ${safe(()=>GroveClear.formName(r),'')||'Rights paper'}`,tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Rights paper not sent'):'',home:'Releases',go:`GroveClear.open('Releases',${JSON.stringify(r.id)})`}});
       L('contrib','Contributors',rows.length?rows:[{w:'Papers by role',d:Object.keys(o.roles).join(', ')+' · nobody in People yet',tag:'none'}],rows.length?`${rows.filter(x=>!x.gap).length} of ${rows.length} signed`:'')}}
     // 5 · music  ·  6 · on screen
-    const I=safe(()=>GroveClear.items(),[])||[];const lims=[];
+    const I=safe(()=>GroveClear.items(),[])||[];const lims=[],nosc=[];// rec 122: cleared with no "Where it can show"
     {const M=I.filter(c=>c.kind==='Music'&&!c.nn);const rows=[];
       for(const c of M){const src=c.srcK;
         if(src==='Original score'||src==='Public domain'){rows.push({w:c.n||'Music',d:src+(c.by?' · '+c.by:''),tag:'none',home:'Music',go:`GroveClear.open('Music',${JSON.stringify(c.id)})`});continue}
-        const one=(lab,st,holder,where,file)=>{let tag=CTAG[st-1],gap='';if(st<3)gap=`${st===2?'Planned':'To do'} · no signed ${lab?lab.toLowerCase()+' ':''}license yet`;else if(st===4&&c.cut)gap='Not cleared and still in the cut';if(st===3&&where)lims.push({w:where,n:c.n+(lab?' · '+lab:'')});
+        const one=(lab,st,holder,where,file)=>{let tag=CTAG[st-1],gap='';if(st<3)gap=`${st===2?'Planned':'To do'} · no signed ${lab?lab.toLowerCase()+' ':''}license yet`;else if(st===4&&c.cut)gap='Not cleared and still in the cut';if(st===3)(where?lims:nosc).push({w:where,n:c.n+(lab?' · '+lab:'')});
           return {w:(c.n||'Music')+(lab?' · '+lab:''),i:{p:c.n||'Music',who:holder,cov:[lab?lab+' License':'License',src==='Library'?'Library':'',st===3&&where?where:'']},d:[holder,src==='Library'?'Library':'',st===3&&where?where:''].filter(Boolean).join(' · ')||src||'License',tag,gap,home:'Clearances',go:`GroveClear.open('Clearances',${JSON.stringify(c.id)})`,file}};
         if(c.lic){rows.push(one('Sync',c.st1,c.holder,c.where,c.file));rows.push(one('Master',c.st2,(c.m2||{}).holder||c.side2||'',(c.m2||{}).where,c.mfile))}
         else rows.push(one('',c.st1,c.holder,c.where,c.file))}
       if(rows.length)L('music','Music',rows,`${M.length} piece${M.length===1?'':'s'}${rows.filter(x=>x.gap).length?' · '+rows.filter(x=>x.gap).length+' open':''}`)}
     {const C=I.filter(c=>c.kind!=='Music'&&!c.nn);const rows=C.map(c=>{const st=c.st1;let gap='';if(st<3)gap=`${st===2?'Planned':'To do'} · ${['License','Permission'].includes(c.plan)?'permission not in hand':'not done yet'}`;else if(st===4&&c.cut)gap='Not cleared and still in the cut';
-        if(st===3&&['License','Permission'].includes(c.plan)&&c.where)lims.push({w:c.where,n:c.n});
+        if(st===3&&['License','Permission'].includes(c.plan))(c.where?lims:nosc).push({w:c.where,n:c.n});
         return {w:c.n||'Item',i:{l:[c.kind],who:T(c.holder),cov:[c.plan,st===3&&c.where?c.where:'']},d:[c.kind,c.plan,st===3&&c.where?c.where:''].filter(Boolean).join(' · '),tag:CTAG[st-1],gap,home:'Clearances',go:`GroveClear.open('Clearances',${JSON.stringify(c.id)})`}});
       if(rows.length)L('screen','On screen',rows,`${C.length} item${C.length===1?'':'s'}${rows.filter(x=>x.gap).length?' · '+rows.filter(x=>x.gap).length+' open':''}`)}
     // 7 · locations
-    {const C=R.filter(r=>r.g==='Locations'&&!r.nn);const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.n,i:{who:T((safe(()=>LOCS[r.n],null)||{}).contact).split(' · '),cov:[(r.days||[]).length?`Day${r.days.length>1?'s':''} ${r.days.join(', ')}`:'']},d:'Location agreement',tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Agreement not sent'):'',home:'Locations',go:"GroveShell.tool('loc','Shooting Locations')"}});
+    {const C=R.filter(r=>r.g==='Locations'&&!r.nn);const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));return {w:r.n,i:{who:T((safe(()=>LOCS[r.n],null)||{}).contact).split(' · '),cov:[(r.days||[]).length?`Day${r.days.length>1?'s':''} ${r.days.join(', ')}`:'']},d:'Location agreement',tag:relTag(st),gap:st<3?(st===2?'Sent · not signed back':'Agreement not sent'):'',home:'Locations',go:`GroveShell.tool('loc','Shooting Locations');GrovePeople.pickLoc(${JSON.stringify(r.n)})`}});
       if(rows.length)L('locs','Locations',rows,`${rows.filter(x=>!x.gap).length} of ${rows.length} signed`)}
     // 8 · marketing (only when someone is listed)
     if(o.mk.length)L('mk','Marketing',o.mk.map(m=>{const f=fileRec('m'+m.id);return {w:T(m.what)||'Marketing',i:{who:T(m.n)},d:T(m.n)||'Someone',tag:f?'up':'miss',gap:f?'':'No signed paper uploaded',home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'m'+m.id}}),`${o.mk.length}`);
     links.forEach((l,i)=>{l.no=i+1;l.gaps=l.rows.filter(r=>r.gap).length});
     const open=links.reduce((s,l)=>s+l.gaps,0);
     lims.sort((x,y)=>WH.indexOf(x.w)-WH.indexOf(y.w));const lim=lims[0]&&lims[0].w!=='All media'?lims[0]:null;
-    return {links,open,owner:ow,cleared:lim?lim.w:'All media',lim}}
-  const clearedLine=M=>`Cleared for ${M.cleared.toLowerCase()}${M.open?` · ${M.open} item${M.open===1?'':'s'} open`:''}`;
+    return {links,open,owner:ow,cleared:nosc.length?'':lim?lim.w:'All media',lim:nosc.length?null:lim,nosc}}
+  // the scope in words: the narrowest place when every cleared item has one, otherwise how many have none
+  const scopeOf=M=>M.cleared?M.cleared:`${M.nosc.length} With No Scope`;
+  const clearedLine=M=>[M.open?`${M.open} open`:'',M.cleared?`${M.open?'cleared':'Cleared'} for ${M.cleared.toLowerCase()}`:`${M.nosc.length} with no scope`].filter(Boolean).join(' · ');
 
   // ---------- page
   let rid=null,why=new Set(),fold={};
@@ -175,13 +203,14 @@
   const top=(h1,right)=>`<div class="rt-top"><h1>${h1}</h1><div class="sp">${right||''}</div></div>`;
   const grp=(key,t,cnt,body,dflt,cls)=>{const op=key in fold?fold[key]:dflt;return `<details class="rt-g${cls?' '+cls:''}" ${op?'open':''} ontoggle="GroveRights.fold(${a(key)},this.open)"><summary><span class="car">›</span><b>${t}</b><span class="cnt">${e(cnt)}</span></summary>${body}</details>`};
   function chainHTML(){const o=rec();const M=model(o);
-    const cf=`<div class="rt-cf"><span class="rt-cfl">Cleared for</span><b>${e(M.cleared)}</b>${M.open?`<button type="button" class="rt-op" onclick="GroveRights.whyAll()">${M.open} item${M.open===1?'':'s'} open</button>`:'<span class="rt-ok">Nothing open</span>'}${M.lim?`<span class="rt-lim">Narrowest: <b>${e(M.lim.n)}</b></span>`:''}</div>`;
+    const cf=`<div class="rt-cf">${M.open?`<button type="button" class="rt-op" data-key="rtOpen" onclick="GroveRights.whyAll()"><b>${M.open} Open</b></button>`:'<span class="rt-ok">Nothing Open</span>'}<span class="rt-cfl">Cleared for</span>${M.cleared?`<b>${e(GroveHouse.cap(M.cleared))}</b>${M.lim?`<span class="rt-lim">Narrowest: <b>${e(M.lim.n)}</b></span>`:''}`:`<span style="border:1.5px dashed #111;padding:3px 9px;font-weight:900" title="${e(M.nosc.map(x=>x.n).join(', '))}">${M.nosc.length} With No Scope</span>`}</div>`;
     let h=top('Chain of Title',btn('Print','GroveRights.go(\'Print\')')+btn('Chain binder','GroveRights.binder()',{or:1}))+cf+'<div class="rt-ch">';
     for(const l of M.links){const rows=l.rows.map((r,i)=>{const key=l.k+':'+i;const op=why.has(key)||why.has('*');
         return `<tr class="rt-r"><td class="rt-e${r.gap?' bad':''}" ${r.gap?`onclick="GroveRights.why(${a(key)})" title="What’s missing"`:''}></td><td class="rt-w"><b>${e(r.w)}</b></td><td>${e(r.d)}</td><td class="rt-tg">${tagH(r.tag)}</td><td class="rt-h">${r.home?`<button type="button" class="rt-a" onclick="${e(r.go)}">${e(r.home)}</button>`:''}</td></tr>`+
           (r.gap&&op?`<tr class="rt-why"><td colspan="5"><b>Missing link</b><span>${e(r.gap)}</span>${r.home?btn('Open in '+e(r.home),e(r.go),{s:1}):''}</td></tr>`:'')}).join('');
       const body=`<table class="rt-t"><colgroup><col style="width:8px"><col style="width:26%"><col><col style="width:140px"><col style="width:110px"></colgroup><tbody>${rows}</tbody></table>`;
       h+=`<div class="rt-lk"><span class="rt-n${l.gaps?' bad':''}">${l.no}</span>${grp('c:'+l.k,e(l.name),l.cnt,body,l.gaps>0)}</div>`}
+    {const R=runsOut(o);if(R.length){const nb=R.filter(x=>x.bad).length;h+=`<div class="rt-lk"><span class="rt-n${nb?' bad':''}">${M.links.length+1}</span>${grp('c:ro','Runs Out',`${R.length} date${R.length===1?'':'s'}${nb?` · ${nb} too soon`:''}`,`<table class="rt-t"><colgroup><col style="width:8px"><col style="width:26%"><col><col style="width:170px"><col style="width:110px"></colgroup><tbody>${R.map(x=>`<tr class="rt-r"><td class="rt-e${x.bad?' bad':''}"></td><td class="rt-w"><b>${e(x.w)}</b></td><td>${e(x.k)}${x.cut.length?` <b style="color:#b00012">Before ${e(x.cut[0].n)}</b>${x.cut.length>1?` and ${x.cut.length-1} more`:''}`:''}</td><td${x.bad?' style="color:#b00012;font-weight:900"':''}>${e(md(x.d))}</td><td class="rt-h"><button type="button" class="rt-a" onclick="${e(x.go)}">${e(x.src)}</button></td></tr>`).join('')}</tbody></table>`,nb>0)}</div>`}}
     h+=`<div class="rt-lk end"><span class="rt-n own">✓</span><div class="rt-own"><span>Owner</span><b>${e(M.owner.n||'No owner yet')}</b>${M.owner.role?`<em>${e(M.owner.role)}</em>`:''}${canEdit()?`<button type="button" class="rt-a" onclick="GroveRights.go('Owner &amp; Sources')">Change</button>`:''}</div></div></div>`;
     return h}
 
@@ -283,10 +312,10 @@
     const st=steps(o).filter(x=>!dr||x.d||fileRec(x.key)).map(x=>N({d:H1.dy(x.d),f:who(x.f,x.role),t:x.t,p:x.p,r:x.r},fileRec(x.key)));
     const cw=crewWork(o).filter(x=>x.ok).sort((p,q)=>(p.d||'~').localeCompare(q.d||'~')).map(x=>N({d:H1.dy(x.d),f:who(x.f,x.role),t:x.t,p:x.p,r:x.r},cwFile(x.id)));
     const rg=o.reg.filter(x=>T(x.no)||(!dr&&x.date)).map(x=>N({d:H1.dy(x.date),f:x.org==='Copyright Office'?'U.S. Copyright Office':T(x.org),t:T(x.what),p:x.k==='rec'?'Recorded Document':'Registration',r:T(x.no)},fileRec('r'+x.id)));
-    const lim=[];if(!dr){const until=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?H1.dy(v):T(v);
+    const lim=[];if(!dr){const until=x=>{const u=safe(()=>GroveClear.until(x),null)||{};return u.none?'No End':u.d?H1.dy(u.d):T(x.until)};
       if(o.st==='Based on')o.src.filter(x=>T(x.lim)).forEach(x=>lim.push({d:H1.dy(endOf(x)),f:T(x.what)||'Source',t:T(x.lim),p:sppName(x.paper),r:''}));
-      (safe(()=>GroveClear.items(),[])||[]).filter(c=>!c.nn).forEach(c=>{const one=(ok,wh,un,p,f)=>{if(ok&&((wh&&wh!=='All media')||T(un)))lim.push(N({d:until(un),f:T(c.n),t:wh?H1.cap(wh):'',p,r:''},f))};
-        one(c.st1===3,c.where,c.until,c.kind==='Music'?(c.lic?'Sync License':'License'):c.plan||'Permission',clFile(c.id));if(c.lic)one(c.st2===3,(c.m2||{}).where,(c.m2||{}).until,'Master License',clFile(c.id,'clm'))})}
+      (safe(()=>GroveClear.items(),[])||[]).filter(c=>!c.nn).forEach(c=>{const one=(ok,wh,un,p,f)=>{if(ok&&((wh&&wh!=='All media')||T(un)))lim.push(N({d:un,f:T(c.n),t:wh?H1.cap(wh):'',p,r:''},f))};
+        one(c.st1===3,c.where,until(c),c.kind==='Music'?(c.lic?'Sync License':'License'):c.plan||'Permission',clFile(c.id));if(c.lic)one(c.st2===3,(c.m2||{}).where,until(c.m2||{}),'Master License',clFile(c.id,'clm'))})}
     const p=contactP(o),ci=cinfo(p);const W=writers(o).map(w=>T(w.n)).filter(Boolean).join(' And ');
     const based=o.st==='Based on'&&o.src.length?o.src.map(x=>[T(x.what),x.kind&&x.kind!=='Other'?x.kind.replace(/^./,z=>z.toLowerCase()):''].filter(Boolean).join(', ')).join(' · '):`Original screenplay${W?' by '+W:''}`;
     const rt=safe(()=>+H().get('fsp').d.film.rt,0);const film=[H1.cap(safe(()=>GroveDetails.get('genre'),'')||''),rt?Math.max(1,Math.round(rt/60))+' min':'',o.fy?o.fy.slice(0,4):''].filter(Boolean).join(', ');
@@ -360,16 +389,17 @@
     catch(x){toast('This file can’t be opened here. Save it as a PDF, JPG or PNG and try again.');return}
     h.put('rtx~'+key,{t:'rtx',ar:'rights',w:['rights'],d:{u,n,at:Date.now()}});soon();h.flush()}
 
-  function optHTML(s){const ed=canEdit();const ck=(k,l,on)=>`<label class="rt-cb"><input type="checkbox" ${on?'checked':''} ${ed?'':'disabled'} onchange="GroveRights.sset('${s.id}','${k}',this.checked)"> ${l}</label>`;
+  function optHTML(s){const ed=canEdit(),em=editMoney(),PM=pmo(s);const ck=(k,l,on)=>`<label class="rt-cb"><input type="checkbox" ${on?'checked':''} ${ed?'':'disabled'} onchange="GroveRights.sset('${s.id}','${k}',this.checked)"> ${l}</label>`;
     const nf=(l,k,ph)=>fl(l,inp(l,s[k]??'',`GroveRights.sset('${s.id}','${k}',this.value)`,{ph:ph||''}));
+    const nm=(l,k,ph)=>fl(l,`<input class="rt-in" aria-label="${e(l)}" ${ph?`placeholder="${e(ph)}"`:''} value="${e(PM[k]??'')}" ${em?'':'disabled'} onchange="GroveRights.pmset('${s.id}','${k}',this.value)">`);
     let h='';const opt=s.paper==='Option'||s.paper==='Purchase';
     if(opt){const O=optDates(s);
-      h+=`<div class="rt-opt"><b class="rt-oh">Dates</b><div class="rt-subw">${nf('Extension (months)','xm','0')}${seeMoney()?nf('Extension fee','xf','$0'):''}${ck('xp','Extension paid',s.xp)}${seeMoney()?ck('xa','Extension fee applies against the price',s.xa):''}${nf('Price due · business days after Day 1','due','10')}${nf('Reversion (years)','rev','3')}</div>
+      h+=`<div class="rt-opt"><b class="rt-oh">Dates</b><div class="rt-subw">${nf('Extension (months)','xm','0')}${seeMoney()?nm('Extension fee','xf','$0'):''}${ck('xp','Extension paid',s.xp)}${seeMoney()?ck('xa','Extension fee applies against the price',s.xa):''}${nf('Price due · business days after Day 1','due','10')}${nf('Reversion (years)','rev','3')}</div>
         ${O.L.length?`<div class="rt-line">${O.L.map(([l,d],i)=>`<span class="rt-pt${l==='Price due'?' due':''}${l.startsWith('Deemed')?' sh':''}"><i></i><b>${e(md(d))}</b><em>${e(l)}</em></span>`).join('')}</div>`:''}
         ${O.late?`<div class="rt-warn">The option ends ${e(md(O.end))}, before the first shoot day.</div>`:''}</div>`;
       if(seeMoney()){const P=priceOf(s);const mo=v=>v==null?'':money(v);
-        h+=`<div class="rt-opt"><b class="rt-oh">Purchase price${P.set?` · <span class="rt-price">${money(P.price)}</span>`:''}</b><div class="rt-subw">${fl('Final budget',`<span class="rt-ro">${money(P.bud)}</span>`)}${fl('Less contingency',`<span class="rt-ro">${money(P.cont)}</span>`)}${nf('Less financing costs','fc','$0')}${nf('% of the budget','pp','e.g. 2.5')}${nf('Floor','fl','$0')}${nf('Ceiling','ce','None')}${nf('Bonus at budget level','bl','e.g. $50,000')}${nf('Bonus','ba','$0')}${ck('ap','Option fees apply against the price',s.ap!==false)}</div>
-          ${P.set?`<div class="rt-work">${money(P.base)} × ${e(num(s.pp)||0)}%${num(s.fl)!=null||num(s.ce)!=null?` kept between ${mo(num(s.fl))||'$0'} and ${mo(num(s.ce))||'no ceiling'}`:''}${P.bon?` + ${money(P.bon)} bonus`:''}${P.opt?` − ${money(P.opt)} option fees paid`:''} = <b>${money(P.price)}</b></div>`:''}</div>`}}
+        h+=`<div class="rt-opt"><b class="rt-oh">Purchase price${P.set?` · <span class="rt-price">${money(P.price)}</span>`:''}</b><div class="rt-subw">${fl('Final budget',`<span class="rt-ro">${money(P.bud)}</span>`)}${fl('Less contingency',`<span class="rt-ro">${money(P.cont)}</span>`)}${nm('Less financing costs','fc','$0')}${nm('% of the budget','pp','e.g. 2.5')}${nm('Floor','fl','$0')}${nm('Ceiling','ce','None')}${nm('Bonus at budget level','bl','e.g. $50,000')}${nm('Bonus','ba','$0')}${ck('ap','Option fees apply against the price',s.ap!==false)}</div>
+          ${P.set?`<div class="rt-work">${money(P.base)} × ${e(num(PM.pp)||0)}%${num(PM.fl)!=null||num(PM.ce)!=null?` kept between ${mo(num(PM.fl))||'$0'} and ${mo(num(PM.ce))||'no ceiling'}`:''}${P.bon?` + ${money(P.bon)} bonus`:''}${P.opt?` − ${money(P.opt)} option fees paid`:''} = <b>${money(P.price)}</b></div>`:''}</div>`}}
     const ts=s.kind==='A real person’s life'||s.ts;
     h+=`<div class="rt-opt">${s.kind==='A real person’s life'?'':ck('ts','True story',s.ts)}${ts?(()=>{const PP=s.ppl||[];const ST=['Not asked','Sent','Signed'];
       return `<b class="rt-oh">True story</b><table class="rt-t"><thead><tr><th>Real Person Depicted</th><th>Depicted In</th><th>Release</th><th></th></tr></thead><tbody>${PP.map((p,i)=>`<tr><td>${inp('Real person',p.n,`GroveRights.tp('${s.id}',${i},'n',this.value)`,{cls:'b'})}</td><td>${inp('Depicted in',p.sc,`GroveRights.tp('${s.id}',${i},'sc',this.value)`,{ph:'Sc 3, 7'})}</td><td><span class="rt-st">${ST.map((w,k)=>`<button type="button" class="${(+p.st||0)===k?'on s'+k:''}" ${ed?'':'disabled'} onclick="GroveRights.tp('${s.id}',${i},'st',${k})">${w}</button>`).join('')}</span></td><td>${ed?`<button type="button" class="rt-x" aria-label="Remove person" onclick="GroveRights.tp('${s.id}',${i},'del')">✕</button>`:''}</td></tr>`).join('')}
@@ -388,7 +418,7 @@
     const add=(id,lab,dflt)=>{const m=mny(id);if(num(m.fee)==null&&!m.bud)return;if(!m.acct&&dflt)m.acct=dflt;const s=fsig(null,m,lab);if(s===m.bud||s===m.den)return;out.push({id,lab,m,s})};
     if(o.st==='Based on')o.src.forEach(s=>add(s.id,`${T(s.what)||'Source'} · ${(s.paper||'option').toLowerCase()} payment`,'1200'));
     if(o.st==='Based on')o.src.forEach(s=>{if(s.paper!=='Option'&&s.paper!=='Purchase')return;
-      if(s.xp&&num(s.xf)){const id=s.id+'_x',m=Object.assign({acct:'1200'},mny(id),{fee:num(s.xf)});const lab=`${T(s.what)||'Source'} · option extension`;const sg=fsig(null,m,lab);if(sg!==m.bud&&sg!==m.den)out.push({id,lab,m,s:sg})}
+      if(s.xp&&num(pmo(s).xf)){const id=s.id+'_x',m=Object.assign({acct:'1200'},mny(id),{fee:num(pmo(s).xf)});const lab=`${T(s.what)||'Source'} · option extension`;const sg=fsig(null,m,lab);if(sg!==m.bud&&sg!==m.den)out.push({id,lab,m,s:sg})}
       const P=priceOf(s);if(P.set){const id=s.id+'_p',m=Object.assign({acct:'1200'},mny(id),{fee:P.price});const lab=`${T(s.what)||'Source'} · purchase price`;const sg=fsig(null,m,lab);if(sg!==m.bud&&sg!==m.den)out.push({id,lab,m,s:sg})}});
     o.reg.forEach(r=>add(r.id,`${r.k==='rec'?'Recording':'Registration'}${r.org?' · '+r.org:''}${r.what?' · '+T(r.what):''}`));return out}
   
@@ -506,7 +536,7 @@
     const ae=document.activeElement;const M0=document.getElementById('main');let keep=null;
     if(ON()&&M0&&ae&&M0.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!['checkbox','date'].includes(ae.type)){keep={i:[...M0.querySelectorAll('input')].filter(y=>y.getAttribute('aria-label')===ae.getAttribute('aria-label')).indexOf(ae),l:ae.getAttribute('aria-label'),v:ae.value,s:ae.selectionStart,e:ae.selectionEnd}}
     _r();{const w=document.querySelector('.wrap');if(w)w.classList.toggle('rt-on',ON())}if(!ON())return;addCss();if(!PAGES[page])page='Chain';
-    const sy=main.scrollTop;main.innerHTML=`<div class="rt">${ptabs()}${PAGES[page]()}</div>`;panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';main.scrollTop=sy;sureMark();
+    moneyHome();const sy=main.scrollTop;main.innerHTML=`<div class="rt">${ptabs()}${PAGES[page]()}</div>`;panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';main.scrollTop=sy;sureMark();
     if(keep&&keep.l){const x=[...main.querySelectorAll('input')].filter(y=>y.getAttribute('aria-label')===keep.l)[Math.max(0,keep.i)];if(x&&!x.disabled&&x.value===keep.v){x.focus();try{x.setSelectionRange(keep.s,keep.e)}catch(z){}}}}}
 
   // ---------- Timeline: an option's end date
@@ -525,7 +555,9 @@
     ownName(v){mut(o=>{o.own=Object.assign({},o.own,{n:T(v)})})},
     setSt(v){mut(o=>{o.st=v==='Based on'?'Based on':'Original';if(o.st==='Based on'&&!o.src.length)o.src.push({id:nid(),what:'',kind:'',holder:'',paper:'Option'});fold['o:src']=true})},
     sadd(){mut(o=>{o.src.push({id:nid(),what:'',kind:'',holder:'',paper:'Option'})})},
-    sset(id,k,v){mut(o=>{const s=o.src.find(x=>x.id===id);if(!s)return false;if(['xp','xa','ap','ts'].includes(k))s[k]=!!v;else if(k==='as')s[k]=+v||0;else if(['xm','due','rev'].includes(k)){const n=parseInt(String(v).replace(/[^0-9]/g,''),10);if(isNaN(n))delete s[k];else s[k]=n}else if(['xf','fc','pp','fl','ce','bl','ba'].includes(k)){const n=num(v);if(n==null)delete s[k];else s[k]=n}else s[k]=k==='signed'||k==='exp'?v:k==='to'&&same(v,owner(o).n)?'':T(v)})},
+    sset(id,k,v){mut(o=>{const s=o.src.find(x=>x.id===id);if(!s)return false;if(['xp','xa','ap','ts'].includes(k))s[k]=!!v;else if(k==='as')s[k]=+v||0;else if(['xm','due','rev'].includes(k)){const n=parseInt(String(v).replace(/[^0-9]/g,''),10);if(isNaN(n))delete s[k];else s[k]=n}else s[k]=k==='signed'||k==='exp'?v:k==='to'&&same(v,owner(o).n)?'':T(v)})},
+    pmset(id,k,v){if(!editMoney()){toast('You can’t change money here');return}const h=H();const s=rec().src.find(x=>x.id===id);if(!s)return;const m=mny(id);m.pm=pmo(s);m.pm[k]=num(v);
+      if(s[k]!=null&&canEdit())moneyHome();h.sensPut('rtm~'+id,'money',m);soon()},
     tp(id,i,k,v){mut(o=>{const s=o.src.find(x=>x.id===id);if(!s)return false;const P=(s.ppl||[]).map(x=>Object.assign({},x));if(k==='add')P.push({n:T(v),sc:'',st:0});else if(k==='del')P.splice(i,1);else if(P[i])P[i][k]=k==='st'?+v:T(v);s.ppl=P})},annotated,
     sdel(id,b){if(!conf(b))return;mut(o=>{o.src=o.src.filter(x=>x.id!==id);if(!o.src.length)o.st='Original'});const h=H();if(h&&canEdit())h.remove('rtx~s'+id)},
     wadd(n){mut(o=>{if(!o.wr.length){const ow=owner(o);if(ow.n&&!same(ow.n,n))o.wr.push({id:nid(),n:ow.n,dr:'',pt:''})}o.wr.push({id:nid(),n:T(n),dr:'',pt:'cert'})})},
@@ -555,12 +587,12 @@
     binder,binderFiles,indexPdf,
     // other tools
     model:()=>model(),owner:()=>owner(),clearedLine:()=>clearedLine(model()),
-    cleared(){const M=model();return {w:M.cleared,open:M.open,line:clearedLine(M)}},
+    cleared(){const M=model();return {w:scopeOf(M),scope:M.cleared,none:M.nosc.length,open:M.open,line:clearedLine(M)}},runsOut:()=>runsOut(),
     firstYear(){const o=rec();return o.fy?+o.fy.slice(0,4):null},
     roles(){return Object.keys(rec().roles||{})},
     basedOn(){const o=rec();if(o.st!=='Based on')return [];return o.src.filter(s=>T(s.cr)).map(s=>({id:s.id,who:T(s.what)||'Source',w:T(s.cr)}))},
     summaryHTML,indexHTML,papers,
-    sub(h){try{const M=model(rec(h));return `Cleared for ${M.cleared.toLowerCase()}${M.open?` · ${M.open} open`:''}`}catch(x){return 'Owner · chain · registrations'}},
+    sub(h){try{const M=model(rec(h));return clearedLine(M)}catch(x){return 'Owner · chain · registrations'}},
     incN(){try{return incFacts().length}catch(x){return 0}},incHTML,incAcc,incDeny,incList:()=>incFacts().filter(f=>f.m.acct).map(f=>[f.id,f.lab,money(num(f.m.fee)||0)]),
     proleHTML,prolePdf,PR,
     pr(kind,k,v){if(!window.GroveClear)return;GroveClear.prSet(kind,k,v)}};

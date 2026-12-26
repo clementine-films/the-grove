@@ -8,7 +8,7 @@ export default async (page,ok,shot,errs)=>{
 
   // ---------- Permits (Clearances & Releases)
   await ev(()=>GroveShell.tool('clear','Permits'));await w(1500);
-  ok('Permits page lists the sample permits',await ev(()=>page==='Permits'&&document.querySelectorAll('.cl-t tbody tr').length===2));await shot('01-permits');
+  ok('Permits page lists the sample permits',await ev(()=>page==='Permits'&&document.querySelector('.cl-t tbody').querySelectorAll('tr').length===2));await shot('01-permits');
   await page.locator('.cl-top .cl-btn.o',{hasText:'+ Permit'}).click();await w(800);
   let pid=await ev(()=>GroveClear.permits().find(p=>p.n==='New permit').id);ok('+ Permit opens its panel',await ev(()=>!!document.querySelector('#pp .clp')));
   await page.locator('#pp .clp .nm').fill('MOME permit · Orchard');await page.locator('#pp .clp .nm').dispatchEvent('change');await w(500);

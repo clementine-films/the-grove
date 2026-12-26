@@ -27,6 +27,8 @@
   const VERS=['(Unknown)','Airline','Cable','Edited for TV','Home Video','Internet','Music Video','Network','New Media','Non Broadcast','Non US','PBS','Syndicated','Theatrical','Theme Park','US'];
   const CATS="Arts|Broadcast|Broadcast Series|Cartoon|Cartoon Series|Children's Show|Children's Special|Cinema|Daytime Soap|Entertainment News|Finance|First Run Syndicated|Game Show|Health|Hobbies/Craft|Instructional|Magazine News|Mini-Series|Movie|Music|Music Special|Music Video|Music Video Series|News|Non Broadcast|Non Broadcast Series|Novela|Paid Programs|Pelicula|Play-off Sport|Pseudo-Sport|Public Affairs|Reality|Religious|Religious Special|Seasonal Special|Series|Special|Sporting Event|Sports|Sports Anthology|Sports Related|Syndicated|Talk Show|Team vs. Team Sport|Theme Park|Theme Park Series|Trailer|TV Movie".split('|');
   const AFFG=[['ASCAP','BMI','SESAC'],['SOCAN','PRS','NS','PD','Unknown'],"ABRAMUS|ACAM|ACDAM|ACUM|ADAGP|ADDAF|AEPI|AGADU|AGAYC|AKKA|AKM|ALBAUTOR|ALCS|AMAR|AMCOS|AMRA|APA|APDASPAC|APDAYC|APRA|ARGENTOR|ARS|ARTISJUS|ASCAP|ASSIM|AUME|AWA|BBDA|BCDA|BEELDRECH|BGDA|BILD-KUN|BMDA|BMI|BNDA|BONO|BSCAP|BSDA|BUBEDRA|BUCUDA|BUMA|BUMDA|BURIDA|BUS|BUTODRA|CAPAC|CASH|CASP|CHA|CMRRA|COMPASS|COPY-DAN|COSCAP|COSGA|COSOMA|COTT|DACS|DALRO|DPRS|DSS|EAU|ECCO|FILMAUTOR|FILSCAP|FOX|GEMA|GESATCH|GMR|HAA|HDS|HUNGART|IMRO|IPRS|JACAP|JASRAC|KCI|KODA|KOMCA|KOPIOSTO|LAA|LATGA|MACP|MASA|MCPS|MCSC|MCSK|MCSN|MCT|MESAM|MRS|MSG|MUSICAUT|MUST|NASCAM|NCB|NS|OMDA|ONDA|OSA|PD|PROCAN|PRS|RAO|SABAM|SACD|SACEM|SACERAU|SACM|SACVEN|SADA|SADAIC|SADEMBRA|SADH|SAMRO|SARRAL|SAYCE|SAYCO|SAZAS|SBACEM|SBAT|SCAU|SCD|SDRM|SESAC|SGAE|SIAE|SICAM|SLPRS|SOBODAYC|SOCAN|SOCINADA|SOCINPRO|SODACT|SODART|SODRAC|SOFAM|SOKOJ|SOMAAP|SONECA|SOZA|SPA|SPAC|SPACEM|SPACEMF|STEF|STEMRA|STIM|SUISA|TEATERAU|TEOSTO|TONO|UACRR|UBC|UCMR|Unknown|VAGA|VBK|VCPMC|VEGAP|VISCOPY|WORT|ZAIKS|ZAMCOPS|ZAMP|ZIMRA".split('|')];
+  // rec 89: each society is listed once, under the first group that has it. The codes kept on a piece are unchanged
+  AFFG.forEach((g,i)=>{const had=new Set(AFFG.slice(0,i).flat());AFFG[i]=g.filter(x=>!had.has(x))});
   const AFFN={NS:'NS (No Society)',PD:'PD (Public domain)'};
   const CST=['To do','Planned','Cleared','Not cleared'];
   let psel=null,cur='main',mtab='Cues',cmpOpen=true,allWhy=false;const why=new Set();
@@ -41,7 +43,10 @@
   function cfg(){const h=H();const r=h&&h.get('clmus');const c=r&&r.d?JSON.parse(JSON.stringify(r.d)):{};if(!Array.isArray(c.sheets)||!c.sheets.length)c.sheets=[DEFS()];c.sheets.forEach(s=>{s.h=s.h||{};s.sent=s.sent||[]});return c}
   function putCfg(c){const h=H();if(h&&canEdit())h.put('clmus',{t:'clmus',ar:'clear',w:['clear'],d:c})}
   const sheet=c=>{c=c||cfg();return c.sheets.find(s=>s.id===cur)||(cur=c.sheets[0].id,c.sheets[0])};
-  const cst=c=>Math.max(1,Math.min(4,+c.st||1));
+  // rec 120: a licensed song is two licenses, sync and master, and shows the less finished of the two (the rule Clearances uses)
+  const st1=c=>Math.max(1,Math.min(4,+c.st||1)),st2=c=>Math.max(1,Math.min(4,+((c.m2||{}).st)||1)),lic2=c=>srcOf(c)==='Licensed';
+  const cst=c=>{const x=st1(c);if(!lic2(c))return x;const y=st2(c);return x===4||y===4?4:Math.min(x,y)};
+  const cstTxt=c=>{const T=s=>GroveHouse.cap(CST[s-1]);return lic2(c)?`Sync ${T(st1(c))} · Master ${T(st2(c))}`:T(st1(c))};
   const pieces=()=>all('clc').filter(c=>c.kind==='Music'&&!c.nn);
   const srcOf=p=>p.src||(p.plan==='Original'?'Original score':p.plan==='License'?'Licensed':'');
   const cueLen=q=>q.i!=null&&q.o!=null&&q.o>q.i?q.o-q.i:(q.d!=null?q.d:null);
@@ -76,12 +81,12 @@
   function pieceIss(p,cues,anyCues){const out=[];const src=srcOf(p);const W=p.wr||[];
     if(anyCues&&!cues.length)out.push('In Clearances but not in the cut');
     if(!cues.length)return out;
-    if(cst(p)!==3)out.push(cst(p)===4?'Not cleared':'License not cleared yet');
+    if(cst(p)!==3)out.push(lic2(p)?cstTxt(p):cst(p)===4?'Not cleared':'License not cleared yet');
     if(p.tf==='Temp')out.push('Temp music still in the cut');
     if(!W.some(w=>w.r!=='Publisher'&&String(w.n||'').trim()))out.push('No composer yet');
     if(src==='Public domain'&&!W.some(w=>w.r==='Arranger'))out.push('Public domain with no arranger');
     if(src!=='Licensed'){const wsum=W.filter(w=>w.r!=='Publisher'&&w.sh!=null).reduce((a,w)=>a+(+w.sh||0),0),psum=W.filter(w=>w.r==='Publisher'&&w.sh!=null).reduce((a,w)=>a+(+w.sh||0),0);
-      if(W.some(w=>w.r!=='Publisher'&&w.sh!=null)&&Math.round(wsum*100)!==10000)out.push(`Composers at ${+wsum.toFixed(2)}%`);
+      if(W.some(w=>w.r!=='Publisher')&&Math.round(wsum*100)!==10000)out.push(`Composers at ${+wsum.toFixed(2)}%`);
       if(W.some(w=>w.r==='Publisher')&&Math.round(psum*100)!==10000)out.push(`Publishers at ${+psum.toFixed(2)}%`)}
     const unk=W.filter(w=>String(w.n||'').trim()&&!affOk(w.so)).map(w=>w.n);if(unk.length)out.push(`Society unknown: ${unk.join(', ')}`);
     return out}
@@ -100,6 +105,7 @@
 
   // ---------- CSS
   const css=`
+  .mu-need{border:0;background:none;padding:0;margin:0;font:inherit;color:#b00012;cursor:pointer;text-align:left}.mu-need b{color:#b00012}
   .mu-st{display:inline-block;font:900 11px Lato,sans-serif;text-transform:capitalize;border:1.5px solid #111;padding:2px 8px;white-space:nowrap}.mu-st.s{background:#111;color:#fff}
   .mu-u{display:inline-block;font:900 10.5px Lato,sans-serif;border:1.5px solid #111;padding:0 5px;margin-right:4px;vertical-align:1px}
   .mu-t td{padding:6px 10px}.mu-t td.ed{padding:3px 4px}
@@ -142,7 +148,7 @@
   function addCss(){if(document.getElementById('muCss'))return;const s=document.createElement('style');s.id='muCss';s.textContent=css;document.head.appendChild(s)}
 
   // ---------- the page
-  const tagSt=st=>`<span class="cl-sc s${st===3?3:st===2?2:1}">${CST[st-1]}</span>`;
+  const tagSt=p=>{const st=cst(p);return `<span class="cl-sc s${st===3?3:st===2?2:1}"${lic2(p)?' style="white-space:normal;text-align:left"':''}>${e(cstTxt(p))}</span>`};
   const isPhone=()=>window.innerWidth<=760;
   const affSel=(v,on)=>`<option value=""></option>${AFFG.map((g,i)=>`<optgroup label="${['Most used','Also common','All societies'][i]}">${g.map(a=>`<option value="${a}" ${a===v?'selected':''}>${e(AFFN[a]||a)}</option>`).join('')}</optgroup>`).join('')}`;
   const usageOpts=(v,sh)=>`<option value="" ${v?'':'selected'}></option>`+USAGE.map(([k,w])=>`<option value="${k}" ${k===v?'selected':''}>${e(sh?k:w)}</option>`).join('');
@@ -157,13 +163,13 @@
         <td class="ed"><input class="mu-in n" aria-label="In (h:mm:ss)" value="${hms(q.i)}" ${ed?'':'disabled'} data-keep="mq:${q.id}:i" onchange="GroveMusic.qset('${q.id}','i',this.value)"></td>
         <td class="ed"><input class="mu-in n" aria-label="Out (h:mm:ss)" value="${hms(q.o)}" ${ed?'':'disabled'} data-keep="mq:${q.id}:o" onchange="GroveMusic.qset('${q.id}','o',this.value)"></td>
         <td class="ed">${both?`<span class="mu-len">${ms(L)}</span>`:`<input class="mu-in n" style="font-weight:900" aria-label="Length (min:sec)" value="${ms(q.d)}" ${ed?'':'disabled'} data-keep="mq:${q.id}:d" onchange="GroveMusic.qset('${q.id}','d',this.value)">`}</td>
-        <td>${tagSt(cst(q.pc))}</td><td class="act">${ed?`<button class="mu-x" aria-label="Remove cue ${q.no}" onclick="event.stopPropagation();GroveMusic.qdel('${q.id}',this)">✕</button>`:''}</td></tr>${whyRow(key,iss,8)}`}).join('');
+        <td>${tagSt(q.pc)}</td><td class="act">${ed?`<button class="mu-x" aria-label="Remove cue ${q.no}" onclick="event.stopPropagation();GroveMusic.qdel('${q.id}',this)">✕</button>`:''}</td></tr>${whyRow(key,iss,8)}`}).join('');
     const add=ed?`<tr><td></td><td colspan="7" class="ed"><input class="cl-add" list="muPcs" aria-label="Add a cue" placeholder="+ Cue: type a piece’s name" onchange="if(this.value.trim()){const v=this.value;this.value='';GroveMusic.qadd(v)}"></td></tr>`:'';
     const nar=!!psel;return `<div class="cl-ox"><table class="cl-t mu-t${nar?' nar':''}" style="min-width:${nar?600:860}px"><colgroup><col style="width:46px"><col><col style="width:${nar?78:230}px"><col style="width:${nar?84:100}px"><col style="width:${nar?84:100}px"><col style="width:${nar?84:120}px"><col style="width:${nar?92:104}px"><col style="width:${nar?30:40}px"></colgroup>
       <thead><tr><th class="n">#</th><th>Cue</th><th>Usage</th><th class="n">In${nar?'':' (h:mm:ss)'}</th><th class="n">Out${nar?'':' (h:mm:ss)'}</th><th class="n">${nar?'Length':'Length (min:sec)'}</th><th>License</th><th></th></tr></thead><tbody>${rows}${add}</tbody></table></div>`}
   function pieceTable(P,QA,PI,ed){const inCut=p=>QA.filter(q=>q.p===p.id).length;const L=P.slice().sort((a,b)=>(!inCut(a))-(!inCut(b)));
     const rows=L.map(p=>{const iss=PI.get(p.id)||[];const key='p:'+p.id;const who=(p.wr||[]).filter(w=>w.r!=='Publisher'&&String(w.n||'').trim()).map(w=>w.n).join(', ');
-      return `<tr class="r${psel===p.id?' on':''}" onclick="GroveMusic.pick('${p.id}')"><td class="mu-e${iss.length?' bad':''}" ${iss.length?`title="What it needs" onclick="event.stopPropagation();GroveMusic.why('${key}')"`:''} style="padding-left:16px"><b>${e(p.n||'Untitled')}</b></td><td>${e(srcOf(p))}</td><td>${e(who)}</td><td class="n">${inCut(p)}</td><td>${tagSt(cst(p))}</td></tr>${whyRow(key,iss,5)}`}).join('');
+      return `<tr class="r${psel===p.id?' on':''}" onclick="GroveMusic.pick('${p.id}')"><td class="mu-e${iss.length?' bad':''}" ${iss.length?`title="What it needs" onclick="event.stopPropagation();GroveMusic.why('${key}')"`:''} style="padding-left:16px"><b>${e(p.n||'Untitled')}</b></td><td>${e(srcOf(p))}</td><td>${e(who)}</td><td class="n">${inCut(p)}</td><td>${tagSt(p)}</td></tr>${whyRow(key,iss,5)}`}).join('');
     const add=ed?`<tr><td colspan="5" class="ed"><input class="cl-add" aria-label="Add a piece" placeholder="+ Piece" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveMusic.padd(this.value)"></td></tr>`:'';
     return `<div class="cl-ox"><table class="cl-t mu-t" style="min-width:640px"><colgroup><col><col style="width:150px"><col style="width:250px"><col style="width:64px"><col style="width:104px"></colgroup><thead><tr><th>Piece</th><th>Source</th><th>Written By</th><th class="n">Cues</th><th>License</th></tr></thead><tbody>${rows}${add}</tbody></table></div>`}
   function sheetBody(c,s,ed){const x=hdr(s),dis=ed?'':'disabled';const bad=k=>x[k]==null||x[k]===''?' class="bad"':'';
@@ -189,7 +195,7 @@
     const ph=isPhone();{const wr=document.querySelector('.wrap');if(wr)wr.classList.add('mu-on')}
     let h=`${pList()}${ph?`<div class="mu-ptab" role="tablist">${['Releases','Clearances','Music','Permits','Insurance','Forms'].concat(window.GroveClear&&GroveClear.pageOn('SAG-AFTRA')?['SAG-AFTRA']:[]).map(t=>`<button class="${t==='Music'?'on':''}" onclick="go('${t}')">${t}</button>`).join('')}</div>`:''}<div class="cl-top${ph?' mu-ph':''}"><h1>Music</h1>${chip}<div class="sp">${Q.length?`${GrovePrint.bwToggle()}<button class="cl-btn" onclick="GroveMusic.print()">Print</button><button class="cl-btn o" onclick="GroveMusic.excel(this)">Export Excel</button>`:''}</div></div>`;
     if(c.sheets.length>1)h+=`<div class="cl-seg" role="group">${c.sheets.map((t,i)=>`<button type="button" class="${t.id===s.id?'on':''}" onclick="GroveMusic.sheetGo('${t.id}')">${e(t.n||(i?'Sheet '+(i+1):'Main sheet'))}</button>`).join('')}</div>`;
-    h+=`<div class="cl-sum"><span><b>${Q.length}</b>cue${Q.length===1?'':'s'}</span><span><b>${ms(tot)||'00:00'}</b>music (min:sec)</span>${x.dur!=null?`<span><b>${ms(x.dur)}</b>program (min:sec)</span>`:''}${nIss?`<span class="bad" style="cursor:pointer" onclick="GroveMusic.whyAll()"><b>${nIss}</b>need${nIss===1?'s':''} something</span>`:''}</div>`;
+    h+=`<div class="cl-sum"><span><b>${Q.length}</b>cue${Q.length===1?'':'s'}</span><span><b>${ms(tot)||'00:00'}</b>music (min:sec)</span>${x.dur!=null?`<span><b>${ms(x.dur)}</b>program (min:sec)</span>`:''}${nIss?`<button type="button" id="muNeed" class="mu-need" aria-pressed="${allWhy}" onclick="GroveMusic.whyAll()"><b>${nIss}</b>need${nIss===1?'s':''} something</button>`:''}</div>`;
     if(stale(s)){h+=`<div class="mu-bar"><div><b>${e(lockLine())}</b>${s.exp?` The cue sheet was last made on ${md(isoD(new Date(s.exp.at)))}.`:''}</div>`;
       if(D&&D.rows.length){const cnt=k=>D.rows.filter(r=>r[0]===k).length;const sum=[['Added','added'],['Changed','changed'],['Removed','removed']].filter(([k])=>cnt(k)).map(([k,l])=>`${cnt(k)} ${k==='Added'?'cue'+(cnt(k)===1?'':'s')+' ':''}${l}`).join(' · ');
         h+=`<button class="cmp" onclick="GroveMusic.cmp()"><b>${e(D.txt)}</b><span>${sum}</span><span>${cmpOpen?'▾':'▸'}</span></button>`;
@@ -205,7 +211,7 @@
     h+=G('log','Sent log',String(s.sent.length),sentBody(s,ed,Q),false);
     return h}
   function phoneCues(Q,PI,tag,ed){const dis=ed?'':'disabled';return Q.map(q=>{const iss=cueIss(q,PI.get(q.p)||[]);const both=q.i!=null&&q.o!=null;const t=tag.get(q.id);
-      return `<div class="mu-pc${iss.length?' bad':''}"><div class="tp" onclick="GroveMusic.pick('${q.p}')"><b>${q.no}</b><span style="flex:1">${e(q.pc.n||'')}${t?`<span class="mu-new">${t}</span>`:''}</span>${tagSt(cst(q.pc))}</div>
+      return `<div class="mu-pc${iss.length?' bad':''}"><div class="tp" onclick="GroveMusic.pick('${q.p}')"><b>${q.no}</b><span style="flex:1">${e(q.pc.n||'')}${t?`<span class="mu-new">${t}</span>`:''}</span>${tagSt(q.pc)}</div>
         <select ${dis} aria-label="Usage" onchange="GroveMusic.qset('${q.id}','u',this.value)">${USAGE.map(([k,w])=>`<option value="${k}" ${k===q.u?'selected':''}>${k} · ${e(w)}</option>`).join('')}${q.u?'':'<option value="" selected>Usage</option>'}</select>
         <div class="g3"><label><span>In (h:mm:ss)</span><input inputmode="numeric" value="${hms(q.i)}" ${dis} onchange="GroveMusic.qset('${q.id}','i',this.value)"></label><label><span>Out (h:mm:ss)</span><input inputmode="numeric" value="${hms(q.o)}" ${dis} onchange="GroveMusic.qset('${q.id}','o',this.value)"></label><label><span>Length (min:sec)</span>${both?`<span class="mu-len">${ms(cueLen(q))}</span>`:`<input inputmode="numeric" value="${ms(q.d)}" ${dis} onchange="GroveMusic.qset('${q.id}','d',this.value)">`}</label></div>
         ${iss.length?`<div class="mu-pwhy"><b style="color:#b00012">Needs</b> ${iss.map(e).join(' · ')}</div>`:''}</div>`}).join('')+(ed?`<div style="padding:10px 0"><input class="cl-add" list="muPcs" aria-label="Add a cue" placeholder="+ Cue: type a piece’s name" onchange="if(this.value.trim()){const v=this.value;this.value='';GroveMusic.qadd(v)}"></div>`:'')}
@@ -220,9 +226,9 @@
       <label><span>IPI #</span><input ${dis} aria-label="IPI #" value="${e(w.ipi||'')}" data-keep="mw:${w.id}:ipi" onchange="GroveMusic.wset('${p.id}','${w.id}','ipi',this.value)"></label>
       <label><span>Share %</span><input class="n" ${dis} aria-label="Share %" inputmode="decimal" value="${w.sh==null?'':w.sh}" data-keep="mw:${w.id}:sh" onchange="GroveMusic.wset('${p.id}','${w.id}','sh',this.value)"></label></div></div>`).join('');
     const off=(n,has)=>has&&src!=='Licensed'&&Math.round(n*100)!==10000;
-    const hasW=W.some(w=>w.r!=='Publisher'&&w.sh!=null),hasP=W.some(w=>w.r==='Publisher'&&w.sh!=null);
+    const hasW=W.some(w=>w.r!=='Publisher'&&(w.sh!=null||src!=='Licensed')),hasP=W.some(w=>w.r==='Publisher'&&(w.sh!=null||src!=='Licensed'));
     return `<div class="clp"><div class="hd"><input class="nm" aria-label="Piece" value="${e(p.n||'')}" ${dis} onchange="GroveMusic.pset('${p.id}','n',this.value)"><button class="cl-btn" aria-label="Close" onclick="GroveMusic.pick(null)">✕</button></div>
-      <div class="chips">${tagSt(cst(p))}<button class="cl-a" onclick="GroveShell.tool('clear','Clearances');GroveClear.cpick('${p.id}')">Open in Clearances</button></div>
+      <div class="chips">${tagSt(p)}<button class="cl-a" onclick="GroveShell.tool('clear','Clearances');GroveClear.cpick('${p.id}')">Open in Clearances</button></div>
       <div class="g2"><label><span>Source</span><select ${dis} onchange="GroveMusic.pset('${p.id}','src',this.value)"><option value=""></option>${SRC.map(x=>`<option ${x===src?'selected':''}>${x}</option>`).join('')}</select></label><label><span>Temp or final</span><select ${dis} onchange="GroveMusic.pset('${p.id}','tf',this.value)">${['','Temp','Final'].map(x=>`<option ${x===(p.tf||'')?'selected':''}>${x}</option>`).join('')}</select></label></div>
       <details open><summary>Written And Published By</summary><datalist id="muPpl">${ppl.map(n=>`<option value="${e(n)}"></option>`).join('')}</datalist>
         ${W.length?`<div class="mu-wl">${rows}</div>`:''}
@@ -286,6 +292,10 @@
       if(c.k==='n')return `<c r="${ref}"${a}><v>${c.v}</v></c>`;
       const f=inner&&(inner.match(/<f[^>]*\/>|<f[^>]*>[\s\S]*?<\/f>/)||[])[0];if(!f)return c.str?`<c r="${ref}"${a} t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`:`<c r="${ref}"${a}><v>${c.v}</v></c>`;
       return `<c r="${ref}"${a}${c.str?' t="str"':''}>${f}<v>${xe(c.v)}</v></c>`})}
+  // the cue sheet file(s), one for each sheet with cues, for Delivery's ZIP. Making them there doesn't count as exporting
+  async function xlsx(){const out=[],was=cur;for(const s of cfg().sheets){if(!cuesOf(s.id).length)continue;const r=await fetch('data/ascap-cue-template.xlsx');if(!r.ok)throw new Error('template');const Z=unzip(await r.arrayBuffer());let E,n;cur=s.id;try{E=cells();n='Music Cue Sheet'+(s.id==='main'?'':' '+(s.n||'Sheet'))}finally{cur=was}
+      for(const z of Z){if(z.name!=='xl/worksheets/sheet1.xml')continue;const raw=z.m===8?await pipe(z.data,new DecompressionStream('deflate-raw')):z.data;const t=new TextEncoder().encode(fillSheet(new TextDecoder().decode(raw),E));z.crc=CRC(t);z.us=t.length;z.data=await pipe(t,new CompressionStream('deflate-raw'));z.cs=z.data.length;z.m=8}
+      out.push({n,data:new Uint8Array(await zipUp(Z).arrayBuffer())})}return out}
   async function excel(btn){if(typeof DecompressionStream==='undefined'||typeof CompressionStream==='undefined'){toast('This browser can’t make the Excel file. Try Chrome or Safari.');return}
     const lbl=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Making the file…'}
     try{const r=await fetch('data/ascap-cue-template.xlsx');if(!r.ok)throw new Error('template');const Z=unzip(await r.arrayBuffer());const E=cells();
@@ -296,13 +306,18 @@
     finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=lbl}rerender()}}
 
   if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','music',()=>({psel,cur,mtab}),o=>{({psel=psel,cur=cur,mtab=mtab}=o)});
-  window.GroveMusic={addCss,html,panel:panelHTML,src,cells,lockSig,
+  window.GroveMusic={xlsx,addCss,html,panel:panelHTML,src,cells,lockSig,
     has(){return pieces().length>0||all('clq').length>0},
     // other tools read these: Clearances (a piece's cues), Post Schedule's lock card, the hub badge, Credits / Delivery later
     cuesFor(pid){const P=new Map(pieces().map(p=>[p.id,p]));if(!P.has(pid))return [];const out=[];for(const s of cfg().sheets)for(const q of cuesOf(s.id))if(q.p===pid)out.push({no:q.no,i:q.i,o:q.o,u:q.u,l:cueLen(q),sheet:s.id});return out},
     outOfDate(){try{return cfg().sheets.some(s=>stale(s))?1:0}catch(x){return 0}},
     facts(){try{const c=cfg();return c.sheets.map(s=>{const Q=cuesOf(s.id);return {sheet:s.n||'Main sheet',cues:Q.length,sent:s.sent.length,stale:stale(s),gaps:Q.filter(q=>cueLen(q)==null||!q.u).length}})}catch(x){return []}},
-    credits(){const Q=all('clq');const first=p=>Math.min(...Q.filter(q=>q.p===p.id).map(q=>q.i??1e9));return pieces().filter(p=>Q.some(q=>q.p===p.id)).sort((x,y)=>first(x)-first(y)).map(p=>({id:p.id,n:p.n,src:srcOf(p),wr:(p.wr||[]).map(w=>({r:w.r,n:w.n})),pf:p.pf||'',cy:p.cy||'',lw:p.lw||''}))},
+    // what still needs something, over every sheet (the same count the page shows)
+    needs(){try{const P=pieces(),QA=allCues(),c=cfg();if(!QA.length&&!P.length)return 0;const PI=new Map(P.map(p=>[p.id,pieceIss(p,QA.filter(q=>q.p===p.id),QA.length>0)]));return c.sheets.reduce((n,s)=>n+cuesOf(s.id).filter(q=>cueIss(q,PI.get(q.p)||[]).length).length+(hdrIss(s).length?1:0),0)+P.filter(p=>(PI.get(p.id)||[]).length).length}catch(x){return 0}},
+    // exported since the last change to picture lock
+    exported(){try{return cfg().sheets.filter(s=>cuesOf(s.id).length).every(s=>s.exp&&!stale(s))}catch(x){return false}},
+    lines(p){return window.GroveCredits?GroveCredits.songLines(p):[]},
+    credits(){const Q=all('clq');const first=p=>Math.min(...Q.filter(q=>q.p===p.id).map(q=>q.i??1e9));return pieces().filter(p=>Q.some(q=>q.p===p.id)).sort((x,y)=>first(x)-first(y)).map(p=>({id:p.id,n:p.n,src:srcOf(p),wr:(p.wr||[]).map(w=>({r:w.r,n:w.n})),pf:p.pf||'',cy:p.cy||'',lw:p.lw||'',st:cst(p),stx:cstTxt(p),lic:lic2(p)}))},
     pick(id){psel=id;rerender()},rowPick(ev,pid){if(ev.target.closest('input,select,button'))return;psel=pid;rerender()},
     why(k){why.has(k)?why.delete(k):why.add(k);allWhy=false;rerender()},whyAll(){allWhy=!allWhy;why.clear();rerender()},
     cmp(){cmpOpen=!cmpOpen;rerender()},mtab(t){mtab=t;rerender()},
@@ -314,7 +329,7 @@
     padd(name){if(!canEdit())return;const pid=findOrMake(name);if(pid)psel=pid;rerender();setTimeout(()=>{const i=document.querySelector('input[aria-label="Add a piece"]');if(i){i.value='';i.focus()}},30)},
     pset(id,k,v){const p=get(id);if(!p||!canEdit())return;if(k==='n'){const n=String(v).trim();if(!n){rerender();return}p.n=n}else p[k]=v;put('clc',p);rerender()},
     wadd(pid,r){wmut(pid,p=>{const W=p.wr;const same=W.filter(w=>(w.r==='Publisher')===(r==='Publisher'));const d={id:nid(),r,n:'',so:'',ipi:'',sh:null};if(!same.length&&srcOf(p)!=='Licensed')d.sh=100;W.push(d)});
-      setTimeout(()=>{const L=document.querySelectorAll('.mu-wt input[aria-label="Name"]');if(L.length)L[L.length-1].focus()},40)},
+      setTimeout(()=>{const L=document.querySelectorAll('.mu-w input[aria-label="Name"]');if(L.length)L[L.length-1].focus()},40)},
     wset(pid,wid,k,v){wmut(pid,p=>{const w=p.wr.find(x=>x.id===wid);if(!w)return;if(k==='sh'){const s=String(v).replace('%','').trim();const n=s===''?null:parseFloat(s);w.sh=n==null||isNaN(n)?null:Math.max(0,Math.min(100,n))}else w[k]=v})},
     wdel(pid,wid){wmut(pid,p=>{p.wr=p.wr.filter(x=>x.id!==wid)})},
     hset(k,v){if(!canEdit())return;const c=cfg(),s=sheet(c);if(k==='n'){s.n=String(v).trim()}else if(k==='dur'){const t=tP(v);if(t===undefined){toast('Type a runtime like 14:52 (min:sec)');rerender();return}if(t==null)delete s.h.dur;else s.h.dur=t}

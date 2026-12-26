@@ -39,9 +39,10 @@
   const impC=k=>(IMP.find(x=>x[0]===k)||IMP[4])[2],impN=k=>(IMP.find(x=>x[0]===k)||IMP[4])[1];
   const STG=[['dev','Development'],['pre','Pre-Production'],['phys','Physical Production'],['post','Post-Production'],['dist','Distribution']];
   const LK=[['script','Script lock'],['loc','Location lock'],['sched','Schedule lock']];
-  const AUTO=[['','By hand'],['locs','Every set’s location locked in Scouting'],['master','Master call sheet sent (Day 1)'],['locrel','Every locked location’s release signed'],['boards','Boards approved (every boarded scene)'],['permits','Every permit approved']];
+  const AUTO=[['','By hand'],['locs','Every set’s location locked in Scouting'],['master','Master call sheet sent (Day 1)'],['locrel','Every locked location’s release signed'],['boards','Boards approved (every boarded scene)'],['permits','Every permit approved'],['pb1','Production Info folder done in the Production Book']];
   // a milestone named for approved boards ticks itself from the Storyboard even before "Ticks itself when" is set
-  const autoOf=m=>m.auto||(/\b(story)?boards?\b.*\b(approved|locked|signed off)\b/i.test(m.name||'')?'boards':/\bpermits?\b.*\b(approved|in hand)\b/i.test(m.name||'')?'permits':'');
+  // D4: the first Production Book review ticks itself when the Book's Folder 1 is done
+  const autoOf=m=>m.auto||(m.id==='pbrev'?'pb1':/\b(story)?boards?\b.*\b(approved|locked|signed off)\b/i.test(m.name||'')?'boards':/\bpermits?\b.*\b(approved|in hand)\b/i.test(m.name||'')?'permits':'');
   const roles=()=>{const R=(window.GroveData&&GroveData.ROLES||[]).filter(r=>r!=='Other');return R};
   const tOff=n=>n===0?'T':n<0?`T–${-n}`:`T+${n}`;
 
@@ -79,6 +80,7 @@
   function autoDone(h,k,ctx){try{if(k==='master'){const d1=(ctx.SD[0]||{}).k;if(d1==null)return false;const r=h.get('cs~'+d1);return !!(r&&r.d&&(r.d.hist||[]).some(x=>x.sheet==='Master'))}
       if(k==='boards')return !!(window.GroveSB&&GroveSB.approved(h));
       if(k==='locs')return GroveBoard.handle()===h&&!!window.GroveScout&&!!GroveScout.allLocked&&GroveScout.allLocked();
+      if(k==='pb1')return GroveBoard.handle()===h&&h.canSee('clear')&&!!window.GrovePB&&!!(GrovePB.folders().find(F=>F.f==='F1')||{}).done;
       if(k==='permits'){const P=h.all('clp').map(r=>r.d||{}).filter(p=>+p.st!==4);return P.length>0&&P.every(p=>+p.st===3)}
       if(k==='locrel'){const L=h.all('loc').map(r=>(r.d&&r.d.s)||{}).filter(o=>o.stage==='Locked');return L.length>0&&L.every(o=>o.rel==='Signed')}}catch(x){}return false}
   const providers=[];

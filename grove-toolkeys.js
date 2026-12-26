@@ -91,6 +91,13 @@
   // ---------- K23 Timeline: move the selected item without the mouse
   K.add('tl',[['⌥← · ⌥→','Move the selected item a day',(ev,t)=>!!(window.GroveTL&&GroveTL.nudge(ev,t))],['⇧⌥← · ⇧⌥→','Move the selected item a week',null]]);
 
+  // ---------- K17 Wrap Book: ⌥↑ ⌥↓ moves the section you're on up or down in its group
+  K.add('wrap',[['⌥↑ · ⌥↓','Move the section up or down (Wrap Book)',(ev)=>{if(!ev.altKey||ev.metaKey||ev.ctrlKey||ev.shiftKey||!/^Arrow(Up|Down)$/.test(ev.key))return false;const a=document.activeElement;const r=a&&a.closest&&a.closest('.wb-r');
+    if(!r||!window.GroveWBook||r.getAttribute('draggable')!=='true')return false;const R=q('.wb-r').filter(x=>x.dataset.g===r.dataset.g);const i=R.indexOf(r),up=ev.key==='ArrowUp';const k=r.dataset.k,box=a!==r;if(up?i<=0:i<0||i>=R.length-1)return true;
+    if(up)GroveWBook.move(k,R[i-1].dataset.k);else GroveWBook.move(R[i+1].dataset.k,k);setTimeout(()=>{const n=document.querySelector(`.wb-r[data-k="${k}"]${box?' input':''}`);if(n)n.focus()},80);return true}]],true);
+
+  K.add('postsch',[['⌥← · ⌥→','Move the picked step a day (Timeline)',(ev,t)=>!!(window.GrovePost&&GrovePost.nudge(ev,t))],['⇧⌥← · ⇧⌥→','Move the picked step a week (Timeline)',null]]);
+
   // ---------- K22 ← → previous or next day where a tool's days are a row of day buttons or a day picker (DPRs, On-Set, Day Shooting Order)
   function dayStep(dir){
     // a select that picks the day (Day Shooting Order)

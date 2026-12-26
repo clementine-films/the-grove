@@ -74,7 +74,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
   const DEV=(()=>{let d='';try{d=localStorage.getItem('g.dev')||'';if(!d){d=Math.random().toString(36).slice(2,7);localStorage.setItem('g.dev',d)}}catch(e){}return (d||'x')+Math.random().toString(36).slice(2,4)})();
   let clockT=0;const tick=()=>clockT=Math.max(Date.now(),clockT+1);const sawT=f=>{for(const k in f||{}){const t=parseInt(f[k],36);if(t>clockT&&t<Date.now()+864e5)clockT=t}};
   // records that are one picture, one file or another tool's copy: saved whole
-  const WHOLE=new Set(['img','sdsrc','spsrc','spsend','spimg','clx','dlx','pbx','phf','sba']);const PART=700000;
+  const WHOLE=new Set(['img','sdsrc','spsrc','spsend','spimg','clx','dlx','pbx','phf','sba','wbs']);const PART=700000;
   const tool=id=>TOOLS.find(t=>t.id===id);
   const stageName=k=>(STAGES.find(s=>s[0]===k)||[k,k])[1];
 
@@ -173,7 +173,7 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
     const tries=new Map();function late(id,o){const n=(tries.get(o)||0)+1;tries.set(o,n);if(n>40){wait.delete(id);return}setTimeout(()=>{if(wait.get(id)===o&&H._ls.length)fillParts().then(l=>{if(l.length)emit(l,'server')})},Math.min(1500*n,15000))}
     // Records in pieces are read four at a time. Opening waits for the ones the device already has and for every kind but
     // uploaded files; a file that has to come over the network comes in after the page is up (H.filesIn: they're all here)
-    const FILES=new Set(['clx','dlx','pbx','phf','rtx','nyp','img']);
+    const FILES=new Set(['clx','dlx','pbx','phf','rtx','nyp','img','wbs']);
     async function fillParts(opening){const out=[],todo=[...wait];const one=async([id,o])=>{let j=null;
         if(o.pv)try{j=await readParts(id,o,'cache')}catch(e){}
         if(j==null&&opening&&FILES.has(o.t))return;

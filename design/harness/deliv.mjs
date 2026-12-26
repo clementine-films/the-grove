@@ -8,7 +8,7 @@ export default async (page,ok,shot,errs)=>{
   const h1=()=>ev(()=>(document.querySelector('.dv-top h1')||{}).textContent||'');
   await ev(()=>GroveShell.tool('deliv'));await w(2000);
   ok('opens on Deliveries',await h1()==='Deliveries');ok('empty state',await page.locator('.dv-card.add').isVisible());
-  ok('cleared line',await page.locator('.dv-cf').count()===1);
+  ok('Rights’ line is a link to it',await ev(()=>/open|Cleared/.test((document.querySelector('.dv-meta .dv-cfl')||{parentElement:{textContent:''}}).parentElement.textContent)));
   for(let k=0;k<2;k++)for(const p of ['Assets','Paperwork','Press Kit','Archive','Print','Deliveries']){await page.locator(`.side >> text="${p}"`).first().click();await w(500);ok(`page ${p} #${k+1}`,await h1()===p)}
   await shot('d0-empty');
   // assets first so new items find them

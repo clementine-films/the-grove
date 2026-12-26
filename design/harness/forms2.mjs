@@ -139,6 +139,9 @@ export default async function(page,ok,shot,errs){
   await page.evaluate(()=>GroveClear.fpick(null));await W(500);await page.click(`tr.r:has-text("Confidentiality Agreement")`);await W(800);
   OK(await page.evaluate(()=>!!document.querySelector('#clEd b')&&!!document.querySelector('#clEd .cl-ln[data-ln=sig]')),'formatting shows after re-entering');
   await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle()&&document.querySelector('#main .cl'),null,{timeout:60000}).catch(()=>{});await W(3000);
+  // a refresh comes back to the open form (Stage B 4); ‹ Forms goes to the list
   await page.evaluate(()=>GroveShell.tool('clear','Forms'));await W(1500);
+  OK(await page.evaluate(()=>!!document.querySelector('#clEd')),'a refresh comes back to the open form');
+  await page.evaluate(()=>GroveClear.fpick(null));await W(800);
   OK(await page.isVisible('summary:has-text("Releases")'),'categories after refresh');
 }

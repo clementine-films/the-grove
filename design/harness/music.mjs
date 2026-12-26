@@ -15,13 +15,13 @@ export default async (page,ok,shot,errs)=>{
   // red edge → what it needs, twice
   const edge=page.locator('tr[data-q] td.mu-e.bad').first();ok('a row has a red edge',await edge.count()>0);
   await edge.click();await w(400);ok('edge shows what it needs',await page.locator('.mu-why').count()===1);
-  ok('needs lists temp + license',await ev(()=>/Temp music/.test(document.querySelector('.mu-why').textContent)&&/License not cleared/.test(document.querySelector('.mu-why').textContent)));
+  ok('needs lists temp + license',await ev(()=>/Temp music/.test(document.querySelector('.mu-why').textContent)&&/License not cleared|Sync .* · Master /.test(document.querySelector('.mu-why').textContent)));
   await shot('02-why');
   await page.locator('tr[data-q] td.mu-e.bad').first().click();await w(400);ok('edge again hides it',await page.locator('.mu-why').count()===0);
   await page.locator('tr[data-q] td.mu-e.bad').first().click();await w(400);ok('edge a third time shows it',await page.locator('.mu-why').count()===1);
   await page.locator('tr[data-q] td.mu-e.bad').first().click();await w(300);
-  await page.locator('.cl-sum .bad').click();await w(300);ok('count opens every reason',await page.locator('.mu-why').count()>=2);
-  await page.locator('.cl-sum .bad').click();await w(300);ok('count again closes them',await page.locator('.mu-why').count()===0);
+  await page.locator('.cl-sum .mu-need').click();await w(300);ok('count opens every reason',await page.locator('.mu-why').count()>=2);
+  await page.locator('.cl-sum .mu-need').click();await w(300);ok('count again closes them',await page.locator('.mu-why').count()===0);
   // In / Out / usage on cue 2, twice each
   const row2=page.locator('tr[data-q]').nth(1);
   for(const [v,len] of [['6:15','00:25'],['0:06:20','00:20']]){const i=row2.locator('input[aria-label="In (h:mm:ss)"]');await i.fill(v);await i.press('Tab');await w(600);
@@ -104,7 +104,7 @@ export default async (page,ok,shot,errs)=>{
   await shot('06-revision');
   // Clearances side: In the cut lists the cues, Open in Music twice
   for(let k=0;k<2;k++){await ev(()=>GroveShell.tool('clear','Clearances'));await w(900);await ev(()=>GroveClear.cpick('clc~s11'));await w(700);
-    ok('Clearances In the cut lists 2 cues #'+(k+1),await ev(()=>{const d=[...document.querySelectorAll('.clp details')].find(x=>/In the cut/.test(x.querySelector('summary').textContent));return d&&d.querySelectorAll('b').length>=2&&!d.querySelector('input')}));
+    ok('Clearances In the cut lists 2 cues #'+(k+1),await ev(()=>{const d=[...document.querySelectorAll('.clp details')].find(x=>/In the cut/i.test(x.querySelector('summary').textContent));return d&&d.querySelectorAll('b').length>=2&&!d.querySelector('input')}));
     await page.locator('.clp button:text-is("Open in Music")').click();await w(900);ok('Open in Music #'+(k+1),await ev(()=>page==='Music'&&document.querySelector('.clp .nm')&&document.querySelector('.clp .nm').value==='Orchard Hours (Main Theme)'))}
   await shot('07-from-music');
   await ev(()=>GroveShell.tool('clear','Clearances'));await w(900);await ev(()=>GroveClear.cpick('clc~s11'));await w(600);await shot('08-clearances-panel');

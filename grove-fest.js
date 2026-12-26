@@ -158,7 +158,7 @@
   const mm=s=>{const d=D0(s);return d?d.getFullYear()*12+d.getMonth()+(d.getDate()-1)/31:null};
 
   let page0='Plan',view='Path',fview='Targets',wi=null,selT=null,pick=false,pickQ='',pickSec={},attF='',prF='',ready=false;
-  function needLib(){if(L()&&L().ready())return true;if(L()&&!ready){ready=true;L().load().then(()=>{L().heal();if(ON())render()})}return false}
+  function needLib(){if(L()&&L().ready())return true;if(L()&&!ready){ready=true;L().load().then(()=>{L().heal();if(ON())render();else try{if(['credits','rights'].includes(GroveBoard.tool()))render();else GroveShell.fresh&&GroveShell.fresh()}catch(x){}})}return false}
   
   // ---------- Plan · header, KPIs, what-if
   function cap(){const c=safe(()=>{const x=GroveBB.calc();return x.acc['6320']},null);return c&&c.t?c.t:null}
@@ -174,14 +174,17 @@
     const ctl=k==='drop'?`<select class="fp-in" aria-label="What-if value" onchange="GroveFest.wif('v',this.value)"><option value="">Choose…</option>${W.map(w=>`<option value="${e(w.t.id)}" ${wi&&wi.v===w.t.id?'selected':''}>${e(w.name)}</option>`).join('')}</select>`
       :`<input class="fp-in" aria-label="What-if value" ${k==='rt'?'placeholder="12:48"':''} type="${k==='rt'?'text':'date'}" value="${e(wi&&wi.v||(k==='lock'?plock(p):k==='online'?p.online:k==='rt'?L().mmss(film(o).rt):''))}" onchange="GroveFest.wif('v',this.value)">`;
     return `<div class="fp-wif${W2?' on':''}"><b>What if</b><select class="fp-in" aria-label="What if" onchange="GroveFest.wif('k',this.value)">${WIF.map(([x,l])=>`<option value="${x}" ${k===x?'selected':''}>${l}</option>`).join('')}</select>${ctl}
-      ${W2?`<span class="fp-dlt">${e(W2.txt)}</span>${ed?btn('Keep','GroveFest.wifKeep()',{o:1}):''}${btn('Discard','GroveFest.wifOff()')}`:''}</div>`}
+      ${W2?`<span class="fp-dlt">${e(W2.txt)}</span>${ed?btn('Keep','GroveFest.wifKeep()',{o:1}):''}${btn('Discard','GroveFest.wifOff()')}`:''}</div>${W2?`<div class="fp-why">${W2.list.length?W2.list.map(x=>`<div>${e(x)}</div>`).join(''):'No Target Changes'}</div>`:''}`}
   function whatIf(o,p){if(!wi||!wi.v)return null;const o2=clone(o);const p2_=plan(o2,p.id);let post='';
     if(wi.k==='lock'){p2_.wl=wi.v;const pl=lockIso();if(pl&&pl!==wi.v)post=` · Post Schedule lock ${mdS(pl)} → ${mdS(wi.v)}`}
     if(wi.k==='online')p2_.online=wi.v;if(wi.k==='rt'){const m=/^(\d+):(\d\d)$/.exec(T(wi.v));if(m)o2.film.rt=+m[1]*60+ +m[2]}
     if(wi.k==='drop')p2_.t=p2_.t.filter(t=>t.id!==wi.v);
     const A=worked(o,p),B=worked(o2,p2_);const ka=kpis(o,p,A),kb=kpis(o2,p2_,B);const op=X=>X.filter(w=>['open','in','offer'].includes(w.state)).length;
     const chg={};B.forEach(w=>{const x=A.find(y=>y.t.id===w.t.id);if(x&&(x.state!==w.state||x.fs!==w.fs))chg[w.t.id]=x});
-    return {txt:`${ka.n} festivals → ${op(B)} open · fees ${money(ka.fees)} → ${money(kb.fees)}${post}`,B,chg}}
+    const n1=op(A),n2=op(B),pt=n=>`${n} Open Target${n===1?'':'s'}`;const nm=w=>(STATE[w.state]||[''])[0];
+    // what changed, by name: the state it goes to, new dates, or that it's gone
+    const list=A.map(x=>{const w=B.find(y=>y.t.id===x.t.id);if(!w)return `${x.name}: Dropped`;const L4=[];if(w.state!==x.state)L4.push(`${nm(x)} → ${nm(w)}`);if(w.fs!==x.fs)L4.push(`${mdS(x.fs)||'No Date'} → ${mdS(w.fs)||'No Date'}`);if((w.dl&&w.dl.d||'')!==(x.dl&&x.dl.d||'')&&w.state===x.state)L4.push(`Deadline ${x.dl?mdS(x.dl.d):'Not Posted'} → ${w.dl?mdS(w.dl.d):'Not Posted'}`);if(T(w.fee)!==T(x.fee))L4.push(`Fee ${x.fee||'Not Posted'} → ${w.fee||'Not Posted'}`);return L4.length?`${x.name}: ${L4.join(', ')}`:''}).filter(Boolean);
+    return {txt:`${pt(n1)} → ${pt(n2)} · Fees ${money(ka.fees)} → ${money(kb.fees)}${post}`,list,n:[n1,n2],B,chg}}
 
   // ---------- Plan · Timeline (lanes grouped by round, deadline order inside)
   function timelineHTML(o,p,W){const W2=wi&&wi.v?whatIf(o,p):null;const WW=W2?W2.B:W;const lock=(W2&&wi.k==='lock'?wi.v:'')||plock(p);const onl=W2&&wi.k==='online'?wi.v:p.online;
@@ -308,28 +311,35 @@
   const SUBST=['Planned','Submitted','Offer','Accepted','Declined','Rejected','Withdrawn'];
   const PLAT=['FilmFreeway','Festival site','Shortfilmdepot','Email','Invitation','Other'];
   function screeningText(o){return o.scr.filter(s=>s.pub!=='Invite-only'&&s.d).sort((x,y)=>x.d.localeCompare(y.d)).map(s=>`${md(s.d)} · ${s.fid?L().nameOf(s.fid):s.where}${s.city&&!s.fid?', '+s.city:''}${s.label?' · '+s.label:''}`).concat(o.aw.filter(x=>x.n).map(x=>`${x.fid?L().short(L().nameOf(x.fid)):''} · ${x.n}`)).join('\n')}
+  // rec 129: decision order. Offers by when the answer is due, then what's waiting by when it's heard, planned, screening, and the rest
+  const SRK={Offer:0,Submitted:1,Planned:2,Accepted:3,Declined:4,Rejected:4,Withdrawn:4};
+  function subsOrder(o){const nt=new Map();for(const s of o.subs){if((s.st||'Planned')!=='Submitted')continue;const t=tg(o,s.tid);const W=t?safe(()=>worked(o,o.plans.find(x=>x.t.includes(t))).find(w=>w.t.id===t.id),null):null;nt.set(s.id,W&&W.nt||'')}
+    const key=s=>s.st==='Offer'?s.ans||'9':s.st==='Submitted'?nt.get(s.id)||'9':s.d||'9';const rk=s=>SRK[s.st||'Planned']??2;return o.subs.slice().sort((x,y)=>rk(x)-rk(y)||key(x).localeCompare(key(y))||(x.d||'').localeCompare(y.d||''))}
   function subsHTML(){if(!needLib())return top('Submissions')+'<div class="fp-empty">Loading festivals…</div>';const o=rec(),p=plan(o);const ed=canEdit();const pt=o.pt||{};const C=cuts();const I=industry();
     const fests=[['','Choose…'],...p.t.map(t=>[t.id,`${L().short(L().nameOf(t.fid))}${t.sec?' · '+t.sec:''}`]),...(()=>{const here=new Set(p.t.map(t=>t.fid+'|'+(t.sec||'')));const used=new Set((o.subs||[]).map(z=>z.tid));const seen=new Set();return o.plans.filter(x=>x.id!==p.id).flatMap(x=>x.t.map(t=>[t,x])).filter(([t])=>{const k=t.fid+'|'+(t.sec||'');if(used.has(t.id))return true;if(here.has(k)||seen.has(k))return false;seen.add(k);return true}).map(([t,x])=>[t.id,L().short(L().nameOf(t.fid))+(t.sec?' · '+t.sec:'')+' · '+(x.n||'Another plan')])})()];
     const row=s=>{const rough=/rough|assembly|wip|work in progress/i.test(s.cut||'');const t=tg(o,s.tid);const W=t?worked(o,o.plans.find(x=>x.t.includes(t))).find(w=>w.t.id===t.id):null;
       return `<tr class="fp-r"><td>${inp('Date',s.d,`GroveFest.sset(${a(s.id)},'d',this.value)`,{type:'date'})}</td><td>${sel('Festival',fests.some(z=>z[0]===s.tid)?s.tid:'',s.fid&&!fests.some(z=>z[0]&&z[0]===s.tid)?[['',L().short(L().nameOf(s.fid))],...fests.slice(1)]:fests,`GroveFest.sset(${a(s.id)},'tid',this.value)`)}</td><td>${sel('Kind',s.kind||'Entry',['Entry','Invitation'],`GroveFest.sset(${a(s.id)},'kind',this.value)`)}</td>
         <td>${inp('Cut',s.cut,`GroveFest.sset(${a(s.id)},'cut',this.value)`,{list:'fpCuts'})}${rough?'<div><span class="fp-st rk">Rough cut</span></div>':''}</td><td>${inp('Fee',s.fee,`GroveFest.sset(${a(s.id)},'fee',this.value)`,{ph:W?W.feeLab:''})}</td><td>${sel('Platform',s.plat||'FilmFreeway',PLAT,`GroveFest.sset(${a(s.id)},'plat',this.value)`)}</td>
-        <td>${sel('Status',s.st||'Planned',SUBST.map(k=>[k,SUBL[k]]),`GroveFest.sset(${a(s.id)},'st',this.value)`,'fp-ss fq-'+(SUBC[s.st||'Planned']||'p0'))}</td><td>${ed?`<button type="button" class="fp-x" aria-label="Remove entry" onclick="GroveFest.sdel(${a(s.id)},this)">×</button>`:''}</td></tr>
+        <td>${sel('Status',s.st||'Planned',SUBST.map(k=>[k,SUBL[k]]),`GroveFest.sset(${a(s.id)},'st',this.value)`,'fp-ss fq-'+(SUBC[s.st||'Planned']||'p0')).replace('<select ',s.fid?'<select ':'<select disabled title="Pick the Festival First" ')}</td><td>${ed?`<button type="button" class="fp-x" aria-label="Remove entry" onclick="GroveFest.sdel(${a(s.id)},this)">×</button>`:''}</td></tr>
         <tr class="fp-sub2"><td></td><td colspan="7"><div class="fp-g4">${fl('Recommended by',inp('Recommended by',s.by,`GroveFest.sset(${a(s.id)},'by',this.value)`,{list:'fpInd'}))}${fl('Waiver code',inp('Waiver code',s.wv,`GroveFest.sset(${a(s.id)},'wv',this.value)`))}${fl('Last contact',inp('Last contact',s.last,`GroveFest.sset(${a(s.id)},'last',this.value)`,{type:'date'}))}${fl('Notes',inp('Notes',s.notes,`GroveFest.sset(${a(s.id)},'notes',this.value)`))}
           ${s.st==='Offer'?fl('Answer by',inp('Answer by',s.ans,`GroveFest.sset(${a(s.id)},'ans',this.value)`,{type:'date'}))+fl('Waiting on',sel('Waiting on',s.wait,[['','Nothing'],...p.t.filter(x=>x.fid!==s.fid).map(x=>[x.fid,L().short(L().nameOf(x.fid))])],`GroveFest.sset(${a(s.id)},'wait',this.value)`)):''}${s.dlv?`<span class="fp-d">Delivery drafted · <button type="button" class="fp-lk" onclick="GroveShell.tool('deliv','Deliveries')">Open</button></span>`:''}</div></td></tr>`};
     const R=o.rep||{};const cl=safe(()=>GroveRights.cleared(),null);
     return top('Submissions',btn('Copy screening history','GroveFest.copyHist()')+(ed?btn('+ Entry','GroveFest.sadd()',{o:1}):''))+
       `<div class="fp-cf"><span class="fp-cfl">Point person</span>${ed?`<input class="fp-in fp-big" aria-label="Point person" list="fpTeam" value="${e(pt.who||'')}" onchange="GroveFest.pt('who',this.value)">`:`<b>${e(pt.who||'—')}</b>`}${fl('Screener link',inp('Screener link',pt.link,`GroveFest.pt('link',this.value)`))}${fl('Password with',inp('Password with',pt.pwWho,`GroveFest.pt('pwWho',this.value)`,{ph:'Who has it'}))}</div>
       <datalist id="fpTeam">${team().map(n=>`<option>${e(n)}</option>`).join('')}</datalist><datalist id="fpInd">${I.map(p2=>`<option>${e(p2.name)}</option>`).join('')}</datalist><datalist id="fpCuts">${C.map(c=>`<option>${e(c.n||c.name||'')}</option>`).join('')}</datalist>
-      <div class="fp-ox"><table class="fp-t fp-subs"><thead><tr><th>Date</th><th>Festival · Section</th><th>Kind</th><th>Cut</th><th>Fee</th><th>Platform</th><th>Status</th><th></th></tr></thead><tbody>${o.subs.slice().sort((x,y)=>(x.d||'').localeCompare(y.d||'')).map(row).join('')||`<tr><td colspan="8" class="fp-empty">No entries yet.</td></tr>`}</tbody></table></div>
+      <div class="fp-ox"><table class="fp-t fp-subs"><thead><tr><th>Date</th><th>Festival · Section</th><th>Kind</th><th>Cut</th><th>Fee</th><th>Platform</th><th>Status</th><th></th></tr></thead><tbody>${subsOrder(o).map(row).join('')||`<tr><td colspan="8" class="fp-empty">No entries yet.</td></tr>`}</tbody></table></div>
       ${grp('rep','Representation',R.kind&&R.kind!=='none'?R.kind:'Optional',`<div class="fp-g3 fp-pad">${fl('Kind',sel('Representation kind',R.kind||'none',[['none','None'],['agent','Sales agent'],['dist','Distributor'],['service','Submission service']],`GroveFest.rep('kind',this.value)`))}${fl('Who',inp('Representative',R.who,`GroveFest.rep('who',this.value)`,{list:'fpInd'}))}${fl('Deal terms',inp('Deal terms',R.terms,`GroveFest.rep('terms',this.value)`))}</div>
         <div class="fp-pad"><span class="fp-d">Festivals they handle</span><div class="fp-cks">${p.t.map(t=>`<label><input type="checkbox" ${dis()} ${(R.fests||[]).includes(t.fid)?'checked':''} onchange="GroveFest.repF(${a(t.fid)},this.checked)">${e(L().short(L().nameOf(t.fid)))}</label>`).join('')||'<span class="fp-d">Add targets first.</span>'}</div>
         ${cl?`<div class="fp-d">Rights cleared for: <b>${e(cl.line||'')}</b> · the deal itself lives in <button type="button" class="fp-lk" onclick="GroveShell.tool('rights','Chain')">Rights &amp; Chain of Title</button></div>`:''}</div>`,false)}`}
 
   // ---------- Screenings: premiere status, the log, awards & laurels, press log, attending
-  const PLV=['World','International','North American','U.S.'];
-  function premStatus(o){const F=film(o);const pub=o.scr.filter(s=>s.pub!=='Invite-only'&&s.d&&s.d<=today()&&s.kind!=='School');const pl=s=>s.fid?place(s.fid):{city:s.city||s.where||'',co:s.co||'USA'};const home=/usa|united states/i.test(F.country||'USA')?'USA':F.country;
-    const spent={World:pub.length>0,International:pub.some(s=>pl(s).co!==home),'North American':pub.some(s=>['USA','Canada','Mexico'].includes(pl(s).co)),'U.S.':pub.some(s=>pl(s).co==='USA')};
-    const cities=[...new Set(pub.map(s=>pl(s).city).filter(c=>c&&c!=='Online').map(c=>c.replace(/,\s*[A-Z]{2}$/,'')))];return {spent,cities}}
+  // rec 132: one rule. A level is used by the first public showing the submission warnings would count against it (hits, ctxFor)
+  const PLV=['World','International','North American','U.S.','New York'];
+  const PRL={'New York':{lvl:'Regional',reg:{st:'NY'}}};
+  function premStatus(o){const F=film(o);const p=plan(o);const t=today();const S=o.scr.filter(s=>s.pub!=='Invite-only'&&s.d&&s.d<=t).map(s=>({d:s.d,pl:s.fid?place(s.fid):{city:s.city||s.where||'',co:/,\s*[A-Z]{2}$/.test(s.city||'')?'USA':(s.co||'USA'),n:s.where||s.city||s.kind||'Screening'},online:s.kind==='Online'}));
+    if(p.online&&p.online<=t)S.push({d:p.online,pl:{city:'Online',co:'*',n:'Online'},online:true});S.sort((x,y)=>x.d.localeCompare(y.d));
+    const spent={},by={};for(const l of PLV){const pr=PRL[l]||{lvl:l};const s=S.find(x=>x.online?!pr.reg:hits(pr,x.pl,F));spent[l]=!!s;by[l]=s?s.online?'Online':s.pl.n:''}
+    const cities=[...new Set(S.filter(s=>!s.online).map(s=>s.pl.city).filter(Boolean).map(c=>c.replace(/,\s*[A-Z]{2}$/,'')))].filter(c=>c!=='New York');return {spent,by,cities}}
   function scrHTML(){if(!needLib())return top('Screenings')+'<div class="fp-empty">Loading festivals…</div>';const o=rec(),p=plan(o);const ed=canEdit();const P=premStatus(o);
     const fopts=[['','Typed place'],...[...new Set(o.plans.flatMap(x=>x.t.map(t=>t.fid)))].map(f=>[f,L().short(L().nameOf(f))])];
     const row=s=>`<tr class="fp-r"><td>${inp('Date',s.d,`GroveFest.cset(${a(s.id)},'d',this.value)`,{type:'date'})}</td><td><div class="fp-wh">${sel('Festival',s.fid,fopts,`GroveFest.cset(${a(s.id)},'fid',this.value)`)}${s.fid?'':inp('Where',s.where,`GroveFest.cset(${a(s.id)},'where',this.value)`,{ph:'Where'})+inp('City',s.city,`GroveFest.cset(${a(s.id)},'city',this.value)`,{ph:'City, ST'})}</div></td>
@@ -342,7 +352,7 @@
     const clips=safe(()=>GroveDeliv.pressKit().clips,[])||[];
     const acc=[...new Set(o.subs.filter(s=>s.st==='Accepted'&&s.fid).map(s=>s.fid))];if(!acc.includes(attF))attF=acc[0]||'';
     return top('Screenings',ed?btn('+ Screening','GroveFest.cadd()',{o:1}):'')+
-      `<div class="fp-cf"><span class="fp-cfl">Premiere status</span>${PLV.map(l=>`<span class="fp-pv${P.spent[l]?' sp':''}" title="${P.spent[l]?'Spent':'Still available'}">${l}</span>`).join('')}${P.cities.map(c=>`<span class="fp-pv sp">${e(c)}</span>`).join('')}</div>
+      `<div class="fp-cf"><span class="fp-cfl">Premiere status</span>${PLV.map(l=>`<span class="fp-pv${P.spent[l]?' sp':''}" title="${P.spent[l]?'Used':'Available'}">${l} · ${P.spent[l]?`Used${P.by[l]?` by ${e(P.by[l])}`:''}`:'Available'}</span>`).join('')}${P.cities.map(c=>`<span class="fp-pv sp">${e(c)}</span>`).join('')}</div>
       <div class="fp-ox"><table class="fp-t"><thead><tr><th>Date</th><th>Where</th><th>Kind</th><th>Public / Invite-Only</th><th>Label</th><th></th></tr></thead><tbody>${o.scr.slice().sort((x,y)=>(x.d||'').localeCompare(y.d||'')).map(row).join('')+finRow||`<tr><td colspan="6" class="fp-empty">No screenings yet.</td></tr>`}</tbody></table></div>
       ${grp('aw','Awards & laurels',o.aw.length||'',`<div class="fp-ox"><table class="fp-t"><tbody>${o.aw.map(aw).join('')}</tbody></table></div>${ed?`<div class="fp-pad">${btn('+ Award','GroveFest.aadd()',{s:1})}</div>`:''}`,o.aw.length>0)}
       ${grp('pl','Press log',clips.length||'',`<div class="fp-pad">${clips.map(c=>`<div class="fp-cl"><b>${e(c.o||'')}</b><span>${e(c.q||'')}</span><span class="fp-d">${e(md(c.d))}</span><span class="fp-ck">${window.GroveGo?GroveGo.fact(c.ok?'Cleared to use':'Not cleared yet',{t:'deliv',p:'Press Kit',f:`input[data-clid="${c.id}"]`,title:'Cleared to use · Delivery'}):(c.ok?'Cleared to use':'Not cleared yet')}</span></div>`).join('')||''}<div><button type="button" class="fp-lk" onclick="GroveShell.tool('deliv','Press Kit')">Open the press kit</button></div></div>`,false)}
@@ -564,9 +574,9 @@
 
   // accepted → a delivery drafted from the festival's format rows (once), and the festival's screening logged
   function onAccept(o,s){if(!s.fid)return;const S=sh(s.fid);if(!S)return;
-    if(!s.dlv&&window.GroveDeliv&&GroveDeliv.draft){const rows=S.rows.filter(r=>['exhibition format','screener format','subtitles','credit cap'].includes(r.kind)&&r.state!=='un').map(r=>({n:r.kind==='subtitles'?'Captions':r.kind==='exhibition format'?'Screening master':r.kind==='screener format'?'Screener':'Final credits',spec:r.value}));
+    if(!s.dlv&&window.GroveDeliv&&GroveDeliv.draft){const rows=S.rows.filter(r=>['exhibition format','screener format','subtitles','credit cap'].includes(r.kind)&&r.state!=='un').map(r=>({n:r.kind==='subtitles'?'Closed captions':r.kind==='exhibition format'?'Screening master':r.kind==='screener format'?'Screener':'Final credits',spec:r.value}));
       if(!rows.length)rows.push({n:'Screening master',spec:''});rows.push({n:'Press kit',spec:''},{n:'Stills',spec:''});const t=tg(o,s.tid);const W=t?work(o,o.plans.find(p=>p.t.includes(t)),t,ctxFor(o,plan(o))):null;
-      try{s.dlv=GroveDeliv.draft(S.name,W&&W.fs?W.fs:'',rows)||'';if(s.dlv)toast('Drafted a delivery for '+L().short(S.name)+' in Delivery Checklist')}catch(x){}}
+      try{s.dlv=GroveDeliv.draft(S.name,W&&W.fs?W.fs:'',rows,s.fid)||'';if(s.dlv)toast('Drafted a delivery for '+L().short(S.name)+' in Delivery Checklist')}catch(x){}}
     if(!o.scr.some(x=>x.fid===s.fid)){const t=tg(o,s.tid);const W=t?work(o,o.plans.find(p=>p.t.includes(t)),t,ctxFor(o,plan(o))):null;o.scr.push({id:nid(),d:W&&W.fs?W.fs:'',fid:s.fid,kind:'Festival',pub:'Public',label:'',by:s.id})}}
   function unAccept(o,s){o.scr=o.scr.filter(x=>!(x.by===s.id&&x.fid===s.fid&&!T(x.label)&&x.kind==='Festival'))}
 
@@ -578,6 +588,11 @@
     _in:{rec,mut,plan,work,worked,film,plock,lockIso,cap,canEdit,onAccept,unAccept,subOf,goalsOf,goalFit,goalName,qualif,place,cuts,sh,num,addY,GX,G3,EU,RDN,TAGN,fl,sel,fname,title,nid,today,T,untype,view:()=>view,setView(v){view=v;wi=null}},
     // this film's live targets for other prints (the pitch packet): [{name, when}]
     targets(){try{if(!needLib())return [];const o=rec(),p=plan(o);return worked(o,p).filter(w=>!['out','no','closed'].includes(w.state)).map(w=>({name:w.name,when:w.dl&&w.dl.d?'Deadline '+mdS(w.dl.d)+(w.dl.ref?' · last year’s':''):''}))}catch(x){return []}},
+    // Credits' short list (rec 118): the current plan's festivals, each with its sheet's credit cap
+    creditTargets(){if(!H()||!H().canSee('fest'))return [];if(!needLib())return [];const o=rec(),p=plan(o);const seen=new Set();return p.t.filter(t=>sh(t.fid)&&!seen.has(t.fid)&&seen.add(t.fid)).map(t=>{const S=sh(t.fid);return {fid:t.fid,n:L().short(S.name),full:S.name,cap:(S.rows||[]).filter(r=>r.kind==='credit cap'&&r.state!=='un').map(r=>r.value).join(' · ')}})},
+    // the current plan's festivals still ahead, by when they end (Rights' Runs Out), and their deadlines (the Post page)
+    runDates(){if(!H()||!H().canSee('fest')||!needLib())return [];const o=rec(),p=plan(o);return worked(o,p).filter(w=>!['out','no','closed'].includes(w.state)&&w.t.rd!=='C'&&(w.fe||w.fs)).map(w=>({n:w.name,d:w.fe||w.fs}))},
+    deadlines(){if(!H()||!H().canSee('fest')||!needLib())return [];const o=rec(),p=plan(o);return worked(o,p).filter(w=>!['out','no','closed','in'].includes(w.state)&&w.dl&&!(w.sub&&w.ent)).map(w=>({n:w.name,d:w.dl.d}))},
     go(p){if(ON()){go(p)}else GroveShell.tool('fest',p)},fold(k,v){fold[k]=!!v},
     view(v){if(v!==view)atTop();view=v;wi=null;render()},
     pset(k,v){mut(o=>{const p=plan(o);p[k]=k==='count'?T(v).replace(/[^0-9]/g,''):T(v)})},
@@ -603,7 +618,10 @@
     wifKeep(){if(!wi||!wi.v)return;const w=wi;wi=null;if(w.k==='lock'||w.k==='online')GroveFest.pset(w.k,w.v);else if(w.k==='rt')GroveFest.fset('rt',w.v);else if(w.k==='drop')mut(o=>{const p=plan(o);p.t=p.t.filter(t=>t.id!==w.v)})},
     // submissions
     sadd(){mut(o=>{const p=plan(o);const t=p.t[0];o.subs.push({id:nid(),d:today(),tid:'',fid:'',sec:'',kind:'Entry',cut:(cuts().slice(-1)[0]||{}).n||'',fee:'',plat:'FilmFreeway',st:'Planned',by:'',wv:'',last:'',notes:''})})},
-    sset(id,k,v){mut(o=>{const s=o.subs.find(x=>x.id===id);if(!s)return false;if(k==='tid'){s.tid=v;const t=tg(o,v);s.fid=t?t.fid:'';s.sec=t?t.sec:''}else s[k]=['d','last','ans'].includes(k)?v:T(v);if(k==='st'){if(v==='Accepted')onAccept(o,s);else unAccept(o,s);const r={Offer:'yes',Accepted:'in',Declined:'pass',Rejected:'no'}[v];if(r)o.last={k:s.fid,s:r};if(v==='Planned')delete s.ey}})},
+    sset(id,k,v){mut(o=>{const s=o.subs.find(x=>x.id===id);if(!s)return false;if(k==='st'&&!s.fid&&v!=='Planned'){toast('Pick the festival first');soon();return false}
+      if(k==='tid'){const was=s.fid;const t=tg(o,v);if(s.st==='Accepted'&&was&&was!==(t?t.fid:''))unAccept(o,s);s.tid=v;s.fid=t?t.fid:'';s.sec=t?t.sec:'';
+        // accepted before its festival was picked (or moved to another one): the screening and the delivery follow now
+        if(s.st==='Accepted'&&s.fid&&s.fid!==was){if(was)delete s.dlv;onAccept(o,s)}}else s[k]=['d','last','ans'].includes(k)?v:T(v);if(k==='st'){if(v==='Accepted')onAccept(o,s);else unAccept(o,s);const r={Offer:'yes',Accepted:'in',Declined:'pass',Rejected:'no'}[v];if(r)o.last={k:s.fid,s:r};if(v==='Planned')delete s.ey}})},
     sdel(id,b){if(!conf(b))return;mut(o=>{o.subs=o.subs.filter(x=>x.id!==id)})},
     pt(k,v){mut(o=>{o.pt=Object.assign({},o.pt,{[k]:T(v)})})},
     rep(k,v){mut(o=>{o.rep=Object.assign({fests:[]},o.rep,{[k]:T(v)})})},repF(f,on){mut(o=>{const R=o.rep=Object.assign({fests:[]},o.rep);R.fests=R.fests.filter(x=>x!==f);if(on)R.fests.push(f)})},
@@ -621,7 +639,7 @@
     print(k,f){const s=src(k,f);if(!s().sel.length){toast('Nothing to print yet');return}if(k==='sp'&&Object.keys(overlaps(rec(),f)).length){fold.at=true;attF=f;go('Screenings');toast('Two commitments overlap. Settle them first');return}GrovePrint.print(s);if(ON())render()},
     // other tools
     incHTML,incAcc,incDeny,
-    screenings(){try{const o=rec();if(!o.scr.length&&!o.aw.length)return null;return o.scr.filter(s=>s.d).map(s=>({id:s.id,d:s.d,n:(s.fid?L().nameOf(s.fid):s.where||'')+(s.label?' · '+s.label:''),k:s.kind==='Online'?'Online':'Screening',pub:s.pub||'Public'})).concat(o.aw.filter(x=>x.n).map(x=>({id:x.id,d:x.d||'',n:`${x.fid?L().short(L().nameOf(x.fid))+' · ':''}${x.n}`,k:'Award',pub:'Public'})))}catch(x){return null}},
+    screenings(){try{const o=rec();if(!o.scr.length&&!o.aw.length)return null;return o.scr.filter(s=>s.d).map(s=>({id:s.id,d:s.d,n:(s.fid?L().nameOf(s.fid):s.where||'')+(s.label?' · '+s.label:''),k:s.kind==='Online'?'Online':'Screening',pub:s.pub||'Public'})).concat(o.aw.filter(x=>x.n).map(x=>({id:x.id,d:x.d||'',n:`${x.fid?L().short(L().nameOf(x.fid))+' · ':''}${x.n}`,k:'Award',pub:'Public',laurel:!!x.laurel})))}catch(x){return null}},
     sub(h){try{const o=rec(h);const p=plan(o);if(!p.t.length)return 'Path · festivals · submissions';const ac=o.subs.filter(s=>s.st==='Accepted').length;return `${p.t.length} festival${p.t.length===1?'':'s'}${ac?` · ${ac} screening`:''}`}catch(x){return 'Path · festivals · submissions'}},
     _plan:()=>planData(),_sp:f=>spData(f),_ov:f=>overlaps(rec(),f),_rec:()=>rec(),_worked:()=>worked(rec()),_whatIf:()=>{const o=rec();return whatIf(o,plan(o))},_view:()=>view,_inc:()=>incFacts(),_src:(k,f)=>src(k,f)(),_film:()=>film(rec())};
 })();

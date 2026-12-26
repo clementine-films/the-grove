@@ -56,6 +56,7 @@
   // ---------- the built-in item names (names only, no specs), each with what it is
   const G=[
     ['Picture',[['master','Screening master','The finished film file the recipient plays at a screening, made to the format they ask for.'],
+      ['screener','Screener','A file or private link the recipient watches on their own, before or instead of a screening.'],
       ['mezz','Mezzanine file','A high-quality master file a platform converts into its own streaming versions. Usually ProRes.'],
       ['dcp','DCP','Digital Cinema Package: the folder of files that cinemas and most festivals project from.'],
       ['textless','Textless master','The film with no titles, subtitles or other text over picture, so others can add their own.'],
@@ -99,7 +100,9 @@
       ['origin','Certificate of origin','A document stating the film’s country of production, for festivals and foreign distribution.'],
       ['resid','Residuals statement','What is owed to union cast or crew when the film earns money from later uses.']]]];
   const NAMES=new Map();G.forEach(([g,L])=>L.forEach(([k,n,i])=>NAMES.set(k,{k,n,i,g})));
-  const byName=n=>{const t=T(n).toLowerCase();for(const x of NAMES.values())if(x.n.toLowerCase()===t)return x;return null};
+  // a festival's rule sheet says Captions; the item is Closed Captions
+  const ALSO={captions:'cc',caption:'cc','screening file':'master','online screener':'screener'};
+  const byName=n=>{const t=T(n).toLowerCase();if(ALSO[t])return NAMES.get(ALSO[t]);for(const x of NAMES.values())if(x.n.toLowerCase()===t)return x;return null};
   const PKI={
     'pk:log':'One sentence that sells the story: who, what they want, what stands in the way.',
     'pk:sum':'A 25–50-word summary, for program guides and listings with little room.',
@@ -136,6 +139,8 @@
   // ---------- record
   const BLANK=()=>({dl:[],sel:'',tpl:[],sent:[],as:[],pw:{},own:[],eo:{},pk:{},ar:{it:null},clr:{}});
   function rec(h){h=h||H();const r=h&&h.get('dlv');const o=Object.assign(BLANK(),r&&r.d?clone(r.d):{});
+    // rec 126: items a Festival Plan draft named in its own words read as the built-in item, so each keeps its source and its "i"
+    for(const d of o.dl)for(const it of d.items||[])if(!it.k&&/^(captions|screener)$/i.test(T(it.n))){const b=byName(it.n);if(b&&!d.items.some(x=>x.k===b.k)){it.k=b.k;it.n=b.n}}
     if(!Array.isArray(o.ar.it))o.ar.it=ARCH.map(([n,w])=>({id:'k'+n.replace(/\W/g,''),n,what:w,w:[],chk:''}));
     o.pk=Object.assign({t:{},bios:null,tech:{},scr:[],files:[],ct:{},lead:'',epk:{},clips:[],cov:{},faq:null,cap:null},o.pk);o.pk.epk=Object.assign({sc:[]},o.pk.epk);return o}
   function put(o){const h=H();if(!h||!canEdit())return false;return h.put('dlv',{t:'dlv',ar:'deliv',w:['deliv'],d:o})}
@@ -156,7 +161,7 @@
   const isNYU=()=>safe(()=>GroveClear.rows().some(r=>r.g==='Producer Role'),false);
   function sitePaper(k){
     if(k==='chain'){const c=safe(()=>GroveRights.cleared(),null);if(!c)return {ok:false,d:'Rights & Chain of Title',go:"GroveShell.tool('rights','Chain')",home:'Rights & Chain of Title'};return {ok:c.open===0,d:c.line,go:"GroveShell.tool('rights','Chain')",home:'Rights & Chain of Title'}}
-    if(k==='cue'){const F=safe(()=>GroveMusic.facts(),[])||[];const s=F.find(x=>x.cues>0);const go="GroveShell.tool('clear','Music')";if(!s)return {ok:false,d:'No cues yet',go,home:'Clearances › Music'};return {ok:!s.stale&&!s.gaps,d:`${s.cues} cue${s.cues===1?'':'s'}${s.stale?' · out of date':''}${s.gaps?' · '+s.gaps+' missing a length or use':''}${s.sent?' · sent':''}`,go,home:'Clearances › Music'}}
+    if(k==='cue'){const F=safe(()=>GroveMusic.facts(),[])||[];const s=F.find(x=>x.cues>0);const go="GroveShell.tool('clear','Music')";if(!s)return {ok:false,d:'No cues yet',go,home:'Clearances › Music'};const nd=safe(()=>GroveMusic.needs(),0),ex=safe(()=>GroveMusic.exported(),false);return {ok:!nd&&ex&&!s.stale,d:`${s.cues} cue${s.cues===1?'':'s'}${nd?` · ${nd} need${nd===1?'s':''} something`:''}${s.stale?' · out of date':ex?'':' · not exported yet'}${s.sent?' · sent':''}`,go,home:'Clearances › Music'}}
     if(k==='credits'){const f=safe(()=>GroveCredits.facts(),null);const go="GroveShell.tool('credits','Sign-Off')";if(!f||!f.lines)return {ok:false,d:'No credit list yet',go,home:'Credits'};return {ok:!!f.locked,d:f.locked?`v${f.version} signed by producer and director`:'Not signed yet',go,home:'Credits'}}
     if(k==='rel'||k==='la'||k==='prole'){const R=(safe(()=>GroveClear.rows(),[])||[]).filter(r=>!r.nn);const go=k==='la'?"GroveShell.tool('loc','Shooting Locations')":"GroveShell.tool('clear','Releases')";
       if(k==='prole'){const r=R.find(x=>x.g==='Producer Role');if(!r)return null;return {ok:(+r.st||1)>=3,d:(+r.st||1)>=3?'Signed':(+r.st||1)===2?'Sent':'Not sent',go,home:'Clearances & Releases'}}
@@ -183,7 +188,7 @@
     if(t==='k'){const p=PKP.find(x=>x[0]===id);return p?{t,n:'Press Kit · '+p[1],ok:pkOk(o,id),go:"GroveDeliv.go('Press Kit')"}:null}return null}
   const cutName=id=>{const c=cuts().find(x=>x.id===id);return c?c.n:(String(id).startsWith('t:')?id.slice(2):'')};
   // a new item's starting source
-  const AS_RE={master:/master/i,mezz:/mezz|master/i,dcp:/dcp/i,textless:/textless/i,trailer:/trailer/i,stereo:/stereo|mix/i,m51:/5\.1/i,me:/m ?& ?e|m&e/i,stems:/stem/i,sdh:/caption|sdh/i,cc:/caption/i,subs:/subtitle/i,poster:/poster/i,keyart:/key art|poster/i,stills:/still/i,bts:/behind/i};
+  const AS_RE={screener:/screener/i,master:/master/i,mezz:/mezz|master/i,dcp:/dcp/i,textless:/textless/i,trailer:/trailer/i,stereo:/stereo|mix/i,m51:/5\.1/i,me:/m ?& ?e|m&e/i,stems:/stem/i,sdh:/caption|sdh/i,cc:/caption/i,subs:/subtitle/i,poster:/poster/i,keyart:/key art|poster/i,stills:/still/i,bts:/behind/i};
   const PK_OF={syn:'k:syS',stmt:'k:stmt',pnotes:'k:notes',bios:'k:bios',tech:'k:tech',epk:'k:epk',pk:'k:pk'};
   function guess(o,k){if(PK_OF[k])return PK_OF[k];if(SITE.includes(k)||UP.includes(k)){if(k==='prole'&&!isNYU())return '';return 'p:'+k}
     if(AS_RE[k]){const x=o.as.find(z=>AS_RE[k].test(z.n||''));return x?'a:'+x.id:''}return ''}
@@ -216,7 +221,16 @@
   const fl=(l,c)=>`<label class="dv-f"><span>${l}</span>${c}</label>`;
   const iBtn=(k,n)=>info(k)?`<button type="button" class="dv-i${tip===k?' on':''}" aria-label="What is ${e(n)}" onclick="event.preventDefault();event.stopPropagation();GroveDeliv.tip(${a(k)})">i</button>`:'';
   const tipBox=k=>tip===k&&info(k)?`<div class="dv-tip">${e(info(k))}</div>`:'';
-  const clearedH=()=>{const c=safe(()=>GroveRights.cleared(),null);if(!c)return '';return `<div class="dv-cf"><span class="dv-cfl">Cleared for</span><button type="button" class="dv-cfb" onclick="GroveShell.tool('rights','Chain')">${e(c.w)}</button>${c.open?`<span class="dv-op">${c.open} item${c.open===1?'':'s'} open</span>`:''}</div>`};
+  // rec 122: how far the film is cleared is Rights' own line; Delivery shows it as a link to it
+  const clearedH=()=>{const c=safe(()=>GroveRights.cleared(),null);if(!c||!window.GroveGo)return '';return `<div class="dv-meta"><span class="dv-cfl">Rights</span>${GroveGo.fact(e(c.line.replace(/^./,x=>x.toUpperCase())),{t:'rights',p:'Chain',f:'.rt-cf',title:'Rights & Chain of Title'})}</div>`};
+  // the festival a delivery is for (kept when Festival Plan drafted it; an older one is matched by its name), and its rule sheet
+  let libOn=false;function festOf(d){const L=window.GroveFestLib;if(!L)return null;if(!L.ready()){if(!libOn&&(d.fid||window.GroveFest)){libOn=true;L.load().then(()=>{if(ON())render()}).catch(()=>{})}return null}
+    try{return L.using(H(),()=>d.fid?L.sheet(d.fid):L.all().find(S=>T(S.name).toLowerCase()===T(d.n).toLowerCase()))||null}catch(x){return null}}
+  const FK={'exhibition format':'master','screener format':'screener',subtitles:'cc','credit cap':'credits'};
+  function sheetRow(S,it){if(!S||!T(it.spec))return null;return (S.rows||[]).find(r=>FK[r.kind]===it.k&&T(r.value)===T(it.spec))||null}
+  // rec 128: a festival whose sheet keeps laurels off the film
+  const noLaurels=S=>!!S&&(S.rows||[]).some(r=>/\bno\b[^.;]*laurels?/i.test(r.value||''));
+  const isLate=(o,d)=>{const x=dueOf(d);return !!x&&x<today()&&d.items.some(it=>!['sent','acc'].includes(stOf(o,it)))};
   const stSel=(o,it)=>{const s=stOf(o,it);return `<select class="dv-st ${s}" aria-label="Status" ${dis()} onchange="GroveDeliv.iset(${a(it.id)},'st',this.value)">${ST.map(([k,l])=>`<option value="${k}" ${k===s?'selected':''}>${l}</option>`).join('')}</select>`};
   function srcOpts(o){const out=[['','—']];
     o.as.forEach(x=>out.push(['a:'+x.id,'Asset · '+(x.n||'Asset')]));
@@ -227,7 +241,7 @@
   function delivHTML(){const o=rec(),ed=canEdit();if(newOn)return newHTML(o);
     const D=o.dl.find(x=>x.id===selId(o))||o.dl[0];
     const card=d=>{const its=d.items;const rd=its.filter(it=>['ready','sent','acc'].includes(stOf(o,it))).length;const fx=its.reduce((s,it)=>s+itemFlags(o,it).length,0);
-      return `<button type="button" class="dv-card${D&&d.id===D.id?' on':''}" onclick="GroveDeliv.pick(${a(d.id)})"><b>${e(d.n||'Delivery')}</b>${dueOf(d)?`<span>Due ${e(md(dueOf(d)))}</span>`:''}<span>${rd} of ${its.length} ready</span>${fx?`<em>${fx} to fix</em>`:''}</button>`};
+      return `<button type="button" class="dv-card${D&&d.id===D.id?' on':''}" onclick="GroveDeliv.pick(${a(d.id)})"><b>${e(d.n||'Delivery')}</b>${dueOf(d)?`<span${isLate(o,d)?' class="dv-op"':''}>Due ${e(md(dueOf(d)))}${isLate(o,d)?' · Late':''}</span>`:''}<span>${rd} of ${its.length} Ready</span>${fx?`<em>${fx} to fix</em>`:''}${noLaurels(festOf(d))?'<em>No Laurels Allowed</em>':''}</button>`};
     let h=top('Deliveries',o.dl.length>1||cmp?btn(cmp?'Close compare':'Compare','GroveDeliv.cmp()'):'')+clearedH();
     if(cmp&&o.dl.length)return h+compareHTML(o);
     h+=`<div class="dv-list">${o.dl.map(card).join('')}${ed?`<button type="button" class="dv-card add" onclick="GroveDeliv.newOpen()">+ Delivery</button>`:''}</div>`;
@@ -235,10 +249,10 @@
     if(!D)return h+`<div class="dv-empty">No deliveries yet.</div>`;
     h+=`<div class="dv-hd"><div class="dv-ht"><input class="dv-nm" aria-label="Recipient" value="${e(D.n)}" ${dis()} onchange="GroveDeliv.dset(${a(D.id)},'n',this.value)"><div class="dv-meta"><label>Due <select class="dv-in" aria-label="Due" ${dis()} onchange="GroveDeliv.dueKind(${a(D.id)},this.value)"><option value="b" ${D.due?'':'selected'}>From the delivery date</option><option value="o" ${D.due?'selected':''}>Its own date</option></select></label>${D.due?inp('Due date',D.due,`GroveDeliv.dset(${a(D.id)},'due',this.value)`,{type:'date'}):`<span class="dv-bk">${inp('Days before',D.bk||0,`GroveDeliv.dset(${a(D.id)},'bk',this.value)`,{cls:'n'})}<select class="dv-in" aria-label="Kind of days" ${dis()} onchange="GroveDeliv.dset(${a(D.id)},'bb',this.value)"><option value="" ${D.bb?'':'selected'}>days before</option><option value="1" ${D.bb?'selected':''}>business days before</option></select>${GroveDates.keyFact(GroveDates.delivery(H())?(dueOf(D)?md(dueOf(D)):''):'Set the delivery date','deliv')}</span>`}<label>Recipient folder ${inp('Recipient folder',D.fold,`GroveDeliv.dset(${a(D.id)},'fold',this.value)`,{ph:'Link or location',cls:'w'})}</label>${T(D.fold)&&/^https?:/i.test(T(D.fold))?`<a class="dv-a" href="${e(T(D.fold))}" target="_blank" rel="noopener">Open</a>`:''}</div></div>
       <div class="dv-ha">${ed?btn('Save as template',`GroveDeliv.tplSave(${a(D.id)})`):''}<div class="dv-dd">${btn('Download ▾','GroveDeliv.dlm()',{or:1})}${dlMenu?`<div class="dv-ddm">${btn('Delivery requirements · PDF',`GroveDeliv.print('list',${a(D.id)})`)}${btn('Delivery paper · PDF',`GroveDeliv.print('paper',${a(D.id)})`)}${btn('Delivery paper · ZIP',`GroveDeliv.zip(${a(D.id)})`)}</div>`:''}</div>${ed?`<button type="button" class="dv-x" aria-label="Remove delivery" onclick="GroveDeliv.ddel(${a(D.id)},this)">✕</button>`:''}</div></div>`;
-    const opts=srcOpts(o);
+    const opts=srcOpts(o),FS=festOf(D);
     const rows=D.items.map(it=>{const F=itemFlags(o,it);const s=srcInfo(o,it.src);const op=why.has(it.id);const st=stOf(o,it);
       let r=`<tr class="dv-r"><td class="dv-e${F.length?' bad':''}" ${F.length?`onclick="GroveDeliv.why(${a(it.id)})" title="What’s wrong"`:''}></td><td class="dv-w"><span class="dv-wn">${it.k?`<b>${e(it.n)}</b>${iBtn(it.k,it.n)}`:inp('Item',it.n,`GroveDeliv.iset(${a(it.id)},'n',this.value)`,{cls:'b'})}</span>${tipBox(it.k)}</td>
-        <td>${inp('Their requirement',it.spec,`GroveDeliv.iset(${a(it.id)},'spec',this.value)`,{ph:'Requirement',cls:'rq'})}</td>
+        <td>${inp('Their requirement',it.spec,`GroveDeliv.iset(${a(it.id)},'spec',this.value)`,{ph:'Requirement',cls:'rq'})}${(()=>{const r=sheetRow(FS,it);return r&&window.GroveGo?`<div class="dv-meta">${safe(()=>GroveFestLib.chip(GroveFestLib.kChip(r)),'')} ${GroveGo.fact('Rule Sheet',{t:'fest',p:'Festivals',f:'.fl-rw',o:{run:['GroveFest.sheet',FS.id]},title:'Rule Sheet · Festival Plan'})}</div>`:''})()}</td>
         <td class="dv-src">${sel('Comes from',it.src||'',opts,`GroveDeliv.iset(${a(it.id)},'src',this.value)`)}${s&&s.d?`<button type="button" class="dv-sd" onclick="${e(s.go)}">${e(s.d)}</button>`:''}</td>
         <td>${stSel(o,it)}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove item" onclick="GroveDeliv.idel(${a(it.id)},this)">✕</button>`:''}</td></tr>`;
       if(st==='rej')r+=`<tr class="dv-rj"><td></td><td colspan="5"><div class="dv-rjw">${fl('Reason',inp('Rejection reason',it.rr,`GroveDeliv.iset(${a(it.id)},'rr',this.value)`))}${fl('Submission',inp('Submission',it.sub,`GroveDeliv.iset(${a(it.id)},'sub',this.value)`,{ph:'1'}))}</div></td></tr>`;
@@ -321,7 +335,11 @@
   const rng=k=>{const r=WT[k];return r?`${r[0].toLocaleString()}${r[1]?'–'+r[1].toLocaleString():'+'} words`:''};
   // press clips wait for the first public screening that has happened
   // Festival Plan owns screening and award history once it has any (agreed Dec 8); the press kit reads it
-  const fpScr=()=>safe(()=>window.GroveFest?GroveFest.screenings():null,null);const scrOf=o=>fpScr()||o.pk.scr||[];
+  const fpScr=()=>safe(()=>window.GroveFest?GroveFest.screenings():null,null);// Festival Plan's, and any typed here before it held them (rec 128): never listed twice
+  const typedScr=(o,F)=>(o.pk.scr||[]).filter(x=>!(F||[]).some(y=>y.d===x.d&&(T(y.n).toLowerCase().includes(T(x.n).toLowerCase())||T(x.n).toLowerCase().includes(T(y.n).toLowerCase()))));
+  const scrOf=o=>{const F=fpScr();return F?F.concat(typedScr(o,F)):o.pk.scr||[]};
+  // only what has happened prints: a screening from its date on, an award once its date (if it has one) has passed
+  const played=x=>x.k==='Award'||x.k==='Laurel'?!x.d||x.d<=today():!!x.d&&x.d<=today();
   function firstPublic(o){const L=scrOf(o).filter(x=>x.pub!=='Invite-only'&&(x.k||'Screening')==='Screening'&&x.d&&x.d<=today()).map(x=>x.d).sort();return L[0]||''}
   const clipsOut=o=>firstPublic(o)?(o.pk.clips||[]).filter(c=>c.ok&&(T(c.q)||T(c.o))):[];
   const leadOf=o=>{const F=o.pk.files||[];return F.find(f=>f.id===o.pk.lead)||null};
@@ -363,8 +381,9 @@
       h+=grp('pk:cap','Capture during production'+ib('pk:cap'),`${CP.filter(c=>c.done).length} of ${CP.length} done`,`${tip==='pk:cap'?`<div class="dv-pad">${tipBox('pk:cap')}</div>`:''}<table class="dv-t dv-ed"><colgroup><col style="width:44px"><col style="width:30%"><col><col style="width:26%"><col style="width:34px"></colgroup><thead><tr><th>Done</th><th>What</th><th>Who</th><th>When</th><th></th></tr></thead><tbody>${CP.map(c=>`<tr class="dv-r${c.done?' dv-dn':''}"><td class="dv-ld"><label><input type="checkbox" aria-label="Done: ${e(c.n)}" ${c.done?'checked':''} ${dis()} onchange="GroveDeliv.cset(${a(c.id)},'done',this.checked)"><span class="dv-lbm">Done</span></label></td><td><span class="dv-wn">${inp('What to capture',c.n,`GroveDeliv.cset(${a(c.id)},'n',this.value)`,{cls:'b'})}${c.k?ib('cap:'+c.k):''}</span>${c.k?tipBox('cap:'+c.k):''}</td><td>${inp('Who captures '+c.n,c.who,`GroveDeliv.cset(${a(c.id)},'who',this.value)`,{ph:'Who',list:'dvPeople2'})}</td><td>${inp('When '+c.n,c.when,`GroveDeliv.cset(${a(c.id)},'when',this.value)`,{ph:'Shoot days'})}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove capture item" onclick="GroveDeliv.cdel(${a(c.id)},this)">✕</button>`:''}</td></tr>`).join('')}
         ${ed?`<tr class="dv-addr"><td colspan="5"><input class="dv-in add" aria-label="Add something to capture" placeholder="+ Something to capture" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.cadd(this.value)"></td></tr>`:''}</tbody></table><datalist id="dvPeople2">${people().filter(p=>nameOf(p)).map(p=>`<option value="${e(nameOf(p))}">`).join('')}</datalist>`,true)}
     else if(pkSeg==='Press'){const S=o.pk.scr||[];const FS=fpScr();
-      if(FS)h+=grp('pk:scr','Screenings &amp; awards',String(FS.length),`<table class="dv-t"><tbody>${FS.map(x=>`<tr class="dv-r"><td>${e(md(x.d))}</td><td><b>${e(x.n)}</b></td><td>${e(x.k)}</td><td>${e(x.pub)}</td></tr>`).join('')}<tr class="dv-addr"><td colspan="4"><button type="button" class="dv-sd" onclick="GroveShell.tool('fest','Screenings')">From Festival Plan › Screenings</button></td></tr></tbody></table>`,true);
-      else h+=grp('pk:scr','Screenings &amp; awards',String(S.length),`<table class="dv-t dv-ed"><colgroup><col style="width:150px"><col><col style="width:130px"><col style="width:150px"><col style="width:34px"></colgroup><tbody>${S.map(x=>`<tr class="dv-r"><td>${inp('Date',x.d,`GroveDeliv.scset(${a(x.id)},'d',this.value)`,{type:'date'})}</td><td>${inp('Screening or award',x.n,`GroveDeliv.scset(${a(x.id)},'n',this.value)`,{cls:'b'})}</td><td>${sel('Kind',x.k||'Screening',['Screening','Award','Laurel'],`GroveDeliv.scset(${a(x.id)},'k',this.value)`)}</td><td>${sel('Public or invite-only',x.pub||'Public',['Public','Invite-only'],`GroveDeliv.scset(${a(x.id)},'pub',this.value)`)}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove screening" onclick="GroveDeliv.scdel(${a(x.id)},this)">✕</button>`:''}</td></tr>`).join('')}
+      const S1=FS?typedScr(o,FS):S;const row1=x=>`<tr class="dv-r"><td>${e(md(x.d))}</td><td><b>${e(x.n)}</b></td><td>${e(x.k)}${x.laurel?' · Laurel':''}</td><td>${e(x.pub)}</td></tr>`;const PL=(FS||[]).filter(played),UPC=(FS||[]).filter(x=>!played(x));const hd=(t,L)=>L.length?`<tr class="dv-r"><td colspan="4"><b>${t}</b> · ${L.length}</td></tr>${L.map(row1).join('')}`:'';
+      if(FS)h+=grp('pk:scr','Screenings &amp; awards',[PL.length?`${PL.length} Played`:'',UPC.length?`${UPC.length} Upcoming`:''].filter(Boolean).join(' · '),`<table class="dv-t"><tbody>${hd('Played',PL)}${hd('Upcoming',UPC)}<tr class="dv-addr"><td colspan="4"><button type="button" class="dv-sd" onclick="GroveShell.tool('fest','Screenings')">From Festival Plan › Screenings</button></td></tr></tbody></table>`,true);
+      if(!FS||S1.length)h+=grp('pk:scr2',FS?'Typed Here':'Screenings &amp; awards',String(S1.length),`<table class="dv-t dv-ed"><colgroup><col style="width:150px"><col><col style="width:130px"><col style="width:150px"><col style="width:34px"></colgroup><tbody>${S1.map(x=>`<tr class="dv-r"><td>${inp('Date',x.d,`GroveDeliv.scset(${a(x.id)},'d',this.value)`,{type:'date'})}</td><td>${inp('Screening or award',x.n,`GroveDeliv.scset(${a(x.id)},'n',this.value)`,{cls:'b'})}</td><td>${sel('Kind',x.k||'Screening',['Screening','Award','Laurel'],`GroveDeliv.scset(${a(x.id)},'k',this.value)`)}</td><td>${sel('Public or invite-only',x.pub||'Public',['Public','Invite-only'],`GroveDeliv.scset(${a(x.id)},'pub',this.value)`)}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove screening" onclick="GroveDeliv.scdel(${a(x.id)},this)">✕</button>`:''}</td></tr>`).join('')}
         ${ed?`<tr class="dv-addr"><td colspan="5"><input class="dv-in add" aria-label="Add a screening or award" placeholder="+ Screening or award" onkeydown="if(event.key==='Enter')this.blur()" onchange="if(this.value.trim())GroveDeliv.scadd(this.value)"></td></tr>`:''}</tbody></table>`,true);
       const CL=o.pk.clips||[];const fp=firstPublic(o);
       h+=grp('pk:cl','Press clips'+ib('pk:clips'),`${CL.length} clip${CL.length===1?'':'s'}${CL.length?fp?` · ${CL.filter(c=>c.ok).length} cleared`:' · held back until the first public screening':''}`,`${tip==='pk:clips'?`<div class="dv-pad">${tipBox('pk:clips')}</div>`:''}<table class="dv-t dv-ed"><colgroup><col style="width:92px"><col style="width:18%"><col><col style="width:150px"><col style="width:20%"><col style="width:34px"></colgroup><thead><tr><th>Cleared</th><th>Outlet</th><th>Quote Or Headline</th><th>Date</th><th>Link</th><th></th></tr></thead><tbody>${CL.map(c=>`<tr class="dv-r"><td class="dv-ld"><label><input type="checkbox" data-clid="${e(c.id)}" aria-label="Cleared to use: ${e(c.o)}" ${c.ok?'checked':''} ${dis()} onchange="GroveDeliv.clset(${a(c.id)},'ok',this.checked)"><span class="dv-lbm">Cleared to use</span></label></td><td>${inp('Outlet',c.o,`GroveDeliv.clset(${a(c.id)},'o',this.value)`,{cls:'b'})}</td><td><textarea class="dv-in" rows="${T(c.q)?2:1}" aria-label="Quote or headline" ${dis()} onchange="GroveDeliv.clset(${a(c.id)},'q',this.value)">${e(c.q||'')}</textarea></td><td>${inp('Clip date',c.d,`GroveDeliv.clset(${a(c.id)},'d',this.value)`,{type:'date'})}</td><td>${inp('Clip link',c.link,`GroveDeliv.clset(${a(c.id)},'link',this.value)`,{ph:'Link'})}</td><td>${ed?`<button type="button" class="dv-x" aria-label="Remove clip" onclick="GroveDeliv.cldel(${a(c.id)},this)">✕</button>`:''}</td></tr>`).join('')}
@@ -422,7 +441,7 @@
     add('The filmmaker’s story','p',t.story);
     add('Bios','bio',bios(o).filter(b=>T(b.t)).map(b=>[b.n+(b.r?' · '+b.r:''),b.t]));
     add('Journalist FAQs','faq',faqs(o).filter(f=>T(f.q)&&T(f.a)).map(f=>[f.q,f.a]));
-    add('Screenings & awards','kv',scrOf(o).map(x=>[md(x.d),x.n+(x.k&&x.k!=='Screening'?' · '+x.k:'')]));
+    add('Screenings & awards','kv',scrOf(o).filter(played).sort((x,y)=>(x.d||'').localeCompare(y.d||'')).map(x=>[md(x.d),x.n+(x.k&&x.k!=='Screening'?' · '+x.k:'')+(x.laurel?' · Laurel':'')]));
     add('Press','faq',clipsOut(o).map(c=>[[c.o,mdS(c.d)].filter(Boolean).join(' · '),[T(c.q)?'“'+T(c.q).replace(/^["“]|["”]$/g,'')+'”':'',T(c.link)].filter(Boolean).join('\n')]));
     const F=(o.pk.files||[]).filter(f=>T(f.link));const L=leadOf(o);if(L&&T(L.link))F.sort((x,y)=>(y.id===L.id)-(x.id===L.id));
     add('Stills & files','still',F.map(f=>({n:f.n+(L&&f.id===L.id?' · Lead image':''),cap:[T(f.cap),T(f.ph)?(/^photo/i.test(T(f.ph))?T(f.ph):'Photo: '+T(f.ph)):'',T(f.cr)].filter(Boolean).join(' · '),link:f.link})));
@@ -465,11 +484,19 @@
     P.setTitle(sf(title()+' · Delivery · '+D.n));return P.save()}
   const clean=s=>String(s||'').replace(/[\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
   const ext=u=>/^data:application\/pdf/.test(u)?'.pdf':/^data:image\/png/.test(u)?'.png':'.jpg';
+  // names and roles only: no phone, email or address leaves with it
+  function crewText(){const P=people().filter(p=>nameOf(p));if(!P.length)return '';const cast=P.filter(p=>p.kind==='cast'||p.kind==='dp'),crew=P.filter(p=>p.kind!=='cast'&&p.kind!=='dp');
+    const part=p=>p.kind==='cast'?T((typeof CAST!=='undefined'&&CAST[p.ck]||{}).ch):T(p.role);const L=[title(),'Cast and Crew List','','CAST',...cast.map(p=>`${nameOf(p)}\t${part(p)}`),'','CREW',...crew.map(p=>`${nameOf(p)}\t${titles(p).join(', ')}`)];return L.join('\n')+'\n'}
+  // which of a delivery's papers the ZIP will hold: {k, n, in}
+  function zipHolds(id){const o=rec();const D=o.dl.find(x=>x.id===id);if(!D)return [];const CF=safe(()=>GroveClear.files(),[])||[];const has={credits:()=>!!safe(()=>GroveCredits.plainText(),''),chain:()=>!!window.GroveRights,cue:()=>!!safe(()=>GroveMusic.facts().some(x=>x.cues),false),crew:()=>!!crewText(),rel:()=>CF.some(f=>['rel','clc','mus'].includes(f.grp)),la:()=>CF.some(f=>f.grp==='la'),prole:()=>CF.some(f=>f.grp==='pr')};
+    return D.items.filter(it=>/^p:/.test(it.src||'')).map(it=>{const k=it.src.slice(2);const f=has[k]?null:fileRec(k);return {id:it.id,k,n:it.n,in:has[k]?has[k]():!!(f&&f.u)}})}
   async function paperFiles(D,dir){const out=[];const seen=new Set();const pre=dir?dir+'/':'';const o=rec();
     const add=(sub,n,u)=>{let base=clean(n.replace(/\.[a-z0-9]+$/i,''))||'Paper';let nm=`${pre}${sub?sub+'/':''}${base}${ext(u)}`;let i=2;while(seen.has(nm))nm=`${pre}${sub?sub+'/':''}${base} ${i++}${ext(u)}`;seen.add(nm);out.push({name:nm,data:GroveForms.fromB64(u)})};
     try{out.push({name:pre+'00 Delivery Requirements.pdf',data:await listPdf(D)})}catch(x){console.warn('delivery pdf',x)}
     const want=k=>D.items.some(it=>it.src==='p:'+k);
-    if(want('credits')){const ct=safe(()=>GroveCredits.plainText(),'');if(ct)out.push({name:pre+'01 Final Credits.txt',data:new TextEncoder().encode(ct)})}
+    if(want('credits')){const ct=safe(()=>GroveCredits.plainText(),''),lk=safe(()=>GroveCredits.facts().locked,false);if(ct)out.push({name:pre+(lk?'01 Final Credits.txt':'01 Draft Credits.txt'),data:new TextEncoder().encode(ct)})}
+    if(want('cue')&&window.GroveMusic){try{for(const x of await GroveMusic.xlsx())out.push({name:pre+'01 '+clean(x.n)+'.xlsx',data:x.data})}catch(x){console.warn('cue sheet',x)}}
+    if(want('crew')){const t=crewText();if(t)out.push({name:pre+'01 Cast And Crew List.txt',data:new TextEncoder().encode(t)})}
     if(want('chain')&&window.GroveRights){try{(await GroveRights.binderFiles(pre+'02 Chain of title')).forEach(x=>out.push(x))}catch(x){console.warn('binder',x)}}
     const CF=safe(()=>GroveClear.files(),[])||[];
     if(want('rel'))CF.filter(f=>['rel','clc','mus'].includes(f.grp)).forEach(f=>add('03 Releases and licenses',f.file||f.n,f.u));
@@ -704,6 +731,7 @@
     archk(){const t=today();mut(o=>{o.ar.it.forEach(x=>{if(x.w.length)x.chk=t})})},
     // print and downloads
     print(k,id){dlMenu=false;const s=src(k,id);if(!s().sel.length){toast('Nothing to print yet');return}if(k==='paper'&&window.GroveRights)GroveRights.prep().then(()=>GrovePrint.print(s));else GrovePrint.print(s);if(ON())render()},
+    dues(h){try{const o=rec(h);return o.dl.filter(d=>dueOf(d)).map(d=>({n:T(d.n)||'Delivery',d:dueOf(d),done:!isLate(o,d)&&d.items.length>0&&d.items.every(it=>['sent','acc'].includes(stOf(o,it)))}))}catch(x){return []}},zipHolds,
     zip,pkWord,paperFiles,allPaperFiles,
     wbHTML(){const o=rec();return (o.dl.length?reqHTML(o.dl):'')+pwHTML()},
     binderFiles:allPaperFiles,
@@ -712,7 +740,8 @@
     due(h){try{const o=rec(h);return o.dl.reduce((s,d)=>s+d.items.reduce((t,it)=>t+itemFlags(o,it).length,0),0)}catch(x){return 0}},
     has(){try{return rec().dl.length>0}catch(x){return false}},
     // Festival Plan (later): draft a delivery from a festival's rule rows; read the press kit and screening history
-    draft(n,due,rows){const id=nid();mut(o=>{const items=(rows||[]).map(r=>{const b=byName(r.n);return mkItem(o,b?b.k:'',b?b.n:r.n,r.spec||'')});needPapers(o,items);o.dl.push({id,n:T(n)||'Festival',due:due||'',fold:'',items})},true);setMySel(id);return id},
+    draft(n,due,rows,fid){if(!canEdit())return '';const id=nid(),o=rec();const seen=new Set();const items=(rows||[]).map(r=>{const b=byName(r.n);if(b&&seen.has(b.k))return null;if(b)seen.add(b.k);return mkItem(o,b?b.k:'',b?b.n:r.n,r.spec||'')}).filter(Boolean);
+      needPapers(o,items);o.dl.push(Object.assign({id,n:T(n)||'Festival',due:due||'',fold:'',items,dr:1},fid?{fid}:{}));if(put(o)===false||!rec().dl.some(d=>d.id===id))return '';setMySel(id);return id},
     pressKit(){const o=rec();return {t:clone(o.pk.t||{}),tech:techVals(o),bios:clone(bios(o)),scr:clone(scrOf(o)),files:clone(o.pk.files||[]),lead:o.pk.lead||'',epk:clone(o.pk.epk||{}),faq:clone(faqs(o)),clips:clone(o.pk.clips||[]),clipsOut:clone(clipsOut(o)),firstPublic:firstPublic(o),cov:clone(o.pk.cov||{}),capture:clone(caps(o))}},
     _pkParts:()=>pkParts(rec()),_pkSeg:()=>pkSeg,
     NAMES:()=>[...NAMES.values()],

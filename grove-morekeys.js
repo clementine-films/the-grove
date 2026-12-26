@@ -103,7 +103,7 @@
     try{if(tool()!==B.tool)GroveShell.tool(B.tool)}catch(x){}
     later(()=>{try{if(B.bb&&window.GroveBB&&GroveBB.tab_!==B.bb)GroveBB.go(B.bb);else if(B.page&&pg()!==B.page){page=B.page;render()}}catch(x){}
       const pp=document.querySelector('#panel.open .pclose');if(pp)pp.click();later(go,120)},60);return true}
-  for(const t of ['budget','needs','people','clear','call','dpr','onset','credits','post','sched','seq','hat'])K.add(t,[['⌘↓ · ⌘↑','Go down to a line’s account or panel · back up to the same line',ev=>down(ev)||up(ev)]]);
+  for(const t of ['budget','needs','people','clear','call','dpr','onset','credits','postsch','sched','seq','hat'])K.add(t,[['⌘↓ · ⌘↑','Go down to a line’s account or panel · back up to the same line',ev=>down(ev)||up(ev)]]);
 
   // ---------- K70 · Space held + drag moves around; ⌘+ ⌘− zoom; ⇧⌘F fits. Map, stripboard, call sheet. Scrolling stays as it was.
   const Z=new Map();

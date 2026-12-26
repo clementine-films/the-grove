@@ -212,14 +212,16 @@
       {id:'ow',h:'Owner',rows:[f('own','Owner’s name','txt',()=>ownerC(l).n,'Locations'),f('otl','Owner’s phone','txt',()=>ownerC(l).p,'Locations'),f('oad','Owner’s address','txt',()=>l.address,'Locations'),f('osn','Owner’s legal name / authorized signer','txt',()=>ownerC(l).n,'Locations'),f('ost','Signer’s title','txt',null,'')]},
       {id:'ch',h:'Certificate holder',rows:[f('chn','Certificate holder name','txt',()=>ownerC(l).n,'Locations'),f('cha','Certificate holder address','txt',()=>l.address,'Locations')]},
       {id:'sg',h:'Signature',rows:[f('dsg','Director’s signature','sig',null,'',{role:'Director'})]}]}}
-  function crDef(key){const n=key.slice(3);const l=L(n);const D=dir();const scs=Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
+  // rec 96: a location's condition is recorded on On-Set's Location Condition walkthrough; the report shows it, and a click opens it there
+  function crDef(key){const n=key.slice(3);const l=L(n);const C=(()=>{try{return window.GroveOnset&&GroveOnset.cond?GroveOnset.cond(n):crOld(n)}catch(x){return crOld(n)}})();
+    const w=(id,lab,t,o)=>f(id,lab,t,()=>C[id],'On-Set Paperwork',Object.assign({ro:{t:'onset',p:'Location Condition',f:`[data-k="cr:${id}"]`,o:{run:['GroveOnset.locAt',n]},title:'Location Condition · On-Set Paperwork'}},o||{}));const D=dir();const scs=Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
     return {id:key,title:'Location Condition Report · '+n,folder:'F3',secs:[
       {id:'pj',h:'Project information',rows:[f('sn','Student name','txt',()=>nm(D),'People'),f('id','NYU ID#','txt',null,'',{std:'nyuid'}),f('em','Email','txt',()=>ct(D).email,'People'),f('ph','Phone','txt',()=>ct(D).cell,'People'),f('dp','Department / school','txt',null,'',{std:'dept'}),
         f('tt','Project title','txt',title,'Settings'),f('dt','Start & end dates','txt',()=>firstD()?`${long(firstD())} – ${long(lastD())}`:undefined,'Schedule'),f('in','Instructor','txt',()=>nyuS('nyuDir'),'Settings'),f('pa','Production Advisor','txt',PAn,'Production Book')]},
       {id:'lc',h:'Location',rows:[f('ln','Location name in the script','txt',()=>[...new Set(scs.map(k=>S[k].set).filter(Boolean))].join(', ')||undefined,'Script'),f('ad','Address','txt',()=>l.address,'Locations'),f('ow','Owner / location contact name','txt',()=>ownerC(l).n,'Locations'),f('oe','Owner / location contact email','txt',()=>ownerC(l).em,'Locations')]},
-      {id:'cd',h:'Wear and tear',rows:[f('wt','Excessive wear and tear?','yn',null,'',{opts:['YES','NO']})]},
-      {id:'pe',h:'Pre-existing damage',rows:[f('pw','When it was identified','ticks',null,'',{opts:['During the location scout','On arrival']}),f('pl','Where in the location','txt',null,''),f('pe','Description of the damage','area',null,''),f('pp','Photos of the damage (at least 2)','photos',null,'',{min:2})]},
-      {id:'dp',h:'Damage during production',rows:[f('dc','Caused by the production?','yn',null,'',{opts:['YES','NO','NOT SURE']}),f('dw','When it was identified','ticks',null,'',{opts:['During production','At wrap']}),f('dl','Where in the location','txt',null,''),f('dd','Description of the damage','area',null,''),f('dq','Photos of the damage (at least 2)','photos',null,'',{min:2})]}]}}
+      {id:'cd',h:'Wear and tear',rows:[w('wt','Excessive wear and tear?','yn')]},
+      {id:'pe',h:'Pre-existing damage',rows:[w('pw','When it was identified','ticks',{opts:['During the location scout','On arrival']}),w('pl','Where in the location','txt'),w('pe','Description of the damage','area'),w('pp','Photos of the damage (at least 2)','photos',{min:2})]},
+      {id:'dp',h:'Damage during production',rows:[w('dc','Caused by the production?','yn'),w('dw','When it was identified','ticks',{opts:['During production','At wrap']}),w('dl','Where in the location','txt'),w('dd','Description of the damage','area'),w('dq','Photos of the damage (at least 2)','photos',{min:2})]}]}}
   function marshDef(key){const isLoc=key.startsWith('mloc:');const n=key.slice(5);const l=isLoc?L(n):{};const D=dir();const cert=(RS&&RS.certs||[]).find(c=>c.n.toLowerCase()===n.toLowerCase());
     // only the fields NYU highlights on the Marsh form (her screenshot, Dec 13 10:58 PM); the rest stay blank
     return {id:key,title:`Marsh COI Request · ${n}`,folder:isLoc?'F3':'F4',pdf:isLoc?'marsh_loc':'marsh_ven',secs:[
@@ -245,16 +247,18 @@
   function def0(key){if(!key)return null;if(key==='sp')return spDef();if(key.startsWith('la:'))return laDef(key);if(key==='spa')return spaDef();if(key.startsWith('ssf:'))return ssfDef(key);if(key.startsWith('cr:'))return crDef(key);if(key.startsWith('mloc:')||key.startsWith('mven:'))return marshDef(key);if(key.startsWith('csi:'))return csiDef(key);return null}
 
   // ---------- answers
+  // what the Condition Report's own damage questions held before the walkthrough was their home
+  const CRQ=['wt','pw','pl','pe','pp','dc','dw','dl','dd','dq'];const crOld=n=>{const o=A('cr:'+n).a||{};const out={};for(const k of CRQ)if(has(o[k]))out[k]=o[k];return out};
   const rk=k=>'nyf~'+k.replace(/[^a-z0-9:]+/gi,'_').slice(0,140);
   const A=k=>{const h=H();const r=h&&h.get(rk(k));return Object.assign({a:{},b:{},inc:{},add:[],split:false,sc:''},r&&r.d?JSON.parse(JSON.stringify(r.d)):{})};
   function putA(k,o){const h=H();if(!h||!canEd())return;h.put(rk(k),{t:'nyf',ar:'clear',w:['clear'],d:o})}
   const empty=fl=>fl.t==='photos'?[]:fl.t==='ticks'?(fl.opts||[]).map(()=>false):fl.t==='people'?[]:fl.t==='trs'?{}:fl.t==='rows'?[]:'';
-  function val(fl,o){let pre;try{pre=fl.pre?fl.pre():undefined}catch(x){pre=undefined}const hp=has(pre)&&!(fl.t==='trs'&&!Object.keys(pre||{}).length);
+  function val(fl,o){let pre;try{pre=fl.pre?fl.pre():undefined}catch(x){pre=undefined}const hp=has(pre)&&!(fl.t==='trs'&&!Object.keys(pre||{}).length);if(fl.ro)return {v:hp?pre:empty(fl),k:'g',pre};
     if(Object.prototype.hasOwnProperty.call(o.a,fl.id)){const v=o.a[fl.id];const chg=hp&&o.b[fl.id]!==undefined&&o.b[fl.id]!==J(pre)&&J(pre)!==J(v);return {v,k:hp||o.b[fl.id]!==undefined?'e':'y',pre,chg}}
     if(hp)return {v:pre,k:'g',pre};if(fl.std&&has(stdV(fl.std)))return {v:stdV(fl.std),k:'s'};if(fl.dflt)return {v:fl.dflt,k:'d'};if(fl.t==='sig'||fl.t==='ini')return {v:'',k:'sig'};return {v:empty(fl),k:'n'}}
   const filled=(fl,x)=>fl.t==='photos'?Array.isArray(x.v)&&x.v.length>=(fl.min||1):fl.t==='sig'?!!(x.v&&x.v.img):fl.t==='ini'?has(x.v)&&!!(x.v.img||x.v.t):fl.t==='trs'?Object.keys(x.v||{}).length>0:has(x.v);
   function count(key){const F=def(key);if(!F)return {a:0,n:0};const o=A(key);let a=0,n=0;for(const s of F.secs)for(const fl of s.rows){n++;if(filled(fl,val(fl,o)))a++}return {a,n}}
-  function setV(key,fid,v){if(!canEd())return;const F=def(key);const fl=F&&F.secs.flatMap(s=>s.rows).find(x=>x.id===fid);if(!fl)return;const o=A(key);let pre;try{pre=fl.pre?fl.pre():undefined}catch(x){}
+  function setV(key,fid,v){if(!canEd())return;const F=def(key);const fl=F&&F.secs.flatMap(s=>s.rows).find(x=>x.id===fid);if(!fl||fl.ro)return;const o=A(key);let pre;try{pre=fl.pre?fl.pre():undefined}catch(x){}
     if(has(pre)&&J(pre)===J(v)){delete o.a[fid];delete o.b[fid]}else{o.a[fid]=v;if(has(pre))o.b[fid]=J(pre);else delete o.b[fid]}putA(key,o);rr()}
 
   // ---------- UI
@@ -292,7 +296,9 @@
   const TAG={g:'',n:'Needs you',s:'★ Standard answer',d:'Standard',y:'Yours',e:'✎ Edited',sig:'Sign'};
   const tagH=(x,fl)=>x.k==='g'?'':x.k==='sig'?`<span class="nf-tag sig">${filled(fl,x)?'Signed':'Sign'}</span>`:`<span class="nf-tag ${x.k}">${TAG[x.k]}</span>`;
   const show=v=>Array.isArray(v)?v.join(', '):typeof v==='object'&&v?'':String(v??'');
-  function inputH(K,fl,x,ed){const dis=ed?'':'disabled';const a=`aria-label="${e(fl.l)}" ${dis}`;const F=`'${e(K)}','${fl.id}'`;
+  function roH(fl,x){const G=window.GroveGo;const ph=fl.t==='photos'?(Array.isArray(x.v)?x.v:[]).map(id=>{const r=H()&&H().get(id);return r&&r.d&&r.d.u?`<img src="${e(GroveImg.urlOf(r))}" alt="" style="height:54px;vertical-align:middle;margin-right:4px">`:''}).join(''):'';
+    const t=ph||(fl.t==='ticks'?(fl.opts||[]).filter((o,i)=>(x.v||[])[i]).map(e).join(', '):e(x.v||'').replace(/\n/g,'<br>'))||'Add in On-Set Paperwork';return G?G.fact(t,fl.ro):t}
+  function inputH(K,fl,x,ed){if(fl.ro)return roH(fl,x);const dis=ed?'':'disabled';const a=`aria-label="${e(fl.l)}" ${dis}`;const F=`'${e(K)}','${fl.id}'`;
     if(fl.t==='txt')return `<input type="text" ${a} data-keep="nf:${e(fl.id)}" value="${e(x.v)}" onchange="GroveNYUF.set(${F},this.value)">`;
     if(fl.t==='date')return `<input type="date" ${a} value="${e(x.v)}" onchange="GroveNYUF.set(${F},this.value)">`;
     if(fl.t==='area')return `<textarea ${a} data-keep="nf:${e(fl.id)}" rows="${Math.max(3,String(x.v||'').split('\n').length+1)}" onchange="GroveNYUF.set(${F},this.value)">${e(x.v)}</textarea>`;
@@ -720,7 +726,7 @@
   const mutA=(k,fn)=>{if(!canEd())return;const o=A(k);fn(o);putA(k,o);rr()};
   const fld=(k,fid)=>{const F=def(k);return F&&F.secs.flatMap(s=>s.rows).find(x=>x.id===fid)};
   if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','nyuforms',()=>({cur,tday}),o=>{({cur=cur,tday=tday}=o)});
-  window.GroveNYUF={def,count,zip:(files)=>zipStore(files),_fill:fillDocx,_unzip:unzipAll,_setBlank:(k,u)=>{BL[k]=u},_blanks:()=>BLANKS(),_blankKey:k=>'ssf_'+formCat(def(k).cat),
+  window.GroveNYUF={def,count,crOld,zip:(files)=>zipStore(files),_fill:fillDocx,_unzip:unzipAll,_setBlank:(k,u)=>{BL[k]=u},_blanks:()=>BLANKS(),_blankKey:k=>'ssf_'+formCat(def(k).cat),
     done(k){const c=count(k);return c.n>0&&c.a===c.n},
     // for the Book's status: every question answered / every signature and initial on
     state(k){const F=def(k);if(!F)return {filled:false,signed:false};const o=A(k);const R=F.secs.flatMap(s=>s.rows);const Q=R.filter(fl=>fl.t!=='sig'&&fl.t!=='ini'),G=R.filter(fl=>fl.t==='sig'||fl.t==='ini');

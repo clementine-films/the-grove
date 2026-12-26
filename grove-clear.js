@@ -149,10 +149,29 @@
   function locDays(name){return dayKeys().filter(d=>rowsOf(d).some(r=>S[r.sc].loc===name))}
   const parseDays=t=>{const ks=dayKeys();const out=new Set();for(const part of String(t||'').split(/[,;]+/)){const m=part.match(/(\d+)\s*[-–]\s*(\d+)/);if(m){for(let d=+m[1];d<=+m[2];d++)if(ks.includes(d))out.add(d)}else{const d=parseInt(part,10);if(ks.includes(d))out.add(d)}}return [...out].sort((a,b)=>a-b)};
 
+  // recs 86 and 87: what one shoot day needs from here. Items stay in their own lists; this only reads them.
+  // {d, rel, clr, per, coi: [{id, n, st, open}], open} · st is that list's own status word; a "4 more background" row counts as 4
+  function dayNeeds(d){d=+d;const iso=isoOf(d);const R=relRows().filter(r=>!r.nn&&!r.gone&&(r.days||[]).map(Number).includes(d)&&r.g!=='Producer Role');
+    const at=new Set(rowsOf(d).map(r=>S[r.sc].loc).filter(Boolean));const kid=k=>{const r=R.find(x=>x.pid===k||x.id===k);return !!r};
+    const on=p=>{if(p.kid)return kid(p.kid);if(String(p.days||'').trim())return parseDays(p.days).includes(d);if(!(p.locs||[]).some(l=>at.has(l)))return false;return !iso||!(p.from||p.to)||(!p.from||p.from<=iso)&&(!p.to||p.to>=iso)};
+    const rel=R.map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:RST[rst(r)-1],c:r.count||1,open:rst(r)<3,book:inBook(r)}));
+    const clr=all('clc').filter(c=>!c.nn&&cDays(c).includes(d)).map(c=>({id:c.id,n:c.n||'Untitled',kind:c.kind,st:CST[cst(c)-1],c:1,open:cst(c)!==3}));
+    const per=permits().filter(on).map(p=>({id:p.id,n:p.n||'',st:PST[pst(p)-1],c:1,open:pst(p)!==3}));
+    const coi=certs().filter(x=>at.has(x.ai)||at.has(x.ven)).map(x=>({id:x.id,n:[x.what,x.ven].filter(Boolean).join(' · '),st:IST[(+x.st||1)-1],c:1,open:(+x.st||1)<4}));
+    return {d,rel,clr,per,coi,open:[rel,clr,per,coi].reduce((n,L)=>n+L.filter(x=>x.open).reduce((s,x)=>s+x.c,0),0)}}
+  // the releases by shoot day, for the grid: each person or place, the days they work and one status
+  const relGrid=()=>({days:dayKeys(),rows:relRows().filter(r=>!r.nn).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',days:(r.days||[]).map(Number),st:rst(r),count:r.count||1,book:inBook(r),gone:!!r.gone}))});
+
   // ---------- forms
   const forms=()=>all('clf').filter(f=>!f.nyu||isNYU());
   const formOf=k=>forms().find(f=>f.kind===k)||null;
   
+
+  // rec 86 (Dec 26, hers): the Director and the producers don't sign a Crew Deal Memo. A Line Producer is hired crew and does.
+  // One already sent or signed stays listed.
+  const noMemo=p=>(p.roles||[]).some(r=>/^director$/i.test(String(r.title||'').trim())||/\bproducers?\b/i.test(r.title||'')&&!/\bline producer\b/i.test(r.title||''));
+  const memoHeld=id=>{const h=H(),r=get(id);return !!(r&&(r.nn||(+r.st||1)>1||r.sig)||h&&h.get('clx~'+id.slice(4)))};
+  const memoFor=p=>!noMemo(p)||memoHeld('clr~dm~'+p.id);
 
   // ---------- releases: one row per person or place that signs something
   function relRows(){const out=[];const R=id=>get(id)||{};
@@ -165,7 +184,7 @@
       out.push(Object.assign({g:'Background',ha:'Background',dk:c.minor?'minor':'release'},R(id),{id,kind:'bg',n:c.name||'',as:c.role||'Background',days:ds,minor:!!c.minor,bg:true,cid:c.id}))}
     for(const r of all('clr').filter(x=>x.kind==='bg')){if(ins.has(r.id))continue;const ds=parseDays(r.days);ds.forEach(d=>named[d]=(named[d]||0)+1);out.push(Object.assign({g:'Background',dk:r.minor?'minor':'release'},r,{days:ds,bg:true,cid:window.GroveCast&&String(r.id).startsWith('clr~bg')?'cand~'+String(r.id).slice(6):''}))}
     const B=bgByDay();for(const d in B){const left=B[d]-(named[d]||0);if(left>0)out.push({g:'Background',id:'',n:`${left} more background · not named in Casting yet`,as:'',days:[+d],st:1,count:left,dk:'release'})}
-    for(const p of ppl().filter(p=>p.kind==='crew'&&p.name)){const id='clr~dm~'+p.id;const r0=(p.roles||[])[0]||{};out.push(Object.assign({g:'Crew Deal Memos',id,pid:p.id,n:p.name,as:r0.title||'',days:dayKeys(),dk:'deal'},R(id)))}
+    for(const p of ppl().filter(p=>p.kind==='crew'&&p.name&&memoFor(p))){const id='clr~dm~'+p.id;const r0=(p.roles||[])[0]||{};out.push(Object.assign({g:'Crew Deal Memos',id,pid:p.id,n:p.name,as:r0.title||'',days:dayKeys(),dk:'deal'},R(id)))}
     // a role ticked under Rights › Papers by role: each person in it signs a rights paper (made with "Your own form")
     try{const RL=window.GroveRights?GroveRights.roles():[];if(RL.length)for(const p of ppl().filter(p=>p.kind==='crew'&&p.name)){const t=(p.roles||[]).map(r=>r.title||'').find(x=>RL.some(y=>y.toLowerCase()===String(x).toLowerCase()));if(!t)continue;const id='clr~rp~'+p.id;out.push(Object.assign({g:'Rights Papers',id,pid:p.id,n:p.name,as:t,days:[],dk:'other'},R(id)))}}catch(x){}
     // NYU's Producer Role document: one per production, ticked and filled on the site, signed by director and producer
@@ -228,18 +247,18 @@
     return Object.assign(v,r.f||{})}
   // what the production itself knows, for a blank copy or a preview with nobody chosen
   function prodVals(d){const iso=d!=null?isoOf(d):'';const v={title:title(),company:((H()&&H().doc&&H().doc.settings)||{}).company||'',producer:crewBy(/^(co-?)?producer$/i),director:crewBy(/^director$/i)};if(iso){v.dates=long(iso);v.locDates=long(iso)}return v}
-  const fkeys=f=>f.doc?GroveForms.docKeys(f):[...new Set((f.flds||[]).map(x=>x.k))];
+  const fkeys=f=>f.doc?GroveForms.docKeys(f):[...new Set((f.flds||[]).map(x=>x.k))].filter(k=>!['sig','init','sigP','sigD'].includes(k));
   const flab=k=>k.startsWith('x:')?k.slice(2):(GroveForms.LABEL[k]||k);
   // the production's own signature lines on a form made here: a saved signature goes on by its owner's "Sign" click
   // on this person's copy (clr.sig {line:{img,at,by,for,lab}}). The other party's line is never touched.
   const GS=()=>window.GroveSign;const myId=()=>{const u=window.CFAccount&&CFAccount.user();return u?u.uid:null};
-  const sigOf=(r,l)=>{const s=(r.sig||{})[l.k];return s&&s.img&&(!s.lab||s.lab===l.lab)?s:null};
-  function sigRows(id,r,f,ed){const G=GS();if(!G||!f||!f.doc)return '';const me=myId();
+  const sigOf=(r,l)=>{const s=(r.sig||{})[l.k]||(l.alt&&(r.sig||{})[l.alt]);return s&&s.img&&(!s.lab||s.lab===l.lab)?s:null};
+  function sigRows(id,r,f,ed){const G=GS();if(!G||!f)return '';const me=myId();
     return GroveForms.prodLines(f).map(l=>{const s=sigOf(r,l);const cn=ed?G.open2(l.role,s):null;if(!s&&!cn)return '';const nm=l.lab.replace(/\s*\(signature\)\s*:?\s*$/i,'').replace(/[:\s]+$/,'');
       return `<div class="full cl-sg"><span>${e(nm)}</span><div class="bx">${s?`<img src="${e(s.img)}" alt="${e(nm)}"><b>${e(G.date(s.at))}</b>`:''}<i></i>${cn?`<button class="cl-btn s" onclick="GroveClear.rsign('${e(id)}','${l.k}')">Sign</button>`:''}${s&&ed&&s.by===me?`<button class="cl-btn s" onclick="GroveClear.runsign('${e(id)}','${l.k}')">Remove</button>`:''}</div></div>`}).join('')}
   function rsign(id,k){if(!canEdit()||!GS())return;const r=relRows().find(x=>x.id===id);const f=r&&rForm(r);const l=f&&GroveForms.prodLines(f).find(x=>x.k===k);if(!l)return;const c=GS().open2(l.role,sigOf(r,l));if(!c)return;
-    const cur=get(id)||{id,st:1,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';if(id.startsWith('clr~loc~'))cur.kind='loc';cur.sig=Object.assign({},cur.sig||{});cur.sig[k]=Object.assign(GS().mark(c),{lab:l.lab});put('clr',cur);render()}
-  function runsign(id,k){if(!canEdit())return;const cur=get(id);if(!cur||!cur.sig||!cur.sig[k]||cur.sig[k].by!==myId())return;cur.sig=Object.assign({},cur.sig);delete cur.sig[k];if(!Object.keys(cur.sig).length)delete cur.sig;put('clr',cur);render()}
+    const cur=get(id)||{id,st:1,at:Date.now()};if(id.startsWith('clr~dm~'))cur.kind='deal';if(id.startsWith('clr~loc~'))cur.kind='loc';cur.sig=Object.assign({},cur.sig||{});if(l.alt)delete cur.sig[l.alt];cur.sig[k]=Object.assign(GS().mark(c),{lab:l.lab});put('clr',cur);render()}
+  function runsign(id,k){if(!canEdit())return;const cur=get(id);if(cur&&cur.sig&&!cur.sig[k]){const r=relRows().find(x=>x.id===id),f=r&&rForm(r),l=f&&GroveForms.prodLines(f).find(x=>x.k===k);if(l&&l.alt)k=l.alt}if(!cur||!cur.sig||!cur.sig[k]||cur.sig[k].by!==myId())return;cur.sig=Object.assign({},cur.sig);delete cur.sig[k];if(!Object.keys(cur.sig).length)delete cur.sig;put('clr',cur);render()}
   function agrHTML(r,dis){const id=r.id,v=agOf(r),h=H(),file=h&&h.get('cla~'+id.slice(4)),ed=!dis;const fk=id+'cla~';
     return `<details open><summary>Performer Agreement</summary><div class="g2"><label class="full"><span>Agreement</span><select ${dis} aria-label="Agreement" onchange="GroveClear.rset('${e(id)}','ag',this.value)">${v?'':'<option value="" selected>To choose</option>'}${AGR.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select></label>
       ${v==='None'?'':`<label><span>Status</span><select class="cl-scs s${ast(r)}" aria-label="Agreement status" ${dis} onchange="GroveClear.rset('${e(id)}','as2',this.value)">${RST.map((w,i)=>`<option value="${i+1}" ${ast(r)===i+1?'selected':''}>${w}</option>`).join('')}</select></label><label><span>Signed on</span><input type="date" value="${e(r.ao||'')}" ${dis} onchange="GroveClear.rset('${e(id)}','ao',this.value)"></label>
@@ -302,6 +321,13 @@
   function viewFile(key){const h=H();const r=h&&h.get(key);if(!r||!r.d||!r.d.u)return;const m=(r.d.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(r.d.u),m)}
 
   // ---------- clearances
+  // rec 123: a licence's end is a date (untilD) or No End (noEnd). Words typed before it was a date (until) are kept: they count until
+  // a date is picked, and as that date when they read as one. {d, none, txt}
+  function until(x){x=x||{};if(x.noEnd)return {none:1,d:'',txt:'No End'};if(x.untilD)return {d:x.untilD,txt:long(x.untilD)};const t=String(x.until||'').trim();if(!t)return {d:'',txt:''};
+    const iso=(y,m,d)=>{y=+y<100?2000+ +y:+y;const x=new Date(y,m-1,+d);return m&&x.getMonth()===m-1?`${y}-${pad(m)}-${pad(+d)}`:''},mon=s=>['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(String(s).slice(0,3).toLowerCase())+1;
+    let m,d=/^\d{4}-\d\d-\d\d$/.test(t)?t:(m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d\d)$/.exec(t))?iso(m[3],+m[1],m[2]):(m=/^(?:[a-z]{3,9}day,? |[a-z]{3},? )?([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$/i.exec(t))?iso(m[3],mon(m[1]),m[2]):(m=/^(\d{1,2})(?:st|nd|rd|th)? ([a-z]{3,9})\.?,? (\d{4})$/i.exec(t))?iso(m[3],mon(m[2]),m[1]):'';
+    if(/^(none|no end|forever|perpetual|perpetuity|in perpetuity|in perpetuity\.?)$/i.test(t))return {none:1,d:'',txt:t};return {d,txt:t,typed:!d}}
+  function untilF(id,pre,o,dis){const u=until(o),p=pre?'m2.':'';return `<div><label><span>Until</span><input type="date" aria-label="${pre?'Master until':'Until'}" value="${e(u.d)}" ${dis||(u.none?'disabled':'')} onchange="GroveClear.cset('${id}','${p}untilD',this.value)"></label><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-weight:700"><input type="checkbox" class="cl-ck" style="width:16px" aria-label="${pre?'Master no end':'No end'}" ${u.none?'checked':''} ${dis} onchange="GroveClear.cset('${id}','${p}noEnd',this.checked)"> No End</label>${u.typed?`<b style="display:block;margin-top:6px">${e(u.txt)}</b>`:''}</div>`}
   // a licensed song is two licenses: sync (the song, from the publisher: st, holder, where…) and master (the recording,
   // from the label: m2). The list shows the less finished of the two (her answer, Dec 12), so a half-licensed song never looks cleared.
   const isLic=c=>c.kind==='Music'&&(c.src||(c.plan==='License'?'Licensed':''))==='Licensed';
@@ -313,11 +339,18 @@
   const sdKey=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   function sdFlags(){const out=new Map();if(typeof SCRIPTS==='undefined'||typeof S==='undefined')return out;
     for(const n of Object.keys(SCRIPTS)){if(!S[n]||S[n].cut)continue;for(const c of (SCRIPTS[n]||{}).cl||[]){const k=sdKey(c.x);if(!k)continue;
-      const f=out.get(k)||{k,n:c.x,kind:SDKIND[c.type]||KINDS[1],plan:SDPLAN[c.plan]||'',st:1,note:'',scs:[],live:0};if(!out.has(k))out.set(k,f);
+      const f=out.get(k)||{k,n:c.x,kind:SDKIND[c.type]||KINDS[1],plan:SDPLAN[c.plan]||'',st:1,note:'',scs:[],ids:[],live:0};if(!out.has(k))out.set(k,f);if(c.id&&!f.ids.includes(c.id))f.ids.push(c.id);
       if(!f.scs.includes(n))f.scs.push(n);if(c.status!=='Not needed')f.live++;if(c.status==='Cleared')f.st=Math.max(f.st,3);else if(c.status==='Requested'||c.status==='Replaced')f.st=Math.max(f.st,2);
       if(c.note&&!f.note.includes(c.note))f.note=(f.note?f.note+' · ':'')+c.note}}
     for(const f of out.values())f.scs.sort((a,b)=>parseFloat(a)-parseFloat(b));return out}
-  const sdScenes=c=>{if(!c.sdk)return null;const f=sdFlags().get(c.sdk);return f?f.scs:null};
+  // GS33: a clearance is Script Desk's item by its id (cids), whatever its words are now; one linked before ids were kept is found by its words
+  // once, and its ids are kept from then on. The wording it was added under (sdk) stays, for a Script Desk copy that still asks by words.
+  function sdOwn(c,F){F=F||sdFlags();const ids=new Set(c.cids||[]);const L=[...F.values()].filter(f=>f.k===c.sdk||f.ids.some(i=>ids.has(i)));return L}
+  const sdScenes=c=>{if(!c.sdk&&!(c.cids||[]).length)return null;const L=sdOwn(c);return L.length?[...new Set(L.flatMap(f=>f.scs))].sort((a,b)=>parseFloat(a)-parseFloat(b)):null};
+  function sdAdopt(){const h=H();if(!h||!canEdit())return;const F=sdFlags();if(!F.size)return;const C=all('clc').filter(c=>c.sdk||(c.cids||[]).length);const own=new Map();for(const c of C)for(const i of c.cids||[])own.set(i,c.id);
+    for(const c of C){const ids=new Set(c.cids||[]);const n=ids.size;for(const f of sdOwn(c,F))for(const i of f.ids)if(!own.has(i)||own.get(i)===c.id){ids.add(i);own.set(i,c.id)}
+      if(ids.size===n)continue;const d=Object.assign({},c,{cids:[...ids].sort()});delete d.id;(h.quiet||(f=>f()))(()=>h.put(c.id,{t:'clc',ar:'clear',w:['clear'],d}))}}
+  
   function cScenes(c){const sd=sdScenes(c);if(sd&&!(c.el&&typeof EL!=='undefined'&&EL[c.el]))return sd;if(c.el&&typeof EL!=='undefined'&&EL[c.el])return elScenes(c.el).sort((a,b)=>parseFloat(a)-parseFloat(b));return scNums(c.sc).filter(x=>x&&typeof S!=='undefined'&&S[x])}
   function cDays(c){const out=new Set();if(typeof BOARD!=='undefined')for(const s of cScenes(c)){const d=dayOf(dayBoard(),s);if(d)out.add(+d)}return [...out].sort((a,b)=>a-b)}
   const cIn=c=>{const d=cDays(c),s=cScenes(c);return [daysTxt(d),s.length?'Sc '+s.join(', '):''].filter(Boolean).join(' · ')};
@@ -325,8 +358,8 @@
     if(now)return ['SHOOTS TODAY'];if(past.length)return ['SHOT DAY '+past[0][0]];return []}
   const clad=c=>{const s=cst(c);if(c.nn)return '<b>Not needed</b>';return `<span class="cl-lad ${s===3?'done':s===4?'no':''}" role="img" aria-label="${CST[s-1]}">${[0,1,2].map(i=>`<i class="${i<Math.min(s,3)?'on':''}"></i>`).join('')}<b>${CST[s-1]}</b></span>`};
   function sugg(){if(typeof EL==='undefined')return [];const c=cfg();const C=all('clc');const linked=new Set(C.map(x=>x.el).filter(Boolean));const out=[];
-    const have=new Set(C.map(x=>x.sdk).filter(Boolean)),named=new Set(C.map(x=>sdKey(x.n))),took=new Set();
-    for(const f of sdFlags().values()){if(!f.live||have.has(f.k)||named.has(f.k)||c.ign['sd:'+f.k])continue;const el=Object.values(EL).find(x=>sdKey(x.name)===f.k&&elScenes(x.id).length);if(el){if(linked.has(el.id)||c.ign[el.id])continue;took.add(el.id)}
+    const have=new Set(C.map(x=>x.sdk).filter(Boolean)),hid=new Set(C.flatMap(x=>x.cids||[])),named=new Set(C.map(x=>sdKey(x.n))),took=new Set();
+    for(const f of sdFlags().values()){if(!f.live||have.has(f.k)||f.ids.some(i=>hid.has(i)||c.ign['sdi:'+i])||named.has(f.k)||c.ign['sd:'+f.k])continue;const el=Object.values(EL).find(x=>sdKey(x.name)===f.k&&elScenes(x.id).length);if(el){if(linked.has(el.id)||c.ign[el.id])continue;took.add(el.id)}
       out.push({sd:f.k,el:el?el.id:'',n:f.n,kind:f.kind,scs:f.scs})}
     for(const x of Object.values(EL)){if(took.has(x.id)||linked.has(x.id)||c.ign[x.id]||!elScenes(x.id).length)continue;let kind='';if(x.cat==='Sound & music')kind='Music';else if(x.cat==='Vehicles')kind='Brands & Logos';else if(['Props','Set dressing','Wardrobe'].includes(x.cat)){const w=WORDS.find(([k,re])=>re.test(x.name||''));if(w)kind=w[0]}
       if(kind)out.push({el:x.id,n:x.name,kind})}return out}
@@ -353,14 +386,14 @@
     const side=(t,pre,o,fileKey)=>{const v=k=>o[k]??'';const on=k=>pre?`GroveClear.cset('${id}','m2.${k}',this.value)`:`GroveClear.cset('${id}','${k}',this.value)`;const st=pre?st2(c):st1(c);const fr=h&&h.get(fileKey+id.slice(4));
       const FF=(l,k,ty)=>`<label><span>${l}</span><input ${ty?`type="${ty}"`:''} value="${e(v(k))}" ${dis} onchange="${on(k)}"></label>`;
       return `<details open><summary>${t}</summary><div class="g2">${FF('Rights holder','holder')}<label><span>Status</span><select class="cl-scs s${st===3?3:st===2?2:1}" aria-label="${pre?'Master status':'Sync status'}" ${dis} onchange="${on('st')}">${CST.map((w,i)=>`<option value="${i+1}" ${st===i+1?'selected':''}>${w}</option>`).join('')}</select></label>
-        ${FF('Contact','contact')}<label><span>Where it can show</span><select ${dis} onchange="${on('where')}">${['','Festivals only','Festivals and online','All media'].map(x=>`<option ${v('where')===x?'selected':''}>${x}</option>`).join('')}</select></label>${FF('Until','until')}${FF('Asked on','askedOn','date')}
+        ${FF('Contact','contact')}<label><span>Where it can show</span><select ${dis} onchange="${on('where')}">${['','Festivals only','Festivals and online','All media'].map(x=>`<option ${v('where')===x?'selected':''}>${x}</option>`).join('')}</select></label>${untilF(id,pre,o,dis)}${FF('Asked on','askedOn','date')}
         <div class="full"><span class="cl-lbl">Signed copy</span>${fr&&fr.d?`<div class="cl-file"><b>${e(fr.d.n||'Signed copy')}</b><button class="cl-a" onclick="GroveClear.viewFile('${fileKey}${id.slice(4)}')">Open${window.GROVE_AR||''}</button>${ed?`<button class="cl-a" onclick="GroveClear.dropFile('${id}','${fileKey}')">Remove</button>`:''}</div>`:ed?`<div class="cl-drop" ondragover="event.preventDefault();this.classList.add('dr')" ondragleave="this.classList.remove('dr')" ondrop="event.preventDefault();this.classList.remove('dr');GroveClear.take('${id}',event.dataTransfer.files[0],'${fileKey}')" onclick="GroveClear.upload('${id}','${fileKey}')">${busy[id+fileKey]?'Adding…':'Drop the signed license here, or choose a file'}</div>`:'<b>None</b>'}</div></div></details>`};
     return `<div class="clp"><div class="hd"><input class="nm" aria-label="Item" value="${e(c.n||'')}" ${dis} onchange="GroveClear.cset('${id}','n',this.value)"><button class="cl-btn" aria-label="Close" onclick="GroveClear.cpick(null)">✕</button></div>
       ${lic?`<div class="chips"><span class="cl-sc s${s===3?3:s===2?2:1}">${CST[s-1]}</span><span class="cc">Music · Licensed · sync and master</span></div>`:`<div class="steps">${CST.map((w,i)=>`<button type="button" class="${c.nn?'':s===i+1?(i===3?'no':'on'):(i<s&&s<4&&i<2?'past':'')}" ${dis} onclick="GroveClear.cset('${id}','st',${i+1})">${w}</button>`).join('')}</div>`}
       ${cIn(c)||cTags(c).length?`<div class="chips">${cIn(c)?`<span class="cc">${e(cIn(c))}</span>`:''}${cTags(c).map(t=>`<span class="cl-tg" style="margin:0">${t}</span>`).join('')}</div>`:''}
       <div class="g2">${Sel('Kind','kind',KINDS)}${Sel('Plan','plan',[''].concat(PLANS))}<label><span>Owner</span><select ${dis} onchange="GroveClear.cset('${id}','own',this.value)"><option value=""></option>${ppl().filter(p=>p.kind==='crew').map(p=>`<option value="${p.id}" ${p.id===c.own?'selected':''}>${e(whoLong(p.id))}</option>`).join('')}</select></label>${c.el||sdScenes(c)?'':F('Scenes','sc')}</div>
       ${lic?side('Sync · the song (publisher)','',c,'clx~')+side('Master · the recording (label)','m2',Object.assign({holder:c.side2||''},c.m2||{}),'clm~')+`<details open><summary>What It Covers</summary><div class="g2">${F('Use','use')}${F('Length','len')}</div></details>`:ask?`<details open><summary>Who To Ask</summary><div class="g2">${F('Rights holder','holder')}${F('Contact','contact')}${c.kind==='Music'?F('Second side','side2',{full:1}):''}${F('Asked on','askedOn',{type:'date'})}</div></details>
-      <details open><summary>What It Covers</summary><div class="g2">${F('Use','use')}${F('Length','len')}${Sel('Where it can show','where',['','Festivals only','Festivals and online','All media'])}${F('Until','until')}</div></details>`:''}
+      <details open><summary>What It Covers</summary><div class="g2">${F('Use','use')}${F('Length','len')}${Sel('Where it can show','where',['','Festivals only','Festivals and online','All media'])}${untilF(id,'',c,dis)}</div></details>`:''}
       ${(()=>{const Q=c.kind==='Music'&&window.GroveMusic?GroveMusic.cuesFor(id):[];if(!Q.length)return `<details ${c.tc||c.tf?'open':''}><summary>In The Cut</summary><div class="g2">${F('In the cut at (min:sec)','tc')}${Sel('Temp or final','tf',['','Temp','Final'])}</div></details>`;
         const t=s=>s==null?'':`${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`;
         return `<details open><summary>In The Cut</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;font-weight:700">${Q.map(q=>`<div><b style="display:inline-block;min-width:22px">${q.no}</b>${q.i!=null?`${t(q.i)} → ${t(q.o)} · `:''}${q.l!=null?`${pad(Math.floor(q.l/60))}:${pad(q.l%60)} (min:sec)`:''}</div>`).join('')}</div><div class="g2">${Sel('Temp or final','tf',['','Temp','Final'])}<div style="align-self:end"><button class="cl-a" onclick="GroveShell.tool('clear','Music');GroveMusic.pick('${id}')">Open in Music</button></div></div></details>`})()}
@@ -370,14 +403,18 @@
       ${mon?`<details ${num(m.fee)!=null?'open':''}><summary>Money</summary><div class="g2"><label><span>Fee</span><input class="n" value="${num(m.fee)==null?'':money(num(m.fee))}" ${em?'':'disabled'} onchange="GroveClear.cm('${id}','fee',this.value)"></label><label><span>Account</span>${acctSel(id,m.acct||'',em)}</label>${m.bud?`<div class="full"><button class="cl-a" onclick="GroveShell.tool('budget')">Budget line</button></div>`:''}</div></details>`:''}
       <details ${c.note?'open':''}><summary>Notes</summary><textarea rows="3" ${dis} onchange="GroveClear.cset('${id}','note',this.value)">${e(c.note||'')}</textarea></details>
       ${c.kind==='Brands & Logos'&&window.GrovePlace?`<div class="ft">${c.pl?`<button class="cl-btn" onclick="GrovePlace.open('${id}')">Open in Placements</button>`:ed?`<button class="cl-btn o" onclick="GrovePlace.make('${id}')">Make it a placement</button>`:''}</div>`:''}${ed?`<div class="ft"><button class="cl-btn" onclick="GroveClear.cset('${id}','nn',${c.nn?'false':'true'})">${c.nn?'Needed again':'Not needed'}</button><button class="cl-btn" onclick="GroveClear.cdup('${id}')">Duplicate</button><button class="cl-btn" style="margin-left:auto" onclick="GroveClear.cdel('${id}',this)">Delete</button></div>`:''}</div>`}
-  function cset(id,k,v){const c=get(id);if(!c||!canEdit())return;c.ged=Date.now();if(k.startsWith('m2.')){const q=k.slice(3);c.m2=Object.assign({holder:c.side2||''},c.m2||{});c.m2[q]=q==='st'?+v:v;c.nn=false;put('clc',c);render();return}if(k==='st'){c.st=+v;c.nn=false;if(+v>=2&&!c.plan)c.plan='';}else if(k==='nn')c.nn=!!v;else c[k]=v;put('clc',c);render()}
+  const cEnd=(o,q,v)=>{if(q==='noEnd'){if(v)o.noEnd=true;else{delete o.noEnd;if(!o.untilD&&until(o).none)o.until=''}return true}if(q==='untilD'){if(v)o.untilD=v;else{delete o.untilD;if(until(o).d)o.until=''}return true}return false};
+  // GS33: a status changed here goes back to Script Desk as soon as it changes
+  const cOut=c=>{if((c.sdk||(c.cids||[]).length)&&window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)};
+  function cset(id,k,v){const c=get(id);if(!c||!canEdit())return;c.ged=Date.now();if(k.startsWith('m2.')){const q=k.slice(3);c.m2=Object.assign({holder:c.side2||''},c.m2||{});if(!cEnd(c.m2,q,v))c.m2[q]=q==='st'?+v:v;if(q==='st')c.nn=false;put('clc',c);render();cOut(c);return}
+    if(cEnd(c,k,v)){put('clc',c);render();return}if(k==='st'){c.st=+v;c.nn=false;if(+v>=2&&!c.plan)c.plan='';}else if(k==='nn')c.nn=!!v;else c[k]=v;put('clc',c);render();cOut(c)}
   function cm(id,k,v){if(!editMoney())return;const h=H();const m=Object.assign({},mny(id));if(k==='fee'){const n=num(v);if(n==null)delete m.fee;else m.fee=n}else m[k]=v;h.sensPut(id,'money',m);render()}
   function cadd(kind,name,extra){if(!canEdit())return null;const id='clc~'+nid();put('clc',Object.assign({id,n:String(name||'').trim()||'New item',kind,plan:'',st:1,at:Date.now()},extra||{}));open.set('c:'+kind,true);if(!name)csel=id;render();
     if(name)setTimeout(()=>{const i=document.querySelector(`.cl-add[aria-label="Add an item to ${CSS.escape(kind)}"]`);if(i)i.focus()},30);return id}
   function logSrc(){const h0=H(),has=(p,c)=>!!(h0&&h0.get(p+c.id.slice(4)));const nm=id=>{const p=pOf(id);return p?p.name||'':''};
     const items=all('clc').filter(c=>!c.nn).map(c=>{const lic=isLic(c),m=c.m2||{},A=has('clx~',c)||!!c.link,B=has('clm~',c)||!!c.link;
       return {n:c.n||'Untitled',k:c.kind||'',plan:c.plan||'',lic,st:st1(c),st2:st2(c),holder:c.holder||'',asked:c.askedOn||'',holder2:lic?m.holder||c.side2||'':'',asked2:m.askedOn||'',sc:cScenes(c).map(String),days:cDays(c),own:nm(c.own),note:c.note||'',
-        where:[...new Set([c,lic?m:{}].map(x=>[x.where,x.until?'until '+x.until:''].filter(Boolean).join(', ')).filter(Boolean))].join('; '),then:c.then||'',w:c.with||'',
+        where:[...new Set([c,lic?m:{}].map(x=>[x.where,(u=>u.txt?(u.none?'No End':'until '+(u.d&&x.untilD?md(u.d)+', '+u.d.slice(0,4):u.txt)):'')(until(x))].filter(Boolean).join(', ')).filter(Boolean))].join('; '),then:c.then||'',w:c.with||'',
         copy:lic?(A&&B?'On File':!A&&!B?'Missing':A?'Master Missing':'Sync Missing'):['License','Permission'].includes(c.plan)?(A?'On File':'Missing'):''}});
     items.sort((a,b)=>KINDS.indexOf(a.k)-KINDS.indexOf(b.k));
     return {h:GrovePages.clear({items,iso:isoOf,today:today()}),sel:[['cl','Clearances Log']],opt:{bw:!!wmCfgB().bw,prep:''},file:fileName('Clearances Log')}}
@@ -651,7 +688,11 @@
         if(r.sdOf){d.sdOf=r.sdOf;d.ged=r.ged||Date.now()}if(r.sdNeed){d.sdNeed=r.sdNeed;d.ged=r.ged||Date.now()}
         h.put(r.sdOf?'cli~sd'+r.sdOf:'cli~'+r.id.slice(4),{t:'cli',ar:'clear',w:['clear'],d});h.remove(r.id);continue}
       if(t&&!['p','a'].includes(home(t)))h.remove(r.id)}}catch(x){}migOn=false}
-  function permits(){const R=all('clp').filter(inPermits);const out=R.filter(r=>!r.sdOf);const o=sdo();for(const r of out)if(/^minor~/.test(String(r.sdNeed||''))&&!r.kn){const g=o&&(o.permits||[]).find(x=>x.key===r.sdNeed.split('|')[0]);r.kn=U(g?g.loc:(r.locs||[])[0])}
+  // rec 90: an old permit of the kind "Insurance certificate" is a certificate, listed by Insurance (it moves there when an editor opens
+  // Permits or Insurance); Permits never counts it as a permit
+  const isOldCert=r=>!sdType(r)&&!r.sd&&!r.sdOf&&r.kind==='Insurance certificate';
+  const oldCert=r=>({id:r.id,old:1,ven:r.by||(r.locs||[])[0]||'',what:r.n||'',ai:'',due:r.to||'',st:{1:1,2:2,3:4,4:1}[+r.st||1]||1,at:r.at||0});
+  function permits(){const R=all('clp').filter(inPermits).filter(r=>!isOldCert(r));const out=R.filter(r=>!r.sdOf);const o=sdo();for(const r of out)if(/^minor~/.test(String(r.sdNeed||''))&&!r.kn){const g=o&&(o.permits||[]).find(x=>x.key===r.sdNeed.split('|')[0]);r.kn=U(g?g.loc:(r.locs||[])[0])}
     if(!o||!Array.isArray(o.permits))return bookKids(out);
     for(const g of o.permits)for(const p of g.L||[]){if(!['p','a'].includes(home(p.type)))continue;const isK=/^minor~/.test(g.key);const need=out.find(r=>r.sdId===p.id)||out.find(r=>r.sdNeed&&!r.sdId&&(r.ty!=null?r.sdNeed.split('|')[0]+'|'+(r.ty||'other'):r.sdNeed)===g.key+'|'+p.type)||(isK?out.find(r=>r.kid&&!r.sdNeed&&!r.sdId&&(r.kn||U((r.locs||[])[0]))===U(g.loc)):null);
       if(need){need.sdId=p.id;if(isK)need.kn=U(g.loc);else if(need.ty===undefined)need.ty=p.type==='other'?'':p.type;if((p.ed||0)>(need.ged||0)){need.st=SDST[p.status]||need.st;if(p.type!=='other'&&!isK)need.ty=p.type;['by','from','to','contact','note'].forEach(k=>{if(p[k])need[k]=p[k]})}continue}
@@ -667,16 +708,20 @@
   const pIn=p=>[p.kid?(k=>k&&k.who&&U(k.who)!==k.name?k.name+' · '+k.who:'')(kids().find(k=>k.id===p.kid))||(p.locs||[]).join(' · '):(p.locs||[]).join(' · '),p.days?'Days '+p.days:''].filter(Boolean).join(' · ');
   const pValid=p=>p.from||p.to?[md(p.from),md(p.to)].filter(Boolean).join(' – '):'';
   let psel=null,pq='';
+  // the certificates, read from Insurance; a click opens the one there
+  function certGrp(){const C=certs().filter(x=>!pq||JSON.stringify([x.ven,x.what,x.ai]).toLowerCase().includes(pq.toLowerCase()));if(!C.length)return '';
+    return grp('p:coi','Insurance Certificates',String(C.length),tbl([0,190,190,110,130],['Certificate','Vendor','Additional insured','Due','Status'],C.map(x=>`<tr class="r" onclick="GroveClear.open('Insurance','${e(x.id)}')"><td><b>${e(x.what||'Certificate')}</b></td><td>${e(x.ven||'')}</td><td>${e(x.ai||'')}</td><td>${e(md(x.due))}</td><td><span class="cl-sc s${(+x.st||1)===4?3:(+x.st||1)===1?1:2}">${IST[(+x.st||1)-1]}</span></td></tr>`).join('')),`<button class="cl-a" onclick="GroveShell.tool('clear','Insurance')">Insurance</button>`,true)}
   function permitsHTML(){const P=permits(),ed=canEdit();
     let h=`<div class="cl-top"><h1>Permits</h1><div class="sp"><input type="search" placeholder="Search" aria-label="Search permits" value="${e(pq)}" oninput="GroveClear.psearch(this.value)">${ed?`<button class="cl-btn o" onclick="GroveClear.padd()">+ Permit</button>`:''}</div></div>`;
-    if(!P.length){const NS=sdNeeds();return h+`<div class="cl-empty">${ed?'<button class="cl-btn o" onclick="GroveClear.padd()">Add the first permit</button>':'No permits yet.'}</div>`+(NS.length?grp('p:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false):'')}
+    if(!P.length){const NS=sdNeeds();return h+`<div class="cl-empty">${ed?'<button class="cl-btn o" onclick="GroveClear.padd()">Add the first permit</button>':'No permits yet.'}</div>`+(NS.length?grp('p:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false):'')+certGrp()}
     const cnt=x=>P.filter(p=>pst(p)===x).length;
     h+=`<div class="cl-sum"><span><b>${P.length}</b>permit${P.length===1?'':'s'}</span><span><b>${cnt(3)}</b>approved</span><span><b>${cnt(2)}</b>applied</span><span><b>${cnt(1)}</b>to apply</span>${cnt(4)?`<span><b>${cnt(4)}</b>denied</span>`:''}</div>`;
     const show=p=>!pq||JSON.stringify([p.n,p.by,p.kind,p.locs,p.num]).toLowerCase().includes(pq.toLowerCase());
     const W=[0,110,190,100,110,70],HD=['Permit','Issued by','Covers','Status','Valid','Paper'];
     const sc4=n=>`<span class="cl-sc s${n===4?1:n===3?3:n===2?2:1}">${PST[n-1]}</span>`;
     const row=p=>`<tr class="r ${psel===p.id?'on':''}" onclick="GroveClear.ppick('${p.id}')"><td><b>${e(p.n||'Untitled')}</b></td><td>${e(p.by||'')}</td><td>${e(pIn(p))}</td><td>${sc4(pst(p))}</td><td>${e(pValid(p))}</td><td>${fileBtn(p)}</td></tr>`;
-    for(const k of PKINDS){const R=P.filter(p=>(p.kind||'Permit')===k).filter(show);if(!R.length)continue;h+=grp('p:'+k,k==='Permit'?'Permits':k==='Fee waiver'?'Fee waivers':k==='Approval'?'Approvals':k==='Insurance certificate'?'Insurance certificates':'Other',String(R.length),tbl(W,HD,R.map(row).join('')),'',true)}
+    for(const k of PKINDS){const R=P.filter(p=>(PKINDS.includes(p.kind||'Permit')?p.kind||'Permit':'Other')===k).filter(show);if(!R.length)continue;h+=grp('p:'+k,k==='Permit'?'Permits':k==='Fee waiver'?'Fee waivers':k==='Approval'?'Approvals':'Other',String(R.length),tbl(W,HD,R.map(row).join('')),'',true)}
+    h+=certGrp();
     const NS=sdNeeds();if(NS.length)h+=grp('p:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false);
     return h}
   function permitPanel(id){const p=permits().find(x=>x.id===id)||get(id);if(!p)return '';const ed=canEdit(),dis=ed?'':'disabled',s=pst(p),m=mny(id),mon=seeMoney(),em=editMoney(),h=H();const file=h&&h.get('clx~'+id.slice(4));
@@ -716,7 +761,7 @@
   function bookCerts(out){let L=[];try{L=isNYU()&&window.GrovePB&&GrovePB.coiNeeds?GrovePB.coiNeeds():[]}catch(e){}
     for(const q of L)if(!certOf(out,q.n,q.csi)){const id='cli~bk'+(q.csi?'c':'m')+'~'+q.n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40);const was=H()&&H().get(id);if(was&&was.x)continue;out.push({id,ven:q.n,what:q.csi?'CSI COI':'Marsh COI',ai:q.loc?q.n:'',due:q.due||'',st:q.sent?2:1,at:0,bk:1})}
     return out}
-  function certs(){const R=all('cli');const out=R.filter(r=>!r.sdOf);const o=sdo();if(!o||!Array.isArray(o.permits))return bookCerts(out);
+  function certs(){const R=all('cli');const out=R.filter(r=>!r.sdOf).concat(all('clp').filter(isOldCert).map(oldCert));const o=sdo();if(!o||!Array.isArray(o.permits))return bookCerts(out);
     for(const g of o.permits)for(const p of g.L||[]){if(home(p.type)!=='i')continue;const need=out.find(r=>r.sdNeed===g.key+'|'+p.type);
       if(need){need.sdId=p.id;if((p.ed||0)>(need.ged||0))need.st=ISD[p.status]||need.st;continue}
       const rec=R.find(r=>r.sdOf===p.id);if(p.status==='Not needed'&&!(rec&&(rec.ged||0)>(p.ed||0)))continue;
@@ -737,7 +782,7 @@
     const seg=x=>`<div class="steps" style="margin:0">${IST.map((w,i)=>`<button type="button" class="${(+x.st||1)===i+1?(i===3?'r3':i===0?'r1':'r2'):''}" ${dis} onclick="GroveClear.coiSet('${x.id}','st',${i+1})">${w}</button>`).join('')}</div>`;
     const inp=(x,f,ph,o)=>`<input class="cl-fld" style="width:100%" aria-label="${ph}" ${o&&o.type?`type="${o.type}"`:''} ${o&&o.list?`list="${o.list}"`:''} value="${e(x[f]||'')}" placeholder="${ph}" ${dis} onchange="GroveClear.coiSet('${x.id}','${f}',this.value)">`;
     const late=x=>(+x.st||1)<4&&x.due&&x.due<today();
-    h+=grp('i:coi','Certificate requests',`${coiOpen().length} open`,R.length?`<datalist id="clVen">${vens.map(v=>`<option value="${e(v)}">`).join('')}</datalist>`+tbl([170,170,190,130,0,40],['Vendor','For','Additional insured','Due','Status',''],R.map(x=>`<tr><td>${inp(x,'ven','Vendor',{list:'clVen'})}</td><td>${inp(x,'what','e.g. Camera package')}</td><td>${inp(x,'ai','Name on the certificate')}</td><td class="${late(x)?'cl-late':''}">${inp(x,'due','Due',{type:'date'})}</td><td>${seg(x)}</td><td class="act">${ed&&!x.sd&&!x.sdOf&&!x.bk?`<button class="cl-a" aria-label="Remove" onclick="GroveClear.coiDel('${x.id}',this)">✕</button>`:''}</td></tr>`).join(''))
+    h+=grp('i:coi','Certificate requests',`${coiOpen().length} open`,R.length?`<datalist id="clVen">${vens.map(v=>`<option value="${e(v)}">`).join('')}</datalist>`+tbl([170,170,190,130,0,40],['Vendor','For','Additional insured','Due','Status',''],R.map(x=>`<tr data-coi="${e(x.id)}"><td>${inp(x,'ven','Vendor',{list:'clVen'})}</td><td>${inp(x,'what','e.g. Camera package')}</td><td>${inp(x,'ai','Name on the certificate')}</td><td class="${late(x)?'cl-late':''}">${inp(x,'due','Due',{type:'date'})}</td><td>${seg(x)}</td><td class="act">${ed&&!x.sd&&!x.sdOf&&!x.bk?`<button class="cl-a" aria-label="Remove" onclick="GroveClear.coiDel('${x.id}',this)">✕</button>`:''}</td></tr>`).join(''))
       :`<div style="padding:4px 16px 16px">${ed?`No certificates yet. <button class="cl-a" onclick="GroveClear.coiAdd()">+ Certificate request</button>`:'No certificate requests.'}</div>`,'',true);
     const NS=sdNeeds('i');if(NS.length)h+=grp('i:sdneed','Suggested',String(NS.length),`<div class="cl-sug">${NS.map(n=>`<div class="cl-sr"><span><b>${e(n.n)}</b> · ${e(n.loc)}</span>${ed?`<button class="cl-btn s o" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},1)">Add</button><button class="cl-btn s" onclick="GroveClear.pneed(${e(JSON.stringify(n.k))},0)">No</button>`:''}</div>`).join('')}</div>`,'',false);
     return h}
@@ -766,7 +811,7 @@
   if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','clear',()=>({rf,cf,rsel,csel,fsel,fview,fday,fTab,psel}),o=>{({rf=rf,cf=cf,rsel=rsel,csel=csel,fsel=fsel,fview=fview,fday=fday,fTab=fTab,psel=psel}=o)});
   window.GroveClear={
     _k:{relRows,inBook,rst,rsel:()=>rsel,daysTxt,sc,fileBtn,H,e,nid,today,md,long,money,num,isoOf,get,put,all,canEdit,seeMoney,editMoney,mny,cfg,putCfg,ppl,cScenes,cDays,cst,grp,tbl,seg,isNYU,sdFlags,title,fileName,busy,open,whoLong,addCss},
-    relCount(G){return relCount(G)},
+    relCount(G){return relCount(G)},dayNeeds,relGrid,until,sdAdopt,
     valsOf(id){const r=relRows().find(x=>x.id===id);return r?valsFor(r):null},
     wrapFacts(){return relRows().filter(r=>!r.nn&&!r.gone&&rst(r)<3).map(r=>({id:r.id||'',g:r.g,n:r.n||'',as:r.as||'',st:rst(r),count:r.count||1,days:r.days||[]}))},
     sagFor(pid){return all('cls').filter(x=>x.who===pid).map(x=>({id:x.id,n:x.n||'',st:Math.max(1,+x.st||1)}))},sagOn(){return sagOn()},
@@ -775,7 +820,7 @@
     coiAdd(ven){if(!canEdit())return;const id='cli~'+nid();put('cli',{id,ven:ven||'',what:'',ai:'',due:'',st:1,at:Date.now()});open.set('i:coi',true);render();setTimeout(()=>{const L=[...document.querySelectorAll('input[aria-label=Vendor]')].filter(i=>!i.value);if(L[0])L[0].focus()},40)},
     // for the Production Book: this location's or vendor's certificate, and its status set from there
     coiFor(n,csi){if(!cerT||Date.now()-cerT>250){cerC=certs();cerT=Date.now()}const c=certOf(cerC,n,csi);return c?{id:c.id,bk:!!c.bk,st:+c.st||1,w:IST[(+c.st||1)-1]}:null},coiHas:n=>all('cli').some(r=>same(r.ven,n)||same(r.ai,n)),
-    coiSet(id,k,v){const x=get(id);if(!x||!canEdit())return;delete x.bk;cerT=0;x[k]=k==='st'?+v:String(v||'').trim();if(x.sd){x.sdOf=x.sd;delete x.sd}x.ged=Date.now();put('cli',Object.assign({},x,{id}));render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
+    coiSet(id,k,v){let x=get(id);if(!x||!canEdit())return;if(id.startsWith('clp~')){const o=certs().find(c=>c.id===id);if(!o)return;x=Object.assign({},o);delete x.old;H().remove(id);id='cli~'+id.slice(4);x.id=id}delete x.bk;cerT=0;x[k]=k==='st'?+v:String(v||'').trim();if(x.sd){x.sdOf=x.sd;delete x.sd}x.ged=Date.now();put('cli',Object.assign({},x,{id}));render();if(window.GroveSD&&GroveSD.out)setTimeout(GroveSD.out,300)},
     coiDel(id,btn){if(!canEdit())return;if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}H().remove(id);render()},
     // a rental from this vendor whose certificate isn't sent yet (Production & Set Needs shows a small amber COI)
     coiPending(ven){const v=String(ven||'').trim().toLowerCase();if(!v)return false;return coiOpen().some(x=>String(x.ven||'').trim().toLowerCase()===v)},
@@ -813,11 +858,11 @@
     blanksAll,blanksDay,blankPages,
     cf(v){cf=v;render()},csearch(v){cq=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     cpick(id){csel=id;render()},cset,cm,cadd,
-    cdup(id){const c=get(id);if(!c||!canEdit())return;const n=Object.assign({},c,{id:'clc~'+nid(),at:Date.now(),st:1});put('clc',n);csel=n.id;render()},
+    cdup(id){const c=get(id);if(!c||!canEdit())return;const sd=sdScenes(c);const n=Object.assign({},c,{id:'clc~'+nid(),at:Date.now(),st:1},sd&&!c.sc?{sc:sd.join(', ')}:{});delete n.sdk;delete n.cids;delete n.ged;put('clc',n);csel=n.id;render()},
     cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();if(h&&canEdit()){purge(id);csel=null;render()}},
     purge,
-    sdAdd(el,kind,sd){if(sd){const f=sdFlags().get(sd);if(!f)return;const o={sdk:sd,sc:f.scs.join(', '),plan:f.plan,st:f.st};if(el&&EL[el])o.el=el;if(f.note)o.note=f.note;cadd(f.kind,f.n,o);return}const x=EL[el];if(!x)return;cadd(kind,x.name,{el})},
-    sdIgn(el,sd){const c=cfg();if(sd)c.ign['sd:'+sd]=1;if(el)c.ign[el]=1;putCfg(c);render()},
+    sdAdd(el,kind,sd){if(sd){const f=sdFlags().get(sd);if(!f)return;const o={sdk:sd,cids:f.ids.slice().sort(),sc:f.scs.join(', '),plan:f.plan,st:f.st};if(el&&EL[el])o.el=el;if(f.note)o.note=f.note;cadd(f.kind,f.n,o);return}const x=EL[el];if(!x)return;cadd(kind,x.name,{el})},
+    sdIgn(el,sd){const c=cfg();if(sd){c.ign['sd:'+sd]=1;const f=sdFlags().get(sd);if(f)f.ids.forEach(i=>c.ign['sdi:'+i]=1)}if(el)c.ign[el]=1;putCfg(c);render()},
     printLog(){GrovePrint.print(logSrc)},
     // Post Schedule's picture lock: items in the cut (a time or Temp / Final typed) that aren't cleared yet, or are still temp
     inCut(){try{const mc=c=>c.kind==='Music'&&window.GroveMusic&&GroveMusic.cuesFor(c.id).length;return all('clc').filter(c=>!c.nn&&(String(c.tc||'').trim()||c.tf||mc(c))).map(c=>({id:c.id,n:c.n||'Untitled',tc:c.tc||'',temp:c.tf==='Temp',cleared:cst(c)===3}))}catch(x){return []}},
@@ -845,11 +890,11 @@
         const p=(g.L||[]).find(x=>x.type==='agreement');if(p){if(p.status!==st)pm[p.id]={status:st,ed:Date.now()}}else add.push({key:g.key,type:'agreement',name:'',status:st,by:'',ed:Date.now()})}}catch(x){}
       noK().forEach(k=>{if(!/^kid~/.test(k))no.push(k)});
       // clearances worked on here that came from Script Desk's list: their status goes back
-      const cl={};for(const c of all('clc')){if(!c.sdk||!c.ged)continue;const st=cst(c);cl[c.sdk]={status:c.nn?'Not needed':st===3?'Cleared':st===2?'Requested':'Open',ed:c.ged}}
+      const cl={},cli={};sdAdopt();for(const c of all('clc')){if(!c.ged||!(c.sdk||(c.cids||[]).length))continue;const st=cst(c);const v={status:c.nn?'Not needed':st===3?'Cleared':st===2?'Requested':'Open',ed:c.ged};if(c.sdk)cl[c.sdk]=v;for(const i of c.cids||[])cli[i]=v}
       // everything of Script Desk's that is kept here now: it is read-only there from then on, edited here yet or not
       const have=new Set();{const o=sdo();if(o)for(const g of o.permits||[])for(const p of g.L||[])if(home(p.type))have.add(p.id)}
       for(const k in SCRIPTS)for(const c of (SCRIPTS[k]||{}).cl||[])if(c.id)have.add(c.id);
-      return {pm,pmAdd:add,pmNo:no,cl,have:[...have].sort()}},
+      return {pm,pmAdd:add,pmNo:no,cl,cli,have:[...have].sort()}},
     // the Production Book's Work Permit row: {id, st 1–4, w, on, file}
     kidPermit(pid){try{const p=permits().find(x=>x.kid===pid);if(!p)return null;const f=H().get('clx~'+p.id.slice(4));return {id:p.id,st:pst(p),w:PST[pst(p)-1],on:p.apprOn||'',file:f&&f.d&&f.d.u?{u:f.d.u,n:f.d.n||''}:p.link?{link:p.link,n:'Kept elsewhere'}:null}}catch(x){return null}},
     ploc(id,n,on){const p=get(id);if(!p||!canEdit())return;const L=new Set(p.locs||[]);if(on)L.add(n);else L.delete(n);p.locs=[...L];put('clp',p);render()},
@@ -933,13 +978,13 @@
       return Object.assign({},c,{lic:isLic(c),st1:st1(c),st2:st2(c),stc:cst(c),cut:cut.has(c.id),srcK:c.src||(c.plan==='Original'?'Original score':c.plan==='License'?'Licensed':''),by,file:!!(h&&h.get('clx~'+c.id.slice(4))),mfile:!!(h&&h.get('clm~'+c.id.slice(4)))})})},
     posted(d){const p=cfg().post[d];return !!(p&&p.on)},
     formName(r){if(r.dk==='prole')return 'Producer Role (NYU)';const f=rForm(r);return f?f.n:''},
-    open(pg,id){GroveShell.tool('clear',pg);setTimeout(()=>{try{if(!id)return;if(pg==='Releases')rsel=id;else if(pg==='Clearances')csel=id;else if(pg==='Music'&&window.GroveMusic){GroveMusic.pick(id);return}render()}catch(x){}},60)},
+    open(pg,id){GroveShell.tool('clear',pg);setTimeout(()=>{try{if(!id)return;if(pg==='Releases')rsel=id;else if(pg==='Clearances')csel=id;else if(pg==='Permits')psel=id;else if(pg==='Insurance'){open.set('i:coi',true);render();const i=document.querySelector(`[data-coi="${CSS.escape(id)}"] input`);if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}return}else if(pg==='Music'&&window.GroveMusic){GroveMusic.pick(id);return}render()}catch(x){}},60)},
     tile(){try{const R=relRows().filter(r=>!r.nn&&!r.gone);const n=R.reduce((s,r)=>s+(r.count||1),0);if(!n&&!all('clc').length)return '';const sg=R.filter(r=>rst(r)===3).length;const c=all('clc').filter(x=>!x.nn);return `${sg} of ${n} signed${c.length?` · ${c.filter(x=>cst(x)===3).length} of ${c.length} cleared`:''}`}catch(x){return ''}},
     missing(d){try{return relRows().filter(r=>!r.nn&&!r.gone&&rst(r)<3&&r.g!=='Crew Deal Memos'&&r.g!=='Locations'&&(r.days||[]).includes(+d)).map(r=>`${r.n}: ${(rForm(r)||{}).n||'release'} not signed`)}catch(x){return []}},
     bringN(d){return blanks(d).filter(b=>b.n>0).reduce((s,b)=>s+b.n,0)},
     bringHTML(d){const B=blanks(d).filter(b=>b.n>0);if(!B.length)return '';return `<table class="os-t"><tbody>${B.map(b=>`<tr><td><b>${e(b.form.n)}</b></td><td>${e(b.why)}</td><td style="text-align:right">× ${b.n}</td></tr>`).join('')}</tbody></table><div class="os-row"><button class="os-b" onclick="GroveClear.blanksDay(${+d})">Download blanks</button><button class="os-b" onclick="GroveShell.tool('clear','Forms')">Forms</button></div>`},
-    memo(pid){const r=get('clr~dm~'+pid);return r&&!r.nn?RST[Math.max(1,+r.st||1)-1]:r&&r.nn?'Not needed':RST[0]},
-    memoSt(pid){const r=get('clr~dm~'+pid)||{};const n=r.nn?0:Math.max(1,Math.min(3,+r.st||1));return {n,label:n?RST[n-1]:'Not needed',on:n===3?(r.on||''):n===2?(r.so||''):''}},
+    memo(pid){const r=get('clr~dm~'+pid);{const p=pOf(pid);if(p&&!memoFor(p))return 'Not needed'}return r&&!r.nn?RST[Math.max(1,+r.st||1)-1]:r&&r.nn?'Not needed':RST[0]},
+    memoSt(pid){const r=get('clr~dm~'+pid)||{};const p0=pOf(pid);const n=r.nn||(p0&&!memoFor(p0))?0:Math.max(1,Math.min(3,+r.st||1));return {n,label:n?RST[n-1]:'Not needed',on:n===3?(r.so||''):n===2?(r.on||''):''}},
     openMemo(pid){GroveShell.tool('clear','Releases');setTimeout(()=>{try{rsel='clr~dm~'+pid;render()}catch(x){}},60)},
     seed(h,o){for(const x of o.rel||[]){const d=Object.assign({},x);const id=d.id;delete d.id;h.put(id,{t:'clr',ar:'clear',w:['clear'],d})}
       for(const x of o.items||[]){const d=Object.assign({},x);const id=d.id;const m=d.m;delete d.id;delete d.m;h.put(id,{t:'clc',ar:'clear',w:['clear'],d});if(m)h.sensPut(id,'money',m)}}};

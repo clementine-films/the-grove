@@ -185,7 +185,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
 .sp-ln{display:grid;grid-template-columns:104px 1fr;align-items:center}.sp-ln>b,.sp-nx>b{font:900 10.5px Lato,sans-serif;letter-spacing:.1em}.sp-ln+.sp-ln{border-top:1px solid #111;margin-top:10px;padding-top:24px}
 .sp-tr{position:relative;height:58px;margin:0 70px 0 50px}.sp-tr:before{content:"";position:absolute;left:-50px;right:-70px;top:28px;height:2px;background:#111}
 .sp-tr span{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11.5px;font-weight:700;white-space:nowrap}.sp-tr span i{display:block;width:10px;height:10px;margin:7px auto 6px;transform:rotate(45deg);background:#fff;border:2px solid #111;box-sizing:border-box}
-.sp-tr span.sp-o i{background:#bd5103;border-color:#bd5103}.sp-tr span.sp-lo{top:-17px}
+.sp-tr span.sp-o i{background:#bd5103;border-color:#bd5103}.sp-tr span.sp-lo{top:-17px}.sp-tr span.sp-lo i{margin-top:24px}
 .sp-tr u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed #bd5103}
 .sp-tr u b{position:absolute;top:-16px;left:-1px;transform:translateX(-50%);font:900 10.5px Lato,sans-serif;letter-spacing:.06em;color:#bd5103;white-space:nowrap}
 .sp-nx{display:grid;grid-template-columns:104px repeat(auto-fit,minmax(180px,1fr));border-top:1.5px solid #111;margin:14px -14px -14px}.sp-nx>b{padding:12px 14px}
@@ -301,11 +301,14 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // P17: 2 = signed off (Approved and the Director's and Producer's signatures), the DPR's own test
   const dprOf=()=>{const m={};const S=window.GroveDPR&&GroveDPR.SIGN||['Director','Producer'];for(const r of H.all('dpr'))if(r.d)m[keyOf(r)]=S.every(k=>r.d.sig&&r.d.sig[k]&&r.d.sig[k].img)?2:1;return m};
   // the badge: how many things in a tool are waiting on a decision (never how much is unfinished)
-  let NEED={},WRAP={};
+  let NEED={},WRAP={},PDATES={mk:[],xd:[]};
   // every count in one go, with the production's schedule read out of sight
   // the budget's protected data loads the first time it is needed; the page redraws once when it arrives
   function moneyOn(){try{if(!H||!H.sensLoad||H._sensOn.money||!H.sensCan('money','v'))return;const h=H;H.sensLoad('money').then(()=>{if(H!==h||$('gShell').hidden||$('gPrompt'))return;if(view==='stage')stagePage(stage);else if(view==='hub')hub()})}catch(x){}}
-  function counts(){moneyOn();NEED={};WRAP={};const run=()=>{for(const t of D().TOOLS)if(t.live)NEED[t.id]=need(t.id);const td=iso(new Date());for(const d of shootDays()){try{const T=GroveCall.dayT(+d.k);if(T&&T.wrap!=null)WRAP[String(d.k)]={est:T.wrap}}catch(x){}
+  function counts(){moneyOn();NEED={};WRAP={};PDATES={mk:[],xd:[]};const run=()=>{
+      // the Post page's dates: Post Schedule's own, each festival deadline still ahead, each delivery not sent yet
+      try{if(window.GrovePost&&H.canSee('postsch'))PDATES.mk=GrovePost.marks(H)}catch(x){}try{if(window.GroveFest&&H.canSee('fest'))PDATES.xd.push(...GroveFest.deadlines().map(x=>[x.n+' Deadline',x.d,'']))}catch(x){}try{if(window.GroveDeliv&&H.canSee('deliv'))PDATES.xd.push(...GroveDeliv.dues(H).filter(x=>!x.done).map(x=>[x.n+' Delivery Due',x.d,'']))}catch(x){}
+      for(const t of D().TOOLS)if(t.live)NEED[t.id]=need(t.id);const td=iso(new Date());for(const d of shootDays()){try{const T=GroveCall.dayT(+d.k);if(T&&T.wrap!=null)WRAP[String(d.k)]={est:T.wrap}}catch(x){}
       // a day already shot: the camera wrap its DPR or the Day Tracker recorded
       if(d.iso&&d.iso<td)try{const w=GroveDPR.facts(+d.k).tm.T.wrap;if(w&&w.real&&w.v!=null)(WRAP[String(d.k)]=WRAP[String(d.k)]||{}).was=w.v}catch(x){}}};
     try{if(GroveBoard.peek)GroveBoard.peek(H,run);else run()}catch(x){}}
@@ -441,12 +444,16 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(window.GroveTL){const seen=new Set(L.map(x=>x[0]+'|'+x[1]));for(const x of GroveTL.upcoming(H))if(!seen.has(x[0]+'|'+x[1])){seen.add(x[0]+'|'+x[1]);L.push(x)}}
     return L.sort((a,b)=>a[1]<b[1]?-1:1)}
   function postArt(){const D=shootDays();const last=D.map(d=>d.iso).filter(Boolean).sort().pop()||'';const today=iso(new Date());
-    const post=[['Picture lock',lockD(),'sp-o'],['Delivery',delivD(),'']].filter(x=>x[1]);
-    const dl=(calOf().deadlines||[]).map(x=>[x.name,GroveDates.deadline(x,H),''])
+    // rec 133: Post Schedule's own dates (each cut, the final screening, the masters) beside the lock and the delivery
+    const mk=PDATES.mk;
+    const post=[['Picture lock',lockD(),'sp-o',1],['Delivery',delivD(),'',1]].concat(mk.map(x=>[x.n,x.d,'',x.k==='cut'?0:1])).filter(x=>x[1]).sort((a,b)=>a[1]<b[1]?-1:1);
+    const xd=PDATES.xd;
+    const dl=(calOf().deadlines||[]).map(x=>[x.name,GroveDates.deadline(x,H),'']).concat(xd)
       .filter(x=>x&&x[0]&&x[1]&&(!last||x[1]>last)).sort((a,b)=>a[1]<b[1]?-1:1);
     const all=post.concat(dl);if(!all.length)return '';const ds=all.map(x=>x[1]).concat(today>=all.map(x=>x[1]).sort()[0]||last?[today]:[]).sort();
     let a=isoD(ds[0]).getTime(),b=isoD(ds[ds.length-1]).getTime();if(b-a<864e5*14){a-=864e5*7;b+=864e5*7}const pos=x=>((isoD(x).getTime()-a)/(b-a)*100).toFixed(1);const inR=isoD(today).getTime()>=a&&isoD(today).getTime()<=b;
-    const lane=(n,L,lbl)=>{let prev=-99,lo=false;return L.length?`<div class="sp-ln"><b>${n}</b><div class="sp-tr">${inR?`<u style="left:${pos(today)}%">${lbl?`<b>TODAY · ${e(dfm(today,{month:'short',day:'numeric'}).toUpperCase())}</b>`:''}</u>`:''}${L.map(([nm,dt,c])=>{const p=+pos(dt);lo=p-prev<16?!lo:false;prev=p;return `<span class="${c} ${lo?'sp-lo':''}" style="left:${p}%">${e(nm)}<i></i>${e(dfm(dt,{month:'short',day:'numeric'}))}</span>`}).join('')}</div></div>`:''};
+    // two rows of names over a lane; a date with no room for its name keeps its mark (the name shows on hover)
+    const lane=(n,L,lbl)=>{const used={0:[],1:[]},slot=new Map();L.map((x,i)=>i).sort((a,b)=>(L[b][3]||0)-(L[a][3]||0)||a-b).forEach(i=>{const p=+pos(L[i][1]);const r=[0,1].find(k=>used[k].every(q=>Math.abs(q-p)>=16));if(r!=null){used[r].push(p);slot.set(i,r)}});return L.length?`<div class="sp-ln"><b>${n}</b><div class="sp-tr">${inR?`<u style="left:${pos(today)}%">${lbl?`<b>TODAY · ${e(dfm(today,{month:'short',day:'numeric'}).toUpperCase())}</b>`:''}</u>`:''}${L.map(([nm,dt,c],i)=>{const p=+pos(dt),r=slot.get(i),d1=dfm(dt,{month:'short',day:'numeric'});return `<span class="${c} ${r===1?'sp-lo':''}" style="left:${p}%" title="${e(nm)} · ${e(d1)}">${r==null?'&nbsp;<i></i>&nbsp;':`${e(nm)}<i></i>${e(d1)}`}</span>`}).join('')}</div></div>`:''};
     const nx=all.filter(x=>x[1]>=today).sort((x,y)=>x[1]<y[1]?-1:1).slice(0,3);
     return `<div class="sp-box">${lane('POST',post,true)}${lane('DEADLINES',dl,!post.length)}${nx.length?`<div class="sp-nx"><b>NEXT</b>${nx.map(x=>`<div><b>${e(x[0])}</b>${e(dfm(x[1]))}</div>`).join('')}</div>`:''}</div>`}
 
@@ -664,7 +671,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x)}}
     hub();if(fd)GroveScript.done(fd,false)}
 
-  window.GroveShell={isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
+  window.GroveShell={fresh(){if(view==='stage')spFresh();else if(view==='hub')hubFresh()},isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
     back,restore,busy:()=>!!H||restoring,subToggle,hover,pin(k){pin=k},
     tool,home,jump,jumpHome,jumpQ,jumpGo,toolChrome,resume,review,closePrompt,openChange,newProduction,np:npSet,npCreate,
     async npFd(){const r=await GroveScript.pick(null);if(r&&np){np.fd=r;np.sd='';drawNP()}},

@@ -1574,8 +1574,8 @@
   const dprMedia=d=>{const r=safe(()=>H().get('dpr~'+d),null);const m=(r&&r.d&&r.d.media)||{};const nv=k=>m[k]!=null&&m[k]!==''?parseFloat(m[k])||0:null;return {cards:nv('cards'),bk:nv('bk'),drv:m.drv||''}};
   const cardsUsed=d=>{const m=dprMedia(d);return m.cards!=null?m.cards:camCards(d).length};
   // cards whose footage isn't on enough drives yet (copies wanted, or every drive when no number is typed)
-  function cardsHeld(day){const cols=(safe(()=>GrovePost.drives(),[])||[]);const ks=cols.length?cols.map(x=>x.k):['d1','d2'];const need=Math.min(ks.length,safe(()=>GrovePost.copies(),null)||ks.length)||ks.length;const sd=safe(()=>GrovePost.rec().sd,{})||{};
-    const L=(safe(()=>GroveOnset.cardsAll(),[])||[]).filter(c=>day==null||String(c.d)===String(day)).filter(c=>{const tk=c.kind==='cam'?(c.x||{}):(sd[c.d+':'+c.n]||{});return ks.filter(k=>tk[k]).length<need});L.need=need;return L}
+  function cardsHeld(day){const cols=(safe(()=>GrovePost.drives(),[])||[]);const ks=cols.length?cols.map(x=>x.k):['d1','d2'];const need=Math.min(ks.length,safe(()=>GrovePost.copies(),null)||ks.length)||ks.length;
+    const L=(safe(()=>GroveOnset.cardsAll(),[])||[]).filter(c=>day==null||String(c.d)===String(day)).filter(c=>{const tk=c.x||{};return ks.filter(k=>tk[k]).length<need});L.need=need;return L}
   const STB=[['none','Nobody suitable found yet'],['no','Found, but they said no or went quiet'],['dir','Found, but the director hasn’t chosen'],['cost','Found, but it costs more than the line'],['days','Found, but not free on the days needed']];
   // the Stuck item's options, in the Brief's order. A Preferred trait may loosen; an Essential or an ethical element never does.
   function stuckOpts(o,x,name,scs,blk,canLater){const out=[];const pr=x&&!x.eth?rqRows(x).find(r=>r.lv==='P'&&T(r.n)):null;

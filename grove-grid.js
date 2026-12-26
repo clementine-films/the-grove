@@ -31,7 +31,7 @@
   // a field whose arrows belong to it: a picker list, a suggestion list, a date, a select's ↑ ↓ (they open it on a Mac)
   function arrowsOwned(a,k){if(a.isContentEditable)return true;if(a.tagName==='INPUT'&&NOARROW.test(a.type))return true;
     const vert=k==='ArrowUp'||k==='ArrowDown';
-    if(vert&&(a.tagName==='SELECT'||a.tagName==='TEXTAREA'||a.getAttribute('list')||a.getAttribute('aria-autocomplete')||a.getAttribute('role')==='combobox'))return true;
+    if(vert&&(a.tagName==='SELECT'||a.tagName==='TEXTAREA'||a.getAttribute('list')&&!(a.closest('.cr-t')&&a.value===a.defaultValue)||a.getAttribute('aria-autocomplete')||a.getAttribute('role')==='combobox'))return true;
     if(vert&&document.querySelector('.bb-ac:not([hidden]),.gacct-pop:not([hidden]),[role=listbox]:not([hidden]):not(#lnbox)'))return true;
     return false}
   // ← and → leave a cell only from its edge, with nothing selected

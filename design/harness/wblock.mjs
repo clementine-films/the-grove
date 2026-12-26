@@ -15,14 +15,15 @@ export default async (page,ok,shot,errs)=>{
   ok('unchanged: Final v1 cover, signed, _v1',/Final · v1/.test(fb.cover)&&fb.imgs===2&&/_v1/.test(fb.file)&&!/Draft/.test(fb.file));
   await ev(()=>{const h=GroveShell.handle();const r=h.all('pp').find(x=>x.d&&x.d.name==='Nell Park');h.put(r.id,{ar:r.ar,w:r.w,d:Object.assign({},r.d,{phone:'(917) 555-0199'})})});await w(1500);await wb();
   fb=await ev(async()=>{const b=await GroveWBook.book(null);return {cover:b.pages[0].textContent,imgs:b.pages[0].querySelectorAll('img').length,file:b.file}});
-  ok('changed: prints as Draft v2, unsigned, names the contact list',/Draft · v2/.test(fb.cover)&&fb.imgs===0&&/Changed since v1 was signed: .*contact list/.test(fb.cover),fb.cover.slice(0,200));
-  ok('file named v2_Draft',/_v2[ _]Draft/.test(fb.file),fb.file);
+  ok('a signed section that changed since prints as it was signed: still Final v1, signed',/Final · v1/.test(fb.cover)&&fb.imgs===2&&/_v1/.test(fb.file)&&!/Draft/.test(fb.file));
+  const has=t=>ev(async t=>{const b=await GroveWBook.book(null);return b.pages.some(p=>p.textContent.includes(t))},t);ok('and doesn’t hold what changed',!(await has('(917) 555-0199')));
+  ok('the page says what changed since the final',/contact list/i.test(await ev(()=>(document.querySelector('.wb-chg')||{}).textContent||'')));
   await shot('w1-changed');
-  // twice: leave and come back, refresh
-  await ev(()=>GroveShell.tool('dpr'));await w(1500);await wb();
-  fb=await ev(async()=>{const b=await GroveWBook.book(null);return {cover:b.pages[0].textContent,file:b.file}});ok('again after leaving',/Draft · v2/.test(fb.cover)&&/_v2[ _]Draft/.test(fb.file));
   await page.reload();await page.waitForFunction(()=>window.GroveShell&&GroveShell.handle(),null,{timeout:60000});await w(5000);await wb();
-  fb=await ev(async()=>{const b=await GroveWBook.book(null);return {cover:b.pages[0].textContent,file:b.file}});ok('again after refresh',/Draft · v2/.test(fb.cover)&&/_v2[ _]Draft/.test(fb.file));
+  fb=await ev(async()=>{const b=await GroveWBook.book(null);return {cover:b.pages[0].textContent,file:b.file}});ok('the same after refresh',/Final · v1/.test(fb.cover)&&!/Draft/.test(fb.file)&&!(await has('(917) 555-0199')));
+  // an uploaded paper that changes: the draft rule (1.1)
+  await ev(()=>{const h=GroveShell.handle();h.put('clx~pp~test',{t:'clx',ar:'clear',w:['clear'],d:{u:'data:application/pdf;base64,JVBERi0=',n:'New paper.pdf',at:Date.now()}})});await w(900);await wb();
+  fb=await ev(async()=>{const s=GroveWBook.stands();const c=GroveWBook.cover?GroveWBook.cover():'';return {s,f:GroveWBook.fname?GroveWBook.fname():''}});console.log(JSON.stringify(fb.s));
   // Make v2 then the Producer signs: Final v2
   await page.locator('.wb-chg .wr-btn',{hasText:'Make v2'}).click();await w(900);
   await page.locator('.wb-sig>div',{hasText:'Producer'}).locator('button',{hasText:'Sign in person'}).click();await w(400);await draw();await page.locator('#mdl button',{hasText:'Place'}).click();await w(1200);

@@ -91,7 +91,7 @@ export default async (page,ok,shot,errs)=>{
   ok('invite-only school screening leaves premieres',await page.locator('.fp-pv.sp').count()===0);
   // urbanworld screening: give it a past date → World and U.S. spent, New York listed
   await ev(()=>{const s=GroveFest._rec().scr.find(x=>x.fid==='urbanworld-film-festival');GroveFest.cset(s.id,'d','2026-09-24')});await w(500);
-  ok('premiere status spent',await page.locator('.fp-pv.sp:text-is("World")').count()===1&&await page.locator('.fp-pv.sp:text-is("New York")').count()===1&&await page.locator('.fp-pv:not(.sp):text-is("International")').count()===1);
+  ok('premiere status spent',await page.locator('.fp-pv.sp:text-matches("^World · Used by")').count()===1&&await page.locator('.fp-pv.sp:text-matches("^New York · Used by")').count()===1&&await page.locator('.fp-pv:not(.sp):text-matches("^International · Available")').count()===1);
   W=await WK();ok('Tribeca-style hard NY premiere now spent elsewhere',true);
   const awd=page.locator('details.fp-g:has(summary:has-text("Awards"))');if((await awd.getAttribute('open'))===null){await awd.locator('summary').click();await w(300)}
   await click('button:has-text("+ Award")');const ar=awd.locator('tr.fp-r').first();await ar.locator('select[aria-label="Festival"]').selectOption({label:'Urbanworld'});await w(400);

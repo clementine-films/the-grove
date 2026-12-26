@@ -10,7 +10,7 @@ export default async (page,ok,shot,errs)=>{
   {const a=page.locator('details.cr-g[data-sec="end"] > summary');await a.click();await w(300);const i=page.locator('input[aria-label="Add a credit in End cards"]');await i.fill('Directed by');await i.press('Enter');await w(900);await page.keyboard.type('Jane Doe');await page.keyboard.press('Enter');await w(900)}
   ok('first card typed',await ev(()=>GroveCredits._model().end.some(x=>x.r==='Directed by'&&x.n[0]==='Jane Doe')));
   await page.locator('.cr-top button:text-is("Preview")').click();await w(600);ok('preview works',await page.locator('#crPv').count()===1);await page.keyboard.press('Escape');await w(300);
-  await page.locator('.cr-top button:text-is("Export ▾")').click();await w(300);const [dl]=await Promise.all([page.waitForEvent('download',{timeout:20000}),page.locator('.cr-menu button:text-is("Word (.docx)")').click()]);await dl.saveAs('/tmp/blank.docx');
+  await page.locator('.cr-top button:text-is("Export ▾")').click();await w(300);const [dl]=await Promise.all([page.waitForEvent('download',{timeout:20000}),page.locator('.cr-menu button:text-is("Draft · Word (.docx)")').click()]);await dl.saveAs('/tmp/blank.docx');
   ok('Word on a blank production',/Jane Doe/.test(execSync('unzip -p /tmp/blank.docx word/document.xml').toString()));
   for(const p of ['Promised','Sign-Off','Print']){await ev(p=>go(p),p);await w(700);ok(p+' on blank',await ev(p=>document.querySelector('.cr-top h1').textContent===p,p))}
   await ev(()=>go('Promised'));await w(600);console.log('PROM',await ev(()=>document.querySelector('.cr').innerText.slice(0,400)));ok('Promised empty',/Nothing promised yet/.test(await ev(()=>document.querySelector('.cr').textContent)));

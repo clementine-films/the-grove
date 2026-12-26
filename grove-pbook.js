@@ -28,6 +28,8 @@
   const long=s=>{const d=D0(s);return d?d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''};
   const bback=(s,n)=>{const d=D0(s);if(!d)return '';let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return I(d)};
   const addD=(s,n)=>{const d=D0(s);if(!d)return '';d.setDate(d.getDate()+n);return I(d)};
+  // rec 94: a date that has passed says Late, with its days ("Late 22 Days")
+  const lateBy=s=>{const a=D0(s),b=D0(today());const n=a&&b?Math.round((b-a)/864e5):0;return n>0?n:0};const lateT=s=>{const n=lateBy(s);return n?` · Late ${n} Day${n===1?'':'s'}`:''};
   const clk=m=>{if(m==null||isNaN(m))return '';m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60);const mm=m%60;const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${p2(mm)} ${ap}`};
   const sets=()=>((H()&&H().doc&&H().doc.settings)||{});
   const title=()=>((H()&&H().doc&&H().doc.title)||'').replace(/^Sample · /,'');
@@ -136,16 +138,20 @@
     const K0=kinds();const st=K0.get('stunts');
     if(st&&(st.subs.has('b')||st.subs.has('c'))){R('F5','cv','Stunt Coordinator CV',{grp:'Stunts'});
       if(st.scs.some(sc=>(S[sc].cast||[]).some(ck=>P.some(p=>p.kind==='cast'&&String(p.ck)===String(ck)&&/SAG-AFTRA Member/.test(p.union||'')))))R('F5','sw','SAG-AFTRA Stunt Waiver',{grp:'Stunts'})}
-    if(K0.has('intimacy')){R('F5','ia','Intimacy Advisor Consultation',{k:'tick',grp:'Nudity / Simulated Sex'});R('F5','nr','Nudity and Simulated Sex Rider',{grp:'Nudity / Simulated Sex',sign:1});R('F5','csm','Closed Set Memo',{grp:'Nudity / Simulated Sex'})}
+    if(K0.has('intimacy')){R('F5','ia','Intimacy Advisor Consultation',{k:'tick',grp:'Nudity / Simulated Sex'});// CR52: the rider is due 48 hours before the first day one of its scenes shoots
+      const d1=Object.keys(typeof BOARD!=='undefined'?BOARD:{}).filter(d=>(dayBoard()[d]||[]).some(r=>r.t==='STRIP'&&K0.get('intimacy').scs.includes(String(r.sc)))).map(isoOf).filter(Boolean).sort()[0];
+      R('F5','nr','Nudity and Simulated Sex Rider',{grp:'Nudity / Simulated Sex',sign:1,due:d1?addD(d1,-2):''});R('F5','csm','Closed Set Memo',{grp:'Nudity / Simulated Sex'})}
     if(paid())R('F5','pay','Payroll Set-Up With an Approved Payroll Company',{k:'tick'});
     return out}
 
   // ---------- status: 0 To Do · 1 Filled · 2 Signed · 3 Submitted
   const stepsOf=it=>it.k==='tick'?[0,3]:it.sign?[0,1,2,3]:[0,1,3];
   function auto(it){if(it.k==='rel'){const L=it.rel||[];const s=r=>{try{return K().rst(r)}catch(x){return 1}};const act=L.filter(r=>!r.nn&&!r.gone);if(act.length&&act.every(r=>s(r)>=3))return 2;if(act.length&&act.every(r=>s(r)>=2))return 1;return 0}
-    if(upOf(it))return it.sign?1:1;if(it.ph&&it.ph.length)return 1;if(it.full)return 1;
+    if(upOf(it))return it.sign?2:1;if(it.ph&&it.ph.length)return 1;if(it.full)return 1;
     if(it.form&&NF())try{const d=NF().state(it.form);if(d.signed&&it.sign)return 2;if(d.filled)return 1}catch(x){}
     return 0}
+  // who a group's status counts: everyone in it who still signs
+  const mem=it=>(it.rel||[]).filter(r=>!r.nn&&!r.gone).map(r=>r.id||r.n||'').sort();
   // Marsh and CSI requests: Insurance holds the status (asked for, received, sent to the vendor)
   const cerKey=it=>/^F[34]\|(mloc|mven|csi)\|(.+)$/.exec(it.id||'');
   const cerOf=it=>{const m=cerKey(it);if(!m||!window.GroveClear||!GroveClear.coiFor)return null;try{return GroveClear.coiFor(m[2],m[1]==='csi')}catch(e){return null}};
@@ -154,11 +160,15 @@
   const coiNeeds=()=>{const B=PB();return items().map(it=>{const m=cerKey(it);if(!m)return null;const x=(B.it||{})[it.id];return {n:m[2],csi:m[1]==='csi',loc:m[1]==='mloc',due:it.due||'',sent:!!x&&+x.s===3}}).filter(Boolean)};
   function stOf(it,B){B=B||PB();{const k=kidOf(it);if(k)return {s:k.st===3?3:k.st===2?1:0,d:k.on}}let x=(B.it||{})[it.id];const ce=cerOf(it);if(ce&&!ce.bk){if(ce.st>1)return {s:3,d:(x&&x.d)||''};if(x&&+x.s===3)x={s:1}}
     if(!x)for(const k of it.old||[]){const r=(B.rows||{})[k];if(r&&r.s!=null&&r.s!=='fix'){x=+r.s>=2?{s:3,d:(r.d||{}).pa||''}:+r.s===1?{s:1}:null;break}}
-    let s=x&&x.s!=null?+x.s:auto(it);const S0=stepsOf(it);if(!S0.includes(s))s=S0.filter(v=>v<=s).pop()||0;return {s,d:(x&&x.d)||''}}
+    // rec 92: a group status set by hand holds until someone new joins the group; a signed copy uploaded after a hand-set Filled is Signed
+    const hand=!!(x&&x.s!=null)&&!(it.k==='rel'&&Array.isArray(x.m)&&mem(it).some(i=>!x.m.includes(i)));
+    let s=hand?+x.s:auto(it);const S0=stepsOf(it);if(hand&&s<2&&it.sign&&it.k!=='rel'){const u=upOf(it);if(u&&(+u.at||0)>(+x.at||0))s=2}if(!S0.includes(s))s=S0.filter(v=>v<=s).pop()||0;return {s,d:(hand&&x.d)||'',hand:hand&&it.k==='rel'}}
+  // Submitted comes after Signed on an item that is signed
+  const canStep=(it,st,v)=>!(v===3&&stepsOf(it).includes(2)&&st.s<2);
   const lateOf=(it,st)=>!!(it.due&&it.due<today()&&st.s<3);
   // ---------- folders
   function folders(L,B){L=L||items();B=B||PB();return FOLD.map(([f,n,dir])=>{const X=L.filter(x=>x.f===f&&x.k!=='none');const sub=X.filter(x=>stOf(x,B).s===3).length;const adv=!!(B.adv||{})[f];
-      return {f,n,dir,items:L.filter(x=>x.f===f),tot:X.length,sub,adv,done:X.length>0&&sub===X.length&&adv,due:dueN(15)}})}
+      return {f,n,dir,items:L.filter(x=>x.f===f),tot:X.length,sub,adv,done:sub===X.length&&adv,due:dueN(15)}})}
   // every open deadline: the folder's advisor date and each item's own
   function deadlines(L,B){L=L||items();B=B||PB();const out=[];for(const F of folders(L,B))if(!F.done&&F.due)out.push({id:'adv|'+F.f,f:F.f,n:`${F.n} · Share With Your Advisor`,due:F.due});
     for(const it of L)if(it.due&&stOf(it,B).s<3)out.push({id:it.id,f:it.f,n:it.n+(it.grp?' · '+it.grp.replace(/^(Location|Vendor) \d+ · /,''):''),due:it.due});
@@ -205,8 +215,8 @@
   .pbk-i{grid-template-columns:minmax(0,1fr)}.pbk-i .a{justify-content:flex-start}.pbk-f>summary .r{margin-left:0;flex:1 1 100%}.pbk-g label{margin-left:0}.pbk-link input{width:100%;max-width:none}.pbk-link{flex:1 1 100%}.pbk-due{white-space:normal}.pbk-f>summary{padding:10px 12px}.pbk-i,.pbk-g{padding-left:12px;padding-right:12px}.pbk-st{grid-template-columns:minmax(0,1fr)}.pbk-st .bs{justify-content:flex-start;padding-left:1.5px}.pbk-st button{width:auto;flex:1 1 0;max-width:82px}.pbk-st input[type=date]{grid-column:1;margin:6px 0 0;width:auto;justify-self:start}}`;
   function ensure(){if(document.getElementById('pbkCss'))return;const s=document.createElement('style');s.id='pbkCss';s.textContent=css;document.head.appendChild(s)}
   let hit=null;
-  const dueH=(d,late)=>d?`<span class="pbk-due${late?' late':''}">Due ${e(fmt(d))}</span>`:'';
-  function stH(it,st,ed){const S0=stepsOf(it);return `<div class="pbk-st" role="group" aria-label="Status, ${e(it.n)}"><div class="bs">${S0.map(v=>`<button type="button" class="${st.s===v?'on s'+v:''}" aria-pressed="${st.s===v}" ${ed?'':'disabled'} onclick="GrovePB.st(${q(it.id)},${v})">${ST[v]}</button>`).join('')}</div>${st.s===3?`<input type="date" aria-label="Submitted on, ${e(it.n)}" ${ed?'':'disabled'} value="${e(st.d||'')}" onchange="GrovePB.stD(${q(it.id)},this.value)">`:''}</div>`}
+  const dueH=(d,late)=>d?`<span class="pbk-due${late?' late':''}">Due ${e(fmt(d))}${late?lateT(d):''}</span>`:'';
+  function stH(it,st,ed){const S0=stepsOf(it);return `<div class="pbk-st" role="group" aria-label="Status, ${e(it.n)}"><div class="bs">${S0.map(v=>`<button type="button" class="${st.s===v?'on s'+v:''}" aria-pressed="${st.s===v}" ${ed&&canStep(it,st,v)?'':'disabled'} ${canStep(it,st,v)?'':'title="Signed Comes First"'} onclick="GrovePB.st(${q(it.id)},${v})">${ST[v]}</button>`).join('')}</div>${st.s===3?`<input type="date" aria-label="Submitted on, ${e(it.n)}" ${ed?'':'disabled'} value="${e(st.d||'')}" onchange="GrovePB.stD(${q(it.id)},this.value)">`:''}${st.hand?'<b style="font-size:11px">Set By Hand</b>':''}</div>`}
   function relH(it){const k=K();const W=[0,150,110,110,110],HD=['Name','As','Works','Status','Signed Copy'];const ed=canEd();
     const row=r=>`<tr class="${r.id?'r':''} ${k.rsel()===r.id&&r.id?'on':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}${r.gone?'<span class="cl-chip">No Longer In People</span>':''}</td><td>${e(r.as||'')}</td><td>${e(k.daysTxt(r.days||[]))}</td><td>${k.sc(k.rst(r)||1)}</td><td>${k.fileBtn(r)||(r.id&&ed&&k.rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`;
     return `<div class="pbk-rel">${k.tbl(W,HD,it.rel.map(row).join(''))}</div>`}
@@ -226,8 +236,8 @@
     return `<details class="pbk-opt" ${isOpen?'open':''} ontoggle="GroveClear.tog('${key}',this.open)"><summary><span class="car">▸</span>If Applicable<span class="cnt">${on.filter(t=>L.includes(t)).length} of ${L.length} On</span></summary><div class="ls">${L.map(t=>`<label><input type="checkbox" ${on.includes(t)?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.opt('${c}',${q(t)},this.checked)"> ${e(t)}</label>`).join('')}</div></details>`}
   function stripH(L,B,FS){const pl=SP().prodLevel();const done=FS.filter(F=>F.done).length;const nx=deadlines(L,B)[0];
     return `<div class="pbk-strip"><div class="lv l${pl}"><span class="k">Special Scenes</span>Level ${pl}<span class="pip" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=pl?'on':''}"></i>`).join('')}</span></div>
-      ${FS.map((F,i)=>`<button type="button" class="sg ${F.done?'done':''}" aria-label="${e(F.n)}, ${F.done?'done':F.sub+' of '+F.tot+' submitted'}" onclick="GrovePB.goF('${F.f}')"><span class="k">${i+1} · ${e(F.n)}</span><span class="v">${F.done?'✓ Done':`${F.sub} of ${F.tot}`}</span>${F.done?'':`<span class="bar"><i style="width:${F.tot?Math.round(100*F.sub/F.tot):0}%"></i></span>`}</button>`).join('')}
-      <div class="nx"><span class="v">${done} of 5 Folders Done</span>${nx?`<span class="k">Next Deadline</span><span class="v ${nx.due<today()?'amb':''}">${e(fmt(nx.due))}</span><span style="font:700 11.5px Lato,sans-serif">${e(nx.n)}</span>`:''}</div></div>`}
+      ${FS.map((F,i)=>`<button type="button" class="sg ${F.done?'done':''}" aria-label="${e(F.n)}, ${F.done?'done':F.tot?F.sub+' of '+F.tot+' submitted':'nothing to submit'}" onclick="GrovePB.goF('${F.f}')"><span class="k">${i+1} · ${e(F.n)}</span><span class="v">${F.done?'✓ Done':F.tot?`${F.sub} of ${F.tot}`:'&nbsp;'}</span>${F.done||!F.tot?'':`<span class="bar"><i style="width:${F.tot?Math.round(100*F.sub/F.tot):0}%"></i></span>`}</button>`).join('')}
+      <div class="nx"><span class="v">${done} of 5 Folders Done</span>${nx?`<span class="k">Next Deadline</span><span class="v ${nx.due<today()?'amb':''}">${e(fmt(nx.due))}${lateT(nx.due)}</span><span style="font:700 11.5px Lato,sans-serif">${e(nx.n)}</span>`:''}</div></div>`}
   function html(){ensure();const B=PB();const ed=canEd();const L=items();const FS=folders(L,B);const op=K().open;
     let h=stripH(L,B,FS);
     {const own=GroveDetails.can();h+=`<div class="pbk-adv">${[['advisor','Production Advisor'],['advisorEmail','Production Advisor Email']].map(([k,t])=>`<label><span>${t}</span><input ${k==='advisorEmail'?'type="email"':''} value="${e(GroveDetails.get(k))}" ${own?'':'disabled'} onchange="GroveDetails.set('${k}',this.value)"></label>`).join('')}</div>`}
@@ -235,8 +245,8 @@
     for(const F of FS){const key='pbk:'+F.f;const isOpen=op.has(key)?op.get(key):!F.done;let body='';let lg=null;
       let prev=null;for(const it of F.items){if(it.grp!==lg){if(prev&&prev.gcat)body+=optH(prev.gcat,B,ed);lg=it.grp;if(it.grp)body+=grpH(it,ed)}body+=itemH(it,B,ed);prev=it}if(prev&&prev.gcat)body+=optH(prev.gcat,B,ed);
       const late=!F.done&&F.due&&F.due<today();
-      h+=`<details class="pbk-f ${F.done?'done':''}" data-f="${F.f}" ${isOpen?'open':''} ontoggle="GroveClear.tog('${key}',this.open)"><summary><span class="car">▸</span>${F.done?'<span class="pbk-ck" aria-label="Done">✓</span>':''}<b>${e(F.n)}</b><span class="cnt">${F.sub} of ${F.tot} Submitted</span>
-        <span class="r" onclick="event.stopPropagation()">${F.due&&!F.done?`<span class="pbk-due${late?' late':''}">Share With Advisor by ${e(fmt(F.due))}</span>`:''}<label class="adv"><input type="checkbox" ${F.adv?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.adv('${F.f}',this.checked)"> Advisor Notified</label></span></summary>${body}</details>`}
+      h+=`<details class="pbk-f ${F.done?'done':''}" data-f="${F.f}" ${isOpen?'open':''} ontoggle="GroveClear.tog('${key}',this.open)"><summary><span class="car">▸</span>${F.done?'<span class="pbk-ck" aria-label="Done">✓</span>':''}<b>${e(F.n)}</b>${F.tot?`<span class="cnt">${F.sub} of ${F.tot} Submitted</span>`:''}
+        <span class="r" onclick="event.stopPropagation()">${F.due&&!F.done?`<span class="pbk-due${late?' late':''}">Share With Advisor by ${e(fmt(F.due))}${late?lateT(F.due):''}</span>`:''}<label class="adv"><input type="checkbox" ${F.adv?'checked':''} ${ed?'':'disabled'} onchange="GrovePB.adv('${F.f}',this.checked)"> Advisor Notified</label></span></summary>${body}</details>`}
     return h}
   function top(){const B=PB();const ed=canEd();const u=String(B.link||'').trim();
     return `<div class="pbk-link">${ed?`<input type="url" aria-label="Production Book folder in Drive" placeholder="Drive folder link" data-keep="pbk:link" value="${e(u)}" onchange="GrovePB.link(this.value)">`:''}${/^https:\/\//i.test(u)?`<a class="cl-btn" href="${e(u)}" target="_blank" rel="noopener">Open Drive Folder${window.GROVE_AR||''}</a>`:''}</div><button class="cl-btn o" onclick="GrovePB.zip()">Download Book</button>`}
@@ -317,8 +327,8 @@
   window.GrovePB={coiNeeds,pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it&&!kidOf(it)?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
     rows(){return items().filter(x=>x.k!=='none').map(x=>({f:x.f,doc:x.n+(x.grp?' · '+x.grp:''),key:x.id,form:x.form,on:true,grp:x.grp,it:x}))},
     permit(id){GroveShell.tool('clear','Permits');setTimeout(()=>GroveClear.ppick(id),250)},
-    st(id,v){if(!canEd())return;const it=itOf(id);if(!it||kidOf(it))return;{const ce=cerOf(it);if(ce&&(+v===3?ce.st<2:ce.st>1))GroveClear.coiSet(ce.id,'st',+v===3?2:1)}syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);const x={s:+v};if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o)})},
-    stD(id,v){if(!canEd())return;mut(o=>{const x=Object.assign({s:3},(o.it||{})[id]||{});x.s=3;x.d=v||today();o.it=Object.assign({},o.it,{[id]:x})})},
+    st(id,v){if(!canEd())return;const it=itOf(id);if(!it||kidOf(it))return;{const ce=cerOf(it);if(ce&&(+v===3?ce.st<2:ce.st>1))GroveClear.coiSet(ce.id,'st',+v===3?2:1)}syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);if(!canStep(it,cur,+v))return;const x={s:+v,at:Date.now()};if(it.k==='rel')x.m=mem(it);if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o)})},
+    stD(id,v){if(!canEd())return;mut(o=>{const it=itOf(id);const x=Object.assign({s:3},(o.it||{})[id]||{});x.s=3;if(it&&it.k==='rel')x.m=mem(it);x.d=v||today();o.it=Object.assign({},o.it,{[id]:x})})},
     adv(f,on){if(!canEd())return;syncF(f,()=>{const o=PB();o.adv=Object.assign({},o.adv,{[f]:on?1:0});putPB(o)})},
     link(v){mut(o=>{o.link=String(v||'').trim()})},
     opt(c,t,on){if(!canEd())return;mut(o=>{const s=new Set((o.opt||{})[c]||[]);if(on)s.add(t);else s.delete(t);o.opt=Object.assign({},o.opt,{[c]:[...s]})})},

@@ -95,7 +95,7 @@
     return n}
 
   // ---------- days
-  const DAYREC=['cs','trv','dpr','os','tkl','live','tmap','bbh','phsend'];
+  const DAYREC=['cs','trv','dpr','os','osk','tkl','live','tmap','bbh','phsend'];
   const DAYSENS=['dprpay','bbh'];
   /* map: {oldDay: newDay | null}. Records first gather what they hold, then land on their new numbers (a run of days
      shifting down by one never lands on itself). */

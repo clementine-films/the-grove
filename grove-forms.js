@@ -42,8 +42,10 @@
   const FIELDS=[['Person',[['name','Name'],['role','Role'],['email','Email'],['phone','Phone'],['addr','Address'],['guardian','Guardian'],['union','Union'],['credit','Credit']]],
     ['Production',[['title','Production'],['company','Company'],['producer','Producer'],['director','Director'],['dates','Shoot dates'],['today','Today’s date']]],
     ['Location',[['loc','Location'],['locAddr','Location address'],['owner','Owner'],['locDates','Location dates'],['fee','Fee']]],
-    ['Signing',[['sig','Signature'],['init','Initials']]]];
-  const SIGN={sig:'SIGN',init:'INITIAL'};
+    ['Signing',[['sig','Signature'],['init','Initials'],['sigP','Producer Signature'],['sigD','Director Signature']]]];
+  // rec 91: a place to sign on an uploaded PDF is the same field as on a form written here. The production's own line (Producer or
+  // Director) takes a stored signature; the other party's stays blank to sign.
+  const SIGN={sig:1,init:1,sigP:'Producer',sigD:'Director'};
   const LABEL=Object.fromEntries(FIELDS.flatMap(g=>g[1]));
   // a form written here: [Director], [Production], [Name]… in the wording are replaced with what The Grove knows.
   // Matching ignores case and punctuation; a bracket that names nothing known is left as typed.
@@ -56,11 +58,16 @@
   // party's, which always stays blank to sign by hand
   const prodRole=lab=>{const t=norm(lab);if(!t||/\b(owner|talent|performer|actor|crew member|parent|guardian|participant|releasor|licensor|witness|vendor)\b/.test(t))return null;if(/\bdirector\b/.test(t)&&!/\bdirector of\b/.test(t))return 'Director';if(/\b(co )?producers?\b|\bproduction\b|\bcompany\b/.test(t))return 'Producer';return null};
   const sigDay=at=>at?new Date(at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'';
-  // the production's lines on a form made here: [{k, lab, role}]
+  // rec 91: one list of signature lines. A line placed in the wording and the same line listed for the end are one line, and it prints
+  // where it was placed. [{k, lab, by}]: by = which placed line it is, so a signature already put on it moves there.
+  function endSigns(D){const free=((D&&D.rich)||[]).filter(b=>b.ln==='sig').map((b,i)=>({i,l:norm(b.lab||'Signature')}));
+    return ((D&&D.signs)||[]).map(x=>String(x).trim()).filter(Boolean).map((lab,i)=>{const j=free.findIndex(x=>x.l===norm(lab));const o={k:'s'+i,lab};if(j>=0)o.by=free.splice(j,1)[0].i;return o})}
+  // the production's lines on a form: [{k, lab, role, alt}]
   function prodLines(form){const D=(form&&form.doc)||{};const out=[];
-    if(D.t==='text'){(D.signs||[]).map(x=>String(x).trim()).filter(Boolean).forEach((lab,i)=>{const role=prodRole(lab);if(role)out.push({k:'s'+i,lab,role})});
-      if(D.rich)D.rich.filter(b=>b.ln==='sig').forEach((b,i)=>{const lab=String(b.lab||'Signature').trim();const role=prodRole(lab);if(role)out.push({k:'b'+i,lab,role})})}
+    if(D.t==='text'){const E=endSigns(D);E.forEach(x=>{if(x.by!=null)return;const role=prodRole(x.lab);if(role)out.push({k:x.k,lab:x.lab,role})});
+      if(D.rich)D.rich.filter(b=>b.ln==='sig').forEach((b,i)=>{const lab=String(b.lab||'Signature').trim();const role=prodRole(lab);const al=E.find(x=>x.by===i);if(role)out.push(Object.assign({k:'b'+i,lab,role},al?{alt:al.k}:{}))})}
     else if(D.t==='memo')(D.secs||[]).forEach((S,i)=>{const lab=String(S.sign||'').trim();const role=lab&&prodRole(lab);if(role)out.push({k:'m'+i,lab,role})});
+    if(!D.t){const n={};for(const x of (form&&form.flds)||[]){if(x.k!=='sigP'&&x.k!=='sigD')continue;const i=n[x.k]=(n[x.k]||0)+1;out.push({k:x.k+(i>1?i:''),lab:LABEL[x.k],role:SIGN[x.k]})}}
     return out}
   const TOKRE=()=>/\[([^\[\]\n]{1,40})\]/g;
   const TOKENS=FIELDS.filter(g=>g[0]!=='Signing').map(g=>[g[0],g[1].map(x=>x[1])]);
@@ -141,11 +148,13 @@
       else if(wm==='name'){let f=null;try{await fk();if(!fontP)fontP=Promise.all(['Lato-Regular','Lato-Bold','EBGaramond-SemiBold','EBGaramond-SemiBoldItalic'].map(n=>fetch('vendor/fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()})));doc.registerFontkit(window.fontkit);f=await doc.embedFont((await fontP)[3],{subset:true,features:NOLIG})}catch(e){f=await doc.embedFont(L.StandardFonts.TimesRomanItalic)}
         for(const p of pages){const b=p.getCropBox();p.drawText('Clementine Films',{x:b.x+26,y:b.y+18,size:11,font:f,color:L.rgb(0.741,0.318,0.012)})}}}
     catch(e){wmP=null;console.warn('watermark',e)}}
-  async function fill(form,vals,o){o=o||{};const {L,doc,S0}=await open(form);await stamp(doc,L,form.wm,null,form.wmc);const FF=await fonts(doc,true);const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica);const sf=FF?(t=>String(t==null?'':t)):safe;const F=doc.getForm();const pg=doc.getPages();vals=vals||{};
+  async function fill(form,vals,o){o=o||{};const {L,doc,S0}=await open(form);await stamp(doc,L,form.wm,null,form.wmc);const FF=await fonts(doc,true);const font=FF?FF.font:await doc.embedFont(L.StandardFonts.Helvetica);const sf=FF?(t=>String(t==null?'':t)):safe;const F=doc.getForm();const pg=doc.getPages();vals=vals||{};const nth={},inks={};
+    for(const l of prodLines(form)){const s=(o.sig||{})[l.k];if(s&&s.img)try{inks[l.k]=await doc.embedPng(fromB64(s.img))}catch(x){}}
     (form.flds||[]).forEach((f,i)=>{const p=pg[f.p];if(!p)return;const s=f.p===0?S0:p.getSize();const W=s.width,H=s.height;
       const w=f.w*W,h=Math.max(10,f.h*H),x=f.x*W,y=H-f.y*H-h;
-      // a place to sign or initial: left empty for the signature itself, with a small flag pointing at it
-      if(SIGN[f.k]){const t=SIGN[f.k],tw=font.widthOfTextAtSize(t,6.5)+8;const fx=x-tw-3>=((p.getCropBox().x)||0)+4?x-tw-3:x,fy=fx===x?y+h+1:y+Math.max(0,(h-10)/2);p.drawRectangle({x:fx,y:fy,width:tw,height:10,color:L.rgb(0.741,0.318,0.012)});p.drawText(t,{x:fx+4,y:fy+2.6,size:6.5,font,color:L.rgb(1,1,1)});return}
+      // a place to sign or initial: a fillable signature or initials field; the production's line takes its stored signature
+      if(SIGN[f.k]){const n=nth[f.k]=(nth[f.k]||0)+1;const sg=inks[f.k+(n>1?n:'')];if(sg){const k=Math.min(Math.max(h,24)/sg.height,(w-4)/sg.width);p.drawImage(sg,{x:x+2,y,width:sg.width*k,height:sg.height*k});return}
+        const tf=F.createTextField('g'+i+(f.k==='init'?'_initials':'_signature'));tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});tf.setFontSize(f.k==='init'?Math.min(12,h*.72):Math.min(14,h*.72));return}
       const v=sf(f.k.startsWith('x:')?(vals[f.k]??f.v??''):(vals[f.k]??''));
       const tf=F.createTextField('g'+i+'_'+f.k.replace(/[^a-zA-Z0-9]+/g,'_'));tf.setText(v);tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:o.cover?L.rgb(1,1,1):undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});let sz=Math.min(11,h*0.72);if(v){const tw=font.widthOfTextAtSize(v,sz);if(tw>w-5)sz=sz*(w-5)/tw}tf.setFontSize(Math.max(5.5,sz))});
     F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(safe(o.title||form.n||''));return doc.save({updateFieldAppearances:false})}
@@ -194,10 +203,10 @@
       const layout=(A,sz)=>{const lines=[];let line=[],x=0;const sw=(f)=>f.widthOfTextAtSize(' ',sz);
         for(const a of A){const w=a.b?a.w:a.f.widthOfTextAtSize(a.t,sz);const gap=line.length&&!a.g?sw(a.f||font):0;if(x+gap+w>CW&&line.length&&!a.g){lines.push(line);line=[{a,x:0,w}];x=w}else{line.push({a,x:x+gap,w,gap});x+=gap+w}}
         if(line.length)lines.push(line);return lines};
-      let pi=0,si=0;const marks=[];
+      let pi=0,si=0;const marks=[],EN=endSigns(D);
       for(const blk of D.rich){
         if(blk.ln){const lab=sf(blk.lab||(blk.ln==='sig'?'Signature':blk.ln==='ini'?'Initials':'Date')).trim();
-          if(blk.ln==='sig'){if(y-58<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;const sg=await sigAt('b'+(si++),lab);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=22}
+          if(blk.ln==='sig'){if(y-58<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;const at=si++,al=EN.find(x=>x.by===at);const sg=await sigAt('b'+at,lab)||(al?await sigAt(al.k,lab):null);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=22}
           else{const w=blk.ln==='ini'?110:170;if(y-48<M)page();y-=30;pg.drawRectangle({x:M,y,width:w,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});if(blk.ln==='ini'){const tf=F.createTextField('g'+(fi++)+'_initials');tf.addToPage(pg,{x:M+2,y:y+1,width:w-4,height:20,font,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:K});tf.setFontSize(12)}else field('date',M+2,y+1,w-4,14,'');y-=20}
           continue}
         const st=blk.s||'b',sz=SZ[st]||10.5,LH=sz*(st==='b'?1.48:1.25);const A=words(blk);
@@ -211,7 +220,7 @@
             if(a.s){const xs=prev&&prev.a.s&&it.gap?M+it.x-it.gap:M+it.x;pg.drawRectangle({x:xs,y:y-sz+sz*0.3,width:x1-xs,height:th,color:K})}}
           y-=LH}
         if(st==='t'){y-=6;pg.drawRectangle({x:M,y,width:CW,height:1.5,color:K});y-=18}else y-=st==='h'?4:5}
-      {let si2=0;for(const lab of (D.signs||[]).map(x=>sf(x).trim()).filter(Boolean)){if(y-62<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;const sg=await sigAt('s'+(si2++),lab);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=22}}
+      {for(const EL1 of EN){if(EL1.by!=null)continue;const lab=sf(EL1.lab).trim();if(!lab)continue;if(y-62<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;const sg=await sigAt(EL1.k,lab);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=22}}
       // initials at the foot of every page
       if(D.initAll){const P=doc.getPages();const left=(form.wm==='stamp'||form.wm==='open')&&form.wmc==='br';P.forEach((p,i)=>{const w=90,x=left?M+bold.widthOfTextAtSize('Initials',8)+6:W-M-w,yy=30;p.drawRectangle({x,y:yy,width:w,height:0.9,color:K});p.drawText('Initials',{x:x-bold.widthOfTextAtSize('Initials',8)-6,y:yy+2,size:8,font:bold,color:K});const tf=F.createTextField('g'+(fi++)+'_initials_p'+(i+1));tf.addToPage(p,{x:x+2,y:yy+1,width:w-4,height:18,font,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:K});tf.setFontSize(11)})}
       await stamp(doc,L,form.wm,null,form.wmc);F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||'Form'));return doc.save({updateFieldAppearances:false})}

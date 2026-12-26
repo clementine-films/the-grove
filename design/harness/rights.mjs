@@ -110,6 +110,6 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>GroveShell.tool('rights','Chain'));await w(1200);await shot('r9-chain-after');
   await page.reload();await page.waitForFunction(()=>document.querySelector('.rt-top h1'),null,{timeout:40000});await w(1500);
   ok('refresh returns to Rights',await ev(()=>document.querySelector('.rt-top h1').textContent==='Chain of Title'));
-  ok('hub tile not Coming',await ev(()=>GroveRights.sub(GroveShell.handle()).startsWith('Cleared for')));
+  ok('hub tile not Coming',await ev(()=>/cleared for|no scope/i.test(GroveRights.sub(GroveShell.handle()))));
   ok('no page errors',!errs.length);
 };

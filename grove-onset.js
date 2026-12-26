@@ -44,7 +44,15 @@
   const blankDay=()=>({takes:[],chars:{},notes:'',who:{},in:{},printed:{},camh:{},cards:{},rolls:{},snd:{h:{},files:null,wish:[],by:'',t:''},
     eq:{t:{},x:[],by:{},loss:[]},loc:{},inc:[],skins:{},log:{},logNote:'',un:[],cf:{}});
   // takes = the one take log: this side's and the Day Tracker's, as one list (grove-takes.js); saving puts each part back on its own side
-  function rec(d){const h=H();const r=h&&h.get('os~'+d);const o=Object.assign(blankDay(),r&&r.d?clone(r.d):{});if(h&&r!==undefined){const V=GroveTakes.view(h,d,camIds());o.takes=V.takes;o._v=JSON.stringify(V.takes);o._h=V.hid}return o}
+  function rec(d){const h=H();const r=h&&h.get('os~'+d);const o=Object.assign(blankDay(),r&&r.d?clone(r.d):{});if(h&&r!==undefined){const V=GroveTakes.view(h,d,camIds());o.takes=V.takes;o._v=JSON.stringify(V.takes);o._h=V.hid}return overlay(+d,o)}
+  // the drive ticks of the day's cards (Dec 21, hers): the On-Set record's, ticked on the reports or on Post Schedule's Hand-off, by anyone
+  // who may edit either. Kept beside the day (osk~D {cam:{A:{card:{d1:1|0}}}, snd:{card:{d1:1|0}}}); a day's older ticks count until changed
+  const tkr=d=>{const h=H();const r=h&&h.get('osk~'+d);return (r&&r.d)||{}};
+  const tkCan=()=>{const h=H();return !!h&&h.canEdit(['onset','postsch'])};
+  const tkOn=(x,q)=>{const o=Object.assign({},x||{});for(const k in q||{}){if(q[k])o[k]=o[k]||1;else delete o[k]}return o};
+  function overlay(d,o){const q=tkr(d).cam||{};for(const c in q)for(const n in q[c]){const X=o.cards[c]||{};if(X[n]||o.takes.some(t=>(t.cams||[]).includes(c)&&String(((t.cm||{})[c]||{}).card||'').trim()===n)){o.cards[c]=o.cards[c]||{};o.cards[c][n]=tkOn(X[n],q[c][n])}}return o}
+  function tkPut(d,kind,c,n,k,on){if(!tkCan()||!/^d\d+$/.test(k))return false;const h=H();const o=clone(tkr(d));if(kind==='cam'){o.cam=o.cam||{};o.cam[c]=o.cam[c]||{};o.cam[c][n]=Object.assign({},o.cam[c][n]||{},{[k]:on?1:0})}else{o.snd=o.snd||{};o.snd[n]=Object.assign({},o.snd[n]||{},{[k]:on?1:0})}
+    return h.put('osk~'+d,{t:'osk',ar:'base',w:['onset','postsch'],d:o})}
   function put(d,o){const h=H();if(!h||!canEdit())return false;return h.put('os~'+d,{t:'os',ar:'onset',w:['onset'],d:GroveTakes.split(h,d,o)})}
   function mut(d,fn,keep){if(!canEdit()){toast('You can view On-Set Paperwork, not change it');return}const o=rec(d);if(fn(o)===false)return;put(d,o);if(!keep)render()}
   const defCfg=()=>({cams:[{id:'A',fmt:(typeof SEQ!=='undefined'&&SEQ.t&&SEQ.t.fmt==='Film')?'Film':'Digital',lvl:'simple'}],tk:5,xp:0,who:{},er:{steward:'',kit:'',school:''},pk:{},snd:{rec:'',rate:''}});
@@ -149,7 +157,7 @@
     for(const n of Object.keys(o.cards[cam]||{}).concat(Object.keys(o.rolls[cam]||{})))if(!L.includes(n)&&String(n).trim())L.push(n);return L}
 
   // the sound card's drive ticks live on the Sound Report (1.8, Shoot 74); before that they were ticked in Post Schedule › Hand-off
-  function sdk(d,s){if(s&&s.dk)return s.dk;const n=String(((s&&s.h)||{}).card||'').trim();if(!n)return {};try{const R=window.GrovePost?GrovePost.rec():null;return Object.assign({},((R&&R.sd)||{})[d+':'+n]||{})}catch(x){return {}}}
+  function sdk(d,s){const n=String(((s&&s.h)||{}).card||'').trim();const q=n?(tkr(d).snd||{})[n]:null;if(s&&s.dk)return q?tkOn(s.dk,q):s.dk;if(!n)return {};let b={};try{const R=window.GrovePost?GrovePost.rec():null;b=Object.assign({},((R&&R.sd)||{})[d+':'+n]||{})}catch(x){}return tkOn(b,q)}
   // ---------- sound: room tone pre-listed per set (a scene with no set yet: its location)
   function setsOf(d){const out=[];for(const sc of scenesOf(d)){const s=S[sc]||{};const n=String(s.set||'').trim()||s.loc;if(!n)continue;const k=(s.loc||'')+'|'+n;if(!out.some(x=>x.k===k))out.push({k,n,loc:s.loc||''})}
     for(const x of out)if(x.loc&&out.some(y=>y!==x&&y.n===x.n))x.n+=`, ${x.loc}`;return out.length?out:locsOf(d).map(n=>({k:n,n,loc:n}))}
@@ -404,18 +412,40 @@
     return h}
 
   // ---------- Location Condition
+  /* rec 96: on an NYU production this walkthrough is the one place a location's condition is recorded, and the Production Book's Location
+     Condition Report reads it. What NYU asks beside the rooms is kept per location (osc~loc~<name> {n, a:{…}}); a room ticked Damage gives
+     its name, notes and photo to the report. Answers given in Fill before this count until they're changed here. */
+  const oid=n=>'osc~loc~'+encodeURIComponent(n).replace(/\./g,'%2E');
+  const crOn=n=>{try{return GroveShell.isNYU()&&!!window.GrovePB&&[GrovePB.PERM[0],GrovePB.PERM[1]].includes(GrovePB.permOf(n))}catch(x){return false}};
+  const CRQ=['wt','pw','pl','pe','pp','dc','dw','dl','dd','dq'];
+  const crWas=n=>{const h=H();const r=h&&h.get('nyf~cr:'+n);const o=(r&&r.d&&r.d.a)||{};const out={};for(const k of CRQ)if(o[k]!=null&&o[k]!==''&&!(Array.isArray(o[k])&&!o[k].some(Boolean)))out[k]=clone(o[k]);return out};
+  const crOwn=n=>{const h=H();const r=h&&h.get(oid(n));return clone((r&&r.d&&r.d.a)||{})};
+  const crRaw=n=>Object.assign(crWas(n),crOwn(n));
+  function cond(n){const h=H();const A=crRaw(n);const R=[];if(h)for(const r of h.all('os').sort((x,y)=>(+x.id.split('~')[1])-(+y.id.split('~')[1]))){const x=((r.d||{}).loc||{})[n];for(const q of (x&&x.rooms)||[])R.push(q)}
+    const side=(dm,nt,ph,wh,ds,pics)=>{const L=R.filter(q=>q[dm]);return {[wh]:A[wh]||[...new Set(L.map(q=>String(q.r||'').trim()).filter(Boolean))].join(', '),[ds]:A[ds]||L.filter(q=>String(q[nt]||'').trim()).map(q=>[String(q.r||'').trim(),String(q[nt]).trim()].filter(Boolean).join(': ')).join('\n'),[pics]:[...new Set((A[pics]||[]).concat(L.map(q=>q[ph]?'img~'+q[ph]:'').filter(Boolean)))]}};
+    return Object.assign({wt:A.wt||'',pw:A.pw||[false,false],dc:A.dc||'',dw:A.dw||[false,false]},side('bd','b','bp','pl','pe','pp'),side('ad','a','ap','dl','dd','dq'))}
+  function condSet(n,k,v){if(!canEdit()){toast('You can view On-Set Paperwork, not change it');return}const o=crOwn(n);if(v==null||v===''||(Array.isArray(v)&&!v.some(Boolean))){if(k in crWas(n))o[k]=Array.isArray(v)?[]:'';else delete o[k]}else o[k]=v;H().put(oid(n),{t:'osc',ar:'base',w:['onset'],d:{n,a:o}});render()}
+  function crHTML(n){if(!crOn(n))return '';const C=cond(n),A=crRaw(n),h=H();const q=a(n);
+    const sel=(k,l,L)=>`<label class="os-fl"><span>${l}</span><select data-k="cr:${k}" aria-label="${l}" ${dis()} onchange="GroveOnset.cr(${q},'${k}',this.value)"><option value=""></option>${L.map(([v,t])=>`<option value="${v}" ${C[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+    const tk=(k,l,L)=>`<div class="os-fl"><span>${l}</span><div class="os-row" style="margin:4px 0 0;gap:14px">${L.map((t,i)=>`<label style="display:inline-flex;gap:6px;align-items:center">${tick(C[k][i],`GroveOnset.crTk(${q},'${k}',${i})`,t)} ${t}</label>`).join('')}</div></div>`;
+    const tx=(k,l,area)=>`<label class="os-fl ${area?'w':''}"><span>${l}</span>${area?`<textarea data-k="cr:${k}" aria-label="${l}" ${dis()} onchange="GroveOnset.cr(${q},'${k}',this.value)">${e(C[k])}</textarea>`:inp('cr:'+k,C[k],`GroveOnset.cr(${q},'${k}',this.value)`,{label:l})}</label>`;
+    const pics=(k,l)=>`<div class="os-fl w"><span>${l}</span><div class="os-row" style="margin:4px 0 0">${C[k].map(id=>{const r=h&&h.get(id);const own=(A[k]||[]).includes(id);return r&&r.d&&r.d.u?`<span style="display:inline-flex;align-items:center;gap:2px"><img src="${e(window.GroveImg?GroveImg.urlOf(r):r.d.u)}" alt="Photo" style="height:54px">${own&&canEdit()?`<button class="os-mini" aria-label="Remove photo" onclick="GroveOnset.crPhRm(${q},'${k}',${a(id)})">✕</button>`:''}</span>`:''}).join('')}${canEdit()?`<button class="os-mini" onclick="GroveOnset.crPh(${q},'${k}')">Photo</button>`:''}</div></div>`;
+    return `<h2 class="os-h2">NYU Condition Report</h2><div class="os-form">${sel('wt','Excessive Wear and Tear',[['YES','Yes'],['NO','No']])}</div>
+      <h2 class="os-h2">Pre-Existing Damage</h2><div class="os-form">${tk('pw','When It Was Identified',['During the Location Scout','On Arrival'])}${tx('pl','Where in the Location')}${tx('pe','Description of the Damage',1)}${pics('pp','Photos of the Damage (at Least 2)')}</div>
+      <h2 class="os-h2">Damage During Production</h2><div class="os-form">${sel('dc','Caused by the Production',[['YES','Yes'],['NO','No'],['NOT SURE','Not Sure']])}${tk('dw','When It Was Identified',['During Production','At Wrap'])}${tx('dl','Where in the Location')}${tx('dd','Description of the Damage',1)}${pics('dq','Photos of the Damage (at Least 2)')}</div>`}
   function locHTML(){const d=day;const o=rec(d);const L=locsOf(d);let h=top('Location Condition','loc',printBtns('loc'));
     if(!L.length)return h+empty('No location on this day yet.');
     if(!L.includes(locSel))locSel=L[0];const x=o.loc[locSel]||{rooms:[]};const n=locSel;const lo=LOCS[n]||{};
     h+=L.length>1?`<div class="os-tabs">${L.map(k=>`<button class="${k===locSel?'on':''}" onclick="GroveOnset.locSel(${a(k)})">${e(k)}</button>`).join('')}</div>`:'';
     h+=`<p class="os-lead"><b>${e(n)}</b>${lo.address?' · '+e(lo.address):''}</p>`;
     const ph=(r,k)=>`${r[k]&&GI()&&GI().has(r[k])?`<button class="os-thumb" onclick="GroveOnset.photoView(${a(r[k])})"><img data-osimg="${e(r[k])}" alt="Photo"></button>`:''}${canEdit()?`<button class="os-mini" onclick="GroveOnset.locPhoto(${a(n)},${a(r.id)},'${k}')">${r[k]?'Replace':'Photo'}</button>`:''}`;
+    const cr=crOn(n),dm=(r,k,l)=>cr?`<label style="display:inline-flex;gap:6px;align-items:center;margin-top:5px;font-weight:700">${tick(r[k],`GroveOnset.roomDm(${a(n)},${a(r.id)},'${k}')`,l)} Damage</label>`:'';
     h+=`<table class="os-t"><thead><tr><th style="width:16%">Room / Area</th><th>Before · Notes</th><th style="width:120px">Before Photo</th><th>After · Notes</th><th style="width:120px">After Photo</th><th style="width:26px"></th></tr></thead><tbody>${(x.rooms||[]).map(r=>{const f=k=>`GroveOnset.room(${a(n)},${a(r.id)},'${k}',this.value)`;
-      return `<tr><td>${inp('rm'+r.id+':r',r.r,f('r'),{label:'Room'})}</td><td>${inp('rm'+r.id+':b',r.b,f('b'),{label:'Before notes'})}</td><td>${ph(r,'bp')}</td><td>${inp('rm'+r.id+':a',r.a,f('a'),{label:'After notes'})}</td><td>${ph(r,'ap')}</td><td class="os-x">${canEdit()?`<button aria-label="Remove room" onclick="GroveOnset.roomDel(${a(n)},${a(r.id)})">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="6" class="os-none">No rooms yet.</td></tr>`}</tbody></table>
+      return `<tr><td>${inp('rm'+r.id+':r',r.r,f('r'),{label:'Room'})}</td><td>${inp('rm'+r.id+':b',r.b,f('b'),{label:'Before notes'})}${dm(r,'bd','Before damage')}</td><td>${ph(r,'bp')}</td><td>${inp('rm'+r.id+':a',r.a,f('a'),{label:'After notes'})}${dm(r,'ad','After damage')}</td><td>${ph(r,'ap')}</td><td class="os-x">${canEdit()?`<button aria-label="Remove room" onclick="GroveOnset.roomDel(${a(n)},${a(r.id)})">×</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="6" class="os-none">No rooms yet.</td></tr>`}</tbody></table>
       <div class="os-row"><button class="os-b" ${dis()} onclick="GroveOnset.roomAdd(${a(n)})">+ Room</button></div>`;
     const f=k=>`GroveOnset.locF(${a(n)},'${k}',this.value)`;
     h+=`<div class="os-hf" style="margin-top:12px"><b class="os-k">Location contact sign-off</b><label class="os-f"><span>Name</span>${inp('lc:who',x.who!=null?x.who:'',f('who'),{w:'180px',ph:lo.contact||'',label:'Location contact'})}</label><label class="os-f"><span>Before · time</span>${inp('lc:bt',x.bt!=null?clk(x.bt):'',f('bt'),{w:'90px',label:'Before sign-off time'})}</label><label class="os-f"><span>After · time</span>${inp('lc:at',x.at!=null?clk(x.at):'',f('at'),{w:'90px',label:'After sign-off time'})}</label></div>`;
-    return h}
+    return h+crHTML(n)}
 
   // ---------- Incident Reports
   const INCF=[['t','Time','time'],['where','Where it happened'],['who','Who was involved'],['what','What happened','area'],['inj','Injuries','area'],['aid','First aid given · by whom'],['ems','911 / emergency services called?'],['wit','Witnesses'],['rep','Reported to (school, insurance, location) · when'],['fu','Follow-up','area'],['by','Report filled by']];
@@ -730,9 +760,9 @@
   // phones are only there once the contact record is in
   const ctReady=async()=>{const h=H();if(h&&h.sensCan('contact','v'))try{await h.sensLoad('contact')}catch(x){}};
   // ---------- photos
-  function photo(cb){if(!canEdit()&&!pcCan('e'))return;const i=document.createElement('input');i.type='file';i.accept='image/*';
+  function photo(cb,ar){if(!canEdit()&&!pcCan('e'))return;const i=document.createElement('input');i.type='file';i.accept='image/*';
     i.onchange=async()=>{const f=i.files&&i.files[0];if(!f||!GI())return;let o=null;try{o=await GI().shrink(f,'photo')}catch(x){toast('This file can’t be opened here. Save it as JPG or PNG and try again.');return}
-      if(!o){toast('This image is too detailed to keep. Try a smaller photo.');return}const id='i'+nid();H().put('img~'+id,{t:'img',ar:'onset',w:['onset'],d:{u:o.u,w:o.w,h:o.h,n:String(f.name||'').slice(0,120),k:'os',at:Date.now()}});cb(id);H().flush()};i.click()}
+      if(!o){toast('This image is too detailed to keep. Try a smaller photo.');return}const id='i'+nid();H().put('img~'+id,{t:'img',ar:ar||'onset',w:['onset'],d:{u:o.u,w:o.w,h:o.h,n:String(f.name||'').slice(0,120),k:'os',at:Date.now()}});cb(id);H().flush()};i.click()}
 
   // ---------- actions
   // Wrap's Close-Out: one entry per day that has anything left (a day not started yet has nothing)
@@ -750,7 +780,9 @@
     cardsAll(){const h=H();const out=[];const c=cfg();for(const d of days()){const r=h&&h.get('os~'+d);if(!r)continue;const o=rec(d);
         for(const cm of c.cams){if(cm.fmt==='Film')continue;for(const n of usedCards(o,cm.id)){const x=((o.cards[cm.id]||{})[n])||{};out.push({d,kind:'cam',cam:cm.id,n,x})}}
         const sc=String(((o.snd||{}).h||{}).card||'').trim();if(sc)out.push({d,kind:'snd',n:sc,x:sdk(d,o.snd)})}return out},
-    cardSet(d,cam,n,k){if(!canEdit()||!/^d\d+$/.test(k))return;mut(+d,o=>{const X=o.cards[cam]=o.cards[cam]||{};const x=X[n]=Object.assign({},X[n]||{});x[k]=!x[k]})},
+    tkCan,
+    // a tick from Hand-off (cam: which camera; none for a sound card)
+    cardSet(d,cam,n,k){if(cam){tkPut(+d,'cam',cam,n,k,!((rec(+d).cards[cam]||{})[n]||{})[k])}else{const s=sound(+d);if(String((s.h||{}).card||'').trim()!==n)return;tkPut(+d,'snd','',n,k,!sdk(+d,s)[k])}render()},
     sndRate(){const c=cfg();return (c.snd&&c.snd.rate)||''},camFmt(){return cfg().cams.map(x=>x.fmt).filter((v,i,A)=>A.indexOf(v)===i).join(' · ')},
     hasDay(d){const h=H();return !!(h&&h.get('os~'+d))},
     wrapFacts,incOpen(d,id){day=+d;incSel=id;GroveShell.tool('onset','Incident Reports')},
@@ -788,11 +820,11 @@
     camHd(i,k,v){mutCfg(c=>{if(!c.cams[i])return false;const x=c.cams[i].hd=Object.assign({},c.cams[i].hd||{});if(String(v).trim())x[k]=String(v).trim();else delete x[k]})},
     cardDel(c,n){mut(day,o=>{for(const K of ['cards','rolls'])if(o[K][c]&&o[K][c][n]){o[K][c]=Object.assign({},o[K][c]);delete o[K][c][n]}})},
     cm(tid,c,k,v){mut(day,o=>{const t=o.takes.find(x=>x.id===tid);if(!t)return false;t.cm=t.cm||{};t.cm[c]=Object.assign({},t.cm[c]||{},{[k]:String(v)})},k!=='card')},
-    card(c,n,k,v){mut(day,o=>{const X=o.cards[c]=o.cards[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(/^d\d+$/.test(k)||['chk','clr'].includes(k)){x[k]=!x[k];if(k==='chk'&&x.chk&&x.t==null&&isToday(day))x.t=nowMin()}else if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 1:30 PM');return false}x.t=t}else x[k]=v})},
+    card(c,n,k,v){if(/^d\d+$/.test(k)&&canEdit()){tkPut(day,'cam',c,n,k,!((rec(day).cards[c]||{})[n]||{})[k]);render();return}mut(day,o=>{const X=o.cards[c]=o.cards[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(/^d\d+$/.test(k)||['chk','clr'].includes(k)){x[k]=!x[k];if(k==='chk'&&x.chk&&x.t==null&&isToday(day))x.t=nowMin()}else if(k==='t'){const t=parseT(v);if(t===undefined){toast('Type a time like 1:30 PM');return false}x.t=t}else x[k]=v})},
     roll(c,n,k,v){mut(day,o=>{const X=o.rolls[c]=o.rolls[c]||{};const x=X[n]=Object.assign({},X[n]||{});if(['can','rec','scan'].includes(k))x[k]=!x[k];else x[k]=v})},
     // sound
     sndH(k,v){mut(day,o=>{const s=sound(day,o);if(k==='$by')s.by=v;else if(k==='$t'){const t=parseT(v);if(t===undefined){toast('Type a time like 7:10 PM');return false}s.t=t}else s.h=Object.assign({},s.h,{[k]:v});o.snd=s},true)},
-    sndDk(k){mut(day,o=>{const s=sound(day,o);const x=Object.assign({},sdk(day,s));if(x[k])delete x[k];else x[k]=1;s.dk=x;o.snd=s})},
+    sndDk(k){if(!canEdit())return;{const s=sound(day);const n=String((s.h||{}).card||'').trim();if(n){tkPut(day,'snd','',n,k,!sdk(day,s)[k]);render();return}}mut(day,o=>{const s=sound(day,o);const x=Object.assign({},sdk(day,s));if(x[k])delete x[k];else x[k]=1;s.dk=x;o.snd=s})},
     file(i,k,v){mut(day,o=>{const s=sound(day,o);const f=s.files[i];if(!f)return false;if(k==='circ')f.circ=!f.circ;else f[k]=v;if(k==='desc')f.ed=1;o.snd=s},k!=='circ'&&k!=='type'&&k!=='f')},
     fileAdd(focus){mut(day,o=>{const s=sound(day,o);const last=[...s.files].reverse().find(f=>String(f.f||'').trim());let nx='';if(last){const m=String(last.f).match(/^(.*?)(\d+)(\D*)$/);if(m)nx=m[1]+String(+m[2]+1).padStart(m[2].length,'0')+m[3]}
       const pv=s.files.at(-1)||{};s.files.push({id:nid(),f:nx,sc:pv.sc||'',type:'',desc:'',mic:pv.mic||'',len:'',circ:false,note:''});o.snd=s});const n=sound(day).files.length-1;fk={k:'f'+n+':'+(focus||'f')};restoreFocus()},
@@ -819,6 +851,12 @@
     locSel(n){locSel=n;render()},
     roomAdd(n){mut(day,o=>{const x=o.loc[n]=o.loc[n]||{rooms:[]};x.rooms=x.rooms||[];x.rooms.push({id:nid(),r:'',b:'',a:'',bp:'',ap:''})});const r=rec(day).loc[n].rooms.at(-1);fk={k:'rm'+r.id+':r'};restoreFocus()},
     room(n,id,k,v){mut(day,o=>{const r=((o.loc[n]||{}).rooms||[]).find(y=>y.id===id);if(!r)return false;r[k]=v},true)},
+    cond,cr:condSet,
+    roomDm(n,id,k){mut(day,o=>{const r=((o.loc[n]||{}).rooms||[]).find(y=>y.id===id);if(!r)return false;if(r[k])delete r[k];else r[k]=1})},
+    crTk(n,k,i){const v=(crRaw(n)[k]||[false,false]).slice();v[i]=!v[i];condSet(n,k,v)},
+    crPh(n,k){photo(id=>condSet(n,k,(crRaw(n)[k]||[]).concat(['img~'+id])),'base')},
+    crPhRm(n,k,id){condSet(n,k,(crRaw(n)[k]||[]).filter(x=>x!==id));if(canEdit()&&id.startsWith('img~'))H().remove(id)},
+    locAt(n){locSel=n;for(const d of days())if(locsOf(d).includes(n)){day=+d;break}render()},
     roomDel(n,id){mut(day,o=>{const x=o.loc[n];if(x)x.rooms=(x.rooms||[]).filter(y=>y.id!==id)})},
     locPhoto(n,id,k){photo(pid=>mut(day,o=>{const r=((o.loc[n]||{}).rooms||[]).find(y=>y.id===id);if(r)r[k]=pid}))},
     locF(n,k,v){mut(day,o=>{const x=o.loc[n]=o.loc[n]||{rooms:[]};if(k==='bt'||k==='at'){const t=parseT(v);if(t===undefined){toast('Type a time like 8:05 AM');return false}x[k]=t}else x[k]=v},k==='who')},

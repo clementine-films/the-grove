@@ -51,7 +51,7 @@ export default async (page,ok,shot,errs)=>{
   ok('re-enter keeps festival view',await vOn()==='Festival');
   await page.reload();await page.waitForFunction(()=>document.querySelector('.cr-top h1'),null,{timeout:30000});await w(1500);
   if(!(await ev(()=>document.querySelector('.cr-top h1').textContent==='Credit List'))){await ev(()=>GroveCredits.go('Credit List'));await w(600)}
-  ok('refresh opens full view',await vOn()==='Full');
+  ok('refresh keeps the version she was on',await vOn()==='Festival');
   await click('.cr-ver button:text-is("Festival")');await w(500);ok('ticks kept after refresh',(await M(true)).crawl.filter(x=>x.k==='p').length===1);
   ok('drag handles back in full view',await (async()=>{await click('.cr-ver button:text-is("Full")');await w(400);return (await page.locator('.cr-h').count())>0})());
 };

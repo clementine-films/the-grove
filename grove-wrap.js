@@ -77,7 +77,10 @@
     n.os=F.os.reduce((s,x)=>s+x.miss.length,0);
     n.ld=F.os.reduce((s,x)=>s+x.loss.filter(l=>!R.ld[l.k]).length,0);
     n.inc=F.os.reduce((s,x)=>s+x.inc.filter(i=>!R.inc[i.id]).length,0);
-    n.all=Object.values(n).reduce((s,v)=>s+v,0);return n}
+    n.close=R.close&&R.close<today()&&Object.values(n).some(v=>v>0)?1:0; // rec 134: a close-out date that has passed is open too
+    n.all=Object.values(n).reduce((s,v)=>s+v,0);n.ppl=F.sig.filter(r=>!r.ag).reduce((s,r)=>s+(r.count||1),0);n.agr=F.sig.filter(r=>r.ag).length;return n}
+
+  const badge=GroveCache.once(()=>counts(facts()).all);
 
   // ---------- helpers for the page
   const open=new Map();
@@ -94,35 +97,37 @@
     const left=R.close?diff(t,R.close):null;firstOpen=null;
     let o=`<div class="wr-top"><h1>Close-Out</h1><div class="sp"><button class="wr-btn" onclick="GroveWrap.printClose()">Print</button></div></div>`;
     o+=`<div class="wr-sum"><span><b>${n.all}</b>open</span><label class="wr-cb">Close by <input type="date" class="wr-fld" data-k="close" aria-label="Close by" value="${e(R.close)}" ${ed?'':'disabled'} onchange="GroveWrap.set('close',this.value)"></label>${left!=null?`<span class="${left<0?'bad':''}"><b>${Math.abs(left)}</b>${left<0?(Math.abs(left)===1?'day late':'days late'):(left===1?'day left':'days left')}</span>`:''}${lastDay()?`<span class="r">Last shoot day <b class="sm">${e(wmd(lastDay()))}</b></span>`:''}</div>`;
-    let g='';
+    // rec 109: the section with the soonest date comes first (one with something past its date opens first), then the ones with no date
+    const SX=[];const sec=(key,d,fn)=>SX.push({key,d:d||'',fn,i:SX.length});const soon1=L=>L.filter(Boolean).sort()[0]||'';let g='';
     // deadlines she types (her own; the close date sits above)
     {const L=R.dl.slice().sort((x,y)=>(x.done-y.done)||((x.d||'9')<(y.d||'9')?-1:1));const nx=L.find(x=>!x.done&&x.d);
       const row=x=>`<tr class="${x.done?'dn':''}"><td><input type="checkbox" class="wr-ck" aria-label="Done" ${x.done?'checked':''} ${ed?'':'disabled'} onchange="GroveWrap.dl(${a(x.id)},'done',this.checked)"></td><td><input class="wr-in b" data-k="dl:${e(x.id)}:n" aria-label="Deadline" value="${e(x.n)}" ${ed?'':'disabled'} onchange="GroveWrap.dl(${a(x.id)},'n',this.value)"></td><td><input type="date" class="wr-fld" aria-label="Date" value="${e(x.d||'')}" ${ed?'':'disabled'} onchange="GroveWrap.dl(${a(x.id)},'d',this.value)"></td><td>${!x.done&&late(x.d)?tag('LATE'):''}</td><td class="act">${ed?`<button class="wr-x" aria-label="Delete" onclick="GroveWrap.dlDel(${a(x.id)},this)">✕</button>`:''}</td></tr>`;
       const add=ed?`<tr><td></td><td colspan="4"><input class="wr-add" aria-label="Add a deadline" placeholder="Add a deadline…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveWrap.dlAdd(this.value)"></td></tr>`:'';
-      if(L.length||ed)g+=grp('dl','Deadlines',L.length?(n.dl?`${n.dl} open${nx?' · next '+md(nx.d):''}`:'all done'):'',tbl([44,null,170,80,40],['','Deadline','Date','',''],L.map(row).join('')+add),'',n.dl>0||!L.length)}
+      if(L.length||ed)sec('dl',soon1(L.filter(x=>!x.done).map(x=>x.d)),()=>grp('dl','Deadlines',L.length?(n.dl?`${n.dl} open${nx?' · next '+md(nx.d):''}`:'all done'):'',tbl([44,null,170,80,40],['','Deadline','Date','',''],L.map(row).join('')+add),'',n.dl>0||!L.length))}
     if(F.sig.length){const order=['Cast','Featured Extras','Background','Locations','Crew Deal Memos'];const L=F.sig.slice().sort((x,y)=>order.indexOf(x.g)-order.indexOf(y.g)||(x.n===y.n?0:x.n<y.n?-1:1)||(x.ag?1:0)-(y.ag?1:0));
-      g+=grp('sig','Signatures',`${n.sig} to sign`,tbl([null,250,170,110,80],['Name','For','As','Status',''],L.map(r=>`<tr><td><b>${e(r.n)}</b></td><td>${r.ag?e(r.ag):['Cast','Featured Extras','Background'].includes(r.g)?e(r.g)+' · Media Release':e(r.g)}</td><td>${r.g==='Locations'?'':e(r.as)}</td><td>${tag(r.st===2?'SENT':'NOT SENT',r.st===2?'y':'')}</td><td class="act">${go(r.id?`GroveShell.tool('clear','Releases');GroveClear.rpick('${r.id}')`:`GroveShell.tool('clear','Releases')`)}</td></tr>`).join('')),'',true)}
+      sec('sig','',()=>grp('sig','Signatures',[n.ppl?`${n.ppl} To Sign`:'',n.agr?plural(n.agr,'Agreement'):''].filter(Boolean).join(' · '),tbl([null,250,170,110,80],['Name','For','As','Status',''],L.map(r=>`<tr><td><b>${e(r.n)}</b></td><td>${r.ag?e(r.ag):['Cast','Featured Extras','Background'].includes(r.g)?e(r.g)+' · Media Release':e(r.g)}</td><td>${r.g==='Locations'?'':e(r.as)}</td><td>${tag(r.st===2?'SENT':'NOT SENT',r.st===2?'y':'')}</td><td class="act">${go(r.id?`GroveShell.tool('clear','Releases');GroveClear.rpick('${r.id}')`:`GroveShell.tool('clear','Releases')`)}</td></tr>`).join('')),'',true))}
     if(F.out.length||F.school){const S={rent:'Rented',bar:'Buy and return',borrow:'Borrowed'};
       const rows=F.out.slice().sort((x,y)=>(x.ret||'9')<(y.ret||'9')?-1:1).map(r=>`<tr><td><b>${e(r.n)}</b>${r.q>1?` × ${r.q}`:''}</td><td>${e(S[r.src]||'')}</td><td>${e(r.from)}</td><td class="${r.late?'bad':''}">${e(md(r.ret))}${r.late?tag('LATE'):''}</td><td>${e(r.who)}</td><td class="act">${go(`GroveShell.tool('needs','Returns');GroveNeeds.pick('${r.id}')`)}</td></tr>`).join('')
         +(F.school?`<tr><td><b>School gear</b></td><td>School</td><td>NYU Production Center</td><td class="${F.school.late?'bad':''}">${e(md(F.school.back))}${F.school.late?tag('LATE'):''}</td><td>${e(F.school.who)}</td><td class="act">${go(`GroveShell.tool('needs','Returns')`)}</td></tr>`:'');
-      g+=grp('out','Returns still out',n.out,tbl([null,130,190,120,150,80],['Item','','From','Return by','Who returns',''],rows),'',true)}
-    if(F.money.length)g+=grp('money','Money still out',n.money,tbl([null,150,120,80],['','','$Amount',''],F.money.map(r=>`<tr><td><b>${e(r.l)}</b></td><td>${tag(r.t,/REFUNDABLE|REIMB/.test(r.t)?'g':'')}</td><td class="n">${money(r.amt)}</td><td class="act">${go(r.exp?`GroveShell.tool('budget');GroveBB.tab('Expenses')`:`GroveShell.tool('budget');GroveBB.tab('Cost Report');GroveBBCost.pg('Wrap')`)}</td></tr>`).join('')),'',true);
+      sec('out',soon1(F.out.map(r=>r.ret).concat(F.school?[F.school.back]:[])),()=>grp('out','Returns still out',n.out,tbl([null,130,190,120,150,80],['Item','','From','Return by','Who returns',''],rows),'',true))}
+    if(F.money.length)sec('money',soon1(F.money.map(r=>D0(r.due)?r.due:'')),()=>grp('money','Money still out',n.money,tbl([null,150,110,120,80],['','','Due','$Amount',''],F.money.slice().sort((x,y)=>(D0(x.due)?x.due:'9')<(D0(y.due)?y.due:'9')?-1:1).map(r=>`<tr><td><b>${e(r.l)}</b></td><td>${tag(r.t,/REFUNDABLE|REIMB/.test(r.t)?'g':'')}</td><td class="${D0(r.due)&&late(r.due)?'bad':''}">${D0(r.due)?e(md(r.due))+(late(r.due)?tag('LATE'):''):''}</td><td class="n">${money(r.amt)}</td><td class="act">${go(r.exp?`GroveShell.tool('budget');GroveBB.tab('Expenses')`:`GroveShell.tool('budget');GroveBB.tab('Cost Report');GroveBBCost.pg('Wrap')`)}</td></tr>`).join('')),'',true));
     if(F.bought.length||F.kept.length){const W=mon?[null,140,100,250,130]:[null,140,250];
       const seg=b=>{const v=R.end[b.id]||'';return `<div class="wr-seg" role="group" aria-label="${e(b.n)} ends as">${[['kept','Kept'],['ret','Returned'],['sold','Sold']].map(([k,l])=>`<button class="${v===k?'on':''}" ${ed?'':'disabled'} aria-pressed="${v===k}" onclick="GroveWrap.end('${b.id}','${k}')">${l}</button>`).join('')}</div>`};
       const amt=b=>{const v=R.end[b.id];if(!mon||(v!=='ret'&&v!=='sold'))return '';const m=M.end[b.id]||{};const lbl=v==='sold'?'Sale':'Refund';
         return eb?`<input class="wr-fld n" style="width:110px" data-k="amt:${e(b.id)}" aria-label="${lbl}" placeholder="${lbl}" value="${m.amt!=null?money(m.amt):''}" onchange="GroveWrap.endAmt('${b.id}',this.value)">`:(m.amt!=null?`<b>${money(m.amt)}</b>`:'')};
       const rows=F.bought.map(b=>`<tr class="${R.end[b.id]?'':'open'}"><td><b>${e(b.n)}</b>${b.q>1?` × ${b.q}`:''}</td><td>${e(b.dept)}</td>${mon?`<td class="n">${b.cost!=null?money(b.cost):''}</td>`:''}<td>${seg(b)}</td>${mon?`<td class="n">${amt(b)}</td>`:''}</tr>`).join('')
         +F.kept.map(k=>`<tr><td><b>${e(k.n)}</b> × ${k.keep}${k.keep<k.q?` <span class="wr-of">of ${k.q}</span>`:''}</td><td>${e(k.dept)}</td>${mon?'<td></td>':''}<td><b>Kept</b> ${go(`GroveShell.tool('needs','Returns');GroveNeeds.pick('${k.id}')`,'Returns')}</td>${mon?'<td></td>':''}</tr>`).join('');
-      g+=grp('bought','Bought items',n.bought?`${n.bought} to decide`:`${F.bought.length+F.kept.length}`,tbl(W,mon?['Item','Department','$Cost','Ends as','$Back']:['Item','Department','Ends as'],rows),'',n.bought>0)}
-    if(F.dpr.length)g+=grp('dpr','DPRs',n.dpr,tbl([null,160,80],['Day','',''],F.dpr.map(r=>`<tr><td><b>${e(dayLbl(r.d,r.iso))}</b></td><td>${tag(r.st.toUpperCase())}</td><td class="act">${go(`GroveShell.tool('dpr','Daily Reports');GroveDPR.day(${r.d})`)}</td></tr>`).join('')),'',true);
+      sec('bought','',()=>grp('bought','Bought items',n.bought?`${n.bought} to decide`:`${F.bought.length+F.kept.length}`,tbl(W,mon?['Item','Department','$Cost','Ends as','$Back']:['Item','Department','Ends as'],rows),'',n.bought>0))}
+    if(F.dpr.length)sec('dpr','',()=>grp('dpr','DPRs',n.dpr,tbl([null,160,80],['Day','',''],F.dpr.map(r=>`<tr><td><b>${e(dayLbl(r.d,r.iso))}</b></td><td>${tag(r.st.toUpperCase())}</td><td class="act">${go(`GroveShell.tool('dpr','Daily Reports');GroveDPR.day(${r.d})`)}</td></tr>`).join('')),'',true));
     if(n.os){const rows=F.os.filter(x=>x.miss.length).map(x=>x.miss.map((m,i)=>`<tr><td>${i?'':`<b>${e(dayLbl(x.d,x.iso))}</b>`}</td><td>${e(m)}</td><td class="act">${go(`GroveOnset.open(${x.d})`)}</td></tr>`).join('')).join('');
-      g+=grp('os','On-set paperwork',n.os,tbl([150,null,80],['Day','',''],rows),'',true)}
+      sec('os','',()=>grp('os','On-set paperwork',n.os,tbl([150,null,80],['Day','',''],rows),'',true))}
     const LS=F.os.flatMap(x=>x.loss.map(l=>Object.assign({d:x.d,iso:x.iso},l)));
     if(LS.length){const W=mon?[null,100,90,null,90,120,200]:[null,100,90,null,90];
       const rows=LS.map(l=>{const m=M.ld[l.k]||{};return `<tr class="${R.ld[l.k]?'dn':''}"><td><b>${e(l.item)}</b></td><td>${e(l.kind)}</td><td>Day ${l.d}</td><td>${e(l.what)}</td><td><label class="wr-ckl"><input type="checkbox" class="wr-ck" ${R.ld[l.k]?'checked':''} ${ed?'':'disabled'} onchange="GroveWrap.ldSet(${a(l.k)},this.checked)"> Settled</label></td>${mon?`<td class="n">${eb?`<input class="wr-fld n" style="width:100px" data-k="ld:${e(l.k)}" aria-label="Cost" placeholder="Cost" value="${m.amt!=null?money(m.amt):''}" onchange="GroveWrap.ldAmt(${a(l.k)},this.value)">`:(m.amt!=null?money(m.amt):'')}</td><td>${eb?`<select class="wr-fld" style="width:100%" aria-label="Account" onchange="GroveWrap.ldAcct(${a(l.k)},this.value)">${GroveBBX.acctOpts(m.acct||'')}</select>`:(window.GroveBB&&GroveBB.acctTag?GroveBB.acctTag(m.acct||''):e(m.acct||''))}</td>`:''}</tr>`}).join('');
-      g+=grp('ld','Loss & damage',n.ld?`${n.ld} not settled`:`${LS.length}`,tbl(W,mon?['Item','','','What happened','','$Cost','Account']:['Item','','','What happened',''],rows),'',n.ld>0)}
+      sec('ld','',()=>grp('ld','Loss & damage',n.ld?`${n.ld} not settled`:`${LS.length}`,tbl(W,mon?['Item','','','What happened','','$Cost','Account']:['Item','','','What happened',''],rows),'',n.ld>0))}
     const IN=F.os.flatMap(x=>x.inc.map(i=>Object.assign({d:x.d,iso:x.iso},i)));
-    if(IN.length)g+=grp('inc','Incidents',n.inc?`${n.inc} open`:`${IN.length}`,tbl([180,null,110,80],['','What happened','',''],IN.map(i=>`<tr class="${R.inc[i.id]?'dn':''}"><td><b>Incident ${i.i}</b> · Day ${i.d}</td><td>${e(String(i.what).slice(0,140))}</td><td><label class="wr-ckl"><input type="checkbox" class="wr-ck" ${R.inc[i.id]?'checked':''} ${ed?'':'disabled'} onchange="GroveWrap.incSet(${a(i.id)},this.checked)"> Closed</label></td><td class="act">${go(`GroveOnset.incOpen(${i.d},${JSON.stringify(i.id)})`)}</td></tr>`).join('')),'',n.inc>0);
+    if(IN.length)sec('inc','',()=>grp('inc','Incidents',n.inc?`${n.inc} open`:`${IN.length}`,tbl([180,null,110,80],['','What happened','',''],IN.map(i=>`<tr class="${R.inc[i.id]?'dn':''}"><td><b>Incident ${i.i}</b> · Day ${i.d}</td><td>${e(String(i.what).slice(0,140))}</td><td><label class="wr-ckl"><input type="checkbox" class="wr-ck" ${R.inc[i.id]?'checked':''} ${ed?'':'disabled'} onchange="GroveWrap.incSet(${a(i.id)},this.checked)"> Closed</label></td><td class="act">${go(`GroveOnset.incOpen(${i.d},${JSON.stringify(i.id)})`)}</td></tr>`).join('')),'',n.inc>0));
+    for(const s of SX.sort((x,y)=>(x.d||'9')<(y.d||'9')?-1:(x.d||'9')>(y.d||'9')?1:x.i-y.i))g+=s.fn();
     if(!n.all&&!g)return o+`<div class="wr-empty">Nothing open.</div>`;
     return o+`<div class="wr-gs">${g}</div>`}
 
@@ -259,7 +264,8 @@ out=GroveHouse.plain({title:'Cast List',right:GroveHouse.cnt(P.length,'Performer
   window.GroveWrap={pageOn,rec,addCss,
     // the Hub's tile line and badge
     sub(h){const R=rec(h);const n=R.dl.filter(x=>!x.done).length;return R.close?`Close by ${md(R.close)}`:n?plural(n,'deadline'):'Close-out · union · wrap book'},
-    due(h){const R=rec(h),t=today();const wk=I(new Date(Date.now()+7*864e5));return R.dl.filter(x=>!x.done&&x.d&&x.d<=wk).length+(R.close&&R.close<=wk&&R.close>=t?1:0)},
+    // rec 134: the badge is Close-Out's own open count, worked out by the same function
+    due(h){const R=rec(h);if(h&&h===H())return badge();const wk=I(new Date(Date.now()+7*864e5));return R.dl.filter(x=>!x.done&&x.d&&x.d<=wk).length+(R.close&&R.close<=wk?1:0)},
     tog(k,on){open.set(k,!!on)},
     set(k,v){mut(o=>{if(k==='close'){if(v&&!D0(v))return false;o.close=v||''}})},
     dlAdd(n){mut(o=>{o.dl.push({id:nid(),n:String(n).trim(),d:'',done:false})});open.set('dl',true);setTimeout(()=>{const i=document.querySelector('.wr-add[aria-label="Add a deadline"]');if(i)i.focus()},30)},

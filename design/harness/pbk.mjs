@@ -38,7 +38,7 @@ export default async function(page,ok,shot,errs){
   await E(()=>GroveShell.tool('budget'));await W(1500);await book();ok('status and date kept after leaving the tool',(await st('F1|script')).d==='2026-11-02');
   await clickSt('F1|script','To Do');ok('back to To Do',(await st('F1|script')).s===0);await clickSt('F1|script','Submitted');
   // ---- a folder becomes done: every item Submitted + Advisor Notified
-  await clickSt('F2|sp','Submitted');ok('all Submitted is not done without Advisor Notified',!(await E(()=>GrovePB.folders()[1].done)));
+  ok('Submitted waits for Signed',await page.locator('[data-it="F2|sp"] .pbk-st button').filter({hasText:'Submitted'}).first().isDisabled());await clickSt('F2|sp','Signed');await clickSt('F2|sp','Submitted');ok('all Submitted is not done without Advisor Notified',!(await E(()=>GrovePB.folders()[1].done)));
   await page.locator('.pbk-f[data-f="F2"] label.adv input').check();await W(400);
   let f2=await E(()=>{const d=document.querySelector('.pbk-f[data-f="F2"]');return {done:d.classList.contains('done'),open:d.open,ck:!!d.querySelector('.pbk-ck'),bg:getComputedStyle(d.querySelector('summary')).backgroundColor,seg:document.querySelectorAll('.pbk-strip .sg')[1].className,nx:document.querySelector('.pbk-strip .nx').innerText}});
   ok('done folder: green row, check mark, collapsed',f2.done&&!f2.open&&f2.ck&&f2.bg==='rgb(211, 236, 210)',f2);ok('its strip segment turns green and the count moves',/done/.test(f2.seg)&&/1 of 5 Folders Done/.test(f2.nx));
@@ -122,7 +122,7 @@ export default async function(page,ok,shot,errs){
   await E(()=>go('Releases'));await W(500);t=await txt();ok('Releases no longer lists NYU releases or deal memos',!/Crew Deal Memos/.test(t)&&!(await E(()=>[...document.querySelectorAll('.cl-g summary b')].some(b=>b.textContent==='Cast'))));
   await book();
   // ---- Producer Hat: only open deadline items, each opening the Book at that item
-  const holds=await E(()=>GrovePB.holds().map(h=>h.id));ok('Producer Hat reads only open deadline items',holds.length>0&&holds.every(id=>/^adv\||mloc|mven|csi\||ssf|pick|irm3|tpb/.test(id)),holds);
+  const holds=await E(()=>GrovePB.holds().map(h=>h.id));ok('Producer Hat reads only open deadline items',holds.length>0&&holds.every(id=>/^adv\||mloc|mven|csi\||ssf|pick|irm3|tpb|^F5\|nr/.test(id)),holds);
   await E(()=>GroveShell.tool('budget'));await W(1000);await E(()=>GrovePB.goItem('F4|csi|Bowery Grip & Electric'));await W(1500);
   ok('the link opens the Book at that item',await E(()=>{const el=document.querySelector('[data-it="F4|csi|Bowery Grip & Electric"]');if(!el)return false;const r=el.getBoundingClientRect();return r.top>=0&&r.top<innerHeight&&el.closest('details').open}));
   // ---- Fill screens
@@ -151,8 +151,9 @@ export default async function(page,ok,shot,errs){
   await page.locator('[data-f="ps"] button',{hasText:'Sign'}).click();await W(900);ok('and signs the same way',await E(()=>!!document.querySelector('[data-f="ps"] .nf-sig img')));
   await E(()=>GroveNYUF.open('ssf:weapons'));await W(500);t=await txt();ok('Weapons: step 1, step 2 ticks, #2A / #2B / #2C, armorer and cast, #5A–C, Drive link',/Step 1/.test(t)&&/Simulated Firearm/.test(t)&&/#2A/.test(t)&&/#2B/.test(t)&&/#2C/.test(t)&&/On-set armorer/i.test(t)&&/#5A/.test(t)&&/#5C/.test(t)&&/Link to the Google Drive folder/.test(t));
   await E(()=>GroveNYUF.open('ssf:stunts'));await W(500);ok('box 5 asks for links',/Links to the supporting documents/.test(await txt()));
-  await E(()=>GroveNYUF.open('cr:Orchard'));await W(500);t=await txt();ok('Condition Report: the whole damage report',/Excessive wear and tear/.test(t)&&/Pre-existing Damage/.test(t)&&/Damage During Production/.test(t)&&/NOT SURE/.test(t)&&await E(()=>document.querySelectorAll('.nf-fr button.ssp-b').length>=2));
-  {const [fc]=await Promise.all([page.waitForEvent('filechooser'),page.locator('[data-f="pp"] button',{hasText:'Add Photo'}).click()]);await fc.setFiles(['t.png','t.png']);await W(1500);ok('damage photos upload (2)',await E(()=>document.querySelectorAll('[data-f="pp"] img').length===2))}
+  // rec 96: the report reads On-Set's walkthrough; every damage row is a link to it
+  await E(()=>GroveNYUF.open('cr:Orchard'));await W(500);t=await txt();ok('Condition Report: the whole damage report',/Excessive wear and tear/i.test(t)&&/Pre-existing Damage/i.test(t)&&/Damage During Production/i.test(t));
+  ok('its damage rows are typed on the walkthrough, not here',await E(()=>!document.querySelector('[data-f="pe"] textarea')&&!document.querySelector('[data-f="pp"] button.ssp-b')&&/Add in On-Set Paperwork/.test(document.querySelector('[data-f="pe"]').textContent)));
   await E(()=>GroveNYUF.open('la:Orchard'));await W(500);t=await txt();ok('Location Agreement: owner’s address, certificate holder, signer and title, one fee',/Owner’s address/.test(t)&&/Certificate holder name/.test(t)&&/authorized signer/.test(t)&&/Signer’s title/.test(t)&&(t.match(/Fee \(\$\)/g)||[]).length===1);
   ok('owner’s address defaults to the location address',await E(()=>{const a=document.querySelector('[data-f="oad"] input').value;return a&&a===document.querySelector('[data-f="ad"] input').value}));
   await E(()=>GroveNYUF.open('csi:Bowery Grip & Electric'));await W(500);t=await txt();ok('CSI: advisor email has its own box',/Production Advisor email/.test(t));

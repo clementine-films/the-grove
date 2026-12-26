@@ -318,20 +318,23 @@ export default async (page,ok,shot,errs)=>{
 
   // ---------- O · Finish from the page, the Squeeze still works
   await ev(()=>{GroveScn.clear()});await w(900);
+  // which day has a length decision depends on the date the check runs, so take the first decision of any kind with a pick Scenarios can open
+  await ev(()=>{GroveHat._x.goPage('The Squeeze')});await w(1500);
+  const lens=await ev(()=>{const L=GroveHat.squeeze().decisions;window.__len=(L.find(d=>d.opts.some(o=>o.rx&&o.rx.sc&&(o.rx.blk||[]).length))||{}).id;return [window.__len,GroveHat.squeeze().decisions.map(d=>d.id+':'+d.opts.filter(o=>o.rx&&o.rx.sc&&(o.rx.blk||[]).length).length)]});console.log('length decision',JSON.stringify(lens));
   await ev(()=>GroveShell.tool('hat','The Squeeze'));await w(2000);ok('The Squeeze draws with the decision made from Scenarios on it',await ev(()=>/Where the farm stand day goes/.test(document.getElementById('main').textContent)));
-  await ev(()=>{const d=GroveHat.squeeze().decisions.find(d=>d.id==='len:5');const u=GroveHat._x.ui();u.sq=u.sq||{};u.sq.fp={id:d.id,v:'page',from:'d'};GroveHat._x.goPage('The Squeeze')});await w(2200);
+  await ev(()=>{const d=GroveHat.squeeze().decisions.find(d=>d.id===window.__len);const u=GroveHat._x.ui();u.sq=u.sq||{};u.sq.fp={id:d.id,v:'page',from:'d'};GroveHat._x.goPage('The Squeeze')});await w(2200);
   if(await has('#main [data-a="toscn"]')){for(let i=0;i<2;i++){await click('#main [data-a="toscn"]');await w(2200);
       ok(`a decision’s selected option opens as a scenario (${i+1}), from The Squeeze, numbers editable`,await ev(()=>{const v=GroveScn.state();const s=v.scn[v.cur];return GroveHat._x.page()==='Scenarios'&&s.moves.length>=1&&s.moves[0].src==='The Squeeze'&&!!document.querySelector('#gScn input.vin')}));
-      await ev(()=>{const u=GroveHat._x.ui();u.sq.fp={id:'len:5',v:'page',from:'d'};GroveHat._x.goPage('The Squeeze')});await w(2000)}}
+      await ev(()=>{const u=GroveHat._x.ui();u.sq.fp={id:window.__len,v:'page',from:'d'};GroveHat._x.goPage('The Squeeze')});await w(2000)}}
   else ok('the selected option offers Test in Scenarios',false);
   await ev(()=>{GroveHat._x.ui().sq.fp=null;GroveScn.clear()});await w(800);
   // a decided decision whose pick has a recipe: Apply in Scenarios (the tools change only from there)
-  const pickL=await ev(()=>{const d=GroveHat.squeeze().decisions.find(d=>d.id==='len:5');const x=d.opts.find(o=>o.rx&&o.rx.sc&&(o.rx.blk||[]).length);if(!x)return '';GroveHat._x.smut(z=>{z.dec['len:5']={L:x.L,t:x.t,at:Date.now()}});return x.L});await w(800);
-  await ev(()=>{const u=GroveHat._x.ui();u.sq.fp={id:'len:5',v:'page',from:'d'};GroveHat._x.goPage('The Squeeze')});await w(2200);
+  const pickL=await ev(()=>{const d=GroveHat.squeeze().decisions.find(d=>d.id===window.__len);const x=d.opts.find(o=>o.rx&&o.rx.sc&&(o.rx.blk||[]).length);if(!x)return '';GroveHat._x.smut(z=>{z.dec[window.__len]={L:x.L,t:x.t,at:Date.now()}});return x.L});await w(800);
+  await ev(()=>{const u=GroveHat._x.ui();u.sq.fp={id:window.__len,v:'page',from:'d'};GroveHat._x.goPage('The Squeeze')});await w(2200);
   ok('a decided decision offers Apply in Scenarios beside Reopen',!!pickL&&await has('#main .zf-ds [data-a="toscn"]'));
   await click('#main .zf-ds [data-a="toscn"]');await w(2200);
   ok('it opens the pick as a scenario',await ev(()=>{const v=GroveScn.state();return GroveHat._x.page()==='Scenarios'&&v.scn[v.cur].moves.length>=1}));
-  await ev(()=>{GroveHat._x.smut(z=>{delete z.dec['len:5']});GroveHat._x.ui().sq.fp=null;GroveScn.clear()});await w(900);
+  await ev(()=>{GroveHat._x.smut(z=>{delete z.dec[window.__len]});GroveHat._x.ui().sq.fp=null;GroveScn.clear()});await w(900);
   // Ready Plans: a saved plan shows on Status, opens in Scenarios, and a risk can point to it
   await ev(()=>GroveHat._x.goPage('Scenarios'));await w(1500);await ev(()=>{GroveScn.add({t:'mv',sc:'12',to:'4',ref:''})});await w(1300);await unpeek();await tab('fin');
   await click(`${D}[data-act="fplan"]`);await page.locator(`${D}.vform input[data-ftxt]`).fill('Rain On Day 5');await click(`${D}[data-act="saveplan"]`);await w(1500);
