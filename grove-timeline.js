@@ -346,6 +346,11 @@
     mutM(g.id,m=>{m.hand=to===it.def?null:to;if(!m.hand)delete m.hand})});
   document.addEventListener('keydown',ev=>{if(!window.GroveBoard||GroveBoard.tool()!=='tl')return;const t=ev.target;if(ev.key==='Escape'&&(sel||dSel)&&!(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))){sel=null;dSel=null;render()}
     if(ev.key==='Enter'&&t&&t.classList&&t.classList.contains('tl-it')){sel=t.dataset.id;render()}});
+  // K23: ⌥← ⌥→ move the selected item a day, ⇧⌥← ⇧⌥→ a week, exactly as dragging it does. What a drag can't move, a key can't
+  function nudge(ev,typing){if(typing||!ev.altKey||ev.metaKey||ev.ctrlKey||!/^Arrow(Left|Right)$/.test(ev.key))return false;const a=document.activeElement;const id=a&&a.classList&&a.classList.contains('tl-it')?a.dataset.id:sel;if(!id)return false;
+    const el=document.querySelector(`.tl-cv .tl-it[data-id="${CSS.escape(id)}"]`);if(!el||!el.dataset.drag)return false;const it=items(H()).find(x=>x.id===id);if(!it||!it.d)return false;
+    const to=add(it.d,(ev.key==='ArrowRight'?1:-1)*(ev.shiftKey?7:1));mutM(id,m=>{m.hand=to===it.def?null:to;if(!m.hand)delete m.hand});
+    const n=document.querySelector(`.tl-cv .tl-it[data-id="${CSS.escape(id)}"]`);if(n){if(a&&a.classList&&a.classList.contains('tl-it'))n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',inline:'nearest'})}return true}
 
   // ---------- the Schedule's Calendar shows the shoot-related milestones (Pre-Production and Physical Production lanes)
   function calItems(){const h=H();if(!h||!h.canSee('tl'))return [];try{return items(h).filter(x=>!x.ro&&x.d&&(x.stage==='pre'||x.stage==='phys')).map(x=>({name:x.name,iso:x.d,iso2:x.d2,firm:x.firm,done:x.done,id:x.id}))}catch(x){return []}}
@@ -364,7 +369,8 @@
     else if(v){m.rule={k:'fix',date:v};if(!m.sc)delete m.hand}
     else{if(m.sc)return false;R.ms=R.ms.filter(x=>x!==m)}
     return put(R)!==false}
-  window.GroveTL={items,compute,calItems,upcoming,snap,provide:fn=>providers.push(fn),_src:()=>prSrc(),ctxOf,locks,setLock,canLock:()=>canAdd(),LK,
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('tl','timeline',()=>({zoom,sel,mBack,mFwd,prSel}),o=>{({zoom=zoom,sel=sel,mBack=mBack,mFwd=mFwd,prSel=prSel}=o)});
+  window.GroveTL={nudge,items,compute,calItems,upcoming,snap,provide:fn=>providers.push(fn),_src:()=>prSrc(),ctxOf,locks,setLock,canLock:()=>canAdd(),LK,
     zoom(z){zoom=z;ss('g.tlZoom',z);scrollX=null;render()},close(){sel=null;render()},open(id){sel=id;dSel=null;page='Roadmap';scrollX=null;render()},
     goCal(){if(window.GroveShell)GroveShell.tool('sched','Schedule');setTimeout(()=>{try{schTab='Calendar';render()}catch(x){}},50)},
     addM(iso){if(!canAdd()){toast('Only owners add milestones');return}const id=nid();const ctx=ctxOf(H());

@@ -826,7 +826,10 @@
     return best||{i:w,E:null}}
   const estWith=(sc,patch)=>{if(typeof est!=='function'||typeof S==='undefined'||!S||!S[sc])return null;const s=S[sc];const keep={};try{for(const k in patch){keep[k]=s[k];s[k]=patch[k]}return est(sc).total}catch(x){return null}finally{for(const k in keep)s[k]=keep[k]}};
   const dtS=(b,a2)=>b==null||a2==null?'':a2<b-0.5?`Saves ${hmS(b-a2)}`:a2>b+0.5?`Adds ${hmS(a2-b)}`:'No change in time';
-  const dLenOf=(E,d)=>{const L=E&&E.L&&E.L[d];return L&&L.wrap!=null&&L.call!=null?L.wrap-L.call:null};
+  // a what-if is timed on the Board; a day whose call sheet runs longer or shorter than the Board's estimate keeps that difference
+  const lenBoard=(E,d)=>{const L=E&&E.L&&E.L[d];return L&&L.wrap!=null&&L.call!=null?L.wrap-L.call:null};
+  const lenOff=d=>{const T=safe(()=>GroveCall.dayT(d),null);const b=safe(()=>lenBoard(dayE(),d),null);return T&&T.release!=null&&T.call!=null&&b!=null?Math.round(T.release-T.call-b):0};
+  const dLenOf=(E,d)=>{const b=lenBoard(E,d);if(b==null)return null;const n=safe(()=>Object.keys(dayE().L||{}).length,0);return Object.keys(E.L).length===n?b+lenOff(d):b};
   const locSeq=(B,d,sc,swap)=>{const out=[];((B||{})[d]||[]).forEach(r=>{if(!r||r.t!=='STRIP')return;const k=String(r.sc);const n=swap!=null&&k===String(sc)?swap:T((SCN()[k]||{}).loc);if(n&&out[out.length-1]!==n)out.push(n)});return out};
   // who is asked for a department: the Check-with person of a Brief element there that the scene rests on, else its lead
   function deptAsk(o,sc,dept){const x=o.el.find(y=>y.cw&&!isMe(y.cw)&&((y.srv.sc||[]).map(String).includes(String(sc))||(y.ck&&((SCN()[sc]||{}).cast||[]).map(String).includes(String(y.ck)))||(y.lk&&(SCN()[sc]||{}).loc===y.lk))&&(y.home===dept||touches(o,y).some(t=>t[0]===dept)));if(x)return x.cw;
@@ -1291,7 +1294,9 @@
     const F={E,now,td,dk,D,
       dIso:d=>(D[d]||{}).iso||'',
       // P18 (Dec 21): a day the Day Tracker is running reads the tracker's own projection (actual times so far + what is left), not the plan
-      dLen:d=>{const M=safe(()=>window.GroveLive&&GroveLive.has(d)?GroveLive.ahead(d):null,null);if(M&&M.crewEnd!=null&&M.call!=null)return Math.round(M.crewEnd-M.call);const L=(E.L||{})[d];return L&&L.wrap!=null&&L.call!=null?L.wrap-L.call:null},
+      // HB4 (Dec 25): every other day is read as its call sheet is timed (from the Day Shooting Order when it has one), so its hours here,
+      // its card on the Hub and its call sheet are one figure
+      dLen:d=>{const T=safe(()=>GroveCall.dayT(d,E.L&&Object.keys(E.L).length?E:null),null);if(T&&T.release!=null&&T.call!=null)return Math.round(T.release-T.call);const L=(E.L||{})[d];return L&&L.wrap!=null&&L.call!=null?L.wrap-L.call:null},
       dCall:d=>{const L=(E.L||{})[d];const iso=(D[d]||{}).iso;return iso?isoTs(iso,L&&L.call!=null?L.call:(D[d]||{}).call||0):null},
       upcoming:d=>{const iso=(D[d]||{}).iso;return !iso||iso>=td},
       scDur:(d,sc)=>{const L=(E.L||{})[d];const r=L&&(L.rows||[]).find(x=>x.t==='STRIP'&&String(x.sc)===String(sc));return r?r.dur:null},

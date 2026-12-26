@@ -572,6 +572,7 @@
 
   // ---------- API
   function untype(fid,K){mut(o=>{const c=plan(o).t.find(x=>x.fid===fid);if(!c)return false;const was=Object.assign({},c);o.plans.forEach(p=>p.t.forEach(t=>{if(t.fid===fid)K.forEach(k=>{if(p.id===o.cur||t[k]===was[k])t[k]=''})}))},true)}
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('fest','fest',()=>({view,fview,selT}),o=>{({view=view,fview=fview,selT=selT}=o)});
   window.GroveFest={
     // what Festival Path works from (grove-festpath.js): the same record, the same facts
     _in:{rec,mut,plan,work,worked,film,plock,lockIso,cap,canEdit,onAccept,unAccept,subOf,goalsOf,goalFit,goalName,qualif,place,cuts,sh,num,addY,GX,G3,EU,RDN,TAGN,fl,sel,fname,title,nid,today,T,untype,view:()=>view,setView(v){view=v;wi=null}},

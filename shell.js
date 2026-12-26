@@ -199,7 +199,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // also kept on the device, so closing the window and reopening the site comes back to the same place
   // opened by an address (grove-alone.js): that production and page, and with alone=1 nothing else of the site
   const AL=()=>window.GroveAlone&&GroveAlone.ask();
-  function at(o){if(AL()&&AL().alone)return;for(const S of [sessionStorage,localStorage]){try{if(o)S.setItem('g.at',JSON.stringify(o));else S.removeItem('g.at')}catch(x){}}}
+  function at(o){if(AL()&&AL().alone)return;if(o&&prev)o.prev=prev;for(const S of [sessionStorage,localStorage]){try{if(o)S.setItem('g.at',JSON.stringify(o));else S.removeItem('g.at')}catch(x){}}}
   function atGet(){if(AL())return {pid:AL().p,view:'tool'};for(const S of [sessionStorage,localStorage]){try{const v=JSON.parse(S.getItem('g.at')||'null');if(v&&v.pid)return v}catch(x){}}return null}
   const curPage=()=>{try{return page}catch(x){return ''}};
   const STAGES=()=>D().STAGES;
@@ -211,7 +211,10 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     document.addEventListener('keydown',ev=>{
       // 2.4 (K1, C1): ⌘K works on the Productions page too (open a production, an account page, + New production, the sample)
       if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='k'){const home=window.GroveHome&&GroveHome.shown&&GroveHome.shown();if(home||H){ev.preventDefault();if(home)jumpHome();else jump();return}}
-      if(!$('gJump').hidden)jumpKey(ev)});
+      if(!$('gJump').hidden){jumpKey(ev);return}
+      // K22: ← → move between the day cards on the Physical Production page
+      if(/^Arrow(Left|Right)$/.test(ev.key)&&!ev.metaKey&&!ev.ctrlKey&&!ev.altKey&&!ev.shiftKey&&view==='stage'&&!$('gShell').hidden&&!$('gPrompt')){const a=document.activeElement;const at=a&&a.closest&&a.closest('.sp-d');if(!at&&a&&a!==document.body)return;
+        const C=[...document.querySelectorAll('#gShell button.sp-d')];if(!C.length)return;ev.preventDefault();const i=C.indexOf(at),n=i<0?C.find(x=>x.classList.contains('sp-on'))||C[0]:C[i+(ev.key==='ArrowRight'?1:-1)];if(n){n.focus();n.scrollIntoView({block:'nearest'})}}});
     document.addEventListener('click',ev=>{document.querySelectorAll('.gtop .menu').forEach(m=>{if(!m.hidden&&!ev.target.closest('.menu,.av'))m.hidden=true})})}
 
   // ---------- header (hub, stage pages and inside a tool)
@@ -230,9 +233,14 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
      ${H.isOwner()?`<button class="tl gset" onclick="GroveTeam.settings()">Settings</button>`:''}${H.isOwner()||((H.member()||{}).ow||[]).length?`<button class="tl gshare" onclick="GroveTeam.members()">Share</button>`:''}
      <button class="av" aria-label="Account menu" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">${e(ini)}</button>
      <div class="menu" hidden><div class="who"><b>${e(u.displayName||'Your account')}</b>${e(u.email||'')}</div><button onclick="GroveShell.acct()">Account settings</button><button onclick="GroveSign.open()">My signature</button><button onclick="GroveShell.signOut()">Sign out</button></div></div>`}
+  // HB8: what the back button goes to: the tool before this one, or the Hub, stage page or Settings this one was opened from
+  function prevTo(){if(!prev||!H)return null;
+    if(prev.v==='hub')return view==='hub'?null:{n:'Hub',p:''};
+    if(prev.v==='stage')return view==='stage'&&stage===prev.stage||!STAGES().some(([k])=>k===prev.stage)?null:{n:isDuo(prev.stage)?'Post-Production & Distribution':D().stageName(prev.stage),p:''};
+    if(prev.v==='team')return view==='team'||!window.GroveTeam||!GroveTeam.canGo(prev)?null:{n:GroveTeam.nameOfView(prev),p:''};
+    const t=D().tool(prev.tool);if(!t||!t.live||!H.canSee(t.id)||view==='tool'&&GroveBoard.tool()===prev.tool)return null;return {n:t.name,p:prev.page&&prev.page!==t.name?prev.page:''}}
   function backChip(){const gr=window.GroveGo&&GroveGo.ret();if(gr&&gr.set&&H&&view==='tool')return `<button class="gback" title="Back to Settings" onclick="GroveShell.back()">← Settings</button>`;if(gr&&H&&view==='tool'){const t=D().tool(gr.t);if(t)return `<button class="gback" title="Back to ${e(t.name)}${gr.p&&gr.p!==t.name?' · '+e(gr.p):''}" onclick="GroveShell.back()">← ${e(gr.p&&gr.p!==t.name&&GroveBoard.tool()===gr.t?gr.p:t.name)}</button>`}
-    if(!prev||!H)return '';const t=D().tool(prev.tool);if(!t||!t.live||!H.canSee(t.id)||(view==='tool'&&GroveBoard.tool()===prev.tool))return '';
-    return `<button class="gback" title="Back to ${e(t.name)}${prev.page&&prev.page!==t.name?' · '+e(prev.page):''} (⌘K, then return)" onclick="GroveShell.back()">← ${e(t.name)}</button>`}
+    const b=prevTo();return b?`<button class="gback" title="Back to ${e(b.n)}${b.p?' · '+e(b.p):''} (⌘K, then return)" onclick="GroveShell.back()">← ${e(b.n)}</button>`:''}
   // the stage a screen belongs to: the stage page you're on, or the open tool's stage (the one you last picked if the tool
   // sits in several, otherwise its latest active stage)
   function curStage(){if(view==='stage')return stage;if(view!=='tool')return null;const id=GroveBoard.tool();if(!id)return null;const t=D().tool(id);if(!t||!t.stages.length)return null;
@@ -297,7 +305,9 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // every count in one go, with the production's schedule read out of sight
   // the budget's protected data loads the first time it is needed; the page redraws once when it arrives
   function moneyOn(){try{if(!H||!H.sensLoad||H._sensOn.money||!H.sensCan('money','v'))return;const h=H;H.sensLoad('money').then(()=>{if(H!==h||$('gShell').hidden||$('gPrompt'))return;if(view==='stage')stagePage(stage);else if(view==='hub')hub()})}catch(x){}}
-  function counts(){moneyOn();NEED={};WRAP={};const run=()=>{for(const t of D().TOOLS)if(t.live)NEED[t.id]=need(t.id);for(const d of shootDays()){try{const M=GroveCall.model(+d.k);if(M&&M.release!=null)WRAP[String(d.k)]=M.release}catch(x){}}};
+  function counts(){moneyOn();NEED={};WRAP={};const run=()=>{for(const t of D().TOOLS)if(t.live)NEED[t.id]=need(t.id);const td=iso(new Date());for(const d of shootDays()){try{const T=GroveCall.dayT(+d.k);if(T&&T.wrap!=null)WRAP[String(d.k)]={est:T.wrap}}catch(x){}
+      // a day already shot: the camera wrap its DPR or the Day Tracker recorded
+      if(d.iso&&d.iso<td)try{const w=GroveDPR.facts(+d.k).tm.T.wrap;if(w&&w.real&&w.v!=null)(WRAP[String(d.k)]=WRAP[String(d.k)]||{}).was=w.v}catch(x){}}};
     try{if(GroveBoard.peek)GroveBoard.peek(H,run);else run()}catch(x){}}
   function need(id){const T=f=>{try{return Math.max(0,+f()||0)}catch(x){return 0}};const today=iso(new Date());
     if(id==='sched')return T(()=>H.all('scene').filter(r=>r.d&&r.d.s&&r.d.s.cut).length);
@@ -338,24 +348,32 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const y=new Date(n);y.setDate(n.getDate()-1);
     return sameDay?'today, '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):d.toDateString()===y.toDateString()?'yesterday':d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 
+  // HB1: the script as the production has it now: its newest Script Desk copy, not the one from the day it was linked
+  function scriptOf(h){if(!h||!h.get)return null;const l=(h.get('link')||{}).d,r=(h.get('sdsrc')||{}).d,set=((h.doc||{}).settings||{}).sd;const sd=l?l.sd:set;if(!sd)return null;const o=r&&r.o&&r.id===sd.id?r.o:null;
+    // written by: the script's credit line in Script Desk ("Written by A · Directed by B")
+    const cr=o&&/written by\s+([^·•|]+)/i.exec(o.credit||'');
+    return {id:sd.id,fd:sd.kind==='fd',title:(o&&o.title)||sd.title||sd.file||'',draft:o?o.draft||'':sd.draft||'',by:cr?cr[1].trim():'',date:(o&&o.draftDate)||''}}
+
   // ---------- hub
   function hub(){if(H&&H.hold)H.hold();if(window.GroveIcons)GroveIcons.ensure();counts();{const g=$('gShell');if(g)delete g.dataset.sp}if(view==='tool'&&GroveBoard.tool())prev={tool:GroveBoard.tool(),page:curPage()};view='hub';stage=null;at({pid:H.id,view:'hub'});const el=$('gShell');el.hidden=false;hideTool();
     // the production's home page: one line about the whole production, then the five stages with their status and tools
-    const mine=STAGES().filter(([k])=>H.isOwner()||toolsIn(k).length);const sd=(H.doc.settings||{}).sd;const today=iso(new Date());
+    const mine=STAGES().filter(([k])=>H.isOwner()||toolsIn(k).length);const sd=scriptOf(H);const today=iso(new Date());
     const SD=shootDays(),dts=SD.map(d=>d.iso).filter(Boolean);const dn=dayOf();
     const shoot=dts.length?`${e(dfm(dts[0],{month:'short',day:'numeric'}))}${dts.length>1?' – '+e(dfm(dts[dts.length-1],{month:'short',day:'numeric'})):''}`:SD.length?pl(SD.length,'shoot day'):'';
     const nx=upcoming().filter(x=>x[1]>=today)[0];
     const fact=(l,v)=>v?`<div class="sp-fa"><b>${l}</b><span>${v}</span></div>`:'';
     const script=sd&&sd.title?e(sd.title)+(sd.draft?' · '+e(sd.draft):''):H.isOwner()?`No script yet <a onclick="GroveTeam.settings('script')">Link from Script Desk</a> <a onclick="GroveScript.pick(GroveShell.handle()).then(r=>{if(r)GroveShell.hub()})">Import a file</a>`:'';
+    // HB14: someone who isn't an owner sees the title once, with their name and role beside it
+    const me=H.member()||{};const role=H.isOwner()?'':[me.n&&H.fullName?H.fullName(me.n):me.n||me.e||'',me.r||''].filter(Boolean).join(' · ');
     const bud=D().tool('budget');const bb=hdrBtns('',bud&&bud.live&&H.canSee('budget')?`<button class="sp-bb" onclick="GroveShell.tool('budget')">${ic('budget',false)}Budget &amp; Books${badge(NEED.budget||0)}</button>`:'');
     const rowOf=(t,k)=>{if(!t.live&&!H.isOwner()&&!H.canSee(t.id))return '';const nw=isNew(t,k);const mi=`<span class="sp-mi ${nw?'sp-new':''}">${ic(t.id,nw)}</span>`;
       if(!t.live)return `<div class="sp-r sp-soon">${mi}<span>${e(t.name)}<i>Coming</i></span></div>`;if(!H.canSee(t.id))return '';const n=NEED[t.id]||0;
       return `<button class="sp-r" onclick="GroveShell.pin('${k}');GroveShell.tool('${t.id}')">${mi}<span>${tnm(t)}</span>${n?`<em aria-label="${n} waiting for you">${n>99?'99+':n}</em>`:''}</button>`};
     const extRow=(k,n,u)=>`<a class="sp-r" href="${u}"${spGo(k)} target="_blank" rel="noopener"><span class="sp-mi sp-x">${ic(k,false)}</span><span>${n} ↗</span></a>`;
     el.innerHTML=`<header class="gtop">${header([[H.doc.title||'Untitled production']])}</header>${stageNav(null)}
-     <main><div class="sp-hero sp-home"><h1>${e(H.doc.title||'Untitled production')}</h1><div class="sp-facts">${fact('SCRIPT',script)}${fact('SHOOT',shoot+(dn?' · '+dn.replace(/<[^>]+>/g,''):''))}${fact('NEXT',nx?`${e(nx[0])} · ${e(dfm(nx[1]))}`:'')}</div>${bb}</div>
+     <main><div class="sp-hero sp-home"><h1>${e(H.doc.title||'Untitled production')}</h1>${role?`<span class="sp-me" style="color:#f6efe3">${e(role)}</span>`:''}<div class="sp-facts">${fact('SCRIPT',script)}${fact('SHOOT',shoot+(dn?' · '+dn.replace(/<[^>]+>/g,''):''))}${fact('NEXT',nx?`${e(nx[0])} · ${e(dfm(nx[1]))}`:'')}</div>${bb}</div>
       <div class="sp-map">${mine.map(([k,n])=>`<div class="sp-st ${st(k)==='on'?'sp-cur':''}"><a class="sp-sn" onclick="GroveShell.stage('${k}')">${e(n)}</a>${sw(k)}
-        <div class="sp-tl">${k==='dev'?extRow('sd','Script Desk',SD_URL):k==='pre'?extRow('sp','Shot Plot',SP_URL):''}${toolsIn(k).filter(t=>t.id!=='budget'&&!t.hdr).sort((a,b)=>isNew(b,k)-isNew(a,k)).map(t=>rowOf(t,k)).join('')}</div></div>`).join('')}</div>
+        <div class="sp-tl">${k==='dev'?extRow('sd','Script Desk',SD_URL):k==='pre'?extRow('sp','Shot Plot',e(spHref())):''}${toolsIn(k).filter(t=>t.id!=='budget'&&!t.hdr).sort((a,b)=>isNew(b,k)-isNew(a,k)).map(t=>rowOf(t,k)).join('')}</div></div>`).join('')}</div>
       ${window.GroveTeam?GroveTeam.sharedHTML():''}
      </main>`;
     el.scrollTop=0;if(window.GroveTeam)GroveTeam.afterHub();if(window.GroveTL)GroveTL.snap(H);try{if(window.GroveHat&&GroveHat.badge)GroveHat.badge()}catch(x){}}
@@ -367,8 +385,13 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   const clk=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h<12?'AM':'PM'}`};
   const dfm=(x,o)=>isoD(x).toLocaleDateString('en-US',o||{weekday:'short',month:'short',day:'numeric'});
   const scenes=()=>H.all('scene').map(r=>r.d).filter(d=>d&&d.s&&!d.s.cut);
+  // HB9: the title page opens the script in Script Desk, for someone who can open it there
+  function titlePage(sd){const body=`<b>${e(sd.title)}</b>${sd.by?`<span style="display:block;margin-top:14px">Written by<br>${e(sd.by)}</span>`:''}${sd.draft||sd.date?`<i>${e([sd.draft,sd.date].filter(Boolean).join(' · '))}</i>`:''}`;
+    // the page is the draft's own revision color, when its name says one ("Blue Draft")
+    const rc=REVC.find(c=>new RegExp('\\b'+c[0]+'\\b','i').test(sd.draft||''));const bg=rc?`background:${rc[1]};`:'';
+    return sd.fd?`<div class="sp-tp" style="${bg}">${body}</div>`:`<a class="sp-tp" style="${bg}color:#111;display:block" href="${SD_URL}?open=${encodeURIComponent(sd.id)}" target="_blank" rel="noopener" aria-label="Open ${e(sd.title)} in Script Desk">${body}</a>`}
   // Development: the script's title page (when a script is linked) beside what the script holds
-  function devArt(){const S=scenes();if(!S.length)return '';const sd=(H.doc.settings||{}).sd;
+  function devArt(){const S=scenes();if(!S.length)return '';const sd=scriptOf(H);
     const pg=S.reduce((n,d)=>n+(+d.s.e8||0),0);const cast=H.all('cast').map(r=>r.d).filter(d=>d&&d.s);
     const by=(key)=>{const m=new Map();for(const d of S){const v=String(key(d)||'').trim();if(!v)continue;const o=m.get(v)||{n:0,e:0};o.n++;o.e+=+d.s.e8||0;m.set(v,o)}return [...m].sort((a,b)=>b[1].n-a[1].n||b[1].e-a[1].e)};
     let L=by(d=>d.s.loc),lw='LOCATIONS';if(!L.length){L=by(d=>d.s.set);lw='SETS'}
@@ -381,7 +404,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     const split=(a,an,b,bn)=>a+b?`<div class="sp-split"><span>${an} ${a}<em style="font-style:normal">${bn} ${b}</em></span><div class="sp-sb"><u style="width:${(a/(a+b)*100).toFixed(1)}%"></u></div></div>`:'<div class="sp-split"></div>';
     const col=(h,rows,more)=>`<div class="sp-col"><h6>${h}</h6>${rows.map(([a,b])=>`<p>${e(a)}<span>${e(b)}</span></p>`).join('')}${more>0?`<p><span>and ${more} more</span></p>`:''}</div>`;
     const cols=[ch.length?col('CHARACTERS',ch.slice(0,6).map(([n,c])=>[n,pl(c,'scene')]),ch.length-6):'',L.length?col(lw,L.slice(0,6).map(([n,o])=>[n,`${pl(o.n,'scene')} · ${f8(o.e)}`]),L.length-6):''].filter(Boolean);
-    return `<div class="sp-dev">${sd&&sd.title?`<div class="sp-tp"><b>${e(sd.title)}</b>${sd.draft?`<i>${e(sd.draft)}</i>`:''}</div>`:''}
+    return `<div class="sp-dev">${sd&&sd.title?titlePage(sd):''}
       <div class="sp-brk"><div class="sp-f"><b>${f8(pg)}</b><span>PAGES</span></div><div class="sp-f"><b>${S.length}</b><span>SCENES</span></div><div class="sp-f"><b>${cast.length}</b><span>CHARACTERS</span></div><div class="sp-f"><b>${L.length}</b><span>${lw}</span></div>
       ${split(int,'INT',ext,'EXT')}${light}${cols.length?`<div class="sp-brk3 ${cols.length===1?'sp-one':''}">${cols.join('')}</div>`:''}</div></div>`}
   // the Board as the rest of The Grove has it: a scene whose move still waits on the Sequencer stays on its old day (OD)
@@ -399,23 +422,27 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   // Physical Production: each shoot day at a glance
   function physArt(){const D=shootDays();if(!D.length)return '';const S=scenes();const by={};S.forEach(d=>by[String(d.k)]=d);const B=boardNow();const sent=csSent(),R=dprOf();const today=iso(new Date());const can=H.canSee('call')&&D_tool('call');
     return `<div class="sp-days">${D.map(d=>{const L=(B[d.k]||[]).filter(r=>r.t==='STRIP'&&by[String(r.sc)]).map(r=>by[String(r.sc)]);const locs=[...new Set(L.map(x=>x.s.loc).filter(Boolean))];
-      const wrap=WRAP[String(d.k)]??null;
-      const on=d.iso===today,past=d.iso&&d.iso<=today,k=String(d.k);const row=(a,b)=>b?`<dt>${a}</dt><dd>${e(b)}</dd>`:'';
-      const foot=past||sent[k]||R[k]?`<p><span>Call sheet ${sent[k]?'sent ✓':'not sent'}</span><span>DPR ${R[k]===2?'filed ✓':R[k]?'started':'—'}</span></p>`:'';
-      const body=`<h5><span>Day ${e(d.k)}${on?' · Today':''}</span><span>${d.iso?e(dfm(d.iso)):''}</span></h5><dl>${row('Crew call',d.s.call!=null?clk(d.s.call):'')}${row('Est. wrap',wrap!=null?clk(wrap):'')}${row('Location',locs.length?locs[0]+(locs.length>1?` + ${locs.length-1}`:''):'')}${row('Scenes · pages',L.length?`${L.length} · ${f8(L.reduce((n,x)=>n+(+x.s.e8||0),0))}`:'')}</dl>${foot}`;
-      return can?`<button class="sp-d ${on?'sp-on':''}" onclick="GroveShell.pin('phys');GroveShell.tool('call')" aria-label="Day ${e(d.k)}: open Call Sheets">${body}</button>`:`<div class="sp-d ${on?'sp-on':''}">${body}</div>`}).join('')}</div>`}
+      const W=WRAP[String(d.k)]||{};
+      const on=d.iso===today,past=!!d.iso&&d.iso<today,k=String(d.k);const row=(a,b)=>b?`<dt>${a}</dt><dd>${e(b)}</dd>`:'';
+      // HB5, HB6: every card's bottom line. Ahead: the call sheet · today: the call sheet and the DPR · shot: its wrap and the DPR
+      const dp=`<span>DPR ${R[k]===2?'Filed ✓':R[k]?'Started':'Not Started'}</span>`,cl=`<span>Call Sheet ${sent[k]?'Sent ✓':'Not Sent'}</span>`;
+      const foot=`<p>${past?(W.was!=null?`<span>Wrapped ${clk(W.was)}</span>`:'')+dp:on?cl+dp:cl+(R[k]?dp:'')}</p>`;
+      const body=`<h5><span>Day ${e(d.k)}${on?' · Today':''}</span><span>${d.iso?e(dfm(d.iso)):''}</span></h5><dl>${row('Crew Call',d.s.call!=null?clk(d.s.call):'')}${row('Est. Wrap',W.est!=null?clk(W.est):'')}${row('Location',locs.length?locs[0]+(locs.length>1?` + ${locs.length-1}`:''):'')}${row('Scenes · Pages',L.length?`${L.length} · ${f8(L.reduce((n,x)=>n+(+x.s.e8||0),0))}`:'')}</dl>${foot}`;
+      return can?`<button class="sp-d ${on?'sp-on':''}" data-day="${e(d.k)}" onclick="GroveShell.pin('phys');GroveCall.open(${+d.k})" aria-label="Day ${e(d.k)}: open its call sheet">${body}</button>`:`<div class="sp-d ${on?'sp-on':''}">${body}</div>`}).join('')}</div>`}
   const D_tool=id=>{const t=D().tool(id);return !!(t&&t.live)};
   // Post-Production & Distribution: the dates that exist (Settings' key dates and deadlines) on two lanes, and what is next
   // every dated thing ahead of or behind the production: Settings' key dates and deadlines, soonest first
   // the header row: Production Timeline, then Budget & Books (both are used in every stage)
   function hdrBtns(k,bb){const t=D().tool('tl');const tb=t&&t.live&&H.canSee('tl')?`<button class="sp-bb sp-tlb" onclick="${k?`GroveShell.pin('${k}');`:''}GroveShell.tool('tl')">${ic('tl',false)}Production Timeline</button>`:'';return tb||bb?`<span class="sp-hb">${tb}${bb}</span>`:''}
-  function upcoming(){const kd=(H.doc.settings||{}).keyDates||{};const L=[['Prep start',kd.prep],['Picture lock',(window.GrovePost&&GrovePost.lockIso(H))||kd.lock],['Delivery',kd.deliv]].filter(x=>x[1]);
+  // HB2: the lock and delivery dates, read one way for the Hub's NEXT line and the Post page (Post Schedule's lock first, else the typed one)
+  const lockD=()=>(window.GrovePost&&GrovePost.lockIso(H))||((H.doc.settings||{}).keyDates||{}).lock||'',delivD=()=>GroveDates.delivery(H);
+  function upcoming(){const kd=(H.doc.settings||{}).keyDates||{};const L=[['Prep start',kd.prep],['Picture lock',lockD()],['Delivery',delivD()]].filter(x=>x[1]);
     for(const x of calOf().deadlines||[]){if(!x.name)continue;const w=GroveDates.deadline(x,H);if(w)L.push([x.name,w])}
     if(window.GroveTL){const seen=new Set(L.map(x=>x[0]+'|'+x[1]));for(const x of GroveTL.upcoming(H))if(!seen.has(x[0]+'|'+x[1])){seen.add(x[0]+'|'+x[1]);L.push(x)}}
     return L.sort((a,b)=>a[1]<b[1]?-1:1)}
-  function postArt(){const kd=(H.doc.settings||{}).keyDates||{};const D=shootDays();const last=D.map(d=>d.iso).filter(Boolean).sort().pop()||'';const today=iso(new Date());
-    const post=[['Picture lock',kd.lock,'sp-o'],['Delivery',kd.deliv,'']].filter(x=>x[1]);
-    const dl=(calOf().deadlines||[]).map(x=>{if(x.fixed)return [x.name,x.fixed,''];const d=D.find(y=>String(y.k)===String(x.day));if(!d||!d.iso||!x.days)return null;const c=isoD(d.iso);let n=+x.days;while(n>0){c.setDate(c.getDate()-1);if(!x.biz||c.getDay()%6!==0)n--}return [x.name,iso(c),'']})
+  function postArt(){const D=shootDays();const last=D.map(d=>d.iso).filter(Boolean).sort().pop()||'';const today=iso(new Date());
+    const post=[['Picture lock',lockD(),'sp-o'],['Delivery',delivD(),'']].filter(x=>x[1]);
+    const dl=(calOf().deadlines||[]).map(x=>[x.name,GroveDates.deadline(x,H),''])
       .filter(x=>x&&x[0]&&x[1]&&(!last||x[1]>last)).sort((a,b)=>a[1]<b[1]?-1:1);
     const all=post.concat(dl);if(!all.length)return '';const ds=all.map(x=>x[1]).concat(today>=all.map(x=>x[1]).sort()[0]||last?[today]:[]).sort();
     let a=isoD(ds[0]).getTime(),b=isoD(ds[ds.length-1]).getTime();if(b-a<864e5*14){a-=864e5*7;b+=864e5*7}const pos=x=>((isoD(x).getTime()-a)/(b-a)*100).toFixed(1);const inR=isoD(today).getTime()>=a&&isoD(today).getTime()<=b;
@@ -429,7 +456,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   function stageBlock(k,onHub){const duo=isDuo(k);const ks=duo?DUO:[k];const seen=new Set(['budget','tl']);const T=[];for(const s of ks)for(const t of toolsIn(s))if(!seen.has(t.id)){seen.add(t.id);T.push(t)}
     const nw=T.filter(t=>isNew(t,k)),ca=T.filter(t=>!isNew(t,k));
     const tl=t=>tile(t,k,{dim:duo&&t.stages[0]==='dist'&&st('dist')==='off'});
-    const ext=k==='dev'?extTile('sd','Script Desk',SD_URL):k==='pre'?extTile('sp','Shot Plot',SP_URL):'';
+    const ext=k==='dev'?extTile('sd','Script Desk',SD_URL):k==='pre'?extTile('sp','Shot Plot',e(spHref())):'';
     const a=nw.map(tl).filter(Boolean),b=ca.map(tl).filter(Boolean);const wide=a.length+b.length+(ext?1:0)>7;
     const sepH=wide?'<span class="sp-br"></span>':'<span class="sp-sep"></span>';
     const row=[ext,a.join(''),b.join('')].filter(Boolean).join(sepH);
@@ -495,7 +522,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       ${changes.length?`<button class="op" onclick="GroveShell.review()">Review changes<span>${changes.length} change${changes.length===1?'':'s'} since your last visit</span></button>`:''}</div></div>`;
     box.onclick=ev=>{if(ev.target===box)closePrompt()};document.body.appendChild(box);box._changes=changes;box._w=w}
   function closePrompt(){const b=$('gPrompt');if(b)b.remove();if(H)H.markSeen()}
-  function resume(){const b=$('gPrompt');const w=b&&b._w;closePrompt();if(w)tool(w.tool,w.page)}
+  function resume(){const b=$('gPrompt');const w=b&&b._w;closePrompt();if(w){tool(w.tool,w.page);if(window.GroveGo&&GroveGo.land)GroveGo.land()}}
   function review(){const b=$('gPrompt');if(!b)return;const ch=b._changes||[];const by={};
     ch.forEach((c,i)=>{c.i=i;const k=c.men?'Mentions':c.ar==='base'?'Scenes, days, cast & locations':(D().tool(c.ar)||{name:c.ar}).name;(by[k]=by[k]||[]).push(c)});
     b.querySelector('.bx').innerHTML=`<h2>Changes since your last visit</h2>${Object.entries(by).map(([k,L])=>`<div class="grp">${e(k)}</div>${L.slice(0,30).map(c=>`<button class="ch" onclick="GroveShell.openChange(${c.i})"><span>${e(c.notes&&c.notes.length?c.notes.join('; '):c.n+' item'+(c.n===1?'':'s')+' changed')}</span><span class="w">${e(c.who||'')} · ${e(when(c.at))}</span></button>`).join('')}`).join('')}
@@ -504,23 +531,30 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(c.men&&window.GroveComments)GroveComments.show(t,c.on)}
 
   function tool(id,pg){if(id==='fin'){if(window.GroveBBCash)GroveBBCash.openFin();if(window.GroveBB)GroveBB.go('Cash Flow & Financing');id='budget'}const t=D().tool(id);if(!t||!t.live||!H)return;if(AL()&&GroveAlone.away(id,pg))return;const b=$('gPrompt');if(b)b.remove();
-    const was=view==='tool'?GroveBoard.tool():null;if(was&&was!==id)prev={tool:was,page:curPage()};
+    const was=view==='tool'?GroveBoard.tool():null;if(was){if(was!==id)prev={tool:was,page:curPage()}}
+    else if(!landing){if(view==='hub')prev={v:'hub'};else if(view==='stage')prev={v:'stage',stage};else if(view==='team'&&window.GroveTeam&&GroveTeam.here())prev=GroveTeam.here()}
     view='tool';at({pid:H.id,view:'tool'});$('gShell').hidden=true;if(H.hold)H.hold();GroveBoard.show(H,id,pg)}
-  function back(){if(window.GroveGo&&GroveGo.back())return;if(!prev||!H)return;const p=prev;tool(p.tool,p.page)}
+  function back(){if(window.GroveGo&&GroveGo.back())return;if(!prevTo())return;const p=prev;
+    if(p.v==='hub'||p.v==='stage'||p.v==='team'){const go=()=>{if(p.v==='hub')hub();else if(p.v==='stage')stagePage(p.stage);else GroveTeam.again(p)};
+      if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(go)}else go();return}
+    tool(p.tool,p.page)}
   // after a refresh: straight back to the production and page this tab was on (no prompt)
-  let restored=false,restoring=false;
-  function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;restoring=true;let bad='';
+  // landing: the page is being put back where it was; nothing about where it is gets saved until it's there
+  let restored=false,restoring=false,landing=false;
+  const landed=()=>{landing=false;if(window.GroveGo&&GroveGo.land)GroveGo.land()};
+  function restore(){if(restored)return false;restored=true;const a=atGet();if(!a||!a.pid)return false;restoring=landing=true;let bad='';
     (async()=>{ensure();if(window.GroveHome)GroveHome.hide();const el=$('gShell');el.hidden=false;el.innerHTML='<div class="gbusy">Opening…</div>';
       let h=null;for(let n=0;n<4&&!h;n++){const t=D().open(a.pid);try{await Promise.all([t.ready,GroveLoad.ready()]);h=t}catch(x){bad=x&&x.code||'';try{await t.close()}catch(y){}
           if(x&&(x.code==='not-found'||x.code==='permission-denied')){at(null);break}if(n<3)await new Promise(r=>setTimeout(r,1500))}}
-      restoring=false;
+      restoring=false;if(!h||staleSample(h))landing=false;
       if(!h){if(AL()&&GroveAlone.shut(['not-found','permission-denied'].includes(bad)?'production':'offline'))return;el.hidden=true;if(atGet())toast('That production couldn’t be opened. Check your connection.');GroveHome.render();return}
       if(staleSample(h)){await freshSample(h,a.pid);return}
       try{await D().personal()}catch(x){}if(window.GroveMine)GroveMine.reset(a.pid);
-      H=h;H.dateStart();GroveLoad.prod();wire(H);if(AL()){GroveAlone.go();return}H.markSeen();
-      if(a.view==='tool'){const w=GroveBoard.where(a.pid);const t=w&&D().tool(w.tool);if(t&&t.live&&H.canSee(t.id)){tool(w.tool,w.page);return}}
-      if(a.view==='stage'&&a.stage&&STAGES().some(([k])=>k===a.stage)){stagePage(a.stage);return}
-      hub()})();return true}
+      H=h;H.dateStart();GroveLoad.prod();wire(H);if(AL()){landing=false;GroveAlone.go();return}H.markSeen();prev=a.prev||null;
+      if(a.view==='tool'){const w=(window.GroveGo&&GroveGo.last(a.pid))||GroveBoard.where(a.pid);const t=w&&D().tool(w.tool);if(t&&t.live&&H.canSee(t.id)){tool(w.tool,w.page);landed();return}}
+      if(a.view==='stage'&&a.stage&&STAGES().some(([k])=>k===a.stage)){stagePage(a.stage);landed();return}
+      if(a.view==='team'&&window.GroveTeam&&GroveTeam.canGo(a)){await GroveTeam.again(a);landed();return}
+      hub();landed()})().catch(x=>{restoring=landing=false;console.error(x)});return true}
   async function closeCurrent(){prev=null;const b=$('gPrompt');if(b)b.remove();if(GroveBoard.tool()||GroveBoard.handle())await GroveBoard.leave();if(H){await H.close();H=null}}
   async function home(){if(AL()&&GroveAlone.away('',''))return;at(null);prev=null;if(window.GroveGo)GroveGo.clear();pin=null;await closeCurrent();const el=$('gShell');if(el)el.hidden=true;hideTool();const top=document.querySelector('.top');if(top)top.hidden=true;GroveHome.render()}
 
@@ -550,7 +584,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
         return `<button class="it ${i===0?'on':''}" data-i="${i}" onclick="GroveShell.jumpGo(${i})"><b>${e(x.l)}</b><span class="w ${x.n?'n':''}">${e(x.w)}</span></button>`}).join('')).join('');
       jumpSel=jumpItems.length?0:-1;$('gJr').innerHTML=html||'<div class="none">Nothing matches</div>';mark();return}const m=s=>!q||String(s).toLowerCase().includes(q);const G=[];
     const js=v=>JSON.stringify(String(v)).replace(/"/g,'&quot;');
-    if(!q&&prev&&D().tool(prev.tool)&&!(view==='tool'&&GroveBoard.tool()===prev.tool))G.push(['Back To',[{l:D().tool(prev.tool).name+(prev.page&&prev.page!==D().tool(prev.tool).name?' · '+prev.page:''),w:'Where you just were',n:1,go:'GroveShell.back()'}]]);
+    {const b=!q&&prevTo();if(b)G.push(['Back To',[{l:b.n+(b.p?' · '+b.p:''),w:'Where you just were',n:1,go:'GroveShell.back()'}]])}
     // tools under the stages their menus use (rec 1): the stage name shown is the one the tool is in now
     const tools=D().TOOLS.filter(t=>!t.part&&t.stages.length&&H.canSee(t.id)&&m(t.name)&&!(t.travelOnly&&!(H.doc.settings||{}).travel)).map(t=>({l:t.name,w:t.live?D().stageName(t.stages.filter(k=>st(k)==='on').pop()||t.stages[0]):'Coming',soon:!t.live,go:t.live?`GroveShell.tool('${t.id}')`:''}));
     G.push(['Tools',tools]);
@@ -559,16 +593,17 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
       // a scene number with an apostrophe or & still opens: the key goes through as JSON
       G.push(['Scenes',recs('scene').filter(d=>d.s&&m('sc '+d.k+' '+(d.s.ie||'')+' '+(d.s.set||'')+' '+(d.s.syn||''))).slice(0,8).map(d=>({l:`Sc ${d.k} · ${d.s.ie||''} ${d.s.set||''}`,w:'Schedule',go:`GroveShell.scene(${js(d.k)})`}))]);
       const days=recs('day').filter(d=>m('day '+d.k+' '+((d.s||{}).date||''))).slice(0,6);
-      G.push(['Days',days.map(d=>({l:`Day ${d.k}${d.s&&d.s.date?' · '+d.s.date:''}`,w:'Schedule',go:`GroveShell.tool('sched','Schedule')`}))]);
-      if(H.canSee('call'))G.push(['Call Sheets',days.map(d=>({l:`Call Sheet · Day ${d.k}`,w:'Call Sheets',go:`GroveShell.tool('call','Days')`}))]);
-      if(H.canSee('dpr'))G.push(['DPRs',days.map(d=>({l:`DPR · Day ${d.k}`,w:'DPRs',go:`GroveShell.tool('dpr','Daily Reports')`}))]);
+      G.push(['Days',days.map(d=>({l:`Day ${d.k}${d.s&&d.s.date?' · '+d.s.date:''}`,w:'Schedule',go:`GroveShell.day(${js(d.k)})`}))]);
+      if(H.canSee('call'))G.push(['Call Sheets',days.map(d=>({l:`Call Sheet · Day ${d.k}`,w:'Call Sheets',go:`GroveCall.open(${js(d.k)})`}))]);
+      if(H.canSee('dpr'))G.push(['DPRs',days.map(d=>({l:`DPR · Day ${d.k}`,w:'DPRs',go:`GroveDPR.open(${js(d.k)})`}))]);
+      if(H.canSee('live'))G.push(['Day Tracker',days.map(d=>({l:`Day Tracker · Day ${d.k}`,w:'Day Tracker',go:`GroveShell.tool('live','Today');GroveLive.day(${js(d.k)})`}))]);
       const ppl=H.all('pp').filter(r=>!(r.d&&r.d.kind==='cast'&&!(r.d.roles||[]).length&&!H.get('cast~'+encodeURIComponent(r.d.ck)))).map(r=>({id:r.id,d:r.d||{}})).map(x=>{let n=x.d.name||'';if(!n&&x.d.kind==='cast'){const c=H.get('cast~'+encodeURIComponent(x.d.ck));n=c&&c.d&&c.d.s&&c.d.s.actor||''}return Object.assign(x,{n})}).filter(x=>x.n&&m(x.n+' '+(x.d.title||'')+' '+(x.d.dept||''))).slice(0,8);
       if(H.canSee('people'))G.push(['People',ppl.map(x=>({l:x.n+(x.d.title?' · '+x.d.title:''),w:'People',go:`GroveShell.tool('people','Roster');setTimeout(()=>GrovePeople.pick(${js(x.id)}),400)`}))]);
       const cast=recs('cast').filter(d=>d.s&&m((d.s.ch||'')+' '+(d.s.actor||''))).slice(0,6);
-      G.push(['Cast',cast.map(d=>({l:`${d.s.ch}${d.s.actor?' · '+d.s.actor:''}`,w:'People',go:`GroveShell.tool('people','Roster')`}))]);
+      G.push(['Cast',cast.map(d=>({l:`${d.s.ch}${d.s.actor?' · '+d.s.actor:''}`,w:'People',go:H.canSee('people')?`GroveShell.tool('people','Roster');setTimeout(()=>GrovePeople.pick(GrovePeople.castPP(${js(d.k)}).id),400)`:`GroveShell.cast(${js(d.k)})`}))]);
       if(H.canSee('people'))G.push(['Candidates',H.all('cand').filter(r=>r.d&&m(r.d.name)).slice(0,6).map(r=>({l:r.d.name,w:'Casting',go:`GroveShell.tool('people','Casting');setTimeout(()=>GroveCast.pick(${js(r.id.replace(/^cand~/,''))}),400)`}))]);
-      if(H.canSee('loc'))G.push(['Locations',recs('loc').filter(d=>m((d.k||'')+' '+((d.s||{}).address||''))).slice(0,6).map(d=>({l:d.k,w:'Locations',go:`GroveShell.tool('loc','Shooting Locations')`}))
-        .concat(H.all('op').filter(r=>r.d&&m((r.d.name||'')+' '+(r.d.type||''))).slice(0,4).map(r=>({l:r.d.name+(r.d.type?' · '+r.d.type:''),w:'Set Operations',go:`GroveShell.tool('loc','Set Operations')`})))]);
+      if(H.canSee('loc'))G.push(['Locations',recs('loc').filter(d=>m((d.k||'')+' '+((d.s||{}).address||''))).slice(0,6).map(d=>({l:d.k,w:'Locations',go:`GroveShell.tool('loc','Shooting Locations');setTimeout(()=>GrovePeople.restore({locSel2:${js(d.k)}})||render(),200)`}))
+        .concat(H.all('op').filter(r=>r.d&&m((r.d.name||'')+' '+(r.d.type||''))).slice(0,4).map(r=>({l:r.d.name+(r.d.type?' · '+r.d.type:''),w:'Set Operations',go:`GroveShell.tool('loc','Set Operations');setTimeout(()=>GrovePeople.restore({opSel:${js(r.id)}})||render(),200)`})))]);
       try{const b=H.sens&&H.sens('bb');const V=Object.keys((b&&b.vend)||{}).filter(m).slice(0,6);if(V.length&&H.canSee('budget'))G.push(['Vendors',V.map(v=>({l:v,w:'Budget & Books',go:`GroveShell.tool('budget')`}))])}catch(x){}
       if(H.canSee('call')&&m('travel distant location map movement'))G.push(['Travel',[{l:'Travel',w:'Call Sheets',go:`GroveShell.tool('call','Travel')`}]])
       homeGroups(q,m,js).forEach(g=>G.push(g))}
@@ -587,9 +622,7 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
   async function newProduction(){ensure();if(window.GroveHome)GroveHome.hide();np={title:'',places:[{country:'United States',state:'',city:''}],start:'pre',sd:'',days:'',first:''};
     const el=$('gShell');el.hidden=false;hideTool();drawNP();
     // the person's Script Desk scripts
-    try{const col=CFAccount.collection('scriptdesk');const [a,b]=await Promise.all([col.where('kind','==','m').get(),col.where('kind','==','lm').get()]);const ls={};b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());
-      np.scripts=a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]).sort((x,y)=>(y.updated||0)-(x.updated||0)).map(m=>({id:m.id,title:m.title||'Untitled',draft:(ls[m.id]||{}).draft||''}))}
-    catch(x){if(np)np.scripts=[]}if(np&&!$('gShell').hidden)drawNP()}
+    try{const L=await GroveSD.scripts();if(np)np.scripts=L}catch(x){if(np)np.scripts=[]}if(np&&!$('gShell').hidden)drawNP()}
   const US=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming','Puerto Rico'];
   function drawNP(){const el=$('gShell');const u=(CFAccount.user()||{});const ini=((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase();
     const pl=np.places.map((p,i)=>{const us=p.country.trim().toLowerCase()==='united states';
@@ -638,11 +671,13 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     npAdd(){np.places.push({country:'United States',state:'',city:''});drawNP()},npDel(i){np.places.splice(i,1);drawNP()},
     async setStage(k,v){if(!H||!H.isOwner())return;await H.setStage(k,v);if(view==='hub')hub();else stagePage(stage)},
     scene(k){tool('sched','Scene Data');try{sdSel=k;render()}catch(x){}},
+    day(k){tool('sched','Schedule');try{schTab='Board';selDay=+k;selSc=null;selB=null;render();setTimeout(()=>{const el=document.querySelector(`#main [data-cm="day:${+k}"]`);if(el)el.scrollIntoView({block:'start'})},60)}catch(x){}},
+    cast(k){tool('sched','Elements');try{elTab='Cast';castSel=k;elSel=null;locSel=null;render()}catch(x){}},
     acct(){document.querySelectorAll('.gtop .menu').forEach(m=>m.hidden=true);GroveHome.settings()},
     async signOut(){at(null);await closeCurrent();const el=$('gShell');if(el)el.hidden=true;GroveHome.signOut()},
     side(){const w=document.querySelector('.wrap');if(!w)return;const c=w.classList.toggle('collapsed');try{localStorage.setItem('g.side',c?'0':'1')}catch(x){}},
-    handle:()=>H,view:()=>view,header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){if(view==='tool'&&v!=='tool'&&GroveBoard.tool())prev={tool:GroveBoard.tool(),page:curPage()};view=v},hideTool,US,
-    async leaveTool(){if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};await GroveBoard.leave()}},
+    handle:()=>H,view:()=>view,stageOn:()=>view==='stage'?stage:null,landing:()=>landing,mark(o){if(H)at(Object.assign({pid:H.id},o))},script:h=>scriptOf(h||H),header:(c,t)=>header(c,t),stageRowHTML:c=>stageRow(c),ensure,setView(v){if(view==='tool'&&v!=='tool'&&GroveBoard.tool())prev={tool:GroveBoard.tool(),page:curPage()};view=v},hideTool,US,
+    async leaveTool(){if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};await GroveBoard.leave()}else if(view==='stage'&&!landing)prev={v:'stage',stage};else if(view==='hub'&&!landing)prev={v:'hub'}},
     // the sample, as a production of its own
     async sample(){await GroveLoad.ready();const S=window.GroveSample;const pid=await D().create({title:S?S.title:'Sample · Half Light',start:'pre'});ensure();const h=D().open(pid);await h.ready;H=h;GroveLoad.prod();wire(h);
       if(S){await S.make(h)}else{const s=clone(SAMPLE);await GroveBoard.seed(h,s,{sd:null});if(window.GroveTravel)GroveTravel.sample(h)}

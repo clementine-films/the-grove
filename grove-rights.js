@@ -515,6 +515,7 @@
       if(s.paper==='Option'||s.paper==='Purchase'){const fs=firstShoot();if(fs&&s.due!=null&&s.due!=='')add('Purchase price due',addBD(fs,s.due),'firm','Counted from a shoot day');if(s.signed&&+s.rev)add('Rights revert if not shot',addY(s.signed,s.rev),'desk')}});return out});
 
   // ---------- API
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('rights','rights',()=>({rid}),o=>{({rid=rid}=o)});
   window.GroveRights={
     go(p){if(ON()){go(p)}else GroveShell.tool('rights',p)},
     fold(k,v){fold[k]=!!v},

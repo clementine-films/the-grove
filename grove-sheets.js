@@ -610,6 +610,7 @@
   api.uncut=(s2,k)=>upd(L=>{if(!L.cut||!L.cut[s2])return;delete L.cut[s2][k];if(!Object.keys(L.cut[s2]).length)delete L.cut[s2];if(!Object.keys(L.cut).length)delete L.cut});
   if(window.GroveCut)GroveCut.handle('cs',(s2,k,l)=>api.cut(s2,k,l));
   api.pagesFor=pagesFor;
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('call','sheets',()=>({pv,slTab}),o=>{({pv=pv,slTab=slTab}=o)});
   window.GroveSheets=api;
 
   // ---------- page hook

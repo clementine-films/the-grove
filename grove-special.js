@@ -408,6 +408,7 @@
   // only real permits count (not an insurance certificate kept on the Permits page); "Public location" is her switch, on by itself when a permit is linked
   const permitsOf=n=>{try{return GroveClear.permitsFor(n).filter(p=>!/insurance|certificate|coi/i.test((p.kind||'')+' '+(p.n||'')))}catch(x){return []}};
   const pubOf=n=>{const pb0=((PB()||{}).pub||{})[n];return pb0!=null?!!pb0:permitsOf(n).length>0};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','special',()=>({tab}),o=>{({tab=tab}=o)});
   window.GroveSpecial={nyuVerified,pubOf,_grp,_steps,RISK,RISKM,RISK_SHORT,SAFE,SAFEM,XT,catS,items,tagsOf,norm,prodLevel,scLevel,sceneHTML,dayMark,facts,waiting,dismissed,bookRows,rowSt,stepsOf,html,schools,rfDates,
     paDue,rmDue,reviewDue,day1,checkout,retDate,pageName,isNYU,bback,fmt,upOf,
     level(k,sc){const x=items(sc).find(i=>i.k===k);return x&&x.lv?'L'+x.lv:null},

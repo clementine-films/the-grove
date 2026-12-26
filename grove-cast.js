@@ -489,6 +489,7 @@
     const pp=document.getElementById('pp');const ph=selC&&view!=='Roles'&&view!=='Breakdown'?candPanel(selC):'';
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
 
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('people','cast',()=>({view,selRole,selC,selS,flt}),o=>{({view=view,selRole=selRole,selC=selC,selS=selS,flt=flt}=o)});
   window.GroveCast={
     state:()=>({view,selRole,selC,selS}),restore(o){if(!o)return;if(o.view)view=o.view;if('selRole' in o)selRole=o.selRole;if('selC' in o)selC=o.selC;if('selS' in o)selS=o.selS},
     // 1.8 (People 2): Booking lives in Casting until the actor is confirmed, then on the Roster. null = the Roster holds it.

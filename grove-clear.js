@@ -763,6 +763,7 @@
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}
     if(page==='Forms'&&fsel)paintForm();if(page==='Forms'&&mine===null)loadMine()}}
 
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','clear',()=>({rf,cf,rsel,csel,fsel,fview,fday,fTab,psel}),o=>{({rf=rf,cf=cf,rsel=rsel,csel=csel,fsel=fsel,fview=fview,fday=fday,fTab=fTab,psel=psel}=o)});
   window.GroveClear={
     _k:{relRows,inBook,rst,rsel:()=>rsel,daysTxt,sc,fileBtn,H,e,nid,today,md,long,money,num,isoOf,get,put,all,canEdit,seeMoney,editMoney,mny,cfg,putCfg,ppl,cScenes,cDays,cst,grp,tbl,seg,isNYU,sdFlags,title,fileName,busy,open,whoLong,addCss},
     relCount(G){return relCount(G)},

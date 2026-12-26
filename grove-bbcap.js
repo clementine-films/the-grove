@@ -213,5 +213,6 @@
     restore(id){const r=restores().find(x=>x.id===id);if(!r)return;write([r.l]);B().mutBB(b=>{if(b.capdone)delete b.capdone[id]},1)},
     useRoute(i,save){const G=gap();const M=moves();M.forEach(m=>{m.save=r2(G.total-totalOf([lever(m)]))});const R=routes(M.filter(m=>m.save>0.004),G.total,G.cap)[i];if(!R)return;
       if(save){api.scen(R.ch.map(l=>{const o=Object.assign({},l);delete o.m;return o}));return}sel={};opt={};for(const l of R.ch){sel[l.id]=1;if(l.m.opts.length>1)opt[l.id]=l.kind}tab='Moves';kindF='All';B().render2()}};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('budget','bbcap',()=>({tab,kindF}),o=>{({tab=tab,kindF=kindF}=o)});
   window.GroveBBCap=api;
 })();

@@ -614,6 +614,7 @@
   const needPapers=(o,items)=>items.forEach(it=>{if(it.src&&it.src.startsWith('p:')){const k=it.src.slice(2);if(UP.includes(k)&&(o.pw[k]||'nn')==='nn'&&!fileRec(k))o.pw[k]='need'}});
 
   // ---------- API
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('deliv','deliv',()=>({pkSeg,aSel}),o=>{({pkSeg=pkSeg,aSel=aSel}=o)});
   window.GroveDeliv={
     go(p){if(ON()){go(p)}else GroveShell.tool('deliv',p)},
     fold(k,v){fold[k]=!!v},

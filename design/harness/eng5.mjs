@@ -4,7 +4,7 @@ import {fixture} from './fx4.mjs';
 export default async (page,ok,shot,errs)=>{
   const w=ms=>page.waitForTimeout(ms);const ev=(f,x)=>page.evaluate(f,x);
   await fixture(page);
-  const info=await ev(()=>{const E=evaluate(BOARD);const days=Object.keys(BOARD).filter(d=>BOARD[d].some(r=>r.t==='STRIP'));const len=d=>E.L[d]?E.L[d].wrap-E.L[d].call:null;
+  const info=await ev(()=>{const E=evaluate(BOARD);const days=Object.keys(BOARD).filter(d=>BOARD[d].some(r=>r.t==='STRIP'));const len=d=>{const T=GroveCall.dayT(+d);return T?Math.round(T.release-T.call):null};
     const sc=d=>BOARD[d].filter(r=>r.t==='STRIP').map(r=>String(r.sc));return {days,len:Object.fromEntries(days.map(d=>[d,len(d)])),sc:Object.fromEntries(days.map(d=>[d,sc(d)]))}});
   console.log(JSON.stringify(info));
   const e2=await ev(()=>GroveHat.engine('4',[{k:'room',v:'cand:scand~s2@Stairwell'},{k:'ie',v:'EXT'},{k:'bg',v:3}],{}));console.log('e2 hold',JSON.stringify(e2.hold));

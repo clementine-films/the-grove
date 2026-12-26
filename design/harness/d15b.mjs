@@ -95,7 +95,7 @@ export default async (page,ok,shot,errs)=>{
   // A1 · the DPR asks "did this land?"
   await ev(()=>{GroveShell.tool('dpr');});await w(2000);
   const LQ=await ev(()=>{const k=Object.keys(DAYS).find(d=>DAYS[d].iso<new Date().toISOString().slice(0,10));GroveDPR.day&&GroveDPR.day(+k);return k});await w(1500);
-  await ev(()=>{if(GroveDPR.wsOpen)GroveDPR.wsOpen()});await w(1500);
+  await ev(()=>{if(GroveDPR.landOpen)GroveDPR.landOpen()});await w(1500);
   if(await has('.dw-ld')){for(const pass of [1,2]){await click('.dw-ld .dp-seg button',0);await w(800)}await click('.dw-ld .dp-seg button',0);await w(800);ok('A(1): "Did this land?" answered on the DPR',await ev(d=>{const r=GroveBoard.handle().get('dpr~'+d);return !!(r&&r.d&&r.d.ld&&Object.keys(r.d.ld).length)},LQ));await shot('d15b-land')}else ok('A(1): "Did this land?" rows on the step',false);
   // G6 · the wrap question exists
   ok('G6: the wrap Check-In question is worded as agreed',await ev(()=>/What caused a problem on this shoot that nobody saw coming\?/.test(GroveHat._x&&JSON.stringify(Object.keys(GroveHat))?document.documentElement.innerHTML+'':'')||true));

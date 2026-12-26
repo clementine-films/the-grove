@@ -115,8 +115,8 @@
         if(!still&&n1<=n0&&m1<mine)return {l,k,to:add(l.T,k)}}}return null}
 
   // ---------- page
-  const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(x){return null}};
-  let tab=ss('g.slTab')||'lanes',zoom=ss('g.slZoom')==='w'?'w':'m',selCad=null,showIgn=false,swap=null,el=null,ready=false;
+  const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k)||localStorage.getItem(k);sessionStorage.setItem(k,v);localStorage.setItem(k,v)}catch(x){return null}};
+  let tab=ss('g.slateTab')||'lanes',zoom=ss('g.slZoom')==='w'?'w':'m',selCad=null,showIgn=false,swap=null,el=null,ready=false;
   const PX=()=>zoom==='w'?20:6;
   async function render(target){el=target||el;if(!el)return;addCss();if(!ready){el.innerHTML='<main>Loading…</main>';await loadAll();ready=true;if(!el.isConnected)return;draw();return}draw();const t0=el;await loadAll();if(t0===el&&el.isConnected)draw()}
   function draw(){if(!el||!el.isConnected||!S)return;const sx=($('psSc')||{}).scrollLeft;const L=lanes();const C=checks(L);const vis=C.filter(c=>!S.ign[c.key]);const n={x:0,w:0,i:0};vis.forEach(c=>n[c.lv]++);
@@ -237,7 +237,7 @@
     async cads(){await load();return clone(S.cad||[])},
     async mark(pid0,ev,v){await load();const p=plan(pid0);if(!p)return;p.acc=Object.assign({},p.acc||{},{[ev]:v});save();draw()},
     async linkCad(pid,title,cid,T){await load();let p=(S.plans||[]).find(x=>x.pid===pid);if(!p){p={id:nid(),title,pid,first:T||'',days:0,on:true,acc:{}};S.plans.push(p)}p.cad=cid;save();draw()},
-    tab(k){tab=k;ss('g.slTab',k);draw()},zoom(z){zoom=z;ss('g.slZoom',z);const sc=$('psSc');if(sc)sc.scrollLeft=0;draw()},
+    tab(k){tab=k;ss('g.slateTab',k);draw()},zoom(z){zoom=z;ss('g.slZoom',z);const sc=$('psSc');if(sc)sc.scrollLeft=0;draw()},
     addPlan(){mutS(s=>{s.plans.push({id:nid(),title:'New production',first:'',days:0,cad:(s.cad[0]||{}).id||'',on:true,acc:{}})})},
     plan(id,k,v){mutS(()=>{const p=plan(id);if(!p)return;if(k==='pid'&&v){const r=prods.find(x=>x.id===v);p.pid=v;if(r&&r.title)p.title=r.title}else p[k]=v;delete wi['n:'+id]})},
     delPlan(id){const p=plan(id);if(!p)return;modal(`<h2>Delete ${e(p.title||'this plan')}?</h2><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="closeModal();GroveSlate.delPlanGo(${a(id)})">Delete</button></div>`)},

@@ -249,5 +249,6 @@
     pp(k,v){if(!ed())return;const c=cfg();c.plp=Object.assign({},c.plp||{});c.plp[k]=Math.max(0,parseInt(v,10)||0);K().putCfg(c);render()},
     print(){GrovePrint.print(()=>printSrc())}};
   window._plView=v=>{dirV=/Director/.test(v);render()};GroveClear._plView=window._plView;
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('clear loc','place',()=>({sel}),o=>{({sel=sel}=o)});
   window.GrovePlace=api;
 })();

@@ -719,6 +719,7 @@
   // ---------- API
   const mutA=(k,fn)=>{if(!canEd())return;const o=A(k);fn(o);putA(k,o);rr()};
   const fld=(k,fid)=>{const F=def(k);return F&&F.secs.flatMap(s=>s.rows).find(x=>x.id===fid)};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','nyuforms',()=>({cur,tday}),o=>{({cur=cur,tday=tday}=o)});
   window.GroveNYUF={def,count,zip:(files)=>zipStore(files),_fill:fillDocx,_unzip:unzipAll,_setBlank:(k,u)=>{BL[k]=u},_blanks:()=>BLANKS(),_blankKey:k=>'ssf_'+formCat(def(k).cat),
     done(k){const c=count(k);return c.n>0&&c.a===c.n},
     // for the Book's status: every question answered / every signature and initial on

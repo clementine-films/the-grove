@@ -393,6 +393,7 @@
     const inner=view==='Tech Scouts'?techHTML():view==='Fix List'?fixHTML():rep?repHTML():cmp?cmpHTML():setsHTML();
     main.innerHTML=`<div class="cl" style="max-width:${view==='Tech Scouts'?1320:cmp&&!rep?1240:1100}px">${inner}</div>`;panel.classList.remove('open');document.getElementById('pp').innerHTML='';if(window.GroveImg)GroveImg.fill(main)}}
 
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('loc','scout',()=>({view,rep,selT,flt,cmp}),o=>{({view=view,rep=rep,selT=selT,flt=flt,cmp=cmp}=o)});
   window.GroveScout={tog(k,on){open.set(k,!!on)},nop(){},redraw(){if(typeof PROD!=='undefined'&&PROD&&GroveBoard.tool()==='loc')render()},
     view(v){view=v;rep=null;cmp=null;render()},search(v){q=v;GroveKeep.calm('.cl-top input[type=search]',render)},
     flt(v){flt=v;render()},back(){rep=null;cmp=null;render()},cmp(k){cmp=k;rep=null;view='Sets to Find';render();main.scrollTop=0},rep(id){rep=id;view='Sets to Find';flt='All';if(GroveBoard.tool()!=='loc'||page!=='Scouting')GroveShell.tool('loc','Scouting');else render();main.scrollTop=0},

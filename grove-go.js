@@ -6,7 +6,10 @@
      panel · {seqDay} the Sequencer's day · {run} a function name with its arguments, run after the page opens.
    GroveGo.fact(text, dest)  the HTML for a fact that only shows here: its words as a button that goes to its home.
    The back button: GroveShell's own chip covers a jump to another tool; a jump inside one tool (Days → Travel) is kept
-   here, so the same chip appears and brings back the page, the day, the tab and the panel that were open. */
+   here, so the same chip appears and brings back the page, the day, the tab and the panel that were open.
+   GroveGo.view(tool, name, get, set)  HB10 (Dec 25): each file gives its own inner state here (its open tab, day, what's picked).
+     It's kept per production, in this tab and on this device, and put back after a refresh, when the site is opened again and by
+     Where You Left Off, with the page's scroll. A day or scene that's gone since is left out; a state that no longer draws is dropped. */
 (function(){
   'use strict';
   let ret=null;
@@ -53,5 +56,42 @@
   const st=document.createElement('style');st.textContent=`.ggo{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#bd5103;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .ggo:hover{color:#bd5103}.ggo:focus-visible{outline:2px solid #bd5103;outline-offset:2px}
 .ggo-on{outline:3px solid #bd5103!important;outline-offset:2px;transition:outline-color .3s}`;document.head.appendChild(st);
-  window.GroveGo={to,back,fact,ret:live,clear(){ret=null}};
+
+  // ---------- HB10: where every tool was, kept across a refresh and a closed window
+  const VW=[],KEY='g.view';let pend=null,saveT=0,dirty=false,moving=0;
+  const GLOB={sched:'schTab doodCat calMonth calSel sumGrid dsDay sdView sdSet sdSel sdTab elCat elTab elSel castSel locSel selDay selB selSc',seq:'seqDay seqSel'};
+  const shell=()=>window.GroveShell&&GroveShell.view?GroveShell.view():null,tl=()=>window.GroveBoard&&GroveBoard.tool()||null;
+  function view(tool,name,get,set){VW.push({tool:tool.split(' '),name,get,set});
+    // a file that runs a moment after its tool opened: its part is put back now
+    if(pend&&pend.t===tl()&&tool.split(' ').includes(pend.t)&&pend.v&&pend.v[name]){const o=pend.v[name];delete pend.v[name];try{set(fit(o))}catch(x){}}}
+  for(const t in GLOB)view(t,'g',()=>Object.fromEntries(GLOB[t].split(' ').map(k=>[k,g(k)])),o=>{for(const k of GLOB[t].split(' '))if(k in o){const v=o[k];try{eval(k+'=v')}catch(x){}}});
+  const HAS={sdSel:'S',selSc:'S',castSel:'CAST',elSel:'EL',locSel:'LOCS'};
+  function fit(o){const D=g('DAYS')||{},r={};for(const k in o){const v=o[k];if(v!=null&&/^(day|rDay|hday|tday|fday|selDay|seqDay|dsDay|whoD)$/.test(k)&&!(v in D))continue;
+      if(v!=null&&HAS[k]&&g(HAS[k])&&typeof v!=='object'&&!(v in g(HAS[k])))continue;r[k]=v}return r}
+  const boxes=()=>({s:document.getElementById('gShell'),m:document.getElementById('main'),w:document.scrollingElement});
+  function shot(){const h=window.GroveShell&&GroveShell.handle();const v=shell();if(!h||!v||GroveShell.landing()||window.GroveAlone&&GroveAlone.on())return null;const B=boxes();const o={pid:h.id,view:v,y:{}};
+    if(v==='tool'){o.t=tl();if(!o.t)return null;o.p=g('page');o.v={};for(const x of VW)if(x.tool.includes(o.t))try{o.v[x.name]=x.get()}catch(e){}}
+    else if(v==='stage')o.k=GroveShell.stageOn();else if(v==='team'){const a=window.GroveTeam&&GroveTeam.here();o.k=a?a.tv+(a.who||a.doc||''):''}
+    for(const k in B)if(B[k]&&B[k].scrollTop)o.y[k]=Math.round(B[k].scrollTop);return o}
+  function read(S){try{return JSON.parse(S.getItem(KEY)||'null')}catch(x){return null}}
+  function keep(){clearTimeout(saveT);saveT=0;if(!dirty||moving)return;dirty=false;const o=shot();if(!o)return;const j=JSON.stringify(o);if(j.length>20000)return;
+    try{sessionStorage.setItem(KEY,j)}catch(x){}
+    try{const L=read(localStorage)||{};o.at=Date.now();L[o.pid]=o;const ks=Object.keys(L).sort((a,b)=>(L[b].at||0)-(L[a].at||0));ks.slice(8).forEach(k=>delete L[k]);localStorage.setItem(KEY,JSON.stringify(L))}catch(x){}}
+  const later=()=>{dirty=true;if(!saveT)saveT=setTimeout(keep,500)};
+  for(const t of ['click','change','keyup','scroll'])addEventListener(t,later,true);
+  addEventListener('pagehide',()=>{dirty=true;keep()});document.addEventListener('visibilitychange',()=>{if(document.hidden){dirty=true;keep()}});
+  // what was kept for this production: this tab's own first (two windows can each be somewhere else), then the device's
+  const kept=pid=>[read(sessionStorage),(read(localStorage)||{})[pid]].filter(o=>o&&o.pid===pid);
+  function last(pid){const o=kept(pid)[0];return o&&o.view==='tool'&&o.t?{tool:o.t,page:o.p}:null}
+  function scrollBack(y){if(!y||!Object.keys(y).length)return;moving=1;let n=0,stop=false;const off=()=>{stop=true};const EV=['pointerdown','wheel','keydown','touchstart'];EV.forEach(t=>addEventListener(t,off,{capture:true,once:true}));
+    const go=()=>{const B=boxes();let ok=true;if(!stop)for(const k in y){if(!B[k])continue;if(Math.abs(B[k].scrollTop-y[k])>2){B[k].scrollTop=y[k];if(Math.abs(B[k].scrollTop-y[k])>2)ok=false}}
+      if(stop||ok&&n>3||++n>16){moving=0;EV.forEach(t=>removeEventListener(t,off,true));return}setTimeout(go,n<4?80:200)};go()}
+  // the shell has opened the page it was on: the rest of it is put back
+  function land(){const h=window.GroveShell&&GroveShell.handle();const v=shell();if(!h||!v)return;const L=kept(h.id).filter(o=>o.view===v);let o;
+    if(v!=='tool'){const a=window.GroveTeam&&GroveTeam.here();const k=v==='stage'?GroveShell.stageOn():v==='team'&&a?a.tv+(a.who||a.doc||''):undefined;o=L.find(o=>o.k===k);if(o)scrollBack(o.y);return}
+    o=L.find(o=>o.t===tl()&&o.p===g('page'));if(!o)return;const was=[];pend={t:o.t,v:Object.assign({},o.v)};
+    for(const x of VW)if(x.tool.includes(o.t)&&pend.v[x.name]){try{was.push([x,x.get()]);x.set(fit(pend.v[x.name]))}catch(e){}delete pend.v[x.name]}
+    try{render()}catch(e){console.warn('where it was',e);for(const [x,w] of was)try{x.set(w)}catch(z){}pend=null;try{render()}catch(z){}}
+    scrollBack(o.y);setTimeout(()=>{pend=null},6000)}
+  window.GroveGo={to,back,fact,ret:live,clear(){ret=null},view,land,last};
 })();

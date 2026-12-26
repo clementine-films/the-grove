@@ -169,5 +169,6 @@
     addCss();main.innerHTML=pageHTML();panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML='';
     if(focusId){const t=document.getElementById('rm_'+focusId);focusId=null;if(t)t.focus()}}}
   api.css=addCss;
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('call','remind',()=>({catF,dayF,whoD,whoP}),o=>{({catF=catF,dayF=dayF,whoD=whoD,whoP=whoP}=o)});
   window.GroveRemind=api;
 })();

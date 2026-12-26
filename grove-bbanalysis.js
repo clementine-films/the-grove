@@ -195,6 +195,7 @@
     scRen(id,v){B().mutBB(b=>{const s=(b.scen||[]).find(z=>z.id===id);if(s)s.name=String(v).slice(0,60)},1)},
     scDel(id){B().mutBB(b=>{b.scen=(b.scen||[]).filter(z=>z.id!==id)},1)},
     scApply(id){const s=(B().BB().scen||[]).find(z=>z.id===id);if(!s||!window.GroveBBCap)return;const t=scenTotal(s);if(!t)return;GroveBBCap.applyList(t.pick);toast('Applied')}};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('budget','bbanalysis',()=>({page}),o=>{({page=page}=o)});
   window.GroveBBAn=api;
   const reg=()=>{if(!window.GroveBBMore){setTimeout(reg,50);return}GroveBBMore.reg('Analysis',{html})};reg();
 })();

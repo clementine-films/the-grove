@@ -151,9 +151,17 @@ body.gcmopen #gcmP{display:flex}
     if(Date.now()-t<60000)return 'just now';
     return d.toDateString()===n.toDateString()?'today, '+tm:d.toDateString()===y.toDateString()?'yesterday, '+tm:d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+tm}
   function people(){const M=H.doc.members||{};return Object.entries(M).filter(([u,m])=>(H.doc.owners||[]).includes(u)||(m.b&&['v','c','e','o'].includes((m.a||{})[ar]))).map(([u,m])=>({u,n:m.n||m.e||'',r:m.r||''})).filter(p=>p.n)}
-  function body(c){if(c.del)return '<i>Comment deleted.</i>';let h=e(c.text);
-    for(const p of people().sort((a,b)=>b.n.length-a.n.length))h=h.split('@'+e(p.n)).join(`<b class="at">@${e(p.n)}</b>`);return h}
-  function mentionsIn(t){return people().filter(p=>t.includes('@'+p.n)).map(p=>p.u)}
+  // the names flagged in a text: at each @, the longest whole name that stands there ("@Ana Lee" is never also Ana)
+  function ats(t){t=String(t||'');const N=[...new Set(people().map(p=>p.n))].sort((a,b)=>b.length-a.length),out=[];
+    for(let i=t.indexOf('@');i>=0;i=t.indexOf('@',i+1)){if(i&&/[\p{L}\p{N}_]/u.test(t[i-1]))continue;
+      const n=N.find(n=>t.startsWith(n,i+1)&&!/^(?:[\p{L}\p{N}_]|-\p{L}|\.\p{L})/u.test(t.slice(i+1+n.length)));if(n){out.push({i,n});i+=n.length}}return out}
+  function body(c){if(c.del)return '<i>Comment deleted.</i>';const t=String(c.text||'');let h='',k=0;
+    for(const a of ats(t)){h+=e(t.slice(k,a.i))+`<b class="at">@${e(a.n)}</b>`;k=a.i+1+a.n.length}return h+e(t.slice(k))}
+  // who is flagged. Two people with one name: the one picked from the list (picks), else whoever it already flagged (was), else both
+  let picks={};const pkey=t=>t?t.dataset.k+(t.dataset.id||''):'';
+  function mentionsIn(t,key,was){const P=people(),out=new Set(),K=picks[key]||[];
+    for(const n of new Set(ats(t).map(a=>a.n))){const L=P.filter(p=>p.n===n).map(p=>p.u);let S=L.length>1?L.filter(u=>K.includes(u)):L;if(!S.length)S=L.filter(u=>(was||[]).includes(u));(S.length?S:L).forEach(u=>out.add(u))}
+    delete picks[key];return [...out]}
   function canDel(c){return c.by===me()||H.isOwner()||((H.member()||{}).ow||[]).includes(ar)}
   function one(c,reply){const mine=c.by===me();const nm=who(c);
     const ed=editing===c.id?`<div class="q-ed" data-id="${c.id}"><textarea rows="2" data-k="edit" data-id="${c.id}" aria-label="Edit comment">${e(c.text)}</textarea><div class="q-post"><button type="button" class="q-wb" data-a="cancel">Cancel</button><button type="button" class="q-go" data-a="save" data-id="${c.id}">Save</button></div></div>`:'';
@@ -195,7 +203,7 @@ body.gcmopen #gcmP{display:flex}
     if(f){const t=[...P.querySelectorAll('textarea,input.rp')].find(t=>t.dataset.k+(t.dataset.id||'')===f.k);if(t){t.focus();try{t.setSelectionRange(f.s,f.s)}catch(x){}}}}
 
   // ---------- actions
-  function post(text,on,parent){text=String(text||'').trim();if(!text||!H)return false;H.comments.add(ar,on,text,parent,mentionsIn(text));return true}
+  function post(text,on,parent){text=String(text||'').trim();if(!text||!H)return false;H.comments.add(ar,on,text,parent,mentionsIn(text,parent?'reply'+parent:'new'));return true}
   function onPanel(ev){const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
     if(a==='close')toggle(false);
     else if(a==='mode'){mode=b.dataset.m;draw();decorate()}
@@ -205,7 +213,7 @@ body.gcmopen #gcmP{display:flex}
     else if(a==='reopen')H.comments.resolve(id,false);
     else if(a==='edit'){editing=id;draw();setTimeout(()=>{const t=document.querySelector('#gcmP .q-ed textarea');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},10)}
     else if(a==='cancel'){editing=null;draw()}
-    else if(a==='save'){const t=document.querySelector('#gcmP .q-ed textarea');const v=(t&&t.value||'').trim();if(v)H.comments.edit(id,v,mentionsIn(v));editing=null;draw()}
+    else if(a==='save'){const t=document.querySelector('#gcmP .q-ed textarea');const v=(t&&t.value||'').trim();if(v)H.comments.edit(id,v,mentionsIn(v,'edit'+id,(list.find(c=>c.id===id)||{}).men));editing=null;draw()}
     else if(a==='del')del(id);
     else if(a==='go'||a==='pick'){const on=b.dataset.on;if(on){sel=on;mode='item'}else mode='all';reveal(on);draw();decorate()}}
   function del(id){const c=list.find(x=>x.id===id);if(!c)return;const R=c.parent?[]:repliesOf(id);
@@ -232,7 +240,7 @@ body.gcmopen #gcmP{display:flex}
   function atKey(ev){const A=atMenu;if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();A.i=(A.i+(ev.key==='ArrowDown'?1:-1)+A.L.length)%A.L.length;
       A.box.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===A.i));return true}
     if(ev.key==='Enter'||ev.key==='Tab'){ev.preventDefault();pickAt(A.i);return true}if(ev.key==='Escape'){closeAt();return true}return false}
-  function pickAt(i){const A=atMenu;if(!A)return;const p=A.L[i];const t=A.t;const end=t.selectionStart;
+  function pickAt(i){const A=atMenu;if(!A)return;const p=A.L[i];const t=A.t;const end=t.selectionStart;(picks[pkey(t)]=picks[pkey(t)]||[]).push(p.u);
     t.value=t.value.slice(0,A.start)+'@'+p.n+' '+t.value.slice(end);const c=A.start+p.n.length+2;closeAt();t.focus();t.setSelectionRange(c,c)}
   function closeAt(){if(atMenu){atMenu.box.remove();atMenu=null}}
 

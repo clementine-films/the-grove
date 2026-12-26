@@ -31,23 +31,23 @@ const goDpr=async(d,s)=>{await ev(()=>GroveShell.tool('dpr'));await W(3000);if(d
 try{
 // ================= A. Sample · DPR
 await ev(()=>GroveHome.sample());await page.waitForFunction(()=>GroveShell.handle()&&document.querySelector('#gShell:not([hidden])'),null,{timeout:60000});await W(4000);
-await goDpr(1,'back');
+await goDpr(3,'back');
 ok(JSON.stringify(await labels('meals'))===JSON.stringify(['First meal','Meals ordered','Second meal / break','Plate count','Substantials','Caterer']),'Meals starts with its six cells',await labels('meals'));
 ok(await page.$eval(cutBtn('meals','Substantials'),e=>getComputedStyle(e).opacity)==='0','× is out of sight until you hover');
-ok(!(/class="gx"/.test(await printed(1))),'print has no ×');
+ok(!(/class="gx"/.test(await printed(3))),'print has no ×');
 await page.hover(sec('meals')+' .gx-h:has(> button.gx[data-label="Substantials"])');await W(200);await elShot(sec('meals'),'01-meals-hover');
 // --- a labelled cell, twice
 for(let i=0;i<2;i++){ok(await remove('meals','Substantials')===true,'Substantials × '+i);ok(!(await labels('meals')).includes('Substantials')&&(await labels('meals')).length===5,'gone from Meals '+i,await labels('meals'));
-  ok((await chips()).includes('Meals / Catering · Substantials ↺'),'listed under Collapsed '+i,await chips());ok(!/Substantials/.test(await printed(1))&&!/Substantials/.test(await printed(2)),'gone from the print, every day '+i);
+  ok((await chips()).includes('Meals / Catering · Substantials ↺'),'listed under Collapsed '+i,await chips());ok(!/Substantials/.test(await printed(3))&&!/Substantials/.test(await printed(4)),'gone from the print, every day '+i);
   ok(await ev(()=>{const g=document.querySelector('.dq-cell[data-s="meals"] .dqk');const k=[...g.children];return k[k.length-1].style.gridColumn.includes('span 2')}),'the last cell fills the row '+i);
   if(i===0){await elShot(sec('meals'),'02-meals-substantials-removed');await back('Substantials');ok((await labels('meals')).length===6&&!(await chips()).some(c=>/Substantials/.test(c))&&(await cfgCut())==='{}','↺ brings it back, in place',[await labels('meals'),await cfgCut()])}}
-await ev(()=>GroveDPR.day(2));await W(1200);ok(!(await labels('meals')).includes('Substantials'),'Day 2 as well');await ev(()=>GroveDPR.day(1));await W(1200);
+await ev(()=>GroveDPR.day(4));await W(1200);ok(!(await labels('meals')).includes('Substantials'),'Day 2 as well');await ev(()=>GroveDPR.day(3));await W(1200);
 // --- nothing typed is lost
 await back('Substantials');await page.fill('[data-k="ml:plates"]','24');await page.keyboard.press('Tab');await W(1100);
 ok(await remove('meals','Plate count')===true,'remove Plate count, which has 24 typed on Day 1');
-ok((await labels('meals')).includes('Plate count')&&await page.inputValue('[data-k="ml:plates"]')==='24','Day 1 still shows it (typed)');ok(/Plate count/.test(await printed(1))&&!/Plate count/.test(await printed(2)),'print: Day 1 keeps it, Day 2 does not');
+ok((await labels('meals')).includes('Plate count')&&await page.inputValue('[data-k="ml:plates"]')==='24','Day 1 still shows it (typed)');ok(/Plate count/.test(await printed(3))&&!/Plate count/.test(await printed(4)),'print: Day 1 keeps it, Day 2 does not');
 ok(!(await has(cutBtn('meals','Plate count'))),'no second × on a cell that is already removed');
-await ev(()=>GroveDPR.day(2));await W(1200);ok(!(await labels('meals')).includes('Plate count'),'Day 2: gone');await ev(()=>GroveDPR.day(1));await W(1200);
+await ev(()=>GroveDPR.day(4));await W(1200);ok(!(await labels('meals')).includes('Plate count'),'Day 2: gone');await ev(()=>GroveDPR.day(3));await W(1200);
 await page.fill('[data-k="ml:plates"]','');await page.keyboard.press('Tab');await W(1100);ok(!(await labels('meals')).includes('Plate count'),'cleared on Day 1: now gone there too');
 await back('Plate count');ok((await labels('meals')).length===6,'back');
 // a cell holding only a suggestion (Meals ordered = head count) goes
@@ -63,7 +63,7 @@ for(let i=0;i<2;i++){ok(await remove('cast','HMU')===true,'Cast HMU × '+i);ok(!
 ok(await remove('cast','Leave loc.')===true&&await remove('cast','Meal out')===true&&(await heads('cast')).length===castH.length-3&&await square(sec('cast')+' table.dqt'),'three columns out of one table',await heads('cast'));
 // a typed time holds its column on that day
 await back('Meal out');const mo=await ev(()=>{const f=document.querySelector('.dq-cell[data-s="cast"] [data-k$=":mo"]');return f?f.dataset.k:null});
-if(mo){await page.fill(`[data-k="${mo}"]`,'1:15 PM');await page.keyboard.press('Tab');await W(1200);ok(await remove('cast','Meal out')===true&&(await heads('cast')).includes('Meal out'),'Meal out with a typed time stays on Day 1');await ev(()=>GroveDPR.day(2));await W(1200);ok(!(await heads('cast')).includes('Meal out'),'and is off Day 2');await ev(()=>GroveDPR.day(1));await W(1200);
+if(mo){await page.fill(`[data-k="${mo}"]`,'1:15 PM');await page.keyboard.press('Tab');await W(1200);ok(await remove('cast','Meal out')===true&&(await heads('cast')).includes('Meal out'),'Meal out with a typed time stays on Day 1');await ev(()=>GroveDPR.day(4));await W(1200);ok(!(await heads('cast')).includes('Meal out'),'and is off Day 2');await ev(()=>GroveDPR.day(3));await W(1200);
   await ev(k=>{const p=k.split(':');GroveDPR.cast(p[1],p[2],'')},mo);await W(1200);ok(!(await heads('cast')).includes('Meal out'),'typed time cleared: off Day 1 too',await heads('cast'))}
 // Crew: a column under a total row that spans it
 const crewH=await heads('crew');ok(await remove('crew','Title')===true&&await square(sec('crew')+' table.dqt')&&(await heads('crew')).length===crewH.length-1,'Crew Title out; the TOTAL row still lines up');
@@ -87,7 +87,7 @@ await reload('.dp-top h1');ok(!(await heads('cast')).includes('HMU')&&(await chi
 ok(await remove('cast','Wrap')===true,'× works after a refresh');await back('Cast · Wrap');ok((await heads('cast')).includes('Wrap'),'↺ works after a refresh');
 // typing in what is left still saves, and × right after typing keeps both
 await ev(()=>GroveDPR.side('back'));await W(1200);await page.click('[data-k="notes"]');await page.keyboard.press('Meta+ArrowDown');await page.keyboard.press('Control+End');await page.keyboard.type('Fog at dawn.');await page.hover(sec('meals')+' .gx-h:has(> button.gx[data-label="Caterer"])');await page.click(cutBtn('meals','Caterer'));await W(1500);
-{const nv=await ev(()=>GroveShell.handle().get('dpr~1').d.notes);ok(/Fog at dawn\.$/.test(nv)&&!(await labels('meals')).includes('Caterer'),'typing then × straight away: both kept',[nv,await labels('meals')])}
+{const nv=await ev(()=>GroveShell.handle().get('dpr~3').d.notes);ok(/Fog at dawn\.$/.test(nv)&&!(await labels('meals')).includes('Caterer'),'typing then × straight away: both kept',[nv,await labels('meals')])}
 // new productions: the layout carries what's removed
 await page.click('.dp-lay button:has-text("Use this layout")');await W(1200);ok(/Saved/.test(await page.textContent('.dp-lay button:last-child')),'Use this layout for my new productions');
 const dprCut=await cfgCut();
@@ -133,7 +133,7 @@ await ev(()=>GroveDPR.side('back'));await W(1200);ok(!(await labels('meals')).in
 for(let i=0;i<2;i++){ok(await remove('meals','Substantials')===true&&!(await labels('meals')).includes('Substantials'),'blank: Substantials × '+i);await back('Substantials');ok((await labels('meals')).includes('Substantials'),'blank: back '+i)}
 await back('Caterer');ok((await labels('meals')).length===6,'blank: all six back');
 ok(await remove('pay','Rcpt #')===true&&await square(sec('pay')+' table.dqt'),'blank: a column out of an empty Payments table');await page.click(sec('pay')+' .dq-add button');await W(900);ok(await square(sec('pay')+' table.dqt'),'blank: + Payment with a column removed lines up');
-await reload('.dp-top h1');ok((await chips()).includes('Payments · Rcpt # ↺'),'blank: after a refresh');await back('Rcpt #');
+await ev(()=>{GroveShell.tool('dpr');GroveDPR.side('back')});await W(1500);await reload('.dp-top h1');ok((await chips()).includes('Payments · Rcpt # ↺'),'blank: after a refresh');await back('Rcpt #');
 await elShot(sec('meals'),'09-blank-meals');
 await ev(()=>GroveShell.tool('call','Sheet Layout'));await W(5000);
 if(await has('#slPrev .cx-cell[data-k="sched"] th')){ok(!(await csHeads('sched')).includes('Shots'),'blank call sheet: starts with Shots off');await csBack('Shots');ok((await csHeads('sched')).includes('Shots'),'blank call sheet: back');ok(await csRemove('sched','Synopsis')===true&&await square('#slPrev .cx-cell[data-k="sched"] table.cx-t'),'blank call sheet: ×');await csBack('Synopsis')}

@@ -7,7 +7,45 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## FESTIVAL SHEETS: BUILT AND LIVE (Stage B, Dec 25). NEXT FOR THE GROVE: STAGE B (4), `design/hub-logic/PROMPT.md`
+## STAGE B (4), HUB AND SHELL LOGIC: BUILT AND LIVE (Dec 25, board-v1798256588). NEXT FOR THE GROVE: STAGE B (5), `design/callsheets-logic/PROMPT.md`
+Her prompt: "Grove · Stage B · 4 Hub And Shell Bugs" (fix-5). Logic only. No database rule changed. Nothing Script Desk or Shot Plot reads changed; `invites` gained one field (`byEmail`).
+
+**Her answers (Dec 25):** Jump To's exact records, an expired invite's Ask To Join and the arrow keys were built now · Est. Wrap is the camera wrap in Call Sheets and on the sheet too, and the release keeps its own line · when someone who linked their own script leaves, the last draft stays, the team can edit it, and Settings asks for a script again · Ask To Join on an expired invite opens an email to whoever sent it (the rules take a request only while an invite is open).
+
+### USE THESE, NEVER A NEW SUM
+- **`GroveCall.dayT(day)`** → `{wrap, release, call, live}`: a day's camera wrap, crew release and on-set crew call. A day the Day Tracker is running reads the tracker. The Hub's cards, The Squeeze and Call Sheets all read it.
+- **`GroveShell.script(h)`** → the script as the production has it now: `{id, title, draft, by, date, fd}`. From `sdsrc` when it is the linked script, else the link, else `settings.sd`. An owner's page keeps `settings.sd` at the current title and draft (`face()` in `sdWatch`).
+- **`GroveSD.scripts()`** → this account's scripts to choose from (kinds `lm`, and `lg` with `own` 1).
+- **`GroveGo.view(tool, name, get, set)`** → a file's own inner state: open tab, day, what's picked. Kept per production in `g.view` (this tab in sessionStorage, the device in localStorage, 8 productions), put back by `land()` with the scroll. **A new inner tab or picked item goes in its file's `GroveGo.view` line.** A day, scene or person that's gone is left out; a state that can't draw is dropped.
+- `prev` in shell.js is `{tool, page}` or `{v: 'hub' | 'stage' | 'team', …}`; `prevTo()` names it. Settings, Members and one person are pages too (`GroveTeam.here / canGo / again`), so refresh and the back button reach them.
+- `lockD()` and `delivD()` in shell.js: the lock and delivery dates for the Hub and the Post page.
+
+### WHAT WAS WRONG
+- **HB4:** Day 4's card followed the Day Shooting Order through its call sheet (ends 3:58 PM), and The Squeeze read the Board's estimate (12:15 PM). Any day with a shooting order of its own could differ. Before and after figures in the Squeeze's options keep the same difference (`lenOff`).
+- **HB3:** the card showed the crew's release as Est. Wrap. So did Call Sheets' own tile and the lines kept with a sent sheet.
+- **Sheets sent before today** kept the release under "Est. wrap". `snapNow()` reads it as the release, so no old sheet shows as changed.
+- **HB2:** the lane read the typed lock date, NEXT read the Post Schedule's.
+- **HB10:** only the tool and its page were kept, and `g.slTab` was used by both Revisions and the Production Slate (the Slate's is `g.slateTab` now).
+- **GS36:** nothing ever took a deleted production off `g_<script>`. Deleting or leaving does now, and the Productions list sweeps what is already there, each one asked for by itself first. A team project's script (`o.pj`) is never unlinked by someone leaving.
+- **GS31:** a change kept back while opening (`H.hold`) was dropped when a teammate's change to the same record arrived. They are merged, and it stays kept back.
+- **GS26:** a device that was signed in (`g.in`) waits up to 1.5 seconds, black, when the account answers "nobody". Sign Out shows Sign In at once. The flash itself could not be made to happen here; the cause it covers was tested by hand-feeding that answer.
+- **HB16:** solved by Stage A (7). `swtest` passes: the first open after an update is one whole version.
+- **Reviewed** on a changed sheet left a second card for each crew member whose wrap only followed the release (old). It clears both.
+
+**The line at the bottom of a day card (her Ask on HB5)** is the day's paperwork: Call Sheet Sent or Not Sent, and the DPR's state. Ahead: the call sheet. Today: both. Shot: when it wrapped, if the DPR or the tracker recorded it, and the DPR.
+
+### SCREEN HALVES, IN THE HUB TAB FOR THE HUB POLISH BUILD
+Call Sheet and DPR links on day cards · The Script Calls For · Shared With You fold · outlines while loading · Jump To's new look · Changes panel · recs 1, 28 (band), 30, 32, 33, 41.
+
+**Found, with a home**
+- This build: Reviewed (above) · a script linked while the page was still opening was kept back, not saved · on Call Sheets, clearing a High, Low, Feels Like or Weather box left it empty on screen instead of showing the forecast again · out-of-date checks in `tlsteps`, `eng5`, `cut`, `d15b` and `swtest`.
+- **Final Fixes:** one check in `d15b` ("C: agreement term titled by the problem"). Its made-up day no longer brings up the late meal decision, so it needs a day of its own. The same on the version before; the site is fine.
+- **The draft's date** on the Development title page: Script Desk doesn't send it. `GroveShell.script` already reads `o.draftDate`. Ledger, Hub tab, for Script Desk.
+
+**Tested (cloud harness, never her account):** new: `hublogic` 50 and `hubview` 45 at 1440, 1280 and 390 (sample) · `hubteam` 37 at 1440, 1280 and 390 (two people, a new production) · `hubold` 10 at 1440, 1280 and 390 (saved by 0d30932) · `hubin` 5 at 1440 and 390. Older, at 1440: home2 163, team 11, lastsec 12, save2 17, links 43, slogic 50, slink 27, sprints 28, sold 6, blogic 61, blogic2 26, bold 16, sdlogic 60, sddpr 57, sdblank 39, live 180, money 42, openundo 23, toolkeys 29, post 110, tlsteps 91, gone 52, g1 56, g1blank 10, g2 47, g2-who 18, g2blank 13, parts-e2e 82, fsheet 152, hat2 216, hat3 224, hat4 110, hat5 79, hat6 165 (its last section, as before), hat7 92, eng5 13, d15 10, tooltop 21, loc8 85, cut 105, `swtest`.
+**Not tested:** Safari, a real iPhone, iPad or Mac, a print on paper, the live site signed in, a real email app opening from Ask To Join, going offline and back on a real connection.
+
+## FESTIVAL SHEETS: BUILT AND LIVE (Stage B, Dec 25).
 Her prompt: "Grove · Stage B · Festival Sheets". Replaces 2.5 MORE ANSWERS, points 1 to 3. Mock approved Dec 25: https://claude.ai/artifact/82qS7GgT1YZxRyeZWVjLyh. No database rule changed. The rules file (`data/festival-rules-2027.json`) is never written to.
 
 **The rule everywhere:** this film's exception, then the account's edit, then the original. On a shared production the account is the creator's.

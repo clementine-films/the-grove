@@ -177,7 +177,7 @@
     finally{swap(H0);PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0;BOD=O0}}
   // link a Script Desk script (the person's own) to a production, then take it in
   async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.id!==id&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
-    const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
+    const L=await GroveSD.fetchLink(id);h.release();const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
     const sd={id,title:L.o.title||'',draft:L.o.draft||'',at:Date.now(),by:uid};if(was&&was.kind!=='fd')sd.was=was.id!==id?was.id:was.was||'';
     try{const st=h.doc.settings||{};if(!('school' in st)&&L.o&&L.o.nyu!==false&&h.isOwner())h.update({settings:Object.assign({},st,{school:'NYU'})})}catch(x){}
     h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});
@@ -185,7 +185,7 @@
     GroveSD.feeds(id,h.id,true);if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:{id,title:sd.title,draft:sd.draft}})});
     sdTakeOn(h);await h.flush()}
   // an imported Final Draft / PDF script becomes the production's script source; a new draft re-imported is a revision
-  async function fdLink(h,o){const str=JSON.stringify(o);const hsh=GroveSD.hash(str);const uid=CFAccount.user().uid;
+  async function fdLink(h,o){h.release();const str=JSON.stringify(o);const hsh=GroveSD.hash(str);const uid=CFAccount.user().uid;
     const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.kind!=='fd'&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.by===uid)GroveSD.feeds(was.id,h.id,false);
     const sd={id:'fd',kind:'fd',title:o.title||'',draft:'',file:o.file||'',at:Date.now(),by:uid};
     h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id:'fd',o,up:Date.now()}});
@@ -201,6 +201,18 @@
   // while a production is open: take in Script Desk copies as they arrive. The person who linked the script also
   // listens to their own copy, so changes arrive even from a Script Desk that doesn't write into productions.
   function sdWatch(h){let mine=null,un=null,busy=false;
+    /* HB1: an owner's page keeps the production's line about its script (the Productions list reads it) at the copy it has now */
+    const face=()=>{if(!h.isOwner()||!window.GroveShell||!GroveShell.script)return;const l=(h.get('link')||{}).d,st=h.doc.settings||{};if(!l)return;
+      if(!l.sd){if(st.sd&&Date.now()-(h.doc.created||0)>6e5)h.update({settings:Object.assign({},st,{sd:null})});return}
+      const n=GroveShell.script(h);if(!n||n.fd||!n.title||!st.sd||st.sd.id!==n.id||st.sd.title===n.title&&(st.sd.draft||'')===n.draft)return;
+      h.update({settings:Object.assign({},st,{sd:{id:n.id,title:n.title,draft:n.draft}})})};
+    /* GS36: the person whose script this is isn't on the production any more. Its last draft stays: scenes, tags and shots become the
+       production's own to edit, and Settings asks for a script again. Not a step of anyone's Undo. A team project's script (o.pj) stays: its
+       Owners and Editors keep sending it, whoever linked it */
+    const team=()=>{const r=(h.get('sdsrc')||{}).d;return !!(r&&r.o&&r.o.pj&&r.o.pj.p)};
+    let asked=false;const alone=async()=>{const l=(h.get('link')||{}).d,sd=l&&l.sd;if(asked||!sd||sd.kind==='fd'||!sd.by||team()||!h.doc||(h.doc.members||{})[sd.by]||!h.canEdit(['sched','seq']))return;asked=true;
+      try{const s=await CFAccount.db().collection('productions').doc(h.id).get({source:'server'});if(!s.exists||(s.data().members||{})[sd.by])return}catch(e){return}finally{asked=false}
+      const n=((h.get('link')||{}).d||{}).sd;if(!n||n.id!==sd.id||n.by!==sd.by||!h._ls.length)return;GroveKeep.free(()=>{sdTakeOn(h);h.quiet(()=>sdUnlink(h))})};
     const pull=async(id,up)=>{if(busy)return;busy=true;try{const src=h.get('sdsrc');if(src&&src.d&&src.d.id===id&&src.d.up===up)return;
         const L=await GroveSD.fetchLink(id);const hsh=GroveSD.hash(L.str);const cur=h.get('sdsrc');
         if(!cur||!cur.d||cur.d.h!==hsh||cur.d.id!==id){h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});GroveKeep.free(()=>sdTakeOn(h))}}
@@ -208,8 +220,8 @@
     const follow=()=>{const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;const id=sd&&sd.kind!=='fd'&&sd.by===(CFAccount.user()||{}).uid?sd.id:null;
       if(id===mine)return;if(un){un();un=null}mine=id;if(!id)return;const col=CFAccount.collection('scriptdesk');if(!col)return;
       un=col.doc('l_'+id).onSnapshot(s=>{if(s.exists)pull(id,s.data().updated||0)},()=>{});h._ls.push(()=>{if(un)un()})};
-    h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('link')){follow();if(!(H===h&&PROD))setTimeout(()=>sdTakeOn(h),300)}});
-    follow();sdTakeOn(h)}
+    h.on(ids=>{if(ids.includes('sdsrc')||ids.includes('link')){follow();if(!(H===h&&PROD))setTimeout(()=>sdTakeOn(h),300);setTimeout(face,400)}if(ids.includes('$prod')||ids.includes('link'))alone()});
+    follow();sdTakeOn(h);setTimeout(()=>{face();alone()},1500)}
 
   // ---- the Board program's save and open, now on shared records
   let due=false;

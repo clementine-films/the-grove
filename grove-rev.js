@@ -238,6 +238,7 @@
   let lastRow=null;document.addEventListener('focusin',ev=>{const t=ev.target,tr=t&&t.closest&&t.closest('.rv-t tr[data-k]');if(tr)lastRow=tr.dataset.k});
   function under(d,v,sc){const on=v.rows.filter(x=>!x.cut);const x=on.find(y=>y.k===lastRow);if(x&&String(x.sc)===sc)return x.k;
     const ord=dayShots(d);const L=on.filter(y=>String(y.sc)===sc&&ord.includes(y.k)).sort((p,q)=>ord.indexOf(p.k)-ord.indexOf(q.k));const add=on.filter(y=>String(y.sc)===sc&&y.add);return add.length?add[add.length-1].k:L.length?L[L.length-1].k:''}
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('seq','rev',()=>({tab,rDay,rSel}),o=>{({tab=tab,rDay=rDay,rSel=rSel}=o)});
   window.GroveRev={versions,REVC,find,shotFor,
     tab(t){tab=t==='rv'?'rv':'sl';try{sessionStorage.setItem('g.slTab',tab)}catch(x){}cmp=null;menuOpen=false;if(typeof seqSel!=='undefined')seqSel=null;draw()},
     day(v){rDay=+v;rSel='master';cmp=null;menuOpen=false;draw()},

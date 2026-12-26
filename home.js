@@ -229,7 +229,7 @@
   const SIZES=[['height','Height'],['weight','Weight'],['shirt','Shirt'],['jacket','Jacket'],['waist','Pants waist'],['inseam','Pants inseam'],['dress','Dress'],['shoe','Shoe'],['hat','Hat']];
   const VENDOR_TYPES=['Rentals','Grip & Electric','Camera','Catering','Crafty','Props','Wardrobe','Set Dressing','Expendables','Transportation','Locations','Post','Insurance','Payroll','Brand','Agency','Other'];
 
-  let tab=(()=>{try{const t=sessionStorage.getItem('g.htab');return ['prod','slate','pv','rates','rules','pace'].includes(t)?t:'prod'}catch(x){return 'prod'}})(),data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
+  let tab=(()=>{try{const t=(sessionStorage.getItem('g.htab')||localStorage.getItem('g.htab'));return ['prod','slate','pv','rates','rules','pace'].includes(t)?t:'prod'}catch(x){return 'prod'}})(),data=null,pv={},rt={},vf={},loaded=false,sel=null,pvFilter='all',pvQ='',rtMode='role',rtQ='',menuFor=null;
   const $=id=>document.getElementById(id);
   const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -296,7 +296,17 @@
 
   // ---------- Productions
   let rows=[];
-  async function fetchRows(){try{rows=await GroveData.list()}catch(e){rows=[]}}
+  // GS26: signing out on purpose shows Sign In at once (index.html boot)
+  const out=()=>{try{localStorage.removeItem('g.in')}catch(e){}};
+  // HB12: rowsBad = the list couldn't be read (not: there are none); it's asked for again by Try Again and when the connection is back
+  let rowsBad=false,SDT=null;
+  async function fetchRows(){try{rows=await GroveData.list();rowsBad=false;scriptNow()}catch(e){rows=[];rowsBad=true}}
+  addEventListener('online',()=>{if(rowsBad&&tab==='prod'&&$('gHome')&&!$('gHome').hidden)renderProd(true)});
+  // HB1: this account's own scripts as Script Desk has them now, so a new draft shows here before the production is opened again
+  async function scriptNow(){const uid=(acct()||{}).uid;if(!uid||!window.CFAccount||!rows.some(r=>r.settings&&r.settings.sd&&r.settings.sd.kind!=='fd'))return;
+    try{const c=CFAccount.collection('scriptdesk');const Q=await Promise.all(['lm','lg'].map(k=>c.where('kind','==',k).get()));const m={};Q.forEach(q=>q.docs.forEach(d=>{const t=d.data().title;if(t)m[d.id.slice(2)]=t}));
+      if((acct()||{}).uid!==uid)return;const was=JSON.stringify(SDT);SDT=m;if(JSON.stringify(m)!==was&&tab==='prod'&&$('gHome')&&!$('gHome').hidden&&rows.length&&!menuFor)renderProd(false)}catch(e){}}
+
   function card(r){const uid=(acct()||{}).uid;const st=r.stages||{};const K=GroveData.STAGES;
     const bar=K.map(([k,n])=>`<span class="${st[k]==='done'?'s-done':st[k]==='on'?'s-on':'s-off'}" title="${n}"></span>`).join('');
     const chips=K.filter(([k])=>st[k]==='on').map(([k,n])=>`<span class="gh-chip">${n}</span>`).join('');
@@ -305,7 +315,7 @@
     const badge=creator?'<span class="gh-creator">Creator</span>':owner?'<span class="gh-owner">Owner</span>':'';
     const by=creator?'':'Created by '+esc(((r.members||{})[r.creator]||{}).n||((r.members||{})[r.creator]||{}).e||'someone else');
     const team=others>0?`You + ${others} ${others===1?'person':'people'}`:'Just you';
-    const sd=r.settings&&r.settings.sd;const script=sd?(sd.kind==='fd'?'Imported script · '+esc(sd.title||sd.file||''):'Script Desk · '+esc(sd.title||'')+(sd.draft?' · '+esc(sd.draft):'')):'';
+    const sd=r.settings&&r.settings.sd;const script=sd?(sd.kind==='fd'?'Imported script · '+esc(sd.title||sd.file||''):'Script Desk · '+(SDT&&SDT[sd.id]?esc(SDT[sd.id]):esc(sd.title||'')+(sd.draft?' · '+esc(sd.draft):''))):'';
     return `<div class="gh-card" role="button" tabindex="0" onclick="GroveHome.open('${r.id}',event)" onkeydown="if(event.key==='Enter')GroveHome.open('${r.id}',event)">
      <button class="gh-dots" aria-label="More" onclick="event.stopPropagation();GroveHome.cmenu('${r.id}')">⋯</button>
      ${menuFor===r.id?`<div class="gh-cmenu" onclick="event.stopPropagation()"><button onclick="GroveHome.arch('${r.id}')">${creator?'Archive for everyone':'Hide from my Home'}</button><button class="bad" onclick="GroveHome.del('${r.id}',this)">${creator?'Delete production':'Leave production'}</button></div>`:''}
@@ -317,6 +327,7 @@
     $('ghBody').innerHTML=`<main><div class="gh-head"><h1>Productions</h1><button class="gh-go2" onclick="GroveHome.sample()">Open the sample</button><button class="gh-go" style="margin-left:0" onclick="GroveHome.newProd()">+ New production</button></div>
      ${rows.length?`<div class="gh-grid">${rows.map(card).join('')}</div>
      <div class="gh-legend"><span><i class="s-done"></i>Done</span><span><i class="s-on"></i>Active</span><span><i class="s-off"></i>Not started</span></div>`
+     :rowsBad?`<div class="gh-empty">Your productions couldn’t be loaded. <button class="gh-btn" style="margin-left:10px" onclick="GroveHome.retry(this)">Try Again</button></div>`
      :`<div class="gh-empty">No productions yet. <a onclick="GroveHome.newProd()">Start one</a>.</div>`}
      ${due.length?`<div class="gh-lower"><section><h2 class="gh-sec" style="margin-bottom:12px">Due for an update</h2><div class="gh-box">${due.map(d=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 0;flex-wrap:wrap"><div style="flex:1 1 200px"><div style="font-weight:900">${esc(d.name)}</div><div style="font-size:12px;margin-top:3px">Yours cover through ${fmtDate(d.through.toISOString())}</div></div><button class="gh-btn" onclick="GroveHome.tab('rules')">Review</button></div>`).join('')}</div></section></div>`:''}
      </main>`}
@@ -518,7 +529,7 @@
       return L||`<div class="gh-empty" style="text-align:left">${q?'No permit rules match.':'None recorded yet.'}</div>`}
     return `${unions||'<div class="gh-empty" style="text-align:left">No unions match.</div>'}
       ${pay?`<h2 class="gh-sec" style="margin:30px 0 10px">Payroll &amp; Taxes</h2>${pay}`:''}`}
-  let ruSeg=(()=>{try{const v=sessionStorage.getItem('g.ruSeg');return ['Unions','Permits','Festivals','Awards','Schools'].includes(v)?v:'Unions'}catch(x){return 'Unions'}})();
+  let ruSeg=(()=>{try{const v=(sessionStorage.getItem('g.ruSeg')||localStorage.getItem('g.ruSeg'));return ['Unions','Permits','Festivals','Awards','Schools'].includes(v)?v:'Unions'}catch(x){return 'Unions'}})();
   const ruSegH=()=>`<div class="gh-seg gh-ruseg" role="tablist">${['Unions','Permits','Festivals','Awards','Schools'].map(k=>`<button class="gh-btn ${ruSeg===k?'on':''}" role="tab" onclick="GroveHome.ruSeg('${k}')">${k}</button>`).join('')}</div>`;
   function renderRules(){const b=$('ghBody');if(!b)return;
     if(ruSeg==='Schools'){b.innerHTML=`<main>${ruSegH()}<div id="ghFest" style="margin-top:18px"></div></main>`;if(window.GroveSpecial)GroveSpecial.schools($('ghFest'));return}
@@ -610,10 +621,10 @@
   function prGoneHTML(){const G=Object.values(prGone);if(!G.length)return '';return `<details class="pr-gone"><summary>Removed (${G.length})</summary>${G.map(o=>`<div><span>${esc(o.title||'Untitled production')}</span><button class="gh-btn" onclick="GroveHome.prBack('${esc(o.pid)}')">Put Back</button></div>`).join('')}</details>`}
 
   // ---------- public
-  window.GroveHome={render:()=>{rows=[];return render()},hide,rows:()=>rows,fetch:fetchRows,
+  window.GroveHome={retry(b){if(b){b.disabled=true;b.textContent='Trying…'}return renderProd(true)},out,render:()=>{rows=[];return render()},hide,rows:()=>rows,fetch:fetchRows,
     shown:()=>!!$('gHome')&&!$('gHome').hidden,
     prSel(k){prSel=k;prTab='cat';renderPace()},prWho(n){prWho=n||'';prSel='all';renderPace()},prTab(k){prTab=k;renderPace()},prShut(g){prShut[g]=!prShut[g];renderPace()},prUse,prApply,prRemove,prRemoveGo,prBack,
-    tab(k){tab=k;if(k==='pace')prLoaded=false;try{sessionStorage.setItem('g.htab',k)}catch(x){}menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},
+    tab(k){tab=k;if(k==='pace')prLoaded=false;try{sessionStorage.setItem('g.htab',k);localStorage.setItem('g.htab',k)}catch(x){}menuFor=null;const el=$('gHome');el.innerHTML=header();body();el.scrollTop=0},
     menu(){const m=$('ghMenu');m.hidden=!m.hidden},
     settings(){$('ghMenu').hidden=true;const u=acct()||{};modal(`<h2 style="font:600 26px 'EB Garamond',serif;margin:0 0 12px">Account settings</h2>
       <div class="gh-form"><label class="w">Name<input id="ghAN" value="${esc(u.displayName||'')}" oninput="GroveHome.name(this.value)"></label><label class="w">Email<input value="${esc(u.email||'')}" disabled></label></div>
@@ -621,7 +632,7 @@
       <div class="mf"><button class="btn" onclick="GroveHome.signOut()">Sign out</button><button class="btn or" onclick="closeModal()">Done</button></div>`)},
     name(v){clearTimeout(timers.nm);timers.nm=setTimeout(async()=>{try{await CFAccount.setName(v)}catch(e){}
       const av=document.querySelector('#gHome .gh-av');if(av)av.textContent=((v||(acct()||{}).email||'?').trim()[0]||'?').toUpperCase();const w=document.querySelector('#gHome .gh-menu .who b');if(w)w.textContent=v||'Your account'},500)},
-    async signOut(){closeModal();try{GroveData.reset()}catch(e){}pv={};rt={};loaded=false;sel=null;rows=[];hide();await CFAccount.signOut()},
+    async signOut(){closeModal();try{GroveData.reset()}catch(e){}pv={};rt={};loaded=false;sel=null;rows=[];hide();out();await CFAccount.signOut()},
     open:openProduction,newProd:newProdDialog,create,
     fromSD(){rows=[];hide();GroveShell.newProduction()},
     sample(){rows=[];hide();GroveShell.sample()},arch:archProduction,
@@ -648,7 +659,7 @@
     // rates
     rtMode(m){rtMode=m;renderRates()},
     ruToggle,ruSearch(v){ruQ=v;const r=$('ghRules');if(r)r.innerHTML=rulesList()},
-    ruSeg(k){ruSeg=k;try{sessionStorage.setItem('g.ruSeg',k)}catch(x){}renderRules()},
+    ruSeg(k){ruSeg=k;try{sessionStorage.setItem('g.ruSeg',k);localStorage.setItem('g.ruSeg',k)}catch(x){}renderRules()},
     // Industry people for Festival Plan (contacts, recommended-by, attending, waiver codes)
     industry(){return Object.entries(pv).filter(([,o])=>o.type==='industry').map(([id,o])=>({id,name:o.name||'',org:o.org||'',ik:o.ik||'',champ:!!o.champ,email:((o.email||[])[0]||{}).v||'',cell:((o.cell||[])[0]||{}).v||'',
       fests:String(o.fests||'').split(',').map(x=>x.trim()).filter(Boolean),waiv:o.waiv||[],hist:o.hist||[]}))},

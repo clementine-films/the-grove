@@ -2553,15 +2553,23 @@ function delDay(d){d=+d;for(const r of BOARD[d]||[])if(r.t==='STRIP')BONE.push(r
 let delDayAsk=null;{const _dp=dayPanel;dayPanel=function(E,d){const ask=delDayAsk===d;return _dp(E,d)+`<div class="sec"><button class="btn danger" onclick="if(delDayAsk===${d}){delDayAsk=null;delDay(${d})}else{delDayAsk=${d};this.textContent='Confirm: delete Day ${d}'}" onblur="setTimeout(()=>{if(delDayAsk===${d}&&!document.activeElement.closest('.btn.danger')){delDayAsk=null;const b=this;if(b.isConnected)b.textContent='Delete this day'}},150)">${ask?'Confirm: delete Day '+d:'Delete this day'}</button><div class="why" style="margin-top:6px">Its scenes go to the boneyard; later days move up.</div></div>`}}
 {const _ss=sdSheet;sdSheet=function(ids){if(!ids.length)return `<div class="hempty">No scenes yet. Add them in the Table view, or bring them in from Script Desk.</div>`;return _ss(ids)}}
 // ---- start
+// GS26: this device was signed in and nobody pressed Sign Out: the account can answer "nobody" for a moment before it's back
+// (a refresh, a sign-in renewing itself). The black screen holds that moment, and Sign In shows only if it's really gone
+let outT=0;const wasIn=()=>{try{return localStorage.getItem('g.in')==='1'}catch(e){return false}};
 async function boot(){GroveLogin.hold();let back=CFAccount.returning();chrome();document.querySelector('.wrap').hidden=true;home.hidden=true;let started=false;
  const start=()=>{if(started)return;started=true;renderHome()};
- try{await CFAccount.onChange(u=>{const was=ACCT;ACCT=u||null;
+ try{const change=(u,sure)=>{clearTimeout(outT);
+   if(!u&&!sure&&!back&&wasIn()){if(!ACCT)GroveLogin.hold();outT=setTimeout(()=>{if(!CFAccount.user()){try{localStorage.removeItem('g.in')}catch(e){}change(null,true)}},1500);return}
+   if(u&&ACCT&&u.uid===ACCT.uid&&started){ACCT=u;return}
+   if(u&&ACCT&&u.uid!==ACCT.uid)change(null,true);
+   if(u)try{localStorage.setItem('g.in','1')}catch(e){}
+   const was=ACCT;ACCT=u||null;
    if(!ACCT){if(PROD)saveNow();PROD=null;started=false;if(window.GroveHome){GroveHome.hide();GroveHome.reset()}document.querySelector('.wrap').hidden=true;home.hidden=true;chrome();
    // back from Google (the app on a Home Screen): the black screen holds until that sign-in is in, or says that it didn't finish
    if(back){back=false;CFAccount.returned().catch(()=>false).then(ok=>{if(ACCT||ok&&CFAccount.user())return;GroveLogin.show();GroveLogin.unfinished()});return}
    GroveLogin.show();return}
    if(back){back=false;CFAccount.returned().catch(()=>{})}
-   GroveLogin.hide();chrome();if(!started)start();else if(!PROD)renderHome();else saveSoon()})}
+   GroveLogin.hide();chrome();if(!started)start();else if(!PROD)renderHome();else saveSoon()};await CFAccount.onChange(u=>change(u))}
  catch(e){GroveLogin.offline()}
  if('serviceWorker' in navigator&&location.protocol==='https:'){
   // a new version: the page moves to it by itself, at once if nothing has been touched yet, otherwise the next time it's out of sight

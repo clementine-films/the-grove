@@ -163,6 +163,7 @@
     if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact)h0.sensLoad('contact').then(()=>render());
     main.innerHTML=`<div class="cl">${view==='Questions'||kind==='aud'?questionsHTML():sentHTML()}</div>`;panel.classList.remove('open');document.getElementById('pp').innerHTML=''}}
 
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('people','info',()=>({kind,view}),o=>{({kind=kind,view=view}=o)});
   window.GroveInfo={tog(k,on){open.set(k,!!on)},kind(k){kind=k;render()},view(v){view=v;render()},pdf,upload,review,accept,
     busy(id){return !!busy[id]},audQs(){return qsOf(cfg(),'aud').filter(q=>q.inc!==false)},
     async audAll(ids){for(const id of ids){await pdf(id,1);await new Promise(r=>setTimeout(r,400))}},

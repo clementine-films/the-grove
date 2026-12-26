@@ -32,8 +32,8 @@
       // what changed: each person's sheet in this version against the last one they were sent before it
       const ch=new Map();
       for(const x of ent){const prev=L.filter(y=>y.id===x.id&&y.at<x.at&&y.rev<rv).pop();if(!prev)continue;
-        const ks=new Set([...Object.keys(prev.snap||{}),...Object.keys(x.snap||{})]);
-        for(const k of ks){const was=(prev.snap||{})[k]??'',now=(x.snap||{})[k]??'';if(String(was)===String(now))continue;
+        const A=GC().snapNow(prev.snap),B=GC().snapNow(x.snap);const ks=new Set([...Object.keys(A),...Object.keys(B)]);
+        for(const k of ks){const was=A[k]??'',now=B[k]??'';if(String(was)===String(now)||k==='Est. wrap'&&!('Est. wrap' in A))continue;
           const key=k+'\u0001'+was+'\u0001'+now;if(!ch.has(key))ch.set(key,{k,was,now,ppl:new Set()});ch.get(key).ppl.add(x.id)}}
       // a person's line that only follows a day-wide change (e.g. their call moving with Crew call) isn't listed twice
       const all=[...ch.values()];const day=all.filter(x=>!x.k.startsWith('P:'));
@@ -88,10 +88,11 @@
         <div><p class="sv-k">${v.rev&&prevRev?`WHAT CHANGED FROM ${revName(prevRev.rev).toUpperCase()}`:'WHAT IT SAID'}</p>${v.rev&&prevRev?(v.ch.length?v.ch.sort((p,q)=>p.k.localeCompare(q.k)).slice(0,60).map(x=>`<div class="sv-ch">${label(x.k,nm)}: <s>${e(x.was||'blank')}</s> → <b>${e(x.now||'blank')}</b>${x.k.startsWith('P:')?'':`<em>On ${plural(x.ppl.size,'sheet')}</em>`}</div>`).join('')+(v.ch.length>60?`<div class="sv-ch">and ${v.ch.length-60} more</div>`:''):'<div class="sv-none">Nothing on the sheets changed for the people sent this version.</div>'):summary(v)}</div></div></div>`}
     return `<div class="sv-wrap">${rail}<div class="sv-main">${h}</div></div>`}
   // the Original: the day's main times as they went out
-  function summary(v){const s=(v.ent.find(x=>x.sheet==='Master')||v.ent[0]).snap||{};
-    const ks=['Crew call','Crew meet','On-set crew call','Shooting call','Meal','Est. wrap','Set','Weather'].filter(k=>String(s[k]||'').trim());
+  function summary(v){const s=GC().snapNow((v.ent.find(x=>x.sheet==='Master')||v.ent[0]).snap);
+    const ks=['Crew call','Crew meet','On-set crew call','Shooting call','Meal','Est. wrap','Est. release','Set','Weather'].filter(k=>String(s[k]||'').trim());
     return ks.length?`<table class="sv-t">${ks.map(k=>`<tr><td style="width:42%"><b>${e(k)}</b></td><td>${e(s[k])}</td></tr>`).join('')}</table>`:'<div class="sv-none">No times were on the sheet yet.</div>'}
 
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('call','csver',()=>({day}),o=>{({day=day}=o)});
   window.GroveCSVer={day(k){day=+k;render()},open(d){day=+d;GroveShell.tool('call','Sent Versions')}};
   {const _r=render;render=function(){_r();if(typeof PROD==='undefined'||!PROD)return;if(!window.GroveBoard||GroveBoard.tool()!=='call'||page!=='Sent Versions')return;addCss();
     main.innerHTML=pageHTML();panel.classList.remove('open');const pp=document.getElementById('pp');if(pp)pp.innerHTML=''}}

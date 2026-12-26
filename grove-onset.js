@@ -869,5 +869,6 @@
     async pages(f,how,d){if(d!=null)day=+d;return out(wrapStyle(formHTML(f,day,how||'blank',1)),'test',true)}};
   function wrapStyle(h){return h.replace(/<div class="osp"[^>]*>/,m=>m+pcss)}
   function parsePg(v){v=String(v).trim();let m=v.match(/^(\d+)\s+(\d)\/8$/);if(m)return (+m[1])*8+(+m[2]);m=v.match(/^(\d)\/8$/);if(m)return +m[1];if(/^\d+$/.test(v))return (+v)*8;return null}
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('onset','onset',()=>({day,contTab,camSel,locSel,incSel,unSc,unSh}),o=>{({day=day,contTab=contTab,camSel=camSel,locSel=locSel,incSel=incSel,unSc=unSc,unSh=unSh}=o)});
   window.GroveOnset=api;
 })();

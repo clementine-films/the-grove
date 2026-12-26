@@ -90,9 +90,19 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
   // ---- productions I'm on
   async function list(){await A().init();const u=me();if(!u)return [];
     const q=await db().collection('productions').where('memberIds','array-contains',u).get();
+    // HB12: nothing came because the device is offline and holds no copy: that isn't "no productions"
+    if(q.empty&&q.metadata.fromCache)throw {code:'unavailable'};
+    if(!q.metadata.fromCache)sweep(new Set(q.docs.map(d=>d.id)));
     const mine=await personal();
     return q.docs.map(d=>{const o=d.data();const pl=mine['pl_'+d.id]||{};return Object.assign({id:d.id},o,{opened:pl.opened||0,hidden:!!pl.hidden})})
       .filter(r=>!r.hidden&&!(r.arch&&r.creator!==u)).sort((a,b)=>(b.opened||tms(b.updated))-(a.opened||tms(a.updated)))}
+  /* GS36: Script Desk asks g_<script> which productions a script feeds. One that's gone, or that this account isn't on any more,
+     comes off that list (each one asked for by itself first, so a list that's only behind never costs a link) */
+  async function unfeed(pid){const c=A().collection('scriptdesk');if(!c)return;try{const q=await c.where('kind','==','g').get();const D=firebase.firestore.FieldValue.delete();
+      await Promise.all(q.docs.filter(d=>d.data().p&&pid in d.data().p).map(d=>d.ref.set({p:{[pid]:D}},{merge:true})))}catch(e){}}
+  let swept='';async function sweep(on){const u=me();if(!u||swept===u)return;swept=u;const c=A().collection('scriptdesk');if(!c)return;
+    try{const q=await c.where('kind','==','g').get();const gone=new Set();q.docs.forEach(d=>Object.keys(d.data().p||{}).forEach(p=>{if(!on.has(p))gone.add(p)}));
+      for(const p of gone){let off=false;try{const s=await PROD(p).get({source:'server'});off=!s.exists||!(s.data().memberIds||[]).includes(u)}catch(e){off=!!e&&e.code==='permission-denied'}if(off&&me()===u)await unfeed(p)}}catch(e){}}
   // per-person notes about a production (last opened, last visit, hidden from Home) live in the person's own storage
   // PLall: the whole store has been read. Something saved before that (a page refreshed inside a production, then a
   // "use this layout" click) must not stand in for the whole store, or everything else saved there reads as missing.
@@ -149,6 +159,9 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
       // an edit of ours is still on its way: what arrives is merged into it, field by field, never dropped
       if(q){if(q.x)return null;if(r.x){q._full=true;return null}
         q._nf=nf;q.ar=r.ar||q.ar;if(q._full){return null}const m=merge3(parse(q._b),parse(JSON.stringify(q.d)),sv);q._b=b;if(O.eq(m,q.d))return null;q.d=m;q._j=JSON.stringify(m);return id}
+      // GS31: a change kept back until the person's first own change (H.hold). What arrives is merged into it, and it stays kept back
+      if(owedQ.get(id)===cur&&cur&&cur._held&&!cur.x&&!r.x){const m=merge3(parse(cur._b),parse(cur._j),sv);
+        if(!O.eq(m,sv)){const was=cur._j,j2=JSON.stringify(m);Object.assign(r,{d:m,_j:j2,_held:true,_local:cur._local,t:r.t||cur.t});H.records.set(id,r);owedQ.set(id,r);return was===j2?null:id}}
       owedQ.delete(id);
       // our own save coming back, or a save that changed nothing: no redraw
       if(cur&&!cur._parts&&!cur._held&&cur.x===r.x&&cur.t===r.t&&(r.x||cur._b!=null&&O.eq(parse(cur._j),sv))){cur._b=r._b;cur._nf=nf;cur.up=r.up;cur.by=r.by;cur.n=r.n;cur.ar=r.ar;cur.w=r.w;return null}
@@ -414,9 +427,9 @@ window.GroveCache=window.GroveCache||{gen:0,rev:0,// gen: anything may have chan
 
   // creator: delete for everyone. Anyone else: leave.
   async function removeProduction(pid){await A().init();const uid=me();const ref=PROD(pid);const s=await ref.get();if(!s.exists)return;const o=s.data();
-    if(o.creator===uid){await ref.delete();return 'deleted'}
+    if(o.creator===uid){await ref.delete();await unfeed(pid);return 'deleted'}
     const members=Object.assign({},o.members);delete members[uid];
-    await ref.set(Object.assign({},o,{members,memberIds:o.memberIds.filter(x=>x!==uid),owners:o.owners.filter(x=>x!==uid),updated:ts()}));return 'left'}
+    await ref.set(Object.assign({},o,{members,memberIds:o.memberIds.filter(x=>x!==uid),owners:o.owners.filter(x=>x!==uid),updated:ts()}));await unfeed(pid);return 'left'}
   async function archive(pid,v){await A().init();const s=await PROD(pid).get();if(!s.exists)return;const o=s.data();
     if(o.creator===me()){await PROD(pid).update({arch:!!v,updated:ts()});return 'all'}setPersonal(pid,{hidden:!!v});return 'me'}
 

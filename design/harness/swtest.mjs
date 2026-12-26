@@ -8,10 +8,10 @@ const state=()=>page.evaluate(()=>({opened:!!(window.GroveBoard&&GroveBoard.open
 const T=['sched','budget','wrap','call','hat','deliv'];
 const walk=async()=>{const o={};for(const t of T){await page.evaluate(t=>GroveShell.tool(t),t);await page.waitForTimeout(1300);o[t]=await page.evaluate(()=>document.getElementById('main').innerText.replace(/\s+/g,' ').length)}return JSON.stringify(o)};
 // 1 first open after the update, touched straight away so the page can't move by itself
-use('new');errs.length=0;nav=0;await page.goto(B);await page.mouse.click(700,5);await page.waitForFunction(()=>window.GroveHome&&window.GroveShell);await page.waitForTimeout(2500);console.log('1 touched',JSON.stringify(await state()),'navs',nav);
+use('new');errs.length=0;nav=0;await page.goto(B);await page.mouse.click(700,5);await page.waitForTimeout(7000);await page.waitForFunction(()=>window.GroveHome&&window.GroveShell);console.log('1 touched',JSON.stringify(await state()),'navs',nav);
 await page.evaluate(id=>GroveShell.open(id),A.sample);await page.waitForTimeout(3500);console.log('1 tools',await walk(),'navs',nav,'ERR',errs.length,errs.slice(0,4));console.log('1',await caches1(),await log());
 // 2 back again: the new version
-nav=0;errs.length=0;await page.goto(B);await page.waitForFunction(()=>window.GroveHome);await page.waitForTimeout(3000);console.log('2 new',JSON.stringify(await state()),'navs',nav,await log());
+nav=0;errs.length=0;await page.goto(B).catch(async()=>{await page.waitForTimeout(1500);await page.goto(B)});await page.waitForFunction(()=>window.GroveHome);await page.waitForTimeout(3000);console.log('2 new',JSON.stringify(await state()),'navs',nav,await log());
 await page.evaluate(id=>GroveShell.open(id),A.sample);await page.waitForTimeout(3000);console.log('2 tools',await walk(),'ERR',errs.length,errs.slice(0,4));
 // 3 small update, untouched: moves by itself
 use('new2');await log();nav=0;errs.length=0;const p3=await ctx.newPage();await page.close();let n3=0;p3.on('framenavigated',f=>{if(f===p3.mainFrame())n3++});await p3.goto(B);await p3.waitForTimeout(6000);console.log('3 small update navs',n3,await log(),await p3.evaluate(async()=>(await caches.keys()).join(' ')),'has change',await p3.evaluate(async()=>(await (await fetch('grove-wrap.js')).text()).endsWith('// changed\n')));

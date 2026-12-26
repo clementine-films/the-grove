@@ -351,6 +351,7 @@
     // paid: the payment posts to Actual as a ledger line (a refundable deposit coming back closes it with no expense)
     vpPaid(id){mutX(x=>{const v=x.vp.find(z=>z.id===id);if(!v)return false;if(v.kind==='REFUNDABLE'){v.paid='back';return}
       const c=x.cards.find(z=>z.kind==='PRODUCTION')||x.cards[0];const r={id:nid(),at:Date.now(),dt:today(),ven:v.ven,desc:v.terms||'',acct:v.acct,card:c?c.id:'',amt:num(v.amt)||0,rc:false,dep:v.kind==='DEPOSIT'};if(v.nd)r.nd=v.nd;x.ex.push(r);v.paid=r.id})}};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('budget','bbexp',()=>({sub,filt,showPaid}),o=>{({sub=sub,filt=filt,showPaid=showPaid}=o)});
   window.GroveBBX=api;
   const reg=()=>{if(!window.GroveBBMore){setTimeout(reg,50);return}GroveBBMore.reg('Expenses',{html})};reg();
 })();

@@ -170,9 +170,19 @@
     M.dps.forEach(x=>out.push({id:x.id,name:x.name||castName(x.role),sub:x.role,sheet:'Cast',x}));
     crew.filter(x=>!isMaster(x)).forEach(x=>out.push({id:x.id,name:x.name,sub:x.title,sheet:'Crew',x}));
     return out}
+  /* a sheet sent before Dec 25 kept the crew's release under "Est. wrap" and had no line for the wrap itself: read it as the release
+     it was, so nothing shows as changed because the two now have a line each */
+  const snapNow=s=>{s=s||{};if(!('Est. wrap' in s)||'Est. release' in s)return s;const o=Object.assign({},s,{'Est. release':s['Est. wrap']});delete o['Est. wrap'];return o};
+  // the day's times as every screen shows them: the camera wrap, the crew's release and the on-set crew call. A day the Day
+  // Tracker is running reads its own projection
+  const DT={};let dtRev=-1,dtMin=0;
+  function dayT(d,E){const m=Math.floor(Date.now()/60000);if(dtRev!==GroveCache.rev||dtMin!==m){for(const k in DT)delete DT[k];dtRev=GroveCache.rev;dtMin=m}if(DT[d])return DT[d];let o=null;
+    try{if(window.GroveLive&&GroveLive.has(+d)){const N=GroveLive.ahead(+d);if(N&&N.camEst!=null)o={wrap:N.camEst,release:N.crewEnd!=null?N.crewEnd:N.camEst,call:N.call,live:true}}}catch(x){}
+    if(!o)try{const M=model(+d,E?{E}:undefined);if(M)o={wrap:M.wrapStart,release:M.release,call:M.onset}}catch(x){}
+    return DT[d]=o}
   // what each person's sheet says: the day's shared lines, Today's Schedule, and their own lines (the Master: everyone's)
   function dayLines(M){const c=M.c;const o={'Crew call':clk(M.crewCall),'Crew meet':M.meetName||'None','On-set crew call':clk(M.onset),'Shooting call':M.first?clk(M.first.start):'—',
-      'Meal':M.meal?clk(M.meal.start):'—','Est. wrap':clk(M.release),'Call label':c.label||'','Weather':(w=>[w.weather,w.hi||w.lo||w.feel?`${w.hi||'—'}° / ${w.lo||'—'}° · Feels Like ${w.feel||'—'}°`:''].filter(Boolean).join(' · '))(M.wx||c),
+      'Meal':M.meal?clk(M.meal.start):'—','Est. wrap':clk(M.wrapStart),'Est. release':clk(M.release),'Call label':c.label||'','Weather':(w=>[w.weather,w.hi||w.lo||w.feel?`${w.hi||'—'}° / ${w.lo||'—'}° · Feels Like ${w.feel||'—'}°`:''].filter(Boolean).join(' · '))(M.wx||c),
       'Safety note':c.safety||'','Day note':c.note||'','Walkies':c.walkies||'','Nearest trains':M.locs.map(L=>locV(M,L.n).trains).filter(Boolean).join(' · '),'Set':M.locs.map(x=>x.n).join(' · ')};
     for(const L of M.locs){const v=locV(M,L.n);o['Bathroom · '+L.n]=v.bath;o['Nearest hospital · '+L.n]=v.hosp}
     for(const ty of OPT)o[ty]=M.places[ty].op?(M.places[ty].op.name||''):'';
@@ -194,18 +204,18 @@
 
   // ---------- what changed since each person's sheet was sent
   function diffs(M){const c=M.c;const R=recipients(M);const byId=Object.fromEntries(R.map(r=>[r.id,r]));const items={};const gone=[];
-    for(const pid in c.sent){const s=c.sent[pid];const rc=byId[pid];if(!rc){gone.push(pid);continue}const now=sheetLines(M,rc);const was=s.snap||{};
+    for(const pid in c.sent){const s=c.sent[pid];const rc=byId[pid];if(!rc){gone.push(pid);continue}const now=sheetLines(M,rc);const was=snapNow(s.snap);
       for(const k of new Set([...Object.keys(was),...Object.keys(now)])){if(k==='_R')continue;if(k in now&&!(k in was)&&!/^Sc /.test(k)&&!(/^R:/.test(k)&&'_R' in was))continue;if(/^R:/.test(k)&&!('_R' in was))continue;const A=was[k]??'',B=now[k]??'';if(A===B)continue;if(k==='Weather'&&!['weather','hi','lo','feel'].some(z=>String(c[z]||'').trim()))continue;
         const it=items[k]||(items[k]={k,was:A,now:B,ppl:[]});it.ppl.push(pid)}}
     return {items:Object.values(items),gone,R}}
   // grouped into the cards shown under CHANGED SINCE SENT
   function groups(M){const {items,gone,R}=diffs(M);const out=[];const nm=id=>{const r=R.find(x=>x.id===id);return r?r.name:''};
-    const TIMES=['On-set crew call','Shooting call','Meal','Est. wrap'];const sched=items.filter(x=>TIMES.includes(x.k)||/^Sc /.test(x.k)||M.rows.some(r=>r.kind!=='SCENE'&&r.label===x.k));
+    const TIMES=['On-set crew call','Shooting call','Meal','Est. wrap','Est. release'];const sched=items.filter(x=>TIMES.includes(x.k)||/^Sc /.test(x.k)||M.rows.some(r=>r.kind!=='SCENE'&&r.label===x.k));
     const per={};items.filter(x=>x.k.startsWith('P:')).forEach(x=>{const id=personOf(x.k);(per[id]=per[id]||[]).push(x)});
     const rem=items.filter(x=>x.k.startsWith('R:'));if(rem.length)out.push({key:'rem',kind:'rem',xs:rem,ppl:[...new Set(rem.flatMap(x=>x.ppl))]});
     items.filter(x=>!x.k.startsWith('P:')&&!x.k.startsWith('R:')&&!sched.includes(x)).forEach(x=>out.push({key:'d:'+x.k,kind:'day',x,ppl:x.ppl}));
     if(sched.length)out.push({key:'sched',kind:'sched',xs:sched,ppl:[...new Set(sched.flatMap(x=>x.ppl))]});
-    const dayCh=k=>items.find(x=>x.k===k);const follows=(x)=>{const f=fieldOf(x.k);const ds=f==='Call'?[dayCh('Crew call'),dayCh('On-set crew call')]:f==='Wrap'?[dayCh('Est. wrap')]:[];return ds.some(d=>d&&d.was===x.was&&d.now===x.now)};
+    const dayCh=k=>items.find(x=>x.k===k);const follows=(x)=>{const f=fieldOf(x.k);const ds=f==='Call'?[dayCh('Crew call'),dayCh('On-set crew call')]:f==='Wrap'?[dayCh('Est. release')]:[];return ds.some(d=>d&&d.was===x.was&&d.now===x.now)};
     for(const id in per){const xs=per[id].filter(x=>!follows(x));if(xs.length)out.push({key:'p:'+id,kind:'person',id,name:nm(id),xs,ppl:[...new Set(xs.flatMap(x=>x.ppl))]})}
     if(gone.length)out.push({key:'gone',kind:'gone',ids:gone,ppl:gone});
     return out}
@@ -243,7 +253,7 @@
     day(k){day=k;menu=false;render()},tab(k){tab=k;menu=false;render()},more(){more=!more;render()},
     info(k,v){setC(day,c=>{c[k]=String(v??'')},false)},
     // a weather box: typing makes it hers; leaving the forecast's own value, or clearing it, returns it to the forecast
-    wxInfo(k,v,fc){v=String(v??'').trim();setC(day,c=>{c[k]=v&&v!==String(fc??'')?v:''},false)},
+    wxInfo(k,v,fc){v=String(v??'').trim();setC(day,c=>{c[k]=v&&v!==String(fc??'')?v:''})},
     // a safety line on this day's sheet: t = reworded ('' = the Schedule's wording), x = removed (0 = put back)
     sfx(key,f,v){setC(day,c=>{const X=Object.assign({},c.sfx||{});const o=Object.assign({},X[key]||{});if(f==='x'){if(v)o.x=1;else delete o.x}else{const t=String(v||'').trim();if(t)o.t=t;else delete o.t}if(Object.keys(o).length)X[key]=o;else delete X[key];if(Object.keys(X).length)c.sfx=X;else delete c.sfx})},
     // a set's bathroom / nearest hospital: from Locations, or typed for this day only
@@ -289,7 +299,9 @@
     resend(gk){const M=model(day);const g=groups(M).find(x=>x.key===gk);setC(day,c=>{if(!c.pend)c.pend=(c.rev||0)+1;const ppl=g?g.ppl:Object.keys(c.sent);ppl.forEach(id=>delete c.sent[id]);if(gk==='moved')c.moved=null})},
     reviewed(gk){const M=model(day);const g=groups(M).find(x=>x.key===gk);setC(day,c=>{if(gk==='moved'){c.moved=null;return}if(!g)return;const R=recipients(M);
       for(const id of g.ppl){const s=c.sent[id];if(!s)continue;const rc=R.find(r=>r.id===id);if(!rc){delete c.sent[id];continue}const now=sheetLines(M,rc);
-        const ks=g.kind==='day'?[g.x.k]:g.kind==='gone'?[]:g.xs.map(x=>x.k);ks.forEach(k=>{if(k in now)s.snap[k]=now[k];else delete s.snap[k]})}})},
+        const ks=g.kind==='day'?[g.x.k]:g.kind==='gone'?[]:g.xs.map(x=>x.k);s.snap=Object.assign({},snapNow(s.snap));ks.forEach(k=>{if(k in now)s.snap[k]=now[k];else delete s.snap[k]});
+        // a person's own line that only followed the day's time (their wrap with the release) goes with it, or it would come back as a card of its own
+        if(g.kind!=='person')for(const x of g.x?[g.x]:g.xs||[]){const f={'Crew call':'Call','On-set crew call':'Call','Est. release':'Wrap'}[x.k];if(f)for(const k in now)if(k.startsWith('P:')&&fieldOf(k)===f&&s.snap[k]===x.was&&now[k]===x.now)s.snap[k]=now[k]}}})},
     undoChg(gk){const M=model(day);const g=groups(M).find(x=>x.key===gk);if(!g)return;
       if(g.kind==='day'&&g.x.k==='Crew call'){const old=GroveTime.near(g.x.was,model(day).onset);setT(day,p=>{p.crewCall=old;mark(p,'crewCall','Days')})}
       else if(g.kind==='day'&&g.x.k==='Crew meet'){const op=M.ops.find(o=>(o.name||o.address||'Crew Meet')===g.x.was);setT(day,p=>{p.meet=op?op.id:'';mark(p,'meet','Days')})}
@@ -398,7 +410,7 @@
       ${t('ON-SET CREW CALL',`<b>${go(clk(M.onset),M,'call')}</b>`,e(M.locs[0]?M.locs[0].n:'No location yet'))}
       ${t('SHOOTING CALL',`<b>${M.first?clk(M.first.start):'—'}</b>`,M.first?`Sc ${e(M.first.lab)}`:'No scenes')}
       ${t('MEAL',`<b>${go(M.meal?clk(M.meal.start):'—',M,'meal')}</b>`,M.places.Catering.op?`Catering · ${e(M.places.Catering.op.name||'')}`:M.meal?'':'No meal row')}
-      ${t('EST. WRAP',`<b>${clk(M.release)}</b>`,'After crew load-out')}</div>`}
+      ${t('EST. WRAP',`<b>${clk(M.wrapStart)}</b>`,`Release ${clk(M.release)}`)}</div>`}
 
   // Day tab
   function dayTab(M){const c=M.c;const f=(lab,k,ph,o={})=>`<label class="cs-f"><span>${lab}</span>${o.ta?`<textarea ${dis()} rows="${o.rows||2}" onchange="GroveCall.info('${k}',this.value)">${e(c[k])}</textarea>`:`<input ${dis()} value="${e(c[k])}" onchange="GroveCall.info('${k}',this.value)" aria-label="${e(lab)}">`}</label>`;
@@ -471,7 +483,7 @@
 
   // Crew tab
   function crewTab(M){const ed=canEdit();const on=M.crew.filter(x=>!x.off);const ex=M.crew.filter(x=>x.exc);const plain=on.filter(x=>!x.exc);
-    let h=`<div class="cs-card cs-sum"><div><span>EVERYONE ELSE</span><b>${clk(M.crewCall)} · ${M.meetOp?'Crew Meet':'Set'} · wrap ${clk(M.release)}</b></div><em>${plural(plain.length,'crew member')} on the day's call</em></div>`;
+    let h=`<div class="cs-card cs-sum"><div><span>EVERYONE ELSE</span><b>${clk(M.crewCall)} · ${M.meetOp?'Crew Meet':'Set'} · release ${clk(M.release)}</b></div><em>${plural(plain.length,'crew member')} on the day's call</em></div>`;
     const cand=M.crew.filter(x=>!x.exc);
     h+=`<div class="cs-sec"><h3>Different today</h3>${ed&&cand.length?`<span style="margin-left:auto"><select class="cs-sel" onchange="GroveCall.exAdd(this.value)" aria-label="Add a person"><option value="">+ Person</option>${cand.map(x=>`<option value="${e(x.id)}">${e(x.name)}${x.title?' · '+e(x.title):''}</option>`).join('')}</select></span>`:''}</div>`;
     if(!ex.length)h+=`<div class="cs-empty">Everyone is on the day's call. Add someone here for a different call, report place, an early wrap, or a day off.</div>`;
@@ -508,7 +520,7 @@
       const byTxt=by?` · changed by ${e(GC().short((H()&&H().nameOf(by.u))||''))}, ${e(GC().when(by.at))}`:'';
       let title='',lines=[],undo=false;
       if(g.kind==='day'){title=`${e(g.x.k)} ${e(g.x.was||'—')} → <b>${e(g.x.now||'—')}</b>`;lines=[`Sent to ${plural(g.ppl.length,'person','people')} as ${e(g.x.was||'blank')}${byTxt}`];undo=g.x.k==='Crew call'&&M.p.crewCall!=null}
-      else if(g.kind==='sched'){const T=['On-set crew call','Shooting call','Meal','Est. wrap'];g.xs.sort((x,y)=>(T.includes(x.k)?T.indexOf(x.k):9)-(T.includes(y.k)?T.indexOf(y.k):9));title=`Today's times · ${plural(g.xs.length,'change')}`;lines=g.xs.slice(0,6).map(x=>`${e(x.k)} ${e(x.was||'—')} → <b>${e(x.now||'—')}</b>`).concat(g.xs.length>6?[`and ${g.xs.length-6} more`]:[]).concat([`Sent to ${plural(g.ppl.length,'person','people')}`])}
+      else if(g.kind==='sched'){const T=['On-set crew call','Shooting call','Meal','Est. wrap','Est. release'];g.xs.sort((x,y)=>(T.includes(x.k)?T.indexOf(x.k):9)-(T.includes(y.k)?T.indexOf(y.k):9));title=`Today's times · ${plural(g.xs.length,'change')}`;lines=g.xs.slice(0,6).map(x=>`${e(x.k)} ${e(x.was||'—')} → <b>${e(x.now||'—')}</b>`).concat(g.xs.length>6?[`and ${g.xs.length-6} more`]:[]).concat([`Sent to ${plural(g.ppl.length,'person','people')}`])}
       else if(g.kind==='person'){title=`${e(g.name)}`;lines=g.xs.map(x=>`${e(fieldOf(x.k))} ${e(x.was||'—')} → <b>${e(x.now||'—')}</b>`).concat([`On ${plural(g.ppl.length,'sent sheet')}${byTxt}`]);undo=g.xs.some(x=>['Call','Report to'].includes(fieldOf(x.k)))&&!!(M.p.chg&&(M.p.chg['p:'+g.id+':call']||M.p.chg['p:'+g.id+':rep']))}
       else if(g.kind==='rem'){title=`Reminders · ${plural(g.xs.length,'change')}`;lines=g.xs.slice(0,6).map(x=>!x.was?`Added: <b>${e(x.now)}</b>`:!x.now?`Removed: ${e(x.was)}`:`${e(x.was)} → <b>${e(x.now)}</b>`).concat(g.xs.length>6?[`and ${g.xs.length-6} more`]:[]).concat([`On ${plural(g.ppl.length,'sent sheet')}`])}
       else if(g.kind==='gone'){title=`${plural(g.ids.length,'person','people')} no longer working this day`;lines=[g.ids.map(id=>{const p=GP()&&GP().get(id);return e(p?GP().nameOf(p):'Someone')}).join(', ')]}
@@ -562,12 +574,12 @@
     return out}
   function checks(){const out=[];const ks=days();const E=evalE();let prev=null;
     for(const d of ks){let M;try{M=model(d,{E})}catch(x){continue}if(!M)continue;
-      const len=M.release-M.crewCall;if(len>P.maxDay*60)out.push({rule:`Day is no longer than ${P.maxDay} hours`,d,what:`Crew call <b>${clk(M.crewCall)}</b> → est. wrap <b>${clk(M.release)}</b> = ${dur(len)}`,from:'Call Sheets · crew call'});
+      const len=M.release-M.crewCall;if(len>P.maxDay*60)out.push({rule:`Day is no longer than ${P.maxDay} hours`,d,what:`Crew call <b>${clk(M.crewCall)}</b> → est. release <b>${clk(M.release)}</b> = ${dur(len)}`,from:'Call Sheets · crew call'});
       if(prev){const gap=M.iso&&prev.iso?Math.round((isoD(M.iso)-isoD(prev.iso))/864e5):d-prev.d;
         const crewNow=M.crew.filter(x=>!x.off),crewPrev=prev.crew.filter(x=>!x.off);
         if(crewNow.length&&crewPrev.length){const both=crewNow.filter(x=>crewPrev.some(y=>y.id===x.id));const call=Math.min(...(both.length?both:crewNow).map(x=>x.call));const rel=Math.max(...crewPrev.filter(x=>!both.length||both.some(y=>y.id===x.id)).map(x=>x.release));
           const rest=gap*1440+call-rel;if(rest<P.turnCrew*60)out.push({rule:`Crew rest: at least ${P.turnCrew} hours before call`,d,what:`Crew call <b>${clk(call)}</b>. Day ${prev.d} wrapped <b>${clk(rel)}</b> → ${dur(rest)} rest for ${plural(both.length||crewNow.length,'crew member')}`,from:'Call Sheets · crew call'})}
-        else{const rest=gap*1440+M.crewCall-prev.release;if(rest<P.turnCrew*60)out.push({rule:`Crew rest: at least ${P.turnCrew} hours before call`,d,what:`Crew call <b>${clk(M.crewCall)}</b>. Day ${prev.d} wrapped <b>${clk(prev.release)}</b> → ${dur(rest)} rest`,from:'Call Sheets · crew call'})}
+        else{const rest=gap*1440+M.crewCall-prev.release;if(rest<P.turnCrew*60)out.push({rule:`Crew rest: at least ${P.turnCrew} hours before call`,d,what:`Crew call <b>${clk(M.crewCall)}</b>. Day ${prev.d} release <b>${clk(prev.release)}</b> → ${dur(rest)} rest`,from:'Call Sheets · crew call'})}
         for(const x of M.cast){const y=prev.cast.find(z=>z.ck===x.ck);if(!y)continue;const rest=gap*1440+x.call-y.release;if(rest<P.turnCast*60)out.push({rule:`Cast rest: at least ${P.turnCast} hours before call`,d,what:`${e(castName(x.ch))}${x.name?' ('+e(x.name)+')':''}: Day ${prev.d} release <b>${clk(y.release)}</b> → call <b>${clk(x.call)}</b> = ${dur(rest)} rest`,from:'Call Sheets · cast call'})}}
       {let g=1;if(prev)g=M.iso&&prev.iso?Math.round((isoD(M.iso)-isoD(prev.iso))/864e5):d-prev.d;minorIssues(M,prev,g).forEach(x=>out.push(x))}
       prev=M}
@@ -601,7 +613,8 @@
   // the Call Sheets side of a split (Shooting Order | Call Sheets): the same Days page, on the day the other side shows
   api.paneHTML=side=>{addCss();const h0=H();if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact)h0.sensLoad('contact').then(()=>render());return pageHTML(side)};
   api.getDay=()=>day;api.setDay=d=>{if(d!=null)day=+d};api.getTab=()=>tab;api.setTab=k=>{if(k)tab=k};
-  api.model=model;api.recipients=recipients;api.groups=groups;api.sheetLines=sheetLines;
+  api.model=model;api.dayT=dayT;api.snapNow=snapNow;api.recipients=recipients;api.groups=groups;api.sheetLines=sheetLines;
   api.sentImpact=d=>{const c=cs(d);const n=Object.keys(c.sent).length;if(!n)return {sent:0,changed:0};const M=model(d);if(!M)return {sent:n,changed:0};return {sent:n,changed:new Set(groups(M).flatMap(g=>g.ppl)).size}};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('call','call',()=>({day,tab}),o=>{({day=day,tab=tab}=o)});
   window.GroveCall=api;
 })();

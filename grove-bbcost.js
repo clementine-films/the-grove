@@ -129,6 +129,7 @@
     snap(){const R=report();mutC(c=>{c.snaps=(c.snaps||[]).concat([{id:B().nid(),at:Date.now(),label:'',d:snapData(R)}])});toast('Snapshot taken')},
     snapView(id){snapV=id;B().render2()},snapDel(id){mutC(c=>{c.snaps=(c.snaps||[]).filter(z=>z.id!==id)})},snapLabel(id,v){mutC(c=>{const z=(c.snaps||[]).find(q=>q.id===id);if(z)z.label=v},1)},
     floatBack(cid){X_().mutX(x=>{const c=x.cards.find(z=>z.id===cid);if(c)c.back=true})}};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('budget','bbcost',()=>({lv,det,pg,snapV}),o=>{({lv=lv,det=det,pg=pg,snapV=snapV}=o)});
   window.GroveBBCost=api;
   const reg=()=>{if(!window.GroveBBMore){setTimeout(reg,50);return}GroveBBMore.reg('Cost Report',{html})};reg();
 })();

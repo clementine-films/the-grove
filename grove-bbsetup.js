@@ -139,6 +139,7 @@
       for(const [w,to] of list){if(st==='d')b.inc[w.key]={deny:1};else delete b.inc[w.key];delete pAcct[w.key];b.hist.push({at:Date.now(),from:'People',what:[w.p.name,w.p.role].filter(Boolean).join(' · '),was:null,now:to?B().acctText(to):'—',st})}
       if(b.hist.length>300)b.hist=b.hist.slice(-300)},1)}
   const r2=()=>B().render2();
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('budget','bbsetup',()=>({sec,tGrp,tAcct}),o=>{({sec=sec,tGrp=tGrp,tAcct=tAcct}=o)});
   window.GroveBBSetup={takeAll,html,incHTML,incoming,pAcct(k,v){pAcct[k]=v;r2()},pAcc(k){pDecide([k],'a')},pDeny(k){pDecide([k],'d')},
     sec(s){sec=s;r2()},q(v){q=v;r2()},
     open(g,o){const s=new Set(B().mv().sopen||['Schedule']);o?s.add(g):s.delete(g);B().mvSet('sopen',[...s])},

@@ -418,6 +418,7 @@
     appr(v){const d=hday;mut('bbh~'+d,()=>hotDay(d),o=>{o.by=v})},
     // Development · Financing Plan opens here
     openFin(){sub='Financing'}};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('budget','bbcash',()=>({sub,view,gran,win,hday,fsub}),o=>{({sub=sub,view=view,gran=gran,win=win,hday=hday,fsub=fsub}=o)});
   window.GroveBBCash=api;
   const reg=()=>{if(!window.GroveBBMore){setTimeout(reg,50);return}GroveBBMore.reg('Cash Flow & Financing',{html})};reg();
 })();

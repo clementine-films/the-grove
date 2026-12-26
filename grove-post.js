@@ -478,6 +478,7 @@
 
   // ---------- actions
   const conf=(b)=>{if(b&&!b.dataset.sure){b.dataset.sure=1;b.textContent=b.textContent.length>3?'Delete? Click again':'Sure?';return false}return true};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('postsch','post',()=>({tlZoom,selStep,cutSel,scrSel,noteView}),o=>{({tlZoom=tlZoom,selStep=selStep,cutSel=cutSel,scrSel=scrSel,noteView=noteView}=o)});
   window.GrovePost={rec,plan,addCss,budgetFacts,
     lockIso(h){try{const R=rec(h);if(!R.steps.length)return '';const P=plan(R);return P.lock?P.lock.es:''}catch(x){return ''}},
     drives(){const R=rec();return R.drives.map(x=>({k:x.k,n:x.n}))},copies(){const n=+rec().copies;return n>0?n:null},

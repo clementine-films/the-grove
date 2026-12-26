@@ -655,6 +655,7 @@
     const c=cfg();if(isNYU()&&c.school&&(c.school.items||[]).length&&c.school.got)L.push({n:'School gear',q:1,src:'School',from:'NYU Production Center',ret:c.school.back||'',who:who(c.school.who),done:!!c.school.ret,at:c.school.ret||''});
     if(!myLead())for(const x of c.drop||[])if(x.out||x.item)L.push({n:(x.item||'Drop-in')+(x.for?' · '+x.for:''),q:1,src:'Drop-In',from:'NYU Production Center',ret:x.back||'',who:'',done:!!x.done,at:x.doneAt||'',keep:0});
     return L}
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('needs','needs',()=>({pDays,pWho}),o=>{({pDays=pDays,pWho=pWho}=o)});
   window.GroveNeeds={fromPlans,planKeep,pk,gearDays:id=>gearDays(get(id)),
     paidOf:id=>paidOf(id),onSet,sync,vendPay(id){vendPay(id);render()},
     // for the ledger (BD52): when a need's purchase goes back and whether it has; setting that sets the need

@@ -984,5 +984,6 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
     apply(id){if(!can('seq')){toast('Changing Timing needs Edit on the Sequencer');return}const x=fits().find(f=>f.id===id);if(!x)return;const T=SEQ.t;
       if(id==='tk'){if(T.fmt==='Digital')T.tkDig=x.v;else T.tkFilm=x.v}else if(id==='reset')SEQ.reset.Normal=x.v;else{const i=id.indexOf(':');const g=id.slice(0,i),k=id.slice(i+1);if(g==='light')T.light[k]=x.v;else if(g==='rig')SEQ.rigs[k]=x.v;else T[g][k]=x.v}
       if(typeof saveNow==='function')saveNow();toast(`${x.l} set to ${x.to.replace(' average','')}`);render()}};
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('live','live',()=>({day,paceScope,paceTab}),o=>{({day=day,paceScope=paceScope,paceTab=paceTab}=o)});
   window.GroveLive=api;
 })();

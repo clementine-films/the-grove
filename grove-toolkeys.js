@@ -88,6 +88,9 @@
       const tr=a.closest('tr[data-id]');if(!tr||!window.GroveCredits||!GroveCredits.plus)return false;const id=tr.dataset.id;a.dispatchEvent(new Event('change',{bubbles:true}));
       later(()=>{GroveCredits.plus(id);setTimeout(()=>{const f=document.getElementById('crAddN');if(f)f.focus()},80)});return true}]]);
 
+  // ---------- K23 Timeline: move the selected item without the mouse
+  K.add('tl',[['⌥← · ⌥→','Move the selected item a day',(ev,t)=>!!(window.GroveTL&&GroveTL.nudge(ev,t))],['⇧⌥← · ⇧⌥→','Move the selected item a week',null]]);
+
   // ---------- K22 ← → previous or next day where a tool's days are a row of day buttons or a day picker (DPRs, On-Set, Day Shooting Order)
   function dayStep(dir){
     // a select that picks the day (Day Shooting Order)

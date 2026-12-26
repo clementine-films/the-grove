@@ -295,6 +295,7 @@
     catch(x){console.error(x);toast('The Excel file could not be made. Check your connection and try again.')}
     finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=lbl}rerender()}}
 
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('clear','music',()=>({psel,cur,mtab}),o=>{({psel=psel,cur=cur,mtab=mtab}=o)});
   window.GroveMusic={addCss,html,panel:panelHTML,src,cells,lockSig,
     has(){return pieces().length>0||all('clq').length>0},
     // other tools read these: Clearances (a piece's cues), Post Schedule's lock card, the hub badge, Credits / Delivery later

@@ -92,7 +92,6 @@
 .gshared .gt-k{color:#bd5103;font:900 11px Lato,sans-serif;border-bottom:1px solid #ddd6c9;padding-bottom:6px}
 .gshared button{display:flex;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #ddd6c9;padding:10px 0;font:13px Lato,sans-serif;color:#111;cursor:pointer}
 .gshared button b{flex:1}.gshared button:hover b{text-decoration:underline}
-.ghello{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}.ghello h1{font:600 34px "EB Garamond",serif;margin:0}.ghello span{font-size:13px}
 body.gro .main input,body.gro .main select,body.gro .main textarea,body.gro .panel input,body.gro .panel select,body.gro .panel textarea{pointer-events:none}
 body.gro .main .scbtn,body.gro .main .ins,body.gro .main .sqadd,body.gro .main .sqbar,body.gro .main .sqx,body.gro #undoB,body.gro #redoB,body.gro #msbar,body.gro .main .lnk,body.gro .main .boardbar .btn+.btn{display:none!important}
 body.gro .main .hd,body.gro .main .hdl,body.gro .main .adjb{pointer-events:none}
@@ -133,13 +132,20 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
 
   // ---------- page frame
   function frame(crumbs,body){const el=$('gShell');S().hideTool();el.hidden=false;S().setView('team');
-    el.innerHTML=`<header class="gtop">${S().header([[H.doc.title||'Untitled production','GroveShell.hub()']].concat(crumbs))}</header><main class="gt">${body}</main>`;el.scrollTop=0}
+    el.innerHTML=`<header class="gtop">${S().header([[H.doc.title||'Untitled production','GroveShell.hub()']].concat(crumbs))}</header><main class="gt">${body}</main>`;el.scrollTop=0;mark()}
   async function enter(fn){ensure();H=S().handle();if(!H)return;await S().leaveTool();const p=$('gPrompt');if(p)p.remove();listenAll();fn()}
 
   // =====================================================================
   // Production settings (owners)
+  // HB8, HB10: which of these pages is open, and opening it again (the back button, a refresh)
+  const VIEWS={settings:'Settings',members:'Members & Access'};
+  const here=()=>S().view()==='team'&&H===S().handle()&&H&&view&&view!=='hub'?{v:'team',view:'team',tv:view,who:view==='person'?who:null,doc:view==='doc'?docId:null}:null;
+  function canGo(x){const h=S().handle();if(!h||!x)return false;if(x.tv==='settings')return h.isOwner();if(x.tv==='members')return h.isOwner()||((h.member()||{}).ow||[]).length>0;if(x.tv==='person')return !!(h.doc.members||{})[x.who]&&(h.isOwner()||((h.member()||{}).ow||[]).length>0);return x.tv==='doc'&&!!x.doc}
+  const nameOfView=x=>VIEWS[x.tv]||(x.tv==='person'?(m=>{H=S().handle();return nameOf(m)})((S().handle().doc.members||{})[x.who]||{}):((docs.find(d=>d.id===x.doc)||{}).title||'Document'));
+  async function again(x){if(x.tv==='person'){H=S().handle();person(x.who)}else if(x.tv==='members')members();else if(x.tv==='doc'){H=S().handle();ensure();if(watchFor!==H)listenAll();for(let i=0;i<40&&!docs.some(d=>d.id===x.doc);i++)await new Promise(r=>setTimeout(r,100));if(S().handle()===H)doc(x.doc)}else settings()}
+  const mark=()=>{const h=here();if(h)S().mark({view:'team',tv:h.tv,who:h.who,doc:h.doc})};
   function settings(at){enter(()=>{view='settings';drawSettings();if(at)setTimeout(()=>{const x=document.getElementById('gs_'+at);if(x)x.scrollIntoView({block:'start'})},60)})}
-  function drawSettings(){if(!H.isOwner()){S().hub();return}const st=H.doc.settings||{};const sd=linkSd();
+  function drawSettings(){if(!H.isOwner()){S().hub();return}const st=H.doc.settings||{};const sd=(x=>{const n=x&&S().script(H);return n?Object.assign({},x,{title:n.title,draft:n.draft}):x})(linkSd());
     const places=(H.doc.places&&H.doc.places.length?H.doc.places:[{country:'United States',state:'',city:''}]);
     const days=dayInfo();const cal=calOf();const kd=st.keyDates||{};
     const creator=H.isCreator();const cName=nameOf((H.doc.members||{})[H.doc.creator]||{});
@@ -204,9 +210,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     const L=spLinks().concat([{id:x.id,title:x.title,team:!!x.team,by:CFAccount.user().uid,at:Date.now()}]);const st=Object.assign({},H.doc.settings||{},{sp:L});H.doc.settings=st;await H.update({settings:st});spLet(H,L[L.length-1],true);
     flash('Linked. Save the plan in Shot Plot to bring in its diagrams.');drawSettings()}
   async function spUnlink(id){if(!H.isOwner())return;const was=spLinks().find(x=>x.id===id);const L=spLinks().filter(x=>x.id!==id);const st=Object.assign({},H.doc.settings||{},{sp:L});H.doc.settings=st;await H.update({settings:st});spLet(H,was,false);drawSettings()}
-  async function fillScripts(){const sel=$('gtSd');if(!sel)return;try{const col=CFAccount.collection('scriptdesk');const [a,b]=await Promise.all([col.where('kind','==','m').get(),col.where('kind','==','lm').get()]);
-      const ls={};b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());const L=a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]).sort((x,y)=>(y.updated||0)-(x.updated||0));
-      if(!$('gtSd'))return;sel.innerHTML='<option value="">Choose a script…</option>'+L.map(m=>`<option value="${e(m.id)}">${e(m.title||'Untitled')}${ls[m.id].draft?' · '+e(ls[m.id].draft):''}</option>`).join('');
+  async function fillScripts(){const sel=$('gtSd');if(!sel)return;try{const L=await GroveSD.scripts();
+      if(!$('gtSd'))return;sel.innerHTML='<option value="">Choose a script…</option>'+L.map(m=>`<option value="${e(m.id)}">${e(m.title||'Untitled')}${m.draft?' · '+e(m.draft):''}</option>`).join('');
       if(!L.length)$('gtSdN').textContent='No scripts in your Script Desk account yet.'}catch(x){}}
   const linkSd=()=>{const r=H.get('link');return r&&r.d&&r.d.sd||null};
   // records the Schedule keeps: days, the board, its settings (with the calendar)
@@ -337,7 +342,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     let a=clean(R.a),s=clean(R.s);const M=mine();if(M){a=Object.fromEntries(Object.entries(a).filter(([k])=>M.includes(k)));s=Object.fromEntries(Object.entries(s).filter(([k])=>M.includes(k)))}
     const m=derive({a,s});return {own:false,a,s,b:m.b,ed:m.ed,ow:m.ow}}
   async function makeInvite(email,r,docsGrant){const t=token();const me_=CFAccount.user();const acc=docsGrant?{own:false,a:{},s:{},b:false,ed:[],ow:[]}:accessForInvite(r);
-    const inv=Object.assign({by:me(),byName:me_.displayName||me_.email||'',pname:H.doc.title||'',email:String(email).trim().toLowerCase(),r:docsGrant?'Shared documents':r,status:'open',at:Date.now(),exp:Date.now()+14*864e5},acc,docsGrant||{});
+    const inv=Object.assign({by:me(),byName:me_.displayName||me_.email||'',byEmail:String(me_.email||'').toLowerCase(),pname:H.doc.title||'',email:String(email).trim().toLowerCase(),r:docsGrant?'Shared documents':r,status:'open',at:Date.now(),exp:Date.now()+14*864e5},acc,docsGrant||{});
     await PR().collection('invites').doc(t).set(inv);return t}
   // 1.8 home 11: invite someone from People (their email is People's), or type any email (an advisor isn't crew)
   let pkL=[],pkHi=0;
@@ -421,10 +426,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
 
   // ---------- what a teammate sees: their documents on the hub, and one document on its own page
   function sharedHTML(){H=S().handle();if(!H)return '';if(watchFor!==H)listenAll();if(H.isOwner())return '';const L=docs.filter(d=>(d.see||[]).includes(me()));
-    const m=H.member()||{};const hello=`<div class="ghello"><h1>${e(H.doc.title)}</h1><span>${e(nameOf(m))}${m.r?' · '+e(m.r):''}</span></div>`;
-    return `<template id="gtHello">${hello}</template>`+(L.length?`<div class="gshared"><div class="gt-k">SHARED WITH YOU</div>${L.map(d=>`<button onclick="GroveTeam.doc('${e(d.id)}')"><b>${e(d.title||'Document')}</b><span>${e(d.status?d.status[0].toUpperCase()+d.status.slice(1):'')}${d.status?' · ':''}${(d.cm||[]).includes(me())?'Comment':'View'}</span></button>`).join('')}</div>`:
-      (!m.b?`<div class="gshared"><div class="gt-k">SHARED WITH YOU</div><div class="gt-note" style="padding:10px 0">Nothing is shared with you here right now.</div></div>`:''))}
-  function afterHub(){view='hub';const t=$('gtHello');if(t){const main=document.querySelector('#gShell main');main.insertAdjacentHTML('afterbegin',t.innerHTML);t.remove()}}
+    return L.length?`<div class="gshared"><div class="gt-k">SHARED WITH YOU</div>${L.map(d=>`<button onclick="GroveTeam.doc('${e(d.id)}')"><b>${e(d.title||'Document')}</b><span>${e(d.status?d.status[0].toUpperCase()+d.status.slice(1):'')}${d.status?' · ':''}${(d.cm||[]).includes(me())?'Comment':'View'}</span></button>`).join('')}</div>`:''}
+  function afterHub(){view='hub'}
   let docId=null,docCom=[],unCom=null;
   function doc(id){ensure();H=S().handle();view='doc';docId=id;if(unCom)unCom();docCom=[];unCom=H.comments.listenDoc(id,L=>{docCom=L;if(view==='doc')drawDoc()});drawDoc()}
   function drawDoc(){const d=docs.find(x=>x.id===docId);if(!d){S().hub();return}const talk=(d.cm||[]).includes(me())||(d.ed||[]).includes(me())||H.isOwner()||H.canTalk(d.ar);
@@ -444,7 +447,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   const pending=()=>{try{return sessionStorage.getItem(JK)}catch(x){return null}};
   const done=()=>{try{sessionStorage.removeItem(JK)}catch(x){}const j=$('gJoin');if(j)j.remove()};
   async function readInvite(){const q=pending();if(!q)return null;const i=q.indexOf('.');if(i<0)return null;const pid=q.slice(0,i),t=q.slice(i+1);
-    await CFAccount.init();try{const s=await DB().collection('productions').doc(pid).collection('invites').doc(t).get();return s.exists?Object.assign({pid,t},s.data()):{pid,t,gone:true}}catch(x){return {pid,t,gone:true}}}
+    await CFAccount.init();try{const s=await DB().collection('productions').doc(pid).collection('invites').doc(t).get();return s.exists?Object.assign({pid,t},s.data()):{pid,t,gone:true}}catch(x){return {pid,t,gone:true,bad:true}}}
   // signed out: say who invited them on the log-in page
   if(window.GroveLogin){const _s=GroveLogin.show.bind(GroveLogin);GroveLogin.show=function(){_s();if(pending())readInvite().then(inv=>{if(inv&&!inv.gone&&inv.status==='open')
       GroveLogin.invite(`<b>${e(inv.byName||'Someone')}</b> invited you to <b>${e(inv.pname||'a production')}</b>${inv.r&&inv.r!=='Shared documents'?' as '+e(inv.r):''}.`,inv.email)})}}
@@ -456,7 +459,13 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     if(!inv||inv.gone||inv.status!=='open'||inv.exp<Date.now()){
       // already on it? just open it
       try{const s=await DB().collection('productions').doc(inv.pid).get();if(s.exists){done();S().open(inv.pid);return}}catch(x){}
-      joinBox('INVITE',`<p>This invite is no longer open. Ask whoever invited you for a new link.</p><button class="gt-wb" onclick="__gtHome()">Go to my productions</button>`);return}
+      const back='<button class="gt-wb" onclick="__gtHome()">Go to my productions</button>';
+      if(inv&&inv.bad){joinBox('INVITE',`<p>This invite couldn’t be opened. Check your connection.</p><button class="gt-go" id="gjTry">Try Again</button>${back}`);$('gjTry').onclick=()=>join();return}
+      if(!inv||inv.gone){joinBox('INVITE',`<p>This invite was canceled. Ask whoever invited you for a new link.</p>${back}`);return}
+      // the rules take a request only while the invite is open, so asking goes to the person who sent it, by email
+      const from=inv.byName||'whoever invited you',pn=inv.pname||'the production';const late=inv.status==='open';
+      const url=`mailto:${encodeURIComponent(inv.byEmail||'')}?subject=${encodeURIComponent(`New invite to ${pn} on The Grove`)}&body=${encodeURIComponent(`Hi${inv.byName?' '+String(inv.byName).split(' ')[0]:''},\n\nMy invite to ${pn} ${late?'expired before I opened it':'is no longer open'}. Could you send me a new one?\n\nI sign in with ${(u.email||'').toLowerCase()}.${u.displayName?'\n\n'+u.displayName:''}`)}`;
+      joinBox('INVITE',`<p>${late?`This invite to <b>${e(pn)}</b> expired on ${new Date(inv.exp).toLocaleDateString('en-US',{month:'long',day:'numeric'})}.`:`This invite to <b>${e(pn)}</b> was already used.`}${inv.byEmail?'':` Ask ${e(from)} for a new link.`}</p>${inv.byEmail?`<a class="gt-go" id="gjMail" style="display:block;text-align:center;text-decoration:none;font:900 13px Lato,sans-serif;padding:10px 14px" href="${e(url)}">Ask To Join</a>`:''}${back}`);return}
     const email=(u.email||'').toLowerCase();
     if(email!==inv.email){let asked=false;try{asked=(await DB().collection('productions').doc(inv.pid).collection('requests').doc(u.uid).get()).exists}catch(x){}
       joinBox('SIGNED IN WITH A DIFFERENT EMAIL',`<p>This invite was sent to <b>${e(inv.email)}</b>. You’re signed in as <b>${e(email)}</b>.</p>
@@ -464,7 +473,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
         `<button class="gt-go" id="gjAsk">Ask to join as ${e(email)}</button><button class="gt-wb" id="gjOther">Sign in with another account</button>`}`);
       if(!asked){$('gjAsk').onclick=async()=>{try{await DB().collection('productions').doc(inv.pid).collection('requests').doc(u.uid).set({email,inv:inv.t,name:u.displayName||'',at:Date.now()});
           joinBox('SIGNED IN WITH A DIFFERENT EMAIL',`<p><b>Your request was sent to the production’s owners.</b></p><button class="gt-wb" onclick="__gtHome()">Go to my productions</button>`)}catch(x){joinBox('INVITE','<p>That didn’t go through. Check your connection and open the link again.</p>')}};
-        $('gjOther').onclick=async()=>{const j=$('gJoin');if(j)j.remove();await CFAccount.signOut()}}return}
+        $('gjOther').onclick=async()=>{const j=$('gJoin');if(j)j.remove();GroveHome.out();await CFAccount.signOut()}}return}
     if(!u.emailVerified){joinBox('EMAIL NOT CONFIRMED YET',`<p>Confirm your email to join <b>${e(inv.pname)}</b>. We sent a link to <b>${e(email)}</b>.</p><button class="gt-wb" id="gjRe">Send the link again</button><button class="gt-go" id="gjOk">I’ve confirmed it</button><p class="gt-note" id="gjN"></p>`);
       $('gjRe').onclick=async()=>{try{await CFAccount.resend();$('gjN').textContent='Sent. Check your inbox.'}catch(x){$('gjN').textContent='Wait a minute, then try again.'}};
       $('gjOk').onclick=async()=>{await CFAccount.reload();await CFAccount.user().getIdToken(true);if(CFAccount.user().emailVerified)join();else $('gjN').textContent='Not confirmed yet. Open the link in the email first.'};return}
@@ -480,6 +489,6 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   {const _sd=window.startDrag;if(typeof _sd==='function')startDrag=function(){if(document.body.classList.contains('gro'))return;return _sd.apply(this,arguments)}}
 
   {const _o=GroveShell.open,_h=GroveShell.home;GroveShell.open=function(){stopListen();view=null;return _o.apply(this,arguments)};GroveShell.home=function(){stopListen();view=null;return _h.apply(this,arguments)}}
-  window.GroveTeam={spLink,spUnlink,importFd,settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,keyDate,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
+  window.GroveTeam={here,canGo,nameOfView,again,spLink,spUnlink,importFd,settings,members,person,set:setField,place,placeAdd,placeDel,dayCount,keyDate,unlink,link,stage,archive,del,leave:leaveProd,hide:hideMe,
     roleSet,addRole,level,remove,passCreator,personSet,personRole,backToRole,invite,pk:pkDraw,pkClose,pkTake,pkKey,copyInv,cancelInv,letIn,decline,shareDoc,docLevel,changed,sharedHTML,afterHub,doc,docPost,redraw,join};
 })();

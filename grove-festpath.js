@@ -564,6 +564,7 @@
 `;
   function addCss(){if(document.getElementById('fqCss'))return;const s=document.createElement('style');s.id='fqCss';s.textContent=css;document.head.appendChild(s)}
   addCss();
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('fest','festpath',()=>({tab}),o=>{({tab=tab}=o)});
   window.GroveFestPath={
     html(){addCss();clearC();return screen()},print,
     undoBtn(){const h=window.GroveShell&&GroveShell.handle&&GroveShell.handle();const can=!!(h&&h.canUndo&&h.canUndo());return ro()?'':`<button type="button" class="fp-btn" data-s="undo"${can?'':' disabled'}>Undo</button>`},

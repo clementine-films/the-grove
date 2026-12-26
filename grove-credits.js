@@ -502,6 +502,7 @@
   const meName=()=>{const h=H();const m=h&&h.member&&h.member();const u=window.CFAccount&&CFAccount.user&&CFAccount.user();return (m&&m.n)||(u&&(u.displayName||u.email))||'Me'};
   function writeBack(o){const P=pmap();const done=o.wb||{};let n=0;o.L.forEach(l=>(l.who||[]).forEach(w=>{if(!w.pid||!T(w.n))return;const p=P.get(w.pid);if(!p||T(p.credit)===T(w.n))return;try{GP().set(w.pid,'credit',T(w.n));w.fv=T(w.n);done[w.pid]=T(w.n);n++}catch(x){}}));o.wb=done;return n}
 
+  if(window.GroveGo&&GroveGo.view)GroveGo.view('credits','credits',()=>({ver,sec}),o=>{({ver=ver,sec=sec}=o)});
   window.GroveCredits={
     go(p){go(p)},
     seg(s){sec=s;render()},fold(s,v){open[s]=!!v},ncFold(v){ncOpen=!!v},pdFold(v){pdOpen=!!v},

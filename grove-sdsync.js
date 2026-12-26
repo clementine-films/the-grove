@@ -30,6 +30,11 @@
   function feeds(id,pid,on){const col=CFAccount.collection('scriptdesk');if(!col||!id)return;
     return col.doc('g_'+id).set({kind:'g',p:{[pid]:on?true:firebase.firestore.FieldValue.delete()}},{merge:true}).catch(()=>{})}
 
+  // this account's scripts to choose from, newest first: every script's current draft (GS37: one that already feeds a Shot Plot plan too)
+  async function scripts(){const col=CFAccount.collection('scriptdesk');const [a,b,c]=await Promise.all(['m','lm','lg'].map(k=>col.where('kind','==',k).get()));const ls={};
+    c.docs.forEach(d=>{const o=d.data();if(o.own)ls[d.id.slice(2)]=o});b.docs.forEach(d=>ls[d.id.slice(2)]=d.data());
+    return a.docs.map(d=>Object.assign({id:d.id.replace(/^m_/,'')},d.data())).filter(m=>ls[m.id]).sort((x,y)=>(y.updated||0)-(x.updated||0)).map(m=>{const t=m.title||'Untitled',l=ls[m.id];
+      return {id:m.id,title:t,draft:l.draft||(String(l.title||'').startsWith(t+' · ')?l.title.slice(t.length+3):'')}})}
   /* a Script Desk category The Grove calls by another name (renamed or merged here, Dec 16, P10): ECATS[i].sdn lists the names
      it answers to. A category The Grove doesn't have yet is made, so nothing lands in Production notes by mistake. */
   const cat=c=>{c=String(c||'').trim();if(!c)return 'Production notes';if(DEPTS.includes(c))return c;const lc=c.toLowerCase();const a=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name.toLowerCase()===lc||(x.sdn||[]).some(y=>String(y).toLowerCase()===lc));if(a)return a.name;
@@ -383,5 +388,5 @@
   function plain(){for(const k in S){const s=S[k];if(s.src!=='sd')continue;s.src='hand';for(const f of ['sdEls','sdc','sdv','sdHd','sdChg','rmd','ask','gEd','ssx'])delete s[f];if(s.cut)delete s.cut;
       for(const f of ['risk','safe'])for(const t of s[f]||[])if(t.src==='sd')t.src='g'}
     for(const k in CAST){const c=CAST[k];delete c.sd;delete c.gch;delete c.gmv;delete c.minSd}for(const e of Object.values(EL)){delete e.sd;delete e.gnm;delete e.gmv;delete e.al;delete e.minSd}for(const k in SUGC)delete SUGC[k]}
-  window.GroveSD={refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
+  window.GroveSD={scripts,refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
 })();
