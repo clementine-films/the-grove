@@ -72,7 +72,7 @@ Her prompt: "Grove · Stage B · Festival Sheets". Replaces 2.5 MORE ANSWERS, po
 - This build: out-of-date checks corrected in `crfest` (the short version's wording), `home2` (since Stage B 3 the paper can add takes while the tracker runs), `g6cap` (Credits print).
 - **Wrap Book:** lined script pages carry no page number, so Contents points to pages that don't show theirs (`g6b`, 1 check; the same before this build). Cause: those pages have no footer (`.pgf`) for `book()` in grove-wbook.js to number. Stage C, the after-shoot tools; Ledger, Post & Delivery.
 
-## SHOT PLOT 5, LOCATION: BUILT AND LIVE (Dec 25, shot-plot `shotplot-v27`). STEPS 7, 9 AND G3: READ "WHAT THE ROOM RECORD HOLDS NOW"
+## SHOT PLOT 5, LOCATION: BUILT AND LIVE (Dec 25, shot-plot `shotplot-v28`). STEPS 7, 9 AND G3: READ "WHAT THE ROOM RECORD HOLDS NOW"
 Her prompt: "5 · Location" in Shot Plot Build Prompts. All 16 rows: R3, R5, R10, CE35, DG41, DG34, CE48, CE49, CE50, DG50, R6, U9, U24, U13, R11, U26. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed. **NEXT for Shot Plot:** Step 6, Prints And Projects (its own tab in the same doc).
 
 **Her answers (Dec 25).** A new project starts with Stand Footprints, Safety Walk and Scout Photos on, Crew Space and Lighting Continuity off. A plan saved before has all five off. Each stand has a Sandbag tick and each overhead unit a Safety Cable tick, off until ticked; a sandbag drawn at the stand counts; one Bag All. A cheat is a dashed outline at home, an arrow, and a label worked out from the move ("Table · 3′ Left").
