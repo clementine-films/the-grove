@@ -18,6 +18,6 @@ export default async function(page,ok,shot){const w=t=>page.waitForTimeout(t);co
   for(const ph of [1,2,0,1,2,0]){await tap('.jb-phases button',ph);ok('phone phase '+ph,await ev(i=>document.querySelectorAll('.jb-phases button')[i].classList.contains('on'),ph))}
   await tap('.jb-phases button',1);await top();await w(300);await shot('p6-move');await tap('.jb-phases button',2);await top();await w(300);await shot('p7-home');await tap('.jb-phases button',0);
   const fx=vis('.jb-ph .jb-fix').filter({hasText:'goes own way'});if(await fx.count()){await fx.first().tap();await w(700);ok('phone fix: goes own way',true)}
-  await ev(()=>__jbOwn());await w(800);await top();await w(300);await shot('p8-own');ok('own-way variant cards',await ev(()=>[...document.querySelectorAll('.jb-ph .jb-pc')].every(c=>c.textContent.includes('Own way'))));
+  await ev(()=>__jbOwn());await ev(()=>GroveTravel.phase('in'));await w(800);await top();await w(300);await shot('p8-own');ok('own-way variant cards',await ev(()=>[...document.querySelectorAll('.jb-ph .jb-pc')].every(c=>c.textContent.includes('Own way'))));
   await tap('.jb-ph .jb-xp');await ev(()=>document.querySelector('.jb-ph .jb-pl').scrollIntoView({block:'center'}));await w(300);await shot('p9-own-people');
 }

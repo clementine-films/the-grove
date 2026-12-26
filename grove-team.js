@@ -253,7 +253,7 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
   function members(){enter(()=>{view='members';drawMembers()})}
   function listenAll(){stopListen();const P=PR();const own=H.isOwner();const canInv=own||(mine()||[]).length;
     const dq=own?P.collection('docs'):P.collection('docs').where('see','array-contains',me());
-    unDocs=dq.onSnapshot(s=>{docs=s.docs.map(d=>Object.assign({id:d.id},d.data()));redraw()},()=>{docs=[]});
+    unDocs=dq.onSnapshot(s=>{docs=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(own&&planChk!==P.path&&docs.some(d=>d.kind==='tp')){planChk=P.path;setTimeout(()=>changed(H),1500)}redraw()},()=>{docs=[]});
     if(canInv)unInv=(own?P.collection('invites'):P.collection('invites').where('by','==',me())).onSnapshot(s=>{invites=s.docs.map(d=>Object.assign({id:d.id},d.data()));redraw()},()=>{invites=[]});
     if(own)unReq=P.collection('requests').onSnapshot(s=>{requests=s.docs.map(d=>Object.assign({id:d.id},d.data()));redraw()},()=>{requests=[]});
     watchFor=H}
@@ -421,6 +421,8 @@ body.gro .panel button:not(.pclose):not(.gt-x):not([aria-label*="lose"]){pointer
     try{if(v==='n')await ref.update({see:FV().arrayRemove(uid),cm:FV().arrayRemove(uid),ed:FV().arrayRemove(uid)});
       else if(v==='c')await ref.update({see:FV().arrayUnion(uid),cm:FV().arrayUnion(uid)});else await ref.update({see:FV().arrayUnion(uid),cm:FV().arrayRemove(uid)})}catch(x){flash('That change didn’t go through.')}}
   // a shared Day Schedule follows the Schedule by itself (it isn't sent or signed)
+  // a Travel Plan shared before Dec 26 could hold home addresses: the owner's first look at the production makes it again, without them
+  let planChk='';
   let docT=0;function changed(h){if(!h||!docs.length||watchFor!==h)return;clearTimeout(docT);docT=setTimeout(()=>{for(const d of docs.filter(x=>(x.kind==='ds'||x.kind==='tm'||x.kind==='tp')&&!['sent','signed','filed'].includes(x.status))){
       let html='';try{html=d.kind==='tp'?(window.GroveTravel?GroveTravel.docHTML(h,d.day):''):d.kind==='tm'?(window.GroveTMap?GroveTMap.docHTML(h,d.day):''):GroveBoard.dayHTML(h,d.day)}catch(x){continue}if(html&&html!==d.html){d.html=html;PR().collection('docs').doc(d.id).update({html,up:Date.now()}).catch(()=>{})}}},2500)}
 

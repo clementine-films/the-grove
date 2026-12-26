@@ -23,7 +23,7 @@
   const days=()=>Object.keys(DAYS).map(Number).sort((x,y)=>x-y);
   const VCOL=['#2f5d8a','#bd5103','#3f7a4a','#7a3f7a','#8a6d1f','#1f6f7a'];
   const THEMES=[['Burnt Orange','#bd5103'],['Maroon','#7a2e22'],['Navy','#1f3a5f'],['Forest','#2f5233'],['Charcoal','#333333'],['Plum','#5b2a5e']];
-  const SEC={loc:'Locations',rem:'Reminders',sched:"Today's Schedule",cast:'Cast',dpbg:'Featured Extras / Background',crew:'Crew',el:'Elements',move:'Movement plan',map:'Map',adv:'Advance'};
+  const SEC={loc:'Locations',rem:'Reminders',sched:"Today's Schedule",cast:'Cast',dpbg:'Featured Extras / Background',crew:'Crew',el:'Elements',map:'Map',adv:'Advance'};
   const FRONT=['loc','rem','sched','cast'],BACK=['dpbg','crew','el','map','adv'];
   const SRC={call:'Crew call',onset:'On-set crew call',shoot:'Shooting call',meal:'Meal',wrap:'Est. wrap',meet:'Crew meet'};
   const UNDER={place:'Place',name:'Place name',typed:'Typed',none:'Nothing'};
@@ -32,8 +32,10 @@
   // ---------- layout record
   function defLay(){return {theme:'#bd5103',hi:'#fff1a8',company:'',program:'',office:'',standing:'',
     strip:[{id:'s1',k:'call',label:'Crew Call',under:'place',on:clone(ALL)},{id:'s2',k:'shoot',label:'Shooting Call',under:'name',on:clone(ALL)},{id:'s3',k:'meal',label:'Meal',under:'typed',typed:'',on:clone(ALL)},{id:'s4',k:'wrap',label:'Est. Wrap',under:'name',on:clone(ALL)}],
-    front:FRONT.slice(),back:BACK.slice(),secs:{move:{on:{M:1,C:0,X:0}},el:{on:clone(ALL)}},txt:{},letters:{M:1,C:0,X:1},phones:{M:1,C:0,X:1},adv:false,synLines:2}}
+    front:FRONT.slice(),back:BACK.slice(),secs:{el:{on:clone(ALL)}},txt:{},letters:{M:1,C:0,X:1},phones:{M:1,C:0,X:1},adv:false,synLines:2}}
   function lay(){const h=H();const r=h&&h.get('cslay');const d=defLay();if(!(r&&r.d))return d;const o=Object.assign(d,clone(r.d));
+    // the Movement Plan left the call sheet on Dec 8: what an older layout still holds for it goes (a renamed title stays with the print)
+    if(o.secs&&o.secs.move){if(String(o.secs.move.title||'').trim())o.mvTitle=o.secs.move.title;delete o.secs.move}delete o.mv;
     // sections added in later builds join their page
     for(const k of FRONT)if(!o.front.includes(k)&&!o.back.includes(k))o.front.splice(o.front.indexOf('cast')<0?o.front.length:o.front.indexOf('cast'),0,k);
     for(const k of BACK)if(!o.front.includes(k)&&!o.back.includes(k)){const ai=o.back.indexOf('adv');if(k==='map'&&ai>=0)o.back.splice(ai,0,k);else o.back.push(k)}
@@ -90,7 +92,9 @@
     const pid=rc.id;const sentRev=c.rev?`<div class="cx-rev">REVISED · Rev ${c.rev} · ${e(clk((()=>{const d=new Date(c.revAt||Date.now());return d.getHours()*60+d.getMinutes()})()))}</div>`:'';
     const pgs=M.scenes.reduce((s,r)=>s+(r.e8||0),0);const nSc=new Set(M.scenes.map(r=>String(r.sc))).size;
     const firstLoc=M.locs[0]?M.locs[0].n:'';const lastSc=M.scenes[M.scenes.length-1];const lastLoc=lastSc?((S[lastSc.sc]||{}).loc||firstLoc):firstLoc;
-    const meetLine=M.meetOp?`${e(M.meetOp.name||'Crew Meet')}${M.meetOp.address?' · '+e(M.meetOp.address):''}`:(firstLoc?`${e(firstLoc)}${locAddr(firstLoc)?' · '+e(locAddr(firstLoc)):''}`:'TBD');
+    // a Crew Meet at someone's home: the address prints only on the sheet of a person who reports there
+    const mAd=M.meetOp?(!master&&x.rep==='meet'&&GP()?GP().meetAddr(M.meetOp):M.meetOp.address):'';
+    const meetLine=M.meetOp?`${e(M.meetOp.name||'Crew Meet')}${mAd?' · '+e(mAd):''}`:(firstLoc?`${e(firstLoc)}${locAddr(firstLoc)?' · '+e(locAddr(firstLoc)):''}`:'TBD');
     // personal times
     const myCall=master?M.crewCall:x.call;const myWrap=cast?x.release:(x.wrapE!=null?x.wrapE:M.wrapStart);
     const myRepTxt=master?meetLine:(x.rep==='meet'&&M.meetOp?meetLine:(firstLoc?`${e(firstLoc)}${locAddr(firstLoc)?' · '+e(locAddr(firstLoc)):''}`:'Set'));
@@ -118,9 +122,9 @@
     const blocks=(L.strip||[]).filter(b=>!b.on||b.on[t]);
     if(blocks.length){h+=`<div class="cx-strip" style="grid-template-columns:repeat(${blocks.length},1fr)">${blocks.map(b=>{let tm=null,un='';const lab=b.k==='call'&&!master&&/crew call/i.test(b.label)?'Your Call':b.k==='wrap'&&!master&&/wrap/i.test(b.label)?(cast?'Est. Release':b.label):b.label;
         if(b.k==='call'){tm=myCall;un=master?(M.meetOp?meetLine:'Set'):myRepTxt}else if(b.k==='onset'){tm=M.onset;un=firstLoc?e(firstLoc):''}else if(b.k==='shoot'){tm=M.first?M.first.start:null;un=e(firstLoc)}
-        else if(b.k==='meal'){tm=M.meal?M.meal.start:null}else if(b.k==='wrap'){tm=master?M.wrapStart:myWrap;un=e(lastLoc)}else if(b.k==='meet'){tm=M.crewCall;un=M.meetOp?meetLine:'No crew meet'}
+        else if(b.k==='meal'){tm=M.meal?M.meal.start:null;const LN=lunchOf(M.d);un=e(b.under==='name'?LN.n:LN.full)}else if(b.k==='wrap'){tm=master?M.wrapStart:myWrap;un=e(lastLoc)}else if(b.k==='meet'){tm=M.crewCall;un=M.meetOp?meetLine:'No crew meet'}
         if(b.k==='call'||b.k==='onset'||b.k==='shoot'||b.k==='wrap'){const n=b.k==='wrap'?lastLoc:b.k==='call'?null:firstLoc;if(b.under==='place'&&n)un=`${e(n)}${locAddr(n)?' · '+e(locAddr(n)):''}`}
-        if(b.under==='typed')un=e(b.typed||'');if(b.under==='none')un='';
+        if(b.under==='typed'&&(b.k!=='meal'||String(b.typed||'').trim()))un=e(b.typed||'');if(b.under==='none')un='';
         return `<div><div class="cx-sb" data-sb="${e(b.id||'')}"><span>◷  ${e(lab)}</span><span>${clk(tm)}</span></div><div class="cx-su">${un||'&nbsp;'}</div></div>`}).join('')}</div>`}
     // sections
     const S_=(k,inner,right)=>inner?`<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(secTitle(L,k)).toUpperCase()}${right?`<span>${right}</span>`:''}</div>${inner}</div>`:'';
@@ -134,7 +138,7 @@
         // People 64: the location's holding and parking, or the day's own spot from its Map
         const SP=M.spots||{};const spot=(lab,n)=>{const L=SP[lab]||[];const t=L.find(x=>x.today);const x=t?L.filter(y=>y.today):L.filter(y=>y.loc===n);return x.map(y=>[y.name,y.addr&&y.addr!==y.name?y.addr:''].filter(Boolean).join(' · ')).filter(Boolean).join(' · ')};
         return S_('loc',`<table class="cx-t">${TH(['Set Location','Holding / Bathroom','Nearest Hospital','Parking / Transit','Scene(s)'])}<tbody>${M.locs.map(Lc=>{const o=(LOCS||{})[Lc.n]||{};const v=locBits(M,Lc.n);
-          return `<tr><td><b>${e(Lc.n)}</b>${o.address?'<br>'+e(o.address):''}</td><td>Holding: ${tbd(spot('Holding',Lc.n))}<br>Bathroom: ${tbd(v.bath)}</td><td>${tbd(v.hosp)}</td><td>${e([spot('Parking',Lc.n),v.trains].filter(Boolean).join(' · '))||'TBD'}</td><td><b>${e(Lc.scs.join(', '))}</b></td></tr>`}).join('')}</tbody></table>`)},
+          return `<tr><td><b>${GC().setNos(M,Lc.n)?'Set '+GC().setNos(M,Lc.n)+' · ':''}${e(Lc.n)}</b>${o.address?'<br>'+e(o.address):''}</td><td>Holding: ${tbd(spot('Holding',Lc.n))}<br>Bathroom: ${tbd(v.bath)}</td><td>${tbd(v.hosp)}</td><td>${e([spot('Parking',Lc.n),v.trains].filter(Boolean).join(' · '))||'TBD'}</td><td><b>${e(Lc.scs.join(', '))}</b></td></tr>`}).join('')}</tbody></table>`)},
       rem(){let list=[];try{list=GR()?GR().forSheet(M,rc,{noSafe:L.safe===false}):[]}catch(er){}if(L.standing)list.push({txt:L.standing});if(L.cover!==false&&window.coverLine){const cv=coverLine(M.d);if(cv)list.push({txt:cv})}if(!list.length)return '';
         return S_('rem',`<div class="cx-rem">${list.map(r=>r.safety?`<div><b>⚠  ${e(r.txt)}</b></div>`:`<div>${e(r.txt)}</div>`).join('')}</div>`)},
       sched(){const W=[6,4.5,15,12,22,5,5,6,10.5,14];const lt2=L.letters?!!L.letters[t]:!cast;
@@ -176,17 +180,15 @@
         if(lines.length<=12)return S_('el',tbl(lines));
         let cut=Math.ceil(lines.length/2);while(cut<lines.length&&lines[cut-1].hd)cut++;while(cut<lines.length-1&&!lines[cut].hd&&!lines[cut-1].hd&&lines[cut].d===lines[cut-1].d&&cut-Math.ceil(lines.length/2)<3)cut++;
         return S_('el',`<div class="cx-cols">${tbl(lines.slice(0,cut))}${tbl(lines.slice(cut))}</div>`)},
-      move(){const o=mvOn();return movement(M,L,th,lt,o.inn,o.home)},
       adv(){if(!L.adv)return '';const nd=days().find(k=>k>M.d);if(nd==null)return '';const N=mOf(nd);if(!N)return '';
         const cp=!!L.compact;return S_('adv',`<table class="cx-t">${TH(cp?['Sc.','I/E','Set','D/N','Cast','Pgs']:['Sc.','I/E','Set','D/N','Synopsis','Cast','Pgs','Location'])}<tbody>${N.scenes.map(r=>{const s=S[r.sc]||{};return `<tr><td><b>${e(r.lab)}</b></td><td>${e(s.ie||'')}</td><td>${e(s.set||'')}</td><td>${e(dnTxt(s))}</td>${cp?'':`<td>${e(s.syn||'')}</td>`}<td style="white-space:nowrap!important">${e(castNos(r.cast).join(', '))}</td><td style="white-space:nowrap!important">${e(pages(r.e8||0))}</td>${cp?'':`<td>${e(s.loc||'')}</td>`}</tr>`}).join('')}</tbody></table>`,`Day ${nd}${N.date?' · '+e(N.date):''}  ·  Crew Call ${clk(N.crewCall)}`).replace(e(secTitle(L,'adv')).toUpperCase(),`${e(secTitle(L,'adv')).toUpperCase()}  ·  DAY ${nd}`)}};
     const txtSec=k=>{const T=(L.txt||{})[k];if(!T||!String(T.body||'').trim())return '';return S_(k,`<div class="cx-p">${e(T.body).replace(/\n/g,'<br>')}</div>`)};
-    const mvOn=()=>{const dv=drivers(M).includes(pid);const inn=t==='X'?mvCrew(L,pid):secOn(L,'move',t);return {inn,home:master?secOn(L,'move','M'):dv}};
     const imgSec=k=>{const T=(L.img||{})[k];if(!T)return '';const id=((c.img||{})[k])||T.id;const src=id&&window.GroveImg?GroveImg.src(id):'';
       if(!src)return o.ed?S_(k,`<div class="cx-imgph" data-imgk="${e(k)}">Add an image · prints once one is added</div>`):'';
       const q=SH(L,k);return S_(k,`<div class="cx-img"><img src="${src}" alt="" style="max-height:${q?`calc(${q*0.25}in - 30px)`:'3.5in'}">${T.cap?`<div class="cx-cap">${e(T.cap)}</div>`:''}</div>`)};
     // sections on a 6-column grid: full width alone, narrower ones side by side in a row that stays together
     const cell=(k,x)=>{const w=SW(L,k),q=SH(L,k);return `<div class="cx-cell${q?' sz':''}" data-k="${e(k)}" style="${w<6?`width:calc(${w} / 6 * (100% + 10px) - 10px);`:''}${q?`min-height:${q*0.25}in;`:''}">${x}</div>`};
-    const run=list=>{const ps=list.filter(k=>k!=='move'&&secOn(L,k,t)).map(k=>[k,F[k]?F[k]():(L.img||{})[k]?imgSec(k):txtSec(k)]).filter(p=>p[1]);
+    const run=list=>{const ps=list.filter(k=>secOn(L,k,t)).map(k=>[k,F[k]?F[k]():(L.img||{})[k]?imgSec(k):txtSec(k)]).filter(p=>p[1]);
       let out='',row=[],sum=0;const flush=()=>{if(row.length)out+=`<div class="cx-row sqkeep">${row.map(p=>cell(...p)).join('')}</div>`;row=[];sum=0};
       for(const p of ps){const w=SW(L,p[0]);if(w===6){flush();out+=cell(...p);continue}if(sum+w>6)flush();row.push(p);sum+=w}flush();return out};
     h+=run(L.front)+'<div class="prbreak"></div>'+`<div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  ${master?'Master':e(rc.name||'')}</div>`+run(L.back);
@@ -195,6 +197,10 @@
     const xMap=TMr&&TMr.size==='x'&&secOn(L,'map',t)?`<div class="prbreak"></div><div class="cx" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}"><div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  Map</div>${S_('map',TMr.html)}</div>`:'';
     return `<section class="prpage portrait"><div class="cx${L.compact?' cmp':''}" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'" data-c="'+(L.compact?1:0)+'">')}</div>${xMap}</section>`}
 
+  // where lunch is: the day's Lunch place on its Map, and where it's picked up. A line typed under Meal stays until it's cleared
+  function lunchOf(d){let x=null;try{x=window.GroveTMap&&GroveTMap.lunch?GroveTMap.lunch(d):null}catch(er){}if(!x)return {n:'',full:''};
+    const at=[x.name,x.addr&&x.addr!==x.name?x.addr:''].filter(Boolean).join(' · ');return {n:x.name||x.addr||'',full:[at,x.pick?'Pick up at '+x.pick:''].filter(Boolean).join(' · ')}}
+  function mealAt(M){const b=(lay().strip||[]).find(z=>z.k==='meal');if(!b||b.under==='none')return '';const t=b.under==='typed'?String(b.typed||'').trim():'';const L=lunchOf(M.d);return t||(b.under==='name'?L.n:L.full)}
   function rep(M,r){return r==='meet'&&M.meetOp?e(M.meetOp.name||'Crew Meet'):'Set'}
 
   // ---------- Today's Calls (Dec 6): everyone working the day, their call and where they report. Portrait, sheet theme.
@@ -241,19 +247,19 @@
     return Object.values(out)}
 
   // Movement plan (Master back): one lane per vehicle, stops left to right with times; then everyone getting there their own way
-  const mvCrew=(L,pid)=>{const m=L.mv||{};return m.crew==='all'||(m.crew==='some'&&(m.ppl||[]).includes(pid))};
-  function drivers(M){if(!GT()||!GT().facts)return [];try{const F=GT().facts(M.d);const R=GT().compute(F);return Object.values(R.V).map(V=>V.drv&&V.drv.id).filter(Boolean)}catch(x){return []}}
   // Movement plan: getting in drawn as one lane per vehicle; going home as a compact table (Master and drivers only)
   function movement(M,L,th,lt,inn,home){if(!GT()||!GT().facts)return '';let F,R;try{F=GT().facts(M.d);R=GT().compute(F)}catch(x){return ''}
     const vs=(F.plan.veh||[]);const own=F.people.filter(o=>['set','meetown'].includes((R.P[o.id]||{}).way));if(!vs.length&&!own.length)return '';
     const first=n=>String(n||'').split(' ')[0];const both=inn&&home;
+    // the producer's copy carries the home addresses; anyone else's says whose home it is
+    const at=(s,V)=>GT().placeText(s,{prod:1});const setN=(L,i)=>'Set'+(L&&L.length>1?' '+L[i].n:'');
     let h='';
     if(inn){if(both)h+=`<div class="mv-sh">GETTING IN</div>`;
       vs.forEach((v,i)=>{const V=R.V[v.id];if(!V)return;const col=v.color||VCOL[i%VCOL.length];const times=V.ar&&V.ar[0]!=null?V.ar.slice():[];if(!times.length&&V.dep!=null){let t=V.dep;times.push(t);V.segs.forEach(m=>{t+=m||0;times.push(t)})}
       const stops=V.stops.map((s,j)=>{const who=s.kind==='pick'?s.who.map(o=>first(o.name)).join(', '):s.kind==='set'?'':j===0?(V.aboard.filter(o=>!V.picks.includes(o)).map(o=>first(o.name)).join(', ')):'';
         // the place's own name is the label; a kind label only where it adds something
-        const lab=s.kind==='set'?'Set':s.kind==='pick'?'Pick up':s.kind==='meet'?'':'Start';
-        return `<div class="mv-st"><div class="mv-dot" style="border-color:${col}${s.kind==='set'||j===0?';background:'+col:''}"></div><div class="mv-t">${clk(times[j])}</div>${lab?`<div class="mv-l">${lab}</div>`:''}<div class="mv-a">${e(s.at||'TBD')}</div>${who?`<div class="mv-w">${e(who)}</div>`:''}</div>${j<V.stops.length-1?`<div class="mv-leg" style="background:${col}"><span>${V.segs[j]!=null?V.segs[j]+' min':'? min'}</span></div>`:''}`}).join('');
+        const lab=s.kind==='set'?setN(F.visits,0):s.kind==='pick'?'Pick up':s.kind==='meet'?'':'Start';
+        return `<div class="mv-st"><div class="mv-dot" style="border-color:${col}${s.kind==='set'||j===0?';background:'+col:''}"></div><div class="mv-t">${clk(times[j])}</div>${lab?`<div class="mv-l">${lab}</div>`:''}<div class="mv-a">${e(at(s,V)||'TBD')}</div>${who?`<div class="mv-w">${e(who)}</div>`:''}</div>${j<V.stops.length-1?`<div class="mv-leg" style="background:${col}"><span>${V.segs[j]!=null?V.segs[j]+' min':'? min'}</span></div>`:''}`}).join('');
       h+=`<div class="mv-v"><div class="mv-h" style="border-left:6px solid ${col}"><b>${e(v.name||'Vehicle')}</b>  ·  ${V.drv?'Driver '+e(V.drv.name):'Driver TBD'}  ·  ${V.aboard.length}${v.seats?' / '+v.seats:''} seats${V.arr!=null?`  ·  Arrives ${clk(V.arr)}`:''}</div><div class="mv-row">${stops}</div></div>`});
       // everyone getting there their own way: one row per way, place and time, never a paragraph
       if(own.length){const G={};for(const o of own){const r=R.P[o.id];const meet=r.way==='meetown';const k=[r.reach,meet?'m':'s',String(r.mode||''),meet?r.arrive:''].join('|');(G[k]=G[k]||{r,meet,ps:[]}).ps.push(o)}
@@ -261,11 +267,11 @@
         h+=`<table class="mv-own"><thead><tr><th>Be there by</th><th>Where</th><th>How</th>${any2?'<th>At set</th>':''}<th>Who</th></tr></thead><tbody>${rows.map(g=>`<tr><td class="n">${clk(g.r.reach)}</td><td class="k">${g.meet?'Crew Meet':'Set'}</td><td class="k">${e(g.r.mode||'Own way')}</td>${any2?`<td class="k">${g.meet&&g.r.arrive!=null?clk(g.r.arrive):''}</td>`:''}<td><b>${g.ps.length}</b>  ·  ${g.ps.map(o=>e(o.name)).join(', ')}</td></tr>`).join('')}</tbody></table>`}}
     if(home){const rows=vs.map((v,i)=>{const V=R.V[v.id];if(!V||!V.home||!V.home.length||V.hDep==null)return '';const col=v.color||VCOL[i%VCOL.length];
         const stops=(V.hStops||[]).slice(1).map((s,j)=>{const t=(V.hTimes||[])[j+1];const who=s.kind==='drop'?s.who.map(o=>first(o.name)).join(', '):s.kind==='meet'?V.home.filter(o=>!(V.hStops||[]).some(x=>x.who&&x.who[0]===o)&&o!==V.drv).map(o=>first(o.name)).join(', '):'';
-          return `<b>${clk(t)}</b> ${s.kind==='drop'?'Drop off ':''}${e(s.at||'TBD')}${who?` (${e(who)})`:''}`}).join('<span class="sep">→</span>');
-        return `<tr><td><span class="mv-sw" style="background:${col}"></span><b>${e(v.name||'Vehicle')}</b></td><td>${V.drv?e(V.drv.name):'TBD'}</td><td><b>${clk(V.hDep)}</b> ${e(F.lastSet||'')}</td><td>${stops||'TBD'}</td></tr>`}).join('');
+          return `<b>${clk(t)}</b> ${s.kind==='drop'?'Drop off ':''}${e(at(s,V)||'TBD')}${who?` (${e(who)})`:''}`}).join('<span class="sep">→</span>');
+        return `<tr><td><span class="mv-sw" style="background:${col}"></span><b>${e(v.name||'Vehicle')}</b></td><td>${V.drv?e(V.drv.name):'TBD'}</td><td><b>${clk(V.hDep)}</b> ${F.visits&&F.visits.length>1?setN(F.visits,F.visits.length-1)+' · ':''}${e(F.lastSet||'')}</td><td>${stops||'TBD'}</td></tr>`}).join('');
       if(rows)h+=`<div class="mv-sh">GOING HOME</div><table class="cx-t mv-home"><thead><tr style="background:${lt}"><th style="width:15%">Vehicle</th><th style="width:15%">Driver</th><th style="width:20%">Leaves set</th><th>Stops</th></tr></thead><tbody>${rows}</tbody></table><div class="mv-own" style="margin-top:3px">Times can change on the day.</div>`}
     if(!h)return '';
-    return `<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(secTitle(L,'move')).toUpperCase()}<span>${vs.length} vehicle${vs.length===1?'':'s'}${F.meet?'  ·  Crew Meet: '+e(F.meet.name||''):''}</span></div><div class="mv">${h}</div></div>`}
+    return `<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(L.mvTitle||'Movement Plan').toUpperCase()}<span>${vs.length} vehicle${vs.length===1?'':'s'}${F.meet?'  ·  Crew Meet: '+e(F.meet.name||''):''}</span></div><div class="mv">${h}</div></div>`}
 
   const css=`
   .cx{font:400 10px/1.35 Lato,sans-serif;color:#111}
@@ -443,7 +449,7 @@
       ${ed?`<a class="sl-a" onclick="GroveSheets.blkAdd()">+ Block</a>`:''}</div>`;
     const row=(k,side,i,n)=>{const isT=!!(L.txt||{})[k],isI=!!(L.img||{})[k];const I=isI?L.img[k]:null;const dI=isI?((dayRec(pv.d).img||{})[k]||''):'';const on=((L.secs||{})[k]||{}).on;const fixed=k==='cast';const pinned=ABOVE.includes(k);
       return `<tr><td><b>${e(secTitle(L,k))}</b>${fixed?'<br><small>Always on the front</small>':''}${isT?`<textarea ${dis} rows="2" style="margin-top:3px" placeholder="What it says" onchange="GroveSheets.txt(${a(k)},'body',this.value)">${e(L.txt[k].body||'')}</textarea>`:''}${isI?`<div style="margin-top:4px;font-size:12px;line-height:1.7">Every day: <a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},0)">${I.id?'Replace image':'Choose image'}</a>${I.id?` · <a class="sl-a" onclick="GroveSheets.imgClear(${a(k)})">Remove</a>`:''}<br>Day ${pv.d}: ${dI?`its own image · <a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},${pv.d})">Replace</a> · <a class="sl-a" onclick="GroveSheets.imgDay(${a(k)},${pv.d})">Use the every-day image</a>`:`<a class="sl-a" onclick="GroveSheets.imgPick(${a(k)},${pv.d})">Use a different image this day</a>`}</div><input type="text" ${dis} style="margin-top:3px" value="${e(I.cap||'')}" placeholder="Caption (optional)" aria-label="Caption" onchange="GroveSheets.imgCap(${a(k)},this.value)">`:''}</td>
-        <td style="white-space:nowrap">${['M','C','X'].map(t=>k==='move'&&t==='X'?`<span class="sl-c3" title="Set under Movement plan">—</span>`:`<span class="sl-c3"><input type="checkbox" ${dis} ${!on||on[t]?'checked':''} aria-label="${({M:'Master',C:'Cast',X:'Crew'})[t]}" onchange="GroveSheets.secOn(${a(k)},'${t}',this.checked)"></span>`).join('')}</td>
+        <td style="white-space:nowrap">${['M','C','X'].map(t=>`<span class="sl-c3"><input type="checkbox" ${dis} ${!on||on[t]?'checked':''} aria-label="${({M:'Master',C:'Cast',X:'Crew'})[t]}" onchange="GroveSheets.secOn(${a(k)},'${t}',this.checked)"></span>`).join('')}</td>
         <td style="white-space:nowrap">${ed&&!fixed?`${i>0?`<button class="sl-mv" title="Up" onclick="GroveSheets.mv(${a(side)},${i},-1)">↑</button>`:''}${i<n-1&&!(side==='front'&&pinned&&L.front[i+1]==='cast')?`<button class="sl-mv" title="Down" onclick="GroveSheets.mv(${a(side)},${i},1)">↓</button>`:''}<button class="sl-mv" title="${side==='front'?'Move to the back':'Move to the front'}" onclick="GroveSheets.flip(${a(k)})">${side==='front'?'→ Back':'→ Front'}</button>${isT||isI?`<button class="sl-x" title="Remove section" onclick="GroveSheets.txtDel(${a(k)})">✕</button>`:''}`:''}</td></tr>`};
     h+=`<div class="sl-card"><h3>SECTIONS</h3><div class="sl-h">FRONT</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.front.map((k,i)=>row(k,'front',i,L.front.length)).join('')}</tbody></table>
       <div class="sl-h">BACK</div><table class="sl-t"><thead><tr><td></td><td style="white-space:nowrap">${['Master','Cast','Crew'].map(x=>`<span class="sl-c3 h">${x}</span>`).join('')}</td><td></td></tr></thead><tbody>${L.back.map((k,i)=>row(k,'back',i,L.back.length)).join('')}</tbody></table>
@@ -474,7 +480,7 @@
   function grid(el,on){el.classList.toggle('sl-grid',on)}
   function toolbar(el,frontPages){const L=lay();let h='';
     if(sel&&(L.front.includes(sel)||L.back.includes(sel))){const on=((L.secs||{})[sel]||{}).on;const side=L.front.includes(sel)?'front':'back';const w=SW(L,sel),q=SH(L,sel);
-      h=`<b>${e(secTitle(L,sel))}</b>${sel==='move'?'':['M','C','X'].map(t=>`<label class="sl-ck"><input type="checkbox" ${!on||on[t]?'checked':''} onchange="GroveSheets.secOn(${a(sel)},'${t}',this.checked)">${({M:'Master',C:'Cast',X:'Crew'})[t]}</label>`).join('')}
+      h=`<b>${e(secTitle(L,sel))}</b>${['M','C','X'].map(t=>`<label class="sl-ck"><input type="checkbox" ${!on||on[t]?'checked':''} onchange="GroveSheets.secOn(${a(sel)},'${t}',this.checked)">${({M:'Master',C:'Cast',X:'Crew'})[t]}</label>`).join('')}
         <span>${FR[w]}${q?' · '+(q*0.25).toFixed(2)+' in tall':''}</span>${w<6||q?`<button onclick="GroveSheets.size(${a(sel)})">Reset size</button>`:''}
         <button onclick="GroveSheets.rename(event,'sec',${a(sel)})">Rename</button>${sel!=='cast'?`<button onclick="GroveSheets.flip(${a(sel)})">${side==='front'?'Move to the back':'Move to the front'}</button>`:''}
         ${custom(L,sel)?`<button onclick="if(this.dataset.ok){GroveSheets.txtDel(${a(sel)})}else{this.dataset.ok=1;this.textContent='Confirm remove'}">Remove section</button>`:''}`}
@@ -577,8 +583,7 @@
     printPv(){const M=GC().model(pv.d);const {rc}=pvRc(M);if(rc)print(pv.d,[rc.id],'Call Sheet_'+sheetName(rc))},
     layout(t,id){pv.t=t||'Master';pv.id=id||null;GroveShell.tool('call','Sheet Layout')},
     pv(k,v){pv[k]=v;if(k==='t')pv.id=null;render()},
-    set(k,v){upd(L=>{L[k]=v;if(k==='theme')L.themeOn=true})},mvCrew(k){upd(L=>{L.mv=Object.assign({ppl:[]},L.mv||{},{crew:k})})},
-    mvPerson(id,v){upd(L=>{L.mv=Object.assign({crew:'some',ppl:[]},L.mv||{});const s2=new Set(L.mv.ppl);v?s2.add(id):s2.delete(id);L.mv.ppl=[...s2]})},
+    set(k,v){upd(L=>{L[k]=v;if(k==='theme')L.themeOn=true})},
     hiHex(v){const s=String(v||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(s)){render();return}upd(L=>{L.hi=(s[0]==='#'?s:'#'+s).toLowerCase()})},
     hex(v){const s=String(v||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(s)){render();return}upd(L=>{L.theme=(s[0]==='#'?s:'#'+s).toLowerCase()})},
     blk(i,k,v){upd(L=>{const b=L.strip[i];if(!b)return;b[k]=v;if(k==='k'&&!String(b.label||'').trim())b.label=SRC[v]})},
@@ -611,6 +616,7 @@
   if(window.GroveCut)GroveCut.handle('cs',(s2,k,l)=>api.cut(s2,k,l));
   api.pagesFor=pagesFor;
   if(window.GroveGo&&GroveGo.view)GroveGo.view('call','sheets',()=>({pv,slTab}),o=>{({pv=pv,slTab=slTab}=o)});
+  api.mealAt=mealAt;api.lunchOf=lunchOf;
   window.GroveSheets=api;
 
   // ---------- page hook

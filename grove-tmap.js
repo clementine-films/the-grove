@@ -40,14 +40,13 @@
   // ---------- the day's map, from the Schedule (sets in shooting order) and this record
   function shortName(s){s=String(s||'').trim().replace(/^(INT\.?\s*\/\s*EXT\.?|EXT\.?\s*\/\s*INT\.?|I\/E\.?|INT\.?|EXT\.?)\s+/i,'').replace(/\s+[-–—]\s+(DAY|NIGHT|DAWN|DUSK|MORNING|EVENING|CONTINUOUS|LATER|SAME)\b.*$/i,'');
     if(s&&s===s.toUpperCase())s=s.toLowerCase().replace(/(^|[\s\-'(])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/'S\b/g,"'s");return s}
-  // the day's strips, kept for a moment so panning and dragging don't re-run the Schedule
+  // the day's visits (GroveCall.visitsOf, the one list), kept for a moment so panning and dragging don't re-run the Schedule
   let RC={d:null,at:0,rows:[]};
-  function stripsOf(d){if(window._tmRows&&window._tmRows[d])return window._tmRows[d];if(RC.d===d&&Date.now()-RC.at<1200)return RC.rows;let rows=[];try{const F=GT().facts(d);rows=F.L?F.L.rows.filter(r=>r.t==='STRIP'):[]}catch(x){rows=[]}RC={d,at:Date.now(),rows};return rows}
+  function stripsOf(d){if(window._tmRows&&window._tmRows[d])return window._tmRows[d];if(RC.d===d&&Date.now()-RC.at<1200)return RC.rows;let rows=[];try{const F=GT().facts(d);rows=F.visits||[]}catch(x){rows=[]}RC={d,at:Date.now(),rows};return rows}
   function stripLoc(n,loc){n=String(n||'');const L=String(loc||'');if(L&&n.toLowerCase().startsWith(L.toLowerCase())){const r=n.slice(L.length).replace(/^\s*[-–—:,·]\s*/,'').trim();return r||n}return n}
   function model(d,R){R=R||rec(d);const G=geo();
     const rows=stripsOf(d);
-    const visits=[];for(const r of rows){const s=S[r.sc]||{};const set=String(s.set||s.loc||'').trim();if(!set)continue;const last=visits[visits.length-1];
-      if(last&&last.set===set){last.scs.push(r.sc);continue}visits.push({set,loc:s.loc||'',scs:[r.sc]})}
+    const visits=rows.length&&!rows[0].scs?GroveCall.visitsOf(rows):rows;
     const pins=[];const pinOf={};
     // 1.8 home 15: a set's address is the location's (Locations is its home); an address typed here before only fills a gap
     const addrOf=k=>{const loc=k.slice(4);const a=((LOCS||{})[loc]||{}).address||'';return a||(R.addr[k]!=null?R.addr[k]:'')};
@@ -64,7 +63,7 @@
       else p.name=names.join(' / ')}
     const live=liveOf(d,pins,R);
     const own=(R.places||[]).filter(x=>!x.auto);
-    const places=live.places.concat(own.map(x=>({src:null,...x}))).map(x=>{const ak=x.addr?gk(x.addr):'';const key='pl:'+x.id;const ll=R.ll[key]||x.ll||(ak&&G[ak]&&!G[ak].miss?G[ak]:null);
+    const places=live.places.concat(own.map(x=>({src:null,...x}))).map(x=>{const ak=x.addr?gk(x.addr):'';const key='pl:'+x.id;const ll=x.home?null:R.ll[key]||x.ll||(ak&&G[ak]&&!G[ak].miss?G[ak]:null);
       return Object.assign({},x,{key,ak,ll,miss:!ll&&!!(ak&&G[ak]&&G[ak].miss),ty:x.ty||[],roles:[],kind:'pl'})});
     const at=k=>pins.find(p=>p.key===k)||places.find(p=>p.key===k)||null;
     const roles={};for(const [k] of ROLES){const t=at(k==='lunch'?(R.roles[k]||''):(live.roles[k]||''));if(t){t.roles.push(k);roles[k]=t}}
@@ -82,17 +81,17 @@
     let m=null;try{m=T&&T.legGet?T.legGet(A,B,md,at):null}catch(x){}return {a:A,b:B,md,at,m}}
   // the places near the sets, from their homes: the hospital, parking and holding on each Location (People 64: a day's own
   // parking or holding is a place added on this map); the Crew Meet (Travel) and the Basecamp (Set Operations) on a pin or a place of their own
-  function liveOf(d,pins,R){const out={places:[],roles:{}};const add=(ty,name,addr,src)=>{name=String(name||'').trim();addr=String(addr||'').trim();if(!name&&!addr)return null;
+  function liveOf(d,pins,R){const out={places:[],roles:{}};const add=(ty,name,addr,src,home)=>{name=String(name||'').trim();addr=String(addr||'').trim();if(!name&&!addr)return null;
       const ex=out.places.find(p=>(name&&(p.name||'').toLowerCase()===name.toLowerCase())||(addr&&gk(p.addr)===gk(addr)));if(ex){if(ty&&!ex.ty.includes(ty))ex.ty.push(ty);return ex}
       const old=(R.places||[]).find(p=>p.auto&&((name&&(p.name||'').toLowerCase()===name.toLowerCase())||(addr&&gk(p.addr||'')===gk(addr))));
-      const o={id:'au:'+gk(name||addr).replace(/ /g,'_'),ty:ty?[ty]:[],name,addr,auto:1,live:1,src,ll:old&&old.ll||null};out.places.push(o);return o};
+      const o={id:'au:'+gk(name||addr).replace(/ /g,'_'),ty:ty?[ty]:[],name,addr,auto:1,live:1,src,ll:home?null:old&&old.ll||null,...(home?{home:1}:{})};out.places.push(o);return o};
     const split=v=>{const s=String(v||'');const i=s.indexOf('·');return i<0?[s.trim(),s.trim()]:[s.slice(0,i).trim(),s.slice(i+1).trim()]};
     const locD=(loc,k)=>({t:'loc',p:'Shooting Locations',f:'#gpl-'+k,o:{run:['GrovePeople.pickLoc',loc]},title:'Locations'});
     for(const loc of [...new Set(pins.map(p=>p.loc).filter(Boolean))]){const o=(LOCS||{})[loc]||{};
       if(o.hosp){const [n,a]=split(o.hosp);add('hosp',n,a,locD(loc,'hosp'))}if(o.parking&&!/^street/i.test(o.parking)){const [n,a]=split(o.parking);add('park',n,a,locD(loc,'parking'))}
       if(o.holding&&/·|\d/.test(o.holding)){const [n,a]=split(o.holding);add('hold',n,a,locD(loc,'holding'))}}
     try{const F=GT().facts(d);const ops=F.ops||[];const used=new Set((F.plan.veh||[]).map(v=>v.park).filter(Boolean));const opD=op=>({t:'loc',p:'Set Operations',f:'#gpl-address',o:{run:['GrovePeople.pickOp',op.id]},title:'Set Operations'});
-      const on=(rk,x,src)=>{if(!x)return;const ak=gk(x.address||'');const pin=pins.find(p=>(ak&&p.ak===ak)||p.sets.some(s=>s.loc===x.name));if(pin){out.roles[rk]=pin.key;return}const pl=add('',x.name||(rk==='meet'?'Crew Meet':'Basecamp'),x.address,src);if(pl)out.roles[rk]='pl:'+pl.id};
+      const on=(rk,x,src)=>{if(!x)return;const ak=gk(x.address||'');const pin=pins.find(p=>(ak&&p.ak===ak)||p.sets.some(s=>s.loc===x.name));if(pin){out.roles[rk]=pin.key;return}const pl=add('',x.name||(rk==='meet'?'Crew Meet':'Basecamp'),x.home?'':x.address,src,!!x.home);if(pl)out.roles[rk]='pl:'+pl.id};
       on('meet',F.meet,{t:'call',p:'Travel',f:'.jb-ml',o:{tday:d},title:'Crew Meet · Travel'});const bc=ops.find(o=>o.type==='Basecamp');on('base',bc,bc?opD(bc):null)}catch(x){}
     return out}
 
@@ -229,6 +228,13 @@
     return {size:sz,html:`<div class="tmx" style="width:${W+2}px">${m.html}${keyHTML(M,sz)}</div>`,urls:m.urls}}
   function prefetch(urls,ms){return new Promise(res=>{if(!urls||!urls.length)return res();let n=urls.length;const t=setTimeout(res,ms||5000);
     urls.forEach(u=>{const i=new Image();i.onload=i.onerror=()=>{if(--n<=0){clearTimeout(t);res()}};i.src=u})})}
+  // the day's lunch place and where it's picked up, for the call sheet's Meal line
+  const LU={rev:-1,m:{}};
+  function lunch(d){const rv=window.GroveCache?GroveCache.rev:0;if(LU.rev!==rv||!rv){LU.rev=rv;LU.m={}}if(d in LU.m)return LU.m[d];const M=model(d);const t=M.roles.lunch,p=M.pick;
+    return LU.m[d]=t||p?{name:t?t.name||'':'',addr:t?t.addr||'':'',pick:p?p.name||p.addr||'':''}:null}
+  // 3.21: a home's address kept here by an earlier version (looked up, or copied as a place) goes
+  function dropHomes(addrs){const h=H();if(!h||!canEdit()||!addrs.length)return;const K=new Set(addrs.map(gk).filter(Boolean));const G=geo();if(Object.keys(G).some(k=>K.has(k))){const m={};for(const k in G)if(!K.has(k))m[k]=G[k];h.put('geo',{t:'geo',ar:'call',w:['call'],d:{m}})}
+    for(const d of Object.keys(DAYS||{})){const r=h.get('tmap~'+d);if(!r||!r.d||!(r.d.places||[]).some(p=>p.auto&&K.has(gk(p.addr||''))))continue;const o=clone(r.d);o.places=o.places.filter(p=>!(p.auto&&K.has(gk(p.addr||''))));put(d,o)}}
   function sizeFor(d){const M=model(d);return hasMap(M)&&!offDay(M)?sizeOf(M):null}
 
   // ---------- geocoding (OpenStreetMap Nominatim, one request a second, remembered per address)
@@ -337,7 +343,7 @@
   function keyPin(ev){const a=document.activeElement;if(!svgEl||!a||!svgEl.contains(a))return false;const g=a.closest('g[data-pin],g[data-pl],g[data-note]');if(!g)return false;
     if(ev.key==='Enter'&&!ev.metaKey&&!ev.ctrlKey){ev.stopPropagation();tap(g,ev);return true}
     const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(!d||ev.metaKey||ev.ctrlKey||ev.altKey)return false;
-    ev.stopPropagation();if(!ed()||!map)return true;const k=pinKey(g);const ll=pinLL(k);if(!ll)return true;const st=ev.shiftKey?20:2;
+    ev.stopPropagation();if(!ed()||!map)return true;const k=pinKey(g);const ll=pinLL(k);if(!ll)return true;const st=ev.shiftKey?10:2;
     const q=map.latLngToContainerPoint([ll.la,ll.lo]);const n=map.containerPointToLatLng([q.x+d[0]*st,q.y+d[1]*st]);moveTo(k,{la:n.lat,lo:n.lng});return true}
   // taps
   function tap(g,ev){const M=model(day);
@@ -417,9 +423,9 @@
     for(const p of M.places){const syms=[...p.ty.filter(t=>t!=='other'),...p.roles,...(M.pick&&M.pick.id===p.id?['pick']:[])];
       h+=`<div class="tm-row ${sel===p.key?'on':''}" data-row="${e(p.key)}"><div class="tm-r1"><span class="tm-pick" onclick="GroveTMap.pick(${q(p.key)})">${(syms.length?syms:['other']).map(t=>`<svg width="20" height="20" viewBox="0 0 16 16">${glyph(t,8,8,16)}</svg>`).join('')}</span>
         <div class="tm-names">${p.live&&p.src&&GO_?`<b class="tm-nm tm-fact">${GO_.fact(e(p.name||p.addr||'Unnamed'),p.src)}</b>`:`<input class="tm-nm" ${dis} value="${e(p.name||'')}" placeholder="Name" aria-label="Name" onchange="GroveTMap.pset('${p.id}','name',this.value)">`}</div>${e_&&!p.live?`<button class="tm-x" aria-label="Remove place" onclick="GroveTMap.pdel('${p.id}',this)">×</button>`:''}</div>
-        <div class="tm-r2">${p.live&&p.src&&GO_?`<span class="tm-ad tm-fact">${GO_.fact(e(p.addr||'Add the address'),p.src)}</span>`:`<input class="tm-ad" ${dis} value="${e(p.addr||'')}" placeholder="Address" aria-label="Address" onchange="GroveTMap.pset('${p.id}','addr',this.value)">`}${!p.ll&&e_?`<button class="tv-b tm-put ${tool==='put:'+p.key?'on':''}" onclick="GroveTMap.put(${q(p.key)})">${tool==='put:'+p.key?'Tap the map':p.addr&&p.auto?(p.miss?'Not found · place it':'Finding…'):'Place on map'}</button>`:''}</div>
+        <div class="tm-r2">${p.home?'':p.live&&p.src&&GO_?`<span class="tm-ad tm-fact">${GO_.fact(e(p.addr||'Add the address'),p.src)}</span>`:`<input class="tm-ad" ${dis} value="${e(p.addr||'')}" placeholder="Address" aria-label="Address" onchange="GroveTMap.pset('${p.id}','addr',this.value)">`}${!p.ll&&e_&&!p.home?`<button class="tv-b tm-put ${tool==='put:'+p.key?'on':''}" onclick="GroveTMap.put(${q(p.key)})">${tool==='put:'+p.key?'Tap the map':p.addr&&p.auto?(p.miss?'Not found · place it':'Finding…'):'Place on map'}</button>`:''}</div>
         ${hitsHTML(p.key)}<div class="tm-r3">${p.live?'':TYPES.map(([t,l])=>`<button class="tm-role ${p.ty.includes(t)?'on':''}" ${dis} aria-pressed="${p.ty.includes(t)}" onclick="GroveTMap.ptype('${p.id}','${t}')">${t!=='other'?`<svg width="15" height="15" viewBox="0 0 16 16">${glyph(t,8,8,16)}</svg>`:''}${l}</button>`).join('')}${ROLES.filter(r=>r[0]!=='lunch').map(([k,l])=>{const on=p.roles.includes(k);return on&&GO_?`<span class="tm-role on"><svg width="15" height="15" viewBox="0 0 16 16">${glyph(k,8,8,16)}</svg>${GO_.fact(l,RH[k])}</span>`:''}).join('')}
-          <a class="tm-go" href="${gmaps(near(p),where(p),p.ty.includes('hosp')?'drive':'walk')}" target="_blank" rel="noopener">Open in Google Maps ↗</a></div></div>`}
+          ${p.home?'':`<a class="tm-go" href="${gmaps(near(p),where(p),p.ty.includes('hosp')?'drive':'walk')}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`}</div></div>`}
     el.innerHTML=h}
   function pageHTML(d){day=d;return `<div class="tm-bar" id="tmBar"></div><div class="tm-wrap"><div class="tm-col"><div id="tmSlot"></div></div><aside class="tm-side" id="tmSide"></aside></div>`}
 
@@ -466,7 +472,7 @@
   window.GroveTMap={keyPin,
     // K70: ⌘+ ⌘− zoom the map, Space held lets a drag move it even over a pin
     zoomBy(d){if(!map)return false;d>0?map.zoomIn(.5):map.zoomOut(.5);return true},on:()=>!!map&&!!host&&document.contains(host)&&host.getClientRects().length>0,host:()=>host,
-    tab:()=>tab,setTab,pageHTML(d){addCss();return pageHTML(d)},mount,model,printHTML,prefetch,sizeFor,docHTML,SIZES,
+    tab:()=>tab,setTab,pageHTML(d){addCss();return pageHTML(d)},mount,model,lunch,dropHomes,printHTML,prefetch,sizeFor,docHTML,SIZES,
     base(b){mut(R=>{R.base=b});const R=rec(day);setBase(R);toolbar()},
     tool(t){tool=tool===t?null:t;lineA=null;closePop();toolbar();draw()},
     fit(){const M=model(day);showView(fitAll(M));if(ed()){setTimeout(()=>{const R=rec(day);R.view=frameView();put(day,R)},120)}},

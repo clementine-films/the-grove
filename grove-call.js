@@ -130,7 +130,7 @@
     const cb={};for(const r of scenes)for(const k of r.cast){const x=cb[k]||(cb[k]={first:r.start,last:r.end,scs:[]});x.first=Math.min(x.first,r.start);x.last=Math.max(x.last,r.end);x.scs.push(r.lab)}
     const cast=Object.keys(cb).sort(castCmp).map(k=>{const pp=GP()?GP().castPP(k):{id:'pp~c'+k};const pl=p.ppl[pp.id]||{};const cc=c.cast[k]||{};const x=cb[k];
       const wcall=r15(x.first-P.prep);const call=pl.call!=null?pl.call:wcall;const st=code[k]||'W';
-      const rem=[];if(st==='WF'||st==='SWF')rem.push('Wraps from the show today');if(pl.way==='pickup')rem.push('Picked up'+((pl.pick||(GP()&&GP().startLabel(pp)))?', '+(pl.pick||GP().startLabel(pp)):''));
+      const rem=[];if(st==='WF'||st==='SWF')rem.push('Wraps from the show today');if(pl.way==='pickup'){const sp=GP()?GP().startSpot(pp):{at:''};const at=pl.pick||(sp.home?'':sp.at);rem.push('Picked up'+(at?', '+at:''))}
       return {ck:k,id:pp.id,...(pp._g?{gid:pp._g}:{}),pp,name:(GP()?GP().nameOf(pp):'')||(CAST[k]||{}).actor||'',ch:(CAST[k]||{}).ch||'',status:st,first:x.first,last:x.last,scs:x.scs,
         call,callT:pl.call!=null,wcall,hmu:cc.hmu!=null?cc.hmu:call,hmuT:cc.hmu!=null,onset:cc.onset!=null?cc.onset:x.first,onsetT:cc.onset!=null,
         rep:pl.rep||castRep,repT:!!pl.rep,rem:cc.rem!=null?cc.rem:rem.join('; '),remT:cc.rem!=null,release:x.last,minor:!!(pp.minor)}});
@@ -154,13 +154,21 @@
         exc:!!(pl.x||pl.call!=null||pl.rep||pl.off||pl.wrapE!=null),release:pl.wrapE!=null?pl.wrapE:release})}
     // places
     const locs=[];for(const r of scenes){const n=(S[r.sc]||{}).loc;if(!n)continue;let L=locs.find(x=>x.n===n);if(!L)locs.push(L={n,scs:[]});if(!L.scs.includes(r.lab))L.scs.push(r.lab)}
+    const visits=visitsOf(scenes);
     const dflt=cfg().places;const places={};for(const ty of OPT){const today=c.places[ty]!==undefined;const v=today?c.places[ty]:(dflt[ty]||'');places[ty]={id:v,today,op:ops.find(x=>x.id===v)||null}}
     // sun and light
     const iso=(DAYS[d]||{}).iso;let sun=null;if(iso)try{sun=sunOf(iso)}catch(er){}
     const sunTxt=sun&&sun.rise!=null?`${clk(sun.rise)} · ${clk(sun.set)}`:'';const lightTxt=sun&&sun.golden!=null?`Golden hour ${clk(sun.golden)} · Twilight ends ${clk(sun.dusk)}`:'';
     const spots=spotsOf(d,locs,c,ops);
-    return {d,c,p,rows,scenes,onset,crewCall,meetOp,meetName:meetOp?(meetOp.name||meetOp.address||'Crew Meet'):'',meal,first,wrapStart,loadOut,release,castRep,cast,dps,bg,crew,locs,places,spots,ops,
+    return {d,c,p,rows,scenes,onset,crewCall,meetOp,meetName:meetOp?(meetOp.name||meetOp.address||'Crew Meet'):'',meal,first,wrapStart,loadOut,release,castRep,cast,dps,bg,crew,locs,visits,places,spots,ops,
       sunTxt,lightTxt,iso,sq:seqd(d),date:(DAYS[d]||{}).date||'',wx:window.GroveWeather?GroveWeather.eff(d,c,crewCall,release):{weather:c.weather||'',hi:c.hi||'',lo:c.lo||'',feel:c.feel||'',f:{st:'none'}}}}
+
+  // the day's sets, numbered by visit in shooting order: Barn, Shoulder, Barn is Set 1, 2 and 3. The one list the sheet, Travel,
+  // the Map, the Movement Plan and the driver sheets number from. A new visit starts when the set changes.
+  function visitsOf(scenes){const V=[];for(const r of scenes){const s=S[r.sc]||{};const set=String(s.set||s.loc||'').trim();if(!set)continue;const p=V[V.length-1];
+      if(p&&p.set===set&&p.loc===(s.loc||'')){p.scs.push(r.sc);p.labs.push(r.lab);p.end=r.end;continue}V.push({n:V.length+1,set,loc:s.loc||'',scs:[r.sc],labs:[r.lab],start:r.start,end:r.end})}return V}
+  // the numbers a location holds on a day: "1 · 3"
+  const setNos=(M,loc)=>(M.visits||[]).length>1?M.visits.filter(v=>v.loc===loc).map(v=>v.n).join(' · '):'';
 
   // ---------- who gets which sheet
   const isMaster=x=>x.titles.some(t=>/producer/i.test(t)||/^director$/i.test(t.trim())||/^1st\s*ad$/i.test(t.trim())||/^first assistant director$/i.test(t.trim()));
@@ -187,6 +195,7 @@
     for(const L of M.locs){const v=locV(M,L.n);o['Bathroom · '+L.n]=v.bath;o['Nearest hospital · '+L.n]=v.hosp}
     for(const ty of OPT)o[ty]=M.places[ty].op?(M.places[ty].op.name||''):'';
     for(const [lab] of SPOT)o[lab]=(M.spots[lab]||[]).map(x=>x.name).filter(Boolean).join(' · ');
+    if(window.GroveSheets&&GroveSheets.mealAt)o['Meal place']=GroveSheets.mealAt(M);
     for(const r of M.rows)if(r.kind==='SCENE')o['Sc '+r.lab]=clk(r.start);else if(r.kind!=='PREP')o[r.label]=clk(r.start);
     return o}
   // a set's bathroom, hospital and nearest trains: the location's, or a note for this day only. Trains typed on a day
@@ -403,7 +412,8 @@
       btns:[{l:'Keep '+clk(p.crewCall),on:'GroveCall.ccKeep()'},{l:'Move crew call to '+clk(nx),p:1,on:`GroveCall.ccMove(${nx})`}]})}</div>`}
   // the Crew Meet is set in Travel
   const meetHome=(M,txt)=>window.GroveGo?GroveGo.fact(txt,M.meetOp?{t:'call',p:'Travel',f:'.jb-ml',o:{tday:M.d},title:'Crew Meet · Travel'}:{t:'call',p:'Travel',f:'.jb-adds button|Crew Meet',o:{tday:M.d},title:'Add a Crew Meet in Travel'}):txt;
-  function tiles(M){const p=M.p;const meetPl=M.meetOp?`Crew Meet · ${e(M.meetOp.address||M.meetOp.name||'')}`:'At set';
+  const homeAt=M=>M.meetOp&&M.meetOp.home?(GP().homeSee(M.meetOp.home)||M.meetOp.address||''):M.meetOp?M.meetOp.address||'':'';
+  function tiles(M){const p=M.p;const meetPl=M.meetOp?`Crew Meet · ${e(M.meetOp.home?[M.meetOp.name,homeAt(M)].filter(Boolean).join(' · '):M.meetOp.address||M.meetOp.name||'')}`:'At set';
     const ctip=tipOf(p,'crewCall');const prep=M.rows.find(r=>r.kind==='PREP');
     const t=(lab,inner,sub,tip)=>`<div class="cs-tile ${tip?'cs-tip':''}" ${tip?`data-tip="${e(tip)}"`:''}><span>${lab}</span>${inner}<small>${sub}</small></div>`;
     return `<div class="cs-tiles">${t('CREW CALL',`<input class="${p.crewCall!=null?'':'w'}" ${dis()} value="${e(clk(M.crewCall))}" aria-label="Crew call" onchange="GroveCall.crewCall(this.value)">`,meetPl,ctip)}
@@ -433,8 +443,8 @@
     h+=`<div class="cs-sec"><h3>Places today</h3><a onclick="GroveShell.tool('loc','Set Operations')">Locations</a></div><table class="cs-t"><colgroup><col style="width:11%"><col style="width:20%"><col style="width:17%"><col style="width:16%"><col style="width:18%"><col style="width:18%"></colgroup><thead><tr><th>Place</th><th>Today</th><th>Address</th><th>Bathroom</th><th>Nearest hospital</th><th>Nearest trains</th></tr></thead><tbody>
       ${M.locs.map((L,i)=>{const v=locV(M,L.n);const cell=k=>{const val=v[k],T=v[k+'T'],base=String((LOCS[L.n]||{})[k]||'').trim();
           return `<td><input class="cs-tx ${T?'':'w'}" ${dis()} value="${e(val)}" aria-label="${k==='bath'?'Bathroom':k==='hosp'?'Nearest hospital':'Nearest trains'}" onchange="GroveCall.locF(${a(L.n)},'${k}',this.value)">${T?`<button class="cs-tag on" style="margin:4px 0 0" ${dis()} title="Only this day. Click to use the one in Locations" onclick="GroveCall.locF(${a(L.n)},'${k}','')">Today only</button>`:''}${!base&&!T?`<small><a style="color:#bd5103;cursor:pointer;font-weight:900" onclick="GroveCall.locGo(${a(L.n)})">Add in Locations</a></small>`:''}</td>`};
-        return `<tr><td>${i?'Set (after move)':'Set'}</td><td><b>${e(L.n)}</b> <small style="display:inline">Sc ${e(L.scs.join(', '))}</small></td><td>${e((LOCS[L.n]||{}).address||'')}</td>${cell('bath')}${cell('hosp')}${cell('trains')}</tr>`}).join('')||`<tr><td>Set</td><td colspan="5">No location on this day's scenes yet</td></tr>`}
-      <tr><td>Crew Meet</td><td class="${mtip?'cs-tip':''}" ${mtip?`data-tip="${e(mtip)}"`:''}><b>${meetHome(M,M.meetOp?e(M.meetOp.name||M.meetOp.address||'Crew Meet'):'None · everyone reports to set')}</b></td><td>${e(M.meetOp?M.meetOp.address||'':'')}</td><td></td><td></td><td></td></tr>
+        return `<tr><td>Set${setNos(M,L.n)?' '+setNos(M,L.n):''}</td><td><b>${e(L.n)}</b> <small style="display:inline">Sc ${e(L.scs.join(', '))}</small></td><td>${e((LOCS[L.n]||{}).address||'')}</td>${cell('bath')}${cell('hosp')}${cell('trains')}</tr>`}).join('')||`<tr><td>Set</td><td colspan="5">No location on this day's scenes yet</td></tr>`}
+      <tr><td>Crew Meet</td><td class="${mtip?'cs-tip':''}" ${mtip?`data-tip="${e(mtip)}"`:''}><b>${meetHome(M,M.meetOp?e(M.meetOp.name||M.meetOp.address||'Crew Meet'):'None · everyone reports to set')}</b></td><td>${e(homeAt(M))}</td><td></td><td></td><td></td></tr>
       ${SPOT.map(([lab,k])=>{const L=M.spots[lab]||[];if(!L.length)return '';const today=L.some(x=>x.today);const G=window.GroveGo;
         const val=L.map(x=>{const t=x.name?e(x.name):'Add in Locations';const w=L.length>1&&x.loc?` <small style="display:inline">${e(x.loc)}</small>`:'';return (G?G.fact(t,x.dest):t)+w}).join('<br>');
         return `<tr><td>${lab}</td><td><b>${val}</b>${canEdit()?`<button class="cs-tag ${today?'on':''}" onclick="GroveCall.spot('${k}')" title="${today?'Only this day. Click to open it on the day’s Map':'Used every day. Click to add a spot for this day only on the day’s Map'}">${today?'Today only':'Every day'}</button>`:''}</td><td>${e(L.map(x=>x.addr).filter(Boolean).join(' · '))}</td><td></td><td></td><td></td></tr>`}).join('')}
@@ -613,7 +623,7 @@
   // the Call Sheets side of a split (Shooting Order | Call Sheets): the same Days page, on the day the other side shows
   api.paneHTML=side=>{addCss();const h0=H();if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact)h0.sensLoad('contact').then(()=>render());return pageHTML(side)};
   api.getDay=()=>day;api.setDay=d=>{if(d!=null)day=+d};api.getTab=()=>tab;api.setTab=k=>{if(k)tab=k};
-  api.model=model;api.dayT=dayT;api.snapNow=snapNow;api.recipients=recipients;api.groups=groups;api.sheetLines=sheetLines;
+  api.model=model;api.visitsOf=visitsOf;api.setNos=setNos;api.dayT=dayT;api.snapNow=snapNow;api.recipients=recipients;api.groups=groups;api.sheetLines=sheetLines;
   api.sentImpact=d=>{const c=cs(d);const n=Object.keys(c.sent).length;if(!n)return {sent:0,changed:0};const M=model(d);if(!M)return {sent:n,changed:0};return {sent:n,changed:new Set(groups(M).flatMap(g=>g.ppl)).size}};
   if(window.GroveGo&&GroveGo.view)GroveGo.view('call','call',()=>({day,tab}),o=>{({day=day,tab=tab}=o)});
   window.GroveCall=api;

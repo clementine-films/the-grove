@@ -138,10 +138,26 @@
     for(let i=1;i<=ds.length;i++){if(ds[i]===b+1){b=ds[i];continue}out.push(a===b?a:a+'–'+b);a=ds[i];b=a}return (ds.length===1?'Day ':'Days ')+out.join(', ')}
   function castDays(E,ck){const ct=castTimes(E.L);return Object.keys(ct).filter(d=>ct[d][ck])}
   function dpDays(E,role){return Object.keys(E.L).filter(d=>E.L[d].rows.some(r=>r.t==='STRIP'&&String((S[r.sc].d||{})['Featured Extras']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role)))}
+  /* 3.21: a home address shows only to the producer and to whoever drives there. Everywhere else a home is a name ("Priya Kaur’s home"),
+     which is also how a trip's minutes are remembered. A shared page, print or record is built from the name, never the address. */
+  const STREET=/^\s*\d+[\w-]*\s+\S/;
+  const homeName=p=>{const r=(p&&p.roles||[])[0];return ((p&&nameOf(p))||(r&&r.title)||(p&&p.role)||(p&&p.kind==='cast'&&(CAST[p.ck]||{}).ch)||'Someone')+'’s home'};
+  // the address behind a name, for someone allowed contact info; '' for everyone else
+  const homeAddr=id=>{const p=get(id);if(!p||!canContact())return '';const s=p.start||{};return String(contact(id).addr||(STREET.test(s.v||'')?s.v:'')||'').trim()};
+  // where someone starts from, safe for anyone to read: {at, home: 1 when it's their home}
+  const startSpot=p=>{const s=(p&&p.start)||{};if(s.m==='addr'||STREET.test(s.v||''))return {at:homeName(p),home:1};return {at:s.v||'',home:0}};
+  // the person who is signed in, and whether they are a producer: the production's creator, a Producer on the team, or a Producer on the crew
+  const meP=()=>{const h=HC(),u=window.CFAccount&&CFAccount.user();if(!h||!u)return null;const em=String(u.email||'').trim().toLowerCase();const m=(h.member&&h.member())||{};const n=String(m.n||'').trim().toLowerCase();const L=recs();
+    return (em&&L.find(p=>String(contact(p.id).email||'').trim().toLowerCase()===em))||(n&&L.find(p=>String(nameOf(p)||'').trim().toLowerCase()===n))||null};
+  const isProducer=()=>{const h=HC();if(!h)return false;if(h.isCreator&&h.isCreator())return true;if(/producer/i.test(((h.member&&h.member())||{}).r||''))return true;const p=meP();return !!p&&(p.roles||[]).some(r=>/producer/i.test(r.title||''))};
+  // on screen: the producer sees every home; a driver sees the homes on their own route; anyone sees their own
+  const homeSee=(id,drv)=>{const a=homeAddr(id);if(!a)return '';if(isProducer())return a;const m=meP();return m&&(m.id===id||(drv&&m.id===drv))?a:''};
+  // a Crew Meet at someone's home: the address only for the people who report there that day (their own call sheet) and the driver sheets
+  const meetAddr=op=>op?(op.home?(homeAddr(op.home)||op.address||''):op.address||''):'';
   // a Crew Meet can be someone's home: the day's meet is then 'home~<person id>'
   const meetOf=id=>{if(!id)return null;id=String(id);if(!id.startsWith('home~'))return ops().find(o=>o.id===id)||null;
     const p=recs().find(x=>x.id===id.slice(5));if(!p)return null;const a=contact(p.id).addr,s=p.start||{};
-    return {id,type:'Crew Meet',home:p.id,name:(nameOf(p)||'Someone')+'’s home',address:canContact()&&a?a:(s.m==='addr'?'':(s.v||'')),near:s.m==='addr'?'':(s.v||'')}};
+    const area=s.m==='addr'||STREET.test(s.v||'')?'':(s.v||'');return {id,type:'Crew Meet',home:p.id,name:homeName(p),address:area,near:area}};
   const homeOpts=()=>{const out=[],seen=new Set();for(const x of crewRoles()){if(seen.has(x.p.id)||!nameOf(x.p))continue;seen.add(x.p.id);out.push({id:'home~'+x.p.id,label:`${nameOf(x.p)}’s home · ${x.r.title||'Crew'}`})}
     for(const p of recs()){if(seen.has(p.id)||p.kind==='crew'||!nameOf(p))continue;seen.add(p.id);out.push({id:'home~'+p.id,label:`${nameOf(p)}’s home · ${p.kind==='cast'?((CAST[p.ck]||{}).ch||'Cast'):(p.role||'Featured Extra')}`})}return out};
   // ---------- people who left (grove-gone.js says who; this is the leaving, the coming back, and who was here on a past shoot day)
@@ -580,7 +596,7 @@
     pickOp(id){opSel=id;render()},opSet,newOp,opDel,lqDo,
     // for Travel and Call Sheets
     nameIn,nameDone,recast,sameName,asOf,worked,leftWorked,keptOf,settle,goneName:id=>{const s=GG().map()[id];return s&&s.n||(keptOf(id)||{}).name||''},
-    all:recs,roleKid,get,nameOf,contact,castId,dpId,castPP,dpPP,dpRoles,crewRoles,deptOrder,ops,meetOf,homeOpts,startLabel,castDays,dpDays,DEPTS,
+    all:recs,roleKid,get,nameOf,contact,castId,dpId,castPP,dpPP,dpRoles,crewRoles,deptOrder,ops,meetOf,homeOpts,startLabel,startSpot,homeName,homeAddr,homeSee,meetAddr,isProducer,meP,STREET,castDays,dpDays,DEPTS,
     seed(h,o){for(const p of o.people||[]){const d=Object.assign({},p);const id=d.id;delete d.id;const c=d.contact;delete d.contact;h.put(id,{t:'pp',ar:'people',w:['people','call'],d});if(c)h.sensPut(id,'contact',c)}
       for(const x of o.ops||[]){const d=Object.assign({},x);const id=d.id;delete d.id;h.put(id,{t:'op',ar:'loc',w:['loc','call'],d})}}};
 })();

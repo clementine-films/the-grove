@@ -2,7 +2,7 @@
      Schedule    the days each cast member and featured extra works; background, in people-days
      Casting     the rate offered to the actor who was confirmed (on the candidate's Offer)
      Locations   each location's site fee, flat or by the day (days from the Schedule)
-     Travel      each rental vehicle, from the day before it's first used to the day after it's last used; rideshares
+     Travel      each rental vehicle, from its pickup to its return (its own dates); rideshares
    Nothing changes the budget until it's accepted. An accepted cost is a line that remembers where it came from (src), so a later
    change shows as Was → Now on that same line. Deny holds until the number changes again.
    Money (sens): locf~<location> {r, per:'Flat'|'Day'} · pay: coff~<candidate> {r, per:'Day'|'Week'|'Flat'} */
@@ -24,7 +24,7 @@
     try{const L=E().L;let bg=0;for(const d in L)bg+=Math.max(0,...L[d].rows.filter(r=>r.t==='STRIP').map(r=>+(S[r.sc]||{}).bg||0));if(bg)out.push({key:'bg',from:'Schedule',what:'Background',acct:'3901',a:bg,u:'Days',go:"GroveShell.tool('sched','Schedule')"})}catch(x){}
     try{const L=E().L;for(const n in LOCS){const f=fee(n);const r=num(f.r);if(r==null)continue;const ds=Object.keys(L).filter(d=>L[d].rows.some(x=>x.t==='STRIP'&&(S[x.sc]||{}).loc===n)).length;
         out.push({key:'loc:'+n,from:'Locations',what:n+' · Site Fee',acct:'3512',a:f.per==='Day'?ds||1:1,u:f.per==='Day'?'Days':'Flat',r,go:"GroveShell.tool('loc','Shooting Locations')"})}}catch(x){}
-    try{if(window.GroveTravel&&GroveTravel.rentals){for(const v of GroveTravel.rentals())out.push({key:'rent:'+v.name,from:'Travel',what:v.name,acct:'3609',a:v.n,u:'Days',go:"GroveShell.tool('call','Travel')"});
+    try{if(window.GroveTravel&&GroveTravel.rentals){for(const v of GroveTravel.rentals())out.push({key:'rent:'+(v.key||v.name),from:'Travel',what:v.name,acct:'3609',a:v.n,u:'Days',go:"GroveShell.tool('call','Travel')"});
         const n=GroveTravel.rides().n;if(n)out.push({key:'rides',from:'Travel',what:'Rideshares',acct:'3502',a:n,u:'Each',go:"GroveShell.tool('call','Travel')"})}}catch(x){}
     return out}
   // the person a budget block is for, with the days they work now

@@ -16,7 +16,7 @@
     'grove-house.js':["GroveHouse","sheetTab elMerge",""],
     'grove-castpr.js':["GrovePages","",""],
     'grove-people.js':["GroveOwner GrovePeople","render",""],
-    'grove-travel.js':["GroveTravel","render","d:pointerdown d:pointermove d:pointerup d!:click d:mousedown d:mousemove d:mouseup d!:click"],
+    'grove-travel.js':["GroveTravel","render","d:pointerdown d:pointermove d:pointerup d!:click d!:keydown d:mousedown d:mousemove d:mouseup d!:click"],
     'vendor/leaflet/leaflet.js':["Leaf","","w:testPassiveEventSupport"],
     'grove-tmap.js':["GroveTMap","render",""],
     'grove-weather.js':["GroveWeather","",""],
