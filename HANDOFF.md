@@ -7,7 +7,7 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## STAGE B (6), CLEARANCES AND POST LOGIC: BUILT AND LIVE (Dec 26, board-v1798321566). NEXT FOR THE GROVE: STAGE B (7), `design/script-logic/PROMPT.md`
+## STAGE B (6), CLEARANCES AND POST LOGIC: BUILT AND LIVE (Dec 26, board-v1798322119). NEXT FOR THE GROVE: STAGE B (7), `design/script-logic/PROMPT.md`
 Her prompt: `design/clearances-post-logic/PROMPT.md` (fix-7). Logic only. No database rule changed. Nothing Script Desk or Shot Plot reads changed name or shape: GS33 adds to what goes back to Script Desk, the ticks added to `osk` are The Grove's own.
 
 **Her answers (Dec 26):** Close-Out's signatures count people ("12 To Sign") · the Post Schedule badge counts everything that needs action: steps running late, open notes on the newest cut, pickups waiting for approval, cards short of drives · Crew Deal Memos list everyone but the Director and the producers, and one already sent or signed stays · items with no home in One Order (rec 114, CR52, D4, keys K17, K22, K23, K53) are built here; a key that needs a new screen goes to that area's polish build.
