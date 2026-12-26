@@ -205,6 +205,7 @@
   const rst=r=>r.nn?0:Math.max(1,Math.min(3,+r.st||1));
   // NYU's own releases and Crew Deal Memos live in the Production Book (one home); a person given another form stays here
   const inBook=r=>isNYU()&&!!window.GrovePB&&(r.g==='Locations'?GrovePB.permOf(r.loc)===GrovePB.PERM[0]&&(LOCS[r.loc]||{}).stage==='Locked':['Cast','Featured Extras','Background','Crew Deal Memos'].includes(r.g)&&!(r.form&&get(r.form)&&!get(r.form).nyu));
+  const bookOf=id=>{try{const r=relRows().find(x=>x.id===id);return r&&inBook(r)?GrovePB.items().find(x=>x.k==='rel'&&(x.rel||[]).some(q=>q.id===id))||null:null}catch(x){return null}};
   // THE release count (Dec 21, P17): every tool counts releases with this, so Releases, Rights, Delivery, Wrap and the Hub agree.
   // People are counted (a "4 more background" row is 4). n = all that need signing, signed / sent / notSent by status, left = n − signed,
   // posted = background not signed on days whose crowd notice is posted, book = how many of them live in the Production Book (NYU).
@@ -838,7 +839,7 @@
     talRel(k){let p=null;try{p=k[0]==='c'?GrovePeople.castPP(k.slice(1)):GrovePeople.dpPP(k.slice(1))}catch(x){}if(!p||!p.id)return null;const id='clr~'+(p._g||p.id);
       const r=relRows().find(x=>x.id===id);if(!r)return null;const st=rst(r);const at=st===3?r.so:st===2?r.on:'';
       // rec 107: NYU's own releases live in the Production Book's Folder 5; the click opens that row there
-      let bk=null;if(inBook(r))try{bk=GrovePB.items().find(x=>x.k==='rel'&&(x.rel||[]).some(q=>q.id===id))||null}catch(x){}
+      const bk=bookOf(id);
       const dest=f=>bk?({t:'clear',p:'Production Book',o:{run:['GrovePB.goItem',bk.id]},title:'Release · Production Book, Folder 5'}):({t:'clear',p:'Releases',f,o:{run:['GroveClear.rpick',id]},title:'Release · Clearances'});
       return {st,txt:st===0?'Not needed':[RST[st-1],at?md(at):''].filter(Boolean).join(' · '),kept:r.kept||(bk&&st===3?'Production Book · 5 Personnel':''),link:r.link||'',miss:st===3||st===0?'No':'Yes',
         dest:dest('.clp .steps button'),keptDest:dest(`.clp input[onchange*="'kept'"]`)}},
@@ -978,7 +979,14 @@
       return Object.assign({},c,{lic:isLic(c),st1:st1(c),st2:st2(c),stc:cst(c),cut:cut.has(c.id),srcK:c.src||(c.plan==='Original'?'Original score':c.plan==='License'?'Licensed':''),by,file:!!(h&&h.get('clx~'+c.id.slice(4))),mfile:!!(h&&h.get('clm~'+c.id.slice(4)))})})},
     posted(d){const p=cfg().post[d];return !!(p&&p.on)},
     formName(r){if(r.dk==='prole')return 'Producer Role (NYU)';const f=rForm(r);return f?f.n:''},
-    open(pg,id){GroveShell.tool('clear',pg);setTimeout(()=>{try{if(!id)return;if(pg==='Releases')rsel=id;else if(pg==='Clearances')csel=id;else if(pg==='Permits')psel=id;else if(pg==='Insurance'){open.set('i:coi',true);render();const i=document.querySelector(`[data-coi="${CSS.escape(id)}"] input`);if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}return}else if(pg==='Music'&&window.GroveMusic){GroveMusic.pick(id);return}render()}catch(x){}},60)},
+    // recs 86 and 124: on an NYU film a person's release lives in the Production Book's Folder 5, so that is where it opens
+    relHome:id=>bookOf(id)?'Production Book':'Releases',
+    open(pg,id){const bk=pg==='Releases'&&id?bookOf(id):null;
+      // the page goes to the row first, then the panel opens: on a phone the panel covers the page, and ✕ comes back to that row
+      if(bk){rsel=null;GrovePB.goItem(bk.id);const at=()=>[...document.querySelectorAll('.pbk-rel tr.r')].find(x=>(x.getAttribute('onclick')||'').includes(`'${id}'`));
+        const there=n=>{const el=page==='Production Book'?at():null;if(el){el.scrollIntoView({block:'center'});rsel=id;render();if(innerWidth>500){const r=at();if(r)r.scrollIntoView({block:'center'})}return}if(n<16)setTimeout(()=>there(n+1),150)};
+        setTimeout(()=>there(0),650);return}
+      GroveShell.tool('clear',pg);setTimeout(()=>{try{if(!id)return;if(pg==='Releases')rsel=id;else if(pg==='Clearances')csel=id;else if(pg==='Permits')psel=id;else if(pg==='Insurance'){open.set('i:coi',true);render();const i=document.querySelector(`[data-coi="${CSS.escape(id)}"] input`);if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}return}else if(pg==='Music'&&window.GroveMusic){GroveMusic.pick(id);return}render()}catch(x){}},60)},
     tile(){try{const R=relRows().filter(r=>!r.nn&&!r.gone);const n=R.reduce((s,r)=>s+(r.count||1),0);if(!n&&!all('clc').length)return '';const sg=R.filter(r=>rst(r)===3).length;const c=all('clc').filter(x=>!x.nn);return `${sg} of ${n} signed${c.length?` · ${c.filter(x=>cst(x)===3).length} of ${c.length} cleared`:''}`}catch(x){return ''}},
     missing(d){try{return relRows().filter(r=>!r.nn&&!r.gone&&rst(r)<3&&r.g!=='Crew Deal Memos'&&r.g!=='Locations'&&(r.days||[]).includes(+d)).map(r=>`${r.n}: ${(rForm(r)||{}).n||'release'} not signed`)}catch(x){return []}},
     bringN(d){return blanks(d).filter(b=>b.n>0).reduce((s,b)=>s+b.n,0)},

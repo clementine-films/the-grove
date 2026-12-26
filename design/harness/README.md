@@ -64,3 +64,5 @@ from `data/sample-orchard-hours.js` — the same file the live site uses. Steps:
 - `batch.sh LABEL "tests" [env]` runs several step files and keeps only what isn't ok.
 - `forms-own.mjs` was taken out Dec 26: it tested the old forms editor, and `forms2` covers the new one.
 - A record is only saved after a real click or key on the page, so a step file clicks once before it calls a function.
+- `nyr.mjs` (Dec 26): on an NYU film Rights opens a person's release in Book Folder 5, elsewhere on Releases; 1440, 1280 and `W=390 HH=844`.
+- `pbk` needs `sp_standin.docx`: any Word file with a title, a few lines and one table passes (python-docx).

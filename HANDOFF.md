@@ -7,6 +7,50 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
+## STAGE B (6), CLEARANCES AND POST LOGIC: BUILT AND LIVE (Dec 26, board-v1798321566). NEXT FOR THE GROVE: STAGE B (7), `design/script-logic/PROMPT.md`
+Her prompt: `design/clearances-post-logic/PROMPT.md` (fix-7). Logic only. No database rule changed. Nothing Script Desk or Shot Plot reads changed name or shape: GS33 adds to what goes back to Script Desk, the ticks added to `osk` are The Grove's own.
+
+**Her answers (Dec 26):** Close-Out's signatures count people ("12 To Sign") · the Post Schedule badge counts everything that needs action: steps running late, open notes on the newest cut, pickups waiting for approval, cards short of drives · Crew Deal Memos list everyone but the Director and the producers, and one already sent or signed stays · items with no home in One Order (rec 114, CR52, D4, keys K17, K22, K23, K53) are built here; a key that needs a new screen goes to that area's polish build.
+**Decided while building:** a Line Producer is hired crew, so keeps a Crew Deal Memo.
+
+### USE THESE, NEVER A NEW COUNT
+- **`GroveClear.dayNeeds(day)`, `relGrid()`** → what a day still lacks, and people and places by shoot day. The Releases grid and By Day (Stage C) draw these.
+- **`GroveClear.open('Releases', id)`, `relHome(id)`** → on an NYU film a person's release is in Book Folder 5 and opens there, on that person's row with their panel. Elsewhere, Releases.
+- **`GroveOnset.cardSet(day, cam, card, drive)`** → the one place a drive tick is written. Hand-off and the reports both use it. `GrovePost.openCount()` is the badge.
+- **`GroveCredits` `meets`, `fests`, `pickF`** · **`GroveRights.runsOut()`** · **`GroveFest.creditTargets()`, `runDates()`, `deadlines()`, `premStatus()`** · **`GroveDeliv` `dues`, `zipHolds`** · **`GroveWrap.badge()`** counts what the page counts.
+- **`GroveShell.fresh()`** redraws the Hub or a stage page. The Post stage page's dates are `PDATES` in shell.js, read inside `peek`.
+
+### RECORDS
+- **`osk~<day>`**: drive ticks as `cam/<camera>/<card>/<drive>`, one entry each, so two people ticking at once both keep. Ticks made before are still read.
+- **New: `osc~loc~<name>`**: NYU's Condition Report, filled in On-Set's walkthrough. Answers typed on the old form (`nyf~cr:<place>`) are read question by question until that question is changed. The form in the Book shows them, and links to On-Set.
+- **`wbs~`**: the uploaded pages a final Wrap Book was signed with.
+- **`rts`** option money moved to the money store (`rtm~<id>.pm`), once, by someone with money access. A Production Book group set by hand keeps `hand` and who was in it (`m`), so it goes back to worked out when somebody joins.
+- **Credits**: a version keeps the signature it had in `old`. Which festival's cut you look at is yours, in your browser.
+
+### WHAT WAS WRONG
+- A clearance's Sent and Signed dates were swapped in one place (**CR1**, closed for fix-8). ⌘↑ and ⌘↓ on the Post Schedule did nothing: the keys were bound to a tool name that doesn't exist.
+- **GS47:** the button's words change while it is pressed, so the press was lost. It has an id now, and so do the count buttons on Credits and Rights.
+- **GS55:** Credits took the first person for each role. Both actors get a line now.
+- **GS33:** a clearance reworded in Script Desk made a second record here.
+- After a refresh a Wrap Book could say pages were missing, because contacts and money weren't loaded yet.
+- Rights opened a cast release on Releases on NYU films, a page that hides it.
+
+**Keys:** ⌥↑ ⌥↓ move a Wrap Book section (Tab to the row first) · ⌥← ⌥→ move a Post step a day, with ⇧ a week · Credits has the table keys. K22 (← → in By Day) comes with that screen.
+
+### SCREEN HALVES, IN THE LEDGER'S TWO TABS
+86 the grid · 87 the By Day view, with K22 · 91 how the signature fields look · 94 the one level chip · 121 the credit as it will read · 126 the Drafted tag · 127 the In ZIP column · 129 the bands and side panel · 133 the phone's labels.
+
+**Closed for fix-8, confirm there:** CR1, CR30, CR31, CR36, CR60, and the PD rows covered by recs 115 to 125.
+
+**Found, with a home**
+- **GS56, Screen (Stage C, shared pieces, the docked panel).** On a phone, opening a side panel in Clearances & Releases makes the page about 477 px wide on a 390 px screen: `.wrap` keeps three columns and the page behind gets none. Old, on every tab there. The panel can be used; the page looks zoomed out.
+- `hat6`'s last section (was in Final Fixes): it looked for Day 5's length decision, which depends on the date. It takes the first decision Scenarios can open. 177, 0 failed. Closed.
+- `g6b` counted a missing page number on lined script pages as a failure. Those pages carry the script's own numbers (rec 62), so the check skips them. The Contents still points to pages with no number: the ledger's row stays in Stage C, Wrap.
+- `pbk` stopped at a Word file it couldn't find. A stand-in is six lines of python-docx (a title, a few lines, one table); with it, 147, 0 failed. `forms2` expected the list after a refresh; Stage B (4) brings the open form back. Corrected, 66. `forms-own` tested the editor before this one: taken out.
+
+**Tested (cloud harness, never her account):** new: `cpl` 111 at 1440 and 1280, 101 at 390, a new production 66 and 58 · `cpl2` 28 at 1440 and 390 · `cplold` 20 (saved by bc4db3a; signed Wrap Book and credits unchanged; two people ticking at once: both ticks on both screens within 4 seconds) · `nyr` 7, 7 and 10. Older, at 1440: press18 2, gonedays 12, gone 52, clr 5, music 75, credits 152, crfest 37, creditlock 8, post 110, rights 81, rights2 12, deliv 90, fest 130, fpath 62, wrtest 74, wbtest 75, wblock 9, hublogic 50, hat3 224, hat6 177, prints7 80, prints8 47, g6b 91, slink 27, pbk 147, forms2 66, dpr 104, live 180, sddpr 57. Phone: musicph, postph, creditsph, rightsph, delivph, festph, wrph. New production: pbk, credits, deliv, fest, rights, post.
+**Not tested:** Safari, a real iPhone, iPad or Mac, a print on paper, the live site signed in, a clearance reworded in the real Script Desk and coming back (its side was made up), NYU's own Word and PDF files, going offline and back.
+
 ## SHOT PLOT 7, SCOUT: BUILT AND LIVE (Dec 26, shot-plot `shotplot-v30`). NEXT: GROVE G3, ROOMS. G3: READ "WHAT EACH ANSWER IS CALLED" AND "WHAT G3 SENDS BACK"
 Her prompt: "7 · Scout" in Shot Plot Build Prompts. One row, R1. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed.
 **Her answer (Dec 26):** Shot Plot opens on a place from an address; the button in The Grove that uses it is G3's.
@@ -75,7 +119,7 @@ One block, "Step 6", just before `const REOPEN`. PDF `pdfNew`, `pdfPage`, `pdfEn
 **Not tested:** Safari, a real iPhone or iPad, a sheet on real paper, the live site signed in, an invite sent from a real mail app, Google sign-in from an invite, a very large plan in Versions.
 **Found, and fixed here:** a plan with a Tape Mark couldn't be previewed or exported at all (live since 2C); a print made from the phone's day view always said V1; a menu clash of this build's own; `link2` checked for the blank first scene a moment too early. Nothing is left for a later build.
 
-## STAGE B (5), CALL SHEETS AND TRAVEL LOGIC: BUILT AND LIVE (Dec 26, board-v1798274449). NEXT FOR THE GROVE: STAGE B (6), `design/clearances-post-logic/PROMPT.md`
+## STAGE B (5), CALL SHEETS AND TRAVEL LOGIC: BUILT AND LIVE (Dec 26, board-v1798274449). STAGE B (6) IS LIVE TOO, ABOVE
 Her prompt: "Grove · Stage B · 5 Call Sheets And Travel Logic" (fix-6). Logic only. No database rule changed. Nothing Script Desk or Shot Plot reads changed: neither reads travel, map or call sheet records.
 
 **Her answers (Dec 25):** a Crew Meet at someone's home: only the people who report there that day see the address, on their own call sheet, plus the driver and the producer. Everywhere else, the Master and Today's Calls included, says "Priya's home" · driver sheets print, with their addresses, for anyone allowed contact info; on screen a non-producer still sees "Priya's home".
@@ -772,7 +816,7 @@ Start here in a new session. Owner: Arsh (Clementine Films). Repos in the `cleme
 **ONE ORDER (Logic fixes finish before any polish code; mocks continue meanwhile):**
 - Stage 0. DONE Dec 21, 6:00 AM: her answers are in the ledger Summary's "Your Answers (Dec 21)". Add SH16, SH26, SH27 and the seen-live Call Sheets bugs to Stage A (3).
 - Stage A, finish fix-1: (1) 2.5 (P13) view choices per person; (2) 2.6 (P38) light checks, logic only, after the three Schedule Clashes (Not Checked, EXT Magic Hour / Dusk defaults, Warn vs amber) and the Any time question are answered; (3) the approved Move To Fix items (SH1, SH6, SH12, SH19, SH17 after D3, BD45, BD55 / BD56, SY9, SY39); (4) 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, P20; (5) 4.15 prints with the house style mock (takes HB13, HB75, HB76, SY14); (6) 4.2 helper text (send her the list first, Equipment included, with the P21 gray-text list), 4.5 and 4.6, ONLY on screens with no approved mock; (7) 5.x speed: **DONE Dec 23** (took SH25, SH27, HB80 to HB86, PL45, PL46, CR32, PD23, SP114, lazy file loading); (8) removing a person from People: budget lines stay, marked No Longer In People (answered). 4.1 (rec 1 header) moves to polish C1 so it is built once.
-- Stage B, area bug fixes, logic only, one area per chat, each reading its prompt and ledger tab first: Schedule and Sequencer (fix-3, DONE Dec 24), Budget and Needs (fix-2, DONE Dec 24), Shoot Day (fix-4, DONE Dec 24), **Festival Sheets (added and DONE Dec 25)**, Hub and Shell (fix-5, DONE Dec 25), Call Sheets and Travel (fix-6, DONE Dec 26), Clearances and Post (fix-7, **NEXT: Grove · Stage B · 6 Clearances And Post Logic**), then fix-8 tab by tab (confirm each claim in code; skip what the ledger marks covered), then the Unmarked-doc Fix items with no prompt (NYU batch and the rest, listed in One Order).
+- Stage B, area bug fixes, logic only, one area per chat, each reading its prompt and ledger tab first: Schedule and Sequencer (fix-3, DONE Dec 24), Budget and Needs (fix-2, DONE Dec 24), Shoot Day (fix-4, DONE Dec 24), **Festival Sheets (added and DONE Dec 25)**, Hub and Shell (fix-5, DONE Dec 25), Call Sheets and Travel (fix-6, DONE Dec 26), Clearances and Post (fix-7, DONE Dec 26), then fix-8 tab by tab, **NEXT: Grove · Stage B · 7 Script Logic** (confirm each claim in code; skip what the ledger marks covered), then the Unmarked-doc Fix items with no prompt (NYU batch and the rest, listed in One Order).
 - Alongside A and B, SHOT PLOT (added Dec 23, reconciled with Arsh Dhillon; Stage A's order is unchanged): Shot Plot's build steps run in their own chats in the shot-plot repo, one after another. Three short Grove chats carry this repo's half; each takes its turn when no other Grove chat is running. GS and SD numbers = the ledger's "Shot Plot" tab. (1) Shot Plot step 1, bugs and math, as **1A Plan And Math (DONE Dec 23)** then **1B Saving And Links (DONE Dec 23)**; (2) **Grove G1, Link Logic (DONE)**: GS1, GS2, GS3, GS5, GS6 (Logic half), GS7 to GS14, and three items with no GS number; (3) Shot Plot step 2, as 2A Linked Plans (DONE Dec 24), 2B Screens And Keys (DONE Dec 24), 2C Prints (DONE Dec 24); (4) Shot Plot step 3, lights and gear (DONE Dec 24); (5) Grove G2, Lights And Gear (DONE Dec 25): GS15 to GS21, GS27 (Logic halves), GS46; (6) Shot Plot step 4 (also GS53, GS54) (DONE Dec 25), **next: step 5**, then 6; (7) Shot Plot step 7, R1 scout; (8) **Grove G3, Rooms**: GS23 (Logic half), GS24, GS25; (9) Shot Plot R7, then R2.
   In the stages already listed: Stage B Shoot Day takes GS22 (once Shot Plot step 2 is live); Stage B Hub and Shell takes GS26; the Locations and Scouting mock draws a place's rooms, read-only (GS23). Stage C takes the Screen halves: Call Sheets GS20; Locations GS23; Sequencer with Frames GS4, GS6, GS16, GS21.
 - Mocks alongside A and B: add rec 70 to Locations and send it for her review; check the Schedule, Squeeze, Casting, Call Sheets and Travel mocks against their prompts (add twin scenes, the one-row-per-actor Cast table, Plays Both, the 1B backup pin); then Production & Set Needs, Hub, Storyboard, Post Schedule (Road To Screen if she approves Bold 14, the Spine), Wrap / Credits / Rights / Delivery / Festival.
