@@ -72,8 +72,47 @@ Her prompt: "Grove · Stage B · Festival Sheets". Replaces 2.5 MORE ANSWERS, po
 - This build: out-of-date checks corrected in `crfest` (the short version's wording), `home2` (since Stage B 3 the paper can add takes while the tracker runs), `g6cap` (Credits print).
 - **Wrap Book:** lined script pages carry no page number, so Contents points to pages that don't show theirs (`g6b`, 1 check; the same before this build). Cause: those pages have no footer (`.pgf`) for `book()` in grove-wbook.js to number. Stage C, the after-shoot tools; Ledger, Post & Delivery.
 
+## SHOT PLOT 5, LOCATION: BUILT AND LIVE (Dec 25, shot-plot `shotplot-v27`). STEPS 7, 9 AND G3: READ "WHAT THE ROOM RECORD HOLDS NOW"
+Her prompt: "5 · Location" in Shot Plot Build Prompts. All 16 rows: R3, R5, R10, CE35, DG41, DG34, CE48, CE49, CE50, DG50, R6, U9, U24, U13, R11, U26. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed. **NEXT for Shot Plot:** Step 6, Prints And Projects (its own tab in the same doc).
+
+**Her answers (Dec 25).** A new project starts with Stand Footprints, Safety Walk and Scout Photos on, Crew Space and Lighting Continuity off. A plan saved before has all five off. Each stand has a Sandbag tick and each overhead unit a Safety Cable tick, off until ticked; a sandbag drawn at the stand counts; one Bag All. A cheat is a dashed outline at home, an arrow, and a label worked out from the move ("Table · 3′ Left").
+
+### WHAT THE ROOM RECORD HOLDS NOW (`P.rooms`; the same one Step 4 made)
+A room, everything new optional and only there once somebody typed or drew it:
+- `n` name · `ch` ceiling in feet · `ct` ceiling type (`plaster, drywall, drop, beams, ducts, tin, plank, concrete, skylight, none`) · `set` the set id its scenes carry · `pl` the id of its place entry.
+- `areas: [{id, p, n, ch, ct}]` only when the joined walls hold more than one room; `p` is a spot inside that room.
+- `wins[]` also `sill`, `head` in feet · `doors: [{id, h}]` · `walls[].pin [along, off]` where that picture's pin sits.
+- `pcs: [{id, k, p, w, h, z, zh, n}]` what can't move, beams and soffits. `k` the piece's type (`sprinkler, smokedet, thermostat, brkpanel, cbeam, soffit, radiator…`), `z` how high it sits (a beam's underside).
+- **A spot `p`** = `{w, t, d, r}`: wall id, feet along it, feet off it, turn from it. It holds wherever the room is drawn (`toRel`, `fromRel`). `{x, y}` only when nothing is drawn yet.
+
+A place, one entry in the same list: `{id, k: 'place', loc, set, pid, at, load: {p: [spots], rm, st: [{id, k: Door|Hall|Stairs|Elevator, w, h, d (inches), turn}]}, pins: [{id, g: {pid, img}, p, rm, n}]}`. `load.p` is the drawn path; doors, halls and stairs it passes are read off the plan each time and not stored. **Anything that walks `P.rooms` must skip `k: 'place'`** or handle it.
+
+- **Step 7 (scout)** fills these same fields: `ch`, `ct`, `wins[].sill/head`, `doors[].h`, `pcs`, `load.st`, `walls[].img`. **Step 9 (scans)** writes walls on the plan and `ch`. Call `roomEnsure(wall)` first.
+- **G3** reads `rooms` in `sp~<plan>`, added to what `gvTop` sends once something is typed: a room `{id, loc, pid, at, n, ch, ct (its name), areas, wins [{id, sill, head}], doors, pcs [{id, k, n, z}]}`; a place `{id, k: 'place', loc, pid, at, load [{k, n, w, h, d, turn}], fit [{n, t, at}]}`, `fit` being the Will It Fit answers in words.
+
+### WHAT ELSE IS STORED
+- Item: `fix` can't be moved, `rf` its id in `pcs`, `bag`, `scab` safety cable, `kit` the kit it came in; a door has `rm`, `rw` as a window does. All in `GV_SKIP`. Line kind `loadin`. Scene: `set`, `setL`, `cont` (the setup Lighting Continuity shows). `P.lay` `{foot, safe, pins, crew, cont}`.
+- Print choices: the five follow the plan's switches until their own box is touched; `cheats`, `cheatList`, `photos`; a new What To Print, `safety`.
+
+### WHERE IT IS IN THE CODE
+One block, "Location (Step 5)", just before `const REOPEN`. Rooms the walls close `facesOf`, `roomsNow`. Ceilings `ceilAt`, `frameCeil` (`finOf` takes the camera's own room), `winZ`, `doorH`. Fixed things `fixSync`; load-in `loadSync`, `pathStops`; fit `GFIT`, `fitOne`. Warnings `placeWarns`. Stands `standsOf`, `footFlags`, `safetyOf`, `safetySetup`. Crew space `crewSpace`. Same set `setIds`, `sameSet`. Cheats `cheatsOf`. Pins `pinsOf`, `gvPhotos`, `gRead` (reads a Grove record whole, in pieces, or as changes: the same rules as `grove-ops.js`; change both together). Print `print5Under`, `print5Top`, `safetyPages`.
+
+**Decided while building**
+- The ceiling's one home is the room. Once a scene has walls, Ceiling and Ceiling Height leave the finish menu; until a ceiling is typed the finish's height stands, and nothing is flagged.
+- Radiators, built-in shelves, cabinets, closets and columns put down from now on are fixed; any set piece can be ticked Can't Be Moved.
+- Two scenes with the same location start on one set. Renaming keeps it while the walls are the same.
+- A cheat is a piece set to This Shot Only and moved: nothing extra is stored.
+- On the phone's On Set view the marks show; the Safety Walk strip is in Edit.
+- Gear sizes in `GFIT` are makers' figures: Matthews Doorway Dolly 28¼″ × 51″, Magliner Junior cart 26½″ × 48″, combo stand 54″ folded.
+
+**Tested in the cloud harness only.** New: `loc5` 75 checks at 1440, 1280 and 390, `loc5b` (light at call time, a kit by hand, reload, view only) at all three, `link5` 13, 13 and 12 (photos put in as Scouting keeps them), `old5` 16 at 1440 and 15 at 390 (a plan saved by v26 keeps every piece, finish and frame), `pr5` 9 in print, `onset5`. Again: `frames` 105, 105 and 90, `link4` 17 at 1440 and 390, `print` 150, `b2` 204, `b2ph` 58, `gear` 61, `checks` 35, `rows` 34, `lit` 8, `snap` 14, `alone` 52, `rec1` 31, linked 45 + 29 + 20, team 18, send 61, `sd6` 42, `pic` 18, `upg` 14, `upg20` 8, `old3` 20, `keys` the same as v19 but Tab, which now has one more heading to land on.
+**Not tested:** Safari, a real iPhone or iPad, a sheet on real paper, the live site signed in, a photo from a real scout, a photo big enough to be kept in pieces, two people changing one room at the same moment.
+**Found, with a home**
+- `sps~` doesn't carry The Grove's set ids, so Shot Plot gives scenes its own (`scene.set`). G3: send the set id with each scene, and Shot Plot should use it over its own.
+- Names on a phone-sized plan still run over each other, and there are more of them now. Already in Final Fixes, Shot Plot (Step 4).
+
 ## SHOT PLOT 4, CAMERA AND FRAMES: BUILT AND LIVE (Dec 25, shot-plot `shotplot-v25`; window light `shotplot-v26`). STEPS 5, 7, 9 AND G3: READ "THE ROOM RECORD"
-Her prompt: "4 · Camera And Frames" in Shot Plot Build Prompts. All 36 audit rows, GS53, GS54 and the two out-of-date checks. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed. **NEXT for Shot Plot:** Step 5, Location (its own tab in the same doc).
+Her prompt: "4 · Camera And Frames" in Shot Plot Build Prompts. All 36 audit rows, GS53, GS54 and the two out-of-date checks. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed. Step 5 is live, above.
 
 **Her decision while building (Dec 25, 12:55 PM).** Actors in mock-up frames are **plain mannequins**: one solid color each, the same as on the plan, real proportions, a small nose for the way they face. No face, hair, skin or clothes. LV19's "actors read as people" means the shape of a person, nothing more.
 
@@ -112,7 +151,7 @@ One block, "Camera And Frames (Step 4)", just before `const REOPEN`; its header 
 - On a phone, with a whole room in view, names on the plan run over each other and the camera's line can run off the edge. It was so before this step. Final Fixes, Shot Plot: on a narrow screen, move or drop the second line of a label that would cover another.
 
 ## G2, LIGHTS AND GEAR: BUILT AND LIVE (Dec 25, board-v1798228189; read against shot-plot `shotplot-v24`, not changed)
-Her prompt: "Grove · G2 · Lights And Gear" in Shot Plot Build Prompts. **NEXT for Shot Plot:** Step 5, Location (Step 4 is live, above). **NEXT for The Grove:** Stage B (4), `design/hub-logic/PROMPT.md`.
+Her prompt: "Grove · G2 · Lights And Gear" in Shot Plot Build Prompts. **NEXT for Shot Plot:** Step 6, Prints And Projects (Step 5 is live, above). **NEXT for The Grove:** Stage B (4), `design/hub-logic/PROMPT.md`.
 
 **Closed:** GS15, GS17, GS18, GS19, GS27, GS46, and the Logic halves of GS16, GS20 and GS21. Their looks wait: unit numbers and the reset list in Sequencer With Frames, the Pre-Rig line in the Call Sheets build.
 
