@@ -7,7 +7,52 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## SHOT PLOT 6, PRINTS AND PROJECTS: BUILT AND LIVE (Dec 26, shot-plot `shotplot-v29`). NEXT FOR SHOT PLOT: STEP 7, SCOUT. STEP 7 AND G3: READ "WHAT IS STORED"
+## SHOT PLOT 7, SCOUT: BUILT AND LIVE (Dec 26, shot-plot `shotplot-v30`). NEXT: GROVE G3, ROOMS. G3: READ "WHAT EACH ANSWER IS CALLED" AND "WHAT G3 SENDS BACK"
+Her prompt: "7 · Scout" in Shot Plot Build Prompts. One row, R1. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed.
+**Her answer (Dec 26):** Shot Plot opens on a place from an address; the button in The Grove that uses it is G3's.
+
+### THE ADDRESS (G3'S OPEN IN SHOT PLOT)
+`…/shot-plot/?grove=<production>&plot=<plan>&by=<plan owner's account>&scout=<place name as The Grove has it>`, or `&room=<room id>` in place of `scout=` for one room. Same form as every other way The Grove opens a linked plan, with one more word. A place with no rooms yet opens ready for its first.
+
+### WHAT EACH ANSWER IS CALLED (`sp~<plan>.rooms`, one list, places and rooms together)
+**A place** `{id, k:'place', n, nw, pid, at, noel, hp, load, fit}`
+- `at` the name The Grove has for it. **`nw: 1` with `n` and no `at`: typed in the scout, not in The Grove yet. G3 makes it a Scouting candidate.** Until then it shows nowhere in The Grove.
+- `hp` the House Panel `[{b breaker, r rooms, a amps, g GFCI}]`. This is its home once a place is scouted, and what GS24 reads. `load` `{st: [{k Door|Hall|Stairs|Elevator, w, d, h in inches, turn}], p}`; `noel: 1` No Elevator; `fit` what fits, as before.
+
+**A room** has everything Step 5 sends (`n, ch, ct, pcs, areas, set`), and:
+- `pl` the id of its place · `miss` what is still missing: `walls, ceil, win, door, out, photo, cmp, fix, noise, load`. Empty means finished.
+- `walls` `[{id, n number, l feet, by 'laser'|'tape' (none: not measured), img photo, f the way it faces, degrees from true north}]`
+- `wins` `[{id, sill, head, w, wl wall number, f, img view outside}]` · `doors` `[{id, w, h, wl}]` · `outs` outlets `[{id, b breaker, wl}]`
+- `noise` words, e.g. `['Street', 'Fridge Hum']` · `no` `{win, door, out, fix, noise}`: 1 where she said there are none, so None and Missing are different.
+- Rooms inside joined walls: the same answers on each entry of `areas`.
+- Photos are the plan's own pictures (`…/img/{key}`), at most 235 KB each, as the rest are.
+
+### WHAT G3 SENDS BACK (`sps~<plan>`)
+- **`cand: {<place id>: <its name in The Grove>}`** for each place it made a candidate from, and again under the new name when it is renamed or locked. Shot Plot sets `at`, drops `nw` and `n`, and the rooms follow. Built and tested with a stand-in.
+- The set ids, still (see Shot Plot 5 below).
+- Shot Plot reads names from `scand~` (not Dropped ones) and offers a candidate the sets it is being scouted for, unless those scenes already have a location.
+
+### ALSO STORED WITH THE PLAN (`P.rooms`)
+Room: `m {wall: [feet, 'laser'|'tape']}` (counts while the wall is drawn at that length), `walls[].img2` (photo of the other face), `cmp [wall, reading]`, `sct` 1 made in the scout, 2 drawn before, `dr` the drawing of a room no scene uses yet, `w: 1` on a window or door whose width was typed. Place: `geo` where the phone was. `P.house` moves to the place's `hp` when it is scouted.
+
+### WHERE IT IS IN THE CODE
+One block, "Step 7", just before `const REOPEN`. Panel `sctOpen`, `sctDraw`, `SBODY` (one function a row), `sctState` (what is there and what is missing). Walls `sctSolve`, `sctReshape`, `sctMeasure`. A room with no scene is put on the plan while a function runs: `sctWith`. Photos `sctPhoto`, `sctOwe`, `sctSend` (what waits for a signal: `lplot.imgowe`). To The Grove: `gvTop`. From it: `gsRun`. Address `sctLink`. Sheet `scoutPics`, `scoutLines`, `scoutPhPage`.
+
+**Decided while building**
+- Two people, or two devices, can change different rooms, walls or answers at once: rooms now merge answer by answer (`mergeIn`), where the last save used to win the whole list.
+- Two candidates for one set: the room picked for the scenes is on the plan, the other keeps its own drawing, and they swap.
+- An impossible measurement is kept, shown in red, and tried again when another wall is typed.
+- The Tech Scout Sheet gives every scouted room its page, adds Noise and Load-In, and prints a page of wall photos after it (Wall Photos in Print & Export).
+
+**Found, and fixed here**
+- Old (Step 5): a load-in path drawn in a room with nothing marked Can't Be Moved was never kept with the place.
+- This build's own: a function here had the name of the 180° Line's, so the line stopped printing. Renamed, and every name in the block was checked against the rest of the file.
+Nothing is left for a later build but G3's half.
+
+**Tested in the cloud harness only.** New: `scout` 80 at 1440, 85 at 390, 80 at 1280; `link7` 24 at all three; `scoutoff` 26 (a phone and a laptop); `scoutmore` 24. Again: `print` 150, 59, 150 · `frames` 105, 90, 105 · `loc5` 75 at all three · `loc5b` 5, 7 · `link5` 13, 12 · `old5` 16, 15 · `proj6` 32 · `step6` 52 · `link6` 17 · `team6` 42 · `old6` (every page as v29 draws it) · `pdf6` · `misc6` 11, 5, 11 · `pr5` 9 · `onset5` 1 · `gear` 61 · `checks` 35 · `rows` 34 · `link4` 17 · `b2` 204 · `b2ph` 58 · `alone` 52 · `rec1` 31 · linked 45 + 29 + 20 · `team` 18 · `lit` 8 · `sd6` 42 · `snap` 14 · `pic` 18 · `old3` 20 · `upg` 14 · `upg20` 8 · `keys` 1. `link2`'s wait for the blank first scene was too short on a busy machine, on v29 too: corrected.
+**Not tested:** Safari, a real iPhone or iPad (its camera, compass and location were made up), a laser or tape in a real room, a sheet on real paper, the live site signed in, G3's real reply.
+
+## SHOT PLOT 6, PRINTS AND PROJECTS: BUILT AND LIVE (Dec 26, shot-plot `shotplot-v29`). G3: READ "WHAT IS STORED"
 Her prompt: "6 · Prints And Projects" in Shot Plot Build Prompts. All 16 rows: U6, R12, U15, PP34, OP26, PP35, PP45, PP44, PP46, PP47, PP62 with LV22, PP61, PP67, U14, U18. All in shot-plot's `index.html`, `sw.js`, `vendor/fonts/` and `tests/`; this repo only got this note. No database rule changed. Nothing The Grove reads changed (`pic`: the same fingerprint on six plans).
 
 ### WHAT IS STORED
