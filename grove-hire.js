@@ -62,7 +62,7 @@
     for(const sc of scs){const s=S[sc];s.cast=(s.cast||[]).filter(x=>String(x)!==String(k));elAttach(sc,e);if(e.gmv&&s.src==='sd'&&s.sdEls&&!s.sdEls.includes(e.id))s.sdEls.push(e.id);syncD(sc)}
     const nm=e.name;for(const x of Object.values((SEQ&&SEQ.shots)||{}))if((x.cast||[]).some(y=>String(y)===String(k))){x.cast=x.cast.filter(y=>String(y)!==String(k));x.dp=[...new Set((x.dp||[]).concat(nm))]}
     const av=GrovePeople.avOf(p);if(p._new&&(who||av.length||c.agent))H().put(p.id,{t:'pp',ar:'people',w:['people','call'],d:Object.assign({kind:'cast',ck:String(k),name:who},av.length?{av:av.map(a=>Object.assign({},a))}:{},c.agent?{agent:c.agent}:{})});
-    GroveLinks.castToDp(k,nm);gone('cast~'+k);delete CAST[k];if(String(castSel)===String(k))castSel=null;
+    GroveSD.exPerson('c:'+k,'e:'+e.id);GroveLinks.castToDp(k,nm);gone('cast~'+k);delete CAST[k];if(String(castSel)===String(k))castSel=null;
     money(['cast:'+k,p.id],names(c.ch,who),v,{pid:GrovePeople.dpId(nm),role:nm,was:c.ch})}
 
   // Featured Extras → Cast
@@ -71,7 +71,7 @@
     const scs=elScenes(e.id);const own=scs.some(sc=>S[sc].src==='sd'&&(S[sc].sdEls||[]).includes(e.id));if(own)c.sd=true;if(linked()&&own){if(e.gmv)delete c.gmv;else c.gmv={at:Date.now()}}if(fd()&&own&&PROD.fdc){PROD.fdc=Object.assign({},PROD.fdc);delete PROD.fdc[GroveBoard.fdKey(ch)]}
     for(const sc of scs){const s=S[sc];s.els=(s.els||[]).filter(x=>x!==e.id);if(s.sdEls)s.sdEls=s.sdEls.filter(x=>x!==e.id);if(!s.cast.map(String).includes(k))s.cast=s.cast.concat(+k).sort((a,b)=>a-b);syncD(sc)}
     for(const x of Object.values((SEQ&&SEQ.shots)||{}))if((x.dp||[]).some(y=>low(y)===low(role))){x.dp=x.dp.filter(y=>low(y)!==low(role));if(!(x.cast||[]).map(String).includes(k))x.cast=(x.cast||[]).concat(+k).sort((a,b)=>a-b)}
-    GroveLinks.dpToCast(role,k);gone('el~'+e.id);delete EL[e.id];if(elSel===e.id)elSel=null;
+    GroveSD.exPerson('e:'+e.id,'c:'+k);GroveLinks.dpToCast(role,k);gone('el~'+e.id);delete EL[e.id];if(elSel===e.id)elSel=null;
     money([p.id],names(role,p.name),v,{pid:GrovePeople.castId(k),role:ch,was:role})}
 
   /* Script Desk's copy, read with the moves made here that it hasn't taken in yet. A move made there after ours wins. */

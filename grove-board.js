@@ -147,13 +147,15 @@
 
   // ---- the linked Script Desk script: take in its newest copy (the `sdsrc` record) when it differs from what this
   // production last took in. Works on the open tool's data; the caller saves.
+  // a copy taken in by a version that didn't read the notes on elements is taken in once more (sd.ex: the last copy whose notes were read)
+  const sdDone=(d,sd,ap)=>d.h===ap&&(sd.kind==='fd'||sd.ex===d.h||!sd.ex&&!GroveSD.hasEx(d.o));
   function sdTake(){if(!H||!PROD||!PROD.sd||SCN)return false;const src=H.get('sdsrc');const d=src&&src.d;
-    if(!d||!d.o||d.id!==PROD.sd.id||d.h===PROD.sdApplied)return GroveSD.foldCats();
+    if(!d||!d.o||d.id!==PROD.sd.id||sdDone(d,PROD.sd,PROD.sdApplied))return GroveSD.foldCats();
     const fd=PROD.sd.kind==='fd';if(fd&&PROD.fdc)PROD.fdc=fdRen(d.o,PROD.fdc);
     // the cast of the days already shot is kept before the draft changes any scene (GS38)
     try{if(window.GroveGone)GroveGone.sync()}catch(x){console.error(x)}
     const pre=dataSnap();undoBusy=true;let r;try{r=GroveSD.merge(fd?fdChoices(d.o,PROD.fdc||{}):d.o,fd?'Script':'Script Desk')}finally{undoBusy=false}
-    PROD.sdApplied=d.h;PROD.sd=Object.assign({},PROD.sd,{title:d.o.title||PROD.sd.title||'',draft:d.o.draft||'',at:Date.now()},fd?{file:d.o.file||PROD.sd.file||''}:{});
+    PROD.sdApplied=d.h;PROD.sd=Object.assign({},PROD.sd,{title:d.o.title||PROD.sd.title||'',draft:d.o.draft||'',at:Date.now()},!fd&&(PROD.sd.ex||GroveSD.hasEx(d.o))?{ex:d.h}:{},fd?{file:d.o.file||PROD.sd.file||''}:{});
     // anything removed: keep the board as it was first (at most one such copy every 30 min)
     if(r.removed){const V=versions();const lastV=V.find(v=>v.auto&&v.sd);if(!lastV||Date.now()-lastV.at>30*60000)V.unshift({id:'v'+Date.now().toString(36),name:fd?'Before new script draft':'Before Script Desk update',at:Date.now(),auto:true,sd:true,st:JSON.parse(pre)});
       // the newest 10 of these are kept (her answer, Dec 23). A version she saved or renamed is never one of them
@@ -173,7 +175,7 @@
   // a production that isn't open in the Schedule or Sequencer right now: take the copy in on its records directly
   function sdTakeOn(h){if(H===h&&PROD){if(sdTake()){render();saveNow()}return}
     if(!h.canEdit(['sched','seq']))return;const src=h.get('sdsrc'),lk=h.get('link');
-    if(!src||!src.d||!lk||!lk.d||!lk.d.sd||src.d.id!==lk.d.sd.id||src.d.h===lk.d.applied)return;
+    if(!src||!src.d||!lk||!lk.d||!lk.d.sd||src.d.id!==lk.d.sd.id||sdDone(src.d,lk.d.sd,lk.d.applied))return;
     const H0=H,P0=PROD,L0=last,old=snapState(),u0=undoBusy,M0=BMV,O0=BOD;
     try{swap(h);const {prod,st}=fromRecs();PROD=prod;undoBusy=true;setData(st);
       last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));

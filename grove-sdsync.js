@@ -45,11 +45,12 @@
   function foldCats(){if(typeof ECATS==='undefined')return false;const first=new Map();const dup=[];for(const c of ECATS){const k=String(c.name).toLowerCase();if(first.has(k))dup.push([c,first.get(k)]);else first.set(k,c)}if(!dup.length)return false;
     const swap={};for(const [c,a] of dup){
       for(const e of Object.values(EL)){for(const l of e.links||[])if(l.cat===c.name)l.cat=a.name;if(e.cat!==c.name)continue;const t=Object.values(EL).find(x=>x!==e&&x.cat===a.name&&x.name.toLowerCase()===e.name.toLowerCase());
-        if(!t){e.cat=a.name;continue}swap[e.id]=t.id;t.f=Object.assign({},e.f||{},t.f||{});t.cont=Object.assign({},e.cont||{},t.cont||{});if(e.notes&&!String(t.notes||'').includes(e.notes))t.notes=[t.notes,e.notes].filter(Boolean).join('\n');if((+e.qty||1)>1&&(+t.qty||1)===1)t.qty=e.qty;if((e.links||[]).length&&!(t.links||[]).length)t.links=e.links;delete EL[e.id]}
+        if(!t){e.cat=a.name;continue}swap[e.id]=t.id;exMerge(t,e);t.f=Object.assign({},e.f||{},t.f||{});t.cont=Object.assign({},e.cont||{},t.cont||{});if(e.notes&&!String(t.notes||'').includes(e.notes))t.notes=[t.notes,e.notes].filter(Boolean).join('\n');if((+e.qty||1)>1&&(+t.qty||1)===1)t.qty=e.qty;if((e.links||[]).length&&!(t.links||[]).length)t.links=e.links;delete EL[e.id]}
       for(const k in S){const d=S[k].d;if(d&&d[c.name]!=null){if(!String(d[a.name]||'').trim())d[a.name]=d[c.name];delete d[c.name]}}
       for(const k in S)for(const f of ['dnote','qs']){const d=S[k][f];if(d&&typeof d==='object'&&d[c.name]!=null){if(d[a.name]==null||d[a.name]==='')d[a.name]=d[c.name];delete d[c.name]}}
       if(typeof P!=='undefined'&&P&&P.elem&&P.elem[c.name]!=null){if(P.elem[a.name]==null)P.elem[a.name]=P.elem[c.name];delete P.elem[c.name]}
       a.sdn=[...new Set((a.sdn||[]).concat(c.sdn||[]))];if(!a.sdn.length)delete a.sdn;ECATS.splice(ECATS.indexOf(c),1);delete CATCOL[c.name]}
+    for(const k in swap)exMoved(k,swap[k]);
     if(Object.keys(swap).length){for(const k in S)for(const f of ['els','sdEls'])if(S[k][f])S[k][f]=[...new Set(S[k][f].map(id=>swap[id]||id))];
       try{const h=GroveBoard.handle();if(h)for(const r of h.all())if((r.t==='nd'||r.t==='clc')&&r.d&&swap[r.d.el])h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d:Object.assign({},r.d,{el:swap[r.d.el]})})}catch(x){}}
     try{applyCats();for(const k in S)syncD(k)}catch(x){}return true}
@@ -181,6 +182,7 @@
     if((A.rigs||[]).length)B.rigs=[...new Set((B.rigs||[]).concat(A.rigs))];
     const sd=new Set(A.sdEls||[]);for(const id of A.els||[])if(!sd.has(id)&&!(B.els||[]).includes(id))B.els=(B.els||[]).concat(id);
     for(const f of ['risk','safe'])for(const t1 of A[f]||[])if(t1.src==='g'&&!(B[f]||[]).some(z=>z.id===t1.id))B[f]=(B[f]||[]).concat(t1);
+    exJoin(A,B);
     if(A.gEd)B.gEd=Math.max(B.gEd||0,A.gEd);
     moved({[k]:t});
     delete S[k];delete SCRIPTS[k];if(String(selSc)===k)selSc=t}
@@ -197,6 +199,48 @@
       const was=e.name;e.name=String(r.to).trim();e.name=e.name[0].toUpperCase()+e.name.slice(1);delete e.gnm;done.push(was+' → '+e.name);
       try{if(window.GroveLinks)GroveLinks.elRenamed(e,was)}catch(x){console.error(x)}}
     if(done.length&&notes)notes.push((lbl||'Script Desk')+': renamed '+list(done))}
+
+  /* ---- an element's Notes, its Used By and its Note in one scene, from Script Desk (IM11, IM12; Dec 27).
+     In:    o.exn [{c, n, x}] the note on an element; x.exs [{c, n, ub:[{c, n}], x}] on each scene, the people already worked out.
+     Kept:  EL[id].notes / S[sc].eld[id].ub, .n   what shows and prints
+            EL[id].notesN / .ubN, .nN             Script Desk's, waiting beside one typed here
+            EL[id].sdNt / S[sc].sdx[id] {ub, n}   what was last taken in. Script Desk sends nothing once it is cleared, so this tells it from never set.
+     One typed here stays (settle), as a synopsis does. Whatever makes two elements, two scenes or two people one calls exMoved, exJoin or exPerson. */
+  const exL=v=>String(v||'').split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const exKey=v=>Array.isArray(v)?[...new Set(v)].sort().join('|'):[...new Set(exL(v))].sort().join('\n');
+  const exSame=(a,b)=>exKey(a||'')===exKey(b||'');
+  // two of them as one: the people together, the notes one under the other, nothing twice
+  const exBoth=(a,b)=>{if(Array.isArray(a)||Array.isArray(b))return [...new Set((a||[]).concat(b||[]))];if(!exKey(b))return a;if(!exKey(a))return b;const h=new Set(exL(a));const m=String(b).split('\n').filter(l=>{const k=l.replace(/\s+/g,' ').trim();return k&&!h.has(k)});return m.length?a+'\n'+m.join('\n'):a};
+  function settle(cur,was,inc,wait){const own=!!exKey(cur)&&!exSame(cur,inc)&&!exSame(cur,was);
+    if(own)return [cur,!exKey(inc)?null:wait!=null||!exSame(was,inc)?inc:null];
+    return [exSame(was,inc)?cur:inc,null]}
+  const exPut=(t,k,v)=>{if(v==null||!v.length)delete t[k];else t[k]=v};
+  const exTidy=(s,f,id)=>{if(!s[f])return;if(s[f][id]&&!Object.keys(s[f][id]).length)delete s[f][id];if(!Object.keys(s[f]).length)delete s[f]};
+  // what one record holds joins another's: a field the other has stays the other's
+  function exInto(a,b){const o=Object.assign({},a,b);for(const k of ['n','ub'])if(a[k]!=null||b[k]!=null)exPut(o,k,exBoth(b[k],a[k]));return o}
+  function exMoved(from,to){for(const sc in S)for(const f of ['eld','sdx']){const d=S[sc][f];if(!d||!d[from])continue;d[to]=exInto(d[from],d[to]||{});delete d[from]}exPerson('e:'+from,'e:'+to)}
+  function exPerson(a,b){for(const sc in S)for(const f of ['eld','sdx']){const d=S[sc][f];for(const id in d||{})for(const k of ['ub','ubN'])if((d[id][k]||[]).includes(a))d[id][k]=[...new Set(d[id][k].map(r=>r===a?b:r))]}}
+  // the notes of element e go with it to element k (its typed note is joined by whoever calls this)
+  function exMerge(k,e){const w=exBoth(k.sdNt,e.sdNt);if(w)k.sdNt=w;if(e.notesN||k.notesN)k.notesN=exBoth(k.notesN||'',e.notesN||'')}
+  function exJoin(A,B){for(const f of ['eld','sdx'])for(const id in A[f]||{}){B[f]=B[f]||{};B[f][id]=exInto(A[f][id],B[f][id]||{})}}
+  const hasEx=o=>!!(o&&((o.exn||[]).length||(o.scenes||[]).some(x=>(x.exs||[]).length)));
+  function exIn(o,names,fresh){const ch=new Set();const get=(c,n)=>{c=cat(c);n=String(n||'').trim();if(!n)return null;const e=elFind(c,n,false)||EL['sd'+hash(c+'|'+n.toLowerCase()).replace('.','_')]||Object.values(EL).find(x=>(x.al||[]).some(a=>a.c===c&&low(a.n)===low(n)));return e||null};
+    // a person as this production has them, moved between Cast and Featured Extras or not
+    const who=p=>{const k=names[castKey(p.n)],cast=k!=null&&CAST[k]?'c:'+k:null;if(p.c==='cast'&&cast)return cast;const e=(p.c!=='cast'&&get(p.c,p.n))||Object.values(EL).find(x=>(x.cat==='Featured Extras'||x.cat==='Background')&&castKey(x.name)===castKey(p.n));return e?'e:'+e.id:cast};
+    const N={};for(const r of o.exn||[]){const e=get(r.c,r.n);if(e&&r.x)N[e.id]=exBoth(N[e.id]||'',String(r.x))}
+    // an element Script Desk no longer tags keeps what it has here
+    for(const id of fresh){const e=EL[id];if(!e)continue;const inc=N[id]||'';if(!inc&&!e.sdNt&&!e.notesN)continue;const [v,w]=settle(e.notes||'',e.sdNt||'',inc,e.notesN);
+      if(v!==(e.notes||''))e.notes=v;exPut(e,'notesN',w);exPut(e,'sdNt',inc)}
+    for(const x of o.scenes||[]){const n=sdNum(x.num),s=S[n];if(!s||s.src!=='sd')continue;
+      // a part an element went to with a split: what was noted for it goes along
+      if(s.base)for(const id of s.els||[]){if((s.eld||{})[id]||(s.sdx||{})[id])continue;const q=Object.keys(S).find(k=>k!==n&&S[k].src==='sd'&&(S[k].base||k)===s.base&&!(S[k].els||[]).includes(id)&&((S[k].eld||{})[id]||(S[k].sdx||{})[id]));if(q==null)continue;
+        for(const f of ['eld','sdx'])if((S[q][f]||{})[id]){(s[f]=s[f]||{})[id]=S[q][f][id];delete S[q][f][id];exTidy(S[q],f,id)}}
+      const M={};for(const r of x.exs||[]){const e=get(r.c,r.n);if(!e)continue;const m=M[e.id]=M[e.id]||{ub:[],n:''};m.ub=exBoth(m.ub,(r.ub||[]).map(who).filter(Boolean));if(r.x)m.n=exBoth(m.n,String(r.x))}
+      for(const id of s.sdEls||[]){const inc=M[id]||{ub:[],n:''},was=(s.sdx||{})[id]||{},t=Object.assign({},(s.eld||{})[id]);if(!M[id]&&!was.n&&!was.ub&&!t.nN&&!t.ubN)continue;const j=JSON.stringify([t.ub||[],t.n||'']);
+        for(const k of ['ub','n']){const z=k==='ub'?[]:'';const [v,w]=settle(t[k]||z,was[k]||z,inc[k],t[k+'N']);exPut(t,k,v);exPut(t,k+'N',w)}
+        s.eld=s.eld||{};s.eld[id]=t;exTidy(s,'eld',id);const b={};exPut(b,'ub',inc.ub);exPut(b,'n',inc.n);s.sdx=s.sdx||{};s.sdx[id]=b;exTidy(s,'sdx',id);
+        if(j!==JSON.stringify([t.ub||[],t.n||'']))ch.add(n)}}
+    return ch}
 
   /* A draft that was reviewed before it came in (rec 54, grove-draft.js). GroveSD.decide(D, fn) runs fn (which takes the draft in) with
      D = {pair:{sid: the scene here}, keep:[cut scenes that stay], f:{scene: [what was ignored: head, syn, e8, cast, text]}, look: gets at = {number before: number now}}, scenes named by
@@ -290,6 +334,8 @@
     for(const k in CAST)if(CAST[k].minSd&&!sdMin.has(+k)){delete CAST[k].minor;delete CAST[k].minSd}
     for(const e of Object.values(EL)){if(e.cat!=='Featured Extras'&&e.cat!=='Background')continue;if(kidEls.has(castKey(e.name))){e.minor=true;e.minSd=1}else if(e.minSd){delete e.minor;delete e.minSd}}
     tidy(off,fresh,castGone,moved,elGone);
+    // a file has no notes or people on its elements: what's here stays
+    if(!fdi&&!(PROD.sd&&PROD.sd.kind==='fd'))for(const n of exIn(o,names,fresh))if(!upd.includes(n)&&!added.includes(n))upd.push(n);
     const rl=reletter();if(rl.length)out.notes.push(lbl+': shots renamed '+list(rl));
     for(const k in SUGC)delete SUGC[k];elMerges=null;
     if(added.length)out.notes.push(lbl+': new scene'+(added.length>1?'s ':' ')+list(added));
@@ -310,19 +356,21 @@
     const used=new Set();for(const k in S)for(const c of S[k].cast||[])used.add(String(c));
     for(const k of Object.keys(CAST)){const c=CAST[k];if(!c.sd||used.has(String(k)))continue;
       const dp=Object.values(EL).find(e=>e.cat==='Featured Extras'&&castKey(e.name)===castKey(c.ch));
-      if(dp){const t=[c.actor&&'Actor: '+c.actor,c.agent&&'Agent: '+c.agent].filter(Boolean).join(' · ');if(t&&!String(dp.notes||'').includes(t))dp.notes=(dp.notes?dp.notes+'\n':'')+t;
+      if(dp){exPerson('c:'+k,'e:'+dp.id);const t=[c.actor&&'Actor: '+c.actor,c.agent&&'Agent: '+c.agent].filter(Boolean).join(' · ');if(t&&!String(dp.notes||'').includes(t))dp.notes=(dp.notes?dp.notes+'\n':'')+t;
         if(c.av&&c.av.length&&!(dp.av&&dp.av.length))dp.av=c.av;moved.push(c.ch+' to Featured Extras');try{if(window.GroveLinks)GroveLinks.castToDp(k,dp.name);if(window.GroveHire)GroveHire.budget('c',k,c.ch,dp.name,c.actor)}catch(x){console.error(x)}}
       else castGone.push(c.ch);
       delete CAST[k];if(String(castSel)===String(k))castSel=null}
     // elements left in no scene
     for(const id of off){const e=EL[id];if(!e||elScenes(id).length)continue;
       // a Featured Extra Script Desk made Cast: the person goes with them
-      if(e.cat==='Featured Extras'){const ck=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===castKey(e.name));if(ck!=null){if(!CAST[ck].actor)try{CAST[ck].actor=GrovePeople.dpPP(e.name).name||''}catch(x){}moved.push(e.name+' to Cast');CAST[ck].hire='dp';try{GroveLinks.dpToCast(e.name,ck);GroveHire.budget('d',ck,e.name,CAST[ck].ch,CAST[ck].actor)}catch(x){console.error(x)}delete EL[id];if(elSel===id)elSel=null;continue}}
-      const to=[...fresh].map(x=>EL[x]).find(t=>t&&t.id!==id&&t.cat!==e.cat&&t.name.toLowerCase()===e.name.toLowerCase());
+      if(e.cat==='Featured Extras'){const ck=Object.keys(CAST).find(k=>castKey(CAST[k].ch)===castKey(e.name));if(ck!=null){if(!CAST[ck].actor)try{CAST[ck].actor=GrovePeople.dpPP(e.name).name||''}catch(x){}moved.push(e.name+' to Cast');exPerson('e:'+id,'c:'+ck);CAST[ck].hire='dp';try{GroveLinks.dpToCast(e.name,ck);GroveHire.budget('d',ck,e.name,CAST[ck].ch,CAST[ck].actor)}catch(x){console.error(x)}delete EL[id];if(elSel===id)elSel=null;continue}}
+      const to=[...fresh].map(x=>EL[x]).find(t=>t&&t.id!==id&&t.cat!==e.cat&&(low(t.name)===low(e.name)||e.gnm&&low(t.name)===low(e.gnm.from)));
+      // renamed here and moved there before Script Desk took the new name in: the new name goes along
+      if(to&&e.gnm&&!to.gnm&&low(to.name)!==low(e.name)){to.name=e.name;to.gnm=e.gnm;for(const k in S)if((S[k].els||[]).includes(to.id))syncD(k)}
       // what follows this element (a need, a clearance) follows it to its new category (BD64)
-      if(to)elFollow(id,to.id);
+      if(to){elFollow(id,to.id);exMoved(id,to.id);exMerge(to,e)}
       if(to){if((to.qty||1)===1&&(e.qty||1)>1)to.qty=e.qty;to.f=Object.assign({},e.f||{},to.f||{});to.cont=Object.assign({},e.cont||{},to.cont||{});
-        if(e.notes&&!to.notes)to.notes=e.notes;if(e.av&&e.av.length&&!(to.av&&to.av.length))to.av=e.av;if((e.links||[]).length&&!(to.links||[]).length)to.links=e.links;
+        if(e.notes)to.notes=exBoth(to.notes||'',e.notes);if(e.av&&e.av.length&&!(to.av&&to.av.length))to.av=e.av;if((e.links||[]).length&&!(to.links||[]).length)to.links=e.links;
         if(e.cat!=='Featured Extras')moved.push(e.name+' to '+to.cat)}
       else elGone.push(e.name);
       delete EL[id];if(elSel===id)elSel=null}
@@ -417,9 +465,20 @@
   function modRm(sc,i){const s=S[sc];if(!s)return;modsSet(sc,(s.mods||[]).filter((x,j)=>j!==i))}
   // what Script Desk has for a scene's synopsis, beside the one typed here: ✦ uses it, ✕ keeps hers and isn't asked again
   function synBox(sc){const s=S[sc];if(!s||!s.synN)return '';const K=esc2(String(sc).replace(/'/g,"\\'"));return `<div class="csug" data-syn="1"><button class="cacc" title="Use the Script Desk synopsis" onclick="GroveSD.synTake('${K}',1)">✦ ${esc2(s.synN)}</button><button class="crej" title="Keep this one" aria-label="Keep this one" onclick="GroveSD.synTake('${K}',0)">✕</button></div>`}
-  function synTake(sc,ok){const s=S[sc];if(!s||!s.synN)return;if(ok)s.syn=s.synN;delete s.synN;render();saveSoon()}
+  // one Undo step of its own: taking it back never takes back what was typed just before
+  function stepOf(fn){const h=GroveBoard.handle();saveNow();if(h&&h.undoStep)h.undoStep();fn();saveNow();if(h&&h.undoStep)h.undoStep();render()}
+  function synTake(sc,ok){const s=S[sc];if(!s||!s.synN)return;stepOf(()=>{if(ok)s.syn=s.synN;delete s.synN})}
+  // IM11, IM12: the same for an element's Notes (sc ''), and its Used By ('ub') and Note ('n') in one scene
+  const exMark=' <span class="exwt" title="From Script Desk">✦</span>';
+  const exAt=(sc,id)=>sc===''?EL[id]:((S[sc]||{}).eld||{})[id];
+  const ubNames=L=>(L||[]).map(r=>{r=String(r);const v=r.slice(2);if(r[0]==='c')return CAST[v]?castName(CAST[v].ch):'';return EL[v]?EL[v].name:''}).filter(Boolean);
+  function exBox(sc,id,f){const t=exAt(sc,id);if(!t)return '';const w=sc===''?t.notesN:t[f+'N'];if(w==null)return '';const v=f==='ub'?ubNames(w).join(', '):w;if(!v)return '';const L={n:sc===''?'Notes':'Note',ub:'Used By'}[f];
+    const a=ok=>esc2(`GroveSD.exTake(${JSON.stringify(String(sc))},${JSON.stringify(id)},'${f}',${ok})`);
+    return `<div class="csug" data-ex="${f}"><button type="button" class="cacc" title="Use the Script Desk ${L}" onclick="${a(1)}">✦ ${esc2(v)}</button><button type="button" class="crej" title="Keep this one" aria-label="Keep this one" onclick="${a(0)}">✕</button></div>`}
+  function exTake(sc,id,f,ok){const t=exAt(sc,id);if(!t)return;const k=sc===''?'notes':f,w=t[k+'N'];if(w==null)return;stepOf(()=>{if(ok)t[k]=JSON.parse(JSON.stringify(w));delete t[k+'N'];
+    if(sc!==''){const s=S[sc];if(!Object.keys(t).length)delete s.eld[id];if(!Object.keys(s.eld).length)delete s.eld}})}
   function seen(sc){const s=S[sc];if(!s)return;delete s.sdChg;render();saveSoon()}
-  {const st=document.createElement('style');st.textContent=`.hdtag{display:inline-block;border:1px solid #111;color:#111;background:rgba(255,255,255,.65);font-size:9.5px;font-weight:700;padding:0 4px;border-radius:3px;margin-right:5px;vertical-align:1px}
+  {const st=document.createElement('style');st.textContent=`.exwt{color:#bd5103;font-weight:900}.hdtag{display:inline-block;border:1px solid #111;color:#111;background:rgba(255,255,255,.65);font-size:9.5px;font-weight:700;padding:0 4px;border-radius:3px;margin-right:5px;vertical-align:1px}
     .sdchg{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bd5103;margin-right:5px;vertical-align:1px}.sdchgbox{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff4ec;border-left:4px solid #bd5103;padding:6px 8px;margin-bottom:8px}
     .hdchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hdchips .chip button{border:0;background:none;cursor:pointer;padding:0 0 0 4px;color:#111}.hdadd{width:170px}.hdask{outline:2px solid #bd5103;outline-offset:-1px}`;document.head.appendChild(st)}
 
@@ -434,6 +493,7 @@
   // Unlink: every scene, cast member and element becomes the production's own, with everything on it as it is (its script text too)
   function plain(){for(const k in S){const s=S[k];if(s.src!=='sd')continue;s.src='hand';for(const f of ['sdEls','sdc','sdv','sdHd','sdChg','rmd','ask','gEd','ssx','synN'])delete s[f];if(s.cut)delete s.cut;
       for(const f of ['risk','safe'])for(const t of s[f]||[])if(t.src==='sd')t.src='g'}
-    for(const k in CAST){const c=CAST[k];delete c.sd;delete c.gch;delete c.gmv;delete c.minSd}for(const e of Object.values(EL)){delete e.sd;delete e.gnm;delete e.gmv;delete e.al;delete e.minSd}for(const k in SUGC)delete SUGC[k]}
-  window.GroveSD={synBox,synTake,decide,sdNum,castKey,scripts,refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
+    for(const k in S){const s=S[k];delete s.sdx;for(const id in s.eld||{}){delete s.eld[id].nN;delete s.eld[id].ubN;exTidy(s,'eld',id)}}
+    for(const k in CAST){const c=CAST[k];delete c.sd;delete c.gch;delete c.gmv;delete c.minSd}for(const e of Object.values(EL)){delete e.sd;delete e.gnm;delete e.gmv;delete e.al;delete e.minSd;delete e.sdNt;delete e.notesN}for(const k in SUGC)delete SUGC[k]}
+  window.GroveSD={exMoved,exPerson,exMerge,hasEx,exBox,exTake,exMark,synBox,synTake,decide,sdNum,castKey,scripts,refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
 })();

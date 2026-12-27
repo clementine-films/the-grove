@@ -14,7 +14,7 @@ THE LIST, FROM ONE ORDER
 - Fix-8 tab 5, all of it: Wrap, Wrap Book and Post Schedule (PD1 to PD14, PD16 to PD19), Credits, Music and Rights (PD24 to PD37, PD44, PD47), Delivery and Festival (PD51 to PD64, PD66, PD68). Where One Order or the tab itself lists a different number, the ledger wins.
 - Skip any item a ledger row marks covered. Stage B (6) already built much of this area (Dec 26), and Stage B (10) touched Credits, Delivery and Rights, so check each one against what is live before you fix it: Sign-Off after a Music change (PD24), the signatures count (PD19), Open in Releases (PD36) and true-story releases (PD37) may already be right.
 - NYU Word blanks: I upload NYU's PDF versions; no Word renderer (my answer, Dec 21).
-- Not in this build: rows the ledger marks Superseded or Done; the other tabs of fix-8 (Hub and Producer Hat comes next, with IM13); Element Notes From Script Desk (IM11, IM12), a short chat of its own; and the screens themselves (Stage C).
+- Not in this build: rows the ledger marks Superseded or Done; the other tabs of fix-8 (Hub and Producer Hat comes next, with IM13); Element Notes From Script Desk (IM11, IM12), live Dec 27; and the screens themselves (Stage C).
 
 STEP 1 · CHECK FIRST
 - Look at each item in the code and in the cloud harness. Is it still wrong? Was it solved or changed by a later decision? Would it clash with something built since? Skip what the ledger marks done.
@@ -62,4 +62,4 @@ RULES
 - Pull right before you push.
 - No new helper text. Titles in title case with small words lowercase. Budget accounts always show their department.
 - Push live when it passes, then send me laptop and phone screenshots. Tell me what changed and what you didn't test.
-- Mark it done in HANDOFF.md and the ledger. Then give me the next prompt from One Order (Stage B 12: fix-8, Hub and Producer Hat, with IM13), starting with the same two steps.
+- Mark it done in HANDOFF.md and the ledger. Then give me the next prompt from One Order (Stage B 12: fix-8, Hub and Producer Hat, with IM13 and what design/hub-hat-fix8/FOR-THE-PROMPT.md lists), starting with the same two steps.

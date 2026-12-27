@@ -12,7 +12,45 @@ Artifact: https://claude.ai/artifact/W9QTq4x2ZsLNfUHUdSbihT (her test film, priv
 - **Her answers (Dec 27):** Wrap's and Budget & Books' badges count only her decisions · Development's figures are one line, no boxes · Late holds only things to finish · the production name goes to the Hub, its ▾ is the menu · stage pages put the title on the page, the Hub keeps its black band · teammates' changes clear once the panel opens, For You stays until opened · day cards fold by week over 10 days · active stages' lanes open.
 - **Found on the live site, not fixed here (a mock only):** (1) Picture Lock on the Hub and the Post page moves once any tool has been opened (Feb 25, then Mar 1 on the sample): `plan()` in grove-post.js reads the shoot days and holidays of the open tool's production. Stage B (11), Post. (2) A scene in two parts counts twice in Development's Scenes and character counts. Stage B, fix-8, Hub and Producer Hat. (3) Auditions, Callbacks and Final Screening reach the Timeline twice. (4) Wrap's badge counts unfinished work. Both with this screen's Stage C build. They go into the Ledger with the approval.
 
-## STAGE B (10), CLEARANCES AND RELEASES LOGIC: BUILT AND LIVE (Dec 27, board-v1798389990). NEXT FOR THE GROVE: STAGE B (11), `design/post-fix8/PROMPT.md`
+## STAGE B, ELEMENT NOTES FROM SCRIPT DESK (IM11, IM12): BUILT AND LIVE (Dec 27, board-v1798401034). NEXT FOR THE GROVE: STAGE B (11), `design/post-fix8/PROMPT.md`
+Script Desk's note on an element, who uses it, and its note in one scene (scriptdesk-v72: `exn`, `exs`) now fill The Grove's Notes, and Used By and a new Note line in Item Details. Her prompt and the mock she approved: `design/element-notes/`. No new file loaded by the site, no database rule changed. Shot Plot reads nothing that changed. Script Desk reads nothing back.
+
+**Her answers (Dec 27):** ✦ in Used By replaces the list (Undo brings hers back) · Featured Extras and Background are in Item Details with a Note only · the Note prints on the Scene Breakdown and the Elements List; words already printed for that item print once · Print & Reports has an Item Notes box, on by default · Availability stays on The Grove's element panel; Script Desk has none and gets none · an orange ✦ shows where one waits.
+
+### USE THESE, NEVER A NEW READING
+- **`GroveSD.exMoved(from, to)`** when one element takes another's place, **`exMerge(keep, gone)`** for its Notes, **`exPerson('c:3', 'e:<id>')`** when a person moves between Cast and an element. A new way to merge, move or recategorize must call them, or typed details are lost.
+- **`settle(cur, was, inc, wait)`** in `grove-sdsync.js` is the one rule: what is typed here stays, Script Desk's waits; untouched ones follow Script Desk, cleared ones included.
+- **`noteOf(t, more)`** in `grove-house.js`: a Note as it prints, without sentences already printed for the item.
+- `GroveSD.exBox(sc, id, f)` draws the waiting box (`sc` '' = the element's Notes), `exTake` answers it. `synTake` and `exTake` are each one Undo step of their own.
+
+### RECORDS
+- **`EL[id].notesN`**, **`S[sc].eld[id].ubN` / `.nN`**: Script Desk's, waiting. **`S[sc].eld[id].n`**: the scene's Note.
+- **`EL[id].sdNt`**, **`S[sc].sdx[id] {ub, n}`**: what was last taken in. Script Desk sends nothing once a note or person is cleared, so this is how a cleared one is told from one never set. Unlink removes them and what waits.
+- **`link.sd.ex`**: the last copy whose notes were read. A copy taken in by the version before is taken in once more (`sdDone`, `grove-board.js`).
+- `P.pr.itn === false`: Item Notes off, each person's own.
+
+### WHAT WAS WRONG BEFORE, FIXED HERE
+- Item Details were lost when Script Desk moved an element to another category or joined its scene into another, and stayed behind when a split sent the element to another part.
+- Used By lost a person moved between Cast and Featured Extras, here or in Script Desk.
+- An element renamed here and moved to another category in Script Desk before it took the name in came back as a new one under its old name.
+- A move there onto an element with notes of its own dropped the typed ones. They are joined now.
+- Undo pressed within half a second of ✦ or ✕ also took back what was typed just before (the synopsis too).
+
+**Decided while building**
+- An element Script Desk no longer tags, but still on a scene by hand here, keeps its notes.
+- Item Notes off also leaves the element's own Notes off the Elements List.
+- On the Scene Breakdown a Featured Extra with a Note is listed under Featured Extras as well as in Cast.
+- Merged notes are compared line by line, so the same lines in another order don't read as changed.
+
+**Found, with a home**
+- **GS72, Stage C, Hub Stage Pages And Timeline.** A teammate without Producer Hat gets a plain, unstyled Comments button under the stage bar. Older than this build. `button()` in `grove-comments.js` puts it in `#gStgRow` when there is no Producer Hat button; it belongs in `.gstg`.
+- **IM14, Final Fixes (Script Desk).** Its test `p23grove` still expects The Grove not to read the notes, so one check fails. The sites are right; `elnotes-e2e` here covers the link.
+- **IM13, Stage B (12), Hub and Producer Hat.** The Producer's Brief offers an item's note as a suggested requirement, to Accept or Reject; Essential, Preferred and Open are set there and stay in the Brief alone. It reads `EL[id].notes` (never `notesN`, which nobody has accepted) and `S[sc].eld[id].n`. Written down for that prompt in `design/hub-hat-fix8/FOR-THE-PROMPT.md`.
+
+**Tested (cloud harness, never her account), at 1440, 1280 and 390:** `elnotes-e2e` 69 (the real Script Desk linked, a new production: add, change, clear, undo, redo, refresh, rename, merge and category in either tool, a person moved, a scene split and joined, a new draft, unlink) · `elnotes-old` 11 (saved by 7001156 with the notes already sent and unread, then two editors at once and a viewer) · `elnotes` 30 (the sample; the private film at 1440 and 390). Older, at 1440: sdren 11, sdsyn 16, needs-e2e 21, hd 42, parts 82, linkel 26, prints4 77, b9 36, slogic 50, sprints 28, needs 53, hat2 215, gone 52, sl2 45, sl5 4, blogic 61, cast18 17, casprints 111, helper 33, b9draft 11, blank 7, sl-blank 48, slink 27; prints4 and linkel at 390 too. The private film: both drafts imported, every page of its sample twice at 1440 and 390.
+**Not tested:** Safari, a real iPhone, printing on paper, and the live site signed in.
+
+## STAGE B (10), CLEARANCES AND RELEASES LOGIC: BUILT AND LIVE (Dec 27, board-v1798389990). ELEMENT NOTES FROM SCRIPT DESK IS LIVE TOO, ABOVE
 Her prompt: `design/clearances-fix8/PROMPT.md` (fix-8 tab 4, with CR67). Logic only. New files: four fonts, `vendor/fonts/*-Full.ttf` (SIL Open Font License), fetched only when a PDF needs a letter the small ones lack. No database rule changed. Script Desk and Shot Plot read nothing that changed.
 
 **Her answers (Dec 27):** CR4 and CR48: a Crowd Notice posted everywhere they work that day covers background with no name yet, in Delivery and the Book; anyone with a name still signs · CR2: a packet is never a person's form; someone given one is back on the usual form · CR6: Signer, Signer's Title, Fee, Reshoot Rights and Power can be put on her own forms; NYU's agreement keeps its wording · CR14: a song not cleared stays in the Credit List with its tag and isn't printed, exported or signed · CR37: a form goes in the Book's ZIP once Filled, the signed copy takes its place, To Do stays out.
@@ -44,7 +82,7 @@ Her prompt: `design/clearances-fix8/PROMPT.md` (fix-8 tab 4, with CR67). Logic o
 - `sign` (the 1st AD's Sign in Person was taken for a wrong Sign button), `p17` (To Sign in title case), `pbk`, `credits` and `creditlock` were out of date. The sites were right.
 - NYU's Marsh request couldn't be downloaded while the Production Advisor was blank (its PDF has fields with an empty appearance). Older than this build. Also a director's name outside Western European letters stopped NYU's PDFs. Both in `pdfBytes`, `grove-nyuforms.js`.
 - The unused Task List code is out of `grove-nyuforms.js`.
-- Still to add to this file, from the Ledger: IM11 and IM12 (Element Notes From Script Desk, a chat of its own) and IM13 (with Hub and Producer Hat).
+- IM11 and IM12 (Element Notes From Script Desk) are live, above. IM13 is there too, for Hub and Producer Hat.
 
 **Tested (cloud harness, never her account):** new, at 1440, 1280 and 390: `s10` 70 · `s10two` 15 (saved by 306fd3c, then two people; about two seconds to the other screen). At 1440 and 390: `s10blank` 35. Older, at 1440: pbk 147, cpl 111, cpl2 28, nyr 7, clr 5, forms2 66, sign 148, rights 81, rights2 12, deliv 90, credits 152, creditlock 8, creditsblank 13, music 75, wrtest 74, wbtest 75, dpr 104, needs 53, cast18 17, casprints 111, hublogic 50, nyufill 5, ssf15 94, hat3 224, hatblank 22, p17 17. The private test film: every page twice at 1440 and 390, both drafts imported. NYU's own Location Agreement, Condition Report, both Marsh requests, CSI request and Weapons form, filled and read (kept out of this repo).
 **Not tested:** Safari, a real iPhone, printing on paper, NYU's Safety Plan file itself (only a stand-in), and the blanks uploaded in Schools on her account.
