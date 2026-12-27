@@ -1,4 +1,4 @@
-# 2A · Schedule and Squeeze check, item by item (Dec 27, 2026). NOT APPROVED YET: waiting for Arsh Dhillon's notes.
+# 2A · Schedule and Squeeze check, item by item (Dec 27, 2026). APPROVED by Arsh Dhillon (Dec 27, 4:45 AM, "approved").
 Schedule against fix-3, The Squeeze against fix-5 section 15. "In the Mock" = drawn and working here. "Built Later" = no drawing needed, or not in this mock.
 
 ## Her answers in this chat
@@ -45,9 +45,10 @@ Schedule against fix-3, The Squeeze against fix-5 section 15. "In the Mock" = dr
 ## Drawn the old way, now as the live site has it
 Strip colors and banner colors · Featured Extras (was Day Players) · category names, order and colors · the day's Date opens the Calendar · banner length in hours and minutes · the scene panel's Script tab, Setting and Key Requirements, Questions, Suggested from the Script · small words in titles · Free Contingency.
 
-## Found while testing, for the builds
+## Found while testing, for the builds (ledger rows GS61 to GS65)
 - Typing in a field and then clicking another control: the redraw could swallow that click. Fixed in both mocks; the builds must redraw after the click lands.
 - Light no longer offers a fix on a day that is already shot.
+- Live, Reopen on a decision leaves the Brief's notes and any applied changes in place.
 - Live, Producer's Brief at 1440 with the panel open: "open item ›" runs past the end of its row.
 - Script Desk already draws strips in The Grove's Strip Colors. No read of The Grove's shoot days was found in Shot Plot, so a waiting move does not reach it.
 
