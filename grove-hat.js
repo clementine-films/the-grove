@@ -1313,7 +1313,7 @@
   const limEl=(o,src,re)=>o.el.find(x=>x.src===src||re.test(x.n));
   const protOf=(o,ids,scs)=>({el:ids.map(id=>elOf(o,id)).filter(x=>x&&['Fixed','Protect'].includes(x.tier)).sort((p,q)=>(impOf(o,q)||0)-(impOf(o,p)||0)).slice(0,3).map(x=>x.id),sc:(scs||[]).map(String)});
   const roleOf=re=>crewWith(re);
-  const ad1=()=>roleOf(/^(1st ad|first ad|1st assistant director)$/i);
+  const ad1=()=>roleOf(GrovePeople.AD1);
   const gaffer=()=>roleOf(/^gaffer$/i);
   const ppName=id=>{if(!id)return '';return safe(()=>{const p=GrovePeople.get(id);return p?GrovePeople.nameOf(p)||'':''},'')||''};
   const leadOf=dept=>{const L=safe(()=>H().get('needs').d.lead[dept],null)||[];return L.length?ppName(L[0]):''};

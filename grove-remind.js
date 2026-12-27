@@ -137,7 +137,7 @@
       h+=`<div class="rm-card"><h3>Who Sees What</h3><div class="row"><select class="cs-sel" onchange="GroveRemind.who('d',this.value)" aria-label="Day">${ks.map(d=>`<option value="${d}" ${d===whoD?'selected':''}>Day ${d}</option>`).join('')}</select>
         <select class="cs-sel" onchange="GroveRemind.who('p',this.value)" aria-label="Person">${['Master','Cast','Crew'].map(t=>{const L=R.filter(x=>x.sheet===t);return L.length?`<optgroup label="${t}">${L.map(x=>`<option value="${e(x.id)}" ${x.id===whoP?'selected':''}>${e(x.name||'Unnamed')}${x.sub?' · '+e(x.sub):''}</option>`).join('')}</optgroup>`:''}).join('')}</select></div>`;
       if(!rc)h+=`<p>No one is working Day ${whoD} yet. Add people in People.</p>`;
-      else{const L=forSheet(M,rc);h+=`<p>${e(rc.sheet)} sheet · ${L.length?`${L.length} printed`:'No reminders on this sheet'}</p>${L.length?`<ol>${L.map(x=>`<li>${x.safety?'<b>Safety:</b> ':''}${e(x.txt)}</li>`).join('')}</ol>`:''}`}
+      else{const L=window.GroveSheets&&GroveSheets.remList?GroveSheets.remList(M,rc):forSheet(M,rc);h+=`<p>${e(rc.sheet)} sheet · ${L.length?`${L.length} printed`:'No reminders on this sheet'}</p>${L.length?`<ol>${L.map(x=>`<li>${x.safety?'<b>Safety:</b> ':''}${e(x.txt)}</li>`).join('')}</ol>`:''}`}
       h+=`</div>`}
     const ed=canEdit();const all=cfg().all;
     h+=`<div class="rm-card"><h3>Master Sheet Shows</h3><div class="cs-seg"><button class="${all?'on':''}" ${dis()} onclick="GroveRemind.master(true)">Every reminder</button><button class="${all?'':'on'}" ${dis()} onclick="GroveRemind.master(false)">Only its own</button></div>

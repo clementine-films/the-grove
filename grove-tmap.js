@@ -114,7 +114,7 @@
     const dl=Math.max(.0016,(n-s)),dn=Math.max(.002,(ea-w));pad=pad??.22;return {n:n+dl*pad,s:s-dl*pad,w:w-dn*pad,e:ea+dn*pad}}
   const dist=(a,b)=>{const R=6371000,t=Math.PI/180;const x=(b.lo-a.lo)*t*Math.cos((a.la+b.la)/2*t),y=(b.la-a.la)*t;return Math.sqrt(x*x+y*y)*R};
   function homeView(){let la=40.7128,lo=-74.006;try{const c=((typeof P!=='undefined'&&P)||{}).cal||{};if(c.lat&&c.lng){la=+c.lat;lo=+c.lng}}catch(x){}return {n:la+.012,s:la-.012,w:lo-.02,e:lo+.02}}
-  function fitAll(M){const S_=M.pins.filter(p=>p.ll).map(p=>p.ll);if(!S_.length){const P_=M.places.filter(p=>p.ll).map(p=>p.ll);return boundsOf(P_)||homeView()}
+  function fitAll(M){const S_=M.pins.filter(p=>p.ll).map(p=>p.ll);if(!S_.length){/* no set found yet: the area around what was, never one building (CT34) */const P_=M.places.filter(p=>p.ll).map(p=>p.ll);const b=boundsOf(P_);if(!b)return homeView();const la=(b.n+b.s)/2,lo=(b.w+b.e)/2,h=Math.max((b.n-b.s)/2,.02),w=Math.max((b.e-b.w)/2,.027);return {n:la+h,s:la-h,w:lo-w,e:lo+w}}
     const near=M.places.filter(p=>p.ll&&!p.ty.includes('hosp')&&S_.some(s=>dist(s,p.ll)<350)).map(p=>p.ll);return boundsOf(S_.concat(near),.12)}
 
   // ---------- symbols (black on white: they read the same in black and white)
@@ -238,29 +238,33 @@
   function sizeFor(d){const M=model(d);return hasMap(M)&&!offDay(M)?sizeOf(M):null}
 
   // ---------- geocoding (OpenStreetMap Nominatim, one request a second, remembered per address)
-  const Q=[];let qRun=false;const asked=new Set();
+  const Q=[];let qRun=false,down=0;const asked=new Set();
+  // CT25: a lookup that couldn't be made is never kept as Not Found; it's tried again when the Map is next drawn, a minute later at the soonest.
+  // An address that really wasn't found is asked for again a day later. One kept before Dec 27 (no v) may have been either, so it's asked for once more
+  const stale=g=>!!g.miss&&(!g.v||Date.now()-(g.at||0)>864e5);
   function cleanAddr(a){return String(a||'').replace(/\([^)]*\)/g,' ').replace(/^\s*(empty lot|lot|corner|parking lot)?\s*(across (the street )?from|corner of|next to|behind|in front of|near|off|outside)\s+/i,'').replace(/\s*&\s*/g,' and ').replace(/\s+/g,' ').trim()}
-  function need(M){if(!canEdit())return;const G=geo();for(const it of M.pins.concat(M.places)){if(!it.addr||it.ll||(it.kind!=='pin'&&!it.auto))continue;const k=gk(it.addr);if(!k||G[k]||asked.has(k))continue;asked.add(k);Q.push({k,a:it.addr})}run()}
+  function need(M){if(!canEdit()||Date.now()<down)return;const G=geo();for(const it of M.pins.concat(M.places)){if(!it.addr||it.ll||(it.kind!=='pin'&&!it.auto))continue;const k=gk(it.addr);if(!k||(G[k]&&!stale(G[k]))||asked.has(k))continue;asked.add(k);Q.push({k,a:it.addr})}run()}
   async function run(){if(qRun)return;qRun=true;try{while(Q.length){const j=Q.shift();let v=homeView();
         try{if(day!=null){const M=model(day);const L=M.pins.concat(M.places).filter(x=>x.ll).map(x=>x.ll);if(L.length)v=boundsOf(L,0)}}catch(x){}
         const c={la:(v.n+v.s)/2,lo:(v.w+v.e)/2};const span=Math.max(.06,Math.abs(v.n-v.s)*3,Math.abs(v.e-v.w)*3);
-        const vb=`${c.lo-span},${c.la+span},${c.lo+span},${c.la-span}`;const q=encodeURIComponent(cleanAddr(j.a));let hit=null;
+        const vb=`${c.lo-span},${c.la+span},${c.lo+span},${c.la-span}`;const q=encodeURIComponent(cleanAddr(j.a));let hit=null,bad=false;
         for(const b of ['&bounded=1','']){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&viewbox=${vb}${b}&q=${q}`,{headers:{'Accept-Language':'en'}});
-            const L=await r.json();if(L&&L[0]){hit={la:+L[0].lat,lo:+L[0].lon};break}}catch(x){break}await new Promise(r=>setTimeout(r,1100))}
-        putGeo(j.k,hit?Object.assign(hit,{at:Date.now()}):{miss:1,at:Date.now()});await new Promise(r=>setTimeout(r,1100))}}finally{qRun=false}}
+            if(!r.ok)throw 0;const L=await r.json();if(!Array.isArray(L))throw 0;if(L[0]){hit={la:+L[0].lat,lo:+L[0].lon};break}}catch(x){bad=true;break}await new Promise(r=>setTimeout(r,1100))}
+        if(bad){down=Date.now()+6e4;asked.delete(j.k);for(const q of Q)asked.delete(q.k);Q.length=0;break}
+        putGeo(j.k,hit?Object.assign(hit,{at:Date.now()}):{miss:1,v:2,at:Date.now()});await new Promise(r=>setTimeout(r,1100))}}finally{qRun=false}}
 
   // ---------- typed addresses: up to 5 matches, nothing placed until one is picked
   let hits=null;
   async function find(k,t){if(!t){hits=null;side();return}hits={k,t,L:null};side();let v=homeView();
     try{const M=model(day);const L=M.pins.concat(M.places).filter(x=>x.ll&&x.key!==k).map(x=>x.ll);if(L.length)v=boundsOf(L,0)}catch(x){}
     const c={la:(v.n+v.s)/2,lo:(v.w+v.e)/2};const sp=Math.max(.06,Math.abs(v.n-v.s)*3,Math.abs(v.e-v.w)*3);
-    let L=[];try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=us&viewbox=${c.lo-sp},${c.la+sp},${c.lo+sp},${c.la-sp}&q=${encodeURIComponent(cleanAddr(t))}`,{headers:{'Accept-Language':'en'}});L=await r.json()}catch(x){L=[]}
-    if(!hits||hits.k!==k||hits.t!==t)return;hits.L=(L||[]).map(o=>({la:+o.lat,lo:+o.lon,n:String(o.display_name||'').split(',').slice(0,4).join(',')}));side()}
+    let L=[],bad=false;try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=us&viewbox=${c.lo-sp},${c.la+sp},${c.lo+sp},${c.la-sp}&q=${encodeURIComponent(cleanAddr(t))}`,{headers:{'Accept-Language':'en'}});if(!r.ok)throw 0;L=await r.json()}catch(x){L=[];bad=true}
+    if(!hits||hits.k!==k||hits.t!==t)return;hits.bad=bad;hits.L=(L||[]).map(o=>({la:+o.lat,lo:+o.lon,n:String(o.display_name||'').split(',').slice(0,4).join(',')}));side()}
   function pickHit(i){if(!hits||!hits.L)return;const o=hits.L[i];if(!o)return;const k=hits.k;hits=null;const ll={la:o.la,lo:o.lo};
     if(k.startsWith('pl:')&&!k.startsWith('pl:au:')){const id=k.slice(3);mut(R=>{const p=R.places.find(x=>x.id===id);if(p)p.ll=ll})}else mut(R=>{R.ll[k]=ll});
     if(map){const b=frameRect();const q=map.latLngToContainerPoint([ll.la,ll.lo]);if(q.x<b.x||q.x>b.x+b.w||q.y<b.y||q.y>b.y+b.h)map.panTo([ll.la,ll.lo])}}
   const hitsHTML=k=>{if(!hits||hits.k!==k)return '';if(!hits.L)return `<div class="tm-hits"><div class="tm-hm">Searching…</div></div>`;
-    return `<div class="tm-hits">${hits.L.map((o,i)=>`<button onclick="GroveTMap.hit(${i})">${e(o.n)}</button>`).join('')||'<div class="tm-hm">No matches. Place it on the map instead.</div>'}<a onclick="GroveTMap.hitsOff()">None of these</a></div>`};
+    return `<div class="tm-hits">${hits.L.map((o,i)=>`<button onclick="GroveTMap.hit(${i})">${e(o.n)}</button>`).join('')||`<div class="tm-hm">${hits.bad?'The search didn’t load.':'No matches. Place it on the map instead.'}</div>`}<a onclick="GroveTMap.hitsOff()">None of these</a></div>`};
 
   // ---------- first open of a day: nearby places from Locations and Travel's set operations
   function seed(d){return;/* 1.8 home 15: the places read live (liveOf); nothing is copied */const R=rec(d);if(R.seed)return;const M=model(d,R);if(!M.sets.length)return;
@@ -398,7 +402,7 @@
       ${e_?`<span class="tv-seg"><button class="${tool==='line'?'on':''}" onclick="GroveTMap.tool('line')">${tool==='line'?(lineA?'Tap the second pin':'Tap the first pin'):'Line'}</button><button class="${tool==='note'?'on':''}" onclick="GroveTMap.tool('note')">${tool==='note'?'Tap the map':'Note'}</button></span>`:''}
       <button class="tv-b" onclick="GroveTMap.fit()">Fit to sets</button>
       <label class="tm-size"><span>Prints on the call sheet</span><select ${dis} onchange="GroveTMap.size(this.value)">${['auto','q','h','x','off'].map(s=>`<option value="${s}" ${(R.size||'auto')===s?'selected':''}>${s==='auto'?'Auto · '+SIZES[auto].l:s==='off'?'Don’t print':SIZES[s].l}</option>`).join('')}</select></label>
-      <span class="sp"><button class="tv-b" onclick="GroveTMap.print()">Print map</button>${window.GroveTeam&&H()&&(H().isOwner()||((H().member&&H().member()||{}).ow||[]).includes('call'))?`<button class="tv-b" onclick="GroveTMap.share()">Share</button>`:''}</span>`;
+      <span class="sp"><button class="tv-b" onclick="GroveTMap.print()">Print map</button>${GT()&&GT().canShare()?`<button class="tv-b" onclick="GroveTMap.share()">Share</button>`:''}</span>`;
     host&&host.classList.toggle('tool',!!tool)}
   function side(){const el=document.getElementById('tmSide');if(!el||day==null)return;const M=model(day);const e_=ed();const dis=e_?'':'disabled';
     const a=JSON.stringify;const q=v=>e(a(v));

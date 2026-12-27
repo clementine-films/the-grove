@@ -15,7 +15,7 @@
   const mkSc=(ie,dn,set,loc,e8,cast,syn,o)=>Object.assign({src:'manual',ie,dn,set,loc,e8,cast,syn,story:'',pg:'',block:null,setups:null,shots:null,reh:'Movement',pace:'D · Standard',d:{},r:{}},o||{});
   const SCENES={
     1:mkSc('EXT','DAY','ORCHARD – ROWS','Orchard',8,[1,2],'June walks the rows with her father for the first time in six years. Half the trees are unpicked.',{d:{'Props':'Picking bags, ladder','Light / weather':'Overcast is fine'}}),
-    2:mkSc('EXT','DAY','ORCHARD – ROWS','Orchard',6,[1],'June climbs a ladder alone and fills a bag, badly.',{pace:'B · Simple',d:{'Props':'Ladder, picking bag'}}),
+    2:mkSc('EXT','DAY','ORCHARD – ROWS','Orchard',6,[1],'June climbs a ladder alone and fills a bag, badly.',{pace:'B · Simple',d:{'Props':'Ladder, picking bags'}}),
     3:mkSc('INT','NIGHT','FARMHOUSE – KITCHEN','Farmhouse',7,[1,2],'Over cold supper Walt says the buyer called again. June doesn\'t answer.',{d:{'Props':'Supper plates, envelope from the buyer'}}),
     4:mkSc('INT','DAY','FARMHOUSE – KITCHEN','Farmhouse',5,[2],'Walt sorts bruised apples into buckets by the sink.',{pace:'B · Simple',d:{'Props':'Buckets, 40 lb apples'}}),
     5:mkSc('EXT','DAY','FARM STAND','Farm Stand',6,[1,3],'Marisol runs the stand like she owns it. June learns the prices.',{d:{'Props':'Cash box, price board','Set dressing':'Stand dressing, crates'}}),
@@ -494,6 +494,9 @@ She reads.`};
     for(const id in BD)if(st.SEQ.shots[id])st.SEQ.shots[id].bd=BD[id];
     await GroveBoard.seed(h,st,{sd:null});
     if(window.GrovePeople)GrovePeople.seed(h,{people:JSON.parse(JSON.stringify(PEOPLE)),ops:[{id:'op~meet',type:'Crew Meet',name:'Bushwick crew meet',address:'212 Knickerbocker Ave',near:'Bushwick, BK'}]});
+    // the sample's places are made up, so an address lookup can't find them: their pins come with it (CT34)
+    {const G={'hollow creek orchard warwick ny':[41.272,-74.339],'hollow creek farmhouse warwick ny':[41.2736,-74.3372],'field lot by the barn':[41.2727,-74.3383],'route 94 farm stand warwick ny':[41.2489,-74.3806],'pulloff beside the stand':[41.249,-74.3802],'st anthony community hospital warwick':[41.2606,-74.3606]};
+      const m={};for(const k in G)m[k]={la:G[k][0],lo:G[k][1],at:Date.now()};h.put('geo',{t:'geo',ar:'call',w:['call'],d:{m}})}
     for(const k in LOCS)h.put('loc~'+k,{t:'loc',ar:'base',w:['sched','loc'],d:{k,s:LOCS[k]}});
     // DPRs: days 1 and 2 approved, day 3 filled but not approved yet
     const now=Date.now();

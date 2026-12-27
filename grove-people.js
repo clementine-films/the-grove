@@ -149,6 +149,8 @@
   // the person who is signed in, and whether they are a producer: the production's creator, a Producer on the team, or a Producer on the crew
   const meP=()=>{const h=HC(),u=window.CFAccount&&CFAccount.user();if(!h||!u)return null;const em=String(u.email||'').trim().toLowerCase();const m=(h.member&&h.member())||{};const n=String(m.n||'').trim().toLowerCase();const L=recs();
     return (em&&L.find(p=>String(contact(p.id).email||'').trim().toLowerCase()===em))||(n&&L.find(p=>String(nameOf(p)||'').trim().toLowerCase()===n))||null};
+  // CT3: every way a 1st AD's title is typed (1st AD, First AD, 1st A.D., 1st Assistant Director, First Asst. Director). The one test, for the call sheet, the DPR, safety and sign-off
+  const AD1=/^(1st|first)\s*(a\.?\s?d\.?|(assistant|asst\.?)\s+director)$/i,is1stAD=t=>AD1.test(String(t||'').trim());
   const isProducer=()=>{const h=HC();if(!h)return false;if(h.isCreator&&h.isCreator())return true;if(/producer/i.test(((h.member&&h.member())||{}).r||''))return true;const p=meP();return !!p&&(p.roles||[]).some(r=>/producer/i.test(r.title||''))};
   // on screen: the producer sees every home; a driver sees the homes on their own route; anyone sees their own
   const homeSee=(id,drv)=>{const a=homeAddr(id);if(!a)return '';if(isProducer())return a;const m=meP();return m&&(m.id===id||(drv&&m.id===drv))?a:''};
@@ -586,7 +588,7 @@
     if(ph){panel.classList.add('open');pp.innerHTML=ph}else{panel.classList.remove('open');pp.innerHTML=''}}}
 
   if(window.GroveGo&&GroveGo.view)GroveGo.view('people loc','people',()=>({tab,sel,locSel2,opSel}),o=>{({tab=tab,sel=sel,locSel2=locSel2,opSel=opSel}=o)});
-  window.GrovePeople={takeOld,canContact,milesOf,phoneFor,contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;render()},search(v){q=v;GroveKeep.calm('.gp-top input[type=search]',render)},
+  window.GrovePeople={AD1,is1stAD,takeOld,canContact,milesOf,phoneFor,contacts:()=>contactRows(),ops:()=>ops(),castNoSet:castIdSet,castType,dragC(k){dragCk=k},dropC,tab(k){tab=k;sel=null;render()},search(v){q=v;GroveKeep.calm('.gp-top input[type=search]',render)},
     pick(id){sel=id;render()},avOf,avBox,state:()=>({tab,sel,locSel2,opSel}),restore(o){if(!o)return;if(o.tab)tab=o.tab;if('sel' in o)sel=o.sel;if('locSel2' in o)locSel2=o.locSel2;if('opSel' in o)opSel=o.opSel},
     // open a person on the Roster: their own tab, their panel
     at(id){const p=get(id)||(String(id).startsWith('pp~c')?{kind:'cast'}:String(id).startsWith('pp~d')?{kind:'dp'}:{kind:'crew'});tab=p.kind==='cast'?'cast':p.kind==='dp'?'dp':'crew';sel=id;q='';render()},set,setC,castMeta,role:roleSet,roleAdd,roleDel,newCrew,del,photo,fromDir,addDir,paste,pasteGo,

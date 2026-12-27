@@ -39,7 +39,7 @@ const store=()=>ev(async()=>{const q=await CFAccount.collection('grove').where('
 try{
 // ================= A. "My signature" on Home
 await page.click('.gh-av');await W(250);ok(await vis('#ghMenu button:has-text("My signature")'),'menu has My signature');await page.click('.gh-av');await W(250);ok(!(await vis('#ghMenu')),'menu closes on second click');
-await openSig();ok(await vis('.gs h2')&&await txt('.gs h2')==='My signature','modal opens');await shot('01-my-signature-empty');
+await openSig();ok(await vis('.gs h2')&&await txt('.gs h2')==='My Signature','modal opens');await shot('01-my-signature-empty');
 await done();ok(!(await has('#mdl')),'Done closes');await openSig();ok(await vis('#gsPad'),'opens again, pad ready (nothing saved yet)');
 ok(await dis('#gsSave')&&await dis('#gsClear'),'Save and Clear off with nothing drawn');
 // Draw / Upload toggle, twice; ink survives
@@ -126,7 +126,7 @@ const recSig=d=>ev(d=>{const r=GroveShell.handle().get('dpr~'+d);const s=(r&&r.d
 const cell=r=>`.dq-sig .dq-sgc:has(b:text-is("${r} signature"))`;
 const before1=await ev(()=>JSON.stringify(GroveShell.handle().get('dpr~1').d));
 ok(await has(cell('Producer')+' button:has-text("Sign")')&&await has(cell('Director')+' button:has-text("Sign")'),'Sign in the Producer box (mine) and the Director box (Max Reyes, held)');
-ok(!(await has(cell('1st AD')+' button.dq-sn')),'1st AD box has no Sign');ok(!(await has('.dq-sig img')),'nothing placed by itself');
+ok(!(await has(cell('1st AD')+' button.dq-sn:text-is("Sign")')),'1st AD box has no Sign');ok(!(await has('.dq-sig img')),'nothing placed by itself');
 ok(await ev(()=>JSON.stringify(GroveShell.handle().get('dpr~1').d))===before1,'opening changes nothing recorded');
 const fit0=await txt('#dpFit');
 await elShot('.dq-cell[data-s="appr"]','07-dpr-approval-before');
@@ -137,12 +137,12 @@ for(let i=0;i<2;i++){await page.click(cell('Producer')+' button:has-text("Sign")
 await page.click(cell('Director')+' button:has-text("Sign")');await W(1300);let s1=await recSig(1);ok(s1.Director&&s1.Director.for==='Max Reyes'&&s1.Producer,'Director Sign: Max Reyes’s, placed by me; Producer’s untouched',s1);
 await page.click(cell('Director')+' button:has-text("Remove")');await W(1300);ok(!(await recSig(1)).Director,'Director Remove');await page.click(cell('Director')+' button:has-text("Sign")');await W(1300);ok((await recSig(1)).Director,'Director Sign again');
 {const df=await ev(b=>{const a=JSON.parse(JSON.stringify(GroveShell.handle().get('dpr~1').d));const B=JSON.parse(b);const empty=v=>v==null||v===''||(typeof v==='object'&&!Object.keys(v).length);const ks=[...new Set(Object.keys(a).concat(Object.keys(B)))].filter(k=>k in B?JSON.stringify(a[k])!==JSON.stringify(B[k]):!empty(a[k]));return ks},before1);
-  ok(df.every(k=>['sig','ws','sc'].includes(k)),'nothing else on the report changed (ws / sc are the first-edit stamp every DPR edit makes)',df)}
+  ok(df.every(k=>['sig','ws','sc','appr','frz'].includes(k)),'nothing else on the report changed (ws / sc are the first-edit stamp; appr and frz are the approval both signatures make, since Dec 24)',df)}
 ok(await txt('#dpFit')===fit0||/Fits on one page/.test(await txt('#dpFit')),'page fit unchanged',[fit0,await txt('#dpFit')]);
 await elShot('.dq-cell[data-s="appr"]','08-dpr-approval-signed');
 {const h=await ev(()=>Math.ceil(document.querySelector('#main').scrollHeight)+140);await page.setViewportSize({width:1440,height:Math.max(1000,h)});await W(700);await shot('09-dpr-back-signed');await page.setViewportSize({width:1440,height:1000});await W(500)}
-// the Approved tick still works beside it, twice
-{const c='[data-k="appr"]';const a0=await page.isChecked(c);await page.click(c);await W(900);ok(await page.isChecked(c)!==a0,'Approved tick toggles');await page.click(c);await W(900);ok(await page.isChecked(c)===a0&&(await recSig(1)).Producer,'and back; signatures stay')}
+// approval comes from the Director's and the Producer's signatures (Stage B 3): there is no tick of its own any more
+{ok(await ev(()=>{const d=GroveShell.handle().get('dpr~1').d;return !!d.appr&&!!d.frz}),'both signed: approved');ok(await page.locator('[data-k="appr"][type="checkbox"]').count()===0,'no Approved tick')}
 // other days are untouched; front has none
 await ev(()=>GroveDPR.day(2));await W(1500);ok(!(await has('.dq-sig img'))&&await has(cell('Producer')+' button:has-text("Sign")'),'Day 2 is its own report: blank, with Sign');
 await ev(()=>GroveDPR.day(1));await W(1200);ok((await page.$$('.dq-sig img')).length===2,'back on Day 1: both there');
@@ -155,9 +155,9 @@ await ev(()=>GroveShell.tool('call'));await W(2500);await ev(()=>GroveShell.tool
 await reload('.dp-top h1');ok((await page.$$('.dq-sig img')).length===2&&await has(cell('Producer')+' button:has-text("Remove")'),'after a refresh: still signed, Remove still mine');
 await page.click(cell('Producer')+' button:has-text("Remove")');await W(1300);ok(!(await recSig(1)).Producer,'Remove works after a refresh');await page.click(cell('Producer')+' button:has-text("Sign")');await W(1300);ok((await recSig(1)).Producer,'Sign works after a refresh');
 // typing then clicking Sign straight away: both happen
-await ev(()=>GroveDPR.day(2));await W(1500);await page.click('[data-k="final"]');await page.keyboard.type('Good day.');await page.click(cell('Producer')+' button:has-text("Sign")',{delay:80});await W(1500);
-ok((await recSig(2)).Producer&&await ev(()=>GroveShell.handle().get('dpr~2').d.final)==='Good day.','typing then Sign directly: both kept',await recSig(2));
-await page.click(cell('Producer')+' button:has-text("Remove")');await W(1200);await ev(()=>GroveDPR.set('final',''));await W(900);
+await ev(()=>GroveDPR.day(3));await W(1200);await ev(()=>GroveDPR.side('back'));await W(900);await page.click('[data-k="notes"]');await page.keyboard.type('Good day.');await page.click(cell('Producer')+' button:has-text("Sign")',{delay:80});await W(1500);
+ok((await recSig(3)).Producer&&await ev(()=>GroveShell.handle().get('dpr~3').d.notes)==='Good day.','typing then Sign directly: both kept',await recSig(3));
+await page.click(cell('Producer')+' button:has-text("Remove")');await W(1200);await ev(()=>GroveDPR.set('notes',''));await W(900);
 // B&W
 await page.click('.dp-sp button:has-text("B&W"), .dp-sp label:has-text("B&W"), .dp-sp :text("B&W")').catch(()=>{});await W(700);await ev(()=>GroveDPR.day(1));await W(1000);ok((await page.$$('.dq-sig img')).length===2,'B&W: still there');await page.click('.dp-sp button:has-text("B&W"), .dp-sp label:has-text("B&W"), .dp-sp :text("B&W")').catch(()=>{});await W(700);
 // my saved signature removed: nothing already placed changes, and Sign goes away

@@ -164,24 +164,32 @@
         exc:!!(pl.x||pl.call!=null||pl.rep||pl.off||pl.wrapE!=null),release:pl.wrapE!=null?pl.wrapE:release})}
     // places
     const locs=[];for(const r of scenes){const n=(S[r.sc]||{}).loc;if(!n)continue;let L=locs.find(x=>x.n===n);if(!L)locs.push(L={n,scs:[]});if(!L.scs.includes(r.lab))L.scs.push(r.lab)}
-    const visits=visitsOf(scenes);
+    const visits=visitsOf(scenes);const RN=runsOf(visits);const at=(x,a,b)=>{x.ri=runIn(RN,a);x.rj=Math.max(x.ri,runOut(RN,b));x.at=(RN[x.ri]||{}).loc||'';x.out=(RN[x.rj]||{}).loc||''};
+    // where each person starts and ends: cast from their own scenes; crew the whole day, unless their own call or wrap is after a move or before it
+    for(const x of cast.concat(dps))at(x,x.first,x.last);for(const x of crew)at(x,x.callT&&!(x.rep==='meet'&&meetOp)?x.call:null,x.wrapE);for(const x of bg){const L=splitList(x.scs),R=scenes.filter(r=>L.includes(r.lab)||L.includes(String(r.sc)));at(x,R.length?Math.min(...R.map(r=>r.start)):null,R.length?Math.max(...R.map(r=>r.end)):null)}
     const dflt=cfg().places;const places={};for(const ty of OPT){const today=c.places[ty]!==undefined;const v=today?c.places[ty]:(dflt[ty]||'');places[ty]={id:v,today,op:ops.find(x=>x.id===v)||null}}
     // sun and light
     const iso=(DAYS[d]||{}).iso;let sun=null;if(iso)try{sun=sunOf(iso)}catch(er){}
     const sunTxt=sun&&sun.rise!=null?`${clk(sun.rise)} · ${clk(sun.set)}`:'';const lightTxt=sun&&sun.golden!=null?`Golden hour ${clk(sun.golden)} · Twilight ends ${clk(sun.dusk)}`:'';
     const spots=spotsOf(d,locs,c,ops);
-    return {d,c,p,rows,scenes,onset,crewCall,meetOp,meetName:meetOp?(meetOp.name||meetOp.address||'Crew Meet'):'',meal,first,wrapStart,loadOut,release,castRep,cast,dps,bg,crew,locs,visits,places,spots,ops,
+    return {d,c,p,rows,scenes,onset,crewCall,meetOp,meetName:meetOp?(meetOp.name||meetOp.address||'Crew Meet'):'',meal,first,wrapStart,loadOut,release,castRep,cast,dps,bg,crew,locs,visits,runs:RN,places,spots,ops,
       sunTxt,lightTxt,iso,sq:seqd(d),date:(DAYS[d]||{}).date||'',wx:window.GroveWeather?GroveWeather.eff(d,c,crewCall,release):{weather:c.weather||'',hi:c.hi||'',lo:c.lo||'',feel:c.feel||'',f:{st:'none'}}}}
 
   // the day's sets, numbered by visit in shooting order: Barn, Shoulder, Barn is Set 1, 2 and 3. The one list the sheet, Travel,
   // the Map, the Movement Plan and the driver sheets number from. A new visit starts when the set changes.
   function visitsOf(scenes){const V=[];for(const r of scenes){const s=S[r.sc]||{};const set=String(s.set||s.loc||'').trim();if(!set)continue;const p=V[V.length-1];
       if(p&&p.set===set&&p.loc===(s.loc||'')){p.scs.push(r.sc);p.labs.push(r.lab);p.end=r.end;continue}V.push({n:V.length+1,set,loc:s.loc||'',scs:[r.sc],labs:[r.lab],start:r.start,end:r.end})}return V}
+  // the day's stretches, each at one location, from its visits: a day that comes back to a place has it twice. Travel's phases and company
+  // moves, and where each person starts and ends (CT17), read this one list
+  function runsOf(V){const L=[];for(const v of V||[]){if(!v.loc)continue;const q=L[L.length-1];if(q&&q.loc===v.loc){q.nums.push(v.n);q.end=v.end;continue}L.push({loc:v.loc,nums:[v.n],start:v.start,end:v.end})}return L}
+  // the stretch someone is first needed in at a time, and the last one they work in until a time
+  const runIn=(L,t)=>{if(t==null||!L.length)return 0;const i=L.findIndex(q=>t<q.end-0.01);return i<0?L.length-1:i};
+  const runOut=(L,t)=>{if(t==null||!L.length)return Math.max(0,L.length-1);let j=0;L.forEach((q,i)=>{if(q.start<t-0.01)j=i});return j};
   // the numbers a location holds on a day: "1 · 3"
   const setNos=(M,loc)=>(M.visits||[]).length>1?M.visits.filter(v=>v.loc===loc).map(v=>v.n).join(' · '):'';
 
   // ---------- who gets which sheet
-  const isMaster=x=>x.titles.some(t=>/producer/i.test(t)||/^director$/i.test(t.trim())||/^1st\s*ad$/i.test(t.trim())||/^first assistant director$/i.test(t.trim()));
+  const isMaster=x=>x.titles.some(t=>/producer/i.test(t)||/^director$/i.test(t.trim())||GP().is1stAD(t));
   function recipients(M){const out=[];const crew=M.crew.filter(x=>!x.off);
     crew.filter(isMaster).forEach(x=>out.push({id:x.id,name:x.name,sub:x.title,sheet:'Master',x}));
     M.cast.forEach(x=>out.push({id:x.id,name:x.name||castName(x.ch),sub:`${castNo(x.ck)} · ${x.ch}`,sheet:'Cast',x}));
@@ -203,6 +211,7 @@
       'Meal':M.meal?clk(M.meal.start):'—','Est. wrap':clk(M.wrapStart),'Est. release':clk(M.release),'Call label':c.label||'','Weather':(w=>[w.weather,w.hi||w.lo||w.feel?`${w.hi||'—'}° / ${w.lo||'—'}° · Feels Like ${w.feel||'—'}°`:''].filter(Boolean).join(' · '))(M.wx||c),
       'Safety note':c.safety||'','Day note':c.note||'','Walkies':c.walkies||'','Nearest trains':M.locs.map(L=>locV(M,L.n).trains).filter(Boolean).join(' · '),'Set':M.locs.map(x=>x.n).join(' · ')};
     for(const L of M.locs){const v=locV(M,L.n);o['Bathroom · '+L.n]=v.bath;o['Nearest hospital · '+L.n]=v.hosp}
+    Object.assign(o,window.GroveSheets&&GroveSheets.standLines?GroveSheets.standLines(M):{});
     for(const ty of OPT)o[ty]=M.places[ty].op?(M.places[ty].op.name||''):'';
     for(const [lab] of SPOT)o[lab]=(M.spots[lab]||[]).map(x=>x.name).filter(Boolean).join(' · ');
     if(window.GroveSheets&&GroveSheets.mealAt)o['Meal place']=GroveSheets.mealAt(M);
@@ -221,13 +230,18 @@
   const fieldOf=k=>k.startsWith('P:')?k.split(':').slice(2).join(':'):k;
   // a scene's printed details are compared only when both sheets have them: one sent before Dec 26 has only its time, and a scene that came or
   // went says so on its own line
-  const DET=/^Sc .+ · (Starts|Pages|Slugline|Synopsis|Shots)$/,skipK=(k,A,B)=>DET.test(k)&&!(k in A&&k in B);
+  const DET=/^Sc .+ · (Starts|Pages|Slugline|Synopsis|Shots)$/,skipK=(k,A,B)=>k==='_S'||(DET.test(k)&&!(k in A&&k in B))||(isStand(k)&&!('_S' in A&&'_S' in B));
+  // CT5: the safety officer, hazard lines, cover set and standing note. '_S' marks a sheet that kept them, so one sent before Dec 27 never reads
+  // as changed by them, and on one that did a hazard added or taken off afterwards still does
+  function isStand(k){return k==='Safety officer'||k==='Cover set'||k==='Standing note'||/^Hazard · /.test(k)}
+  // CT3: a sheet sent as a Crew sheet to a 1st AD whose title wasn't read as one is compared as what it was
+  const sentAs=(M,rc,s)=>{if(rc.sheet!=='Master'||!rc.x.titles.every(t=>!/producer|^director$/i.test(t.trim())))return rc;const L=(M.c.hist||[]).filter(h=>h.id===rc.id&&h.at===s.at);const k=L.length&&L[L.length-1].sheet;return k==='Crew'?Object.assign({},rc,{sheet:'Crew'}):rc};
   const personOf=k=>k.startsWith('P:')?k.split(':')[1]:null;
 
   // ---------- what changed since each person's sheet was sent
   function diffs(M){const c=M.c;const R=recipients(M);const byId=Object.fromEntries(R.map(r=>[r.id,r]));const items={};const gone=[];
-    for(const pid in c.sent){const s=c.sent[pid];const rc=byId[pid];if(!rc){gone.push(pid);continue}const now=sheetLines(M,rc);const was=snapNow(s.snap);
-      for(const k of new Set([...Object.keys(was),...Object.keys(now)])){if(k==='_R'||skipK(k,was,now))continue;if(k in now&&!(k in was)&&!/^Sc /.test(k)&&!(/^R:/.test(k)&&'_R' in was))continue;if(/^R:/.test(k)&&!('_R' in was))continue;const A=was[k]??'',B=now[k]??'';if(A===B)continue;if(k==='Weather'&&!['weather','hi','lo','feel'].some(z=>String(c[z]||'').trim()))continue;
+    for(const pid in c.sent){const s=c.sent[pid];const rc=byId[pid];if(!rc){gone.push(pid);continue}const now=sheetLines(M,sentAs(M,rc,s));const was=snapNow(s.snap);
+      for(const k of new Set([...Object.keys(was),...Object.keys(now)])){if(k==='_R'||skipK(k,was,now))continue;if(k in now&&!(k in was)&&!/^Sc /.test(k)&&!isStand(k)&&!(/^R:/.test(k)&&'_R' in was))continue;if(/^R:/.test(k)&&!('_R' in was))continue;const A=was[k]??'',B=now[k]??'';if(A===B)continue;if(k==='Weather'&&!['weather','hi','lo','feel'].some(z=>String(c[z]||'').trim()))continue;
         const it=items[k]||(items[k]={k,was:A,now:B,ppl:[]});it.ppl.push(pid)}}
     return {items:Object.values(items),gone,R}}
   // grouped into the cards shown under CHANGED SINCE SENT
@@ -320,7 +334,7 @@
       if(c.hist.length>400)c.hist=c.hist.slice(-400)})},
     resend(gk){const M=model(day);const g=groups(M).find(x=>x.key===gk);setC(day,c=>{if(!c.pend)c.pend=(c.rev||0)+1;const ppl=g?g.ppl:Object.keys(c.sent);ppl.forEach(id=>delete c.sent[id]);if(gk==='moved')c.moved=null})},
     reviewed(gk){const M=model(day);const g=groups(M).find(x=>x.key===gk);setC(day,c=>{if(gk==='moved'){c.moved=null;return}if(!g)return;const R=recipients(M);
-      for(const id of g.ppl){const s=c.sent[id];if(!s)continue;const rc=R.find(r=>r.id===id);if(!rc){delete c.sent[id];continue}const now=sheetLines(M,rc);
+      for(const id of g.ppl){const s=c.sent[id];if(!s)continue;const rc=R.find(r=>r.id===id);if(!rc){delete c.sent[id];continue}const now=sheetLines(M,sentAs(M,rc,s));
         const ks=g.kind==='day'?[g.x.k]:g.kind==='gone'?[]:g.xs.map(x=>x.k);s.snap=Object.assign({},snapNow(s.snap));ks.forEach(k=>{if(k in now)s.snap[k]=now[k];else delete s.snap[k]});
         // a person's own line that only followed the day's time (their wrap with the release) goes with it, or it would come back as a card of its own
         if(g.kind!=='person')for(const x of g.x?[g.x]:g.xs||[]){const f={'Crew call':'Call','On-set crew call':'Call','Est. release':'Wrap'}[x.k];if(f)for(const k in now)if(k.startsWith('P:')&&fieldOf(k)===f&&s.snap[k]===x.was&&now[k]===x.now)s.snap[k]=now[k]}}})},
@@ -556,7 +570,7 @@
     // sheets
     const RS=R;const lim=more?RS.length:8;const changed=new Set(G.flatMap(g=>g.ppl));
     h+=`<div class="cs-sheets"><h3>SHEETS · ${plural(RS.length,'PERSON','PEOPLE')} WORKING</h3><p>Tick Sent once you've sent that person their sheet.${M.c.pend?` Re-ticking sends Rev ${M.c.pend}.`:''}</p>
-      ${RS.length?`<div class="cs-pbtn"><button class="tv-b" onclick="GroveSheets.preview(${M.d},${a((RS.find(r=>r.sheet==='Master')||{id:'_master'}).id)})">Preview Master</button><button class="tv-b" onclick="GroveSheets.print(${M.d},'all','Call Sheets_All')">Print all sheets</button><button class="tv-b" onclick="GroveSheets.callsPreview(${M.d})">Today's Calls</button>${window.GroveSides?`<button class="tv-b" onclick="GroveSides.open(${M.d})">Print sides</button>`:''}<button class="tv-b" onclick="GroveSheets.layout('Master')">Sheet Layout</button>${GrovePrint.bwToggle()}<button class="tv-b" onclick="GroveCSVer.open(${M.d})">Sent Versions</button></div><table><thead><tr><th style="width:46px">Sent</th><th>Person</th><th>Sheet</th><th></th></tr></thead><tbody>${RS.slice(0,lim).map(r=>{const s=M.c.sent[r.id];
+      ${RS.length?`<div class="cs-pbtn"><button class="tv-b" onclick="GroveSheets.preview(${M.d},${a((RS.find(r=>r.sheet==='Master')||{id:'_master'}).id)})">Preview Master</button><button class="tv-b" onclick="GroveSheets.print(${M.d},'all','Call Sheets_All')">Print all sheets</button><button class="tv-b" onclick="GroveSheets.callsPreview(${M.d})">Today's Calls</button>${window.GroveSides?`<button class="tv-b" onclick="GroveSides.open(${M.d})">Print sides</button>`:''}<button class="tv-b" onclick="GroveSheets.layout('Master',null,${M.d})">Sheet Layout</button>${GrovePrint.bwToggle()}<button class="tv-b" onclick="GroveCSVer.open(${M.d})">Sent Versions</button></div><table><thead><tr><th style="width:46px">Sent</th><th>Person</th><th>Sheet</th><th></th></tr></thead><tbody>${RS.slice(0,lim).map(r=>{const s=M.c.sent[r.id];
         return `<tr><td><button class="cs-chk ${s?'on':''}" ${dis()} aria-label="Sent to ${e(r.name)}" onclick="GroveCall.sent(${a(r.id)})">✓</button></td><td><b>${e(r.name||'Unnamed')}</b><small>${e(r.sub)}</small></td><td>${r.sheet}${s&&s.rev?` <small style="display:inline">· Rev ${s.rev}</small>`:''}</td><td>${changed.has(r.id)?'<span class="ch">Changed since sent</span>':''}<button class="cs-pv" onclick="GroveSheets.preview(${M.d},${a(r.id)})">Preview</button></td></tr>`}).join('')}</tbody></table>
       ${RS.length>8?`<button class="mo" onclick="GroveCall.more()">${more?'Show fewer':`+ ${RS.length-8} more`}</button>`:''}`:`<p>No one is working this day yet.</p>`}</div>`;
     return h}
@@ -636,7 +650,7 @@
   // the Call Sheets side of a split (Shooting Order | Call Sheets): the same Days page, on the day the other side shows
   api.paneHTML=side=>{addCss();const h0=H();if(h0&&h0.sensCan('contact','v')&&!h0._sensOn.contact)h0.sensLoad('contact').then(()=>render());return pageHTML(side)};
   api.getDay=()=>day;api.setDay=d=>{if(d!=null)day=+d};api.getTab=()=>tab;api.setTab=k=>{if(k)tab=k};
-  api.model=model;api.visitsOf=visitsOf;api.setNos=setNos;api.dayT=dayT;api.snapNow=snapNow;api.skipK=skipK;api.recipients=recipients;api.groups=groups;api.sheetLines=sheetLines;
+  api.model=model;api.visitsOf=visitsOf;api.runsOf=runsOf;api.runIn=runIn;api.runOut=runOut;api.setNos=setNos;api.dayT=dayT;api.snapNow=snapNow;api.skipK=skipK;api.recipients=recipients;api.groups=groups;api.sheetLines=sheetLines;
   api.sentImpact=d=>{const c=cs(d);const n=Object.keys(c.sent).length;if(!n)return {sent:0,changed:0};const M=model(d);if(!M)return {sent:n,changed:0};return {sent:n,changed:new Set(groups(M).flatMap(g=>g.ppl)).size}};
   if(window.GroveGo&&GroveGo.view)GroveGo.view('call','call',()=>({day,tab}),o=>{({day=day,tab=tab}=o)});
   window.GroveCall=api;

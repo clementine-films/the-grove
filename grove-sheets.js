@@ -80,8 +80,8 @@
   let MC=null;
   function mOf(d){if(!MC)MC=new Map();if(!MC.has(d)){let M=null;try{M=GC().model(d)}catch(x){}MC.set(d,M)}return MC.get(d)}
   function nextFor(d,kind,id){for(const k of days().filter(k=>k>d)){const M=mOf(k);if(!M)continue;
-      if(kind==='cast'){const x=M.cast.find(y=>y.id===id)||M.dps.find(y=>y.id===id);if(x)return {d:k,t:x.call,where:x.rep==='meet'?M.meetName:(M.locs[0]?M.locs[0].n:'')}}
-      else{const x=M.crew.find(y=>y.id===id&&!y.off);if(x)return {d:k,t:x.call,where:x.rep==='meet'?M.meetName:(M.locs[0]?M.locs[0].n:'')}}
+      if(kind==='cast'){const x=M.cast.find(y=>y.id===id)||M.dps.find(y=>y.id===id);if(x)return {d:k,t:x.call,where:x.rep==='meet'?M.meetName:(x.at||(M.locs[0]?M.locs[0].n:''))}}
+      else{const x=M.crew.find(y=>y.id===id&&!y.off);if(x)return {d:k,t:x.call,where:x.rep==='meet'?M.meetName:(x.at||(M.locs[0]?M.locs[0].n:''))}}
       if(kind==='master')return {d:k,t:M.crewCall,where:M.meetName||(M.locs[0]?M.locs[0].n:'')}}
     return null}
 
@@ -91,15 +91,17 @@
     const nT=days().length;const c=M.c;const cast=t==='C',crewS=t==='X',master=t==='M';
     const pid=rc.id;const sentRev=c.rev?`<div class="cx-rev">REVISED · Rev ${c.rev} · ${e(clk((()=>{const d=new Date(c.revAt||Date.now());return d.getHours()*60+d.getMinutes()})()))}</div>`:'';
     const pgs=M.scenes.reduce((s,r)=>s+(r.e8||0),0);const nSc=new Set(M.scenes.map(r=>String(r.sc))).size;
-    const firstLoc=M.locs[0]?M.locs[0].n:'';const lastSc=M.scenes[M.scenes.length-1];const lastLoc=lastSc?((S[lastSc.sc]||{}).loc||firstLoc):firstLoc;
+    const firstLoc=M.locs[0]?M.locs[0].n:'';const lastSc=M.scenes[M.scenes.length-1];const lastLoc=!master&&x.out?x.out:lastSc?((S[lastSc.sc]||{}).loc||firstLoc):firstLoc;
+    // CT17: where this person starts and ends: their own first and last set, not the day's
+    const myLoc=!master&&x.at?x.at:firstLoc;
     // a Crew Meet at someone's home: the address prints only on the sheet of a person who reports there
     const mAd=M.meetOp?(!master&&x.rep==='meet'&&GP()?GP().meetAddr(M.meetOp):M.meetOp.address):'';
     const meetLine=M.meetOp?`${e(M.meetOp.name||'Crew Meet')}${mAd?' · '+e(mAd):''}`:(firstLoc?`${e(firstLoc)}${locAddr(firstLoc)?' · '+e(locAddr(firstLoc)):''}`:'TBD');
     // personal times
     const myCall=master?M.crewCall:x.call;const myWrap=cast?x.release:(x.wrapE!=null?x.wrapE:M.wrapStart);
-    const myRepTxt=master?meetLine:(x.rep==='meet'&&M.meetOp?meetLine:(firstLoc?`${e(firstLoc)}${locAddr(firstLoc)?' · '+e(locAddr(firstLoc)):''}`:'Set'));
+    const myRepTxt=master?meetLine:(x.rep==='meet'&&M.meetOp?meetLine:(myLoc?`${e(myLoc)}${locAddr(myLoc)?' · '+e(locAddr(myLoc)):''}`:'Set'));
     // header
-    const dir=titled(M,/^director$/i),prod=titled(M,/producer/i),ad=titled(M,/^(1st\s*ad|first assistant director)$/i);
+    const dir=titled(M,/^director$/i),prod=titled(M,/producer/i),ad=titled(M,GP().AD1);
     const co=[L.company,L.program].filter(x=>String(x||'').trim()).map(e).join(' | ');
     const office=String(L.office||'').split('\n').map(s=>s.trim()).filter(Boolean);
     const left=`<div class="cx-hl">${co?`<b>${co}</b><br>`:''}Director: ${tbd(dir.join(', '))}<br>Producer(s): ${tbd(prod.join(', '))}<br>1st AD: ${tbd(ad.join(', '))}${office.length?`<div class="cx-off">${office.map(e).join('<br>')}</div>`:''}</div>`;
@@ -139,7 +141,7 @@
         const SP=M.spots||{};const spot=(lab,n)=>{const L=SP[lab]||[];const t=L.find(x=>x.today);const x=t?L.filter(y=>y.today):L.filter(y=>y.loc===n);return x.map(y=>[y.name,y.addr&&y.addr!==y.name?y.addr:''].filter(Boolean).join(' · ')).filter(Boolean).join(' · ')};
         return S_('loc',`<table class="cx-t">${TH(['Set Location','Holding / Bathroom','Nearest Hospital','Parking / Transit','Scene(s)'])}<tbody>${M.locs.map(Lc=>{const o=(LOCS||{})[Lc.n]||{};const v=locBits(M,Lc.n);
           return `<tr><td><b>${GC().setNos(M,Lc.n)?'Set '+GC().setNos(M,Lc.n)+' · ':''}${e(Lc.n)}</b>${o.address?'<br>'+e(o.address):''}</td><td>Holding: ${tbd(spot('Holding',Lc.n))}<br>Bathroom: ${tbd(v.bath)}</td><td>${tbd(v.hosp)}</td><td>${e([spot('Parking',Lc.n),v.trains].filter(Boolean).join(' · '))||'TBD'}</td><td><b>${e(Lc.scs.join(', '))}</b></td></tr>`}).join('')}</tbody></table>`)},
-      rem(){let list=[];try{list=GR()?GR().forSheet(M,rc,{noSafe:L.safe===false}):[]}catch(er){}if(L.standing)list.push({txt:L.standing});if(L.cover!==false&&window.coverLine){const cv=coverLine(M.d);if(cv)list.push({txt:cv})}if(!list.length)return '';
+      rem(){const list=remList(M,rc,L);if(!list.length)return '';
         return S_('rem',`<div class="cx-rem">${list.map(r=>r.safety?`<div><b>⚠  ${e(r.txt)}</b></div>`:`<div>${e(r.txt)}</div>`).join('')}</div>`)},
       sched(){const W=[6,4.5,15,12,22,5,5,6,10.5,14];const lt2=L.letters?!!L.letters[t]:!cast;
         const rows=M.rows.map(r=>{if(r.kind==='SCENE'){const s=S[r.sc]||{};const col=`background:${stripColor(s)}`;
@@ -197,6 +199,13 @@
     const xMap=TMr&&TMr.size==='x'&&secOn(L,'map',t)?`<div class="prbreak"></div><div class="cx" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}"><div class="cx-backhd">${e(PROD.title||'')}  ·  Day ${M.d}  ·  Map</div>${S_('map',TMr.html)}</div>`:'';
     return `<section class="prpage portrait"><div class="cx${L.compact?' cmp':''}" style="--th:${th};--lt:${lt};--hi:${hiC};--md:${md}">${h.replace('<div class="prbreak"></div>','</div><div class="prbreak"></div><div class="cx" style="--th:'+th+';--lt:'+lt+';--hi:'+hiC+';--md:'+md+'" data-c="'+(L.compact?1:0)+'">')}</div>${xMap}</section>`}
 
+  // what Reminders prints on one person's sheet, in order (CT6: Who Sees What reads this too). Nothing when the section is off that sheet
+  function remList(M,rc,L){L=L||lay();if(!secOn(L,'rem',rc.sheet==='Master'?'M':rc.sheet==='Cast'?'C':'X'))return [];let list=[];try{list=GR()?GR().forSheet(M,rc,{noSafe:L.safe===false}):[]}catch(er){}
+    if(L.standing)list.push({txt:L.standing});if(L.cover!==false&&window.coverLine){const cv=coverLine(M.d);if(cv)list.push({txt:cv})}return list}
+  // CT5: the same lines as a sent sheet keeps them ('_S' says it did)
+  function standLines(M){const L=lay();const o={_S:'1','Safety officer':'','Cover set':'','Standing note':String(L.standing||'').trim()};
+    try{if(L.safe!==false&&window.GroveSafety)for(const x of GroveSafety.sheetLines(M.d,M.c).on){if(x.key==='off'){o['Safety officer']=x.txt;continue}const [sc,...k]=x.key.split('|');o[`Hazard · Sc ${sc} · ${x.lab||k.join('|')}`]=x.txt}}catch(er){}
+    if(L.cover!==false&&window.coverLine)o['Cover set']=coverLine(M.d)||'';return o}
   // where lunch is: the day's Lunch place on its Map, and where it's picked up. A line typed under Meal stays until it's cleared
   function lunchOf(d){let x=null;try{x=window.GroveTMap&&GroveTMap.lunch?GroveTMap.lunch(d):null}catch(er){}if(!x)return {n:'',full:''};
     const at=[x.name,x.addr&&x.addr!==x.name?x.addr:''].filter(Boolean).join(' · ');return {n:x.name||x.addr||'',full:[at,x.pick?'Pick up at '+x.pick:''].filter(Boolean).join(' · ')}}
@@ -206,18 +215,18 @@
   // ---------- Today's Calls (Dec 6): everyone working the day, their call and where they report. Portrait, sheet theme.
   function callsHTML(M,L){L=L||lay();const th=L.theme||'#bd5103',lt=tint(th,0.86),md=tint(th,0.68);const c=M.c;
     const firstLoc=M.locs[0]?M.locs[0].n:'';
-    const where=r=>{if(r==='meet'&&M.meetOp)return `<b>${e(M.meetOp.name||'Crew Meet')}</b>${M.meetOp.address?'<br>'+e(M.meetOp.address):''}`;
+    const where=(r,at)=>{const firstLoc=at||(M.locs[0]?M.locs[0].n:'');if(r==='meet'&&M.meetOp)return `<b>${e(M.meetOp.name||'Crew Meet')}</b>${M.meetOp.address?'<br>'+e(M.meetOp.address):''}`;
       return firstLoc?`<b>Set · ${e(firstLoc)}</b>${locAddr(firstLoc)?'<br>'+e(locAddr(firstLoc)):''}`:'<b>Set</b>'};
     const byCall=(x,y)=>(x.call??9e9)-(y.call??9e9)||String(x.name||'').localeCompare(String(y.name||''));
     const groups=[];const on=M.crew.filter(y=>!y.off);
     const CO=crewOrder(on,L);const order=CO.seq;const by={};on.forEach(y=>{const dp=CO.of[y.id]||'CREW';(by[dp]=by[dp]||[]).push(y)});
-    order.concat(Object.keys(by).filter(k=>!order.includes(k))).filter(dp=>by[dp]).forEach(dp=>groups.push({hd:CO.name(dp),rows:by[dp].sort(byCall).map(y=>({name:y.name,role:y.titles.join(' / '),call:y.call,rep:y.rep,note:y.wrapE!=null?'Early wrap '+clk(y.wrapE):''}))}));
-    if(M.cast.length)groups.push({hd:'CAST',rows:M.cast.slice().sort(byCall).map(y=>({name:y.name||castName(y.ch),role:`${y.ck?y.ck+' · ':''}${y.ch||''}`,call:y.call,rep:y.rep,note:[y.hmu!=null?'Wdrb / HMU '+clk(y.hmu):'',y.onset!=null?'On set '+clk(y.onset):'',y.minor?'Minor':''].filter(Boolean).join(' · ')}))});
-    if(M.dps.length)groups.push({hd:'FEATURED EXTRAS',rows:M.dps.slice().sort(byCall).map(y=>({name:y.name||castName(y.role),role:y.role||'',call:y.call,rep:y.rep,note:y.onset!=null?'On set '+clk(y.onset):''}))});
-    if(M.bg.length)groups.push({hd:'BACKGROUND',rows:M.bg.map(y=>({name:`${y.qty?e(y.qty)+' × ':''}${y.desc||'Background'}`,role:y.scs?'Sc '+y.scs:'',call:y.call,rep:y.rep,note:y.rem||'',raw:1}))});
+    order.concat(Object.keys(by).filter(k=>!order.includes(k))).filter(dp=>by[dp]).forEach(dp=>groups.push({hd:CO.name(dp),rows:by[dp].sort(byCall).map(y=>({name:y.name,role:y.titles.join(' / '),call:y.call,rep:y.rep,at:y.at,note:y.wrapE!=null?'Early wrap '+clk(y.wrapE):''}))}));
+    if(M.cast.length)groups.push({hd:'CAST',rows:M.cast.slice().sort(byCall).map(y=>({name:y.name||castName(y.ch),role:`${y.ck?y.ck+' · ':''}${y.ch||''}`,call:y.call,rep:y.rep,at:y.at,note:[y.hmu!=null?'Wdrb / HMU '+clk(y.hmu):'',y.onset!=null?'On set '+clk(y.onset):'',y.minor?'Minor':''].filter(Boolean).join(' · ')}))});
+    if(M.dps.length)groups.push({hd:'FEATURED EXTRAS',rows:M.dps.slice().sort(byCall).map(y=>({name:y.name||castName(y.role),role:y.role||'',call:y.call,rep:y.rep,at:y.at,note:y.onset!=null?'On set '+clk(y.onset):''}))});
+    if(M.bg.length)groups.push({hd:'BACKGROUND',rows:M.bg.map(y=>({name:`${y.qty?e(y.qty)+' × ':''}${y.desc||'Background'}`,role:y.scs?'Sc '+y.scs:'',call:y.call,rep:y.rep,at:y.at,note:y.rem||'',raw:1}))});
     const n=groups.reduce((t,g)=>t+(g.hd==='BACKGROUND'?g.rows.reduce((u,r,i)=>u+(+M.bg[i].qty||1),0):g.rows.length),0);
     const hasNote=groups.some(g=>g.rows.some(r=>r.note));
-    const rows=groups.map(g=>`<tr class="cx-dh"><td colspan="${hasNote?5:4}">${e(g.hd)}  ·  ${g.rows.length}</td></tr>`+g.rows.map(r=>`<tr><td><b>${r.raw?r.name:e(r.name||'TBD')}</b></td><td>${e(r.role)}</td><td style="white-space:nowrap!important"><b>${clk(r.call)}</b></td><td>${where(r.rep)}</td>${hasNote?`<td>${e(r.note)}</td>`:''}</tr>`).join('')).join('');
+    const rows=groups.map(g=>`<tr class="cx-dh"><td colspan="${hasNote?5:4}">${e(g.hd)}  ·  ${g.rows.length}</td></tr>`+g.rows.map(r=>`<tr><td><b>${r.raw?r.name:e(r.name||'TBD')}</b></td><td>${e(r.role)}</td><td style="white-space:nowrap!important"><b>${clk(r.call)}</b></td><td>${where(r.rep,r.at)}</td>${hasNote?`<td>${e(r.note)}</td>`:''}</tr>`).join('')).join('');
     const W=hasNote?[22,19,9,30,20]:[26,24,10,40];
     const h=`${c.rev?`<div class="cx-rev">REVISED · Rev ${c.rev}</div>`:''}<div class="cx-head" style="grid-template-columns:1fr 1.4fr 1fr"><div class="cx-hl">${[L.company,L.program].filter(x=>String(x||'').trim()).map(e).join(' | ')||''}</div>
       <div class="cx-hc"><div class="cx-bar" style="background:${th}">TODAY'S CALLS</div><div class="cx-ttl" style="background:${lt};color:${th}">${e(PROD.title||'Untitled')}</div><div class="cx-k">CREW CALL</div><div class="cx-big">${clk(M.crewCall)}</div><div class="cx-sub" style="color:${th}">${n} working  ·  Shooting call ${clk(M.first?M.first.start:null)}</div></div>
@@ -240,7 +249,7 @@
   function deptMatch(cat,dept){const D=String(dept||'').toUpperCase();if(String(cat).toUpperCase()===D)return true;return DMAP.some(([re,d])=>re.test(cat)&&d===D)}
   // seen live Dec 20: an element typed in the breakdown and the same one in the element list printed twice: one line per category + name
   const K=(cat,nm)=>String(cat||'').trim().toLowerCase()+'|'+String(nm||'').trim().toLowerCase();
-  function elements(M){const out={};const skip=/^(cast|background|featured extras?|extras|production notes|permit \/ insurance)$/i;
+  function elements(M){const out={};const skip=/^(cast|background|featured extras?|extras|production notes|permit \/ insurance|light \/ weather)$/i;
     for(const r of M.scenes){const s=S[r.sc]||{};
       for(const [cat,v] of Object.entries(s.d||{})){if(skip.test(cat))continue;String(v||'').split(/\s*[,;·\n]\s*/).map(t=>t.trim()).filter(Boolean).forEach(nm=>{const id=K(cat,nm);const o=out[id]||(out[id]={cat,name:nm,scs:[],qty:'',notes:'',for:'',at:r.start});o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)})}for(const eid of s.els||[]){const x=(typeof EL==='object'&&EL||{})[eid];if(!x||skip.test(x.cat||''))continue;const id=K(x.cat||'',x.name||'');const o=out[id]||(out[id]={cat:x.cat||'',name:x.name||'',scs:[],qty:x.qty||'',notes:x.notes||'',for:'',at:r.start});if(!o.qty&&x.qty)o.qty=x.qty;if(!o.notes&&x.notes)o.notes=x.notes;o.at=Math.min(o.at,r.start);if(!o.scs.includes(r.lab))o.scs.push(r.lab)}}
     try{if(window.GrovePlace)GrovePlace.elements(M).forEach(o=>{out['pl|'+o.k]=o})}catch(x){}
@@ -252,26 +261,28 @@
     const vs=(F.plan.veh||[]);const own=F.people.filter(o=>['set','meetown'].includes((R.P[o.id]||{}).way));if(!vs.length&&!own.length)return '';
     const first=n=>String(n||'').split(' ')[0];const both=inn&&home;
     // the producer's copy carries the home addresses; anyone else's says whose home it is
-    const at=(s,V)=>GT().placeText(s,{prod:1});const setN=(L,i)=>'Set'+(L&&L.length>1?' '+L[i].n:'');
+    const at=(s,V)=>GT().placeText(s,{prod:1});const setR=(i,out)=>{const q=F.runs[i];return 'Set'+(F.visits.length>1&&q?' '+(out?q.nums[q.nums.length-1]:q.nums[0]):'')};
+    // CT21: a rideshare has no driver of ours: it says who rides
+    const riders=V=>V.aboard.map(o=>o.name).join(', ');
     let h='';
     if(inn){if(both)h+=`<div class="mv-sh">GETTING IN</div>`;
       vs.forEach((v,i)=>{const V=R.V[v.id];if(!V)return;const col=v.color||VCOL[i%VCOL.length];const times=V.ar&&V.ar[0]!=null?V.ar.slice():[];if(!times.length&&V.dep!=null){let t=V.dep;times.push(t);V.segs.forEach(m=>{t+=m||0;times.push(t)})}
-      const stops=V.stops.map((s,j)=>{const who=s.kind==='pick'?s.who.map(o=>first(o.name)).join(', '):s.kind==='set'?'':j===0?(V.aboard.filter(o=>!V.picks.includes(o)).map(o=>first(o.name)).join(', ')):'';
+      const stops=V.stops.map((s,j)=>{const who=s.kind==='set'?'':(s.who||[]).map(o=>first(o.name)).join(', ');
         // the place's own name is the label; a kind label only where it adds something
-        const lab=s.kind==='set'?setN(F.visits,0):s.kind==='pick'?'Pick up':s.kind==='meet'?'':'Start';
+        const lab=s.kind==='set'?setR(V.di,0):s.kind==='pick'?'Pick up':s.kind==='meet'?'':'Start';
         return `<div class="mv-st"><div class="mv-dot" style="border-color:${col}${s.kind==='set'||j===0?';background:'+col:''}"></div><div class="mv-t">${clk(times[j])}</div>${lab?`<div class="mv-l">${lab}</div>`:''}<div class="mv-a">${e(at(s,V)||'TBD')}</div>${who?`<div class="mv-w">${e(who)}</div>`:''}</div>${j<V.stops.length-1?`<div class="mv-leg" style="background:${col}"><span>${V.segs[j]!=null?V.segs[j]+' min':'? min'}</span></div>`:''}`}).join('');
-      h+=`<div class="mv-v"><div class="mv-h" style="border-left:6px solid ${col}"><b>${e(v.name||'Vehicle')}</b>  ·  ${V.drv?'Driver '+e(V.drv.name):'Driver TBD'}  ·  ${V.aboard.length}${v.seats?' / '+v.seats:''} seats${V.arr!=null?`  ·  Arrives ${clk(V.arr)}`:''}</div><div class="mv-row">${stops}</div></div>`});
+      h+=`<div class="mv-v"><div class="mv-h" style="border-left:6px solid ${col}"><b>${e(v.name||'Vehicle')}</b>  ·  ${v.kind==='Rideshare'?e(riders(V)||'No rider yet'):(V.drv?'Driver '+e(V.drv.name):'Driver TBD')+`  ·  ${V.aboard.length}${v.seats?' / '+v.seats:''} seats`}${V.arr!=null?`  ·  Arrives ${clk(V.arr)}`:''}</div><div class="mv-row">${stops}</div></div>`});
       // everyone getting there their own way: one row per way, place and time, never a paragraph
-      if(own.length){const G={};for(const o of own){const r=R.P[o.id];const meet=r.way==='meetown';const k=[r.reach,meet?'m':'s',String(r.mode||''),meet?r.arrive:''].join('|');(G[k]=G[k]||{r,meet,ps:[]}).ps.push(o)}
-        const rows=Object.values(G).sort((a,b)=>(a.r.reach??1e9)-(b.r.reach??1e9)||(a.meet?0:1)-(b.meet?0:1));const any2=rows.some(g=>g.meet&&g.r.arrive!=null);
-        h+=`<table class="mv-own"><thead><tr><th>Be there by</th><th>Where</th><th>How</th>${any2?'<th>At set</th>':''}<th>Who</th></tr></thead><tbody>${rows.map(g=>`<tr><td class="n">${clk(g.r.reach)}</td><td class="k">${g.meet?'Crew Meet':'Set'}</td><td class="k">${e(g.r.mode||'Own way')}</td>${any2?`<td class="k">${g.meet&&g.r.arrive!=null?clk(g.r.arrive):''}</td>`:''}<td><b>${g.ps.length}</b>  ·  ${g.ps.map(o=>e(o.name)).join(', ')}</td></tr>`).join('')}</tbody></table>`}}
+      if(own.length){const G={};for(const o of own){const r=R.P[o.id];const meet=r.way==='meetown';const k=[r.reach??r.by,meet?'m':'s'+(o.ri||0),String(r.mode||''),meet?r.arrive:''].join('|');(G[k]=G[k]||{r,meet,ri:o.ri||0,ps:[]}).ps.push(o)}
+        const rows=Object.values(G).sort((a,b)=>(a.r.reach??a.r.by??1e9)-(b.r.reach??b.r.by??1e9)||(a.meet?0:1)-(b.meet?0:1));const any2=rows.some(g=>g.meet&&g.r.arrive!=null);
+        h+=`<table class="mv-own"><thead><tr><th>Be there by</th><th>Where</th><th>How</th>${any2?'<th>At set</th>':''}<th>Who</th></tr></thead><tbody>${rows.map(g=>`<tr><td class="n">${clk(g.r.reach??g.r.by)}</td><td class="k">${g.meet?'Crew Meet':F.runs.length>1?setR(g.ri,0):'Set'}</td><td class="k">${e(g.r.mode||'Own way')}</td>${any2?`<td class="k">${g.meet&&g.r.arrive!=null?clk(g.r.arrive):''}</td>`:''}<td><b>${g.ps.length}</b>  ·  ${g.ps.map(o=>e(o.name)).join(', ')}</td></tr>`).join('')}</tbody></table>`}}
     if(home){const rows=vs.map((v,i)=>{const V=R.V[v.id];if(!V||!V.home||!V.home.length||V.hDep==null)return '';const col=v.color||VCOL[i%VCOL.length];
         const stops=(V.hStops||[]).slice(1).map((s,j)=>{const t=(V.hTimes||[])[j+1];const who=s.kind==='drop'?s.who.map(o=>first(o.name)).join(', '):s.kind==='meet'?V.home.filter(o=>!(V.hStops||[]).some(x=>x.who&&x.who[0]===o)&&o!==V.drv).map(o=>first(o.name)).join(', '):'';
           return `<b>${clk(t)}</b> ${s.kind==='drop'?'Drop off ':''}${e(at(s,V)||'TBD')}${who?` (${e(who)})`:''}`}).join('<span class="sep">→</span>');
-        return `<tr><td><span class="mv-sw" style="background:${col}"></span><b>${e(v.name||'Vehicle')}</b></td><td>${V.drv?e(V.drv.name):'TBD'}</td><td><b>${clk(V.hDep)}</b> ${F.visits&&F.visits.length>1?setN(F.visits,F.visits.length-1)+' · ':''}${e(F.lastSet||'')}</td><td>${stops||'TBD'}</td></tr>`}).join('');
+        return `<tr><td><span class="mv-sw" style="background:${col}"></span><b>${e(v.name||'Vehicle')}</b></td><td>${V.drv?e(V.drv.name):'TBD'}</td><td><b>${clk(V.hDep)}</b> ${F.visits.length>1?setR(V.hi,1)+' · ':''}${e((F.runs[V.hi]||{}).loc||F.lastSet||'')}</td><td>${stops||'TBD'}</td></tr>`}).join('');
       if(rows)h+=`<div class="mv-sh">GOING HOME</div><table class="cx-t mv-home"><thead><tr style="background:${lt}"><th style="width:15%">Vehicle</th><th style="width:15%">Driver</th><th style="width:20%">Leaves set</th><th>Stops</th></tr></thead><tbody>${rows}</tbody></table><div class="mv-own" style="margin-top:3px">Times can change on the day.</div>`}
     if(!h)return '';
-    return `<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(L.mvTitle||'Movement Plan').toUpperCase()}<span>${vs.length} vehicle${vs.length===1?'':'s'}${F.meet?'  ·  Crew Meet: '+e(F.meet.name||''):''}</span></div><div class="mv">${h}</div></div>`}
+    return `<div class="cx-sec"><div class="cx-st" style="background:${th}">${e(L.mvTitle||'Movement Plan').toUpperCase()}<span>${[[vs.filter(v=>v.kind!=='Rideshare').length,'vehicle'],[vs.filter(v=>v.kind==='Rideshare').length,'rideshare']].filter((x,i)=>x[0]||(!i&&!vs.length)).map(x=>`${x[0]} ${x[1]}${x[0]===1?'':'s'}`).join('  ·  ')}${F.meet?'  ·  Crew Meet: '+e(F.meet.name||''):''}</span></div><div class="mv">${h}</div></div>`}
 
   const css=`
   .cx{font:400 10px/1.35 Lato,sans-serif;color:#111}
@@ -415,7 +426,7 @@
 
   // Days page: preview one person's sheet in a modal
   function preview(d,id){addCss();const M=GC().model(d);const R=GC().recipients(M);const rc=R.find(r=>r.id===id)||(id==='_master'?masterRc(M):null);if(!rc)return;
-    const m=modal(`<h2 style="margin:0 0 4px">${e(rc.sheet==='Master'?'Master':rc.name)} · ${e(rc.sheet)} sheet · Day ${d}</h2><div class="sl-btns" style="margin:8px 0 10px"><button class="btn or" onclick="GroveSheets.print(${d},${a([id])},${a('Call Sheet_'+sheetName(rc))})">Print or save as PDF</button><button class="btn" onclick="closeModal();GroveSheets.layout(${a(rc.sheet)},${a(id)})">Change the layout</button><button class="btn" onclick="closeModal()">Close</button></div><div class="shp-pages prpages" id="shpP">Laying out the pages…</div>`);
+    const m=modal(`<h2 style="margin:0 0 4px">${e(rc.sheet==='Master'?'Master':rc.name)} · ${e(rc.sheet)} sheet · Day ${d}</h2><div class="sl-btns" style="margin:8px 0 10px"><button class="btn or" onclick="GroveSheets.print(${d},${a([id])},${a('Call Sheet_'+sheetName(rc))})">Print or save as PDF</button><button class="btn" onclick="closeModal();GroveSheets.layout(${a(rc.sheet)},${a(id)},${d})">Change the layout</button><button class="btn" onclick="closeModal()">Close</button></div><div class="shp-pages prpages" id="shpP">Laying out the pages…</div>`);
     m.parentNode.classList.add('shp-m');fill(document.getElementById('shpP'),d,[id])}
 
   // ---------- Sheet Layout page
@@ -581,7 +592,7 @@
     imgDay(k,d){putDay(d,o=>{const h=H();const old=o.img&&o.img[k];if(old&&h&&h.get('img~'+old))h.remove('img~'+old);if(o.img)delete o.img[k]});render()},
     imgClear(k){const L=lay();const old=L.img&&L.img[k]?L.img[k].id:'';upd(L2=>{if(L2.img&&L2.img[k])L2.img[k].id=''});const h=H();if(old&&h&&h.get('img~'+old))h.remove('img~'+old)},
     printPv(){const M=GC().model(pv.d);const {rc}=pvRc(M);if(rc)print(pv.d,[rc.id],'Call Sheet_'+sheetName(rc))},
-    layout(t,id){pv.t=t||'Master';pv.id=id||null;GroveShell.tool('call','Sheet Layout')},
+    layout(t,id,d){pv.t=t||'Master';pv.id=id||null;if(d!=null&&DAYS[d])pv.d=+d;GroveShell.tool('call','Sheet Layout')},
     pv(k,v){pv[k]=v;if(k==='t')pv.id=null;render()},
     set(k,v){upd(L=>{L[k]=v;if(k==='theme')L.themeOn=true})},
     hiHex(v){const s=String(v||'').trim();if(!/^#?[0-9a-f]{6}$/i.test(s)){render();return}upd(L=>{L.hi=(s[0]==='#'?s:'#'+s).toLowerCase()})},
@@ -616,7 +627,7 @@
   if(window.GroveCut)GroveCut.handle('cs',(s2,k,l)=>api.cut(s2,k,l));
   api.pagesFor=pagesFor;
   if(window.GroveGo&&GroveGo.view)GroveGo.view('call','sheets',()=>({pv,slTab}),o=>{({pv=pv,slTab=slTab}=o)});
-  api.mealAt=mealAt;api.lunchOf=lunchOf;
+  api.remList=remList;api.standLines=standLines;api.mealAt=mealAt;api.lunchOf=lunchOf;
   window.GroveSheets=api;
 
   // ---------- page hook

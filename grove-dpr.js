@@ -175,7 +175,7 @@
   const tbl=(heads,rows,cls)=>`<table class="dqt${cls?' '+cls:''}"><thead><tr>${heads.map(h=>`<th scope="col"${h[1]?` style="width:${h[1]}"`:''}>${e(h[0])}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 
   // ---------- the sheet (canvas mocks 32 front / 33 back)
-  function headHTML(Y,ed){const {d,o,m}=Y;const L=lay();const ks=days();const prods=crewBy(m,/producer/i),ad=crewBy(m,/^1st\s*ad$|first assistant director/i),dir=crewBy(m,/^director$/i);
+  function headHTML(Y,ed){const {d,o,m}=Y;const L=lay();const ks=days();const prods=crewBy(m,/producer/i),ad=crewBy(m,GrovePeople.AD1),dir=crewBy(m,/^director$/i);
     const wx=cs(d);const w=o.weather!=null?o.weather:[wx.weather,wx.hi||wx.lo?`${wx.hi||''}° / ${wx.lo||''}°`:''].filter(Boolean).join(' · ');
     const dates=ks.map(k=>DAYS[k]&&DAYS[k].date).filter(Boolean);
     return `<div class="dq-hd sqkeep"><div><div class="dq-co">${e([L.company,L.program].filter(x=>String(x||'').trim()).join(' | '))}</div><div class="dq-ti">${e(PROD.title||'')}</div><div class="dq-dp">DAILY PRODUCTION REPORT</div>

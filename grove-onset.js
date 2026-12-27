@@ -37,8 +37,9 @@
     ['log',"Script Supervisor's Log",'Script Supervisor'],['inc','Incident Report','1st AD']];
   const FN=k=>(FORMS.find(f=>f[0]===k)||[k,k])[1];
   const PAGE={cont:'Continuity',cam:'Camera Reports',snd:'Sound Report',eq:'Equipment Checklist',pc:'Purchases & Receipts',loc:'Location Condition',skins:'Skins',ct:'Contacts & Emergency',log:'Continuity',inc:'Incident Reports',sides:'Sides'};
+  const AD1_={test:t=>GrovePeople.is1stAD(t)};
   const GUESS={cont:[/script\s*sup/i],cam:[/^1st\s*ac$|first\s*ac|1st\s*assistant\s*camera/i,/^dp$|director of photography|cinematographer/i],snd:[/sound\s*mixer|production\s*sound|^sound/i,/boom/i],
-    eq:[/^producer$/i,/producer/i],pc:[/^producer$/i,/producer/i],loc:[/location/i,/^producer$/i,/producer/i],skins:[/2nd\s*ad/i,/1st\s*ad/i],ct:[/2nd\s*ad/i,/1st\s*ad/i],log:[/script\s*sup/i],inc:[/1st\s*ad/i,/producer/i]};
+    eq:[/^producer$/i,/producer/i],pc:[/^producer$/i,/producer/i],loc:[/location/i,/^producer$/i,/producer/i],skins:[/2nd\s*ad/i,/1st\s*ad/i,AD1_],ct:[/2nd\s*ad/i,/1st\s*ad/i,AD1_],log:[/script\s*sup/i],inc:[/1st\s*ad/i,AD1_,/producer/i]};
 
   // ---------- records
   const blankDay=()=>({takes:[],chars:{},notes:'',who:{},in:{},printed:{},camh:{},cards:{},rolls:{},snd:{h:{},files:null,wish:[],by:'',t:''},

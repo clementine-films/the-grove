@@ -37,6 +37,8 @@
   function evalE(){try{return schedE()}catch(e){return window._E||{L:{}}}}
   const days=()=>Object.keys(DAYS).map(Number).sort((a,b)=>a-b);
   const canEdit=()=>{const h=H();return !!h&&h.canEdit(['call'])};
+  // CT36: who may share the plan or the Map, as the database rules have it: an owner, or whoever Call Sheets belongs to
+  const canShare=()=>{const h=H();return !!window.GroveTeam&&!!h&&(h.isOwner()||((h.member&&h.member()||{}).ow||[]).includes('call'))};
 
   // ---------- records
   const blank=()=>({meet:'',crewCall:null,loadIn:null,loadOut:null,veh:[],ppl:{},cargo:{},moves:{}});
@@ -90,13 +92,13 @@
     const strips=L?L.rows.filter(r=>r.t==='STRIP'):[];
     // the day's visits (GroveCall.visitsOf) and, from them, each stretch at one location: a day that comes back to a place has it twice
     const visits=CM?CM.visits:GroveCall.visitsOf(strips.map(r=>({sc:r.sc,lab:String(r.sc),start:r.start,end:r.end})));
-    const runs=[];for(const v of visits){if(!v.loc)continue;const q=runs[runs.length-1];if(q&&q.loc===v.loc){q.nums.push(v.n);q.end=v.end;continue}runs.push({loc:v.loc,nums:[v.n],start:v.start,end:v.end})}
+    const runs=CM?CM.runs:GroveCall.runsOf(visits);
     const sets=runs.map(q=>q.loc);
     const setName=sets[0]||'';const ops=GP().ops();const meet=GP().meetOf(p.meet);
     const crewCall=p.crewCall!=null?(p.crewCall-onset>720?p.crewCall-1440:p.crewCall):(meet?onset-60:onset);
     const people=[];const seen=new Set();
-    if(CM){for(const x of CM.cast){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().castPP(x.ck),kind:'cast',call:x.wcall,out:x.release,label:x.ch})}
-      for(const x of CM.dps){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().dpPP(x.role),kind:'dp',call:x.wcall,out:x.release,label:x.role})}}
+    if(CM){for(const x of CM.cast){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().castPP(x.ck),kind:'cast',call:x.wcall,out:x.release,label:x.ch,ri:x.ri,rj:x.rj})}
+      for(const x of CM.dps){if(seen.has(x.id))continue;seen.add(x.id);people.push({id:x.id,p:GP().dpPP(x.role),kind:'dp',call:x.wcall,out:x.release,label:x.role,ri:x.ri,rj:x.rj})}}
     else for(const ck in ct){const pp=GP().castPP(ck);if(seen.has(pp.id))continue;seen.add(pp.id);people.push({id:pp.id,p:pp,kind:'cast',call:ct[ck].call,out:ct[ck].out,label:`${(CAST[ck]||{}).ch||''}`})}
     if(!CM)for(const role of GP().dpRoles()){const sc=strips.filter(r=>String((S[r.sc].d||{})['Featured Extras']||'').split(/\s*[,;\n]\s*/).map(x=>x.trim()).includes(role));if(!sc.length)continue;
       const pp=GP().dpPP(role);if(seen.has(pp.id))continue;seen.add(pp.id);const f=Math.min(...sc.map(r=>r.start)),l=Math.max(...sc.map(r=>r.end));
@@ -113,12 +115,20 @@
       out.push(Object.assign(o,{name:nm||'Unnamed',rep,call,setBy:Math.min(setBy,rep==='set'?call:setBy),from,
         rel:o.kind==='crew'?(pl.wrapE!=null?pl.wrapE:CM?CM.release:wrap+(p.loadOut||0)):(o.out!=null?o.out:wrap),drives:o.p.drives,minor:!!o.p.minor,
         titles:(o.p.roles||[]).map(r=>(r.title||'').toLowerCase()),depts:(o.p.roles||[]).map(r=>(r.dept||'').toUpperCase())}))}
+    // CT17: the stretch of the day each person first and last works in. Crew: the whole day, unless their own call comes after a move, or their
+    // early wrap before one. The set they go to, and the one they leave from, are theirs, not the day's
+    for(const o of out){const pl=p.ppl[o.id]||{};if(o.ri==null)o.ri=o.kind==='crew'?(pl.call!=null&&o.rep==='set'?GroveCall.runIn(runs,o.call):0):GroveCall.runIn(runs,o.call);
+      if(o.rj==null)o.rj=Math.max(o.ri,GroveCall.runOut(runs,o.kind==='crew'?pl.wrapE??null:o.rel))}
     // P39 (Dec 21, as mocked: "Mira (15) + Carla, guardian"): a minor's adult on set travels with them and takes a seat, unless that adult is already in the plan
     for(const o of out){if(!o.minor)continue;const t=String(o.p.onset||'').trim();if(!t)continue;const lo=t.toLowerCase();if(out.some(x=>x!==o&&x.name&&lo.includes(x.name.toLowerCase())))continue;o.gd=t;o.seat=2}
     // company moves: only when the day changes location
     const bans=CM?CM.rows.filter(r=>r.kind==='MOVE'):L?L.rows.filter(r=>r.t==='MOVE'):[];
     const moves=[];for(let i=1;i<runs.length;i++){const A=runs[i-1],B=runs[i];const mv=bans.filter(r=>r.end<=B.start+0.01&&r.start>=A.start).pop();moves.push({a:A.loc,b:B.loc,ai:i-1,bi:i,at:mv?mv.start:A.end,due:B.start})}
     return {d,E,L,CM,onset,wrap,crewCall,meet,setName,lastSet:sets[sets.length-1]||setName,sets,visits,runs,people:out,moves,plan:p,ops}}
+
+  const setAt=(F,i)=>(F.runs[i]||{}).loc||(i?F.lastSet:F.setName);
+  // on the company move from stretch i to the next: whoever is there by then and still works after it
+  const onMove=(F,R,o,m)=>{const V=(R.P[o.id]||{}).veh&&R.V[R.P[o.id].veh];return (V?Math.min(V.di,o.ri):o.ri)<=m.ai&&o.rj>=m.bi};
 
   // ---------- what's going where
   function cargo(F){const items=[];const g=(SEQ.gear&&SEQ.gear.items)||{},kits=(SEQ.gear&&SEQ.gear.kits)||{};const seenKit=new Set();
@@ -152,9 +162,11 @@
     for(const v of p.veh){const aboard=F.people.filter(o=>PI[o.id].veh===v.id);const drv=aboard.find(o=>PI[o.id].w==='drive');
       const picks=aboard.filter(o=>PI[o.id].w==='pickup').sort((a,b)=>((PI[a.id].pl.ord??99)-(PI[b.id].pl.ord??99)));
       const sk=vStart(v),ms=meetStop(v);const stops=[];
+      // it goes to the first set anyone aboard is needed at
+      const di=aboard.length?Math.min(...aboard.map(o=>o.ri)):0;
       if(sk==='meet')stops.push({at:meetName,kind:'meet',who:drv?[drv]:[]});else if(sk==='home')stops.push({at:drv?drv.from:'',kind:'start',who:drv?[drv]:[]});
       picks.forEach(o=>stops.push({at:PI[o.id].pl.pick||o.from,kind:'pick',who:[o]}));
-      if(sk==='home'&&ms)stops.push({at:meetName,kind:'meet',who:aboard.filter(o=>PI[o.id].w==='meet')});stops.push({at:F.setName,kind:'set'});
+      if(sk==='home'&&ms)stops.push({at:meetName,kind:'meet',who:aboard.filter(o=>PI[o.id].w==='meet')});stops.push({at:setAt(F,di),kind:'set'});
       if(sk==='meet')stops[0].who=stops[0].who.concat(aboard.filter(o=>PI[o.id].w==='meet'));
       let tot=0,ok=true;const segs=[];for(let i=1;i<stops.length;i++){const m=need(stops[i-1].at,stops[i].at,'Car',F.crewCall,v.name);segs.push(m);if(m==null)ok=false;else tot+=m}
       const deadline=aboard.length?Math.min(...aboard.map(o=>o.setBy-(bufferOf(rules)))):F.onset;
@@ -169,7 +181,7 @@
         for(let i=n-2;i>=0;i--){let L=ar[i+1]-segs[i];if(i===mi){if(L<earliest){L=earliest;lim='loadin'}lv[i]=L;ar[i]=Math.min(L,meetDL)}else{lv[i]=ar[i]=L}}
         if(lim)for(let i=mi+1;i<n;i++){ar[i]=lv[i-1]+segs[i-1];lv[i]=ar[i]}}
       const dep=lv[0],arr=ar[n-1];
-      res.V[v.id]={v,aboard,drv,picks,stops,segs,tot,dep,arr,ok,binder,spare:arr!=null&&aboard.length?deadline-arr:null,lim,ar,lv,mi,sk,deadline}}
+      res.V[v.id]={v,aboard,drv,picks,stops,segs,tot,dep,arr,ok,binder,spare:arr!=null&&aboard.length?deadline-arr:null,lim,ar,lv,mi,sk,deadline,di}}
     // people, morning
     for(const o of F.people){const I=PI[o.id],R=res.P[o.id];const mode=I.pl.mode||(I.w==='drive'||I.w==='meet'||I.w==='meetown'?'Subway':'Subway');R.mode=mode;
       if(I.w==='none'){Object.assign(R,{un:true,leave:null,arrive:null,reach:null,at:'set',callAt:o.rep==='meet'&&F.meet?'meet':'set',target:o.call,spare:null});res.un.push(o);continue}
@@ -179,9 +191,9 @@
         if(F.meet){const m=need(o.from,meetName,mode,F.crewCall,o.name);const by=o.rep==='meet'?Math.min(o.call,vl!=null?vl:o.call):(vl!=null?vl:o.call);
           R.own=m;R.leave=m!=null?by-m:null;R.atMeet=by;R.reach=o.rep==='meet'?by:V.arr;R.arrive=V.arr;R.at=o.rep==='meet'?'meet':'set'}
         else{R.leave=V.dep;R.arrive=V.arr;R.reach=V.arr;R.at='set'}}
-      else if(I.w==='meetown'){const m=need(o.from,meetName,mode,F.crewCall,o.name);const m2=need(meetName,F.setName,I.pl.mode2||'Subway',F.crewCall,o.name);
-        R.own=m;R.leave=m!=null?o.call-m:null;R.atMeet=o.call;R.arrive=m2!=null?Math.max(o.call,o.setBy-m2)+m2:null;R.reach=o.rep==='meet'?o.call:R.arrive;R.at=o.rep}
-      else{const m=need(o.from,F.setName,mode,o.call,o.name);R.own=m;const by=Math.min(o.call,o.setBy)-bufferOf(rules);R.leave=m!=null?by-m:null;R.arrive=m!=null?by:null;R.reach=R.arrive;R.at='set'}
+      else if(I.w==='meetown'){const m=need(o.from,meetName,mode,F.crewCall,o.name);const m2=need(meetName,setAt(F,o.ri),I.pl.mode2||'Subway',F.crewCall,o.name);
+        R.own=m;R.by=o.rep==='meet'?o.call:Math.min(o.call,o.setBy);R.leave=m!=null?o.call-m:null;R.atMeet=o.call;R.arrive=m2!=null?Math.max(o.call,o.setBy-m2)+m2:null;R.reach=o.rep==='meet'?o.call:R.arrive;R.at=o.rep}
+      else{const m=need(o.from,setAt(F,o.ri),mode,o.call,o.name);R.own=m;const by=Math.min(o.call,o.setBy)-bufferOf(rules);R.by=by;R.leave=m!=null?by-m:null;R.arrive=m!=null?by:null;R.reach=R.arrive;R.at='set'}
       const target=o.rep==='meet'&&F.meet?o.call:Math.min(o.call,o.setBy);
       R.callAt=o.rep==='meet'&&F.meet?'meet':'set';R.target=target;
       const setT=o.setBy;R.spare=R.arrive!=null?setT-R.arrive:null;
@@ -189,9 +201,11 @@
     // going home
     const retLeg=(a,b,mode,t,who)=>need(a,b,mode,t,who);
     for(const v of p.veh){const V=res.V[v.id];if(v.kind==='Rideshare'){V.home=[];V.hDep=null;continue}
-      const home=F.people.filter(o=>{const hp=(p.ppl[o.id]||{}).home||{};if(o===V.drv)return true;if(hp.way==='own'||hp.way==='none')return false;if(hp.veh)return hp.veh===v.id;return V.aboard.includes(o)});V.home=home;
+      // CT17 (her answer, Dec 27): someone done at a set the vehicle has moved on from is Unassigned until a way home is picked for them
+      const vj=V.drv?V.drv.rj:V.aboard.length?Math.max(...V.aboard.map(o=>o.rj)):0;
+      const home=F.people.filter(o=>{const hp=(p.ppl[o.id]||{}).home||{};if(o===V.drv)return true;if(hp.way==='own'||hp.way==='none')return false;if(hp.veh)return hp.veh===v.id;return V.aboard.includes(o)&&(hp.way==='same'||o.rj>=vj)});V.home=home;V.hi=home.length?Math.max(...home.map(o=>o.rj)):endRun(F);
       if(!home.length){V.hDep=null;continue}const dep=Math.max(...home.map(o=>o.rel));V.hDep=dep;
-      const drops=V.picks.filter(o=>home.includes(o)).slice().reverse().concat(home.filter(o=>!V.aboard.includes(o)));const st=[{at:F.lastSet,kind:'set'}];
+      const drops=V.picks.filter(o=>home.includes(o)).slice().reverse().concat(home.filter(o=>!V.aboard.includes(o)));const st=[{at:setAt(F,V.hi),kind:'set'}];
       // vehicles from the driver's home only go back by the Crew Meet when someone got on there (or it's asked for)
       const hasMB=home.some(o=>o!==V.drv&&!drops.includes(o));const rt=v.ret||(V.sk==='home'?(hasMB?'drop':'none'):'meet');const useM=!!F.meet&&rt!=='none';V.hRet=rt;
       if(useM&&rt==='meet')st.push({at:meetName,kind:'meet'});drops.forEach(o=>st.push({at:(p.ppl[o.id]||{}).pick||o.from,kind:'drop',who:[o]}));if(useM&&rt==='drop')st.push({at:meetName,kind:'meet'});
@@ -200,7 +214,10 @@
       for(const o of home){const R=res.P[o.id];const i=st.findIndex(s=>s.who&&s.who[0]===o);
         if(i>=0)R.home=ht[i];else if(F.meet&&st.some(s=>s.kind==='meet')){const at=ht[st.findIndex(s=>s.kind==='meet')];const m=retLeg(meetName,o.from,R.mode,dep,o.name);R.home=m!=null?at+m:null;R.homeVia='meet'}
         else R.home=ht[ht.length-1];R.hLeave=dep}}
-    for(const o of F.people){const R=res.P[o.id];if(R.hLeave!=null)continue;const hp=(p.ppl[o.id]||{}).home||{};if(hp.way==='none'||(R.un&&(!hp.way||hp.way==='same'))){R.hUn=true;R.hLeave=o.rel;R.home=null;continue}const mode=hp.mode||R.mode;const m=retLeg(F.lastSet,o.from,mode,o.rel,o.name);R.hLeave=o.rel;R.home=m!=null?o.rel+m:null;R.hMode=mode}
+    for(const o of F.people){const R=res.P[o.id];if(R.hLeave!=null)continue;const hp=(p.ppl[o.id]||{}).home||{};
+      // CT28 (her answer, Dec 27): whoever came by rideshare has no way home until one is picked. "Same" is a rideshare home, from the set they finish at
+      const rv=R.veh&&p.veh.find(v=>v.id===R.veh),ride=!!rv&&rv.kind==='Rideshare',toRide=hp.way==='same'&&(ride||p.veh.some(v=>v.id===hp.veh&&v.kind==='Rideshare'));
+      if(hp.way==='none'||(R.un&&(!hp.way||(hp.way==='same'&&!toRide)))||(R.veh&&!hp.way)||(R.veh&&hp.way==='same'&&!toRide)){R.hUn=true;R.hLeave=o.rel;R.home=null;continue}const mode=toRide?'Rideshare':hp.mode||R.mode;const m=retLeg(setAt(F,o.rj),o.from,mode,o.rel,o.name);R.hLeave=o.rel;R.home=m!=null?o.rel+m:null;R.hMode=mode}
     for(const v of p.veh){const V=res.V[v.id];if(V.drv){const R=res.P[V.drv.id];V.day=R.home!=null&&R.leave!=null?R.home-R.leave:null}}
     // checks: seats, rules
     for(const v of p.veh){const V=res.V[v.id];const na=SN(V.aboard);if(na>(+v.seats||0)&&+v.seats)res.broken.push({k:'seats',v,msg:`${v.name||'Vehicle'} has ${na} people for ${v.seats} seats`});
@@ -221,7 +238,7 @@
     // score
     const goal=cfg().goal||'best';let tt=0,mx=0,earliest=Infinity;for(const o of F.people){const R=res.P[o.id];if(R.leave!=null&&R.arrive!=null){const x=R.arrive-R.leave;tt+=x;mx=Math.max(mx,x);earliest=Math.min(earliest,R.leave)}}
     const npick=Object.values(res.V).reduce((a,V)=>a+V.picks.length,0),nveh=Object.values(res.V).filter(V=>V.aboard.length).length,dday=Object.values(res.V).reduce((a,V)=>a+(V.day||0),0);
-    let aff=0;const items=cargo(F);for(const it of items){const c=p.cargo[it.k]||{};if(!(c.crit!=null?c.crit:critDefault(it)))continue;const vid=c.veh;if(!vid||!res.V[vid])continue;
+    let aff=0;const items=F._cg||(F._cg=cargo(F));for(const it of items){const c=p.cargo[it.k]||{};if(!(c.crit!=null?c.crit:critDefault(it)))continue;const vid=itemVeh(F,res,it,p);if(!vid||!res.V[vid])continue;
       for(const o of F.people)if(affinity(it,o)&&res.P[o.id].veh===vid)aff++}
     // first on location (a soft priority): the earlier these people reach set, the better
     const firsts=firstList();let fpen=0;const arrs=F.people.map(o=>res.P[o.id].arrive).filter(x=>x!=null);const a0=arrs.length?Math.min(...arrs):0;
@@ -232,7 +249,7 @@
   const FIRST_DEF=['Director','1st AD','DP','Producer','1st AC'];
   function firstList(){const c=cfg();return c.first||FIRST_DEF}
   const ALIAS={'dp':['dp','director of photography','cinematographer'],'1st ad':['1st ad','first ad','1st assistant director','first assistant director'],'1st ac':['1st ac','first ac','1st assistant camera','first assistant camera'],'producer':['producer','co-producer']};
-  function isFirst(o,L){return L.some(x=>{const k=x.toLowerCase().trim();const al=ALIAS[k]||[k];return o.titles.some(t=>al.includes(t))||o.name.toLowerCase()===k})}
+  function isFirst(o,L){return L.some(x=>{const k=x.toLowerCase().trim();const al=ALIAS[k]||[k];return o.titles.some(t=>al.includes(t)||(k==='1st ad'&&GP().is1stAD(t)))||o.name.toLowerCase()===k})}
   const bufferOf=rules=>{const r=(rules||[]).find(x=>x.t==='buffer'&&x.on!==false);return r?+r.n||0:0};
 
   // ---------- Suggest plan: search assignments that obey every rule, scored by the goal
@@ -305,6 +322,14 @@
   function gearGroups(F){const g=[];for(const it of cargo(F)){const k=it.grp||'Other';if(!g.includes(k))g.push(k)}for(const k in (F.plan.gear||{}))if(!g.includes(k))g.push(k);return g}
   function gearOf(F){const p=F.plan;const out={};const prev=days().filter(k=>k<F.d).pop();const pp=prev!=null?plan(prev):null;
     for(const k of gearGroups(F)){const x=(p.gear||{})[k]||{};const pg=pp&&pp.gear&&pp.gear[k];const last=x.last!==undefined?x.last:(pg?(pg.ton!==undefined?pg.ton:pg.last):null)||null;out[k]={last,ton:x.ton!==undefined?x.ton:last}}return out}
+  // CT22: a vehicle carries the gear of whoever is in it, from the Gear card: in the morning whoever had it last night, going home whoever has it
+  // tonight. An item placed by hand before Dec 11 stays where it was put while its group has nobody on the Gear card
+  function itemVeh(F,R,it,p){p=p||F.plan;const g=(F._go||(F._go=gearOf(F)))[it.grp||'Other'];if(g&&g.last)return (R.P[g.last]||{}).veh||'';const c=(p.cargo[it.k]||{}).veh||'';return c.startsWith('p:')?(R.P[c.slice(2)]||{}).veh||'':c}
+  const itemsOn=(F,R,vid)=>(F._cg||(F._cg=cargo(F))).filter(it=>itemVeh(F,R,it)===vid);
+  function carryV(F,R,vid,home){const G=F._go||(F._go=gearOf(F)),V=R.V[vid];const L=Object.keys(G).filter(k=>{const id=G[k][home?'ton':'last'];return id&&(home?(V.home||[]).some(o=>o.id===id):(R.P[id]||{}).veh===vid)});if(!home)for(const it of itemsOn(F,R,vid))if(!(G[it.grp||'Other']||{}).last)L.push(it.name);return [...new Set(L)]}
+  // the same as a list to load: each item, or the group's name when Equipment has nothing in it that day
+  function loadOf(F,R,vid){const it=itemsOn(F,R,vid);const has=new Set(it.map(x=>x.grp||'Other'));const G=F._go||(F._go=gearOf(F));return it.concat(Object.keys(G).filter(k=>!has.has(k)&&G[k].last&&(R.P[G[k].last]||{}).veh===vid).map(k=>({name:k,sub:''})))}
+  function carryP(F,id,home){const G=F._go||(F._go=gearOf(F));return Object.keys(G).filter(k=>G[k][home?'ton':'last']===id).concat(home?[]:cargo(F).filter(it=>(F.plan.cargo[it.k]||{}).veh==='p:'+id&&!(G[it.grp||'Other']||{}).last).map(it=>it.name))}
   function gearBy(F){const G=gearOf(F);const L={},T={};for(const k in G){if(G[k].last)(L[G[k].last]=L[G[k].last]||[]).push(k);if(G[k].ton)(T[G[k].ton]=T[G[k].ton]||[]).push(k)}return {G,L,T}}
 
   // ---------- rows: Getting in
@@ -314,7 +339,7 @@
         if(s.kind==='start'){p0=V.drv?homeP(V.drv,V):'Driver not chosen';tags=on(s.who||[])}
         else if(s.kind==='pick'){const o=s.who[0];if(ride&&i===0){p0=s.at===o.from?homeP(o,V):esc(s.at||'Pickup spot not set')}else{p0=esc(placeText(s,{drv:V.drv&&V.drv.id})||'Pickup spot not set');ppl='Picks up '+nm(o)}tags=on([o])}
         else if(s.kind==='meet'){p0=meetLab(F.meet);const b=(s.who||[]).filter(o=>o!==V.drv);ppl=[b.length?names(b):'',p.loadIn?'Load-in':'',V.lv[i]!=null&&V.ar[i]!=null&&V.lv[i]-V.ar[i]>=1?'Leaves '+clk(V.lv[i]):''].filter(Boolean).join(' · ');tags=on(s.who||[])}
-        else{p0=setLab(F,0);tags=on(V.aboard)}
+        else{p0=setLab(F,V.di);tags=on(V.aboard)}
         return {leg,t,p:p0,ppl,tags,cls:s.kind==='meet'?'meet':''}});
       const mid=S.slice(1,n-1),kinds=V.stops.slice(1,n-1).map(s=>s.kind);const meet=V.mi>0?S[V.mi]:null;const way=mid.filter((x,j)=>kinds[j]!=='meet');
       const cf=[];
@@ -330,31 +355,31 @@
         lv:S[0],way,meet,meetTxt:V.mi===0?'':F.meet&&!meet?'Straight to set':'',ar:S[n-1],cf,dropV:v.id,dep:V.dep??1e9})}
     rows.sort((a,b)=>a.dep-b.dep);
     // own way: grouped by how and where they go; each group closed until "Show people"
-    const G={};for(const o of F.people){const r=R.P[o.id];if(r.veh||r.un)continue;const dest=r.way==='meetown'?'meet':'set';const k='in|'+r.mode+'|'+dest;(G[k]=G[k]||{k,mode:r.mode,dest,ps:[]}).ps.push(o)}
+    const G={};for(const o of F.people){const r=R.P[o.id];if(r.veh||r.un)continue;const dest=r.way==='meetown'?'meet':'set';const k='in|'+r.mode+'|'+dest+(o.ri?'|'+o.ri:'');(G[k]=G[k]||{k,mode:r.mode,dest,ri:o.ri,ps:[]}).ps.push(o)}
     const own=Object.values(G).sort((a,b)=>(a.dest==='meet'?0:1)-(b.dest==='meet'?0:1)||(minMax(a.ps.map(o=>R.P[o.id].leave))[0]??1e9)-(minMax(b.ps.map(o=>R.P[o.id].leave))[0]??1e9));
-    for(const g of own){const ps=g.ps.slice().sort((a,b)=>(R.P[a.id].leave??1e9)-(R.P[b.id].leave??1e9));const [l0,l1]=minMax(ps.map(o=>R.P[o.id].leave));const [a0,a1]=minMax(ps.map(o=>R.P[o.id].arrive));
+    for(const g of own){const setN=setAt(F,g.ri);const ps=g.ps.slice().sort((a,b)=>(R.P[a.id].leave??1e9)-(R.P[b.id].leave??1e9));const [l0,l1]=minMax(ps.map(o=>R.P[o.id].leave));const [a0,a1]=minMax(ps.map(o=>R.P[o.id].arrive));
       const toMeet=g.dest==='meet';const m2=toMeet?((p.ppl[ps[0].id]||{}).mode2||'Subway'):null;const park=g.mode==='Own car'?(parkOpts(day)[0]||null):null;
-      const lines=ps.map(o=>{const r=R.P[o.id];const to=toMeet?(F.meet.name||F.meet.address||'Crew meet'):F.setName;return {o,t:r.leave,leg:legH([o.from,to,g.mode,toMeet?F.crewCall:o.call],r.own,{ids:[o.id],f:'mode'}),miss:r.own==null&&!!o.from&&norm(o.from)!==norm(to)}});
-      const cf=[];const miss=lines.filter(x=>x.miss);if(miss.length)cf.push({m:miss.length===1?`${esc(first(miss[0].o.name))}: ${esc(miss[0].o.from)} → ${esc(toMeet?F.meet.name:F.setName)} has no minutes yet.`:`${miss.length} people have no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[miss[0].o.from,toMeet?(F.meet.name||F.meet.address||'Crew meet'):F.setName,g.mode,toMeet?F.crewCall:miss[0].o.call],ctx:{ids:[miss[0].o.id],f:'mode'}})-1}],own:1});
+      const lines=ps.map(o=>{const r=R.P[o.id];const to=toMeet?(F.meet.name||F.meet.address||'Crew meet'):setN;return {o,t:r.leave,leg:legH([o.from,to,g.mode,toMeet?F.crewCall:o.call],r.own,{ids:[o.id],f:'mode'}),miss:r.own==null&&!!o.from&&norm(o.from)!==norm(to)}});
+      const cf=[];const miss=lines.filter(x=>x.miss);if(miss.length)cf.push({m:miss.length===1?`${esc(first(miss[0].o.name))}: ${esc(miss[0].o.from)} → ${esc(toMeet?F.meet.name:setN)} has no minutes yet.`:`${miss.length} people have no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[miss[0].o.from,toMeet?(F.meet.name||F.meet.address||'Crew meet'):setN,g.mode,toMeet?F.crewCall:miss[0].o.call],ctx:{ids:[miss[0].o.id],f:'mode'}})-1}],own:1});
       const nc=ps.filter(o=>o.kind==='crew').length,nk=ps.length-nc;
-      rows.push({k:g.k,own:1,ic:ownIcon(g.mode),name:'Own way',sub:`${esc(g.mode)} → ${toMeet?'Crew Meet':esc(setLab(F,0).split(' · ')[0])}`,seats:[nc?nc+' crew':'',nk?nk+' cast':''].filter(Boolean).join(' + '),
+      rows.push({k:g.k,own:1,ic:ownIcon(g.mode),name:'Own way',sub:`${esc(g.mode)} → ${toMeet?'Crew Meet':esc(setLab(F,g.ri).split(' · ')[0])}`,seats:[nc?nc+' crew':'',nk?nk+' cast':''].filter(Boolean).join(' + '),
         lv:{t:rng(l0,l1),p:'From home',tags:ps.flatMap(o=>GB.L[o.id]||[])},way:[],
         meet:toMeet?{t:clk(F.crewCall),p:meetLab(F.meet),ppl:p.loadIn?'Load-in':'',cls:'meet'}:null,meetTxt:toMeet?'':F.meet?'Straight to set':'',
-        ar:toMeet?{leg:legH([F.meet.name||F.meet.address||'Crew meet',F.setName,m2,F.crewCall],legGet(F.meet.name||F.meet.address||'Crew meet',F.setName,m2,F.crewCall),{ids:ps.map(o=>o.id),f:'mode2'}),t:rng(a0,a1),p:setLab(F,0),tags:[]}
-          :{t:rng(a0,a1),p:setLab(F,0),ppl:[ps.length>1&&a0!==a1?'Each at their call':'',park?'Parks at '+esc(park.name||park.addr||'crew parking'):''].filter(Boolean).join(' · '),tags:[]},
+        ar:toMeet?{leg:legH([F.meet.name||F.meet.address||'Crew meet',setN,m2,F.crewCall],legGet(F.meet.name||F.meet.address||'Crew meet',setN,m2,F.crewCall),{ids:ps.map(o=>o.id),f:'mode2'}),t:rng(a0,a1),p:setLab(F,g.ri),tags:[]}
+          :{t:rng(a0,a1),p:setLab(F,g.ri),ppl:[ps.length>1&&a0!==a1?'Each at their call':'',park?'Parks at '+esc(park.name||park.addr||'crew parking'):''].filter(Boolean).join(' · '),tags:[]},
         lines,cf,ids:ps.map(o=>o.id),dropO:'own:'+g.dest+':'+g.mode})}
     return rows}
 
   // ---------- rows: Company move (only when the day changes locations)
   function mvRows(F,R,mi,GB){const p=F.plan;const m=F.moves[mi];if(!m)return [];const rows=[];const A=m.a,B=m.b;const mm=(p.mvm||{})[mi]||'';const meet=mm?GP().meetOf(mm):null;const mN=meet?(meet.name||meet.address||'Crew meet'):'';
     const due=m.due!=null?m.due:null;
-    const work=F.people.filter(o=>(o.kind==='crew'||o.call==null||o.call<m.at)&&(o.rel==null||o.rel>m.at));
+    const work=F.people.filter(o=>onMove(F,R,o,m));
     const seatOf=o=>{if(mvUn(F,R,o))return '';const x=((p.ppl[o.id]||{}).mv)||{};if(x.veh!==undefined)return p.veh.some(v=>v.id===x.veh&&v.kind!=='Rideshare')?x.veh:'';const r=R.P[o.id];const v=r.veh&&p.veh.find(y=>y.id===r.veh);return v&&v.kind!=='Rideshare'?v.id:''};
     const on=ps=>ps.flatMap(o=>GB.L[o.id]||[]);
     for(const v of p.veh.filter(v=>v.kind!=='Rideshare')){const V=R.V[v.id];const ps=work.filter(o=>seatOf(o)===v.id||(V&&V.drv===o));if(!ps.length)continue;const vn=v.name||'Vehicle';
       const lk=mi+':'+v.id;const lvT=(p.mvl||{})[lk]!=null?p.mvl[lk]:m.at;const leg=legGet(A,B,'Car',m.at);const arr=leg!=null?lvT+leg:null;const cf=[];
       if(leg==null)cf.push({m:`${esc(A)} → ${esc(B)} has no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[A,B,'Car',m.at],ctx:null})-1}]});
-      else if(due!=null&&arr>due+0.01){const late=Math.ceil((arr-due)/5)*5;cf.push({m:`${esc(setLab(F,m.bi).split(' · ')[0])}’s first scene starts ${clk(due)}. ${esc(vn)} arrives ${clk(arr)}.`,fx:[{l:'Leave '+clk(lvT-late),on:()=>mut(q=>{q.mvl=Object.assign({},q.mvl||{},{[lk]:lvT-late})})}]})}
+      else if(due!=null&&arr>due+0.01){const late=Math.ceil((arr-due)/5)*5;cf.push({m:`${esc(setLab(F,m.bi).split(' · ')[0])}’s first scene starts ${clk(due)}. ${esc(vn)} arrives ${clk(arr)}.`,fx:[{l:'Leave '+clk(lvT-late),on:()=>mvLeave(mi,v.id,lvT-late)}]})}
       if(+v.seats&&SN(ps)>+v.seats)cf.push({m:`${esc(vn)} has ${SN(ps)} people for ${v.seats} seats.`,fx:[]});
       rows.push({k:'mv:'+v.id,v,ic:vIcon(v),name:vn,sub:V&&V.drv?`${nm(V.drv)} · ${esc(roleOf(V.drv))}`:'No driver yet',seats:v.seats?`${SN(ps)} of ${v.seats}`:'',full:+v.seats&&SN(ps)>=+v.seats,
         lv:{t:clk(lvT),p:setLab(F,m.ai,1),ppl:names(ps),tags:on(ps)},way:[],meet:null,meetTxt:meet?'Straight to set':'',ar:{leg:legH([A,B,'Car',m.at],leg,null),t:clk(arr),p:setLab(F,m.bi),tags:on(ps)},cf,dropV:v.id,dep:lvT})}
@@ -374,7 +399,7 @@
   function homeRows(F,R,GB){const p=F.plan;const rows=[];const off=ps=>ps.flatMap(o=>GB.T[o.id]||[]);
     for(const v of p.veh){const V=R.V[v.id];if(!V||!V.home||!V.home.length||V.hDep==null)continue;const vn=v.name||'Vehicle';const st=V.hStops,tm=V.hTimes,n=st.length;
       const S=st.map((s,i)=>{const leg=i?legH([st[i-1].at,s.at,'Car',V.hDep],legGet(st[i-1].at,s.at,'Car',V.hDep),null):'';const t=clk(tm[i]);
-        if(i===0)return {t,p:setLab(F,endRun(F),1),ppl:names(V.home),tags:off(V.home)};
+        if(i===0)return {t,p:setLab(F,V.hi,1),ppl:names(V.home),tags:off(V.home)};
         if(s.kind==='drop')return {leg,t,p:esc(placeText(s,{drv:V.drv&&V.drv.id})||'Drop-off not set'),ppl:'Drops off '+nm(s.who[0]),tags:off(s.who)};
         if(s.kind==='meet')return {leg,t,p:meetLab(F.meet),ppl:'Unload',cls:'meet',tags:[]};
         return {leg,t,p:V.drv?homeP(V.drv,V):esc(s.at||''),tags:off(V.drv?[V.drv]:[])}});
@@ -382,20 +407,20 @@
       const cf=[];for(let i=1;i<n;i++){if(legGet(st[i-1].at,st[i].at,'Car',V.hDep)==null&&st[i-1].at&&st[i].at&&norm(st[i-1].at)!==norm(st[i].at))cf.push({m:`${esc(st[i-1].at)} → ${esc(st[i].at)} has no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[st[i-1].at,st[i].at,'Car',V.hDep],ctx:null})-1}]})}
       rows.push({k:'h:'+v.id,v,ic:vIcon(v),name:vn,sub:V.drv?`${nm(V.drv)} · ${esc(roleOf(V.drv))}`:'No driver yet',seats:v.seats?`${SN(V.home)} of ${v.seats}`:'',full:+v.seats&&SN(V.home)>=+v.seats,
         lv:S[0],way,meet:mi>0&&mi<lastI&&!early?S[mi]:null,meetTxt:'',ar:n>1?S[lastI]:null,cf,dropV:v.id,dep:V.hDep})}
-    const G={};for(const o of F.people){const r=R.P[o.id];if(r.hUn||F.plan.veh.some(v=>R.V[v.id]&&(R.V[v.id].home||[]).includes(o)))continue;const md=r.hMode||r.mode||'Subway';(G[md]=G[md]||[]).push(o)}
-    for(const md in G){const ps=G[md].slice().sort((a,b)=>(R.P[a.id].hLeave??1e9)-(R.P[b.id].hLeave??1e9));const [l0,l1]=minMax(ps.map(o=>R.P[o.id].hLeave));const [h0,h1]=minMax(ps.map(o=>R.P[o.id].home));
-      const lines=ps.map(o=>{const r=R.P[o.id];const mm=legGet(F.lastSet,o.from,md,o.rel);return {o,t:r.hLeave,leg:legH([F.lastSet,o.from,md,o.rel],mm,{ids:[o.id],f:'home.mode'}),miss:mm==null&&!!o.from&&norm(o.from)!==norm(F.lastSet)}});
-      const miss=lines.filter(x=>x.miss);const cf=miss.length?[{m:miss.length===1?`${esc(first(miss[0].o.name))}: ${esc(F.lastSet)} → ${esc(miss[0].o.from)} has no minutes yet.`:`${miss.length} people have no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[F.lastSet,miss[0].o.from,md,miss[0].o.rel],ctx:{ids:[miss[0].o.id],f:'home.mode'}})-1}],own:1}]:[];
+    const G={};for(const o of F.people){const r=R.P[o.id];if(r.hUn||F.plan.veh.some(v=>R.V[v.id]&&(R.V[v.id].home||[]).includes(o)))continue;const md=r.hMode||r.mode||'Subway';const k=md+(o.rj<endRun(F)?'|'+o.rj:'');(G[k]=G[k]||[]).push(o)}
+    for(const gk in G){const md=gk.split('|')[0],rj=G[gk][0].rj,lastS=setAt(F,rj);const ps=G[gk].slice().sort((a,b)=>(R.P[a.id].hLeave??1e9)-(R.P[b.id].hLeave??1e9));const [l0,l1]=minMax(ps.map(o=>R.P[o.id].hLeave));const [h0,h1]=minMax(ps.map(o=>R.P[o.id].home));
+      const lines=ps.map(o=>{const r=R.P[o.id];const mm=legGet(lastS,o.from,md,o.rel);return {o,t:r.hLeave,leg:legH([lastS,o.from,md,o.rel],mm,{ids:[o.id],f:'home.mode'}),miss:mm==null&&!!o.from&&norm(o.from)!==norm(lastS)}});
+      const miss=lines.filter(x=>x.miss);const cf=miss.length?[{m:miss.length===1?`${esc(first(miss[0].o.name))}: ${esc(lastS)} → ${esc(miss[0].o.from)} has no minutes yet.`:`${miss.length} people have no minutes yet.`,fx:[{l:'Add minutes',leg:LEGS.push({arr:[lastS,miss[0].o.from,md,miss[0].o.rel],ctx:{ids:[miss[0].o.id],f:'home.mode'}})-1}],own:1}]:[];
       const nc=ps.filter(o=>o.kind==='crew').length,nk=ps.length-nc;
-      rows.push({k:'home|'+md,own:1,ic:ownIcon(md),name:'Own way',sub:`${esc(md)} → home`,seats:[nc?nc+' crew':'',nk?nk+' cast':''].filter(Boolean).join(' + '),
-        lv:{t:rng(l0,l1),p:setLab(F,endRun(F),1),tags:off(ps)},way:[],meet:null,meetTxt:'',ar:{t:rng(h0,h1),p:'Home',tags:[]},lines,cf,ids:ps.map(o=>o.id),dropO:'home:'+md})}
+      rows.push({k:'home|'+gk,own:1,ic:ownIcon(md),name:'Own way',sub:`${esc(md)} → home`,seats:[nc?nc+' crew':'',nk?nk+' cast':''].filter(Boolean).join(' + '),
+        lv:{t:rng(l0,l1),p:setLab(F,rj,1),tags:off(ps)},way:[],meet:null,meetTxt:'',ar:{t:rng(h0,h1),p:'Home',tags:[]},lines,cf,ids:ps.map(o=>o.id),dropO:'home:'+md})}
     return rows.sort((a,b)=>(a.own?1:0)-(b.own?1:0)||(a.dep??0)-(b.dep??0))}
 
   function errandsOf(F,ph){return (F.plan.err||[]).filter(e=>(e.ph||'in')===ph)}
   function phases(F){const L=[['in','Getting in',F.meet?'Crew call '+clk(F.crewCall):'Call '+clk(F.onset)]];F.moves.forEach((m,i)=>L.push(['mv'+i,F.moves.length>1?'Company move '+(i+1):'Company move',clk(m.at)]));L.push(['home','Going home','Wrap '+clk(F.wrap)]);return L}
   // Unassigned: whoever's vehicle or group was removed. They stay on the day, on a row of their own, until they get a way in
   function mvUn(F,R,o){const x=(F.plan.ppl[o.id]||{}).mv;return x?!!x.un:!!(R.P[o.id]||{}).un}
-  function unOf(F,R,ph){if(ph==='home')return F.people.filter(o=>R.P[o.id].hUn);if(ph.startsWith('mv')){const m=F.moves[+ph.slice(2)];return m?F.people.filter(o=>(o.kind==='crew'||o.call==null||o.call<m.at)&&(o.rel==null||o.rel>m.at)&&mvUn(F,R,o)):[]}return R.un}
+  function unOf(F,R,ph){if(ph==='home')return F.people.filter(o=>R.P[o.id].hUn);if(ph.startsWith('mv')){const m=F.moves[+ph.slice(2)];return m?F.people.filter(o=>onMove(F,R,o,m)&&mvUn(F,R,o)):[]}return R.un}
   function rowsFor(F,R,ph){const GB=gearBy(F);const rows=ph==='home'?homeRows(F,R,GB):ph.startsWith('mv')?mvRows(F,R,+ph.slice(2),GB):inRows(F,R,GB);const un=unOf(F,R,ph);
     if(un.length)rows.push({k:'un',own:1,un:1,ic:IC.own,name:'Unassigned',sub:names(un),seats:plural(un.length,'person').replace('persons','people'),lv:null,way:[],meet:null,meetTxt:'',ar:null,ids:un.map(o=>o.id),dropO:'none',
       cf:[{m:un.length===1?`${esc(first(un[0].name))} has no way ${ph==='home'?'home':ph==='in'?'in':'to the next set'} yet.`:`${un.length} people have no way ${ph==='home'?'home':ph==='in'?'in':'to the next set'} yet.`,fx:[]}]});
@@ -434,15 +459,25 @@
 
   // ---------- typed values never change by themselves: when what they were based on changes, ask (shared change card)
   function changeCards(F,R){const GC=window.GroveChange;if(!GC||!canEdit())return '';const p=F.plan;const out=[];
-    for(const v of p.veh){const V=R.V[v.id];if(!V||v.leave==null||!v.lb||v.lb.dl==null||V.deadline==null||Math.round(v.lb.dl)===Math.round(V.deadline))continue;const nx=v.leave+(V.deadline-v.lb.dl);
+    for(const v of p.veh){const V=R.V[v.id];if(!V||v.leave==null||!v.lb||v.lb.dl==null||V.deadline==null)continue;const dT=v.lb.tot!=null&&V.ok?Math.round(V.tot-v.lb.tot):0;const same=Math.round(v.lb.dl)===Math.round(V.deadline);if(same&&!dT)continue;const nx=v.leave+(V.deadline-v.lb.dl)-dT;
+      if(dT){const by=same?'':` It’s needed by ${clk(V.deadline)} now, not ${clk(v.lb.dl)}.`;out.push(GC.card({src:'ROUTE',who:esc(v.name||'Vehicle'),title:`${esc(v.name||'Vehicle')}’s departure ${clk(v.leave)} was typed for a ${dur(v.lb.tot)} trip. The trip is ${dur(V.tot)} now.${by}`,
+        btns:[{l:'Keep '+clk(v.leave),on:`GroveTravel.lbKeep('${v.id}')`},{l:'Leave '+clk(nx),p:1,on:`GroveTravel.fixLeaveV('${v.id}',${nx})`}]}));continue}
       out.push(GC.card({src:'CALL TIMES',who:esc(v.name||'Vehicle'),title:`${esc(v.name||'Vehicle')}’s departure ${clk(v.leave)} was typed for a ${clk(v.lb.dl)} arrival. ${V.binder?esc(first(V.binder.name))+'’s call now needs it by':'It’s now needed by'} ${clk(V.deadline)}.`,
         btns:[{l:'Keep '+clk(v.leave),on:`GroveTravel.lbKeep('${v.id}')`},{l:'Leave '+clk(nx),p:1,on:`GroveTravel.fixLeaveV('${v.id}',${nx})`}]}))}
+    // a departure set for a company move, once the move, the next set's start or the drive has changed
+    F.moves.forEach((m,mi)=>{for(const v of p.veh){const lk=mi+':'+v.id,t=(p.mvl||{})[lk],b=(p.mvb||{})[lk];if(t==null||!b)continue;const n=mvBasis(F,m);const d=mvShift(b,n);if(!d||!d.by)continue;const nx=t+d.by;const st=esc(setLab(F,m.bi).split(' · ')[0]);
+      out.push(GC.card({src:'COMPANY MOVE',who:esc(v.name||'Vehicle'),title:`${esc(v.name||'Vehicle')}’s departure ${clk(t)} was set for ${d.k==='due'?`${st} starting ${clk(b.due)}. It starts ${clk(n.due)} now.`:d.k==='leg'?`a ${dur(b.leg)} drive. The drive is ${dur(n.leg)} now.`:`a move at ${clk(b.at)}. The move is at ${clk(n.at)} now.`}`,
+        btns:[{l:'Keep '+clk(t),on:`GroveTravel.mvKeep(${mi},'${v.id}')`},{l:'Leave '+clk(nx),p:1,on:`GroveTravel.mvLeave(${mi},'${v.id}',${nx})`}]}))}});
     return out.join('')}
+  const mvBasis=(F,m)=>({at:Math.round(m.at),due:m.due!=null?Math.round(m.due):null,leg:legGet(m.a,m.b,'Car',m.at)});
+  function mvShift(b,n){const by=(b.due!=null&&n.due!=null?n.due-b.due:n.at-b.at)-(b.leg!=null&&n.leg!=null?n.leg-b.leg:0);if(b.due!==n.due)return {k:'due',by};if(b.leg!=null&&n.leg!=null&&b.leg!==n.leg)return {k:'leg',by};if(b.at!==n.at)return {k:'at',by:by||n.at-b.at};return null}
+  function mvLeave(mi,vid,t){const F=facts(day),m=F.moves[mi];if(!m)return;const lk=mi+':'+vid;mut(q=>{q.mvl=Object.assign({},q.mvl||{},{[lk]:t});q.mvb=Object.assign({},q.mvb||{},{[lk]:mvBasis(F,m)})})}
+  function mvKeep(mi,vid){const F=facts(day),m=F.moves[mi];if(!m)return;mut(q=>{q.mvb=Object.assign({},q.mvb||{},{[mi+':'+vid]:mvBasis(F,m)})})}
 
   function boardPage(ks,tabs){const F=facts(day);const p=F.plan;const R=compute(F);const ed=canEdit();LEGS=[];FIXES=[];
     const ph0=phases(F);if(!ph0.some(x=>x[0]===phase))phase='in';
     const top=`<div class="tv-top jb-top"><h1>Travel</h1><span class="tv-days">${ks.map(k=>`<button class="${k===day?'on':''}" onclick="GroveTravel.day(${k})">Day ${k}${DAYS[k]&&DAYS[k].date?' · '+esc(DAYS[k].date):''}</button>`).join('')}</span>${tabs}
-      <div class="sp">${window.GroveTeam?`<button class="tv-b" onclick="GroveTravel.share()">Share</button>`:''}<span class="jb-pm"><button class="tv-b" onclick="GroveTravel.printMenu()">Print ▾</button>${printOpen?`<span class="jb-menu"><button onclick="GroveTravel.print()">Driver sheets</button><button onclick="GroveTravel.printMove()">Movement plan</button><span class="jb-bw">${GrovePrint.bwToggle()}</span></span>`:''}</span>
+      <div class="sp">${canShare()?`<button class="tv-b" onclick="GroveTravel.share()">Share</button>`:''}<span class="jb-pm"><button class="tv-b" onclick="GroveTravel.printMenu()">Print ▾</button>${printOpen?`<span class="jb-menu"><button onclick="GroveTravel.print()">Driver sheets</button><button onclick="GroveTravel.printMove()">Movement plan</button><span class="jb-bw">${GrovePrint.bwToggle()}</span></span>`:''}</span>
       ${ed?(resetAsk?`<span class="tv-seg"><button onclick="GroveTravel.reset(1)">Start Day ${day} over</button><button onclick="GroveTravel.reset(0)">Keep it</button></span>`:`<button class="tv-b" onclick="GroveTravel.reset()">Start over</button>`):''}</div></div>`;
     if(!F.people.length)return top+`<div class="gp-empty">No one is working Day ${day} yet. Add crew in People; cast come from the Schedule.</div>`;
     const rows=rowsFor(F,R,phase);const ck=checks(F,R,rows,phase);const ph=phase;
@@ -451,9 +486,9 @@
     // phase tabs, and the phase's Crew Meet line
     const phT=`<div class="jb-phases" role="tablist">${ph0.map(([k,l,s])=>`<button type="button" role="tab" class="${k===ph?'on':''}" onclick="GroveTravel.phase('${k}')"><span class="lg">${l}</span><span class="sh">${k==='in'?'Getting in':k.startsWith('mv')?'Co. move':'Home'}</span><small>${s}</small></button>`).join('')}</div>`;
     let ml='';const dis=ed?'':'disabled';
-    if(ph==='in'&&F.meet)ml=`<div class="jb-ml"><span>${meetLab(F.meet)}</span>${ed?`<button class="jb-a" onclick="GroveTravel.meetAsk('in')">Change</button>`:''}<span>Crew call <b>${window.GroveGo?GroveGo.fact(clk(F.crewCall),{t:'call',p:'Days',f:'input[aria-label="Crew call"]',o:{day:F.d},title:'Crew call · Days'}):clk(F.crewCall)}</b></span><label>Load-in <input class="n" type="number" min="0" step="5" ${dis} data-fk="li" value="${p.loadIn??''}" onchange="GroveTravel.setDay('loadIn',this.value)"> min</label>${ed?`<button class="jb-a" onclick="GroveTravel.meetDel('in')">Remove Crew Meet</button>`:''}</div>`;
+    if(ph==='in'&&F.meet)ml=`<div class="jb-ml"><span>${meetLab(F.meet)}</span>${ed?`<button class="jb-a" onclick="GroveTravel.meetAsk('in')">Change</button>`:''}<span>Crew call <b>${window.GroveGo?GroveGo.fact(clk(F.crewCall),{t:'call',p:'Days',f:'input[aria-label="Crew call"]',o:{day:F.d},title:'Crew call · Days'}):clk(F.crewCall)}</b></span><label>Load-in <input class="n" type="number" min="0" step="5" ${dis} data-fk="li" value="${p.loadIn??''}" onchange="GroveTravel.setF('loadIn',this.value)"> min</label>${ed?`<button class="jb-a" onclick="GroveTravel.meetDel('in')">Remove Crew Meet</button>`:''}</div>`;
     else if(ph.startsWith('mv')&&(p.mvm||{})[+ph.slice(2)]){const mm=GP().meetOf(p.mvm[+ph.slice(2)]);ml=`<div class="jb-ml"><span>${meetLab(mm)}</span>${ed?`<button class="jb-a" onclick="GroveTravel.meetAsk('${ph}')">Change</button><button class="jb-a" onclick="GroveTravel.meetDel('${ph}')">Remove Crew Meet</button>`:''}</div>`}
-    else if(ph==='home')ml=`<div class="jb-ml"><span>Wrap ${clk(F.wrap)}</span><label>Crew load-out <input class="n" type="number" min="0" step="5" ${dis} data-fk="lo" value="${p.loadOut??(F.CM?F.CM.loadOut:'')}" onchange="GroveTravel.setDay('loadOut',this.value)"> min</label></div>`;
+    else if(ph==='home')ml=`<div class="jb-ml"><span>Wrap ${clk(F.wrap)}</span><label>Crew load-out <input class="n" type="number" min="0" step="5" ${dis} data-fk="lo" value="${p.loadOut??(F.CM?F.CM.loadOut:'')}" onchange="GroveTravel.setF('loadOut',this.value)"> min</label></div>`;
     const E=errandsOf(F,ph);
     const er=`<div class="jb-err"><span class="lab">Errands</span>${E.map(e=>`<button type="button" class="jb-e" data-er="${esc(e.id)}" ${ed?`onclick="GroveTravel.errand('${e.id}')"`:''}><b>${esc(e.what||'Errand')}</b> · ${esc(first(nameById(e.who))||'Someone')}${e.where?' · '+esc(e.where):''}${e.t!=null?' '+clk(e.t):''}${e.to?' → '+esc(e.to):''}</button>`).join('')}${ed?`<button class="tv-b" onclick="GroveTravel.errand()">+ Errand</button>`:''}<input class="jb-find" data-fk="find" placeholder="Find someone" aria-label="Find someone" value="${esc(findQ)}" oninput="GroveTravel.find(this.value)"></div>`;
     const board=`<div class="jb-board jb-desk"><div class="jb-bh"><div>Vehicle or group</div><div>Leaves</div><div>On the way</div><div>Crew Meet</div><div>Arrives</div></div>${rows.map(r=>rowD(r,ed)).join('')||`<div class="jb-none">No one travels in this phase.</div>`}</div>`;
@@ -473,7 +508,9 @@
   function rideDays(){let n=0,re=0;for(const d of days())for(const v of plan(d).veh)if(v.kind==='Rideshare'){n++;if(v.reimb)re++}return {n,re}}
 
   // ---------- fixes and edits from the board
-  function fixLeave(vid,t,dl){mut(p=>{const v=p.veh.find(x=>x.id===vid);if(!v)return;v.leave=Math.floor(t/5)*5;v.lb={dl}})}
+  // what a typed departure was typed for: the trip's length then (CT29). With minutes missing there is no length to compare
+  function basis(vid,p){try{const V=compute(facts(day)).V[vid];return V&&V.ok?{tot:V.tot}:{}}catch(e){return {}}}
+  function fixLeave(vid,t,dl){mut(p=>{const v=p.veh.find(x=>x.id===vid);if(!v)return;v.leave=Math.floor(t/5)*5;v.lb={dl,...basis(vid,p)}})}
   function fixOwn(id){const F=facts(day);const o=F.people.find(x=>x.id===id);mut(p=>{const x=p.ppl[id]=Object.assign({},p.ppl[id]||{});x.veh='';x.way=o&&o.rep==='meet'&&F.meet?'meet':'set';x.lk=true})}
   function setWays(ids,f,mode){mut(p=>{for(const id of ids){const x=p.ppl[id]=Object.assign({},p.ppl[id]||{});
     if(f==='mode'||f==='mode2')x[f]=mode;else if(f==='home.mode')x.home=Object.assign({},x.home||{},{mode});else if(f==='mv.mode'||f==='mv.mode2')x.mv=Object.assign({},x.mv||{},{[f.slice(3)]:mode})}})}
@@ -512,7 +549,7 @@
     modal(`<h2>Crew Meet · ${ph==='in'?'getting in':'company move'}</h2><p>Where crew meet before going on together. Set up places in Locations › Set Operations.</p>
       <select id="jbMeet" style="font:inherit;width:100%;padding:6px">${ops.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(o.name||'Unnamed')}${o.type!=='Crew Meet'?' ('+esc(o.type)+')':''}</option>`).join('')}${hs.length?`<optgroup label="Someone’s home">${hs.map(o=>`<option value="${esc(o.id)}" ${cur===o.id?'selected':''}>${esc(o.label)}</option>`).join('')}</optgroup>`:''}</select>
       <div class="mf"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn or" onclick="GroveTravel.meetSet('${ph}',document.getElementById('jbMeet').value)">Use this Crew Meet</button></div>`)}
-  function meetSet(ph,id){closeModal();if(!id)return;if(ph==='in')setDay('meet',id);else mut(p=>{p.mvm=Object.assign({},p.mvm||{},{[+ph.slice(2)]:id})})}
+  function meetSet(ph,id){closeModal();if(!id)return;if(ph==='in')setF('meet',id);else mut(p=>{p.mvm=Object.assign({},p.mvm||{},{[+ph.slice(2)]:id})})}
   // seen live: removing the Crew Meet keeps the typed crew call (fix-6 1.2)
   function meetDel(ph){if(ph==='in')mut(p=>{p.meet='';for(const k in p.ppl)if(p.ppl[k].way==='meet'){p.ppl[k].way='set';if(!p.veh.some(v=>v.id===p.ppl[k].veh))p.ppl[k].veh=''}});else mut(p=>{const m=Object.assign({},p.mvm||{});delete m[+ph.slice(2)];p.mvm=m});said('Crew Meet removed')}
   // errands: what · who · where · time → destination
@@ -732,15 +769,15 @@
         f('How',`<span class="tv-seg" style="flex-wrap:wrap">${F.meet?`<button ${dis} class="${wayK==='meet'?'on':''}" onclick="GroveTravel.setP('${id}','way','meet')">Crew meet, then a vehicle</button>`:''}<button ${dis} class="${wayK==='pickup'?'on':''}" onclick="GroveTravel.setP('${id}','way','pickup')">Picked up</button><button ${dis} class="${wayK==='set'?'on':''}" onclick="GroveTravel.setP('${id}','way','set')">Own way to set</button></span>`)}
       ${(wayK==='meet'||wayK==='pickup')&&!isDrv?f('Vehicle',`<select ${dis} onchange="GroveTravel.setP('${id}','veh',this.value)"><option value="">${wayK==='meet'?'Own way from the crew meet':'Choose'}</option>${p.veh.map(v=>`<option value="${v.id}" ${pl.veh===v.id?'selected':''}>${esc(v.name||'Vehicle')} · ${R.V[v.id].aboard.length}/${v.seats||'?'}</option>`).join('')}</select>`):''}
       ${wayK==='pickup'?f('Pickup spot',`<input ${dis} value="${esc(pl.pick||'')}" placeholder="${esc(o.from||'Their start point')}" onchange="GroveTravel.setP('${id}','pick',this.value)">`):''}
-      ${wayK!=='pickup'&&!un?f(wayK==='set'?'Travels by':(isDrv?'Gets to the crew meet by':'Gets to the crew meet by'),`<select ${dis} onchange="GroveTravel.setP('${id}','mode',this.value)">${MODES.map(m=>`<option ${r.mode===m?'selected':''}>${m}</option>`).join('')}</select>`)+(r.own!=null||wayK!=='pickup'?f('Minutes',`<input ${dis} type="number" min="0" step="5" data-fk="pm:${id}" style="width:90px" value="${r.own??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([o.from,wayK==='set'?F.setName:(F.meet?F.meet.name:''),r.mode,wayK==='set'?o.call:F.crewCall]).replace(/"/g,'&quot;')},this.value)"> <span class="gp-sm" style="display:inline">remembered for this trip</span>`):''):''}
+      ${wayK!=='pickup'&&!un?f(wayK==='set'?'Travels by':(isDrv?'Gets to the crew meet by':'Gets to the crew meet by'),`<select ${dis} onchange="GroveTravel.setP('${id}','mode',this.value)">${MODES.map(m=>`<option ${r.mode===m?'selected':''}>${m}</option>`).join('')}</select>`)+(r.own!=null||wayK!=='pickup'?f('Minutes',`<input ${dis} type="number" min="0" step="5" data-fk="pm:${id}" style="width:90px" value="${r.own??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([o.from,wayK==='set'?setAt(F,o.ri):(F.meet?F.meet.name:''),r.mode,wayK==='set'?o.call:F.crewCall]).replace(/"/g,'&quot;')},this.value)"> <span class="gp-sm" style="display:inline">remembered for this trip</span>`):''):''}
       ${ed?`<label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700"><input type="checkbox" style="width:auto" ${pl.lk?'checked':''} onchange="GroveTravel.setP('${id}','lk',this.checked)">Keep this when suggesting a plan</label>`:''}</div>`;
     if(wayK==='pickup'&&am&&r.veh){const alt=JSON.parse(JSON.stringify(p));alt.ppl[id]=Object.assign({},alt.ppl[id],{way:F.meet?'meet':'set'});const R2=compute(F,alt);const r2=R2.P[id];const V1=R.V[r.veh],V2=R2.V[r.veh];
       h+=`<div class="gp-sec"><h3>Compare</h3><table class="tv-cmp"><tr><th></th><th>Picked up</th><th>${F.meet?'Meets at the car':'Own way to set'}</th></tr><tr><td>Leaves</td><td class="b">${clk(r.leave)}</td><td class="b">${clk(r2.leave)}</td></tr><tr><td>${esc(V1.v.name)} at set</td><td class="b">${clk(V1.arr)}</td><td class="b">${clk(V2.arr)}</td></tr><tr><td>Everyone on time</td><td>${R.late.length?'No':'Yes'}</td><td>${R2.late.length?'No':'Yes'}</td></tr></table>${ed?`<button class="tv-b" onclick="GroveTravel.setP('${id}','way','${F.meet?'meet':'set'}')">Use ${F.meet?'meets at the car':'own way'}</button>`:''}</div>`}
     // going home
-    const hp=pl.home||{};h+=`<div class="gp-sec"><h3>Going home · released ${clk(o.rel)}</h3>${r.veh&&!isDrv?f('How',`<span class="tv-seg"><button ${dis} class="${hp.way!=='own'?'on':''}" onclick="GroveTravel.setHome('${id}','way','same')">Same vehicle</button><button ${dis} class="${hp.way==='own'?'on':''}" onclick="GroveTravel.setHome('${id}','way','own')">Own way</button></span>`):''}
+    const hp=pl.home||{};h+=`<div class="gp-sec"><h3>Going home · released ${clk(o.rel)}</h3>${r.veh&&!isDrv?f('How',`<span class="tv-seg"><button ${dis} class="${hp.way!=='own'&&!r.hUn?'on':''}" onclick="GroveTravel.setHome('${id}','way','same')">${(p.veh.find(v=>v.id===r.veh)||{}).kind==='Rideshare'?'Rideshare':'Same vehicle'}</button><button ${dis} class="${hp.way==='own'?'on':''}" onclick="GroveTravel.setHome('${id}','way','own')">Own way</button></span>`):''}
       ${(!r.veh||hp.way==='own')&&!isDrv?f('Travels by',`<select ${dis} onchange="GroveTravel.setHome('${id}','mode',this.value)">${MODES.map(m=>`<option ${(hp.mode||r.mode)===m?'selected':''}>${m}</option>`).join('')}</select>`):''}
-      <div style="font-size:12.5px">Home about <b>${clk(r.home)}</b></div></div>`;
-    const carry=cargo(F).filter(it=>(p.cargo[it.k]||{}).veh==='p:'+id);if(carry.length)h+=`<div class="gp-sec"><h3>Carrying</h3><div style="font-size:12.5px">${carry.map(x=>esc(x.name)).join(' · ')}</div></div>`;
+      ${r.hUn?'':`<div style="font-size:12.5px">Home about <b>${clk(r.home)}</b></div>`}</div>`;
+    const carry=carryP(F,id,phase==='home');if(carry.length)h+=`<div class="gp-sec"><h3>Carrying</h3><div style="font-size:12.5px">${carry.map(esc).join(' · ')}</div></div>`;
     return h}
   function vehPanel(F,R,vid){const p=F.plan;const v=p.veh.find(x=>x.id===vid);if(!v)return '';const V=R.V[vid];const ed=canEdit();const dis=ed?'':'disabled';const f=(l,i)=>`<div class="gp-f" style="margin-bottom:8px"><label>${l}</label>${i}</div>`;
     const el=eligible(F,cfg().rules.filter(r=>r.on!==false));const parks=parkOpts(day);const oldPk=v.park&&!parks.some(o=>o.id===v.park)?parkOf(day,v.park):null;const am=view==='am';
@@ -758,7 +795,7 @@
       h+=`<div class="gp-sec"><h3>Rental · ${plural(g.n,'Day')}</h3><div class="gp-g">${dsel('first','First Shoot Day')}${dsel('last','Last Shoot Day')}${two('pick','Pick Up',[['before','The Night Before'+on(g.first,-1)],['morning','On the Way In'+on(g.first,0)]])}${two('ret','Return',[['wrap','After Wrap'+on(g.last,0)],['after','The Next Morning'+on(g.last,1)]])}</div></div>`}
     const st=am?V.stops:(V.hStops||[]),tm=am?(V.ar&&V.ar[0]!=null?V.ar:[]):(V.hTimes||[]);
     h+=`<div class="gp-sec"><h3>Route · ${am?'getting in':'going home'}</h3>${st.map((s,i)=>`${i&&am?`<div style="display:flex;align-items:center;gap:6px;margin:2px 0 2px 10px;font-size:12px">↓ <input ${dis} type="number" min="0" step="5" data-fk="vs:${vid}:${i}" style="width:62px;font:inherit;font-size:12px;border:1.5px solid #c9c0b0;padding:2px 5px" value="${V.segs[i-1]??''}" placeholder="?" onchange="GroveTravel.leg(${JSON.stringify([st[i-1].at,s.at,'Car',F.crewCall]).replace(/"/g,'&quot;')},this.value)"> min</div>`:''}<div style="font-size:12.5px;display:flex;gap:8px"><b style="width:66px">${clk(tm[i])}</b><span><b>${esc(s.kind==='meet'?'Crew meet':s.kind==='set'?'Set':s.kind==='pick'?'Pick up '+s.who[0].name.split(' ')[0]:s.kind==='drop'?'Drop off '+s.who[0].name.split(' ')[0]:'Start')}</b> · ${esc(placeText(s,{drv:V.drv&&V.drv.id}))}</span></div>`).join('')}</div>`;
-    const it=cargo(F).filter(x=>(p.cargo[x.k]||{}).veh===vid);h+=`<div class="gp-sec"><h3>Carrying</h3><div style="font-size:12.5px">${it.map(x=>esc(x.name)).join(' · ')||'Nothing placed yet. Use What’s going where.'}</div></div>`;
+    const it=carryV(F,R,vid,phase==='home');h+=`<div class="gp-sec"><h3>Carrying</h3><div style="font-size:12.5px">${it.map(esc).join(' · ')||'Nothing yet'}</div></div>`;
     if(ed)h+=`<div class="gp-sec"><button class="tv-b" onclick="GroveTravel.delV('${vid}')">Remove vehicle from Day ${F.d}</button></div>`;
     return h}
 
@@ -769,23 +806,27 @@
     if(['way','veh','pick','mode','rep','call','from'].includes(k))o.lk=true;if(k==='call'||k==='rep')p.chg=Object.assign({},p.chg||{},{['p:'+id+':'+k]:{u:(CFAccount.user()||{}).uid||'',at:Date.now(),w:'Travel'}});
     if(k==='way'&&v==='pickup'&&!o.veh&&p.veh[0])o.veh=p.veh[0].id;if(k==='way'&&v==='pickup')o.ord=Object.values(p.ppl).filter(y=>y.way==='pickup'&&y.veh===o.veh).length})}
   function setHome(id,k,v){mut(p=>{const o=p.ppl[id]=Object.assign({},p.ppl[id]||{});o.home=Object.assign({},o.home||{},{[k]:v})})}
-  function setDay(k,v){const on0=k==='crewCall'?facts(day).onset:null;mut(p=>{if(k==='crewCall'){const t=GroveTime.near(v,on0);if(t===undefined){toast('Type a time like 5:45 AM');return}p.crewCall=t;p.ccB=on0}else if(k==='loadIn'||k==='loadOut')p[k]=v===''?null:Math.max(0,+v);else p[k]=v;
+  function setF(k,v){const on0=k==='crewCall'?facts(day).onset:null;mut(p=>{if(k==='crewCall'){const t=GroveTime.near(v,on0);if(t===undefined){toast('Type a time like 5:45 AM');return}p.crewCall=t;p.ccB=on0}else if(k==='loadIn'||k==='loadOut')p[k]=v===''?null:Math.max(0,+v);else p[k]=v;
     if(k==='crewCall'||k==='meet')p.chg=Object.assign({},p.chg||{},{[k]:{u:(CFAccount.user()||{}).uid||'',at:Date.now(),w:'Travel'}})})}
   function setV(vid,k,v){let dl=null;
     // a Source picked for a vehicle saved as Production is picked for it on every day it's used
     if(k==='kind'&&canEdit()){if(!v)return;const x0=plan(day).veh.find(y=>y.id===vid);if(x0&&noSrc(x0))for(const d of days()){if(d===day)continue;const q=plan(d);let ch=false;for(const y of q.veh)if(noSrc(y)&&(norm(x0.name)?norm(y.name)===norm(x0.name):y.id===vid)){y.kind=v;ch=true}if(ch)save(d,q)}}
-    if(k==='leave'){try{dl=compute(facts(day)).V[vid].deadline}catch(e){}}mut(p=>{const x=p.veh.find(y=>y.id===vid);if(!x)return;if(k==='leave'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:10 AM');return}x.leave=t;x.lb=t==null?null:{dl}}else if(k==='name'){if(x.kind==='Rental'&&norm(v)!==norm(x.name)){const g=rentOf(x);if(g&&g.days.length===1)x.rk=g.key}x.name=v}else if(k==='skip'||k==='reimb')x[k]=!!v;else if(k==='seats')x.seats=Math.max(1,+v||1);else x[k]=v;
+    if(k==='leave'){try{dl=compute(facts(day)).V[vid].deadline}catch(e){}}mut(p=>{const x=p.veh.find(y=>y.id===vid);if(!x)return;if(k==='leave'){const t=parseT(v);if(t===undefined){toast('Type a time like 6:10 AM');return}x.leave=t;x.lb=t==null?null:{dl,...basis(vid,p)}}else if(k==='name'){if(x.kind==='Rental'&&norm(v)!==norm(x.name)){const g=rentOf(x);if(g&&g.days.length===1)x.rk=g.key}x.name=v}else if(k==='skip'||k==='reimb')x[k]=!!v;else if(k==='seats')x.seats=Math.max(1,+v||1);else x[k]=v;
     if(k==='driver'&&v){p.ppl[v]=Object.assign({},p.ppl[v]||{},{lk:true});p.veh.forEach(y=>{if(y!==x&&y.driver===v)y.driver=''})}})}
   function addV(){mut(p=>{const id='v'+Date.now().toString(36);const i=p.veh.length;p.veh.push({id,name:'',kind:'Rental',seats:7,driver:'',start:'home',color:COLORS[i%COLORS.length]});vsel=id;psel=null})}
   function delV(vid){let nm='';mut(p=>{const v=p.veh.find(x=>x.id===vid);if(!v)return;nm=v.name||(v.kind==='Rideshare'?'Rideshare':'Vehicle');const on=new Set(v.driver?[v.driver]:[]);for(const k in p.ppl)if(p.ppl[k].veh===vid&&['pickup','meet'].includes(p.ppl[k].way))on.add(k);
       p.veh=p.veh.filter(x=>x.id!==vid);for(const k in p.ppl){const x=p.ppl[k];if(x.veh===vid)x.veh='';if(x.home&&x.home.veh===vid)x.home=Object.assign({},x.home,{way:'none',veh:''});if(x.mv&&x.mv.veh===vid)x.mv={un:1}}
       for(const k of on){const x=p.ppl[k]=Object.assign({},p.ppl[k]||{});if(!x.off){x.way='none';x.lk=false}}
-      for(const k in p.cargo)if(p.cargo[k].veh===vid)p.cargo[k].veh='';for(const k in p.mvl||{})if(k.endsWith(':'+vid))delete p.mvl[k]});if(!nm)return;if(vsel===vid)vsel=null;render();said(nm+' removed')}
+      for(const k in p.cargo)if(p.cargo[k].veh===vid)p.cargo[k].veh='';for(const k in p.mvl||{})if(k.endsWith(':'+vid)){delete p.mvl[k];if(p.mvb)delete p.mvb[k]}});if(!nm)return;if(vsel===vid)vsel=null;render();said(nm+' removed')}
   function setCargo(k,f,v){mut(p=>{p.cargo[k]=Object.assign({},p.cargo[k]||{},{[f]:v})})}
   function leg(arr,m){const [a,b,mode,t]=arr;legSet(a,b,mode,t,m===''?null:m);render()}
   function copy(){const ks=days().filter(k=>k!==day&&(plan(k).veh.length||Object.keys(plan(k).ppl).length));if(!ks.length){toast('No other day has a travel plan yet');return}
     modal(`<h2>Copy from another day</h2><p>Copies vehicles, the crew meet and everyone’s way in to Day ${day}. Times are worked out again for this day’s calls.</p><div style="display:flex;gap:6px;flex-wrap:wrap">${ks.map(k=>`<button class="btn" onclick="GroveTravel.copyGo(${k})">Day ${k}${DAYS[k].date?' · '+esc(DAYS[k].date):''}</button>`).join('')}</div><div class="mf"><button class="btn" onclick="closeModal()">Cancel</button></div>`)}
-  function copyGo(k){const src=plan(k);mut(p=>{p.meet=src.meet;p.loadIn=src.loadIn;p.loadOut=src.loadOut;p.veh=JSON.parse(JSON.stringify(src.veh)).map(v=>Object.assign(v,{leave:null}));p.ppl=JSON.parse(JSON.stringify(src.ppl));for(const x in p.ppl){delete p.ppl[x].call}p.cargo=JSON.parse(JSON.stringify(src.cargo||{}))});closeModal()}
+  // what the call sheet typed about a person for that day: their call, where they report, an early wrap, a day off. Start Over and Copy keep the
+  // day's own (CT1, CT2); none of it comes from another day
+  const OWN=['call','rep','wrapE','off','x'];
+  const dayOwn=x=>{const o={};for(const k of OWN)if(x&&x[k]!==undefined)o[k]=x[k];return o};
+  function copyGo(k){const src=plan(k);mut(p=>{p.meet=src.meet;p.loadIn=p.loadIn??src.loadIn;p.loadOut=p.loadOut??src.loadOut;p.veh=JSON.parse(JSON.stringify(src.veh)).map(v=>Object.assign(v,{leave:null,lb:null}));const was=p.ppl,S0=JSON.parse(JSON.stringify(src.ppl));p.ppl={};for(const id of new Set([...Object.keys(was),...Object.keys(S0)])){const s=S0[id]||{};for(const f of ['call','wrapE','off','x'])delete s[f];const o=Object.assign(s,dayOwn(was[id]));if(Object.keys(o).length)p.ppl[id]=o}for(const x in p.mvl||{})if(!p.veh.some(v=>x.endsWith(':'+v.id)))delete p.mvl[x];p.cargo=JSON.parse(JSON.stringify(src.cargo||{}))});closeModal()}
 
   // Suggest plan: shown beside the current plan first
   function doSuggest(){const F=facts(day);if(!F.plan.veh.length){toast('Add a vehicle first');return}const s=suggest(F);const R0=compute(F);pending=s;
@@ -831,28 +872,32 @@
 
   // Driver sheets: one page per vehicle
   function sheetsSrc(){const F=facts(day);const R=compute(F);const p=F.plan;const cc=H()&&H().sensCan('contact','v');const t=(PROD&&PROD.title)||'';
-    const pg=p.veh.map((v,i)=>{const V=R.V[v.id];const park=parkOf(day,v.park);
+    const VS=p.veh.filter(v=>v.kind!=='Rideshare');
+    const pg=VS.map((v,i)=>{const V=R.V[v.id];const park=parkOf(day,v.park);
       const stops=(st,tm,am)=>`<table class="dvs"><tr><th style="width:70px">Time</th><th style="width:150px">Stop</th><th>Where</th><th style="width:150px">Who</th></tr>${st.map((s,j)=>{const who=s.kind==='pick'||s.kind==='drop'?s.who[0]:null;const c=who&&cc?(GP().contact(who.id)||{}):{};
-        const where=s.kind==='meet'?`${F.meet.name||''}${GP().meetAddr(F.meet)?' · '+GP().meetAddr(F.meet):''}`:s.kind==='set'?(q=>`${q}${(LOCS[q]||{}).address?' · '+LOCS[q].address:''}`)(am?F.setName:F.lastSet):placeText(s,{sheet:1});
-        return `<tr><td><b>${clk(tm[j])}</b></td><td><b>${s.kind==='meet'?'Crew meet':s.kind==='set'?setLab(F,am?0:endRun(F),!am).split(' · ')[0]:s.kind==='pick'?'Pick up':s.kind==='drop'?'Drop off':s.kind==='end'?'Home':'Start'}</b></td><td>${esc(where||'')}</td><td>${who?`${esc(who.name)}${c.cell?'<br>'+esc(who.minor&&c.gCell?c.gCell+' (guardian)':c.cell):''}`:''}</td></tr>`}).join('')}</table>`;
+        const where=s.kind==='meet'?`${F.meet.name||''}${GP().meetAddr(F.meet)?' · '+GP().meetAddr(F.meet):''}`:s.kind==='set'?(q=>`${q}${(LOCS[q]||{}).address?' · '+LOCS[q].address:''}`)(s.at):placeText(s,{sheet:1});
+        return `<tr><td><b>${clk(tm[j])}</b></td><td><b>${s.kind==='meet'?'Crew meet':s.kind==='set'?setLab(F,am?V.di:V.hi,!am).split(' · ')[0]:s.kind==='pick'?'Pick up':s.kind==='drop'?'Drop off':s.kind==='end'?'Home':'Start'}</b></td><td>${esc(where||'')}</td><td>${who?`${esc(who.name)}${c.cell?'<br>'+esc(who.minor&&c.gCell?c.gCell+' (guardian)':c.cell):''}`:''}</td></tr>`}).join('')}</table>`;
       const amT=V.ar&&V.ar[0]!=null?V.ar:[];
-      const it=cargo(F).filter(x=>(p.cargo[x.k]||{}).veh===v.id);
+      const it=loadOf(F,R,v.id);
       return `<section class="prpage portrait"><style>.dvs{width:100%;border-collapse:collapse;font:11px Lato,sans-serif;margin:4px 0 14px}.dvs th{background:#3c4650;color:#fff;text-align:left;padding:5px 6px;font-size:10px}.dvs td{padding:6px;border-top:1px solid #ddd;vertical-align:top}.dvh{font:900 10px Lato,sans-serif;letter-spacing:.08em;margin:10px 0 2px}</style>
         <div class="prhd" style="display:block;border-bottom:3px solid ${v.color||COLORS[i%COLORS.length]};padding-bottom:6px;margin-bottom:8px"><div style="font:900 10px Lato,sans-serif;letter-spacing:.08em">DRIVER SHEET · DAY ${F.d}${DAYS[F.d].date?' · '+esc(DAYS[F.d].date).toUpperCase():''}</div><h1 style="font:600 26px 'EB Garamond',serif;margin:2px 0">${esc(v.name||'Vehicle')} · ${esc(t)}</h1>
         <div style="font:700 11.5px Lato,sans-serif">Driver: ${esc(V.drv?V.drv.name:'not set')}${V.drv&&cc&&(GP().contact(V.drv.id)||{}).cell?' · '+esc(GP().contact(V.drv.id).cell):''} · ${V.aboard.length} of ${v.seats||'?'} seats${park?` · Parks at ${esc(park.name||'')}${park.addr&&park.addr!==park.name?' ('+esc(park.addr)+')':''}`:''}</div></div>
         <div class="dvh">GETTING IN</div>${stops(V.stops,amT,true)}<div class="dvh">GOING HOME</div>${V.hStops?stops(V.hStops,V.hTimes,false):'<div style="font:11px Lato,sans-serif">No one rides home in this vehicle.</div>'}
         <div class="dvh">RIDING</div><div style="font:11px Lato,sans-serif">${V.aboard.map(o=>esc(o.name)+(o.label?' · '+esc(o.label):'')).join('<br>')}</div>
         ${it.length?`<div class="dvh">CARRYING</div><div style="font:11px Lato,sans-serif">${it.map(x=>esc(x.name)+(x.sub?' '+esc(x.sub):'')).join(' · ')}</div>`:''}</section>`}).join('');
-    const w=wmCfgB();return {h:pg,sel:p.veh.map(v=>['dv',v.name]),opt:{bw:!!w.bw,prep:''},file:groveFile('Driver Sheets',[day])}}
-  function printSheets(){const F=facts(day);if(!F.plan.veh.length){toast('Add a vehicle first');return}GrovePrint.print(sheetsSrc)}
+    const w=wmCfgB();return {h:pg,sel:VS.map(v=>['dv',v.name]),opt:{bw:!!w.bw,prep:''},file:groveFile('Driver Sheets',[day])}}
+  function printSheets(){const F=facts(day);if(!F.plan.veh.some(v=>v.kind!=='Rideshare')){toast('Add a vehicle first');return}GrovePrint.print(sheetsSrc)}
   // one person's travel line, for their call sheet (Call Sheets uses this)
   function line(d,id){const F=facts(d);const R=compute(F);const r=R.P[id];if(!r)return '';const V=r.veh&&R.V[r.veh];
     if(r.way==='none')return '';
     const me=F.people.find(o=>o.id===id),mh=me&&me.home?(me.typedFrom||GP().homeAddr(id)):'';
-    if(r.way==='pickup')return `Picked up at ${(F.plan.ppl[id]||{}).pick||(me.home?'home'+(mh?', '+mh:''):me.from)} at ${clk(r.pickAt)} by the ${V.v.name}${V.drv?' ('+V.drv.name+')':''}`;
-    if(r.way==='drive')return `You drive the ${V.v.name}: leave the crew meet ${clk(V.dep)}`;
-    if(r.way==='meet')return `Crew meet ${clk(r.atMeet)}, then the ${V.v.name} leaves ${clk(V.dep)}`;
-    return `Own way${r.mode?' ('+String(r.mode).toLowerCase()+')':''} to ${r.at==='meet'?'the crew meet':'set'} by ${clk(r.reach)}`}
+    if(r.way==='pickup')return `Picked up at ${(F.plan.ppl[id]||{}).pick||(me.home?'home'+(mh?', '+mh:''):me.from)} ${r.pickAt!=null?`at ${clk(r.pickAt)} `:''}by the ${V.v.name}${V.drv?' ('+V.drv.name+')':''}`;
+    // CT4: a vehicle that starts at home leaves home at its departure, and the Crew Meet when it leaves there
+    const vm=V?(V.mi>=0?V.lv[V.mi]:V.dep):null;
+    if(r.way==='drive'){const t=V.sk==='home'?[V.dep!=null?`leave ${me.home?'home':me.from||'home'} ${clk(V.dep)}`:'',V.mi>=0&&vm!=null?`leave the crew meet ${clk(vm)}`:''].filter(Boolean).join(', '):V.dep!=null?`leave the crew meet ${clk(V.dep)}`:'';return `You drive the ${V.v.name}: `+(t||`${V.di?setAt(F,V.di):'set'} by ${clk(V.deadline)}`)}
+    if(r.way==='meet')return `Crew meet ${clk(r.atMeet)}, then the ${V.v.name}${vm!=null?' leaves '+clk(vm):''}`;
+    // CT39: with no minutes typed yet they still have a time to be there by
+    return `Own way${r.mode?' ('+String(r.mode).toLowerCase()+')':''} to ${r.at==='meet'?'the crew meet':me.ri&&F.runs.length>1?setAt(F,me.ri):'set'} by ${clk(r.reach!=null?r.reach:r.by)}`}
 
   // ---------- render hook
   {const _r=render;render=function(){const ae=document.activeElement,fk=ae&&ae.dataset?ae.dataset.fk:null;_r();if(typeof PROD==='undefined'||!PROD)return;if(GroveBoard.tool()!=='call'||page!=='Travel')return;addCss();
@@ -886,25 +931,26 @@
   function secPlace(d,v){if(T_(v.sec))return T_(v.sec);const n=T_(v.name).toLowerCase();if(!n)return '';const h=H();for(const k of Object.keys(DAYS||{})){if(String(k)===String(d))continue;const r=h&&h.get('trv~'+k);const w=((r&&r.d&&r.d.veh)||[]).find(y=>T_(y.name).toLowerCase()===n&&T_(y.sec));if(w)return T_(w.sec)}return ''}
   const T_=s=>String(s??'').trim();
   // secured time = wrap + load-out + the drive back from set to where it's secured (the Travel plan's own leg); null when a part isn't known
-  function secOf(d,v,F,R){const pl=secPlace(d,v);if(!pl)return null;F=F||facts(d);const V=(R||compute(F)).V[v.id]||{};const dep=V.hDep!=null?V.hDep:(F.wrap!=null?F.wrap+(+F.plan.loadOut||0):null);const m=legGet(F.lastSet||F.setName,pl,'Car',dep);return {place:pl,t:dep!=null&&m!=null?dep+m:null}}
-  function nyuRows(d){try{const F=facts(d);if(!F||!F.plan||!(F.plan.veh||[]).length)return [];const R=compute(F);const C=cargo(F);
+  function secOf(d,v,F,R){const pl=secPlace(d,v);if(!pl)return null;F=F||facts(d);const V=(R||compute(F)).V[v.id]||{};const dep=V.hDep!=null?V.hDep:(F.wrap!=null?F.wrap+(+F.plan.loadOut||0):null);const m=legGet(setAt(F,V.hi??endRun(F)),pl,'Car',dep);return {place:pl,t:dep!=null&&m!=null?dep+m:null}}
+  function nyuRows(d){try{const F=facts(d);if(!F||!F.plan||!(F.plan.veh||[]).length)return [];const R=compute(F);
     return F.plan.veh.filter(v=>v.kind!=='Rideshare').map(v=>{const V=R.V[v.id]||{};const dv=(V.aboard||[]).find(o=>o.id===v.driver)||V.drv||null;
-      const sc_=secOf(d,v,F,R);return {veh:[v.name||'',noSrc(v)?'':v.kind||''].filter(Boolean).join(' · ')||'Vehicle',sec:sc_?[sc_.t!=null?clk(sc_.t):'',sc_.place].filter(Boolean).join(' · '):'',driver:dv?dv.name||'':'',call:V.dep,pass:(V.aboard||[]).filter(o=>o.id!==v.driver).map(o=>o.name).filter(Boolean),eq:C.filter(it=>((F.plan.cargo||{})[it.k]||{}).veh===v.id).map(x=>x.name)}})}catch(x){return []}}
+      const sc_=secOf(d,v,F,R);return {veh:[v.name||'',noSrc(v)?'':v.kind||''].filter(Boolean).join(' · ')||'Vehicle',sec:sc_?[sc_.t!=null?clk(sc_.t):'',sc_.place].filter(Boolean).join(' · '):'',driver:dv?dv.name||'':'',call:V.dep,pass:(V.aboard||[]).filter(o=>o.id!==v.driver).map(o=>o.name).filter(Boolean),eq:loadOf(F,R,v.id).map(x=>x.name)}})}catch(x){return []}}
   // P18 (Dec 21): a day's travel as Producer Hat shows it. Ready only when there is a plan (a vehicle or someone given a way in)
   // and everyone is on time with every rule met; a record made only by typing a crew call on Days is not a plan.
   function dayState(d){try{const p=plan(d);const started=(p.veh||[]).length>0||Object.values(p.ppl||{}).some(x=>x&&x.way);if(!started)return {st:'open',why:'Not started'};
-    const R=compute(facts(d));if(R.un.length)return {st:'open',why:(R.un.length===1?'1 person':R.un.length+' people')+' unassigned'};if(R.missing.length)return {st:'open',why:plural(R.missing.length,'time')+' missing'};if(R.late.length)return {st:'open',why:(R.late.length===1?'1 person':R.late.length+' people')+' late'};if(R.broken.length)return {st:'open',why:plural(R.broken.length,'rule')+' not met'};
+    const R=compute(facts(d));if(R.un.length)return {st:'open',why:(R.un.length===1?'1 person':R.un.length+' people')+' unassigned'};const nh=Object.values(R.P).filter(x=>x&&x.hUn).length;if(nh)return {st:'open',why:(nh===1?'1 person':nh+' people')+' with no way home'};if(R.missing.length)return {st:'open',why:plural(R.missing.length,'time')+' missing'};if(R.late.length)return {st:'open',why:(R.late.length===1?'1 person':R.late.length+' people')+' late'};if(R.broken.length)return {st:'open',why:plural(R.broken.length,'rule')+' not met'};
     const noCar=Object.values(R.P||{}).filter(x=>x&&(x.way==='pickup'||x.way==='meet')&&!x.veh).length;if(noCar)return {st:'open',why:(noCar===1?'1 person':noCar+' people')+' with no vehicle'};return {st:'ready'}}catch(x){return {st:'open',why:'Not started'}}}
   if(window.GroveGo&&GroveGo.view)GroveGo.view('call','travel',()=>({day,view,psel,vsel,phase}),o=>{({day=day,view=view,psel=psel,vsel=vsel,phase=phase}=o)});
-  window.GroveTravel={dayState,_facts:d=>facts(d),nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
-      if(n.meet)for(const x of F.people)if(x.kind==='crew'&&x.rep==='meet')n.ppl[x.id]={way:'meet'};save(day,n)}}render()},
+  window.GroveTravel={dayState,canShare,_facts:d=>facts(d),nyuRows,dropOn,legAsk,legsOpen(o){legsOpen=o},reset(y){if(y===undefined){resetAsk=true;render();return}resetAsk=false;if(y){psel=null;vsel=null;const h=H();if(h&&canEdit()){const F=facts(day);const o=F.plan;const n=blank();['meet','crewCall','ccB','loadIn','loadOut','mvm','gear','castRep'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
+      for(const id in o.ppl){const x=dayOwn(o.ppl[id]);if(Object.keys(x).length)n.ppl[id]=x}if(o.chg)n.chg=o.chg;
+      if(n.meet)for(const x of F.people)if(x.kind==='crew'&&x.rep==='meet')n.ppl[x.id]=Object.assign({},n.ppl[x.id]||{},{way:'meet'});save(day,n)}}render()},
     day(k){day=k;psel=null;vsel=null;resetAsk=false;render()},getDay:()=>day,setDay(k){if(k!=null){day=+k;psel=null;vsel=null;resetAsk=false}},view(v){view=v;render()},pickP(id){psel=id;vsel=null;render()},pickV(id){vsel=id;psel=null;render()},
-    setP,setHome,setDay,setV,addV,delV,cargo:setCargo,leg,copy,copyGo,suggest:doSuggest,applySug,rules:rulesModal,ruleAdd,ruleSet,ruleDel,
+    setP,setHome,setF,setV,addV,delV,cargo:setCargo,leg,copy,copyGo,suggest:doSuggest,applySug,rules:rulesModal,ruleAdd,ruleSet,ruleDel,
     phase(k){phase=k;try{sessionStorage.setItem('g.tvPh',k)}catch(x){}render()},find(v){findQ=String(v||'').trim().toLowerCase();GroveKeep.calm('',render)},
     openG(k){openG.has(k)?openG.delete(k):openG.add(k);render()},ckOpen(){ckOpen=!ckOpen;render()},printMenu(){printOpen=!printOpen;render()},
     reimb(vid){mut(p=>{const v=p.veh.find(x=>x.id===vid);if(v)v.reimb=!v.reimb})},share(){if(window.GroveTeam&&GroveTeam.shareDoc)GroveTeam.shareDoc(null,'tp|'+day)},
     ccKeep(){const on=facts(day).onset;mut(p=>{p.ccB=on})},ccMove(t){const on=facts(day).onset;mut(p=>{p.crewCall=t;p.ccB=on})},
-    lbKeep(vid){const V=compute(facts(day)).V[vid];mut(p=>{const v=p.veh.find(x=>x.id===vid);if(v&&V)v.lb={dl:V.deadline}})},fixLeaveV(vid,t){const V=compute(facts(day)).V[vid];fixLeave(vid,t,V?V.deadline:null)},
+    mvLeave,mvKeep,lbKeep(vid){const V=compute(facts(day)).V[vid];mut(p=>{const v=p.veh.find(x=>x.id===vid);if(v&&V)v.lb={dl:V.deadline,...(V.ok?{tot:V.tot}:{})}})},fixLeaveV(vid,t){const V=compute(facts(day)).V[vid];fixLeave(vid,t,V?V.deadline:null)},
     gear(k,f,v){mut(p=>{p.gear=Object.assign({},p.gear||{});const G=gearOf(facts(day))[k]||{};p.gear[k]=Object.assign({last:G.last,ton:G.ton},p.gear[k]||{},{[f]:v||null})})},
     meetAsk,meetSet,meetDel,errand,errandSave,errandDel,addRide,addRideGo,rentals:rentalDays,setRent,rmRow,placeText,homeTxt,rides:rideDays,vehMax,dropTo,docHTML,_legPop:legPop,_rows(ph){const F=facts(day);LEGS=[];FIXES=[];return rowsFor(F,compute(F),ph||phase)},
     goal(k){const c=cfg();c.goal=k;saveCfg(c)},

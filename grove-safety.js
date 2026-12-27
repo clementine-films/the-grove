@@ -42,7 +42,7 @@
   // ---------- people
   function crew(){const out=[];const seen=new Set();try{for(const x of GP()?GP().crewRoles():[]){if(seen.has(x.p.id))continue;seen.add(x.p.id);
       out.push({id:x.p.id,name:GP().nameOf(x.p)||'Unnamed',titles:(x.p.roles||[]).map(r=>r.title||'').filter(Boolean)})}}catch(e){}return out}
-  const isAD=t=>/^(1st\s*ad|first assistant director|1st assistant director)$/i.test(String(t).trim());
+  const isAD=t=>!!GP()&&GP().is1stAD(t);
   function officer(d){const D=DAYS[d]||{};const C=crew();let p=D.sOff?C.find(x=>x.id===D.sOff):null;if(!p)p=C.find(x=>x.titles.some(isAD))||null;
     return p?{id:p.id,name:p.name,title:p.titles[0]||'',dflt:!D.sOff||D.sOff!==p.id}:null}
 
@@ -84,7 +84,7 @@
   // key 'off' = the safety officer, '<sc>|<hazard>' = a hazard line. Removing or rewording touches only that day's sheet.
   function sheetLines(d,c){const X=(c&&c.sfx)||{};const o=officer(d);const L=[];
     if(o)L.push({key:'off',orig:`Safety officer: ${o.name}${o.title?' · '+o.title:''}`});
-    for(const x of dayHaz(d))L.push({key:x.sc+'|'+x.k,orig:`Sc ${x.sc} · ${x.lab}${x.lv?` (${x.lv})`:''}${x.spec?` · ${x.spec}${x.who?': '+x.who:''} on set`:''}`,spec:x.spec});
+    for(const x of dayHaz(d))L.push({key:x.sc+'|'+x.k,lab:x.lab,orig:`Sc ${x.sc} · ${x.lab}${x.lv?` (${x.lv})`:''}${x.spec?` · ${x.spec}${x.who?': '+x.who:''} on set`:''}`,spec:x.spec});
     const on=[],off=[];for(const l of L){const v=X[l.key]||{};const t=String(v.t||'').trim();const r=Object.assign({},l,{txt:t||l.orig,ed:!!t});(v.x?off:on).push(r)}return {on,off}}
   // specialist slots for a day's sheet: a slot drops when every hazard line needing it was removed from that day's sheet
   function sheetSpecs(d,c){const S2=sheetLines(d,c);const keep=new Set(S2.on.map(l=>l.spec).filter(Boolean));const gone=new Set(S2.off.map(l=>l.spec).filter(Boolean));return specs(d).filter(x=>keep.has(x.title)||!gone.has(x.title))}

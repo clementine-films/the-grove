@@ -283,7 +283,7 @@ export default async (page,ok,shot,errs)=>{const w=ms=>page.waitForTimeout(ms),e
   if(!L)ok('17 (no locations)',true);else{
   await tool('postsch','Finishing');await ev(l=>GrovePost.cs('2027-01-10',l),L);await w(900);
   ok('17 no typed hospital',await page.locator('input[aria-label="Nearest hospital"]').count()===0);
-  await twice('17 hospital',()=>page.locator('.ps-fact .ggo').first(),{t:()=>page==='Shooting Locations',f:'#gpl-hosp'},()=>GroveBoard.tool()==='postsch')}}
+  await twice('17 hospital',()=>page.locator('.ps-fact .ggo[title^="Nearest hospital"]').first(),{t:()=>page==='Shooting Locations',f:'#gpl-hosp'},()=>GroveBoard.tool()==='postsch')}}
  if(want('18')){
   // ---- 18. press clip "Cleared to use" is Delivery's; the Festival Plan's press log shows it
   await tool('deliv','Press Kit');const pseg=page.locator('button[onclick*="pkSeg"]',{hasText:/^Press$/});if(await pseg.count()){await pseg.click();await w(600)}

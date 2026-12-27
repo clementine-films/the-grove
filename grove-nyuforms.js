@@ -46,7 +46,7 @@
   const allTitle=re=>{const s=new Set();return crew().filter(c=>re.test(String(c.r.title||'').trim())).map(c=>c.p).filter(p=>!s.has(p.id)&&s.add(p.id))};
   const dir=()=>byTitle(/^director$/i);
   const prods=()=>allTitle(/^(co-?)?producer$/i);
-  const ad1=()=>byTitle(/^(1st|first) (ad|assistant director)$/i);
+  const ad1=()=>byTitle(GrovePeople.AD1);
   const ct=p=>{try{return p?GrovePeople.contact(p.id)||{}:{}}catch(x){return {}}};
   const days=()=>Object.keys(typeof DAYS!=='undefined'?DAYS:{}).filter(k=>DAYS[k]&&DAYS[k].iso).sort((a,b)=>DAYS[a].iso.localeCompare(DAYS[b].iso));
   const firstD=()=>{const d=days()[0];return d?DAYS[d].iso:''},lastD=()=>{const d=days().pop();return d?DAYS[d].iso:''};

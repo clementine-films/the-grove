@@ -41,7 +41,7 @@
     if(role==='Producer')return ME&&/^(co-?)?producer$/i.test(r)?{img:ME.img}:null;
     if(role==='Director'){if(ME&&/^director$/i.test(r))return {img:ME.img};const s=heldFor(h);return s?{img:s.img,for:s.name}:null}
     // her answer (Dec 21, 3:50 AM): the 1st AD can sign the DPR on screen with their own saved signature (signing off still needs Director + Producer)
-    if(role==='1st AD')return ME&&/^(1st|first)\s*(ad|assistant director)$/i.test(r)?{img:ME.img}:null;
+    if(role==='1st AD')return ME&&GrovePeople.is1stAD(r)?{img:ME.img}:null;
     return null}
   // what a new mark looks like on a record
   const mark=c=>Object.assign({img:c.img,at:Date.now(),by:uid()},c.for?{for:c.for}:{});
@@ -131,7 +131,7 @@
   let pickEl=null;
   function dirName(h){let L=[];try{L=GrovePeople.all()}catch(x){return ''}const p=L.find(p=>p&&p.kind==='crew'&&(p.roles||[]).some(r=>/^director$/i.test(String(r.title||'').trim())));return p?p.name||'':''}
   // the production's person in a role, as People lists them ('Director', '1st AD')
-  function roleName(role){let L=[];try{L=GrovePeople.all()}catch(x){return ''}const re=role==='1st AD'?/^(1st|first)\s*(ad|assistant director)$/i:/^director$/i;const p=L.find(p=>p&&p.kind==='crew'&&(p.roles||[]).some(r=>re.test(String(r.title||'').trim())));return p?p.name||'':''}
+  function roleName(role){let L=[];try{L=GrovePeople.all()}catch(x){return ''}const re=role==='1st AD'?GrovePeople.AD1:/^director$/i;const p=L.find(p=>p&&p.kind==='crew'&&(p.roles||[]).some(r=>re.test(String(r.title||'').trim())));return p?p.name||'':''}
   let ipCb=null;
   function ipDraw(){const b=document.querySelector('#mdl .mbox');if(!b)return;b.innerHTML=`<div class="gs"><h2>${e(ed.label)}</h2><canvas class="gs-pad" id="gsPad" aria-label="Sign here"></canvas>
       <div class="gs-row"><button class="btn" id="gsClear" disabled onclick="GroveSign.clear()">Clear</button><span class="sp"><button class="btn" onclick="GroveSign.ipCancel()">Cancel</button><button class="btn or" id="gsSave" disabled onclick="GroveSign.ipPlace()">Place</button></span></div></div>`;paint()}

@@ -18,7 +18,7 @@
   const ver=()=>cfg().ver||'';
   // key crew from the production's People roles, in this order, each only when someone holds it (team sign-ins fill
   // Director / Producer(s) only when People has no one there)
-  const KEY=[['Director',/^director$/i,'Director'],['Producer',/^(co-)?producer$/i,'Producer'],['DP',/^(dp|director of photography|cinematographer)$/i],['1st AD',/^1st (ad|assistant director)$/i],['Gaffer',/^gaffer$/i]];
+  const KEY=[['Director',/^director$/i,'Director'],['Producer',/^(co-)?producer$/i,'Producer'],['DP',/^(dp|director of photography|cinematographer)$/i],['1st AD',{test:t=>GrovePeople.is1stAD(t)}],['Gaffer',/^gaffer$/i]];
   function crew(){const h=window.GroveBoard&&GroveBoard.handle();if(!h)return [];const M=(h.doc&&h.doc.members)||{};
     const L=(h.all?h.all('pp'):[]).map(x=>x.d||{}).filter(p=>p.name);
     return KEY.map(([k,re,mr])=>{let v=[...new Set(L.filter(p=>(p.roles||[]).some(r=>re.test(String(r.title||'').trim()))).map(p=>p.name))];
