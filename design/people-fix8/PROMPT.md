@@ -2,11 +2,11 @@ Before anything else:
 1. Rename this chat to "Grove · Stage B · 9 People, Casting and Locations".
 2. Attach clementine-films/the-grove with push access, and clementine-films/script-desk and clementine-films/shot-plot to read. Pull main.
 
-This is Stage B (9): People, Casting and Locations logic, the third part of fix-8, with four script import fixes. Logic only: calculations, data and rules. No change of look.
+This is Stage B (9): People, Casting and Locations logic, the third part of fix-8, with five script fixes. Logic only: calculations, data and rules. No change of look.
 
 READ FIRST
 - The Grove's HANDOFF.md: the rule at the very top (no failure is only reported), the Stage B (8) section, "From The Script Import Test", the Stage B (7), (6), (5) and (1) sections, G3, "Working rules (always)", ORDER CHANGE (split by kind) and ONE ORDER.
-- The Reconciliation Ledger (https://claude.ai/artifact/Lxabof3p1WR5PdUtZSyJCh): Summary with my answers, One Order, the whole People & Casting and Locations & Scouting tabs, and rows IM1 to IM6 at the bottom of the Schedule tab. Where a row names an audit row, read that too.
+- The Reconciliation Ledger (https://claude.ai/artifact/Lxabof3p1WR5PdUtZSyJCh): Summary with my answers, One Order, the whole People & Casting and Locations & Scouting tabs, and rows IM1 to IM6 and IM9 at the bottom of the Schedule tab. Where a row names an audit row, read that too.
 - The fix-8 prompt in my Claude Duet "web-planning" channel, tab 3 (PL1 to PL38, PL44). If you can't open it, tell me before you start and I'll attach it. Where it's older than the ledger or HANDOFF.md, they win.
 - design/harness/README.md.
 
@@ -21,6 +21,7 @@ THE LIST, FROM ONE ORDER
 - IM2: a script file with an intercut: when “INTERCUT - PHONE CALL” is a line under the second set's heading, that scene isn't marked as an intercut or split into a part per set, and both people are listed in the second set.
 - IM3: a heading with no spaces around its dash (“INT. ROOM--DAY” or “INT. ROOM—DAY”) gets no time of day, and the dash and DAY stay in the set's name. The reader is one file in both tools: grove-slug.js here, slug.js in Script Desk. Fix it here, and give me the same file with a short prompt for Script Desk, so both stay identical. Don't push to script-desk from this chat.
 - IM4: Review New Draft lists scenes nobody rewrote as changed by 1/8, only because the page breaks moved.
+- IM9 (added Dec 27): on a linked scene, a synopsis typed in The Grove is replaced without asking when a different one is accepted in Script Desk. Keep the one typed here and offer the new one beside it, as Script Desk's Review does. Cause: takeF in grove-sdsync.js keeps a field changed here only when it is a heading field.
 - Not in this build: IM5 and IM6 (Script Desk's own chats), rows the ledger marks Superseded or Done, the other tabs of fix-8 (Clearances comes next), and the screens themselves (Stage C: Casting, People, Locations and Scouting, all with approved mocks).
 
 STEP 1 · CHECK FIRST
