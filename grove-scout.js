@@ -14,7 +14,10 @@
    names with no candidate here shows as one (virtual, id scand~v~<name>, made from what Locations has; written the first time it's
    changed). At Lock the report freezes: its own observations only show, and the facts the location record now holds (address,
    owner, holding, bathroom, hospital, parking, trains) show the record's, each a link to its field; Paperwork shows Clearances,
-   Permits and Insurance. Unlocking hands the record's facts back to the report. */
+   Permits and Insurance. Unlocking hands the record's facts back to the report.
+   G3 (Dec 26): a place with rooms in Shot Plot shows them (grove-rooms.js), and the lines they answer show their words, read-only. A note
+   typed on such a line before the rooms were there stays under them until it's cleared. Lock keeps the answers of that day (rsnap).
+   A tech scout's note has a: its answer. Notes with none are the open questions Shot Plot's Tech Scout Sheet prints. */
 (function(){
   'use strict';
   const H=()=>window.GroveBoard&&GroveBoard.handle();
@@ -78,6 +81,18 @@
   const tally=(c,k)=>{const fz=frozen(c);const L=(k?[k]:GROUPS.map(g=>g[0])).flatMap(g=>lines(c,g).filter(l=>!(fz&&paperF(g,l))));return {n:L.length,p:L.filter(l=>l.s==='p').length,nc:L.filter(l=>!l.s).length}};
   const photos=c=>[...(c.ph||[]),...GROUPS.flatMap(g=>lines(c,g[0]).flatMap(l=>l.ph||[]))].filter(id=>window.GroveImg&&GroveImg.has(id));
 
+  // ---------- G3: the rooms Shot Plot has for a place
+  const GR=()=>window.GroveRooms;
+  const ansOf=c=>GR()?GR().answers(c):null;
+  const pics=c=>GR()&&GR().canOpen()?GR().pics(c):[];
+  const nPh=c=>photos(c).length+pics(c).length;
+  const ansHTML=a=>`<div class="sc-an">${a.map(x=>`<div>${x.n?`<b>${e(x.n)}:</b> `:''}${e(x.t)}</div>`).join('')}</div>`;
+  // what a problem on a line says elsewhere (the Fix List, the notes at Lock)
+  const probT=(c,l,A)=>{const a=GR()?GR().lineOf(c,l,A):null;return a?`${l.l}: ${l.n||GR().say(a)}`:l.n||l.l};
+  function roomsHTML(c){const G=GR();if(!G||!G.on())return '';const R=G.rooms(c),can=G.canOpen();if(!R.length&&!can)return '';const go=(p,r)=>`<button class="sc-lk" onclick="GroveScout.openSP(${J(c.id)},${J(p)},${J(r)})">Open In Shot Plot${AR()}</button>`;
+    if(!R.length)return grp('g:rooms','Rooms','0',`<div style="padding:10px 14px">${go('','')}</div>`,true);
+    return grp('g:rooms','Rooms',String(R.length),tbl([0,120,130,92,76,150,170,176],['Room','Size','Ceiling','Windows','Doors','Outlets','Missing',''],R.map((r,i)=>`<tr><td><b>${e(G.roomN(r,i,R.length))}</b></td><td>${e(G.size(r))}</td><td>${e(G.ceiling(r))}</td><td>${e(G.count(r,'win',r.wins,'Window'))}</td><td>${e(G.count(r,'door',r.doors,'Door'))}</td><td>${e(G.outlet(r))}</td><td>${e(G.missing(r).join(', '))}</td><td>${can?go(r.p,r.id):''}</td></tr>`).join(''),1080),true)}
+
   // ---------- the script's sets
   const scSort=(a,b)=>(parseFloat(a)||0)-(parseFloat(b)||0)||String(a).localeCompare(String(b));
   const placeOf=set=>String(set||'').split(/\s+[–—-]\s+|\s*\/\s*/)[0].trim().toUpperCase();
@@ -123,6 +138,9 @@
   .sc-ck{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #ece4d6}.sc-ck b{width:136px;flex:none}.sc-ck input{align-self:center}
   .sc-bl{break-inside:avoid;margin-bottom:10px}.sc-bl .ln{display:flex;gap:6px;align-items:flex-end;height:19px}.sc-bl .ln i{flex:1;border-bottom:1px solid #111}.hw .sc-bl{margin-bottom:8px}.hw .sc-bl .ln{height:17px}.sc-bx{display:inline-block;width:10px;height:10px;border:1.2px solid #111}
   .sc-fl{display:flex;gap:6px;align-items:flex-end}.sc-fl i{flex:1;border-bottom:1px solid #111;height:16px}
+  .sc-ts{display:flex;gap:18px;align-items:flex-start}.sc-tl{width:250px;flex:none;display:flex;flex-direction:column;gap:8px}
+  @media(max-width:700px){.sc-ts{flex-direction:column;align-items:stretch}.sc-tl{width:auto}}
+  .sc-an{padding:4px 6px;font-size:13px;color:#111}.sc-an div+div{margin-top:3px}
   .sc-fz{display:block;padding:4px 6px;font-size:13px;color:#111;min-height:18px}.sc-meta .sc-fz{padding:6px 0}b.sc-fz{font-weight:700}
   `;
   function addCss(){try{GroveClear.addCss()}catch(x){}if(document.getElementById('scCss'))return;const s=document.createElement('style');s.id='scCss';s.textContent=css;document.head.appendChild(s)}
@@ -157,7 +175,7 @@
   // ---------- 58 a place's candidates, side by side
   function groupOf(key){const X=sets().filter(x=>placeOf(x.set)===key);const names=new Set(X.map(x=>x.set));const C=scands().filter(c=>(c.sets||[]).some(s=>names.has(s)));return {X,C}}
   const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s\-–])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
-  function photoBox(c,ed){const P=photos(c);return `<button type="button" class="sc-ph" onclick="GroveScout.${P.length?`gallery('${c.id}')`:ed?`addPhoto('${c.id}','')`:'nop()'}">${busy[c.id]?'Shrinking…':P.length?`<img data-img="${P[0]}" alt=""><span>${P.length} photo${P.length===1?'':'s'}</span>`:ed?'+ Photo':'No photos'}</button>`}
+  function photoBox(c,ed){const P=photos(c),Q=pics(c),n=P.length+Q.length;return `<button type="button" class="sc-ph" onclick="GroveScout.${n?`gallery('${c.id}')`:ed?`addPhoto('${c.id}','')`:'nop()'}">${busy[c.id]?'Shrinking…':n?`<img ${P.length?`data-img="${P[0]}"`:`data-rpic="${e(Q[0].p+'|'+Q[0].k)}"`} alt=""><span>${n} photo${n===1?'':'s'}</span>`:ed?'+ Photo':'No photos'}</button>`}
   function cmpHTML(){const {X,C}=groupOf(cmp);const ed=canEdit(),dis=ed?'':'disabled';
     let h=`<div><button class="sc-lk" onclick="GroveScout.back()">‹ Sets to Find</button></div>`+top(e(titleCase(cmp)),'',ed?`<button class="cl-btn o" onclick="GroveScout.newCand(${J(cmp)})">+ Candidate</button>`:'')+`<div class="sc-chips">${X.map(x=>`<span class="cl-chip">${e(setChip(x).toUpperCase())}</span>`).join('')}</div>`;
     if(!C.length)return h+`<div class="cl-empty">No candidates for this place yet. ${ed?`<button class="cl-a" onclick="GroveScout.newCand(${J(cmp)})">+ Candidate</button>`:''}</div>`;
@@ -175,6 +193,7 @@
     R.push(['To the other location',C.map(c=>inp(c,'other','e.g. 25 min'))]);
     R.push(['Scouted',C.map(c=>[[wd(c.on),c.at].filter(Boolean).join(' · '),c.who].filter(Boolean).map(e).join('<br>'))]);
     R.push(['Owner',C.map(c=>inp(c,'owner','Name'))]);R.push(['Owner phone',C.map(c=>inp(c,'oPh',''))]);R.push(['Owner email',C.map(c=>inp(c,'oEm',''))]);
+    if(GR()&&C.some(c=>GR().rooms(c).length))R.push(['Rooms',C.map(c=>{const L=GR().rooms(c);return L.map((r,i)=>`<div>${GR().canOpen()?`<button class="sc-lk" aria-label="Open ${e(GR().roomN(r,i,L.length))} In Shot Plot" onclick="GroveScout.openSP(${J(c.id)},${J(r.p)},${J(r.id)})">${e(GR().roomN(r,i,L.length))}${AR()}</button>`:e(GR().roomN(r,i,L.length))}</div>`).join('')})]);
     for(const [k,l] of GROUPS)R.push([e(l),C.map(c=>{const t=tally(c,k);return t.p?`<span class="sc-st r">${t.p} problem${t.p===1?'':'s'}</span>`:t.nc?`<span class="sc-st w">Not checked</span>`:`<span class="sc-st g">OK</span>`})]);
     R.push(['',C.map(c=>`<div style="display:flex;gap:8px"><button class="cl-btn" onclick="GroveScout.rep('${c.id}')">Open report</button>${ed&&c.stage!=='Locked'&&c.stage!=='Dropped'?`<button class="cl-btn o" onclick="GroveScout.lock('${c.id}')">Lock</button>`:''}</div>`)]);
     return h+`<div class="cl-ox"><table class="sc-cmp" style="min-width:${168+C.length*270}px">${R.map(([l,cs])=>`<tr><th>${l}</th>${cs.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`}
@@ -189,17 +208,19 @@
       if(f==='coi'){const C=GroveClear.certsFor?GroveClear.certsFor(n):[];return {t:C.length?C.map(x=>x.st).join(' · '):'None',d:{t:'clear',p:'Insurance',f:C.length?'tr|'+n:'',title:'Insurance'}}}}catch(x){}return null}
   const papF=(n,f)=>{const v=papV(n,f);return v?goF(e(v.t),v.d):''};
   // a locked report as it reads and prints: the record's facts in place of its own
-  function shown(c){if(!frozen(c)||!c.loc)return c;const n=c.loc;const o=JSON.parse(JSON.stringify(c));o.address=recV(n,'address');o.owner=recV(n,'ownn');o.oPh=recV(n,'ownp');o.oEm=recV(n,'ownem');
+  function shown(c){const o=shown0(c),A=ansOf(c);if(!A)return o;const x=o===c?JSON.parse(JSON.stringify(c)):o;for(const [k] of GROUPS){for(const l of lines(x,k)){const a=GR().lineOf(c,l,A);if(a)l.an=a}if(k==='sound'&&(A.o||[]).length)(x.rep.sound=x.rep.sound||[]).push({id:'snd-o',l:'Other Noise',s:'',n:'',an:A.o,x:1})}
+    const C=GR().panelOf(c);x.pwr=C.map(h=>({name:GR().cName(h),kind:'house',a:h.a,v:'',set:''})).concat(GR().typed(c,C));return x}
+  function shown0(c){if(!frozen(c)||!c.loc)return c;const n=c.loc;const o=JSON.parse(JSON.stringify(c));o.address=recV(n,'address');o.owner=recV(n,'ownn');o.oPh=recV(n,'ownp');o.oEm=recV(n,'ownem');
     for(const [k] of GROUPS)for(const l of lines(o,k)){const f=lineF(k,l);if(f)l.n=recV(n,f);const pf=paperF(k,l);if(pf){const v=papV(n,pf);if(v){l.s='';l.n=v.t;l.x=1}}}return o}
   // unlocking: the record's facts go back to the report, so nothing typed on the location is lost
   function takeBack(c){const n=c.loc;if(!n||!LCS()[n])return;const v=k=>recV(n,k);if(v('address'))c.address=v('address');if(v('ownn')||v('ownp')||v('ownem')){c.owner=v('ownn');c.oPh=v('ownp');c.oEm=v('ownem')}
     for(const [k] of GROUPS)for(const l of lines(c,k)){const f=lineF(k,l);if(f&&v(f))l.n=v(f)}}
 
   // ---------- 59 a candidate's scout report
-  function repHTML(){const c=get(rep);if(!c){rep=null;return setsHTML()}const ed=canEdit(),fz=frozen(c)&&!!c.loc,dis=ed&&!fz?'':'disabled';const N=c.loc;const X=sets().filter(x=>(c.sets||[]).includes(x.set));const key=X.length?placeOf(X[0].set):null;const P=photos(c);
+  function repHTML(){const c=get(rep);if(!c){rep=null;return setsHTML()}const ed=canEdit(),fz=frozen(c)&&!!c.loc,dis=ed&&!fz?'':'disabled';const N=c.loc;const X=sets().filter(x=>(c.sets||[]).includes(x.set));const key=X.length?placeOf(X[0].set):null;const NP=nPh(c),A=ansOf(c);
     let h=`<div><button class="sc-lk" onclick="GroveScout.${key?`cmp(${J(key)})`:'back()'}">‹ ${e(key?titleCase(key):'Sets to Find')}</button></div>`
       +`<div class="cl-top">${fz?`<h1 style="font:600 32px 'EB Garamond',serif;margin:0;padding:0 4px">${e(c.name||'')}</h1>`:`<input class="sc-in" aria-label="Name" ${dis} value="${e(c.name||'')}" placeholder="Name of the place" style="font:600 32px 'EB Garamond',serif;width:min(440px,100%);padding:0 4px" onchange="GroveScout.cset('${c.id}','name',this.value)">`}<span style="width:330px">${stage(c,ed)}</span>
-        <div class="sp"><button class="cl-btn" onclick="GroveScout.gallery('${c.id}')">Photos · ${P.length}</button><button class="cl-btn" onclick="GroveScout.print(['report'])">Print</button>${ed&&c.stage!=='Locked'?`<button class="cl-btn o" onclick="GroveScout.lock('${c.id}')">Lock</button>`:''}</div></div>`
+        <div class="sp"><button class="cl-btn" onclick="GroveScout.gallery('${c.id}')">Photos · ${NP}</button><button class="cl-btn" onclick="GroveScout.print(['report'])">Print</button>${ed&&c.stage!=='Locked'?`<button class="cl-btn o" onclick="GroveScout.lock('${c.id}')">Lock</button>`:''}</div></div>`
       +`<div class="sc-chips">${X.map(x=>`<span class="cl-chip">${e(setChip(x).toUpperCase())}</span>`).join('')}${ed&&!fz?`<button class="cl-a" onclick="GroveScout.editSets('${c.id}')">${X.length?'Change sets':'Choose its sets'}</button>`:''}</div>`;
     h+=`<div class="sc-chips" data-areas="1"><b style="font-weight:900;margin-right:4px">Other areas</b>${(c.areas||[]).map(a=>`<span class="cl-chip">${e(String(a).toUpperCase())}${ed?` <button class="sc-x" style="margin-left:4px" aria-label="Remove ${e(a)}" onclick="GroveScout.areaDel('${c.id}',${J(a)})">×</button>`:''}</span>`).join('')}${ed?`<input class="cl-add" style="width:190px" aria-label="Add an area" placeholder="Add an area…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.areaAdd('${c.id}',this.value)">`:''}</div>`;
     const f=(l,inner,w,grow)=>`<label style="${grow?'flex:1;min-width:200px':'width:'+w+'px'}"><span>${l}</span>${inner}</label>`;
@@ -217,21 +238,24 @@
           else{const pl=GroveHat.fitHTML('place',c,'place:','GroveScout.fit',ed);const own=AR2.filter(a=>GroveHat.fitRows('place',c,'set:'+a).length);if(own.length&&!own.includes(repArea))repArea=own[0];
             body=(pl?`<div class="sc-rqh">For the Whole Place</div>${pl}`:'')+(own.length?`<div class="sc-rqh">Set by Set</div><div class="cl-seg" role="group" style="margin-bottom:8px">${own.map(a=>`<button type="button" class="${a===repArea?'on':''}" onclick="GroveScout.repArea(${J(a)})">${e(titleCase(a.replace(/^.*?\s+[–-]\s+/,'')))}</button>`).join('')}</div>${GroveHat.fitHTML('place',c,'set:'+repArea,'GroveScout.fit',ed)}`:'')}
           h+=grp('g:req','Requirements',String(Lall.length),`<div style="padding:10px 14px"><div class="ef-line" style="margin:0 0 8px">${e(GroveHat.fitText('place',c,''))}</div>${body}</div>`,true,nc?`<span class="cnt">${nc} not checked</span>`:'')}}catch(x){}}
+    if(flt==='All')h+=roomsHTML(c);
     for(const [k,gl] of GROUPS){const L=lines(c,k);const t=tally(c,k);const vis=L.filter(show);if(flt!=='All'&&!vis.length)continue;
       const right=(t.p?`<span class="cl-tg">${t.p} PROBLEM${t.p===1?'':'S'}</span>`:'')+(t.nc?`<span class="cnt">${t.nc} not checked</span>`:'');
-      let body=tbl([250,140,0,90,32],['','Status','Note','Photos',''],vis.map(l=>{const np=(l.ph||[]).filter(id=>GroveImg.has(id)).length;const lf=lineF(k,l),pf=paperF(k,l);
+      let body=tbl([250,140,0,90,32],['','Status','Note','Photos',''],vis.map(l=>{const np=(l.ph||[]).filter(id=>GroveImg.has(id)).length;const lf=lineF(k,l),pf=paperF(k,l),an=A?GR().lineOf(c,l,A):null;
         if(fz)return `<tr><td><b class="sc-fz">${e(l.l)}</b></td><td>${pf?`<span class="sc-fz">${papF(N,pf)}</span>`:`<span class="sc-st ${l.s==='ok'?'g':l.s==='p'?'r':'w'}">${l.s==='ok'?'OK':l.s==='p'?'Problem':'Not checked'}</span>`}</td>
-          <td><span class="sc-fz">${lf?recF(N,lf):pf?'':e(l.n||'')}</span></td>
+          <td>${an?ansHTML(an):''}${an&&!l.n?'':`<span class="sc-fz">${lf?recF(N,lf):pf?'':e(l.n||'')}</span>`}</td>
           <td>${np?`<button class="sc-lk" onclick="GroveScout.gallery('${c.id}','${k}','${l.id}')">${np}${AR()}</button>`:''}${ed?` <button class="cl-btn s" aria-label="Add a photo" onclick="GroveScout.addPhoto('${c.id}','${k}','${l.id}')">${busy[c.id+k+l.id]?'…':'+'}</button>`:''}</td><td></td></tr>`;
         return `<tr><td><input class="sc-in b" aria-label="Line" ${dis} value="${e(l.l)}" onchange="GroveScout.line('${c.id}','${k}','${l.id}','l',this.value)"></td>
           <td><select class="cl-scs ${l.s==='ok'?'s3':l.s==='p'?'s1':'s0'}" aria-label="Status" ${dis} onchange="GroveScout.line('${c.id}','${k}','${l.id}','s',this.value)">${[['ok','OK'],['p','Problem'],['','Not checked']].map(([v,t2])=>`<option value="${v}" ${(l.s||'')===v?'selected':''}>${t2}</option>`).join('')}</select></td>
-          <td><input class="sc-in" ${lf?`id="gpl-${lf}"`:''} aria-label="Note" ${dis} value="${e(l.n||'')}" onchange="GroveScout.line('${c.id}','${k}','${l.id}','n',this.value)"></td>
+          <td>${an?ansHTML(an):''}${an&&!l.n?'':`<input class="sc-in" ${lf?`id="gpl-${lf}"`:''} aria-label="Note" ${dis} value="${e(l.n||'')}" onchange="GroveScout.line('${c.id}','${k}','${l.id}','n',this.value)">`}</td>
           <td>${np?`<button class="sc-lk" onclick="GroveScout.gallery('${c.id}','${k}','${l.id}')">${np}${AR()}</button>`:''}${ed?` <button class="cl-btn s" aria-label="Add a photo" onclick="GroveScout.addPhoto('${c.id}','${k}','${l.id}')">${busy[c.id+k+l.id]?'…':'+'}</button>`:''}</td>
           <td>${ed?`<button class="sc-x" aria-label="Remove line" onclick="GroveScout.lineDel('${c.id}','${k}','${l.id}')">×</button>`:''}</td></tr>`}).join('')
+        +(k==='sound'&&flt==='All'&&A&&(A.o||[]).length?`<tr><td><b class="sc-fz">Other Noise</b></td><td></td><td>${ansHTML(A.o)}</td><td></td><td></td></tr>`:'')
         +(ed&&!fz&&flt==='All'?`<tr><td colspan="5" style="padding:5px 10px"><input class="cl-add" aria-label="Add a line to ${e(gl)}" placeholder="Add a line…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.lineAdd('${c.id}','${k}',this.value)"></td></tr>`:''),860);
-      if(k==='power'&&flt==='All'){const PW=c.pwr||[];const unsent=PW.filter(p=>!p.sent&&p.name).length;
-        body+=`<div style="padding:4px 0 6px">${fz?tbl([0,150,170,90,90],['Power source','Kind','Set','Amps','Volts'],PW.map(p=>`<tr><td><b>${e(p.name||'')}</b></td><td>${p.kind==='ext'?'External':'House circuit'}</td><td>${e(p.set?titleCase(p.set):'All sets')}</td><td>${e(p.a||'')}</td><td>${e(p.v||'')}</td></tr>`).join(''),700):tbl([0,150,170,90,90,32],['Power source','Kind','Set','Amps','Volts',''],PW.map(p=>`<tr><td><input class="sc-in b" aria-label="Power source" ${dis} value="${e(p.name||'')}" onchange="GroveScout.pw('${c.id}','${p.id}','name',this.value)"></td>
-          <td><select class="sc-in" aria-label="Kind" ${dis} onchange="GroveScout.pw('${c.id}','${p.id}','kind',this.value)"><option value="house" ${p.kind!=='ext'?'selected':''}>House circuit</option><option value="ext" ${p.kind==='ext'?'selected':''}>External</option></select></td>
+      if(k==='power'&&flt==='All'){const C=GR()?GR().panelOf(c):[],own=!!A,PW=GR()?GR().typed(c,C):c.pwr||[];const unsent=PW.filter(p=>!p.sent&&p.name).length;
+        const CR=C.map(h=>`<tr><td><b class="sc-fz">${e(GR().cName(h))}</b></td><td><span class="sc-fz">House circuit</span></td><td></td><td><span class="sc-fz">${e(h.a)}</span></td><td></td>${fz?'':'<td></td>'}</tr>`).join('');
+        body+=`<div style="padding:4px 0 6px">${fz?tbl([0,150,170,90,90],['Power source','Kind','Set','Amps','Volts'],CR+PW.map(p=>`<tr><td><b>${e(p.name||'')}</b></td><td>${p.kind==='ext'?'External':'House circuit'}</td><td>${e(p.set?titleCase(p.set):'All sets')}</td><td>${e(p.a||'')}</td><td>${e(p.v||'')}</td></tr>`).join(''),700):tbl([0,150,170,90,90,32],['Power source','Kind','Set','Amps','Volts',''],CR+PW.map(p=>`<tr><td><input class="sc-in b" aria-label="Power source" ${dis} value="${e(p.name||'')}" onchange="GroveScout.pw('${c.id}','${p.id}','name',this.value)"></td>
+          <td><select class="sc-in" aria-label="Kind" ${dis} onchange="GroveScout.pw('${c.id}','${p.id}','kind',this.value)">${own&&p.kind==='ext'?'':`<option value="house" ${p.kind!=='ext'?'selected':''}>House circuit</option>`}<option value="ext" ${p.kind==='ext'?'selected':''}>External</option></select></td>
           <td><select class="sc-in" aria-label="Set" ${dis} onchange="GroveScout.pw('${c.id}','${p.id}','set',this.value)"><option value="">All sets</option>${X.map(x=>`<option value="${e(x.set)}" ${p.set===x.set?'selected':''}>${e(titleCase(x.set))}</option>`).join('')}</select></td>
           <td><input class="sc-in" aria-label="Amps" inputmode="decimal" ${dis} value="${e(p.a||'')}" onchange="GroveScout.pw('${c.id}','${p.id}','a',this.value)"></td><td><input class="sc-in" aria-label="Volts" inputmode="decimal" ${dis} value="${e(p.v||'')}" onchange="GroveScout.pw('${c.id}','${p.id}','v',this.value)"></td>
           <td>${ed?`<button class="sc-x" aria-label="Remove" onclick="GroveScout.pwDel('${c.id}','${p.id}')">×</button>`:''}</td></tr>`).join('')
@@ -243,10 +267,10 @@
 
   // ---------- 60 Tech Scouts
   function techHTML(){const L=techs(),ed=canEdit(),dis=ed?'':'disabled';if(selT&&!L.some(t=>t.id===selT))selT=null;if(!selT&&L.length)selT=L[0].id;const t=L.find(x=>x.id===selT);
-    const left=`<div style="width:250px;flex:none;display:flex;flex-direction:column;gap:8px">${L.map(x=>{const n=(x.notes||[]).length,fx=(x.notes||[]).filter(y=>y.fix).length;
+    const left=`<div class="sc-tl">${L.map(x=>{const n=(x.notes||[]).length,fx=(x.notes||[]).filter(y=>y.fix).length;
       return `<button type="button" class="sc-rc ${x.id===selT?'on':''}" onclick="GroveScout.tech('${x.id}')"><b>${e(x.loc||'No location')}</b><span>${e([wd(x.date),x.start].filter(Boolean).join(' · ')||'No date')}</span><span style="font-weight:700;margin-top:6px">${n?`${n} note${n===1?'':'s'}${fx?` · ${fx} fix${fx===1?'':'es'}`:''}`:'Planned'}</span></button>`}).join('')}${ed?`<button class="cl-btn" onclick="GroveScout.newTech()">+ Tech scout</button>`:''}</div>`;
     let h=top('Scouting',vseg(),'');
-    if(!t)return h+`<div style="display:flex;gap:18px;align-items:flex-start">${left}<div style="flex:1" class="cl-empty">The walk-through with department heads at a location. ${ed?'<button class="cl-a" onclick="GroveScout.newTech()">+ Tech scout</button>':''}</div></div>`;
+    if(!t)return h+`<div class="sc-ts">${left}<div style="flex:1" class="cl-empty">The walk-through with department heads at a location. ${ed?'<button class="cl-a" onclick="GroveScout.newTech()">+ Tech scout</button>':''}</div></div>`;
     const places=[...new Set(Object.keys(LOCS).filter(n=>(LOCS[n]||{}).stage!=='Dropped').concat(scands().filter(c=>c.stage!=='Dropped'&&!c.loc).map(c=>c.name),t.loc?[t.loc]:[]))].filter(Boolean).sort();
     const CR=crew();const who=new Set(t.who||[]);const setsHere=sets().filter(x=>x.locs.includes(t.loc)||scands().some(c=>(c.loc===t.loc||c.name===t.loc)&&(c.sets||[]).includes(x.set)));
     const cand=scands().find(c=>c.loc===t.loc||c.name===t.loc);
@@ -257,18 +281,19 @@
         <input ${dis} aria-label="Others who came" placeholder="Anyone else" value="${e(t.also||'')}" style="margin-top:4px;max-width:420px" onchange="GroveScout.tset('${t.id}','also',this.value)"></div></div>`;
     let dp='';
     for(const d of DEPTS){const N=(t.notes||[]).filter(n=>n.dept===d);const nf=N.filter(n=>n.fix).length;
-      dp+=grp('d:'+d,d,String(N.length),tbl([0,150,60,170,90,32],['Note','Set','Fix','Owner','Photos',''],N.map(n=>{const np=(n.ph||[]).filter(id=>GroveImg.has(id)).length;return `<tr><td><input class="sc-in" aria-label="Note" ${dis} value="${e(n.n||'')}" onchange="GroveScout.note('${t.id}','${n.id}','n',this.value)"></td>
+      dp+=grp('d:'+d,d,String(N.length),tbl([0,210,120,46,140,76,30],['Note','Answer','Set','Fix','Owner','Photos',''],N.map(n=>{const np=(n.ph||[]).filter(id=>GroveImg.has(id)).length;return `<tr><td><input class="sc-in" aria-label="Note" ${dis} value="${e(n.n||'')}" onchange="GroveScout.note('${t.id}','${n.id}','n',this.value)"></td>
+          <td><input class="sc-in" aria-label="Answer" ${dis} value="${e(n.a||'')}" onchange="GroveScout.note('${t.id}','${n.id}','a',this.value)"></td>
           <td><select class="sc-in" aria-label="Set" ${dis} onchange="GroveScout.note('${t.id}','${n.id}','set',this.value)"><option value="">All</option>${setsHere.map(x=>`<option value="${e(x.set)}" ${n.set===x.set?'selected':''}>${e(x.set)}</option>`).join('')}</select></td>
           <td><input type="checkbox" class="cl-ck" aria-label="Fix" ${dis} ${n.fix?'checked':''} onchange="GroveScout.note('${t.id}','${n.id}','fix',this.checked)"></td>
           <td>${n.fix?`<select class="sc-in" aria-label="Owner" ${dis} onchange="GroveScout.note('${t.id}','${n.id}','own',this.value)"><option value=""></option>${CR.map(p=>`<option value="${p.id}" ${n.own===p.id?'selected':''}>${e(p.name)}${p.title?' · '+e(p.title):''}</option>`).join('')}</select>`:''}</td>
           <td>${np?`<button class="sc-lk" onclick="GroveScout.tgallery('${t.id}','${n.id}')">${np}${AR()}</button>`:''}${ed?` <button class="cl-btn s" aria-label="Add a photo" onclick="GroveScout.addNotePhoto('${t.id}','${n.id}')">${busy[t.id+n.id]?'…':'+'}</button>`:''}</td>
           <td>${ed?`<button class="sc-x" aria-label="Remove note" onclick="GroveScout.noteDel('${t.id}','${n.id}')">×</button>`:''}</td></tr>`}).join('')
-        +(ed?`<tr><td colspan="6" style="padding:5px 10px"><input class="cl-add" aria-label="Add a note to ${d}" placeholder="Add a note…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.noteAdd('${t.id}','${d}',this.value)"></td></tr>`:''),780),N.length>0,nf?`<span class="cl-tg a">${nf} FIX${nf===1?'':'ES'}</span>`:'')}
-    return h+`<div style="display:flex;gap:18px;align-items:flex-start">${left}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">${setup}${dp}</div></div>`}
+        +(ed?`<tr><td colspan="7" style="padding:5px 10px"><input class="cl-add" aria-label="Add a note to ${d}" placeholder="Add a note…" onkeydown="if(event.key==='Enter'&&this.value.trim())GroveScout.noteAdd('${t.id}','${d}',this.value)"></td></tr>`:''),880),N.length>0,nf?`<span class="cl-tg a">${nf} FIX${nf===1?'':'ES'}</span>`:'')}
+    return h+`<div class="sc-ts">${left}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">${setup}${dp}</div></div>`}
 
   // ---------- 60a Fix List: Problems at locked places + ticked tech scout notes + fixes added by hand
   function fixes(){const out=[];
-    for(const c of scands())if(c.stage==='Locked')for(const [k,gl] of GROUPS)for(const l of lines(c,k))if(l.s==='p'&&!paperF(k,l))out.push({k:['r',c.id,k,l.id].join('|'),fix:l.n||l.l,loc:c.loc||c.name,from:'Scout report · '+gl,own:l.fo||'',by:l.fb||'',done:!!l.fd});
+    for(const c of scands())if(c.stage==='Locked'){const A=ansOf(c);for(const [k,gl] of GROUPS)for(const l of lines(c,k))if(l.s==='p'&&!paperF(k,l))out.push({k:['r',c.id,k,l.id].join('|'),fix:probT(c,l,A),loc:c.loc||c.name,from:'Scout report · '+gl,own:l.fo||'',by:l.fb||'',done:!!l.fd})}
     for(const t of techs())for(const n of t.notes||[])if(n.fix)out.push({k:['t',t.id,n.id].join('|'),fix:n.n,loc:t.loc||'',from:'Tech scout · '+n.dept,own:n.own||'',by:n.by||'',done:!!n.done});
     for(const f of cfg().fx)out.push({k:'m|'+f.id,fix:f.n,loc:f.loc||'',from:'Added',own:f.own||'',by:f.by||'',done:!!f.done,mine:true});return out}
   function fixHTML(){const F=fixes(),ed=canEdit(),dis=ed?'':'disabled';const CR=crew();const places=Object.keys(LOCS).sort();
@@ -287,12 +312,12 @@
 
   // ---------- 61 locking a location
   const noteOf=(c,k,label)=>{const l=lines(c,k).find(x=>x.l===label);return l?(l.n||''):''};
-  function lockFacts(c){const probs=GROUPS.flatMap(g=>lines(c,g[0]).filter(l=>l.s==='p').map(l=>l.n||l.l));
+  function lockFacts(c){const A=ansOf(c);const probs=GROUPS.flatMap(g=>lines(c,g[0]).filter(l=>l.s==='p').map(l=>probT(c,l,A)));
     return {address:c.address||'',contact:[c.owner,c.oPh,c.oEm].filter(Boolean).join(' · '),holding:noteOf(c,'space','Cast holding'),bath:noteOf(c,'safe','Bathrooms'),hosp:noteOf(c,'safe','Nearest hospital'),parking:noteOf(c,'park','Vehicles'),trains:noteOf(c,'park','Transit'),
       notes:[noteOf(c,'paper','House rules')].concat(probs).filter(Boolean).join(' · ')}}
   const LF=[['address','Address'],['contact','Owner / contact'],['holding','Holding'],['bath','Bathroom'],['hosp','Nearest hospital'],['parking','Parking'],['trains','Nearest trains'],['notes','Internal notes']];
   function lockHTML(id){const c=get(id);if(!c)return;const X=sets().filter(x=>(c.sets||[]).includes(x.set));const F=lockFacts(c);const key=X.length?placeOf(X[0].set):null;
-    const others=key?groupOf(key).C.filter(o=>o.id!==id&&o.stage!=='Dropped'&&o.stage!=='Locked'):[];const cur=[...new Set(X.flatMap(x=>x.locs))];const np=GROUPS.flatMap(g=>lines(c,g[0]).filter(l=>l.s==='p'&&!paperF(g[0],l))).length;const PW=(c.pwr||[]).filter(p=>p.name);
+    const others=key?groupOf(key).C.filter(o=>o.id!==id&&o.stage!=='Dropped'&&o.stage!=='Locked'):[];const cur=[...new Set(X.flatMap(x=>x.locs))];const np=GROUPS.flatMap(g=>lines(c,g[0]).filter(l=>l.s==='p'&&!paperF(g[0],l))).length;const PW=(GR()?GR().typed(c):c.pwr||[]).filter(p=>p.name);
     const names=[...new Set(cur.concat([c.name]))].filter(Boolean);
     const sec=(t,r)=>`<div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="sc-lbl" style="margin:0">${t}</span><span style="margin-left:auto">${r||''}</span></div>`;
     modal(`<div class="clp" style="padding:0;gap:8px"><div class="hd"><h2>Lock ${e(c.name)}</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
@@ -315,6 +340,8 @@
       if(T&&T.legSet){const ops=(window.GrovePeople&&GrovePeople.ops?GrovePeople.ops():[]).filter(o=>o.type==='Crew Meet');const mt=mins(c.meet);if(mt!=null&&ops.length===1)T.legSet(ops[0].name||ops[0].address,name,'Car',420,mt);
         const mo=mins(c.other);if(mo!=null){const myDays=new Set(sets().filter(x=>picked.includes(x.set)).flatMap(x=>x.days));const others=Object.keys(LOCS).filter(n=>n!==name&&LOCS[n].stage==='Locked'&&sets().some(x=>x.locs.includes(n)&&x.days.some(d=>myDays.has(d))));
           if(others.length===1){T.legSet(name,others[0],'Car',720,mo);T.legSet(others[0],name,'Car',720,mo)}}}}catch(x){}
+    // the rooms' answers as they read today stay with the report; the rooms themselves go on changing in Shot Plot
+    {const sn=GR()?GR().snap(c):null;if(sn)c.rsnap=sn;else delete c.rsnap}
     c.stage='Locked';c.loc=name;c.lockSets=picked;put('scand',c);for(const [oid,st] of oth){const o=get(oid);if(o){o.stage=st;put('scand',o)}}
     if(sendP)pwSend(id,true);
     // Hub 67: the last set to get its place puts the day on the Production Timeline's Location lock
@@ -325,9 +352,9 @@
   const PQ=()=>{const h=H();const r=h&&h.get('pwrq');return (r&&r.d&&r.d.q)||[]};
   const setPQ=q=>{const h=H();if(h)h.put('pwrq',{t:'pwrq',ar:'base',w:['loc','seq'],d:{q}})};
   function pwSend(id,quiet){const c=get(id);if(!c||c.stage!=='Locked')return;const q=PQ().slice();const who=(CFAccount.user()||{}).displayName||'';let n=0;
-    for(const p of c.pwr||[]){if(p.sent||!p.name)continue;q.push({id:'q'+nid(),cand:id,name:p.name,kind:p.kind==='ext'?'ext':'house',a:+p.a||(p.kind==='ext'?0:15),v:+p.v||120,loc:c.loc||c.name,set:p.set||'',by:who,at:Date.now()});p.sent=true;n++}
+    const OK=new Set((GR()?GR().typed(c):c.pwr||[]).map(p=>p.id));for(const p of c.pwr||[]){if(p.sent||!p.name||!OK.has(p.id))continue;q.push({id:'q'+nid(),cand:id,name:p.name,kind:p.kind==='ext'?'ext':'house',a:+p.a||(p.kind==='ext'?0:15),v:+p.v||120,loc:c.loc||c.name,set:p.set||'',by:who,at:Date.now()});p.sent=true;n++}
     if(!n)return;setPQ(q);put('scand',c);if(!quiet){toast(`${n} sent to the Lighting Plan`);render()}}
-  function pwrHTML(){const q=PQ();if(!q.length)return '';const h=H();const ed=h&&h.canEdit(['seq']);const act=q.filter(x=>!x.ig),ig=q.filter(x=>x.ig);
+  function pwrHTML(){const q=PQ().filter(x=>!(GR()&&GR().waitDup(x)));if(!q.length)return '';const h=H();const ed=h&&h.canEdit(['seq']);const act=q.filter(x=>!x.ig),ig=q.filter(x=>x.ig);
     const desc=x=>`${x.kind==='ext'?'External source':'House circuit'}${x.a?` · ${x.a} A`:''} · ${x.v||120} V`;
     const card=x=>GroveChange.card({src:'SCOUTING · POWER SOURCE',who:[x.by?GroveChange.short(x.by).toUpperCase():'',x.at?GroveChange.when(x.at).toUpperCase():''].filter(Boolean).join(', '),title:`${e(x.name)} → ${e(x.loc)}`,
       rows:[['LIGHTING PLAN',[e(desc(x)),x.set?`For Light IDs shooting ${e(x.set)}`:`For Light IDs shooting at ${e(x.loc)}`]]],
@@ -348,11 +375,11 @@
   function addNotePhoto(tid,nid2){if(!canEdit())return;pickFiles(async files=>{if(!files.length)return;busy[tid+nid2]=true;render();const ids=[];for(const f of files){try{const id=await shrinkPut(f);if(id)ids.push(id)}catch(x){}}busy[tid+nid2]=false;
       const t=get(tid);if(!t)return;const n=(t.notes||[]).find(x=>x.id===nid2);if(n&&ids.length){n.ph=(n.ph||[]).concat(ids);put('tscout',t)}render();H().flush()})}
   function galleryHTML(titleTxt,items,del){const ed=canEdit();const b=modal(`<div class="clp" style="padding:0;gap:14px"><div class="hd"><h2>${e(titleTxt)}</h2><button class="cl-btn" aria-label="Close" onclick="closeModal()">✕</button></div>
-      ${items.length?`<div class="sc-gal">${items.map(it=>`<figure><img data-img="${it.id}" alt="" onclick="window.open(GroveImg.src('${it.id}'))">${ed?`<button type="button" aria-label="Remove photo" onclick="${del(it)}">×</button>`:''}${it.cap?`<figcaption>${e(it.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:'<div>No photos yet.</div>'}</div>`);
+      ${items.length?`<div class="sc-gal">${items.map(it=>it.k2?`<figure><img data-rpic="${e(it.p+'|'+it.k2)}" alt="" onclick="if(this.src)window.open(URL.createObjectURL(GroveScout.blob(this.src)))">${it.cap?`<figcaption>${e(it.cap)}</figcaption>`:''}</figure>`:`<figure><img data-img="${it.id}" alt="" onclick="window.open(GroveImg.src('${it.id}'))">${ed?`<button type="button" aria-label="Remove photo" onclick="${del(it)}">×</button>`:''}${it.cap?`<figcaption>${e(it.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:'<div>No photos yet.</div>'}</div>`);
     b.style.width='min(760px,94vw)';GroveImg.fill(b)}
   function gallery(cid,k,lid){const c=get(cid);if(!c)return;const items=[];const ok=id=>GroveImg.has(id);
     if(k){const l=lines(c,k).find(x=>x.id===lid);for(const id of (l&&l.ph)||[])if(ok(id))items.push({id,k,lid})}
-    else{for(const id of c.ph||[])if(ok(id))items.push({id});for(const [g,gl] of GROUPS)for(const l of lines(c,g))for(const id of l.ph||[])if(ok(id))items.push({id,k:g,lid:l.id,cap:gl+' · '+l.l})}
+    else{for(const id of c.ph||[])if(ok(id))items.push({id});for(const [g,gl] of GROUPS)for(const l of lines(c,g))for(const id of l.ph||[])if(ok(id))items.push({id,k:g,lid:l.id,cap:gl+' · '+l.l});for(const x of pics(c))items.push({p:x.p,k2:x.k,cap:x.cap})}
     galleryHTML(c.name+(k?' · '+((lines(c,k).find(x=>x.id===lid)||{}).l||''):''),items,it=>`GroveScout.photoDel('${cid}','${it.id}','${k||''}','${lid||''}')`)}
 
   // ---------- printing (through the shared Print panel)
@@ -367,12 +394,12 @@
   function prReport(th){const c=shown(get(rep));if(!c)return '';const X=sets().filter(x=>(c.sets||[]).includes(x.set));const ST={ok:'OK',p:'Problem','':'Not Checked'};
     const D={t:'Scout Report',run:'Scout Report, '+c.name,r:`<b>${e(c.name)}, ${e(c.stage)}</b>${lns([c.address,c.owner,[c.oPh,c.oEm].filter(Boolean).join(', '),c.on?'Scouted '+[wd(c.on),c.at].filter(Boolean).join(', ')+(c.who?' by '+String(c.who).replace(/ · /g,', '):''):''])}`};let h='';
     if(X.length)h+=`<p style="font-size:11px"><b>Sets:</b> ${X.map(x=>e(`${x.ie.join('/')} ${x.set} · Sc ${x.scs.join(', ')}${x.days.length?' · '+daysLabel(x.days):''}`)).join(' &nbsp;|&nbsp; ')}</p>`;
-    for(const [k,gl] of GROUPS){const Ls=lines(c,k);if(!Ls.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col style="width:30%"><col style="width:14%"><col></colgroup><thead><tr><th>${e(gl)}</th><th>Status</th><th>Note</th></tr></thead><tbody>${Ls.map(l=>`<tr><td style="height:auto;padding:4px 6px"><b>${e(l.l)}</b></td><td style="height:auto">${l.x?'':l.s==='p'?'<b>Problem</b>':ST[l.s||'']}</td><td style="height:auto">${e(l.n||'')}</td></tr>`).join('')}</tbody></table>`;
+    for(const [k,gl] of GROUPS){const Ls=lines(c,k);if(!Ls.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col style="width:30%"><col style="width:14%"><col></colgroup><thead><tr><th>${e(gl)}</th><th>Status</th><th>Note</th></tr></thead><tbody>${Ls.map(l=>`<tr><td style="height:auto;padding:4px 6px"><b>${e(l.l)}</b></td><td style="height:auto">${l.x?'':l.s==='p'?'<b>Problem</b>':ST[l.s||'']}</td><td style="height:auto;white-space:normal;overflow-wrap:anywhere">${(l.an||[]).map(x=>`<div>${x.n?`<b>${e(x.n)}:</b> `:''}${e(x.t)}</div>`).join('')}${e(l.n||'')}</td></tr>`).join('')}</tbody></table>`;
       if(k==='power'&&(c.pwr||[]).length)h+=`<table style="margin-bottom:10px"><thead><tr><th>Power source</th><th>Kind</th><th>Set</th><th>Amps</th><th>Volts</th></tr></thead><tbody>${c.pwr.map(p=>`<tr><td style="height:auto;padding:4px 6px"><b>${e(p.name)}</b></td><td style="height:auto">${p.kind==='ext'?'External':'House circuit'}</td><td style="height:auto">${e(p.set||'All sets')}</td><td style="height:auto">${e(p.a||'')}</td><td style="height:auto">${e(p.v||(p.kind==='ext'?'':'120'))}</td></tr>`).join('')}</tbody></table>`}
     return pageH(th,D,h)}
   function prTech(th){const t=get(selT);if(!t)return '';const who=(t.who||[]).map(pname).filter(Boolean).concat(t.also?[t.also]:[]).join(', ');
     const D={t:'Tech Scout',run:['Tech Scout',t.loc].filter(Boolean).join(', '),r:`<b>${e(t.loc||'')}</b>${lns([[wd(t.date),t.start].filter(Boolean).join(', '),who])}`};let h='';
-    for(const d of DEPTS){const N=(t.notes||[]).filter(n=>n.dept===d);if(!N.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col><col style="width:20%"><col style="width:20%"></colgroup><thead><tr><th>${d}</th><th>Set</th><th>Fix · owner</th></tr></thead><tbody>${N.map(n=>`<tr><td style="height:auto;padding:5px 6px">${e(n.n)}</td><td style="height:auto">${e(n.set||'All')}</td><td style="height:auto">${n.fix?'<b>Fix</b>'+(pname(n.own)?' · '+e(pname(n.own)):''):''}</td></tr>`).join('')}</tbody></table>`}
+    for(const d of DEPTS){const N=(t.notes||[]).filter(n=>n.dept===d);if(!N.length)continue;h+=`<table style="margin-bottom:10px"><colgroup><col><col style="width:26%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>${d}</th><th>Answer</th><th>Set</th><th>Fix · owner</th></tr></thead><tbody>${N.map(n=>`<tr><td style="height:auto;padding:5px 6px">${e(n.n)}</td><td style="height:auto">${e(n.a||'')}</td><td style="height:auto">${e(n.set||'All')}</td><td style="height:auto">${n.fix?'<b>Fix</b>'+(pname(n.own)?' · '+e(pname(n.own)):''):''}</td></tr>`).join('')}</tbody></table>`}
     return pageH(th,D,h)}
   function prFix(th){const F=fixes();const tb=(t,R)=>R.length?`<table style="margin-bottom:12px"><colgroup><col style="width:5%"><col><col style="width:18%"><col style="width:20%"><col style="width:15%"><col style="width:10%"></colgroup><thead><tr><th></th><th>${t}</th><th>Location</th><th>From</th><th>Owner</th><th>By</th></tr></thead><tbody>${R.map(f=>`<tr><td style="text-align:center">${f.done?'✓':'<span class="sc-bx"></span>'}</td><td style="height:auto;padding:5px 6px"><b>${e(f.fix)}</b></td><td>${e(f.loc)}</td><td>${e(f.from)}</td><td>${e(pname(f.own))}</td><td>${e(f.by)}</td></tr>`).join('')}</tbody></table>`:'';
     const op=F.filter(f=>!f.done);return pageH(th,{t:'Fix List',r:op.length?U().cnt(op.length,'Fix','Fixes')+'Still to Do':''},tb('To Do',op)+tb('Done',F.filter(f=>f.done))||'<p>No Fixes Yet</p>')}
@@ -411,17 +438,19 @@
     repArea(v){repArea=v;render()},
     free(id,d){if(fzd(id))return;cupd(id,c=>{c.free=Object.assign({},c.free||{});const v=c.free[d]||'';if(v==='y')c.free[d]='n';else if(v==='n')delete c.free[d];else c.free[d]='y'});render()},
     stage(id,st){const c=get(id);if(!c||!canEdit()||c.stage===st)return;if(st==='Locked'){lockHTML(id);return}const was=c.stage;
-      cupd(id,x=>{x.stage=st;if(was==='Locked'){for(const p of x.pwr||[])delete p.sent;takeBack(x)}});
+      cupd(id,x=>{x.stage=st;if(was==='Locked'){for(const p of x.pwr||[])delete p.sent;takeBack(x);delete x.rsnap}});
       if(was==='Locked'){if(c.loc&&LOCS[c.loc]){LOCS[c.loc]=Object.assign({},LOCS[c.loc],{stage:st});saveSoon()}const q=PQ().filter(y=>y.cand!==id);if(q.length!==PQ().length)setPQ(q);
         try{if(!allLocked()&&window.GroveTL)GroveTL.setLock('loc','',{undo:true})}catch(x){}}render()},
     lock:lockHTML,lockGo,
+    openSP(id,p,r){const c=get(id);if(c&&GR())GR().open(c.loc||c.name,p,r)},
+    blob(u){const [m,b]=u.split(','),s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:(m.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})},
     cdel(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Delete? Click again';return}const h=H();const c=get(id);if(!h||!canEdit()||!c||inUse(c))return;
       const n=c.loc||c.name;if(n&&LCS()[n]&&LCS()[n].stage!=='Locked'&&(c.v||!scands().some(x=>x.id!==id&&(x.loc===n||x.name===n)))){delete LOCS[n];saveSoon()}if(h.get(id))h.remove(id);rep=null;render()},
     line(id,k,lid,f,v){if(fzd(id))return;cupd(id,c=>{const l=lines(c,k).find(x=>x.id===lid);if(l)l[f]=v});render()},
     lineAdd(id,k,v){if(fzd(id))return;cupd(id,c=>{c.rep=c.rep||{};(c.rep[k]=c.rep[k]||[]).push({id:'u'+nid(),l:String(v).trim(),s:'',n:'',ph:[]})});open.set('g:'+k,true);render();setTimeout(()=>{const g=GROUPS.find(x=>x[0]===k);const i=document.querySelector(`.cl-add[aria-label="Add a line to ${CSS.escape(g[1])}"]`);if(i)i.focus()},30)},
     lineDel(id,k,lid){if(fzd(id))return;cupd(id,c=>{c.rep[k]=lines(c,k).filter(x=>x.id!==lid)});render()},
     pw(id,pid,f,v){if(fzd(id))return;cupd(id,c=>{const p=(c.pwr||[]).find(x=>x.id===pid);if(p){p[f]=v;delete p.sent}});render()},
-    pwAdd(id,v){if(fzd(id))return;cupd(id,c=>{c.pwr=(c.pwr||[]).concat([{id:'w'+nid(),name:String(v).trim(),kind:/generator|battery|tie-?in|station/i.test(v)?'ext':'house',a:'',v:'',set:''}])});render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a power source"]');if(i)i.focus()},30)},
+    pwAdd(id,v){if(fzd(id))return;cupd(id,c=>{c.pwr=(c.pwr||[]).concat([{id:'w'+nid(),name:String(v).trim(),kind:(ansOf(c)||/generator|battery|tie-?in|station/i.test(v))?'ext':'house',a:'',v:'',set:''}])});render();setTimeout(()=>{const i=document.querySelector('.cl-add[aria-label="Add a power source"]');if(i)i.focus()},30)},
     pwDel(id,pid){if(fzd(id))return;cupd(id,c=>{c.pwr=(c.pwr||[]).filter(x=>x.id!==pid)});render()},pwSend,pwrHTML,pq,
     addPhoto,addNotePhoto,gallery,
     tgallery(tid,n2){const t=get(tid);if(!t)return;const n=(t.notes||[]).find(x=>x.id===n2);galleryHTML((t.loc||'Tech scout')+' · '+(n?n.dept:''),((n&&n.ph)||[]).filter(id=>GroveImg.has(id)).map(id=>({id})),it=>`GroveScout.tphotoDel('${tid}','${n2}','${it.id}')`)},

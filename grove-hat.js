@@ -223,10 +223,12 @@
   // A(6–7) (Dec 15): the triggers part 1 left for later
   // power: a Light ID on the scene draws more than the source its fixtures are on (the Lighting Plan's power panel), or than the
   // scouted power at its location
+  // a scouted place's sources: its rooms' circuits in Shot Plot and what was typed here, each once
+  const pwrOf=c=>c?safe(()=>GroveRooms.power(c),c.pwr)||[]:[];
   function trPower(sc){const K=safe(()=>SEQ.key,{})||{};const PW=safe(()=>SEQ.pwr,{})||{};const LIB=safe(()=>SEQ.lib.fix,{})||{};const ids=[...new Set(Object.values(safe(()=>SEQ.shots,{})||{}).filter(x=>x&&String(x.sc)===String(sc)&&x.light).map(x=>x.light))];if(!ids.length)return false;
     const W=f=>(+f.w||+LIB[f.n]||+((String(f.n).match(/(\d+)\s*W\b/i)||[])[1])||0)*(+f.q||1);
     return ids.some(L=>{const use={};let all=0;((K[L]||{}).rows||[]).forEach(r=>(r.fix||[]).forEach(f=>{if(f.bat)return;const w=W(f);all+=w;if(r.pwr)use[r.pwr]=(use[r.pwr]||0)+w}));if(Object.keys(use).some(pid=>{const s=PW[pid];const cap=s?(+s.a||0)*(+s.v||120):0;return cap&&use[pid]>cap}))return true;
-      const loc=(SCN()[sc]||{}).loc;const c=loc?scouts().find(z=>z.loc===loc&&z.stage==='Locked'):null;const cap=((c&&c.pwr)||[]).reduce((t,p)=>t+(+p.a||0)*(+p.v||120),0);return cap>0&&all>cap})}
+      const loc=(SCN()[sc]||{}).loc;const c=loc?scouts().find(z=>z.loc===loc&&z.stage==='Locked'):null;const cap=pwrOf(c).reduce((t,p)=>t+(+p.a||0)*(+p.v||120),0);return cap>0&&all>cap})}
   // two or more of its actors, each marked in Casting, with no shoot day when all of them are free
   function trApart(s){const C=(s.cast||[]).map(c=>castNow(c)).filter(x=>x&&x.days&&Object.keys(x.days).length);if(C.length<2)return false;return !dayKeys().some(d=>C.every(x=>x.days[d]==='free'))}
   // its cast plays 4 or more story days across the script (each a wardrobe and continuity change)
@@ -270,7 +272,7 @@
     (x.nd||[]).forEach(id=>{const n=needOf(id);if(n)put(NDEPT[n.dept],'Needs · '+n.n)});
     const nm=x.ck?roleName(x.ck).toLowerCase():'';if(nm)needs().forEach(n=>{if(T(n.n).toLowerCase().startsWith(nm+' ·')||T(n.n).toLowerCase().startsWith(nm+'’s'))put(NDEPT[n.dept],'Needs · '+n.n)});
     if(x.ck){put('WARDROBE','Wardrobe for '+roleName(x.ck));put('HAIR & MAKEUP','Hair and makeup for '+roleName(x.ck))}
-    if(x.lk){if(safe(()=>scouts().some(s=>s.loc===x.lk&&(s.pwr||[]).length),false))put('ELECTRIC','Scouted power');put('TRANSPORTATION','Travel plan')}
+    if(x.lk){if(safe(()=>scouts().some(s=>s.loc===x.lk&&pwrOf(s).length),false))put('ELECTRIC','Scouted power');put('TRANSPORTATION','Travel plan')}
     if(x.srv.day.length){put('TRANSPORTATION','Travel plan · '+x.srv.day.map(dayName).join(', '));put('CATERING & CRAFTY','Meals · '+x.srv.day.map(dayName).join(', '))}
     const w=keyWord(x);if(w.length>3&&!x.ck&&!x.lk)(x.srv.sc||[]).forEach(sc=>{const d=(SCN()[sc]||{}).d||{};const re=new RegExp('\\b'+w+'s?\\b','i');const BKD={'Props':'PROPS','Wardrobe':'WARDROBE','Set dressing':'SET DRESSING','Makeup & hair':'HAIR & MAKEUP','Vehicles':'TRANSPORTATION','Stunts':'STUNTS','Special effects':'VFX','Sound':'SOUND','Music':'MUSIC','Animals':'PRODUCTION','Light / weather':'ELECTRIC'};for(const k in d)if(re.test(String(d[k])))put(BKD[k],`Sc ${sc} breakdown · ${k}`)});
     (x.hand||[]).forEach(d=>put(d,'Added by you'));
@@ -931,7 +933,7 @@
       if(ch.length){const todo=ch.filter(x=>x[1]!=='done').length;push({l:'sent',w:'Paperwork',e:ed('place'),amb:todo?1:0,d:DR.chips(ch),cap:todo?`${plural(todo,'thing')} to sign or file`:'Already signed',area:'Paperwork & NYU',dept:'PRODUCTION',af:todo?`${plural(todo,'thing')} to sign or file`:'Already signed'})}
       if(c&&(T(c.meet)||T(c.other))){const b=[];if(T(c.meet))b.push(['From the Crew Meet · '+T(c.meet),'todo']);if(T(c.other))b.push(['To the other location · '+T(c.other),'todo']);push({l:'ppl',w:'Travel',e:ed('place'),d:DR.chips(b),cap:'The Travel plan follows',area:'Travel',dept:'TRANSPORTATION',af:b.map(x=>x[0]).join(' · ')})}
       if(c&&dN&&(c.free||{})[dN]==='n'){push({l:'sch',w:'The place’s days',e:ed('place'),amb:1,d:DR.chips([[`${candName(c)} · not free ${dayName(dN)}`,'block']]),cap:'Marked not free in Scouting',area:'Locations',dept:'LOCATIONS',af:'Not free '+dayName(dN)})}
-      const PW=((c&&c.pwr)||[]).filter(p=>+p.a>0&&(!p.set||!P1.area||T(p.set)===T(P1.area)));const use=safe(()=>{const K=SEQ.key||{},LIB=(SEQ.lib||{}).fix||{};const ids=[...new Set(Object.values(SEQ.shots||{}).filter(x=>x&&String(x.sc)===sc&&x.light).map(x=>x.light))];return Math.max(0,...ids.map(L=>((K[L]||{}).rows||[]).reduce((t,r)=>t+(r.fix||[]).filter(f=>!f.bat).reduce((u,f)=>u+(+f.w||+LIB[f.n]||+((String(f.n).match(/(\d+)\s*W\b/i)||[])[1])||0)*(+f.q||1),0),0)))},0);
+      const PW=pwrOf(c).filter(p=>+p.a>0&&(!p.set||!P1.area||T(p.set)===T(P1.area)));const use=safe(()=>{const K=SEQ.key||{},LIB=(SEQ.lib||{}).fix||{};const ids=[...new Set(Object.values(SEQ.shots||{}).filter(x=>x&&String(x.sc)===sc&&x.light).map(x=>x.light))];return Math.max(0,...ids.map(L=>((K[L]||{}).rows||[]).reduce((t,r)=>t+(r.fix||[]).filter(f=>!f.bat).reduce((u,f)=>u+(+f.w||+LIB[f.n]||+((String(f.n).match(/(\d+)\s*W\b/i)||[])[1])||0)*(+f.q||1),0),0)))},0);
       if(PW.length&&use>0&&st.light!=='Natural light'){const cap=PW.reduce((t,p)=>t+(+p.a)*(+p.v||120),0);push({l:'sch',w:'Power',e:ed('place'),amb:use>cap?1:0,d:DR.dur(use,cap,`${Math.round(use)} W`),cap:use>cap?`${Math.round(use-cap)} W over its scouted sources`:`Inside its scouted ${Math.round(cap)} W`,area:'Gear & Needs',dept:'ELECTRIC',af:`${Math.round(use)} W of ${Math.round(cap)} W`})}}
     // people
     out.forEach(([c,had,i])=>{const other=castScs(c).filter(k=>k!==sc);push({l:'ppl',w:'Cast',e:[i+1],amb:!had||!other.length?1:0,d:DR.chips([[had?roleName(c):`${roleName(c)} isn’t in sc ${sc}`,had?'void':'todo']]),cap:!had?'Nothing to take out':other.length?`${roleName(c)} out of sc ${sc}`:`${roleName(c)} has no other scene: out of the film`,area:'Cast',dept:'CAST',bf:had?roleName(c)+' in sc '+sc:'',af:had?'out':'no change'})});

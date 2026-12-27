@@ -2,7 +2,7 @@
    SEQ.key[L] = {nat, turn, note, rows:[{role:[], fix:[{id,n,q}], grip:[], gel:[], dim, mount, pwr}]}. fix[].id never changes: it is how a
    light placed in Shot Plot finds its row again. The rest a row can hold when it's on the plan is listed in grove-spimp.js
    A shot's Light ID is shot.light; it is set here only (one Light ID per shot). SEQ.lib holds the reusable chips
-   (fixtures carry their watts), SEQ.pwr the power sources {name, a (amps), v (volts), loc, set, kind 'house'|'ext'}: a
+   (fixtures carry their watts), SEQ.pwr the power sources {name, a (amps), v (volts), loc, set, kind 'house'|'ext'; rm = a circuit of a room, see grove-rooms.js}: a
    source with a location is offered only to Light IDs shooting there (and, with a set, only that set); one with no
    location works everywhere (a generator carried from place to place). Scouting sends a locked location's sources here. SEQ.noL[sc] = the "No Light ID
    yet" row closed for that scene (its shots then work the no-lighting way). */
@@ -78,13 +78,13 @@
     const ord=P.slice().sort((a,b)=>(a.p.loc||'').localeCompare(b.p.loc||'')||(a.p.set||'').localeCompare(b.p.set||''));let gl=null,gs=null;
     const head=s=>{let h='';const l=s.p.loc||'',st=s.p.set||'';if(l!==gl){gl=l;gs=null;h+=`<div class="lppwg">${esc(l||'Any Location')}</div>`}if(st!==gs){gs=st;if(st)h+=`<div class="lppwg s">${esc(st)}</div>`}return h};
     return `<aside class="lppw" aria-label="Power"><div class="lppwh"><div class="t">Power</div><label><input type="checkbox" ${SEQ.pwrPrint?'checked':''} onchange="SEQ.pwrPrint=this.checked;render()"> In print</label><button type="button" aria-label="Close power" onclick="lpPw(false)">×</button></div>
-    ${ord.map(s=>`${head(s)}<div class="lppws"><div class="nm"><input value="${esc(s.p.name)}" aria-label="Power source name" onchange="SEQ.pwr['${s.id}'].name=this.value;render()">
-      <select aria-label="Amps" onchange="SEQ.pwr['${s.id}'].a=+this.value;render()">${[15,20,30,60,100].concat([+s.p.a]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(a=>`<option value="${a}" ${+s.p.a===a?'selected':''}>${a} A</option>`).join('')}</select></div>
-      <div class="sub"><input class="v" type="number" min="1" value="${+s.p.v||120}" aria-label="Volts" onchange="SEQ.pwr['${s.id}'].v=+this.value||120;render()"> V · limit ${Math.round((+s.p.a||0)*0.8*10)/10} A (80%)${s.lines.length?'':` · <button type="button" class="add" onclick="lpPwrDel('${s.id}')">Remove</button>`}</div>
+    ${ord.map(s=>`${head(s)}<div class="lppws${s.p.rm?' rm':''}"><div class="nm">${s.p.rm?`<b class="fx">${esc(s.p.name)}</b><b class="fx">${esc(s.p.a)} A</b></div>`:`<input value="${esc(s.p.name)}" aria-label="Power source name" onchange="SEQ.pwr['${s.id}'].name=this.value;render()">
+      <select aria-label="Amps" onchange="SEQ.pwr['${s.id}'].a=+this.value;render()">${[15,20,30,60,100].concat([+s.p.a]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(a=>`<option value="${a}" ${+s.p.a===a?'selected':''}>${a} A</option>`).join('')}</select></div>`}
+      <div class="sub"><input class="v" type="number" min="1" value="${+s.p.v||120}" aria-label="Volts" onchange="SEQ.pwr['${s.id}'].v=+this.value||120;render()"> V · limit ${Math.round((+s.p.a||0)*0.8*10)/10} A (80%)${s.lines.length||s.p.rm?'':` · <button type="button" class="add" onclick="lpPwrDel('${s.id}')">Remove</button>`}</div>
       ${s.lines.map(l=>`<div class="lpln" title="${fmtW(l.w)} · ${(l.w/(+s.p.v||120)).toFixed(1)} A">${lidTag(l.L,1)}<span class="mt"><span style="width:${Math.min(100,l.pct)}%;background-size:${l.pct?Math.max(100,10000/Math.min(100,l.pct)):100}% 100%"></span></span><b class="pc${l.pct>100?' over':''}">${l.pct}%</b>
         <span></span><span class="fx">${esc(l.fx.join(', '))}${l.w?' · '+fmtW(l.w):''}</span></div>`).join('')||'<div class="sub">Nothing connected yet.</div>'}
-      <div class="lppwp"><select aria-label="Kind" onchange="SEQ.pwr['${s.id}'].kind=this.value;render()"><option value="house" ${s.p.kind!=='ext'?'selected':''}>House circuit</option><option value="ext" ${s.p.kind==='ext'?'selected':''}>External</option></select>
-        <select aria-label="Location" onchange="SEQ.pwr['${s.id}'].loc=this.value;SEQ.pwr['${s.id}'].set='';render()"><option value="">Any Location</option>${locs.map(n=>`<option value="${esc(n)}" ${s.p.loc===n?'selected':''}>${esc(n)}</option>`).join('')}</select>
+      <div class="lppwp">${s.p.rm?`<b class="fx">House Circuit</b><b class="fx">${esc(s.p.loc)}</b>`:`<select aria-label="Kind" onchange="SEQ.pwr['${s.id}'].kind=this.value;render()"><option value="house" ${s.p.kind!=='ext'?'selected':''}>House circuit</option><option value="ext" ${s.p.kind==='ext'?'selected':''}>External</option></select>
+        <select aria-label="Location" onchange="SEQ.pwr['${s.id}'].loc=this.value;SEQ.pwr['${s.id}'].set='';render()"><option value="">Any Location</option>${locs.map(n=>`<option value="${esc(n)}" ${s.p.loc===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`}
         ${s.p.loc?`<select aria-label="Set" onchange="SEQ.pwr['${s.id}'].set=this.value;render()"><option value="">All Sets</option>${setsAt(s.p.loc).concat(s.p.set&&!setsAt(s.p.loc).includes(s.p.set)?[s.p.set]:[]).map(n=>`<option value="${esc(n)}" ${s.p.set===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}</div></div>`).join('')}
     ${onBat().length?`<div class="lppwg">Battery-Powered</div><div class="lppws">${onBat().map(x=>`<div class="lpln bat">${lidTag(x.L,1)}<span class="fx">${esc(x.fx.join(', '))}</span></div>`).join('')}</div>`:''}
     <div class="lppws"><button type="button" class="add" onclick="lpPwrNew()">+ Power source</button></div></aside>`}
@@ -235,7 +235,7 @@
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="lpPwrSave(${L?`'${L}'`:'null'},${i!=null?i:'null'})">Add</button><button class="btn" onclick="closeModal();render()">Cancel</button></div>`);setTimeout(()=>{const e=document.getElementById('lpN');if(e)e.focus()},0)},
     lpPwrSave(L,i){const n=(document.getElementById('lpN').value||'').trim();if(!n){toast('Name the power source');return}const id='p'+Date.now().toString(36);
       SEQ.pwr=SEQ.pwr||{};SEQ.pwr[id]={name:n,a:+document.getElementById('lpA').value,v:+document.getElementById('lpV').value||120,kind:document.getElementById('lpK').value,loc:document.getElementById('lpL').value,set:''};closeModal();if(L&&i!=null)SEQ.key[L].rows[i].pwr=id;render()},
-    lpPwrDel(id){delete SEQ.pwr[id];render()},
+    lpPwrDel(id){if((SEQ.pwr[id]||{}).rm)return;delete SEQ.pwr[id];render()},
     // ---- scenes / shots picker: the shot list in story order; a shot sits on one Light ID at a time
     lpPick(L){pick=L;pickQ='';pickWas=new Set(shotsOf(L).map(x=>x.id));drawPick()},
     lpPickQ(v){pickQ=v;drawPick(true)},

@@ -53,7 +53,7 @@
   const chan='BroadcastChannel' in window?new BroadcastChannel('cf-shotplot'):null;
   function href(o){const h=H(),q=[];const add=(k,v)=>{if(v)q.push(k+'='+encodeURIComponent(v))};if(o&&o.key){add('grove',h&&h.id);add('plot',o.key);
       // a personal plan is kept under its owner, who linked it
-      const l=links().find(x=>x.id===o.key);if(l&&!l.team&&l.by)add('by',l.by);add('su',o.su);const x=o.shot&&SEQ.shots[o.shot];add('sh',o.sh||x&&x.spk===o.key&&x.spx);add('shot',o.shot);if(o.build)add('build',b64(o.build))}return SPURL+(q.length?'?'+q.join('&'):'')}
+      const l=links().find(x=>x.id===o.key);if(l&&!l.team&&l.by)add('by',l.by);add('su',o.su);const x=o.shot&&SEQ.shots[o.shot];add('sh',o.sh||x&&x.spk===o.key&&x.spx);add('shot',o.shot);if(o.build)add('build',b64(o.build));add('scout',o.scout);add('room',o.room)}return SPURL+(q.length?'?'+q.join('&'):'')}
   // asks an open Shot Plot: here = it has this plan open · went = it took itself to what was asked for
   function ask(o,fn){if(!chan||!o.key){fn({});return}const r={},h=H(),x=o.shot&&SEQ.shots[o.shot];const on=ev=>{const d=ev.data;if(d&&d.key===o.key&&(d.t==='here'||d.t==='went'))r[d.t]=true};chan.addEventListener('message',on);
     chan.postMessage({t:'who',key:o.key});if(!o.quiet)chan.postMessage({t:'go',key:o.key,grove:h&&h.id,su:o.su||'',sh:o.sh||x&&x.spx||'',shot:o.shot||'',build:o.build||null});setTimeout(()=>{chan.removeEventListener('message',on);fn(r)},180)}
@@ -64,6 +64,8 @@
   function go(o){o=o||{};
     // inside Shot Plot's Split View the plan is on the other side already
     if(window.GroveAlone&&GroveAlone.tell('go',{key:o.key||'',su:o.su||'',shot:o.shot||'',sh:o.sh||((o.shot&&SEQ.shots[o.shot])||{}).spx||'',build:o.build||null}))return;
+    // the scout is opened by its address: a Shot Plot that is open already can't be asked to go to a room
+    if(o.scout||o.room){openTab(o,{});return}
     ask(o,r=>{if(r.went&&!mine()){toast('Open In Your Shot Plot Tab');return}openTab(o,r)})}
   // a plain link to Shot Plot (the header, Settings): the same tab, unless a new one is asked for with ⌘ or the middle button
   function link(ev,key){if(ev&&(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.button))return true;if(ev)ev.preventDefault();go({key:key||''});return false}

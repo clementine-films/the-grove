@@ -10,7 +10,9 @@
      su {<Light ID>: the setup it came from} · lid {<Light ID>: {tn, nat}} · pl {<location>: {lat, lng, tz}} ·
      day {<day>: {iso, call, end, at}} · ppl {<cast name as sent>: {no, h}} · pwr [{id, name, a, v, loc, set}] (External only) ·
      lid[L].rows [{id, n, q, role, gel, lvl, mt, note, un}] (what was typed here, placed or not: GroveSPI.toPlace) ·
-     pk {n, it: [{id, n, q, d, s}]} (the picksheet, own kit and what's booked: GroveNeeds.pk; never a price)
+     pk {n, it: [{id, n, q, d, s}]} (the picksheet, own kit and what's booked: GroveNeeds.pk; never a price) ·
+     sets {<set id>: name}, with the same id on each scene (sc[<scene>].set) · cand {<Shot Plot's place id>: its name here} ·
+     qs [{id, at, set, d, n}] the tech scouts' notes with no answer yet (all three: GroveRooms.tell, grove-rooms.js)
    Each part is written only by someone who can see where it comes from; for anyone else the part that is there is kept.
    A sent shot: x.spk = the plan, x.spt = when, x.spx = Shot Plot's id for it (known once Shot Plot has it).
    What comes back (Q1): lens, support and camera move, from the camera drawn, and nothing else. A shot's letter, description,
@@ -99,13 +101,14 @@
     // a sent shot that isn't here any more was removed; one that is back (Undo) wasn't
     const del={},delu={};for(const id in old.del||{})if(!shots[id])del[id]=old.del[id];if(Object.keys(shots).length||Object.keys(SEQ.shots).length===0)for(const id in old.send||{})if(!shots[id]&&!del[id])del[id]=Date.now();
     const back=new Set(Object.values(shots).map(x=>x.u).filter(Boolean));for(const u in old.delu||{})if(!back.has(u))delu[u]=old.delu[u];for(const id in del)if(was[id]&&was[id].u&&!back.has(was[id].u))delu[was[id].u]=del[id];
-    const d={v:2,title:(h.doc&&h.doc.title)||'',shots,send,sc,su,del,delu,lid,pl,day,ppl,pwr,...(pk?{pk}:{})};
+    const rm=window.GroveRooms?GroveRooms.tell(key,sc,old):{};
+    const d={v:2,title:(h.doc&&h.doc.title)||'',shots,send,sc,su,del,delu,lid,pl,day,ppl,pwr,...(pk?{pk}:{}),...rm};
     // a very long script: first the scenes with nothing sent go without their text, then all of them (txo says so)
     if(JSON.stringify(d).length>MAX){const keep=new Set(Object.keys(send).map(id=>shots[id].sc));for(const k in sc)if(!keep.has(k)&&sc[k].tx){delete sc[k].tx;d.txo=1}if(JSON.stringify(d).length>MAX)for(const k in sc)if(sc[k].tx){delete sc[k].tx;d.txo=1}}
     return d}
   let wt=0;
   function write(now){clearTimeout(wt);const go=()=>{const h=H();if(!h||!can()||typeof PROD==='undefined'||!PROD||!SEQ||!SEQ.shots||typeof SCN!=='undefined'&&SCN)return;
-      for(const l of links()){const r=h.get('sps~'+l.id),d=build(l.id),o=(r&&r.d)||null;if(!o&&!Object.keys(d.shots).length)continue;if(o&&JSON.stringify(Object.assign({},o,{at:0}))===JSON.stringify(Object.assign({},d,{at:0})))continue;
+      for(const l of links()){const r=h.get('sps~'+l.id),d=build(l.id),o=(r&&r.d)||null;if(!o&&!Object.keys(d.shots).length&&!d.cand&&!d.qs)continue;if(o&&JSON.stringify(Object.assign({},o,{at:0}))===JSON.stringify(Object.assign({},d,{at:0})))continue;
         GroveQ(()=>h.put('sps~'+l.id,{t:'spsend',ar:'seq',w:['seq'],d:Object.assign(d,{at:Date.now()})}));if(now)h.flush()}};
     if(now)go();else wt=setTimeout(go,1200)}
 
@@ -161,7 +164,7 @@
   const _r=render;render=function(){if(typeof PROD!=='undefined'&&PROD)try{GroveQ(take)}catch(e){console.warn(e)}const r=_r.apply(this,arguments);if(typeof PROD!=='undefined'&&PROD&&links().length)write();return r};
   let hooked=null;GroveBoard.opened(()=>{const h=H();if(!h||hooked===h)return;hooked=h;h.on(ids=>{if(typeof PROD==='undefined'||!PROD)return;if(ids.some(i=>/^sp~/.test(i))){if(GroveQ(take)){if(typeof saveNow==='function')GroveQ(saveNow);GroveKeep.free(render)}else if(typeof page!=='undefined'&&page==='Shot List')GroveKeep.free(render);if(W)draw()}
       // what the record also carries (what's been shot, heights, places) changes elsewhere
-      if(links().length&&ids.some(i=>/^(os~|tkl~|live~|pp~|loc~|cast~|script~|scene~|day~|nd~|needs$)/.test(i)))write()})});
+      if(links().length&&ids.some(i=>/^(os~|tkl~|live~|pp~|loc~|cast~|script~|scene~|day~|nd~|needs$|scand~|tscout~)/.test(i)))write()})});
   // the Shot List saves its cells without drawing the page (soft), so the record follows saves as well as draws
   {const f=window.saveSoon;if(typeof f==='function')window.saveSoon=function(){const r=f.apply(this,arguments);if(links().length)write();return r}}
   window.GroveSPS={open,link,mark,words,build,take,state:(x,key)=>state(x,key,plan(key)),btn,on:()=>can()&&links().length>0,write,tok};
