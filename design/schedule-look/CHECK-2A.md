@@ -39,6 +39,7 @@ Schedule against fix-3, The Squeeze against fix-5 section 15. "In the Mock" = dr
 | Free Contingency, Left After Risks (BD31) | In the Mock, was drawn the old way |
 | HB15, HB75, HB76, HB80, HB82 | Already live |
 | HB73 | Dropped earlier |
+| Decided, Not Applied (her yes, Dec 27) | In the Mock. NEW for the build: a decision stays in Today until it is applied in Scenarios or marked as done. Status and the Estimate wait for that too. An option with nothing to carry out (Go Ahead Without It) gets no mark |
 | Scenarios, Decision Log, The Squeeze Report, Decision Brief | Not in this mock |
 
 ## Drawn the old way, now as the live site has it
