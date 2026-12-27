@@ -47,6 +47,7 @@ Her prompt: `design/people-fix8/PROMPT.md` (fix-8 tab 3, PL1 to PL38 and PL44, w
 
 **Found, with a home**
 - **GS66, Stage C, Schedule.** On a phone, an element's open panel makes Elements wider than the screen, and the From Locations card is squeezed beside the side menu so its lines run off the edge. Older than this build.
+- **GS67, Stage C, People.** In a crew member's panel, the Title box under DEPARTMENT · TITLE runs past the panel's edge, on a laptop and a phone (`.gp-role` in `grove-people.js`: its two inputs need `min-width:0`). Older than this build.
 - **SY58, Final Fixes.** A DPR signed on a day whose scenes were never confirmed is kept with “Today 0”, and at once says that today's records would change it: approving counts the day's scenes as shot, but the copy is made before that (`signIn` in `grove-dpr.js`). Decide first whether signing confirms the day's scenes, or asks. Older than this build.
 - **IM10, Final Fixes (Script Desk).** `icAssign`: when nobody speaks before a bare INTERCUT, both people go to the second set. The Grove's reader has the fix (`sides` in `grove-script.js`).
 - `hat2` expected the Breakdown's age range in the Brief; corrected for PL16. `hire` needs the version from before Dec 22 on 8003 and wasn't run against it. `pbk` ends on a stand-in file (`sp_standin.docx`) that isn't in the repo, after its 139 checks.
