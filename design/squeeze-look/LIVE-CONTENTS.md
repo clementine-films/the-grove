@@ -16,3 +16,9 @@ Scope: The Squeeze page (Decide, Status), its side panel, and a decision's full 
 **Other states** ("See This Mock As", a mock-only menu): After Wrap · In Prep (NYU level, stuck, over power, permit, a typed Check-In) · Max signed in (Sent to You, Scenarios Sent to You, his answer, change it) · a blank production.
 
 **Examples, not sample data:** Day 5's afternoon (7 pt 2, 6 pt 2 and two moves stand in for the fixture's 5 hr 45 min company move), everything in In Prep, the ready plan, the changed call sheet, Walt's coveralls with no owner, Check-In questions 3 and 4. The cap is the sample's $18,500, so it's $983 over (the fixture lowers the cap to $16,000, so live shows $3,483).
+
+# Producer's Brief (read in the cloud harness, Dec 27) → where it is in the mock (2A)
+**Head:** Printing in B&W, Clementine Films credit, Print → inside Print ▾. Scenes and Elements tabs with counts → same.
+**Scenes:** Scored with Max / Clear, All, Weight 4 – 5, Nothing agreed → same. Scenes by weight chips and the table → one list, folded by weight. Weight, why, must land, changes agreed, suggested changes, elements serving, needs new words, Script → side panel.
+**Elements:** the three locks, Ask Me Above, department, Essentials, Gaps (now No Plan B), Undecided, search, + Element, Suggested tray, groups by how much it can move → same. "1 open item" → "1 Open", and Open Decision in the panel.
+**Panel:** importance, how much it can move, requirements, Plan B, Check With, their call, Serves, Departments, Budget Lines, Files, Evidence on Screen, Ethical or Representational, delete → all on Decide. Serves, Departments, Money, Reference → for reading.
