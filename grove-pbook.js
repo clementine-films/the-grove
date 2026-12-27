@@ -44,7 +44,14 @@
   const upKey=k=>'pbx~'+k.replace(/[^a-z0-9]+/gi,'_').slice(0,120);
   // a child's work permit is kept in Permits: its status, date and paper are read from there
   const kidOf=it=>{const m=/^F5\|wk\|(.+)$/.exec(it.id||'');return m&&window.GroveClear&&GroveClear.kidPermit?GroveClear.kidPermit(m[1]):null};
-  const upOf=it=>{const h=H();if(!h)return null;{const k=kidOf(it);if(k&&k.file)return Object.assign({k:it.id,pm:1},k.file)}for(const k of [it.id].concat(it.old||[])){const r=h.get(upKey(k));if(r&&r.d&&(r.d.u||r.d.link))return Object.assign({k},r.d)}return null};
+  // a public place's permits are kept in Permits (one place can need several), and a location agreement signed in Clearances is
+  // the Book's own: both are read from there. pm = kept in Permits, cx = the signed copy Clearances holds
+  const pmOf=it=>{const m=/^F3\|pm\|(.+)$/.exec(it.id||'');if(!m||!window.GroveClear||!GroveClear.permits)return [];try{const h=H();return GroveClear.permits().filter(p=>!p.nn&&(p.locs||[]).includes(m[1])).map(p=>{const f=h.get('clx~'+p.id.slice(4));return {id:p.id,n:p.n||'Permit',st:+p.st||1,file:f&&f.d&&f.d.u?{u:f.d.u,n:f.d.n||''}:p.link?{link:p.link,n:'Kept elsewhere'}:null}})}catch(x){return []}};
+  const laLoc=it=>(/^F3\|la\|(.+)$/.exec(it.id||'')||[])[1]||'';
+  const relKey=n=>'loc~'+encodeURIComponent(n).replace(/\./g,'%2E');
+  const upOf=it=>{const u=upOwn(it);if(u)return u;const p=pmOf(it).find(x=>x.file);if(p)return Object.assign({k:it.id,pm:p.id},p.file);
+    const n=laLoc(it);if(n){const h=H();const x=h&&h.get('clx~'+relKey(n));if(x&&x.d&&x.d.u)return Object.assign({k:it.id,cx:1},x.d);const y=h&&h.get('clr~'+relKey(n));if(y&&y.d&&y.d.link)return {k:it.id,cx:1,link:y.d.link,n:'Kept elsewhere'}}return null};
+  const upOwn=it=>{const h=H();if(!h)return null;{const k=kidOf(it);if(k&&k.file)return Object.assign({k:it.id,pm:1},k.file)}for(const k of [it.id].concat(it.old||[])){const r=h.get(upKey(k));if(r&&r.d&&(r.d.u||r.d.link))return Object.assign({k},r.d)}return null};
 
   // ---------- facts
   const day1=()=>{try{return SP().day1()}catch(x){return ''}};
@@ -53,12 +60,17 @@
   const locScs=n=>Object.keys(S).filter(k=>S[k].loc===n&&!S[k].cut);
   const ppl=()=>{try{return GrovePeople.all()}catch(x){return []}};
   const nds=()=>{const h=H();return h?h.all('nd').map(r=>Object.assign({id:r.id},r.d||{})).filter(n=>!n.cut):[]};
-  const VEH=/\b(van|truck|vehicle|car|suv|minivan|cargo|pickup)\b/i,EQ=/camera|grip|electric|lighting|sound|g&e|lens/i;
+  const VEH=/\b(van|truck|vehicle|car|suv|minivan|cargo|pickup)\b/i,EQ=/camera|grip|electric|lighting|sound|g&e|lens|\bmounts?\b|\brig(s|ging)?\b|dolly|crane/i;
+  // CR21: the one test of whether a rental is a vehicle (Folder 4 and the Safety Plan's transportation read it). A vehicle by its
+  // department, or by its name when nothing in that name says equipment: a grip truck package, a car mount kit and a camera car are
+  // equipment and need their certificates; a cargo van doesn't
+  const isEq=d=>!!d.gear||EQ.test((d.dept||'')+' '+(d.n||''))||VEH.test(d.n||'')&&/\b(kit|package)\b/i.test(d.n||'');
+  const isVeh=d=>!d.gear&&(/^vehicles?$/i.test(String(d.dept||'').trim())?!(EQ.test(d.n||'')||/\b(kit|package)\b/i.test(d.n||'')):VEH.test(d.n||'')&&!EQ.test(d.n||'')&&!/\b(kit|package)\b/i.test(d.n||'')&&!/prop|set dress|wardrobe/i.test(d.dept||''));
   // a location's permission type (Locations): the one value that says a place is public (PL28). Never picked there = the old "Public location"
   // switch in the Book, then a permit linked to the place
   function permOf(n,B){const o=(typeof LOCS!=='undefined'&&LOCS[n])||{};if(PERM.includes(o.perm))return o.perm;B=B||PB();const sw=(B.pub||{})[n];if(sw!=null)return sw?PERM[2]:PERM[0];return window.GroveSpecial&&GroveSpecial.permitsOf(n).length?PERM[2]:PERM[0]}
-  function vendors(){const m=new Map();for(const d of nds()){if(d.src!=='rent'||!d.from)continue;const v=String(d.from).trim();const o=m.get(v)||{n:v,eq:false,prop:false,veh:false};const t=(d.dept||'')+' '+(d.n||'');
-      if(VEH.test(t))o.veh=true;else if(d.gear||EQ.test(t))o.eq=true;else o.prop=true;m.set(v,o)}return [...m.values()].filter(o=>o.eq||o.prop)}
+  function vendors(){const m=new Map();for(const d of nds()){if(d.src!=='rent'||!d.from)continue;const v=String(d.from).trim();const o=m.get(v)||{n:v,eq:false,prop:false,veh:false};
+      if(isVeh(d))o.veh=true;else if(isEq(d))o.eq=true;else o.prop=true;m.set(v,o)}return [...m.values()].filter(o=>o.eq||o.prop)}
   function lenders(){const m=new Map();for(const d of nds()){if(d.src!=='borrow')continue;const who=String(d.from||(()=>{try{const p=d.own&&GrovePeople.get(d.own);return p?GrovePeople.nameOf(p):''}catch(x){return ''}})()||'').trim();if(!who)continue;m.set(who,(m.get(who)||0)+1)}return [...m.keys()]}
   const schoolGear=()=>{try{const c=(H().get('needs')||{}).d||{};return !!(c.school&&(c.school.items||[]).length)}catch(x){return false}};
   // G1 (Dec 15): the NYU equipment pick sheet is case by case on a 1st-year Spring Narrative and MOS: a switch on the Book,
@@ -70,8 +82,15 @@
   let bbC={t:0,v:false};const bbHas=()=>{if(Date.now()-bbC.t<8000)return bbC.v;let v=false;try{const T=budgetData();v=!!(T&&T.some(t=>t.rows.some(r=>r.some(c=>/\$\s*[1-9]/.test(String(c))))))}catch(x){}bbC={t:Date.now(),v};return v};
   const scoutPh=n=>{try{return GroveScout.photosOf(n)}catch(x){return []}};
   const relRows=()=>{try{return K().relRows().filter(r=>r.g!=='Locations'&&K().inBook(r))}catch(x){return []}};
-  const kinds=()=>{const m=new Map();for(const sc of Object.keys(S)){if(S[sc].cut)continue;for(const x of SP().items(sc)){const o=m.get(x.cat)||{lv:0,scs:[],subs:new Set()};o.lv=Math.max(o.lv,x.lv);o.subs.add(x.sub);if(!o.scs.includes(sc))o.scs.push(sc);m.set(x.cat,o)}}return m};
+  // CR17: which of NYU's forms a tag goes on. A full-face prosthetic, contacts, or anything near airways or eyes goes on the Stunts form
+  // (NYU's chart says so). An SFX Makeup form already started for one stays listed, so nothing typed on it is lost
+  const formCat=x=>x.cat==='sfxmu'&&x.sub==='c'?'stunts':x.cat;
+  const sfxHeld=()=>{const h=H();if(!h)return false;const a=h.get('nyf~ssf:sfxmu');if(a&&a.d&&(Object.keys(a.d.a||{}).length||(a.d.add||[]).length||Object.keys(a.d.inc||{}).length))return true;const it=PB().it||{};return Object.keys(it).some(k=>/^F2\|(ssf|x|o|ad)\|sfxmu/.test(k)&&+((it[k]||{}).s)>0)||h.all('pbx').some(r=>/^pbx~F2_(ssf|x|o|ad)_sfxmu/.test(r.id))};
+  const catsOf=x=>{const c=formCat(x);return c!==x.cat&&sfxHeld()?[c,x.cat]:[c]};
+  const kinds=()=>{const m=new Map();for(const sc of Object.keys(S)){if(S[sc].cut)continue;for(const x of SP().items(sc))for(const c of catsOf(x)){const o=m.get(c)||{lv:0,scs:[],subs:new Set()};o.lv=Math.max(o.lv,x.lv);o.subs.add(c===x.cat?x.sub:x.cat+'.'+x.sub);if(!o.scs.includes(sc))o.scs.push(sc);m.set(c,o)}}return m};
   const SUBN={fire:'Fire',tools:'Hazardous Tools',water:'Water',heights:'Roofs / Heights',vehicles:'Picture Vehicles',animals:'Animals',weapons:'Weapons / Uniforms',stunts:'Stunts',intimacy:'Nudity / Simulated Sex',sfxmu:'SFX Makeup',subst:'Simulated Substances',intl:'International',air:'Aircraft',drones:'Drones',rail:'Railroad',haz:'Hazardous Locations',build:'Construction',equip:'Specialty Equipment',misc:'Other'};
+  // the Book's folder for a type of special scene: the one name every screen and file uses
+  const folder=(c,sub)=>{const k=formCat({cat:c,sub});return SUBN[k]||SP().catS(k)};
   // what NYU's form asks for beside the form itself
   // NYU's required supporting documents, form by form (box 5; Weapons box 6), read from NYU's Word files Dec 14
   const SUPPORT={"air": ["Location Photos", "Flight Maps, Flight Plans and Overhead Diagrams", "Property Permissions and Location Agreements", "Aircraft or Drone Photos and Specifications", "Operator Credentials (Pilot License or FAA Part 107)", "Operator Experience Confirmations", "Operator Résumé, CV or Reel", "COI With $2,000,000 General Liability"], "build": ["Design Plans, Overhead Diagrams or Construction Drawings", "Location Photos", "Photos or Specifications of Materials and Rigging", "Written Location Approval for Construction and Filming", "Participant Acknowledgments"], "heights": ["Location Photos", "Written Location Permission", "Photos of Barriers, Fencing, Parapets and Signage", "Overhead Diagrams for Each Setup"], "haz": ["Location Photos", "Written Safety Confirmation From the Location Owner", "Overhead Diagrams for Each Setup"], "intl": ["Itinerary or Travel Schedule", "Location Information and Permissions", "Equipment and Prop Transportation Plan", "List of Travelers and Local Hires", "Visa or Permit Information", "Proof of GeoBlue Health Insurance"], "misc": ["Documents, Photos, Diagrams, Permits or Correspondence for the Proposal"], "vehicles": ["Driver’s Licenses", "Driver Experience and Comfort-Level Confirmations", "Vehicle Photos (Including License Plate)", "Vehicle Make and Model", "Vehicle Owner Information", "Auto Insurance Documentation", "Location Photos", "Written Location Permission", "Overhead Diagrams", "Maps of Vehicle Paths, Crew Positions, Road Closures and Maximum Speeds"], "weapons": ["Entire Script or Treatment", "Photos of Each Simulated Weapon or Uniform", "Two Photos of Each Filming Location", "Quote and Affidavit From the Rental House", "Approval From the Department Safety Coordinator"], "animals": ["Location Photos", "Written Location Permission", "Overhead Diagrams for Each Setup", "Recent Photographs of the Animal(s)", "Veterinary and Vaccination Records", "Written Confirmation From the Owner or Handler"], "subst": ["Product Information", "Cast and Crew Confirmations"], "sfxmu": ["Product Information", "Cast and Crew Confirmations"], "rail": ["Overhead Diagrams With Distances From the Tracks", "Written Permissions From Cast and Crew", "Operational Agreements or Permits", "Location Photos From Multiple Angles", "Photos of All Posted Signage", "Script Pages"], "fire": ["Location Photos", "Overhead Diagrams for Each Setup", "Photos of All Fire, Flame, Ignition or Pyrotechnic Materials", "Fire Extinguisher Photos (Type and Expiration Date)"], "water": ["Location Photos", "Written Approval From the Location Owner", "Overhead Diagrams for Each Setup", "Photos and Specifications of Equipment Protection"], "tools": ["Product Photos of the Exact Tool(s)", "Overhead Diagrams for Each Setup"], "stunts": ["Location Photos", "Written Clearance From the Location Owner", "Overhead Diagrams for Each Setup"], "drones": ["Location Photos", "Flight Maps, Flight Plans and Overhead Diagrams", "Property Permissions and Location Agreements", "Aircraft or Drone Photos and Specifications", "Operator Credentials (Pilot License or FAA Part 107)", "Operator Experience Confirmations", "Operator Résumé, CV or Reel", "COI With $2,000,000 General Liability"], "equip": ["Documents, Photos, Diagrams, Permits or Correspondence for the Proposal"]};
@@ -147,9 +166,11 @@
 
   // ---------- status: 0 To Do · 1 Filled · 2 Signed · 3 Submitted
   const stepsOf=it=>it.k==='tick'?[0,3]:it.sign?[0,1,2,3]:[0,1,3];
-  function auto(it){if(it.k==='rel'){const L=it.rel||[];const s=r=>{try{return K().rst(r)}catch(x){return 1}};const act=L.filter(r=>!r.nn&&!r.gone);if(act.length&&act.every(r=>s(r)>=3))return 2;if(act.length&&act.every(r=>s(r)>=2))return 1;return 0}
+  function auto(it){if(it.k==='rel'){const L=it.rel||[];const s=r=>{if(r.cov)return 3;try{return K().rst(r)}catch(x){return 1}};const act=L.filter(r=>!r.nn&&!r.gone);if(act.length&&act.every(r=>s(r)>=3))return 2;if(act.length&&act.every(r=>s(r)>=2))return 1;return 0}
     if(upOf(it))return it.sign?2:1;if(it.ph&&it.ph.length)return 1;if(it.full)return 1;
-    if(it.form&&NF())try{const d=NF().state(it.form);if(d.signed&&it.sign)return 2;if(d.filled)return 1}catch(x){}
+    if(pmOf(it).length)return pmOf(it).every(p=>p.st===3)?1:0;
+    // the Director's stored signature fills the agreement; it reads Signed once the owner's signed copy is in, or once it is marked
+    if(it.form&&NF())try{const d=NF().state(it.form);if(d.signed&&it.sign&&!laLoc(it))return 2;if(d.filled)return 1}catch(x){}
     return 0}
   // who a group's status counts: everyone in it who still signs
   const mem=it=>(it.rel||[]).filter(r=>!r.nn&&!r.gone).map(r=>r.id||r.n||'').sort();
@@ -159,7 +180,20 @@
   const hasCert=n=>{try{return GroveClear.coiHas(n)}catch(e){return false}};
   // what Insurance lists for the Book: one certificate for each Marsh and CSI request
   const coiNeeds=()=>{const B=PB();return items().map(it=>{const m=cerKey(it);if(!m)return null;const x=(B.it||{})[it.id];return {n:m[2],csi:m[1]==='csi',loc:m[1]==='mloc',due:it.due||'',sent:!!x&&+x.s===3}}).filter(Boolean)};
-  function stOf(it,B){B=B||PB();{const k=kidOf(it);if(k)return {s:k.st===3?3:k.st===2?1:0,d:k.on}}let x=(B.it||{})[it.id];const ce=cerOf(it);if(ce&&!ce.bk){if(ce.st>1)return {s:3,d:(x&&x.d)||''};if(x&&+x.s===3)x={s:1}}
+  // a location agreement has one status with Clearances and Locations (LOCS.rel): Sent there is at least Filled here, Signed is Signed
+  const relOf=n=>((typeof LOCS!=='undefined'&&LOCS[n])||{}).rel||'';
+  const laItem=n=>({id:'F3|la|'+n,f:'F3',k:'fill',form:'la:'+n,sign:1,loc:n,old:['F3|Signed NYU Location Agreement · '+n]});
+  const laOn=n=>isNYU()&&permOf(n)===PERM[0];
+  // what the Book itself knows of it: marked Signed or Submitted, or a signed copy uploaded here
+  function laSt(n){if(!laOn(n))return 0;const it=laItem(n),B=PB();let x=(B.it||{})[it.id];if(!x)for(const k of it.old){const r=(B.rows||{})[k];if(r&&r.s!=null&&r.s!=='fix')x={s:+r.s>=2?3:+r.s===1?1:0}}
+    const u=upOwn(it);if(x&&x.s!=null&&+x.s<2)return u&&(+u.at||0)>(+x.at||0)?2:0;return x&&+x.s>=2?+x.s:u?2:0}
+  // Clearances or Locations set it back: the Book follows
+  function laSet(n,st){if(+st>=3||laSt(n)<2)return;const o=PB();o.it=Object.assign({},o.it,{['F3|la|'+n]:{s:+st===2?1:0,at:Date.now()}});putPB(o)}
+  // the Book set it: Locations and Clearances follow
+  function laOut(it,s){const n=laLoc(it);if(!n)return;const h=H();const r=(h&&h.get('clr~'+relKey(n))||{}).d||{};const want=s>=2?'Signed':s===1&&relOf(n)&&r.on?'Sent':'';if(relOf(n)===want)return;try{GrovePeople.locSet(n,'rel',want)}catch(x){}
+    const t=today(),d=Object.assign({kind:'loc',at:Date.now()},r,{st:s>=2?3:want?2:1});if(s>=2){if(!d.so)d.so=t}else delete d.so;h.put('clr~'+relKey(n),{t:'clr',ar:'clear',w:['clear'],d})}
+  function stOf(it,B){const st=stOf0(it,B);const n=laLoc(it);if(n){const v=relOf(n);if(v==='Signed'&&st.s<2)return Object.assign(st,{s:2});if(v==='Sent'&&st.s<1)return Object.assign(st,{s:1})}return st}
+  function stOf0(it,B){B=B||PB();{const k=kidOf(it);if(k)return {s:k.st===3?3:k.st===2?1:0,d:k.on}}let x=(B.it||{})[it.id];const ce=cerOf(it);if(ce&&!ce.bk){if(ce.st>1)return {s:3,d:(x&&x.d)||''};if(x&&+x.s===3)x={s:1}}
     if(!x)for(const k of it.old||[]){const r=(B.rows||{})[k];if(r&&r.s!=null&&r.s!=='fix'){x=+r.s>=2?{s:3,d:(r.d||{}).pa||''}:+r.s===1?{s:1}:null;break}}
     // rec 92: a group status set by hand holds until someone new joins the group; a signed copy uploaded after a hand-set Filled is Signed
     const hand=!!(x&&x.s!=null)&&!(it.k==='rel'&&Array.isArray(x.m)&&mem(it).some(i=>!x.m.includes(i)));
@@ -219,14 +253,14 @@
   const dueH=(d,late)=>d?`<span class="pbk-due${late?' late':''}">Due ${e(fmt(d))}${late?lateT(d):''}</span>`:'';
   function stH(it,st,ed){const S0=stepsOf(it);return `<div class="pbk-st" role="group" aria-label="Status, ${e(it.n)}"><div class="bs">${S0.map(v=>`<button type="button" class="${st.s===v?'on s'+v:''}" aria-pressed="${st.s===v}" ${ed&&canStep(it,st,v)?'':'disabled'} ${canStep(it,st,v)?'':'title="Signed Comes First"'} onclick="GrovePB.st(${q(it.id)},${v})">${ST[v]}</button>`).join('')}</div>${st.s===3?`<input type="date" aria-label="Submitted on, ${e(it.n)}" ${ed?'':'disabled'} value="${e(st.d||'')}" onchange="GrovePB.stD(${q(it.id)},this.value)">`:''}${st.hand?'<b style="font-size:11px">Set By Hand</b>':''}</div>`}
   function relH(it){const k=K();const W=[0,150,110,110,110],HD=['Name','As','Works','Status','Signed Copy'];const ed=canEd();
-    const row=r=>`<tr class="${r.id?'r':''} ${k.rsel()===r.id&&r.id?'on':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}${r.gone?'<span class="cl-chip">No Longer In People</span>':''}</td><td>${e(r.as||'')}</td><td>${e(k.daysTxt(r.days||[]))}</td><td>${k.sc(k.rst(r)||1)}</td><td>${k.fileBtn(r)||(r.id&&ed&&k.rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`;
+    const row=r=>`<tr class="${r.id?'r':''} ${k.rsel()===r.id&&r.id?'on':''}" ${r.id?`onclick="GroveClear.rpick('${e(r.id)}')"`:''}><td><b>${e(r.n||'Unnamed')}</b>${r.minor?'<span class="cl-chip">MINOR</span>':''}${r.gone?'<span class="cl-chip">No Longer In People</span>':''}</td><td>${e(r.as||'')}</td><td>${e(k.daysTxt(r.days||[]))}</td><td>${r.cov?'<span class="cl-sc s3">Notice posted</span>':k.sc(k.rst(r)||1)}</td><td>${k.fileBtn(r)||(r.id&&ed&&k.rst(r)<3?`<button class="cl-btn s" onclick="event.stopPropagation();GroveClear.upload('${e(r.id)}')">Upload</button>`:'')}</td></tr>`;
     return `<div class="pbk-rel">${k.tbl(W,HD,it.rel.map(row).join(''))}</div>`}
   function kidH(it,k,B){const up=upOf(it);return `<div class="pbk-i${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b></div><div class="pbk-st"><div class="bs"><span class="pbk-pm s${k.st}">${e(k.w)}</span></div>${k.on?`<b style="font-size:12px">${e(fmt(k.on))}</b>`:''}</div><div class="a">${up?`<span class="pbk-file">${up.link&&!up.u?`<a href="${e(up.link)}" target="_blank" rel="noopener">${e(up.n||'Kept elsewhere')}${window.GROVE_AR||''}</a>`:`<a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>`}</span>`:''}<button class="pbk-b" onclick="GrovePB.permit(${q(k.id)})">Open Permit</button></div></div>`}
   function itemH(it,B,ed){if(it.k==='none')return '';{const k=kidOf(it);if(k)return kidH(it,k,B)}const st=stOf(it,B);const up=upOf(it);const late=lateOf(it,st);let a='';
     if(it.k==='fill'&&NF())a+=`<button class="pbk-b p" onclick="GroveNYUF.open(${q(it.form)})">Fill</button>`;
     if(it.k==='dl')a+=`<button class="pbk-b p" onclick="GrovePB.dl(${q(it.dl)})">Download PDF</button>`;
     if(it.ph&&it.ph.length)a+=`<span class="pbk-ph">${it.ph.slice(0,4).map(id=>`<img data-img="${e(id)}" alt="">`).join('')}</span>`;
-    if(up)a+=`<span class="pbk-file">${up.link&&!up.u?`<a href="${e(up.link)}" target="_blank" rel="noopener">${e(up.n||'Kept elsewhere')}${window.GROVE_AR||''}</a>`:`<a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>`}${ed?`<button aria-label="Remove file, ${e(it.n)}" onclick="GrovePB.unup(${q(it.id)},this)">✕</button>`:''}</span>`;
+    if(up)a+=`<span class="pbk-file">${up.link&&!up.u?`<a href="${e(up.link)}" target="_blank" rel="noopener">${e(up.n||'Kept elsewhere')}${window.GROVE_AR||''}</a>`:`<a onclick="GrovePB.view(${q(it.id)})">${e(up.n||'File')}</a>`}${ed&&!up.pm?`<button aria-label="Remove file, ${e(it.n)}" onclick="GrovePB.unup(${q(it.id)},this)">✕</button>`:''}</span>`;
     else if(it.k!=='tick'&&it.k!=='rel'&&ed)a+=`<button class="pbk-b" onclick="GrovePB.up(${q(it.id)})">Upload</button><button class="pbk-b" onclick="GrovePB.linkUp(${q(it.id)})">Link</button>`;
     return `<div class="pbk-i${late?' late':''}${hit===it.id?' hit':''}" data-it="${e(it.id)}"><div class="n"><b>${e(it.n)}</b>${dueH(it.due,late)}${it.sub?`<span class="sub">${e(it.sub)}</span>`:''}${(c=>c&&c.st>2?`<span class="sub">${e(c.w)}</span>`:'')(cerOf(it))}</div><div>${stH(it,st,ed)}</div><div class="a">${a}</div>${it.k==='rel'?relH(it):''}</div>`}
   function grpH(it,ed){let x='';if(it.glv)x+=` <span class="ssl l${it.glv}">Level ${it.glv}</span>`;if(it.gsc&&it.gsc.length)x+=`<small>Sc ${e(it.gsc.join(', '))}</small>`;if(it.gperm)x+=`<small>${e(it.gperm)}</small>`;
@@ -300,17 +334,23 @@
   const save=(data,name,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:type||'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
 
   // ---------- the ZIP: NYU's five folders, in NYU's order
+  const extOf=u=>/^data:application\/pdf/.test(u)?'.pdf':/^data:image\/png/.test(u)?'.png':/^data:image\/webp/.test(u)?'.webp':'.jpg';
+  const nameOfFile=(n,f)=>{const x=String(f.n||n);return /\.[a-z0-9]{2,5}$/i.test(x)?x.replace(/\.[a-z0-9]{2,5}$/i,m=>/pdf/i.test(m)===/^data:application\/pdf/.test(f.u)?m:extOf(f.u)):x+extOf(f.u)};
   async function zipBook(){await GrovePrint.filesHere();const L=items();const files=[];const DIR=Object.fromEntries(FOLD.map(x=>[x[0],x[2]]));const safe=s=>String(s).replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim();
     const b64=u=>{const s=atob(u.split(',')[1]||'');const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a};const used=new Set();
     const add=(dir,name,data)=>{let n=`${dir}/${safe(name)}`;let i=2;while(used.has(n.toLowerCase())){n=`${dir}/${safe(name).replace(/(\.[a-z0-9]+)?$/i,m=>` ${i}${m}`)}`;i++}used.add(n.toLowerCase());files.push({name:n,data})};
     for(const it of L){if(it.k==='none')continue;const dir=DIR[it.f]+(it.grp?'/'+safe(it.grp.replace(' · ','_')):'');const up=upOf(it);
-      if(up&&up.u)add(dir,up.n||it.n,b64(up.u));
-      else if(up&&up.link)add(dir,safe(it.n)+' (link).txt',new TextEncoder().encode(up.link+'\n'));
-      else if(it.form&&NF()&&NF().bytes){try{const o=await NF().bytes(it.form);if(o)add(dir,o.name,o.data)}catch(x){}}
-      else if(it.dl){try{const o=await made(it.dl);if(o)add(dir,o.name,o.data)}catch(x){}}
-      if(it.k==='rel')for(const r of it.rel){const h=H();const f=r.id&&h&&h.get('clx~'+r.id.slice(4));if(f&&f.d&&f.d.u)add(dir+'/'+safe(it.n),`${r.n||'Signed'}${/\.pdf$/i.test(f.d.n||'')||/^data:application\/pdf/.test(f.d.u)?'.pdf':'.jpg'}`,b64(f.d.u))}}
+      // CR37 (hers, Dec 27): a form goes in once it's Filled; the signed copy takes its place; nothing at To Do goes in
+      const put=(d,n,f)=>{if(f.u)add(d,nameOfFile(n,f),b64(f.u));else if(f.link)add(d,safe(n)+' (link).txt',new TextEncoder().encode(f.link+'\n'))};
+      const P=pmOf(it).filter(p=>p.file);
+      if(up&&!up.pm||up&&!P.length)put(dir,it.n,up);
+      else if(!P.length&&it.form&&NF()&&NF().bytes){if(stOf(it).s>0)try{const o=await NF().bytes(it.form);if(o)add(dir,o.name,o.data)}catch(x){console.error(x)}}
+      else if(it.dl){try{const o=await made(it.dl);if(o)add(dir,o.name,o.data)}catch(x){console.error(x)}}
+      for(const p of P)put(dir,p.n,p.file);
+      if(it.ph)it.ph.forEach((id,i)=>{const r=H().get('img~'+id)||H().get(id);const u=r&&r.d&&r.d.u;if(u)add(dir+'/Location Photos',`Photo ${i+1}${extOf(u)}`,b64(u))});
+      if(it.k==='rel')for(const r of it.rel){const h=H();const f=r.id&&h&&h.get('clx~'+r.id.slice(4));const nm=r.n||'Signed';if(f&&f.d&&f.d.u)add(dir+'/'+safe(it.n),nm+extOf(f.d.u),b64(f.d.u));else if(r.link)put(dir+'/'+safe(it.n),nm,{link:r.link})}}
     if(!files.length){tst('Nothing to download yet');return}
-    const z=NF()&&NF().zip?NF().zip(files):null;if(!z)return;save(z,`${safe(TU())}_Production Book_${today()}.zip`)}
+    GrovePB._zipFiles=files;const z=NF()&&NF().zip?NF().zip(files):null;if(!z)return;save(z,`${safe(TU())}_Production Book_${today()}.zip`)}
 
   // ---------- Producer Hat: only what holds up NYU's production approval
   function holds(){if(!isNYU()||!SP())return [];return deadlines().map(d=>Object.assign({late:d.due<today()},d))}
@@ -325,10 +365,10 @@
   const itOf=id=>items().find(x=>x.id===id);
   // a folder that just became done closes; one that reopened opens
   const syncF=(f,fn)=>{const was=folders().find(F=>F.f===f);const w=was&&was.done;fn();const now=folders().find(F=>F.f===f);if(now&&now.done!==w)GroveClear.tog('pbk:'+f,!now.done);rr()};
-  window.GrovePB={coiNeeds,pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it&&!kidOf(it)?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
+  window.GrovePB={coiNeeds,pick(v){mut(o=>{o.pick=!!v})},html,top,items,stOf,stH:id=>{const it=itOf(id);return it&&!kidOf(it)?stH(it,stOf(it),canEd()):''},byForm:k=>items().find(x=>x.form===k)||null,folders,deadlines,holds,goItem,upOf,made,PERM,permOf,folder,isVeh,formCat,catsOf,laSt,laSet,_zipFiles:null,laFile:n=>{const u=laOn(n)&&upOwn(laItem(n));return u?{k:upKey(u.k),n:u.n||'',u:u.u||'',link:u.link||''}:null},_tables:pdfTables,_sched:schedData,_budget:budgetData,_list:listData,
     rows(){return items().filter(x=>x.k!=='none').map(x=>({f:x.f,doc:x.n+(x.grp?' · '+x.grp:''),key:x.id,form:x.form,on:true,grp:x.grp,it:x}))},
     permit(id){GroveShell.tool('clear','Permits');setTimeout(()=>GroveClear.ppick(id),250)},
-    st(id,v){if(!canEd())return;const it=itOf(id);if(!it||kidOf(it))return;{const ce=cerOf(it);if(ce&&(+v===3?ce.st<2:ce.st>1))GroveClear.coiSet(ce.id,'st',+v===3?2:1)}syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);if(!canStep(it,cur,+v))return;const x={s:+v,at:Date.now()};if(it.k==='rel')x.m=mem(it);if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o)})},
+    st(id,v){if(!canEd())return;const it=itOf(id);if(!it||kidOf(it))return;{const ce=cerOf(it);if(ce&&(+v===3?ce.st<2:ce.st>1))GroveClear.coiSet(ce.id,'st',+v===3?2:1)}syncF(it.f,()=>{const o=PB();const cur=stOf(it,o);if(!canStep(it,cur,+v))return;const x={s:+v,at:Date.now()};if(it.k==='rel')x.m=mem(it);if(+v===3)x.d=cur.s===3&&cur.d?cur.d:today();o.it=Object.assign({},o.it,{[id]:x});putPB(o);laOut(it,+v)})},
     stD(id,v){if(!canEd())return;mut(o=>{const it=itOf(id);const x=Object.assign({s:3},(o.it||{})[id]||{});x.s=3;if(it&&it.k==='rel')x.m=mem(it);x.d=v||today();o.it=Object.assign({},o.it,{[id]:x})})},
     adv(f,on){if(!canEd())return;syncF(f,()=>{const o=PB();o.adv=Object.assign({},o.adv,{[f]:on?1:0});putPB(o)})},
     link(v){mut(o=>{o.link=String(v||'').trim()})},
@@ -339,10 +379,10 @@
     up(id){if(!canEd())return;const it=itOf(id);if(!it)return;const i=document.createElement('input');i.type='file';i.accept='application/pdf,image/*';i.onchange=async()=>{const f=i.files&&i.files[0];if(!f)return;let u='';const n=String(f.name||'').slice(0,120);
       try{if(/pdf$/i.test(f.type)||/\.pdf$/i.test(n)){u=await GroveForms.keepPdf(f);if(!u){tst(GroveForms.tooBig);return}}
         else{const o=await GroveImg.shrink(f,'photo');if(!o){tst('This image can’t be kept here');return}u=o.u}}catch(x){tst('Save it as a PDF, JPG or PNG and try again');return}
-      H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});rr()};i.click()},
+      H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{u,n,at:Date.now()}});laOut(it,2);rr()};i.click()},
     // a paper kept elsewhere (Drive, email): a pasted link counts like an upload
-    async linkUp(id){if(!canEd())return;const it=itOf(id);if(!it)return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{link:u,n:'Kept elsewhere',at:Date.now()}});rr()},
-    unup(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canEd())return;const it=itOf(id);const u=it&&upOf(it);if(u)H().remove(upKey(u.k));rr()},
+    async linkUp(id){if(!canEd())return;const it=itOf(id);if(!it)return;const u=await GroveForms.askLink();if(!u)return;H().put(upKey(id),{t:'pbx',ar:'clear',w:['clear'],d:{link:u,n:'Kept elsewhere',at:Date.now()}});laOut(it,2);rr()},
+    unup(id,btn){if(btn&&!btn.dataset.sure){btn.dataset.sure=1;btn.textContent='Remove?';return}if(!canEd())return;const it=itOf(id);const u=it&&upOf(it);if(u&&u.cx){const h=H(),c='clr~'+relKey(laLoc(it));if(u.u)h.remove('clx~'+relKey(laLoc(it)));else{const y=h.get(c);if(y&&y.d){const d=Object.assign({},y.d);delete d.link;h.put(c,{t:y.t,ar:y.ar,w:y.w,d})}}}else if(u&&!u.pm)H().remove(upKey(u.k));rr()},
     view(id){const it=itOf(id);const u=it&&upOf(it);if(!u)return;if(!u.u){if(u.link)window.open(u.link,'_blank','noopener');return}const m=(u.u.match(/^data:([^;]+)/)||[])[1]||'application/pdf';GroveForms.show(GroveForms.fromB64(u.u),m)},
     zip:zipBook};
 

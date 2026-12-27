@@ -1,6 +1,7 @@
 // 1.1 Credits: a signed list stays as signed (music included); Delivery's file is the signed list
 export default async (page,ok,shot,errs)=>{
-  const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);
+  const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);// Stage B (10): only cleared songs print, so the sample's song is cleared first
+  await ev(()=>{const h=GroveShell.handle();for(const r of h.all('clc'))if(r.d&&r.d.kind==='Music')h.put(r.id,{t:'clc',ar:r.ar,w:r.w,d:Object.assign({},r.d,{st:3,m2:Object.assign({},r.d.m2||{},{st:3})})})});
   await ev(()=>{window.print=()=>{window._printed=(window._printed||0)+1;window._ptxt=(document.getElementById('prbody')||{}).innerText||''}});
   await page.getByText('Post-Production',{exact:true}).first().click();await w(1500);await page.click('button.tb:has-text("Credits")');await w(2500);
   await ev(()=>GroveShell.tool('credits','Sign-Off'));await w(1200);

@@ -7,7 +7,44 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
-## STAGE B (9), PEOPLE, CASTING AND LOCATIONS LOGIC: BUILT AND LIVE (Dec 27, board-v1798380103). NEXT FOR THE GROVE: STAGE B (10), `design/clearances-fix8/PROMPT.md`
+## STAGE B (10), CLEARANCES AND RELEASES LOGIC: BUILT AND LIVE (Dec 27, board-v1798389990). NEXT FOR THE GROVE: STAGE B (11), `design/post-fix8/PROMPT.md`
+Her prompt: `design/clearances-fix8/PROMPT.md` (fix-8 tab 4, with CR67). Logic only. New files: four fonts, `vendor/fonts/*-Full.ttf` (SIL Open Font License), fetched only when a PDF needs a letter the small ones lack. No database rule changed. Script Desk and Shot Plot read nothing that changed.
+
+**Her answers (Dec 27):** CR4 and CR48: a Crowd Notice posted everywhere they work that day covers background with no name yet, in Delivery and the Book; anyone with a name still signs · CR2: a packet is never a person's form; someone given one is back on the usual form · CR6: Signer, Signer's Title, Fee, Reshoot Rights and Power can be put on her own forms; NYU's agreement keeps its wording · CR14: a song not cleared stays in the Credit List with its tag and isn't printed, exported or signed · CR37: a form goes in the Book's ZIP once Filled, the signed copy takes its place, To Do stays out.
+
+**Built (17, and one more):** CR2 to CR8, CR12, CR14, CR16, CR17, CR21, CR26, CR29, CR34, CR37, CR48, and one status for a location agreement (found while checking). **Already right (14):** CR1, CR15, CR18 to CR20, CR27, CR28, CR33, CR38, CR58, CR62 to CR64, CR66. **Replaced by a later decision (2):** CR42, CR44. **CR67:** the site is right; `sign.mjs` now opens the Book's Folder 5. No Screen halves.
+
+### USE THESE, NEVER A NEW READING
+- **`GroveClear.locSt(name)`** → '', Sent or Signed: a location agreement's one status. Never `LOCS[name].rel` alone. Set it with `GroveClear.rset(id,'st',n)` or `GrovePB.st('F3|la|'+name, n)`; each moves the other.
+- **`GroveClear.rows()`** → releases asked for (a location once it is Locked, or already sent, signed or on file). `_k.allRows()` also has the places still scouted. A row with **`cov`** is unnamed background a posted notice covers.
+- **`GroveClear.noticeAt(day, place)`**, **`posted(day)`** (everywhere background works that day), `post(day, on, place)`.
+- **`GroveClear.memoCredit(person)`** → `{w, nm}`: the credit a sent memo promises (`nm`: it is a name).
+- **`GrovePB.isVeh(need)`** → the one vehicle test. **`GrovePB.folder(cat, sub)`** → the Book folder's name. **`GrovePB.catsOf(tag)`** → which NYU forms a tag goes on.
+- **`GroveCosts.feeOf(place)`** → the site fee as an agreement prints it, blank for someone who can't see money; `await GroveCosts.ready()` before making a PDF.
+- **`GroveForms.fonts(doc)`** makes `drawText`, `widthOfTextAtSize`, text fields and `save` take any alphabet. Call `wideDone` (done for you in `flat`) before flattening.
+
+### RECORDS
+- **`clear.post['<day>|<place>'] {on, img}`**. One under the day alone (before this build) counts for every place that day until one is changed, and is kept.
+- **`clr~dm~<person>.pc`**: the printed name a memo was sent with.
+- **`crd.v[].mu`**: the version was signed on the cleared songs only. One without it is compared with the full list, so it doesn't read as changed.
+- `clr~loc~<place>`, `ssb.it['F3|la|<place>']` and `LOCS[place].rel` are written together. Read through `locSt`.
+
+**Decided while building**
+- The Director's stored signature alone makes a location agreement Filled, not Signed: the owner still has to sign. Before, it read Signed.
+- A public place's Permit item is Filled once every permit for it is Approved in Permits. Submitted is still hers to mark.
+- An SFX Makeup form already started for a prosthetic or contacts stays listed beside the Stunts form.
+- Korean, Chinese, Arabic and other scripts no font here has are drawn as pictures of the word: right on the page, not searchable. A fillable field keeps the letters as typed.
+
+**Found, with a home: all fixed here**
+- `sign` (the 1st AD's Sign in Person was taken for a wrong Sign button), `p17` (To Sign in title case), `pbk`, `credits` and `creditlock` were out of date. The sites were right.
+- NYU's Marsh request couldn't be downloaded while the Production Advisor was blank (its PDF has fields with an empty appearance). Older than this build. Also a director's name outside Western European letters stopped NYU's PDFs. Both in `pdfBytes`, `grove-nyuforms.js`.
+- The unused Task List code is out of `grove-nyuforms.js`.
+- Still to add to this file, from the Ledger: IM11 and IM12 (Element Notes From Script Desk, a chat of its own) and IM13 (with Hub and Producer Hat).
+
+**Tested (cloud harness, never her account):** new, at 1440, 1280 and 390: `s10` 70 · `s10two` 15 (saved by 306fd3c, then two people; about two seconds to the other screen). At 1440 and 390: `s10blank` 35. Older, at 1440: pbk 147, cpl 111, cpl2 28, nyr 7, clr 5, forms2 66, sign 148, rights 81, rights2 12, deliv 90, credits 152, creditlock 8, creditsblank 13, music 75, wrtest 74, wbtest 75, dpr 104, needs 53, cast18 17, casprints 111, hublogic 50, nyufill 5, ssf15 94, hat3 224, hatblank 22, p17 17. The private test film: every page twice at 1440 and 390, both drafts imported. NYU's own Location Agreement, Condition Report, both Marsh requests, CSI request and Weapons form, filled and read (kept out of this repo).
+**Not tested:** Safari, a real iPhone, printing on paper, NYU's Safety Plan file itself (only a stand-in), and the blanks uploaded in Schools on her account.
+
+## STAGE B (9), PEOPLE, CASTING AND LOCATIONS LOGIC: BUILT AND LIVE (Dec 27, board-v1798380103). STAGE B (10) IS LIVE TOO, ABOVE
 Her prompt: `design/people-fix8/PROMPT.md` (fix-8 tab 3, PL1 to PL38 and PL44, with GS38, GS41, CT9, CT42, IM1 to IM4, and IM9, added by her Dec 27, 5:25 AM). Logic only. No new file, no database rule changed. Shot Plot reads nothing that changed. Script Desk reads nothing that changed.
 
 **Her answers (Dec 27):** PL1 and PL13: Passed on the Roster, or a confirmed actor moved back, passed on, released or deleted in Casting, opens the role again; what is theirs stays under their name and comes back with them · PL1, crew: Passed stays only on the Roster · PL4: only people with contact access handle returned forms · IM4: a scene nobody rewrote keeps the length it had.

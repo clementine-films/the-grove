@@ -21,9 +21,48 @@
   const NOLIG={liga:false,clig:false,dlig:false};
   let fontP=null,fkP=null;
   function fk(){if(window.fontkit)return Promise.resolve();if(fkP)return fkP;fkP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/fontkit.umd.min.js';s.onload=()=>res();s.onerror=()=>{fkP=null;rej(new Error('fontkit'))};document.head.appendChild(s)});return fkP}
+  /* CR3: Lato and EB Garamond here hold Western European letters only (they are small, and every form carries them). A word with any
+     other letter is set in the full Lato or EB Garamond (Ł, Č, ễ, Greek, Cyrillic: the …-Full.ttf files, fetched only when a word needs
+     them), and one in a script neither has (Korean, Chinese, Arabic) goes on the page as a picture of the word, from this computer's own
+     fonts, so no name is ever dropped. It works on the document itself, so every PDF made here has it: drawText, widthOfTextAtSize, save. */
+  const FULL={'Lato-Regular':'400','Lato-Bold':'700','EBGaramond-SemiBold':'600','EBGaramond-SemiBoldItalic':'italic 600'};const fullP={};
+  const fullB=n=>fullP[n]||(fullP[n]=fetch('vendor/fonts/'+n+'-Full.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()}).catch(e=>{delete fullP[n];throw e}));
+  let mc=null;const cssF=(m,px)=>`${m.css} ${px}px ${/^EB/.test(m.n)?'"EB Garamond",Georgia,serif':'Lato,"Helvetica Neue",Arial,sans-serif'}`;
+  const measure=(t,m,sz)=>{mc=mc||document.createElement('canvas').getContext('2d');mc.font=cssF(m,100);return mc.measureText(t).width*sz/100};
+  const inFont=(t,cov)=>{for(const c of t){const k=c.codePointAt(0);if(k>32&&k!==160&&!cov.has(k))return false}return true};
+  // the words of a line, joined into runs the font has and runs it hasn't
+  const runsOf=(t,cov)=>{const out=[];for(const w of String(t).split(/(\s+)/)){if(!w)continue;const ok=inFont(w,cov);const l=out[out.length-1];if(l&&(l.ok===ok||!w.trim()))l.t+=w;else out.push({t:w,ok})}return out};
+  function wordPic(t,m,sz,color){const S=4,W=Math.max(1,measure(t,m,sz)),H=sz*1.5,B=sz*1.12;const c=document.createElement('canvas');c.width=Math.ceil(W*S);c.height=Math.ceil(H*S);const x=c.getContext('2d');x.font=cssF(m,sz*S);x.textBaseline='alphabetic';
+    x.fillStyle=color&&color.red!=null?`rgb(${[color.red,color.green,color.blue].map(v=>Math.round(v*255)).join(',')})`:'#111';x.fillText(t,0,B*S);return {u:fromB64(c.toDataURL('image/png')),W,H,below:H-B}}
+  function wide(doc,L){const M=doc._wf||(doc._wf=new Map());
+    for(const [f,n] of L){if(M.has(f))continue;const cov=new Set(f.embedder.font.characterSet);const m={n,cov,css:FULL[n]||(/Italic/.test(n)?'italic ':'')+(/Bold/.test(n)?'700':'400'),full:FULL[n]?n:''};M.set(f,m);
+      const w0=f.widthOfTextAtSize.bind(f);f.widthOfTextAtSize=(t,sz)=>{t=String(t);return inFont(t,cov)?w0(t,sz):runsOf(t,cov).reduce((a,r)=>a+(r.ok?w0(r.t,sz):measure(r.t,m,sz)),0)}}
+    if(!doc._wm)doc._wm=M.get(L[0][0]);
+    if(doc._wd)return;doc._wd=1;const late=doc._wl=[];
+    const dress=p=>{if(p&&!p._wd){p._wd=1;const d0=p.drawText.bind(p);p.drawText=(t,o)=>{const m=o&&M.get(o.font);t=String(t);if(!m||inFont(t,m.cov))return d0(t,o);let x=o.x||0;for(const r of runsOf(t,m.cov)){if(r.ok)d0(r.t,Object.assign({},o,{x}));else late.push({p,d0,t:r.t,o:Object.assign({},o,{x}),m});x+=o.font.widthOfTextAtSize(r.t,o.size)}}}return p};
+    for(const k of ['addPage','insertPage','getPage']){const f0=doc[k].bind(doc);doc[k]=(...a)=>dress(f0(...a))}{const g0=doc.getPages.bind(doc);doc.getPages=()=>g0().map(dress)}
+    const s0=doc.save.bind(doc);doc.save=async o=>{await wideDone(doc);return s0(o)}}
+  const fullCov={};
+  async function fullOf(doc,m,whole){if(!m.full)return null;const F=doc._ff||(doc._ff={});if(/^EB/.test(m.full))whole=1;/* cutting EB Garamond down drops letters */const k=m.full+(whole?'!':'');if(!F[k])try{F[k]=await doc.embedFont(await fullB(m.full),{subset:!whole,features:NOLIG});fullCov[m.full]=fullCov[m.full]||new Set(F[k].embedder.font.characterSet)}catch(e){return null}return F[k]}
+  // the words and answers left for the end: set in the full font, or placed as pictures. Called before a form is flattened, and by save
+  async function wideDone(doc){if(!doc._wf)return;
+    for(const l of doc._wl.splice(0)){const f=await fullOf(doc,l.m);for(const r of f?runsOf(l.t,fullCov[l.m.full]):[{t:l.t}]){if(r.ok){l.d0(r.t,Object.assign({},l.o,{font:f}));l.o.x+=f.widthOfTextAtSize(r.t,l.o.size);continue}
+        const g=wordPic(r.t,l.m,l.o.size,l.o.color);l.p.drawImage(await doc.embedPng(g.u),{x:l.o.x,y:l.o.y-g.below,width:g.W,height:g.H});l.o.x+=g.W}}
+    if(!doc.catalog.getAcroForm())return;const L=window.PDFLib,m=doc._wm;
+    for(const tf of doc.getForm().getFields()){if(!(tf instanceof L.PDFTextField)||tf._wd)continue;const v=tf.getText()||'';if(!v||inFont(v,m.cov))continue;tf._wd=1;const f=await fullOf(doc,m,1);
+      if(f&&inFont(v,fullCov[m.full])){tf.updateAppearances(f);continue}
+      for(const f0 of [...doc._wf.keys()].slice(0,1))try{tf.updateAppearances(f0)}catch(e){}
+      const sz0=+((tf.acroField.getDefaultAppearance()||'').match(/([\d.]+)\s+Tf/)||[])[1]||0;
+      for(const w of tf.acroField.getWidgets()){const R=w.getRectangle(),many=tf.isMultiline();let sz=sz0||Math.min(11,R.height*.72);if(!many){const tw=measure(v,m,sz);if(tw>R.width-5)sz=sz*(R.width-5)/tw}
+        const rows=[];for(const para of (many?v.split('\n'):[v.replace(/\n/g,' ')])){let line='';for(const wd of para.split(/ +/)){const t=line?line+' '+wd:wd;if(many&&line&&measure(t,m,sz)>R.width-5){rows.push(line);line=wd}else line=t}rows.push(line)}
+        const MK=w.getAppearanceCharacteristics&&w.getAppearanceCharacteristics(),rgb=a=>a&&a.length===3?a.map(x=>x.toFixed(3)).join(' '):'';const bg=rgb(MK&&MK.getBackgroundColor()),bd=rgb(MK&&MK.getBorderColor()),W=R.width.toFixed(2),H=R.height.toFixed(2);
+        let ops=(bg?`${bg} rg 0 0 ${W} ${H} re f\n`:'')+(bd?`${bd} RG .75 w .375 .375 ${(R.width-.75).toFixed(2)} ${(R.height-.75).toFixed(2)} re S\n`:'');const X={};let y=many?R.height-2-sz*1.12:(R.height-sz*.72)/2;
+        for(const [i,t] of rows.entries()){if(t.trim()){const g=wordPic(t,m,sz,null);const im=await doc.embedPng(g.u);await im.embed();X['Im'+i]=im.ref;ops+=`q ${g.W.toFixed(2)} 0 0 ${g.H.toFixed(2)} 2 ${(y-g.below).toFixed(2)} cm /Im${i} Do Q\n`}y-=sz*1.25}
+        const st=doc.context.stream(`/Tx BMC\n${ops}EMC`,{Type:'XObject',Subtype:'Form',BBox:doc.context.obj([0,0,R.width,R.height]),Resources:doc.context.obj({XObject:X})});w.setNormalAppearance(doc.context.register(st))}}}
   async function fonts(doc,only){try{await fk();if(!fontP)fontP=Promise.all(['Lato-Regular','Lato-Bold','EBGaramond-SemiBold','EBGaramond-SemiBoldItalic'].map(n=>fetch('vendor/fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()})));
-      const [a,b,c,d]=await fontP;doc.registerFontkit(window.fontkit);const font=await doc.embedFont(a,{subset:false,features:NOLIG});if(only)return {font,custom:true};
-      return {font,bold:await doc.embedFont(b,{subset:true,features:NOLIG}),serif:await doc.embedFont(c,{subset:false,features:NOLIG}),ital:await doc.embedFont(d,{subset:false,features:NOLIG}),custom:true}}
+      const [a,b,c,d]=await fontP;doc.registerFontkit(window.fontkit);const font=await doc.embedFont(a,{subset:false,features:NOLIG});if(only){wide(doc,[[font,'Lato-Regular']]);return {font,custom:true}}
+      const F={font,bold:await doc.embedFont(b,{subset:true,features:NOLIG}),serif:await doc.embedFont(c,{subset:false,features:NOLIG}),ital:await doc.embedFont(d,{subset:false,features:NOLIG}),custom:true};
+      wide(doc,[[F.font,'Lato-Regular'],[F.bold,'Lato-Bold'],[F.serif,'EBGaramond-SemiBold'],[F.ital,'EBGaramond-SemiBoldItalic']]);return F}
     catch(e){fontP=null;return null}}
   function toB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
   function fromB64(b){b=String(b||'');const i=b.indexOf(',');if(b.startsWith('data:')&&i>0)b=b.slice(i+1);const bin=atob(b);const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return a}
@@ -31,7 +70,7 @@
   //   R.l[n], R.g[n] with n = bold + 2 × italic. Garamond's bold is its SemiBold.
   let rfP=null;
   async function richFonts(doc){try{await fk();if(!rfP)rfP=Promise.all(['Lato-Regular','Lato-Bold','Lato-Italic','Lato-BoldItalic','EBGaramond-Regular','EBGaramond-SemiBold','EBGaramond-Italic','EBGaramond-SemiBoldItalic'].map(n=>fetch('vendor/fonts/'+n+'.ttf').then(r=>{if(!r.ok)throw new Error(n);return r.arrayBuffer()})));
-      const B=await rfP;doc.registerFontkit(window.fontkit);const F=await Promise.all(B.map((b,i)=>doc.embedFont(b,{subset:!(i===4||i===6),features:NOLIG})));return {l:F.slice(0,4),g:F.slice(4,8)}}
+      const B=await rfP;doc.registerFontkit(window.fontkit);const F=await Promise.all(B.map((b,i)=>doc.embedFont(b,{subset:!(i===4||i===6),features:NOLIG})));wide(doc,['Lato-Regular','Lato-Bold','Lato-Italic','Lato-BoldItalic','EBGaramond-Regular','EBGaramond-SemiBold','EBGaramond-Italic','EBGaramond-SemiBoldItalic'].map((n,i)=>[F[i],n]));return {l:F.slice(0,4),g:F.slice(4,8)}}
     catch(e){rfP=null;return null}}
   // the built-in font only knows Western European letters: anything else is dropped so a PDF is still made
   const MAP={'‘':"'",'’':"'",'“':'"','”':'"','–':'-','—':'-','…':'...','•':'*',' ':' ','→':'->'};
@@ -41,7 +80,7 @@
   // ---------- fields a blank can carry
   const FIELDS=[['Person',[['name','Name'],['role','Role'],['email','Email'],['phone','Phone'],['addr','Address'],['guardian','Guardian'],['union','Union'],['credit','Credit']]],
     ['Production',[['title','Production'],['company','Company'],['producer','Producer'],['director','Director'],['dates','Shoot dates'],['today','Today’s date']]],
-    ['Location',[['loc','Location'],['locAddr','Location address'],['owner','Owner'],['locDates','Location dates'],['fee','Fee']]],
+    ['Location',[['loc','Location'],['locAddr','Location address'],['owner','Owner'],['locDates','Location dates'],['fee','Fee'],['signer','Signer'],['signerT','Signer’s Title'],['reshoot','Reshoot Rights'],['power','Power']]],
     ['Signing',[['sig','Signature'],['init','Initials'],['sigP','Producer Signature'],['sigD','Director Signature']]]];
   // rec 91: a place to sign on an uploaded PDF is the same field as on a form written here. The production's own line (Producer or
   // Director) takes a stored signature; the other party's stays blank to sign.
@@ -52,7 +91,7 @@
   const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const TOK=(()=>{const m={};FIELDS.forEach(g=>{if(g[0]!=='Signing')g[1].forEach(([k,l])=>{m[norm(l)]=k})});
     return Object.assign(m,{'production title':'title','production name':'title','title':'title','title of project':'title','film':'title','project':'title','production company':'company','production company name':'company','company name':'company',
-      'date':'today','today':'today','dates':'dates','date s':'dates','shoot date':'dates','position':'role','full name':'name','printed name':'name','parent guardian':'guardian','location name':'loc','location owner':'owner','blank':'blank','blank line':'blank'})})();
+      'date':'today','today':'today','dates':'dates','date s':'dates','shoot date':'dates','position':'role','full name':'name','printed name':'name','parent guardian':'guardian','location name':'loc','location owner':'owner','signer title':'signerT','reshoot':'reshoot','site fee':'fee','blank':'blank','blank line':'blank'})})();
   const tokKey=l=>TOK[norm(l)]||null;
   // whose line a signature line is: the production's own (its Producer or Director signs it here) or the other
   // party's, which always stays blank to sign by hand
@@ -157,7 +196,7 @@
         const tf=F.createTextField('g'+i+(f.k==='init'?'_initials':'_signature'));tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});tf.setFontSize(f.k==='init'?Math.min(12,h*.72):Math.min(14,h*.72));return}
       const v=sf(f.k.startsWith('x:')?(vals[f.k]??f.v??''):(vals[f.k]??''));
       const tf=F.createTextField('g'+i+'_'+f.k.replace(/[^a-zA-Z0-9]+/g,'_'));tf.setText(v);tf.addToPage(p,{x,y,width:w,height:h,font,borderWidth:0,backgroundColor:o.cover?L.rgb(1,1,1):undefined,borderColor:undefined,textColor:L.rgb(0,0,0)});let sz=Math.min(11,h*0.72);if(v){const tw=font.widthOfTextAtSize(v,sz);if(tw>w-5)sz=sz*(w-5)/tw}tf.setFontSize(Math.max(5.5,sz))});
-    F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(safe(o.title||form.n||''));return doc.save({updateFieldAppearances:false})}
+    F.updateFieldAppearances(font);if(o.flat){await wideDone(doc);F.flatten()};doc.setTitle(safe(o.title||form.n||''));return doc.save({updateFieldAppearances:false})}
   async function blank(list,vals){const L=await lib();const out=await L.PDFDocument.create();
     for(const {form,n} of list){if(!form||(!form.file&&!form.doc))continue;const src=await L.PDFDocument.load(form.doc?await docPdf(form,form.doc.t==='text'?(vals||{}):{},{flat:true}):fromB64(form.file.u));const P=src.getPages();
       const boxes=P.map((p,i)=>{const s=p.getSize();if(form.crop&&!form.doc&&i===0){const [x,y,w,h]=form.crop;return {left:x,bottom:s.height-y-h,right:x+w,top:s.height-y}}return {left:0,bottom:0,right:s.width,top:s.height}});
@@ -223,7 +262,7 @@
       {for(const EL1 of EN){if(EL1.by!=null)continue;const lab=sf(EL1.lab).trim();if(!lab)continue;if(y-62<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;const sg=await sigAt(EL1.k,lab);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=22}}
       // initials at the foot of every page
       if(D.initAll){const P=doc.getPages();const left=(form.wm==='stamp'||form.wm==='open')&&form.wmc==='br';P.forEach((p,i)=>{const w=90,x=left?M+bold.widthOfTextAtSize('Initials',8)+6:W-M-w,yy=30;p.drawRectangle({x,y:yy,width:w,height:0.9,color:K});p.drawText('Initials',{x:x-bold.widthOfTextAtSize('Initials',8)-6,y:yy+2,size:8,font:bold,color:K});const tf=F.createTextField('g'+(fi++)+'_initials_p'+(i+1));tf.addToPage(p,{x:x+2,y:yy+1,width:w-4,height:18,font,borderWidth:0,backgroundColor:undefined,borderColor:undefined,textColor:K});tf.setFontSize(11)})}
-      await stamp(doc,L,form.wm,null,form.wmc);F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||'Form'));return doc.save({updateFieldAppearances:false})}
+      await stamp(doc,L,form.wm,null,form.wmc);F.updateFieldAppearances(font);if(o.flat){await wideDone(doc);F.flatten()};doc.setTitle(sf(form.n||'Form'));return doc.save({updateFieldAppearances:false})}
     if(D.t==='text'){const SZ=10.5,LH=15.5,BW={today:110,dates:130,locDates:130,fee:80,phone:110,blank:170};
       const ttl=sf(form.n||'Form');let ts=26;while(ts>14&&serif.widthOfTextAtSize(ttl,ts)>CW)ts--;pg.drawText(ttl,{x:M,y:y-ts,size:ts,font:serif,color:K});y-=ts+12;pg.drawRectangle({x:M,y,width:CW,height:1.5,color:K});y-=20;
       // a paragraph as words and blanks. g = no space before it (punctuation right after a blank stays attached)
@@ -242,7 +281,7 @@
         for(const ln of lines){if(y-LH<M)page();for(const it of ln){if(it.a.b){pg.drawRectangle({x:M+it.x,y:y-SZ-2.5,width:it.w,height:0.8,color:K});field(it.a.b,M+it.x+1,y-SZ-1.5,it.w-2,13.5,'')}else pg.drawText(it.a.t,{x:M+it.x,y:y-SZ,size:SZ,font:it.a.f,color:K})}y-=LH}
         y-=5}
       {let si=0;for(const lab of (D.signs||[]).map(x=>sf(x).trim()).filter(Boolean)){if(y-62<M)page();y-=34;const w1=CW*0.6,w2=CW-w1-24;const sg=await sigAt('s'+(si++),lab);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(lab,{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=22}}
-      await stamp(doc,L,form.wm,null,form.wmc);F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||'Form'));return doc.save({updateFieldAppearances:false})}
+      await stamp(doc,L,form.wm,null,form.wmc);F.updateFieldAppearances(font);if(o.flat){await wideDone(doc);F.flatten()};doc.setTitle(sf(form.n||'Form'));return doc.save({updateFieldAppearances:false})}
     const blank=(lab,k,x,w)=>{pg.drawText(lab,{x,y:y-9,size:10,font:bold,color:K});const lw=bold.widthOfTextAtSize(lab,10)+8;pg.drawRectangle({x:x+lw,y:y-11,width:w-lw,height:0.9,color:K});field(k,x+lw+2,y-10,w-lw-2,14,vals[k])};
     const ttl=sf(D.title||'Crew Deal Memo');let ts=28;while(ts>16&&serif.widthOfTextAtSize(ttl,ts)>CW*0.5)ts--;pg.drawText(ttl,{x:M,y:y-27,size:ts,font:serif,color:K});
     {const tw=serif.widthOfTextAtSize(ttl,ts)+30;const yy=y;blank('Title of Project:','title',M+tw,CW-tw);y=yy-22;blank('Director:','director',M+tw,CW-tw);y=yy}
@@ -254,7 +293,7 @@
     let mi=-1;for(const S of D.secs||[]){mi++;const items=(S.items||[]).map(sf).filter(x=>x.trim());if(y-60<M)page();if(S.h){pg.drawText(sf(S.h),{x:M,y:y-14,size:16,font:serif,color:K});y-=28}
       items.forEach((t,i)=>{const lines=rich(t,CW-26);if(y-lines.length*14-4<M)page();pg.drawText((i+1)+'.',{x:M,y:y-10,size:10,font:bold,color:K});for(const ln of lines){let x=M+26;for(const [w,f] of ln){pg.drawText(w,{x,y:y-10,size:10,font:f,color:K});x+=f.widthOfTextAtSize(w+' ',10)}y-=14}y-=5});
       if(S.sign){if(y-52<M-14)page();y-=22;const w1=CW*0.62,w2=CW-w1-24;const sg=await sigAt('m'+mi,S.sign);pg.drawRectangle({x:M,y,width:w1,height:0.9,color:K});pg.drawText(sf(S.sign),{x:M,y:y-13,size:9,font:bold,color:K});pg.drawRectangle({x:M+w1+24,y,width:w2,height:0.9,color:K});pg.drawText('Date:',{x:M+w1+24,y:y-13,size:9,font:bold,color:K});if(sg)inkAt(sg,M,y,w1,19);else sigField(M+2,y,w1-4);field('date',M+w1+26,y+1,w2-2,14,sg?sigDay(sg.s.at):'');y-=34}}
-    await stamp(doc,L,form.wm,null,form.wmc);F.updateFieldAppearances(font);if(o.flat)F.flatten();doc.setTitle(sf(form.n||ttl));return doc.save({updateFieldAppearances:false})}
+    await stamp(doc,L,form.wm,null,form.wmc);F.updateFieldAppearances(font);if(o.flat){await wideDone(doc);F.flatten()};doc.setTitle(sf(form.n||ttl));return doc.save({updateFieldAppearances:false})}
   // an older form's plain wording as formatted blocks: the title on top, leading caps in bold as before
   function richFrom(form){const D=(form&&form.doc)||{};const out=[{s:'t',r:[{t:String(form.n||'Form')}]}];
     for(const para of String(D.text||'').split('\n')){const t=para.trim();if(!t){out.push({s:'b',r:[]});continue}

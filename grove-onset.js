@@ -285,7 +285,7 @@
   function missing(d,o,F,noRel){const out=[];try{if(window.GroveClear&&!noRel)out.push(...GroveClear.missing(d))}catch(x){}
     for(const f of sound(d,o).files)if(f.type==='RT'&&!String(f.f||'').trim())out.push(`Room tone · ${String(f.desc||'').replace(/^Room tone · /,'')}`);
     for(const n of locsOf(d)){const x=o.loc[n];if(x&&(x.rooms||[]).length&&(x.rooms||[]).some(r=>r.b||r.bp)&&!(x.rooms||[]).some(r=>r.a||r.ap))out.push(`Location Condition · after walkthrough, ${n}`);
-      const l=LOCS[n]||{};if(!noRel&&l.rel&&l.rel!=='Signed')out.push(`Location release · ${n} (${l.rel})`)}
+      const l=window.GroveClear&&GroveClear.locSt?GroveClear.locSt(n):(LOCS[n]||{}).rel;if(!noRel&&l&&l!=='Signed')out.push(`Location release · ${n} (${l})`)}
     const unchk=F.cards.filter(c=>c.fmt!=='Film'&&!c.chk);if(unchk.length)out.push(`Cards not checked · ${unchk.map(c=>c.n).join(', ')}`);
     const unc=F.rolls.filter(r=>!r.can);if(unc.length)out.push(`Rolls not canned & labeled · ${unc.map(r=>r.n).join(', ')}`);
     if(F.eqAll&&F.eqTicked<F.eqAll&&Object.keys(o.eq.t).length)out.push(`Equipment · ${F.eqAll-F.eqTicked} of ${F.eqAll} not ticked at wrap`);

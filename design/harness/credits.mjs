@@ -2,7 +2,8 @@
 // STEPS=./credits.mjs node jb.mjs out   (W=390 HH=844 → creditsph.mjs; BLANK=1 → creditsblank.mjs)
 import fs from 'fs';import {execSync} from 'child_process';
 export default async (page,ok,shot,errs)=>{
-  const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);
+  const w=ms=>page.waitForTimeout(ms);const ev=(f,a)=>page.evaluate(f,a);// Stage B (10): only cleared songs print, so the sample's song is cleared first
+  await ev(()=>{const h=GroveShell.handle();for(const r of h.all('clc'))if(r.d&&r.d.kind==='Music')h.put(r.id,{t:'clc',ar:r.ar,w:r.w,d:Object.assign({},r.d,{st:3,m2:Object.assign({},r.d.m2||{},{st:3})})})});
   const go=async(p)=>{await ev(p=>GroveShell.tool('credits',p),p||'Credit List');await w(1200)};
   const R=()=>ev(()=>GroveCredits._rec());const M=()=>ev(()=>GroveCredits._model());
   const rowOf=async t=>page.locator(`tr.cr-r:has(input[value="${t}"])`).first();

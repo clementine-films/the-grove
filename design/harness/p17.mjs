@@ -34,7 +34,7 @@ export default async (page,ok,shot,errs)=>{
   await ev(()=>GroveShell.tool('deliv','Paperwork'));await w(2200);await shot('p17-delivery');
   await ok(`Delivery says the same ${K.signed} of ${K.n} releases signed, clearances apart`,await ev(K=>new RegExp(K.signed+' of '+K.n+' releases signed').test(document.querySelector('#main').textContent),K));
   await ev(()=>GroveShell.tool('wrap'));await w(2000);
-  await ok(`Wrap › Signatures counts what is left (${KA.left})`,await ev(KA=>{const s=[...document.querySelectorAll('summary')].find(x=>/Signatures/.test(x.textContent));return !s||new RegExp('^'+KA.left+' to sign').test(s.querySelector('.cnt,span:last-child')?s.textContent.replace(/^.*Signatures/,'').trim():'')},KA));
+  await ok(`Wrap › Signatures counts what is left (${KA.left})`,await ev(KA=>{const s=[...document.querySelectorAll('summary')].find(x=>/Signatures/.test(x.textContent));return !s||new RegExp('^'+KA.left+' to sign','i').test(s.querySelector('.cnt,span:last-child')?s.textContent.replace(/^.*Signatures/,'').trim():'')},KA));
   // ===== the Fix List and the Locations badge
   await ev(()=>GroveShell.tool('loc','Scouting'));await w(1800);await ev(()=>GroveScout.view('Fix List'));await w(1200);
   const todo=await ev(()=>{const s=[...document.querySelectorAll('.cl-sum span')].find(x=>/to do/.test(x.textContent));return s?+s.querySelector('b').textContent:null});

@@ -155,10 +155,10 @@
       o.stp.forEach(x=>{const f=fileRec('p'+x.id);rows.push({w:sppName(x.p)||'Step',i:{who:[T(x.f),T(x.t)||ow.n],cov:[T(x.rg)]},d:[T(x.f),T(x.t)||ow.n].filter(Boolean).join(' → '),tag:f||x.d?'ok':'miss',gap:f||x.d?'':`${sppName(x.p)||'The paper'}${T(x.f)?' from '+T(x.f):''} isn’t signed yet`,home:'Owner & Sources',go:"GroveRights.go('Owner & Sources')",key:'p'+x.id})});
       const ownOnly=W.every(w=>w.auto||same(w.n,ow.n));L('script','Script',rows,ownOnly&&W.length===1?'1 writer · the owner':`${W.length} writer${W.length===1?'':'s'}`)}
     // 3 · cast (releases, featured extras, background)
-    const R=safe(()=>GroveClear.rows(),[])||[];const posted=d=>safe(()=>GroveClear.posted(d),false);
+    const R=safe(()=>GroveClear.rows(),[])||[];
     {const C=R.filter(r=>['Cast','Featured Extras','Background'].includes(r.g)&&!r.nn);
       const rows=C.map(r=>{const st=Math.max(1,Math.min(3,+r.st||1));let tag=relTag(st),gap='';
-        if(st<3&&r.g==='Background'&&(r.days||[]).length&&(r.days||[]).every(posted))tag='post';
+        if(r.cov)tag='post';
         else if(st<3)gap=st===2?`Sent${r.on?' '+md(r.on):''} · not signed back`:'Release not sent';
         const who=r.g==='Background'?(r.n||'Background'):r.n;const fn=r.g==='Background'?'':safe(()=>GroveClear.formName(r),'');const tc=x=>String(x||'').toLowerCase().replace(/(^|[\s\-'(])([a-z])/g,(m,b,c)=>b+c.toUpperCase());
         const dl=(r.days||[]).length?`Day${r.days.length>1?'s':''} ${r.days.join(', ')}`:'';

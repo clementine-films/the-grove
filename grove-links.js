@@ -116,7 +116,7 @@
       if(r.t==='nd'&&d.ready&&typeof d.ready==='object'){const o={};for(const k in d.ready){const t=mv(k);if(t==null){c++;continue}if(t!==+k)c++;o[t]=d.ready[k]}if(c)d.ready=o}
       if(r.t==='nd'&&typeof d.days==='string'&&/\d/.test(d.days)&&!/^all$/i.test(d.days.trim())){const s=mapDayText(d.days,mv);if(s!==d.days){d.days=s;c++}}
       if(r.t==='rem'&&d.when&&d.when.k==='days'&&Array.isArray(d.when.v)){const v=d.when.v.map(Number).map(x=>mv(x)).filter(x=>x!=null);if(JSON.stringify(v)!==JSON.stringify(d.when.v)){d.when=Object.assign({},d.when,{v});c++}}
-      if(r.t==='clear'){for(const f of ['post','cp'])if(d[f]&&typeof d[f]==='object'){const o={};let cc=0;for(const k in d[f]){if(!/^\d+$/.test(k)){o[k]=d[f][k];continue}const t=mv(k);if(t!==+k)cc++;if(t!=null)o[t]=d[f][k]}if(cc){d[f]=o;c+=cc}}}
+      if(r.t==='clear'){for(const f of ['post','cp'])if(d[f]&&typeof d[f]==='object'){const o={};let cc=0;for(const k in d[f]){const K=/^(\d+)(\|.*)?$/.exec(k);if(!K){o[k]=d[f][k];continue}const t=mv(K[1]);if(t!==+K[1])cc++;if(t!=null)o[t+(K[2]||'')]=d[f][k]}if(cc){d[f]=o;c+=cc}}}
       if((r.t==='clr'||r.t==='clp')&&typeof d.days==='string'&&/\d/.test(d.days)){const s=mapDayText(d.days,mv);if(s!==d.days){d.days=s;c++}}
       if(r.t==='gear'||OWN.has(r.t))continue;
       if(c){h.put(r.id,{t:r.t,ar:r.ar,w:r.w,d});n++}}

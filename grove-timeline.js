@@ -82,7 +82,7 @@
       if(k==='locs')return GroveBoard.handle()===h&&!!window.GroveScout&&!!GroveScout.allLocked&&GroveScout.allLocked();
       if(k==='pb1')return GroveBoard.handle()===h&&h.canSee('clear')&&!!window.GrovePB&&!!(GrovePB.folders().find(F=>F.f==='F1')||{}).done;
       if(k==='permits'){const P=h.all('clp').map(r=>r.d||{}).filter(p=>+p.st!==4);return P.length>0&&P.every(p=>+p.st===3)}
-      if(k==='locrel'){const L=h.all('loc').map(r=>(r.d&&r.d.s)||{}).filter(o=>o.stage==='Locked');return L.length>0&&L.every(o=>o.rel==='Signed')}}catch(x){}return false}
+      if(k==='locrel'){const own=GroveBoard.handle()===h&&window.GroveClear&&GroveClear.locSt;const L=h.all('loc').filter(r=>((r.d&&r.d.s)||{}).stage==='Locked');return L.length>0&&L.every(r=>r.d.s.rel==='Signed'||!!own&&GroveClear.locSt(r.d.k)==='Signed')}}catch(x){}return false}
   const providers=[];
   // every dated thing: milestones, then read-only dates from other tools
   function items(h,opt){h=h||H();opt=opt||{};if(!h)return [];const ctx=opt.ctx||ctxOf(h);const R=ctx.R;const C=compute(R.ms,ctx);const me=myRole(h);const td=today();const out=[];

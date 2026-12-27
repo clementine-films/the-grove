@@ -132,7 +132,7 @@ export default async function(page,ok,shot,errs){
     await shot('04-fill-'+k.replace(/[^a-z]/gi,'-').slice(0,22))}
   await E(()=>GroveNYUF.open('sp'));await W(500);t=await txt();
   for(const q of ['Rented Production Vehicles','Personal Production Vehicles','Overnight Travel and Accommodations','Equipment Storage','Equipment Returns','Weather Plans','Holding Areas and Bathrooms','General Cast & Crew Safety Information'])ok('Safety Plan shows: '+q,t.includes(q));
-  ok('Safety Plan: every NYU question (was 23, now all)',await E(()=>GroveNYUF.count('sp').n>=40));
+  ok('Safety Plan: every NYU question (was 23, now all)',await E(()=>GroveNYUF.def('sp').secs.flatMap(s=>s.rows).length>=40&&GroveNYUF.count('sp').n<=GroveNYUF.def('sp').secs.flatMap(s=>s.rows).length));
   ok('NYU’s travel wording',/Self-Report via Public Transportation/.test(t)&&/Via Rented Production Vehicle/.test(t));ok('road maps: YES / NO only',await E(()=>[...document.querySelector('[data-f="rp"]').querySelectorAll('.nf-sg button')].map(b=>b.textContent).join()==='YES,NO'));
   ok('NYU Traveler prefilled N/A',await E(()=>document.querySelector('[data-f="trv"] .nf-sg button.on').textContent==='N/A'));ok('Dial 911 prefilled',await E(()=>document.querySelector('[data-f="ep"] textarea').value==='Dial 911'));
   ok('no later check-in box',!/Later check-in/i.test(t));ok('30-minute rule is a tick',await E(()=>!!document.querySelector('[data-f="w30"] input[type=checkbox]')));

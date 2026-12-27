@@ -171,8 +171,11 @@
   const flagN=(o,P)=>new Set([...flags(o,P).values()].flat().map(z=>z.key)).size;
   const unmetN=(o,P)=>promises(o,P).filter(x=>!o.pdis[x.key]&&!x.met).length;
   function promises(o,P){P=P||pmap();const h=H();const out=[];const LN=linesOf(o,P);const any=w=>meets(LN,w,w);const near=w=>meets(LN,w);const hasM=o.L.some(l=>l.k==='m');
-    if(h)for(const [id,r] of h.records){if(!r||r.x||!/^clr~dm~/.test(id)||!r.d)continue;const w=T((r.d.f||{}).credit);if(!w)continue;const pid=id.slice(7);const p=P.get(pid);if(!p)continue;
-      const mine=o.L.filter(l=>l.k==='p'&&(l.who||[]).some(x=>x.pid===pid));out.push({key:'dm:'+pid,from:'Deal memo',who:`${(p.roles||[])[0]?longRole(p.roles[0].title)+' · ':''}${credName(p)}`,w:`“${w}”`,met:(()=>{const M=linesOf({L:mine},P);const x=mine.findIndex(l=>nw(l.r)===nw(w));if(x>=0)return {k:'exact',t:(M.find(z=>z.l===mine[x])||{}).t||T(mine[x].r)};const c=mine.find(l=>close(l.r,w));return c?{k:'close',t:(M.find(z=>z.l===c)||{}).t||T(c.r)}:null})(),add:{k:'dm',pid,w}})}
+    // CR7: a memo promises the credit typed on it, or, once it is sent, the person's printed name from People that it carried
+    if(h)for(const [id,r] of h.records){if(!r||r.x||!/^clr~dm~/.test(id)||!r.d)continue;const pid=id.slice(7);const c=window.GroveClear&&GroveClear.memoCredit?GroveClear.memoCredit(pid):null;if(!c)continue;const w=T(c.w),p=P.get(pid);if(!p)continue;
+      const mine=o.L.filter(l=>l.k==='p'&&(l.who||[]).some(x=>x.pid===pid)),M=linesOf({L:mine},P);const nm=c.nm||[credName(p),baseName(p)].some(n=>n&&close(n,w));const nmOf=l=>(l.who||[]).filter(x=>x.pid===pid).map(x=>whoName(x,P))[0]||'';const at=l=>(M.find(z=>z.l===l)||{}).t||T(l.r);
+      const met=(()=>{const x=mine.find(l=>nw(nm?nmOf(l):l.r)===nw(w)||!c.nm&&nw(l.r)===nw(w));if(x)return {k:'exact',t:at(x)};const all=!c.nm&&meets(M,w,w);if(all)return all;const y=mine.find(l=>close(nm?nmOf(l):l.r,w));return y?{k:'close',t:at(y)}:null})();
+      out.push({key:'dm:'+pid,from:'Deal memo',who:`${(p.roles||[])[0]?longRole(p.roles[0].title)+' · ':''}${credName(p)}`,w:`“${w}”`,met,add:{k:'dm',pid,w,nm:nm?1:0}})}
     try{const Lx=typeof LOCS!=='undefined'?LOCS:{};for(const [n,x] of Object.entries(Lx)){if((x.stage||'')!=='Locked')continue;const own=T(String(x.contact||'').split(/\s*·\s*/)[0]);const w=own&&!/^\(?\d/.test(own)?`${own} and ${n}`:n;
       out.push({key:'loc:'+n,from:'Location agreement',who:n,w:'Thanks: '+w,met:any(n),add:{k:'th',x:w}})}}catch(x){}
     if(h)for(const r of h.all('nd')){const d=r.d||{};if(d.src!=='borrow'||!T(d.from)||d.cut)continue;const k='nd:'+T(d.from).toLowerCase();if(out.some(z=>z.key===k))continue;out.push({key:k,from:'Borrowed',who:T(d.from),w:'Thanks',met:any(T(d.from)),add:{k:'th',x:T(d.from)}})}
@@ -199,18 +202,21 @@
   // ---------- the list as it reads (what Preview, prints and exports use)
   // festival version: opening titles, end cards and the copyright line start in; everything else starts out
   const inF=(o,l)=>{const f=o.fv||{};return l.id in f?!!f[l.id]:(l.s==='open'||l.s==='end'||isCp(l))};
+  // CR14 (hers, Dec 27): the Credit List shows every song in the cut with its tag; what is printed, exported or signed holds only the
+  // cleared ones. A version signed before then was signed on the full list (no mu mark), so it is still compared with the full list
+  const songsIn=all=>musicLines().filter(m=>all||!m.tag);
   function model(o,P,fest){o=o||rec();P=P||pmap();const live0=l=>l.k!=='p'||!(l.who||[]).length||(l.who||[]).some(w=>!w.pid||P.has(w.pid));const live=fest?l=>live0(l)&&inF(o,l):live0;
     const one=l=>{if(l.k==='title')return {k:'title',x:T(l.x)||title()};if(l.k==='p')return {k:'p',r:T(l.r),n:(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).filter(Boolean)};
-      if(l.k==='m')return {k:'m',L:musicLines().map(({t,l})=>({t,l}))};if(l.k==='thx')return {k:'thx',L:thanks(o).map(x=>x.x)};return {k:l.k,x:lx(l)}};
+      if(l.k==='m')return {k:'m',L:songsIn().map(({t,l})=>({t,l}))};if(l.k==='thx')return {k:'thx',L:thanks(o).map(x=>x.x)};return {k:l.k,x:lx(l)}};
     const sec=s=>o.L.filter(l=>l.s===s&&live(l)).map(one).filter(x=>!(x.k==='p'&&!x.n.length&&!x.r)&&!(x.k==='m'&&!x.L.length)&&!(x.k==='thx'&&!x.L.length));
     return {open:sec('open'),end:sec('end'),crawl:sec('crawl')}}
   function thanks(o){const L=o.L.filter(l=>l.s==='th');return o.thOrd?L:L.slice().sort((x,y)=>T(x.x).localeCompare(T(y.x)))}
   const lineTxt=x=>x.k==='p'?`${x.r}\t${x.n.join(', ')}`:x.k==='m'?x.L.map(m=>[m.t,...m.l].join('\n')).join('\n\n'):x.k==='thx'?['Special Thanks',...x.L].join('\n'):x.k==='h'?x.x.toUpperCase():x.x;
-  function snap(o,P){P=P||pmap();const out=[];for(const s of ['open','end','crawl','th'])o.L.filter(l=>l.s===s).forEach(l=>{let t='';
-      if(l.k==='p')t=`${T(l.r)} · ${(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).join(', ')}`;else if(l.k==='title')t='TITLE '+(T(l.x)||title());else if(l.k==='m')t='MUSIC '+musicLines().map(m=>[m.t,...(m.l||[])].join(' / ')).join(' | ');else if(l.k==='thx')t='THANKS '+thanks(o).map(x=>T(x.x)).join(' | ');else t=lx(l);
+  function snap(o,P,all){P=P||pmap();const out=[];for(const s of ['open','end','crawl','th'])o.L.filter(l=>l.s===s).forEach(l=>{let t='';
+      if(l.k==='p')t=`${T(l.r)} · ${(l.who||[]).filter(w=>!w.pid||P.has(w.pid)).map(w=>whoName(w,P)).join(', ')}`;else if(l.k==='title')t='TITLE '+(T(l.x)||title());else if(l.k==='m')t='MUSIC '+songsIn(all).map(m=>[m.t,...(m.l||[])].join(' / ')).join(' | ');else if(l.k==='thx')t='THANKS '+thanks(o).map(x=>T(x.x)).join(' | ');else t=lx(l);
       out.push({id:l.id,s,t})});return out}
   const SECN={open:'Opening titles',end:'End cards',crawl:'Crawl',th:'Thanks'};
-  function vstate(o,P){const V=o.v;const last=V[V.length-1];const signed=last&&last.P&&last.D;const cur=snap(o,P);
+  function vstate(o,P){const V=o.v;const last=V[V.length-1];const signed=last&&last.P&&last.D;const cur=snap(o,P,!!last&&!last.mu);
     const old=v=>(v.snap||[]).some(x=>x.t==='MUSIC'||x.t==='THANKS');const norm=(L,v)=>old(v)?L.map(x=>/^MUSIC /.test(x.t)?Object.assign({},x,{t:'MUSIC'}):/^THANKS /.test(x.t)?Object.assign({},x,{t:'THANKS'}):x):L;const sameAs=v=>v&&JSON.stringify(v.snap)===JSON.stringify(norm(cur,v));let dif=null;
     if(signed&&!sameAs(last)){const was=new Map(last.snap.map(x=>[x.id,x]));dif={rows:[],tag:new Map()};for(const x of norm(cur,last)){const w=was.get(x.id);if(!w){dif.rows.push(['Added',x]);dif.tag.set(x.id,'Added')}else{if(w.t!==x.t||w.s!==x.s){dif.rows.push(['Changed',x,w]);dif.tag.set(x.id,'Changed')}was.delete(x.id)}}for(const w of was.values())dif.rows.push(['Removed',w])}
     return {last,signed:!!signed,locked:!!signed&&sameAs(last),dif,cur,moved:!!last&&!signed&&!sameAs(last)}}
@@ -565,7 +571,8 @@
     clear(key,sig){mut(o=>{o.clr[key]=sig})},
     // Promised
     padd(key){const o0=rec();const x=promises(o0).find(z=>z.key===key);if(!x)return;const A=x.add;
-      mut(o=>{const id='l'+nid();if(A.k==='dm'){const l=o.L.find(z=>z.k==='p'&&(z.who||[]).some(w=>w.pid===A.pid));if(l)l.r=A.w;else{o.L.push({id,s:'crawl',k:'p',r:A.w,who:[{pid:A.pid}]});o.nc=o.nc.filter(z=>z!==A.pid)}}
+      mut(o=>{const id='l'+nid();if(A.k==='dm'&&A.nm){const L=o.L.filter(z=>z.k==='p'&&(z.who||[]).some(w=>w.pid===A.pid));if(L.length)L.forEach(l=>{l.who=l.who.map(w=>w.pid===A.pid?{...w,n:A.w}:w)});else{const p=pmap().get(A.pid)||{};o.L.push({id,s:'crawl',k:'p',r:longRole(((p.roles||[])[0]||{}).title||''),who:[{pid:A.pid,n:A.w}]});o.nc=o.nc.filter(z=>z!==A.pid)}}
+        else if(A.k==='dm'){const l=o.L.find(z=>z.k==='p'&&(z.who||[]).some(w=>w.pid===A.pid));if(l)l.r=A.w;else{o.L.push({id,s:'crawl',k:'p',r:A.w,who:[{pid:A.pid}]});o.nc=o.nc.filter(z=>z!==A.pid)}}
         else if(A.k==='th')o.L.push({id,s:'th',k:'t',x:A.x});else if(A.k==='m'){if(!o.L.some(z=>z.k==='m'))o.L.push({id,s:'crawl',k:'m'})}
         else{let x2=A.x,s='crawl';if(A.k==='req'){const q=o.req.find(z=>z.id===A.id);if(!q)return false;x2=T(q.w);s=q.place==='Opening titles'?'open':q.place==='End cards'?'end':q.place==='Thanks'?'th':'crawl'}
           const ln={id,s,k:'t',x:x2};if(s==='crawl'){const i=o.L.findIndex(l=>l.s==='crawl'&&l.k==='t'&&/©|fictitious|filmed on location/i.test(l.x||''));o.L.splice(i<0?o.L.length:i,0,ln)}else o.L.push(ln)}})},
@@ -578,8 +585,8 @@
     logo(key,k,v){mut(o=>{o.lg[key]=Object.assign({},o.lg[key]||{},{[k]:!!v})})},
     // Sign-Off
     sign(k,inPerson){const go2=img=>{mut(o=>{const P=pmap();const V=vstate(o,P);const sn=snap(o,P);let v=V.last&&!V.signed?V.last:null;
-        if(!v){v={n:(V.last?V.last.n:0)+1,at:Date.now(),snap:sn};o.v.push(v)}
-        if(JSON.stringify(v.snap)!==JSON.stringify(sn)){/* rec 116: the earlier signature is kept as signed on the list before the change; both sign again */v.old=Object.assign({},v.old||{},v.P?{P:v.P}:{},v.D?{D:v.D}:{});v.snap=sn;delete v.P;delete v.D}
+        if(!v){v={n:(V.last?V.last.n:0)+1,at:Date.now(),snap:sn,mu:1};o.v.push(v)}
+        if(V.moved&&v===V.last){/* rec 116: the earlier signature is kept as signed on the list before the change; both sign again */v.old=Object.assign({},v.old||{},v.P?{P:v.P}:{},v.D?{D:v.D}:{});v.snap=sn;v.mu=1;delete v.P;delete v.D}
         if(v.old)delete v.old[k];
         const dir=[...P.values()].find(p=>titles(p).some(t=>/^director$/i.test(t)));const S2={n:inPerson?(dir?credName(dir):'Director'):meName(),at:Date.now()};
         if(img)S2.img=img;if(inPerson)S2.ip=1;v[k]=S2;if(v.P&&v.D){v.M=model(o,P);writeBack(o)}})};

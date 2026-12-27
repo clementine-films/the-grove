@@ -168,10 +168,11 @@
       const L=k==='la'?R.filter(r=>r.g==='Locations'):R.filter(r=>['Cast','Featured Extras','Background'].includes(r.g));
       const I=k==='rel'?(safe(()=>GroveClear.items(),[])||[]).filter(c=>!c.nn&&c.kind!=='Music'):[];
       // the one release count (P17): people, not rows; releases and clearances said apart
-      const K=safe(()=>GroveClear.relCount(k==='la'?['Locations']:['Cast','Featured Extras','Background']),null)||{n:0,signed:0};const ni=I.length,ci=I.filter(c=>c.st1>=3).length;
+      const K=safe(()=>GroveClear.relCount(k==='la'?['Locations']:['Cast','Featured Extras','Background']),null)||{n:0,signed:0,posted:0};// CR4: Not Cleared is not done, and unnamed background is covered by a crowd notice posted everywhere they work
+      const ni=I.length,ci=I.filter(c=>c.stc===3).length,cv=K.posted||0;
       if(!K.n&&!ni)return {ok:false,d:k==='la'?'No location agreements':'Nothing yet',go,home:k==='la'?'Locations':'Clearances & Releases'};
-      const parts=[];if(K.n)parts.push(`${K.signed} of ${K.n} ${k==='la'?'signed':'releases signed'}`);if(ni)parts.push(`${ci} of ${ni} clearances cleared`);
-      return {ok:K.signed===K.n&&ci===ni,d:parts.join(' · '),go,home:k==='la'?'Locations':'Clearances & Releases'}}
+      const parts=[];if(K.n)parts.push(`${K.signed} of ${K.n} ${k==='la'?'signed':'releases signed'}${cv?`, ${cv} covered by a posted crowd notice`:''}`);if(ni)parts.push(`${ci} of ${ni} clearances cleared`);
+      return {ok:K.signed+cv===K.n&&ci===ni,d:parts.join(' · '),go,home:k==='la'?'Locations':'Clearances & Releases'}}
     if(k==='crew'){const n=people().filter(p=>nameOf(p)).length;return {ok:n>0,d:n?`${n} people`:'No one in People',go:"GroveShell.tool('people','Roster')",home:'People'}}
     return null}
   const regOn=()=>{const h=H();const r=h&&h.get('rts');return !!(r&&r.d&&(r.d.reg||[]).some(x=>x.k==='reg'&&T(x.no)))};
@@ -745,5 +746,5 @@
     pressKit(){const o=rec();return {t:clone(o.pk.t||{}),tech:techVals(o),bios:clone(bios(o)),scr:clone(scrOf(o)),files:clone(o.pk.files||[]),lead:o.pk.lead||'',epk:clone(o.pk.epk||{}),faq:clone(faqs(o)),clips:clone(o.pk.clips||[]),clipsOut:clone(clipsOut(o)),firstPublic:firstPublic(o),cov:clone(o.pk.cov||{}),capture:clone(caps(o))}},
     _pkParts:()=>pkParts(rec()),_pkSeg:()=>pkSeg,
     NAMES:()=>[...NAMES.values()],
-    _rec:()=>rec(),_flags:()=>{const o=rec();return o.dl.map(d=>d.items.map(it=>[it.n,itemFlags(o,it).map(f=>f.t)]))},_st:()=>{const o=rec();return o.dl.map(d=>d.items.map(it=>[it.n,stOf(o,it),it.src]))},_src:(k,id)=>src(k,id)()};
+    _rec:()=>rec(),_paper:k=>sitePaper(k),_flags:()=>{const o=rec();return o.dl.map(d=>d.items.map(it=>[it.n,itemFlags(o,it).map(f=>f.t)]))},_st:()=>{const o=rec();return o.dl.map(d=>d.items.map(it=>[it.n,stOf(o,it),it.src]))},_src:(k,id)=>src(k,id)()};
 })();

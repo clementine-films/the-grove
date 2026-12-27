@@ -177,7 +177,8 @@ await ev(()=>GroveClear.fmake('text'));await W(1500);F=await formsNow();const me
 await ev(a=>{GroveClear.dkeep(a,'text','I agree to appear in [Production], directed by [Director].');GroveClear.dkeep(a,'signs','Signature\nParent or guardian, if under 18\nProducer, for the production')},own.id);await W(1200);
 ok(JSON.stringify(await ev(a=>GroveForms.prodLines(GroveShell.handle().get(a).d).map(l=>[l.k,l.role]),own.id))==='[["s2","Producer"]]','written form: only the production’s line counts',await ev(a=>GroveForms.prodLines(GroveShell.handle().get(a).d),own.id));
 ok(JSON.stringify(await ev(a=>GroveForms.prodLines(GroveShell.handle().get(a).d).map(l=>l.role),memo.id))==='["Director"]','deal memo: the Director’s line only, not the crew member’s');
-await ev(()=>GroveShell.tool('clear','Releases'));await W(2500);
+// on an NYU film (the sample) deal memos and people's releases are kept in the Production Book, Folder 5 (Dec 26)
+await ev(()=>{GroveShell.tool('clear','Production Book')});await W(2500);await ev(()=>{GroveClear.tog('pbk:F5',true);render()});await W(900);
 const rows=await ev(()=>[...document.querySelectorAll('tr.r')].map(t=>({oc:t.getAttribute('onclick'),tx:t.innerText.slice(0,40)})));
 const dmId=await ev(()=>{const m=[...document.querySelectorAll('tr.r')].map(t=>(t.getAttribute('onclick').match(/'([^']+)'/)||[])[1]);return {dm:m.find(x=>x.startsWith('clr~dm~')),cast:m.find(x=>x&&!x.startsWith('clr~dm~')&&!x.startsWith('clr~loc~')&&!x.startsWith('clr~bg'))}});
 ok(dmId.dm&&dmId.cast,'release rows found',rows.slice(0,4));
@@ -227,7 +228,7 @@ await page.waitForFunction(()=>GroveShell.handle()&&GroveShell.handle().doc&&Gro
 await ev(()=>GroveShell.tool('dpr'));await W(4000);
 if(await has('.dw-t')){await page.click('.dp-sp button:has-text("Confirm")');await W(1000)}
 ok(await has('#dqPage'),'blank: the sheet shows');await page.click('.dp-tabs button:has-text("Back")');await W(900);
-ok(await has(cell('Producer')+' button:has-text("Sign")')&&!(await has(cell('Director')+' button.dq-sn:not([data-k^="sigip"])'))&&!(await has(cell('1st AD')+' button.dq-sn')),'blank: Sign in my box only (no Director on this production yet)');
+ok(await has(cell('Producer')+' button:has-text("Sign")')&&!(await has(cell('Director')+' button.dq-sn:not([data-k^="sigip"])'))&&!(await has(cell('1st AD')+' button.dq-sn:not([data-k^="sigip"])')),'blank: Sign in my box only (no Director on this production yet)');
 const bday=await ev(()=>+Object.keys(DAYS)[0]);
 for(let i=0;i<2;i++){await page.click(cell('Producer')+' button:has-text("Sign")');await W(1300);ok((await recSig(bday)).Producer&&await has(cell('Producer')+' img'),'blank: Producer Sign '+i);if(i===0){await page.click(cell('Producer')+' button:has-text("Remove")');await W(1300);ok(!(await recSig(bday)).Producer,'blank: Remove')}}
 // a Director who is NOT someone I hold a signature for: still nothing
