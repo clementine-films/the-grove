@@ -1,4 +1,4 @@
-# 2B · Casting, Call Sheets, Travel and Map checked item by item (Dec 27, 2026). Waiting for Arsh Dhillon's yes.
+# 2B · Casting, Call Sheets, Travel and Map checked item by item (Dec 27, 2026). APPROVED by Arsh Dhillon (Dec 27, 6:42 AM, "all looks good to me").
 Casting against fix-6 section 6, Call Sheets and Travel and Map against sections 1 to 4. "In the Mock" = drawn and working here. "Built Later" = no drawing needed, or not in these mocks.
 Sources: `film-orchard.js` in each folder holds the film (Orchard Hours). `FILM=<file> OUT=<folder> python3 build.py` builds the same mock with another film.
 
