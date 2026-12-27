@@ -1,4 +1,4 @@
-# 3 Production And Set Needs: item by item (Dec 27, 2026)
+# 3 Production And Set Needs: item by item (Dec 27, 2026). APPROVED by Arsh Dhillon (Dec 27, 7:43 AM, "Approved").
 
 IN THE MOCK = drawn and working in it. BUILT LATER = nothing to draw, or the screen's build must add logic. Nothing is left as A QUESTION: her eight answers (Dec 27) settled them.
 
@@ -37,6 +37,12 @@ IN THE MOCK = drawn and working in it. BUILT LATER = nothing to draw, or the scr
 | BD79 needs on the call sheet | CLOSED Dec 27 | |
 | BD55, BD56 lead limits | IN THE MOCK | Live Dec 21 |
 | HT47 to HT55 | IN THE MOCK | Live words kept, Title Case |
+
+## Found for the build (ledger, Budget & Needs tab)
+- GS68: a new quantity keeps the price of each and moves the total.
+- GS69: existing gear needs move from Lighting and Grip & Electric to Grip and Electric.
+- GS70: ignored breakdown suggestions can be restored.
+- GS71: the photo in Notes and Photo.
 
 ## Clashes and later decisions
 - Shot Plot calls it Picksheet, Set Needs calls it School Gear. The mock keeps School Gear; Picksheet is only the PDF you import. Shot Plot is not changed.
