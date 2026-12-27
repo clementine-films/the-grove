@@ -24,7 +24,7 @@ function fresh(m){DAYS0=stageDays(m,cl(DAYSRC));const s={m,page:'Days',d:openOf(
   hdr:{company:'Clementine Films',program:'NYU Tisch · Graduate Film',office:'',standing:''},cw:{left:LEFT0.slice(),right:RIGHT0.slice(),ppl:{},staff:'PRODUCTION STAFF'},txt:{},w:{},h:{}},fmt:{},fmtBW:{},map:{z:1,x:0,y:0,h:220},rems:cl(REMS),newp:false};
  for(const k in DAYS0)s.dy[k]={t:{},extra:[],cast:{},bg:null,cx:{},lab:'',walk:'',wx:'',hi:'',lo:'',feel:'',sun:'',light:'',safety:'',note:'',sfx:{},today:[],locO:{},ops:{},cc:null,castRep:'set',rev:0,pend:0,moved:0};
  if(m==='s'||m==='dir'||m==='dual'){const R=recips(openOf(m),s);s.sent[openOf(m)]={};R.slice(0,8).forEach(r=>s.sent[openOf(m)][r.id]={at:'9:46 PM',cc:DAYS0[openOf(m)].onset,rev:0});s.dy[openOf(m)].cc=DAYS0[openOf(m)].onset-30;s.dy[openOf(m)].ccBy='Arsh Dhillon, 9:46 PM';}
- if(m==='d1'||m==='home')s.d=FILM.meetDay;if(m==='home')DAYS0[FILM.meetDay].meet.rep.forEach(id=>s.dy[FILM.meetDay].cx[id]={rep:'meet'});if(m==='dir'){s.who='_m'}
+ if(m==='d1'||m==='home')s.d=FILM.meetDay;if(m==='home')DAYS0[FILM.meetDay].meet.rep.forEach(id=>s.dy[FILM.meetDay].cx[id]={rep:'meet',call:DAYS0[FILM.meetDay].meet.t});if(m==='dir'){s.who='_m'}
  return s}
 let S,H=[],RD=[];const view=()=>S.m==='dir',blank=()=>S.m==='blank';
 const idsOf=c=>(c.cks||[c.ck]).join(' · '),chsOf=c=>c.chs||[c.ch],plays=(c,r)=>(r.cast||[]).map(String).some(x=>(c.cks||[c.ck]).includes(x));
@@ -71,7 +71,7 @@ $('st').innerHTML=`<button>Development <b style="color:var(--green)">✓</b></bu
 $('menu').style.left=$('pp').offsetLeft+'px';$('pp').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('on')};document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').classList.remove('on')})}
 const phnav=()=>`<div class="phnav"><label class="f">Page${sel('phpg',PAGES.flatMap(p=>p[1]).map(x=>[x[0],x[1]]),S.page,'data-c="page"')}</label></div>`;
 const dayStrip=(act)=>{const ks=Object.keys(DAYS0);const i=ks.indexOf(String(S.d));return `<div class="dstrip"><button class="nv" data-a="${act}" data-v="${ks[i-1]||''}" id="dprev" ${i>0?'':'disabled'} aria-label="Previous day">‹</button>${ks.map(k=>{const R=recips(k,S),n=Object.keys(S.sent[k]||{}).length,ch=changes(k).reduce((s,g)=>s+g.ids.length,0),rv=S.dy[k].rev;
- const st=ch?`<span class="hot">${ch} Changed</span>`:n?`${rv?'Rev '+rv+' · ':''}Sent ${n}/${R.length}`:'Not Sent';return `<button class="dy ${String(S.d)===k?'on':''}" data-a="${act}" data-v="${k}" id="day-${k}"><b>${k}</b>${esc(DAYS0[k].date.split(', ')[1]||'')}<small>${st}</small></button>`}).join('')}<button class="nv" data-a="${act}" data-v="${ks[i+1]||''}" id="dnext" ${i<ks.length-1?'':'disabled'} aria-label="Next day">›</button></div>`};
+ const st=ch?`<span class="hot">${ch} Changed</span>`:n?`${rv?'Rev '+rv+' · ':''}Sent ${n}/${R.length}`:'Not Sent';return `<button class="dy ${String(S.d)===k?'on':''}" data-a="${act}" data-v="${k}" id="day-${k}"><b>${k}</b><span class="dd">${esc(DAYS0[k].date.split(', ')[1]||'')}</span><small>${st}</small></button>`}).join('')}<button class="nv" data-a="${act}" data-v="${ks[i+1]||''}" id="dnext" ${i<ks.length-1?'':'disabled'} aria-label="Next day">›</button></div>`};
 // ---------- Days page
 function daysPage(){if(blank())return `<div class="blank"><h2>No Shoot Days Yet</h2><button class="btn o" data-a="go" data-v="Schedule" id="openSched">Open Schedule</button></div>`;
  const M=model(S.d),R=recips(S.d,S),n=Object.keys(S.sent[S.d]||{}).length,G=changes(S.d),rv=S.dy[S.d].rev;
