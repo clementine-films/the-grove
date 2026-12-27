@@ -5,7 +5,7 @@
    Sc · Scene · Pages · (Shots ·) Cast and each scene's synopsis.
    - Sides (GroveSides): no shot lines. Full page, or a half-size booklet (two script pages per landscape sheet, each scaled
      like Script Desk's). A Full set for the day plus a set per cast member with only their scenes. Settings live in the
-     paperwork setup record (oscfg.sides): {fmt:'full'|'half', cover:bool, rev:'' (= Script Desk's), on:{all, c<castId>}, n:{set:copies}}.
+     paperwork setup record (oscfg.sides): {fmt:'full'|'half', cover:bool, rev:'' (= Script Desk's), on:{all, c<castId>} (a Day Player's is off until ticked), n:{set:copies}}.
    - Lined script (GroveLinedPrint): the Sequencer's lining (grove-lined.js) printed: each shot its own color, its exact
      linked words underlined in that color, a lane through the text labeled "B · MCU" (shot letter + first shot type).
      For a day: cover + the day's pages, scaled with Script Desk's ruled Notes column (Sides page, The Day's Packet,
@@ -27,6 +27,11 @@ const draft=()=>{try{return (PROD&&PROD.sd&&PROD.sd.draft)||''}catch(x){return '
 function opts(){const c=K().cfg().sides||{};return {fmt:c.fmt==='half'?'half':'full',cover:c.cover!==false,rev:c.rev||'',on:c.on||{},n:c.n||{}}}
 function sdRev(){const d=String(draft()).toLowerCase();return (REVS.find(([n])=>d.includes(n.toLowerCase()))||[''])[0]}
 function rev(){const o=opts();const n=o.rev||sdRev();const r=n==='Tan'?TAN:REVS.find(x=>x[0]===n);return r&&r[0]!=='White'?r:null}
+/* a revision's color, name and date go on the pages it changed (SP5): a scene whose words the current draft changed carries that draft's name.
+   Before any such mark is there (a first import, a script from before Dec 26) every page has them, as before */
+const newIn=sc=>{const c=(SCRIPTS[sc]||{}).ch;return !!c&&c.dr===String(draft())};
+function pgRev(list,R){if(!R)return null;const all=Object.keys(SCRIPTS).filter(k=>S[k]&&!S[k].cut&&newIn(k));if(!all.length)return R;const on=list.filter(c=>newIn(c.sc));if(!on.length)return null;
+  return [R[0],R[1],new Date(Math.max(...on.map(c=>+SCRIPTS[c.sc].ch.at||0))).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})]}
 
 // ---- the script as pages: every scene's text split at its page breaks, in script order; pg -> [chunks]
 const cmp=(x,y)=>typeof scCmp==='function'?scCmp(x,y):String(x).localeCompare(String(y),undefined,{numeric:true});
@@ -42,7 +47,8 @@ function chunks(sc){const R=SCRIPTS[sc];if(!R||!R.text)return [];const txt=R.tex
   const br=(R.brk&&R.brk.length?R.brk:[[0,String((S[sc]||{}).pg||'').split('-')[0]]]).slice().sort((x,y)=>x[0]-y[0]);
   const nb=off=>txt.slice(0,off).split('\n').filter(l=>l.trim()).length;
   return br.map(([o,pg],i)=>{const a0=i===0?(madeHead(sc)&&L.length>1?1:0):nb(o),b0=i+1<br.length?nb(br[i+1][0])-1:L.length-1;return {sc:String(sc),pg:String(pg||''),a:a0,b:b0,L}}).filter(c=>c.b>=c.a)}
-function pageMap(){const M=new Map();for(const sc of Object.keys(SCRIPTS).filter(k=>S[k]&&!S[k].cut&&canon(k)===k).sort(cmp))for(const c of chunks(sc)){const k=c.pg||('sc'+sc);if(!M.has(k))M.set(k,[]);M.get(k).push(c)}return M}
+// keep: scenes to print though the new draft cut them (still on the day, SP92). Their pages stand apart from the draft's own
+function pageMap(keep){const M=new Map();for(const sc of (keep||[]).filter(k=>S[k]&&S[k].cut).sort(cmp))for(const c of chunks(sc)){const k='sc'+sc+'.'+c.pg;if(!M.has(k))M.set(k,[]);M.get(k).push(c)}for(const sc of Object.keys(SCRIPTS).filter(k=>S[k]&&!S[k].cut&&canon(k)===k).sort(cmp))for(const c of chunks(sc)){const k=c.pg||('sc'+sc);if(!M.has(k))M.set(k,[]);M.get(k).push(c)}return M}
 
 // ---- the day
 function dayScenes(d){const out=[];for(const r of (dayBoard()[d]||[]))if(r.t==='STRIP'&&r.sc!=null&&S[r.sc]&&!out.includes(String(r.sc)))out.push(String(r.sc));return out}
@@ -54,13 +60,15 @@ function dayShots(d){let L=[];try{if(window.GroveLive&&GroveLive.has(d)){const P
 function dayLinedShots(d){const sc=dayScenes(d);let L=[];try{if(SEQ.days&&SEQ.days[d])L=seqCalc(d).rows.filter(o=>o.sh&&!o.missing).map(o=>o.sh)}catch(x){}
   for(const x of dayShots(d))if(x&&!L.some(y=>y.id===x.id))L.push(x);   // the Sequencer's plan + shots added on the Day Tracker
   const P=L.filter(x=>x&&x.ln&&x.ln.length&&sc.includes(String(x.sc)));
-  if(P.length)return P;try{return seqShots().filter(x=>x.ln&&x.ln.length&&sc.includes(String(x.sc)))}catch(x){return []}}
+  // the day has a shot order: only its own shots are lined, even when none of them is linked yet (SP96)
+  if(P.length||L.length)return P;try{return seqShots().filter(x=>x.ln&&x.ln.length&&sc.includes(String(x.sc)))}catch(x){return []}}
 function allLinedShots(){try{return seqShots().filter(x=>x.ln&&x.ln.length&&S[x.sc]&&!S[x.sc].cut)}catch(x){return []}}
 function sets(d){const sc=dayScenes(d);const out=[{id:'all',name:'Full Set',sub:'',scenes:sc}];const ks=[];
   for(const s of sc)for(const k of (S[s].cast||[]))if(CAST[k]&&!ks.includes(+k))ks.push(+k);
-  ks.sort((x,y)=>x-y).forEach(k=>out.push({id:'c'+k,name:CAST[k].ch,sub:(typeof actorOf==='function'?actorOf(k):CAST[k].actor)||'',scenes:sc.filter(s=>(S[s].cast||[]).map(Number).includes(k))}));
+  // Day Players have a set each too, after the cast, off until ticked (SP94)
+  const dp=k=>!!(window.GroveHire&&GroveHire.ofCast(k)==='Day Player');ks.sort((x,y)=>dp(x)-dp(y)||x-y).forEach(k=>out.push({id:'c'+k,name:CAST[k].ch,sub:(typeof actorOf==='function'?actorOf(k):CAST[k].actor)||'',off:dp(k),scenes:sc.filter(s=>(S[s].cast||[]).map(Number).includes(k))}));
   return out}
-const setOn=(o,id)=>o.on[id]!=null?!!o.on[id]:true;
+const setOn=(o,s)=>o.on[s.id]!=null?!!o.on[s.id]:!s.off;
 const copies=(o,id)=>Math.max(1,Math.min(50,+o.n[id]||1));
 const tag=sh=>{const t=(Array.isArray(sh.type)?sh.type:[sh.type]).filter(Boolean)[0];return sh.sh+(t?' · '+t:'')};
 
@@ -112,7 +120,7 @@ function pageOf(pg,els,o,part,parts){const lh=12;const Y=r=>72+r*lh;const R=o.re
   const IN=sc=>same(sc).some(o.inSet);const shots=o.shots||[];const laneOf={},nL={},colOf={},patOf={};const pat=j=>patOf[shots[j].id]||0;
   // lanes: within each scene, shots left to right in shot order; each shot its own color (o.hi: that shot strong, the rest faded)
   const byScene={};shots.forEach(x=>{const q=canon(x.sc);(byScene[q]=byScene[q]||[]).push(x)});
-  Object.values(byScene).forEach(L=>{L.sort((p,q)=>String(p.sh).localeCompare(String(q.sh),undefined,{numeric:true}));L.forEach((x,j)=>{laneOf[x.id]=j;patOf[x.id]=j%4;colOf[x.id]=PAL[j%PAL.length]+(o.hi&&o.hi!==x.id?'59':'')});nL[canon(L[0].sc)]=L.length});
+  Object.values(byScene).forEach(L=>{L.sort((p,q)=>shCmp(p.sh,q.sh));L.forEach((x,j)=>{laneOf[x.id]=j;patOf[x.id]=j%4;colOf[x.id]=PAL[j%PAL.length]+(o.hi&&o.hi!==x.id?'59':'')});nL[canon(L[0].sc)]=L.length});
   const col=j=>colOf[shots[j].id];
   let t='';const runs=[];let run=null;
   for(const el of els){const sel=IN(el.sc);const cov=sel&&shots.length?covOf(shots,el.sc,el.i,el.l.t.length):null;
@@ -137,7 +145,7 @@ function pageOf(pg,els,o,part,parts){const lh=12;const Y=r=>72+r*lh;const R=o.re
       for(let g=0;g<6;g++){const hit=tags.find(q=>Math.abs(q.x-lx)<(q.w+tw)/2+1&&Math.abs(q.y-ty)<11);if(!hit)break;ty=hit.y-12}tags.push({x:lx,y:ty,w:tw});
       svg+=`<g class="tg"><rect x="${lx-tw/2}" y="${ty}" width="${tw}" height="10.5" rx="2" fill="${c}"/><text x="${lx}" y="${ty+7.7}" text-anchor="middle" fill="#fff">${e(lab)}</text></g>`})}
   const body=`${t}<svg class="smk" viewBox="0 0 612 792" aria-hidden="true">${svg}</svg>`;
-  const pgT=`${R?e(R[0])+' Rev.&nbsp;&nbsp;&nbsp;&nbsp; ':''}${/^sc/.test(pg)?'':e(pg)+(part?' cont.':'.')}`;
+  const pgT=`${R?e(R[0])+' Rev.'+(R[2]?' '+e(R[2]):'')+'&nbsp;&nbsp;&nbsp;&nbsp; ':''}${/^sc/.test(pg)?'':e(pg)+(part?' cont.':'.')}`;
   const band=R?`<div class="srv" style="background:${R[1]};${o.notes?'left:40pt;right:40pt;top:47pt':'left:72pt;right:60pt;top:46pt'}"></div>`:'';
   // day lined script: Script Desk's margin layout (page scaled .78, ruled Notes column), header kept inside The Grove's margin
   if(o.notes){let rules='';for(let ry=80;ry<=728;ry+=14)rules+=`<path d="M482 ${ry}H592"/>`;
@@ -147,10 +155,12 @@ function pageOf(pg,els,o,part,parts){const lh=12;const Y=r=>72+r*lh;const R=o.re
   return `<div class="spg">${band}<div class="sh" style="left:108pt;top:31pt">${e(o.label)}</div><div class="sh" style="right:${612-540}pt;top:31pt">${pgT}</div>${body}</div>`}
 
 // the cover: title, "Sides · Day N" / "Lined Script · Day N", scenes · pages · script pages, then the scene table
-function coverPage(kind,d,scs,pages,o){const shots=o.shots;const e8=scs.reduce((t,s)=>t+((S[s]||{}).e8||0),0);
+function coverPage(kind,d,scs,pages,o){const shots=o.shots;const part={};{let m=null;try{m=window.GroveCall&&GroveCall.model(d)}catch(x){}for(const r of (m&&m.scenes)||[])if(r.pt){const q=part[r.sc]||(part[r.sc]={lab:[],e8:0});q.lab.push(r.lab);q.e8+=r.e8||0}}
+  // a split scene is listed as the call sheet lists it, with the pages of the parts shot that day (SP93)
+  const pgOf=s=>part[s]?Math.min(part[s].e8,(S[s]||{}).e8||part[s].e8):(S[s]||{}).e8||0;const e8=scs.reduce((t,s)=>t+pgOf(s),0);
   const slugOf=sc=>{const L=GroveLined.lines(sc);if(L[0]&&L[0].k==='slug'&&canon(sc)===String(sc))return L[0].t;const s=S[sc]||{};return [s.ie?s.ie+'.':'',s.set||'',s.dn?'- '+s.dn:''].filter(Boolean).join(' ')};
   const rows=scs.map(sc=>{const s=S[sc]||{};const cast=(s.cast||[]).map(k=>CAST[k]&&CAST[k].ch).filter(Boolean).join(', ')||'-';
-    return `<tr><td class="n">${e(sc)}</td><td><div class="cs">${e(slugOf(sc))}</div>${s.syn?`<div class="sy">${e(s.syn)}</div>`:''}</td><td>${pg8(s.e8||0)}</td>${shots?`<td>${shots.filter(x=>String(x.sc)===sc).length||'-'}</td>`:''}<td>${e(cast)}</td></tr>`}).join('');
+    return `<tr><td class="n">${e(part[sc]?part[sc].lab.join(', '):sc)}</td><td><div class="cs">${e(slugOf(sc))}</div>${s.syn?`<div class="sy">${e(s.syn)}</div>`:''}</td><td>${pg8(pgOf(sc))}</td>${shots?`<td>${shots.filter(x=>String(x.sc)===sc).length||'-'}</td>`:''}<td>${e(cast)}</td></tr>`}).join('');
   const sub=`${kind} · Day ${d}${(DAYS[d]||{}).date?' · '+e(DAYS[d].date):''}${o.set?' · '+e(o.set):''}`;
   return `<div class="spg scov"><div class="ct">${e(title()||'Untitled')}</div><div class="cst">${sub}</div>
     <div class="cm">${scs.length} scene${scs.length===1?'':'s'} · ${pg8(e8)} page${e8>8?'s':''} · script page${pages.length===1?'':'s'} ${pages.map(p=>/^sc/.test(p)?'':e(p)).filter(Boolean).join(', ')}</div>
@@ -167,25 +177,25 @@ function sheets(list,half){if(!half)return list.map(fullBox).join('');const N=Ma
   list.forEach((p,r)=>{const i=r<sides?r:N-1-r;at[i][(r<sides)===(i%2===0)?1:0]=p});return at.map(x=>halfBox(x[0],x[1])).join('')}
 
 // ---- Sides: the printable sections for a day (every chosen set, its copies, in order); only = one set for the preview
-function setPages(d,set,o,M){M=M||pageMap();const R=rev();const label=`${title()} · Day ${d}${set.id==='all'?'':' · '+set.name}`;const P=[];const pgs=[];
-  for(const [pg,list] of M)if(hits(list,k=>set.scenes.includes(k))){pgs.push(pg);P.push(...scriptPages(pg,list,{inSet:sc=>set.scenes.includes(sc),label,rev:R}))}
+function setPages(d,set,o,M){M=M||pageMap(set.scenes);const R=rev();const label=`${title()} · Day ${d}${set.id==='all'?'':' · '+set.name}`;const P=[];const pgs=[];
+  for(const [pg,list] of M)if(hits(list,k=>set.scenes.includes(k))){pgs.push(pg);P.push(...scriptPages(pg,list,{inSet:sc=>set.scenes.includes(sc),label,rev:pgRev(list,R)}))}
   if(o.cover&&P.length)P.unshift(coverPage('Sides',d,set.scenes,pgs,{set:set.id==='all'?'':set.name+(set.sub?' ('+set.sub+')':'')}));
   return P}
-function build(d,only){const o=opts();const M=pageMap();const half=o.fmt==='half';let h='';
-  for(const set of sets(d)){if(only?only!==set.id:!setOn(o,set.id))continue;if(!set.scenes.length)continue;
+function build(d,only){const o=opts();const M=pageMap(dayScenes(d));const half=o.fmt==='half';let h='';
+  for(const set of sets(d)){if(only?only!==set.id:!setOn(o,set))continue;if(!set.scenes.length)continue;
     const P=setPages(d,set,o,M);if(!P.length)continue;const n=only?1:copies(o,set.id);
     for(let i=0;i<n;i++)h+=`<section class="prpage ${half?'landscape':'portrait'}" data-raw="1" data-grp="sd${set.id}${i}">${css}${sheets(P,half)}</section>`}
   return h}
 const missingTxt=d=>dayScenes(d).filter(sc=>!chunks(sc).length);
 
 // ---- the lined script: a day (cover + the day's pages with the Notes column) or the whole script (every page, full size)
-function linedDay(d,o){o=o||{};const sc=dayScenes(d);if(!sc.length)return '';const M=pageMap();const shots=dayLinedShots(d);
+function linedDay(d,o){o=o||{};const sc=dayScenes(d);if(!sc.length)return '';const M=pageMap(sc);const shots=dayLinedShots(d);
   const label=`${title()}${draft()?' · '+draft():''} · Day ${d}`;const P=[],pgs=[];
-  for(const [pg,list] of M)if(hits(list,k=>sc.includes(k))){pgs.push(pg);P.push(...scriptPages(pg,list,{inSet:s=>sc.includes(s),shots,label,rev:rev(),notes:true,lined:true}))}
+  for(const [pg,list] of M)if(hits(list,k=>sc.includes(k))){pgs.push(pg);P.push(...scriptPages(pg,list,{inSet:s=>sc.includes(s),shots,label,rev:pgRev(list,rev()),notes:true,lined:true}))}
   if(!P.length)return '';if(o.cover!==false)P.unshift(coverPage('Lined Script',d,sc,pgs,{shots}));
   return `<section class="prpage portrait" data-raw="1" data-grp="ln${d}">${css}${sheets(P,false)}</section>`}
-function linedAll(){const M=pageMap();const shots=allLinedShots();const label=`${title()}${draft()?' · '+draft():''}`;const P=[];
-  for(const [pg,list] of M)P.push(...scriptPages(pg,list,{inSet:()=>true,shots,label,lined:true,rev:rev()}));
+function linedAll(){const M=pageMap();const shots=allLinedShots();const v=typeof SEQ!=='undefined'&&SEQ&&SEQ.pr&&SEQ.pr.ver;const label=`${title()}${draft()?' · '+draft():''}${v?' · '+v:''}`;const P=[];
+  for(const [pg,list] of M)P.push(...scriptPages(pg,list,{inSet:()=>true,shots,label,lined:true,rev:pgRev(list,rev())}));
   return P.length?css+sheets(P,false):''}
 // the printed file says which revision it is
 const fileOf=n=>{const R=rev();return n+(R?' '+R[0]+' Rev':'')};
@@ -197,7 +207,7 @@ function page(){const k=K();const d=k.day();const o=opts();const sc=dayScenes(d)
   if(!sc.length)return T+k.empty('No scenes on this day yet.');
   const miss=missingTxt(d);const all=sets(d);const sdN=sdRev();
   const seg=(v,l)=>`<button class="${o.fmt===v?'on':''}" ${dis} onclick="GroveSides.set('fmt','${v}')">${l}</button>`;
-  const rows=all.map(s=>`<label class="sd-set${s.scenes.length?'':' off'}"><input type="checkbox" ${dis} ${setOn(o,s.id)&&s.scenes.length?'checked':''} ${s.scenes.length?'':'disabled'} onchange="GroveSides.on(${a(s.id)},this.checked)">
+  const rows=all.map(s=>`<label class="sd-set${s.scenes.length?'':' off'}"><input type="checkbox" ${dis} ${setOn(o,s)&&s.scenes.length?'checked':''} ${s.scenes.length?'':'disabled'} onchange="GroveSides.on(${a(s.id)},this.checked)">
       <b>${e(s.name)}</b>${s.sub?`<span>${e(s.sub)}</span>`:''}<i>${s.scenes.length?'Sc '+s.scenes.map(e).join(', '):'No scenes'}</i>
       <span class="sd-n">×<input type="number" min="1" max="50" ${dis} value="${copies(o,s.id)}" onchange="GroveSides.n(${a(s.id)},this.value)" aria-label="Copies of ${e(s.name)}"></span></label>`).join('');
   if(pick!=='lined'&&!all.some(s=>s.id===pick&&s.scenes.length))pick='all';

@@ -28,7 +28,7 @@
     return {str:j,o:JSON.parse(j),up:m.updated||0}}
   // tell Script Desk which productions this script feeds (kept in the person's own Script Desk storage)
   function feeds(id,pid,on){const col=CFAccount.collection('scriptdesk');if(!col||!id)return;
-    return col.doc('g_'+id).set({kind:'g',p:{[pid]:on?true:firebase.firestore.FieldValue.delete()}},{merge:true}).catch(()=>{})}
+    return col.doc('g_'+id).set({kind:'g',p:{[pid]:on?true:firebase.firestore.FieldValue.delete()},...(on?{}:{pr:{[pid]:firebase.firestore.FieldValue.delete()}})},{merge:true}).catch(()=>{})}
 
   // this account's scripts to choose from, newest first: every script's current draft (GS37: one that already feeds a Shot Plot plan too)
   async function scripts(){const col=CFAccount.collection('scriptdesk');const [a,b,c]=await Promise.all(['m','lm','lg'].map(k=>col.where('kind','==',k).get()));const ls={};
@@ -70,7 +70,7 @@
      (two parts that were each their own scene before, 2A / 2B) moves the later shot to the next free letter, in story order */
   function reletter(){if(!SEQ||!SEQ.shots||typeof scBase!=='function')return [];const by={};for(const x of Object.values(SEQ.shots))(by[scBase(x.sc)]=by[scBase(x.sc)]||[]).push(x);const moved=[];
     const L=shotLetter;
-    for(const b in by){const xs=by[b].sort((p,q)=>scCmp(p.sc,q.sc)||String(p.sh).localeCompare(String(q.sh),undefined,{numeric:true}));const used=new Set();const dup=[];
+    for(const b in by){const xs=by[b].sort((p,q)=>scCmp(p.sc,q.sc)||shCmp(p.sh,q.sh));const used=new Set();const dup=[];
       for(const x of xs){const k=String(x.sh).toUpperCase();if(used.has(k))dup.push(x);else used.add(k)}
       for(const x of dup){let i=0;while(used.has(L(i)))i++;const was=b+x.sh;x.sh=L(i);used.add(x.sh);moved.push(was+' → '+b+x.sh)}}
     return moved}
@@ -82,13 +82,18 @@
   // (x.hdEd = Script Desk's last heading edit, s.gEd = the last one made here).
   const HDF=['ie','dn','set','mods','story'],LBL={ie:'I/E',dn:'Time of day',set:'Set',mods:'Heading tags',story:'Script day',syn:'Synopsis',e8:'Pages',pg:'Script Page'};
   const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
+  // a set typed with a long dash is the same set (the reader writes every dash between its parts as ' - ')
+  const dash=v=>String(v??'').replace(/\s+[–—-]+\s+/g,' - ');
+  // a scene saved before the last copy was kept (no sdv): what's typed here isn't wiped by a copy that has nothing there
+  const BLANKS=['syn','story','pg'];
   function takeF(s,sd,x,n){const was=s.sdv||null;const chg=[];
     for(const f of ['pg','ie','dn','set','syn','e8','mods','story']){const nv=sd[f];
-      if(!was){if(!same(s[f],nv)){s[f]=JSON.parse(JSON.stringify(nv));}continue}
-      const mine=!same(s[f],was[f]);const theirs=!same(was[f],nv);
+      const same1=f==='set'?(a,b)=>dash(a)===dash(b):same;
+      if(!was){if(!same1(s[f],nv)&&!(BLANKS.includes(f)&&(nv==null||nv==='')&&s[f])){s[f]=JSON.parse(JSON.stringify(nv));}continue}
+      const mine=!same1(s[f],was[f]);const theirs=!same1(was[f],nv);
       if(!theirs)continue;                                   // Script Desk didn't change it: keep what's here
       if(mine&&HDF.includes(f)&&(x.hdEd||0)<(s.gEd||0))continue; // her newer heading edit here wins
-      if(mine&&same(s[f],nv))continue;
+      if(same1(s[f],nv))continue;
       s[f]=JSON.parse(JSON.stringify(nv));chg.push(LBL[f]||f)}
     for(const f of ['rel','ask','of','part','base','pt','pts','once','tods']){if(sd[f])s[f]=sd[f];else delete s[f]}
     s.sdv=JSON.parse(JSON.stringify(sd));return chg}
@@ -110,10 +115,11 @@
     const pair=(x,k)=>{if(k==null||used.has(k)||to.has(x))return false;to.set(x,k);used.add(k);return true};
     const K=Object.keys(S).filter(k=>S[k].src==='sd');const byId={},byKey={};
     for(const k of K){if(S[k].sdi)byId[S[k].sdi]=k}
-    for(const x of X)if(x.sid)pair(x,byId[x.sid]);
+    for(const x of X)if(x.sid&&!(DEC&&DEC.pair&&DEC.pair[x.sid]))pair(x,byId[x.sid]);
     const old=K.filter(k=>!S[k].sdi&&S[k].sdk);
     {const h={};const ids=[lk.was,lk.id].filter(Boolean);for(const k of old)for(const id of ids){const q=sidHash(id+':'+S[k].sdk);if(!(q in h))h[q]=k}
       for(const x of X)if(x.sid)pair(x,h[x.sid])}
+    if(DEC&&DEC.pair)for(const x of X)if(x.sid&&S[DEC.pair[x.sid]])pair(x,DEC.pair[x.sid]);
     // a key is a place in one draft: from another draft or a re-imported file it counts only when the number or set agrees too
     for(const k of old)byKey[S[k].sdk]=k;const sure=!fd&&(!lk.was||lk.was===lk.id);
     for(const x of X){const k=x.key&&byKey[x.key];if(k==null)continue;if(sure||sdNum(x.num)===sdNum(k)||String(x.loc||'').toUpperCase()===String((S[k].sdv||S[k]).set||'').toUpperCase())pair(x,k)}
@@ -189,7 +195,17 @@
       try{if(window.GroveLinks)GroveLinks.elRenamed(e,was)}catch(x){console.error(x)}}
     if(done.length&&notes)notes.push('Script Desk: renamed '+list(done))}
 
-  function merge(o,lbl){lbl=lbl||'Script Desk';const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
+  /* A draft that was reviewed before it came in (rec 54, grove-draft.js). GroveSD.decide(D, fn) runs fn (which takes the draft in) with
+     D = {pair:{sid: the scene here}, keep:[cut scenes that stay], f:{scene: [what was ignored: head, syn, e8, cast, text]}, look: gets at = {number before: number now}}, scenes named by
+     the number they had before. What is ignored is put back after the merge; s.sdv holds the draft's own value, so it isn't asked again.
+     Scenes ignored for good on a Script Desk link are PROD.sd.no (their ids). */
+  let DEC=null;function decide(D,fn){const was=DEC;DEC=D;try{return fn()}finally{DEC=was}}
+  const HEADF=['ie','dn','set','mods','story','rel'];
+  const cues=t=>{const R=new Set();if(t&&window.GroveLined){SCRIPTS.__q={text:t};try{for(const l of GroveLined.lines('__q'))if(l.k==='chr')R.add(castKey(l.t.replace(/\s+CONT['’]?D\.?\s*$/i,'')))}finally{delete SCRIPTS.__q}}return R};
+  function merge(o,lbl){lbl=lbl||'Script Desk';const D=DEC,fdi=o.kind==='fd-import';const B0={},T0={};
+    {const no=new Set(((typeof PROD!=='undefined'&&PROD&&PROD.sd)||{}).no||[]);if(no.size)o=Object.assign({},o,{scenes:(o.scenes||[]).filter(x=>!no.has(x.sid))})}
+    if(D)for(const k in S){S[k]._rk=k;B0[k]=JSON.parse(JSON.stringify(S[k]));if(SCRIPTS[k])T0[k]=JSON.parse(JSON.stringify(SCRIPTS[k]))}
+    const noPg=[];const out={notes:[],removed:false};const added=[],upd=[],cut=[],held=[],castGone=[],moved=[],elGone=[];
     foldCats();if(window.GroveHire)o=GroveHire.applyMoves(o);applyRen(o.ren,out.notes);
     // a name changed here and not yet taken in by Script Desk: its old name still finds the same cast member
     const names={};for(const k in CAST)if(CAST[k].gch)names[castKey(CAST[k].gch.from)]=+k;for(const k in CAST)names[castKey(CAST[k].ch)]=+k;
@@ -197,8 +213,12 @@
      const sdEls=new Set();for(const x of o.scenes||[])for(const [c,items] of (x.bd||[]))for(const it of items||[])sdEls.add(cat(c)+'|'+String(it).trim().toLowerCase());for(const id in EL){const e=EL[id];if(e.gnm&&sdEls.has(e.cat+'|'+e.name.toLowerCase()))delete e.gnm}}
     const nextId=castNext;
     const seen=new Set(),off=new Set(),fresh=new Set();const inc=new Set();const sdMin=new Set(),kidEls=new Set();// kidEls: children tagged as Featured Extras or Background
+    const hadText=Object.keys(SCRIPTS).some(k=>(SCRIPTS[k]||{}).text);
     matchScenes(o,out.notes,lbl);
     setMoves(o);
+    /* pages as sent, in eighths. A decimal (1.5) is the nearest eighth; a scene that comes with none keeps the length it has here, and
+       says so in Review Changes */
+    const pgE8=(x,n)=>{const v=String(x.pages??'').trim();let e=parsePages(v);if(e==null&&/^\d*\.\d+$/.test(v))e=Math.max(1,Math.round(+v*8));if(e)return e;if(x.pt)return 0;noPg.push(n);return (S[n]&&S[n].e8)||1};
     for(const x of o.scenes||[]){let n=sdNum(x.num);if(!n)continue;
       seen.add(n);
       const ie=((x.ie||'INT').replace(/\./g,'').replace(/\s/g,'')||'INT').replace('EXT/INT','INT/EXT');
@@ -209,17 +229,23 @@
       // what Script Desk says now. Old copies sent the raw words after the set ("NIGHT (FLASHBACK)"): read them the same way
       let tod=String(x.tod||'').toUpperCase(),mods=Array.isArray(x.mods)?x.mods.slice():null,rel=x.rel||'';
       if(!mods&&window.GroveSlug){const p=GroveSlug.parseHead('INT. X - '+tod);tod=p.tod;mods=p.mods;rel=p.rel}
-      const sd={pg:pgS?(pgE&&pgE!==pgS?pgS+'-'+pgE:pgS):(S[n]?S[n].pg:''),ie,dn:tod||(S[n]&&S[n].dn)||'DAY',set:String(x.loc||'').toUpperCase(),syn:x.syn||'',e8:x.pt?parsePages(String(x.pages||'0'))||0:parsePages(String(x.pages||''))||1,
+      const sd={pg:pgS?(pgE&&pgE!==pgS?pgS+'-'+pgE:pgS):(S[n]?S[n].pg:''),ie,dn:tod||(S[n]&&S[n].dn)||'DAY',set:String(x.loc||'').toUpperCase(),syn:x.syn||'',e8:pgE8(x,n),
         mods:mods||[],story:String(x.sday||''),rel,ask:!!x.ask,of:x.of?sdNum(x.of):'',part:x.part||'',base:x.pt?sdNum(x.base||x.of||''):'',pt:+x.pt||0,pts:+x.pts||0,once:x.once?1:0,tods:(x.tods||[]).length>1?x.tods.slice():null};
       let s=S[n],prev=[];
-      if(s){prev=s.sdEls||(s.src==='sd'?(s.els||[]).slice():[]);const chg=takeF(s,sd,x,n);delete s.cut;
+      // a Final Draft file or PDF never carries a synopsis or (usually) a script day: what's here stays
+      if(fdi){const v=s&&(s.sdv||s);sd.syn=v&&v.syn||'';if(!sd.story)sd.story=v&&v.story||''}
+      // the first import over a Script Desk link: what was tagged there is this production's own from now on
+      if(s&&!s.fdx!==!fdi){if(fdi){if(s.sdi&&!s.sdc)s.sdEls=[];s.fdx=1}else delete s.fdx}
+      if(s){prev=s.sdEls||(s.src==='sd'?(s.els||[]).slice():[]);const chg=takeF(s,sd,x,n);delete s.cut;const cast0=(s.cast||[]).slice();
         if(chg.length||JSON.stringify(s.cast)!==JSON.stringify(cast)){upd.push(n);
           // a scene she has already worked on (on a day, shot, or edited here) gets a quiet marker of what changed
           if(chg.length&&(onDay(n)||hasShots(n)||s.gEd))s.sdChg=[...new Set((s.sdChg||[]).concat(chg))]}
         // an imported draft has nowhere else to change its cast: what was changed here stays, and only what the new draft changed is applied
-        if(PROD.sd&&PROD.sd.kind==='fd'){const p0=s.sdc;s.sdc=cast.slice();if(p0){const gone=p0.filter(k=>!cast.includes(k));s.cast=[...new Set(s.cast.filter(k=>!gone.includes(k)).concat(cast.filter(k=>!p0.includes(k))))].sort((a,b)=>a-b)}else s.cast=cast}
-        else s.cast=cast}
-      else{s=S[n]=mk(Object.assign({},sd,{src:'sd',cast,loc:'',d:{}}));s.sdv=JSON.parse(JSON.stringify(sd));if(PROD.sd&&PROD.sd.kind==='fd')s.sdc=cast.slice();BONE.push(n);added.push(n)}
+        if(PROD.sd&&PROD.sd.kind==='fd'){let p0=s.sdc;if(!p0){const q=cues((SCRIPTS[n]||{}).text);p0=(s.cast||[]).filter(k=>CAST[k]&&q.has(castKey(CAST[k].ch)))}s.sdc=cast.slice();if(p0){const gone=p0.filter(k=>!cast.includes(k));s.cast=[...new Set(s.cast.filter(k=>!gone.includes(k)).concat(cast.filter(k=>!p0.includes(k))))].sort((a,b)=>a-b)}else s.cast=cast}
+        else{s.cast=cast;delete s.sdc}
+        // someone taken off the scene comes off its shots (SP35)
+        {const off=cast0.filter(k=>!s.cast.includes(k));if(off.length&&typeof shotCastOff==='function')shotCastOff(n,off)}}
+      else{s=S[n]=mk(Object.assign({},sd,{src:'sd',cast,loc:'',d:{}}));s.sdv=JSON.parse(JSON.stringify(sd));if(PROD.sd&&PROD.sd.kind==='fd')s.sdc=cast.slice();if(fdi)s.fdx=1;BONE.push(n);added.push(n)}
       s.src='sd';if(x.key)s.sdk=x.key;if(x.sid)s.sdi=x.sid;s.sdHd=x.hdEd||0;
       // special scenes / safety flags: Script Desk's list as sent (theirs from now on); tags made in The Grove that
       // Script Desk hasn't taken in yet stay (src 'g', see grove-special.js)
@@ -237,13 +263,24 @@
         const e=take(sdEl(cat(c),it));if(e)for(const l of e.links||[]){if(offHere(l.cat,l.name)){rmIn.add(l.cat+'|'+low(l.name));continue}take(sdEl(l.cat,l.name))}}
       if(rm.length){s.rmd=rm.filter(r=>rmIn.has(r.c+'|'+low(r.n)));if(!s.rmd.length)delete s.rmd}
       const before=(s.els||[]).join('|');
-      s.els=(s.els||[]).filter(id=>!prev.includes(id)||now.includes(id));for(const id of now)if(!s.els.includes(id))s.els.push(id);
-      for(const id of prev)if(!now.includes(id))off.add(id);s.sdEls=now;syncD(n);
+      // on the scene by hand before it was ever tagged in the script (s.hEls): it stays when that tag goes
+      {const h=new Set((s.hEls||[]).filter(id=>(s.els||[]).includes(id)));for(const id of now)if((s.els||[]).includes(id)&&!prev.includes(id))h.add(id);if(h.size)s.hEls=[...h];else delete s.hEls}
+      const mineEl=id=>(s.hEls||[]).includes(id);
+      s.els=(s.els||[]).filter(id=>!prev.includes(id)||now.includes(id)||mineEl(id));for(const id of now)if(!s.els.includes(id))s.els.push(id);
+      for(const id of prev)if(!now.includes(id)&&!mineEl(id))off.add(id);s.sdEls=now;syncD(n);
       if(before!==s.els.join('|')&&!upd.includes(n)&&!added.includes(n))upd.push(n);
-      SCRIPTS[n]={brk:x.pgBreaks||null,text:x.text||'',tags:(x.bd||[]).flatMap(([c,items])=>(items||[]).map(it=>[it,cat(c)]))};if((x.cl||[]).length)SCRIPTS[n].cl=x.cl}
+      // scenes whose words changed, by the draft they changed in (dr) and when: Sides mark those pages and no others
+      const t9=SCRIPTS[n]&&SCRIPTS[n].text,ch9=t9&&x.text&&t9!==x.text||x.text&&!t9&&hadText?{dr:String(o.draft||''),at:Date.now()}:(SCRIPTS[n]||{}).ch;
+      SCRIPTS[n]={...(ch9?{ch:ch9}:{}),brk:x.pgBreaks||null,text:x.text||'',tags:(x.bd||[]).flatMap(([c,items])=>(items||[]).map(it=>[it,cat(c)]))};if((x.cl||[]).length)SCRIPTS[n].cl=x.cl}
     // scenes no longer in the script
     for(const k of Object.keys(S)){const s=S[k];if(s.src!=='sd'||seen.has(sdNum(k))||s.cut)continue;
-      if(!onDay(k)&&!hasShots(k)){for(const id of s.sdEls||s.els||[])off.add(id);removeScene(k);cut.push(k)}else{s.cut=true;held.push(k)}}
+      if(D&&(D.keep||[]).includes(s._rk)){s.src='hand';delete s.sdEls;continue}
+      if(!onDay(k)&&!hasShots(k)){for(const id of s.sdEls||s.els||[])if(!(s.hEls||[]).includes(id))off.add(id);removeScene(k);cut.push(k)}else{s.cut=true;held.push(k)}}
+    // what was ignored in the review goes back as it was
+    if(D){for(const k in S){const rk=S[k]._rk;if(rk==null)continue;for(const f of (D.f||{})[rk]||[]){const b=B0[rk];if(!b)continue;
+          if(f==='text'){if(T0[rk])SCRIPTS[k]=T0[rk];continue}for(const g of f==='head'?HEADF:[f]){if(b[g]===undefined)delete S[k][g];else S[k][g]=JSON.parse(JSON.stringify(b[g]))}if(f==='head')S[k].gEd=Date.now()}}
+      if(D.look){D.look.at={};for(const k in S)if(S[k]._rk!=null)D.look.at[S[k]._rk]=k}
+      for(const k in S)delete S[k]._rk}
     // a merge Script Desk has taken in needs no remembering
     for(const e of Object.values(EL))if(e.al){e.al=e.al.filter(a=>inc.has(a.c+'|'+low(a.n)));if(!e.al.length)delete e.al}
     // a minor flag Script Desk set and no longer sends comes off (one set here stays)
@@ -254,6 +291,7 @@
     for(const k in SUGC)delete SUGC[k];elMerges=null;
     if(added.length)out.notes.push(lbl+': new scene'+(added.length>1?'s ':' ')+list(added));
     if(upd.length)out.notes.push(lbl+': scene'+(upd.length>1?'s ':' ')+list(upd)+' updated');
+    {const L=[...new Set(noPg)].filter(k=>S[k]);if(L.length)out.notes.push(lbl+': no page count came with scene'+(L.length>1?'s ':' ')+list(L))}
     if(cut.length)out.notes.push(lbl+': scene'+(cut.length>1?'s ':' ')+list(cut)+' cut');
     if(held.length)out.notes.push(lbl+': scene'+(held.length>1?'s ':' ')+list(held)+' cut, still on the schedule');
     if(moved.length)out.notes.push(lbl+': moved '+list(moved));
@@ -326,8 +364,11 @@
     const col=(L.by===U.uid||!L.by)&&CFAccount.collection('scriptdesk');if(col)o.push(col.doc('g_'+L.id));
     try{const h=GroveBoard.handle()||GroveShell.handle(),r=h&&h.get('sdsrc'),d=r&&r.d,pj=d&&d.id===L.id&&d.o&&d.o.pj;if(pj&&pj.p&&pj.d&&h.canEdit(['sched','seq'])){const at=`projects/${pj.p}/drafts/${pj.d}/lk/g`;if(!shut[at])o.push(Object.assign(CFAccount.db().doc(at),{_at:at}))}}catch(x){}
     return o}
+  /* one script can feed two productions (SP112): beside the shared fields, each production's own changes stand under pr.<its id>, so neither
+     wipes the other's. Script Desk reads the shared fields until its half is built (its Prompt 10); then only pr */
+  const mineOnly=body=>{const h=GroveBoard.handle()||(window.GroveShell&&GroveShell.handle()),o={};if(h&&/^[A-Za-z0-9_-]+$/.test(h.id))for(const k in body)o[`pr.${h.id}.${k}`]=body[k];return o};
   // each part of the body replaces what was there (an old heading or flag never lingers)
-  function leave(body){return Promise.all(refs().map(r=>r.set({kind:'g'},{merge:true}).then(()=>r.update(body)).catch(e=>{if(r._at&&e&&e.code==='permission-denied'){shut[r._at]=1;return}throw e})))}
+  function leave(body){return Promise.all(refs().map(r=>r.set({kind:'g'},{merge:true}).then(()=>r.update(Object.assign({},body,mineOnly(body)))).catch(e=>{if(r._at&&e&&e.code==='permission-denied'){shut[r._at]=1;return}throw e})))}
   const sdCat=c=>{const C=(typeof ECATS!=='undefined'?ECATS:[]).find(x=>x.name===c)||{};return c==='Featured Extras'?'Day Players':(C.sdn&&C.sdn[0])||c};
   let lastOut='';
   function out(){try{if(typeof PROD==='undefined'||!PROD||!PROD.sd||PROD.sd.kind==='fd'||!PROD.sd.id||SCN)return;const R=refs();if(!R.length)return;const h={};
@@ -388,5 +429,5 @@
   function plain(){for(const k in S){const s=S[k];if(s.src!=='sd')continue;s.src='hand';for(const f of ['sdEls','sdc','sdv','sdHd','sdChg','rmd','ask','gEd','ssx'])delete s[f];if(s.cut)delete s.cut;
       for(const f of ['risk','safe'])for(const t of s[f]||[])if(t.src==='sd')t.src='g'}
     for(const k in CAST){const c=CAST[k];delete c.sd;delete c.gch;delete c.gmv;delete c.minSd}for(const e of Object.values(EL)){delete e.sd;delete e.gnm;delete e.gmv;delete e.al;delete e.minSd}for(const k in SUGC)delete SUGC[k]}
-  window.GroveSD={scripts,refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
+  window.GroveSD={decide,sdNum,castKey,scripts,refs,leave,plain,foldCats,modAdd,modPick,modRm,seen,hash,fetchLink,feeds,merge,removeScene,cutRemove,cutKeep,delCast,out,renameScene};
 })();

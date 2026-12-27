@@ -5,29 +5,50 @@
    merge as a Script Desk link: re-importing a new draft updates, adds and cuts scenes like a revision. */
 (function(){
 'use strict';
-const HEAD=/^(?:(\d+[A-Z]{0,2})\.?\s+)?((?:INT|EXT|EST|I\/E)(?:\.|(?=[\s\/]))(?:\s*\/\s*(?:INT|EXT)\.?)?)\s*(.*?)\s*$/;
+const HEAD=/^(?:([A-Z]{0,2}\d+[A-Z]{0,2})\.?\s+)?((?:INT|EXT|EST|I\/E)(?:\.|(?=[\s\/]))(?:\s*\/\s*(?:INT|EXT)\.?)?)\s*(.*?)\s*$/;
 const isUpper=s=>s===s.toUpperCase()&&/[A-Z]/.test(s);
 const isCue=s=>isUpper(s)&&s.length<=42&&!/[.!?,:;]$/.test(s.replace(/\(.*?\)\s*\^?$/,'').trim())&&!HEAD.test(s);
-const JUNK=/^(\(?CONTINUED\)?:?(\s*\(\d+\))?|\(MORE\)|\(CONT(INUED|'D)\))$/i;
+// CONTINUED and MORE lines, with or without the scene numbers a shooting script prints on them
+const JUNK=/^(?:[A-Z]{0,2}\d+[A-Z]{0,2}\.?\s+)?(\(?CONTINUED:?\)?:?(\s*\(\d+\))?|\(MORE\)|\(CONT(INUED|['’]D)\)|CONT['’]D:?)(?:\s+[A-Z]{0,2}\d+[A-Z]{0,2}\.?)?$/i;
 function headEl(s,raw){const m=s.match(HEAD);if(!m){const mh=GroveSlug.montageHead(s);return mh?{t:'h',x:mh.x,num:mh.num}:null}let x=(m[2]+' '+m[3]).replace(/\s+/g,' ').trim(),num=m[1]||'';
-  const t=x.match(/^(.*?)\s+(\d+[A-Z]{0,2})\.?$/);if(t&&(t[2]===num||(raw&&/\s{3,}\d+[A-Z]{0,2}\.?\s*$/.test(raw)))){x=t[1].trim();num=num||t[2];}
+  const t=x.match(/^(.*?)\s+([A-Z]{0,2}\d+[A-Z]{0,2})\.?$/);if(t&&(t[2]===num||(raw&&/\s{3,}[A-Z]{0,2}\d+[A-Z]{0,2}\.?\s*$/.test(raw)))){x=t[1].trim();num=num||t[2];}
   return {t:'h',x,num};}
-function parseSlug(x){const p=GroveSlug.parseHead(x);return {ie:p.ie,set:p.set,tod:p.tod,rel:p.rel,mods:p.mods,other:p.other};}
+function parseSlug(x){const p=GroveSlug.parseHead(x);return {ie:p.ie,set:p.set,tod:p.tod,rel:p.rel,mods:p.mods,other:p.other,day:p.day||''};}
 
 const cueName=x=>x.replace(/\s*\([^)]*\)\s*/g,' ').replace(/\^\s*$/,'').replace(/\s+CONT['’]?D\.?\s*$/i,'').replace(/\s+/g,' ').trim();
 const NOTCUE=/^(CONTINUED|CONT['’]?D|MORE|(SMASH |MATCH |JUMP )?CUT TO|FADE (IN|OUT|TO)( BLACK)?|DISSOLVE TO|BACK TO( SCENE)?|INTERCUT|SUPER|TITLE( CARD)?|INSERT|MONTAGE|END (OF )?MONTAGE|SERIES OF SHOTS|THE END|END|LATER|CONTINUOUS|FLASHBACK|END (OF )?FLASHBACK|OMITTED|BLACK|CREDITS?)\b/i;
-const WRAP={h:60,a:60,c:38,d:35,p:26,tr:60};
+const WRAP={h:60,a:60,c:38,d:35,p:26,tr:60,act:60};
 function wrapCount(text,w){let lines=1,len=0;text.split(/\s+/).forEach(wd=>{if(!wd)return;if(!len)len=wd.length;else if(len+1+wd.length<=w)len+=1+wd.length;else{lines++;len=wd.length;}});return lines;}
-function paginate(els,R){R=R||54;let abs=0;els.forEach((e,i)=>{const gap=!i?0:e.t==='h'?2:(e.t==='d'||e.t==='p')?0:1;abs+=gap;e.n=wrapCount(e.x,WRAP[e.t]||60);
-    const row=abs%R;if((e.t==='h'&&row>=R-2)||(e.t==='c'&&row>=R-1))abs+=R-row;if(abs%R<gap&&i)abs-=abs%R;
-    e.pg=Math.floor(abs/R)+1;e.row=abs%R;abs+=e.n;});}
+// f on a line, only when there is something to keep: {b:1 starts a page, dd:1|2 the left / right side of dual dialogue}
+const ddOf=e=>e&&e.f&&e.f.dd||0,isDl=e=>!!e&&(e.t==='d'||e.t==='p'),setF=(e,k,v)=>{(e.f=e.f||{})[k]=v};
+const WRAP2={c:26,d:26,p:18};const wAt=e=>(ddOf(e)?WRAP2[e.t]:0)||WRAP[e.t]||60;
+/* Rows and pages by measure, R lines a page, as Script Desk's paginate: two people speaking at once stand side by side, and pin
+   {line: page} holds the pages a Final Draft file stores for its headings: the heading goes to that page, and the lines before it,
+   back to the last stored one, are fitted to it. */
+function paginate(els,R,pin){R=R||54;let abs=0,d0=-1,dEnd=0,pi0=0,pa0=0;els.forEach((e,i)=>{const pv=els[i-1];const gap=!i?0:(e.t==='h'||e.t==='act')?2:isDl(e)&&(!pv||pv.t==='c'||isDl(pv))?0:1;
+    const dd=ddOf(e);if(d0>=0&&(!dd||(dd===1&&e.t==='c'&&ddOf(pv)===2))){abs=Math.max(abs,dEnd);d0=-1}
+    abs+=gap;e.n=wrapCount(e.x,wAt(e));
+    if(dd===1&&d0<0){let h=0,l=0;for(let q=i;q<els.length&&ddOf(els[q])&&!(q>i&&els[q].t==='c'&&ddOf(els[q])===1&&ddOf(els[q-1])===2);q++){const n=wrapCount(els[q].x,wAt(els[q]));if(ddOf(els[q])===1)l+=n;else h+=n}h=Math.max(h,l);if(abs%R+h>R&&h<R)abs+=R-abs%R;d0=abs;dEnd=0}
+    if(dd===2&&d0>=0&&ddOf(pv)===1){dEnd=abs;abs=d0}
+    else if(!dd){const row=abs%R;if(((e.t==='h'||e.t==='act')&&row>=R-2)||(e.t==='c'&&row>=R-1))abs+=R-row;if(abs%R<gap&&i)abs-=abs%R;if(e.f&&e.f.b&&i&&abs%R)abs+=R-abs%R}
+    if(pin&&pin[i]){const P=pin[i],pg=Math.floor(abs/R)+1;let to=abs;if(pg<P)to=(P-1)*R;else if(pg>P)to=P*R-3;
+      if(to<abs){if(to-pa0>i-pi0&&abs>pa0){const k=(to-pa0)/(abs-pa0);let prev=pa0;for(let q=pi0+1;q<i;q++){const a=(els[q].pg-1)*R+els[q].row;const v=Math.max(prev,pa0+Math.round((a-pa0)*k));prev=v;els[q].pg=Math.floor(v/R)+1;els[q].row=v%R}abs=to}}else abs=to;pi0=i;pa0=abs}
+    e.pg=Math.floor(abs/R)+1;e.row=abs%R;abs+=e.n})}
+const FDX_T={'scene heading':'h','action':'a','character':'c','dialogue':'d','parenthetical':'p','transition':'tr','cast list':null,'new act':'act','end of act':'act','act break':'act','act':'act','teaser':'act','cold open':'act','cold opening':'act','tag':'act'};
 function parseFDX(txt){const doc=new DOMParser().parseFromString(txt,'text/xml');const root=doc.documentElement;if(!root||root.nodeName!=='FinalDraft')throw new Error('That file is not a Final Draft script.');
-  const content=[...root.children].find(c=>c.nodeName==='Content');if(!content)throw new Error('That Final Draft file has no script content.');
-  const MAP={'Scene Heading':'h','Action':'a','Character':'c','Dialogue':'d','Parenthetical':'p','Transition':'tr','Shot':'a','General':'a','Cast List':null};const els=[];
-  content.querySelectorAll('Paragraph').forEach(p=>{const type=p.getAttribute('Type')||'Action';const t=type in MAP?MAP[type]:'a';if(!t)return;const x=[...p.children].filter(c=>c.nodeName==='Text').map(c=>c.textContent).join('').replace(/\s+/g,' ').trim();if(!x)return;
-    const e={t,x};if(t==='h'){e.num=p.getAttribute('Number')||'';}els.push(e);});
-  let title='';const tp=[...root.children].find(c=>c.nodeName==='TitlePage');if(tp){const first=[...tp.querySelectorAll('Paragraph')].map(p=>p.textContent.replace(/\s+/g,' ').trim()).find(Boolean);if(first)title=first;}
-  paginate(els);return {els,title,R:54};}
+  const kid=(n,k)=>[...n.children].find(c=>c.nodeName===k);const content=kid(root,'Content');if(!content)throw new Error('That Final Draft file has no script content.');
+  const els=[],pins=[];let dual=null,side=0;
+  content.querySelectorAll('Paragraph').forEach(p=>{if(p.parentElement.closest('ScriptNote,SceneProperties,Summary'))return;const type=(p.getAttribute('Type')||'Action').trim().toLowerCase();const t=type in FDX_T?FDX_T[type]:'a';if(!t)return;
+    const x=[...p.children].filter(c=>c.nodeName==='Text').map(c=>c.textContent).join('').replace(/\s+/g,' ').trim();if(!x)return;
+    const e={t,x};if(t==='h')e.num=p.getAttribute('Number')||'';if(/^yes$/i.test(p.getAttribute('StartsNewPage')||''))setF(e,'b',1);
+    const dn=p.parentElement.nodeName==='DualDialogue'?p.parentElement:null;if(dn){if(dn!==dual){dual=dn;side=0}if(t==='c')side++;if(side===1||side===2)setF(e,'dd',side)}
+    const sp=kid(p,'SceneProperties'),pg=sp&&(sp.getAttribute('Page')||'').trim();if(t==='h'&&pg)pins.push([els.length,pg]);els.push(e)});
+  let title='';const tp=kid(root,'TitlePage');if(tp){const first=[...tp.querySelectorAll('Paragraph')].map(p=>p.textContent.replace(/\s+/g,' ').trim()).find(Boolean);if(first)title=first}
+  // the stored pages, in order; a page added in a locked script (12A) comes after its number. Out of order = not usable
+  const pin={};let ok=pins.length>0,extra=0,was=0;const seen=new Set();pins.forEach(([i,g])=>{const m=g.match(/^(\d+)([A-Z]*)$/i);if(!m){ok=false;return}if(m[2]&&!seen.has(g)){seen.add(g);extra++}const v=+m[1]+extra;if(v<was||v<1)ok=false;was=v;pin[i]=v});
+  // how many lines the writer's pages hold: the depth that lands the most headings on their stored page
+  let R=54;if(ok){const off=r=>{paginate(els,r);return pins.reduce((t,[i])=>t+Math.abs(els[i].pg-pin[i]),0)};let best=off(54);for(const r of [55,53,56,52,57,51,58,50])if(best){const v=off(r);if(v<best){best=v;R=r}}}
+  paginate(els,R,ok?pin:null);return {els,title,R}}
 async function parsePDF(buf,onProgress){
   if(!window.pdfjsLib)throw new Error('The PDF reader did not load. Check your connection and reload the page.');
   const pdf=await pdfjsLib.getDocument({data:buf}).promise;const pages=[];let textItems=0;
@@ -76,8 +97,18 @@ function beatTods(E,s){let from=s.i+1;for(let i=s.i+1;i<=s.end;i++)if(/^(MONTAGE
   return B.length<2?[]:B.filter(Boolean)}
 // Parts (a heading with no number in a numbered script) are "12 pt 1", "12 pt 2", as Script Desk numbers them: never "12+".
 // A scene is measured once, all its parts together, and its length is shared out to them by their own lines.
-function scenesOf(doc){const E=doc.els,R=doc.R||54;const SC=[];let auto=0;const hs=E.filter(e=>e.t==='h');const useNum=hs.length>0&&hs.filter(e=>e.num).length>=hs.length*.6;
-  E.forEach((e,i)=>{if(e.t==='h'){const p=parseSlug(e.x);const o={i,slug:e.x,ie:p.ie,set:p.set,tod:p.tod,rel:p.rel,mods:p.mods,other:p.other,pg:e.pg,end:i};
+/* A script with most of its headings numbered: the ones without are parts of the scene before. One with only some numbered keeps those
+   numbers, and the headings between them take the numbers that are missing there, or a letter after the number before (12, 12A, 13).
+   Numbers that don't run in order (a page number, a stray figure) aren't scene numbers: the scenes are counted 1, 2, 3 */
+function fillNums(hs){const at=[];hs.forEach((e,i)=>{if(e.num)at.push(i)});if(at.length<2||at.length<hs.length*.1)return false;const val=n=>{const m=String(n).match(/^([A-Z]*)(\d+)([A-Z]*)$/);return m?+m[2]:NaN};
+  for(let j=0;j<at.length;j++){const v=val(hs[at[j]].num);if(!(v>0)||j&&v<val(hs[at[j-1]].num))return false}
+  const used=new Set(at.map(i=>hs[i].num)),L=k=>k<26?String.fromCharCode(65+k):String.fromCharCode(64+Math.floor(k/26))+String.fromCharCode(65+k%26);
+  const run=(a,b)=>{const n=b-a-1;if(n<1)return;const lo=a<0?0:val(hs[a].num),hi=b<hs.length?val(hs[b].num):Infinity;
+    if(hi-lo-1>=n&&(hi===Infinity||hi-lo-1===n||a<0)){const from=a<0?hi-n:lo+1;for(let k=0;k<n;k++)hs[a+1+k].num=String(from+k)}
+    else{const base=lo||hi;for(let k=0,q=0;k<n;k++){let v;do{v=lo?base+L(q++):L(q++)+base}while(used.has(v));used.add(v);hs[a+1+k].num=v}}};
+  run(-1,at[0]);for(let j=0;j<at.length;j++)run(at[j],j+1<at.length?at[j+1]:hs.length);return true}
+function scenesOf(doc){const E=doc.els,R=doc.R||54;const SC=[];let auto=0;const hs=E.filter(e=>e.t==='h');const useNum=hs.length>0&&(hs.filter(e=>e.num).length>=hs.length*.6||fillNums(hs));
+  E.forEach((e,i)=>{if(e.t==='h'){const p=parseSlug(e.x);const o={i,slug:e.x,ie:p.ie,set:p.set,tod:p.tod,rel:p.rel,mods:p.mods,other:p.other,day:p.day||'',pg:e.pg,end:i};
       if(useNum&&!e.num&&SC.length)Object.assign(o,{cont:true,num:SC[SC.length-1].base,base:SC[SC.length-1].base});
       else{auto++;o.num=o.base=useNum&&e.num?e.num:String(auto)}
       SC.push(o);}
@@ -104,9 +135,9 @@ function scenesOf(doc){const E=doc.els,R=doc.R||54;const SC=[];let auto=0;const 
   const IE={'INT':'INT.','EXT':'EXT.','INT/EXT':'INT./EXT.','EXT/INT':'INT./EXT.','EST':'EXT.'};
   const seen={};
   return SC.filter(s=>!/^OMITTED$/i.test(String(s.slug).trim())).map(s=>{let num=s.num;if(seen[num]){seen[num]++;num=num+'.'+seen[num]}else seen[num]=1;
-    let t=s.slug,off={};for(let i=s.i;i<=s.end;i++){const e=E[i];if(i===s.i&&e.t==='h'){t=e.x;off[i]=[0,t.length];continue}t+=(e.t==='d'||e.t==='p')?'\n':'\n\n';const a=t.length;t+=e.x;off[i]=[a,t.length];}
+    let t=s.slug,off={};for(let i=s.i;i<=s.end;i++){const e=E[i];if(i===s.i&&e.t==='h'){t=e.x;off[i]=[0,t.length];continue}if(e.t==='act')continue;t+=(e.t==='d'||e.t==='p')?'\n':'\n\n';const a=t.length;t+=e.x;off[i]=[a,t.length];}
     const br=[];let last=null;for(let i=s.i;i<=s.end;i++){const pg=E[i].pg;if(off[i]&&pg!=null&&pg!==last){br.push([off[i][0],String(pg)]);last=pg;}}
-    return {key:'h'+s.i,num,of:s.pt?s.base:'',base:s.base,pt:s.pt||0,pts:s.pts||0,part:s.part||'',tods:s.tods||[],ie:IE[s.ie]||'',loc:s.set,tod:s.todR||'',rel:s.rel||'',mods:s.mods||[],inh:s.inh,ask:s.inh,slug:s.slug,syn:'',pages:fmt8(s.pt?s.meas:Math.max(1,s.meas)),cast:s.cast,pg:String(s.pg??''),pgEnd:String((E[s.end]||{}).pg??s.pg??''),bd:[],text:t,pgBreaks:br};});}
+    return {key:'h'+s.i,num,of:s.pt?s.base:'',base:s.base,pt:s.pt||0,pts:s.pts||0,part:s.part||'',tods:s.tods||[],ie:IE[s.ie]||'',loc:s.set,tod:s.todR||'',rel:s.rel||'',mods:s.mods||[],sday:s.day||'',inh:s.inh,ask:s.inh,slug:s.slug,syn:'',pages:fmt8(s.pt?s.meas:Math.max(1,s.meas)),cast:s.cast,pg:String(s.pg??''),pgEnd:String((E[s.end]||{}).pg??s.pg??''),bd:[],text:t,pgBreaks:br};});}
 
 let pdfP=null;
 function loadPdf(){if(window.pdfjsLib)return Promise.resolve();if(pdfP)return pdfP;
@@ -141,8 +172,12 @@ async function pick(h,opt){opt=opt||{};const f=await choose();if(!f)return null;
   if(!h)return r;   // New production: kept until the production is created
   const was=current(h);
   if(was&&was.kind!=='fd'&&!(await ask(`<h3>Replace the Script Desk link?</h3><p>This production follows <b>${esc(was.title||'a Script Desk script')}</b>. Importing ${esc(f.name)} replaces it. Scenes, schedule and shots stay; scenes are updated from the new file.</p>`,'Replace','Cancel')))return null;
-  await GroveBoard.fdLink(h,r.o);
+  // what the draft changes is shown first; nothing applies until Import (grove-draft.js)
+  let D;try{D=await GroveDraft.review(h,r.o,{fd:true,title:f.name,sd:{id:'fd',kind:'fd',title:r.o.title}})}catch(x){console.error(x);failed(f.name);return null}
+  if(!D)return null;r.n=r.o.scenes.length;r.e8=r.o.scenes.reduce((t,s)=>t+parse8(s.pages),0);
+  try{await GroveBoard.fdLink(h,r.o,D)}catch(x){console.error(x);failed(f.name);return null}
   done(r,!!was);return r}
+function failed(name){box(`<h3>The Script Wasn’t Imported</h3><p><b>${esc(name||'')}</b> couldn’t be saved to this production. Check your connection and try again.</p><div class="gsi-ft"><button class="gsi-go" onclick="GroveScript.close()">OK</button></div>`)}
 function done(r,update){const pg=fmt8(r.e8);
   const m=box(`<h3>${update?'New Draft Imported':'Script Imported'}</h3><p><b>${r.n} scene${r.n===1?'':'s'}</b> · ${pg} page${r.e8>8?'s':''}. Speaking characters are added as cast.</p>
    <p>To tag the breakdown, import it into Script Desk and link it here.</p>
@@ -154,5 +189,5 @@ const st=document.createElement('style');st.textContent=`#gsImp{position:fixed;i
  #gsImp h3{font:600 22px "EB Garamond",serif;margin:0 0 8px}#gsImp p{margin:0 0 8px}#gsImp .gsi-ft{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
  #gsImp button,#gsImp a.gsi-go{font:700 13px Lato,sans-serif;padding:8px 14px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer;text-decoration:none}#gsImp .gsi-go{background:#bd5103!important;border-color:#bd5103!important;color:#fff!important}`;document.head.appendChild(st);
 
-window.GroveScript={read,pick,close,done,current,fmt8,ask};
+window.GroveScript={failed,read,pick,close,done,current,fmt8,ask};
 })();

@@ -57,6 +57,8 @@
     if(write&&!SEQ.lastP){SEQ.lastP={};SEQ.lastO={};for(const sc in P){SEQ.lastP[sc]=sig(P[sc]);if(P[sc].size===1&&SEQ.base[sc]==null)SEQ.base[sc]=[...P[sc]][0]}for(const d in SEQ.days)SEQ.lastO[d]=seqOrder(d).join('|')}
     for(const sc in P){if(!S[sc])continue;const cur=bday(sc);if(isSplit(sc)){if(write){SEQ.base[sc]=cur;delete SEQ.inc[sc];delete SEQ.wait[sc]}continue}
       if(SEQ.base[sc]==null){if(write)SEQ.base[sc]=cur;continue}
+      // the Schedule took the Sequencer's own move (SP28): both have it on the same day
+      if(cur!==SEQ.base[sc]&&P[sc].size===1&&P[sc].has(cur)){if(write){SEQ.base[sc]=cur;delete SEQ.inc[sc];delete SEQ.wait[sc];if(SEQ.lastP)SEQ.lastP[sc]=sig(P[sc])}continue}
       if(cur!==SEQ.base[sc]){if(write&&!SEQ.inc[sc])SEQ.inc[sc]=who(sc);out.push({sc,from:SEQ.base[sc],to:cur,n:[...P[sc]].reduce((a,d)=>a+SEQ.days[d].rows.filter(r=>r.t!=='BAN'&&SEQ.shots[r.id]&&String(SEQ.shots[r.id].sc)===sc).length,0),wait:!!SEQ.wait[sc],w:SEQ.inc[sc]||{}})}
       else if(write){delete SEQ.inc[sc];delete SEQ.wait[sc];
         // where the strip sits, so Deny can put it back in the same place
@@ -77,8 +79,7 @@
     const R=runs();const keyOf=id=>{for(const sc in R)for(const u of R[sc])if(u.ids.includes(id))return ukey(sc,u.pt);return null};let at=-1;
     for(let i=sd.rows.length-1;i>=0;i--)if(sd.rows[i].t!=='BAN'&&before.includes(keyOf(sd.rows[i].id))){at=i+1;break}
     if(at<0)for(let i=0;i<sd.rows.length;i++)if(sd.rows[i].t!=='BAN'&&after.includes(keyOf(sd.rows[i].id))){at=i;break}
-    if(at<0){at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--)if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}
-    sd.rows.splice(at,0,...rows);delete SEQ.wait[I.sc];delete SEQ.inc[I.sc];if(quiet)return;const h=H();if(h)h.note('seq',`Took ${I.lab} on Day ${I.to} from the Schedule`);render()}
+    if(at<0)seqByMeal(I.to,rows);else sd.rows.splice(at,0,...rows);delete SEQ.wait[I.sc];delete SEQ.inc[I.sc];if(quiet)return;const h=H();if(h)h.note('seq',`Took ${I.lab} on Day ${I.to} from the Schedule`);render()}
   // a moved strip back where the Sequencer still has it (Deny does this to the Board; agreed() to a copy)
   function putBack(k,from,after,gap,keep){if(!k.includes('#'))putStrip(k,from,after,gap);else{const at=Object.keys(BOARD).find(d=>BOARD[d].some(r=>r.t==='STRIP'&&rkey(r)===k));if(at==null)return false;const item=BOARD[at].splice(BOARD[at].findIndex(r=>r.t==='STRIP'&&rkey(r)===k),1)[0];
       const rows=BOARD[from]=BOARD[from]||freshDay();let i=rows.findIndex(r=>r.t==='WRAP');if(i<0)i=rows.findIndex(r=>r.t==='END');if(i<0)i=rows.length;rows.splice(i,0,item)}
@@ -111,8 +112,7 @@
       const before=order.slice(0,k),after=order.slice(k+1);
       for(let i=sd.rows.length-1;i>=0;i--)if(before.includes(scOf(sd.rows[i]))){at=i+1;break}
       if(at<0)for(let i=0;i<sd.rows.length;i++)if(after.includes(scOf(sd.rows[i]))){at=i;break}
-      if(at<0){at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--)if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}
-      sd.rows.splice(at,0,...rows)}
+      if(at<0)seqByMeal(I.to,rows);else sd.rows.splice(at,0,...rows)}
     SEQ.base[sc]=I.to;delete SEQ.wait[sc];delete SEQ.inc[sc];if(quiet)return;const h=H();if(h)h.note('seq',`Took Sc ${sc} on ${dayName(I.to)} from the Schedule`);render()}
   function deny(sc,quiet){const I=incoming(false).find(x=>x.sc===sc);if(!I||(!quiet&&!canSched()))return;if(I.part)return denyPart(I,quiet);{const w=waits()[sc]||{};putBack(sc,I.from,w.a,w.g)}SEQ.base[sc]=I.from;delete SEQ.wait[sc];delete SEQ.inc[sc];
     if(quiet)return;const h=H();if(h)h.note('base',`Sc ${sc} put back on ${dayName(I.from)} (the Sequencer kept its shots there)`);render()}
@@ -171,7 +171,22 @@
 
   // ---------- Sequencer → Schedule (automatic)
   // only what the Sequencer itself changed is sent (SEQ.lastP / lastO = what it last had), so opening it never undoes the Schedule
-  function send(){if(!canSeq()||!canSched())return false;const P=placement();const inc=new Set(incoming(false).map(x=>x.sc));let changed=false;
+  /* SP28: someone who can change the Sequencer but not the Schedule moved shots: the Schedule can't follow by itself, so whoever can
+     change it is asked on the Board. owed() = those moves [{k, t}]; take() makes them. lastP isn't moved on by the first person, so the
+     moves stay owed until they are taken (or a person with both tools opens the Sequencer, which takes them) */
+  function owed(){if(typeof SEQ==='undefined'||!SEQ||!SEQ.lastP||!SEQ.days)return [];const P=placement(),R=runs(),inc=new Set(incoming(false).map(x=>x.sc)),out=[];
+    for(const sc in P){if(!S[sc]||S[sc].cut||inc.has(sc)||SEQ.lastP[sc]===sig(P[sc]))continue;const u=R[sc]||[];if(u.length>1){const on=new Set();for(const d in BOARD)for(const r of BOARD[d])if(r.t==='STRIP'&&String(r.sc)===sc)on.add(d);if(P[sc].size>1||!on.has([...P[sc]][0])||on.size>1)out.push({k:sc,t:`Sc ${sc} → Days ${[...P[sc]].sort((a,b)=>a-b).join(', ')}`});continue}
+      const d=[...P[sc]][0];if(bday(sc)!==d)out.push({k:sc,t:`Sc ${sc}: ${bday(sc)==='bone'?'Unscheduled':'Day '+bday(sc)} → Day ${d}`})}
+    return out}
+  function take(){if(!canSched())return;st();send(true);const h=H();if(h)h.note('base','Took the Sequencer’s day moves');render()}
+  /* moves to show as a count (rec 57, SP31, SP32): what waits here from the Schedule, ignored ones too, and what the Sequencer sent since this
+     person last opened the Sent list. d = one day only */
+  const seenK=()=>{const h=H();return 'g.sqsent.'+(h?h.id:'')},seenAt=()=>{try{return +localStorage.getItem(seenK())||0}catch(x){return 0}};
+  const seen=()=>{try{localStorage.setItem(seenK(),Date.now())}catch(x){}};
+  function count(d){if(typeof SEQ==='undefined'||!SEQ||!SEQ.days||SCN||!canSeq())return 0;const at=seenAt();let n=0;const I=SEQ.base&&SEQ.wait&&SEQ.inc&&SEQ.sent?incoming(false):[];
+    for(const x of I)if(d==null||String(x.from)===String(d)||String(x.to)===String(d))n++;
+    for(const x of SEQ.sent||[])if(x.at>at&&(d==null||new RegExp('\\bDays? (?:\\d+, )*'+d+'\\b').test(x.text)))n++;return n}
+  function send(all){if(all?!canSched():!canSeq()||!canSched())return false;const P=placement();const inc=new Set(incoming(false).map(x=>x.sc));let changed=false;
     SEQ.lastP=SEQ.lastP||{};SEQ.lastO=SEQ.lastO||{};
     // the very first sync only brings the Schedule in line with shots that were already there (e.g. the sample): nothing to report
     {const first=SEQ.lastSplit===undefined;const snap={B:clone(BOARD),O:clone(BONE)};const t=splitSync();if(t){if(!first)log(t,snap,{});changed=true}}
@@ -227,22 +242,23 @@
     if(t==='sched'){drawBack();if(page!=='Schedule'||schTab!=='Board')return;
       // scenes the Sequencer hasn't taken yet
       for(const k of Object.keys(waits())){const r=main.querySelector(`tr.strip[data-sc="${CSS.escape(k)}"] td.scn`);if(r&&!r.querySelector('.gsq-not'))r.insertAdjacentHTML('beforeend','<span class="gsq-not">Not in the Sequencer yet</span>')}
+      if(canSched()&&!main.querySelector('.gsq-owe')){const O=owed(),bar=main.querySelector('.boardbar');if(O.length&&bar){const c=document.createElement('div');c.className='gsq-owe gsq-in';c.innerHTML=GroveChange.card({src:'SEQUENCER · MOVED',title:O.length===1?e(O[0].t):`${O.length} Scenes Moved`,rows:O.length===1?[]:[['SCHEDULE',O.map(x=>e(x.t))]],btns:[{l:'Accept',p:1,attrs:'data-q="take"'}]});bar.after(c)}}
       const L=(SEQ.sent||[]).slice(0,6);if(L.length){const bar=main.querySelector('.boardbar');if(bar&&!main.querySelector('.gsq-upd'))bar.insertAdjacentHTML('afterend',`<details class="gsq-upd"><summary>Updated from the Sequencer · ${L.length}</summary>${L.map(x=>`<div class="u"><span>${e(x.text)} · ${e(when(x.at))}</span>${canSched()?`<button type="button" data-q="undo" data-id="${e(x.id)}">Undo</button>`:''}</div>`).join('')}</details>`)}
       return}
     const write=canSeq();const I=incoming(write);if(write&&send()){seqFlowSeen();saveSoon()}
-    if(page!=='Shot List'&&page!=='Day Shooting Order')return;
+    if(!['Shot List','Day Shooting Order','Lighting Plan','Priorities','Scene Totals'].includes(page))return;
     const now=I.filter(x=>!x.wait),wait=I.filter(x=>x.wait);
     const cards=now.map(x=>{let rows=[];try{rows=impact(x)}catch(er){console.error(er);rows=[['SEQUENCER',seqLines(x)]]}
       return GroveChange.card({src:'SCHEDULE · MOVED',who:[x.w.by?String(x.w.by).toUpperCase():'',x.w.at?GroveChange.when(x.w.at).toUpperCase():''].filter(Boolean).join(', '),title:titleOf(x),rows,btns:btnList(x)})}).join('');
     const ph=main.querySelector('.ph1');if(cards){const box=document.createElement('div');box.className='gsq-in';box.innerHTML=cards;if(ph)ph.after(box);else main.prepend(box)}
     {// full-width bars above the table (no side column squeezing the shooting order): Waiting opens, Sent stays folded
-      const dso=page==='Day Shooting Order',sent=dso?(SEQ.sent||[]).slice(0,8):[];const bar=dso?main.querySelector('.sqbar'):main.querySelector('.gsq-in')||ph;
+      const dso=page==='Day Shooting Order',at=seenAt(),sent=(SEQ.sent||[]).slice(0,8).filter(x=>dso||x.at>at);const bar=dso?main.querySelector('.sqbar'):main.querySelector('.gsq-in')||ph;
       if(bar&&(wait.length||sent.length)){let h='';
         if(wait.length)h+=`<details class="gsq-upd" open><summary>Waiting from the Schedule · ${wait.length}</summary>${wait.map(x=>`<div class="u w"><span><b>${e(x.lab||'Sc '+x.sc)} → ${e(x.to==='bone'?'unscheduled':'Day '+x.to)}</b> · From the Schedule${x.w.by?' · '+e(x.w.by):''}${x.w.at?' · '+e(when(x.w.at)):''}</span>${btns(x,true)}</div>`).join('')}</details>`;
-        if(sent.length)h+=`<details class="gsq-upd"><summary>Sent to the Schedule · ${sent.length}</summary>${sent.map(x=>`<div class="u"><span>${e(x.text)} · ${e(when(x.at))}</span>${canSched()?`<button type="button" data-q="undo" data-id="${e(x.id)}">Undo</button>`:''}</div>`).join('')}</details>`;
-        bar.insertAdjacentHTML('afterend',h)}}}
+        if(sent.length)h+=`<details class="gsq-upd gsq-sent"><summary>Sent to the Schedule · ${sent.length}</summary>${sent.map(x=>`<div class="u"><span>${e(x.text)} · ${e(when(x.at))}</span>${canSched()?`<button type="button" data-q="undo" data-id="${e(x.id)}">Undo</button>`:''}</div>`).join('')}</details>`;
+        bar.insertAdjacentHTML('afterend',h);const D=main.querySelector('.gsq-sent');if(D)D.addEventListener('toggle',()=>{if(D.open){seen();document.querySelectorAll('.sqcnt,.sqdn').forEach(x=>{const n=count(x.closest('[data-day]')?+x.closest('[data-day]').dataset.day:null);if(n)x.textContent=n;else x.remove()})}})}}}
   document.addEventListener('click',ev=>{const b=ev.target.closest('[data-q]');if(!b||!b.closest('#main'))return;const q=b.dataset.q,sc=b.dataset.sc;
-    if(q==='acc')accept(sc);else if(q==='den')deny(sc);else if(q==='ign')ignore(sc);else if(q==='opn')reopen(sc);else if(q==='rev')review(sc);else if(q==='undo')undo(b.dataset.id)});
+    if(q==='acc')accept(sc);else if(q==='den')deny(sc);else if(q==='ign')ignore(sc);else if(q==='opn')reopen(sc);else if(q==='rev')review(sc);else if(q==='undo')undo(b.dataset.id);else if(q==='take')take()});
 
   {const _r=render;render=function(){_r();try{after()}catch(x){console.error(x)}}}
   // a scene with no shots yet, dragged to another day in the Shooting Order: the scene moves on the Schedule
@@ -251,5 +267,5 @@
     const sd=SEQ.days[d];if(sd&&sd.nos)sd.nos=sd.nos.filter(x=>String(x)!==sc);log(`Sc ${sc} moved from ${dayName(from)} to Day ${d}`,snap,{sc});return true}
   // the Schedule brought in step without drawing the page (typing in the Shot List)
   function sync(){if(!canSeq()||SCN)return;incoming(true);if(send())seqFlowSeen()}
-  window.GroveSeqSync={waits,agreed,incoming,accept,deny,ignore,review,undo,impact,moveScene,canMoveScene,sync};
+  window.GroveSeqSync={count,owed,take,waits,agreed,incoming,accept,deny,ignore,review,undo,impact,moveScene,canMoveScene,sync};
 })();

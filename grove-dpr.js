@@ -189,9 +189,9 @@
     return z[sd].filter(s=>!c.hide[s.k]).map(s=>s.k==='appr'?(ap||null):s).filter(Boolean)}
   function freezeOf(Y){const Y0=Object.assign({},Y,{o:Object.assign({},Y.o,{appr:null,frz:null})});const cut=x=>x.map(s=>s.k==='appr'?{k:'appr',t:s.t,body:'',x:''}:s);
     let trk=null;try{trk=window.GroveLive&&GroveLive.keepDay?GroveLive.keepDay(Y.d):null}catch(x){}
-    return Object.assign({front:cut(sections_('front',Y0,false)),back:cut(sections_('back',Y0,false)),head:headHTML(Y0,false),at:Date.now(),v:2},trk?{trk}:{})}
+    return Object.assign({front:cut(sections_('front',Y0,false)),back:cut(sections_('back',Y0,false)),head:headHTML(Y0,false),at:Date.now(),v:2,as:1},trk?{trk}:{})}
   // what today's data would print, against what was approved (signatures and the Approved box left out)
-  function drift(d){const Y=X(d);const z=frzOf(Y.o);if(!z||z.v!==2)return false;const f=freezeOf(Y);const pick=q=>JSON.stringify({a:(q.front||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),b:(q.back||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),h:q.head});return pick(f)!==pick(z)}
+  function drift(d){const Y=X(d);const z=frzOf(Y.o);if(!z||z.v!==2)return false;const f=freezeOf(Object.assign({},Y,{noAs:!z.as}));const pick=q=>JSON.stringify({a:(q.front||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),b:(q.back||[]).filter(s=>s.k!=='appr').map(s=>[s.k,s.body]),h:q.head});return pick(f)!==pick(z)}
   function sections_(sd,Y,ed){return GP()&&GP().asOf?GP().asOf(Y.d,()=>sections0(sd,Y,ed)):sections0(sd,Y,ed)}
   function sections0(sd,Y,ed){const {d,o,m,f,tm,pr}=Y;const T=tm.T;const c=cfg();const out=[];const on=k=>!c.hide[k]&&relevant(d,k,Y);const S_=(k,t,body,x)=>out.push({k,t,body,x:x||''});
     if(sd==='front'){
@@ -209,7 +209,7 @@
         S_('cast','Cast',tbl([['#'],['Cast'],['Character'],['Status']].concat(CF.map(x=>[x[1],'9.5%'])),castRows(Y).map(x=>`<tr><td>${e(x.no)}</td><td>${e(x.name)}</td><td>${e(x.ch)}</td><td>${e(x.status)}</td>${CF.map(([k,l])=>`<td>${tf(ed,'c:'+x.key+':'+k,x.T[k],`GroveDPR.cast(${a(x.key)},'${k}',this.value)`,l)}</td>`).join('')}</tr>`).join('')),'SW Start/Work · W Work · WF Work/Finish · SWF Start/Work/Finish · H Hold')}
       if(on('crew')){const CR=crewRows(Y);S_('crew','Crew',tbl([['#','4%'],['Department'],['Title'],['Name'],['In','10%'],['Out','10%'],['Notes','22%']],CR.map((x,i)=>`<tr><td>${i+1}</td><td>${e(x.dept)}</td><td>${e(x.title)}</td><td>${e(x.name)}</td><td>${tf(ed,'w:'+x.id+':in',x.T.in,`GroveDPR.crew(${a(x.id)},'in',this.value)`,'In')}</td><td>${tf(ed,'w:'+x.id+':out',x.T.out,`GroveDPR.crew(${a(x.id)},'out',this.value)`,'Out')}</td><td>${inp(ed,'w:'+x.id+':n',x.note,`GroveDPR.crew(${a(x.id)},'note',this.value)`,{label:'Notes'})}</td></tr>`).join('')+`<tr class="dqs"><td colspan="3">TOTAL CREW (UNIQUE NAMES)</td><td>${new Set(CR.map(x=>x.name)).size}</td><td colspan="3"></td></tr>`))}
       return out}
-    if(on('notes'))S_('notes','Notes / Explanations',wrapLines(d,ed)+area(ed,'notes',o.notes,"GroveDPR.set('notes',this.value)",{label:'Notes and explanations'}));
+    if(on('notes'))S_('notes','Notes / Explanations',wrapLines(d,ed,Y.noAs||o.appr&&o.frz&&!o.frz.as)+area(ed,'notes',o.notes,"GroveDPR.set('notes',this.value)",{label:'Notes and explanations'}));
     if(on('ot')){const R=otX(o);const go=(t,f)=>ed&&window.GroveGo?GroveGo.fact(e(t),{t:'dpr',p:'Daily Reports',f:`input[data-k="t:${f}"]`,o:{run:['GroveDPR.side','front']},title:'Recorded Times'}):e(t);
       // SY17: from each person's own In and Out; people with the same overtime share a row, and it's Full Crew only when it's everyone's
       const full=otWho(Y,!ed&&!asWas).map(g=>`<tr><td>${e(g.all?'Full Crew':g.names.join(', '))}</td><td>${g.all?go(dur(g.m),'out'):ed&&window.GroveGo?GroveGo.fact(e(dur(g.m)),{t:'dpr',p:'Daily Reports',f:`input[data-k="w:${g.ids[0]}:out"]`,o:{run:['GroveDPR.side','front']},title:'Crew'}):e(dur(g.m))}</td><td>${inp(ed,'ot:fw'+(g.all?'':':'+g.ids[0]),g.all?(R.why||otY(o,g.ids)):(otY(o,g.ids)||R.why),`GroveDPR.otWhy(this.value,${a(g.all?null:g.ids)})`,{label:'Reason'})}</td>${ed?'<td class="dqd"></td>':''}</tr>`).join('');
@@ -265,7 +265,8 @@
     const keep=hasCut(c)?G.apply(sheetRaw(sd,Y,true),{tool:'dpr',cut:c.cut}).typed:null;return G.apply(raw,{tool:'dpr',cut:c.cut,keep}).html}
   function moved(d,sc){for(const k of days()){if(k===d)continue;const m=M(k);if(m&&m.scenes.some(r=>String(r.sc)===String(sc)))return `e.g. moved to Day ${dn(k)}`}return 'Why'}
   // a later wrap that was approved or denied (the Day Tracker's record) belongs in the day's explanations
-  function wrapLines(d,ed){let L=[];try{L=window.GroveLive&&GroveLive.wraps?GroveLive.wraps(d):[]}catch(x){}return L.map(t=>`<div class="dqx dq-wr">${ed&&window.GroveGo?GroveGo.fact(e(t),{t:'live',p:'Today',o:{run:['GroveLive.day',d]},title:'Day Tracker'}):e(t)}</div>`).join('')}
+  // and what was shot another way than planned (SP82); a DPR approved before those were listed goes on without them
+  function wrapLines(d,ed,old){let L=[];try{L=window.GroveLive&&GroveLive.wraps?GroveLive.wraps(d):[]}catch(x){}if(!old)try{L=L.concat(GroveLive.asLines(d).map(x=>x.t))}catch(x){}return L.map(t=>`<div class="dqx dq-wr">${ed&&window.GroveGo?GroveGo.fact(e(t),{t:'live',p:'Today',o:{run:['GroveLive.day',d]},title:'Day Tracker'}):e(t)}</div>`).join('')}
   const gbT=n=>+n?String(Math.round(+n*100)/100):'';
   // overtime by person: [{m, ids, names, all}], longest first. rec = only from recorded times (what prints)
   const otY=(o,ids)=>{const V=ids.map(i=>(o.otP||{})[i]||'');return V.every(v=>v===V[0])?V[0]:V.find(Boolean)||''};

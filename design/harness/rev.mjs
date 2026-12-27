@@ -46,11 +46,11 @@ await click('button:has-text("+ Revise Day 4")',1200);
 let R=await rev();ok(R[4]&&R[4].v.length===1&&R[4].v[0].col===1,'Blue Rev. made',R[4]);
 ok(/Blue Rev\./.test(await page.textContent('.rv-head h2')),'Blue selected');
 // edit lens of 14B, twice (second value), marks
-const lensIn='input[aria-label="Lens 14B"]';
-for(const [i,v] of [[0,'40mm'],[1,'32mm']]){await page.fill(lensIn,v);await page.keyboard.press('Tab');await W(900);R=await rev();ok(R[4].v[0].rows.find(x=>x.sc==='14'&&x.sh==='B').lens===v,'lens saved '+i);ok(await has(lensIn+'.chg'),'changed input marked '+i);ok(await page.$eval('tr:has('+lensIn+') td.ast',e=>e.textContent.includes('*')),'asterisk '+i)}
+const lensIn='select[aria-label="Lens 14B"]';
+for(const [i,v] of [[0,'85mm'],[1,'35mm']]){await page.selectOption(lensIn,v);await page.keyboard.press('Tab');await W(900);R=await rev();ok(R[4].v[0].rows.find(x=>x.sc==='14'&&x.sh==='B').lens===v,'lens saved '+i);ok(await has(lensIn+'.chg'),'changed input marked '+i);ok(await page.$eval('tr:has('+lensIn+') td.ast',e=>e.textContent.includes('*')),'asterisk '+i)}
 // back to the master value removes the mark
-await page.fill(lensIn,'50mm');await page.keyboard.press('Tab');await W(900);ok(!(await has(lensIn+'.chg')),'back to master: no mark');
-await page.fill(lensIn,'40mm');await page.keyboard.press('Tab');await W(900);
+await page.selectOption(lensIn,'50mm');await page.keyboard.press('Tab');await W(900);ok(!(await has(lensIn+'.chg')),'back to master: no mark');
+await page.selectOption(lensIn,'85mm');await page.keyboard.press('Tab');await W(900);
 // takes on 14C (changes the day's timing once current)
 await page.fill('input[aria-label="Takes 14C"]','8');await page.keyboard.press('Tab');await W(900);
 // rig select
@@ -72,7 +72,7 @@ const before=await ev(()=>{SEQ.rev[4].cur=null;const C=seqCalc(4);return C.rows.
 for(let i=0;i<2;i++){
   await click('button:has-text("Make current for Day 4")',1000);ok((await rev())[4].cur===(await rev())[4].v[0].id,'current set '+i);ok(await has('.rv-head .rv-tag.cur'),'Current tag '+i);ok(!(await has('button:has-text("Make current for Day 4")')),'button gone when current '+i);
   const after=await ev(()=>{const C=seqCalc(4);return C.rows.filter(o=>o.sh).map(o=>o.sh.sh+':'+o.sh.lens+':'+o.tot).join('|')});
-  ok(after!==before&&/B:40mm/.test(after),'seqCalc uses the revision '+i,after);
+  ok(after!==before&&/B:85mm/.test(after),'seqCalc uses the revision '+i,after);
   ok(await ev(()=>SEQ.shots[Object.keys(SEQ.shots).find(k=>SEQ.shots[k].sc==='14'&&SEQ.shots[k].sh==='B')].lens)==='50mm','master untouched '+i);
   ok(await ev(()=>Object.keys(SEQ.shots).every(k=>!k.startsWith('rv'))),'no revision shot left in the master '+i);
   // ⋯ → Stop using it
@@ -81,13 +81,13 @@ for(let i=0;i<2;i++){
 await click('button:has-text("Make current for Day 4")',1000);
 await tool('seq','Day Shooting Order');await ev(()=>{seqDay=4;render()});await W(900);
 ok(/Blue Rev\. · current for this day/.test(await page.textContent('#main')),'Day Shooting Order says Blue Rev.');
-ok(/40mm/.test(await page.textContent('#main')),'Day Shooting Order shows the revision lens');
+ok(/85mm/.test(await page.textContent('#main')),'Day Shooting Order shows the revision lens');
 await shot('02-day-order-blue',{fullPage:false});
 await tool('seq','Shot List');await click('.rv-tabs span:has-text("Shot List")');ok(/Day 4: Blue Rev\./.test(await page.textContent('#main')),'Shot List tab names the current revision');await click('.rv-tabs span:has-text("Revisions")');
 // second revision → Pink, starts from the current one
-await click('button:has-text("+ Revise Day 4")',1200);R=await rev();ok(R[4].v.length===2&&R[4].v[1].col===2,'Pink made');ok(R[4].v[1].rows.find(x=>x.sc==='14'&&x.sh==='B').lens==='40mm','Pink starts from Blue');
+await click('button:has-text("+ Revise Day 4")',1200);R=await rev();ok(R[4].v.length===2&&R[4].v[1].col===2,'Pink made');ok(R[4].v[1].rows.find(x=>x.sc==='14'&&x.sh==='B').lens==='85mm','Pink starts from Blue');
 ok(/Pink Rev\./.test(await page.textContent('.rv-head h2')),'Pink selected');
-await page.fill('input[aria-label="Type 14C"]','CU');await page.keyboard.press('Tab');await W(900);
+await page.selectOption('select[aria-label="Type 14C"]','CU');await W(900);
 // pick versions twice
 for(let i=0;i<2;i++){await click('.rv-v:has-text("Blue Rev.")',700);ok(/Blue/.test(await page.textContent('.rv-head h2')),'pick Blue '+i);await click('.rv-v:has-text("Shot List")',700);ok(/Shot List/.test(await page.textContent('.rv-head h2')),'pick master '+i);await click('.rv-v:has-text("Pink Rev.")',700)}
 // compare twice

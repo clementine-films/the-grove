@@ -7,6 +7,54 @@ A failure found while testing, old or new, gets one of three homes before the bu
 3. **Final Fixes, After All Builds** (the end of the One Order tab), if no coming build fits.
 The report names each failure and its home. Before starting, a build looks up its own rows, this list included.
 
+## STAGE B (7), SCRIPT, BREAKDOWN AND SEQUENCER LOGIC: BUILT AND LIVE (Dec 27, board-v1798358512). NEXT FOR THE GROVE: STAGE B (8), `design/callsheets-fix8/PROMPT.md`
+Her prompt: `design/script-logic/PROMPT.md` (fix-8 tab 1, SP1 to SP115; recs 52, 54, 57, D1, D2, GS44). Logic, with the few controls it needed in the style already here. New files: `grove-draft.js`, `grove-seqver.js` (each header says what is stored). No database rule changed. Nothing Script Desk or Shot Plot reads changed name or shape; what is new is added beside it.
+
+**Her answers (Dec 26):** new controls for recs 54 and 57 are built now, in the style The Grove has · SP73: the Day Tracker stays as it started until Accept on Plan Changed, then only shots not started take the new plan · SP99: any stretch over the Setup meal limit (call to meal, meal to meal, last meal to wrap) · SP94: Day Players get sides sets, after the cast, off until ticked · SP78: once As Shot is there, that day's revisions are read, compared and printed, nothing else.
+
+### USE THESE, NEVER A NEW READING
+- **`GroveRev.rows(day)`** → the day's rows as really shot, `[{r: row, sh: shot}]`, with its current revision · **`GroveRev.on(day, fn)`** runs fn with that day's shots and order in place · **`GroveRev.shotFor(day, id)`** one shot. Never `SEQ.days[day].rows` with `SEQ.shots` for what a day shoots. `GroveRev.letters(scene)` = letters used in revisions; `seqNextShot` counts them.
+- **`GroveCall` model `scenes`** → a part's pages and shot letters. A scene shot either side of a meal is two rows that share its pages (`again` = the later ones).
+- **`suOf(scene)`** → set ups typed, else the shots on its Shot List. `est` still times a scene only from what was typed.
+- **`GroveSun.weekDay(day, dir)`** → the shoot day nearest a week away · **`GroveSeqDrag.cursor(day)`** → the row a new shot goes before · **`scKey` / `scCmp`, `shCmp`** → scenes (A12, 12, 12A) and shots (Z, AA) in order.
+- **`GroveSD.decide` and `GroveDraft.review`** → every new draft, from Final Draft or Script Desk, goes through Added, Cut, Renumbered, Changed.
+- **`GroveCall.skipK`** → a sent sheet's scene details are compared only when both sheets have them. New lines on a sent sheet follow it.
+
+### RECORDS
+- **`SEQ.rev[day].v[].rows[]`** got `o` (the fields the revision itself changed), `af`, `ov`, `tot`. Everything not in `o` is read from the Shot List. A revision saved before gets its `o` once, on opening (`GroveRev.fix`): whatever differs from the Shot List that moment.
+- **`ver~<id>` with `q:1`, area `seq`**: a version of the Sequencer (`PROD.qver`). The Schedule's versions never list it.
+- **`live~<day>.plan.rows[].f`**: the shot as the plan had it. A day already being tracked gets it at its next change.
+- **`SCRIPTS[n].ch {dr, at}`**: the draft that last changed the scene's words, and when. Sides and the lined script put the revision's color, name and date only on those pages; with none marked yet, on every page as before.
+- **`shot.lh`**, and `pv`, `nx` on each linked line: the text a shot's own links were matched to, and the lines around them. `SEQ.lnh` stays for older tabs.
+- **`dpr~<day>.frz.as`**: the approved copy was made with As Shot lines. One approved before has none, and doesn't read as changed.
+- **`sb.an.bin`**: scratch tracks taken out. Their sound is deleted a day later, when someone who can edit opens the Storyboard, so Undo works until then.
+- **Script Desk's `g_` note** also has **`pr.<production id>`**: that production's own part (SP112). The shared fields are still written.
+
+### WHAT WAS WRONG, IF IT COMES BACK
+- A row's number on the Day Shooting Order was its place on screen. With a revision that leaves a shot out, every edit hit the row beside it. A row carries `ri` now; from 100000 up it is a shot only the revision has.
+- The call sheet counted a scene twice when a meal fell inside it (the sample's Day 4 read 2 4/8 pages, not 1 4/8), and one typed time held both rows.
+- The heading reader was a version behind Script Desk's (no script day). `grove-slug.js` is the same file again.
+
+### ALREADY RIGHT (35)
+SP1, 4, 7, 13, 14, 16, 18, 22, 25, 29, 41, 46, 49, 51 to 58, 69, 80, 83, 85 to 88, 91, 97, 98, 107, 109, 111, 114.
+
+### SCREEN HALVES, IN THE LEDGER'S SCHEDULE TAB
+SP5 the mark on a changed strip and in Scene Data · SP20 how merge suggestions look · SP26 the Versions page · SP31, SP32 the waiting bars · SP39, SP40 the Add Shots menu · SP72 the revision's pick lists · SP75 the color band and asterisks on the printout · SP78 how a locked day looks · SP101 one place for each scene field · SP106, SP108, SP110. **Not built:** SP6 waits for TV; SP105 was dropped.
+
+**Decided while building**
+- Make This the Shot List: a shot the revision omitted comes off the day and stays on the Shot List with no day. Nothing is deleted.
+- A shot moved to another day leaves the old day's revision, and the new day uses the Shot List's values.
+- A closed No Light ID row comes back when the scene gets another shot without one, or from Show Sc in the Lighting Plan.
+- ⌥⇧→ with no shoot day a week away goes to the last one.
+
+**Found, with a home**
+- **For Script Desk Prompt 10:** read `pr.<production id>` from the `g_` note first (SP112); its reader has the same rule that threw away scene numbers when fewer than 60% had one (SP9); it sends no list of changed lines (SP5's other half).
+- `sb3` "one scene" looked for “SC 7”; the print has said “Scene 7” since the house style. The print is right, the check is corrected. `rev` typed a shot type; it picks from the list now.
+- `flow18` looked for the old name of Add Shots. Corrected.
+
+**Tested (cloud harness, never her account):** new: `sl1` 33 (a new draft), `sl2` 45 (keys, Sequencer, Lighting Plan, lining, Sides), `sl3` 42 (revisions, tracker, As Shot), `sl4` 17 (breakdown, versions), `sl5` 4 (Storyboard), all at 1440 and 390, `sl2` and `sl3` at 1280 too · `sl-blank` 48 (a new production) · `sl-old` 13 (saved by 8f3c3c3, with a revision, two sent sheets and an approved DPR: times, calls, Changed Since Sent and the DPR the same) · `sl-two` 10 (two editors and a gaffer; changes cross in about two seconds). Older, at 1440: slogic 50, flow18 48, drag18 97, shotrev 45, rev 136, live 180, dpr 104, sides 90, cslogic 60, toolkeys 29, sprints 28, links 43, g1 56, g2 47, g3 62, sb2 92, sb3 55, sb4 37, light18 21, lid18 72, gne18 67, ge2lid18 29, fix18 10, misc18 16, press18 2, hublogic 50, hat3 224, openundo 23, schblank 8, jbblank 5.
+**Not tested:** Safari, a real iPhone, iPad, Mac or Apple Pencil (the Pencil was made-up touches), a print on paper, the live site signed in, a real Final Draft file from a film, a new draft coming from the real Script Desk, going offline and back.
+
 ## SHOT PLOT 8, REFLECTIONS: BUILT AND LIVE (Dec 26, shot-plot `shotplot-v31`, bcd7407). NEXT FOR SHOT PLOT: STEP 9, ROOM SCANS
 Her prompt: "Shot Plot · Step 8 · Reflections". R7, GS25 (its Shot Plot half), the set ids, link7's two old checks. All in shot-plot's `index.html`, `sw.js` and `tests/`; this repo only got this note. No database rule changed. What The Grove is sent is the same (`pic`: same fingerprints).
 
@@ -79,7 +127,7 @@ Her prompt: "G3 · Grove · Rooms" in Shot Plot Build Prompts. GS23 (Logic half)
 **Tested (cloud harness, never her account):** new: `g3` 62 at 1440, 1280 and 390, a new production 58 at 1440, 57 at 390 · `g3-e2e` with the real Shot Plot 17 at all three · `g3-who` 18 at 1440 and 390 · `g3-old` 9 at 1440 and 390 (saved by 761a6f0). Again, at 1440: loc8 85, needs 53, g1 56, g2 47, g2-e2e 41, spi 71, sps-e2e 61, slink 27, hat3 224, hat4 110, hat6 177, light18 21, misc18 16, slogic 50, casprints 111, gonedays 12, hublogic 50, p34 1; Shot Plot's link4 17, link5 13, link6 17, link7 22 of 24 (above).
 **Not tested:** Safari, a real iPhone, iPad or Mac, a sheet on paper, the live site signed in, a team plan's room photos, going offline and back, a production with two linked plans at one place.
 
-## STAGE B (6), CLEARANCES AND POST LOGIC: BUILT AND LIVE (Dec 26, board-v1798322119). NEXT FOR THE GROVE: STAGE B (7), `design/script-logic/PROMPT.md`
+## STAGE B (6), CLEARANCES AND POST LOGIC: BUILT AND LIVE (Dec 26, board-v1798322119). STAGE B (7) IS LIVE TOO, ABOVE
 Her prompt: `design/clearances-post-logic/PROMPT.md` (fix-7). Logic only. No database rule changed. Nothing Script Desk or Shot Plot reads changed name or shape: GS33 adds to what goes back to Script Desk, the ticks added to `osk` are The Grove's own.
 
 **Her answers (Dec 26):** Close-Out's signatures count people ("12 To Sign") · the Post Schedule badge counts everything that needs action: steps running late, open notes on the newest cut, pickups waiting for approval, cards short of drives · Crew Deal Memos list everyone but the Director and the producers, and one already sent or signed stays · items with no home in One Order (rec 114, CR52, D4, keys K17, K22, K23, K53) are built here; a key that needs a new screen goes to that area's polish build.

@@ -50,7 +50,7 @@ export default async (page,ok,shot,errs)=>{
   await page.locator('.prr input').nth(2).uncheck();await w(2500);
   ok('3 and 6 a page',await ev(()=>document.querySelectorAll('#sbPages .pgw').length>=3&&document.querySelectorAll('#sbPages .sb-p3').length>0&&document.querySelectorAll('#sbPages .sb-p6').length>0));
   await page.locator('.prctl select').first().selectOption('sc');await w(800);await page.locator('.prctl select').nth(1).selectOption('7');await w(3000);
-  ok('one scene',await ev(()=>/SC 7/i.test(document.querySelector('#sbPages').textContent)&&!/SC 6 ·/i.test(document.querySelector('#sbPages').textContent)));
+  ok('one scene',await ev(()=>/Scene 7/.test(document.querySelector('#sbPages').textContent)&&!/Scene 6\b/.test(document.querySelector('#sbPages').textContent)));
   ok('file name',await ev(()=>/_Storyboard_Sc 7_\d{4}-\d\d-\d\d\.pdf/.test(document.querySelector('.prgo').textContent)));
   await page.locator('.prctl select').first().selectOption('all');await w(800);await page.locator('.prctl .chk input').check();await w(3000);
   const pg=await ev(()=>document.querySelectorAll('#sbPages .pgw').length);ok('each scene on a new page: '+pg,pg>=6);

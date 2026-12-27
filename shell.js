@@ -667,9 +667,9 @@ a.sp-t.sp-ext:hover .sp-i{box-shadow:inset 0 0 0 4px #f3e7d2,inset 0 0 0 5px #bd
     if(window.GroveRemind)await GroveRemind.seedNew(h);
     if(window.GroveSheets)GroveSheets.seedNew(h);
     if(window.GroveDPR&&GroveDPR.seedNew)GroveDPR.seedNew(h);
-    if(sdm){try{await GroveBoard.sdLink(h,sdm.id)}catch(x){console.warn('script desk',x)}}
-    if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x)}}
-    hub();if(fd)GroveScript.done(fd,false)}
+    let bad='';if(sdm){try{await GroveBoard.sdLink(h,sdm.id)}catch(x){console.warn('script desk',x);bad=sdm.title||'The Script Desk script'}}
+    if(fd){try{await GroveBoard.fdLink(h,fd.o)}catch(x){console.warn('import',x);bad=fd.o.file||fd.o.title||'The script'}}
+    hub();if(bad)GroveScript.failed(bad);else if(fd)GroveScript.done(fd,false)}
 
   window.GroveShell={fresh(){if(view==='stage')spFresh();else if(view==='hub')hubFresh()},isNYU:()=>isNYU(),open,hub,stage(k){if(!H)return;if(GroveBoard.tool()){if(view==='tool')prev={tool:GroveBoard.tool(),page:curPage()};GroveBoard.leave().then(()=>stagePage(k))}else stagePage(k)},
     back,restore,busy:()=>!!H||restoring,subToggle,hover,pin(k){pin=k},

@@ -197,7 +197,7 @@
     if(asScn){schTab='Board';scnOpen=true;render()}else toast('Done. ⌘Z undoes it.')}
 
   // ---------- keyboard shortcuts on the stripboard (Mac keys)
-  const KEYS=[['↑ ↓','Previous or next row'],['⌥ ↑ ↓','Move the scene or banner up or down'],['⌥ ← →','Move it to the day before or after'],['⇧ ↑ ↓','Add the scene above or below to the selection'],['Return','Edit the scene, banner or day'],['Delete','Unschedule the scene · delete the banner'],['L','Light'],['⌘ Z · ⇧ ⌘ Z','Undo · Redo'],['Esc','Close'],['?','This list']];
+  const KEYS=[['↑ ↓','Previous or next row'],['⌥ ↑ ↓','Move the scene or banner up or down'],['⌥ ← →','Move it to the day before or after'],['⇧ ⌥ ← →','Move it a week'],['[ ]','Previous or next scene, banner or day while its panel is open'],['⇧ ↑ ↓','Add the scene above or below to the selection'],['Return','Edit the scene, banner or day'],['Delete','Unschedule the scene · delete the banner'],['L','Light'],['⌘ Z · ⇧ ⌘ Z','Undo · Redo'],['Esc','Close'],['?','This list']];
   function keys(){let o=document.getElementById('sunov');if(o&&o.dataset.k){close();return}close();o=document.createElement('div');o.id='sunov';o.className='sunov';o.dataset.k=1;o.onmousedown=ev=>{if(ev.target===o)close()};
     o.innerHTML=`<div class="sunbox keys" role="dialog" aria-label="Keyboard shortcuts"><div class="sunhd"><h2>Keyboard shortcuts</h2><button class="x" aria-label="Close" onclick="GroveSun.close()">✕</button></div><table class="suntb"><tbody>${KEYS.map(([k,t])=>`<tr><td><b>${k}</b></td><td>${t}</td></tr>`).join('')}</tbody></table></div>`;document.body.appendChild(o)}
   const typing=()=>{const a=document.activeElement;return !!a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable)};
@@ -208,7 +208,12 @@
     if(j<lo||j>hi||(R[j]&&(R[j].t==='PREP'||R[j].t==='DAY'))){if(n==null)return;const [x]=R.splice(i,1);const T=BOARD[n];if(dir>0){const p=T.findIndex(r=>r.t==='STRIP');const q=T.findIndex(r=>r.t==='WRAP');T.splice(p>=0?p:(q<0?T.length:q),0,x)}else{const q=T.findIndex(r=>r.t==='WRAP');T.splice(q<0?T.length:q,0,x)}}
     else{const [x]=R.splice(i,1);R.splice(j,0,x)}
     render();show(sc)}
-  function toDay(list,dir){const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b);const d=dayOf(BOARD,list[0]);const n=d?ks[ks.indexOf(d)+dir]:(dir>0?ks[0]:null);if(n==null)return;
+  /* a week from day d (K23): the shoot day nearest to seven days away in that direction, or, before there are dates, as many shoot days as
+     the working week has. null when there is none that way */
+  function weekDay(d,dir){const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b),i=ks.indexOf(+d);const L=dir>0?ks.slice(i+1):ks.slice(0,Math.max(0,i)).reverse();if(!L.length)return null;const at=k=>DAYS[k]&&DAYS[k].iso?Date.parse(DAYS[k].iso+'T12:00:00Z')/864e5:null,a=at(d);
+    if(a!=null&&L.every(k=>at(k)!=null)){const to=a+7*dir;let b=L[0];for(const k of L)if(Math.abs(at(k)-to)<Math.abs(at(b)-to))b=k;return b}
+    const n=(P.cal&&P.cal.week||[]).filter(Boolean).length||5;return L[Math.min(n,L.length)-1]}
+  function toDay(list,dir,week){const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b);const d=dayOf(BOARD,list[0]);const n=d?(week?weekDay(d,dir):ks[ks.indexOf(d)+dir]):(dir>0?ks[0]:null);if(n==null)return;
     if(list.length>1)moveMany(list,n,'last');else moveTo(list[0],n,'last');render();show(list[0])}
   document.addEventListener('keydown',ev=>{
     if(ev.key==='Escape'&&document.getElementById('sunov')){close();return}
@@ -237,10 +242,12 @@
         if(!MSEL.length&&cur)MSEL.push(cur);if(!MSEL.includes(nx))MSEL.push(nx);msAnchor=nx;selSc=null;selB=null;selDay=null;render();show(nx);return}
       const nx=at<0?R[dir>0?0:R.length-1]:R[at+dir];done();if(nx)go(nx);return}
     if((k==='ArrowLeft'||k==='ArrowRight')&&ev.altKey){const dir=k==='ArrowRight'?1:-1;
-      if(cur||many){done();toDay(many||[cur],dir);return}
-      if(sb){done();const B=BOARD[sb.d],b=B[sb.i];if(fixed(b))return;const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b),n=ks[ks.indexOf(+sb.d)+dir];if(n==null)return;
+      if(cur||many){done();toDay(many||[cur],dir,ev.shiftKey);return}
+      if(sb){done();const B=BOARD[sb.d],b=B[sb.i];if(fixed(b))return;const ks=Object.keys(BOARD).map(Number).sort((a,b)=>a-b),n=ev.shiftKey?weekDay(sb.d,dir):ks[ks.indexOf(+sb.d)+dir];if(n==null)return;
         B.splice(sb.i,1);const T=BOARD[n];let w=T.findIndex(r=>r.t==='WRAP');if(w<0)w=T.findIndex(r=>r.t==='END');if(w<0)w=T.length;T.splice(w,0,b);selB={d:n,i:w};render();see({k:'ban',d:n,i:w})}
       return}
+    // [ ] the scene, banner or day before or after the one whose panel is open (K21)
+    if((k==='['||k===']')&&!ev.altKey&&!ev.shiftKey&&at>=0&&!many){const kd=R[at].k,L=R.filter(x=>x.k===kd),nx=L[L.indexOf(R[at])+(k===']'?1:-1)];done();if(nx)go(nx);return}
     // Return on a focused button presses it (Delete this day, Pick scenes…); only Return elsewhere jumps into the panel's first field
     if(k==='Enter'&&document.activeElement&&/^(BUTTON|A|SUMMARY)$/.test(document.activeElement.tagName))return;
     if(k==='Enter'&&!many&&(cur||sb||sd!=null)){const f=document.querySelector('#pp .pbody input:not([type=checkbox]), #pp .pbody textarea')||document.querySelector('#pp input:not([type=checkbox]):not([type=date]), #pp textarea');if(f){done();f.focus();if(f.select)f.select()}return}
@@ -269,5 +276,5 @@
   @media print{.sunov,.schx{display:none!important}}`;document.head.appendChild(css);
 
   const regKeys=()=>{if(window.GroveKeys)GroveKeys.add('sched',KEYS.filter(([k])=>!/^(\?|Esc|⌘ Z|L$)/.test(k)).map(([k,t])=>[k,t+' (Board)',null]));};if(window.GroveKeys)regKeys();else document.addEventListener('DOMContentLoaded',regKeys);
-  window.GroveSun={tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
+  window.GroveSun={weekDay,tog:(n,o)=>{sgOpen[n]=o},need,check,sceneCheck,wrapLim,winTxt,CHEAT,inWin,tzOff,placeOn,placeDay,full,windows,WIN,real,misfits,setCity,sugHTML,sug,open,close,keys,set:setLC,day:dayLC,typed:typedLC,geocode,townOf};
 })();

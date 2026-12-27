@@ -118,7 +118,10 @@
     const r=H().get('sbi~p_'+id);if(r&&r.d){putImg(r.d,'p_'+q.id);q.img='p_'+q.id;q.v=Date.now()}putP(q);putBase(B);if(open)openEd(q.id);else render();return q.id}
   function move(id,dir){if(!canEd())return noEdit();const p=P(id);if(!p)return;mutB(B=>{const x=ent(B,p.sc);const ids=panels(p.sc,B).map(q=>q.id);const i=ids.indexOf(id),j=i+dir;if(i<0||j<0||j>=ids.length)return false;[ids[i],ids[j]]=[ids[j],ids[i]];x.ord=ids})}
   function reorder(k,ids,before,after){mutB(B=>{const x=ent(B,k);let L=panels(k,B).map(q=>q.id).filter(q=>!ids.includes(q));let at=before?L.indexOf(before):after?L.indexOf(after)+1:L.length;if(at<0)at=L.length;L.splice(at,0,...ids);x.ord=L})}
-  function toScene(id,k){if(!canEd())return noEdit();const p=P(id);if(!p)return;const q=clone(p);const B=base();const o=B.sc[p.sc];if(o)o.ord=(o.ord||[]).filter(x=>x!==id);q.sc=String(k);delete q.num;const x=ent(B,k);x.ord=panels(k,B).map(z=>z.id).concat(id);if(!x.st)x.st='dr';putP(q);putBase(B);render()}
+  function toScene(id,k){if(!canEd())return noEdit();const p=P(id);if(!p)return;const q=clone(p);const B=base();const o=B.sc[p.sc];if(o)o.ord=(o.ord||[]).filter(x=>x!==id);q.sc=String(k);delete q.num;const x=ent(B,k);x.ord=panels(k,B).map(z=>z.id).concat(id);if(!x.st)x.st='dr';putP(q);putBase(B);
+    // a shot of the scene it left no longer shows it (SP61); a shot of the same scene's other part keeps it
+    {const L=canSeq()?Object.values(SH()).filter(y=>(y.bd||[]).includes(id)&&scBase(y.sc)!==scBase(k)):[];for(const y of L)y.bd=y.bd.filter(z=>z!==id);if(L.length)toast(`Taken off ${L.map(shotName).join(', ')}`)}
+    render()}
   function setStatus(k,v){mutB(B=>{const x=ent(B,k);const was=x.st;x.st=v;if(v==='ap')setTimeout(()=>lock(k),0);else if(was==='ap')setTimeout(()=>unlockIfFree(k),0)})}
 
   // =================================================================== Storyboard (the boards grid)
@@ -218,13 +221,13 @@
   function sendOpen(ids){if(!canSeq()){toast('Sending needs edit access to the Shot List');return}ids=(ids||[...sel]).filter(id=>P(id)&&hasSc(P(id).sc));if(!ids.length)return;
     const order=[];for(const k of sceneKeys()){const L=panels(k).map(p=>p.id);for(const id of L)if(ids.includes(id))order.push(id)}
     SND={lines:order.map(id=>({sc:P(id).sc,ids:[id],on:!shotsOf(id).length}))};sendDraw()}
-  function sendDraw(){if(!SND)return;const lt={};const used={};for(const k in SH()){}const nextFor=sc=>{used[sc]=used[sc]||new Set(Object.values(SH()).filter(x=>String(x.sc)===String(sc)).map(x=>x.sh));const l=nextShotLetter(used[sc]);used[sc].add(l);return l};
+  function sendDraw(){if(!SND)return;const lt={};const used={};for(const k in SH()){}/* the same letters seqNextShot gives: one run of letters for a scene and all its parts */const nextFor=sc=>{const b=scBase(sc);used[b]=used[b]||new Set(Object.values(SH()).filter(x=>scBase(x.sc)===b).map(x=>x.sh).concat(window.GroveRev?GroveRev.letters(sc):[]));const l=nextShotLetter(used[b]);used[b].add(l);return l};
     SND.lines.forEach((l,i)=>{if(l.on)lt[i]=nextFor(l.sc)});const n=SND.lines.filter(l=>l.on).length;const np=SND.lines.reduce((s,l)=>s+l.ids.length,0);const scs=[...new Set(SND.lines.map(l=>l.sc))];
     const act=l=>l.ids.map(id=>(P(id)||{}).cap).filter(Boolean).join('; ');
     const inner=`<div class="sb-snd"><h2>Send to Shot List · ${e(scs.map(k=>'Sc '+k).join(', '))}</h2><div class="sb-sub">${np} panel${np===1?'':'s'} → ${n} new shot${n===1?'':'s'}</div>
       <table class="sb-st2"><thead><tr><th></th><th>Panels</th><th>New Shot</th><th>Action On Screen</th><th></th></tr></thead><tbody>${SND.lines.map((l,i)=>{const was=l.ids.flatMap(id=>shotsOf(id)).map(shotName);
         return `<tr class="${l.on?'':'off'}"><td><input type="checkbox" ${l.on?'checked':''} aria-label="Make this shot" onchange="GroveSB._sndTick(${i},this.checked)"></td><td><div class="sb-sth">${l.ids.map(id=>{const p=P(id);return `<span style="aspect-ratio:${ar()}">${p&&p.img?`<img data-sbi="${e(p.img)}" alt="">`:''}</span>`}).join('')}</div><b class="sb-stl">${e(l.ids.map(id=>label(P(id))).join(' + '))}${l.ids.length>1?' · grouped':''}</b></td>
-          <td><b>${l.on?e(l.sc+lt[i]):'—'}</b></td><td>${e(act(l))}</td><td>${was.length?`Already shot ${e([...new Set(was)].join(', '))}`:''}</td></tr>`}).join('')}</tbody></table>
+          <td><b>${l.on?e(scBase(l.sc)+lt[i]):'—'}</b></td><td>${e(act(l))}</td><td>${was.length?`Already shot ${e([...new Set(was)].join(', '))}`:''}</td></tr>`}).join('')}</tbody></table>
       <div class="mf"><button class="btn" onclick="GroveSB._sndGroup()">Group into one shot</button><button class="btn" onclick="GroveSB._sndSplit()">One panel = one shot</button><span style="flex:1"></span><button class="btn" onclick="GroveSB._sndClose()">Cancel</button><button class="btn or" ${n?'':'disabled'} onclick="GroveSB._sndGo()">Create ${n} shot${n===1?'':'s'}</button></div></div>`;
     const m=document.getElementById('mdl');if(m&&m.querySelector('.sb-snd'))m.querySelector('.mbox').innerHTML=inner;else{const b=modal(inner);b.classList.add('sb-sndbox')}fill(document.getElementById('mdl'))}
   function sndGroup(){const on=SND.lines.filter(l=>l.on);if(on.length<2)return;const by={};const out=[];for(const l of SND.lines){if(!l.on){out.push(l);continue}const g=by[l.sc];if(g){g.ids.push(...l.ids)}else{const n={sc:l.sc,ids:l.ids.slice(),on:true};by[l.sc]=n;out.push(n)}}SND.lines=out;sendDraw()}
@@ -356,8 +359,15 @@
       const data=await new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.readAsDataURL(f)});const h=H();const id='a'+nid();const N=Math.ceil(data.length/700000);
       h.put('sba~'+id,{t:'sba',ar:'sb',w:['sb'],d:{name:f.name.slice(0,120),dur,mime:f.type||'audio/mpeg',k:N,peaks,at:Date.now()}});await h.flush();
       try{const ref=CFAccount.db().collection('productions').doc(h.id).collection('rec').doc('sba~'+id);for(let k=0;k<N;k++)await ref.collection('parts').doc(String(k)).set({j:data.slice(k*700000,(k+1)*700000)})}catch(x){toast('The scratch track couldn’t be saved. Check your connection and try again.');h.remove('sba~'+id);return}
-      mutB(B=>{const old=key==='film'?B.an.film:B.an.sc[key];if(old)setTimeout(()=>{if(H().get('sba~'+old))H().remove('sba~'+old)},0);if(key==='film')B.an.film=id;else B.an.sc[key]=id})},false,'audio/*,.m4a,.mp3,.wav,.aac,.aif,.aiff')}
-  function delTrack(key){mutB(B=>{const id=key==='film'?B.an.film:B.an.sc[key];if(!id)return false;if(H().get('sba~'+id))H().remove('sba~'+id);const el=AUD.get(id);if(el)el.pause();AUD.delete(id);if(key==='film')B.an.film='';else delete B.an.sc[key]})}
+      mutB(B=>{const old=key==='film'?B.an.film:B.an.sc[key];if(old)binTrack(B,old);if(old)setTimeout(()=>{if(H().get('sba~'+old))H().remove('sba~'+old)},0);if(key==='film')B.an.film=id;else B.an.sc[key]=id})},false,'audio/*,.m4a,.mp3,.wav,.aac,.aif,.aiff')}
+  /* a scratch track taken out or replaced: its sound is thrown away a day later (SP113), so Undo and a teammate mid-play still have it until
+     then. an.bin = [{id, k pieces, at}]; whoever can edit and opens the Storyboard after that empties it, once, without reading it */
+  function binTrack(B,id){const r=H().get('sba~'+id);if(r&&r.d)B.an.bin=(B.an.bin||[]).filter(x=>x.id!==id).concat({id,k:+r.d.k||0,at:Date.now()})}
+  let emptied='';
+  async function emptyBin(){const h=H();if(!h||!canEd()||emptied===h.id)return;emptied=h.id;const B0=base(),L=(B0.an.bin||[]).filter(x=>Date.now()-x.at>864e5);if(!L.length)return;const used=new Set([B0.an.film,...Object.values(B0.an.sc||{})]);const gone=[];
+    for(const x of L){if(used.has(x.id)){gone.push(x.id);continue}try{const P=CFAccount.db().collection('productions').doc(h.id).collection('rec').doc('sba~'+x.id).collection('parts');for(let k=0;k<x.k;k++)await P.doc(String(k)).delete();gone.push(x.id)}catch(e){}}
+    if(gone.length&&H()===h)h.quiet(()=>{const B=clone(base());B.an.bin=(B.an.bin||[]).filter(x=>!gone.includes(x.id));if(!B.an.bin.length)delete B.an.bin;putBase(B)})}
+  function delTrack(key){mutB(B=>{const id=key==='film'?B.an.film:B.an.sc[key];if(!id)return false;binTrack(B,id);if(H().get('sba~'+id))H().remove('sba~'+id);const el=AUD.get(id);if(el)el.pause();AUD.delete(id);if(key==='film')B.an.film='';else delete B.an.sc[key]})}
   // dragging a panel's right edge sets its length (listeners on the document)
   let lenDrag=null;
   document.addEventListener('pointerdown',ev=>{const hd=ev.target.closest&&ev.target.closest('.sba-h');if(!hd||!canEd())return;ev.preventDefault();ev.stopPropagation();const pn=hd.parentElement;lenDrag={id:hd.dataset.h,x0:ev.clientX,w0:pn.offsetWidth,el:pn}},true);
@@ -410,7 +420,7 @@
     // after a refresh: back on the panel that was open
     if(on&&page==='Storyboard'&&!sbEdit&&!restored){restored=true;const id=pref(edKey(),null);if(id&&P(id)){sbEdit=id}}
     _r();const w=document.querySelector('.wrap');if(w){w.classList.toggle('sb-on',on);w.classList.toggle('sb-ed',on&&page==='Storyboard'&&!!sbEdit)}
-    if(!on)return;addCss();try{reconcile()}catch(x){console.error(x)}
+    if(!on)return;addCss();try{reconcile()}catch(x){console.error(x)}setTimeout(emptyBin,4000);
     const sy=main.scrollTop;
     if(page==='Storyboard'&&sbEdit){const el=edHTML();if(el){if(el.parentNode!==main||main.children.length!==1){main.innerHTML='';main.appendChild(el)}el.style.height=innerWidth>900?Math.max(520,main.clientHeight||innerHeight-main.getBoundingClientRect().top-2)+'px':'';if(innerWidth>900)main.scrollTop=0}else main.innerHTML=boardsHTML()}
     else main.innerHTML=page==='Storyboard'?boardsHTML():page==='Animatic'?animHTML():page==='Key Frames'?kfHTML():page==='Print'?printHTML():moodHTML();

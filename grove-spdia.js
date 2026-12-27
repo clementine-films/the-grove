@@ -98,7 +98,7 @@
   function build(L,key){const h=H();const k=SEQ.key[L];if(!h||!k)return;const ls=links();if(!ls.length)return;
     if(!key&&ls.length>1){const b=modal(`<div class="spk"><div class="hd"><h2>Build Light ID ${esc(L)} In Which Plan?</h2><button type="button" class="x" aria-label="Close" onclick="closeModal()">×</button></div>
       <div class="spk-pl">${ls.map(l=>`<button type="button" class="btn" onclick="closeModal();spkBuild('${esc(L)}','${esc(l.id)}')">${esc(l.title||'Untitled plan')}</button>`).join('')}</div></div>`);b.classList.add('spkbox');return}
-    key=key||ls[0].id;const X=Object.values(SEQ.shots).filter(x=>x.light===L).sort((a,b)=>scCmp(a.sc,b.sc)||String(a.sh).localeCompare(String(b.sh),undefined,{numeric:true}));
+    key=key||ls[0].id;const X=Object.values(SEQ.shots).filter(x=>x.light===L).sort((a,b)=>scCmp(a.sc,b.sc)||shCmp(a.sh,b.sh));
     const headOf=sc=>{const s=S[sc];return s?`${s.ie||'INT'}. ${s.set||''}${s.dn?' - '+s.dn:''}`:''};const by=new Map();for(const x of X){const k=String(x.sc);by.has(k)?by.get(k).push(x):by.set(k,[x])}
     const scs=[...by].map(([sc,Y])=>({sc,sid:(S[sc]||{}).sdi||'',head:headOf(sc),shots:Y.map(x=>({id:x.id,num:shotNm(x)}))}));
     // no shots yet: a scene the plan already has, so an older Shot Plot doesn't make another Scene 1 (none says there are none)

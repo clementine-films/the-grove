@@ -59,7 +59,7 @@
     if(g.sp){if(SEQ.shots[id])id=seqId();const x=SEQ.shots[id]=Object.assign(seqNew(id,g.sc),detOf(g));GroveSPS.link(x,g.key,g.s);if(g.L&&SEQ.key[g.L])GroveSPI.toL(x,g.L);return}
     if(SEQ.shots[id])return;const d=det(g.u);SEQ.shots[id]=Object.assign(seqNew(id,g.sc),d,{sd:g.id});if(!d.notes)SEQ.shots[id].notes='';
     const ln=linesOf(g.sc,g.u.s,g.u.e);if(ln.length)link(SEQ.shots[id],ln)}
-  function link(x,ln){x.ln=ln;(SEQ.lnh=SEQ.lnh||{})[x.sc]=GroveLined.hash((SCRIPTS[x.sc]||{}).text)}
+  function link(x,ln){x.ln=ln;(SEQ.lnh=SEQ.lnh||{})[x.sc]=x.lh=GroveLined.hash((SCRIPTS[x.sc]||{}).text)}
   function same1(g){const x=twin(g);if(!x)return;if(g.sp){GroveSPS.link(x,g.key,g.s);return}x.sd=g.id;if(!(x.ln||[]).length){const ln=linesOf(String(x.sc),g.u.s,g.u.e);if(ln.length&&String(x.sc)===String(g.sc))link(x,ln)}}
   // the row that was pressed goes: the cursor moves on to the next one in the group, and the page stays where it is
   function act(id,fn){const g=find(id);if(!g||!can())return;const L=open(g.sc),i=L.findIndex(x=>x.id===id);fn(g);render();

@@ -33,7 +33,7 @@
       const ch=new Map();
       for(const x of ent){const prev=L.filter(y=>y.id===x.id&&y.at<x.at&&y.rev<rv).pop();if(!prev)continue;
         const A=GC().snapNow(prev.snap),B=GC().snapNow(x.snap);const ks=new Set([...Object.keys(A),...Object.keys(B)]);
-        for(const k of ks){const was=A[k]??'',now=B[k]??'';if(String(was)===String(now)||k==='Est. wrap'&&!('Est. wrap' in A))continue;
+        for(const k of ks){if(GC().skipK(k,A,B))continue;const was=A[k]??'',now=B[k]??'';if(String(was)===String(now)||k==='Est. wrap'&&!('Est. wrap' in A))continue;
           const key=k+'\u0001'+was+'\u0001'+now;if(!ch.has(key))ch.set(key,{k,was,now,ppl:new Set()});ch.get(key).ppl.add(x.id)}}
       // a person's line that only follows a day-wide change (e.g. their call moving with Crew call) isn't listed twice
       const all=[...ch.values()];const day=all.filter(x=>!x.k.startsWith('P:'));

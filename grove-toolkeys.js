@@ -60,14 +60,16 @@
     ['N','A new shot in the focused scene (Shot List)',(ev,t)=>{if(t||!letter(ev,'n')||pg()!=='Shot List')return false;const sc=seqScene();try{seqAdd(sc==null?undefined:sc)}catch(x){return false}return true}],
     ['⇧↑ · ⇧↓','Pick several shots, from a shot’s letter (Shot List)',null],['Return','G&E for the picked shots, from a shot’s letter (Shot List)',null],
     ['Tab · ⇧Tab','From field to field on the Lighting Plan',null],['⌘V','Light IDs copied from a spreadsheet, with their column names (Lighting Plan)',null],
+    ['M','Move the shot, or the picked rows, to another day (Day Shooting Order)',(ev,t)=>!t&&letter(ev,'m')&&pg()==='Day Shooting Order'&&!!window.GroveSeqDrag&&GroveSeqDrag.ask()],
+    ['⌥← · ⌥→','Move them to the day before or after, with ⇧ a week',(ev,t)=>!t&&ev.altKey&&!ev.metaKey&&!ev.ctrlKey&&/^Arrow(Left|Right)$/.test(ev.key)&&pg()==='Day Shooting Order'&&!!window.GroveSeqDrag&&GroveSeqDrag.step(ev.key==='ArrowRight'?1:-1,ev.shiftKey)],
     ['⇧A','Every shot of the focused scene to this day (Day Shooting Order)',(ev,t)=>{if(t||!plain(ev)||!ev.shiftKey||ev.key.toLowerCase()!=='a'||pg()!=='Day Shooting Order')return false;
       try{const d=seqDay;const sd=seqDayOf(d);let sc=null;const a=document.activeElement;const tr=a&&a.closest&&a.closest('tr');
         if(tr){const rm=tr.querySelector('[onclick^="seqRm("]');const m=rm&&rm.getAttribute('onclick').match(/seqRm\((\d+),(\d+)\)/);if(m){const r=sd.rows[+m[2]];if(r&&r.t==='SHOT'&&SEQ.shots[r.id])sc=String(SEQ.shots[r.id].sc)}}
         if(sc==null)sc=seqScene();if(sc==null)return false;const have=new Set(sd.rows.filter(r=>r.t==='SHOT').map(r=>r.id));
-        const add=Object.values(SEQ.shots).filter(x=>String(x.sc)===sc&&!have.has(x.id)).sort((a,b)=>String(a.sh).localeCompare(String(b.sh),undefined,{numeric:true}));
+        // the same as All Of Sc in Add Shots: after the cursor, in order, and off any other day
+        const add=seqShots().filter(x=>String(x.sc)===sc&&!have.has(x.id)).map(x=>x.id);
         if(!add.length){try{toast(`Every shot of Sc ${sc} is already on this day`)}catch(x){}return true}
-        let at=sd.rows.length;for(let i=sd.rows.length-1;i>=0;i--){if(sd.rows[i].t==='BAN'&&/WRAP/i.test(sd.rows[i].label)){at=i;break}}
-        sd.rows.splice(at,0,...add.map(x=>({t:'SHOT',id:x.id,ov:{},tot:null})));render();return true}catch(x){return false}}]]);
+        const at=window.GroveSeqDrag&&GroveSeqDrag.cursor(d);GroveShots.saved(()=>{seqPlace(add,d,at);render()});return true}catch(x){return false}}]]);
 
   // ---------- K24 / K26 Schedule (Board): ⌘↑ ⌘↓ first or last slot of its day; B opens or closes the Boneyard
   K.add('sched',[

@@ -130,5 +130,13 @@
   @media(max-width:700px){#ssbar{left:8px;right:8px;bottom:8px;transform:none;max-width:none;flex-wrap:wrap}#ssbar span{flex:1 1 100px}#ssbar select{flex:1 1 130px;font-size:16px;padding:8px 6px}#ssbar .btn{padding:8px 14px}body.sspk .main{padding-bottom:130px}.sqt.so tr[data-oi]{scroll-margin:10px 0 110px}}
   @media print{#ssbar,#sqdg{display:none!important}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-  window.GroveSeqDrag={picked:()=>SEL.slice(),clear};
+  /* the row new shots go after (rec 57): the picked rows' last one, else the row the cursor was last in; nothing = with the scene, or as
+     seqPlace decides. Gives the row they go before */
+  let curRow=null,curDay=null;document.addEventListener('focusin',ev=>{const tr=ev.target.closest&&ev.target.closest('table.so tr[data-oi]');if(tr){curRow=rowsOf(seqDay)[+tr.dataset.oi];curDay=seqDay}});
+  function cursor(d){const R=rowsOf(d);let i=-1;if(+d===+onDay&&SEL.length)R.forEach((r,n)=>{if(SEL.includes(key(r,n)))i=n});if(i<0&&+curDay===+d&&curRow)i=R.indexOf(curRow);if(i<0)return undefined;const [,hi]=limits(R,false);return R[Math.min(i+1,hi)]||null}
+  // what a key acts on: the picked rows, else the open shot, else the row the cursor is in
+  function target(){if(!table()||!can())return [];if(SEL.length)return SEL.slice();if(typeof seqSel!=='undefined'&&seqSel&&rowsOf(seqDay).some(r=>r.id===seqSel))return [seqSel];const i=curRow&&+curDay===+seqDay?rowsOf(seqDay).indexOf(curRow):-1;const k=i>=0?key(curRow,i):null;return k&&!isBan(k)?[k]:[]}
+  function step(dir,week){const K=target();if(!K.length)return false;const ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b);const d=week?GroveSun.weekDay(seqDay,dir):ks[ks.indexOf(+seqDay)+dir];if(d==null)return true;toDay(K,d);return true}
+  function ask(){const K=target();if(!K.length)return false;if(!SEL.length){SEL=K;anchor=K[0];onDay=seqDay;paint()}const s=document.querySelector('#ssbar select');if(s){s.focus();try{s.showPicker()}catch(x){}}return true}
+  window.GroveSeqDrag={picked:()=>SEL.slice(),clear,cursor,step,ask};
 })();

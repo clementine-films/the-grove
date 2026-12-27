@@ -2,7 +2,7 @@
    The two tools are the same program (index.html) showing different pages. Both read and write one production's
    shared records through GroveData, so a scene, day, cast member or location is one record that every tool uses.
      scene~N, script~N, day~N, cast~N, loc~N, el~N, board, link   area 'base' (every tool reads them)
-     sched, ver~id                                                 area 'sched' (Schedule only)
+     sched, ver~id                                                 area 'sched' (Schedule only; a Sequencer version is ver~id with q:1, area 'seq')
      shot~id, seq                                                  area 'seq' (Sequencer only)
    Saving compares each record with what was last sent and writes only the ones that changed. */
 (function(){
@@ -10,7 +10,7 @@
   const enc=k=>encodeURIComponent(String(k)).replace(/\./g,'%2E');
   const TOOLNAV={
     sched:[['Prepare',['Setup','Scene Data','Elements']],['Schedule',['Schedule','Versions & History']],['Check',['Rules & Validation']],['Share',['Print & Reports']],['Design',['Strip Colors','Layouts']]],
-    seq:[['Shots',['Shot List','Priorities','Lighting Plan','Owed','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['Share',['Printouts']]],
+    seq:[['Shots',['Shot List','Priorities','Lighting Plan','Owed','Day Shooting Order']],['Totals',['Scene Totals','Equipment']],['Setup',['Timing']],['Check',['Checks']],['History',['Versions & History']],['Share',['Printouts']]],
     people:[['People',['Roster','Casting','Contact List','Info Forms']]],
     clear:[['Clearances & Releases',['Releases','Clearances','Placements','Music','Permits','Insurance','Safety / Hazards','Forms','Production Book']]],
     loc:[['Locations',['Shooting Locations','Scouting','Set Operations']]],
@@ -70,15 +70,16 @@
     add('seq','seq','seq',['seq'],SQ);
     add('link','link','base',B,{sd:(prod&&prod.sd)||null,applied:(prod&&prod.sdApplied)||'',fdc:(prod&&prod.fdc)||{}});
     for(const v of (prod&&prod.versions)||[])add('ver~'+enc(v.id),'ver','sched',['sched'],v);
+    for(const v of (prod&&prod.qver)||[])add('ver~'+enc(v.id),'ver','seq',['seq'],v);
     return R}
 
   function fromRecs(){const st=emptyState();const one={};let days=false;
-    st.S={};st.SCRIPTS={};st.CAST={};st.LOCS={};st.EL={};const shots={};const vers=[];
+    st.S={};st.SCRIPTS={};st.CAST={};st.LOCS={};st.EL={};const shots={};const vers=[],qver=[];
     for(const r of H.all()){const d=r.d||{};switch(r.t){
       case 'scene':st.S[d.k]=d.s;break;case 'script':st.SCRIPTS[d.k]=d.s;break;
       case 'day':if(!days){st.DAYS={};days=true}st.DAYS[d.k]=d.s;break;
       case 'cast':st.CAST[d.k]=d.s;break;case 'loc':st.LOCS[d.k]=d.s;break;case 'el':st.EL[d.k]=d.s;break;
-      case 'shot':shots[d.k]=d.s;break;case 'ver':vers.push(d);break;default:one[r.t]=d}}
+      case 'shot':shots[d.k]=d.s;break;case 'ver':(d.q?qver:vers).push(d);break;default:one[r.t]=d}}
     if(one.board){st.BOARD=one.board.BOARD||{};st.BONE=one.board.BONE||[];BMV=Object.assign({},one.board.MV||{});BOD=Object.assign({},one.board.OD||{})}else{BMV={};BOD={}}
     if(days)for(const k in st.DAYS)if(!st.BOARD[k])st.BOARD[k]=freshDay();
     // a day the Board holds always has its day record (a first day that was never saved on its own comes back as a plain day)
@@ -93,7 +94,7 @@
     overlayMine(st);
     const sd=one.link&&one.link.sd||null;st.sd=sd;
     const prod={id:H.id,title:H.doc.title||'Untitled production',created:H.doc.created||Date.now(),updated:Date.now(),sd,sdApplied:(one.link&&one.link.applied)||'',fdc:(one.link&&one.link.fdc)||{},
-      versions:vers.sort((a,b)=>(b.at||0)-(a.at||0))};
+      versions:vers.sort((a,b)=>(b.at||0)-(a.at||0)),qver:qver.sort((a,b)=>(b.at||0)-(a.at||0))};
     return {prod,st}}
 
   // 4.8 (Script 40): who moved each strip and when, kept on the board record (MV) so the Sequencer's change card names the
@@ -134,7 +135,7 @@
   function remote(ids){if(ids.some(i=>{const r=H&&H.records.get(i);return i[0]!=='$'&&(!r||MINE.has(r.t))}))remAll=true;if(!remAt)remAt=Date.now();clearTimeout(remoteT);
     const go=()=>{if(window.GroveKeep&&GroveKeep.pressed()||Date.now()-lastKey<900&&Date.now()-remAt<6000){remoteT=setTimeout(go,300);return}remAt=0;const all=remAll;remAll=false;if(all)applyRemote();else if(H&&PROD)render()};remoteT=setTimeout(go,300)}
   function applyRemote(own){clearTimeout(remoteT);if(!H||!PROD)return;if(window.GroveKeep&&GroveKeep.pressed()){remoteT=setTimeout(()=>applyRemote(own),60);return}if(SCN){remoteT=setTimeout(applyRemote,2000);return}
-    push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.sdApplied=prod.sdApplied;PROD.fdc=prod.fdc;PROD.versions=prod.versions;PROD.title=prod.title;
+    push();const {prod,st}=fromRecs();PROD.sd=prod.sd;PROD.sdApplied=prod.sdApplied;PROD.fdc=prod.fdc;PROD.versions=prod.versions;PROD.qver=prod.qver;PROD.title=prod.title;
     undoBusy=true;try{setData(st)}finally{undoBusy=false}
     last=new Map([...toRecs(snapState(),PROD)].map(([id,o])=>[id,JSON.stringify(o.d)]));
     if(sdTake()){undoBusy=false;H.quiet(push)}
@@ -175,23 +176,28 @@
       if(sdTake())push()}
     catch(e){console.warn('script desk',e)}
     finally{swap(H0);PROD=P0;last=L0;setData(old);undoBusy=u0;BMV=M0;BOD=O0}}
-  // link a Script Desk script (the person's own) to a production, then take it in
-  async function sdLink(h,id){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.id!==id&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
-    const L=await GroveSD.fetchLink(id);h.release();const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
-    const sd={id,title:L.o.title||'',draft:L.o.draft||'',at:Date.now(),by:uid};if(was&&was.kind!=='fd')sd.was=was.id!==id?was.id:was.was||'';
+  /* fn run on production h's data, open or not, and everything put back as it was: what a draft would change is worked out by taking it in
+     here for real (rec 54). Nothing reaches a record: no production is open to write to, and the paperwork's own moves are off */
+  function dry(h,sd,fn){const H0=H,P0=PROD,L0=last,old=dataSnap(),u0=undoBusy,M0=BMV,O0=BOD,E0=window._E,X=[window.GroveLinks,window.GroveHire],sel=[selSc,selDay,selB,castSel,elSel];
+    try{undoBusy=true;if(H!==h||!PROD){swap(h);const {prod,st}=fromRecs();PROD=prod;setData(st)}else setData(JSON.parse(old));PROD=Object.assign({},PROD,{sd});H=null;window.GroveLinks=window.GroveHire=undefined;return fn()}
+    finally{[window.GroveLinks,window.GroveHire]=X;swap(H0);PROD=P0;last=L0;setData(JSON.parse(old));undoBusy=u0;BMV=M0;BOD=O0;window._E=E0;[selSc,selDay,selB,castSel,elSel]=sel}}
+  // link a Script Desk script (the person's own) to a production, then take it in. D = what was decided in the review (grove-draft.js)
+  async function sdLink(h,id,D){const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.id!==id&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.id!==id&&was.by===CFAccount.user().uid)GroveSD.feeds(was.id,h.id,false);
+    const L=D&&D.L||await GroveSD.fetchLink(id);h.release();const hsh=GroveSD.hash(L.str);const uid=CFAccount.user().uid;
+    const sd={id,title:L.o.title||'',draft:L.o.draft||'',at:Date.now(),by:uid};if(was&&was.kind!=='fd')sd.was=was.id!==id?was.id:was.was||'';if(D&&(D.no||[]).length)sd.no=D.no;else if(was&&was.id===id&&was.no)sd.no=was.no;
     try{const st=h.doc.settings||{};if(!('school' in st)&&L.o&&L.o.nyu!==false&&h.isOwner())h.update({settings:Object.assign({},st,{school:'NYU'})})}catch(x){}
     h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id,o:L.o,up:L.up}});
     if(H===h&&PROD){PROD.sd=sd;PROD.sdApplied='';saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:{sd,applied:'',fdc:(old&&old.fdc)||{}}});
     GroveSD.feeds(id,h.id,true);if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:{id,title:sd.title,draft:sd.draft}})});
-    sdTakeOn(h);await h.flush()}
+    GroveSD.decide(D||null,()=>sdTakeOn(h));await h.flush()}
   // an imported Final Draft / PDF script becomes the production's script source; a new draft re-imported is a revision
-  async function fdLink(h,o){h.release();const str=JSON.stringify(o);const hsh=GroveSD.hash(str);const uid=CFAccount.user().uid;
+  async function fdLink(h,o,D){h.release();const str=JSON.stringify(o);const hsh=GroveSD.hash(str);const uid=CFAccount.user().uid;
     const old=(h.get('link')||{}).d;const was=old&&old.sd;if(was&&was.kind!=='fd'&&window.GroveSuggest)GroveSuggest.gone(h);if(was&&was.kind!=='fd'&&was.by===uid)GroveSD.feeds(was.id,h.id,false);
     const sd={id:'fd',kind:'fd',title:o.title||'',draft:'',file:o.file||'',at:Date.now(),by:uid};
     h.put('sdsrc',{t:'sdsrc',ar:'base',w:['sched','seq'],d:{h:hsh,id:'fd',o,up:Date.now()}});
     if(H===h&&PROD){PROD.sd=sd;PROD.sdApplied='';saveNow()}else h.put('link',{t:'link',ar:'base',w:['sched','seq'],d:{sd,applied:'',fdc:(old&&old.fdc)||{}}});
     if(h.isOwner())h.update({settings:Object.assign({},h.doc.settings||{},{sd:{id:'fd',kind:'fd',title:sd.title,file:sd.file}})});
-    sdTakeOn(h);await h.flush()}
+    GroveSD.decide(D||null,()=>sdTakeOn(h));await h.flush()}
   function sdUnlink(h){const lk=h.get('link');const sd=lk&&lk.d&&lk.d.sd;if(!sd)return;if(window.GroveSuggest)GroveSuggest.gone(h);
     // the open production's own scenes, and one not open in a tool, through its records for a moment
     if(H===h&&PROD){GroveSD.plain();PROD.sd=null;PROD.sdApplied='';render();saveNow()}
@@ -239,9 +245,12 @@
   // a file that follows the open production's changes is told once when one opens in a tool (no timers looking for it)
   const OPENED=[];function opened(fn){OPENED.push(fn);if(H&&PROD)setTimeout(fn,0)}
   const tellOpen=h=>setTimeout(()=>{if(H===h&&PROD)OPENED.forEach(f=>{try{f()}catch(x){console.error(x)}})},900);
+  function offScn(){try{closeLineup()}catch(e){}scnSync();setData(JSON.parse(WORK));SCN=null;WORK=null;resetUndo();try{scnChrome()}catch(e){}}
   function show(h,tool,pg){
     // the tool's own file runs now if it hasn't yet (it may add to this very function)
     if(GroveLoad.tool(tool))return GroveBoard.show(h,tool,pg);
+    // a scenario is the Schedule's: any other tool works on the working board, and the scenario is kept (SP30)
+    if(H===h&&PROD&&SCN&&tool!=='sched')offScn();
     const same=H===h&&PROD;
     // another tool starts at its top too, before the redraw, as go() does
     if(TOOL!==tool||(pg&&pg!==page)){const m=document.getElementById('main');if(m)m.scrollTop=0;window.scrollTo(0,0)}
@@ -292,7 +301,7 @@
     try{return fn()}finally{if(!cur){setData(old);swap(H0)}}}
   // a split view across two tools (Storyboard | Shot List, Shooting Order | Call Sheets): the side being worked on
   // becomes the open tool (its side menu and header) without reopening anything
-  function retool(t){if(!H||!PROD||!t||TOOL===t||!TOOLNAV[t])return;GroveLoad.tool(t);TOOL=t;remember()}
+  function retool(t){if(!H||!PROD||!t||TOOL===t||!TOOLNAV[t])return;GroveLoad.tool(t);if(SCN&&t!=='sched')offScn();TOOL=t;remember()}
   window.GroveBoard={opened,refresh(){if(H&&PROD)applyRemote()},show,leave,seed,where,dayHTML,peek,retool,tool:()=>TOOL,handle:()=>H,
-    sdLink,fdLink,sdUnlink,sdWatch,sdTakeOn,castAs,fdKey:ck};
+    sdLink,fdLink,dry,fdChoices,sdUnlink,sdWatch,sdTakeOn,castAs,fdKey:ck};
 })();

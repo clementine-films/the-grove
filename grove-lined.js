@@ -3,6 +3,8 @@
    SCRIPTS[sc].text, slugline = 0); ac = first character linked on line a, bc = character the link stops before on
    line b (Dec 6: links follow the exact text selected, even mid-line). Links made before then have no ac/bc and
    cover whole lines. t keeps the lines' text so the link can be found again after a script revision.
+   pv, nx = the line just before and after the link, so a cue said twice in a scene is found again by what stands around it (SP89).
+   shot.lh = the script text the shot's own links were last matched against (SP90); before Dec 26, and for any shot without it:
    SEQ.lnh[sc] = the script text the scene's links were last matched against (a short hash).
    In the shot panel: click a line (Shift-click to extend) or drag across lines, then "Link selected lines".
    Brackets show every shot's coverage of the scene; the open shot's is orange. Links feed split-strip eighths. */
@@ -31,10 +33,13 @@
   // mostly the same words), in order and near where it was; the link spans what was found. Nothing found = gone.
   function sim(a,b){const A=new Set(norm(a).split(' ')),B=new Set(norm(b).split(' '));if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++});return n/Math.max(A.size,B.size)}
   function refind(r,L){const N=L.map(x=>norm(x.t));
-    if(r.t&&r.b<L.length&&r.t.every((t,j)=>N[r.a+j]===norm(t)))return {a:r.a,b:r.b};
+    const T=(r.t||[]).map(norm),pv=r.pv!=null?norm(r.pv):null,nx=r.nx!=null?norm(r.nx):null;
+    // how much of what stood around line j of the link stands around line i
+    const ctx=(i,j)=>{const p=j?T[j-1]:pv,n=j<T.length-1?T[j+1]:nx;return (p!=null&&(N[i-1]??'')===p?1:0)+(n!=null&&(N[i+1]??'')===n?1:0)};
+    if(r.t&&r.b<L.length&&T.every((t,j)=>N[r.a+j]===t)&&(pv==null||ctx(r.a,0)+ctx(r.b,T.length-1)>0||T.length>1&&T.join(' ').length>40))return {a:r.a,b:r.b};
     const found=[];let from=0;
-    for(let j=0;j<(r.t||[]).length;j++){const want=norm(r.t[j]);if(!want)continue;let best=-1,bd=1e9;
-      for(let i=from;i<N.length;i++){if(N[i]!==want)continue;const d=Math.abs(i-(r.a+j));if(d<bd){bd=d;best=i}}
+    for(let j=0;j<(r.t||[]).length;j++){const want=T[j];if(!want)continue;let best=-1,bd=1e9,bc=-1;
+      for(let i=from;i<N.length;i++){if(N[i]!==want)continue;const d=Math.abs(i-(r.a+j)),c=ctx(i,j);if(c>bc||c===bc&&d<bd){bd=d;bc=c;best=i}}
       if(best<0){let bs=0.6;for(let i=from;i<N.length;i++){const s=sim(r.t[j],L[i].t);if(s>bs||(s===bs&&best>=0&&Math.abs(i-(r.a+j))<Math.abs(best-(r.a+j)))){bs=s;best=i}}}
       if(best>=0){found.push(best);from=best}}
     if(!found.length)return null;
@@ -44,16 +49,24 @@
     if(g.length>bestG.length)bestG=g;
     return {a:Math.min(...bestG),b:Math.max(...bestG)}}
   const A0=r=>r.ac||0,B0=(r,L)=>r.bc!=null?r.bc:((L&&L[r.b]?L[r.b].t:(r.t||[])[r.b-r.a])||'').length;
-  // keep a link's exact start/end only while the first and last lines are word-for-word the same
-  function keepCut(r,f,L){const o={a:f.a,b:f.b};const t0=(r.t||[])[0],t1=(r.t||[])[(r.t||[]).length-1];
-    if(r.ac&&L[f.a]&&L[f.a].t===t0&&r.ac<L[f.a].t.length)o.ac=r.ac;
-    if(r.bc!=null&&L[f.b]&&L[f.b].t===t1&&r.bc<=L[f.b].t.length)o.bc=r.bc;return o}
+  // where a link's mid-line start (or end) falls once the line has been edited (SP84): with the first (or last) of its own words still in the
+  // line, wherever the edits around it are; none of them left = nothing to hold on to (0), and the link takes whole lines
+  function moveCut(o,t,n,end){if(t===n)return o;const W=v=>[...v.matchAll(/\S+/g)].map(m=>({w:norm(m[0])||m[0],a:m.index,b:m.index+m[0].length})),A=W(t),B=W(n);
+    const M=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)M[i][j]=A[i].w===B[j].w?M[i+1][j+1]+1:Math.max(M[i+1][j],M[i][j+1]);
+    const P=[];for(let i=0,j=0;i<A.length&&j<B.length;){if(A[i].w===B[j].w)P.push([A[i++],B[j++]]);else if(M[i+1][j]>=M[i][j+1])i++;else j++}
+    if(end){const p=P.filter(x=>x[0].a<o).pop();return !p?0:p[0].b<=o?p[1].b:Math.min(p[1].b,p[1].a+o-p[0].a)}
+    const p=P.find(x=>x[0].b>o);return !p?0:p[0].a>=o?p[1].a:Math.min(p[1].b-1,p[1].a+o-p[0].a)}
+  // a link's exact start/end stays with its words; a first or last line that is gone gives whole lines
+  function keepCut(r,f,L){const o={a:f.a,b:f.b};const T=r.t||[],t0=T[0]||'',t1=T[T.length-1]||'';const ok=(t,n)=>t===n||norm(t)===norm(n)||sim(t,n)>=0.6;
+    if(r.ac&&L[f.a]&&ok(t0,L[f.a].t)){const c=moveCut(r.ac,t0,L[f.a].t,false);if(c>0&&c<L[f.a].t.length)o.ac=c}
+    if(r.bc!=null&&L[f.b]&&ok(t1,L[f.b].t)){const c=moveCut(r.bc,t1,L[f.b].t,true);if(c>0&&c<=L[f.b].t.length&&!(o.a===o.b&&c<=(o.ac||0)))o.bc=c}return o}
   function sync(){if(!SEQ)return false;SEQ.lnh=SEQ.lnh||{};let changed=false;
     for(const sh of Object.values(SEQ.shots)){if(!sh.ln||!sh.ln.length)continue;const sc=sh.sc;const h=hash((SCRIPTS[sc]||{}).text);
-      if(SEQ.lnh[sc]===h)continue;const L=lines(sc);if(!L.length)continue;// no text for the scene right now: its links wait
+      const L=lines(sc);if(!L.length)continue;// no text for the scene right now: its links wait
+      if((sh.lh||SEQ.lnh[sc])===h){if(!sh.lh){sh.lh=h;sh.ln=merge(sh.ln,L);changed=true}continue}
       const keep=[],lost=[];for(const r of sh.ln){const f=refind(r,L);if(!f){lost.push({t:(r.t||[]).slice(),a:r.a,b:r.b,at:Date.now()});continue}keep.push(keepCut(r,f,L))}
       // words a new draft took out: the shot is marked Reline until it's lined again or told it's fine (rec 61)
-      if(lost.length)sh.rl=(sh.rl||[]).concat(lost);sh.ln=merge(keep,L);changed=true}
+      if(lost.length)sh.rl=(sh.rl||[]).concat(lost);sh.ln=merge(keep,L);sh.lh=h;changed=true}
     for(const sc in SCRIPTS){if(!lines(sc).length)continue;const h=hash(SCRIPTS[sc].text);if(SEQ.lnh[sc]!==h&&Object.values(SEQ.shots).some(x=>String(x.sc)===String(sc)&&x.ln&&x.ln.length)){SEQ.lnh[sc]=h;changed=true}}
     for(const sc in SEQ.lnh)if(!SCRIPTS[sc]){delete SEQ.lnh[sc];changed=true}
     return changed}
@@ -63,7 +76,7 @@
     for(const r of s){const p=out[out.length-1];
       const touch=p&&(r.a<p.b||(r.a===p.b&&r.ac<=p.bc)||(r.a===p.b+1&&p.bc>=len(p.b)&&r.ac===0));
       if(touch){if(r.b>p.b||(r.b===p.b&&r.bc>p.bc)){p.b=r.b;p.bc=r.bc}}else out.push(Object.assign({},r))}
-    return out.map(r=>{const o={a:r.a,b:r.b,t:L.slice(r.a,r.b+1).map(x=>x.t)};if(r.ac)o.ac=r.ac;if(r.bc<len(r.b))o.bc=r.bc;return o})}
+    return out.map(r=>{const o={a:r.a,b:r.b,t:L.slice(r.a,r.b+1).map(x=>x.t)};if(r.ac)o.ac=r.ac;if(r.bc<len(r.b))o.bc=r.bc;o.pv=(L[r.a-1]||{t:''}).t;o.nx=(L[r.b+1]||{t:''}).t;return o})}
   // a link's characters on line i: [from, to) or null
   function cut(r,i,len){if(i<r.a||i>r.b)return null;const f=i===r.a?A0(r):0,t=i===r.b&&r.bc!=null?Math.min(r.bc,len):len;return t>f?[f,t]:null}
   // a line's text with the covered characters underlined: segs = [{f, t, c (color), cls}]
@@ -159,7 +172,7 @@
   window.lnClear=()=>{pick=null;render()};
   window.lnLink=()=>{const x=SEQ.shots[seqSel];if(!x)return;if(!pick||pick.id!==x.id){toast('Click a line in the script, or drag across lines, then link them');return}const L=lines(x.sc);
     delete x.rl;x.ln=merge((x.ln||[]).concat([{a:pick.a,ac:pick.ac,b:pick.b,bc:pick.bc}]),L);
-    SEQ.lnh=SEQ.lnh||{};SEQ.lnh[x.sc]=hash((SCRIPTS[x.sc]||{}).text);pick=null;render()};
+    SEQ.lnh=SEQ.lnh||{};SEQ.lnh[x.sc]=x.lh=hash((SCRIPTS[x.sc]||{}).text);pick=null;render()};
   window.lnUnlink=(id,i)=>{const x=SEQ.shots[id];if(!x||!x.ln)return;x.ln.splice(i,1);render()};
   // keys in the Script box (K38): ↑ ↓ pick the line above or below, ⇧↑ ⇧↓ add lines, Return links them, Delete unlinks
   // the links on the picked lines (or the shot's last link when nothing is picked). Undo takes back a link or an unlink.

@@ -120,7 +120,7 @@
   // the Day Tracker's marks first (every shot of the scene cut from the film = Omitted; shots marked Not shot / done), else the takes.
   // The DPR's Script Progress and Scheduled Scenes only show it (GroveDPR reads logRows).
   const LOGST=['Complete','Part','Not shot','Omitted'];
-  function seqShots(d){const sd=SEQ&&SEQ.days&&SEQ.days[d];if(!sd)return [];return (sd.rows||[]).filter(r=>r.t==='SHOT'&&SEQ.shots[r.id]).map(r=>SEQ.shots[r.id])}
+  function seqShots(d){const sd=SEQ&&SEQ.days&&SEQ.days[d];if(!sd)return [];return window.GroveRev&&GroveRev.rows?GroveRev.rows(d).map(x=>x.sh).filter(Boolean):(sd.rows||[]).filter(r=>r.t==='SHOT'&&SEQ.shots[r.id]).map(r=>SEQ.shots[r.id])}
   function trackSt(d,sc){let L=null;try{L=tracked(d)?GroveLive.facts(d):null}catch(x){}if(!L)return null;const m=(L.by&&L.by[sc])||[];if(!m.length)return null;
     if(m.every(x=>x==='Cut'))return 'Omitted';if(!m.some(Boolean))return null;for(let i=0;i<m.length;i++)if(m[i]==='Cut')m[i]='Not shot';
     if(m.every(x=>x==='Not shot'))return 'Not shot';if(m.every(x=>x==='Shot'))return 'Complete';return m.some(x=>x==='Shot')?'Part':null}

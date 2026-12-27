@@ -47,6 +47,9 @@
   function has(d){const h=H();const r=h&&h.get('live~'+d);const o=r&&r.d;return !!(o&&(o.plan||o.rows||Object.keys(o.st||{}).length||Object.keys(o.ban||{}).length))}
   function put(d,o){const h=H();if(!h||!can('live'))return false;GroveTakes.sync(h,d,o);return h.put('live~'+d,{t:'live',ar:'live',w:['live'],d:o})}
   function mut(d,fn,quiet){if(!can('live')){toast('You can view the Day Tracker, not change it');return false}const o=rec(d);if(!o.plan){const p=planOf(d);if(!p){toast('This day has nothing scheduled yet');return false}o.plan=p}
+    // a day whose tracking began before Dec 26 keeps its shots as they are now, from its next change on
+    else if(!((DAYS[d]||{}).iso&&DAYS[d].iso<todayIso()))for(const r of o.plan.rows)if(r.kind==='SHOT'&&!r.scene&&!r.f){const x=window.GroveRev&&GroveRev.shotFor(d,r.k)||SEQ.shots[r.k];if(x)r.f=keepF(x)}
+   
     if(!o.rows)o.rows=o.plan.rows.map(r=>r.k);if(fn(o)===false)return false;put(d,o);if(!quiet)render();return true}
   const prioBlank=()=>({pri:{},minT:{},fb:{},fbm:{},prx:{}});
   function prio(){const h=H();const r=h&&h.get('prio');return Object.assign(prioBlank(),r&&r.d?clone(r.d):{})}
@@ -60,7 +63,7 @@
       for(const o of C.rows){if(o.stale)continue;if(o.r.t==='BAN'){rows.push({k:bk(o.r.label),kind:'BAN',label:o.r.label,move:!!(o.r.move||/MOVE/i.test(o.r.label)),ps:o.start,pt:o.tot});continue}
         if(!o.sh||o.missing)continue;const sh=o.sh;const first=!scs.includes(sh.sc);if(first)scs.push(sh.sc);
         const cat=isIns(sh)?'insert':first?'first':o.kind==='turn'?'turn':o.kind==='relight'||o.kind==='light'?'newL':'reframe';
-        rows.push({k:sh.id,kind:'SHOT',id:sh.id,sc:String(sh.sc),ps:o.start,pt:o.tot,v:o.v,lk:o.kind,nat:!!o.nat,cat,tk:sh.tk!==''&&sh.tk!=null?+sh.tk:defTk(),mv:mvMin(sh),nm:shotNm(sh),act:sh.act||'',cast:(sh.cast||[]).slice()})}
+        rows.push({k:sh.id,kind:'SHOT',id:sh.id,sc:String(sh.sc),ps:o.start,pt:o.tot,v:o.v,lk:o.kind,nat:!!o.nat,cat,tk:sh.tk!==''&&sh.tk!=null?+sh.tk:defTk(),mv:mvMin(sh),nm:shotNm(sh),act:sh.act||'',cast:(sh.cast||[]).slice(),f:keepF(sh)})}
       // SH1: a Schedule scene with nothing in the shooting order still comes onto the day, at its Schedule place
       try{for(const b of (window.GroveCall&&GroveCall.missing?GroveCall.missing(d,(E=>E&&E.L&&E.L[d]?E:null)(dayE())):[])){const lab=String(b.sc)+(b.pt?' pt '+b.pt:'');
         const prevSc=b.prevSc;let at=-1;for(let i=prevSc.length-1;i>=0&&at<0;i--)for(let j=rows.length-1;j>=0;j--)if(rows[j].sc===prevSc[i]){at=j+1;break}
@@ -71,10 +74,15 @@
       const label=t==='PREP'?'CREW CALL & SET UP':t==='MEAL'?'MEAL':t==='WRAP'?'WRAP':t==='MOVE'?(r.label||'COMPANY MOVE'):(r.label||t);
       rows.push({k:bk(label),kind:'BAN',label,move:t==='MOVE',ps:r.start,pt:r.dur})}
     return {call:M.crewCall!=null?Math.min(M.crewCall,rows.length?rows[0].ps:M.crewCall):(rows[0]?rows[0].ps:420),rows,seq:false}}
+  /* f (SP73): the shot as the plan had it. The tracker shows and times that, whatever changes on the Shot List or in its revisions, until Accept
+     on Plan Changed takes the new one, and then only for shots not started. A plan kept before Dec 26 has no f and reads the shot as it is */
+  const KF=[['type','Type'],['lens','Lens'],['rig','Rig'],['mv','Movement'],['light','Light'],['act','Action'],['cast','Cast'],['tk','Takes'],['sh','Shot']];
+  const keepF=sh=>{const o={};for(const [k] of KF)o[k]=clone(sh[k]??'');return o};
+  const fT=(k,v)=>k==='cast'?(v||[]).map(n=>CAST[n]?CAST[n].ch:castNo(n)).join(', '):Array.isArray(v)?v.join(', '):String(v??'');
   function planNow(d,o){return o.plan||planOf(d)}
 
   // ---------- one shot's facts
-  function shotOf(o,k,P){if(o.sh[k])return o.sh[k];const r=P&&P[k];if(r&&r.scene){const s=S[r.sc]||{};return {sc:r.sc,sh:'',act:s.syn||'',cast:(s.cast||[]).slice(),type:[],scene:true,lab:r.lab}}const live=SEQ.shots[k]||(window.GroveRev&&GroveRev.find(k));if(live)return live;if(r&&r.sc!=null){const b=typeof scBase==='function'?scBase(r.sc):String(r.sc);const nm=String(r.nm||'');return {sc:r.sc,sh:nm.startsWith(b)?nm.slice(b.length):nm,act:r.act||'',cast:(r.cast||[]).slice(),type:[],del:1}}return null}
+  function shotOf(o,k,P){if(o.sh[k])return o.sh[k];const r=P&&P[k];if(r&&r.scene){const s=S[r.sc]||{};return {sc:r.sc,sh:'',act:s.syn||'',cast:(s.cast||[]).slice(),type:[],scene:true,lab:r.lab}}const live=SEQ.shots[k]||(window.GroveRev&&GroveRev.find(k));if(r&&r.f&&r.kind==='SHOT')return Object.assign({},live||{id:k},{sc:r.sc},r.f);if(live)return live;if(r&&r.sc!=null){const b=typeof scBase==='function'?scBase(r.sc):String(r.sc);const nm=String(r.nm||'');return {sc:r.sc,sh:nm.startsWith(b)?nm.slice(b.length):nm,act:r.act||'',cast:(r.cast||[]).slice(),type:[],del:1}}return null}
   function nameOf(o,k,P){const st=o.st[k]||{};if(st.nm)return st.nm;const sh=shotOf(o,k,P);if(!sh)return 'Deleted Shot';if(sh.scene)return 'Sc '+sh.lab;if(sh.del&&!sh.sh)return `Sc ${sh.sc} · Deleted Shot`;return shotNm(sh)}
   function priOf(o,k,P){const st=o.st[k]||{};const sh=shotOf(o,k,P);if(!sh||sh.scene)return null;if(o.sh[k])return st.pri||o.sh[k].pri||'W';if(st.pri&&o._old)return st.pri;let p=prio().pri[k]||'W';
     // a shot that took another in is as important as the most important of the two
@@ -86,7 +94,7 @@
   function estNew(sh){const T=SEQ.t;return Math.round((T.light.reframe||0)+(T.block.reframe||0)+(T.reh.reframe||0)+seqTakes({type:(sh&&sh.type)||[],tk:null,reset:'Normal'}))}
   function plannedTakes(o,k,P){const st=o.st[k]||{};if(st.tkp!=null)return st.tkp;const r=P[k];if(r&&r.tk!=null)return r.tk;const sh=shotOf(o,k,P);if(!sh||sh.scene)return null;return sh.tk!==''&&sh.tk!=null?+sh.tk:defTk()}
   function estOf(o,k,P){const r=P[k];const st=o.st[k]||{};
-    if(r&&!r.scene){let t=r.pt;if(st.tkp!=null&&r.tk!=null){const sh=SEQ.shots[k]||{};t=t-seqTakes(Object.assign({},sh,{tk:r.tk}))+seqTakes(Object.assign({},sh,{tk:st.tkp}))}return Math.max(1,t)}
+    if(r&&!r.scene){let t=r.pt;if(st.tkp!=null&&r.tk!=null){const sh=shotOf(o,k,P)||{};t=t-seqTakes(Object.assign({},sh,{tk:r.tk}))+seqTakes(Object.assign({},sh,{tk:st.tkp}))}return Math.max(1,t)}
     if(r)return r.pt;const L=o.sh[k];if(!L)return estNew(SEQ.shots[k]);
     // merged / fallback: the longest of the shots it covers (my assumption); added: a reframe at the Timing page's minutes
     if(L.est!=null&&L.est!=='')return Math.max(1,+L.est);
@@ -110,7 +118,7 @@
     const nf=nowF();const live=isToday(d)&&nf>=pl.call-60&&nf<=end0+360?nf:null;let cur=pl.call;const rows=[];const now1=curKey(o,keys,P);
     for(const k of keys){const p=P[k];const ban=p&&p.kind==='BAN';const st=(ban?o.ban[k]:o.st[k])||{};
       const r={k,ban,p,st,label:ban?p.label:null,move:ban&&p.move};
-      if(!ban){r.sh=shotOf(o,k,P);if(!o.sh[k]&&window.GroveRev&&!(r.sh&&r.sh.scene)){const x=GroveRev.shotFor(d,k);if(x)r.sh=x}r.name=nameOf(o,k,P);r.live=!!o.sh[k];r.pri=priOf(o,k,P);r.scene=!!(r.sh&&r.sh.scene);r.live=!!o.sh[k];r.add=!!(o.sh[k]&&o.sh[k].add);r.owed=o.sh[k]&&o.sh[k].owed||((o.ow||{})[k]);r.ex=!!(o.sh[k]&&o.sh[k].ex);r.from=o.sh[k]&&o.sh[k].from||null;
+      if(!ban){r.sh=shotOf(o,k,P);if(!o.sh[k]&&!(p&&p.f)&&window.GroveRev&&!(r.sh&&r.sh.scene)){const x=GroveRev.shotFor(d,k);if(x)r.sh=x}r.name=nameOf(o,k,P);r.live=!!o.sh[k];r.pri=priOf(o,k,P);r.scene=!!(r.sh&&r.sh.scene);r.live=!!o.sh[k];r.add=!!(o.sh[k]&&o.sh[k].add);r.owed=o.sh[k]&&o.sh[k].owed||((o.ow||{})[k]);r.ex=!!(o.sh[k]&&o.sh[k].ex);r.from=o.sh[k]&&o.sh[k].from||null;
         r.gone=st.ns?'ns':st.abs?'abs':st.mrg?'mrg':null}
       if(r.gone){r.s=r.f=null;r.state='gone';rows.push(r);continue}
       const est=ban?(+p.pt||0):(st.trm!=null?Math.min(estOf(o,k,P),+st.trm):estOf(o,k,P));r.est=est;r.trm=!ban&&st.trm!=null?+st.trm:null;r.ps=p?p.ps:null;r.pf=p?p.ps+p.pt:null;
@@ -212,7 +220,7 @@
     const nm=nameOf(o,k,P);const letters=nm.startsWith(String(sh.sc))?nm.slice(String(sh.sc).length):nm;
     GroveTakes.cut(d,{s:k,sc:sh.sc,sh:letters,t,len});delete st.roll;delete st.rollM;delete st.rc}
   function nextLetter(sc){const used=new Set();const add=n=>{n=String(n||'');if(n)used.add(n)};
-    const B=typeof scBase==='function'?scBase:String;const b=B(sc);for(const s of Object.values(SEQ.shots))if(B(s.sc)===b)add(s.sh);
+    const B=typeof scBase==='function'?scBase:String;const b=B(sc);for(const s of Object.values(SEQ.shots))if(B(s.sc)===b)add(s.sh);if(window.GroveRev)GroveRev.letters(sc).forEach(add);
     for(const x of Object.values(prio().prx))if(B(x.sc)===b)add(x.sh);
     const h=H();if(h)for(const r of h.all('live'))for(const x of Object.values((r.d&&r.d.sh)||{}))if(B(x.sc)===b)add(x.sh);
     // after the last letter in use, never one with an I or an O in it
@@ -260,11 +268,13 @@
     const lk=r.p?sel('lk','Lighting',(A.lk?'':'<option value=""></option>')+LKS.map(([v,l])=>`<option value="${v}" ${v===A.lk?'selected':''}>${l}</option>`).join(''),A.lk!==P0.lk):'';
     const chg=A.ty!==P0.ty||A.rg!==P0.rg||A.lk!==P0.lk;
     return `<tr class="lv-ntr lv-asr"><td colspan="8"><span class="lv-ntk">As shot</span>${ty}${rg}${lk}${chg?'<span class="lv-ast">*</span>':''}</td></tr>`}
+  // what was shot another way than planned, one line a shot, for the DPR's Notes (SP82)
+  function asLines(d){if(!has(d))return [];const M=model(d);if(!M)return [];const LK=Object.fromEntries(LKS);return M.rows.filter(r=>!r.ban&&!r.scene&&r.sh&&r.state==='done').map(r=>{const P0=asPlan(r),A=asOf(r);const L=[['ty','Type'],['rg','Rig'],['lk','Lighting']].filter(([k])=>A[k]!==P0[k]).map(([k,n])=>{const t=v=>k==='lk'?LK[v]||v:v;return `${n} ${t(P0[k])||'None'} → ${t(A[k])||'None'}`});return L.length?{k:r.k,t:`${r.name} As Shot: ${L.join(', ')}`}:null}).filter(Boolean)}
   // the day as it was shot, for Shot List → Revisions (only once the day is over)
   function asShotRows(d){if(!has(d))return null;const M=model(d);if(!M||!afterDay(d,M))return null;const out=[];
-    for(const r of M.rows){if(r.ban||r.scene||!r.sh)continue;if(r.gone==='abs'||r.gone==='mrg')continue;const sh=r.sh;const A=asOf(r);
+    for(const r of M.rows){if(r.ban||r.scene||!r.sh)continue;const sh=r.sh;const A=asOf(r);const nmOf=k=>nameOf(M.o,k,M.P);const mg=r.gone==='abs'?nmOf(r.st.abs):r.gone==='mrg'?nmOf(r.st.mrg):'';const took=(r.from||[]).map(nmOf).concat(M.rows.filter(x=>x.gone==='abs'&&x.st.abs===r.k).map(x=>x.name));
       out.push({k:r.k,id:SEQ.shots[r.k]?r.k:null,name:r.name,sc:String(sh.sc),act:sh.act||'',cast:(sh.cast||[]).slice(),ty:A.ty,rg:A.rg,lk:A.lk,lens:sh.lens||'',mv:(sh.mv||[]).join(', '),light:sh.light||'',
-        tk:r.state==='done'?r.tc:null,ns:r.gone==='ns',add:!SEQ.shots[r.k]||r.add||r.ex,from:r.from?r.from.map(x=>nameOf(M.o,x,M.P)):null})}
+        tk:r.state==='done'?r.tc:null,ns:r.gone==='ns',mg,/* planned before the day, on the Shot List or in its revision, isn't Added (SP77); neither is one that others were merged into */add:!mg&&!took.length&&(!SEQ.shots[r.k]&&!(r.p&&!r.p.x)||r.add||r.ex),from:took.length?took:null})}
     return out}
   // ---------- the account's Pace Record: this production's pace, saved into each Owner's own account
   const LKID={light:['newL','natNew'],turn:['turn','natTurn'],relight:['relight','relight'],reframe:['reframe','natReframe'],insert:['insert','natInsert']};
@@ -324,7 +334,7 @@
   function scriptHTML(d,M,ph){const LP=window.GroveLinedPrint;if(!LP)return '';const scs=GroveSides.dayScenes(d);if(!scs.length)return '';
     const c=M.cur&&!M.cur.ban?M.cur:M.rows.find(r=>r.state==='next'&&!r.ban);const auto=c&&c.sh?String(c.sh.sc):scs[0];if(scrSc&&scrFor!==(c?c.k+c.state:''))scrSc=null;const sc=scrSc&&scs.includes(scrSc)?scrSc:auto;
     const shots=LP.dayShots(d);const hi=c&&c.sh&&c.sh.id&&shots.some(x=>x.id===c.sh.id)?c.sh.id:null;
-    const pages=[];for(const [pg,list] of LP.pageMap())if(list.some(x=>x.sc===LP.canon(sc)))pages.push(...LP.scriptPages(pg,list,{inSet:x=>scs.includes(x),shots,label:'',hi,screen:true}));
+    const pages=[];for(const [pg,list] of LP.pageMap(scs))if(list.some(x=>x.sc===LP.canon(sc)))pages.push(...LP.scriptPages(pg,list,{inSet:x=>scs.includes(x),shots,label:'',hi,screen:true}));
     const sel=scs.length>1?`<select class="lv-sel" aria-label="Scene" onchange="GroveLive.scrSc(this.value)">${scs.map(x=>`<option value="${e(x)}" ${x===sc?'selected':''}>Sc ${e(x)}</option>`).join('')}</select>`:`<b>Sc ${e(sc)}</b>`;
     return `<div class="lv-card lv-scr${ph?' ph':''}"><h3><span>Script</span><span class="lv-scb">${sel}<button class="lv-b" onclick="GroveLinedPrint.print(${d})">Print</button><button class="lv-x" aria-label="Close the script" onclick="GroveLive.script()">×</button></span></h3>
       <div class="lv-scbody" data-k="${e(sc)}|${e(hi||'')}">${LP.css}${pages.length?pages.map(p=>`<div class="lv-scp">${p}</div>`).join(''):'<div class="lv-c" style="padding:12px">No script text for this scene.</div>'}</div></div>`}
@@ -601,7 +611,7 @@
     const seg=(s)=>s.ex?'<span class="lv-seg"><span class="on">If time</span></span>':`<span class="lv-seg">${['E','W','I'].map(p=>`<span class="${(Q.pri[s.id]||'W')===p?'on':''}" ${ed?`onclick="GroveLive.pri(${a(s.id)},'${p}')"`:''}>${PRI[p]}</span>`).join('')}</span>`;
     let h=`<div class="lv-wrap" style="max-width:1080px"><div class="ph1"><h1>Priorities</h1></div><div class="lv-cnt">${['E','W','I'].map(p=>`<span>${P_(p)} ${cnt[p]}</span>`).join('')}<span style="flex:1"></span><span class="lv-lnk" onclick="GroveLive.prAll(1)">Open all</span><span class="lv-lnk" onclick="GroveLive.prAll(0)">Close all</span></div>
       <table class="lv-t"><thead><tr><th style="width:96px">Shot</th><th>Action On Screen</th><th style="width:250px">Priority</th><th class="r" style="width:96px">Min. Takes</th><th class="r" style="width:160px"></th></tr></thead><tbody>`;
-    for(const sc of scs){const L=by[sc].sort((x,y)=>String(x.sh).localeCompare(String(y.sh),undefined,{numeric:true}));const open=!!prOpen[sc];const s=S[sc]||{};let col='#fff';try{col=stripColor(s)}catch(x){}
+    for(const sc of scs){const L=by[sc].sort((x,y)=>shCmp(x.sh,y.sh));const open=!!prOpen[sc];const s=S[sc]||{};let col='#fff';try{col=stripColor(s)}catch(x){}
       const nE=L.filter(x=>!x.ex&&(Q.pri[x.id]||'W')==='E').length;
       h+=`<tr class="lv-scr" onclick="GroveLive.prTog(${a(sc)})"><td colspan="5" style="background:${e(col)}"><span class="lv-chev">${open?'▾':'▸'}</span>Sc ${e(sc)}${s.ie||s.set?' · '+e([s.ie,s.set].filter(Boolean).join(' ')):''}${s.dn?' · '+e(s.dn):''}<span style="float:right">${plural(L.length,'shot')}${open?'':' · '+nE+' Essential'}</span></td></tr>`;
       if(!open)continue;
@@ -631,11 +641,12 @@
     for(const [k,r] of B)if(!A.has(k)&&!(o.rows||[]).includes(k)&&!(o.rm||[]).includes(k))L.push(`${nm(r)} · Added${r.kind==='BAN'?' · '+dur(r.pt):''}`);
     for(const [k,r] of A)if(!B.has(k)&&free(k)&&!(o.rm||[]).includes(k))L.push(`${nm(r)} · Taken Off`);
     for(const [k,r] of B){const w=A.get(k);if(w&&free(k)&&(r.kind==='BAN'||r.scene)&&Math.abs((+r.pt||0)-(+w.pt||0))>=1&&!(/^WRAP/i.test(r.label||'')))L.push(`${nm(r)} · ${dur(w.pt)} → ${dur(r.pt)}`)}
+    const FL=[];for(const [k,r] of B){const w=A.get(k);if(!w||!free(k)||!r.f||!w.f)continue;for(const [f,n2] of KF){const x=fT(f,w.f[f]),y=fT(f,r.f[f]);if(x!==y)FL.push(`${nm(w)} · ${n2} ${x||'None'} → ${y||'None'}`)}}L.push(...FL);
     const ord=X=>[...X.keys()].filter(k=>A.has(k)&&B.has(k)&&free(k)).join('|');if(ord(A)!==ord(B))L.push('Shooting Order');
-    if(!L.length)return null;const sig=JSON.stringify([n.call,n.rows.map(r=>[r.k,r.kind==='BAN'||r.scene?Math.round(+r.pt||0):0])]);if(o.ig===sig)return null;return {L,plan:n,sig}}
+    if(!L.length)return null;const sig=JSON.stringify([n.call,n.rows.map(r=>[r.k,r.kind==='BAN'||r.scene?Math.round(+r.pt||0):0])].concat(FL.length?[FL]:[]));if(o.ig===sig)return null;return {L,plan:n,sig}}
   // recorded times never move: what has started stays where it is, what's left takes the new order, and what was added on the day stays after what it followed
   function applyPlan(d,o,p){const M=model(d,o);const was=M.rows.map(r=>r.k),started=M.rows.filter(r=>r.state!=='next').map(r=>r.k);const N=new Map(p.plan.rows.map(r=>[r.k,r]));
-    const rows=p.plan.rows.concat(o.plan.rows.filter(r=>!N.has(r.k)&&(r.x||started.includes(r.k)||(o.sh||{})[r.k])));
+    const W=new Map(o.plan.rows.map(r=>[r.k,r]));const rows=p.plan.rows.map(r=>r.kind==='SHOT'&&started.includes(r.k)&&W.get(r.k)||r).concat(o.plan.rows.filter(r=>!N.has(r.k)&&(r.x||started.includes(r.k)||(o.sh||{})[r.k])));
     const L=started.concat(p.plan.rows.map(r=>r.k).filter(k=>!started.includes(k)&&!(o.rm||[]).includes(k)));const old=new Set(o.plan.rows.filter(r=>!r.x).map(r=>r.k));
     was.forEach((k,i)=>{if(L.includes(k)||old.has(k)&&!N.has(k))return;let j=i-1;while(j>=0&&!L.includes(was[j]))j--;L.splice(j<0?started.length:L.indexOf(was[j])+1,0,k)});
     o.plan=Object.assign({},p.plan,{rows});o.rows=L;delete o.ig}
@@ -886,7 +897,7 @@ h1 .lv-ipop{font-size:13px}.lv-steps .lv-iw{margin-left:2px}.lv-steps .lv-ipop{l
     script(){scr=!scr;info=null;render()},scrSc(v){scrSc=String(v);const M=model(day);const c=M&&(M.cur&&!M.cur.ban?M.cur:M.rows.find(r=>r.state==='next'&&!r.ban));scrFor=c?c.k+c.state:'';render()},ntTog(){ntOpen=!ntOpen;render()},
     asSet(d,k,f,v){mut(d,o=>{const M=model(d,o);const r=M&&M.rows.find(x=>x.k===k);if(!r)return false;const P0=asPlan(r);const st=o.st[k]=Object.assign({},o.st[k]||{});const A=Object.assign({},st.as||{});
       if(String(v)===String(P0[f]))delete A[f];else A[f]=String(v);if(Object.keys(A).length)st.as=A;else delete st.as})},
-    asShot(d){return asShotRows(d)},snap,keyCrew,
+    asShot(d){return asShotRows(d)},asLines,snap,keyCrew,
     fromRecord(L,from){if(!can('seq')){toast('Changing Timing needs Edit on the Sequencer');return}recDlg={L,from,on:{}};modal(recHTML())},
     recTick(id,v){if(recDlg)recDlg.on[id]=!!v},
     recApply(){if(!recDlg)return;let n=0;for(const x of recDlg.L){if(recDlg.on[x.id]===false||curOf(x.id)==null)continue;setOf(x.id,x.id==='reset'?Math.round(x.v*2)/2:Math.round(x.v));n++}

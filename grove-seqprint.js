@@ -35,7 +35,7 @@
   // order: 'shoot' (each day) · 'story' (each day, by scene then shot) · 'storyall' (every chosen day in one list)
   function rowsOf(d,story){const C=seqCalc(d);let rows=C.rows.filter(o=>!o.missing&&(!story||o.sh)).map(o=>Object.assign({d},o));
     if(story)rows.sort(storyCmp);return {C,rows}}
-  const storyCmp=(a,b)=>scCmp(a.sh.sc,b.sh.sc)||String(a.sh.sh).localeCompare(String(b.sh.sh),undefined,{numeric:true})||a.d-b.d;
+  const storyCmp=(a,b)=>scCmp(a.sh.sc,b.sh.sc)||shCmp(a.sh.sh,b.sh.sh)||a.d-b.d;
   const PREP=/CREW CALL|WRAP/i;
   const ARROW=w=>`<svg width="${w}" height="${w}" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 28V14a10 10 0 0 1 20 0v14"></path><path d="M21 23l5 5 5-5"></path></svg>`;
   function seqTable(rows,m){const c=cfg(),land=m.land,story=m.story,all=m.all;
@@ -45,14 +45,14 @@
       :{'Day':4,'#':3,'Slugline':11,'D/N':9.5,'Sc / Shot':6,'Type':7.5,'Lens':5.5,'Rig':7.5,'Light':6.5,'Mvmt.':8,'Est. Start':8,'Dur.':5.5,'Est. Dur.':6};
     const used=K.reduce((a,k)=>a+(W[k]||0),0);const di=K.indexOf('Action on Screen');
     let b='';for(const o of rows){
-      if(o.stale)continue;if(o.r.t==='BAN'){const tail=(story?0:1)+1+(land?1:0);b+=`<tr class="sqban${PREP.test(o.r.label)?' prep':''}"><td colspan="${K.length-tail}"${o.r.scn&&S[o.r.scn]?` style="background:${stripColor(S[o.r.scn])};color:#000"`:''}>${o.r.scn&&S[o.r.scn]?esc(['Sc '+o.r.scn,S[o.r.scn].ie,S[o.r.scn].set,S[o.r.scn].dn].filter(Boolean).join(' · ')):esc(o.r.label)}</td>${story?'':`<td class="r"><b>${clock(o.start)}</b></td>`}<td class="r"><b>${hm(o.tot)}</b></td>${land?'<td></td>':''}</tr>`;continue}
+      if(o.stale)continue;if(o.r.t==='BAN'){const tail=(story?0:1)+1+(land?1:0);b+=`<tr class="sqban${PREP.test(o.r.label)?' prep':''}"><td colspan="${K.length-tail}"${o.r.scn&&S[o.r.scn]?` style="background:${stripColor(S[o.r.scn])};color:#000"`:''}>${o.r.scn&&S[o.r.scn]?esc(['Sc '+o.r.scn,S[o.r.scn].ie,S[o.r.scn].set,S[o.r.scn].dn].filter(Boolean).join(' · ')):esc(o.r.label)}</td>${story?'':`<td class="r"><b>${clock(o.start)}</b></td>`}<td class="r"><b>${hm(o.dt)}</b></td>${land?'<td></td>':''}</tr>`;continue}
       const x=o.sh,s=S[x.sc]||{};const col=S[x.sc]?`background:${stripColor(s)};color:#000`:'';
       const dn=c.dn?dnTxt(x):'',nt=String(x.notes||'').trim();
       const lt=`${o.L?`<span class="sqlid${SEQ.key[o.L]&&SEQ.key[o.L].nat?' nat':''}">${esc(o.L)}</span>`:''}${o.kind==='turn'?`<span class="sqtn" title="Turnaround">${ARROW(15)}</span>`:''}`;
       const desc=`${esc(x.act||'')}${land?'':`${x.cast&&x.cast.length?`<div class="cs">${castTxt(x)}</div>`:''}${dn?`<div class="dn">${dn}</div>`:''}${nt?`<div class="dn"><b>Notes:</b> ${esc(nt)}</div>`:''}`}`;
       const cell={'Day':`<td><b>${o.d}</b></td>`,'#':`<td>${o.num}</td>`,'Slugline':`<td style="${col}">${slug(s)}</td>`,'D/N':`<td style="${col}">${esc(s.dn||'')}</td>`,'Sc / Shot':`<td style="${col}"><b>${esc(x.sc)}${esc(x.sh)}</b></td>`,
         'Type':`<td class="k">${esc((x.type||[]).join(', '))}</td>`,'Lens':`<td class="k">${esc(x.lens||'')}</td>`,'Rig':`<td class="k">${esc(o.R||'')}</td>`,'Light':`<td class="k lt2">${lt}</td>`,'Mvmt.':`<td class="k">${esc((x.mv||[]).join(', '))}</td>`,
-        'Action on Screen':`<td class="ds">${desc}</td>`,'Cast':`<td>${castTxt(x)}</td>`,'Dept.':`<td class="dn">${dn}</td>`,'Est. Start':`<td class="r"><b>${clock(o.start)}</b></td>`,'Dur.':`<td class="r"><b>${hm(o.tot)}</b></td>`,'Est. Dur.':`<td class="r"><b>${hm(o.tot)}</b></td>`,'Notes':`<td>${esc(nt)}</td>`};
+        'Action on Screen':`<td class="ds">${desc}</td>`,'Cast':`<td>${castTxt(x)}</td>`,'Dept.':`<td class="dn">${dn}</td>`,'Est. Start':`<td class="r"><b>${clock(o.start)}</b></td>`,'Dur.':`<td class="r"><b>${hm(o.dt)}</b></td>`,'Est. Dur.':`<td class="r"><b>${hm(o.dt)}</b></td>`,'Notes':`<td>${esc(nt)}</td>`};
       b+=`<tr class="sqshot">${K.map(k=>cell[k]).join('')}</tr>`}
     return `<table class="sqpt ${land?'land':'port'}"><colgroup>${K.map(k=>`<col style="width:${W[k]!=null?W[k]:Math.max(12,100-used)}%">`).join('')}</colgroup><thead><tr>${K.map(k=>`<th${/Start|Dur/.test(k)?' class="r"':''}>${k==='Action on Screen'&&!land?'Action on Screen<span class="sub">Cast · Dept. · Notes</span>':k}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table>`}
   function daysRep(){const c=cfg(),ks=Object.keys(DAYS).map(Number).sort((a,b)=>a-b),land=c.dayOri==='landscape',ds=pDays();
@@ -62,7 +62,7 @@
     const story=c.order==='story',tl=story?'Story Order':'Shooting Order';
     return ds.map((d,i)=>{const {C,rows}=rowsOf(d,story),D=DAYS[d]||{};
       const info=crew().concat([`Crew Call: <b>${clock(C.call)}</b>`,`Shots: ${C.n}`,`Day ends: <b>${clock(C.end)}</b>`,`Turnarounds: ${C.turns}`,`Rig changes: ${C.rigs}`]).join('   ·   ');
-      return (i?'<div class="prbreak"></div>':'')+head(`${esc(PROD.title)} · Day ${d} of ${ks.length}${D.date?' — '+esc(D.date):''}`,`Shotlist Sequence (${tl})`,info)+seqTable(rows,{land,story})}).join('')}
+      return (i?'<div class="prbreak"></div>':'')+head(`${esc(PROD.title)} · Day ${d} of ${ks.length}${D.date?' — '+esc(D.date):''}`,`Shotlist Sequence (${tl})${window.GroveRev&&GroveRev.name(d)?' · '+GroveRev.name(d):''}`,info)+seqTable(rows,{land,story})}).join('')}
 
   // ---- lined script: the whole script, every page, in Script Desk's frame with each shot's color, underlined words and lane
   function linedRep(){const h=window.GroveLinedPrint?GroveLinedPrint.all():'';
@@ -79,7 +79,7 @@
         ${rows?`<table class="sqpt lpt"><thead><tr><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead><tbody>${rows}</tbody></table>`:''}</div>`};
     const ds=c.lpOrd==='shoot'?pDays():[];
     let h;
-    if(ds.length){const grp=ds.map(d=>{const seen=[],sh={};for(const r of (seqDayOf(d).rows||[])){if(r.t!=='SHOT')continue;const x=SEQ.shots[r.id];if(!x||!x.light||!SEQ.key[x.light])continue;if(!seen.includes(x.light))seen.push(x.light);(sh[x.light]=sh[x.light]||[]).push(x)}return {d,seen,sh}});
+    if(ds.length){const grp=ds.map(d=>{const seen=[],sh={};for(const {sh:x} of (window.GroveRev?GroveRev.rows(d):(seqDayOf(d).rows||[]).map(r=>({sh:r.t==='SHOT'?SEQ.shots[r.id]:null})))){if(!x||!x.light||!SEQ.key[x.light])continue;if(!seen.includes(x.light))seen.push(x.light);(sh[x.light]=sh[x.light]||[]).push(x)}return {d,seen,sh}});
       const n=new Set(grp.flatMap(g=>g.seen)).size;
       h=head(`${esc(PROD.title)} · Lighting Plan`,`Shooting order · ${ds.length===1?'Day '+ds[0]:'Days '+ds[0]+'–'+ds.at(-1)} · ${n} Light ID${n===1?'':'s'}`);
       if(!n)h+='<p class="sqnone">No Light IDs in these days’ shooting order yet.</p>';

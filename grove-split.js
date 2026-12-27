@@ -141,7 +141,7 @@
 
   // which pages belong to which tool: picking another page of a split's tool from its side menu ends the split;
   // leaving the tool keeps it for coming back
-  const TOOLPAGES={seq:['Shot List','Priorities','Lighting Plan','Owed','Day Shooting Order','Scene Totals','Equipment','Timing','Checks','Printouts'],
+  const TOOLPAGES={seq:['Shot List','Priorities','Lighting Plan','Owed','Day Shooting Order','Scene Totals','Equipment','Timing','Checks','Versions & History','Printouts'],
     sched:['Setup','Scene Data','Elements','Schedule','Versions & History','Rules & Validation','Print & Reports','Strip Colors','Layouts'],
     sb:['Moodboard','Storyboard','Animatic','Key Frames','Print'],call:['Days','Reminders','Travel','Sheet Layout','Sent Versions']};
   const _r=render;render=function(){if(typeof PROD!=='undefined'&&PROD&&SP&&typeof page!=='undefined'){const t=window.GroveBoard&&GroveBoard.tool();

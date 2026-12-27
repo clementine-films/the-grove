@@ -3,7 +3,8 @@
    A heading is read from its end backwards, so writers' own formats all land the same way:
      INT. KITCHEN - NIGHT (FLASHBACK) · EXT. PARK - FLASHBACK - DAY · INT. HOUSE (1985) - DAY · INT. CAR - CONTINUOUS
      INT. SARAH'S APARTMENT - KITCHEN - LATER THAT NIGHT · EXT. STREET - DAY/MONTAGE · INTERCUT - PHONE CONVERSATION
-   Returns {ie, set, tod, rel, mods} (and other: {ie, set, tod} when the heading names an intercut's other set):
+   Returns {ie, set, tod, rel, mods} (and other: {ie, set, tod} when the heading names an intercut's other set; and day, the script
+   day a heading prints, "(DAY 1)" -> "1", "(NIGHT 2)" -> "Night 2"):
      tod  the time of day only (a palette row: MORNING, DAY, AFTERNOON, LATE AFTERNOON, SUNSET, EVENING, NIGHT, SUNRISE,
           DAWN, DUSK, MAGIC HOUR), '' when the heading has none
      rel  CONTINUOUS / LATER / SAME / MOMENTS LATER … (the scene takes the time of day of the scene before)
@@ -30,10 +31,12 @@
     for(const [re,v] of TOD)if(re.test(t))return v;return ''}
   function modOf(t){t=clean(t);for(const [re,v] of MOD)if(re.test(t))return typeof v==='function'?v(t):v;return ''}
   // one trailing piece → what it holds, or null when it's part of the set
-  function classify(seg){const out={tod:'',rel:'',mods:[]};
+  function classify(seg,par){const out={tod:'',rel:'',mods:[]};
     const parts=clean(seg).split(/\s*\/\s*|\s*\(\s*|\s*\)\s*|\s*,\s*|\s*\+\s*|\s+&\s+/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return null;
     for(const p of parts){const t=todOf(p);if(t){if(!out.tod)out.tod=t;continue}if(REL.test(p)){if(!out.rel)out.rel=p.replace(/^CONT(\.|'D|INUED)?$/,'CONTINUOUS');continue}
       const m=modOf(p);if(m){if(!out.mods.includes(m))out.mods.push(m);continue}
+      // the script day, printed after the time of day: "INT. DINER - DAY (DAY 1)", "(D1)", "NIGHT 2"
+      const sd=p.match(/^(?:SCRIPT )?(DAY|NIGHT|D|N)[ #]*(\d{1,3})$/);if(sd&&(par||sd[1].length>1)){const nt=sd[1][0]==='N';if(!out.day){out.day=(nt?'Night ':'')+sd[2];out.dayT=nt?'NIGHT':'DAY'}continue}
       // "LATER THAT NIGHT", "NIGHT - LATER"
       const lt=p.match(/^(LATER|MOMENTS LATER|EARLIER|THE NEXT|NEXT)\b.*?\b(MORNING|DAY|AFTERNOON|EVENING|NIGHT)$/);if(lt){out.tod=out.tod||todOf(lt[2]);continue}
       return null}
@@ -52,9 +55,10 @@
     for(let g=0;g<12&&r;g++){const pm=r.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(pm&&pm[1].trim()){segs.unshift({t:pm[2],par:1});r=pm[1].trim();continue}
       const k=Math.max(r.lastIndexOf(' - '),r.lastIndexOf(' – '),r.lastIndexOf(' — '),r.lastIndexOf(' -- '));
       if(k>0){segs.unshift({t:r.slice(k).replace(/^\s*(--|[-–—])\s*/,'')});r=r.slice(0,k).trim();continue}break}
-    let set=r;const res={ie,set:'',tod:'',rel:'',mods:[]};const keep=[];
+    let set=r,dayT='';const res={ie,set:'',tod:'',rel:'',mods:[]};const keep=[];
     // walk from the end: known pieces are taken, the first unknown one and everything before it is the set
-    let i=segs.length-1;for(;i>=0;i--){const c=classify(segs[i].t);if(!c)break;if(c.tod&&!res.tod)res.tod=c.tod;if(c.rel&&!res.rel)res.rel=c.rel;for(const md of c.mods)if(!res.mods.includes(md))res.mods.unshift(md)}
+    let i=segs.length-1;for(;i>=0;i--){const c=classify(segs[i].t,segs[i].par);if(!c)break;if(c.tod&&!res.tod)res.tod=c.tod;if(c.rel&&!res.rel)res.rel=c.rel;if(c.day&&!res.day){res.day=c.day;dayT=c.dayT}for(const md of c.mods)if(!res.mods.includes(md))res.mods.unshift(md)}
+    if(res.day&&!res.tod&&!res.rel)res.tod=dayT;
     for(let j=0;j<=i;j++)keep.push(segs[j].par?'('+segs[j].t+')':segs[j].t);
     // no INT/EXT and the first piece is itself a known one ("FLASHBACK", "MONTAGE - VARIOUS", "INTERCUT - PHONE")
     if(!ie){const c=classify(set);if(c){if(c.tod&&!res.tod)res.tod=c.tod;if(c.rel&&!res.rel)res.rel=c.rel;res.mods=c.mods.concat(res.mods.filter(z=>!c.mods.includes(z)));set=''}}
@@ -65,7 +69,7 @@
      Read as its own scene when it carries a scene number or a title; a bare "MONTAGE:" inside a scene stays a line of that scene.
      Returns {x, num} (the heading without its numbers) or null. */
   function montageHead(line){const s=String(line||'').replace(/\s+/g,' ').trim();if(!s||s!==s.toUpperCase())return null;
-    const m=s.match(/^(?:(\d+[A-Z]{0,2})\.?\s+)?((?:MONTAGE|SERIES OF SHOTS)(?:\s*(?:-|–|—|--|:)\s*(.*?))?)(?:\s+(\d+[A-Z]{0,2})\.?)?$/);if(!m)return null;
+    const m=s.match(/^(?:([A-Z]{0,2}\d+[A-Z]{0,2})\.?\s+)?((?:MONTAGE|SERIES OF SHOTS)(?:\s*(?:-|–|—|--|:)\s*(.*?))?)(?:\s+([A-Z]{0,2}\d+[A-Z]{0,2})\.?)?$/);if(!m)return null;
     if(m[1]&&m[4]&&m[1]!==m[4])return null;const num=m[1]||m[4]||'',title=String(m[3]||'').replace(/[:.]$/,'').trim();if(!num&&!title)return null;
     return {x:m[2].replace(/\s*:\s*$/,'').trim(),num};}
   // display: "Flashback", "Intercut · Phone", "Series of Shots"

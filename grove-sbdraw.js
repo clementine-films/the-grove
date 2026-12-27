@@ -114,7 +114,9 @@
   async function flatten(st,ar,o){o=o||{};const {w,h}=size(ar);const L=(st&&st.layers)||[];await ready(L);const out=tmp(w,h);const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);
     const cv=tmp(w,h);for(const l of L){if(l.vis===false||!(l.ops||[]).length)continue;play(cv,l);x.save();x.globalAlpha=l.op==null?1:l.op;x.drawImage(cv,0,0);x.restore()}
     drawArrow(x,st&&st.arrow,w,h);if(!o.max||o.max>=w)return out;const k=o.max/w;const s=tmp(o.max,Math.round(h*k));const sx=s.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(out,0,0,s.width,s.height);return s}
-  function jpeg(cv,limit){for(const q of [0.86,0.8,0.72,0.64,0.55]){const u=cv.toDataURL('image/jpeg',q);if(u.length<=(limit||420000))return u}return cv.toDataURL('image/jpeg',0.45)}
+  function jpeg(cv,limit){for(const q of [0.86,0.8,0.72,0.64,0.55]){const u=cv.toDataURL('image/jpeg',q);if(u.length<=(limit||420000))return u}
+    // still too big at the lowest quality worth looking at: the picture gets smaller, not blurrier, until it fits (SP115)
+    let c=cv;for(let i=0;i<8;i++){const s=tmp(Math.max(200,Math.round(c.width*.82)),Math.max(120,Math.round(c.height*.82))),x=s.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,s.width,s.height);c=s;for(const q of [0.72,0.6]){const u=c.toDataURL('image/jpeg',q);if(u.length<=(limit||420000))return u}}return c.toDataURL('image/jpeg',0.45)}
 
   // ============================================================ the editor
   const TOOLS=[['pen','Pen'],['pencil','Pencil'],['marker','Marker'],['eraser','Eraser'],['fill','Fill bucket'],['sel','Select · move, scale, rotate'],null,['line','Line'],['box','Box'],['ell','Ellipse'],['fig','Figure'],['arrow','Movement Arrow'],['photo','Photo Underneath']];
@@ -224,7 +226,10 @@
   const pt=ev=>{const r=ED.ov.getBoundingClientRect();return [(ev.clientX-r.left)*ED.w/r.width,(ev.clientY-r.top)*ED.h/r.height]};
   const prs=ev=>ev.pointerType==='pen'||ev.pointerType==='touch'&&ev.pressure>0&&ev.pressure!==0.5?Math.round(Math.max(0.05,Math.min(1,ev.pressure||0.5))*100):50;
   let P=null;
-  function down(ev){if(!ED||ev.button>0)return;ev.preventDefault();try{ED.ov.setPointerCapture(ev.pointerId)}catch(x){}const [x,y]=pt(ev);const t=ED.tool;
+  /* one stroke belongs to one pointer (SP60). Once an Apple Pencil has drawn here, a finger or a palm doesn't draw; a palm that landed first gives
+     way to the Pencil and leaves nothing behind */
+  let PID=null,PT='',penAt=0;
+  function down(ev){if(!ED||ev.button>0)return;if(ev.pointerType==='pen')penAt=Date.now();else if(ev.pointerType==='touch'&&penAt){ev.preventDefault();return}if(P){if(ev.pointerId===PID)return;if(ev.pointerType==='pen'&&PT==='touch')dropStroke();else{ev.preventDefault();return}}PID=ev.pointerId;PT=ev.pointerType;ev.preventDefault();try{ED.ov.setPointerCapture(ev.pointerId)}catch(x){}const [x,y]=pt(ev);const t=ED.tool;
     if(t==='photo'){if(!ED.layers[0].ops.length&&window.GroveSB)GroveSB.photoPick();return}
     if(t==='sel'){const s=ED.sel;if(s){const hd=hit(s,x,y);if(hd){P={k:'xf',hd,x0:x,y0:y,s0:Object.assign({},s)};return}commitSel()}P={k:'band',x0:x,y0:y};ED.live={band:[x,y,x,y]};draw();return}
     if(t==='fill'){const i=ED.act;push();const o={k:'f',c:ED.c,x:Math.round(x),y:Math.round(y)};ED.layers[i].ops.push(o);drawOp(ED.cvs[i].getContext('2d'),o);changed();return}
@@ -245,7 +250,9 @@
       const t=tmp(bw,bh),y=t.getContext('2d');y.drawImage(P.sheet,bx,by,bw,bh,0,0,bw,bh);if(o.t==='pencil'){y.globalCompositeOperation='destination-in';y.fillStyle=grain(y);y.translate(-(bx%96),-(by%96));y.fillRect(bx%96,by%96,bw,bh)}
       x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(bx,by,bw,bh);x.drawImage(P.base,bx,by,bw,bh,bx,by,bw,bh);x.globalAlpha=o.t==='pencil'?0.9:0.42;x.drawImage(t,bx,by);x.restore();return}
     const n=o.p.length;if(n<6){stroke(x,o);return}stroke(x,{k:'s',t:o.t,c:o.c,w:o.w,p:o.p.slice(n-6)})}
-  function move(ev){if(!ED||!P)return;const evs=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];const [x,y]=pt(ev);
+  // a stroke given up: the layer as it was before it, and no step of Undo
+  function dropStroke(){const p=P;P=null;ED.live=null;if(p&&p.k==='s'&&ED.undo.length){const s=JSON.parse(ED.undo.pop());ED.layers=norm(s.layers);ED.arrow=s.arrow||null;replayAll()}draw()}
+  function move(ev){if(!ED||!P||ev.pointerId!==PID)return;const evs=ev.getCoalescedEvents?ev.getCoalescedEvents():[ev];const [x,y]=pt(ev);
     if(P.k==='s'){for(const e2 of (evs.length?evs:[ev])){const [a,b]=pt(e2);const p=P.o.p;const lx=p[p.length-3],ly=p[p.length-2];if(Math.hypot(a-lx,b-ly)<1.5)continue;p.push(Math.round(a),Math.round(b),prs(e2));if(!P.base)paintLive(P)}draw();return}
     if(P.k==='band'){ED.live.band=[P.x0,P.y0,x,y];draw();return}
     if(P.k==='shape'){let x2=x,y2=y;if(ev.shiftKey&&ED.live.shape.k!=='line'){const d=Math.max(Math.abs(x-P.x0),Math.abs(y-P.y0));x2=P.x0+Math.sign(x-P.x0||1)*d;y2=P.y0+Math.sign(y-P.y0||1)*d}ED.live.shape.a=[P.x0,P.y0,x2,y2];draw();return}
@@ -255,7 +262,7 @@
   function arrowFrom(x0,y0,x,y){if(Math.hypot(x-x0,y-y0)<12)return ED.arrow;
     if(ED.am==='cam'){let a=Math.atan2(y-y0,x-x0)*180/Math.PI;a=Math.round(a/45)*45;return {k:'cam',d:(a+360)%360}}
     const r=v=>Math.round(v*1000)/1000;return {k:'subj',a:[r(x0/ED.w),r(y0/ED.h),r(x/ED.w),r(y/ED.h)]}}
-  function up(ev){if(!ED||!P)return;const p=P;P=null;setTimeout(()=>{if(window.GroveSB)GroveSB.afterDraw()},0);const [x,y]=ev.type==='lostpointercapture'?[p.x0||0,p.y0||0]:pt(ev);
+  function up(ev){if(!ED||!P||ev.pointerId!=null&&ev.pointerId!==PID)return;const p=P;P=null;setTimeout(()=>{if(window.GroveSB)GroveSB.afterDraw()},0);const [x,y]=ev.type==='lostpointercapture'?[p.x0||0,p.y0||0]:pt(ev);
     if(p.k==='s'){ED.layers[p.i].ops.push(p.o);
       // the finished stroke is laid once in full, exactly as it will be drawn from now on
       if(p.base){const x=ED.cvs[p.i].getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,ED.w,ED.h);x.drawImage(p.base,0,0);stroke(x,p.o);p.base=p.sheet=null}changed();return}

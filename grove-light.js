@@ -27,10 +27,12 @@
 
   // ---- power: each Light ID is lit on its own, so % is per Light ID against 80% of the circuit
   function power(){const out=[];for(const id in SEQ.pwr||{}){const p=SEQ.pwr[id];const lim=(+p.a||0)*0.8*(+p.v||120);const lines=[];
-      for(const L of order()){const k=SEQ.key[L];if(k.nat)continue;const fx=[];let w=0;
+      for(const L of order()){const k=SEQ.key[L];/* natural light can still have a bounce light or a practical plugged in (SP48) */const fx=[];let w=0;
         for(const r of k.rows||[])if(r.pwr===id)for(const f of r.fix||[]){if(f.bat)continue;const q=+f.q||1;w+=fW(f)*q;fx.push(`${fN(f)} ×${q}${fW(f)?'':' (no watts)'}`)}
         if(fx.length)lines.push({L,w,pct:lim?Math.round(w/lim*100):0,fx})}
       out.push({id,p,lim,lines})}return out}
+  // rows still on a source, whatever their Light ID is (SP50)
+  const srcUsed=id=>Object.values(SEQ.key).some(k=>(k.rows||[]).some(r=>r.pwr===id));
   const BAT='<svg class="lpbat" viewBox="0 0 20 10" width="18" height="9" role="img" aria-label="Battery-powered"><title>Battery-Powered</title><rect x=".75" y=".75" width="15.5" height="8.5" fill="none" stroke="#111" stroke-width="1.5"/><rect x="3" y="3" width="11" height="4" fill="#111"/><rect x="17" y="3" width="2.5" height="4" fill="#111"/></svg>';
   const onBat=()=>order().map(L=>({L,fx:(SEQ.key[L].rows||[]).flatMap(r=>(r.fix||[]).filter(f=>f.bat).map(f=>`${fN(f)} ×${+f.q||1}`))})).filter(x=>x.fx.length);
   const overCount=()=>power().reduce((a,s)=>a+s.lines.filter(l=>l.pct>100).length,0);
@@ -68,10 +70,12 @@
     return h}
   // shots of a scene that has Light IDs but not on one yet; closing it (✕) lets those shots work the no-lighting way
   function waiting(){const out={};const byScene={};for(const x of seqShots())(byScene[x.sc]=byScene[x.sc]||[]).push(x);
-    for(const sc in byScene){const L=byScene[sc];if(SEQ.noL&&SEQ.noL[sc])continue;if(!L.some(x=>x.light&&keyOK(x.light)))continue;const w=L.filter(x=>!x.light||!keyOK(x.light));if(w.length)out[sc]=w}return out}
+    for(const sc in byScene){const L=byScene[sc],z=SEQ.noL&&SEQ.noL[sc];/* closed: shots added since then bring the row back */if(z&&!(Array.isArray(z)&&L.some(x=>(!x.light||!keyOK(x.light))&&!z.includes(x.id))))continue;if(!L.some(x=>x.light&&keyOK(x.light)))continue;const w=L.filter(x=>!x.light||!keyOK(x.light));if(w.length)out[sc]=w}return out}
   function waitBody(sc,list){return `<tbody><tr><td colspan="9" class="lpwait"><div><b>Sc ${esc(sc)} · No Light ID yet</b>${list.map(x=>`<span class="lpsh off">${esc(x.sc)}${esc(x.sh)}</span>`).join('')}
-    <button type="button" aria-label="Close for Sc ${esc(sc)}" class="lpx" onclick="(SEQ.noL=SEQ.noL||{})['${esc(sc)}']=true;render()">✕</button></div></td></tr></tbody>`}
+    <button type="button" aria-label="Close for Sc ${esc(sc)}" class="lpx" onclick="lpNoL('${esc(sc)}')">✕</button></div></td></tr></tbody>`}
 
+  // scenes whose row was closed, still with shots on no Light ID: one press brings the row back (SP47)
+  function shutHTML(){const L=Object.keys(SEQ.noL||{}).filter(sc=>S[sc]&&!waiting()[sc]&&seqShots().some(x=>String(x.sc)===sc&&(!x.light||!keyOK(x.light)))).sort(scCmp);return L.length?`<div class="lpshut"><b>No Light ID</b>${L.map(sc=>`<button type="button" class="btn sm" onclick="delete SEQ.noL['${esc(sc)}'];render()">Show Sc ${esc(sc)}</button>`).join('')}</div>`:''}
   function powerPanel(){const P=power();const locs=[...new Set(Object.keys(LOCS||{}).concat(P.map(s=>s.p.loc).filter(Boolean)))].sort();
     const setsAt=n=>[...new Set(Object.values(S).filter(s=>s.loc===n&&s.set).map(s=>s.set))].sort();
     // grouped by location, then set; sources with no location (usable everywhere) come first
@@ -80,7 +84,7 @@
     return `<aside class="lppw" aria-label="Power"><div class="lppwh"><div class="t">Power</div><label><input type="checkbox" ${SEQ.pwrPrint?'checked':''} onchange="SEQ.pwrPrint=this.checked;render()"> In print</label><button type="button" aria-label="Close power" onclick="lpPw(false)">×</button></div>
     ${ord.map(s=>`${head(s)}<div class="lppws${s.p.rm?' rm':''}"><div class="nm">${s.p.rm?`<b class="fx">${esc(s.p.name)}</b><b class="fx">${esc(s.p.a)} A</b></div>`:`<input value="${esc(s.p.name)}" aria-label="Power source name" onchange="SEQ.pwr['${s.id}'].name=this.value;render()">
       <select aria-label="Amps" onchange="SEQ.pwr['${s.id}'].a=+this.value;render()">${[15,20,30,60,100].concat([+s.p.a]).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b).map(a=>`<option value="${a}" ${+s.p.a===a?'selected':''}>${a} A</option>`).join('')}</select></div>`}
-      <div class="sub"><input class="v" type="number" min="1" value="${+s.p.v||120}" aria-label="Volts" onchange="SEQ.pwr['${s.id}'].v=+this.value||120;render()"> V · limit ${Math.round((+s.p.a||0)*0.8*10)/10} A (80%)${s.lines.length||s.p.rm?'':` · <button type="button" class="add" onclick="lpPwrDel('${s.id}')">Remove</button>`}</div>
+      <div class="sub"><input class="v" type="number" min="1" value="${+s.p.v||120}" aria-label="Volts" onchange="SEQ.pwr['${s.id}'].v=+this.value||120;render()"> V · limit ${Math.round((+s.p.a||0)*0.8*10)/10} A (80%)${srcUsed(s.id)||s.p.rm?'':` · <button type="button" class="add" onclick="lpPwrDel('${s.id}')">Remove</button>`}</div>
       ${s.lines.map(l=>`<div class="lpln" title="${fmtW(l.w)} · ${(l.w/(+s.p.v||120)).toFixed(1)} A">${lidTag(l.L,1)}<span class="mt"><span style="width:${Math.min(100,l.pct)}%;background-size:${l.pct?Math.max(100,10000/Math.min(100,l.pct)):100}% 100%"></span></span><b class="pc${l.pct>100?' over':''}">${l.pct}%</b>
         <span></span><span class="fx">${esc(l.fx.join(', '))}${l.w?' · '+fmtW(l.w):''}</span></div>`).join('')||'<div class="sub">Nothing connected yet.</div>'}
       <div class="lppwp">${s.p.rm?`<b class="fx">House Circuit</b><b class="fx">${esc(s.p.loc)}</b>`:`<select aria-label="Kind" onchange="SEQ.pwr['${s.id}'].kind=this.value;render()"><option value="house" ${s.p.kind!=='ext'?'selected':''}>House circuit</option><option value="ext" ${s.p.kind==='ext'?'selected':''}>External</option></select>
@@ -97,7 +101,7 @@
     ${window.GroveScout&&GroveScout.pwrHTML?GroveScout.pwrHTML():''}
     <div class="sqbar"><button class="btn or" onclick="lpNew()">+ Light ID</button><button class="btn" onclick="lpSendEq()">Send Lighting Plan To Equipment</button><button class="btn${pwOpen?' on':''}" aria-pressed="${pwOpen}" onclick="lpPw(!${pwOpen})">Power${over?` <span class="lpover">${over} over</span>`:''}</button></div>
     <div class="lpwrap"><div class="lptab"><table class="lp"><thead><tr><th>ID#</th><th>Scene / Shot</th><th>Role(s)</th><th>Fixture &amp; Qty</th><th>Grip / Modifiers</th><th>Gels / Diffusion</th><th>Dimmer / CCT</th><th>Mounting &amp; Location</th><th>Power Source</th></tr></thead>
-    ${body||'<tbody><tr><td colspan="9">No Light IDs yet.</td></tr></tbody>'}</table></div>
+    ${body||'<tbody><tr><td colspan="9">No Light IDs yet.</td></tr></tbody>'}</table>${shutHTML()}</div>
     ${pwOpen?powerPanel():''}</div>`};
 
   // ---- the Light ID panel (click a letter): its image, natural light, turnaround, shots and notes
@@ -235,12 +239,13 @@
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn or" onclick="lpPwrSave(${L?`'${L}'`:'null'},${i!=null?i:'null'})">Add</button><button class="btn" onclick="closeModal();render()">Cancel</button></div>`);setTimeout(()=>{const e=document.getElementById('lpN');if(e)e.focus()},0)},
     lpPwrSave(L,i){const n=(document.getElementById('lpN').value||'').trim();if(!n){toast('Name the power source');return}const id='p'+Date.now().toString(36);
       SEQ.pwr=SEQ.pwr||{};SEQ.pwr[id]={name:n,a:+document.getElementById('lpA').value,v:+document.getElementById('lpV').value||120,kind:document.getElementById('lpK').value,loc:document.getElementById('lpL').value,set:''};closeModal();if(L&&i!=null)SEQ.key[L].rows[i].pwr=id;render()},
-    lpPwrDel(id){if((SEQ.pwr[id]||{}).rm)return;delete SEQ.pwr[id];render()},
+    lpPwrDel(id){if((SEQ.pwr[id]||{}).rm||srcUsed(id))return;delete SEQ.pwr[id];render()},
     // ---- scenes / shots picker: the shot list in story order; a shot sits on one Light ID at a time
     lpPick(L){pick=L;pickQ='';pickWas=new Set(shotsOf(L).map(x=>x.id));drawPick()},
     lpPickQ(v){pickQ=v;drawPick(true)},
-    lpPickShot(id,on){const x=SEQ.shots[id];if(!x)return;if(on)x.light=pick;else if(x.light===pick)x.light='';drawPick(true);render()},
-    lpPickScene(sc,on){for(const x of Object.values(SEQ.shots))if(String(x.sc)===String(sc)){if(on)x.light=pick;else if(x.light===pick)x.light=''}drawPick(true);render()},
+    lpNoL(sc){(SEQ.noL=SEQ.noL||{})[sc]=seqShots().filter(x=>String(x.sc)===String(sc)).map(x=>x.id);render()},
+    lpPickShot(id,on){const x=SEQ.shots[id];if(!x)return;if(on){if(x.light&&x.light!==pick&&keyOK(x.light))toast(`${shotNm(x)} moved from Light ID ${x.light}`);x.light=pick}else if(x.light===pick)x.light='';drawPick(true);render()},
+    lpPickScene(sc,on){for(const x of Object.values(SEQ.shots))if(String(x.sc)===String(sc)){/* a whole scene takes the shots with no Light ID; one already on another is moved only by its own box (SP45) */if(on){if(!x.light||!keyOK(x.light))x.light=pick}else if(x.light===pick)x.light=''}drawPick(true);render()},
     lpPickDone(){const L=pick;pick=null;closeModal();const nw=L?shotsOf(L).map(x=>x.id).filter(id=>!pickWas.has(id)):[],out=L?[...pickWas].map(id=>SEQ.shots[id]).filter(x=>x&&!x.light):[];if(nw.length||out.length)GroveShots.saved(()=>{for(const x of out){x.light=L;giveBack(x);x.light=''}takeGE(L,nw);render()});else render();show(L)}});
   function drawPick(keep){if(!pick||!SEQ.key[pick])return;const q=pickQ.trim().toLowerCase();const by={};
     for(const x of seqShots()){const s=S[x.sc]||{};const slug=`${s.ie?s.ie+' ':''}${s.set||''}${s.dn?' – '+s.dn:''}`;
