@@ -13,7 +13,7 @@ function setVal(id,v){v=String(v??'').trim();const Y=Y_(),M=model(S.d);const T=(
  if(p[0]==='cx')return go(()=>{const c=M.crew.find(z=>z.id===p[1]);const t=T(v,c?c.call:480);if(t===false)return false;const o=Y.cx[p[1]]=Y.cx[p[1]]||{};if(t==null||t===M.cc){if(o.call==null)return false;delete o.call;if(!Object.keys(o).length)delete Y.cx[p[1]];return}if(o.call===t)return false;o.call=t});
  if(p[0]==='bg')return go(()=>{const B=Y.bg||(Y.bg=M.bg.map(b=>Object.assign({},b)));const b=B[+p[1]];if(!b)return false;if(p[2]==='call'){const t=T(v,b.call);if(t===false)return false;b.call=t;b.callT=t!=null;return}if(String(b[p[2]]??'')===v)return false;b[p[2]]=v});
  if(p[0]==='dp')return go(()=>{Y.dp=Y.dp||{};const k=p[1]+p[2];if((Y.dp[k]||'')===v)return false;Y.dp[k]=v});
- if(p[0]==='sf')return go(()=>{const o=Y.sfx[p[1]]=Y.sfx[p[1]]||{};const base='Safety officer: Leo Marsh · 1st AD';if((o.t||base)===v)return false;if(!v||v===base)delete o.t;else o.t=v});
+ if(p[0]==='sf')return go(()=>{const o=Y.sfx[p[1]]=Y.sfx[p[1]]||{};const base=FILM.safe;if((o.t||base)===v)return false;if(!v||v===base)delete o.t;else o.t=v});
  if(p[0]==='td')return go(()=>{const r=Y.today[+p[1]];if(!r||r.txt===v)return false;if(!v)Y.today.splice(+p[1],1);else r.txt=v});
  if(id==='rm:new'){if(!v)return;return go(()=>{Y.today.push({txt:v,aud:S.rmFor||'all'})})}
  if(p[0]==='txt')return go(()=>{const t=S.lay.txt[p[1]];if(!t||t.body===v)return false;t.body=v});
@@ -37,12 +37,12 @@ function dropSec(k,before){const L=S.lay;if(k===before)return false;L.front=L.fr
 // ---------- clicks
 const A={
  page:v=>{S.page=v;S.sel=null;S.pop=null},day:v=>{if(!v)return;S.d=+v;S.sel=null;S.pop=null;const R=recips(S.d,S);if(!['_m','_tc'].includes(S.who)&&!R.some(r=>r.id===S.who))S.who='_m'},svday:v=>{if(v)S.svd=+v},
- who:v=>{S.who=v;S.sel=null;S.pop=null},side:v=>{S.side=v;if(!ph()){const e=$(v==='front'?'pgF':'pgB');if(e){e.scrollIntoView({block:'start'});return 'nodraw'}}},
+ who:v=>{S.who=v;S.sel=null;S.pop=null;if(S.side==='plan')S.side='front'},side:v=>{S.side=v;document.querySelectorAll('.thumb').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(!ph()){const e=$(v==='front'?'pgF':v==='plan'?'pgT':'pgB');if(e){e.scrollIntoView({block:'start'});return 'nodraw'}}},
  pop:v=>{S.pop=S.pop===v?null:v;if(v==='split'){S.pop=null;S.md={k:'split'}}},md:v=>{S.md={k:v};S.pop=null},mx:()=>{S.md=null},
  fx:v=>{const p=tgt();if(!p)return;ed(v==='b'?'Bold':'Italic',()=>{const F=fm(p);F[v]=!F[v]});return 'nodraw'},al:v=>{const p=tgt();if(!p)return;ed('Aligned',()=>{const F=fm(p);F.al=F.al===v?'':v});return 'nodraw'},
  tcol:v=>{const p=tgt();if(!p)return;S.pop=null;ed('Text color',()=>{fm(p).c=v});return 'nodraw'},fill:v=>{const p=tgt();if(!p)return;S.pop=null;ed('Fill',()=>{fm(p).f=v});return 'nodraw'},
  theme:v=>{ed('Theme',()=>{S.theme=v});return 'nodraw'},hi:v=>{ed('Highlight',()=>{S.hi=v});return 'nodraw'},wm:v=>{ed('Watermark',()=>{S.wm=v});return 'nodraw'},newp:()=>{ed('Saved for new productions',()=>{S.newp=!S.newp});return 'nodraw'},
- bw:()=>{S.bw=!S.bw},print:v=>{S.pop=null;if(v==='sides'){S.md={k:'sides'};return}if(v==='tc'){S.who='_tc';return}S.md={k:'printed',t:v==='all'?`Every sheet for Day ${S.d}, each starting on a front,`:`${S.who==='_m'?'The Master':'This'} sheet`}},
+ bw:()=>{S.bw=!S.bw},pdfs:v=>{const R=recips(S.d,S),ch=new Set(changes(S.d).flatMap(g=>g.ids));S.md={k:'pdfs',v,L:(v==='chg'?R.filter(r=>ch.has(r.id)):R).map(r=>r.id)}},print:v=>{S.pop=null;if(v==='sides'){S.md={k:'sides'};return}if(v==='tc'){S.who='_tc';return}S.md={k:'printed',t:v==='all'?`Every sheet for Day ${S.d}, each starting on a front,`:`${S.who==='_m'?'The Master':'This'} sheet`}},
  sec:v=>{S.sel=S.sel&&S.sel.k==='sec'&&S.sel.key===v?null:{k:'sec',key:v};S.pop=null},
  secon:(v,x)=>{ed('Shown on sheets',()=>{const o=S.lay.on[v]=Object.assign({M:1,C:1,X:1},S.lay.on[v]);o[x]=o[x]?0:1});return 'nodraw'},
  secmv:v=>{const k=S.sel&&S.sel.key;if(!k)return;ed('Section moved',()=>secMove(k,+v));return 'nodraw'},
@@ -86,13 +86,16 @@ document.addEventListener('click',e=>{if(e.target.matches('input,select,textarea
  if(!a){const v=e.target.closest('#zoomer .v');if(v){startEdit(v);return}const p=e.target.closest('[data-p]');if(p&&e.target.closest('#zoomer')&&!e.target.closest('input,select,button')){S.sel={k:'part',p:p.dataset.p};S.pop=null;draw();return}
   if(S.pop&&!e.target.closest('.pop,.smenu,select,input')){S.pop=null;draw()}return}
  if(a.tagName==='A')e.preventDefault();const f=A[a.dataset.a];if(!f)return;e.stopPropagation();const r=f(a.dataset.v,a.dataset.x);if(r!=='nodraw')draw()});
-document.addEventListener('dblclick',e=>{const b=e.target.closest('.xb');if(b&&!view()){S.sel={k:'sec',key:b.dataset.v};S.pop='rename:'+b.dataset.v;S.rnScope='all';draw();const i=$('rnIn');i&&i.focus()}});
+// the second click of a double-click (the first one redraws the sheet, so the browser's own dblclick can miss it)
+document.addEventListener('click',e=>{if(e.detail!==2)return;const th=e.target.closest('th[data-x]');if(th&&!view()&&!e.target.closest('.x,.rz')){S.sel={k:'col',sec:th.dataset.v,col:th.dataset.x};S.pop='rencol:'+th.dataset.v+'|'+th.dataset.x;draw();const i=$('rnIn');i&&i.focus();e.stopImmediatePropagation();return}const b=e.target.closest('.xb');if(b&&!view()){S.sel={k:'sec',key:b.dataset.v};S.pop='rename:'+b.dataset.v;S.rnScope='all';draw();const i=$('rnIn');i&&i.focus();e.stopImmediatePropagation()}},true);
 document.addEventListener('change',e=>{const c=e.target.dataset.c;if(!c)return;const t=e.target,v=t.value,k=t.dataset.v;
- if(c==='see'){S=fresh(v);H=[];$('uB').style.borderStyle='dashed';draw();return}
- if(c==='page'){S.page=v;draw();return}if(c==='who'){S.who=v;draw();return}
+ if(c==='see'){S=fresh(v);H=[];RD=[];hist();draw();return}
+ if(c==='page'){S.page=v;draw();return}if(c==='who'){A.who(v);draw();return}if(c==='ptp'){S.ptp=t.checked?1:0;if(S.side==='plan')S.side='front';draw();return}
  if(c==='sent'){if(view())return;ed(t.checked?'Sent':'Sent taken back',()=>{const sn=S.sent[S.d]=S.sent[S.d]||{};const Y=Y_();if(t.checked){if(Y.pend){Y.rev=Y.pend;Y.pend=0}sn[k]={at:'now',cc:model(S.d).cc,rev:Y.rev}}else delete sn[k]});return}
  if(c==='font'){const p=tgt();if(p)ed('Font',()=>{fm(p).font=v});return}if(c==='sz'){const p=tgt();if(p)ed('Size',()=>{fm(p).sz=+v||''});return}
  if(c==='colw'){const s=S.sel;if(s&&s.k==='col')ed('Column width',()=>setW(s.sec,s.col,+v));return}
+ if(c==='hgt'){const s=S.sel;if(s)ed('Height',()=>{const n=Math.max(0,+v||0);if(s.k==='col'){const h=S.lay.rowH=S.lay.rowH||{};if(n)h[s.sec]=n;else delete h[s.sec]}else if(n)S.lay.h[s.key]=n;else delete S.lay.h[s.key]});return}
+ if(c==='rencol'){const [k1,c1]=k.split('|');ed('Renamed',()=>{const o=S.lay.colT=S.lay.colT||{};if(v.trim())o[k]=v.trim();else delete o[k];S.pop=null});return}
  if(c==='hex'){if(/^#?[0-9a-f]{6}$/i.test(v))ed('Theme',()=>{S.theme=(v[0]==='#'?v:'#'+v).toLowerCase()});else toast('Type a color like #BD5103');return}
  if(c==='credit'){ed('Credit',()=>{S.credit=t.checked});return}
  if(c==='blkT'){ed('Time',()=>{const b=S.lay.strip[+k];b.k=v;b.label={call:'Crew Call',onset:'On-Set Call',shoot:'Shooting Call',meal:'Meal',wrap:'Est. Wrap',meet:'Crew Meet'}[v]});return}
@@ -109,13 +112,13 @@ function setW(sec,col,inches){const C=colsOf(sec),W=S.lay.colW[sec]=S.lay.colW[s
  const nbw=W[nb[0]]||nb[2];const d=Math.max(.3,inches)-cur;if(nbw-d<.3)return false;W[col]=Math.round((cur+d)*100)/100;W[nb[0]]=Math.round((nbw-d)*100)/100}
 // ---------- keys
 document.addEventListener('keydown',e=>{if(e.target.id==='ved'||e.target.id==='ebIn')return;const inF=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);const mod=e.metaKey||e.ctrlKey;
- if(mod&&e.key.toLowerCase()==='z'&&!inF){e.preventDefault();if(e.shiftKey)toast('Redo');else undo();return}
+ if(mod&&e.key.toLowerCase()==='z'&&!inF){e.preventDefault();if(e.shiftKey)redo();else undo();return}
  if(S.page!=='Days'||S.md){if(e.key==='Escape'&&S.md){S.md=null;draw()}return}if(inF)return;
  if(mod&&e.key.toLowerCase()==='p'){e.preventDefault();A.print('this');draw();return}
  if(mod&&(e.key.toLowerCase()==='b'||e.key.toLowerCase()==='i')){e.preventDefault();A.fx(e.key.toLowerCase());return}
  if(e.key==='Escape'){S.sel=null;S.pop=null;draw();return}
  if(e.key==='['||e.key===']'){const ks=Object.keys(DAYS0),i=ks.indexOf(String(S.d)),n=ks[i+(e.key===']'?1:-1)];if(n){A.day(n);draw()}return}
- if(e.altKey&&S.sel){if(S.sel.k==='col'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const s=S.sel,C=colsOf(s.sec),c=C.find(x=>x[0]===s.col);const cur=(S.lay.colW[s.sec]||{})[s.col]||c[2];ed('Column width',()=>setW(s.sec,s.col,cur+(e.key==='ArrowRight'?.05:-.05)));return}
+ if(e.altKey&&S.sel){if(S.sel.k==='col'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const s=S.sel.sec;ed('Row Height',()=>{const h=S.lay.rowH=S.lay.rowH||{};const n=Math.round(((h[s]||.2)+(e.key==='ArrowDown'?.05:-.05))*100)/100;if(n<=.2)delete h[s];else h[s]=n});return}if(S.sel.k==='col'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const s=S.sel,C=colsOf(s.sec),c=C.find(x=>x[0]===s.col);const cur=(S.lay.colW[s.sec]||{})[s.col]||c[2];ed('Column width',()=>setW(s.sec,s.col,cur+(e.key==='ArrowRight'?.05:-.05)));return}
   if(S.sel.k==='sec'&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const k=S.sel.key;ed('Height',()=>{const h=(S.lay.h[k]||0)+(e.key==='ArrowDown'?.25:-.25);if(h<=0)delete S.lay.h[k];else S.lay.h[k]=h});return}}
  if(e.key==='Enter'&&S.sel&&S.sel.k==='v'){e.preventDefault();startEdit($('v-'+S.sel.id.replace(/[^\w-]/g,'_')));return}
  if(e.key==='Tab'&&$('zoomer')){e.preventDefault();moveSel(e.shiftKey?-1:1,false);return}
@@ -131,7 +134,8 @@ document.addEventListener('drop',e=>{if(!DG)return;e.preventDefault();const d=DG
  if(d.k==='ppl'){const t=e.target.closest('.cg');if(t)ed('Moved',()=>{const c=CREW0.find(x=>x.id===d.v);const def=c.dept==='PRODUCTION'&&STAFF.test(c.title)?'STAFF':c.dept;if(t.dataset.g===def)delete S.lay.cw.ppl[d.v];else S.lay.cw.ppl[d.v]=t.dataset.g})}
  if(d.k==='rem'){const t=e.target.closest('[data-rid]');ed('Reminder moved',()=>{const r=S.rems.find(z=>z.id===d.v);const i=S.rems.indexOf(r);S.rems.splice(i,1);if(t){const o=S.rems.find(z=>z.id===t.dataset.rid);r.cat=o.cat;S.rems.splice(S.rems.indexOf(o),0,r)}else{const h=e.target.closest('.sht');const nm=h&&h.querySelector('.g');if(nm)r.cat=nm.textContent;S.rems.push(r)}})}});
 document.addEventListener('dragend',()=>{DG=null;document.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))});
-document.addEventListener('pointerdown',e=>{if(view())return;const rz=e.target.closest('[data-rz]'),mp=e.target.closest('#mapx'),mh=e.target.closest('[data-mh]');if(!rz&&!mp)return;if(e.target.closest('button'))return;
+document.addEventListener('pointerdown',e=>{if(view())return;const tdr=e.target.closest('#zoomer table.xt tbody td');if(tdr&&!e.target.closest('button,input,select,.v,.lk')){const q=tdr.getBoundingClientRect();if(q.bottom-e.clientY<5){const sec=((tdr.closest('table').querySelector('th[data-v]')||{}).dataset||{}).v;if(sec){e.preventDefault();const z=+$('zoomer').style.zoom||1,y0=e.clientY,h0=q.height/z/96,b=JSON.stringify(S);let mv0=false;const mv=ev=>{mv0=true;const h=S.lay.rowH=S.lay.rowH||{};h[sec]=Math.max(.2,Math.round((h0+(ev.clientY-y0)/z/96)*100)/100);draw()};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(mv0){H.push(b);RD=[];toast('Row Height',1)}};addEventListener('pointermove',mv);addEventListener('pointerup',up);return}}}
+ const rz=e.target.closest('[data-rz]'),mp=e.target.closest('#mapx'),mh=e.target.closest('[data-mh]');if(!rz&&!mp)return;if(e.target.closest('button'))return;
  e.preventDefault();const z=+(($('zoomer')||{}).style||{}).zoom||1,x0=e.clientX,y0=e.clientY,b=JSON.stringify(S);let moved=false;
  if(rz){const [sec,col]=rz.dataset.rz.split('|');const C=colsOf(sec),c=C.find(q=>q[0]===col),w0=(S.lay.colW[sec]||{})[col]||c[2];const W0=JSON.stringify(S.lay.colW);
   const mv=ev=>{moved=true;S.lay.colW=JSON.parse(W0);setW(sec,col,w0+(ev.clientX-x0)/z/96);draw()};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(moved){H.push(b);toast('Column width',1)}};addEventListener('pointermove',mv);addEventListener('pointerup',up);return}

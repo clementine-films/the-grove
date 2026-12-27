@@ -1,4 +1,6 @@
 # Everything on the live Casting (read in the cloud harness, Dec 20, sample "Orchard Hours") → where it is in the mock
+
+> Dec 27, 2026: checked against fix-6. What changed since, item by item: ../casting-look/CHECK-2B.md. The film is in film-orchard.js (was data.js).
 Scope: People › Casting (Roles, Candidates, Sessions, Breakdown), the candidate panel, and the windows Casting opens (Print, Invite, New Session, New Role, Review Answers). Roster, Contact List and Info Forms are their own pages: their links are here, the pages aren't.
 Read from `grove-cast.js` and the running sample (screens and text in `/home/claude/harness/livecast` and `live/` during the session).
 
